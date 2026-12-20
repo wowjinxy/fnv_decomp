@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181d1c">
+<title>Fallout: New Vegas · Win32 · SugarBombs Portboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%23ec6432'/%3E%3Cpath d='m5 12 11-6 11 6-11 6zM5 18l11 6 11-6' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./public.js"></script>
+<script defer src="./board.js"></script>
+</head>
+<body>
+<aside>
+ <div class="brand">
+  <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f6763f"/><path d="M6 13l12-6 12 6-12 6zM6 18l12 6 12-6M6 23l12 6 12-6" stroke="white" fill="none" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  <div>SugarBombs<small>PORTBOARD</small></div>
+ </div>
+ <nav aria-label="Workspace"></nav>
+ <div id="branch"></div>
+</aside>
+<div id="workspace">
+ <header><div id="crumb"></div><div class="row"><span id="sync"></span><button id="refresh" title="Re-index existing Win32 reports. Does not run builds.">Refresh</button></div></header>
+ <div id="notices" role="status"></div>
+ <main><p>Reading the latest accepted Win32 link…</p></main>
+</div>
+<dialog id="claim"><form>
+ <div class="between"><h2>Claim a task</h2><button type="button" data-close aria-label="Cancel">×</button></div>
+ <label>Owner<input name="owner" maxlength="60" placeholder="Agent or contributor" required></label>
+ <label>Work description<input name="task" maxlength="300" required></label>
+ <label>Source file<input name="path" placeholder="src/… or include/…" maxlength="512"></label>
+ <label>PC address<input name="address" placeholder="0x…" maxlength="10"></label>
+ <label>Linker name<input name="symbol" maxlength="4096"></label>
+ <p>Reserve at least one file, address or symbol. Shared across local Git worktrees for seven days.</p>
+ <p class="bad" role="alert"></p>
+ <button type="submit" class="primary">Claim task</button>
+</form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
