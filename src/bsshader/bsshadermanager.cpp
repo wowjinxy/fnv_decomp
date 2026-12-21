@@ -1,3 +1,4 @@
+#include "../../include/BSFormat.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/NiProperty.h"
 #include "../../include/NiPoint3Unitize.h"
@@ -3031,8 +3032,6 @@ struct CleanupPool
 };
 extern CleanupPool DAT_01200088;
 extern void* DAT_011f91e0;
-extern char DAT_010ad6e8;
-int BSsprintf(char*, unsigned int, const char*, ...);
 extern NP DAT_011f950c;
 extern NP DAT_011f95f0;
 } // namespace CleanupState
@@ -3072,7 +3071,9 @@ void __cdecl BSShaderManager_Free(bool abFinal)
             if (slot.m_pObject && slot.m_pObject->m_uiRefCount > 1)
             {
                 char message[255];
-                shutdown::BSsprintf(message, 255, &shutdown::DAT_010ad6e8, i, slot.m_pObject->m_uiRefCount);
+                ::BSsprintf(message, sizeof(message),
+                    "Shader %i is leaking.  There are %i references to it on shutdown.",
+                    i, slot.m_pObject->m_uiRefCount);
             }
             slot = static_cast<NiShader*>(nullptr);
         }

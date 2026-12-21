@@ -1,4 +1,5 @@
 #include "../../../include/FnvFloatConstants.h"
+#include "../../../include/FnvWarning.h"
 #include "../../../include/BSSimpleArray.h"
 // fallout_shared/facegen/bsfacegenmanager.cpp: BSFaceGenManager, FGModelCache, BSFaceGenModelMap_t, TESRace and more (111 functions)
 
@@ -1705,7 +1706,6 @@ namespace fnv_00650ea0 {
 
 bool __cdecl fanReadCtlFile(const NarrowString& fname, FaceGenSam* basisKeyGeo, unsigned int* basisKeyTex, unsigned int* basisSize,
                           FaceGenCtls* linCtl, FaceGenModels* genCtl);
-int Warning(const char* pcFormat, ...);
 extern bool DAT_011d59e0;
 
 }  // namespace fnv_00650ea0
@@ -1730,7 +1730,7 @@ BSFaceGenManager::BSFaceGenManager()
     {
         if (!fanReadCtlFile("FACEGEN\\SI.CTL", &m_kSam, &m_kSam.uiTex, m_auiInfo, &m_kCtls, &m_kModels))
         {
-            Warning("MODELS: Unable to load CTL file");
+            ::Warning("MODELS: Unable to load CTL file");
         }
     }
 
@@ -2842,14 +2842,12 @@ unsigned int BuildModelFilename(BSStringT<char>& aOutFilename, const char* apMod
 }
 }  // namespace fnv_00653c40
 
-void __cdecl _FNV_Warning(const char* apFormat, ...);
-
 // @fnv 0x00aafb90
 // pdb: fr2Assert | assert.obj | debug, unique string literal, high
 // pdb params: fname, line
 void __cdecl ReportAssertionViolation(const char* fname, int line)
 {
-    _FNV_Warning("DEFAULT: FR2 ASSERT violation in %s line %i. Code may crash.", fname, line);
+    ::FNV_Warning("DEFAULT: FR2 ASSERT violation in %s line %i. Code may crash.", fname, line);
 }
 
 namespace fnv_006536d0 {

@@ -9908,7 +9908,6 @@ struct FUN_004614e0_dh
 FUN_006c09f0_mgr* GetNavMeshObstacleManager();
 void GarbageCollector_ClearAll(int aiValue);
 void NiObjectGarbage_ClearAll(int aiValue);
-void __cdecl ProgramFlow();
 void Interface_CloseAllSupportMenus(int abExceptSubtitleMenu);
 void __cdecl Interface_CreateMainMenu();
 
@@ -9963,7 +9962,7 @@ void FUN_008774a0_shell::Main_PerformGameReset(bool abCreateMainMenu)
     ((FUN_00970d50_lists*)&DAT_011e0e80)->ProcessLists_InitPackageLocations();
     DAT_011c3f2c->UpdateAutoCalcNPCs();
     ::BSShaderManager::GetAccumulator()->ClearAllQueries();
-    ProgramFlow();
+    ::ProgramFlow();
     Interface_CloseAllSupportMenus(0);
     DAT_011dea10->TES_CleanupTemporaryParticleCache();
     if (abCreateMainMenu)

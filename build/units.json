@@ -15619,7 +15619,6 @@
     "?DAT_01023128@@3NB": "0x01023128",
     "?DAT_0102bf34@@3QBDB": "0x0102bf34",
     "?DAT_010ad6d8@@3NB": "0x010ad6d8",
-    "?DAT_010ad6e8@CleanupState@fnv_00b54630@@3DA": "0x010ad6e8",
     "?DAT_010ad730@@3QBDB": "0x010ad730",
     "?DAT_010ad7a8@@3QBDB": "0x010ad7a8",
     "?DAT_011a9598@@3UTextureFormatPreferences@NiTexture@@A": "0x011a9598",
@@ -15675,7 +15674,6 @@
     "?DAT_01200458@@3MA": "0x01200458",
     "?Deallocate@MemoryManager@@QAEXPAX@Z": "0x00aa4060",
     "?DynamicCast@NiObject@@QAEPAV1@PBVNiRTTI@@@Z": "0x00653290",
-    "?BSsprintf@CleanupState@fnv_00b54630@@YAHPADIPBDZZ": "0x00406d00",
     "?Object_DoNothing@@YAXXZ": "0x00a29680",
     "?FUN_00a5bdd0@NiAVObject@@QAEPAVNiExtraData@@ABVNiFixedString@@@Z": "0x00a5bdd0",
     "?FUN_00a642a0@SubObj@@QAEXPAURec@@0@Z": "0x00a642a0",
@@ -15850,7 +15848,8 @@
     "?ms_RTTI@BSShaderPPLightingProperty@@2VNiRTTI@@B": "0x011fa010",
     "?RemoveExtraData@NiObjectNET@@QAE_NABVNiFixedString@@@Z": "0x00a5be90",
     "__real@3f000000": "0x01016248",
-    "?DAT_01012070@@3NB": "0x01012070"
+    "?DAT_01012070@@3NB": "0x01012070",
+    "?BSsprintf@@YAHPADHPBDZZ": "0x00406d00"
    }
   },
   {
@@ -135018,7 +135017,6 @@
     "?BSSpinLock_Unlock@ShadowLock@@QAEXXZ": "0x0040fba0",
     "?ProgramFlow@@YAHZZ": "0x0040fbe0",
     "?ProgramFlow@fnv_0086ff70@@YAHZZ": "0x0040fbe0",
-    "?ProgramFlow@fnv_008774a0@@YAXXZ": "0x0040fbe0",
     "?ProgramFlow@fnv_00877730@@YAXPBD@Z": "0x0040fbe0",
     "?BSSpinLock_Lock@Service@FrameUpdate@@QAEXH@Z": "0x0040fbf0",
     "?BSSpinLock_Lock@ShadowLock@@QAEXH@Z": "0x0040fbf0",
@@ -136704,7 +136702,8 @@
     "?FalloutAudioMedia_MediaMenuPause@@YAXXZ": "0x00830640",
     "?FalloutAudioMedia_MediaMenuUnPause@@YAXXZ": "0x00830660",
     "?PauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8700",
-    "?UnPauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8740"
+    "?UnPauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8740",
+    "?ProgramFlow@@YAXXZ": "0x0040fbe0"
    },
    "literal_symbols": [
     "??_C@_06NDELCHGE@3DMenu?$AA@"
@@ -172453,9 +172452,7 @@
     "?UpdateObjectTypeRecurse@BSShaderManager@@SAXPAVNiAVObject@@_N1@Z": "0x00b57e30",
     "?Value@SegThing@@QAEHXZ": "0x0065cc50",
     "?View@FgMatrixVT@@QAE?AUMatView@@XZ": "0x0044a170",
-    "?Warning@fnv_00650ea0@@YAHPBDZZ": "0x005b5e40",
     "?ZERO@NiPoint3@@2V1@B": "0x011f426c",
-    "?_FNV_Warning@@YAXPBDZZ": "0x005b5e40",
     "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ": "0x0044a970",
     "?_NiPoint3_ZERO@fnv_00655320@@3UV3@1@A": "0x011f426c",
     "?__strnicmp@fnv_00655fa0@@YAHPBD0I@Z": "0x00ec7ec0",
@@ -172559,7 +172556,9 @@
     "?g_modelLoader@@3PAVModelLoader@@A": "0x011c3b3c",
     "?xg_iCoordValue@@3HA": "0x011d59f0",
     "?GetFormType@TESForm@@QBE?AW4ENUM_FORM_ID@@XZ": "0x00401170",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?Warning@@YAHPBDZZ": "0x005b5e40",
+    "?FNV_Warning@@YAXPBDZZ": "0x005b5e40"
    },
    "eh_tails": [
     {
