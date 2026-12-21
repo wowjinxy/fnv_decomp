@@ -2448,9 +2448,9 @@ bool TESForm::GetMaster()
 
 
 // @fnv 0x00460340
-bool TESForm::GetDeleted() const
+bool TESForm::IsAltered() const
 {
-    return (iFormFlags & 2) ? true : false;
+    return (iFormFlags & 0x02u) != 0;
 }
 
 
@@ -5062,7 +5062,7 @@ bool TESDataHandler::SaveForm(TESForm* pForm, bool master)
     id = reinterpret_cast<unsigned int>(pForm->FUN_00484e60(-1));
     flagTmp = false;
     if ((!(id != reinterpret_cast<unsigned int>(pActiveFile) || pActiveFile->IsMasterFile()) ||
-         pForm->GetDeleted()) ||
+         pForm->IsAltered()) ||
         flagTmp)
     {
         if (pForm->GetMaster())

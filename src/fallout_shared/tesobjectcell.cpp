@@ -1639,7 +1639,7 @@ struct VCallC8
 void TESObjectCELL::SetAltered_00552900(bool abAltered)
 {
     reinterpret_cast<TESForm*>(this)->TESForm::SetAltered(abAltered);
-    if (!reinterpret_cast<TESForm*>(this)->IsTemporary() && reinterpret_cast<TESForm*>(this)->FUN_00460340() &&
+    if (!reinterpret_cast<TESForm*>(this)->IsTemporary() && reinterpret_cast<TESForm*>(this)->IsAltered() &&
         !IsCellInterior())
     {
         TESWorldSpace* pWorld = GetParentWorldSpace();
@@ -7527,7 +7527,6 @@ struct CellFileStub;
 struct CellFormStub
 {
     CellFileStub* GetFile(int aiIndex);
-    bool FUN_00460340();
 };
 struct CellGroupHeader
 {
@@ -7573,7 +7572,7 @@ extern unsigned int kGroupFormType;
 // pdb locals: iid, pswap, pdata
 bool TESObjectCELL::SaveCellToFile(CellFileStub* apFile)
 {
-    if (static_cast<const TESForm*>(this)->GetDeleted())
+    if (static_cast<const TESForm*>(this)->IsDeleted())
         return false;
 
     bool bSave;
@@ -7583,7 +7582,7 @@ bool TESObjectCELL::SaveCellToFile(CellFileStub* apFile)
     CellGroupHeader header8;
     bSave = false;
     CellRefLockEnter();
-    if (apFile->Bool471c20() || FUN_00460340())
+    if (apFile->Bool471c20() || IsAltered())
     {
         bSave = true;
     }
@@ -7595,7 +7594,7 @@ bool TESObjectCELL::SaveCellToFile(CellFileStub* apFile)
             ref = *node_2->GetItem6815c0();
             node_2 = node_2->GetNext726070();
             refFile5 = ref->GetFile(-1);
-            if (refFile5 == apFile || !refFile5 || ref->FUN_00460340())
+            if (refFile5 == apFile || !refFile5 || reinterpret_cast<const TESForm*>(ref)->IsAltered())
             {
                 bSave = true;
                 break;
@@ -10201,9 +10200,7 @@ struct SaveRef
     virtual void v38();
     virtual bool Precedes(SaveRef* other);
     bool IsTemporary();
-    bool IsDeleted();
     SaveFile* GetFile(int aiIndex);
-    bool IsPersistent();
     bool IsSpecial();
     void Save(SaveFile* file);
 };
@@ -10245,13 +10242,13 @@ void TESObjectCELL::SaveReferences(CellFileStub* apFile)
         bool aKeep = true;
         if (ref->IsTemporary())
             aKeep = false;
-        if (ref->IsDeleted())
+        if (reinterpret_cast<const TESForm*>(ref)->IsDeleted())
         {
             SaveFile* origin = ref->GetFile(0);
             if (origin && !origin->IsWritable())
                 aKeep = false;
         }
-        if (reinterpret_cast<SaveFile*>(apFile) != ref->GetFile(-1) && !ref->IsPersistent())
+        if (reinterpret_cast<SaveFile*>(apFile) != ref->GetFile(-1) && !reinterpret_cast<const TESForm*>(ref)->IsAltered())
             aKeep = false;
         if (!IsCellInterior() && ref->IsSpecial() && !FUN_005516c0())
             aKeep = false;

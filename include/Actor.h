@@ -673,7 +673,6 @@ public:
     void TESObjectREFR_AttachSound(bool abAttach);
     void TESObjectREFR_AddLight(int iArg);
     void TESObjectREFR_RemoveLight(int abMagic);
-    bool FUN_00440d80();
     void Actor_Kill(Actor*, float);
     bool HasObjects(TESBoundObject*, int, int, unsigned int, int&);
     void Actor_SetForceUpdateQuest(int);
@@ -725,7 +724,6 @@ public:
     void ClearMoveModeAll();
     bool TESForm_GetTemporary();
     using TESObjectREFR::GetParentCell;
-    bool GetDeleted() const;
     using TESForm::GetDisabled;
     bool Actor_IsFollowing();
     Actor* GetOffsetC();

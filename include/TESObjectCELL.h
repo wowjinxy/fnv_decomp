@@ -250,7 +250,6 @@ public:
     bool SaveCellToFile(CellFileStub* apFile);
     bool SaveCellToFile(TESFile* file);
     void SaveReferences(CellFileStub* apFile);
-    bool FUN_00460340();
     bool TestObjectAgainstRoom(AObj* apRef, P2Obj* apRef3D, int apBoundRef,
                       unsigned char* abFoundRoom, unsigned char abMultipleRoomTest);
     void Prepare();

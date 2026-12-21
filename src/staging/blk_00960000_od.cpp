@@ -4093,7 +4093,7 @@ void ActorUpdateManager::ProcessLists_ProcessHighActorsForFastTravel()
         if (actor && actor->IsActor() && !actor->TESForm_IsStillLoading() && (GetActorParentCell(actor) || actor->TESObjectREFR_GetWorldSpace()))
         {
             Actor* ref = actor;
-            if (ref && ref != reinterpret_cast<Actor*>(DAT_011dea3c) && ref->GetProcess() && !ref->GetDeleted() &&
+            if (ref && ref != reinterpret_cast<Actor*>(DAT_011dea3c) && ref->GetProcess() && !ref->IsDeleted() &&
                 !ref->GetDisabled() && !ref->Actor_IsInCombat())
             {
                 float previousHour = ref->GetProcess()->FUN_007df1f0();

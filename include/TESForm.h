@@ -20,7 +20,6 @@ enum ENUM_FORM_ID;
 class TESForm : public BaseFormComponent
 {
   public:
-    bool FUN_00460340(); // exe 0x00460340: tests form flags (+8) bit 1 (altered)
 
     unsigned char cFormType;
     unsigned int iFormFlags;
@@ -129,7 +128,7 @@ class TESForm : public BaseFormComponent
     bool IsTemporary() const;
     void NotifySaveLoadGameOfFormChange();
     void SetInitializationState(bool initialized);
-    bool GetDeleted() const;
+    bool IsAltered() const; // PC 00460340: +8, mask 0x02 (not the deleted bit)
     bool GetDisabled() const;
     bool IsStillLoading() const;
     static const int kArmor = 25;

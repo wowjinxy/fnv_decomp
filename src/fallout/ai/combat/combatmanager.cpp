@@ -1456,7 +1456,7 @@ int Manager496::CountNearbyActors(NiPoint3 origin, float range, float time, Acto
         Actor* F = 0;
         unsigned __int64 I = 0;
         map->GetNext(h, reinterpret_cast<Actor*&>(F), I);
-        if (!F || (F && (reinterpret_cast<IsActorDead>((*reinterpret_cast<void***>(F))[0x8b])(F, false) || static_cast<const TESForm*>(F)->GetDisabled() || static_cast<const TESForm*>(F)->GetDeleted())))
+        if (!F || (F && (reinterpret_cast<IsActorDead>((*reinterpret_cast<void***>(F))[0x8b])(F, false) || static_cast<const TESForm*>(F)->GetDisabled() || static_cast<const TESForm*>(F)->IsDeleted())))
             continue;
         fnv_00991770::DetectionVisualPosition A;
         reinterpret_cast<PredictActorPosition>((*reinterpret_cast<void***>(F))[0x136])(F, reinterpret_cast<NiPoint3*>(&A), time);

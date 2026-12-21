@@ -174,7 +174,7 @@ void Cell_Sub::TESObjectCELL_CreateLoadedData()
     {
         TESObjectREFR* item5 = iter->GetItem();
         iter = iter->GetNext();
-        if (!((TESForm*)item5)->GetDeleted() || g_BGSSaveLoadGame->BGSSaveLoadGame_GetSaveGameLoading())
+        if (!((TESForm*)item5)->IsDeleted() || g_BGSSaveLoadGame->BGSSaveLoadGame_GetSaveGameLoading())
         {
             if (((FUN_00439f90_shell*)item5)->TESObjectREFR_IsMultiBoundRef())
             {

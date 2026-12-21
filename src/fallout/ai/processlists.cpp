@@ -310,7 +310,7 @@ void ProcessLists::AddMobileObjectToList(MobileObject* apActor)
             PROCESS_TYPE currentLevel = static_cast<PROCESS_TYPE>(apActor->GetCurrentAIProcess()->GetProcessLevel());
             PROCESS_TYPE desiredLevel = static_cast<PROCESS_TYPE>(apActor->GetProcessTier());
             if (apActor->HasHealth(false) || currentLevel != desiredLevel ||
-                apActor->GetCurrentAIProcess()->IsCurrentProcessComplete() || apActor->GetDeleted() ||
+                apActor->GetCurrentAIProcess()->IsCurrentProcessComplete() || apActor->IsDeleted() ||
                 pPlayer->IsSleepingOrResting())
             {
                 apActor->SetNeedToChangeProcess(true);
@@ -333,7 +333,7 @@ void ProcessLists::UpdateMagicTempEffects(float timeDelta)
          i < m_kMobileObjectProcessList.GetTail(PROCESS_TYPE_PROCESS_TYPE_HIGH); ++i)
     {
         object = m_kMobileObjectProcessList.GetItem(i);
-        if (object && !object->IsStillLoading() && !object->GetDeleted() && !object->GetDisabled())
+        if (object && !object->IsStillLoading() && !object->IsDeleted() && !object->GetDisabled())
         {
             if (object->IsProjectile())
             {
@@ -4659,9 +4659,9 @@ void Lists970d50::ProcessLists_InitPackageLocations()
         if (actor)
         {
             Script_InitActionList(actor, actor->BSFile_GetDevice());
-            if (actor->FUN_00440d80() || !actor->BGSSaveFormBuffer_GetForm() || actor->GetActorValue((ActorValue::Index)16) <= 0)
+            if (actor->IsDeleted() || !actor->BGSSaveFormBuffer_GetForm() || actor->GetActorValue((ActorValue::Index)16) <= 0)
             {
-                if (!actor->FUN_00440d80() && actor->BGSSaveFormBuffer_GetForm() && actor->GetActorValue((ActorValue::Index)16) <= 0)
+                if (!actor->IsDeleted() && actor->BGSSaveFormBuffer_GetForm() && actor->GetActorValue((ActorValue::Index)16) <= 0)
                 {
                     actor->FUN_008a1800(2);
                 }
@@ -10737,7 +10737,7 @@ void ProcessListsSub::ProcessLists_Update3DAfterResting()
                 pActor->Set3D(NULL, false);
             }
             else if (!pActor->GetNiNode() && !g_modelLoader->ModelLoader_IsReferenceQueued(pActor) && !pActor->GetDisabled() &&
-                     !pActor->GetDeleted())
+                     !pActor->IsDeleted())
             {
                 if (pActor->GetParentCell() && g_TES->FUN_004511e0(pActor->GetParentCell(), true))
                 {
@@ -11470,7 +11470,7 @@ List970* C970::ProcessLists_SendCrimetoHighList(Input970* apCrime)
 {
     List970* result9 = 0;
     Actor* actor = apCrime->GetHavokWorldObjectCountInSceneGraph_0084e3a0();
-    if (actor && (actor->GetDisabled() || actor->FUN_00440d80() || actor->HasHealth(1)))
+    if (actor && (actor->GetDisabled() || actor->IsDeleted() || actor->HasHealth(1)))
         return 0;
     int count4 = 0;
     if (actor)

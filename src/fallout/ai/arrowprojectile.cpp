@@ -53,7 +53,7 @@ void ArrowProjectile_DeleteAttachedArrows(MobileObject* owner, bool bFlag)
                         if (projectile->ArrowProjectile_GetAttachedRef() == owner)
                         {
                             projectile->ArrowProjectile_ClearAttachedRef();
-                            if (!projectile->FUN_00440d80())
+                            if (!projectile->IsDeleted())
                             {
                                 if (bFlag)
                                     projectile->MarkForDeletion(true);
@@ -61,7 +61,7 @@ void ArrowProjectile_DeleteAttachedArrows(MobileObject* owner, bool bFlag)
                                     projectile->EffectSetting_SetAreaSound(3);
                             }
                         }
-                        if (projectile->FUN_00440d80())
+                        if (projectile->IsDeleted())
                             projectile->Set3D(0, true);
                     }
                     node = FUN_00726070(node);
@@ -96,7 +96,7 @@ void ArrowProjectile_DeleteAttachedArrows(MobileObject* owner, bool bFlag)
                     if (reinterpret_cast<Projectile*>(arrow)->ArrowProjectile_GetAttachedRef() == owner)
                     {
                         reinterpret_cast<Projectile*>(arrow)->ArrowProjectile_ClearAttachedRef();
-                        if (!object->FUN_00440d80())
+                        if (!object->IsDeleted())
                         {
                             if (bFlag)
                             {
@@ -109,7 +109,7 @@ void ArrowProjectile_DeleteAttachedArrows(MobileObject* owner, bool bFlag)
                             }
                         }
                     }
-                    if (arrow->FUN_00440d80())
+                    if (arrow->IsDeleted())
                         arrow->Set3D(0, true);
                 }
             }
@@ -132,13 +132,13 @@ void ArrowProjectile_DeleteAttachedArrows(MobileObject* owner, bool bFlag)
                     if (reinterpret_cast<Projectile*>(arrow)->ArrowProjectile_GetAttachedRef() == owner)
                     {
                         reinterpret_cast<Projectile*>(arrow)->ArrowProjectile_ClearAttachedRef();
-                        if (!object->FUN_00440d80())
+                        if (!object->IsDeleted())
                         {
                             arrow->MarkForDeletion(true);
                             bStopped = true;
                         }
                     }
-                    if (arrow->FUN_00440d80())
+                    if (arrow->IsDeleted())
                         arrow->Set3D(0, true);
                 }
             }

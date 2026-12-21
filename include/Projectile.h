@@ -258,7 +258,6 @@ public:
     PickTarget* GetPick();
     void GetLaunch(NiPoint3* aOrigin, NiPoint3* aDirection, bool abIncludeCameraOffset);
 
-    bool FUN_00440d80() const;
     int GetFormEditorIDLength();
     S150 TESObjectREFR_MultipleMatrixByRace(const S150& apRotIn);
     Controller* FUN_009306d0();

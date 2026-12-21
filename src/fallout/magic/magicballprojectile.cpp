@@ -2030,7 +2030,7 @@ void Projectile::UpdateMotion(float afDelta)
 {
     if (afDelta == 0.0)
         return;
-    if (FUN_00440d80())
+    if (IsDeleted())
         return;
     NiPoint3 original = reinterpret_cast<Node*>(GetNiNode())->GetTranslate_0043c490();
     if ((Anim*)reinterpret_cast<Ptr<Anim>&>(m_kImpactTransform.m_Rotate.m_pEntry[1][2]) && reinterpret_cast<int&>(m_kImpactTransform.m_Rotate.m_pEntry[2][0]) == 0)
@@ -2695,7 +2695,7 @@ void FUN_0081a320_class::MagicFogProjectile_Update(float afDelta)
         {
         case 0: {
 
-            if (reinterpret_cast<MobileObject*>(this)->FUN_00440d80())
+            if (reinterpret_cast<MobileObject*>(this)->IsDeleted())
                 return;
 
             if (HK2NI(((FUN_009306d0_shell*)this)->FUN_009306d0()->GetFloatAtOffset53C()) >= v125()->z)

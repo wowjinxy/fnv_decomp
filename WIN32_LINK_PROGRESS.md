@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E410
+## Win32 checkpoint: E411
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,616 | **11,563** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,602 | **11,577** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,107 | **387** |
-| Separate modular check, with the expanded provider set (rechecked E410) | 8,057 | 4,049 | **4,008** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,106 | **388** |
+| Separate modular check, with the expanded provider set (rechecked E411) | 8,057 | 4,049 | **4,008** |
 
-Compared with E409 (0745be49), verified actor process reads cleared 11 missing names (126 mentions) including one startup name. No additions or duplicate changes. The modular count is a separate check.
+Compared with E410 (a624033d), the altered and deleted form checks cleared 14 missing names (34 mentions) including one startup name, without adding missing names or changing duplicates. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,038 unresolved names, 17 duplicates and 74 startup names. Against the later integrated int280 build, the net reductions are 3,021, 14 and 101 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,052 unresolved names, 17 duplicates and 75 startup names. Against the later integrated int280 build, the net reductions are 3,035, 14 and 102 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E411: int411v re-linked the 82 Gamebryo providers at 0/0; both larger combinations retained 4,255 and 4,049 missing names and zero duplicates. 93 stable input hashes. The 71 game entries sit outside the library units; all 255 Bethesda subsets last ran at E403.
 
 E410: int410v: 82 Gamebryo providers still link independently (0/0); 90- and 93-library probes retained 4,255 and 4,049 missing names respectively with zero duplicates, 93 input hashes stable. No touched library source units; the full 255 Bethesda subsets last ran at E403.
 
@@ -493,6 +495,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E411: Separate TESForm::IsAltered (00460340, +8 mask 0x02) from IsDeleted (00440D80, mask 0x20) and GetDisabled (0x800). Fixed the wrong existing binding for the first SaveCellToFile check and other GetDeleted callers, retaining the altered gate in SaveForm. Checked 71 redirected calls across 46 compiled bodies (58 deleted, all 13 altered) against PC call sequences, including NavMesh and both cell save paths. Caller instructions and unrelated relocations unchanged. Win32 tools/test_form_type.py passed /Od and /O2 with 1,752 reads per mode across all flag combinations and bit/inverse patterns without writes. Address map preserved all 68,666 function address/size pairs. No game saves loaded or written.
 - E410: Restored the borrowed AI process at MobileObject +68 (008D8520). Removed hiding methods on Actor/PlayerCharacter, moved the five misnamed player date calls to GetCurrentAIProcess and kept the unrelated world, quest and shader readers separate. The shared getter matches all 17 PC bytes. Verified 786/786 compiled calls across 259 bodies including repeated variants; all caller instruction bytes and unrelated external relocations stayed identical. Reconciled local helpers and extra NPC copies with 009344D0, 00970D50, 00606540 and 006047C0; StealAlarm also uses a different receiver view. All three Win32 offset checks survived generation, 68,666 address/size pairs retained. Win32 tools/test_mobile_process.py passed /Od and /O2 (88 calls each, const and mutable record images, null and changed pointers, no writes). This does not run AI in game.
 - E409: Removed the hiding mutable TESForm::GetDisabled declaration and verified 00440DA0 as the inherited const flag read at +8, mask 0x800. Rebuilt 83 calls across 66 COFF bodies (80 in 63 distinct routines plus three repeated LowProcess bodies). All match the PC call counts; instruction bytes and unrelated relocations within each caller stayed identical. The getter uses different branch instructions for the same boolean result. Win32 tools/test_form_type.py passed /Od and /O2 with 528 disabled checks per mode across TESForm, TESObjectREFR, MobileObject and Actor record images, no writes, plus the 256 form types. Retained all 68,666 address/size pairs. No in-game runtime test.
 - E408: Restored the TES and CELL submerged-reference loops (0045CDA0, 00558C90) for interior and exterior loads, using the native cell list and grid slots. Matched 12 PC activation calls at 00C6A270 including the two forced callers. Restored recursive 00C68900 child traversal and the integer activation payload, distinct from friction. Win32 /Od and /O2 passed tools/test_submerged_activation.py, tools/test_bhk_activation.py (64 cases each) and tools/test_bhk_walk.py (including child-array growth on a live scene node). The tests record the callback boundary; no in-game or live rigid-body execution. All 68,666 address/size pairs retained.
@@ -1609,6 +1612,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int408r/strict-x86 (18 rebuilt) | 114,636 | 580 | 1,109 | Strict -22/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 | int409r/strict-x86 (55 rebuilt) | 114,627 | 580 | 1,108 | Strict -9/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 | int410r/strict-x86 (104 rebuilt) | 114,616 | 580 | 1,107 | Strict -11/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
+| int411r/strict-x86 (71 rebuilt) | 114,602 | 580 | 1,106 | Strict -14/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1729,7 +1733,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Check the deleted-form flag 00440D80 on the actor startup path (mask 0x20 not disabled 0x800), comparing the compiled AI and reference checks to existing TESForm providers. Keep non-form receivers separate.
+- Next: Check the alleged BSFile_GetDevice call in ProcessLists::InitPackageLocations (00970D50) and distinguish actor extra-data access from unrelated device helpers. Preserve the remaining save and process dependencies until independently verified.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

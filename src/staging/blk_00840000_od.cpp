@@ -5754,7 +5754,7 @@ void TESSaveLoadGame::LoadCharControllers()
                 ((TESSaveLoadGame*)DAT_011de45c)->TESSaveLoadGame_LoadGameDataOLD(&mode, 2);
                 if (static_cast<BaseProcess*>(process)->GetPhysicsCharacterController())
                     ((CharControllerProcess*)process)->HighProcess_LoadCharController(id);
-                else if (!id->FUN_00440d80() || !id->GetDisabled())
+                else if (!id->IsDeleted() || !id->GetDisabled())
                 {
                     Warning_005b5e40(
                         "SAVELOAD: (LoadCharControllers()) Mob %s %08X does not have a character controller to load.",

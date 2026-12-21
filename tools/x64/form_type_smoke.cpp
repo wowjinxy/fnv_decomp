@@ -34,30 +34,39 @@ static void CheckType()
 }
 
 template<class T>
-static void CheckDisabled()
+static void CheckFlags()
 {
     // A hidden method changes the owner; a second overload makes this ambiguous.
     static_assert(std::is_same_v<decltype(&T::GetDisabled), bool (TESForm::*)() const>);
+    static_assert(std::is_same_v<decltype(&T::IsAltered), bool (TESForm::*)() const>);
     static_assert(offsetof(T, iFormFlags) == 8);
     alignas(T) unsigned char image[sizeof(T)];
     auto* form = reinterpret_cast<T*>(image);
     const T* view = form;
     unsigned char expected[sizeof(T)];
     std::memset(expected, 0xa5, sizeof(expected));
-    const auto check = [&](unsigned flags, bool disabled) {
+    const auto check = [&](unsigned flags) {
         std::memcpy(expected + 8, &flags, sizeof(flags));
         std::memcpy(image, expected, sizeof(image));
-        assert(form->GetDisabled() == disabled);
-        assert(std::memcmp(image, expected, sizeof(image)) == 0);
-        assert(view->GetDisabled() == disabled);
-        assert(std::memcmp(image, expected, sizeof(image)) == 0);
+        const auto verify = [&](bool result, unsigned mask) {
+            assert(result == ((flags & mask) != 0));
+            assert(std::memcmp(image, expected, sizeof(image)) == 0);
+        };
+        verify(form->IsAltered(), 0x02);
+        verify(view->IsAltered(), 0x02);
+        verify(form->IsDeleted(), 0x20);
+        verify(view->IsDeleted(), 0x20);
+        verify(form->GetDisabled(), 0x800);
+        verify(view->GetDisabled(), 0x800);
     };
-    check(0, false);
-    check(~0u, true);
+    constexpr unsigned combinations[] = {0, 2, 0x20, 0x22, 0x800, 0x802, 0x820, 0x822};
+    for (unsigned flags : combinations)
+        check(flags);
+    check(~0u);
     for (unsigned bit = 1; bit; bit <<= 1)
     {
-        check(bit, bit == 0x800u);
-        check(~bit, bit != 0x800u);
+        check(bit);
+        check(~bit);
     }
 }
 
@@ -65,8 +74,8 @@ int main()
 {
     CheckType<TESObject>();
     CheckType<TESBoundObject>();
-    CheckDisabled<TESForm>();
-    CheckDisabled<TESObjectREFR>();
-    CheckDisabled<MobileObject>();
-    CheckDisabled<Actor>();
+    CheckFlags<TESForm>();
+    CheckFlags<TESObjectREFR>();
+    CheckFlags<MobileObject>();
+    CheckFlags<Actor>();
 }

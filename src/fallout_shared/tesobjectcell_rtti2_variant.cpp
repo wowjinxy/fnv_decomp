@@ -131,7 +131,7 @@ void SceneB54::TESObjectCELL_AttachModels(bool abSetupMopp)
                 }
                 bool bDisabled4 = false;
                 bDisabled4 = pRef->GetDisabled();
-                if (!bDisabled4 && !pRef->FUN_00440d80())
+                if (!bDisabled4 && !pRef->IsDeleted())
                 {
                     if (pRef->IsActor() && (!DAT_011de45c->FUN_0047c850() || DAT_011de45c->FUN_0047c850()))
                     {

@@ -2322,7 +2322,7 @@ void UpdateManager::UpdateMobileObject(MobileObject* apMob)
     BSSimpleList<Actor*>* listVal;
     BSSimpleList<Actor*>* otherListA;
     BSSimpleList<Actor*>* nodeVal;
-    if (current && !current->IsStillLoading() && !current->GetDeleted() && !static_cast<const TESForm*>(current)->GetDisabled() &&
+    if (current && !current->IsStillLoading() && !current->IsDeleted() && !static_cast<const TESForm*>(current)->GetDisabled() &&
         static_cast<const MobileObject*>(current)->FUN_008d8520() && !current->FUN_00931850())
     {
         actorTmp = 0;

@@ -641,7 +641,7 @@ struct PtrView
 // pdb locals: inavmeshes, inumAltForms, pform, it, i, bhasAlteredInfo, navmeshID, pinfo, spnavmesh
 bool NavMeshInfoMap::ProcessBeforeSave()
 {
-    if (!FUN_00460340())
+    if (!IsAltered())
         return true;
     FormView* formTmp;
     unsigned int i5;
@@ -681,8 +681,8 @@ bool NavMeshInfoMap::ProcessBeforeSave()
         void* valueVal;
         InfoMap.GetNext(position, key3, reinterpret_cast<NavMeshInfo*&>(valueVal));
         NavMeshPtr mesh8;
-        if (((NavMeshInfo*)valueVal)->AcquireNavMesh(mesh8) && mesh8.Modelloader_GetReferencedThis()->FUN_00460340() &&
-            !mesh8.Modelloader_GetReferencedThis()->FUN_00440d80())
+        if (((NavMeshInfo*)valueVal)->AcquireNavMesh(mesh8) && mesh8.Modelloader_GetReferencedThis()->IsAltered() &&
+            !mesh8.Modelloader_GetReferencedThis()->IsDeleted())
             mesh8.Modelloader_GetReferencedThis()->UpdateNavMeshInfo();
     }
     CheckMap();
@@ -1158,7 +1158,7 @@ void NavMeshInfoMap::CheckMap()
                                 invalidatedList.FUN_007cb2e0(&meshInfo);
                                 continue;
                             }
-                            if (activeMesh.GetPtr()->FUN_00440d80())
+                            if (activeMesh.GetPtr()->IsDeleted())
                                 invalidatedList.FUN_007cb2e0(&meshInfo);
                             for (unsigned int k = 0; k < meshInfo->AdjacentNavMeshes.GetSize(); ++k)
                             {

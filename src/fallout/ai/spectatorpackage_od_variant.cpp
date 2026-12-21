@@ -1983,7 +1983,7 @@ void Package8020::SpectatorPackage_Update(Actor* pOwner)
             updated = true;
             continue;
         }
-        if (target && (target->HasHealth(0) || target->FUN_00440d80() || target->GetIsParalyzed() || target->GetHasKnockedState()))
+        if (target && (target->HasHealth(0) || target->IsDeleted() || target->GetIsParalyzed() || target->GetHasKnockedState()))
         {
             entry->target = 0;
             updated = true;

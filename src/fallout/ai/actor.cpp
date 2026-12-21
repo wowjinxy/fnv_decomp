@@ -114587,7 +114587,7 @@ void ActorWorker::Actor_UpdateCombat()
             if (var_8)
             {
                 if ((((ActorVtblStandin*)var_8)->v139(0) && !((ActorVtblStandin*)var_8)->v186()) ||
-                    var_8->GetDisabled() || var_8->GetDeleted() || ((Actor_helpers::Dummy*)var_8)->Actor_IsUnConscious())
+                    var_8->GetDisabled() || var_8->IsDeleted() || ((Actor_helpers::Dummy*)var_8)->Actor_IsUnConscious())
                 {
                     ((ActorVtblStandin*)this)->v269(var_8);
                     return;

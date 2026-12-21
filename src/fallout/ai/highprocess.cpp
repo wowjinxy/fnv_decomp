@@ -15958,9 +15958,9 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
             ((HighProcess*)this)->SetProcessTarget(actor, 1);
         return;
     }
-    else if ((targetRef4->GetDeleted() && !((FollowData*)targetRef4->BSFile_GetDevice())->GetLinkedRef()) || targetRef4->GetDisabled())
+    else if ((targetRef4->IsDeleted() && !((FollowData*)targetRef4->BSFile_GetDevice())->GetLinkedRef()) || targetRef4->GetDisabled())
     {
-        if (targetRef4->GetDeleted())
+        if (targetRef4->IsDeleted())
             packageTmp->AssignTargetReference(targetRef4, true);
         if (complete)
             ((HighProcess*)this)->SetProcessTarget(actor, 1);
@@ -17356,7 +17356,7 @@ void HighProcess::ProcessAcquire(Actor* apActor)
     Procedure17* a = (Procedure17*)(p->GetTarget());
     if (!((LowProcess*)this)->vfn_80c(apActor, h))
     {
-        if (!pTarget || pTarget->FUN_00440d80() || pTarget->GetDisabled() || !pAcquireObject)
+        if (!pTarget || pTarget->IsDeleted() || pTarget->GetDisabled() || !pAcquireObject)
             ((LowProcess*)this)->FindPackageTarget(apActor);
     }
     else
@@ -17429,7 +17429,7 @@ void HighProcess::ProcessAcquire(Actor* apActor)
         }
         else
         {
-            if (!pTarget || pTarget->FUN_00440d80() || pTarget->GetDisabled())
+            if (!pTarget || pTarget->IsDeleted() || pTarget->GetDisabled())
                 ((LowProcess*)this)->FindPackageTarget(apActor);
             if (p->FUN_0041ca90() == 8 || p->FUN_0041ca90() == 16)
             {
@@ -18956,9 +18956,9 @@ bool HighProcess::CanPerformActorAction(Actor* apActor, float afTimeDelta)
         pPackage->AssignTargetReference(((Actor*)pTarget), true);
         return false;
     }
-    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->GetDisabled())
+    else if (((Actor*)pTarget)->IsDeleted() || ((Actor*)pTarget)->GetDisabled())
     {
-        if (((Actor*)pTarget)->FUN_00440d80())
+        if (((Actor*)pTarget)->IsDeleted())
             pPackage->AssignTargetReference(((Actor*)pTarget), true);
         this->SetProcessTarget(apActor, 1);
         return false;
@@ -19349,9 +19349,9 @@ void HighProcess::Update_008f4020(Actor* ref, float time)
                         else
                             again11 = false;
                     }
-                    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->GetDisabled())
+                    else if (((Actor*)pTarget)->IsDeleted() || ((Actor*)pTarget)->GetDisabled())
                     {
-                        if (((Actor*)pTarget)->FUN_00440d80())
+                        if (((Actor*)pTarget)->IsDeleted())
                             package14->AssignTargetReference(((Actor*)pTarget), 1);
                         this->SetProcessTarget(actor18, 1);
                         return;
@@ -24141,7 +24141,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
             }
             else
             {
-                if (pTarget->FUN_00440d80() && ((Q980T*)pTarget->BSFile_GetDevice())->ExtraDataList_GetReferencePointer() == 0)
+                if (pTarget->IsDeleted() && ((Q980T*)pTarget->BSFile_GetDevice())->ExtraDataList_GetReferencePointer() == 0)
                 {
                     p18Local4->AssignTargetReference(pTarget, 1);
                     ((HighProcess*)this)->SetProcessTarget(apRefr, 1);
@@ -25684,16 +25684,16 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
     TESPackage* pPackage = 0;
     pPackage = this->GetOneTimePackage();
     Var28Obj* pPkgData = ((MidObj8ee*)apActor->BSFile_GetDevice())->ExtraDataList_GetPackageExtra();
-    if (pTarget == 0 || pTarget->FUN_00440d80())
+    if (pTarget == 0 || pTarget->IsDeleted())
         ((LowProcess*)this)->FindPackageTarget(apActor);
     if (pTarget == 0)
     {
         if (abInterateindex)
             ((HighProcess*)this)->SetProcessTarget(apActor, 1);
     }
-    else if (pTarget->FUN_00440d80() || pTarget->GetDisabled())
+    else if (pTarget->IsDeleted() || pTarget->GetDisabled())
     {
-        if (pTarget->FUN_00440d80())
+        if (pTarget->IsDeleted())
             pPackage->AssignTargetReference(pTarget, 1);
         if (abInterateindex)
             ((HighProcess*)this)->SetProcessTarget(apActor, 1);
@@ -26381,9 +26381,9 @@ void HighProcess::ProcessAmbushWait(Actor* apActor)
                 fEvaluateAcquireTimer -= PackageApproach::DAT_011f6394.FUN_0084d030();
             }
         }
-        else if (pTarget->FUN_00440d80())
+        else if (pTarget->IsDeleted())
         {
-            if (pTarget->FUN_00440d80())
+            if (pTarget->IsDeleted())
                 pProcessVal->AssignTargetReference(pTarget, 1);
             apActor->SetForceSneak(false);
             bHiding = false;
@@ -26585,7 +26585,7 @@ void HighProcess::Update(MobileObject* aArg)
             return;
         if (!((Actor*)aArg)->MobileObject_IsTalkingActivator())
         {
-            if (!((TESObjectREFR*)aArg)->GetNiNode() || ((Actor*)aArg)->FUN_00440d80() || ((Actor*)aArg)->GetDisabled())
+            if (!((TESObjectREFR*)aArg)->GetNiNode() || ((Actor*)aArg)->IsDeleted() || ((Actor*)aArg)->GetDisabled())
                 return;
         }
         pTarget3 = ((Actor*)aArg)->GetParentCell();
@@ -27168,9 +27168,9 @@ void HighProcess::Update(MobileObject* aArg)
                                 }
                                 else
                                 {
-                                    if (pTarget->FUN_00440d80() || pTarget->GetDisabled())
+                                    if (pTarget->IsDeleted() || pTarget->GetDisabled())
                                     {
-                                        if (pTarget->FUN_00440d80())
+                                        if (pTarget->IsDeleted())
                                             after7e->AssignTargetReference(pTarget, 1);
                                         ((HighProcess*)this)->SetProcessTarget(pActorY, 1);
                                     }

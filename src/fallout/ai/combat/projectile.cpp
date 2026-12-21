@@ -2012,7 +2012,7 @@ void __cdecl FinishProjectile();       // 0x009bc8f0
 // pdb locals: pfireNode, p3d
 void BeamProjectile::UpdateProjectile(float afDelta)
 {
-    if (FUN_00440d80())
+    if (IsDeleted())
         return;
     if (reinterpret_cast<float(__thiscall*)(Projectile*)>(&projectile_update_calls::GetAge)(this) == 0.0)
         reinterpret_cast<void(__thiscall*)(Projectile*, float)>(&projectile_update_calls::Projectile_CheckExplosion)(this, afDelta);
@@ -8613,7 +8613,7 @@ struct FlameUpdateArguments
 // pdb locals: pfireNode, p3d
 void __fastcall UpdateFlameProjectile(FlameProjectile* projectile, FlameUpdateArguments args)
 {
-    if (projectile->FUN_00440d80())
+    if (projectile->IsDeleted())
         return;
     AVObject9b34* pkRoot = reinterpret_cast<Parent9b34*(__thiscall*)(Projectile*)>(&projectile_update_calls::GetOwner)(projectile) ? reinterpret_cast<Parent9b34*(__thiscall*)(Projectile*)>(&projectile_update_calls::GetOwner)(projectile)->GetAttachNode() : 0;
     Node9b34* pkNode = reinterpret_cast<Node9b34*>(projectile->GetNiNode());

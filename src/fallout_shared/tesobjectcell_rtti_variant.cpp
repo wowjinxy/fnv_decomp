@@ -273,7 +273,6 @@ class ReferenceList
 // Verified native methods use only their typed receiver in ECX.
 ReferenceList* __fastcall GetRefList_009604f0(TESObjectCELL* cell);
 TESBoundObject* __fastcall BGSSaveFormBuffer_GetForm(TESObjectREFR* reference);
-bool __fastcall FUN_00440d80(const TESObjectREFR* reference);
 bool __fastcall FUN_00477ba0(TESObjectREFR* reference);
 void* __fastcall FUN_00568e50(TESObjectREFR* reference);
 void __fastcall TESObjectCELL_CellRefLockLeave(TESObjectCELL* cell);
@@ -312,7 +311,7 @@ TESObjectREFR* __cdecl TESObjectCELL_PickRandomTeleportDoorInSpace(TESForm* apDo
         while (cursor4 && !cursor4->IsEmpty())
         {
             TESObjectREFR* reference = cursor4->GetItem();
-            if (BGSSaveFormBuffer_GetForm(reference)->GetFormType() == 28 && !FUN_00440d80(reference) && !reference->GetDisabled() &&
+            if (BGSSaveFormBuffer_GetForm(reference)->GetFormType() == 28 && !reference->IsDeleted() && !reference->GetDisabled() &&
                 !FUN_00477ba0(reference))
             {
                 TESObjectDOOR* door = dynamic_cast<TESObjectDOOR*>(BGSSaveFormBuffer_GetForm(reference));
@@ -388,10 +387,10 @@ void TESObjectCELL::SaveGameTest()
             if (changes)
                 changes->InventoryChanges_RemoveAllItems(reference, g_thePlayer, false, false, true, false, -1, 0);
             // Actor.h still declares slot 0x460 without its reference and float parameters.
-            if (actor && !actor->GetDisabled() && !actor->FUN_00440d80())
+            if (actor && !actor->GetDisabled() && !actor->IsDeleted())
                 reinterpret_cast<void (__thiscall*)(Actor*, TESObjectREFR*, float)>(
                     (*reinterpret_cast<void***>(actor))[0x118])(actor, g_thePlayer, 10.0f);
-            if (actor && !actor->GetEssential() && !actor->GetDisabled() && !actor->FUN_00440d80() &&
+            if (actor && !actor->GetEssential() && !actor->GetDisabled() && !actor->IsDeleted() &&
                 !actor->HasHealth(false))
             {
                 actor->Alert(reinterpret_cast<PlayerCharacter*>(g_thePlayer), 0, 0, 0, 0, 0, 1, 0);

@@ -8440,7 +8440,7 @@ void LowProcess::ResetAndClear(unsigned int auiFlags, MobileObject* a2)
         m_uFlags = false;
         fTrackedDamage = 0.0f;
     }
-    if (!a2->FUN_00440d80())
+    if (!a2->IsDeleted())
         DAT_011de45c->TESSaveLoadGame_GetRevertBefore();
     if (0)
     {

@@ -129,7 +129,7 @@ void NavMesh::InitItem()
         ((TESForm*)GetNavMeshInfo_0068efb0())->SetCollisionDisabled(true);
     if (IsDeleted())
     {
-        bool altered = g_TES->GetNavMeshInfoMap()->FUN_00460340();
+        bool altered = g_TES->GetNavMeshInfoMap()->IsAltered();
         SetDeletionState(false);
         g_TES->GetNavMeshInfoMap()->SetAltered(altered);
     }

@@ -19012,7 +19012,7 @@ bool FollowProcess::MiddleHighProcess_ProcessFollowOneHour(Actor* apActor, float
             return false;
     }
     TESObjectREFR* target = 0;
-    if (!pTarget || pTarget->GetDeleted())
+    if (!pTarget || pTarget->IsDeleted())
     {
         FindPackageTarget(apActor);
         if (pTarget)
@@ -36217,7 +36217,7 @@ void ProcedureProcess::MiddleHighProcess_Update(ProcedureActor* apActor)
     if (!apActor)
         return;
 
-    if (!apActor->GetNiNode() || apActor->GetDeleted() || apActor->GetDisabled() ||
+    if (!apActor->GetNiNode() || apActor->IsDeleted() || apActor->GetDisabled() ||
 
         !apActor->FUN_008d6f30() || !apActor->FUN_008d6f30()->TESObjectCELL_GetLoaded())
     {
@@ -36457,7 +36457,7 @@ void ProcedureProcess::MiddleHighProcess_Update(ProcedureActor* apActor)
                 if (!pTarget)
                     FindPackageTarget(h);
 
-                if (!pTarget || pTarget->GetDeleted())
+                if (!pTarget || pTarget->IsDeleted())
                     SetProcessTarget(h, 1);
 
                 if (!((PackageProcedureAccess*)p)->TESPackage_GetWaiting())

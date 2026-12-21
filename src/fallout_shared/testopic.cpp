@@ -1719,7 +1719,7 @@ void TESTopic_Shell::InitializeTopic()
                         for (int k = 0; k < size; k++)
                         {
                             TESTopicInfo* info = questInfo->GetInfoArray()->GetAt(k);
-                            if (!info->GetDeleted())
+                            if (!info->IsDeleted())
                                 nonDeletedCount++;
                         }
                     }

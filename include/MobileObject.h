@@ -143,7 +143,6 @@ public:
     bool IsDead();
     void Actor_UnloadPermanentMagic() {} // src: XBOX_RETAIL_PDB 0x008c30a0
 
-    bool FUN_00440d80();
     bool MobileObject_IsTalkingActivator();
     bool IsSwimming_005a2030() const;
     bool Actor_IsAtPoint(const NiPoint3& aPoint, float afRadius, bool abExpandRadius, bool abAlwaysTestHeight);

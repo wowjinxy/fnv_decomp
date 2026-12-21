@@ -47,7 +47,6 @@ public:
     void StartSave();
     void EndSave();
     void SetAlteredAndRevertNavMeshes(bool value);
-    bool FUN_00460340();
     bool ProcessBeforeSave();
     bool SavesBefore_006b6910(TESForm* form);
     void RegisterNavMeshInfo(TeleportableReference* info);

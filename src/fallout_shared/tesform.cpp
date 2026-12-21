@@ -2052,7 +2052,7 @@ void FUN_00484730_shell::TESForm_SetAltered(bool abAltered)
 {
     if (abAltered)
     {
-        if (!((TESForm*)this)->FUN_00460340() && !IsTemporary() && ms_pAllForms)
+        if (!((TESForm*)this)->IsAltered() && !IsTemporary() && ms_pAllForms)
         {
             bool bAddToList = true;
             for (unsigned int iIndex = 0; iIndex < static_cast<const NiTLargePrimitiveArray<TESForm*>*>(ms_pAllForms)->GetSize(); iIndex++)
@@ -2072,7 +2072,7 @@ void FUN_00484730_shell::TESForm_SetAltered(bool abAltered)
     }
     else
     {
-        if (((TESForm*)this)->FUN_00460340() && ms_pAllForms)
+        if (((TESForm*)this)->IsAltered() && ms_pAllForms)
         {
             for (unsigned int iIndex = 0; iIndex < static_cast<const NiTLargePrimitiveArray<TESForm*>*>(ms_pAllForms)->GetSize(); iIndex++)
             {
@@ -2191,8 +2191,8 @@ void FUN_00485340_shell::TESForm_CopyComponent(BaseFormComponent* apCopyFC)
     TESForm* pCopy = dynamic_cast<TESForm*>(apCopyFC);
     if (!pCopy)
         return;
-    if (((TESForm*)this)->FUN_00460340() != ((TESForm*)pCopy)->FUN_00460340())
-        SetAltered(((TESForm*)pCopy)->FUN_00460340());
+    if (((TESForm*)this)->IsAltered() != ((TESForm*)pCopy)->IsAltered())
+        SetAltered(((TESForm*)pCopy)->IsAltered());
     *((unsigned char*)this + 4) = pCopy->GetFormType();
     iFormFlags = ((TesformOffset08View*)pCopy)->GetFlags() & 0xffffbfff | (iFormFlags & 0x4000);
 }

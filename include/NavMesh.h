@@ -154,8 +154,6 @@ public:
     void FUN_00558220(NiPoint3*, unsigned short);
     unsigned int* FUN_00699af0(unsigned short);
     void FindAdjacentEdge(unsigned short, int, NavMesh*&, unsigned short&, int&);
-    bool FUN_00460340();
-    bool FUN_00440d80();
     void UpdateNavMeshInfo();
     void PathingRequestCoveredMove_SetCombatCoverLocation(NavMeshInfo*);
     void PathingRequestCoveredMove_SetCombatCoverLocation(b9_big*);

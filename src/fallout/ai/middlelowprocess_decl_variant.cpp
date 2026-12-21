@@ -21,7 +21,7 @@ void LowProcess::MiddleLowProcess_ProcessCombat(Actor* apActor)
     Actor* actor = 0;
     actor = dynamic_cast<Actor*>(pTarget);
     bool bUpdated = false;
-    if (!pTarget || actor->GetDisabled() || actor->GetDeleted() || actor->HasHealth(false))
+    if (!pTarget || actor->GetDisabled() || actor->IsDeleted() || actor->HasHealth(false))
     {
         apActor->Unk_10D(0);
         apActor->Actor_EndInterruptPackage(false);

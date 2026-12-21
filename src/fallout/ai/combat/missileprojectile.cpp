@@ -898,7 +898,7 @@ void MissileProjectile::UpdateProjectile_009b8030(float afDelta)
         Initialize3D();
     if (reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetElapsedTime)(this) > reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetDetonationDelay)(this) && (reinterpret_cast<UpdateList*>(&kImpacts)->FUN_008256d0() || m_bHasImpactData))
         reinterpret_cast<void(__thiscall*)(void*)>(MissileLocal::Detonate)(this);
-    if (FUN_00440d80() || reinterpret_cast<bool(__thiscall*)(void*)>(MissileLocal::IsDeleted)(this))
+    if (IsDeleted() || reinterpret_cast<bool(__thiscall*)(void*)>(MissileLocal::IsDeleted)(this))
         return;
     if ((*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150)) == 4)
     {

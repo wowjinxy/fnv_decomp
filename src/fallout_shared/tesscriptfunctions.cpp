@@ -21175,7 +21175,7 @@ extern ReferenceRemovalManager DAT_011cacb8;
 // @fnv 0x005d8e20
 // src: EXE 0x005d8e20
 bool __cdecl Cmd_MarkForDelete_Execute(void* unused1, void* unused2, TESObjectREFR* reference) {
-    if (reference && !reference->FUN_00440d80() &&
+    if (reference && !reference->IsDeleted() &&
         static_cast<void*>(reference) != static_cast<void*>(pPlayer)) {
         reference->MarkForDeletion(true);
         if (!reference->FUN_00484e60(0)) {
