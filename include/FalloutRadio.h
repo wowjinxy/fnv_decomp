@@ -17,12 +17,16 @@ public:
     class RadioReceiver
     {
     public:
-        void* form;
+        TESObjectREFR* form;
         BSSoundHandle sound;
-        char padding[12];
+        BSSoundHandle secondarySound;
         unsigned char active;
+        unsigned char playing;
+        unsigned char unk1e;
+        unsigned char changed;
 
-        void* FalloutRadio_FORadioReceiver_ScalarDtor(bool);
+        RadioReceiver();
+        ~RadioReceiver();
         void InitLoadGame(BGSLoadGameBuffer*);
     };
 
@@ -54,6 +58,7 @@ public:
 
     static bool __cdecl SetRadioEnabled(bool);
     static bool SetRadioReferenceEnabled(TESObjectREFR*, bool);
+    static RadioReceiver* GetActiveReceiver(TESObjectREFR* apRequestedReceiver);
     static void RefreshRadioReceivers(bool);
     static bool __cdecl Update(bool);
     static void UpdateRadioConversations(bool);

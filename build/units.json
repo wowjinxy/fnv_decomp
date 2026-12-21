@@ -4591,7 +4591,6 @@
     "??_G?$BSSimpleList@PAVInventoryStackRecord@@@@QAEPAXI@Z": "0x004702f0",
     "??_GB3B930Item@@QAEPAXI@Z": "0x005c90d0",
     "??_GConv_00832010@@QAEPAXI@Z": "0x00798450",
-    "??_GEntry2_00832010@@QAEPAXI@Z": "0x00832190",
     "??_GEntry_00832010@@QAEPAXI@Z": "0x00832160",
     "??_GFUN_009b3490_shell@@QAEPAXI@Z": "0x009b3490",
     "??_R0?AVTESBoundObject@@@8": "0x01183108",
@@ -4760,7 +4759,13 @@
     "??_G?$BSSimpleList@I@@QAEPAXI@Z": "0x004702f0",
     "?DAT_011dd554@@3V?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@A": "0x011dd554",
     "?DAT_011dd58c@@3V?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@A": "0x011dd58c",
-    "?DAT_011dd59c@@3V?$BSSimpleList@I@@A": "0x011dd59c"
+    "?DAT_011dd59c@@3V?$BSSimpleList@I@@A": "0x011dd59c",
+    "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0",
+    "?RemoveHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXXZ": "0x0063f7b0",
+    "??0?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@AAPAVRadioReceiver@FalloutRadio@@@Z": "0x00470440",
+    "??_GRadioReceiver@FalloutRadio@@QAEPAXI@Z": "0x00832190",
+    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0",
+    "__ehhandler$?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x00eeb0fb"
    },
    "eh_tails": [
     {
@@ -81842,7 +81847,6 @@
     "?FUN_005ae3d0@FUN_0096a2d0@fnv_0096dcb0@@QAEXPAPAUActor96@2@@Z": "0x005ae3d0",
     "?FUN_005ae3d0@List970@@QAEXPAPAVActor@@@Z": "0x005ae3d0",
     "?FUN_005ae3d0@List_973590@@QAEXAAPAVActor@@@Z": "0x005ae3d0",
-    "?FUN_005ae3d0@ReceiverList652@@QAEXAAPAUReceiver652@@@Z": "0x005ae3d0",
     "?FUN_005ae3d0@RetCls@fnv_009715c0@@QAEXABQAUMob9715@2@@Z": "0x005ae3d0",
     "?CombatController_GetShowVerboseMessages@@YAEXZ": "0x005b6f70",
     "?ProcessArray_GetProcessLevelTail@ActorArray9734@@QAEIH@Z": "0x005be5c0",
@@ -81926,7 +81930,6 @@
     "?FUN_008256d0@Node_973590@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@ProcesslistsListNodeView@fnv_00976680@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@S_972aa0_ActorNode@fnv_00972aa0@@QAE_NXZ": "0x008256d0",
-    "?FalloutRadio_GetActiveReceiver@@YAPAUReceiver652@@PAVTESObjectREFR@@@Z": "0x00832930",
     "?LoadGameBGS_0083c330@FUN_0083b830@@QAEXPAUBuffer652@@@Z": "0x0083c330",
     "?FUN_0084d030@FUN_0084d030_timer@fnv_0096d810@@QAEMXZ": "0x0084d030",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@Controller96@@QAEIXZ": "0x0084e3a0",
@@ -82508,7 +82511,9 @@
     "?g_f5920GameTime@@3MA": "0x011e0358",
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?Script_InitActionList@@YAXPAVTESObjectREFR@@PAVExtraDataList@@@Z": "0x005ac190",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?GetActiveReceiver@FalloutRadio@@SAPAVRadioReceiver@1@PAVTESObjectREFR@@@Z": "0x00832930",
+    "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0"
    }
   },
   {
@@ -83988,7 +83993,7 @@
     },
     {
      "address": "0x00832190",
-     "symbol": "?FalloutRadio_FORadioReceiver_ScalarDtor@FUN_00832190_shell@@QAEPAXI@Z",
+     "symbol": "??_GRadioReceiver@FalloutRadio@@QAEPAXI@Z",
      "size": 44
     },
     {
@@ -84028,7 +84033,7 @@
     },
     {
      "address": "0x008327d0",
-     "symbol": "??0FUN_008327d0@@QAE@XZ",
+     "symbol": "??0RadioReceiver@FalloutRadio@@QAE@XZ",
      "size": 92
     },
     {
@@ -84038,7 +84043,7 @@
     },
     {
      "address": "0x00832930",
-     "symbol": "?FalloutRadio_GetActiveReceiver@@YAPAVRadioReceiver@FalloutRadio@@H@Z",
+     "symbol": "?GetActiveReceiver@FalloutRadio@@SAPAVRadioReceiver@1@PAVTESObjectREFR@@@Z",
      "size": 107
     },
     {
@@ -84294,7 +84299,6 @@
     "?DestroyIfFlagged@RadioConvTask@fnv_00837290@@QAEPAXI@Z": "0x00837290",
     "?FUN_004f15a0@Sound@RadioUpdate@@QAEXH@Z": "0x004f15a0",
     "?FalloutRadio_GetActiveStation@@YAPAVRadioReceiver@FalloutRadio@@I@Z": "0x00832830",
-    "?FalloutRadio_GetActiveReceiver@@YAPAVRadioReceiver@FalloutRadio@@H@Z": "0x00832930",
     "?FUN_00ad8830@RadioUpdateSndHandle@@QAEXH@Z": "0x00ad8830",
     "?FUN_00ad8830@Sound@RadioUpdate@@QAEXH@Z": "0x00ad8830",
     "?FUN_00ad88f0@RadioUpdateSndHandle@@QAEXXZ": "0x00ad88f0",
@@ -84342,12 +84346,9 @@
     "??0BSSoundHandle@@QAE@XZ": "0x0041a250",
     "??0Conversation@@QAE@PAVCharacter@@PAVPlayerCharacter@@PAVTESTopic@@@Z": "0x0083b850",
     "??0Conversation@fnv_008372e0@@QAE@PAVCharacter@@0PAVTESTopic@@@Z": "0x0083b850",
-    "??0FUN_008327d0@radio_detail@@QAE@XZ": "0x008327d0",
     "??0FUN_00833150@fnv_00832cb0@@QAE@XZ": "0x00833150",
     "??0RadioConvTask@@QAE@PAURadioState@@@Z": "0x00837250",
-    "??0RadioLoadReceiverEntry@@QAE@XZ": "0x008327d0",
     "??0RadioLoadStationEntry@@QAE@XZ": "0x00833150",
-    "??0Rec@@QAE@XZ": "0x008327d0",
     "??0SL@@QAE@XZ": "0x0096a2d0",
     "??1?$BSSimpleList@M@@QAE@XZ": "0x008373f0",
     "??1?$BSSimpleList@PAUS_008356e0_Item@@@@QAE@XZ": "0x0046ffb0",
@@ -84366,7 +84367,6 @@
     "??_GConversation@fnv_008359e0@@QAEPAXI@Z": "0x00798450",
     "??_GFUN_00832160@@QAEPAXI@Z": "0x00832160",
     "??_GFUN_00832160@fnv_00832cb0@@QAEPAXI@Z": "0x00832160",
-    "??_GFUN_00832190@@QAEPAXI@Z": "0x00832190",
     "??_GRadioUpdateObj@@QAEPAXI@Z": "0x00798450",
     "??_R0?AVTESActorBase@@@8": "0x011846e8",
     "??_R0?AVTESBoundObject@@@8": "0x01183108",
@@ -84459,7 +84459,6 @@
     "?FUN_00457990@RadioUpdateVec3@@QBEMXZ": "0x00457990",
     "?TESDataHandler_GetWorldSpaceList@Entry@RadioUpdate@@QAEPAUInfo@2@XZ": "0x00460140",
     "?TESDataHandler_GetWorldSpaceList@RadioUpdateObj@@QAEPAV1@XZ": "0x00460140",
-    "?FUN_00470470@RadioListCleanup@@QAEXXZ": "0x00470470",
     "?FUN_004812f0@@YAHPBD0@Z": "0x004812f0",
     "?TESForm_GetFormByNumericID@@YAPAVTESForm@@I@Z": "0x004839c0",
     "?powf_004dd150@@YAMMM@Z": "0x004dd150",
@@ -84476,9 +84475,7 @@
     "?TESTopicInfo_IsRunImmediately@RadioUpdateObj@@QAE_NXZ": "0x00579200",
     "?Script_IsPendingEnabledReference@@YA_NPAVRadioStationRef@@@Z": "0x005aa680",
     "?FUN_005ae3d0@?$RadioLoadListView@I@@QAEXPAI@Z": "0x005ae3d0",
-    "?FUN_005ae3d0@?$RadioLoadListView@PAVRadioReceiver@FalloutRadio@@@@QAEXPAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0",
     "?FUN_005ae3d0@?$RadioLoadListView@PAVRadioStationState@FalloutRadio@@@@QAEXPAPAVRadioStationState@FalloutRadio@@@Z": "0x005ae3d0",
-    "?FUN_005ae3d0@ReceiverList@@QAEXPAPAUFUN_008327d0@radio_detail@@@Z": "0x005ae3d0",
     "?TESTopicInfo_RunResult@RadioUpdateObj@@QAEXHPAV1@@Z": "0x0061f170",
     "?RadioEntry_Data_SetLastSignalStrength@RadioUpdateSub4@@QAEX_N@Z": "0x00632d20",
     "?FUN_00639b40@RadioUpdateObj@@QAEHXZ": "0x00639b40",
@@ -84513,9 +84510,7 @@
     "?FalloutAudioMedia_MediaGetDuration@@YAHH@Z": "0x008308c0",
     "?FalloutAudioMedia_MediaGetDuration@RadioUpdate@@YAIH@Z": "0x008308c0",
     "?FalloutRadio_FORadioStation_ScalarDtor@RadioStationState@FalloutRadio@@QAEPAX_N@Z": "0x00832160",
-    "?FalloutRadio_FORadioReceiver_ScalarDtor@RadioReceiver@FalloutRadio@@QAEPAX_N@Z": "0x00832190",
     "?ForwardCall_008321c0@Holder00832160@@QAEXXZ": "0x008321c0",
-    "?FUN_008321e0@FUN_00832190_shell@@QAEXXZ": "0x008321e0",
     "?FalloutRadio_TunePipboyToStation@@YAXPAX_N@Z": "0x00832240",
     "?FalloutRadio_StationState_SetShouldBePlaying@FUN_00832440_shell@@QAEX_N@Z": "0x00832440",
     "?FalloutRadio_StationState_SetShouldBePlaying@RadioStationConversationView@@QAEX_N@Z": "0x00832440",
@@ -84530,9 +84525,6 @@
     "?FalloutRadio_GetActiveStation@@YAPAUStationView@@PAX@Z": "0x00832830",
     "?FalloutRadio_GetActiveStation@fnv_00832240@@YAPAURadioState@1@PAX@Z": "0x00832830",
     "?FalloutRadio_GetActiveStation@fnv_008359e0@@YAPAURadioStation@1@PAURadioRef@1@@Z": "0x00832830",
-    "?FalloutRadio_GetActiveReceiver@@YAPAUFORadioReceiver_Stub@@PAVTESObjectREFR@@@Z": "0x00832930",
-    "?FalloutRadio_GetActiveReceiver@@YAPAVRec@@PAVRef@@@Z": "0x00832930",
-    "?FUN_008329a0@@YAX_N@Z": "0x008329a0",
     "?FalloutRadio_StationState_SetJustTurnedOn@FUN_00833060_shell@fnv_00832cb0@@QAEX_N@Z": "0x00833060",
     "?FUN_008330b0@RadioUpdateSub4@@QAEXH@Z": "0x008330b0",
     "?FalloutRadio_StationState_SetContBroadcast@FUN_00833100_shell@fnv_00832cb0@@QAEX_N@Z": "0x00833100",
@@ -84687,7 +84679,6 @@
     "?SetFlag@FUN_008330b0_shell@fnv_00832cb0@@QAEX_N@Z": "0x008330b0",
     "?SetFlag@RadioStateData@fnv_008359e0@@QAEX_N@Z": "0x008330b0",
     "?SetItem@?$BSSimpleList@I@@QAEXABI@Z": "0x00726c60",
-    "?SetItem@RecList@@QAEXAAPAVRec@@@Z": "0x005ae3d0",
     "?SetMinMax@BSSoundHandle@@QAEXMM@Z": "0x00ad8be0",
     "?SetPosition@BSSoundHandle@@QAE_NMMM@Z": "0x00ad8b60",
     "?SetRadioEnabled@FalloutRadio@@SA_N_N@Z": "0x008324e0",
@@ -84725,7 +84716,6 @@
     "_GetRandomNumberInRange": "0x00944460",
     "___RTDynamicCast": "0x00ec43fb",
     "___security_cookie": "0x011c16bc",
-    "__ehhandler$??0FUN_008327d0@@QAE@XZ": "0x00f11e9b",
     "__ehhandler$?AdvanceConversation@@YA_NPAURadioState@@PAVTESTopic@@@Z": "0x00f120c6",
     "__ehhandler$?CreateRadioStationState@fnv_00832cb0@@YAPAVRadioStationState@FalloutRadio@@PAVTESObjectREFR@@0@Z": "0x00f11ecb",
     "__ehhandler$?FalloutRadio_TunePipboyToStation@fnv_00832240@@YA_NPAURefView@1@_N@Z": "0x00f11e38",
@@ -84755,7 +84745,14 @@
     "$SG81704": "0x0107ce44",
     "$SG83331": "0x0107cecc",
     "$SG81815": "0x0107cf4c",
-    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70"
+    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
+    "__ehhandler$??0RadioReceiver@FalloutRadio@@QAE@XZ": "0x00f11e9b",
+    "?RemoveAll@?$BSSimpleList@I@@QAEXXZ": "0x00470470",
+    "?GetActiveReceiver@FalloutRadio@@SAPAVRadioReceiver@1@PAVTESObjectREFR@@@Z": "0x00832930",
+    "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0",
+    "??0RadioReceiver@FalloutRadio@@QAE@XZ": "0x008327d0",
+    "??_GRadioReceiver@FalloutRadio@@QAEPAXI@Z": "0x00832190",
+    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0"
    }
   },
   {
@@ -576261,7 +576258,7 @@
     },
     {
      "address": "0x008321e0",
-     "symbol": "??1FUN_008321e0@@QAE@XZ",
+     "symbol": "??1RadioReceiver@FalloutRadio@@QAE@XZ",
      "size": 89
     },
     {
@@ -576510,7 +576507,6 @@
     "??1GO@@QAE@XZ": "0x0045cec0",
     "??1GlobalObject_0082ee80@@QAE@XZ": "0x0082ef50",
     "??1GlobalObject_0083b5e0@@QAE@XZ": "0x0083b6b0",
-    "??1List8321E0@@QAE@XZ": "0x00483710",
     "??1ListX@@QAE@XZ": "0x0046ffb0",
     "??1PrimaryBase_b5774@@UAE@XZ": "0x0040ecb0",
     "??1SecondaryBase_b5774@@QAE@XZ": "0x008153b0",
@@ -576786,7 +576782,6 @@
     "__ehhandler$??1FUN_0082ef50@@UAE@XZ": "0x00f11ca8",
     "__ehhandler$??1FUN_0082f260_cls@@UAE@XZ": "0x00f11ce6",
     "__ehhandler$??1FUN_0082f6c0@@UAE@XZ": "0x00f11d48",
-    "__ehhandler$??1FUN_008321e0@@QAE@XZ": "0x00f11e9b",
     "__ehhandler$??1FUN_00836030_class@@QAE@XZ": "0x00f1204b",
     "__ehhandler$??1FUN_0083b6b0@@UAE@XZ": "0x00f12368",
     "__ehhandler$??1FUN_0083b7d0@@QAE@XZ": "0x00f005f8",
@@ -576821,7 +576816,8 @@
     "$SG77737": "0x0107cc8c",
     "$SG77769": "0x0101a6c0",
     "$SG77772": "0x0101a6c0",
-    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70"
+    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
+    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0"
    }
   },
   {

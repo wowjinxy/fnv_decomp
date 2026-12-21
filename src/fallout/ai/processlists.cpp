@@ -45,6 +45,7 @@
 #include "../../../include/LockPrimitive.h"
 #include "../../../include/MagicCaster.h"
 #include "../../../include/MagicTarget.h"
+#include "../../../include/FalloutRadio.h"
 #include "../../../include/MapEntryCount.h"
 #include "../../../include/MobileObject.h"
 #include "../../../include/MobileObjectProcessArray.h"
@@ -13230,14 +13231,6 @@ struct Buffer652
     unsigned int FUN_00864a60();
     void FUN_008648e0(TESObjectREFR**);
 };
-struct Receiver652;
-Receiver652* __cdecl FalloutRadio_GetActiveReceiver(TESObjectREFR*);
-struct ReceiverList652
-{
-    Receiver652* item;
-    ReceiverList652* next;
-    void FUN_005ae3d0(Receiver652*&);
-};
 struct FUN_0083b830
 {
     int unk00;
@@ -13255,7 +13248,7 @@ struct Radio652
     bool unk10;
     bool unk11;
     int unk14;
-    ReceiverList652 receivers;
+    BSSimpleList<FalloutRadio::RadioReceiver*> receivers;
     void LoadRadioFields(Buffer652*);
 };
 // Reads radio fields, receiver list, and optional conversation from a Buffer652 stream.
@@ -13276,9 +13269,9 @@ void Radio652::LoadRadioFields(Buffer652* buffer)
     {
         TESObjectREFR* ref = 0;
         buffer->FUN_008648e0(&ref);
-        Receiver652* radio = FalloutRadio_GetActiveReceiver(ref);
+        auto* radio = FalloutRadio::GetActiveReceiver(ref);
         if (radio)
-            receivers.FUN_005ae3d0(radio);
+            receivers.AddHead(radio);
     }
     bool has3 = false;
     buffer->LoadData(&has3, 1);

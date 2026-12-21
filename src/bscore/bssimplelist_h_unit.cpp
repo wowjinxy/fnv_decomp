@@ -1312,10 +1312,6 @@ struct Entry_00832010
     Conv_00832010* unk04;
     ~Entry_00832010();
 };
-struct Entry2_00832010
-{
-    ~Entry2_00832010();
-};
 
 // Keep the read operations used by both radio units with the list lifetime methods.
 template FalloutRadio::RadioReceiver*& BSSimpleList<FalloutRadio::RadioReceiver*>::GetItem();
@@ -1332,6 +1328,8 @@ template void BSSimpleList<FalloutRadio::RadioStationState*>::RemoveAll();
 template BSSimpleList<FalloutRadio::RadioReceiver*>::BSSimpleList();
 template BSSimpleList<FalloutRadio::RadioReceiver*>::~BSSimpleList();
 template void BSSimpleList<FalloutRadio::RadioReceiver*>::RemoveAll();
+template void BSSimpleList<FalloutRadio::RadioReceiver*>::AddHead(FalloutRadio::RadioReceiver*&);
+template void BSSimpleList<FalloutRadio::RadioReceiver*>::RemoveHead();
 template BSSimpleList<unsigned int>::BSSimpleList();
 template BSSimpleList<unsigned int>::~BSSimpleList();
 template void BSSimpleList<unsigned int>::RemoveAll();
@@ -1363,7 +1361,7 @@ void FalloutRadio_Shutdown()
     auto* iter = &DAT_011dd58c;
     while (iter && !iter->IsEmpty())
     {
-        delete reinterpret_cast<Entry2_00832010*>(iter->GetItem());
+        delete iter->GetItem();
         iter = iter->GetNext();
     }
     DAT_011dd58c.RemoveAll();

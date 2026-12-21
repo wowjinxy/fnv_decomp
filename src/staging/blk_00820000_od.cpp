@@ -154,6 +154,7 @@ public:
 #include "../../include/GO.h"
 #include "../../include/RecursiveLock.h"
 #include "../../include/BSSoundHandle.h"
+#include "../../include/FalloutRadio.h"
 #include "../../include/TESForm.h"
 #include "../../include/TESIdleForm.h"
 #include "../../include/TESObject.h"
@@ -3704,27 +3705,9 @@ MagicSprayProjectile::MagicSprayProjectile(int apCaster, int apSpell, int apDomi
     MobileObject_InitHavok();
 }
 
-class List8321E0
-{
-  public:
-    ~List8321E0();
-    void* m_pkHead;
-    void* m_pkTail;
-    unsigned int m_uiCount;
-};
-class FUN_008321e0
-{
-  public:
-    ~FUN_008321e0();
-    int unk00;
-    List8321E0 m_kFirst;
-    List8321E0 m_kSecond;
-};
-
-// Destructor for the FUN_008321e0 class, which contains two List8321E0 members and an int field.
+// The two sound handles are destroyed in reverse field order.
 // @fnv 0x008321e0
-// pdb: FalloutRadio::FORadioReceiver::~FORadioReceiver | FalloutRadio.obj | debug, object-file gap fill, medium
-FUN_008321e0::~FUN_008321e0()
+FalloutRadio::RadioReceiver::~RadioReceiver()
 {}
 
 struct FUN_0082f260_tex

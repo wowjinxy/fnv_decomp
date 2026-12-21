@@ -9,6 +9,14 @@
 #include "../../../include/BSSoundHandle.h"
 #include "../../../include/BGSLoadGameBuffer.h"
 #include "../../../include/FalloutRadioLists.h"
+#include "../../../include/BSSimpleListRadio.inl"
+#include <stddef.h>
+
+static_assert(sizeof(void*) != 4 || sizeof(FalloutRadio::RadioReceiver) == 0x20, "Win32 radio receiver");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, sound) == 4, "Win32 primary sound");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, secondarySound) == 0x10, "Win32 secondary sound");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, active) == 0x1c, "Win32 radio flags");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, changed) == 0x1f, "Win32 last radio flag");
 #include "../../../include/RadioConvTask.h"
 #include "../../../include/QueuedFileEntry.h"
 #include "../../../include/LowProcess.h"
@@ -164,9 +172,6 @@ void FalloutRadio::RefreshRadioReceivers(bool bRemoveAll)
 {
     struct Locals
     {
-        void* result;
-        RadioReceiver* deletion;
-        RadioReceiver* copy;
         RadioStationState* station;
         BSSimpleList<RadioStationState*>* stationNode;
         RadioReceiver* receiver;
@@ -189,19 +194,14 @@ void FalloutRadio::RefreshRadioReceivers(bool bRemoveAll)
                 {
                     while (locals.station->receivers.IsInList(locals.receiver))
                     {
-                        reinterpret_cast<BSSoundHandle&>(locals.receiver->sound).Stop();
-                        reinterpret_cast<BSSoundHandle&>(locals.receiver->sound).Release();
+                        locals.receiver->sound.Stop();
+                        locals.receiver->sound.Release();
                         locals.station->receivers.Remove(locals.receiver);
                     }
                 }
                 locals.stationNode = locals.stationNode->GetNext();
             }
-            locals.deletion = locals.receiver;
-            locals.copy = locals.deletion;
-            if (locals.copy)
-                locals.result = locals.copy->FalloutRadio_FORadioReceiver_ScalarDtor(true);
-            else
-                locals.result = 0;
+            delete locals.receiver;
         }
         else
             locals.node = locals.node->GetNext();
@@ -275,10 +275,7 @@ void FalloutRadio::InitLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
 #pragma pack(push, 1)
     struct LoadLocals
     {
-        void* receiverResult;
         void* stationResult;
-        RadioReceiver* receiverDeletion;
-        RadioReceiver* receiverCopy;
         RadioStationState* stationDeletion;
         RadioStationState* stationCopy;
         unsigned int id;
@@ -358,12 +355,7 @@ void FalloutRadio::InitLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
         {
             if (!locals.receiver->form)
             {
-                locals.receiverDeletion = locals.receiver;
-                locals.receiverCopy = locals.receiverDeletion;
-                if (locals.receiverCopy)
-                    locals.receiverResult = locals.receiverCopy->FalloutRadio_FORadioReceiver_ScalarDtor(true);
-                else
-                    locals.receiverResult = 0;
+                delete locals.receiver;
                 locals.receiver = 0;
                 locals.removeReceiver = true;
             }
@@ -441,13 +433,13 @@ void FalloutRadio::RadioSynchUnPaused()
     ms_uiRadioSyncFlags |= 2;
 }
 
-// Walks the DAT_011dd58c list until an entry whose first int equals param_1 is found, returning that entry or null.
+// Borrow the first receiver for this reference.
 // @fnv 0x00832930
 // src: XBOX_PDB 0x00832930
 // pdb: FalloutRadio::GetActiveReceiver | FalloutRadio.obj | debug, upstream name already matches, high
 // pdb params: apRequestedReceiver
 // pdb locals: bfound, pactReceivers, preturnValue
-FalloutRadio::RadioReceiver* __cdecl FalloutRadio_GetActiveReceiver(int apRequestedReceiver)
+FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver(TESObjectREFR* apRequestedReceiver)
 {
     FalloutRadio::RadioReceiver* result = 0;
     BSSimpleList<FalloutRadio::RadioReceiver*>* node = &DAT_011dd58c;
@@ -455,7 +447,7 @@ FalloutRadio::RadioReceiver* __cdecl FalloutRadio_GetActiveReceiver(int apReques
         bool found = false;
         while (node && !node->IsEmpty() && !found)
         {
-            if (apRequestedReceiver == *(int*)node->GetItem())
+            if (apRequestedReceiver == node->GetItem()->form)
             {
                 result = node->GetItem();
                 found = true;
@@ -465,16 +457,6 @@ FalloutRadio::RadioReceiver* __cdecl FalloutRadio_GetActiveReceiver(int apReques
     }
     return result;
 }
-
-struct FORadioReceiver_Stub
-{
-    void* pRef;
-    BSSoundHandle sound;
-    char pad[0x1c - 0x4 - sizeof(BSSoundHandle)];
-    bool bFlag;
-};
-
-FORadioReceiver_Stub* __cdecl FalloutRadio_GetActiveReceiver(TESObjectREFR*);
 
 // If the reference has a radio emitter, stops and releases its sound, clears the flag and reference pointer.
 // @fnv 0x00835980
@@ -487,13 +469,13 @@ void __cdecl FalloutRadio_DisableNPCRadio(TESObjectREFR* apNPCRadio)
     if (!apNPCRadio->IsActor())
         return;
 
-    FORadioReceiver_Stub* pemitter = FalloutRadio_GetActiveReceiver(apNPCRadio);
+    auto* pemitter = FalloutRadio::GetActiveReceiver(apNPCRadio);
     if (pemitter)
     {
         pemitter->sound.Stop();
         pemitter->sound.Release();
-        pemitter->bFlag = false;
-        pemitter->pRef = 0;
+        pemitter->active = false;
+        pemitter->form = 0;
     }
 }
 
@@ -960,23 +942,7 @@ void* Holder00832160::FalloutRadio_FORadioStation_ScalarDtor(unsigned int flags)
     return this;
 }
 
-void _Deallocate(void*);
-struct FUN_00832190_shell
-{
-    void FUN_008321e0();
-    void* FalloutRadio_FORadioReceiver_ScalarDtor(unsigned int);
-};
-// Calls FUN_008321e0, then deallocates this if flags has bit 0 set, and returns this.
-// @fnv 0x00832190
-// src: XBOX_DEBUG_PDB 0x00832190
-// pdb: FalloutRadio::FORadioReceiver::`scalar deleting destructor' | FalloutRadio.obj | debug, call graph (shared callers), high
-void* FUN_00832190_shell::FalloutRadio_FORadioReceiver_ScalarDtor(unsigned int flags)
-{
-    FUN_008321e0();
-    if (flags & 1)
-        _Deallocate(this);
-    return this;
-}
+// @fnv 0x00832190: MSVC emits the scalar deleting destructor at delete sites.
 
 struct FUN_00832490_shell
 {
@@ -991,19 +957,9 @@ void FUN_00832490_shell::SetFlag100(bool enabled)
     enabled ? _f14 |= 0x100 : _f14 &= ~0x100;
 }
 
-struct FUN_008327d0
-{
-    int _00;
-    BSSoundHandle _04;
-    BSSoundHandle _10;
-    FUN_008327d0();
-};
-// Default constructor for a structure holding two sound handles; the member constructors run implicitly.
+// The PC constructs both handles but leaves the reference and flags to callers.
 // @fnv 0x008327d0
-// pdb: BSSimpleList<float>::RemoveAll | FalloutRadio.obj | retail, object-file run extension, low
-// pdb note: debug build links it to FalloutRadio::FORadioReceiver::FORadioReceiver
-// pdb locals: pkSave
-FUN_008327d0::FUN_008327d0()
+FalloutRadio::RadioReceiver::RadioReceiver()
 {}
 
 struct FUN_00833170
@@ -2059,30 +2015,11 @@ S_008356e0_Item* __cdecl FalloutRadio_GetRadioRefrForStation(int apRequestedStat
 
 #include <windows.h>
 
-namespace radio_detail {
-struct FUN_008327d0
-{
-    void* form;
-    BSSoundHandle sound;
-    int unk10;
-    int unk14;
-    int unk18;
-    unsigned char active;
-    unsigned char playing;
-    unsigned char unk1e;
-    unsigned char changed;
-    FUN_008327d0();
-};
-}
-struct ReceiverList
-{
-    void FUN_005ae3d0(radio_detail::FUN_008327d0**);
-};
 struct StationView
 {
     void* form;
     FUN_00832440_shell state;
-    ReceiverList receivers;
+    BSSimpleList<FalloutRadio::RadioReceiver*> receivers;
 };
 struct ReferenceView
 {
@@ -2104,7 +2041,7 @@ StationView* CreateRadioStationState(void*, ReferenceView*);
 void FalloutRadio_EnableNPCRadio(TESObjectREFR* apNPCRadio, ReferenceView* apTargetStation)
 {
     int elapsed = 0;
-    radio_detail::FUN_008327d0* station = (radio_detail::FUN_008327d0*)FalloutRadio_GetActiveReceiver(apNPCRadio);
+    auto* station = FalloutRadio::GetActiveReceiver(apNPCRadio);
     unsigned int soundTime = 0;
     bool created = false;
     if (DAT_011dd436)
@@ -2122,7 +2059,7 @@ void FalloutRadio_EnableNPCRadio(TESObjectREFR* apNPCRadio, ReferenceView* apTar
     }
     if (!station)
     {
-        station = new radio_detail::FUN_008327d0;
+        station = new FalloutRadio::RadioReceiver;
         created = true;
     }
     station->form = apNPCRadio;
@@ -2130,8 +2067,8 @@ void FalloutRadio_EnableNPCRadio(TESObjectREFR* apNPCRadio, ReferenceView* apTar
     station->playing = 1;
     station->changed = 1;
     if (created)
-        ((ReceiverList*)&DAT_011dd58c)->FUN_005ae3d0(&station);
-    receiver->receivers.FUN_005ae3d0(&station);
+        DAT_011dd58c.AddHead(station);
+    receiver->receivers.AddHead(station);
     receiver->state.FalloutRadio_StationState_SetShouldBePlaying(true);
 }
 
@@ -2266,16 +2203,6 @@ struct FUN_00832160
 {
     ~FUN_00832160();
 };
-struct FUN_00832190
-{
-    void* form;
-    BSSoundHandle sound;
-    ~FUN_00832190();
-};
-struct RadioListCleanup
-{
-    void FUN_00470470();
-};
 // Resets radio globals, deletes all queued items from two lists, and stops the sound objects in the radio lists.
 // @fnv 0x00836ef0
 // pdb: FalloutRadio::Revert | FalloutRadio.obj | debug, object-file run extension, low
@@ -2297,7 +2224,7 @@ void ResetRadioGlobals()
     }
     while (!DAT_011dd58c.IsEmpty())
     {
-        FUN_00832190* receiver = reinterpret_cast<FUN_00832190*>(DAT_011dd58c.GetItem());
+        auto* receiver = DAT_011dd58c.GetItem();
         if (receiver->sound.IsValid())
         {
             receiver->sound.Stop();
@@ -2306,7 +2233,7 @@ void ResetRadioGlobals()
         delete receiver;
         DAT_011dd58c.RemoveHead();
     }
-    reinterpret_cast<RadioListCleanup&>(DAT_011dd59c).FUN_00470470();
+    DAT_011dd59c.RemoveAll();
     if (DAT_011dd5bc.IsValid())
     {
         DAT_011dd5bc.Stop();
@@ -2321,8 +2248,6 @@ void ResetRadioGlobals()
 
 // 0x008325b0  /MT /Od /Oy- /GS /EHsc /Gy
 
-class Rec;
-
 // This station field is a radio conversation, separate from the receiver's handles.
 struct RadioStationConversationView : public FalloutRadio::RadioConversation
 {
@@ -2331,29 +2256,11 @@ struct RadioStationConversationView : public FalloutRadio::RadioConversation
     void SetFlag100(bool);
 };
 
-class Rec
-{
-  public:
-    Rec();
-    void* form;
-    BSSoundHandle snd;
-    BSSoundHandle snd2;
-    unsigned char active;
-    unsigned char f1d;
-    unsigned char f1e;
-    unsigned char f1f;
-};
-
-struct RecList
-{
-    void SetItem(Rec*& r);
-};
-
 struct Sta
 {
     void* form;
     RadioStationConversationView sound;
-    RecList receivers;
+    BSSimpleList<FalloutRadio::RadioReceiver*> receivers;
 };
 
 class Form2
@@ -2372,10 +2279,8 @@ class Ref
 
 
 
-Rec* __cdecl FalloutRadio_GetActiveReceiver(Ref*);
 Sta* __cdecl FalloutRadio_GetActiveStation(TESSound*);
 Sta* __cdecl CreateRadioStationState(Ref*, bool);
-void __cdecl FUN_008329a0(bool);
 
 class Shell
 {
@@ -2396,7 +2301,7 @@ void Shell::FalloutRadio_ActivateRadio(Ref* apRadio, bool abOn)
         return;
     }
     TESSound* pSound8 = 0;
-    Rec* rec = FalloutRadio_GetActiveReceiver(apRadio);
+    auto* rec = FalloutRadio::GetActiveReceiver(reinterpret_cast<TESObjectREFR*>(apRadio));
     int iUnused = 0;
     bool bNewRec = false;
     if (rec != 0 && ((abOn && rec->active) || (!abOn && !rec->active)))
@@ -2424,18 +2329,18 @@ void Shell::FalloutRadio_ActivateRadio(Ref* apRadio, bool abOn)
         }
         if (rec == 0)
         {
-            rec = new Rec();
+            rec = new FalloutRadio::RadioReceiver;
             bNewRec = true;
         }
-        rec->form = apRadio;
+        rec->form = reinterpret_cast<TESObjectREFR*>(apRadio);
         rec->active = 1;
-        rec->f1d = 1;
-        rec->f1f = 0;
+        rec->playing = 1;
+        rec->changed = 0;
         if (bNewRec)
         {
-            ((RecList*)&DAT_011dd58c)->SetItem(rec);
+            DAT_011dd58c.AddHead(rec);
         }
-        sta->receivers.SetItem(rec);
+        sta->receivers.AddHead(rec);
         sta->sound.FalloutRadio_StationState_SetShouldBePlaying(1);
         if (sta->sound.IsFlag100Set())
         {
@@ -2447,12 +2352,12 @@ void Shell::FalloutRadio_ActivateRadio(Ref* apRadio, bool abOn)
     {
         if (rec != 0)
         {
-            rec->snd.Stop();
-            rec->snd.Release();
-            rec->snd2.Stop();
-            rec->snd2.Release();
+            rec->sound.Stop();
+            rec->sound.Release();
+            rec->secondarySound.Stop();
+            rec->secondarySound.Release();
             rec->active = 0;
-            FUN_008329a0(0);
+            FalloutRadio::RefreshRadioReceivers(false);
         }
     }
 }
@@ -3556,12 +3461,6 @@ class RadioLoadBufferView : public BGSLoadGameBuffer
     void FUN_008648e0(unsigned int* apID);
 };
 
-struct RadioLoadReceiverEntry : public ::radio_detail::FUN_008327d0
-{
-    __forceinline RadioLoadReceiverEntry() : ::radio_detail::FUN_008327d0()
-    {}
-};
-
 template <class T> struct RadioLoadListView : public BSSimpleList<T>
 {
     void FUN_005ae3d0(T* item);
@@ -3611,9 +3510,9 @@ void FalloutRadio_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
     cf = ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_00864a60();
     for (q = 0; q < cf; ++q)
     {
-        b = (FalloutRadio::RadioReceiver*)new RadioLoadReceiverEntry();
+        b = new FalloutRadio::RadioReceiver;
         ((RadioLoadReceiverView*)b)->FalloutRadio_FORadioReceiver_LoadGame(apLoadGameBuffer);
-        ((RadioLoadListView<FalloutRadio::RadioReceiver*>*)&DAT_011dd58c)->FUN_005ae3d0(&b);
+        DAT_011dd58c.AddHead(b);
     }
 
     ba = ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_00864a60();
