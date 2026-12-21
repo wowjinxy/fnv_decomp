@@ -94,7 +94,7 @@ void NiDefaultAVObjectPalette::LoadBinary(NiStream& stream)
                 FixedStringHandle name;
                 name.m_kHandle = NiGlobalStringTable::AddString(string);
                 AddNamedAVObject(reinterpret_cast<NiFixedString&>(name), object);
-                if (name.m_kHandle != EmptyFS.m_kHandle)
+                if (name.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     InterlockedDecrement((volatile long*)(name.m_kHandle - 8));
                 }
@@ -410,7 +410,7 @@ void NiDefaultAVObjectPalette::ProcessClone(CloningProcess& kCloning)
         void* pos = FirstPos(reinterpret_cast<PaletteObjectMapView&>(m_kObjectMap));
         while (pos)
         {
-            kName.m_kHandle = EmptyFS.m_kHandle;
+            kName.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
             NiAVObject* pkObj;
             m_kObjectMap.GetNext(pos, reinterpret_cast<NiFixedString&>(kName), pkObj);
             if (kName.m_kHandle && pkObj)
@@ -419,7 +419,7 @@ void NiDefaultAVObjectPalette::ProcessClone(CloningProcess& kCloning)
                 if (kCloning.m_pCloneMap->GetAt(pkObj, pkObjClone))
                     pkDest->AddNamedAVObject(reinterpret_cast<NiFixedString&>(kName), (NiAVObject*)pkObjClone);
             }
-            if (kName.m_kHandle != EmptyFS.m_kHandle)
+            if (kName.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((volatile long*)(kName.m_kHandle - 8));
         }
     }
@@ -436,7 +436,6 @@ bool __stdcall NiDefaultAVObjectPalette_RegisterStreamables(void* stream)
     return BSAnimNote_RegisterStreamables(stream);
 }
 
-extern char* DAT_0109b220;
 extern "C" void(__stdcall* DAT_00fdf1c4)(void*);
 
 struct PaletteMap
@@ -473,16 +472,16 @@ bool PaletteEquality::Equals(PaletteEquality* pObject)
             void(__stdcall * deallocate)(void*) = DAT_00fdf1c4;
             do
             {
-                char* key = DAT_0109b220;
+                char* key = ::NiGlobalStringTable::ms_pcEmptyString;
                 void* object;
                 reinterpret_cast<PaletteMap&>(m_kObjectMap).FUN_00a8f770(&iterator, &key, &object);
                 if (!pObject->FindAVObject(reinterpret_cast<const NiFixedString&>(key)))
                 {
-                    if (key != DAT_0109b220)
+                    if (key != ::NiGlobalStringTable::ms_pcEmptyString)
                         deallocate(key - 8);
                     return false;
                 }
-                if (key != DAT_0109b220)
+                if (key != ::NiGlobalStringTable::ms_pcEmptyString)
                     deallocate(key - 8);
             } while (iterator != 0);
         }
@@ -530,13 +529,13 @@ void PaletteSaveShell::NiDefaultAVObjectPalette_SaveBinary(NiStream& stream)
         {
             FixedStringHandle kKey;
             const char* pcKey;
-            kKey.m_kHandle = EmptyFS.m_kHandle;
+            kKey.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
             NiAVObject* pkObject;
             ((MapNoAlias&)m_kObjectMap).GetNext(pvPos, reinterpret_cast<NiFixedString&>(kKey), pkObject);
             pcKey = kKey.m_kHandle;
             stream.SaveCString(pcKey);
             stream.SaveLinkID(pkObject);
-            if (pcKey != EmptyFS.m_kHandle)
+            if (pcKey != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((volatile long*)(pcKey - 8));
         }
     }
@@ -558,7 +557,6 @@ extern MemoryManager g_viewerMemoryManager;
 extern "C" int __cdecl sprintf(char*, const char*, ...);
 char* NiViewerStrings_NiGetViewerString_Title(const char* pcName);
 extern const char* NiDefaultAVObjectPalette_ms_RTTI; // src: XBOX_RETAIL_PDB 0x011f4a04 (old: DAT_011f4a04/g_011f4a04/resetPaletteRTTI)
-extern char* g_nullFixedStringHandle;
 struct ViewerStrings
 {
     void** m_ppVirtualMethodTable;
@@ -607,7 +605,7 @@ struct PaletteBaseViewer
 struct ViewerFixedString
 {
     char* m_kHandle;
-    ViewerFixedString() : m_kHandle(g_nullFixedStringHandle)
+    ViewerFixedString() : m_kHandle(::NiGlobalStringTable::ms_pcEmptyString)
     {}
 };
 struct PaletteHashViewer
@@ -659,7 +657,7 @@ void NiDefaultAVObjectPaletteViewer::NiDefaultAVObjectPalette_GetViewerStrings(V
             char* pcKey = kName.m_kHandle;
             sprintf(pcName, "%s", pcKey);
             pStrings->Add(pcName);
-            if (pcKey != g_nullFixedStringHandle)
+            if (pcKey != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(pcKey - 8));
         }
     }
@@ -669,7 +667,6 @@ void NiDefaultAVObjectPaletteViewer::NiDefaultAVObjectPalette_GetViewerStrings(V
 #include "NiRefObject_inline.h"
 extern int DAT_0109ca08;
 extern int DAT_0109ca18;
-extern NiFixedString EmptyFS;
 
 void* __cdecl NiMalloc(unsigned int);
 void __cdecl _NiFree_00aa10f0(void*);
@@ -683,7 +680,7 @@ struct Key
     __forceinline Key(const char* value);
     __forceinline void Release()
     {
-        if (text != EmptyFS.m_kHandle)
+        if (text != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((long*)text - 2);
     }
 };
@@ -764,9 +761,9 @@ __declspec(noinline) void __stdcall AssignEntry(Item* item, const Key& key, cons
     const char* fresh = key.text;
     if (item->key != fresh)
     {
-        if (fresh != EmptyFS.m_kHandle)
+        if (fresh != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c0((long*)fresh - 2);
-        if (item->key != EmptyFS.m_kHandle)
+        if (item->key != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((long*)item->key - 2);
         item->key = fresh;
     }
@@ -830,7 +827,7 @@ void Palette::NiDefaultAVObjectPalette_LinkObject(void* stream)
     while (stream)
     {
         Key key;
-        key.text = EmptyFS.m_kHandle;
+        key.text = ::NiGlobalStringTable::ms_pcEmptyString;
         NiAVObject* object;
         reinterpret_cast<NidefaultavobjectpaletteMapView&>(m_kObjectMap).FUN_00a8f770(stream, key, object);
         const char* pcKey;
@@ -838,17 +835,17 @@ void Palette::NiDefaultAVObjectPalette_LinkObject(void* stream)
         if (key.text && object && (pcKey = key.text, (name = object->m_kName.m_kHandle) != 0) && strcmp(pcKey, name))
         {
             changes.FUN_00a6e980(key, name);
-            if (pcKey != EmptyFS.m_kHandle)
+            if (pcKey != ::NiGlobalStringTable::ms_pcEmptyString)
                 DAT_00fdf1c4((long*)pcKey - 2);
         }
-        else if (key.text != EmptyFS.m_kHandle)
+        else if (key.text != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((long*)key.text - 2);
     }
     stream = changes.First();
     while (stream)
     {
         Key key;
-        key.text = EmptyFS.m_kHandle;
+        key.text = ::NiGlobalStringTable::ms_pcEmptyString;
         NiAVObject* name;
         NiAVObject* object = 0;
         changes.FUN_00a8f770(stream, key, name);
@@ -862,12 +859,12 @@ void Palette::NiDefaultAVObjectPalette_LinkObject(void* stream)
             const char* pcNewKey = keyNew.text;
             reinterpret_cast<NidefaultavobjectpaletteMapView&>(m_kObjectMap).FUN_00a6e980(keyNew, object);
             reinterpret_cast<NidefaultavobjectpaletteMapView&>(m_kObjectMap).RemoveKey(key);
-            if (pcNewKey != EmptyFS.m_kHandle)
+            if (pcNewKey != ::NiGlobalStringTable::ms_pcEmptyString)
                 DAT_00fdf1c4((long*)pcNewKey - 2);
-            if (pcKey != EmptyFS.m_kHandle)
+            if (pcKey != ::NiGlobalStringTable::ms_pcEmptyString)
                 DAT_00fdf1c4((long*)pcKey - 2);
         }
-        else if (key.text != EmptyFS.m_kHandle)
+        else if (key.text != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((long*)key.text - 2);
     }
     changes.Destroy();

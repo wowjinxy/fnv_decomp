@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niparticle/nipsysmodifierctlr.cpp: particle modifier controllers (9 functions)
 
 #include "../../../../include/NiTStringPointerMap.h"
@@ -74,7 +75,6 @@ unsigned char __fastcall IsModifierControllerEquivalent(NiPSysModifierCtlr* cont
 }
 
 extern int DAT_010c08ac;
-extern int DAT_0109b220;
 extern int(__stdcall* DAT_00fdf1c4)(void* apMemory);
 void __cdecl FUN_00aa1460(void* apMemory, unsigned int auiSize);
 
@@ -89,7 +89,7 @@ NiPSysModifierCtlr* __fastcall DestroyModifierController(NiPSysModifierCtlr* con
     int(__stdcall * pfnFree)(void*) = DAT_00fdf1c4;
     *(volatile int*)controller = (int)&DAT_010c08ac;
     char* pName = *(char* volatile*)&controller->m_kModifierName.m_kHandle;
-    if (pName != (char*)DAT_0109b220)
+    if (pName != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         pfnFree(pName - 8);
     }
@@ -110,7 +110,6 @@ NiPSysModifierCtlr* __fastcall DestroyModifierController(NiPSysModifierCtlr* con
 }
 
 namespace fnv_00c31530 {
-extern void* DAT_0109b220;
 
 struct NiParticleSystemRuntime
 {
@@ -132,7 +131,7 @@ bool __fastcall IsTargetParticleSystem(NiPSysModifierCtlr* controller, void*, Ni
         {
             if (pkRTTI == &NiParticleTypes::System)
             {
-                if (controller->m_kModifierName.m_kHandle != DAT_0109b220 && controller->m_pkTarget != 0)
+                if (controller->m_kModifierName.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString && controller->m_pkTarget != 0)
                 {
                     if (pkTarget->FUN_00c1b0f0(&controller->m_kModifierName))
                     {

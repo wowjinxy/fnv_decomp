@@ -1,10 +1,10 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niparticle/nipsyspositionmodifier.cpp: NiPSysPositionModifier, Helper, NiPSysModifier (9 functions)
 
 #include "../../../../include/NiPSysModifier.h"
 #include "../../../../include/StrArr.h"
 #include <string.h>
 
-extern NiFixedString EmptyFS;
 extern void* g_modifierVtable;
 extern void* g_positionModifierVtable;
 void __cdecl ConstructNiObject();
@@ -27,7 +27,7 @@ PositionModifierOperations* PositionModifierOperations::Initialize() throw()
     typedef void (__thiscall *ObjectConstructor)(NiObject*);
     reinterpret_cast<ObjectConstructor>(&ConstructNiObject)(this);
     *(void**)this = &g_modifierVtable;
-    m_kName.m_kHandle = EmptyFS.m_kHandle;
+    m_kName.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     memset(&m_uiUpdateOrder, 0,
         reinterpret_cast<char*>(&m_pkTarget + 1) - reinterpret_cast<char*>(&m_uiUpdateOrder));
     m_bModifierActive = true;

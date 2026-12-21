@@ -1,4 +1,5 @@
 
+#include "../../include/NiGlobalStringTable.h"
 // src/staging/blk_00ee0000_o2.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, o2 code style). Not a real source path: move functions to their real units once identified.
 
@@ -52,7 +53,6 @@ FUN_00ee8a10::FUN_00ee8a10(const FUN_00ee8a10& src)
 }
 
 namespace fnv_00eea710 {
-extern "C" void* _EmptyFS;
 
 struct FUN_00eea710_class
 {
@@ -76,9 +76,9 @@ void FUN_00eea710_class::AssignRefCounted(void** apSource)
     void* src = *apSource;
     if (m_field_18 != src)
     {
-        if (src != _EmptyFS)
+        if (src != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((volatile long*)((char*)src - 8));
-        if (m_field_18 != _EmptyFS)
+        if (m_field_18 != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((volatile long*)((char*)m_field_18 - 8));
         m_field_18 = src;
     }

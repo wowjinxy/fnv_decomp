@@ -26,7 +26,6 @@ void* __cdecl NiFloatsExtraDataController_GetRTTI()
 
 int* __fastcall InitTimeController(int*);
 extern int DAT_0109928c;
-extern int EmptyFS;
 
 // @fnv 0x00a4f000
 // src: EXE 0x00a4f000
@@ -40,7 +39,7 @@ int* __cdecl NiFloatsExtraDataController_CreateObject()
         InitTimeController(p);
         p[0] = reinterpret_cast<int>(&DAT_0109928c);
         p[0x10] = 0xffffffff;
-        p[0x11] = EmptyFS;
+        reinterpret_cast<NiFloatsExtraDataController*>(p)->m_kCtlrID.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
         return p;
     }
     return 0;
@@ -82,7 +81,7 @@ NiFloatsExtraDataController* __fastcall CloneFloatsExtraDataController(
         InitTimeController(reinterpret_cast<int*>(pkObject));
         *reinterpret_cast<int**>(pkObject) = &DAT_0109928c;
         pkObject->m_iFloatsExtraDataIndex = -1;
-        pkObject->m_kCtlrID.m_kHandle = reinterpret_cast<char*>(EmptyFS);
+        pkObject->m_kCtlrID.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     }
     else
     {
@@ -147,7 +146,6 @@ void __fastcall RegisterFloatsExtraDataController(
     stream->FUN_0096ae90(index, reinterpret_cast<const unsigned int*>(&value));
 }
 
-extern char* DAT_0109b220;
 extern "C" unsigned int __cdecl strlen(const char*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
 void* __cdecl NiMalloc(unsigned int);
@@ -160,7 +158,7 @@ inline NiFixedString& NiFixedString::operator=(const char* pcStr)
     if (old != pcStr)
     {
         m_kHandle = NiGlobalStringTable::AddString(pcStr);
-        if (old != DAT_0109b220)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(old - 8));
     }
     return *this;
@@ -172,7 +170,7 @@ inline NiFixedString& NiFixedString::operator=(const char* pcStr)
 // pdb locals: pcExtraDataName, acString, iLength
 char* __fastcall GetFloatsExtraDataControllerID(NiFloatsExtraDataController* controller)
 {
-    if (controller->m_kCtlrID.m_kHandle != DAT_0109b220)
+    if (controller->m_kCtlrID.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
         return controller->m_kCtlrID.m_kHandle;
     controller->m_kCtlrID = static_cast<const char*>(0);
     char* prefix = controller->m_kExtraDataName.m_kHandle;
@@ -223,10 +221,10 @@ void __fastcall CopyFloatsExtraDataController(
     char* pcName = controller->m_kExtraDataName.m_kHandle;
     if (pkDest->m_kExtraDataName.m_kHandle != pcName)
     {
-        if (pcName != (char*)EmptyFS)
+        if (pcName != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((volatile long*)(pcName - 8));
         char* pcOldName = pkDest->m_kExtraDataName.m_kHandle;
-        if (pcOldName != (char*)EmptyFS)
+        if (pcOldName != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((volatile long*)(pcOldName - 8));
         pkDest->m_kExtraDataName.m_kHandle = pcName;
     }

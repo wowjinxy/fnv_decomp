@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niparticle/nipsysemitterctlr.cpp: particle emitter controllers (39 functions)
 
 #include "NiObject.h"
@@ -577,7 +578,6 @@ NiBoolInterpolator* NiPSysEmitterCtlr::GetActiveInterpolator()
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
 
-extern char* g_pcC1C280NullString;
 
 char* __cdecl FUN_00a5b690(const char* pcString);
 
@@ -590,13 +590,13 @@ class BC1C280FixedString
     BC1C280FixedString(const char* pcString) throw()
     {
         if (pcString == 0)
-            m_kHandle = g_pcC1C280NullString;
+            m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             m_kHandle = FUN_00a5b690(pcString);
     }
     ~BC1C280FixedString() throw()
     {
-        if (m_kHandle != g_pcC1C280NullString)
+        if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(m_kHandle - 8));
     }
 

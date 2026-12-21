@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niconsolerenderer/nid3dshader.cpp: shared shaders and depth buffers (31 functions)
 
 // Use the shared shader layouts. Helpers for undeclared overrides take an explicit
@@ -76,7 +77,7 @@ void NiD3DShader::_SDMInit()
     if (oldString != &DAT_010ef37c)
     {
         DAT_0126f750 = NiGlobalStringTable::AddString(&DAT_010ef37c);
-        if (oldString != EmptyFS.m_kHandle)
+        if (oldString != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(oldString - 8));
     }
     DAT_0126f738 = &SetShadowWorldView;
@@ -187,7 +188,7 @@ void ResetGlobalString()
     if (old != 0)
     {
         DAT_0126f750 = NiGlobalStringTable::AddString(0);
-        if (old != EmptyFS.m_kHandle)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(old - 8));
     }
 }
@@ -363,15 +364,14 @@ void FUN_00e80640_cls::AddEntry(unsigned int uiKeyLow, unsigned int uiKeyHigh, u
     m_auiCount[uiArrayIndex]++;
 }
 
-extern char* g_pcNullStringHandle;
 
 inline bool NiFixedString::Exists()
 {
-    return m_kHandle != g_pcNullStringHandle;
+    return m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString;
 }
 inline unsigned int NiFixedString::GetLength()
 {
-    if (m_kHandle == g_pcNullStringHandle)
+    if (m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
         return 0;
     return ((unsigned int*)m_kHandle)[-1];
 }

@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/MemoryManager.h"
 #include "../../../../include/NiBinaryStream.h"
 #include "../../../../include/NiControllerSequence.h"
@@ -100,7 +101,6 @@ struct FUN_00a316a0_shell
 };
 void* __cdecl NiControllerSequence_CreateObject();
 extern char DAT_01096584;
-extern void* _EmptyFS;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 struct FUN_00a31500_shell
 {
@@ -415,20 +415,19 @@ struct SequenceView : ObjectView
 };
 __declspec(dllimport) long __stdcall InterlockedIncrement(long* p);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long* p);
-extern void* _EmptyFS;
 struct FixedStr
 {
     char* m_handle;
-    FixedStr() : m_handle((char*)_EmptyFS)
+    FixedStr() : m_handle((char*)::NiGlobalStringTable::ms_pcEmptyString)
     {}
     static void AcquireReference(char* h)
     {
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long*)(h - 8));
     }
     static void DecRef(char* h)
     {
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(h - 8));
     }
     FixedStr& operator=(const FixedStr& o)
@@ -453,7 +452,6 @@ struct FUN_00a312d0
     void ClearIdentifiers();
     FUN_00a312d0(const FixedStr& kAVObjectName, const FixedStr& kPropertyType, const FixedStr& kCtlrType, const FixedStr& kCtlrID, const FixedStr& kInterpolatorID);
 };
-extern int DAT_0109b220;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 struct S_00aa4060_Class
 {
@@ -773,7 +771,6 @@ struct FUN_00a30750_shell
     char* m_kPointA[5];
     void NiControllerSequence_IDTag_dtor();
 };
-extern int EmptyFS;
 struct EqObj
 {
     virtual void v0();
@@ -1105,7 +1102,6 @@ extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volati
 
 extern MemoryManager _g_memoryManager;
 
-extern int DAT_0109b220;
 extern float DAT_01096548;
 extern float DAT_01015f5c;
 
@@ -1113,16 +1109,16 @@ struct SeqFixedString
 {
     char* m_kHandle;
 
-    SeqFixedString() : m_kHandle((char*)DAT_0109b220)
+    SeqFixedString() : m_kHandle(::NiGlobalStringTable::ms_pcEmptyString)
     {}
     SeqFixedString& operator=(const SeqFixedString& kString)
     {
         if (m_kHandle != kString.m_kHandle)
         {
             char* kHandle = kString.m_kHandle;
-            if (kHandle != (char*)DAT_0109b220)
+            if (kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedIncrement((long volatile*)(kHandle - 8));
-            if (m_kHandle != (char*)DAT_0109b220)
+            if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long volatile*)(m_kHandle - 8));
             m_kHandle = kHandle;
         }
@@ -1246,7 +1242,7 @@ ControllerSequence::ControllerSequence(const SeqFixedString& kName, unsigned int
     m_fEndTime = fInvalid;
     m_fDestinationFrame = fInvalid;
     m_pkTimeSyncSequence = 0;
-    m_kAccumulationRootName.m_kHandle = (char*)DAT_0109b220;
+    m_kAccumulationRootName.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     m_pkAccumulationRoot = 0;
     m_spStringPalette = 0;
     m_sCurAnimNIdx = -1;

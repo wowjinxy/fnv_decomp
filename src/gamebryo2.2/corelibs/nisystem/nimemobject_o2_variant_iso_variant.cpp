@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // src/gamebryo2.2/corelibs/nisystem/nimemobject_o2_variant_iso_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/gamebryo2.2/corelibs/nisystem/nimemobject_o2_variant.cpp that match byte for byte only
 // with VC9 SP1 and /MT /O2 /GS /EHsc /Gy (unit lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton.
 
@@ -19,7 +20,7 @@ struct FUN_00a5c200 : ::NiObjectWords
 FUN_00a5c200::FUN_00a5c200()
 {
     words[0] = (unsigned int)::DAT_0109b244;
-    name = ::EmptyFS;
+    name.value = ::NiGlobalStringTable::ms_pcEmptyString;
     controller = 0;
     extraData = 0;
     extraDataSize = 0;

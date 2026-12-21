@@ -22,6 +22,5 @@ class FixedStringHandle
   public:
     const char* value;
 };
-extern FixedStringHandle EmptyFS;
 extern unsigned char DAT_0109b244[];
 extern unsigned char DAT_011f4304[];

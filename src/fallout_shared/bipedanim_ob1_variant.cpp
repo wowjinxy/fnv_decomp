@@ -1,4 +1,6 @@
 
+#include "../../include/NiGlobalStringTable.h"
+#include "../../include/NiSceneTypes.h"
 // src/fallout_shared/bipedanim_ob1_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHsc /Gy /GF /Ob1 (unit src/fallout_shared/bipedanim.cpp lists /MT /Od /Oy- /GS /EHsc /Gy /GF). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -6,7 +8,6 @@
 #include "bipedanim_decls.h"
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long* value);
-extern char* DAT_0109b220;
 char* __cdecl FUN_00a5b690(const char* s);
 struct FixStrQ
 {
@@ -14,13 +15,13 @@ struct FixStrQ
     FixStrQ(const char* s)
     {
         if (s == 0)
-            m_kHandle = DAT_0109b220;
+            m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             m_kHandle = FUN_00a5b690(s);
     }
     ~FixStrQ()
     {
-        if (m_kHandle == DAT_0109b220)
+        if (m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
             return;
         long* pRef = (long*)(m_kHandle - 8);
         InterlockedDecrement(pRef);
@@ -44,7 +45,6 @@ struct ExtQ
         return p;
     }
 };
-extern "C" char DAT_011f36ac;
 struct ObjQ
 {
     virtual void v00(), v01(), v02(), v03(), v04(), v05(), v06(), v07(), v08(), v09(), v10(), v11(), v12(), v13(),

@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niconsolerenderer/nid3ddefaultshader.cpp: NiD3DDefaultShader (10 functions)
 
 #include "../../../../include/NiD3DDefaultShader.h"
@@ -42,7 +43,7 @@ __declspec(nothrow) NiD3DDefaultShader::NiD3DDefaultShader()
     if (pOldNameHandle != shaderName)
     {
         m_kName.m_kHandle = NiGlobalStringTable::AddString(shaderName);
-        if (pOldNameHandle != EmptyFS.m_kHandle)
+        if (pOldNameHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pOldNameHandle - 8));
     }
     m_bIsBestImplementation = true;

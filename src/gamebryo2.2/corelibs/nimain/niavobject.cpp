@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../../include/MemoryManager.h"
 #include "../../../../include/NiPropertyState.h"
@@ -110,8 +111,6 @@ void* __fastcall DeleteAVObject(NiAVObject* object, void*, unsigned int auiFlags
     return object;
 }
 
-namespace fnv_00a59e20 { extern int EmptyFS; }
-using fnv_00a59e20::EmptyFS;
 
 // @fnv 0x00a59e20
 // src: GAMEBRYO_LIB 0x00a59e20
@@ -119,10 +118,10 @@ using fnv_00a59e20::EmptyFS;
 // pdb params: kName
 int NiAVObject::GetObjectByName_00a59e20(int param)
 {
-    int handle = *reinterpret_cast<int*>(param);
-    if (handle == EmptyFS)
+    GlobalStringHandle handle = *reinterpret_cast<const GlobalStringHandle*>(param);
+    if (handle == ::NiGlobalStringTable::ms_pcEmptyString)
         return 0;
-    int diff = reinterpret_cast<int>(m_kName.m_kHandle) != handle;
+    int diff = m_kName.m_kHandle != handle;
     return (diff - 1) & reinterpret_cast<int>(this);
 }
 

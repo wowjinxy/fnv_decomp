@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiFloatKey.h"
 #include "../../include/BSMultiTargetTreadTransfController.h"
 #include "../../include/NiPositionCallbacks.h"
@@ -2334,7 +2335,6 @@ void __cdecl NiTrackSampling::SaveBasicRotation(NiStream& stream, void* data, un
     }
 }
 
-extern char* DAT_0109b220;
 struct FNVRefObject {
     virtual void UnusedVirtual();
     virtual void DeleteThis();
@@ -2358,7 +2358,7 @@ void FNVHolder::ReleaseReference_00a2dd10() {
             held->DeleteThis();
         object = 0;
     }
-    if (text != DAT_0109b220)
+    if (text != ::NiGlobalStringTable::ms_pcEmptyString)
         decrement(text - 8);
     held = object;
     if (held && decrement((void*)&held->referenceCount) == 0)
@@ -2808,7 +2808,7 @@ Dtor00a2dd70* Dtor00a2dd70::FUN_00a2dd70(unsigned char acFlags)
                     }
                     e->holder.object = 0;
                 }
-                if (e->holder.text != DAT_0109b220) {
+                if (e->holder.text != ::NiGlobalStringTable::ms_pcEmptyString) {
                     InterlockedDecrement((long*)(e->holder.text - 8));
                 }
                 o = e->holder.object;

@@ -671,7 +671,6 @@ FUN_00a312d0::FUN_00a312d0(const NiFixedString& kAVObjectName, const NiFixedStri
     m_kInterpolatorID = kInterpolatorID;
 }
 
-extern int DAT_0109b220;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 
 struct S_00aa4060_Class
@@ -724,23 +723,23 @@ FUN_00a315b0_cls* FUN_00a315b0_cls::NiControllerSequence_IDTag_Free(unsigned cha
             do
             {
                 e = (FUN_00a315b0_Elem*)((char*)e - 20);
-                if ((int)e->m_10 != DAT_0109b220)
+                if (e->m_10 != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     pRelease(e->m_10 - 8);
                 }
-                if ((int)e->m_0c != DAT_0109b220)
+                if (e->m_0c != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     pRelease(e->m_0c - 8);
                 }
-                if ((int)e->m_08 != DAT_0109b220)
+                if (e->m_08 != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     pRelease(e->m_08 - 8);
                 }
-                if ((int)e->m_04 != DAT_0109b220)
+                if (e->m_04 != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     pRelease(e->m_04 - 8);
                 }
-                if ((int)e->m_00 != DAT_0109b220)
+                if (e->m_00 != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     pRelease(e->m_00 - 8);
                 }
@@ -881,11 +880,6 @@ __declspec(noalias) void __thiscall NiControllerSequence::AssignInterpolatorRef(
     }
 }
 
-namespace fnv_00a328b0 {
-extern char* DAT_0109b220;
-}
-
-
 // Computes the sequence offset and optionally sets each controller time.
 // @fnv 0x00a328b0
 // src: XBOX_PDB 0x00a328b0
@@ -904,7 +898,7 @@ void NiControllerSequence::SetPhase(float afPhase, bool abUpdateControllers)
             {
                 NiControllerSequence__IDTag& tag = m_pkIDTags[index];
                 void* controller = m_pInterpArray[index].m_spInterpController.m_pObject;
-                if (controller && tag.m_kCtlrType != fnv_00a328b0::DAT_0109b220 &&
+                if (controller && tag.m_kCtlrType != ::NiGlobalStringTable::ms_pcEmptyString &&
                     (!tag.m_kCtlrType || tag.m_kCtlrType[2] != 'T' || tag.m_kCtlrType[7] != 'f'))
                 {
                     *reinterpret_cast<float*>(static_cast<char*>(controller) + 0x10) = afPhase;
@@ -1318,8 +1312,6 @@ struct FUN_00a30750_shell
     void NiControllerSequence_IDTag_dtor();
 };
 
-extern int EmptyFS;
-
 // @fnv 0x00a30750
 // src: XBOX_DEBUG_PDB 0x00a30750 (was COMMUNITY)
 // pdb: NiControllerSequence::IDTag::~IDTag | NiControllerSequence.obj | debug, call graph (shared callers), high
@@ -1327,19 +1319,19 @@ void FUN_00a30750_shell::NiControllerSequence_IDTag_dtor()
 {
     char* p;
     p = m_kPointA[4];
-    if (p != (char*)EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(p - 8));
     p = m_kPointA[3];
-    if (p != (char*)EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(p - 8));
     p = m_kPointA[2];
-    if (p != (char*)EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(p - 8));
     p = m_kPointA[1];
-    if (p != (char*)EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(p - 8));
     p = m_kPointA[0];
-    if (p != (char*)EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(p - 8));
 }
 
@@ -2111,7 +2103,7 @@ bool NiControllerSequence::ResolveTransformInterpolators(NiAVObject* pkRoot, NiA
     for (unsigned int i = 0; i < m_uiNumControlledBlocks; i++)
     {
         TagItem& v = ((TagItem*)m_pkIDTags)[i];
-        if (v.third != (const char*)DAT_0109b220 && MorphType31910() == v.third)
+        if (v.third != ::NiGlobalStringTable::ms_pcEmptyString && MorphType31910() == v.third)
         {
             usMorphTargetCount += static_cast<unsigned short>(
                 reinterpret_cast<Morph31910*>(m_pInterpArray[i].m_spControllerInterpolator.m_pObject)->count);
@@ -2133,7 +2125,7 @@ bool NiControllerSequence::ResolveTransformInterpolators(NiAVObject* pkRoot, NiA
             {
                 const char* cnt;
                 cnt = ((TagItem*)m_pkIDTags)[i].third;
-                if (cnt != (const char*)DAT_0109b220 && cnt && cnt[2] == 'T' && cnt[7] == 'f')
+                if (cnt != ::NiGlobalStringTable::ms_pcEmptyString && cnt && cnt[2] == 'T' && cnt[7] == 'f')
                     usExistingTargets++;
             }
         if (!usExistingTargets && !uiMorphEntries)
@@ -2173,7 +2165,8 @@ bool NiControllerSequence::ResolveTransformInterpolators(NiAVObject* pkRoot, NiA
     {
         auto& entry = m_pInterpArray[i];
         TagItem& v = ((TagItem*)m_pkIDTags)[i];
-        if (v.third != (const char*)DAT_0109b220 && v.third && v.third[2] == 'T' && v.third[7] == 'f')
+        const char* const emptyHandle = ::NiGlobalStringTable::ms_pcEmptyString;
+        if (v.third != emptyHandle && v.third && v.third[2] == 'T' && v.third[7] == 'f')
         {
             Node31910* spTransformController = root->FindObject(&v);
             if (!spTransformController || (m_pkAccumulationRoot == reinterpret_cast<NiAVObject*>(spTransformController) && m_pkOwnerManager->m_bCumulative))
@@ -2195,7 +2188,7 @@ bool NiControllerSequence::ResolveTransformInterpolators(NiAVObject* pkRoot, NiA
             entry.m_pkBlendInterpolator = &transform->m_pkBlendInterpolators[s];
             entry.m_pkBlendInterpolator->m_uFlags |= 1;
         }
-        else if (v.third != (const char*)DAT_0109b220 && MorphType31910() == v.third)
+        else if (v.third != emptyHandle && MorphType31910() == v.third)
         {
             auto* controller = tread.m_pObject;
             auto* interp = reinterpret_cast<Morph31910*>(entry.m_spControllerInterpolator.m_pObject);
@@ -2664,14 +2657,8 @@ unsigned int ActiveArray::FindOrAdd(void* const& key)
 }
 
 #include <windows.h>
-namespace fnv_00a30640 {
 
-extern char* EmptyFS;
-
-
-// For each non-null handle, assigns AddString(0)'s result and decrements the old handle's count when it differs from a global handle.
-} // namespace fnv_00a30640
-
+// Replace each non-null handle before releasing its old string.
 // @fnv 0x00a30640
 void NiControllerSequence__IDTag::ResetStrings()
 {
@@ -2679,7 +2666,7 @@ void NiControllerSequence__IDTag::ResetStrings()
     if (old != 0)
     {
         m_kAVObjectName = NiGlobalStringTable::AddString(0);
-        if (old != fnv_00a30640::EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(old - 8));
     }
 
@@ -2687,7 +2674,7 @@ void NiControllerSequence__IDTag::ResetStrings()
     if (old != 0)
     {
         m_kPropertyType = NiGlobalStringTable::AddString(0);
-        if (old != fnv_00a30640::EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(old - 8));
     }
 
@@ -2695,7 +2682,7 @@ void NiControllerSequence__IDTag::ResetStrings()
     if (old != 0)
     {
         m_kCtlrType = NiGlobalStringTable::AddString(0);
-        if (old != fnv_00a30640::EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(old - 8));
     }
 
@@ -2703,7 +2690,7 @@ void NiControllerSequence__IDTag::ResetStrings()
     if (old != 0)
     {
         m_kCtlrID = NiGlobalStringTable::AddString(0);
-        if (old != fnv_00a30640::EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(old - 8));
     }
 
@@ -2711,7 +2698,7 @@ void NiControllerSequence__IDTag::ResetStrings()
     if (old != 0)
     {
         m_kInterpolatorID = NiGlobalStringTable::AddString(0);
-        if (old != fnv_00a30640::EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(old - 8));
     }
 }
@@ -2980,7 +2967,6 @@ struct Blend
 {
     Blend* FUN_00653290(const void*);
 };
-extern int DAT_0109b220;
 
 struct BindOwner
 {
@@ -3046,7 +3032,7 @@ struct BindTag
 bool NiControllerSequence::StoreTargets(bool pkRoot)
 {
     BindObj* root = ((BindOwner*)m_pkOwnerManager)->root;
-    if (m_kAccumulationRootName.m_kHandle != (const char*)DAT_0109b220)
+    if (m_kAccumulationRootName.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
         (*(BindObj**)&m_pkAccumulationRoot) = root->Find((const char**)&m_kAccumulationRootName.m_kHandle);
     pkRoot = Attach(pkRoot, (NiAVObject*)root, false);
     for (unsigned int index = 0; index < m_uiNumControlledBlocks; ++index)
@@ -3199,16 +3185,16 @@ struct Controller33130
 };
 static void Release33130(char* h)
 {
-    if (h != (char*)DAT_0109b220)
+    if (h != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(h - 8));
 }
 static void Assign33130(NiFixedString& dst, const char* value)
 {
-    char* h = !value ? (char*)DAT_0109b220 : NiGlobalStringTable::AddString(value);
+    char* h = !value ? ::NiGlobalStringTable::ms_pcEmptyString : NiGlobalStringTable::AddString(value);
     if (dst.m_kHandle != h)
     {
         char* old = dst.m_kHandle;
-        if (h != (char*)DAT_0109b220)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long*)(h - 8));
         Release33130(old);
         dst.m_kHandle = h;

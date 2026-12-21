@@ -1,3 +1,4 @@
+#include "../../../include/NiGlobalStringTable.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/hkArray.h"
 
@@ -474,16 +475,15 @@ struct InternedHeader { long references; unsigned int length; };
 
 // Interned names and intrusive scene-object references.
 char* __cdecl FUN_00a5b690(const char*);
-extern char* DAT_0109b220;
 __declspec(dllimport) long __stdcall InterlockedIncrement(long*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long*);
 void* __cdecl Object_DispatchCommandFour(unsigned int);
 
 __forceinline void RetainString(char* text) {
-    if (text != DAT_0109b220) { InternedHeader& header = *((InternedHeader*)text - 1); InterlockedIncrement(&header.references); }
+    if (text != ::NiGlobalStringTable::ms_pcEmptyString) { InternedHeader& header = *((InternedHeader*)text - 1); InterlockedIncrement(&header.references); }
 }
 __forceinline void ReleaseString(char* text) {
-    if (text != DAT_0109b220) InterlockedDecrement(&((InternedHeader*)text - 1)->references);
+    if (text != ::NiGlobalStringTable::ms_pcEmptyString) InterlockedDecrement(&((InternedHeader*)text - 1)->references);
 }
 struct MatrixTransform;
 void __cdecl NI2HK_00c74dd0(void*, const MatrixTransform*);
@@ -1958,8 +1958,8 @@ struct FNVInput { int unk00; InputName* objects; unsigned count; InputName& at(u
 struct StringHeader { long references; unsigned length; void release() { InterlockedDecrement(&references); } };
 struct ResourceName {
     char* key;
-    ResourceName(InputName const& raw) { if (!raw.key) key=DAT_0109b220; else key=FUN_00a5b690(raw.key); }
-    ~ResourceName() { if (key != DAT_0109b220) { StringHeader* header=reinterpret_cast<StringHeader*>(key)-1; header->release(); } }
+    ResourceName(InputName const& raw) { if (!raw.key) key=::NiGlobalStringTable::ms_pcEmptyString; else key=FUN_00a5b690(raw.key); }
+    ~ResourceName() { if (key != ::NiGlobalStringTable::ms_pcEmptyString) { StringHeader* header=reinterpret_cast<StringHeader*>(key)-1; header->release(); } }
 };
 struct __declspec(align(16)) Scratch {
     int owner;
@@ -2884,7 +2884,6 @@ namespace ControllerFloatHardware { extern "C" LocalM128 _mm_set_ps1(float); }
 extern void* DAT_010c4ddc;
 extern void* DAT_01071aec;
 extern void* DAT_010c4db8;
-extern char* DAT_0109b220;
 extern const float DAT_010c4df8;
 extern const float DAT_01022958;
 extern const float DAT_01017868;
@@ -2912,7 +2911,7 @@ struct SmallArray {
 };
 struct NameSlot {
     char* name;
-    NameSlot():name(DAT_0109b220){}
+    NameSlot():name(::NiGlobalStringTable::ms_pcEmptyString){}
     ~NameSlot();
 };
 struct NamePair { NameSlot name; unsigned int value; NamePair():value(0){} };

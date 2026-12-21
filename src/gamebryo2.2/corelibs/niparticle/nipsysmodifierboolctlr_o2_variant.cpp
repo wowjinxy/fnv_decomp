@@ -1,4 +1,5 @@
 
+#include "../../../../include/NiGlobalStringTable.h"
 // src/gamebryo2.2/corelibs/niparticle/nipsysmodifierboolctlr_o2_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/gamebryo2.2/corelibs/niparticle/nipsysmodifierboolctlr.cpp functions whose prologue its flags cannot
 // produce (frameless code in an /Od unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
 
@@ -9,7 +10,6 @@
 #include "../../../../include/StrArr.h"
 // 54-byte covered span: constructor (33 B) + 15 B int3 padding +
 // 6 B static-address accessor at 0x00c31290 (nirotkey.cpp pattern).
-extern NiFixedString EmptyFS;
 extern void* NiPSysModifierCtlr_vtable[];
 
 struct NiTimeController_Call
@@ -32,7 +32,7 @@ CtlrStandin* CtlrStandin::NiPSysModifierCtlr_NiPSysModifierCtlr()
 {
     ((NiTimeController_Call*)this)->SetControllerActive();
     *(void**)this = (void*)NiPSysModifierCtlr_vtable;
-    m_s.m_kHandle = EmptyFS.m_kHandle;
+    m_s.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     m_p = 0;
     return this;
 }

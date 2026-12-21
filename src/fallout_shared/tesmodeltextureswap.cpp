@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 // fallout_shared/tesmodeltextureswap.cpp: TESModelTextureSwap, NiFixedString, TESModel, DistantTreeTextureInfo (23 functions)
 
 #include "tesmodeltextureswap_decls.h"
@@ -323,7 +324,7 @@ NiFixedString::NiFixedString(const NiFixedString& other)
 // @fnv 0x0048af70
 int NiFixedString::IsNotEmpty() const
 {
-    return m_kHandle != EmptyFS.m_kHandle;
+    return m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString;
 }
 
 // @fnv 0x0048b2f0

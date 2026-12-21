@@ -2,7 +2,6 @@
 #define NISHADERCONSTANTMAPENTRY_DECLS_H
 
 extern volatile long DAT_011f4400;
-extern NiFixedString EmptyFS;
 
 inline NiRefObject::NiRefObject()
 {

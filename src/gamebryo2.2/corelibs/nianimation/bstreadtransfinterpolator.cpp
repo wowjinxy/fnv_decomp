@@ -1,4 +1,5 @@
 
+#include "../../../../include/NiGlobalStringTable.h"
 // src/gamebryo2.2/corelibs/nianimation/bstreadtransfinterpolator.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/gamebryo2.2/corelibs/nianimation/bstreadtransfinterpolator.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -383,7 +384,6 @@ BSTreadTransfInterpolator* BSTreadTransfInterpolator::CreateClone_00a439e0(void*
     return pkClone;
 }
 
-extern void* DAT_0109b220;
 
 struct a43840_Mem
 {
@@ -409,7 +409,7 @@ BSTreadTransfInterpolator::~BSTreadTransfInterpolator()
             {
                 p = p - 1;
                 void* e = p->m_kName;
-                if (e != DAT_0109b220)
+                if (e != ::NiGlobalStringTable::ms_pcEmptyString)
                 {
                     InterlockedDecrement((long volatile*)((char*)e - 8));
                 }

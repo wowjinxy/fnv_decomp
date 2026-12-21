@@ -1,4 +1,5 @@
 
+#include "../../../../include/NiGlobalStringTable.h"
 // src/gamebryo2.2/corelibs/nimain/nimaterial.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/gamebryo2.2/corelibs/nimain/nimaterial.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -67,7 +68,6 @@ struct CallbackState
     char* data;
 };
 extern Registry* DAT_011f5e34;
-extern char* DAT_0109b220;
 // Finds the first non-null registry entry, then repeatedly calls FUN_00a8f770 and runs each returned handler until current becomes null.
 // @fnv 0x00a8f870
 void __cdecl RunRegistryHandlers()
@@ -92,7 +92,7 @@ void __cdecl RunRegistryHandlers()
     callbackState.current = 0;
 found:
     callbackState.handler = 0;
-    callbackState.data = DAT_0109b220;
+    callbackState.data = ::NiGlobalStringTable::ms_pcEmptyString;
     if (callbackState.current != 0)
     {
         do
@@ -103,7 +103,7 @@ found:
                 callbackState.handler->run();
             }
         } while (callbackState.current != 0);
-        if (callbackState.data != DAT_0109b220)
+        if (callbackState.data != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             InterlockedDecrement((volatile long*)(callbackState.data - 8));
         }

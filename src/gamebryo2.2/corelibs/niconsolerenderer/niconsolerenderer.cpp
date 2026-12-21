@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/NiSceneTypes.h"
 #include "../../../../include/NiTListItem.h"
 #include "../../../../include/NiTArray.h"
@@ -5029,7 +5030,6 @@ struct ResourceParameters {
     unsigned int unk08;
 };
 extern const char DAT_010edbb8[];
-extern const char* DAT_0109b220;
 void* __cdecl Object_DispatchCommandFour(unsigned int size);
 const char* __cdecl FUN_00a5b690(const char* name);
 RefObject* __cdecl NiSourceTexture_Create(RenderResource* resource, const char* name, ResourceParameters* parameters);
@@ -5091,7 +5091,7 @@ bool RendererBridge::InitializeRendererResources() {
         Target() = selected;
         if (selected) selected->IncRefCount();
     }
-    if (name != DAT_0109b220) {
+    if (name != ::NiGlobalStringTable::ms_pcEmptyString) {
         InterlockedDecrement(reinterpret_cast<volatile long*>(const_cast<char*>(name) - 8));
     }
     resource->DecRefCount();

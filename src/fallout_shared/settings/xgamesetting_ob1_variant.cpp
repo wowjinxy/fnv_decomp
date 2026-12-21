@@ -1,3 +1,4 @@
+#include "../../../include/NiGlobalStringTable.h"
 #include "../../../include/NiPointer.h"
 template <class T> inline NiPointer<T>::operator T*() const { return m_pObject; }
 
@@ -327,7 +328,6 @@ void* __cdecl BSUtilities_GetTextureName(NiObject* apTexture)
 }
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long* value);
-extern char* DAT_0109b220;
 char* __cdecl FUN_00a5b690(const char* s);
 int __cdecl FUN_00ec65a6(char* dst, unsigned size, const char* src);
 int __cdecl FUN_00ec6bd2(char* dst, unsigned size, const char* src);
@@ -349,13 +349,13 @@ struct FixStrQ
     FixStrQ(const char* s)
     {
         if (s == 0)
-            m_kHandle = DAT_0109b220;
+            m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             m_kHandle = FUN_00a5b690(s);
     }
     ~FixStrQ()
     {
-        if (m_kHandle == DAT_0109b220)
+        if (m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
             return;
         long* pRef = (long*)(m_kHandle - 8);
         InterlockedDecrement(pRef);

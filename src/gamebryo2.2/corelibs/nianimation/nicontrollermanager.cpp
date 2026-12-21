@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/nianimation/nicontrollermanager.cpp (40 functions)
 
 #include "../../../../include/NiControllerManager.h"
@@ -509,7 +510,6 @@ void __fastcall NiDefaultAVObjectPalette_SetAVObject(char* self, int edx, NiFixe
 class NiShader;
 __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
-extern int EmptyFS;
 
 // @fnv 0x00a2f0c0
 bool __fastcall AttachSeqToOwner(NiControllerManager* pOwner, int edx, NiControllerSequence* s, int* name, NiControllerSequence* flag)
@@ -533,7 +533,7 @@ bool __fastcall AttachSeqToOwner(NiControllerManager* pOwner, int edx, NiControl
         s->m_pkOwnerManager = 0;
         return false;
     }
-    if (*name != EmptyFS)
+    if (*reinterpret_cast<const GlobalStringHandle*>(name) != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         typedef void (ThisCallStub::*SetName)(int*);
         SetName method;
@@ -748,7 +748,6 @@ NiControllerManager* __fastcall NiControllerManager_NiControllerManager(NiContro
 namespace fnv_00a2f6e0 {
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
-extern char* EmptyFS;
 
 struct FS543
 {
@@ -758,9 +757,9 @@ struct FS543
         if (m_kHandle != o.m_kHandle)
         {
             char* h = o.m_kHandle;
-            if (h != EmptyFS)
+            if (h != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedIncrement((long*)(h - 8));
-            if (m_kHandle != EmptyFS)
+            if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(m_kHandle - 8));
             m_kHandle = h;
         }
@@ -792,7 +791,7 @@ void __fastcall NiControllerManager_LinkObject(NiControllerManager* self, int, N
         pkSequence->m_pkOwnerManager = pkThis;
         if (!pkSequence->m_kAccumulationRootName.m_kHandle)
             *(FS543*)&pkSequence->m_kAccumulationRootName = *(FS543*)&pkThis->m_pkTarget->m_kName;
-        if (DAT_011f49e0.m_kHandle != EmptyFS)
+        if (DAT_011f49e0.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             *(FS543*)&pkSequence->m_kName = DAT_011f49e0;
         NiControllerSequence* pSequenceRef = pkSequence;
         InterlockedIncrement((volatile long*)&pkSequence->m_uiRefCount);
@@ -1440,8 +1439,6 @@ void* __cdecl AllocateSequence(unsigned int size) throw();
 // The shared char-handle constructor has a noalias annotation that changes stack reuse here.
 extern "C" void ConstructSequence();
 
-class S00a2f170_FS;
-extern S00a2f170_FS DAT_0109b220;
 class S00a2f170_FS
 {
   public:
@@ -1459,20 +1456,19 @@ class S00a2f170_FS
     S00a2f170_FS& operator=(const char*) throw();
     bool Exists() const
     {
-        return m_pString != DAT_0109b220.m_pString;
+        return m_pString != ::NiGlobalStringTable::ms_pcEmptyString;
     }
 };
-extern S00a2f170_FS DAT_0109b220;
 extern S00a2f170_FS DAT_011f49e0;
 
 inline S00a2f170_FS::S00a2f170_FS(const S00a2f170_FS& other) throw() : m_pString(other.m_pString)
 {
-    if (m_pString != DAT_0109b220.m_pString)
+    if (m_pString != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedIncrement((volatile long*)(m_pString - 8));
 }
 inline S00a2f170_FS::~S00a2f170_FS() throw()
 {
-    if (m_pString != DAT_0109b220.m_pString)
+    if (m_pString != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((volatile long*)(m_pString - 8));
 }
 inline S00a2f170_FS& S00a2f170_FS::operator=(const S00a2f170_FS& other) throw()
@@ -1480,9 +1476,9 @@ inline S00a2f170_FS& S00a2f170_FS::operator=(const S00a2f170_FS& other) throw()
     if (m_pString != other.m_pString)
     {
         const char* incoming = other.m_pString;
-        if (incoming != DAT_0109b220.m_pString)
+        if (incoming != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((volatile long*)(incoming - 8));
-        if (m_pString != DAT_0109b220.m_pString)
+        if (m_pString != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((volatile long*)(m_pString - 8));
         m_pString = incoming;
     }
@@ -1492,9 +1488,9 @@ inline S00a2f170_FS& S00a2f170_FS::operator=(const char* incoming) throw()
 {
     if (m_pString != incoming)
     {
-        if (incoming != DAT_0109b220.m_pString)
+        if (incoming != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((volatile long*)(incoming - 8));
-        if (m_pString != DAT_0109b220.m_pString)
+        if (m_pString != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((volatile long*)(m_pString - 8));
         m_pString = incoming;
     }

@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/ImageSpaceBlurTable.h"
 #include "../../include/ImageSpaceWaterFFT.h"
@@ -2639,7 +2640,6 @@ extern "C" int __cdecl strncmp(const char*, const char*, unsigned int);
 
 extern NiRTTI g_GeomRTTI_S;
 extern NiRTTI g_ShaderPropRTTI_S;
-extern const char* g_SkipName_S;
 
 template <class T> struct NiPtr_S
 {
@@ -2827,7 +2827,7 @@ void GeomCollector_S::CollectShaderGeometries(NiAVObject* obj)
     NiNode* node = obj->IsSceneNode();
     if (!node)
         return;
-    if (node->m_kName.m_kHandle != g_SkipName_S && strncmp(node->m_kName.m_kHandle, "Bip", 3) == 0)
+    if (node->m_kName.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString && strncmp(node->m_kName.m_kHandle, "Bip", 3) == 0)
         return;
     for (unsigned int i = 0; i < node->m_kChildren.m_usSize; i++)
         CollectShaderGeometries(node->m_kChildren.m_pBase[i].m_pObject);

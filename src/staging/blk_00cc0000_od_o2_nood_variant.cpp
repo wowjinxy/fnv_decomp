@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #define FNV64_HKVECTOR4_OWN_ADD4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_ADDMUL4_consthkVector4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_MUL4_consthkSimdReal   // this unit keeps the out-of-line hkVector4 form
@@ -2672,7 +2673,6 @@ struct ConvexShapeNode
     static void* operator new(unsigned int);
     void SetParentObject(const struct Name&);
 };
-extern char* emptyString;
 struct Name
 {
     char* value;
@@ -2681,7 +2681,7 @@ struct Name
     {}
     ~Name()
     {
-        if (value != emptyString)
+        if (value != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement(reinterpret_cast<volatile long*>(value) - 2);
     }
 };

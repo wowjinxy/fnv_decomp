@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/nianimation/niactormanager.cpp: ActorManagerPacket (2 functions)
 
 #include "niactormanager_packet.h"
@@ -11,14 +12,14 @@ void ActorManagerPacket::NiActorManager__SDMInit()
     if (old != "end")
     {
         DAT_011f3ec0 = NiGlobalStringTable::AddString("end");
-        if (old != EmptyFS.m_kHandle)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(old - 8));
     }
     old = DAT_011f3ec4;
     if (old != "start")
     {
         DAT_011f3ec4 = NiGlobalStringTable::AddString("start");
-        if (old != EmptyFS.m_kHandle)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(old - 8));
     }
 }

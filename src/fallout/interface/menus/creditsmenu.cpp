@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/CreditsMenu.h"
 #include "../../../../include/StartMenu.h"
 #include "../../../../include/NiNode.h"
@@ -82,7 +83,6 @@ void FalloutAudio_SetMainMenuMusic(unsigned char value)
 // @fnv 0x0075f1d0: compiler-generated scalar deleting destructor.
 // pdb: CreditsMenu::`scalar deleting destructor' | CreditsMenu.obj | retail, vtable slot, high
 
-extern int EmptyFS;
 
 struct FUN_007613f0_shell
 {
@@ -93,7 +93,7 @@ struct FUN_007613f0_shell
 // src: GUESS 0x007613f0 (confidence: low)
 int* __thiscall FUN_007613f0_shell::UpdateState_007613f0()
 {
-    *(int*)this = EmptyFS;
+    *reinterpret_cast<GlobalStringHandle*>(this) = ::NiGlobalStringTable::ms_pcEmptyString;
     return (int*)this;
 }
 

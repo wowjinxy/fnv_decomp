@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/nianimation/niextradatacontroller.cpp: NiPSysModifierCtlr and NiExtraDataController (8 functions)
 
 #include "../../../../include/NiExtraDataController.h"
@@ -172,7 +173,6 @@ struct TypeRecord
 void* __fastcall GetFilename_00a62660(void* item);
 
 extern char g_011f4304;
-extern unsigned int g_0109b220;
 
 static __forceinline bool HasTargetType(NiObjectNET* arg)
 {
@@ -196,7 +196,7 @@ bool __fastcall HasMatchingExtraData(NiExtraDataController* self, int, NiObjectN
 {
     if (!HasTargetType(pCandidate))
         return false;
-    if ((unsigned int)self->m_kExtraDataName.m_kHandle == g_0109b220)
+    if (self->m_kExtraDataName.m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
         return false;
     for (unsigned int uiIndex = 0; uiIndex < pCandidate->m_usExtraDataSize; ++uiIndex)
     {

@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../../include/NiPointer.h"
 #include "../../../../include/MemoryManager.h"
@@ -134,7 +135,6 @@ struct FUN_00a316a0_shell
 };
 void* __cdecl NiControllerSequence_CreateObject();
 extern char DAT_01096584;
-extern void* _EmptyFS;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 struct FUN_00a31500_shell
 {
@@ -449,20 +449,19 @@ struct SequenceView : ObjectView
 };
 __declspec(dllimport) long __stdcall InterlockedIncrement(long* p);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long* p);
-extern void* _EmptyFS;
 struct FixedStr
 {
     char* m_handle;
-    FixedStr() : m_handle((char*)_EmptyFS)
+    FixedStr() : m_handle((char*)::NiGlobalStringTable::ms_pcEmptyString)
     {}
     static void AcquireReference(char* h)
     {
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long*)(h - 8));
     }
     static void DecRef(char* h)
     {
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(h - 8));
     }
     FixedStr& operator=(const FixedStr& o)
@@ -487,7 +486,6 @@ struct FUN_00a312d0
     void ClearIdentifiers();
     FUN_00a312d0(const FixedStr& kAVObjectName, const FixedStr& kPropertyType, const FixedStr& kCtlrType, const FixedStr& kCtlrID, const FixedStr& kInterpolatorID);
 };
-extern int DAT_0109b220;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 struct S_00aa4060_Class
 {
@@ -807,7 +805,6 @@ struct FUN_00a30750_shell
     char* m_kPointA[5];
     void NiControllerSequence_IDTag_dtor();
 };
-extern int EmptyFS;
 struct EqObj
 {
     virtual void v0();
@@ -1278,9 +1275,9 @@ struct CloneString
         char* value = other.handle;
         if (handle != value)
         {
-            if (value != (char*)DAT_0109b220)
+            if (value != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedIncrement((long*)(value - 8));
-            if (handle != (char*)DAT_0109b220)
+            if (handle != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(handle - 8));
             handle = value;
         }
@@ -1493,11 +1490,11 @@ extern int(__stdcall* DAT_00fdf1c0)(void*);
 struct String71
 {
     char* ptr;
-    String71() : ptr((char*)DAT_0109b220)
+    String71() : ptr(::NiGlobalStringTable::ms_pcEmptyString)
     {}
     void Release()
     {
-        if (ptr != (char*)DAT_0109b220)
+        if (ptr != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4(ptr - 8);
     }
     String71& operator=(const String71& other)
@@ -1505,9 +1502,9 @@ struct String71
         if (ptr != other.ptr)
         {
             char* replacement = other.ptr;
-            if (replacement != (char*)DAT_0109b220)
+            if (replacement != ::NiGlobalStringTable::ms_pcEmptyString)
                 DAT_00fdf1c0(replacement - 8);
-            if (ptr != (char*)DAT_0109b220)
+            if (ptr != ::NiGlobalStringTable::ms_pcEmptyString)
                 DAT_00fdf1c4(ptr - 8);
             ptr = replacement;
         }

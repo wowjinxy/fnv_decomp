@@ -12,9 +12,9 @@ void NiAVObjectFixedStringMap::GetNext(void*& pos, NiFixedString& key, NiAVObjec
     char* handle = item->m_key.m_kHandle;
     if (key.m_kHandle != handle)
     {
-        if (handle != EmptyFS.m_kHandle)
+        if (handle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement(reinterpret_cast<volatile long*>(handle) - 2);
-        if (key.m_kHandle != EmptyFS.m_kHandle)
+        if (key.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement(reinterpret_cast<volatile long*>(key.m_kHandle) - 2);
         key.m_kHandle = handle;
     }

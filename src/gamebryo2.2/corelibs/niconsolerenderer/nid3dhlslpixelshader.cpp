@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/NiD3DHLSLPixelShader.h"
 #include "../../../../include/Vec4.h"
 #include "../../../../include/NiShaderConstantMapEntry.h"
@@ -104,23 +105,22 @@ void __thiscall NiD3DHLSLPixelShader::BuildVertexShader()
 
 #include <stddef.h>
 #include <windows.h>
-extern char* DAT_0109b220;
 extern int DAT_011f5fc4[];
 
 inline void NiFixedString::Release()
 {
-    if (m_kHandle != DAT_0109b220)
+    if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((LONG*)(m_kHandle - 8));
 }
 
 inline bool NiFixedString::Exists()
 {
-    return m_kHandle != DAT_0109b220;
+    return m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString;
 }
 
 inline bool NiFixedString::Exists() const
 {
-    return m_kHandle != DAT_0109b220;
+    return m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString;
 }
 
 inline NiFixedString::operator const char*() const
@@ -1492,7 +1492,6 @@ namespace fnv_00e96da0 {
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long* value);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long* value);
 
-extern char* DAT_0109b220;
 extern int DAT_011f5fc4[];
 extern char DAT_010f13f0[];
 void Object_DoNothing(const char* format, ...);
@@ -1501,7 +1500,7 @@ void __stdcall D3DXMatrixTranspose_00ee6dd4(void* value, int source);
 
 inline void ReleaseString(char* p)
 {
-    if (p != DAT_0109b220)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((volatile long*)(p - 8));
 }
 

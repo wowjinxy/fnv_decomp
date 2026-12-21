@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/niconsolerenderer/nid3dhlslvertexshader.cpp: NiD3DHLSLVertexShader (8 functions)
 
 #include "nid3dhlslvertexshader_decls.h"
@@ -135,7 +136,6 @@ void __cdecl NiD3DHLSLVertexShader_RecreateRendererData()
     FUN_00e89ad0();
 }
 
-extern char* DAT_0109b220;
 extern unsigned int DAT_011f5fc4[];
 extern const char str_010f14a0[];
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
@@ -381,7 +381,7 @@ bool __fastcall NiD3DHLSLVertexShader_SetShaderConstant(NiD3DHLSLVertexShader* p
 
     if (!pkEntry->m_bFlag1)
     {
-        if (pkEntry->m_kSecondaryString.m_kHandle != DAT_0109b220)
+        if (pkEntry->m_kSecondaryString.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long volatile*)(pkEntry->m_kSecondaryString.m_kHandle - 8));
         union
         {
@@ -389,7 +389,7 @@ bool __fastcall NiD3DHLSLVertexShader_SetShaderConstant(NiD3DHLSLVertexShader* p
             unsigned int ItemUpdateArray;
         } temporary;
         temporary.kVariable.m_kHandle = pkEntry->m_kSecondaryString.m_kHandle;
-        if (temporary.kVariable.m_kHandle == DAT_0109b220)
+        if (temporary.kVariable.m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
         {
             temporary.kVariable.AssignInternedString(pkEntry->m_kName);
             pkEntry->NiShaderConstantMapEntry_SetVariableName(temporary.kVariable);
@@ -404,13 +404,13 @@ bool __fastcall NiD3DHLSLVertexShader_SetShaderConstant(NiD3DHLSLVertexShader* p
             pkEntry->m_uiValueAt1C = kDesc.m_uiRegisterIndex;
             pkEntry->m_uiValue4 = kDesc.m_uiRegisterSpan;
             pkEntry->m_bFlag1 = true;
-            if (pcVariable != DAT_0109b220)
+            if (pcVariable != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long volatile*)(pcVariable - 8));
         }
         else
         {
             Object_DoNothing(str_010f14a0, pkShader->m_pszName, pcVariable);
-            if (pcVariable != DAT_0109b220)
+            if (pcVariable != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long volatile*)(pcVariable - 8));
             return false;
         }
@@ -491,11 +491,11 @@ bool __fastcall NiD3DHLSLVertexShader_SetShaderConstantArray(NiD3DHLSLVertexShad
     } temporary;
     if (!pkEntry->m_bFlag1)
     {
-        if (pkEntry->m_kSecondaryString.m_kHandle != DAT_0109b220)
+        if (pkEntry->m_kSecondaryString.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long volatile*)(pkEntry->m_kSecondaryString.m_kHandle - 8));
         temporary.kName.m_kHandle = pkEntry->m_kSecondaryString.m_kHandle;
         VS_00e972e0_Str& kVariableName = temporary.kName;
-        if (kVariableName.m_kHandle == DAT_0109b220)
+        if (kVariableName.m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
         {
             kVariableName.AssignInternedString(pkEntry->m_kName);
             pkEntry->NiShaderConstantMapEntry_SetVariableName(kVariableName);
@@ -515,11 +515,11 @@ bool __fastcall NiD3DHLSLVertexShader_SetShaderConstantArray(NiD3DHLSLVertexShad
         else
         {
             Object_DoNothing(str_010f14e8, pkShader->m_pszName, pcVariable);
-            if (pcVariable != DAT_0109b220)
+            if (pcVariable != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long volatile*)(pcVariable - 8));
             return false;
         }
-        if (pcVariable != DAT_0109b220)
+        if (pcVariable != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(pcVariable - 8));
     }
 

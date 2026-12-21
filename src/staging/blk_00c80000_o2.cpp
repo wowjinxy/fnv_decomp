@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArray.h"
 
@@ -715,7 +716,6 @@ bhkBlendCollisionObject* CreateBlendCollisionObject()
 
 
 extern int _data_011c16bc;
-extern char* _EmptyFS;
 extern char const* const g_0126817c_arg1;
 
 int* __cdecl BSUtilities_GetObjectByName_00c4b470(int, int, int);
@@ -729,7 +729,7 @@ struct StringHolder
 
     ~StringHolder()
     {
-        if (p != _EmptyFS)
+        if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             InterlockedDecrement(reinterpret_cast<long*>(p - 8));
         }
@@ -8192,7 +8192,7 @@ struct ScopedInternedName
     ScopedInternedName(const char* text) : m_handle(NiGlobalStringTable::AddString(text)) {}
     __forceinline ~ScopedInternedName()
     {
-        if (m_handle != _EmptyFS)
+        if (m_handle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(m_handle - 8));
     }
 };

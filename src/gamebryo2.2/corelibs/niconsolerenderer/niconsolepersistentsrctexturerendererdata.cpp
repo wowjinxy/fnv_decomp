@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/NiSourceTexture.h"
 #include "../../../../include/NiSourceCubeMap.h"
 
@@ -1993,7 +1994,6 @@ struct FUN_00e909e0_cls
     FUN_00e909e0_cls* NiDX9ErrorShader_NiDX9ErrorShader();
 };
 
-extern int DAT_0109b220;
 extern int DAT_010f0764;
 extern void* __cdecl FUN_00a5b690(const char* s);
 
@@ -2013,7 +2013,7 @@ FUN_00e909e0_cls* FUN_00e909e0_cls::NiDX9ErrorShader_NiDX9ErrorShader()
     InitErrorShaderPass();
     void* p = FUN_00a5b690("NiDX9ErrorShader");
     AssignFixedString(&p);
-    if ((int)p != DAT_0109b220)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         InterlockedDecrement((volatile long*)((char*)p - 8));
     }

@@ -1,4 +1,5 @@
 
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/nimain/nitextureeffect.cpp
 // NiTextureEffect: static texture-type string table init.
 #include "../../../../include/NiDynamicEffect.h"
@@ -26,7 +27,7 @@ void NiTextureEffect::InitializePoint3()
     if (pcOld != "ProjectedLight")
     {
         ms_kTextureEffectNames[0].m_kHandle = NiGlobalStringTable::AddString("ProjectedLight");
-        if (pcOld != EmptyFS.m_kHandle)
+        if (pcOld != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(pcOld - 8));
     }
 
@@ -34,7 +35,7 @@ void NiTextureEffect::InitializePoint3()
     if (pcOld != "ProjectedShadow")
     {
         ms_kTextureEffectNames[1].m_kHandle = NiGlobalStringTable::AddString("ProjectedShadow");
-        if (pcOld != EmptyFS.m_kHandle)
+        if (pcOld != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(pcOld - 8));
     }
 
@@ -42,7 +43,7 @@ void NiTextureEffect::InitializePoint3()
     if (pcOld != "EnvironmentMap")
     {
         ms_kTextureEffectNames[2].m_kHandle = NiGlobalStringTable::AddString("EnvironmentMap");
-        if (pcOld != EmptyFS.m_kHandle)
+        if (pcOld != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(pcOld - 8));
     }
 
@@ -50,7 +51,7 @@ void NiTextureEffect::InitializePoint3()
     if (pcOld != "FogMap")
     {
         ms_kTextureEffectNames[3].m_kHandle = NiGlobalStringTable::AddString("FogMap");
-        if (pcOld != EmptyFS.m_kHandle)
+        if (pcOld != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((LONG*)(pcOld - 8));
     }
 }
@@ -83,28 +84,28 @@ void FUN_00a928b0_shell::NiTextureEffect__SDMShutdown()
     if (pOldHandle != 0)
     {
         arr[0].m_kHandle = NiGlobalStringTable::AddString(0);
-        if (pOldHandle != EmptyFS.m_kHandle)
+        if (pOldHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pOldHandle - 8));
     }
     pOldHandle = (char*)DAT_011f5ea0;
     if (pOldHandle != 0)
     {
         DAT_011f5ea0 = (long)NiGlobalStringTable::AddString(0);
-        if (pOldHandle != EmptyFS.m_kHandle)
+        if (pOldHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pOldHandle - 8));
     }
     pOldHandle = (char*)DAT_011f5ea4;
     if (pOldHandle != 0)
     {
         DAT_011f5ea4 = (long)NiGlobalStringTable::AddString(0);
-        if (pOldHandle != EmptyFS.m_kHandle)
+        if (pOldHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pOldHandle - 8));
     }
     pOldHandle = (char*)DAT_011f5ea8;
     if (pOldHandle != 0)
     {
         DAT_011f5ea8 = (long)NiGlobalStringTable::AddString(0);
-        if (pOldHandle != EmptyFS.m_kHandle)
+        if (pOldHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pOldHandle - 8));
     }
 }

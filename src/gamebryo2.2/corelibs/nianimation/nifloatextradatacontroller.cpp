@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // gamebryo2.2/corelibs/nianimation/nifloatextradatacontroller.cpp: NiFloatExtraDataController (9 functions)
 
 #define FNV64_NIPOINTER_INLINE_BODIES
@@ -64,7 +65,6 @@ void NiColorExtraDataController::LoadBinary(NiStream& stream)
 }
 
 extern int DAT_0109aa14;
-extern int EmptyFS;
 
 struct NiTimeController_Call
 {
@@ -79,7 +79,7 @@ int* __fastcall InitTimeController(int* pThis)
 {
     reinterpret_cast<NiTimeController_Call*>(pThis)->SetControllerActive();
     pThis[0] = reinterpret_cast<int>(&DAT_0109aa14);
-    pThis[14] = EmptyFS;
+    reinterpret_cast<NiExtraDataController*>(pThis)->m_kExtraDataName.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     pThis[15] = 0;
     return pThis;
 }

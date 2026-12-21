@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E419
+## Win32 checkpoint: E420
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,364 | **11,815** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,341 | **11,838** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,079 | **415** |
-| Separate modular check, with the expanded provider set (rechecked E419) | 8,057 | 4,036 | **4,021** |
+| Separate modular check, with the expanded provider set (rechecked E420) | 8,057 | 4,036 | **4,021** |
 
-Compared with E418 (858d5bd1), the remaining BSMain tags and sentinel comparisons cleared 19 names (24 mentions) and nine startup names with none added and no change in duplicates. The modular count is a separate check.
+Compared with E419 (67a3c219), 22 fixed-string sentinel names and one controller descriptor cleared (57 mentions on removed names) with none added, no startup changes and no changes to duplicates. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,290 unresolved names, 17 duplicates and 102 startup names. Against the later integrated int280 build, the net reductions are 3,273, 14 and 129 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,313 unresolved names, 17 duplicates and 102 startup names. Against the later integrated int280 build, the net reductions are 3,296, 14 and 129 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E420: int420v: reuse of unchanged library inputs verified against 149 provider/scene paths. Gamebryo 82 providers 0/0. The 90- and 93-library probes retained exactly 4,242 and 4,036 missing names, respectively, zero duplicates and 93 stable hashes. Latest full Bethesda matrix int419bs.
 
 E419: int419bs rebuilt 246/246; all 255 subset unresolved sets identical to E418 and duplicate-free. Eight combined: 4,449. int419v reconfirmed 82 Gamebryo providers 0/0; 90 and 93 groups unchanged at 4,242 and 4,036 unresolved, zero duplicates, 93 stable library hashes.
 
@@ -511,6 +513,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E420: Connected 46 units using 23 spellings for the 0109B220 fixed-string sentinel to NiGlobalStringTable::ms_pcEmptyString. In 104 affected COFF bodies, 101 retained identical instruction bytes and normalized public references. A remaining unmapped _EmptyFS import in unit 1090 keeps one of these names unresolved. The two typed controller writes match the PC +0x38 and +0x44 offsets; 00A31910 compares four times using three loads, including a shared value at A31D30. Replaced the stale byte declaration at C4B348 with the shared NiControllerManager descriptor at 011F36AC. Its 254-byte caller was unchanged. Both other consumers of nimemobject_decls.h rebuilt with identical code and references. All 68,666 mapped addresses and sizes preserved. Win32 tools/test_sequence_id_tags.py passed /Od and /O2 on stored empty vs absent strings, assignment, all 32 field masks, reset, destruction and real allocator cleanup, including a non-null marker. test_pass_pool.py and test_ni_accumulator.py passed. This does not prove animation playback or rendering.
 - E419: Completed the seven BSMain extra-data tag lifetimes with ATP, FRN, TXD and BSX. One private byte at 01204364 guards the two manager routines. Verified the 14 PC calls in order, the seven exact literal bytestrings and matching separate owner slots in the compiled objects. The shared header replaces two variadic declarations and their generator rules; all 4,410 WinMain bytes and 339 external references were unchanged. Replaced six other sentinel reads across five functions without instruction changes. Preserved all 68,666 mapped function addresses/sizes. Win32 test_sdm_tags.py passed /Od and /O2 with the game allocator, including guard timing, repeated init/kill, independent cleanup and outstanding handles. This only verifies tag lifetimes; the separate attachment and texture factories still use unresolved parent placeholders.
 - E418: Restored separate BBX, BSW and PAP extra-data tag owners (012031E4 / 012043A0 / 012043AC) through NiFixedString allocation, interning and release. Verified the three PC setup and cleanup pairs, literal bytes, borrowed BBX getter and PAP pointer load. Routed the bound callers through the scene lookup. Checked 46 compiled reads of the 0109B220 null sentinel in ten other units against the original aliases, including the controller field at +44 and stream array/count at +238/+240. Preserved all 68,666 mapped function addresses/sizes. test_sdm_tags.py passed /Od and /O2 with game allocation, live handles, repeated shutdown and reinitialization. Menu and cube-stream regressions passed.
 - E417: Unified the addressable PC binary32 1.0 at 01012068, leaving 01012070 binary64 and 01011D78 untouched. Brought the CA1410 constant out of its private namespace and removed the local Havok copy, unused integer declarations and the unsigned bit-view at C79423. The PC uses scalar float operands here, including MOVSS followed by vector broadcasts. All 43 files rebuilt. One external 00 00 80 3F .rdata owner. All 248 reads (36 named and 212 literals) across 149 compiled bodies matched in bytes and relocation offsets after normalizing the scalar. All 68,666 address/size pairs preserved. Win32 test_scalar_span.py passed /Od and /O2: shared value and address, negative reciprocal, cleared upper lanes and four exact spline results using the E33670 body.
@@ -1645,6 +1648,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int417r/strict-x86 (43 rebuilt) | 114,413 | 580 | 1,101 | Strict -7/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 | int418s/strict-x86 (20 rebuilt) | 114,383 | 580 | 1,088 | Strict -30/+0 names, startup -13/+0, duplicates unchanged. LNK1120 remains. |
 | int419r/strict-x86 (18 rebuilt) | 114,364 | 580 | 1,079 | Strict -19/+0 names, startup -9/+0, duplicates unchanged. LNK1120 remains. |
+| int420r/strict-x86 (46 rebuilt) | 114,341 | 580 | 1,079 | Strict -23/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1765,7 +1769,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Track the separate NiExtraData constructor calls at C64DE0 and C5ECF0. Match the actual virtual overrides, arrays, sizes and deletion paths first. Do not treat the ATP object pointer as a C string. Also trace remaining controller-sequence ID sentinel aliases against 0109B220.
+- Next: Use the 00CA0A68 cleanup registration to connect the separately verified 00FDE1D0 sentinel read in unit 1090. Connect the raw-text scene lookup at 00C4B310 and its 004AAE30 and 00490310 wrappers, keeping the existing 00C4B470 fixed-string path separate. For BSAttachPoints at C64DE0, verify the pair array, virtual overrides, stream format and deletion together before replacing its parent placeholder.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

@@ -1,4 +1,5 @@
 
+#include "../../../include/NiGlobalStringTable.h"
 // src/fallout_shared/pathfinding/pathingdebuggeometry_ob1_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHsc /Gy /Ob1 (unit src/fallout_shared/pathfinding/pathingdebuggeometry.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -641,7 +642,6 @@ extern PoolJack DAT_011f6238;
 extern PointJack DAT_011f426c;
 extern MatrixJack DAT_011a9448;
 extern ColorJack DAT_012032f8, DAT_01203308, DAT_01203318;
-extern char* DAT_0109b220;
 char* __cdecl InternJack(const char*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long*);
 struct NameJack
@@ -650,13 +650,13 @@ struct NameJack
     NameJack(const char* text)
     {
         if (!text)
-            p = DAT_0109b220;
+            p = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             p = InternJack(text);
     }
     ~NameJack()
     {
-        if (p == DAT_0109b220)
+        if (p == ::NiGlobalStringTable::ms_pcEmptyString)
         {
         }
         else

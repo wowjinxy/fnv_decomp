@@ -117,16 +117,15 @@ FUN_00aa2200::FUN_00aa2200()
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
-extern char* _EmptyFS;
 
 inline NiFixedString& NiFixedString::operator=(const NiFixedString& s)
 {
     if (m_kHandle != s.m_kHandle)
     {
         char* h = s.m_kHandle;
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long*)(h - 8));
-        if (m_kHandle != _EmptyFS)
+        if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(m_kHandle - 8));
         m_kHandle = h;
     }
@@ -148,7 +147,7 @@ inline NiRefObject::~NiRefObject()
 }
 inline bool NiFixedString::Exists() const
 {
-    return m_kHandle != _EmptyFS;
+    return m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString;
 }
 inline void NiRefObject::IncRefCount()
 {
@@ -228,7 +227,7 @@ bool NiGPUProgramCache::SetString(const NiFixedString& akString) throw()
 {
     NiFixedString kOld = this->m_kWorkingDir;
 
-    if (akString.m_kHandle != _EmptyFS && Path_IsRelative(akString.m_kHandle))
+    if (akString.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString && Path_IsRelative(akString.m_kHandle))
     {
         char acDir[260];
         if (NiPath_GetCurrentWorkingDirectory(acDir, 260))
@@ -269,9 +268,9 @@ char* __cdecl FUN_00a5b690(char* str);
 // @fnv 0x00ee8c10
 void NiGPUProgramCache::UpdatePathString() throw()
 {
-    if (m_kWorkingDir.m_kHandle != _EmptyFS && m_kFilename.m_kHandle != _EmptyFS)
+    if (m_kWorkingDir.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString && m_kFilename.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
     {
-        if (m_kPathAndFilename.m_kHandle != _EmptyFS)
+        if (m_kPathAndFilename.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long*)(m_kPathAndFilename.m_kHandle - 8));
 
         char buffer[0x104];
@@ -282,12 +281,12 @@ void NiGPUProgramCache::UpdatePathString() throw()
         if (rel != buffer)
         {
             m_kPathAndFilename.m_kHandle = FUN_00a5b690(buffer);
-            if (rel != _EmptyFS)
+            if (rel != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(rel - 8));
         }
         if (old != m_kPathAndFilename.m_kHandle)
             vf28();
-        if (old != _EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(old - 8));
     }
     else
@@ -296,7 +295,7 @@ void NiGPUProgramCache::UpdatePathString() throw()
         if (cur != 0)
         {
             m_kPathAndFilename.m_kHandle = FUN_00a5b690(0);
-            if (cur != _EmptyFS)
+            if (cur != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(cur - 8));
         }
         m_bLoaded = 0;
@@ -326,7 +325,7 @@ void S_00ee8e10_Arr::NiTPtrSet_NiFixedString_NiTNewInterface_NiFixedString_Remov
         if (h)
         {
             e = FUN_00a5b690(0);
-            if (h != _EmptyFS)
+            if (h != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((long*)(h - 8));
         }
     }
@@ -523,7 +522,7 @@ __forceinline NiFixedString& AssignFixedStringIfPresent(NiFixedString& key, cons
     {
         char* pcOld = key.m_kHandle;
         key.m_kHandle = FUN_00a5b690(pcString);
-        if (pcOld != _EmptyFS)
+        if (pcOld != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(pcOld - 8));
     }
     return key;
@@ -577,7 +576,6 @@ void __stdcall ClearAndDeleteItem(ItemWithDtor* pkItem)
 }
 
 extern long DAT_011f4400;
-extern char* DAT_0109b220;
 
 void __cdecl FreeTable(void* p);
 void __cdecl FreeBlock(void* p);
@@ -721,7 +719,7 @@ void* NiGPUProgramCache::LookupAndVisit(const char* pcName, void* kUniforms)
     Ee9b10_Visitor* visitor = static_cast<Ee9b10_Visitor*>(kUniforms);
     char* h;
     if (!pcName)
-        h = _EmptyFS;
+        h = ::NiGlobalStringTable::ms_pcEmptyString;
     else
         h = (char*)fnv_00ee9b10::FUN_00a5b690(pcName);
     NiFixedString& key = *reinterpret_cast<NiFixedString*>(&h);
@@ -734,13 +732,13 @@ void* NiGPUProgramCache::LookupAndVisit(const char* pcName, void* kUniforms)
         }
         void* pResult = val->m_pFirst;
         val->DecRefCount();
-        if (h != _EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(h - 8));
         return pResult;
     }
     if (val)
         val->DecRefCount();
-    if (h != _EmptyFS)
+    if (h != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long*)(h - 8));
     return 0;
 }
@@ -748,7 +746,6 @@ void* NiGPUProgramCache::LookupAndVisit(const char* pcName, void* kUniforms)
 namespace fnv_00ee9bf0 {
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
 extern long DAT_011f4400;
-extern unsigned int DAT_0109b220;
 void* __cdecl _NiMalloc_00aa1070(unsigned int);
 void* __cdecl FUN_00ec61c0(void*, unsigned int, unsigned int);
 void* __cdecl NiTNewInterface_NiFixedString_Allocate(unsigned int);
@@ -769,20 +766,20 @@ struct S_00ee9bf0_B
 };
 struct S_00ee9bf0_C : S_00ee9bf0_B
 {
-    unsigned int unk18;
-    unsigned int unk1c;
-    unsigned int unk20;
-    unsigned int unk24;
+    GlobalStringHandle unk18;
+    GlobalStringHandle unk1c;
+    GlobalStringHandle unk20;
+    GlobalStringHandle unk24;
     void* unk28;
     unsigned int unk2c;
     unsigned int unk30;
     virtual void vf0();
     __forceinline S_00ee9bf0_C() throw()
     {
-        unk18 = DAT_0109b220;
-        unk1c = DAT_0109b220;
-        unk20 = DAT_0109b220;
-        unk24 = DAT_0109b220;
+        unk18 = ::NiGlobalStringTable::ms_pcEmptyString;
+        unk1c = ::NiGlobalStringTable::ms_pcEmptyString;
+        unk20 = ::NiGlobalStringTable::ms_pcEmptyString;
+        unk24 = ::NiGlobalStringTable::ms_pcEmptyString;
         unk28 = NiTNewInterface_NiFixedString_Allocate(0xa);
         unk30 = 0;
         unk2c = 0xa;
@@ -974,7 +971,7 @@ class NiFileLoaderW
     bool NiGPUProgramCache_AppendEntry(void* pkDesc, void* kName);
     bool CanOpen()
     {
-        if (m_pcFileName.m_kHandle == DAT_0109b220)
+        if (m_pcFileName.m_kHandle == ::NiGlobalStringTable::ms_pcEmptyString)
             return false;
         if (NiFile_Access(m_pcFileName, 0))
             return true;
@@ -1101,7 +1098,7 @@ void __cdecl NiStreamLoadBinary_00a575b0(NiFile* pkFile, unsigned int* puiValue)
 // pdb locals: pkFile, acString, kBool, uiNumPrograms, uiNumProgramsAdded, bIsLittleEndian, uiCacheFileVersion, bAnyDeprecated, pcHeader, acBuffer, bDeprecated, bSuccess
 bool NiGPUProgramCache::LoadCacheFile()
 {
-    bool bExists = m_kWorkingDir != DAT_0109b220 && (NiFile_DirectoryExists(m_kWorkingDir) || NiFile_CreateDirectoryRecursive(m_kWorkingDir));
+    bool bExists = m_kWorkingDir != ::NiGlobalStringTable::ms_pcEmptyString && (NiFile_DirectoryExists(m_kWorkingDir) || NiFile_CreateDirectoryRecursive(m_kWorkingDir));
     if (!bExists)
         return false;
 
@@ -1178,7 +1175,6 @@ bool NiGPUProgramCache::LoadCacheFile()
 }
 
 extern "C" size_t strlen(const char*);
-extern char* _EmptyFS;
 bool __cdecl NiFile_CreateDirectoryRecursive(const char* pcFullPath);
 void __cdecl Runtime_UpdateState_00e984d0(void* s, const char* name, unsigned int len);
 
@@ -1262,13 +1258,13 @@ bool NiGPUProgramCache::Save_00ee9620()
         {
             NiRefObject* valueObject;
             NiObjPtr& val = *reinterpret_cast<NiObjPtr*>(&valueObject);
-            char* keyHandle = _EmptyFS;
+            char* keyHandle = ::NiGlobalStringTable::ms_pcEmptyString;
             NiFixedString& key = *reinterpret_cast<NiFixedString*>(&keyHandle);
             val.m_pObject = 0;
             reinterpret_cast<OwnerMap*>(&m_kObjectMap)->GetNextEntry(pItem, key, val);
             NiRefObject* object = val.m_pObject;
             WriteToStream(s, object, reinterpret_cast<int*>(&key));
-            if (key.m_kHandle != _EmptyFS)
+            if (key.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             {
                 InterlockedDecrement((long*)(key.m_kHandle - 8));
             }

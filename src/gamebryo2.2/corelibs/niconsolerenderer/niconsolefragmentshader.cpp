@@ -1,4 +1,5 @@
 
+#include "../../../../include/NiGlobalStringTable.h"
 #include "NiShaderRTTI.h"
 #include "niconsolefragmentshader_decls.h"
 #include "BSRenderStateGroup.h"
@@ -149,12 +150,11 @@ void __cdecl DispatchByIndex(void* a1, unsigned int auiArg2, unsigned int auiArg
     DAT_0126f738[*(int*)((char*)a1 + 0x134)]((char*)a1 + 0xF4, (char*)a1 + 0x118, auiArg2, auiArg3, auiArg4);
 }
 
-extern int EmptyFS;
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
 // @fnv 0x00e8d540
 void* __thiscall NiFragmentShaderInstanceDescriptor::FUN_00e8d540(unsigned int flags)
 {
-    if ((int)m_pDescriptorData != EmptyFS)
+    if (m_pDescriptorData != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long volatile*)((int)m_pDescriptorData - 8));
     *(int*)this = (int)&DAT_010efeb4;
     if (flags & 1)
@@ -491,7 +491,6 @@ bool __stdcall NiDX9FragmentShader_SetAlphaBlend(unsigned int passId, bool enabl
 }
 
 extern unsigned int DAT_010eff44;
-extern void* DAT_0109b220;
 void operator delete(void* pvObject, unsigned int uiSize);
 
 struct ShaderObj
@@ -528,7 +527,7 @@ ShaderObj* ShaderObj::Release(unsigned int uiFlags)
 {
     m_vft0 = (unsigned int)&DAT_010eff44;
     void* pvDevice = m_40;
-    if (pvDevice != DAT_0109b220)
+    if (pvDevice != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((volatile long*)pvDevice - 2);
     m_vft3c = (unsigned int)&DAT_010efeb4;
     FUN_00e806c0();

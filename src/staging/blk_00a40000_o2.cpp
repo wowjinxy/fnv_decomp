@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiBlendTransformInterpolator.h"
 #include "../../include/BSBlendTreadTransfInterpolator.h"
 
@@ -1178,7 +1179,6 @@ struct CountedRef
 
 extern int DAT_0109b9ec;
 extern int DAT_0109b944;
-extern int DAT_0109b220;
 
 struct FUN_00a5fca0_cls
 {
@@ -1186,8 +1186,8 @@ struct FUN_00a5fca0_cls
     int unk04, unk08, unk0C, unk10, unk14, unk18, unk1C, unk20;
     CountedRef* m_24;
     int unk28, unk2C;
-    int m_30;
-    int m_34;
+    GlobalStringHandle m_30;
+    GlobalStringHandle m_34;
     CountedRef* m_38;
     CountedRef* m_3c;
 
@@ -1235,11 +1235,11 @@ void FUN_00a5fca0_cls::UpdateFields_00a5fca0()
             d->DeleteThis();
         }
     }
-    if (m_34 != DAT_0109b220)
+    if (m_34 != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         InterlockedDecrement((long*)(m_34 - 8));
     }
-    if (m_30 != DAT_0109b220)
+    if (m_30 != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         InterlockedDecrement((long*)(m_30 - 8));
     }
@@ -2208,7 +2208,6 @@ bool Controller::NiSourceTexture_IsEqual(Controller* pkObject)
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
-extern int DAT_0109b220;
 
 class PixelDataFFE0
 {
@@ -2258,7 +2257,7 @@ class SourceTextureFFE0
     int unk24;
     int unk28;
     int unk2C;
-    int m_iName;
+    GlobalStringHandle m_name;
     const char* m_pcFilename;
     void* m_pkPersistentData;
     PixelDataHolderFFE0 m_spPixelData;
@@ -2266,11 +2265,11 @@ class SourceTextureFFE0
     void LoadPixelData();
 };
 
-// If m_iName differs from DAT_0109b220 and m_spPixelData and m_pkPersistentData are null, loads pixel data from m_pcFilename into m_spPixelData.
+// Load only a named source with neither pixel data nor persistent data.
 // @fnv 0x00a5ffe0
 void SourceTextureFFE0::LoadPixelData()
 {
-    if (m_iName != DAT_0109b220 && m_spPixelData.m_pObject == 0 && m_pkPersistentData == 0)
+    if (m_name != ::NiGlobalStringTable::ms_pcEmptyString && m_spPixelData.m_pObject == 0 && m_pkPersistentData == 0)
     {
         PixelDataHolderFFE0* pixelData = &m_spPixelData;
         ImageConverterFFE0* converter = FUN_00a76640();

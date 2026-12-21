@@ -1,3 +1,4 @@
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArray.h"
 
@@ -238,7 +239,6 @@ inline NiUpdateData::NiUpdateData()
     reinterpret_cast<char*>(this)[8] = 0;
 }
 namespace fnv_00c6b860 { void* __cdecl FUN_00a5b690(unsigned int value); }
-extern char* DAT_0109b220;
 inline NiFixedString::NiFixedString(unsigned int value) : m_kHandle(static_cast<char*>(fnv_00c6b860::FUN_00a5b690(value))) {}
 
 extern "C" void __cdecl NiFreeAlias(void*);
@@ -4840,7 +4840,6 @@ bool S_00c6b760_Cls::bhkNiCollisionObject_IsEqual(S_00c6b760_Cls* apObject)
 // candidate for FUN_00c6b7b0
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile* p);
 extern "C" void* FUN_00a5b690(void* p);
-extern char* DAT_0109b220;
 
 class FnvProbeObj
 {
@@ -4946,7 +4945,6 @@ bool bhkNiCollisionObject_GetFaceUp(FnvProbeObj* apRoot, void* apName)
 }
 
 namespace fnv_00c6b860 {
-extern void* DAT_0109b220;
 void* __cdecl FUN_00a5b690(unsigned int value);
 
 struct FUN_00c6b860_Object
@@ -14880,7 +14878,6 @@ struct Container148
 };
 extern int DAT_011f4428;
 extern const char DAT_010c43d8[];
-extern char* DAT_0109b220;
 char* FUN_00a5b690(const char*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
 struct FUN_00c6e0b0_Class
@@ -15280,7 +15277,7 @@ void* FUN_00c6e0b0_Class::bhkCharacterController_FindDisplayGeometry()
                                     result = entry;
                                 ++index;
                             }
-                            if (text != DAT_0109b220)
+                            if (text != ::NiGlobalStringTable::ms_pcEmptyString)
                                 InterlockedDecrement((volatile long*)(text - 8));
                         }
                     }

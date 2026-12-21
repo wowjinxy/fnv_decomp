@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // src/gamebryo2.2/corelibs/nisystem/nifile_iso_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/gamebryo2.2/corelibs/nisystem/nifile.cpp that match byte for byte only
 // with VC9 SP1 and /MT /O2 /GS /EHsc /Gy (unit lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton.
 
@@ -70,7 +71,6 @@ void __cdecl NiFile_SetFileCreateFunc(::NiFile*(__cdecl* replacement)(const char
         ::DAT_011ac224 = replacement;
 }
 
-extern int EmptyFS;
 bool __cdecl NiFile_DirectoryExists(const char*);
 bool __cdecl NiFile_CreateDirectoryRecursive(const char*);
 
@@ -90,7 +90,7 @@ struct ProgramCacheDirectoryState
 // src: XBOX_PDB 0x00ee8d20
 extern "C" bool __fastcall NiGPUProgramCache_ValidateDirectory(ProgramCacheDirectoryState* cache, int)
 {
-    if (cache->workingDirectory != reinterpret_cast<const char*>(EmptyFS))
+    if (cache->workingDirectory != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         if (NiFile_DirectoryExists(cache->workingDirectory))
             return true;

@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 // Gamebryo 2.2 NiAlphaAccumulator
 #include "../../../../include/NiStream.h"
 #include "../../../../include/NiAlphaAccumulator.h"
@@ -20,7 +21,6 @@ NiAlphaAccumulator::NiAlphaAccumulator()
 NiAlphaAccumulator::~NiAlphaAccumulator() = default;
 
 extern float DAT_01096b8c;
-extern int EmptyFS;
 extern int DAT_011a8400;
 extern int DAT_011a8404;
 extern int DAT_011a8408;
@@ -37,7 +37,7 @@ struct DummyObj
     int f20, f24, f28;
     int f2c, f30, f34, f38;
     float f3c;
-    int f40;
+    GlobalStringHandle f40;
 };
 
 // @fnv 0x00a433b0
@@ -59,7 +59,7 @@ DummyObj* __fastcall InitFromGlobals(DummyObj* pThis)
     pThis->f34 = DAT_011f370c;
     pThis->f38 = DAT_011f3710;
     pThis->f3c = DAT_01096b8c;
-    pThis->f40 = EmptyFS;
+    pThis->f40 = ::NiGlobalStringTable::ms_pcEmptyString;
     return pThis;
 }
 

@@ -1,4 +1,5 @@
 
+#include "../../../include/NiGlobalStringTable.h"
 // src/fallout/ai/actor_ob1_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Ob1 /Oy- /GS /EHsc /Gy (unit src/fallout/ai/actor.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -32,7 +33,6 @@ struct ArrowMatrix
     float m00, m01, m02, m10, m11, m12, m20, m21, m22;
 };
 extern ArrowMatrix DAT_011a9448;
-extern char* DAT_0109b220;
 char* __cdecl ArrowAddString(const char*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(long*);
 struct ArrowString
@@ -41,13 +41,13 @@ struct ArrowString
     __forceinline ArrowString(const char* text)
     {
         if (!text)
-            value = DAT_0109b220;
+            value = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             value = ArrowAddString(text);
     }
     __forceinline ~ArrowString()
     {
-        if (value == DAT_0109b220)
+        if (value == ::NiGlobalStringTable::ms_pcEmptyString)
             return;
         long* count = ((long*)value) - 2;
         InterlockedDecrement(count);

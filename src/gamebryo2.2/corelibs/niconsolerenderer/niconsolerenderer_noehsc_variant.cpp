@@ -1,3 +1,4 @@
+#include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/NiTArray.h"
 
 // to their real unit once identified.
@@ -4735,7 +4736,6 @@ struct ResourceParameters
     unsigned int unk08;
 };
 extern const char DAT_010edbb8[];
-extern const char* DAT_0109b220;
 void* __cdecl Object_DispatchCommandFour(unsigned int size);
 const char* __cdecl FUN_00a5b690(const char* name);
 RefObject* __cdecl NiSourceTexture_Create(RenderResource* resource, const char* name, ResourceParameters* parameters);
@@ -13813,7 +13813,6 @@ unsigned int __cdecl ConvertNormalizedShortsToFloats(NormalizedStream* kParams);
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
 #include "../../../../include/NiD3DXShader.h"
-extern const char* DAT_0109b220;
 const char* __cdecl FUN_00a5b690(const char* name) throw();
 int __cdecl GetGlobalDataPtr() throw();
 void* __cdecl Object_DispatchCommandFour(unsigned int size) throw();
@@ -13824,13 +13823,13 @@ struct ShaderName
     ShaderName(const char* s)
     {
         if (!s)
-            m_handle = DAT_0109b220;
+            m_handle = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             m_handle = FUN_00a5b690(s);
     }
     ~ShaderName()
     {
-        if (m_handle != DAT_0109b220)
+        if (m_handle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(m_handle - 8));
     }
 };
