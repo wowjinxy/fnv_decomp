@@ -463,7 +463,6 @@ void FUN_00ce2150Owner::hkaRagdollInstance_getApproxWorldFromBoneTransformAt(int
     }
 }
 
-extern int DAT_01012068;
 
 struct Ce0d30Obj
 {

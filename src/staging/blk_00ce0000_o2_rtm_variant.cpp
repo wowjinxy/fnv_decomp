@@ -1480,7 +1480,6 @@ struct CECountArray
 };
 void __cdecl hkaSkeletonMapper_checkMappingLocalSpace(CEMap* m_mapping);
 extern __m128 DAT_010c71b0;
-extern float DAT_01012068;
 struct MapperInitialization
 {
     int unk00;

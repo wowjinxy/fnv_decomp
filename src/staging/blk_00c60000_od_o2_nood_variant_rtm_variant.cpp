@@ -8123,7 +8123,6 @@ struct Cls79340
     SObj* m_2a4;
 };
 
-extern unsigned int DAT_01012068;
 extern const float DAT_01017718;
 
 // @fnv 0x00c79340
@@ -8170,7 +8169,7 @@ bool __thiscall Cls79340::bhkRagdollController_InitBoneParams(Param1* apPose, co
 
         VecBoxQ Vb;
         Vb.q =
-            _mm_setr_ps(*reinterpret_cast<const float*>(&DAT_01011d78), *reinterpret_cast<const float*>(&DAT_01012068),
+            _mm_setr_ps(*reinterpret_cast<const float*>(&DAT_01011d78), DAT_01012068,
                         *reinterpret_cast<const float*>(&DAT_01011d78), *reinterpret_cast<const float*>(&DAT_01011d78));
         int w1 = records[aeBone].indexA;
         Rec48* ptrA;

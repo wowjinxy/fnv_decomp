@@ -10911,7 +10911,6 @@ extern const float DAT_0104da4c = 1.1920928955078125e-7f;
 extern float DAT_0126829c;
 extern float DAT_012682a8;
 extern const float DAT_01011d78 = 0.0f;
-extern const float DAT_01012068 = 1.0f;
 extern void __cdecl hkArrayUtil__reserve(hkMemoryAllocator&, void*, int, int);
 template <class T> struct ArrayBase
 {
@@ -12997,3 +12996,5 @@ void __cdecl bhkForceController_TestForce2(MyHost* apObject, const LocalM128* ar
     output->Start(DAT_01015f5c);
 }
 }  // namespace fnv_00cb94a0
+
+extern const float DAT_01012068 = 1.0f;

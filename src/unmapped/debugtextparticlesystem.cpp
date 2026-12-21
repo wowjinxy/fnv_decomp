@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/unmapped/debugtextparticlesystem.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/debug/debugtextpages/debugtextparticlesystem.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -168,7 +168,6 @@ extern const __m128 DAT_010c44d0;
 extern const __m128 DAT_010c4c00;
 extern const __m128 DAT_010c4c10;
 extern const __m128 DAT_010c71b0;
-extern const float DAT_01012068;
 extern void* DAT_010c4dec;
 struct SimdScalar
 {

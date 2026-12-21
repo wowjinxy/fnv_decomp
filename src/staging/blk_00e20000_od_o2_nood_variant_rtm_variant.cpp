@@ -733,7 +733,6 @@ extern "C" {
 LocalM128 _mm_div_ss(LocalM128, LocalM128);
 LocalM128 _mm_add_ps(LocalM128, LocalM128);
 }
-extern float DAT_01012068;
 extern float DAT_01011d78;
 static __forceinline LocalM128 inverseSpan(LocalM128 a, LocalM128 b) { return _mm_div_ss(_mm_load_ss(&DAT_01012068),_mm_add_ss(a,b)); }
 // @fnv 0x00e33670

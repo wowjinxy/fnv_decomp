@@ -1264,7 +1264,7 @@ struct Heap { virtual void Unused(); virtual void* Allocate(unsigned); };
 struct Context { int unk00, unk04, unk08, unk0c; Heap* heap; };
 extern void* __cdecl MemoryManager_AlignedAllocate16(unsigned);
 extern void __cdecl NI2HK_00c74dd0(void*, void*);
-extern float DAT_01050c98, DAT_01050c48, DAT_01011d78, DAT_01012068;
+extern float DAT_01050c98, DAT_01050c48, DAT_01011d78;
 extern void* UNK_010c4dec;
 static __forceinline void* AllocateBuffer(unsigned n) { Context* context=(Context*)(void*)(&hkMemoryRouter::getInstance()); Heap* heap=context->heap; return (heap->Allocate)(n); }
 static __forceinline int Maximum(int first,int second) { return first >= second ? first : second; }
@@ -1550,7 +1550,6 @@ extern int DAT_011f49e0;
 extern double DAT_010c4dd0;
 extern double DAT_010c4dc8;
 extern float DAT_01011d78;
-extern float DAT_01012068;
 extern float DAT_01267d90;
 struct InputName { char* key; };
 struct FNVInput { int unk00; InputName* objects; unsigned count; InputName& at(unsigned i) { return objects[i]; } };

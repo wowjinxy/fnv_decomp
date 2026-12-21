@@ -379,7 +379,6 @@ struct TrackData
     const float* dynamicFloats;
 };
 extern const __declspec(align(16)) float DAT_010c71b0[4];
-extern const float DAT_01012068;
 extern const float DAT_010ec620;
 static float readComponent(const float*& stat, const float*& dynamic, unsigned int isDynamic)
 {

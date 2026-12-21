@@ -26,7 +26,6 @@ typedef union __declspec(intrin_type) __declspec(align(16)) { float m128_f32[4];
 #include "fnv_asm_helpers.h"   // project x87 helpers (fnv_SinCos, fnv_FloatToInt), kept last so earlier code is unchanged
 extern "C" LocalM128 _mm_load_ps(const float*);
 extern "C" LocalM128 _mm_load_ps1(const float*);
-extern float DAT_01012068;
 struct Cls_00d24670 {
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();
     virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1c();

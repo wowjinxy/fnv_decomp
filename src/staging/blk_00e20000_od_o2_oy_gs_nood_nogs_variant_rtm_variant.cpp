@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 
@@ -23,7 +24,6 @@ using ::_mm_shuffle_ps;
 using ::_mm_add_ps;
 using ::_mm_mul_ps;
 }
-extern float DAT_01012068;
 extern float DAT_01011d78;
 
 static __forceinline LocalM128 inverseSpan(LocalM128 a, LocalM128 b)

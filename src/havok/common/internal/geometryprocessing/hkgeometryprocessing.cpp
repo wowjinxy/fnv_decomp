@@ -764,7 +764,7 @@ Vec4 __cdecl Hkgeometryprocessing_ComputeValues_00de9b90(const Vec4& a, const Ve
     return result;
 }
 
-extern const float DAT_01012054, DAT_01012068, DAT_0106c2e0;
+extern const float DAT_01012054, DAT_0106c2e0;
 
 class ScalarValue
 {

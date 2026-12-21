@@ -1,4 +1,4 @@
-
+#include "../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/dynamics/constraint/bilateral/pointtopath/hkplinearparametriccurve.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/dynamics/constraint/bilateral/pointtopath/hkplinearparametriccurve.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -472,7 +472,6 @@ inline void hkVector4::set(float a, float b, float c, float d)
 }
 
 static const float curveZero = 0.0f;
-static const float DAT_01012068 = 1.0f;
 
 // @fnv 0x00e48030
 hkpLinearParametricCurve::hkpLinearParametricCurve() throw() : m_smoothingFactor(0.01f), m_closedLoop(false)

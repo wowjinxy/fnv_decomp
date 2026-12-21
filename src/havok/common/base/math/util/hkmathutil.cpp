@@ -1,9 +1,9 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/common/base/math/util/hkmathutil.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/common/base/math/util/hkmathutil.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
 #include <xmmintrin.h>
 extern float DAT_01011d78;
-extern float DAT_01012068;
 
 struct __declspec(align(16)) S_c7a410_Vec
 {

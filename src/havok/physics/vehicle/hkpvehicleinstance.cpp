@@ -1946,7 +1946,6 @@ extern "C" void _mm_store_ps(float*, __m128);
 extern const __m128 DAT_01267e30;
 extern const __m128 DAT_010c7190;
 extern const __m128 DAT_010c71b0;
-extern const float DAT_01012068;
 extern const float DAT_01011d78;
 extern "C" __m128 _mm_setr_ps(float, float, float, float);
 extern "C" __m128 _mm_setzero_ps();

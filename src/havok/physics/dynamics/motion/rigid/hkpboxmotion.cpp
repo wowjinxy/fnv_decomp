@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/dynamics/motion/rigid/hkpboxmotion.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/dynamics/motion/rigid/hkpboxmotion.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -316,7 +316,6 @@ inline void* operator new(unsigned int, void* p)
     return p;
 }
 extern const char DAT_010c6dc4[];
-extern const float DAT_01012068;
 // @fnv 0x00d1e690
 hkpBoxMotion* hkpBoxMotion::InitializeBoxMotion(int a1, int a2)
 {

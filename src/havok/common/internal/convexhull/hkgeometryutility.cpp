@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 // Exe 0x00d5ad90: declare the native LocalM128 view before Vec4 forward declarations.
 // VC9 requires __m128 as the first typedef for the native SIMD ABI.
 typedef union __declspec(intrin_type) __declspec(align(16)) {
@@ -337,7 +338,6 @@ extern "C" LocalM128 _mm_setr_ps(float, float, float, float);
 
 extern float DAT_01013ea4;
 extern float DAT_01011d78;
-extern float DAT_01012068;
 extern "C" int ae60_mix(int);
 extern "C" void _ReadWriteBarrier(void);
 

@@ -26463,7 +26463,7 @@ struct P103Quaternion
     __declspec(noinline) void setMul(const __m128* a, const __m128* b);
 };
 extern __m128 DAT_010c71e0;
-extern const float DAT_01011d78, DAT_01012068, DAT_01012054;
+extern const float DAT_01011d78, DAT_01012054;
 extern __m128 DAT_010c7170;
 extern __m128 DAT_010c44d0;
 extern __m128 DAT_010c4c00;

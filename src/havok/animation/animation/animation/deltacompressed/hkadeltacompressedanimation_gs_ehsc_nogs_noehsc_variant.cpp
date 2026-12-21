@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/animation/animation/animation/deltacompressed/hkadeltacompressedanimation_gs_ehsc_nogs_noehsc_variant.cpp - flag-variant unit created 2026-10-30 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS- /EHs-c- /Gy (unit src/havok/animation/animation/animation/deltacompressed/hkadeltacompressedanimation.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -429,7 +429,6 @@ void __cdecl hkaDeltaCompressedAnimation_samplePartialWithDataChunks(unsigned in
                           unsigned int maxNumFloatTracks, float* floatTracksOut, const Chunk* dataChunks, int numDataChunks);
 
 #include <xmmintrin.h>
-extern float DAT_01012068;
 extern __m128 DAT_010c71b0;
 
 // @fnv 0x00e34d30

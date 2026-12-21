@@ -1873,7 +1873,6 @@ VehicleDataE39& VehicleDataE39::CopyVehicleFields(const VehicleDataE39& kOther)
 extern const LocalM128 DAT_01267e30;
 extern const LocalM128 DAT_010c7190;
 extern const LocalM128 DAT_010c71b0;
-extern const float DAT_01012068;
 extern const float DAT_01011d78;
 union VecInit
 {

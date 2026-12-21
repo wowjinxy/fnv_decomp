@@ -197,7 +197,6 @@ FUN_00d98360::FUN_00d98360()
 
 #include <xmmintrin.h>
 extern float DAT_01012054;
-extern float DAT_01012068;
 extern int DAT_010c92e0[4];
 struct Mat4
 {

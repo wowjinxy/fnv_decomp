@@ -2579,7 +2579,6 @@ extern const Matrix4D72 DAT_0126a3e0;
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
 extern const float DAT_01012054;
-extern const float DAT_01012068;
 extern const float DAT_01017d00;
 extern const float DAT_0104da4c;
 

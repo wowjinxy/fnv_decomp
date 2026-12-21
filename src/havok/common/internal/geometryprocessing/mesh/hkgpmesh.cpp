@@ -7451,7 +7451,6 @@ float FUN_00e21e60_cls::hkgpMesh_WeldingPolicy_addLeaf(FUN_00e21e60_pair* leaf)
 
 namespace fnv_00e22480 {
 extern float DAT_01011d78;
-extern float DAT_01012068;
 
 __declspec(align(16)) struct Vec4Packet {
     unsigned int m_uiX;
@@ -8292,7 +8291,6 @@ struct BoundNode {
 };
 
 extern const float DAT_01011d78;
-extern const float DAT_01012068;
 extern float DAT_01012054;
 extern float DAT_0102295c;
 extern __m128 DAT_010c7170;
@@ -14043,7 +14041,6 @@ struct Rec {
 };
 
 extern float DAT_01012054;
-extern const float DAT_01012068;
 extern double DAT_01011588;
 
 __forceinline __m128 NormalizeVector3(__m128 value) {

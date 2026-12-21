@@ -1,3 +1,4 @@
+#include "../../../../../../../../include/FnvFloatConstants.h"
 typedef union __declspec(intrin_type) __declspec(align(16)) {
     float m128_f32[4];
     unsigned __int64 m128_u64[2];
@@ -1275,7 +1276,6 @@ void ConvexVertexDecoder::hkpCompressedMeshShape_ConvexPiece_getVertices(hkReal 
     }
 }
 
-extern float DAT_01012068;
 
 // Initializes the mesh with its radius, default key layout, arrays, and scale.
 // @fnv 0x00e3dae0

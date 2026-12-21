@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00ce0000_o2.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, o2 code style). Not a real source path: move functions to their real units once identified.
 
@@ -3260,7 +3260,6 @@ void __cdecl hkaSkeletonMapper_checkMappingLocalSpace(CEMap* m_mapping)
 }
 
 extern __m128 DAT_010c71b0;
-extern float DAT_01012068;
 
 struct MapperInitialization
 {

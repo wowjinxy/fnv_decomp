@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 class hkMatrix3;
 extern "C" const hkMatrix3 DAT_01268370;
 
@@ -505,7 +506,6 @@ extern "C" LocalM128 _mm_load_ss(const float* p);
 extern "C" void _mm_store_ss(float* p, LocalM128 a);
 extern "C" LocalM128 _mm_div_ss(LocalM128 a, LocalM128 b);
 
-extern float DAT_01012068;
 
 struct MatrixInverseVector
 {

@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E416
+## Win32 checkpoint: E417
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,420 | **11,759** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,413 | **11,766** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,101 | **393** |
-| Separate modular check, with the expanded provider set (rechecked E416) | 8,057 | 4,036 | **4,021** |
+| Separate modular check, with the expanded provider set (rechecked E417) | 8,057 | 4,036 | **4,021** |
 
-Compared with E415 (0205aa23), the shared binary64 one cleared 18 names (52 mentions) without adding any, changing duplicates or changing startup blockers. The modular count is a separate check.
+Compared with E416 (b5f70dae), the binary32 one cleared 7 names (28 mentions), with no additions or changes in duplicates or startup blockers. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,234 unresolved names, 17 duplicates and 80 startup names. Against the later integrated int280 build, the net reductions are 3,217, 14 and 107 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,241 unresolved names, 17 duplicates and 80 startup names. Against the later integrated int280 build, the net reductions are 3,224, 14 and 107 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E417: No library members affected by E417. int417v relinked the unchanged Gamebryo, Bethesda and support inputs (93 stable hashes). 82 providers 0/0; 90 and 93 groups unchanged at 4,242 and 4,036 unresolved with zero duplicates. Last full 255 subset matrix: int416bs.
 
 E416: int416bs: 246/246 compiled. All 128 subsets with BSShader cleared the same two names; the other 127 are unchanged. No duplicates, 4,449 unresolved for the eight. int416v: Gamebryo 82 providers link at 0/0. The 90- and 93-library checks have 4,242 and 4,036 unresolved (-2 each), no additions or duplicates, all 93 input hashes stable.
 
@@ -505,6 +507,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E417: Unified the addressable PC binary32 1.0 at 01012068, leaving 01012070 binary64 and 01011D78 untouched. Brought the CA1410 constant out of its private namespace and removed the local Havok copy, unused integer declarations and the unsigned bit-view at C79423. The PC uses scalar float operands here, including MOVSS followed by vector broadcasts. All 43 files rebuilt. One external 00 00 80 3F .rdata owner. All 248 reads (36 named and 212 literals) across 149 compiled bodies matched in bytes and relocation offsets after normalizing the scalar. All 68,666 address/size pairs preserved. Win32 test_scalar_span.py passed /Od and /O2: shared value and address, negative reciprocal, cleared upper lanes and four exact spline results using the E33670 body.
 - E416: Consolidated binary64 +1.0 at 01012070, separate from the float at 01012068, with one public read-only BSShaderManager definition. Checked the unusual explosion, face distortion, hacking, HUD and VATS aliases against scalar PC operands. Confirmed the inlined particle draws, tree scale, Havok shape, expression and light helper cases separately. 74 named reads and 143 compiler-literal reads across 140 compiled bodies are unchanged in bytes and relocation offsets after normalizing only the double. All 68,666 function address/size pairs preserved. Win32 shader callbacks, /Od and /O2 VATS and test_menu_zero passed. The latter now exercises both production particle spread methods with signed zero, infinities, NaN and adjacent-to-one inputs as well as the menu fade.
 - E415: Unified PC 01012060 (binary64 +0.0) under one read-only definition in BSMenu. All 1,885 PC references are scalar x87 reads, including arithmetic; kept those operations and the neighboring constants distinct. Replaced the options generator's 0.0f substitution with the two PC-width comparisons (007D6205 and 007D629D), anchored scene generation on the next struct, and dropped an unused conflicting byte declaration of NiControllerManager RTTI. Checked all 216 generated files, 551 previous named references and one public 8-byte zero definition. Of 696 compiled bodies referencing zero including literals, only the two FadeOptionTile builds changed instructions after symbol normalization. Checked 68,666 function address/size pairs. Win32 test_menu_zero.py passed /Od and /O2 (signed zeros, NaN, negative duration, thresholds and tile selection); cube streams passed both modes. Reproduced the standalone menu test's missing length and lock on E414, shared the tile test's real scene providers and passed menu in both modes (28 bad scene offsets rejected), plus Win32 tile/scene tests.
 - E414: Unified PC 01016248 (+0.5 binary32) under one external const float in BSShaderManager, removing four selectany owners, local and C spellings, and 14 initializer-only names. All 701 PC operands were read-only scalar loads or comparisons. Verified 14 initializer fld operands in their corresponding PC routines; native SIMD consumers retain an addressable constant. The 144 Win32 entries retain all 343 reads (including compiler literals) across 253 COFF bodies with unchanged caller bytes and offsets after normalizing only this float. Exactly one public read-only definition contains 00 00 00 3F. All 68,666 function address/size pairs preserved. Win32 Lighting30 (114 pass codes), shader callbacks (16 modes), VATS lifecycle /Od and /O2 passed.
@@ -1633,6 +1636,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int414r/strict-x86 (144 rebuilt) | 114,543 | 580 | 1,102 | Strict -34/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 | int415r/strict-x86 (219 rebuilt) | 114,438 | 580 | 1,101 | Strict -105/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 | int416r/strict-x86 (67 rebuilt) | 114,420 | 580 | 1,101 | Strict -18/+0 names, duplicates and startup unchanged. LNK1120 remains. |
+| int417r/strict-x86 (43 rebuilt) | 114,413 | 580 | 1,101 | Strict -7/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1753,7 +1757,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Inspect 01012068 (binary32 +1.0), especially the C79423 bit-view, dead integer declaration, address-taking consumers and existing private owners. Keep any SIMD-width operands distinct.
+- Next: Trace the startup sentinels at 0109B220, separating absent fixed-string handles from other four-byte reads. Check cleanup ownership, the BBXRef field, and the vertex-buffer source-generator anchor before editing.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #include "../../../../../include/Vec4.h"
 #include "../../../../../include/hkErrStream.h"
 #include "../../../../../include/hkError.h"
@@ -367,7 +368,6 @@ extern "C" void _ReadWriteBarrier(void);
 extern "C" void _WriteBarrier(void);
 
 extern const float DAT_010959f4;
-extern const float DAT_01012068;
 extern const __m128 DAT_010c71b0;
 
 struct PivotVec;

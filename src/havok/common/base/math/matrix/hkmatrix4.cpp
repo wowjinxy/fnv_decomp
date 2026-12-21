@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/common/base/math/matrix/hkmatrix4.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/common/base/math/matrix/hkmatrix4.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -352,7 +353,6 @@ void __fastcall hkMatrix4_setMul(hkMatrix4* matrix, void*, const hkMatrix4* left
 }
 
 extern float DAT_01011d78;
-extern float DAT_01012068;
 extern __m128 DAT_01017d10;
 
 // Compares four selected values with two constants, then returns whether the first three absolute differences are at most DAT_01011d78.

@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/animation/animation/animation/waveletcompressed/hkawaveletcompressedanimation.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/animation/animation/animation/waveletcompressed/hkawaveletcompressedanimation.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -498,7 +499,6 @@ unsigned short volatile g_in; unsigned short g_out;
 void caller() { g_out = hkaWaveletCompressedAnimation_SwapUnsignedShortByteOrder(g_in); }
 
 #include <xmmintrin.h>
-extern float DAT_01012068;
 extern __m128 DAT_010c71b0;
 
 // Companion quad-writer variant (scalar-load broadcast form) that shares the

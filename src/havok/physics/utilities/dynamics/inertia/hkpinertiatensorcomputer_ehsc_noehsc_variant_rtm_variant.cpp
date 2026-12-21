@@ -1173,7 +1173,7 @@ extern const double DAT_010cbf70 = 0.999989986419677734375;
 extern const double DAT_010cbf40 = 4.18879032135009765625;
 extern const double DAT_010cbf68 = 0.375;
 extern const double DAT_010cbf60 = -0.375;
-extern const float DAT_01011d78, DAT_01017718, DAT_01012068;
+extern const float DAT_01011d78, DAT_01017718;
 
 class CapsuleMassScalar
 {

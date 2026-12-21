@@ -1,4 +1,4 @@
-
+#include "../../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpuworldraycastjob_gs_ehsc_nogs_noehsc_variant.cpp - flag-variant unit created 2026-10-30 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS- /EHs-c- /Gy (unit src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpuworldraycastjob.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -305,7 +305,6 @@ extern const char DAT_010dbb0c[], DAT_010c41f8[];
 extern const char DAT_010dbb04, DAT_010ccfac, DAT_010ccfa0, DAT_010ccf8c, DAT_010c3bb8;
 extern __m128 DAT_01267e30, DAT_010c7170;
 using ::DAT_010cd670;
-extern const float DAT_01012068;
 struct __declspec(align(16)) Vec
 {
     float x, y, z, w;

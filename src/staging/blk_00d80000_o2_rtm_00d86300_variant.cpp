@@ -1731,7 +1731,6 @@ struct S00d96970_Obj {
 void spawnSplitSimulationIslandJob(S00d96970_Obj* dynamicsJob, const S00d96970_Local* localTaskHeader, S00d96970_Target* queue, int data);
 void S00d96970_Entry(S00d96970_Obj* self, const S00d96970_Local* src, S00d96970_Target* target, int value);
 extern float DAT_01017b78;
-extern float DAT_01012068;
 extern float DAT_01050cb0;
 extern double DAT_01011588;
 extern double DAT_01035718;

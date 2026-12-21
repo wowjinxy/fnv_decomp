@@ -322,7 +322,6 @@ extern "C" LocalM128 _mm_setr_ps(float, float, float, float);
 
 extern float DAT_01013ea4;
 extern float DAT_01011d78;
-extern float DAT_01012068;
 extern "C" int ae60_mix(int);
 extern "C" void _ReadWriteBarrier(void);
 

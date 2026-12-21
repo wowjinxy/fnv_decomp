@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_DEFAULT
 #define FNV64_HKVECTOR4_OWN_ASSIGN
 // staging/blk_00d80000_o2.cpp: IdxStand_, ObjD9A4, MonitorBuffer (124 functions)
@@ -4536,7 +4537,6 @@ Finish:
 }  // namespace fnv_00d969e0
 
 extern float DAT_01017b78;
-extern float DAT_01012068;
 extern float DAT_01050cb0;
 extern double DAT_01011588;
 extern double DAT_01035718;

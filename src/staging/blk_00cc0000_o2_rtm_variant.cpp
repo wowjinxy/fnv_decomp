@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArrayBase.h"
 #include "../../include/NiTArray.h"
 #include "../../include/hkArray.h"
@@ -20291,7 +20292,6 @@ extern "C" void _ReadWriteBarrier();
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 extern char DAT_010cb7b8[];
 extern char DAT_010c41f8[];
-extern const float DAT_01012068;
 inline void CopyPropertyVector(Vec4& destination, const Vec4& source)
 {
     *reinterpret_cast<__m128*>(&destination) = *reinterpret_cast<const __m128*>(&source);

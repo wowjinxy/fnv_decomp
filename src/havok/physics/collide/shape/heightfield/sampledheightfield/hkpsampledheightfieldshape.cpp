@@ -1,4 +1,4 @@
-
+#include "../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/collide/shape/heightfield/sampledheightfield/hkpsampledheightfieldshape.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/collide/shape/heightfield/sampledheightfield/hkpsampledheightfieldshape.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -20,7 +20,6 @@ __forceinline hkVector4::hkVector4(const hkVector4& vector)
 #include "fnv_asm_helpers.h"   // project x87 helpers (fnv_SinCos, fnv_FloatToInt), kept last so earlier code is unchanged
 
 extern "C" LocalM128 _mm_load_ps1(const float*);
-extern float DAT_01012068;
 
 struct Cls_00d24670 {
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();

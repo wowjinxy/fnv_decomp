@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/animation/animation/animation/waveletcompressed/hkawaveletcompressedanimation_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/animation/animation/animation/waveletcompressed/hkawaveletcompressedanimation.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -220,7 +221,6 @@ extern unsigned short volatile g_in;
 extern unsigned short g_out;
 void caller();
 #include <xmmintrin.h>
-extern float DAT_01012068;
 extern __m128 DAT_010c71b0;
 // Companion quad-writer variant (scalar-load broadcast form) that shares the
 // module with FUN_00e2fbc0; TU order matters for VC9's codegen state.
