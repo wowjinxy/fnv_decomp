@@ -1216,7 +1216,7 @@ int PathTravelUpdate::UpdatePathTravel(float afPercentTraveled, float afDeltaT)
     fFallTime = 0.0f;
     fMinRotateTime = -1.0f;
 
-    if (((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() < 2)
+    if (pCurrentPathingSolution->GetNodeCount() < 2)
     {
         ResetMoveState();
         bWaitingForUpdate = false;
@@ -1254,7 +1254,7 @@ int PathTravelUpdate::UpdatePathTravel(float afPercentTraveled, float afDeltaT)
     {
         bIgnoreInitialRotation = true;
         bIgnoreInitialRotationKeepActorHeading = true;
-        fIgnoreInitialRotationTetherParam = (float)((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags();
+        fIgnoreInitialRotationTetherParam = (float)pCurrentPathingSolution->GetNodeCount();
     }
 
     if (!UpdatePathingGoal())
@@ -1856,10 +1856,10 @@ struct PathSplineUpdate : public DetailedActorPathHandler
 // pdb locals: ftetherDot, fsqrTetherMinMoveThisFrame, nextTetherDelta, rot, worldSpaceMoveDir, fdot, tetherDelta, fsqrDist, flastDot
 void PathSplineUpdate::UpdatePathing(float afDeltaT)
 {
-    if (((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() == 0)
+    if (pCurrentPathingSolution->GetNodeCount() == 0)
         return;
-    if (((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() > 0 &&
-        iCurrentNodeIndex + 1 >= ((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags())
+    if (pCurrentPathingSolution->GetNodeCount() > 0 &&
+        iCurrentNodeIndex + 1 >= pCurrentPathingSolution->GetNodeCount())
     {
         TetherTargetPoint =
             ((PathingGraphNode*)((NiPointer<PathingSolution>&)pCurrentPathingSolution)->PathingSolution_GetLastNode())->GetLocation().GetPoint<NiPoint3>();
@@ -1895,10 +1895,10 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
         fDistanceTraveled = ((NiPointer<PathingSolution>&)pCurrentPathingSolution)
                              ->GetSplineLengthAtParameter(fCurrentSplineT);
         LastTetherPoint = TetherTargetPoint;
-        if (((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() - 1 <= fCurrentSplineT)
+        if (pCurrentPathingSolution->GetNodeCount() - 1 <= fCurrentSplineT)
         {
             fCurrentSplineT =
-                (float)(((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() - 1);
+                (float)(pCurrentPathingSolution->GetNodeCount() - 1);
             iCurrentNodeIndex = (int)fCurrentSplineT;
             TetherTargetPoint =
                 ((PathingGraphNode*)((NiPointer<PathingSolution>&)pCurrentPathingSolution)->PathingSolution_GetLastNode())->GetLocation().GetPoint<NiPoint3>();
@@ -1918,11 +1918,11 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
         fSqDist = kToTarget.SqrXYLength();
         while (1)
         {
-            if (((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() - 1 <=
+            if (pCurrentPathingSolution->GetNodeCount() - 1 <=
                 fCurrentSplineT)
             {
                 fCurrentSplineT =
-                    (float)(((NiPointer<PathingSolution>&)pCurrentPathingSolution)->GetObjectFlags() - 1);
+                    (float)(pCurrentPathingSolution->GetNodeCount() - 1);
                 break;
             }
             if (fDot < _gModifierZero || fAheadDot < _gModifierZero)
@@ -2233,7 +2233,7 @@ void FUN_009e77d0_cls::UpdatePathTether(float afPercentTraveled)
         bWaitingForUpdate = false;
         if (fPathLength == _gModifierZero)
         {
-            iCurrentNodeIndex = ((PathingSolution*)*(const Flt*)&pCurrentPathingSolution)->GetObjectFlags() - 1;
+            iCurrentNodeIndex = pCurrentPathingSolution->GetNodeCount() - 1;
             fCurrentSplineT = (float)iCurrentNodeIndex;
             TetherTargetPoint =
                 ((PathingGraphNode*)((PathingSolution*)*(const Flt*)&pCurrentPathingSolution)->PathingSolution_GetLastNode())->FUN_00717e50().FUN_005c3420<NiPoint3>();
@@ -2337,7 +2337,6 @@ namespace std {
 float abs(float);
 }
 float BSMIN(float, float);
-unsigned int __fastcall GetObjectFlags(char*);
 int ConstructAndCallMethod(unsigned int, unsigned int, unsigned int, const NiPoint3&);
 bool __fastcall FUN_009e8670(unsigned int);
 int Warning(const char*, ...);
@@ -2365,12 +2364,12 @@ int FUN_009e8000_shell::UpdatePathingGoal()
 {
     if (*(bool*)((char*)this + 0xdf))
     {
-        if (*(unsigned int*)((char*)this + 0x64) + 2 >= GetObjectFlags((char*)(unsigned int)*(Flt*)((char*)this + 0xc)))
+        if (*(unsigned int*)((char*)this + 0x64) + 2 >= pCurrentPathingSolution->GetNodeCount())
         {
             NiPoint3 diff;
             bool bPast = false;
             if (*(unsigned int*)((char*)this + 0x64) + 2 ==
-                GetObjectFlags((char*)(unsigned int)*(Flt*)((char*)this + 0xc)))
+                pCurrentPathingSolution->GetNodeCount())
                 (NiPoint3&)diff =
                     ((LocS*)&((TeleportableReference*)((PathingSolution*)(unsigned int)*(Flt*)((char*)this + 0xc))
                                   ->GetNode_006e7970(*(unsigned int*)((char*)this + 0x64)))
@@ -2381,7 +2380,7 @@ int FUN_009e8000_shell::UpdatePathingGoal()
                 bPast = true;
             if (bPast || diff.GetSquaredXYLength() <= DAT_01092508)
             {
-                unsigned int icurrentSize = GetObjectFlags((char*)(unsigned int)*(Flt*)((char*)this + 0xc));
+                unsigned int icurrentSize = pCurrentPathingSolution->GetNodeCount();
                 unsigned int iupdateNode = *(unsigned short*)(*(char**)((char*)this + 8) + 0x42) > 0
                                                ? *(unsigned short*)(*(char**)((char*)this + 8) + 0x42) - 1
                                                : *(unsigned short*)(*(char**)((char*)this + 8) + 0x42);
@@ -2460,7 +2459,7 @@ int FUN_009e8000_shell::UpdatePathingGoal()
                         return 5;
                     }
                     else if (*(unsigned int*)((char*)this + 0x64) + 1 >=
-                                 GetObjectFlags((char*)(unsigned int)*(Flt*)((char*)this + 0xc)) &&
+                                 pCurrentPathingSolution->GetNodeCount() &&
                              !(*(MobileObject**)((char*)this + 4))->IsSwimming_005a2030())
                     {
                         Warning("PATHFINDING: Actor %s failed pathing due to goal Z difference %f, being too large",
@@ -4779,7 +4778,6 @@ struct FUN_006dcd70
 };
 
 void __cdecl FUN_006d7490(FUN_006dcd70* aStartLocation, void* aGoalLocation, int apReturnIntersectionLocation, FUN_009e2690* apFilter);
-unsigned int __fastcall GetObjectFlags(char* apPath);
 
 struct FUN_006e7a10_Class
 {
@@ -4826,7 +4824,7 @@ bool FUN_009e22d0_shell::DetailedActorPathHandler_IsDoorInPath(unsigned int aDoo
     {
         if (!((FUN_009e2660_Class*)(PathingSolution*)pCurrentPathingSolution)->Contains(aDoorID))
         {
-            for (float aFT = 0.0f; GetObjectFlags((char*)(PathingSolution*)pCurrentPathingSolution) - 1.0 > aFT;
+            for (float aFT = 0.0f; pCurrentPathingSolution->GetNodeCount() - 1.0 > aFT;
                  aFT += 0.5)
             {
                 float fNextTCur = aFT + 0.5;
@@ -7470,7 +7468,7 @@ int DetailedPathGoalUpdate::DetailedActorPathHandler_UpdateWhilePlayerWaits(int 
 
     fSpeedB = pActor->GetCurrentMovementSpeed() * fRateVal;
 
-    bAtEnd = (pActorMover->iNextNode + 1) == ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount();
+    bAtEnd = (pActorMover->iNextNode + 1) == pCurrentPathingSolution->GetVirtualNodeCount();
 
     if (((Actor*)pActor)->GetSitSleepState() == 4 && ((Actor*)pActor)->GetSitSleepState() == 9)
 
@@ -7508,7 +7506,7 @@ int DetailedPathGoalUpdate::DetailedActorPathHandler_UpdateWhilePlayerWaits(int 
 
         {
 
-            unsigned int ItemUpdateArray = ((PathingSolution*)pCurrentPathingSolution)->GetObjectFlags();
+            unsigned int ItemUpdateArray = pCurrentPathingSolution->GetNodeCount();
 
             if (ItemUpdateArray > 1)
 
@@ -7586,7 +7584,7 @@ bool EndRotateHandler::DetailedActorPathHandler_CheckForEndRotate()
 
         ((ActorMover*)pActorMover)->iNextNode + 1 ==
 
-            ((PathingSolution*)((NiPointer<PathingSolution>&)pCurrentPathingSolution).operator->())->PathingSolution_GetVirtualNodeCount() &&
+            pCurrentPathingSolution->GetVirtualNodeCount() &&
 
         pActor->GetSitSleepState() != 4 && pActor->GetSitSleepState() != 9)
 

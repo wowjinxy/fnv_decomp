@@ -2141,7 +2141,7 @@ void ActorMover::UpdatePathingState(float a1)
 {
     FUN_00483710();
     bool flag;
-    if (spCurrentPath->GetObjectFlags() > 0)
+    if (spCurrentPath->GetNodeCount() > 0)
     {
         if (pActor->FUN_00931850())
         {
@@ -2335,12 +2335,9 @@ struct PathRequest
 };
 struct PathSolution
 {
-    unsigned Count();
     PathEntry* Last();
     unsigned Start();
     unsigned End();
-    bool IsValid();
-    void* Extra();
     PathEntry* At(unsigned);
 };
 struct SmallPathHandler : ActorPathHandler
@@ -2403,14 +2400,14 @@ void ActorMover::UpdatePathMovement()
             current = (unsigned)(int)RoundPath((iNextNode - iPreviousNode) * progress);
             current += iPreviousNode;
         }
-        if (current > (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Count() - 1)
-            current = (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Count() - 1;
+        if (current > spCurrentPath->GetVirtualNodeCount() - 1)
+            current = spCurrentPath->GetVirtualNodeCount() - 1;
         (*(NiPointer<PathRequest>*)&spCurrentRequest).operator->()->Update(((PathActor_actormover*)pActor));
         switch (UpdatePath((*(NiPointer<PathRequest>*)&spCurrentRequest).operator->(), (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()))
         {
         case 1:
             iPreviousNode = (unsigned short)current;
-            iNextNode = (unsigned short)((*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Count() - 1);
+            iNextNode = (unsigned short)(spCurrentPath->GetVirtualNodeCount() - 1);
             break;
         case -1:
         case 0:
@@ -2427,7 +2424,7 @@ void ActorMover::UpdatePathMovement()
         next = iPreviousNode + 1;
     else
         next = (unsigned int)m_pPathHandler->vfn_30() > 0 ? (unsigned int)m_pPathHandler->vfn_30() - 1 : 0;
-    if (next >= (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Count() - 1)
+    if (next >= spCurrentPath->GetVirtualNodeCount() - 1)
     {
         if (SpecialMovement())
             GetSpecialActor(((PathActor_actormover*)pActor))->MoveTo((*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Last()->GetData()->GetPosition());
@@ -2446,7 +2443,9 @@ void ActorMover::UpdatePathMovement()
         break;
     case -1:
     case 0:
-        if ((*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->IsValid() && (*(NiPointer<PathRequest>*)&spCurrentRequest).operator->()->IsValid() && (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Extra())
+        if (spCurrentPath->IsIncomplete() &&
+            (*(NiPointer<PathRequest>*)&spCurrentRequest).operator->()->IsValid() &&
+            spCurrentPath->GetNodeCount())
         {
             iPreviousNode = (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->Start();
             iNextNode = (*(NiPointer<PathSolution>*)&spCurrentPath).operator->()->End();
@@ -3163,7 +3162,6 @@ struct Solution
     int a3c;
     int a40;
     void FUN_006e8d50(Buffer*);
-    unsigned int PathingSolution_GetVirtualNodeCount();
     Node* GetVirtualNode_006e78b0(unsigned int);
 };
 struct Request
@@ -3314,7 +3312,7 @@ void ActorMover::LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
     {
         ((NiPointer<loadpath::Solution>*)&spCurrentPath)->operator=(new Solution);
         ((loadpath::Solution*)*(NiPointer<loadpath::Solution>*)&spCurrentPath)->FUN_006e8d50((loadpath::Buffer*)apLoadGameBuffer);
-        for (unsigned int index = 0; index < ((loadpath::Solution*)*(NiPointer<loadpath::Solution>*)&spCurrentPath)->PathingSolution_GetVirtualNodeCount(); ++index)
+        for (unsigned int index = 0; index < spCurrentPath->GetVirtualNodeCount(); ++index)
         {
             if (((loadpath::Solution*)*(NiPointer<loadpath::Solution>*)&spCurrentPath)->GetVirtualNode_006e78b0(index)->Valid() &&
                 !((ObjectResolver*)((loadpath::Solution*)*(NiPointer<loadpath::Solution>*)&spCurrentPath)->GetVirtualNode_006e78b0(index)->Data())->Resolve())
@@ -4431,9 +4429,7 @@ struct Node
 };
 struct Solution
 {
-    unsigned int GetObjectFlags();
     Node& PathingSolution_GetLastNode();
-    unsigned int PathingSolution_GetVirtualNodeCount();
 };
 void __fastcall PathingSolution_ClearCurrentDetailedPath(Solution*);
 
@@ -4456,7 +4452,7 @@ int ActorMover::EndOfCurrentPathCheck()
         return 2;
     }
     iPreviousNode = iNextNode;
-    if (((NiPointer<PathEndCheck14::Solution>*)&spCurrentPath)->operator->()->GetObjectFlags() > 0)
+    if (spCurrentPath->GetNodeCount() > 0)
     {
         pnode = &((NiPointer<PathEndCheck14::Solution>*)&spCurrentPath)->operator->()->PathingSolution_GetLastNode();
         if (pnode->PathingNode_IsTeleportDoorNode())
@@ -4475,7 +4471,7 @@ int ActorMover::EndOfCurrentPathCheck()
             }
         }
     }
-    if (iPreviousNode >= ((NiPointer<PathEndCheck14::Solution>*)&m_pPathHandler->pCurrentPathingSolution)->operator->()->PathingSolution_GetVirtualNodeCount() - 1)
+    if (iPreviousNode >= m_pPathHandler->pCurrentPathingSolution->GetVirtualNodeCount() - 1)
         ClearMovementPath();
     return 0;
 }

@@ -1532,7 +1532,7 @@ bool CombatController::ShouldStopCombat()
     if (byte_125)
         return true;
 
-    if (!field_c0 && !reinterpret_cast<PathingSolution*>(m_pCombatData)->GetVirtualNodeCount() && !((CombatController*)this)->TESPackage_GetPretendInCombat())
+    if (!field_c0 && !m_pCombatData->CombatGroup_GetTargetCount() && !((CombatController*)this)->TESPackage_GetPretendInCombat())
     {
         bool bResult = true;
         if (((HA*)reinterpret_cast<TES*>(pActor))->GetAnimAction() != -1)

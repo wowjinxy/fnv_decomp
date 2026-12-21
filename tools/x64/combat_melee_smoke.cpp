@@ -131,6 +131,14 @@ static void testPathReplies()
     }
     assert(first->GetRefCount() == 1 && second->GetRefCount() == 2);
 
+    // Distinguish unsigned counts from each other, capacities and validity.
+    second->member1.SimpleArrayStorage = 71;
+    second->member2.SimpleArrayStorage = 53;
+    second->member1.iSize = 0x80000005u;
+    second->member2.iSize = 19;
+    assert(second->GetVirtualNodeCount() == 0x80000005u);
+    assert(second->GetNodeCount() == 19);
+
     for (unsigned mask = 0; mask != 32; ++mask)
     {
         second->member1.iSize = mask & 1;
@@ -138,6 +146,8 @@ static void testPathReplies()
         second->member1.secondValue = (mask & 4) ? -1 : 1;
         second->member2.iSize = (mask & 8) ? 2 : 0;
         second->bIncompletePath = (mask & 16) != 0;
+        assert(second->GetVirtualNodeCount() == (mask & 1));
+        assert(second->GetNodeCount() == ((mask & 8) ? 2u : 0u));
         const bool valid = (mask & 1) && (mask & 14);
         assert(second->PathingSolution_IsValid() == valid);
         assert(mover->HasPathingSolution() == second->bIncompletePath);

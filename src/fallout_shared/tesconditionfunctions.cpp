@@ -1,5 +1,6 @@
 #include "../../include/ProcessLists.h"
 #include "../../include/PlayerGlobals.h"
+#include "../../include/ActorCombatGroup.h"
 // Load the common templates before the Windows declarations from TESFile.
 #include "../../include/MagicTarget.h"
 #include "../../include/TESFullName.h"
@@ -3386,14 +3387,6 @@ bool __cdecl Script_GetCauseofDeathConditionFunction(TESObjectREFR* reference, v
     return true;
 }
 
-
-// @fnv 0x005a4320
-// src: XBOX_PDB 0x005a4320
-// pdb: PathingSolution::GetVirtualNodeCount | PathBuilder.obj | debug, upstream name already matches, high
-unsigned int __fastcall PathingSolution_GetVirtualNodeCount(char* this_ptr)
-{
-    return ((TESObjectREFR*)(this_ptr + 8))->GetFlags();
-}
 
 namespace fnv_005a4340 {
 
@@ -14505,12 +14498,8 @@ bool __cdecl Script_GetLastHitCriticalConditionFunction(TESObjectREFR* reference
     return true;
 }
 
-struct MeasuredValue
-{
-    unsigned int PathingSolution_GetVirtualNodeCount();
-};
 typedef bool(__thiscall* EligibilityMethod)(void*);
-typedef MeasuredValue*(__thiscall* ValueMethod)(void*);
+typedef ActorCombatGroup*(__thiscall* ValueMethod)(void*);
 union ExtendedValue
 {
     __int64 signedValue;
@@ -14529,11 +14518,11 @@ bool __cdecl Cmd_GetGroupTargetCount_Eval(void* object, void* unusedContext, voi
     if (object && ((EligibilityMethod)(*(void***)object)[64])(object))
     {
         void* reference = object;
-        MeasuredValue* item = ((ValueMethod)(*(void***)reference)[254])(reference);
+        ActorCombatGroup* item = ((ValueMethod)(*(void***)reference)[254])(reference);
         if (item)
         {
             ExtendedValue extCount;
-            extCount.low = item->PathingSolution_GetVirtualNodeCount();
+            extCount.low = item->CombatGroup_GetTargetCount();
             extCount.high = 0;
             *result = static_cast<double>(extCount.signedValue);
         }

@@ -35,6 +35,8 @@ def run():
         section(ai + 'movement/actormover.cpp', 'bool ActorMover::IsPathingComplete('),
         section('src/fallout_shared/teleportdata.cpp', 'bool Actor::IsPathingComplete('),
         section(paths + 'pathsmootherpov.cpp', 'bool PathingSolution::IsIncomplete('),
+        section(paths + 'pathingsolution.cpp', 'unsigned int PathingSolution::GetVirtualNodeCount('),
+        section(paths + 'pathingsolution.cpp', 'unsigned int PathingSolution::GetNodeCount('),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage()'),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage(PATHING_MESSAGE_TYPE'),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage& ActorPathingMessage::operator=('),

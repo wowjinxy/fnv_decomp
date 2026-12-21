@@ -99,7 +99,7 @@ bool PathBuilder::BuildPath()
     buildPathLocals.unused = 0;
     pRequest->GetOffsetC().ResetLocation();
     ((PathingLocation*)((TESRecipe*)pRequest)->GetConditions())->ResetLocation();
-    if (!m_pOutputSolution->PathingSolution_GetVirtualNodeCount())
+    if (!m_pOutputSolution->GetVirtualNodeCount())
     {
         const NavMeshInfo* conditionInfo;
         const NavMeshInfo* requestInfo;
@@ -110,7 +110,7 @@ bool PathBuilder::BuildPath()
         if (((PathingLocation*)((TESRecipe*)pRequest)->GetConditions())
                 ->FindContainingTriangle(&m_kTriangleLocationWaterFilter))
             requestInfo = (const NavMeshInfo*)((PathingLocation*)((TESRecipe*)pRequest)->GetConditions())->GetAssociatedNavMesh();
-        if (!IsNavMeshInfoCompatible(conditionInfo, requestInfo) && !m_pOutputSolution->PathingSolution_GetVirtualNodeCount())
+        if (!IsNavMeshInfoCompatible(conditionInfo, requestInfo) && !m_pOutputSolution->GetVirtualNodeCount())
             return false;
     }
     else
@@ -501,7 +501,7 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
     DetailedPathInfoList.Clear(false);
     DetailedPathMeshList.Clear(false);
 
-    for (unsigned int i = 0; i < m_pOutputSolution->PathingSolution_GetVirtualNodeCount(); ++i)
+    for (unsigned int i = 0; i < m_pOutputSolution->GetVirtualNodeCount(); ++i)
     {
         NavMeshPtr spmesh;
         if (((PacketNodeRecord*)m_pOutputSolution->GetVirtualNode(i))->FUN_00717e50().ResolveNavMesh(spmesh))
@@ -585,7 +585,7 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
                 smoothingGoalLocation = lastLoc;
         }
 
-        unsigned int icurrentNodeCount = m_pOutputSolution->GetObjectFlags();
+        unsigned int icurrentNodeCount = m_pOutputSolution->GetNodeCount();
         if (!((::PathBuilder*)this)->PathBuilder_RunPathSmoother(smoothingStartLocation, smoothingGoalLocation, BadNodes, nodes, links))
         {
             if (pass == imaxPassCount - 1 && ((PathingRequest*)pRequest)->FUN_006cd1d0())
@@ -627,7 +627,7 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
                             return 1;
                         else
                         {
-                            while (m_pOutputSolution->GetObjectFlags() != icurrentNodeCount)
+                            while (m_pOutputSolution->GetNodeCount() != icurrentNodeCount)
                                 m_pOutputSolution->RemoveLastNode();
                             return 2;
                         }
@@ -639,7 +639,7 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
                 {
                     if (pass < imaxPassCount - 1)
                     {
-                        while (m_pOutputSolution->GetObjectFlags() != icurrentNodeCount)
+                        while (m_pOutputSolution->GetNodeCount() != icurrentNodeCount)
                             m_pOutputSolution->RemoveLastNode();
                     }
                     continue;
@@ -1005,7 +1005,7 @@ bool FUN_006c9fc0_cls::FindPathSegmentEnd(int aiStartIndex, int* piStartOut, int
     }
     *piStartOut = aiStartIndex;
     *piEndOut = *piStartOut + 1;
-    for (; *piEndOut < (int)m_04->PathingSolution_GetVirtualNodeCount(); *piEndOut = *piEndOut + 1)
+    for (; *piEndOut < (int)m_04->GetVirtualNodeCount(); *piEndOut = *piEndOut + 1)
     {
         void* item = reinterpret_cast<PathingStepC_006dd4f0*>(
                          reinterpret_cast<PathingStepB_00717e50*>(
@@ -1112,7 +1112,7 @@ struct PathBuilderCore
 int PathBuilderCore::PathBuilder_BuildPathFromNavMeshSearchGoal(int aiLastVirtualNodeIndex, PathLocArray* aRetPath, DoorEntryList* aRetEdges)
 {
     VirtualNode* pNode = (VirtualNode*)m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex);
-    if (aiLastVirtualNodeIndex != (int)m_pOutputSolution->PathingSolution_GetVirtualNodeCount() - 1)
+    if (aiLastVirtualNodeIndex != (int)m_pOutputSolution->GetVirtualNodeCount() - 1)
     {
         VirtualNode* pNext = (VirtualNode*)m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex + 1);
         if (aiLastVirtualNodeIndex < (int)m_pOutputSolution->FUN_00441110())
@@ -1694,7 +1694,7 @@ int PathBuilderUpdate::UpdatePathFromIndex(unsigned int index, const NiPoint3* p
     int iEnd = -1;
     if (!FindUpdateRange(index, &iStart, &iEnd))
     {
-        if (m_pOutputSolution->GetObjectFlags() == 0)
+        if (m_pOutputSolution->GetNodeCount() == 0)
         {
             return 0;
         }
@@ -1704,7 +1704,7 @@ int PathBuilderUpdate::UpdatePathFromIndex(unsigned int index, const NiPoint3* p
             return 1;
         }
     }
-    if (m_pOutputSolution->GetObjectFlags() > 0)
+    if (m_pOutputSolution->GetNodeCount() > 0)
     {
         if ((int)m_pOutputSolution->FUN_00441110() >= iEnd)
         {
@@ -1714,7 +1714,7 @@ int PathBuilderUpdate::UpdatePathFromIndex(unsigned int index, const NiPoint3* p
         PathingNodeLocation kTargetPoint(
             point, ((PathingVirtualNode*)m_pOutputSolution->GetVirtualNode(index))->GetLocation());
         ((PathingVirtualNode*)m_pOutputSolution->GetVirtualNode(index))->VirtualPathingNode_SetLocation((PathingLocation*)&kTargetPoint);
-        int iCount = m_pOutputSolution->GetObjectFlags() - 1;
+        int iCount = m_pOutputSolution->GetNodeCount() - 1;
         m_pOutputSolution->RemoveLastNode();
         m_pOutputSolution->unk1c = iEnd;
         m_bPathFound = true;
@@ -2081,7 +2081,7 @@ bool PathBuilder::TryConnectPathNodes(unsigned int a, unsigned int b)
             }
             else if (((MinS*)((NodeS*)i)->FUN_00717e50())->FUN_00441110() != 0)
             {
-                if ((unsigned int)m_pOutputSolution->PathingSolution_GetVirtualNodeCount() > b + 1)
+                if ((unsigned int)m_pOutputSolution->GetVirtualNodeCount() > b + 1)
                 {
                     if (((MinS*)((NodeS*)((SolS*)m_pOutputSolution)->GetVirtualNode_006e78b0(b + 1))->FUN_00717e50())
                             ->FUN_00441110() == ((MinS*)((NodeS*)i)->FUN_00717e50())->FUN_00441110())
@@ -2176,7 +2176,7 @@ bool PathBuilder::TryConnectPathNodes(unsigned int a, unsigned int b)
         }
         else if (((MinS*)((NodeS*)nodeB)->FUN_00717e50())->FUN_00441110() != 0)
         {
-            if ((unsigned int)m_pOutputSolution->PathingSolution_GetVirtualNodeCount() > b + 1)
+            if ((unsigned int)m_pOutputSolution->GetVirtualNodeCount() > b + 1)
             {
                 if (((MinS*)((NodeS*)((SolS*)m_pOutputSolution)->GetVirtualNode_006e78b0(b + 1))->FUN_00717e50())
                         ->FUN_00441110() == ((MinS*)((NodeS*)nodeB)->FUN_00717e50())->FUN_00441110())
@@ -4549,15 +4549,10 @@ struct FUN_006c93f0_Node
     FUN_006c93f0_Stage* FUN_00717e50();
     void VirtualPathingNode_UpdateNode();
 };
-struct FUN_006c93f0_Collection
-{
-    unsigned int PathingSolution_GetVirtualNodeCount();
-    FUN_006c93f0_Node* GetVirtualNode_006e78b0(unsigned int index);
-};
 struct FUN_006c93f0_Object
 {
     int unk00;
-    FUN_006c93f0_Collection* collection;
+    PathingSolution* collection;
     bool FindPathSegmentEnd(int index, int* firstIndex, int* lastIndex);
     bool PathBuilder_BuildDetailedPath(int pActor, int aiFirstHighLevelNode);
     int ProcessIndexRange(int index);
@@ -4572,10 +4567,10 @@ int FUN_006c93f0_Object::ProcessIndexRange(int index)
     int lastIndex = -1;
     if (!FindPathSegmentEnd(index, &firstIndex, &lastIndex))
         return 0;
-    for (unsigned int i = 0; i < collection->PathingSolution_GetVirtualNodeCount(); ++i)
-        collection->GetVirtualNode_006e78b0(i)->FUN_00717e50()->FUN_006ddbe0();
+    for (unsigned int i = 0; i < collection->GetVirtualNodeCount(); ++i)
+        reinterpret_cast<FUN_006c93f0_Node*>(collection->GetVirtualNode(i))->FUN_00717e50()->FUN_006ddbe0();
     for (int j = firstIndex; j <= lastIndex; ++j)
-        collection->GetVirtualNode_006e78b0(j)->VirtualPathingNode_UpdateNode();
+        reinterpret_cast<FUN_006c93f0_Node*>(collection->GetVirtualNode(j))->VirtualPathingNode_UpdateNode();
     if (!PathBuilder_BuildDetailedPath(0, index))
         return -1;
     return 2;
@@ -7558,14 +7553,14 @@ bool PathBuilder_Child::PathBuilder_BuildDetailedPath(Actor* pActor, unsigned in
     {
 
         bool bResult = this->FUN_006ca850(pActor);
-        if (!bResult && this->m_pOutputSolution->GetObjectFlags() == 0)
+        if (!bResult && this->m_pOutputSolution->GetNodeCount() == 0)
         {
             return false;
         }
 
         if (((PathingRequestExt*)this->pRequest)->PathingRequest_GetInitialPathHeading() &&
             ((PathingSolutionExt*)this->m_pOutputSolution)->NiAVObject_GetParent() == 0 &&
-            this->m_pOutputSolution->GetObjectFlags() >= 2)
+            this->m_pOutputSolution->GetNodeCount() >= 2)
         {
             PathNodeExt* node0 = (PathNodeExt*)this->m_pOutputSolution->GetNode_006e7970(0);
             PathNodeExt* node1 = (PathNodeExt*)this->m_pOutputSolution->GetNode_006e7970(1);
@@ -7586,14 +7581,14 @@ bool PathBuilder_Child::PathBuilder_BuildDetailedPath(Actor* pActor, unsigned in
 
         if (bResult && ((PathingRequestExt*)this->pRequest)->TESCombatStyle_GetPowerAttackF() &&
             this->m_pOutputSolution->FUN_00441110() ==
-                this->m_pOutputSolution->PathingSolution_GetVirtualNodeCount() - 1)
+                this->m_pOutputSolution->GetVirtualNodeCount() - 1)
         {
             PathNodeExt* nodeLast =
                 (PathNodeExt*)this->m_pOutputSolution
-                    ->GetNode_006e7970(this->m_pOutputSolution->GetObjectFlags() - 1);
+                    ->GetNode_006e7970(this->m_pOutputSolution->GetNodeCount() - 1);
             PathNodeExt* nodePrev =
                 (PathNodeExt*)this->m_pOutputSolution
-                    ->GetNode_006e7970(this->m_pOutputSolution->GetObjectFlags() - 2);
+                    ->GetNode_006e7970(this->m_pOutputSolution->GetNodeCount() - 2);
             if (nodeLast && nodePrev)
             {
                 PathingLocation locLast(nodeLast->FUN_00717e50());

@@ -10,6 +10,24 @@
 #include "../../../include/NiPoint3.h"
 #include "../../../include/PathingAvoidNode.h"
 
+// The PC shares these array-size helpers with unrelated receivers. Keep the
+// solution's virtual and detailed node counts separate, including empty paths.
+// @fnv 0x005a4320
+unsigned int PathingSolution::GetVirtualNodeCount()
+{
+    static_assert(sizeof(void*) != 4 || offsetof(PathingSolution, member1) + offsetof(PathingSolutionMember1, iSize) == 0x10,
+                  "Win32 virtual path count");
+    return member1.iSize;
+}
+
+// @fnv 0x008b6800
+unsigned int PathingSolution::GetNodeCount()
+{
+    static_assert(sizeof(void*) != 4 || offsetof(PathingSolution, member2) + offsetof(PathingSolutionMember2, iSize) == 0x28,
+                  "Win32 detailed path count");
+    return member2.iSize;
+}
+
 // Initializes the PathingSolution object by setting two local sentinel values to -1 and clearing the boolean member.
 // @fnv 0x006e7650
 // pdb: BSSimpleArray<NavMeshPtr,1024>::_DestructItems | ExtraDataList.obj | retail, call graph, low
@@ -130,7 +148,7 @@ struct FUN_00457990_shell
 // pdb params: aKey1, aKey2
 float PathingSolution::ComputeSplineLength(int aiIndex)
 {
-    if (aiIndex >= (int)GetObjectFlags() - 1)
+    if (aiIndex >= (int)GetNodeCount() - 1)
         return 0.0f;
     PointStorage loc1;
     PointStorage loc2;
@@ -406,7 +424,7 @@ float PathingSolution::GetTotalPathLength()
     float ftotalLength = 0.0f;
     PacketNodeRecord* plastNode;
     PacketNodeRecord* pnextNode;
-    unsigned int isize = GetObjectFlags();
+    unsigned int isize = GetNodeCount();
     for (unsigned int i = 1; i < isize; i++)
     {
         plastNode = (PacketNodeRecord*)GetNode_006e7970(i - 1);
@@ -518,12 +536,12 @@ struct FUN_006e7b60
 bool PathingSolution::FindPointOnPath(float afCurrentParameter, float afDist, bool abForward, float* apNewParameter,
                                       NiPoint3* apNewPoint)
 {
-    if (!GetObjectFlags())
+    if (!GetNodeCount())
         return false;
     if (abForward)
     {
         bool bfound;
-        int isize = GetObjectFlags() - 1;
+        int isize = GetNodeCount() - 1;
         if (afCurrentParameter >= isize)
         {
             if (apNewParameter)
@@ -566,7 +584,7 @@ bool PathingSolution::FindPointOnPath(float afCurrentParameter, float afDist, bo
     else
     {
         bool bfound;
-        int isize = GetObjectFlags() - 1;
+        int isize = GetNodeCount() - 1;
         if (afCurrentParameter <= 0.0)
         {
             if (apNewParameter)
@@ -750,7 +768,7 @@ void PathingSolution::GetLocationAtSplineParameter(float afCurrentSplineParamete
 {
     unsigned int uiNodeIndex = (int)afCurrentSplineParameter;
     float remainder = afCurrentSplineParameter - uiNodeIndex;
-    int isize = GetObjectFlags() - 1;
+    int isize = GetNodeCount() - 1;
     if ((int)uiNodeIndex >= isize)
     {
         *(fnv_006e7a10::NP3S*)aOutLoc = ((fnv_006e7a10::LocS*)fnv_006e7a10::FUN_00717e50((void*)GetNode_006e7970(isize)))->GetLocation();
@@ -802,9 +820,9 @@ struct FUN_006e9af0_S
 // pdb locals: inode, spline, ftotalLength, i
 float PathingSolution::GetSplineLengthAtParameter(float afParameter)
 {
-    if (GetObjectFlags() == 0)
+    if (GetNodeCount() == 0)
         return 0.0f;
-    if (afParameter >= GetObjectFlags() - 1)
+    if (afParameter >= GetNodeCount() - 1)
         return GetTotalPathLength();
     int inode = (int)afParameter;
     float ftotalLength = 0.0f;
@@ -843,7 +861,7 @@ float PathingSolution::FindSegmentAtFraction(float afPosition, float afScale, un
     bFound = false;
     *piNode = 0;
     fSequenceTimeRatio = 0.0f;
-    for (unsigned int i = 0; i < GetObjectFlags() - 1; ++i)
+    for (unsigned int i = 0; i < GetNodeCount() - 1; ++i)
     {
         float fSeg = ComputeSplineLength(i);
         if (fTotal + fSeg >= fDistance)
@@ -857,7 +875,7 @@ float PathingSolution::FindSegmentAtFraction(float afPosition, float afScale, un
     }
     if (!bFound)
     {
-        *piNode = GetObjectFlags() - 2;
+        *piNode = GetNodeCount() - 2;
         fSequenceTimeRatio = 1.0f;
     }
     return *piNode + fSequenceTimeRatio;

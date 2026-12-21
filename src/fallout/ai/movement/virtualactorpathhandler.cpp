@@ -147,7 +147,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
             fdelta = (g_f5920GameTime - pactorProcess->FUN_007df1f0()) * _DAT_01012640 /
                      g_calendar.GetGameTimeScale();
     }
-    if (m_uiPathPointIndex >= ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount())
+    if (m_uiPathPointIndex >= pCurrentPathingSolution->GetVirtualNodeCount())
         return 5;
     NiPoint3 currentLoc = *static_cast<const TESObjectREFR*>(pActor)->GetPos();
     NiPoint3 deltaToNode = NiPoint3_ZERO;
@@ -190,7 +190,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
                     return 0;
                 m_uiPathPointIndex++;
             }
-            if (m_uiPathPointIndex >= ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount())
+            if (m_uiPathPointIndex >= pCurrentPathingSolution->GetVirtualNodeCount())
                 return 5;
         }
         else
@@ -209,7 +209,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
     if (pActor->GetProcessTier() == 0 && !((PlayerS*)g_thePlayer)->IsSleepingOrResting())
         return 0;
     if (pCurrentPathingSolution &&
-        m_uiPathPointIndex + 1 == ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount() &&
+        m_uiPathPointIndex + 1 == pCurrentPathingSolution->GetVirtualNodeCount() &&
         ((PathingRequest*)spRequest)->FUN_009b0bd0() + fdistCanTravel >= fdistToNode)
     {
         m_uiPathPointIndex++;
@@ -273,23 +273,15 @@ int VirtualActorPathHandler::UpdateWhilePlayerWaits(float afDeltaT)
     return vfn_0c(afDeltaT);
 }
 
-struct Flt
-{
-    operator unsigned int();
-};
-extern unsigned int __fastcall PathingSolution_GetVirtualNodeCount(char*);
 extern double gModifierZero;
 // @fnv 0x009eb0b0
 // src: XBOX_PDB 0x009eb0b0
 // pdb: VirtualActorPathHandler::GetPercentTraveled | VirtualActorPathHandler.obj | debug, upstream name already matches, high
 float VirtualActorPathHandler::GetPercentTraveled()
 {
-    if (!reinterpret_cast<Flt*>(reinterpret_cast<char*>(this) + 0xc)->operator unsigned int())
+    if (!pCurrentPathingSolution)
         return 0.0f;
-    if (m_uiPathPointIndex >=
-            PathingSolution_GetVirtualNodeCount(reinterpret_cast<char*>(
-                reinterpret_cast<Flt*>(reinterpret_cast<char*>(this) + 0xc)->operator unsigned int())) ||
-        fPathLength <= gModifierZero)
+    if (m_uiPathPointIndex >= pCurrentPathingSolution->GetVirtualNodeCount() || fPathLength <= gModifierZero)
         return 1.0f;
     return fDistanceTraveled / fPathLength;
 }
@@ -313,11 +305,10 @@ PathingGraphNode* __fastcall GetLastVirtualPathNode(PathingSolution* solution);
 // pdb: VirtualActorPathHandler::GetNextNodeLocation | VirtualActorPathHandler.obj | retail, vtable slot, high
 NiPoint3 VirtualActorPathHandler::GetNextPathPoint() const
 {
-    if (((PathingSolution*)*(NiPointer<PathingSolution>*)((char*)this + 0xc))->GetNodeCount() >
-        0)
+    if (pCurrentPathingSolution->GetNodeCount() > 0)
     {
         if (*(unsigned int*)((char*)this + 0x14) + 1 <
-            (*(NiPointer<PathingSolution>*)((char*)this + 0xc))->PathingSolution_GetVirtualNodeCount())
+            pCurrentPathingSolution->GetVirtualNodeCount())
         {
             return ((PathingGraphNode*)((PathingSolution*)*(NiPointer<PathingSolution>*)((char*)this + 0xc))
                 ->GetVirtualNode(*(unsigned int*)((char*)this + 0x14) + 1))
@@ -348,10 +339,10 @@ void VirtualActorPathHandler::PrintPathDebugInfo(IDebugText* apDebugText, DEBUGT
     NiPoint3 loc = *static_cast<const TESObjectREFR*>(pActor)->GetPos();
     apDebugText->Print(aLoc, aJust, "VirtualPathHandler: Actor's Positon %1.f %1.f %1.f", loc.x, loc.y, loc.z);
 
-    if ((PathingSolution*)*(NiPointer<PathingSolution>*)((char*)this + 0xc))
+    if (pCurrentPathingSolution)
     {
         apDebugText->Print(aLoc, aJust, "Current path node %u of %u", *(unsigned int*)((char*)this + 0x14),
-                           (*(NiPointer<PathingSolution>*)((char*)this + 0xc))->PathingSolution_GetVirtualNodeCount());
+                           pCurrentPathingSolution->GetVirtualNodeCount());
     }
     else
     {
@@ -360,21 +351,17 @@ void VirtualActorPathHandler::PrintPathDebugInfo(IDebugText* apDebugText, DEBUGT
 }
 
 
-unsigned int __fastcall PathingSolution_GetVirtualNodeCount(void* p);
-void* __fastcall Modelloader_GetReferencedThis(void* p);
-
-
 // If the container at unk0c is valid and index is in range, copies the NiPoint3 at that index into out and returns true; otherwise returns false.
 // @fnv 0x009eb230
 // pdb: VirtualActorPathHandler::GetNodeLocation | VirtualActorPathHandler.obj | debug, vtable slot, medium
 // pdb params: aiIndex, arLocation
 bool VirtualActorPathHandler::GetPointAtIndex(unsigned int index, NiPoint3* out)
 {
-    if (Modelloader_GetReferencedThis(&pCurrentPathingSolution) != 0)
+    if (pCurrentPathingSolution)
     {
-        if (index < PathingSolution_GetVirtualNodeCount(Modelloader_GetReferencedThis(&pCurrentPathingSolution)))
+        if (index < pCurrentPathingSolution->GetVirtualNodeCount())
         {
-            *out = ((PathingGraphNode*)((PathingSolution*)Modelloader_GetReferencedThis(&pCurrentPathingSolution))->GetVirtualNode(index))
+            *out = ((PathingGraphNode*)pCurrentPathingSolution->GetVirtualNode(index))
                        ->GetLocation()
                        .GetLocation();
             return true;
@@ -428,7 +415,7 @@ int VirtualActorPathHandler::UseDoorAtNode(NiPoint3& aNewLoc)
     if (pPathNodeDoor && !pPathNodeDoor->TESObjectREFR_Activate(pActor, false, 0, 1))
         return -1;
     if ((PathingSolution*)pCurrentPathingSolution &&
-        m_uiPathPointIndex < ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount())
+        m_uiPathPointIndex < pCurrentPathingSolution->GetVirtualNodeCount())
     {
         NiPoint3 actorPosition = *static_cast<const TESObjectREFR*>(pActor)->GetPos();
         float distance =

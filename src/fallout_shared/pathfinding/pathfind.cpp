@@ -2266,7 +2266,7 @@ bool __cdecl Pathing_BuildLOSPath(RequestView* apRequest, PathingSolution* apSol
         if (p.NavMeshSearchLOS_GetLOSMap()->GetUnseenNavMeshAndTriangle(&endMesh, &endTriangle))
         {
             unsigned int p = apSolution->FUN_00441110();
-            if (p == 0xffffffff || !apSolution->PathingSolution_GetVirtualNodeCount())
+            if (p == 0xffffffff || !apSolution->GetVirtualNodeCount())
             {
                 apSolution->AddVirtualPathingNode(&i, (void*)eb.mesh->GetNavMeshInfo_0068efb0());
                 apSolution->unk1c = 0;
@@ -2497,7 +2497,7 @@ bool BuildPathBetweenLocations(RequestOps* apRequest, PathingSolution* apSolutio
     SmoothRoute c(32, 0, 0);
     l.PathSmoother_SmoothPath(apRequest, q, i, p, reinterpret_cast<NiPoint3&>(e), apSolution, 0, true);
     apSolution->unk18 = 0;
-    apSolution->unk1c = apSolution->PathingSolution_GetVirtualNodeCount() - 1;
+    apSolution->unk1c = apSolution->GetVirtualNodeCount() - 1;
     return true;
 }
 }  // namespace fnv_006d1f80
@@ -8513,7 +8513,7 @@ bool __cdecl Pathing_BuildHidePath(P048Request* apRequest, PathingSolution* apSo
     P048Unused scratch_2(32, 0, 0);
     builder.PathSmoother_SmoothPath(apRequest, &open2, &closedB, &origin6, &reinterpret_cast<NiPoint3&>(goal_2), apSolution, 0, 1);
     apSolution->unk18 = 0;
-    apSolution->unk1c = apSolution->PathingSolution_GetVirtualNodeCount() - 1;
+    apSolution->unk1c = apSolution->GetVirtualNodeCount() - 1;
     return true;
 }
 

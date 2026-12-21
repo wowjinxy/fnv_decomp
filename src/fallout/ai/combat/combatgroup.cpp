@@ -636,7 +636,7 @@ struct FUN_005a4320_shell
     Actor* CombatGroup_GetTarget(unsigned int);
 };
 
-struct FUN_00986aa0_shell : PathingSolution
+struct FUN_00986aa0_shell : ActorCombatGroup
 {
     bool __thiscall CombatGroup_CanAddMember(Actor* apActor);
 };
@@ -647,7 +647,7 @@ struct FUN_00986aa0_shell : PathingSolution
 // pdb locals: itargetCount, i, ptarget
 bool __thiscall FUN_00986aa0_shell::CombatGroup_CanAddMember(Actor* apActor)
 {
-    unsigned int count = GetVirtualNodeCount();
+    unsigned int count = CombatGroup_GetTargetCount();
     for (unsigned int i = 0; i < count; ++i)
     {
         Actor* target = reinterpret_cast<FUN_005a4320_shell*>(this)->CombatGroup_GetTarget(i);
@@ -2507,14 +2507,14 @@ struct FUN_0098cf70_shell
     void CountActorsPerNode();
 };
 
-// For each virtual node, resets f4A and counts non-player actors whose GetID matches the node's ID.
+// Count attackers for each combat target.
 // @fnv 0x0098cf70
 // pdb: CombatGroup::UpdateAttackerCounts | CombatGroup.obj | retail, object-file run extension, high
 // pdb locals: imemberCount, itargetCount, i, pcombatTarget, j, pmember
 void FUN_0098cf70_shell::CountActorsPerNode()
 {
     {
-        unsigned int uiNodeCount = reinterpret_cast<PathingSolution*>(this)->GetVirtualNodeCount();
+        unsigned int uiNodeCount = reinterpret_cast<ActorCombatGroup*>(this)->CombatGroup_GetTargetCount();
         {
             unsigned int uiActorCount = reinterpret_cast<ActorCombatGroup*>(this)->GetCount();
             {

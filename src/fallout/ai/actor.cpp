@@ -8906,13 +8906,6 @@ struct TESObjectREFR_GetFlags_Helper : public TESObjectREFR
     unsigned int CallGetFlags();
 };
 
-// @fnv 0x008b6800
-// pdb: PathingSolution::GetNodeCount | PathBuilder.obj | debug, call graph, medium
-unsigned int __fastcall GetObjectFlags(char* pThis)
-{
-    return ((TESObjectREFR_GetFlags_Helper*)(pThis + 0x20))->CallGetFlags();
-}
-
 struct FUN_008b70d0_shell : public Actor
 {
     Animation* Actor_GetAnimation();

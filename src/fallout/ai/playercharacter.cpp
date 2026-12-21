@@ -193,7 +193,7 @@ namespace ActorValue
 }
 
 #include "../../../include/ANIM_GROUP_ENUM.h"
-class ActorCombatGroup;
+#include "../../../include/ActorCombatGroup.h"
 class BSAnimGroupSequence;
 #include "../../../include/ACTION_FLAGS.h"
 #include "../../../include/ANIM_GROUP_SECTION.h"
@@ -11787,7 +11787,7 @@ struct FUN_009444d0_shell
     void PlayerCharacter_UpdatePlayerCombat(float afDelta);
 };
 
-// Updates a timer, clears a pathing solution if empty, and sets combat state flags based on the player's combat group target count.
+// Remove the player from an empty combat group before updating its timer.
 // @fnv 0x009444d0
 // src: COMMUNITY 0x009444d0
 // pdb: PlayerCharacter::UpdatePlayerCombat | PlayerCharacter.obj | retail, upstream name already matches, high
@@ -11797,13 +11797,14 @@ void FUN_009444d0_shell::PlayerCharacter_UpdatePlayerCombat(float afDelta)
 {
     unsigned int iplayerCombatantCount;
     unsigned int iplayerCombatantLostCount;
-    if (*(PathingSolution**)((char*)this + 0xd64) &&
-        !(*(PathingSolution**)((char*)this + 0xd64))->GetVirtualNodeCount())
+    static_assert(sizeof(void*) != 4 || offsetof(PlayerCharacter, m_pCombatData) == 0xd64, "PC player combat group");
+    auto* player = reinterpret_cast<PlayerCharacter*>(this);
+    if (player->m_pCombatData && !player->m_pCombatData->CombatGroup_GetTargetCount())
     {
-        ((FUN_009869a0_shell*)(*(PathingSolution**)((char*)this + 0xd64)))->CombatGroup_RemoveMember((PlayerCharacter*)this);
-        *(PathingSolution**)((char*)this + 0xd64) = 0;
+        reinterpret_cast<FUN_009869a0_shell*>(player->m_pCombatData)->CombatGroup_RemoveMember(player);
+        player->m_pCombatData = nullptr;
     }
-    if (*(PathingSolution**)((char*)this + 0xd64))
+    if (player->m_pCombatData)
         *(float*)((char*)this + 0xd6c) = *(float*)((char*)this + 0xd6c) + afDelta;
     else
         *(float*)((char*)this + 0xd6c) = 0.0f;
@@ -30022,14 +30023,15 @@ struct FUN_00953c20_shell
 {
     unsigned int PlayerCharacter_GetNumberActorsInCombat();
 };
-// Returns the virtual node count of the PathingSolution at offset 0xd64, or 0 if that pointer is null.
+// The PC asks the player's combat group for its target count.
 // @fnv 0x00953c20
 // src: XBOX_PDB 0x00953c20
 // pdb: PlayerCharacter::GetNumberActorsInCombat | PlayerCharacter.obj | debug, upstream name already matches, high
 unsigned int FUN_00953c20_shell::PlayerCharacter_GetNumberActorsInCombat()
 {
-    if (*(PathingSolution**)((char*)this + 0xd64))
-        return (*(PathingSolution**)((char*)this + 0xd64))->GetVirtualNodeCount();
+    auto* group = reinterpret_cast<PlayerCharacter*>(this)->m_pCombatData;
+    if (group)
+        return group->CombatGroup_GetTargetCount();
     return 0;
 }
 
