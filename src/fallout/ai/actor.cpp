@@ -1,4 +1,5 @@
 #include "../../../include/FnvFloatConstants.h"
+#include "../../../include/FnvPower.h"
 #include "../../../include/BSSceneLookup.h"
 #include "../../../include/NiPoint3Unitize.h"
 #include "../../../include/bhkWorldActivate.h"
@@ -65710,7 +65711,6 @@ struct WSpace
 };
 struct ABase;
 bool __fastcall DoesFly(ABase*);
-float __cdecl pow_004dd130(float, float);
 unsigned int __cdecl DialogueRandom();
 
 struct BooleanFloatQuery
@@ -128171,7 +128171,6 @@ bool __fastcall xIsSwimmer(ActorUpdateActor* apActor);
 bool __fastcall xIsUnderwater(ActorUpdateActor* apActor);
 bool __fastcall xIsDrowning(ActorUpdateProcess* apProcess);
 float __cdecl xClampHeight(float afHeight);
-float __cdecl xPow(float afA, float afB);
 float __cdecl xRandomAngle();
 void __cdecl xAddRipple(ActorUpdateCell* apCell, float afLifetime, const char* apParticleFilename, ActorUpdateMat3 aRotation,
                         ActorUpdatePt3 aPosition, float afScale, int aiFlags, int apFollowObject);
@@ -128576,7 +128575,7 @@ void ActorUpdateActor::Actor_Update(float afDelta)
                 float qtOMjSX = 1.0f;
                 if (qgqKr > -50.0)
                     qtOMjSX = qgqKr * -1.0 / 50.0;
-                qtOMjSX = xPow(qtOMjSX, 3.0f);
+                qtOMjSX = powf_004dd150(qtOMjSX, 3.0f);
                 BSSoundHandle qYdAnhh;
                 if (Get3D())
                 {

@@ -1,4 +1,6 @@
 #include "../../include/ImageSpaceLighting.h"
+#include "../../include/FnvPower.h"
+#include <cmath>
 #include "../../include/ImageSpacePassState.h"
 #include "../../include/ImageSpaceBlur.h"
 #include "../../include/BSShaderLevels.h"
@@ -67,16 +69,14 @@ bool Renderer::CanRender()
     return !DAT_011c70e9 || Cmd_Default_Execute();
 }
 
-double __cdecl FUN_00ec9ac0(double, double);
-
-// Returns the result of FUN_00ec9ac0(_X, _Y) cast to float.
+// PC 004DD150 promotes both operands to double before calling the CRT.
 // @fnv 0x004dd150
 // src: XBOX_PDB 0x004dd150
 // pdb: powf | Renderer.obj | debug, object-file run extension, low
 // pdb params: _X, _Y
 float __cdecl powf_004dd150(float _X, float _Y)
 {
-    return (float)FUN_00ec9ac0(_X, _Y);
+    return static_cast<float>(std::pow(static_cast<double>(_X), static_cast<double>(_Y)));
 }
 
 // Renderer setting operations not yet declared by the shared Setting header.
@@ -119,9 +119,6 @@ void* __cdecl TESRenderer_GetSystemDesc()
     return DAT_011c70dc;
 }
 
-namespace fnv_004dd130 {
-extern "C" float __cdecl powf_004dd150(float, float);
-
 // @fnv 0x004dd130
 // src: XBOX_PDB 0x004dd130
 // pdb: pow | Renderer.obj | debug, call graph (shared callers), high
@@ -130,7 +127,6 @@ float pow_004dd130(float _X, float _Y)
 {
     return powf_004dd150(_X, _Y);
 }
-}  // namespace fnv_004dd130
 
 namespace fnv_004dcdb0 {
 struct Flt
@@ -292,14 +288,12 @@ struct GRRendererPtr
     operator GRRenderer*() const;
 };
 
-float __cdecl GRApplyGamma(float _X, float _Y);
-
 extern bool g_bGRGammaDirty;
 extern float g_fGRGamma;
 extern RendererSetting g_kGRGammaSetting;
 extern GRRendererPtr g_spGRRenderer;
 
-// Clears the gamma-dirty flag, stores g_fGRGamma, builds a 256-entry gamma ramp via GRApplyGamma and applies it to swap chain 0 with SetGammaRamp.
+// Build the 256-entry gamma ramp and apply it to swap chain 0.
 // @fnv 0x004dcef0
 // pdb: Renderer::UpdateGamma | Renderer.obj | retail, object-file run extension, low
 // pdb locals: kGammaRamp, eD3DFBFormat, us
@@ -312,9 +306,9 @@ void __cdecl ApplyGammaRamp()
     g_kGRGammaSetting.ProcessAndReturnValue_004ed780(g_fGRGamma);
     for (i = 0; i < 256; i++)
     {
-        kRamp4.red[i] = (unsigned short)(GRApplyGamma((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
-        kRamp4.green[i] = (unsigned short)(GRApplyGamma((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
-        kRamp4.blue[i] = (unsigned short)(GRApplyGamma((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
+        kRamp4.red[i] = (unsigned short)(pow_004dd130((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
+        kRamp4.green[i] = (unsigned short)(pow_004dd130((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
+        kRamp4.blue[i] = (unsigned short)(pow_004dd130((float)(i / 255.0), g_fGRGamma) * 65535.0 + 0.5);
     }
     ((GRRenderer*)g_spGRRenderer)->GetD3DDevice()->SetGammaRamp(0, 1, &kRamp4);
 }

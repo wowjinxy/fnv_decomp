@@ -12,6 +12,8 @@
 #include "../../../include/SETTING_VALUE.h"
 #include "fnv_native_task_interface.h"
 #include "../../../include/FalloutMediaLock.h"
+#include "../../../include/FalloutMediaVolume.h"
+#include <cmath>
 
 // Shared, zero-initialized PC media storage. 0082FA30 writes the two
 // "NONE" markers on reset; neither path starts with that value at load.
@@ -191,15 +193,6 @@ unsigned int __fastcall Falloutaudiomedia_ProcessEntries_0082f7b0(FAMThread* pTh
 
 #include "fnv_setting_globals.h"
 
-extern double DAT_01073490;
-extern double g_d100;
-extern float DAT_0107cc20;
-extern double DAT_01032980;
-extern float const g_011c5aa8_arg1;
-
-float __cdecl log_0082ffd0(float);
-float __cdecl pow_004dd130(float, float);
-
 // Computes a volume from the media type's setting or BSAudio value, applies attenuation and dB clamping, then scales by the BSAudio factor and clamps the result.
 // @fnv 0x0082fec0
 // pdb: FalloutAudioMedia::MediaVolume | FalloutAudioMedia.obj | debug, call graph, medium
@@ -223,18 +216,19 @@ float __cdecl ComputeAttenuatedVolume(int aeMediaType, float attenuation)
         vol = BSAudio::QInstance()->GetMusicVolume_00ad7ab0();
     }
 
-    fVolumeDb = (float)(log_0082ffd0(vol) * DAT_01073490 + attenuation * g_d100);
+    // PC 0082FF08: scale in double, then round to a float before clamping.
+    fVolumeDb = static_cast<float>(log_0082ffd0(vol) * 2000.0 + attenuation * 100.0);
     if (fVolumeDb < -10000.0)
-        fVolumeDb = DAT_0107cc20;
-    else if (fVolumeDb > DAT_01012060)
+        fVolumeDb = -10000.0f;
+    else if (fVolumeDb > 0.0)
         fVolumeDb = 0.0f;
 
-    vol = pow_004dd130(10.0f, (float)(fVolumeDb / DAT_01073490));
+    vol = pow_004dd130(10.0f, static_cast<float>(fVolumeDb / 2000.0));
     vol = BSAudio::QInstance()->GetMasterVolume() * vol;
 
-    if (vol < DAT_01032980)
-        vol = g_011c5aa8_arg1;
-    else if (vol > g_d100)
+    if (vol < FalloutMediaVolume::Minimum)
+        vol = FalloutMediaVolume::Minimum;
+    else if (vol > 100.0)
         vol = 100.0f;
 
     return vol;
@@ -249,13 +243,11 @@ float log_0082ffd0(float _X)
     return Falloutaudiomedia_ForwardCall_0082fff0(_X);
 }
 
-double __cdecl FUN_00ecbc80(double);
-
 // @fnv 0x0082fff0
 // src: GUESS 0x0082fff0 (confidence: low)
 float __cdecl Falloutaudiomedia_ForwardCall_0082fff0(float value)
 {
-    return static_cast<float>(FUN_00ecbc80(value));
+    return static_cast<float>(std::log10(static_cast<double>(value)));
 }
 
 // If aiMusicType is non-null, plays it as music media using its random entry, FUN_00830050 and FUN_00830080 values.
@@ -435,8 +427,6 @@ void __cdecl FalloutAudioMedia_MediaAccessLeave()
 {
     g_011dd3d8.Leave();
 }
-
-float __cdecl ComputeAttenuatedVolume(int, float);
 
 // @fnv 0x008304f0
 // src: COMMUNITY 0x008304f0
@@ -873,7 +863,6 @@ struct GlobalObject_0096a2d0
 };
 
 void _FNV_Warning(char const*, ...);
-float __cdecl ComputeAttenuatedVolume(int, float);
 
 extern int DAT_011a163c;
 using ::DAT_011dcfa5;

@@ -2,6 +2,7 @@
 
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../include/BSShaderAccumulator.h"
+#include "../../../include/FnvPower.h"
 #include "../../../include/BSShaderManager.h"
 #include "../../../include/Sun.h"
 #include "../../../include/Setting.h"
@@ -498,7 +499,6 @@ struct Cell_S
     unsigned int GetDirectionalZ();
 };
 float __cdecl fabsf_00408860(float);
-float __cdecl pow_004dd130(float, float);
 bool TESWaterSystem_GetPlayerUnderwater();
 NiAVObject* __fastcall BSSceneGraph_GetCameraRoot(NiNode*);
 NiNode* Main_GetWorldSceneGraph();

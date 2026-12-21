@@ -2617,7 +2617,6 @@ struct SoundObj
 };
 extern const double DAT_010a3e68;
 extern const double DAT_010a3e60;
-double FUN_00ecbc80(double);
 struct AudioAttenuation
 {
     int unk00;

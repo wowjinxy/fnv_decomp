@@ -1,6 +1,7 @@
 // fallout_shared/magic/magicformulas.cpp: FlaggedData (10 functions)
 
 #include "magicformulas_packet.h"
+#include "../../../include/FnvPower.h"
 #include "../../../include/Setting.h"
 #include "../../../include/SettingT_GameSettingCollection_.h"
 // @fnv 0x0040e210
@@ -19,7 +20,6 @@ int FlaggedData::GetPlayerValue()
 }
 
 float __cdecl BSMAX_00404010(float, float);
-float __cdecl pow_004dd130(float, float);
 extern Setting originalRuntimeFloatSetting1116;
 extern Setting originalRuntimeFloatSetting1114;
 extern Setting originalRuntimeFloatSetting1209;

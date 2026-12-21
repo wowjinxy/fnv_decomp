@@ -1,4 +1,5 @@
 #include "../../include/NiTMapItem.h"
+extern "C" double __cdecl log10(double);
 #include "../../include/NiTListItem.h"
 
 // src/staging/blk_00ae0000_od_ob1_variant.cpp - flag-variant unit created 2026-10-24 by flag_proofs.py: contributor code for these functions matched byte for
@@ -2725,7 +2726,6 @@ struct SoundObj
 };
 extern const double DAT_010a3e68;
 extern const double DAT_010a3e60;
-double FUN_00ecbc80(double);
 struct AudioAttenuation
 {
     int unk00;
@@ -4076,7 +4076,6 @@ struct VolumeCurve
     float GetVolumeValue();
 };
 VolumeCurve* __stdcall BSAudioManager_QInstance_00ad9060(float, unsigned int);
-double __cdecl FUN_00ecbc80(double);
 struct VolumeBuffer
 {
     virtual int __stdcall slot0();
@@ -4236,7 +4235,7 @@ bool BSWin32GameSound::SetVolume_00aed660(float volume)
         if (!IsFlag10Set(0x200) && IsFlag10Set(0x10000) && !IsFlag08Set(0x1000))
             volume = 0.00001f;
         volume = volume < 9.999999747378752e-06 ? 0.00001f : volume;
-        attenuationTmp = (int)((float)FUN_00ecbc80(volume) * 2000.0);
+        attenuationTmp = static_cast<int>(static_cast<float>(::log10(static_cast<double>(volume))) * 2000.0);
         attenuationTmp -= attenuation18 + attenuation1c + attenuation20;
         if (FUN_00ae9cf0() || FUN_00ae9d10())
             attenuationTmp -= attenuation1e;

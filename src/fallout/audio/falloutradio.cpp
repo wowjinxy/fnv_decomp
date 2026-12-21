@@ -1,6 +1,7 @@
 // fallout/audio/falloutradio.cpp: FalloutRadio, RadioConvTask, FalloutAudioMedia, Interface and more (61 functions)
 
 #include "../../../include/BSStringT.h"
+#include "../../../include/FnvPower.h"
 
 #include "../../../include/BSSimpleList.h"
 #include "../../../include/IOManager.h"
@@ -1511,8 +1512,8 @@ bool FalloutRadio_TunePipboyToStation(RefView* apTargetStation, bool abForceStat
 }  // namespace fnv_00832240
 
 namespace RadioUpdate {
-extern const double DAT_01017a40, DAT_0101ffa0;
-extern const float DAT_010162c0, DAT_01016264;
+extern const double DAT_0101ffa0;
+extern const float DAT_010162c0;
 extern const char DAT_0107ce80[], DAT_0107ce44[], DAT_0107ce34[], DAT_0107ce2c[], DAT_0107ce20[], DAT_0101996c[];
 struct Station;
 struct Player;
@@ -1711,7 +1712,6 @@ struct Player
 };
 extern Player* DAT_011dea3c;
 void BSStringT_char_SPrintF(::BSStringT<char>*, const char*, ...);
-float powf_004dd150(float, float);
 unsigned int BSstrlen(const char*);
 int FUN_00ec7750(const char*, const char*);
 void Interface_ShowSubtitle(const char*, BSSoundHandle, NiPoint3, Player*, bool);
@@ -1727,7 +1727,7 @@ extern char DAT_011dd448[260];
 // pdb locals: fsignalVolumeModifier, bvolumeAlreadySet, alertSound, strtemp, pcurrentItem, bleadIn, iseek, bhasVoice, ivoiceTextLength, bsong, bvoiceSound, lipString, songFile
 void FalloutRadio_PipboyUpdate(bool abForceUpdate)
 {
-    float volume = DAT_011dd42c ? DAT_011dd42c->state.ActiveEffect_IsActive() / DAT_01017a40 : 0.0;
+    float volume = DAT_011dd42c ? DAT_011dd42c->state.ActiveEffect_IsActive() / 100.0 : 0.0;
     bool volumeSet = false;
     if (DAT_011dd42c && DAT_011dd42c->state.FUN_00833bc0())
     {
@@ -1752,7 +1752,7 @@ void FalloutRadio_PipboyUpdate(bool abForceUpdate)
             DAT_011dd638.Play(0);
         }
         DAT_011dd638.SetVolume(
-            powf_004dd150((100 - DAT_011dd42c->state.ActiveEffect_IsActive()) / DAT_01017a40, DAT_01016264));
+            powf_004dd150(static_cast<float>((100 - DAT_011dd42c->state.ActiveEffect_IsActive()) / 100.0), 0.75f));
     }
     else if (DAT_011dd42c && DAT_011dd42c->state.ActiveEffect_IsActive() == 100 && DAT_011dd638.IsValid())
     {
@@ -2752,7 +2752,6 @@ void __cdecl FUN_008304a0();
 void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
 void __cdecl FUN_008304c0();
 void __cdecl AdvanceConversation(RadioUpdateState*, int);
-float __cdecl powf_004dd150(float, float);
 unsigned int __cdecl BSstrlen(RadioUpdateObj*);
 void __cdecl FUN_00406d30(char*, unsigned int, const char*);
 void __cdecl FUN_00406d50(char*, unsigned int, const char*);

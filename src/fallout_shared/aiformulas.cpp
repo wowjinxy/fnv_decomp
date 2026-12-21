@@ -1,4 +1,5 @@
 #include "../../include/FnvFloatConstants.h"
+#include <cmath>
 // fallout_shared/aiformulas.cpp: AIFormulas (22 functions)
 
 #include "../../include/Actor.h"
@@ -13,8 +14,6 @@
 
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting326;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting314;
-float __cdecl floorf(float);
-float __cdecl ceilf(float);
 class AIFormulas
 {
   public:
@@ -414,7 +413,6 @@ extern SettingT_GameSettingCollection_ g_011cd310;
 extern SettingT_GameSettingCollection_ g_011cd8c0, g_011cd13c, g_011cd4c0;
 int BSMAX_00647b70(int, int);
 float BSMAX_00404010(float, float);
-double FUN_00ec9ac0(double, double);
 // @fnv 0x00642ed0
 // pdb: AiFormulas::GetActorDetectedTarget | AiFormulas.obj | debug, object-file run extension, low
 // pdb params: aiPercepA, aiSneakB, aiLineofSite, aiVisual, afDistance, aiLightLevelB, aiBlindess, abInvisibilityB, aiBootweightB, abMovingB, abSneakingB, abRunning, absleeping, abAlert, aiActionSound, aiTargetSize, bExterior, abInCombat, aiAmbushValue, afSoundSubtotal, afVisualSubtotal, afSkillSubtotal, iLevelA, iLevelB, iArmorB
@@ -501,7 +499,7 @@ int __cdecl ComputeDamageResult(int aiLevel, int aiBaseDamage, int a10, int aiDa
     maximum3 = abMaxHealth ? originalRuntimeFloatSetting101.Float()->f * originalRuntimeFloatSetting87.Float()->f
                            : originalRuntimeFloatSetting87.Float()->f;
     ratio2 = BSMAX_00404010((maximum3 - afCurrentHealth) / maximum3, 0.0f);
-    ratio2 = FUN_00ec9ac0(ratio2, originalRuntimeFloatSetting102.Float()->f);
+    ratio2 = static_cast<float>(std::pow(static_cast<double>(ratio2), static_cast<double>(originalRuntimeFloatSetting102.Float()->f)));
     adjusted = ratio2;
     if (!flagA && aiBonusType != 1)
         adjusted = ratio2 * originalRuntimeFloatSetting90.Float()->f;

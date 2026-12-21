@@ -3,6 +3,7 @@
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
 #include <climits>
+#include <cmath>
 #include <cstring>
 #include <stddef.h>
 
@@ -4198,9 +4199,6 @@ void SoundObj::BSWin32GameSound_SetMinMax(float maxDist, float minDist)
     }
 }
 
-extern const double DAT_010a3e68;
-extern const double DAT_010a3e60;
-double FUN_00ecbc80(double);
 struct AudioAttenuation
 {
     int unk00;
@@ -4345,13 +4343,19 @@ struct AudioAttenuation
 void AudioAttenuation::SetAttenuationValues(unsigned short ausFirst, unsigned short ausSecond, unsigned short ausThird,
                                             unsigned short ausFourth, unsigned short ausFifth)
 {
-    first = (unsigned short)(ausFirst ? (float)FUN_00ecbc80((float)(ausFirst / 100.0)) * DAT_010a3e68 : DAT_010a3e60);
-    second =
-        (unsigned short)(ausSecond ? (float)FUN_00ecbc80((float)(ausSecond / 100.0)) * DAT_010a3e68 : DAT_010a3e60);
-    third = (unsigned short)(ausThird ? (float)FUN_00ecbc80((float)(ausThird / 100.0)) * DAT_010a3e68 : DAT_010a3e60);
-    fourth =
-        (unsigned short)(ausFourth ? (float)FUN_00ecbc80((float)(ausFourth / 100.0)) * DAT_010a3e68 : DAT_010a3e60);
-    fifth = (unsigned short)(ausFifth ? (float)FUN_00ecbc80((float)(ausFifth / 100.0)) * DAT_010a3e68 : DAT_010a3e60);
+    // This path stores attenuation, not the signed volume sent to DirectSound.
+    const auto attenuation = [](unsigned short percent) -> short {
+        if (!percent)
+            return 5000;
+        const float ratio = static_cast<float>(percent / 100.0);
+        const float logarithm = static_cast<float>(std::log10(static_cast<double>(ratio)));
+        return static_cast<short>(static_cast<int>(logarithm * -2000.0));
+    };
+    first = attenuation(ausFirst);
+    second = attenuation(ausSecond);
+    third = attenuation(ausThird);
+    fourth = attenuation(ausFourth);
+    fifth = attenuation(ausFifth);
 }
 
 class CAF0290SoundBuffer

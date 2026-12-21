@@ -1,4 +1,5 @@
 #include "../../include/FnvFloatConstants.h"
+extern "C" double __cdecl pow(double, double);
 #include "../../include/MemoryManager.h"
 // LocalVec3: unit-local copy of the former shared stand-in Vec3. Same layout as NiPoint3; this unit defines inline bodies for both NiPoint3 and the stand-in in different forms (constructor/temporary, operand order), so one NiPoint3 cannot carry both.
 #include "../../include/NiPoint3.h"
@@ -9696,7 +9697,6 @@ inline float Lerp0c(float t, float a, float b)
     return a + (b - a) * t;
 }
 extern "C" double __cdecl FUN_00ec6cde(double);
-extern "C" double __cdecl FUN_00ec9ac0(double, double);
 // @fnv 0x00b0c8d0
 // src: XBOX_PDB 0x00b0c8d0
 // pdb: CSpeedTreeRT::GetTransitionValues | SpeedTreeRT.obj | retail, upstream name already matches, high
@@ -9739,12 +9739,12 @@ void __cdecl CSpeedTreeRT_GetTransitionValues(float fLodLevel, unsigned short us
                 f4 = 1.0f - (fB - fTransitionFactor) / (1.0f - fTransitionFactor);
                 f4 = f4 < 1.0 ? f4 : 1.0f;
                 *sHighLod = _us - 1;
-                f5 = (float)(double)(float)FUN_00ec9ac0((float)(1.0f - f4), fCurveExponent);
+                f5 = static_cast<float>(::pow(static_cast<double>(1.0f - f4), static_cast<double>(fCurveExponent)));
                 *fHighValue = Lerp0c(f5, fTargetAlphaValue, 255.0f);
                 fTmp = fB / (1.0f - fTransitionFactor);
                 fTmp = fTmp < 1.0 ? fTmp : 1.0f;
                 *sLowLod = _us;
-                f2c5 = (float)(double)(float)FUN_00ec9ac0((float)(1.0f - fTmp), fCurveExponent);
+                f2c5 = static_cast<float>(::pow(static_cast<double>(1.0f - fTmp), static_cast<double>(fCurveExponent)));
                 *fLowValue = Lerp0c(f2c5, fTargetAlphaValue, 255.0f);
             }
         }

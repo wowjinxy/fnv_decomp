@@ -1,4 +1,5 @@
 #include "../../include/FnvFloatConstants.h"
+#include "../../include/FnvPower.h"
 // fallout_shared/gameplayformulas.cpp
 // ActorValueUtility_gameplayformulas::ConvertActorValue (0x00648b50).
 
@@ -51,7 +52,6 @@ extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting869;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting870;
 
 double __cdecl fabsf_00408860(float);
-float __cdecl pow_004dd130(float, float);
 
 // @fnv 0x00647c00
 float __cdecl ComputeItemValue(float afItemValue, float afItemHealthPercent)

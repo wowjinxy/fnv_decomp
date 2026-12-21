@@ -10,6 +10,7 @@
 // src/speedtree/branch.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/speedtree/branch.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 #include "../../include/NiPoint3.h"
+extern "C" double __cdecl pow(double, double);
 #include "../../include/NiPoint3.h"
 #include "../../include/NiPoint3.h"
 
@@ -506,12 +507,11 @@ extern double __cdecl FUN_00eca060(double);
 extern double __cdecl FUN_00ec9f30(double);
 extern double __cdecl FUN_00eca190(double);
 extern const double DAT_010a4d90;
-extern double __cdecl FUN_00ec9ac0(double, double);
 extern double __cdecl fabs(double);
 extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 inline float BranchPower(float a, float b)
 {
-    return (float)(double)(float)FUN_00ec9ac0(a, b);
+    return static_cast<float>(::pow(static_cast<double>(a), static_cast<double>(b)));
 }
 inline float BranchAbsolute(float a)
 {
@@ -720,8 +720,6 @@ struct BranchConfigList
 extern BranchConfigList DAT_011f8c50;
 extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 extern const double DAT_010a4d90, DAT_01066808;
-extern double __cdecl FUN_00ec9ac0(double, double);
-extern double __cdecl fabs(double);
 extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 struct CIdvBranch;
 struct BranchChild
@@ -1853,7 +1851,6 @@ extern float runtimeInitializationFloat4161;
 double __cdecl FUN_00ec9f30(double);
 double __cdecl FUN_00ec6054(double);
 double __cdecl FUN_00ec6cde(double);
-double __cdecl FUN_00ec9ac0(double, double);
 extern float runtimeInitializationFloat2066;
 double __cdecl FUN_00eca060(double);
 inline double ringCos(float a)
@@ -1943,10 +1940,10 @@ struct RingModifier
             {
                 float fAngleWeight = 1.0f - fTimeSinceScaleStart / fImpulseRadiusSquared;
                 float fAngleExponent = fAngleFalloff;
-                fAngleWeight = (float)FUN_00ec9ac0(fAngleWeight, fAngleExponent);
+                fAngleWeight = static_cast<float>(::pow(static_cast<double>(fAngleWeight), static_cast<double>(fAngleExponent)));
                 float fTimeWeight = fRemaining / fDuration;
                 float fTimeExponent = fTimeFalloff;
-                fTimeWeight = (float)FUN_00ec9ac0(fTimeWeight, fTimeExponent);
+                fTimeWeight = static_cast<float>(::pow(static_cast<double>(fTimeWeight), static_cast<double>(fTimeExponent)));
                 fResult = fWaterLevelItem * fAngleWeight * fTimeWeight;
             }
         }
@@ -2807,7 +2804,6 @@ inline float difference(float a, float b)
 {
     return a - b;
 }
-extern "C" double __cdecl pow(double, double);
 extern float runtimeInitializationFloat4160;
 struct ParticleFalloff
 {

@@ -1,5 +1,6 @@
 #include "../../include/BSStringT.h"
 #include "../../include/FalloutAudioMediaState.h"
+#include "../../include/FalloutMediaVolume.h"
 #include "fnv_setting_globals.h"
 #include "fnv_native_task_interface.h"
 // Windows also exports LoadStringA. Keep the save-buffer method undecorated.
@@ -2908,10 +2909,6 @@ struct AudFilter : AudFilterBase, IAudUnk
 int __cdecl BSMAX_00647b70(int a, int b);
 void __cdecl AudPrint(const char* fmt, ...);
 int __cdecl AudStrStr(char* s, const char* sub);
-float __cdecl AudTargetVolume(int type, float value);
-float __cdecl AudToDecibel(float value);
-
-extern double DAT_01032980;
 extern void* DAT_011dd3b0;
 extern AudGuid DAT_0107cae8;
 extern AudGuid DAT_0107caf8;
@@ -3150,7 +3147,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         }
         FalloutAudioMedia_MediaAccessLeave();
 
-        target = (flags & 8) ? 0.0f : AudTargetVolume(curveType, targetParam3);
+        target = (flags & 8) ? 0.0f : ComputeAttenuatedVolume(curveType, targetParam3);
         if ((flags & 0x10) && now < fadeEnd2)
         {
             float fade = fadeTimeNow > 0 ? ((double)fadeEnd2 - (double)now) / (double)fadeTimeNow : 0.0;
@@ -3181,7 +3178,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         }
         if (audio3 != 0)
         {
-            audio3->put_Volume(volumeA < DAT_01032980 ? -10000 : (int)(AudToDecibel(volumeA) * 2000.0));
+            audio3->put_Volume(volumeA < FalloutMediaVolume::Minimum ? -10000 : static_cast<int>(log_0082ffd0(volumeA) * 2000.0));
         }
         if (startTime != 0)
         {
