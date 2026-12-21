@@ -79,8 +79,18 @@ main{max-width:1550px;margin:auto;padding:31px 3.2% 36px}
 .tick{position:absolute;font-size:11px;transform:translateY(-50%);color:var(--muted);left:-63px;right:0;display:flex;align-items:center;justify-content:space-between}
 .tick:after{content:"";width:calc(100% - 63px);border-top:1px dashed #e1e5e0}
 .chart i,.chart output{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#dc5a23;width:11px;height:11px;border:2px solid white}
-.chart output{border:0;font-size:12px;color:white;background:#222b27;width:max-content;height:auto;padding:7px 10px;border-radius:6px;transform:translate(-50%,-145%);pointer-events:none}
-.axis{margin-left:57px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.chart output{border:0;font-size:12px;color:white;background:#222b27;width:max-content;max-width:100%;height:auto;padding:7px 10px;border-radius:6px;white-space:pre-line;transform:translate(var(--shift),calc(-100% - 9px));pointer-events:none}
+.axis{margin-left:63px;position:relative;container-type:inline-size;min-height:3em;font-size:11px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.axis span:first-child:not(:only-child){transform:none;text-align:left}
+.axis span:last-child:not(:only-child){transform:translateX(-100%);text-align:right}
+@container (max-width:570px){
+ .axis span:nth-child(even):not(:last-child){display:none}
+}
+@container (max-width:320px){
+ .axis span:not(:first-child):not(:last-child){display:none}
+ .axis span:nth-child(4):nth-last-child(4){display:block}
+}
 .stages div{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;padding:9px 0}
 .stages b{font-size:12px;margin-left:auto;color:#606b64;font-weight:500}
 .stages h2{margin-bottom:10px}
@@ -182,7 +192,6 @@ dialog .primary{margin-top:13px;width:100%}
  .panel{padding:15px}
  .chart{height:145px}
  .chart output{font-size:10px}
- .axis span:nth-child(even):not(:last-child){display:none}
  .between{flex-wrap:wrap}
  .tabs button{padding:6px 8px;font-size:11px}
  #refresh{font-size:0;gap:0}
