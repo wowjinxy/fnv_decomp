@@ -69,7 +69,6 @@ class RefX : public TESObjectREFR
 
     void* BGSSaveFormBuffer_GetForm();
     bool TESObjectREFR_GetVisibleDistant();
-    bool FUN_00440da0();  // GetDisabled
     class RefExtra* BSFile_GetDevice();
     TESObjectCELL* FUN_008d6f30();  // GetParentCell
     bool TESObjectREFR_HasScript();
@@ -169,7 +168,7 @@ void TESObjectCELL::AddReference(RefX* apRef, bool abOnTop)
 {
     if (!apRef || !apRef->BGSSaveFormBuffer_GetForm())
         return;
-    if (apRef->TESObjectREFR_GetVisibleDistant() && !apRef->FUN_00440da0())
+    if (apRef->TESObjectREFR_GetVisibleDistant() && !apRef->GetDisabled())
         (*reinterpret_cast<unsigned short*>(formData + 0x84))++;
     if (FUN_005516c0())
     {
@@ -195,12 +194,12 @@ void TESObjectCELL::AddReference(RefX* apRef, bool abOnTop)
         DAT_011c95c8->AddReference_00526f20((BGSPerkEntry*)apRef);
     if ((*reinterpret_cast<void**>(formData + 0xA0)))
     {
-        if ((!apRef->IsActor() || apRef->FUN_00440da0()) && apRef->TESObjectREFR_HasScript())
+        if ((!apRef->IsActor() || apRef->GetDisabled()) && apRef->TESObjectREFR_HasScript())
             static_cast<CellReferenceAccess*>(this)->TESObjectCELL_AddScriptedRef(apRef);
         if (apRef->TESObjectREFR_IsActivatingChildren())
             AddActivatingRef(apRef);
     }
-    if (!apRef->FUN_00440da0() && apRef->GetNiNode())
+    if (!apRef->GetDisabled() && apRef->GetNiNode())
     {
         MobileObject* pkMobile = dynamic_cast<MobileObject*>(static_cast<TESObjectREFR*>(apRef));
         if (!pkMobile)
@@ -275,7 +274,6 @@ class ReferenceList
 ReferenceList* __fastcall GetRefList_009604f0(TESObjectCELL* cell);
 TESBoundObject* __fastcall BGSSaveFormBuffer_GetForm(TESObjectREFR* reference);
 bool __fastcall FUN_00440d80(const TESObjectREFR* reference);
-bool __fastcall FUN_00440da0(TESObjectREFR* reference);
 bool __fastcall FUN_00477ba0(TESObjectREFR* reference);
 void* __fastcall FUN_00568e50(TESObjectREFR* reference);
 void __fastcall TESObjectCELL_CellRefLockLeave(TESObjectCELL* cell);
@@ -314,7 +312,7 @@ TESObjectREFR* __cdecl TESObjectCELL_PickRandomTeleportDoorInSpace(TESForm* apDo
         while (cursor4 && !cursor4->IsEmpty())
         {
             TESObjectREFR* reference = cursor4->GetItem();
-            if (BGSSaveFormBuffer_GetForm(reference)->GetFormType() == 28 && !FUN_00440d80(reference) && !FUN_00440da0(reference) &&
+            if (BGSSaveFormBuffer_GetForm(reference)->GetFormType() == 28 && !FUN_00440d80(reference) && !reference->GetDisabled() &&
                 !FUN_00477ba0(reference))
             {
                 TESObjectDOOR* door = dynamic_cast<TESObjectDOOR*>(BGSSaveFormBuffer_GetForm(reference));
@@ -390,10 +388,10 @@ void TESObjectCELL::SaveGameTest()
             if (changes)
                 changes->InventoryChanges_RemoveAllItems(reference, g_thePlayer, false, false, true, false, -1, 0);
             // Actor.h still declares slot 0x460 without its reference and float parameters.
-            if (actor && !actor->FUN_00440da0() && !actor->FUN_00440d80())
+            if (actor && !actor->GetDisabled() && !actor->FUN_00440d80())
                 reinterpret_cast<void (__thiscall*)(Actor*, TESObjectREFR*, float)>(
                     (*reinterpret_cast<void***>(actor))[0x118])(actor, g_thePlayer, 10.0f);
-            if (actor && !actor->GetEssential() && !actor->FUN_00440da0() && !actor->FUN_00440d80() &&
+            if (actor && !actor->GetEssential() && !actor->GetDisabled() && !actor->FUN_00440d80() &&
                 !actor->HasHealth(false))
             {
                 actor->Alert(reinterpret_cast<PlayerCharacter*>(g_thePlayer), 0, 0, 0, 0, 0, 1, 0);
@@ -432,7 +430,7 @@ void Cell3DReferenceAccess::TESObjectCELL_SetLowestProcessToMiddleLow(bool abFla
         {
             MobileObject* mobile = dynamic_cast<MobileObject*>(position->FUN_006815c0());
             position = position->FUN_00726070();
-            if (mobile && !mobile->FUN_00440da0() && mobile->FUN_008d8520() && mobile->FUN_00931850() == 3)
+            if (mobile && !mobile->GetDisabled() && mobile->FUN_008d8520() && mobile->FUN_00931850() == 3)
                 g_011e0e80.FUN_0096e870(mobile);
         }
         CellRefLockLeave();

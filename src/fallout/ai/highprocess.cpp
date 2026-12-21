@@ -10875,7 +10875,7 @@ void HighProcess::UpdateDialogue(Actor* apActor, TopicX* apTopic, TESObjectREFR*
             pDialogTarget = (MobileObject*)pTargetB0;
             if (m_pSayToDialogueTopic)
             {
-                if (pTargetB0 && !pTargetB0->FUN_00440da0())
+                if (pTargetB0 && !pTargetB0->GetDisabled())
                 {
                     ((MobileObject*)pTargetB0)->FUN_008d8520()->SetActorTargetReference(apActor);
                 }
@@ -11021,7 +11021,7 @@ void HighProcess::UpdateDialogue(Actor* apActor, TopicX* apTopic, TESObjectREFR*
             }
             if (m_pSayToDialogueTopic)
             {
-                if (pTargetB0 && !pTargetB0->FUN_00440da0())
+                if (pTargetB0 && !pTargetB0->GetDisabled())
                 {
                     ((MobileObject*)pTargetB0)->FUN_008d8520()->SetActorTargetReference(apActor);
                 }
@@ -11222,7 +11222,7 @@ void HighProcess::UpdateDialogue(Actor* apActor, TopicX* apTopic, TESObjectREFR*
                 apTopic = reinterpret_cast<TopicX*>(m_pSayToDialogueTopic->GetAudioBackendData());
                 if (m_pSayToDialogueTopic)
                 {
-                    if (pTargetB0 && !pTargetB0->FUN_00440da0())
+                    if (pTargetB0 && !pTargetB0->GetDisabled())
                     {
                         ((MobileObject*)pTargetB0)->FUN_008d8520()->SetActorTargetReference(apActor);
                     }
@@ -11822,7 +11822,7 @@ NiPoint3 HighProcess::GetActorNodePosition(Actor* pvArgA, DetectionListType pvAr
 int HighProcess::GetActorReferenceState(Actor* a1, TESObjectREFR* a2)
 {
     int result = 0x32;
-    if (a1->IsCharacter() && a2 == 0 && pTarget != 0 && pTarget->IsActor() && !pTarget->FUN_00440da0())
+    if (a1->IsCharacter() && a2 == 0 && pTarget != 0 && pTarget->IsActor() && !pTarget->GetDisabled())
     {
         result = a1->Unk_D1(pTarget, 0);
     }
@@ -14005,7 +14005,7 @@ bool __cdecl Script_SetActionFlag(Actor* apForm, FUN_005ac750_extra* apExtra, un
 void Actor::DoDeathStuff()
 {
     FUN_00491040_anim* pCurrentAnimation = (FUN_00491040_anim*)(((TESObjectREFR*)this)->GetAnimData());
-    if (pCurrentAnimation && pCurrentAnimation->Animation_GetCurrentSequence(0) && !FUN_00440da0())
+    if (pCurrentAnimation && pCurrentAnimation->Animation_GetCurrentSequence(0) && !GetDisabled())
         return;
     if (*DAT_011e0888.FUN_00408d60() && GetEssential())
         return;
@@ -15377,11 +15377,11 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
     if (cell10)
     {
         float reachDistance12 = 3.4028234663852886e38f;
-        if (target53 && !target53->HasHealth(false) && !target53->FUN_00440da0())
+        if (target53 && !target53->HasHealth(false) && !target53->GetDisabled())
             reachDistance12 = actor->TESObjectREFR_GetDistanceFromReference(target53, 0, 0);
         Actor* ref12 = package38->FUN_005e3fc0();
         Actor* creature8 = ref12 && ref12->IsActor() ? ref12 : 0;
-        if ((ref12 && (ref12->HasHealth(false) || ref12->FUN_00440da0())) ||
+        if ((ref12 && (ref12->HasHealth(false) || ref12->GetDisabled())) ||
             (creature8 && (creature8->Actor_IsInCombat() || !creature8->Actor_CanMove())))
         {
             ref12 = 0;
@@ -15749,7 +15749,7 @@ void HighProcess::ProcessAccompany(Actor* apActor)
     NiPoint3 aY = ((LowProcess*)proc)->GetActorTargetPosition(otherPos4, 1);
     int aJ = (int)((LowProcess*)proc)->GetTargetCell(otherPos4);
     int flagVal5 = (int)((LowProcess*)proc)->GetTargetWorldSpace(otherPos4);
-    if (((TESObjectREFR*)otherPos4)->HasHealth(0) || otherPos4->FUN_00440da0())
+    if (((TESObjectREFR*)otherPos4)->HasHealth(0) || otherPos4->GetDisabled())
     {
         ((HighProcess*)this)->SetProcessTarget(apActor, 1);
         if (!apActor->IsPathingComplete())
@@ -17356,7 +17356,7 @@ void HighProcess::ProcessAcquire(Actor* apActor)
     Procedure17* a = (Procedure17*)(p->GetTarget());
     if (!((LowProcess*)this)->vfn_80c(apActor, h))
     {
-        if (!pTarget || pTarget->FUN_00440d80() || pTarget->FUN_00440da0() || !pAcquireObject)
+        if (!pTarget || pTarget->FUN_00440d80() || pTarget->GetDisabled() || !pAcquireObject)
             ((LowProcess*)this)->FindPackageTarget(apActor);
     }
     else
@@ -17429,7 +17429,7 @@ void HighProcess::ProcessAcquire(Actor* apActor)
         }
         else
         {
-            if (!pTarget || pTarget->FUN_00440d80() || pTarget->FUN_00440da0())
+            if (!pTarget || pTarget->FUN_00440d80() || pTarget->GetDisabled())
                 ((LowProcess*)this)->FindPackageTarget(apActor);
             if (p->FUN_0041ca90() == 8 || p->FUN_0041ca90() == 16)
             {
@@ -18956,7 +18956,7 @@ bool HighProcess::CanPerformActorAction(Actor* apActor, float afTimeDelta)
         pPackage->AssignTargetReference(((Actor*)pTarget), true);
         return false;
     }
-    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->FUN_00440da0())
+    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->GetDisabled())
     {
         if (((Actor*)pTarget)->FUN_00440d80())
             pPackage->AssignTargetReference(((Actor*)pTarget), true);
@@ -19349,7 +19349,7 @@ void HighProcess::Update_008f4020(Actor* ref, float time)
                         else
                             again11 = false;
                     }
-                    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->FUN_00440da0())
+                    else if (((Actor*)pTarget)->FUN_00440d80() || ((Actor*)pTarget)->GetDisabled())
                     {
                         if (((Actor*)pTarget)->FUN_00440d80())
                             package14->AssignTargetReference(((Actor*)pTarget), 1);
@@ -24134,7 +24134,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
         vLocal40 = (xLocal22 == 0 || 3 == xLocal22);
         if (v90Local13 && vLocal40)
         {
-            if (pTarget == 0 || pTarget->FUN_00440da0())
+            if (pTarget == 0 || pTarget->GetDisabled())
             {
                 ((HighProcess*)this)->SetProcessTarget(apRefr, 1);
                 return;
@@ -25691,7 +25691,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
         if (abInterateindex)
             ((HighProcess*)this)->SetProcessTarget(apActor, 1);
     }
-    else if (pTarget->FUN_00440d80() || pTarget->FUN_00440da0())
+    else if (pTarget->FUN_00440d80() || pTarget->GetDisabled())
     {
         if (pTarget->FUN_00440d80())
             pPackage->AssignTargetReference(pTarget, 1);
@@ -26368,7 +26368,7 @@ void HighProcess::ProcessAmbushWait(Actor* apActor)
     }
     if (pProcessVal->GetData())
     {
-        if (!pTarget || pTarget->FUN_00440da0())
+        if (!pTarget || pTarget->GetDisabled())
         {
             if (fEvaluateAcquireTimer <= PackageApproach::DAT_01012060)
             {
@@ -26585,7 +26585,7 @@ void HighProcess::Update(MobileObject* aArg)
             return;
         if (!((Actor*)aArg)->MobileObject_IsTalkingActivator())
         {
-            if (!((TESObjectREFR*)aArg)->GetNiNode() || ((Actor*)aArg)->FUN_00440d80() || ((Actor*)aArg)->FUN_00440da0())
+            if (!((TESObjectREFR*)aArg)->GetNiNode() || ((Actor*)aArg)->FUN_00440d80() || ((Actor*)aArg)->GetDisabled())
                 return;
         }
         pTarget3 = ((Actor*)aArg)->GetParentCell();
@@ -27168,7 +27168,7 @@ void HighProcess::Update(MobileObject* aArg)
                                 }
                                 else
                                 {
-                                    if (pTarget->FUN_00440d80() || pTarget->FUN_00440da0())
+                                    if (pTarget->FUN_00440d80() || pTarget->GetDisabled())
                                     {
                                         if (pTarget->FUN_00440d80())
                                             after7e->AssignTargetReference(pTarget, 1);
@@ -28345,7 +28345,6 @@ namespace fnv_008e3140 {
 struct ProcessEatPackageView;
 struct ProcessEatRefView : TESObjectREFR
 {
-    bool FUN_00440da0();
     ExtraDataList* BSFile_GetDevice();
     TESForm* TESObjectREFR_GetOwner();
     bool TESObjectREFR_HasFreeMarker(bool);
@@ -28648,7 +28647,7 @@ void ProcessEatProcess008e3140::HighProcess_ProcessEat(Actor* apActor, TESObject
         ((LowProcess*)this)->ProcessAcquire(apActor);
         return;
     }
-    if (!pTarget || pTarget->IsDeleted() || ((ProcessEatRefView*)pTarget)->FUN_00440da0())
+    if (!pTarget || pTarget->IsDeleted() || pTarget->GetDisabled())
     {
         if (!((ProcessEatListView*)&ObjectList)->FUN_008256d0())
         {

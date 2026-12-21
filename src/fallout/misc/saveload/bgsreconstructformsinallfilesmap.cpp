@@ -2484,7 +2484,6 @@ struct NavFormView : TESForm
 {
     int FUN_00401170();
     NavInfoView* GetNavMeshInfo_0068efb0();
-    bool FUN_00440da0();
 };
 struct ReconstructionWorker
 {
@@ -2502,7 +2501,7 @@ void ReconstructionWorker::ReconstructForm(ReconstructDataView* data)
         auto* sceneNode = reference->GetNiNode();
         if (sceneNode && sceneNode->GetLocalScale() != reference->TESObjectREFR_GetScale_00567400())
             reference->TESObjectREFR_SetScale(reference->FUN_00598040());
-        if (data->FUN_00461580(8) && reinterpret_cast<ObjectBaseView*>(reference->BGSSaveFormBuffer_GetForm())->TESForm_GetHasSpokenFlag() && reference->FUN_00440da0())
+        if (data->FUN_00461580(8) && reinterpret_cast<ObjectBaseView*>(reference->BGSSaveFormBuffer_GetForm())->TESForm_GetHasSpokenFlag() && reference->GetDisabled())
         {
             WorldSpaceView* world = reinterpret_cast<WorldSpaceView*>(reference->TESObjectREFR_GetWorldSpace());
             if (world)
@@ -2555,7 +2554,7 @@ void ReconstructionWorker::ReconstructForm(ReconstructDataView* data)
     {
         NavFormView* pNavForm = (NavFormView*)data->pForm;
         if (pNavForm->GetNavMeshInfo_0068efb0())
-            pNavForm->GetNavMeshInfo_0068efb0()->FUN_00693ef0(pNavForm->FUN_00440da0());
+            pNavForm->GetNavMeshInfo_0068efb0()->FUN_00693ef0(pNavForm->GetDisabled());
     }
 }
 }  // namespace fnv_00843c90

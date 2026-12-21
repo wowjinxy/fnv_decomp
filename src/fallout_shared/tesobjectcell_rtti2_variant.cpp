@@ -130,7 +130,7 @@ void SceneB54::TESObjectCELL_AttachModels(bool abSetupMopp)
                     Script_SetActionFlag(pRef, pRef->BSFile_GetDevice(), 0x1000);
                 }
                 bool bDisabled4 = false;
-                bDisabled4 = pRef->FUN_00440da0();
+                bDisabled4 = pRef->GetDisabled();
                 if (!bDisabled4 && !pRef->FUN_00440d80())
                 {
                     if (pRef->IsActor() && (!DAT_011de45c->FUN_0047c850() || DAT_011de45c->FUN_0047c850()))

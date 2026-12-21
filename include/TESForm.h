@@ -122,7 +122,6 @@ class TESForm : public BaseFormComponent
     int GetFormEditorIDLength();
     void TESForm_ClearDataAllComponents();
     bool GetMaster();
-    bool FUN_00440da0();
     TESFile* GetFile(int aiIndex);
     BSSimpleList<TESFile*>* GetSourceFiles();
     bool IsDeleted() const;
@@ -144,7 +143,6 @@ class TESForm : public BaseFormComponent
     void LoadRecordHeader(TESFile* apFile);
     static void RemapFormIDForFile(unsigned int& formID, TESFile* file);
     unsigned int GetFormID() const;
-    bool GetDisabled();
     bool IsInCombat();
     ENUM_FORM_ID GetFormType() const;
     int GetFormType();

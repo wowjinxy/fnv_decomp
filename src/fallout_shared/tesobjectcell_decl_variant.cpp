@@ -41,12 +41,12 @@ void TESObjectCELL::QueueReferences(bool abHighPriorityOnly)
         {
             if (!reference->GetNiNode() || reference->TESObjectREFR_HasTemp3D())
             {
-                if (!reference->FUN_00440da0() && !reference->IsDeleted() && (!abHighPriorityOnly || reference->TESObjectREFR_Is3DHighPriority()))
+                if (!reference->GetDisabled() && !reference->IsDeleted() && (!abHighPriorityOnly || reference->TESObjectREFR_Is3DHighPriority()))
                     g_pModelLoader->ModelLoader_QueueReference(reference, list, 1);
             }
             else
             {
-                if (reference->FUN_00440da0() || reference->IsDeleted())
+                if (reference->GetDisabled() || reference->IsDeleted())
                     reference->Set3D(0, true);
             }
         }
@@ -60,12 +60,12 @@ void TESObjectCELL::QueueReferences(bool abHighPriorityOnly)
         {
             if (!other->GetNiNode() || other->TESObjectREFR_HasTemp3D())
             {
-                if (!other->FUN_00440da0() && !other->IsDeleted() && (!abHighPriorityOnly || other->TESObjectREFR_Is3DHighPriority()))
+                if (!other->GetDisabled() && !other->IsDeleted() && (!abHighPriorityOnly || other->TESObjectREFR_Is3DHighPriority()))
                     g_pModelLoader->ModelLoader_QueueReference(other, list, 1);
             }
             else
             {
-                if (other->FUN_00440da0() || other->IsDeleted())
+                if (other->GetDisabled() || other->IsDeleted())
                     other->Set3D(0, false);
             }
         }

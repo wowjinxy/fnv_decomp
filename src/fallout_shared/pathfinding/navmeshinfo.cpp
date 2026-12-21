@@ -686,7 +686,7 @@ void NavInfo::NavMeshInfo_CreateFromNavMesh(MeshSource* apNavMesh)
         delete bounds;
         bounds = 0;
     }
-    if (reinterpret_cast<TESForm*>(apNavMesh)->FUN_00440da0())
+    if (reinterpret_cast<TESForm*>(apNavMesh)->GetDisabled())
         FUN_00693ef0(true);
     {
         unsigned int count = apNavMesh->NavMesh_GetTriangleCount();

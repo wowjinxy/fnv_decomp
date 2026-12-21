@@ -77,7 +77,7 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
     if (!station)
         station = CreateRadioStationState(apTargetStation, false);
     a = apTopic ? apTopic : GetTopicSubTypeName(7, 0);
-    if (!station || station->form->FUN_00440da0())
+    if (!station || station->form->GetDisabled())
         return;
     bool f = station->station.IsFlag20Set();
     g_011dd5e8.BSCriticalSection_Enter("FalloutRadio::StartRadioConversation");

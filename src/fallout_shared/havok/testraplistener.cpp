@@ -1485,7 +1485,7 @@ bool Subject62::ProcessCollisionPairs(int arg)
 {
     bool world = false;
     TESObjectREFR* owner = _ref_0084e3a0();
-    if (!owner || owner->FUN_00440da0() || owner->FUN_00440d80() || !owner->GetNiNode())
+    if (!owner || owner->GetDisabled() || owner->FUN_00440d80() || !owner->GetNiNode())
         return world;
     Broad62* pending = FUN_0044ddc0();
     CollisionObject62* kind = pending->hkpCollidable_getOwner();

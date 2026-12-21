@@ -2530,7 +2530,7 @@ void CombatController::Update_0097da50()
     }
     UpdateCurrentWeapon();
     Actor* actor = reinterpret_cast<Actor*>(CombatController_GetTarget());
-    if (actor && ((actor->HasHealth(false) && !actor->GetIsDying()) || actor->FUN_00440da0() || actor->FUN_00440d80()))
+    if (actor && ((actor->HasHealth(false) && !actor->GetIsDying()) || actor->GetDisabled() || actor->FUN_00440d80()))
     {
         actor2->Unk_10D(actor);
         return;

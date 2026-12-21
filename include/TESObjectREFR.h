@@ -237,7 +237,6 @@ public:
     bool TESObjectREFR_GetRefPersists_005653d0();
     BGSAcousticSpace* GetAcousticSpace();
     static TESObjectREFR* GetReferenceFromNiAVObject(void* p);
-    bool FUN_00440da0();
     bool FUN_00440d80();
     TESBoundObject* GetBase();
     bool IsDeleted();

@@ -5039,7 +5039,7 @@ void SaveFormatter::TESSaveLoadGame_BuildChangesString(char* apString, SaveForm*
                 {
                     if (refr)
                     {
-                        if (refr->FUN_00440da0())
+                        if (refr->GetDisabled())
                         {
                             BSsprintf(text, 50, "Disabled(%i)", form ? form->GetSaveSize(0x0) - baseSize : 0);
                         }

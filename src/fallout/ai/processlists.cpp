@@ -10873,7 +10873,6 @@ struct DetectionActor : public MobileObject
     virtual void Unk_CF();
     virtual void Unk_D0();
     virtual int FUN_D1(PlayerCharacter*, bool);
-    bool FUN_00440da0();
     BaseProcess* FUN_008d8520();
     bool Actor_IsInCombatWithActor(PlayerCharacter*);
     bool IsHostileTo(PlayerCharacter*, bool, unsigned int*, bool);
@@ -10912,7 +10911,7 @@ bool DetectionList::ProcessLists_AreHostilActorsNear(bool abInterior)
             current = actor;
         }
         if (current && current != reinterpret_cast<DetectionActor*>(pPlayer) && !current->HasHealth(false) &&
-            !current->FUN_00440da0())
+            !current->GetDisabled())
         {
             if (current->FUN_008d8520() && current->FUN_008d8520()->GetCurrentTalkTarget())
             {
@@ -11471,7 +11470,7 @@ List970* C970::ProcessLists_SendCrimetoHighList(Input970* apCrime)
 {
     List970* result9 = 0;
     Actor* actor = apCrime->GetHavokWorldObjectCountInSceneGraph_0084e3a0();
-    if (actor && (actor->FUN_00440da0() || actor->FUN_00440d80() || actor->HasHealth(1)))
+    if (actor && (actor->GetDisabled() || actor->FUN_00440d80() || actor->HasHealth(1)))
         return 0;
     int count4 = 0;
     if (actor)
@@ -11494,7 +11493,7 @@ List970* C970::ProcessLists_SendCrimetoHighList(Input970* apCrime)
             other5 = entry3;
         bool flag;
         if (other5 && !(unsigned char)other5->Actor_IsUnConscious() && !other5->GetIsParalyzed() && other5 != actor &&
-            !other5->HasHealth(0) && !other5->FUN_00440da0())
+            !other5->HasHealth(0) && !other5->GetDisabled())
         {
             if (other5->CalculateDetectionLevel(0, actor, &flag, false, 0, false, 0) > 0)
             {
