@@ -16112,7 +16112,6 @@ struct FurnitureActorAccess : Actor
 {
     InventoryLookup* Actor_GetBestFoodItem();
     void Actor_Eat(void*);
-    unsigned int GetVtbl20Result();
     void SetWalkRunFlagDirty();
     void ForwardToVtSlot(unsigned int);
 };
@@ -16193,7 +16192,7 @@ void FurnitureProcess::MiddleHighProcess_ProcessEat(FurnitureActorAccess* apActo
         RefListChairBed.RemoveAll();
     }
     StartIdleAnimation(apActor, 0, ::_AnimationIdlePlayType::AUTO, true, false, true);
-    if (apActor->GetVtbl20Result() & 0x400)
+    if (apActor->GetActorStateFlags() & 0x400)
     {
         apActor->SetWalkRunFlagDirty();
         apActor->ForwardToVtSlot(0x400);

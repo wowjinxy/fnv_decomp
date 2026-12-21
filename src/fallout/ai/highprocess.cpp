@@ -28364,7 +28364,6 @@ struct ProcessEatRefView : TESObjectREFR
     ExtraDataList* BSFile_GetDevice();
     TESForm* TESObjectREFR_GetOwner();
     bool TESObjectREFR_HasFreeMarker(bool);
-    unsigned int GetVtbl20Result();
     void ForwardToVtSlot(unsigned int);
     void Actor_Eat(TESBoundObject*, ExtraDataList*, bool);
     void Actor_QueueEquipObject(TESBoundObject*, int, ExtraDataList*, bool, bool, bool);
@@ -28652,7 +28651,7 @@ void ProcessEatProcess008e3140::HighProcess_ProcessEat(Actor* apActor, TESObject
             ((ProcessEatListView*)&RefListChairBed)->FUN_00470470();
             this->SetRadiationRate(0.0f);
         }
-        if (((ProcessEatRefView*)apActor)->GetVtbl20Result() & 0x400)
+        if (apActor->GetActorStateFlags() & 0x400)
         {
             apActor->SetWalkRunFlagDirty();
             ((ProcessEatRefView*)apActor)->ForwardToVtSlot(0x400);

@@ -5906,7 +5906,6 @@ struct AvoidActor
     bool IsMoving_004938e0();
     bool DispatchToReceiver();
     bool Actor_GetCurrentPathfindingGoal_008b3860(AvoidLocation*);
-    unsigned int GetVtbl20Result();
     bool FUN_008bc7d0(AvoidActor*);
     const AvoidPoint* GetCachedMoveDelta();
 };
@@ -6024,7 +6023,8 @@ int AvoidHandler::UpdateAvoidance(float afDeltaT)
     bool includesPlayer = false;
     for (unsigned int i = 0; i < contacts.GetSize(); ++i)
     {
-        AvoidActor* obstacle = (AvoidActor*)contacts.GetElement(i).pActor;
+        Actor* obstacleActor = contacts.GetElement(i).pActor;
+        AvoidActor* obstacle = reinterpret_cast<AvoidActor*>(obstacleActor);
         float weight = contacts.GetElement(i).fValue;
         if (obstacle == g_thePlayer)
         {
@@ -6065,7 +6065,7 @@ int AvoidHandler::UpdateAvoidance(float afDeltaT)
                 detectionValue += weight * afDeltaT;
                 if (moveMode & 0x200)
                 {
-                    if (obstacle->GetVtbl20Result() & 0x200)
+                    if (obstacleActor->GetActorStateFlags() & 0x200)
                         blocked = true;
                     else
                         nearbyActors.Add((Actor* const&)obstacle);

@@ -72784,7 +72784,6 @@ struct CalcActor
     float cached17C;
     float cached180;
     float cached184;
-    int GetMoveFlags();
     bool MovingCheck();
     bool Sneaking();
     bool Running();
@@ -72826,7 +72825,7 @@ float CalcActor::Actor_GetGunSkill(int aeType)
     bool moving = false;
     if (3 != aeType)
     {
-        int flags2 = GetMoveFlags();
+        int flags2 = reinterpret_cast<::Actor*>(this)->GetActorStateFlags();
         s = (bool)(flags2 & 0x100);
         moving = (flags2 & 15) ? MovingCheck() : false;
     }
@@ -81378,7 +81377,6 @@ struct EventActor
     EventProcess* Process();
     void Action400();
     void Action8000();
-    unsigned short ByteAndFlagState();
     void Equip(EventWeapon*, int, int, bool, bool, bool);
     bool ActionA();
     bool ActionB();
@@ -81492,7 +81490,7 @@ void EventActor::Actor_HandlePostAnimationActions()
         EventAnimGroup* animGroup3 = sequence12->Group();
         int groupType32 = animGroup3->Type();
         int action4 = eventActions[groupType32].action;
-        unsigned short move4 = ByteAndFlagState();
+        unsigned short move4 = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
         int movement14 = 0;
         int weaponMode13 = 0;
         if (move4 & 0x800)
@@ -93720,7 +93718,6 @@ struct PickActor
     PickAnimation* FUN_00950a60(bool);
     void* GetBiped(bool);
     bool Actor_GetWantWeaponDrawn();
-    unsigned int GetVtbl20Result();
     void Actor_SetAnimAction(int, PickSequence*);
     bool Actor_IsAttacking();
     bool Actor_IsInCombat();
@@ -93903,7 +93900,7 @@ void PickActor::Actor_PickAnimations(float afMoveScale, float afTurnScale)
     biped35 = GetBipedAnimation();
     weaponEntry2 = process->GetWeaponEntry();
     weapon50 = weaponEntry2 ? weaponEntry2->FUN_0044ddc0() : 0;
-    moveFlags4 = (unsigned short)GetVtbl20Result();
+    moveFlags4 = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
     action40 = process->GetAction();
     specialAction34 = process->GetSpecialAction();
     idle30 = process->GetIdle();
@@ -100053,7 +100050,6 @@ struct AnimOwner
     int unk60;
     int unk64;
     AnimActor* actor;
-    unsigned int Flags();
     bool TestA();
     bool TestB();
     bool TestC();
@@ -100077,7 +100073,7 @@ unsigned short AnimOwner::Actor_GetAnimGroup(int aeGroup, Equipped* apWeaponItem
         anim7 = slot121();
     if (!anim7)
         return 255;
-    unsigned short flags = (unsigned short)Flags();
+    unsigned short flags = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
     int movement4 = 0;
     int weapon = 0;
     Equipped* equipped;
@@ -103993,7 +103989,6 @@ class MatchActor : public Actor
     Animation* Actor_GetAnimation();
     bool FUN_008b3bb0();
     bool Actor_IsInCombat();
-    unsigned int GetVtbl20Result();
     int Actor_GetDetectionLevelAgainstActor(int, Actor*, bool*, bool, int, int, int);
     bool Actor_ShouldRotateToTrack(RefView* pRef);
 };
@@ -104106,11 +104101,11 @@ bool MatchActor::Actor_ShouldRotateToTrack(RefView* pRef)
         }
         case 0:
         case 2:
-            if (pCurrentProcess && (GetVtbl20Result() & 15))
+            if (pCurrentProcess && (GetActorStateFlags() & 15))
                 return false;
             break;
         case 5: {
-            if (pCurrentProcess && (GetVtbl20Result() & 15))
+            if (pCurrentProcess && (GetActorStateFlags() & 15))
                 return false;
             Animation* active = ((RefVirtual*)this)->Anim();
             if (active && !((AnimView*)active)->Animation_SpecialIdleDonePlaying())
@@ -104118,7 +104113,7 @@ bool MatchActor::Actor_ShouldRotateToTrack(RefView* pRef)
             break;
         }
         case 12: {
-            if (pCurrentProcess && (GetVtbl20Result() & 15))
+            if (pCurrentProcess && (GetActorStateFlags() & 15))
                 return false;
             TopicView* topic = ((ProcHelper*)pCurrentProcess)->FUN_008d0430();
             TopicView* sequence = topic;
@@ -115665,7 +115660,6 @@ struct ActorMethods : Actor
     Actor* Actor_GetCurrentCombatTarget();
     float GetActorHeight() const;
     bool IsMoving_004938e0();
-    unsigned int GetVtbl20Result();
     int Actor_GetDetectionLevelAgainstActor(bool abRunFormula, ActorMethods* apActor, bool* abLineofSight, bool binCombat, bool abattacked, int abCombat,
                      bool* ap360LineOfSight);
 };
@@ -115813,7 +115807,7 @@ int ActorMethods::Actor_GetDetectionLevelAgainstActor(bool abRunFormula, ActorMe
                 indexX = 1;
             state6 = apActor->IsMoving_004938e0();
             object5 = false;
-            if (apActor->GetVtbl20Result() & 0x200)
+            if (apActor->GetActorStateFlags() & 0x200)
                 object5 = true;
             value8 = 0.0f;
             ApplyPerkModifiers(31, apActor, &value8);
@@ -128352,7 +128346,6 @@ struct ActorUpdateActor
     void UpdateAlert();
     void SetFlags(unsigned int auiFlags);
     void ClearFlags(unsigned int auiFlags);
-    unsigned int GetMoveFlags();
     ActorUpdatePt3* GetPos2();
     void UpdatePlayer3D();
     void PostLoad();
@@ -128608,7 +128601,7 @@ void ActorUpdateActor::Actor_Update(float afDelta)
             else if (IsSneaking() || (IsPlayerTeammate() && pMagic && (pMagic->GetFlags() & 0x400)))
             {
                 UpdateAlert();
-                SetFlags(GetMoveFlags() & ~0x400);
+                SetFlags(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & ~0x400);
             }
         }
     }
@@ -128782,7 +128775,7 @@ void ActorUpdateActor::Actor_Update(float afDelta)
                     pProcess->ClearDrown(0x2000);
                 }
             }
-            else if (IsMovingAtRunSpeed() || (GetMoveFlags() & 0x800) || qfTOqo->GetState() == 5)
+            else if (IsMovingAtRunSpeed() || (reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800) || qfTOqo->GetState() == 5)
             {
                 if (qfTOqo->IsOnGround())
                 {
@@ -128843,7 +128836,7 @@ void ActorUpdateActor::Actor_Update(float afDelta)
                     if (qVCM && qVCM->GetRadDamage() > 0 && (CanDrown() || IsSwimmingV()))
                     {
                         float qyFp = qVCM->GetRadDamage();
-                        qyFp = qyFp * (!qGfbX && !(GetMoveFlags() & 0x800) ? *xsRadWade.Float() : *xsRadSwim.Float());
+                        qyFp = qyFp * (!qGfbX && !(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800) ? *xsRadWade.Float() : *xsRadSwim.Float());
                         float qQirx = GetRadMult();
                         qyFp = qyFp * qQirx;
                         if (this == xpPlayer && qHXYKT)
@@ -129856,7 +129849,6 @@ class MatchActor : public Actor
 {
   public:
     bool Actor_UpdateRagdollAnimState(bool, int);
-    unsigned int GetVtbl20Result();
     void GetWeaponObject();
     FaceView* Actor_GetFaceAnimationData();
     RagdollAnimProcessView* FUN_008d8520();
@@ -129922,7 +129914,7 @@ bool MatchActor::Actor_UpdateRagdollAnimState(bool abConsciousState, int afDelta
             result && (bFootIKInRange || ((RagdollControllerView*)m_pRagdollController)->GetByteAtOffset43());
         if (result)
         {
-            unsigned int move18 = GetVtbl20Result();
+            unsigned int move18 = GetActorStateFlags();
             unsigned int mask17 = 0x8500;
             bool aBSpecial = false;
             ::Animation* animation12 = ((ActorView*)this)->GetAnimation();

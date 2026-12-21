@@ -7316,7 +7316,6 @@ struct RefStub
     virtual void v3e();
     virtual void v3f();
     virtual bool IsValidTarget();
-    unsigned int GetDetectFlags();
 };
 
 extern RefStub* g_thePlayerRef;
@@ -7345,8 +7344,8 @@ unsigned int OwnerStub::UpdateDetectionFlags(unsigned int aFlags, float afValue,
         float fDist = GetDistance(pTarget3, 0, 0);
         float fLow = CalcLow(afValue);
         float fHigh3 = CalcHigh(afValue);
-        RefStub& rTarget2 = *pTarget3;
-        unsigned int uiDetect2 = rTarget2.GetDetectFlags();
+        // The PC checks IsActor (+0x100) before reading the target's mode.
+        unsigned int uiDetect2 = reinterpret_cast<::Actor*>(pTarget3)->GetActorStateFlags();
         if (fDist < fLow && (uiDetect2 & 0xF) == 0)
         {
             uiResult6 = (uiResult6 & ~0x200) | 0x100;

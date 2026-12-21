@@ -10442,18 +10442,17 @@ void PlayerCenterOnCell::PlayerCharacter_CenterOnCell(const char* apCellName, Ce
 class CharacterActionState : public Actor
 {
   public:
-    unsigned short GetVtbl20Result();
     void PlayerCharacter_Sneak();
 };
 
-// Masks the current vtbl20 result with 0xCC00, ORs in 0x0400, and passes the combined flags to m_pActorMover->SetAnimationFlags.
+// Masks the current move mode with 0xCC00, ORs in 0x0400, and passes the combined flags to m_pActorMover->SetAnimationFlags.
 // @fnv 0x0093dd20
 // src: XBOX_PDB 0x0093dd20
 // pdb: PlayerCharacter::Sneak | PlayerCharacter.obj | retail, upstream name already matches, high
 // pdb locals: slastMoveMode, smoveMode
 void CharacterActionState::PlayerCharacter_Sneak()
 {
-    unsigned short currentGroup = GetVtbl20Result();
+    unsigned short currentGroup = static_cast<unsigned short>(GetActorStateFlags());
     unsigned short flags = 0;
     flags = currentGroup & 0xCC00;
     flags |= 0x0400;
@@ -13149,7 +13148,6 @@ struct AimPlayer : AimObject
     float aimingPitch;
     double TESObjectREFR_GetDistanceFromPoint(const AimVector*);
     void MobileObject_SetLooking(float);
-    unsigned int GetVtbl20Result();
     void UpdateScopeZoom(float);
     float FUN_00931d70();
     bool PlayerCharacter_GetUnderAIControl();
@@ -13269,7 +13267,7 @@ bool AimPlayer::PlayerCharacter_UpdateHeadingAndLooking(float afDelta, bool abHo
             MobileObject_SetLooking(anglesScope2.x);
         }
         DAT_011f2250.VATS_Update();
-        *apMoveMode = GetVtbl20Result() & 0xcc00;
+        *apMoveMode = reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0xcc00;
         handledScope4 = true;
     }
     break;
@@ -16169,7 +16167,6 @@ struct PlayerX
     float fRecoil;
     AnimX* GetAnimation(bool abFirst);
     int GetAnimAction();
-    unsigned int GetMoveFlags();
     void SetWeaponOut(bool abOut);
     bool IsWeaponOut();
     bool IsAiming();
@@ -16423,7 +16420,7 @@ bool PlayerX::PlayerCharacter_CheckUserInputAttacks()
     {
         if (!pProcess->IsInIdleState())
         {
-            if (!(GetMoveFlags() & 0x800))
+            if (!(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800))
                 SetWeaponOut(true);
         }
         else if (GetAnimAction() == 0x11)
@@ -16431,7 +16428,7 @@ bool PlayerX::PlayerCharacter_CheckUserInputAttacks()
             qQirx = pProcess->GetAmmoEntry();
             if (qQirx && !qQirx->GetCount())
                 return false;
-            qXSF = GetMoveFlags();
+            qXSF = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
             qVar = 0;
             qXGDO = 0;
             if (qXSF & 0x800)
@@ -16721,7 +16718,7 @@ bool PlayerX::PlayerCharacter_CheckUserInputAttacks()
             qxQHW = true;
             if (!IsSneaking() && (kAV.GetAV(0x1d) > 0.0 || kAV.GetAV(0x1e) > 0.0))
             {
-                qeNRzkN = GetMoveFlags();
+                qeNRzkN = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
                 if (qeNRzkN & 1)
                     qbfQdhM = 0x5d;
                 else if (qeNRzkN & 2)
@@ -38284,7 +38281,6 @@ void PC7d::LoadIdleAnimations(IO_TASK_PRIORITY priority, FUN_00441ba0_shell* tas
 
 struct FUN_0095f590_Actor
 {
-    unsigned int GetActorStateFlags();
     void SetIsSwimming(bool drawn);
 };
 
@@ -38333,7 +38329,7 @@ void FUN_0095f590_shell::PlayerCharacter_SetControlsDisabled_0095f590(unsigned c
 
     if (this->m_ucValueAt680 & 0x40)
     {
-        moveMode = reinterpret_cast<FUN_0095f590_Actor*>(this)->GetActorStateFlags();
+        moveMode = static_cast<unsigned short>(GetActorStateFlags());
         moveMode &= ~0x400;
         reinterpret_cast<ActorMover*>(
             *reinterpret_cast<ActorMover**>(reinterpret_cast<char*>(this) + 0x190))
@@ -56118,7 +56114,6 @@ struct InputPlayer : InputCharacter
     float xInput;
     float yInput;
     void PlayerCharacter_UpdateUFOCamera();
-    int GetVtbl20Result();
     bool PlayerCharacter_UpdateHeadingAndLooking(float, int, unsigned short*, int);
     float FUN_00931d70();
     bool FUN_005a03f0(int);
@@ -56203,7 +56198,7 @@ void InputPlayer::PlayerCharacter_UpdateFlyCamera(float afDelta, bool abFreezeTi
     {
         if (firstPerson)
             FUN_008d8520()->Refresh(this);
-        unsigned short oldFlags3 = GetVtbl20Result();
+        unsigned short oldFlags3 = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
         flags3 = oldFlags3 & 0xcc00;
         if (DAT_011f2250.FUN_0044ddc0() && PlayerCharacter_UpdateHeadingAndLooking(afDelta, 0, &flags3, 0))
             changed = true;
@@ -56235,7 +56230,7 @@ void InputPlayer::PlayerCharacter_UpdateFlyCamera(float afDelta, bool abFreezeTi
                     }
                     else if (!DAT_011e0bec && !Actor_GetWantWeaponDrawn())
                     {
-                        if (!(GetVtbl20Result() & 0x800))
+                        if (!(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800))
                             Actor_SetWantWeaponDrawn(true);
                         DAT_011e0bec = 1;
                     }

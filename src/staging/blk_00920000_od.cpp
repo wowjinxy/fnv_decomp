@@ -6023,7 +6023,6 @@ struct TickPlayer : VSlot<AV17, 0>
     void PlayerCharacter_ReturnToLastKnownGoodPosition(bool);
     TickRef* GetField688();
     void SetField688(int);
-    unsigned int GetVtbl20Result();
     bool FUN_004997b0();
     bool IsMoving_004938e0();
     bool IsSwimming_005a2030();
@@ -6495,7 +6494,7 @@ void TickPlayer::PlayerCharacter_Update(float afDelta)
         unk68->vf708(0);
     if ((processFlags & 8) && !unk68->vf2b8(this))
         unk68->vf708(0);
-    unsigned short movement = GetVtbl20Result();
+    unsigned short movement = static_cast<unsigned short>(reinterpret_cast<::Actor*>(this)->GetActorStateFlags());
     if (FUN_004997b0() && IsMoving_004938e0())
     {
         if (Interface_GetDetectionLevel() < 3 && unk66c)
@@ -6844,7 +6843,7 @@ void TickPlayer::PlayerCharacter_Update(float afDelta)
                 }
                 else if (!DAT_011e0bc1 && !Actor_GetWantWeaponDrawn())
                 {
-                    if (!(GetVtbl20Result() & 0x800))
+                    if (!(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800))
                         Actor_SetWantWeaponDrawn(true);
                     DAT_011e0bc1 = true;
                 }
@@ -7291,7 +7290,7 @@ axesDone:
     bool povPressed = input->Controls_GetUserAction(0x10, 1) > 0;
     if (DAT_011e0780 ||
         (povPressed && !FUN_005a03f0(8) && !vf214() && DAT_011f2250.FUN_0044ddc0() != 4 && !PlayerCharacter_IsPipboyActive() &&
-         !Interface_IsInPipboyMenu() && !DAT_011f2250.FUN_0044ddc0() && !(GetVtbl20Result() & 0x800)))
+         !Interface_IsInPipboyMenu() && !DAT_011f2250.FUN_0044ddc0() && !(reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & 0x800)))
     {
         if (VATSMenu_BuildTargetList())
         {

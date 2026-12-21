@@ -1897,7 +1897,6 @@ struct Refr
     World* __thiscall TESObjectREFR_GetWorldSpace();
     float __thiscall Actor_GetCurrentSpeed();
     float __thiscall TESObjectREFR_GetScale_00567400();
-    unsigned int __thiscall GetVtbl20Result();
     void __thiscall Actor_AdjustSpeedForFollowing(float* fspeed, float afBaseRadius, float afDistToTarget);
 };
 
@@ -1926,7 +1925,7 @@ void __thiscall Refr::Actor_AdjustSpeedForFollowing(float* fspeed, float afBaseR
         float scale = obj3->fn64() ? obj3->Actor_GetCurrentSpeed() : 0.0f;
         scale = (obj3->TESObjectREFR_GetScale_00567400() / TESObjectREFR_GetScale_00567400()) * scale;
         int mask9 = 0x20f;
-        bool flag = (GetVtbl20Result() & mask9) == mask9;
+        bool flag = (reinterpret_cast<::Actor*>(this)->GetActorStateFlags() & mask9) == mask9;
         float out28 = *fspeed * (flag ? *DAT_011cd744.Setting_Float_00403e20() : *DAT_011cd9b4.Setting_Float_00403e20());
         float out34 = *fspeed * (flag ? *DAT_011cd5f0.Setting_Float_00403e20() : *DAT_011cdf9c.Setting_Float_00403e20());
         if (afDistToTarget < f7)
