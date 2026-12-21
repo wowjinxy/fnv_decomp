@@ -221,13 +221,13 @@ void* FUN_009d9f40_Class::CombatGroup_GetLastSearchAreaUpdateTimer()
     return reinterpret_cast<char*>(this) + 0xE0;
 }
 
-#include "../../include/PathBuilder.h"
+#include "../../include/PathingSolution.h"
 
 // @fnv 0x009dfd50
-// src: XBOX_PDB 0x009dfd50
-void* PathBuilder::BSSimpleArray_VirtualPathingNode_1024_GetLast()
+PacketNodeRecord* PathingSolutionMember1::GetLast()
 {
-    return GetElementAddress30_006e8f40((char*)m_pAllocator - 1);
+    // As on PC, callers establish that there is a virtual node first.
+    return Element(iSize - 1);
 }
 
 

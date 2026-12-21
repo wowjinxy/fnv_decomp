@@ -2372,7 +2372,7 @@ int FUN_009e8000_shell::UpdatePathingGoal()
                 pCurrentPathingSolution->GetNodeCount())
                 (NiPoint3&)diff =
                     ((LocS*)&((TeleportableReference*)((PathingSolution*)(unsigned int)*(Flt*)((char*)this + 0xc))
-                                  ->GetNode_006e7970(*(unsigned int*)((char*)this + 0x64)))
+                                  ->GetNode(*(unsigned int*)((char*)this + 0x64)))
                          ->GetPosition())
                         ->GetLocation() -
                     *(const NiPoint3*)((const MobileObject*)*(MobileObject**)((char*)this + 4))->GetPos();
@@ -2652,7 +2652,7 @@ bool FUN_009e3110_t::IsPathReachableToPlayer() const
         const PathingGraphNode* pnode;
         const PathingLocation* ploc;
 
-        pnode = pCurrentPathingSolution->GetNode_006e7970(iscanNodes);
+        pnode = pCurrentPathingSolution->GetNode(iscanNodes);
         if (!pnode)
             continue;
         ploc = &pnode->FUN_00717e50();
@@ -7514,7 +7514,7 @@ int DetailedPathGoalUpdate::DetailedActorPathHandler_UpdateWhilePlayerWaits(int 
 
                 NiPoint3 kPrevTmp = ((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)
 
-                                        ->GetNode_006e7970(ItemUpdateArray - 2))
+                                        ->GetNode(ItemUpdateArray - 2))
 
                                         ->FUN_00717e50()
 
@@ -7522,7 +7522,7 @@ int DetailedPathGoalUpdate::DetailedActorPathHandler_UpdateWhilePlayerWaits(int 
 
                 NiPoint3 kLastX = ((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)
 
-                                      ->GetNode_006e7970(ItemUpdateArray - 1))
+                                      ->GetNode(ItemUpdateArray - 1))
 
                                       ->FUN_00717e50()
 

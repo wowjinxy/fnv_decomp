@@ -35,7 +35,7 @@ inline NiPoint3 operator*(float scalar, const NiPoint3& point)
 #include "../../../../include/PathingLocation.h"
 #include "../../../../include/PathingGraphNode.h"
 
-// GetLocation/IsTransitionNode bind to 0x00717e50/0x006ca0c0, the shared PathingGraphNode accessors.
+#include "../../../../include/PacketNodeRecord.h"
 
 // Actor.h lacks the player-comparison call at 0x008bc7f0; this adds no actor layout or virtual slots.
 struct PlayerComparisonCall : Actor
@@ -156,11 +156,9 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
     float fdistToNode = 0;
     while (fdistCanTravel >= _gModifierZero)
     {
-        nextLoc = ((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)->GetVirtualNode(m_uiPathPointIndex))
-                      ->GetLocation()
-                      .GetLocation<NiPoint3>();
+        nextLoc = pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex)->Location.Location;
         deltaToNode = nextLoc - currentLoc;
-        fdistToNode = reinterpret_cast<NiPoint3&>(deltaToNode).Length();
+        fdistToNode = deltaToNode.NiPoint3_XYLength();
         if (fdistCanTravel >= fdistToNode)
         {
             fDistanceTraveled += fdistToNode;
@@ -168,8 +166,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
             currentLoc = reinterpret_cast<const NiPoint3&>(nextLoc);
             float fangle = GetDirectionAngle(deltaToNode);
             pActor->SetFurnitureHeading(fangle);
-            if (((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)->GetVirtualNode(m_uiPathPointIndex))
-                    ->IsTransitionNode())
+            if (pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex)->IsTransitionNode())
             {
                 switch (UseDoorAtNode(currentLoc))
                 {
@@ -201,7 +198,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
     float fscale = fdistToNode != _gModifierZero ? 1.0 - (fdistToNode - fdistCanTravel) / fdistToNode : 0.0;
     reinterpret_cast<NiPoint3&>(deltaToNode) *= fscale;
     reinterpret_cast<NiPoint3&>(currentLoc) += deltaToNode;
-    fDistanceTraveled += reinterpret_cast<NiPoint3&>(deltaToNode).Length();
+    fDistanceTraveled += deltaToNode.NiPoint3_XYLength();
     float fangle = GetDirectionAngle(deltaToNode);
     pActor->SetFurnitureHeading(fangle);
     pActor->TESObjectREFR::Actor_MoveActorAndFollowers(currentLoc, fangle, pActor->GetParentCell(), pActor->GetParentWorldSpace(), 1,
@@ -296,10 +293,6 @@ NiPoint3 VirtualActorPathHandler::GetPoint(float afDeltaT)
 }
 
 
-// Accessor at 0x009ddb30 is not declared by the shared PathingSolution yet.
-PathingGraphNode* __fastcall GetLastVirtualPathNode(PathingSolution* solution);
-
-
 // Returns the position of the next path node, the virtual node, or the starting position when the solution has no nodes.
 // @fnv 0x009eb160
 // pdb: VirtualActorPathHandler::GetNextNodeLocation | VirtualActorPathHandler.obj | retail, vtable slot, high
@@ -307,20 +300,9 @@ NiPoint3 VirtualActorPathHandler::GetNextPathPoint() const
 {
     if (pCurrentPathingSolution->GetNodeCount() > 0)
     {
-        if (*(unsigned int*)((char*)this + 0x14) + 1 <
-            pCurrentPathingSolution->GetVirtualNodeCount())
-        {
-            return ((PathingGraphNode*)((PathingSolution*)*(NiPointer<PathingSolution>*)((char*)this + 0xc))
-                ->GetVirtualNode(*(unsigned int*)((char*)this + 0x14) + 1))
-                ->GetLocation()
-                .GetLocation();
-        }
-        else
-        {
-            return GetLastVirtualPathNode((PathingSolution*)*(NiPointer<PathingSolution>*)((char*)this + 0xc))
-                ->GetLocation()
-                .GetLocation();
-        }
+        if (m_uiPathPointIndex + 1 < pCurrentPathingSolution->GetVirtualNodeCount())
+            return pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex + 1)->Location.Location;
+        return pCurrentPathingSolution->GetLastVirtualNode()->Location.Location;
     }
     else
     {
@@ -361,9 +343,7 @@ bool VirtualActorPathHandler::GetPointAtIndex(unsigned int index, NiPoint3* out)
     {
         if (index < pCurrentPathingSolution->GetVirtualNodeCount())
         {
-            *out = ((PathingGraphNode*)pCurrentPathingSolution->GetVirtualNode(index))
-                       ->GetLocation()
-                       .GetLocation();
+            *out = pCurrentPathingSolution->GetVirtualNode(index)->Location.Location;
             return true;
         }
     }
@@ -409,8 +389,8 @@ int VirtualActorPathHandler::UseDoorAtNode(NiPoint3& aNewLoc)
     {
         ((DoorReference*)pActor)->TESObjectREFR_SetLocationOnReference(aNewLoc);
     }
-    DoorReference* pPathNodeDoor =
-        (DoorReference*)((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)->GetVirtualNode_006e78b0(m_uiPathPointIndex))->GetTeleportDoor();
+    DoorReference* pPathNodeDoor = reinterpret_cast<DoorReference*>(
+        pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex)->m_pDoorRef);
     ++m_uiPathPointIndex;
     if (pPathNodeDoor && !pPathNodeDoor->TESObjectREFR_Activate(pActor, false, 0, 1))
         return -1;
@@ -419,9 +399,7 @@ int VirtualActorPathHandler::UseDoorAtNode(NiPoint3& aNewLoc)
     {
         NiPoint3 actorPosition = *static_cast<const TESObjectREFR*>(pActor)->GetPos();
         float distance =
-            ((PointMagnitude&)(actorPosition - reinterpret_cast<const NiPoint3&>(((PathingGraphNode*)((PathingSolution*)pCurrentPathingSolution)->GetVirtualNode(m_uiPathPointIndex))
-                                                   ->GetLocation()
-                                                   .GetLocation<NiPoint3>())))
+            ((PointMagnitude&)(actorPosition - pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex)->Location.Location))
                 .GetSquaredXYLength();
         if (distance > DAT_0102f078)
         {

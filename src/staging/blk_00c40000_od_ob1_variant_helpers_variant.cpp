@@ -2207,7 +2207,6 @@ public:
     FUN_00c4b470_owner* unk78;
     FUN_00c4b470_owner* NiObjectNET_GetController(void* p);
 };
-extern char DAT_011f36ac;
 int __cdecl BSUtilities_GetObjectByName_00c4b470(FUN_00c4b470_owner* apScene, void** apName, unsigned char bTestScenegraph);
 extern double DAT_01012060;
 struct FUN_00c4cdc0_child

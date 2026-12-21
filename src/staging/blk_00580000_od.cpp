@@ -661,23 +661,16 @@ void* FUN_00589420_Class::FUN_00589420(unsigned int flags)
     return this;
 }
 
-float __cdecl NiSqrt_004579e0(float);
-
-struct FUN_00589850_Class
-{
-    float m_iWordAt00;
-    float m_cByteAtOffset1;
-    float __thiscall NiPoint3_XYLength();
-};
+#include "../../include/NiPoint3.h"
+#include <cmath>
 
 // @fnv 0x00589850
-// src: XBOX_PDB 0x00589850
-// pdb: AudioBuoyMarkerData::Load | AudioMarkerData.obj | retail, object-file run extension, low
-// pdb note: debug build links it to AudioMarkerData::GetLocationName
-// pdb params: apFile
-float __thiscall FUN_00589850_Class::NiPoint3_XYLength()
+float NiPoint3::NiPoint3_XYLength() const
 {
-    return NiSqrt_004579e0(this->m_iWordAt00 * this->m_iWordAt00 + this->m_cByteAtOffset1 * this->m_cByteAtOffset1);
+    // The PC passes a float sum of squares to its double sqrt wrapper.
+    const double dx = x, dy = y;
+    const float squared = static_cast<float>(dx * dx + dy * dy);
+    return static_cast<float>(std::sqrt(static_cast<double>(squared)));
 }
 
 struct FUN_004726b0_class

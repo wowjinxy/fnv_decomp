@@ -37,6 +37,27 @@ def run():
         section(paths + 'pathsmootherpov.cpp', 'bool PathingSolution::IsIncomplete('),
         section(paths + 'pathingsolution.cpp', 'unsigned int PathingSolution::GetVirtualNodeCount('),
         section(paths + 'pathingsolution.cpp', 'unsigned int PathingSolution::GetNodeCount('),
+        section(paths + 'pathingsolution.cpp', 'PacketNodeRecord* PathingSolutionMember1::Element('),
+        section(paths + 'pathingsolution.cpp', 'PathingGraphNode* PathingSolutionMember2::Element('),
+        section(paths + 'pathingsolution.cpp', 'PacketNodeRecord* PathingSolutionMember1::GetAt('),
+        section(paths + 'pathingsolution.cpp', 'PathingGraphNode* PathingSolutionMember2::GetAt('),
+        section(paths + 'pathingsolution.cpp', 'PacketNodeRecord* PathingSolution::GetVirtualNode('),
+        section(paths + 'pathingsolution.cpp', 'PathingGraphNode* PathingSolution::GetNode('),
+        section(paths + 'pathingsolution.cpp', 'float PathingSolution::ComputeVirtualPathLength('),
+        section(paths + 'pathingsolution.cpp', 'float PathingSolution::GetTotalPathLength('),
+        section(paths + 'pathingsolution.cpp', 'float PathingSolution::ComputeSplineLength('),
+        section('src/staging/blk_009c0000_od.cpp', 'PacketNodeRecord* PathingSolutionMember1::GetLast('),
+        section(ai + 'movement/actormover.cpp', 'PacketNodeRecord* PathingSolution::GetLastVirtualNode('),
+        section(ai + 'movement/actormover.cpp', 'bool ActorMover::GetPathCoordinate('),
+        section(ai + 'movement/actormover.cpp', 'bool ActorMover::ApplyNodeLookup('),
+        section(ai + 'movement/virtualactorpathhandler.cpp', 'bool VirtualActorPathHandler::GetPointAtIndex('),
+        section(ai + 'movement/virtualactorpathhandler.cpp', 'NiPoint3 VirtualActorPathHandler::GetNextPathPoint('),
+        section(paths + 'pathbuilder.cpp', 'bool PathingGraphNode::PathingNode_IsTeleportDoorNode('),
+        section(paths + 'pathinglocation.cpp', 'PathingLocation& PathingLocation::operator=('),
+        section('src/staging/blk_00580000_od.cpp', 'float NiPoint3::NiPoint3_XYLength() const'),
+        section(engine + 'nimain/console/nipoint3.inl', 'float NiPoint3::ComputeMagnitude() const'),
+        section(paths + 'pathinglocation.cpp', 'static const int kClearTriangleDataValue1',
+                'void PathingLocation::ResetLocation('),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage()'),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage(PATHING_MESSAGE_TYPE'),
         section(paths + 'pathmanager.cpp', 'ActorPathingMessage& ActorPathingMessage::operator=('),
@@ -74,7 +95,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
+            print(f'Win32 {opt}: virtual/detailed nodes, XY/3D distances, path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
 
 
 if __name__ == '__main__':

@@ -36,6 +36,7 @@ class NavMeshInfo_const;
 #include "../../../include/PathingAvoidNode.h"
 #include "../../../include/NavMeshStaticAvoidNode.h"
 #include "../../../include/PathingGraphNode.h"
+#include "../../../include/PacketNodeRecord.h"
 #include "pathbuilder_types_CheckLineOfSightFilterWater.h"
 #include "pathbuilder_types_PathBuilder.h"
 #include "../../../include/PathingInfoEntry.h"
@@ -444,7 +445,6 @@ class BGSLoadFormBuffer;
 class BGSSaveFormBuffer;
 class IDebugText;
 namespace fnv_006cc5e0 {
-struct PacketNodeRecord;
 struct blob8
 {
     char b[8];
@@ -458,10 +458,6 @@ typedef char _sizecheck_NavMeshSearchNode[sizeof(NavMeshTriangleReference) == 20
 struct FUN_006cc5e0_shell : public PathBuilder
 {
     int PathBuilder_AddNodesFromNavMesh(PathingLocation*, PathingLocation*, unsigned int, unsigned int);
-};
-
-struct PacketNodeRecord : public PathingGraphNode
-{
 };
 
 // ProcessListsView: unit-local view (declares only what 0x006cc5e0 calls), not the shared ProcessLists; renamed so no local type keeps the shared name
@@ -504,7 +500,7 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
     for (unsigned int i = 0; i < m_pOutputSolution->GetVirtualNodeCount(); ++i)
     {
         NavMeshPtr spmesh;
-        if (((PacketNodeRecord*)m_pOutputSolution->GetVirtualNode(i))->FUN_00717e50().ResolveNavMesh(spmesh))
+        if (m_pOutputSolution->GetVirtualNode(i)->Location.ResolveNavMesh(spmesh))
         {
             DetailedPathMeshList.Add(static_cast<const NavMeshPtr&>(spmesh));
             DetailedPathInfoList.Add(spmesh.GetPtr()->GetNavMeshInfo_0068efb0());
@@ -548,9 +544,8 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
                                      lastNode->m_usTriangleIdentifier);
             if (m_pOutputSolution->FUN_00441110() == aiLastVirtualNodeIndex)
             {
-                PacketNodeRecord* plastVirtualNode =
-                    (PacketNodeRecord*)m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex);
-                NiPoint3 delta = lastLoc.GetLocation() - plastVirtualNode->FUN_00717e50().GetLocation();
+                PacketNodeRecord* plastVirtualNode = m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex);
+                NiPoint3 delta = lastLoc.GetLocation() - plastVirtualNode->Location.Location;
                 float ftargetRadius;
                 if (plastVirtualNode->IsTransitionNode())
                     ftargetRadius = g_011e024c_arg1;
@@ -605,10 +600,8 @@ int FUN_006cc5e0_shell::PathBuilder_AddNodesFromNavMesh(PathingLocation* aStartL
                 PathingGraphNode* plastNode = (PathingGraphNode*)m_pOutputSolution->PathingSolution_GetLastNode();
                 if (plastNode && m_pOutputSolution->FUN_00441110() == aiLastVirtualNodeIndex)
                 {
-                    PacketNodeRecord* plastVirtualNode =
-                        (PacketNodeRecord*)m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex);
-                    NiPoint3 delta =
-                        plastNode->FUN_00717e50().GetLocation() - plastVirtualNode->FUN_00717e50().GetLocation();
+                    PacketNodeRecord* plastVirtualNode = m_pOutputSolution->GetVirtualNode(aiLastVirtualNodeIndex);
+                    NiPoint3 delta = plastNode->Location.Location - plastVirtualNode->Location.Location;
                     float ftargetRadius;
                     if (plastVirtualNode->IsTransitionNode())
                         ftargetRadius = g_011e024c_arg1;
@@ -7562,8 +7555,8 @@ bool PathBuilder_Child::PathBuilder_BuildDetailedPath(Actor* pActor, unsigned in
             ((PathingSolutionExt*)this->m_pOutputSolution)->NiAVObject_GetParent() == 0 &&
             this->m_pOutputSolution->GetNodeCount() >= 2)
         {
-            PathNodeExt* node0 = (PathNodeExt*)this->m_pOutputSolution->GetNode_006e7970(0);
-            PathNodeExt* node1 = (PathNodeExt*)this->m_pOutputSolution->GetNode_006e7970(1);
+            PathNodeExt* node0 = (PathNodeExt*)this->m_pOutputSolution->GetNode(0);
+            PathNodeExt* node1 = (PathNodeExt*)this->m_pOutputSolution->GetNode(1);
             if (node0 && node1)
             {
                 PathingLocation kStart(node0->FUN_00717e50());
@@ -7585,10 +7578,10 @@ bool PathBuilder_Child::PathBuilder_BuildDetailedPath(Actor* pActor, unsigned in
         {
             PathNodeExt* nodeLast =
                 (PathNodeExt*)this->m_pOutputSolution
-                    ->GetNode_006e7970(this->m_pOutputSolution->GetNodeCount() - 1);
+                    ->GetNode(this->m_pOutputSolution->GetNodeCount() - 1);
             PathNodeExt* nodePrev =
                 (PathNodeExt*)this->m_pOutputSolution
-                    ->GetNode_006e7970(this->m_pOutputSolution->GetNodeCount() - 2);
+                    ->GetNode(this->m_pOutputSolution->GetNodeCount() - 2);
             if (nodeLast && nodePrev)
             {
                 PathingLocation locLast(nodeLast->FUN_00717e50());

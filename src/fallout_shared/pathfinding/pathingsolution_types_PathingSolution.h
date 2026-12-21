@@ -267,39 +267,7 @@ FNV_STATIC_ASSERT(sizeof(PathSmootherPOVDebugTests) == 48);
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, POVPointerArray) == 0);
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, Rays) == 16);
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, m_kThirdArray) == 32);
-#pragma pack(push, 4)
-class PacketNodeRecord
-{
-  public:
-    unsigned int iFlags;       // +0x0, 4 bytes
-    PathingLocation Location;  // +0x4, 40 bytes
-    TESObjectREFR* m_pDoorRef;   // +0x2C, 4 bytes
-    void LoadGame(BGSLoadFormBuffer*);
-    bool IsDoor();
-    class PathingDoorRef* GetPosition(NiPoint3&);
-    class PathingDoorRef* GetPosition(NiPoint3&, NiPoint3&, class PathingDoorRef*);
-    // PacketNodeRecord
-    // void __cdecl PacketNodeRecord::*()
-    // PacketNodeRecord* __cdecl PacketNodeRecord::*()
-    // void __cdecl PacketNodeRecord::*(NiPointer<NiNode>&)
-    // GetLocation
-    // void __cdecl PacketNodeRecord::*(PathingLocation&)
-    // void __cdecl PacketNodeRecord::*()
-    // TESObjectREFR* __cdecl PacketNodeRecord::*()
-    // bool __cdecl PacketNodeRecord::*()
-    // bool __cdecl PacketNodeRecord::*()
-    // bool __cdecl PacketNodeRecord::*()
-    // void __cdecl PacketNodeRecord::*(IDebugText*)
-    // void __cdecl PacketNodeRecord::*(BGSSaveFormBuffer*)
-    // void __cdecl PacketNodeRecord::*(BGSLoadFormBuffer*)
-    // PacketNodeRecord& __cdecl PacketNodeRecord::*(const PacketNodeRecord&)
-    // void* __cdecl PacketNodeRecord::*(unsigned int)
-};
-#pragma pack(pop)
-FNV_STATIC_ASSERT(sizeof(PacketNodeRecord) == 48);
-FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, iFlags) == 0);
-FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, Location) == 4);
-FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, m_pDoorRef) == 44);
+#include "../../../include/PacketNodeRecord.h"
 #pragma pack(push, 4)
 #pragma pack(pop)
 #pragma pack(push, 4)

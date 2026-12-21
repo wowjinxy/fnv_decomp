@@ -25,7 +25,9 @@ public:
     PathingSolutionMember1();
     virtual ~PathingSolutionMember1();
     void SetSize(unsigned int, bool);
-    PacketNodeRecord* GetAt(int);
+    PacketNodeRecord* Element(unsigned int index);
+    PacketNodeRecord* GetAt(unsigned int index);
+    PacketNodeRecord* GetLast();
 };
 
 class PathingSolutionMember2
@@ -38,7 +40,8 @@ public:
     PathingSolutionMember2();
     virtual ~PathingSolutionMember2();
     void SetSize(unsigned int, bool);
-    PathingGraphNode* GetAt(int);
+    PathingGraphNode* Element(unsigned int index);
+    PathingGraphNode* GetAt(unsigned int index);
 };
 
 class PathingSolutionMember3
@@ -65,6 +68,7 @@ public:
     float ComputeVirtualPathLength();
     unsigned int GetVirtualNodeCount();
     PacketNodeRecord* GetVirtualNode(unsigned int);
+    PacketNodeRecord* GetLastVirtualNode();
     unsigned int GetNodeCount();
     PathingGraphNode* GetNode(unsigned int);
     PathingGraphNode& GetLastNode();
@@ -97,9 +101,7 @@ public:
     void* FUN_006c90d0(const PathingLocation&);
     void RemoveLastNode();
     void PathingSolution_ClearCurrentDetailedPath();
-    LocationDescriptor* GetVirtualNode_006e78b0(unsigned int);
     BaseProcess* GetVirtualNode_006e78b0(unsigned int, NiPoint3&);
-    const PathingGraphNode* GetNode_006e7970(unsigned int);
     float ComputeSplineLength(int);
     bool FindPointOnPath(float, float, bool, float*, NiPoint3*);
     bool FindPointOnPath(float, float, int, int*, NiPoint3*);

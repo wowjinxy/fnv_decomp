@@ -66,11 +66,7 @@ bool Pathing_BuildFleePath(PathingRequestClosePoint*, PathingSolution*);
 bool Pathing_BuildCoveredMovePath(PathingRequestUnknown*, PathingSolution*);
 
 #include "../../../include/PathingGraphNode.h"
-class PacketNodeRecord : public PathingGraphNode
-{
-  public:
-    bool VirtualPathingNode_HasActualLocation();
-};
+#include "../../../include/PacketNodeRecord.h"
 #include "../../../include/BSSimpleArray.h"
 int Pathing_FindClosestEdges(PathingLocation*, int, TESObjectREFR*);
 #define FNV64_BSSIMPLELIST_DEFINED
@@ -311,7 +307,7 @@ int PathBuilder::AppendPathNodeLocations(int index, BSSimpleArray<PathingLocatio
     }
     if (node->VirtualPathingNode_HasActualLocation())
     {
-        PathingLocation* location = &node->FUN_00717e50();
+        PathingLocation* location = &node->Location;
         if (!location->FindContainingTriangle(0))
             return 2;
         if (location->HasValidTriangle())
@@ -1835,7 +1831,7 @@ struct ClosePointAccess : NiPoint3
 {
     float FUN_00457910();
 };
-struct CloseNodeAccess : PacketNodeRecord
+struct CloseNodeAccess : PathingGraphNode
 {
     void FORenderedMenu_SetScreenLightColor(const NiPoint3*);
 };
@@ -1998,8 +1994,8 @@ bool Pathing_BuildFleePath(PathingRequestClosePoint* apRequest, PathingSolution*
     {
         if (((CloseRequestAccess*)apRequest)->PathingRequest_GetInitialPathHeading() && apSolution->GetNodeCount() > 2)
         {
-            CloseNodeAccess* j = (CloseNodeAccess*)apSolution->GetNode_006e7970(0);
-            CloseNodeAccess* h = (CloseNodeAccess*)apSolution->GetNode_006e7970(1);
+            CloseNodeAccess* j = (CloseNodeAccess*)apSolution->GetNode(0);
+            CloseNodeAccess* h = (CloseNodeAccess*)apSolution->GetNode(1);
             if (j && h)
             {
                 PathingLocation e(j->FUN_00717e50());
@@ -2271,7 +2267,7 @@ bool __cdecl Pathing_BuildLOSPath(RequestView* apRequest, PathingSolution* apSol
                 apSolution->AddVirtualPathingNode(&i, (void*)eb.mesh->GetNavMeshInfo_0068efb0());
                 apSolution->unk1c = 0;
             }
-            NodeView* a = (NodeView*)apSolution->GetVirtualNode_006e78b0(p);
+            NodeView* a = (NodeView*)apSolution->GetVirtualNode(p);
             if (a)
             {
                 NiPoint3 endCenter = ((MeshView*)endMesh.Modelloader_GetReferencedThis())->FUN_00558220(endTriangle);

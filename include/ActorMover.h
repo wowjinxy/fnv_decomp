@@ -18,7 +18,6 @@ class TESPackage;
 class TESObjectREFR;
 class TESWorldSpace;
 struct DcVec;
-struct Fx_Arg;
 struct PkgTriple;
 
 // pdb: class ActorMover, size 0x88, 27 members
@@ -93,7 +92,7 @@ public:
     void UpdateFlagFromTarget();
     DcVec* GetVec(DcVec* out, float f);
     PkgTriple* FUN_009de0a0(PkgTriple* out);
-    bool ApplyNodeLookup(Fx_Arg* arg);
+    bool ApplyNodeLookup(PathingLocation* apRetLocation);
     bool SetGoal_009dba50(int, int, int, float, int);
     bool SetGoalAndAngle(int, int, int, float, float, int);
     void SetGoalAndAngle(NiPoint3*, TESObjectREFR*, TESWorldSpace*, float, float, int);
@@ -106,7 +105,6 @@ public:
     float GetDistanceTraveled();
     float GetDistanceRemaining();
     bool ComputePathPassesThroughPlayersArea();
-    void PathingSolution_GetLastVirtualNode();
 
     void ClearDataForNewPathingRequest(bool abClearWaitingFlag);
     bool HasPathingSolution();

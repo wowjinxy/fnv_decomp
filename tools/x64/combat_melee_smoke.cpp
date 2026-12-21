@@ -7,6 +7,10 @@
 #include "Actor.h"
 #include "PathingSolution.h"
 #include "ActorPathingMessage.h"
+#include "PacketNodeRecord.h"
+#include "PathingGraphNode.h"
+#include "VirtualActorPathHandler.h"
+#include <cmath>
 #include "PlayerMover.h"
 #include "PathingRequest.h"
 #include "CombatController.h"
@@ -168,6 +172,102 @@ static void testPathReplies()
     assert(second->GetRefCount() == 1);
 }
 
+static void testPathNodes()
+{
+    alignas(PacketNodeRecord) unsigned char virtualStorage[4 * sizeof(PacketNodeRecord)]{};
+    alignas(PathingGraphNode) unsigned char detailedStorage[3 * sizeof(PathingGraphNode)]{};
+    alignas(PathingSolution) unsigned char rawSolution[sizeof(PathingSolution)]{};
+    auto* path = reinterpret_cast<PathingSolution*>(rawSolution);
+    auto* v = reinterpret_cast<PacketNodeRecord*>(virtualStorage);
+    auto* d = reinterpret_cast<PathingGraphNode*>(detailedStorage);
+    path->m_uiRefCount = 1;
+    path->member1.pBuffer = v;
+    path->member2.pBuffer = d;
+    path->member1.SimpleArrayStorage = 4;
+    path->member2.SimpleArrayStorage = 3;
+    assert(path->ComputeVirtualPathLength() == 0 && path->GetTotalPathLength() == 0);
+    assert(path->ComputeSplineLength(0) == 0);
+
+    path->member1.iSize = 3;
+    path->member2.iSize = 2;
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        // GetAt indexes storage, including the spare slot beyond the logical end.
+        assert(reinterpret_cast<void*>(path->GetVirtualNode(i)) == virtualStorage + 48 * i);
+        assert(path->member1.GetAt(i) == v + i);
+    }
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        assert(reinterpret_cast<void*>(path->GetNode(i)) == detailedStorage + 60 * i);
+        assert(path->member2.GetAt(i) == d + i);
+    }
+    assert(path->GetLastVirtualNode() == v + 2);
+    v[1].m_pDoorRef = target.actor();
+    d[1].Tangent.x = 42;
+    d[1].m_pDoorRef = attacker.actor();
+    assert(path->GetVirtualNode(1)->m_pDoorRef == target.actor());
+    assert(path->GetNode(1)->m_pDoorRef == attacker.actor() && path->GetNode(1)->Tangent.x == 42);
+    for (unsigned flags = 0; flags < 256; ++flags)
+    {
+        v[0].iFlags = d[0].iFlags = flags;
+        assert(v[0].VirtualPathingNode_HasActualLocation() == ((flags & 2) != 0));
+        assert(v[0].IsTransitionNode() == ((flags & 4) != 0));
+        assert(d[0].PathingNode_IsTeleportDoorNode() == ((flags & 3) == 3));
+    }
+
+    auto& mid = v[1].Location.Location;
+    mid.x = 3; mid.y = 4; mid.z = 12;
+    d[1].Location.Location = mid;
+    auto& end = v[2].Location;
+    end.Location.x = 9; end.Location.y = 12; end.Location.z = -11;
+    end.usTriangle = 35;
+    end.iCellKey = 0xabc;
+    end.uiFlags = 0x65;
+    v[0].iFlags = 3;
+    v[2].iFlags = 4; // The final node's own flag must not skip the incoming segment.
+    assert(path->ComputeVirtualPathLength() == 15);
+    v[1].iFlags = 4;
+    assert(path->ComputeVirtualPathLength() == 5);
+    v[1].iFlags = 0;
+    v[0].iFlags = 4;
+    assert(path->ComputeVirtualPathLength() == 10);
+    assert(path->GetTotalPathLength() == 13);
+    assert(path->ComputeSplineLength(0) == 13 && path->ComputeSplineLength(1) == 0);
+
+    alignas(VirtualActorPathHandler) unsigned char rawHandler[sizeof(VirtualActorPathHandler)]{};
+    auto* handler = reinterpret_cast<VirtualActorPathHandler*>(rawHandler);
+    handler->pActor = target.actor();
+    NiPoint3 point;
+    point.x = 123;
+    assert(!handler->GetPointAtIndex(0, &point) && point.x == 123);
+    handler->pCurrentPathingSolution = path;
+    assert(!handler->GetPointAtIndex(3, &point) && point.x == 123);
+    assert(handler->GetPointAtIndex(1, &point) && point.x == 3 && point.z == 12);
+    assert(handler->GetNextPathPoint().x == 3);
+    handler->m_uiPathPointIndex = 2;
+    assert(handler->GetNextPathPoint().x == 9);
+    path->member2.iSize = 0;
+    target.position.x = 73;
+    assert(handler->GetNextPathPoint().x == 73);
+    target.position.x = 0;
+    handler->pCurrentPathingSolution = static_cast<PathingSolution*>(nullptr);
+
+    alignas(ActorMover) unsigned char rawMover[sizeof(ActorMover)]{};
+    auto* mover = reinterpret_cast<ActorMover*>(rawMover);
+    mover->spCurrentPath = path;
+    auto& dest = mover->FailedPathDestination;
+    assert(!mover->GetPathCoordinate(&point) && point.x == 3);
+    assert(!mover->ApplyNodeLookup(&dest) && dest.usTriangle == 0);
+    path->member1.firstValue = -1;
+    assert(mover->GetPathCoordinate(&point) && point.x == 9 && point.y == 12 && point.z == -11);
+    assert(mover->ApplyNodeLookup(&dest) && dest.usTriangle == 35);
+    dest.ResetLocation();
+    assert(dest.usTriangle == 0xffff && dest.Location.z == -11 && dest.iCellKey == 0xabc && dest.uiFlags == 0x65);
+    assert(end.usTriangle == 35);
+    mover->spCurrentPath = static_cast<PathingSolution*>(nullptr);
+    assert(path->GetRefCount() == 1);
+}
+
 int main()
 {
     testPathReplies();
@@ -180,6 +280,7 @@ int main()
     auto* table = slots;
     std::memcpy(attacker.storage, &table, sizeof(table));
     std::memcpy(target.storage, &table, sizeof(table));
+    testPathNodes();
     alignas(CombatController) unsigned char control[sizeof(CombatController)]{};
     auto* controller = reinterpret_cast<CombatController*>(control);
     alignas(CombatProcedureAttackMelee) unsigned char bytes[sizeof(CombatProcedureAttackMelee)]{};

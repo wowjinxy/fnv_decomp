@@ -20,7 +20,7 @@
 #include "../../../../include/PathingRequest.h"
 // PathActor_actormover: local type (was include/PathActor.h, which had no evidence of one real class); its methods are 0x00575d70 TESObjectREFR::GetWorldSpace, 0x0057b0a0 TESObjectREFR::GetRelevantWaterHeight, 0x005c3420 PathingLocation::GetLocation, 0x006dd6a0 PathingLocation::HasNavMeshData
 #include "../../../../include/NiPoint3.h"
-#include "../../../../include/PathNode.h"
+#include "../../../../include/PacketNodeRecord.h"
 
 class PathPoint;
 
@@ -800,17 +800,10 @@ void ActorMover::Revert(BGSLoadFormBuffer* apLoadGameBuffer)
 }
 
 
-struct FUN_009dfd50Class
-{
-    void BSSimpleArray_VirtualPathingNode_1024_GetLast();
-};
-
 // @fnv 0x009ddb30
-// src: XBOX_PDB 0x009ddb30
-// pdb: PathingSolution::GetLastVirtualNode | ActorMover.obj | debug, upstream name already matches, high
-void __thiscall ActorMover::PathingSolution_GetLastVirtualNode()
+PacketNodeRecord* PathingSolution::GetLastVirtualNode()
 {
-    ((FUN_009dfd50Class*)((char*)this + 8))->BSSimpleArray_VirtualPathingNode_1024_GetLast();
+    return member1.GetLast();
 }
 
 // @fnv 0x009dbb10
@@ -1305,16 +1298,6 @@ struct TESForm;
 struct Req11
 {
     bool GetByteAtOffset9B();
-};
-struct Node11
-{
-    void* FUN_00717e50();
-};
-struct Loc11
-{
-    int m_00;
-    Loc11& operator=(const Loc11&);
-    void FUN_006ddbe0();
 };
 struct ProcVt11
 {
@@ -1857,11 +1840,11 @@ void ActorMover::Update(float fdeltaT)
                             {
                                 if (spCurrentPath->GetVirtualNodeCount() > 0)
                                 {
-                                    void* node = spCurrentPath->GetVirtualNode_006e78b0(idx);
+                                    PacketNodeRecord* node = spCurrentPath->GetVirtualNode(idx);
                                     if (node)
                                     {
-                                        (*(Loc11*)&FailedPathDestination) = *(Loc11*)((Node11*)node)->FUN_00717e50();
-                                        (*(Loc11*)&FailedPathDestination).FUN_006ddbe0();
+                                        FailedPathDestination = node->Location;
+                                        FailedPathDestination.ResetLocation();
                                     }
                                 }
                             }
@@ -1980,69 +1963,31 @@ NiPoint3 ActorMoverVectorResults::ActorMover_GetNextNodeLocation()
     }
 }
 
-struct PathCoordinate
-{
-    NiPoint3* FUN_005c3420();
-};
-struct PathQuery
-{
-    PathCoordinate* FUN_00717e50(NiPoint3*);
-};
-
 // @fnv 0x009de2b0
 // pdb: ActorMover::GetCurrentGoal | ActorMover.obj | debug, call graph (shared callers), high
 // pdb params: apRetLocation
 // pdb locals: pnode
 bool ActorMover::GetPathCoordinate(NiPoint3* apRetLocation)
 {
-    if (spCurrentPath.operator->() && spCurrentPath.operator->()->PathingSolution_IsValid())
-    {
-        PathQuery* query = reinterpret_cast<PathNode*>(spCurrentPath.operator->())->PathingSolution_GetLastVirtualNode();
-        if (query)
-        {
-            // Raw output storage avoids an outlined call to the shared empty constructor.
-            void* coordinateStorage[sizeof(NiPoint3) / sizeof(void*)];
-            memcpy(apRetLocation, query->FUN_00717e50((NiPoint3*)coordinateStorage)->FUN_005c3420(), sizeof(NiPoint3));
-            return true;
-        }
-    }
-    return false;
+    if (!spCurrentPath || !spCurrentPath->PathingSolution_IsValid())
+        return false;
+    const PacketNodeRecord* goal = spCurrentPath->GetLastVirtualNode();
+    if (!goal)
+        return false;
+    *apRetLocation = goal->Location.Location;
+    return true;
 }
 
-struct Fx_Arg
-{
-    void Apply(int v);
-};
-
-struct Fx_Obj
-{
-    int Lookup();
-};
-
-struct Fx_Node
-{
-    Fx_Obj* Find();
-};
-
-// If sub's node exists, tests it, finds its object, applies the object's lookup to arg and returns true; otherwise returns false.
 // @fnv 0x009de330
-bool ActorMover::ApplyNodeLookup(Fx_Arg* arg)
+bool ActorMover::ApplyNodeLookup(PathingLocation* apRetLocation)
 {
-    Fx_Obj* obj;
-
-    if (spCurrentPath.operator->() != 0)
-    {
-        if (spCurrentPath->PathingSolution_IsValid())
-        {
-            obj = reinterpret_cast<Fx_Node*>(spCurrentPath.operator->())->Find();
-            if (obj != 0)
-            {
-                arg->Apply(obj->Lookup());
-                return true;
-            }
-        }
-    }
-    return false;
+    if (!spCurrentPath || !spCurrentPath->PathingSolution_IsValid())
+        return false;
+    const PacketNodeRecord* goal = spCurrentPath->GetLastVirtualNode();
+    if (!goal)
+        return false;
+    *apRetLocation = goal->Location;
+    return true;
 }
 
 // Declare only the missing 0x00881860 operation; Actor supplies the entire shared layout.
@@ -2244,7 +2189,7 @@ void ActorMover::HandlePathResult(int aiResult)
             if (spCurrentPath->GetNodeCount() > 0)
             {
                 NiPoint3 kDelta =
-                    reinterpret_cast<PathingGraphNode*>(spCurrentPath->GetVirtualNode(GetPathingLastNodeIndex(spCurrentPath.operator->())))->FUN_00717e50().GetPoint() -
+                    spCurrentPath->GetVirtualNode(GetPathingLastNodeIndex(spCurrentPath.operator->()))->Location.Location -
                     *static_cast<const Actor*>(pActor)->GetPos();
                 if (kDelta.GetSquaredXYLength() <= spCurrentRequest.operator->()->FUN_009b0bd0() * spCurrentRequest.operator->()->FUN_009b0bd0())
                 {
