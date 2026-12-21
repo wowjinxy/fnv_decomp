@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the native Win32 media reset paths without starting playback or loading assets."""
+"""Exercise Win32 media resets and playback queries without starting audio or loading assets."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -19,6 +19,10 @@ def run():
         section('tools/x64/fnv_native_media_threads.cpp', 'int DAT_011dd36c = 0;', end=';'),
         section('src/fallout/misc/taskqueueinterface.cpp', 'void TaskQueueInterface::CopyStringToBuffer('),
         section('src/fallout/interface/menus/startmenu.cpp', 'void __cdecl FalloutAudioMedia_MediaClear()'),
+        section('src/fallout/audio/falloutradio.cpp', 'void FalloutAudioMedia_MediaSetRadio(unsigned char value)'),
+        section(media, 'unsigned char FalloutAudioMedia::IsRadioPlaying()'),
+        section(media, 'bool __cdecl FalloutAudioMedia_MediaIsPlaying('),
+        section(media, 'unsigned int FalloutAudioMedia_MediaGetDuration('),
     ]
     cl, env = find_msvc('x86')
     support = ROOT / 'tools/x64'

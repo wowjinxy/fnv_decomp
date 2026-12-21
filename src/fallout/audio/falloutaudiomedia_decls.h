@@ -3,26 +3,11 @@
 #define FALLOUTAUDIOMEDIA_DECLS_H
 
 
-#include "../../../include/MEDIATYPE.h"
+#include "../../../include/FalloutAudioMedia.h"
 #include "../../../include/FalloutAudioMediaState.h"
 
 unsigned long GetCurrentThreadId();
 void FalloutAudioMedia_MediaAccessLeave();
-extern unsigned char DAT_011dd313;
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-  public:
-    static void BeginMediaUpdate();
-    static void EndMediaUpdate();
-    static void FadeOutMedia(int, MEDIATYPE);
-    static void PlayMedia(BGSMusicType*);
-    static void PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-    static char IsRadioPlaying();
-    static bool IsMediaPlaying(MEDIATYPE, bool);
-    static void Startup();
-    static void Update();
-};
 
 namespace fnv_anon_falloutaudiomedia {}
 using namespace fnv_anon_falloutaudiomedia;

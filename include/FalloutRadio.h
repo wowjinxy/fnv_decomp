@@ -13,6 +13,7 @@ extern bool DAT_011dd434;
 extern unsigned char DAT_011dd435;
 extern unsigned char DAT_011dd436;
 extern unsigned char DAT_011dd437;
+unsigned char __cdecl FalloutRadio_GetIsDialogueOnlyRadio();
 
 // pdb: class FalloutRadio, size 0x1, 0 members
 class FalloutRadio

@@ -83832,14 +83832,14 @@
     },
     {
      "address": "0x00830ad0",
-     "symbol": "?IsRadioPlaying@FalloutAudioMedia@@SADXZ",
+     "symbol": "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ",
      "size": 92
     }
    ],
    "symbols": {
     "?BeginMediaUpdate@FalloutAudioMedia@@SAXXZ": "0x008304a0",
     "?EndMediaUpdate@FalloutAudioMedia@@SAXXZ": "0x008304c0",
-    "?IsRadioPlaying@FalloutAudioMedia@@SADXZ": "0x00830ad0",
+    "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ": "0x00830ad0",
     "?PlayAudioMedia@fnv_008300c0@@YAXHPBDI_N1MI@Z": "0x008300c0",
     "?PlayMusicType@@YAXPAVBGSMusicType@@@Z": "0x00830010",
     "?ResetThreadFlags@@YAXXZ": "0x00830610",
@@ -83916,7 +83916,6 @@
     "?GetAttenuation@BGSMusicType@@QAEMXZ": "0x00830080",
     "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ": "0x00830490",
     "?FalloutAudioMedia_MediaIsPlaying@@YA_NK_N@Z": "0x00830750",
-    "?FUN_00830ad0@@YA_NXZ": "0x00830ad0",
     "?NiAVObject_GetParent@AcousticSpace@@QAEPAVAcousticEntry@@H@Z": "0x009611e0",
     "?FUN_00aa6550@BSThread@@QAEXH@Z": "0x00aa6550",
     "?GetMusicVolume_00ad7ab0@BSAudio@@QAEMXZ": "0x00ad7ab0",
@@ -84488,15 +84487,10 @@
     "?FUN_008304c0@@YAXXZ": "0x008304c0",
     "?FUN_008304c0@fnv_008359e0@@YAXXZ": "0x008304c0",
     "?FalloutAudioMedia_MediaPause@@YAXXZ": "0x008305e0",
-    "?FalloutAudioMedia_MediaIsPlaying@RadioUpdate@@YA_NHH@Z": "0x00830750",
-    "?FalloutAudioMedia_MediaGetDuration@@YAHH@Z": "0x008308c0",
-    "?FalloutAudioMedia_MediaGetDuration@RadioUpdate@@YAIH@Z": "0x008308c0",
     "?FalloutRadio_TunePipboyToStation@@YAXPAX_N@Z": "0x00832240",
     "?FalloutRadio_StationState_SetShouldBePlaying@FUN_00832440_shell@@QAEX_N@Z": "0x00832440",
     "?FalloutRadio_StationState_SetShouldBePlaying@RadioStationConversationView@@QAEX_N@Z": "0x00832440",
     "?FalloutRadio_StationState_SetShouldBePlaying@RadioSub@fnv_00832240@@QAEX_N@Z": "0x00832440",
-    "?FalloutAudioMedia_MediaSetRadio@@YAXH@Z": "0x008325a0",
-    "?FalloutAudioMedia_MediaSetRadio@@YAX_N@Z": "0x008325a0",
     "?FalloutRadio_GetActiveStation@@YAPAUSta@@PAVTESSound@@@Z": "0x00832830",
     "?FalloutRadio_GetActiveStation@@YAPAUStationView@@PAX@Z": "0x00832830",
     "?FalloutRadio_GetActiveStation@fnv_00832240@@YAPAURadioState@1@PAX@Z": "0x00832830",
@@ -84512,8 +84506,6 @@
     "?FalloutRadio_StationState_SetPlayingSong@RadioUpdateSub4@@QAEXH@Z": "0x00833c40",
     "?FalloutRadio_StationState_SetPlayingSong@State@RadioUpdate@@QAEX_N@Z": "0x00833c40",
     "?FalloutRadio_GetIsDialogueOnlyRadio@@YAEXZ": "0x00833ce0",
-    "?FalloutRadio_GetIsDialogueOnlyRadio@RadioUpdate@@YA_NXZ": "0x00833ce0",
-    "?FalloutAudio_IsRadioMute@RadioUpdate@@YA_NXZ": "0x00833cf0",
     "?FalloutRadio_StationState_SetOutOfPBRange@RadioSignal@@QAEX_N@Z": "0x00834210",
     "?FalloutRadio_UpdateStation@@YAXPAVRadioStationState@FalloutRadio@@@Z": "0x00834260",
     "?RadioEntry_Data_GetFlags1@RadioUpdateSub4@@QAE_NXZ": "0x00835650",
@@ -84597,7 +84589,6 @@
     "?IsInterior@TESObjectCELL@@QAE_NXZ": "0x00425fd0",
     "?IsModLoaded@DataHandlerStub@@QAE_NI@Z": "0x00469860",
     "?IsPlaying@BSSoundHandle@@QAE_NXZ": "0x00ad8930",
-    "?IsRadioPlaying@FalloutAudioMedia@@SA_NXZ": "0x00830ad0",
     "?IsValid@BSSoundHandle@@QAE_NXZ": "0x00ad8ce0",
     "?LookupFormByID@@YAPAVTESForm@@I@Z": "0x004839c0",
     "?MarkRefID@SaveLoadStub@@QAEXI@Z": "0x0084a9c0",
@@ -84736,7 +84727,10 @@
     "?ApplyLoadBuffer@FalloutRadio@@SAXPAVBGSLoadGameBuffer@@@Z": "0x00836e20",
     "?FinishLoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x008366c0",
     "?FinishLoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836470",
-    "?FalloutRadio_SoundCompletionCallback@@YAXPAX_N@Z": "0x008357e0"
+    "?FalloutRadio_SoundCompletionCallback@@YAXPAX_N@Z": "0x008357e0",
+    "?FalloutAudioMedia_MediaIsPlaying@@YA_NK_N@Z": "0x00830750",
+    "?FalloutAudioMedia_MediaGetDuration@@YAIK@Z": "0x008308c0",
+    "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ": "0x00830ad0"
    }
   },
   {
@@ -84770,10 +84764,8 @@
     "?FUN_004538c0@ATM@@QAEXXZ": "0x004538c0",
     "?FUN_008304a0@@YAXXZ": "0x008304a0",
     "?FUN_008304c0@@YAXXZ": "0x008304c0",
-    "?FalloutAudioMedia_MediaSetRadio@@YAX_N@Z": "0x008325a0",
     "?FalloutRadio_StationState_SetContBroadcast@RadioConversation@FalloutRadio@@QAEX_N@Z": "0x00833100",
     "?FalloutRadio_StationState_IsTransmitting@RadioConversation@FalloutRadio@@QAE_NXZ": "0x00833be0",
-    "?FalloutRadio_GetIsDialogueOnlyRadio@@YA_NXZ": "0x00833ce0",
     "?FalloutRadio_UpdateStation@@YAXPAVRadioStationState@FalloutRadio@@@Z": "0x00834260",
     "?Conversation_FirstItem@Conversation@@QAE_NXZ": "0x0083b9a0",
     "?Conversation_NextItem@Conversation@@QAE_NXZ": "0x0083b9f0",
@@ -84794,7 +84786,9 @@
     "?g_011dd5e8@@3VATM@@A": "0x011dd5e8",
     "$SG70664": "0x0107ceec",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0"
+    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0",
+    "?FalloutAudioMedia_MediaSetRadio@@YAXE@Z": "0x008325a0",
+    "?FalloutRadio_GetIsDialogueOnlyRadio@@YAEXZ": "0x00833ce0"
    }
   },
   {

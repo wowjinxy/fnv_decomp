@@ -23,6 +23,7 @@ float DAT_011dd308;
 float DAT_011dd30c;
 char DAT_011dd310;
 char DAT_011dd311;
+unsigned char DAT_011dd313;
 unsigned long DAT_011dd314;
 unsigned int DAT_011dd318;
 unsigned int DAT_011dd31c;
@@ -131,7 +132,7 @@ unsigned int FAMThread::ThreadProc()
 // @fnv 0x00830ad0
 // pdb: FalloutAudioMedia::MediaIsRadio | FalloutAudioMedia.obj | retail, call graph (shared callers), high
 // pdb locals: ret
-char FalloutAudioMedia::IsRadioPlaying()
+unsigned char FalloutAudioMedia::IsRadioPlaying()
 {
     struct RadioState
     {
@@ -139,7 +140,7 @@ char FalloutAudioMedia::IsRadioPlaying()
         char padding0;
         char padding1;
         char padding2;
-        char result;
+        unsigned char result;
     } state;
 
     GetCurrentThreadId();
@@ -147,7 +148,7 @@ char FalloutAudioMedia::IsRadioPlaying()
         state.isRadio = 0;
     else
         state.isRadio = 1;
-    state.result = (char)state.isRadio;
+    state.result = static_cast<unsigned char>(state.isRadio);
     FalloutAudioMedia_MediaAccessLeave();
     return state.result;
 }
@@ -751,7 +752,6 @@ extern MediaLocationController* DAT_011dd374;
 extern MediaSet* DAT_011dd378;
 extern MediaLocationRecord* DAT_011dd380;
 bool Menu_IsMenuVisible(int);
-bool FUN_00830ad0();
 // @fnv 0x0082fb70
 // src: XBOX_RETAIL_PDB 0x0082fb70
 // pdb: FalloutAudioMedia::Update | FalloutAudioMedia.obj | retail, call graph, high
@@ -815,7 +815,7 @@ void FalloutAudioMedia_Update()
         {
             if (g_thePlayer->IsInCombat(false))
                 StartFade(1000, 0);
-            else if (FalloutAudioMedia_MediaIsPlaying(0, true) && !FUN_00830ad0() && !DAT_011dd374)
+            else if (FalloutAudioMedia_MediaIsPlaying(0, true) && !FalloutAudioMedia::IsRadioPlaying() && !DAT_011dd374)
             {
                 StartFade(5000, 4);
                 StartFade(5000, 5);

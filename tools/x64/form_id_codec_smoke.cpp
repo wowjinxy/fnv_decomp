@@ -6,7 +6,7 @@
 #include <initializer_list>
 #include <new>
 #include "ENUM_FORM_ID.h"
-#include "MEDIATYPE.h"
+#include "FalloutAudioMedia.h"
 #include "BSAudio.h"
 #include "BSAudioManager.h"
 #include "BGSLoadGameBuffer.h"
@@ -52,7 +52,6 @@ void __cdecl SaveGameWarning(const char*, ...) { ++warnings; }
 void FNV_Warning(const char*) { ++warnings; }
 void _FNV_Warning(const char*) { ++warnings; }
 unsigned int DAT_011dd42c;
-void FalloutAudioMedia_MediaSetRadio(bool);
 namespace RadioUpdate { void FalloutRadio_PipboyUpdate(bool); }
 #include "form_id_bodies.inl"
 
@@ -100,9 +99,9 @@ void BSAudioManager::BSAudioManager_SetCompletionCallback(unsigned id, BSSoundHa
     if (context)
         stateAtRegistration = static_cast<FalloutRadio::RadioStationState*>(context)->station.state;
 }
-bool FalloutAudioMedia::IsRadioPlaying() { Record(Query); return false; }
+unsigned char FalloutAudioMedia::IsRadioPlaying() { Record(Query); return false; }
 void FalloutAudioMedia::BeginMediaUpdate() { Record(Begin); }
-void FalloutAudioMedia_MediaSetRadio(bool value) { Record(SetRadio, value); }
+void FalloutAudioMedia_MediaSetRadio(unsigned char value) { Record(SetRadio, value); }
 void FalloutAudioMedia::PlayMedia(MEDIATYPE type, const char*, unsigned, bool, bool, float, unsigned)
 {
     Record(Play, type);

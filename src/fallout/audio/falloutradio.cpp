@@ -57,7 +57,7 @@ class TESSound;
 
 #include "../../../include/SettingT_GameSettingCollection_.h"
 
-#include "../../../include/MEDIATYPE.h"
+#include "../../../include/FalloutAudioMedia.h"
 
 
 
@@ -79,16 +79,6 @@ void FalloutRadio::RadioReceiver::InitLoadGame(BGSLoadGameBuffer*)
 {
     form = savedFormID ? dynamic_cast<TESObjectREFR*>(TESForm_GetFormByNumericID(savedFormID)) : nullptr;
 }
-
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-  public:
-    static void PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-    static void BeginMediaUpdate();
-    static void EndMediaUpdate();
-    static bool IsRadioPlaying();
-};
 
 // Exe 0x008324e0: unit-local Interface view; declarations and layout are preserved.
 class FalloutradioInterfaceView
@@ -126,8 +116,6 @@ extern TimeGlobal g_timeGlobal;
 extern PlayerCharacter* g_thePlayer;
 extern TESDataHandler* g_dataHandler;
 const char DAT_0107ce14[] = "AMLRadio";
-
-void FalloutAudioMedia_MediaSetRadio(bool);
 
 
 
@@ -675,7 +663,6 @@ void UpdateRadioSignals(bool abUpdateSignals)
     stationlist.RemoveAll();
 }
 
-extern unsigned char DAT_011dd313;
 
 // @fnv 0x008325a0
 // src: COMMUNITY 0x008325a0
@@ -1725,16 +1712,12 @@ struct Player
 extern Player* DAT_011dea3c;
 void BSStringT_char_SPrintF(::BSStringT<char>*, const char*, ...);
 float powf_004dd150(float, float);
-bool FalloutAudioMedia_MediaIsPlaying(int, int);
-bool FalloutRadio_GetIsDialogueOnlyRadio();
-bool FalloutAudio_IsRadioMute();
 unsigned int BSstrlen(const char*);
 int FUN_00ec7750(const char*, const char*);
 void Interface_ShowSubtitle(const char*, BSSoundHandle, NiPoint3, Player*, bool);
 void BSsprintf(char*, unsigned int, const char*, ...);
 void FUN_00406d30(char*, unsigned int, const char*);
 void PlayAudioMedia(int, const char*, int, int, int, float, unsigned int);
-unsigned int FalloutAudioMedia_MediaGetDuration(int);
 extern char DAT_011dd448[260];
 // Updates the radio station state: plays or stops sounds, sets volume, handles voice tracks and resets the current sound when idle.
 // @fnv 0x008331c0
@@ -2763,12 +2746,9 @@ class RadioUpdateFSetting
     float* Setting_Float_00403e20();
 };
 
-int __cdecl FalloutAudioMedia_MediaGetDuration(int);
 void __cdecl FalloutAudioMedia_MediaPause();
 void __cdecl ResetThreadFlags();
-unsigned char __cdecl FalloutRadio_GetIsDialogueOnlyRadio();
 void __cdecl FUN_008304a0();
-void __cdecl FalloutAudioMedia_MediaSetRadio(int);
 void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
 void __cdecl FUN_008304c0();
 void __cdecl AdvanceConversation(RadioUpdateState*, int);

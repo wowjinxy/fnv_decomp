@@ -10,7 +10,7 @@
 #include "../../../include/FalloutRadioLists.h"
 #include "../../../include/FalloutAudioHandles.h"
 
-#include "../../../include/MEDIATYPE.h"
+#include "../../../include/FalloutAudioMedia.h"
 #include <stddef.h>
 
 // Both radio units walk the lists owned by the startup initializers.
@@ -19,25 +19,12 @@ using StationList = BSSimpleList<FalloutRadio::RadioStationState*>;
 static_assert(sizeof(void*) != 4 || (sizeof(ReceiverList) == 8 && offsetof(ReceiverList, m_item) == 0 && offsetof(ReceiverList, m_pkNext) == 4), "Win32 receiver list");
 static_assert(sizeof(void*) != 4 || (sizeof(StationList) == 8 && offsetof(StationList, m_item) == 0 && offsetof(StationList, m_pkNext) == 4), "Win32 station list");
 
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-  public:
-    static void PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-    static void BeginMediaUpdate();
-    static void EndMediaUpdate();
-    static bool IsRadioPlaying();
-};
-
 extern FalloutRadio::RadioStationState* DAT_011dd42c;
-
-void FalloutAudioMedia_MediaSetRadio(bool);
 
 TESTopic* GetTopicSubTypeName(int, int);
 FalloutRadio::RadioStationState* CreateRadioStationState(BGSTalkingActivator*, bool);
 void FalloutRadio_UpdateStation(FalloutRadio::RadioStationState*);
 void AdvanceConversation(FalloutRadio::RadioStationState*, TESTopic*);
-bool FalloutRadio_GetIsDialogueOnlyRadio();
 void FUN_008304a0();
 void FUN_008304c0();
 class ATM

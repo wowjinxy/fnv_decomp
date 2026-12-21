@@ -43,7 +43,7 @@ PARTS = {
     'src/fallout/audio/falloutradio.cpp': (
         'void __cdecl FalloutRadio_SoundCompletionCallback(void* context, bool abSkip)',
         'bool DAT_011dd434 = false;', 'unsigned char DAT_011dd436 = 0;', 'unsigned char DAT_011dd437 = 0;',
-        'class FalloutAudioMedia\n{', 'bool FalloutRadio::SetRadioEnabled(',
+        'bool FalloutRadio::SetRadioEnabled(',
         'void FalloutRadio::ApplyLoadBuffer(', 'void FalloutRadio::RadioStationState::FinishLoadGame(',
         'FalloutRadio::RadioReceiver::RadioReceiver()', 'FalloutRadio::RadioConversation::RadioConversation()',
         'FalloutRadio::RadioStationState::RadioStationState()',

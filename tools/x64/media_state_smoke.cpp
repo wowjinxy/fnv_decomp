@@ -1,10 +1,41 @@
-// Compiled with the production storage, copy, reset and per-channel teardown.
+// Compiled with production storage, copy, reset, per-channel teardown and queries.
 #include <cassert>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
+#include "FalloutAudioMedia.h"
 #include "FalloutAudioMediaState.h"
 #include "fnv_native_task_interface.h"
+
+// In the media unit this name denotes PC 00830470 (enter), not the Windows API.
+enum class Access { Idle, ExpectEnter, Held, Released };
+static Access access = Access::Idle;
+
+unsigned long GetCurrentThreadId()
+{
+    assert(access == Access::ExpectEnter);
+    access = Access::Held;
+    return 0;
+}
+
+void FalloutAudioMedia_MediaAccessLeave()
+{
+    assert(access == Access::Held);
+    access = Access::Released;
+}
+
 #include "media_state.inl"
+
+template<class Function, class... Args>
+static auto Query(Function fn, Args... args)
+{
+    assert(access == Access::Idle);
+    access = Access::ExpectEnter;
+    auto result = fn(args...);
+    assert(access == Access::Released);
+    access = Access::Idle;
+    return result;
+}
 
 // The production thread only clears its slot if the command is still current.
 static void Finish(int channel, int id2)
@@ -52,6 +83,65 @@ struct Channel
     }
 };
 
+static void CheckPlayback(const Channel& first, const Channel& second)
+{
+    const auto radio = FalloutAudioMedia::IsRadioPlaying;
+    const auto playing = FalloutAudioMedia_MediaIsPlaying;
+    const auto duration = FalloutAudioMedia_MediaGetDuration;
+    assert(DAT_011dd313 == 0 && Query(radio) == 0);
+    assert(!Query(playing, 0, true) && !Query(playing, 7, false));
+    assert(Query(duration, 0) == 0);
+
+    // The override is a raw byte, not a track. Clearing the channels must preserve it.
+    FalloutAudioMedia_MediaSetRadio(0x80);
+    assert(DAT_011dd313 == 0x80 && Query(radio) == 1);
+    assert(!Query(playing, 7, true) && Query(duration, 7) == 0);
+    first.Seed(3);
+    second.Seed(5);
+    FalloutAudioMedia_MediaClear();
+    assert(DAT_011dd313 == 0x80 && Query(radio) == 1);
+    FalloutAudioMedia_MediaSetRadio(0);
+    assert(DAT_011dd313 == 0 && Query(radio) == 0);
+
+    // Each channel needs both a radio type and a nonzero track. The radio
+    // query ignores fading, unlike the type-specific and wildcard queries.
+    for (const auto& channel : {first, second})
+    {
+        *channel.type = MEDIATYPE_MEDIA_RADIO;
+        assert(Query(radio) == 0 && !Query(playing, 7, true));
+        *channel.track = 23;
+        *channel.flags = 2;
+        assert(Query(radio) == 1);
+        assert(!Query(playing, 7, true) && Query(playing, 7, false));
+        assert(!Query(playing, 0, true) && Query(playing, 0, false));
+        *channel.flags = 8;
+        assert(Query(playing, 7, true) && !Query(playing, 7, false));
+        assert(Query(playing, 0, true) && !Query(playing, 0, false));
+        *channel.flags = static_cast<char>(0x80);
+        assert(Query(playing, 7, true) && Query(playing, 7, false));
+        assert(!Query(playing, 6, false));
+        FalloutAudioMedia_MediaClear();
+    }
+
+    // Duration reads the active channel only, even if the other type matches.
+    first.Seed(2);
+    second.Seed(8);
+    *first.duration = 0x80000001u;
+    *second.duration = 32000;
+    assert(Query(radio) == 0);
+    assert(Query(playing, 0, true) && Query(playing, 0, false));
+    assert(Query(duration, 0) == 32000 && Query(duration, 8) == 32000);
+    assert(Query(duration, 2) == 0);
+    DAT_011dd36c = 1;
+    assert(Query(duration, 0) == 0x80000001u && Query(duration, 2) == 0x80000001u);
+    assert(Query(duration, 8) == 0);
+    *first.track = 0;
+    assert(Query(duration, 0) == 0 && Query(duration, 2) == 0);
+    DAT_011dd36c = 2;
+    assert(Query(duration, 0) == 0 && Query(duration, 8) == 0);
+    FalloutAudioMedia_MediaClear();
+}
+
 int main()
 {
     const Channel first{&DAT_011dd0f0, &DAT_011dd300, &DAT_011dd304, &DAT_011dd308, &DAT_011dd30c,
@@ -63,6 +153,7 @@ int main()
     first.Check(0, true);
     second.Check(0, true);
     assert(DAT_011dd36c == 0);
+    CheckPlayback(first, second);
     DAT_011dd36c = 1;
     first.Seed(5);
     second.Seed(7);
@@ -86,5 +177,5 @@ int main()
         second.Check(0);
         assert(DAT_011dd36c == 0);
     }
-    std::puts("Win32 media: 30 fields, cold state, full paths, stale commands, isolated and repeated resets passed");
+    std::puts("Win32 media: radio, fading, duration, lock order, full paths, stale commands and resets passed");
 }
