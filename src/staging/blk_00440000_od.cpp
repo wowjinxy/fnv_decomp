@@ -1,4 +1,5 @@
 #include "../../include/BSShaderLevels.h"
+#include "../../include/FalloutAudioMedia.h"
 
 // src/staging/blk_00440000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -1739,11 +1740,6 @@ int __thiscall FUN_00446de0_Class::BackgroundCloneThread_GetQueuedCount()
 }
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-struct FalloutAudioMedia
-{
-    static void __cdecl Update();
-};
 struct S78080
 {
     void __thiscall MemoryLevelManager_CheckMemoryLevel();

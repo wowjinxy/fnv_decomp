@@ -1,4 +1,5 @@
 #include "../../../include/BSExtraDataTags.h"
+#include "../../../include/FalloutAudioMedia.h"
 #include "../../../include/FalloutAudioMediaState.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/RendererAspect.h"
@@ -755,13 +756,6 @@ struct FUN_0086f640_shell : public Main
 };
 
 
-
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-  public:
-    static void __cdecl Update();
-};
 
 class SoundPlaybackManager
 {

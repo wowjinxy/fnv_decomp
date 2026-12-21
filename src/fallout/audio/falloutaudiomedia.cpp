@@ -76,9 +76,13 @@ void FalloutAudioMedia::EndMediaUpdate()
 // @fnv 0x00830010
 void FalloutAudioMedia::PlayMedia(BGSMusicType* musicType)
 {
-    if (musicType)
-        PlayMedia(MEDIATYPE_MEDIA_SPECIAL, musicType->GetRandomEntry(), 1000, musicType->GetLooping(), false,
-                  musicType->GetAttenuation(), 0);
+    if (!musicType)
+        return;
+
+    // Preserve the PC read order: selecting a track can change the music record.
+    const float attenuation = musicType->GetAttenuation();
+    const bool loop = musicType->GetLooping();
+    PlayMedia(MEDIATYPE_MEDIA_SPECIAL, musicType->GetRandomEntry(), 1000, loop, false, attenuation, 0);
 }
 
 // @fnv 0x00830680
@@ -250,15 +254,6 @@ float log_0082ffd0(float _X)
 float __cdecl Falloutaudiomedia_ForwardCall_0082fff0(float value)
 {
     return static_cast<float>(std::log10(static_cast<double>(value)));
-}
-
-// If aiMusicType is non-null, plays it as music media using its random entry, FUN_00830050 and FUN_00830080 values.
-// @fnv 0x00830010
-void __cdecl PlayMusicType(BGSMusicType* aiMusicType)
-{
-    if (aiMusicType)
-        FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_SPECIAL, aiMusicType->GetRandomEntry(), 1000, aiMusicType->GetLooping(),
-                                     false, aiMusicType->GetAttenuation(), 0);
 }
 
 // Returns true if the float at offset 0x24 is greater than zero.
@@ -736,7 +731,7 @@ bool Menu_IsMenuVisible(int);
 // src: XBOX_RETAIL_PDB 0x0082fb70
 // pdb: FalloutAudioMedia::Update | FalloutAudioMedia.obj | retail, call graph, high
 // pdb locals: bInCombat, latestType, ticks, pregion, pRSD
-void FalloutAudioMedia_Update()
+void FalloutAudioMedia::Update()
 {
     SetEvent(DAT_011dd3b0);
     if (DAT_011dd313)

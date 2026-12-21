@@ -83724,7 +83724,7 @@
     },
     {
      "address": "0x0082fb70",
-     "symbol": "?FalloutAudioMedia_Update@@YAXXZ",
+     "symbol": "?Update@FalloutAudioMedia@@SAXXZ",
      "size": 847
     },
     {
@@ -83842,10 +83842,10 @@
     "?BeginMediaUpdate@FalloutAudioMedia@@SAXXZ": "0x008304a0",
     "?EndMediaUpdate@FalloutAudioMedia@@SAXXZ": "0x008304c0",
     "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ": "0x00830ad0",
-    "?PlayMusicType@@YAXPAVBGSMusicType@@@Z": "0x00830010",
+    "?PlayMedia@FalloutAudioMedia@@SAXPAUBGSMusicType@@@Z": "0x00830010",
     "?ResetThreadFlags@@YAXXZ": "0x00830610",
     "?ScalarDeletingDestructor@FUN_0082f950_shell@@QAEPAXI@Z": "0x0082f950",
-    "?FalloutAudioMedia_Update@@YAXXZ": "0x0082fb70",
+    "?Update@FalloutAudioMedia@@SAXXZ": "0x0082fb70",
     "??0BSFile@@QAE@PBDHI_N@Z": "0x00b00260",
     "??0FAMThread@@QAE@XZ": "0x0082f610",
     "??1BSFile@@UAE@XZ": "0x00aff240",
@@ -271346,7 +271346,7 @@
     "?Play@BSSoundHandle@@QAE_N_N@Z": "0x00ad8830",
     "?PlayGroup@Animation@@QAEPAVBSAnimGroupSequence@@GW4ACTION_FLAGS@@HW4ANIM_GROUP_SECTION@@@Z": "0x00494740",
     "?PlayGroup@Animation@fnv_005c0df0@@QAEPAVBSAnimGroupSequence@@GHHH@Z": "0x00494740",
-    "?PlayMedia@FalloutAudioMedia@@SAXPAVBGSMusicType@@@Z": "0x00830010",
+    "?PlayMedia@FalloutAudioMedia@@SAXPAUBGSMusicType@@@Z": "0x00830010",
     "?Precache@BSAudio@@QAEXPBDIPAX@Z": "0x00ad8100",
     "?PrepareScriptMessage@@YAPBDPBD_N@Z": "0x00464f30",
     "?Print@CommandDebugText@@QAEHPBDMMHHMHPBX@Z": "0x00a0f8b0",

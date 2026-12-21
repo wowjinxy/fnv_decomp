@@ -551,16 +551,8 @@ class ScriptHeaderData;
 #include "../../include/OBJECT_ACTION.h"
 #include "../../include/ACTION_FLAGS.h"
 #include "../../include/ANIM_GROUP_SECTION.h"
-
-class BGSMusicType;
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-public:
-    static void PlayMedia(BGSMusicType*);
-    static void EndMediaUpdate();
-    static void Update();
-};
+#include "../../include/BGSMusicType.h"
+#include "../../include/FalloutAudioMedia.h"
 
 
 #include "../../include/Script.h"
@@ -923,10 +915,10 @@ bool Script::EvaluateScriptCallback(const ScriptParameter* parameters, const cha
                                Script* script, ScriptLocals* locals, double& result,
                                unsigned int& opcodeOffset)
 {
-    unsigned int musicID;
+    BGSMusicType* music;
     if (ExtractArgs(parameters, scriptData, &opcodeOffset, thisObject, container,
-                    script, locals, &musicID)) {
-        FalloutAudioMedia::PlayMedia(reinterpret_cast<BGSMusicType*>(musicID));
+                    script, locals, &music)) {
+        FalloutAudioMedia::PlayMedia(music);
         FalloutAudioMedia::EndMediaUpdate();
         FalloutAudioMedia::Update();
     }

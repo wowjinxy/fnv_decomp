@@ -2,7 +2,7 @@
 
 #include "MEDIATYPE.h"
 
-class BGSMusicType;
+struct BGSMusicType;
 
 // pdb: class FalloutAudioMedia, size 0x1, 0 members
 class FalloutAudioMedia
