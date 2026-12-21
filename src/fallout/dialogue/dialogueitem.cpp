@@ -63,34 +63,20 @@ void* __fastcall DeleteDialogueItem(DialogueItem* item, DialogueDeleteFlags argu
     return item;
 }
 
-namespace fnv_0083c670 {
-// pdb: class DialogueResponse, size 0x2c, 9 members
-struct DialogueResponse
-{
-    ~DialogueResponse();
-};
-struct ListX
-{
-    ~ListX();
-    bool _ref_008256d0();
-    DialogueResponse** _ref_006815c0();
-    void _ref_0063f7b0();
-};
-}  // namespace fnv_0083c670
-
-// Destructor that repeatedly deletes the list's current DialogueResponse and advances until the list reports empty.
+// A null head item may still have a successor. RemoveHead advances the inline head.
 // @fnv 0x0083c670
 // pdb: DialogueItem::~DialogueItem | DialogueItem.obj | retail, upstream name already matches, high
 // pdb locals: pList
 DialogueItem::~DialogueItem()
 {
-    fnv_0083c670::ListX* pList = reinterpret_cast<fnv_0083c670::ListX*>(&lResponses);
-    while (pList && !pList->_ref_008256d0())
+    while (!lResponses.IsEmpty())
     {
-        delete *pList->_ref_006815c0();
-        pList->_ref_0063f7b0();
+        delete lResponses.GetItem();
+        lResponses.RemoveHead();
     }
 }
+
+// @fnv 0x0083c720: MSVC emits the response deleting destructor in ~DialogueItem.
 
 struct FUN_0083c9e0_resp
 {

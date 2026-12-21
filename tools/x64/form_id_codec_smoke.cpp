@@ -45,8 +45,6 @@ static unsigned warnings;
 void __cdecl SaveGameWarning(const char*, ...) { ++warnings; }
 void FNV_Warning(const char*) { ++warnings; }
 void _FNV_Warning(const char*) { ++warnings; }
-// No game-wide deleting destructor support is linked into this fixture.
-void DialogueItem::operator delete(void* p) { ::operator delete(p); }
 #include "form_id_bodies.inl"
 
 using Receiver = FalloutRadio::RadioReceiver;
@@ -244,25 +242,6 @@ static void CheckStation(unsigned receiverID, unsigned stationID)
     delete duplicate;
 }
 
-// Release the probe's objects explicitly: the legacy game-wide conversation
-// destructor is not part of the save/load path. Nodes and strings own storage.
-static void ReleaseDialogue(Conversation* dialogue)
-{
-    auto& items = dialogue->lDialogueItems;
-    while (!items.IsEmpty())
-    {
-        auto* item = items.GetItem();
-        while (!item->lResponses.IsEmpty())
-        {
-            delete item->lResponses.GetItem();
-            item->lResponses.RemoveHead();
-        }
-        items.RemoveHead();
-        DialogueItem::operator delete(item);
-    }
-    ::operator delete(dialogue);
-}
-
 static void CheckDialogue()
 {
     auto* original = new Conversation;
@@ -291,10 +270,13 @@ static void CheckDialogue()
     };
     writer.WriteAtOffset(header, sizeof(header), 1);
     original->SaveGameBGS_0083c270(&writer);
-    ReleaseDialogue(original);
+    delete original;
+    assert(!FnvMemory::Size(original) && !FnvMemory::Size(item) && !FnvMemory::Size(empty));
+    assert(!FnvMemory::Size(first) && !FnvMemory::Size(second));
     BGSLoadGameBuffer reader;
     SetInput(reader, writer.pBuffer, writer.iBufferPosition);
-    RadioConversation radio;
+    auto* owner = new RadioConversation;
+    auto& radio = *owner;
     radio.LoadGame(&reader);
     auto* loaded = radio.conversation;
     assert(loaded && radio.receivers.IsEmpty() && reader.iBufferPosition == writer.iBufferPosition);
@@ -323,12 +305,14 @@ static void CheckDialogue()
     radio.InitLoadGame(&reader);
     assert(!empty->pSpeaker && !item->pSpeaker && loaded->pCurrentItem->GetItem() == item);
     assert(reader.iBufferPosition == writer.iBufferPosition);
-    auto* text = second->cText.String();
-    auto* voice = second->cVoice.String();
-    assert(FnvMemory::Size(text) && FnvMemory::Size(voice));
-    ReleaseDialogue(loaded);
-    assert(!FnvMemory::Size(text) && !FnvMemory::Size(voice));
-    radio.conversation = nullptr;
+    // One owner must clean up the conversation, both chains and both strings.
+    const void* owned[] = {
+        owner, loaded, loaded->pCurrentItem, empty, item, item->pCurrentResponse,
+        item->lResponses.GetItem(), second, second->cText.String(), second->cVoice.String(),
+    };
+    for (auto* p : owned) assert(FnvMemory::Size(p));
+    delete owner;
+    for (auto* p : owned) assert(!FnvMemory::Size(p));
 }
 
 int main()

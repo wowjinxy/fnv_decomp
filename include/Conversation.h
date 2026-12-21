@@ -20,6 +20,11 @@ public:
     Conversation(Character*, PlayerCharacter*, TESTopic*);
     ~Conversation();
     void* FUN_00798450(unsigned int);
+    void ClearList();
+    bool Conversation_NextItem();
+    void Conversation_PrecacheSounds();
+    bool Conversation_FirstItem();
+    DialogueItem* FUN_0083c820();
     short GetDialogueItemIndex(DialogueItem* apDialogueItem);
     DialogueItem* GetDialogueItemByIndex(unsigned short);
     unsigned short GetSaveSize_0083bb30();

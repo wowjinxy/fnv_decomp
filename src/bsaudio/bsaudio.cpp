@@ -6,6 +6,7 @@
 #include "../../include/BSAudioListener.h"
 #include "../../include/BSAudioManager.h"
 #include "../../include/BSSoundHandle.h"
+#include "../../include/Conversation.h"
 #include "../../include/AutoMemContext.h"
 #include "../../include/BSSoundHandle.h"
 #include "../../include/MemoryManager.h"
@@ -235,23 +236,13 @@ void BSAudio::Precache(char* apSoundName, unsigned int aiFlags)
     BSAudioManager::GetRandomGenerator().BSAudioManager_Precache(apSoundName, aiFlags);
 }
 
-struct FUN_0083b8d0_stub
-{
-    void FUN_0083b8d0();
-};
-struct FUN_00798450_shell
-{
-    void* FUN_00798450(unsigned int flags);
-};
-// Calls FUN_0083b8d0 on this, deletes this when flags has bit 1 set, and returns this.
 // @fnv 0x00798450
-// pdb: Conversation::~Conversation | Conversation.obj | retail, call graph (shared callers), low
-// pdb note: debug build links it to Conversation::`scalar deleting destructor'
-void* FUN_00798450_shell::FUN_00798450(unsigned int flags)
+// Conversation scalar deleting destructor. Bit zero controls storage release.
+void* Conversation::FUN_00798450(unsigned int flags)
 {
-    ((FUN_0083b8d0_stub*)this)->FUN_0083b8d0();
+    this->~Conversation();
     if (flags & 1)
-        operator delete(this);
+        ::operator delete(this);
     return this;
 }
 

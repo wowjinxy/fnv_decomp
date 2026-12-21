@@ -1,4 +1,5 @@
 #include <cassert>
+#include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -8,8 +9,45 @@
 #include "BSSimpleListReads.inl"
 #include "BSSimpleListRadio.inl"
 #include "FalloutRadioLists.h"
+#include "Conversation.h"
+#include "DialogueItem.h"
+#include "DialogueResponse.h"
 #include "InventoryStackRecord.h"
 #include "BSSoundHandle.h"
+
+// Record the exact order and multiplicity of non-null releases without
+// allocating in the observer. Every call still reaches the game allocator.
+namespace ProbeMemory
+{
+using FnvMemory::Allocate;
+static void* events[16];
+static int count = -1;
+
+void Free(void* p) noexcept
+{
+    if (p && count >= 0)
+    {
+        if (count < 16)
+            events[count] = p;
+        ++count;
+    }
+    FnvMemory::Free(p);
+}
+
+void Begin() { count = 0; }
+void Expect(std::initializer_list<const void*> expected)
+{
+    assert(expected.size() <= 16 && count == static_cast<int>(expected.size()));
+    int i = 0;
+    for (auto* p : expected)
+        assert(events[i++] == p && !FnvMemory::Size(p));
+    count = -1;
+}
+}
+
+#define FnvMemory ProbeMemory
+#include "fnv_native_global_new.cpp"
+#undef FnvMemory
 #include "accessor_bodies.inl"
 
 static_assert(sizeof(BSSoundHandle) == 12 && offsetof(BSSoundHandle, iSoundID) == 0);
@@ -160,9 +198,146 @@ static void CheckReceiverLookup()
     assert(!FnvMemory::Size(first) && !FnvMemory::Size(second));
 }
 
+static void CheckConversationCleanup()
+{
+    Conversation dialogue;
+    auto* item = new DialogueItem;
+    auto* response = new DialogueResponse;
+    response->cText = "Dialogue";
+    response->cVoice = "Radio.wav";
+    auto* text = response->cText.pString;
+    auto* voice = response->cVoice.pString;
+
+    // Both lists have an empty inline slot followed by a live node.
+    item->lResponses.AddHead(response);
+    item->lResponses.AddHead(response);
+    item->lResponses.GetItem() = nullptr;
+    auto* responseLink = item->pCurrentResponse = item->lResponses.GetNext();
+    dialogue.lDialogueItems.AddHead(item);
+    dialogue.lDialogueItems.AddHead(item);
+    dialogue.lDialogueItems.GetItem() = nullptr;
+    auto* itemLink = dialogue.pCurrentItem = dialogue.lDialogueItems.GetNext();
+    ProbeMemory::Begin();
+    dialogue.ClearList();
+    ProbeMemory::Expect({itemLink, responseLink, voice, text, response, item});
+    assert(dialogue.lDialogueItems.IsEmpty() && !dialogue.pCurrentItem);
+    ProbeMemory::Begin();
+    dialogue.ClearList();
+    ProbeMemory::Expect({});
+
+    for (unsigned flags = 0; flags < 4; ++flags)
+    {
+        auto* owner = new Conversation;
+        item = new DialogueItem;
+        owner->lDialogueItems.AddHead(item);
+        ProbeMemory::Begin();
+        void* result = owner->FUN_00798450(flags);
+        assert(result == owner);
+        if (flags & 1)
+            ProbeMemory::Expect({item, owner});
+        else
+        {
+            ProbeMemory::Expect({item});
+            assert(FnvMemory::Size(owner) >= sizeof(Conversation));
+            ::operator delete(owner);
+        }
+    }
+}
+
+static void CheckStationCleanup()
+{
+    auto* receiver = new Receiver;
+    DAT_011dd58c.AddHead(receiver);
+    for (bool alias : {false, true})
+    {
+        auto* owner = new FalloutRadio::RadioStationState;
+        auto& radio = owner->station;
+        auto* current = radio.conversation = new Conversation;
+        auto* next = radio.nextConversation = alias ? current : new Conversation;
+        radio.receivers.AddHead(receiver);
+        radio.receivers.AddHead(receiver);
+        auto* link = radio.receivers.GetNext();
+        ProbeMemory::Begin();
+        delete owner;
+        if (alias)
+            ProbeMemory::Expect({current, link, owner});
+        else
+            ProbeMemory::Expect({next, current, link, owner});
+        assert(DAT_011dd58c.GetItem() == receiver && FnvMemory::Size(receiver));
+    }
+    DAT_011dd58c.RemoveHead();
+    delete receiver;
+}
+
+static void CheckStationRemoval()
+{
+    auto& stations = DAT_011dd554;
+    assert(stations.IsEmpty());
+    auto* a = new FalloutRadio::RadioStationState;
+    auto* b = new FalloutRadio::RadioStationState;
+    auto* c = new FalloutRadio::RadioStationState;
+    stations.AddHead(c);
+    stations.AddHead(b);
+    stations.AddHead(a);
+    auto* middle = stations.GetNext();
+    auto* tail = middle->GetNext();
+    ProbeMemory::Begin();
+    stations.Remove(middle->GetItem()); // The key aliases the link being deleted.
+    ProbeMemory::Expect({middle});
+    assert(stations.GetItem() == a && stations.GetNext() == tail && FnvMemory::Size(tail));
+    assert(tail->GetItem() == c && !tail->GetNext() && FnvMemory::Size(b));
+    ProbeMemory::Begin();
+    stations.Remove(stations.GetItem());
+    assert(stations.GetItem() == c && !stations.GetNext());
+    stations.Remove(stations.GetItem());
+    ProbeMemory::Expect({tail});
+    assert(stations.IsEmpty() && FnvMemory::Size(a) && FnvMemory::Size(c));
+    delete a;
+    delete b;
+    delete c;
+}
+
+static void CheckMenuTopic()
+{
+    for (bool borrowed : {false, true})
+    {
+        auto* topic = new FUN_0083dec0;
+        topic->remappedRumor = borrowed;
+        topic->Set("Topic", 0);
+        auto* title = topic->pString;
+        auto* first = new DialogueResponse;
+        auto* second = new DialogueResponse;
+        first->cText = "Response";
+        second->cVoice = "Voice";
+        auto* text = first->cText.pString;
+        auto* voice = second->cVoice.pString;
+        topic->responses.AddHead(second);
+        topic->responses.AddHead(first);
+        auto* link = topic->responses.GetNext();
+        ProbeMemory::Begin();
+        delete topic;
+        if (borrowed)
+        {
+            ProbeMemory::Expect({link, title, topic});
+            assert(FnvMemory::Size(first) && FnvMemory::Size(second));
+            assert(!std::strcmp(first->cText.pString, "Response") && !std::strcmp(second->cVoice.pString, "Voice"));
+            ProbeMemory::Begin();
+            delete first;
+            delete second;
+            ProbeMemory::Expect({text, first, voice, second});
+        }
+        else
+            ProbeMemory::Expect({text, first, link, voice, second, title, topic});
+    }
+}
+
 int main()
 {
     assert(FnvMemory::Initialize());
+    CheckStationRemoval();
+    CheckMenuTopic();
+    CheckConversationCleanup();
+    CheckStationCleanup();
     CheckReceiverLifetime();
     CheckReceiverLookup();
     CheckRadioHeads();

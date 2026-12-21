@@ -14,12 +14,12 @@ template<> inline bool BSSimpleList<FalloutRadio::RadioReceiver*>::IsInList(Fall
 
 // PC 00905330 removes one matching pointer. The item can be a reference
 // to the head slot itself, and the detached node must not delete the tail.
-template<> inline void BSSimpleList<FalloutRadio::RadioReceiver*>::Remove(FalloutRadio::RadioReceiver* const& item)
+template<class T> inline void RemoveRadioItem(BSSimpleList<T>* head, const T& item)
 {
-    if (!item || IsEmpty())
+    if (!item || head->IsEmpty())
         return;
-    BSSimpleList* node = this;
-    BSSimpleList* previous = this;
+    BSSimpleList<T>* node = head;
+    BSSimpleList<T>* previous = head;
     while (node && node->m_item != item)
     {
         previous = node;
@@ -27,12 +27,22 @@ template<> inline void BSSimpleList<FalloutRadio::RadioReceiver*>::Remove(Fallou
     }
     if (!node)
         return;
-    if (node == this)
-        RemoveHead();
+    if (node == head)
+        head->RemoveHead();
     else
     {
         previous->m_pkNext = node->m_pkNext;
         node->m_pkNext = nullptr;
         delete node;
     }
+}
+
+template<> inline void BSSimpleList<FalloutRadio::RadioReceiver*>::Remove(FalloutRadio::RadioReceiver* const& item)
+{
+    RemoveRadioItem(this, item);
+}
+
+template<> inline void BSSimpleList<FalloutRadio::RadioStationState*>::Remove(FalloutRadio::RadioStationState* const& item)
+{
+    RemoveRadioItem(this, item);
 }

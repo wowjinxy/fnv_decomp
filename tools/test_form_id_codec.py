@@ -23,7 +23,9 @@ PARTS = {
         'template<class T> BSSimpleList<T>::BSSimpleList()', 'template<class T> BSSimpleList<T>::BSSimpleList(T& item)',
         'template<class T> void BSSimpleList<T>::AddHead(', 'template<class T> void BSSimpleList<T>::RemoveAll()',
         'template<class T> void BSSimpleList<T>::RemoveHead()', 'template<class T> BSSimpleList<T>::~BSSimpleList()'),
-    'src/bscore/bssimplelist_h_unit.cpp': ('void FalloutRadio::RadioConversation::InitLoadGame(',),
+    'src/bscore/bssimplelist_h_unit.cpp': (
+        'Conversation::~Conversation()', 'void Conversation::ClearList()',
+        'void FalloutRadio::RadioConversation::InitLoadGame('),
     'src/generated/global_object_initializers2.cpp': ('BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;',),
     'src/fallout/audio/falloutradio.cpp': (
         'FalloutRadio::RadioReceiver::RadioReceiver()', 'FalloutRadio::RadioConversation::RadioConversation()',
@@ -33,6 +35,7 @@ PARTS = {
     'src/fallout/ai/highprocess.cpp': ('DialogueItem::DialogueItem()',),
     'src/fallout/dialogue/dialogueresponse.cpp': ('DialogueResponse::DialogueResponse()',),
     'src/fallout/dialogue/dialogueitem.cpp': (
+        'DialogueItem::~DialogueItem()',
         'struct DialogueResponseArgument', 'struct DialogueSaveBufferArgument',
         'void __fastcall SetActiveDialogueResponse(', 'DialogueResponse* DialogueItem::GetActiveResponse()',
         'short DialogueItem::GetResponseIndex(', 'DialogueResponse* DialogueItem::GetResponseByIndex(',
@@ -43,6 +46,8 @@ PARTS = {
         'void Conversation::SaveGameBGS_0083c270(', 'void Conversation::InitLoadGame_0083c420('),
     'src/fallout/ai/processlists.cpp': ('void FalloutRadio::RadioConversation::LoadGame(',),
     'src/staging/blk_00820000_od.cpp': (
+        'DialogueResponse::~DialogueResponse()', 'FalloutRadio::RadioConversation::~RadioConversation()',
+        'FalloutRadio::RadioStationState::~RadioStationState()',
         'FalloutRadio::RadioReceiver::~RadioReceiver()', 'void FalloutRadio::RadioStationState::LoadGame(',
         'void DialogueItem::RefreshObjectRef(BGSLoadGameBuffer*', 'void DialogueItem::LoadGame(BGSLoadGameBuffer*',
         'void DialogueResponse::LoadGame(BGSLoadGameBuffer*'),

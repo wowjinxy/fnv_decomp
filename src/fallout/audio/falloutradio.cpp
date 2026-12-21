@@ -284,9 +284,6 @@ void FalloutRadio::InitLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
 #pragma pack(push, 1)
     struct LoadLocals
     {
-        void* stationResult;
-        RadioStationState* stationDeletion;
-        RadioStationState* stationCopy;
         unsigned int id;
         unsigned char padID1, padID2, padID3;
         bool removeID;
@@ -326,12 +323,7 @@ void FalloutRadio::InitLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
             locals.station->InitLoadGame(apLoadGameBuffer);
             if (!locals.station->form)
             {
-                locals.stationDeletion = locals.station;
-                locals.stationCopy = locals.stationDeletion;
-                if (locals.stationCopy)
-                    locals.stationResult = locals.stationCopy->FalloutRadio_FORadioStation_ScalarDtor(true);
-                else
-                    locals.stationResult = 0;
+                delete locals.station;
                 locals.station = 0;
                 locals.removeStation = true;
             }
@@ -936,24 +928,7 @@ void FUN_00835690_shell::SetFlag80(bool abSet)
     abSet ? flags |= 0x80 : flags &= ~0x80;
 }
 
-void _Deallocate(void*);
-struct Holder00832160
-{
-    void ForwardCall_008321c0();
-    void* FalloutRadio_FORadioStation_ScalarDtor(unsigned int);
-};
-// Calls FUN_008321c0, deallocates this when flags has bit 0 set, and returns this.
-// @fnv 0x00832160
-// src: XBOX_DEBUG_PDB 0x00832160
-// pdb: FalloutRadio::FORadioStation::`scalar deleting destructor' | FalloutRadio.obj | debug, call graph, high
-void* Holder00832160::FalloutRadio_FORadioStation_ScalarDtor(unsigned int flags)
-{
-    this->ForwardCall_008321c0();
-    if (flags & 1)
-        _Deallocate(this);
-    return this;
-}
-
+// @fnv 0x00832160: MSVC emits the scalar deleting destructor at delete sites.
 // @fnv 0x00832190: MSVC emits the scalar deleting destructor at delete sites.
 
 struct FUN_00832490_shell
@@ -2022,10 +1997,6 @@ void FalloutRadio_EnableNPCRadio(TESObjectREFR* apNPCRadio, ReferenceView* apTar
 }
 
 namespace fnv_008359e0 {
-struct Conversation
-{
-    ~Conversation();
-};
 struct RadioStateData
 {
     Conversation* conversation;
@@ -2148,10 +2119,6 @@ void __cdecl UpdateRadioReceivers(int updateMode)
 
 extern unsigned int DAT_011dd428;
 extern bool DAT_011dd448;
-struct FUN_00832160
-{
-    ~FUN_00832160();
-};
 // Resets radio globals, deletes all queued items from two lists, and stops the sound objects in the radio lists.
 // @fnv 0x00836ef0
 // pdb: FalloutRadio::Revert | FalloutRadio.obj | debug, object-file run extension, low
@@ -2168,7 +2135,7 @@ void ResetRadioGlobals()
     DAT_011dd448 = false;
     while (!DAT_011dd554.IsEmpty())
     {
-        delete reinterpret_cast<FUN_00832160*>(DAT_011dd554.GetItem());
+        delete DAT_011dd554.GetItem();
         DAT_011dd554.RemoveHead();
     }
     while (!DAT_011dd58c.IsEmpty())
@@ -2325,12 +2292,6 @@ class FUN_00475120_shell
 
 
 
-class FUN_00832160
-{
-  public:
-    ~FUN_00832160();
-};
-
 class FUN_00833100_shell
 {
   public:
@@ -2420,13 +2381,13 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
         sound = ((EffectSetting*)((P01ObjA*)a1)->GetNext())->GetBoltSound();
         if (!sound)
         {
-            delete ((FUN_00832160*)state3);
+            delete state3;
             return 0;
         }
         stationForm3 = FalloutRadio_GetRadioRefrForStation(sound, a1);
         if (!stationForm3)
         {
-            delete ((FUN_00832160*)state3);
+            delete state3;
             return 0;
         }
     }
@@ -2435,13 +2396,13 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
         space5 = ((P01ObjA*)a2)->GetNext();
         if (!space5)
         {
-            delete ((FUN_00832160*)state3);
+            delete state3;
             return 0;
         }
         stationForm3 = FalloutRadio_GetRadioRefrForStation(space5, a1);
         if (!stationForm3)
         {
-            delete ((FUN_00832160*)state3);
+            delete state3;
             return 0;
         }
     }
@@ -2452,7 +2413,7 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
 
     if (!stationForm3)
     {
-        delete ((FUN_00832160*)state3);
+        delete state3;
         return 0;
     }
 
@@ -3008,8 +2969,8 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
             }
             else
             {
-                delete ((RadioUpdateState*)pStation)->sub.ptr;
-                ((RadioUpdateState*)pStation)->sub.ptr = 0;
+                delete pStation->station.conversation;
+                pStation->station.conversation = nullptr;
                 aActor = 0;
                 ((RadioUpdateState*)pStation)->fc = 0;
                 ((RadioUpdateState*)pStation)->f10 = 0;

@@ -30,7 +30,6 @@ public:
     DialogueItem();
     DialogueItem(TESQuest* quest, TESTopic* topic, TESTopicInfo* info, TESObjectREFR* speaker);
     ~DialogueItem();
-    static void operator delete(void*);
     void LoadGame(BGSLoadFormBuffer*);
     void LoadGame(BGSLoadGameBuffer*);
     void RefreshObjectRef(BGSLoadFormBuffer*);

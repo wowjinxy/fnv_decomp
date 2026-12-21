@@ -378,22 +378,10 @@ void FUN_00831f40_Class::ReceiveConnection_Thunk(int aiArg1, int aiArg2)
     ReceiveConnection((int)this + 0x104, aiArg1, aiArg2);
 }
 
-struct FUN_008321c0_Class
-{
-    int m_kPointA;
-    int m_kPointB;
-    int m_iThirdValue;
-    int m_iFourthElementInteger;
-    void FUN_00836030();
-    void ForwardCall_008321c0();
-};
 // @fnv 0x008321c0
-// src: GUESS 0x008321c0 (confidence: low)
-// pdb: FalloutRadio::FORadioStation::~FORadioStation | FalloutRadio.obj | debug, object-file gap fill, medium
-void FUN_008321c0_Class::ForwardCall_008321c0()
-{
-    ((FUN_008321c0_Class*)((char*)this + 4))->FUN_00836030();
-}
+// The form is borrowed. The embedded station owns the conversation state.
+FalloutRadio::RadioStationState::~RadioStationState()
+{}
 
 // @fnv 0x00836630
 void FalloutRadio::RadioStationState::LoadGame(BGSLoadGameBuffer* buffer)
@@ -714,23 +702,6 @@ struct FUN_0083b7d0
 FUN_0083b7d0::~FUN_0083b7d0()
 {}
 
-void __cdecl Deallocate(void*);
-struct FUN_0083c750_class
-{
-    void __thiscall FUN_0083c750();
-    void* __thiscall FUN_0083c720(unsigned int flags);
-};
-// Calls FUN_0083c750, frees this with Deallocate when flags has bit 0 set, and returns this.
-// @fnv 0x0083c720
-// pdb: DialogueResponse::`scalar deleting destructor' | DialogueItem.obj | debug, object-file gap fill, medium
-void* __thiscall FUN_0083c750_class::FUN_0083c720(unsigned int flags)
-{
-    FUN_0083c750();
-    if (flags & 1)
-        Deallocate(this);
-    return this;
-}
-
 // @fnv 0x0083d0d0
 // pdb: DialogueItem::InitLoadGame | DialogueItem.obj | debug, object-file run extension, low
 void DialogueItem::RefreshObjectRef(BGSLoadGameBuffer*)
@@ -902,34 +873,15 @@ void DialogueItem::LoadGame(BGSLoadFormBuffer* buffer)
     LoadGame(static_cast<BGSLoadGameBuffer*>(buffer));
 }
 
-struct ListX
-{
-    ~ListX();
-};
-struct FUN_00836030_class
-{
-    Q* a;
-    Q* b;
-    int pad[4];
-    ListX c;
-    ~FUN_00836030_class();
-};
 // @fnv 0x00836030
-// pdb: FalloutRadio::StationState::~StationState | FalloutRadio.obj | debug, object-file gap fill, medium
-FUN_00836030_class::~FUN_00836030_class()
+FalloutRadio::RadioConversation::~RadioConversation()
 {
-    if (b != a)
-    {
-        delete b;
-        b = 0;
-    }
-    b = 0;
-    if (a)
-    {
-        delete a;
-        a = 0;
-    }
-    a = 0;
+    // The queued slot can alias the current conversation. Receivers are borrowed.
+    if (nextConversation != conversation)
+        delete nextConversation;
+    nextConversation = nullptr;
+    delete conversation;
+    conversation = nullptr;
 }
 
 struct FUN_00822a40_Class
@@ -3730,17 +3682,10 @@ Derived_00831fe0::Derived_00831fe0()
 {}
 
 
-struct FUN_0083c750 : ::BSStringT<char>
-{
-    char baseStringPadding[8];
-    ::BSStringT<char> m_uiX;
-    char memberStringPadding[8];
-    ~FUN_0083c750();
-};
-// Destructor with an empty body; the m_uiX member and the ::BSStringT<char> base are destroyed implicitly.
+// Member destruction releases cVoice (+0x10) before cText (+0x00).
 // @fnv 0x0083c750
 // pdb: DialogueResponse::~DialogueResponse | DialogueItem.obj | debug, object-file gap fill, medium
-FUN_0083c750::~FUN_0083c750()
+DialogueResponse::~DialogueResponse()
 {}
 
 namespace fnv_0082f1b0 {

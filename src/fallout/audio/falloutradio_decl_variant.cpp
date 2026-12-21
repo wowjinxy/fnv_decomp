@@ -5,6 +5,7 @@
 #include "../../../include/BGSTalkingActivator.h"
 #include "../../../include/TESObjectREFR.h"
 #include "../../../include/BSAudio.h"
+#include "../../../include/Conversation.h"
 #include "../../../include/DialogueItem.h"
 #include "../../../include/FalloutRadioLists.h"
 
@@ -34,18 +35,6 @@ extern BSSoundHandle DAT_011dd5bc;
 
 void FalloutAudioMedia_MediaSetRadio(bool);
 
-// pdb: class Conversation, size 0xc, 2 members
-class Conversation
-{
-  public:
-    BSSimpleList<DialogueItem*> lDialogueItems; // src: XBOX_RETAIL_PDB +0x0 (old: items)
-    BSSimpleList<DialogueItem*>* pCurrentItem; // src: XBOX_RETAIL_PDB +0x8 (old: current)
-    bool Conversation_NextItem();
-    void Conversation_PrecacheSounds();
-    bool Conversation_FirstItem();
-    DialogueItem* FUN_0083c820();
-    ~Conversation();
-};
 TESTopic* GetTopicSubTypeName(int, int);
 FalloutRadio::RadioStationState* CreateRadioStationState(BGSTalkingActivator*, bool);
 void FalloutRadio_UpdateStation(FalloutRadio::RadioStationState*);

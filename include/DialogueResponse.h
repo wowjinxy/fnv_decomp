@@ -24,6 +24,7 @@ public:
     unsigned int nResponseID;
 
     DialogueResponse();
+    ~DialogueResponse();
     void SaveGame(BGSSaveGameBuffer*);
     void LoadGame(BGSLoadGameBuffer*);
     void DialogueResponse_LoadGame(); // Legacy stream, 0083D550.

@@ -18,7 +18,8 @@
 #include "../../include/BSSimpleListRadio.inl"
 #include "../../include/Conversation.h"
 
-class DialogueResponse;
+#include "../../include/DialogueItem.h"
+#include "../../include/DialogueResponse.h"
 
 #include "../../include/EnchantmentItem.h"
 #include "../../include/MagicItem.h"
@@ -333,26 +334,11 @@ FUN_0066deb0::FUN_0066deb0()
     g_011d6124.AddHead(this);
 }
 
-namespace fnv_0083b8d0 {
-struct ListX
-{
-    int m_item;
-    ListX* m_pkNext;
-    ~ListX();
-};
-struct FUN_0083b8d0 : ListX
-{
-    void Conversation_ClearList();
-    ~FUN_0083b8d0();
-};
-
 // @fnv 0x0083b8d0
-// pdb: Conversation::~Conversation | Conversation.obj | debug, object-file gap fill, medium
-FUN_0083b8d0::~FUN_0083b8d0()
+Conversation::~Conversation()
 {
-    Conversation_ClearList();
+    ClearList();
 }
-}  // namespace fnv_0083b8d0
 
 struct FUN_0083e110_node
 {
@@ -767,41 +753,28 @@ void FalloutRadio::RadioConversation::InitLoadGame(BGSLoadGameBuffer* buffer)
 
 
 
-struct FUN_0083dec0_item
-{
-    void* FUN_0083c720(int);
-};
-
-struct FUN_0083dec0_node
-{
-    bool _ref_008256d0();
-    FUN_0083dec0_item** _ref_006815c0();
-    void _ref_0063f7b0();
-};
-
 struct FUN_0083dec0 : ::BSStringT<char>
 {
     char stringTailPadding[4];
-    ListX m_kNode;
+    BSSimpleList<DialogueResponse*> responses;
     char m_pad14[0x10];
-    bool m_flag;
+    bool remappedRumor;
     ~FUN_0083dec0();
 };
 
+static_assert(sizeof(void*) != 4 || offsetof(FUN_0083dec0, responses) == 0x0c, "Win32 menu responses");
+static_assert(sizeof(void*) != 4 || offsetof(FUN_0083dec0, remappedRumor) == 0x24, "Win32 borrowed menu responses");
+
 // @fnv 0x0083dec0
-// pdb: MenuTopic::~MenuTopic | MenuTopic.obj | debug, object-file gap fill, medium
-// pdb locals: pList
+// MenuTopic::~MenuTopic always releases the links. Remapped rumors borrow the payloads.
 FUN_0083dec0::~FUN_0083dec0()
 {
-    if (!m_flag)
+    if (!remappedRumor)
     {
-        FUN_0083dec0_node* node = (FUN_0083dec0_node*)&m_kNode;
-        while (node && !node->_ref_008256d0())
+        while (!responses.IsEmpty())
         {
-            FUN_0083dec0_item* item = *node->_ref_006815c0();
-            FUN_0083dec0_item* p = item;
-            p ? p->FUN_0083c720(1) : 0;
-            node->_ref_0063f7b0();
+            delete responses.GetItem();
+            responses.RemoveHead();
         }
     }
 }
@@ -997,38 +970,15 @@ Item_009b0e00* S009b0e00::FindOrCreateItem(int iKey, bool bA, bool bB)
     return pNew;
 }
 
-class B3B930Item
-{
-  public:
-    ~B3B930Item();
-};
-
-class B3B930List
-{
-  public:
-    bool IsEmpty();
-    B3B930Item** GetItem();
-    void RemoveHead();
-    void Conversation_ClearList();
-
-    B3B930Item* m_pkItem;
-    B3B930List* m_pkNext;
-    int m_iArrayLength;
-};
-
 // @fnv 0x0083b930
-// src: XBOX_PDB 0x0083b930
-// pdb: Conversation::ClearList | Conversation.obj | retail, upstream name already matches, high
-// pdb locals: pList
-void B3B930List::Conversation_ClearList()
+void Conversation::ClearList()
 {
-    B3B930List* pkList = this;
-    while (pkList && !pkList->IsEmpty())
+    while (!lDialogueItems.IsEmpty())
     {
-        delete *pkList->GetItem();
-        pkList->RemoveHead();
+        delete lDialogueItems.GetItem();
+        lDialogueItems.RemoveHead();
     }
-    m_iArrayLength = 0;
+    pCurrentItem = nullptr;
 }
 
 struct CleanupItem
@@ -1258,17 +1208,6 @@ void CopyOwner::CopyFromSource(CopySource* pCopy)
     }
 }
 
-struct Conv_00832010
-{
-    ~Conv_00832010();
-};
-struct Entry_00832010
-{
-    int unk00;
-    Conv_00832010* unk04;
-    ~Entry_00832010();
-};
-
 // Keep the read operations used by both radio units with the list lifetime methods.
 template FalloutRadio::RadioReceiver*& BSSimpleList<FalloutRadio::RadioReceiver*>::GetItem();
 template BSSimpleList<FalloutRadio::RadioReceiver*>* BSSimpleList<FalloutRadio::RadioReceiver*>::GetNext();
@@ -1281,6 +1220,7 @@ template bool BSSimpleList<FalloutRadio::RadioStationState*>::IsEmpty();
 template BSSimpleList<FalloutRadio::RadioStationState*>::BSSimpleList();
 template BSSimpleList<FalloutRadio::RadioStationState*>::~BSSimpleList();
 template void BSSimpleList<FalloutRadio::RadioStationState*>::RemoveAll();
+template void BSSimpleList<FalloutRadio::RadioStationState*>::RemoveHead();
 template BSSimpleList<FalloutRadio::RadioReceiver*>::BSSimpleList();
 template BSSimpleList<FalloutRadio::RadioReceiver*>::~BSSimpleList();
 template void BSSimpleList<FalloutRadio::RadioReceiver*>::RemoveAll();
@@ -1294,6 +1234,7 @@ template void BSSimpleList<unsigned int>::AddHead(unsigned int&);
 template BSSimpleList<DialogueItem*>::BSSimpleList();
 template BSSimpleList<DialogueItem*>::~BSSimpleList();
 template void BSSimpleList<DialogueItem*>::RemoveAll();
+template void BSSimpleList<DialogueItem*>::RemoveHead();
 template DialogueItem*& BSSimpleList<DialogueItem*>::GetItem();
 template BSSimpleList<DialogueItem*>* BSSimpleList<DialogueItem*>::GetNext();
 template bool BSSimpleList<DialogueItem*>::IsEmpty();
@@ -1301,6 +1242,7 @@ template void BSSimpleList<DialogueItem*>::AddTail(DialogueItem*&);
 template BSSimpleList<DialogueResponse*>::BSSimpleList();
 template BSSimpleList<DialogueResponse*>::~BSSimpleList();
 template void BSSimpleList<DialogueResponse*>::RemoveAll();
+template void BSSimpleList<DialogueResponse*>::RemoveHead();
 template DialogueResponse*& BSSimpleList<DialogueResponse*>::GetItem();
 template BSSimpleList<DialogueResponse*>* BSSimpleList<DialogueResponse*>::GetNext();
 template bool BSSimpleList<DialogueResponse*>::IsEmpty();
@@ -1323,10 +1265,10 @@ void FalloutRadio_Shutdown()
     {
         if (node->GetItem()->station.conversation)
         {
-            delete reinterpret_cast<Conv_00832010*>(node->GetItem()->station.conversation);
+            delete node->GetItem()->station.conversation;
             node->GetItem()->station.conversation = nullptr;
         }
-        delete reinterpret_cast<Entry_00832010*>(node->GetItem());
+        delete node->GetItem();
         node = node->GetNext();
     }
     DAT_011dd554.RemoveAll();

@@ -51,6 +51,7 @@ public:
         BSSimpleList<RadioReceiver*> receivers;
 
         RadioConversation();
+        ~RadioConversation();
         void SaveGame(BGSSaveGameBuffer*);
         void LoadGame(BGSLoadGameBuffer*);
         void InitLoadGame(BGSLoadGameBuffer*);
@@ -72,11 +73,11 @@ public:
         RadioConversation station;
 
         RadioStationState();
+        ~RadioStationState();
         void SaveGame(BGSSaveGameBuffer*);
         void LoadGame(BGSLoadGameBuffer*);
 
         void InitLoadGame(BGSLoadGameBuffer*);
-        void* FalloutRadio_FORadioStation_ScalarDtor(bool);
     };
 
     static bool __cdecl SetRadioEnabled(bool);

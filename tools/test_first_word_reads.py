@@ -1,4 +1,4 @@
-"""Check inventory and sound accessors at PC 00559450 and radio receiver lifetimes."""
+"""Check inventory and sound accessors at PC 00559450 and radio/dialogue ownership."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -16,6 +16,9 @@ def run():
     extra = 'src/fallout_shared/extradatalist.cpp'
     stage = 'src/staging/blk_00760000_od.cpp'
     radio = 'src/fallout/audio/falloutradio.cpp'
+    radio_stage = 'src/staging/blk_00820000_od.cpp'
+    strings = 'src/bscore/bsstring.cpp'
+    list_unit = 'src/bscore/bssimplelist_h_unit.cpp'
     globals_unit = 'src/generated/global_object_initializers2.cpp'
     bodies = [
         section(lists, 'template<class T> BSSimpleList<T>::BSSimpleList()'),
@@ -34,7 +37,20 @@ def run():
         section(radio, 'FalloutRadio::RadioReceiver::RadioReceiver()', end='{}'),
         section(radio, 'FalloutRadio::RadioStationState::RadioStationState()', end='{}'),
         section(radio, 'FalloutRadio::RadioConversation::RadioConversation()'),
-        section('src/staging/blk_00820000_od.cpp', 'FalloutRadio::RadioReceiver::~RadioReceiver()', end='{}'),
+        section(radio_stage, 'FalloutRadio::RadioReceiver::~RadioReceiver()', end='{}'),
+        section(radio_stage, 'FalloutRadio::RadioStationState::~RadioStationState()', end='{}'),
+        section(radio_stage, 'FalloutRadio::RadioConversation::~RadioConversation()'),
+        section(strings, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,'),
+        section(strings, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';'),
+        section('src/fallout/dialogue/dialogueresponse.cpp', 'DialogueResponse::DialogueResponse()'),
+        section(radio_stage, 'DialogueResponse::~DialogueResponse()', end='{}'),
+        section('src/fallout/ai/highprocess.cpp', 'DialogueItem::DialogueItem()'),
+        section('src/fallout/dialogue/dialogueitem.cpp', 'DialogueItem::~DialogueItem()'),
+        section('src/fallout/ai/dialoguepackage.cpp', 'Conversation::Conversation()', end='{}'),
+        section(list_unit, 'Conversation::~Conversation()'),
+        section(list_unit, 'void Conversation::ClearList()'),
+        section(list_unit, 'struct FUN_0083dec0 :', 'FUN_0083dec0::~FUN_0083dec0()'),
+        section('src/bsaudio/bsaudio.cpp', 'void* Conversation::FUN_00798450('),
         section(radio, 'FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver('),
         section(extra, 'bool BSSoundHandle::operator==(const BSSoundHandle& other) const'),
         section(extra, 'bool BSSoundHandle::operator!=(const BSSoundHandle& other) const'),
@@ -53,12 +69,12 @@ def run():
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/UNDEBUG', optimize,
                             '/FI' + str(runtime / 'fnv_x64.h'), '/I' + folder, '/I' + str(runtime),
                             str(runtime / 'first_word_reads_smoke.cpp'), str(runtime / 'fnv_native_allocator.cpp'),
-                            str(runtime / 'fnv_native_global_new.cpp'), '/Fe:' + str(exe),
+                            '/Zc:sizedDealloc-', '/Fe:' + str(exe),
                             '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=out, env=env, check=True)
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {optimize}: radio lists and receiver lifetime, inventory list identity and sound IDs passed')
+            print(f'Win32 {optimize}: radio, dialogue and menu topic lifetimes, inventory list identity and sound IDs passed')
 
 
 if __name__ == '__main__':
