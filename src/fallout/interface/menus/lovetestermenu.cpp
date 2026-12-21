@@ -857,7 +857,7 @@ union AnimationNames
     const char* names[9];
 };
 extern AnimationNames DAT_011a039c;
-extern const char* DAT_011a03c0[9];
+extern const char* downNames170[9];
 struct TimeGlobal
 {
     float FUN_0084d030();
@@ -886,7 +886,7 @@ void LoveTesterMenu::UpdateAnimation()
         NiControllerSequence* sequence = 0;
         if (!DAT_011a039c.enabled || animationIndex > 0)
             sequence = manager->NiControllerManager_GetSequenceByName(NiFixedString(DAT_011a039c.enabled ? DAT_011a039c.names[animationIndex]
-                                                                                : DAT_011a03c0[animationIndex]));
+                                                                                : downNames170[animationIndex]));
         elapsed += g_timeGlobal.FUN_0084d030();
         if (sequence)
         {

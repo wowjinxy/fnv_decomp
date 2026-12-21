@@ -5395,13 +5395,13 @@ void FUN_00712420_Class::ImageSpaceEffectMenuBG_SetBlendValue(float value)
     }
 }
 
-extern int DAT_011f32d4;
+extern int renderUpdateCount;
 
 // @fnv 0x00713d60
 // src: COMMUNITY 0x00713d60
 void Tile_ResetUpdateCount()
 {
-    DAT_011f32d4 = 0;
+    renderUpdateCount = 0;
 }
 
 extern int DAT_011f3330;

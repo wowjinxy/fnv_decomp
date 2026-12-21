@@ -49,11 +49,11 @@ static __forceinline void ReadStreamBytes(NiBinaryStream& stream, void* buffer, 
     stream.BinaryRead(buffer, size, reinterpret_cast<unsigned int*>(&size), 1);
 }
 
-extern void(__stdcall* DAT_00fdf054)(void*);
+extern void(__stdcall* g_pfnEntryInit)(void*);
 
 inline NiImageReader::NiImageReader()
 {
-    DAT_00fdf054(m_kReadCriticalSection);
+    g_pfnEntryInit(m_kReadCriticalSection);
 }
 
 // Initializes the NiBMPReader fields: zeroes height, width, unknown, x, y, sets format to DAT_011aa2e8 and clears b1 and b2.

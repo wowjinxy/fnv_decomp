@@ -50,7 +50,7 @@ def default_storage(source):
     # The default record slots live in BSS; reference fields have pointer
     # width. Camera path, editor-ID map and water already have owners.
     header = (ROOT / SHARED / 'tesdatahandler_defaults.h').read_text(encoding='latin1')
-    slots = re.findall(r'^extern (\w+)\* (DAT_011\w+|g_pLockpickItem);', header, re.M)
+    slots = re.findall(r'^extern (\w+)\* (DAT_011\w+|g_pLockpickItem|g_pDefault(?:Male|Female)VoiceType);', header, re.M)
     declarations = []
     for kind, name in slots:
         if name in ('DAT_011ca700', 'DAT_011c54c8'):

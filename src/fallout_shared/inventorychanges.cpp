@@ -1187,7 +1187,7 @@ void FUN_0087ce80_shell::TESWorldSpace_SetClimate(TESObjectCELL* apCell)
 
 extern Setting originalRuntimeFloatSetting543;
 extern GameTimerRecord g_timeGlobal;
-extern float DAT_011f21e0;
+extern float xfCloseTimer;
 
 // pdb: class VATS, size 0x48 (here 0xc), 17 members
 struct VATS
@@ -1208,7 +1208,7 @@ void VATS::QuitVATSPlayback(bool abForceQuit, bool abFinishCommandPlayback)
 {
     VATSCommand* pcommand;
     VATS_CommandList_inventorychanges* pCurrentElementNext;
-    if (!eMode || (DAT_011f21e0 != 0.0 && m_kCommandList.FUN_008256d0()))
+    if (!eMode || (xfCloseTimer != 0.0 && m_kCommandList.FUN_008256d0()))
         return;
     if (!abForceQuit && !m_kCommandList.FUN_008256d0() && (*m_kCommandList.FUN_006815c0())->eAction == 15)
         return;
@@ -1235,7 +1235,7 @@ void VATS::QuitVATSPlayback(bool abForceQuit, bool abFinishCommandPlayback)
     else
     {
         ProcessVATSCommands();
-        DAT_011f21e0 = *originalRuntimeFloatSetting543.Float();
+        xfCloseTimer = *originalRuntimeFloatSetting543.Float();
         g_timeGlobal.SetGlobalTimeMultiplier(1.0f, false);
     }
 }

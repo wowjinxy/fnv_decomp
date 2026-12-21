@@ -744,8 +744,8 @@ void TESRace::SetBodyTextureModelPath(int aiIndex, const char* path)
 }
 
 void* __cdecl memset(void*, int, unsigned int);
-extern BGSVoiceType* DAT_011cb298;
-extern BGSVoiceType* DAT_011cb29c;
+extern BGSVoiceType* g_pDefaultMaleVoiceType;
+extern BGSVoiceType* g_pDefaultFemaleVoiceType;
 extern const char* DAT_01199fe8[2][8];
 extern const char* DAT_0119a028[2][8];
 extern const char* DAT_0119a068[2][3];
@@ -770,8 +770,8 @@ void TESRace::ResetFormData()
     }
     m_apDefaultHairStyles[0] = 0;
     m_apDefaultHairStyles[1] = 0;
-    m_apDefaultVoiceTypes[0] = DAT_011cb298;
-    m_apDefaultVoiceTypes[1] = DAT_011cb29c;
+    m_apDefaultVoiceTypes[0] = g_pDefaultMaleVoiceType;
+    m_apDefaultVoiceTypes[1] = g_pDefaultFemaleVoiceType;
     m_fFaceGenMainClamp = 0.0f;
     m_fFaceGenFaceClamp = 0.0f;
     m_acDefaultHairColors[0] = 0;

@@ -28,6 +28,6 @@ class BSThreadEntryPC
 
 // The thread entry point has no identity candidate in the task or lookup index.
 unsigned long __stdcall RunThreadProc(void*);
-extern void(__stdcall* DAT_00fdf054)(void*);
+extern void(__stdcall* g_pfnEntryInit)(void*);
 
 #endif

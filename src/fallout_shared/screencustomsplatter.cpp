@@ -42,7 +42,7 @@ class GraphicsRenderer
 NiRenderer* NiXenonRenderer_GetRenderer();
 extern SettingT<INISettingCollection> DAT_011c77f4;
 extern SettingT_GameSettingCollection_ DAT_011cfc2c;
-extern float DAT_01022960, DAT_01016248, DAT_0102295c, DAT_01022958, DAT_01189500, DAT_01189504;
+extern float DAT_01022960, DAT_01016248, DAT_0102295c, DAT_01022958, g_fDebrisRangeX, g_fDebrisRangeY;
 extern double DAT_01011598, DAT_01011588;
 
 // Releases each non-null portal entry; this is not the complete BSPortal destructor.
@@ -108,8 +108,8 @@ void ScreenCustomSplatter::Init()
         camera->UpdateViewFrustum(frustum);
         NiUpdateData update2(0.0f, false, false);
         camera->NiAVObject::Update(update2);
-        DAT_01189500 = frustum.right;
-        DAT_01189504 = frustum.top;
+        g_fDebrisRangeX = frustum.right;
+        g_fDebrisRangeY = frustum.top;
         fadeStart = DAT_011cfc2c.Float()->f;
         useFadeTime = 0;
         root = new NiNode(0);

@@ -104,7 +104,7 @@ class LightRecorder final : public ShadowSceneLight
 static void CheckInitial(const VATS& owner)
 {
     assert(!owner.commandList.m_item && !owner.commandList.m_pkNext);
-    assert(!owner.eMode && !DAT_011f21b8 && !owner.pCamera && !owner.pCameraList);
+    assert(!owner.eMode && !xiShotIndex && !owner.pCamera && !owner.pCameraList);
     assert(owner.fCameraTimer == 0.0f && owner.fCameraMinTimer == 0.0f);
     assert(!owner.pFirstProjectile && !owner.pLastProjectile && !owner.pMeleeAttack);
     assert(!owner.pImagespaceMod && !owner.pTransitionImagespaceMod);
@@ -156,7 +156,7 @@ static void CheckPlacement()
     constexpr unsigned guard = 16;
     alignas(VATS) unsigned char bytes[guard + sizeof(VATS) + guard];
     std::memset(bytes, 0xa5, sizeof(bytes));
-    DAT_011f21b8 = 9;
+    xiShotIndex = 9;
     auto* owner = ::new (bytes + guard) VATS;
     CheckInitial(*owner);
     // PC 009C6A30 skips +30. Inspect the byte, never read an uninitialized bool.

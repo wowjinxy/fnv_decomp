@@ -6891,7 +6891,7 @@ extern "C" int __cdecl _splitpath_s(const char* source, char* drive, unsigned in
                                     char* extension, unsigned int extensionSize);
 extern "C" int __cdecl _makepath_s(char* result, unsigned int resultSize, const char* drive, const char* directory,
                                    const char* filename, const char* extension);
-extern unsigned int DAT_011f804c;
+extern unsigned int g_uiMatchFlags;
 // @fnv 0x00af4070
 // src: COMMUNITY 0x00af4070
 // pdb: WildCard::MakeString | WildCard.obj | retail, upstream name already matches, high
@@ -6899,24 +6899,24 @@ extern unsigned int DAT_011f804c;
 // pdb locals: dir, drive, ext, fname
 void __cdecl WildCard_MakeString(char* apDest, const char* apSrc)
 {
-    if (DAT_011f804c & 8)
+    if (g_uiMatchFlags & 8)
     {
         while (*apSrc && *apSrc == ' ')
             ++apSrc;
     }
-    if (DAT_011f804c & 6)
+    if (g_uiMatchFlags & 6)
     {
         char _Drive[3];
         char _Dir[256];
         char _Fname[256];
         char _Ext[256];
         _splitpath_s(apSrc, _Drive, 3, _Dir, 256, _Fname, 256, _Ext, 256);
-        if (!(DAT_011f804c & 2))
+        if (!(g_uiMatchFlags & 2))
         {
             _Drive[0] = 0;
             _Dir[0] = 0;
         }
-        if (!(DAT_011f804c & 4))
+        if (!(g_uiMatchFlags & 4))
             _Ext[0] = 0;
         _makepath_s(apDest, 260, _Drive, _Dir, _Fname, _Ext);
     }

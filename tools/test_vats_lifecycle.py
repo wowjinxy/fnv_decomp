@@ -20,7 +20,7 @@ def fixture():
                 'template <class T> void BSSimpleList<T>::RemoveHead()'),
         section(VATS, 'struct CameraShotExtra : BGSCameraShot', end='\n};'),
         section(VATS, 'struct FUN_00498910_shell', end='\n};'),
-        section(VATS, 'int DAT_011f21b8;', 'PlayerCharacter* DAT_011f21f0;', end=';'),
+        section(VATS, 'int xiShotIndex;', 'PlayerCharacter* DAT_011f21f0;', end=';'),
         section('src/fallout/ai/combat/hitdata.cpp', 'VATSCommand::~VATSCommand()'),
         section(VATS, 'void VATS::ProcessVATSCommands()'),
         section(VATS, 'void VATS::ResetCameraShot()'),

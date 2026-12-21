@@ -384,7 +384,7 @@ struct FUN_004c94d0_shell
 bool __fastcall PlayerCharacter_IsHardcore(char* pThis);
 extern Setting originalRuntimeFloatSetting543;
 extern GameTimerRecord g_timeGlobal;
-extern float DAT_011f21e0;
+extern float xfCloseTimer;
 // pdb: class VATS, size 0x48 (here 0xc), 17 members
 struct VATS
 {

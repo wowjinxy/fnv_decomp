@@ -21,7 +21,7 @@ extern void* DAT_010f0bc0;
 extern void* DAT_010f0c20;
 extern void* DAT_010f0c80;
 extern void* DAT_010f0ca0;
-extern void(__stdcall* DAT_00fdf054)(void*);
+extern void(__stdcall* g_pfnEntryInit)(void*);
 extern unsigned char kVtbl_NiD3DShaderFactory;
 extern MemoryManager g_memoryManager;
 extern "C" void* __cdecl NiMalloc(unsigned int);

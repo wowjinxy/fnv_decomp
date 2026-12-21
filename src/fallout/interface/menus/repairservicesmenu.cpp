@@ -151,8 +151,8 @@ extern char DAT_0106ed20;
 extern char DAT_0106ed18;
 extern char DAT_01075da0;
 extern char DAT_01075d94;
-extern int DAT_011da7e0;
-extern int DAT_011da7e8;
+extern int g_iRepairServicesValue1;
+extern int g_iRepairServicesValue2;
 extern int DAT_011da7e4;
 extern int __cdecl Tile_TextToTrait(const char*);
 
@@ -161,8 +161,8 @@ extern int __cdecl Tile_TextToTrait(const char*);
 // pdb: RepairServicesMenu::RepairServicesMenu | RepairServicesMenu.obj | retail, string-set bridge, high
 RepairServicesMenu::RepairServicesMenu()
 {
-    DAT_011da7e0 = Tile_TextToTrait(&DAT_0106ed20);
-    DAT_011da7e8 = Tile_TextToTrait(&DAT_0106ed18);
+    g_iRepairServicesValue1 = Tile_TextToTrait(&DAT_0106ed20);
+    g_iRepairServicesValue2 = Tile_TextToTrait(&DAT_0106ed18);
     DAT_011da7e4 = Tile_TextToTrait(&DAT_01075da0);
     DAT_011da7dc = Tile_TextToTrait(&DAT_01075d94);
     iTotalCost = 0;
@@ -569,9 +569,9 @@ void RepairServicesMenu::UpdateItemComparison(int aiID, StatTile* apTarget)
         field3c->Set(0x1004, health2, true);
         if (selectedItemTmp->FUN_0044ddc0()->FUN_00401170() == 40)
         {
-            field40->Set(DAT_011da7e0, DAT_011d2c7c.FUN_00403df0(), true);
+            field40->Set(g_iRepairServicesValue1, DAT_011d2c7c.FUN_00403df0(), true);
             field40->Set(
-                DAT_011da7e8,
+                g_iRepairServicesValue2,
                 (int)FUN_004bd510(GetWeaponDamage(selectedItemTmp->FUN_0044ddc0(), health2, selectedItemTmp, 0), 1.0f));
         }
         else if (selectedItemTmp->FUN_0044ddc0()->FUN_00401170() == 24)
@@ -580,20 +580,20 @@ void RepairServicesMenu::UpdateItemComparison(int aiID, StatTile* apTarget)
             float threshold0 = FUN_00646360((int)selectedItemTmp->FUN_0044ddc0()->TESObjectARMO_GetDamageThreshold(), health2);
             if (threshold0 > 0.0)
             {
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e0, DAT_011d396c.FUN_00403df0(), true);
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e8, (int)threshold0);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue1, DAT_011d396c.FUN_00403df0(), true);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue2, (int)threshold0);
             }
             else if (armor3 > 0.0)
             {
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e0, DAT_011d20c4.FUN_00403df0(), true);
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e8, (int)armor3);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue1, DAT_011d20c4.FUN_00403df0(), true);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue2, (int)armor3);
             }
             else
             {
                 char empty0[128];
                 RepairCopyString(empty0, 128, "--");
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e0, DAT_011d20c4.FUN_00403df0(), true);
-                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(DAT_011da7e8, empty0, true);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue1, DAT_011d20c4.FUN_00403df0(), true);
+                ((RepairServicesMenu*)DAT_011da7f0)->field40->Set(g_iRepairServicesValue2, empty0, true);
             }
         }
         projected6 = DAT_011d0ff0.Setting_Float_00403e20()->value +
@@ -612,8 +612,8 @@ void RepairServicesMenu::UpdateItemComparison(int aiID, StatTile* apTarget)
             field50->Set(0xfa3, 1);
             if (selectedItemTmp->FUN_0044ddc0()->FUN_00401170() == 40)
             {
-                field54->Set(DAT_011da7e0, DAT_011d2c7c.FUN_00403df0(), true);
-                field54->Set(DAT_011da7e8, (int)FUN_004bd510(GetWeaponDamage(selectedItemTmp->FUN_0044ddc0(),
+                field54->Set(g_iRepairServicesValue1, DAT_011d2c7c.FUN_00403df0(), true);
+                field54->Set(g_iRepairServicesValue2, (int)FUN_004bd510(GetWeaponDamage(selectedItemTmp->FUN_0044ddc0(),
                                                                              projected6, selectedItemTmp, 0),
                                                              1.0f));
             }
@@ -623,24 +623,24 @@ void RepairServicesMenu::UpdateItemComparison(int aiID, StatTile* apTarget)
                 float armor6 = FUN_00646360((int)selectedItemTmp->FUN_0044ddc0()->TESObjectARMO_GetDamageThreshold(), projected6);
                 if (armor6 > 0.0)
                 {
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e0, DAT_011d396c.FUN_00403df0(), true);
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e8, (int)armor6);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue1, DAT_011d396c.FUN_00403df0(), true);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue2, (int)armor6);
                 }
                 else if (aThreshold1 > 0.0)
                 {
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e0, DAT_011d20c4.FUN_00403df0(), true);
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e8, (int)aThreshold1);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue1, DAT_011d20c4.FUN_00403df0(), true);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue2, (int)aThreshold1);
                 }
                 else
                 {
                     char emptyTmp[128];
                     RepairCopyString(emptyTmp, 128, "--");
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e0, DAT_011d20c4.FUN_00403df0(), true);
-                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(DAT_011da7e8, emptyTmp, true);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue1, DAT_011d20c4.FUN_00403df0(), true);
+                    ((RepairServicesMenu*)DAT_011da7f0)->field54->Set(g_iRepairServicesValue2, emptyTmp, true);
                 }
             }
             float healthDelta_2 = (field50->FUN_00a011b0(0x1004) - field3c->FUN_00a011b0(0x1004)) * 100.0;
-            float statDelta2 = field54->FUN_00a011b0(DAT_011da7e8) - field40->FUN_00a011b0(DAT_011da7e8);
+            float statDelta2 = field54->FUN_00a011b0(g_iRepairServicesValue2) - field40->FUN_00a011b0(g_iRepairServicesValue2);
             healthDelta_2 = BSMAX_00404010(0.0f, healthDelta_2);
             statDelta2 = BSMAX_00404010(0.0f, statDelta2);
             RepairFormatString(text, 64, "+%i", (int)(healthDelta_2 + 0.5));

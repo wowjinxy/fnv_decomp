@@ -3528,7 +3528,7 @@ struct FG652_NPC
 float __cdecl BSFaceGenManager_GetFaceCoordValue(FaceGenMatrix<float>*, int, int, int);
 void __cdecl BSFaceGenManager_SetFaceCoordValue(FaceGenMatrix<float>*, int, int, int, float);
 void __cdecl BSFaceGenManager_OffsetFaceGenCoord(void*, void*, void*, void*);
-extern int DAT_011d59f0;
+extern int xg_iCoordValue;
 extern bool DAT_011d59e1;
 
 struct FG652_Actor
@@ -3668,7 +3668,7 @@ void BSFaceGenManager_CycleFaceGenCoordValue(FG652_Actor* apActor)
     FaceGenMatrix<float> kC3[4];
     pNPC4->FUN_00603ad0(kA);
     pNPC4->FUN_00603ad0(kB9);
-    float fAge8 = BSFaceGenManager_GetFaceCoordValue(kA, 0, 0, DAT_011d59f0);
+    float fAge8 = BSFaceGenManager_GetFaceCoordValue(kA, 0, 0, xg_iCoordValue);
     if (DAT_011d59e1)
     {
         fAge8 += (double)0.1f;
@@ -3681,7 +3681,7 @@ void BSFaceGenManager_CycleFaceGenCoordValue(FG652_Actor* apActor)
         if (fAge8 <= -10.0)
             DAT_011d59e1 = true;
     }
-    BSFaceGenManager_SetFaceCoordValue(kB9, 0, 0, DAT_011d59f0, fAge8);
+    BSFaceGenManager_SetFaceCoordValue(kB9, 0, 0, xg_iCoordValue, fAge8);
     BSFaceGenManager_OffsetFaceGenCoord(kA, kB9, kC3, 0);
     FG652_Node* pNodeVal = apActor->GetNode3D(0);
     for (int i4 = 0; i4 < 2; i4++)

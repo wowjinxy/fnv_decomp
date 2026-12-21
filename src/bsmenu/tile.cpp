@@ -2413,7 +2413,7 @@ bool Owner::IsAllChildrenFlag0()
 
 }
 
-extern int DAT_011f32d4;
+extern int renderUpdateCount;
 extern int DAT_011f3320;
 
 // @fnv 0x00a04510
@@ -2438,7 +2438,7 @@ void Tile_PromoteHibernators()
     {
     unsigned int uiFlags2;
     iTemp = DAT_011f3320;
-    iCount = DAT_011f32d4 + iTemp;
+    iCount = renderUpdateCount + iTemp;
     if (iCount > 10)
         return;
     iCount = 11 - iCount;

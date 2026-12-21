@@ -268,7 +268,7 @@ Children pendingTiles, sleepingTiles;
 std::vector<Tile*> modelUpdates;
 }
 
-int DAT_011f32d4 = 0; // update count, reset by the interface each frame
+int renderUpdateCount = 0; // update count, reset by the interface each frame
 int DAT_011f32d8 = 0; // hibernating tiles added since the last reset
 
 namespace FnvTile {
@@ -361,7 +361,7 @@ void Tile_CheckHibernatingTiles()
 void Tile_PromoteHibernators()
 {
     TileUpdateGuard lock;
-    while (sleepingTiles.m_pkHead && DAT_011f32d4 + FnvTile::PendingCount() < 11u) {
+    while (sleepingTiles.m_pkHead && renderUpdateCount + FnvTile::PendingCount() < 11u) {
         auto* tile = sleepingTiles.m_pkHead->tile;
         tile->uiFlags |= Promoted;
         Tile_AddDirtyTile(tile);

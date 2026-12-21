@@ -21,7 +21,7 @@ def port_tile_storage(source):
         ('struct FUN_00a00f30_shell : public Tile {', 'struct FUN_00a0c900_shell {'),
         ('extern void* DAT_01094c2c;', '// @fnv 0x00a0ab70'),
         ('namespace fnv_00a07dc0 {', '// @fnv 0x00a08f20'),
-        ('namespace sa040a0 {', 'extern int DAT_011f32d4;'),
+        ('namespace sa040a0 {', 'extern int renderUpdateCount;'),
     ):
         source = replace_region(source, start, end, '')
     source = drop_functions(source, r'(?m)^void Tile_PromoteHibernators\(\)\s*\{')

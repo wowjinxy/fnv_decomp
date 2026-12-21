@@ -24,7 +24,7 @@ _METHODS = {
     'GetCount': 'Rollovers', 'GetLimit': 'Hour', 'GetTime': 'Hour',
     'Scale': 'Scale', 'f867e30': 'HoursPassed', 'GetDays': 'HoursPassed',
 }
-_SNAPSHOT = '''    DAT_011e0358 = DAT_011de7b8.FUN_00867da0();
+_SNAPSHOT = '''    g_f5920GameTime = DAT_011de7b8.FUN_00867da0();
     DAT_011e035c = DAT_011de7b8.Calendar_GetYear();
     DAT_011a39c4 = DAT_011de7b8.FUN_00867d20();
     DAT_011e0360 = DAT_011de7b8.FUN_00867d60();'''

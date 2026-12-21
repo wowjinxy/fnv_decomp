@@ -14,7 +14,7 @@ class NiPixelFormat
     unsigned int data[16];
 };
 extern const NiPixelFormat DAT_011aa2e8;
-extern void(__stdcall* DAT_00fdf054)(void*);
+extern void(__stdcall* g_pfnEntryInit)(void*);
 class NiImageReader
 {
   public:
@@ -23,7 +23,7 @@ class NiImageReader
     unsigned char lock[128];
     NiImageReader()
     {
-        DAT_00fdf054(lock);
+        g_pfnEntryInit(lock);
     }
 };
 class NiBMPReader : public NiImageReader

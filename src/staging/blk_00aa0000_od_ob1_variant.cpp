@@ -548,7 +548,7 @@ extern int DAT_011f6bd4;
 typedef void(__stdcall* FUN_00fdf054_t)(void*);
 typedef void(__stdcall* FUN_00fdf05c_t)(void*);
 typedef void(__stdcall* FUN_00fdf100_t)(void*);
-extern FUN_00fdf054_t DAT_00fdf054;
+extern FUN_00fdf054_t g_pfnEntryInit;
 extern FUN_00fdf05c_t DAT_00fdf05c;
 extern FUN_00fdf100_t DAT_00fdf100;
 int __cdecl FUN_00ec658f(void(__cdecl*)(void));

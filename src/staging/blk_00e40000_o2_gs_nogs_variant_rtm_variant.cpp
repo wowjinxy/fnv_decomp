@@ -3064,7 +3064,7 @@ hkQsTransform hkQsTransform_UpdateState_00e41bf0(hkReal time, const hkQsTransfor
     return result;
 }
 
-extern const __m128 DAT_010ec7f0, DAT_010ec850, DAT_010ec840, DAT_010ec830, DAT_010ec820, DAT_010ec810, DAT_010ec7b0;
+extern const __m128 DAT_010ec7f0, DAT_010ec850, DAT_010ec840, DAT_010ec830, DAT_010ec820, C17, C14;
 extern const __m128 DAT_010ec800;
 extern const __m128 C10, C14, C17;
 extern const __m128 DAT_010ec7d0, DAT_010ec7c0, DAT_010ec790;
@@ -3100,7 +3100,7 @@ public:
 // pdb params: data, nValues
 // pdb locals: assertBuf, ostr, top, bottom
 extern "C" void __cdecl hkInverseWaveletTransform(float* data, unsigned int nValues) {
-    static const __m128 rowsA[8] = {DAT_010ec7f0,DAT_010ec850,DAT_010ec840,DAT_010ec830,DAT_010ec820,DAT_010ec810,DAT_010ec800,DAT_010ec7b0};
+    static const __m128 rowsA[8] = {DAT_010ec7f0,DAT_010ec850,DAT_010ec840,DAT_010ec830,DAT_010ec820,C17,DAT_010ec800,C14};
     static const __m128 rowsB[8] = {C10,DAT_010ec7e0,DAT_010ec7d0,DAT_010ec7c0,C14,DAT_010ec7a0,DAT_010ec790,C17};
     {
         WaveVector sumA, sumB, termA, termB;

@@ -48,7 +48,7 @@ void BSThread::Initialize(StackSize aeStackSize, const char* apName, bool bSuspe
 BSThread::BSThread()
 {
     BSThreadCriticalSectionPC* criticalSection = &CriticalSection;
-    DAT_00fdf054(criticalSection);
+    g_pfnEntryInit(criticalSection);
     m_pThreadHandle = 0;
     m_pCurrentThreadHandle = 0;
     m_uiCreatedThreadId = 0;

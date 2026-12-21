@@ -116,7 +116,7 @@ void MobileObject_SayToCallBack(unsigned int, bool);
 namespace ActorValue {
 bool GetFlag(Index, unsigned int);
 }
-extern float DAT_011e0358;
+extern float g_f5920GameTime;
 extern unsigned int DAT_011a39c4, DAT_011e035c;
 extern signed char DAT_011e0360;
 
@@ -2507,12 +2507,12 @@ void LowProcess::SetTarget(TESObjectREFR* apRef)
     reinterpret_cast<BGSPickupPutdownSounds*>(static_cast<const BaseProcess*>(this)->GetCurrentProcessData())->SetPutdownSound(reinterpret_cast<TESSound*>(apRef));
 }
 
-// Calls FUN_00693d50 with DAT_011e0358, then sets the recipe skill from DAT_011a39c4, DAT_011e0360 and DAT_011e035c.
+// Calls FUN_00693d50 with g_f5920GameTime, then sets the recipe skill from DAT_011a39c4, DAT_011e0360 and DAT_011e035c.
 // @fnv 0x00907650
 // pdb: LowProcess::ComputeLastTimeProcessed | LowProcess.obj | debug, object-file run extension, low
 void LowProcess::ResetPackageState()
 {
-    reinterpret_cast<ActiveEffect*>(this)->BaseProcess_SetLastTimeProcessed(DAT_011e0358);
+    reinterpret_cast<ActiveEffect*>(this)->BaseProcess_SetLastTimeProcessed(g_f5920GameTime);
     reinterpret_cast<TESRecipe*>(this)->SetSkill((DAT_011a39c4 << 9) | DAT_011e0360 | (DAT_011e035c << 13));
 }
 

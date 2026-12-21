@@ -293,7 +293,7 @@ struct FUN_00e7b230_Class
 };
 extern void* const DAT_010eecac[];
 void NiFree(void*);
-extern int DAT_0126f590;
+extern int g_nLastId;
 unsigned char __cdecl NiDX9DepthStencilBufferData_SetNULLDepthStencilTarget(int* pObject);
 extern NiRefObject vftable_NiRefObject;
 extern int DAT_010eeed4;
@@ -5271,7 +5271,7 @@ struct Tex
 const char* NiXenonRenderer_GetD3DFormatString(int);
 void Object_DoNothing(const char*, ...);
 extern int DAT_0126f580;
-extern int DAT_0126f590;
+extern int g_nLastId;
 class RT
 {
   public:

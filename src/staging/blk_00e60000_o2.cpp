@@ -791,18 +791,18 @@ void __thiscall NiD3DShader::UpdateFields_00e7c540()
     FUN_00e806c0();
 }
 
-extern int DAT_0126f590;
+extern int g_nLastId;
 
-// If DAT_0126f590 is set, calls the virtual function at offset 0x9c on p with 0 and clears DAT_0126f590 on success; returns 1 or 0.
+// If g_nLastId is set, calls the virtual function at offset 0x9c on p with 0 and clears g_nLastId on success; returns 1 or 0.
 // @fnv 0x00e7cca0
 // src: GAMEBRYO_LIB 0x00e7cca0
 unsigned char __cdecl NiDX9DepthStencilBufferData_SetNULLDepthStencilTarget(int* pObject)
 {
-    if (DAT_0126f590)
+    if (g_nLastId)
     {
         if (((long(__stdcall*)(void*, int))(*((void***)(*(void***)pObject + 0x9c / 4))))(pObject, 0) < 0)
             return 0;
-        DAT_0126f590 = 0;
+        g_nLastId = 0;
     }
     return 1;
 }
@@ -7750,7 +7750,7 @@ struct Tex
 const char* NiXenonRenderer_GetD3DFormatString(int);
 void Object_DoNothing(const char*, ...);
 extern int DAT_0126f580;
-extern int DAT_0126f590;
+extern int g_nLastId;
 class RT
 {
   public:
@@ -7793,7 +7793,7 @@ bool RT::NiDX9ImplicitBufferData_Recreate(Swap* pkSwap)
     if (m_pkSurf)
         ReleaseSurf();
     DAT_0126f580 = 0;
-    DAT_0126f590 = 0;
+    g_nLastId = 0;
     if (m_pkSwap)
     {
         m_pkSwap->Release();
@@ -10472,7 +10472,7 @@ NiDX9ImplicitDepthStencilBufferData* __cdecl NiDX9ImplicitDepthStencilBufferData
     }
 
     pkData->m_pkBuffer = reinterpret_cast<Ni2DBuffer*>(apkRenderer);
-    DAT_0126f590 = (int)pkData->m_pkSurface;
+    g_nLastId = (int)pkData->m_pkSurface;
 
     return pkData;
 }

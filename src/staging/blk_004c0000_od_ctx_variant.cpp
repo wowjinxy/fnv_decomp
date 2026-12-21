@@ -364,7 +364,7 @@ struct GlobalObject_0045cfe0
 };
 extern GlobalObject_0045cfe0 g_011c7100;
 void __cdecl TESRenderer_GetNPatchSegments();
-extern float DAT_0118945c;
+extern float g_fGRGamma;
 extern float DAT_011ad83c;
 extern char DAT_011c6fb8;
 extern double _gModifierZero;

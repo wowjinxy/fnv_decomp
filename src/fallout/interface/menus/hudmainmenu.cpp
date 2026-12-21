@@ -3670,7 +3670,7 @@ float __cdecl FUN_00408840(float);
 void __cdecl HUDMainMenu_SetEnemyActor(RefX*);
 void __cdecl FormHeapFreeAndLog_00401030(void*);
 int __cdecl HUDMainMenu_GetMenuMode();
-extern bool DAT_011d96c5, DAT_011d97c0;
+extern bool xbFlagC5, DAT_011d97c0;
 extern float DAT_011d979c;
 extern const char DAT_01073474[];
 extern RefX* DAT_011f21cc;
@@ -3781,7 +3781,7 @@ void HUDUpdate::HUDMainMenu_DoIdle()
     HUDMainMenu_UpdateXPMeter();
     UpdateRadMeter();
     UpdateCrippleMeters(((HUDActor*)DAT_011dea3c)->PlayerCharacter_IsHardcore());
-    DAT_011d96c5 = false;
+    xbFlagC5 = false;
     if (pCurrentEnemy)
     {
         HUDDetectionList* list = ((HUDActor*)DAT_011dea3c)->PlayerCharacter_GetCompassTargets();
@@ -3790,7 +3790,7 @@ void HUDUpdate::HUDMainMenu_DoIdle()
             HUDDetection* detection = *list->FUN_006815c0();
             if ((void*)detection->value == pCurrentEnemy && detection->detected && !detection->ignored)
             {
-                DAT_011d96c5 = true;
+                xbFlagC5 = true;
                 break;
             }
             list = list->FUN_00726070();
@@ -3816,7 +3816,7 @@ void HUDUpdate::HUDMainMenu_DoIdle()
         }
     }
     else if (pCurrentEnemy && !((HUDActor*)pCurrentEnemy)->HasHealth(false) &&
-             !((HUDActor*)pCurrentEnemy)->FUN_00477ba0() && DAT_011d96c5 &&
+             !((HUDActor*)pCurrentEnemy)->FUN_00477ba0() && xbFlagC5 &&
              !((HUDTile*)HUDMainMenu::g_pHudMainMenuInstance->pTiles[29])->IsTraitNonZero(4003) &&
              !((HUDTile*)HUDMainMenu::g_pHudMainMenuInstance->pTiles[32])->IsTraitNonZero(4003) &&
              ((Tile*)HUDMainMenu::g_pHudMainMenuInstance->pTiles[62])->GetFloat(4084) == 2.0 && i)
@@ -4053,8 +4053,8 @@ struct TargetHealthHUD : HUDMainMenu
     void UpdateTargetInfo(HealthActor* apActor);
 };
 void __cdecl HUDMainMenu_SetEnemyActor(HealthActor* apActor);
-extern bool DAT_011d96ba;
-extern bool DAT_011d96b9;
+extern bool xbFlagBA;
+extern bool xbFlagB9;
 
 // @fnv 0x00772d10
 // src: XBOX_RETAIL_PDB 0x00772d10
@@ -4105,8 +4105,8 @@ void __cdecl HUDMainMenu_SetTargetType(HealthActor* apObject, unsigned char bLon
             HUDMainMenu_pme->pTiles[22]->Set(4003, 0);
             HUDMainMenu_pme->pTiles[23]->Set(4003, 0);
         }
-        DAT_011d96ba = !isDead && isHostile;
-        DAT_011d96b9 = static_cast<int>(bLongDistanceCheck);
+        xbFlagBA = !isDead && isHostile;
+        xbFlagB9 = static_cast<int>(bLongDistanceCheck);
     }
 }
 

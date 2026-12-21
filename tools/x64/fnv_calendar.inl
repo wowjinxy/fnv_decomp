@@ -3,7 +3,7 @@
 #include "fnv_game_values.h"
 #include "TESGlobal.h"
 
-float DAT_011e0358;
+float g_f5920GameTime;
 unsigned DAT_011e035c, DAT_011a39c4;
 signed char DAT_011e0360;
 
@@ -23,7 +23,7 @@ void Invalidate() { calendar.refresh = true; }
 void Update(float seconds) { calendar.Update(seconds); }
 void Snapshot()
 {
-    calendar.Snapshot(DAT_011e0358, DAT_011e035c, DAT_011a39c4, DAT_011e0360);
+    calendar.Snapshot(g_f5920GameTime, DAT_011e035c, DAT_011a39c4, DAT_011e0360);
 }
 
 unsigned Year() { return calendar.Year(); }

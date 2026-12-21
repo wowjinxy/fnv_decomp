@@ -8320,7 +8320,7 @@ int __stdcall Object_LinkFreeListHeadAndNotify(int apOwner, Lk_Item* apItem)
     return 0;
 }
 
-extern void(__stdcall* DAT_00fdf054)(void*);
+extern void(__stdcall* g_pfnEntryInit)(void*);
 extern void*(__stdcall* DAT_00fdf0b4)(void*, long, long, char const*);
 
 struct AllocatorInitView
@@ -8341,7 +8341,7 @@ int __thiscall AllocatorShell_9fcb90::InitializeAllocatorState(int a, int b, int
     S9fcc60_Alloc* fields = this;
 
     reinterpret_cast<AllocatorInitView*>(this)->ProcessAndReturnValue_009fcee0(a, b);
-    DAT_00fdf054(&fields->m_CritSec);
+    g_pfnEntryInit(&fields->m_CritSec);
 
     int value = e;
 

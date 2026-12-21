@@ -2033,7 +2033,7 @@ extern unsigned int DAT_011f91e4;
 extern Camera* DAT_011f95d8;
 extern Vec4 DAT_011fa2a0;
 extern NiPoint3 DAT_011f474c;
-extern float DAT_011ff8a8;
+extern float waterCameraZ;
 extern float DAT_011ff8b4[];
 extern const double runtimeInitializationDouble6;
 extern bool DAT_011F941E;
@@ -2153,7 +2153,7 @@ void Shader::SkyShader_SetupGeometryConstants(float apState)
     value.w = 0.0f;
     out8c8 = value;
     if (mode == 5)
-        out8c8.z = -DAT_011ff8a8 / runtimeInitializationDouble6;
+        out8c8.z = -waterCameraZ / runtimeInitializationDouble6;
     if (property->kind == 3)
     {
         strength = property->strength;

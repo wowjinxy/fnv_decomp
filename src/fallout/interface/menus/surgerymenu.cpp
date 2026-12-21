@@ -30,7 +30,7 @@
 // pdb locals: plimbWounds
 void SurgeryMenu::ResetAllLimbs()
 {
-    if (DAT_011dada4)
+    if (g_pE5810Interface)
     {
         BSSimpleList<BGSPerkEntry*>* limb = (BSSimpleList<BGSPerkEntry*>*)&g_011dae48;
         while (limb && !((BSSimpleList<const char*>*)limb)->IsEmpty())
@@ -138,7 +138,7 @@ WoundFake* FUN_007e5720_struct::SurgeryMenu_GetCurrentLimbWound()
     FakeList* pWoundList = (FakeList*)&g_011dae48;
     while (pWoundList != 0 && !pWoundList->_ref_008256d0())
     {
-        if ((*pWoundList->_ref_006815c0())->_04 == ((MenuFake*)DAT_011dada4)->_C0)
+        if ((*pWoundList->_ref_006815c0())->_04 == ((MenuFake*)g_pE5810Interface)->_C0)
             return *pWoundList->_ref_006815c0();
         pWoundList = pWoundList->_ref_00726070();
     }
@@ -217,12 +217,12 @@ extern int __cdecl Renderer_GetScreenHeight();
 extern int __cdecl Renderer_GetScreenWidth();
 extern void __cdecl Interface_SetCursorPos(float, float);
 
-// If DAT_011dada4 is set and its byte at offset 0x90 is zero, calls FUN_00703080 with arg0 and arg1 divided by FUN_004dc1f0() and FUN_004dc200().
+// If g_pE5810Interface is set and its byte at offset 0x90 is zero, calls FUN_00703080 with arg0 and arg1 divided by FUN_004dc1f0() and FUN_004dc200().
 // @fnv 0x007e41f0
 // src: COMMUNITY 0x007e41f0
 void __cdecl SurgeryMenu_SetCursorPos(int arg0, int arg1)
 {
-    if (DAT_011dada4 != 0 && *((unsigned char*)DAT_011dada4 + 0x90) == 0)
+    if (g_pE5810Interface != 0 && *((unsigned char*)g_pE5810Interface + 0x90) == 0)
     {
         Interface_SetCursorPos((float)((double)arg0 / (double)Renderer_GetScreenWidth()), (float)((double)arg1 / (double)Renderer_GetScreenHeight()));
     }
@@ -350,7 +350,7 @@ void FUN_007e5780_shell::ProcessNodeChain()
         p = p->FUN_00726070();
     }
     pNode->FUN_00470470();
-    res08 = ((Helper_011dada4*)DAT_011dada4)->GetTierFromPercent(((Player_shell*)_g_thePlayer)->sub.v8(), pArg4);
+    res08 = ((Helper_011dada4*)g_pE5810Interface)->GetTierFromPercent(((Player_shell*)_g_thePlayer)->sub.v8(), pArg4);
 }
 
 struct TimeGlobalS
@@ -529,13 +529,13 @@ void SurgeryMenu_Close()
     if (!pTile)
         return;
 
-    if (DAT_011dada4)
+    if (g_pE5810Interface)
     {
         BSSoundHandle sound7;
         sound7 = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UISurgeryExit", 0x121));
         sound7.Play(false);
         pTile->SetInt(0x1772, 1);
-        ((SurgeryMenuType*)DAT_011dada4)->FUN_00a1d910();
+        ((SurgeryMenuType*)g_pE5810Interface)->FUN_00a1d910();
         FakeList* iter = (FakeList*)&g_011dae48;
         while (iter && !iter->_ref_008256d0())
         {
@@ -546,10 +546,10 @@ void SurgeryMenu_Close()
     }
 
     SurgeryMenu_Shutdown3DElements();
-    ((SurgeryMenuType*)DAT_011dada4)->sound94.Stop();
-    ((SurgeryMenuType*)DAT_011dada4)->soundA0.Stop();
-    ((SurgeryMenuType*)DAT_011dada4)->sound94.Release();
-    ((SurgeryMenuType*)DAT_011dada4)->soundA0.Release();
+    ((SurgeryMenuType*)g_pE5810Interface)->sound94.Stop();
+    ((SurgeryMenuType*)g_pE5810Interface)->soundA0.Stop();
+    ((SurgeryMenuType*)g_pE5810Interface)->sound94.Release();
+    ((SurgeryMenuType*)g_pE5810Interface)->soundA0.Release();
 }
 
 struct InputX
@@ -1406,8 +1406,8 @@ float SurgeryView::UpdateWoundInteraction()
                         j[c]->radius = eb[c];
                     }
                     UpdateArgs e(0.0f, true, false);
-                    ((SceneNode*)((SurgeryView*)DAT_011dada4)->nodes[GetIndex(p->index)])->NiAVObject_Update(e);
-                    if (((SurgeryView*)DAT_011dada4)->enabled && (eb[0] + eb[1]) / 2.0 < 0.10000000149011612)
+                    ((SceneNode*)((SurgeryView*)g_pE5810Interface)->nodes[GetIndex(p->index)])->NiAVObject_Update(e);
+                    if (((SurgeryView*)g_pE5810Interface)->enabled && (eb[0] + eb[1]) / 2.0 < 0.10000000149011612)
                         SurgeryMenu_PlaceDecal(s, true);
                 }
             }
@@ -1867,11 +1867,11 @@ struct CameraS
 // pdb locals: fdist, pbones, tool, screenPoint
 int __cdecl CompareProjectedListsToCursor(ProjOwnerS* a, ProjOwnerS* pOwnerB)
 {
-    if (!DAT_011dada4)
+    if (!g_pE5810Interface)
         return 0;
     float fBestDist = 3.402823466e+38F;
     NiPoint2 screenPos;
-    NiPoint2 cursor = ((MenuHolderS*)DAT_011dada4)->cursor;
+    NiPoint2 cursor = ((MenuHolderS*)g_pE5810Interface)->cursor;
     cursor.x = cursor.x / InterfaceManager::GetScreenWidth();
     cursor.y = cursor.y / InterfaceManager::GetScreenHeight();
     ProjListS* pNode = a->list;
@@ -2143,11 +2143,11 @@ void __thiscall HostF::SurgeryMenu_SwitchSkinGeometry(int aeOldLimb, int aeNewLi
 {
     ((PtrBox*)&g_011dade8)
         ->Modelloader_GetReferencedThis()
-        ->virt58(((DataF*)DAT_011dada4)->m_aiIndexedValues[GetIndex(aeOldLimb)].Modelloader_GetReferencedThis());
+        ->virt58(((DataF*)g_pE5810Interface)->m_aiIndexedValues[GetIndex(aeOldLimb)].Modelloader_GetReferencedThis());
     ((PtrBox*)&g_011dade8)
         ->Modelloader_GetReferencedThis()
-        ->virt55(((DataF*)DAT_011dada4)->m_aiIndexedValues[GetIndex(aeNewLimb)].Modelloader_GetReferencedThis(), 1);
-    ((DataF*)DAT_011dada4)->m_e8 = ((PtrBox*)&g_011dade8)->Modelloader_GetReferencedThis()->virt39(&NiFixedString("ScarMesh"));
+        ->virt55(((DataF*)g_pE5810Interface)->m_aiIndexedValues[GetIndex(aeNewLimb)].Modelloader_GetReferencedThis(), 1);
+    ((DataF*)g_pE5810Interface)->m_e8 = ((PtrBox*)&g_011dade8)->Modelloader_GetReferencedThis()->virt39(&NiFixedString("ScarMesh"));
 }
 }  // namespace fnv_007e5ee0
 
@@ -2284,7 +2284,7 @@ void SurgeryDecals::SurgeryMenu_PlaceDecal(float afScreenX, float afScreenY, boo
     NiPoint3 position = DAT_011f426c;
     NiPick pickVal(0, 8);
     pickVal.SetByteAtOffset17(0);
-    pickVal.SetTarget_00705fc0(((SceneHolder*)DAT_011dada4)->scene);
+    pickVal.SetTarget_00705fc0(((SceneHolder*)g_pE5810Interface)->scene);
     if (pickVal.FUN_00e98e20(&origin3, &direction, 0))
     {
         unsigned int indexVal = 0;
@@ -2303,7 +2303,7 @@ void SurgeryDecals::SurgeryMenu_PlaceDecal(float afScreenX, float afScreenY, boo
     DecalInfo infoB;
     infoB.position = position;
     infoB.direction = NiPoint3(0, 0, 1);
-    infoB.scene = ((SceneHolder*)DAT_011dada4)->scene;
+    infoB.scene = ((SceneHolder*)g_pE5810Interface)->scene;
     infoB.rotation = RandomFloatTwoPi();
     infoB.texture = textureVal;
     infoB.unknown72 = 0;
@@ -2489,7 +2489,7 @@ struct WoundUpdater
 // pdb locals: plimbWounds, update, psequenceInfoList
 void WoundUpdater::UpdateWounds(float delta)
 {
-    WoundFake* pHead = ((FUN_007e5720_struct*)DAT_011dada4)->SurgeryMenu_GetCurrentLimbWound();
+    WoundFake* pHead = ((FUN_007e5720_struct*)g_pE5810Interface)->SurgeryMenu_GetCurrentLimbWound();
     FakeList* node2 = (FakeList*)pHead->_00;
     while (node2 != 0 && !node2->_ref_008256d0())
     {
@@ -2553,7 +2553,7 @@ void DirectionAnimator::SetDirection(int iDirection)
     m_iDirection = iDirection;
     m_fDirectionBlend = 0.0f;
     DirectionManager* pkController =
-        static_cast<DirectionSceneOwner*>(DAT_011dada4)->m_pkTreeNode->NiObjectNET_GetController(&DAT_011f36ac);
+        static_cast<DirectionSceneOwner*>(g_pE5810Interface)->m_pkTreeNode->NiObjectNET_GetController(&DAT_011f36ac);
     if (pkController)
     {
         DirectionManager* pkManager = pkController;
@@ -2578,7 +2578,7 @@ void DirectionAnimator::SetDirection(int iDirection)
             pkSequence2->SetNegatedGlobal();
         }
     }
-    NiTimeController_StartAnimations(static_cast<DirectionSceneOwner*>(DAT_011dada4)->m_pkTreeNode);
+    NiTimeController_StartAnimations(static_cast<DirectionSceneOwner*>(g_pE5810Interface)->m_pkTreeNode);
 }
 
 namespace LockpickResistance {
@@ -3220,17 +3220,17 @@ void EventMenu::OnButtonClick(int aiID, int apTarget)
                             SurgeryMenu_Close();
                             break;
                         case 4:
-                            if (((EventMenu*)DAT_011dada4)->entry &&
-                                ((EventMenu*)DAT_011dada4)->entry->FUN_00726070() > 0)
+                            if (((EventMenu*)g_pE5810Interface)->entry &&
+                                ((EventMenu*)g_pE5810Interface)->entry->FUN_00726070() > 0)
                             {
                                 FUN_00726070()->Tile_Set(stimpak, FUN_00726070()->FUN_00a011b0(stimpak) - 1.0,
                                                              true);
                                 ((EventPlayer*)_g_thePlayer)
                                     ->Actor_QueueEquipObject(
-                                        ((EventMenu*)DAT_011dada4)->entry->FUN_0044ddc0(),
-                                        ((EventMenu*)DAT_011dada4)->entry->FUN_00726070(),
-                                        ((EventMenu*)DAT_011dada4)->entry->Modelloader_GetReferencedThis()
-                                            ? *(((EventMenu*)DAT_011dada4)->entry->Modelloader_GetReferencedThis()->FUN_006815c0())
+                                        ((EventMenu*)g_pE5810Interface)->entry->FUN_0044ddc0(),
+                                        ((EventMenu*)g_pE5810Interface)->entry->FUN_00726070(),
+                                        ((EventMenu*)g_pE5810Interface)->entry->Modelloader_GetReferencedThis()
+                                            ? *(((EventMenu*)g_pE5810Interface)->entry->Modelloader_GetReferencedThis()->FUN_006815c0())
                                             : 0,
                                         false, false, true);
                             }
@@ -3285,7 +3285,7 @@ void EventMenu::OnButtonClick(int aiID, int apTarget)
                                                 ((EventPlayer*)_g_thePlayer)->values.Damage(limb) / 100.0, true);
                             label->Tile_Set_00a01350(0xfc4, ActorValue::GetActorValueName((ActorValue::Index)limb), true);
                             SurgeryMenu_SwitchSkinGeometry(iOldLimb, limb);
-                            SurgeryMenu_PrepareSequences(((EventMenu*)DAT_011dada4)->nodes[GetIndex(limb)].Modelloader_GetReferencedThis());
+                            SurgeryMenu_PrepareSequences(((EventMenu*)g_pE5810Interface)->nodes[GetIndex(limb)].Modelloader_GetReferencedThis());
                             break;
                         }
                         case 15: {
@@ -3317,7 +3317,7 @@ void EventMenu::OnButtonClick(int aiID, int apTarget)
                                                 ((EventPlayer*)_g_thePlayer)->values.Damage(limb) / 100.0, true);
                             label->Tile_Set_00a01350(0xfc4, ActorValue::GetActorValueName((ActorValue::Index)limb), true);
                             SurgeryMenu_SwitchSkinGeometry(old2, limb);
-                            SurgeryMenu_PrepareSequences(((EventMenu*)DAT_011dada4)->nodes[GetIndex(limb)].Modelloader_GetReferencedThis());
+                            SurgeryMenu_PrepareSequences(((EventMenu*)g_pE5810Interface)->nodes[GetIndex(limb)].Modelloader_GetReferencedThis());
                             break;
                         }
                         case 2: {
@@ -3331,7 +3331,7 @@ void EventMenu::OnButtonClick(int aiID, int apTarget)
                                 ->Actor_RestoreActorValue(limb, (float)(GetLimbPercentage() -
                                                              ((EventPlayer*)_g_thePlayer)->values.Current(limb)));
                             ((EventPlayer*)_g_thePlayer)->Mod(16, -cost, 0);
-                            wounds = ((EventMenu*)DAT_011dada4)->SurgeryMenu_GetCurrentLimbWound();
+                            wounds = ((EventMenu*)g_pE5810Interface)->SurgeryMenu_GetCurrentLimbWound();
                             wounds->changed = true;
                             break;
                         }
@@ -3533,16 +3533,16 @@ void __cdecl SurgeryMenu_PrepareSequences(BoneHost* apNode)
     bool cachedX = true;
     if (managerLocal3)
     {
-        ((BoneMenu*)DAT_011dada4)->manager = managerLocal3;
-        BoneWound* previous_2 = ((BoneMenu*)DAT_011dada4)->SurgeryMenu_GetCurrentLimbWound();
+        ((BoneMenu*)g_pE5810Interface)->manager = managerLocal3;
+        BoneWound* previous_2 = ((BoneMenu*)g_pE5810Interface)->SurgeryMenu_GetCurrentLimbWound();
         BoneWound* currentItem = 0;
         if (!previous_2)
         {
             cachedX = false;
             currentItem = new BoneWound;
-            currentItem->limb = ((BoneMenu*)DAT_011dada4)->limb;
+            currentItem->limb = ((BoneMenu*)g_pE5810Interface)->limb;
             currentItem->bracket =
-                ((BoneMenu*)DAT_011dada4)
+                ((BoneMenu*)g_pE5810Interface)
                     ->GetTierFromPercent((int)((BonePlayer*)DAT_011dea3c)->values.Get(currentItem->limb));
             currentItem->list = (BoneNode*)new FUN_0096a2d0;
             currentItem->dirty = 0;
@@ -3550,9 +3550,9 @@ void __cdecl SurgeryMenu_PrepareSequences(BoneHost* apNode)
         }
         else
             currentItem = previous_2;
-        for (unsigned i = 0; i < ((BoneMenu*)DAT_011dada4)->manager->GetSequenceCount_00495d00(); i++)
+        for (unsigned i = 0; i < ((BoneMenu*)g_pE5810Interface)->manager->GetSequenceCount_00495d00(); i++)
         {
-            BoneAnim* sequence5 = ((BoneMenu*)DAT_011dada4)->manager->GetSequenceAt_00495d20(i);
+            BoneAnim* sequence5 = ((BoneMenu*)g_pE5810Interface)->manager->GetSequenceAt_00495d20(i);
             char nameSize5[32];
             sprintf(nameSize5, "Bone%s", sequence5->FUN_00413f40().FUN_0043b1b0());
             BoneEntry* entry24 = 0;
@@ -3583,35 +3583,35 @@ void __cdecl SurgeryMenu_PrepareSequences(BoneHost* apNode)
         }
     }
     float blendA = 0.0f;
-    ((BoneMenu*)DAT_011dada4)->bracket =
-        ((BoneMenu*)DAT_011dada4)
-            ->GetTierFromPercent((int)((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)DAT_011dada4)->limb));
-    switch (((BoneMenu*)DAT_011dada4)->bracket)
+    ((BoneMenu*)g_pE5810Interface)->bracket =
+        ((BoneMenu*)g_pE5810Interface)
+            ->GetTierFromPercent((int)((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)g_pE5810Interface)->limb));
+    switch (((BoneMenu*)g_pE5810Interface)->bracket)
     {
     case 1:
-        blendA = (25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)DAT_011dada4)->limb) - 75.0)) / 25.0;
+        blendA = (25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)g_pE5810Interface)->limb) - 75.0)) / 25.0;
         break;
     case 2:
         blendA =
-            ((25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)DAT_011dada4)->limb) - 50.0)) + 25.0) / 50.0;
+            ((25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)g_pE5810Interface)->limb) - 50.0)) + 25.0) / 50.0;
         break;
     case 3:
         blendA =
-            ((25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)DAT_011dada4)->limb) - 25.0)) + 50.0) / 75.0;
+            ((25.0 - (((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)g_pE5810Interface)->limb) - 25.0)) + 50.0) / 75.0;
         break;
     case 4:
-        blendA = ((25.0 - ((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)DAT_011dada4)->limb)) + 75.0) / 100.0;
+        blendA = ((25.0 - ((BonePlayer*)DAT_011dea3c)->values.Get(((BoneMenu*)g_pE5810Interface)->limb)) + 75.0) / 100.0;
         break;
     }
-    BoneWound* wound9 = ((BoneMenu*)DAT_011dada4)->SurgeryMenu_GetCurrentLimbWound();
-    if (wound9 && ((BoneMenu*)DAT_011dada4)->bracket)
+    BoneWound* wound9 = ((BoneMenu*)g_pE5810Interface)->SurgeryMenu_GetCurrentLimbWound();
+    if (wound9 && ((BoneMenu*)g_pE5810Interface)->bracket)
     {
         BoneNode* node = wound9->list;
         while (node && !node->FUN_008256d0())
         {
-            if ((*node->FUN_006815c0())->anim->FUN_008d6f30() == ((BoneMenu*)DAT_011dada4)->manager)
+            if ((*node->FUN_006815c0())->anim->FUN_008d6f30() == ((BoneMenu*)g_pE5810Interface)->manager)
             {
-                ((BoneMenu*)DAT_011dada4)->manager->FUN_0047aab0((*node->FUN_006815c0())->anim, 0, true, 1.0f, 0.0f, 0);
+                ((BoneMenu*)g_pE5810Interface)->manager->FUN_0047aab0((*node->FUN_006815c0())->anim, 0, true, 1.0f, 0.0f, 0);
             }
             (*node->FUN_006815c0())->anim->Update_00a34ba0(0.0f, true);
             if (!cachedX || wound9->dirty)
@@ -3729,7 +3729,7 @@ int LimbPercentageMenu::GetLimbPercentage()
 {
     float fraction = 1.0f - SurgeryMenu_GetLimbPercentFromSequences();
     float percentage = 0.0f;
-    switch (((LimbPercentageMenu*)DAT_011dada4)->modeC4)
+    switch (((LimbPercentageMenu*)g_pE5810Interface)->modeC4)
     {
     case 4:
         percentage = LinearInterpolate(100.0f, 0.0f, 0.0f, 1.0f, fraction);
