@@ -21,6 +21,8 @@ class FalloutAudioMedia
 
 // 008325A0 stores the byte verbatim. 00830AD0 returns a normalized result.
 extern unsigned char DAT_011dd313;
+void __cdecl FalloutAudioMedia_MediaPause();
+void __cdecl ResetThreadFlags();
 void __cdecl FalloutAudioMedia_MediaSetRadio(unsigned char value);
 bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long type, bool includeFading);
 unsigned int __cdecl FalloutAudioMedia_MediaGetDuration(unsigned long type);

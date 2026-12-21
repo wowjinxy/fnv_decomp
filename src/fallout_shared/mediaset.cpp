@@ -143,7 +143,7 @@ MediaSet::MediaSet()
 bool MediaSet::UpdateLayerLocation(unsigned int time, bool force, MediaLocationController* controller)
 {
     bool bReturn;
-    bool bPlaying = FalloutAudioMedia::IsMediaPlaying(MEDIATYPE_MEDIA_LOCATION, false);
+    bool bPlaying = FalloutAudioMedia_MediaIsPlaying(MEDIATYPE_MEDIA_LOCATION, false);
     bReturn = true;
     char cLayer = 0;
     if (force)
@@ -792,11 +792,6 @@ MediaSetNameHolder::~MediaSetNameHolder()
 {}
 
 bool __fastcall GetControllerCondition(MediaLocationController* controller);
-bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long, bool);
-unsigned int __cdecl FalloutAudioMedia_MediaGetDuration(unsigned long);
-void __cdecl StartFade(int, int);
-void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
-void __cdecl FUN_008304c0();
 extern unsigned int DAT_011ca9fc;
 
 // @fnv 0x00598060
@@ -826,7 +821,7 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
     {
         if ((double)auiTime > (double)(unsigned int)(this->uiLoopUpdate + local7) - this->fThree * 1000.0)
         {
-            StartFade((int)(this->fThree * 1000.0), 2);
+            FalloutAudioMedia::FadeOutMedia((int)(this->fThree * 1000.0), MEDIATYPE_MEDIA_LOCATION);
             this->uiLoopUpdate = auiTime;
             if (apCtrl->GetLoop() == 0)
             {
@@ -886,18 +881,18 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
             }
             if (ptrLocal == &this->pMLOne)
             {
-                PlayAudioMedia(3, ptrLocal->Name.String(), 1000, true, true, ptrLocal->Attenuation, (unsigned int)local4);
+                FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_DUNGEON, ptrLocal->Name.String(), 1000, true, true, ptrLocal->Attenuation, (unsigned int)local4);
             }
             else
             {
-                PlayAudioMedia(3, ptrLocal->Name.String(), (unsigned int)(this->fThree * 1000.0), true, true,
+                FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_DUNGEON, ptrLocal->Name.String(), (unsigned int)(this->fThree * 1000.0), true, true,
                                ptrLocal->Attenuation, (unsigned int)local4);
             }
-            FUN_008304c0();
+            FalloutAudioMedia::EndMediaUpdate();
         }
         else
         {
-            StartFade((int)(this->fThree * 1000.0), 3);
+            FalloutAudioMedia::FadeOutMedia((int)(this->fThree * 1000.0), MEDIATYPE_MEDIA_DUNGEON);
             retVal = false;
         }
         this->bInCombat = abEnabled;
@@ -914,7 +909,7 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
                 {
                     if (b2)
                     {
-                        StartFade((int)(this->fThree * 1000.0), 3);
+                        FalloutAudioMedia::FadeOutMedia((int)(this->fThree * 1000.0), MEDIATYPE_MEDIA_DUNGEON);
                     }
                     retVal = false;
                 }
@@ -930,11 +925,6 @@ struct DungeonController
     void FUN_007037c0(unsigned int);
 };
 extern DungeonController* DAT_011dd374;
-bool FalloutAudioMedia_MediaIsPlaying(unsigned long, bool);
-unsigned int FalloutAudioMedia_MediaGetDuration(unsigned long);
-void FalloutAudioMedia_MediaPause();
-void ResetThreadFlags();
-void StartFade(int, int);
 struct DungeonMediaSet : MediaSet
 {
     bool UpdatePlayback(bool bInCombat, unsigned int ticks, int mType);
@@ -984,7 +974,7 @@ bool DungeonMediaSet::UpdatePlayback(bool bInCombat, unsigned int ticks, int mTy
         if (FalloutAudioMedia_MediaIsPlaying(mType, false) && bStarted)
         {
             fading = true;
-            StartFade((int)(fTwo * 1000.0), mType);
+            FalloutAudioMedia::FadeOutMedia((int)(fTwo * 1000.0), static_cast<MEDIATYPE>(mType));
         }
         if (fading)
         {

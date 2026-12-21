@@ -1,7 +1,7 @@
 #include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/loadingmenu.cpp: LoadingMenu, BSAudio, LoadingMenu, LoadingMenu and more (71 functions)
 
-#include "../../../../include/MEDIATYPE.h"
+#include "../../../../include/FalloutAudioMedia.h"
 #include "../../../../include/LoadingMenu.h"
 #include "../../../../include/Interface.h"
 #include "../../../../include/NiAVObject.h"
@@ -1395,7 +1395,6 @@ int LoadingMenu_GetClassStatic()
 
 class TES;
 class TESSound;
-#include "../../../../include/MEDIATYPE.h"
 extern bool DAT_011a0295;
 extern bool DAT_011da0c9;
 #include "../../../../include/FalloutAudioMediaState.h"
@@ -1420,12 +1419,6 @@ class TESGlobalValueReader
 extern TESGlobalValueReader* DAT_011c3f3c;
 
 extern BGSMoviePlayer* DAT_0126fac4;
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-struct FalloutAudioMedia
-{
-    static void Update();
-    static void PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-};
 struct NN_00605d70
 {
     void Update(const NiUpdateData&);
@@ -1887,11 +1880,6 @@ struct SndX
     void Stop();
     void PausePlayback();
 };
-class FalloutAudioMedia
-{
-  public:
-    static void __cdecl FadeOutMedia(int, MEDIATYPE);
-};
 struct RendX
 {
     virtual void v00();
@@ -1960,13 +1948,13 @@ LoadingMenu::~LoadingMenu()
     if (StartMenu_MainMenuIsActive() || (DAT_011a0294 && *((SettingT_GameSettingCollection_*)&g_011ded5c)->String()))
     {
         if (((PatrolActorPackageData*)BSAudio::QInstance())->IsPatrolling())
-            fnv_007887a0::FalloutAudioMedia::FadeOutMedia(4000, (MEDIATYPE)0);
+            FalloutAudioMedia::FadeOutMedia(4000, MEDIATYPE_MEDIA_STANDBY);
     }
     if (fnv_007887a0::FalloutAudio_GetNewGameMusic())
     {
         fnv_007887a0::FalloutAudio_SetNewGameMusic(0);
         ::FalloutAudio_SetMainMenuMusic(0);
-        fnv_007887a0::FalloutAudioMedia::FadeOutMedia(4000, (MEDIATYPE)0);
+        FalloutAudioMedia::FadeOutMedia(4000, MEDIATYPE_MEDIA_STANDBY);
     }
     if (this->GetFloat(2) && BSAudio::QInstance()->TESRegionData_GetPriority())
         BSAudio::QInstance()->SetUseMultipleThreads(false);

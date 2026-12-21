@@ -13,6 +13,8 @@
 #include "fnv_native_task_interface.h"
 #include "../../../include/FalloutMediaLock.h"
 #include "../../../include/FalloutMediaVolume.h"
+#include "../../../include/FnvWarning.h"
+#include "fnv_native_media_threads.h"
 #include <cmath>
 
 // Shared, zero-initialized PC media storage. 0082FA30 writes the two
@@ -843,52 +845,22 @@ void __cdecl FalloutAudioMedia_Startup()
     (DAT_011dd1f4 + 1)->FUN_00aa6550(zero);
 }
 
-namespace fnv_008300c0 {
-struct EmptyType
-{
-};
-
-
-struct S2f760
-{
-    unsigned char padding[0x4c];
-
-    void CopyAndSleep(void const*);
-};
-
-
-struct GlobalObject_0096a2d0
-{
-    int value;
-};
-
-void _FNV_Warning(char const*, ...);
-
-extern int DAT_011a163c;
-using ::DAT_011dcfa5;
-extern S2f760* DAT_011dd1f4;
-extern int DAT_011dd3c8;
-extern GlobalObject_0096a2d0 g_011dd3c4;
-
 // Validates and queues an audio media file for playback, storing fade, loop, and attenuation settings into the active or standby media slot.
 // @fnv 0x008300c0
 // pdb: FalloutAudioMedia::MediaOpen | FalloutAudioMedia.obj | retail, call graph (shared callers), high
-// pdb params: aiMusicType
-void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned int auiFadeTime, bool abLoop,
-                            bool abForce, float afAttenuation, unsigned int auiSynchTime)
+void FalloutAudioMedia::PlayMedia(MEDIATYPE aeMediaType, const char* apFileName, unsigned int auiFadeTime,
+                                  bool abLoop, bool abForce, float afAttenuation, unsigned int auiSynchTime)
 {
-    char const* pRealFilename;
-
     FalloutAudioMedia_MediaAccessEnter();
 
-    if (aeMediaType == 9)
+    if (aeMediaType == MEDIATYPE_MEDIA_NONE)
     {
         ::FalloutAudioMedia_MediaClear();
         FalloutAudioMedia_MediaAccessLeave();
         return;
     }
 
-    if (aeMediaType != 8 && DAT_011dcfa5)
+    if (aeMediaType != MEDIATYPE_MEDIA_MAINMENU && DAT_011dcfa5)
     {
         FalloutAudioMedia_MediaAccessLeave();
         return;
@@ -900,20 +872,19 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         return;
     }
 
-    if (!abForce && ((aeMediaType < static_cast<int>(DAT_011dd314) && DAT_011dd36c == 1) ||
-                     (aeMediaType < static_cast<int>(DAT_011dd348) && DAT_011dd36c == 0)))
+    if (!abForce && ((static_cast<int>(aeMediaType) < static_cast<int>(DAT_011dd314) && DAT_011dd36c == 1) ||
+                     (static_cast<int>(aeMediaType) < static_cast<int>(DAT_011dd348) && DAT_011dd36c == 0)))
     {
-        _FNV_Warning("FalloutAudioMedia: Trying to open media out of priority");
+        ::Warning("FalloutAudioMedia: Trying to open media out of priority");
         FalloutAudioMedia_MediaAccessLeave();
         return;
     }
 
-    pRealFilename = apFileName;
     {
-        BSFile fileCheck(pRealFilename, 0, 0x4000, false);
-        if (!fileCheck.Write())
+        BSFile fileCheck(apFileName, 0, 0x4000, false);
+        if (!fileCheck.Exist())
         {
-            _FNV_Warning("FalloutAudioMedia: File '%s' does not exist!", apFileName);
+            ::Warning("FalloutAudioMedia: File '%s' does not exist!", apFileName);
             FalloutAudioMedia_MediaAccessLeave();
             return;
         }
@@ -932,15 +903,12 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         ::TaskQueueInterface::CopyStringToBuffer(DAT_011dd0f0, sizeof DAT_011dd0f0, apFileName);
 
         DAT_011dd314 = static_cast<unsigned long>(aeMediaType);
-        DAT_011dd318 = static_cast<int>(auiSynchTime);
+        DAT_011dd318 = auiSynchTime;
         DAT_011dd328 = auiFadeTime;
         DAT_011dd32c = now + DAT_011dd328;
         DAT_011dd330 = 0;
-        DAT_011dd334 = DAT_011a163c;
-        g_011dd3c4.value = DAT_011a163c;
-        ++DAT_011a163c;
-        DAT_011dd3c8 = DAT_011dd36c;
-        DAT_011dd1f4[DAT_011dd36c].CopyAndSleep(&g_011dd3c4);
+        DAT_011dd334 = FnvMedia::NextTrack();
+        FnvMedia::Signal(DAT_011dd334, DAT_011dd36c);
         DAT_011dd36c = 1;
         DAT_011dd311 = static_cast<char>(DAT_011dd311 | 0x18);
         DAT_011dd33c = DAT_011dd338;
@@ -959,15 +927,12 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         ::TaskQueueInterface::CopyStringToBuffer(DAT_011dd1f8, sizeof DAT_011dd1f8, apFileName);
 
         DAT_011dd348 = static_cast<unsigned long>(aeMediaType);
-        DAT_011dd34c = static_cast<int>(auiSynchTime);
+        DAT_011dd34c = auiSynchTime;
         DAT_011dd35c = auiFadeTime;
         DAT_011dd360 = now + DAT_011dd35c;
         DAT_011dd364 = 0;
-        DAT_011dd368 = DAT_011a163c;
-        g_011dd3c4.value = DAT_011a163c;
-        ++DAT_011a163c;
-        DAT_011dd3c8 = DAT_011dd36c;
-        DAT_011dd1f4[DAT_011dd36c].CopyAndSleep(&g_011dd3c4);
+        DAT_011dd368 = FnvMedia::NextTrack();
+        FnvMedia::Signal(DAT_011dd368, DAT_011dd36c);
         DAT_011dd36c = 0;
         DAT_011dd310 = static_cast<char>(DAT_011dd310 | 0x18);
         DAT_011dd304 = DAT_011dd300;
@@ -978,4 +943,3 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
 
     FalloutAudioMedia_MediaAccessLeave();
 }
-}  // namespace fnv_008300c0

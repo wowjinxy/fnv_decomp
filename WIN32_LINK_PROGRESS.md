@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E434
+## Win32 checkpoint: E435
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,071 | **12,108** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,050 | **12,129** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,044 | **450** |
-| Separate modular check, with the expanded provider set (rechecked E434) | 8,057 | 4,013 | **4,044** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,043 | **451** |
+| Separate modular check, with the expanded provider set (rechecked E435) | 8,057 | 4,013 | **4,044** |
 
-Compared with E433 (41f99313), media and math calls cleared 19 full-game names (25 mentions). No additions, startup changes or duplicate changes. The modular count is a separate check.
+Compared with E434 (29c9cd86), media open and related controls cleared 21 full-game names (30 mentions), including one startup name. No additions or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,583 unresolved names, 17 duplicates and 137 startup names. Against the later integrated int280 build, the net reductions are 3,566, 14 and 164 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,604 unresolved names, 17 duplicates and 138 startup names. Against the later integrated int280 build, the net reductions are 3,587, 14 and 165 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E435: int435v: 82 Gamebryo libraries at 0/0; 90 and 93 libraries at 4,219 and 4,013 unresolved with identical sets and zero duplicates. No module inputs changed; 93 stable hashes.
 
 E434: int434v: No Bethesda or Gamebryo library sources changed. Reprobed 82 Gamebryo libraries at 0/0; 90 and 93 libraries at 4,219 and 4,013 unresolved, unchanged sets and no duplicates. All 93 input hashes stable.
 
@@ -541,6 +543,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E435: Connected FalloutAudioMedia::PlayMedia at 008300C0 to the menu, radio and media-set callers; used BSFile::Exist, the PC warning sink and the existing two-channel worker service. Removed the obsolete generator rewrite. Verified 17 distinct PC open calls (20 compiled including alternate bodies), 81 media call targets and order across the rebuilt objects, and all 68,666 function address/size pairs. The Win32 /Od and /O2 generated-body test isolates file, warning and worker delivery: NONE, menu gate, null/empty and missing paths, signed priority, force, 259-byte paths, crossfade, timing rollover, lock and destructor order passed. Volume, media state and form-ID/radio tests passed in both modes. Separately the native worker regression delivered 64 commands across two workers and shut down cleanly. No audible playback or game launch tested.
 - E434: Reconnected media attenuation, the worker cutoff, radio mix, and the five 00AEFF60 attenuation fields to the PC math paths. Shared 004DD130/004DD150 evaluate double power and narrow to float; direct double CRT uses stay separate. Traced 39 PC call sites across 41 compiled paths, including the duplicate SpeedTree path, gamma ramp, and five channel conversions. Preserved all 68,666 mapped function address/size pairs. Win32 /Od and /O2 passed media volume (including threshold neighbors and millibel truncation), media state, audio singleton and form-ID/radio tests. No audible playback or game startup claimed.
 - E433: Restored the main INI settings fMainMenuMusicVolume:Audio (011DD084, 0.6f) and iMusicSynchOverride:Audio (011DCFD4, 0). The catalog moves both synthetic registrations to BSMain: exactly those two lines disappeared from the generated initializer unit and each object, CRT initializer, destructor and registration pointer now has a single provider. 00830BDF adds 500 modulo 32 bits, then 00647B70 takes the signed maximum with 500; 00831823 still uses unsigned drift comparison. The worker and volume routines retain their instruction bytes, and all five redirected references preserve their mapped addresses. All 68,666 address/size pairs retained. Win32 settings passed /Od and /O2, including divergent main and preference overrides, defaults, shared identities and scoped saves. Audio/Main passed against rebuilt BSMain and BSCore, including threshold tests for negative, zero, positive and wrapping inputs. No media playback tested.
 - E432: The media worker reads BSAudio::GetSynchTime three times and BSAudio::IsSynchTimerPaused once (00831DE0 -> 00831E00). Moved pause/resume out of the generator into their compiled source files and removed stale local timer types. The worker, main loop, pause, resume and forwarding instructions stayed byte-identical; all eight singleton/timer calls match the PC sequence. The timer getter uses +8 bit 0 and the caller consumes AL; MSVC now lowers the Boolean conversion differently. All 68,666 mapped address/size pairs are unchanged. Audio instance and media state passed Win32 /Od and /O2 including null and repeated callbacks, post-callback flag changes, timer selection, pause short-circuiting, locking and cleanup. Audio/Main startup passed with rebuilt libraries. No live playback tested.
@@ -1705,6 +1708,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int432s/strict-x86 (223 rebuilt) | 114,097 | 580 | 1,044 | Strict -3/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int433s/strict-x86 (93 rebuilt) | 114,090 | 580 | 1,044 | Strict -7/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int434s/strict-x86 (104 rebuilt) | 114,071 | 580 | 1,044 | Strict -19/+0, startup and duplicate sets unchanged. LNK1120 remains. |
+| int435s/strict-x86 (91 rebuilt) | 114,050 | 580 | 1,043 | Strict -21/+0, startup -1/+0, duplicate set unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1825,7 +1829,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Follow 008300C0 from menus, radio and music to the media worker. Check priority, path rejection, signaling before the slot flip and crossfade order.
+- Next: Recover the separate position and sub-duration reads at 00830A20 and 00830970 for the media set. Verify the active channel, wildcard, and both reads before elapsed-time subtraction.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

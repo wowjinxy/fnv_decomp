@@ -10,7 +10,7 @@
 // fallout/interface/menus/startmenu.cpp: StartMenu, BGSSaveLoadUI_startmenu, StartMenu_Wrap, ListBox_Option and more (184 functions)
 
 #include "../../../../include/NiMemObject.h"
-#include "../../../../include/MEDIATYPE.h"
+#include "../../../../include/FalloutAudioMedia.h"
 #include <stddef.h>
 #include "../../../../include/SETTING_VALUE.h"
 #define FNV_JOIN_IMPL(a, b) a##b
@@ -1545,11 +1545,6 @@ void* FUN_007cb580_Class::FUN_007cb580(unsigned int flags)
 namespace fnv_007cb5b0 {
 bool __cdecl StartMenu_MainMenuIsActive(void);
 void __cdecl HUDMainMenu_ResetHUDOpacity(float afHUDOpacity);
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-struct FalloutAudioMedia
-{
-    static void __cdecl FadeOutMedia(int aiFadeTime, int aeType);
-};
 struct OptionManager
 {
     static OptionManager* __cdecl Instance();
@@ -1583,7 +1578,7 @@ StartMenu::~StartMenu()
     if (fnv_007cb5b0::StartMenu_MainMenuIsActive())
     {
         ::FalloutAudio_SetMainMenuMusic(false);
-        fnv_007cb5b0::FalloutAudioMedia::FadeOutMedia(2000, 0);
+        FalloutAudioMedia::FadeOutMedia(2000, MEDIATYPE_MEDIA_STANDBY);
     }
     static_cast<fnv_007cb5b0::StartMenuSaveLoadCleanup*>(fnv_007cb5b0::DAT_011de134)->BGSSaveLoadManager_FreeSavesList();
     fnv_007cb5b0::DAT_011daac0 = 0;
@@ -2305,13 +2300,6 @@ void StartMenu_SysUtilSaveCompleteCallback()
 extern bool DAT_011daacd;
 namespace fnv_007d6c90 {
 
-class FalloutAudioMedia
-{
-  public:
-    static void __cdecl PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-    static void __cdecl EndMediaUpdate();
-    static bool __cdecl IsMediaPlaying(MEDIATYPE, bool);
-};
 void* memset(void*, int, unsigned int);
 int _sprintf_s(char*, unsigned int, const char*, ...);
 extern TESGlobal* DAT_011c3f3c;
@@ -2331,12 +2319,12 @@ void StartMenu_Wrap::StartMenu__EndCredits()
     char szMusicPath[64];
     if (IsFlagSet(FLAG_INGAME))
         return;
-    if (FalloutAudioMedia::IsMediaPlaying((MEDIATYPE)8, true))
+    if (FalloutAudioMedia_MediaIsPlaying(MEDIATYPE_MEDIA_MAINMENU, true))
     {
         memset(szMusicPath, 0, 64);
         _sprintf_s(szMusicPath, 64, "Data\\Music\\Special\\MainTitle.mp3");
         FalloutAudio_SetMainMenuMusic(true);
-        FalloutAudioMedia::PlayMedia((MEDIATYPE)8, szMusicPath, 1000, true, true, 0.0f, 0);
+        FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_MAINMENU, szMusicPath, 1000, true, true, 0.0f, 0);
         FalloutAudioMedia::EndMediaUpdate();
     }
     StartMenu_SetFlag(FLAG_FADE_IN, true);
@@ -3472,10 +3460,6 @@ class Interface_r7d32b0
 {
   public:
     static void __cdecl PrintDebugMessage();
-};
-struct FalloutAudioMedia
-{
-    static void __cdecl BeginMediaUpdate();
 };
 struct TutorialState
 {
@@ -7983,8 +7967,6 @@ void Interface_DisableMessageMenu(bool);
 void MessageMenu_SetPauseMenuMode(bool);
 bool Interface_InDialog();
 void SetDialogMenuActive(bool);
-void PlayAudioMedia(int, const char*, int, bool, bool, float, int);
-void FUN_008304c0();
 CallbackAccess* FUN_00af2c90();
 
 struct MenuOpsLocal
@@ -8147,8 +8129,8 @@ void StartMenuInit::StartMenu__Create(bool abInGame, bool abForceReload)
         char musicPath[64];
         memset(musicPath, 0, 64);
         sprintf_s(musicPath, 64, "Data\\Music\\Special\\EndCredits.mp3");
-        PlayAudioMedia(8, musicPath, 2000, true, true, 0.0f, 0);
-        FUN_008304c0();
+        FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_MAINMENU, musicPath, 2000, true, true, 0.0f, 0);
+        FalloutAudioMedia::EndMediaUpdate();
     }
     if (!DAT_011daac0->IsFlagSet(FLAG_INGAME))
         ((TileAccess*)m_pTiles[0])->FUN_00700320(Tile_AddUserTrait("_xbox_extra", -1), 25);

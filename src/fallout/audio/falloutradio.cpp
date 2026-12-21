@@ -1717,7 +1717,6 @@ int FUN_00ec7750(const char*, const char*);
 void Interface_ShowSubtitle(const char*, BSSoundHandle, NiPoint3, Player*, bool);
 void BSsprintf(char*, unsigned int, const char*, ...);
 void FUN_00406d30(char*, unsigned int, const char*);
-void PlayAudioMedia(int, const char*, int, int, int, float, unsigned int);
 extern char DAT_011dd448[260];
 // Updates the radio station state: plays or stops sounds, sets volume, handles voice tracks and resets the current sound when idle.
 // @fnv 0x008331c0
@@ -1820,7 +1819,7 @@ void FalloutRadio_PipboyUpdate(bool abForceUpdate)
             char path2[260];
             BSsprintf(path2, 260, DAT_0101996c, DAT_0107ce20, track->FUN_0083c820()->BGSSaveFormBuffer_GetForm()->TESSound_GetFilename());
             ::BSStringT<char> filename(path2);
-            PlayAudioMedia(7, path2, 500, 0, 1, 0.0f, DAT_011dd42c->state.elapsed);
+            FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_RADIO, path2, 500, false, true, 0.0f, DAT_011dd42c->state.elapsed);
             FUN_00406d30(DAT_011dd448, 260, path2);
             DAT_011dd42c->state.FalloutRadio_StationState_SetPlayingSong(true);
             if (DAT_011dd42c->state.duration <= 0 && FalloutAudioMedia_MediaGetDuration(7) > 0)
@@ -1987,9 +1986,6 @@ struct GlobalObject_0044fae0
     void FUN_004538c0();
 };
 extern GlobalObject_0044fae0 g_011dd5e8;
-void FUN_008304a0();
-void FUN_008304c0();
-void PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
 // @fnv 0x008359e0
 // src: EXE 0x008359e0
 // pdb: FalloutRadio::SetBroadcastState | FalloutRadio.obj | retail, upstream name already matches, high
@@ -2022,10 +2018,10 @@ void FalloutRadio_SetBroadcastState(RadioSource* apTargetStation, bool abEnabled
                 DAT_011dd5bc.Release();
                 if (!FalloutRadio_GetIsDialogueOnlyRadio())
                 {
-                    FUN_008304a0();
+                    FalloutAudioMedia::BeginMediaUpdate();
                     FalloutAudioMedia_MediaSetRadio(true);
-                    PlayAudioMedia(7, 0, 1000, false, false, 0.0f, 0);
-                    FUN_008304c0();
+                    FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_RADIO, nullptr, 1000, false, false, 0.0f, 0);
+                    FalloutAudioMedia::EndMediaUpdate();
                 }
             }
             station->data.SetFlag(false);
@@ -2746,11 +2742,6 @@ class RadioUpdateFSetting
     float* Setting_Float_00403e20();
 };
 
-void __cdecl FalloutAudioMedia_MediaPause();
-void __cdecl ResetThreadFlags();
-void __cdecl FUN_008304a0();
-void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
-void __cdecl FUN_008304c0();
 void __cdecl AdvanceConversation(RadioUpdateState*, int);
 unsigned int __cdecl BSstrlen(RadioUpdateObj*);
 void __cdecl FUN_00406d30(char*, unsigned int, const char*);
@@ -2929,10 +2920,10 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
                 DAT_011dd5bc.Release();
                 if (!FalloutRadio_GetIsDialogueOnlyRadio())
                 {
-                    FUN_008304a0();
+                    FalloutAudioMedia::BeginMediaUpdate();
                     FalloutAudioMedia_MediaSetRadio(1);
-                    PlayAudioMedia(7, 0, 1000, 0, 0, 0.0f, 0);
-                    FUN_008304c0();
+                    FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_RADIO, nullptr, 1000, false, false, 0.0f, 0);
+                    FalloutAudioMedia::EndMediaUpdate();
                 }
             }
         }

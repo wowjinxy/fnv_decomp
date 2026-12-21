@@ -134,16 +134,9 @@ def port_media_threads(source, path):
             ('namespace fnv_anon_falloutaudiomedia {}', '// Checks whether either radio state'),
             ('namespace fnv_anon_falloutaudiomedia {}', '#include "fnv_setting_globals.h"'),
             ('struct FUN_0082f950_shell', 'extern "C" __declspec(dllimport) int __stdcall SetEvent'),
-            ('struct FAMThread : BSThread', 'namespace fnv_008300c0 {'),
-            ('struct EmptyType\n{', 'void _FNV_Warning'),
+            ('struct FAMThread : BSThread', '// Validates and queues an audio media file'),
         ):
             source = replace_region(source, start, end)
-        source = re.sub(r'(?m)^extern (?:int|unsigned long|S2f760\*|GlobalObject_0096a2d0) '
-                        r'(?:DAT_011a163c|DAT_011dd3c8|DAT_011dd1f4|g_011dd3c4);\n', '', source)
-        for name in ('DAT_011dd334', 'DAT_011dd368'):
-            source = replace_region(source, f'        {name} = DAT_011a163c;', '        DAT_011dd36c = ',
-                                    f'        {name} = FnvMedia::NextTrack();\n'
-                                    f'        FnvMedia::Signal({name}, DAT_011dd36c);\n')
         return source
     if path == 'src/staging/blk_00820000_od.cpp':
         return replace_region(source, '// FUN_0082f6c0 @', '// FUN_00831f70:',

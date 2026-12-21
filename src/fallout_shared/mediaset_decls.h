@@ -17,16 +17,7 @@
 #include "../../include/TESFullName.h"
 #include "../../include/TESObjectREFR.h"
 #include "../../include/TESSound.h"
-#include "../../include/MEDIATYPE.h"
-// pdb: class FalloutAudioMedia, size 0x1, 0 members
-class FalloutAudioMedia
-{
-  public:
-    static bool IsMediaPlaying(MEDIATYPE, bool);
-    static void FadeOutMedia(int, MEDIATYPE);
-    static void PlayMedia(MEDIATYPE, const char*, unsigned int, bool, bool, float, unsigned int);
-    static void EndMediaUpdate();
-};
+#include "../../include/FalloutAudioMedia.h"
 unsigned int FalloutAudioMedia_MediaGetSubDuration(MEDIATYPE);
 unsigned int FalloutAudioMedia_MediaGetPosition(MEDIATYPE);
 extern unsigned int DAT_011dd37c;

@@ -25,8 +25,6 @@ TESTopic* GetTopicSubTypeName(int, int);
 FalloutRadio::RadioStationState* CreateRadioStationState(BGSTalkingActivator*, bool);
 void FalloutRadio_UpdateStation(FalloutRadio::RadioStationState*);
 void AdvanceConversation(FalloutRadio::RadioStationState*, TESTopic*);
-void FUN_008304a0();
-void FUN_008304c0();
 class ATM
 {
   public:
@@ -78,10 +76,10 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
         DAT_011dd5bc.Release();
         if (FalloutRadio_GetIsDialogueOnlyRadio())
         {
-            FUN_008304a0();
+            FalloutAudioMedia::BeginMediaUpdate();
             FalloutAudioMedia_MediaSetRadio(true);
             FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_RADIO, 0, 1000, false, false, 0.0f, 0);
-            FUN_008304c0();
+            FalloutAudioMedia::EndMediaUpdate();
         }
     }
     BSSimpleList<FalloutRadio::RadioReceiver*>* b = &station->station.receivers;
@@ -110,10 +108,10 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
             DAT_011dd5bc.Release();
             if (FalloutRadio_GetIsDialogueOnlyRadio())
             {
-                FUN_008304a0();
+                FalloutAudioMedia::BeginMediaUpdate();
                 FalloutAudioMedia_MediaSetRadio(true);
                 FalloutAudioMedia::PlayMedia(MEDIATYPE_MEDIA_RADIO, 0, 1000, false, false, 0.0f, 0);
-                FUN_008304c0();
+                FalloutAudioMedia::EndMediaUpdate();
             }
         }
         station->station.conversation->FUN_0083c820()->SelectDefaultResponseList();
