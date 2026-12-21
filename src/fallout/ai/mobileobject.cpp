@@ -91,6 +91,21 @@ class bhkCharacterController;
 #include "../../../include/ProcessLists.h"
 #include "mobileobject_private/mobileobject_interface.h"
 
+// PC 008D8520. The AI process is borrowed from the MobileObject subobject.
+// Other receivers at this folded address do not necessarily store a process.
+BaseProcess* MobileObject::GetCurrentAIProcess() const
+{
+    static_assert(sizeof(void*) != 4 || offsetof(MobileObject, pCurrentProcess) == 0x68, "PC mobile process");
+    static_assert(sizeof(void*) != 4 || offsetof(Actor, pCurrentProcess) == 0x68, "PC actor process");
+    static_assert(sizeof(void*) != 4 || offsetof(PlayerCharacter, pCurrentProcess) == 0x68, "PC player process");
+    return pCurrentProcess;
+}
+
+// Retain the typed spellings used by existing game and variant sources.
+BaseProcess* MobileObject::GetCurrentProcess() const { return GetCurrentAIProcess(); }
+BaseProcess* MobileObject::FUN_008d8520() const { return GetCurrentAIProcess(); }
+BaseProcess* Actor::GetProcess() const { return GetCurrentAIProcess(); }
+
 // @fnv 0x00931d30
 // pdb: MobileObject::ModHeading | MobileObject.obj | debug, call graph, high
 // pdb params: afModAngle

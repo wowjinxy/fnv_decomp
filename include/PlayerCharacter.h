@@ -216,9 +216,6 @@ public:
     int PlayerCharacter_GetNumberOfFollowers(); // 0x00962620
     int GetSitSleepState();
     void SetAnimGroup(unsigned short group, int flags);
-    BaseProcess* GetLogDate();
-    BaseProcess* GetCurrentAIProcess();
-    BaseProcess* GetCurrentAIProcess() const;
     void UpdatePlayerControls();
     void FocusOnActor(MobileObject* apActor, float afZoomPercent, bool abOnlyZoom);
     void SetAimingWeapon(bool abIronSights, bool abPostAnim, bool abCheckAnimBlendOut);

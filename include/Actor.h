@@ -315,7 +315,7 @@ public:
     void SetCombatOpponent(Actor* actor);
     void SetCurrentSitSleepState(SIT_SLEEP_STATE state);
     float GetFatiguePercentage();
-    BaseProcess* GetProcess();
+    BaseProcess* GetProcess() const;
     TESObjectWEAP* GetActiveWeapon();
     bool IsEssentialActor();
     bool IsInDeadState();
@@ -360,7 +360,6 @@ public:
     bool CanStartCombat(bool);
     void SetSpeakingState(bool);
     ActorPackageAccess* GetCurrentPackage();
-    BaseProcess* GetCurrentProcess();
     float ComputeFromNode(const char*);
     SEX GetSex();
     unsigned short GetLevel();
@@ -412,7 +411,6 @@ public:
     float Actor_GetEyeLevel();
     NiPoint3* FUN_00436aa0();
     int GetHavokWorldObjectCountInSceneGraph_0084e3a0();
-    BaseProcess* FUN_008d8520();
     NiNode* TESObjectREFR_Get3D();
     BaseForm* BGSSaveFormBuffer_GetForm();
     HandleRef FUN_00931ed0();
@@ -692,7 +690,6 @@ public:
     Box TESObjectREFR_GetOrientation();
     void TESObjectREFR_InitHavokForCollisionObject();
     int TESObjectREFR_GetCauseofDeath();
-    BaseProcess* GetCurrentProcess() const;
     float GetHeight() const;
     unsigned int GetZero(void*);
     bool Actor_CheckShouldSaveHavokData(unsigned int);

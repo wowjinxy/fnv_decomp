@@ -4436,8 +4436,8 @@ void FUN_0070ee80_shell::UpdatePipboyWaiver()
                 HUDMainMenu::UpdateVisibilityState(3);
                 if (IsWeaponDrawn(g_thePlayer))
                 {
-                    TESObjectWEAP* pweapon = g_thePlayer->GetLogDate()->GetActiveWeapon()
-                                                 ? (TESObjectWEAP*)g_thePlayer->GetLogDate()->GetActiveWeapon()->GetFlags()
+                    TESObjectWEAP* pweapon = g_thePlayer->GetCurrentAIProcess()->GetActiveWeapon()
+                                                 ? (TESObjectWEAP*)g_thePlayer->GetCurrentAIProcess()->GetActiveWeapon()->GetFlags()
                                                  : 0;
                     if (pweapon && g_thePlayer->GetAnimation(true) &&
                         ((AnimationHelper*)g_thePlayer->GetAnimation(true))->GetKFSequence())
@@ -4450,7 +4450,7 @@ void FUN_0070ee80_shell::UpdatePipboyWaiver()
                 ((AnimationHelper*)panim)->Animation_UpdateBipOnly(ftime, 0, 1);
                 ((AnimationHelper*)panim)->Animation_UpdateSceneGraphNoController();
                 DAT_011cab24 = true;
-                if (g_thePlayer->GetLogDate()->IsFurnitureMarkerValid(g_thePlayer))
+                if (g_thePlayer->GetCurrentAIProcess()->IsFurnitureMarkerValid(g_thePlayer))
                     ((AnimationHelper*)g_thePlayer->GetAnimation(false))->Animation_ClearGroup(0, 0.0f);
                 else
                     _FNV_Warning(sMissingWaiverIdle);
@@ -4483,7 +4483,7 @@ void FUN_0070ee80_shell::UpdatePipboyWaiver()
         {
             InterfaceHelper::GetPipboyManagerInstance()->UpdatePipboyLight(0);
             if ((*(InterfaceSitSleepQuery**)g_thePlayer)[0x85](g_thePlayer) == 4)
-                g_thePlayer->GetLogDate()->ProcessNode(g_thePlayer);
+                g_thePlayer->GetCurrentAIProcess()->ProcessNode(g_thePlayer);
             (*(InterfaceAnimGroupSetter**)g_thePlayer)[0x12c](g_thePlayer, ((AnimationHelper*)g_thePlayer->GetAnimation(false))->Animation_GetGroup(0), 1);
             MapMenuHelper::UpdateMapPosition();
             while (((unsigned char*)InterfaceManager_GetSingleton())[0x20])

@@ -115,7 +115,7 @@ public:
     bool IsTalkingActivator() const;
     bool GetShouldUseEmotionAnimation() const;
     BaseProcess* GetCurrentAIProcess() const;
-    BaseProcess* GetCurrentProcess();
+    BaseProcess* GetCurrentProcess() const;
     PROCESS_TYPE GetProcessTier() const;
     int GetProcessTier();
     unsigned int GetCurrentProcessLevel();
@@ -147,7 +147,6 @@ public:
     bool MobileObject_IsTalkingActivator();
     bool IsSwimming_005a2030() const;
     bool Actor_IsAtPoint(const NiPoint3& aPoint, float afRadius, bool abExpandRadius, bool abAlwaysTestHeight);
-    BaseProcess* FUN_008d8520();
     BaseProcess* FUN_008d8520() const;
     void ArrowProjectile_InitLoadGame(unsigned int, unsigned int);
     int FUN_00931850();

@@ -127,7 +127,7 @@ void PlayerMover::Update(float fdeltaT)
         }
         if ((MoveMode & 3) && (MoveMode & 0xC) && !g_thePlayer->GetIsDying())
         {
-            switch (g_thePlayer->GetLogDate()->GetAnimAction())
+            switch (g_thePlayer->GetCurrentAIProcess()->GetAnimAction())
             {
             default:
                 if (delta.y != 0.0)
