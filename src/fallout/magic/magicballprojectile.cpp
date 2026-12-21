@@ -5087,7 +5087,7 @@ bool Actor::TESObjectREFR_IsDead(int bNotEssential)
     bool bResult = false;
     if (IsActor() && GetHavokWorldObjectCountInSceneGraph_0084e3a0() != 7)
     {
-        float fValue = FUN_004873d0(BGSSaveFormBuffer_GetForm());
+        float fValue = FUN_004873d0(reinterpret_cast<BaseForm*>(GetObjectReference()));
         if (fValue <= 0.0)
             bResult = true;
     }

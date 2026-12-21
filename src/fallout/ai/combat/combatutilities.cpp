@@ -374,7 +374,6 @@ struct FUN_00422700_shell
 };
 
 struct ExtraDataList;
-ExtraDataList* __fastcall BSFile_GetDevice(TESObjectREFR* ref);
 
 struct ContNode;
 ContNode* __fastcall FUN_00717e50(void* p);
@@ -436,7 +435,7 @@ Actor* CombatUtilities_GetFacingTarget(Actor* apAttacker, float afRadius)
         }
         if (cand7)
         {
-            ExtraFollower* extra_2 = ((FUN_00422700_shell*)BSFile_GetDevice((TESObjectREFR*)cand7))->ExtraDataList_GetFollowerExtra();
+            ExtraFollower* extra_2 = ((FUN_00422700_shell*)reinterpret_cast<TESObjectREFR*>(cand7)->GetExtraData())->ExtraDataList_GetFollowerExtra();
             if (extra_2)
             {
                 FollowerNode* nodeB = (FollowerNode*)extra_2->list;

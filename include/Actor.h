@@ -380,7 +380,6 @@ public:
     bool Actor_CouldBeFollowing(TESObjectREFR*);   // 0x008bc860
     void* FUN_00568e50(); // 0x00568e50
     void Actor_SetPathingDoorReference(Actor*); // 0x008b3cb0
-    void* BSFile_GetDevice(int); // 0x005d43c0, explicit folded argument
     template <class Point> void Actor_RequestRotate(Point, int); // 0x008bb520, preserve aggregate call ABI
     BSSoundHandle FUN_00933150(unsigned int, bool, unsigned int, bool); // 0x00933150
     template <class Topic> void TESObjectREFR_SetSayToTopic(Topic*); // 0x0057ad20
@@ -412,7 +411,6 @@ public:
     NiPoint3* FUN_00436aa0();
     int GetHavokWorldObjectCountInSceneGraph_0084e3a0();
     NiNode* TESObjectREFR_Get3D();
-    BaseForm* BGSSaveFormBuffer_GetForm();
     HandleRef FUN_00931ed0();
     void FUN_008a1800(int aeLifeState);
     bool GetTurretBehavior();
@@ -424,7 +422,6 @@ public:
     int __thiscall TESObjectREFR_GetWorldLocation(void* output);
     int __thiscall TESObjectREFR_GetWorldLocation(FourFloatVector* output);
     int __thiscall TESObjectREFR_GetWorldLocation(void* output, Actor* reference, float radius);
-    void* BSFile_GetDevice();
     float TESObjectREFR_GetDistanceFromReference(Actor* a, int abDisabled, int bSameSpace);
     int GetBootWeight(Target* pItem);
     void Actor_UnEquipObject(int iArg0, int aiNumber, int apExtra, bool abForceUnequip, bool abEquipCalling, bool abPlayPickUpSounds);

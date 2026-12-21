@@ -17537,7 +17537,12 @@ struct RelatedState
 {
     int FUN_0041ca90();
     RelatedState* ExtraDataList_GetPackageExtra();
-    void ExtraDataList_SetPackageExtraActionComplete();
+};
+// Match the receiver in extradatalist.cpp. The push at 008EC505 belongs to
+// 0041CBD0, not the zero-argument extra-list getter at 008EC50A.
+struct FUN_0041cbd0_class : public BaseExtraList
+{
+    void ExtraDataList_SetPackageExtraActionComplete(bool abFlag);
 };
 struct Settings
 {
@@ -17619,10 +17624,10 @@ void HighProcess::HandleActorInteraction(Actor* target)
         ((HighProcess*)(this))->SetProcessTarget((MobileObject*)target, -2);
         return;
     }
-    RelatedState* first = ((RelatedState*)target->BSFile_GetDevice())->ExtraDataList_GetPackageExtra();
+    RelatedState* first = ((RelatedState*)target->GetExtraData())->ExtraDataList_GetPackageExtra();
     if (first != 0 && first->FUN_0041ca90() == 15)
     {
-        ((RelatedState*)target->BSFile_GetDevice(1))->ExtraDataList_SetPackageExtraActionComplete();
+        reinterpret_cast<FUN_0041cbd0_class*>(target->GetExtraData())->ExtraDataList_SetPackageExtraActionComplete(true);
     }
 
     ProcProxy* currentX = process;
@@ -18732,13 +18737,13 @@ bool HighProcess::ProcessEscortOneHour(Actor* apActor, float afTimeDelta)
                         activate = false;
                     if (apActor->IsCharacter())
                     {
-                        BaseForm* base = apActor->BGSSaveFormBuffer_GetForm();
+                        TESBoundObject* base = apActor->GetObjectReference();
                         if (base)
                             ((TESNPC*)base)->InitDefaultWorn(apActor, allow, activate, false, true);
                     }
                     else if (apActor->IsCreature())
                     {
-                        BaseForm* base = apActor->BGSSaveFormBuffer_GetForm();
+                        TESBoundObject* base = apActor->GetObjectReference();
                         if (base)
                             ((TESCreature*)base)->FUN_005f9e00(apActor, allow, activate, true);
                     }

@@ -2198,7 +2198,6 @@ struct FUN_00569060_shell : public TESObjectREFR
 };
 
 using ::ExtraDataList;
-ExtraDataList* __fastcall BSFile_GetDevice(TESObjectREFR*);
 MapMarkerData* __fastcall ExtraDataList_GetMapMarkerData(ExtraDataList*);
 
 // @fnv 0x00569060
@@ -2206,7 +2205,7 @@ MapMarkerData* __fastcall ExtraDataList_GetMapMarkerData(ExtraDataList*);
 // pdb: TESObjectREFR::GetMapMarkerData | TESObjectREFR.obj | debug, upstream name already matches, high
 MapMarkerData* FUN_00569060_shell::TESObjectREFR_GetMapMarkerData()
 {
-    return ExtraDataList_GetMapMarkerData(::BSFile_GetDevice(this));
+    return ExtraDataList_GetMapMarkerData(GetExtraData());
 }
 
 using ::BGSLoadGameBuffer;
@@ -2429,7 +2428,6 @@ struct FUN_00569b80_shell : public TESObjectREFR
 };
 
 using ::ExtraDataList;
-const ExtraDataList* __fastcall BSFile_GetDevice(const TESObjectREFR*);
 TESObjectREFR* __fastcall ExtraDataList_GetEnableStateParent(const ExtraDataList*);
 
 // @fnv 0x00569b80
@@ -2437,7 +2435,7 @@ TESObjectREFR* __fastcall ExtraDataList_GetEnableStateParent(const ExtraDataList
 // pdb: TESObjectREFR::GetLinkedRef | TESObjectREFR.obj | debug, upstream name already matches, high
 TESObjectREFR* FUN_00569b80_shell::TESObjectREFR_GetLinkedRef()
 {
-    return ExtraDataList_GetEnableStateParent(::BSFile_GetDevice(this));
+    return ExtraDataList_GetEnableStateParent(GetExtraData());
 }
 
 namespace fnv_0056a250 {
@@ -3422,7 +3420,6 @@ struct FUN_00572e30_shell : public TESObjectREFR
 
 using ::ExtraDataList;
 
-const ExtraDataList* __fastcall BSFile_GetDevice(const TESObjectREFR* pThis);
 TESObjectREFR* __fastcall ExtraDataList_GetActionRef(const ExtraDataList* pExtra);
 
 // @fnv 0x00572e30
@@ -3430,7 +3427,7 @@ TESObjectREFR* __fastcall ExtraDataList_GetActionRef(const ExtraDataList* pExtra
 // pdb: TESObjectREFR::GetActionRef | TESObjectREFR.obj | debug, upstream name already matches, high
 TESObjectREFR* FUN_00572e30_shell::TESObjectREFR_GetActionRef()
 {
-    return ExtraDataList_GetActionRef(::BSFile_GetDevice(this));
+    return ExtraDataList_GetActionRef(GetExtraData());
 }
 
 struct TempShell_005737e0
@@ -23856,7 +23853,7 @@ void FNV_0055f970::TESObjectREFR_ResetAttachedAnimation()
     {
         bool shouldNotify = false;
         {
-            void* marker = ExtraDataList_GetLastFinishedSequence((DataHandle*)BSFile_GetDevice((TESObjectREFR*)this));
+            void* marker = ExtraDataList_GetLastFinishedSequence((DataHandle*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData());
             if (marker != 0 && BSstricmp(marker, DAT_01197b5c) == 0)
                 shouldNotify = true;
         }
@@ -26711,17 +26708,17 @@ void* __fastcall Modelloader_GetReferencedThis(void* pThis);
 // pdb locals: ptel
 void FUN_00567c50_cls::TESObjectREFR_RemoveOwner()
 {
-    ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)this))->ExtraDataList_SetOwnership(0);
-    ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)this))->ExtraDataList_SetGlobal(0);
-    ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)this))->FUN_004198a0(-1);
+    ((ExtraL*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_SetOwnership(0);
+    ((ExtraL*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_SetGlobal(0);
+    ((ExtraL*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->FUN_004198a0(-1);
     this->v48(0x40);
 
     FUN_00567c50_cls* obj = (FUN_00567c50_cls*)FUN_00568e50(this);
     if (obj != 0 && Modelloader_GetReferencedThis(obj) != 0)
     {
-        ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)Modelloader_GetReferencedThis(obj)))->ExtraDataList_SetOwnership(0);
-        ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)Modelloader_GetReferencedThis(obj)))->ExtraDataList_SetGlobal(0);
-        ((ExtraL*)BSFile_GetDevice((TESObjectREFR*)Modelloader_GetReferencedThis(obj)))->FUN_004198a0(-1);
+        ((ExtraL*)reinterpret_cast<TESObjectREFR*>(Modelloader_GetReferencedThis(obj))->GetExtraData())->ExtraDataList_SetOwnership(0);
+        ((ExtraL*)reinterpret_cast<TESObjectREFR*>(Modelloader_GetReferencedThis(obj))->GetExtraData())->ExtraDataList_SetGlobal(0);
+        ((ExtraL*)reinterpret_cast<TESObjectREFR*>(Modelloader_GetReferencedThis(obj))->GetExtraData())->FUN_004198a0(-1);
         ((FUN_00567c50_cls*)Modelloader_GetReferencedThis(obj))->v48(0x40);
     }
 }
@@ -27080,7 +27077,7 @@ int FUN_005692d0_cls::TESObjectREFR_GetSeed()
             obj = BGSSaveFormBuffer_GetForm();
             if (obj != 0)
             {
-                flag = ((FUN_005692d0_extra*)BSFile_GetDevice((TESObjectREFR*)this))->ExtraDataList_GetSeedIndex();
+                flag = ((FUN_005692d0_extra*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_GetSeedIndex();
                 result2 = ((FUN_005692d0_VSlot)((*(void***)obj)[0x188 / 4]))(obj, flag);
             }
         }
@@ -27109,7 +27106,7 @@ struct ExtraList_569350
 // pdb locals: ptree, iindex
 void RefrShell_569350::TESObjectREFR_SetExtraSeed(TESForm* form)
 {
-    if (::BSFile_GetDevice(this) == 0 ||
+    if (GetExtraData() == 0 ||
         (_FNV_GetObjectReference(this) != 0 && (::_FNV_GetFormType)(_FNV_GetObjectReference(this)) != 0x25))
         return;
 
@@ -27118,7 +27115,7 @@ void RefrShell_569350::TESObjectREFR_SetExtraSeed(TESForm* form)
     {
         // Slot 0x184 is not declared by the shared base class.
         bool b = ((bool (__thiscall *)(TESBoundObject*, TESForm*))(*reinterpret_cast<void***>(o))[0x184 / 4])(o, form);
-        ((ExtraList_569350*)::BSFile_GetDevice(this))->SetByte(b);
+        ((ExtraList_569350*)GetExtraData())->SetByte(b);
     }
 }
 
@@ -27655,7 +27652,7 @@ void Holder_a1e0::TESObjectREFR_RedrawActivateRefLinks(unsigned char abDraw)
 {
     reinterpret_cast<FUN_00569df0_Obj*>(this)->TESObjectREFR_DrawActivateRefLink(abDraw);
     void* node =
-        reinterpret_cast<FUN_0041eda0_shell*>(BSFile_GetDevice(reinterpret_cast<TESObjectREFR*>(this)))->ExtraDataList_GetActivateRefChildren();
+        reinterpret_cast<FUN_0041eda0_shell*>(reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_GetActivateRefChildren();
     while (node != 0 && !FUN_008256d0(node))
     {
         reinterpret_cast<FUN_00569df0_Obj*>(*(void**)(*(void**)reinterpret_cast<NodeLink_a1e0*>(node)->FUN_006815c0()))
@@ -27728,8 +27725,8 @@ unsigned char FUN_0056a380_shell::TESObjectREFR_UpdateChildActivates()
                     TimedListEntry* entry;
                     found = 0;
                     extraTime = DAT_011f6394.GetStoredFloatValue();
-                    entry = ((ExtraDataTiming*)BSFile_GetDevice((TESObjectREFR*)this))->ExtraDataList_GetActivateRefChildren();
-                    current = ((ExtraDataTiming*)BSFile_GetDevice((TESObjectREFR*)this))->ExtraDataList_GetActivateChildrenTimer();
+                    entry = ((ExtraDataTiming*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_GetActivateRefChildren();
+                    current = ((ExtraDataTiming*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->ExtraDataList_GetActivateChildrenTimer();
                     fNewTime = current + extraTime;
                     while (entry && !entry->FUN_008256d0())
                     {
@@ -27749,7 +27746,7 @@ unsigned char FUN_0056a380_shell::TESObjectREFR_UpdateChildActivates()
                     v4c(0x4000000);
                     fNewTime = 0.0f;
                 }
-                ((ExtraDataTiming*)BSFile_GetDevice((TESObjectREFR*)this))->FUN_0041eff0(fNewTime);
+                ((ExtraDataTiming*)reinterpret_cast<TESObjectREFR*>(this)->GetExtraData())->FUN_0041eff0(fNewTime);
                 return found;
             }
         }
@@ -29805,7 +29802,7 @@ struct FUN_0042e820_Obj
 // pdb locals: pextraLimbs
 void FUN_00572fc0_shell::TESObjectREFR_SetDismembered(int aeLimb, int apDeathObject, int aeDeath, int aeLastHitLimb, unsigned char abExplodedLimb)
 {
-    FUN_0042e820_Obj* pObj = reinterpret_cast<FUN_0042e820_Obj*>(::BSFile_GetDevice(this))->FUN_0042e820();
+    FUN_0042e820_Obj* pObj = reinterpret_cast<FUN_0042e820_Obj*>(GetExtraData())->FUN_0042e820();
     if (aeLimb != -1)
     {
         pObj->FUN_00430410(this, aeLimb, abExplodedLimb);
@@ -32601,7 +32598,6 @@ struct Sub577
 
 extern const float g_011c56fc_arg1;
 extern TESObjectSTAT* DAT_011ca240;
-const ExtraDataList* __fastcall BSFile_GetDevice(const TESObjectREFR* pThis);
 
 struct FUN_005549d0_obj : public TESObjectREFR
 {
@@ -32617,7 +32613,7 @@ void FUN_005549d0_obj::TESObjectREFR_TogglePrimitive(bool param_2)
 {
     Vec577 vPos;
     float fScaleVal;
-    Tile* pCell = (Tile*)((FUN_0041fbe0_shell*)::BSFile_GetDevice(this))->ExtraDataList_GetPrimitive();
+    Tile* pCell = (Tile*)((FUN_0041fbe0_shell*)GetExtraData())->ExtraDataList_GetPrimitive();
     if (pCell != 0 && pCell->GetModel_0056c7f0() != 0)
     {
         ((FUN_00413f90_Obj*)pCell)->BGSPrimitive_GetColor(&vPos);
@@ -46816,7 +46812,6 @@ struct FUN_0042ede0_shell
 };
 
 TESFormSlots* __cdecl TESForm_GetFormByNumericID(unsigned int index);
-ExtraDataList* __fastcall BSFile_GetDevice(TESObjectREFR* refr);
 
 // @fnv 0x005790f0
 // src: COMMUNITY 0x005790f0
@@ -46832,7 +46827,7 @@ void __cdecl TESObjectREFR_SayToCallBack(unsigned int aiIndex)
         TESObjectREFR* refr = reinterpret_cast<TESObjectREFR*>(form3);
         if (refr != 0)
         {
-            ExtraSayToTopicInfo* info = ((FUN_0042ede0_shell*)::BSFile_GetDevice(refr))->ExtraDataList_GetSayToExtra();
+            ExtraSayToTopicInfo* info = ((FUN_0042ede0_shell*)refr->GetExtraData())->ExtraDataList_GetSayToExtra();
             if (info != 0)
             {
                 info->m_bTopicInfoFlag = 1;

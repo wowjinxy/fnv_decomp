@@ -20,6 +20,8 @@ class TESObjectREFR;
 class TESQuest;
 enum COMPILER_NAME;
 
+void __cdecl Script_InitActionList(TESObjectREFR* ownerObject, ExtraDataList* extra); // 0x005ac190
+
 // pdb: class Script, size 0x54, bases: TESForm, 9 members
 class Script : public TESForm
 {

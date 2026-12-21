@@ -54,6 +54,8 @@ TESObjectCELL* TESObjectREFR::GetParentCell() { return pParentCell; } // 0x008d6
 TESObjectCELL* TESObjectREFR::GetParentCell() const { return pParentCell; }
 TESBoundObject* TESObjectREFR::GetObjectReference() const { return data.m_pPlacedObject; } // 0x007af430
 TESBoundObject* TESObjectREFR::GetObjectReference() { return data.m_pPlacedObject; }
+// Legacy reference callers use the save-buffer spelling for the same placed object read.
+TESBoundObject* TESObjectREFR::BGSSaveFormBuffer_GetForm() { return GetObjectReference(); }
 const ExtraDataList* TESObjectREFR::GetExtra() const { return &m_Extra; } // 0x005d43c0
 ExtraDataList* TESObjectREFR::GetExtraData() { return &m_Extra; }
 bool TESObjectREFR::IsDeleted() { return static_cast<const TESForm&>(*this).IsDeleted(); }

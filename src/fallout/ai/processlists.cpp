@@ -4632,8 +4632,6 @@ extern int DAT_011e035c;
 extern int DAT_011a39c4;
 extern bool DAT_011e0360;
 
-void __cdecl Script_InitActionList(::Actor*, void*);
-
 struct Lists970d50 : ProcessLists
 {
     void ProcessLists_InitPackageLocations();
@@ -4658,10 +4656,10 @@ void Lists970d50::ProcessLists_InitPackageLocations()
             actor = (::Actor*)object;
         if (actor)
         {
-            Script_InitActionList(actor, actor->BSFile_GetDevice());
-            if (actor->IsDeleted() || !actor->BGSSaveFormBuffer_GetForm() || actor->GetActorValue((ActorValue::Index)16) <= 0)
+            Script_InitActionList(actor, actor->GetExtraData());
+            if (actor->IsDeleted() || !actor->GetObjectReference() || actor->GetActorValue((ActorValue::Index)16) <= 0)
             {
-                if (!actor->IsDeleted() && actor->BGSSaveFormBuffer_GetForm() && actor->GetActorValue((ActorValue::Index)16) <= 0)
+                if (!actor->IsDeleted() && actor->GetObjectReference() && actor->GetActorValue((ActorValue::Index)16) <= 0)
                 {
                     actor->FUN_008a1800(2);
                 }
@@ -4854,7 +4852,7 @@ struct FUN_00973590_shell
 // pdb locals: pMob, pfollow, pfollowList, pactor, i
 void FUN_00973590_shell::ProcessLists_BuildFollowerListRecursive(Actor* apActor, List_973590* aReturnList)
 {
-    Extra_973590* extra = reinterpret_cast<ExtraList_973590*>(((::Actor*)apActor)->BSFile_GetDevice())->ExtraDataList_GetFollowerExtra();
+    Extra_973590* extra = reinterpret_cast<ExtraList_973590*>(((::Actor*)apActor)->GetExtraData())->ExtraDataList_GetFollowerExtra();
     if (extra)
     {
         Node_973590* node = extra->followers;

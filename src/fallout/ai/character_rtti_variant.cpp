@@ -51,7 +51,7 @@ float CharacterEquipmentWeight::Character_GetArmorDamageThreshold()
     if (fArmorThreshold < _gModifierZero)
     {
         fArmorThreshold = 0.0f;
-        EquipmentList536* list6 = static_cast<ExtraList536*>(Actor::BSFile_GetDevice())->FUN_00418520();
+        EquipmentList536* list6 = reinterpret_cast<ExtraList536*>(GetExtraData())->FUN_00418520();
         FUN_004bc5f0* item7 = 0;
         if (list6)
         {
@@ -123,7 +123,7 @@ float CharacterArmorWeight::Character_GetArmorDamageResistance()
     if (fArmorRating < 0.0)
     {
         fArmorRating = 0.0f;
-        InventoryData_8d22b0* items = static_cast<ContainerChanges_8d22b0*>(Actor::BSFile_GetDevice())->GetData();
+        InventoryData_8d22b0* items = reinterpret_cast<ContainerChanges_8d22b0*>(GetExtraData())->GetData();
         InventoryEntry_8d22b0* entry = 0;
         if (items)
         {
@@ -184,7 +184,7 @@ struct CharacterClothingWeight : Character
 float CharacterClothingWeight::Character_GetClothingValue()
 {
     float weight = 0.0f;
-    EquipmentList534* list = static_cast<ExtraList534*>(Actor::BSFile_GetDevice())->FUN_00418520();
+    EquipmentList534* list = reinterpret_cast<ExtraList534*>(GetExtraData())->FUN_00418520();
     FUN_004bc5f0* item9 = 0;
     int index2;
     ::TESObjectARMO* armor7;
