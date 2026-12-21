@@ -4,6 +4,12 @@
 
 #include "setting_declarations.h"
 
+// @fnv 0x00454af0
+bool Setting::GetBoolValue()
+{
+    return *Bool();
+}
+
 // @fnv 0x0044f570
 void __cdecl EnsureINISettingCollection()
 {

@@ -1,5 +1,6 @@
 // fallout/ai/baseprocess.cpp: BaseProcess, SavedProcess, Target8d (46 functions)
 
+#include "../../../include/BoolSettings.h"
 #include "../../../include/BGSLoadFormBuffer.h"
 #include "../../../include/BaseProcess.h"
 #include "../../../include/LowProcess.h"
@@ -590,12 +591,6 @@ typedef TESSaveLoadGame SaveManager;
 
 extern SaveManager* DAT_011de45c;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-
-extern GlobalObject_0045cf30 g_011de4e8;
 
 // Exe 0x008d0900: unit-local BaseprocessInterfaceView view used by this matched implementation.
 struct BaseprocessInterfaceView
@@ -637,7 +632,7 @@ unsigned short BaseProcess::GetSaveSize(unsigned int aiFlags, MobileObject* pmob
     pform += reinterpret_cast<fnv_008d0900::FUN_008c61a0_Class*>(reinterpret_cast<unsigned char*>(this) + 4)->ComputeTotal(aiFlags);
     pform += 4;
 
-    if (*fnv_008d0900::g_011de4e8.Bool())
+    if (*::g_011de4e8.Bool())
     {
         isize = static_cast<fnv_008d0900::FormIDEntry*>(fnv_008d0900::DAT_011de45c->GetHitSound());
         if (isize)
@@ -717,12 +712,6 @@ class TimeGlobal
   public:
     unsigned int GetTimeStamp();
 };
-class GlobalObject_0045cf30
-{
-  public:
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 extern const char DAT_010865e0[];
 extern const char DAT_010153a0[];
 extern const char DAT_0101536c[];

@@ -1,3 +1,4 @@
+#include "../../include/BoolSettings.h"
 #include "../../include/SettingT.h"
 #include "../../include/TESAnimationTime.h"
 #include "../../include/BSStringT.h"
@@ -22351,11 +22352,6 @@ struct SaveDebugForm
 SaveDebugForm* __cdecl TESForm_GetFormByNumericID(unsigned int);
 void __cdecl ProgramFlow(const char*, ...);
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 struct SaveInventory
 {
     unsigned short InventoryChanges_GetSaveSize();
@@ -22505,11 +22501,6 @@ struct SavedChangeRecord
     unsigned char changeFlags[4];
 };
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 struct SaveExtras;
 struct ScriptSaveData
 {

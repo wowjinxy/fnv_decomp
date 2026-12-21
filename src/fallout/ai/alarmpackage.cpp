@@ -1,5 +1,6 @@
 // fallout/ai/alarmpackage.cpp: Crime, TESSpellList, Candidate, Cls and more (27 functions)
 
+#include "../../../include/BoolSettings.h"
 #include "../../../include/BSSimpleList.h"
 #include "../../../include/Actor.h"
 #include "../../../include/BGSSaveFormBuffer.h"
@@ -375,11 +376,6 @@ struct Saver
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 
 TESForm* __cdecl _GetFormByNumericID(unsigned int);
 

@@ -1,3 +1,4 @@
+#include "../../../../include/BoolSettings.h"
 #include "../../../../include/NiPointer.h"
 #include "../../../../include/BSStringT.h"
 #include "../../../../include/InterfaceManager.h"
@@ -817,11 +818,6 @@ struct RaceInit
 {
     void RaceSexMenu__Create(int);
 };
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011db620;
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 struct FUN_007ac9f0

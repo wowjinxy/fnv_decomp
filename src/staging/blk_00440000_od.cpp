@@ -719,17 +719,6 @@ const char* FUN_004543a0_Class::TESObjectCELL_GetWaterNoiseTextureName()
     return ((FNStub*)((char*)this + 0x58))->GetFullName();
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-    unsigned char GetBoolValue();
-};
-
-// @fnv 0x00454af0
-unsigned char GlobalObject_0045cf30::GetBoolValue()
-{
-    return *Bool();
-}
 
 struct FUN_00454b30_class
 {

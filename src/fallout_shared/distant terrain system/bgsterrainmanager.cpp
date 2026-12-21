@@ -1,5 +1,6 @@
 
 // fallout_shared/distant terrain system/bgsterrainmanager.cpp
+#include "../../../include/BoolSettings.h"
 #include "../../../include/BGSTerrainChunkList.h"
 #include "../../../include/BGSDistantObjectBlock.h"
 #include "../../../include/BGSTerrainChunk.h"
@@ -130,12 +131,7 @@ void __thiscall BGSTerrainManager::TriggerLODApocalypse()
     pRootNode->ProcessBlock();
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
 extern unsigned char DAT_0119f188;
-extern GlobalObject_0045cf30 g_011d86ac;
 struct FUN_006fea70_obj
 {
     void SetValue(int);
@@ -312,8 +308,6 @@ void __cdecl SetRectCenterAndHalfExtents(tagRECT*);
 
 extern TES* g_TES;
 
-extern GlobalObject_0045cf30 DAT_011d869c;
-extern GlobalObject_0045cf30 DAT_011d8680;
 
 
 struct LodNode
@@ -386,12 +380,12 @@ void BGSTerrainManager::Update_006fca90(const NiPoint3& aViewPosition, int aWhat
             {
                 ((LodNode*)pRootNode)->UpdateTerrainNode(pos, b4);
                 g_TES->TES_InitDistantTextureBlending();
-                if (*DAT_011d869c.Bool())
+                if (*g_011d869c.Bool())
                 {
                     ((LodNode*)pRootNode)->UpdateBlock(pos, b2);
                 }
             }
-            if (m_bShaderFeatureActive && *DAT_011d8680.Bool())
+            if (m_bShaderFeatureActive && *g_011d8680.Bool())
             {
                 unsigned int count;
                 ((LodNode*)pRootNode)->BGSTerrainNode_UpdateTrees(pos);

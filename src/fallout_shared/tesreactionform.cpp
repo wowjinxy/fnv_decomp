@@ -1,5 +1,6 @@
 // fallout_shared/tesreactionform.cpp: TESReactionForm and reaction map storage (21 functions)
 
+#include "../../include/BoolSettings.h"
 #include "../../include/BGSLoadFormBuffer.h"
 #include "../../include/BaseProcess.h"
 #include "../../include/BSSimpleList.h"
@@ -506,12 +507,7 @@ struct SaveC400
     void TESSaveLoadGame_SaveNumericID(void*, int);
     ObjC400* FUN_004fd3e0();
 };
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
 extern SaveC400* DAT_011de45c;
-extern GlobalObject_0045cf30 DAT_011de4e8;
 extern const char str_0101d4c8[];
 extern const char str_010153a0[];
 extern const char str_0101536c[];
@@ -531,7 +527,7 @@ void TESReactionForm::SaveGame(unsigned int aiFlags)
         unsigned short sizeWord = 0;
         unsigned int posSize4 = 0;
         unsigned int startPos = DAT_011de45c->FUN_00825c00();
-        if (*DAT_011de4e8.Bool())
+        if (*g_011de4e8.Bool())
         {
             startPos = DAT_011de45c->FUN_00825c00();
         }
@@ -559,7 +555,7 @@ void TESReactionForm::SaveGame(unsigned int aiFlags)
             node = node->GetNext();
         }
         *(unsigned short*)posCountC = kCount;
-        if (*DAT_011de4e8.Bool())
+        if (*g_011de4e8.Bool())
         {
             unsigned int endPos2 = DAT_011de45c->FUN_00825c00();
             ObjC400* kObj = DAT_011de45c->FUN_004fd3e0();

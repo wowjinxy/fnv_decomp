@@ -1,3 +1,4 @@
+#include "../../../include/BoolSettings.h"
 #include "../../../include/FleePackage.h"
 #include "../../../include/Actor.h"
 #include "../../../include/PlayerCharacter.h"
@@ -722,11 +723,6 @@ struct Saver
 struct SaveManager;
 extern SaveManager* DAT_011de45c;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 
 TESForm* _ref_004839c0(unsigned int formID);
 

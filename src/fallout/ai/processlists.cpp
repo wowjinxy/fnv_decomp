@@ -482,9 +482,7 @@ bool Actor::QUpdateLighting()
 // @fnv 0x00408d60
 bool* Setting::Bool()
 {
-    SETTING_VALUE* value =
-        this ? &this->uValue : (((SETTING_VALUE*)&DAT_01202800)->b = false, (SETTING_VALUE*)&DAT_01202800);
-    return reinterpret_cast<bool*>(value);
+    return GetBoolValueAddress(this);
 }
 
 // @fnv 0x0096f400

@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E402
+## Win32 checkpoint: E403
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,750 | **11,429** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,707 | **11,472** |
 | Full-game duplicate names | 617 | 581 | **36** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,120 | **374** |
-| Separate modular check, with the expanded provider set (rechecked E402) | 8,057 | 4,049 | **4,008** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,118 | **376** |
+| Separate modular check, with the expanded provider set (rechecked E403) | 8,057 | 4,049 | **4,008** |
 
-Compared with E401 (3715f187), the strict link cleared 17 missing names (19 mentions) and six startup names without adding any. The duplicate set is unchanged. The modular count is a separate check.
+Compared with E402 (8480dd26), the Boolean changes cleared 43 missing names (67 mentions) and two startup names with no additions. Duplicates were unchanged. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 2,904 unresolved names, 16 duplicates and 61 startup names. Against the later integrated int280 build, the net reductions are 2,887, 13 and 88 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 2,947 unresolved names, 16 duplicates and 63 startup names. Against the later integrated int280 build, the net reductions are 2,930, 13 and 90 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E403: int403bs rebuilt 246 entries and rechecked all 255 Bethesda subsets versus int398bs: no name-set changes or duplicates (4,462 missing across all eight). int403v re-linked all 82 standalone Gamebryo providers (0/0); combined and supported probes stayed at 4,255 and 4,049 unresolved, with zero duplicates and 93 stable input hashes.
 
 E402: int402v re-linked all 82 Gamebryo providers (0/0); the combined and supported probes stayed at 4,255 and 4,049 missing with zero duplicates. All 93 input hashes stayed unchanged. No Bethesda archive inputs changed; the 255 subsets were last rebuilt at E398.
 
@@ -477,6 +479,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E403: Routed the 00408D60 Boolean reads to Setting::Bool and the 00454AF0 value read to Setting::GetBoolValue. The nullable address helper returns the live byte at +4 or resets a shared writable Boolean fallback. This does not establish sharing with other numeric fallback types. Checked all 15 original initializer addresses, keys, defaults and collections (12 main, 2 preferences, 1 renderer). The native catalog now owns the settings, including bPreemptivelyUnloadCells; the legacy generated copies are excluded. The rebuilt objects retain identical instruction bytes in 38 fixed-setting callers covering 53 reads, with matching PC setting addresses. Verified both repeated pairs. Win32 tools/test_settings.py passed /Od and /O2 for writable values, repeated null lookups, conflicting temporary INIs, settings and calendar regression checks. Preserved all 68,666 function address/size pairs.
 - E402: Connected the 00559450 startup reads to two independent SceneGraph roots and one terminal NiNode. The no-argument menu getters borrow 011DEE84 and 011DECA4. Initialization now passes the name and flag to 00712E90, not to the getters. Both generated interface slot assertions survived. The scene builder retained all 1,415 code bytes and 57 external references versus E401. The two cleanup routines assign null (00483710 is empty); all six terminal routines share 011DB63C, preserving 16 PC reads and the model-loader boundary. The isolated Win32 scene tests passed /Od and /O2 for borrowed reads, repeated cleanup, shared ownership and a separate terminal node. This does not test the renderer or actual model loading. Both Flt conversions left the startup trace; the generic one remains elsewhere. Preserved all 68,666 address/size records.
 - E401: Moved the 009D7C80 entry to CombatProcedureMove and connected movement and evasion to the shared threat map, typed avoidance arrays, path request and combat-group providers. Both mislabeled actor-scale imports now use the combat clock. 0097D491 allocates 0x22c bytes and 009D8410 writes the timestamp at +0xc0. The generated Win32 checks survived; all 22 location records match PC bytes and eight routines agree on stack cleanup. All 68,666 address/size pairs are preserved. Win32 /Od and /O2 tests covered positive, zero and negative elapsed time, every byte outside the timestamp, and three LOS cycles with 2,049 indices/handles and zero live objects. This does not test live AI or the remaining threat scorer and node builder.
 - E400: Restored the 16-byte BGSWorldLocation and the space queries for references and doors. Outdoor references use the world; an interior parent falls back to its own pointer, but the persistent cell only supplies a world. Reconnected 009895A0 flee and 00989490 flanking to typed target and array methods. Verified eight PC stack-cleanup sizes, 20 compiled space calls including three repeated in the ISO variant, and the complete 68,666 address/size multiset. Win32 /Od and /O2 scene tests passed the same/null/different spaces, strict 3D cutoff, existing-array append, minimum and extended flanking bounds using a persistent-cell fixture. No live AI claim.
@@ -1577,6 +1580,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int400s/strict-x86 (8 rebuilt) | 114,799 | 581 | 1,126 | Strict -19/+0 names, -0/+0 duplicates and -0/+0 startup. LNK1120 remains. |
 | int401r/strict-x86 (19 rebuilt) | 114,767 | 581 | 1,126 | Strict -32/+0 names, -0/+0 duplicates and -0/+0 startup. LNK1120 remains. |
 | int402r/strict-x86 (15 rebuilt) | 114,750 | 581 | 1,120 | Strict -17/+0 names, -0/+0 duplicates and -6/+0 startup. LNK1120 remains. |
+| int403r/strict-x86 (29 rebuilt) | 114,707 | 581 | 1,118 | Strict -43/+0 names, -0/+0 duplicates and -2/+0 startup. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1697,7 +1701,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Review the independent TESFullName and TESSoundFile getters at 00408DA0. All 100 full-name and 14 sound-file object references have corresponding PC calls, including four class/race sorting calls in 0046FB50. TESTexture already has a provider. Keep unrelated aliases separate and preserve the empty-string fallback.
+- Next: Remove the hiding GetFormType declarations in TESObject and TESBoundObject after verifying their 00401170 reads against TESForm. Then check the folded 00408DA0 full-name and sound-file getters independently of texture access.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

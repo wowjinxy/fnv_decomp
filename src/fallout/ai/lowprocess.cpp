@@ -1,3 +1,4 @@
+#include "../../../include/BoolSettings.h"
 #include "../../../include/Pathing.h"
 // fallout/ai/lowprocess.cpp: LowProcess and supporting AI routines (123 functions)
 
@@ -5619,11 +5620,6 @@ bool __cdecl CheckPackageMatch(Ref57* ref, long aTargetRef)
 // LowProcess::GetSaveSize: base size plus version-dependent fields, with an optional debug print
 // of the size contribution for the form currently being saved.
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 TESForm* __cdecl TESForm_GetFormByNumericID(unsigned int auiFormID);
 void __cdecl ProgramFlow(const char* apFormat, ...);
 extern const char DAT_01012c78[];

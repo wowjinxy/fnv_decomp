@@ -1,3 +1,4 @@
+#include "../../include/BoolSettings.h"
 #include "../../include/ImageSpacePassState.h"
 #include "../../include/ImageSpaceWaterFFT.h"
 #include "../../include/BGSTerrainManager.h"
@@ -211,7 +212,7 @@ int TES::FindCellAtPosition(const NiPoint3* apPos, bool abAllowPartialRemovals)
             int iQueueY = position.y >> 12;
             if (iCurrentQueuedX != iQueueX || iCurrentQueuedY != iQueueY)
             {
-                if (*DAT_011c3d40.Bool() && GetInteriorBufferCount(true))
+                if (*g_011c3d40.Bool() && GetInteriorBufferCount(true))
                     SetTESActive(false);
                 int iHalfGridCount = (unsigned int)*DAT_011c63cc.Int() >> 1;
                 int iQueuedX = iCurrentQueuedX;
@@ -273,7 +274,7 @@ int TES::FindCellAtPosition(const NiPoint3* apPos, bool abAllowPartialRemovals)
         DAT_011c9618->ExteriorCellLoader_WaitForTasks();
     if (!IsCellInterior() || bIsLoading)
     {
-        if (*DAT_011c3d40.Bool() && GetInteriorBufferCount(true))
+        if (*g_011c3d40.Bool() && GetInteriorBufferCount(true))
             SetTESActive(false);
         if (!GetParentWorldSpace())
             AssignWorldSpace(g_dataHandler->GetSourceFiles()->GetItem());
@@ -7022,7 +7023,7 @@ struct OwnerW
     NodeW* CalculateNode(GroupW*, unsigned int, float);
     void SpawnGroupNodeNearPlayer(float, float, float, float);
 };
-extern BoolSettingW DAT_011c7c80, DAT_011c7ac4;
+extern BoolSettingW DAT_011c7c80;
 extern FloatSettingW DAT_011c7a7c;
 extern PtrW DAT_011c7b64;
 extern bool DAT_011fffec;
@@ -7040,7 +7041,7 @@ float LinearInterpolate(float, float, float, float, float);
 // pdb locals: dist, ripplepos, playerpos, next, iter, pgroup, UpdateData
 void OwnerW::SpawnGroupNodeNearPlayer(float x, float y, float z, float size)
 {
-    if (*DAT_011c7c80.Bool() && *DAT_011c7ac4.Bool())
+    if (*DAT_011c7c80.Bool() && *::g_011c7ac4.Bool())
     {
         Point2W playerPos7;
         Point2W offset_;

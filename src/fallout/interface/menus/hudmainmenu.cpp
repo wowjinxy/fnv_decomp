@@ -1,4 +1,5 @@
 #define FNV64_NIPOINTER_INLINE_READS
+#include "../../../../include/BoolSettings.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/PlayerGlobals.h"
 #include "../../../../include/RendererAspect.h"
@@ -3978,16 +3979,6 @@ void __cdecl HUDMainMenu_SetLocationText(MarkerEvent772* aLocationData)
     }
 }
 
-class GlobalObject_0045cf30
-{
-  public:
-    unsigned char* Bool();
-};
-class GlobalObject_00709f00 : public GlobalObject_0045cf30
-{
-};
-extern GlobalObject_00709f00 g_011d8a0c;
-extern GlobalObject_00709f00 g_011d898c;
 struct HealthActor : RefX
 {
     int unk004;

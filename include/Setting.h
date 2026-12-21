@@ -26,6 +26,16 @@ public:
     const char* String();
     float* Float();
     int* Int();
+    // PC 00408D60. Nullable callers must not invoke a member on a null this.
+    static bool* GetBoolValueAddress(Setting* setting)
+    {
+        if (setting)
+            return &setting->uValue.b;
+        // PC 01202800 is shared, writable and reset on each missing lookup.
+        static bool missing;
+        missing = false;
+        return &missing;
+    }
     bool* Bool();
     float* GetFloat();
     const unsigned char* Get();

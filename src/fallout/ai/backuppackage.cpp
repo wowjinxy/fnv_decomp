@@ -2,6 +2,7 @@
 // src/fallout/ai/backuppackage.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/backuppackage.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
+#include "../../../include/BoolSettings.h"
 #include "../../../include/BackUpPackage.h"
 #include "../../../include/TESPackage.h"
 #include "../../../include/BGSSaveFormBuffer.h"
@@ -67,11 +68,6 @@ void __thiscall BackUpPackage::LoadGameWithBackup(BGSLoadFormBuffer* apLoadGameB
     apLoadGameBuffer->ReadTypedData((void*)((char*)this + 0x80), 12u);
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* __thiscall Bool();
-};
-
 struct HeaderProxy
 {
     unsigned int id;
@@ -85,7 +81,6 @@ struct BackuppackageInterfaceView
 };
 
 TESSaveLoadGame* DAT_011de45c;
-GlobalObject_0045cf30 g_011de4e8;
 
 TESForm* __cdecl _ref_004839c0(unsigned int formID);
 

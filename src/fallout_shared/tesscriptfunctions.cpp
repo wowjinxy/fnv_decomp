@@ -1,4 +1,5 @@
 #define FNV64_NIPOINTER_INLINE_READS
+#include "../../include/BoolSettings.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSPreviousCamera.h"
@@ -3630,13 +3631,7 @@ bool __cdecl Cmd_GetDisabled_Execute(const ScriptParameter* aParam, const char* 
     return Script_GetDisabledConditionFunction(aRef, aLocals, 0, aResult);
 }
 
-struct GlobalObject_0045cf30 {
-    unsigned char* GetLifeStateControlFlag(void);
-};
-
-
 extern BGSSaveLoadManager* DAT_011de134;
-extern GlobalObject_0045cf30 g_011de29c;
 
 // @fnv 0x005c5560
 // src: EXE 0x005c5560
@@ -3644,7 +3639,7 @@ extern GlobalObject_0045cf30 g_011de29c;
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 bool Cmd_Autosave_Execute()
 {
-    if (*g_011de29c.GetLifeStateControlFlag())
+    if (*g_011de29c.Bool())
     {
         DAT_011de134->QueueAutosave();
     }
@@ -41073,6 +41068,7 @@ void FNVWipScreenManager::FollowerBarks_FollowerBarkEntry_Trigger() {
 }
 }
 
+struct GlobalObject_0045cf30;
 extern GlobalObject_0045cf30 g_011f20b8;
 struct SettingAccess { unsigned char* FUN_00408d60(); };
 struct FixedName { const char* FUN_0043b1b0(); };

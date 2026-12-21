@@ -4,6 +4,7 @@
 
 // Isolate legacy support declarations that shared headers also define.
 #define _ULARGE_INTEGER LegacySupport__ULARGE_INTEGER
+#include "../../include/BoolSettings.h"
 #include "../../include/layout_support.h"
 #include "../../include/NiControllerTypes.h"
 #include "../../include/NiObjectTypeChecks.h"
@@ -265,11 +266,6 @@ float sin_004e44b0(float value)
     return FUN_004e44d0(value);
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011c7ac4;
 // @fnv 0x004e89e0
 // src: COMMUNITY 0x004e89e0
 // pdb: TESWaterSystem::GetUseWaterDisplacements | TESWater.obj | debug, object-file gap fill, medium
@@ -3948,7 +3944,6 @@ struct Map6c
     bool NiTMapBase_NiTPointerAllocator_unsigned_int_TESObjectREFR_bool_GetAt(Obj20* obj, bool& oflag);
     void NiTMapBase_NiTPointerAllocator_unsigned_int_TESObjectREFR_bool_SetAt(Obj20* obj, bool value);
 };
-extern GlobalObject_0045cf30 g_011c7b98;
 
 
 struct TESObj

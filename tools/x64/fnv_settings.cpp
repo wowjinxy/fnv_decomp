@@ -124,7 +124,7 @@ int* Setting::Setting_Int() { return Int(); }
 float* Setting::Float() { return &uValue.f; }
 float* Setting::GetFloat() { return Float(); }
 float* Setting::Setting_Float_00403e20() { return Float(); }
-bool* Setting::Bool() { return &uValue.b; }
+bool* Setting::Bool() { return GetBoolValueAddress(this); }
 bool* Setting::FUN_00408d60() { return Bool(); }
 bool Setting::GetBoolValue() { return *Bool(); }
 unsigned* Setting::GetPtr() { return &uValue.u; }

@@ -1,3 +1,4 @@
+#include "../../../include/BoolSettings.h"
 #include "../../../include/ProcessLists.h"
 // fallout/magic/activeeffect.cpp: Interface, EffectSetting, Self, EffectSaveShell (47 functions)
 
@@ -989,11 +990,6 @@ struct SaveChangeHeader
 };
 extern TESSaveLoadGame* g_pSaveLoadGameStub;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 
 struct SaveSizeForm
 {
@@ -1702,12 +1698,6 @@ void SaveEffectData(SaveEffectObj* apEffect, unsigned int apActor)
 }
 
 namespace fnv_00805b40 {
-class GlobalObject_0045cf30
-{
-  public:
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 struct FormIDEntry
 {
     unsigned int formID;

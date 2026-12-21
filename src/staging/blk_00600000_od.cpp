@@ -2,6 +2,7 @@
 // src/staging/blk_00600000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
+#include "../../include/BoolSettings.h"
 #include "../../include/NiTMallocInterface.h"
 #include "../../include/Setting.h"
 #include "../../include/NiTArray.h"
@@ -101,12 +102,6 @@ void FUN_006053f0_class::TESNPC_SetWeight(float value)
     *(float*)((char*)this + 0x1f8) = value;
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-
-GlobalObject_0045cf30 g_011cb99c;
 
 // @fnv 0x00605d50
 // src: COMMUNITY 0x00605d50

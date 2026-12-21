@@ -1,5 +1,6 @@
 // fallout_shared/magic/effectsettingcollection.cpp: EffectSettingCollection (3 functions)
 
+#include "../../../include/BoolSettings.h"
 #include "../../../include/EffectSetting.h"
 #include "../../../include/LowProcess.h"
 #include "../../../include/MiddleHighProcess.h"
@@ -127,11 +128,6 @@ struct ChangedForm
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 
 TESForm* TESForm_GetFormByNumericID(unsigned int formID);
 void ProgramFlow(const char* format, ...);

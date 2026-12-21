@@ -1,3 +1,4 @@
+#include "../../../include/BoolSettings.h"
 #include "../../../include/SettingT.h"
 #include "../../../include/BSPackedTask.h"
 #include "../../../include/InterfaceManager.h"
@@ -1243,11 +1244,6 @@ void FUN_0087aa90_shell::TaskQueueInterface_QueueParallelTaskProcessing()
     ProcessPackedTask((BSPackedTask&)task);
 }
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011df214;
 struct S5460
 {
     unsigned int BSSimpleArray_NiPoint2_1024_AddUninitialized();

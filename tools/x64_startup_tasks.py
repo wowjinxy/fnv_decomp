@@ -21,7 +21,7 @@ def port_producers(source):
     for start, end in (
         ('struct FUN_0087b190_shell', 'struct FUN_0087cee0_shell'),
         ('extern int __cdecl InitScriptRunLock(', 'float __cdecl GamePlayFormulas_GetDifficultyMultiplier('),
-        ('struct FUN_0087aa40_Holder', 'struct GlobalObject_0045cf30'),
+        ('struct FUN_0087aa40_Holder', 'struct S5460'),
         ('struct G00559a40\n{', 'struct Unk_0097fa10'),
         ('struct FUN_0087a890_shell', 'namespace fnv_0087aad0 {'),
         ('struct FunTask090\n{', '// @fnv 0x0087ce50'),

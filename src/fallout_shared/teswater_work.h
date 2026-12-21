@@ -51,7 +51,7 @@ extern BGSSaveLoadGame* g_BGSSaveLoadGame;
 extern TESDataHandler* g_dataHandler;
 extern PlayerCharacter* g_thePlayer;
 // two SettingT<INISettingCollection> bools and a game-setting int (the grid size: Int() 0x0043d4d0)
-extern Setting DAT_011c9670, DAT_011c3d40;
+extern Setting DAT_011c9670;
 extern Setting DAT_011c63cc;
 extern ExteriorCellLoader* DAT_011c9618;
 

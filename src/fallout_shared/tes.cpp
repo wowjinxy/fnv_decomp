@@ -1,3 +1,4 @@
+#include "../../include/BoolSettings.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/TerrainLODGrass.h"
 #include "../../include/TESAnimationTime.h"
@@ -3140,7 +3141,6 @@ void ReferenceSoundReset::TES_QueueReferencesForAttachedCells()
 
 unsigned int __fastcall DetailedActorPathHandler_GetCurrentNodeIndex(char* apName);
 
-extern GlobalObject_0045cf30 g_011c7b98;
 
 struct NiSourceTexture;
 
@@ -5418,11 +5418,6 @@ struct ReloadStreaming
     void Main_Swap();
 };
 extern ReloadStreaming* reloadStreaming;
-struct ReloadBoolSetting
-{
-    bool* FUN_00408d60();
-};
-extern ReloadBoolSetting reloadBoolSetting;
 struct ReloadRuntime
 {
     bool MoviePlayer_GetPlayingSequence();
@@ -5581,7 +5576,7 @@ void ReloadManager::AttachScene(ReloadScene* destination, ReloadPoint* position)
     {
         if (auto* accumulator = BSShaderManager::GetAccumulator())
             accumulator->m_kItems.RemoveAll();
-        if (*reloadBoolSetting.FUN_00408d60())
+        if (*g_011c3d40.Bool())
         {
             if (!cellB)
             {
@@ -6449,7 +6444,6 @@ struct WorldTextureUpdate : TES
     void CreateTextureImage(const char* apfilename, NiPointer<NiSourceTexture>& aspSourceTexture, bool abNoFileOK, bool abB);
 };
 extern WorldTextureUpdate* g_pWS458200TES;
-extern GlobalObject_0045cf30 g_011c3d40;
 void __cdecl FUN_0058eeb0(WS458200_Quest*);
 void __cdecl FUN_007043c0();
 void __cdecl Interface_SetRootMapSpace(WorldTextureSource*);

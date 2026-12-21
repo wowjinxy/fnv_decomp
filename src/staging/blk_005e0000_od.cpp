@@ -2,6 +2,7 @@
 // Keep each matched body under its own address-qualified name.
 #define SetShowZero SetShowZero_fnv_005f6060
 
+#include "../../include/BoolSettings.h"
 #include "../../include/BSStringT.h"
 
 // src/staging/blk_005e0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -55,15 +56,10 @@ public:
 #include "../../include/TESSaveLoadGame.h"
 #undef __local_vftable_ctor_closure
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
 struct FUN_00851d70_shell
 {
     void SetFlagByte();
 };
-extern GlobalObject_0045cf30 g_011de29c;
 extern void* DAT_011de134;
 // If the global bool is set, calls SetFlagByte on the object at DAT_011de134, then returns true.
 // @fnv 0x005e0160
@@ -3816,7 +3812,6 @@ struct ChallengeReward
     void RunScriptEffectStart(void*, int);
 };
 extern ChallengeNode DAT_011cb448;
-extern GlobalObject_0045cf30 g_011cb4d4;
 extern void* DAT_011dea3c;
 void __cdecl FUN_004d5c60(int);
 int __cdecl BSsprintf(char*, int, const char*, ...);

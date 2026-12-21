@@ -1,3 +1,4 @@
+#include "../../include/BoolSettings.h"
 #include "../../include/ProcessLists.h"
 #include "../../include/PlayerGlobals.h"
 #include "../../include/ActorCombatGroup.h"
@@ -7687,11 +7688,6 @@ bool __cdecl Script_GetVATSFrontTargetVisibleConditionFunction(TESObjectREFR* ap
 }
 }  // namespace fnv_005a5840
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011df7f8;
 void __cdecl _DebugLog(const char* format, ...);
 extern __declspec(thread) bool _tlsDebugLogEnabled;
 // Sets result to 1.0 when the global bool is 1, logs it if debug logging is enabled, and returns true.

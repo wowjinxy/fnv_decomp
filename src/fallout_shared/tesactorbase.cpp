@@ -1,3 +1,4 @@
+#include "../../include/BoolSettings.h"
 #include "../../include/ProcessLists.h"
 // fallout_shared/tesactorbase.cpp: TESActorBase and Reset3DMobIterator (23 functions)
 
@@ -433,11 +434,6 @@ struct FormIDEntry
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
 
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 
 struct SaveSizeNamedForm
 {
@@ -599,11 +595,6 @@ struct SaveRecord
     unsigned char flagsByte3;
 };
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-struct GlobalObject_0045cf30
-{
-    unsigned char* Bool();
-};
-extern GlobalObject_0045cf30 g_011de4e8;
 struct SaveInventory
 {
     void SaveSpellList(unsigned int);
@@ -715,7 +706,7 @@ void TESActorBase::SaveGame_005f18c0(unsigned int aiFlags)
     unsigned short size = 0;
     unsigned short* pos2 = 0;
     unsigned int offset2 = fnv_005f18c0::g_TESSaveLoadGame->GetTimeStamp();
-    if (*fnv_005f18c0::g_011de4e8.Bool())
+    if (*::g_011de4e8.Bool())
         offset2 = fnv_005f18c0::g_TESSaveLoadGame->GetTimeStamp();
     if (fnv_005f18c0::g_TESSaveLoadGame->TESSaveLoadGame_UseSaveGameBlocks())
     {
@@ -743,7 +734,7 @@ void TESActorBase::SaveGame_005f18c0(unsigned int aiFlags)
         if (pos)
             ((SaveFormAccess*)this)->TESForm_SaveGameDataOLD(data, pos);
     }
-    if (*fnv_005f18c0::g_011de4e8.Bool())
+    if (*::g_011de4e8.Bool())
     {
         unsigned int end = fnv_005f18c0::g_TESSaveLoadGame->GetTimeStamp();
         SaveRecord* record = (SaveRecord*)fnv_005f18c0::g_TESSaveLoadGame->GetHitSound();
