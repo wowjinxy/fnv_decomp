@@ -1,3 +1,4 @@
+#include "../../include/BSRandomRange.h"
 #include "../../include/FnvFloatConstants.h"
 // Distinct original implementations share reconstructed identifiers.
 // Keep each matched body under its own address-qualified name.
@@ -3948,7 +3949,7 @@ unsigned char FUN_005ece50_class::BGSRagdoll_LookIK_Compare(FUN_005ece50_class* 
         {
             for (uStack_c = 0; uStack_c < m4.GetSize() && bStack_5 == 0; ++uStack_c)
             {
-                bStack_5 = (bStack_5 == 0 && BSstrcmp(m4.GetAt((int)uStack_c), arData->m4.GetAt((int)uStack_c)) == 0)
+                bStack_5 = (bStack_5 == 0 && BSstrcmp(*m4.GetAtPointer((int)uStack_c), *arData->m4.GetAtPointer((int)uStack_c)) == 0)
                                ? 0
                                : 1;
             }
@@ -4178,7 +4179,6 @@ bool __cdecl ArchiveManager_GetRandomFileNameForDirectory(const char*, char*, in
 BSSimpleList<char*>* __cdecl FileFinder_BuildFileList(const char*, char*, int, int);
 unsigned int __cdecl DialogueRandom();
 unsigned int __cdecl FUN_00ae9d80(const char*);
-unsigned int __cdecl RandomUnsignedInt(unsigned int);
 
 extern unsigned int DAT_011caf04[10];
 extern char DAT_011caf2c[10];

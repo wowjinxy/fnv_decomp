@@ -1,3 +1,4 @@
+#include "../../../bscore/bsrandom.h"
 #include "../../../../include/BSStringT.h"
 #include "../../../../include/BGSAcousticSpace.h"
 #include "../../../../include/BGSDehydrationStage.h"
@@ -1801,12 +1802,6 @@ void ContainerItemTransfer::ContainerMenu_SwitchContainer(void* apTile, Entry_00
 
 namespace fnv_0075e0b0 {
 extern Actor* DAT_011dea3c;
-// 0x00476c00/0x00AA5230 are MersenneTwister generator/range routines, not Random::Next.
-struct IntegerRangeGenerator
-{
-    unsigned int FUN_00aa5230();
-};
-IntegerRangeGenerator* __stdcall FUN_00476c00(int);
 int __cdecl ComputeClampedSettingSum(int, int, float);
 void __cdecl FUN_004d5c60(int);
 
@@ -1833,7 +1828,7 @@ bool ContainerMenu::PickpocketCheck(Actor* apActor, int aiStealValue)
         reinterpret_cast<void (__thiscall*)(Actor*, int, int)>(
             (*reinterpret_cast<void***>(fnv_0075e0b0::DAT_011dea3c))[0x11F])(
                 fnv_0075e0b0::DAT_011dea3c, 42, 1);
-        if (fnv_0075e0b0::FUN_00476c00(100)->FUN_00aa5230() < (unsigned int)chance)
+        if (MersenneTwister::GetRandomGenerator()->GetRandomUInt(100) < static_cast<unsigned int>(chance))
         {
             if (m_pCurrentList == &m_kSecondItemChangeList && !m_bFirstContainerFlag)
             {

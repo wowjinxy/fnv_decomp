@@ -1,3 +1,6 @@
+#include "../../../../include/BSSimpleListReads.inl"
+#include "../../../../include/BSSimpleListSort.inl"
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/HackingMenu.h"
 #include "../../../../include/SL.h"
@@ -118,16 +121,9 @@ void HackingMenu::DoLeave_00767ff0(int aiID, void* apTarget)
 }
 
 
-struct WeatherEntry;
+int __cdecl Random_GetSign(char*, char*);
 
-struct WeatherEntryList
-{
-    void __thiscall Sort(int(__cdecl*)(WeatherEntry*, WeatherEntry*));
-};
-
-int __cdecl Random_GetSign(WeatherEntry*, WeatherEntry*);
-
-struct FUN_007687b0_shell : WeatherEntryList
+struct FUN_007687b0_shell : BSSimpleList<char*>
 {
     void HackingMenu_WordList_Shuffle();
 };
@@ -147,15 +143,14 @@ char MaxByte(unsigned char a, unsigned char b)
     return a > b ? a : b;
 }
 
-extern "C" unsigned int __cdecl RandomUnsignedInt(unsigned int);
 
 // @fnv 0x0076b2e0
 // src: GUESS 0x0076b2e0 (confidence: medium)
 // pdb: HackingMenu::WordList::ShuffleFn | HackingMenu.obj | debug, object-file gap fill, medium
 // pdb params: apString1, apString2
-unsigned int __cdecl Random_GetSign()
+int __cdecl Random_GetSign(char*, char*)
 {
-    return RandomUnsignedInt(2) * 2 - 1;
+    return static_cast<int>(RandomUnsignedInt(2)) * 2 - 1;
 }
 
 
@@ -1201,7 +1196,7 @@ void HackingMenu::RemoveRandomWord()
     char text[20];
     do
     {
-        index = RandomUnsignedInt(reinterpret_cast<unsigned int&>(iWordsHave));
+        index = RandomUnsignedInt(static_cast<unsigned int>(iWordsHave));
         iter = index;
         word = &(*reinterpret_cast<HackList*>(&wordList));
         while (iter--)
@@ -1379,7 +1374,6 @@ FUN_0076b300::FUN_0076b300(const char* apString, char* apParent, const char* apT
 extern "C" void* __cdecl memset(void*, int, unsigned int);
 extern "C" void* __cdecl FUN_00afdf20(const char*, unsigned int, unsigned int, unsigned int);
 extern "C" void __cdecl Warning_005b5e40(int, const char*, const char*);
-extern "C" unsigned int __cdecl RandomUnsignedInt(unsigned int);
 unsigned int __cdecl BSStringCapacityMaximum(unsigned int, unsigned int);
 void __cdecl ProgramFlow(const char*, int);
 unsigned int __cdecl BSStringLength(const char*);
@@ -1542,7 +1536,7 @@ void __thiscall HackingMenu::Prepare(unsigned int aiWordsWant)
     ((FUN_007687b0_shell*)((WordsView*)((char*)this + 0x180)))->HackingMenu_WordList_Shuffle();
     ((FUN_007687b0_shell*)((WordsView*)((char*)this + 0x180)))->HackingMenu_WordList_Shuffle();
     ((FUN_007687b0_shell*)((WordsView*)((char*)this + 0x180)))->HackingMenu_WordList_Shuffle();
-    bracket = RandomUnsignedInt(*(unsigned int*)((char*)this + 0x1a8));
+    bracket = RandomUnsignedInt(static_cast<unsigned int>(iWordsHave));
     currentNode = ((WordsView*)((char*)this + 0x180));
     for (int index = 0; (unsigned int)index < bracket; ++index)
         currentNode = currentNode->FUN_00726070();
@@ -3495,7 +3489,6 @@ bool InterfaceManager_Has360Controller();
 unsigned int gm_GetTickCount();
 int FUN_00ec86e1(int);
 unsigned int BSStringLength(const char*);
-extern "C" unsigned int __cdecl RandomUnsignedInt(unsigned int);
 void SuccessRef(HackRef*, bool);
 void BGSTerminal_LockOut(HackRef*, bool);
 int ExperiencePoints_GetExperiencePoints(int, int);
@@ -3545,7 +3538,7 @@ void HackingMenu::HandleSelection(int aiID, Tile* apTarget)
                     c[1].PrintfString("%s%s", ">", g_011d26dc.String());
                     j = 2;
                 }
-                else if (bUsedReset[0] || fnv_00766b80::RandomUnsignedInt(4))
+                else if (bUsedReset[0] || RandomUnsignedInt(4))
                 {
                     RemoveRandomWord();
                     (*reinterpret_cast<HackNumberList*>(&xUsedBonuses)).Add(12 * (unsigned int)(reinterpret_cast<fnv_00766b80::HackTile*>(apTarget)->Float(0x1004) * 17.0 + reinterpret_cast<fnv_00766b80::HackTile*>(apTarget)->Float(0xfac)) + GetCharHit() - 7);

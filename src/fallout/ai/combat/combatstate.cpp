@@ -1,3 +1,4 @@
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 #include "../../../../include/CombatLocationInfo.h"
@@ -4246,7 +4247,6 @@ extern Mgr* DAT_011f1958;
 float CombatTimer_GetTimer();
 bool FUN_006d7490(Picker* aStartLocation, NiPoint3* aGoalLocation, Picker* apReturnIntersectionLocation, int apFilter);
 bool CombatUtilities_CalculateLOS(MyActor* apAttacker, MyRef* apTarget, NiPoint3* arAttackerLocation, NiPoint3* arTargetLocation, int abIgnoreCrouch, int aiCollisionLayer);
-int RandomUnsignedInt(int n);
 
 struct FUN_0099e190_cls
 {
@@ -4345,7 +4345,7 @@ bool FUN_0099e190_cls::CombatState_FindBestDodgeLocation(MyMover* apRetLocation,
         apRetLocation->CombatLocation_SetPoint(&A5[slot[last]], 0);
         return true;
     }
-    int aK = RandomUnsignedInt(n);
+    unsigned int aK = RandomUnsignedInt(static_cast<unsigned int>(n));
     last = dirOf[aK];
     timer = CombatTimer_GetTimer();
     apRetLocation->CombatLocation_SetPoint(&A5[slot[last]], 0);

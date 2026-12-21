@@ -1,4 +1,5 @@
 #include "../../../include/FnvFloatConstants.h"
+#include "../../../include/BSRandomRange.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/TESTexture.h"
 // fallout/magic/magicshaderhiteffect.cpp: MagicShaderHitEffect, Effect, ThisHolder, Actor and more (45 functions)
@@ -115,12 +116,23 @@ struct DebrisModelEntry
 template <class T> class WeightedResultList
 {
   public:
-    unsigned int data[9];
+    BSSimpleArray<T> results;
+    BSSimpleArray<unsigned int> weights;
+    unsigned int totalWeight;
     WeightedResultList();
     ~WeightedResultList();
     void AddWeightedItem(T, unsigned int);
     T FindFirstItemExceedingRemaining();
 };
+static_assert(sizeof(void*) != 4 || sizeof(WeightedResultList<const char*>) == 0x24, "Win32 weighted model list");
+
+// 0044DDC0 reads the size. The picker uses the 006A7AD0 reference
+// wrapper around 00877A30, which returns the address of a buffer element.
+template<> unsigned int BSSimpleArray<const char*>::GetSize() { return iSize; }
+template<> const char** BSSimpleArray<const char*>::GetAtPointer(int index) { return pBuffer + index; }
+template<> unsigned int* BSSimpleArray<unsigned int>::GetAtPointer(int index) { return pBuffer + index; }
+template<> const char*& BSSimpleArray<const char*>::GetAt(int index) { return *GetAtPointer(index); }
+template<> unsigned int& BSSimpleArray<unsigned int>::GetAt(int index) { return *GetAtPointer(index); }
 // pdb: class Model, size 0x10 (here 0x18), 4 members
 class Model : public NiObjectNET
 {
@@ -981,29 +993,21 @@ void MagicShaderHitEffect::LoadGame_008222f0(BGSLoadGameBuffer* buffer)
         dynamic_cast<TESEffectShader*>(GetFormByID(buffer->ReadFormIdentifier()));
 }
 
-extern unsigned int __cdecl RandomUnsignedInt(void*);
-
-struct FUN_00822650_shell : InventoryItem
-{
-    unsigned int FindFirstItemExceedingRemaining();
-};
-
 // @fnv 0x00822650
-// pdb: BSSimpleArray<NiPointer<NiAVObject>,1024>::~BSSimpleArray<NiPointer<NiAVObject>,1024> | MagicShaderHitEffect.obj | retail, object-file run extension, low
-// pdb note: debug build links it to BSWeightedRandom<char *>::PickResult
-unsigned int FUN_00822650_shell::FindFirstItemExceedingRemaining()
+// BSWeightedRandom<char *>::PickResult: the roll is unsigned, not an item pointer.
+template<class T> T WeightedResultList<T>::FindFirstItemExceedingRemaining()
 {
-    unsigned int result = 0;
+    T result = nullptr;
     bool found = false;
-    unsigned int remaining = RandomUnsignedInt(*(void**)((char*)this + 0x20));
-    for (unsigned int i = 0; i < (unsigned int)GetObject() && !found; ++i)
+    unsigned int remaining = RandomUnsignedInt(totalWeight);
+    for (unsigned int i = 0; i < results.GetSize() && !found; ++i)
     {
-        if (remaining < ((BSSimpleArray<unsigned int>*)((char*)this + 0x10))->GetAt(static_cast<int>(i)))
+        if (remaining < weights.GetAt(static_cast<int>(i)))
         {
-            result = ((BSSimpleArray<unsigned int>*)this)->GetAt(static_cast<int>(i));
+            result = results.GetAt(static_cast<int>(i));
             found = true;
         }
-        remaining -= ((BSSimpleArray<unsigned int>*)((char*)this + 0x10))->GetAt(static_cast<int>(i));
+        remaining -= weights.GetAt(static_cast<int>(i));
     }
     return result;
 }

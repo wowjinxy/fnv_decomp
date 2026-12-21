@@ -1,3 +1,4 @@
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/loadingmenu.cpp: LoadingMenu, BSAudio, LoadingMenu, LoadingMenu and more (71 functions)
 
@@ -113,7 +114,6 @@ class ParentSpaceNode;
 class ScriptVariableInfo;
 unsigned int __fastcall CountLoadingCandidates(BSSimpleList<BGSMusicType::MusicTrack*>* m_kLoadScreenItems);
 unsigned int FUN_0042f5a0(unsigned int, unsigned int);
-unsigned int RandomUnsignedInt(unsigned int);
 class TESLoadScreenFlags
 {
   public:

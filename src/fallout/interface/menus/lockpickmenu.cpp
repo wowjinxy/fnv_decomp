@@ -1,3 +1,4 @@
+#include "../../../bscore/bsrandom.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/RendererAspect.h"
@@ -524,11 +525,6 @@ struct PlayerStandIn
 };
 extern PlayerStandIn* g_player_011dea3c;
 
-struct RNG
-{
-    unsigned int FUN_00aa5230(unsigned int auiMax);
-};
-RNG* __cdecl FUN_00476c00();
 void __cdecl FUN_005e58f0(int aiEntryPoint, PlayerStandIn* apActor, float* apValue);
 int __cdecl GamePlayFormulas_GetForceLockChance(int aiSkill, int aiLockLevel);
 struct StringSetting
@@ -571,7 +567,8 @@ void LockPickMenu::HandleLockPickAction(int aiID, int apTarget)
     case 9: {
         float fPerk = 0.0f;
         FUN_005e58f0(0x20, g_player_011dea3c, &fPerk);
-        if (FUN_00476c00()->FUN_00aa5230(100) <
+        const unsigned int roll = MersenneTwister::GetRandomGenerator()->GetRandomUInt(100);
+        if (roll <
             (unsigned int)GamePlayFormulas_GetForceLockChance(g_player_011dea3c->kAVOwner.GetActorValueAsInteger(0x24), g_aiLockLevels_011da28c[m_70]))
         {
             m_98 = 1;
@@ -671,12 +668,6 @@ double __cdecl NiAbs_00408820(float x);
 float __cdecl NiPow_006494b0(float fBase, float fExponent);
 float __cdecl BSMAX_00404010(float a0, float a1);
 float __cdecl BSMIN(float a0, float a1);
-void* __stdcall FUN_00476c00(int n);
-
-struct Checker
-{
-    int __thiscall FUN_00aa5230();
-};
 
 struct TileList
 {
@@ -716,7 +707,7 @@ void __thiscall LockPickMenu::RotateLockpick()
 
     if (((RunSeventhVirtualOperation > DAT_01012060 && remA8 > val3) ||
          (RunSeventhVirtualOperation < DAT_01012060 && val3 > remA8)) &&
-        ((Checker*)FUN_00476c00(10))->FUN_00aa5230() == 0)
+        MersenneTwister::GetRandomGenerator()->GetRandomUInt(10) == 0)
     {
         (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(&DAT_0107462c, 0x101).Play(false);
     }
@@ -971,10 +962,6 @@ struct PickWrapper
 {
     PickTemplate* FUN_00639b40();
 };
-struct PickRandom
-{
-    float FUN_004dff60();
-};
 
 extern int DAT_011da28c[6];
 // Interpolates pick and driver angles from lock nodes, updates the two angle labels, and builds six sweet-spot tiles with fading colors.
@@ -1007,7 +994,8 @@ void LockPickMenu::CreateSweetSpot()
     BSStringT_char_SPrintF(&text, "%d", g_iDriverAngle_011da20c);
     unk48->Tile_Set_00a01350(0xfc4, text.Modelloader_GetReferencedThis(), true);
     m_88 = g_iDriverAngle_011da20c + g_iPickAngle_011da208 / 2;
-    m_84 = m_64->FUN_00a011b0(0xfb1) * ((PickRandom*)FUN_00476c00())->FUN_004dff60();
+    const double width = m_64->FUN_00a011b0(0xfb1);
+    m_84 = static_cast<float>(width * MersenneTwister::GetRandomGenerator()->Float0To1());
     m_84 = BSMIN(BSMAX_00404010(m_84, (float)m_88), m_64->FUN_00a011b0(0xfb1) - m_88);
     range = (int)(m_84 - g_iPickAngle_011da208 / 2);
     for (int i = 0; i < 6; i++)

@@ -1,3 +1,5 @@
+#include "../../include/BSRandomRange.h"
+#include "../bscore/bsrandom.h"
 #include "../../include/BoolSettings.h"
 #include "../../include/ProcessLists.h"
 #include "../../include/PlayerGlobals.h"
@@ -2311,7 +2313,6 @@ bool __cdecl Script_GetUnconsciousConditionFunction(TESObjectREFR* apRefObject, 
     return true;
 }
 
-unsigned int __cdecl RandomUnsignedInt(unsigned int);
 void __cdecl DebugLog(char const*, ...);
 extern __declspec(thread) struct
 {
@@ -2331,12 +2332,6 @@ bool __cdecl Script_GetRandomPercentConditionFunction(TESObjectREFR* apRefObject
     return true;
 }
 
-class MersenneTwister
-{
-  public:
-    static MersenneTwister* __cdecl GetRandomGenerator(void);
-    unsigned int GetRandomUInt(unsigned int);
-};
 
 // @fnv 0x005a00a0
 // src: XBOX_PDB 0x005a00a0

@@ -27,6 +27,8 @@ public:
     void RemoveHead();
     void RemoveAll();
     void Sort(int (__cdecl* compare)(T, T));
+    void ShellSort(T* items, int (__cdecl* compare)(T, T), int count);
+    void BubbleSort(int (__cdecl* compare)(T, T));
     void SetItem(const T& item);
     void Insert(T item, int (__cdecl* compare)(T, T));
     // 0x005ae380 (/Od, one folded body for pointer items): counts the nodes whose item is non-null, walking with
