@@ -4043,7 +4043,6 @@ struct P3Update
 };
 struct PointLocation
 {
-    bool Valid();
     P3Update Point() const;
 };
 struct UpdateNode
@@ -4588,7 +4587,7 @@ int UpdateHandler::UpdateMovementState(float afDeltaT)
 
                         else
                         {
-                            if (!((UpdateRequest*)request)->Destination()->Valid())
+                            if (!reinterpret_cast<PathingLocation*>(((UpdateRequest*)request)->Destination())->QUnused())
                                 ((UpdateRequest*)newRequest)->SetDestination(((UpdateRequest*)request)->Destination());
 
                             else

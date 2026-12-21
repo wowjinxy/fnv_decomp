@@ -98,7 +98,6 @@ public:
     bool IsPathingLocationValid();
     bool HasPathingLocation();
     bool IsPathingLocationFlagSet();
-    bool PathingLocation_QUnused();
     bool FUN_006dd610(void*);
     bool FUN_006dd640(NavMeshPtr*, unsigned short*);
     bool FUN_006dd6a0();

@@ -518,22 +518,13 @@ float FUN_008da180_Class::GetField2B4()
     return *(float*)((char*)this + 0x2b4);
 }
 
-struct FUN_006d2c00_shell
-{
-    void FUN_006d2c00();
-};
-
-struct FUN_008df000_shell
-{
-    void __thiscall PathingRequest_SetNoDestination();
-};
-
 // @fnv 0x008df000
 // src: XBOX_PDB 0x008df000
 // pdb: PathingRequest::SetNoDestination | HighProcess.obj | debug, upstream name already matches, high
-void __thiscall FUN_008df000_shell::PathingRequest_SetNoDestination()
+void PathingRequest::PathingRequest_SetNoDestination()
 {
-    ((FUN_006d2c00_shell*)((char*)this + 0x34))->FUN_006d2c00();
+    static_assert(sizeof(void*) != 4 || offsetof(PathingRequest, Destination) == 0x34, "PC path destination");
+    Destination.SetUnused();
 }
 
 struct FUN_008df020_class

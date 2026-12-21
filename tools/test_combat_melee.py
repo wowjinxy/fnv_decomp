@@ -30,6 +30,10 @@ def run():
         section(ai + 'movement/playermover.cpp', 'void PlayerMover::UpdatePlayerStatus('),
         section(ai + 'movement/playermover.cpp', 'void PlayerMover::ClearMode('),
         section(melee, 'void Actor::ForceMoveMode('),
+        section('src/staging/blk_006a0000_od.cpp', 'bool PathingLocation::QUnused('),
+        section('src/fallout_shared/pathfinding/pathfind.cpp', 'void PathingLocation::SetUnused('),
+        section('src/staging/blk_008c0000_od.cpp', 'void PathingRequest::PathingRequest_SetNoDestination('),
+        section(ai + 'movement/actormover.cpp', 'PathingLocation* ActorMover::GetPathingLocation('),
         section('src/fallout_shared/tesobjectcell.cpp', 'unsigned int PlayerMover::GetActorStateFlags('),
         section(ai + 'actor.cpp', 'unsigned int Actor::GetActorStateFlags('),
         section(ai + 'actor.cpp', 'bool ::Actor::IsMoving_004938e0('),
@@ -53,7 +57,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: movement dispatch, melee roles, cache, projected distance and boundary passed')
+            print(f'Win32 {opt}: 256 destination flags, movement dispatch, melee roles, cache and distance passed')
 
 
 if __name__ == '__main__':

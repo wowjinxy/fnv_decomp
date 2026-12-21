@@ -84,8 +84,6 @@ public:
     unsigned int GetPreferredMoveModeType();
     void RunProcedure();
     void UpdateMovement(float);
-    void HandlePathingResult(ActorPathHandler::PATH_HANDLER_RESULT);
-    void UpdateMovementStatus(bool);
     bool HasActiveMovement();
     void ForceStopMoving();
     bool GetLookAtTargetPosition(NiPoint3& point);
@@ -109,22 +107,15 @@ public:
     float GetDistanceRemaining();
     bool ComputePathPassesThroughPlayersArea();
     void PathingSolution_GetLastVirtualNode();
-    void FUN_009dd0a0();
-    void FUN_009dd150();
 
     void ClearDataForNewPathingRequest(bool abClearWaitingFlag);
-    void ClearDataForNewPathingRequest(int);
     bool HasPathingSolution();
     void SetMoveTarget(NiPoint3 target);
     bool GetPathCoordinate(NiPoint3* apRetLocation);
-    int UpdatePathHandler();
-    void ResetPathing();
-    void SetPathFailed(bool abValue);
+    void SetPathingFailed(bool abValue);
     void HandlePathResult(int result);
     void UpdatePathMovement();
     void UpdatePathingState(float);
-    void SetEnabled(bool abValue);
-    void SetEnabled(int);
     void UpdateTargeting();
     void SetFormID(TESForm* form);
     PathingLocation* GetPathingLocation();
@@ -133,21 +124,16 @@ public:
     bool SetGoal(const PathingRequest* request);
     void ActorMover_ClearCurrentData();
     bool PathingSolution_IsValid();
-    void FUN_009dc590(float);
     int EndOfCurrentPathCheck();
     bool IsPathingComplete();
     void* RequestRotateActor(NiPoint3 aTargetPoint, bool abForceTurn);
     bool RequestRotateActor_009dce80(float afTargetAngle, bool abForceTurn);
     void FinishMoving(bool clearHandler);
-    void FinishMoving(int);
     void SetCurrentFrameMoveModeAndDelta();
     bool GetNodeLocation(int, int);
     bool IsPathValid();
     bool MoveActorToLocation(const NiPoint3& location);
     void FUN_00483710();
-
-protected:
-    void SetMovementMode(bool);
 
 private:
     void DebugOnStopMoving();

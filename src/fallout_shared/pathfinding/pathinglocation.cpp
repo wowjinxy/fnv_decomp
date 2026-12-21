@@ -148,7 +148,7 @@ void PathingLocation::LoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
 // pdb locals: allMeshes, i, pbounds, pmesh, spmesh
 bool PathingLocation::HasPathingLocation()
 {
-    if (PathingLocation_QUnused())
+    if (QUnused())
         return false;
     if (!pNavMesh && !pNavMeshes)
         return false;
@@ -217,7 +217,7 @@ bool PathingLocation::HasPathingLocation()
 // pdb locals: spmesh, bret, prevLoc, i, usfoundTri, imeshWithoutBounds, fBestDistanceSqr, ibestMesh, pmesh, pbounds, delta, fdistSqr
 bool PathingLocation::FindContainingTriangle(FindTriangleForLocationFilter* apFilter)
 {
-    if (PathingLocation_QUnused())
+    if (QUnused())
         return false;
     if (!pNavMesh && !pNavMeshes)
         return false;

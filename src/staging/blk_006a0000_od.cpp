@@ -554,16 +554,11 @@ AX* FUN_006a8a00::Init()
 }
 }  // namespace fnv_006a8a00
 
-struct FUN_006a9520_Class
-{
-    bool PathingLocation_QUnused();
-};
-
 // @fnv 0x006a9520
-// src: XBOX_PDB 0x006a9520
-bool FUN_006a9520_Class::PathingLocation_QUnused()
+bool PathingLocation::QUnused()
 {
-    return (reinterpret_cast<const unsigned char*>(this)[0x26] & 2) > 0;
+    static_assert(sizeof(void*) != 4 || offsetof(PathingLocation, uiFlags) == 0x26, "PC pathing flags");
+    return (uiFlags & 2) > 0;
 }
 
 struct FUN_006a9560_Class

@@ -125,7 +125,7 @@ void ActorMover::UpdateMovement(float fdeltaT)
     if (bInDialog)
         return;
     ActorPathHandler::PATH_HANDLER_RESULT result = m_pPathHandler->vfn_0c(fdeltaT);
-    HandlePathingResult(result);
+    HandlePathResult(result);
 }
 // @fnv 0x009ddbb0
 bool ActorMover::GetPathingDelta(NiPoint3& delta)
@@ -151,7 +151,7 @@ void ActorMover::ClearMovementPath()
     }
     if (bPathingFailed)
         bStopMovementNextUpdate = true;
-    UpdateMovementStatus(false);
+    SetPathingFailed(false);
 }
 // @fnv 0x009dcdb0
 // pdb: ActorMover::SetGoalAndAngle | ActorMover.obj | retail, object-file run extension, low
@@ -180,7 +180,7 @@ void ActorMover::ForceStopMoving()
     if (bStopMovementNextUpdate)
     {
         bStopMovementNextUpdate = false;
-        SetMovementMode(true);
+        FinishMoving(true);
         iCachedLastValidMoveMode = GetPreferredMoveModeType();
         memcpy(&CachedMoveDelta, &NiPoint3_ZERO, sizeof(NiPoint3));
         bHaveValidDeltaThisFrame = true;
@@ -381,7 +381,7 @@ void ActorMover::FinishMoving(bool abClearHandler)
         bWaitingForPath = false;
     }
 
-    UpdateMovementStatus(false);
+    SetPathingFailed(false);
     ((TESForm*)this)->TESForm::ClearData();
 }
 
@@ -468,7 +468,7 @@ void ActorMover::FinishLoadGame_009dfa00(BGSLoadFormBuffer* apLoadGameBuffer)
             !PathManager::GetRandomGenerator()->BuildPath(*(NiPointer<PathingRequest>*)((char*)this + 0x1c),
                                                  *(NiPointer<ActorPathingMessageQueue>*)((char*)this + 0x30), true))
         {
-            UpdateMovementStatus(true);
+            SetPathingFailed(true);
             bWaitingForPath = false;
         }
     }
@@ -551,7 +551,7 @@ void ActorMover::ClearDataForNewPathingRequest(bool abClearWaitingFlag)
             bWaitingForPath = false;
     }
     spCurrentPath = (NiNode*)0;
-    UpdateMovementStatus(false);
+    SetPathingFailed(false);
     ((TESForm*)this)->TESForm::ClearData();
 }
 
@@ -782,7 +782,7 @@ void ActorMover::Revert(BGSLoadFormBuffer* apLoadGameBuffer)
     delete m_pPathHandler;
     m_pPathHandler = 0;
     uiPreferredMoveMode = 0x101;
-    UpdateMovementStatus(false);
+    SetPathingFailed(false);
     iPreviousNode = 0xffff;
     iNextNode = 0xffff;
     bActorChangedProcessLevel = false;
@@ -1819,7 +1819,7 @@ void ActorMover::Update(float fdeltaT)
     if (bStopMovementNextUpdate)
     {
         bStopCurrentMoveAnim = 1;
-        FinishMoving(1);
+        FinishMoving(true);
         bStopMovementNextUpdate = 0;
     }
     if (pActor->HasHealth(false))
@@ -1858,7 +1858,7 @@ void ActorMover::Update(float fdeltaT)
                 if ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath) && ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->PathingSolution_IsValid())
                 {
                     eState = 3;
-                    FUN_009dc590(fdeltaT);
+                    UpdateMovement(fdeltaT);
                     goto END;
                 }
             }
@@ -1885,7 +1885,7 @@ void ActorMover::Update(float fdeltaT)
                             break;
                         }
                         eState = 7;
-                        SetEnabled(1);
+                        SetPathingFailed(true);
                         if ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))
                         {
                             int idx = ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->FUN_00441110();
@@ -2190,7 +2190,7 @@ void ActorMover::UpdatePathingState(float a1)
             case -1:
             case 0:
                 eState = 7;
-                SetEnabled(1);
+                SetPathingFailed(true);
                 return;
             }
         }
@@ -2212,7 +2212,7 @@ void ActorMover::UpdatePathingState(float a1)
             case 0:
                 static_cast<ActorMovementOperation*>(pActor)->TryMove(1);
                 eState = 7;
-                SetEnabled(1);
+                SetPathingFailed(true);
                 return;
             }
         }
@@ -2263,19 +2263,19 @@ void ActorMover::HandlePathResult(int aiResult)
     case 3:
     case 4:
         eState = 7;
-        ResetPathing();
-        SetPathFailed(true);
+        ClearMovementPath();
+        SetPathingFailed(true);
         break;
     case 5:
     case 6: {
-        int iUpdateResult = UpdatePathHandler();
+        int iUpdateResult = EndOfCurrentPathCheck();
         if (!((PathingSolution*)spCurrentPath.operator->())->IsIncomplete())
         {
             if (aiResult == 6 && eState != 7)
             {
                 eState = 3;
             }
-            ResetPathing();
+            ClearMovementPath();
         }
         else if (iUpdateResult != 1)
         {
@@ -2290,9 +2290,9 @@ void ActorMover::HandlePathResult(int aiResult)
                 }
             }
             eState = 7;
-            SetPathFailed(true);
+            SetPathingFailed(true);
             ActorMover_ClearPath(this);
-            ResetPathing();
+            ClearMovementPath();
         }
     }
     break;
@@ -2314,7 +2314,7 @@ bool __fastcall CanActorMove(Actor*);
 bool ActorMover::RequestRotateActor_009dce80(float afTargetAngle, bool abForceTurn)
 {
     bool result = false;
-    ClearDataForNewPathingRequest(1);
+    ClearDataForNewPathingRequest(true);
     if (reinterpret_cast<MovementStatus*>(pActor->GetAnimData()) && reinterpret_cast<MovementStatus*>(pActor->GetAnimData())->Animation_ShouldBeMoving())
         bStopCurrentMoveAnim = true;
     if (!CanActorMove(pActor) || pActor->GetSitSleepState())
@@ -2426,7 +2426,7 @@ void ActorMover::UpdatePathMovement()
         delete m_pPathHandler;
         m_pPathHandler = 0;
         eState = 6;
-        SetEnabled(0);
+        SetPathingFailed(false);
         return;
     }
     if (((PathActor_actormover*)pActor)->Exists())
@@ -2453,7 +2453,7 @@ void ActorMover::UpdatePathMovement()
         case -1:
         case 0:
             eState = 7;
-            SetEnabled(1);
+            SetPathingFailed(true);
             return;
         }
         delete m_pPathHandler;
@@ -2472,7 +2472,7 @@ void ActorMover::UpdatePathMovement()
         else
             reinterpret_cast<Actor*>(((PathActor_actormover*)pActor))->SetPos(
                 const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&((NiPointer<PathSolution>*)&spCurrentPath)->operator->()->Last()->GetData()->GetPosition())));
-        FinishMoving(1);
+        FinishMoving(true);
         return;
     }
     (*(NiPointer<PathRequest>*)&spCurrentRequest).operator->()->Update(((PathActor_actormover*)pActor));
@@ -2493,14 +2493,14 @@ void ActorMover::UpdatePathMovement()
         {
             ((PathActor_actormover*)pActor)->Stop(1);
             eState = 8;
-            SetEnabled(1);
+            SetPathingFailed(true);
             return;
         }
         break;
     }
     if (iPreviousNode == iNextNode)
     {
-        FinishMoving(1);
+        FinishMoving(true);
         return;
     }
     fraction = 0.0f;
@@ -2517,7 +2517,7 @@ void ActorMover::UpdatePathMovement()
     if (result6 == 5 || result6 == 6)
     {
         HandlePathResult(result6);
-        FinishMoving(1);
+        FinishMoving(true);
     }
 }
 
@@ -2553,11 +2553,6 @@ struct Request
     Reference* NiAVObject_GetRotate_006a9540();
     Reference* GetOffsetC();
 };
-struct Queue
-{
-    unsigned int value;
-    void FUN_006d2c00();
-};
 struct Clock
 {
     unsigned int FUN_00825c00();
@@ -2572,12 +2567,12 @@ extern double DAT_01016978;
 // pdb: ActorMover::SetPathingFailed | ActorMover.obj | retail, call graph, high
 // pdb params: abValue
 // pdb locals: fthreshold, ftimeSinceFirstFaillure, ftimeSinceLastFaillure, cellY, cellX, pdestCell, porCell, bdestUnderWater, borUnderWater
-void ActorMover::SetEnabled(bool abValue)
+void ActorMover::SetPathingFailed(bool abValue)
 {
     using namespace ActorMovement;
     bPathingFailed = abValue;
     if (!abValue)
-        ((ActorMovement::Queue*)&FailedPathDestination)->FUN_006d2c00();
+        FailedPathDestination.SetUnused();
     if (abValue)
     {
         if (pActor->FUN_00931850() == 3 && (!pActor->FUN_008d6f30() || !reinterpret_cast<Cell*>(pActor->FUN_008d6f30())->FUN_00425fd0()))
@@ -3383,7 +3378,7 @@ void ActorMover::LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
     {
         ActorMover_ClearCurrentData();
         eState = 7;
-        SetEnabled(1);
+        SetPathingFailed(true);
     }
 }
 
@@ -3824,7 +3819,6 @@ void ActorMover::SetCurrentFrameMoveModeAndDelta()
 class BackgroundPathLocation14
 {
   public:
-    bool PathingLocation_QUnused();
     unsigned int FUN_006dd4f0() const;
     void* FUN_00441110();
     NiPoint3 FUN_005c3420() const;
@@ -4289,8 +4283,8 @@ bool ActorMover::BackGroundBuildPath(const PathingRequest* apRequest)
     bool sleeping;
     ((BackgroundPathRequest14*)apRequest)->vfn_0c();
     eState = 1;
-    ClearDataForNewPathingRequest(0);
-    if (!((BackgroundPathRequest14*)apRequest)->NiAVObject_GetRotate_006a9540()->PathingLocation_QUnused())
+    ClearDataForNewPathingRequest(false);
+    if (!reinterpret_cast<PathingLocation*>(((BackgroundPathRequest14*)apRequest)->NiAVObject_GetRotate_006a9540())->QUnused())
     {
         BackgroundPathLocation14* locA5 = &((BackgroundPathRequest14*)apRequest)->GetOffsetC();
         BackgroundPathLocation14* locB2 = ((BackgroundPathRequest14*)apRequest)->NiAVObject_GetRotate_006a9540();
@@ -4309,7 +4303,7 @@ bool ActorMover::BackGroundBuildPath(const PathingRequest* apRequest)
             {
                 if ((double)std::abs(diff8.z) <= (double)((BackgroundPathRequest14*)apRequest)->GetSmoothingRandomness())
                 {
-                    FinishMoving(1);
+                    FinishMoving(true);
                     bool flag = true;
                     if (((BackgroundPathRequest14*)apRequest)->TESCombatStyle_GetPowerAttackF())
                     {
@@ -4384,7 +4378,7 @@ bool ActorMover::BackGroundBuildPath(const PathingRequest* apRequest)
         {
             (::ActorMover_ClearCurrentData)((TESForm*)this);
             eState = 7;
-            SetEnabled(1);
+            SetPathingFailed(true);
         }
         else
         {
@@ -4496,8 +4490,8 @@ int ActorMover::EndOfCurrentPathCheck()
     if (!iNextNode)
     {
         eState = 7;
-        SetEnabled(true);
-        FUN_009dd0a0();
+        SetPathingFailed(true);
+        StopMoving();
         return 2;
     }
     iPreviousNode = iNextNode;
@@ -4509,8 +4503,8 @@ int ActorMover::EndOfCurrentPathCheck()
             if (!pnode->PathingNode_ActivateNode(pActor) && !pActor->GetCurrentAIProcess()->GetCurrentFadeState())
             {
                 eState = 7;
-                SetEnabled(true);
-                FUN_009dd150();
+                SetPathingFailed(true);
+                ClearMovementPath();
                 return 2;
             }
             else
@@ -4521,7 +4515,7 @@ int ActorMover::EndOfCurrentPathCheck()
         }
     }
     if (iPreviousNode >= ((NiPointer<PathEndCheck14::Solution>*)&m_pPathHandler->pCurrentPathingSolution)->operator->()->PathingSolution_GetVirtualNodeCount() - 1)
-        FUN_009dd150();
+        ClearMovementPath();
     return 0;
 }
 

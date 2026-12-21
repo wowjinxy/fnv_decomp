@@ -15216,7 +15216,6 @@ struct Request120
     void PathingRequestClosePoint_SetMinDistance(float);
     void SetInitialPathHeading(float);
     void FUN_006d1bc0(const Target120&);
-    void PathingRequest_SetNoDestination();
 };
 struct Ability120
 {
@@ -15371,7 +15370,7 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
         if (package38->FUN_005e3fc0())
             request.FUN_006d1bc0(Target120(package38->FUN_005e3fc0()));
         else
-            request.PathingRequest_SetNoDestination();
+            reinterpret_cast<PathingRequest*>(&request)->PathingRequest_SetNoDestination();
         actor->Actor_SetPathfindingFlee((PathingRequest*)&request);
         return;
     }
@@ -15433,7 +15432,7 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
                 if (package38->FUN_005e3fc0())
                     move.FUN_006d1bc0(Target120(package38->FUN_005e3fc0()));
                 else
-                    move.PathingRequest_SetNoDestination();
+                    reinterpret_cast<PathingRequest*>(&move)->PathingRequest_SetNoDestination();
                 if (!actor->Actor_SetPathfindingFlee((PathingRequest*)&move))
                     return;
             }

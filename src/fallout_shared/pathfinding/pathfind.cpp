@@ -1958,7 +1958,7 @@ bool Pathing_BuildFleePath(PathingRequestClosePoint* apRequest, PathingSolution*
     unsigned short q = 0xffff;
     if (!((CloseRequestAccess*)apRequest)->GetOffsetC().FindNavMeshTriangle(h, q))
         return InitSolutionEndpoints(apRequest, apSolution);
-    if (!((CloseRequestAccess*)apRequest)->NiAVObject_GetRotate_006a9540()->PathingLocation_QUnused())
+    if (!((CloseRequestAccess*)apRequest)->NiAVObject_GetRotate_006a9540()->QUnused())
     {
         if (!((CloseRequestAccess*)apRequest)->NiAVObject_GetRotate_006a9540()->FUN_006dd6f0(0))
             return InitSolutionEndpoints(apRequest, apSolution);
@@ -8959,7 +8959,7 @@ bool __cdecl BuildOptimalPathSolution(PathingRequestOptimalLocation* request, Pa
     if (eb.StartSearch(request, &b, &tolerance, &memory, &f))
     {
         originTriangle = memory.GetIndexedValue_006b3160(memory.FUN_0044ddc0() - 1);
-        if (!tolerance.PathingLocation_QUnused())
+        if (!tolerance.QUnused())
             (NiPoint3&)triangleFilter = a;
         else
             (NiPoint3&)triangleFilter = originTriangle.FastNavMeshTriLocation_GetLocation();

@@ -25,11 +25,6 @@ public:
     float FUN_00885bd0();
 };
 
-struct HidePathView
-{
-    void FUN_006d2c00();
-};
-
 // @fnv 0x006e5640
 // pdb: PathingRequestHide::PathingRequestHide | PathingRequestHide.obj | debug, call graph, high
 // pdb params: aRequest
@@ -38,7 +33,7 @@ PathingRequestHide::PathingRequestHide(Actor* aRequest)
 {
     ThreatLocation = *reinterpret_cast<HideActorView*>(aRequest)->hkpAabbPhantom_getAabb();
     fMinHideDistance = reinterpret_cast<HideActorView*>(aRequest)->FUN_00885bd0();
-    reinterpret_cast<HidePathView*>(&Destination)->FUN_006d2c00();
+    Destination.SetUnused();
 }
 
 // The original cleanup entry omits a vtable write. Apply novtable after

@@ -374,7 +374,7 @@ bool PathSmootherPOVSearch::SmoothPath(PathingRequest* apRequest,
         m_kPathStartPosition.z = z;
     }
     bool bGoalUnderWater = false;
-    if (!apRequest->NiAVObject_GetRotate_006a9540()->PathingLocation_QUnused() &&
+    if (!apRequest->NiAVObject_GetRotate_006a9540()->QUnused() &&
         aTriSolution.GetLastElement().m_pLocationNavMesh->GetCurrentMoveModeType() &&
         aTriSolution.GetLastElement().FastNavMeshTriLocation_GetLocation().z <
             g_TES->UpdateTESState(aGoalLocation, aTriSolution.GetLastElement().m_pLocationNavMesh->GetCurrentMoveModeType()) +

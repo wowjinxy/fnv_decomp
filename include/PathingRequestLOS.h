@@ -20,7 +20,6 @@ public:
     void* DestroyAndFree(unsigned int flags);
     void PathingRequest_SetOrigin(void*);
     void SetCantOpenDoors(bool);
-    void PathingRequest_SetNoDestination();
     void AssignAtOffsetB0(const NiPointer<void>&);
     void SetByteAtOffset9B(int);
     const NiPointer<Actor>& GetLOSActor() const;

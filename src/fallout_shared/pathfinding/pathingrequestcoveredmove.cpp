@@ -1,5 +1,6 @@
 
 #include "../../../include/NiPoint3.h"
+#include "../../../include/PathingLocation.h"
 
 // src/fallout_shared/pathfinding/pathingrequestcoveredmove.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout shared/pathfinding/pathingrequestcoveredmove.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -583,7 +584,6 @@ struct BaseEmpty
 
 struct SubA34
 {
-    void Init();
     int unk00;
     int unk04;
     int unk08;
@@ -653,13 +653,14 @@ struct FUN_006e5510_cls : public BaseEmpty
     FUN_006e5510_cls();
 };
 
-// Sets m_fd8 to DAT_0101e704 and calls m_a34.Init().
+// The first 0x28 bytes of the request tail hold its destination.
 // @fnv 0x006e5510
 // pdb: PathingRequestHide::PathingRequestHide | PathingRequestHide.obj | debug, call graph, medium
 FUN_006e5510_cls::FUN_006e5510_cls()
 {
     m_fd8 = DAT_0101e704;
-    m_a34.Init();
+    static_assert(sizeof(void*) != 4 || offsetof(FUN_006e5510_cls, m_a34) == 0x34, "PC request destination");
+    reinterpret_cast<PathingLocation*>(&m_a34)->SetUnused();
 }
 
 struct SaveBuffer6e4

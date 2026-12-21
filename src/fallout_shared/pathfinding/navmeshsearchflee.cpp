@@ -176,7 +176,7 @@ bool NavMeshSearchFlee::BuildNodePath(PathingRequest* apRequest, const FleeStart
     AStarNode<NavMeshTriangleReference, NavMeshTriangleEdgeReference>* p =
         FUN_006a7c90(GetKeyForNode_006a94f0(aStartNode->m_pLocationNavMesh, aStartNode->m_usTriangleIdentifier), aStartNode, 0.0f);
     SetNodeFleeCost(p, aStartNode->m_pLocationNavMesh, aStartNode->m_usTriangleIdentifier);
-    if (!apRequest->NiAVObject_GetRotate_006a9540()->PathingLocation_QUnused())
+    if (!apRequest->NiAVObject_GetRotate_006a9540()->QUnused())
     {
         bFavorGoingTowardsGoal = true;
         GoalLocation = pCurrentRequest->NiAVObject_GetRotate_006a9540()->FUN_005c3420();

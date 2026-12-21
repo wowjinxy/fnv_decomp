@@ -32,7 +32,6 @@ public:
     void FUN_006d61e0(void*);
     void PathingRequestClosePoint_SetMinDistance(float);
     void FUN_006d1bc0(const PathingLocation&);
-    void PathingRequest_SetNoDestination();
 
     float fMinFleeDistance; // src: XBOX_RETAIL_PDB +0xb0 (old: fleeRadius)
 };

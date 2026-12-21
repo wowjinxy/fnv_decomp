@@ -5,6 +5,7 @@
 #include <cstring>
 #include "Actor.h"
 #include "PlayerMover.h"
+#include "PathingRequest.h"
 #include "CombatController.h"
 #include "CombatProcedureAttackMelee.h"
 #include "CombatDistance.h"
@@ -72,8 +73,33 @@ float __cdecl CombatUtilities_GetDistanceBetweenFacingActors(Actor* first, Actor
 
 #include "melee_bodies.inl"
 
+static void testDestinations()
+{
+    static_assert(offsetof(ActorMover, FailedPathDestination) == 0x44);
+    static_assert(sizeof(PathingLocation) == 0x28 && sizeof(PathingRequest) == 0xb0);
+    alignas(PathingRequest) unsigned char bytes[sizeof(PathingRequest)];
+    auto* request = reinterpret_cast<PathingRequest*>(bytes);
+    alignas(ActorMover) unsigned char actorBytes[sizeof(ActorMover)]{};
+    auto* controller = reinterpret_cast<ActorMover*>(actorBytes);
+    auto& failed = controller->FailedPathDestination;
+    for (unsigned i = 0; i < 256; ++i)
+    {
+        std::memset(bytes, 0xa5, sizeof(bytes));
+        bytes[0x34 + 0x26] = failed.uiFlags = static_cast<unsigned char>(i);
+        assert(request->Destination.QUnused() == ((i & 2) != 0));
+        assert(controller->GetPathingLocation() == ((i & 2) ? nullptr : &failed));
+        request->PathingRequest_SetNoDestination();
+        request->PathingRequest_SetNoDestination();
+        for (unsigned j = 0; j < sizeof(bytes); ++j)
+            assert(bytes[j] == (j == 0x34 + 0x26 ? (i | 2) : 0xa5));
+        failed.SetUnused();
+        assert(failed.uiFlags == (i | 2) && !controller->GetPathingLocation());
+    }
+}
+
 int main()
 {
+    testDestinations();
     // Position and heading callbacks occupy the slots the PC calls.
     void* slots[0x2ac / 4 + 1]{};
     slots[0x1f4 / 4] = reinterpret_cast<void*>(&position);

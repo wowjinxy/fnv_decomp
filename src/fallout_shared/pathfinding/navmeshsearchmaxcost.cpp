@@ -284,7 +284,7 @@ bool NavMeshSearchMaxCost::StartSearch(int aiSearchType, NavMeshSearchLocation* 
     apInfos->Clear(false);
     apAltInfos->Clear(false);
     AStarSearch_NavMeshSearchNode_NavMeshSearchLink_ClearSearchData();
-    if (!apGoal->PathingLocation_QUnused() && apGoal->FUN_006dd6f0(false))
+    if (!apGoal->QUnused() && apGoal->FUN_006dd6f0(false))
     {
         NavMeshPtr spGoalNavMesh;
         unsigned short m_usTriangleID;
