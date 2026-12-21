@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E444
+## Win32 checkpoint: E445
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 113,606 | **12,573** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 113,601 | **12,578** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,041 | **453** |
-| Separate modular check, with the expanded provider set (rechecked E444) | 8,057 | 4,007 | **4,050** |
+| Separate modular check, with the expanded provider set (rechecked E445) | 8,057 | 4,005 | **4,052** |
 
-Compared with E443 (e8bc6847), the terminal, menu and font calls cleared nine unresolved names (12 mentions) without additions. The six-level startup and duplicate sets did not change. The modular count is a separate check.
+Compared with E444 (0d37ddc1), five formatter names (21 mentions) cleared with no additions and unchanged startup and duplicate sets. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 4,048 unresolved names, 17 duplicates and 140 startup names. Against the later integrated int280 build, the net reductions are 4,031, 14 and 167 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 4,053 unresolved names, 17 duplicates and 140 startup names. Against the later integrated int280 build, the net reductions are 4,036, 14 and 167 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E445: int445cs: 246 entries and 255 duplicate-free combinations. 192 combinations with BSMenu or BSShader now agree on the shared formatter (BSShader already requested it). int445v: Gamebryo 82 at 0/0; 90 and 93 checks at 4,211 and 4,005 respectively, each -2/+0, 93 stable hashes and no duplicates.
 
 E444: int444cs: 246 entries built. All 255 combinations duplicate-free; only the 128 BSMenu combinations change. Each loses a font literal and two old names and exposes the verified ProgramFlow and context Warning methods, both defined outside the eight libraries. int444v: Gamebryo 82 at 0/0; 90 and 93 checks now 4,213 and 4,007 (-3/+2 each), 93 stable hashes and zero duplicates.
 
@@ -561,6 +563,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E445: Reconnected five BSsprintf spellings to the signed-capacity variadic 00406D00 method. Matched PC arguments and stack cleanup including shared optimized shader branches and deferred cleanup. All 69 retained calls across 22 routines preserve instruction bytes, relocation positions and other targets including literal contents. The repeated StartMenu entry accounts for a 70th physical call. Kept all 68,666 function address/size pairs and the two StartMenu mapping owners separate. The loader generator now anchors on QEntry, not the removed declaration. Win32 tools/test_queued_description.py passed /Od and /O2 with production formatter and queued-file body: exact capacity and adjacent guards, packed offset/size masks, three file/name cases, percent-containing name, shader and coordinate strings. This does not exercise live I/O or out-of-range capacities.
 - E444: Shared the PC 0040FBE0 variadic declaration across five remaining fixed-signature calls and the implementation. Six menu/font warnings use the separate 005B5E40 text or context forms, including MENUS (18). The terminal minigame borrows its selected word as a pointer, not an integer. Win32 checks at +19C/+1A0 survived generation. For all nine affected routines verified unchanged instruction bytes, relocation positions and message contents; five former external strings including the dictionary path now match the PC bytes locally. Preserved 68,666 address/size pairs. Win32 /Od and /O2 passed warning trace on/off, word shuffle and bounded draws, console lifetime and variadic forwarding. No live menu or terminal session.
 - E443: Joined the 011D8CE8 console singleton's creation and destruction, preserving compiler allocation after publication and compiler deletion before the two owning list destructors. PC 0070AD00 matches the emitted deleting destructor after relocation. Compiler opcode and name lookups retained their instruction bytes and +0/+4/+8 fields. Constructor compares the two sentinel entries in the actual command arrays, not separate globals; the arrays still need definitions. Preserved the empty Win32 ProgramFlow variadic routine (0040FBE0, five matching bytes); 45 direct calls in 17 linked objects match PC counts and cleanup, plus the message menu call. Checked all 68,666 map address/size pairs, the one-byte compiler and 40-byte record assertions in generated input. Win32 /Od and /O2 passed console gate and list tests plus four lifetime cycles, checking all ten allocations, peer list isolation, restart, both sentinel failures, 845 opcode positions and long/short names using fixture tables and fonts. Not a script VM or live UI test.
 - E442: Routed 662 direct 00703C00 calls across 389 functions through Interface_PrintLine. Matched per-function PC call counts and stack cleanup, 650 call sites in instruction-identical routines and the relocated 124-byte gate. Recovered signed visibility, verbose fallback, separate 0071D030 variadic wrapper, 0071D0A0 va_list sink (all 27 PC call targets in order), +4 output and +10h history queues, truncation and lifetime. Idle keeps nine wrapper calls and the two original direct buffer calls. Six suspect original format/argument pairs remain unchanged; do not treat them as validated at runtime. Shared the BSStringT getter and supplied the copy constructor. All 68,666 address/size records retained. Win32 /Od and /O2 console gate (recorded boundary), actual list ownership, first-word reads, random bounds, landscape, water preload and form ID / dialogue tests passed; int442f compiled all 24 codec inputs. No live console, font or rendering test.
@@ -1745,6 +1748,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int442s/strict-x86 (13 rebuilt) | 113,629 | 580 | 1,042 | Strict -200/+0; startup and duplicate sets unchanged. LNK1120 remains. |
 | int443s/strict-x86 (11 rebuilt) | 113,615 | 580 | 1,041 | Strict -14/+0; startup -1/+0, duplicate set unchanged. LNK1120 remains. |
 | int444s/strict-x86 (9 rebuilt) | 113,606 | 580 | 1,041 | Strict -9/+0; startup and duplicate sets unchanged. LNK1120 remains. |
+| int445s/strict-x86 (19 rebuilt) | 113,601 | 580 | 1,041 | Strict -5/+0; startup and duplicate sets unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1865,7 +1869,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Audit the variadic BSsprintf group at 00406D00. Distinguish the size argument from the CRT wrappers and require a caller check for each signed and unsigned declaration before changing it.
+- Next: Follow remaining 00406D00, 0040FBE0 and 005B5E40 startup diagnostics in BSShaderManager::Free, Main::PerformGameReset and BSFaceGenManager. Preserve distinct formatted, no-argument and warning behavior.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

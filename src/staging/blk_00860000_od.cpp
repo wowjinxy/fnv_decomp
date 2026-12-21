@@ -6550,7 +6550,7 @@ void* FUN_00401460(void* pvDst, const void* pvSrc, unsigned int uiSize);
 void* FormHeap_Allocate(unsigned int uiSize);
 void FormHeapFreeAndLog_00401030(void* pvMem);
 int FUN_00406d30(char* pcDst, unsigned int uiSize, const char* pcSrc);
-int BSsprintf(char* pcBuffer, unsigned int uiSize, const char* pcFormat, ...);
+#include "../../include/BSFormat.h"
 int FUN_00ec623a(char* pcBuffer, const char* pcFormat, ...);
 void DispatchMessageToSink(const char* pcText, int iA, const char* pcIcon, const char* pcSound, float fTime, int iB);
 SSMenuState* FUN_004de490();
@@ -6604,7 +6604,7 @@ void SaveScreenshot(const char* pcPath)
     if (pcPath)
         FUN_00406d30(acPathCur, 0x104, pcPath);
     else
-        BSsprintf(acPathCur, 0x104, "%s%d.bmp", DAT_011df0f8.FUN_00403df0(), *DAT_011df124.Setting_Int());
+        ::BSsprintf(acPathCur, 0x104, "%s%d.bmp", DAT_011df0f8.FUN_00403df0(), *DAT_011df124.Setting_Int());
     SSFile kFileLast(acPathCur, 2, 2, 0);
     if (!kFileLast.Modelloader_GetReferencedThis())
     {

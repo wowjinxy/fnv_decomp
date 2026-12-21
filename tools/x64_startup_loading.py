@@ -238,7 +238,7 @@ unsigned GetCellCornerFlags(TESObjectCELL* cell, MeshPoint point)
     if path == 'src/staging/blk_00c20000_od_ob1_variant.cpp':
         # The old iterators read byte offsets of a VC9 lock-free map. These
         # operations now run under the same queue lock as submission.
-        source = replace_region(source, 'extern long volatile DAT_01202d94;', 'extern int __cdecl BSsprintf(')
+        source = replace_region(source, 'extern long volatile DAT_01202d94;', 'struct QEntry\n{')
         source = replace_region(source, 'namespace fnv_00c3dbf0 { struct TaskPtr; }', 'struct Q\n{')
         return source
     if path == 'src/bsmain/iomanager.h':

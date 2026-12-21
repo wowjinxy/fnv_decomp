@@ -1487,7 +1487,7 @@ struct GrassShaderRef
 };
 extern bool DAT_011f948b, DAT_011f94a4, DAT_011f948a, DAT_011f9421;
 void __cdecl FUN_00be0c00(const char*, char*);
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../include/BSFormat.h"
 struct TallGrassPrograms
 {
     int unk000;
@@ -1895,11 +1895,11 @@ void TallGrassPrograms::TallGrassShader_LoadShaders()
                 for (int index = 0; index < 24; index++)
                 {
                     FUN_00be0c00(vertex[index].source, sourcePath);
-                    BSsprintf(binaryShaderName, 260, "GRASS2%03i.vso", index);
+                    ::BSsprintf(binaryShaderName, 260, "GRASS2%03i.vso", index);
                     const char* vertexShaderProfile = "vs_2_0";
                     if (DAT_011f94a4 && DAT_011f948a)
                     {
-                        BSsprintf(binaryShaderName, 260, "GRASS23x%03i.vso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS23x%03i.vso", index);
                         vertexShaderProfile = "vs_3_0";
                     }
                     vertexPrograms[index] = FUN_00be0fe0(sourcePath, (GrassMacro*)vertex[index].macros,
@@ -1912,11 +1912,11 @@ void TallGrassPrograms::TallGrassShader_LoadShaders()
             for (int index = 0; index < 24; index++)
             {
                 FUN_00be0c00(vertex[index].source, sourcePath);
-                BSsprintf(binaryShaderName, 260, "GRASS2%03i.vso", index);
+                ::BSsprintf(binaryShaderName, 260, "GRASS2%03i.vso", index);
                 const char* vertexShaderProfile = "vs_2_0";
                 if (DAT_011f94a4 && DAT_011f948a)
                 {
-                    BSsprintf(binaryShaderName, 260, "GRASS23x%03i.vso", index);
+                    ::BSsprintf(binaryShaderName, 260, "GRASS23x%03i.vso", index);
                     vertexShaderProfile = "vs_3_0";
                 }
                 vertexPrograms[index] =
@@ -1942,19 +1942,19 @@ void TallGrassPrograms::TallGrassShader_LoadShaders()
                             reinterpret_cast<GrassShaderDescriptor*>(reinterpret_cast<char*>(pixel) + pixelOffset));
                         macro->name = "TRANSPARENCYMS";
                         macro->value = "";
-                        BSsprintf(binaryShaderName, 260, "GRASS2%03iTMS.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS2%03iTMS.pso", index);
                     }
                     else
-                        BSsprintf(binaryShaderName, 260, "GRASS2%03i.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS2%03i.pso", index);
                     FUN_00be0c00(
                         reinterpret_cast<GrassShaderDescriptor*>(reinterpret_cast<char*>(pixel) + pixelOffset)->source,
                         sourcePath);
                     if (DAT_011f94a4 && DAT_011f948a)
                     {
                         if (DAT_011f9421)
-                            BSsprintf(binaryShaderName, 260, "GRASS23x%03iTMS.pso", index);
+                            ::BSsprintf(binaryShaderName, 260, "GRASS23x%03iTMS.pso", index);
                         else
-                            BSsprintf(binaryShaderName, 260, "GRASS23x%03i.pso", index);
+                            ::BSsprintf(binaryShaderName, 260, "GRASS23x%03i.pso", index);
                         shaderProfile = "ps_3_0";
                     }
                     else
@@ -1976,16 +1976,16 @@ void TallGrassPrograms::TallGrassShader_LoadShaders()
                     macro->name = "TRANSPARENCYMS";
                     macro->value = "";
                     if (DAT_011f94a4 && DAT_011f948a)
-                        BSsprintf(binaryShaderName, 260, "GRASS23x%03iTMS.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS23x%03iTMS.pso", index);
                     else
-                        BSsprintf(binaryShaderName, 260, "GRASS2%03iTMS.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS2%03iTMS.pso", index);
                 }
                 else
                 {
                     if (DAT_011f94a4 && DAT_011f948a)
-                        BSsprintf(binaryShaderName, 260, "GRASS23x%03i.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS23x%03i.pso", index);
                     else
-                        BSsprintf(binaryShaderName, 260, "GRASS2%03i.pso", index);
+                        ::BSsprintf(binaryShaderName, 260, "GRASS2%03i.pso", index);
                 }
                 if (DAT_011f94a4 && DAT_011f948a)
                     shaderProfile = "ps_3_0";

@@ -8904,7 +8904,7 @@ struct LanguageSetting
 extern LanguageSetting DAT_011c3cb4;
 extern SETTING_VALUE DAT_01202800;
 unsigned int __cdecl Setting_DataType_00c33090(const char* name);
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../include/BSFormat.h"
 __forceinline unsigned int MakeIniColor(unsigned int red, unsigned int green, unsigned int blue, unsigned int alpha)
 {
     unsigned int color = red << 24;
@@ -8981,7 +8981,7 @@ bool IniCollection::INISettingCollection_ReadSetting(IniSetting* arSetting)
                 }
                 break;
                 case 5: {
-                    BSsprintf(defaultValue3, 256, "%f", arSetting->GetReal());
+                    ::BSsprintf(defaultValue3, 256, "%f", arSetting->GetReal());
                     count = GetPrivateProfileStringA(key17, section2, defaultValue3, value2, 256, filename);
                     if (count)
                         success3 = FUN_00eca4a6(value2, "%f", &arSetting->value.f) == 1;
@@ -15321,7 +15321,6 @@ namespace fnv_00c44980 {
 extern unsigned int DAT_011af714[];
 extern char DAT_010c1ad4[];
 extern int DAT_010c1af0[];
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
 __forceinline void* operator new[](unsigned int size)
 {
     return g_memoryManager.Allocate(size);
@@ -15398,7 +15397,7 @@ FUN_00c44980::FUN_00c44980()
         {
             threads[i] = new WorkerThread(this);
             char name[260];
-            BSsprintf(name, 260, DAT_010c1ad4, DAT_011af714[i]);
+            ::BSsprintf(name, 260, DAT_010c1ad4, DAT_011af714[i]);
             threads[i]->FUN_00aa6430(0x8000, name, false);
             threads[i]->FUN_00aa6540(name);
             threads[i]->FUN_00aa6550(DAT_011af714[i]);

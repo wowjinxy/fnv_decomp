@@ -2462,7 +2462,7 @@ struct ShaderRequest
     }
 };
 void FUN_00be0c00(const char* path, char* output);
-void BSsprintf(char* dest, unsigned int capacity, const char* source);
+#include "../../include/BSFormat.h"
 // pdb: class ParticleShader, size 0x12c (here 0x84), bases: BSShader, 13 members
 struct ParticleShader
 {
@@ -2514,12 +2514,12 @@ void ParticleShader::LoadShaders()
     char binaryPath[260];
     ShaderRequest vertex("particle\\v\\particle.v.hlsl");
     FUN_00be0c00(vertex.source, sourcePath);
-    BSsprintf(binaryPath, 260, "PARTICLE.vso");
+    ::BSsprintf(binaryPath, 260, "PARTICLE.vso");
     vertexProgram = FUN_00be0fe0(sourcePath, &vertex.options, "vs_2_0", binaryPath);
     const char* profile = NiD3DGPUProgramCache::GetPixelShaderProfile(true);
     ShaderRequest pixel("particle\\p\\particle.p.hlsl");
     FUN_00be0c00(pixel.source, sourcePath);
-    BSsprintf(binaryPath, 260, "PARTICLE.pso");
+    ::BSsprintf(binaryPath, 260, "PARTICLE.pso");
     pixelProgram = FUN_00be1750(sourcePath, &pixel.options, profile, binaryPath);
 }
 
@@ -11985,7 +11985,6 @@ void __cdecl SkyShaderProperty_IsEqual()
 char* __cdecl NiGetViewerString_00a7d4d0(const char*, int);
 char* __cdecl NiGetViewerString_00a7d5a0(const char*, void*);
 unsigned int __cdecl BSUtilities_GetTextureName(void*);
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
 
 struct TexName
 {
@@ -12106,7 +12105,7 @@ void __thiscall FUN_00baeee0_shell::SkyShaderProperty_GetViewerStrings(StrArr* a
 
     if (soType == 3)
     {
-        BSsprintf(buf, 256, "%d %d %d %d", (int)(col60 * 255.0), (int)(col64 * 255.0), (int)(col68 * 255.0),
+        ::BSsprintf(buf, 256, "%d %d %d %d", (int)(col60 * 255.0), (int)(col64 * 255.0), (int)(col68 * 255.0),
                      (int)(col6c * 255.0));
         char* val = NiGetViewerString_00a7d5e0("Blend Color", (unsigned int)buf);
         unsigned int idx = apStrings->m_usSize;
@@ -13792,7 +13791,6 @@ struct Pointer
     }
 };
 void FUN_00be0c00(const char*, char*);
-void BSsprintf(char*, unsigned int, const char*, ...);
 struct Owner
 {
     int unk000;
@@ -14041,7 +14039,7 @@ void Owner::SpeedTreeLeafShader_LoadShaders()
         if (zvertices[i][0])
         {
             FUN_00be0c00(zvertices[i][0], path);
-            BSsprintf(name, 260, DAT_010b914c, i);
+            ::BSsprintf(name, 260, DAT_010b914c, i);
             vertex[i] = FUN_00be0fe0(path, (zvertices[i] + 1), DAT_010a93e4, name);
         }
         else
@@ -14070,10 +14068,10 @@ void Owner::SpeedTreeLeafShader_LoadShaders()
                             }
                             macro[0] = DAT_010b8afc;
                             macro[1] = DAT_01011584;
-                            BSsprintf(name, 260, DAT_010b9138, i);
+                            ::BSsprintf(name, 260, DAT_010b9138, i);
                         }
                         else
-                            BSsprintf(name, 260, DAT_010b9128, i);
+                            ::BSsprintf(name, 260, DAT_010b9128, i);
                         FUN_00be0c00(apixels[i][0], path);
                         pixel[i] = FUN_00be1750(path, macros, profile, name);
                     }
@@ -14089,10 +14087,10 @@ void Owner::SpeedTreeLeafShader_LoadShaders()
                         }
                         macro[0] = DAT_010b8afc;
                         macro[1] = DAT_01011584;
-                        BSsprintf(name, 260, DAT_010b9138, i);
+                        ::BSsprintf(name, 260, DAT_010b9138, i);
                     }
                     else
-                        BSsprintf(name, 260, DAT_010b9128, i);
+                        ::BSsprintf(name, 260, DAT_010b9128, i);
                     FUN_00be0c00(apixels[i][0], path);
                     pixel[i] = FUN_00be1750(path, macros, profile, name);
                 }
@@ -14108,7 +14106,7 @@ void Owner::SpeedTreeLeafShader_LoadShaders()
             if (apixels[i][0])
             {
                 FUN_00be0c00(apixels[i][0], path);
-                BSsprintf(name, 260, DAT_010b9118, i);
+                ::BSsprintf(name, 260, DAT_010b9118, i);
                 pixel[i] = FUN_00be1750(path, (apixels[i] + 1), profile, name);
             }
             else

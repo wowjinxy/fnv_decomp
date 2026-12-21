@@ -1279,7 +1279,7 @@ void Interface_CreateLockPickMenu(TESObjectREFR*, int, int);
 void TESIdleManager_SetUsedItem(ActivateKey*);
 void TESIdleManager_SetUsedItemActivate(int);
 void TESIdleManager_SetUsedItemLevel(int);
-int BSsprintf(char*, unsigned, const char*, ...);
+#include "../../include/BSFormat.h"
 void TESObjectREFR_MoveRefToNewSpace(TESObjectREFR*, void*, void*);
 void BGSOpenCloseForm_HandleActivate(TESObjectREFR*, TESObjectREFR*, void*);
 struct DoorActivation
@@ -1413,7 +1413,7 @@ bool DoorActivation::ActivateDoor(TESObjectREFR* apItemActivated, TESObjectREFR*
                     }
                     BSAudio::QInstance()->GetSoundHandleByEditorID("UILockpickingUnlock", 0x121).Play(false);
                     char message[256];
-                    BSsprintf(message, 255, DAT_011d5110.FUN_00403df0(),
+                    ::BSsprintf(message, 255, DAT_011d5110.FUN_00403df0(),
                                  lockA->key->name.GetFullName());
                     DispatchMessageToSink(message, 0, "Interface\\Icons\\Message Icons\\glow_message_key.dds", 0, 2.0f,
                                           0);

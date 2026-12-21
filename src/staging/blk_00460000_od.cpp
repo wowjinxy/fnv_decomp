@@ -4309,7 +4309,7 @@ extern LoadSaveGame* g_TESSaveLoadGame;
 extern LoadMap* DAT_011c54c8;
 extern unsigned int DAT_011c3f28, DAT_011c3f24, DAT_011c40a8;
 LoadForm* __cdecl TESForm_GetFormByNumericID(unsigned int);
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../include/BSFormat.h"
 struct LoadHandler
 {
     unsigned int unk000;
@@ -4824,7 +4824,7 @@ bool LoadHandler::TESDataHandler_ConstructObjectList(LoadFile* pFile, bool abNoE
         {
             lastPercent3 = _percent;
             char progress2[260];
-            BSsprintf(progress2, 260, "Loading Files %d%% (%s)", lastPercent3, pFile->FUN_00891170());
+            ::BSsprintf(progress2, 260, "Loading Files %d%% (%s)", lastPercent3, pFile->FUN_00891170());
         }
         if (advance4)
             more6 = pFile->NextForm_00472150(true);

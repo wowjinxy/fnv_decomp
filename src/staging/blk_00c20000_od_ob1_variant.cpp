@@ -1,3 +1,4 @@
+#include "../../include/BSFormat.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/NiTListItem.h"
 #include "../../include/NiTPointerListBase.h"
@@ -3553,7 +3554,6 @@ void IOTask::QueuedFile_Cancel(int aePreviousState, RefObj* apTaskOwner)
 }
 
 
-extern int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
 struct QEntry
 {
     unsigned int unk00, unk04, packedSize, packedOffset;
@@ -3609,7 +3609,7 @@ bool QRequest::QueuedFileEntry_GetDescription(char* apDescription, unsigned int 
             QEntry* d = entry;
             c = d->packedOffset & 0x7fffffff;
             const char* e = name;
-            BSsprintf(apDescription, aiBufferSize, "Queued %s %s with file entry offset %i and size %i", apFileEntryTypeDescription, e, c, g);
+            ::BSsprintf(apDescription, static_cast<int>(aiBufferSize), "Queued %s %s with file entry offset %i and size %i", apFileEntryTypeDescription, e, c, g);
         }
         else
         {
@@ -3619,13 +3619,13 @@ bool QRequest::QueuedFileEntry_GetDescription(char* apDescription, unsigned int 
                 QEntry* k = entry;
                 unsigned int l = k->packedSize & 0x3fffffff;
                 QEntry* j = entry;
-                BSsprintf(apDescription, aiBufferSize, "Queued %s with file entry offset %i and size %i", apFileEntryTypeDescription,
+                ::BSsprintf(apDescription, static_cast<int>(aiBufferSize), "Queued %s with file entry offset %i and size %i", apFileEntryTypeDescription,
                              j->packedOffset & 0x7fffffff, l);
             }
             else
             {
                 const char* m = name;
-                BSsprintf(apDescription, aiBufferSize, "Queued %s %s", apFileEntryTypeDescription, m);
+                ::BSsprintf(apDescription, static_cast<int>(aiBufferSize), "Queued %s %s", apFileEntryTypeDescription, m);
             }
         }
         if (tasks)

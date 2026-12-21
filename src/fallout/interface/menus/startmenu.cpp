@@ -6065,7 +6065,7 @@ extern StartMenu* DAT_011daac0;
 void StartMenu_ChooseBack();
 int Tile_AddUserTrait(const char*, int);
 void InitSaveLoadTile(Tile*, BGSSaveLoadFileEntry*);
-int BSsprintf(char*, unsigned, const char*, ...);
+#include "../../../../include/BSFormat.h"
 // @fnv 0x007d3620
 // src: XBOX_RETAIL_PDB 0x007d3620
 // pdb: StartMenu::ConfirmDeleteGm | StartMenu.obj | retail, string-set bridge, high
@@ -6140,7 +6140,7 @@ void StartMenu_ConfirmDeleteGm()
             }
             count--;
             char text_2[64];
-            BSsprintf(text_2, 64, "%s %u/%i %s", g_011d2c4c.FUN_00403df0(), count, 1000, g_011d25d4.FUN_00403df0());
+            ::BSsprintf(text_2, 64, "%s %u/%i %s", g_011d2c4c.FUN_00403df0(), count, 1000, g_011d25d4.FUN_00403df0());
             ((SaveListOps*)&DAT_011daac0->m_kOptionHelper)->CallVirtualZero()->Tile_Set_00a01350(0xfc4, text_2, true);
             ((SaveListOps*)&DAT_011daac0->m_kOptionHelper)->CallVirtualZero()->Tile_SetChangeFlag(8);
         }

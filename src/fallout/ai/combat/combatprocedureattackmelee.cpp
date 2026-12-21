@@ -2787,7 +2787,7 @@ struct MeleeDebugOutput
     virtual void Print(int, int, const char*, ...);
 };
 void* FUN_00ec61c0(void*, int, unsigned);
-int BSsprintf(char*, unsigned, const char*, ...);
+#include "../../../../include/BSFormat.h"
 int FUN_00406d30(char*, unsigned, const char*);
 extern const char DAT_01011584[], DAT_01090e78[], DAT_01090e6c[], DAT_01090e64[], DAT_01090e5c[], DAT_01090e4c[],
     DAT_01090e40[], DAT_01090e30[];
@@ -2825,7 +2825,7 @@ void MeleeDebugProcedure::PrintDebugInfo(MeleeDebugOutput* apDebugText, int aeLo
     switch (moveState)
     {
     case 2:
-        BSsprintf(description, 100, DAT_01090e4c,
+        ::BSsprintf(description, 100, DAT_01090e4c,
                      sMovementFlags & 1   ? DAT_01090e78
                      : sMovementFlags & 2 ? DAT_01090e6c
                      : sMovementFlags & 4 ? DAT_01090e64
@@ -2834,7 +2834,7 @@ void MeleeDebugProcedure::PrintDebugInfo(MeleeDebugOutput* apDebugText, int aeLo
                      moveTimer.FUN_00435e00(), moveTimer.CombatTimer_GetTargetTime());
         break;
     case 1:
-        BSsprintf(description, 100, DAT_01090e40, moveTimer.FUN_00435e00(), moveTimer.CombatTimer_GetTargetTime());
+        ::BSsprintf(description, 100, DAT_01090e40, moveTimer.FUN_00435e00(), moveTimer.CombatTimer_GetTargetTime());
         break;
     default:
         description[0] = 0;
@@ -2855,7 +2855,7 @@ void MeleeDebugProcedure::PrintDebugInfo(MeleeDebugOutput* apDebugText, int aeLo
                                     : DAT_01011584);
         break;
     case 2:
-        BSsprintf(description, 100, DAT_01090e40, attackTimer.FUN_00435e00(), attackTimer.CombatTimer_GetTargetTime());
+        ::BSsprintf(description, 100, DAT_01090e40, attackTimer.FUN_00435e00(), attackTimer.CombatTimer_GetTargetTime());
         break;
     default:
         description[0] = 0;

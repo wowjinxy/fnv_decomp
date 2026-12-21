@@ -1436,7 +1436,7 @@ extern const float DAT_010162c0;
 extern const double DAT_010704f0, DAT_010704e8;
 extern const char DAT_01070c58[], DAT_01049638[], DAT_01025cc4[], DAT_01070c38[], DAT_01070be0[], DAT_01070bc0[],
     DAT_01012058[], DAT_01070ba8[];
-int BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../../../include/BSFormat.h"
 void DispatchMessageToSink(const char*, int, const char*, int, float, int);
 void Warning_005b5e40(const char*);
 float __stdcall FUN_00a01530(int);
@@ -2490,10 +2490,10 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         if (payout > 0)
         {
             if (luckyWin)
-                BSsprintf(buf, 260, DAT_01070d0c, DAT_011d3a98.FUN_00403df0(), payout, DAT_011d5050.FUN_00403df0(),
+                ::BSsprintf(buf, 260, DAT_01070d0c, DAT_011d3a98.FUN_00403df0(), payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
             else
-                BSsprintf(buf, 260, DAT_01070d0c, DAT_011d2ff4.FUN_00403df0(), payout, DAT_011d5050.FUN_00403df0(),
+                ::BSsprintf(buf, 260, DAT_01070d0c, DAT_011d2ff4.FUN_00403df0(), payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
             (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070cf8, 0x121).Play(false);
             ((BlackjackUpdate*)DAT_011d9050)->message->SetTraitFloat(0xfc4, 1.0f);
@@ -2503,10 +2503,10 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         else if (payout < 0)
         {
             if (luckyLose)
-                BSsprintf(buf, 260, DAT_01070d0c, DAT_011d25e0.FUN_00403df0(), -payout, DAT_011d5050.FUN_00403df0(),
+                ::BSsprintf(buf, 260, DAT_01070d0c, DAT_011d25e0.FUN_00403df0(), -payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
             else
-                BSsprintf(buf, 260, DAT_01070d0c, DAT_011d3474.FUN_00403df0(), -payout, DAT_011d5050.FUN_00403df0(),
+                ::BSsprintf(buf, 260, DAT_01070d0c, DAT_011d3474.FUN_00403df0(), -payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
             (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070ce4, 0x121).Play(false);
             ((BlackjackUpdate*)DAT_011d9050)->message->SetTraitFloat(0xfc4, 1.0f);
@@ -2515,7 +2515,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         }
         else
         {
-            BSsprintf(buf, 260, DAT_01019f08, DAT_011d3f88.FUN_00403df0());
+            ::BSsprintf(buf, 260, DAT_01019f08, DAT_011d3f88.FUN_00403df0());
             ((BlackjackUpdate*)DAT_011d9050)->message->SetTraitFloat(0xfc4, 1.0f);
             ((BlackjackUpdate*)DAT_011d9050)->message->Tile_Set_00a01350(0xfc4, buf, true);
             ((BlackjackUpdate*)DAT_011d9050)->message->FUN_00700320(0xfa3, 1);
@@ -2558,7 +2558,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         if (balance < DAT_0119fe40)
         {
             char warning[260];
-            BSsprintf(warning, 260, DAT_011d2424.FUN_00403df0());
+            ::BSsprintf(warning, 260, DAT_011d2424.FUN_00403df0());
             DispatchMessageToSink(warning, 0, DAT_01049638, 0, DAT_010162c0, 0);
             (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01025cc4, 0x121).Play(false);
             BlackJackMenu_Close();

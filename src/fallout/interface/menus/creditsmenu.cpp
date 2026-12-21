@@ -638,7 +638,7 @@ struct CreditTextureSource
 extern char DAT_011a9598;
 extern char DAT_011a9b7c;
 void* __cdecl _NiMalloc_00aa1070(unsigned int auiSize);
-int __cdecl BSsprintf(char* apBuffer, unsigned int auiSize, const char* apFormat, ...);
+#include "../../../../include/BSFormat.h"
 CreditTexture* __cdecl FUN_00a5fd70(const CreditFixedString& arName, void* apPrefs, bool abLoadDirectly, int aiFlags);
 void __cdecl FUN_00b57e30(CreditNode* apObject, int abFaceGenModel, bool abSkipPreCache);
 
@@ -688,7 +688,7 @@ CreditNode* CreditsMenu::CreateImage(CreditTextureSource* apImageFilename, int a
 
     CreditFixedString kNameNew;
     char acPathCur[260];
-    BSsprintf(acPathCur, 260, "Textures\\Interface\\Credits\\%s", apImageFilename->Modelloader_GetReferencedThis());
+    ::BSsprintf(acPathCur, 260, "Textures\\Interface\\Credits\\%s", apImageFilename->Modelloader_GetReferencedThis());
     pShapeCur->AssignFixedString(CreditFixedString(acPathCur));
     CreditTexture* pTextureOld = FUN_00a5fd70(CreditFixedString(acPathCur), &DAT_011a9598, true, 0);
 

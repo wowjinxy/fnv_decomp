@@ -701,7 +701,7 @@ bool MeshBounds::ContainsPoint(const NiPoint3* pkPoint)
 
 extern const char DAT_0106cdec[];
 extern const char DAT_0106cdd8[];
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../../include/BSFormat.h"
 int __cdecl FUN_00406d50(char*, unsigned int, const char*);
 int __cdecl BSstrcmp(const char*, const char*);
 
@@ -725,7 +725,7 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
     {
         if (!pWorldSpace)
         {
-            BSsprintf(apBuffer, aiMaxSize, "Cell %s, %.2f %.2f %.2f", pCell ? pCell->GetName() : "NONE", Location.x,
+            ::BSsprintf(apBuffer, aiMaxSize, "Cell %s, %.2f %.2f %.2f", pCell ? pCell->GetName() : "NONE", Location.x,
                          Location.y, Location.z);
         }
         else
@@ -734,10 +734,10 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
             int y8 = (int)Location.y >> 12;
             TESForm* found8 = pWorldSpace->GetCellFromWorldCoord(Location);
             if (found8)
-                BSsprintf(apBuffer, aiMaxSize, "Cell %s[%d,%d] %s,  %.2f %.2f %.2f", pWorldSpace->GetName(), cellX2, y8,
+                ::BSsprintf(apBuffer, aiMaxSize, "Cell %s[%d,%d] %s,  %.2f %.2f %.2f", pWorldSpace->GetName(), cellX2, y8,
                              found8->GetName(), Location.x, Location.y, Location.z);
             else
-                BSsprintf(apBuffer, aiMaxSize, "Cell %s[%d,%d], %.2f %.2f %.2f", pWorldSpace->GetName(), cellX2, y8,
+                ::BSsprintf(apBuffer, aiMaxSize, "Cell %s[%d,%d], %.2f %.2f %.2f", pWorldSpace->GetName(), cellX2, y8,
                              Location.x, Location.y, Location.z);
         }
     }
@@ -747,20 +747,20 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
         if (pNavMesh)
         {
             if (usTriangle != 65535)
-                BSsprintf(apBuffer, aiMaxSize, DAT_0106cdec, meshName2, usTriangle, Location.x, Location.y, Location.z);
+                ::BSsprintf(apBuffer, aiMaxSize, DAT_0106cdec, meshName2, usTriangle, Location.x, Location.y, Location.z);
             else
-                BSsprintf(apBuffer, aiMaxSize, DAT_0106cdd8, meshName2, Location.x, Location.y, Location.z);
+                ::BSsprintf(apBuffer, aiMaxSize, DAT_0106cdd8, meshName2, Location.x, Location.y, Location.z);
         }
         else
         {
             char list7[256];
-            BSsprintf(list7, aiMaxSize, "[");
+            ::BSsprintf(list7, aiMaxSize, "[");
             {
                 unsigned int i3;
                 for (i3 = 0; i3 < ((DebugMeshes*)pNavMeshes)->FUN_0044ddc0(); i3++)
                 {
                     char entry2[64];
-                    BSsprintf(entry2, 64, "%08x", ((DebugMeshes*)pNavMeshes)->BSSimpleArray_NiAVObject_1024_GetAt(i3)->GetNavMeshID());
+                    ::BSsprintf(entry2, 64, "%08x", ((DebugMeshes*)pNavMeshes)->BSSimpleArray_NiAVObject_1024_GetAt(i3)->GetNavMeshID());
                     FUN_00406d50(list7, 256, entry2);
                     if (i3 < ((DebugMeshes*)pNavMeshes)->FUN_0044ddc0() - 1)
                         FUN_00406d50(list7, 256, ", ");
@@ -770,7 +770,7 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
                 TESForm* listCell3 = GetNavMeshParentSpace(((DebugMeshes*)pNavMeshes)->BSSimpleArray_NiAVObject_1024_GetAt(0));
                 if (!listWorld4)
                 {
-                    BSsprintf(apBuffer, aiMaxSize, "%s Cell %s, %.2f %.2f %.2f", list7, listCell3->GetName(),
+                    ::BSsprintf(apBuffer, aiMaxSize, "%s Cell %s, %.2f %.2f %.2f", list7, listCell3->GetName(),
                                  Location.x, Location.y, Location.z);
                 }
                 else
@@ -778,11 +778,11 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
                     int gx = (int)Location.x >> 12;
                     int gy2 = (int)Location.y >> 12;
                     if (listCell3 && BSstrcmp(listCell3->GetName(), ""))
-                        BSsprintf(apBuffer, aiMaxSize, "%s Cell %s[%d, %d](%s), %.2f %.2f %.2f", list7,
+                        ::BSsprintf(apBuffer, aiMaxSize, "%s Cell %s[%d, %d](%s), %.2f %.2f %.2f", list7,
                                      listWorld4->GetName(), gx, gy2, listCell3->GetName(), Location.x, Location.y,
                                      Location.z);
                     else
-                        BSsprintf(apBuffer, aiMaxSize, "%s Cell %s[%d, %d], %.2f %.2f %.2f", list7,
+                        ::BSsprintf(apBuffer, aiMaxSize, "%s Cell %s[%d, %d], %.2f %.2f %.2f", list7,
                                      listWorld4->GetName(), gx, gy2, Location.x, Location.y, Location.z);
                 }
             }

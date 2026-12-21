@@ -353,7 +353,7 @@ int __cdecl ret_1012();
 Menu* __cdecl Tile_GetMenuByClass(int m_uiSoundID);
 void __cdecl Warning_005b5e40(const char* pcFormat, ...);
 int __cdecl FUN_00406d30(char* pcDest, unsigned int uiSize, const char* pcSrc);
-int __cdecl BSsprintf(char* pcDest, unsigned int uiSize, const char* pcFormat, ...);
+#include "../../../../include/BSFormat.h"
 extern "C" int __cdecl toupper(int c);
 
 struct SwSoundHandle
@@ -415,11 +415,11 @@ Tile* __cdecl SleepWaitMenu_Create(bool abSleep)
         else
             FUN_00406d30(acVerb, 0x104, g_s_011d23ac.FUN_00403df0());
         char acText[0x104];
-        BSsprintf(acText, 0x104, s_szTitleFormat, g_s_011d2910.FUN_00403df0(), acVerb);
+        ::BSsprintf(acText, 0x104, s_szTitleFormat, g_s_011d2910.FUN_00403df0(), acVerb);
         g_pkSleepWaitMenu_011da920->m_pTiles[SleepWaitMenu::TI_HOW_MANY_TEXT]->Tile_Set_00a01350(0xfc4, acText, true);
         acVerb[0] = toupper(acVerb[0]);
         g_pkSleepWaitMenu_011da920->m_pTiles[SleepWaitMenu::TI_WAIT_BUTTON]->Tile_Set_00a01350(0xfc4, acVerb, true);
-        BSsprintf(acText, 0x104, s_szHourFormat, g_s_011d448c.FUN_00403df0());
+        ::BSsprintf(acText, 0x104, s_szHourFormat, g_s_011d448c.FUN_00403df0());
         g_pkSleepWaitMenu_011da920->m_pTiles[SleepWaitMenu::TI_HOURS_TEXT]->Tile_Set_00a01350(0xfc4, acText, true);
         g_pkSleepWaitMenu_011da920->SleepWaitMenu_SetTimeText();
         g_pkSleepWaitMenu_011da920->m_pTiles[SleepWaitMenu::TI_CANCEL_BUTTON]->Tile_Set_00a01350(0xfc4, g_s_011d29f4.FUN_00403df0(), true);

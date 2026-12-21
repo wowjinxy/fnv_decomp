@@ -2957,7 +2957,7 @@ extern const double DAT_010704f0, DAT_010704e8;
 extern const char DAT_01070c58[], DAT_01049638[], DAT_01025cc4[], DAT_01070c38[], DAT_01070be0[], DAT_01070bc0[],
     DAT_01012058[], DAT_01070ba8[];
 Menu* Tile_GetMenuByClass(int);
-int BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../../../include/BSFormat.h"
 void DispatchMessageToSink(const char*, int, const char*, int, float, int);
 void Warning_005b5e40(const char*);
 float __stdcall FUN_00a01530(int);
@@ -3004,7 +3004,7 @@ Tile* BlackJackMenu_Create(SetMgr* casino, int minimum, int maximum, int require
     if (((Player129*)DAT_011dea3c)->IsCasinoAntiCheat())
     {
         char message[260];
-        BSsprintf(message, 260, DAT_01070c58, DAT_011d451c.FUN_00403df0(),
+        ::BSsprintf(message, 260, DAT_01070c58, DAT_011d451c.FUN_00403df0(),
                      ((Player129*)DAT_011dea3c)->GetAntiCheatTimeRemaining());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
         BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
@@ -3013,7 +3013,7 @@ Tile* BlackJackMenu_Create(SetMgr* casino, int minimum, int maximum, int require
     if (DAT_011d9054->amount >= ((Casino129*)DAT_011d9058)->TESCasino_GetData()->limit)
     {
         char message[260];
-        BSsprintf(message, 260, DAT_011d3abc.FUN_00403df0());
+        ::BSsprintf(message, 260, DAT_011d3abc.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
         BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
         return 0;
@@ -3021,7 +3021,7 @@ Tile* BlackJackMenu_Create(SetMgr* casino, int minimum, int maximum, int require
     if (DAT_011dea3c->FUN_00575610((int)DAT_011d9058->TESCasino_GetChipType()) < DAT_0119fe40)
     {
         char message[260];
-        BSsprintf(message, 260, DAT_011d2424.FUN_00403df0());
+        ::BSsprintf(message, 260, DAT_011d2424.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
         BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
         return 0;
@@ -3029,7 +3029,7 @@ Tile* BlackJackMenu_Create(SetMgr* casino, int minimum, int maximum, int require
     if (DAT_011d9054->amount < required && required != 0)
     {
         char message[260];
-        BSsprintf(message, 260, DAT_011d3594.FUN_00403df0());
+        ::BSsprintf(message, 260, DAT_011d3594.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
         BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
         return 0;
@@ -3060,10 +3060,10 @@ Tile* BlackJackMenu_Create(SetMgr* casino, int minimum, int maximum, int require
             ->tile38->FUN_00700320((int)DAT_011d9048, DAT_011dea3c->FUN_00575610((int)DAT_011d9058->TESCasino_GetChipType()));
         char label[64];
         if (BSstrlen(((Casino129*)DAT_011d9058)->name.TESModel_GetModel()))
-            BSsprintf(label, 64, DAT_01012058, ((Casino129*)DAT_011d9058)->name.TESModel_GetModel(),
+            ::BSsprintf(label, 64, DAT_01012058, ((Casino129*)DAT_011d9058)->name.TESModel_GetModel(),
                          DAT_011d3e08.FUN_00403df0());
         else
-            BSsprintf(label, 64, DAT_01012058, ((Casino129*)DAT_011d9058)->GetName(), DAT_011d3e08.FUN_00403df0());
+            ::BSsprintf(label, 64, DAT_01012058, ((Casino129*)DAT_011d9058)->GetName(), DAT_011d3e08.FUN_00403df0());
         ((BlackJackMenu*)DAT_011d9050)->message->Tile_Set_00a01350((int)DAT_011d9044, label, true);
         ((BlackJackMenu*)DAT_011d9050)->message->SetTraitFloat((int)DAT_011d9048, 1.0f);
         ((BlackJackMenu*)DAT_011d9050)->message->FUN_00700320((int)DAT_011d9048, DAT_011d9054->amount);

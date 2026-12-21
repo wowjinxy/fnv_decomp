@@ -4039,7 +4039,7 @@ bool NPCCompare::IsDifferentFrom(TESForm* apCompare)
 
 extern const char str_0104a714[], str_0104a704[], str_0104a6cc[], str_0104a694[], str_0104a660[];
 int __cdecl FUN_004564f0(const char*, const char*, unsigned int);
-int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
+#include "../../include/BSFormat.h"
 struct FileName
 {
     const char* FUN_00891170();
@@ -4083,18 +4083,18 @@ bool Target::TESNPC_GetHeadPartModTextureFileName(const char* aePart, char* apFi
     {
         if (FUN_005f0cc0() == 1)
         {
-            BSsprintf(apFileName, aiSize, str_0104a6cc, !master ? file->FUN_00891170() : str_0104a704, raceID6, npcID,
+            ::BSsprintf(apFileName, static_cast<int>(aiSize), str_0104a6cc, !master ? file->FUN_00891170() : str_0104a704, raceID6, npcID,
                          aePart);
         }
         else
         {
-            BSsprintf(apFileName, aiSize, str_0104a694, !master ? file->FUN_00891170() : str_0104a704, raceID6, npcID,
+            ::BSsprintf(apFileName, static_cast<int>(aiSize), str_0104a694, !master ? file->FUN_00891170() : str_0104a704, raceID6, npcID,
                          aePart);
         }
     }
     else
     {
-        BSsprintf(apFileName, aiSize, str_0104a660, !master ? file->FUN_00891170() : str_0104a704, npcID, aePart);
+        ::BSsprintf(apFileName, static_cast<int>(aiSize), str_0104a660, !master ? file->FUN_00891170() : str_0104a704, npcID, aePart);
     }
     return true;
 }

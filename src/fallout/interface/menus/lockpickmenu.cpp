@@ -1054,7 +1054,7 @@ LKSelection* Tile_GetMenuByClass(int m_uiSoundID);
 int FUN_00430b40(int iValue);
 int BSMAX_00647b70(int iValue, int iMin);
 int MinInt(int iValue, int iMax);
-int BSsprintf(char* pcBuffer, unsigned int uiSize, const char* pcFormat, ...);
+#include "../../../../include/BSFormat.h"
 int FUN_00406d50(char* pcBuffer, unsigned int uiSize, const char* pcText);
 void Warning_005b5e40(const char* pcMessage);
 int Tile_TextToTrait(const char* pcTrait);
@@ -1077,7 +1077,7 @@ Tile* LockPickMenu_Create(LockRef* apTarget, int aiLockLevel, bool abDebugMode)
     iLockLevelNum = MinInt(BSMAX_00647b70(iLockLevelNum, 0), 4);
     if (apTarget && g_player_011dea3c->kAVOwner.GetActorValueAsInteger(0x24) < g_aiLockLevels_011da28c[iLockLevelNum])
     {
-        BSsprintf(acMessageVal, 0x104, DAT_011d1efc.FUN_00403df0(), g_aiLockLevels_011da28c[iLockLevelNum]);
+        ::BSsprintf(acMessageVal, 0x104, DAT_011d1efc.FUN_00403df0(), g_aiLockLevels_011da28c[iLockLevelNum]);
         DispatchMessageToSink(acMessageVal, 0, "Interface\\Icons\\Message Icons\\glow_message_padlock.dds", 0, 2.0f, 0);
         (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))("UIPopUpMessageGeneral", 0x121).Play(false);
         return 0;
@@ -1099,9 +1099,9 @@ Tile* LockPickMenu_Create(LockRef* apTarget, int aiLockLevel, bool abDebugMode)
         DAT_011da204->m_6c = reinterpret_cast<TESObjectREFR*>(apTarget);
         DAT_011da204->m_70 = iLockLevelNum;
         DAT_011da204->FUN_00726070()->FUN_00700320(Tile_TextToTrait("_DebugMode"), abDebugMode);
-        BSsprintf(acLabel, 0x40, "%d", DAT_011da204->m_74);
+        ::BSsprintf(acLabel, 0x40, "%d", DAT_011da204->m_74);
         DAT_011da204->m_pkSkillTile->Tile_Set_00a01350(DAT_011da1f8, acLabel, 1);
-        BSsprintf(acLabel, 0x40, "%s [%d", DAT_011d345c.FUN_00403df0(),
+        ::BSsprintf(acLabel, 0x40, "%s [%d", DAT_011d345c.FUN_00403df0(),
                      GamePlayFormulas_GetForceLockChance(g_player_011dea3c->kAVOwner.GetActorValueAsInteger(0x24),
                                   g_aiLockLevels_011da28c[DAT_011da204->m_70]));
         FUN_00406d50(acLabel, 0x40, "%]");

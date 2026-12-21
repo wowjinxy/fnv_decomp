@@ -1503,7 +1503,7 @@ static_assert(sizeof(AtlasGeometry) == 0xd4, "Font::MakeIconsTriShape allocation
 #endif
 void* _NiMalloc_00aa1070(unsigned);
 void FUN_00ec8d5f(char*,unsigned,const char*,unsigned);
-int BSsprintf(char*,unsigned,const char*,...);
+#include "../../include/BSFormat.h"
 extern char sheetGeometryName[];
 void Interface_AttachDefaultAlphaProperty(AtlasGeometry*);
 inline void CopyAtlasPath(char* dest,const char* source,unsigned limit) { FUN_00ec8d5f(dest,limit+1,source,limit); }
@@ -1535,7 +1535,7 @@ PageMeshes::Shape* Font::MakeIconsTriShape() {
  char sourceName7[260];
  CopyAtlasPath(sourceName7,((FontAtlasAccess*)this)->GetTextureResourceName(),259);
  char texturePath[260];
- BSsprintf(texturePath,260,"Data\\Textures\\%s",sourceName7);
+ ::BSsprintf(texturePath,260,"Data\\Textures\\%s",sourceName7);
  shader3->SetTileTexture(NiSourceTexture::Create(
      NiFixedString(static_cast<const char*>(texturePath)), DAT_011a9598, true, false));
  reinterpret_cast<::NiAVObject*>(geometry_)->UpdateProperties();
@@ -3569,7 +3569,6 @@ extern "C" void* __cdecl FUN_00ec61c0(void*,int,unsigned int);
 extern "C" void* __cdecl FUN_00ec7230(void*,const void*,unsigned int);
 bool __cdecl Interface_FindTextReplacementString(const char*,char*,unsigned int,bool);
 bool __cdecl Interface_TestConstantForGameSettings(const char*,char*);
-void __cdecl BSsprintf(char*,unsigned int,const char*,...);
 void __cdecl NormalizeSmartQuotes(unsigned char*);
 extern char DAT_010950a8[];
 struct Memory {
@@ -3703,7 +3702,7 @@ void Font::PrepText(const char* apOrigString,TextLayout::Layout* axData) {
      if(iFontNum==7) {
       char originalPath[260];
       TextLayout::FUN_00ec65a6(originalPath,260,pathSlot13);
-      TextLayout::BSsprintf(pathSlot13,260,TextLayout::DAT_010950a8,originalPath);
+      ::BSsprintf(pathSlot13,260,TextLayout::DAT_010950a8,originalPath);
      }
      AddTextIcon(pathSlot13);
      replacementSlot0[slashSlot0]=1;replacementSlot0[slashSlot0+1]=0;
