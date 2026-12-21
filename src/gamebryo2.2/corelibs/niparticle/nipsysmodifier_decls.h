@@ -10,8 +10,6 @@
 #include "../../../../include/NiStream.h"
 #include "../../../../include/NiTStringPointerMap.h"
 
-extern NiFixedString EmptyFS;
-
 class CloningProcess
 {
   public:

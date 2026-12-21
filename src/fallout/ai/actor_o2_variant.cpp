@@ -10,6 +10,7 @@
 #include "../../../include/MemoryManager.h"
 #include "../../../include/Creature.h"
 #include "../../../include/Mat3.h"
+#include "../../../include/NiGlobalStringTable.h"
 #include "../../../include/NiNode.h"
 #include "../../../include/bhkForceController.h"
 #include "../../../include/NiTransform.h"
@@ -296,19 +297,18 @@ void FUN_00c6ffc0_Class::bhkCharacterController_RemoveCollisionDebug()
     *(unsigned int*)((char*)this + 0x414) &= 0xffff7fff;
 }
 
-extern char* EmptyFS;
 struct FixedStr
 {
     char* h;
     FixedStr(const FixedStr& o)
     {
-        if (o.h != EmptyFS)
+        if (o.h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long volatile*)(o.h - 8));
         h = o.h;
     }
     ~FixedStr()
     {
-        if (h != EmptyFS)
+        if (h != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(h - 8));
     }
     bool Equals(const char*) const;
@@ -2652,10 +2652,9 @@ inline bhkRagdollController::RefPtr::~RefPtr()
             p->vf1();
     }
 }
-extern int DAT_0109b220;
 inline bhkRagdollController::FixedStr9::~FixedStr9()
 {
-    if (m_h != (char*)DAT_0109b220)
+    if (m_h != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((long volatile*)(m_h - 8));
 }
 inline bhkRagdollController::PolyArr::~PolyArr()

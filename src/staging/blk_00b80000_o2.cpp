@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 #include "../../include/NiMathTolerance.h"
@@ -14480,7 +14481,6 @@ struct B9Light
         attenuation = a;
         ++revision;
     }
-    B9Bounds* FUN_00a5bdd0(int);
 };
 
 struct B9Manager
@@ -14548,7 +14548,6 @@ static inline B9Manager* B9Mgr()
 {
     return reinterpret_cast<B9Manager*>(::DAT_011f91c8[0]);
 }
-extern int DAT_012031e4;
 extern B9Point3 DAT_011f426c;
 extern NiColor DAT_011f4998;
 extern float DAT_011ffea0[];
@@ -14651,7 +14650,8 @@ static float WeightUpperBound(float limit, float x)
 // @fnv 0x00b9d150
 void B9D150::UpdateOutputLight(BSShaderLightingProperty* lights, B9Point3 position)
 {
-    B9Bounds* bounds = object->FUN_00a5bdd0(DAT_012031e4);
+    B9Bounds* bounds = reinterpret_cast<B9Bounds*>(
+        reinterpret_cast<::NiAVObject*>(object)->GetExtraData(*BSExtraDataTags::bound));
     position = object->worldPosition;
     if (bounds)
     {

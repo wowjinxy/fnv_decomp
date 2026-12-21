@@ -6,7 +6,7 @@ def port_vertex_buffers(source, path):
     if path == 'src/staging/blk_00e80000_o2.cpp':
         # Discard only the x86 constructor shell and its private map specializations.
         start = source.index('struct ComStub {\n')
-        stop = source.index('extern "C" char* DAT_0109b220;', start)
+        stop = source.index('extern "C" void (__stdcall* DAT_00fdf1c0)(void*);', start)
         # Use NiStream's struct tag before this unit declares the NiObjectNET vtable.
         return '#include "../../include/NiStream.h"\n' + source[:start] + source[stop:]
     if path == 'src/staging/blk_00e80000_o2_rtm_variant.cpp':

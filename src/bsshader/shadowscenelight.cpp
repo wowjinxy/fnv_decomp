@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/BSShaderLevels.h"
 // bsshader/shadowscenelight.cpp: ShadowSceneLight and shared rendering helpers (22 functions)
@@ -1013,7 +1014,6 @@ extern double DAT_01082cb0, DAT_01031148, DAT_010b7ea0;
 extern double DAT_01016ff0, DAT_0106c948, DAT_01020758;
 extern double DAT_0106b178, DAT_01018a90;
 extern float DAT_01032adc;
-extern const void* DAT_012031e4;
 extern ShadowEvents DAT_01200088;
 inline float ShadowNegate(float f)
 {
@@ -1101,7 +1101,7 @@ void ShadowSceneCameraUpdate::UpdateShadow(void* unused, unsigned char* renderFl
         frustum.Init(false);
         frustum.m_bOrthographic = true;
         ShadowExtraData* pExtraData =
-            reinterpret_cast<ShadowExtraData*>(spShadowScene.m_pObject->FUN_00a5bdd0(*reinterpret_cast<const NiFixedString*>(DAT_012031e4)));
+            reinterpret_cast<ShadowExtraData*>(spShadowScene.m_pObject->FUN_00a5bdd0(*BSExtraDataTags::bound));
         float radius;
         {
             NiAVObject* __restrict scene = spShadowScene.m_pObject;
@@ -1154,7 +1154,7 @@ void ShadowSceneCameraUpdate::UpdateShadow(void* unused, unsigned char* renderFl
             GetShadowCamera()->NiAVObject::Update(reinterpret_cast<NiUpdateData&>(a));
             memcpy(&b, &spShadowScene.m_pObject->m_kWorld.m_Translate,
                    sizeof(b));
-            pExtraData = reinterpret_cast<ShadowExtraData*>(spShadowScene.m_pObject->FUN_00a5bdd0(*reinterpret_cast<const NiFixedString*>(DAT_012031e4)));
+            pExtraData = reinterpret_cast<ShadowExtraData*>(spShadowScene.m_pObject->FUN_00a5bdd0(*BSExtraDataTags::bound));
             NiAVObject* __restrict scaleSource = spShadowScene.m_pObject;
             float scale = static_cast<const volatile float&>(scaleSource->m_kWorld.m_fScale);
             b += pExtraData->offset.ApplyScaled(scale);

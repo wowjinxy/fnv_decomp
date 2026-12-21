@@ -1,3 +1,5 @@
+#include "../../include/BSExtraDataTags.h"
+#include "../../include/NiFixedString.h"
 
 // src/staging/blk_00c60000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -192,14 +194,13 @@ char FUN_00c614e0_Class::BSWArray_IsEqual(int apObject)
     return result;
 }
 
-extern NiFixedString* DAT_012043a0;
 
 // @fnv 0x00c61610
 // src: COMMUNITY 0x00c61610
 // pdb: BSWArray::Init | BSWArray.obj | debug, object-file gap fill, medium
 void NiAVObject::BSWArray_SetName()
 {
-    SetName(*DAT_012043a0);
+    SetName(*BSExtraDataTags::bsw);
 }
 
 extern "C" void* g_012043a4;
@@ -2427,97 +2428,21 @@ void Base00c319e0::vf18()
 Mod600::~Mod600()
 {}
 
-struct SpawnHeap_cls
-{
-    void __thiscall MemoryManager_Deallocate(void* apMem);
-};
-
-extern "C" void* DAT_0109b220;
-extern "C" char DAT_011f6238;
-extern "C" void(__stdcall* DAT_00fdf1c4)(void*);
-extern NiFixedString* DAT_012043a0;
-
-// If DAT_012043a0 is set, calls DAT_00fdf1c4 on its header unless it holds DAT_0109b220, frees it via FUN_00aa4060, then sets DAT_012043a0 to 0.
 // @fnv 0x00c61760
-// src: GUESS 0x00c61760 (confidence: low)
-// pdb: BSWArray::KillSDM | BSWArray.obj | debug, object-file run extension, low
+// BSWArray::KillSDM
 void Object_UpdateFields_00c61760()
 {
-    NiFixedString* tmp = DAT_012043a0;
-    NiFixedString* p = tmp;
-    NiFixedString* result;
-    unsigned int hdr;
-
-    if (p != 0)
-    {
-        if (*(void**)p == DAT_0109b220)
-        {
-        }
-        else
-        {
-            hdr = *(unsigned int*)p - 8;
-            DAT_00fdf1c4((void*)hdr);
-        }
-
-        if ((1, 1) & 1)
-        {
-            reinterpret_cast<SpawnHeap_cls*>(&DAT_011f6238)->MemoryManager_Deallocate(p);
-        }
-
-        result = p;
-    }
-    else
-    {
-        result = 0;
-    }
-
-    DAT_012043a0 = 0;
+    delete BSExtraDataTags::bsw;
+    BSExtraDataTags::bsw = nullptr;
 }
 
-extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
-
-namespace fnv_00c61990 {
-extern "C" void* DAT_012043ac;
-extern "C" int DAT_0109b220;
-
-struct S61990Obj
-{
-    int vt;
-};
-
-// Takes the global at DAT_012043ac, decrements the count at vt-8 unless vt equals DAT_0109b220, deallocates the object, and clears the global.
 // @fnv 0x00c61990
-// src: GUESS 0x00c61990 (confidence: medium)
-// pdb: PArrayPoint::KillSDM | BSPSysArrayEmitter.obj | debug, object-file gap fill, medium
+// PArrayPoint::KillSDM
 void __cdecl Runtime_ReleaseReference_00c61990()
 {
-    S61990Obj* ptr = (S61990Obj*)DAT_012043ac;
-    S61990Obj* mgr = ptr;
-    S61990Obj* beta;
-    volatile long* temp;
-    if (mgr != 0)
-    {
-        if (mgr->vt == DAT_0109b220)
-        {
-        }
-        else
-        {
-            temp = (volatile long*)(mgr->vt - 8);
-            InterlockedDecrement(temp);
-        }
-        if ((1, 1) & 1)
-        {
-            g_memoryManager.Deallocate(mgr);
-        }
-        beta = mgr;
-    }
-    else
-    {
-        beta = 0;
-    }
-    DAT_012043ac = 0;
+    delete BSExtraDataTags::arrayPoint;
+    BSExtraDataTags::arrayPoint = nullptr;
 }
-}  // namespace fnv_00c61990
 
 struct Pt3c64640
 {

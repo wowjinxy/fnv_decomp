@@ -8550,7 +8550,6 @@ FUN_00e8d0e0* FUN_00e8d0e0::NiXenonVertexBufferManager_ctor(ComStub* pkD3DDevice
     return this;
 }
 
-extern "C" char* DAT_0109b220;
 extern "C" void (__stdcall* DAT_00fdf1c0)(void*);
 extern "C" void (__stdcall* DAT_00fdf1c4)(void*);
 
@@ -8579,10 +8578,10 @@ void FUN_00e8e330_cls::NiTSet_NiFixedString_NiTNewInterface_NiFixedString_Add(ch
     m_08 = idx + 1;
     char* v = *element;
     if (*slot != v) {
-        if (v != DAT_0109b220) {
+        if (v != ::NiGlobalStringTable::ms_pcEmptyString) {
             DAT_00fdf1c0(v - 8);
         }
-        if (*slot != DAT_0109b220) {
+        if (*slot != ::NiGlobalStringTable::ms_pcEmptyString) {
             DAT_00fdf1c4(*slot - 8);
         }
         *slot = v;
@@ -9295,17 +9294,15 @@ void NiD3DTextureStageGroup_ShutdownPools()
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* plValue);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile* plValue);
 
-extern char* DAT_0109b220;
-
 struct StringTable {
     static void IncRefCount(char* pcHandle)
     {
-        if (pcHandle != DAT_0109b220)
+        if (pcHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((long volatile*)(pcHandle - 8));
     }
     static void DecRefCount(char* pcHandle)
     {
-        if (pcHandle != DAT_0109b220)
+        if (pcHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long volatile*)(pcHandle - 8));
     }
 };

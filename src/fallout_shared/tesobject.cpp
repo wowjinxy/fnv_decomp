@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 // fallout_shared/tesobject.cpp: TESObject, TESBoundObject, SceneObjectLookup, TESFormList and more (81 functions)
 
 #include "../../include/BSStringT.h"
@@ -746,13 +747,12 @@ void* FUN_0050e990::DeleteThis(unsigned int flags)
     return this;
 }
 
-extern int DAT_012031e4;
 
 // @fnv 0x0050ea90
 // src: XBOX_PDB 0x0050ea90
-int BSBound_Tag()
+const NiFixedString* __cdecl BSBound_Tag()
 {
-    return DAT_012031e4;
+    return BSExtraDataTags::bound;
 }
 
 struct FUN_0050f5a0_struct

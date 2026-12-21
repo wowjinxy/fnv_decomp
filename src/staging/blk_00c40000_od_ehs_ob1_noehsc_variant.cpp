@@ -1,3 +1,5 @@
+#include "../../include/BSExtraDataTags.h"
+#include "../../include/NiFixedString.h"
 
 // src/staging/blk_00c40000_od_ehs_ob1_noehsc_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHs /Gy /Ob1 (unit src/staging/blk_00c40000_od.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
@@ -449,21 +451,15 @@ struct FUN_00c5cfd0_class {
     void __thiscall UpdateState_00c5cfd0(int a, int b, int c, int d);
 };
 extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSBound_InitSDM();
 extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl PArrayPoint_InitSDM();
 extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSWArray_InitSDM();
 extern "C" void __cdecl BSXFlags_InitSDM();
 extern "C" unsigned char DAT_01204364;
 void __cdecl BSMain_InitSDM();
 extern unsigned char DAT_01204364;
 void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c552a0();
 void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Runtime_ReleaseReference_00c61990();
 void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c61760();
 void __cdecl Object_UpdateFields_00c435a0();
 void __cdecl Object_UpdateFields_00c5d520();
 struct FUN_00c5dea0_Entry {
@@ -4684,36 +4680,11 @@ struct Limits_00c5e080 {
     unsigned short curCount; // offset 2 -> [ebp - 0x2a]
 };
 
-struct BBXHeap
-{
-    void *__thiscall Game_DoHeapAlloc(unsigned int size);
-    void __thiscall MemoryManager_Deallocate(void *p);
-};
-extern "C" int DAT_0109b220;
-int __cdecl FUN_00a5b690(const char *s);
-
-struct BBXRef
-{
-    int m_uiFilterValue;
-
-    static void *operator new(unsigned int size) { return ((BBXHeap *)&DAT_011f6238)->Game_DoHeapAlloc(size); }
-    static void operator delete(void *p) { ((BBXHeap *)&DAT_011f6238)->MemoryManager_Deallocate(p); }
-
-    BBXRef(const char *s)
-    {
-        if (!s)
-            m_uiFilterValue = DAT_0109b220;
-        else
-            m_uiFilterValue = FUN_00a5b690(s);
-    }
-};
-
-extern "C" BBXRef *DAT_012031e4;
+NiFixedString* BSExtraDataTags::bound = nullptr;
 
 // @fnv 0x00c55200
-// src: COMMUNITY 0x00c55200
-// pdb: BSBound::InitSDM | BSBound.obj | retail, upstream name already matches, high
+// pdb: BSBound::InitSDM | BSBound.obj
 void __cdecl BSBound_InitSDM()
 {
-    DAT_012031e4 = new BBXRef("BBX");
+    BSExtraDataTags::bound = new NiFixedString("BBX");
 }

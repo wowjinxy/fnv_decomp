@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/NiMathTolerance.h"
 #include "../../include/NiPointer.h"
 #include "../../include/NiTListItem.h"
@@ -275,7 +276,6 @@ struct FUN_00c614e0_Class
     char IsEqual_00a998e0(int arg);
     char BSWArray_IsEqual(int apObject);
 };
-extern NiFixedString* DAT_012043a0;
 extern "C" void* g_012043a4;
 struct FUN_00c61810_class
 {
@@ -1840,7 +1840,6 @@ struct C616Node
     C616Node* m_pNext;
 };
 
-extern NiFixedString* DAT_012043a0;
 extern "C" void* g_012043a4;
 
 inline bool C616Contains(C616Node* node)
@@ -1864,7 +1863,7 @@ void* NiAVObject_UpdateState_00c61630(NiAVObject* host)
     void* result2 = 0;
     if (host != 0)
     {
-        NiFixedString* key = DAT_012043a0;
+        NiFixedString* key = BSExtraDataTags::bsw;
         NiExtraData* obj2 = host->FUN_00a5bdd0(*key);
         if (obj2 == 0)
         {
@@ -1878,29 +1877,14 @@ void* NiAVObject_UpdateState_00c61630(NiAVObject* host)
     return result2;
 }
 
-namespace fnv_00c616c0 {
-extern MemoryManager DAT_011f6238;
-}
-__forceinline void* NiFixedString::operator new(size_t size)
-{
-    return fnv_00c616c0::DAT_011f6238.Allocate(size);
-}
-namespace fnv_00c616c0 {
-extern char str_010c3610[];
-extern "C" void* g_0109b220;
-
-char* __cdecl FUN_00a5b690(const char* arg);
-
-extern "C" void* g_012043a0;
+NiFixedString* BSExtraDataTags::bsw = nullptr;
 
 // @fnv 0x00c616c0
-// src: COMMUNITY 0x00c616c0
-// pdb: BSWArray::InitSDM | BSWArray.obj | retail, upstream name already matches, high
+// pdb: BSWArray::InitSDM | BSWArray.obj
 void __cdecl BSWArray_InitSDM()
 {
-    g_012043a0 = new NiFixedString(static_cast<const char*>(str_010c3610));
+    BSExtraDataTags::bsw = new NiFixedString("BSW");
 }
-}  // namespace fnv_00c616c0
 
 
 struct SubBase
@@ -2031,7 +2015,6 @@ struct Node62
         return m_pBase[index];
     }
 };
-extern NiFixedString g_kExtraName62;
 // local form of NiTListItem: 0x00c62200 needs the original node/helper inline split; shared-node trial shifts frame slots by four bytes.
 struct Item62
 {
@@ -2114,7 +2097,7 @@ void Collector62::BSPSysArrayEmitter_SetObjectPointers(NiAVObject* pObject)
             bAdd2 = bool(pObject->IsGeometry());
             break;
         case 1:
-            bAdd2 = pObject->GetExtraData(*reinterpret_cast<const NiFixedString*>(static_cast<const char*>(g_kExtraName62))) != 0;
+            bAdd2 = pObject->GetExtraData(*BSExtraDataTags::arrayPoint) != 0;
             break;
         default:
             bAdd2 = pkNode2 != 0;
@@ -3228,14 +3211,6 @@ void __cdecl BSAttachPoints_InitSDM()
 }  // namespace fnv_00c65530
 
 namespace fnv_00c655d0 {
-extern const char* DAT_0109b220;
-extern MemoryManager DAT_011f6238;
-}
-inline void NiFixedString::operator delete(void* p)
-{
-    fnv_00c655d0::DAT_011f6238.Deallocate(p);
-}
-namespace fnv_00c655d0 {
 extern NiFixedString* DAT_012043ec;
 // @fnv 0x00c655d0
 // src: GUESS 0x00c655d0 (confidence: low)
@@ -3630,7 +3605,6 @@ void FUN_00c62390_cls::BSPSysArrayEmitter_GetPointFromObject(void* pObject, void
     }
 }
 
-extern NiFixedString* DAT_012043ac;
 // pdb: class PArrayPoint, size 0xc, bases: NiExtraData, 0 members
 struct PArrayPoint : NiExtraData // src: EXE 0x010c361c (vtable; old: ExtraData850)
 {
@@ -3643,7 +3617,7 @@ struct PArrayPoint : NiExtraData // src: EXE 0x010c361c (vtable; old: ExtraData8
 // pdb: PArrayPoint::PArrayPoint | BSPSysArrayEmitter.obj | debug, upstream name already matches, high, not renamed: the link is the existing name itself, so its spelling stays
 PArrayPoint* __cdecl PArrayPoint_PArrayPoint()
 {
-    PArrayPoint* pkData = new PArrayPoint(*DAT_012043ac);
+    PArrayPoint* pkData = new PArrayPoint(*BSExtraDataTags::arrayPoint);
     pkData->SetName(DAT_011f49e0);
     return pkData;
 }
@@ -3660,24 +3634,14 @@ struct FUN_00c656b0
 FUN_00c656b0::~FUN_00c656b0()
 {}
 
-namespace fnv_00c618f0 {
-extern MemoryManager DAT_011f6238;
-
-extern char* DAT_0109b220;
-extern const char str_010c36b0[];
-char* __cdecl FUN_00a5b690(const char* text);
-void __cdecl FormHeapFreeAndLog_00401030(void* buffer);
-
-extern NiFixedString* DAT_012043ac;
+NiFixedString* BSExtraDataTags::arrayPoint = nullptr;
 
 // @fnv 0x00c618f0
-// src: COMMUNITY 0x00c618f0
-// pdb: PArrayPoint::InitSDM | BSPSysArrayEmitter.obj | retail, upstream name already matches, high
+// pdb: PArrayPoint::InitSDM | BSPSysArrayEmitter.obj
 void PArrayPoint_InitSDM()
 {
-    DAT_012043ac = new NiFixedString(str_010c36b0);
+    BSExtraDataTags::arrayPoint = new NiFixedString("PAP");
 }
-}  // namespace fnv_00c618f0
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);

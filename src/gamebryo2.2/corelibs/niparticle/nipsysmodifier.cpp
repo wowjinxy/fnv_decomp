@@ -32,10 +32,10 @@ void NiPSysModifier::CopyMembers(NiPSysModifier* pkDest, CloningProcess& kClonin
     char* pcName = m_kName.m_kHandle;
     if (pkDest->m_kName.m_kHandle != pcName)
     {
-        if (pcName != EmptyFS.m_kHandle)
+        if (pcName != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement(reinterpret_cast<volatile long*>(pcName - 8));
         char* pcOldName = pkDest->m_kName.m_kHandle;
-        if (pcOldName != EmptyFS.m_kHandle)
+        if (pcOldName != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement(reinterpret_cast<volatile long*>(pcOldName - 8));
         pkDest->m_kName.m_kHandle = pcName;
     }
@@ -135,7 +135,6 @@ void NiPSysModifier::SaveBinary(NiStream& kStream)
     BooleanWrite(kStream.m_pkOstr, m_bModifierActive);
 }
 
-extern "C" char* DAT_0109b220;
 extern "C" int DAT_010c09cc;
 extern "C" void(__stdcall* DAT_00fdf1c0)(char*);
 extern "C" void(__stdcall* DAT_00fdf1c4)(char*);
@@ -149,16 +148,16 @@ NiPSysModifier* __fastcall ConstructNiPSysModifier(NiPSysModifier* modifier, voi
 {
     ConstructNiObject(modifier);
     *reinterpret_cast<void**>(modifier) = &DAT_010c09cc;
-    modifier->m_kName.m_kHandle = DAT_0109b220;
+    modifier->m_kName.m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
     modifier->m_uiUpdateOrder = newOrder;
     modifier->m_pkTarget = 0;
     modifier->m_bModifierActive = true;
     char* pNewName = *newName;
     if (modifier->m_kName.m_kHandle != pNewName)
     {
-        if (pNewName != DAT_0109b220)
+        if (pNewName != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c0(pNewName - 8);
-        if (modifier->m_kName.m_kHandle != DAT_0109b220)
+        if (modifier->m_kName.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4(modifier->m_kName.m_kHandle - 8);
         modifier->m_kName.m_kHandle = pNewName;
     }

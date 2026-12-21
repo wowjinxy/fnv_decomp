@@ -54,6 +54,7 @@ inline bool NiPoint3::operator==(const NiPoint3& other) const
 #include "../../include/hkpShapeInfo.h"
 #include "../../include/BSDecalPlacementVectorExtraData.h"
 #include "../../include/NiExtraData.h"
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiObject.h"
 #include "../../include/BSPSysSimpleColorModifier.h"
 #include "../../include/NiPSysModifier.h"
@@ -2929,7 +2930,6 @@ struct FxRTTI
 extern const FxRTTI DAT_012043f8, bhkLimitedHingeConstraint_ms_RTTI, DAT_01268310, DAT_0126864c; // src: XBOX_RETAIL_PDB 0x0126831c (old: DAT_0126831c/g_0126831c)
 extern const float DAT_01011d78, DAT_01017718;
 extern const double DAT_0102f248, DAT_01066808, DAT_01020758, DAT_0102fc70, DAT_01023128;
-extern const char* DAT_0109b220;
 extern "C" long(__stdcall* DAT_00fdf1c4)(long*);
 
 __forceinline float& Vec4::operator()(int i)
@@ -2974,13 +2974,13 @@ struct FxString
     FxString(const char* pcString)
     {
         if (!pcString)
-            m_kHandle = DAT_0109b220;
+            m_kHandle = ::NiGlobalStringTable::ms_pcEmptyString;
         else
             m_kHandle = FUN_00a5b690(pcString);
     }
     ~FxString()
     {
-        if (m_kHandle != DAT_0109b220)
+        if (m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((long*)(m_kHandle - 8));
     }
     static const char* __cdecl FUN_00a5b690(const char*);
@@ -3404,7 +3404,6 @@ struct FUN_00ce14b0
 };
 
 extern Glob_c7 DAT_011b02f0;
-extern "C" void* DAT_0109b220;
 
 Heap_c7* __cdecl hkMemoryRouter_getInstance();
 inline void* FUN_00ce14b0::operator new(unsigned int size)
@@ -3634,7 +3633,7 @@ void Actor_c7::bhkRagdollController_InitPoseMatching(void* apFileName, short asR
     if (old != apFileName)
     {
         m_24c = FUN_00a5b690(apFileName);
-        if (old != DAT_0109b220)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             StringHeader_c7* header = (StringHeader_c7*)old - 1;
             InterlockedDecrement(&header->refs);

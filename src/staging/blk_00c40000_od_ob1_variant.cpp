@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/NiSceneTypes.h"
 #include "NiParticleTypes.h"
@@ -828,21 +829,15 @@ struct FUN_00c5cfd0_class
     void __thiscall UpdateState_00c5cfd0(int a, int b, int c, int d);
 };
 extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSBound_InitSDM();
 extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl PArrayPoint_InitSDM();
 extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSWArray_InitSDM();
 void __cdecl BSXFlags_InitSDM();
 extern "C" unsigned char DAT_01204364;
 void __cdecl BSMain_InitSDM();
 extern unsigned char DAT_01204364;
 void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c552a0();
 void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Runtime_ReleaseReference_00c61990();
 void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c61760();
 void __cdecl Object_UpdateFields_00c435a0();
 void __cdecl Object_UpdateFields_00c5d520();
 struct FUN_00c5dea0_Entry
@@ -5542,15 +5537,14 @@ struct Heap_c55
     void Deallocate(void* apMem);
 };
 extern int EmptyFS_c55;
-extern NiFixedString* g_pkString_c55;
 // @fnv 0x00c552a0
 // src: GUESS 0x00c552a0 (confidence: low)
 // pdb: BSBound::BSBound | BSBound.obj | retail, object-file run extension, low
 // pdb note: debug build links it to BSBound::KillSDM
 void Object_UpdateFields_00c552a0()
 {
-    delete g_pkString_c55;
-    g_pkString_c55 = 0;
+    delete BSExtraDataTags::bound;
+    BSExtraDataTags::bound = nullptr;
 }
 
 void* __cdecl Object_DispatchCommandFour(unsigned int);
@@ -7221,7 +7215,6 @@ void NiBSBoneLODController::FindBoneRootNodes(NiNode* node, LinkSet& roots)
 }
 
 extern NiPoint3 DAT_011f426c;
-extern NiFixedString* DAT_012031e4;
 extern int DAT_011f49e0;
 
 #pragma intrinsic(memcpy)
@@ -7246,7 +7239,7 @@ struct C55010Obj : NiExtraData
 // pdb locals: pb
 C55010Obj* BSBound_CreateObject()
 {
-    C55010Obj* p = new C55010Obj(*DAT_012031e4);
+    C55010Obj* p = new C55010Obj(*BSExtraDataTags::bound);
     ((NiAVObject*)p)->SetName(*(const NiFixedString*)&DAT_011f49e0);
     return p;
 }
@@ -16073,12 +16066,7 @@ void NiBSBoneLODController::CollectMarkedBones(NiNode* bone, NodePointerMap& lev
 }
 
 namespace fnv_00c55170 {
-extern int DAT_012031e4;
-
-struct AvCaller
-{
-    NiExtraData* FUN_00a5bdd0(const NiFixedString& kKey);
-};
+struct AvCaller;
 
 // Inlined under /Ob1. GetRTTI stays outside so the virtual call keeps the
 // caller's registers; kind and node are caller locals.
@@ -16106,8 +16094,7 @@ NiExtraData* __cdecl BSBound_Find(AvCaller* apObject)
     NiExtraData* result = 0;
     if (apObject)
     {
-        NiFixedString* name = (NiFixedString*)DAT_012031e4;
-        NiExtraData* extra = apObject->FUN_00a5bdd0(*name);
+        NiExtraData* extra = reinterpret_cast<::NiAVObject*>(apObject)->GetExtraData(*BSExtraDataTags::bound);
         if (!extra)
         {
             result = 0;

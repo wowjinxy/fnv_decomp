@@ -7,6 +7,7 @@ typedef ::__m128 LocalM128;
 // staging/blk_00cc0000_o2.cpp: CacheOwner_cls, Owner, Obj, hkVector4 and more (425 functions)
 #include <math.h>
 #include <string.h>
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiPointer.h"
 #include "../../include/hkpConvexListShape.h"
 #include "../../include/hkaSkeleton.h"
@@ -22348,7 +22349,6 @@ void Q1420Helper::bhkPoseArray_CreatePoseForRagdoll(hkMatrix3* apPoseTransfA, Q1
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile*);
 extern char DAT_010c94a4, DAT_010c9498, str_010c9488;
-extern "C" unsigned int DAT_0109b220;
 char* __cdecl FUN_00a5b690(const char* name);
 struct FUN_00a7b2e0 {
  unsigned int unk04, unk08;
@@ -22360,7 +22360,7 @@ inline ExtraMember_blk_00cc0000_o2::ExtraMember_blk_00cc0000_o2() { unk14=0; cou
 struct NameRef {
  char* name;
  NameRef(const char* n) { name=FUN_00a5b690(n); }
- ~NameRef() throw() { if ((unsigned int)name!=DAT_0109b220) InterlockedDecrement((long volatile*)(name-8)); }
+ ~NameRef() throw() { if (name != ::NiGlobalStringTable::ms_pcEmptyString) InterlockedDecrement((long volatile*)(name-8)); }
 };
 struct FUN_00cc1d80 : FUN_00a7b2e0 {
  ExtraMember_blk_00cc0000_o2 member;

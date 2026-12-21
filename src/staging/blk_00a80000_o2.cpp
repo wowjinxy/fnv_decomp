@@ -4,6 +4,7 @@
 // (128 KB address window, o2 code style). Not a real source path: move functions to their real units once identified.
 
 #include <stddef.h>
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiPoint3.h"
 #include "../../include/Ni2DBuffer.h"
 #include "../../include/NiDepthStencilBuffer.h"
@@ -1535,8 +1536,6 @@ void __cdecl NiShaderConstantMapEntry_SDMInit_NiShaderConstantMapEntry_Initializ
     DAT_011f6001 = 1;
 }
 
-extern "C" void* DAT_0109b220;
-
 struct ReferenceHandle
 {
     volatile long* value;
@@ -1544,9 +1543,9 @@ struct ReferenceHandle
     {
         volatile long* next = other.value;
         if (value != next) {
-            if (next != DAT_0109b220)
+            if (next != static_cast<void*>(::NiGlobalStringTable::ms_pcEmptyString))
                 InterlockedIncrement(next - 2);
-            if (value != DAT_0109b220)
+            if (value != static_cast<void*>(::NiGlobalStringTable::ms_pcEmptyString))
                 InterlockedDecrement(value - 2);
             value = next;
         }
@@ -1581,7 +1580,6 @@ struct FUN_00a9fda0_pair {
 
 extern FUN_00a9fda0_pair* DAT_011f602c;
 extern FUN_00a9fda0_pair* DAT_011f6024;
-extern unsigned int DAT_0109b220;
 extern FUN_00a9fda0_holder DAT_011f6238;
 
 // @fnv 0x00a9fda0
@@ -1598,7 +1596,7 @@ void DestroyPairArrays()
             do {
                 p--;
                 unsigned int value = p->m_uiFilterValue;
-                if (value != DAT_0109b220) {
+                if (reinterpret_cast<char*>(value) != ::NiGlobalStringTable::ms_pcEmptyString) {
                     fp((void*)(value - 8));
                 }
             } while (--i >= 0);
@@ -1614,7 +1612,7 @@ void DestroyPairArrays()
             do {
                 p--;
                 unsigned int value = p->m_uiFilterValue;
-                if (value != DAT_0109b220) {
+                if (reinterpret_cast<char*>(value) != ::NiGlobalStringTable::ms_pcEmptyString) {
                     fp((void*)(value - 8));
                 }
             } while (--i >= 0);
@@ -2030,7 +2028,7 @@ struct SdmBase {
 unsigned int __cdecl Object_FindGlobalHashValue(unsigned int* pKey)
 {
     unsigned int key = *pKey;
-    if (key == (unsigned int)DAT_0109b220) goto zero;
+    if (reinterpret_cast<char*>(key) == ::NiGlobalStringTable::ms_pcEmptyString) goto zero;
     unsigned int tag = *(unsigned int*)(key - 4);
     if (tag == 0) return tag;
     {
@@ -2069,7 +2067,7 @@ FNVObj* FNVObj::NiMaterialLibrary_NiMaterialLibrary(const ReferenceHandle& kName
     references = 0;
     InterlockedIncrement(&DAT_011f4400);
     vft = &DAT_0109f7f4;
-    handle.value = (volatile long*)DAT_0109b220;
+    handle.value = reinterpret_cast<volatile long*>(::NiGlobalStringTable::ms_pcEmptyString);
     handle = kName;
     unsigned int capacity = DAT_011f5e48;
     if (DAT_011f5e4c == capacity) {
@@ -2084,7 +2082,6 @@ FNVObj* FNVObj::NiMaterialLibrary_NiMaterialLibrary(const ReferenceHandle& kName
     return this;
 }
 
-extern "C" void* DAT_0109b220;
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long* value);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long* value);
 
@@ -2096,9 +2093,9 @@ struct HandleSlot
     {
         volatile long* next = other.value;
         if (value != next) {
-            if (next != DAT_0109b220)
+            if (next != static_cast<void*>(::NiGlobalStringTable::ms_pcEmptyString))
                 InterlockedIncrement(next - 2);
-            if (value != DAT_0109b220)
+            if (value != static_cast<void*>(::NiGlobalStringTable::ms_pcEmptyString))
                 InterlockedDecrement(value - 2);
             value = next;
         }
@@ -2117,24 +2114,23 @@ struct FUN_00a9bda0
 // @fnv 0x00a9bda0
 FUN_00a9bda0::FUN_00a9bda0(unsigned int id, const ReferenceHandle* src)
 {
-    *(void* volatile*)&handle.value = DAT_0109b220;
+    *(void* volatile*)&handle.value = ::NiGlobalStringTable::ms_pcEmptyString;
     identifier = id;
     handle = *src;
 }
 
-extern "C" void* DAT_0109b220;
 extern int (__stdcall* DAT_00fdf1c4)(void*);
 extern "C" void* __cdecl FUN_00a5b690(int);
 
 // @fnv 0x00a9bdf0
 Pair::Pair() throw()
 {
-    *(void* volatile*)&b = DAT_0109b220;
+    *(void* volatile*)&b = ::NiGlobalStringTable::ms_pcEmptyString;
     *(volatile unsigned int*)&a = 0;
     volatile void* old = *(void* volatile*)&b;
     if (old) {
         *(void* volatile*)&b = FUN_00a5b690(0);
-        if (old != DAT_0109b220)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             DAT_00fdf1c4((void*)((char*)old - 8));
     }
 }

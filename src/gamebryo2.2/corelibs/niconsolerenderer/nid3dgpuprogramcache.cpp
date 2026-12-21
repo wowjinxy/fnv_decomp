@@ -53,7 +53,6 @@ const char* NiD3DGPUProgramCache::GetPixelShaderProfile(bool usePixelLevel)
 }
 
 __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
-extern char* EmptyFS;
 extern MemoryManager g_memoryManager;
 
 // @fnv 0x00a644a0
@@ -69,7 +68,7 @@ void Object_ProcessEntries_00a644a0(char** p)
         while (--n >= 0)
         {
             --ppElement;
-            if (*ppElement != EmptyFS)
+            if (*ppElement != ::NiGlobalStringTable::ms_pcEmptyString)
                 InterlockedDecrement((volatile long*)(*ppElement - 8));
         }
         g_memoryManager._DeallocateAlias((int*)p - 1);
@@ -143,7 +142,7 @@ struct S00e8ea20
 // @fnv 0x00e8ea20
 void* S00e8ea20::ReleaseAndDestroy(unsigned int auiFlags)
 {
-    if (_s != EmptyFS)
+    if (_s != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement((volatile long*)(_s - 8));
     FUN_00ee9a60();
     if (auiFlags & 1)
@@ -153,7 +152,6 @@ void* S00e8ea20::ReleaseAndDestroy(unsigned int auiFlags)
 
 __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
 __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
-extern char* EmptyFS;
 struct ValueHolder
 {
     void* m_pOwnerObject;
@@ -173,9 +171,9 @@ void __stdcall AssignValueHolder(ValueHolder* destination, char** sourceText, Ob
     char* text = *sourceText;
     if (destination->m_pText != text)
     {
-        if (text != EmptyFS)
+        if (text != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedIncrement((volatile long*)(text - 8));
-        if (destination->m_pText != EmptyFS)
+        if (destination->m_pText != ::NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((volatile long*)(destination->m_pText - 8));
         destination->m_pText = text;
     }
@@ -378,7 +376,6 @@ FUN_00e8eb10_cls* FUN_00e8eb10_cls::Destroy(unsigned char acFlags)
 __declspec(nothrow) int FUN_00aa1360(const char*, const char*);
 __declspec(dllimport) __declspec(nothrow) long __stdcall InterlockedDecrement(volatile long*);
 __declspec(dllimport) __declspec(nothrow) long __stdcall InterlockedIncrement(volatile long*);
-extern char* EmptyFS;
 inline NiFixedString& NiFixedString::operator=(const char* text)
 {
     if (m_kHandle != text)
@@ -943,7 +940,7 @@ RefCountedBase* S00e8eb80_Obj::NiD3DGPUProgramCache_GenerateProgram(const char* 
             }
 
             node->m_08 = pObj.m_p;
-            char* value = !pcName ? EmptyFS : FUN_00a5b690(pcName);
+            GlobalStringHandle value = !pcName ? ::NiGlobalStringTable::ms_pcEmptyString : FUN_00a5b690(pcName);
 
             if (m_38 != 0)
             {
@@ -951,7 +948,7 @@ RefCountedBase* S00e8eb80_Obj::NiD3DGPUProgramCache_GenerateProgram(const char* 
             }
 
             m_08.NiTFixedStringMapBase_DFALL_NiTMapItem_NiFixedString_NiPointer_NiGPUProgramCache_NiGPUProgramDesc_NiPointer_NiGPUProgramCache_NiGPUProgramDesc_SetAt((const unsigned int*)&value, node);
-            if (value != EmptyFS)
+            if (value != ::NiGlobalStringTable::ms_pcEmptyString)
             {
                 InterlockedDecrement((volatile long*)(value - 8));
             }

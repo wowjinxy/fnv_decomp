@@ -10,6 +10,7 @@ extern "C" void* const DAT_010bf0bc[];
 // (128 KB address window, o2 code style). Not a real source path: move functions to their real units once identified.
 
 #include "../../include/BSFadeNode.h"
+#include "../../include/NiGlobalStringTable.h"
 #include "../../include/NiObject.h"
 #include "../../include/NiPSysBoxEmitter.h"
 #include "../../include/NiPSysModifier.h"
@@ -896,7 +897,6 @@ unsigned int __thiscall FUN_00c2e550_StandIn::FUN_00c2e550(unsigned char flags)
     return reinterpret_cast<unsigned int>(this);
 }
 
-extern "C" char* DAT_0109b220;
 extern "C" void* DAT_010c08ac;
 extern "C" void(__stdcall* DAT_00fdf1c0)(void*);
 extern "C" void(__stdcall* DAT_00fdf1c4)(void*);
@@ -933,16 +933,16 @@ FUN_00c31440_cls* FUN_00c31440_cls::AssignString(char** src)
 {
     reinterpret_cast<NiStringBaseHelper*>(this)->FUN_00a38e00();
     vptr = (void*)&DAT_010c08ac;
-    *(char* volatile*)&m_38 = DAT_0109b220;
+    *(char* volatile*)&m_38 = ::NiGlobalStringTable::ms_pcEmptyString;
     m_3c = 0;
     char* edi = *src;
     if (m_38 != edi)
     {
-        if (edi != DAT_0109b220)
+        if (edi != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             DAT_00fdf1c0(edi - 8);
         }
-        if (m_38 != DAT_0109b220)
+        if (m_38 != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             DAT_00fdf1c4(m_38 - 8);
         }
@@ -1158,7 +1158,6 @@ void TrailSystem::AddTrailPoint(unsigned short index, float unused)
 }
 
 extern int DAT_010c09cc;
-extern char* DAT_0109b220;
 // Sets the vtable pointer, releases the name string, then destroys the NiObject base.
 // Kept as an explicit helper to preserve the original destruction sequence.
 // @fnv 0x00c31750
@@ -1166,7 +1165,7 @@ void __fastcall DestroyPositionModifier(NiPSysPositionModifier* self)
 {
     *reinterpret_cast<void* volatile*>(self) = &DAT_010c09cc;
     char* value = *reinterpret_cast<char* volatile*>(&self->m_kName.m_kHandle);
-    if (value != DAT_0109b220)
+    if (value != ::NiGlobalStringTable::ms_pcEmptyString)
         InterlockedDecrement(reinterpret_cast<volatile LONG*>(value - 8));
     self->FUN_00a5d3d0();
 }
@@ -1205,7 +1204,7 @@ struct Host_data
     void UpdateFields_00c312a0();
 };
 
-// Sets m_vptr, releases m_pData's header (unless DAT_0109b220), drops m_pEntryObject's refcount and destroys it at zero, then calls FUN_00a6d290.
+// Sets m_vptr, releases the string handle in m_pData, drops m_pEntryObject's refcount and destroys it at zero, then calls FUN_00a6d290.
 // @fnv 0x00c312a0
 // src: GUESS 0x00c312a0 (confidence: low)
 void Host_data::UpdateFields_00c312a0()
@@ -1214,7 +1213,7 @@ void Host_data::UpdateFields_00c312a0()
     HostRefFn release = (HostRefFn)DAT_00fdf1c4;
     *(void* volatile*)&self->m_vptr = &DAT_010c08ac;
     void* data = *(void* volatile*)&self->m_pData;
-    if (data != DAT_0109b220)
+    if (data != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         release((char*)data - 8);
     }

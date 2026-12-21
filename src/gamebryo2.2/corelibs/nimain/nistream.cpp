@@ -772,7 +772,6 @@ void InitHavokPhysics()
 }
 
 extern int(__stdcall* DAT_00fdf1c4)(void*);
-extern char* EmptyFS;
 extern char* DAT_011f3ec0;
 extern char* DAT_011f3ec4;
 
@@ -785,14 +784,14 @@ void __cdecl ClearGlobalStrings()
     if (old)
     {
         DAT_011f3ec0 = NiGlobalStringTable::AddString(0);
-        if (old != EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             pfn((void*)(old - 8));
     }
     old = DAT_011f3ec4;
     if (old)
     {
         DAT_011f3ec4 = NiGlobalStringTable::AddString(0);
-        if (old != EmptyFS)
+        if (old != ::NiGlobalStringTable::ms_pcEmptyString)
             pfn((void*)(old - 8));
     }
 }
@@ -826,29 +825,17 @@ void __stdcall NiTexture_SetTexture(const NiObject* pkObject)
     FUN_00a61c50((NiObject*)pkObject, 0);
 }
 
-namespace fnv_00a633f0 {
-extern int EmptyFS;
-
-}  // namespace fnv_00a633f0
-
 // @fnv 0x00a633f0
 int NiStream::FindIndex(int* pVal)
 {
-    int v = *pVal;
-    if (v == fnv_00a633f0::EmptyFS)
+    const GlobalStringHandle value = *reinterpret_cast<const GlobalStringHandle*>(pVal);
+    if (value == ::NiGlobalStringTable::ms_pcEmptyString)
         return -1;
 
-    int i = 0;
-    if (m_kFixedStrings.m_uiSize > 0)
+    for (unsigned int i = 0; i < m_kFixedStrings.m_uiSize; ++i)
     {
-        int* p = (int*)m_kFixedStrings.m_pBase;
-        while (i < m_kFixedStrings.m_uiSize)
-        {
-            if (v == *p)
-                return i;
-            ++p;
-            ++i;
-        }
+        if (value == m_kFixedStrings.m_pBase[i].m_kHandle)
+            return static_cast<int>(i);
     }
     return -1;
 }
@@ -1166,8 +1153,6 @@ struct FUN_00a63ee0_shell : public NiStream
     void NiStream_SaveFixedStringTable();
 };
 
-extern char* _EmptyFS;
-
 template <class T> inline void SaveBinary_a63ee0(NiBinaryStream& kStream, const T& kValue)
 {
     unsigned int uiSize = sizeof(T);
@@ -1192,8 +1177,8 @@ void FUN_00a63ee0_shell::NiStream_SaveFixedStringTable()
     unsigned int stMaxLength = 0;
     for (unsigned short us = 0; us < *(unsigned int*)(self + 0x240); us++)
     {
-        char* kString = (*(char***)(self + 0x238))[us];
-        if (kString != _EmptyFS)
+        GlobalStringHandle kString = m_kFixedStrings.m_pBase[us].m_kHandle;
+        if (kString != ::NiGlobalStringTable::ms_pcEmptyString)
         {
             unsigned int stLength = ((unsigned int*)kString)[-1];
             if (stLength > stMaxLength)
@@ -1205,8 +1190,8 @@ void FUN_00a63ee0_shell::NiStream_SaveFixedStringTable()
 
     for (unsigned short us = 0; us < *(unsigned int*)(self + 0x240); us++)
     {
-        char*& kString = (*(char***)(self + 0x238))[us];
-        unsigned int stLength = (kString == _EmptyFS) ? 0 : ((unsigned int*)kString)[-1];
+        GlobalStringHandle kString = m_kFixedStrings.m_pBase[us].m_kHandle;
+        unsigned int stLength = (kString == ::NiGlobalStringTable::ms_pcEmptyString) ? 0 : ((unsigned int*)kString)[-1];
         unsigned int uiLength = stLength;
         const char* pcString = kString;
         SaveBinary_a63ee0(**(NiBinaryStream**)(self + 0x250), uiLength);
@@ -3315,9 +3300,6 @@ bool NiStream::RegisterSaveObject(NiObject* pkObject)
     return true;
 }
 
-extern char* _EmptyFS;
-
-
 // Adds str to names if Find(str) returns -1, then returns true.
 // @fnv 0x00a66480
 // pdb: NiStream::RegisterFixedString | NiStream.obj | retail, upstream name already matches, high
@@ -3325,7 +3307,7 @@ extern char* _EmptyFS;
 bool NiStream::RegisterFixedString(const NiFixedString& kString)
 {
     int index = -1;
-    if (kString.m_kHandle != _EmptyFS)
+    if (kString.m_kHandle != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         for (unsigned int i = 0; i < m_kFixedStrings.m_uiSize; i++)
         {

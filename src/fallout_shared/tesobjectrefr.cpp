@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/BoolSettings.h"
 #include "../../include/bhkWorldActivate.h"
@@ -2963,7 +2964,6 @@ struct ExtraVec
 {
     void BSBound_GetBoundMax(V3* arPoint);
 };
-int BSBound_Tag();
 extern V3 g_011ca3d4;
 extern V3 _NiPoint3_ZERO;
 // Returns the vector stored in obj's extra data (via FUN_0050ea50 into g_011ca3d4), or _NiPoint3_ZERO if obj or its extra data is missing.
@@ -2976,7 +2976,7 @@ V3 TESObjectREFR_GetBoundMax(::NiAVObject* obj)
 {
     if (obj)
     {
-        ::NiExtraData* pExtraData = obj->GetExtraData(*(const NiFixedString*)BSBound_Tag());
+        ::NiExtraData* pExtraData = obj->GetExtraData(*::BSBound_Tag());
         if (pExtraData)
         {
             ExtraVec* pExtraVec = (ExtraVec*)pExtraData;
@@ -6517,7 +6517,6 @@ bool __fastcall Actor_IsTryingToEnterFurniture(VTable_008c13d0_1* pThis)
     return bHasResultObj;
 }
 
-int BSBound_Tag();
 struct Holder
 {
     virtual void v0();
@@ -6922,7 +6921,7 @@ struct FUN_009335b0_cls
     SetReferenceFlag(false);
     if (obj && holder)
     {
-        ::NiExtraData* extra = obj->GetExtraData(*(const NiFixedString*)BSBound_Tag());
+        ::NiExtraData* extra = obj->GetExtraData(*::BSBound_Tag());
         if (extra)
         {
             ::NiExtraData* pExtraData = extra;
@@ -7514,7 +7513,6 @@ struct FUN_0050ea10_class
 {
     void BSBound_GetBoundMin(NiPoint3&) const;
 };
-int BSBound_Tag();
 extern NiPoint3 g_011ca3b8;
 extern NiPoint3 _NiPoint3_ZERO;
 // @fnv 0x0056fb10
@@ -7526,7 +7524,7 @@ NiPoint3 RandHelper::TESObjectREFR_GetMinBounds()
     ::NiAVObject* p3D = GetReferenceType();
     if (p3D)
     {
-        ::NiExtraData* pextraData = p3D->GetExtraData(*(const NiFixedString*)BSBound_Tag());
+        ::NiExtraData* pextraData = p3D->GetExtraData(*::BSBound_Tag());
         if (pextraData)
         {
             FUN_0050ea10_class* pbsBound = (FUN_0050ea10_class*)pextraData;
@@ -8584,7 +8582,6 @@ using ::NiPoint3;
 extern NiPoint3 g_011ca3d4;
 extern NiPoint3 _NiPoint3_ZERO;
 
-int BSBound_Tag();
 
 
 struct ExtraHelper
@@ -8607,7 +8604,7 @@ NiPoint3* FUN_0056fba0_cls::TESObjectREFR_GetMaxBounds(NiPoint3* apObj)
     int anim = this->GetReferenceType();
     if (anim)
     {
-        ::NiExtraData* extra = ((::NiAVObject*)anim)->GetExtraData(*(const NiFixedString*)BSBound_Tag());
+        ::NiExtraData* extra = ((::NiAVObject*)anim)->GetExtraData(*::BSBound_Tag());
         if (extra)
         {
             ExtraHelper* helper = (ExtraHelper*)extra;

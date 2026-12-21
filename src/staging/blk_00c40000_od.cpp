@@ -1,3 +1,4 @@
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00c40000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -1752,11 +1753,8 @@ void __thiscall FUN_00c5cfd0_class::UpdateState_00c5cfd0(int a, int b, int c, in
 }
 
 extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSBound_InitSDM();
 extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl PArrayPoint_InitSDM();
 extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSWArray_InitSDM();
 extern "C" void __cdecl BSXFlags_InitSDM();
 extern "C" unsigned char DAT_01204364;
 
@@ -1779,11 +1777,8 @@ void __cdecl BSMain_InitSDM()
 
 extern unsigned char DAT_01204364;
 void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c552a0();
 void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Runtime_ReleaseReference_00c61990();
 void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c61760();
 void __cdecl Object_UpdateFields_00c435a0();
 
 // @fnv 0x00c5d520

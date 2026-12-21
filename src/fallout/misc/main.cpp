@@ -1,3 +1,4 @@
+#include "../../../include/BSExtraDataTags.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/RendererAspect.h"
 #include "../../../include/ScreenCustomSplatter.h"
@@ -7401,7 +7402,6 @@ struct ShadowTransform
 struct ShadowNode
 {
     int NiAVObject_GetParent();
-    ShadowExtra* FUN_00a5bdd0(int);
     ShadowBound* NiAVObject_GetWorldBound();
     bool GetAppCulled_00456610();
     void FUN_00450f90(bool);
@@ -7492,7 +7492,6 @@ void BSShaderManager_ResetNextAvailableShadowMapAccumulator();
 ShadowSystem* FUN_00450b80(int);
 void* __stdcall NiXenonRenderer_GetRenderer(int);
 ShadowRenderer* __stdcall BSShaderManager_GetTextureManager(void*);
-int BSBound_Tag();
 float BSMAX_00404010(float, float);
 ShadowNode* TESTerrainLODManager_GetGrassNode();
 ShadowTarget* __stdcall FUN_004ea970(int, int);
@@ -7692,7 +7691,8 @@ void ShadowHost::Main_DrawWorld_UpdateOffscreenBuffers()
                 if (actor->Get3D() && actor->Get3D()->NiAVObject_GetParent() && actor->Actor_HasShadow() &&
                     actor->GetState() != 4 && !actor->IsRefractive())
                 {
-                    ShadowExtra* extra6 = actor->Get3D()->FUN_00a5bdd0(BSBound_Tag());
+                    ShadowExtra* extra6 = reinterpret_cast<ShadowExtra*>(
+                        reinterpret_cast<::NiAVObject*>(actor->Get3D())->GetExtraData(*BSBound_Tag()));
                     ShadowVector dimensions4 = extra6 ? extra6->FUN_00500940() : DAT_011f426c;
                     float maximum37 = BSMAX_00404010(BSMAX_00404010(dimensions4.x, dimensions4.y), dimensions4.z);
                     if (maximum37 * DAT_01021928 > actor->Get3D()->NiAVObject_GetWorldBound()->FUN_0084d030())
