@@ -875,9 +875,9 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
                 DAT_011dd37c = (unsigned int)(this->fOne * 1000.0 + (double)DAT_011dd37c);
             }
             local4 = 0;
-            if (FalloutAudioMedia_MediaGetPosition((MEDIATYPE)3) != 0 && !flagDTmp)
+            if (FalloutAudioMedia_MediaGetPosition(MEDIATYPE_MEDIA_DUNGEON) != 0 && !flagDTmp)
             {
-                local4 = auiTime - FalloutAudioMedia_MediaGetPosition((MEDIATYPE)3);
+                local4 = auiTime - FalloutAudioMedia_MediaGetPosition(MEDIATYPE_MEDIA_DUNGEON);
             }
             if (ptrLocal == &this->pMLOne)
             {

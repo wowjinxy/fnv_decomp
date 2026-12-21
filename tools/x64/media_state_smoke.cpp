@@ -204,6 +204,42 @@ static void CheckPlayback(const Channel& first, const Channel& second)
     FalloutAudioMedia_MediaClear();
 }
 
+static void CheckTrackTimes(const Channel& first, const Channel& second)
+{
+    // These three queries read different words of the selected channel.
+    // A zero type is a wildcard, not a request to search the other channel.
+    const auto check = [](MEDIATYPE type, unsigned duration, unsigned subDuration, unsigned position) {
+        assert(Query(FalloutAudioMedia_MediaGetDuration, type) == duration);
+        assert(Query(FalloutAudioMedia_MediaGetSubDuration, type) == subDuration);
+        assert(Query(FalloutAudioMedia_MediaGetPosition, type) == position);
+    };
+    for (int selector : {0, 1})
+    {
+        first.Seed(MEDIATYPE_MEDIA_LOCATION);
+        second.Seed(MEDIATYPE_MEDIA_DUNGEON);
+        DAT_011dd36c = selector;
+        const Channel& active = selector ? first : second;
+        const auto type = selector ? MEDIATYPE_MEDIA_LOCATION : MEDIATYPE_MEDIA_DUNGEON;
+        const auto other = selector ? MEDIATYPE_MEDIA_DUNGEON : MEDIATYPE_MEDIA_LOCATION;
+        *active.flags = 0x0a;
+        *active.duration = 32000;
+        *active.length = 0x80000007u;
+        *active.position = 0xf1234567u;
+        check(type, 32000, 0x80000007u, 0xf1234567u);
+        check(MEDIATYPE_MEDIA_STANDBY, 32000, 0x80000007u, 0xf1234567u);
+        check(other, 0, 0, 0);
+        *active.track = 0;
+        check(type, 0, 0, 0);
+        check(MEDIATYPE_MEDIA_STANDBY, 0, 0, 0);
+    }
+    first.Seed(MEDIATYPE_MEDIA_LOCATION);
+    second.Seed(MEDIATYPE_MEDIA_DUNGEON);
+    DAT_011dd36c = 2;
+    check(MEDIATYPE_MEDIA_STANDBY, 0, 0, 0);
+    check(MEDIATYPE_MEDIA_DUNGEON, 0, 0, 0);
+    FalloutAudioMedia_MediaClear();
+}
+
 static void CheckContendedFinish(const Channel& first, const Channel& second)
 {
     HANDLE blocked = CreateEventW(nullptr, FALSE, FALSE, nullptr);
@@ -257,6 +293,7 @@ int main()
     assert(DAT_011dd36c == 0 && DAT_011dd370 == 0);
     assert(DAT_011dcfa5 == 0 && DAT_011dd312 == 0 && !WorkerPauseRequested(0));
     CheckPlayback(first, second);
+    CheckTrackTimes(first, second);
     CheckMenuPause(first, second);
     CheckContendedFinish(first, second);
     DAT_011dd36c = 1;
@@ -285,5 +322,5 @@ int main()
         second.Check(0);
         assert(DAT_011dd36c == 0);
     }
-    std::puts("Win32 media: menu pause, radio, fading, duration, recursive lock, contention, worker cleanup and resets passed");
+    std::puts("Win32 media: menu pause, radio, fading, track times, recursive lock, contention, worker cleanup and resets passed");
 }

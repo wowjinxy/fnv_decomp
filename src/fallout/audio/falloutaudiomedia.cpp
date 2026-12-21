@@ -368,10 +368,10 @@ bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long aeType, bool abInclu
 // pdb: FalloutAudioMedia::MediaGetSubDuration | FalloutAudioMedia.obj | retail, upstream name already matches, high
 // pdb params: aeType
 // pdb locals: ret
-int __cdecl FalloutAudioMedia_MediaGetSubDuration(int aeType)
+unsigned int __cdecl FalloutAudioMedia_MediaGetSubDuration(MEDIATYPE aeType)
 {
     FalloutAudioMedia_MediaAccessEnter();
-    int result = 0;
+    unsigned int result = 0;
     if (aeType == 0)
     {
         if (DAT_011dd36c == 1 && DAT_011dd334 != 0)
@@ -379,25 +379,23 @@ int __cdecl FalloutAudioMedia_MediaGetSubDuration(int aeType)
         else if (DAT_011dd36c == 0 && DAT_011dd368 != 0)
             result = DAT_011dd358;
     }
-    if (DAT_011dd36c == 1 && DAT_011dd334 != 0 && DAT_011dd314 == (unsigned long)aeType)
+    if (DAT_011dd36c == 1 && DAT_011dd334 != 0 && DAT_011dd314 == aeType)
         result = DAT_011dd324;
-    else if (DAT_011dd36c == 0 && DAT_011dd368 != 0 && DAT_011dd348 == (unsigned long)aeType)
+    else if (DAT_011dd36c == 0 && DAT_011dd368 != 0 && DAT_011dd348 == aeType)
         result = DAT_011dd358;
     FalloutAudioMedia_MediaAccessLeave();
     return result;
 }
-
-namespace fnv_00830a20 {
 
 // @fnv 0x00830a20
 // src: COMMUNITY 0x00830a20
 // pdb: FalloutAudioMedia::MediaGetPosition | FalloutAudioMedia.obj | retail, upstream name already matches, high
 // pdb params: aeType
 // pdb locals: ret
-unsigned long __cdecl FalloutAudioMedia_MediaGetPosition(unsigned long aeType)
+unsigned int __cdecl FalloutAudioMedia_MediaGetPosition(MEDIATYPE aeType)
 {
     FalloutAudioMedia_MediaAccessEnter();
-    unsigned long result = 0;
+    unsigned int result = 0;
     if (aeType == 0)
     {
         if (DAT_011dd36c == 1 && DAT_011dd334 != 0)
@@ -420,7 +418,6 @@ unsigned long __cdecl FalloutAudioMedia_MediaGetPosition(unsigned long aeType)
     FalloutAudioMedia_MediaAccessLeave();
     return result;
 }
-}  // namespace fnv_00830a20
 
 // @fnv 0x00830490
 // src: XBOX_PDB 0x00830490

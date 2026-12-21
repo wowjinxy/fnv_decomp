@@ -26,3 +26,5 @@ void __cdecl ResetThreadFlags();
 void __cdecl FalloutAudioMedia_MediaSetRadio(unsigned char value);
 bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long type, bool includeFading);
 unsigned int __cdecl FalloutAudioMedia_MediaGetDuration(unsigned long type);
+unsigned int __cdecl FalloutAudioMedia_MediaGetSubDuration(MEDIATYPE type);
+unsigned int __cdecl FalloutAudioMedia_MediaGetPosition(MEDIATYPE type);

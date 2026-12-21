@@ -35,6 +35,8 @@ def run():
         section(media, 'unsigned char FalloutAudioMedia::IsRadioPlaying()'),
         section(media, 'bool __cdecl FalloutAudioMedia_MediaIsPlaying('),
         section(media, 'unsigned int FalloutAudioMedia_MediaGetDuration('),
+        section(media, 'unsigned int __cdecl FalloutAudioMedia_MediaGetSubDuration('),
+        section(media, 'unsigned int __cdecl FalloutAudioMedia_MediaGetPosition('),
     ]
     cl, env = find_msvc('x86')
     support = ROOT / 'tools/x64'

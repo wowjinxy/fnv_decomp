@@ -18,8 +18,6 @@
 #include "../../include/TESObjectREFR.h"
 #include "../../include/TESSound.h"
 #include "../../include/FalloutAudioMedia.h"
-unsigned int FalloutAudioMedia_MediaGetSubDuration(MEDIATYPE);
-unsigned int FalloutAudioMedia_MediaGetPosition(MEDIATYPE);
 extern unsigned int DAT_011dd37c;
 
 extern unsigned int DAT_011ca9fc;

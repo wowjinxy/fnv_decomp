@@ -83824,12 +83824,12 @@
     },
     {
      "address": "0x00830970",
-     "symbol": "?FalloutAudioMedia_MediaGetSubDuration@@YAHH@Z",
+     "symbol": "?FalloutAudioMedia_MediaGetSubDuration@@YAIW4MEDIATYPE@@@Z",
      "size": 166
     },
     {
      "address": "0x00830a20",
-     "symbol": "?FalloutAudioMedia_MediaGetPosition@fnv_00830a20@@YAKK@Z",
+     "symbol": "?FalloutAudioMedia_MediaGetPosition@@YAIW4MEDIATYPE@@@Z",
      "size": 166
     },
     {
@@ -83964,7 +83964,9 @@
     "__real@4059000000000000": "0x01017a40",
     "__real@c61c4000": "0x0107cc20",
     "?Exist@BSFile@@UAE_NXZ": "0x00affc60",
-    "?Warning@@YAHPBDZZ": "0x005b5e40"
+    "?Warning@@YAHPBDZZ": "0x005b5e40",
+    "?FalloutAudioMedia_MediaGetPosition@@YAIW4MEDIATYPE@@@Z": "0x00830a20",
+    "?FalloutAudioMedia_MediaGetSubDuration@@YAIW4MEDIATYPE@@@Z": "0x00830970"
    }
   },
   {
