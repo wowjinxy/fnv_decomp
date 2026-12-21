@@ -6,7 +6,7 @@
 #include "../../../include/IOManager.h"
 #include "../../../include/TESObjectREFR.h"
 
-#include "../../../include/BSSoundHandle.h"
+#include "../../../include/FalloutAudioHandles.h"
 #include "../../../include/BGSLoadGameBuffer.h"
 #include "../../../include/BGSSaveGameBuffer.h"
 #include "../../../include/Conversation.h"
@@ -19,6 +19,7 @@ static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, fl
 static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, receivers) == 0x18, "Win32 station links");
 static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioStationState, station) == 4, "Win32 station state");
 static_assert(sizeof(void*) != 4 || sizeof(FalloutRadio::RadioStationState) == 0x24, "Win32 station");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioStationState, station) + offsetof(FalloutRadio::RadioConversation, state) == 0x10, "Win32 station callback state");
 
 static_assert(sizeof(void*) != 4 || sizeof(FalloutRadio::RadioReceiver) == 0x20, "Win32 radio receiver");
 static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, sound) == 4, "Win32 primary sound");
@@ -114,8 +115,6 @@ bool DAT_011dd434 = false;
 unsigned char DAT_011dd435 = 0;
 unsigned char DAT_011dd436 = 0;
 unsigned char DAT_011dd437 = 0;
-extern BSSoundHandle DAT_011dd5bc;
-extern BSSoundHandle DAT_011dd638;
 unsigned int DAT_011dd424 = 0;
 unsigned int DAT_011dd428 = 0;
 unsigned int FalloutRadio::ms_uiRadioSyncFlags = 0;
@@ -960,16 +959,12 @@ FalloutRadio::RadioConversation::RadioConversation()
     flags = 0;
 }
 
-// If flag is false and p is non-null, writes 1 to p[4].
+// Both the Pip-Boy and world receivers pass the owning station, not the receiver.
 // @fnv 0x008357e0
-// src: COMMUNITY 0x008357e0
-void FalloutRadio_SoundCompletionCallback(int* p, bool abSkip)
+void __cdecl FalloutRadio_SoundCompletionCallback(void* context, bool abSkip)
 {
-    if (!abSkip && p != 0)
-    {
-        int* q = p;
-        q[4] = 1;
-    }
+    if (!abSkip && context)
+        static_cast<FalloutRadio::RadioStationState*>(context)->station.state = 1;
 }
 
 namespace fnv_00835b90 {
@@ -1735,7 +1730,6 @@ bool FalloutRadio_GetIsDialogueOnlyRadio();
 bool FalloutAudio_IsRadioMute();
 unsigned int BSstrlen(const char*);
 int FUN_00ec7750(const char*, const char*);
-void FalloutRadio_SoundCompletionCallback(Station*);
 void Interface_ShowSubtitle(const char*, BSSoundHandle, NiPoint3, Player*, bool);
 void BSsprintf(char*, unsigned int, const char*, ...);
 void FUN_00406d30(char*, unsigned int, const char*);
@@ -1826,8 +1820,7 @@ void FalloutRadio_PipboyUpdate(bool abForceUpdate)
             else
                 DAT_011dd5bc =
                     BSAudio_QInstance()->BSAudio_GetSoundHandleByFilename(track->FUN_0083c820()->TESDataHandler_GetWorldSpaceList()->Modelloader_GetReferencedThis(), 0x100101, 0);
-            DAT_011dd5bc.SetCompletionCallback(
-                reinterpret_cast<BSSoundHandle::CompletionCallback>(FalloutRadio_SoundCompletionCallback), DAT_011dd42c);
+            DAT_011dd5bc.SetCompletionCallback(FalloutRadio_SoundCompletionCallback, DAT_011dd42c);
             DAT_011dd5bc.SetSynchStartTime(DAT_011dd42c->state.elapsed);
             if (FalloutAudio_IsRadioMute())
                 DAT_011dd5bc.SetVolume(volume * DAT_0101ffa0);
@@ -2786,7 +2779,6 @@ void __cdecl FUN_00406d50(char*, unsigned int, const char*);
 int __cdecl FUN_004812f0(const char*, const char*);
 char* __cdecl FUN_0043b9d0(const char*, int);
 void* __cdecl DynCast(void*, int, void*, void*, int);
-void Callback57e0(void*);
 
 extern RadioUpdateProf DAT_011dd5e8;
 extern RadioUpdateVec3 DAT_011f426c;
@@ -3170,8 +3162,7 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
                         (*aNext->FUN_006815c0())->snd4 =
                             ((RadioUpdateAudio*)::BSAudio_QInstance())->BSAudio_GetSoundHandleByFilename(buf, flags | 0x500102, aData);
                     }
-                    (*aNext->FUN_006815c0())->snd4.SetCompletionCallback(
-                        reinterpret_cast<BSSoundHandle::CompletionCallback>(Callback57e0), ((RadioUpdateState*)pStation));
+                    (*aNext->FUN_006815c0())->snd4.SetCompletionCallback(FalloutRadio_SoundCompletionCallback, pStation);
                     (*aNext->FUN_006815c0())->snd4.SetSynchStartTime(((RadioUpdateState*)pStation)->fc);
                     (*aNext->FUN_006815c0())->snd4.SetPosition(pos.x, pos.y, pos.z);
                     (*aNext->FUN_006815c0())->snd4.SetVolume((float)aTmp / 100.0);

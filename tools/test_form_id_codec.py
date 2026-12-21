@@ -20,7 +20,9 @@ PARTS = {
     'src/fallout_shared/tesform.cpp': ('ENUM_FORM_ID TESForm::GetFormType() const',),
     'src/fallout_shared/tes.cpp': ('BSAudio* DAT_011f6d98;', 'BSAudio* BSAudio::QInstance()'),
     'src/fallout/interface/forenderedmenu.cpp': ('unsigned int BSAudio::GetSynchTime()',),
-    'src/bsaudio/bssoundhandle.cpp': ('bool BSSoundHandle::Stop()',),
+    'src/bsaudio/bssoundhandle.cpp': (
+        '__forceinline BSAudio* BSAudio::GetRandomGenerator()', '__forceinline bool BSAudio::IsAudioEnabled() const',
+        'void BSSoundHandle::SetCompletionCallback(', 'bool BSSoundHandle::Stop()'),
     'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release()',),
     'src/bsmenu/tile_ob1_variant.cpp': ('inline BSSoundHandle::BSSoundHandle()',
                                        'inline BSSoundHandle::~BSSoundHandle()'),
@@ -32,10 +34,14 @@ PARTS = {
     'src/bscore/bssimplelist_h_unit.cpp': (
         'Conversation::~Conversation()', 'void Conversation::ClearList()',
         'void FalloutRadio::RadioConversation::InitLoadGame('),
+    'src/generated/global_object_initializers.cpp': (
+        'BSSoundHandle DAT_011dd0a0;', 'BSSoundHandle DAT_011dd0d8;',
+        'BSSoundHandle DAT_011dd5bc;', 'BSSoundHandle DAT_011dd638;'),
     'src/generated/global_object_initializers2.cpp': (
         'BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;',
         'BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;'),
     'src/fallout/audio/falloutradio.cpp': (
+        'void __cdecl FalloutRadio_SoundCompletionCallback(void* context, bool abSkip)',
         'bool DAT_011dd434 = false;', 'unsigned char DAT_011dd436 = 0;', 'unsigned char DAT_011dd437 = 0;',
         'class FalloutAudioMedia\n{', 'bool FalloutRadio::SetRadioEnabled(',
         'void FalloutRadio::ApplyLoadBuffer(', 'void FalloutRadio::RadioStationState::FinishLoadGame(',

@@ -23,13 +23,6 @@ class GlobalObject_0040e0b0
     ~GlobalObject_0040e0b0();
     char storage[4];
 };
-class GlobalObject_0041a250
-{
-  public:
-    GlobalObject_0041a250();
-    ~GlobalObject_0041a250();
-    char storage[4];
-};
 class GlobalObject_00448e00
 {
   public:
@@ -8066,23 +8059,19 @@ extern GlobalObject_0045cfe0 g_011dd060;
 extern GlobalObject_0044f440 g_011dd06c;
 extern GlobalObject_0044f440 g_011dd084;
 extern GlobalObject_0044f440 g_011dd094;
-extern GlobalObject_0041a250 g_011dd0a0;
 extern GlobalObject_0044f440 g_011dd0ac;
 extern GlobalObject_00a2e180 g_011dd0cc;
-extern GlobalObject_0041a250 g_011dd0d8;
 extern GlobalObject_0096a2d0 g_011dd3c4;
 extern GlobalObject_0044fae0 g_011dd3d8;
 extern GlobalObject_00a2e180 g_011dd404;
 extern GlobalObject_0044f440 g_011dd580;
 extern GlobalObject_0044f440 g_011dd5a4;
 extern GlobalObject_0044f440 g_011dd5b0;
-extern GlobalObject_0041a250 g_011dd5bc;
 extern GlobalObject_0045cfe0 g_011dd5cc;
 extern GlobalObject_0044fae0 g_011dd5e8;
 extern GlobalObject_0045cfe0 g_011dd614;
 extern GlobalObject_00a2e180 g_011dd620;
 extern GlobalObject_0044f440 g_011dd62c;
-extern GlobalObject_0041a250 g_011dd638;
 extern GlobalObject_0044f440 g_011dd8bc;
 extern GlobalObject_0044f440 g_011dd8cc;
 extern GlobalObject_0044f440 g_011dd8e8;

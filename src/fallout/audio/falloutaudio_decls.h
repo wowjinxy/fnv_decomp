@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 #include "../../../include/ENUM_FORM_ID.h"
+#include "../../../include/FalloutAudioHandles.h"
 
 #include "../../../include/SETTING_VALUE.h"
 #include "../../../include/SettingT_GameSettingCollection_.h"
@@ -79,7 +80,6 @@ extern BGSAcousticSpace* DAT_011dcfb8;
 extern int DAT_011dcfc0;
 extern SettingT_GameSettingCollection_ DAT_011dd044, DAT_011dd094, DAT_011dd050, DAT_011dd06c, DAT_011dcfe4;
 extern SettingT_GameSettingCollection_ DAT_011f6dc0, DAT_011f6dcc, DAT_011f6dd8, DAT_011f6de4;
-extern BSSoundHandle DAT_011dd0a0, DAT_011dd0d8;
 extern NiTPointerMap<unsigned int, BSSoundHandle*> DAT_011dd014;
 
 int Warning(const char*, ...);

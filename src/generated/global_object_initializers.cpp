@@ -1,4 +1,10 @@
 #include "../../include/FnvFloatConstants.h"
+#include "../../include/FalloutAudioHandles.h"
+#include <stddef.h>
+
+static_assert(sizeof(void*) != 4 || sizeof(BSSoundHandle) == 0xc, "Win32 global sound handle");
+static_assert(sizeof(void*) != 4 || offsetof(BSSoundHandle, bAssumeSuccess) == 4, "Win32 sound assumption");
+static_assert(sizeof(void*) != 4 || offsetof(BSSoundHandle, eState) == 8, "Win32 sound state");
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/TESLandTextureState.h"
 #include "../../include/ScreenCustomSplatter.h"
@@ -11068,11 +11074,11 @@ GlobalObject_0045cfe0 g_011dcfd4(g_011dcfd4_arg0, 0);
 // @fnv 0x00f9ddf0
 // @fnv 0x00fd89a0
 // pdb: `dynamic initializer for 'FalloutAudio::UnderwaterLoop'' | FalloutAudio.obj | debug, object-file run extension, low
-GlobalObject_0041a250 g_011dd0a0;
+BSSoundHandle DAT_011dd0a0;
 // @fnv 0x00f9de10
 // @fnv 0x00fd89b0
 // pdb: `dynamic initializer for 'FalloutAudio::AmbientLoop'' | FalloutAudio.obj | debug, object-file run extension, low
-GlobalObject_0041a250 g_011dd0d8;
+BSSoundHandle DAT_011dd0d8;
 // @fnv 0x00f9de30
 // @fnv 0x00fd89c0
 // pdb: `dynamic initializer for 'FalloutAudio::CurrentRegionSounds'' | FalloutAudio.obj | debug, object-file run extension, low
@@ -11113,11 +11119,11 @@ GlobalObject_0044f440 g_011dd62c(g_011dd62c_arg0, g_011dd62c_arg1);
 // @fnv 0x00f9e480
 // @fnv 0x00fd8a40
 // pdb: `dynamic initializer for 'FalloutRadio::PipboyVoiceHndl'' | FalloutRadio.obj | debug, object-file run extension, low
-GlobalObject_0041a250 g_011dd5bc;
+BSSoundHandle DAT_011dd5bc;
 // @fnv 0x00f9e4a0
 // @fnv 0x00fd8a50
 // pdb: `dynamic initializer for 'FalloutRadio::PipboyStaticHndl'' | FalloutRadio.obj | debug, object-file run extension, low
-GlobalObject_0041a250 g_011dd638;
+BSSoundHandle DAT_011dd638;
 // @fnv 0x00f9e520
 // @fnv 0x00fd8a90
 // pdb: `dynamic initializer for 'FalloutRadio::RadioUpdateCriticalSection'' | FalloutRadio.obj | debug, object-file run extension, low

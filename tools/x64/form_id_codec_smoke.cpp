@@ -52,13 +52,12 @@ void __cdecl SaveGameWarning(const char*, ...) { ++warnings; }
 void FNV_Warning(const char*) { ++warnings; }
 void _FNV_Warning(const char*) { ++warnings; }
 unsigned int DAT_011dd42c;
-BSSoundHandle DAT_011dd5bc, DAT_011dd638;
 void FalloutAudioMedia_MediaSetRadio(bool);
 namespace RadioUpdate { void FalloutRadio_PipboyUpdate(bool); }
 #include "form_id_bodies.inl"
 
 // Record the audio-manager, media and UI requests, not the sound-handle calls.
-enum Op { Stop, Release, Query, Begin, SetRadio, Play, End, Pipboy };
+enum Op { Stop, Release, Query, Begin, SetRadio, Play, End, Pipboy, RegisterCompletion };
 struct AudioCall { Op op; unsigned value; };
 static AudioCall calls[32];
 static unsigned callCount;
@@ -89,6 +88,18 @@ BSAudioManager& BSAudioManager::GetRandomGenerator()
 }
 bool BSAudioManager::BSAudioManager_Stop(unsigned id) { Record(Stop, id); return false; }
 bool BSAudioManager::BSAudioManager_Release(unsigned id) { Record(Release, id); return true; }
+static BSSoundHandle::CompletionCallback registeredCallback;
+static void* registeredContext;
+static int stateAtRegistration;
+void BSAudioManager::BSAudioManager_SetCompletionCallback(unsigned id, BSSoundHandle::CompletionCallback callback,
+                                                         void* context)
+{
+    Record(RegisterCompletion, id);
+    registeredCallback = callback;
+    registeredContext = context;
+    if (context)
+        stateAtRegistration = static_cast<FalloutRadio::RadioStationState*>(context)->station.state;
+}
 bool FalloutAudioMedia::IsRadioPlaying() { Record(Query); return false; }
 void FalloutAudioMedia::BeginMediaUpdate() { Record(Begin); }
 void FalloutAudioMedia_MediaSetRadio(bool value) { Record(SetRadio, value); }
@@ -367,6 +378,78 @@ static void CheckDialogue()
     for (auto* p : owned) assert(!FnvMemory::Size(p));
 }
 
+static void CheckSoundCompletion()
+{
+    BSSoundHandle* handles[] = {&DAT_011dd0a0, &DAT_011dd0d8, &DAT_011dd5bc, &DAT_011dd638};
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        assert(handles[i]->GetID() == ~0u && !handles[i]->bAssumeSuccess);
+        assert(handles[i]->eState == BSSoundHandle::ASSUMED_STATE_INITIALIZED);
+        for (unsigned j = 0; j < i; ++j)
+            assert(handles[i] != handles[j]);
+    }
+
+    static_assert(offsetof(Station, station) + offsetof(RadioConversation, state) == 0x10);
+    BSSoundHandle::CompletionCallback callback = FalloutRadio_SoundCompletionCallback;
+    Station stations[2];
+    for (auto& entry : stations)
+    {
+        entry.savedFormID = 0x12345678;
+        entry.station.nextUpdate = 0xfedcba98;
+        entry.station.signal = 0x11;
+        entry.station.targetSignal = 0x22;
+        entry.station.padding[0] = 0x33;
+        entry.station.padding[1] = 0x44;
+        entry.station.flags = 0xabcdef12;
+    }
+    stations[0].station.state = -23;
+    stations[1].station.state = 0x42123456;
+    unsigned char expected[sizeof(stations)];
+    std::memcpy(expected, stations, sizeof(expected));
+    callback(nullptr, true);
+    callback(nullptr, false);
+    for (unsigned i = 0; i < 2; ++i)
+    {
+        callback(&stations[i], true);
+        assert(!std::memcmp(stations, expected, sizeof(expected)));
+        callback(&stations[i], false);
+        const int completed = 1;
+        std::memcpy(expected + i * sizeof(Station) + 0x10, &completed, sizeof(completed));
+        assert(!std::memcmp(stations, expected, sizeof(expected)));
+    }
+
+    auto& enabled = BSAudio::QInstance()->bAudioEnabled;
+    enabled = false;
+    stations[0].station.state = 5;
+    DAT_011dd0a0.SetCompletionCallback(callback, &stations[0]);
+    assert(stations[0].station.state == 1); // Disabled: synchronous even for an invalid ID.
+    Expect({});
+    constexpr unsigned id = 0x80001234;
+    DAT_011dd0d8.iSoundID = id;
+    stations[0].station.state = 6;
+    DAT_011dd0d8.SetCompletionCallback(callback, &stations[0]);
+    Expect({{RegisterCompletion, id}});
+    assert(registeredCallback == callback && registeredContext == &stations[0] && stateAtRegistration == 1);
+
+    enabled = true;
+    stations[1].station.state = 7;
+    DAT_011dd0a0.SetCompletionCallback(callback, &stations[1]);
+    Expect({});
+    DAT_011dd0d8.SetCompletionCallback(callback, &stations[1]);
+    Expect({{RegisterCompletion, id}});
+    assert(registeredCallback == callback && registeredContext == &stations[1] && stateAtRegistration == 7);
+    registeredCallback(registeredContext, true);
+    assert(stations[1].station.state == 7);
+    registeredCallback(registeredContext, false);
+    assert(stations[1].station.state == 1);
+
+    enabled = false;
+    DAT_011dd0d8.SetCompletionCallback(nullptr, nullptr);
+    Expect({{RegisterCompletion, id}});
+    assert(!registeredCallback && !registeredContext && DAT_011dd0d8.GetID() == id);
+    DAT_011dd0d8.iSoundID = ~0u;
+}
+
 static void CheckFinishTimer()
 {
     struct Case { unsigned now, elapsed; int state; unsigned start; bool reset; };
@@ -520,6 +603,7 @@ int main()
     static_assert(offsetof(BSAudio, SynchTimer) == 0x14);
     alignas(BSAudio) unsigned char audio[sizeof(BSAudio)]{};
     DAT_011f6d98 = reinterpret_cast<BSAudio*>(audio);
+    CheckSoundCompletion();
     CheckFinishTimer();
     CheckFinishReceivers();
     CheckApplyLoadBuffer();

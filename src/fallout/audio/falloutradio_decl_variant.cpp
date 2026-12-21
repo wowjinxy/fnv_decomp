@@ -8,6 +8,7 @@
 #include "../../../include/Conversation.h"
 #include "../../../include/DialogueItem.h"
 #include "../../../include/FalloutRadioLists.h"
+#include "../../../include/FalloutAudioHandles.h"
 
 #include "../../../include/MEDIATYPE.h"
 #include <stddef.h>
@@ -29,7 +30,6 @@ class FalloutAudioMedia
 };
 
 extern FalloutRadio::RadioStationState* DAT_011dd42c;
-extern BSSoundHandle DAT_011dd5bc;
 
 void FalloutAudioMedia_MediaSetRadio(bool);
 
