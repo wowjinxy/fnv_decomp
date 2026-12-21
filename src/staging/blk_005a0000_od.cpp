@@ -1,4 +1,6 @@
 
+#define FNV64_NIPOINTER_INLINE_READS
+#include "../../include/MainFrame.h"
 // src/staging/blk_005a0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -261,27 +263,20 @@ unsigned int ScreenSplatter_GetRoot()
 }
 }  // namespace fnv_005bac50
 
-extern NiPointer<NiNode> g_011dee84;
-
 // @fnv 0x005bac60
 // src: COMMUNITY 0x005bac60
 // pdb: Main::MenuRootNode | InterfaceManager.obj | debug, call graph, medium
-NiNode* TESMain_GetMenuRoot()
+SceneGraph* TESMain_GetMenuRoot()
 {
-    return g_011dee84.operator->();
+    return Main::spMenuRoot.operator->();
 }
 
-struct GlobalObject_00633c90
-{
-    void* operator->() const;
-};
-extern GlobalObject_00633c90 g_011deca4;
 // @fnv 0x005bac70
 // src: COMMUNITY 0x005bac70
 // pdb: Main::MenuRootNode3D | InterfaceManager.obj | debug, call graph, medium
-void* TESMain_Get3DMenuRoot()
+SceneGraph* TESMain_Get3DMenuRoot()
 {
-    return g_011deca4.operator->();
+    return Main::spMenuSceneGraph.operator->();
 }
 
 extern int DAT_011c6f18;

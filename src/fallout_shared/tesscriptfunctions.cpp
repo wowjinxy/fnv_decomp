@@ -15,6 +15,7 @@
 #include "../../include/BSSoundHandle.h"
 #include "../../include/NiColorA.h"
 #include "../../include/NiPointer.h"
+#include "../../include/MainFrame.h"
 #define FNV_JOIN_IMPL(a, b) a##b
 #define FNV_JOIN(a, b) FNV_JOIN_IMPL(a, b)
 #define FNV_STATIC_ASSERT(condition) typedef char FNV_JOIN(fnv_static_assert_, __LINE__)[(condition) ? 1 : -1]
@@ -11034,8 +11035,6 @@ extern BSAudio* g_osGlobals;
 unsigned int __cdecl Main_GetWorldSceneGraph();
 void __cdecl TreeCtrlCallback();
 void __cdecl NiTreeCtrl_SetCallback(void (__cdecl *)(void));
-NiNode* __cdecl TESMain_GetMenuRoot();
-void* __cdecl TESMain_Get3DMenuRoot();
 bool __cdecl ScreenSplatter_IsActiveSplatter();
 NiNode* __cdecl ScreenSplatter_GetRoot();
 
@@ -25000,8 +24999,6 @@ void AddScene(void*, const char*);
 void TreeCtrlCallback();
 void NiTreeCtrl_SetCallback(void (*)());
 void* Main_GetWorldSceneGraph();
-void* TESMain_GetMenuRoot();
-void* TESMain_Get3DMenuRoot();
 void* FUN_00450b80(int);
 bool ScreenSplatter_IsActiveSplatter();
 void* ScreenSplatter_GetRoot();

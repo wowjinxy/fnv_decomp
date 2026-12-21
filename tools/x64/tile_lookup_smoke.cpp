@@ -732,9 +732,50 @@ void CheckShutdown(NiFixedString& key)
 void CheckSkyLifetime();
 void CheckCombatStorage();
 
+#ifdef FNV_TEST_MENU_ROOTS
+#include "MainFrame.h"
+#include "FORenderedTerminal.h"
+// This fixture needs only a reference-counted node, not a renderer or camera.
+class SceneGraph : public NiNode
+{
+public:
+    SceneGraph() : NiNode(0) {}
+};
+#include "menu_root_bodies.inl"
+
+static void CheckMenuRoots()
+{
+    CHECK(!TESMain_GetMenuRoot() && !TESMain_Get3DMenuRoot());
+    NiPointer<SceneGraph> normal(new SceneGraph), buffer(new SceneGraph);
+    NiPointer<NiNode> terminal(new NiNode(0));
+    Main::spMenuRoot = normal;
+    Main::spMenuSceneGraph = buffer;
+    FORenderedTerminal::spGeometry = terminal;
+    CHECK(TESMain_GetMenuRoot() == normal.m_pObject && TESMain_Get3DMenuRoot() == buffer.m_pObject);
+    CHECK(normal->GetRefCount() == 2 && buffer->GetRefCount() == 2);
+    InterfaceSceneGraph_Destroy();
+    InterfaceSceneGraph_Destroy();
+    CHECK(!TESMain_GetMenuRoot() && TESMain_Get3DMenuRoot() == buffer.m_pObject);
+    CHECK(normal->GetRefCount() == 1 && buffer->GetRefCount() == 2);
+    Main::spMenuRoot = buffer;
+    CHECK(buffer->GetRefCount() == 3);
+    Interface3DSceneGraph_Destroy();
+    CHECK(!TESMain_Get3DMenuRoot() && TESMain_GetMenuRoot() == buffer.m_pObject);
+    CHECK(buffer->GetRefCount() == 2);
+    InterfaceSceneGraph_Destroy();
+    CHECK(buffer->GetRefCount() == 1 && FORenderedTerminal::spGeometry.m_pObject == terminal.m_pObject);
+    CHECK(terminal->GetRefCount() == 2);
+    FORenderedTerminal::spGeometry = nullptr;
+    CHECK(terminal->GetRefCount() == 1);
+}
+#endif
+
 int main()
 {
     CHECK(FnvMemory::Initialize());
+#ifdef FNV_TEST_MENU_ROOTS
+    CheckMenuRoots();
+#endif
     // Force a free block on either side of an occupancy-word boundary.
     for (unsigned bytes : {1008u, 1024u, 1040u, 2048u, 2064u}) {
         void* block = FnvMemory::Allocate(bytes);

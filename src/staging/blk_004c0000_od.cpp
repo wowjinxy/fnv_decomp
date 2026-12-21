@@ -4,6 +4,8 @@
 #include "../../include/NiCamera.h"
 #include "../../include/NiBlendViewer.h"
 #include "../../include/NiNode.h"
+#include "../../include/MainFrame.h"
+#include "../../include/SceneGraph.h"
 #include "../../include/NiTexture.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSShaderAccumulator.h"
@@ -956,47 +958,21 @@ void __cdecl Renderer_SetGamma(float value)
     }
 }
 
-struct Flt
-{
-    operator unsigned int();
-};
-// pdb: class Date, size 0x4 (here 0x1), 2 members
-struct Date
-{
-    ~Date();
-};
-extern NiPointer<NiNode> g_011dee84;
+// Both PC paths read the slot (00559450), pass the result to the empty
+// 00483710 and assign null (0066B0D0). Only the assignment changes ownership.
 // @fnv 0x004dc560
 // src: COMMUNITY 0x004dc560
 void InterfaceSceneGraph_Destroy()
 {
-    ((Date*)((Flt*)&g_011dee84)->Flt::operator unsigned int())->Date::~Date();
-    ((GO*)&g_011dee84)->GO::operator=((void*)0);
+    Main::spMenuRoot = nullptr;
 }
 
-namespace fnv_004dc590 {
-struct Flt
-{
-    operator unsigned int();
-};
-struct Date
-{
-    ~Date();
-};
-struct GlobalObject_00633c90
-{
-    char _pad;
-};
-extern GlobalObject_00633c90 g_011deca4;
-// Destroys the Date object held by g_011deca4 and then assigns null to it.
 // @fnv 0x004dc590
 // src: COMMUNITY 0x004dc590
 void __cdecl Interface3DSceneGraph_Destroy()
 {
-    ((Date*)((Flt*)&g_011deca4)->operator unsigned int())->Date::~Date();
-    ((GO*)&g_011deca4)->operator=((void*)0);
+    Main::spMenuSceneGraph = nullptr;
 }
-}  // namespace fnv_004dc590
 
 extern "C" unsigned char __cdecl TESRenderer_GetFullScreen(void);
 struct S0042fa20
@@ -3489,12 +3465,9 @@ class BlkInterfaceView
 };
 
 void Interface_Free();
-void InterfaceSceneGraph_Destroy();
-void Interface3DSceneGraph_Destroy();
 void BSTexturePalette_RemoveAll();
 void BSShaderManager_Reinitialize();
 void TESMain_CreateMenuRootNode();
-void CreateMenuRootNode3D();
 void FUN_007022c0();
 void Interface_CreateMainMenu();
 void __cdecl CopyStringToGlobal(const char* src);
@@ -3539,7 +3512,7 @@ void RecreateRenderDevice()
         Renderer_GetNIRenderer()->SetAccumulator(::BSShaderManager::GetAccumulator());
         Main_GetWorldSceneGraph()->BSSceneGraph_UpdateCameraFOV();
         TESMain_CreateMenuRootNode();
-        CreateMenuRootNode3D();
+        Main::CreateMenuRootNode3D();
         BlkInterfaceView::Init(false);
         FUN_007022c0();
         Interface_CreateMainMenu();

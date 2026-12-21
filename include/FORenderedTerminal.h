@@ -2,6 +2,7 @@
 
 #include "FORenderedMenu.h"
 #include "NiPoint3.h"
+#include "NiPointer.h"
 
 class TilePX;
 
@@ -9,6 +10,9 @@ class TilePX;
 class FORenderedTerminal : public FORenderedMenu
 {
 public:
+    // Shared terminal model, separate from the two interface scene graphs.
+    static NiPointer<NiNode> spGeometry;
+
     struct NodeHandle
     {
         NiAVObject* m_pObject;

@@ -299,7 +299,7 @@ NiCullingProcess::NiCullingProcess(NiVisibleArray* visible)
             source = re.sub(r'^Setting_\w+ g_' + addr + r'\([^\n]*\);\n', '', source, flags=re.M)
         return source
     if path == 'src/generated/global_object_initializers.cpp':
-        return re.sub(r'^GlobalObject_\w+ g_(?:011deb30|011deb7c|011dee84|011df0c0)\([^\n]*\);\n', '', source, flags=re.M)
+        return re.sub(r'^GlobalObject_\w+ g_(?:011db63c|011deb30|011deb7c|011dee84|011deca4|011df0c0)\([^\n]*\);\n', '', source, flags=re.M)
     if path == 'src/fallout_shared/tes.cpp':
         a = source.index('struct Flt\n{\n    operator unsigned int(void) const;')
         b = source.index('\n\nvoid TESObjectREFR_AddMasterParticleAddonNodes', a)
@@ -380,9 +380,6 @@ def port_main_scene(source):
     DAT_011f9508 = apRenderer;
     if (previous)
         previous->DecRefCount();''')
-    source = source.replace('extern NiPointer<NiNode> g_011dee84;', 'NiPointer<NiNode> g_011dee84;', 1)
-    source = source.replace('g_011dee84 = reinterpret_cast<NiNode*>(new SceneGraph("Menu", true, 0));',
-                            'g_011dee84 = new SceneGraph("Menu", true, nullptr);')
     source = source.replace('extern int DAT_011f9644;\n\n// @fnv 0x0086e620',
                             'NiNode* DAT_011f9644 = nullptr;\n\n// @fnv 0x0086e620')
     source = source.replace('void DistantLODShaderProperty_SetLODTreeParent(int apLODTreeParent)',
@@ -484,7 +481,6 @@ NiDX9Renderer* Renderer_GetNIRenderer();
 void BSShaderManager_Initialize();
 void BSShaderManager_SetShadowSceneNode(int, ShadowSceneNode*);
 ''' + source + '''
-NiPointer<SceneGraph> Main::spMenuSceneGraph;
 
 namespace {
 // PC 0x011deb30 is an erased NiRefObject smart pointer initialized to

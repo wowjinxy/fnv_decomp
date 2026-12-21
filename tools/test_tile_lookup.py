@@ -80,6 +80,23 @@ def combat_target_bodies(out):
     (out / 'combat_target_bodies.inl').write_text('\n'.join(parts), encoding='latin1')
 
 
+def menu_root_bodies(out):
+    roots = 'src/fallout/misc/main.cpp'
+    getters = 'src/staging/blk_005a0000_od.cpp'
+    cleanup = 'src/staging/blk_004c0000_od.cpp'
+    parts = (
+        section(roots, 'NiPointer<SceneGraph> Main::spMenuRoot;', end=';'),
+        section(roots, 'NiPointer<SceneGraph> Main::spMenuSceneGraph;', end=';'),
+        section('src/fallout/interface/forenderedterminal.cpp',
+                'NiPointer<NiNode> FORenderedTerminal::spGeometry;', end=';'),
+        section(getters, 'SceneGraph* TESMain_GetMenuRoot()'),
+        section(getters, 'SceneGraph* TESMain_Get3DMenuRoot()'),
+        section(cleanup, 'void InterfaceSceneGraph_Destroy()'),
+        section(cleanup, 'void __cdecl Interface3DSceneGraph_Destroy()'),
+    )
+    (out / 'menu_root_bodies.inl').write_text('\n'.join(parts), encoding='latin1')
+
+
 def run(arch, directory, optimize='/O2'):
     cl, env = find_msvc(arch)
     out = directory / arch
@@ -101,7 +118,8 @@ def run(arch, directory, optimize='/O2'):
     sources.append(str(ROOT / 'src/fallout_shared/sky/skyobject.cpp'))
     if arch == 'x86':
         combat_target_bodies(out)
-        flags.extend(['/DFNV_TEST_COMBAT_TARGETS', '/I' + str(out)])
+        menu_root_bodies(out)
+        flags.extend(['/DFNV_TEST_COMBAT_TARGETS', '/DFNV_TEST_MENU_ROOTS', '/I' + str(out)])
         sources.append(str(ROOT / 'tools/x64/combat_target_smoke.cpp'))
     # The lock lives in two game units; avoid importing unrelated perk and heap code.
     lock_source = out / 'combat_lock_bodies.cpp'

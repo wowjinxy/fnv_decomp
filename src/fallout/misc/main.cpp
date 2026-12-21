@@ -171,15 +171,16 @@ bool __cdecl TESRenderer_GetMultiSampleEnabled()
     return DAT_011c70cc >= 2;
 }
 
-extern NiPointer<NiNode> g_011dee84;
+// PC 011DEE84 and 011DECA4: separate owners, shared by startup and renderer reset.
+NiPointer<SceneGraph> Main::spMenuRoot;
+NiPointer<SceneGraph> Main::spMenuSceneGraph;
 
-// Creates a new SceneGraph named "Menu" and stores it in the global NiPointer g_011dee84.
 // @fnv 0x004dc5c0
 // src: COMMUNITY 0x004dc5c0
 // pdb: Main::CreateMenuRootNode | Main.obj | debug, object-file run extension, low
 void TESMain_CreateMenuRootNode()
 {
-    g_011dee84 = reinterpret_cast<NiNode*>(new SceneGraph("Menu", true, 0));
+    Main::spMenuRoot = new SceneGraph("Menu", true, nullptr);
 }
 
 struct Node

@@ -1,3 +1,4 @@
+#define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../include/BSFadeNode.h"
 #include "../../../include/NiAVObject.h"
 #include "../../../include/NiNode.h"
@@ -182,40 +183,33 @@ void FORenderedTerminal::Render_007fba00(void* target, void*, Target82*)
     FORenderedMenu::Render_007fba00(target, reinterpret_cast<void*>(NiRenderer::CLEAR_BACKBUFFER), nullptr);
 }
 
-struct Flt
-{
-    operator unsigned int();
-};
-extern Flt g_011db63c;
+NiPointer<NiNode> FORenderedTerminal::spGeometry;
 void ForwardToGlobalObject(int param);
 int __cdecl BSFadeNode_QMinNearDistance();
 
-// If g_011db63c is set, saves and restores the value from FUN_007ffb80 around ForwardToGlobalObject(0) and SetRange(0,0); then sets byte 0xec to 1 and float 0xe8 to 1.0.
+// Temporarily disable the minimum near distance while setting the terminal fade range.
 // @fnv 0x007ffaf0
 // src: XBOX_PDB 0x007ffaf0
 // pdb: FORenderedTerminal::FadeOut | FORenderedTerminal.obj | retail, upstream name already matches, high
 // pdb locals: iminNear
 void FORenderedTerminal::FORenderedTerminal_FadeOut()
 {
-    if ((unsigned int)g_011db63c)
+    if (spGeometry.operator->())
     {
         int iSavedValue = BSFadeNode_QMinNearDistance();
         ForwardToGlobalObject(0);
-        ((BSFadeNode*)(unsigned int)g_011db63c)->SetRange(0.0f, 0.0f);
+        static_cast<BSFadeNode*>(spGeometry.operator->())->SetRange(0.0f, 0.0f);
         ForwardToGlobalObject(iSavedValue);
     }
     bFadingOut = 1;
     fLastFadePercent = 1.0f;
 }
 
-struct AudioClock : public FUN_007ff8c0_shell
-{
-};
 struct AudioFallback
 {
 };
 
-float __fastcall GetFieldB4Float(AudioClock* clock);
+float __fastcall GetFieldB4Float(char*);
 void __fastcall SetRenderedMenu(AudioFallback* fallback);
 AudioFallback* __stdcall InterfaceManager_GetSingleton(int mode);
 
@@ -225,15 +219,16 @@ bool FORenderedTerminal::UpdateScreenEffect()
 {
     if (bFadingOut)
     {
-        if (!g_011db63c || !((AudioClock*)(unsigned int)g_011db63c)->BSFadeNode_IsFadedIn() ||
-            fLastFadePercent == GetFieldB4Float((AudioClock*)(unsigned int)g_011db63c))
+        if (!spGeometry.operator->() ||
+            !reinterpret_cast<FUN_007ff8c0_shell*>(spGeometry.operator->())->BSFadeNode_IsFadedIn() ||
+            fLastFadePercent == GetFieldB4Float(reinterpret_cast<char*>(spGeometry.operator->())))
         {
             SetRenderedMenu(InterfaceManager_GetSingleton(0));
             return true;
         }
         else
         {
-            fLastFadePercent = GetFieldB4Float((AudioClock*)(unsigned int)g_011db63c);
+            fLastFadePercent = GetFieldB4Float(reinterpret_cast<char*>(spGeometry.operator->()));
         }
     }
     return FORenderedMenu::UpdateScreenEffect();
@@ -633,15 +628,15 @@ void RenderNode::SetupPowerButtonScreen()
     SetMode(1, *g_011db674.Setting_Float_00403e20());
     bool createdCur = false;
     Resource* rootP = 0;
-    if (!(unsigned)g_011db63c)
+    if (!FORenderedTerminal::spGeometry.operator->())
     {
         rootP = DAT_011c3b3c->Load(DAT_011a0bb0, 0, 1, 0, 0, 0);
-        ((NodeHolder*)&g_011db63c)->Assign(rootP);
+        FORenderedTerminal::spGeometry = reinterpret_cast<NiNode*>(rootP);
         MarkLoaded(rootP);
         createdCur = true;
     }
     else
-        rootP = (Resource*)(unsigned)g_011db63c;
+        rootP = reinterpret_cast<Resource*>(FORenderedTerminal::spGeometry.operator->());
     Resource* screenX = rootP->Find(Name("screen"));
     Resource* screenNode = screenX->GetNode();
     if (!screenNode)
@@ -700,7 +695,7 @@ void RenderNode::SetupPowerButtonScreen()
         FORenderedTerminal_InitLight();
     Enable(0);
     Toggle(0);
-    ((Resource*)(unsigned)g_011db63c)->SetFlag(8);
+    reinterpret_cast<Resource*>(FORenderedTerminal::spGeometry.operator->())->SetFlag(8);
     TerminalColorViewport_007feeb0 colorF(0.f, 0.f, 0.f, 0.f);
     if (GetColors(3)->GetColor(colorF))
         SetColor(colorF);

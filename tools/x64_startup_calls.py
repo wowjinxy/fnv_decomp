@@ -25,7 +25,7 @@ VOID_CALLS = {
     'FalloutAudioMedia_Shutdown': '',
     'FalloutRadio_Shutdown': '',
     'FreeNiNodeBlocks': '',
-    'Interface3DSceneGraph_Destroy': 'fnv_004dc590',
+    'Interface3DSceneGraph_Destroy': '',
     'InterfaceSceneGraph_Destroy': '',
     'Interface_CreateMainMenu': 'fnv_007053f0',
     'Interface_Free': 'fnv_00702330',

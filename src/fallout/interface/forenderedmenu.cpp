@@ -2,6 +2,7 @@
 
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/FORenderedMenu.h"
+#include "../../../include/FORenderedTerminal.h"
 #include "../../../include/FOPipboyManager.h"
 #include "../../../include/BSAudio.h"
 #include "../../../include/BSShaderAccumulator.h"
@@ -270,10 +271,6 @@ FORenderedMenu::~FORenderedMenu()
     FORenderedMenu::ResetNifs();
 }
 
-struct Flt
-{
-    operator unsigned int() const;
-};
 struct LightNodeV
 {
     virtual void v00();
@@ -404,13 +401,13 @@ float __thiscall FORenderedMenu::BaseProcess_GetActorAlpha()
     return 1.0f;
 }
 
-extern Flt g_011db63c;
 float __fastcall GetFieldB4Float(char*);
-// Returns the float from GetFieldB4Float at g_011db63c if that pointer is non-null, otherwise returns 1.0f.
+// Read the terminal fade value, defaulting to full opacity if no model is loaded.
 // @fnv 0x00706060
 float __fastcall GetRenderedMenuFieldB4(FORenderedMenu*)
 {
-    return (unsigned int)g_011db63c ? GetFieldB4Float((char*)(unsigned int)g_011db63c) : 1.0f;
+    return FORenderedTerminal::spGeometry.operator->()
+        ? GetFieldB4Float(reinterpret_cast<char*>(FORenderedTerminal::spGeometry.operator->())) : 1.0f;
 }
 
 void __cdecl _Deallocate(void*);
@@ -1780,12 +1777,6 @@ struct FUN_007ff650_r
     void BSFadeNode_SetFadingFlag(unsigned int);
 };
 
-struct FUN_007ff650_g
-{
-    FUN_007ff650_r* Modelloader_GetReferencedThis();
-};
-
-extern FUN_007ff650_g DAT_011db63c;
 extern float DAT_01017130;
 
 struct FUN_007ff650_cls : public FORenderedMenu
@@ -1822,11 +1813,11 @@ void FUN_007ff650_cls::FORenderedTerminal_OnMenuOpen()
     this->OnMenuOpen_007fb040();
     this->unkEC = 0;
     this->unkE8 = 0.0f;
-    if (DAT_011db63c.Modelloader_GetReferencedThis() != 0)
+    if (FORenderedTerminal::spGeometry.operator->())
     {
-        DAT_011db63c.Modelloader_GetReferencedThis()->FUN_00b4dfd0(DAT_01017130, DAT_01017130);
-        DAT_011db63c.Modelloader_GetReferencedThis()->BSFadeNode_TurnFadeNodeOff();
-        DAT_011db63c.Modelloader_GetReferencedThis()->BSFadeNode_SetFadingFlag(0);
+        reinterpret_cast<FUN_007ff650_r*>(FORenderedTerminal::spGeometry.operator->())->FUN_00b4dfd0(DAT_01017130, DAT_01017130);
+        reinterpret_cast<FUN_007ff650_r*>(FORenderedTerminal::spGeometry.operator->())->BSFadeNode_TurnFadeNodeOff();
+        reinterpret_cast<FUN_007ff650_r*>(FORenderedTerminal::spGeometry.operator->())->BSFadeNode_SetFadingFlag(0);
     }
 }
 

@@ -141,6 +141,7 @@ public:
 #include "../../../include/NiColorA.h"
 #include "../../../include/SL.h"
 #include "../../../include/SceneGraph.h"
+#include "../../../include/MainFrame.h"
 #include "../../../include/Script.h"
 #include "../../../include/Setting.h"
 #define GetClass GetSignedClass
@@ -3390,8 +3391,6 @@ class TimeGlobal
 };
 extern TimeGlobal g_timeGlobal;
 
-void* __stdcall TESMain_GetMenuRoot(const char* apName, int aiFlag);
-void* __stdcall TESMain_Get3DMenuRoot(const char* apName, int aiFlag);
 float __cdecl sin_004e44b0(float afAngle);
 float __cdecl cos(float afAngle);
 
@@ -3505,8 +3504,10 @@ class InterfaceManagerCtorView_0070a130
     Obj0070a8e0 m_4d4;
 
     InterfaceManagerCtorView_0070a130();
-    InterfaceLocalNiNode* InterfaceManager_CreateSceneGraph(void* apNode);
+    SceneGraph* InterfaceManager_CreateSceneGraph(SceneGraph* graph, const char* name, bool isBuffer);
 };
+static_assert(sizeof(void*) != 4 || offsetof(InterfaceManagerCtorView_0070a130, m_pRenderedMenuObject) == 4, "menu root");
+static_assert(sizeof(void*) != 4 || offsetof(InterfaceManagerCtorView_0070a130, spMenu3DRoot) == 8, "3D menu root");
 
 // @fnv 0x0070a130
 // pdb: InterfaceManager::InterfaceManager | InterfaceManager.obj | retail, unique string literal, high
@@ -3591,8 +3592,8 @@ InterfaceManagerCtorView_0070a130::InterfaceManagerCtorView_0070a130()
         spAlpha->NiAlphaProperty_SetDestBlendMode(7);
     }
 
-    spMenu3DRoot = InterfaceManager_CreateSceneGraph(TESMain_Get3DMenuRoot("Menu3DRoot", 1));
-    m_pRenderedMenuObject = InterfaceManager_CreateSceneGraph(TESMain_GetMenuRoot("MenuRoot", 0));
+    spMenu3DRoot = InterfaceManager_CreateSceneGraph(TESMain_Get3DMenuRoot(), "Menu3DRoot", true);
+    m_pRenderedMenuObject = InterfaceManager_CreateSceneGraph(TESMain_GetMenuRoot(), "MenuRoot", false);
 
     MenuSystem::Instance(true);
     m_13c = new Obj006319e0;
@@ -4526,17 +4527,6 @@ typedef char _sizecheck_NiMatrix3[sizeof(NiMatrix3) == 36 ? 1 : -1];
 typedef char _sizecheck_NiMemObject[sizeof(NiMemObject) == 1 ? 1 : -1];
 
 typedef char _sizecheck_NiFrustum[sizeof(::NiFrustum) == 28 ? 1 : -1];
-struct FUN_00712e90_shell : public InterfaceManager
-{
-    SceneGraph* InterfaceManager_CreateSceneGraph(SceneGraph*, char*, bool);
-};
-
-namespace Local {
-
-
-}
-
-
 class GraphicsRenderer : public NiRenderer
 {
   public:
@@ -4561,6 +4551,7 @@ extern double DAT_01021790;
 extern float DAT_01022958;
 extern const float runtimeFloatSettingDefault65;
 extern FaderManager* DAT_011d8804;
+}  // namespace fnv_00712e90
 
 // Creates or reuses a SceneGraph, sets its camera rotation, aspect-based frustum and position, and adds main/cursor root nodes when not a buffer.
 // @fnv 0x00712e90
@@ -4568,8 +4559,10 @@ extern FaderManager* DAT_011d8804;
 // pdb: InterfaceManager::CreateSceneGraph | InterfaceManager.obj | retail, unique string literal, high
 // pdb params: apGraph, apName, abIsBuffer
 // pdb locals: faspectRatio, tempMemContext, rot, pscene_graph, pr, frust, xyz
-SceneGraph* FUN_00712e90_shell::InterfaceManager_CreateSceneGraph(SceneGraph* apGraph, char* apName, bool abIsBuffer)
+SceneGraph* fnv_0070a130::InterfaceManagerCtorView_0070a130::InterfaceManager_CreateSceneGraph(
+    SceneGraph* apGraph, const char* apName, bool abIsBuffer)
 {
+    using namespace fnv_00712e90;
     float faspectRatio;
     AutoMemContext tempMemContext(
         (MEM_CONTEXT)13, true,
@@ -4577,7 +4570,7 @@ SceneGraph* FUN_00712e90_shell::InterfaceManager_CreateSceneGraph(SceneGraph* ap
     SceneGraph* pscene_graph = apGraph;
     if (!pscene_graph)
         pscene_graph = new InterfaceSceneAccess(PrepareScriptMessage(apName, false), false, 0);
-    GraphicsRenderer* pr = static_cast<GraphicsRenderer*>(NiXenonRenderer_GetRenderer());
+    fnv_00712e90::GraphicsRenderer* pr = static_cast<fnv_00712e90::GraphicsRenderer*>(NiXenonRenderer_GetRenderer());
     NiMatrix3 rot;
     rot.SetRow(0, 0.0f, 0.0f, 1.0f);
     rot.SetRow(1, 1.0f, 0.0f, 0.0f);
@@ -4624,7 +4617,6 @@ SceneGraph* FUN_00712e90_shell::InterfaceManager_CreateSceneGraph(SceneGraph* ap
     }
     return pscene_graph;
 }
-}  // namespace fnv_00712e90
 
 void* __cdecl operator new(unsigned int);
 struct Widget
