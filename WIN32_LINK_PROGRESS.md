@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E385
+## Win32 checkpoint: E386
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 115,375 | **10,804** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 115,093 | **11,086** |
 | Full-game duplicate names | 617 | 582 | **35** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,127 | **367** |
-| Separate modular check, with the expanded provider set (rechecked E385) | 8,057 | 4,061 | **3,996** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,126 | **368** |
+| Separate modular check, with the expanded provider set (rechecked E386) | 8,057 | 4,049 | **4,008** |
 
-Compared with E384 (3eefc639), the strict link removed 45 missing names, added none, and left duplicates unchanged. Five startup references changed spelling at the same PC addresses, with no dependency change. The modular count is a separate check.
+Compared with E385 (9f932710), the strict link dropped by 282 names (316 removed, 34 verified replacements), with no duplicate changes. The startup trace dropped by one name (ten removed, nine replacements). The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 2,279 unresolved names, 15 duplicates and 54 startup names. Against the later integrated int280 build, the net reductions are 2,262, 12 and 81 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 2,561 unresolved names, 15 duplicates and 55 startup names. Against the later integrated int280 build, the net reductions are 2,544, 12 and 82 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E386: int386bs rebuilt the eight libraries. All 255 subsets remained duplicate-free, with no unaccounted additions after mapping. int386v linked 82 Gamebryo providers independently (0/0); the 90/93 probes fell to 4,255/4,049 missing with no duplicates (17 removed and five alternate spellings in each). All 93 input hashes remained stable.
 
 E385: int385bs rebuilt all eight libraries. All 255 combinations remained duplicate-free. Only two shader names changed (waterCameraZ and g_ISParam0), with identical dependency sets after mapping. int385v linked the 82 Gamebryo providers independently (0/0). The 90/93 probes returned 4,267/4,061 missing, no duplicates, and all 93 input hashes stayed stable.
 
@@ -443,6 +445,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E386: Integrated the scoped data change (c7903730) after resolving 17 manifest conflicts by unit and address. Kept separate light / shadow settings (007d2250 reads 011c7740, 007d20f0 reads 011c7568). Preserved renderer, input and media declarations through generation, dropped stale archive qualification, and bound the native object/water LOD roots as NiNode pointers. Updated the alternate Havok analyzer as well: the PC constructor writes one float at 011bdd84. Rebuilt both data proposals together. Checked target addresses, all 425 affected code references and the generated instruction streams with local/compiler labels and file paths normalized. The strict comparison removes 316 names and adds 34 verified replacement spellings; after mapping, eight previously missing dependencies now have providers. Media reset, current audio, door and VATS tests passed /Od and /O2. Win32 system tests covered loose/archive file handling, invalidation and shader package validation.
 - E385: Integrated the real-name data proposal (0200968d) with five manifest conflicts resolved by unit, symbol, type and original address. Checked all 51 pairs and compared all 53 rebuilt Win32 objects: matching code and call targets after normalizing the intended data references, local compiler labels and generated file paths. Of 45 missing names removed (48 mentions), 39 join an already-unresolved spelling. Only six now have storage: calendar time, tile update count, VATS shot index, both default voices and the existing runtime float. VATS lifecycle and tile/scene tests passed /Od and /O2. The import at 00fdf054 is not a fresh integer global, and the depth-stencil value at 0126f590 still needs a pointer-width review for x64.
 - E384: Restored BSAudio::QInstance (00453a70, slot 011f6d98), preserving all 341 identified direct calls across the rebuilt objects. The PC getter returns the pointer even when null, separately from the audio manager. Separated the media timer from menu scene-node access and routed seven Caravan calls through the shared controller lookup. Replaced the abstract automatic-door construction with the PC distance controller, clone, RTTI and door callback. Verified the 0x3c layout, player position slot +0x1f4, world translation +0x8c, process slot +0x610 and activation field +0x688. Confirmed that the Win32 layout checks survive source generation. test_audio_instance.py and test_door_controller.py passed /Od and /O2, including threshold equality and wrong targets. These are isolated tests, not playback or gameplay. Strict link cleared 47 names (111 mentions) and two startup names without additions or duplicate changes. The Windows audio constructor and remaining game dependencies are separate.
 - E383: Moved attacker/target reads onto CombatProcedure and compared all 112 calls in 57 PC routines (68 attacker, 44 target). The 009cfd70 melee projection reads the target four times before the attacker, not the reverse. Restored squared distance, horizontal heading, inclusive comparison, and negative-only facing-distance cache refresh at +0x5c. All seven verified facing-distance callers in melee, magic and combat utilities use the compiled bool signature. Rebuilt 17 entries from 16 sources, including both activate-object entries, and verified four function remaps and 30 new COFF mappings. Both getter bodies match the PC with relocated calls normalized. Win32 test_combat_melee.py and test_tile_lookup.run passed /Od and /O2: null/stopped target, approach/retreat/equality, height, cached versus refreshed values and distinct controller roles. The isolated test uses actor and distance inputs, not gameplay. The strict link cleared 84 missing names (88 mentions), none added, no duplicate or startup changes. Actor movement flags and avoidance dependencies remain.
@@ -1509,6 +1512,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int383s/strict-x86 (17 rebuilt) | 115,467 | 582 | 1,129 | Strict -84/+0 names, -0/+0 duplicates and -0/+0 startup. Net vs E280 recovery -2,187/-15/-52. LNK1120 remains. |
 | int384t/strict-x86 (75 entries; six rebuilt twice) | 115,420 | 582 | 1,127 | Strict -47/+0 names, -0/+0 duplicates and -2/+0 startup. Net vs E280 recovery -2,234/-15/-54. LNK1120 remains. |
 | int385b/strict-x86 (53 rebuilt) | 115,375 | 582 | 1,127 | Strict -45/+0 names, -0/+0 duplicates and -5/+5 startup spellings. LNK1120 remains. |
+| int386a/strict-x86 (158 rebuilt together) | 115,093 | 582 | 1,126 | Strict -316/+34 names, -0/+0 duplicates and -10/+9 startup. All additions mapped to prior dependencies. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1629,7 +1633,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify the separate one-declaration proposal together with these changes. Preserve separate shadow and light settings and the native scene-node pointer definitions. Then trace actor movement at 008846e0 and CombatProcedureMove::UpdateOutput (009d82e0).
+- Next: Trace combat location fields at 011a5650 and PC reads of the two interior radii. Keep actor/player movement dispatch separate and verify every call before changing CombatProcedureMove::UpdateOutput.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

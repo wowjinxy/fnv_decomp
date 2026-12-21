@@ -354,13 +354,16 @@ void __cdecl NiStaticDataManager_AddLibrary(FUN_00aa2080_callback pfnInit, int p
         return pfnInit();
 }
 
-namespace fnv_00aa2170 {
-extern MemoryManager DAT_011f6238;
 extern unsigned char DAT_011f610c;
 extern unsigned char DAT_011f610d;
+extern int DAT_011f6114;
+namespace fnv_00aa2170 {
+extern MemoryManager DAT_011f6238;
+using ::DAT_011f610c;
+using ::DAT_011f610d;
 extern unsigned int DAT_011f6108;
 extern void* DAT_011f6088[];
-extern int DAT_011f6114;
+using ::DAT_011f6114;
 extern void* DAT_011f6118;
 
 void __cdecl NiSystemSDM_Shutdown();
@@ -555,8 +558,9 @@ FUN_00aa2fb0::FUN_00aa2fb0(void* pBuffer, unsigned int uiSize) : unk10(pBuffer),
     unk0c = NiMemStream_WriteNoSwap;
 }
 
-namespace fnv_00aa3070 {
 extern unsigned char DAT_011f6229;
+namespace fnv_00aa3070 {
+using ::DAT_011f6229;
 void OEI_IO_terminate();
 void NiSystemDesc_ShutdownSystemDesc();
 void Object_DoNothing();

@@ -2664,6 +2664,7 @@ void __fastcall Tesscriptfunctions_UpdateState_005e04f0(GlobalObject_00869f00* p
     pThis->Clear(true);
 }
 
+extern int DAT_0103d43c;
 namespace fnv_005e0540 {
 class GlobalObject_00869f00
 {
@@ -2671,7 +2672,7 @@ public:
     void Clear(bool);
 };
 
-extern int DAT_0103d43c;
+using ::DAT_0103d43c;
 
 // @fnv 0x005e0540
 // src: XBOX_DEBUG_PDB 0x005e0540
@@ -6785,11 +6786,12 @@ Holder* __thiscall Holder::NiTPrimitiveArray_char_const_NiTPrimitiveArray(unsign
     return (Holder*)this;
 }
 
+extern int DAT_011cac64;
 namespace fnv_005b4a80 {
 
 
 extern signed char DAT_0118c684;
-extern int DAT_011cac64;
+using ::DAT_011cac64;
 // @fnv 0x005b4a80
 // src: EXE 0x005b4a80
 // pdb: Script::GetButtonPressedFunction | TESScriptFunctions.obj | debug, object-file run extension, low
@@ -9963,11 +9965,12 @@ bool Script_ForceTerminalBackFunction()
     return true;
 }
 
+extern bool DAT_011ad80f;
 namespace fnv_005dc530 {
 extern "C" void __cdecl _DebugLog(const char*, ...);
 extern const char* const g_011d258c_arg1;
 extern const char* const g_011d4dec_arg1;
-extern bool DAT_011ad80f;
+using ::DAT_011ad80f;
 
 // @fnv 0x005dc530
 // src: XBOX_RETAIL_PDB 0x005dc530 (was EXE)
@@ -39746,8 +39749,9 @@ bool Cmd_AlwaysShowActorSubtitles_Execute(const ScriptParameter* apParameters, c
     return true;
 }
 
-namespace fnv_005e0510 {
 extern int DAT_0103d43c;
+namespace fnv_005e0510 {
+using ::DAT_0103d43c;
 
 struct AX {
     void __thiscall BSSimpleArray_float_1024_InitialSetup(unsigned int, unsigned int);
@@ -44887,6 +44891,7 @@ bool Script_SetNoRumorsFunction(const ScriptParameter* apParameters, const char*
 }
 }  // namespace fnv_005d26b0
 
+extern float DAT_0107a214;
 namespace fnv_005d3f10 {
 class ScriptProcessView {
 public:
@@ -45268,7 +45273,7 @@ public:
 };
 
 extern "C" TESObjectREFR* g_thePlayer;
-extern float DAT_0107a214;
+using ::DAT_0107a214;
 extern __declspec(thread) bool bEchoConsole;
 
 float BSMIN(float, float);

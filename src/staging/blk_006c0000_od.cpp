@@ -533,8 +533,9 @@ void* __thiscall FUN_006db0b0_Class::Reallocate_Thunk(void* base, unsigned int c
     return _Reallocate(base, count * 0x54);
 }
 
-namespace fnv_006db330 {
 extern int DAT_0106cc14;
+namespace fnv_006db330 {
+using ::DAT_0106cc14;
 
 struct GlobalObject_00869f00
 {
@@ -572,8 +573,9 @@ FUN_006db3b0_Class* FUN_006db3b0_Class::BSSimpleArray_FastNavMeshEdgeLocationPro
     return this;
 }
 
-namespace fnv_006db3e0 {
 extern int DAT_0106cc28;
+namespace fnv_006db3e0 {
+using ::DAT_0106cc28;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -593,8 +595,9 @@ void FUN_006db3e0_Class::BSSimpleArray_FastNavMeshEdgeLocationProxy_1024_dtor()
 }
 }  // namespace fnv_006db3e0
 
-namespace fnv_006db4d0 {
 extern int DAT_0106cc3c;
+namespace fnv_006db4d0 {
+using ::DAT_0106cc3c;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -614,8 +617,9 @@ void FUN_006db4d0_Class::BSSimpleArray_NavmeshTriFan_1024_dtor()
 }
 }  // namespace fnv_006db4d0
 
-namespace fnv_006db720 {
 extern int DAT_0106cc64;
+namespace fnv_006db720 {
+using ::DAT_0106cc64;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -634,8 +638,9 @@ void FUN_006db720_Class::ResetVirtualTableAndClear_006db720()
 }
 }  // namespace fnv_006db720
 
-namespace fnv_006db930 {
 extern int DAT_0106cc8c;
+namespace fnv_006db930 {
+using ::DAT_0106cc8c;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -676,8 +681,9 @@ void* FUN_006db9e0_Class::BSSimpleArray_NavMeshTriHandle_1024_BSSimpleArray_NavM
     return this;
 }
 
-namespace fnv_006dba10 {
 extern int DAT_0106cca0;
+namespace fnv_006dba10 {
+using ::DAT_0106cca0;
 
 struct GlobalObject_00869f00
 {
@@ -718,8 +724,9 @@ AX* __thiscall FUN_006dc100_Class::BSSimpleArray_PathingNode_1024_BSSimpleArray_
     return reinterpret_cast<AX*>(this);
 }
 
-namespace fnv_006dc2f0 {
 extern int DAT_0106cc64;
+namespace fnv_006dc2f0 {
+using ::DAT_0106cc64;
 
 struct AX
 {

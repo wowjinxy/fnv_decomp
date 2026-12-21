@@ -4284,6 +4284,7 @@ bool FUN_00921120_shell::MiddleHighProcess_LoadDynamicIdle(Actor* apActor)
 }
 }  // namespace fnv_00921120
 
+extern bool DAT_011e040c;
 namespace fnv_00922960 {
 
 struct RefH
@@ -4313,7 +4314,7 @@ struct G2
     void AddHead(int*);
 };
 extern LH g_011e0424;
-extern bool DAT_011e040c;
+using ::DAT_011e040c;
 
 // @fnv 0x00922960
 // src: COMMUNITY 0x00922960

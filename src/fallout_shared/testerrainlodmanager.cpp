@@ -144,6 +144,7 @@ FUN_0057cd10::FUN_0057cd10()
     SetWindMagnitudeRange(*g_011ca48c.Float(), *g_011ca510.Float());
 }
 
+extern bool DAT_011ca430;
 namespace fnv_0057cf00 {
 extern double DAT_01011588;
 extern Setting DAT_011ca450;
@@ -152,7 +153,7 @@ extern Setting g_011ca498;
 extern Setting g_011c63cc;
 extern float DAT_011ca434;
 extern NiNode* DAT_011ca438;
-extern bool DAT_011ca430;
+using ::DAT_011ca430;
 
 // Computes a clamped max range from settings and stores it, then creates a named NiNode, attaches it at index 6, and sets a flag.
 // @fnv 0x0057cf00

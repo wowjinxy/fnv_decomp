@@ -5311,6 +5311,7 @@ solveFull:
     return 0;
 }
 
+extern int DAT_010cd45c;
 namespace fnv_00d0d020 {
 // FUN_00d0d020 - node-spawning constructor (thiscall, one Owner* argument).
 //
@@ -5544,7 +5545,7 @@ struct Owner {
     int m_334;
 };
 
-extern int DAT_010cd45c;
+using ::DAT_010cd45c;
 
 hkMemoryRouter *__cdecl hkMemoryRouter_getInstance();
 void __cdecl hkArrayUtil__reserve(Allocator *mem, void *array, unsigned int numElem, unsigned int sizeElem);

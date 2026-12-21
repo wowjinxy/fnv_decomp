@@ -3656,8 +3656,9 @@ FUN_00c1d980_cls* FUN_00c1d980_cls::FUN_00c1d980(unsigned char acFlags)
 }
 }  // namespace fnv_00c1d980
 
-namespace fnv_00c1d9b0 {
 extern int DAT_010bd6a0;
+namespace fnv_00c1d9b0 {
+using ::DAT_010bd6a0;
 void __cdecl ReleaseObjectArray(int aiValue);
 
 class FUN_00c1d9b0_pool

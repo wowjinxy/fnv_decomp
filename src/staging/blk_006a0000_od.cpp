@@ -174,8 +174,9 @@ S_006b3610* FUN_006a18b0_class::BSSimpleArray_NavMeshPOVSearchLink_1024_BSSimple
     return reinterpret_cast<S_006b3610*>(this);
 }
 
-namespace fnv_006a18e0 {
 extern int DAT_0106b3fc;
+namespace fnv_006a18e0 {
+using ::DAT_0106b3fc;
 struct GlobalObject_00869f00
 {
     int* data;
@@ -311,8 +312,9 @@ void* Runtime_ForwardCall_006a1f90(unsigned int auiSize, ScrapHeapBuffer* heap)
     return heap->Allocate(auiSize, DAT_010a2720);
 }
 
-namespace fnv_006a2580 {
 extern int DAT_0106b44c;
+namespace fnv_006a2580 {
+using ::DAT_0106b44c;
 
 struct GlobalObject_00869f00
 {
@@ -474,8 +476,9 @@ S006d0420* S006d0420::BSSimpleArray_unsigned_char_1024_BSSimpleArray_unsigned_ch
     return this;
 }
 
-namespace fnv_006a67d0 {
 extern int DAT_0106b5c0;
+namespace fnv_006a67d0 {
+using ::DAT_0106b5c0;
 
 struct GlobalObject_00869f00
 {
@@ -506,8 +509,9 @@ void FUN_006a68b0_Class::ForwardCall_006a68b0()
     ForwardCall_006a68d0();
 }
 
-namespace fnv_006a85b0 {
 extern int DAT_0106b688;
+namespace fnv_006a85b0 {
+using ::DAT_0106b688;
 
 struct GlobalObject_00869f00
 {
@@ -529,12 +533,13 @@ void FUN_006a85b0_Class::SetVtableAndProcessState_006a85b0()
 }
 }  // namespace fnv_006a85b0
 
+extern int DAT_0106b688;
 namespace fnv_006a8a00 {
 struct AX
 {
     void BSSimpleArray_float_1024_InitialSetup(unsigned int, unsigned int);
 };
-extern int DAT_0106b688;
+using ::DAT_0106b688;
 struct FUN_006a8a00 : AX
 {
     AX* Init();
@@ -572,8 +577,9 @@ unsigned char FUN_006a9560_Class::GetByteAtOffset9B() const
     return ((const unsigned char*)this)[0x9b];
 }
 
-namespace fnv_006b42a0 {
 extern int DAT_0106ba94;
+namespace fnv_006b42a0 {
+using ::DAT_0106ba94;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -589,12 +595,13 @@ void GlobalObject_00869f00::ResetVirtualTableAndClear_006b42a0()
 }
 }  // namespace fnv_006b42a0
 
+extern int DAT_0106ba94;
 namespace fnv_006b4670 {
 struct AX
 {
     void BSSimpleArray_float_1024_InitialSetup(unsigned int, unsigned int);
 };
-extern int DAT_0106ba94;
+using ::DAT_0106ba94;
 struct FUN_006b4670_class
 {
     AX* SetVtableAndProcessState_006b4670();
@@ -692,8 +699,9 @@ int* FUN_006bf670_Class::GetElementAddress_006bf670(int aiIndex)
     return (int*)((char*)*(int*)((char*)this + 4) + aiIndex * 0x1c);
 }
 
-namespace fnv_006bf690 {
 extern int DAT_0106c2e8;
+namespace fnv_006bf690 {
+using ::DAT_0106c2e8;
 
 struct Dummy_0061bf20
 {
@@ -714,8 +722,9 @@ Dummy_0061bf20* __thiscall Dummy_0061bf20::InitWithVtbl(int aiArg1, int aiArg2)
 }
 }  // namespace fnv_006bf690
 
-namespace fnv_006bf6c0 {
 extern int DAT_0106c2e8;
+namespace fnv_006bf6c0 {
+using ::DAT_0106c2e8;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -733,8 +742,9 @@ void GlobalObject_00869f00::BSSimpleArray_BoundsTriangleInfo_1024_dtor()
 }
 }  // namespace fnv_006bf6c0
 
-namespace fnv_006bf710 {
 extern int DAT_0106c2fc;
+namespace fnv_006bf710 {
+using ::DAT_0106c2fc;
 
 struct GlobalObject_00869f00
 {
@@ -780,8 +790,9 @@ void* __thiscall FUN_006bf7b0_Class::Reallocate_Thunk(int n, int m)
 }
 }  // namespace fnv_006bf7b0
 
-namespace fnv_006bfab0 {
 extern int DAT_0106c34c;
+namespace fnv_006bfab0 {
+using ::DAT_0106c34c;
 
 struct GlobalObject_00869f00
 {

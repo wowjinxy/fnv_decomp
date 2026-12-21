@@ -2303,6 +2303,7 @@ void StartMenu_SysUtilSaveCompleteCallback()
 }
 }  // namespace fnv_007d69d0
 
+extern bool DAT_011daacd;
 namespace fnv_007d6c90 {
 
 class FalloutAudioMedia
@@ -2316,7 +2317,7 @@ void* memset(void*, int, unsigned int);
 int _sprintf_s(char*, unsigned int, const char*, ...);
 void __cdecl FalloutAudio_SetMainMenuMusic(bool);
 extern TESGlobal* DAT_011c3f3c;
-extern bool DAT_011daacd;
+using ::DAT_011daacd;
 struct StartMenu_Wrap : StartMenu
 {
     void StartMenu_SetFlag(StartMenu::Flag, bool);

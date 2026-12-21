@@ -862,6 +862,7 @@ void __cdecl FalloutAudioMedia_Startup()
     (DAT_011dd1f4 + 1)->FUN_00aa6550(zero);
 }
 
+extern unsigned char DAT_011dcfa5;
 namespace fnv_008300c0 {
 struct EmptyType
 {
@@ -885,7 +886,7 @@ void _FNV_Warning(char const*, ...);
 float __cdecl ComputeAttenuatedVolume(int, float);
 
 extern int DAT_011a163c;
-extern unsigned char DAT_011dcfa5;
+using ::DAT_011dcfa5;
 extern S2f760* DAT_011dd1f4;
 extern int DAT_011dd3c8;
 extern GlobalObject_0096a2d0 g_011dd3c4;

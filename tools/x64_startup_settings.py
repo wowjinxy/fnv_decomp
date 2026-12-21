@@ -127,7 +127,8 @@ constexpr double kAvoidanceDegreesToRadians = 0.01745329238474369; // PC 0x01023
         source = re.sub(r'\*(::g_\w+)\.Bool\(\)', r'*\1.Bool()', source)
         # One owner for the native string allocator and lifetime.
         a = source.index('Setting& Setting::SetStringAndPromoteKeyOwnership')
-        b = source.index('\nnamespace fnv_004da670', a)
+        # Keep the shared renderer declarations following the obsolete method.
+        b = source.index('\n}\n', a) + 3
         source = source[:a] + source[b:]
         return '#include "fnv_setting_globals.h"\n' + source
     return source

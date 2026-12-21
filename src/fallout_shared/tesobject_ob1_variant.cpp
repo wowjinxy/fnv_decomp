@@ -2521,6 +2521,7 @@ bool GvBinaryFile::FutBinaryFileC_writeHeader(const void* data, unsigned int siz
     return true;
 }
 
+extern int DAT_011f6c88;
 namespace fnv_00ac6430 {
 namespace errac6 {
 void FUN_00ec7c56();
@@ -2862,7 +2863,7 @@ void ReportAssertionViolation(const char* fname, int line);
 void* FUN_00ec44d0(void* dst, const void* src, unsigned int count);
 }
 using namespace errac6;
-extern int DAT_011f6c88;
+using ::DAT_011f6c88;
 extern char DAT_011f6c8c[256];
 
 // @fnv 0x00ac6430
@@ -6429,10 +6430,12 @@ void ResizeEntries::ProcessState_00abb060(unsigned int count, ResizeEntry value)
         ProcessAndReturnValue_00abb280(begin() + count, end());
 }
 
+extern int DAT_010a3204;
+extern int DAT_010a3228;
 namespace fnv_00ad5500 {
 extern int DAT_010a31fc;
-extern int DAT_010a3228;
-extern int DAT_010a3204;
+using ::DAT_010a3228;
+using ::DAT_010a3204;
 
 namespace std {
 template <class _Elem> struct char_traits

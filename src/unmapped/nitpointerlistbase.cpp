@@ -67,9 +67,10 @@ void* __thiscall FUN_004edc90_t::NiTPrimitiveArray_enum_BSTextureManager_eTextur
 }
 
 class ActorCombatGroup;
+extern int DAT_010232c4;
 namespace fnv_004edcc0 {
 void __cdecl operator delete(void*);
-extern int DAT_010232c4;
+using ::DAT_010232c4;
 struct FUN_004edcc0_t
 {
     void* m;
@@ -130,8 +131,9 @@ void __thiscall FUN_004eda30_t::SetVtableAndProcessState_004eda30()
     NiFreeAlias(*(void**)((char*)this + 8));
 }
 
-namespace fnv_004edc30 {
 extern int DAT_01023294;
+namespace fnv_004edc30 {
+using ::DAT_01023294;
 struct MyMap
 {
     void* vtbl;

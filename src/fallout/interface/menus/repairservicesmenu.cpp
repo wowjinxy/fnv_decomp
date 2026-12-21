@@ -63,8 +63,9 @@ void __cdecl RepairServicesMenu_Close()
     ((Menu*)DAT_011da7f0)->LoadMenuData();
 }
 
-namespace fnv_007b82c0 {
 extern int DAT_011da7dc;
+namespace fnv_007b82c0 {
+using ::DAT_011da7dc;
 extern RepairServicesMenu* DAT_011da7f0;
 
 // @fnv 0x007b82c0

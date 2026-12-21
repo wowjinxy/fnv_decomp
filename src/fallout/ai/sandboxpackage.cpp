@@ -523,8 +523,9 @@ void __thiscall SandboxPackageOperations::BeginGettingUp()
     eState = SANDBOX_STATE_GETTING_UP;
 }
 
-namespace fnv_009f4700 {
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting255;
+namespace fnv_009f4700 {
+using ::originalRuntimeFloatSetting255;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting256;
 extern int g_011cdb3c;
 extern int g_011cd0a4;

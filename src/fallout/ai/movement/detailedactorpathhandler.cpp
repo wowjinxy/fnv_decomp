@@ -1158,11 +1158,12 @@ void* DelStandIn::FUN_009e0160(unsigned int flags)
 }
 }
 
+extern const float g_011e0994_arg1;
 namespace fnv_009e0470 {
 float __cdecl BSMAX_00404010(float, float);
 float __cdecl GetDirectionAngle(const NiPoint3&);
 extern float DAT_01092470;
-extern const float g_011e0994_arg1;
+using ::g_011e0994_arg1;
 extern double DAT_0107d1b8;
 extern double _gModifierZero;
 
@@ -1283,6 +1284,7 @@ int PathTravelUpdate::UpdatePathTravel(float afPercentTraveled, float afDeltaT)
 }
 }  // namespace fnv_009e0470
 
+extern float DAT_010923dc;
 namespace fnv_009e16e0 {
 struct FUN_009e16e0_shell : public DetailedActorPathHandler
 {
@@ -1333,7 +1335,7 @@ extern double g_d100;
 bool __fastcall GetTurretBehavior(void*);
 float __cdecl GetAngleDelta(float, float, float*);
 extern double _gModifierZero;
-extern float DAT_010923dc;
+using ::DAT_010923dc;
 extern Setting originalRuntimeFloatSetting220;
 extern const double DAT_01023128;
 extern double DAT_01092478;
@@ -2064,6 +2066,9 @@ float DetailedActorPathHandlerRot::DetailedActorPathHandler_UpdateHeading(float 
 }
 }  // namespace fnv_009e4800
 
+extern float DAT_011a5cf4;
+extern float DAT_011a5cfc;
+extern unsigned int DAT_011f2aa0;
 namespace fnv_009e5690 {
 
 
@@ -2090,10 +2095,10 @@ bool __cdecl DetailedActorPathHandler_CheckDetection(Actor* apActor, void* apHan
 extern double _gModifierZero;
 extern const double DAT_01026998;
 extern double DAT_0106b798;
-extern float DAT_011a5cf4;
-extern float DAT_011a5cfc;
+using ::DAT_011a5cf4;
+using ::DAT_011a5cfc;
 extern PC7d* g_thePlayer;
-extern unsigned int DAT_011f2aa0;
+using ::DAT_011f2aa0;
 extern GlobalObject_0044f440 g_011f2b8c;
 extern GlobalObject_0044f440 g_011f2b98;
 extern NiTPrimitiveArray<Actor*> g_011f2bf8;
@@ -3226,6 +3231,7 @@ void FUN_009e3c00_shell::AdvanceAlongPath(float afDist)
 }  // namespace fnv_009e3c00
 
 class GameTimerRecord;
+extern unsigned int DAT_011f2aa0;
 namespace fnv_009e54a0 {
 
 
@@ -3252,7 +3258,7 @@ struct FUN_009e54a0_ref
 struct GlobalObject_0044f440;
 extern int DAT_011e0e80;
 extern int DAT_011f2a9c;
-extern unsigned int DAT_011f2aa0;
+using ::DAT_011f2aa0;
 extern int DAT_011f2aa4;
 extern GlobalObject_0044f440 g_011f2bd0;
 extern NiTPrimitiveArray<Actor*> g_011f2bf8;

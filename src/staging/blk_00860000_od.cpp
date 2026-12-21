@@ -5944,6 +5944,8 @@ void CreateC790Manager(void* pvOwner)
     g_pkC790Manager = new C790Manager(pvOwner);
 }
 
+extern int DAT_011dea18;
+extern int DAT_011dea1c;
 namespace fnv_0086c880 {
 struct FUN_0045cec0
 {
@@ -5983,7 +5985,9 @@ struct Manager86
 void ClearArchiveTables();
 Manager86* Controls_GetInstance();
 void ClearTaskQueue();
-extern int DAT_011dea14, DAT_011dea18, DAT_011dea1c;
+extern int DAT_011dea14;
+using ::DAT_011dea18;
+using ::DAT_011dea1c;
 extern List86 DAT_011deb7c, DAT_011d6e5c, DAT_011deb34, DAT_011deda4, DAT_011ded58, DAT_011deb00, DAT_011ded3c,
     DAT_011dec94;
 extern Delete86* DAT_011d5730[4];

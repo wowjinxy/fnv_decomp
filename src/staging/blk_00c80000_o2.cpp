@@ -15265,10 +15265,12 @@ bool C8AC00_Self::bhkBinaryAction_Remove()
     return false;
 }
 
+extern int DAT_012681a0;
 namespace fnv_00c8af10 {
 extern __declspec(thread) unsigned int memoryCategory;
 extern int DAT_01030bf4, DAT_010c44e4, DAT_010c485c;
-extern int DAT_012680f8, DAT_012686d0, DAT_012681a0;
+extern int DAT_012680f8, DAT_012686d0;
+using ::DAT_012681a0;
 void __cdecl bhkSerializable_CloneCritLock();
 void __cdecl bhkSerializable_CloneCritUnlock();
 void* __cdecl Object_DispatchCommandFour(unsigned int size);

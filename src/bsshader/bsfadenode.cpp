@@ -580,6 +580,8 @@ void NiRenderer::SetAccumulator(NiAccumulator* accumulator)
         m_spAccum->IncRefCount();
 }
 
+extern float DAT_011f63a0;
+extern int DAT_011f9138;
 namespace fnv_00b4e490 {
 
 FNV_NI_LAYOUT_CHECK(BSFadeNode_near_offset, offsetof(BSFadeNode, fNearDistSqr), 0xac, 0xe8);
@@ -593,8 +595,8 @@ static BSShaderAccumulator* GetFadeAccumulator()
     return renderer ? BSShaderAccumulator::FromAccumulator(renderer->GetAccumulator()) : nullptr;
 }
 
-extern float DAT_011f63a0;
-extern int DAT_011f9138;
+using ::DAT_011f63a0;
+using ::DAT_011f9138;
 
 float BSMIN(float a, float b);
 float BSMAX_00404010(float a, float b);

@@ -127,10 +127,11 @@ void __cdecl callback_Tile_T(Tile* tile)
     }
 }
 
+extern int DAT_011d9224;
 namespace fnv_007543c0 {
 
 extern CharGenMenu* DAT_011d920c;
-extern int DAT_011d9224;
+using ::DAT_011d9224;
 // @fnv 0x007543c0
 // pdb: CharGenMenu::ResetSkillsFunc | CharGenMenu.obj | debug, object-file gap fill, medium
 // pdb params: apTile, aeIndex
@@ -296,6 +297,8 @@ void CharGenMenu::HandleTileClick(int aiID, Tile* apTarget)
     }
 }
 
+extern int DAT_011d9210;
+extern int DAT_011d9224;
 namespace fnv_007539a0 {
 struct List
 {
@@ -670,7 +673,8 @@ struct Player
     ActorValueOwner values;
 };
 extern Player* DAT_011dea3c;
-extern int DAT_011d9210, DAT_011d9224;
+using ::DAT_011d9210;
+using ::DAT_011d9224;
 extern const float DAT_01071c84;
 extern const char DAT_01071c88[];
 

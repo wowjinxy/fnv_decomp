@@ -11675,6 +11675,7 @@ bool Mid83b9a0::Conversation_FirstItem()
     return _p8 && *_p8->_ref_006815c0() ? 1 : 0;
 }
 
+extern float DAT_011d951c;
 namespace fnv_009344d0 {
 // Based on the earlier contributor's candidate; call contracts reconstructed from the target.
 struct SoundRef
@@ -12439,7 +12440,7 @@ struct Clock
 {
     int FUN_00825c00();
 };
-extern float DAT_011d951c;
+using ::DAT_011d951c;
 extern Setting g_011cd378, originalRuntimeFloatSetting1221, g_011e060c, originalRuntimeFloatSetting184;
 extern EventManager g_011f11e0;
 extern Clock g_timeGlobal;

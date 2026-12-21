@@ -417,6 +417,7 @@ void __cdecl hkMonitorStreamAnalyzer_mergeTreesForCombinedThreadSummary(void* ma
 }
 
 class BSAudio;
+extern float DAT_011bdd84;
 namespace fnv_00e0f800 {
 
 
@@ -429,7 +430,7 @@ inline hkMemoryRouter* audio()
 extern "C" void __cdecl hkArrayUtil__reserve(hkMemoryAllocator* mem, void* array, int numElem, int sizeElem);
 
 extern float DAT_010eaa58;
-extern float DAT_011bdd84;
+using ::DAT_011bdd84;
 extern char DAT_010cb2c0[];
 
 struct hkArrayCharLocalForm

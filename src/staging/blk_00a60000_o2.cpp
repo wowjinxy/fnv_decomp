@@ -336,9 +336,10 @@ void NiTPointerMap<const char*, unsigned short>::DeleteItem(NiTMapItem<const cha
         *(unsigned int*)&g_011c5f80 = 0;
 }
 
+extern int DAT_0109bc3c;
 namespace fnv_00a63b30 {
 extern "C" void NiFree(void*);
-extern int DAT_0109bc3c;
+using ::DAT_0109bc3c;
 extern void* g_memoryManager;
 
 
@@ -359,9 +360,10 @@ void* __thiscall FUN_00a63b30_Class::FUN_00a63b30(bool abFree)
 }
 }  // namespace fnv_00a63b30
 
+extern int DAT_0109bd98;
 namespace fnv_00a652d0 {
 extern MemoryManager _g_memoryManager;
-extern int DAT_0109bd98;
+using ::DAT_0109bd98;
 void __cdecl ReleaseObjectArray(void*);
 struct FUN_00a652d0_class
 {

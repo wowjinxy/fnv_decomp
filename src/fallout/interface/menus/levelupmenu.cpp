@@ -150,13 +150,14 @@ int __cdecl LevelUpMenu_GetMenuID_0()
     return 0x403;
 }
 
+extern int DAT_011d9fdc;
 namespace fnv_007851d0 {
 struct PC7d
 {
     NiNodeBooleanState_levelupmenu* GetCharacterProgressionInfo();
 };
 extern PC7d* g_thePlayer;
-extern int DAT_011d9fdc;
+using ::DAT_011d9fdc;
 extern "C" void __cdecl StatsMenu_UpdatePlayerName();
 void __cdecl HUDMainMenu_ClearXPMeterFinishedMoving();
 void __cdecl CharacterProgression_FinishLevelUp();
@@ -300,8 +301,9 @@ void Object_ClearTileStateAndNotify(Tile* pTile)
     }
 }
 
-namespace fnv_00786570 {
 extern int DAT_011d9fe0;
+namespace fnv_00786570 {
+using ::DAT_011d9fe0;
 template <int N> struct Pad;
 template <> struct Pad<1>
 {
@@ -633,6 +635,8 @@ int __cdecl LevelUpMenu_SortPerksFunc(ListBoxItem<BGSPerk*>* apItem1, ListBoxIte
 }
 }  // namespace fnv_007865d0
 
+extern int DAT_011d9fe4;
+extern int DAT_011d9fec;
 namespace fnv_007866e0 {
 struct TGF
 {
@@ -644,8 +648,8 @@ int __cdecl MinInt(int, int);
 int __cdecl BSMAX_00647b70(int, int);
 int GetTileValueID(char const*, int);
 
-extern int DAT_011d9fe4;
-extern int DAT_011d9fec;
+using ::DAT_011d9fe4;
+using ::DAT_011d9fec;
 extern int DAT_011d9ff0;
 extern char const str_01020764[];
 extern char const str_01073e14[];
@@ -940,6 +944,8 @@ void LevelView::LevelUpMenu_DoEnter(int aiID, ViewTile* apTarget)
     }
 }
 
+extern int DAT_011d9fe4;
+extern int DAT_011d9ff8;
 namespace fnv_00785540 {
 struct SkillTile
 {
@@ -1336,7 +1342,9 @@ struct FallbackSetting
 };
 extern FallbackSetting DAT_011d35b8;
 extern PlayerSkills* DAT_011dea3c;
-extern int DAT_011d9ff0, DAT_011d9fe4, DAT_011d9ff8;
+extern int DAT_011d9ff0;
+using ::DAT_011d9fe4;
+using ::DAT_011d9ff8;
 extern const char str_01073dcc[], str_01073db8[], str_0106eb00[];
 unsigned int FUN_0066ecf0(int);
 int FUN_0066ec10(int, unsigned char);

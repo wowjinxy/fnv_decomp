@@ -292,6 +292,7 @@ struct HkpcpuworldraycastjobInterfaceView
 void __cdecl castRayBroadPhase(HkpcpuworldraycastjobInterfaceView* broadphase, Source* command, Output* collector, Spawned* fixedBufferHitCollector);
 
 #include <xmmintrin.h>
+extern __m128 DAT_010cd670;
 namespace fnv_00df8df0 {
 #include <windows.h>
 #include <xmmintrin.h>
@@ -302,7 +303,8 @@ extern unsigned int DAT_0126835c;
 extern const char DAT_010dbaf8, DAT_010dbae4, DAT_010dbad8, DAT_010dbacc;
 extern const char DAT_010dbb0c[], DAT_010c41f8[];
 extern const char DAT_010dbb04, DAT_010ccfac, DAT_010ccfa0, DAT_010ccf8c, DAT_010c3bb8;
-extern __m128 DAT_01267e30, DAT_010c7170, DAT_010cd670;
+extern __m128 DAT_01267e30, DAT_010c7170;
+using ::DAT_010cd670;
 extern const float DAT_01012068;
 struct __declspec(align(16)) Vec
 {

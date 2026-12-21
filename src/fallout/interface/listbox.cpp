@@ -155,13 +155,14 @@ AX* FUN_00723f50_shell::InitializeArrayView()
     return this;
 }
 
+extern int DAT_010703c8;
 namespace fnv_00723f80 {
 struct GlobalObject_00869f00
 {
     void Clear(bool);
 };
 
-extern int DAT_010703c8;
+using ::DAT_010703c8;
 
 struct FUN_00723f80_shell
 {

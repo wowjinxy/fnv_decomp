@@ -600,6 +600,7 @@ void NiPersistentSrcTextureRendererData::LoadBinary(NiStream& kStream)
     }
 }
 
+extern int DAT_0126f0ec;
 namespace fnv_00e75a70 {
 extern "C" long __declspec(dllimport) __stdcall InterlockedDecrement(volatile long*) throw();
 extern "C" void __cdecl _NiFreeAlias(void*) throw();
@@ -617,7 +618,7 @@ extern "C" void __cdecl NiStream_UnregisterLoader(const char*) throw();
 void __cdecl RegisterNiStreamFactory() throw();
 
 extern int DAT_011bf558;
-extern int DAT_0126f0ec;
+using ::DAT_0126f0ec;
 extern void* DAT_0126f108[256];
 
 extern MemoryManager DAT_011f6238;

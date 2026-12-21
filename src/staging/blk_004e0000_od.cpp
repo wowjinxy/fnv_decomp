@@ -1231,8 +1231,9 @@ FUN_004edf70::FUN_004edf70(unsigned short ausSize, unsigned short y)
         data = 0;
 }
 
-namespace fnv_004edfe0 {
 extern int DAT_010232c4;
+namespace fnv_004edfe0 {
+using ::DAT_010232c4;
 struct FUN_004edfe0
 {
     int* p;

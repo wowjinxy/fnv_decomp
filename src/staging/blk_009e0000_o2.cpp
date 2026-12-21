@@ -399,10 +399,11 @@ int* __thiscall FUN_009fcee0_class::ProcessAndReturnValue_009fcee0(int aiValue, 
     return (int*)this;
 }
 
+extern int DAT_01093f14;
 namespace fnv_009fcf10 {
 int __stdcall Object_ProcessAndTransformResult_009f9980(int a, int b);
 void __stdcall GetObjectPointer(int a, int b);
-extern int DAT_01093f14;
+using ::DAT_01093f14;
 
 // @fnv 0x009fcf10
 // src: GUESS 0x009fcf10 (confidence: low)
@@ -834,9 +835,10 @@ int __thiscall FUN_009fcc20_class::Initialize(int a, int b, int c)
     return (int)this;
 }
 
+extern int DAT_011f3298;
 namespace fnv_009fce80 {
 extern int DAT_011f3294;
-extern int DAT_011f3298;
+using ::DAT_011f3298;
 extern int(__stdcall* DAT_00fdf1c4)(int*);
 extern void(__stdcall* DAT_00fdf0a8)(int);
 // @fnv 0x009fce80

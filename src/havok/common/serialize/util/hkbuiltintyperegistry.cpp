@@ -623,11 +623,14 @@ void FUN_00d47ce0_class::CollectMapValues(hkArray<int>& classes) const
 }
 }  // namespace fnv_00d47ce0
 
-namespace fnv_00d47d70 {
 extern int DAT_010cf7d4;
 extern int DAT_010cf804;
-extern int DAT_010cf7b0;
 extern int DAT_010cf844;
+namespace fnv_00d47d70 {
+using ::DAT_010cf7d4;
+using ::DAT_010cf804;
+extern int DAT_010cf7b0;
+using ::DAT_010cf844;
 extern const char str_010cf830[];
 
 __forceinline void* AllocateRegistryMemory(hkMemoryRouter* router, int size)

@@ -736,8 +736,9 @@ FUN_0062a480_Class* __thiscall FUN_0062a480_Class::bhkArrowTargetListener_bhkArr
     return this;
 }
 
-namespace fnv_00631780 {
 extern int DAT_0104e4bc;
+namespace fnv_00631780 {
+using ::DAT_0104e4bc;
 
 struct GlobalObject_00869f00
 {

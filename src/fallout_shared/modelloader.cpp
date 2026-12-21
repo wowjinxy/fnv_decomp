@@ -5824,9 +5824,10 @@ void FUN_00449030Class::CallMemberFunction(void)
 }
 }  // namespace fnv_00449030
 
+extern int DAT_011c3b38;
 namespace fnv_004490e0 {
 extern int DAT_01017138;
-extern int DAT_011c3b38;
+using ::DAT_011c3b38;
 int __cdecl FinishScriptRunLock(void*);
 
 struct FUN_004490e0_Class

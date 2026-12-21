@@ -213,8 +213,9 @@ AX* AX::BSSimpleArray_DismemberedLimb_1024_BSSimpleArray()
     return this;
 }
 
-namespace fnv_004385a0 {
 extern int DAT_01015ffc;
+namespace fnv_004385a0 {
+using ::DAT_01015ffc;
 struct GlobalObject_00869f00
 {
     void Clear(bool);

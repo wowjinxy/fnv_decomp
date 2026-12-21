@@ -477,6 +477,7 @@ void __fastcall CombatState_UpdateState_009a3410(GlobalObject_00869f00* this_)
     this_->Clear(true);
 }
 
+extern int DAT_0108e090;
 namespace fnv_009a35f0 {
 struct GlobalObject_00869f00
 {
@@ -484,7 +485,7 @@ struct GlobalObject_00869f00
     void __thiscall Clear(bool);
 };
 
-extern int DAT_0108e090;
+using ::DAT_0108e090;
 
 struct FUN_009a35f0_shell : GlobalObject_00869f00
 {
@@ -2094,8 +2095,9 @@ FUN_009a3430_shell* FUN_009a3430_shell::BSSimpleArray_UnreachableCoverLocation_1
     return this;
 }
 
-namespace fnv_009a3460 {
 extern int DAT_0108e07c;
+namespace fnv_009a3460 {
+using ::DAT_0108e07c;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -3149,8 +3151,9 @@ void FUN_009a0e10_shell::CollectAvoidanceItems(BSSimpleArray<void*, 1024>* apArr
 }
 }  // namespace fnv_009a0e10
 
-namespace fnv_009a0f40 {
 extern const float runtimeFloatSettingDefault1296;
+namespace fnv_009a0f40 {
+using ::runtimeFloatSettingDefault1296;
 
 struct CoordinateTriple
 {
@@ -4718,6 +4721,7 @@ struct CombatWorld
     float BGSWorldLocation_GetDistanceSquared(const CombatWorld&);
 };
 
+extern bool DAT_011a4d34;
 namespace fnv_00997cf0 {
 
 struct CombatStamp
@@ -4810,7 +4814,8 @@ struct CombatSetting
 extern CombatSetting DAT_011cf45c, DAT_011cfbcc, DAT_011ceed8;
 extern CombatHazardHolder* DAT_011f1958;
 extern CombatActor* DAT_011dea3c;
-extern bool DAT_011f1ae4, DAT_011a4d34;
+extern bool DAT_011f1ae4;
+using ::DAT_011a4d34;
 extern float DAT_011a5310, DAT_011a530c, DAT_011a5308, DAT_0108df70;
 float CombatTimer_GetTimer();
 float FUN_00476b70(float, float);
@@ -9727,10 +9732,12 @@ bool CombatState::GetHasBufferedDetection_0097ee90()
 }
 
 
-namespace fnv_0099d030 {
-using ::SettingT;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting401;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting402;
+namespace fnv_0099d030 {
+using ::SettingT;
+using ::originalRuntimeFloatSetting401;
+using ::originalRuntimeFloatSetting402;
 
 class CalendarDays
 {

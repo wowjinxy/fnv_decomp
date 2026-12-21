@@ -232,8 +232,9 @@ FUN_009836d0_class* FUN_009836d0_class::BSSimpleArray_CoverReservation_1024_BSSi
     return this;
 }
 
-namespace fnv_00983700 {
 extern int DAT_0108d124;
+namespace fnv_00983700 {
+using ::DAT_0108d124;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -418,8 +419,9 @@ AX* FUN_0098f510::Set()
     return this;
 }
 
-namespace fnv_0098f540 {
 extern int DAT_0108d744;
+namespace fnv_0098f540 {
+using ::DAT_0108d744;
 
 struct GlobalObject_00869f00
 {
@@ -443,8 +445,9 @@ void FUN_0098f540::Init()
 }
 }  // namespace fnv_0098f540
 
-namespace fnv_0098f560 {
 extern int DAT_0108d758;
+namespace fnv_0098f560 {
+using ::DAT_0108d758;
 
 struct GlobalObject_00869f00
 {
@@ -586,8 +589,9 @@ int __thiscall FUN_00990540_shell::CombatGroupData_GetMemberMinimumTargetDetecti
     return m_0c;
 }
 
-namespace fnv_00990ef0 {
 extern int DAT_0108d758;
+namespace fnv_00990ef0 {
+using ::DAT_0108d758;
 
 struct FUN_006dc440_class
 {
@@ -774,13 +778,14 @@ unsigned int* FUN_009962d0_class::GetFieldAt2050()
     return *reinterpret_cast<unsigned int**>(reinterpret_cast<unsigned char*>(this) + 0x2050);
 }
 
+extern int DAT_0108dc80;
 namespace fnv_00996540 {
 struct GlobalObject_00869f00
 {
     void Clear(bool);
 };
 
-extern int DAT_0108dc80;
+using ::DAT_0108dc80;
 
 struct FUN_00996540
 {
@@ -816,8 +821,9 @@ void FUN_00996640::Init()
 }
 }  // namespace fnv_00996640
 
-namespace fnv_009966c0 {
 extern int DAT_0108dcbc;
+namespace fnv_009966c0 {
+using ::DAT_0108dcbc;
 
 struct AX
 {
@@ -835,8 +841,9 @@ AX* AX::BSSimpleArray_AStarNode_CombatPlanNode_CombatPlanLink_1024_BSSimpleArray
 }
 }  // namespace fnv_009966c0
 
-namespace fnv_009966f0 {
 extern int DAT_0108dcbc;
+namespace fnv_009966f0 {
+using ::DAT_0108dcbc;
 
 struct GlobalObject_00869f00
 {
@@ -899,8 +906,9 @@ AX* FUN_00996bd0_class::SetVtableAndProcessState_00996bd0()
 }
 }  // namespace fnv_00996bd0
 
-namespace fnv_00996db0 {
 extern int DAT_0108dcbc;
+namespace fnv_00996db0 {
+using ::DAT_0108dcbc;
 
 struct AX
 {

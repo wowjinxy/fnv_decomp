@@ -3299,13 +3299,15 @@ int __cdecl MiscStatManager_GetVal(int aeID)
     return DAT_011c6d50[aeID][1];
 }
 
+extern float DAT_011caafc;
+extern float DAT_011cab20;
 namespace fnv_005a38e0 {
 extern int DAT_011caae8;
 extern int DAT_011caaec;
 extern float DAT_011caaf0;
 extern int DAT_011caaf4;
 extern int DAT_011caaf8;
-extern float DAT_011caafc;
+using ::DAT_011caafc;
 extern int DAT_011cab00;
 extern int DAT_011cab04;
 extern float DAT_011cab08;
@@ -3314,7 +3316,7 @@ extern int DAT_011cab10;
 extern int DAT_011cab14;
 extern int DAT_011cab18;
 extern int DAT_011cab1c;
-extern float DAT_011cab20;
+using ::DAT_011cab20;
 
 // Sets a block of global ints and floats to zero.
 // @fnv 0x005a38e0
@@ -15372,6 +15374,7 @@ bool Script_GetWeatherPercentConditionFunction(void* apRefObject, void* apParam1
 }
 }  // namespace fnv_0059eb60
 
+extern float DAT_011cab20;
 namespace fnv_0059f540 {
 struct TlsData
 {
@@ -15389,7 +15392,7 @@ class RaceP
 };
 
 extern TESObjectREFR* DAT_011cab1c;
-extern float DAT_011cab20;
+using ::DAT_011cab20;
 // Caches the playable-race result by reference pointer, logs it when bDebug is set, and always returns true.
 // @fnv 0x0059f540
 // src: XBOX_PDB 0x0059f540

@@ -326,6 +326,7 @@ void __fastcall ModifierList_LoadGame(ActorValueModifierList* apLoadGameBuffer)
 }
 }  // namespace fnv_009379c0
 
+extern int DAT_011e0750;
 namespace fnv_009378d0 {
 struct Modifier;
 
@@ -341,7 +342,7 @@ struct Host37870
     bool ModifierList_WriteModifier(Modifier*);
 };
 
-extern int DAT_011e0750;
+using ::DAT_011e0750;
 
 // @fnv 0x009378d0
 // src: XBOX_RETAIL_PDB 0x009378d0

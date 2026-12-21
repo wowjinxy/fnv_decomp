@@ -972,11 +972,12 @@ FUN_00cc66b0::~FUN_00cc66b0()
     --DAT_0126860c;
 }
 
+extern int DAT_01268660;
 namespace fnv_00cca950 {
 extern int DAT_012680f8;
 extern int DAT_01268250;
 extern int DAT_01268274;
-extern int DAT_01268660;
+using ::DAT_01268660;
 extern int DAT_01030bf4;
 extern int DAT_01030b0c;
 extern int DAT_01030a24;
@@ -1035,6 +1036,7 @@ FUN_00ccb180_class* __thiscall FUN_00ccb180_class::FUN_00ccb180(int flag)
     return this;
 }
 
+extern int DAT_0126868c;
 namespace fnv_00ccd100 {
 extern int DAT_01030a24;
 extern int DAT_01030b0c;
@@ -1043,7 +1045,7 @@ extern int DAT_010ca834;
 extern int DAT_012680f8;
 extern int DAT_01268250;
 extern int DAT_01268274;
-extern int DAT_0126868c;
+using ::DAT_0126868c;
 struct BhkReferenceState {
     void* m_pVtable;
     int m_iRefCount;
@@ -1116,11 +1118,12 @@ BhkReferenceState* FUN_00cce990_shell::bhkConvexTransformShape_ctor()
 }
 }  // namespace fnv_00cce990
 
+extern int DAT_012686c0;
 namespace fnv_00ccf7c0 {
 extern int DAT_012680f8;
 extern int DAT_01268250;
 extern int DAT_01268274;
-extern int DAT_012686c0;
+using ::DAT_012686c0;
 extern int DAT_01030bf4;
 extern int DAT_01030b0c;
 extern int DAT_01030a24;
@@ -1418,11 +1421,12 @@ FUN_00cc4990::FUN_00cc4990()
     m_pVtable = &DAT_010c99e0;
 }
 
+extern int DAT_012685e8;
 namespace fnv_00cc5130 {
 extern int DAT_0108febc;
 extern int DAT_01268188;
 extern int DAT_010c9a14;
-extern int DAT_012685e8;
+using ::DAT_012685e8;
 
 struct A51BF0Base {
     static void* __cdecl operator new(unsigned int size);
@@ -1491,11 +1495,12 @@ FUN_00cc5f10_Class* FUN_00cc5f10_Class::FUN_00cc5f10(unsigned int flag)
     return this;
 }
 
+extern int DAT_01268600;
 namespace fnv_00cc60b0 {
 extern int DAT_0108febc;
 extern int DAT_010c9b0c;
 extern int DAT_01268188;
-extern int DAT_01268600;
+using ::DAT_01268600;
 
 struct A51BF0Base {
     void* m_pVtable;
@@ -1964,6 +1969,8 @@ bool __fastcall bhkExtendedMeshShapeData_IsEqual(char* p, int, char* q)
     return q == p;
 }
 
+extern int DAT_010ca744;
+extern int DAT_01268678;
 namespace fnv_00ccbd70 {
 struct A51BF0Base {
     static void* __cdecl operator new(unsigned int size);
@@ -1975,9 +1982,9 @@ struct S_00cb79d0_Base : A51BF0Base {
 
 extern int DAT_01030bf4;
 extern int DAT_010c44e4;
-extern int DAT_010ca744;
+using ::DAT_010ca744;
 extern int DAT_012680f8;
-extern int DAT_01268678;
+using ::DAT_01268678;
 extern int DAT_012686d0;
 
 struct BD70_Object : S_00cb79d0_Base {
@@ -3636,14 +3643,16 @@ void CC3320Constraint::bhkMotorAction_CopyCinfo(CC3320Info* arInfo)
     arInfo->m_fMinimum = GetMin(this);
 }
 
+extern int DAT_01268118;
+extern int DAT_012685b8;
 namespace fnv_00cc33a0 {
 extern "C" void* __cdecl Object_DispatchCommandFour(unsigned int);
 extern int DAT_0102016c;
 extern int DAT_0102009c;
 extern int DAT_010c9634;
 extern int DAT_01268154;
-extern int DAT_01268118;
-extern int DAT_012685b8;
+using ::DAT_01268118;
+using ::DAT_012685b8;
 
 struct PhysicsElement {
     void* vtable;
@@ -5957,6 +5966,7 @@ int ObjectHolder::EnsureObjectAllocated() {
 }
 }  // namespace fnv_00cc5340
 
+extern int DAT_012685e8;
 namespace fnv_00cc53f0 {
 extern void* __cdecl Object_DispatchCommandFour(unsigned int);
 extern "C" void __cdecl bhkSerializable_CloneCritLock();
@@ -5964,7 +5974,7 @@ extern "C" void __cdecl bhkSerializable_CloneCritUnlock();
 extern int DAT_0108febc;
 extern int DAT_010c9a14;
 extern int DAT_01268188;
-extern int DAT_012685e8;
+using ::DAT_012685e8;
 extern __declspec(thread) int hkThreadAllocationFlag;
 
 }  // namespace fnv_00cc53f0
@@ -6279,6 +6289,7 @@ void __thiscall FUN_00cc5ee0_class::ClearInterface(char abClear)
     }
 }
 
+extern int DAT_01268600;
 namespace fnv_00cc6140 {
 struct Helper {
     void bhkConstraint_CopyMembers(void* pDest, int arCloneData);
@@ -6293,7 +6304,7 @@ extern "C" void __cdecl bhkSerializable_CloneCritUnlock();
 extern "C" void* __cdecl Object_DispatchCommandFour(unsigned int);
 
 extern int DAT_01268188;
-extern int DAT_01268600;
+using ::DAT_01268600;
 extern int DAT_0108febc;
 extern int DAT_010c9b0c;
 
@@ -24169,6 +24180,7 @@ FUN_00cc2ac0::~FUN_00cc2ac0() {
   --DAT_012685ac;
 }
 
+extern int DAT_010c5398;
 namespace fnv_00cc5c70 {
 struct TlsBlock_t
 {
@@ -24364,7 +24376,7 @@ struct TlsGuard_t
     }
 };
 
-extern int DAT_010c5398;
+using ::DAT_010c5398;
 
 struct PoolAlloc { void* __thiscall Game_DoHeapAlloc(unsigned int n); };
 extern PoolAlloc DAT_011f6238;

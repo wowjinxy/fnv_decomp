@@ -2641,8 +2641,9 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
 }
 }  // namespace fnv_00832cb0
 
-namespace fnv_008366e0 {
 extern unsigned int DAT_011dd428;
+namespace fnv_008366e0 {
+using ::DAT_011dd428;
 
 extern unsigned int DAT_011dd448;
 

@@ -482,8 +482,9 @@ bool __cdecl MatchTriangleID(const unsigned short& entry, const unsigned short& 
     return entry == key;
 }
 
-namespace fnv_0069b1d0 {
 extern int DAT_0106b1cc;
+namespace fnv_0069b1d0 {
+using ::DAT_0106b1cc;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -556,8 +557,9 @@ int* Dummy_0069af30::BSSimpleArray_FastNavMeshEdgeHandle_1024_BSSimpleArray_Fast
     return (int*)this;
 }
 
-namespace fnv_0069b2f0 {
 extern int DAT_0106b1e0;
+namespace fnv_0069b2f0 {
+using ::DAT_0106b1e0;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -643,8 +645,9 @@ NavMeshBounds::NavMeshBoundsTriangle& BSSimpleArray<NavMeshBounds::NavMeshBounds
     return *(NavMeshBounds::NavMeshBoundsTriangle*)(aiValue * 6 + (char*)pBuffer);
 }
 
-namespace fnv_0069cd40 {
 extern int DAT_0106b28c;
+namespace fnv_0069cd40 {
+using ::DAT_0106b28c;
 struct GlobalObject_00869f00
 {
     void Clear(bool);

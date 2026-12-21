@@ -296,8 +296,9 @@ FUN_0061bef0_class::FUN_0061bef0_class(void* apArg1, void* apArg2)
     vtbl = &DAT_0104d450;
 }
 
-namespace fnv_0061bf50 {
 extern int DAT_0104d458;
+namespace fnv_0061bf50 {
+using ::DAT_0104d458;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -939,8 +940,9 @@ FUN_00601000::FUN_00601000(short x, short y)
         p = 0;
 }
 
-namespace fnv_0060bd20 {
 extern int DAT_0104aae0;
+namespace fnv_0060bd20 {
+using ::DAT_0104aae0;
 struct FUN_0060bd20_class
 {
     int* m_vft;

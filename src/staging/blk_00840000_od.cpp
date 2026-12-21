@@ -865,9 +865,10 @@ void FUN_00844660_Class::NiTMapBase_DFALL_NiTMapItem_unsigned_int_BGSReconstruct
     _NiFreeAlias((void*)m_data);
 }
 
+extern int DAT_0107eca8;
 namespace fnv_00844840 {
 extern "C" void __cdecl _NiFreeAlias(void*);
-extern int DAT_0107eca8;
+using ::DAT_0107eca8;
 
 struct FUN_00844840_
 {
@@ -922,8 +923,9 @@ void FUN_00844a40::NiTMapBase_DFALL_NiTMapItem_unsigned_int_BGSReconstructCellBl
     NiFreeAlias(reinterpret_cast<void**>(this)[2]);
 }
 
-namespace fnv_0084b720 {
 extern int DAT_0107f4c8;
+namespace fnv_0084b720 {
+using ::DAT_0107f4c8;
 void __cdecl _NiFreeAlias(void*);
 struct FUN_0084b720
 {
@@ -986,9 +988,10 @@ void __thiscall FUN_00853210_cls::NiTMapBase_DFALL_NiTMapItem_unsigned_int_BSSim
     NiFree(*(void**)((char*)this + 8));
 }
 
+extern int DAT_010800a8;
 namespace fnv_00853340 {
 extern "C" void __cdecl _NiFreeAlias(void*);
-extern int DAT_010800a8;
+using ::DAT_010800a8;
 
 struct FUN_00853340 : NiTPointerMap<int, int>
 {
@@ -1375,10 +1378,11 @@ void* __thiscall FUN_0084d270_class::FUN_0084d270(unsigned int flags)
     return this;
 }
 
+extern int DAT_0107f734;
 namespace fnv_0084d2a0 {
 extern "C" void* __cdecl NiMalloc(unsigned int);
 extern "C" void* __cdecl memset(void* dst, int c, unsigned int n);
-extern int DAT_0107f734;
+using ::DAT_0107f734;
 struct FUN_0084d2a0_t
 {
     int* vtbl;
@@ -2237,12 +2241,14 @@ void* FUN_0084fd70_class::DestroyAndFree(unsigned int flags)
     return this;
 }
 
+extern int DAT_011a224c;
+extern bool DAT_011de23c;
 namespace fnv_00850720 {
 char __cdecl ConsumeByteAtE4();
 extern BGSSaveLoadManager* DAT_011de134;
 extern char DAT_011de138[];
-extern int DAT_011a224c;
-extern bool DAT_011de23c;
+using ::DAT_011a224c;
+using ::DAT_011de23c;
 // Calls ConsumeByteAtE4 and, if it returns 1, invokes DAT_011de134->LoadGame with DAT_011de138, DAT_011a224c, DAT_011de23c and true.
 // @fnv 0x00850720
 // src: COMMUNITY 0x00850720

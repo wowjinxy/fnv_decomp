@@ -388,6 +388,10 @@ def port_main_scene(source):
     source = source.replace('void DistantLODShaderProperty_SetLODTreeParent(int apLODTreeParent)',
                             'void DistantLODShaderProperty_SetLODTreeParent(NiNode* apLODTreeParent)')
 
+    # These two slots are shared with the scene accessors and reset routine.
+    source = source.replace(
+        'extern int DAT_011dea18;\nextern int DAT_011dea1c;\nnamespace fnv_0086d590 {',
+        'NiNode* DAT_011dea18 = nullptr;\nNiNode* DAT_011dea1c = nullptr;\nnamespace fnv_0086d590 {')
     a = source.index('namespace fnv_0086d590 {')
     b = source.index('}  // namespace fnv_0086d590', a)
     scene = source[a:b]
@@ -404,8 +408,6 @@ def port_main_scene(source):
                  'TESMain_CreateMenuRootNode', 'CreateMenuRootNode3D', 'FUN_00b55540'):
         scene = re.sub(r'^(?:extern )?(?:void|int) ' + name + r'\([^\n]+;\n|'
                        r'^(?:extern )?void ' + name + r'\(\);\n', '', scene, flags=re.M)
-    scene = scene.replace('extern int DAT_011dea18;', 'NiNode* DAT_011dea18 = nullptr;')
-    scene = scene.replace('extern int DAT_011dea1c;', 'NiNode* DAT_011dea1c = nullptr;')
     scene = scene.replace('extern InputObject* DAT_011dea14;', 'InputObject* DAT_011dea14 = nullptr;')
     scene = scene.replace('extern int DAT_011ad82c;', 'unsigned int DAT_011ad82c = 0;')
     scene = scene.replace('extern float DAT_011fd870;', 'float DAT_011fd870 = 0.0f;')

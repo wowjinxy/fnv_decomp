@@ -102156,6 +102156,7 @@ void S89::Actor_ForceAttackActor(void* apTarget, void* apLocation, bool a3, void
 }
 }  // namespace fnv_0089fcf0
 
+extern int DAT_011df674;
 namespace fnv_008a3100 {
 using ::NiPoint3;
 struct Motion
@@ -103130,7 +103131,7 @@ struct ActorUpdateShell : Actor
 };
 
 extern ActorUpdateShell* DAT_011dea3c;
-extern int DAT_011df674;
+using ::DAT_011df674;
 extern const double DAT_01012060, DAT_01066808, DAT_01023128, DAT_010217d8;
 extern NiPoint3 DAT_011f426c;
 extern ::Setting DAT_011cd2f4, DAT_011cd750, DAT_011cdbb8, DAT_011df828, DAT_011df810, DAT_011df78c, DAT_011df700;
@@ -130702,6 +130703,7 @@ void UpdateActor::Actor_Process(float afDelta)
 }
 }  // namespace fnv_00886360
 
+extern float DAT_011d951c;
 namespace fnv_008a20d0 {
 
 
@@ -130742,7 +130744,7 @@ extern GlobalObject_0045cf30 g_011e05ec;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting1221;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting184;
 extern SettingT_GameSettingCollection_ g_011e060c;
-extern float DAT_011d951c;
+using ::DAT_011d951c;
 
 class GlobalSubtitles
 {

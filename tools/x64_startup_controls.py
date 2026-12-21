@@ -250,6 +250,7 @@ def port_controller_ui(source):
     # must not move gameplay's previous/current packet window.
     source = source.replace('extern XS DAT_011d8a54;\nextern XS DAT_011d8a6c;\n', '')
     source = source.replace('extern bool DAT_011d8a84;\n', '')
+    source = source.replace('using ::DAT_011d8a84;\n', '')
     source = source.replace('    DAT_011d8a54 = DAT_011d8a6c;\n    DAT_011d8a84 = !XInputGetState_009f996e(0, &DAT_011d8a6c);',
                             '    const bool DAT_011d8a84 = FnvInput::RefreshControllerConnection();')
     source = source.replace('    Scratch buf;\n    DAT_011d8a84 = XInputGetState_009f996e(0, &buf) == 0;',

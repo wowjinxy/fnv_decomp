@@ -971,13 +971,14 @@ void __thiscall FUN_006d07d0_shell::ProcessEntries_006d07d0(void* a, void* b, un
     }
 }
 
+extern double DAT_0101e5a0;
 namespace fnv_006d1620 {
 struct MersenneTwister
 {
     unsigned int GetRandomUInt();
     float BSRandom_FloatNegPiToPi();
 };
-extern double DAT_0101e5a0;
+using ::DAT_0101e5a0;
 // @fnv 0x006d1620
 // src: COMMUNITY 0x006d1620
 // pdb: BSRandom::FloatNegPiToPi | Pathfind.obj | debug, upstream name already matches, high

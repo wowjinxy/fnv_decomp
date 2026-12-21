@@ -470,8 +470,9 @@ void FUN_00977c90_class::HighProcess_SetRadiationLevel(float value)
     *(float*)((char*)this + 0x440) = value;
 }
 
-namespace fnv_00978a60 {
 extern int DAT_0108c23c;
+namespace fnv_00978a60 {
+using ::DAT_0108c23c;
 
 struct GlobalObject_00869f00
 {
@@ -489,8 +490,9 @@ void GlobalObject_00869f00::ResetToGlobalData()
 }
 }  // namespace fnv_00978a60
 
-namespace fnv_00978cd0 {
 extern int DAT_0108c278;
+namespace fnv_00978cd0 {
+using ::DAT_0108c278;
 
 struct GlobalObject_00869f00
 {
@@ -3304,14 +3306,19 @@ void PlayerDOFOwner::UpdateDepthOfField()
     dof->SetStrength(originalRuntimeFloatSetting535.GetFloatValue());
 }
 
-namespace fnv_00965270 {
-
-using ::SettingT;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting529;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting530;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting531;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting532;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting533;
+namespace fnv_00965270 {
+
+using ::SettingT;
+using ::originalRuntimeFloatSetting529;
+using ::originalRuntimeFloatSetting530;
+using ::originalRuntimeFloatSetting531;
+using ::originalRuntimeFloatSetting532;
+using ::originalRuntimeFloatSetting533;
 struct GlobalObject_0040e0b0
 {
     float* Float();

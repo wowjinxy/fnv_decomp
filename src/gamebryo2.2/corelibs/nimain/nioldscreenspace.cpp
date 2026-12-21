@@ -100,10 +100,11 @@ NiRTTI* __cdecl NiScreenPolygon_GetRTTI()
     return &g_011f5e64;
 }
 
+extern int DAT_0109f914;
 namespace fnv_00a8ffc0 {
 void __fastcall ConstructNiRefObject(NiRefObject*);
 
-extern int DAT_0109f914;
+using ::DAT_0109f914;
 
 // @fnv 0x00a8ffc0
 // src: EXE 0x00a8ffc0
@@ -328,10 +329,11 @@ BSFadeNode* NiScreenSpaceCamera_CreateObject()
     return 0;
 }
 
+extern int DAT_0109f914;
 namespace fnv_00a90560 {
 
 extern MemoryManager g_memoryManager;
-extern int DAT_0109f914;
+using ::DAT_0109f914;
 void __cdecl _delete(void*, unsigned int);
 struct FUN_00a90560_host : NiRefObject
 {

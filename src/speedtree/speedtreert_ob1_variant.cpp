@@ -1433,6 +1433,7 @@ FUN_00b02ef0::FUN_00b02ef0()
     }
 }
 
+extern unsigned char DAT_011f8b79;
 namespace fnv_00b044a0 {
 inline void Dead1()
 {
@@ -1626,7 +1627,7 @@ struct M5cQ
     void CFrondEngine_Compute(GeoQ*, Cfg0cQ*);
     void CFrondEngine_SetTextureCoords(GeoQ*, int, int*, unsigned char);
 };
-extern unsigned char DAT_011f8b79;
+using ::DAT_011f8b79;
 extern M5cQ* DAT_011f8c00;
 struct SpdCompQ
 {
@@ -12017,9 +12018,10 @@ FUN_00b06090::FUN_00b06090(const char* data, int size) : unk00(0)
 }
 }  // namespace fnv_00b06090
 
+extern unsigned char DAT_011f8b79;
 namespace fnv_00b09960 {
 extern int DAT_010173f0;
-extern unsigned char DAT_011f8b79;
+using ::DAT_011f8b79;
 typedef unsigned int size_t;
 struct HeapQ
 {

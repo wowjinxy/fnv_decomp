@@ -1105,6 +1105,7 @@ FUN_008635a0::FUN_008635a0(unsigned int uiMaxSize, unsigned int uiGrowBy)
     *(void**)this = (void*)&DAT_01081ef0;
 }
 
+extern int DAT_01081f18;
 namespace fnv_008637a0 {
 struct MyMap
 {
@@ -1112,7 +1113,7 @@ struct MyMap
     void NiTMapBase_NiTPointerAllocator_unsigned_int_unsigned_int_BSSimpleList_unsigned_int_dtor();
 };
 void __cdecl _NiFree(void*);
-extern int DAT_01081f18;
+using ::DAT_01081f18;
 // @fnv 0x008637a0
 // src: XBOX_DEBUG_PDB 0x008637a0
 // pdb: NiTMapBase<NiTPointerAllocator<unsigned int>,unsigned int,BSSimpleList<unsigned int> *>::~NiTMapBase<NiTPointerAllocator<unsigned int>,unsigned int,BSSimpleList<unsigned int> *> | TESSaveLoadGame.obj | debug, call graph (shared callers), high
@@ -1124,6 +1125,7 @@ void MyMap::NiTMapBase_NiTPointerAllocator_unsigned_int_unsigned_int_BSSimpleLis
 }
 }  // namespace fnv_008637a0
 
+extern int DAT_01081f38;
 namespace fnv_008638c0 {
 struct MyMap
 {
@@ -1132,7 +1134,7 @@ struct MyMap
     void RemoveAll();
 };
 void _NiFree(void*);
-extern int DAT_01081f38;
+using ::DAT_01081f38;
 struct Holder : MyMap
 {
     void* m8;
@@ -1545,8 +1547,9 @@ FUN_00863640::~FUN_00863640()
 }
 }  // namespace fnv_00863640
 
-namespace fnv_008636d0 {
 extern int DAT_01081f18;
+namespace fnv_008636d0 {
+using ::DAT_01081f18;
 void* __cdecl _NiMalloc(unsigned int);
 
 struct FUN_008636d0
@@ -1571,9 +1574,10 @@ FUN_008636d0::FUN_008636d0(int aiCount)
 }
 }  // namespace fnv_008636d0
 
+extern int DAT_01081f38;
 namespace fnv_008637d0 {
 void* __cdecl _NiMalloc(unsigned int);
-extern int DAT_01081f38;
+using ::DAT_01081f38;
 struct FUN_008637d0
 {
     void** vtbl;

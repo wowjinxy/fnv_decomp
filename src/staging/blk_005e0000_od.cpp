@@ -356,8 +356,9 @@ FUN_005ef1a0_Class* FUN_005ef1a0_Class::BSSimpleArray_LookIK_DATA_LookIK_Head_DA
     return this;
 }
 
-namespace fnv_005ef1d0 {
 extern int DAT_0104730c;
+namespace fnv_005ef1d0 {
+using ::DAT_0104730c;
 struct GlobalObject_00869f00
 {
     void Clear(bool);
@@ -1737,8 +1738,9 @@ FUN_005e09c0::FUN_005e09c0(unsigned short ausCount, unsigned short ausCapacity)
 }
 }  // namespace fnv_005e09c0
 
-namespace fnv_005e0a30 {
 extern int DAT_0103d418;
+namespace fnv_005e0a30 {
+using ::DAT_0103d418;
 struct FUN_005e0a30_t
 {
     void* __thiscall NiTArray_char_const_NiTMallocInterface_char_const_Init(unsigned short a, unsigned short b);

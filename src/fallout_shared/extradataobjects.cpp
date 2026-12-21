@@ -2188,8 +2188,9 @@ bool ExtraPackageStartLocation::Compare_00432770(BSExtraData* apCompare)
     return false;
 }
 
-namespace fnv_004327e0 {
 extern int DAT_01015938;
+namespace fnv_004327e0 {
+using ::DAT_01015938;
 
 class BE
 {

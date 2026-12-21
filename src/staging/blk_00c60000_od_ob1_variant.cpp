@@ -2965,9 +2965,10 @@ BSReference* __cdecl BSReference_CreateObject()
     return new BSReference;
 }
 
+extern int DAT_01069d84;
 namespace fnv_00c649f0 {
 extern int DAT_010c13f4;
-extern int DAT_01069d84;
+using ::DAT_01069d84;
 class C649F0_SubBase
 {
   public:

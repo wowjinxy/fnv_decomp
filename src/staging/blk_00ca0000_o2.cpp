@@ -440,8 +440,9 @@ int __thiscall bhkCapsuleShape::InitializeCapsuleShape()
     return (int)this;
 }
 
-namespace fnv_00cbc550 {
 extern int DAT_01268118;
+namespace fnv_00cbc550 {
+using ::DAT_01268118;
 extern int DAT_01268154;
 extern int DAT_0126841c;
 extern int DAT_0102009c;
@@ -879,12 +880,13 @@ FUN_00ca9920_class* __thiscall FUN_00ca9920_class::FUN_00ca9920(int flags)
     return this;
 }
 
+extern int DAT_0126830c;
 namespace fnv_00ca99f0 {
 extern int _data_011c16bc;
 extern int DAT_0108febc;
 extern int DAT_010c81ac;
 extern int DAT_01268188;
-extern int DAT_0126830c;
+using ::DAT_0126830c;
 
 
 // Allocates and constructs a new bhkConstraint, returning the pointer.

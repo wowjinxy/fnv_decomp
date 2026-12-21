@@ -2938,11 +2938,12 @@ FUN_00a66050_obj* __fastcall FUN_00a66050(FUN_00a66050_obj* apObject, int, unsig
     return apObject;
 }
 
+extern int DAT_0109bd4c;
 namespace fnv_00a66070 {
 void __cdecl Object_ProcessEntries_00a644a0(void*);
 
 extern MemoryManager g_memoryManager;
-extern int DAT_0109bd4c;
+using ::DAT_0109bd4c;
 struct Holder66070
 {
     void* vf;
@@ -2985,6 +2986,7 @@ template <class T> inline NiTPrimitiveArray<T>::NiTPrimitiveArray(unsigned int u
 {
 }
 
+extern bool DAT_011f4780;
 namespace fnv_00a660a0 {
 extern "C" void* fnv_zlib_memset(void* dst, int c, int n);
 void* __cdecl NiMalloc(unsigned int uiSize);
@@ -3031,7 +3033,7 @@ class A660A0Map : public A660A0MapBase
 
 extern A660A0Map* DAT_011f4784;
 extern NiStreamPostProcessArray* DAT_011f4788;
-extern bool DAT_011f4780;
+using ::DAT_011f4780;
 
 // Allocates a global A660A0Map and the post-process function array, and sets the DAT_011f4780 flag to true.
 // @fnv 0x00a660a0

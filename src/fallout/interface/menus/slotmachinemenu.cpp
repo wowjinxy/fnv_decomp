@@ -550,6 +550,8 @@ SlotMachineMenu::~SlotMachineMenu()
     DAT_011da9a4 = 0;
 }
 
+extern int DAT_011a0828;
+extern int DAT_011a082c;
 namespace fnv_007c0a40 {
 void* __cdecl operator new(unsigned int);
 struct FUN_00733f50
@@ -755,8 +757,8 @@ float __stdcall FUN_00a01530(int);
 void __cdecl SlotMachineMenu_SetShouldExit();
 extern Player* DAT_011dea3c;
 extern SlotMachineMenu* DAT_011da9a4;
-extern int DAT_011a0828;
-extern int DAT_011a082c;
+using ::DAT_011a0828;
+using ::DAT_011a082c;
 extern int DAT_011da998;
 extern float DAT_010162c0;
 extern Setting DAT_011d2ac0;
@@ -2232,6 +2234,8 @@ bool SlotMachineMenu::AdjustReels(int a)
     return false;
 }
 
+extern int DAT_011a0828;
+extern int DAT_011a082c;
 namespace fnv_007c2460 {
 struct SlotsTile
 {
@@ -2249,7 +2253,9 @@ struct SlotsAudio
 {
     FUN_0041a250 BSAudio_GetSoundHandleByEditorName(const char*, int, int);
 };
-extern int DAT_011a0828, DAT_011a082c, DAT_011da998;
+extern int DAT_011da998;
+using ::DAT_011a0828;
+using ::DAT_011a082c;
 extern SlotMachineMenu* DAT_011da9a4;
 void SlotMachineMenu_SetShouldExit();
 void FUN_004d5c60(int);

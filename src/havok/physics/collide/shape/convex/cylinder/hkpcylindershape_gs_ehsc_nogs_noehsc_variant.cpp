@@ -39,9 +39,10 @@ struct S00d57b20_Obj {
 };
 
 #include <xmmintrin.h>
+extern float DAT_011b5be8;
 namespace fnv_00d57aa0 {
 extern int DAT_010d0f1c;
-extern float DAT_011b5be8;
+using ::DAT_011b5be8;
 extern float DAT_01030ff0;
 
 // src: HAVOK_LIB 0x00d571d0

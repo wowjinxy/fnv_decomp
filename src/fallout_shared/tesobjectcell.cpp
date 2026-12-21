@@ -3445,10 +3445,11 @@ unsigned char TESObjectCELL::GetLODFadeState()
     return LODState(LODByte::HideDistant);
 }
 
+extern int DAT_0102f378;
 namespace fnv_00558fb0 {
 void* __cdecl _NiMalloc(unsigned int);
 extern "C" void* __cdecl memset(void*, int, unsigned int);
-extern int DAT_0102f378;
+using ::DAT_0102f378;
 // NiTMapItemView: unit-local view (declares only what 0x00558fb0 calls), not the shared NiTMapItem; renamed so no local type keeps the shared name
 struct NiTMapItemView
 {
@@ -3763,8 +3764,9 @@ void FUN_00558f80::NiTMapBase_DFALL_NiTMapItem_TESObjectREFR_NiNode_TESObjectREF
     _NiFreeAlias(b);
 }
 
-namespace fnv_00559080 {
 extern int DAT_0102f378;
+namespace fnv_00559080 {
+using ::DAT_0102f378;
 struct MyMap
 {
     void RemoveAll();
@@ -16135,6 +16137,7 @@ void LinkedFormOwner::UpdateLinkedForm(unsigned int aiFlags, int aiOldFlags)
     }
 }
 
+extern float DAT_0118b694;
 namespace fnv_00548880 {
 struct FNV_Ref;
 struct FNV_Form;
@@ -16171,7 +16174,7 @@ extern FNV_Form* DAT_011ca240;
 extern FNV_Ref* DAT_011dea3c;
 extern void* DAT_011ddf38;
 extern float DAT_01016970;
-extern float DAT_0118b694;
+using ::DAT_0118b694;
 
 extern const char DAT_0102ede0[];
 extern const char DAT_0102edc4[];

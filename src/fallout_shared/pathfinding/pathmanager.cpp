@@ -717,6 +717,7 @@ AX* FUN_006ebee0_shell::BSSimpleArray_RayCastPath_1024_BSSimpleArray()
     return this;
 }
 
+extern int DAT_0106d664;
 namespace fnv_006ebf10 {
 struct GlobalObject_00869f00
 {
@@ -724,7 +725,7 @@ struct GlobalObject_00869f00
     void BSSimpleArray_RayCastPath_1024_dtor();
 };
 
-extern int DAT_0106d664;
+using ::DAT_0106d664;
 
 void GlobalObject_00869f00::Clear(bool)
 {}

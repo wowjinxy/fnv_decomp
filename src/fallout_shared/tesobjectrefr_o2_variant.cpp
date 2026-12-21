@@ -353,6 +353,7 @@ void* MM::FUN_00cb30a0(unsigned int f)
     return this;
 }
 
+extern int DAT_012683c0;
 namespace fnv_00cb3860 {
 extern int DAT_010302bc;
 extern int DAT_01030394;
@@ -360,7 +361,7 @@ extern int DAT_010c879c;
 extern int DAT_0126810c;
 extern unsigned int DAT_012681bc;
 extern int DAT_012681fc;
-extern int DAT_012683c0;
+using ::DAT_012683c0;
 extern const void* vftable_bhkLiquidAction;
 struct FUN_00cb3860
 {

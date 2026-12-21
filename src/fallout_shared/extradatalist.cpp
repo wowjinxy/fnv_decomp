@@ -4471,6 +4471,7 @@ class TESForm;
 class TESTopic;
 class TESTopicInfo;
 class hkVector4;
+extern unsigned int DAT_01183dfc;
 namespace fnv_0042d9e0 {
 
 struct SaveLoadFile;
@@ -4488,7 +4489,7 @@ struct FUN_0042d9e0_shell : public ExtraDataList
 };
 
 extern unsigned int DAT_01183f04;
-extern unsigned int DAT_01183dfc;
+using ::DAT_01183dfc;
 void __cdecl MobileObject_SayToCallBack(unsigned int, bool);
 
 
@@ -7871,6 +7872,7 @@ int FUN_004211a0_StandIn::ExtraDataList_GetCollisionData()
         return 0;
 }
 
+extern int DAT_010151fc;
 namespace fnv_00421280 {
 struct BE
 {
@@ -7886,7 +7888,7 @@ struct FUN_00421280 : BE
     FUN_00421280(void* aPtr);
 };
 
-extern int DAT_010151fc;
+using ::DAT_010151fc;
 
 // Initializes the base with 0x70, stores a pointer to DAT_010151fc and the given pointer.
 // @fnv 0x00421280
@@ -8606,8 +8608,9 @@ ExtraGlobal* __fastcall InitializeGlobalExtra(ExtraGlobal* extra)
 }
 }  // namespace fnv_0042c610
 
-namespace fnv_0042c6a0 {
 extern int DAT_010158e4;
+namespace fnv_0042c6a0 {
+using ::DAT_010158e4;
 struct BE
 {
     BE(unsigned char);
@@ -8657,8 +8660,9 @@ FUN_0042c730::FUN_0042c730() : BE(0x28)
 }
 }  // namespace fnv_0042c730
 
-namespace fnv_0042c830 {
 extern int DAT_01015938;
+namespace fnv_0042c830 {
+using ::DAT_01015938;
 struct BE
 {
     BE(unsigned char);
@@ -9447,6 +9451,7 @@ ExtraCount::ExtraCount() : BSExtraData(0x24)
     iCount = 0;
 }
 
+extern int DAT_010158f0;
 namespace fnv_0042c6d0 {
 struct BE
 {
@@ -9455,7 +9460,7 @@ struct BE
     int m08;
     int m0C_pad;
 };
-extern int DAT_010158f0;
+using ::DAT_010158f0;
 struct FUN_0042c6d0 : BE
 {
     unsigned char f0c;
@@ -9494,6 +9499,7 @@ FUN_0042c700::FUN_0042c700() : BE(0x27)
 }
 }  // namespace fnv_0042c700
 
+extern int DAT_01015920;
 namespace fnv_0042c7d0 {
 struct BE
 {
@@ -9502,7 +9508,7 @@ struct BE
     int _008;
     BE(unsigned char);
 };
-extern int DAT_01015920;
+using ::DAT_01015920;
 struct FUN_0042c7d0 : BE
 {
     float m00C;
@@ -10746,8 +10752,9 @@ BSExtraData* __thiscall FUN_0042f420_helper::ExtraDataList_GetOrCreateExtraFollo
     return pextra;
 }
 
-namespace fnv_0040f900 {
 extern int DAT_011c38e4;
+namespace fnv_0040f900 {
+using ::DAT_011c38e4;
 extern "C" void* __cdecl memset(void* dest, int c, unsigned int count);
 struct FUN_0040f900_tls
 {

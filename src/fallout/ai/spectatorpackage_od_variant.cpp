@@ -231,8 +231,9 @@ void* FUN_009f8ae0Class::BSSimpleArray_SpectatorThreatInfo_1024_ctor(int aiReser
     return this;
 }
 
-namespace fnv_009f8b10 {
 extern int DAT_01093980;
+namespace fnv_009f8b10 {
+using ::DAT_01093980;
 // 0x01093980 is the threat-array vtable; 0x009f8d00 clears its 0x34-byte records.
 struct ThreatRecordArray
 {

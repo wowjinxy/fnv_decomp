@@ -428,6 +428,7 @@ void __cdecl BSRenderState_SetCullMode(int aiValue)
         ->CallSlot68WithField(aiValue, 0);
 }
 
+extern int DAT_011f94b8;
 namespace fnv_00b98540 {
 struct FUN_00b98540_Dev
 {
@@ -460,7 +461,7 @@ struct FUN_00b98540_Dev
     virtual void SetState(unsigned int id, unsigned int value, int a, int b);
 };
 extern NiDX9Renderer* DAT_011f9508;
-extern int DAT_011f94b8;
+using ::DAT_011f94b8;
 
 // If no pending count, sets a device state (0xb5 or 0x9a) based on flag and renderer mode, then adds count to DAT_011ff9d8[20].
 // @fnv 0x00b98540

@@ -141,9 +141,10 @@ bool TraitMenu::HandleButton(int aiButton, float afValue)
     }
     return bhandled;
 }
+extern int DAT_011daf5c;
 namespace fnv_007e76e0 {
 
-extern int DAT_011daf5c;
+using ::DAT_011daf5c;
 extern PlayerCharacter* g_thePlayer;
 // @fnv 0x007e76e0
 // src: COMMUNITY 0x007e76e0

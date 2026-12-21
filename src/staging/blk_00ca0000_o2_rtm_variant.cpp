@@ -12784,10 +12784,11 @@ void QuaternionLocal_00cb2ca0::hkQuaternion_decomposeRestAxis(const QuaternionVe
 
 #include <xmmintrin.h>
 }  // namespace fnv_00cb2ca0
+extern float DAT_011b1d3c;
 namespace fnv_00cb94a0 {
 #include <xmmintrin.h>
 extern "C" void _ReadWriteBarrier();
-extern float DAT_011b1d3c;
+using ::DAT_011b1d3c;
 extern float DAT_01015f5c;
 extern void* DAT_010c8a2c;
 class GlobalObjectO2_00a7b610;

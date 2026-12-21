@@ -371,7 +371,7 @@ InterfaceManager* InterfaceManager_GetSingleton() { return DAT_011d8a80; }
                               'class InterfaceManager;\nInterfaceManager* InterfaceManager_GetSingleton();').replace(
                                   'fnv_004b7210::InterfaceManager_GetSingleton();', '::InterfaceManager_GetSingleton();')
     if path == 'src/fallout/interface/interfacemanager.cpp':
-        source = replace_region(source, 'struct Scratch\n{', 'namespace fnv_0070a130 {', '''// 0x00709fd0
+        source = replace_region(source, 'struct Scratch\n{', 'extern float DAT_011d8a68;', '''// 0x00709fd0
 extern InterfaceManager* DAT_011d8a80;
 InterfaceManager* InterfaceManager::Instance() { return ::DAT_011d8a80; }
 void InterfaceManager::Initialize(unsigned stage, bool initial)

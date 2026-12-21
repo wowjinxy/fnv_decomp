@@ -517,6 +517,7 @@ void BSFaceGenManager_LockFaceGenAccess()
     DAT_011d59dc = DAT_011d59dc + 1;
 }
 
+extern int DAT_011d59dc;
 namespace fnv_00652160 {
 struct GlobalObject_0044fae0
 {
@@ -524,7 +525,7 @@ struct GlobalObject_0044fae0
 };
 
 extern GlobalObject_0044fae0 g_011d5a9c;
-extern int DAT_011d59dc;
+using ::DAT_011d59dc;
 
 // Calls FUN_0044b130 on g_011d5a9c; if it returns true, increments DAT_011d59dc, and returns that result.
 // @fnv 0x00652160

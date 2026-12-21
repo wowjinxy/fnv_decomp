@@ -3509,10 +3509,11 @@ void __cdecl hkCpuSolveApplyGravityJob(S00d944d0_Obj* tl, S00d944d0_Arg1* jobQue
     jobQueue->ProcessCallback(jobInOut, jobInOut, 0);
 }
 
+extern char str_010d3ea4;
 namespace fnv_00d94570 {
 extern unsigned int DAT_0126835c;
 extern char str_010cc5c4;
-extern char str_010d3ea4;
+using ::str_010d3ea4;
 extern char DAT_01076f38;
 
 struct Fnv94570_Obj {

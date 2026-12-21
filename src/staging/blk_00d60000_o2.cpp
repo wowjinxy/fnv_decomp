@@ -89,9 +89,10 @@ void hkpInactiveContactPointViewer_registerViewer()
     hkpInactiveContactPointViewer_s_tag = reg->Register("Contact Points (Inactive)", hkpInactiveContactPointViewer_create);
 }
 
+extern int hkpActiveContactPointViewer_s_tag;
 namespace fnv_00d688d0 {
 void hkpActiveContactPointViewer_create();
-extern int hkpActiveContactPointViewer_s_tag; // src: XBOX_RETAIL_PDB 0x0126900c (old: DAT_0126900c)
+using ::hkpActiveContactPointViewer_s_tag;
 struct Registry_00dd9380_StandIn
 {
     void* hkProcessFactory_registerProcess(const char*, void(__cdecl*)());

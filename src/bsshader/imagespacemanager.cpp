@@ -707,6 +707,8 @@ const NiRTTI* NiD3DDefaultShader::GetRTTI() const
     return &NiShaderTypes::NiD3DDefaultShader;
 }
 
+extern int DAT_010b0174;
+extern int DAT_010b0198;
 namespace fnv_00b8bea0 {
 
 struct ImageSpaceEffectShader
@@ -714,8 +716,8 @@ struct ImageSpaceEffectShader
     ImageSpaceEffectShader();
     ~ImageSpaceEffectShader();
 };
-extern int DAT_010b0174;
-extern int DAT_010b0198;
+using ::DAT_010b0174;
+using ::DAT_010b0198;
 struct FUN_00b8bea0 : ImageSpaceEffectShader
 {
     int* v0;

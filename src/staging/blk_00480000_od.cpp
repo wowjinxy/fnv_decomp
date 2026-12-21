@@ -434,8 +434,9 @@ void __thiscall FUN_0048b500_Class::ResetAndDeallocate(int pObject)
 }
 }  // namespace fnv_0048b500
 
-namespace fnv_0049c570 {
 extern int DAT_0101def0;
+namespace fnv_0049c570 {
+using ::DAT_0101def0;
 void __cdecl NiFreeAlias(void*);
 struct FUN_0049c570 : NiTPointerMap<int, int>
 {

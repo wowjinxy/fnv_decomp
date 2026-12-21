@@ -314,11 +314,6 @@ def port_native_archive_members(source):
     source = drop_file_members(source, 'CompressedArchiveFile|ArchiveFile', 'SetEndianSwap|Seek|~ArchiveFile')
     source = drop_file_members(source, 'Archive', '~Archive')
     source = drop_file_members(source, 'DecompReadFile', 'CompressedArchiveFile_ReadF')
-    start = source.index('namespace fnv_00afc430 {')
-    end = source.index('}  // namespace fnv_00afc430', start)
-    segment = source[start:end].replace('extern unsigned int DAT_011f8164;', '')
-    segment = segment.replace('DAT_011f8164', '::DAT_011f8164')
-    source = source[:start] + segment + source[end:]
     source = drop_file_members(source, 'Archive', 'Lock|Unlock')
     source = drop_file_members(source, 'FUN_0044fae0_CriticalSection', '~FUN_0044fae0_CriticalSection')
     source = drop_functions(source, r'(?m)^unsigned int __fastcall Archive_GetRuntimeID\([^\n]+\)\n\{')

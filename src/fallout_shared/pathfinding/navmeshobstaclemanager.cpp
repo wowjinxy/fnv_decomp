@@ -6610,6 +6610,7 @@ bool LocalConnector::ConnectEdges(NiPointer<LocalMesh>& first, const LocalEdge& 
 }
 
 #include <xmmintrin.h>
+extern const float kObsDist;
 namespace fnv_006c4d30 {
 struct BodyRef
 {
@@ -6669,7 +6670,7 @@ __declspec(align(16)) struct Holder3
     void FUN_004a3c90(void* n);
 };
 extern "C" void __cdecl FUN_00458620(NiPoint3* out, Holder3* in);
-extern const float kObsDist;
+using ::kObsDist;
 struct GlobalObject_0044f440
 {
     float* Setting_Float_00403e20();

@@ -454,6 +454,7 @@ void __thiscall FUN_00844500_shell::ForwardToHolder()
     ((FUN_00845260_holder*)((char*)this + 0xc))->CreateObj();
 }
 
+extern int DAT_0107ed50;
 namespace fnv_00844fa0 {
 struct GlobalObject_00869f00
 {
@@ -461,7 +462,7 @@ struct GlobalObject_00869f00
     void __thiscall Clear(bool);
 };
 
-extern int DAT_0107ed50;
+using ::DAT_0107ed50;
 
 struct FUN_00844fa0_shell
 {

@@ -655,10 +655,11 @@ FUN_0053a510::FUN_0053a510()
 }
 
 class TESObjectCELL;
+extern float DAT_0102dcc4;
 namespace fnv_0053a550 {
 
 
-extern float DAT_0102dcc4;
+using ::DAT_0102dcc4;
 struct DoorH {
     void* GetParentWorldSpace();
     void* _FNV_GetObjectReference();

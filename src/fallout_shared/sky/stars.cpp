@@ -50,6 +50,7 @@ void NiAVObject::NiNode_SetRotate(const NiQuaternion& rotation)
 }
 
 class GameSettingCollection;
+extern SettingT<GameSettingCollection> originalRuntimeFloatSetting79;
 namespace fnv_00640020 {
 struct blob12
 {
@@ -65,7 +66,7 @@ using ::SettingT;
 class GlobalObject_0040e0b0 : public SettingT<GameSettingCollection>
 {
 };
-extern SettingT<GameSettingCollection> originalRuntimeFloatSetting79;
+using ::originalRuntimeFloatSetting79;
 extern GlobalObject_0040e0b0 g_011ccdc4;
 extern GlobalObject_0040e0b0 g_011ccddc;
 extern GlobalObject_0040e0b0 g_011cce30;

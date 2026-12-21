@@ -1901,6 +1901,9 @@ void SystemColor::SystemColorManager_SystemColor_GetColor(NiColorA* aOutColor) c
 }
 
 class TileMenu;
+extern bool DAT_0119f348;
+extern bool DAT_011d8a84;
+extern unsigned char DAT_011d8a85;
 namespace fnv_0070c4a0 {
 struct MenuTileComponent;
 struct MenuValueDescriptor;
@@ -2455,12 +2458,12 @@ void __fastcall BSAudio_UnPauseAnimationSounds(AudH*);
 int _sprintf_s(char*, unsigned int, const char*, ...);
 extern XS DAT_011d8a54;
 extern XS DAT_011d8a6c;
-extern bool DAT_011d8a84;
-extern unsigned char DAT_011d8a85;
+using ::DAT_011d8a84;
+using ::DAT_011d8a85;
 extern bool DAT_011d8904;
 extern bool DAT_011d8905;
 extern int DAT_0119f530;
-extern bool DAT_0119f348;
+using ::DAT_0119f348;
 extern GSet g_011d38b8;
 extern GSet g_011d49b4;
 extern GSet g_011d2760;
@@ -3342,6 +3345,7 @@ void __cdecl InitUIRoot(unsigned int uiStage, bool abInitialLoad)
     DAT_011d8a80->flagB = false;
 }
 
+extern float DAT_011d8a68;
 namespace fnv_0070a130 {
 
 
@@ -3394,7 +3398,7 @@ float __cdecl cos(float afAngle);
 extern const float DAT_0106ef4c;
 extern char DAT_011d8a50;
 extern int DAT_011d8a64;
-extern float DAT_011d8a68;
+using ::DAT_011d8a68;
 
 // Local view of InterfaceManager for its constructor 0x0070a130 retained: the shared TutorialManager lacks its nontrivial destructor;
 // 0x0070a130 otherwise loses four bytes of exception-state updates.
@@ -4653,6 +4657,7 @@ void __fastcall ResetWidget(Owner* self)
     self->pWidget->Run();
 }
 
+extern bool DAT_011d8908;
 namespace fnv_00713c70 {
 struct FUN_00713c70_shell : public InterfaceManager
 {
@@ -4691,7 +4696,7 @@ void __stdcall AILinearTaskThreadManager_GetSingleton();
 bool __cdecl AILinearTaskThreadManager_QRunningThreads();
 void __cdecl Tile_PromoteHibernators();
 void __cdecl Tile_UpdateFadeControls();
-extern bool DAT_011d8908;
+using ::DAT_011d8908;
 // @fnv 0x00713c70
 // src: COMMUNITY 0x00713c70
 // pdb: InterfaceManager::LastMinuteUpdate | InterfaceManager.obj | retail, upstream name already matches, high
@@ -12241,6 +12246,9 @@ void InterfaceManager_PlayMenuSound(int aeMenuSound)
 
 }
 
+extern short DAT_011d8a5c;
+extern short DAT_011d8a5e;
+extern short DAT_011d8a74;
 namespace fnv_00717a40 {
 struct FocusManager
 {
@@ -12282,12 +12290,12 @@ struct FocusManager
 extern unsigned short DAT_011d8a58;
 extern unsigned char DAT_011d8a5a;
 extern unsigned char DAT_011d8a5b;
-extern short DAT_011d8a5c;
-extern short DAT_011d8a5e;
+using ::DAT_011d8a5c;
+using ::DAT_011d8a5e;
 extern unsigned short DAT_011d8a70;
 extern unsigned char DAT_011d8a72;
 extern unsigned char DAT_011d8a73;
-extern short DAT_011d8a74;
+using ::DAT_011d8a74;
 extern short DAT_011d8a76;
 
 // Returns 1, 2, 0, or -1 for a controller button or stick axis based on current and previous input state and FocusManager controllerBlocked.

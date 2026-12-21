@@ -1529,6 +1529,7 @@ void Lighting30Shader::InitializePixelShader()
     }
 }
 
+extern float DAT_011f9618;
 namespace fnv_00bbbe80 {
 extern NiPoint3 DAT_011fa2a0;
 extern void* DAT_011f91c8;
@@ -1671,7 +1672,8 @@ struct FogCamera
     NiPoint3 position;
 };
 extern PlaneVector DAT_011f9604;
-extern float DAT_011f9614, DAT_011f9618;
+extern float DAT_011f9614;
+using ::DAT_011f9618;
 // @fnv 0x00bbbe80
 // pdb: Lighting30Shader::SetupGeometryConstants_WaterFog | Lighting30Shader.obj | debug, object-file gap fill, medium
 // pdb locals: knear, waterplane, eyepos, waterplanenormal, feyetoplanedist, kfar

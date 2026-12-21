@@ -815,8 +815,9 @@ void __fastcall BSTCommonMessageQueue_MobileObjectMessage_dtor(void* this_ptr)
     ((FUN_008ca520_shell*)this_ptr)->InitVtbl();
 }
 
-namespace fnv_008ca520 {
 extern int DAT_01085884;
+namespace fnv_008ca520 {
+using ::DAT_01085884;
 struct FUN_008ca520_shell
 {
     int* vtbl;
@@ -1665,6 +1666,7 @@ FUN_008c9330::FUN_008c9330() : m0(&m6), m1(&m6), m2(&m6), m3(&m6), m4(&m6), m5(&
     m_flag = 0;
 }
 
+extern int DAT_011d96ac;
 namespace fnv_0077a480 {
 
 extern GameTimerRecord g_timeGlobal;
@@ -1675,7 +1677,7 @@ extern GameTimerRecord g_timeGlobal;
 
 void __cdecl QuestUpdateManager_AddQuestNamesTail(char*);
 
-extern int DAT_011d96ac;
+using ::DAT_011d96ac;
 extern int _pme;
 extern ActorTaskManager g_011d96cc;
 extern PlayerCharacter* _g_thePlayer;

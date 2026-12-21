@@ -695,6 +695,8 @@ void FUN_00726530_t::ListBox_unsigned_int_SetTotalListHeight()
 }  // namespace fnv_00726530
 
 class NiNode;
+extern int DAT_011da86c;
+extern int DAT_011da870;
 namespace fnv_007b8d30 {
 // Unit-local view of NiPointer for 0x007b8d30 (namespace fnv_007b8d30): built on the shared NiPointer, that code does not compile or does not match.
 template <class T> class NiPointer_007b8d30
@@ -716,8 +718,8 @@ struct PC7d
 };
 extern PC7d* g_thePlayer;
 int GetTileValueID(const char*, int);
-extern int DAT_011da86c;
-extern int DAT_011da870;
+using ::DAT_011da86c;
+using ::DAT_011da870;
 struct FUN_007b8d30_t : public Menu
 {
     int iMode;

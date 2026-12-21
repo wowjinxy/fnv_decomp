@@ -5980,9 +5980,10 @@ void FUN_009f94d0_Class::TrespassPackage_ModWarningCount(int aiDelta)
     m_84 += aiDelta;
 }
 
+extern SettingT<GameSettingCollection> originalRuntimeFloatSetting251;
 namespace fnv_008f21f0 {
 
-extern SettingT<GameSettingCollection> originalRuntimeFloatSetting251;
+using ::originalRuntimeFloatSetting251;
 struct S8bb520
 {
     void Actor_RequestRotate(NiPoint3, int);

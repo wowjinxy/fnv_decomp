@@ -4175,6 +4175,7 @@ VectorStorage& VectorStorage::UpdateState_00b36330(const VectorStorage& _Right)
 }
 
 #include <stdlib.h>
+extern int DAT_011ad14c;
 namespace fnv_00b2af80 {
 extern "C" __int64 __cdecl _time64(__int64*);
 struct ArrayElement
@@ -4292,7 +4293,7 @@ inline StateIterator::StateIterator(int* p, StateVector* v) : owner(0)
     current = p;
 }
 extern unsigned char DAT_011ad148;
-extern int DAT_011ad14c;
+using ::DAT_011ad14c;
 extern StateVector DAT_011f8c50;
 extern void* DAT_011f8bf4;
 extern int DAT_011f8bfc;

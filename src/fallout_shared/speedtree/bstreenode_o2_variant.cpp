@@ -307,13 +307,14 @@ CollisionNodeStub* bhkPCollisionObject_CreateObject()
     return new CollisionNodeStub;
 }
 
+extern int DAT_01066acc;
 namespace fnv_00cb7640 {
 struct CollisionNodeStub
 {
     static void* __cdecl operator new(unsigned int);
 };
 void* __fastcall NiRTTI_UpdateState_00c6b910(void*);
-extern int DAT_01066acc;
+using ::DAT_01066acc;
 struct NewObjA : CollisionNodeStub
 {
     int a;
@@ -1271,9 +1272,10 @@ void S_00cab8c0_Owner::bhkCapsuleShape_GetViewerStrings(StrArr* apStrings)
 }
 }  // namespace fnv_00cab8c0
 
+extern int DAT_01066acc;
 namespace fnv_00cb76a0 {
 
-extern int DAT_01066acc;
+using ::DAT_01066acc;
 
 struct SpawnedFade
 {

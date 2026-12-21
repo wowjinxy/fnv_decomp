@@ -401,13 +401,14 @@ void* __thiscall FUN_0098efd0_shell::Reallocate_Thunk(void* a, unsigned int b)
     return Reallocate(a, b * 0x68);
 }
 
+extern int DAT_0108d708;
 namespace fnv_0098f020 {
 struct GlobalObject_00869f00
 {
     void Clear(bool);
 };
 
-extern int DAT_0108d708;
+using ::DAT_0108d708;
 
 struct FUN_0098f020_shell
 {

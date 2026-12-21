@@ -1346,6 +1346,7 @@ void FUN_0096b050_shell::UpdateLowProcesses(float afDelta, bool abSleeping)
     delete TempList;
 }
 
+extern bool DAT_011e0e34;
 namespace fnv_0096bcd0 {
 
 struct ExtraFollowerList
@@ -1397,7 +1398,7 @@ struct TimeGlobal
 extern Calendar g_calendar;
 extern TimeGlobal g_timeGlobal;
 extern PlayerCharacter* g_thePlayer;
-extern bool DAT_011e0e34;
+using ::DAT_011e0e34;
 extern float _DAT_010162c0;
 void __cdecl HighProcess_ClearWanderStarted();
 

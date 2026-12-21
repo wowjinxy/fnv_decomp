@@ -1860,9 +1860,10 @@ unsigned int TexConstantMap::NiD3DShaderConstantMap_SetAttributeConstant(TexProg
     return 0;
 }
 
+extern unsigned int DAT_0126f7b0;
 namespace fnv_00e84d00 {
 extern unsigned int DAT_011f5fc4[];
-extern unsigned int DAT_0126f7b0;
+using ::DAT_0126f7b0;
 extern unsigned int DAT_0126f7b4[4];
 extern float DAT_0126f7cc[4];
 extern float DAT_0126f7e0[12];

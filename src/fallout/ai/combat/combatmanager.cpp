@@ -381,6 +381,7 @@ class TESPatrolPackageData;
 class TESTopic;
 class TESUseWeaponPackageData;
 class Tile;
+extern float DAT_0108d9b0;
 namespace fnv_00992d90 {
 struct CombatPlan;
 struct CombatBehavior;
@@ -417,7 +418,7 @@ struct FUN_00435de0_ctor
 float __cdecl CombatTimer_GetTimer();
 
 extern double _gModifierZero;
-extern float DAT_0108d9b0;
+using ::DAT_0108d9b0;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting486;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting485;
 extern SettingT_GameSettingCollection_ g_011ce72c;

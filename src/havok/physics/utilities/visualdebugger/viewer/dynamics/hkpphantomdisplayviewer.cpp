@@ -907,9 +907,11 @@ struct ThunkH_Derived : ThunkH_Plat, ThunkH_Host, ThunkH_Shim
 ThunkH_Derived::ThunkH_Derived()
 {}
 
-namespace fnv_00d66530 {
 extern int DAT_01268ff0;
 extern int DAT_01268ff4;
+namespace fnv_00d66530 {
+using ::DAT_01268ff0;
+using ::DAT_01268ff4;
 extern const char str_010d196c[];
 extern const char str_010d1be8[];
 

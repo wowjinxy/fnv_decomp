@@ -994,12 +994,15 @@ NiPixelData* __fastcall ReadDDSPixelData(NiDDSReader* reader, int, NiBinaryStrea
     return apPixelData;
 }
 
-namespace fnv_00a8dce0 {
-extern void(__stdcall* DAT_00fdf05c)(void*);
-extern void(__stdcall* DAT_00fdf100)(void*);
 extern int DAT_010a2484;
 extern const NiPixelFormat DAT_011aa180;
 extern const NiPixelFormat DAT_011aa1c8;
+namespace fnv_00a8dce0 {
+extern void(__stdcall* DAT_00fdf05c)(void*);
+extern void(__stdcall* DAT_00fdf100)(void*);
+using ::DAT_010a2484;
+using ::DAT_011aa180;
+using ::DAT_011aa1c8;
 void __fastcall DecodeBytes(char* self, int edx, const unsigned char* src, unsigned char* dst);
 void __fastcall Object_CopyBytesWithOffset(char* self, int edx, const unsigned char* src, unsigned char* dst);
 void __fastcall ExpandGrayToRgb(void* thisPtr, int, unsigned char* src, unsigned char* dst);

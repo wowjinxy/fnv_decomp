@@ -300,11 +300,12 @@ void* FUN_00e8fc30_shell::FUN_00e8fc30(int arg)
     return this;
 }
 
+extern int DAT_010f0764;
 namespace fnv_00e90560 {
 extern "C" void __cdecl _delete(void*, int);
 extern void __cdecl FUN_00e806c0();
 extern int DAT_0126f74c;
-extern int DAT_010f0764;
+using ::DAT_010f0764;
 
 struct FUN_00e90560_shell
 {
@@ -924,9 +925,10 @@ void FUN_00e91190_Holder::SetFlag(bool b)
     ((void(__thiscall*)(void*, int)) * (void**)((char*)*(void**)this + 0x98))(this, *(int*)((char*)this + 0x10E0));
 }
 
+extern int DAT_010f099c;
 namespace fnv_00e916d0 {
 
-extern int DAT_010f099c;
+using ::DAT_010f099c;
 
 // @fnv 0x00e916d0
 // src: EXE 0x00e916d0
@@ -1337,6 +1339,7 @@ unsigned int NiDX9RenderState::GetStateValue(unsigned int auiStateGroup, unsigne
 }
 
 
+extern int DAT_010f02fc;
 namespace fnv_00e8ff60 {
 
 // The variadic diagnostic target is 0x00a29680, the shared no-op/debug-output binding, not a Script method.
@@ -1351,7 +1354,7 @@ struct FUN_00e8a260
     char pad[0x70];
 };
 char* __cdecl GetHRESULTText(unsigned int);
-extern int DAT_010f02fc;
+using ::DAT_010f02fc;
 extern int DAT_01101014;
 struct RTD_Tex
 {

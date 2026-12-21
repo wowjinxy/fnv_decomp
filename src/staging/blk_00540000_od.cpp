@@ -286,9 +286,10 @@ void FUN_00540a10_cls::SetVtableAndProcessState_00540a10()
     _NiFreeAlias(*(void**)((char*)this + 8));
 }
 
+extern int DAT_0102f398;
 namespace fnv_00559230 {
 extern "C" void _NiFreeAlias(void*);
-extern int DAT_0102f398;
+using ::DAT_0102f398;
 struct FUN_00559230_class
 {
     void* m_vft;
@@ -1332,8 +1333,9 @@ char* __cdecl ourMemalign(unsigned char acAlignment, unsigned int aSize)
     return ptr;
 }
 
-namespace fnv_00559ad0 {
 extern int DAT_0102f3b8;
+namespace fnv_00559ad0 {
+using ::DAT_0102f3b8;
 struct FUN_00559ad0_Class
 {
     void* vtbl;

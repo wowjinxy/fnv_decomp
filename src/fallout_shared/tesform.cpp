@@ -2288,6 +2288,7 @@ NiTPointerMap<unsigned int, TESForm*>::~NiTPointerMap()
     RemoveAll();
 }
 
+extern int DAT_011c54d0;
 namespace fnv_004855a0 {
 // Exe 0x004855a0: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
 class TesformOffset08View : public TESForm
@@ -2298,7 +2299,7 @@ class TesformOffset08View : public TESForm
 };
 
 extern void* DAT_011c54cc;
-extern int DAT_011c54d0;
+using ::DAT_011c54d0;
 
 struct FormEnumEntry
 {
@@ -3257,10 +3258,11 @@ void SDSaveForm::TESForm___SaveData(const void* apData, unsigned int aiSize)
     }
 }
 
+extern int DAT_011c54bc;
 namespace fnv_00483370 {
 extern NiTPointerMap<unsigned int, TESForm*>* DAT_011c54c0;
 extern char DAT_0101c748, DAT_0101c6e0, DAT_0101c6a0;
-extern int DAT_011c54bc;
+using ::DAT_011c54bc;
 extern bool DAT_011c54b8;
 struct TypeInfo
 {

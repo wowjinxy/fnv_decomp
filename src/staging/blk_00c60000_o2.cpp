@@ -413,8 +413,9 @@ int __thiscall FUN_00c66540_class::InitVtableAndCall(int aiUnused)
     return (int)this;
 }
 
-namespace fnv_00c66600 {
 extern int DAT_010a47b8;
+namespace fnv_00c66600 {
+using ::DAT_010a47b8;
 
 struct FUN_00c66600
 {

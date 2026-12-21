@@ -2210,6 +2210,7 @@ void BSShaderAccumulator::PollQuery(unsigned int index)
     slot.m_bQueryPending = false;
 }
 
+extern bool DAT_011f9fc2;
 namespace fnv_00b64570 {
 struct RenderFrustum
 {
@@ -2634,7 +2635,7 @@ struct CountView
 void __cdecl FUN_00b98380(int, int);
 void __cdecl FUN_00b6b790();
 void __cdecl BSRenderedTexture_StartOffscreen(int, NiRenderTargetGroup*);
-extern bool DAT_011f9fc2;
+using ::DAT_011f9fc2;
 struct LightingShaderView
 {
     void DebugShader_SetTextureToRender(NiRefObject*);

@@ -840,12 +840,13 @@ Tile* Tile::GetMenuTile()
     fnv_00a04500::Object___imp__LeaveCriticalSection_Thunk();
     return tile;
 }
+extern int DAT_011f32d8;
 namespace fnv_00a077c0 {
 // 0x011f332c is the list count/allocator at list+8; 0x0043a010 is NiTPointerAllocator::Allocate.
 extern NiTListBase<NiTPointerAllocator<unsigned int>, Tile*>::AntiBloatAllocator DAT_011f332c;
 struct FUN_004ed8c0_shell_00a077c0 { void NiTListBase_NiTPointerAllocator_unsigned_int_BSFaceGenKeyframe_AddNodeTail(void*); };
 extern FUN_004ed8c0_shell_00a077c0 DAT_011f3324;
-extern int DAT_011f32d8;
+using ::DAT_011f32d8;
 extern void** DAT_011f3328;
 
 // If apTile is valid, lacks flag 0x800 and is not the excluded list entry, adds it to DAT_011f332c, increments DAT_011f32d8, sets flag 0x800 and clears 0x1000.

@@ -12411,8 +12411,9 @@ void Owner::BSSceneGraph_SetCameraScene()
 
 }
 
-namespace fnv_00c52450 {
 extern float DAT_01083c64;
+namespace fnv_00c52450 {
+using ::DAT_01083c64;
 extern float DAT_0120312c;
 extern float DAT_01203130;
 extern float DAT_01202800;

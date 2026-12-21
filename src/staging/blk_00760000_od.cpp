@@ -749,6 +749,8 @@ FUN_0076bb40::FUN_0076bb40()
     unk20c = 0;
 }
 
+extern float DAT_011a008c;
+extern bool DAT_011d9514;
 namespace fnv_007617a0 {
 struct FUN_007642f0
 {
@@ -773,8 +775,8 @@ struct B006815c0
     int unk04;
     B006815c0();
 };
-extern bool DAT_011d9514;
-extern float DAT_011a008c;
+using ::DAT_011d9514;
+using ::DAT_011a008c;
 void* __cdecl GetInstance();
 struct FUN_007617a0 : Menu
 {
