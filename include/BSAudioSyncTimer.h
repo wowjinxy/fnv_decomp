@@ -7,5 +7,7 @@ public:
     unsigned int m_uiValueAt04;
     unsigned int iFlags;
 
+    bool IsPaused();
+
     void BSAudioSynchTimer_Update(); // exe: 0x00aea100
 };

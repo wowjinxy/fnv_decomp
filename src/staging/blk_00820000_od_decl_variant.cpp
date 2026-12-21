@@ -79,10 +79,6 @@ struct FUN_0082f520Class
     void* p;
     void* __thiscall ProcessAndReturnValue_0082f520(void* v);
 };
-struct FUN_00831e00_class
-{
-    int __thiscall IsFlagSet();
-};
 extern "C" void __stdcall ReceiveConnection(int, int, int);
 struct FUN_00831f40_Class
 {
@@ -397,12 +393,6 @@ struct FUN_0082f260_class
 {
     void __thiscall FUN_0082f260();
     void* __thiscall FUN_0082f210(unsigned int flags);
-};
-struct FUN_00831de0_Class
-{
-    char m_00[0x14];
-    FUN_00831e00_class m_14;
-    int ForwardToMember();
 };
 typedef void(__stdcall* FUN_00831eb0_callback)(void*, int, int);
 void __stdcall BSSimpleList_UpdateState_00831eb0(void* object, int a, int b);
@@ -1570,13 +1560,6 @@ struct AudSetting
 {
     int* Get();
 };
-struct AudTimer
-{
-    unsigned int GetTime();
-    bool IsPaused();
-    void Reset();
-};
-AudTimer* __cdecl AudGetTimer();
 unsigned int __cdecl AudMin(unsigned int a, unsigned int b);
 void __cdecl AudLock();
 void __cdecl AudUnlock();

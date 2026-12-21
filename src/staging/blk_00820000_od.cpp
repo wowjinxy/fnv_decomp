@@ -355,15 +355,10 @@ void __fastcall LeaveObject(void* p)
 }
 }  // namespace fnv_0082f550
 
-struct FUN_00831e00_class
-{
-    int __thiscall IsFlagSet();
-};
-
 // @fnv 0x00831e00
-int __thiscall FUN_00831e00_class::IsFlagSet()
+bool BSAudioSyncTimer::IsPaused()
 {
-    return (*(int*)((char*)this + 8) & 1) != 0;
+    return (iFlags & 1u) != 0;
 }
 
 extern "C" void __stdcall ReceiveConnection(int, int, int);
@@ -1067,18 +1062,11 @@ void* FUN_0082f260_class::FUN_0082f210(unsigned int flags)
     return this;
 }
 
-struct FUN_00831de0_Class
-{
-    char m_00[0x14];
-    FUN_00831e00_class m_14;
-    int ForwardToMember();
-};
-
 // @fnv 0x00831de0
 // pdb: BSAudio::IsSynchTimerPaused | FalloutAudioMedia.obj | debug, object-file run extension, low
-int FUN_00831de0_Class::ForwardToMember()
+bool BSAudio::IsSynchTimerPaused()
 {
-    return m_14.IsFlagSet();
+    return SynchTimer.IsPaused();
 }
 
 typedef void(__stdcall* FUN_00831eb0_callback)(void*, int, int);
@@ -2920,13 +2908,6 @@ struct AudSetting
 {
     int* Get();
 };
-struct AudTimer
-{
-    unsigned int GetTime();
-    bool IsPaused();
-    void Reset();
-};
-AudTimer* __cdecl AudGetTimer();
 unsigned int __cdecl AudMin(unsigned int a, unsigned int b);
 void __cdecl AudPrint(const char* fmt, ...);
 int __cdecl AudStrStr(char* s, const char* sub);
@@ -3005,7 +2986,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
     {
         ok4 = false;
     }
-    now = AudGetTimer()->GetTime();
+    now = BSAudio::QInstance()->GetSynchTime();
     if (channel == 0)
     {
         DAT_011dd300 = volumeA;
@@ -3121,7 +3102,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         long codeC;
         WaitForSingleObject(DAT_011dd3b0, 100);
         FalloutAudioMedia_MediaAccessEnter();
-        now = AudGetTimer()->GetTime();
+        now = BSAudio::QInstance()->GetSynchTime();
         if (graphS != 0 && seeking != 0)
         {
             seeking->get_CurrentPosition(&seconds);
@@ -3217,7 +3198,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
             {
                 current3 = 0;
             }
-            unsigned int nowTime = AudGetTimer()->GetTime();
+            unsigned int nowTime = BSAudio::QInstance()->GetSynchTime();
             unsigned int expected = nowTime - startTime;
             while (expected > duration3)
             {
@@ -3261,7 +3242,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
                 controlTmp->Stop();
             }
         }
-        else if ((flags & 4) || DAT_011dd312 || AudGetTimer()->IsPaused())
+        else if ((flags & 4) || DAT_011dd312 || BSAudio::QInstance()->IsSynchTimerPaused())
         {
             if (builder3 != 0 && controlTmp != 0)
             {

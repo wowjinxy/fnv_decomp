@@ -1702,29 +1702,6 @@ class FUN_00ad6f40
     int m_iValue30;
     int m_iValue34;
 };
-struct S_ad8700_Sub
-{
-    int unk00, unk04, unk08;
-};
-struct S_ad8700_Cb
-{
-    void Call();
-};
-struct S_ad8700
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0c;
-    int unk10;
-    S_ad8700_Sub sub14;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2c;
-    void(__cdecl* unk30)();
-    void BSWin32Audio_Pause();
-};
 
 // The CRT's std::exception / std::bad_alloc (VC9 <exception>, <new>).
 namespace staging_std {

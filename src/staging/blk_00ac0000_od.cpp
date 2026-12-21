@@ -11,6 +11,7 @@ extern "C" char DAT_01140ef8[];
 #include "../../include/layout_support.h"
 #include "../../include/NiPoint3.h"
 #include "../../include/BSAudioManager.h"
+#include "../../include/BSAudio.h"
 
 struct FUN_00ac5340_class
 {
@@ -3758,39 +3759,15 @@ FUN_00ad6f40::FUN_00ad6f40()
     m_iCurrent = 0;
 }
 
-struct S_ad8700_Sub
-{
-    int unk00, unk04, unk08;
-};
-struct S_ad8700_Cb
-{
-    void Call();
-};
-struct S_ad8700
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0c;
-    int unk10;
-    S_ad8700_Sub sub14;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2c;
-    void(__cdecl* unk30)();
-    void BSWin32Audio_Pause();
-};
-// Calls the callback stored in unk30 if set, then sets bit 0 of sub14.unk08.
+// The callback sees the old pause state, including on repeated requests.
 // @fnv 0x00ad8700
 // src: COMMUNITY 0x00ad8700
 // pdb: BSAudio::PauseSynchTimer | BSAudio.obj | debug, object-file gap fill, medium
-void S_ad8700::BSWin32Audio_Pause()
+void BSAudio::PauseSynchTimer()
 {
-    if (unk30)
-        unk30();
-    S_ad8700_Sub* p = &sub14;
-    p->unk08 |= 1;
+    if (pfnSynchPausedCallback)
+        reinterpret_cast<AudioCallback>(pfnSynchPausedCallback)();
+    SynchTimer.iFlags |= 1u;
 }
 
 namespace fnv_00acb5f0 {

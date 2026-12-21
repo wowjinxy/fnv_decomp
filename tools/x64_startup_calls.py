@@ -668,22 +668,9 @@ void CopyStringToBuffer(char* output, unsigned int size, const char* text)
 }
 }
 '''
-    if path == 'src/staging/blk_00ac0000_od.cpp':
-        source = source.replace('#include "../../include/BSAudioManager.h"',
-                                '#include "../../include/BSAudioManager.h"\n#include "../../include/BSAudio.h"')
-        return re.sub(
-            r'void S_ad8700::BSWin32Audio_Pause\(\)\n\{[^{}]+\}',
-            'void BSAudio::PauseSynchTimer()\n{\n'
-            '    if (pfnSynchPausedCallback)\n        reinterpret_cast<AudioCallback>(pfnSynchPausedCallback)();\n'
-            '    SynchTimer.iFlags |= 1u;\n}', source, count=1)
     if path == 'include/BSAudio.h':
         source = source.replace('virtual void vfn_04(unsigned int);', 'virtual void vfn_04(void* window);')
         return source
-    if path == 'src/bsaudio/bsaudio.cpp':
-        return re.sub(r'void BSAudio::UnPauseSynchTimer\(\)\n\{(?:[^{}]|\{[^{}]*\})+\n\}',
-                      'void BSAudio::UnPauseSynchTimer()\n{\n'
-                      '    if (pfnSynchUnPausedCallback)\n        reinterpret_cast<AudioCallback>(pfnSynchUnPausedCallback)();\n'
-                      '    SynchTimer.iFlags &= ~1u;\n}', source, count=1)
     if path == 'include/IMemoryManagerFile.h':
         return '''#pragma once
 class IMemoryManagerFile {

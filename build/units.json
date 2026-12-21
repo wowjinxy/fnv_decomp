@@ -135988,8 +135988,6 @@
     "?BSTimer_Disable@fnv_00871c90@@YIXPAUTimeGlobal@1@@Z": "0x00aa50a0",
     "?MemoryPool_SortFreeBlocks@FrameUpdate@@YAXI@Z": "0x00aa7290",
     "?FUN_00ad7740@Receiver86@@QAEXH@Z": "0x00ad7740",
-    "?BSWin32Audio_Pause@Receiver86@@QAEXXZ": "0x00ad8700",
-    "?UnPauseSynchTimer@Receiver86@@QAEXXZ": "0x00ad8740",
     "?FUN_00ad8780@FUN_00ad8780_audio@fnv_008774a0@@QAEXH@Z": "0x00ad8780",
     "?FUN_00af2640@@YAPAUReceiver86@@XZ": "0x00af2640",
     "?FUN_00af2640@FrameUpdate@@YAPAUService@1@XZ": "0x00af2640",
@@ -136733,7 +136731,9 @@
     "?GetExtraData@NiAVObject@@QAEPAVNiExtraData@@ABVNiFixedString@@@Z": "0x00a5bdd0",
     "?SetRadioEnabled@FalloutRadio@@SA_N_N@Z": "0x008324e0",
     "?FalloutAudioMedia_MediaMenuPause@@YAXXZ": "0x00830640",
-    "?FalloutAudioMedia_MediaMenuUnPause@@YAXXZ": "0x00830660"
+    "?FalloutAudioMedia_MediaMenuUnPause@@YAXXZ": "0x00830660",
+    "?PauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8700",
+    "?UnPauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8740"
    },
    "literal_symbols": [
     "??_C@_06NDELCHGE@3DMenu?$AA@"
@@ -576182,12 +576182,12 @@
     },
     {
      "address": "0x00831de0",
-     "symbol": "?ForwardToMember@FUN_00831de0_Class@@QAEHXZ",
+     "symbol": "?IsSynchTimerPaused@BSAudio@@QAE_NXZ",
      "size": 22
     },
     {
      "address": "0x00831e00",
-     "symbol": "?IsFlagSet@FUN_00831e00_class@@QAEHXZ",
+     "symbol": "?IsPaused@BSAudioSyncTimer@@QAE_NXZ",
      "size": 26
     },
     {
@@ -576408,7 +576408,6 @@
     "?VampirismEffect_Instantiate@@YAPAXHHH@Z": "0x0082d090",
     "?FUN_00803d30@ArgHolderBaseCtor@@QAEXHHH@Z": "0x00803d30",
     "?GetPriority_0082d720@SoundForm@@QAEEXZ": "0x0082d720",
-    "?ForwardToMember@FUN_00831de0_Class@@QAEHXZ": "0x00831de0",
     "?GetByteAtOffset44@SoundForm@@QAEEXZ": "0x0082d660",
     "?GetByteAtOffset44@TESSoundShell@@QAEDXZ": "0x0082d660",
     "?GetByteAtOffset44@TESSoundShell@weapon_audio@@QAEDXZ": "0x0082d660",
@@ -576516,7 +576515,6 @@
     "??_R0?AVTESTopicInfo@@@8": "0x01184738",
     "?AddHead@G2@@QAEXPAPAUWeatherEntry@@@Z": "0x005ae3d0",
     "?AdvanceParticleTimes@EffectTime@@QAEXM@Z": "0x00ba6cf0",
-    "?AudGetTimer@@YAPAUAudTimer@@XZ": "0x00453a70",
     "?AudMin@@YAIII@Z": "0x00647b70",
     "?AudPrint@@YAXPBDZZ": "0x005b5e40",
     "?CopyStringToBuffer@TaskQueueInterface@@SAXPADIPBD@Z": "0x00406d30",
@@ -576653,14 +576651,11 @@
     "?GetPointerByFlag@Weap@weapon_audio@@QAEPAX_N@Z": "0x00522470",
     "?GetSoundStaticAttenuation@@YIGPAVTESSound@@@Z": "0x0082d680",
     "?GetSynchTime@BSAudio@@QAEIXZ": "0x0063d040",
-    "?GetTime@AudTimer@@QAEIXZ": "0x0063d040",
     "?GetValueByFlag@Weap@weapon_audio@@QAEPAVTESSound@@_N@Z": "0x00522440",
     "?HasEffect@ProcResult@weapon_audio@@QAE_NH@Z": "0x004bda70",
     "?InitArray@FUN_0082ee80_class@@QAEXH@Z": "0x0082eee0",
     "?InitBuffer@FUN_0083b5e0_class@@QAEXH@Z": "0x0083b640",
-    "?IsFlagSet@FUN_00831e00_class@@QAEHXZ": "0x00831e00",
     "?IsOpen@AudReader@@QAE_NXZ": "0x00404d30",
-    "?IsPaused@AudTimer@@QAE_NXZ": "0x00831de0",
     "?IsRunning@Thread82F@@QAE_NXZ": "0x008905f0",
     "?IsValid@BSSoundHandle@@QAE_NXZ": "0x00ad8ce0",
     "?IsValid@StreamFile@@QAE_NXZ": "0x008905f0",
@@ -576792,7 +576787,9 @@
     "?IsEmpty@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
     "?Release@BSSoundHandle@@QAE_NXZ": "0x00ad8d10",
     "?FalloutAudioMedia_MediaAccessEnter@@YAXXZ": "0x00830470",
-    "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ": "0x00830490"
+    "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ": "0x00830490",
+    "?IsPaused@BSAudioSyncTimer@@QAE_NXZ": "0x00831e00",
+    "?IsSynchTimerPaused@BSAudio@@QAE_NXZ": "0x00831de0"
    }
   },
   {
@@ -597180,7 +597177,7 @@
     },
     {
      "address": "0x00ad8700",
-     "symbol": "?BSWin32Audio_Pause@S_ad8700@@QAEXXZ",
+     "symbol": "?PauseSynchTimer@BSAudio@@QAEXXZ",
      "size": 54
     },
     {
@@ -597427,7 +597424,8 @@
     "$SG21236": "0x010a2f88",
     "$SG21240": "0x010a2f88",
     "$SG21242": "0x010a2f88",
-    "$SG21244": "0x010a2f88"
+    "$SG21244": "0x010a2f88",
+    "?PauseSynchTimer@BSAudio@@QAEXXZ": "0x00ad8700"
    }
   },
   {

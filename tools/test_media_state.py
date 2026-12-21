@@ -16,7 +16,7 @@ def run():
     end = worker.index('    if (events != 0)', start)
     # Take the actual channel/menu predicate before the independent audio timer
     # check. This keeps the worker gate executable without a simulated timer.
-    gate_end = worker.index(' || AudGetTimer()->IsPaused())')
+    gate_end = worker.index(' || BSAudio::QInstance()->IsSynchTimerPaused())')
     gate_start = worker.rindex('else if (', 0, gate_end) + len('else if (')
     lock = [
         section('src/generated/global_object_initializers.cpp', 'FalloutMediaLock g_011dd3d8;', end=';'),

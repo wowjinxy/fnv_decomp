@@ -135,6 +135,7 @@ class BSAudio
     void BSAudio_StopMovingSounds(NiAVObject*, float, bool);
     void BSAudio_StopMovingSounds(NiAVObject*, float, unsigned int);
     void EnterDialogue();
+    bool IsSynchTimerPaused();
     void PauseSynchTimer();
     void UnPauseSynchTimer();
     void FUN_00ad8780(int);

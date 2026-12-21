@@ -207,12 +207,9 @@ void BSAudio::OrientListener(NiPoint3 aFront, NiPoint3 aTop)
 // pdb: BSAudio::UnPauseSynchTimer | BSAudio.obj | retail, upstream name already matches, high
 void BSAudio::UnPauseSynchTimer()
 {
-    if (*reinterpret_cast<void (**)()>(reinterpret_cast<char*>(this) + 0x34))
-    {
-        (*reinterpret_cast<void (**)()>(reinterpret_cast<char*>(this) + 0x34))();
-    }
-    char* p = reinterpret_cast<char*>(this) + 0x14;
-    *reinterpret_cast<unsigned int*>(p + 8) &= ~1u;
+    if (pfnSynchUnPausedCallback)
+        reinterpret_cast<AudioCallback>(pfnSynchUnPausedCallback)();
+    SynchTimer.iFlags &= ~1u;
 }
 
 // Sets the thread-local memory context to 0xb for the duration of the call, then forwards abFlag to BSAudioManager::Update.
