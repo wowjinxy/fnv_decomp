@@ -31170,23 +31170,13 @@ bool FUN_008b2bf0_Class::TESObjectWEAP_GetUse1PISAnims()
     return !(*(unsigned char*)((char*)this + 0x100) & 0x40) ? true : false;
 }
 
-struct FUN_009de330_cls
-{
-    void __thiscall ApplyNodeLookup(int a);
-};
-
-struct FUN_008b3860_cls
-{
-    void __thiscall Actor_GetCurrentPathfindingGoal_008b3860(int apRetLocation);
-};
-
 // @fnv 0x008b3860
 // src: XBOX_PDB 0x008b3860
 // pdb: Actor::GetCurrentPathfindingGoal | Actor.obj | debug, call graph (shared callers), high
 // pdb params: apRetLocation
-void __thiscall FUN_008b3860_cls::Actor_GetCurrentPathfindingGoal_008b3860(int apRetLocation)
+bool Actor::Actor_GetCurrentPathfindingGoal(PathingLocation* apRetLocation)
 {
-    ((FUN_009de330_cls**)(this + 0x190))[0]->ApplyNodeLookup(apRetLocation);
+    return pActorMover->ApplyNodeLookup(apRetLocation);
 }
 
 struct FUN_009de3e0_Class
@@ -76093,24 +76083,13 @@ void FUN_008b3820_shell::Actor_GetCurrentPathingRequest()
     reinterpret_cast< ::NiAVObject*>(pActorMover)->NiAVObject_GetCollisionObject();
 }
 
-// This nonvirtual operation is not yet declared in the shared mover header.
-struct ActorMoverPlayerStatus : ::ActorMover
-{
-    void UpdatePlayerStatus(unsigned int apRetLocation);
-};
-
-struct FUN_008b3840_Actor : public Actor
-{
-    void Actor_GetCurrentPathfindingGoal(unsigned int apRetLocation);
-};
-
 // @fnv 0x008b3840
 // src: XBOX_PDB 0x008b3840
 // pdb: Actor::GetCurrentPathfindingGoal | Actor.obj | debug, call graph, high
 // pdb params: apRetLocation
-void FUN_008b3840_Actor::Actor_GetCurrentPathfindingGoal(unsigned int apRetLocation)
+bool Actor::Actor_GetCurrentPathfindingGoal(NiPoint3* apRetLocation)
 {
-    reinterpret_cast<ActorMoverPlayerStatus*>(pActorMover)->UpdatePlayerStatus(apRetLocation);
+    return pActorMover->GetPathCoordinate(apRetLocation);
 }
 
 

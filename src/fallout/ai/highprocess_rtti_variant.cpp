@@ -4,6 +4,7 @@
 // their real unit once its classes are.
 
 #include "../../../include/Actor.h"
+#include "../../../include/ActorMover.h"
 #include "../../../include/BaseProcess.h"
 #include "../../../include/FleePackage.h"
 #include "../../../include/Setting.h"
@@ -38,10 +39,6 @@ struct List
     ~List();
     int FUN_0044ddc0();
     void** BSSimpleArray_NiAVObject_1024_GetAt(int);
-};
-struct Process
-{
-    bool GetPathCoordinate(NiPoint3*);
 };
 struct Race
 {
@@ -261,7 +258,7 @@ void Actor::HighProcess_ProcessObserveCombat(Actor* apActor)
                 apActor->Actor_SetBlock(0);
             apActor->Actor_SetMoveMode(512);
             NiPoint3 targetSlot6Slot10;
-            if (reinterpret_cast<PackagePathing::Process*>(apActor->pActorMover)->GetPathCoordinate(&targetSlot6Slot10))
+            if (apActor->pActorMover->GetPathCoordinate(&targetSlot6Slot10))
             {
                 float targetDistanceSlot1 = apActor->GetLightLevelAtPoint(targetSlot6Slot10);
                 if (targetDistanceSlot1 <= DAT_010240c0)

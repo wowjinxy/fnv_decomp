@@ -17001,7 +17001,6 @@ namespace PackageMovement {
 }
 
 namespace fnv_008e8600 {
-struct InteractionPoint;
 struct InteractionRange
 {
     int FUN_0044ddc0();
@@ -17009,13 +17008,6 @@ struct InteractionRange
 struct InteractionTarget
 {
     bool TESObjectREFR_IsFurniture();
-};
-struct InteractionPoint
-{
-    float x, y, z;
-    void FUN_006815c0();
-    void Subtract(InteractionPoint*);
-    float FUN_004a7290();
 };
 extern Actor* DAT_011dea3c;
 TESPackage* __cdecl GetTopicSubTypeName(int, int);
@@ -17242,11 +17234,10 @@ bool HighProcess::vfn_840(Actor* actor)
             }
             else
             {
-                InteractionPoint point;
-                point.FUN_006815c0();
-                actor->Actor_GetCurrentPathfindingGoal((NiPoint3*)&point);
-                point.Subtract((InteractionPoint*)((const MobileObject*)recipientX)->GetPos());
-                within = point.FUN_004a7290() > 10000.0;
+                NiPoint3 point;
+                actor->Actor_GetCurrentPathfindingGoal(&point);
+                point.Subtract(*static_cast<const MobileObject*>(recipientX)->GetPos());
+                within = point.SqrLength() > 10000.0;
             }
             if (within)
                 actor->DispatchWithObj(recipientX, distance, 0);

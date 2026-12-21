@@ -256,11 +256,20 @@ static void testPathNodes()
     auto* mover = reinterpret_cast<ActorMover*>(rawMover);
     mover->spCurrentPath = path;
     auto& dest = mover->FailedPathDestination;
-    assert(!mover->GetPathCoordinate(&point) && point.x == 3);
-    assert(!mover->ApplyNodeLookup(&dest) && dest.usTriangle == 0);
+    static_assert(offsetof(Actor, pActorMover) == 0x190);
+    static_assert(sizeof(PathingLocation) == 0x28);
+    target.actor()->pActorMover = mover;
+    struct { NiPoint3 xyz; unsigned int guard; } goal{point, 0x789abcde};
+    dest.unk27 = 0x7e;
+    assert(!target.actor()->Actor_GetCurrentPathfindingGoal(&goal.xyz) && goal.xyz.x == 3);
+    assert(!target.actor()->Actor_GetCurrentPathfindingGoal(&dest) && dest.usTriangle == 0);
     path->member1.firstValue = -1;
-    assert(mover->GetPathCoordinate(&point) && point.x == 9 && point.y == 12 && point.z == -11);
-    assert(mover->ApplyNodeLookup(&dest) && dest.usTriangle == 35);
+    assert(target.actor()->Actor_GetCurrentPathfindingGoal(&goal.xyz));
+    assert(goal.xyz.x == 9 && goal.xyz.y == 12 && goal.xyz.z == -11 && goal.guard == 0x789abcde);
+    assert((goal.xyz - mid).NiPoint3_XYLength() == 10); // delta (6, 8, -23)
+    assert(target.actor()->Actor_GetCurrentPathfindingGoal(&dest) && dest.usTriangle == 35);
+    assert(dest.unk27 == 0x7e && dest.Location.x == 9 && dest.Location.y == 12);
+    target.actor()->pActorMover = nullptr;
     dest.ResetLocation();
     assert(dest.usTriangle == 0xffff && dest.Location.z == -11 && dest.iCellKey == 0xabc && dest.uiFlags == 0x65);
     assert(end.usTriangle == 35);

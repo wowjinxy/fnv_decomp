@@ -13,6 +13,7 @@ class bhkRagdollPenetrationUtil;
 class CombatGroupCollection;
 class ActorListEntry;
 class ActorMover;
+class PathingLocation;
 class ContinuousBeamProjectile;
 template <class T, unsigned int Growth> class BSSimpleArray;
 
@@ -481,7 +482,8 @@ public:
     bool IsFlying();                            // 0x0087f350 (not FUN_: actor.cpp and actormover.cpp have a free __fastcall FUN_0087f350)
     bool IsFalling();                           // 0x0087f570 (named so it does not hide actor.cpp's free __fastcall FUN_0087f570)
     bool Actor_LineOfSight(int, Actor*, int, int, int); // 0x0088b880
-    void Actor_GetCurrentPathfindingGoal(NiPoint3*);               // 0x008b3840
+    bool Actor_GetCurrentPathfindingGoal(NiPoint3*);             // 0x008b3840
+    bool Actor_GetCurrentPathfindingGoal(PathingLocation*);      // 0x008b3860
     bool Actor_CanSneak();                        // 0x008eea60
     void* GetItemBeingEscorted();                       // 0x008a2d40
     TESForm* TESObjectREFR_GetOwner();                    // 0x00567790

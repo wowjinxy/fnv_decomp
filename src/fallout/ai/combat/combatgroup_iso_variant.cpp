@@ -2599,12 +2599,10 @@ struct CombatEntryObj
     virtual void vfn_420();
     virtual void vfn_424();
     virtual void* vfn_428();
-    bool Actor_GetCurrentPathfindingGoal(struct Probe16* apRetLocation);
 };
 struct Probe16
 {
     int a, b, c;
-    void FUN_006815c0();
 };
 struct RefTarget
 {

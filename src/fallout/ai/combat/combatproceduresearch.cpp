@@ -585,7 +585,6 @@ struct ActorSub : Actor
     SearchRef* Actor_GetFailedPathDestination();
     void Actor_FadeOut();
     double Actor_GetFadePercent();
-    bool Actor_GetCurrentPathfindingGoal_008b3860(void*);
     bool Actor_SetPathfindingFlee(void*);
     void TESObjectREFR_SetAngleOnReferenceZ(float);
 };
@@ -867,7 +866,7 @@ void CombatProcedureSearch::UpdateSearchState()
             if (m_pPortalConnectivityGraphInfo && this->CheckDestinationTimer.Expired())
             {
                 PathingLocation loc53c;
-                if (pActor2->Actor_GetCurrentPathfindingGoal_008b3860(&loc53c))
+                if (pActor2->Actor_GetCurrentPathfindingGoal(&loc53c))
                 {
                     NiPoint3 vDiff = *reinterpret_cast<const NiPoint3*>(static_cast<const TESObjectREFR*>(pActor2)->GetPos()) - loc53c.FUN_005c3420<NiPoint3>();
                     float dist = vDiff.FUN_004a7290();

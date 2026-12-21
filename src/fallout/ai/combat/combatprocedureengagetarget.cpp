@@ -749,7 +749,6 @@ struct ActorPathingAccess : Actor
     void BuildPathTo(PathRequest_combatprocedureengagetarget* apRequest, NiPoint3* aGoalLocation, void* apSpace, float afTargetRadius, int apAvoidNodes);
     bool PathHasError();
     void StopPathAlt();
-    bool GetFallbackPos(NiPoint3* apRetLocation);
 };
 
 struct CombatCtrlObj
@@ -1212,7 +1211,7 @@ void EngageProc::UpdateEngagement()
             {
                 m_cFallback = 1;
                 NiPoint3 fallbackPos;
-                if (static_cast<ActorPathingAccess*>(actorZ)->GetFallbackPos(&fallbackPos))
+                if (actorZ->Actor_GetCurrentPathfindingGoal(&fallbackPos))
                 {
                     if (!ctrlD->CanReachPos(&fallbackPos, actorLocY.GetContainingCell(), 0, 0))
                     {

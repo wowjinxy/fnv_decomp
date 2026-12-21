@@ -333,7 +333,6 @@ struct EvadeActor
     virtual void slot174();
     virtual float GetRadius(int);
     EvadeActorBase* FUN_004181e0();
-    bool Actor_GetCurrentPathfindingGoal(NiPoint3*);
     bool Actor_SetPathfindingFlee(PathingRequest*);
     bool DidPathingFail();
     bool Actor_IsPathValid();
@@ -407,7 +406,7 @@ void EvadeProcedure::UpdateFleeState()
             DAT_011f1708->CombatDialogueManager_StartDialogue(context, 2, 5, 1);
             fleeRequest.PathingRequestClosePoint_SetMinDistance(DAT_0101e704);
             NiPoint3 targetPosition;
-            if (!actor->Actor_GetCurrentPathfindingGoal(&targetPosition))
+            if (!reinterpret_cast<Actor*>(actor)->Actor_GetCurrentPathfindingGoal(&targetPosition))
                 fleeRequest.PathingRequest_SetNoDestination();
             else
                 fleeRequest.SetDestination(&PathingLocation(targetPosition, (TESObjectREFR*)actor));

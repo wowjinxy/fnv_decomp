@@ -50,6 +50,8 @@ def run():
         section(ai + 'movement/actormover.cpp', 'PacketNodeRecord* PathingSolution::GetLastVirtualNode('),
         section(ai + 'movement/actormover.cpp', 'bool ActorMover::GetPathCoordinate('),
         section(ai + 'movement/actormover.cpp', 'bool ActorMover::ApplyNodeLookup('),
+        section(ai + 'actor.cpp', 'bool Actor::Actor_GetCurrentPathfindingGoal(NiPoint3*'),
+        section(ai + 'actor.cpp', 'bool Actor::Actor_GetCurrentPathfindingGoal(PathingLocation*'),
         section(ai + 'movement/virtualactorpathhandler.cpp', 'bool VirtualActorPathHandler::GetPointAtIndex('),
         section(ai + 'movement/virtualactorpathhandler.cpp', 'NiPoint3 VirtualActorPathHandler::GetNextPathPoint('),
         section(paths + 'pathbuilder.cpp', 'bool PathingGraphNode::PathingNode_IsTeleportDoorNode('),
@@ -95,7 +97,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: virtual/detailed nodes, XY/3D distances, path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
+            print(f'Win32 {opt}: actor goal overloads, virtual/detailed nodes, XY/3D distances, path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
 
 
 if __name__ == '__main__':

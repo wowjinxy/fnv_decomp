@@ -4549,12 +4549,10 @@ struct CombatEntryObj
     virtual void vfn_420();
     virtual void vfn_424();
     virtual void* vfn_428();
-    bool Actor_GetCurrentPathfindingGoal(struct Probe16* apRetLocation);
 };
 struct Probe16
 {
     int a, b, c;
-    void FUN_006815c0();
 };
 struct CombatGroupTarget
 {
@@ -4585,11 +4583,11 @@ bool CombatSearchCls::CheckOtherEntriesForTarget(CombatEntryObj* pExcludeEntry, 
             {
                 if (CombatController_IsSearching(static_cast<CombatController*>(r2)))
                 {
-                    Probe16 probe;
-                    probe.FUN_006815c0();
-                    if (p2->Actor_GetCurrentPathfindingGoal(&probe))
+                    NiPoint3 probe;
+                    if (reinterpret_cast<Actor*>(p2)->Actor_GetCurrentPathfindingGoal(&probe))
                     {
-                        pGroupTarget->AddItem(&probe);
+                        static_assert(sizeof(Probe16) == sizeof(NiPoint3));
+                        pGroupTarget->AddItem(reinterpret_cast<Probe16*>(&probe));
                         bFound = true;
                     }
                 }

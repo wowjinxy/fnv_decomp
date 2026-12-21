@@ -50,63 +50,6 @@ inline bool NiPoint3::operator==(const NiPoint3& other) const
 #include "../../../../include/CombatTargetTimestamp.h"
 #include "../../../../include/PathingLocation.h"
 #include "../../../../include/MobileObject.h"
-// LocalPoint3Ext: unit-local copy of the former shared stand-in NiPoint3_ext. Same layout as NiPoint3; with NiPoint3, 0x009cdf80 (the original calls the out-of-line NiPoint3() at 0x006815c0, which NiPoint3.h's __forceinline constructor inlines) does not match.
-#include "../../../../include/NiPoint3.h"
-class LocalPoint3Ext
-{
-  public:
-    float x;
-    float y;
-    float z;
-
-    typedef LocalPoint3Ext AimVector;
-
-    __forceinline LocalPoint3Ext()
-    {}
-    LocalPoint3Ext(float fX, float fY, float fZ) : x(fX), y(fY), z(fZ)
-    {}
-
-    LocalPoint3Ext operator+(const LocalPoint3Ext& point) const
-    {
-        return LocalPoint3Ext(x + point.x, y + point.y, z + point.z);
-    }
-    LocalPoint3Ext operator-(const LocalPoint3Ext& point) const
-    {
-        return LocalPoint3Ext(x - point.x, y - point.y, z - point.z);
-    }
-    NiPoint3 operator-(const NiPoint3& point) const;
-    float operator*(const LocalPoint3Ext& point) const
-    {
-        return x * point.x + y * point.y + z * point.z;
-    }
-    LocalPoint3Ext& operator*=(float scalar);
-    LocalPoint3Ext& operator+=(const NiPoint3& point);
-    friend LocalPoint3Ext operator*(float scalar, const LocalPoint3Ext& point)
-    {
-        return LocalPoint3Ext(scalar * point.x, scalar * point.y, scalar * point.z);
-    }
-
-    float Dot(const NiPoint3& point) const;
-    float Dot(const LocalPoint3Ext& point) const;
-    LocalPoint3Ext& Subtract(const LocalPoint3Ext& point);
-    float GetLengthSquared();
-    void ComputeMagnitude();
-    float GetSquaredXYLength() const;
-    float Length() const;
-
-    AimVector SubtractIntoVector(const AimVector& point) const;
-    LocalPoint3Ext SubtractIntoVector(const NiPoint3& point) const;
-    NiPoint3* SubtractIntoVector(NiPoint3* output, const NiPoint3& point) const;
-    AimVector FUN_00439e90(const AimVector& point) const;
-    bool FUN_00439090(const AimVector& point) const;
-    float FUN_00457990() const;
-    void Unitize_004a0c10();
-    void FUN_006815c0();
-    float FUN_004a7290() const;
-    float FUN_00457910();
-    LocalPoint3Ext& ComputeValue_0063c8a0(const NiPoint3& point);
-    NiPoint3 GetNegatedVector() const;
-};
 #include "../../../../include/NiPoint3.h"
 #include "../../../../include/Setting.h"
 #include "../../../../include/NiPoint3.h"
@@ -116,7 +59,6 @@ struct ActorMeleeCalls : Actor
 {
     void FUN_008b3a50();
     bool TryAttack(int);
-    bool Actor_GetCurrentPathfindingGoal(void*);
     bool Actor_IsAttacking();
     float Actor_GetWidth();
     float Actor_GetLength();
@@ -3645,7 +3587,7 @@ void CombatProcedure_shell::CombatProcedureAttackMelee_HandleClose()
     if (this->CombatProcedureAttackMelee_OutsideAttackRange(f0c, fX, 0) && CombatController_HasLineOfSight(this->m_04))
     {
         unsigned char b_ = 0;
-        LocalPoint3Ext pt9;
+        NiPoint3 pt9;
         if (actor->IsWaitingOnPath())
         {
             b_ = 1;
@@ -3653,7 +3595,7 @@ void CombatProcedure_shell::CombatProcedureAttackMelee_HandleClose()
         else if (actor->Actor_GetCurrentPathfindingGoal(&pt9))
         {
             float f38 = CombatUtilities_GetAttackerTargetExtentSum(actor, target8);
-            float f5 = ((LocalPoint3Ext&)(pt9 - (const NiPoint3&)*(NiPoint3*)((const Actor*)target8)->GetPos())).Length() - f38;
+            float f5 = (pt9 - *static_cast<const Actor*>(target8)->GetPos()).NiPoint3_XYLength() - f38;
             b_ = this->IsWithinThreshold(f5, fX, 0);
         }
         if (!b_)
@@ -3679,13 +3621,6 @@ void CombatProcedure_shell::CombatProcedureAttackMelee_HandleClose()
 struct ZPoint
 {
     float unk00, unk04, unk08;
-    float NiPoint3_XYLength() const;
-};
-struct B006815c0
-{
-    float unk00, unk04, unk08;
-    B006815c0();
-    ZPoint SubtractIntoVector(const ZPoint&) const;
 };
 struct ZAnim
 {
@@ -4090,7 +4025,6 @@ struct ZActor
     ZProcess* FUN_008d8520();
     bool IsWaitingOnPath();
     bool Actor_IsStoppingMovement();
-    bool Actor_GetCurrentPathfindingGoal(B006815c0*);
     bool GetBlocked();
     void Actor_SetBlock(bool);
 };
@@ -4135,13 +4069,13 @@ void ZMelee::CombatProcedureAttackMelee_HandleAdvance()
         ZPoint point2;
         CombatUtilities_ComputeFaceTargetLocation(&point2, actor2, target2, target2->Pos(), CombatProcedureAttackMelee_GetCurrentAttackReach());
         bool ready3 = false;
-        B006815c0 kPos;
+        NiPoint3 kPos;
         if (actor2->IsWaitingOnPath())
             ready3 = true;
-        else if (!actor2->Actor_IsStoppingMovement() && actor2->Actor_GetCurrentPathfindingGoal(&kPos))
+        else if (!actor2->Actor_IsStoppingMovement() && reinterpret_cast<Actor*>(actor2)->Actor_GetCurrentPathfindingGoal(&kPos))
         {
             float _radius = CombatUtilities_GetAttackerTargetExtentSum(actor2, target2);
-            float delta = kPos.SubtractIntoVector(target2->Pos()).NiPoint3_XYLength() - _radius;
+            float delta = (kPos - *reinterpret_cast<const Actor*>(target2)->GetPos()).NiPoint3_XYLength() - _radius;
             ready3 = IsWithinThreshold(delta, kReach, 0);
         }
         if (!ready3)
