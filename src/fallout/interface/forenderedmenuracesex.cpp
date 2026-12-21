@@ -449,7 +449,7 @@ bool FORenderedMenuRaceSex::HandleRaceSexMenuInput(bool abDown, int a2, int a3)
             }
             if (iFound >= 0)
             {
-                (BSAudio::GetSingleton()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int)>(
+                (BSAudio::QInstance()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int)>(
                     static_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int)>(
                         &BSAudio::GetSoundHandleByEditorID)))("UIMenuMode", 0x121).Play(false);
                 GetMenuTile()->GetMenu()->OnRaceSelected_Thunk(iFound);

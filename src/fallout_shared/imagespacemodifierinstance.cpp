@@ -118,7 +118,7 @@ ImageSpaceModifierInstanceForm* ImageSpaceModifierInstanceForm::Trigger(TESImage
         instance = new ImageSpaceModifierInstanceForm(apMod, DAT_0102d270, afStrength, apTarget);
         g_TES->GetActiveImageSpaceModifierList()->AddTail(instance);
         if (apMod->GetIntroSound())
-            ((BSAudio::GetSingleton()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
+            ((BSAudio::QInstance()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
                 apMod->GetIntroSound()->GetFormID(), 0x200000, false).*reinterpret_cast<SoundHandlePlay>(&BSSoundHandle::Play))();
     }
     return instance;
@@ -210,7 +210,7 @@ void ImageSpaceModifierInstanceForm::Stop(TESImageSpaceModifier* apMod)
             if (apMod->GetOutroSound() && !playedSound)
             {
                 playedSound = true;
-                ((BSAudio::GetSingleton()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
+                ((BSAudio::QInstance()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
                     apMod->GetOutroSound()->GetFormID(), 0x200000, false).*reinterpret_cast<SoundHandlePlay>(&BSSoundHandle::Play))();
             }
         }
@@ -562,7 +562,7 @@ ImageSpaceModifierInstanceForm* __cdecl ImageSpaceModifierInstanceForm_TriggerIf
             g_TES->GetActiveImageSpaceModifierList()->AddTail(pInstance);
             if (apMod->GetIntroSound())
             {
-                ((BSAudio::GetSingleton()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
+                ((BSAudio::QInstance()->*reinterpret_cast<SoundHandleByFormID>(static_cast<BSSoundHandle (BSAudio::*)(unsigned int, unsigned int, bool)>(&BSAudio::GetSoundHandleByFormID)))(
                     apMod->GetIntroSound()->GetFormID(), 0x200000, false).*reinterpret_cast<SoundHandlePlay>(&BSSoundHandle::Play))();
             }
         }

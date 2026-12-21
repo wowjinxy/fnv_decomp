@@ -53,8 +53,8 @@ class BSAudio
     void* pfnSynchPausedCallback;
     void* pfnSynchUnPausedCallback;
 
-    static BSAudio* GetSingleton();
-    static BSAudio* BSAudio_QInstance();
+    // PC 00453a70 returns the stored pointer unchanged, even before QCreate.
+    static BSAudio* QInstance();
     static BSAudio* GetRandomGenerator();
     static void EnableAudio();
     static void DeactivateAudio();
@@ -97,7 +97,6 @@ class BSAudio
     BSSoundHandle BSAudio_GetSoundHandleByEditorName(const char* apSoundName, unsigned int aiTypeFlags);
     BSSoundHandle BSAudio_SpawnSoundReference(unsigned int formID, unsigned int flags, NiPoint3 position, unsigned int id);
 
-    int GetCurrentTimeMilliseconds();
     unsigned int GetSynchTime();
     void* GetAudioBackendData();
     void (__cdecl* GetCallback())(char*);
@@ -136,6 +135,7 @@ class BSAudio
     void BSAudio_StopMovingSounds(NiAVObject*, float, bool);
     void BSAudio_StopMovingSounds(NiAVObject*, float, unsigned int);
     void EnterDialogue();
+    void PauseSynchTimer();
     void UnPauseSynchTimer();
     void FUN_00ad8780(int);
     void* FUN_00ad8790(unsigned int flags);

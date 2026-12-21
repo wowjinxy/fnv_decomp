@@ -7,6 +7,7 @@ extern "C" void* const DAT_01028128[];
 
 #include <stddef.h>
 #include "../../include/Actor.h"
+#include "../../include/PlayerCharacter.h"
 #include "../../include/BGSImpactData.h"
 #include "../../include/BGSTerrainManager.h"
 #include "../../include/NiPoint3.h"
@@ -345,15 +346,12 @@ unsigned int BlkOffset08View::HasFlag10000000()
     return (GetFlags() & 0x10000000) != 0;
 }
 
-struct FUN_00519020_Class
-{
-    void SetField688(int value);
-};
+static_assert(sizeof(void*) != 4 || offsetof(PlayerCharacter, doorActivationReference) == 0x688, "PC door reference");
 
 // @fnv 0x00519020
-void FUN_00519020_Class::SetField688(int value)
+void PlayerCharacter::SetDoorActivationReference(TESObjectREFR* door)
 {
-    *(int*)((char*)this + 0x688) = value;
+    doorActivationReference = door;
 }
 
 

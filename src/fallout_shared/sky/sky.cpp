@@ -1892,7 +1892,6 @@ void Sky::HandleClimateChange()
 
 bool Interface_IsInMenuMode();
 bool FUN_00705ea0();
-BSAudio* BSAudio_QInstance();
 
 struct std
 {
@@ -1916,7 +1915,7 @@ void FUN_0063e0d0_shell::SkySound_Play(float afVol)
         if (!((BSSoundHandle*)this)->IsValid())
         {
             const char* pName = *(BSStringT<char>*)this;
-            BSSoundHandle kSound = ((SkyAudio*)BSAudio_QInstance())->GetSoundHandleByFormID(reinterpret_cast<unsigned int>(pName), 0x20u);
+            BSSoundHandle kSound = ((SkyAudio*)BSAudio::QInstance())->GetSoundHandleByFormID(reinterpret_cast<unsigned int>(pName), 0x20u);
             *(BSSoundHandle*)this = kSound;
         }
         if (iState == 3)
@@ -2292,7 +2291,6 @@ void Sky::UpdateHDRValues_0063ef20()
 extern Setting g_011ccb8c;
 extern unsigned char DAT_011ccb74;
 
-BSAudio* __cdecl BSAudio_QInstance();
 
 struct Entry
 {
@@ -2349,7 +2347,7 @@ void SkySoundCreationMethods::Sky_ActivateWeatherSounds(ParamObj* apWeather)
             flags7 = 0x21;
             if (pItem_2->m04 != 3)
                 flags7 |= 0x10;
-            sound = ((SkyAudio*)BSAudio_QInstance())->GetSoundHandleByFormID(pItem_2->m00, flags7);
+            sound = ((SkyAudio*)BSAudio::QInstance())->GetSoundHandleByFormID(pItem_2->m00, flags7);
         }
 
         bool found2 = false;

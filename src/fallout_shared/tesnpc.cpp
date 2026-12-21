@@ -7311,7 +7311,7 @@ bool TESNPC::Activate(TESObjectREFR* apItemActivated, TESObjectREFR* apActionRef
                                     else
                                         pProcess->SetProcessTarget(pTarget, 1);
                                 }
-                                BSAudio::GetSingleton()->SetAudioState(4);
+                                BSAudio::QInstance()->SetAudioState(4);
                                 pTarget->InterruptCast();
                                 if (pTarget->GetSitSleepState() != 9)
                                 {
@@ -7331,7 +7331,7 @@ bool TESNPC::Activate(TESObjectREFR* apItemActivated, TESObjectREFR* apActionRef
                             {
                                 if (!g_thePlayer->GetProcess()->IsAimingAtActor(pActivator))
                                     return false;
-                                BSAudio::GetSingleton()->SetAudioState(4);
+                                BSAudio::QInstance()->SetAudioState(4);
                                 pActivator->Actor_StopAttack();
                                 pTarget->Actor_StopAttack();
                                 pDialogueReference = pActivator;

@@ -277,7 +277,7 @@ bool MediaLocationController::Update(bool abInCombat)
         pCurrentMediaSet = 0;
     }
     DAT_011dd374 = this;
-    a = BSAudio::GetSingleton()->GetSynchTime();
+    a = BSAudio::QInstance()->GetSynchTime();
     if (!bIsActive)
     {
         if (pCurrentMediaSet)

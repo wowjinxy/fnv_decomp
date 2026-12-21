@@ -762,17 +762,17 @@ void __cdecl SettingsMenu_FootstepsVolume(UserOptionLayout_007d28b0* pOption)
 {
     if (!pOption)
     {
-        BSAudio::GetSingleton()->SetFootVolume(g_011f6e20.FUN_00450410());
+        BSAudio::QInstance()->SetFootVolume(g_011f6e20.FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetFootVolume(
+        BSAudio::QInstance()->SetFootVolume(
             g_011f6e20.ProcessAndReturnValue_004ed780((float)pOption->iOptionId / (pOption->uiNumStates - 1))->FUN_00450410());
     }
     else
     {
         pOption->iOptionId = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetFootVolume() * (pOption->uiNumStates - 1), 1.0f);
+            BSAudio::QInstance()->GetFootVolume() * (pOption->uiNumStates - 1), 1.0f);
         pOption->iDefaultValue = (int)InventoryStackRecord::RoundToNearestStep((pOption->uiNumStates - 1) * 0.5, 1.0f);
     }
 }
@@ -799,17 +799,17 @@ void SettingsMenu_MusicVolume(UserOptionLayout_007d29d0* pOption)
 {
     if (!pOption)
     {
-        BSAudio::GetSingleton()->SetMusicVolume(g_011f6e44.FUN_00450410());
+        BSAudio::QInstance()->SetMusicVolume(g_011f6e44.FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetMusicVolume(
+        BSAudio::QInstance()->SetMusicVolume(
             g_011f6e44.ProcessAndReturnValue_004ed780((float)pOption->i14 / (float)(pOption->ui20 - 1))->FUN_00450410());
     }
     else
     {
         pOption->i14 = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetMusicVolume_00ad7ab0() * (float)(pOption->ui20 - 1), 1.0f);
+            BSAudio::QInstance()->GetMusicVolume_00ad7ab0() * (float)(pOption->ui20 - 1), 1.0f);
         pOption->i18 = (int)InventoryStackRecord::RoundToNearestStep((float)(pOption->ui20 - 1) * DAT_010290b8, 1.0f);
     }
 }
@@ -1580,7 +1580,7 @@ StartMenu::~StartMenu()
     using namespace fnv_007cb5b0;
     if (IsFlagSet(StartMenu::FLAG_RESET_HUD_OPACITY))
         fnv_007cb5b0::HUDMainMenu_ResetHUDOpacity(fnv_007cb5b0::g_011d9774.FUN_00450410());
-    BSAudio::GetSingleton()->BSAudio_UnPauseWorldVoices();
+    BSAudio::QInstance()->BSAudio_UnPauseWorldVoices();
     if (fnv_007cb5b0::StartMenu_MainMenuIsActive())
     {
         fnv_007cb5b0::FalloutAudio_SetMainMenuMusic(false);
@@ -2006,11 +2006,11 @@ void SettingsMenu_MasterVolume(StartMenu::UserOption* apOption)
 {
     if (!apOption)
     {
-        BSAudio::GetSingleton()->SetMasterVolume(g_011f6e14.FUN_00450410());
+        BSAudio::QInstance()->SetMasterVolume(g_011f6e14.FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetMasterVolume(
+        BSAudio::QInstance()->SetMasterVolume(
             ((FloatOptionAccess*)&g_011f6e14)
                 ->ProcessAndReturnValue_004ed780((float)*(int*)((char*)apOption + 0x14) / (*(unsigned int*)((char*)apOption + 0x20) - 1))
                 ->FUN_00450410());
@@ -2018,7 +2018,7 @@ void SettingsMenu_MasterVolume(StartMenu::UserOption* apOption)
     else
     {
         *(int*)((char*)apOption + 0x14) = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetMasterVolume() * (*(unsigned int*)((char*)apOption + 0x20) - 1), 1.0f);
+            BSAudio::QInstance()->GetMasterVolume() * (*(unsigned int*)((char*)apOption + 0x20) - 1), 1.0f);
         *(int*)((char*)apOption + 0x18) =
             (int)InventoryStackRecord::RoundToNearestStep(1.0f * (*(unsigned int*)((char*)apOption + 0x20) - 1), 1.0f);
     }
@@ -2036,11 +2036,11 @@ void SettingsMenu_VoiceVolume(StartMenu::UserOption* apOption)
 {
     if (!apOption)
     {
-        BSAudio::GetSingleton()->SetVoiceVolume(g_011f6e2c.FUN_00450410());
+        BSAudio::QInstance()->SetVoiceVolume(g_011f6e2c.FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetVoiceVolume(
+        BSAudio::QInstance()->SetVoiceVolume(
             ((FloatOptionAccess*)&g_011f6e2c)
                 ->ProcessAndReturnValue_004ed780((float)*(int*)((char*)apOption + 0x14) / (*(unsigned int*)((char*)apOption + 0x20) - 1))
                 ->FUN_00450410());
@@ -2048,7 +2048,7 @@ void SettingsMenu_VoiceVolume(StartMenu::UserOption* apOption)
     else
     {
         *(int*)((char*)apOption + 0x14) = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetVoiceVolume() * (*(unsigned int*)((char*)apOption + 0x20) - 1), 1.0f);
+            BSAudio::QInstance()->GetVoiceVolume() * (*(unsigned int*)((char*)apOption + 0x20) - 1), 1.0f);
         *(int*)((char*)apOption + 0x18) =
             (int)InventoryStackRecord::RoundToNearestStep((*(unsigned int*)((char*)apOption + 0x20) - 1) * 0.6f, 1.0f);
     }
@@ -2066,11 +2066,11 @@ void SettingsMenu_EffectsVolume(StartMenu::UserOption* pUserOption)
 {
     if (pUserOption == 0)
     {
-        BSAudio::GetSingleton()->SetEffectVolume(g_011f6e38.FUN_00450410());
+        BSAudio::QInstance()->SetEffectVolume(g_011f6e38.FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetEffectVolume(((FloatOptionAccess*)&g_011f6e38)
+        BSAudio::QInstance()->SetEffectVolume(((FloatOptionAccess*)&g_011f6e38)
                                                   ->ProcessAndReturnValue_004ed780((float)*(int*)((char*)pUserOption + 0x14) /
                                                                  (*(unsigned int*)((char*)pUserOption + 0x20) - 1))
                                                   ->FUN_00450410());
@@ -2078,7 +2078,7 @@ void SettingsMenu_EffectsVolume(StartMenu::UserOption* pUserOption)
     else
     {
         *(int*)((char*)pUserOption + 0x14) = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetEffectsVolume() * (*(unsigned int*)((char*)pUserOption + 0x20) - 1), 1.0f);
+            BSAudio::QInstance()->GetEffectsVolume() * (*(unsigned int*)((char*)pUserOption + 0x20) - 1), 1.0f);
         *(int*)((char*)pUserOption + 0x18) =
             (int)InventoryStackRecord::RoundToNearestStep(1.0f * (*(unsigned int*)((char*)pUserOption + 0x20) - 1), 1.0f);
     }
@@ -2108,17 +2108,17 @@ void SettingsMenu_RadioVolume(UserOptionStandIn* pOption)
 {
     if (pOption == 0)
     {
-        BSAudio::GetSingleton()->SetRadioVolume(((FloatOptionAccess*)&g_011f6e50)->FUN_00450410());
+        BSAudio::QInstance()->SetRadioVolume(((FloatOptionAccess*)&g_011f6e50)->FUN_00450410());
     }
     else if (DAT_011daac0 && DAT_011daac0->IsFlagSet(StartMenu::FLAG_SAVE_OPTIONS))
     {
-        BSAudio::GetSingleton()->SetRadioVolume(
+        BSAudio::QInstance()->SetRadioVolume(
             g_011f6e50.ProcessAndReturnValue_004ed780((float)pOption->iOptionId / (pOption->uiNumValues - 1))->FUN_00450410());
     }
     else
     {
         pOption->iOptionId = (int)InventoryStackRecord::RoundToNearestStep(
-            BSAudio::GetSingleton()->GetMusicVolume() * (pOption->uiNumValues - 1), 1.0f);
+            BSAudio::QInstance()->GetMusicVolume() * (pOption->uiNumValues - 1), 1.0f);
         pOption->iDefaultValue = (int)InventoryStackRecord::RoundToNearestStep((pOption->uiNumValues - 1) * 0.5, 1.0f);
     }
 }

@@ -55,12 +55,12 @@ bool BGSMoviePlayer::IsDeviceReady()
 // pdb: BGSMoviePlayer::UnmuteAudio | BGSMoviePlayer.obj | retail, vtable slot, high
 void BGSMoviePlayer::EndMoviePlayback()
 {
-    if (DAT_011de714 && BSAudio_QInstance()->TESRegionData_GetPriority())
+    if (DAT_011de714 && BSAudio::QInstance()->TESRegionData_GetPriority())
     {
-        BSAudio_QInstance()->SetUseMultipleThreads(false);
+        BSAudio::QInstance()->SetUseMultipleThreads(false);
         DAT_011de714 = 0;
     }
-    BSAudio_QInstance()->UnPauseWorldSounds();
+    BSAudio::QInstance()->UnPauseWorldSounds();
 }
 
 // Returns the result of FUN_004de0e0 when FUN_004de070 and FUN_004de080 both succeed, otherwise returns FUN_004dc1f0.
@@ -87,17 +87,17 @@ unsigned int BGSMoviePlayer::GetFirstInterfaceFloat()
 // pdb: BGSMoviePlayer::MuteAudio | BGSMoviePlayer.obj | retail, vtable slot, high
 void BGSMoviePlayer::BeginMoviePlayback()
 {
-    if (!BSAudio_QInstance()->TESRegionData_GetPriority())
+    if (!BSAudio::QInstance()->TESRegionData_GetPriority())
     {
-        BSAudio_QInstance()->SetUseMultipleThreads(true);
+        BSAudio::QInstance()->SetUseMultipleThreads(true);
         DAT_011de714 = 1;
     }
-    BSAudio_QInstance()->BSAudio_PauseWorldSounds();
-    if (!BSAudio_QInstance()->TESRegionData_GetPriority())
+    BSAudio::QInstance()->BSAudio_PauseWorldSounds();
+    if (!BSAudio::QInstance()->TESRegionData_GetPriority())
     {
         DAT_011de714 = 0;
-        BSAudio_QInstance()->Update(true);
-        BSAudio_QInstance()->Update(true);
+        BSAudio::QInstance()->Update(true);
+        BSAudio::QInstance()->Update(true);
     }
 }
 

@@ -609,7 +609,7 @@ void UpdateRadioSignals(bool abUpdateSignals)
                     {
                         BSStringT<char> strtemp;
                         BSSoundHandle alertSound =
-                            reinterpret_cast<RadioAudioHandleView*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIRadioSignalFound", 0x100121);
+                            reinterpret_cast<RadioAudioHandleView*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIRadioSignalFound", 0x100121);
                         alertSound.Play(false);
                         strtemp.PrintfString(g_011d4348.GetString(), pstationObj->GetItem()->GetFullName());
                         QueueUIMessage(strtemp, 0, "Interface\\Icons\\Message Icons\\glow_message_radio_tower.dds", 0,
@@ -679,7 +679,7 @@ void UpdateRadioSignals(bool abUpdateSignals)
             {
                 BSStringT<char> strtemp;
                 BSSoundHandle alertSound =
-                    reinterpret_cast<RadioAudioHandleView*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIRadioSignalFound", 0x100121);
+                    reinterpret_cast<RadioAudioHandleView*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIRadioSignalFound", 0x100121);
                 alertSound.Play(false);
                 strtemp.PrintfString(g_011d4348.GetString(), ((RadioStationRef*)pstation->form)->GetFullName());
                 QueueUIMessage(strtemp, 0, "Interface\\Icons\\Message Icons\\glow_message_radio_tower.dds", 0, 2.0f,
@@ -2446,7 +2446,7 @@ void Shell::FalloutRadio_ActivateRadio(Ref* apRadio, bool abOn)
         sta->sound.FalloutRadio_StationState_SetShouldBePlaying(1);
         if (sta->sound.IsFlag100Set())
         {
-            sta->sound.nextUpdate = BSAudio::GetSingleton()->GetSynchTime() + 0x32;
+            sta->sound.nextUpdate = BSAudio::QInstance()->GetSynchTime() + 0x32;
             sta->sound.SetFlag100(0);
         }
     }
@@ -2624,7 +2624,7 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
     ((StationData*)state3)->unk04 = 0;
     ((StationData*)state3)->unk08 = 0;
 
-    ((StationData*)state3)->unk0C = BSAudio::GetSingleton()->GetSynchTime() - GetRandomNumberInRange(0, 30000);
+    ((StationData*)state3)->unk0C = BSAudio::QInstance()->GetSynchTime() - GetRandomNumberInRange(0, 30000);
     ((StationData*)state3)->unk10 = 1;
 
     ((FUN_00833100_shell*)((char*)state3 + 4))

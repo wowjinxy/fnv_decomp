@@ -189,7 +189,7 @@ BSSoundHandle MobileObject::PlaySoundByEditorName(const char* apEditorName, bool
         TESForm* sound = reinterpret_cast<TESForm*>(g_dataHandler->GetSound(apEditorName));
         if (sound)
         {
-            soundHandle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound->GetFormID(), aiSoundType);
+            soundHandle = BSAudio::QInstance()->GetSoundHandleByFormID(sound->GetFormID(), aiSoundType);
             if (aiSoundType & 2)
             {
                 NiPoint3 position = *static_cast<const TESObjectREFR*>(this)->GetPos();
@@ -4731,7 +4731,7 @@ struct FUN_00933150_shell : TESObjectREFR
 BSSoundHandle FUN_00933150_shell::PlaySoundByFormID(unsigned int aiSoundFormID, bool abLoop, unsigned int aiSoundType, bool abAllowCopy)
 {
     BSSoundHandle sound;
-    sound = BSAudio::GetSingleton()->GetSoundHandleByFormID(aiSoundFormID, aiSoundType);
+    sound = BSAudio::QInstance()->GetSoundHandleByFormID(aiSoundFormID, aiSoundType);
     if (GetReferenceType() && (aiSoundType & 2))
     {
         NiPoint3 position = *static_cast<const TESObjectREFR*>(this)->GetPos();

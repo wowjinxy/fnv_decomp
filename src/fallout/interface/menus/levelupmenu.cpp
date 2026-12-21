@@ -2419,7 +2419,7 @@ void LevelUpMenu::PlayLevelUpSuccessSound()
     {
         if (!g_011f2250.eMode && !IsStartMenuFlag1Set())
         {
-            BSAudio::BSAudio_QInstance()->GetSoundHandleByEditorID("MUSSuccess", 0x901).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID("MUSSuccess", 0x901).Play(false);
             ((Menu*)this)->FUN_00a1dc20(false);
         }
     }

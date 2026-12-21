@@ -560,7 +560,6 @@ class TileValueList
   public:
     Tile** FUN_007b5370(unsigned int);
 };
-BSAudio* BSAudio_QInstance();
 struct FUN_004f2770_Class
 {
     virtual void v000();
@@ -835,7 +834,6 @@ void ItemModMenu::HandleSelection(int aiID, Tile* apTarget)
     using fnv_007838a0::DAT_011d9f58;
     using fnv_007838a0::_g_thePlayer;
     using fnv_007838a0::ItemModMenu_InitItemModMenu;
-    using fnv_007838a0::BSAudio_QInstance;
     bool bHandled = false;
     if (!apTarget && aiID >= 0 && aiID < 14)
         apTarget = pTiles[aiID];
@@ -856,7 +854,7 @@ void ItemModMenu::HandleSelection(int aiID, Tile* apTarget)
                 {
                     _g_thePlayer->SendItemModEvent(((TESObjectREFR_GetFlags_Helper*)pEntry)->CallGetFlags(), pForm,
                                                    true, false, false, false, false, false, true, false);
-                    BSAudio_QInstance()->GetSoundHandleByEditorID("UIItemGunsSmallUp ", 0x121).Play(false);
+                    BSAudio::QInstance()->GetSoundHandleByEditorID("UIItemGunsSmallUp ", 0x121).Play(false);
                     ((ItemModListW*)&lbItemModList)->ListBox_ItemChange_RemoveItem(((ItemModListW*)&lbItemModList)->v1());
                     ItemModMenu_InitItemModMenu(DAT_011d9f58, 0);
                     if (pEntry->ItemChange_GetWorn(false))

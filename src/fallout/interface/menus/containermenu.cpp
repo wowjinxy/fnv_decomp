@@ -523,7 +523,7 @@ void ContainerMenu::Close()
                     ((Actor*)DAT_011d93f8->m_pContainer)->SetIsSwimming(false);
             }
             {
-                BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01072278, 0x121).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01072278, 0x121).Play(false);
             }
             DialogMenu_ServiceEnd(0);
             break;
@@ -1364,13 +1364,13 @@ void ContainerMenu::PlayContainerSound(TESObjectREFR* apContainer, bool abOpenSo
     case 0x2a:
     case 0x2b:
         if (abOpenSound)
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID("DRSBodyGenericOpen", 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID("DRSBodyGenericOpen", 0x121).Play(false);
         else
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID("DRSBodyGenericClose", 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID("DRSBodyGenericClose", 0x121).Play(false);
         break;
     }
     if (SoundAssetTmp)
-        BSAudio::GetSingleton()
+        BSAudio::QInstance()
             ->GetSoundHandleByFilePath(SoundAssetTmp->TESSound_GetFilename(), 0x121, SoundAssetTmp)
             .Play(false);
 }
@@ -3322,7 +3322,7 @@ void ContainerMenu::InitContainerMode()
         if (m_pContainer)
         {
             SetContainerTitle(reinterpret_cast<const char*>(reinterpret_cast<RefX*>(m_pContainer)->TESObjectREFR_GetFullName()));
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID("DRSTraderOpen", 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID("DRSTraderOpen", 0x121).Play(false);
             DialogMenu_ServiceStart();
             TESTopic* pkForm = dynamic_cast<TESTopic*>(FUN_00483a00("FollowersTrade"));
             DAT_011d93f8->PlaySelectedTopicInfo(reinterpret_cast<PlaybackTopic*>(pkForm));

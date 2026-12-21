@@ -1,4 +1,5 @@
 
+#include "../../include/BSAudio.h"
 // Open/close activation handler (0x0047a560).
 #include "../../include/BGSOpenCloseForm.h"
 #include "../../include/ExtraDataList.h"
@@ -22,13 +23,7 @@ class SoundH
   public:
     unsigned int GetHavokWorldObjectCountInSceneGraph_0084e3a0(unsigned int);
 };
-class BSAudio;
 class BSAudioSoundHandle;
-class BSAudioS_
-{
-  public:
-    static BSAudio* GetSingleton();
-};
 class BSAudio2
 {
   public:
@@ -151,13 +146,13 @@ void BGSOpenCloseForm_HandleActivate(TESObjectREFR* apItemActivated, TESObjectRE
                             BSAudioSoundHandle h;
                             if (apActionRef == _g_thePlayer)
                             {
-                                h.ExtraDataList_GetSound(&((BSAudio2*)BSAudioS_::GetSingleton())
+                                h.ExtraDataList_GetSound(&((BSAudio2*)::BSAudio::QInstance())
                                                     ->GetSoundHandleByFormID_00ad73b0(p28->GetHavokWorldObjectCountInSceneGraph_0084e3a0(0x80000121u)));
                             }
                             else
                             {
                                 h.ExtraDataList_GetSound(
-                                    &((BSAudio2*)BSAudioS_::GetSingleton())->GetSoundHandleByFormID_00ad73b0(p28->GetHavokWorldObjectCountInSceneGraph_0084e3a0(0x102)));
+                                    &((BSAudio2*)::BSAudio::QInstance())->GetSoundHandleByFormID_00ad73b0(p28->GetHavokWorldObjectCountInSceneGraph_0084e3a0(0x102)));
                                 NiPoint3 pt = *static_cast<const TESObjectREFR*>(apItemActivated)->GetPos();
                                 h.FUN_00ad8b60(pt.x, pt.y, pt.z);
                             }

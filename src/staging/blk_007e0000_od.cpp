@@ -690,7 +690,7 @@ void FOPipboyManager::SetTabKnobPosition(int aiNewPos, bool abPlaySounds)
         if (g_burstSoundEnabled && abPlaySounds)
         {
             BSSoundHandle handle;
-            handle = BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("UIPipBoyTab", 0x121);
+            handle = BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UIPipBoyTab", 0x121);
             handle.Play(false);
         }
     }

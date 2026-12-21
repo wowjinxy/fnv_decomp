@@ -4577,7 +4577,7 @@ void PlayerHealthValueOperations::PlayerCharacter_DamageModActorValueI(ActorValu
         {
             reinterpret_cast<BSSoundHandle*>(unk77C)->Stop();
             reinterpret_cast<BSSoundHandle*>(unk77C)->Clear();
-            (*reinterpret_cast<BSSoundHandle*>(unk77C)) = static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIHealthHeartbeatALP", 0x31);
+            (*reinterpret_cast<BSSoundHandle*>(unk77C)) = static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIHealthHeartbeatALP", 0x31);
             reinterpret_cast<BSSoundHandle*>(unk77C)->Play(true);
         }
         else if (fOldRatio > *originalRuntimeFloatSetting1003.Float() &&
@@ -4585,7 +4585,7 @@ void PlayerHealthValueOperations::PlayerCharacter_DamageModActorValueI(ActorValu
         {
             reinterpret_cast<BSSoundHandle*>(unk77C)->Stop();
             reinterpret_cast<BSSoundHandle*>(unk77C)->Clear();
-            (*reinterpret_cast<BSSoundHandle*>(unk77C)) = static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIHealthHeartbeatBLP", 0x31);
+            (*reinterpret_cast<BSSoundHandle*>(unk77C)) = static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIHealthHeartbeatBLP", 0x31);
             reinterpret_cast<BSSoundHandle*>(unk77C)->Play(true);
         }
     }
@@ -11730,7 +11730,7 @@ void PlayerQuestNotificationOperations::PlayerCharacter_SetSlowMoCamera(int pTar
         return;
 
     BSSoundHandle soundHandle;
-    soundHandle = static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPopUpQuestNew", 0x121);
+    soundHandle = static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIPopUpQuestNew", 0x121);
     soundHandle.Play(false);
 
     if (!pTarget || g_011f2250.eMode)
@@ -19574,7 +19574,7 @@ class PlayerCharacter_Cand : public PlayerCharacter
 // pdb locals: foneHour, ftime, fSleepRestored, fCurrentSLP
 void PlayerCharacter_Cand::PlayerCharacter_PlayerSleep()
 {
-    BSAudio::GetSingleton()->FUN_00ad8780(4);
+    BSAudio::QInstance()->FUN_00ad8780(4);
     ((MagicCaster_Accessor*)((char*)this + 0x88))->InterruptCast();
     float fCalTime2;
     float fPassed = DAT_01012640 / g_calendar.GetGameTimeScale();
@@ -23224,7 +23224,7 @@ void KarmaActor::PlayerCharacter_RewardKarma(int aiAmount)
         else
             QueueUIMessage(g_011d3420.FUN_00403df0(), 0, g_011d2cd0.FUN_00403df0(), 0, 2.0f, false);
         BSSoundHandle sound;
-        sound = static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIKarmaDown", 0x121);
+        sound = static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIKarmaDown", 0x121);
         sound.Play(false);
     }
     else
@@ -23236,7 +23236,7 @@ void KarmaActor::PlayerCharacter_RewardKarma(int aiAmount)
         else
             QueueUIMessage(g_011d3c70.FUN_00403df0(), 0, g_011d3b14.FUN_00403df0(), 0, 2.0f, false);
         BSSoundHandle sound;
-        sound = static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIKarmaUp", 0x121);
+        sound = static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIKarmaUp", 0x121);
         sound.Play(false);
     }
     if (aiAmount > 0 && current >= *g_011cd644.Int())
@@ -63702,13 +63702,13 @@ void PlayerLoadResolutionOperations::PlayerCharacter_InitLoadGame_0095c0a0(BGSLo
     if (health4 <= *originalRuntimeFloatSetting1002.Float() && health4 > *originalRuntimeFloatSetting1003.Float())
     {
         reinterpret_cast<PCStandin*>(this)->soundHandle77C =
-            static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_UIHealthHeartbeatALP, 0x31);
+            static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID(s_UIHealthHeartbeatALP, 0x31);
         reinterpret_cast<PCStandin*>(this)->soundHandle77C.Play(true);
     }
     else if (health4 <= *originalRuntimeFloatSetting1003.Float())
     {
         reinterpret_cast<PCStandin*>(this)->soundHandle77C =
-            static_cast<PlayerSoundAudioOperations*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_UIHealthHeartbeatBLP, 0x31);
+            static_cast<PlayerSoundAudioOperations*>(BSAudio::QInstance())->GetSoundHandleByEditorID(s_UIHealthHeartbeatBLP, 0x31);
         reinterpret_cast<PCStandin*>(this)->soundHandle77C.Play(true);
     }
     if (this->GetNiNode())

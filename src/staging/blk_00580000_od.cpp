@@ -1488,7 +1488,6 @@ class BSSimpleListTESRaceSize
     int GetSize();
 };
 extern BSSimpleListTESRaceSize DAT_011f2250;
-BSAudio* BSAudio_QInstance();
 
 // BSAudio's shared declaration still returns the former sound-handle stand-in.
 // Declare the same entry point with the checked handle type for this unit.
@@ -1552,7 +1551,7 @@ void CameraState::BGSCameraShot_FreeCamera()
     if (DAT_011ca729 && !DAT_011f2250.GetSize())
     {
         DAT_011ca729 = false;
-        BSSoundHandle sound = static_cast<BSAudioWithSoundHandle*>(BSAudio_QInstance())->GetSoundHandleByEditorID("UIVATSCameraOut", 0x121);
+        BSSoundHandle sound = static_cast<BSAudioWithSoundHandle*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIVATSCameraOut", 0x121);
         sound.Play(false);
     }
 }

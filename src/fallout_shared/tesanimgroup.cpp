@@ -813,7 +813,7 @@ TESAnimGroup* TESAnimGroup_LoadAnimGroup(NiControllerSequence* apSequence, const
                                 TESSound* openSound = g_dataHandler->GetSound(message);
                                 if (openSound)
                                 {
-                                    BSAudio::GetSingleton()->ForwardToManager(openSound->GetSoundID(), false);
+                                    BSAudio::QInstance()->ForwardToManager(openSound->GetSoundID(), false);
                                     unsigned int m_uiSoundEntryCount = panimGroup->GetSoundCount();
                                     panimGroup->ResizeSoundList(m_uiSoundEntryCount + 1);
                                     panimGroup->SetSoundTime(m_uiSoundEntryCount, time);

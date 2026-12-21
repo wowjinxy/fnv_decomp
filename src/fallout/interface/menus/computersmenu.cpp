@@ -1098,7 +1098,7 @@ struct FUN_00ad73b0_t
 // pdb params: apNote
 void ComputersMenu::PlayNoteSound(BGSNote* apNote)
 {
-    ((FUN_00ad73b0_t*)BSAudio::GetSingleton())
+    ((FUN_00ad73b0_t*)BSAudio::QInstance())
         ->GetSoundHandleByFormID_00ad73b0(apNote->GetNoteSound()->GetFormID(), 0x101)
         .Play(false);
 }

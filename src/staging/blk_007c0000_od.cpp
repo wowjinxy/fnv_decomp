@@ -589,7 +589,7 @@ void __cdecl BSAudio_CloseBookMenuOrPlayInactiveSound()
     }
     else
     {
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
     }
 }
 
@@ -859,7 +859,7 @@ StartMenu::StartMenu() : unk1b8(0)
     unk1cc = 0;
     DAT_011daab4 = 0;
     unk1b4 = 0;
-    BSAudio_PauseWorldVoices(BSAudio::GetSingleton());
+    BSAudio_PauseWorldVoices(BSAudio::QInstance());
 }
 
 // If DAT_011daac0 exists, sets its next tile to (0x1009, FUN_004b71d0()), calls FUN_007d30b0 with that value, and calls HandleBackAction when flag 0x1000 is set.
@@ -2069,7 +2069,7 @@ void __cdecl Object_ProcessAndReturnValue_007ca960(void* apSelf)
         if (iCount > 1)
         {
             BSSoundHandle kSound;
-            kSound = BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialNumber", 0x121);
+            kSound = BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialNumber", 0x121);
             kSound.Play(false);
         }
         ((FUN_007ca960_Owner*)DAT_011dea3c)->PlayerCharacter_SetActorBaseValue(m_uiSoundID, BSMAX_00647b70(iCount - 1, 1));

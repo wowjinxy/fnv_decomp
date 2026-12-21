@@ -848,7 +848,7 @@ struct S_00836470
 // pdb locals: users
 void S_00836470::UpdateSoundItems(int)
 {
-    if (BSAudio::GetSingleton()->GetSynchTime() < m_uiCommandId || m_uiItemCount <= 0)
+    if (BSAudio::QInstance()->GetSynchTime() < m_uiCommandId || m_uiItemCount <= 0)
     {
         m_uiCommandId = 0;
         m_uiItemCount = 1;
@@ -857,7 +857,7 @@ void S_00836470::UpdateSoundItems(int)
     }
     else
     {
-        m_uiCommandId = BSAudio::GetSingleton()->GetSynchTime() - m_uiCommandId;
+        m_uiCommandId = BSAudio::QInstance()->GetSynchTime() - m_uiCommandId;
     }
     ContNode* node = &m_kNode;
     while (node && !FUN_008256d0(node) && *node->ref_006815c0())
@@ -2349,7 +2349,7 @@ void __cdecl ImpactMixer_PlayGunshot(Weap* apWeapon, VObj1d0* apSource, ListObj*
                 sndB = 0;
             // The audio header still names the old point type; use the shared return layout.
             cpt = jvec -
-                  (BSAudio::BSAudio_QInstance()->*reinterpret_cast<::NiPoint3 (BSAudio::*)()>(&BSAudio::BSAudio_GetListenerPosition))();
+                  (BSAudio::QInstance()->*reinterpret_cast<::NiPoint3 (BSAudio::*)()>(&BSAudio::BSAudio_GetListenerPosition))();
             ef60 = cpt.x * cpt.x + cpt.y * cpt.y + cpt.z * cpt.z;
             int ai;
             for (ai = 0; ai < 20; ai++)
@@ -2409,7 +2409,7 @@ void __cdecl ImpactMixer_PlayGunshot(Weap* apWeapon, VObj1d0* apSource, ListObj*
                     aentry140->ch0.Stop();
                     // Adapt the legacy BSAudio return declaration to the shared 12-byte handle.
                     aentry140->ch0 =
-                        (BSAudio::BSAudio_QInstance()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(
+                        (BSAudio::QInstance()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(
                             static_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(&BSAudio::BSAudio_GetSoundHandleByFilename)))(
                                 sndA->TESSound_GetFilename(), (unsigned int)iflags, (unsigned int)sndA);
                     gb31 = (unsigned char)sndA->GetByteAtOffset44();
@@ -2420,7 +2420,7 @@ void __cdecl ImpactMixer_PlayGunshot(Weap* apWeapon, VObj1d0* apSource, ListObj*
                     aentry140->ch1.SetVolume(0.0f);
                     aentry140->ch1.Stop();
                     aentry140->ch1 =
-                        (BSAudio::BSAudio_QInstance()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(
+                        (BSAudio::QInstance()->*reinterpret_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(
                             static_cast<BSSoundHandle (BSAudio::*)(const char*, unsigned int, unsigned int)>(&BSAudio::BSAudio_GetSoundHandleByFilename)))(
                                 sndB->TESSound_GetFilename(), (unsigned int)iflags, (unsigned int)sndB);
                     qb75 = (unsigned char)sndB->GetByteAtOffset44();
@@ -2527,7 +2527,7 @@ void S_0083d130_Class::ProcessNodeChain()
         {
             if (BSstrlen((*node->ref_006815c0())->ref_006815c0()->Modelloader_GetReferencedThis()) > 1)
             {
-                BSAudio::BSAudio_QInstance()->Precache_00ad8100((unsigned int)(*node->ref_006815c0())->TESDataHandler_GetWorldSpaceList()->Modelloader_GetReferencedThis(), 0x20100001, 0);
+                BSAudio::QInstance()->Precache_00ad8100((unsigned int)(*node->ref_006815c0())->TESDataHandler_GetWorldSpaceList()->Modelloader_GetReferencedThis(), 0x20100001, 0);
             }
         }
         node = FUN_00726070(node);
@@ -3604,7 +3604,7 @@ struct SoundTimer
 // pdb locals: bhasConvo, imodifiedStartTime, plist, isaveGameBufferPos, isaveGameCount, preceiver
 void SoundTimer::RadioEntry_Data_Save(BGSSaveFormBuffer* buffer)
 {
-    int elapsed_2 = BSAudio::GetSingleton()->GetSynchTime() - m_uiStartTime;
+    int elapsed_2 = BSAudio::QInstance()->GetSynchTime() - m_uiStartTime;
     if (m_fAnimationDuration <= 0)
         elapsed_2 = 0;
     buffer->SaveData(&elapsed_2, 4u, 0);

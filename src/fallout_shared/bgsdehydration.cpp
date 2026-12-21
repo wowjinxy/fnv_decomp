@@ -1801,7 +1801,7 @@ bool Action::TryAddTopic(TopicInfo* apItemActivated, TESObjectREFR* apActionRef,
                 BSStringT_char_SPrintF(&sound, DAT_011c856c.FUN_00403df0(), script->name.TESModel_GetModel());
                 QueueUIMessage(sound.String(), 0, 0, 0, 2.0f, false);
                 BSSoundHandle message;
-                message = static_cast<SoundHandleAudioAccess*>(BSAudio::BSAudio_QInstance())->BSAudio_GetSoundHandleByEditorName("ITMPickupOrganic", 0x120);
+                message = static_cast<SoundHandleAudioAccess*>(BSAudio::QInstance())->BSAudio_GetSoundHandleByEditorName("ITMPickupOrganic", 0x120);
                 message.Play(false);
             }
         }
@@ -2645,7 +2645,6 @@ struct ActivateObject
     ActivateSound* FUN_008ce390();
     bool TESObjectCONT_Activate(ActivateReference*, TESObjectREFR*, int, int, int);
 };
-BSAudio* BSAudio_QInstance();
 struct ActivateMessage
 {
     const char* FUN_00403df0();
@@ -2696,7 +2695,7 @@ bool ActivateObject::TESObjectCONT_Activate(ActivateReference* apItemActivated, 
                         unlocked->FUN_00517360();
                         apItemActivated->TESObjectREFR_AddLockChange();
                     }
-                    static_cast<SoundHandleAudioAccess*>(BSAudio_QInstance())->GetSoundHandleByEditorID(DAT_0102b13c, 0x121).Play(false);
+                    static_cast<SoundHandleAudioAccess*>(BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_0102b13c, 0x121).Play(false);
                     {
                         char message[256];
                         BSsprintf(message, 255, DAT_011d5110.FUN_00403df0(), lock->key->name.TESModel_GetModel());
@@ -2745,7 +2744,7 @@ bool ActivateObject::TESObjectCONT_Activate(ActivateReference* apItemActivated, 
         }
         if (actor2 != DAT_011dea3c && FUN_008ce390() && apItemActivated && apItemActivated->GetScene())
         {
-            BSSoundHandle sound = static_cast<SoundHandleAudioAccess*>(BSAudio_QInstance())->GetSoundHandleByFormID_00ad73b0(FUN_008ce390()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x102u);
+            BSSoundHandle sound = static_cast<SoundHandleAudioAccess*>(BSAudio::QInstance())->GetSoundHandleByFormID_00ad73b0(FUN_008ce390()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x102u);
             ActivatePoint position = *apItemActivated->GetPosition();
             sound.SetPosition(position.x, position.y, position.z);
             sound.Play(false);

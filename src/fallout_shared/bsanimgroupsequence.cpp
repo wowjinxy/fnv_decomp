@@ -449,7 +449,7 @@ bool __cdecl BSAnimGroupSequence_PlaySounds(NiControllerSequence* apSeq, TESObje
                                 node9 = apRef->GetNiNode();
                         }
                         if (node9)
-                            BSAudio::GetSingleton()->BSAudio_StopMovingSounds(node9, 1.0f, 0x40000000u);
+                            BSAudio::QInstance()->BSAudio_StopMovingSounds(node9, 1.0f, 0x40000000u);
                     }
                     else if (!_strnicmp("Enum: HitShader", text_2, 15))
                         g_thePlayer->ApplyHitShaderToReference(apRef);
@@ -501,30 +501,30 @@ bool __cdecl BSAnimGroupSequence_PlaySounds(NiControllerSequence* apSeq, TESObje
                         (looping5 || special2 || SoundDistanceTest(sound2, position4, 1.0f)))
                     {
                         if (looping5)
-                            handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                            handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                      flags2 | 0x40002002);
                         else
                         {
                             if (sound2->CopyBig().iFlags & 0x40)
-                                handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                                handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                          flags2 | 0x40002101);
                             else
-                                handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                                handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                          flags2 | 0x40002102);
                         }
                     }
                     else if (!apRef)
                     {
                         if (looping5)
-                            handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                            handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                      flags2 | 0x40000022);
                         else
                         {
                             if (sound2->CopyBig().iFlags & 0x40)
-                                handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                                handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                          flags2 | 0x40000121);
                             else
-                                handle = BSAudio::GetSingleton()->GetSoundHandleByFormID(sound2->GetFormID(),
+                                handle = BSAudio::QInstance()->GetSoundHandleByFormID(sound2->GetFormID(),
                                                                                          flags2 | 0x40000122);
                         }
                     }

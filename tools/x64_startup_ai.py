@@ -140,13 +140,6 @@ def port_media_threads(source, path):
             source = replace_region(source, start, end)
         source = re.sub(r'(?m)^extern (?:int|unsigned long|S2f760\*|GlobalObject_0096a2d0) '
                         r'(?:DAT_011a163c|DAT_011dd3c8|DAT_011dd1f4|g_011dd3c4);\n', '', source)
-        source = source.replace('    EmptyType* pTask;', '')
-        source = replace_region(source, '    pTask = reinterpret_cast<EmptyType*>(', '    if (DAT_011dd36c == 0)',
-                                '''    const auto now = reinterpret_cast<FORenderedMenu*>(
-        TESLandTexture::GetSoundSystem())->GetCurrentTimeMilliseconds();
-
-''')
-        source = source.replace('reinterpret_cast<unsigned int>(pTask)', 'now')
         for name in ('DAT_011dd334', 'DAT_011dd368'):
             source = replace_region(source, f'        {name} = DAT_011a163c;', '        DAT_011dd36c = ',
                                     f'        {name} = FnvMedia::NextTrack();\n'

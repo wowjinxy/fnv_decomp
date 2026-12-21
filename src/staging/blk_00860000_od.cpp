@@ -2335,26 +2335,26 @@ void FUN_0086ce40_class::InitAudioCallbacks()
 {
     BSWin32Audio_Create();
 
-    reinterpret_cast<RegionPointList*>(BSAudio::GetSingleton())
+    reinterpret_cast<RegionPointList*>(BSAudio::QInstance())
         ->SetDistanceInsideAtMax(reinterpret_cast<unsigned int>(&GetSoundPathAndFlags));
 
-    reinterpret_cast<TESRecipe*>(BSAudio::GetSingleton())
+    reinterpret_cast<TESRecipe*>(BSAudio::QInstance())
         ->SetSkill(reinterpret_cast<int>(&SoundPlaybackManager::ResolveSoundName));
 
-    reinterpret_cast<TESRecipe*>(BSAudio::GetSingleton())->SetSkillLevel(reinterpret_cast<int>(&FindDialogueFile));
+    reinterpret_cast<TESRecipe*>(BSAudio::QInstance())->SetSkillLevel(reinterpret_cast<int>(&FindDialogueFile));
 
-    reinterpret_cast<BGSMessage*>(BSAudio::GetSingleton())
+    reinterpret_cast<BGSMessage*>(BSAudio::QInstance())
         ->SetIcon(reinterpret_cast<BGSMenuIcon*>(&ApplySoundFormToGameSound));
 
-    reinterpret_cast<BGSCameraPath*>(BSAudio::GetSingleton())
+    reinterpret_cast<BGSCameraPath*>(BSAudio::QInstance())
         ->AssignParentPath(reinterpret_cast<BGSCameraPath*>(&FalloutRadio_RadioSynchPaused));
 
-    reinterpret_cast<TES*>(BSAudio::GetSingleton())
+    reinterpret_cast<TES*>(BSAudio::QInstance())
         ->SetDawnSound(reinterpret_cast<TESSound*>(&FalloutRadio::RadioSynchUnPaused));
 
-    BSAudio::GetSingleton()->vfn_0c(reinterpret_cast<AudioCallback>(&GetSoundLoopPoints));
+    BSAudio::QInstance()->vfn_0c(reinterpret_cast<AudioCallback>(&GetSoundLoopPoints));
 
-    BSAudio::GetSingleton()->vfn_04(value_08);
+    BSAudio::QInstance()->vfn_04(value_08);
 
     FalloutAudioMedia_Startup();
 }
@@ -2877,7 +2877,6 @@ struct FNV_869F30_Service
     void __thiscall BSFileCache_ForcePauseAndWaitForIdle();
 };
 FNV_869F30_Service* __cdecl FUN_00aff100();
-FNV_869F30_Service* __cdecl BSAudio_QInstance();
 FNV_869F30_Service* __cdecl FUN_00b00a00();
 void __cdecl FUN_008304a0();
 void __cdecl FalloutAudioMedia_Shutdown();
@@ -2915,7 +2914,7 @@ void __cdecl RunModeSwitch(int mode)
         FUN_00aff100()->method2();
         FUN_008304a0();
         FalloutAudioMedia_Shutdown();
-        BSAudio_QInstance()->method2();
+        BSAudio::QInstance()->vfn_08(); // BSWin32Audio::Shutdown on PC.
         UpdateSystemUtility();
         ResetSystemUtility();
         FUN_00b00a00()->method2();
@@ -3894,12 +3893,12 @@ class FUN_008670e0 : public Base867
     virtual ~FUN_008670e0();
 };
 
-// Constructs the object and sets its enabled state from BSAudio::GetSingleton()->IsEnabled().
+// Constructs the object and sets its enabled state from BSAudio::QInstance()->IsEnabled().
 // @fnv 0x008670e0
 // pdb: BGSMoviePlayer::BGSMoviePlayer | BGSMoviePlayer.obj | debug, call graph, medium
 FUN_008670e0::FUN_008670e0()
 {
-    SetEnabled(BSAudio::GetSingleton()->IsEnabled());
+    SetEnabled(BSAudio::QInstance()->IsEnabled());
 }
 
 struct Array08

@@ -6,18 +6,21 @@
 class BSPlayerDistanceCheckController : public NiTimeController
 {
 public:
-    virtual ~BSPlayerDistanceCheckController();
-    virtual const NiRTTI* GetRTTI() const;
-    virtual NiObject* MakeClone(CloningProcess& arCloning);
-    virtual void Update(NiUpdateData& update);
+    static const NiRTTI ms_RTTI;
+
+    BSPlayerDistanceCheckController();
+    ~BSPlayerDistanceCheckController() override;
+    const NiRTTI* GetRTTI() const override;
+    NiObject* MakeClone(CloningProcess& process) override;
+    void Update(NiUpdateData& update) override;
     bool TargetIsRequiredType() const override;
-
+    void CopyMembers(BSPlayerDistanceCheckController* dest, CloningProcess& process);
     void* __thiscall ScalarDeletingDestructor(unsigned int flags);
-    const NiRTTI* const* GetNiRTTI();
-    double NiControllerSequence_GetLastTime();
-    int GetField38();
-    void UpdateDoorSpawn(unsigned int UpdateData);
 
-    unsigned int fCheckDistance; // src: XBOX_RETAIL_PDB +0x34 (old: unk34)
-    void (__cdecl* pfnCallback)(void*); // src: XBOX_RETAIL_PDB +0x38 (old: m_callback)
+    float fCheckDistance;
+    void (__cdecl* pfnCallback)(NiAVObject*);
 };
+
+static_assert(sizeof(void*) != 4 || sizeof(BSPlayerDistanceCheckController) == 0x3c, "PC distance controller");
+static_assert(sizeof(void*) != 4 || offsetof(BSPlayerDistanceCheckController, fCheckDistance) == 0x34, "PC check distance");
+static_assert(sizeof(void*) != 4 || offsetof(BSPlayerDistanceCheckController, pfnCallback) == 0x38, "PC callback");

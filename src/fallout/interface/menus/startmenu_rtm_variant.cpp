@@ -1,6 +1,7 @@
 // src/fallout/interface/menus/startmenu_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/fallout/interface/menus/startmenu.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
+#include "../../../../include/BSAudio.h"
 #include "../../../../include/BGSSaveLoadFileEntry.h"
 // BGSSaveLoadUI_startmenu_rtm_variant: local type (was include/BGSSaveLoadUI.h, which had no evidence of one real class); its methods are 0x007d0bb0 XGamerProfile::ForcePresenceUpdate, 0x007d0bd0 XGamerProfile::SetPlayingFlag, 0x007d3170 XGamerProfile::GetRumbleDefault, 0x00a26120 XGamerProfile::RevokeCode
 class BGSSaveLoadUI_startmenu_rtm_variant
@@ -29,7 +30,6 @@ struct MainMenuAudioAccess
 {
     void BSAudio_KillAllOfType(int, bool);
 };
-BSAudio* __cdecl BSAudio_QInstance();
 struct MainMenuResetAccess
 {
     void kMainMenuFromIngameMenuRetnAddr();
@@ -65,7 +65,7 @@ void StartMenu_ChooseMainMenu()
     delete DAT_011daac0;
     Interface_HideMenus();
     Interface_CloseAllSupportMenus(0);
-    ((MainMenuAudioAccess*)BSAudio_QInstance())->BSAudio_KillAllOfType(-1, false);
+    ((MainMenuAudioAccess*)BSAudio::QInstance())->BSAudio_KillAllOfType(-1, false);
     FalloutAudioMedia_MediaClear();
     {
         int bIsChild = ((PlayerMediaAccessor)&GetMediaLocationController)(g_thePlayer);

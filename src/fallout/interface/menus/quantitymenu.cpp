@@ -88,7 +88,6 @@ extern Setting DAT_011d3bc8;
 extern SleepWaitMenu* DAT_011da618;
 extern void* DAT_011da614;
 InterfaceManager* InterfaceManager_GetSingleton();
-BSAudio* BSAudio_QInstance();
 int QuantityMenu_GetClassStatic();
 Menu* __cdecl Tile_GetMenuByClass(int id);
 int Interface_GetTopMenuID();
@@ -127,7 +126,7 @@ Tile* __cdecl QuantityMenu_Create(int aiMaxAmount, void* afpCallback, int aiStar
             Warning_005b5e40(kWarning_7aba00);
             return 0;
         }
-        BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(kSound_7aba00, 0x121).Play(false);
+        BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName(kSound_7aba00, 0x121).Play(false);
         if (tile6->FUN_00a011b0(0xfa7) == 6006.0 || tile6->FUN_00a011b0(0xfa7) == 102.0)
         {
             tile6->Tile_Set(0xfad, FUN_00a01530(), true);

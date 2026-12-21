@@ -187,7 +187,7 @@ bool MagicShaderHitEffect::Init()
     {
         if (m_pEffectShader->GetFormID() == 0x852fe || m_pEffectShader->GetFormID() == 0x84a51)
         {
-            BSSoundHandle sound = static_cast<ShaderSoundAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("AMBFireMediumLP", 0x12);
+            BSSoundHandle sound = static_cast<ShaderSoundAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("AMBFireMediumLP", 0x12);
             NiPoint3 position = *static_cast<const TESObjectREFR*>(pTarget)->GetPos();
             sound.SetPosition(position.x, position.y, position.z);
             sound.SetVolume(1.0f);
@@ -1693,7 +1693,7 @@ void MagicShaderHitEffect::ApplyAndCleanup()
 {
     if (pTarget && m_pEffectShader &&
         (GetHavokWorldObjectCountInSceneGraph_0084e3a0(m_pEffectShader) == 0x852fe || GetHavokWorldObjectCountInSceneGraph_0084e3a0(m_pEffectShader) == 0x84a51))
-        ((BSAudioX_821bd0*)BSAudio::GetSingleton())->BSAudio_StopMovingSounds(pTarget->GetNiNode(), 1.0f, false);
+        ((BSAudioX_821bd0*)BSAudio::QInstance())->BSAudio_StopMovingSounds(pTarget->GetNiNode(), 1.0f, false);
 
     if (spTexEffectData)
     {

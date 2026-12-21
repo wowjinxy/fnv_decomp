@@ -23,6 +23,8 @@
 #include "../../include/ExtraFollower.h"
 #include "../../include/HighProcess.h"
 #include "../../include/PlayerCharacter.h"
+#include "../../include/PlayerGlobals.h"
+#include "../../include/ENUM_FORM_ID.h"
 #include "../../include/TESObjectDOOR.h"
 
 // Remaining private declarations for this unit.
@@ -69,7 +71,6 @@ class TesobjectdoorInterfaceView
     static bool ShowMessage(const char*, int, const char*, const char*, float, bool);
     static void PlayUISound(int);
 };
-extern PlayerCharacter* g_thePlayer;
 extern TES* g_TES;
 extern TESBoundObject* g_pLockpickItem;
 extern TESObjectREFR* DAT_011c9350;
@@ -721,41 +722,28 @@ bool DoorCompare_shell::CompareDoor(TESForm* apCompare)
     return false;
 }
 
-struct S_00518f80_Obj
-{
-    int FUN_00401170();
-};
-struct S_00518f80_Ref : TESObjectREFR
-{
-    S_00518f80_Obj* BGSSaveFormBuffer_GetForm();
-};
-// These operations are not yet declared by the shared classes.
-extern "C" void SetDoorActivationReference();
 extern PlayerCharacter* DAT_011dea3c;
-S_00518f80_Ref* __cdecl TESObjectREFR_FindReferenceFor3D(unsigned int id);
+TESObjectREFR* __cdecl TESObjectREFR_FindReferenceFor3D(NiAVObject* node);
+bool __fastcall IsDestroyed(TESForm*);
+
 // @fnv 0x00518f80
 // src: XBOX_PDB 0x00518f80
 // pdb: TESObjectDOOR::AutoDoorCallback | TESObjectDOOR.obj | retail, upstream name already matches, high
 // pdb params: apDoor3D
 // pdb locals: pdoorref, pprocess
-void __cdecl TESObjectDOOR_AutoDoorCallback(unsigned int apDoor3D)
+void TESObjectDOOR::UpdateDoorNode(NiAVObject* apDoor3D)
 {
-    S_00518f80_Ref* ref = TESObjectREFR_FindReferenceFor3D(apDoor3D);
-    if (ref)
-    {
-        if (ref->BGSSaveFormBuffer_GetForm()->FUN_00401170() == 0x1c)
-        {
-            if (!ref->FUN_00477ba0())
-            {
-                HighProcess* pHighProcess = dynamic_cast<HighProcess*>(DAT_011dea3c->GetProcess());
-                if (pHighProcess)
-                {
-                    if (static_cast<BaseProcess*>(pHighProcess)->GetCurrentFadeState() != 4)
-                        ((void(__thiscall*)(PlayerCharacter*, TESObjectREFR*)) &SetDoorActivationReference)(DAT_011dea3c, ref);
-                }
-            }
-        }
-    }
+    TESObjectREFR* ref = TESObjectREFR_FindReferenceFor3D(apDoor3D);
+    if (!ref)
+        return;
+
+    const TESForm* base = ref->data.m_pPlacedObject;
+    if (base->GetFormType() != ENUM_FORM_ID_DOOR_ID || IsDestroyed(ref))
+        return;
+
+    HighProcess* process = dynamic_cast<HighProcess*>(g_thePlayer->pCurrentProcess);
+    if (process && static_cast<BaseProcess*>(process)->GetCurrentFadeState() != 4)
+        g_thePlayer->SetDoorActivationReference(ref);
 }
 
 struct DoorCopyNode
@@ -1423,7 +1411,7 @@ bool DoorActivation::ActivateDoor(TESObjectREFR* apItemActivated, TESObjectREFR*
                         statePart3->FUN_00517360();
                         apItemActivated->TESObjectREFR_AddLockChange();
                     }
-                    BSAudio::GetSingleton()->GetSoundHandleByEditorID("UILockpickingUnlock", 0x121).Play(false);
+                    BSAudio::QInstance()->GetSoundHandleByEditorID("UILockpickingUnlock", 0x121).Play(false);
                     char message[256];
                     BSsprintf(message, 255, DAT_011d5110.FUN_00403df0(),
                                  lockA->key->name.GetFullName());
@@ -1484,18 +1472,18 @@ bool DoorActivation::ActivateDoor(TESObjectREFR* apItemActivated, TESObjectREFR*
             {
                 BSSoundHandle sound;
                 if (actor == (TESObjectREFR*)DAT_011dea3c)
-                    sound = BSAudio::GetSingleton()->GetSoundHandleByFormID_00ad73b0(GetEffectShader_00407820()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x80000121);
+                    sound = BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0(GetEffectShader_00407820()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x80000121);
                 else
-                    sound = BSAudio::GetSingleton()->GetSoundHandleByFormID_00ad73b0(GetEffectShader_00407820()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x102u);
+                    sound = BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0(GetEffectShader_00407820()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x102u);
                 if (actor != (TESObjectREFR*)DAT_011dea3c)
                 {
                     NiPoint3 position = *static_cast<const TESObjectREFR*>(apItemActivated)->GetPos();
                     sound.SetPosition(position.x, position.y, position.z);
                 }
                 sound.Play(0);
-                if (actor == (TESObjectREFR*)DAT_011dea3c && !BSAudio::GetSingleton()->TESRegionData_GetPriority())
+                if (actor == (TESObjectREFR*)DAT_011dea3c && !BSAudio::QInstance()->TESRegionData_GetPriority())
                     for (int i = 0; i < 4; ++i)
-                        BSAudio::GetSingleton()->Update(false);
+                        BSAudio::QInstance()->Update(false);
             }
             process1->HighProcess_FadeOut(actor, apItemActivated, true);
             if (actor == (TESObjectREFR*)DAT_011dea3c)
@@ -1804,7 +1792,7 @@ void __cdecl PlaySoundForRef(unsigned int id)
                 if (ref->FUN_00568e50()->Modelloader_GetReferencedThis()->Gate1d0())
                 {
                     BSSoundHandle soundHandle =
-                        BSAudio::GetSingleton()->GetSoundHandleByFormID_00ad73b0(obj->FUN_00407840()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x121);
+                        BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0(obj->FUN_00407840()->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x121);
                     soundHandle.Play(0);
                 }
             }

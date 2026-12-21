@@ -666,7 +666,7 @@ void Actor::SetActorLifeState(ACTOR_LIFE_STATE aeLifeState)
         face.Stop();
         face.Release();
         GetExtraData()->ExtraDataList_SetCreatureAwakeSound(reinterpret_cast<BSSoundHandle*>(&face));
-        BSAudio::GetSingleton()->BSAudio_StopMovingSounds((NiAVObject*)Get3DSimple(), 0.0f, false);
+        BSAudio::QInstance()->BSAudio_StopMovingSounds((NiAVObject*)Get3DSimple(), 0.0f, false);
     }
     if (aeLifeState != 0 && pCurrentProcess && ((HighProcess*)pCurrentProcess)->GetProcessLevel() == 0)
     {

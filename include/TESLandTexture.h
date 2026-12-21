@@ -5,7 +5,6 @@
 #include "MagicTarget.h"
 
 class BGSTextureSet;
-class BSAudio;
 class TESGrass;
 
 // pdb: class TESLandTexture, size 0x28, bases: TESForm, 4 members
@@ -35,5 +34,4 @@ public:
     void AddLandRef(int aePriority, void* apParent);
     void v0();
     void v00();
-    static BSAudio* GetSoundSystem();
 };

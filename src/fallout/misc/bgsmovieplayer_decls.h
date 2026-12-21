@@ -20,7 +20,6 @@ NiRenderer* Renderer_GetNIRenderer();
 NiRenderer* NiXenonRenderer_GetRenderer();
 
 
-BSAudio* BSAudio_QInstance();
 extern unsigned char DAT_011de714;
 
 bool is_bEyeFinity();

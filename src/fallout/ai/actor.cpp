@@ -28586,10 +28586,6 @@ struct ActorLvl_
 {
     unsigned short GetLevel();
 };
-struct BSAudioS_
-{
-    static ::BSAudio* __cdecl GetSingleton();
-};
 struct Snd_
 {
     void FUN_00ad7fa0(const char*, int);
@@ -28852,7 +28848,7 @@ void PlayerXP_::AddExperience(int aiXP)
         return;
     iTotal = (float)aiXP;
     ApplyPerkModifiers(9, g_thePlayer, &iTotal);
-    ((Snd_*)BSAudioS_::GetSingleton())->FUN_00ad7fa0("UILevelUp", 0x121);
+    ((Snd_*)::BSAudio::QInstance())->FUN_00ad7fa0("UILevelUp", 0x121);
     iXP = (int)FUN_004e4430(iTotal);
     fXP = g_thePlayer->GetActorValue((ActorValue::Index)0x18) + iXP;
     iReq = ActorValueUtility_actor::GamePlayFormulas_GetRequiredExperiencePoints(*g_011d0c60.Int());
@@ -130719,7 +130715,6 @@ class DialogueAudioView
     ::BSSoundHandle BSAudio_GetSoundHandleByFilename(const char*, int, int);
 };
 
-::BSAudio* BSAudio_QInstance();
 
 
 class GlobalObject_0044fae0
@@ -131804,7 +131799,7 @@ float ActorStub::Actor_SpeakSoundFunction(const char* apSoundFile, BSSoundHandle
         soundFlags4 |= 1;
     }
 
-    *aSoundHand = ((DialogueAudioView*)BSAudio_QInstance())->BSAudio_GetSoundHandleByFilename(Diff6, soundFlags4, 0);
+    *aSoundHand = ((DialogueAudioView*)::BSAudio::QInstance())->BSAudio_GetSoundHandleByFilename(Diff6, soundFlags4, 0);
 
     aSoundHand->SetPriority(0x40);
 

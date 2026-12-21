@@ -385,12 +385,12 @@ void __cdecl LoveTesterMenu_CloseCallback(void* apButton)
 {
     if (DAT_011da2c8 && DAT_011da2c8->SPECIALBookMenu_GetTotalPointsUsed() == DAT_011da2c8->m_iEntryCount)
     {
-        ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
+        ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
         LoveTesterMenu_Close();
     }
     else
     {
-        ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
+        ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
     }
 }
 
@@ -616,7 +616,7 @@ void __cdecl Object_DecreaseLoveTesterActorValue(CallbackInput* input)
         if (count > 1)
         {
             BSSoundHandle sound;
-            sound = ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(DAT_010747c4, 0x121);
+            sound = ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_010747c4, 0x121);
             sound.Play(false);
         }
         ((PlayerSetter*)g_thePlayer)->PlayerCharacter_SetActorBaseValue(value, BSMAX_00647b70(count - 1, 1));
@@ -646,7 +646,7 @@ void Object_DecreaseCurrentLoveTesterActorValue()
         if (value > 1)
         {
             BSSoundHandle sound;
-            sound = ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumberDown", 0x121);
+            sound = ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumberDown", 0x121);
             sound.Play(false);
         }
         ((PlayerOps*)g_thePlayer)->PlayerCharacter_SetActorBaseValue(index, BSMAX_00647b70(value - 1, 1));
@@ -1244,19 +1244,19 @@ bool LoveTesterMenu::TurnPage(bool bForward)
             position++;
             changed = true;
             BSSoundHandle sound;
-            sound = ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialPageTurn", 0x121);
+            sound = ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialPageTurn", 0x121);
             sound.Play(false);
         }
         else
         {
             if (SPECIALBookMenu_GetTotalPointsUsed() == available)
             {
-                ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
+                ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
                 LoveTesterMenu_Close();
             }
             else
             {
-                ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
+                ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
             }
             return false;
         }
@@ -1269,7 +1269,7 @@ bool LoveTesterMenu::TurnPage(bool bForward)
             position--;
             changed = true;
             BSSoundHandle sound;
-            sound = ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialPageTurn", 0x121);
+            sound = ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialPageTurn", 0x121);
             sound.Play(false);
         }
         else
@@ -1490,7 +1490,7 @@ void __cdecl UpdateLoveTester()
         if (value < 10)
         {
             BSSoundHandle sound;
-            sound = ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumber", 0x121);
+            sound = ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumber", 0x121);
             sound.Play(false);
         }
         if (DAT_011da2c8->SPECIALBookMenu_GetTotalPointsUsed() < DAT_011da2c8->m_iEntryCount)
@@ -2127,12 +2127,12 @@ void LoveTesterMenu::HandleButton(int aiID, int apTarget)
     case 4:
         if (SPECIALBookMenu_GetTotalPointsUsed() == available)
         {
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumberFinished", 0x121).Play(false);
             LoveTesterMenu_Close();
         }
         else
         {
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIActivateNothing", 0x121).Play(false);
         }
         break;
     case 0:
@@ -2182,9 +2182,9 @@ void LoveTesterMenu::HandleButton(int aiID, int apTarget)
             local421248 = ((InputPlayer*)g_thePlayer)->owner.GetCurrent(local294918);
         }
         if (local972322 > local421248)
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumberDown", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumberDown", 0x121).Play(false);
         if (local972322 < local421248)
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialNumber", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialNumber", 0x121).Play(false);
         RefreshPage();
     }
     break;
@@ -2250,7 +2250,7 @@ void LoveTesterMenu::HandleButton(int aiID, int apTarget)
         if (mode == 8 && special > 1)
         {
             special--;
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialFocus", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialFocus", 0x121).Play(false);
         }
         RefreshPage();
         break;
@@ -2258,7 +2258,7 @@ void LoveTesterMenu::HandleButton(int aiID, int apTarget)
         if (mode == 8 && special < 7)
         {
             special++;
-            ((AudioView*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("OBJBookSpecialFocus", 0x121).Play(false);
+            ((AudioView*)BSAudio::QInstance())->GetSoundHandleByEditorID("OBJBookSpecialFocus", 0x121).Play(false);
         }
         RefreshPage();
         break;

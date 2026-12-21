@@ -4,6 +4,7 @@
 
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/ProcessLists.h"
+#include "../../include/BSPlayerDistanceCheckController.h"
 
 // src/staging/blk_008c0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -827,24 +828,12 @@ FUN_008d1130_Class* __thiscall FUN_008d1130_Class::FUN_008d1130(unsigned int fla
     return this;
 }
 
-extern "C" void __fastcall FUN_00a6d220(void*);
-extern int DAT_010867fc;
-struct FUN_008d15d0_Class
-{
-    void* __thiscall BSPlayerDistanceCheckController_BSPlayerDistanceCheckController();
-};
-// Calls FUN_00a6d220 on this, sets the vtable to DAT_010867fc, zeroes the float at +0x34 and the int at +0x38, and returns this.
 // @fnv 0x008d15d0
 // src: EXE 0x008d15d0
 // pdb: BSPlayerDistanceCheckController::BSPlayerDistanceCheckController | BSPlayerDistanceCheckController.obj | retail, upstream name already matches, high
-void* __thiscall FUN_008d15d0_Class::BSPlayerDistanceCheckController_BSPlayerDistanceCheckController()
-{
-    FUN_00a6d220(this);
-    *(int*)this = (int)&DAT_010867fc;
-    *(float*)((char*)this + 0x34) = 0.0f;
-    *(int*)((char*)this + 0x38) = 0;
-    return this;
-}
+BSPlayerDistanceCheckController::BSPlayerDistanceCheckController()
+    : fCheckDistance(0.0f), pfnCallback(nullptr)
+{}
 
 struct FUN_0087d4a0
 {
@@ -1117,28 +1106,15 @@ void* FUN_008d10e0_Class::bhkCharacterListenerArrow_bhkCharacterListenerArrow(in
 }
 
 
-struct FUN_00929240_Class
-{
-    void MagicShaderHitEffect_SetLifeTime(float);
-};
-struct CloneableObj
-{
-    void FUN_00a6cfe0(CloneableObj*, void*);
-};
-struct FUN_008d17d0_Class
-{
-    void BSPlayerDistanceCheckController_CopyMembers(BGSAcousticSpace* pkDest, void* kCloning);
-};
 // @fnv 0x008d17d0
 // src: XBOX_PDB 0x008d17d0
 // pdb: BSPlayerDistanceCheckController::CopyMembers | BSPlayerDistanceCheckController.obj | debug, upstream name already matches, high
 // pdb params: pkDest, kCloning
-void FUN_008d17d0_Class::BSPlayerDistanceCheckController_CopyMembers(BGSAcousticSpace* pkDest, void* kCloning)
+void BSPlayerDistanceCheckController::CopyMembers(BSPlayerDistanceCheckController* dest, CloningProcess& process)
 {
-    pkDest->SetNoonSound(reinterpret_cast<TESSound*>(reinterpret_cast<TESTopicInfo*>(this)->GetConversationData()));
-    reinterpret_cast<FUN_00929240_Class*>(pkDest)->MagicShaderHitEffect_SetLifeTime(
-        reinterpret_cast<float (__thiscall*)(BSFaceGenMorphData*)>(NiControllerSequence_GetLastTime)(reinterpret_cast<BSFaceGenMorphData*>(this)));
-    reinterpret_cast<CloneableObj*>(this)->FUN_00a6cfe0(reinterpret_cast<CloneableObj*>(pkDest), kCloning);
+    dest->pfnCallback = pfnCallback;
+    dest->fCheckDistance = fCheckDistance;
+    NiTimeController::CopyMemberData(dest, process);
 }
 
 struct FUN_0087adf0_shell

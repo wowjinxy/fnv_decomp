@@ -798,7 +798,7 @@ bool RouletteMenu::SetBet(int aiIndex)
     ++unk3fe4;
     ++unk3fe0;
     unk3fec += unk3fe8;
-    BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("GAMERouletteIncreaseBet", 0x121).Play(false);
+    BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("GAMERouletteIncreaseBet", 0x121).Play(false);
     if (unk3fe0 >= 13)
         unk3fe0 = 3;
     while (!IsEyesListBelowThreshold(unk3fe0) && unk3fe4 < 10)

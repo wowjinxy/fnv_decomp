@@ -2525,7 +2525,7 @@ bool AcceptKeyMenuMethods::StatsMenu_DoGamepadUpEvent(int aiButton, int afValue)
     if (m_bUpdateOption && aiButton == 10 && pTiles[9]->IsTraitNonZero(0xfaf))
     {
         HandleSelection(9, 0);
-        static_cast<StatsMenuAudioMethods*>(BSAudio::GetSingleton())
+        static_cast<StatsMenuAudioMethods*>(BSAudio::QInstance())
             ->GetSoundHandleByEditorID("UIMenuOK", 0x121).Play(false);
         return true;
     }
@@ -3257,7 +3257,7 @@ void ClickMenu::OnTileClick(int aiID, Tile* apTarget)
                 if (status != 6)
                 {
                     StatsMenu_BodyPartController_GetInstance(status)->SetBodyPart(true);
-                    static_cast<StatsMenuAudioMethods*>(BSAudio::GetSingleton())
+                    static_cast<StatsMenuAudioMethods*>(BSAudio::QInstance())
                         ->GetSoundHandleByEditorID(DAT_01074f40, 0x121).Play(false);
                     if (!m_bUpdateOption)
                         FUN_007e0230();
@@ -3619,7 +3619,6 @@ struct InputRendered
 InputRendered* __cdecl Interface_GetPipboy();
 bool __cdecl StatsMenu_StimpakTargetConditionCallback(StatsMenu__HealingOption*);
 bool __cdecl IsHealingOptionAvailable(const StatsMenu__HealingOption*);
-BSAudio* __cdecl BSAudio_QInstance();
 void __cdecl InterfaceManager_PlayMenuSound(int);
 void __cdecl UpdatePipboyMapVisibility(int, bool);
 void __cdecl Interface_SetInventoryMenuVisible(int, bool, bool);
@@ -3698,7 +3697,7 @@ bool InputStats::StatsMenu_DoGamepad(int aiButton, float afValue)
                 ((InputStatus*)StatsMenu_BodyPartController_GetInstance())->SetBodyPart(selected3, true);
                 pHealingOptionsA[0].pTile->Set(0xfaf, StatsMenu_StimpakTargetConditionCallback(&pHealingOptionsA[0]));
                 pHealingOptionsA[3].pTile->Set(0xfaf, StatsMenu_DrBagTargetConditionCallback(&pHealingOptionsA[3]));
-                static_cast<StatsMenuAudioMethods*>(BSAudio_QInstance())
+                static_cast<StatsMenuAudioMethods*>(BSAudio::QInstance())
                     ->GetSoundHandleByEditorID("UIPipBoyHighlight", 0x121).Play(false);
             }
             return true;
@@ -3783,7 +3782,7 @@ bool InputStats::StatsMenu_DoGamepad(int aiButton, float afValue)
                     if (!m_bUpdateOption && ((Tile*)pTiles[9])->IsTraitNonZero(0xfaf))
                     {
                         HandleSelection(9, 0);
-                        static_cast<StatsMenuAudioMethods*>(BSAudio_QInstance())
+                        static_cast<StatsMenuAudioMethods*>(BSAudio::QInstance())
                             ->GetSoundHandleByEditorID("UIMenuOK", 0x121).Play(false);
                         return true;
                     }
@@ -3803,7 +3802,7 @@ bool InputStats::StatsMenu_DoGamepad(int aiButton, float afValue)
                     if (((Tile*)pTiles[9])->IsTraitNonZero(0xfaf))
                     {
                         HandleSelection(59, 0);
-                        static_cast<StatsMenuAudioMethods*>(BSAudio_QInstance())
+                        static_cast<StatsMenuAudioMethods*>(BSAudio::QInstance())
                             ->GetSoundHandleByEditorID("UIMenuOK", 0x121).Play(false);
                         return true;
                     }

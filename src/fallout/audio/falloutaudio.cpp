@@ -18,7 +18,6 @@
 #include "../../../include/TES.h"
 #include "../../../include/TESDataHandler.h"
 #include "../../../include/TESForm.h"
-#include "../../../include/TESLandTexture.h"
 #include "../../../include/TESObjectCELL.h"
 #include "../../../include/TESRegionData.h"
 #include "../../../include/TESSound.h"
@@ -41,7 +40,7 @@ void FalloutAudio::UpdateRegionSounds()
     float fStartHour;
     float soundEndHour;
     BSSimpleList<RegionSound*>* sounds = g_thePlayer->GetRegionSounds();
-    bool isSubmerged = TESLandTexture::GetSoundSystem()->IsListenerUnderwater_00ad7c50();
+    bool isSubmerged = BSAudio::QInstance()->IsListenerUnderwater_00ad7c50();
     BGSAcousticSpace* acousticSpace = !g_thePlayer                ? 0
                                       : !g_thePlayer->GetTarget() ? 0
                                                                   : g_thePlayer->GetTarget()->GetAcousticSpace();
@@ -65,7 +64,7 @@ void FalloutAudio::UpdateRegionSounds()
     {
         DAT_011dcfa8 = g_dataHandler->GetSound("UIActivateNothing");
         if (DAT_011dcfa8)
-            TESLandTexture::GetSoundSystem()->Precache(DAT_011dcfa8->TESSound_GetFilename(), 0x121, DAT_011dcfa8);
+            BSAudio::QInstance()->Precache(DAT_011dcfa8->TESSound_GetFilename(), 0x121, DAT_011dcfa8);
     }
     if (!DAT_011dcfb4 && g_thePlayer && g_thePlayer->GetTarget() &&
         g_thePlayer->GetTarget()->GetAcousticSpace() != DAT_011dcfb4)
@@ -81,12 +80,12 @@ void FalloutAudio::UpdateRegionSounds()
             sounds = source.data->GetOffsetC();
     }
     if (DAT_011dcfb4)
-        TESLandTexture::GetSoundSystem()->SetEnvironment(DAT_011dcfb4->GetField4C());
+        BSAudio::QInstance()->SetEnvironment(DAT_011dcfb4->GetField4C());
     else
-        TESLandTexture::GetSoundSystem()->SetEnvironment(0);
+        BSAudio::QInstance()->SetEnvironment(0);
     if (isSubmerged && g_thePlayer->GetTarget() && !DAT_011dd0a0.IsPlaying())
     {
-        DAT_011dd0a0 = TESLandTexture::GetSoundSystem()->GetSoundHandleByEditorID("AMBUnderwaterLP", 0x2101);
+        DAT_011dd0a0 = BSAudio::QInstance()->GetSoundHandleByEditorID("AMBUnderwaterLP", 0x2101);
         DAT_011dd0a0.SetAssumeSuccess(1);
         DAT_011dd0a0.Play(false);
     }
@@ -98,8 +97,8 @@ void FalloutAudio::UpdateRegionSounds()
         return;
     Sky* pWeatherSky = g_TES->GetLogDate();
     float time = pWeatherSky ? pWeatherSky->GetFieldEC() : 0.0f;
-    TESLandTexture::GetSoundSystem()->SetConditions(time, 0);
-    if (std::abs(TESLandTexture::GetSoundSystem()->GetCurrentTimeMilliseconds() - DAT_011dcfc0) > 1000)
+    BSAudio::QInstance()->SetConditions(time, 0);
+    if (std::abs(static_cast<int>(BSAudio::QInstance()->GetSynchTime()) - DAT_011dcfc0) > 1000)
     {
         if (g_thePlayer)
             g_thePlayer->ResetRegionSoundTimer();
@@ -131,7 +130,7 @@ void FalloutAudio::UpdateRegionSounds()
                     TESSound* sound = reinterpret_cast<TESSound*>(reinterpret_cast<LowProcess*>(DAT_011dcfb4)->BaseProcess::GetCurrentBoundObject());
                     if (sound)
                     {
-                        DAT_011dd0d8 = TESLandTexture::GetSoundSystem()->GetSoundHandleByFilePath(sound->TESSound_GetFilename(),
+                        DAT_011dd0d8 = BSAudio::QInstance()->GetSoundHandleByFilePath(sound->TESSound_GetFilename(),
                                                                                                   0x11011, sound);
                         DAT_011dd0d8.FadeInPlay((unsigned int)(fade * 1000.0));
                     }
@@ -212,7 +211,7 @@ void FalloutAudio::UpdateRegionSounds()
                     }
                     if (sound)
                     {
-                        DAT_011dd0d8 = TESLandTexture::GetSoundSystem()->GetSoundHandleByFilePath(sound->TESSound_GetFilename(),
+                        DAT_011dd0d8 = BSAudio::QInstance()->GetSoundHandleByFilePath(sound->TESSound_GetFilename(),
                                                                                                   0x11011, sound);
                         DAT_011dd0d8.FadeInPlay((unsigned int)(fade * 1000.0));
                     }
@@ -237,7 +236,7 @@ void FalloutAudio::UpdateRegionSounds()
             bool looping = false;
             bool soundFound = false;
             float fPlayProbability;
-            BSAudioListener* pCurrentListener = static_cast<BSAudioListener*>(TESLandTexture::GetSoundSystem()->GetAudioBackendData());
+            BSAudioListener* pCurrentListener = static_cast<BSAudioListener*>(BSAudio::QInstance()->GetAudioBackendData());
             while (pRegionCursor && !pRegionCursor->IsEmpty())
             {
                 isSoundAllowed = true;
@@ -270,7 +269,7 @@ void FalloutAudio::UpdateRegionSounds()
                 if (looping && !soundFound && isSoundAllowed)
                 {
                     loopSoundHandle = new BSSoundHandle;
-                    *loopSoundHandle = TESLandTexture::GetSoundSystem()->GetSoundHandleByFilePath(
+                    *loopSoundHandle = BSAudio::QInstance()->GetSoundHandleByFilePath(
                         pActiveSound->TESSound_GetFilename(), 0x11011, pActiveSound);
                     loopSoundHandle->SetAssumeSuccess(1);
                     DAT_011dd014.SetAt(pActiveSound->Deallocate(), loopSoundHandle);
@@ -293,10 +292,10 @@ void FalloutAudio::UpdateRegionSounds()
                     if (RandomBoolean(fPlayProbability))
                     {
                         if (pActiveSound->CopyBig().iFlags & 0x40)
-                            kPlaybackHandle = TESLandTexture::GetSoundSystem()->GetSoundHandleByFilePath(
+                            kPlaybackHandle = BSAudio::QInstance()->GetSoundHandleByFilePath(
                                 pActiveSound->TESSound_GetFilename(), 0x11101, pActiveSound);
                         else
-                            kPlaybackHandle = TESLandTexture::GetSoundSystem()->GetSoundHandleByFilePath(
+                            kPlaybackHandle = BSAudio::QInstance()->GetSoundHandleByFilePath(
                                 pActiveSound->TESSound_GetFilename(), 0x11102, pActiveSound);
                         location = *static_cast<const TESObjectREFR*>(g_thePlayer)->GetPos();
                         if (pCurrentListener)
@@ -346,7 +345,7 @@ void FalloutAudio::UpdateRegionSounds()
                 }
             }
         }
-        DAT_011dcfc0 = TESLandTexture::GetSoundSystem()->GetCurrentTimeMilliseconds();
+        DAT_011dcfc0 = static_cast<int>(BSAudio::QInstance()->GetSynchTime());
     }
     else if (sounds->IsEmpty() && !DAT_011dd014.IsEmpty())
     {
@@ -457,7 +456,7 @@ bool FalloutAudio::ResolveSoundName(const char* apFormName, char* apFilename, un
 // pdb locals: lsnrLoc, fMaxDist, plstnr
 bool FalloutAudio::SoundDistanceTest(TESSound* apSound, NiPoint3 aLoc, float aMod)
 {
-    BSAudioListener* m_pAudioListener = static_cast<BSAudioListener*>(TESLandTexture::GetSoundSystem()->GetAudioBackendData());
+    BSAudioListener* m_pAudioListener = static_cast<BSAudioListener*>(BSAudio::QInstance()->GetAudioBackendData());
     if (!apSound || !m_pAudioListener)
         return false;
     {
@@ -483,7 +482,7 @@ void FalloutAudio::ClearAcousticSpace(BGSAcousticSpace* apSpace)
     DAT_011dd0d8.Clear();
     DAT_011dcfb4 = 0;
     DAT_011dcfb1 = true;
-    TESLandTexture::GetSoundSystem()->SetEnvironment(0);
+    BSAudio::QInstance()->SetEnvironment(0);
 }
 
 // @fnv 0x0082ec60
@@ -504,7 +503,7 @@ void FalloutAudio::SetAcousticSpace(BGSAcousticSpace* apSpace)
     DAT_011dd0d8.FadeOutAndRelease((unsigned int)(DAT_011dd050.Float()->f * 1000.0));
     DAT_011dd0d8.Clear();
     if (apSpace)
-        TESLandTexture::GetSoundSystem()->SetEnvironment(apSpace->GetField4C());
+        BSAudio::QInstance()->SetEnvironment(apSpace->GetField4C());
     DAT_011dcfb4 = apSpace;
     DAT_011dcfb1 = true;
 }
@@ -554,9 +553,9 @@ void TESAudio_SaveGame(BGSSaveFormBuffer* buffer)
 void __cdecl FalloutAudio_MysteriousStrangerAppears()
 {
     BSSoundHandle hndle =
-        TESLandTexture::GetSoundSystem()->GetSoundHandleByEditorID("MUSMysteriousStrangerA01", 0x210101);
+        BSAudio::QInstance()->GetSoundHandleByEditorID("MUSMysteriousStrangerA01", 0x210101);
     hndle.Play(false);
-    TESLandTexture::GetSoundSystem()->FUN_00ad7fa0("MUSMysteriousStrangerA02", 0x20200101);
+    BSAudio::QInstance()->FUN_00ad7fa0("MUSMysteriousStrangerA02", 0x20200101);
 }
 
 // @fnv 0x0082ee10
@@ -566,6 +565,6 @@ void __cdecl FalloutAudio_MysteriousStrangerAppears()
 void __cdecl FalloutAudio_MysteriousStrangerKillsTarget()
 {
     BSSoundHandle hndle =
-        TESLandTexture::GetSoundSystem()->GetSoundHandleByEditorID("MUSMysteriousStrangerA02", 0x200101);
+        BSAudio::QInstance()->GetSoundHandleByEditorID("MUSMysteriousStrangerA02", 0x200101);
     hndle.Play(false);
 }

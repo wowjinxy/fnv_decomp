@@ -45,6 +45,7 @@ class PlayerCharacter : public Character
 {
 public:
     void Preload1stPersonAnimsFileList();
+    void SetDoorActivationReference(TESObjectREFR* door);
     enum ModifierGroup
     {
         TEMPORARY = 0,
@@ -104,7 +105,9 @@ public:
         unsigned int layoutPadding684[13];
         struct
         {
-            unsigned char unk684[0xC];
+            unsigned int unk684;
+            TESObjectREFR* doorActivationReference;        // 0x688
+            unsigned int unk68C;
             Animation* p1stPersonAnimation;                // 0x690
             NiPointer<NiNode> firstPersonNode;             // 0x694
             unsigned char unk698[0x20];

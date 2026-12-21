@@ -7,7 +7,6 @@
 #include "fnv_setting_globals.h"
 #include "fnv_startup_state.h"
 
-BSAudio* BSAudio_QInstance();
 void FalloutAudioMedia_MediaPause();
 void ResetThreadFlags();
 
@@ -84,7 +83,7 @@ bool PumpMovieWindow(void* context) noexcept
 void StartMovieAudio(void* context, bool muteWorld, bool pauseMusic)
 {
     auto& movie = *static_cast<GameMovie*>(context);
-    movie.audio = muteWorld ? BSAudio_QInstance() : nullptr;
+    movie.audio = muteWorld ? BSAudio::QInstance() : nullptr;
     movie.changedAudioThreads = false;
     if (movie.audio && movie.audio->bAudioEnabled) {
         const bool wasMultiThreaded = movie.audio->bMultiThread;

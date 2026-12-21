@@ -1579,7 +1579,7 @@ void BarterMenu::CompleteTransaction()
         pChanges = InventoryChanges::GetOrAddInventoryChanges(pTarget3);
         if (pChanges)
             fnv_0072fd10::g_transferMgr_011c3f2c->TESDataHandler_RemoveItemBarterContainer(&kCaps9, fnv_0072fd10::MinInt(iAmount5, unk90), m_merchant);
-        ((BSAudio::GetSingleton()->*reinterpret_cast<BarterSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
+        ((BSAudio::QInstance()->*reinterpret_cast<BarterSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
             "ITMBottlecapsUp", 0x101, false).*reinterpret_cast<BarterSoundPlay>(&BSSoundHandle::Play))();
     }
     else if (m_barterTotal < 0.0)
@@ -1587,7 +1587,7 @@ void BarterMenu::CompleteTransaction()
         pChanges = InventoryChanges::GetOrAddInventoryChanges((TESObjectREFR*)fnv_0072fd10::g_player_011dea3c);
         if (pChanges)
             pChanges->RemoveGold((TESObjectREFR*)fnv_0072fd10::g_player_011dea3c, -iAmount5, pTarget3);
-        ((BSAudio::GetSingleton()->*reinterpret_cast<BarterSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
+        ((BSAudio::QInstance()->*reinterpret_cast<BarterSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
             "ITMBottlecapsDown", 0x101, false).*reinterpret_cast<BarterSoundPlay>(&BSSoundHandle::Play))();
     }
 

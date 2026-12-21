@@ -287,14 +287,14 @@ void TraitSelectMenu::SelectTrait(int aiID, bool bForceRefresh)
         if (aiID == -1)
         {
             pCheckTile->SetInt(0xfa3, 0);
-            ((BSAudio::GetSingleton()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
+            ((BSAudio::QInstance()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
                 kErase, 0x121, 0).*reinterpret_cast<TraitSoundPlay>(&BSSoundHandle::Play))();
         }
         else if (m_pTiles[aiID])
         {
             pCheckTile->SetInt(0xfa3, 1);
             pCheckTile->SetFloat(0xfa2, m_pTiles[aiID]->GetFloat(0xfa2) - 8.0, true);
-            ((BSAudio::GetSingleton()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
+            ((BSAudio::QInstance()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
                 "UITraitSelectCheckmark", 0x121, 0).*reinterpret_cast<TraitSoundPlay>(&BSSoundHandle::Play))();
         }
     }
@@ -342,7 +342,7 @@ Tile* __cdecl TraitSelectMenu_Create()
         ((TraitSelectMenu*)DAT_011db00c)->scrollY = 0.0f;
         ((TraitSelectMenu*)DAT_011db00c)->Select(0, 0);
         ((TraitSelectMenu*)DAT_011db00c)->lastTick = gm_GetTickCount();
-        ((BSAudio::GetSingleton()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
+        ((BSAudio::QInstance()->*reinterpret_cast<TraitSoundFactory>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(
                 "UIPopUpMessageGeneral", 0x121, 0).*reinterpret_cast<TraitSoundPlay>(&BSSoundHandle::Play))();
         if (((TileOpen*)pTile)->GetValue(0xfa7) == 6006.0 || ((TileOpen*)pTile)->GetValue(0xfa7) == 102.0)
             ((TileOpen*)pTile)->SetValue(0xfad, DefaultDepth(), true);

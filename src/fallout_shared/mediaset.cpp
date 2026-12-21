@@ -677,13 +677,13 @@ bool MediaSetBattle::UpdateBattleMusic(unsigned int ticks)
                                            : true;
     if (m_bConditionWasTrue)
     {
-        BSAudio::GetSingleton()->GetSoundHandleByFormID(pSoundOne->GetFormID(), 0x901).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByFormID(pSoundOne->GetFormID(), 0x901).Play(false);
         DAT_011ca9fc =
             GetRandomNumberInRange((int)(fOne * 1000.0), (int)(fThree * 1000.0)) + ticks;
     }
     else
     {
-        BSAudio::GetSingleton()->GetSoundHandleByFormID(pSoundTwo->GetFormID(), 0x901).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByFormID(pSoundTwo->GetFormID(), 0x901).Play(false);
         DAT_011ca9fc =
             GetRandomNumberInRange((int)(fTwo * 1000.0), (int)(fFour * 1000.0)) + ticks;
     }
@@ -849,7 +849,7 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
         {
             if (this->pSoundOne != 0 && !this->bStarted)
             {
-                BSAudio::BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundOne->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundOne->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
             }
             ptrLocal = &this->pMLOne;
             this->bStarted = 1;
@@ -858,7 +858,7 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
         {
             if (this->bStarted && this->pSoundTwo != 0)
             {
-                BSAudio::BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundTwo->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundTwo->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
             }
             ptrLocal = &this->pMLThree;
             this->bStarted = 0;
@@ -867,7 +867,7 @@ bool MediaSet::PointLocation(unsigned int auiTime, bool abEnabled, MediaLocation
         {
             if (this->bStarted && this->pSoundTwo != 0)
             {
-                BSAudio::BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundTwo->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0((int)this->pSoundTwo->TESForm::GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x901).Play(false);
             }
             ptrLocal = &this->pMLTwo;
             this->bStarted = 0;
@@ -954,7 +954,7 @@ bool DungeonMediaSet::UpdatePlayback(bool bInCombat, unsigned int ticks, int mTy
         if (!playing && !bStarted)
         {
             if (pSoundOne && !bStarted)
-                BSAudio::GetSingleton()->GetSoundHandleByFormID(pSoundOne->GetFormID(), 0x901).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByFormID(pSoundOne->GetFormID(), 0x901).Play(false);
             DAT_011ca9fc = ticks - 1;
             bStarted = true;
             FalloutAudioMedia::PlayMedia((MEDIATYPE)mType, pMLOne.Name.String(),
@@ -989,7 +989,7 @@ bool DungeonMediaSet::UpdatePlayback(bool bInCombat, unsigned int ticks, int mTy
         if (fading)
         {
             if (pSoundTwo)
-                BSAudio::GetSingleton()->GetSoundHandleByFormID(pSoundTwo->GetFormID(), 0x901).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByFormID(pSoundTwo->GetFormID(), 0x901).Play(false);
             DAT_011ca9fc = ticks + fThree * 1000.0;
             if (DAT_011dd374)
                 DAT_011dd374->FUN_007037c0(DAT_011ca9fc);

@@ -468,7 +468,7 @@ void BGSSaveLoadManager::EndLoadGame()
         ->BeginFade((FADER_ENUM)1, *originalRuntimeFloatSetting16.Float(), true);
     LoadingMenu::UpdateLoadingScreenThread();
     g_TES->RefreshWorldState(0, 0, 0);
-    BSAudio::GetSingleton()->UnPauseSynchTimer();
+    BSAudio::QInstance()->UnPauseSynchTimer();
     FalloutAudioMedia_MediaMenuUnPause();
     g_011e0e80.ProcessLists_RebuildActorsCloseToPlayer();
     g_BGSSaveLoadGame->SetPlayerLocationInvalid_0084cc40(false);
@@ -487,12 +487,12 @@ void BGSSaveLoadManager::StartLoadGame()
     Script_ClearButtonPressed();
     Script_ClearOptimizations();
     ScriptLocals_ClearOptimizations();
-    BSAudio::GetSingleton()->BSAudio_KillAllOfType(-1, false);
-    bool wasMultiThreaded = BSAudio::GetSingleton()->TESRegionData_GetPriority();
-    BSAudio::GetSingleton()->SetUseMultipleThreads(false);
+    BSAudio::QInstance()->BSAudio_KillAllOfType(-1, false);
+    bool wasMultiThreaded = BSAudio::QInstance()->TESRegionData_GetPriority();
+    BSAudio::QInstance()->SetUseMultipleThreads(false);
     for (unsigned int index = 0; index < 10; ++index)
-        BSAudio::GetSingleton()->Update(false);
-    BSAudio::GetSingleton()->SetUseMultipleThreads(wasMultiThreaded);
+        BSAudio::QInstance()->Update(false);
+    BSAudio::QInstance()->SetUseMultipleThreads(wasMultiThreaded);
     if (g_011f2250.eMode != 0)
     {
         g_011f2250.QuitVATSPlayback(true, false);

@@ -47,7 +47,6 @@ public:
     void ClearMenuLight();
     bool CreateMenuLight(const char*, ShadowSceneNode*);
     void SetDefaultTexture(NiTexture*);
-    unsigned int GetCurrentTimeMilliseconds();
     void TriggerBurst(float afBurstDuration, float afBurstIntensity, float afSoundChance);
     NiAVObject* GetSceneNode();
     void FORenderedMenuRaceSex_LightButton(int);

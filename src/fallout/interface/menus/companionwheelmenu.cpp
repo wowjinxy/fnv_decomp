@@ -465,7 +465,6 @@ extern CompanionWheelMenu* companionMenu;
 // 0x007b78a0 validates the loaded menu; shared CompanionWheelMenu has no declaration.
 bool __fastcall ValidateLoadedMenu(CompanionWheelMenu*);
 CompanionWheelMenu* Tile_GetMenuByClass(int);
-BSAudio* BSAudio_QInstance();
 float __stdcall FUN_00a01530(bool);
 void Warning_005b5e40(const char*, ...);
 extern const char DAT_01071d58[];
@@ -518,7 +517,7 @@ Tile* CompanionWheelMenu_Create(Actor* apRelatedCompanion)
             Warning_005b5e40(DAT_01071d58);
             return 0;
         }
-        BSAudio_QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         if (h->FUN_00a011b0(0xfa7) == 6006.0 || h->FUN_00a011b0(0xfa7) == 102.0)
             h->Tile_Set(0xfad, FUN_00a01530(true));
         companionMenu->FUN_00a1dc20(false);

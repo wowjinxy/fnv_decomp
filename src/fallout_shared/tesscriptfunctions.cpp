@@ -6529,22 +6529,22 @@ bool Cmd_PlayBink_Execute(const ScriptParameter* paramInfo, const char* scriptDa
     int iFade = 1;
     {
     int iBorders = 1;
-    bThreaded = BSAudio::GetSingleton()->TESRegionData_GetPriority();
+    bThreaded = BSAudio::QInstance()->TESRegionData_GetPriority();
     {
     char cFileName[512];
     if (!ExtractArgs(paramInfo, scriptData, &opcodeOffset, thisObj, containingObj, scriptObj, eventList, cFileName, &iSkippable, &iPauseAudio, &iFade, &iBorders))
         return false;
     if (iPauseAudio)
-        ((S5d*)BSAudio::GetSingleton())->BSAudio_Mute(0, 6000);
+        ((S5d*)BSAudio::QInstance())->BSAudio_Mute(0, 6000);
     else if (!bThreaded)
-        BSAudio::GetSingleton()->SetUseMultipleThreads(true);
+        BSAudio::QInstance()->SetUseMultipleThreads(true);
     IOManager_Pause(DAT_01202d98);
     DAT_0126fac4->MoviePlayer_Play(cFileName, iSkippable != 0, 0, 0, 0, iBorders != 0, 0, iPauseAudio != 0, iFade != 0);
     IOManager_Resume(DAT_01202d98);
     if (iPauseAudio)
-        ((S1740*)BSAudio::GetSingleton())->BSAudio_UnMute(0);
+        ((S1740*)BSAudio::QInstance())->BSAudio_UnMute(0);
     else if (!bThreaded)
-        BSAudio::GetSingleton()->SetUseMultipleThreads(false);
+        BSAudio::QInstance()->SetUseMultipleThreads(false);
     return true;
     }
     }
@@ -10416,9 +10416,9 @@ bool Cmd_SetNoActivationSound_Execute(const ScriptParameter* apScriptParameters,
     {
         if (SoundAssetTmp)
         {
-            BSAudio::GetSingleton()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
-            BSAudio::GetSingleton()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
-            BSAudio::GetSingleton()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
+            BSAudio::QInstance()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
+            BSAudio::QInstance()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
+            BSAudio::QInstance()->Precache(SoundAssetTmp->TESSound_GetFilename(), 0x20000121, SoundAssetTmp);
             fnv_005db1b0::TESAudio_SetNoActivationSound(SoundAssetTmp);
         }
     }
@@ -41760,7 +41760,7 @@ bool __cdecl Cmd_FadeSFX_Execute(
             scriptLocals,
             &fadeTime))
     {
-        BSAudio::GetSingleton()->MuteType(
+        BSAudio::QInstance()->MuteType(
             0x18002003,
             static_cast<unsigned int>(fadeTime) * 1000,
             0x1770);

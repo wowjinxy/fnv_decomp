@@ -13435,7 +13435,7 @@ char TESObjectREFR_RemoveSounds(NiAVObject* apNode)
         return 0;
     if (((FUN_00570ee0_class*)apNode)->NiAVObject_GetHasMovingSound())
     {
-        (FNV2062_BSAudio_FUN_00ad8570)(BSAudio::GetSingleton(), apNode, 0.0f, 0);
+        (FNV2062_BSAudio_FUN_00ad8570)(BSAudio::QInstance(), apNode, 0.0f, 0);
         result = 1;
     }
     for (unsigned int i = 0; i < ((FUN_00578250_class*)apNode)->GetNumChildren(); ++i)

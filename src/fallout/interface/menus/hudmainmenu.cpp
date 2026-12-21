@@ -947,7 +947,7 @@ void __cdecl HUDMainMenu_SetRadiationLevel(float afDrinkinRads, float afStandinR
             if (!g_pHudMainMenuInstance->GeigerSound.IsValid() && afStandinRads > _gModifierZero)
             {
                 g_pHudMainMenuInstance->GeigerSound =
-                    ((HUDAudio*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPipBoyRadiationTestLP", 0x11);
+                    ((HUDAudio*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyRadiationTestLP", 0x11);
                 g_pHudMainMenuInstance->GeigerSound.Play(false);
             }
             HUDMainMenu_UpdateRadiationMeterConditions(g_pHudMainMenuInstance, afDrinkinRads, afStandinRads);

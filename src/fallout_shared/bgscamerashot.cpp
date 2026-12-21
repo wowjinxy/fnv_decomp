@@ -571,7 +571,7 @@ void BGSCameraShot::InitCamera(void* apTargetRef, int aeZoom)
         if (Data.m_eAction == 2)
         {
             DAT_011ca729 = 1;
-            BSSoundHandle camIn2 = BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraIn", 0x121);
+            BSSoundHandle camIn2 = BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraIn", 0x121);
             camIn2.Play(false);
         }
     }
@@ -580,7 +580,7 @@ void BGSCameraShot::InitCamera(void* apTargetRef, int aeZoom)
         if (DAT_011ca729 && Data.m_eAction != 2)
         {
             DAT_011ca729 = 0;
-            BSSoundHandle bannerOutPtr = BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraOut", 0x121);
+            BSSoundHandle bannerOutPtr = BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraOut", 0x121);
             bannerOutPtr.Play(false);
         }
     }
@@ -850,7 +850,7 @@ void BGSCameraShot::Update(float afTime)
                 {
                     if (bReset && !DAT_011ca729)
                     {
-                        BSSoundHandle snd = BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraIn", 0x121);
+                        BSSoundHandle snd = BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraIn", 0x121);
                         snd.Play(false);
                     }
                     DAT_011ca730 = (1.0f / DAT_011ca734) * (afTime - DAT_011ca72c);

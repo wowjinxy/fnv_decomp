@@ -320,7 +320,7 @@ BSAudio* DAT_011f6d98;
 // @fnv 0x00453a70
 // src: XBOX_PDB 0x00453a70
 // pdb: BSAudio::QInstance | TES.obj | debug, upstream name already matches, high
-BSAudio* BSAudio_QInstance()
+BSAudio* BSAudio::QInstance()
 {
     return DAT_011f6d98;
 }
@@ -5010,7 +5010,7 @@ void CellBufferPurge::TES_ClearAllCells(unsigned char abBufferedonly, unsigned c
     {
         TES_DetachGridCells();
     }
-    ((FUN_004539a0_helperB*)BSAudio_QInstance())->FUN_00483710();
+    ((FUN_004539a0_helperB*)BSAudio::QInstance())->FUN_00483710();
     TES_FreeExteriorBuffer(abBufferedonly, 0);
     if (FUN_005f36f0() != 0 && abBufferedonly == 0)
     {
@@ -7793,7 +7793,7 @@ bool S457d70::TES_ShowLoadingMenu(bool abFlag1, Form457* apForm, bool abFlag2)
             return false;
         }
         pTex68->Sky_StopPlayingAllWeatherSounds();
-        BSAudio_QInstance()->SetAudioState(0x14);
+        BSAudio::QInstance()->SetAudioState(0x14);
         Form457* v8 = 0;
         Form457* v4 = 0;
         if (apForm)

@@ -52,6 +52,7 @@ public:
 #include "../../../../include/CaravanMenu.h"
 #include "../../../../include/Menu.h"
 #include "../../../../include/NiAVObject.h"
+#include "../../../../include/NiSceneTypes.h"
 #include "../../../../include/NiAdditionalGeometryData.h"
 #include "../../../../include/NiControllerManager.h"
 #include "../../../../include/NiUpdateData.h"
@@ -957,7 +958,6 @@ namespace fnv_0074fc00 {
 int __cdecl MinInt(int, int);
 unsigned int __cdecl GetRandomNumberInRange(int, int);
 
-extern NiRTTI g_controllerManagerRTTI;
 
 
 
@@ -1137,7 +1137,7 @@ void CaravanCardMenu::CaravanMenu_LoadNewCoin(int aiCoinIndex)
     aiCoinIndex = MinInt(aiCoinIndex, 2);
     NiAVObject* pNode = cardModels[aiCoinIndex]->Clone();
     unsigned int uiPlace = GetRandomNumberInRange(0, 2);
-    NiControllerManager* pController4 = (NiControllerManager*)pNode->GetController(&g_controllerManagerRTTI);
+    NiControllerManager* pController4 = (NiControllerManager*)pNode->GetController(&::DAT_011f36ac);
     NiControllerSequence* pSequenceTmp;
     switch (uiPlace)
     {
@@ -2067,7 +2067,6 @@ struct SceneNode
     static void operator delete(void*, unsigned int);
     SceneNode(unsigned short);
     void Update(UpdateInfo&);
-    Controller* GetController(const void*);
     const Bound& GetBound() const;
     int unk004;
     int unk008;
@@ -2125,7 +2124,6 @@ struct Loader
     SceneNode* LoadFile(const char*, int, bool, bool, bool, bool);
 };
 extern Loader* caravanModelLoader;
-extern int controllerType;
 void __cdecl PrepareScene(SceneNode*);
 SceneNode* __cdecl FindObject(SceneNode*, const char*);
 struct Shadow : SceneNode
@@ -2297,7 +2295,7 @@ void SceneMenu::CaravanMenu_PrepareShared3DElements()
     ((SceneNode*)sceneRoot)->Attach(model, 1);
     UpdateInfo update8(0.0f, false, false);
     ((SceneNode*)sceneRoot)->Update(update8);
-    Controller* control3 = model->GetController(&controllerType);
+    Controller* control3 = reinterpret_cast<Controller*>(reinterpret_cast<NiAVObject*>(model)->GetController(&::DAT_011f36ac));
     if (control3)
     {
         controller = control3;
@@ -3175,7 +3173,6 @@ struct Node
     virtual void slot36();
     virtual void Attach(Node*, bool);
     void NiAVObject_Update(const UpdateData&);
-    Node* NiObjectNET_GetController(void*);
     Node* NiControllerManager_GetSequenceByName(const FixedString&);
     void FUN_0048fef0(float);
     Property* FUN_00a59d30(int);
@@ -3190,7 +3187,6 @@ struct Scene
     Node* Modelloader_GetReferencedThis();
 };
 extern Scene DAT_011d91e4;
-extern unsigned int DAT_011f36ac;
 struct Array
 {
     unsigned int unk00, unk04, unk08, unk0c;
@@ -3262,7 +3258,7 @@ void CaravanMenu::PrepareDeckMenu()
     (*(Array*)((char*)this + 0x174)).FUN_008454f0(true);
     DAT_011d91e4.Modelloader_GetReferencedThis()->NiAVObject_Update(UpdateData(0, 0, 0));
     (*(int*)((char*)this + 0xae8)) = CaravanSetup::MinInt((*(int*)((char*)this + 0xadc)), (*(int*)((char*)this + 0xae0)));
-    Node* pNode = (*(Node**)((char*)this + 0x18c))->NiObjectNET_GetController(&DAT_011f36ac);
+    Node* pNode = reinterpret_cast<Node*>((*reinterpret_cast<NiAVObject**>((char*)this + 0x18c))->GetController(&::DAT_011f36ac));
     if (pNode)
     {
         (*(Node**)((char*)this + 0x270)) = pNode;
@@ -3275,7 +3271,7 @@ void CaravanMenu::PrepareDeckMenu()
         (*(Node**)((char*)this + 0x270))->FUN_0048fef0(0);
         NiTimeController_StartAnimations((*(Node**)((char*)this + 0x18c)));
     }
-    pNode = (*(Node**)((char*)this + 0x188))->NiObjectNET_GetController(&DAT_011f36ac);
+    pNode = reinterpret_cast<Node*>((*reinterpret_cast<NiAVObject**>((char*)this + 0x188))->GetController(&::DAT_011f36ac));
     if (pNode)
     {
         (*(Node**)((char*)this + 0x254)) = pNode;
@@ -4640,7 +4636,7 @@ int __cdecl CaravanMenu_Create(int apNPCChallenger, int apNPCDeck, int aiDiffLev
         CdeclFns::BSsprintf(buf, 0x104, g_011d47f8.FUN_004c69f0());
         CdeclFns::DispatchMessageToSink(buf, 0, DAT_01049638, 0, 2.0f, false);
         {
-            BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
+            BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01025cc4, 0x121).Play(false);
         }
         return 0;
     }
@@ -13117,11 +13113,6 @@ struct NiFixedStringBase
 {
     void FUN_004381b0();
 };
-struct RTTIObj
-{
-    int tag;
-};
-extern RTTIObj DAT_011f36ac;
 struct Ctrl
 {
     void* NiControllerManager_GetSequenceByName(const NiFixedString& name);
@@ -13130,7 +13121,6 @@ struct Ctrl
 struct Elem
 {
     Elem* FUN_00a5d680();
-    Ctrl* NiObjectNET_GetController(RTTIObj* rtti);
 };
 int __cdecl MinInt(int a, int b);
 unsigned int __cdecl GetRandomNumberInRange(int a, int b);
@@ -13309,7 +13299,7 @@ void Owner::CaravanMenu_LoadNewBill(int aiBillIndex)
     aiBillIndex = MinInt(aiBillIndex, 2);
     cloned6 = m_items[aiBillIndex]->FUN_00a5d680();
     v6 = GetRandomNumberInRange(0, 3);
-    ctrl4 = cloned6->NiObjectNET_GetController(&DAT_011f36ac);
+    ctrl4 = reinterpret_cast<Ctrl*>(reinterpret_cast<NiAVObject*>(cloned6)->GetController(&::DAT_011f36ac));
     switch (v6)
     {
     case 0:
@@ -18738,7 +18728,6 @@ struct SceneNode
     void FUN_00450f90(int visible);
     void NiAVObject_Update(const NiUpdateData& pos);
     void NiAVObject_SetTranslate_004bc1f0(float x, float y, float z);
-    AnimCtrl* NiObjectNET_GetController(void* rtti);
     int NiNode_GetChildCount();
 };
 struct SceneRoot
@@ -18784,7 +18773,6 @@ struct SlotState
 extern CaravanGame* DAT_011dea3c;
 extern ModelLoader* DAT_011c3b3c;
 extern SceneRoot DAT_011d91e4;
-extern char DAT_011f36ac;
 extern const float DAT_0102caf8;
 extern const double DAT_0106c948;
 extern GameSetting DAT_011d1fec;
@@ -18834,7 +18822,6 @@ void CaravanMenu::PrepareGameMenu()
     using fnv_0073ea90::DAT_011d4d80;
     using fnv_0073ea90::DAT_011d91e4;
     using fnv_0073ea90::DAT_011dea3c;
-    using fnv_0073ea90::DAT_011f36ac;
     using fnv_0073ea90::BSsprintf;
     using fnv_0073ea90::FUN_00944460;
     using fnv_0073ea90::NiTimeController_StartAnimations;
@@ -18966,7 +18953,8 @@ void CaravanMenu::PrepareGameMenu()
     AnimCtrl* pCtrl;
     for (int iDeck = 0; iDeck < 2; iDeck++)
     {
-        pCtrl = (*reinterpret_cast<SceneNode* (*)[2]>((reinterpret_cast<char*>(this) + 0x190)))[iDeck]->NiObjectNET_GetController(&DAT_011f36ac);
+        auto* deck = (*reinterpret_cast<NiAVObject* (*)[2]>((reinterpret_cast<char*>(this) + 0x190)))[iDeck];
+        pCtrl = reinterpret_cast<AnimCtrl*>(deck->GetController(&::DAT_011f36ac));
         if (pCtrl != 0)
         {
             (*reinterpret_cast<AnimCtrl* (*)[2]>((reinterpret_cast<char*>(this) + 0x28c)))[iDeck] = pCtrl;
@@ -18993,7 +18981,8 @@ void CaravanMenu::PrepareGameMenu()
     {
         for (int iCol = 0; iCol < 7; iCol++)
         {
-            pCtrl = (*reinterpret_cast<SceneNode* (*)[6][7]>((reinterpret_cast<char*>(this) + 0x198)))[iRow][iCol]->NiObjectNET_GetController(&DAT_011f36ac);
+            auto* card = (*reinterpret_cast<NiAVObject* (*)[6][7]>((reinterpret_cast<char*>(this) + 0x198)))[iRow][iCol];
+            pCtrl = reinterpret_cast<AnimCtrl*>(card->GetController(&::DAT_011f36ac));
             if (pCtrl != 0)
             {
                 (*reinterpret_cast<AnimCtrl* (*)[6][7]>((reinterpret_cast<char*>(this) + 0x304)))[iRow][iCol] = pCtrl;

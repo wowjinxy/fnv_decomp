@@ -718,11 +718,11 @@ void __thiscall LockPickMenu::RotateLockpick()
          (RunSeventhVirtualOperation < DAT_01012060 && val3 > remA8)) &&
         ((Checker*)FUN_00476c00(10))->FUN_00aa5230() == 0)
     {
-        (BSAudio::GetSingleton()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(&DAT_0107462c, 0x101).Play(false);
+        (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(&DAT_0107462c, 0x101).Play(false);
     }
     else if (RunSeventhVirtualOperation != DAT_01012060 && DAT_011da2c0 == DAT_01012060)
     {
-        (BSAudio::GetSingleton()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(&DAT_0107462c, 0x101).Play(false);
+        (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(&DAT_0107462c, 0x101).Play(false);
     }
     m_68->Tile_Set((int)DAT_011da1fc, kVal, true);
     DAT_011da2c0 = RunSeventhVirtualOperation;
@@ -1091,7 +1091,7 @@ Tile* LockPickMenu_Create(LockRef* apTarget, int aiLockLevel, bool abDebugMode)
     {
         BSsprintf(acMessageVal, 0x104, DAT_011d1efc.FUN_00403df0(), g_aiLockLevels_011da28c[iLockLevelNum]);
         DispatchMessageToSink(acMessageVal, 0, "Interface\\Icons\\Message Icons\\glow_message_padlock.dds", 0, 2.0f, 0);
-        (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))("UIPopUpMessageGeneral", 0x121).Play(false);
+        (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))("UIPopUpMessageGeneral", 0x121).Play(false);
         return 0;
     }
     if (pkSelection)
@@ -1679,7 +1679,7 @@ void LockPickMenu::DoIdle_0078eb50()
                 if (m_30->FUN_00a011b0(xg_iTileId_11da1f8) <= 0.0)
                     xQueueMsg(xg_s_11d34ec.FUN_00403df0(), 0, s_szIcon, 0, 2.0f, 0);
                 else
-                    (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szEnter, 0x121).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szEnter, 0x121).Play(false);
             }
             if (reinterpret_cast<xSeq*>(m_9c)->GetEndKeyTime_00508100() <= xg_fElapsed_11da2ac)
             {
@@ -1719,7 +1719,7 @@ void LockPickMenu::DoIdle_0078eb50()
             {
                 if ((xIface::InterfaceManager_Has360Controller() && qrEZrs > 0.0) || (!xIface::InterfaceManager_Has360Controller() && LockPickMenu_IsTurningLock(true)))
                 {
-                    (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szTurn, 0x121).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szTurn, 0x121).Play(false);
                     m_28 = 3;
                 }
                 RotateLockpick();
@@ -1731,9 +1731,9 @@ void LockPickMenu::DoIdle_0078eb50()
                 m_8c = xF404010(m_8c, 0.0f);
                 RotateLock(0.0f);
                 if (m_8c < 30.0 && OLD2 > 30.0)
-                    (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakA, 0x101).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakA, 0x101).Play(false);
                 if (m_8c < 60.0 && OLD2 > 60.0)
-                    (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakB, 0x101).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakB, 0x101).Play(false);
             }
         }
         break;
@@ -1758,9 +1758,9 @@ void LockPickMenu::DoIdle_0078eb50()
             if (xIface::InterfaceManager_Has360Controller())
                 xg_os_11dea0c->Main_GetControls()->Controls_Rumble(0.1f, 0.0f, 0xfa, 0x7d, 3, 1, 0);
             if (OLD3 < 30.0 && m_8c > 30.0)
-                (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakA, 0x101).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakA, 0x101).Play(false);
             if (OLD3 < 60.0 && m_8c > 60.0)
-                (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakB, 0x101).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szSqueakB, 0x101).Play(false);
             if (m_8c >= m_90)
             {
                 if (m_8c >= 90.0)
@@ -1816,7 +1816,7 @@ void LockPickMenu::DoIdle_0078eb50()
                                     xg_player_11dea3c->PlayerCharacter_RewardKarma((int)*xg_f_11cde20.Setting_Float_00403e20());
                             }
                         }
-                        (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szUnlock, 0x101).Play(false);
+                        (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szUnlock, 0x101).Play(false);
                         reinterpret_cast<xRef*>(m_6c)->TESObjectREFR_UnLock();
                         if (reinterpret_cast<xRef*>(m_6c)->FUN_00401170() == 0x1c)
                             xg_player_11dea3c->m_20c = true;
@@ -1839,8 +1839,8 @@ void LockPickMenu::DoIdle_0078eb50()
                 }
                 else
                 {
-                    (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szStop, 0x101).Play(false);
-                    s_kTension = (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szTension, 1);
+                    (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szStop, 0x101).Play(false);
+                    s_kTension = (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szTension, 1);
                     s_kTension.Play(true);
                     m_28 = 4;
                 }
@@ -1880,7 +1880,7 @@ void LockPickMenu::DoIdle_0078eb50()
             if (m_94 <= 0.0)
             {
                 s_kTension.FadeOutAndRelease(100);
-                (BSAudio::BSAudio_QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szBreak, 0x101).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<SoundHandleByEditorID>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(s_szBreak, 0x101).Play(false);
                 if (m_6c)
                     xg_player_11dea3c->RemoveItem(xg_pLockpick_11ca268, 0, 1, 0, 0, 0, 0, 0, 1, 0);
                 m_30->Tile_Set(xg_iTileId_11da1f8, m_30->FUN_00a011b0(xg_iTileId_11da1f8) - 1.0, true);

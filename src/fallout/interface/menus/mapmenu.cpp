@@ -407,7 +407,7 @@ MapMenu::MapMenu()
     pAdjustNorthRotationCell = 0;
     pHighlightedMapMarker = 0;
     uiNoteEnterStartTime = 0;
-    fOldPipboyRadioVolume = BSAudio::GetSingleton()->GetMusicVolume();
+    fOldPipboyRadioVolume = BSAudio::QInstance()->GetMusicVolume();
     pDisplayedQuestTarget = 0;
     uiNextLocalMapGrid = 0;
     pMapPlayerRef = 0;
@@ -765,7 +765,7 @@ void MapMenu::HandleSelection(int aiID, Tile* apTarget)
                     if (pnote->GetNoteType() == 0 && pnote->GetNoteSound())
                     {
                         ((FUN_007a19a0_shell*)&m_kSoundList)
-                            ->BSSimpleList_BSSoundHandle_AddTail(reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->GetSoundHandleByFormID(
+                            ->BSSimpleList_BSSoundHandle_AddTail(reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->GetSoundHandleByFormID(
                                 reinterpret_cast<TESForm*>(pnote->GetNoteSound())->GetFormID(), 0x101)));
                         bSoundsLoading = true;
                     }
@@ -786,7 +786,7 @@ void MapMenu::HandleSelection(int aiID, Tile* apTarget)
                                     ->BSSimpleArray_BSStringT_char_1024_Add(
                                         pVoiceNoteConvo->GetCurrentItem()->GetActiveResponse()->GetDialogueText());
                                 pVoiceNoteConvo->GetCurrentItem()->GetInfo()->RunResultScript(0, pVoiceNoteNPC);
-                                hsndHandle = reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->GetSoundHandleByFilePath(
+                                hsndHandle = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->GetSoundHandleByFilePath(
                                     *pVoiceNoteConvo->GetCurrentItem()->GetActiveResponse()->GetVoiceFilePath(), 0x105,
                                     0));
                                 hsndHandle.SetVolume(0.9f);
@@ -800,9 +800,9 @@ void MapMenu::HandleSelection(int aiID, Tile* apTarget)
                     }
                     if (bSoundsLoading)
                     {
-                        BSAudio::GetSingleton()->GetSoundHandleByEditorID("UIPipBoyHolotapeStart", 0x121).Play(false);
+                        BSAudio::QInstance()->GetSoundHandleByEditorID("UIPipBoyHolotapeStart", 0x121).Play(false);
                         BSAudio::EnableAudio();
-                        BSAudio::GetSingleton()->EnterDialogue();
+                        BSAudio::QInstance()->EnterDialogue();
                     }
                 }
             }
@@ -890,7 +890,7 @@ void MapMenu::HandleSelection(int aiID, Tile* apTarget)
                 if (pAdjustNorthRotationCell)
                     pAdjustNorthRotationCell->AdjustCoordForNorthRotation(reinterpret_cast<NiPoint3&>(reinterpret_cast<MapPoint3&>(PlayerMarkerPos)), reinterpret_cast<NiPoint3&>(reinterpret_cast<MapPoint3&>(PlayerMarkerPos)), false);
                 m_pTiles[6]->Set(0xfa3, 0);
-                BSAudio::GetSingleton()->GetSoundHandleByEditorID("UIPopUpMapMarkerAdded ", 0x121).Play(false);
+                BSAudio::QInstance()->GetSoundHandleByEditorID("UIPopUpMapMarkerAdded ", 0x121).Play(false);
                 if (g_thePlayer->QPlayerMapMarker())
                     MapInterface::ShowButtonDialog(g_011d4438.String(), 0, 0, MapMenu_SetPlayerMarkerCallback, 0, 0x17, 0.0f, 0.0f,
                                                 g_011d4960.String(), g_011d33a8.String(), g_011d4f54.String(), 0);
@@ -1497,8 +1497,8 @@ void MapMenu::RefreshMapData()
     fSoundDurationMillis = 0.0f;
     iSoundPlayStartTime = 0;
     bSoundsLoading = false;
-    BSAudio::GetSingleton()->GetSoundHandleByEditorID("UIPipBoyHolotapeStop", 0x121).Play(false);
-    DeactivateMapDialogAudio(BSAudio::GetSingleton());
+    BSAudio::QInstance()->GetSoundHandleByEditorID("UIPipBoyHolotapeStop", 0x121).Play(false);
+    DeactivateMapDialogAudio(BSAudio::QInstance());
     BSAudio::DeactivateAudio();
 }
 
@@ -6567,7 +6567,7 @@ void __fastcall MapMenu_UpdatePlayingSounds(MapMenu* menu)
         if (bNonePlayingOld)
         {
             menu->RefreshMapData();
-            BSAudio::GetSingleton()->SetRadioVolume(menu->fOldPipboyRadioVolume);
+            BSAudio::QInstance()->SetRadioVolume(menu->fOldPipboyRadioVolume);
         }
         else if (bAllReady)
         {

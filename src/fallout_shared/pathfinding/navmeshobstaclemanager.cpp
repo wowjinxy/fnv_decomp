@@ -2543,7 +2543,7 @@ void FUN_00799dc0_class::UpdateMapHighlight()
         pBest->Set(DAT_011da348, 1);
         if (pBest != m_pHighlighted)
         {
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID("UIPipBoyHighlight", 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID("UIPipBoyHighlight", 0x121).Play(false);
             if (__stricmp(pBest->GetString(GetTileValueID("_LocationName", -1)), "Companion"))
                 m_pTile40->Set(GetTileValueID("_Title", -1), pBest->GetString(GetTileValueID("_LocationName", -1)),
                                true);

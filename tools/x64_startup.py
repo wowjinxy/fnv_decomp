@@ -247,7 +247,7 @@ def port_main_constructor(source):
 static void InitializeMainAudio(void* window)
 {
     BSWin32Audio_Create();
-    auto* audio = BSAudio::GetSingleton();
+    auto* audio = BSAudio::QInstance();
     audio->pfnIDCallback = reinterpret_cast<void*>(&GetSoundPathAndFlags);
     audio->pfnNameCallback = reinterpret_cast<void*>(&SoundPlaybackManager::ResolveSoundName);
     audio->pfnRandomFilenameCallback = reinterpret_cast<void*>(&FindDialogueFile);

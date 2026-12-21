@@ -1007,17 +1007,17 @@ void __cdecl TESWaterListener_PlaySplashEffects(float afSplashingBodySize, NiPoi
 
     if (afSplashingBodySize > originalRuntimeFloatSetting981.Float()[0])
     {
-        kSound = static_cast<WaterSoundAudio*>(BSAudio::GetSingleton())->BSAudio_GetSoundHandleByEditorName("CWaterLarge", 0x102);
+        kSound = static_cast<WaterSoundAudio*>(BSAudio::QInstance())->BSAudio_GetSoundHandleByEditorName("CWaterLarge", 0x102);
         fMult = *g_011d1458.Float();
     }
     if (!kSound.IsValid() && afSplashingBodySize > originalRuntimeFloatSetting982.Float()[0])
     {
-        kSound = static_cast<WaterSoundAudio*>(BSAudio::GetSingleton())->BSAudio_GetSoundHandleByEditorName("CWaterMedium", 0x102);
+        kSound = static_cast<WaterSoundAudio*>(BSAudio::QInstance())->BSAudio_GetSoundHandleByEditorName("CWaterMedium", 0x102);
         fMult = originalRuntimeFloatSetting987.Float()[0];
     }
     if (!kSound.IsValid() && afSplashingBodySize > originalRuntimeFloatSetting983.Float()[0])
     {
-        kSound = static_cast<WaterSoundAudio*>(BSAudio::GetSingleton())->BSAudio_GetSoundHandleByEditorName("CWaterSmall", 0x102);
+        kSound = static_cast<WaterSoundAudio*>(BSAudio::QInstance())->BSAudio_GetSoundHandleByEditorName("CWaterSmall", 0x102);
         fMult = originalRuntimeFloatSetting988.Float()[0];
     }
     if (kSound.IsValid())

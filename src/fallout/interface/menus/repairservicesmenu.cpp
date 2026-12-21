@@ -281,18 +281,18 @@ void RepairServicesMenu::HandleRepairAction(int aiID, RepairTile* apTarget)
         {
             RepairItem(kRepairList.FUN_007a1910());
             DAT_011dea3c->Actor_PayGoldToActor(DAT_011da7f4, (int)reinterpret_cast<Tile*>(apTarget)->FUN_00a011b0(DAT_011da7e4));
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID(&DAT_01075d38, 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID(&DAT_01075d38, 0x121).Play(false);
             RefreshRepairMenu();
         }
         else
         {
-            BSAudio::GetSingleton()->GetSoundHandleByEditorID(&DAT_01073a94, 0x121).Play(false);
+            BSAudio::QInstance()->GetSoundHandleByEditorID(&DAT_01073a94, 0x121).Play(false);
         }
         break;
     case 14:
         kRepairList.ListBox_ItemChange_Traverse(RepairServicesMenu_RepairAllFunc, 0, 0x7fffffff);
         DAT_011dea3c->Actor_PayGoldToActor(DAT_011da7f4, totalCost);
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(&DAT_01075d38, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(&DAT_01075d38, 0x121).Play(false);
         RefreshRepairMenu();
         break;
     case 15:

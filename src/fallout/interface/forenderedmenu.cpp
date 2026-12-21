@@ -128,9 +128,9 @@ NiAVObject* FORenderedMenu::GetSceneNode()
 
 // @fnv 0x0063d040
 // pdb: BSAudio::GetSynchTime | MediaLocationController.obj | debug, call graph, medium
-unsigned int FORenderedMenu::GetCurrentTimeMilliseconds()
+unsigned int BSAudio::GetSynchTime()
 {
-    return (unsigned int)m_pRenderedMenuObject.operator NiAVObject*();
+    return SynchTimer.m_uiValueAt00;
 }
 
 // Enables the burst, stores duration and intensity, records the start timestamp, and optionally plays the burst sound.
@@ -150,7 +150,7 @@ void FORenderedMenu::TriggerBurst(float afBurstDuration, float afBurstIntensity,
     if (g_burstSoundEnabled && RandomBoolean(afSoundChance))
     {
         BSSoundHandle soundHandle;
-        soundHandle = static_cast<RenderedMenuAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(kRenderedMenuBurstSound, 0x121);
+        soundHandle = static_cast<RenderedMenuAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID(kRenderedMenuBurstSound, 0x121);
         soundHandle.Play(false);
     }
 }
@@ -688,7 +688,7 @@ void PipboyMenuTransitions::OpenPipboyMenu()
     reinterpret_cast<BSSoundHandle&>(pBackgroundHum).Stop();
     reinterpret_cast<BSSoundHandle&>(pBackgroundHum).Release();
 
-    reinterpret_cast<BSSoundHandle&>(pBackgroundHum) = static_cast<RenderedMenuAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPipBoyHumLP", 0x31);
+    reinterpret_cast<BSSoundHandle&>(pBackgroundHum) = static_cast<RenderedMenuAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyHumLP", 0x31);
 
     reinterpret_cast<BSSoundHandle&>(pBackgroundHum).Play(false);
 
@@ -2175,7 +2175,7 @@ void PipboyMenuTransitions::ClosePipboyMenu()
     }
     if (!IsUnk28Set())
         return;
-    static_cast<RenderedMenuAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPipBoyAccessDown", 0x121).Play(false);
+    static_cast<RenderedMenuAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyAccessDown", 0x121).Play(false);
     reinterpret_cast<BSSoundHandle&>(pBackgroundHum).Stop();
     reinterpret_cast<BSSoundHandle&>(pBackgroundHum).Release();
     FUN_007fa010(0);

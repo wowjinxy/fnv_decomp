@@ -4407,10 +4407,10 @@ void FUN_0070ee80_shell::UpdatePipboyWaiver()
                     ((InterfacePlayerAccess*)g_thePlayer)->PlayerCharacter_ForceTemp1stPerson(0);
                     panim->PlayGroup(0xe2, 1, -1, -1);
                     InterfaceHelper::GetPipboyManagerInstance()->UpdatePipboyLight(1);
-                    ((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPipBoyAccessUp", 0x121).Play(false);
+                    ((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyAccessUp", 0x121).Play(false);
                     ImageSpaceModifierInstanceForm::Stop(TESImageSpaceModifier::GetGetHit());
                     ++((unsigned char*)InterfaceManager_GetSingleton())[0x20];
-                    ((InterfaceAudioAccess*)BSAudio::GetSingleton())->BSAudio_PauseAnimationSounds();
+                    ((InterfaceAudioAccess*)BSAudio::QInstance())->BSAudio_PauseAnimationSounds();
                     ((InterfacePlayerAccess*)g_thePlayer)->PlayerCharacter_EnteringMenuMode();
                     ((FUN_00714d90_struct*)this)->PushMenuStackEntry(1);
                     HandleMenuKeyInput();
@@ -4484,7 +4484,7 @@ void FUN_0070ee80_shell::UpdatePipboyWaiver()
             while (((unsigned char*)InterfaceManager_GetSingleton())[0x20])
             {
                 --((unsigned char*)InterfaceManager_GetSingleton())[0x20];
-                BSAudio_UnPauseAnimationSounds(BSAudio::GetSingleton());
+                BSAudio_UnPauseAnimationSounds(BSAudio::QInstance());
             }
             *(int*)((char*)this + 0x4bc) = 5;
         }
@@ -6411,9 +6411,9 @@ void FUN_0070b8f0_shell::UpdateStartMenuState()
         if (pConsole)
             ((FUN_0071d770_shell*)pConsole)->MenuConsole_OnEnterMenuMode();
         ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_20++;
-        ((InterfaceAudioForwardAccess*)BSAudio::GetSingleton())->BSAudio_PauseAnimationSounds();
+        ((InterfaceAudioForwardAccess*)BSAudio::QInstance())->BSAudio_PauseAnimationSounds();
         ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_21++;
-        ((InterfaceAudioForwardAccess*)BSAudio::GetSingleton())->BSAudio_PauseWorldVoices();
+        ((InterfaceAudioForwardAccess*)BSAudio::QInstance())->BSAudio_PauseWorldVoices();
     }
     else if (m_uiContentCount == 5)
     {
@@ -6427,9 +6427,9 @@ void FUN_0070b8f0_shell::UpdateStartMenuState()
             {
                 m_10 = true;
                 ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_20++;
-                ((InterfaceAudioForwardAccess*)BSAudio::GetSingleton())->BSAudio_PauseAnimationSounds();
+                ((InterfaceAudioForwardAccess*)BSAudio::QInstance())->BSAudio_PauseAnimationSounds();
                 ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_21++;
-                ((InterfaceAudioForwardAccess*)BSAudio::GetSingleton())->BSAudio_PauseWorldVoices();
+                ((InterfaceAudioForwardAccess*)BSAudio::QInstance())->BSAudio_PauseWorldVoices();
             }
         }
         else if (m_10)
@@ -6438,12 +6438,12 @@ void FUN_0070b8f0_shell::UpdateStartMenuState()
             if (((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_21)
             {
                 ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_21--;
-                ((InterfaceAudioForwardAccess*)BSAudio::GetSingleton())->BSAudio_UnPauseWorldVoices();
+                ((InterfaceAudioForwardAccess*)BSAudio::QInstance())->BSAudio_UnPauseWorldVoices();
             }
             if (((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_20)
             {
                 ((FUN_0070b8f0_shell*)InterfaceManager_GetSingleton())->m_20--;
-                fnv_0070b8f0::BSAudio_UnPauseAnimationSounds((BSAudioManager*)BSAudio::GetSingleton());
+                fnv_0070b8f0::BSAudio_UnPauseAnimationSounds((BSAudioManager*)BSAudio::QInstance());
             }
         }
     }
@@ -12208,30 +12208,30 @@ void InterfaceManager_PlayMenuSound(int aeMenuSound)
     case -1:
         return;
     case 36:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIMenuMode, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIMenuMode, 0x121));
         break;
     case 4:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIMenuFocus, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIMenuFocus, 0x121));
         break;
     case 10:
     case 19:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIPopUpMessageGeneral, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIPopUpMessageGeneral, 0x121));
         break;
     case 3:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIMenuPrevNext, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIMenuPrevNext, 0x121));
         break;
     case 1:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIMenuOK, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIMenuOK, 0x121));
         break;
     case 8:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIPopUpQuestNew, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIPopUpQuestNew, 0x121));
         break;
     case 2:
     case 20:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUIMenuCancel, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUIMenuCancel, 0x121));
         break;
     case 21:
-        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::GetSingleton())->GetSoundHandleByEditorID(s_szUILevelUp, 0x121));
+        kSound.operator=(((InterfaceSoundAudioAccess*)BSAudio::QInstance())->GetSoundHandleByEditorID(s_szUILevelUp, 0x121));
         break;
     default:
         return;

@@ -1452,7 +1452,7 @@ void MagicProjectile::InitializeProjectile(int aiFlags, int aiOldFlags)
             reinterpret_cast<BSSoundHandle&>(sound).Release();
         if (GetNiNode())
         {
-            reinterpret_cast<BSSoundHandle&>(sound) = static_cast<MagicBoltAudio*>(BSAudio::GetSingleton())->GetSoundHandleByFormID(soundID, 0x102u);
+            reinterpret_cast<BSSoundHandle&>(sound) = static_cast<MagicBoltAudio*>(BSAudio::QInstance())->GetSoundHandleByFormID(soundID, 0x102u);
             NiPoint3 position = *reinterpret_cast<const NiPoint3*>(static_cast<const TESObjectREFR*>(this)->GetPos());
             reinterpret_cast<BSSoundHandle&>(sound).SetPosition(position.x, position.y, position.z);
             reinterpret_cast<BSSoundHandle&>(sound).SetObjectToFollow(reinterpret_cast<NiAVObject*>(static_cast<SceneNode*>(soundNode)));
@@ -2682,7 +2682,7 @@ void AEProjectile::Impact(AEPoint3 aContactPoint, int apTargetBody, AERefr* apCo
     if (GetAVEffect()->FUN_008ce390() && !abFizzle)
     {
         unsigned int auiFormId = GetAVEffect()->FUN_008ce390()->GetHavokWorldObjectCountInSceneGraph_0084e3a0();
-        BSSoundHandle kSound = static_cast<MagicBoltAudio*>(BSAudio::GetSingleton())->GetSoundHandleByFormID(auiFormId, 0x102u);
+        BSSoundHandle kSound = static_cast<MagicBoltAudio*>(BSAudio::QInstance())->GetSoundHandleByFormID(auiFormId, 0x102u);
         AEPoint3 kSoundLoc = GetPosition();
         kSound.SetPosition(kSoundLoc.x, kSoundLoc.y, kSoundLoc.z);
         kSound.Play(false);

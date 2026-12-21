@@ -30,6 +30,7 @@
 #include "../../include/NiExtraData.h"
 #include "../../include/NiObjectNET.h"
 #include "../../include/NiTimeController.h"
+#include "../../include/BSPlayerDistanceCheckController.h"
 #include "../../include/NiRTTI.h"
 #include "../../include/NiFixedString.h"
 #include "../../include/NiUpdateData.h"
@@ -237,23 +238,9 @@ class SceneObjectLookup
   public:
     static NiAVObject* GetObjectByName(NiAVObject*, const char*);
 };
-class GlobalObject_00a7b610
-{
-};
-extern GlobalObject_00a7b610 g_011dfeac;
+bool __fastcall IsDestroyed(TESForm*);
 const NiFixedString& BSXFlags_Tag();
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting35;
-// 0x3c bytes (TESObjectDOOR::Create3DModel pushes 0x3c before the constructor 0x008d15d0).
-class TESObjectDoorController : public NiTimeController
-{
-  public:
-    unsigned int unk34;
-    unsigned int unk38;
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
-    TESObjectDoorController();
-    void MagicShaderHitEffect_SetLifeTime(float);
-};
 extern "C" void* __cdecl _alloca(unsigned int);
 #pragma intrinsic(_alloca)
 class NiTexture;

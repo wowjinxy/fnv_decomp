@@ -532,7 +532,7 @@ void SurgeryMenu_Close()
     if (DAT_011dada4)
     {
         BSSoundHandle sound7;
-        sound7 = reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("UISurgeryExit", 0x121));
+        sound7 = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UISurgeryExit", 0x121));
         sound7.Play(false);
         pTile->SetInt(0x1772, 1);
         ((SurgeryMenuType*)DAT_011dada4)->FUN_00a1d910();
@@ -1097,19 +1097,19 @@ void PainMenu::SurgeryMenu_BurnFlesh()
         if (z < 60.0 && pain > 60.0)
         {
             BSSoundHandle painSound;
-            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_010776b8, 0x121));
+            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_010776b8, 0x121));
             painSound.Play(false);
         }
         else if (z < 85.0 && pain > 85.0)
         {
             BSSoundHandle painSound;
-            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_010776a8, 0x121));
+            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_010776a8, 0x121));
             painSound.Play(false);
         }
         else if (z < 100.0 && pain == 100.0)
         {
             BSSoundHandle painSound;
-            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01077698, 0x121));
+            painSound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName(DAT_01077698, 0x121));
             painSound.Play(false);
         }
     }

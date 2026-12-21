@@ -830,7 +830,7 @@ GameTile* __cdecl SlotMachineMenu_Create(char* casino, int wager, int mode, int 
         char message[260];
         _sprintf_s(message, 260, DAT_01070c58, DAT_011d2ac0.FUN_00403df0(), DAT_011dea3c->GetAntiCheatTimeRemaining());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (((Record*)DAT_011da9a8)->count >= ((Casino*)DAT_011da9ac)->TESCasino_GetData()->limit)
@@ -838,7 +838,7 @@ GameTile* __cdecl SlotMachineMenu_Create(char* casino, int wager, int mode, int 
         char message[260];
         _sprintf_s(message, 260, DAT_011d3abc.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (DAT_011dea3c->FUN_00575610(((Casino*)DAT_011da9ac)->TESCasino_GetChipType()) < DAT_011a082c)
@@ -846,7 +846,7 @@ GameTile* __cdecl SlotMachineMenu_Create(char* casino, int wager, int mode, int 
         char message[260];
         _sprintf_s(message, 260, DAT_011d2424.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (((Record*)DAT_011da9a8)->count < threshold && threshold != 0)
@@ -854,7 +854,7 @@ GameTile* __cdecl SlotMachineMenu_Create(char* casino, int wager, int mode, int 
         char message[260];
         _sprintf_s(message, 260, DAT_011d3594.FUN_00403df0());
         DispatchMessageToSink(message, 0, DAT_01049638, 0, DAT_010162c0, 0);
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (oldMenu)
@@ -871,7 +871,7 @@ GameTile* __cdecl SlotMachineMenu_Create(char* casino, int wager, int mode, int 
         }
         if (manager->FUN_00a011b0(0xfa7) == 6006.0 || manager->FUN_00a011b0(0xfa7) == 102.0)
             manager->Tile_Set(0xfad, FUN_00a01530(1));
-        BSAudio::GetSingleton()->GetSoundHandleByEditorID(DAT_01076600, 0x121).Play(false);
+        BSAudio::QInstance()->GetSoundHandleByEditorID(DAT_01076600, 0x121).Play(false);
         DAT_011da9a4->stat = DAT_011dea3c->stats.FUN_0066ef20(11);
         DAT_011da9a4->wager = DAT_011a082c;
         DAT_011da9a4->tilea0->Tile_Set_00a01350(DAT_011da99c, DAT_011d3804.FUN_00403df0(), true);

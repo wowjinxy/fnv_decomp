@@ -1250,23 +1250,23 @@ void LoadingMenu::_Create(TESForm* apLocation)
 
     LoadingMenu::UpdateLoadingMenuState();
 
-    if ((DAT_011a0294 || !apLocation) && BSAudio::GetSingleton()->IsPatrolling() &&
+    if ((DAT_011a0294 || !apLocation) && BSAudio::QInstance()->IsPatrolling() &&
         !*((SettingT_GameSettingCollection_*)&g_011ded5c)->String())
     {
-        if (!BSAudio::GetSingleton()->TESRegionData_GetPriority())
+        if (!BSAudio::QInstance()->TESRegionData_GetPriority())
         {
-            BSAudio::GetSingleton()->SetUseMultipleThreads(true);
+            BSAudio::QInstance()->SetUseMultipleThreads(true);
             this->SetFloatFlag(2, true);
         }
     }
-    else if (!DAT_011a0294 && BSAudio::GetSingleton()->IsPatrolling())
+    else if (!DAT_011a0294 && BSAudio::QInstance()->IsPatrolling())
     {
-        if (!BSAudio::GetSingleton()->TESRegionData_GetPriority())
+        if (!BSAudio::QInstance()->TESRegionData_GetPriority())
         {
-            BSAudio::GetSingleton()->SetUseMultipleThreads(true);
+            BSAudio::QInstance()->SetUseMultipleThreads(true);
             this->SetFloatFlag(2, true);
         }
-        BSAudio::GetSingleton()->MuteType(2, 1000, 6000);
+        BSAudio::QInstance()->MuteType(2, 1000, 6000);
     }
 
     *(unsigned int*)((char*)this + 0x5b4) = 0;
@@ -1597,7 +1597,7 @@ void LoadingMenu::Update_00789820()
 
     if (((Tile*)this->m_pTiles[11])->IsVisible())
         this->UpdateWheel();
-    BSAudio::GetSingleton()->Update(true);
+    BSAudio::QInstance()->Update(true);
     FalloutAudioMedia::Update();
 }
 
@@ -1961,7 +1961,7 @@ LoadingMenu::~LoadingMenu()
     ((fnv_007887a0::RendX*)fnv_007887a0::NiXenonRenderer_GetRenderer())->SetBackground(&m_kLoadingScreenColor);
     if (StartMenu_MainMenuIsActive() || (DAT_011a0294 && *((SettingT_GameSettingCollection_*)&g_011ded5c)->String()))
     {
-        if (((PatrolActorPackageData*)BSAudio::GetSingleton())->IsPatrolling())
+        if (((PatrolActorPackageData*)BSAudio::QInstance())->IsPatrolling())
             fnv_007887a0::FalloutAudioMedia::FadeOutMedia(4000, (MEDIATYPE)0);
     }
     if (fnv_007887a0::FalloutAudio_GetNewGameMusic())
@@ -1970,9 +1970,9 @@ LoadingMenu::~LoadingMenu()
         fnv_007887a0::FalloutAudio_SetMainMenuMusic(0);
         fnv_007887a0::FalloutAudioMedia::FadeOutMedia(4000, (MEDIATYPE)0);
     }
-    if (this->GetFloat(2) && BSAudio::GetSingleton()->TESRegionData_GetPriority())
-        BSAudio::GetSingleton()->SetUseMultipleThreads(false);
-    ((fnv_007887a0::S1740*)BSAudio::GetSingleton())->BSAudio_UnMute(1000);
+    if (this->GetFloat(2) && BSAudio::QInstance()->TESRegionData_GetPriority())
+        BSAudio::QInstance()->SetUseMultipleThreads(false);
+    ((fnv_007887a0::S1740*)BSAudio::QInstance())->BSAudio_UnMute(1000);
     DAT_011a0294 = false;
     fnv_007887a0::LoadingMenu_FlushLoadScreenList((char*)this);
     ((fnv_007887a0::SndX*)&m_kSecondDate)->Stop();

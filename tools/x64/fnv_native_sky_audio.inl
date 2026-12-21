@@ -1,7 +1,6 @@
 #include "fnv_native_weather_sound.h"
 
 extern Setting g_011ccb8c;
-BSAudio* BSAudio_QInstance();
 bool Interface_IsInMenuMode();
 bool FUN_00705ea0();
 
@@ -16,7 +15,7 @@ void Sky::ActivateWeatherSounds(TESWeather* weather)
         BSSoundHandle handle;
         if (*g_011ccb8c.Bool() || entry.type != 1) {
             const unsigned flags = entry.type == 3 ? 0x21u : 0x31u;
-            handle = BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0(entry.formID, flags);
+            handle = BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0(entry.formID, flags);
         }
         bool duplicate = false;
         for (auto* link = pSkySoundList; link && link->m_item; link = link->m_pkNext) {
@@ -43,7 +42,7 @@ void SkySound::SkySound_Play(float volume)
     if (Interface_IsInMenuMode() || FUN_00705ea0())
         return;
     if (!hSound.IsValid())
-        hSound = BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0(iSoundFormID, 0x20u);
+        hSound = BSAudio::QInstance()->GetSoundHandleByFormID_00ad73b0(iSoundFormID, 0x20u);
     if ((eType == 3 || SkySound_HandleCheckTime(1000)) && !hSound.IsPlaying())
         hSound.Play(eType != 3);
     if (std::abs(hSound.GetVolume() - volume) > 0.01f)

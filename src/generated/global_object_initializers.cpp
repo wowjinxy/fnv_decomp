@@ -3,6 +3,7 @@
 #include "../../include/ScreenCustomSplatter.h"
 #include "../../include/NiCamera.h"
 #include "../../include/NiBSBoneLODController.h"
+#include "../../include/BSPlayerDistanceCheckController.h"
 #include "../../include/NiRTTI.h"
 #include "../../include/NiNode.h"
 #include "../../include/NiTexture.h"
@@ -11849,7 +11850,8 @@ GlobalObject_00a7b610 g_011dfe40(g_011dfe40_arg0, g_011dfe40_arg1);
 GlobalObject_00a2e180 g_011dfeb4;
 // @fnv 0x00fa6250
 // pdb: `dynamic initializer for 'BSPlayerDistanceCheckController::ms_RTTI'' | BSPlayerDistanceCheckController.obj | debug, unique string literal, high
-GlobalObject_00a7b610 g_011dfeac(g_011dfeac_arg0, g_011dfeac_arg1);
+extern NiRTTI DAT_011f49e4;
+const NiRTTI BSPlayerDistanceCheckController::ms_RTTI("BSPlayerDistanceCheckController", &DAT_011f49e4);
 // @fnv 0x00fa6560
 GlobalObject_00a2e180 g_011dff4c;
 // @fnv 0x00fa6800

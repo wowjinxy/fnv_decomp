@@ -769,7 +769,7 @@ class SoundPlaybackManager
 // pdb: Main::OnIdle_UpdateAudio | Main.obj | debug, object-file gap fill, medium
 void FUN_0086f640_shell::TESMain_OnIdle_UpdateAudio()
 {
-    ::BSAudio::GetSingleton()->Update(true);
+    ::BSAudio::QInstance()->Update(true);
     FalloutRadio::Update(false);
     FalloutAudioMedia::Update();
     SoundPlaybackManager::UpdateRegionSounds();
@@ -5473,7 +5473,6 @@ int __cdecl NiXenonRenderer_GetD3DDevice(...);
 int __cdecl NiXenonRenderer_BeginOffScreenFrame(...);
 int __cdecl NiXenonRenderer_EndOffScreenFrame(...);
 int __cdecl Main_OnIdle(...);
-Receiver86* __cdecl BSAudio_QInstance();
 int __cdecl UnPauseSynchTimer(...);
 int __cdecl FalloutAudioMedia_MediaMenuUnPause(...);
 int __cdecl FUN_00832ad0(...);
@@ -5900,10 +5899,10 @@ int __stdcall WinMain_0086a850(unsigned int param_1, unsigned int param_2, unsig
                         if (paused1 != '\0')
                         {
                             paused1 = '\0';
-                            BSAudio_QInstance()->UnPauseSynchTimer();
+                            BSAudio::QInstance()->UnPauseSynchTimer();
                             FalloutAudioMedia_MediaMenuUnPause();
                             FUN_00832ad0(0);
-                            BSAudio_QInstance()->FUN_00ad7740(1);
+                            BSAudio::QInstance()->Update(true);
                             if (TESRenderer_GetFullScreen())
                             {
                                 activeRect5.left = 0;
@@ -5937,10 +5936,10 @@ int __stdcall WinMain_0086a850(unsigned int param_1, unsigned int param_2, unsig
                                     *_DAT_011dea0c = '\x01';
                                 }
                             }
-                            BSAudio_QInstance()->BSWin32Audio_Pause();
+                            BSAudio::QInstance()->PauseSynchTimer();
                             FalloutAudioMedia_MediaMenuPause();
                             FUN_00832ad0(0);
-                            BSAudio_QInstance()->FUN_00ad7740(1);
+                            BSAudio::QInstance()->Update(true);
                             ((Receiver86*)_DAT_011dea0c)->Main_QDrawWorldAccum()->BSShaderAccumulator_ClearSunQueries();
                             FUN_0049fef0()->BGSDecalManager_ClearPendingQueries();
                             Interface_GetVATSEffect()->VATSEffect_FreeOcclusionQueries();
@@ -6010,7 +6009,7 @@ int __stdcall WinMain_0086a850(unsigned int param_1, unsigned int param_2, unsig
                 FalloutRadio_Shutdown();
                 FUN_008304a0();
                 FalloutAudioMedia_Shutdown();
-                ((Manager86*)BSAudio_QInstance())->Stop();
+                ((Manager86*)BSAudio::QInstance())->Stop();
                 ProgramFlow();
                 DecalManager_Destroy_();
                 DecalCaster_ClearInstance();
@@ -9898,10 +9897,6 @@ struct FUN_004539a0_tes
     void TES_CleanupTemporaryParticleCache();
 };
 
-struct FUN_00ad8780_audio
-{
-    void FUN_00ad8780(int aiValue);
-};
 struct FUN_006c09f0_mgr
 {
     void NavMeshObstacleManager_ClearAllObstacles();
@@ -9914,7 +9909,6 @@ struct FUN_004614e0_dh
 {
     void UpdateAutoCalcNPCs();
 };
-FUN_00ad8780_audio* BSAudio_QInstance();
 void __cdecl FUN_008324e0(int aiValue);
 FUN_006c09f0_mgr* GetNavMeshObstacleManager();
 void GarbageCollector_ClearAll(int aiValue);
@@ -9949,7 +9943,7 @@ void FUN_008774a0_shell::Main_PerformGameReset(bool abCreateMainMenu)
     FUN_004f15a0(0);
     DAT_011dea3c->PlayerCharacter_StopHeartbeatSound();
     bool bSaveFlag = DAT_011ddf38->BGSSaveLoadGame_SetGlobalAllowChanges(false);
-    BSAudio_QInstance()->FUN_00ad8780(-1);
+    BSAudio::QInstance()->SetAudioState(static_cast<unsigned int>(-1));
     FUN_008324e0(0);
     if (DAT_011dea3c->FUN_008d6f30())
         DAT_011dea3c->FUN_008d6f30()->TESObjectCELL_RemoveReference(DAT_011dea3c);

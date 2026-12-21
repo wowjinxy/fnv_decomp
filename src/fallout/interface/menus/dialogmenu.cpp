@@ -458,7 +458,7 @@ Tile* LocalDialogMenu::DialogMenu_Create(MobileObjectView* apSpeaker, TESTopic* 
             DAT_011d9510->DialogMenu_LoadNextScreen(false);
         DAT_011d9510->SetMenuVisibility(false);
         BSAudio::EnableAudio();
-        reinterpret_cast<DialogMenuAudioCalls*>(BSAudio::GetSingleton())->EnableAudio();
+        reinterpret_cast<DialogMenuAudioCalls*>(BSAudio::QInstance())->EnableAudio();
         apSpeaker->SetAltered(true);
         DialogMenuInterfaceCalls::Interface_SetGunScopeVisible(false);
         return m_pFourthMenuObject;
@@ -659,7 +659,7 @@ void LocalDialogMenu::DialogMenu_Close()
         reinterpret_cast<Tile*>(reinterpret_cast<BSSimpleList<TESTopic*>*>(DAT_011d9510)->GetNext())->Set(0xFA3, 1);
         DAT_011d9510->LoadMenuData();
     }
-    reinterpret_cast<DialogMenuAudioCalls*>(BSAudio::GetSingleton())->DeactivateAudio();
+    reinterpret_cast<DialogMenuAudioCalls*>(BSAudio::QInstance())->DeactivateAudio();
     BSAudio::DeactivateAudio();
 }
 

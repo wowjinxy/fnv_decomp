@@ -417,7 +417,7 @@ void RouletteMenu::HandleRouletteInput(int aiID, Tile* apTarget)
             int selected2 = GetBetIndex();
             if (selected2 < 159 && RemoveBet(selected2))
             {
-                static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("GAMERouletteDecreaseBet", 0x121).Play(false);
+                static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("GAMERouletteDecreaseBet", 0x121).Play(false);
                 ((Tile*)DAT_011da878->m_pBetTile)->SetTraitFloat(DAT_011da86c, 1.0f);
                 ((Tile*)DAT_011da878->m_pBetTile)->Set(DAT_011da86c, unk3fec);
                 ((RouletteMenu*)DAT_011da878)->SetTileTextAlpha(6, 255.0f);
@@ -479,7 +479,7 @@ void RouletteMenu::HandleRouletteInput(int aiID, Tile* apTarget)
             if (unk3fe4 != 10)
                 SetBetChip();
             if (oldBet != unk3fe8)
-                static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("GAMERouletteValidBet", 0x121).Play(false);
+                static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("GAMERouletteValidBet", 0x121).Play(false);
             ((Tile*)DAT_011da878->m_pMaxBetTile)->SetTraitFloat(DAT_011da86c, 1.0f);
             ((Tile*)DAT_011da878->m_pMaxBetTile)->Set(DAT_011da86c, unk3fe8);
             break;
@@ -510,7 +510,7 @@ void RouletteMenu::HandleRouletteInput(int aiID, Tile* apTarget)
             if (unk3fe4 != 10)
                 SetBetChip();
             if (oldBet2 != unk3fe8)
-                static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID("GAMERouletteValidBet", 0x121).Play(false);
+                static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID("GAMERouletteValidBet", 0x121).Play(false);
             ((Tile*)DAT_011da878->m_pMaxBetTile)->SetTraitFloat(DAT_011da86c, 1.0f);
             ((Tile*)DAT_011da878->m_pMaxBetTile)->Set(DAT_011da86c, unk3fe8);
             break;
@@ -1403,7 +1403,7 @@ Tile* __cdecl RouletteMenu_Create(RoulettePlayerStandIn* casino, int bet, int ar
         BSsprintf(message, 260, DAT_01076274, g_011d2d24.String(), g_011d2274.String(),
                      DAT_011dea3c->GetAntiCheatTimeRemaining());
         QueueUIMessage(message, 0, DAT_01049638, 0, DAT_010162c0, false);
-        static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (DAT_011da87c->iAmount >= ((CasinoForRoulette*)DAT_011da880)->TESCasino_GetData()->limit)
@@ -1411,7 +1411,7 @@ Tile* __cdecl RouletteMenu_Create(RoulettePlayerStandIn* casino, int bet, int ar
         char message[260];
         BSsprintf(message, 260, g_011d3abc.String());
         QueueUIMessage(message, 0, DAT_01049638, 0, DAT_010162c0, false);
-        static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (DAT_011dea3c->FUN_00575610(((CasinoForRoulette*)DAT_011da880)->TESCasino_GetChipType()) < bet)
@@ -1419,7 +1419,7 @@ Tile* __cdecl RouletteMenu_Create(RoulettePlayerStandIn* casino, int bet, int ar
         char message[260];
         BSsprintf(message, 260, g_011d2424.String());
         QueueUIMessage(message, 0, DAT_01049638, 0, DAT_010162c0, false);
-        static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (DAT_011da87c->iAmount < exchange && exchange != 0)
@@ -1427,7 +1427,7 @@ Tile* __cdecl RouletteMenu_Create(RoulettePlayerStandIn* casino, int bet, int ar
         char message[260];
         BSsprintf(message, 260, g_011d3594.String());
         QueueUIMessage(message, 0, DAT_01049638, 0, DAT_010162c0, false);
-        static_cast<RouletteAudio*>(BSAudio::GetSingleton())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
+        static_cast<RouletteAudio*>(BSAudio::QInstance())->GetSoundHandleByEditorID(DAT_01025cc4, 0x121).Play(false);
         return 0;
     }
     if (oldMenu)

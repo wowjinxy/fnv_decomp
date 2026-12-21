@@ -139,7 +139,7 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
     }
     if (station->station.state > 1)
         station->station.state = 0;
-    station->station.nextUpdate = BSAudio::BSAudio_QInstance()->GetSynchTime() + 50;
+    station->station.nextUpdate = BSAudio::QInstance()->GetSynchTime() + 50;
     station->station.SetFlag80(true);
     station->station.FalloutRadio_StationState_SetContBroadcast(f);
     g_011dd5e8.FUN_004538c0();

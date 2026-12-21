@@ -2,9 +2,7 @@
 
 #include "../../../include/ActorTaskManager.h"
 #include "../../../include/BGSMusicType.h"
-#include "../../../include/FORenderedMenu.h"
 #include "../../../include/StartMenu.h"
-#include "../../../include/TESLandTexture.h"
 #include "falloutaudiomedia_decls.h"
 #include "../../../include/BSAudio.h"
 #include "../../../include/BSFile.h"
@@ -81,7 +79,7 @@ void FalloutAudioMedia::PlayMedia(BGSMusicType* musicType)
 void FalloutAudioMedia::FadeOutMedia(int aiFadeTime, MEDIATYPE aeType)
 {
     GetCurrentThreadId();
-    unsigned int currentTime = ((FORenderedMenu*)TESLandTexture::GetSoundSystem())->GetCurrentTimeMilliseconds();
+    unsigned int currentTime = BSAudio::QInstance()->GetSynchTime();
     if (DAT_011dd314 == aeType || aeType == 0)
     {
         if ((DAT_011dd310 & 8) == 0)
@@ -216,11 +214,11 @@ float __cdecl ComputeAttenuatedVolume(int aeMediaType, float attenuation)
     }
     else if (aeMediaType == 7)
     {
-        vol = ((BSAudio*)TESLandTexture::GetSoundSystem())->GetMusicVolume();
+        vol = BSAudio::QInstance()->GetMusicVolume();
     }
     else
     {
-        vol = ((BSAudio*)TESLandTexture::GetSoundSystem())->GetMusicVolume_00ad7ab0();
+        vol = BSAudio::QInstance()->GetMusicVolume_00ad7ab0();
     }
 
     fVolumeDb = (float)(log_0082ffd0(vol) * DAT_01073490 + attenuation * g_d100);
@@ -230,7 +228,7 @@ float __cdecl ComputeAttenuatedVolume(int aeMediaType, float attenuation)
         fVolumeDb = 0.0f;
 
     vol = pow_004dd130(10.0f, (float)(fVolumeDb / DAT_01073490));
-    vol = ((BSAudio*)TESLandTexture::GetSoundSystem())->GetMasterVolume() * vol;
+    vol = BSAudio::QInstance()->GetMasterVolume() * vol;
 
     if (vol < DAT_01032980)
         vol = g_011c5aa8_arg1;
@@ -315,7 +313,7 @@ void __cdecl StartFade(int aiFadeTime, int aeType)
 {
     GetCurrentThreadId();
     unsigned int ticks =
-        reinterpret_cast<FORenderedMenu*>(TESLandTexture::GetSoundSystem())->GetCurrentTimeMilliseconds();
+        BSAudio::QInstance()->GetSynchTime();
     if ((DAT_011dd314 == aeType || aeType == 0) && !(DAT_011dd310 & 8))
     {
         DAT_011dd310 |= 0x18;
@@ -563,12 +561,6 @@ void* FUN_0082f950_shell::ScalarDeletingDestructor(unsigned int flags)
 
 extern "C" __declspec(dllimport) int __stdcall SetEvent(void*);
 extern void* DAT_011dd3b0;
-class AudioClock
-{
-  public:
-    unsigned int GetSynchTime();
-};
-AudioClock* BSAudio_QInstance();
 class WorldSpace
 {
   public:
@@ -781,7 +773,7 @@ void FalloutAudioMedia_Update()
         time = DAT_011dd348;
     else
         time = DAT_011dd314;
-    unsigned int mediaType = BSAudio_QInstance()->GetSynchTime();
+    unsigned int mediaType = BSAudio::QInstance()->GetSynchTime();
     bool combat =
         BGSSaveLoadGlobalDataWorldlocationPtr ? BGSSaveLoadGlobalDataWorldlocationPtr->UpdateCombatMusic() : false;
     if (Menu_IsMenuVisible(1007))
@@ -906,7 +898,6 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
                             bool abForce, float afAttenuation, unsigned int auiSynchTime)
 {
     char const* pRealFilename;
-    EmptyType* pTask;
 
     GetCurrentThreadId();
 
@@ -948,8 +939,7 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         }
     }
 
-    pTask = reinterpret_cast<EmptyType*>(
-        reinterpret_cast<FORenderedMenu*>(TESLandTexture::GetSoundSystem())->GetCurrentTimeMilliseconds());
+    const auto now = BSAudio::QInstance()->GetSynchTime();
 
     if (DAT_011dd36c == 0)
     {
@@ -964,7 +954,7 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         DAT_011dd314 = static_cast<unsigned long>(aeMediaType);
         DAT_011dd318 = static_cast<int>(auiSynchTime);
         DAT_011dd328 = auiFadeTime;
-        DAT_011dd32c = reinterpret_cast<unsigned int>(pTask) + DAT_011dd328;
+        DAT_011dd32c = now + DAT_011dd328;
         DAT_011dd330 = 0;
         DAT_011dd334 = DAT_011a163c;
         g_011dd3c4.value = DAT_011a163c;
@@ -991,7 +981,7 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
         DAT_011dd348 = static_cast<unsigned long>(aeMediaType);
         DAT_011dd34c = static_cast<int>(auiSynchTime);
         DAT_011dd35c = auiFadeTime;
-        DAT_011dd360 = reinterpret_cast<unsigned int>(pTask) + DAT_011dd35c;
+        DAT_011dd360 = now + DAT_011dd35c;
         DAT_011dd364 = 0;
         DAT_011dd368 = DAT_011a163c;
         g_011dd3c4.value = DAT_011a163c;

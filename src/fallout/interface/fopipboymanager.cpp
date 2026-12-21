@@ -516,7 +516,7 @@ void PipboyKnobMethods::FOPipboyManager_MoveKnob(Knobs aiKnob, float afAmount, f
     if (abPlaySound && aiKnob == 0)
     {
         BSSoundHandle soundHandle;
-        soundHandle = ((PipboyAudioMethods*)BSAudio::GetSingleton())->GetSoundHandleByEditorID("UIPipBoyScroll", 0x121);
+        soundHandle = ((PipboyAudioMethods*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyScroll", 0x121);
         soundHandle.Play(false);
     }
     fKnobTargets[aiKnob] += afAmount;

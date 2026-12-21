@@ -157,7 +157,7 @@ void Flt::LevelUpPlayer()
 {
     if (!*(unsigned char*)(unsigned int)(*this))
         return;
-    BSAudio::GetSingleton()->FUN_00ad7fa0("UILevelUp", 0x121);
+    BSAudio::QInstance()->FUN_00ad7fa0("UILevelUp", 0x121);
     ((TESActorBaseData*)((char*)g_thePlayer->Actor::GetActorBase() + 0x30))->SetLevel(g_thePlayer->Actor::GetLevel() + 1);
     Interface_CreateLevelUpMenu();
 }

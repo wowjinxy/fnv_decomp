@@ -171,20 +171,20 @@ NiNode* TESCreature::Create3DModel(TESObjectREFR* apRef)
 NiNode* TESObjectDOOR::Create3DModel(TESObjectREFR* apRequester)
 {
     NiNode* node = TESBoundObject::Clone3DAlt(apRequester);
-    if (((TESChallenge*)this)->GetFormTwo() && !BSAudio::GetSingleton()->TESRegionData_GetPriority())
-        BSAudio::GetSingleton()->Precache(((TESSound*)((TESChallenge*)this)->GetFormTwo())->TESSound_GetFilename(), 0x121,
+    if (((TESChallenge*)this)->GetFormTwo() && !BSAudio::QInstance()->TESRegionData_GetPriority())
+        BSAudio::QInstance()->Precache(((TESSound*)((TESChallenge*)this)->GetFormTwo())->TESSound_GetFilename(), 0x121,
                                           ((TESChallenge*)this)->GetFormTwo());
     if (node)
     {
-        NiTimeController* controller = node->GetController((const NiRTTI*)&g_011dfeac);
-        if (IsAutomaticDoor() && (!apRequester || !apRequester->FUN_00477ba0()))
+        NiTimeController* controller = node->GetController(&BSPlayerDistanceCheckController::ms_RTTI);
+        if (IsAutomaticDoor() && (!apRequester || !IsDestroyed(apRequester)))
         {
             if (!controller)
             {
-                TESObjectDoorController* doorController = new TESObjectDoorController;
-                doorController->MagicShaderHitEffect_SetLifeTime(
-                    ((SettingT_GameSettingCollection_*)&originalRuntimeFloatSetting35)->Float()->f);
-                ((BGSAcousticSpace*)doorController)->SetNoonSound((TESSound*)&TESObjectDOOR::UpdateDoorNode);
+                BSPlayerDistanceCheckController* doorController = new BSPlayerDistanceCheckController;
+                doorController->fCheckDistance =
+                    ((SettingT_GameSettingCollection_*)&originalRuntimeFloatSetting35)->Float()->f;
+                doorController->pfnCallback = &TESObjectDOOR::UpdateDoorNode;
                 doorController->SetTarget(node);
             }
             NiExtraData* extra = node->GetExtraData(BSXFlags_Tag());

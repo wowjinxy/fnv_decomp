@@ -140,7 +140,8 @@ def port_sky_unit(source):
     source = source.replace('curTick > FUN_0042f5a0(0x80000000, last)', 'curTick > last')
     source = replace_block(source, 'class SkySound\n{', 'struct FogVector\n{')
     source = replace_block(source, 'struct FUN_0063e0d0_shell', 'class Texture139;')
-    source = replace_block(source, 'extern unsigned char DAT_011ccb74;\n\nBSAudio*', 'struct SkyInterpolationData')
+    source = replace_block(source, 'extern Setting g_011ccb8c;\nextern unsigned char DAT_011ccb74;',
+                           'struct SkyInterpolationData', 'extern Setting g_011ccb8c;\n')
     # The matching SL and NodeList shells describe the same BSSimpleList.
     # Use the native head and links, retaining the game's weather blend math.
     source = replace_block(source, 'namespace fnv_0063d5e0 {', '// @fnv 0x0063d5e0',

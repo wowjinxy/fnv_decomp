@@ -606,7 +606,7 @@ bool SPECIALBookMenu::TurnPage(bool bForward)
             pageIndex++;
             turned = true;
             BSSoundHandle sound;
-            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialPageTurn", 0x121));
+            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialPageTurn", 0x121));
             sound.Play(false);
         }
         else
@@ -622,7 +622,7 @@ bool SPECIALBookMenu::TurnPage(bool bForward)
             pageIndex--;
             turned = true;
             BSSoundHandle sound;
-            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialPageTurn", 0x121));
+            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialPageTurn", 0x121));
             sound.Play(false);
         }
         else
@@ -1240,7 +1240,7 @@ void SPECIALBookMenu::HandleKey(unsigned int aiID, int apTarget)
         if (SPECIALBookMenu_GetTotalPointsUsed() == limit)
             SPECIALBookMenu_Close();
         else
-            reinterpret_cast<BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("UIActivateNothing", 0x121)).Play(false);
+            reinterpret_cast<BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("UIActivateNothing", 0x121)).Play(false);
         break;
     case 0:
     case 1:
@@ -1289,7 +1289,7 @@ void SPECIALBookMenu::HandleKey(unsigned int aiID, int apTarget)
         if (oldValue9 != newValue)
         {
             BSSoundHandle sound;
-            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialNumber", 0x121));
+            sound = reinterpret_cast<const BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialNumber", 0x121));
             sound.Play(false);
         }
         RefreshPage();
@@ -1332,7 +1332,7 @@ void SPECIALBookMenu::HandleKey(unsigned int aiID, int apTarget)
         if (pageIndex == 8 && selectedStat > 1)
         {
             selectedStat--;
-            reinterpret_cast<BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialFocus", 0x121)).Play(false);
+            reinterpret_cast<BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialFocus", 0x121)).Play(false);
         }
         RefreshPage();
         break;
@@ -1340,7 +1340,7 @@ void SPECIALBookMenu::HandleKey(unsigned int aiID, int apTarget)
         if (pageIndex == 8 && selectedStat < 7)
         {
             selectedStat++;
-            reinterpret_cast<BSSoundHandle&>(BSAudio::GetSingleton()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialFocus", 0x121)).Play(false);
+            reinterpret_cast<BSSoundHandle&>(BSAudio::QInstance()->BSAudio_GetSoundHandleByEditorName("OBJBookSpecialFocus", 0x121)).Play(false);
         }
         RefreshPage();
         break;

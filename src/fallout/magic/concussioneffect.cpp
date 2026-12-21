@@ -74,7 +74,7 @@ void ConcussionEffect::CheckApplyConcussion(Actor* apTarget)
                 {
                     ImageSpaceModifierInstanceForm::Trigger(TESImageSpaceModifier::GetConcussionModifier(),
                                                             DAT_011cf834.Float()->f, 0);
-                    BSAudio::GetSingleton()->GetSoundHandleByEditorID(kConcussionFXCrippleHead, 0x101).Play(false);
+                    BSAudio::QInstance()->GetSoundHandleByEditorID(kConcussionFXCrippleHead, 0x101).Play(false);
                 }
                 apTarget->GetProcess()->StartIdleAnimation(apTarget, 0, static_cast<ANIM_IDLE_PLAY_TYPE>(2), true, false, true);
                 DAT_011dbe50 = false;

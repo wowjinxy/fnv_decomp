@@ -339,7 +339,6 @@ struct BlackJackChipsX
 };
 struct Property90;
 extern NiPointer<NiNode> DAT_011d90bc;
-extern int DAT_011f36ac;
 struct Loader90
 {
     NiNode* ModelLoader_LoadFile(const char*, int, int, int, int, int);
@@ -1284,7 +1283,6 @@ struct Node129
     void FUN_00726c60(FUN_00733f50* const&);
     void FUN_005ae3d0(FUN_00733f50* const&);
 };
-BSAudio* BSAudio_QInstance();
 struct Name129
 {
     const char* TESModel_GetModel();
@@ -1746,7 +1744,6 @@ struct InterfaceUpdate
 {
     Tile* FUN_0045cd60();
 };
-BSAudio* __cdecl BSAudio_QInstance();
 // BSAudio's shared declaration still returns the old handle type. Both return
 // layouts use the same ABI; select the real handle's lifetime and methods here.
 typedef BSSoundHandle (BSAudio::*EditorSoundHandleFunction)(const char*, unsigned int);
@@ -1969,7 +1966,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
             {
                 NiUpdateData reset(0.0f, true, false);
                 static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->Update(reset);
-                (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
                 sounded = true;
                 FUN_0096a2d0* p = player;
                 FUN_0096a2d0* dealerNode = dealer;
@@ -1993,7 +1990,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
                 if (sounded && DAT_011d90e0 < playerSeq[1]->GetEndKeyTime_00508100())
                 {
                     sounded = false;
-                    (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
                 }
                 NiUpdateData du(DAT_011d90e0 - half, true, false);
                 static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->GetAt(3)->Update(du);
@@ -2003,7 +2000,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
                 if (!sounded && DAT_011d90e0 < playerSeq[1]->GetEndKeyTime_00508100() + half)
                 {
                     sounded = true;
-                    (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
                 }
                 NiUpdateData pu2(DAT_011d90e0 - playerSeq[previous]->GetEndKeyTime_00508100(), true, false);
                 static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->GetAt(1)->Update(pu2);
@@ -2013,7 +2010,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
                 if (sounded)
                 {
                     sounded = false;
-                    (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
+                    (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
                 }
                 NiUpdateData du2(DAT_011d90e0 - (playerSeq[1]->GetEndKeyTime_00508100() + half), true, false);
                 static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->GetAt(3)->Update(du2);
@@ -2102,7 +2099,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->GetAt(0)->Update(scene);
         if (DAT_011d90e0 == 0.0)
         {
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d74, 0x121).Play(false);
             FUN_0096a2d0* curr = 0;
             BJCard* last = 0;
             int drawn = 0;
@@ -2212,7 +2209,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
                 message->FUN_00700320(0xfa3, 0);
             if (DAT_011d90e0 == 0.0 && !sounded)
             {
-                (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d40, 0x121).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d40, 0x121).Play(false);
                 NiUpdateData reset(0.0f, true, false);
                 static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->Update(reset);
                 tableAnim->FUN_0047aab0(tableStart, 0, 0, 1.0f, 0.0f, 0);
@@ -2241,7 +2238,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
                 tableAnim->FUN_0047b220(tableStart, 0.0f);
                 tableAnim->FUN_0047aab0(tableEnd, 0, 0, 1.0f, 0.0f, 0);
                 dealerAnim->FUN_0047aab0(dealerSeq[0], 0, 0, 1.0f, 0.0f, 0);
-                (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d20, 0x121).Play(false);
+                (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d20, 0x121).Play(false);
                 sounded = true;
                 soundTime = DAT_011d90e0;
                 NiUpdateData tableUpdate2(0.0f, true, false);
@@ -2301,7 +2298,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
             SetFlag(0x400, true);
             SetFlag(0x800, true);
             BlackJackMenu_ClearDeckHighlight();
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
             dealerAnim->FUN_0047aab0(revealSeq, 0, 0, 1.0f, 0.0f, 0);
         }
         if (DAT_011d90e0 < revealSeq->GetEndKeyTime_00508100())
@@ -2331,7 +2328,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
         static_cast<NiNode*>(*reinterpret_cast<NiPointer<NiNode>*>(&g_011d9098))->GetAt(0)->Update(su);
         if (DAT_011d90e0 == 0.0)
         {
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070d5c, 0x121).Play(false);
             BlackJackMenu_ClearDeckHighlight();
             FUN_0096a2d0* curr = dealer;
             BJCard* last = 0;
@@ -2498,7 +2495,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
             else
                 BSsprintf(buf, 260, DAT_01070d0c, DAT_011d2ff4.FUN_00403df0(), payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070cf8, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070cf8, 0x121).Play(false);
             ((BlackjackUpdate*)DAT_011d9050)->message->SetTraitFloat(0xfc4, 1.0f);
             ((BlackjackUpdate*)DAT_011d9050)->message->Tile_Set_00a01350(0xfc4, buf, true);
             ((BlackjackUpdate*)DAT_011d9050)->message->FUN_00700320(0xfa3, 1);
@@ -2511,7 +2508,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
             else
                 BSsprintf(buf, 260, DAT_01070d0c, DAT_011d3474.FUN_00403df0(), -payout, DAT_011d5050.FUN_00403df0(),
                              DAT_011d3114.FUN_00403df0());
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070ce4, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01070ce4, 0x121).Play(false);
             ((BlackjackUpdate*)DAT_011d9050)->message->SetTraitFloat(0xfc4, 1.0f);
             ((BlackjackUpdate*)DAT_011d9050)->message->Tile_Set_00a01350(0xfc4, buf, true);
             ((BlackjackUpdate*)DAT_011d9050)->message->FUN_00700320(0xfa3, 1);
@@ -2563,7 +2560,7 @@ void BlackjackUpdate::BlackJackMenu_DoIdle()
             char warning[260];
             BSsprintf(warning, 260, DAT_011d2424.FUN_00403df0());
             DispatchMessageToSink(warning, 0, DAT_01049638, 0, DAT_010162c0, 0);
-            (BSAudio_QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01025cc4, 0x121).Play(false);
+            (BSAudio::QInstance()->*reinterpret_cast<EditorSoundHandleFunction>(&BSAudio::BSAudio_GetSoundHandleByEditorName))(DAT_01025cc4, 0x121).Play(false);
             BlackJackMenu_Close();
         }
         break;

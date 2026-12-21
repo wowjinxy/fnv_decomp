@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E383
+## Win32 checkpoint: E384
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 115,467 | **10,712** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 115,420 | **10,759** |
 | Full-game duplicate names | 617 | 582 | **35** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,129 | **365** |
-| Separate modular check, with the expanded provider set (rechecked E383) | 8,057 | 4,061 | **3,996** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,127 | **367** |
+| Separate modular check, with the expanded provider set (rechecked E384) | 8,057 | 4,061 | **3,996** |
 
-Compared with E382 (160a8ecf), the strict link cleared 84 unresolved names and 0 duplicates. The six-level trace cleared 0 startup names. No new errors in any set. The modular count is a separate check.
+Compared with E383 (92ecaed7), the strict link cleared 47 unresolved names and 0 duplicates. The six-level trace cleared 2 startup names. No new errors in any set. The modular count is a separate check.
 
-Against the E280 recovery build, 2,187 unresolved names, 15 duplicates and 52 startup names disappeared with no additions. Against the later integrated int280 build, the reductions are 2,170, 12 and 79 respectively, also without additions. These comparisons overlap and must not be added.
+Against the E280 recovery build, 2,234 unresolved names, 15 duplicates and 54 startup names disappeared with no additions. Against the later integrated int280 build, the reductions are 2,217, 12 and 81 respectively, also without additions. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E384: int384bs rebuilt the eight Bethesda libraries. All 255 subsets retained their missing-name sets and remained duplicate-free. int384v independently linked the 82 Gamebryo components (0/0); the 90- and 93-input checks remained at 4,267/4,061 missing with zero duplicates and stable input hashes throughout the probe.
 
 E383: int383v linked all 82 Gamebryo base components independently. With Bethesda and then IO/HK/Scene, the 90/93 probes matched int382v at 4,267/4,061 missing. No duplicate definitions or symbol changes, all 93 input hashes stable. Reused the E381 Bethesda archives. This batch affects Fallout callers; no fresh 255-subset run.
 
@@ -439,6 +441,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E384: Restored BSAudio::QInstance (00453a70, slot 011f6d98), preserving all 341 identified direct calls across the rebuilt objects. The PC getter returns the pointer even when null, separately from the audio manager. Separated the media timer from menu scene-node access and routed seven Caravan calls through the shared controller lookup. Replaced the abstract automatic-door construction with the PC distance controller, clone, RTTI and door callback. Verified the 0x3c layout, player position slot +0x1f4, world translation +0x8c, process slot +0x610 and activation field +0x688. Confirmed that the Win32 layout checks survive source generation. test_audio_instance.py and test_door_controller.py passed /Od and /O2, including threshold equality and wrong targets. These are isolated tests, not playback or gameplay. Strict link cleared 47 names (111 mentions) and two startup names without additions or duplicate changes. The Windows audio constructor and remaining game dependencies are separate.
 - E383: Moved attacker/target reads onto CombatProcedure and compared all 112 calls in 57 PC routines (68 attacker, 44 target). The 009cfd70 melee projection reads the target four times before the attacker, not the reverse. Restored squared distance, horizontal heading, inclusive comparison, and negative-only facing-distance cache refresh at +0x5c. All seven verified facing-distance callers in melee, magic and combat utilities use the compiled bool signature. Rebuilt 17 entries from 16 sources, including both activate-object entries, and verified four function remaps and 30 new COFF mappings. Both getter bodies match the PC with relocated calls normalized. Win32 test_combat_melee.py and test_tile_lookup.run passed /Od and /O2: null/stopped target, approach/retreat/equality, height, cached versus refreshed values and distinct controller roles. The isolated test uses actor and distance inputs, not gameplay. The strict link cleared 84 missing names (88 mentions), none added, no duplicate or startup changes. Actor movement flags and avoidance dependencies remain.
 - E382: Shared CombatController group (+0x80), state (+0x9c), attacker (+0xbc) and target (+0xc0) reads across combat procedures and AI. All four getter bodies match the 20-byte PC functions. Cleared all four remaining search aliases at 0097ef30 by reading the group count, not controller +0xd0. World-state update retains one group across strategy and search without a generator rewrite. Restored melee restrictions and three 009890e0 last-detection callers, including the grenade path with arguments on the query, not the getter. All 24 files compiled with generated layout checks active. Verified two function remaps and 46 new symbol mappings in COFF. Matched 175 direct calls (including existing timer calls) to PC routines. Win32 test_tile_lookup.run passed /Od and /O2 for distinct controller pointers, missing targets, null space, exact 16-byte success and unchanged outputs on failure, plus existing combat and scene tests. Cleared 85 unresolved names (91 mentions), none added, duplicates and six-level trace unchanged. Not a gameplay test.
 - E381: Restored Actor::UpdateCombatData (008c1470) for the update and save-load paths, the controller package filter and player override, and group search and array fills. Targets start at +0x08, members at +0x18. Copy the actor pointers, shrink at quarter capacity, retain existing arrays without a controller or group, and release them on combat exit. All 4 game files compiled with Win32 checks. Verified 5 function remaps, 1 EH handler and 14 symbols in COFF, 18 direct calls against the PC code and virtual slots +0x428 and +0x22c. Win32 test_tile_lookup.run passed /Od and /O2 with slot fixtures, cache reuse, shrink and clear, duplicate target IDs, combat cover, the game allocator and scene cleanup. The strict link removed 19 names (23 mentions); no duplicate or six-level startup changes. The game is not yet runnable.
@@ -1501,6 +1504,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int381s/strict-x86 (4 rebuilt) | 115,636 | 582 | 1,129 | Strict -19/+0 names, -0/+0 duplicates and -0/+0 startup. Net vs E280 recovery -2,018/-15/-52. LNK1120 remains. |
 | int382s/strict-x86 (24 rebuilt) | 115,551 | 582 | 1,129 | Strict -85/+0 names, -0/+0 duplicates and -0/+0 startup. Net vs E280 recovery -2,103/-15/-52. LNK1120 remains. |
 | int383s/strict-x86 (17 rebuilt) | 115,467 | 582 | 1,129 | Strict -84/+0 names, -0/+0 duplicates and -0/+0 startup. Net vs E280 recovery -2,187/-15/-52. LNK1120 remains. |
+| int384t/strict-x86 (75 entries; six rebuilt twice) | 115,420 | 582 | 1,127 | Strict -47/+0 names, -0/+0 duplicates and -2/+0 startup. Net vs E280 recovery -2,234/-15/-54. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1621,7 +1625,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify the audio singleton at 00453a70: compare the PC audio instance at 011f6d98 and callable signatures. Then trace actor movement mode at 008846e0, manager +0x14 and the 22 movement modes at 011a5650 before repairing CombatProcedureMove::UpdateOutput (009d82e0). Verify reference ownership and argument ordering at each call.
+- Next: Measure the two data proposals separately and together on the strict baseline; distinguish consolidated spellings from resolved storage. Then trace actor movement at 008846e0, manager +0x14 and the 22 modes at 011a5650 before repairing CombatProcedureMove::UpdateOutput (009d82e0).
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

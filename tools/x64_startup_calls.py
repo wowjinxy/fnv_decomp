@@ -139,9 +139,6 @@ def native_startup_calls(prefix, body, suffix):
     for name in ('FUN_00404eb0', 'FUN_00404f70', 'FUN_00404ee0'):
         prefix = replace_variadic(prefix, name, '')
 
-    prefix = prefix.replace('Receiver86* __cdecl BSAudio_QInstance();', 'BSAudio* BSAudio_QInstance();')
-    body = body.replace('BSAudio_QInstance()->FUN_00ad7740(1);', 'BSAudio_QInstance()->Update(true);')
-    body = body.replace('BSAudio_QInstance()->BSWin32Audio_Pause();', 'BSAudio_QInstance()->PauseSynchTimer();')
 
     prefix = prefix.replace('void MessageHandler_SetProgramFlowFileName(const char*);',
                             'namespace fnv_00c3bbe0 { void MessageHandler_SetProgramFlowFileName(const char*); }')
@@ -280,9 +277,6 @@ void ResetGame(void* main, bool createMenu)
 }
 }
 '''
-    # Other Main variants use a private view of the same audio singleton.
-    suffix = suffix.replace('FUN_00ad8780_audio* BSAudio_QInstance();', '')
-    suffix = suffix.replace('BSAudio_QInstance()->FUN_00ad8780(-1);', 'BSAudio_QInstance()->SetAudioState(static_cast<unsigned int>(-1));')
     return prefix, body, suffix
 
 
@@ -687,7 +681,7 @@ void CopyStringToBuffer(char* output, unsigned int size, const char* text)
             '    SynchTimer.iFlags |= 1u;\n}', source, count=1)
     if path == 'include/BSAudio.h':
         source = source.replace('virtual void vfn_04(unsigned int);', 'virtual void vfn_04(void* window);')
-        return source.replace('    void UnPauseSynchTimer();', '    void PauseSynchTimer();\n    void UnPauseSynchTimer();')
+        return source
     if path == 'src/bsaudio/bsaudio.cpp':
         return re.sub(r'void BSAudio::UnPauseSynchTimer\(\)\n\{(?:[^{}]|\{[^{}]*\})+\n\}',
                       'void BSAudio::UnPauseSynchTimer()\n{\n'
