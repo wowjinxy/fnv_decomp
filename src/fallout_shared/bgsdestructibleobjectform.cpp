@@ -1,6 +1,7 @@
 // fallout_shared/bgsdestructibleobjectform.cpp: BGSDestructibleObjectForm, TESObjectREFR, ActorValueOwner, TargetLocation (35 functions)
 
 #include "../../include/Actor.h"
+#include "../../include/bhkWorldActivate.h"
 #include "../../include/ActorValueOwner.h"
 #include "../../include/BGSCameraPath.h"
 #include "../../include/BGSDebris.h"
@@ -1532,7 +1533,6 @@ struct ManagerView
 extern SaveLoadView* DAT_011ddf38;
 extern WorldView* DAT_011dea10;
 extern ManagerView* DAT_011f1958;
-void __cdecl bhkWorld_Activate(SceneObjectView*, bool, bool, int);
 void __cdecl BGSDestructibleObjectForm_UpdateDamageStageNodes(NiAVObject*, int);
 
 // @fnv 0x00477d10
@@ -1567,7 +1567,7 @@ void __cdecl BGSDestructibleObjectForm_ClearDestruction(TESObjectREFR* apRef)
                 BSFadeNode_Dummy* node = fade ? fade->AsFadeNode() : 0;
                 if (node)
                     BSFadeNode_TurnFadeNodeOn(node);
-                bhkWorld_Activate(object, true, true, 0);
+                bhkWorld_Activate(reinterpret_cast<::NiAVObject*>(object), true, true, false);
             }
         }
     }

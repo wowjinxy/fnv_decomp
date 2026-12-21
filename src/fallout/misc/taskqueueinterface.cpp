@@ -1,4 +1,5 @@
 #include "../../../include/BoolSettings.h"
+#include "../../../include/bhkWorldActivate.h"
 #include "../../../include/SettingT.h"
 #include "../../../include/BSPackedTask.h"
 #include "../../../include/InterfaceManager.h"
@@ -106,7 +107,6 @@ void Script_DamageObjectBase(TESObjectREFR*, float);                 // @ref 0x0
 void TESObjectCELL_UpdateParticlesOnly(NiAVObject*);                       // @ref 0x005526f0 UpdateSceneGraph
 void UpdateControllersRecursive(NiAVObject*);             // @ref 0x00552790 UpdateControllersRecursive
 void Actor_RemovePickedUpObjectFromWorld(TESObjectREFR*, bool);                  // @ref 0x00892460 FUN_00892460
-void bhkWorld_Activate(NiAVObject*, bool, bool, int);          // @ref 0x00c6a270 FUN_00c6a270
 void _bhkWorld_AdjustForceAddCount(NiAVObject*, bool, bool, bool);         // @ref 0x00c69fc0 FUN_00c69fc0
 void* GetObjectFromNode(NiAVObject*, bool, int);  // @ref 0x00c69ee0 GetObjectFromNode
 void* hkVector4_getZero();  // @ref 0x00458b20 FUN_00458b20
@@ -784,7 +784,7 @@ void TaskQueueInterface::TaskUnpackFunc(const BSPackedTask& arTask)
         NiAVObject* pObject = static_cast<NiAVObject*>(arTask.m_akPackedTaskVariantData[1].pData);
         if (pObject)
         {
-            bhkWorld_Activate(pObject, true, true, 0);
+            bhkWorld_Activate(pObject, true, true, false);
             GetObjectFromNode(pObject, true, 0);
             pObject->NiRefObject_DecRefCount();
         }

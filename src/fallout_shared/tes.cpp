@@ -1473,7 +1473,7 @@ struct CellStand
     int GetCellStandValue();
 };
 extern TESDataHandler* g_dataHandler;
-extern GlobalObject_0045cfe0 g_011c63cc;
+extern Setting g_011c63cc; // uGridsToLoad:General
 
 struct ExteriorBufferPromoter : TES
 {
@@ -3948,50 +3948,25 @@ bool FUN_0045cb90_cls::TESObjectLAND_HasVertices()
     return (m_28 != 0 && m_28->m_04 != 0) ? true : false;
 }
 
-class B45CDA0Cell
-{
-  public:
-    void ActivateAllSubmergedReferencesIslands();
-};
-
-struct B45CDA0GridCell
-{
-    B45CDA0Cell* m_pkCell;
-};
-
-class LandscapeCellGrid : GridCellArray
-{
-  public:
-    B45CDA0GridCell* Get(unsigned int aiX, unsigned int aiY);
-};
-
-struct LandscapeReset : TES
-{
-    void TES_ActivateAllSubmergedReferencesIslands();
-};
-
 // Calls FUN_00558c90 on the interior cell if set, otherwise on every non-null cell in the grid cell array.
 // @fnv 0x0045cda0
 // src: XBOX_PDB 0x0045cda0
 // pdb: TES::ActivateAllSubmergedReferencesIslands | TES.obj | retail, upstream name already matches, high
 // pdb locals: x, y, pobjcell, pgridcell
-void LandscapeReset::TES_ActivateAllSubmergedReferencesIslands()
+void TES::TES_ActivateAllSubmergedReferencesIslands()
 {
-    if ((*(B45CDA0Cell**)((char*)this + 0x34)))
+    if (pInteriorCell)
     {
-        (*(B45CDA0Cell**)((char*)this + 0x34))->ActivateAllSubmergedReferencesIslands();
+        pInteriorCell->ActivateAllSubmergedReferencesIslands();
+        return;
     }
-    else
+    for (unsigned int x = 0; x < g_011c63cc.GetUInt(); ++x)
     {
-        for (unsigned int uiX = 0; uiX < (unsigned int)*g_011c63cc.Int(); uiX++)
+        for (unsigned int y = 0; y < g_011c63cc.GetUInt(); ++y)
         {
-            for (unsigned int uiY = 0; uiY < (unsigned int)*g_011c63cc.Int(); uiY++)
-            {
-                B45CDA0GridCell* pkGridCell = (*(LandscapeCellGrid**)((char*)this + 0x8))->Get(uiX, uiY);
-                B45CDA0Cell* pkCell = pkGridCell->m_pkCell;
-                if (pkCell)
-                    pkCell->ActivateAllSubmergedReferencesIslands();
-            }
+            GridCell* slot = pGridCellA->Get(x, y);
+            if (slot->pCell)
+                slot->pCell->ActivateAllSubmergedReferencesIslands();
         }
     }
 }
@@ -5265,10 +5240,6 @@ struct ReloadNode
     ~ReloadNode();
     void* Modelloader_GetReferencedThis();
 };
-struct TileReloadContext
-{
-    void TES_ActivateAllSubmergedReferencesIslands();
-};
 struct ReloadPathing
 {
     void NavMeshObstacleManager_ForceUpdate();
@@ -5283,7 +5254,6 @@ extern ReloadAudio* reloadAudio;
 extern ReloadSetting reloadSetting;
 extern ReloadFade* reloadFade;
 extern ReloadTerrain reloadTerrain;
-extern TileReloadContext* reloadMenu;
 extern bool reloadFinished, reloadFlagA, reloadFlagB, reloadHasWorld, reloadFlagC;
 extern ReloadPoint reloadRotation;
 extern ReloadPair reloadCurrent, reloadPrevious;
@@ -5367,7 +5337,6 @@ struct ReloadManager
     ReloadShader* FUN_0044ddc0();
     void InitFromMatrix();
     void InitSoundGrid();
-    void TES_ActivateAllSubmergedReferencesIslands();
     void GetLandHeightAt(ReloadPoint*, float&);
     bool TES_CellTestRunning();
     void ProcessItemNodes();
@@ -5613,7 +5582,7 @@ void ReloadManager::AttachScene(ReloadScene* destination, ReloadPoint* position)
                 reloadAudio->LoadQueuedPriority(1);
             if (root)
                 root->bhkWorld_StopBatchingAdds(0);
-            reloadMenu->TES_ActivateAllSubmergedReferencesIslands();
+            g_TES->TES_ActivateAllSubmergedReferencesIslands();
             if (!TES_CellTestRunning() && !modeA && reloadPlayerCheck->CheckState())
                 reloadFade->FUN_00700960(true, 0.0f, 0);
             if (!modeA)
@@ -5840,7 +5809,6 @@ struct ReloadManager
     ReloadShader* FUN_0044ddc0();
     void InitFromMatrix();
     void InitSoundGrid();
-    void TES_ActivateAllSubmergedReferencesIslands();
     void GetLandHeightAt(ReloadPoint*, float&);
     bool TES_CellTestRunning();
     void ProcessItemNodes();
@@ -5935,7 +5903,7 @@ void ReloadManager::TES_LeaveInterior(ReloadPoint* apPos)
     InitSoundGrid();
     if (ReloadGetRoot())
         ReloadGetRoot()->bhkWorld_StopBatchingAdds(0);
-    TES_ActivateAllSubmergedReferencesIslands();
+    reinterpret_cast<TES*>(this)->TES_ActivateAllSubmergedReferencesIslands();
     ReloadPoint position6(apPos->x, apPos->y, 0.0f);
     GetLandHeightAt(apPos, position6.z);
     TallGrassShaderProperty_SetUseBackgroundLoading(0);
@@ -7314,12 +7282,12 @@ struct FUN_005400e0_obj : FUN_0045cb90_cls
     void TESObjectLAND_InitDistantTextureBlending();
 };
 
-struct FUN_00546fb0_cell : B45CDA0Cell
+struct FUN_00546fb0_cell
 {
     FUN_005400e0_obj* TESObjectCELL_GetLand();
 };
 
-struct LandscapeUpdate : LandscapeReset
+struct LandscapeUpdate : TES
 {
     void TES_InitDistantTextureBlending();
 };
@@ -7335,11 +7303,11 @@ void LandscapeUpdate::TES_InitDistantTextureBlending()
     FUN_005400e0_obj* pEntryObj;
     unsigned int i;
     unsigned int j;
-    for (i = 0; i < *DAT_011c63cc.Setting_Int(); i++)
+    for (i = 0; i < g_011c63cc.GetUInt(); i++)
     {
-        for (j = 0; j < *DAT_011c63cc.Setting_Int(); j++)
+        for (j = 0; j < g_011c63cc.GetUInt(); j++)
         {
-            pCell = static_cast<FUN_00546fb0_cell*>((*(LandscapeCellGrid**)((char*)this + 0x8))->Get(i, j)->m_pkCell);
+            pCell = reinterpret_cast<FUN_00546fb0_cell*>(pGridCellA->Get(i, j)->pCell);
             pEntryObj = pCell ? pCell->TESObjectCELL_GetLand() : 0;
             if (pCell && pEntryObj && pEntryObj->TESObjectLAND_HasVertices())
                 pCell->TESObjectCELL_GetLand()->TESObjectLAND_InitDistantTextureBlending();

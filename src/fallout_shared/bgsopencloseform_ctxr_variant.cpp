@@ -1,5 +1,6 @@
 
 #include "../../include/BSAudio.h"
+#include "../../include/bhkWorldActivate.h"
 // Open/close activation handler (0x0047a560).
 #include "../../include/BGSOpenCloseForm.h"
 #include "../../include/ExtraDataList.h"
@@ -67,7 +68,6 @@ struct LinkedReferenceArgument
 };
 void __fastcall ExtraDataList_SetOpenCloseActivateRef(ExtraDataList*, LinkedReferenceArgument);
 bool AILinearTaskThreadManager_ShouldQueue3DTask();
-void bhkWorld_Activate(NiAVObject*, bool, bool, int);
 void bhkWorld_RemoveObjects(void*, bool, bool);
 NiFixedString& FUN_0047a500();
 NiFixedString& FUN_0047a510();
@@ -133,7 +133,7 @@ void BGSOpenCloseForm_HandleActivate(TESObjectREFR* apItemActivated, TESObjectRE
                                 }
                                 else
                                 {
-                                    bhkWorld_Activate((NiAVObject*)pNi, 1, 1, 0);
+                                    bhkWorld_Activate((NiAVObject*)pNi, true, true, false);
                                     bhkWorld_RemoveObjects(pNi, 1, 1);
                                 }
                             }

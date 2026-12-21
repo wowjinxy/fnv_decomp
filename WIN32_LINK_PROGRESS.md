@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E407
+## Win32 checkpoint: E408
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,658 | **11,521** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,636 | **11,543** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,109 | **385** |
-| Separate modular check, with the expanded provider set (rechecked E407) | 8,057 | 4,049 | **4,008** |
+| Separate modular check, with the expanded provider set (rechecked E408) | 8,057 | 4,049 | **4,008** |
 
-Compared with E406 (d7b1ec25), the cell and water-system corrections cleared 22 missing names (23 mentions) and three startup names with no additions or duplicate changes. The modular count is a separate check.
+Compared with E407 (ce6e60dd), submerged-reference and physics traversal changes cleared 22 unresolved names (29 mentions) without additions or duplicate changes. The startup set is unchanged. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 2,996 unresolved names, 17 duplicates and 72 startup names. Against the later integrated int280 build, the net reductions are 2,979, 14 and 99 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,018 unresolved names, 17 duplicates and 72 startup names. Against the later integrated int280 build, the net reductions are 3,001, 14 and 99 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E408: int408v re-linked the same 82 Gamebryo providers (0/0); both combined probes retained 4,255 and 4,049 missing names and no duplicates, with 93 stable input hashes. Changes are outside the eight Bethesda libraries. Last complete 255-subset run: E403.
 
 E407: int407v re-linked 82 Gamebryo providers (0/0); both combined checks matched E406 at 4,255 and 4,049 missing names, no duplicates and 93 stable input hashes. Changed units are outside the eight Bethesda libraries. All 255 subsets last rebuilt at E403.
 
@@ -487,6 +489,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E408: Restored the TES and CELL submerged-reference loops (0045CDA0, 00558C90) for interior and exterior loads, using the native cell list and grid slots. Matched 12 PC activation calls at 00C6A270 including the two forced callers. Restored recursive 00C68900 child traversal and the integer activation payload, distinct from friction. Win32 /Od and /O2 passed tools/test_submerged_activation.py, tools/test_bhk_activation.py (64 cases each) and tools/test_bhk_walk.py (including child-array growth on a live scene node). The tests record the callback boundary; no in-game or live rigid-body execution. All 68,666 address/size pairs retained.
 - E407: Bound TES::GetWaterSystem to +64, separate from sky +68. Routed interior, exterior and world noise loads through the shared loader and the +1C texture owner, retaining the distinct archive-only flag for world selection. Removed misleading actor-scale and splash getter declarations. Verified 23 direct calls across seven PC routines against rebuilt objects, including both arms of all three setters. The getter matches 0070EC90 byte for byte. CELL 004543A0 reads its XNAM component (retail +58, native +5C because of split data pointers), not a full name or water state byte. All 68,666 function address/size pairs retained. Fresh Win32 tools/test_water_preload.py passed /Od and /O2: CELL state and borrowed name, water vs sky, adjacent bytes, texture replacement and release plus E406 coverage. No rendering, game startup or whole-world simulation tested.
 - E406: Connected startup 0045A600 to the existing TESDataHandler water list and 004568C0 image loader. The latter clears its output first, adopts a retained palette hit, uses FileFinder and shared 011A9598 preferences, registers successful creations and warns on required failures. Confirmed 28 direct external uses in eight retained objects; PDB terrain label at 0045C780 was not the startup routine. Win32 compiled both water layout guards. 00580080, 005800A0 and 0048CEE0 match PC after call relocation; 005800C0 differs by a nop besides the relocation, assigns +17C and pops four bytes. tools/test_water_preload.py passed /Od and /O2 with the real preload, image selection, reference operations and recording cache/file/renderer boundaries, including disabled loading, unnamed vs failed loads, archive masks, creation and warning paths. No game assets or rendering exercised. Preserved 68,666 address/size pairs.
 - E405: Kept separate TESFullName, TESSoundFile and TESTexture getters for the 00408DA0 read. All three compiled to identical code, borrow the component buffer at +4 and share the 01011584-style empty fallback. Verified PC targets in 100 name and 14 sound-file references, plus 15 static form queries and seven free-function calls to 00482720. Retained the failed-cast fallback and the free-function callers. Replaced two always-null FNStub definitions; the activator reads its display name, the sound reads its filename. The world water-noise getter uses the +E0 texture. The world and sound wrappers match PC instructions after normalizing the call displacement. Win32 tools/test_landscape_material.py passed /Od and /O2 for all three component layouts, shared fallback across translation units, unchanged record bytes, borrowed blank/nonblank buffers, texture sets and landscape. No live rendering or gameplay tested. Preserved 68,666 function address/size pairs.
@@ -1597,6 +1600,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int405r/strict-x86 (6 rebuilt) | 114,697 | 580 | 1,114 | Strict -8/+0 names, -1/+0 duplicates and -2/+0 startup. LNK1120 remains. |
 | int406s/strict-x86 (8 rebuilt) | 114,680 | 580 | 1,112 | Strict -17/+0 names, duplicates unchanged, -2/+0 startup. LNK1120 remains. |
 | int407r/strict-x86 (8 rebuilt) | 114,658 | 580 | 1,109 | Strict -22/+0 names, duplicates unchanged, -3/+0 startup. LNK1120 remains. |
+| int408r/strict-x86 (18 rebuilt) | 114,636 | 580 | 1,109 | Strict -22/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1717,7 +1721,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Trace submerged-reference activation at 0045CDA0 through save/load and cell transitions. Verify 004BA490 grid slot access, 011C63CC grid setting and the 00558C90 CELL method separately. CreateWorldWater is still unresolved; the getter is not a constructor.
+- Next: Verify the disabled-form read at 00440DA0 for the startup path through destructible objects. Physics still needs dispatch slot 12 (011AFEB8), its rigid-body query and activation providers. Do not use the collision base class null default as proof of runtime operation.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

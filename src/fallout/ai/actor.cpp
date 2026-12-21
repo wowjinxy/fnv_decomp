@@ -1,4 +1,5 @@
 #include "../../../include/NiPoint3Unitize.h"
+#include "../../../include/bhkWorldActivate.h"
 #include "../../../include/SettingT.h"
 #include "../../../include/NiControllerTypes.h"
 #include "../../../include/CombatTargetTimestamp.h"
@@ -135620,7 +135621,6 @@ struct NiPoint3_helperApi : public NiPoint3
     NiPoint3 operator*(float afScale) const;
 };
 
-void __cdecl bhkWorld_Activate(::NiAVObject* apObject, bool abActivate, bool abRecurse, int aiC);
 
 struct LimbForceBound
 {
@@ -135807,7 +135807,7 @@ void LimbForceActor::Actor_UpdateDismemberedLimbVel()
         if (pRoot)
         {
             if (ItemUpdateArray)
-                bhkWorld_Activate(pRoot, true, true, 0);
+                bhkWorld_Activate(pRoot, true, true, false);
             for (unsigned int i = 0; i < ItemUpdateArray; i++)
             {
                 ::NiAVObject* pFound = 0;

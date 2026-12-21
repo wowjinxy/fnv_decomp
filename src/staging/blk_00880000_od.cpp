@@ -3,6 +3,7 @@
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
 #include "../../include/NiAVObject.h"
+#include "../../include/bhkWorldActivate.h"
 #include "../../include/Bound.h"
 #include "../../include/NiFixedString.h"
 #include "../../include/NiPoint3.h"
@@ -1355,7 +1356,7 @@ struct FnvActorProxy
     virtual int vfn_01C4();
     virtual int vfn_01C8();
     virtual int vfn_01CC();
-    virtual int vfn_01D0();
+    virtual ::NiAVObject* vfn_01D0();
 
     FnvHolder* FUN_008d6f30();
     void TESObjectREFR_MarkAsPickedUp();
@@ -1366,7 +1367,6 @@ struct FnvHolder
     void TESObjectCELL_RemoveReference(FnvActorProxy* a1);
 };
 
-void __cdecl bhkWorld_Activate(int apObject, int abActivate, int abRecurse, int d);
 void __cdecl GarbageCollector_Add_TESObjectREFR(FnvActorProxy* apRef);
 
 // @fnv 0x00892460
@@ -1377,7 +1377,7 @@ void __cdecl GarbageCollector_Add_TESObjectREFR(FnvActorProxy* apRef);
 void __cdecl Actor_RemovePickedUpObjectFromWorld(FnvActorProxy* apPickedUpRef, unsigned char abDelete)
 {
     FnvHolder* holder;
-    bhkWorld_Activate(apPickedUpRef->vfn_01D0(), 1, 1, 0);
+    bhkWorld_Activate(apPickedUpRef->vfn_01D0(), true, true, false);
     if (abDelete != 0)
     {
         holder = apPickedUpRef->FUN_008d6f30();

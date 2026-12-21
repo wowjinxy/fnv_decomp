@@ -1,4 +1,5 @@
 #include "../../../include/NiTListItem.h"
+#include "../../../include/bhkWorldActivate.h"
 #include "../../../include/TESAnimationTime.h"
 
 //
@@ -642,7 +643,6 @@ struct TaskQueueInterface
     void QueueHavokRemove(NiAVObject* ap3D);
 };
 
-void bhkWorld_Activate(NiAVObject* apObject, bool abActivate, bool abRecurse, int c);
 void bhkWorld_RemoveObjects(NiAVObject* apObject, bool abRecurse, int abForce);
 
 class FUN_00682f40 : public BSTempEffect
@@ -669,7 +669,7 @@ FUN_00682f40::~FUN_00682f40()
     }
     if (g_011c3ea4.IsEnabled(1))
     {
-        bhkWorld_Activate(m_pSceneObject, true, true, 0);
+        bhkWorld_Activate(m_pSceneObject, true, true, false);
         bhkWorld_RemoveObjects(m_pSceneObject, true, 0);
     }
     else

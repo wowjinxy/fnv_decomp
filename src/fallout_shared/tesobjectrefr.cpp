@@ -1,4 +1,5 @@
 #include "../../include/BoolSettings.h"
+#include "../../include/bhkWorldActivate.h"
 #include "../../include/SettingT.h"
 #include "../../include/TESAnimationTime.h"
 #include "../../include/BSStringT.h"
@@ -7179,7 +7180,6 @@ struct TQI
 };
 
 bool __cdecl IsConditionMet();
-void __cdecl bhkWorld_Activate(NiAVObject*, bool, bool, int);
 struct Fn5672c0
 {
     virtual void v0();
@@ -7317,7 +7317,7 @@ void Fn5672c0::TESObjectREFR_EndSequence(NiAVObject* apSequence)
     case 0x1c:
         if ((_stricmp)(apSequence->GetName(), DAT_01197b5c) == 0 && room && room->GetRoomId())
         {
-            bhkWorld_Activate(v116(), true, true, 1);
+            bhkWorld_Activate(v116(), true, true, true);
             if (IsConditionMet())
             {
                 TQI::GetInstance()->TaskQueueInterface_QueueHavokMotionChange(v116(), 1);

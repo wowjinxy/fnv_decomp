@@ -156,6 +156,8 @@ public:
 #include "../../include/Data.h"
 #include "../../include/Mat3.h"
 #include "../../include/NiAVObject.h"
+#include "../../include/BSXFlags.h"
+#include "../../include/bhkWorldActivate.h"
 #include "../../include/NiNode.h"
 #include "../../include/hkMemoryRouter.h"
 #include "../../include/NiCollisionObject.h"
@@ -3684,116 +3686,48 @@ done:
     m_0x80 = 0;
 }
 
-struct S_00c68900_Node;
-
-struct S_00c68900_Ref
+struct CollisionObjectCountContext
 {
-    virtual void v0()
-    {}
-    virtual void v1()
-    {}
-    virtual void v2()
-    {}
-    virtual void v3()
-    {}
-    virtual void v4()
-    {}
-    virtual void v5()
-    {}
-    virtual void v6()
-    {}
-    virtual void v7()
-    {}
-    virtual void v8()
-    {}
-    virtual void v9()
-    {}
-    virtual void v10()
-    {}
-    virtual void v11()
-    {}
-    virtual void v12()
-    {}
-    virtual void v13()
-    {}
-    virtual void* v14()
+    void* pCurrentObject;
+    bool bRecurse;
+    unsigned int uiTraversalFlags;
+    union
     {
-        return 0;
-    }
+        float fValue;
+        unsigned int uiActivate;
+    };
+    int unk;
+    int unkCur;
+    int unkValue;
 };
 
-struct S_00c68900_Node
-{
-    virtual void v0()
-    {}
-    virtual void v1()
-    {}
-    virtual void v2()
-    {}
-    virtual NiNode* v3()
-    {
-        return 0;
-    }
-
-    int unk04;
-    int unk08;
-    int unk0c;
-    int unk10;
-    int unk14;
-    int unk18;
-    S_00c68900_Ref* m_pReference;
-    unsigned int unk20;
-    unsigned int unk24;
-    unsigned int unk28;
-    unsigned int unk2c;
-    unsigned int m_flags;
-};
-
-struct S_00c68900_Context
-{
-    int unk00;
-    unsigned char m_bEnableState;
-    unsigned int unk08;
-};
-
-typedef void(__cdecl* S_00c68900_Callback)(void* object, S_00c68900_Context* context);
-
-void __cdecl FUN_005171c4(S_00c68900_Node* apObject, S_00c68900_Context* arData, S_00c68900_Callback apFunc);
+typedef void (*CollisionObjectCountCallback)(NiCollisionObject*, CollisionObjectCountContext*);
 
 // @fnv 0x00c68900
 // src: COMMUNITY 0x00c68900
 // pdb: bhkWorld::DoObjectRec | bhkWorld.obj | retail, upstream name already matches, high
 // pdb params: apObject, arData, apFunc
 // pdb locals: pcol, pnode, I, pchild
-void __cdecl bhkWorld_DoObjectRec(S_00c68900_Node* apObject, S_00c68900_Context* arData, S_00c68900_Callback apFunc)
+void __cdecl bhkWorld_DoObjectRec(NiAVObject* apObject, CollisionObjectCountContext* arData,
+                                  CollisionObjectCountCallback apFunc)
 {
     if (!apObject)
         return;
 
-    void* object;
-    if (apObject->m_pReference)
-        object = apObject->m_pReference->v14();
-    else
-        object = 0;
-
-    if (!arData->unk08)
-        apObject->m_flags = (apObject->m_flags & 0xffffffef) | 6;
-
+    NiCollisionObject* collision = apObject->m_spCollisionObject.m_pObject;
+    bhkNiCollisionObject* object = collision ? collision->IsBhkNiCollisionObject() : nullptr;
+    if (!arData->uiTraversalFlags)
+        apObject->m_uFlags = (apObject->m_uFlags & ~0x10u) | 6u;
     if (object)
         apFunc(object, arData);
 
-    if (arData->m_bEnableState)
+    if (arData->bRecurse)
     {
-        NiNode* items = apObject->v3();
-        if (items)
+        NiNode* node = apObject->IsSceneNode();
+        if (node)
         {
-            unsigned int index = 0;
-            while (index < items->m_kChildren.m_usSize)
-            {
-                S_00c68900_Node* child = reinterpret_cast<S_00c68900_Node*>(items->m_kChildren.m_pBase[index].m_pObject);
-                FUN_005171c4(child, arData, apFunc);
-                ++index;
-            }
+            for (unsigned int i = 0; i < node->m_kChildren.m_usSize; ++i)
+                bhkWorld_DoObjectRec(node->m_kChildren.m_pBase[i].m_pObject, arData, apFunc);
         }
     }
 }
@@ -13921,20 +13855,6 @@ void ReportOwner::AppendReport(StrArr* apStrings)
     AppendReportString(apStrings, NiGetViewerString_00a7d510("MoppBVTreeShapes", DAT_01268654));
 }
 
-struct CollisionObjectCountContext
-{
-    void* pCurrentObject;
-    bool bRecurse;
-    unsigned int uiTraversalFlags;
-    float fValue;
-    int unk;
-    int unkCur;
-    int unkValue;
-};
-
-typedef void (*CollisionObjectCountCallback)(NiCollisionObject*, CollisionObjectCountContext*);
-void bhkWorld_DoObjectRec(NiAVObject* apObject, CollisionObjectCountContext* arData,
-                  CollisionObjectCountCallback apFunc);
 extern CollisionObjectCountCallback DAT_011afec8;
 
 // If pkObject is non-null and enabled (or bForce), fills a context with fValue and traversal flags and runs the collision-object callback over it.
@@ -16247,55 +16167,34 @@ void World::bhkWorld_RemoveBatchedEntities()
     }
 }
 
-struct FUN_00c6a270_Context
-{
-    int m_00;
-    unsigned char m_04;
-    unsigned int m_08;
-    unsigned int m_0C;
-    int unk10;
-    int unk14;
-    int unk18;
-};
-
+void* __cdecl GetExtraDataChecked(NiAVObject* apObject);
 extern "C" unsigned int DAT_011afea8;
-extern "C" unsigned int DAT_011afeb8;
+extern "C" CollisionObjectCountCallback DAT_011afeb8;
 
-// Unless param_4 is set, requires bit 2 of the extra-data flags, then calls the DAT_011afeb8 callback on param_1 with a context built from param_2 and param_3.
 // @fnv 0x00c6a270
 // src: XBOX_PDB 0x00c6a270
 // pdb: bhkWorld::Activate | bhkWorld.obj | retail, upstream name already matches, high
 // pdb params: apObject, abActivate, abRecurse, abForce
 // pdb locals: bres, recData
-bool __cdecl bhkWorld_Activate(int apObject, unsigned char abActivate, unsigned char abRecurse, char abForce)
+bool __cdecl bhkWorld_Activate(NiAVObject* apObject, bool abActivate, bool abRecurse, bool abForce)
 {
-    bool result = false;
-    if (apObject != 0)
+    if (!apObject)
+        return false;
+    if (!abForce)
     {
-        int iFlag = 0;
-        if (abForce == 0)
-        {
-            DispatchState* state = GetExtraDataChecked(apObject);
-            if (state != 0)
-                iFlag = state->flags & 2;
-        }
-        else
-            iFlag = 1;
-        if (iFlag != 0)
-        {
-            FUN_00c6a270_Context context;
-            result = true;
-            context.m_04 = abRecurse;
-            context.m_00 = 0;
-            context.m_08 = 0xC;
-            context.m_0C = abActivate;
-            if (DAT_011afeb8 != 0)
-                bhkWorld_DoObjectRec(reinterpret_cast<NiAVObject*>(apObject),
-                             reinterpret_cast<CollisionObjectCountContext*>(&context),
-                             reinterpret_cast<CollisionObjectCountCallback>(DAT_011afeb8));
-        }
+        auto* state = static_cast<BSXFlags*>(GetExtraDataChecked(apObject));
+        if (!state || !(state->m_iValue & 2))
+            return false;
     }
-    return result;
+
+    CollisionObjectCountContext context;
+    context.pCurrentObject = nullptr;
+    context.bRecurse = abRecurse;
+    context.uiTraversalFlags = 12;
+    context.uiActivate = abActivate;
+    if (DAT_011afeb8)
+        bhkWorld_DoObjectRec(apObject, &context, DAT_011afeb8);
+    return true;
 }
 
 struct FUN_00c6a440_Context

@@ -219,7 +219,7 @@ static_assert(sizeof(hkpProperty) == 16);''')
         source = replace_region(source, 'struct BodyView : hkReferencedObject', 'class C67F20RefObject')
         source = replace_region(source, 'extern __declspec(thread) unsigned int g_havokThreadState', 'extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement')
         source = replace_region(source, '__declspec(thread) int g_tlsMemContext_00c67850', 'extern __declspec(thread) int g_C687B0AllocTag;')
-        source = replace_region(source, 'struct OwnerFlags\n{', 'struct FUN_00c6a270_Context')
+        source = replace_region(source, 'struct OwnerFlags\n{', 'void* __cdecl GetExtraDataChecked(NiAVObject* apObject);')
         source = replace_region(source, '// 0x00c66300  inc dword', 'extern "C" unsigned int DAT_011afec4;')
         source = replace_region(source, 'namespace fnv_00c6aac0 {', 'extern float DAT_011b05a8;')
         for slot, capacity in (('2c', 'Entities'), ('34', 'Phantoms'), ('3c', 'Actions'),

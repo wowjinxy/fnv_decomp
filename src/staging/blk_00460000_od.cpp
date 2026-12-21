@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <windows.h>
 #include "../../include/BGSLoadFormBuffer.h"
+#include "../../include/bhkWorldActivate.h"
 #include "../../include/BGSListForm.h"
 #include "../../include/TESActorBaseData.h"
 #include "../../include/NiFixedString.h"
@@ -3919,7 +3920,6 @@ float __cdecl FUN_00476b20(float);
 float __cdecl RandomFloat(float, float);
 void __cdecl DeleteReference(DRef*, int);
 int __cdecl InitScriptRunLock(void*);
-void __cdecl ResetNode(DNode*, bool, bool, int);
 void __cdecl ChangeParts(DNode*, unsigned int);
 bool __cdecl FlagReference(DRef*, DExtra*, unsigned int);
 DResult* __cdecl SpawnExplosion(void*, void*, void*, void*, DPoint, DMatrix);
@@ -4082,7 +4082,7 @@ void Destruction::BGSDestructibleObjectForm_DamageObject(DRef* apRef, float afDa
                             apRef->Update();
                         }
                     }
-                    ResetNode(q, true, true, 0);
+                    bhkWorld_Activate(reinterpret_cast<::NiAVObject*>(q), true, true, false);
                 }
                 if (total)
                     Clear();

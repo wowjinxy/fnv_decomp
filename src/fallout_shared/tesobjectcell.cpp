@@ -2157,46 +2157,27 @@ bool TESObjectCELL::GetLightingTemplateInheritanceFlag(unsigned int aiFlag)
     return (*(unsigned int*)((char*)this + 0xdc) & aiFlag) ? true : false;
 }
 
-namespace fnv_00558c90 {
-
-
-void __cdecl bhkWorld_Activate(NiAVObject*, bool, bool, int);
-void** __fastcall _ref_006815c0(void* pThis);
-void* __fastcall _ref_00726070(void* pThis);
-void* __fastcall _FNV_GetObjectReference(void* pThis);
-int __fastcall _FNV_GetFormType(void* pThis);
-
-
+#include "../../include/bhkWorldActivate.h"
+#include "../../include/ENUM_FORM_ID.h"
 
 // @fnv 0x00558c90
-// pdb: TESObjectCELL::ActivateAllSubmergedReferencesIslands | TESObjectCELL.obj | retail, upstream name already matches, high
-// pdb locals: preflist, pref
-} // namespace fnv_00558c90
-
-// src: XBOX_PDB 0x00558c90
+// pdb: TESObjectCELL::ActivateAllSubmergedReferencesIslands | TESObjectCELL.obj | retail
 void TESObjectCELL::ActivateAllSubmergedReferencesIslands()
 {
-    using namespace fnv_00558c90;
-    using fnv_00558c90::_ref_00726070;
-    using fnv_00558c90::_ref_006815c0;
-    TESForm* pref = 0;
-    void* preflist = this->GetRefList_009604f0();
-    while (preflist && *_ref_006815c0(preflist))
+    for (auto* node = &references; node && node->m_item; node = node->m_pkNext)
     {
-        pref = (TESForm*)*_ref_006815c0(preflist);
-        if (!pref->IsActor() && fnv_00558c90::_FNV_GetFormType(_FNV_GetObjectReference(pref)) != 0x1c && pref->IsConstantGlobal())
-        {
-            if (this->Get3D_00545cb0())
-            {
-                bhkWorld_Activate((NiAVObject*)this->Get3D_00545cb0(), true, true, 1);
-            }
-        }
-        preflist = _ref_00726070(preflist);
+        TESObjectREFR* ref = node->m_item;
+        if (static_cast<TESForm*>(ref)->IsActor())
+            continue;
+        const TESForm* base = ref->GetObjectReference();
+        if (base->GetFormType() == ENUM_FORM_ID_DOOR_ID || !(ref->iFormFlags & 0x40u))
+            continue;
+
+        // Each qualifying reference activates the cell root, not its own model.
+        if (Get3D_00545cb0())
+            bhkWorld_Activate(Get3D_00545cb0(), true, true, true);
     }
 }
-
-namespace fnv_00558c90 {
-}  // namespace fnv_00558c90
 
 namespace fnv_00559490 {
 struct S

@@ -1,4 +1,5 @@
 #include "../../../include/InterfaceManager.h"
+#include "../../../include/bhkWorldActivate.h"
 #include "../../../include/PlayerGlobals.h"
 #include "VATS.h"
 #include "../../../include/SettingT.h"
@@ -31331,7 +31332,6 @@ extern TransferManager DAT_011e0e80;
 extern TransferReference* DAT_011e07a4;
 extern void* DAT_011dea3c;
 extern double DAT_01012060;
-extern void UpdateScene(void*, bool, bool, bool);
 extern bool GlobalTest(int, int);
 extern bool Interface_ContainerIsBarter();
 extern bool Interface_ContainerIsRecipe();
@@ -31361,7 +31361,7 @@ void TransferOwner::PlayerCharacter_PickUpObject(TransferReference* apobjREFR, i
         break;
     }
     Prepare(apobjREFR->Base(), true, false);
-    UpdateScene(apobjREFR->Scene(), true, true, false);
+    bhkWorld_Activate(reinterpret_cast<::NiAVObject*>(apobjREFR->Scene()), true, true, false);
     TransferNode* cursor = DAT_011e0e80.Find(apobjREFR->InventoryKey(), this);
     TransferNode* extra = cursor;
     while (cursor && *cursor->Data())
@@ -32268,7 +32268,6 @@ bool FUN_007043c0();
 void bhkWorld_Enable(void* apObject, int abEnable, int abRecurse, int abForce);
 Obj* BSUtilities_GetObjectByName(void* a, const char* s);
 void bhkNiCollisionObject_ResetSim(void* a, int b);
-void bhkWorld_Activate(void* apObject, int abActivate, int abRecurse, int d);
 
 // @fnv 0x00954610
 // src: XBOX_PDB 0x00954610
@@ -32338,7 +32337,7 @@ void* FUN_00954610_cls::PlayerCharacter_DropObject(Obj* apObject, Obj* apExtra, 
             X->NiAVObject_SetTranslate(&RTmp);
             RU->TESObjectREFR_SetLocationOnReference(&RTmp);
             bhkNiCollisionObject_ResetSim(X, 1);
-            bhkWorld_Activate(X, 1, 1, 0);
+            bhkWorld_Activate(reinterpret_cast<::NiAVObject*>(X), true, true, false);
         }
         else
         {
@@ -40071,7 +40070,6 @@ class DispatchNode
 };
 
 void StubCall_c6a350(int apObject, int aeType, int abRecurse, int abForce, int abAllowActivate);
-void StubCall_c6a270(int apObject, int abActivate, int abRecurse, int d);
 
 class SpawnOwner
 {
@@ -40079,7 +40077,7 @@ class SpawnOwner
     void PlayerCharacter_HavokActivateDroppedReference(void);
 };
 
-// Walks the node list at offset 0x84c; for each item whose Unk_74() is non-zero, calls two stub helpers, removes it from the list and calls Destroy(0).
+// Walks the node list at offset 0x84c; for each item whose Unk_74() is non-zero, updates its motion type and activates it, removes it from the list and calls Destroy(0).
 // @fnv 0x00962350
 // src: COMMUNITY 0x00962350
 // pdb: PlayerCharacter::HavokActivateDroppedReference | PlayerCharacter.obj | retail, upstream name already matches, high
@@ -40096,7 +40094,7 @@ void SpawnOwner::PlayerCharacter_HavokActivateDroppedReference(void)
             if (item != 0 && item->Unk_74() != 0)
             {
                 StubCall_c6a350(item->Unk_74(), 1, 1, 1, 1);
-                StubCall_c6a270(item->Unk_74(), 1, 1, 0);
+                bhkWorld_Activate(reinterpret_cast<::NiAVObject*>(item->Unk_74()), true, true, false);
                 ((DispatchNode*)((char*)this + 0x84c))->RemoveItem(&item);
                 item->Destroy(0);
                 cur = prev->GetNext();
