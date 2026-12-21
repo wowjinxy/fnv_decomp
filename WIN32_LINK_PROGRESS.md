@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E440
+## Win32 checkpoint: E441
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,000 | **12,179** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 113,829 | **12,350** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,042 | **452** |
-| Separate modular check, with the expanded provider set (rechecked E440) | 8,057 | 4,010 | **4,047** |
+| Separate modular check, with the expanded provider set (rechecked E441) | 8,057 | 4,010 | **4,047** |
 
-Compared with E439 (5675349d), the bounded draws, word shuffle and weighted selection cleared 18 unresolved names (30 mentions), including one startup array read, without new names or duplicate changes. The modular count is a separate check.
+Compared with E440 (4ad032e4), script TLS consolidation, the percentage method, debug getter and verbose byte cleared 171 unresolved names (175 mentions), with no new names or changes to startup or duplicates. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,654 unresolved names, 17 duplicates and 139 startup names. Against the later integrated int280 build, the net reductions are 3,637, 14 and 166 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,825 unresolved names, 17 duplicates and 139 startup names. Against the later integrated int280 build, the net reductions are 3,808, 14 and 166 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E441: int441v: 82 Gamebryo components still at 0/0. Reused unchanged library bodies: 90 and 93 library probes retained 4,216 and 4,010 unresolved names, zero duplicates, all 93 hashes stable. Last 255-combination sweep E438.
 
 E440: int440v: no library bodies changed. The 82 Gamebryo components still link at 0/0; 90 and 93 libraries unchanged at 4,216 and 4,010 unresolved with zero duplicates and 93 stable input hashes. Last full 255-combination sweep E438.
 
@@ -553,6 +555,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E441: Unified the script console echo flag at PC TLS +0x268 for conditions, both variants, script commands and the runner. Confirmed the exact per-function counts in PC instructions and rebuilt COFF: 382 reads and three writes, single flag owner. Retained the distinct victim target (+0x26C), activation and trigger counters (+0x28C/+0x290) and every other TLS reference. The compiler enables echo for compiler index one and clears it after Run. Connected GetRandomPercent to Script::EvaluateRandomPercentage at 005A0040 and supplied the separate zero-initialized verbose byte at 011F158C. Audited 68,666 address/size pairs, compiler range-check removal on the former array, and unchanged switch-table targets. Win32 /Od and /O2 passed thread isolation, percentage command/condition and offset, RNG, shuffle, script access, music dispatch and warning trace on/off. Percentage output is captured at the log boundary, not a live console.
 - E440: Connected one-bound 005A00A0 callers and the container and lockpick BSCore draws. Preserved roll-before-chance and width-before-draw order. Restored the signed 0076B2E0 hacking comparison and word-list shell sort, including the PC fallback and link ownership. The magic shader picker at 00822650 now walks model names and unsigned weights, not inventory objects. 005ECE50 uses the direct element address instead of the 006A7AD0 wrapper. Confirmed all 68,666 original address/size pairs, the generated Win32 list-size check and the compiled array accessors, sign and random helper against PC instructions after relocation. Picker differences are local stack slots. Win32 /Od and /O2 tests passed bounded RNG (630 mixed draws), shuffle order, link cleanup, fallback, weighted picks, music, reels, radio and melee. Weighted tests borrowed storage; construction, insertion and destruction remain unresolved. No menu, game or renderer launch.
 - E439: Routed 41 calls under 17 spellings to the existing 00944460 cdecl range helper. Verified PC call sites including the separate combat-group variant, preserved signed terrain, tree, slot and actor uses, unsigned weights and timer arithmetic. Restored 008DDDF0 idle dialogue's explicit generator lookup then IntInRange(0, 100). The slot spin selector now returns InterpretSpin from the full 28-entry symbol table. Its 119 bytes match the PC after relocation; remaining 40 range-call sites retained their instructions and referenced data. Checked all 68,666 manifest function addresses and sizes. Win32 /Od and /O2 passed reel selection, seed sequence, adjustment threshold and rerolls, music selection, radio/list and melee tests. AdjustReels(2) was tested directly, not inferred reachable through InterpretSpin. No game UI or gameplay tested.
 - E438: Moved 00591A40 from a model/inventory stand-in to BGSMusicType and 00944480 from the region-sound shell to BSCore. Verified all ten selector call targets against the PC, including the +18 sound component, +28 list, +30 last index and a second occupied-slot count before drawing. Verified 00944460 byte-for-byte after relocation, the member subtraction and addition modulo 2^32 and ret 8, the 2,508-byte Win32 state assertion in the generated input and all 68,666 mapped function addresses/sizes. Win32 /Od and /O2 passed track selection (sparse lists, repeated picks, 625 draws, mask and 32,767-entry past-end fallback), music dispatch and first-word/radio regressions. The test exercises selection, not sound output.
@@ -1729,6 +1732,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int438s/strict-x86 (12 rebuilt) | 114,039 | 580 | 1,043 | Strict -7/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int439s/strict-x86 (18 rebuilt) | 114,018 | 580 | 1,043 | Strict -21/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int440s/strict-x86 (9 rebuilt) | 114,000 | 580 | 1,042 | Strict -18/+0, startup -1/+0; duplicate set unchanged. LNK1120 remains. |
+| int441s/strict-x86 (6 rebuilt) | 113,829 | 580 | 1,042 | Strict -171/+0; startup and duplicate sets unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1849,7 +1853,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Trace Script::EvaluateRandomPercentage (005A0040) and the actual console/TLS gate and va_list output. Keep the compiler flag separate from unrelated TLS, and verify conditional and command calls against the PC.
+- Next: Trace 00703C00 Interface::PrintLine's variadic gate, 004A4020 signed console state, and 0071D0A0 argument-list sink. Keep the separate 0071D030 wrapper and original two Idle buffer calls distinct.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

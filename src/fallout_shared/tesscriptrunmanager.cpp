@@ -1,4 +1,5 @@
 #include "../../include/ScriptExecutor.h"
+#include "../../include/ScriptConsole.h"
 // fallout_shared/tesscriptrunmanager.cpp: ScriptRunner, ScriptExecutor (11 functions)
 
 #include "../../include/BSStringT.h"
@@ -29,7 +30,6 @@ extern void __cdecl FinishScriptRunLock(void* lock);
 extern ScriptFunctionInfo g_scriptBlocks[kScriptBlockCount];
 extern const char* g_expressionErrorStrings[];
 extern void DebugLog(const char* format, ...);
-extern bool IsScriptDebuggingEnabled();
 extern const char* PrepareScriptMessage(const char* message, bool localized);
 
 // Reads the output opcode, optional reference ID and line size from the script data at offset, resolving the reference and reporting an error if it is unknown.
@@ -487,18 +487,10 @@ ScriptRunner::ScriptRunner()
     m_bStopObjectScriptExecution = false;
 }
 
-struct TLSData_005e23f0
-{
-    char pad[0x268];
-    bool bVal;
-};
-
-static __declspec(thread) TLSData_005e23f0 s_tlsData_005e23f0;
-
 // @fnv 0x005e23f0
-bool __cdecl GetThreadLocalValue()
+bool __cdecl IsScriptDebuggingEnabled()
 {
-    return s_tlsData_005e23f0.bVal;
+    return g_scriptConsoleOutput;
 }
 
 int __cdecl BSvsprintf(char* buffer, char const* format, char* varArgs);

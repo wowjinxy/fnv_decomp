@@ -86,6 +86,7 @@ public:
 #include "../../include/PlacedObjectInfo.h"
 #include "../../include/QuestData.h"
 #include "../../include/Script.h"
+#include "../../include/ScriptConsole.h"
 #include "../../include/ScriptHeaderData.h"
 #include "../../include/TESChildCell.h"
 #include "../../include/TESDataHandler.h"
@@ -572,8 +573,6 @@ struct ObjRef
 };
 }
 
-__declspec(thread) unsigned char g_bConsoleOutput[0x269];
-
 // Reads the reference's position via its vtable and writes the X, Y or Z component into afReturnValue, logging it when console output is enabled.
 // @fnv 0x0059c0c0
 // src: XBOX_RETAIL_PDB 0x0059c0c0
@@ -598,7 +597,7 @@ bool __cdecl Script_GetPosConditionFunction(TESObjectREFR* apRefObject, void* ap
             afReturnValue = pos.z;
             break;
         }
-        if (g_bConsoleOutput[0x268])
+        if (g_scriptConsoleOutput)
         {
             DebugLog("GetPos: %c >> %0.2f", iAxis, afReturnValue);
         }
@@ -617,9 +616,6 @@ struct AngleVec3
 };
 
 
-
-__declspec(thread) extern unsigned char tls_pad_0059c170[0x268];
-__declspec(thread) extern bool bConsoleOutput_0059c170;
 
 // @fnv 0x0059c170
 // src: XBOX_PDB 0x0059c170
@@ -644,7 +640,7 @@ bool __cdecl Script_GetAngleConditionFunction(TESObjectREFR* apRefObject, void* 
             afReturnValue = pos.z * DAT_0102f248;
             break;
         }
-        if (bConsoleOutput_0059c170)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("GetAngle: %c >> %0.2f", iAxis, afReturnValue);
         }
@@ -660,7 +656,6 @@ struct Twin_0084d030
 
 void __cdecl DebugLog(const char*, ...);
 extern Twin_0084d030 g_timeGlobal;
-extern __declspec(thread) bool bEchoConsole;
 
 // @fnv 0x0059c430
 // src: XBOX_PDB 0x0059c430
@@ -679,7 +674,7 @@ bool __cdecl Script_GetSecondsPassedConditionFunction(TESObjectREFR* apRefObject
     {
         afReturnValue = g_timeGlobal.GetStoredFloatValue();
     }
-    if (bEchoConsole)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetSecondsPassed >> %0.2f", afReturnValue);
     }
@@ -697,8 +692,6 @@ struct ActorValueOwner_vtable
     virtual float GetActorValueF(unsigned int);
 };
 
-
-__declspec(thread) extern unsigned char tls_pad[0x269];
 
 // Reads an actor value from the reference (or its actor base if disabled) into result and logs it when the TLS flag is set; returns true.
 // @fnv 0x0059c4f0
@@ -725,7 +718,7 @@ bool __cdecl Script_GetActorValueConditionFunction(TESObjectREFR* reference, voi
             ActorValueOwner_vtable* pActorValueOwner = (ActorValueOwner_vtable*)((char*)actor->GetActorBase() + 0x100);
             afReturnValue = pActorValueOwner->GetActorValueF(avCode);
         }
-        if (tls_pad[0x268])
+        if (g_scriptConsoleOutput)
         {
             DebugLog("GetActorValue: %s >> %0.2f", ActorValue_GetActorValueScriptName(avCode), afReturnValue);
         }
@@ -735,13 +728,6 @@ bool __cdecl Script_GetActorValueConditionFunction(TESObjectREFR* reference, voi
 
 float __fastcall GetHealthPercentage(Actor* pActor);
 void __cdecl DebugLog(char const*, ...);
-
-namespace fnv_anon_tesconditionfunctions {}
-using namespace fnv_anon_tesconditionfunctions;
-namespace fnv_anon_tesconditionfunctions {
-__declspec(thread) unsigned char tls_padding[0x268];
-__declspec(thread) bool bVerboseMode;
-}
 
 // If the reference is an Actor, stores its health percentage in afReturnValue and logs it when verbose mode is on; always returns true.
 // @fnv 0x0059c7e0
@@ -759,7 +745,7 @@ bool __cdecl Script_GetHealthPercentageConditionFunction(TESObjectREFR* apRefObj
     if (pActor)
     {
         afReturnValue = GetHealthPercentage(pActor);
-        if (bVerboseMode)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("GetHealthPercentage >> %0.2f", afReturnValue);
         }
@@ -776,14 +762,6 @@ class Calendar
 extern Calendar g_calendar;
 void __cdecl DebugLog(char const*, ...);
 
-struct TLSData_0059c8e0
-{
-    unsigned char pad[0x268];
-    bool consoleEcho;
-};
-
-__declspec(thread) TLSData_0059c8e0 g_tlsData_0059c8e0;
-
 // Stores the calendar's current time into afReturnValue, logs it when console echo is enabled, and returns true.
 // @fnv 0x0059c8e0
 // src: XBOX_PDB 0x0059c8e0
@@ -792,7 +770,7 @@ __declspec(thread) TLSData_0059c8e0 g_tlsData_0059c8e0;
 bool __cdecl Script_GetCurrentTimeConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue)
 {
     afReturnValue = g_calendar.GetGameTime();
-    if (g_tlsData_0059c8e0.consoleEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetCurrentTime >> %0.2f", afReturnValue);
     }
@@ -973,8 +951,6 @@ struct VCallActor
 {
     bool(__thiscall** vtable)(void*, bool);
 };
-__declspec(thread) char tls_pad[0x268];
-__declspec(thread) bool bConsoleEcho;
 }
 
 // Sets afReturnValue to 1.0 if apRefObject is an Actor whose vtable call at 0x22c returns true, else 0.0, and logs it when console echo is on.
@@ -998,7 +974,7 @@ bool __cdecl Script_GetDeadConditionFunction(TESObjectREFR* apRefObject, void* a
             afReturnValue = 1.0;
         }
     }
-    if (bConsoleEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetDead >> %0.2f", afReturnValue);
     }
@@ -1006,8 +982,6 @@ bool __cdecl Script_GetDeadConditionFunction(TESObjectREFR* apRefObject, void* a
 }
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern unsigned char g_bConditionTlsPad[0x268];
-__declspec(thread) extern bool g_bConditionConsoleEcho;
 
 // Accumulates a score from the actor's state via a virtual call and logs it when console echo is enabled; always returns true.
 // @fnv 0x0059dc90
@@ -1036,18 +1010,12 @@ bool __cdecl Script_GetSleepingConditionFunction(TESObjectREFR* apRefObject, voi
             afReturnValue += 1.0;
         }
     }
-    if (g_bConditionConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("GetSleeping >> %0.2f", afReturnValue);
     return true;
 }
 
 void __cdecl DebugLog(const char*, ...);
-struct SitTls
-{
-    char pad[0x268];
-    unsigned char flag;
-};
-__declspec(thread) SitTls g_sitTls;
 struct SitRef
 {
     virtual void a0();
@@ -1279,13 +1247,12 @@ bool __cdecl Script_GetSittingConditionFunction(TESObjectREFR* apRefObject, void
             afReturnValue += 1.0;
         }
     }
-    if (g_sitTls.flag)
+    if (g_scriptConsoleOutput)
         DebugLog("GetSitting >> %0.2f", afReturnValue);
     return true;
 }
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern bool bEcho;
 
 
 
@@ -1668,7 +1635,7 @@ struct VTable_4C4
     virtual unsigned int GetFurnitureMarkerID();
 };
 
-// If apRefObject is an actor, stores its furniture marker ID into afReturnValue, logs it when bEcho is set, and returns true.
+// If apRefObject is an actor, stores its furniture marker ID into afReturnValue, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x0059de90
 // src: XBOX_PDB 0x0059de90
 // pdb: Script::GetFurnitureMarkerIDConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -1682,7 +1649,7 @@ bool __cdecl Script_GetFurnitureMarkerIDConditionFunction(TESObjectREFR* apRefOb
         pactor = (TES*)apRefObject;
     if (pactor)
         afReturnValue = ((VTable_4C4*)pactor->GetLogDate())->GetFurnitureMarkerID();
-    if (bEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("GetFurnitureMarkerID >> %0.2f", afReturnValue);
     return true;
 }
@@ -1697,9 +1664,6 @@ struct VTable0x4c8
     void* pad[0x4c8 / 4];
     void*(__thiscall* fn4c8)(void*);
 };
-
-__declspec(thread) unsigned char tls_pad[0x268];
-__declspec(thread) bool tls_bEcho;
 
 // @fnv 0x0059df40
 // src: XBOX_PDB 0x0059df40
@@ -1722,7 +1686,7 @@ bool __cdecl Script_IsCurrentFurnitureRefConditionFunction(TESObjectREFR* apRefO
             afReturnValue = 1.0;
         }
     }
-    if (tls_bEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsCurrentFurnitureRef>> %0.2f", afReturnValue);
     }
@@ -1740,11 +1704,6 @@ namespace fnv_0059dfe0 {
 
 int __fastcall _FNV_GetFormType(TESForm*);
 void __cdecl DebugLog(char const*, ...);
-
-__declspec(thread) extern char g_bConsoleOutput_pad[0x268];
-__declspec(thread) extern bool g_bConsoleOutput_flag;
-
-
 
 // @fnv 0x0059dfe0
 // src: XBOX_PDB 0x0059dfe0
@@ -1785,7 +1744,7 @@ bool __cdecl Script_IsCurrentFurnitureObjConditionFunction(TESObjectREFR* apRefO
             }
         }
     }
-    if (g_bConsoleOutput_flag)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsCurrentFurnitureObj>> %0.2f", afReturnValue);
     }
@@ -1796,14 +1755,6 @@ bool __cdecl Script_IsCurrentFurnitureObjConditionFunction(TESObjectREFR* apRefO
 void __cdecl DebugLog(char const*, ...);
 
 
-
-struct TLSData_0059e0f0
-{
-    char pad[0x268];
-    bool bConsoleOutput;
-};
-
-__declspec(thread) TLSData_0059e0f0 g_tlsData_0059e0f0;
 
 // @fnv 0x0059e0f0
 // src: EXE 0x0059e0f0
@@ -1832,7 +1783,7 @@ bool __cdecl Cmd_Shared_Eval_59e0f0(TESObjectREFR* apRefObject, TESObjectREFR* a
         afReturnValue = 1.0;
     }
 
-    if (g_tlsData_0059e0f0.bConsoleOutput)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetTalkedToPC >> %0.2f", afReturnValue);
     }
@@ -1844,9 +1795,6 @@ namespace fnv_0059e390 {
 void __cdecl DebugLog(const char*, ...);
 
 
-
-__declspec(thread) extern char tls_pad[0x268];
-__declspec(thread) extern bool bConsoleEcho;
 
 // Sets afReturnValue to 1.0 if apParam1 is a completed TESQuest, otherwise 0.0, logs it when console echo is on, and returns true.
 // @fnv 0x0059e390
@@ -1862,7 +1810,7 @@ bool __cdecl Script_GetQuestCompletedConditionFunction(TESObjectREFR* apRefObjec
     {
         afReturnValue = 1.0;
     }
-    if ((&bConsoleEcho)[0])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetQuestCompleted >> %0.2f", afReturnValue);
     }
@@ -1887,14 +1835,6 @@ namespace TESQuestNamespace {
 
 }
 
-struct TLSData
-{
-    unsigned char pad[0x268];
-    bool bConsoleEcho;
-};
-
-extern __declspec(thread) TLSData g_tlsData;
-
 // Sets afReturnValue to the quest's stage (or 0 if no quest), logs it when console echo is on, and returns true.
 // @fnv 0x0059e420
 // src: XBOX_RETAIL_PDB 0x0059e420
@@ -1908,7 +1848,7 @@ bool __cdecl Script_GetStageConditionFunction(TESObjectREFR* apRefObject, void* 
     {
         afReturnValue = reinterpret_cast<TESQuest*>(pQuest)->GetStageMask();
     }
-    if (g_tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetStage >> %0.2f", afReturnValue);
     }
@@ -1919,8 +1859,6 @@ namespace fnv_0059e8e0 {
 
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern char g_tlspad[0x268];
-__declspec(thread) extern bool g_consoleEcho;
 
 // Writes 1.0 or 0.0 to result depending on whether Sky::GetInstance()->IsRaining() is true, logs it when console echo is on, and returns true.
 // @fnv 0x0059e8e0
@@ -1932,7 +1870,7 @@ bool __cdecl Script_GetIsRainingConditionFunction(TESObjectREFR* apRefObject, vo
 {
     Sky* pWeatherSky = Sky::GetInstance();
     afReturnValue = pWeatherSky->IsRaining() ? 1.0f : 0.0f;
-    if (g_consoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("GetIsRaining >> %0.2f", afReturnValue);
     return true;
 }
@@ -1942,9 +1880,6 @@ int __fastcall _FNV_GetFormType(void*);
 void __cdecl DebugLog(const char*, ...);
 
 
-
-__declspec(thread) extern char tls_pad_0059f0c0[0x268];
-__declspec(thread) extern bool tls_bEchoConsole;
 
 // Sets the return value to 1.0 if the reference (or apParam2 if it is a reference) is in the world space given by apParam1, and logs the result.
 // @fnv 0x0059f0c0
@@ -1990,7 +1925,7 @@ bool __cdecl Script_GetInWorldspaceConditionFunction(TESObjectREFR* apRefObject,
         *afReturnValue = 1.0;
     }
 
-    if (tls_bEchoConsole)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetInWorldspace >> %0.2f", *afReturnValue);
     }
@@ -2001,7 +1936,6 @@ bool __cdecl Script_GetInWorldspaceConditionFunction(TESObjectREFR* apRefObject,
 namespace fnv_0059f3c0 {
 int __fastcall _FNV_GetFormType(void* form);
 void __cdecl DebugLog(char const* format, ...);
-__declspec(thread) extern bool bConsoleOutput;
 
 
 
@@ -2023,7 +1957,7 @@ bool __cdecl Script_GetIsSexConditionFunction(TESObjectREFR* apRefObject, void* 
     {
         afReturnValue = 1.0;
     }
-    if ((&bConsoleOutput)[0x268])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsSex >> %0.2f", afReturnValue);
     }
@@ -2037,13 +1971,6 @@ TESBoundObject* __fastcall ExtraDataList_GetLevCreaOriginalBase(ExtraDataList*);
 void __cdecl DebugLog(char const*, ...);
 
 
-
-struct TLSData_0059f7b0
-{
-    char pad[0x268];
-    bool bConsoleOutput;
-};
-__declspec(thread) extern TLSData_0059f7b0 tls_0059f7b0;
 
 // Sets afReturnValue to 1.0 if the reference's bound object matches apParam1, otherwise 0.0, and logs the result when console output is enabled.
 // @fnv 0x0059f7b0
@@ -2081,7 +2008,7 @@ bool __cdecl Script_GetIsIDConditionFunction(TESObjectREFR* apRefObject, void* a
             afReturnValue = 1.0;
         }
     }
-    if (tls_0059f7b0.bConsoleOutput)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsID >> %0.2f", afReturnValue);
     }
@@ -2101,8 +2028,6 @@ struct TESObjectREFR_View_0059f940
     TESObjectREFR_VTable_0059f940* vtable;
 };
 
-__declspec(thread) extern unsigned char tls_pad_0059f940[0x269];
-
 // Sets afReturnValue to 1.0 if apRefObject's vtable IsChild returns true, otherwise 0.0, logs it when TLS flag is set, and returns true.
 // @fnv 0x0059f940
 // src: XBOX_RETAIL_PDB 0x0059f940 (was EXE)
@@ -2118,7 +2043,7 @@ bool __cdecl Script_GetIsChildConditionFunction(TESObjectREFR* apRefObject, void
             afReturnValue = 1.0;
         }
     }
-    if (tls_pad_0059f940[0x268])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsChild >> %0.2f", afReturnValue);
     }
@@ -2134,14 +2059,6 @@ class IdleAnimationManager
 void __cdecl DebugLog(char const*, ...);
 int __fastcall _FNV_GetFormType(TESObject*);
 
-struct ConsoleEchoTLS
-{
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-
-__declspec(thread) extern ConsoleEchoTLS tls_consoleEcho;
-
 // @fnv 0x0059fa90
 // src: XBOX_PDB 0x0059fa90
 // pdb: Script::GetIsUsedItemTypeConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2156,7 +2073,7 @@ bool __cdecl Script_GetIsUsedItemTypeConditionFunction(TESObjectREFR* apRefObjec
     {
         afReturnValue = 1.0;
     }
-    if (tls_consoleEcho.bConsoleEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsUsedItemType >> %0.2f", afReturnValue);
     }
@@ -2172,14 +2089,6 @@ class IdleAnimationManager
 
 void __cdecl DebugLog(char const*, ...);
 
-struct TLSData268
-{
-    char pad[0x268];
-    bool trace;
-};
-
-__declspec(thread) TLSData268 g_tlsData268;
-
 // Sets afReturnValue to 1.0 when GetUsedItemActivate is true (else 0.0), logs it if tracing, and returns true.
 // @fnv 0x0059fb50
 // src: XBOX_PDB 0x0059fb50
@@ -2192,7 +2101,7 @@ bool __cdecl Script_GetUsedItemActivateConditionFunction(TESObjectREFR* apRefObj
     {
         afReturnValue = 1.0;
     }
-    if (g_tlsData268.trace)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsUsedItemActivate >> %0.2f", afReturnValue);
     }
@@ -2202,7 +2111,6 @@ bool __cdecl Script_GetUsedItemActivateConditionFunction(TESObjectREFR* apRefObj
 
 int __fastcall _FNV_GetFormType(void* form);
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) bool bVerboseMode_tls[0x269];
 
 // @fnv 0x0059fbb0
 // src: XBOX_RETAIL_PDB 0x0059fbb0 (was EXE)
@@ -2233,7 +2141,7 @@ bool __cdecl Script_GetIsRefConditionFunction(TESObjectREFR* apRefObject, void* 
     {
         afReturnValue = 1.0;
     }
-    if (bVerboseMode_tls[0x268])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsRef >> %0.2f", afReturnValue);
     }
@@ -2247,7 +2155,6 @@ struct TESGlobalValueReader
 
 int __fastcall _FNV_GetFormType(void* form);
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern unsigned char g_bConditionTrace[0x269];
 
 // @fnv 0x0059fd30
 // src: XBOX_PDB 0x0059fd30
@@ -2262,7 +2169,7 @@ bool __cdecl Script_GetGlobalValueConditionFunction(TESObjectREFR* apRefObject, 
         pglobal = (TESGlobalValueReader*)apParam1;
     if (pglobal)
         afReturnValue = pglobal->GetValue();
-    if (g_bConditionTrace[0x268])
+    if (g_scriptConsoleOutput)
         DebugLog("GetGlobalValue >> %0.2f", afReturnValue);
     return true;
 }
@@ -2271,9 +2178,6 @@ void __cdecl DebugLog(char const*, ...);
 
 
 
-
-extern __declspec(thread) char g_tlspad[0x268];
-extern __declspec(thread) bool g_bEchoConsole;
 
 // Sets result to 1.0 if the reference is an actor that is unconscious, logs the state when console echo is on, and returns true.
 // @fnv 0x0059fee0
@@ -2297,7 +2201,7 @@ bool __cdecl Script_GetUnconsciousConditionFunction(TESObjectREFR* apRefObject, 
             afReturnValue = 1.0;
         }
 
-        if (g_bEchoConsole)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue != 0.0)
             {
@@ -2314,20 +2218,16 @@ bool __cdecl Script_GetUnconsciousConditionFunction(TESObjectREFR* apRefObject, 
 }
 
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) struct
-{
-    char pad[0x268];
-    unsigned char dbg;
-} tlsData;
-// Stores a random percentage from FUN_005a00a0(100) into result, logs it when tlsData.dbg is set, and returns true.
+
+// Stores a random percentage from FUN_005a00a0(100) into result, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a0040
 // src: XBOX_PDB 0x005a0040
 // pdb: Script::GetRandomPercentConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
 // pdb params: apRefObject, apParam1, apParam2, afReturnValue
-bool __cdecl Script_GetRandomPercentConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue)
+bool Script::EvaluateRandomPercentage(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue)
 {
     afReturnValue = (double)RandomUnsignedInt(100);
-    if (tlsData.dbg)
+    if (g_scriptConsoleOutput)
         DebugLog("GetRandomPercent >> %0.2f", afReturnValue);
     return true;
 }
@@ -2343,10 +2243,9 @@ unsigned int RandomUnsignedInt(unsigned int aiMax)
 }
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern bool tls_conditionEcho;
 
 
-// Sets result to the reference's actor level (0 if not an actor) and logs it when tls_conditionEcho is set; returns true.
+// Sets result to the reference's actor level (0 if not an actor) and logs it when g_scriptConsoleOutput is set; returns true.
 // @fnv 0x005a00c0
 // src: XBOX_PDB 0x005a00c0
 // pdb: Script::GetLevelConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2364,7 +2263,7 @@ bool __cdecl Script_GetLevelConditionFunction(TESObjectREFR* apRefObject, void* 
     {
         afReturnValue = (double)pactor->GetLevel();
     }
-    if (tls_conditionEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetLevel >> %0.2f", afReturnValue);
     }
@@ -2375,13 +2274,6 @@ struct TES;
 extern TES* g_TES;
 short __fastcall FindActorBaseValue(TES*, int, TESActorBase*);
 void __cdecl DebugLog(char const*, ...);
-
-struct TLSDataView
-{
-    char pad[0x268];
-    bool bShowConditionTrace;
-};
-__declspec(thread) extern TLSDataView g_tlsView;
 
 // Sets afReturnValue to 0, then if apParam1 is non-null stores the result of FindActorBaseValue on g_TES and logs it when condition tracing is on; returns true.
 // @fnv 0x005a01f0
@@ -2396,7 +2288,7 @@ bool __cdecl Script_GetDeadCountConditionFunction(TESObjectREFR* apRefObject, vo
     if (ptarget)
     {
         afReturnValue = ((short(__thiscall*)(TES*, TESActorBase*))FindActorBaseValue)(g_TES, ptarget);
-        if (g_tlsView.bShowConditionTrace)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("Dead Count: %0.2f", afReturnValue);
         }
@@ -2413,9 +2305,8 @@ bool ConditionPlayerCharacter::TestConditionFlags(unsigned int mask)
 
 void __cdecl DebugLog(char const*, ...);
 bool __fastcall IsWeaponDrawn(Actor*);
-__declspec(thread) extern unsigned char g_bConditionTrace[0x269];
 
-// Sets afReturnValue to 1.0 when apRefObject is an actor for which FUN_008a16d0 is true, otherwise 0.0, and logs the result when g_bConditionTrace[0x268] is set.
+// Sets afReturnValue to 1.0 when apRefObject is an actor for which FUN_008a16d0 is true, otherwise 0.0, and logs the result when g_scriptConsoleOutput is set.
 // @fnv 0x005a0550
 // src: XBOX_PDB 0x005a0550
 // pdb: Script::IsWeaponOutConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2429,7 +2320,7 @@ bool __cdecl Script_IsWeaponOutConditionFunction(TESObjectREFR* apRefObject, voi
         pactor = (Actor*)apRefObject;
     if (pactor && IsWeaponDrawn(pactor))
         afReturnValue = 1.0;
-    if (g_bConditionTrace[0x268])
+    if (g_scriptConsoleOutput)
         DebugLog("Is Weapon Out >> %0.2f", afReturnValue);
     return true;
 }
@@ -2611,15 +2502,6 @@ typedef char _sizecheck_Animation[sizeof(Animation) == 316 ? 1 : -1];
 
 void __cdecl DebugLog(char const*, ...);
 
-struct TLSData_005a0f10
-{
-    unsigned char pad[0x268];
-    bool bEcho;
-};
-__declspec(thread) TLSData_005a0f10 g_tlsData_005a0f10;
-
-
-
 // @fnv 0x005a0f10
 // src: XBOX_PDB 0x005a0f10
 // pdb: Script::IsIdlePlayingConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2639,7 +2521,7 @@ bool __cdecl Script_IsIdlePlayingConditionFunction(TESObjectREFR* apRefObject, v
             }
         }
     }
-    if (g_tlsData_005a0f10.bEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Is Idle Playing >> %0.2f", *afReturnValue);
     }
@@ -2650,13 +2532,6 @@ void __cdecl DebugLog(char const*, ...);
 bool __fastcall Actor_IsTalking(Actor*);
 MobileObject* __fastcall TESObjectREFR_GetMobileObjectExtra(TESObjectREFR*);
 bool __fastcall MobileObject_IsTalking(MobileObject*);
-
-struct TLSData_005a1150
-{
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-__declspec(thread) TLSData_005a1150 g_tls_005a1150;
 
 // @fnv 0x005a1150
 // src: XBOX_RETAIL_PDB 0x005a1150
@@ -2680,7 +2555,7 @@ bool __cdecl Script_IsTalkingConditionFunction(TESObjectREFR* apRefObject, void*
         if (pmob && MobileObject_IsTalking(pmob))
             afReturnValue = 1.0;
     }
-    if (g_tls_005a1150.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("Talking >> %0.2f", afReturnValue);
     return true;
 }
@@ -2692,10 +2567,7 @@ void __cdecl DebugLog(const char*, ...);
 
 
 
-__declspec(thread) extern char tls_pad[0x268];
-__declspec(thread) extern bool tls_bEcho;
-
-// Returns 1.0 in afReturnValue when the actor's current package matches the given package form, else 0.0; logs the result if tls_bEcho is set.
+// Returns 1.0 in afReturnValue when the actor's current package matches the given package form, else 0.0; logs the result if g_scriptConsoleOutput is set.
 // @fnv 0x005a1c90
 // src: XBOX_PDB 0x005a1c90
 // pdb: Script::GetIsCurrentPackageConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2733,7 +2605,7 @@ bool __cdecl Script_GetIsCurrentPackageConditionFunction(TESObjectREFR* apRefObj
         }
     }
 
-    if (tls_bEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetIsCurrentPackage >> %0.2f", afReturnValue);
     }
@@ -2750,17 +2622,6 @@ class Calendar
 extern Calendar g_calendar;
 void __cdecl DebugLog(const char*, ...);
 
-namespace fnv_anon_tesconditionfunctions {}
-using namespace fnv_anon_tesconditionfunctions;
-namespace fnv_anon_tesconditionfunctions {
-struct TLSData
-{
-    char pad[0x268];
-    bool bEcho;
-};
-}
-extern __declspec(thread) TLSData g_tlsData;
-
 // Sets result to the calendar's day-of-week value, logs it when TLS echo is enabled, and returns true.
 // @fnv 0x005a1d80
 // src: XBOX_PDB 0x005a1d80
@@ -2770,7 +2631,7 @@ bool __cdecl Script_GetDayOfWeekConditionFunction(TESObjectREFR* apRefObject, vo
 {
     afReturnValue = 0.0;
     afReturnValue = g_calendar.GetGameDayOfWeek();
-    if (g_tlsData.bEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetDayOfWeek >> %0.2f", afReturnValue);
     }
@@ -2783,15 +2644,9 @@ struct FUN_005a1de0_player
 {
     bool PlayerCharacter_IsSleeping();
 };
-struct FUN_005a1de0_tls
-{
-    char pad[0x268];
-    unsigned char dbg;
-};
 extern FUN_005a1de0_player* pPlayer;
-extern __declspec(thread) FUN_005a1de0_tls tlsData;
 void __cdecl DebugLog(char const*, ...);
-// Sets result to 1.0 if the player is sleeping, otherwise 0.0, logs it when tlsData.dbg is set, and returns true.
+// Sets result to 1.0 if the player is sleeping, otherwise 0.0, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a1de0
 // src: XBOX_PDB 0x005a1de0
 // pdb: Script::IsPCSleepingConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2805,7 +2660,7 @@ bool __cdecl Script_IsPCSleepingConditionFunction(TESObjectREFR* apRefObject, vo
     else
         fValue = 0.0f;
     afReturnValue = fValue;
-    if (tlsData.dbg)
+    if (g_scriptConsoleOutput)
         DebugLog("IsPlayerSleeping >> %0.2f", afReturnValue);
     return true;
 }
@@ -2828,18 +2683,6 @@ bool Actor::IsSwimming_005a2030()
 
 void __cdecl DebugLog(char const*, ...);
 
-namespace fnv_anon_tesconditionfunctions {}
-using namespace fnv_anon_tesconditionfunctions;
-namespace fnv_anon_tesconditionfunctions {
-struct ConditionPacketTlsLayout
-{
-    unsigned char padding[0x268];
-    bool verbose;
-};
-
-__declspec(thread) ConditionPacketTlsLayout g_conditionPacketTls;
-}
-
 // Sets afReturnValue to 1.0 if the given faction considers the player an enemy, otherwise 0.0, and logs the result when verbose.
 // @fnv 0x005a21f0
 // src: XBOX_RETAIL_PDB 0x005a21f0
@@ -2853,7 +2696,7 @@ bool __cdecl Script_GetPlayerEnemyofFactionConditionFunction(TESObjectREFR* apRe
     if (pFaction && pFaction->GetPCAnEnemy())
         afReturnValue = 1.0;
 
-    if (g_conditionPacketTls.verbose)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             DebugLog("PC Is an Enemy of the faction.");
@@ -2866,12 +2709,7 @@ bool __cdecl Script_GetPlayerEnemyofFactionConditionFunction(TESObjectREFR* apRe
 namespace fnv_005a2330 {
 
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) struct
-{
-    char pad[0x268];
-    unsigned char dbg;
-} tlsData;
-// Sets result to 1.0 if ref is valid and FUN_00477ba0 returns true, otherwise 0.0, logs it when tlsData.dbg is set, and returns true.
+// Sets result to 1.0 if ref is valid and FUN_00477ba0 returns true, otherwise 0.0, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a2330
 // src: XBOX_PDB 0x005a2330
 // pdb: Script::GetDestroyedConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -2881,7 +2719,7 @@ bool __cdecl Script_GetDestroyedConditionFunction(TESObjectREFR* apRefObject, vo
     afReturnValue = 0.0;
     if (apRefObject && apRefObject->FUN_00477ba0())
         afReturnValue = 1.0;
-    if (tlsData.dbg)
+    if (g_scriptConsoleOutput)
         DebugLog("GetDestroyed >> %.0f", afReturnValue);
     return true;
 }
@@ -2889,14 +2727,6 @@ bool __cdecl Script_GetDestroyedConditionFunction(TESObjectREFR* apRefObject, vo
 
 void __cdecl DebugLog(char const*, ...);
 
-
-struct TLSData_005a2390
-{
-    char pad[0x268];
-    bool conditionTrace;
-};
-
-__declspec(thread) TLSData_005a2390 g_tls_005a2390;
 
 struct VTableStub_005a2390
 {
@@ -3027,7 +2857,7 @@ bool __cdecl Script_HasMagicEffectConditionFunction(TESObjectREFR* apRefObject, 
             afReturnValue = 1.0;
         }
     }
-    if (g_tls_005a2390.conditionTrace)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Has Magic Effect >> %0.2f", afReturnValue);
     }
@@ -3036,14 +2866,6 @@ bool __cdecl Script_HasMagicEffectConditionFunction(TESObjectREFR* apRefObject, 
 
 extern PlayerCharacter* pPlayer;
 void __cdecl DebugLog(const char*, ...);
-
-struct TlsBlock_005a2890
-{
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-
-__declspec(thread) TlsBlock_005a2890 tls_005a2890;
 
 // Zeroes afReturnValue, sets it from a PlayerCharacter virtual call when apRefObject is the player, logs it if console echo is on, and returns true.
 // @fnv 0x005a2890
@@ -3057,7 +2879,7 @@ bool __cdecl Script_GetCannibalConditionFunction(TESObjectREFR* apRefObject, voi
     {
         afReturnValue = (*reinterpret_cast<bool(__thiscall***)(PlayerCharacter*)>(pPlayer))[0x364 / 4](pPlayer);
     }
-    if (tls_005a2890.bConsoleEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Player is in Cannibal action >> %0.2f", afReturnValue);
     }
@@ -3066,7 +2888,6 @@ bool __cdecl Script_GetCannibalConditionFunction(TESObjectREFR* apRefObject, voi
 
 void __cdecl DebugLog(char const*, ...);
 bool __fastcall GetExtraDataVersion(Actor*);
-__declspec(thread) bool bConsoleEcho_tls_dummy[0x269];
 
 // Sets afReturnValue to 1.0 if apRefObject is an Actor for which GetExtraDataVersion returns true, otherwise 0.0, and logs the result when console echo is enabled.
 // @fnv 0x005a29d0
@@ -3085,7 +2906,7 @@ bool __cdecl Script_HasBeenEatenConditionFunction(TESObjectREFR* apRefObject, vo
             afReturnValue = 1.0;
         }
     }
-    if (bConsoleEcho_tls_dummy[0x268])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Actor has been eaten >> %0.2f", afReturnValue);
     }
@@ -3097,7 +2918,6 @@ namespace fnv_005a2e20 {
 
 extern PlayerCharacter* pPlayer;
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) bool bConditionPrint;
 
 
 
@@ -3119,7 +2939,7 @@ bool __cdecl Script_GetOwnershipConditionFunction(TESObjectREFR* apRefObject, vo
     {
         afReturnValue = 1.0;
     }
-    if (bConditionPrint)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
         {
@@ -3135,7 +2955,6 @@ bool __cdecl Script_GetOwnershipConditionFunction(TESObjectREFR* apRefObject, vo
 }  // namespace fnv_005a2e20
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern unsigned char g_bConsoleEcho_0268[0x269];
 
 extern bool (__thiscall Actor::*volatile pfn_Actor_IsSneaking)();
 extern char const*(__cdecl* volatile pfn_TESFullName_GetFullName)(TESForm*);
@@ -3163,7 +2982,7 @@ bool __cdecl Script_IsSneakingConditionFunction(TESObjectREFR* apRefObject, void
     {
         afReturnValue = 1.0;
     }
-    if (g_bConsoleEcho_0268[0x268])
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
         {
@@ -3184,8 +3003,6 @@ namespace TESFullName_ns {
 
 }
 
-__declspec(thread) extern bool bConsoleOutput;
-
 // Sets afReturnValue to 1.0 if the reference is an actor that is running, logs the result when console output is enabled, and returns true.
 // @fnv 0x005a3010
 // src: XBOX_PDB 0x005a3010
@@ -3204,7 +3021,7 @@ bool __cdecl Script_IsRunningConditionFunction(TESObjectREFR* apRefObject, void*
     {
         afReturnValue = 1.0;
     }
-    if ((&bConsoleOutput)[0x268])
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
         {
@@ -3223,13 +3040,6 @@ void __cdecl DebugLog(char const*, ...);
 bool __fastcall FUN_00425fd0(TESObjectCELL* apCell);
 char const* __cdecl TESFullName_GetFullName(TESForm* apForm);
 
-struct TLSData
-{
-    char pad[0x268];
-    bool verbose;
-};
-static __declspec(thread) TLSData s_tlsData;
-
 // Sets afReturnValue to 1.0 if apRefObject's parent cell passes FUN_00425fd0, else 0.0, logs the result when verbose, and returns true.
 // @fnv 0x005a3270
 // src: XBOX_RETAIL_PDB 0x005a3270
@@ -3242,7 +3052,7 @@ bool __cdecl Script_IsInInteriorConditionFunction(TESObjectREFR* apRefObject, vo
     {
         afReturnValue = 1.0;
     }
-    if (s_tlsData.verbose)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
         {
@@ -3258,13 +3068,6 @@ bool __cdecl Script_IsInInteriorConditionFunction(TESObjectREFR* apRefObject, vo
 }  // namespace fnv_005a3270
 
 namespace fnv_005a3310 {
-struct TLSData
-{
-    unsigned char padding[0x268];
-    bool consoleOutput;
-};
-
-extern __declspec(thread) TLSData g_tlsData;
 
 int __cdecl MiscStatManager_GetVal(int);
 void __cdecl DebugLog(const char*, ...);
@@ -3279,7 +3082,7 @@ bool __cdecl Script_GetPCMiscStatConditionFunction(TESObjectREFR* apRefObject, v
 {
     int stat = (int)apParam1;
     afReturnValue = MiscStatManager_GetVal(stat);
-    if (g_tlsData.consoleOutput)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Player misc stat value %.02f", afReturnValue);
     }
@@ -3360,9 +3163,8 @@ bool __cdecl Script_GetHasNoteConditionFunction(TESObjectREFR* apRefObject, void
 
 int __fastcall TESObjectREFR_GetCauseofDeath(Actor* actor);
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) bool bEchoConsole;
 
-// Sets result to -1.0, or to FUN_005730d0 of the reference when it is an Actor, logs it if bEchoConsole, and returns true.
+// Sets result to -1.0, or to FUN_005730d0 of the reference when it is an Actor, logs it if g_scriptConsoleOutput, and returns true.
 // @fnv 0x005a3d30
 // src: XBOX_PDB 0x005a3d30
 // pdb: Script::GetCauseofDeathConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -3376,7 +3178,7 @@ bool __cdecl Script_GetCauseofDeathConditionFunction(TESObjectREFR* reference, v
         Actor* pactor = reinterpret_cast<Actor*>(reference);
         result = static_cast<double>(TESObjectREFR_GetCauseofDeath(pactor));
     }
-    if (bEchoConsole)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Cause of death is >> %0.2f", result);
     }
@@ -3664,13 +3466,6 @@ bool __cdecl Cmd_IsActorTalkingThroughActivator_Eval(TESObjectREFR* reference, v
 namespace fnv_005a4480 {
 void __cdecl DebugLog(char const*, ...);
 
-namespace fnv_anon_tesconditionfunctions {}
-using namespace fnv_anon_tesconditionfunctions;
-namespace fnv_anon_tesconditionfunctions {
-__declspec(thread) char tls_pad[0x268];
-__declspec(thread) bool tls_showDebug;
-}
-
 struct MobileObjectEmotionView
 {
     virtual void v0();
@@ -3874,7 +3669,7 @@ bool __cdecl Script_GetDialogueEmotionConditionFunction(TESObjectREFR* apRefObje
             *afReturnValue = -1.0;
         }
     }
-    if (tls_showDebug)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetEmotion >> %0.2f", *afReturnValue);
     }
@@ -4123,8 +3918,6 @@ struct VTableCall_38c
 };
 }
 
-__declspec(thread) extern unsigned char tls_pad_268[0x269];
-
 // @fnv 0x005a4780
 // src: XBOX_RETAIL_PDB 0x005a4780
 // pdb: Script::IsLastPlayedIdleConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -4141,7 +3934,7 @@ bool __cdecl Script_IsLastPlayedIdleConditionFunction(TESObjectREFR* reference, 
         {
             afReturnValue = 1.0;
         }
-        if (tls_pad_268[0x268])
+        if (g_scriptConsoleOutput)
         {
             DebugLog("The last idle played was  >> %d", afReturnValue);
         }
@@ -4153,14 +3946,6 @@ bool __cdecl Script_IsLastPlayedIdleConditionFunction(TESObjectREFR* reference, 
 void __cdecl DebugLog(char const*, ...);
 extern PlayerCharacter* pPlayer;
 
-
-struct TLSData_005a49f0
-{
-    unsigned char pad[0x268];
-    bool bConsoleEcho;
-};
-
-__declspec(thread) TLSData_005a49f0 tls_005a49f0;
 
 // Sets afReturnValue to 1.0 if the actor's faction is hostile to the player due to crime, and logs the result when console echo is enabled.
 // @fnv 0x005a49f0
@@ -4179,7 +3964,7 @@ bool __cdecl Script_GetActorFactionPlayerEnemyConditionFunction(TESObjectREFR* a
         pactor->GetReactionToActor(reinterpret_cast<Actor*>(pPlayer), &bcrime);
         if (bcrime)
             afReturnValue = 1.0;
-        if (tls_005a49f0.bConsoleEcho)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue != 0.0)
                 DebugLog("This actor's faction is an enemy of player because of crime");
@@ -4199,13 +3984,6 @@ struct MapMarkerData
 
 MapMarkerData* __fastcall TESObjectREFR_GetMapMarkerData(TESObjectREFR* ref);
 void __cdecl DebugLog(char const*, ...);
-
-namespace fnv_anon_tesconditionfunctions {}
-using namespace fnv_anon_tesconditionfunctions;
-namespace fnv_anon_tesconditionfunctions {
-__declspec(thread) unsigned char tls_padding[0x268];
-__declspec(thread) bool bVerboseMode;
-}
 
 // @fnv 0x005a51e0
 // src: XBOX_PDB 0x005a51e0
@@ -4227,7 +4005,7 @@ bool __cdecl Script_GetMapMarkerVisibleConditionFunction(TESObjectREFR* apRefObj
             }
         }
     }
-    if (bVerboseMode)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("marker state = %.0f", afReturnValue);
     }
@@ -4238,7 +4016,6 @@ bool __cdecl Script_GetMapMarkerVisibleConditionFunction(TESObjectREFR* apRefObj
 namespace fnv_005a5330 {
 void __cdecl DebugLog(char const*, ...);
 extern PlayerCharacter* pPlayer;
-__declspec(thread) extern bool tls_0268;
 
 
 
@@ -4264,7 +4041,7 @@ bool __cdecl Script_IsGreetingPlayerConditionFunction(TESObjectREFR* apRefObject
             afReturnValue = 1.0;
         }
     }
-    if (tls_0268)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsGreeting the player >> %.2f", afReturnValue);
     }
@@ -4273,7 +4050,6 @@ bool __cdecl Script_IsGreetingPlayerConditionFunction(TESObjectREFR* apRefObject
 }  // namespace fnv_005a5330
 
 void __cdecl DebugLog(const char*, ...);
-__declspec(thread) extern bool bEchoConsole;
 
 
 
@@ -4290,7 +4066,7 @@ bool __cdecl Cmd_GetObjectiveCompleted_Eval(TESObjectREFR* apRefObject, void* ap
         if (pobjective)
         {
             afReturnValue = pobjective->GetCompleted() ? 1.0 : 0.0;
-            if (bEchoConsole)
+            if (g_scriptConsoleOutput)
             {
                 DebugLog("GetObjectiveCompleted >> %0.2f", afReturnValue);
             }
@@ -4302,8 +4078,6 @@ bool __cdecl Cmd_GetObjectiveCompleted_Eval(TESObjectREFR* apRefObject, void* ap
 void __cdecl DebugLog(const char*, ...);
 
 
-
-__declspec(thread) extern unsigned char tls_padding_005a5de0[0x269];
 
 // Looks up the quest objective by index and writes 1.0 or 0.0 to afReturnValue depending on whether it is displayed, logging the result when enabled.
 // @fnv 0x005a5de0
@@ -4318,7 +4092,7 @@ bool __cdecl GetQuestObjectiveDisplayed(TESObjectREFR* apRefObject, void* apPara
         if (pobjective)
         {
             afReturnValue = pobjective->GetDisplayed() ? 1.0 : 0.0;
-            if (tls_padding_005a5de0[0x268])
+            if (g_scriptConsoleOutput)
             {
                 DebugLog("GetObjectiveDisplayed >> %0.2f", afReturnValue);
             }
@@ -4330,13 +4104,6 @@ bool __cdecl GetQuestObjectiveDisplayed(TESObjectREFR* apRefObject, void* apPara
 extern PlayerCharacter* pPlayer;
 void __cdecl DebugLog(char const*, ...);
 bool __fastcall PlayerCharacter_IsHardcore(PlayerCharacter* pThis);
-__declspec(thread) extern bool g_bShowConsoleOutput;
-
-struct TLSDataPad
-{
-    unsigned char pad[0x267];
-    bool bShowConsoleOutput;
-};
 
 // Stores whether the player is in hardcore mode into afReturnValue and logs it when console output is enabled; always returns true.
 // @fnv 0x005a5f90
@@ -4349,7 +4116,7 @@ bool __cdecl Script_IsHardcoreConditionalFunction(TESObjectREFR* apRefObject, vo
     {
         afReturnValue = PlayerCharacter_IsHardcore(pPlayer);
     }
-    if ((&g_bShowConsoleOutput)[0x268])
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsHardcore? >> %f", afReturnValue);
     }
@@ -4379,7 +4146,6 @@ unsigned int __fastcall PlayerCharacter_GetCasinoDataList(char* thisPtr)
 
 int __fastcall _FNV_GetFormType(void*);
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_tlsFlag;
 // Sets afReturnValue to 1.0 if apRefObject and apParam1 (when a reference form) share the same parent cell, otherwise 0.0, and returns true.
 // @fnv 0x0059ee80
 // src: XBOX_PDB 0x0059ee80
@@ -4412,7 +4178,7 @@ bool Script_GetInSameCellConditionFunction(TESObjectREFR* apRefObject, void* apP
     ptestcell = ptestref ? ptestref->GetParentCell() : 0;
     if (prefcell && ptestcell && prefcell == ptestcell)
         *afReturnValue = 1.0;
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         DebugLog("GetInSameCell >> %0.2f", *afReturnValue);
     return true;
 }
@@ -4429,7 +4195,6 @@ int __fastcall _FNV_GetFormType(void*);
 
 extern PlayerCharacter* g_thePlayer;
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_tlsFlag;
 // @fnv 0x0059fc50
 // src: XBOX_PDB 0x0059fc50
 // pdb: Script::GetFactionRankConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -4449,13 +4214,12 @@ bool Script_GetFactionRankConditionFunction(TESObjectREFR* apRefObject, void* ap
         pfac = (TESFaction*)apParam1;
     if (pact && pfac)
         *afReturnValue = (double)((FUN_008b8290_shell*)pact)->Actor_GetFactionRank(pfac, (void*)pact == (void*)g_thePlayer);
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         DebugLog("GetFactionRank >> %0.2f", *afReturnValue);
     return true;
 }
 
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_tlsFlag;
 // Sets the return value to 0, then if the reference is valid and passes a check, queries its perk rank and sets the return value to 1 when the rank is nonzero.
 // @fnv 0x005a4630
 // src: XBOX_PDB 0x005a4630
@@ -4471,7 +4235,7 @@ bool Script_HasPerkConditionFunction(TESObjectREFR* apRefObject, void* apParam1,
         void* pactor = apRefObject;
         bool bAlt = (apParam2 != 0) ? true : false;
         irank = ((unsigned char(__thiscall*)(void*, void*, bool))(*(void***)pactor)[0x128])(pactor, apParam1, bAlt);
-        if (g_tlsFlag)
+        if (g_scriptConsoleOutput)
             DebugLog("Perk Rank >> %d", irank);
         if (irank)
             *afReturnValue = 1.0;
@@ -4484,7 +4248,6 @@ struct ActorH
     int GetReactionToActor(void*, bool*);
 };
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_tlsFlag;
 // @fnv 0x005a46d0
 // src: XBOX_RETAIL_PDB 0x005a46d0
 // pdb: Script::GetFactionRelationConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -4502,7 +4265,7 @@ bool Script_GetFactionRelationConditionFunction(TESObjectREFR* apRefObject, void
         ptarg = apParam1;
         bcrime = false;
         *afReturnValue = (double)pactor->GetReactionToActor(ptarg, &bcrime);
-        if (g_tlsFlag)
+        if (g_scriptConsoleOutput)
             DebugLog("Faction Relation  >> %d", (unsigned int)*afReturnValue);
     }
     return true;
@@ -4520,7 +4283,6 @@ struct IC
 extern unsigned int DAT_011ca278;
 extern double g_d100;
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_tlsFlag;
 // @fnv 0x005a5270
 // src: XBOX_PDB 0x005a5270
 // pdb: Script::GetWeaponHealthPercConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -4542,7 +4304,7 @@ bool Script_GetWeaponHealthPercConditionFunction(TESObjectREFR* apRefObject, voi
                 *afReturnValue = g_d100;
         }
     }
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         DebugLog("GetWeaponHealthPerc >> %0.2f", *afReturnValue);
     return true;
 }
@@ -4566,8 +4328,6 @@ struct fnv_005aa630
 };
 bool __cdecl Script_IsPendingEnabledReference(int);
 
-extern __declspec(thread) bool DAT_01272268;
-
 // @fnv 0x0059cf50
 // src: XBOX_PDB 0x0059cf50
 // pdb: Script::GetDisabledConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -4587,7 +4347,7 @@ bool __cdecl Script_GetDisabledConditionFunction(TESObjectREFR* apRefObject, voi
     {
         *afReturnValue = (m_pScriptLocals->m_cFlags & 1) ? true : false;
     }
-    if (DAT_01272268)
+    if (g_scriptConsoleOutput)
         DebugLog("GetDisabled >> %0.f", *afReturnValue);
     return true;
 }
@@ -4646,7 +4406,6 @@ typedef char _sizecheck_BGSOpenCloseForm[sizeof(BGSOpenCloseForm) == 4 ? 1 : -1]
 
 void __cdecl DebugLog(char const*, ...);
 int __fastcall _FNV_GetFormType(TESForm*);
-extern __declspec(thread) bool bPrintConditionDebug;
 struct P01RefA
 {
     LockExtraData* GetLock();
@@ -4692,13 +4451,12 @@ bool Script_GetLockedConditionFunction(TESObjectREFR* apRefObject, void* apParam
             }
         }
     }
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("GetLocked >> %0.f", *afReturnValue);
     return true;
 }
 
 void __cdecl DebugLog(char const*, ...);
-extern __declspec(thread) bool bPrintConditionDebug;
 // Sets the return value to 1.0 if the quest passed in apParam1 is enabled, otherwise 0.0, and logs it when condition debug printing is on.
 // @fnv 0x0059e320
 // src: XBOX_PDB 0x0059e320
@@ -4711,7 +4469,7 @@ bool Script_GetQuestRunningConditionFunction(TESObjectREFR* apRefObject, void* a
     TESQuest* pQuest = apParam1 ? (TESQuest*)apParam1 : 0;
     if (pQuest && pQuest->GetEnabled())
         *afReturnValue = 1.0;
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("GetQuestRunning >> %0.2f", *afReturnValue);
     return true;
 }
@@ -4723,12 +4481,6 @@ struct FNStub
 {
     const char* GetFullName();
 };
-struct TLSDebugData
-{
-    unsigned char pad[0x268];
-    bool bLog;
-};
-extern __declspec(thread) TLSDebugData g_tlsDebugData;
 // Reads a reputation value for the given type from arg1 into result and logs it when TLS debug logging is enabled; returns true.
 // @fnv 0x005a5bd0
 // src: EXE 0x005a5bd0
@@ -4740,7 +4492,7 @@ bool __cdecl Cmd_GetReputation_Eval(TESObjectREFR* reference, void* arg1, void* 
         if (pReputationData)
         {
             result = pReputationData->GetUnsignedIntegerPointer(eReputationType);
-            if (g_tlsDebugData.bLog)
+            if (g_scriptConsoleOutput)
                 DebugLog("GetReputation: %s >> %0.2f", ((FNStub*)((char*)pReputationData + 0x18))->GetFullName(),
                          result);
         }
@@ -4749,7 +4501,6 @@ bool __cdecl Cmd_GetReputation_Eval(TESObjectREFR* reference, void* arg1, void* 
 }
 
 namespace fnv_005a5cb0 {
-extern __declspec(thread) bool g_bReputationDebugLog;
 struct FNStub
 {
     const char* GetFullName();
@@ -4769,7 +4520,7 @@ bool __cdecl Cmd_GetReputationThreshold_Eval(TESObjectREFR* reference, void* arg
     if (pRep)
     {
         result = pRep->TESReputation_GetReputationThreshold(bHigh);
-        if (g_bReputationDebugLog)
+        if (g_scriptConsoleOutput)
             DebugLog("GetReputation: %s >> %0.2f", ((FNStub*)((char*)pRep + 0x18))->GetFullName(), result);
     }
     return true;
@@ -4789,7 +4540,6 @@ struct TesconditionfunctionsInterfaceView
 };
 extern unsigned char DAT_011cab24;
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern unsigned char g_tlsDebugFlags[0x300];
 
 // @fnv 0x0059c380
 // src: XBOX_RETAIL_PDB 0x0059c380
@@ -4814,7 +4564,7 @@ bool __cdecl Script_GetMenuModeConditionFunction(TESObjectREFR* apRefObject, voi
         if (TesconditionfunctionsInterfaceView::IsMenuActive(eMenuId, 0))
             *afReturnValue = 1.0;
     }
-    if (g_tlsDebugFlags[0x268])
+    if (g_scriptConsoleOutput)
         DebugLog("MenuMode %d >> %0.2f", eMenuId, *afReturnValue);
     return true;
 }
@@ -4822,7 +4572,6 @@ bool __cdecl Script_GetMenuModeConditionFunction(TESObjectREFR* apRefObject, voi
 namespace fnv_005a3180 {
 
 void __cdecl DebugLog(char const*, ...);
-__declspec(thread) extern unsigned char g_tlsDebugFlags[0x300];
 struct PCH
 {
     bool HasCombatState();
@@ -4847,7 +4596,7 @@ bool __cdecl Script_IsInCombatConditionFunction(TESObjectREFR* apRefObject, void
     bool bsearch = false;
     if ((PlayerCharacter*)pact == g_thePlayer)
         *afReturnValue = (double)((ConditionPlayerCharacter*)g_thePlayer)->CheckCombatState(&bsearch);
-    if (g_tlsDebugFlags[0x268])
+    if (g_scriptConsoleOutput)
     {
         if (*afReturnValue != 0.0)
             DebugLog("%s is in combat", TESFullName::GetFullName((TESForm*)pact));
@@ -4930,8 +4679,6 @@ bool __cdecl Cmd_Shared_Eval_5a2a50(TESObjectREFR* apRefObject, void* apParam1, 
 
 
 
-__declspec(thread) unsigned char g_DebugTimePassingFlag;
-
 void __cdecl DebugLog(char const*, ...);
 
 // Sets afReturnValue to 1.0 when the player is sleeping or resting, logs whether time is passing if the debug flag is set, and returns true.
@@ -4946,7 +4693,7 @@ bool __cdecl Script_IsTimePassingConditionFunction(TESObjectREFR* apRefObject, v
         afReturnValue = 1.0;
     }
 
-    if (g_DebugTimePassingFlag)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
         {
@@ -5228,13 +4975,6 @@ struct blob12
 
 typedef char _sizecheck_InventoryChanges[sizeof(InventoryChanges) == 20 ? 1 : -1];
 
-struct TLSConsoleData
-{
-    char pad[0x268];
-    bool bConsoleOutput;
-};
-extern __declspec(thread) TLSConsoleData g_tlsData;
-
 void DebugLog(const char*, ...);
 int FUN_00ec7d40(int);
 TESContainer* __fastcall TESObjectREFR_HasContainer(TESObjectREFR*);
@@ -5260,7 +5000,7 @@ bool Script_GetItemCountConditionFunction(TESObjectREFR* apRefObject, void* apPa
     TESForm* pform = (TESForm*)apParam1;
     if (!TESObjectREFR_HasContainer(ptarget))
     {
-        if (g_tlsData.bConsoleOutput)
+        if (g_scriptConsoleOutput)
             DebugLog("Calling Reference is not a Container Object");
         return true;
     }
@@ -5287,7 +5027,7 @@ bool Script_GetItemCountConditionFunction(TESObjectREFR* apRefObject, void* apPa
             }
         }
     }
-    if (g_tlsData.bConsoleOutput)
+    if (g_scriptConsoleOutput)
         DebugLog("GetItemCount >> %0.2f", *afReturnValue);
     return true;
 }
@@ -5316,7 +5056,6 @@ struct FUN_0059da90_List
 };
 
 void DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char FUN_0059da90_tls[0x269];
 // @fnv 0x0059da90
 // src: XBOX_PDB 0x0059da90
 // pdb: Script::GetEquippedConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -5364,7 +5103,7 @@ bool __cdecl Script_GetEquippedConditionFunction(TESObjectREFR* apRefObject, voi
                 pform = 0;
         }
     }
-    if (FUN_0059da90_tls[0x268])
+    if (g_scriptConsoleOutput)
         DebugLog("GetEquipped >> %0.2f", afReturnValue);
     return true;
 }
@@ -5380,7 +5119,6 @@ struct FUN_00992640_s
 };
 extern void* BGSSaveLoadGlobalDataWorldspacePtr;
 void DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bShowConditionDebug;
 #include "../../include/FIGHT_REACTION.h"
 struct ActorVStand
 {
@@ -5690,7 +5428,7 @@ bool Script_GetShouldAttackConditionFunction(TESObjectREFR* apRefObject, void* a
             ainumber = 100;
         *afReturnValue = ainumber;
     }
-    if (g_bShowConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("GetShouldAttack >> %i", ainumber);
     return true;
 }
@@ -5702,12 +5440,6 @@ void DebugLog(const char*, ...);
 extern TESObjectREFR* DAT_011caaf4;
 extern TESObjectCELL* DAT_011caaf8;
 extern float DAT_011caafc;
-struct FUN_0059ef60_TLS
-{
-    char pad[0x268];
-    bool bDebugOutput;
-};
-extern __declspec(thread) FUN_0059ef60_TLS g_FUN_0059ef60_TLS;
 
 // @fnv 0x0059ef60
 // src: EXE 0x0059ef60
@@ -5759,7 +5491,7 @@ bool Cmd_Shared_Eval_59ef60(TESObjectREFR* apRefObject, void* apParam1, void* ap
             DAT_011caafc = (float)*afReturnValue;
         }
     }
-    if (g_FUN_0059ef60_TLS.bDebugOutput)
+    if (g_scriptConsoleOutput)
         DebugLog("GetInCell >> %0.2f", *afReturnValue);
     return true;
 }
@@ -5768,12 +5500,6 @@ float GetDirectionAngle(const NiPoint3&);
 void DebugLog(const char*, ...);
 extern double DAT_0101ff58;
 extern const double DAT_0102f248;
-struct FUN_005a0410_TLS
-{
-    char padding[0x268];
-    bool bShowDebug;
-};
-__declspec(thread) FUN_005a0410_TLS g_tls_005a0410;
 
 // Computes the angle from the reference to the target reference, normalizes it into range, scales it, and optionally logs it.
 // @fnv 0x005a0410
@@ -5799,7 +5525,7 @@ bool Script_GetHeadingAngleConditionFunction(TESObjectREFR* apRefObject, void* a
             *afReturnValue -= (double)6.2831855f;
         *afReturnValue *= DAT_0102f248;
     }
-    if (g_tls_005a0410.bShowDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("Heading Angle: %0.2f", *afReturnValue);
     return true;
 }
@@ -5896,7 +5622,6 @@ struct SF_Ref
     virtual bool IsActor();
 };
 void DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bConditionDebugOutput;
 
 // @fnv 0x0059d400
 // src: XBOX_PDB 0x0059d400
@@ -5927,7 +5652,7 @@ bool Script_SameFactionConditionFunction(TESObjectREFR* apRefObject, void* apPar
             pCurrentElementNext = FUN_00726070(pCurrentElementNext);
         }
     }
-    if (g_bConditionDebugOutput)
+    if (g_scriptConsoleOutput)
         DebugLog("SameFaction >> %0.2f", afReturnValue);
     return true;
 }
@@ -5937,7 +5662,6 @@ namespace fnv_0059d610 {
 
 
 void __cdecl _DebugLog(const char*, ...);
-__declspec(thread) bool g_bDebugLogEnabled;
 // Sets result to 1.0 if reference and actor1 are both NPCs of form type 0x2a with equal sex, logs the value, and returns true.
 // @fnv 0x0059d610
 // src: XBOX_PDB 0x0059d610
@@ -5969,7 +5693,7 @@ bool __cdecl Script_SameSexConditionFunction(TESObject* apRefObject, TESObject* 
     {
         afReturnValue = 1.0;
     }
-    if (g_bDebugLogEnabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("SameSex >> %0.2f", afReturnValue);
     }
@@ -6519,7 +6243,6 @@ class PCH
 };
 
 void DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bDebugLogDetect;
 
 // Checks whether apRefObject (an actor) detects apParam1, sets afReturnValue to 1 when detection succeeds, and logs the result and light level.
 // @fnv 0x0059d6e0
@@ -6559,7 +6282,7 @@ bool Script_GetDetectedConditionFunction(TESObjectREFR* apRefObject, void* apPar
             afReturnValue = 1;
         ilight = (int)((DetProcV*)((TES*)pdetector)->GetLogDate())->GetLight();
     }
-    if (g_bDebugLogDetect)
+    if (g_scriptConsoleOutput)
         DebugLog("GetDetected >> %i and light %i", iCount, ilight);
     return true;
 }
@@ -6677,7 +6400,6 @@ struct FUN_0059e7d0_Class
 };
 
 void _DebugLog(const char* fmt, ...);
-__declspec(thread) bool _DebugLogEnabled;
 // @fnv 0x0059e700
 // src: XBOX_RETAIL_PDB 0x0059e700 (was EXE)
 // pdb: Script::GetIsPleasantConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -6693,7 +6415,7 @@ bool Script_GetIsPleasantConditionFunction(TESObjectREFR* apRefObject, void* apP
     afReturnValue += pWeatherSky->GetTime() && ((FUN_0059e7d0_Class*)pWeatherSky->GetTime())->TESWeather_IsPleasant()
                          ? 1.0 - reinterpret_cast<ConditionSky*>(pWeatherSky)->GetCurrentWeatherPercent()
                          : 0.0;
-    if (_DebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsPleasant >> %0.2f", afReturnValue);
     return true;
 }
@@ -6706,7 +6428,6 @@ struct FUN_0059e8c0_Class
     bool IsFlag2Set();
 };
 void _DebugLog(const char*, ...);
-__declspec(thread) bool g_pLogDebug;
 // @fnv 0x0059e7f0
 // src: XBOX_RETAIL_PDB 0x0059e7f0 (was EXE)
 // pdb: Script::GetIsCloudyConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -6722,7 +6443,7 @@ bool __cdecl Script_GetIsCloudyConditionFunction(TESObjectREFR* apRefObject, voi
     afReturnValue += pWeatherSky->GetTime() && ((FUN_0059e8c0_Class*)pWeatherSky->GetTime())->IsFlag2Set()
                          ? 1.0 - reinterpret_cast<ConditionSky*>(pWeatherSky)->GetCurrentWeatherPercent()
                          : 0.0;
-    if (g_pLogDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsCloudy >> %0.2f", afReturnValue);
     return true;
 }
@@ -6731,7 +6452,6 @@ bool __cdecl Script_GetIsCloudyConditionFunction(TESObjectREFR* apRefObject, voi
 
 
 void __cdecl _DebugLog(const char* fmt, ...);
-__declspec(thread) unsigned char g_theDebugLevel;
 
 // Sets result to 1.0 if the reference is an actor that is restrained, logs the state when debug logging is enabled, and returns true.
 // @fnv 0x0059ff90
@@ -6749,7 +6469,7 @@ bool __cdecl Script_GetRestrainedConditionFunction(TESObjectREFR* apRefObject, v
     {
         if (actor->Actor_IsRestrained())
             afReturnValue = 1.0;
-        if (g_theDebugLevel)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue != 0.0)
                 _DebugLog("%s is restrained", ((MobileObject*)actor)->GetFullName());
@@ -6765,9 +6485,8 @@ namespace fnv_005a02f0 {
 
 void __cdecl _DebugLog(const char* fmt, ...);
 extern int DAT_0118c608[7];
-__declspec(thread) unsigned char pDebugLog;
 
-// Sets afReturnValue to 1.0 if the player's control bit for apParam1 is disabled, else 0.0, and logs each control's state when pDebugLog is set.
+// Sets afReturnValue to 1.0 if the player's control bit for apParam1 is disabled, else 0.0, and logs each control's state when g_scriptConsoleOutput is set.
 // @fnv 0x005a02f0
 // src: XBOX_PDB 0x005a02f0
 // pdb: Script::GetPlayerControlsDisabledConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -6779,7 +6498,7 @@ bool __cdecl Script_GetPlayerControlsDisabledConditionFunction(TESObjectREFR* ap
     unsigned int ibit = (unsigned int)apParam1;
     if (((ConditionPlayerCharacter*)::g_thePlayer)->TestConditionFlags(ibit))
         afReturnValue = 1.0;
-    if (pDebugLog)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetPlayerControlsDisabled: %0.2f", afReturnValue);
         signed char cDisabledFlags = ((ConditionPlayerCharacter*)::g_thePlayer)->GetConditionFlags();
@@ -6813,7 +6532,6 @@ struct LH
 int __fastcall _FNV_GetFormType(unsigned int);
 extern unsigned int g_uiConditionFunctionState;
 void _DebugLog(const char*, ...);
-extern __declspec(thread) bool bLogConditionFunctions;
 
 // @fnv 0x005a05e0
 // src: XBOX_PDB 0x005a05e0
@@ -6842,7 +6560,7 @@ bool __cdecl Script_IsWeaponInListConditionFunction(TESObjectREFR* apRefObject, 
                 afReturnValue = 1.0;
         }
     }
-    if (bLogConditionFunctions)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsWeaponInList >> %0.2f", afReturnValue);
     return true;
 }
@@ -6853,7 +6571,6 @@ struct OwnedCellOwner
 {
     bool IsActorCellOwner(TESObjectREFR* reference);
 };
-__declspec(thread) unsigned char g_DebugLogFlag;
 // Sets result to 1.0 when reference is an actor whose parent cell reports it as owned, otherwise 0.0, and logs the value when debug logging is enabled.
 // @fnv 0x005a19a0
 // src: XBOX_PDB 0x005a19a0
@@ -6869,7 +6586,7 @@ bool __cdecl Script_IsInMyOwnedCellConditionFunction(TESObjectREFR* apRefObject,
     if (owner && owner->GetParentCell() &&
         reinterpret_cast<OwnedCellOwner*>(owner->GetParentCell())->IsActorCellOwner(owner))
         afReturnValue = 1.0;
-    if (g_DebugLogFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("Is in owned cell value %0.2f", afReturnValue);
     return true;
 }
@@ -6947,7 +6664,6 @@ struct TESObjectREFR_VTable
     virtual void vfn_0fc();
     virtual bool vfn_100();
 };
-__declspec(thread) bool g_bConditionFunctionFlags[57];
 // @fnv 0x005a2a60
 // src: XBOX_RETAIL_PDB 0x005a2a60 (was EXE)
 // pdb: Script::GetGhostConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -6961,7 +6677,7 @@ bool __cdecl Script_GetGhostConditionFunction(TESObjectREFR* apRefObject, void* 
         actor = apRefObject;
     if (actor && ((GhostH*)actor)->GetGhost())
         afReturnValue = 1.0;
-    if (g_bConditionFunctionFlags[56])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetGhost >> %0.2f", afReturnValue);
     return true;
 }
@@ -7003,11 +6719,6 @@ struct ActorV_S
     float GetScale();
 };
 extern "C" void __cdecl _DebugLog(const char*, ...);
-struct ThreadLocalFlags
-{
-    unsigned char bDebugLogging;
-};
-__declspec(thread) ThreadLocalFlags g_threadLocalFlags;
 // If apRefObject is non-null, stores its GetScale result in afReturnValue and, when debug logging is on, logs it with the base scale; returns true.
 // @fnv 0x0059c930
 // src: XBOX_RETAIL_PDB 0x0059c930
@@ -7018,7 +6729,7 @@ bool __cdecl Script_GetScaleConditionFunction(TESObjectREFR* apRefObject, void* 
     if (apRefObject)
     {
         afReturnValue = ((TESObjectREFR*)apRefObject)->GetScale();
-        if (g_threadLocalFlags.bDebugLogging)
+        if (g_scriptConsoleOutput)
             _DebugLog("GetScale >> %0.2f (with base %0.2f)", afReturnValue, ((ActorV_S*)apRefObject)->GetScale());
     }
     return true;
@@ -7035,7 +6746,6 @@ struct P01RefA
     LockExtraData* GetLock();
 };
 void __cdecl _DebugLog(const char*, ...);
-__declspec(thread) bool g_debugLog;
 // Sets result to 0, or to the lock's broken flag if the reference has a lock, logs it, and returns true.
 // @fnv 0x0059d1d0
 // src: XBOX_PDB 0x0059d1d0
@@ -7054,7 +6764,7 @@ bool __cdecl Script_GetIsLockBrokenConditionFunction(TESObjectREFR* apRefObject,
             afReturnValue = broken;
         }
     }
-    if (g_debugLog)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsLockBroken >> %0.f", afReturnValue);
     return true;
 }
@@ -7062,9 +6772,8 @@ bool __cdecl Script_GetIsLockBrokenConditionFunction(TESObjectREFR* apRefObject,
 
 namespace fnv_0059fb00 {
 int __cdecl TESIdleManager_GetUsedItemLevel();
-__declspec(thread) unsigned char g_tlsDebugFlag;
 extern "C" int __cdecl _DebugLog(const char*, ...);
-// Stores the value returned by FUN_00600910 in afReturnValue, logs it when g_tlsDebugFlag is set, and returns true.
+// Stores the value returned by FUN_00600910 in afReturnValue, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x0059fb00
 // src: XBOX_PDB 0x0059fb00
 // pdb: Script::GetUsedItemLevelConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -7072,7 +6781,7 @@ extern "C" int __cdecl _DebugLog(const char*, ...);
 bool __cdecl Script_GetUsedItemLevelConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue)
 {
     afReturnValue = TESIdleManager_GetUsedItemLevel();
-    if (g_tlsDebugFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsUsedItemLevel >> %0.2f", afReturnValue);
     return true;
 }
@@ -7083,7 +6792,6 @@ namespace fnv_005a1880 {
 
 extern int g_TES;
 extern "C" int __cdecl _DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char g_DebugLogFlag;
 // Sets result to the sky's wind speed and returns true when the TES log date is available, otherwise returns false; logs the value if debug logging is enabled.
 // @fnv 0x005a1880
 // src: XBOX_PDB 0x005a1880
@@ -7095,7 +6803,7 @@ bool __cdecl Script_GetWindSpeedConditionFunction(TESObjectREFR* apRefObject, vo
     if (!(g_TES && ((TES*)g_TES)->GetLogDate()))
         return false;
     afReturnValue = ((Sky*)((TES*)g_TES)->GetLogDate())->GetFieldCC();
-    if (g_DebugLogFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetWindSpeed >> %0.2f", afReturnValue);
     return true;
 }
@@ -7104,7 +6812,6 @@ bool __cdecl Script_GetWindSpeedConditionFunction(TESObjectREFR* apRefObject, vo
 namespace fnv_005a1c30 {
 
 extern "C" void __cdecl _DebugLog(const char*, ...);
-__declspec(thread) bool g_bDebugLogging;
 // Zeroes result, stores GetOpenState(reference) when reference is non-null, logs it if debug logging is on, and returns true.
 // @fnv 0x005a1c30
 // src: XBOX_PDB 0x005a1c30
@@ -7115,7 +6822,7 @@ bool __cdecl Script_GetOpenStateConditionFunction(TESObjectREFR* apRefObject, vo
     afReturnValue = 0.0;
     if (apRefObject)
         afReturnValue = BGSOpenCloseForm::GetOpenState(apRefObject);
-    if (g_bDebugLogging)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetOpenState >> %0.2f", afReturnValue);
     return true;
 }
@@ -7124,7 +6831,6 @@ bool __cdecl Script_GetOpenStateConditionFunction(TESObjectREFR* apRefObject, vo
 namespace fnv_005a20d0 {
 
 void _DebugLog(const char*);
-__declspec(thread) unsigned char g_tlsDebugFlag;
 
 // Sets afReturnValue to 1.0 if the faction in apParam1 reports the PC is expelled, otherwise 0.0, and logs the result when debug logging is enabled.
 // @fnv 0x005a20d0
@@ -7138,7 +6844,7 @@ bool __cdecl Script_GetPCExpelledConditionFunction(TESObjectREFR* apRefObject, v
     ConditionFaction* pFaction = reinterpret_cast<ConditionFaction*>(apParam1);
     if (pFaction && pFaction->HasFactionFlag8())
         afReturnValue = 1.0;
-    if (g_tlsDebugFlag)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             _DebugLog("PC is expelled.");
@@ -7152,7 +6858,6 @@ bool __cdecl Script_GetPCExpelledConditionFunction(TESObjectREFR* apRefObject, v
 namespace fnv_005a2150 {
 
 void _DebugLog(const char*);
-__declspec(thread) unsigned char g_tlsFlag;
 // Sets result to 1.0 if the faction object reports a murder, otherwise 0.0, and logs the outcome when the TLS flag is set; always returns true.
 // @fnv 0x005a2150
 // src: XBOX_PDB 0x005a2150
@@ -7165,7 +6870,7 @@ bool Script_GetPCFactionMurderConditionFunction(TESObjectREFR* apRefObject, void
     ConditionFaction* faction = (ConditionFaction*)apParam1;
     if (faction && faction->IsFlag40Set())
         afReturnValue = 1.0;
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             _DebugLog("PC murdered a faction member.");
@@ -7180,7 +6885,6 @@ namespace fnv_005a2290 {
 
 void __cdecl _DebugLog(const char*);
 
-__declspec(thread) bool g_tlsDebugLogging;
 // Sets afReturnValue to 1.0 if apParam1 is a faction that passes IsFlag20Set, logs the result when debug logging is on, and returns true.
 // @fnv 0x005a2290
 // src: XBOX_PDB 0x005a2290
@@ -7193,7 +6897,7 @@ bool __cdecl Script_GetPCFactionAttackConditionFunction(TESObjectREFR* apRefObje
     TESFaction* pFaction = static_cast<TESFaction*>(apParam1);
     if (pFaction && reinterpret_cast<ConditionFaction*>(pFaction)->IsFlag20Set())
         afReturnValue = 1.0;
-    if (g_tlsDebugLogging)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             _DebugLog("PC attacked a faction member.");
@@ -7212,8 +6916,7 @@ struct TesconditionfunctionsOffset08View
 };
 extern TesconditionfunctionsOffset08View DAT_011f2250;
 extern "C" void __cdecl _DebugLog(const char*, ...);
-__declspec(thread) unsigned char g_tlsFlag;
-// Sets result to the flags of DAT_011f2250 as a double, logs it when g_tlsFlag is set, and returns true.
+// Sets result to the flags of DAT_011f2250 as a double, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a2590
 // src: XBOX_PDB 0x005a2590
 // pdb: Script::GetVATSModeConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -7222,7 +6925,7 @@ bool __cdecl Script_GetVATSModeConditionFunction(TESObjectREFR* reference, void*
 {
     afReturnValue = 0.0;
     afReturnValue = (double)(int)DAT_011f2250.GetFlags();
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("VATS Mode >> %0.2f", afReturnValue);
     return true;
 }
@@ -7308,12 +7011,6 @@ struct DebugLogStandIn
 {
     static void __cdecl _DebugLog(const char* format, ...);
 };
-struct DebugLogFlag
-{
-    unsigned char padding[0x268];
-    unsigned char flag;
-};
-__declspec(thread) DebugLogFlag g_DebugLogFlag;
 // Sets the return value to 0.0, optionally logs it when the debug log flag is set, and returns true.
 // @fnv 0x005a3820
 // src: XBOX_RETAIL_PDB 0x005a3820 (was EXE)
@@ -7322,7 +7019,7 @@ __declspec(thread) DebugLogFlag g_DebugLogFlag;
 bool __cdecl Script_IsPS3ConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double* afReturnValue)
 {
     *afReturnValue = 0.0;
-    if (g_DebugLogFlag.flag)
+    if (g_scriptConsoleOutput)
         DebugLogStandIn::_DebugLog("IsPS3 >> %1.0f", *afReturnValue);
     return true;
 }
@@ -7528,8 +7225,6 @@ extern "C" void _DebugLog(const char*, ...);
 
 extern ConditionPlayerCharacter* _g_thePlayer;
 
-__declspec(thread) bool g_bDebugLoggingEnabled = false;
-
 // Stores the player's teammate count into result, optionally logs it, and returns true.
 // @fnv 0x005a48a0
 // src: XBOX_PDB 0x005a48a0
@@ -7539,7 +7234,7 @@ bool Script_GetPlayerTeammateCountConditionFunction(TESObjectREFR* reference, vo
 {
     result = 0.0;
     result = _g_thePlayer->GetFieldD68();
-    if (g_bDebugLoggingEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("Player teammate count  >> %d", (int)result);
     return true;
 }
@@ -7550,7 +7245,6 @@ struct FUN_00477430
     static int GetDestructionStageIndex(TESObjectREFR*);
 };
 void __cdecl _DebugLog(const char* fmt, ...);
-__declspec(thread) bool g_DebugFlag;
 // @fnv 0x005a4c60
 // src: XBOX_PDB 0x005a4c60
 // pdb: Script::GetDestructionStageConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -7560,17 +7254,13 @@ bool __cdecl Script_GetDestructionStageConditionFunction(TESObjectREFR* apRefObj
     afReturnValue = -1.0;
     if (apRefObject)
         afReturnValue = (double)FUN_00477430::GetDestructionStageIndex(apRefObject);
-    if (g_DebugFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetDestructionStage >> %.2f", afReturnValue);
     return true;
 }
 
 namespace fnv_005a57b0 {
 extern "C" void __cdecl _DebugLog(const char* apFormat, ...);
-
-
-
-__declspec(thread) unsigned char g_tlsFlag;
 
 
 
@@ -7587,7 +7277,7 @@ bool __cdecl Script_GetVATSBackTargetVisibleConditionFunction(TESObjectREFR* apR
     {
         afReturnValue = static_cast<ConditionActorVATSVisibility*>(apRefObject)->Actor_GetVATSTargetVisible(ptargetRef, 3.1415927410125732f);
     }
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("VATSBackTargetVisible >> %.2f", afReturnValue);
     return true;
 }
@@ -7664,8 +7354,7 @@ struct VATSActor
     virtual void v0fc();
     virtual bool v100();
 };
-__declspec(thread) bool g_debugFlag = false;
-// Resets result to 0, computes it from ref's VATS visibility check against arg1 when ref is valid, logs it if g_debugFlag is set, and returns true.
+// Resets result to 0, computes it from ref's VATS visibility check against arg1 when ref is valid, logs it if g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a5840
 // src: XBOX_PDB 0x005a5840
 // pdb: Script::GetVATSFrontTargetVisibleConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -7677,14 +7366,13 @@ bool __cdecl Script_GetVATSFrontTargetVisibleConditionFunction(TESObjectREFR* ap
     TESObjectREFR* target = (TESObjectREFR*)apParam1;
     if (apRefObject && ((VATSActor*)apRefObject)->v100())
         afReturnValue = ((VATSActor*)apRefObject)->Actor_GetVATSTargetVisible(target, 0.0f);
-    if (g_debugFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("VATSFrontTargetVisible >> %.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a5840
 
 void __cdecl _DebugLog(const char* format, ...);
-extern __declspec(thread) bool _tlsDebugLogEnabled;
 // Sets result to 1.0 when the global bool is 1, logs it if debug logging is enabled, and returns true.
 // @fnv 0x005a5a50
 // src: XBOX_PDB 0x005a5a50
@@ -7695,7 +7383,7 @@ bool __cdecl Script_IsGoreDisabledConditionFunction(TESObjectREFR* apRefObject, 
     afReturnValue = 0.0;
     if (*g_011df7f8.Bool() == 1)
         afReturnValue = 1.0;
-    if (_tlsDebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsGoreDisabled >> %0.2f", afReturnValue);
     return true;
 }
@@ -7707,7 +7395,6 @@ struct FUN_005a5bb0Class
 };
 
 void _DebugLog(const char* fmt, ...);
-__declspec(thread) unsigned char g_tlsDebugLogEnabled;
 // If apRefObject is an actor, stores its force-hit-reaction value in afReturnValue and optionally logs the actor's full name and value; returns true.
 // @fnv 0x005a5b30
 // src: XBOX_RETAIL_PDB 0x005a5b30
@@ -7719,7 +7406,7 @@ bool __cdecl Script_GetForceHitReactionConditionFunction(TESObjectREFR* apRefObj
     if (apRefObject && apRefObject->IsActor())
     {
         afReturnValue = (double)((FUN_005a5bb0Class*)apRefObject)->Actor_GetForceHitReaction();
-        if (g_tlsDebugLogEnabled)
+        if (g_scriptConsoleOutput)
             _DebugLog("GetForceHitReactionConditionFunction: %s >> %0.2f",
                       ((MobileObject*)apRefObject)->GetFullName(), afReturnValue);
     }
@@ -7731,7 +7418,6 @@ namespace fnv_005a5ff0 {
 
 extern ConditionPlayerCharacter* _g_thePlayer;
 void _DebugLog(const char*, ...);
-__declspec(thread) unsigned char g_tlsFlag;
 
 // Stores the player's field value into result, logs it when the TLS flag is set, and returns true.
 // @fnv 0x005a5ff0
@@ -7742,7 +7428,7 @@ bool __cdecl Script_IsAlwaysHardcoreConditionalFunction(TESObjectREFR* apRefObje
 {
     if (_g_thePlayer)
         afReturnValue = _g_thePlayer->GetField();
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetAlwaysHardcore? >> %f", afReturnValue);
     return true;
 }
@@ -7750,7 +7436,6 @@ bool __cdecl Script_IsAlwaysHardcoreConditionalFunction(TESObjectREFR* apRefObje
 
 
 void __cdecl DebugLog(const char*, ...);
-__declspec(thread) bool g_bDebugLoggingEnabled;
 // Reads the unlocked value from the TESChallenge in arg1 into result, logs it when debug logging is enabled, and returns true.
 // @fnv 0x005a6070
 // src: XBOX_RETAIL_PDB 0x005a6070
@@ -7765,15 +7450,13 @@ bool __cdecl Script_ChallengeLockedConditionFunction(TESObjectREFR* apRefObject,
         int value = challenge->GetUnlocked();
         afReturnValue = value;
     }
-    if (g_bDebugLoggingEnabled)
+    if (g_scriptConsoleOutput)
         DebugLog("ChallengeLocked? >> %f", afReturnValue);
     return true;
 }
 
 namespace fnv_005a60f0 {
 
-
-__declspec(thread) unsigned char g_tlsFlag[0x269];
 
 extern "C" void _DebugLog(const char* fmt, ...);
 
@@ -7791,7 +7474,7 @@ bool __cdecl Script_GetChallengeCompletedConditionFunction(TESObjectREFR* apRefO
         int completed = challenge->GetCompleted();
         afReturnValue = completed;
     }
-    if (g_tlsFlag[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("ChallengeComplete? >> %f", afReturnValue);
     }
@@ -7805,7 +7488,6 @@ extern "C" void __cdecl _DebugLog(const char*, ...);
 extern "C" void* __cdecl _ref_004839c0(int);
 
 TESContainer* __fastcall TESObjectREFR_HasContainer(TESObjectREFR*);
-__declspec(thread) unsigned char g_sDebugLogState[0x268 + 1];
 // Sets result to the reference's inventory count of form 15 (gold), logs it when debug logging is on, and returns true.
 // @fnv 0x0059dbe0
 // src: XBOX_PDB 0x0059dbe0
@@ -7830,7 +7512,7 @@ bool Script_GetGoldConditionFunction(TESObjectREFR* apRefObject, void* apParam1,
             }
         }
     }
-    if (g_sDebugLogState[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetGold >> %0.2f", afReturnValue);
     return true;
 }
@@ -7845,7 +7527,6 @@ struct ActorServiceStandIn
 
 
 void __cdecl _DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bDebugLogEnabled;
 
 // Sets result to 1.0 if reference is an actor that is offering services, logs the outcome when debug logging is enabled, and returns true.
 // @fnv 0x005a2af0
@@ -7861,7 +7542,7 @@ bool __cdecl Script_GetOffersServiceConditionFunction(TESObjectREFR* apRefObject
         actor = reinterpret_cast<ActorServiceStandIn*>(apRefObject);
     if (actor && actor->Actor_OffersServicesPackage())
         afReturnValue = 1.0;
-    if (g_bDebugLogEnabled)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             _DebugLog("%s  is offering services", reinterpret_cast<MobileObject*>(actor)->GetFullName());
@@ -7876,13 +7557,6 @@ namespace fnv_005a30c0 {
 // This extra-data accessor is not declared by the shared interface.
 int __fastcall ExtraDataList_GetFriendHitCount(ExtraDataList* extraData);
 
-struct FUN_005a30c0_tls
-{
-    unsigned char padding[0x268];
-    unsigned char bDebug;
-};
-
-extern __declspec(thread) FUN_005a30c0_tls FUN_005a30c0_tlsVar;
 extern "C" void __cdecl _DebugLog(const char*, ...);
 const char* __cdecl GetFullName(void* form);
 
@@ -7901,7 +7575,7 @@ bool __cdecl Script_GetFriendHitConditionFunction(TESObjectREFR* apRefObject, vo
     if (!actor)
         return true;
     afReturnValue = (double)ExtraDataList_GetFriendHitCount(((TESObjectREFR*)actor)->GetExtraData());
-    if (FUN_005a30c0_tlsVar.bDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("%s has hit %s %0.2f times", GetFullName(g_thePlayer), GetFullName(actor), afReturnValue);
     return true;
 }
@@ -8041,7 +7715,6 @@ bool __cdecl Script_HasLoaded3DConditionFunction(TESObjectREFR* reference, void*
     return true;
 }
 
-extern int __tls_index;
 extern char const* __cdecl ActorValue_GetActorValueScriptName(unsigned int);
 extern void __cdecl _DebugLog(char const*, ...);
 
@@ -8119,14 +7792,6 @@ struct FUN_0059c5d0_ActorValueInterface
     virtual int GetBaseActorValue(int) = 0;
 };
 
-struct FUN_0059c5d0_TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-extern __declspec(thread) FUN_0059c5d0_TLSData FUN_0059c5d0_TLSData;
-
 // If apRefObject is an actor, stores its base actor value for the given index in afReturnValue and logs it when TLS logging is enabled; returns true.
 // @fnv 0x0059c5d0
 // src: XBOX_PDB 0x0059c5d0
@@ -8147,7 +7812,7 @@ bool __cdecl Script_GetBaseActorValueConditionFunction(TESObjectREFR* apRefObjec
             reinterpret_cast<FUN_0059c5d0_ActorValueInterface*>(reinterpret_cast<unsigned char*>(pActor) + 0xa4)
                 ->GetBaseActorValue(iActorValueIndex);
 
-        if (FUN_0059c5d0_TLSData.enabled)
+        if (g_scriptConsoleOutput)
             _DebugLog("GetBaseActorValue: %s >> %0.2f", ActorValue_GetActorValueScriptName(iActorValueIndex), afReturnValue);
     }
 
@@ -8291,15 +7956,7 @@ struct FUN_0059c760_proxy
 };
 
 
-struct FUN_0059c760_tls
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
 void __cdecl _DebugLog(const char* format, ...);
-extern int __tls_index;
-__declspec(thread) FUN_0059c760_tls DAT_0059c760_tls;
 
 // If apRefObject is an Actor, stores its fatigue percentage in afReturnValue and logs it when TLS logging is enabled; returns true.
 // @fnv 0x0059c760
@@ -8318,7 +7975,7 @@ bool __cdecl Script_GetFatiguePercentageConditionFunction(TESObjectREFR* apRefOb
     if (pActor)
     {
         afReturnValue = ((Actor*)pActor)->GetFatigueRatio();
-        if (DAT_0059c760_tls.enabled)
+        if (g_scriptConsoleOutput)
             _DebugLog("GetFatiguePercentage >> %0.2f", afReturnValue);
     }
 
@@ -8326,7 +7983,6 @@ bool __cdecl Script_GetFatiguePercentageConditionFunction(TESObjectREFR* apRefOb
 }
 
 namespace fnv_0059c860 {
-extern unsigned int __tls_index;
 
 void __cdecl _DebugLog(const char* format, ...);
 
@@ -8595,14 +8251,6 @@ struct FUN_0059c860_VirtualHelper
 };
 
 
-struct FUN_0059c860_TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-static __declspec(thread) FUN_0059c860_TLSData DAT_0059c864;
-
 // If reference is an Actor, stores its walk speed in result and optionally logs it via _DebugLog; always returns true.
 // @fnv 0x0059c860
 // src: XBOX_PDB 0x0059c860
@@ -8625,7 +8273,7 @@ bool __cdecl Script_GetWalkSpeedConditionFunction(TESObjectREFR* apRefObject, vo
     {
         afReturnValue = reinterpret_cast<Actor*>(pActor)->GetWalkSpeed();
 
-        if (DAT_0059c864.enabled)
+        if (g_scriptConsoleOutput)
         {
             _DebugLog("GetWalkSpeed >> %0.2f", afReturnValue);
         }
@@ -8662,18 +8310,10 @@ struct P01RefA
 
 void __cdecl _DebugLog(const char* format, ...);
 
-extern unsigned int __tls_index;
-
-// Declares the thread-local data block for this function, with a byte flag at offset 0x268.
 // @fnv 0x0059d100
 // pdb: Script::GetLockLevelConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
 // pdb params: apRefObject, apParam1, apParam2, afReturnValue
 // pdb locals: pLock, pterminal
-__declspec(thread) struct FUN_0059d100_TLS_DATA
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-} FUN_0059d100_tls_data;
 
 // src: XBOX_PDB 0x0059d100
 bool __cdecl Script_GetLockLevelConditionFunction(TESObjectREFR* reference, void* apParam1, void* apParam2, double& afReturnValue)
@@ -8710,7 +8350,7 @@ bool __cdecl Script_GetLockLevelConditionFunction(TESObjectREFR* reference, void
         }
     }
 
-    if (FUN_0059d100_tls_data.enabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetLockLevel >> %0.f", afReturnValue);
     }
@@ -8732,7 +8372,6 @@ bool __cdecl Cmd_SameSexAsPC_Eval(TESObjectREFR* reference, void* arg1, void* ar
 
 class TESRace;
 namespace fnv_0059d540 {
-extern unsigned int __tls_index;
 
 
 unsigned int __fastcall _FNV_GetFormType(TESObject* object);
@@ -8742,9 +8381,7 @@ void _DebugLog(const char* format, double value);
 
 
 
-__declspec(thread) bool bDebug;
-
-// Sets afReturnValue to 1.0 when both references resolve to TESNPCs sharing the same race, otherwise 0.0, and logs the result if bDebug is set.
+// Sets afReturnValue to 1.0 when both references resolve to TESNPCs sharing the same race, otherwise 0.0, and logs the result if g_scriptConsoleOutput is set.
 // @fnv 0x0059d540
 // src: XBOX_PDB 0x0059d540
 // pdb: Script::SameRaceConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -8771,7 +8408,7 @@ bool __cdecl Script_SameRaceConditionFunction(TESObjectREFR* apRefObject, void* 
         afReturnValue = 1.0;
     }
 
-    if (bDebug)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("SameRace >> %0.2f", afReturnValue);
     }
@@ -8862,8 +8499,6 @@ class XActor
 
 
 void __cdecl _DebugLog(const char* format, ...);
-extern unsigned int __tls_index;
-extern __declspec(thread) unsigned char FUN_0059e510_tls[0x269];
 
 // @fnv 0x0059e510
 // src: XBOX_PDB 0x0059e510
@@ -8910,7 +8545,7 @@ bool __cdecl Script_GetFactionRankDifferenceConditionFunction(TESObjectREFR* apR
             afReturnValue = (double)(irank1 - pactorbase1);
     }
 
-    if (FUN_0059e510_tls[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetFactionRankDifference >> %0.2f", afReturnValue);
 
     return true;
@@ -8918,13 +8553,10 @@ bool __cdecl Script_GetFactionRankDifferenceConditionFunction(TESObjectREFR* apR
 }  // namespace fnv_0059e510
 
 namespace fnv_0059e650 {
-extern unsigned int __tls_index;
 
 extern int __cdecl _stricmp(const char* string1, const char* string2);
 
 void __cdecl _DebugLog(const char* format, double value);
-
-__declspec(thread) unsigned char FUN_0059e650_tls[0x269];
 
 struct FUN_0059e650_VTableBase
 {
@@ -9027,7 +8659,7 @@ bool __cdecl Script_GetAlarmedConditionFunction(TESObjectREFR* apRefObject, void
         afReturnValue = 1.0;
     }
 
-    if (FUN_0059e650_tls[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetAlarmed >> %0.2f", afReturnValue);
     }
@@ -9037,16 +8669,6 @@ bool __cdecl Script_GetAlarmedConditionFunction(TESObjectREFR* apRefObject, void
 }  // namespace fnv_0059e650
 
 namespace fnv_0059ebb0 {
-
-struct FUN_0059ebb0_TLS
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-__declspec(thread) FUN_0059ebb0_TLS FUN_0059ebb0_tls;
-
-extern unsigned int __tls_index;
 
 int __fastcall _FNV_GetFormType(TESObjectREFR* reference);
 void __cdecl _DebugLog(const char* format, ...);
@@ -9078,7 +8700,7 @@ bool __cdecl Script_GetIsCurrentWeatherConditionFunction(void* apParam1, TESObje
         afReturnValue = 1.0;
     }
 
-    if (FUN_0059ebb0_tls.enabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetIsCurrentWeather >> %0.2f", afReturnValue);
     }
@@ -9086,9 +8708,6 @@ bool __cdecl Script_GetIsCurrentWeatherConditionFunction(void* apParam1, TESObje
     return true;
 }
 }  // namespace fnv_0059ebb0
-
-extern int __tls_index;
-extern __declspec(thread) unsigned char DAT_0059ec30_tls[0x269];
 
 void __cdecl _DebugLog(const char* format, ...);
 
@@ -10262,7 +9881,7 @@ bool __cdecl Script_GetAttackedConditionFunction(TESObjectREFR* apRefObject, voi
         afReturnValue = reinterpret_cast<FUN_0059ec30Actor*>(pactor)->d220();
     }
 
-    if (DAT_0059ec30_tls[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetAttacked >> %0.2f", afReturnValue);
     }
@@ -10271,13 +9890,6 @@ bool __cdecl Script_GetAttackedConditionFunction(TESObjectREFR* apRefObject, voi
 }
 
 namespace fnv_0059f180 {
-extern unsigned int __tls_index;
-
-__declspec(thread) unsigned char FUN_0059f180_tls[0x269];
-
-
-
-
 
 unsigned int __fastcall _FNV_GetFormType(void* object);
 void __cdecl _DebugLog(const char* format, double value);
@@ -10309,7 +9921,7 @@ bool __cdecl Script_GetIsClassConditionFunction(TESObjectREFR* apRefObject, void
     if (pnpc && pclass && pnpc->TESActorBase::GetClass() == pclass)
         afReturnValue = 1.0;
 
-    if (FUN_0059f180_tls[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsClass >> %0.2f", afReturnValue);
 
     return true;
@@ -10324,14 +9936,6 @@ namespace fnv_0059f240 {
 
 unsigned int __fastcall _FNV_GetFormType(unsigned int formID);
 void __cdecl _DebugLog(const char* format, ...);
-
-struct FUN_0059f240_ThreadLocal
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-__declspec(thread) FUN_0059f240_ThreadLocal FUN_0059f240_ThreadLocalData;
 
 // Sets afReturnValue to 1.0 if apRefObject's TESNPC race matches apParam1's TESRace, else 0.0, and logs the result when thread-local logging is enabled.
 // @fnv 0x0059f240
@@ -10366,7 +9970,7 @@ bool __cdecl Script_GetIsRaceConditionFunction(TESObjectREFR* apRefObject, void*
         }
     }
 
-    if (FUN_0059f240_ThreadLocalData.enabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetIsRace >> %0.2f", afReturnValue);
 
     return true;
@@ -10374,16 +9978,13 @@ bool __cdecl Script_GetIsRaceConditionFunction(TESObjectREFR* apRefObject, void*
 }  // namespace fnv_0059f240
 
 namespace fnv_0059f300 {
-extern unsigned int __tls_index;
 extern int __fastcall _FNV_GetFormType(unsigned int form);
 extern void __cdecl _DebugLog(const char* format, double value);
 
 
 
 
-extern __declspec(thread) unsigned char g_bDebugLog;
-
-// Sets afReturnValue to 1.0 if apRefObject's next form is a creature whose creature type equals apParam1, else 0.0, and logs the result when g_bDebugLog is set.
+// Sets afReturnValue to 1.0 if apRefObject's next form is a creature whose creature type equals apParam1, else 0.0, and logs the result when g_scriptConsoleOutput is set.
 // @fnv 0x0059f300
 // src: XBOX_PDB 0x0059f300
 // pdb: Script::GetIsCreatureTypeConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -10412,7 +10013,7 @@ bool __cdecl Script_GetIsCreatureTypeConditionFunction(TESObjectREFR* apRefObjec
         afReturnValue = 1.0;
     }
 
-    if (g_bDebugLog)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("GetIsCreatureType >> %0.2f", afReturnValue);
     }
@@ -10420,10 +10021,6 @@ bool __cdecl Script_GetIsCreatureTypeConditionFunction(TESObjectREFR* apRefObjec
     return true;
 }
 }  // namespace fnv_0059f300
-
-extern int __tls_index;
-extern __declspec(thread) unsigned char FUN_tls_debug[0x269];
-
 
 struct TESObjectREFRVirtualHelper
 {
@@ -10516,7 +10113,7 @@ bool __cdecl Script_GetAlertConditionFunction(TESObjectREFR* apRefObject, void* 
     {
         afReturnValue = ((Actor*)pactor)->IsCurrentlyAlerted();
 
-        if (FUN_tls_debug[0x268])
+        if (g_scriptConsoleOutput)
         {
             _DebugLog("GetIsAlerted: %0.2f", afReturnValue);
         }
@@ -10545,14 +10142,6 @@ struct FUN_00571550_shell
 {
     Model* TESObjectREFR_GetActorBone_00571530(NiAVObject* object, NiFixedString* string);
 };
-
-struct TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-__declspec(thread) TLSData g_tlsData;
 
 NiFixedString* __cdecl FixedStrings_QBip01Spine(void);
 bool __cdecl bhkNiCollisionObject_GetFaceUp(NiAVObject* apRoot, int apName);
@@ -10592,7 +10181,7 @@ bool Script_IsFacingUpConditionFunction(TESObjectREFR* apRefObject, void* apPara
             afReturnValue = 1.0;
     }
 
-    if (g_tlsData.enabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("Is Facing Up >> %0.2f", afReturnValue);
 
     return true;
@@ -10690,8 +10279,6 @@ struct FUN_00571550_shell : Actor
 NiFixedString* __cdecl FixedStrings_QBip01Spine();
 bool __cdecl bhkNiCollisionObject_GetLeftUp(Model*, int);
 void __cdecl _DebugLog(const char*, ...);
-extern int __tls_index;
-extern __declspec(thread) bool g_bIsLeftUp;
 
 // @fnv 0x005a0800
 // src: XBOX_PDB 0x005a0800
@@ -10724,7 +10311,7 @@ bool __cdecl Script_IsLeftUpConditionFunction(TESObjectREFR* apRefObject, void* 
             afReturnValue = 1.0;
     }
 
-    if (g_bIsLeftUp)
+    if (g_scriptConsoleOutput)
         _DebugLog("Is Left Up >> %0.2f", afReturnValue);
 
     return true;
@@ -11084,8 +10671,6 @@ int __fastcall _FNV_GetFormType(TESObjectWEAP* object);
 void __cdecl _DebugLog(const char* format, ...);
 
 extern int DAT_0118a838[];
-extern int __tls_index;
-extern __declspec(thread) unsigned char DAT_tls_data[0x269];
 
 // @fnv 0x005a09b0
 // src: XBOX_PDB 0x005a09b0
@@ -11127,7 +10712,7 @@ bool __cdecl Script_GetWeaponAnimTypeConditionFunction(TESObjectREFR* apRefObjec
         }
     }
 
-    if (DAT_tls_data[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Get Weapon Anim >> %0.2f", afReturnValue);
     }
@@ -11136,7 +10721,6 @@ bool __cdecl Script_GetWeaponAnimTypeConditionFunction(TESObjectREFR* apRefObjec
 }
 }  // namespace fnv_005a09b0
 
-extern __declspec(thread) unsigned char FUN_005a1900_tls[0x269];
 extern void __cdecl _DebugLog(const char* format, double value);
 
 struct FUN_005a1900_VTable
@@ -11446,7 +11030,7 @@ bool __cdecl Script_IsTrespassingConditionFunction(TESObjectREFR* reference, voi
         }
     }
 
-    if (FUN_005a1900_tls[0x268] != 0)
+    if (g_scriptConsoleOutput != 0)
     {
         _DebugLog("Is Trespassing Value %0.2f", afReturnValue);
     }
@@ -11719,7 +11303,6 @@ struct S008a69d0
 };
 
 void __cdecl _DebugLog(const char* format, ...);
-__declspec(thread) bool bConditionFunctionDebug;
 
 // @fnv 0x005a1a40
 // src: XBOX_PDB 0x005a1a40
@@ -11737,7 +11320,7 @@ bool __cdecl Script_IsContinuingPackagePCNearConditionFunction(TESObjectREFR* ap
     if (pactor)
         afReturnValue = reinterpret_cast<S008a69d0*>(pactor)->Actor_IsContinuingPackageforPC();
 
-    if (bConditionFunctionDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("is continuing package near PC value %0.2f", afReturnValue);
 
     return true;
@@ -11756,14 +11339,6 @@ BSXFlags* __cdecl _UseSaveGameBlocks(BSXFlags* blocks, NiExtraData* extra);
 void __cdecl _DebugLog(char const* format, double value);
 
 extern BSXFlags _g_01202de0;
-
-struct FUN_005a1ad0_ThreadData
-{
-    unsigned char padding[0x268];
-    unsigned char debugLogEnabled;
-};
-
-__declspec(thread) FUN_005a1ad0_ThreadData g_FUN_005a1ad0_ThreadData;
 
 // @fnv 0x005a1ad0
 // src: XBOX_PDB 0x005a1ad0
@@ -11787,7 +11362,7 @@ bool __cdecl Script_CanHaveFlamesConditionFunction(TESObjectREFR* apRefObject, v
         }
     }
 
-    if (g_FUN_005a1ad0_ThreadData.debugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("CanHaveFlames >> %0.2f", afReturnValue);
 
     return true;
@@ -11819,9 +11394,6 @@ char* FUN_0055d520_shell::TESObjectREFR_GetFullName()
 void __cdecl _DebugLog(char const* format, ...)
 {}
 
-extern int __tls_index;
-__declspec(thread) unsigned char g_tlsDebugEnabled[0x269];
-
 // @fnv 0x005a1ee0
 // src: XBOX_PDB 0x005a1ee0
 // pdb: Script::GetDetectionLevelConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -11846,7 +11418,7 @@ bool __cdecl Script_GetDetectionLevelConditionFunction(TESObjectREFR* apRefObjec
         {
             afReturnValue = reinterpret_cast<ConditionActorDetection*>(pActor)->Actor_GetDetectionLevelValue(pTarget);
 
-            if (g_tlsDebugEnabled[0x268])
+            if (g_scriptConsoleOutput)
             {
                 _DebugLog("%s detects %s at level %.02f", reinterpret_cast<FUN_0055d520_shell*>(pActor)->TESObjectREFR_GetFullName(),
                           reinterpret_cast<FUN_0055d520_shell*>(pTarget)->TESObjectREFR_GetFullName(), afReturnValue);
@@ -11858,8 +11430,6 @@ bool __cdecl Script_GetDetectionLevelConditionFunction(TESObjectREFR* apRefObjec
 }
 
 namespace fnv_005a1fa0 {
-extern unsigned int __tls_index;
-extern __declspec(thread) unsigned char FUN_tls_context[0x269];
 extern void __cdecl _DebugLog(char const*, ...);
 
 
@@ -11880,7 +11450,7 @@ bool __cdecl Script_IsSwimmingConditionFunction(TESObjectREFR* apRefObject, void
     if (pact && reinterpret_cast<Actor*>(pact)->IsSwimming_005a2030())
         afReturnValue = 1.0;
 
-    if (FUN_tls_context[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("Is Swimming >> %0.2f", afReturnValue);
 
     return true;
@@ -11888,15 +11458,6 @@ bool __cdecl Script_IsSwimmingConditionFunction(TESObjectREFR* apRefObject, void
 }  // namespace fnv_005a1fa0
 
 namespace fnv_005a2440 {
-extern int __tls_index;
-
-struct TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char debugEnabled;
-};
-
-extern __declspec(thread) TLSData tlsData;
 
 void __cdecl _DebugLog(const char*, ...);
 
@@ -11931,7 +11492,7 @@ bool __cdecl Script_IsSpellTargetConditionFunction(TESObjectREFR* apRefObject, v
         }
     }
 
-    if (tlsData.debugEnabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Is Spell Target >> %0.2f", afReturnValue);
     }
@@ -12014,9 +11575,6 @@ struct FUN_00822eb0_shell
     float MagicTarget_GetUsageMonitorEffectMagnitude(MagicItem*);
 };
 
-__declspec(thread) unsigned char tlsDebugData[0x269];
-
-extern int __tls_index;
 extern void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005a24f0
@@ -12043,7 +11601,7 @@ bool __cdecl Script_GetSpellUsageNumberConditionFunction(TESObjectREFR* referenc
                          ->MagicTarget_GetUsageMonitorEffectMagnitude(pmagicItem);
     }
 
-    if (tlsDebugData[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetSpellUsageNum >> %0.2f", result);
 
     return true;
@@ -12099,14 +11657,6 @@ bool __cdecl Script_IsActorUsingATorchConditionFunction(TESObjectREFR* apRefObje
 char const* __cdecl TESFullName_GetFullName(TESForm* form);
 void __cdecl _DebugLog(char const* format, ...);
 
-struct FUN_005a2ed0_TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char value;
-};
-
-extern __declspec(thread) FUN_005a2ed0_TLSData FUN_005a2ed0_TLSData;
-
 // @fnv 0x005a2ed0
 // src: XBOX_RETAIL_PDB 0x005a2ed0 (was EXE)
 // pdb: Script::GetCellOwnershipConditionFunction | TESConditionFunctions.obj | retail, object-file run extension, high
@@ -12120,7 +11670,7 @@ bool __cdecl Script_GetCellOwnershipConditionFunction(TESObjectREFR* apRefObject
     if (m_pSourceCell->GetOwner() == pOwner)
         afReturnValue = 1.0;
 
-    if (FUN_005a2ed0_TLSData.value)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue != 0.0)
             _DebugLog("%s is the owner", TESFullName_GetFullName(pOwner));
@@ -12439,14 +11989,6 @@ bool Script_GetTimeDeadConditionFunction(TESObjectREFR* apRefObject, void* apPar
 }  // namespace fnv_005a3a30
 
 namespace fnv_005a3e10 {
-struct FUN_005a3e10_TLSData
-{
-    unsigned char padding[0x268];
-    bool debugLogEnabled;
-};
-
-extern __declspec(thread) FUN_005a3e10_TLSData g_tlsData;
-extern int __tls_index;
 
 void __cdecl _DebugLog(const char* format, double value);
 int __fastcall TESObjectREFR_GetLastHitLimb(int thisPointer);
@@ -12467,7 +12009,7 @@ bool __cdecl Script_GetKillingBlowLimbConditionFunction(TESObjectREFR* apRefObje
         afReturnValue = static_cast<double>(TESObjectREFR_GetLastHitLimb(reinterpret_cast<int>(pactor)));
     }
 
-    if (g_tlsData.debugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("Last hit limb is >> %0.0f", afReturnValue);
 
     return true;
@@ -12475,8 +12017,6 @@ bool __cdecl Script_GetKillingBlowLimbConditionFunction(TESObjectREFR* apRefObje
 }  // namespace fnv_005a3e10
 
 void __cdecl _DebugLog(const char* format, ...);
-
-__declspec(thread) unsigned char FUN_005a3f00_tlsData[0x269];
 
 struct FUN_005a3f00_Proxy
 {
@@ -12651,7 +12191,7 @@ bool __cdecl Script_GetKillerConditionFunction(TESObjectREFR* apRefObject, void*
                 }
             }
 
-            if (FUN_005a3f00_tlsData[0x268])
+            if (g_scriptConsoleOutput)
             {
                 _DebugLog("IsKiller >> %0.2f", *afReturnValue);
             }
@@ -12830,14 +12370,6 @@ struct VirtualActor
     }
 };
 
-struct ThreadLocalData
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-__declspec(thread) ThreadLocalData g_threadLocalData;
-
 extern int Actor_GetFactionMajorCrime();
 
 void __cdecl _DebugLog(const char* format, ...);
@@ -12873,7 +12405,7 @@ bool __cdecl Script_GetMajorCrimeCountConditionFunction(TESObjectREFR* apRefObje
             }
         }
 
-        if (g_threadLocalData.enabled)
+        if (g_scriptConsoleOutput)
         {
             _DebugLog("The number of major crimes is %.2f", afReturnValue);
         }
@@ -12912,7 +12444,6 @@ bool IsPlayerReference(TESObjectREFR* reference, void* apReference, void* apUnus
 
 namespace fnv_005a53e0 {
 extern void __cdecl _DebugLog(const char* format, ...);
-extern unsigned int __tls_index;
 
 struct FUN_005a53e0_virtual_helper
 {
@@ -13055,14 +12586,6 @@ struct ConditionActorCombatTarget : Actor
     bool Actor_IsInCombatWithActor(Actor* actor);
 };
 
-struct FUN_005a53e0_tls_data
-{
-    unsigned char padding[0x268];
-    unsigned char debugEnabled;
-};
-
-static __declspec(thread) FUN_005a53e0_tls_data FUN_005a53e0_tls;
-
 // Sets afReturnValue to 1.0 if apRefObject blocks post-anim and its check against apParam1 succeeds, logs the result, and returns true.
 // @fnv 0x005a53e0
 // src: XBOX_PDB 0x005a53e0
@@ -13082,7 +12605,7 @@ bool Script_IsCombatTargetConditionFunction(TESObjectREFR* apRefObject, void* ap
         }
     }
 
-    if (FUN_005a53e0_tls.debugEnabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("IsCombatTarget >> %.2f", afReturnValue);
     }
@@ -13092,9 +12615,6 @@ bool Script_IsCombatTargetConditionFunction(TESObjectREFR* apRefObject, void* ap
 }  // namespace fnv_005a53e0
 
 extern void __cdecl _DebugLog(const char* format, double value);
-extern int __tls_index;
-
-__declspec(thread) unsigned char FUN_005a5460_tlsData[0x269];
 
 struct ConditionActorVATSArea : Actor
 {
@@ -13119,14 +12639,11 @@ bool __cdecl Script_GetVATSRightAreaFreeConditionFunction(TESObjectREFR* apRefOb
         afReturnValue = ((ConditionActorVATSArea*)apRefObject)->Actor_GetVATSAreaFree(ptargetRef, 1.5707963705062866f);
     }
 
-    if (FUN_005a5460_tlsData[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("VATSRightAreaFree >> %.2f", afReturnValue);
 
     return true;
 }
-
-extern int __tls_index;
-extern __declspec(thread) unsigned char FUN_005a54f0_debug;
 
 struct FUN_005a54f0_Object
 {
@@ -13222,7 +12739,7 @@ bool __cdecl Script_GetVATSLeftAreaFreeConditionFunction(TESObjectREFR* apRefObj
         afReturnValue = ((FUN_008bd830_Caller*)apRefObject)->Actor_GetVATSAreaFree(ptargetRef, 4.71238899f);
     }
 
-    if (FUN_005a54f0_debug)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("VATSLeftAreaFree >> %.2f", afReturnValue);
     }
@@ -13231,8 +12748,6 @@ bool __cdecl Script_GetVATSLeftAreaFreeConditionFunction(TESObjectREFR* apRefObj
 }
 
 namespace fnv_005a5610 {
-extern int __tls_index;
-extern __declspec(thread) unsigned char FUN_005a5610_tls[0x269];
 
 void __cdecl _DebugLog(const char*, double, ...);
 
@@ -13324,26 +12839,14 @@ bool __cdecl Script_GetVATSFrontAreaFreeConditionFunction(TESObjectREFR* apRefOb
     if (apRefObject && reinterpret_cast<VirtualActor*>(apRefObject)->IsEssentialActor())
         afReturnValue = reinterpret_cast<VirtualActor*>(apRefObject)->Actor_GetVATSAreaFree(ptargetRef, 0.0f);
 
-    if (FUN_005a5610_tls[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("VATSFrontAreaFree >> %.2f", afReturnValue);
 
     return true;
 }
 }  // namespace fnv_005a5610
 
-extern int __tls_index;
-
 void __cdecl _DebugLog(const char* format, ...);
-
-struct FUN_005a5720_TLS
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-static __declspec(thread) FUN_005a5720_TLS FUN_005a5720_tls;
-
-
 
 // Computes a value for apRefObject against apParam1 at 4.712389 radians, stores it in afReturnValue, logs it when TLS enabled, and returns true.
 // @fnv 0x005a5720
@@ -13362,7 +12865,7 @@ bool __cdecl Script_GetVATSLeftTargetVisibleConditionFunction(TESObjectREFR* apR
             reinterpret_cast<ConditionActorVATSVisibility*>(apRefObject)->Actor_GetVATSTargetVisible(ptargetRef, 4.71238899230957f);
     }
 
-    if (FUN_005a5720_tls.enabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("VATSLeftTargetVisible >> %.2f", afReturnValue);
 
     return true;
@@ -13392,8 +12895,6 @@ void __cdecl _DebugLog(const char* format, ...);
 
 extern Actor* _g_thePlayer;
 extern GlobalObject_0045cfe0 g_011d0c60;
-extern int __tls_index;
-extern __declspec(thread) unsigned char g_005a58c0_tlsFlag;
 
 unsigned short ActorLevelAccess::GetLevel()
 {
@@ -13418,7 +12919,7 @@ bool __cdecl Script_GetXPForNextLevelConditionFunction(TESObjectREFR* apRefObjec
 
     if (iplayerLevel >= *g_011d0c60.Int())
     {
-        if (g_005a58c0_tlsFlag)
+        if (g_scriptConsoleOutput)
             _DebugLog("Player already at maximum level.");
 
         return true;
@@ -13429,7 +12930,7 @@ bool __cdecl Script_GetXPForNextLevelConditionFunction(TESObjectREFR* apRefObjec
     inextThreshold = ActorValueUtility_tesconditionfunctions::GamePlayFormulas_GetRequiredExperiencePoints(iplayerLevel + 1);
     afReturnValue = inextThreshold - icurrentXP;
 
-    if (g_005a58c0_tlsFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetXPForNextLevel >> %.2f", afReturnValue);
 
     return true;
@@ -13441,14 +12942,6 @@ struct FUN_0055d520_shell
 {
     char* TESObjectREFR_GetFullName();
 };
-
-struct FUN_005a59a0_tls
-{
-    unsigned char padding[0x268];
-    unsigned char value;
-};
-
-extern __declspec(thread) FUN_005a59a0_tls FUN_005a59a0_tls_data;
 
 void __cdecl _DebugLog(const char* format, const char* value);
 
@@ -13676,7 +13169,7 @@ bool __cdecl Script_GetIgnoreCrimeConditionFunction(TESObjectREFR* apRefObject, 
             afReturnValue = 1.0;
     }
 
-    if (FUN_005a59a0_tls_data.value)
+    if (g_scriptConsoleOutput)
     {
         if (afReturnValue > 0.0)
             _DebugLog("%s is ignoring crime", reinterpret_cast<FUN_0055d520_shell*>(apRefObject)->TESObjectREFR_GetFullName());
@@ -13699,7 +13192,6 @@ struct FNVPositionReference
     void** virtualFunctions;
 };
 typedef void(__thiscall* FNVReadPosition)(FNVPositionReference*, FNVPosition3*);
-extern __declspec(thread) unsigned char gTracePositionConditions;
 extern void __cdecl LogPositionCondition(const char* message, ...);
 
 // @fnv 0x0059c230
@@ -13726,40 +13218,13 @@ bool __cdecl Script_GetStartingPosConditionFunction(FNVPositionReference* refere
             afReturnValue = position.z;
             break;
         }
-        if (gTracePositionConditions)
+        if (g_scriptConsoleOutput)
             LogPositionCondition("GetStartingPos: %c >> %0.2f", iCoordinate, afReturnValue);
     }
     return true;
 }
 
 void DebugLog(const char* fmt, ...);
-
-struct AudioTlsState
-{
-    int unk000, unk001, unk002, unk003, unk004, unk005, unk006, unk007;
-    int unk008, unk009, unk010, unk011, unk012, unk013, unk014, unk015;
-    int unk016, unk017, unk018, unk019, unk020, unk021, unk022, unk023;
-    int unk024, unk025, unk026, unk027, unk028, unk029, unk030, unk031;
-    int unk032, unk033, unk034, unk035, unk036, unk037, unk038, unk039;
-    int unk040, unk041, unk042, unk043, unk044, unk045, unk046, unk047;
-    int unk048, unk049, unk050, unk051, unk052, unk053, unk054, unk055;
-    int unk056, unk057, unk058, unk059, unk060, unk061, unk062, unk063;
-    int unk064, unk065, unk066, unk067, unk068, unk069, unk070, unk071;
-    int unk072, unk073, unk074, unk075, unk076, unk077, unk078, unk079;
-    int unk080, unk081, unk082, unk083, unk084, unk085, unk086, unk087;
-    int unk088, unk089, unk090, unk091, unk092, unk093, unk094, unk095;
-    int unk096, unk097, unk098, unk099, unk100, unk101, unk102, unk103;
-    int unk104, unk105, unk106, unk107, unk108, unk109, unk110, unk111;
-    int unk112, unk113, unk114, unk115, unk116, unk117, unk118, unk119;
-    int unk120, unk121, unk122, unk123, unk124, unk125, unk126, unk127;
-    int unk128, unk129, unk130, unk131, unk132, unk133, unk134, unk135;
-    int unk136, unk137, unk138, unk139, unk140, unk141, unk142, unk143;
-    int unk144, unk145, unk146, unk147, unk148, unk149, unk150, unk151;
-    int unk152, unk153;
-    bool bDebugOutput;
-};
-
-extern __declspec(thread) AudioTlsState g_threadData;
 
 // Sets result to 0.0, logs an unimplemented GetDisease message when thread debug output is enabled, and returns true.
 // @fnv 0x0059d250
@@ -13769,14 +13234,13 @@ extern __declspec(thread) AudioTlsState g_threadData;
 bool __cdecl Script_GetDiseaseConditionFunction(TESObjectREFR* reference, void* apParam1, void* apParam2, double& afReturnValue)
 {
     afReturnValue = 0.0;
-    if (g_threadData.bDebugOutput)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("UNIMPLEMENTED: GetDisease >> %0.2f", afReturnValue);
     }
     return true;
 }
 
-extern __declspec(thread) bool g_bShowConditionDebug;
 void __cdecl DebugLog(char const*, ...);
 
 
@@ -13791,7 +13255,7 @@ bool __cdecl Script_GetVampireConditionFunction(TESObjectREFR* apRefObject, void
     {
         afReturnValue = 1.0;
     }
-    if (g_bShowConditionDebug)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("GetVampire >> %0.2f", afReturnValue);
     }
@@ -13800,10 +13264,9 @@ bool __cdecl Script_GetVampireConditionFunction(TESObjectREFR* apRefObject, void
 
 
 
-extern __declspec(thread) unsigned char tlsBytes[];
 extern const char str_010351ec[];
 void __cdecl Interface_PrintLine(const char*, double);
-// Reads the sky state, writes 1.0 or 0.0 to output depending on FUN_0059ea80, logs it when tlsBytes[0x268] is set, and returns true.
+// Reads the sky state, writes 1.0 or 0.0 to output depending on FUN_0059ea80, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x0059ea10
 // src: XBOX_RETAIL_PDB 0x0059ea10 (was EXE)
 // pdb: Script::GetIsSnowingConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -13813,17 +13276,16 @@ bool __cdecl Script_GetIsSnowingConditionFunction(int apRefObject, int apParam1,
 {
     ConditionSky* sky = reinterpret_cast<ConditionSky*>(Sky::GetInstance());
     *afReturnValue = sky->IsSnowing() ? 1.0f : 0.0f;
-    if (tlsBytes[0x268])
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(str_010351ec, *afReturnValue);
     return true;
 }
 
 
 
-extern __declspec(thread) unsigned char traceState[];
 extern const char DAT_01035260[];
 void __cdecl Interface_PrintLine(const char* text, double result);
-// Sets result to 1.0 when reference's mode equals 0x2b, logs the result if traceState[0x268] is set, and returns true.
+// Sets result to 1.0 when reference's mode equals 0x2b, logs the result if g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x0059ecc0
 // src: XBOX_PDB 0x0059ecc0
 // pdb: Script::GetIsCreatureConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -13838,7 +13300,7 @@ bool __cdecl Script_GetIsCreatureConditionFunction(TESObjectREFR* apRefObject, v
             afReturnValue = 1.0;
         }
     }
-    if (traceState[0x268] != 0)
+    if (g_scriptConsoleOutput != 0)
     {
         Interface_PrintLine(DAT_01035260, afReturnValue);
     }
@@ -13870,13 +13332,11 @@ class DispositionActor : public MobileObject
 
 void DebugLog(const char* fmt, ...);
 
-extern __declspec(thread) bool bDebugConditions;
-
 DispositionActor* pLastDispositionActor;
 DispositionActor* pLastDispositionTarget;
 float fLastDisposition;
 
-// Computes the disposition of reference toward arg1 when both are actors, caching the last actor/target pair, and logs it when bDebugConditions is set.
+// Computes the disposition of reference toward arg1 when both are actors, caching the last actor/target pair, and logs it when g_scriptConsoleOutput is set.
 // @fnv 0x0059fdb0
 // src: XBOX_PDB 0x0059fdb0
 // pdb: Script::GetDispositionConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -13905,14 +13365,13 @@ bool __cdecl Script_GetDispositionConditionFunction(TESObjectREFR* reference, vo
             pLastDispositionActor = actor;
             fLastDisposition = afReturnValue;
         }
-        if (bDebugConditions)
+        if (g_scriptConsoleOutput)
             DebugLog("%.20s disposition to %.20s is %.1f", actor->GetFullName(), target->GetFullName(), afReturnValue);
     }
     return true;
 }
 
 namespace fnv_005a0ab0 {
-extern __declspec(thread) bool tls_conditionEcho;
 
 struct P01ObjA
 {
@@ -13952,7 +13411,7 @@ bool __cdecl Script_IsWeaponSkillTypeConditionFunction(TESObjectREFR* reference,
     {
         afReturnValue = 1.0;
     }
-    if (tls_conditionEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("Is Weapon Skill Type >> %0.2f", afReturnValue);
     }
@@ -13970,7 +13429,6 @@ struct ClassOps
 {
     bool __thiscall FUN_005f6e60();
 };
-extern __declspec(thread) bool tls_conditionEcho;
 void __cdecl Interface_PrintLine(const char* format, ...);
 // Sets result to 1.0 when the reference's base form is type 42 and its class passes a check, then optionally logs the value and returns true.
 // @fnv 0x005a10b0
@@ -13993,12 +13451,11 @@ bool __cdecl Script_IsGuardConditionFunction(TESObjectREFR* apRefObject, void* a
                 afReturnValue = 1.0;
         }
     }
-    if (tls_conditionEcho)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Is Guard >> %0.2f", afReturnValue);
     return true;
 }
 
-extern __declspec(thread) bool bPrintConditionDebug;
 void __cdecl DebugLog(char const* fmt, ...);
 bool __cdecl TESObjectREFR_HasAddonNodes(int apNode);
 
@@ -14294,7 +13751,7 @@ bool __cdecl Script_HasFlamesConditionFunction(SourceLocal* source, unsigned int
             }
         }
     }
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("HasFlames >> %0.2f", *result);
     }
@@ -14304,7 +13761,6 @@ bool __cdecl Script_HasFlamesConditionFunction(SourceLocal* source, unsigned int
 namespace fnv_005a1e70 {
 
 void __cdecl _DebugLog(const char* format, ...);
-__declspec(thread) bool g_DebugLogFlag;
 // Sets result to 1.0 if the player is a murderer, otherwise 0.0, logs it when debug logging is enabled, and returns true.
 // @fnv 0x005a1e70
 // src: XBOX_PDB 0x005a1e70
@@ -14314,7 +13770,7 @@ bool Script_IsPCAMurdererConditionFunction(TESObjectREFR* apRefObject, void* apP
 {
     afReturnValue = 0.0;
     afReturnValue = ((ConditionPlayerCharacter*)g_thePlayer)->IsMurderer() ? 1.0f : 0.0f;
-    if (g_DebugLogFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsPlayerAMurderer >> %0.2f", afReturnValue);
     return true;
 }
@@ -14324,9 +13780,8 @@ namespace fnv_005a2050 {
 
 extern "C" void __cdecl Interface_PrintLine(const char*, ...);
 extern const char str_010359b4[];
-__declspec(thread) unsigned char g_tlsFlag;
 
-// Sets result to the value returned by the player's GetField6dc and logs it when g_tlsFlag is set, then returns true.
+// Sets result to the value returned by the player's GetField6dc and logs it when g_scriptConsoleOutput is set, then returns true.
 // @fnv 0x005a2050
 // src: XBOX_RETAIL_PDB 0x005a2050 (was EXE)
 // pdb: Script::GetAmountStolenSoldConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -14335,7 +13790,7 @@ bool __cdecl Script_GetAmountStolenSoldConditionFunction(TESObjectREFR* apRefObj
 {
     afReturnValue = 0.0;
     afReturnValue = (double)((ConditionPlayerCharacter*)g_thePlayer)->GetField6dc();
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(str_010359b4, afReturnValue);
     return true;
 }
@@ -14343,8 +13798,7 @@ bool __cdecl Script_GetAmountStolenSoldConditionFunction(TESObjectREFR* apRefObj
 
 bool __cdecl HotkeyWheelProbeA();
 void __cdecl _DebugLog(const char* apFormat, ...);
-__declspec(thread) unsigned char g_tlsFlags[0x269];
-// Sets result to 1.0 if HotkeyWheelProbeA() is true, otherwise 0.0, logs it when g_tlsFlags[0x268] is set, and returns true.
+// Sets result to 1.0 if HotkeyWheelProbeA() is true, otherwise 0.0, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a37b0
 // src: XBOX_RETAIL_PDB 0x005a37b0 (was EXE)
 // pdb: Script::IsXboxConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -14353,7 +13807,7 @@ bool __cdecl Script_IsXboxConditionFunction(TESObjectREFR* apRefObject, void* ap
 {
     afReturnValue = 0.0;
     afReturnValue = HotkeyWheelProbeA() ? 1.0f : 0.0f;
-    if (g_tlsFlags[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("IsXBox >> %1.0f", afReturnValue);
     return true;
 }
@@ -14364,11 +13818,10 @@ class BGSAction;
 
 
 extern PlayerCharacter* g_thePlayer;
-extern __declspec(thread) bool tls_conditionEcho;
 
 void DebugLog(const char* fmt, ...);
 
-// Sets result to 0.0, then stores g_thePlayer->HasAction(action) into result, logs it if tls_conditionEcho is set, and returns true.
+// Sets result to 0.0, then stores g_thePlayer->HasAction(action) into result, logs it if g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a3b20
 // src: XBOX_PDB 0x005a3b20
 // pdb: Script::IsPlayerActionActiveConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -14379,7 +13832,7 @@ bool __cdecl Script_IsPlayerActionActiveConditionFunction(TESObjectREFR* apRefOb
     afReturnValue = 0.0;
     void* action = apParam1;
     afReturnValue = g_thePlayer->HasAction(action);
-    if (tls_conditionEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsActionInList >> %0.2f", afReturnValue);
     }
@@ -14516,7 +13969,6 @@ bool __cdecl Cmd_GetGroupTargetCount_Eval(void* object, void* unusedContext, voi
 }
 
 namespace fnv_005a4540 {
-extern __declspec(thread) unsigned char DAT_tls_0268[0x269];
 extern "C" void __cdecl Interface_PrintLine(const char* format, ...);
 extern char str_01035ee4[];
 
@@ -14534,7 +13986,7 @@ bool __cdecl Script_GetDialogueEmotionValueConditionFunction(TESObjectREFR* refe
         MobileObject* mobile = static_cast<MobileObject*>(reference);
         mobile->Unk_B6();
     }
-    if (DAT_tls_0268[0x268])
+    if (g_scriptConsoleOutput)
     {
         Interface_PrintLine(str_01035ee4, afReturnValue);
     }
@@ -14544,13 +13996,8 @@ bool __cdecl Script_GetDialogueEmotionValueConditionFunction(TESObjectREFR* refe
 
 extern "C" void __cdecl Interface_PrintLine(const char*, int);
 extern "C" const char DAT_01035f64[];
-struct RuntimeState
-{
-    unsigned char flag;
-};
-extern __declspec(thread) RuntimeState gRuntimeState;
 
-// Sets *out to 0.0, then to 1.0 if the actor is active and FUN_00566950 returns true; logs *out when gRuntimeState flag is set; returns 1.
+// Sets *out to 0.0, then to 1.0 if the actor is active and FUN_00566950 returns true; logs *out when g_scriptConsoleOutput is set; returns 1.
 // @fnv 0x005a4820
 // src: XBOX_PDB 0x005a4820
 // pdb: Script::GetPlayerTeammateConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -14564,7 +14011,7 @@ unsigned char __cdecl Script_GetPlayerTeammateConditionFunction(Actor* apRefObje
         Actor* p = apRefObject;
         if (p->IsPlayerTeammate())
             *afReturnValue = 1.0;
-        if (*((unsigned char*)&gRuntimeState + 0x268))
+        if (g_scriptConsoleOutput)
             Interface_PrintLine(DAT_01035f64, (int)*afReturnValue);
     }
     return 1;
@@ -14578,7 +14025,6 @@ class FUN_0041cf00_shell
 
 extern bool __fastcall _ref_008256d0(void*);
 void DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bShowConditionDebug;
 
 // Sets result to 1.0 when the reference is an actor whose extra data passes FUN_0041cf00 and fails _ref_008256d0, logging the outcome when condition debug is on.
 // @fnv 0x005a4930
@@ -14598,7 +14044,7 @@ bool __cdecl Script_GetActorCrimePlayerEnemyConditionFunction(TESObjectREFR* apR
             afReturnValue = 1.0;
         }
 
-        if (g_bShowConditionDebug)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue != 0.0)
             {
@@ -14615,165 +14061,6 @@ bool __cdecl Script_GetActorCrimePlayerEnemyConditionFunction(TESObjectREFR* apR
 }
 
 namespace fnv_005a50f0 {
-struct TlsData
-{
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00c;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01c;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02c;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03c;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04c;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05c;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06c;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07c;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08c;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09c;
-    int unk0a0;
-    int unk0a4;
-    int unk0a8;
-    int unk0ac;
-    int unk0b0;
-    int unk0b4;
-    int unk0b8;
-    int unk0bc;
-    int unk0c0;
-    int unk0c4;
-    int unk0c8;
-    int unk0cc;
-    int unk0d0;
-    int unk0d4;
-    int unk0d8;
-    int unk0dc;
-    int unk0e0;
-    int unk0e4;
-    int unk0e8;
-    int unk0ec;
-    int unk0f0;
-    int unk0f4;
-    int unk0f8;
-    int unk0fc;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10c;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11c;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12c;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13c;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14c;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15c;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16c;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17c;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18c;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19c;
-    int unk1a0;
-    int unk1a4;
-    int unk1a8;
-    int unk1ac;
-    int unk1b0;
-    int unk1b4;
-    int unk1b8;
-    int unk1bc;
-    int unk1c0;
-    int unk1c4;
-    int unk1c8;
-    int unk1cc;
-    int unk1d0;
-    int unk1d4;
-    int unk1d8;
-    int unk1dc;
-    int unk1e0;
-    int unk1e4;
-    int unk1e8;
-    int unk1ec;
-    int unk1f0;
-    int unk1f4;
-    int unk1f8;
-    int unk1fc;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20c;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21c;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22c;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23c;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24c;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25c;
-    int unk260;
-    int unk264;
-    unsigned char debugLogging;
-};
-extern __declspec(thread) TlsData g_tls;
 
 
 
@@ -14800,7 +14087,7 @@ bool __cdecl Script_GetRadiationLevelConditionFunction(TESObjectREFR* reference,
             afReturnValue = actor->GetCurrentProcess()->GetControllerPhase() + actor->GetCurrentProcess()->GetAnimationElapsedTime() +
                      actor->GetCurrentProcess()->GetAnimationRemainingTime();
         }
-        if (g_tls.debugLogging)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("%s radiation level is %.2f", ((MobileObject*)reference)->GetFullName(), afReturnValue);
         }
@@ -14810,7 +14097,6 @@ bool __cdecl Script_GetRadiationLevelConditionFunction(TESObjectREFR* reference,
 }  // namespace fnv_005a50f0
 
 extern PlayerCharacter* g_thePlayer;
-extern __declspec(thread) bool tls_conditionEcho;
 
 namespace ActorValue {
 bool __cdecl IsSkill(Index aeSkill);
@@ -14823,7 +14109,7 @@ class PC7d
     TESClass* GetClass();
 };
 
-// Sets result to 1.0 when reference is an actor and the given skill is one of the player's tag skills, then logs the result if tls_conditionEcho is set.
+// Sets result to 1.0 when reference is an actor and the given skill is one of the player's tag skills, then logs the result if g_scriptConsoleOutput is set.
 // @fnv 0x005a5e90
 // src: XBOX_PDB 0x005a5e90
 // pdb: Script::IsPlayerTagSkillConditionFunction | TESConditionFunctions.obj | retail, upstream name already matches, high
@@ -14842,7 +14128,7 @@ bool __cdecl Script_IsPlayerTagSkillConditionFunction(TESObjectREFR* apRefObject
             afReturnValue = 1.0;
         }
     }
-    if (tls_conditionEcho)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsPlayerTagSkill >> %.0f", afReturnValue);
     }
@@ -14906,14 +14192,6 @@ bool __cdecl Cmd_GetCasinoWinningStage_Eval(int unused, void* subject, int unuse
     return true;
 }
 
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 class RefA
@@ -15038,21 +14316,13 @@ bool Script_GetStartingAngleConditionFunction(RefA* reference, void* apParam1, v
             afReturnValue = kAngle[2] * 57.2957763671875;
             break;
         }
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("GetStartingAngle: %c >> %0.2f", iAxis, afReturnValue);
     }
     return true;
 }
 
 namespace fnv_0059c680 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class AVOwner
 {
@@ -15249,7 +14519,7 @@ class ActorV
     bool FUN_00440da0();
     BaseV* FUN_004181e0();
 };
-// Gets the selected actor value from the actor or returned owner, stores it in result, and logs it when bDebug is set.
+// Gets the selected actor value from the actor or returned owner, stores it in result, and logs it when g_scriptConsoleOutput is set.
 // @fnv 0x0059c680
 // src: XBOX_PDB 0x0059c680
 // pdb: Script::GetPermanentActorValueConditionFunction | TESConditionFunctions.obj | retail, upstream name already matches, high
@@ -15270,7 +14540,7 @@ bool Script_GetPermanentActorValueConditionFunction(ActorV* apRefObject, void* a
             AVOwner* pOwner = &pActor->FUN_004181e0()->kOwner;
             afReturnValue = pOwner->GetActorValue(eAV);
         }
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("GetActorValue: %s >> %0.2f", ActorValue_GetActorValueScriptName(eAV), afReturnValue);
     }
     return true;
@@ -15280,7 +14550,6 @@ bool Script_GetPermanentActorValueConditionFunction(ActorV* apRefObject, void* a
 namespace fnv_0059d320 {
 
 
-__declspec(thread) bool g_DebugLogEnabled;
 void __cdecl _DebugLog(const char* fmt, ...);
 
 // Returns the clothing value of a Character via FUN_008d3110 when the TESObjectREFR is a form type 0x2a, otherwise leaves afReturnValue unchanged.
@@ -15300,7 +14569,7 @@ bool __cdecl Script_GetClothingValueConditionFunction(TESObjectREFR* apRefObject
     }
     if (pactor)
         afReturnValue = reinterpret_cast<ConditionCharacter*>(pactor)->GetClothingValue();
-    if (g_DebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetClothingValue >> %0.2f", afReturnValue);
     return true;
 }
@@ -15323,18 +14592,10 @@ bool ConditionSky::IsSnowing()
 
 
 namespace fnv_0059eb60 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 
-// Reads the current weather percent from the Sky object, logs it when bDebug is set, and returns true.
+// Reads the current weather percent from the Sky object, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x0059eb60
 // src: XBOX_RETAIL_PDB 0x0059eb60 (was EXE)
 // pdb: Script::GetWeatherPercentConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -15342,7 +14603,7 @@ void Interface_PrintLine(const char*, ...);
 bool Script_GetWeatherPercentConditionFunction(void* apRefObject, void* apParam1, void* apParam2, double& afReturnValue)
 {
     afReturnValue = reinterpret_cast<ConditionSky*>(Sky::GetInstance())->GetCurrentWeatherPercent();
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetCurrentWeatherPercent >> %0.2f", afReturnValue);
     return true;
 }
@@ -15350,14 +14611,6 @@ bool Script_GetWeatherPercentConditionFunction(void* apRefObject, void* apParam1
 
 extern float DAT_011cab20;
 namespace fnv_0059f540 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class RaceP
 {
@@ -15367,7 +14620,7 @@ class RaceP
 
 extern TESObjectREFR* DAT_011cab1c;
 using ::DAT_011cab20;
-// Caches the playable-race result by reference pointer, logs it when bDebug is set, and always returns true.
+// Caches the playable-race result by reference pointer, logs it when g_scriptConsoleOutput is set, and always returns true.
 // @fnv 0x0059f540
 // src: XBOX_PDB 0x0059f540
 // pdb: Script::GetIsPlayableRaceConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -15392,21 +14645,13 @@ bool Script_GetIsPlayableRaceConditionFunction(TESObjectREFR* apRefObject, void*
         DAT_011cab1c = apRefObject;
         DAT_011cab20 = afReturnValue;
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetIsPlayableRace >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_0059f540
 
 namespace fnv_0059f9b0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ListRes
 {
@@ -15519,21 +14764,13 @@ bool Script_GetIsUsedItemConditionFunction(void* reference, void* apParam1, void
                 afReturnValue = 1;
         }
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetIsUsedItem '%s' >> %0.2f", pForm ? pForm->GetName() : "UNKNOWN", afReturnValue);
     return true;
 }
 }  // namespace fnv_0059f9b0
 
 namespace fnv_005a0150 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class AVOwner
 {
@@ -15668,7 +14905,7 @@ bool Script_GetArmorRatingConditionFunction(ActorV* apRefObject, void* apParam1,
     if (pActor)
     {
         afReturnValue = pActor->kAVOwner.GetActorValue(0x12);
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("Armor Rating: %0.2f", afReturnValue);
     }
     return true;
@@ -15676,14 +14913,6 @@ bool Script_GetArmorRatingConditionFunction(ActorV* apRefObject, void* apParam1,
 }  // namespace fnv_005a0150
 
 namespace fnv_005a0e80 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ActorW
 {
@@ -15769,21 +14998,13 @@ bool Script_IsWaitingConditionFunction(ActorW* apRefObject, void* apParam1, void
         pActor = apRefObject;
     if (pActor && pActor->Actor_IsWaiting())
         afReturnValue = 1;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Is Waiting >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a0e80
 
 namespace fnv_005a0f90 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 class ActorC
@@ -15903,21 +15124,13 @@ bool Script_GetCrimeConditionFunction(ActorC* apRefObject, TESForm* apParam1, vo
                 afReturnValue = 1;
         }
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetCrime >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a0f90
 
 namespace fnv_005a1770 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 class ProcY
@@ -16129,21 +15342,13 @@ bool Script_GetTrespassWarningLevelConditionFunction(Actor* apRefObject, void* a
             }
         }
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Procedure >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a1770
 
 namespace fnv_005a25f0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 struct Pt
 {
@@ -16472,7 +15677,7 @@ bool Script_GetVATSTargetHeightConditionFunction(void* apRefObject, void* apPara
             }
         }
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("VATS Target Height >> %0.2f", afReturnValue);
     return true;
 }
@@ -16703,14 +15908,6 @@ class PlayerS
     virtual void v218();
     virtual bool IsInSandman();
 };
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 extern PlayerS* DAT_011dea3c;
@@ -16724,21 +15921,13 @@ bool Script_GetSandmanConditionFunction(PlayerS* apRefObject, void* apParam1, vo
     afReturnValue = 0;
     if (apRefObject == DAT_011dea3c)
         afReturnValue = DAT_011dea3c->IsInSandman();
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Player is in Sandman action >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a2810
 
 namespace fnv_005a2910 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 // 0x005a29b0 reads Actor's critical stage; the shared interface lacks this getter.
@@ -16763,21 +15952,13 @@ bool Script_IsInCritStageConditionFunction(Actor* apRefObject, void* apParam1, v
         if (static_cast<CriticalStageCondition*>(pActor)->GetCriticalStage() == iStage)
             afReturnValue = 1;
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Actor %s in stage %s.", afReturnValue == 1 ? "IS" : "IS NOT", DAT_0119bbb0[iStage]);
     return true;
 }
 }  // namespace fnv_005a2910
 
 namespace fnv_005a2ce0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 class ArmorB
@@ -16833,21 +16014,13 @@ bool Script_GetArmorRatingUpperConditionFunction(Actor* apRefObject, void* apPar
             }
         }
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("Armor Rating upper body is %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a2ce0
 
 namespace fnv_005a3390 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ActorE
 {
@@ -16936,9 +16109,9 @@ bool Script_IsActorEvilConditionFunction(ActorE* apRefObject, void* apParam1, vo
     {
         if (pActor->TESObjectREFR_IsPartofEvilFaction())
             afReturnValue = 1;
-        if (DAT_0126fd98.bDebug && afReturnValue != 0)
+        if (g_scriptConsoleOutput && afReturnValue != 0)
             Interface_PrintLine("%s  is evil ", pActor->TESObjectREFR_GetFullName());
-        else if (DAT_0126fd98.bDebug)
+        else if (g_scriptConsoleOutput)
             Interface_PrintLine("%s  is not evil ", pActor->TESObjectREFR_GetFullName());
     }
     return true;
@@ -16974,9 +16147,9 @@ bool Script_IsActorVictimConditionFunction(Actor* apRefObject, void* apParam1, v
         void* pTarget = pActor->BGSSaveFormBuffer_GetForm();
         if (pTarget && pTarget == DAT_0126fd98.pTarget)
             afReturnValue = 1;
-        if (DAT_0126fd98.bDebug && afReturnValue != 0)
+        if (g_scriptConsoleOutput && afReturnValue != 0)
             Interface_PrintLine("%s  crime victim ", pActor->TESObjectREFR_GetFullName());
-        else if (DAT_0126fd98.bDebug)
+        else if (g_scriptConsoleOutput)
             Interface_PrintLine("%s  is not a crime victim ", pActor->TESObjectREFR_GetFullName());
     }
     return true;
@@ -16984,17 +16157,9 @@ bool Script_IsActorVictimConditionFunction(Actor* apRefObject, void* apParam1, v
 }  // namespace fnv_005a3460
 
 namespace fnv_005a3870 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 bool Interface_Has360Controller();
-// Stores a 0.0 or 1.0 value into result based on FUN_00709d40, logs it when bDebug is set, and returns true.
+// Stores a 0.0 or 1.0 value into result based on FUN_00709d40, logs it when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a3870
 // src: XBOX_RETAIL_PDB 0x005a3870 (was EXE)
 // pdb: Script::IsPCConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -17003,7 +16168,7 @@ bool Script_IsPCConditionFunction(void* reference, void* apParam1, void* apParam
 {
     afReturnValue = 1;
     afReturnValue = Interface_Has360Controller() ? 0.0f : 1.0f;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("IsPC >> %1.0f", afReturnValue);
     return true;
 }
@@ -17039,14 +16204,6 @@ bool __cdecl Script_HasFriendDispositionConditionFunction(TESObjectREFR* apRefOb
 }
 
 namespace fnv_005a3fa0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class KillerK
 {
@@ -17237,7 +16394,7 @@ bool Script_GetKillerObjectConditionFunction(ActorK* reference, void* apParam1, 
         if (pKillerEntry && pList->FUN_00500940(&pKillerEntry)->BSSimpleList_TESLevSpell_IsInList())
             afReturnValue = 1;
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("IsKillerObject >> %0.2f", afReturnValue);
     return true;
 }
@@ -17331,18 +16488,10 @@ bool __cdecl Cmd_GetGroupMemberCount_Eval(TESObjectREFR* reference, void* apUnus
 }
 
 namespace fnv_005a4410 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 
-// Compares the reference's form type against arg1, stores 1 or 0 in result, and logs the value when bDebug is set.
+// Compares the reference's form type against arg1, stores 1 or 0 in result, and logs the value when g_scriptConsoleOutput is set.
 // @fnv 0x005a4410
 // src: XBOX_PDB 0x005a4410
 // pdb: Script::GetIsObjectTypeConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -17354,21 +16503,13 @@ bool Script_GetIsObjectTypeConditionFunction(TESObjectREFR* apRefObject, void* a
     int iType = (int)apParam1;
     if (apRefObject->BGSSaveFormBuffer_GetForm()->FUN_00401170() == iType)
         afReturnValue = 1;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetIsObjectType is  >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a4410
 
 namespace fnv_005a45c0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class FormW
 {
@@ -17456,7 +16597,7 @@ class FormW
     virtual void* GetWater();
 };
 FormW* FUN_006008f0();
-// Sets result to 1 when FUN_006008f0 returns a form with nonnull GetWater(), logs result when bDebug is set, and returns true.
+// Sets result to 1 when FUN_006008f0 returns a form with nonnull GetWater(), logs result when g_scriptConsoleOutput is set, and returns true.
 // @fnv 0x005a45c0
 // src: XBOX_PDB 0x005a45c0
 // pdb: Script::IsWaterObjectConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -17468,7 +16609,7 @@ bool Script_IsWaterObjectConditionFunction(void* reference, void* apParam1, void
     FormW* pForm = FUN_006008f0();
     if (pForm && pForm->GetWater())
         afReturnValue = 1;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("IsWaterActivator >> %0.2f", afReturnValue);
     return true;
 }
@@ -17477,8 +16618,6 @@ bool Script_IsWaterObjectConditionFunction(void* reference, void* apParam1, void
 namespace fnv_005a4aa0 {
 extern unsigned int DAT_0126fd98;
 extern void __cdecl DebugLog(char const* fmt, ...);
-
-__declspec(thread) unsigned char tlsCrimeFlags[0x269];
 
 static const char kMinorCrimesMsg[] = "The number of minor crimes is %.2f";
 
@@ -17661,7 +16800,7 @@ bool __cdecl Script_GetMinorCrimeCountConditionFunction(int apRefObject, unsigne
             afReturnValue = (double)value;
         }
 
-        if (tlsCrimeFlags[0x268] != 0)
+        if (g_scriptConsoleOutput != 0)
         {
             DebugLog(kMinorCrimesMsg, afReturnValue);
         }
@@ -17672,14 +16811,6 @@ bool __cdecl Script_GetMinorCrimeCountConditionFunction(int apRefObject, unsigne
 }  // namespace fnv_005a4aa0
 
 namespace fnv_005a4cd0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 // Computes the ratio of reference's modified damage per second to arg1's, storing it in result and logging the outcome in debug mode.
@@ -17696,24 +16827,16 @@ bool Script_GetThreatRatioConditionFunction(Actor* reference, void* apParam1, vo
     {
         Actor* pActor = reference;
         afReturnValue = pActor->GetCombatRating(-1.0f) / pTarget->GetCombatRating(-1.0f);
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("GetThreatRatio: '%s' to '%s' >> %.2f", pActor->GetName(), pTarget->GetName(), afReturnValue);
     }
-    else if (DAT_0126fd98.bDebug)
+    else if (g_scriptConsoleOutput)
         Interface_PrintLine("GetThreatRatio >> FAILED");
     return true;
 }
 }  // namespace fnv_005a4cd0
 
 namespace fnv_005a4dd0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class AVOwner
 {
@@ -17851,21 +16974,13 @@ bool Script_GetIsAlignmentConditionFunction(ActorV* apRefObject, void* apParam1,
         if (TESActorBaseData_GetAlignmentForKarma(pActor->kAVOwner.GetActorValue(0x17)) == iAlignment)
             afReturnValue = 1;
     }
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetIsAlignment '%s' >> %s", DAT_01186cf4[iAlignment], afReturnValue > 0 ? "true" : "false");
     return true;
 }
 }  // namespace fnv_005a4dd0
 
 namespace fnv_005a4ea0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 void* FUN_006008f0();
 int FUN_00479430(void*);
@@ -17882,21 +16997,13 @@ bool Script_GetIsUsedItemEquipTypeConditionFunction(void* reference, void* apPar
     int iType = (int)apParam1;
     if (FUN_006008f0() && FUN_00479430(FUN_006008f0()) == iType)
         afReturnValue = 1;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetIsUsedItemEquipType '%s' >> %s", DAT_011869bc[iType], afReturnValue > 0 ? "true" : "false");
     return true;
 }
 }  // namespace fnv_005a4ea0
 
 namespace fnv_005a4f30 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class Pkg
 {
@@ -18040,7 +17147,7 @@ class Proc
     virtual Pkg* GetPkg();
 };
 
-// Sets result when the actor's package chain exists and the package method returns 0xe; logs a message when bDebug is set.
+// Sets result when the actor's package chain exists and the package method returns 0xe; logs a message when g_scriptConsoleOutput is set.
 // @fnv 0x005a4f30
 // src: XBOX_RETAIL_PDB 0x005a4f30 (was EXE)
 // pdb: Script::GetAggroRadiusViolatedConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -18055,7 +17162,7 @@ bool Script_GetAggroRadiusViolatedConditionFunction(Actor* apRefObject, void* ap
         if (reinterpret_cast<Proc*>(pActor->FUN_008d8520()) && reinterpret_cast<Proc*>(pActor->FUN_008d8520())->GetPkg() &&
             reinterpret_cast<Proc*>(pActor->FUN_008d8520())->GetPkg()->FUN_0041ca90() == 0xe)
             afReturnValue = 1;
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue > 0)
                 Interface_PrintLine("%s has his aggro radius violated ", apRefObject->TESObjectREFR_GetFullName());
@@ -18068,14 +17175,6 @@ bool Script_GetAggroRadiusViolatedConditionFunction(Actor* apRefObject, void* ap
 }  // namespace fnv_005a4f30
 
 namespace fnv_005a5020 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ProcC
 {
@@ -18190,7 +17289,7 @@ class ActorC
     const char* TESObjectREFR_GetFullName();
 };
 bool ConcussionEffect_GetCheckingConcussions();
-// When the reference passes the checks, tests for active effect archetype 0x21, stores 1 if present, and logs when bDebug is set.
+// When the reference passes the checks, tests for active effect archetype 0x21, stores 1 if present, and logs when g_scriptConsoleOutput is set.
 // @fnv 0x005a5020
 // src: XBOX_PDB 0x005a5020
 // pdb: Script::GetConcussedConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -18204,7 +17303,7 @@ bool Script_GetConcussedConditionFunction(ActorC* apRefObject, void* apParam1, v
         ActorC* pActor = apRefObject;
         if (pActor->kProc.MagicTarget_IsEffectTarget(0x21, 0))
             afReturnValue = 1;
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
         {
             if (afReturnValue > 0)
                 Interface_PrintLine("%s is concussed", apRefObject->TESObjectREFR_GetFullName());
@@ -18287,13 +17386,6 @@ class refv_a5580
     double Actor_GetVATSAreaFree(unsigned int apTarget, float afAngle);
 };
 
-struct tls_a5580
-{
-    unsigned int f000;
-    unsigned char f004;
-};
-
-extern __declspec(thread) tls_a5580 tlsdata_a5580;
 void __cdecl DebugLog(const char* fmt, ...);
 
 // If reference is non-null and BackAreaFree succeeds, writes FUN_008bd830's result; logs result when the TLS flag is set, then returns true.
@@ -18313,7 +17405,7 @@ bool __cdecl Script_GetVATSBackAreaFreeConditionFunction(TESObjectREFR* apRefObj
             afReturnValue = ((refv_a5580*)apRefObject)->Actor_GetVATSAreaFree(arg, 3.14159274f);
         }
     }
-    if (tlsdata_a5580.f004)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("VATSBackAreaFree >> %.2f", afReturnValue);
     }
@@ -18326,14 +17418,6 @@ struct RightTargetVisibilityCondition : Actor
 {
     float GetTargetVisibility(Actor* target, float afAngle);
 };
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 
 // Calls FUN_008bdbd0 on reference with arg1 and 1.5707964f, stores its return value, and logs it.
@@ -18348,21 +17432,13 @@ bool Script_GetVATSRightTargetVisibleConditionFunction(Actor* reference, void* a
     Actor* pTarget = (Actor*)apParam1;
     if (reference && reference->IsActor())
         afReturnValue = static_cast<RightTargetVisibilityCondition*>(reference)->GetTargetVisibility(pTarget, 1.5707964f);
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("VATSRightTargetVisible >> %.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a5690
 
 namespace fnv_005a5ab0 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ProcMgr
 {
@@ -18370,7 +17446,7 @@ class ProcMgr
     int GetFieldPointer();
 };
 extern ProcMgr DAT_011e0e80;
-// Stores the value returned by DAT_011e0e80.GetFieldPointer into result and logs it when bDebug is set.
+// Stores the value returned by DAT_011e0e80.GetFieldPointer into result and logs it when g_scriptConsoleOutput is set.
 // @fnv 0x005a5ab0
 // src: XBOX_PDB 0x005a5ab0
 // pdb: Script::GetActorsInHighConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -18379,21 +17455,13 @@ bool Script_GetActorsInHighConditionFunction(void* reference, void* apParam1, vo
 {
     afReturnValue = 0;
     afReturnValue = DAT_011e0e80.GetFieldPointer();
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("GetActorsInHigh >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005a5ab0
 
 namespace fnv_005a5c40 {
-struct TlsData
-{
-    char pad[0x268];
-    bool bDebug;
-    char p2[3];
-    void* pTarget;
-};
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class NameR
 {
@@ -18407,7 +17475,7 @@ class RepR
     NameR kName;
     float TESReputation_GetReputationPct(int);
 };
-// When pRep is non-null, stores FUN_00616a60(iType) in result and logs it if bDebug is set.
+// When pRep is non-null, stores FUN_00616a60(iType) in result and logs it if g_scriptConsoleOutput is set.
 // @fnv 0x005a5c40
 // src: EXE 0x005a5c40
 bool Cmd_GetReputationPct_Eval(void* reference, void* apRep, void* aiType, double& afReputation)
@@ -18417,7 +17485,7 @@ bool Cmd_GetReputationPct_Eval(void* reference, void* apRep, void* aiType, doubl
     if (pRep)
     {
         afReputation = pRep->TESReputation_GetReputationPct(iType);
-        if (DAT_0126fd98.bDebug)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("GetReputation: %s >> %0.2f", pRep->kName.TESModel_GetModel(), afReputation);
     }
     return true;
@@ -18684,7 +17752,6 @@ struct World
 };
 extern World* g_TES;
 extern VisibilityRef* __cdecl TESObjectREFR_FindReferenceFor3D(void*);
-extern __declspec(thread) unsigned char visibilityTls[];
 extern void __cdecl DebugLog(const char*, ...);
 static const char str_01034eb4[] = "%s sees %s";
 static const char str_01034ea4[] = "%s can't see %s";
@@ -18771,7 +17838,7 @@ bool __cdecl Script_GetLOSConditionFunction(TESObjectREFR* reference, void* apPa
             {
                 afReturnValue = actor->Actor_LineOfSight(0, other, 1, 0, 0);
             }
-            if (visibilityTls[0x268])
+            if (g_scriptConsoleOutput)
             {
                 if (afReturnValue != 0.0)
                     DebugLog(str_01034eb4, actor->TESObjectREFR_GetFullName(), other->TESObjectREFR_GetFullName());
@@ -18785,8 +17852,6 @@ bool __cdecl Script_GetLOSConditionFunction(TESObjectREFR* reference, void* apPa
 }  // namespace fnv_0059c990
 
 namespace s59f890 {
-
-extern __declspec(thread) bool tls_bEchoConsole;
 
 void Interface_PrintLine(const char* pcFormat, ...);
 
@@ -18835,7 +17900,7 @@ bool Script_IsInListConditionFunction(Actor* apRefObject, ListForm* apParam1, vo
         if (pkObject && pkList->FUN_00500940()->BSSimpleList_TESLevSpell_IsInList(pkObject))
             *afReturnValue = 1.0;
     }
-    if (tls_bEchoConsole)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(s_szIsInListFormat, *afReturnValue);
     return true;
 }
@@ -18856,7 +17921,6 @@ struct ProcedureTarget
 
 
 extern int* DAT_011a3ff0[];
-extern __declspec(thread) bool bPrintConditionDebug;
 void DebugLog(const char*, ...);
 static const float targetTypeResults[4] = {45.0f, 21.0f, 0.0f, -1.0f};
 static const float flagResults[7] = {45.0f, 48.0f, 8.0f, 10.0f, 7.0f, 46.0f, 4.0f};
@@ -19068,7 +18132,7 @@ bool __cdecl Script_GetCurrentAIProcedureConditionFunction(TESObjectREFR* apRefO
             }
         }
     }
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("Procedure >> %0.2f", afReturnValue);
     return true;
 }
@@ -19084,14 +18148,6 @@ struct Obj
     int Pred();
     Sub* GetSub();
 };
-
-struct AudioTlsState
-{
-    char unk0000[0x268];
-    unsigned char logEnabled;
-};
-
-extern __declspec(thread) AudioTlsState g_threadData;
 
 void Log(const char* fmt, ...);
 
@@ -19218,7 +18274,7 @@ bool Script_GetCurrentAIPackageConditionFunction(Obj* apRefObject, int apParam1,
             }
         }
     }
-    if (g_threadData.logEnabled)
+    if (g_scriptConsoleOutput)
     {
         Log("Current Process >> %0.2f", *afReturnValue);
     }
@@ -19228,7 +18284,6 @@ bool Script_GetCurrentAIPackageConditionFunction(Obj* apRefObject, int apParam1,
 
 void __cdecl DebugLog(char const*, ...);
 int __fastcall _FNV_GetFormType(TESForm*);
-extern __declspec(thread) bool bPrintConditionDebug;
 struct GetInFactionCache_0059f630
 {
     static int DAT_011cab00;
@@ -19265,7 +18320,7 @@ bool Script_GetInFactionConditionFunction(TESObjectREFR* apRefObject, void* apPa
         GetInFactionCache_0059f630::DAT_011cab00 = (int)pfac;
         GetInFactionCache_0059f630::DAT_011cab08 = *afReturnValue;
     }
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("GetInFaction >> %0.2f", *afReturnValue);
     return true;
 }
@@ -19291,11 +18346,8 @@ class ActorBarterGoldEntry5A : public Actor
 };
 
 extern void __cdecl _DebugLog(const char* format, ...);
-extern int __tls_index;
 
-static __declspec(thread) unsigned char tlsBuffer[0x269];
-
-// Stores FUN_00884320() in afReturnValue for an actor and logs the value when tlsBuffer[0x268] is set.
+// Stores FUN_00884320() in afReturnValue for an actor and logs the value when g_scriptConsoleOutput is set.
 // @fnv 0x005a2ba0
 // src: XBOX_PDB 0x005a2ba0
 // pdb: Script::GetBarterGoldConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -19317,7 +18369,7 @@ bool Script_GetBarterGoldConditionFunction(TESObjectREFR* apRefObject, void* apP
     {
         afReturnValue = reinterpret_cast<ActorBarterGoldEntry5A*>(pactor)->Actor_GetBarterGoldBase();
 
-        if (tlsBuffer[0x268])
+        if (g_scriptConsoleOutput)
         {
             _DebugLog("%s  has %d barter gold currently", pactor,
                       reinterpret_cast<ActorBarterGoldEntry5A*>(pactor)->Actor_GetBarterGoldBase());
@@ -19335,165 +18387,6 @@ struct ConditionTalkingActivator : BGSTalkingActivator
 {
     BGSVoiceType* FUN_009185e0();
 };
-struct VoiceCondition59f450Thread
-{
-    unsigned int unk000;
-    unsigned int unk004;
-    unsigned int unk008;
-    unsigned int unk00c;
-    unsigned int unk010;
-    unsigned int unk014;
-    unsigned int unk018;
-    unsigned int unk01c;
-    unsigned int unk020;
-    unsigned int unk024;
-    unsigned int unk028;
-    unsigned int unk02c;
-    unsigned int unk030;
-    unsigned int unk034;
-    unsigned int unk038;
-    unsigned int unk03c;
-    unsigned int unk040;
-    unsigned int unk044;
-    unsigned int unk048;
-    unsigned int unk04c;
-    unsigned int unk050;
-    unsigned int unk054;
-    unsigned int unk058;
-    unsigned int unk05c;
-    unsigned int unk060;
-    unsigned int unk064;
-    unsigned int unk068;
-    unsigned int unk06c;
-    unsigned int unk070;
-    unsigned int unk074;
-    unsigned int unk078;
-    unsigned int unk07c;
-    unsigned int unk080;
-    unsigned int unk084;
-    unsigned int unk088;
-    unsigned int unk08c;
-    unsigned int unk090;
-    unsigned int unk094;
-    unsigned int unk098;
-    unsigned int unk09c;
-    unsigned int unk0a0;
-    unsigned int unk0a4;
-    unsigned int unk0a8;
-    unsigned int unk0ac;
-    unsigned int unk0b0;
-    unsigned int unk0b4;
-    unsigned int unk0b8;
-    unsigned int unk0bc;
-    unsigned int unk0c0;
-    unsigned int unk0c4;
-    unsigned int unk0c8;
-    unsigned int unk0cc;
-    unsigned int unk0d0;
-    unsigned int unk0d4;
-    unsigned int unk0d8;
-    unsigned int unk0dc;
-    unsigned int unk0e0;
-    unsigned int unk0e4;
-    unsigned int unk0e8;
-    unsigned int unk0ec;
-    unsigned int unk0f0;
-    unsigned int unk0f4;
-    unsigned int unk0f8;
-    unsigned int unk0fc;
-    unsigned int unk100;
-    unsigned int unk104;
-    unsigned int unk108;
-    unsigned int unk10c;
-    unsigned int unk110;
-    unsigned int unk114;
-    unsigned int unk118;
-    unsigned int unk11c;
-    unsigned int unk120;
-    unsigned int unk124;
-    unsigned int unk128;
-    unsigned int unk12c;
-    unsigned int unk130;
-    unsigned int unk134;
-    unsigned int unk138;
-    unsigned int unk13c;
-    unsigned int unk140;
-    unsigned int unk144;
-    unsigned int unk148;
-    unsigned int unk14c;
-    unsigned int unk150;
-    unsigned int unk154;
-    unsigned int unk158;
-    unsigned int unk15c;
-    unsigned int unk160;
-    unsigned int unk164;
-    unsigned int unk168;
-    unsigned int unk16c;
-    unsigned int unk170;
-    unsigned int unk174;
-    unsigned int unk178;
-    unsigned int unk17c;
-    unsigned int unk180;
-    unsigned int unk184;
-    unsigned int unk188;
-    unsigned int unk18c;
-    unsigned int unk190;
-    unsigned int unk194;
-    unsigned int unk198;
-    unsigned int unk19c;
-    unsigned int unk1a0;
-    unsigned int unk1a4;
-    unsigned int unk1a8;
-    unsigned int unk1ac;
-    unsigned int unk1b0;
-    unsigned int unk1b4;
-    unsigned int unk1b8;
-    unsigned int unk1bc;
-    unsigned int unk1c0;
-    unsigned int unk1c4;
-    unsigned int unk1c8;
-    unsigned int unk1cc;
-    unsigned int unk1d0;
-    unsigned int unk1d4;
-    unsigned int unk1d8;
-    unsigned int unk1dc;
-    unsigned int unk1e0;
-    unsigned int unk1e4;
-    unsigned int unk1e8;
-    unsigned int unk1ec;
-    unsigned int unk1f0;
-    unsigned int unk1f4;
-    unsigned int unk1f8;
-    unsigned int unk1fc;
-    unsigned int unk200;
-    unsigned int unk204;
-    unsigned int unk208;
-    unsigned int unk20c;
-    unsigned int unk210;
-    unsigned int unk214;
-    unsigned int unk218;
-    unsigned int unk21c;
-    unsigned int unk220;
-    unsigned int unk224;
-    unsigned int unk228;
-    unsigned int unk22c;
-    unsigned int unk230;
-    unsigned int unk234;
-    unsigned int unk238;
-    unsigned int unk23c;
-    unsigned int unk240;
-    unsigned int unk244;
-    unsigned int unk248;
-    unsigned int unk24c;
-    unsigned int unk250;
-    unsigned int unk254;
-    unsigned int unk258;
-    unsigned int unk25c;
-    unsigned int unk260;
-    unsigned int unk264;
-    bool bLog;
-};
-extern __declspec(thread) VoiceCondition59f450Thread voiceCondition59f450Thread;
 
 // Compares the selected voice type with apParam1 and stores the reference and voice type in two globals for reuse.
 // @fnv 0x0059f450
@@ -19538,13 +18431,11 @@ bool __cdecl Script_GetIsVoiceTypeConditionFunction(TESObjectREFR* apRefObject, 
         if (pcompvoice == apParam1)
             *afReturnValue = 1.0;
     }
-    if (voiceCondition59f450Thread.bLog)
+    if (g_scriptConsoleOutput)
         ::DebugLog("GetIsVoiceType >> %0.2f", *afReturnValue);
     return true;
 }
 
-
-extern __declspec(thread) bool bPrintConditionDebug;
 
 struct P01Proc
 {
@@ -19840,7 +18731,7 @@ bool Script_GetKnockedStateConditionFunction(TESObjectREFR* apRefObject, void* a
             }
         }
     }
-    if (bPrintConditionDebug)
+    if (g_scriptConsoleOutput)
         DebugLog("Get Knocked State >> %0.2f", *afReturnValue);
     return true;
 }

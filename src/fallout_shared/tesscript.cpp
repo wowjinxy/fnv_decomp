@@ -1,4 +1,5 @@
 #include "../../include/FnvFloatConstants.h"
+#include "../../include/ScriptConsole.h"
 // fallout_shared/tesscript.cpp: Script and ScriptLocals runtime (82 functions)
 
 #ifndef FNV_TESSCRIPT_DECLS_H
@@ -365,8 +366,7 @@ Script::~Script()
 
 void* __cdecl memset(void*, int, unsigned int);
 
-__declspec(thread) extern char tls_pad[0x268];
-__declspec(thread) extern bool tls_bIsInitialized;
+__declspec(thread) bool g_scriptConsoleOutput = false;
 
 // Clears the script's data fields and TLS state, then sets the form type to 0x11.
 // @fnv 0x005aa220
@@ -376,7 +376,7 @@ void Script::InitializeComponent()
     memset(&m_header, 0, sizeof(m_header));
     m_data = 0;
     m_text = 0;
-    tls_bIsInitialized = false;
+    g_scriptConsoleOutput = false;
     pOwnerQuest = 0;
     fProfilerTimer = 0.0f;
     fQuestScriptDelay = 0.0f;
@@ -1663,8 +1663,6 @@ void ScriptUnitOperations::Script_RunScriptEffectFinish(TESObjectREFR* apTargetR
 #include "../../include/COMPILER_NAME.h"
 
 #include "../../include/ScriptCompiler.h"
-extern int __tls_index;
-__declspec(thread) unsigned char FUN_005ac400_tls[0x269];
 
 // Compiles the script with the given compiler index and owner object, and if compilation succeeds and the script has data, runs it with the owner's locals.
 // @fnv 0x005ac400
@@ -1681,7 +1679,7 @@ void Script::CompileScriptText(ScriptCompiler* compiler, COMPILER_NAME compilerI
         ((Script*)this)->m_header.dataSize != 0)
     {
         if (compilerIndex == 1)
-            FUN_005ac400_tls[0x268] = 1;
+            g_scriptConsoleOutput = true;
 
         ScriptLocals* ownerVars = 0;
         if (ownerObject != 0)
@@ -1689,7 +1687,7 @@ void Script::CompileScriptText(ScriptCompiler* compiler, COMPILER_NAME compilerI
 
         ((Script*)this)->Run(ownerObject, ownerVars, (TESObjectREFR*)0, true);
 
-        FUN_005ac400_tls[0x268] = 0;
+        g_scriptConsoleOutput = false;
     }
 }
 

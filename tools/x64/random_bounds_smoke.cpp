@@ -4,6 +4,9 @@
 #include <cstdarg>
 #include <cstring>
 #include <initializer_list>
+#include <thread>
+#include "Script.h"
+#include "ScriptConsole.h"
 #include "bsrandom.h"
 #include "bsrandom_decls.h"
 #include "BSRandomRange.h"
@@ -59,9 +62,7 @@ void* Allocate(size_t size) noexcept
 #include "fnv_native_global_new.cpp"
 #undef FnvMemory
 
-// Only the script console boundary is local. Record the actual vararg value.
-class TESObjectREFR;
-static thread_local struct { char pad[0x268]; unsigned char dbg; } tlsData;
+// Record the vararg at the console boundary; the script flag and getter are real.
 static unsigned logged;
 static double loggedPercent;
 static void __cdecl DebugLog(const char* format, ...)
@@ -124,11 +125,22 @@ static void testCallers(MersenneTwister& rng)
     assert(accepts(0, -1)); // Unsigned comparison at PC 007683FA.
 
     double percent = -1;
-    assert(Script_GetRandomPercentConditionFunction(nullptr, nullptr, nullptr, percent));
+    assert(!IsScriptDebuggingEnabled());
+    assert(Script::EvaluateRandomPercentage(nullptr, nullptr, nullptr, percent));
     assert(percent == 0 && logged == 0);
-    tlsData.dbg = 1;
-    assert(Script_GetRandomPercentConditionFunction(nullptr, nullptr, nullptr, percent));
+    g_scriptConsoleOutput = true;
+    std::thread([] {
+        assert(!IsScriptDebuggingEnabled());
+        g_scriptConsoleOutput = true;
+        assert(IsScriptDebuggingEnabled());
+        g_scriptConsoleOutput = false;
+    }).join();
+    assert(IsScriptDebuggingEnabled());
+    unsigned offset = 0x12345678;
+    assert(Script::GetRandomPercent(nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, percent, offset));
+    assert(offset == 0x12345678);
     assert(percent == 99 && logged == 1 && loggedPercent == percent);
+    g_scriptConsoleOutput = false;
     assert(rng.mti == 7);
 }
 

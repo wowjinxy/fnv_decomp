@@ -3,6 +3,7 @@
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with) and /MT /Od /Oy- /GS /EHsc /Gy /GF (unit lists /MT /Od /Oy- /GS /EHsc /Gy /GF). Declarations copied from that unit's skeleton.
 
 #include "../../include/Actor.h"
+#include "../../include/ScriptConsole.h"
 extern PlayerCharacter* g_thePlayer;
 struct PlayerCharacterMovingStateView
 {
@@ -15,7 +16,6 @@ bool Script_GetHitLocationConditionFunction(TESObjectREFR* apRefObject, void* ap
 
 namespace s59e490 {
 
-extern __declspec(thread) bool tls_bEchoConsole;
 
 void Interface_PrintLine(const char* pcFormat, ...);
 
@@ -41,7 +41,7 @@ bool Script_GetStageDoneConditionFunction(void* apRefObject, Quest* apParam1, un
     uiStageIndex = apParam2;
     if (pkQuest && pkQuest->FUN_0060d600((unsigned char)uiStageIndex))
         *afReturnValue = 1.0;
-    if (tls_bEchoConsole)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(s_szGetStageDoneFormat, *afReturnValue);
     return true;
 }

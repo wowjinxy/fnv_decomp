@@ -6,6 +6,7 @@
 #include "../../include/BSPreviousCamera.h"
 #include "../../include/ScreenCustomSplatter.h"
 #include "../../include/ScriptExtractParameters.h"
+#include "../../include/ScriptConsole.h"
 #include "../../include/SettingT.h"
 #include "../../include/BSShaderStage.h"
 #include "../../include/FIGHT_REACTION.h"
@@ -1733,14 +1734,6 @@ S0042fa20* S0042fa20::ProcessAndReturnValue_0045ce80(int a)
 TESObjectREFR* __fastcall TESObjectREFR_GetActionRef(TESObjectREFR*);
 void __cdecl DebugLog(const char*, ...);
 
-namespace fnv_anon_tesscriptfunctions {} using namespace fnv_anon_tesscriptfunctions; namespace fnv_anon_tesscriptfunctions {
-struct TLSData {
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-}
-extern __declspec(thread) TLSData tlsData;
-
 // @fnv 0x005b5950
 // src: XBOX_PDB 0x005b5950
 // pdb: Script::IsActionRefFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -1756,7 +1749,7 @@ bool __cdecl Script_IsActionRefFunction(const ScriptParameter* apParameters, con
     if (apRefObject && pTargRef && pTargRef == TESObjectREFR_GetActionRef(apRefObject))
         afReturnValue = 1.0;
 
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("IsActionRef >> %0.2f", afReturnValue);
 
     return true;
@@ -1956,13 +1949,6 @@ void __cdecl _FNV_Warning(const char*, ...);
 void __cdecl TaskQueueInterface_QueueScriptFunctionCall(TaskQueueInterface*, int, TESObjectREFR*, ...);
 void __cdecl Script_SetPosBase(TESObjectREFR*, unsigned char, float);
 
-struct TLSData_005c05f0 {
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-
-__declspec(thread) extern TLSData_005c05f0 tls_005c05f0;
-
 // @fnv 0x005c05f0
 // src: EXE 0x005c05f0
 // pdb: Script::SetPosFunction | TESScriptFunctions.obj | debug, object-file run extension, low
@@ -1978,7 +1964,7 @@ bool __cdecl Cmd_SetPos_Execute(const ScriptParameter* paramInfo, const char* sc
 
     if (thisObj && !TESObjectREFR_CanBeMoved(thisObj))
     {
-        if (tls_005c05f0.bConsoleEcho)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("%s cannot be moved.", reinterpret_cast<SharedForm*>(thisObj)->GetName());
         }
@@ -2110,8 +2096,6 @@ namespace fnv_005c7800 {
 
 extern PlayerCharacter* pPlayer;
 void __cdecl DebugLog(const char*, ...);
-struct TlsBlock005c7800 { char pad[0x268]; unsigned char flag; };
-__declspec(thread) TlsBlock005c7800 g_tls005c7800;
 // @fnv 0x005c7800
 // src: EXE 0x005c7800
 // pdb: Script::GetIsRace | TESScriptFunctions.obj | retail, object-file run extension, low
@@ -2122,7 +2106,7 @@ bool __cdecl Cmd_GetInCharGen_Execute(const ScriptParameter* a, const char* b, T
     result = 0.0;
     if (pPlayer) {
         result = (double)reinterpret_cast<ScriptPlayerActions*>(pPlayer)->PlayerCharacter_GetInChargen();
-        if (g_tls005c7800.flag)
+        if (g_scriptConsoleOutput)
             DebugLog("GetChargenValue >> %i", (int)result);
     }
     return true;
@@ -2266,7 +2250,6 @@ namespace fnv_005cf490 {
 
 extern PlayerCharacter* pPlayer;
 
-extern __declspec(thread) bool g_tlsFlag;
 void __cdecl DebugLog(char const*, ...);
 void __cdecl _FNV_Warning(const char*);
 char* __fastcall PlayerCharacter_GetAllOccupiedRegions(PlayerCharacter*);
@@ -2290,7 +2273,7 @@ bool __cdecl Script_IsPlayerInRegion(const ScriptParameter* apParameters, const 
             while (rlist && *_ref_006815c0(rlist + 4)) {
                 if ((*_ref_006815c0(rlist + 4))->Deallocate() == region->Deallocate()) {
                     *afReturnValue = 1.0;
-                    if (g_tlsFlag)
+                    if (g_scriptConsoleOutput)
                         DebugLog("IsPlayerInRegion >> %0.f", *afReturnValue);
                     return true;
                 }
@@ -2299,7 +2282,7 @@ bool __cdecl Script_IsPlayerInRegion(const ScriptParameter* apParameters, const 
             }
         }
     }
-    if (g_tlsFlag)
+    if (g_scriptConsoleOutput)
         DebugLog("IsPlayerInRegion >> %0.f", *afReturnValue);
     return true;
 }
@@ -2791,7 +2774,6 @@ bool __cdecl Cmd_EvaluatePackage_Execute(int a, int b, TESObjectREFR* c)
 
 struct SoundH { unsigned int Deallocate(); };
 struct ScriptH { static void __cdecl CopyIdentifierBitsToValue(unsigned int const &, double &); };
-extern __declspec(thread) bool DAT_tlsflag;
 // @fnv 0x005ce360
 // src: XBOX_PDB 0x005ce360
 // pdb: Script::GetActionRefFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -2806,7 +2788,7 @@ bool __cdecl Script_GetActionRefFunction(const ScriptParameter* apParameters, co
         iid = ((SoundH*)TESObjectREFR_GetActionRef(apRefObject))->Deallocate();
         ScriptH::CopyIdentifierBitsToValue(iid, afReturnValue);
     }
-    if (DAT_tlsflag)
+    if (g_scriptConsoleOutput)
         DebugLog("GetActionRef >> (%08x)", iid);
     return true;
 }
@@ -2896,12 +2878,6 @@ struct ScriptH {
 };
 
 
-struct TLS_Data {
-    char pad[0x268];
-    bool bScriptDebugLog;
-};
-extern __declspec(thread) TLS_Data g_tls;
-
 // @fnv 0x005ce3e0
 // src: XBOX_PDB 0x005ce3e0
 // pdb: Script::GetSelfFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -2916,7 +2892,7 @@ bool Script_GetSelfFunction(const ScriptParameter* apParameters, const char* apC
             ScriptH::CopyIdentifierBitsToValue(iid, afReturnValue);
         }
     }
-    if (g_tls.bScriptDebugLog) {
+    if (g_scriptConsoleOutput) {
         DebugLog("GetSelf >> (%08x)", iid);
     }
     return true;
@@ -2926,8 +2902,6 @@ bool Script_GetSelfFunction(const ScriptParameter* apParameters, const char* apC
 void __cdecl DebugLog(const char*, ...);
 
 struct TESQuestObjectiveView { BGSQuestObjective* GetObjective(unsigned int); };
-struct ThreadFlags { char pad[0x268]; unsigned char bLogScripts; };
-__declspec(thread) ThreadFlags g_threadFlags;
 // @fnv 0x005d7e30
 // src: XBOX_RETAIL_PDB 0x005d7e30 (was EXE)
 // pdb: Script::GetObjectiveCompletedFunction | TESScriptFunctions.obj | retail, object-file run extension, high
@@ -2947,7 +2921,7 @@ bool __cdecl Script_GetObjectiveCompletedFunction(const ScriptParameter* apParam
         if (pObjective)
         {
             *afReturnValue = pObjective->GetCompleted() ? 1.0 : 0.0;
-            if (g_threadFlags.bLogScripts)
+            if (g_scriptConsoleOutput)
                 DebugLog("GetObjectiveCompleted >> %0.2f", *afReturnValue);
         }
     }
@@ -2979,12 +2953,6 @@ struct StandIn_Quest {
     BGSQuestObjective* GetObjective(unsigned int);
 };
 
-struct TLS_Data {
-    char pad[0x268];
-    bool bScriptDebugLog;
-};
-extern __declspec(thread) TLS_Data g_tls;
-
 // @fnv 0x005d7ef0
 // src: XBOX_RETAIL_PDB 0x005d7ef0 (was EXE)
 // pdb: Script::GetObjectiveDisplayedFunction | TESScriptFunctions.obj | retail, object-file run extension, high
@@ -3001,7 +2969,7 @@ bool Script_GetObjectiveDisplayedFunction(const ScriptParameter* apParameters, c
         BGSQuestObjective* pobjective = ((StandIn_Quest*)pquest)->GetObjective(iElementIndex);
         if (pobjective) {
             afReturnValue = pobjective->GetDisplayed() ? 1.0 : 0.0;
-            if (g_tls.bScriptDebugLog) {
+            if (g_scriptConsoleOutput) {
                 DebugLog("GetObjectiveDisplayed >> %0.2f", afReturnValue);
             }
         }
@@ -3120,7 +3088,7 @@ bool Cmd_RevertWorld_Execute()
     return true;
 }
 
-extern unsigned char DAT_011f158c;
+unsigned char DAT_011f158c = 0;
 
 // @fnv 0x005b6f60
 // src: COMMUNITY 0x005b6f60
@@ -3128,8 +3096,6 @@ void CombatController_SetShowVerboseMessages(unsigned char value)
 {
     DAT_011f158c = value;
 }
-
-extern unsigned char DAT_011f158c;
 
 // @fnv 0x005b6f70
 // src: XBOX_PDB 0x005b6f70
@@ -4549,8 +4515,6 @@ struct CP_008c48d0 {
 };
 
 
-__declspec(thread) unsigned char g_tls_flag;
-
 // @fnv 0x005b9370
 // src: XBOX_RETAIL_PDB 0x005b9370 (was EXE)
 // pdb: Script::ToggleBordersFunction | TESScriptFunctions.obj | retail, unique string literal, high
@@ -4561,7 +4525,7 @@ bool __cdecl Script_ToggleBordersFunction(const ScriptParameter*, const char*, T
     if (!reinterpret_cast<CP_008c48d0*>(g_TES)->GetPrevPath()) {
         reinterpret_cast<TES*>(g_TES)->FUN_00456cb0(DAT_011cae44);
     }
-    if (g_tls_flag) {
+    if (g_scriptConsoleOutput) {
         DebugLog("Borders -> %s", DAT_011cae44 ? "On" : "Off");
     }
     return true;
@@ -4900,7 +4864,6 @@ bool __cdecl Cmd_SetGamma_Execute(const ScriptParameter* params, const char* nam
 namespace fnv_005d4af0 {
 extern "C" void __cdecl DebugLog(const char*, ...);
 bool __cdecl IsPlayerEnteringSpaceConditionFunction(TESObjectREFR*, void*, void*, double&);
-__declspec(thread) unsigned char g_tlsDebugFlag;
 
 // @fnv 0x005d4af0
 // src: XBOX_PDB 0x005d4af0
@@ -4909,7 +4872,7 @@ __declspec(thread) unsigned char g_tlsDebugFlag;
 bool __cdecl Script_IsPlayerMovingIntoNewSpaceFunction(const ScriptParameter*, const char*, TESObjectREFR* apRefObject, TESObjectREFR*, Script*, ScriptLocals*, double& afReturnValue, unsigned int&)
 {
     IsPlayerEnteringSpaceConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_tlsDebugFlag)
+    if (g_scriptConsoleOutput)
         DebugLog("Player is moving to new area >> %0.2f", afReturnValue);
     return true;
 }
@@ -4977,8 +4940,7 @@ bool __cdecl Cmd_IsMoving_Execute(const ScriptParameter* apParameters, const cha
     ScriptHelper::GetActorSexConditionFunction(apRefObject, 0, 0, afReturnValue);
 
 
-    __declspec(thread) static bool bDebugLogFlag;
-    if (bDebugLogFlag)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsMoving >> %0.0f", afReturnValue);
     }
@@ -5860,13 +5822,6 @@ unsigned char* FUN_005d5120_StandIn::ComputeValue_005d5120()
 bool __cdecl Script_IsPC1stPersonConditionFunction(TESObjectREFR*, void*, void*, double&);
 void __cdecl DebugLog(const char*, ...);
 
-struct TLSDebugFlag {
-    unsigned char pad[0x268];
-    unsigned char flag;
-};
-
-__declspec(thread) TLSDebugFlag g_tlsDebug;
-
 // @fnv 0x005d56d0
 // src: XBOX_PDB 0x005d56d0
 // pdb: Script::IsPC1stPersonFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -5874,7 +5829,7 @@ __declspec(thread) TLSDebugFlag g_tlsDebug;
 bool __cdecl Script_IsPC1stPersonFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     Script_IsPC1stPersonConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_tlsDebug.flag)
+    if (g_scriptConsoleOutput)
     {
         DebugLog("IsPC1stPerson >> %0.2f", afReturnValue);
     }
@@ -6121,7 +6076,6 @@ int Str004b10a0::Date_GetMonth()
 
 
 // Script distance condition (0x0059bfa0); kept free because Script.h does not declare this static helper.
-__declspec(thread) bool g_bDebugLog;
 void __cdecl DebugLog(const char*, ...);
 // @fnv 0x0059bfa0
 // src: XBOX_RETAIL_PDB 0x0059bfa0
@@ -6133,7 +6087,7 @@ bool Script_GetDistanceConditionFunction(TESObjectREFR* apRefObject, void* apPar
     void* pTarget2 = apParam1;
     if (apRefObject && pTarget2)
         afReturnValue = apRefObject->GetDistanceToReference(static_cast<TESObjectREFR*>(pTarget2), true, false);
-    if (g_bDebugLog)
+    if (g_scriptConsoleOutput)
         DebugLog("GetDistance >> %0.2f", afReturnValue);
     return true;
 }
@@ -6889,7 +6843,6 @@ struct S_004ed780 {
 };
 long __cdecl FUN_00eca6d3(const char* str);
 void __cdecl _DebugLog(const char* format, ...);
-extern __declspec(thread) bool bScriptConsoleEcho;
 
 // @fnv 0x005bee90
 // src: EXE 0x005bee90
@@ -6915,22 +6868,22 @@ bool Cmd_SetINISetting_Execute(const ScriptParameter* apParameters, const char* 
         {
         case 0:
             ((S0042fa20*)pIS)->ProcessAndReturnValue_0045ce80(FUN_00eca6d3(settingValue));
-            if (bScriptConsoleEcho)
+            if (g_scriptConsoleOutput)
                 _DebugLog("INISetting %s >> %i", settingName, *((GlobalObject_0045cf30*)pIS)->Bool() ? 1 : 0);
             break;
         case 3:
             ((S0042fa20*)pIS)->ProcessAndReturnValue_0045ce80(FUN_00eca6d3(settingValue));
-            if (bScriptConsoleEcho)
+            if (g_scriptConsoleOutput)
                 _DebugLog("INISetting %s >> %i", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
             break;
         case 5:
             ((S_004ed780*)pIS)->ProcessAndReturnValue_004ed780((float)atof(settingValue));
-            if (bScriptConsoleEcho)
+            if (g_scriptConsoleOutput)
                 _DebugLog("INISetting %s >> %.2f", settingName, *((Setting*)pIS)->Float());
             break;
         case 6:
             pIS->AssignStringValue(settingValue);
-            if (bScriptConsoleEcho)
+            if (g_scriptConsoleOutput)
                 _DebugLog("INISetting %s >> '%s'", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
             break;
         default:
@@ -7063,7 +7016,6 @@ struct FUN_005e0560
 };
 extern ::Actor* _g_thePlayer;
 extern const char* DAT_01199e8c[];
-extern __declspec(thread) bool g_bLogSexChange[0x269];
 void __cdecl _DebugLog(const char*);
 void __cdecl TESNPC_FillCharGenPresetList(TESRace*, int, FUN_005e0560*);
 
@@ -7107,7 +7059,7 @@ bool __cdecl Script_SexChange(const ScriptParameter* apParameters, const char* a
             pNpc7->CopyActorBaseData((TESNPC*)*((Arr*)&list2)->GetAt(0));
         }
         ((Character*)pTarget3)->Reset3D();
-        if (g_bLogSexChange[0x268])
+        if (g_scriptConsoleOutput)
         {
             BSStringT<char> str;
             str.PrintfString("\"%s\" (%08x) is now %s", ((MobileObject*)pTarget3)->GetFullName(), ((TESSound*)pTarget3)->Deallocate(), DAT_01199e8c[aBFemale]);
@@ -7122,7 +7074,6 @@ struct FNStub { void* GetFullName(void); };
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*,
     TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 extern void _DebugLog(const char*, ...);
-extern __declspec(thread) unsigned char gFactionReactionDebug[];
 
 // @fnv 0x005c7fd0
 // src: XBOX_PDB 0x005c7fd0
@@ -7144,7 +7095,7 @@ bool __cdecl Script_GetFactionReaction(const ScriptParameter* apParameters, cons
         return false;
     if (faction && target)
         afReturnValue = (double)faction->GetFactionReaction(target);
-    if (gFactionReactionDebug[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("%.20s reaction to %.20s is %.1f",
                   ((FNStub*)((char*)faction + 0x18))->GetFullName(),
                   ((FNStub*)((char*)target + 0x18))->GetFullName(), afReturnValue);
@@ -7156,7 +7107,6 @@ struct TESFormInitFlag {
 };
 
 extern BGSCameraPath* DAT_01183028;
-extern __declspec(thread) bool DAT_tls_0268;
 void __cdecl _DebugLog(const char*, const char*);
 // @fnv 0x005cb580
 // src: XBOX_PDB 0x005cb580
@@ -7174,7 +7124,7 @@ bool __cdecl Script_PlayVATSCamerasFunction(const ScriptParameter* apParameters,
         return false;
     TESForm* form4 = TESFormInitFlag::LookupFormByEditorID(cameraPathFormName);
     g_forcedCameraPath = dynamic_cast<BGSCameraPath*>(form4);
-    if (DAT_tls_0268) {
+    if (g_scriptConsoleOutput) {
         if (g_forcedCameraPath)
             _DebugLog("PlayVATSCameras '%s' queued for next VATS playback.", cameraPathFormName);
         else
@@ -7276,7 +7226,6 @@ bool __fastcall TESObjectREFR_CanBeMoved(TESObjectREFR*);
 void DebugLog(const char*, ...);
 void _FNV_Warning(const char*, ...);
 struct ScriptMoveHelper { static void __cdecl MoveReferenceToPosition(TESObjectREFR*, TESObjectREFR*, float, float, float); };
-extern __declspec(thread) bool g_bTlsDebugMove;
 
 // @fnv 0x005ccf50
 // src: XBOX_RETAIL_PDB 0x005ccf50 (was EXE)
@@ -7292,7 +7241,7 @@ bool Script_MoveToFunction(const ScriptParameter* apParameters, const char* apCo
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, thisObj, apContainer, apScript, apScriptLocals, &pTeleportMarker, &fX, &fY, &fZ))
         return false;
     if (thisObj && !::TESObjectREFR_CanBeMoved(thisObj)) {
-        if (g_bTlsDebugMove)
+        if (g_scriptConsoleOutput)
             DebugLog("%s cannot be moved.", ((RefVT*)thisObj)->GetEditorName());
         if (!((DataHandler5ccf50*)g_dataHandler)->FormIDExists(((FormIDView5ccf50*)apScript)->Deallocate()))
             _FNV_Warning("SCRIPTS: Script '%s' (%08X) is attempting to move reference '%s' (%08X), but it cannot be moved",
@@ -7917,7 +7866,6 @@ public:
     TESQuestList* GetTESQuestList();
 };
 extern DH* g_dataHandler;
-extern __declspec(thread) bool g_bDebugLog;
 extern void _DebugLog(const char*, double);
 // @fnv 0x005d41f0
 // src: XBOX_PDB 0x005d41f0
@@ -7936,7 +7884,7 @@ bool Script_StartAllQuests(const ScriptParameter* apParameters, const char* apCo
         pQuest->SetEnabled(true);
         pList = pList->GetNext();
     }
-    if (g_bDebugLog)
+    if (g_scriptConsoleOutput)
         _DebugLog("All Quests Enabled.", afReturnValue);
     return true;
 }
@@ -7945,7 +7893,6 @@ bool Script_StartAllQuests(const ScriptParameter* apParameters, const char* apCo
 void __cdecl _DebugLog(const char*, ...);
 extern const char g_011d28a4_arg1[];
 extern unsigned int DAT_011ad82c;
-extern __declspec(thread) bool g_bConsoleEcho;
 
 // @fnv 0x005d4870
 // src: XBOX_RETAIL_PDB 0x005d4870 (was EXE)
@@ -7958,7 +7905,7 @@ bool __cdecl Script_ToggleCastShadows(const ScriptParameter* apParameters, const
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &iWhichType))
         return false;
     if (iWhichType < 0 || iWhichType > 6) {
-        if (g_bConsoleEcho)
+        if (g_scriptConsoleOutput)
             _DebugLog("Shadow object type must be [0,6]");
         return true;
     }
@@ -7966,7 +7913,7 @@ bool __cdecl Script_ToggleCastShadows(const ScriptParameter* apParameters, const
         DAT_011ad82c &= ~(1 << iWhichType);
     else
         DAT_011ad82c |= (1 << iWhichType);
-    if (g_bConsoleEcho) {
+    if (g_scriptConsoleOutput) {
         char* ptypetotext[7] = { "Undetermined", "Architecture", "Furniture", "Actors", "Items", (char*)g_011d28a4_arg1, "Other" };
         char* ptypetext = ptypetotext[iWhichType];
         _DebugLog("Shadows %s: %s", ptypetext, ((1 << iWhichType) & DAT_011ad82c) ? "On" : "Off");
@@ -8011,7 +7958,6 @@ namespace fnv_005d9170 {
 struct ConsoleManager { static ConsoleManager* __cdecl Instance(bool); };
 struct Holder { void MenuConsole_SetFileOutputName(const char*); };
 extern "C" void _DebugLog(const char*, ...);
-__declspec(thread) bool _gOutputDisabled;
 // @fnv 0x005d9170
 // src: XBOX_RETAIL_PDB 0x005d9170 (was EXE)
 // pdb: Script::SetConsoleOutputFileFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -8027,12 +7973,12 @@ bool __cdecl Script_SetConsoleOutputFileFunction(const ScriptParameter* apParame
         return false;
     bool disabled = false;
     if (filename[0] == 0 || filename[0] == '0') {
-        if (_gOutputDisabled)
+        if (g_scriptConsoleOutput)
             _DebugLog("SetConsoleOutputFilename >> OUTPUT_DISABLED");
         ((Holder*)ConsoleManager::Instance(true))->MenuConsole_SetFileOutputName(0);
     } else {
         ((Holder*)ConsoleManager::Instance(true))->MenuConsole_SetFileOutputName(filename);
-        if (_gOutputDisabled)
+        if (g_scriptConsoleOutput)
             _DebugLog("SetConsoleOutputFilename >> '%s'", filename);
     }
     return true;
@@ -8047,8 +7993,6 @@ struct PC7d {
 extern PC7d* _g_thePlayer;
 extern void __cdecl _DebugLog(const char*, ...);
 extern bool __cdecl ActorValueIsSkill(ActorValue::Index);
-extern int __tls_index;
-__declspec(thread) unsigned char g_debugFlag;
 // @fnv 0x005d9670
 // src: EXE 0x005d9670
 // pdb: Script::IsPlayerTagSkillFunction | TESScriptFunctions.obj | retail, object-file run extension, low
@@ -8066,7 +8010,7 @@ bool Cmd_IsPlayerTagSkill_Execute(const ScriptParameter* parameters, const char*
     result = 0.0;
     if (ActorValueIsSkill(skill) && _g_thePlayer->GetClass()->IsTagSkill(skill))
         result = 1.0;
-    if (g_debugFlag)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsPlayerTagSkill >> %.0f", result);
     return true;
 }
@@ -8734,7 +8678,6 @@ bool Script_ToggleMagicStatsFunction()
 namespace fnv_005b9400 {
 void Projectile_ToggleDebug();
 void _DebugLog(const char*);
-extern __declspec(thread) unsigned char g_tls_00268;
 // @fnv 0x005b9400
 // src: XBOX_PDB 0x005b9400
 // pdb: Script::ToggleProjectileDebugFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -8742,7 +8685,7 @@ extern __declspec(thread) unsigned char g_tls_00268;
 bool Script_ToggleProjectileDebugFunction()
 {
     Projectile_ToggleDebug();
-    if (g_tls_00268)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Debug lines/shapes now show for projectiles.");
         _DebugLog("    -Yellow line for targeting.");
@@ -8759,7 +8702,6 @@ unsigned int __cdecl Main_GetWorldSceneGraph();
 struct FUN_005b9870_This { void ShadowSceneNode_ToggleWireframe(); };
 extern "C" void __cdecl _DebugLog(const char*, ...);
 extern unsigned char DAT_011cae46;
-__declspec(thread) unsigned char g_bDebugLogEnabled;
 
 // @fnv 0x005b97f0
 // src: XBOX_RETAIL_PDB 0x005b97f0 (was EXE)
@@ -8772,7 +8714,7 @@ bool Script_ToggleWireframeFunction()
     FUN_005b9870_This* pRoot = (FUN_005b9870_This*)Main_GetWorldSceneGraph();
     FUN_005b9870_This* pScene = (FUN_005b9870_This*)NiAdditionalGeometryData::GetShadowSceneNodeForIndex(0);
     pScene->ShadowSceneNode_ToggleWireframe();
-    if (g_bDebugLogEnabled) {
+    if (g_scriptConsoleOutput) {
         _DebugLog("Wireframe -> %s", DAT_011cae46 ? "On" : "Off");
     }
     return true;
@@ -8810,7 +8752,6 @@ void FUN_005ba310_t::bhkRagdollController_SetGrabIKEnable(bool b)
 
 void bhkRagdollController_SetRagdollAnim(bool);
 bool bhkRagdollController_QRagdollAnim();
-__declspec(thread) unsigned char gDebugLogEnabled;
 void _DebugLog(const char*, ...);
 
 // @fnv 0x005ba560
@@ -8820,7 +8761,7 @@ void _DebugLog(const char*, ...);
 bool Script_ToggleRagdollAnim()
 {
     bhkRagdollController_SetRagdollAnim(1 ^ bhkRagdollController_QRagdollAnim());
-    if (gDebugLogEnabled)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Ragdoll Animation %s", bhkRagdollController_QRagdollAnim() ? "On" : "Off");
     }
@@ -8831,11 +8772,6 @@ namespace fnv_005ba6d0 {
 unsigned char __cdecl BSShaderManager_GetLiteBrite();
 void __cdecl BSShaderManager_SetLiteBrite(unsigned char);
 extern "C" void __cdecl _DebugLog(const char*, ...);
-struct FUN_005ba6d0_TLS
-{
-    unsigned char m_ucThreadLocalValue;
-};
-extern __declspec(thread) FUN_005ba6d0_TLS g_fun005ba6d0TLS;
 
 // @fnv 0x005ba6d0
 // src: XBOX_PDB 0x005ba6d0
@@ -8846,7 +8782,7 @@ bool __cdecl Script_ToggleLiteBriteFunction()
 {
     unsigned char pProcessData = BSShaderManager_GetLiteBrite();
     BSShaderManager_SetLiteBrite(!pProcessData);
-    if (g_fun005ba6d0TLS.m_ucThreadLocalValue)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Lite Brite -> %s", BSShaderManager_GetLiteBrite() ? "On" : "Off");
     }
@@ -8868,11 +8804,6 @@ bool Cmd_SetUFOCamSpeedMult_Execute(const ScriptParameter* parameters, const cha
 
 extern bool DAT_011f1221;
 void __cdecl DebugLog(const char*, const char*);
-struct TLSStandIn
-{
-    bool m_bEnableAiDetection;
-};
-__declspec(thread) TLSStandIn g_tlsStandIn;
 
 // @fnv 0x005bbda0
 // src: XBOX_RETAIL_PDB 0x005bbda0 (was EXE)
@@ -8881,15 +8812,13 @@ __declspec(thread) TLSStandIn g_tlsStandIn;
 bool Script_ToggleAiDetection()
 {
     DAT_011f1221 = !DAT_011f1221;
-    if (g_tlsStandIn.m_bEnableAiDetection)
+    if (g_scriptConsoleOutput)
         DebugLog("AI Detection is  %s", DAT_011f1221 ? "On" : "Off");
     return true;
 }
 
 namespace fnv_005bc0d0 {
 extern "C" void __cdecl _DebugLog(const char*, ...);
-struct TLSStandIn { unsigned char bCombatAILog; };
-extern "C" __declspec(thread) TLSStandIn g_tlsStandIn;
 unsigned char __cdecl CombatController_ToggleCombatAI(void);
 // @fnv 0x005bc0d0
 // src: XBOX_PDB 0x005bc0d0
@@ -8899,7 +8828,7 @@ unsigned char __cdecl CombatController_ToggleCombatAI(void);
 unsigned char Script_ToggleCombatAI()
 {
     unsigned char bresult = CombatController_ToggleCombatAI();
-    if (g_tlsStandIn.bCombatAILog)
+    if (g_scriptConsoleOutput)
         _DebugLog("All Combat AI processing is %s", bresult ? "On" : "Off");
     return 1;
 }
@@ -8931,11 +8860,6 @@ bool Cmd_SetNoAvoidance_Execute(const ScriptParameter* parameters, const char* s
 namespace fnv_005bc430 {
 extern "C" void __cdecl DebugLog(const char*, ...);
 extern bool DAT_011f1229;
-struct LowProcessState
-{
-    unsigned char m_bLowProcessEnabled;
-};
-__declspec(thread) LowProcessState g_LowProcessState;
 // @fnv 0x005bc430
 // src: XBOX_PDB 0x005bc430
 // pdb: Script::ToggleLowProcess | TESScriptFunctions.obj | retail, upstream name already matches, high
@@ -8943,7 +8867,7 @@ __declspec(thread) LowProcessState g_LowProcessState;
 bool __cdecl Script_ToggleLowProcess()
 {
     DAT_011f1229 = !DAT_011f1229;
-    if (((unsigned char*)&g_LowProcessState)[0x268])
+    if (g_scriptConsoleOutput)
         DebugLog("AI Processing for actors in Low is  %s", DAT_011f1229 ? "On" : "Off");
     return true;
 }
@@ -8952,7 +8876,6 @@ bool __cdecl Script_ToggleLowProcess()
 namespace fnv_005bc4a0 {
 extern "C" void _DebugLog(const char*, ...);
 extern bool DAT_011f122b;
-extern "C" __declspec(thread) unsigned char g_tlsFlags[0x269];
 
 // @fnv 0x005bc4a0
 // src: XBOX_PDB 0x005bc4a0
@@ -8961,7 +8884,7 @@ extern "C" __declspec(thread) unsigned char g_tlsFlags[0x269];
 bool Script_ToggleMiddleLowProcess()
 {
     DAT_011f122b = !DAT_011f122b;
-    if (g_tlsFlags[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("AI Processing for actors in Middle Low is  %s", DAT_011f122b ? "On" : "Off");
     return true;
 }
@@ -9383,7 +9306,6 @@ bool Cmd_SetPCFactionAttack_Execute(const ScriptParameter* parameters, const cha
 namespace fnv_005ce5c0 {
 
 void __cdecl _DebugLog(const char*, ...);
-extern __declspec(thread) bool DebugLogEnabled;
 void __cdecl CopyIdentifierBitsToValue(unsigned int const&, double&);
 
 // @fnv 0x005ce5c0
@@ -9399,7 +9321,7 @@ bool __cdecl Script_GetContainerFunction(const ScriptParameter* apParameters, co
         iid = ((TESSound*)apContainer)->Deallocate();
         CopyIdentifierBitsToValue(iid, afReturnValue);
     }
-    if (DebugLogEnabled) {
+    if (g_scriptConsoleOutput) {
         _DebugLog("GetContainer >>(%08x)", iid);
     }
     return true;
@@ -9417,8 +9339,6 @@ struct FUN_005ce6b0_Script
 {
     static void CopyIdentifierBitsToValue(const unsigned int&, double&);
 };
-
-__declspec(thread) bool DAT_011c72c0_arg1;
 
 void _DebugLog(const char* apFormat, ...);
 
@@ -9439,7 +9359,7 @@ bool Script_GetLinkedRefFunction(const ScriptParameter* apParameters, const char
             FUN_005ce6b0_Script::CopyIdentifierBitsToValue(iid, afReturnValue);
         }
     }
-    if (DAT_011c72c0_arg1)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetLinkedRef >> (%08x)", iid);
     return 1;
 }
@@ -9448,7 +9368,6 @@ bool Script_GetLinkedRefFunction(const ScriptParameter* apParameters, const char
 namespace fnv_005cedf0 {
 extern "C" void __cdecl Interface_CreateRaceSexMenu(int);
 extern TESObjectREFR* g_thePlayer;
-__declspec(thread) bool tls_0268;
 // @fnv 0x005cedf0
 // src: EXE 0x005cedf0
 // pdb: Script::ShowRaceMenu | TESScriptFunctions.obj | retail, object-file run extension, low
@@ -9457,7 +9376,7 @@ bool Cmd_ShowRaceMenu_Execute()
 {
     if (g_thePlayer)
     {
-        if (tls_0268)
+        if (g_scriptConsoleOutput)
             Interface_CreateRaceSexMenu(0);
         else
             Interface_CreateRaceSexMenu(1);
@@ -9482,12 +9401,6 @@ bool __cdecl Script_ResetCellFunction(const ScriptParameter* a, const char* b, T
     return true;
 }
 
-struct FUN_005d2650_tls
-{
-    unsigned char pad[0x268];
-    unsigned char bDebug;
-};
-extern __declspec(thread) FUN_005d2650_tls g_tls;
 void _DebugLog(const char* apFormat, ...);
 bool Script_GetNoRumorsConditionFunction(TESObjectREFR*, void*, void*, double&);
 
@@ -9499,14 +9412,13 @@ bool Script_GetNoRumorsConditionFunction(TESObjectREFR*, void*, void*, double&);
 bool Script_GetNoRumorsFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     bool bretval = Script_GetNoRumorsConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_tls.bDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetNoRumors >> %0.2f", afReturnValue);
     return bretval;
 }
 
 bool __cdecl Cmd_WhichServiceMenu_Eval(TESObjectREFR* apRefObject, void* apContainer, void* apScript, double& afReturnValue);
 void __cdecl _DebugLog(const char* apFormat, ...);
-extern __declspec(thread) bool g_DebugLogEnabled;
 // @fnv 0x005d27a0
 // src: XBOX_RETAIL_PDB 0x005d27a0 (was EXE)
 // pdb: Script::GetWhichServiceFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9515,14 +9427,13 @@ extern __declspec(thread) bool g_DebugLogEnabled;
 bool __cdecl Script_GetWhichServiceFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     bool bretval = Cmd_WhichServiceMenu_Eval(apRefObject, 0, 0, afReturnValue);
-    if (g_DebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetWhichSerivce >> %0.2f", afReturnValue);
     return bretval;
 }
 
 bool __cdecl Script_IsInDangerousWaterConditionFunction(TESObjectREFR*, void*, void*, double&);
 void __cdecl _DebugLog(const char*, ...);
-__declspec(thread) bool g_bDebugLava;
 // @fnv 0x005d2970
 // src: XBOX_PDB 0x005d2970
 // pdb: Script::IsInDangerousWaterFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9531,7 +9442,7 @@ __declspec(thread) bool g_bDebugLava;
 bool __cdecl Script_IsInDangerousWaterFunction(const ScriptParameter*, const char*, TESObjectREFR* apRefObject, TESObjectREFR*, Script*, ScriptLocals*, double& afReturnValue, unsigned int&)
 {
     bool bretval = Script_IsInDangerousWaterConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_bDebugLava)
+    if (g_scriptConsoleOutput)
         _DebugLog("Actor is in lava >> %0.2f", afReturnValue);
     return bretval;
 }
@@ -9564,7 +9475,6 @@ bool Cmd_AddAchievement_Execute(const ScriptParameter* apParameters, const char*
 void __cdecl _DebugLog(const char*, const char*);
 bool __cdecl Interface_GetFogOfWarEnabled();
 void __cdecl Interface_SetFogOfWarEnabled(bool);
-__declspec(thread) unsigned char __tls_index[0x269];
 
 // @fnv 0x005d4510
 // src: XBOX_PDB 0x005d4510
@@ -9573,7 +9483,7 @@ __declspec(thread) unsigned char __tls_index[0x269];
 bool Script_ToggleFogOfWar()
 {
     Interface_SetFogOfWarEnabled(!Interface_GetFogOfWarEnabled());
-    if (__tls_index[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Fog of war - %s.", !Interface_GetFogOfWarEnabled() ? "DISABLED" : "ENABLED");
     }
@@ -9610,8 +9520,6 @@ bool Cmd_SetSceneIsComplex_Execute(const ScriptParameter* parameters, const char
 void __cdecl _DebugLog(const char* format, ...);
 bool __cdecl Script_IsActorConditionFunction(TESObjectREFR*, void*, void*, double&);
 
-__declspec(thread) bool g_bDebugIsActor;
-
 // @fnv 0x005d4aa0
 // src: XBOX_PDB 0x005d4aa0
 // pdb: Script::IsActorFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9619,7 +9527,7 @@ __declspec(thread) bool g_bDebugIsActor;
 bool __cdecl Script_IsActorFunction(const ScriptParameter*, const char*, TESObjectREFR* apRefObject, TESObjectREFR*, Script*, ScriptLocals*, double& afReturnValue, unsigned int&)
 {
     Script_IsActorConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_bDebugIsActor)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsActor >> %0.2f", afReturnValue);
     return true;
 }
@@ -9628,8 +9536,6 @@ namespace fnv_005d52a0 {
 struct FNStub { char* GetFullName(); };
 struct PlayerStub { void PlayerCharacter_RemoveNote(void*); };
 extern PlayerStub* _g_thePlayer;
-struct DebugStub { bool bDebug; };
-extern __declspec(thread) DebugStub _g_theDebugStub;
 extern bool __cdecl _DebugLog(const char*, ...);
 // @fnv 0x005d52a0
 // src: XBOX_RETAIL_PDB 0x005d52a0 (was EXE)
@@ -9643,7 +9549,7 @@ bool __cdecl Script_RemoveNoteFunction(const ScriptParameter* apParameters, cons
         return false;
     if (pNote)
         _g_thePlayer->PlayerCharacter_RemoveNote(pNote);
-    if (_g_theDebugStub.bDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("Removed Note %s from Player ", ((FNStub*)((char*)pNote + 0x48))->GetFullName());
     return true;
 }
@@ -9655,10 +9561,6 @@ struct DebugLogStandIn {
 struct GetLastHitLocationStandIn {
     static bool Script_GetHitLocationConditionFunction(TESObjectREFR*, void*, void*, double&);
 };
-struct DebugFlagsStandIn {
-    bool bDebugScripts;
-};
-__declspec(thread) DebugFlagsStandIn g_DebugFlags;
 // @fnv 0x005d5630
 // src: XBOX_PDB 0x005d5630
 // pdb: Script::GetHitLocationFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9666,7 +9568,7 @@ __declspec(thread) DebugFlagsStandIn g_DebugFlags;
 bool __cdecl Script_GetHitLocationFunction(const ScriptParameter*, const char*, TESObjectREFR* apRefObject, TESObjectREFR*, Script*, ScriptLocals*, double& afReturnValue, unsigned int&)
 {
     GetLastHitLocationStandIn::Script_GetHitLocationConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_DebugFlags.bDebugScripts)
+    if (g_scriptConsoleOutput)
         DebugLogStandIn::_DebugLog("GetHitLocation >> %0.2f", afReturnValue);
     return true;
 }
@@ -9714,7 +9616,6 @@ struct FUN_005a4160
 };
 
 void __cdecl _DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bDebugEnabled;
 
 // @fnv 0x005d7990
 // src: XBOX_RETAIL_PDB 0x005d7990 (was EXE)
@@ -9723,17 +9624,12 @@ extern __declspec(thread) bool g_bDebugEnabled;
 bool __cdecl Script_GetIsTurningFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     FUN_005a4160::Script_GetIsTurningConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_bDebugEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("IsTurning >> %0.0f", afReturnValue);
     return true;
 }
 
 namespace fnv_005d79e0 {
-struct FUN_005d79e0_TLS
-{
-    unsigned char bDebugLogging;
-};
-extern "C" __declspec(thread) FUN_005d79e0_TLS g_tls_005d79e0;
 extern "C" void __cdecl _DebugLog(const char* format, ...);
 bool __cdecl Script_GetAnimActionConditionFunction(TESObjectREFR*, void*, void*, double&);
 
@@ -9747,7 +9643,7 @@ bool Script_GetAnimActionFunction(const ScriptParameter* apParameters, const cha
                    double& afReturnValue, unsigned int& auiOffset)
 {
     Script_GetAnimActionConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_tls_005d79e0.bDebugLogging)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetAnimAction >> %0.0f", afReturnValue);
     return true;
 }
@@ -9826,7 +9722,6 @@ struct FUN_0089f4e0_shell { TESObjectREFR* PlayerCharacter_GetGrabObject(); };
 
 extern TESObjectREFR* g_thePlayer;
 extern void _DebugLog(const char*, ...);
-__declspec(thread) bool g_bDebugLogEnabled;
 void CopyIdentifierBitsToValue(const unsigned int&, double&);
 // @fnv 0x005d9730
 // src: XBOX_PDB 0x005d9730
@@ -9843,7 +9738,7 @@ bool Script_GetPlayerGrabbedRefFunction(const ScriptParameter* apParameters, con
         iid = ((TESSound*)((FUN_0089f4e0_shell*)g_thePlayer)->PlayerCharacter_GetGrabObject())->Deallocate();
         CopyIdentifierBitsToValue(iid, afReturnValue);
     }
-    if (g_bDebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetPlayerGrabbedRef >> (%08x)", iid);
     return true;
 }
@@ -10143,14 +10038,13 @@ bool Cmd_AddFormToFormList_Execute(const ScriptParameter* parameters, const char
 }
 
 extern "C" __declspec(dllimport) int __stdcall GetProcessAffinityMask(int, unsigned long*);
-__declspec(thread) bool gNoHumanGore;
 void DebugLog(const char* fmt, ...);
 // @fnv 0x005dfde0
 // src: EXE 0x005dfde0
 bool __cdecl Cmd_IsNoHumanGoreExe_Execute(const ScriptParameter*, const char*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, double& result, unsigned int&)
 {
     result = 0.0;
-    if (gNoHumanGore) DebugLog("IsNoHumanGoreExe >> %0.f", result);
+    if (g_scriptConsoleOutput) DebugLog("IsNoHumanGoreExe >> %0.f", result);
     return true;
 }
 
@@ -10205,7 +10099,6 @@ struct CP_008c48d0 {
 };
 extern bool DAT_011cae45;
 void _DebugLog(const char*, const char*);
-extern __declspec(thread) unsigned char g_tls[0x269];
 // @fnv 0x005b9540
 // src: XBOX_RETAIL_PDB 0x005b9540 (was EXE)
 // pdb: Script::ToggleSkyFunction | TESScriptFunctions.obj | retail, unique string literal, high
@@ -10224,7 +10117,7 @@ bool Script_ToggleSkyFunction()
         } else
             reinterpret_cast<Sky*>(reinterpret_cast<TES*>(g_TES)->GetLogDate())->SetMode(static_cast<::Sky::SKY_MODE>(Sky::SM_FULL));
     }
-    if (g_tls[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("Sky -> %s", DAT_011cae45 ? "Off" : "On");
     return true;
 }
@@ -10322,7 +10215,6 @@ namespace fnv_005d5560 {
 struct FUN_005d5610_Class { void BSAudioManager_SetIgnoreGlobalTimeMultiplier(unsigned char); };
 struct DebugLog { static void _DebugLog(const char* format, ...); };
 extern GameTimerRecord g_timeGlobal;
-__declspec(thread) unsigned char g_tlsDebugFlag;
 
 // @fnv 0x005d5560
 // src: XBOX_PDB 0x005d5560
@@ -10337,7 +10229,7 @@ bool Script_SetGlobalTimeMultiplierFunction(const ScriptParameter* apParameters,
         return false;
     g_timeGlobal.SetGlobalTimeMultiplier(fmultiplier, true);
     ((FUN_005d5610_Class*)&BSAudioManager::GetRandomGenerator())->BSAudioManager_SetIgnoreGlobalTimeMultiplier(bIgnoreAudio != 0);
-    if (g_tlsDebugFlag)
+    if (g_scriptConsoleOutput)
         DebugLog::_DebugLog("Global Time Multiplier >> '%0.2f'", fmultiplier);
     return true;
 }
@@ -10792,18 +10684,12 @@ bool Cmd_SetImageSpace_Execute(const ScriptParameter* parameter, const char* nam
 }  // namespace fnv_005b7820
 
 namespace fnv_005b9ea0 {
-extern unsigned int __tls_index;
 
 void _DebugLog(const char*);
 
 // @fnv 0x005b9ea0
 // pdb: Script::SetTargetDOF | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
-__declspec(thread) struct FUN_005b9ea0_TLS_DATA
-{
-    unsigned char pad[0x268];
-    unsigned char flag;
-} FUN_005b9ea0_tlsData;
 
 // src: XBOX_RETAIL_PDB 0x005b9ea0 (was EXE)
 bool Script_SetTargetDOF(
@@ -10816,7 +10702,7 @@ bool Script_SetTargetDOF(
     double& afReturnValue,
     unsigned int& auiOffset)
 {
-    if (FUN_005b9ea0_tlsData.flag)
+    if (g_scriptConsoleOutput)
         _DebugLog("This function is no longer supported");
 
     return true;
@@ -11161,14 +11047,6 @@ struct S_004ed780
 };
 
 
-struct FUN_005beb00_TLS
-{
-    unsigned char padding[268];
-    unsigned char debugLogEnabled;
-};
-
-static __declspec(thread) FUN_005beb00_TLS FUN_005beb00_tls;
-
 long __cdecl FUN_00eca6d3(char const*);
 double __cdecl _atof(char const*);
 void __cdecl _DebugLog(char const*, ...);
@@ -11199,7 +11077,7 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
         case 3:
             reinterpret_cast<S0042fa20*>(pGS)->ProcessAndReturnValue_0045ce80(
                 FUN_00eca6d3(settingValue));
-            if(FUN_005beb00_tls.debugLogEnabled)
+            if(g_scriptConsoleOutput)
                 _DebugLog("GameSetting %s >> %i",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     *reinterpret_cast<GlobalObject_0045cfe0*>(pGS)->Int());
@@ -11208,7 +11086,7 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
         case 5:
             reinterpret_cast<S_004ed780*>(pGS)->ProcessAndReturnValue_004ed780(
                 static_cast<float>(_atof(settingValue)));
-            if(FUN_005beb00_tls.debugLogEnabled)
+            if(g_scriptConsoleOutput)
                 _DebugLog("GameSetting %s >> %.2f",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     *reinterpret_cast<Setting*>(pGS)->Float());
@@ -11216,7 +11094,7 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
 
         case 6:
             pGS->AssignStringValue(settingValue);
-            if(FUN_005beb00_tls.debugLogEnabled)
+            if(g_scriptConsoleOutput)
                 fnv_005beb00::_DebugLog("GameSetting %s >> '%s'",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     reinterpret_cast<StartMenu*>(pGS)->GetMenuTitle());
@@ -11393,8 +11271,6 @@ int __cdecl FUN_00ec6da0(char const*, char const*);
 void __cdecl _DebugLog(char const*, ...);
 void __fastcall _ref_00ec408c(unsigned int cookie);
 
-extern __declspec(thread) unsigned char FUN_005c4940_TLS[0x269];
-
 // src: XBOX_RETAIL_PDB 0x005c4940 (was EXE)
 bool __cdecl Script_GetIsFormTypeFunction(
     const ScriptParameter* apParameters,
@@ -11436,7 +11312,7 @@ bool __cdecl Script_GetIsFormTypeFunction(
 // pdb: Script::GetIsFormTypeFunction | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 // pdb locals: input
-    if (FUN_005c4940_TLS[0x268])
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Get Is Form Type >> %0.2f", afReturnValue);
     }
@@ -12051,9 +11927,6 @@ FUN_00976030_ProcessLists DAT_011e0e80;
 
 void __cdecl _DebugLog(const char* message);
 
-__declspec(thread) unsigned char FUN_005d4400_tls_padding[0x268];
-__declspec(thread) unsigned char FUN_005d4400_tls_flag;
-
 // src: XBOX_RETAIL_PDB 0x005d4400 (was EXE)
 bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
                   const char* apCompiledParams,
@@ -12079,7 +11952,7 @@ bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
 // pdb: Script::FlushPersistantActors | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 // pdb locals: iCount
-    if (FUN_005d4400_tls_flag)
+    if (g_scriptConsoleOutput)
     {
         _DebugLog("Deleted all non persistent actors in high process.");
     }
@@ -12089,18 +11962,9 @@ bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
 }  // namespace fnv_005d4400
 
 namespace fnv_005d4480 {
-extern int __tls_index;
 
 
 void _DebugLog(char const* format, ...);
-
-struct FUN_TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char enabled;
-};
-
-__declspec(thread) FUN_TLSData FUN_tlsData;
 
 class FUN_ReferenceDeleter
 {
@@ -12128,7 +11992,7 @@ bool Script_DeleteReference(const ScriptParameter* apParameters, const char* apC
 {
     TESObjectREFR* pref = apRefObject;
 
-    if (FUN_tlsData.enabled)
+    if (g_scriptConsoleOutput)
     {
         if (pref)
         {
@@ -14307,166 +14171,6 @@ void __cdecl Interface_ToggleDebugTextVisible();
 bool __cdecl Interface_IsDebugTextVisible();
 void __cdecl Interface_PrintLine(const char* fmt, const char* text);
 
-struct DebugTextTlsBlock005ba760 {
-    unsigned int unk0000;
-    unsigned int unk0004;
-    unsigned int unk0008;
-    unsigned int unk000C;
-    unsigned int unk0010;
-    unsigned int unk0014;
-    unsigned int unk0018;
-    unsigned int unk001C;
-    unsigned int unk0020;
-    unsigned int unk0024;
-    unsigned int unk0028;
-    unsigned int unk002C;
-    unsigned int unk0030;
-    unsigned int unk0034;
-    unsigned int unk0038;
-    unsigned int unk003C;
-    unsigned int unk0040;
-    unsigned int unk0044;
-    unsigned int unk0048;
-    unsigned int unk004C;
-    unsigned int unk0050;
-    unsigned int unk0054;
-    unsigned int unk0058;
-    unsigned int unk005C;
-    unsigned int unk0060;
-    unsigned int unk0064;
-    unsigned int unk0068;
-    unsigned int unk006C;
-    unsigned int unk0070;
-    unsigned int unk0074;
-    unsigned int unk0078;
-    unsigned int unk007C;
-    unsigned int unk0080;
-    unsigned int unk0084;
-    unsigned int unk0088;
-    unsigned int unk008C;
-    unsigned int unk0090;
-    unsigned int unk0094;
-    unsigned int unk0098;
-    unsigned int unk009C;
-    unsigned int unk00A0;
-    unsigned int unk00A4;
-    unsigned int unk00A8;
-    unsigned int unk00AC;
-    unsigned int unk00B0;
-    unsigned int unk00B4;
-    unsigned int unk00B8;
-    unsigned int unk00BC;
-    unsigned int unk00C0;
-    unsigned int unk00C4;
-    unsigned int unk00C8;
-    unsigned int unk00CC;
-    unsigned int unk00D0;
-    unsigned int unk00D4;
-    unsigned int unk00D8;
-    unsigned int unk00DC;
-    unsigned int unk00E0;
-    unsigned int unk00E4;
-    unsigned int unk00E8;
-    unsigned int unk00EC;
-    unsigned int unk00F0;
-    unsigned int unk00F4;
-    unsigned int unk00F8;
-    unsigned int unk00FC;
-    unsigned int unk0100;
-    unsigned int unk0104;
-    unsigned int unk0108;
-    unsigned int unk010C;
-    unsigned int unk0110;
-    unsigned int unk0114;
-    unsigned int unk0118;
-    unsigned int unk011C;
-    unsigned int unk0120;
-    unsigned int unk0124;
-    unsigned int unk0128;
-    unsigned int unk012C;
-    unsigned int unk0130;
-    unsigned int unk0134;
-    unsigned int unk0138;
-    unsigned int unk013C;
-    unsigned int unk0140;
-    unsigned int unk0144;
-    unsigned int unk0148;
-    unsigned int unk014C;
-    unsigned int unk0150;
-    unsigned int unk0154;
-    unsigned int unk0158;
-    unsigned int unk015C;
-    unsigned int unk0160;
-    unsigned int unk0164;
-    unsigned int unk0168;
-    unsigned int unk016C;
-    unsigned int unk0170;
-    unsigned int unk0174;
-    unsigned int unk0178;
-    unsigned int unk017C;
-    unsigned int unk0180;
-    unsigned int unk0184;
-    unsigned int unk0188;
-    unsigned int unk018C;
-    unsigned int unk0190;
-    unsigned int unk0194;
-    unsigned int unk0198;
-    unsigned int unk019C;
-    unsigned int unk01A0;
-    unsigned int unk01A4;
-    unsigned int unk01A8;
-    unsigned int unk01AC;
-    unsigned int unk01B0;
-    unsigned int unk01B4;
-    unsigned int unk01B8;
-    unsigned int unk01BC;
-    unsigned int unk01C0;
-    unsigned int unk01C4;
-    unsigned int unk01C8;
-    unsigned int unk01CC;
-    unsigned int unk01D0;
-    unsigned int unk01D4;
-    unsigned int unk01D8;
-    unsigned int unk01DC;
-    unsigned int unk01E0;
-    unsigned int unk01E4;
-    unsigned int unk01E8;
-    unsigned int unk01EC;
-    unsigned int unk01F0;
-    unsigned int unk01F4;
-    unsigned int unk01F8;
-    unsigned int unk01FC;
-    unsigned int unk0200;
-    unsigned int unk0204;
-    unsigned int unk0208;
-    unsigned int unk020C;
-    unsigned int unk0210;
-    unsigned int unk0214;
-    unsigned int unk0218;
-    unsigned int unk021C;
-    unsigned int unk0220;
-    unsigned int unk0224;
-    unsigned int unk0228;
-    unsigned int unk022C;
-    unsigned int unk0230;
-    unsigned int unk0234;
-    unsigned int unk0238;
-    unsigned int unk023C;
-    unsigned int unk0240;
-    unsigned int unk0244;
-    unsigned int unk0248;
-    unsigned int unk024C;
-    unsigned int unk0250;
-    unsigned int unk0254;
-    unsigned int unk0258;
-    unsigned int unk025C;
-    unsigned int unk0260;
-    unsigned int unk0264;
-    unsigned int unk0268;
-    bool bDebugTextEnabled;
-};
-extern __declspec(thread) DebugTextTlsBlock005ba760 g_debugTextTls;
-
 // @fnv 0x005ba760
 // src: XBOX_PDB 0x005ba760
 // pdb: Script::ToggleDebugTextFunction | TESScriptFunctions.obj | retail, upstream name already matches, high
@@ -14475,7 +14179,7 @@ bool __cdecl Script_ToggleDebugTextFunction()
 {
     const char* text;
     Interface_ToggleDebugTextVisible();
-    if (g_debugTextTls.bDebugTextEnabled)
+    if (g_scriptConsoleOutput)
     {
         if (Interface_IsDebugTextVisible())
         {
@@ -14721,8 +14425,6 @@ bool __cdecl Cmd_MovePipboyKnob_Execute(B5BB800ParamInfo* pkParamInfo, B5BB800Sc
     return true;
 }
 
-namespace fnv_anon_005bbc50 {}
-using namespace fnv_anon_005bbc50;
 class ScriptParameter;
 
 
@@ -14737,14 +14439,6 @@ void ImageSpaceModifierInstance_Stop(ImageSpaceModifierInstanceDOF*);
 ImageSpaceModifierInstanceDOF* ImageSpaceModifierInstanceRB_Trigger(float, float, float, float, float, NiPoint2*, float);
 
 extern ImageSpaceModifierInstanceDOF* g_pRadialBlurInstance;
-
-namespace fnv_anon_005bbc50 {
-struct TLSData_5bbc50 {
-    char pad[0x268];
-    bool bConsoleEcho;
-};
-}
-extern __declspec(thread) TLSData_5bbc50 tlsData_5bbc50;
 
 // @fnv 0x005bbc50
 // src: XBOX_RETAIL_PDB 0x005bbc50 (was EXE)
@@ -14766,7 +14460,7 @@ bool Script_SetGlobalRadialBlur(const ScriptParameter* apParameters, const char*
     }
 
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &fStrength3, &fRampUpTmp, &fStart, &fRampDown, &m_fRampDownStart)) {
-        if (tlsData_5bbc50.bConsoleEcho)
+        if (g_scriptConsoleOutput)
             DebugLog("SetGlobalRadialBlur strength rampup start rampdown downstart");
         bResult = false;
     } else {
@@ -14790,7 +14484,6 @@ extern int DAT_011846d4;
 extern const char DAT_010399b8[];
 extern const char DAT_010399bc[];
 extern const char DAT_01039f58[];
-extern __declspec(thread) bool g_bConsoleEcho;
 extern void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005bbe10
@@ -14808,7 +14501,7 @@ bool __cdecl Script_ToggleActorAI(
     target = FUN_00ec43fb(apRefObject, 0, &DAT_011841cc, &DAT_011846d4, 0);
     if (target != 0) {
         reinterpret_cast<bool*>(target)[0xbc] = !reinterpret_cast<bool*>(target)[0xbc];
-        if (g_bConsoleEcho) {
+        if (g_scriptConsoleOutput) {
             const char* state;
             if (reinterpret_cast<bool*>(target)[0xbc]) {
                 state = DAT_010399bc;
@@ -14902,7 +14595,6 @@ bool __cdecl Cmd_ToggleFlyCam_Execute(ScriptParameter* parameter, const char* na
 }  // namespace fnv_005bc260
 
 extern bool DAT_011f122a;
-extern __declspec(thread) bool DAT_tls_0268;
 void __cdecl DebugLog(char const* fmt, ...);
 
 // @fnv 0x005bc510
@@ -14912,7 +14604,7 @@ void __cdecl DebugLog(char const* fmt, ...);
 bool __cdecl Script_ToggleMiddleHighProcess()
 {
     DAT_011f122a = !DAT_011f122a;
-    if (DAT_tls_0268)
+    if (g_scriptConsoleOutput)
     {
         const char* state;
         if (DAT_011f122a)
@@ -15063,167 +14755,8 @@ bool __cdecl Cmd_GetPermanentActorValue_Execute(const ScriptParameter* parameter
 }  // namespace fnv_005bd900
 
 namespace fnv_005bdcd0 {
-struct ScriptDebugTls_t
-{
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00C;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01C;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02C;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03C;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04C;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05C;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06C;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07C;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08C;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09C;
-    int unk0A0;
-    int unk0A4;
-    int unk0A8;
-    int unk0AC;
-    int unk0B0;
-    int unk0B4;
-    int unk0B8;
-    int unk0BC;
-    int unk0C0;
-    int unk0C4;
-    int unk0C8;
-    int unk0CC;
-    int unk0D0;
-    int unk0D4;
-    int unk0D8;
-    int unk0DC;
-    int unk0E0;
-    int unk0E4;
-    int unk0E8;
-    int unk0EC;
-    int unk0F0;
-    int unk0F4;
-    int unk0F8;
-    int unk0FC;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10C;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11C;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12C;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13C;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14C;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15C;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16C;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17C;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18C;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19C;
-    int unk1A0;
-    int unk1A4;
-    int unk1A8;
-    int unk1AC;
-    int unk1B0;
-    int unk1B4;
-    int unk1B8;
-    int unk1BC;
-    int unk1C0;
-    int unk1C4;
-    int unk1C8;
-    int unk1CC;
-    int unk1D0;
-    int unk1D4;
-    int unk1D8;
-    int unk1DC;
-    int unk1E0;
-    int unk1E4;
-    int unk1E8;
-    int unk1EC;
-    int unk1F0;
-    int unk1F4;
-    int unk1F8;
-    int unk1FC;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20C;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21C;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22C;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23C;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24C;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25C;
-    int unk260;
-    int unk264;
-    bool bDebugIsActor;
-};
 extern char DAT_011841cc;
 extern char DAT_011846d4;
-extern __declspec(thread) ScriptDebugTls_t g_scriptDebugTls;
 
 class ScriptEditTarget {
 public:
@@ -15483,7 +15016,7 @@ bool __cdecl Cmd_SetActorValue_Execute(const ScriptParameter* apParameters, cons
         if (!ActorValue_IsFlagSet(uiA, 0x4000)) {
             pTarget->Apply(uiA, uiB);
         } else {
-            if (g_scriptDebugTls.bDebugIsActor) {
+            if (g_scriptConsoleOutput) {
                 Interface_PrintLine("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(uiA));
             }
         }
@@ -16987,8 +16520,6 @@ public:
 bool __cdecl TESObjectREFR_AddAddonNodes(NiNode* apNode);
 void __cdecl B5CC970DebugLog(const char* pcFormat, ...);
 
-extern __declspec(thread) bool g_bB5CC970ConsoleEcho;
-
 // @fnv 0x005cc970
 // src: XBOX_PDB 0x005cc970
 // pdb: Script::AddFlamesFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -17009,7 +16540,7 @@ bool __cdecl Script_AddFlamesFunction(B5CC970ParamInfo* apParameters, B5CC970Scr
             NiUpdateData kUpdateData(0.0f, true, false);
             pkNode->Update(kUpdateData);
         }
-        if (g_bB5CC970ConsoleEcho)
+        if (g_scriptConsoleOutput)
             B5CC970DebugLog("AddFlames >> %0.2f", *afReturnValue);
     }
     return true;
@@ -17141,7 +16672,6 @@ struct Reference {
     virtual FormObject* GetBaseForm();
 };
 extern "C" unsigned char __cdecl TESObjectREFR_RemoveAddonNodes(unsigned int);
-extern __declspec(thread) bool DAT_tls_0268;
 extern const char g_0103b654[];
 void __cdecl _DebugLog(const char*, ...);
 
@@ -17160,7 +16690,7 @@ bool __cdecl Script_RemoveFlamesFunction(const void* apParameters, const char* a
         if (form != 0) {
             afReturnValue = (double)TESObjectREFR_RemoveAddonNodes(form->V3());
         }
-        if (DAT_tls_0268) {
+        if (g_scriptConsoleOutput) {
             _DebugLog(g_0103b654, afReturnValue);
         }
     }
@@ -17533,166 +17063,6 @@ bool __cdecl Cmd_SetPCEnemyofFaction_Execute(unsigned int arg1, unsigned int arg
     return true;
 }
 
-struct TlsBlock_t
-{
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00C;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01C;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02C;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03C;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04C;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05C;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06C;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07C;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08C;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09C;
-    int unk0A0;
-    int unk0A4;
-    int unk0A8;
-    int unk0AC;
-    int unk0B0;
-    int unk0B4;
-    int unk0B8;
-    int unk0BC;
-    int unk0C0;
-    int unk0C4;
-    int unk0C8;
-    int unk0CC;
-    int unk0D0;
-    int unk0D4;
-    int unk0D8;
-    int unk0DC;
-    int unk0E0;
-    int unk0E4;
-    int unk0E8;
-    int unk0EC;
-    int unk0F0;
-    int unk0F4;
-    int unk0F8;
-    int unk0FC;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10C;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11C;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12C;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13C;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14C;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15C;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16C;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17C;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18C;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19C;
-    int unk1A0;
-    int unk1A4;
-    int unk1A8;
-    int unk1AC;
-    int unk1B0;
-    int unk1B4;
-    int unk1B8;
-    int unk1BC;
-    int unk1C0;
-    int unk1C4;
-    int unk1C8;
-    int unk1CC;
-    int unk1D0;
-    int unk1D4;
-    int unk1D8;
-    int unk1DC;
-    int unk1E0;
-    int unk1E4;
-    int unk1E8;
-    int unk1EC;
-    int unk1F0;
-    int unk1F4;
-    int unk1F8;
-    int unk1FC;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20C;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21C;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22C;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23C;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24C;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25C;
-    int unk260;
-    int unk264;
-    unsigned char unk268;
-};
-extern __declspec(thread) TlsBlock_t g_tlsBlock;
-
 extern unsigned int _tls_index;
 void* __fastcall TESObjectREFR_GetEnableStateParent(void* ecx);
 unsigned int __fastcall GetHavokWorldObjectCountInSceneGraph_0084e3a0(void* ecx);
@@ -17716,7 +17086,7 @@ bool __cdecl Script_GetParentRefFunction(unsigned int a0, unsigned int a1, void*
             FUN_005acc70(&result, afOut);
         }
     }
-    if (g_tlsBlock.unk268 != 0)
+    if (g_scriptConsoleOutput)
     {
         Interface_PrintLine("GetParentRef >> (%08x)", result);
     }
@@ -19481,11 +18851,6 @@ void __cdecl SetRBMass(FUN_005d3c70_Owner* apCollision, FUN_005d3c70_Src* arData
     }
 }
 
-struct ThreadScriptFlags_005d3dc0 {
-    char pad[0x268];
-    bool bLogScripts;
-};
-extern __declspec(thread) ThreadScriptFlags_005d3dc0 g_threadScriptFlags_005d3dc0;
 bool __cdecl Script_GetIgnoreFriendlyHitsConditionFunction(TESObjectREFR*, unsigned int, int, double*);
 void __cdecl Interface_PrintLine(const char* apFmt, ...);
 
@@ -19497,7 +18862,7 @@ void __cdecl Interface_PrintLine(const char* apFmt, ...);
 bool __cdecl Script_GetIgnoreFriendlyHitsFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     bool bResult = Script_GetIgnoreFriendlyHitsConditionFunction(apRefObject, 0, 0, &afReturnValue);
-    if (g_threadScriptFlags_005d3dc0.bLogScripts) {
+    if (g_scriptConsoleOutput) {
         const char* pMsg;
         if (afReturnValue != 0.0) {
             pMsg = "Actor ignores friendly hits";
@@ -20445,7 +19810,6 @@ extern const char DAT_011846d4;
 extern const char DAT_010399b8;
 extern const char DAT_010399bc;
 extern const char DAT_01039f58;
-extern __declspec(thread) unsigned char isScriptDebugging;
 // @fnv 0x005d6a60
 // src: XBOX_RETAIL_PDB 0x005d6a60 (was EXE)
 // pdb: Script::SetActorsAIFunction | TESScriptFunctions.obj | retail, object-file run extension, high
@@ -20464,7 +19828,7 @@ bool __cdecl Script_SetActorsAIFunction(int a, int b, ScriptContextObject* conte
         if (scriptNode != 0) {
             if (didParse == 0) scriptNode->m_flag = 0;
             else scriptNode->m_flag = 1;
-            if (isScriptDebugging) {
+            if (g_scriptConsoleOutput) {
                 if (scriptNode->m_flag)
                     statusString = &DAT_010399bc;
                 else
@@ -22638,7 +22002,6 @@ bool __cdecl Cmd_RemoveRecurringFromChallenge_Execute(int a1, int a2, int a3, in
 namespace fnv_005dfc70 {
 extern char DAT_011841cc;
 extern char DAT_011846d4;
-extern __declspec(thread) bool g_bDebugIsActor;
 void* __cdecl FUN_00ec43fb(TESObjectREFR* apRef, int aUnk1, const char* aStr1, const char* aStr2, int aUnk2);
 bool __fastcall Actor_GetRefEssential(void* apObj);
 void __cdecl Interface_PrintLine(const char* apFmt, ...);
@@ -22654,11 +22017,11 @@ bool __cdecl Cmd_IsActorRefEssential_Execute(const ScriptParameter* apParameters
         void* pRef2 = FUN_00ec43fb(apRefObject, 0, &DAT_011841cc, &DAT_011846d4, 0);
         iResult = Actor_GetRefEssential(pRef2) ? 1 : 0;
         afReturnValue = (double)iResult;
-        if (g_bDebugIsActor) {
+        if (g_scriptConsoleOutput) {
             Interface_PrintLine("IsActorRefEssential >> %0.f", afReturnValue);
         }
     } else {
-        if (g_bDebugIsActor) {
+        if (g_scriptConsoleOutput) {
             Interface_PrintLine("IsActorRefEssential >> Invalid actor reference ");
         }
     }
@@ -23633,165 +22996,6 @@ public:
     MarkerList<MarkerWorld*>* GetWorldSpaces();
 };
 
-struct ConsoleTLS {
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00C;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01C;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02C;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03C;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04C;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05C;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06C;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07C;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08C;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09C;
-    int unk0A0;
-    int unk0A4;
-    int unk0A8;
-    int unk0AC;
-    int unk0B0;
-    int unk0B4;
-    int unk0B8;
-    int unk0BC;
-    int unk0C0;
-    int unk0C4;
-    int unk0C8;
-    int unk0CC;
-    int unk0D0;
-    int unk0D4;
-    int unk0D8;
-    int unk0DC;
-    int unk0E0;
-    int unk0E4;
-    int unk0E8;
-    int unk0EC;
-    int unk0F0;
-    int unk0F4;
-    int unk0F8;
-    int unk0FC;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10C;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11C;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12C;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13C;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14C;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15C;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16C;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17C;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18C;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19C;
-    int unk1A0;
-    int unk1A4;
-    int unk1A8;
-    int unk1AC;
-    int unk1B0;
-    int unk1B4;
-    int unk1B8;
-    int unk1BC;
-    int unk1C0;
-    int unk1C4;
-    int unk1C8;
-    int unk1CC;
-    int unk1D0;
-    int unk1D4;
-    int unk1D8;
-    int unk1DC;
-    int unk1E0;
-    int unk1E4;
-    int unk1E8;
-    int unk1EC;
-    int unk1F0;
-    int unk1F4;
-    int unk1F8;
-    int unk1FC;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20C;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21C;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22C;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23C;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24C;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25C;
-    int unk260;
-    int unk264;
-    bool bConsoleEcho;
-};
-extern __declspec(thread) ConsoleTLS g_consoleTLS;
-
 // @fnv 0x005b6d40
 // src: XBOX_RETAIL_PDB 0x005b6d40 (was EXE)
 // pdb: Script::ToggleMapMarkersFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -23830,14 +23034,12 @@ bool __cdecl Script_ToggleMapMarkersFunction(const ScriptParameter* apParameters
             delete pMarkers4;
         }
     }
-    if (g_consoleTLS.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("All map markers %s", iShowA > 0 ? "shown." : "hidden.");
     return true;
 }
 
 namespace fnv_005b7590 {
-struct TlsData { char pad[0x268]; bool bDebug; char p2[3]; void* pTarget; };
-extern __declspec(thread) TlsData DAT_0126fd98;
 bool __cdecl Script_ParseParameters(void* paramInfo, void* scriptData, unsigned int* opcodeOffsetPtr, void* thisObj, void* containingObj, void* scriptObj, void* eventList, ...);
 struct MgrQ { void PlayerCharacter_SetOccupiedRegion(int); };
 extern MgrQ* DAT_011dea3c;
@@ -23860,7 +23062,7 @@ bool Cmd_SetWeather_Execute(void* paramInfo, void* scriptData, void* thisObj, vo
       pWeatherSky->iVal18 = iValue;
       DAT_011dea3c->PlayerCharacter_SetOccupiedRegion(0);
     }
-    if (!DAT_0126fd98.bDebug) pWeatherSky->SetAcceleration(1);
+    if (!g_scriptConsoleOutput) pWeatherSky->SetAcceleration(1);
   } else {
     pWeatherSky->UpdateFields_0063d0e0(iValue, iFlag_xafirk != 0);
   }
@@ -24180,7 +23382,7 @@ bool __cdecl Script_ToggleMenusFunction(const ScriptParameter* apParameters, con
 {
     DAT_0118c6f0 ^= 1;
     Interface_SetMenuSystemVisible(DAT_0118c6f0);
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         static_cast<void (__cdecl*)(const char*, ...)>(Interface_PrintLine)("Menus -> %s", DAT_0118c6f0 ? "On" : "Off");
     return true;
 }
@@ -24201,7 +23403,7 @@ bool __cdecl Script_ToggleLeavesFunction(void)
     const char* puStack_8;
 
     BSTreeManager_SetLeavesEnabled(BSTreeManager_AreLeavesVisible() == 0);
-    if (tlsData.bConsoleEcho) {
+    if (g_scriptConsoleOutput) {
         if (BSTreeManager_AreLeavesVisible()) {
             puStack_8 = str_010399bc;
         } else {
@@ -24240,171 +23442,13 @@ bool __cdecl Script_SetTargetRefraction(const ScriptParameter* apParameters,cons
     BSShaderPPLightingProperty_SetRefractionRecurse(node,alpha,enabled,false,0.0f,false);
    }
   }
-  if (tlsData.bConsoleEcho) DebugLog("%s refraction has been set to %f",((MobileObject*)reference)->GetFullName(),enabled);
+  if (g_scriptConsoleOutput) DebugLog("%s refraction has been set to %f",((MobileObject*)reference)->GetFullName(),enabled);
  }
  return true;
 }
 
 struct RefractionTarget;
 
-struct TLSData_005b9b40 {
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00c;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01c;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02c;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03c;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04c;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05c;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06c;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07c;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08c;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09c;
-    int unk0a0;
-    int unk0a4;
-    int unk0a8;
-    int unk0ac;
-    int unk0b0;
-    int unk0b4;
-    int unk0b8;
-    int unk0bc;
-    int unk0c0;
-    int unk0c4;
-    int unk0c8;
-    int unk0cc;
-    int unk0d0;
-    int unk0d4;
-    int unk0d8;
-    int unk0dc;
-    int unk0e0;
-    int unk0e4;
-    int unk0e8;
-    int unk0ec;
-    int unk0f0;
-    int unk0f4;
-    int unk0f8;
-    int unk0fc;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10c;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11c;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12c;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13c;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14c;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15c;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16c;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17c;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18c;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19c;
-    int unk1a0;
-    int unk1a4;
-    int unk1a8;
-    int unk1ac;
-    int unk1b0;
-    int unk1b4;
-    int unk1b8;
-    int unk1bc;
-    int unk1c0;
-    int unk1c4;
-    int unk1c8;
-    int unk1cc;
-    int unk1d0;
-    int unk1d4;
-    int unk1d8;
-    int unk1dc;
-    int unk1e0;
-    int unk1e4;
-    int unk1e8;
-    int unk1ec;
-    int unk1f0;
-    int unk1f4;
-    int unk1f8;
-    int unk1fc;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20c;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21c;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22c;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23c;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24c;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25c;
-    int unk260;
-    int unk264;
-    bool bConsoleEcho;
-};
-extern __declspec(thread) TLSData_005b9b40 tls_005b9b40;
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 bool __cdecl BSShaderManager_IsRefractionEnabled();
 float BSMIN(float, float);
@@ -24430,7 +23474,7 @@ bool __cdecl Script_SetTargetRefractionFire(const ScriptParameter* apParameters,
             RefractionTarget* pTarget = reinterpret_cast<RefractionTarget*>(thisObj->GetNiNode());
             if (pTarget) {
                 BSShaderPPLightingProperty_SetRefractionRecurse(pTarget, bEnable, fValue, true, (float)iPeriod, false);
-                if (tls_005b9b40.bConsoleEcho)
+                if (g_scriptConsoleOutput)
                     DebugLog("%s refraction fire has been set to %f, period of %d", thisObj->GetFullName(), fValue, iPeriod);
             }
         }
@@ -24450,7 +23494,6 @@ extern NiColorA DAT_011a9be0;
 extern float DAT_01012054;
 extern float DAT_010249d8;
 extern const double DAT_01023128;
-extern __declspec(thread) bool g_bConsoleEcho;
 
 bool ExtractArgs_5b9c90(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 float BSMIN(float, float);
@@ -24489,7 +23532,7 @@ bool __cdecl Script_SetTargetFalloff(const ScriptParameter* apParameters, const 
         Object3D_5b9c90* p3D = reinterpret_cast<Object3D_5b9c90*>(apRefObject->GetNiNode());
         if (p3D)
             SetColor_5b9c90(p3D, &color);
-    } else if (g_bConsoleEcho) {
+    } else if (g_scriptConsoleOutput) {
         DebugLog("No Reference Selected");
     }
     return true;
@@ -24529,13 +23572,13 @@ struct ReferenceView : TESObjectREFR {
 bool __cdecl Script_ToggleFootIK(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* reference, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset) {
     if (!reference) {
         bhkRagdollController_SetFootIK(bhkRagdollController_QFootIK() ^ 1);
-        if (tlsData.bConsoleEcho)
+        if (g_scriptConsoleOutput)
             DebugLog("FootIK %s", bhkRagdollController_QFootIK() ? "On" : "Off");
     } else {
         Actor* actor = dynamic_cast<Actor*>(reference);
         if (actor && reinterpret_cast<ReferenceView*>(actor)->process) {
             reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_SetFootIKEnable(reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_QFootIKEnable() ^ 1);
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("FootIK on REF %s %s", reinterpret_cast<ReferenceView*>(reference)->GetName(), reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_QFootIKEnable() ? "On" : "Off");
         }
     }
@@ -24642,13 +23685,13 @@ bool __cdecl Script_ToggleGrabIK(const ScriptParameter* apParameters, const char
 {
     if (!thisObj) {
         bhkRagdollController_SetGrabIK(bhkRagdollController_QGrabIK() ^ true);
-        if (tlsData.bConsoleEcho)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine("GrabIK %s", bhkRagdollController_QGrabIK() ? "On" : "Off");
     } else {
         Actor* pActor = dynamic_cast<Actor*>(thisObj);
         if (pActor && reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)) {
             reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->SetEnabled(reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->IsEnabled() ^ true);
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 Interface_PrintLine("GrabIK on REF %s %s", ((GrabIKRefView*)thisObj)->GetName(),
                     reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->IsEnabled() ? "On" : "Off");
         }
@@ -24661,164 +23704,6 @@ bool bhkRagdollController_QLookIK();
 struct LookIKState { bool bhkRagdollController_QLookIKEnable(); void bhkRagdollController_SetLookIKEnable(unsigned char); };
 
 
-struct LookTls {
- int unk000;
- int unk004;
- int unk008;
- int unk00c;
- int unk010;
- int unk014;
- int unk018;
- int unk01c;
- int unk020;
- int unk024;
- int unk028;
- int unk02c;
- int unk030;
- int unk034;
- int unk038;
- int unk03c;
- int unk040;
- int unk044;
- int unk048;
- int unk04c;
- int unk050;
- int unk054;
- int unk058;
- int unk05c;
- int unk060;
- int unk064;
- int unk068;
- int unk06c;
- int unk070;
- int unk074;
- int unk078;
- int unk07c;
- int unk080;
- int unk084;
- int unk088;
- int unk08c;
- int unk090;
- int unk094;
- int unk098;
- int unk09c;
- int unk0a0;
- int unk0a4;
- int unk0a8;
- int unk0ac;
- int unk0b0;
- int unk0b4;
- int unk0b8;
- int unk0bc;
- int unk0c0;
- int unk0c4;
- int unk0c8;
- int unk0cc;
- int unk0d0;
- int unk0d4;
- int unk0d8;
- int unk0dc;
- int unk0e0;
- int unk0e4;
- int unk0e8;
- int unk0ec;
- int unk0f0;
- int unk0f4;
- int unk0f8;
- int unk0fc;
- int unk100;
- int unk104;
- int unk108;
- int unk10c;
- int unk110;
- int unk114;
- int unk118;
- int unk11c;
- int unk120;
- int unk124;
- int unk128;
- int unk12c;
- int unk130;
- int unk134;
- int unk138;
- int unk13c;
- int unk140;
- int unk144;
- int unk148;
- int unk14c;
- int unk150;
- int unk154;
- int unk158;
- int unk15c;
- int unk160;
- int unk164;
- int unk168;
- int unk16c;
- int unk170;
- int unk174;
- int unk178;
- int unk17c;
- int unk180;
- int unk184;
- int unk188;
- int unk18c;
- int unk190;
- int unk194;
- int unk198;
- int unk19c;
- int unk1a0;
- int unk1a4;
- int unk1a8;
- int unk1ac;
- int unk1b0;
- int unk1b4;
- int unk1b8;
- int unk1bc;
- int unk1c0;
- int unk1c4;
- int unk1c8;
- int unk1cc;
- int unk1d0;
- int unk1d4;
- int unk1d8;
- int unk1dc;
- int unk1e0;
- int unk1e4;
- int unk1e8;
- int unk1ec;
- int unk1f0;
- int unk1f4;
- int unk1f8;
- int unk1fc;
- int unk200;
- int unk204;
- int unk208;
- int unk20c;
- int unk210;
- int unk214;
- int unk218;
- int unk21c;
- int unk220;
- int unk224;
- int unk228;
- int unk22c;
- int unk230;
- int unk234;
- int unk238;
- int unk23c;
- int unk240;
- int unk244;
- int unk248;
- int unk24c;
- int unk250;
- int unk254;
- int unk258;
- int unk25c;
- int unk260;
- int unk264;
- bool console;
-};
-extern __declspec(thread) LookTls lookTls;
 // @fnv 0x005ba380
 // src: XBOX_PDB 0x005ba380
 // pdb: Script::ToggleLookIK | TESScriptFunctions.obj | retail, upstream name already matches, high
@@ -24827,12 +23712,12 @@ extern __declspec(thread) LookTls lookTls;
 bool Script_ToggleLookIK(const ScriptParameter*,const char*,TESObjectREFR* reference,TESObjectREFR*,Script*,ScriptLocals*,double&,unsigned int&) {
  if (!reference) {
   bhkRagdollController_SetLookIK(bhkRagdollController_QLookIK() ^ 1);
-  if (lookTls.console) Interface_PrintLine("LookIK %s",bhkRagdollController_QLookIK()?"On":"Off");
+  if (g_scriptConsoleOutput) Interface_PrintLine("LookIK %s",bhkRagdollController_QLookIK()?"On":"Off");
  } else {
   Actor* actor = dynamic_cast<Actor*>(reference);
   if (actor && reinterpret_cast<LookIKState*>(actor->m_pRagdollController)) {
    reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_SetLookIKEnable(reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable() ^ 1);
-   if (lookTls.console) Interface_PrintLine("LookIK on REF %s %s",((TESForm*)reference)->GetName(),reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable()?"On":"Off");
+   if (g_scriptConsoleOutput) Interface_PrintLine("LookIK on REF %s %s",((TESForm*)reference)->GetName(),reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable()?"On":"Off");
   }
  }
  return true;
@@ -25462,165 +24347,6 @@ bool Cmd_ToggleTestLight_Execute(int p1,int p2,int reference,int container,int s
 }
 
 
-struct ScriptThreadState {
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00C;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01C;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02C;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03C;
-    int unk040;
-    int unk044;
-    int unk048;
-    int unk04C;
-    int unk050;
-    int unk054;
-    int unk058;
-    int unk05C;
-    int unk060;
-    int unk064;
-    int unk068;
-    int unk06C;
-    int unk070;
-    int unk074;
-    int unk078;
-    int unk07C;
-    int unk080;
-    int unk084;
-    int unk088;
-    int unk08C;
-    int unk090;
-    int unk094;
-    int unk098;
-    int unk09C;
-    int unk0A0;
-    int unk0A4;
-    int unk0A8;
-    int unk0AC;
-    int unk0B0;
-    int unk0B4;
-    int unk0B8;
-    int unk0BC;
-    int unk0C0;
-    int unk0C4;
-    int unk0C8;
-    int unk0CC;
-    int unk0D0;
-    int unk0D4;
-    int unk0D8;
-    int unk0DC;
-    int unk0E0;
-    int unk0E4;
-    int unk0E8;
-    int unk0EC;
-    int unk0F0;
-    int unk0F4;
-    int unk0F8;
-    int unk0FC;
-    int unk100;
-    int unk104;
-    int unk108;
-    int unk10C;
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11C;
-    int unk120;
-    int unk124;
-    int unk128;
-    int unk12C;
-    int unk130;
-    int unk134;
-    int unk138;
-    int unk13C;
-    int unk140;
-    int unk144;
-    int unk148;
-    int unk14C;
-    int unk150;
-    int unk154;
-    int unk158;
-    int unk15C;
-    int unk160;
-    int unk164;
-    int unk168;
-    int unk16C;
-    int unk170;
-    int unk174;
-    int unk178;
-    int unk17C;
-    int unk180;
-    int unk184;
-    int unk188;
-    int unk18C;
-    int unk190;
-    int unk194;
-    int unk198;
-    int unk19C;
-    int unk1A0;
-    int unk1A4;
-    int unk1A8;
-    int unk1AC;
-    int unk1B0;
-    int unk1B4;
-    int unk1B8;
-    int unk1BC;
-    int unk1C0;
-    int unk1C4;
-    int unk1C8;
-    int unk1CC;
-    int unk1D0;
-    int unk1D4;
-    int unk1D8;
-    int unk1DC;
-    int unk1E0;
-    int unk1E4;
-    int unk1E8;
-    int unk1EC;
-    int unk1F0;
-    int unk1F4;
-    int unk1F8;
-    int unk1FC;
-    int unk200;
-    int unk204;
-    int unk208;
-    int unk20C;
-    int unk210;
-    int unk214;
-    int unk218;
-    int unk21C;
-    int unk220;
-    int unk224;
-    int unk228;
-    int unk22C;
-    int unk230;
-    int unk234;
-    int unk238;
-    int unk23C;
-    int unk240;
-    int unk244;
-    int unk248;
-    int unk24C;
-    int unk250;
-    int unk254;
-    int unk258;
-    int unk25C;
-    int unk260;
-    int unk264;
-    bool consoleEcho;
-};
-extern __declspec(thread) ScriptThreadState scriptThreadState;
-
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005bbec0
@@ -25637,7 +24363,7 @@ bool __cdecl Script_IsActorsAIOff(void* apParameters, const char* apCompiledPara
             afReturnValue = 1;
         else
             afReturnValue = 0;
-        if (scriptThreadState.consoleEcho)
+        if (g_scriptConsoleOutput)
             DebugLog("%s processing is  %s", actor->GetFullName(), actor->bProcessMe ? "On" : "Off");
     }
     return true;
@@ -25659,10 +24385,10 @@ bool Script_ToggleAI(const ScriptParameter* apParameters, const char* apCompiled
  if (actor) {
   actor->bProcessMe = !actor->bProcessMe;
   ((ScriptActorActions*)actor)->Actor_EndMovement();
-  if (tlsData.bConsoleEcho) DebugLog("%s processing is  %s",actor->TESObjectREFR_GetFullName(),actor->bProcessMe ? "On" : "Off");
+  if (g_scriptConsoleOutput) DebugLog("%s processing is  %s",actor->TESObjectREFR_GetFullName(),actor->bProcessMe ? "On" : "Off");
  } else {
   DAT_011f1220 = !DAT_011f1220;
-  if (tlsData.bConsoleEcho) DebugLog("All AI Processing is  %s",DAT_011f1220 ? "On" : "Off");
+  if (g_scriptConsoleOutput) DebugLog("All AI Processing is  %s",DAT_011f1220 ? "On" : "Off");
   if (!DAT_011f1220) ((ProcessReset*)&DAT_011e0e80)->ProcessLists_TurnOffMovementinHigh();
  }
  return true;
@@ -25691,7 +24417,7 @@ bool __cdecl Script_ShowHeadTrackTarget(const ScriptParameter* apParameters, con
     pkActor = dynamic_cast<Actor*>(thisObj);
     if (pkActor) {
         TESObjectREFR* pkLinked = reinterpret_cast<ExtraListShell5BC*>(pkActor->GetExtraData())->GetLinkedRef();
-        if (tlsData.bConsoleEcho) {
+        if (g_scriptConsoleOutput) {
             if (pkLinked)
                 DebugLog(g_pcLinkedRefFormat5BC, pkActor->GetFullName(),
                     pkLinked->GetFullName());
@@ -25705,8 +24431,6 @@ bool __cdecl Script_ShowHeadTrackTarget(const ScriptParameter* apParameters, con
 class TESObjectREFR;
 class Script;
 namespace fnv_005bc3b0 {
-struct TlsData { char pad[0x268]; bool bDebug; char p2[3]; void* pTarget; };
-extern __declspec(thread) TlsData DAT_0126fd98;
 void Interface_PrintLine(const char*, ...);
 class ScriptParameter;   
 class ProcMgr { public: void ProcessLists_TurnOffMovementinHigh(); };
@@ -25719,7 +24443,7 @@ extern bool DAT_011f1228;
 bool Script_ToggleHighProcess(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* thisObj, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int* auiOffset)
 {
     DAT_011f1228 = !DAT_011f1228;
-    if (DAT_0126fd98.bDebug)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine("AI Processing for actors in high is  %s", DAT_011f1228 ? "On" : "Off");
     if (!DAT_011f1228)
         DAT_011e0e80.ProcessLists_TurnOffMovementinHigh();
@@ -25741,7 +24465,7 @@ bool __cdecl Script_ToggleAISchedules()
 {
     DAT_011f122c = !DAT_011f122c;
 
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
     {
         Interface_PrintLine(DAT_0103a094,
                       DAT_011f122c ? DAT_010399bc : DAT_010399b8);
@@ -26026,7 +24750,7 @@ bool __cdecl Script_SpeakSoundFunction(const ScriptParameter* apParameters, cons
     actor->FUN_008d8520()->SetSpeaking(true);
     actor->FUN_008d8520()->SetSpeechDuration(fScaleMultiplier);
 
-    if (g_tls.bDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog("The NPC will speak the sound now.");
     return true;
 }
@@ -26338,7 +25062,7 @@ bool __cdecl Script_GetActorValueInfoFunction(const ScriptParameter* apParameter
     int requestedValue2 = 0;
     if (!Script_ParseParameters(apParameters, apCompiledParams, auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &requestedValue2))
         return false;
-    if (DAT_tls_0268 && apRefObject && apRefObject->IsActor() &&
+    if (g_scriptConsoleOutput && apRefObject && apRefObject->IsActor() &&
         requestedValue2 >= 0 && requestedValue2 < 0x4d) {
         Actor* actorLocal = apRefObject;
         int id4 = requestedValue2;
@@ -26368,7 +25092,6 @@ bool __cdecl Script_GetActorValueInfoFunction(const ScriptParameter* apParameter
 
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 void __cdecl DebugLog(const char*, ...);
-extern __declspec(thread) bool g_bConsoleEcho;
 
 namespace ActorValue {
     bool GetFlag(int aiActorValue, unsigned int auiFlag);
@@ -26481,7 +25204,7 @@ bool __cdecl Cmd_DamageActorValue_Execute(const ScriptParameter* apParameters, c
                 fAmount = -std::abs(fValue);
             pActor->ModActorValue(m_eAssociatedActorValue, fAmount, 0);
         }
-        else if (g_bConsoleEcho) {
+        else if (g_scriptConsoleOutput) {
             DebugLog("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(m_eAssociatedActorValue));
         }
     }
@@ -26508,7 +25231,7 @@ bool __cdecl Cmd_RestoreActorValue_Execute(const ScriptParameter* paramInfo, con
     if (pActor) {
         if (!ActorValue::GetFlag(eAV, 0x4000)) {
             ((ScriptActorActions*)pActor)->Actor_RestoreActorValue(eAV, ActorValue::GetFlag(eAV, 0x200) ? -fValue : std::abs(fValue));
-        } else if (tlsData.bConsoleEcho) {
+        } else if (g_scriptConsoleOutput) {
             DebugLog("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(eAV));
         }
     }
@@ -26540,7 +25263,7 @@ bool __cdecl Cmd_ForceActorValue_Execute(const ScriptParameter* parameters, cons
         if (!ActorValue_IsFlagSet(actorValue, 0x4000)) {
             float amount = (float)((double)newValue - (double)(reinterpret_cast<ActorValueOwner*>((char*)pActor + 0xa4))->GetCurrentActorValue((ActorValue::Index)actorValue));
             ((ActorValueChange)(*(void***)pActor)[0x3a4 / 4])(pActor, actorValue, amount, 0);
-        } else if (g_tls.bDebug) {
+        } else if (g_scriptConsoleOutput) {
             Interface_PrintLine(DAT_0103a310, ActorValue_GetActorValueScriptName(actorValue));
         }
     }
@@ -27143,25 +25866,25 @@ bool Cmd_GetGameSetting_Execute(const ScriptParameter* parameters, const char* s
         switch (pSetting->Setting_DataType()) {
         case 3:
             result = *pSetting->Setting_Int();
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("GameSetting %s >> %i",pSetting->FUN_0044ddc0(),*pSetting->Setting_Int());
             break;
         case 5:
             result = *pSetting->Setting_Float_00403e20();
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("GameSetting %s >> %.2f",pSetting->FUN_0044ddc0(),*pSetting->Setting_Float_00403e20());
             break;
         case 6:
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("GameSetting %s >> '%s'",pSetting->FUN_0044ddc0(),pSetting->FUN_00403df0());
             break;
         default:
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("GameSetting %s >> UNKNOWN TYPE",pSetting->FUN_0044ddc0());
             break;
         }
     } else {
-        if (tlsData.bConsoleEcho)
+        if (g_scriptConsoleOutput)
             DebugLog("GameSetting %s >> NOT FOUND",name,pSetting->FUN_00403df0());
     }
     return true;
@@ -27990,7 +26713,7 @@ bool __cdecl Script_IsAnimPlayingFunction(int apParameters, int apCompiledParams
                 }
             }
         }
-        if (DAT_tls_0268)
+        if (g_scriptConsoleOutput)
             DebugLog("IsAnimPlaying -> %1.0f", afReturnValue);
     }
     return true;
@@ -32246,7 +30969,6 @@ extern IdleManager* DAT_011cb6a0;
 struct IdleTLS {
     bool bDebug;
 };
-extern __declspec(thread) bool g_bIdleDebug;
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005cb0c0
@@ -32281,7 +31003,7 @@ bool __cdecl Script_PickIdleFunction(const ScriptParameter* apParameters, const 
                     reinterpret_cast<AIProcess*>(static_cast<const Actor*>(actor)->GetCurrentProcess())->SetIdle(idle);
                     reinterpret_cast<AIProcess*>(static_cast<const Actor*>(actor)->GetCurrentProcess())->SetFlag(0x80);
                 }
-                if (g_bIdleDebug) {
+                if (g_scriptConsoleOutput) {
                     DebugLog("Picked Idle '%s' (%08X) file: %s", idle->GetEditorID(), idle->GetFormID(), idle->model.GetModelFilePath());
                 }
             }
@@ -32427,7 +31149,7 @@ bool __cdecl Script_PlayIdleFunction(const ScriptParameter* apParameters, const 
                     actor->MobileObject::FUN_008d8520()->SetIdleForm(idle);
                     actor->MobileObject::FUN_008d8520()->AddPostAnimAction(static_cast<BaseProcess::PostAnimAction>(0x80));
                 }
-                if (g_DebugLogEnabled)
+                if (g_scriptConsoleOutput)
                     _DebugLog("PlayIdle found '%s' (%08X) file: %s", idle->GetName(),
                               idle->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), reinterpret_cast<SharedModel*>(reinterpret_cast<char*>(idle) + 0x18)->GetModelFilePath());
             }
@@ -32678,7 +31400,7 @@ bool Script_LockFunction(const ScriptParameter* apParameters, const char* apComp
         apRefObject->SetAltered(true);
     }
 
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("Locked %s with lock level %d", apRefObject->GetDisplayName(), iLockLevel);
 
     return true;
@@ -33769,7 +32491,6 @@ void __cdecl Script_MoveToFunctionBase(Reference* moved,Reference* apTargetRef,f
 }
 
 namespace fnv_005cd0e0 {
-extern "C" char DAT_0126fd98;
 extern "C" char DAT_0103a598;
 extern "C" char DAT_0103a538;
 extern "C" char DAT_011c3f2c;
@@ -33804,8 +32525,6 @@ struct ProcCD { void HighProcess_FadeOutAndMove(RefCD*, int, float, float, float
 struct ActorCD : RefCD { ProcCD* FUN_008d8520(); void* FUN_00931850(); };
 struct ManagerCD { bool FUN_00469860(unsigned); };
 struct SettingCD { int* Setting_Int(); };
-struct TLSCD { char pad[0x268]; bool logging; };
-extern "C" __declspec(thread) TLSCD tlsCD;
 extern bool Script_ParseParameters(void*, void*, void*, RefCD*, RefCD*, RefCD*, void*, int*, float*, float*, float*);
 extern void Interface_PrintLine(const char*, ...);
 extern void Warning_005b5e40(const char*, ...);
@@ -33825,7 +32544,7 @@ bool CmdCD::Script_MoveToFadeFunction(void* apParameters, void* apCompiledParams
     float i = 0.0f;
     if (!Script_ParseParameters(apParameters,apCompiledParams,auiOffset,apRefObject,apContainer,apScript,apScriptLocals,&p,&h,&a,&i)) return false;
     if (apRefObject && !apRefObject->TESObjectREFR_CanBeMoved()) {
-        if (tlsCD.logging)
+        if (g_scriptConsoleOutput)
             Interface_PrintLine(&DAT_0103a598,apRefObject->v76());
         if (!(*(ManagerCD**)&DAT_011c3f2c)->FUN_00469860(apScript->GetHavokWorldObjectCountInSceneGraph_0084e3a0()))
             Warning_005b5e40(&DAT_0103a538,apScript->v76(),apScript->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),apRefObject->v76(),apRefObject->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
@@ -33920,7 +32639,6 @@ struct PlayerSpellStub
 };
 
 extern PlayerSpellStub* g_pSpellPlayer;
-extern __declspec(thread) bool g_bDebugLog;
 void __cdecl DebugLog(const char*, ...);
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 
@@ -33941,7 +32659,7 @@ bool __cdecl Script_SelectPlayerSpellFunction(const ScriptParameter* apParameter
             g_pSpellPlayer->SetPlayerSpell(reinterpret_cast<SpellMagicPart*>(static_cast<MagicItem*>(pSpell)));
         else
             g_pSpellPlayer->PlayerCharacter_SetSelectedScroll(pBookForm);
-        if (g_bDebugLog)
+        if (g_scriptConsoleOutput)
             DebugLog("Player Spell set to %s", !pSpell ? "NONE" : pSpell->GetFullName());
     }
     return true;
@@ -34105,7 +32823,7 @@ bool __cdecl Script_GetCombatTargetFunction(const ScriptParameter* apParameters,
             FUN_005acc70(&value, &afReturnValue);
         }
     }
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(&DAT_0103b76c, value);
     return true;
 }
@@ -34140,7 +32858,7 @@ bool __cdecl Script_SetForceRun(
         } else {
             action->Actor_SetForceRun(false);
         }
-        if (g_tls.bDebug) {
+        if (g_scriptConsoleOutput) {
             _DebugLog(str_0103b804, set);
         }
     }
@@ -34161,7 +32879,7 @@ bool __cdecl Script_GetForceSneak(const ScriptParameter* apParameters, const cha
     if (pActor && FUN_005ce8f0(pActor)) {
         afReturnValue = 1.0;
     }
-    if (tlsData.bConsoleEcho) {
+    if (g_scriptConsoleOutput) {
         DebugLog("GetForceSneak >> %0.2f", afReturnValue);
     }
     return true;
@@ -34186,7 +32904,7 @@ bool __cdecl Script_SetForceSneak(const ScriptParameter* apParameters, const cha
         } else {
             actor->SetForceSneak(false);
         }
-        if (g_threadFlags.bLogScripts) {
+        if (g_scriptConsoleOutput) {
             DebugLog("SetForceSneak >> %0.2f", value);
         }
     }
@@ -34248,7 +32966,6 @@ struct SDO_OpenCloseForm
 bool __cdecl SDO_ExtractArgs(void* apParams, void* apCompiled, unsigned int* apOffset, SDO_Ref* apRef,
                              SDO_Ref* apContainer, void* apScript, void* apLocals, int* apOut);
 
-extern __declspec(thread) bool g_bDebugLog;
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005cebf0
@@ -34281,7 +32998,7 @@ bool __cdecl Script_SetDefaultOpenFunction(void* apParameters, void* apCompiledP
         }
         SDO_OpenCloseForm::SetOpenState(apRefObject, bIsOpen, true);
     }
-    if (g_bDebugLog)
+    if (g_scriptConsoleOutput)
         DebugLog("SetDefaultOpen >> %0.2f", iOpen2);
     return true;
 }
@@ -34614,7 +33331,7 @@ bool __cdecl Script_PlayMagicShader(const ScriptParameter* apParameters, const c
     shader = new ShaderEffect(reference, effect, context);
     if (shader->Initialize()) {
         ((ShaderEffectQueue*)&DAT_011e0e80)->ProcessLists_AddTempEffect(shader);
-        if (tlsData.bConsoleEcho) {
+        if (g_scriptConsoleOutput) {
             if (((MobileObject*)reference)->GetFullName())
                 DebugLog("Shader effect has been applied to %s", ((MobileObject*)reference)->GetFullName());
             else
@@ -34622,7 +33339,7 @@ bool __cdecl Script_PlayMagicShader(const ScriptParameter* apParameters, const c
         }
     } else {
         delete shader;
-        if (tlsData.bConsoleEcho) {
+        if (g_scriptConsoleOutput) {
             if (((MobileObject*)reference)->GetFullName())
                 DebugLog("Shader effect initialization failed for %s", ((MobileObject*)reference)->GetFullName());
             else
@@ -34871,7 +33588,7 @@ bool Script_PlayMagicEffect(const ScriptParameter* apParameters, const char* apC
   direction.SetComponents(-NiSin_005c53d0(-instance.z),NiCos(-instance.z),0.0f);
   EffectInstance* position = BSTempEffectParticle_Spawn(reference->FUN_008d6f30(),1.0f,applied->model.v5(),direction,angles,1.0f,7,0);
   position->PlaySequence("SpecialIdle_HitEffect");
-  if (g_tlsDebug.flag) {
+  if (g_scriptConsoleOutput) {
    if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
    else Interface_PrintLine("Visual effect has been applied to reference");
   }
@@ -34881,13 +33598,13 @@ bool Script_PlayMagicEffect(const ScriptParameter* apParameters, const char* apC
  if (applied && applied->model.FUN_0048cee0() > 0) effect = new FUN_0081c720(reference,applied->model.v5(),duration);
  if (effect && effect->v49()) {
   ((EffectManager*)&DAT_011e0e80)->ProcessLists_AddTempEffect(effect);
-  if (g_tlsDebug.flag) {
+  if (g_scriptConsoleOutput) {
    if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
    else Interface_PrintLine("Visual effect has been applied to reference");
   }
  } else {
   delete effect;
-  if (g_tlsDebug.flag) {
+  if (g_scriptConsoleOutput) {
    if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect initialization failed for %s",reference->TESObjectREFR_GetFullName());
    else Interface_PrintLine("Visual effect initialization failed for reference");
   }
@@ -34927,7 +33644,7 @@ bool __cdecl Script_IsActorRidingHorseFunction(const ScriptParameter* apParamete
                           unsigned int* auiOffset)
 {
     bool bResult = Script_IsActorRidingHorseConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         static_cast<void (__cdecl*)(const char*, ...)>(Interface_PrintLine)("Is actor riding horse >> %0.2f", *afReturnValue);
     return bResult;
 }
@@ -34936,7 +33653,6 @@ namespace fnv_005d2910 {
 extern "C" bool __cdecl Cmd_Shared_Eval_5a2a50(void*, int, int, double*);
 extern "C" void __cdecl Interface_PrintLine(const char*, ...);
 extern const char DAT_0103bed4[];
-extern __declspec(thread) unsigned char g_debugLoggingFlag;
 
 // @fnv 0x005d2910
 // src: XBOX_PDB 0x005d2910
@@ -34946,7 +33662,7 @@ extern __declspec(thread) unsigned char g_debugLoggingFlag;
 extern "C" bool __cdecl Script_IsPlayersLastRiddenHorseFunction(void* first, void* second, void* condition, void* fourth, void* fifth, void* sixth, double* result)
 {
     bool success = Cmd_Shared_Eval_5a2a50(condition, 0, 0, result);
-    if (g_debugLoggingFlag) {
+    if (g_scriptConsoleOutput) {
         Interface_PrintLine(DAT_0103bed4, *result);
     }
     return success;
@@ -35424,15 +34140,13 @@ bool Script_CompleteAllQuestStages(const ScriptParameter* apParameters, const ch
         pQuestIter5 = pQuestIter5->GetNext();
     }
     Script_SetProcessScripts(bProcess_);
-    if (DAT_tls_0268) {
+    if (g_scriptConsoleOutput) {
         DebugLog("All Quest Stages Completed.", *afReturnValue);
     }
     return true;
 }
 
 namespace s5d4a50 {
-
-extern __declspec(thread) bool tls_bEchoConsole;
 
 void Script_IsEssentialConditionFunction(void* pvRef, int apParam1, int apParam2, double* afReturnValue);
 void Interface_PrintLine(const char* pcFormat, ...);
@@ -35447,15 +34161,13 @@ bool Script_IsEssentialFunction(void* pvParamInfo, void* pvScriptData, void* pvT
                   void* pvScript, void* pvEventList, double* pdResult)
 {
     Script_IsEssentialConditionFunction(pvThisObj, 0, 0, pdResult);
-    if (tls_bEchoConsole)
+    if (g_scriptConsoleOutput)
         Interface_PrintLine(s_szIsEssentialFormat, *pdResult);
     return true;
 }
 
 }
 
-struct ScriptDebugFlags { bool bDebugTimeDead; };
-extern __declspec(thread) ScriptDebugFlags g_ScriptDebugFlags;
 void _DebugLog(const char* apFormat, ...);
 bool Script_GetTimeDeadConditionFunction(TESObjectREFR*, void*, void*, double&);
 // @fnv 0x005d4b40
@@ -35465,7 +34177,7 @@ bool Script_GetTimeDeadConditionFunction(TESObjectREFR*, void*, void*, double&);
 bool Script_GetTimeDeadFunction(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     Script_GetTimeDeadConditionFunction(apRefObject, 0, 0, afReturnValue);
-    if (g_ScriptDebugFlags.bDebugTimeDead)
+    if (g_scriptConsoleOutput)
         _DebugLog("time dead >> %0.2f", afReturnValue);
     return true;
 }
@@ -35786,7 +34498,6 @@ public:
     virtual unsigned char GetPerkRank(PerkStub* perk, bool teammate);
     const char* GetActorName();
 };
-extern __declspec(thread) bool g_bScriptDebugLog;
 void __cdecl DebugLog(const char*, ...);
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 
@@ -35809,7 +34520,7 @@ bool Script_AddPerkFunction(const ScriptParameter* apParameters, const char* apC
         if ((unsigned char)pkPerk->BGSPerk_GetNumRanks() > ucRank)
         {
             pActor->AddPerk(pkPerk, ucRank + 1, bVal);
-            if (g_bScriptDebugLog)
+            if (g_scriptConsoleOutput)
                 DebugLog("Added Perk %s to %s with rank %i", pkPerk->fullName.GetName(), pActor->GetActorName(), ucRank + 1);
             afReturnValue = ucRank + 1;
         }
@@ -35858,7 +34569,7 @@ bool __cdecl Script_GetLastHitCriticalFunction(const ScriptParameter* apParamete
     TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
     Script_GetLastHitCriticalConditionFunction(thisObj, 0, 0, afReturnValue);
-    if (tlsData.bConsoleEcho)
+    if (g_scriptConsoleOutput)
         DebugLog("GetLastHitCritical >> %0.2f", afReturnValue);
     return true;
 }
@@ -36017,10 +34728,6 @@ extern const double DAT_0101ffa0;
 
 extern const double DAT_0103c7c8;
 
-struct TLSData_005d5850 { unsigned char state; };
-
-extern __declspec(thread) TLSData_005d5850 tls_005d5850;
-
 void __cdecl ourStrcpy(char* dest, const char* src);
 
 unsigned int __cdecl FUN_00ec6130(const char* str);
@@ -36117,7 +34824,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f15ec.Setting_SetValueB(!anyOn);
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103cad4, anyOn ? DAT_010399b8 : DAT_010399bc);
 
@@ -36125,7 +34832,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1680.Setting_SetValueB(!*DAT_011f1680.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103ca9c, *DAT_011f1680.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36133,7 +34840,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f16c0.Setting_SetValueB(!*DAT_011f16c0.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103ca60, *DAT_011f16c0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36141,7 +34848,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1674.Setting_SetValueB(!*DAT_011f1674.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103ca24, *DAT_011f1674.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36149,7 +34856,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f16e0.Setting_SetValueB(!*DAT_011f16e0.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c9dc, *DAT_011f16e0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36157,7 +34864,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f168c.Setting_SetValueB(!*DAT_011f168c.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c990, *DAT_011f168c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36165,7 +34872,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1ba0.Setting_SetValueB(!*DAT_011f1ba0.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c964, *DAT_011f1ba0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36173,7 +34880,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1878.Setting_SetValueB(!*DAT_011f1878.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c938, *DAT_011f1878.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36181,7 +34888,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1858.Setting_SetValueB(!*DAT_011f1858.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c90c, *DAT_011f1858.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36189,7 +34896,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1b24.Setting_SetValueB(!*DAT_011f1b24.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c8e0, *DAT_011f1b24.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36197,7 +34904,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1814.Setting_SetValueB(!*DAT_011f1814.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c8b4, *DAT_011f1814.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36205,7 +34912,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f15b0.Setting_SetValueB(!*DAT_011f15b0.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c884, *DAT_011f15b0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36213,7 +34920,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1824.Setting_SetValueB(!*DAT_011f1824.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c844, *DAT_011f1824.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36221,7 +34928,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f15a4.Setting_SetValueB(!*DAT_011f15a4.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c810, *DAT_011f15a4.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36229,7 +34936,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1c30.Setting_SetValueB(!*DAT_011f1c30.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c7d8, *DAT_011f1c30.FUN_00408d60() ? DAT_0103c800 : DAT_01011f58);
 
@@ -36241,7 +34948,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
             DAT_011f1c70.ProcessAndReturnValue_004ed780(1.0f);
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c7a0, *DAT_011f1c70.Setting_Float_00403e20());
 
@@ -36249,7 +34956,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f15d0.Setting_SetValueB(!*DAT_011f15d0.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c758, *DAT_011f15d0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36257,7 +34964,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f197c.Setting_SetValueB(!*DAT_011f197c.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c724, *DAT_011f197c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36265,7 +34972,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f1c4c.Setting_SetValueB(!*DAT_011f1c4c.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c6f0, *DAT_011f1c4c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
@@ -36273,11 +34980,11 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         DAT_011f15ec.Setting_SetValueB(!*DAT_011f15ec.FUN_00408d60());
 
-        if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268])
+        if (g_scriptConsoleOutput)
 
             Interface_PrintLine(DAT_0103c6c8, *DAT_011f15ec.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
-    } else if (reinterpret_cast<const unsigned char*>(&tls_005d5850)[0x268]) {
+    } else if (g_scriptConsoleOutput) {
 
         Interface_PrintLine(DAT_0103c6b4, name);
 
@@ -36467,15 +35174,15 @@ bool __cdecl Script_ForceCombatGroupStrategyFunction(const ScriptParameter* apPa
     }
     if (!strlen(strategyName)) {
         group->CombatGroup_ForceCombatGroupStrategy(0);
-        if (tlsData.bConsoleEcho)
+        if (g_scriptConsoleOutput)
             DebugLog("Group strategy cleared");
     } else {
         CombatStrategy* strategy = CombatGroupStrategy_GetCombatGroupStrategyByName(strategyName);
         if (strategy) {
             group->CombatGroup_ForceCombatGroupStrategy(strategy);
-            if (tlsData.bConsoleEcho)
+            if (g_scriptConsoleOutput)
                 DebugLog("Group strategy set to: %s", strategy->CombatGroupStrategy_GetName());
-        } else if (tlsData.bConsoleEcho) {
+        } else if (g_scriptConsoleOutput) {
             DebugLog("Unknown strategy '%s'", strategyName);
         }
     }
@@ -36927,7 +35634,6 @@ bool Script_SetObjectiveDisplayedFunction(const ScriptParameter* apParameters, c
 }
 }  // namespace fnv_005d7d30
 
-extern __declspec(thread) bool bPrintConditionDebug;
 extern "C" bool __cdecl FalloutRadio_GetBroadcastState(TESObjectREFR* ref);
 
 // @fnv 0x005d81b0
@@ -36943,7 +35649,7 @@ bool __cdecl Script_GetBroadcastState(const ScriptParameter* apParameters, const
         value = 0.0;
     }
     afReturnValue = value;
-    if (bPrintConditionDebug) {
+    if (g_scriptConsoleOutput) {
         DebugLog("GetBroadcastState >> %0.2f", afReturnValue);
     }
     return true;
@@ -38837,7 +37543,7 @@ bool __cdecl Script_ShowQuestStagesFunction(int apParameters,int apCompiledParam
  if(!Script_ParseParameters(apParameters,apCompiledParams,auiOffset,apRefObject,apContainer,apScript,apScriptLocals,&found))return false;
  BSStringT<char> line5;
  char buffer2[32];
- if(g_threadFlags.bLogScripts) {
+ if(g_scriptConsoleOutput) {
  DebugRecordNode* nodeB=((DebugReference*)found)->BSFile_GetDevice();
  while(nodeB && *nodeB->FUN_006815c0()) {
  DebugRecord* record=*nodeB->FUN_006815c0();
@@ -39599,7 +38305,6 @@ bool __cdecl Cmd_GetChallengeCompleted_Execute(int a1, int a2, int a3, int a4, i
 class ScriptParameter;
 
 
-extern __declspec(thread) bool tls_bEchoConsole;
 void DebugLog(const char* fmt, ...);
 unsigned char FUN_00705ea0();
 
@@ -39609,7 +38314,7 @@ unsigned char FUN_00705ea0();
 // pdb params: this
 bool Cmd_IsLoadingMenuEnabled_Execute(const ScriptParameter* paramInfo, const char* scriptData, TESObjectREFR* thisObj, TESObjectREFR* containingObj, Script* script, ScriptLocals* locals, double& result, unsigned int& opcodeOffsetPtr) {
     result = (FUN_00705ea0() != 0);
-    if (tls_bEchoConsole) {
+    if (g_scriptConsoleOutput) {
         DebugLog("IsLoadingMenuEnabled >> %0.f", result);
     }
     return true;
@@ -39650,7 +38355,7 @@ bool __cdecl Cmd_SetActorRefEssential_Execute(
     if (form->IsActor()) {
         ScriptResult* result = FUN_00ec43fb(form, 0, &DAT_011841cc, &DAT_011846d4, 0);
         result->Actor_SetActorRefEssential(outcome > 0);
-    } else if (__tls_index[0x268]) {
+    } else if (g_scriptConsoleOutput) {
         Interface_PrintLine(&DAT_0103d31c);
     }
 
@@ -39675,8 +38380,6 @@ struct Map5df {
     void FUN_006b7f20(void*& kIter, unsigned int& auiFormId, Ref5df*& val);
 };
 extern Map5df* DAT_011c54c0;
-struct TLS5df { char pad[0x268]; unsigned char flag; };
-extern __declspec(thread) TLS5df g_tls5df;
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005dfe90
@@ -39696,15 +38399,12 @@ bool Cmd_PersistentRefCount_Execute(const ScriptParameter* paParams, const char*
             count++;
     }
     arResult = count;
-    if (g_tls5df.flag)
+    if (g_scriptConsoleOutput)
         DebugLog("PersistentRefCount >> %u", count);
     return true;
 }
 
 // Script command AlwaysShowActorSubtitles: set the flag on the calling actor, or report an invalid reference.
-
-extern __declspec(thread) bool g_bDFF70ConsoleOutput;
-
 
 class DFF70Actor : public Actor {
 public:
@@ -39722,7 +38422,7 @@ bool Cmd_AlwaysShowActorSubtitles_Execute(const ScriptParameter* apParameters, c
     if (apRefObject->IsActor()) {
         Actor* pkActor = dynamic_cast<Actor*>(apRefObject);
         static_cast<DFF70Actor*>(pkActor)->SetAlwaysShowSubtitles(iShow > 0);
-    } else if (g_bDFF70ConsoleOutput) {
+    } else if (g_scriptConsoleOutput) {
         DebugLog("AlwaysShowActorSubtitles >> Invalid actor reference ");
     }
     return true;
@@ -41250,14 +39950,6 @@ struct TESCollisionManager
 
 extern TESCollisionManager* g_TES;
 
-struct TESThreadData
-{
-    unsigned char padding[0x268];
-    bool debug;
-};
-
-extern __declspec(thread) TESThreadData g_TESThreadData;
-
 unsigned char __cdecl TES_QCollisionDisableFlag(void);
 
 void _DebugLog(const char* format, ...);
@@ -41285,7 +39977,7 @@ bool __cdecl Script_ToggleCollisionFunction(
         bcol = !reinterpret_cast<ScriptPlayerActions*>(apRefObject)->FUN_0050d4a0();
         static_cast<TESForm*>(apRefObject)->SetCollisionDisabled(bcol);
 
-        if (g_TESThreadData.debug)
+        if (g_scriptConsoleOutput)
         {
             _DebugLog(
                 "Ref '%s' Collision -> %s",
@@ -41297,7 +39989,7 @@ bool __cdecl Script_ToggleCollisionFunction(
     {
         g_TES->TES_ToggleCollision();
 
-        if (g_TESThreadData.debug)
+        if (g_scriptConsoleOutput)
         {
             _DebugLog(
                 "Collision -> %s",
@@ -41312,14 +40004,6 @@ bool __cdecl Script_ToggleCollisionFunction(
 
 extern bool DAT_011f1222;
 extern int DAT_011f1224;
-
-struct FUN_005b98a0_TLS
-{
-    unsigned char padding[268];
-    unsigned char enabled;
-};
-
-__declspec(thread) FUN_005b98a0_TLS tls_005b98a0;
 
 void _DebugLog(const char*, ...);
 
@@ -41353,7 +40037,7 @@ bool Script_ToggleDetectionStats(const ScriptParameter* apParameters,
 
     DAT_011f1224 = (int)pactor;
 
-    if (tls_005b98a0.enabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("AI Detection stats printing is  %s",
                   DAT_011f1222 ? "On" : "Off");
 
@@ -41589,14 +40273,6 @@ struct DH : public FUN_00450b40_Class
 
 extern DH* g_dataHandler;
 
-struct TLSData
-{
-    unsigned char padding[0x268];
-    unsigned char debugEnabled;
-};
-
-extern __declspec(thread) TLSData g_tlsData;
-
 void __fastcall FUN_00471130(void*);
 void __cdecl _DebugLog(char const*, ...);
 
@@ -41642,17 +40318,17 @@ bool Script_ForceCloseFile(
             FUN_00471130(pfile);
             g_dataHandler->TESDataHandler_SetClearingData(0);
 
-            if (g_tlsData.debugEnabled)
+            if (g_scriptConsoleOutput)
             {
                 _DebugLog("Closed file '%s'.", pfilename);
             }
         }
-        else if (g_tlsData.debugEnabled)
+        else if (g_scriptConsoleOutput)
         {
             _DebugLog("ERR: Could not find file '%s'.", pfilename);
         }
     }
-    else if (g_tlsData.debugEnabled)
+    else if (g_scriptConsoleOutput)
     {
         _DebugLog("ERR: No Filename.");
     }
@@ -41755,13 +40431,6 @@ bool __cdecl Cmd_FadeSFX_Execute(
 }  // namespace fnv_005c2500
 
 namespace fnv_005c40d0 {
-struct FUN_005c40d0_TLS
-{
-    unsigned char pad[0x268];
-    unsigned char debug;
-};
-
-extern __declspec(thread) FUN_005c40d0_TLS FUN_005c40d0_tls;
 
 class LodObject
 {
@@ -41784,7 +40453,6 @@ public:
 };
 
 extern PC_00605d70* _g_thePlayer;
-extern unsigned int __tls_index;
 void _DebugLog(const char*);
 
 // @fnv 0x005c40d0
@@ -41806,26 +40474,26 @@ bool Script_Show1stPersonFunction(
         if (_g_thePlayer->GetNode(false)->GetAppCulled_00456610())
         {
             _g_thePlayer->PlayerCharacter_Force3rdPerson(0);
-            if (FUN_005c40d0_tls.debug)
+            if (g_scriptConsoleOutput)
                 _DebugLog("Normal 1st person mode.");
         }
         else if (!_g_thePlayer->GetNode(true)->GetAppCulled_00456610())
         {
             _g_thePlayer->GetNode(true)->SetAppCulled(true);
-            if (FUN_005c40d0_tls.debug)
+            if (g_scriptConsoleOutput)
                 _DebugLog("Normal 3rd person mode.");
         }
         else
         {
             _g_thePlayer->GetNode(true)->SetAppCulled(false);
-            if (FUN_005c40d0_tls.debug)
+            if (g_scriptConsoleOutput)
                 _DebugLog("Showing 1st and 3rd person models.");
         }
     }
     else
     {
         _g_thePlayer->PlayerCharacter_Force3rdPerson(1);
-        if (FUN_005c40d0_tls.debug)
+        if (g_scriptConsoleOutput)
             _DebugLog("Showing 1st person model in 3rd person camera.");
     }
 
@@ -42035,8 +40703,6 @@ struct FUN_00973460_Standin
 
 extern int DAT_011e0e80;
 
-__declspec(thread) unsigned char FUN_005cda20_tls_data[0x269];
-
 void _DebugLog(const char* format, const char* value);
 
 // @fnv 0x005cda20
@@ -42059,7 +40725,7 @@ bool Script_IsActorDetected(const ScriptParameter* apParameters,
         *afReturnValue =
             reinterpret_cast<FUN_00973460_Standin*>(&DAT_011e0e80)->ProcessLists_IsActorDetected(pactor);
 
-        if (FUN_005cda20_tls_data[0x268])
+        if (g_scriptConsoleOutput)
         {
             if (*afReturnValue)
                 _DebugLog(" %s is detected",
@@ -42499,7 +41165,6 @@ namespace fnv_005d21e0 {
 
 extern TESObjectREFR* _g_thePlayer;
 extern ProcessLists DAT_011e0e80;
-extern __declspec(thread) unsigned char DAT_tls[0x269];
 
 void __cdecl _DebugLog(const char*, ...);
 
@@ -42541,7 +41206,7 @@ bool Script_StopMagicEffect(
             apRefObject,
             reinterpret_cast<SharedModel*>(reinterpret_cast<char*>(peffectSetting) + 0x18)->GetModelFilePath());
 
-    if (DAT_tls[0x268])
+    if (g_scriptConsoleOutput)
     {
         if (reinterpret_cast<MobileObject*>(apRefObject)->GetFullName())
             _DebugLog("Visual effect has been removed from %s", reinterpret_cast<MobileObject*>(apRefObject)->GetFullName());
@@ -42556,7 +41221,6 @@ bool Script_StopMagicEffect(
 namespace fnv_005d4660 {
 extern int __cdecl __ftol2_sse(double);
 extern void __cdecl _DebugLog(const char*, ...);
-extern __declspec(thread) bool __tls_index;
 
 // @fnv 0x005d4660
 // src: XBOX_RETAIL_PDB 0x005d4660 (was EXE)
@@ -42597,7 +41261,7 @@ bool Script_SetDepthOfField(const ScriptParameter* apParameters,
     else
         imaxaniso = 16;
 
-    if (__tls_index)
+    if (g_scriptConsoleOutput)
         _DebugLog("Maxaniso set to %d", imaxaniso);
 
     BSStageState::maxAnisotropy = imaxaniso;
@@ -42624,7 +41288,6 @@ struct ScriptEventManager {
 };
 
 extern ScriptEventManager* DAT_011dea3c;
-extern __declspec(thread) bool g_bConsoleEcho;
 
 // @fnv 0x005d5230
 // src: EXE 0x005d5230
@@ -42647,7 +41310,7 @@ bool __cdecl Cmd_AddNote_Execute(
         return false;
     }
     if (eventId != 0) {
-        DAT_011dea3c->PlayerCharacter_AddNote(eventId, g_bConsoleEcho);
+        DAT_011dea3c->PlayerCharacter_AddNote(eventId, g_scriptConsoleOutput);
     }
     return true;
 }
@@ -42771,8 +41434,6 @@ bool Script_SetDispositionFunction(const ScriptParameter* apParameters,
     return true;
 }
 
-extern "C" __declspec(thread) unsigned char __tls_array[0x269];
-
 bool __cdecl CombatAction_SetCombatActionCost(const char*, float);
 void __cdecl _DebugLog(const char*, ...);
 
@@ -42801,7 +41462,7 @@ bool __cdecl Script_SetCombatActionCostFunction(const ScriptParameter* apParamet
 
     bsuccess = CombatAction_SetCombatActionCost(pactionName, fcost);
 
-    if (__tls_array[0x268])
+    if (g_scriptConsoleOutput)
     {
         if (bsuccess)
             _DebugLog("%s >> %0.2f", pactionName, fcost);
@@ -43224,38 +41885,6 @@ struct ContainerCountStandIn
     int __thiscall TESObjectREFR_GetInventoryCount(int abBarter, int abPlayableCount);
 };
 
-struct ThreadFlags_005e0100
-{
-    unsigned int unk000, unk004, unk008, unk00c, unk010, unk014;
-    unsigned int unk018, unk01c, unk020, unk024, unk028, unk02c;
-    unsigned int unk030, unk034, unk038, unk03c, unk040, unk044;
-    unsigned int unk048, unk04c, unk050, unk054, unk058, unk05c;
-    unsigned int unk060, unk064, unk068, unk06c, unk070, unk074;
-    unsigned int unk078, unk07c, unk080, unk084, unk088, unk08c;
-    unsigned int unk090, unk094, unk098, unk09c, unk0a0, unk0a4;
-    unsigned int unk0a8, unk0ac, unk0b0, unk0b4, unk0b8, unk0bc;
-    unsigned int unk0c0, unk0c4, unk0c8, unk0cc, unk0d0, unk0d4;
-    unsigned int unk0d8, unk0dc, unk0e0, unk0e4, unk0e8, unk0ec;
-    unsigned int unk0f0, unk0f4, unk0f8, unk0fc, unk100, unk104;
-    unsigned int unk108, unk10c, unk110, unk114, unk118, unk11c;
-    unsigned int unk120, unk124, unk128, unk12c, unk130, unk134;
-    unsigned int unk138, unk13c, unk140, unk144, unk148, unk14c;
-    unsigned int unk150, unk154, unk158, unk15c, unk160, unk164;
-    unsigned int unk168, unk16c, unk170, unk174, unk178, unk17c;
-    unsigned int unk180, unk184, unk188, unk18c, unk190, unk194;
-    unsigned int unk198, unk19c, unk1a0, unk1a4, unk1a8, unk1ac;
-    unsigned int unk1b0, unk1b4, unk1b8, unk1bc, unk1c0, unk1c4;
-    unsigned int unk1c8, unk1cc, unk1d0, unk1d4, unk1d8, unk1dc;
-    unsigned int unk1e0, unk1e4, unk1e8, unk1ec, unk1f0, unk1f4;
-    unsigned int unk1f8, unk1fc, unk200, unk204, unk208, unk20c;
-    unsigned int unk210, unk214, unk218, unk21c, unk220, unk224;
-    unsigned int unk228, unk22c, unk230, unk234, unk238, unk23c;
-    unsigned int unk240, unk244, unk248, unk24c, unk250, unk254;
-    unsigned int unk258, unk25c, unk260, unk264;
-    unsigned char byte268;
-};
-extern __declspec(thread) ThreadFlags_005e0100 g_threadFlags_005e0100;
-
 void __cdecl DebugLog(const char* apFormat, ...);
 
 // @fnv 0x005e0100
@@ -43275,7 +41904,7 @@ bool __cdecl Cmd_GetContainerInventoryCount_Execute(
     {
         int iCount = apContainer->TESObjectREFR_GetInventoryCount(0, 1);
         afReturnValue = iCount;
-        if (g_threadFlags_005e0100.byte268 != 0)
+        if (g_scriptConsoleOutput)
         {
             DebugLog("GetContainerInventoryCount >> %i", (int)afReturnValue);
         }
@@ -43303,7 +41932,7 @@ bool __cdecl Script_GetDefaultOpenFunction(
     if (!Script_GetDefaultOpenConditionFunction(apRefObject, 0, 0, afReturnValue))
         return false;
 
-    if (g_tls.bDebug)
+    if (g_scriptConsoleOutput)
         _DebugLog(&DAT_0103b84c, afReturnValue);
 
     return true;
@@ -44571,7 +43200,6 @@ bool Script_FireWeaponFunction(const ScriptParameter* apParameters, const char* 
 }
 
 namespace fnv_005c09c0 {
-extern __declspec(thread) unsigned char tlsFlag268;
 
 struct DbgLog {
     int* Setting_Int();
@@ -44606,7 +43234,7 @@ bool Cmd_SetAngle_Execute(const ScriptParameter* p1, const char* p2, TESObjectRE
         return false;
 
     if (a3 != 0 && !(TESObjectREFR_CanBeMoved)(a3)) {
-        if (tlsFlag268 != 0) {
+        if (g_scriptConsoleOutput) {
             Interface_PrintLine("%s cannot be moved.",
                          ((int (__thiscall*)(TESObjectREFR*))(*(void***)a3)[0x130 / 4])(a3));
         }
@@ -45254,7 +43882,6 @@ public:
 
 extern "C" TESObjectREFR* g_thePlayer;
 using ::DAT_0107a214;
-extern __declspec(thread) bool bEchoConsole;
 
 float BSMIN(float, float);
 extern "C" float BSMAX_00404010(float, float);
@@ -45314,7 +43941,7 @@ bool Script_SetActorRefractionFunction(const ScriptParameter* apParameters, cons
             }
         }
 
-        if (bEchoConsole) {
+        if (g_scriptConsoleOutput) {
             DebugLog("%s refraction has been set to %f", ((RefractionNameAccess*)thisObj)->TESObjectREFR_GetFullName(), fRefraction);
         }
     }
@@ -45924,7 +44551,7 @@ bool Script_SetBarterGoldFunction(int apParameters, int apCompiledParams, int ap
             }
             ((BarterSub_b10016*)((char*)obj2 + 0x30))->FUN_0047e240((unsigned short)wordSlot);
         }
-        if (g_tlsBlock.unk268 != 0) {
+        if (g_scriptConsoleOutput) {
             Interface_PrintLine(" Actor's base barter gold is  %d ",
                 ((BarterSub_b10016*)((char*)obj2 + 0x30))->FUN_0047d3f0());
         }
@@ -45985,7 +44612,6 @@ struct UnlockTerminalAccess { void BGSTerminal_SetUnlocked(Script*); };
 void __fastcall TESObjectREFR_AddLockChange(void*);
 void __cdecl BGSTerminal_LockOut(Script*, bool);
 void DebugLog(const char*, ...);
-extern __declspec(thread) bool bDebugLogEnabled;
 
 // @fnv 0x005cc120
 // src: XBOX_RETAIL_PDB 0x005cc120 (was EXE)
@@ -46014,14 +44640,13 @@ bool Script_UnlockFunction(const ScriptParameter* apParameters, const char* apCo
         pNextTerm->BGSTerminal_SetUnlocked((Script*)apRefObject);
         BGSTerminal_LockOut((Script*)apRefObject, false);
     }
-    if (bDebugLogEnabled)
+    if (g_scriptConsoleOutput)
         DebugLog("Unlocked %s ", ((UnlockNameAccess*)apRefObject)->TESObjectREFR_GetFullName());
     return true;
 }
 
 
 void __cdecl _DebugLog(const char*, ...);
-extern "C" __declspec(thread) unsigned char g_tlsFlags[0x269];
 
 // @fnv 0x005ce730
 // src: XBOX_PDB 0x005ce730
@@ -46034,174 +44659,13 @@ bool Script_GetForceRun(const ScriptParameter* apParameters, const char* apCompi
     Actor* pActor = dynamic_cast<Actor*>(apRefObject);
     if (pActor && ((MiddleHighProcess*)pActor)->MiddleHighProcess::ResetAlertState())
         afReturnValue = 1.0;
-    if (g_tlsFlags[0x268])
+    if (g_scriptConsoleOutput)
         _DebugLog("GetForceRun >> %0.2f", afReturnValue);
     return true;
 }
 
 
 
-
-struct GhostCommandTLS
-{
-    unsigned int unk000;
-    unsigned int unk004;
-    unsigned int unk008;
-    unsigned int unk00c;
-    unsigned int unk010;
-    unsigned int unk014;
-    unsigned int unk018;
-    unsigned int unk01c;
-    unsigned int unk020;
-    unsigned int unk024;
-    unsigned int unk028;
-    unsigned int unk02c;
-    unsigned int unk030;
-    unsigned int unk034;
-    unsigned int unk038;
-    unsigned int unk03c;
-    unsigned int unk040;
-    unsigned int unk044;
-    unsigned int unk048;
-    unsigned int unk04c;
-    unsigned int unk050;
-    unsigned int unk054;
-    unsigned int unk058;
-    unsigned int unk05c;
-    unsigned int unk060;
-    unsigned int unk064;
-    unsigned int unk068;
-    unsigned int unk06c;
-    unsigned int unk070;
-    unsigned int unk074;
-    unsigned int unk078;
-    unsigned int unk07c;
-    unsigned int unk080;
-    unsigned int unk084;
-    unsigned int unk088;
-    unsigned int unk08c;
-    unsigned int unk090;
-    unsigned int unk094;
-    unsigned int unk098;
-    unsigned int unk09c;
-    unsigned int unk0a0;
-    unsigned int unk0a4;
-    unsigned int unk0a8;
-    unsigned int unk0ac;
-    unsigned int unk0b0;
-    unsigned int unk0b4;
-    unsigned int unk0b8;
-    unsigned int unk0bc;
-    unsigned int unk0c0;
-    unsigned int unk0c4;
-    unsigned int unk0c8;
-    unsigned int unk0cc;
-    unsigned int unk0d0;
-    unsigned int unk0d4;
-    unsigned int unk0d8;
-    unsigned int unk0dc;
-    unsigned int unk0e0;
-    unsigned int unk0e4;
-    unsigned int unk0e8;
-    unsigned int unk0ec;
-    unsigned int unk0f0;
-    unsigned int unk0f4;
-    unsigned int unk0f8;
-    unsigned int unk0fc;
-    unsigned int unk100;
-    unsigned int unk104;
-    unsigned int unk108;
-    unsigned int unk10c;
-    unsigned int unk110;
-    unsigned int unk114;
-    unsigned int unk118;
-    unsigned int unk11c;
-    unsigned int unk120;
-    unsigned int unk124;
-    unsigned int unk128;
-    unsigned int unk12c;
-    unsigned int unk130;
-    unsigned int unk134;
-    unsigned int unk138;
-    unsigned int unk13c;
-    unsigned int unk140;
-    unsigned int unk144;
-    unsigned int unk148;
-    unsigned int unk14c;
-    unsigned int unk150;
-    unsigned int unk154;
-    unsigned int unk158;
-    unsigned int unk15c;
-    unsigned int unk160;
-    unsigned int unk164;
-    unsigned int unk168;
-    unsigned int unk16c;
-    unsigned int unk170;
-    unsigned int unk174;
-    unsigned int unk178;
-    unsigned int unk17c;
-    unsigned int unk180;
-    unsigned int unk184;
-    unsigned int unk188;
-    unsigned int unk18c;
-    unsigned int unk190;
-    unsigned int unk194;
-    unsigned int unk198;
-    unsigned int unk19c;
-    unsigned int unk1a0;
-    unsigned int unk1a4;
-    unsigned int unk1a8;
-    unsigned int unk1ac;
-    unsigned int unk1b0;
-    unsigned int unk1b4;
-    unsigned int unk1b8;
-    unsigned int unk1bc;
-    unsigned int unk1c0;
-    unsigned int unk1c4;
-    unsigned int unk1c8;
-    unsigned int unk1cc;
-    unsigned int unk1d0;
-    unsigned int unk1d4;
-    unsigned int unk1d8;
-    unsigned int unk1dc;
-    unsigned int unk1e0;
-    unsigned int unk1e4;
-    unsigned int unk1e8;
-    unsigned int unk1ec;
-    unsigned int unk1f0;
-    unsigned int unk1f4;
-    unsigned int unk1f8;
-    unsigned int unk1fc;
-    unsigned int unk200;
-    unsigned int unk204;
-    unsigned int unk208;
-    unsigned int unk20c;
-    unsigned int unk210;
-    unsigned int unk214;
-    unsigned int unk218;
-    unsigned int unk21c;
-    unsigned int unk220;
-    unsigned int unk224;
-    unsigned int unk228;
-    unsigned int unk22c;
-    unsigned int unk230;
-    unsigned int unk234;
-    unsigned int unk238;
-    unsigned int unk23c;
-    unsigned int unk240;
-    unsigned int unk244;
-    unsigned int unk248;
-    unsigned int unk24c;
-    unsigned int unk250;
-    unsigned int unk254;
-    unsigned int unk258;
-    unsigned int unk25c;
-    unsigned int unk260;
-    unsigned int unk264;
-    unsigned char enabled;
-};
-
-__declspec(thread) GhostCommandTLS ghostCommandTLS;
 
 void __cdecl _DebugLog(const char* format, ...);
 
@@ -46238,7 +44702,7 @@ bool Script_SetGhostFunction(
     if (pactor)
         pactor->Actor_SetGhost(ivalue > 0);
 
-    if (ghostCommandTLS.enabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("SetGhost >> %d", ivalue);
 
     return true;
@@ -46337,7 +44801,6 @@ extern "C" int DAT_011846d4;
 extern "C" int DAT_011841cc;
 extern "C" void* __cdecl _FNV_DynamicCast(void*, int, const void*, const void*, int);
 void __cdecl _DebugLog(const char*, ...);
-extern "C" __declspec(thread) bool _DebugLogEnabled;
 
 // @fnv 0x005ce520
 // src: XBOX_PDB 0x005ce520
@@ -46358,7 +44821,7 @@ bool Script_GetPackageTargetFunction(const ScriptParameter* apParameters, const 
             FUN_005acc70(iid, afReturnValue);
         }
     }
-    if (_DebugLogEnabled)
+    if (g_scriptConsoleOutput)
         _DebugLog("GetPackageTarget >> (%08x)", iid);
     return true;
 }
@@ -46705,164 +45168,6 @@ public:
     virtual void SetDuration(float);
 };
 
-struct PackageDurationTLS {
-    unsigned int unk000;
-    unsigned int unk004;
-    unsigned int unk008;
-    unsigned int unk00C;
-    unsigned int unk010;
-    unsigned int unk014;
-    unsigned int unk018;
-    unsigned int unk01C;
-    unsigned int unk020;
-    unsigned int unk024;
-    unsigned int unk028;
-    unsigned int unk02C;
-    unsigned int unk030;
-    unsigned int unk034;
-    unsigned int unk038;
-    unsigned int unk03C;
-    unsigned int unk040;
-    unsigned int unk044;
-    unsigned int unk048;
-    unsigned int unk04C;
-    unsigned int unk050;
-    unsigned int unk054;
-    unsigned int unk058;
-    unsigned int unk05C;
-    unsigned int unk060;
-    unsigned int unk064;
-    unsigned int unk068;
-    unsigned int unk06C;
-    unsigned int unk070;
-    unsigned int unk074;
-    unsigned int unk078;
-    unsigned int unk07C;
-    unsigned int unk080;
-    unsigned int unk084;
-    unsigned int unk088;
-    unsigned int unk08C;
-    unsigned int unk090;
-    unsigned int unk094;
-    unsigned int unk098;
-    unsigned int unk09C;
-    unsigned int unk0A0;
-    unsigned int unk0A4;
-    unsigned int unk0A8;
-    unsigned int unk0AC;
-    unsigned int unk0B0;
-    unsigned int unk0B4;
-    unsigned int unk0B8;
-    unsigned int unk0BC;
-    unsigned int unk0C0;
-    unsigned int unk0C4;
-    unsigned int unk0C8;
-    unsigned int unk0CC;
-    unsigned int unk0D0;
-    unsigned int unk0D4;
-    unsigned int unk0D8;
-    unsigned int unk0DC;
-    unsigned int unk0E0;
-    unsigned int unk0E4;
-    unsigned int unk0E8;
-    unsigned int unk0EC;
-    unsigned int unk0F0;
-    unsigned int unk0F4;
-    unsigned int unk0F8;
-    unsigned int unk0FC;
-    unsigned int unk100;
-    unsigned int unk104;
-    unsigned int unk108;
-    unsigned int unk10C;
-    unsigned int unk110;
-    unsigned int unk114;
-    unsigned int unk118;
-    unsigned int unk11C;
-    unsigned int unk120;
-    unsigned int unk124;
-    unsigned int unk128;
-    unsigned int unk12C;
-    unsigned int unk130;
-    unsigned int unk134;
-    unsigned int unk138;
-    unsigned int unk13C;
-    unsigned int unk140;
-    unsigned int unk144;
-    unsigned int unk148;
-    unsigned int unk14C;
-    unsigned int unk150;
-    unsigned int unk154;
-    unsigned int unk158;
-    unsigned int unk15C;
-    unsigned int unk160;
-    unsigned int unk164;
-    unsigned int unk168;
-    unsigned int unk16C;
-    unsigned int unk170;
-    unsigned int unk174;
-    unsigned int unk178;
-    unsigned int unk17C;
-    unsigned int unk180;
-    unsigned int unk184;
-    unsigned int unk188;
-    unsigned int unk18C;
-    unsigned int unk190;
-    unsigned int unk194;
-    unsigned int unk198;
-    unsigned int unk19C;
-    unsigned int unk1A0;
-    unsigned int unk1A4;
-    unsigned int unk1A8;
-    unsigned int unk1AC;
-    unsigned int unk1B0;
-    unsigned int unk1B4;
-    unsigned int unk1B8;
-    unsigned int unk1BC;
-    unsigned int unk1C0;
-    unsigned int unk1C4;
-    unsigned int unk1C8;
-    unsigned int unk1CC;
-    unsigned int unk1D0;
-    unsigned int unk1D4;
-    unsigned int unk1D8;
-    unsigned int unk1DC;
-    unsigned int unk1E0;
-    unsigned int unk1E4;
-    unsigned int unk1E8;
-    unsigned int unk1EC;
-    unsigned int unk1F0;
-    unsigned int unk1F4;
-    unsigned int unk1F8;
-    unsigned int unk1FC;
-    unsigned int unk200;
-    unsigned int unk204;
-    unsigned int unk208;
-    unsigned int unk20C;
-    unsigned int unk210;
-    unsigned int unk214;
-    unsigned int unk218;
-    unsigned int unk21C;
-    unsigned int unk220;
-    unsigned int unk224;
-    unsigned int unk228;
-    unsigned int unk22C;
-    unsigned int unk230;
-    unsigned int unk234;
-    unsigned int unk238;
-    unsigned int unk23C;
-    unsigned int unk240;
-    unsigned int unk244;
-    unsigned int unk248;
-    unsigned int unk24C;
-    unsigned int unk250;
-    unsigned int unk254;
-    unsigned int unk258;
-    unsigned int unk25C;
-    unsigned int unk260;
-    unsigned int unk264;
-    bool bScriptDebugLog;
-};
-extern __declspec(thread) PackageDurationTLS g_packageDurationTLS;
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005d1ab0
@@ -46881,7 +45186,7 @@ bool Script_SetPackageDurationFunction(const ScriptParameter* apParameters, cons
             BaseProcess* pProcess = ((MobileObject*)pActor)->FUN_008d8520();
             ((PackageDurationProcessAccess*)pProcess)->SetDuration(fDuration);
         }
-        if (g_packageDurationTLS.bScriptDebugLog) {
+        if (g_scriptConsoleOutput) {
             DebugLog("Package duration is set to  %.02f ", fDuration);
         }
     }
@@ -46987,7 +45292,7 @@ bool __cdecl Script_ModBarterGoldFunction(const ::ScriptParameter* apParameters,
             return false;
     }
 
-    if (::tlsData.bConsoleEcho) {
+    if (g_scriptConsoleOutput) {
         ::DebugLog("Actor Barter Gold is  %d ",
             reinterpret_cast<BarterGoldActorView*>(pactor)->Actor_GetBarterGoldBase());
     }
@@ -47221,7 +45526,7 @@ bool Script_SetItemValueFunction(const ::ScriptParameter* apParameters, const ch
             TESValueForm* pvalue = (TESValueForm*)::_FNV_DynamicCast(pItem, 0, &typeid(::TESObject), &typeid(TESValueForm), 0);
             if (pvalue) {
                 pvalue->SetFormValue(iCount);
-                if (::tlsData.bConsoleEcho)
+                if (g_scriptConsoleOutput)
                     ::_DebugLog("%s has been set to a VALUE of %i", ((::MobileObject*)apRefObject)->GetFullName(), iCount);
                 BarterMenu_ForceBarterUpdate(false);
             }
@@ -47772,7 +46077,7 @@ bool Cmd_ModActorValue_Execute(
             typedef void (__thiscall *ScriptActorValueSetter)(::Actor*, unsigned int, unsigned int, unsigned int);
             ((ScriptActorValueSetter)(*(void***)pActor)[0x3a8 / 4])(pActor, actorValue, value, 0);
         }
-        else if (::__tls_array[0x268])
+        else if (g_scriptConsoleOutput)
         {
             ::DebugLog(
                 "Actor Value '%s' cannot be modified in scripts or the console.",
