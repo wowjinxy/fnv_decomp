@@ -132,7 +132,7 @@ def port_media_threads(source, path):
     if path == 'src/fallout/audio/falloutaudiomedia.cpp':
         for start, end in (
             ('namespace fnv_anon_falloutaudiomedia {}', '// Checks whether either radio state'),
-            ('namespace fnv_anon_falloutaudiomedia {}', '#include "../../../include/SettingT_GameSettingCollection_.h"'),
+            ('namespace fnv_anon_falloutaudiomedia {}', '#include "fnv_setting_globals.h"'),
             ('struct FUN_0082f950_shell', 'extern "C" __declspec(dllimport) int __stdcall SetEvent'),
             ('struct FAMThread : BSThread', 'namespace fnv_008300c0 {'),
             ('struct EmptyType\n{', 'void _FNV_Warning'),

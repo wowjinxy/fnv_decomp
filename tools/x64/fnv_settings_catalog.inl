@@ -3,6 +3,9 @@
 // Game settings are not INI entries (PC initializer 0x00f5b550).
 FNV_SETTING(011cdd78, Game, "sFirstPersonSkeleton", "Characters\\_1stPerson\\Skeleton.NIF")
 FNV_SETTING(011dd5cc, Main, "iRadioUpdateInterval:Audio", 75)
+// FalloutAudio, PC initializers 00F9DBB0 and 00F9DDC0.
+FNV_SETTING(011dd084, Main, "fMainMenuMusicVolume:Audio", 0.6f)
+FNV_SETTING(011dcfd4, Main, "iMusicSynchOverride:Audio", 0)
 FNV_SETTING(011deb3c, Main, "bBlockMessageBoxes:MESSAGES", 0)
 // 00408D60 callers: 0045CF30 registers Main, 00709F00 registers Prefs.
 FNV_SETTING(011c3d40, Main, "bPreemptivelyUnloadCells:General", 0)

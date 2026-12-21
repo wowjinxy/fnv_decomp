@@ -9,6 +9,7 @@ from build_native_modules import MODULE_BUILD
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_audio_core import selected_bodies
+from test_pass_pool import section
 
 
 PARTS = {
@@ -28,7 +29,10 @@ def run(build, out):
     sources = build / 'sources'
     support = ROOT / 'tools/x64'
     # Keep this fixture separate from the strict whole-library probes.
-    (out / 'audio_main_bodies.inl').write_text(selected_bodies(sources, PARTS), encoding='latin1')
+    maximum = section('src/fallout_shared/magic/effectitem.cpp', 'int __cdecl BSMAX_00647b70(int iA, int iB)')
+    threshold = section('src/staging/blk_00820000_od.cpp', '    syncLimitTmp = BSMAX_00647b70(', end=';')
+    (out / 'audio_main_bodies.inl').write_text(selected_bodies(sources, PARTS) + '\n' + maximum, encoding='latin1')
+    (out / 'audio_threshold.inl').write_text(threshold, encoding='latin1')
     image = out / 'audio-main.exe'
     subprocess.run([
         cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Zc:sizedDealloc-',

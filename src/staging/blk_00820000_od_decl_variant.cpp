@@ -1556,11 +1556,6 @@ struct AudFilter : AudFilterBase, IAudUnk
     int unk1E4;
     AudFilter(AudReader* reader, AudMediaType* mt, long* hr);
 };
-struct AudSetting
-{
-    int* Get();
-};
-unsigned int __cdecl AudMin(unsigned int a, unsigned int b);
 void __cdecl AudLock();
 void __cdecl AudUnlock();
 void __cdecl AudStrCpy(char* dst, unsigned int size, const char* src);
@@ -1568,7 +1563,6 @@ void __cdecl AudPrint(const char* fmt, ...);
 int __cdecl AudStrStr(char* s, const char* sub);
 float __cdecl AudTargetVolume(int type, float value);
 float __cdecl AudToDecibel(float value);
-extern AudSetting DAT_011dcfd4;
 extern double DAT_01032980;
 extern void* DAT_011dd3b0;
 extern AudGuid DAT_0107cae8;

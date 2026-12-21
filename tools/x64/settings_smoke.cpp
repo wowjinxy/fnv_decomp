@@ -407,9 +407,15 @@ int wmain(int argc, wchar_t** argv)
     if (*g_01202da8.Int() != 5 || *g_01202db4.Int() != 20 ||
         g_011ca0a8.GetBoolValue() || main.GetPtr("bDefaultCOCPlacement:General") != &g_011ca0a8 ||
         main.GetPtr("iRadioUpdateInterval:Audio") != &g_011dd5cc || g_011dd5cc.GetUInt() != 75 ||
+        main.GetPtr("iMusicSynchOverride:Audio") != &g_011dcfd4 || *g_011dcfd4.Int() != 0 ||
+        main.GetPtr("fMainMenuMusicVolume:Audio") != &g_011dd084 || *g_011dd084.Float() != 0.6f ||
         main.GetPtr("bBlockMessageBoxes:MESSAGES") != &g_011deb3c || g_011deb3c.GetBoolValue() ||
         !::WritePrivateProfileStringA("MESSAGES", "bBlockMessageBoxes", "1", ini) ||
         !::WritePrivateProfileStringA("Audio", "iRadioUpdateInterval", "120", ini) ||
+        !::WritePrivateProfileStringA("Audio", "iMusicSynchOverride", "-42", ini) ||
+        !::WritePrivateProfileStringA("Audio", "fMainMenuMusicVolume", "0.375", ini) ||
+        !::WritePrivateProfileStringA("Audio", "iMusicSynchOverride", "175", prefs) ||
+        !::WritePrivateProfileStringA("Audio", "fMainMenuMusicVolume", "0.75", prefs) ||
         !::WritePrivateProfileStringA("General", "bDefaultCOCPlacement", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "0", prefs) ||
@@ -444,6 +450,7 @@ int wmain(int argc, wchar_t** argv)
     if (*g_011cc2e8.Int() != 4)
         return 24;
     if (!g_011deb3c.GetBoolValue() || g_011dd5cc.GetUInt() != 120 ||
+        *g_011dcfd4.Int() != -42 || *g_011dd084.Float() != 0.375f ||
         *g_01202da8.Int() != 2 || *g_01202db4.Int() != 12 ||
         !g_011ca0a8.GetBoolValue() ||
         *g_011c3ea4.Int() != 8 || std::strcmp(g_011de72c.String(), "main_intro.bik") != 0 ||

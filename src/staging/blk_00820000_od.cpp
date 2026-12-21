@@ -1,5 +1,6 @@
 #include "../../include/BSStringT.h"
 #include "../../include/FalloutAudioMediaState.h"
+#include "fnv_setting_globals.h"
 #include "fnv_native_task_interface.h"
 // Windows also exports LoadStringA. Keep the save-buffer method undecorated.
 #undef LoadString
@@ -2904,17 +2905,12 @@ struct AudFilter : AudFilterBase, IAudUnk
     AudFilter(AudReader* reader, AudMediaType* mt, long* hr);
 };
 
-struct AudSetting
-{
-    int* Get();
-};
-unsigned int __cdecl AudMin(unsigned int a, unsigned int b);
+int __cdecl BSMAX_00647b70(int a, int b);
 void __cdecl AudPrint(const char* fmt, ...);
 int __cdecl AudStrStr(char* s, const char* sub);
 float __cdecl AudTargetVolume(int type, float value);
 float __cdecl AudToDecibel(float value);
 
-extern AudSetting DAT_011dcfd4;
 extern double DAT_01032980;
 extern void* DAT_011dd3b0;
 extern AudGuid DAT_0107cae8;
@@ -2978,7 +2974,8 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
     fadeTimeNow = 0;
     fadeEnd2 = 0;
 
-    syncLimitTmp = AudMin(500, *DAT_011dcfd4.Get() + 500);
+    // 00830BDF adds as a 32-bit word; 00647B70 compares the result as signed.
+    syncLimitTmp = BSMAX_00647b70(500, static_cast<int>(*g_011dcfd4.Int() + 500u));
     FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd370 = DAT_011dd370 + 1;
     if ((channel == 0 && (id2 != DAT_011dd334 || (DAT_011dd310 & 1))) ||

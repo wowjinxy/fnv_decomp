@@ -189,10 +189,8 @@ unsigned int __fastcall Falloutaudiomedia_ProcessEntries_0082f7b0(FAMThread* pTh
 }
 
 
-#include "../../../include/SettingT_GameSettingCollection_.h"
+#include "fnv_setting_globals.h"
 
-
-extern SettingT_GameSettingCollection_ g_011dd084;
 extern double DAT_01073490;
 extern double g_d100;
 extern float DAT_0107cc20;
@@ -214,7 +212,7 @@ float __cdecl ComputeAttenuatedVolume(int aeMediaType, float attenuation)
 
     if (aeMediaType == 8)
     {
-        vol = g_011dd084.Float()->f;
+        vol = *g_011dd084.Float();
     }
     else if (aeMediaType == 7)
     {

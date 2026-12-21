@@ -55,8 +55,21 @@ static void writeIni(const char* path, const char* values)
     assert(std::fclose(file) == 0);
 }
 
+static unsigned int syncLimit(int overrideValue)
+{
+    *g_011dcfd4.Int() = overrideValue;
+    unsigned int syncLimitTmp;
+#include "audio_threshold.inl"
+    return syncLimitTmp;
+}
+
 static void checkSettings()
 {
+    const int original = *g_011dcfd4.Int();
+    assert(original == 0 && syncLimit(original) == 500);
+    assert(syncLimit(-42) == 500 && syncLimit(175) == 675);
+    assert(syncLimit(0x7fffffff) == 500); // x86 ADD wraps before the signed maximum
+    *g_011dcfd4.Int() = original;
     BSAudioManager defaults;
     defaults.InitAudioVolumes();
     assert(defaults.fMasterVolume == 1.f && defaults.fFootVolume == .5f && defaults.fVoiceVolume == .6f);

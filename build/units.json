@@ -7098,7 +7098,9 @@
     "?g_011cb4d4@@3VSetting@@A": "0x011cb4d4",
     "?g_011cb99c@@3VSetting@@A": "0x011cb99c",
     "?Bool@Setting@@QAEPA_NXZ": "0x00408d60",
-    "?GetBoolValue@Setting@@QAE_NXZ": "0x00454af0"
+    "?GetBoolValue@Setting@@QAE_NXZ": "0x00454af0",
+    "?g_011dcfd4@@3VSetting@@A": "0x011dcfd4",
+    "?g_011dd084@@3VSetting@@A": "0x011dd084"
    }
   },
   {
@@ -83921,7 +83923,6 @@
     "?DoThreadShutdown@@YAXPAX@Z": "0x00c80240",
     "?FUN_00ec5fce@@YGXPAXIIP8FUN_0082f950_shell@@AEXXZ@Z": "0x00ec5fce",
     "?FUN_00ecbc80@@YANN@Z": "0x00ecbc80",
-    "?Float@SettingT_GameSettingCollection_@@QAEPATSETTING_VALUE@@XZ": "0x00403e20",
     "?GetMasterVolume@BSAudio@@QAEMXZ": "0x00ad79f0",
     "?GetMediaLocationController@PlayerMedia@@QAEPAUMediaLocationController@@XZ": "0x009698a0",
     "?GetMusicVolume@BSAudio@@QAEMXZ": "0x00ad7ae0",
@@ -83940,7 +83941,6 @@
     "?Write@BSFile@@QAE_NXZ": "0x00affc60",
     "?_FNV_Warning@fnv_008300c0@@YAXPBDZZ": "0x005b5e40",
     "?g_011c5aa8_arg1@@3MB": "0x010141cc",
-    "?g_011dd084@@3VSettingT_GameSettingCollection_@@A": "0x011dd084",
     "?g_011dd3c4@fnv_008300c0@@3UGlobalObject_0096a2d0@1@A": "0x011dd3c4",
     "?g_d100@@3NA": "0x01017a40",
     "?g_thePlayer@@3PAVPlayerMedia@@A": "0x011dea3c",
@@ -83966,7 +83966,9 @@
     "__imp__EnterCriticalSection@4": "0x00fdf05c",
     "__imp__LeaveCriticalSection@4": "0x00fdf100",
     "?DAT_011dd312@@3EA": "0x011dd312",
-    "?DAT_011dd370@@3HA": "0x011dd370"
+    "?DAT_011dd370@@3HA": "0x011dd370",
+    "?g_011dd084@@3VSetting@@A": "0x011dd084",
+    "?Float@Setting@@QAEPAMXZ": "0x00403e20"
    }
   },
   {
@@ -576515,7 +576517,6 @@
     "??_R0?AVTESTopicInfo@@@8": "0x01184738",
     "?AddHead@G2@@QAEXPAPAUWeatherEntry@@@Z": "0x005ae3d0",
     "?AdvanceParticleTimes@EffectTime@@QAEXM@Z": "0x00ba6cf0",
-    "?AudMin@@YAIII@Z": "0x00647b70",
     "?AudPrint@@YAXPBDZZ": "0x005b5e40",
     "?CopyStringToBuffer@TaskQueueInterface@@SAXPADIPBD@Z": "0x00406d30",
     "?AudStrStr@@YAHPADPBD@Z": "0x004812f0",
@@ -576550,7 +576551,6 @@
     "?DAT_010a2480@@3HA": "0x010a2480",
     "?DAT_011a1888@@3PAHA": "0x011a1888",
     "?DAT_011c3f2c@@3PAUGlobalMgr_b5774@@A": "0x011c3f2c",
-    "?DAT_011dcfd4@@3UAudSetting@@A": "0x011dcfd4",
     "?DAT_011dcff4@weapon_audio@@3USettingObj@1@A": "0x011dcff4",
     "?DAT_011dd008@weapon_audio@@3USettingObj@1@A": "0x011dd008",
     "?DAT_011dd034@weapon_audio@@3USettingObj@1@A": "0x011dd034",
@@ -576644,7 +576644,6 @@
     "?BSAudio_GetListenerPosition@BSAudio@@QAE?AUNiPoint3@weapon_audio@@XZ": "0x00ad78e0",
     "?Precache_00ad8100@BSAudio@@QAEXIII@Z": "0x00ad8100",
     "?FUN_00cb26e0@FUN_00827200_class@@QAEXH@Z": "0x00cb26e0",
-    "?Get@AudSetting@@QAEPAHXZ": "0x0043d4d0",
     "?GetField45@TESSound@@QAEEXZ": "0x00553b90",
     "?GetNext@?$BSSimpleList@UContNode@@@@QAEPAV1@XZ": "0x00726070",
     "?GetPlaybackFlags@TESSound@@SAII@Z": "0x005e39b0",
@@ -576789,7 +576788,10 @@
     "?FalloutAudioMedia_MediaAccessEnter@@YAXXZ": "0x00830470",
     "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ": "0x00830490",
     "?IsPaused@BSAudioSyncTimer@@QAE_NXZ": "0x00831e00",
-    "?IsSynchTimerPaused@BSAudio@@QAE_NXZ": "0x00831de0"
+    "?IsSynchTimerPaused@BSAudio@@QAE_NXZ": "0x00831de0",
+    "?g_011dcfd4@@3VSetting@@A": "0x011dcfd4",
+    "?Int@Setting@@QAEPAHXZ": "0x0043d4d0",
+    "?BSMAX_00647b70@@YAHHH@Z": "0x00647b70"
    }
   },
   {

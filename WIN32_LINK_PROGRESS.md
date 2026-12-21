@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E432
+## Win32 checkpoint: E433
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,097 | **12,082** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,090 | **12,089** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,044 | **450** |
-| Separate modular check, with the expanded provider set (rechecked E432) | 8,057 | 4,013 | **4,044** |
+| Separate modular check, with the expanded provider set (rechecked E433) | 8,057 | 4,013 | **4,044** |
 
-Compared with E431 (c843ddfe), the synchronization timer cleared three full-game names. No additions, startup changes or duplicate changes. The modular count is a separate check.
+Compared with E432 (3c6149e4), the music settings and worker synchronization limit cleared seven full-game names. No additions, startup changes or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,557 unresolved names, 17 duplicates and 137 startup names. Against the later integrated int280 build, the net reductions are 3,540, 14 and 164 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,564 unresolved names, 17 duplicates and 137 startup names. Against the later integrated int280 build, the net reductions are 3,547, 14 and 164 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E433: int433cs: 246/246 Win32 entries built. All 255 Bethesda module combinations retained identical unresolved sets and zero duplicate definitions. int433v: Gamebryo base 82 at 0/0; 90 and 93 libraries at 4,219 and 4,013 unresolved, unchanged sets, zero duplicates and 93 stable input hashes.
 
 E432: int432cs: 246/246 Win32 entries built, all 255 Bethesda combinations retained identical unresolved sets and no duplicates. int432v: 82 Gamebryo providers at 0/0; 90 and 93 libraries at 4,219 and 4,013 unresolved, unchanged sets and zero duplicates. 93 stable input hashes.
 
@@ -537,6 +539,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E433: Restored the main INI settings fMainMenuMusicVolume:Audio (011DD084, 0.6f) and iMusicSynchOverride:Audio (011DCFD4, 0). The catalog moves both synthetic registrations to BSMain: exactly those two lines disappeared from the generated initializer unit and each object, CRT initializer, destructor and registration pointer now has a single provider. 00830BDF adds 500 modulo 32 bits, then 00647B70 takes the signed maximum with 500; 00831823 still uses unsigned drift comparison. The worker and volume routines retain their instruction bytes, and all five redirected references preserve their mapped addresses. All 68,666 address/size pairs retained. Win32 settings passed /Od and /O2, including divergent main and preference overrides, defaults, shared identities and scoped saves. Audio/Main passed against rebuilt BSMain and BSCore, including threshold tests for negative, zero, positive and wrapping inputs. No media playback tested.
 - E432: The media worker reads BSAudio::GetSynchTime three times and BSAudio::IsSynchTimerPaused once (00831DE0 -> 00831E00). Moved pause/resume out of the generator into their compiled source files and removed stale local timer types. The worker, main loop, pause, resume and forwarding instructions stayed byte-identical; all eight singleton/timer calls match the PC sequence. The timer getter uses +8 bit 0 and the caller consumes AL; MSVC now lowers the Boolean conversion differently. All 68,666 mapped address/size pairs are unchanged. Audio instance and media state passed Win32 /Od and /O2 including null and repeated callbacks, post-callback flag changes, timer selection, pause short-circuiting, locking and cleanup. Audio/Main startup passed with rebuilt libraries. No live playback tested.
 - E431: The menu and media worker now share the raw pause byte 011DD312, main-menu music byte 011DCFA5 and active worker count 011DD370. All start zero and survive MediaClear; the existing media lock still brackets the counter updates. Eight PC music writes (11 calls with both start-menu variants) retain their exact arguments and all affected compiled caller instruction bytes are unchanged. Verified the two main-loop pause calls, two loading-menu unpauses and the save-load unpause. Shared declarations replace startup generator rewrites. All 68,666 mapped addresses and sizes are unchanged. Win32 test_media_state.py passed /Od and /O2 for repeated pause/unpause, both worker flags before the timer condition, raw 0x80 music and 0x31 radio bytes, nonzero worker count through reset, recursive locking, contention and cleanup. These checks do not start playback.
 - E430: Restored 00830470 and 00830490 with a single 24-byte Win32 critical section at 011DD3D8. The CRT constructs and destroys it at F9E0C0 / FD89D0. The resolved initializer matches the PC bytes; the destructor has one extra NOP. All 19 enter and 24 leave calls retain their compiled caller bytes and match PC ordering, including the second fade body, five early playback exits and four worker pairs. The command locks remain separate. All 68,666 mapped addresses and sizes are unchanged. Win32 media-state and form-ID tests passed /Od and /O2, including recursive acquisition, contention, reset, cleanup and dialogue round-trip. The x86 worker suite passed, including 64 media commands and idle shutdown. No in-game playback tested.
@@ -1697,6 +1700,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int430s/strict-x86 (87 rebuilt) | 114,108 | 580 | 1,045 | Strict -6/+0, startup -2/+0; duplicate set unchanged. LNK1120 remains. |
 | int431s/strict-x86 (90 rebuilt) | 114,100 | 580 | 1,044 | Strict -8/+0, startup -1/+0; duplicate set unchanged. LNK1120 remains. |
 | int432s/strict-x86 (223 rebuilt) | 114,097 | 580 | 1,044 | Strict -3/+0, startup and duplicate sets unchanged. LNK1120 remains. |
+| int433s/strict-x86 (93 rebuilt) | 114,090 | 580 | 1,044 | Strict -7/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1817,7 +1821,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify iMusicSynchOverride and fMainMenuMusicVolume registration and connect 00647B70, the signed maximum used for the worker's drift threshold. Keep all source settings and generated registration owners consistent.
+- Next: Trace 0082FEC0 volume conversion through 0082FFD0/0082FFF0 and 004DD130/004DD150 to the math runtime, preserving double evaluation and float rounding. Keep 008300C0 file checks and command ordering separate.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.
