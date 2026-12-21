@@ -8062,7 +8062,6 @@ extern GlobalObject_0044f440 g_011dd094;
 extern GlobalObject_0044f440 g_011dd0ac;
 extern GlobalObject_00a2e180 g_011dd0cc;
 extern GlobalObject_0096a2d0 g_011dd3c4;
-extern GlobalObject_0044fae0 g_011dd3d8;
 extern GlobalObject_00a2e180 g_011dd404;
 extern GlobalObject_0044f440 g_011dd580;
 extern GlobalObject_0044f440 g_011dd5a4;

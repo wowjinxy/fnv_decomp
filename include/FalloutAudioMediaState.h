@@ -38,4 +38,6 @@ extern unsigned int DAT_011dd364;
 extern int DAT_011dd368;
 extern int DAT_011dd36c; // next channel, owned by the media thread service
 
+void __cdecl FalloutAudioMedia_MediaAccessEnter();
+void __cdecl FalloutAudioMedia_MediaAccessLeave();
 void __cdecl FalloutAudioMedia_MediaClear();

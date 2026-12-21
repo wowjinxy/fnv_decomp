@@ -83767,7 +83767,7 @@
     },
     {
      "address": "0x00830490",
-     "symbol": "?FalloutAudioMedia_MediaAccessLeave@fnv_00830490@@YAXXZ",
+     "symbol": "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ",
      "size": 15
     },
     {
@@ -83923,14 +83923,12 @@
     "?FUN_00ec5fce@@YGXPAXIIP8FUN_0082f950_shell@@AEXXZ@Z": "0x00ec5fce",
     "?FUN_00ecbc80@@YANN@Z": "0x00ecbc80",
     "?Float@SettingT_GameSettingCollection_@@QAEPATSETTING_VALUE@@XZ": "0x00403e20",
-    "?GetCurrentThreadId@@YAKXZ": "0x00830470",
     "?GetMasterVolume@BSAudio@@QAEMXZ": "0x00ad79f0",
     "?GetMediaLocationController@PlayerMedia@@QAEPAUMediaLocationController@@XZ": "0x009698a0",
     "?GetMusicVolume@BSAudio@@QAEMXZ": "0x00ad7ae0",
     "?GetRandomEntry@BGSMusicType@@QAEPBDXZ": "0x00591a40",
     "?Initialize@BSThread@@QAEXHPBD_N@Z": "0x00aa6430",
     "?PlayMedia@FalloutAudioMedia@@SAXW4MEDIATYPE@@PBDI_N2MI@Z": "0x008300c0",
-    "?QueryPerformanceCounter@ActorTaskManager@@QAEXH@Z": "0x004538a0",
     "?Reset@MediaSet@@QAEXXZ": "0x00595cb0",
     "?FalloutAudioMedia_ThreadProc@@YAXPAX@Z": "0x00830b30",
     "?SetThreadPriority@BSThread@@QAEXH@Z": "0x00aa6560",
@@ -83939,15 +83937,12 @@
     "?Update@MediaSet@@QAE_NI_NPAUMediaLocationController@@@Z": "0x00597990",
     "?UpdateCombatMusic@WorldSpace@@QAE_NXZ": "0x00992d90",
     "?FalloutAudioMedia_MediaClear@@YAXXZ": "0x0082fa30",
-    "?WaitForTasksDuringRendering@ActorTaskManager@@QAEXXZ": "0x004538c0",
     "?WaitForThread@FAMThread@fnv_anon_falloutaudiomedia@@QAEXXZ": "0x0082f790",
     "?Write@BSFile@@QAE_NXZ": "0x00affc60",
     "?_FNV_Warning@fnv_008300c0@@YAXPBDZZ": "0x005b5e40",
     "?g_011c5aa8_arg1@@3MB": "0x010141cc",
     "?g_011dd084@@3VSettingT_GameSettingCollection_@@A": "0x011dd084",
     "?g_011dd3c4@fnv_008300c0@@3UGlobalObject_0096a2d0@1@A": "0x011dd3c4",
-    "?g_011dd3d8@@3VActorTaskManager@@A": "0x011dd3d8",
-    "?g_011dd3d8@fnv_00830490@@3VActorTaskManager@@A": "0x011dd3d8",
     "?g_d100@@3NA": "0x01017a40",
     "?g_thePlayer@@3PAVPlayerMedia@@A": "0x011dea3c",
     "@__security_check_cookie@4": "0x00ec408c",
@@ -83965,7 +83960,12 @@
     "?GetSynchTime@BSAudio@@QAEIXZ": "0x0063d040",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
     "?DAT_011dcfa5@@3EA": "0x011dcfa5",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?g_011dd3d8@@3VFalloutMediaLock@@A": "0x011dd3d8",
+    "?Enter@FalloutMediaLock@@QAEXH@Z": "0x004538a0",
+    "?Leave@FalloutMediaLock@@QAEXXZ": "0x004538c0",
+    "__imp__EnterCriticalSection@4": "0x00fdf05c",
+    "__imp__LeaveCriticalSection@4": "0x00fdf100"
    }
   },
   {
@@ -440706,7 +440706,6 @@
     "?g_011dd0ac_arg1@@3MB": "0x1017718",
     "?g_011dd0cc@@3VGlobalObject_00a2e180@@A": "0x11dd0cc",
     "?g_011dd3c4@@3VGlobalObject_0096a2d0@@A": "0x11dd3c4",
-    "?g_011dd3d8@@3VGlobalObject_0044fae0@@A": "0x11dd3d8",
     "?g_011dd404@@3VGlobalObject_00a2e180@@A": "0x11dd404",
     "?g_011dd580@@3VGlobalObject_0044f440@@A": "0x11dd580",
     "?g_011dd580_arg0@@3QBDB": "0x107cf9c",
@@ -441728,7 +441727,12 @@
     "??__FDAT_011dd5bc@@YAXXZ": "0x00fd8a40",
     "?DAT_011dd638@@3VBSSoundHandle@@A": "0x011dd638",
     "??__EDAT_011dd638@@YAXXZ": "0x00f9e4a0",
-    "??__FDAT_011dd638@@YAXXZ": "0x00fd8a50"
+    "??__FDAT_011dd638@@YAXXZ": "0x00fd8a50",
+    "?g_011dd3d8@@3VFalloutMediaLock@@A": "0x011dd3d8",
+    "??0FalloutMediaLock@@QAE@XZ": "0x0044fae0",
+    "??1FalloutMediaLock@@QAE@XZ": "0x0044fb00",
+    "__imp__InitializeCriticalSection@4": "0x00fdf054",
+    "__imp__DeleteCriticalSection@4": "0x00fdf058"
    }
   },
   {
@@ -576514,14 +576518,12 @@
     "?AddHead@G2@@QAEXPAPAUWeatherEntry@@@Z": "0x005ae3d0",
     "?AdvanceParticleTimes@EffectTime@@QAEXM@Z": "0x00ba6cf0",
     "?AudGetTimer@@YAPAUAudTimer@@XZ": "0x00453a70",
-    "?AudLock@@YAXXZ": "0x00830470",
     "?AudMin@@YAIII@Z": "0x00647b70",
     "?AudPrint@@YAXPBDZZ": "0x005b5e40",
     "?CopyStringToBuffer@TaskQueueInterface@@SAXPADIPBD@Z": "0x00406d30",
     "?AudStrStr@@YAHPADPBD@Z": "0x004812f0",
     "?AudTargetVolume@@YAMHM@Z": "0x0082fec0",
     "?AudToDecibel@@YAMM@Z": "0x0082ffd0",
-    "?AudUnlock@@YAXXZ": "0x00830490",
     "?CallAndReturnThis@FUN_009f9d10_cls@@QAEHH@Z": "0x009f9d30",
     "?Cleanup@FUN_00825b60@@QAEXXZ": "0x00825c20",
     "?CopyAndSleep@FUN_0082f6c0@@QAEXPAX@Z": "0x0082f760",
@@ -576789,7 +576791,9 @@
     "?GetFormType@TESForm@@QBE?AW4ENUM_FORM_ID@@XZ": "0x00401170",
     "?GetObjectReference@TESObjectREFR@@QAEPAVTESBoundObject@@XZ": "0x007af430",
     "?IsEmpty@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
-    "?Release@BSSoundHandle@@QAE_NXZ": "0x00ad8d10"
+    "?Release@BSSoundHandle@@QAE_NXZ": "0x00ad8d10",
+    "?FalloutAudioMedia_MediaAccessEnter@@YAXXZ": "0x00830470",
+    "?FalloutAudioMedia_MediaAccessLeave@@YAXXZ": "0x00830490"
    }
   },
   {

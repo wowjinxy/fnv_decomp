@@ -1,30 +1,52 @@
 // Compiled with production storage, copy, reset, per-channel teardown and queries.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
+#include <thread>
 #include "FalloutAudioMedia.h"
 #include "FalloutAudioMediaState.h"
+#include "FalloutMediaLock.h"
 #include "fnv_native_task_interface.h"
+#include "media_lock.inl"
 
-// In the media unit this name denotes PC 00830470 (enter), not the Windows API.
+// Observe the calls made by the extracted queries and worker, forwarding each
+// to the unmodified production functions and the same global critical section.
 enum class Access { Idle, ExpectEnter, Held, Released };
-static Access access = Access::Idle;
+static thread_local Access access = Access::Idle;
 
-unsigned long GetCurrentThreadId()
+static void ObserveEnter()
 {
     assert(access == Access::ExpectEnter);
+    FalloutAudioMedia_MediaAccessEnter();
     access = Access::Held;
-    return 0;
 }
 
-void FalloutAudioMedia_MediaAccessLeave()
+static void ObserveLeave()
 {
     assert(access == Access::Held);
+    FalloutAudioMedia_MediaAccessLeave();
     access = Access::Released;
 }
 
+#define FalloutAudioMedia_MediaAccessEnter ObserveEnter
+#define FalloutAudioMedia_MediaAccessLeave ObserveLeave
 #include "media_state.inl"
+
+// The production thread only clears its slot if the command is still current.
+static int DAT_011dd370; // Number of running workers on entry to the finish block.
+static void Finish(int channel, int id2)
+{
+    assert(access == Access::Idle);
+    access = Access::ExpectEnter;
+#include "worker_finish.inl"
+    assert(access == Access::Released);
+    access = Access::Idle;
+}
+#undef FalloutAudioMedia_MediaAccessLeave
+#undef FalloutAudioMedia_MediaAccessEnter
 
 template<class Function, class... Args>
 static auto Query(Function fn, Args... args)
@@ -35,12 +57,6 @@ static auto Query(Function fn, Args... args)
     assert(access == Access::Released);
     access = Access::Idle;
     return result;
-}
-
-// The production thread only clears its slot if the command is still current.
-static void Finish(int channel, int id2)
-{
-#include "worker_finish.inl"
 }
 
 struct Channel
@@ -142,6 +158,46 @@ static void CheckPlayback(const Channel& first, const Channel& second)
     FalloutAudioMedia_MediaClear();
 }
 
+static void CheckContendedFinish(const Channel& first, const Channel& second)
+{
+    HANDLE blocked = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    HANDLE retry = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    assert(blocked && retry);
+    constexpr DWORD timeout = 2500;
+    FalloutAudioMedia_MediaAccessEnter();
+    FalloutAudioMedia_MediaAccessEnter();
+    first.Seed(5);
+    second.Seed(7);
+    DAT_011dd370 = 1;
+    assert(Query(FalloutAudioMedia::IsRadioPlaying) == 1);
+
+    std::thread worker([&] {
+        // Probe each level explicitly; a slow thread is not evidence of blocking.
+        assert(!TryEnterCriticalSection(&g_011dd3d8.section));
+        assert(SetEvent(blocked));
+        assert(WaitForSingleObject(retry, timeout) == WAIT_OBJECT_0);
+        assert(!TryEnterCriticalSection(&g_011dd3d8.section));
+        assert(SetEvent(blocked));
+        Finish(1, 7);
+    });
+    assert(WaitForSingleObject(blocked, timeout) == WAIT_OBJECT_0);
+    FalloutAudioMedia_MediaAccessLeave();
+    assert(SetEvent(retry));
+    assert(WaitForSingleObject(blocked, timeout) == WAIT_OBJECT_0);
+    second.Check(7);
+    assert(DAT_011dd370 == 1);
+    FalloutAudioMedia_MediaAccessLeave();
+    assert(WaitForSingleObject(worker.native_handle(), timeout) == WAIT_OBJECT_0);
+    worker.join();
+    CloseHandle(blocked);
+    CloseHandle(retry);
+    assert(DAT_011dd370 == 0);
+    first.Check(5);
+    second.Check(0);
+    assert(Query(FalloutAudioMedia::IsRadioPlaying) == 0);
+    FalloutAudioMedia_MediaClear();
+}
+
 int main()
 {
     const Channel first{&DAT_011dd0f0, &DAT_011dd300, &DAT_011dd304, &DAT_011dd308, &DAT_011dd30c,
@@ -154,11 +210,14 @@ int main()
     second.Check(0, true);
     assert(DAT_011dd36c == 0);
     CheckPlayback(first, second);
+    CheckContendedFinish(first, second);
     DAT_011dd36c = 1;
+    DAT_011dd370 = 4;
     first.Seed(5);
     second.Seed(7);
     Finish(0, 7);
     Finish(1, 5);
+    assert(DAT_011dd370 == 2);
     first.Check(5);
     second.Check(7);
     Finish(1, 7);
@@ -166,6 +225,7 @@ int main()
     second.Check(0);
     second.Seed(7);
     Finish(0, 5);
+    assert(DAT_011dd370 == 0);
     first.Check(0);
     second.Check(7);
     assert(DAT_011dd36c == 1);
@@ -177,5 +237,5 @@ int main()
         second.Check(0);
         assert(DAT_011dd36c == 0);
     }
-    std::puts("Win32 media: radio, fading, duration, lock order, full paths, stale commands and resets passed");
+    std::puts("Win32 media: radio, fading, duration, recursive lock, contention, worker cleanup and resets passed");
 }

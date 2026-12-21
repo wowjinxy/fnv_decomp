@@ -2928,8 +2928,6 @@ struct AudTimer
 };
 AudTimer* __cdecl AudGetTimer();
 unsigned int __cdecl AudMin(unsigned int a, unsigned int b);
-void __cdecl AudLock();
-void __cdecl AudUnlock();
 void __cdecl AudPrint(const char* fmt, ...);
 int __cdecl AudStrStr(char* s, const char* sub);
 float __cdecl AudTargetVolume(int type, float value);
@@ -3002,7 +3000,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
     fadeEnd2 = 0;
 
     syncLimitTmp = AudMin(500, *DAT_011dcfd4.Get() + 500);
-    AudLock();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd370 = DAT_011dd370 + 1;
     if ((channel == 0 && (id2 != DAT_011dd334 || (DAT_011dd310 & 1))) ||
         (channel == 1 && (id2 != DAT_011dd368 || (DAT_011dd311 & 1))))
@@ -3042,7 +3040,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         fadeEnd2 = DAT_011dd360;
         TaskQueueInterface::CopyStringToBuffer(path8, sizeof path8, DAT_011dd1f8);
     }
-    AudUnlock();
+    FalloutAudioMedia_MediaAccessLeave();
 
     graphS = 0;
     builder3 = 0;
@@ -3124,7 +3122,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         long p22;
         long codeC;
         WaitForSingleObject(DAT_011dd3b0, 100);
-        AudLock();
+        FalloutAudioMedia_MediaAccessEnter();
         now = AudGetTimer()->GetTime();
         if (graphS != 0 && seeking != 0)
         {
@@ -3174,7 +3172,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
             fadeTimeNow = DAT_011dd35c;
             fadeEnd2 = DAT_011dd360;
         }
-        AudUnlock();
+        FalloutAudioMedia_MediaAccessLeave();
 
         target = (flags & 8) ? 0.0f : AudTargetVolume(curveType, targetParam3);
         if ((flags & 0x10) && now < fadeEnd2)
@@ -3318,16 +3316,16 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         {
             ok4 = false;
         }
-        AudLock();
+        FalloutAudioMedia_MediaAccessEnter();
         if ((channel == 0 && (id2 != DAT_011dd334 || (DAT_011dd310 & 1))) ||
             (channel == 1 && (id2 != DAT_011dd368 || (DAT_011dd311 & 1))))
         {
             ok4 = false;
         }
-        AudUnlock();
+        FalloutAudioMedia_MediaAccessLeave();
     }
 
-    AudLock();
+    FalloutAudioMedia_MediaAccessEnter();
     if (channel == 0 && id2 == DAT_011dd334)
     {
         DAT_011dd300 = 0.0f;
@@ -3365,7 +3363,7 @@ int __cdecl FalloutAudioMedia_ThreadProc(int* input)
         DAT_011dd368 = 0;
     }
     DAT_011dd370 = DAT_011dd370 - 1;
-    AudUnlock();
+    FalloutAudioMedia_MediaAccessLeave();
 
     if (events != 0)
     {

@@ -1,7 +1,6 @@
 #include "../../../include/FnvFloatConstants.h"
 // fallout/audio/falloutaudiomedia.cpp: FalloutAudioMedia, FAMThread (30 functions)
 
-#include "../../../include/ActorTaskManager.h"
 #include "../../../include/BGSMusicType.h"
 #include "../../../include/StartMenu.h"
 #include "falloutaudiomedia_decls.h"
@@ -12,6 +11,7 @@
 #include "../../../include/MediaSet.h"
 #include "../../../include/SETTING_VALUE.h"
 #include "fnv_native_task_interface.h"
+#include "../../../include/FalloutMediaLock.h"
 
 // Shared, zero-initialized PC media storage. 0082FA30 writes the two
 // "NONE" markers on reset; neither path starts with that value at load.
@@ -51,7 +51,7 @@ int DAT_011dd368;
 // pdb: FalloutAudioMedia::MediaClose | FalloutAudioMedia.obj | retail, call graph (shared callers), medium
 void FalloutAudioMedia::BeginMediaUpdate()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     ::FalloutAudioMedia_MediaClear();
     FalloutAudioMedia_MediaAccessLeave();
 }
@@ -60,7 +60,7 @@ void FalloutAudioMedia::BeginMediaUpdate()
 // pdb: FalloutAudioMedia::MediaPlay | FalloutAudioMedia.obj | retail, call graph, high
 void FalloutAudioMedia::EndMediaUpdate()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd310 &= ~2;
     DAT_011dd311 &= ~2;
     FalloutAudioMedia_MediaAccessLeave();
@@ -80,7 +80,7 @@ void FalloutAudioMedia::PlayMedia(BGSMusicType* musicType)
 // pdb locals: ticks
 void FalloutAudioMedia::FadeOutMedia(int aiFadeTime, MEDIATYPE aeType)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     unsigned int currentTime = BSAudio::QInstance()->GetSynchTime();
     if (DAT_011dd314 == aeType || aeType == 0)
     {
@@ -143,7 +143,7 @@ unsigned char FalloutAudioMedia::IsRadioPlaying()
         unsigned char result;
     } state;
 
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     if (!((DAT_011dd334 != 0 && DAT_011dd314 == 7) || (DAT_011dd368 != 0 && DAT_011dd348 == 7) || DAT_011dd313 != 0))
         state.isRadio = 0;
     else
@@ -284,14 +284,12 @@ float BGSMusicType::GetAttenuation()
                : fAttenuation;
 }
 
-extern ActorTaskManager g_011dd3d8;
-
 // @fnv 0x00830470
 // src: XBOX_PDB 0x00830470
 // pdb: FalloutAudioMedia::MediaAccessEnter | DebugTextMedia.obj | debug, upstream name already matches, high
-void FalloutAudioMedia_MediaAccessEnter()
+void __cdecl FalloutAudioMedia_MediaAccessEnter()
 {
-    g_011dd3d8.QueryPerformanceCounter(0);
+    g_011dd3d8.Enter(0);
 }
 
 extern char DAT_011dd312;
@@ -301,7 +299,7 @@ extern char DAT_011dd312;
 // pdb: FalloutAudioMedia::MediaMenuUnPause | FalloutAudioMedia.obj | retail, upstream name already matches, high
 void FalloutAudioMedia_MediaMenuUnPause()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd312 = 0;
     FalloutAudioMedia_MediaAccessLeave();
 }
@@ -312,7 +310,7 @@ void FalloutAudioMedia_MediaMenuUnPause()
 // pdb locals: ticks
 void __cdecl StartFade(int aiFadeTime, int aeType)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     unsigned int ticks =
         BSAudio::QInstance()->GetSynchTime();
     if ((DAT_011dd314 == aeType || aeType == 0) && !(DAT_011dd310 & 8))
@@ -341,7 +339,7 @@ void __cdecl StartFade(int aiFadeTime, int aeType)
 // pdb locals: ret
 bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long aeType, bool abIncludeFading)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     bool ret = false;
     if (abIncludeFading)
     {
@@ -379,7 +377,7 @@ bool __cdecl FalloutAudioMedia_MediaIsPlaying(unsigned long aeType, bool abInclu
 // pdb locals: ret
 int __cdecl FalloutAudioMedia_MediaGetSubDuration(int aeType)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     int result = 0;
     if (aeType == 0)
     {
@@ -405,7 +403,7 @@ namespace fnv_00830a20 {
 // pdb locals: ret
 unsigned long __cdecl FalloutAudioMedia_MediaGetPosition(unsigned long aeType)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     unsigned long result = 0;
     if (aeType == 0)
     {
@@ -431,17 +429,13 @@ unsigned long __cdecl FalloutAudioMedia_MediaGetPosition(unsigned long aeType)
 }
 }  // namespace fnv_00830a20
 
-namespace fnv_00830490 {
-extern ActorTaskManager g_011dd3d8;
-
 // @fnv 0x00830490
 // src: XBOX_PDB 0x00830490
 // pdb: FalloutAudioMedia::MediaAccessLeave | DebugTextMedia.obj | debug, upstream name already matches, high
 void __cdecl FalloutAudioMedia_MediaAccessLeave()
 {
-    g_011dd3d8.WaitForTasksDuringRendering();
+    g_011dd3d8.Leave();
 }
-}  // namespace fnv_00830490
 
 float __cdecl ComputeAttenuatedVolume(int, float);
 
@@ -450,7 +444,7 @@ float __cdecl ComputeAttenuatedVolume(int, float);
 // pdb: FalloutAudioMedia::MediaStop | FalloutAudioMedia.obj | debug, upstream name already matches, high
 void FalloutAudioMedia_MediaStop()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     if (DAT_011dd36c == 0)
     {
         DAT_011dd311 |= 2;
@@ -479,7 +473,7 @@ void FalloutAudioMedia_MediaStop()
 // pdb: FalloutAudioMedia::MediaPause | FalloutAudioMedia.obj | retail, upstream name already matches, high
 void FalloutAudioMedia_MediaPause()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd310 |= 4;
     DAT_011dd311 |= 4;
     FalloutAudioMedia_MediaAccessLeave();
@@ -489,7 +483,7 @@ void FalloutAudioMedia_MediaPause()
 // pdb: FalloutAudioMedia::MediaUnPause | FalloutAudioMedia.obj | retail, object-file run extension, high
 void ResetThreadFlags()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd310 &= -5;
     DAT_011dd311 &= -5;
     FalloutAudioMedia_MediaAccessLeave();
@@ -502,7 +496,7 @@ extern char DAT_011dd312;
 // pdb: FalloutAudioMedia::MediaMenuPause | FalloutAudioMedia.obj | debug, upstream name already matches, high
 void __cdecl FalloutAudioMedia_MediaMenuPause()
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd312 = 1;
     FalloutAudioMedia_MediaAccessLeave();
 }
@@ -515,7 +509,7 @@ void __cdecl FalloutAudioMedia_MediaMenuPause()
 // pdb locals: ret
 unsigned int FalloutAudioMedia_MediaGetDuration(unsigned long aeType)
 {
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
     unsigned int ret = 0;
     if (!aeType)
     {
@@ -900,7 +894,7 @@ void __cdecl PlayAudioMedia(int aeMediaType, char const* apFileName, unsigned in
 {
     char const* pRealFilename;
 
-    GetCurrentThreadId();
+    FalloutAudioMedia_MediaAccessEnter();
 
     if (aeMediaType == 9)
     {

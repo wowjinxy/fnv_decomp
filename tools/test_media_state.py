@@ -12,8 +12,13 @@ from test_pass_pool import native, section
 def run():
     media = 'src/fallout/audio/falloutaudiomedia.cpp'
     worker = native('src/staging/blk_00820000_od.cpp')
-    start = worker.index('    if (channel == 0 && id2 == DAT_011dd334)')
-    end = worker.index('    DAT_011dd370 = DAT_011dd370 - 1;', start)
+    start = worker.index('    FalloutAudioMedia_MediaAccessEnter();\n    if (channel == 0 && id2 == DAT_011dd334)')
+    end = worker.index('    if (events != 0)', start)
+    lock = [
+        section('src/generated/global_object_initializers.cpp', 'FalloutMediaLock g_011dd3d8;', end=';'),
+        section(media, 'void __cdecl FalloutAudioMedia_MediaAccessEnter()'),
+        section(media, 'void __cdecl FalloutAudioMedia_MediaAccessLeave()'),
+    ]
     bodies = [
         section(media, 'char DAT_011dd0f0[260];', 'int DAT_011dd368;', end=';'),
         section('tools/x64/fnv_native_media_threads.cpp', 'int DAT_011dd36c = 0;', end=';'),
@@ -28,6 +33,7 @@ def run():
     support = ROOT / 'tools/x64'
     with TemporaryDirectory(prefix='fnv-media-') as temp:
         out = Path(temp)
+        (out / 'media_lock.inl').write_text('\n'.join(lock), encoding='latin1')
         (out / 'media_state.inl').write_text('\n'.join(bodies), encoding='latin1')
         (out / 'worker_finish.inl').write_text(worker[start:end], encoding='latin1')
         for optimization in ('/Od', '/O2'):

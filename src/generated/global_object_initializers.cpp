@@ -23,6 +23,7 @@ static_assert(sizeof(void*) != 4 || offsetof(BSSoundHandle, eState) == 8, "Win32
 #include "original_global_object_initializers.h"
 #include "VATS.h"
 #include "../../include/INIPrefSettingCollection.h"
+#include "../../include/FalloutMediaLock.h"
 
 // @fnv 0x00f35420
 GlobalObject_00a2e180 g_011c32f0;
@@ -11089,7 +11090,7 @@ GlobalObject_00a2e180 g_011dd404;
 GlobalObject_0096a2d0 g_011dd3c4;
 // @fnv 0x00f9e0c0
 // @fnv 0x00fd89d0
-GlobalObject_0044fae0 g_011dd3d8;
+FalloutMediaLock g_011dd3d8;
 // @fnv 0x00f9e350
 GlobalObject_00a2e180 g_011dd620;
 // @fnv 0x00f9e360
