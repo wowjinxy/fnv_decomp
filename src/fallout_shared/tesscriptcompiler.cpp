@@ -1,5 +1,5 @@
 #include "../../include/BSStringT.h"
-// fallout_shared/tesscriptcompiler.cpp: ScriptCompiler, TESForm, S7f, S5a and more (36 functions)
+// fallout_shared/tesscriptcompiler.cpp: ScriptCompiler, TESForm, S7f and more (36 functions)
 
 #include "tesscriptcompiler_packet_decls.h"
 #include "../../include/TESForm.h"
@@ -33,7 +33,7 @@ ScriptFunctionInfo* GetFunctionByOpcode(SCRIPT_OUTPUT output)
     if (output >= 0x100 && output < 0x1cd)
         result = &DAT_0118e8e0[output - 0x100];
     else if (output >= 0x1000 && output < 0x1280)
-        result = (ScriptFunctionInfo*)&g_scriptCommands[output - 0x1000];
+        result = &g_scriptCommands[output - 0x1000];
     return result;
 }
 
@@ -111,27 +111,19 @@ int IsIntegerString(const char* pcString)
     return 0;
 }
 
-// Exe 0x005aea50: unit-local Interface view; declarations and layout are preserved.
-struct TesscriptcompilerInterfaceView
-{
-    static void __cdecl PrintDebugMessage(const char*);
-};
-extern int DAT_011908f0;
-extern int DAT_01196d18;
-struct S5a
-{
-    S5a* ScriptCompiler_ctor();
-};
+static_assert(sizeof(void*) != 4 || sizeof(ScriptFunctionInfo) == 0x28);
+static_assert(sizeof(void*) != 4 || offsetof(ScriptFunctionInfo, m_eOutputType) == 8);
+static_assert(sizeof(void*) != 4 || sizeof(ScriptCompiler) == 1);
+void __cdecl ProgramFlow(const char* format, ...);
+
 // @fnv 0x005aea50
-// src: XBOX_RETAIL_PDB 0x005aea50
-// pdb: ScriptCompiler::ScriptCompiler | TESScriptCompiler.obj | retail, string-set bridge, high
-S5a* S5a::ScriptCompiler_ctor()
+// The last entries are sentinel opcodes, excluded from GetFunctionByOpcode.
+ScriptCompiler::ScriptCompiler()
 {
-    if (DAT_01196d18 != 0x1280)
-        TesscriptcompilerInterfaceView::PrintDebugMessage("The script function list doesn't have all the names filled in.\r\n");
-    if (DAT_011908f0 != 0x1cd)
-        TesscriptcompilerInterfaceView::PrintDebugMessage("The script console-command list doesn't have all the names filled in.\r\n");
-    return this;
+    if (g_scriptCommands[640].m_eOutputType != 0x1280)
+        ProgramFlow("The script function list doesn't have all the names filled in.\r\n");
+    if (DAT_0118e8e0[205].m_eOutputType != 0x1cd)
+        ProgramFlow("The script console-command list doesn't have all the names filled in.\r\n");
 }
 
 extern "C" void* __cdecl memset(void*, int, unsigned int);
@@ -655,21 +647,21 @@ bool __cdecl ScriptCompiler_GetFunction(ScriptWordView* apWord)
     }
     for (index = 0; index < 640; ++index)
     {
-        if (BSstricmp(apWord->text, reinterpret_cast<ScriptCommandView*>(g_scriptCommands)[index].longName) == 0 ||
-            BSstricmp(apWord->text, reinterpret_cast<ScriptCommandView*>(g_scriptCommands)[index].shortName) == 0)
+        if (BSstricmp(apWord->text, g_scriptCommands[index].pFunctionName) == 0 ||
+            BSstricmp(apWord->text, g_scriptCommands[index].m_pShortName) == 0)
         {
             apWord->variableType = 'X';
-            apWord->functionCode = reinterpret_cast<ScriptCommandView*>(g_scriptCommands)[index].opcode;
+            apWord->functionCode = g_scriptCommands[index].m_eOutputType;
             return true;
         }
     }
     for (index = 0; index < 205; ++index)
     {
-        if (BSstricmp(apWord->text, reinterpret_cast<ScriptCommandView*>(DAT_0118e8e0)[index].longName) == 0 ||
-            BSstricmp(apWord->text, reinterpret_cast<ScriptCommandView*>(DAT_0118e8e0)[index].shortName) == 0)
+        if (BSstricmp(apWord->text, DAT_0118e8e0[index].pFunctionName) == 0 ||
+            BSstricmp(apWord->text, DAT_0118e8e0[index].m_pShortName) == 0)
         {
             apWord->variableType = 'X';
-            apWord->functionCode = reinterpret_cast<ScriptCommandView*>(DAT_0118e8e0)[index].opcode;
+            apWord->functionCode = DAT_0118e8e0[index].m_eOutputType;
             return true;
         }
     }

@@ -124,6 +124,7 @@ public:
 #include "../../../include/InventoryMenu.h"
 #undef GetClass
 #include "../../../include/InventoryStackRecord.h"
+#include "../../../include/ConsoleManager.h"
 #include "../../../include/ListBoxBase.h"
 #define GetClass GetSignedClass
 #include "../../../include/MapMenu.h"
@@ -281,13 +282,6 @@ class SystemColorManager
   public:
     class SystemColor;
     SystemColor* Find(int);
-};
-
-class ConsoleManager
-{
-  public:
-    static ConsoleManager* Instance(bool);
-    bool IsConsoleActive();
 };
 
 // @fnv 0x00714f70
@@ -1671,11 +1665,12 @@ TESImageSpaceModifier* FUN_00718ab0_shell::InterfaceManager_GetCurrentImagespace
 
 
 // @fnv 0x00718d90
-// src: XBOX_PDB 0x00718d90
-InventoryStackRecord* __fastcall NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char(InventoryStackRecord* pThis)
+NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___::NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___()
 {
-    pThis->InventoryStackRecord::InventoryStackRecord();
-    return pThis;
+    // 0076B630 initializes the three words of this list, not an inventory record.
+    m_kItemCount.m_uiCount = 0;
+    m_pkHead = nullptr;
+    m_pkTail = nullptr;
 }
 
 // Packs red, green, blue and alpha bytes into a single 32-bit RGBA value with red in the high byte.
@@ -6241,27 +6236,6 @@ void* FUN_0070a100_Class::FUN_0070a100(unsigned int flags)
     return this;
 }
 
-namespace fnv_0070ad00 {
-extern "C" void __cdecl _Deallocate(void*);
-
-struct FUN_0070ad00_Class
-{
-    void __thiscall FUN_0071b040();
-    void* __thiscall FUN_0070ad00(unsigned int flags);
-};
-
-// Calls FUN_0071b040, then frees this with _Deallocate when flags has bit 0 set, and returns this.
-// @fnv 0x0070ad00
-// pdb: MenuConsole::`scalar deleting destructor' | InterfaceManager.obj | debug, object-file run extension, low
-void* __thiscall FUN_0070ad00_Class::FUN_0070ad00(unsigned int flags)
-{
-    FUN_0071b040();
-    if (flags & 1)
-        _Deallocate(this);
-    return this;
-}
-}  // namespace fnv_0070ad00
-
 namespace fnv_0070ad80 {
 extern "C" void __cdecl _Deallocate(void*);
 
@@ -6726,28 +6700,13 @@ void InterfaceManager_Destroy()
 }
 }  // namespace fnv_0070a0b0
 
-struct FUN_0070acb0_s
-{
-    void* FUN_0070ad00(int);
-};
-extern ConsoleManager* DAT_MenuConsole_pInstance;
 // @fnv 0x0070acb0
-// pdb: MenuConsole::Release | InterfaceManager.obj | debug, object-file run extension, low
+// 0070AD00 is the compiler-generated scalar deleting destructor for this delete.
 void DestroyMenuConsoleSingleton()
 {
-    ConsoleManager* a;
-    FUN_0070acb0_s* p;
-    void* r;
-    if (DAT_MenuConsole_pInstance)
-    {
-        a = DAT_MenuConsole_pInstance;
-        p = reinterpret_cast<FUN_0070acb0_s*>(a);
-        if (p)
-            r = p->FUN_0070ad00(1);
-        else
-            r = 0;
-    }
-    DAT_MenuConsole_pInstance = 0;
+    if (ConsoleManager::pInstance)
+        delete ConsoleManager::pInstance;
+    ConsoleManager::pInstance = nullptr;
 }
 
 

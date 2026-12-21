@@ -34,8 +34,17 @@ def run():
         out = Path(folder)
         env.update(TEMP=folder, TMP=folder)
         prepare_headers(out, runtime, smoke.name)
-        cleanup = section('src/fallout/interface/menuconsole.cpp', 'template <> void ConsoleStringList::RemoveAll()')
-        (out / 'console_strings.inl').write_text(string_methods() + '\n' + cleanup, encoding='latin1')
+        menu = 'src/fallout/interface/menuconsole.cpp'
+        definitions = [
+            string_methods(),
+            section(menu, 'template <> void ConsoleStringList::RemoveAll()'),
+            section('src/fallout/interface/interfacemanager.cpp',
+                    'NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___::'),
+            section('src/fallout_shared/animation.cpp',
+                    'NiTList_BSStringT_char___::NiTList_BSStringT_char___()', end=';'),
+            section(menu, 'NiTList_BSStringT_char___::~NiTList_BSStringT_char___()', end=';'),
+        ]
+        (out / 'console_strings.inl').write_text('\n'.join(definitions), encoding='latin1')
         for opt in ('/Od', '/O2'):
             image = out / ('console_lines_' + opt[1:] + '.exe')
             subprocess.run([

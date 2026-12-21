@@ -642,56 +642,21 @@ void* __cdecl memset(void*, int, unsigned int);
 extern SettingT_GameSettingCollection_ g_011d8d44;
 extern SettingT_GameSettingCollection_ g_011d8d08;
 
-class GlobalObject_0048f200
-{
-  public:
-    char pad[12];
-    GlobalObject_0048f200();
-    ~GlobalObject_0048f200();
-};
-
-struct GlobalObject_0048f200_d0071b020 : GlobalObject_0048f200
-{
-    ~GlobalObject_0048f200_d0071b020();
-};
-struct FUN_0071af10
-{
-    int f00;
-    GlobalObject_0048f200_d0071b020 f04;
-    GlobalObject_0048f200_d0071b020 f10;
-    int f1c;
-    int f20;
-    int f24;
-    int f28;
-    int f2c;
-    int f30;
-    int f34;
-    char f38;
-    char f39;
-    char f3a;
-    char f3b;
-    int f3c;
-    char pad40[0x7d0];
-    char f810[0x104];
-
-    FUN_0071af10();
-};
-
 // @fnv 0x0071af10
 // pdb: MenuConsole::MenuConsole | MenuConsole.obj | debug, call graph, medium
-FUN_0071af10::FUN_0071af10()
+ConsoleManager::ConsoleManager()
 {
-    f39 = 0;
-    f00 = 0;
-    f24 = 0;
-    f38 = 0;
-    f1c = 0;
-    f2c = (int)FontManager::Instance()->GetFont(DAT_011d8d38.Int()->i - 1)->GetHeight() + 3;
-    f30 = g_011d8d44.Int()->i;
-    f34 = g_011d8d08.Int()->i;
-    f3a = 0;
-    f3c = 0;
-    memset(f810, 0, 0x104);
+    bIsActive = false;
+    m_pScriptCompiler = nullptr;
+    m_iOutputLineCount = 0;
+    cVisible = 0;
+    m_iCommandHistoryPosition = 0;
+    iConsoleLineSpacing = (int)FontManager::Instance()->GetFont(DAT_011d8d38.Int()->i - 1)->GetHeight() + 3;
+    m_iConsoleX = g_011d8d44.Int()->i;
+    m_iConsoleY = g_011d8d08.Int()->i;
+    m_bRecordingBatch = false;
+    m_iBatchCommandCount = 0;
+    memset(m_acOutputFilename, 0, sizeof(m_acOutputFilename));
 }
 
 struct FUN_0071d750_shell
@@ -720,18 +685,8 @@ template <> void ConsoleStringList::RemoveAll()
     m_pkTail = nullptr;
 }
 
-struct FUN_0071b020_shell
-{
-    void __thiscall FUN_0071dec0();
-    void __thiscall ClearConsoleOutput_();
-};
-
 // @fnv 0x0071b020
-// src: COMMUNITY 0x0071b020
-void __thiscall FUN_0071b020_shell::ClearConsoleOutput_()
-{
-    FUN_0071dec0();
-}
+NiTList_BSStringT_char___::~NiTList_BSStringT_char___() = default;
 
 void Interface_SetPickREFR(int);
 struct FUN_0071d770_shell : public ConsoleManager
@@ -826,41 +781,12 @@ void FUN_0071d620_shell::MenuConsole_SetVisible(char acState)
 }
 }  // namespace fnv_0071d620
 
-// Destructor: free the owned decal data; the two lists are destroyed afterwards.
-
-class B040DecalData
-{
-  public:
-    ~B040DecalData();
-    int unk00;
-};
-
-class B040List
-{
-  public:
-    ~B040List();
-    int unk00;
-    int unk04;
-    int unk08;
-};
-
-class FUN_0071b040
-{
-  public:
-    ~FUN_0071b040();
-
-    B040DecalData* m_pkDecalData;
-    B040List m_kFirst;
-    B040List m_kSecond;
-};
-
-// Destructor that deletes m_pkDecalData if it is non-null.
 // @fnv 0x0071b040
-// pdb: MenuConsole::~MenuConsole | MenuConsole.obj | retail, object-file run extension, low
-FUN_0071b040::~FUN_0071b040()
+// The command history and output list unwind in reverse order after the compiler.
+ConsoleManager::~ConsoleManager()
 {
-    if (m_pkDecalData)
-        delete m_pkDecalData;
+    if (m_pScriptCompiler)
+        delete m_pScriptCompiler;
 }
 
 struct ConsoleTextRenderer

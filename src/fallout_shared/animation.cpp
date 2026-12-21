@@ -635,15 +635,11 @@ int* __fastcall Animation_UpdateState_0048f1b0(int* pThis)
     return pThis;
 }
 
-void __fastcall NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char(void* pThis);
+#include "../../include/ConsoleManager.h"
 
 // @fnv 0x0048f200
-// src: GUESS 0x0048f200 (confidence: low)
-void* __fastcall Object_ProcessAndReturnValue_0048f200(void* pThis)
-{
-    NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char(pThis);
-    return pThis;
-}
+// The PC folded several list constructors. Only the console owns this specialization.
+NiTList_BSStringT_char___::NiTList_BSStringT_char___() = default;
 
 struct TESObjectREFR;
 struct SequenceListHead48

@@ -45,6 +45,7 @@ class NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___
     : public NiTListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___
 {
   public:
+    NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___();
     ~NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___();
 };
 #pragma pack(pop)
@@ -53,6 +54,8 @@ static_assert(sizeof(void*) != 4 || sizeof(NiTPointerListBase_DFALL_NiTListItem_
 class NiTList_BSStringT_char___ : public NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___
 {
   public:
+    NiTList_BSStringT_char___();
+    ~NiTList_BSStringT_char___();
     void AppendOutput(const BSStringT<char>& line);
     int LineCount() const;
 };
@@ -90,7 +93,9 @@ class ConsoleManager
     static ConsoleManager* Instance(bool bCreate);
 
   private:
+    friend void DestroyMenuConsoleSingleton();
     ConsoleManager();
+    ~ConsoleManager();
     void Init();
     static ConsoleManager* pInstance;
 };

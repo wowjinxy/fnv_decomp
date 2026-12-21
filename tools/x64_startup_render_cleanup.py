@@ -388,7 +388,7 @@ void InterfaceManager::Initialize(unsigned stage, bool initial)
 }
 
 ''')
-        return replace_region(source, 'namespace fnv_0070a0b0 {', 'struct FUN_0070acb0_s', '''// 0x0070a0b0
+        return replace_region(source, 'namespace fnv_0070a0b0 {', '// @fnv 0x0070acb0', '''// 0x0070a0b0
 void InterfaceManager::Free()
 {
     delete ::DAT_011d8a80;

@@ -4017,7 +4017,7 @@ extern "C" void __debugbreak();
 
 char ConsumeByteAtE4();
 void Interface_MessageMenuYesToAll();
-void ProgramFlow(const char* pcMessage);
+void __cdecl ProgramFlow(const char* format, ...);
 
 // Switches on ConsumeByteAtE4: for 1 or 3 warns and exits the process, for 2 calls FUN_00703fd0.
 // @fnv 0x0086a530
@@ -5487,6 +5487,12 @@ int Interface_CreateContainerMenu(TESObjectREFR* apContainer, int aeMode)
 // src: XBOX_PDB 0x0040fbe0
 // pdb: ProgramFlow | EffectSettingCollection.obj | debug, upstream name already matches, high
 // pdb params: apMessage, varArgs
+void __cdecl ProgramFlow(const char*, ...)
+{
+    // The Win32 retail implementation returns without examining the message.
+}
+
+// The no-argument calls share the same empty PC body.
 void __cdecl ProgramFlow()
 {}
 
