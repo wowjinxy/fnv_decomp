@@ -3221,6 +3221,7 @@ inline void NiFixedString::operator delete(void* data)
 }
 extern NiColorA DAT_011fa090;
 extern const float DAT_01016248 = 0.5f;
+extern const double DAT_01012070 = 1.0;
 struct GlobalShaderInit
 {
     void MTRenderingSystem_CreateThreads();

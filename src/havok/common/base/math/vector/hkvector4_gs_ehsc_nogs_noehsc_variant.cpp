@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/common/base/math/vector/hkvector4_gs_ehsc_nogs_noehsc_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS- /EHs-c- /Gy (unit src/havok/common/base/math/vector/hkvector4.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -10,7 +10,6 @@
 #include <math.h>
 
 extern "C" double fabs(double x);
-extern const double DAT_01012070;
 
 // hkVector4.h omits the finite/normalization methods at 0x00c7f4e0..0x00c7f5b0; spell out their ABI here.
 // This pointer aggregate keeps the hkBool return buffer on the stack while __fastcall passes hkVector4 in ECX.

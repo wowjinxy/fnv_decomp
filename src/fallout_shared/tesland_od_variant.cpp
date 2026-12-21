@@ -5488,7 +5488,6 @@ extern "C" void* __cdecl memset(void* dst, int val, unsigned int size);
 
 float __cdecl Max_00404010(float a, float b);
 float __cdecl Min_0040ebd0(float a, float b);
-extern double DAT_01012070;
 
 // @fnv 0x0053aeb0
 // src: COMMUNITY 0x0053aeb0

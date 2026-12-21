@@ -588,7 +588,6 @@ struct Obj_t
 };
 void __cdecl hkSweptTransformUtil_warpTo(const __m128& first, const __m128& second, Obj_t* obj);
 
-extern double DAT_01012070;
 
 struct __declspec(align(16)) hkQuaternionL
 {
@@ -692,7 +691,6 @@ extern double DAT_010924a8;  // 0.125
 extern double DAT_0101de30;  // 0.75
 extern double DAT_01011588;  // 0.5
 extern double DAT_01016ff0;  // 1.5
-extern double DAT_01012070;  // 1.0
 extern float DAT_01011d78;   // 0.0f
 extern float DAT_01017718;   // 3.0f
 

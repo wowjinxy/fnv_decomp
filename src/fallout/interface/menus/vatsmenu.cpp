@@ -2253,7 +2253,6 @@ struct FUN_007f06d0_Node
 };
 
 extern float DAT_010718c0;
-extern double DAT_01012070;
 void* __stdcall Main_GetWorldSceneGraph(FUN_007f06d0_Tri* t, float* f0, float* f6, float r);
 
 struct FUN_007f06d0_cls
@@ -4892,7 +4891,6 @@ void VATSMenu::SetMeterChance()
 namespace fnv_007f1290 {
 extern float DAT_01016970;
 extern float DAT_0101e704;
-extern double DAT_01012070;
 extern double DAT_01017a40;
 extern double DAT_01011590;
 extern WeaponX* DAT_011ca278;
@@ -4984,7 +4982,7 @@ float VATSMenu::CalculateVATSChance(LimbListM* targetNode)
     {
         boundX = reinterpret_cast<Actor*>(xDAT_011f21cc)->GetBoundingRadius() * 2.0f;
     }
-    if (boundX < fnv_007f1290::DAT_01012070)
+    if (boundX < ::DAT_01012070)
         boundX = fnv_007f1290::DAT_0101e704;
     kResult = fnv_007f1290::CombatFormulas_GetVATSChanceToHit(
         xDAT_011dea3c ? &xDAT_011dea3c->kAVOwner : 0, xDAT_011f21cc, otherA, kScale,
@@ -8288,7 +8286,6 @@ extern Mgr DAT_011cdcbc;
 extern Mgr DAT_011cd7d8;
 extern double DAT_0102e430;
 extern double DAT_01011590;
-extern double DAT_01012070;
 extern float DAT_010718c0;
 
 void* __cdecl FormHeap_Allocate(unsigned int a1);

@@ -885,7 +885,6 @@ struct FNVClip
 {
     bool BSOcclusionShape_TestLineSegmentAllPlanes(NiPoint3* begin, NiPoint3* end, FNVPlane* face, FNVPlaneSet* region);
 };
-extern const double DAT_01012070;
 extern const double DAT_010c0f58;
 // @fnv 0x00c35ae0
 // src: COMMUNITY 0x00c35ae0

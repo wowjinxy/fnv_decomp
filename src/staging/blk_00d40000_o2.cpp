@@ -4646,7 +4646,6 @@ struct S_00d49660_Foo
 };
 
 extern int DAT_010cfb34;
-extern double DAT_01012070;
 int __cdecl FUN_00ec62c0();
 
 // Calls FUN_00d248a0(a, 0), sets unk00 to the address of DAT_010cfb34, stores b in unk60 and c in unk6c, derives unk68 from unk14, and returns this.

@@ -2078,7 +2078,6 @@ struct S_00d49660_Foo
     S_00d49660_Foo* __thiscall hkpStorageSampledHeightFieldShape_hkpStorageSampledHeightFieldShape(int, int, float);
 };
 extern int DAT_010cfb34;
-extern double DAT_01012070;
 int __cdecl FUN_00ec62c0();
 struct AllocatorD500
 {

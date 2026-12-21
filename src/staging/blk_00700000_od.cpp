@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiFrustum.h"
 
 // src/staging/blk_00700000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -2399,7 +2400,6 @@ struct MenuGate
 };
 extern MenuGate* DAT_011dea10;
 extern char DAT_0106ef50;
-extern double DAT_01012070;
 extern int DAT_011d8a90;
 
 struct MenuComponent

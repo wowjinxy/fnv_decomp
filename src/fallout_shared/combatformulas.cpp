@@ -1645,7 +1645,6 @@ extern Setting DAT_011cf008;
 extern Setting DAT_011cf068;
 extern Setting DAT_011cf7f8;
 extern Setting DAT_011ceb8c;
-extern const double DAT_01012070;
 
 float __cdecl FUN_00646800(ActorValueOwner* owner, int attribute, int unused);
 float __cdecl CombatFormulas_GetWeaponStrengthRequirementModifier(unsigned int aiSTRReq, unsigned int aiSTR, unsigned int aiSTRMod);

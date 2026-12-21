@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSShaderLevels.h"
 #include <cstdio>
 #include <cstring>
@@ -1258,7 +1259,6 @@ extern unsigned char DAT_011f91c4;
 
 extern double DAT_01020758;
 
-extern const double DAT_01012070;
 
 extern float DAT_011ff108;
 

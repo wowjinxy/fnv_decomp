@@ -1277,7 +1277,6 @@ struct S00cb0820_Outer
 };
 
 extern char DAT_010c853c;
-extern double DAT_01012070;
 
 struct S00cb0820_Shape : S00cb0820_Ref
 {

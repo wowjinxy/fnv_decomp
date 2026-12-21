@@ -7768,7 +7768,6 @@ extern GlobalCallContext* DAT_011f1958;
 extern TimingSettings DAT_011ccffc;
 extern Actor* DAT_011dea3c;
 extern float DAT_01012054;
-extern double DAT_01012070;
 extern float DAT_0101786c;
 
 typedef bool(__thiscall* PackageFilter)(shared_types::TESPackage*, Actor*, Actor*, int, float, int);
@@ -9427,7 +9426,6 @@ extern CvActor* g_cvPlayer;
 extern CvTimer g_cvTimer;
 CvMgr* __cdecl CvGetMgr(int a);
 float __cdecl CvMax(float a, float b);
-extern const double dbl_01012070;
 extern const double dbl_01011590;
 extern const double dbl_01017a40;
 extern const float flt_01016410;
@@ -9947,7 +9945,7 @@ void CvOwner::UpdateLevel(CvActor* target, bool useTarget)
                 CvItem* aRef = _mgr->GetItem();
                 int iEntryIndex = 0;
                 CvPoint3 pos = *target->GetPos();
-                float delta = target->GetHeadPos().z - target->GetFootPos().z - dbl_01012070;
+                float delta = target->GetHeadPos().z - target->GetFootPos().z - DAT_01012070;
                 delta = delta / dbl_01011590;
                 pos.z = pos.z + delta;
                 if (target == g_cvPlayer)

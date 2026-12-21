@@ -56138,7 +56138,7 @@ extern unsigned int DAT_011e0be8;
 extern int DAT_011e07ac;
 extern unsigned char DAT_011e0bec, DAT_011e0be5, DAT_011e0be4;
 extern const char DAT_0108a8e0[], DAT_0108b064[], DAT_0108b050[];
-extern const double DAT_01016ff0, DAT_0108b048, DAT_01012070, DAT_0102e430, DAT_010240c0;
+extern const double DAT_01016ff0, DAT_0108b048, DAT_0102e430, DAT_010240c0;
 bool InterfaceManager_Has360Controller();
 int FUN_00ec7d40(int);
 bool FUN_005f2670(unsigned short);

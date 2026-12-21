@@ -3194,7 +3194,6 @@ NiNode* ScreenCustomSplatter::CreateDebrisNode(unsigned int uiPieceCount, float 
 }
 
 extern double DAT_010229b8;
-extern double DAT_01012070;
 struct FUN_004dfec0_Class
 {
     unsigned int BSRandom_UnsignedInt();

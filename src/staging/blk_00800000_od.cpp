@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00800000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -1169,7 +1169,6 @@ extern GlobalObject_0044f440 b4225_g_011db6d8;
 // Constant the current value is compared against, and the delta added to the
 // second setting before the final comparison.
 extern double b4225_kCompareConst;
-extern double b4225_kDelta;
 
 struct FUN_00800900_cls
 {
@@ -1370,7 +1369,7 @@ void FUN_00800900_cls::FOVATSEffectManager_UpdateScan(float afTime)
 
     if (this->m_b2B5)
     {
-        if (*b4225_g_011db7b4.Float() + b4225_kDelta < this->m_f2BC)
+        if (*b4225_g_011db7b4.Float() + DAT_01012070 < this->m_f2BC)
         {
             this->m_b2B4 = 0;
             this->m_b2B5 = 0;
@@ -2583,7 +2582,6 @@ struct FloatSetting;
 struct IntegerSetting;
 extern FloatSetting DAT_011db6e4;
 extern IntegerSetting DAT_011db75c;
-extern double DAT_01012070;
 extern "C" float* __fastcall Setting_Float_00403e20(FloatSetting* setting);
 extern "C" int* __fastcall Setting_Int(IntegerSetting* setting);
 extern "C" int __cdecl FUN_00ecadb8();

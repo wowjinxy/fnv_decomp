@@ -4080,7 +4080,6 @@ struct TwoShorts
     short y;
 };
 extern const double DAT_01023128;
-extern const double DAT_01012070;
 extern const double DAT_01011590;
 double __cdecl FUN_00eca060(double v);
 struct FUN_00a26a50_cls

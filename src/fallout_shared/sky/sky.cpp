@@ -1636,7 +1636,7 @@ extern FogPlayer* DAT_011dea3c;
 extern FogEnvironment* DAT_011dea10;
 extern float DAT_011ccc60;
 extern Setting DAT_01203144;
-extern const double DAT_01012070, DAT_01011588, DAT_0103a480, DAT_0104ee90;
+extern const double DAT_01011588, DAT_0103a480, DAT_0104ee90;
 extern const float DAT_010317c4;
 // @fnv 0x0063bce0
 // src: COMMUNITY 0x0063bce0

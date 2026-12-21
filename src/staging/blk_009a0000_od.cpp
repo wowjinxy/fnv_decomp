@@ -8353,7 +8353,7 @@ struct HitWeapon
 extern HitActor* DAT_011dea3c;
 extern HitWeapon* DAT_011ca278;
 extern const float DAT_01016410;
-extern const double DAT_01017a40, DAT_0103c7c8, DAT_01012070;
+extern const double DAT_01017a40, DAT_0103c7c8;
 double BSMIN(float, float);
 double BSMAX_00404010(float, float);
 float ComputeAmmoEffectValue(int, int, float);

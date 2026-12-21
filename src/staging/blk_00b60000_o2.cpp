@@ -7699,7 +7699,6 @@ struct Shader
 extern Vec4 DAT_011fd9a8[];
 extern Vec4 _DAT_011FA0C0[];
 extern bool DAT_011f941e;
-extern double DAT_01012070;
 
 // For lights 1 and up, uploads the transformed position and radius as vertex shader constants and stores the colour in _DAT_011FA0C0.
 // @fnv 0x00b7c850
@@ -10687,7 +10686,6 @@ struct WorkerColor
         return *this;
     }
 };
-extern double DAT_01012070;
 // Computes a fog color from the material intensity, dimmer scale, and global flags, then stores it in DAT_011fa0d0.
 // @fnv 0x00b7c600
 // src: COMMUNITY 0x00b7c600

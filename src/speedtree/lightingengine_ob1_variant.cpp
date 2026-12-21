@@ -281,7 +281,6 @@ struct DeviceData
 extern DeviceData DAT_011ad168[8];
 extern unsigned char DAT_011f8d50[8];
 extern float DAT_01012054;
-extern double DAT_01012070;
 __forceinline void BlendWeight(float& weight, float blend)
 {
     weight = weight * (1.0 - blend) + blend;

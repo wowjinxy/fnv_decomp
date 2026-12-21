@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiPointer.h"
 #include "../../../include/BSStringT.h"
 // the shared NiTArray first: NiNode.h then takes it (its own copy is only for units without one)
@@ -1496,7 +1497,7 @@ struct Scope
     ~Scope();
 };
 extern const char DAT_010667b8[], DAT_01066830[];
-extern const double DAT_010240c0, DAT_01012070, DAT_01011590;
+extern const double DAT_010240c0, DAT_01011590;
 struct UpdateData
 {
     float time;

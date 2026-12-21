@@ -450,7 +450,6 @@ void __fastcall SpawnParticles(NiPSysSpawnModifier* modifier, void*, float afTim
 
 extern "C" int __cdecl rand();
 extern "C" const double DAT_01029790;
-extern "C" const double DAT_01012070;
 extern "C" const double DAT_0101ff40;
 extern "C" const double DAT_01028338;
 extern "C" const double DAT_01011588;

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSStringT.h"
 
 // src/staging/blk_00a20000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -5098,7 +5099,6 @@ void FUN_00a269f0_Class::ReadTwoShorts(int a)
 }
 
 extern const double DAT_01023128;
-extern const double DAT_01012070;
 extern const double DAT_01011590;
 
 double __cdecl FUN_00eca060(double v);

@@ -8251,7 +8251,6 @@ extern int DAT_01203f58[];
 extern float DAT_01203750[];
 extern const double DAT_010231d8;
 extern const double DAT_01017a10;
-extern const double DAT_01012070;
 extern "C" int __cdecl rand(void);
 float __cdecl EvaluateQuinticPolynomial(float value);
 void __cdecl BSNoise1D_lerp(float blend, float a, float b);

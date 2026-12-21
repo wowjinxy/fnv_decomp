@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/ShadowSceneNode.h"
 #include "../../../include/ShadowSceneGlobals.h"
 #include "../../../include/NiFrustum.h"
@@ -644,7 +645,6 @@ struct IntSource
 
 extern FloatSource g_floatSource;
 extern IntSource g_intSource;
-extern const double g_epsilon;
 int __cdecl FUN_00ecadb8();
 
 struct Timer
@@ -667,7 +667,7 @@ void Timer::FORenderedMenuRaceSex_UpdateFakeDistort(float afTime)
 {
     float delta = afTime - unk15c;
     unk160 = delta / unk164;
-    if (*g_floatSource.Get() + g_epsilon < unk160)
+    if (*g_floatSource.Get() + DAT_01012070 < unk160)
     {
         unk158 = false;
         unk168 = (float)(FUN_00ecadb8() % *g_intSource.Get()) + afTime;

@@ -774,7 +774,6 @@ extern float DAT_0101e2bc;
 extern double DAT_01011588;
 extern double DAT_01091138;
 extern float DAT_01012054;
-extern double DAT_01012070;
 extern float DAT_010162c0;
 extern float DAT_01032adc;
 extern float DAT_0101e704;

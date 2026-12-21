@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/bsshader/particleshaderproperty.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/bsshader/particleshaderproperty.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -523,7 +523,6 @@ inline void CopyPoint(NiPoint3& dst, const NiPoint3& src)
     dst = src;
 }
 extern double DAT_01029790;
-extern double DAT_01012070;
 unsigned int __cdecl FUN_00ecadb8();
 
 inline float RandSigned()

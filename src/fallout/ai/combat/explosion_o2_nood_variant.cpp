@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/ActorCause.h"
 #include "../../../../include/NiColorA.h"
 #include "../../../../include/Actor.h"
@@ -1100,7 +1101,7 @@ extern float DAT_011b2178, DAT_011b217c, DAT_011b2180, DAT_011b2184, DAT_011b218
 
 extern float DAT_01268428;
 
-extern const double DAT_01012070, DAT_01011598;
+extern const double DAT_01011598;
 
 extern unsigned char DAT_0126842c;
 

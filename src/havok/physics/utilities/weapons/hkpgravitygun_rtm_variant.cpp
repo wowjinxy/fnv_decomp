@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/utilities/weapons/hkpgravitygun_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/utilities/weapons/hkpgravitygun.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -33,7 +34,6 @@ class hkpWorld;
 
 // The shared hkpGravityGun lacks FUN_00e46000 and FUN_00e46080; retain this class until those methods are approved.
 
-extern double DAT_01012070;
 
 __forceinline void hkVector4::mul4(const float& factor)
 {

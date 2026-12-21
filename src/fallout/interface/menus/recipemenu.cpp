@@ -3988,7 +3988,6 @@ extern const char str_01020764[];
 extern const char str_01020768[];
 extern const char str_01019f08[];
 extern const char str_01047008[];
-extern double DAT_01012070;
 extern float DAT_01023cd8;
 
 

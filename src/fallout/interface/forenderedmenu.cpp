@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/interface/forenderedmenu.cpp: FORenderedMenu, FOPipboyManager and related menus (44 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
@@ -821,7 +822,6 @@ void __fastcall FORenderedMenu_HidePopupMenus(FORenderedMenu* menu)
 
 extern Setting DAT_011db4f8;
 extern Setting DAT_011db520;
-extern const double DAT_01012070;
 
 int FUN_00ecadb8();
 

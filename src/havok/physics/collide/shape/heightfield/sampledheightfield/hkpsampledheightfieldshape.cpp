@@ -21,7 +21,6 @@ __forceinline hkVector4::hkVector4(const hkVector4& vector)
 
 extern "C" LocalM128 _mm_load_ps1(const float*);
 extern float DAT_01012068;
-extern double DAT_01012070;
 
 struct Cls_00d24670 {
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();

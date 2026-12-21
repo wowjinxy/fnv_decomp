@@ -2013,7 +2013,6 @@ extern const char UNK_01074eb8;
 extern const char UNK_0106f8f8;
 extern const char UNK_010702d8;
 extern const char UNK_01070250;
-extern double DAT_01012070;
 
 int __cdecl Tile_TextToTrait(const char* name);
 int __cdecl ActorValue_GetActorValueIcon(void* aiIndex);
@@ -2072,7 +2071,7 @@ struct LimbModifierMenuMethods : StatsMenu
 };
 
 extern void* g_011dea3c;
-extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012070;
+extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50;
 float __cdecl FUN_005c5420();
 float __cdecl BSMAX_00404010(float, float);
 float __cdecl FUN_004bd510(float, float);
@@ -2086,7 +2085,7 @@ void LimbModifierMenuMethods::StatsMenu_UpdateH20Level()
     float c = (-a / g_01011590) + FUN_005c5420() * a;
     float d = BSMAX_00404010(0.0f, ((ActorValueOwner*)((char*)g_011dea3c + 0xa4))->GetCurrentActorValue((ActorValue::Index)0x49));
     float e = g_01064f50 - (d + c) / g_01017b70 * g_0101ff40;
-    if (d > DAT_01012060 && d < g_01012070)
+    if (d > DAT_01012060 && d < DAT_01012070)
         d = 1.0f;
     else
         d = FUN_004bd510(d, 1.0f);
@@ -2096,7 +2095,7 @@ void LimbModifierMenuMethods::StatsMenu_UpdateH20Level()
 namespace fnv_007ddd10 {
 
 extern ActorValueOwner* g_011dea3c;
-extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012070;
+extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50;
 extern double __cdecl FUN_005c5420();
 extern float __cdecl BSMAX_00404010(float, float);
 extern float __cdecl FUN_004bd510(float, float);
@@ -2121,7 +2120,7 @@ void SecondaryModifierMenuMethods::StatsMenu_UpdateFODLevel()
     currentValue =
         BSMAX_00404010(0.0f, (reinterpret_cast<ActorValueOwner*>(reinterpret_cast<char*>(g_011dea3c) + 0xa4))->GetCurrentActorValue((ActorValue::Index)0x4a));
     unusedResult = g_01064f50 - (currentValue + adjustment) / g_01017b70 * g_0101ff40;
-    if (currentValue > DAT_01012060 && currentValue < g_01012070)
+    if (currentValue > DAT_01012060 && currentValue < DAT_01012070)
         currentValue = 1.0f;
     else
         currentValue = FUN_004bd510(currentValue, 1.0f);

@@ -8921,7 +8921,6 @@ struct Result
     Hit first, second;
 };
 extern float DAT_01017d00;
-extern double DAT_01012070;
 float FUN_00408840(float);
 float sqrt_004019b0(float);
 // Computes where a line intersects a circle, filling result with hit points, parameters and a type code, and returns whether a valid intersection was found.

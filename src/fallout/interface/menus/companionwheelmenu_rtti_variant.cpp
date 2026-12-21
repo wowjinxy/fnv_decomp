@@ -1059,7 +1059,6 @@ struct HealingInventoryEntry
 };
 extern Actor* DAT_011dea3c;
 extern char DAT_01183108, DAT_01183028, DAT_011830cc;
-extern double DAT_01012070;
 extern float DAT_01013974;
 TESForm* FUN_0058db10(int);
 void* FUN_00ec43fb(void*, int, void*, void*, int);

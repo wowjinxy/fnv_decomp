@@ -418,7 +418,6 @@ void NiPSysAgeDeathModifier::SaveAgeDeathModifier(NiStream* stream)
     pVtbl[12](stream, modifier->m_pkSpawnModifier);
 }
 
-double g_01012070 = 1.0;
 
 // Clamps fValue to [0,1] and stores it into the target's unk64 field.
 // @fnv 0x00c2f3f0
@@ -432,7 +431,7 @@ void __thiscall NiPSysAirFieldSpreadCtlr::SetTargetFloatValue_00c2f3f0(float fVa
     {
         fClamped = 0.0f;
     }
-    if (fClamped > g_01012070)
+    if (fClamped > DAT_01012070)
     {
         fClamped = 1.0f;
     }

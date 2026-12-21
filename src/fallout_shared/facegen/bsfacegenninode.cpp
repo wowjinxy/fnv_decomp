@@ -812,7 +812,6 @@ class FUN_00662bc0_Param
     unsigned char m_1c;
 };
 extern "C" void __cdecl BSFaceGenUtils_RefreshMeshFromBaseMorphExtraData(void* a, void* b);
-extern const double DAT_01012070;
 class FUN_00662bc0_cls
 {
   public:

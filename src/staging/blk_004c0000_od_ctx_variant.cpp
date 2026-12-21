@@ -1268,7 +1268,6 @@ bool __cdecl C4DF040RandomChance(float afPercentTrue);
 void __cdecl C4DF040UpdateProperties(C4DF040TriShape* apObject, int abFaceGenModel, int abSkipPreCache);
 C4DF040Node* __cdecl CreateDebrisNode(unsigned int ItemUpdateArray, float fWidthScale, float fHeightScale);
 extern double DAT_010229b8;
-extern double DAT_01012070;
 struct FUN_004dfec0_Class
 {
     unsigned int BSRandom_UnsignedInt();

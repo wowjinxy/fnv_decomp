@@ -385,7 +385,6 @@ extern const float DAT_0101e704;
 extern const double DAT_0106cd60;
 extern const float DAT_010231a0;
 extern const float DAT_01017718;
-extern const double DAT_01012070;
 
 // TimeoutTimer.h lacks the double-returning elapsed-time helper.
 struct SearchTimer : TimeoutTimer

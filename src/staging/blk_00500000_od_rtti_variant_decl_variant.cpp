@@ -1079,7 +1079,6 @@ extern double DAT_010290d0;
 extern double DAT_010290c8;
 extern double DAT_01021928;
 extern double DAT_01020998;
-extern double DAT_01012070;
 extern float DAT_01012054;
 extern double DAT_010290c0;
 extern double DAT_010290b8;

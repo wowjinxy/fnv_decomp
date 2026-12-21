@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/havok/unplaced/focollisionlistener.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout shared/havok/focollisionlistener.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -734,7 +734,6 @@ void FUN_006235c0::ProcessPendingRequests()
 // ProcessHit: thiscall, one stack arg, /MT /Od /GS /EHsc
 
 extern float DAT_01017870;
-extern double DAT_01012070;
 extern int DAT_011cc270;
 
 struct Ctx_623cb0

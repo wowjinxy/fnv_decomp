@@ -3909,7 +3909,6 @@ int __cdecl Get_Ni_FAD()
     return DAT_011d5744;
 }
 
-extern double DAT_01012070;
 
 struct FUN_0064bda0_Class
 {

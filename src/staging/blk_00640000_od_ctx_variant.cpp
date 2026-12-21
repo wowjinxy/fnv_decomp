@@ -1377,7 +1377,6 @@ extern double DAT_01011588;
 int __cdecl GamePlayFormulas_GetSpeechChallengeChance(float afPlayerSpeech, float afTargetDisposition, int aiTopicDifficulty);
 extern int DAT_011d5744;
 int __cdecl Get_Ni_FAD();
-extern double DAT_01012070;
 struct FUN_0064bda0_Class
 {
     virtual void vf00();

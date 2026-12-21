@@ -4419,7 +4419,6 @@ extern HudSetting fHudCripple2;
 extern HudSetting fHudCripple1;
 extern HUDMainMenu* g_pHUDMainMenu;
 extern PlayerCharacter* g_pHudPlayer;
-extern const double kHudOne;
 float __cdecl GetActorValueScaled(ActorValueOwner* apOwner, int aeAV, int aiFlag);
 
 // @fnv 0x007739f0
@@ -4456,13 +4455,13 @@ void HudMenuShell::UpdateCrippleMeters(bool abShow)
 
     float _fPenalty = 0.0f;
     if (iCrippled3 >= 4)
-        _fPenalty = *fHudCripple4.GetFloatPtr() + kHudOne;
+        _fPenalty = *fHudCripple4.GetFloatPtr() + DAT_01012070;
     else if (iCrippled3 >= 3)
-        _fPenalty = *fHudCripple3.GetFloatPtr() + kHudOne;
+        _fPenalty = *fHudCripple3.GetFloatPtr() + DAT_01012070;
     else if (iCrippled3 >= 2)
-        _fPenalty = *fHudCripple2.GetFloatPtr() + kHudOne;
+        _fPenalty = *fHudCripple2.GetFloatPtr() + DAT_01012070;
     else if (iCrippled3 >= 1)
-        _fPenalty = *fHudCripple1.GetFloatPtr() + kHudOne;
+        _fPenalty = *fHudCripple1.GetFloatPtr() + DAT_01012070;
 
     SetMeter(g_pHUDMainMenu->pTiles[84], (float)((ActorValueOwner*)((char*)g_pHudPlayer + 0xa4))->GetActorValue((ActorValue::Index)0x36), false);
     SetMeter(g_pHUDMainMenu->pTiles[85], _fPenalty, !abShow);

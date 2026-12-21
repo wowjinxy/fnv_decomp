@@ -750,7 +750,6 @@ unsigned int Context::ComputeRecursiveEntryValue_00769520(FUN_007687d0* input)
 
 void __cdecl UnkCallA();
 bool __cdecl UnkCallB();
-extern const double g_dConst;
 
 struct GameCc
 {
@@ -788,7 +787,7 @@ int HackingMenu::GetCharHit()
         result = (int)(g_pGame->UnkTestA() ? g_pGame->UnkGetC() : (float)g_pGame->UnkGetD());
     }
     int a = (int)g_pGame->m_cc->UnkGetA();
-    int b = (int)((double)a + g_pGame->m_cc->UnkGetB(0xfb1) - g_dConst);
+    int b = (int)((double)a + g_pGame->m_cc->UnkGetB(0xfb1) - DAT_01012070);
     return (a > result || result > b) ? -1 : (result - a) / 17;
 }
 

@@ -14357,7 +14357,7 @@ extern const double DAT_010b7e90 = (double)1.4f;
 extern double DAT_010b7e98, DAT_010731a8;
 extern const float DAT_01016264, DAT_01032adc;
 
-extern double DAT_01012070, DAT_010231d8, DAT_010217d8, DAT_0101de30;
+extern double DAT_010231d8, DAT_010217d8, DAT_0101de30;
 static float ClipHighD(float x, double d)
 {
     if (x > d)

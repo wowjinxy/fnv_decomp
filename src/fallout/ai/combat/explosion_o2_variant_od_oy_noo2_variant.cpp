@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include <string.h>
 // Preserve trivial vector copies under this unit's /Od flags.
 #pragma intrinsic(memcpy)
@@ -1601,7 +1602,6 @@ extern "C" Sub* __cdecl bhkUtilFunctions_GetNiAVObject(RefObj* apCollidable);
 extern "C" bool __cdecl BGSDecalManager_IsValidDecalImpact(Proc* apCollidee, int aeDecalType);
 extern "C" void __cdecl BSTempEffectParticle_Spawn(void* apCell, float afLifetime, char* apParticleFilename, NiPoint3 aVector, NiPoint3 aPosition, float afScale, int aiFlags, int apFollowObject);
 extern "C" AudioMgr_BSAudio* __cdecl BSAudio_QInstance();
-extern double g_maxLen;
 extern float g_f1;
 extern float g_f2;
 extern float g_f3;
@@ -2008,7 +2008,7 @@ void ProjCls::Explosion_ApplyImpactDecals()
                     Big570 p;
                     NiPoint3 v = *((SelfVt*)this)->GetPos();
                     NiPoint3 w = FUN_004a3760(g_f4, pos.SubtractIntoVector(v));
-                    if (w.ComputeMagnitude() < g_maxLen)
+                    if (w.ComputeMagnitude() < DAT_01012070)
                     {
                         v.Subtract(dir.ApplyScaled(g_f5));
                         memcpy(&w, &dir.ApplyScaled(g_f6), sizeof(w));

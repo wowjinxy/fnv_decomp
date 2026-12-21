@@ -2584,7 +2584,6 @@ bool MenuOptionFor3760::RaceSexMenu_MenuOption_SetValue(int aiVal)
     return false;
 }
 
-extern double DAT_01012070;
 
 struct OptionValueReader
 {

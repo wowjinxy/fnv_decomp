@@ -1925,7 +1925,6 @@ void __cdecl Warning_005b5e40(const char*, ...);
 bool __cdecl CombatController_GetShowVerboseMessages();
 void __cdecl Interface_PrintLine(const char*, ...);
 
-extern double DAT_01012070;
 extern double DAT_01090d68;
 extern double DAT_01021798;
 extern int DAT_011a5ac8[];

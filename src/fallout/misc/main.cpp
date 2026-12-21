@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/RendererAspect.h"
 #include "../../../include/ScreenCustomSplatter.h"
 #include "../../../include/TESAnimationTime.h"
@@ -11270,7 +11271,6 @@ extern unsigned char DAT_011d890a, DAT_011c6fb8, DAT_011dea29;
 extern bool DAT_011dea40;
 extern int DAT_011def04, DAT_011dea44;
 extern float DAT_011def00;
-extern double DAT_01012070;
 extern PlayerState86* DAT_011dea3c;
 extern Engine86* DAT_011dea10;
 extern Input86* DAT_011d8804;

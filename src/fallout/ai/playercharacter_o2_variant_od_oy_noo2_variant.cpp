@@ -1415,7 +1415,6 @@ extern Setting DAT_011d1308;
 extern Setting DAT_011d0808;
 extern Setting DAT_011d04d8;
 extern Setting DAT_011d037c;
-extern const double DAT_01012070;
 extern const double DAT_01072f98;
 extern const double DAT_0101a6b0;
 extern const double DAT_01020998;
