@@ -4516,25 +4516,14 @@ float __thiscall FUN_00645c40_Class::GetField174Float()
     return *(float*)((char*)this + 0x174);
 }
 
-struct FUN_0083c4d0 : SL
-{
-    int _08;
-    int _0C;
-    int _10;
-    int _14;
-    int _18;
-    FUN_0083c4d0();
-};
-// Initializes the object's fields _08 through _18 to zero.
 // @fnv 0x0083c4d0
-// pdb: DialogueItem::DialogueItem | DialogueItem.obj | debug, call graph, high
-FUN_0083c4d0::FUN_0083c4d0()
+DialogueItem::DialogueItem()
 {
-    _0C = 0;
-    _10 = 0;
-    _14 = 0;
-    _18 = 0;
-    _08 = 0;
+    pInfo = nullptr;
+    pTopic = nullptr;
+    pQuest = nullptr;
+    pSpeaker = nullptr;
+    pCurrentResponse = nullptr;
 }
 
 struct FUN_008d72e0_Class

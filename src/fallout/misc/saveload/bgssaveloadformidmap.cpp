@@ -1,6 +1,15 @@
 // fallout/misc/saveload/bgssaveloadformidmap.cpp: FormIDConverter (10 functions)
 
 #include "FormIDConverter.h"
+#include "../../../../include/TESDataHandler.h"
+
+extern TESDataHandler* g_dataHandler;
+
+// PC 00469860 is a dynamic-ID test, not a lookup in the form table.
+bool TESDataHandler::FormIDExists(unsigned int formID)
+{
+    return formID >= 0xff000000u;
+}
 
 // @fnv 0x00846b60
 // pdb: BGSSaveLoadFormIDMap::BGSSaveLoadFormIDMap | BGSSaveLoadFormIDMap.obj | retail, call graph, high
@@ -137,22 +146,17 @@ unsigned int FUN_00846d80_cls::RemapFormID(unsigned int formID)
     }
 }
 
-struct BGSSaveLoadFormIDMap;
-struct FUN_00846d20_shell : public BGSSaveLoadFormIDMap
-{
-    unsigned int BGSSaveLoadFormIDMap_GetFormID(unsigned int aiFormIDIndex);
-};
 // @fnv 0x00846d20
 // src: XBOX_PDB 0x00846d20
 // pdb: BGSSaveLoadFormIDMap::GetFormID | BGSSaveLoadFormIDMap.obj | retail, upstream name already matches, high
 // pdb params: aiFormIDIndex
 // pdb locals: iformID
-unsigned int FUN_00846d20_shell::BGSSaveLoadFormIDMap_GetFormID(unsigned int aiFormIDIndex)
+unsigned int BGSSaveLoadFormIDMap::GetFormID(unsigned int aiFormIDIndex)
 {
     if (g_dataHandler->FormIDExists(aiFormIDIndex))
         return aiFormIDIndex;
     unsigned int result = 0;
-    if (((NiTPointerMap<unsigned int, unsigned int>*)((char*)this + 0x10))->GetAt(aiFormIDIndex, result))
+    if (IndexToFormIDMap.GetAt(aiFormIDIndex, result))
         return result;
     return 0;
 }
@@ -223,10 +227,6 @@ struct SaveLoadFile
 };
 typedef char _sizecheck_BGSSaveLoadFile[sizeof(SaveLoadFile) == 272 ? 1 : -1];
 
-struct FUN_00846d20_shell : public BGSSaveLoadFormIDMap
-{
-    unsigned int BGSSaveLoadFormIDMap_GetFormID(unsigned int aiFormIDIndex);
-};
 void __cdecl ReadFileIntoBuffer(SaveLoadFile*, unsigned int*, unsigned int);
 
 struct FUN_00846e00_cls : public BGSSaveLoadFormIDMap
@@ -246,7 +246,7 @@ void FUN_00846e00_cls::BGSSaveLoadFormIDMap_Save(SaveLoadFile* apFile)
     ReadFileIntoBuffer(apFile, &count, 4);
     for (unsigned int i = 1; i < this->iCurrentIndex; i++)
     {
-        unsigned int id = ((FUN_00846d20_shell*)this)->BGSSaveLoadFormIDMap_GetFormID(i);
+        unsigned int id = GetFormID(i);
         ReadFileIntoBuffer(apFile, &id, 4);
     }
 }

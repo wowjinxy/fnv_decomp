@@ -71,8 +71,8 @@ public:
     void AreStringsEqual(char*, char*);
     void DisplayReferenceDebugText(TESObjectREFR*, IDebugText*);
     void DisplayCellDebugText(TESObjectREFR*, IDebugText*);
-    FormIDConverter* GetFormIDMap();
-    FormIDConverter* GetWorldspaceFormIDMap();
+    BGSSaveLoadFormIDMap* GetFormIDMap();
+    BGSSaveLoadFormIDMap* GetWorldspaceFormIDMap();
     SaveLoadChangeHistory* GetHistory();
     BGSReconstructFormsInAllFilesMap* GetReconstructFormsMap();
     unsigned char GetConvertedFileIndex(unsigned char);

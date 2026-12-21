@@ -1,6 +1,7 @@
 // fallout/ai/dialoguepackage.cpp: DialoguePackage and local helper support (18 functions)
 
 #include "../../../include/BGSSaveFormBuffer.h"
+#include "../../../include/Conversation.h"
 #include "../../../include/DialogueItem.h"
 #include "../../../include/DialoguePackage.h"
 #include "../../../include/EffectSetting.h"
@@ -14,7 +15,6 @@
 
 class BGSTerrainManager;
 BGSTerrainManager* LoadBGSTerrainManager(const char* path);
-#include "../../../include/SL.h"
 #include "../../../include/BGSLoadFormBuffer.h"
 
 // @fnv 0x004d52d0
@@ -128,18 +128,10 @@ bool __thiscall PackageFlagSupport::DialoguePackage_GetTargetContinueMoving()
     return reinterpret_cast<bool&>(bTargetContinueMoving);
 }
 
-struct FUN_0083b830 : SL
-{
-    int _c;
-    FUN_0083b830();
-};
-// Initializes the _c member to 0.
 // @fnv 0x0083b830
 // pdb: Conversation::Conversation | Conversation.obj | debug, call graph, medium
-FUN_0083b830::FUN_0083b830()
-{
-    _c = 0;
-}
+Conversation::Conversation() : lDialogueItems(), pCurrentItem(nullptr)
+{}
 
 // Calls CopyFromPackage on apCopy, then dynamic_casts apCopy to DialoguePackage and stores the result in pcopy.
 // @fnv 0x009ee060
@@ -167,13 +159,6 @@ namespace fnv_009f01d0 {
 struct PackageSaveSupport : TESPackage
 {
     void SaveToBuffer(BGSSaveFormBuffer* apSaveGameBuffer);
-};
-
-// Retained: Conversation.h is absent; 0x0083c270 and 0x0083ba50 are conversation.cpp save/index methods.
-struct Conversation
-{
-    void SaveGameBGS_0083c270(BGSSaveFormBuffer* buf);
-    short GetDialogueItemIndex(DialogueItem* apDialogueItem);
 };
 
 }  // namespace fnv_009f01d0
@@ -206,17 +191,14 @@ void DialoguePackage::SaveGame(BGSSaveFormBuffer* apSaveGameBuffer)
     apSaveGameBuffer->SaveData(&unkA0, 1, 0);
     apSaveGameBuffer->SaveData(&bSoundFile, 1, 0);
     apSaveGameBuffer->SaveData(&bReachedAmbushLocation, 1, 0);
-    bhasConversation = reinterpret_cast<fnv_009f01d0::Conversation*>(conversation);
+    bhasConversation = conversation != nullptr;
     apSaveGameBuffer->SaveData(&bhasConversation, 1, 0);
     if (bhasConversation)
     {
         short scurrentResponseIndex;
         short scurrentItemIndex;
-        reinterpret_cast<fnv_009f01d0::Conversation*>(conversation)->SaveGameBGS_0083c270(apSaveGameBuffer);
-        scurrentItemIndex =
-            pCurrentItem
-                ? reinterpret_cast<fnv_009f01d0::Conversation*>(conversation)->GetDialogueItemIndex(pCurrentItem)
-                : -1;
+        conversation->SaveGameBGS_0083c270(apSaveGameBuffer);
+        scurrentItemIndex = pCurrentItem ? conversation->GetDialogueItemIndex(pCurrentItem) : -1;
         apSaveGameBuffer->SaveData(&scurrentItemIndex, 2, 0);
         scurrentResponseIndex = (pCurrentItem && pCurrentResponse)
                                     ? pCurrentItem
@@ -330,11 +312,6 @@ struct PackageReferenceSupport : TESPackage
     void DispatchToSubobjects(BGSLoadFormBuffer*);
 };
 
-struct Conversation
-{
-    void InitLoadGame_0083c420(BGSLoadFormBuffer*);
-};
-
 TESForm* _GetFormByNumericID(unsigned int);
 
 }  // namespace fnv_009f0740
@@ -371,7 +348,7 @@ void DialoguePackage::InitLoadGame_009f0740(BGSLoadFormBuffer* apLoadGameBuffer)
 
     if (m_pkConversation)
     {
-        ((fnv_009f0740::Conversation*)m_pkConversation)->InitLoadGame_0083c420(apLoadGameBuffer);
+        m_pkConversation->InitLoadGame_0083c420(apLoadGameBuffer);
     }
 }
 
@@ -1385,11 +1362,6 @@ extern char DAT_01015440;
 extern char DAT_01093108;
 extern void* DAT_01183028;
 extern void* DAT_01184720;
-struct SLObj
-{
-    void __thiscall LoadFromSave();
-    int __thiscall GetDialogueItemByIndex(unsigned short a);
-};
 // The shared base does not yet declare these save loading helpers.
 struct PackageLoadSupport : DialoguePackage
 {
@@ -1450,13 +1422,13 @@ void DialoguePackage::LoadSaveData()
             ((PackageLoadSupport*)this)->TESForm_LoadGameDataOLD(&w34, 2);
             if (w34 != 0)
             {
-                conversation = (Conversation*)new FUN_0083b830;
-                ((SLObj*)conversation)->LoadFromSave();
+                conversation = new Conversation;
+                conversation->LoadFromSave();
                 short w38;
                 ((PackageLoadSupport*)this)->TESForm_LoadGameDataOLD(&w38, 2);
                 if (w38 != -1)
                 {
-                    pCurrentItem = (DialogueItem*)((SLObj*)conversation)->GetDialogueItemByIndex((unsigned short)w38);
+                    pCurrentItem = conversation->GetDialogueItemByIndex(static_cast<unsigned short>(w38));
                 }
                 else
                 {
@@ -1727,16 +1699,7 @@ void DialoguePackage::SaveGame_009ef6e0()
 }
 
 namespace fnv_009f0460 {
-// The approved BGSLoadFormBuffer header lacks these loading helpers.
 TESForm* __cdecl TESForm_GetFormByNumericID(unsigned id);
-struct List0083b830SV
-{
-    int a, b, c;
-    List0083b830SV();
-    void* operator new(unsigned);
-    void* GetDialogueItemByIndex(unsigned short i);
-    void LoadGameBGS_0083c330(BGSLoadFormBuffer* buf);
-};
 }  // namespace fnv_009f0460
 
 // Loads the base package, reads fields from the buffer, and conditionally loads a list with two indexed selections.
@@ -1772,12 +1735,12 @@ void DialoguePackage::LoadGame_009f0460(BGSLoadFormBuffer* apLoadGameBuffer)
     apLoadGameBuffer->LoadData(&b, 1);
     if (b)
     {
-        conversation = (Conversation*)new List0083b830SV();
-        ((List0083b830SV*)conversation)->LoadGameBGS_0083c330(apLoadGameBuffer);
+        conversation = new Conversation;
+        conversation->LoadGameBGS_0083c330(apLoadGameBuffer);
         short i1 = -1;
         apLoadGameBuffer->LoadData(&i1, 2);
         if (i1 != -1)
-            pCurrentItem = (DialogueItem*)((List0083b830SV*)conversation)->GetDialogueItemByIndex(i1);
+            pCurrentItem = conversation->GetDialogueItemByIndex(static_cast<unsigned short>(i1));
         short i2 = -1;
         apLoadGameBuffer->LoadData(&i2, 2);
         if (pCurrentItem && i2 != -1)

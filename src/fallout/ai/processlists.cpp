@@ -46,6 +46,8 @@
 #include "../../../include/MagicCaster.h"
 #include "../../../include/MagicTarget.h"
 #include "../../../include/FalloutRadio.h"
+#include "../../../include/BGSLoadGameBuffer.h"
+#include "../../../include/Conversation.h"
 #include "../../../include/MapEntryCount.h"
 #include "../../../include/MobileObject.h"
 #include "../../../include/MobileObjectProcessArray.h"
@@ -13225,59 +13227,29 @@ void FUN_00975b60_shell::CleanupCrimeLists(BGSLoadGameBuffer* buffer)
     }
 }
 
-struct Buffer652
-{
-    void LoadData(void*, unsigned int);
-    unsigned int FUN_00864a60();
-    void FUN_008648e0(TESObjectREFR**);
-};
-struct FUN_0083b830
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    FUN_0083b830();
-    void LoadGameBGS_0083c330(Buffer652*);
-};
-struct Radio652
-{
-    FUN_0083b830* conversation;
-    int unk04;
-    int unk08;
-    int unk0c;
-    bool unk10;
-    bool unk11;
-    int unk14;
-    BSSimpleList<FalloutRadio::RadioReceiver*> receivers;
-    void LoadRadioFields(Buffer652*);
-};
-// Reads radio fields, receiver list, and optional conversation from a Buffer652 stream.
 // @fnv 0x00836240
-// src: GUESS 0x00836240 (confidence: medium)
-// pdb: FalloutRadio::StationState::LoadGame | FalloutRadio.obj | debug, call graph, medium
-// pdb params: apLoadGameBuffer
-// pdb locals: bhasConvo, isaveGameCount, iloop, pradio, preceiver
-void Radio652::LoadRadioFields(Buffer652* buffer)
+void FalloutRadio::RadioConversation::LoadGame(BGSLoadGameBuffer* buffer)
 {
-    buffer->LoadData(&unk08, 4);
-    buffer->LoadData(&unk0c, 4);
-    buffer->LoadData(&unk10, 1);
-    buffer->LoadData(&unk11, 1);
-    buffer->LoadData(&unk14, 4);
-    unsigned int count = buffer->FUN_00864a60();
-    for (unsigned int i = 0; i < count; i++)
+    buffer->LoadData(&nextUpdate, 4);
+    buffer->LoadData(&state, 4);
+    buffer->LoadData(&signal, 1);
+    buffer->LoadData(&targetSignal, 1);
+    buffer->LoadData(&flags, 4);
+    const unsigned int count = buffer->ReadElementCount();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        TESObjectREFR* ref = 0;
-        buffer->FUN_008648e0(&ref);
-        auto* radio = FalloutRadio::GetActiveReceiver(ref);
-        if (radio)
-            receivers.AddHead(radio);
+        // The receivers have been read but still contain the saved IDs.
+        unsigned int id = 0;
+        buffer->ReadFormIdentifier(&id);
+        auto* receiver = FalloutRadio::GetActiveReceiver(reinterpret_cast<TESObjectREFR*>(id));
+        if (receiver)
+            receivers.AddHead(receiver);
     }
-    bool has3 = false;
-    buffer->LoadData(&has3, 1);
-    if (has3)
+    bool hasConversation = false;
+    buffer->LoadData(&hasConversation, 1);
+    if (hasConversation)
     {
-        conversation = new FUN_0083b830;
+        conversation = new Conversation;
         conversation->LoadGameBGS_0083c330(buffer);
     }
 }

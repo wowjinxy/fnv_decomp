@@ -1,4 +1,5 @@
 #include "../../../include/BSStringT.h"
+#include "../../../include/DialogueResponse.h"
 #include "../../../include/TESSaveLoadGame.h"
 
 // src/fallout/dialogue/dialogueresponse.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/dialogue/dialogueresponse.cpp).
@@ -75,49 +76,18 @@ void FUN_0083d490_shell::SaveToGame()
     g_TESSaveLoadGame->TESSaveLoadGame_SaveGameDataOLD((char*)this + 0xc, 4);
 }
 
-struct FUN_0083d1e0_SubA
-{
-    int unk00;
-    int unk04;
-
-    FUN_0083d1e0_SubA();
-    ~FUN_0083d1e0_SubA();
-};
-
-struct FUN_0083d1e0_SubB
-{
-    int unk00;
-    int unk04;
-
-    FUN_0083d1e0_SubB();
-};
-
-struct FUN_0083d1e0
-{
-    FUN_0083d1e0_SubA m_00;
-    int unk08;
-    int unk0C;
-    FUN_0083d1e0_SubB m_10;
-    int unk18;
-    int unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-
-    FUN_0083d1e0();
-};
-
-// Initializes the object's fields unk08, unk0C, unk18, unk1C, unk20 and unk28 to zero.
+// Both BSStringT members construct normally. The PC default constructor
+// leaves the use-emotion byte untouched until the response is loaded.
 // @fnv 0x0083d1e0
 // pdb: DialogueResponse::DialogueResponse | DialogueResponse.obj | debug, call graph, high
-FUN_0083d1e0::FUN_0083d1e0()
+DialogueResponse::DialogueResponse()
 {
-    unk18 = 0;
-    unk1C = 0;
-    unk08 = 0;
-    unk0C = 0;
-    unk20 = 0;
-    unk28 = 0;
+    pSpeakerIdle = 0;
+    pListenIdle = 0;
+    eEmotion = 0;
+    uiEmotion = 0;
+    pVoiceSound = 0;
+    nResponseID = 0;
 }
 
 struct FUN_0083d280_Obj

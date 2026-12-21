@@ -1,6 +1,9 @@
 #include "../../include/BSStringT.h"
 #include "../../include/FalloutAudioMediaState.h"
 #include "fnv_native_task_interface.h"
+// Windows also exports LoadStringA. Keep the save-buffer method undecorated.
+#undef LoadString
+#include "../../include/BGSLoadGameBuffer.h"
 
 // src/staging/blk_00820000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -150,11 +153,13 @@ public:
 #include "../../include/TESTopicInfo.h"
 
 #include "../../include/BGSLoadFormBuffer.h"
-#include "../../include/BGSLoadGameBuffer.h"
+#include "../../include/DialogueItem.h"
+#include "../../include/DialogueResponse.h"
 #include "../../include/GO.h"
 #include "../../include/RecursiveLock.h"
 #include "../../include/BSSoundHandle.h"
 #include "../../include/FalloutRadio.h"
+#include "../../include/Conversation.h"
 #include "../../include/TESForm.h"
 #include "../../include/TESIdleForm.h"
 #include "../../include/TESObject.h"
@@ -390,22 +395,12 @@ void FUN_008321c0_Class::ForwardCall_008321c0()
     ((FUN_008321c0_Class*)((char*)this + 4))->FUN_00836030();
 }
 
-struct FUN_00836240
-{
-    void LoadGame(BGSLoadFormBuffer*);
-};
-struct FUN_00836630
-{
-    void FalloutRadio_FORadioStation_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-};
 // @fnv 0x00836630
-// src: XBOX_DEBUG_PDB 0x00836630
-// pdb: FalloutRadio::FORadioStation::LoadGame | FalloutRadio.obj | debug, call graph, high
-// pdb params: apLoadGameBuffer
-void FUN_00836630::FalloutRadio_FORadioStation_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
+void FalloutRadio::RadioStationState::LoadGame(BGSLoadGameBuffer* buffer)
 {
-    apLoadGameBuffer->ReadFormIdentifier(this);
-    reinterpret_cast<FUN_00836240*>(reinterpret_cast<char*>(this) + 4)->LoadGame(apLoadGameBuffer);
+    savedFormID = 0;
+    buffer->ReadFormIdentifier(&savedFormID);
+    station.LoadGame(buffer);
 }
 
 extern int DAT_011a1888[];
@@ -625,20 +620,11 @@ void __thiscall FUN_00831fb0_class::SetVtableAndProcessState_00831fb0()
     FUN_009fdc10(this);
 }
 
-struct FUN_00836600_class
-{
-    void __thiscall RadioEntry_Save(BGSLoadFormBuffer* buffer);
-    void __thiscall RadioEntry_Data_Save(BGSLoadFormBuffer* buffer);
-};
 // @fnv 0x00836600
-// src: COMMUNITY 0x00836600
-// pdb: FalloutRadio::FORadioStation::SaveGame | FalloutRadio.obj | debug, object-file gap fill, medium
-// pdb params: apSaveGameBuffer
-void __thiscall FUN_00836600_class::RadioEntry_Save(BGSLoadFormBuffer* buffer)
+void FalloutRadio::RadioStationState::SaveGame(BGSSaveGameBuffer* buffer)
 {
-    reinterpret_cast<BGSSaveFormBuffer*>(buffer)->SerializeFormData(
-        reinterpret_cast<void*>(reinterpret_cast<int*>(this)[0]), 0);
-    reinterpret_cast<FUN_00836600_class*>(reinterpret_cast<char*>(this) + 4)->RadioEntry_Data_Save(buffer);
+    buffer->SerializeFormData(form, 0u);
+    station.SaveGame(buffer);
 }
 
 struct FUN_00837280_Class
@@ -745,21 +731,17 @@ void* __thiscall FUN_0083c750_class::FUN_0083c720(unsigned int flags)
     return this;
 }
 
-TESForm* __cdecl ref_004839c0(TESForm* p);
-struct FUN_0083d0d0_Class
-{
-    void RefreshObjectRef(int a);
-};
-// Re-casts the TESForm pointer at offset 0x18 to TESObjectREFR via ref_004839c0, storing the result or null if the pointer was null.
 // @fnv 0x0083d0d0
 // pdb: DialogueItem::InitLoadGame | DialogueItem.obj | debug, object-file run extension, low
-// pdb params: apLoadGameBuffer
-void FUN_0083d0d0_Class::RefreshObjectRef(int a)
+void DialogueItem::RefreshObjectRef(BGSLoadGameBuffer*)
 {
-    *(TESObjectREFR**)((char*)this + 0x18) =
-        *(TESObjectREFR**)((char*)this + 0x18)
-            ? (TESObjectREFR*)dynamic_cast<TESObjectREFR*>(ref_004839c0(*(TESForm**)((char*)this + 0x18)))
-            : 0;
+    const unsigned int id = savedSpeakerID;
+    pSpeaker = id ? dynamic_cast<TESObjectREFR*>(TESForm::GetFormByID(id)) : 0;
+}
+
+void DialogueItem::RefreshObjectRef(BGSLoadFormBuffer* buffer)
+{
+    RefreshObjectRef(static_cast<BGSLoadGameBuffer*>(buffer));
 }
 
 // pdb: structure WeatherEntry, size 0xc, 3 members
@@ -879,67 +861,45 @@ void S_00836470::UpdateSoundItems(int)
 
 void* __cdecl operator new(unsigned int);
 
-TESForm* __cdecl GetFormByID(unsigned int formID);
-struct FUN_0083d1e0
+struct DialogueResponseArgument
 {
-    unsigned int unk00;
-    unsigned int unk04;
-    unsigned int unk08;
-    unsigned int unk0C;
-    unsigned int unk10;
-    unsigned int unk14;
-    unsigned int unk18;
-    unsigned int unk1C;
-    unsigned int unk20;
-    unsigned int unk24;
-    unsigned int unk28;
-    FUN_0083d1e0();
-    void DialogueResponse_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
+    DialogueResponse* response;
 };
-struct DialogueResponseList
-{
-    FUN_0083d1e0* item;
-    DialogueResponseList* next;
-    void AddTail(FUN_0083d1e0* const& data);
-};
-struct DialogueItem_shell
-{
-    DialogueResponseList responses;
-    unsigned int unk08;
-    TESTopicInfo* topicInfo;
-    TESTopic* topic;
-    TESQuest* quest;
-    unsigned int speaker;
-    FUN_0083d1e0* GetResponseByIndex(short id);
-    void FUN_0083c8a0(FUN_0083d1e0* response);
-    void DialogueItem_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-};
-// Reads a response count and its responses, an optional current response id, topic info, topic, quest and speaker from the load buffer.
+void __fastcall SetActiveDialogueResponse(DialogueItem*, DialogueResponseArgument);
+
 // @fnv 0x0083cf40
 // src: XBOX_DEBUG_PDB 0x0083cf40
 // pdb: DialogueItem::LoadGame | DialogueItem.obj | debug, call graph, high
-// pdb params: apLoadGameBuffer
-// pdb locals: scurrentResponse, isaveGameCount, iloop, presponse
-void DialogueItem_shell::DialogueItem_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
+void DialogueItem::LoadGame(BGSLoadGameBuffer* buffer)
 {
-    short currentID;
+    const unsigned int count = buffer->ReadElementCount();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int count = ((BGSLoadGameBuffer*)apLoadGameBuffer)->ReadElementCount();
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            FUN_0083d1e0* response = new FUN_0083d1e0;
-            response->DialogueResponse_LoadGame(apLoadGameBuffer);
-            responses.AddTail(response);
-        }
+        DialogueResponse* response = new DialogueResponse;
+        response->LoadGame(buffer);
+        lResponses.AddTail(response);
     }
-    currentID = -1;
-    ((BGSLoadGameBuffer*)apLoadGameBuffer)->ReadTypedData(&currentID, 2);
+
+    short currentID = -1;
+    buffer->LoadData(&currentID, sizeof(currentID));
     if (currentID != -1)
-        FUN_0083c8a0(GetResponseByIndex(currentID));
-    topicInfo = dynamic_cast<TESTopicInfo*>(GetFormByID(((BGSLoadGameBuffer*)apLoadGameBuffer)->ReadFormIdentifier()));
-    topic = dynamic_cast<TESTopic*>(GetFormByID(((BGSLoadGameBuffer*)apLoadGameBuffer)->ReadFormIdentifier()));
-    quest = dynamic_cast<TESQuest*>(GetFormByID(((BGSLoadGameBuffer*)apLoadGameBuffer)->ReadFormIdentifier()));
-    apLoadGameBuffer->ReadFormIdentifier(&speaker);
+    {
+        DialogueResponseArgument current = {GetResponseByIndex(currentID)};
+        SetActiveDialogueResponse(this, current);
+    }
+
+    pInfo = dynamic_cast<TESTopicInfo*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
+    pTopic = dynamic_cast<TESTopic*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
+    pQuest = dynamic_cast<TESQuest*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
+
+    // The speaker's reference may not exist until the InitLoadGame pass.
+    savedSpeakerID = 0;
+    buffer->ReadFormIdentifier(&savedSpeakerID);
+}
+
+void DialogueItem::LoadGame(BGSLoadFormBuffer* buffer)
+{
+    LoadGame(static_cast<BGSLoadGameBuffer*>(buffer));
 }
 
 struct ListX
@@ -1258,45 +1218,25 @@ void* GlobalObject_0083b5e0::FUN_0083b610(unsigned int flags)
 
 
 
-struct BGSLoadGameBufferHelper
-{
-    char* __thiscall LoadString(char* destination);
-};
-
-TESForm* __cdecl _ref_004839c0(unsigned int formID);
-
-struct FUN_0083d740_Class
-{
-    void __thiscall DialogueResponse_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer);
-};
-
+// Some of the intervening game headers include winuser.h.
+#undef LoadString
 // @fnv 0x0083d740
 // src: XBOX_DEBUG_PDB 0x0083d740 (was COMMUNITY)
 // pdb: DialogueResponse::LoadGame | DialogueResponse.obj | debug, call graph, high
-// pdb params: apLoadGameBuffer
-// pdb locals: pstring
-void __thiscall FUN_0083d740_Class::DialogueResponse_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
+void DialogueResponse::LoadGame(BGSLoadGameBuffer* buffer)
 {
     char text[1000];
+    buffer->LoadString(text);
+    cText.Set(text, 0);
+    buffer->LoadString(text);
+    cVoice.Set(text, 0);
 
-    reinterpret_cast<BGSLoadGameBufferHelper*>(apLoadGameBuffer)->LoadString(text);
-    reinterpret_cast<::BSStringT<char>*>(this)->Set(text, 0);
-
-    reinterpret_cast<BGSLoadGameBufferHelper*>(apLoadGameBuffer)->LoadString(text);
-    reinterpret_cast<::BSStringT<char>*>(reinterpret_cast<char*>(this) + 0x10)->Set(text, 0);
-
-    apLoadGameBuffer->ReadTypedData(reinterpret_cast<char*>(this) + 8, 4);
-    apLoadGameBuffer->ReadTypedData(reinterpret_cast<char*>(this) + 0xc, 4);
-    apLoadGameBuffer->ReadTypedData(reinterpret_cast<char*>(this) + 0x24, 1);
-
-    *reinterpret_cast<TESIdleForm**>(reinterpret_cast<char*>(this) + 0x18) =
-        dynamic_cast<TESIdleForm*>(_ref_004839c0(apLoadGameBuffer->ReadFormIdentifier()));
-
-    *reinterpret_cast<TESIdleForm**>(reinterpret_cast<char*>(this) + 0x1c) =
-        dynamic_cast<TESIdleForm*>(_ref_004839c0(apLoadGameBuffer->ReadFormIdentifier()));
-
-    *reinterpret_cast<TESSound**>(reinterpret_cast<char*>(this) + 0x20) =
-        dynamic_cast<TESSound*>(_ref_004839c0(apLoadGameBuffer->ReadFormIdentifier()));
+    buffer->LoadData(&eEmotion, sizeof(eEmotion));
+    buffer->LoadData(&uiEmotion, sizeof(uiEmotion));
+    buffer->LoadData(&bUseEmotion, sizeof(bUseEmotion));
+    pSpeakerIdle = dynamic_cast<TESIdleForm*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
+    pListenIdle = dynamic_cast<TESIdleForm*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
+    pVoiceSound = dynamic_cast<TESSound*>(TESForm::GetFormByID(buffer->ReadFormIdentifier()));
 }
 
 namespace fnv_0083da50 {
@@ -1337,18 +1277,6 @@ struct Str6a70
     Str6a70& __thiscall operator=(char const*);
 };
 
-struct BGSLoadGameBufferLoadStringHelper
-{
-    char* __thiscall LoadString(char*);
-};
-
-struct BGSLoadFormBufferHelper
-{
-    unsigned int __thiscall ReadFormIdentifier();
-    void __thiscall ReadTypedData(void*, unsigned int);
-};
-
-TESForm* __cdecl _ref_004839c0(unsigned int formID);
 extern void* _DAT_01183028;
 
 struct FUN_0083fbe0_Class
@@ -1365,26 +1293,26 @@ void __thiscall FUN_0083fbe0_Class::ExtraInfoGeneralTopic_Data_LoadGame(BGSLoadG
 {
     char string[500];
 
-    reinterpret_cast<BGSLoadGameBufferLoadStringHelper*>(apLoadGameBuffer)->LoadString(string);
+    apLoadGameBuffer->LoadString(string);
     reinterpret_cast<Str6a70*>(this)->operator=(string);
 
-    reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadTypedData(reinterpret_cast<char*>(this) + 0x08, 1);
-    reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadTypedData(reinterpret_cast<char*>(this) + 0x24, 1);
-    reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadTypedData(reinterpret_cast<char*>(this) + 0x25, 1);
-    reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadTypedData(reinterpret_cast<char*>(this) + 0x09, 1);
-    reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadTypedData(reinterpret_cast<char*>(this) + 0x0A, 1);
+    apLoadGameBuffer->LoadData(reinterpret_cast<char*>(this) + 0x08, 1);
+    apLoadGameBuffer->LoadData(reinterpret_cast<char*>(this) + 0x24, 1);
+    apLoadGameBuffer->LoadData(reinterpret_cast<char*>(this) + 0x25, 1);
+    apLoadGameBuffer->LoadData(reinterpret_cast<char*>(this) + 0x09, 1);
+    apLoadGameBuffer->LoadData(reinterpret_cast<char*>(this) + 0x0A, 1);
 
     *reinterpret_cast<TESQuest**>(reinterpret_cast<char*>(this) + 0x14) = dynamic_cast<TESQuest*>(
-        _ref_004839c0(reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadFormIdentifier()));
+        TESForm::GetFormByID(apLoadGameBuffer->ReadFormIdentifier()));
 
     *reinterpret_cast<TESTopic**>(reinterpret_cast<char*>(this) + 0x28) = dynamic_cast<TESTopic*>(
-        _ref_004839c0(reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadFormIdentifier()));
+        TESForm::GetFormByID(apLoadGameBuffer->ReadFormIdentifier()));
 
     *reinterpret_cast<TESTopic**>(reinterpret_cast<char*>(this) + 0x1C) = dynamic_cast<TESTopic*>(
-        _ref_004839c0(reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadFormIdentifier()));
+        TESForm::GetFormByID(apLoadGameBuffer->ReadFormIdentifier()));
 
     *reinterpret_cast<TESTopicInfo**>(reinterpret_cast<char*>(this) + 0x18) = dynamic_cast<TESTopicInfo*>(
-        _ref_004839c0(reinterpret_cast<BGSLoadFormBufferHelper*>(apLoadGameBuffer)->ReadFormIdentifier()));
+        TESForm::GetFormByID(apLoadGameBuffer->ReadFormIdentifier()));
 }
 
 // FUN_00822440 - 0x00822440, 99 bytes.
@@ -3568,69 +3496,32 @@ void __stdcall CallVirtualOnContainedNode(char* a1)
     target->unk08();
 }
 
-struct SoundEntry
-{
-    TESSound* form;
-};
-
-struct SoundListNode
-{
-    SoundEntry** Data();
-    SoundListNode* Next();
-};
-
-struct SoundQueue
-{
-    void SaveGame(BGSSaveFormBuffer* buffer);
-};
-
-struct SoundTimer
-{
-    SoundQueue* m_queue;
-    int unk04;
-    unsigned int m_uiStartTime;
-    int m_fAnimationDuration;
-    unsigned char m_flag10;
-    unsigned char m_flag11;
-    int unk14;
-    SoundListNode m_kNode;
-    void RadioEntry_Data_Save(BGSSaveFormBuffer* buffer);
-};
-
-// Writes elapsed time, timer fields, and queued sound forms to the buffer, patches the count, then saves the queue if present.
 // @fnv 0x00836110
-// src: COMMUNITY 0x00836110
-// pdb: FalloutRadio::StationState::SaveGame | FalloutRadio.obj | debug, object-file gap fill, medium
-// pdb params: apSaveGameBuffer
-// pdb locals: bhasConvo, imodifiedStartTime, plist, isaveGameBufferPos, isaveGameCount, preceiver
-void SoundTimer::RadioEntry_Data_Save(BGSSaveFormBuffer* buffer)
+void FalloutRadio::RadioConversation::SaveGame(BGSSaveGameBuffer* buffer)
 {
-    int elapsed_2 = BSAudio::QInstance()->GetSynchTime() - m_uiStartTime;
-    if (m_fAnimationDuration <= 0)
-        elapsed_2 = 0;
-    buffer->SaveData(&elapsed_2, 4u, 0);
-    buffer->SaveData(&m_fAnimationDuration, 4u, 0);
-    buffer->SaveData(&m_flag10, 1u, 0);
-    buffer->SaveData(&m_flag11, 1u, 0);
-    buffer->SaveData(&unk14, 4u, 0);
-    int count = 0;
-    unsigned int position = buffer->GetPos();
-    SoundListNode* node3 = &m_kNode;
-    while (node3)
+    unsigned int elapsed = BSAudio::QInstance()->GetSynchTime() - nextUpdate;
+    if (state <= 0)
+        elapsed = 0;
+    buffer->SaveData(static_cast<void*>(&elapsed), 4u, 0u);
+    buffer->SaveData(static_cast<void*>(&state), 4u, 0u);
+    buffer->SaveData(&signal, 1u, 0u);
+    buffer->SaveData(&targetSignal, 1u, 0u);
+    buffer->SaveData(static_cast<void*>(&flags), 4u, 0u);
+    unsigned int count = 0;
+    const unsigned int mark = buffer->StartVariableSizedValue();
+    for (auto* node = &receivers; node; node = node->GetNext())
     {
-        SoundEntry* entry = *node3->Data();
-        if (entry)
+        if (auto* receiver = node->GetItem())
         {
-            buffer->SerializeFormData(entry->form, 0);
-            count++;
+            buffer->SerializeFormData(receiver->form, 0u);
+            ++count;
         }
-        node3 = node3->Next();
     }
-    buffer->SaveVariableSizedValue_00865ff0(count, position);
-    bool hasQueue7 = (bool)(m_queue != 0);
-    buffer->SaveData(&hasQueue7, 1u, 0);
-    if (hasQueue7)
-        m_queue->SaveGame(buffer);
+    buffer->SaveVariableSizedValue_00865ff0(count, mark);
+    bool hasConversation = conversation != nullptr;
+    buffer->SaveData(&hasConversation, 1u, 0u);
+    if (hasConversation)
+        conversation->SaveGameBGS_0083c270(buffer);
 }
 
 extern int DAT_0107cdac;

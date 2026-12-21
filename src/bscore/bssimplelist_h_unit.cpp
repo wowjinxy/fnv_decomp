@@ -15,6 +15,10 @@
 #include "../../include/TESWeather.h"
 #include "bssimplelist.inl"
 #include "../../include/FalloutRadioLists.h"
+#include "../../include/BSSimpleListRadio.inl"
+#include "../../include/Conversation.h"
+
+class DialogueResponse;
 
 #include "../../include/EnchantmentItem.h"
 #include "../../include/MagicItem.h"
@@ -731,80 +735,32 @@ bool FUN_007d8040_shell::ListBox_BGSSaveLoadFileEntry_RemoveItem(void* apItem)
     return ListBox_BGSSaveLoadFileEntry_Remove(_pNode, pPrevNode);
 }
 
-struct BGSLoadFormBuffer;
-
-// pdb: class Conversation, size 0xc (here 0x1), 2 members
-struct Conversation
-{
-    void InitLoadGame_0083c420(BGSLoadFormBuffer*);
-};
-
-struct FUN_008363a0_item
-{
-    int target;
-};
-
-struct FUN_008363a0_node
-{
-    bool _ref_008256d0();
-    FUN_008363a0_item** _ref_006815c0();
-    void _ref_0063f7b0();
-    void _ref_00905330(FUN_008363a0_item**);
-    FUN_008363a0_node* FUN_00726070();
-};
-
-struct FUN_008363a0_shell
-{
-    Conversation* m_conv;
-    char pad04[0x14];
-    FUN_008363a0_node m_kNode;
-    void ProcessEntries_008363a0(BGSLoadFormBuffer* buf);
-};
-
 // @fnv 0x008363a0
-// src: GUESS 0x008363a0 (confidence: low)
-// pdb: FalloutRadio::StationState::InitLoadGame | FalloutRadio.obj | debug, object-file gap fill, medium
-// pdb params: apLoadGameBuffer
-// pdb locals: plist, plastList, preceiver, bremove
-void FUN_008363a0_shell::ProcessEntries_008363a0(BGSLoadFormBuffer* pBuffer)
+void FalloutRadio::RadioConversation::InitLoadGame(BGSLoadGameBuffer* buffer)
 {
-    if (m_conv)
+    if (conversation)
+        conversation->InitLoadGame_0083c420(buffer);
+
+    // Only the links belong to the station. Receivers live in the global list.
+    auto* list = &receivers;
+    BSSimpleList<RadioReceiver*>* prev = nullptr;
+    while (list && !list->IsEmpty())
     {
-        m_conv->InitLoadGame_0083c420(pBuffer);
-    }
-    FUN_008363a0_node* list = (FUN_008363a0_node*)&m_kNode;
-    FUN_008363a0_node* prev = 0;
-    while (list && !list->_ref_008256d0())
-    {
-        FUN_008363a0_item* item = *list->_ref_006815c0();
-        bool remove = false;
-        if (item)
-        {
-            if (!item->target)
-            {
-                remove = true;
-            }
-        }
-        else
-        {
-            remove = true;
-        }
-        if (remove)
+        auto* item = list->GetItem();
+        if (!item || !item->form)
         {
             if (prev)
             {
-                prev->_ref_00905330(list->_ref_006815c0());
-                list = prev->FUN_00726070();
+                prev->Remove(list->GetItem());
+                list = prev->GetNext();
             }
             else
-            {
-                list->_ref_0063f7b0();
-            }
+                list->RemoveHead();
         }
         else
         {
             prev = list;
-            list = list->FUN_00726070();
+            list = list->GetNext();
         }
     }
 }
@@ -1333,6 +1289,22 @@ template void BSSimpleList<FalloutRadio::RadioReceiver*>::RemoveHead();
 template BSSimpleList<unsigned int>::BSSimpleList();
 template BSSimpleList<unsigned int>::~BSSimpleList();
 template void BSSimpleList<unsigned int>::RemoveAll();
+template void BSSimpleList<FalloutRadio::RadioStationState*>::AddHead(FalloutRadio::RadioStationState*&);
+template void BSSimpleList<unsigned int>::AddHead(unsigned int&);
+template BSSimpleList<DialogueItem*>::BSSimpleList();
+template BSSimpleList<DialogueItem*>::~BSSimpleList();
+template void BSSimpleList<DialogueItem*>::RemoveAll();
+template DialogueItem*& BSSimpleList<DialogueItem*>::GetItem();
+template BSSimpleList<DialogueItem*>* BSSimpleList<DialogueItem*>::GetNext();
+template bool BSSimpleList<DialogueItem*>::IsEmpty();
+template void BSSimpleList<DialogueItem*>::AddTail(DialogueItem*&);
+template BSSimpleList<DialogueResponse*>::BSSimpleList();
+template BSSimpleList<DialogueResponse*>::~BSSimpleList();
+template void BSSimpleList<DialogueResponse*>::RemoveAll();
+template DialogueResponse*& BSSimpleList<DialogueResponse*>::GetItem();
+template BSSimpleList<DialogueResponse*>* BSSimpleList<DialogueResponse*>::GetNext();
+template bool BSSimpleList<DialogueResponse*>::IsEmpty();
+template void BSSimpleList<DialogueResponse*>::AddTail(DialogueResponse*&);
 
 extern unsigned char DAT_011dd436;
 

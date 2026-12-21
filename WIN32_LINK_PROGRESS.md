@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E424
+## Win32 checkpoint: E425
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,290 | **11,889** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,185 | **11,994** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,055 | **439** |
-| Separate modular check, with the expanded provider set (rechecked E424) | 8,057 | 4,028 | **4,029** |
+| Separate modular check, with the expanded provider set (rechecked E425) | 8,057 | 4,023 | **4,034** |
 
-Compared with E423 (6a10e083), radio receiver ownership and list operations cleared 18 unresolved names (18 mentions), including four startup names, with no additions or changes to duplicates. The modular count is a separate check.
+Compared with E424 (0282a156), radio and dialogue serialization and form IDs cleared 105 unresolved names (127 mentions), with no additions. Duplicate and six-step startup sets were unchanged. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,364 unresolved names, 17 duplicates and 126 startup names. Against the later integrated int280 build, the net reductions are 3,347, 14 and 153 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,469 unresolved names, 17 duplicates and 126 startup names. Against the later integrated int280 build, the net reductions are 3,452, 14 and 153 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E425: int425cs: 246/246 compiled, 255 Bethesda combinations with zero duplicate definitions. 127 unchanged; 128 including BSCore replaced six unresolved names with one Conversation::InitLoadGame_0083c420 dependency supplied by unit 417 in the full game. int425v: 82 Gamebryo providers at 0/0; 90 and 93 libraries at 4,229 and 4,023 unresolved (-6/+1) with no duplicates. All 93 input hashes stable.
 
 E424: int424cs: 246/246 compiled, all 255 Bethesda sets duplicate-free. The 128 containing BSCore traded the unresolved Entry2 cleanup for the typed RadioReceiver destructor supplied by full-game unit 2688, 127 unchanged. int424v: 82 Gamebryo providers independently linked (0/0); 90 and 93 at 4,234 and 4,028 with the same -1/+1 and no duplicates; 93 hashes stable.
 
@@ -521,6 +523,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E425: PC 00835F10 writes the receiver record, 00835F80 stages its ID and four flag bytes without touching either sound, and 00835FE0 resolves the reference. Radio stations own their list nodes but borrow receivers. Wired 008366E0/008368B0 and conversation, item and response records to typed game buffers. Fixed the old InitLoadGame symbol mapped to the save routine. Restored the 3-byte ID codec, scalar forward/reverse maps, distinct form and worldspace map slots, and packed reference records. Verified all 27 dynamic-ID comparisons in nine units against PC 00469860. Reviewed the call targets of 20 compiled routines including the reordered loop increments and version check. All 68,666 recorded function addresses and sizes retained; 29 changed function symbols are present in their rebuilt objects. Win32 test_form_id_codec.py /Od and /O2 passed packed IDs, collisions, nulls, dynamic high bit, station construction, borrowed links, pruning, populated dialogue selection, unresolved speakers and byte-identical dialogue re-save. test_save_buffer.py, test_first_word_reads.py and test_pathing_los.py passed. The dialogue fixture frees its own objects; production destruction, playback and loading a whole game save remain untested.
 - E424: PC receiver constructor 008327D0 touches only two 12-byte sound handles at +04 and +10, leaving form and flags at +1C..1F untouched. Destructor 008321E0 reverses handle order without playback operations. All three allocations and four deletes now agree on 32 bytes, avoiding the unrelated Rec constructor emitted by Havok units 1863 and 1958. Both generated scalar deleting destructors match 00832190's 44 bytes after masking the two call displacements. Four lookups call 00832930, including load-game code. Receiver-only membership and first-match removal respect the inline list head; excluded the unrelated InventoryStackRecord specialization from the first trial. All five layout checks survived generation. The other nine units retained 1,610 public code section byte sequences and the same external reference counts. 68,666 function addresses and sizes unchanged. Win32 tools/test_first_word_reads.py passed /Od and /O2 with the game allocator: both handles initialized, reference and flags untouched, placement vs deleting destructor, duplicate link removal, borrowed lookup, null and missing, inventory and ID regressions. No playback or full shutdown tested.
 - E423: The PC constructs three separate inline 8-byte lists for active stations, receivers and discovered IDs (011DD554/58C/59C). Replaced three four-byte placeholders in the existing global initializer unit; the Win32 size assertion survived generation. Matched all three constructor calls to 0096A2D0 and exit handlers to 0046FFB0 -> 00470470, retaining the PC registration order. Moved the six identical typed reads from the declaration variant to BSCore with their lifetime methods. All 210 retained public code sections in the two radio and map units stayed byte-identical. 00832010 now calls RefreshRadioReceivers(true) and walks those same heads: all 310 compiled bytes unchanged, all 16 call targets in PC order. The explicit payload destructors remain unresolved; list cleanup deletes links, not station, receiver or conversation objects. All 68,666 function addresses and sizes preserved. Win32 tools/test_first_word_reads.py passed /Od and /O2 with two cycles on all three production globals, checking independent tails, payload lifetime and full-width discovered IDs. No full shutdown, playback or launch tested.
 - E422: Reused BSCore's GetItem, GetNext and IsEmpty on the two FalloutRadio pointer list types only. 50 typed reads plus 9 previously anonymous calls in 00832930 and 008359E0: all 59 calls in ten COFF bodies retain instruction bytes and match PC call order, including mixed numeric and RadioStationRef loops. Other types stay separate. All 85 public BSCore code sections in unit 30 remain byte-identical. Both GetItem and GetNext specializations match PC 006815C0 and 00726070 byte-for-byte; IsEmpty matches 008256D0 except for zero-extension of the return byte. Both list layout checks survived generation. All 68,666 mapped function addresses and sizes preserved. Win32 tools/test_first_word_reads.py passed /Od and /O2 for writable slot identity, a null item with a successor, non-owning traversal, inventory identity and sound ID comparison. This does not exercise radio playback or shutdown.
@@ -1665,6 +1668,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int422r/strict-x86 (3 rebuilt) | 114,323 | 580 | 1,073 | Strict -8/+0 names, -6/+0 startup; duplicate set unchanged. LNK1120 remains. |
 | int423s/strict-x86 (5 rebuilt) | 114,308 | 580 | 1,059 | Strict -15/+0 names, -14/+0 startup; duplicate set unchanged. LNK1120 remains. |
 | int424s/strict-x86 (13 rebuilt) | 114,290 | 580 | 1,055 | Strict -18/+0 names, -4/+0 startup; duplicate set unchanged. LNK1120 remains. |
+| int425s/strict-x86 (77 rebuilt) | 114,185 | 580 | 1,055 | Strict -105/+0; unchanged startup and duplicate sets. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1785,7 +1789,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Check 00835F10 (receiver save, not InitLoadGame) and 00835F80 (load); distinguish 00835FE0 resolution of the stored reference from 00835F10. Then verify station 00832160 and its conversation cleanup 00798450, including aliased conversation pointers and distinct explicit shutdown order.
+- Next: Verify and wire station teardown 00832160/008321C0/00836030, conversation 00798450/0083B8D0/0083B930 and dialogue item/response cleanup. Separate aliased from distinct pointers; keep explicit Shutdown and Revert order distinct. Check the seven DialogueItem delete relocations across five units against the native game deallocator.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

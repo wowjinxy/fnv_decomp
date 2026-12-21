@@ -21,6 +21,8 @@
 #include "../../../../include/TESWorldSpace.h"
 
 #include "bgssaveloadinitialdata_packet.h"
+#include "BGSNumericIDIndex.h"
+#include "FormIDConverter.h"
 // @fnv 0x0084e700
 // pdb: BGSSaveLoadInitialData::GetInitialDataType | BGSSaveLoadInitialData.obj | debug, call graph (shared callers), medium
 // pdb params: apForm, aiChangeFlags
@@ -239,44 +241,44 @@ bool __cdecl BGSSaveLoadInitialData_IsInitialDataCellType(int aeType)
     return DAT_011a2232[aeType * 3];
 }
 
-struct BGSNumericIDIndex3
-{
-    unsigned char a;
-    unsigned char b;
-    unsigned char c;
-};
-// Sets the three bytes of the BGSNumericIDIndex3 to zero and returns the object.
 // @fnv 0x0084eaf0
-BGSNumericIDIndex3* __fastcall ClearNumericIDIndex(BGSNumericIDIndex3* self)
+BGSNumericIDIndex::BGSNumericIDIndex()
+    : m_ucIDByte0(0), m_ucIDByte1(0), m_ucIDByte2(0)
 {
-    self->a = 0;
-    self->b = 0;
-    self->c = 0;
-    return self;
 }
 
-namespace fnv_0084eb20 {
-struct BGSNumericIDIndex3
+// These are serialized records, not the aligned in-memory placement data.
+#pragma pack(push, 1)
+struct RefLocData
 {
-    BGSNumericIDIndex3* CreatedReferenceInitialData_CreatedReferenceInitialData();
-    void ReferenceLocationInitialData_ReferenceLocationInitialData();
+    BGSNumericIDIndex location;
+    NiPoint3 pos;
+    NiPoint3 rot;
+    RefLocData();
 };
-struct Dummy84eaf0
+struct CreatedRefData
 {
-    void ClearNumericIDIndex();
+    RefLocData base;
+    unsigned char flags;
+    BGSNumericIDIndex bound;
+    CreatedRefData();
 };
+struct MovedRefData
+{
+    RefLocData base;
+    BGSNumericIDIndex original;
+    short originalCellX;
+    short originalCellY;
+    MovedRefData();
+};
+#pragma pack(pop)
 
-// Calls FUN_0084eac0 on this object, then ClearNumericIDIndex on the sub-object at offset 0x1C, and returns this.
+static_assert(sizeof(void*) != 4 || sizeof(RefLocData) == 0x1b, "Win32 saved position");
+static_assert(sizeof(void*) != 4 || sizeof(CreatedRefData) == 0x1f, "Win32 created reference");
+static_assert(sizeof(void*) != 4 || sizeof(MovedRefData) == 0x22, "Win32 moved reference");
+
 // @fnv 0x0084eb20
-// src: COMMUNITY 0x0084eb20
-// pdb: CreatedReferenceInitialData::CreatedReferenceInitialData | BGSSaveLoadInitialData.obj | debug, upstream name already matches, high
-BGSNumericIDIndex3* __thiscall BGSNumericIDIndex3::CreatedReferenceInitialData_CreatedReferenceInitialData()
-{
-    ReferenceLocationInitialData_ReferenceLocationInitialData();
-    ((Dummy84eaf0*)((char*)this + 0x1C))->ClearNumericIDIndex();
-    return this;
-}
-}  // namespace fnv_0084eb20
+CreatedRefData::CreatedRefData() = default;
 
 // Sets or clears the cell-changed bit in the load buffer flags.
 // @fnv 0x0084f880
@@ -330,58 +332,11 @@ unsigned int BGSSaveLoadInitialData_GetInitialDataTypeSize(int aiIndex)
     return (unsigned char)DAT_011a2230[aiIndex * 3];
 }
 
-struct Dummy84eaf0
-{
-    void ClearNumericIDIndex();
-    char _pad[3];
-};
-
-#pragma pack(push, 1)
-struct Outer84eac0 : Dummy84eaf0
-{
-    NiPoint3 m1;
-    NiPoint3 m2;
-    Outer84eac0* ReferenceLocationInitialData_ReferenceLocationInitialData();
-};
-#pragma pack(pop)
-// Calls ClearNumericIDIndex, then invokes FUN_006815c0 on m1 and m2, and returns this.
 // @fnv 0x0084eac0
-// src: COMMUNITY 0x0084eac0
-// pdb: ReferenceLocationInitialData::ReferenceLocationInitialData | BGSSaveLoadInitialData.obj | debug, upstream name already matches, high
-Outer84eac0* Outer84eac0::ReferenceLocationInitialData_ReferenceLocationInitialData()
-{
-    Dummy84eaf0::ClearNumericIDIndex();
-    m1.FUN_006815c0();
-    m2.FUN_006815c0();
-    return this;
-}
+RefLocData::RefLocData() = default;
 
-namespace fnv_0084eb50 {
-struct Dummy84eaf0
-{
-    void ClearNumericIDIndex();
-};
-struct Base84eac0
-{
-    void ReferenceLocationInitialData_ReferenceLocationInitialData();
-};
-struct S84eb50
-{
-    char _pad[0x1B];
-    Dummy84eaf0 m;
-    S84eb50* MovedReferenceInitialData_MovedReferenceInitialData();
-};
-// Calls the base FUN_0084eac0, then calls ClearNumericIDIndex on member m, and returns this.
 // @fnv 0x0084eb50
-// src: COMMUNITY 0x0084eb50
-// pdb: MovedReferenceInitialData::MovedReferenceInitialData | BGSSaveLoadInitialData.obj | debug, upstream name already matches, high
-S84eb50* S84eb50::MovedReferenceInitialData_MovedReferenceInitialData()
-{
-    ((Base84eac0*)this)->ReferenceLocationInitialData_ReferenceLocationInitialData();
-    m.ClearNumericIDIndex();
-    return this;
-}
-}  // namespace fnv_0084eb50
+MovedRefData::MovedRefData() = default;
 
 class GameFileBuf
 {
@@ -517,15 +472,6 @@ TESForm* __cdecl BGSSaveLoadInitialData_CreateReference(unsigned int aiFormID, R
 
 void __cdecl SaveGameWarning(const char*, ...);
 
-struct BGSSaveLoadGame_SubAccessor
-{
-    unsigned short AddFormID(unsigned int);
-};
-
-struct FUN_00853570_shell
-{
-    void BGSNumericIDIndex_SetNumericID(unsigned int);
-};
 
 // Save-specific entry point not declared by the shared ExtraDataList header.
 struct ExtraDataListSaveAccess : ExtraDataList
@@ -567,39 +513,6 @@ struct ExteriorCellShortData
     unsigned short detachTimeHigh;
 };
 
-struct Byte4
-{
-    unsigned char a, b, c, d;
-};
-struct Byte12
-{
-    Byte4 p0, p1, p2;
-};
-
-struct RefLocData
-{
-    unsigned char id0, id1, id2;
-    Byte12 pos;
-    Byte12 rot;
-    RefLocData* ReferenceLocationInitialData_ReferenceLocationInitialData();
-};
-
-struct CreatedRefInitialData
-{
-    RefLocData base;
-    unsigned char flags;
-    unsigned char bound0, bound1, bound2;
-    CreatedRefInitialData* CreatedReferenceInitialData_CreatedReferenceInitialData();
-};
-
-struct MovedRefInitialData
-{
-    RefLocData base;
-    unsigned char orig0, orig1, orig2;
-    short originalCellX;
-    short originalCellY;
-    MovedRefInitialData* MovedReferenceInitialData_MovedReferenceInitialData();
-};
 
 // Save-specific entry point not declared by the shared TESObjectREFR header.
 struct TESObjectREFRSaveAccess : TESObjectREFR
@@ -621,8 +534,8 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
     case INITIAL_DATA_TYPE_INITIAL_DATA_EXTERIOR_CELL_CHAR: {
         ExteriorCellCharData data;
         TESObjectCELL* cell = (TESObjectCELL*)apForm;
-        data.worldID = ((BGSSaveLoadGame_SubAccessor*)g_BGSSaveLoadGame->GetHavokWorldObjectCountInSceneGraph_0084e3a0())
-                           ->AddFormID(cell->GetParentWorldSpace()->GetFormID());
+        data.worldID = static_cast<unsigned short>(
+            g_BGSSaveLoadGame->GetWorldspaceFormIDMap()->AddFormID(cell->GetParentWorldSpace()->GetFormID()));
         data.cellX = (char)cell->GetCellGridX();
         data.cellY = (char)cell->GetCellGridY();
         data.detachTime = cell->GetDetachTime();
@@ -632,8 +545,8 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
     case INITIAL_DATA_TYPE_INITIAL_DATA_EXTERIOR_CELL_SHORT: {
         ExteriorCellShortData data;
         TESObjectCELL* cell = (TESObjectCELL*)apForm;
-        data.worldID = ((BGSSaveLoadGame_SubAccessor*)g_BGSSaveLoadGame->GetHavokWorldObjectCountInSceneGraph_0084e3a0())
-                           ->AddFormID(cell->GetParentWorldSpace()->GetFormID());
+        data.worldID = static_cast<unsigned short>(
+            g_BGSSaveLoadGame->GetWorldspaceFormIDMap()->AddFormID(cell->GetParentWorldSpace()->GetFormID()));
         data.cellX = cell->GetCellGridX();
         data.cellY = cell->GetCellGridY();
         *(unsigned int*)&data.detachTimeLow = cell->GetDetachTime();
@@ -669,10 +582,10 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
             }
         }
         RefLocData refData;
-        refData.ReferenceLocationInitialData_ReferenceLocationInitialData();
-        ((FUN_00853570_shell*)&refData)->BGSNumericIDIndex_SetNumericID(cell->GetFormID());
-        *(NiPoint3*)&refData.pos = pos3;
-        *(NiPoint3*)&refData.rot = rot_2;
+
+        refData.location.SetNumericID(cell->GetFormID());
+        refData.pos = pos3;
+        refData.rot = rot_2;
         apSaveGameBuffer->SaveData(&refData, 0x1b, 0);
         break;
     }
@@ -683,11 +596,11 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
         {
             kLoc = (TESForm*)pRefr->GetParentCell();
         }
-        CreatedRefInitialData createdRefData;
-        createdRefData.CreatedReferenceInitialData_CreatedReferenceInitialData();
-        ((FUN_00853570_shell*)&createdRefData)->BGSNumericIDIndex_SetNumericID(kLoc->GetFormID());
-        *(NiPoint3*)&createdRefData.base.pos = *((const TESObjectREFR*)pRefr)->GetPos();
-        *(NiPoint3*)&createdRefData.base.rot = *pRefr->FUN_00430830();
+        CreatedRefData createdRefData;
+
+        createdRefData.base.location.SetNumericID(kLoc->GetFormID());
+        createdRefData.base.pos = *((const TESObjectREFR*)pRefr)->GetPos();
+        createdRefData.base.rot = *pRefr->FUN_00430830();
         TESBoundObject* baseObject3 = pRefr->GetObjectReference();
         if (pRefr->IsActor() && ((BGSChangeFlags*)&aiChangeFlags)->Test(0x40000))
         {
@@ -697,7 +610,7 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
                 baseObject3 = boundObj4;
             }
         }
-        ((FUN_00853570_shell*)&createdRefData.bound0)->BGSNumericIDIndex_SetNumericID(baseObject3->GetFormID());
+        createdRefData.bound.SetNumericID(baseObject3->GetFormID());
         createdRefData.flags = 1;
         if (pRefr->TESObjectREFR_GetRefPersists_005653d0())
         {
@@ -736,17 +649,17 @@ INITIAL_DATA_TYPE __cdecl BGSSaveLoadInitialData_SaveInitialData(BGSSaveFormBuff
                 rot_2 = *pRefr->FUN_00430830();
             }
         }
-        MovedRefInitialData movedRefDataTmp;
-        movedRefDataTmp.MovedReferenceInitialData_MovedReferenceInitialData();
-        ((FUN_00853570_shell*)&movedRefDataTmp)->BGSNumericIDIndex_SetNumericID(locMain->GetFormID());
-        *(NiPoint3*)&movedRefDataTmp.base.pos = pos3;
-        *(NiPoint3*)&movedRefDataTmp.base.rot = rot_2;
+        MovedRefData movedRefDataTmp;
+
+        movedRefDataTmp.base.location.SetNumericID(locMain->GetFormID());
+        movedRefDataTmp.base.pos = pos3;
+        movedRefDataTmp.base.rot = rot_2;
         NiPoint3 editorPos;
         NiPoint3 editorRot5;
         TESForm* editorCell = 0;
         if (pRefr->GetStartingPosition(&editorPos, &editorRot5, &editorCell, 0))
         {
-            ((FUN_00853570_shell*)&movedRefDataTmp.orig0)->BGSNumericIDIndex_SetNumericID(editorCell->GetFormID());
+            movedRefDataTmp.original.SetNumericID(editorCell->GetFormID());
             movedRefDataTmp.originalCellX = (short)(TruncateFloatToInt(editorPos.x) >> 12);
             movedRefDataTmp.originalCellY = (short)(TruncateFloatToInt(editorPos.y) >> 12);
         }
@@ -804,31 +717,6 @@ struct IntCellData
     int unk00;
 };
 
-struct CreatedRefData
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1C;
-    CreatedRefData* CreatedReferenceInitialData_CreatedReferenceInitialData();
-};
-struct MovedRefData
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1C;
-    int unk20;
-    MovedRefData* MovedReferenceInitialData_MovedReferenceInitialData();
-};
 struct InitDataA
 {
     void CellInitialData_Initialize_CHAR(ExtCellCharData*);
@@ -887,7 +775,6 @@ void BGSSaveLoadInitialData_LoadInitialDataStruct(BGSLoadFormBuffer* apBuffer, I
     }
     case INITIAL_DATA_TYPE_INITIAL_DATA_REFERENCE_LOCATION: {
         RefLocData kData;
-        kData.ReferenceLocationInitialData_ReferenceLocationInitialData();
         memcpy(&kData, apBuffer, uiSize);
         InitDataD* pInit = (InitDataD*)apInitialDataBuffer;
         pInit->ReferenceInitialData_Initialize_LOCATION(&kData);
@@ -895,7 +782,6 @@ void BGSSaveLoadInitialData_LoadInitialDataStruct(BGSLoadFormBuffer* apBuffer, I
     }
     case INITIAL_DATA_TYPE_INITIAL_DATA_CREATED_REFERENCE: {
         CreatedRefData kData;
-        kData.CreatedReferenceInitialData_CreatedReferenceInitialData();
         memcpy(&kData, apBuffer, uiSize);
         InitDataE* p = (InitDataE*)apInitialDataBuffer;
         p->ReferenceInitialData_Initialize_CREATED(&kData);
@@ -903,7 +789,6 @@ void BGSSaveLoadInitialData_LoadInitialDataStruct(BGSLoadFormBuffer* apBuffer, I
     }
     case INITIAL_DATA_TYPE_INITIAL_DATA_MOVED_REFERENCE: {
         MovedRefData kData;
-        kData.MovedReferenceInitialData_MovedReferenceInitialData();
         memcpy(&kData, apBuffer, uiSize);
         InitDataF* p = (InitDataF*)apInitialDataBuffer;
         p->ReferenceInitialData_Initialize_MOVED(&kData);

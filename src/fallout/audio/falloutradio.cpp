@@ -8,9 +8,17 @@
 
 #include "../../../include/BSSoundHandle.h"
 #include "../../../include/BGSLoadGameBuffer.h"
+#include "../../../include/BGSSaveGameBuffer.h"
+#include "../../../include/Conversation.h"
+#include <cstring>
+#include <cstdint>
 #include "../../../include/FalloutRadioLists.h"
 #include "../../../include/BSSimpleListRadio.inl"
 #include <stddef.h>
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, flags) == 0x14, "Win32 station flags");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, receivers) == 0x18, "Win32 station links");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioStationState, station) == 4, "Win32 station state");
+static_assert(sizeof(void*) != 4 || sizeof(FalloutRadio::RadioStationState) == 0x24, "Win32 station");
 
 static_assert(sizeof(void*) != 4 || sizeof(FalloutRadio::RadioReceiver) == 0x20, "Win32 radio receiver");
 static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioReceiver, sound) == 4, "Win32 primary sound");
@@ -64,11 +72,12 @@ class RadioAudioHandleView
     BSSoundHandle GetSoundHandleByEditorID(const char*, unsigned int);
 };
 
-class TeleportableReference
+TESForm* __cdecl TESForm_GetFormByNumericID(unsigned int);
+
+void FalloutRadio::RadioReceiver::InitLoadGame(BGSLoadGameBuffer*)
 {
-  public:
-    void InitLoadGame(BGSLoadGameBuffer*);
-};
+    form = savedFormID ? dynamic_cast<TESObjectREFR*>(TESForm_GetFormByNumericID(savedFormID)) : nullptr;
+}
 
 // pdb: class FalloutAudioMedia, size 0x1, 0 members
 class FalloutAudioMedia
@@ -192,11 +201,11 @@ void FalloutRadio::RefreshRadioReceivers(bool bRemoveAll)
                 locals.station = locals.stationNode->GetItem();
                 if (locals.station)
                 {
-                    while (locals.station->receivers.IsInList(locals.receiver))
+                    while (locals.station->station.receivers.IsInList(locals.receiver))
                     {
                         locals.receiver->sound.Stop();
                         locals.receiver->sound.Release();
-                        locals.station->receivers.Remove(locals.receiver);
+                        locals.station->station.receivers.Remove(locals.receiver);
                     }
                 }
                 locals.stationNode = locals.stationNode->GetNext();
@@ -303,7 +312,7 @@ void FalloutRadio::InitLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
     {
         locals.firstReceiver = locals.firstNode->GetItem();
         if (locals.firstReceiver)
-            reinterpret_cast<TeleportableReference*>(locals.firstReceiver)->InitLoadGame(apLoadGameBuffer);
+            locals.firstReceiver->InitLoadGame(apLoadGameBuffer);
         locals.firstNode = locals.firstNode->GetNext();
     }
     locals.stationNode = &DAT_011dd554;
@@ -447,7 +456,10 @@ FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver(TESObjectRE
         bool found = false;
         while (node && !node->IsEmpty() && !found)
         {
-            if (apRequestedReceiver == node->GetItem()->form)
+            // During load the key is a staged form ID, not yet a live reference.
+            uintptr_t key;
+            std::memcpy(&key, &node->GetItem()->form, sizeof(key));
+            if (reinterpret_cast<uintptr_t>(apRequestedReceiver) == key)
             {
                 result = node->GetItem();
                 found = true;
@@ -962,27 +974,14 @@ void FUN_00832490_shell::SetFlag100(bool enabled)
 FalloutRadio::RadioReceiver::RadioReceiver()
 {}
 
-struct FUN_00833170
-{
-    int m0;
-    int m1;
-    int m2;
-    int m3;
-    int m4;
-    int m5;
-    SL m6;
-    FUN_00833170();
-};
-// Initializes the object's fields m0 through m3 and m5 to zero.
 // @fnv 0x00833170
-// pdb: FalloutRadio::StationState::StationState | FalloutRadio.obj | debug, object-file gap fill, medium
-FUN_00833170::FUN_00833170()
+FalloutRadio::RadioConversation::RadioConversation()
 {
-    m0 = 0;
-    m1 = 0;
-    m2 = 0;
-    m3 = 0;
-    m5 = 0;
+    conversation = nullptr;
+    nextConversation = nullptr;
+    nextUpdate = 0;
+    state = 0;
+    flags = 0;
 }
 
 // If flag is false and p is non-null, writes 1 to p[4].
@@ -1026,25 +1025,11 @@ bool FalloutRadio_GetBroadcastState(TESObjectREFR* apTargetStation)
 }
 }  // namespace fnv_00835b90
 
-TESForm* __cdecl GetFormByID(unsigned int);
-struct ListStandIn
-{
-    void ProcessEntries_008363a0(void*);
-};
-struct StateStandIn
-{
-    TESObjectREFR* f0;
-    ListStandIn f4;
-    void FalloutRadio_FORadioStation_InitLoadGame(void*);
-};
 // @fnv 0x00836660
-// src: COMMUNITY 0x00836660
-// pdb: FalloutRadio::FORadioStation::InitLoadGame | FalloutRadio.obj | debug, upstream name already matches, high
-// pdb params: apLoadGameBuffer
-void StateStandIn::FalloutRadio_FORadioStation_InitLoadGame(void* apLoadGameBuffer)
+void FalloutRadio::RadioStationState::InitLoadGame(BGSLoadGameBuffer* buffer)
 {
-    f0 = f0 ? dynamic_cast<TESObjectREFR*>(GetFormByID((unsigned int)f0)) : 0;
-    f4.ProcessEntries_008363a0(apLoadGameBuffer);
+    form = savedFormID ? dynamic_cast<TESObjectREFR*>(TESForm_GetFormByNumericID(savedFormID)) : nullptr;
+    station.InitLoadGame(buffer);
 }
 
 void _Deallocate(void*);
@@ -1107,36 +1092,9 @@ void FUN_0083c470_holder::Conversation_PrecacheSounds()
 }
 }  // namespace fnv_0083c470
 
-namespace fnv_00833150 {
-struct FUN_00833170
-{
-    FUN_00833170();
-    void Call();
-};
-
-struct FUN_00833150_shell
-{
-    int a;
-    FUN_00833170 b;
-    int c;
-    FUN_00833150_shell* FalloutRadio_FORadioStation_ctor();
-};
-
-FUN_00833170::FUN_00833170()
-{}
-
-void FUN_00833170::Call()
-{}
-
 // @fnv 0x00833150
-// src: XBOX_DEBUG_PDB 0x00833150
-// pdb: FalloutRadio::FORadioStation::FORadioStation | FalloutRadio.obj | debug, call graph, high
-FUN_00833150_shell* FUN_00833150_shell::FalloutRadio_FORadioStation_ctor()
-{
-    b.Call();
-    return this;
-}
-}  // namespace fnv_00833150
+FalloutRadio::RadioStationState::RadioStationState() : station()
+{}
 
 struct FUN_00836470_shell
 {
@@ -1472,16 +1430,6 @@ FalloutRadio::RadioReceiver* __cdecl FalloutRadio_GetActiveStation(unsigned int 
 
 class Character;
 
-class Conversation
-{
-  public:
-    void* lDialogueItems; // src: XBOX_RETAIL_PDB +0x0 (old: unk00)
-    void* unk04;
-    void* pCurrentItem; // src: XBOX_RETAIL_PDB +0x8 (old: unk08)
-    Conversation(Character*, PlayerCharacter*, TESTopic*);
-    ~Conversation();
-    void* FUN_00798450(unsigned int);
-};
 struct RadioState
 {
     Character* character;
@@ -2014,6 +1962,7 @@ S_008356e0_Item* __cdecl FalloutRadio_GetRadioRefrForStation(int apRequestedStat
 }
 
 #include <windows.h>
+#undef LoadString
 
 struct StationView
 {
@@ -2260,7 +2209,6 @@ struct Sta
 {
     void* form;
     RadioStationConversationView sound;
-    BSSimpleList<FalloutRadio::RadioReceiver*> receivers;
 };
 
 class Form2
@@ -2340,7 +2288,7 @@ void Shell::FalloutRadio_ActivateRadio(Ref* apRadio, bool abOn)
         {
             DAT_011dd58c.AddHead(rec);
         }
-        sta->receivers.AddHead(rec);
+        sta->sound.receivers.AddHead(rec);
         sta->sound.FalloutRadio_StationState_SetShouldBePlaying(1);
         if (sta->sound.IsFlag100Set())
         {
@@ -2411,19 +2359,9 @@ class FUN_00833060_shell
 
 extern "C" unsigned int __cdecl GetRandomNumberInRange(int, int);
 
-class G2
-{
-  public:
-    void AddHead(int*&);
-};
 
 extern "C" void* __cdecl FalloutRadio_GetRadioRefrForStation(void*, TESObjectREFR*);
 
-class FUN_00833150 : public FalloutRadio::RadioStationState
-{
-  public:
-    FUN_00833150();
-};
 
 
 
@@ -2461,7 +2399,7 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
     isTalkingActivator = false;
     stationForm3 = 0;
 
-    state3 = new FUN_00833150();
+    state3 = new FalloutRadio::RadioStationState;
 
     if (((FUN_00475120_shell*)((P01ObjA*)a1)->GetNext())->GetFormType() == 0x15 ||
         ((FUN_00475120_shell*)((P01ObjA*)a1)->GetNext())->GetFormType() == 0x2a ||
@@ -2533,176 +2471,61 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
     ((StationData*)state3)->unk14 = 0x64;
     ((StationData*)state3)->unk15 = 0x64;
 
-    ((G2*)&DAT_011dd554)->AddHead((int*&)state3);
+    DAT_011dd554.AddHead(state3);
 
     return state3;
 }
 }  // namespace fnv_00832cb0
 
 extern unsigned int DAT_011dd428;
-namespace fnv_008366e0 {
-using ::DAT_011dd428;
-
-extern unsigned int DAT_011dd448;
-
-struct LoadBuffer : BGSLoadGameBuffer
-{
-
-    void __thiscall FUN_00865e50(void*, unsigned int, unsigned int);
-
-    void __thiscall SaveString(void*, unsigned int);
-
-    unsigned int __thiscall StartVariableSizedValue();
-
-    void __thiscall SaveVariableSizedValue_00865ff0(unsigned int, unsigned int);
-
-    void __thiscall FUN_00865df0(unsigned int, unsigned int);
-};
-
-struct RadioStationSaveView : FalloutRadio::RadioStationState
-{
-    void __thiscall RadioEntry_Save(BGSLoadGameBuffer*);
-};
-
-struct RadioForm
-{
-
-    unsigned int __thiscall BGSSaveFormBuffer_GetForm();
-};
-
-// Reads radio receiver, station, and form data from a load buffer, initializing each item and writing back the counts.
 // @fnv 0x008366e0
-// src: COMMUNITY 0x008366e0
-// pdb: FalloutRadio::SaveGame | FalloutRadio.obj | retail, upstream name already matches, high
-// pdb params: apSaveGameBuffer
-// pdb locals: plostPipboyStationObject, pcurrentPipboyStationObject, plist, isaveGameBufferPos, isaveGameCount, preceiver, pstation, pForm
-void __cdecl FalloutRadio_SaveGame(LoadBuffer* apSaveGameBuffer)
-
+void __cdecl FalloutRadio_SaveGame(BGSSaveGameBuffer* buffer)
 {
+    buffer->SaveData(static_cast<void*>(&DAT_011dd428), 4u, 0u);
+    buffer->SaveData(&DAT_011dd434, 1u, 0u);
+    buffer->SaveString(fnv_00832240::DAT_011dd448, 0);
 
-    unsigned int secondID5;
-
-    unsigned int receiverNode4;
-
-    FalloutRadio::RadioReceiver* formID;
-
-    unsigned int formCount;
-
-    BSSimpleList<FalloutRadio::RadioReceiver*>* stationPosition4;
-
-    unsigned int firstID2;
-
-    unsigned int receiverCount;
-
-    unsigned int stationCount;
-
-    BSSimpleList<FalloutRadio::RadioStationState*>* formNode2;
-
-    FalloutRadio::RadioStationState* receiverPosition;
-
-    unsigned int station_2;
-
-    unsigned int formPosition4;
-
-    BSSimpleList<unsigned int>* stationNode;
-
-    unsigned int receiver5;
-
-    apSaveGameBuffer->FUN_00865e50(&DAT_011dd428, 4, 0);
-
-    apSaveGameBuffer->FUN_00865e50(&DAT_011dd434, 1, 0);
-
-    apSaveGameBuffer->SaveString(&DAT_011dd448, 0);
-
-    firstID2 = 0;
-
-    formCount = apSaveGameBuffer->StartVariableSizedValue();
-
-    stationPosition4 = &DAT_011dd58c;
-
-    while (stationPosition4)
+    unsigned int count = 0;
+    unsigned int mark = buffer->StartVariableSizedValue();
+    for (auto* node = &DAT_011dd58c; node; node = node->GetNext())
     {
-
-        formID = stationPosition4->GetItem();
-
-        if (formID)
+        if (auto* receiver = node->GetItem())
         {
-
-            formID->InitLoadGame(apSaveGameBuffer);
-
-            ++firstID2;
+            receiver->SaveGame(buffer);
+            ++count;
         }
-
-        stationPosition4 = stationPosition4->GetNext();
     }
+    buffer->SaveVariableSizedValue_00865ff0(count, mark);
 
-    apSaveGameBuffer->SaveVariableSizedValue_00865ff0(firstID2, formCount);
-
-    stationCount = 0;
-
-    receiverCount = apSaveGameBuffer->StartVariableSizedValue();
-
-    formNode2 = &DAT_011dd554;
-
-    while (formNode2)
+    count = 0;
+    mark = buffer->StartVariableSizedValue();
+    for (auto* node = &DAT_011dd554; node; node = node->GetNext())
     {
-
-        receiverPosition = formNode2->GetItem();
-
-        if (receiverPosition)
+        if (auto* entry = node->GetItem())
         {
-
-            ((RadioStationSaveView*)receiverPosition)->RadioEntry_Save(apSaveGameBuffer);
-
-            ++stationCount;
+            entry->SaveGame(buffer);
+            ++count;
         }
-
-        formNode2 = formNode2->GetNext();
     }
+    buffer->SaveVariableSizedValue_00865ff0(count, mark);
 
-    apSaveGameBuffer->SaveVariableSizedValue_00865ff0(stationCount, receiverCount);
+    auto* current = reinterpret_cast<FalloutRadio::RadioStationState*>(DAT_011dd42c);
+    auto* lost = reinterpret_cast<FalloutRadio::RadioStationState*>(DAT_011dd430);
+    buffer->SerializeFormData(current ? current->form->GetObjectReference() : nullptr, 0u);
+    buffer->SerializeFormData(lost ? lost->form->GetObjectReference() : nullptr, 0u);
 
-    secondID5 = 0;
-
-    if (DAT_011dd42c)
-
-        secondID5 = (*(RadioForm**)DAT_011dd42c)->BGSSaveFormBuffer_GetForm();
-
-    apSaveGameBuffer->FUN_00865df0(secondID5, 0);
-
-    receiverNode4 = 0;
-
-    if (DAT_011dd430)
-
-        receiverNode4 = (*(RadioForm**)DAT_011dd430)->BGSSaveFormBuffer_GetForm();
-
-    apSaveGameBuffer->FUN_00865df0(receiverNode4, 0);
-
-    station_2 = 0;
-
-    formPosition4 = apSaveGameBuffer->StartVariableSizedValue();
-
-    stationNode = &DAT_011dd59c;
-
-    while (stationNode)
+    count = 0;
+    mark = buffer->StartVariableSizedValue();
+    for (auto* node = &DAT_011dd59c; node; node = node->GetNext())
     {
-
-        receiver5 = stationNode->GetItem();
-
-        if (receiver5)
+        if (auto reference = node->GetItem())
         {
-
-            apSaveGameBuffer->FUN_00865df0(receiver5, 0);
-
-            ++station_2;
+            buffer->SerializeFormData(reinterpret_cast<TESObjectREFR*>(reference), 0u);
+            ++count;
         }
-
-        stationNode = stationNode->GetNext();
     }
-
-    apSaveGameBuffer->SaveVariableSizedValue_00865ff0(station_2, formPosition4);
+    buffer->SaveVariableSizedValue_00865ff0(count, mark);
 }
-}  // namespace fnv_008366e0
 
 static const char radioUpdateProfile[] = "FalloutRadio::UpdateStation";
 static const char radioUpdateStaticSound[] = "UIRadioStaticLP";
@@ -3451,39 +3274,6 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
     DAT_011dd5e8.FUN_004538c0();
 }
 
-class RadioLoadBufferView : public BGSLoadGameBuffer
-{
-  public:
-    void LoadData(void* apDest, unsigned int auiSize);
-    char* FUN_008649a0(char* apDest);
-    unsigned int FUN_00864a60();
-    unsigned int FUN_008648a0();
-    void FUN_008648e0(unsigned int* apID);
-};
-
-template <class T> struct RadioLoadListView : public BSSimpleList<T>
-{
-    void FUN_005ae3d0(T* item);
-};
-
-TESForm* __cdecl TESForm_GetFormByNumericID(unsigned int);
-
-struct RadioLoadStationEntry : public ::fnv_00832cb0::FUN_00833150
-{
-    __forceinline RadioLoadStationEntry() : ::fnv_00832cb0::FUN_00833150()
-    {}
-};
-
-struct RadioLoadReceiverView : public FalloutRadio::RadioReceiver
-{
-    void FalloutRadio_FORadioReceiver_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer);
-};
-
-struct RadioLoadStationView : public FalloutRadio::RadioStationState
-{
-    void FalloutRadio_FORadioStation_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer);
-};
-
 // @fnv 0x008368b0
 // src: XBOX_PDB 0x008368b0
 // pdb: FalloutRadio::LoadGame | FalloutRadio.obj | retail, upstream name already matches, high
@@ -3503,42 +3293,42 @@ void FalloutRadio_LoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
     unsigned int e;
     unsigned int j;
 
-    ((RadioLoadBufferView*)apLoadGameBuffer)->LoadData(&::fnv_008366e0::DAT_011dd428, 4);
-    ((RadioLoadBufferView*)apLoadGameBuffer)->LoadData(&DAT_011dd434, 1);
-    ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_008649a0(::fnv_00832240::DAT_011dd448);
+    apLoadGameBuffer->LoadData(&DAT_011dd428, 4);
+    apLoadGameBuffer->LoadData(&DAT_011dd434, 1);
+    apLoadGameBuffer->LoadString(::fnv_00832240::DAT_011dd448);
 
-    cf = ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_00864a60();
+    cf = apLoadGameBuffer->ReadElementCount();
     for (q = 0; q < cf; ++q)
     {
         b = new FalloutRadio::RadioReceiver;
-        ((RadioLoadReceiverView*)b)->FalloutRadio_FORadioReceiver_LoadGame(apLoadGameBuffer);
+        b->LoadGame(apLoadGameBuffer);
         DAT_011dd58c.AddHead(b);
     }
 
-    ba = ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_00864a60();
+    ba = apLoadGameBuffer->ReadElementCount();
     for (k = 0; k < ba; ++k)
     {
-        l = (FalloutRadio::RadioStationState*)new RadioLoadStationEntry();
-        ((RadioLoadStationView*)l)->FalloutRadio_FORadioStation_LoadGame(apLoadGameBuffer);
-        ((RadioLoadListView<FalloutRadio::RadioStationState*>*)&DAT_011dd554)->FUN_005ae3d0(&l);
+        l = new FalloutRadio::RadioStationState;
+        l->LoadGame(apLoadGameBuffer);
+        DAT_011dd554.AddHead(l);
     }
 
     f = 0;
-    f = dynamic_cast< ::TESBoundObject*>(TESForm_GetFormByNumericID(((RadioLoadBufferView*)apLoadGameBuffer)->FUN_008648a0()));
+    f = dynamic_cast< ::TESBoundObject*>(TESForm_GetFormByNumericID(apLoadGameBuffer->ReadFormIdentifier()));
     DAT_011dd42c = (unsigned int)f;
 
     eb = 0;
-    eb = dynamic_cast< ::TESBoundObject*>(TESForm_GetFormByNumericID(((RadioLoadBufferView*)apLoadGameBuffer)->FUN_008648a0()));
+    eb = dynamic_cast< ::TESBoundObject*>(TESForm_GetFormByNumericID(apLoadGameBuffer->ReadFormIdentifier()));
     DAT_011dd430 = (unsigned int)eb;
 
     if (apLoadGameBuffer->GetVersion() >= 10)
     {
-        c = ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_00864a60();
+        c = apLoadGameBuffer->ReadElementCount();
         for (e = 0; e < c; ++e)
         {
             j = 0;
-            ((RadioLoadBufferView*)apLoadGameBuffer)->FUN_008648e0(&j);
-            ((RadioLoadListView<unsigned int>*)&DAT_011dd59c)->FUN_005ae3d0(&j);
+            apLoadGameBuffer->ReadFormIdentifier(&j);
+            DAT_011dd59c.AddHead(j);
         }
     }
 }

@@ -62,6 +62,7 @@ inline bool NiPoint3::operator==(const NiPoint3& other) const
 #include "../../include/NiPoint3.h"
 #include "../../include/BGSSaveLoadFileEntry.h"
 #include "../../include/BGSSaveLoadGame.h"
+#include "../fallout/misc/saveload/FormIDConverter.h"
 #include "../../include/BGSSaveLoadManager.h"
 #include "../../include/BSSaveDataSystemUtility.h"
 #include "../../include/BSOcclusionPlane.h"
@@ -1426,10 +1427,6 @@ void* __thiscall FUN_0084d480_Class::FUN_0084d480(unsigned int flags)
     return this;
 }
 
-struct FUN_00846d20_shell
-{
-    unsigned int BGSSaveLoadFormIDMap_GetFormID(unsigned int aiFormIDIndex);
-};
 extern BGSSaveLoadGame* g_BGSSaveLoadGame;
 
 struct FUN_0084e340_Class
@@ -1448,7 +1445,7 @@ void FUN_0084e340_Class::CellInitialData_Initialize_CHAR(const char* p)
     m_iWordAt04 = (short)p[2];
     m_8 = (short)p[3];
     m_iThirdValue = *(int*)(p + 4);
-    m_iWordAt00 = ((FUN_00846d20_shell*)g_BGSSaveLoadGame->GetHavokWorldObjectCountInSceneGraph_0084e3a0())->BGSSaveLoadFormIDMap_GetFormID(*(unsigned short*)p);
+    m_iWordAt00 = g_BGSSaveLoadGame->GetWorldspaceFormIDMap()->GetFormID(*(unsigned short*)p);
 }
 
 struct FUN_0084e420_class

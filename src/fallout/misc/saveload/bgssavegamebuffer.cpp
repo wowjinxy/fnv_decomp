@@ -6,6 +6,12 @@
 #include "../../../../include/BGSSaveLoadManager.h"
 #include "../../../../include/NiQuaternion.h"
 #include "../../../../include/TESForm.h"
+#include "../../../../include/TESObjectREFR.h"
+#include "../../../../include/FalloutRadio.h"
+#include "../../../../include/DialogueResponse.h"
+#include "../../../../include/TESIdleForm.h"
+#include "../../../../include/TESSound.h"
+#include "BGSNumericIDIndex.h"
 #include "../../../../include/NiMatrix3.h"
 #include "../../../../include/MemoryManager.h"
 #include "bgssaveloadfile_types_BGSSaveLoadFile.h"
@@ -89,23 +95,18 @@ void BGSSaveGameBuffer::SaveVariableSizedValue(unsigned int aiVariableValue)
     }
 }
 
-struct FUN_00835f10_shell
-{
-    void __thiscall DynamicRadio_Save(BGSSaveFormBuffer* apBuffer);
-};
-
-// Writes the object's pointer to the save buffer, then saves four consecutive one-byte fields at offsets 0x1c through 0x1f.
+// Each byte has its own stream delimiter; neither sound handle is persisted.
 // @fnv 0x00835f10
 // src: COMMUNITY 0x00835f10
 // pdb: FalloutRadio::FORadioReceiver::SaveGame | FalloutRadio.obj | debug, object-file gap fill, medium
 // pdb params: apSaveGameBuffer
-void __thiscall FUN_00835f10_shell::DynamicRadio_Save(BGSSaveFormBuffer* apBuffer)
+void FalloutRadio::RadioReceiver::SaveGame(BGSSaveGameBuffer* apBuffer)
 {
-    apBuffer->SerializeFormData(*(void**)this, 0);
-    apBuffer->SaveData((char*)this + 0x1c, 1, 0);
-    apBuffer->SaveData((char*)this + 0x1d, 1, 0);
-    apBuffer->SaveData((char*)this + 0x1e, 1, 0);
-    apBuffer->SaveData((char*)this + 0x1f, 1, 0);
+    apBuffer->SerializeFormData(form, 0u);
+    apBuffer->SaveData(&active, 1u, 0u);
+    apBuffer->SaveData(&playing, 1u, 0u);
+    apBuffer->SaveData(&unk1e, 1u, 0u);
+    apBuffer->SaveData(&changed, 1u, 0u);
 }
 
 struct FUN_009f3850_shell
@@ -172,25 +173,17 @@ struct Flt
     operator unsigned int();
 };
 
-struct FUN_0083d690_shell
-{
-    void __thiscall DialogueResponse_SaveGame(BGSSaveFormBuffer* apBuffer);
-};
-
 // @fnv 0x0083d690
-// src: COMMUNITY 0x0083d690
-// pdb: DialogueResponse::SaveGame | DialogueResponse.obj | debug, object-file gap fill, medium
-// pdb params: apSaveGameBuffer
-void __thiscall FUN_0083d690_shell::DialogueResponse_SaveGame(BGSSaveFormBuffer* apBuffer)
+void DialogueResponse::SaveGame(BGSSaveGameBuffer* buffer)
 {
-    apBuffer->SaveString((const char*)((Flt*)this)->operator unsigned int(), 0);
-    apBuffer->SaveString((const char*)((Flt*)((char*)this + 0x10))->operator unsigned int(), 0);
-    apBuffer->SaveData((char*)this + 8, 4, 0);
-    apBuffer->SaveData((char*)this + 0xc, 4, 0);
-    apBuffer->SaveData((char*)this + 0x24, 1, 0);
-    apBuffer->SerializeFormData(*(void**)((char*)this + 0x18), 0);
-    apBuffer->SerializeFormData(*(void**)((char*)this + 0x1c), 0);
-    apBuffer->SerializeFormData(*(void**)((char*)this + 0x20), 0);
+    buffer->SaveString(cText.String(), 0);
+    buffer->SaveString(cVoice.String(), 0);
+    buffer->SaveData(static_cast<void*>(&eEmotion), 4u, 0u);
+    buffer->SaveData(static_cast<void*>(&uiEmotion), 4u, 0u);
+    buffer->SaveData(&bUseEmotion, 1u, 0u);
+    buffer->SerializeFormData(pSpeakerIdle, 0u);
+    buffer->SerializeFormData(pListenIdle, 0u);
+    buffer->SerializeFormData(pVoiceSound, 0u);
 }
 
 struct FUN_00857bd0
@@ -251,35 +244,16 @@ void BGSSaveGameBuffer::FUN_00865c40(void* file)
     Save(static_cast<SaveLoadFile*>(file));
 }
 
-struct Dummy84eaf0
-{
-    void __thiscall ClearNumericIDIndex();
-    void __thiscall BGSNumericIDIndex_SetNumericID(unsigned int);
-    int m_auiShapeKeys;
-};
 // @fnv 0x00865db0
 // pdb: BGSSaveGameBuffer::SaveFormID | BGSSaveGameBuffer.obj | retail, call graph, high
 // pdb params: aiFormID, aiUnusuedMetaDataArg
 // pdb locals: formIDIndex
 void BGSSaveGameBuffer::SerializeFormData(unsigned int aiFormID, unsigned int aiUnusuedMetaDataArg)
 {
-    Dummy84eaf0 p;
-    p.ClearNumericIDIndex();
-    p.BGSNumericIDIndex_SetNumericID(aiFormID);
-    WriteAtOffset(&p, 3, 0);
+    BGSNumericIDIndex index;
+    index.SetNumericID(aiFormID);
+    WriteAtOffset(&index, sizeof(index), 0);
 }
-
-namespace fnv_00865df0 {
-struct Dummy84eaf0
-{
-    void __thiscall ClearNumericIDIndex();
-};
-struct PackedFormID : Dummy84eaf0
-{
-    unsigned m_iOwnerObjectOffset;
-    void __thiscall BGSNumericIDIndex_SetNumericID(unsigned);
-};
-}  // namespace fnv_00865df0
 
 // @fnv 0x00865df0
 // pdb: BGSSaveGameBuffer::SaveFormID | BGSSaveGameBuffer.obj | retail, call graph, high
@@ -287,12 +261,10 @@ struct PackedFormID : Dummy84eaf0
 // pdb locals: formIDIndex
 void BGSSaveGameBuffer::SerializeFormData(TESForm* apForm, unsigned aiUnusuedMetaDataArg)
 {
-    unsigned formID;
-    fnv_00865df0::PackedFormID formIDIndex;
-    formID = apForm ? apForm->GetHavokWorldObjectCountInSceneGraph_0084e3a0() : 0;
-    formIDIndex.ClearNumericIDIndex();
-    formIDIndex.BGSNumericIDIndex_SetNumericID(formID);
-    WriteAtOffset(&formIDIndex, 3, 0);
+    unsigned int formID = apForm ? apForm->GetFormID() : 0;
+    BGSNumericIDIndex index;
+    index.SetNumericID(formID);
+    WriteAtOffset(&index, sizeof(index), 0);
 }
 
 void BGSSaveGameBuffer::SaveData(void* data, int size, int flags)

@@ -3,6 +3,7 @@
 #include "MagicTarget.h"
 
 class BGSLoadFormBuffer;
+class BGSLoadGameBuffer;
 class DialogueResponse;
 class DialoguePolicy;
 class TESTopicInfo;
@@ -19,14 +20,21 @@ public:
     TESTopicInfo* pInfo;
     TESTopic* pTopic;
     TESQuest* pQuest;
-    TESObjectREFR* pSpeaker; // src: XBOX_RETAIL_PDB +0x18 (old: m_pDialogueSpeaker)
+    // LoadGame stores the speaker ID until InitLoadGame resolves the reference.
+    union
+    {
+        TESObjectREFR* pSpeaker; // src: XBOX_RETAIL_PDB +0x18 (old: m_pDialogueSpeaker)
+        unsigned int savedSpeakerID;
+    };
 
     DialogueItem();
     DialogueItem(TESQuest* quest, TESTopic* topic, TESTopicInfo* info, TESObjectREFR* speaker);
     ~DialogueItem();
     static void operator delete(void*);
     void LoadGame(BGSLoadFormBuffer*);
+    void LoadGame(BGSLoadGameBuffer*);
     void RefreshObjectRef(BGSLoadFormBuffer*);
+    void RefreshObjectRef(BGSLoadGameBuffer*);
     bool SelectDefaultResponseList();
     bool NextResponse();
     DialogueResponse* GetActiveResponse();

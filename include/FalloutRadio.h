@@ -4,6 +4,7 @@
 #include "BSSoundHandle.h"
 
 class BGSLoadGameBuffer;
+class BGSSaveGameBuffer;
 class BGSTalkingActivator;
 class Conversation;
 class TESObjectREFR;
@@ -17,7 +18,12 @@ public:
     class RadioReceiver
     {
     public:
-        TESObjectREFR* form;
+        // LoadGame stages the numeric ID here until InitLoadGame resolves it.
+        union
+        {
+            TESObjectREFR* form;
+            unsigned int savedFormID;
+        };
         BSSoundHandle sound;
         BSSoundHandle secondarySound;
         unsigned char active;
@@ -27,6 +33,8 @@ public:
 
         RadioReceiver();
         ~RadioReceiver();
+        void SaveGame(BGSSaveGameBuffer*);
+        void LoadGame(BGSLoadGameBuffer*);
         void InitLoadGame(BGSLoadGameBuffer*);
     };
 
@@ -34,10 +42,18 @@ public:
     {
     public:
         Conversation* conversation;
-        unsigned int unk04;
+        Conversation* nextConversation;
         unsigned int nextUpdate;
         int state;
-        char padding[8];
+        unsigned char signal, targetSignal;
+        unsigned char padding[2];
+        unsigned int flags;
+        BSSimpleList<RadioReceiver*> receivers;
+
+        RadioConversation();
+        void SaveGame(BGSSaveGameBuffer*);
+        void LoadGame(BGSLoadGameBuffer*);
+        void InitLoadGame(BGSLoadGameBuffer*);
 
         bool IsFlag20Set();
         bool FalloutRadio_StationState_IsTransmitting();
@@ -48,9 +64,16 @@ public:
     class RadioStationState
     {
     public:
-        BGSTalkingActivator* form;
+        union
+        {
+            TESObjectREFR* form;
+            unsigned int savedFormID;
+        };
         RadioConversation station;
-        BSSimpleList<RadioReceiver*> receivers;
+
+        RadioStationState();
+        void SaveGame(BGSSaveGameBuffer*);
+        void LoadGame(BGSLoadGameBuffer*);
 
         void InitLoadGame(BGSLoadGameBuffer*);
         void* FalloutRadio_FORadioStation_ScalarDtor(bool);

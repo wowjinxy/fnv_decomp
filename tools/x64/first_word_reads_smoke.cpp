@@ -1,5 +1,7 @@
 #include <cassert>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <initializer_list>
 #include <new>
 #include "fnv_native_allocator.h"
@@ -46,7 +48,7 @@ static void CheckRadioHeads()
     FalloutRadio::RadioStationState station{};
     FalloutRadio::RadioReceiver receiver{};
     receiver.active = 1;
-    station.receivers.GetItem() = &receiver;
+    station.station.receivers.GetItem() = &receiver;
     stations.GetItem() = &station;
     receivers.GetItem() = &receiver;
     discovered.GetItem() = 0xf1234567u;
@@ -59,7 +61,7 @@ static void CheckRadioHeads()
     stations.RemoveAll();
     assert(stations.IsEmpty() && receivers.GetNext()->GetItem() == &receiver);
     receivers.RemoveAll();
-    assert(receivers.IsEmpty() && station.receivers.GetItem()->active == 1);
+    assert(receivers.IsEmpty() && station.station.receivers.GetItem()->active == 1);
     assert(discovered.GetItem() == 0xf1234567u && discovered.GetNext()->GetItem() == 73);
     discovered.RemoveAll();
     assert(discovered.IsEmpty());
@@ -106,7 +108,7 @@ static void CheckReceiverLookup()
 {
     auto& active = DAT_011dd58c;
     FalloutRadio::RadioStationState station{};
-    auto& aliases = station.receivers;
+    auto& aliases = station.station.receivers;
     Receiver* missing = nullptr;
     assert(active.IsEmpty() && active.IsInList(missing));
     assert(!FalloutRadio::GetActiveReceiver(nullptr));

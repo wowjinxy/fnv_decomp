@@ -8,27 +8,24 @@
 #include "../../../../include/IntSeenData.h"
 #include "../../../../include/NiQuaternion.h"
 
-struct FUN_00835f80_shell
-{
-    char _0[0x1c];
-    char _1c;
-    char _1d;
-    char _1e;
-    char _1f;
-    void FalloutRadio_FORadioReceiver_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-};
+#include "../../../../include/FalloutRadio.h"
+#include "FormIDConverter.h"
+#include "BGSNumericIDIndex.h"
+#include <cstring>
 
 // @fnv 0x00835f80
 // src: XBOX_DEBUG_PDB 0x00835f80 (was COMMUNITY)
 // pdb: FalloutRadio::FORadioReceiver::LoadGame | FalloutRadio.obj | debug, call graph, high
 // pdb params: apLoadGameBuffer
-void __thiscall FUN_00835f80_shell::FalloutRadio_FORadioReceiver_LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
+void FalloutRadio::RadioReceiver::LoadGame(BGSLoadGameBuffer* apBuffer)
 {
-    apLoadGameBuffer->ReadFormIdentifier(this);
-    apLoadGameBuffer->ReadTypedData(&this->_1c, 1u);
-    apLoadGameBuffer->ReadTypedData(&this->_1d, 1u);
-    apLoadGameBuffer->ReadTypedData(&this->_1e, 1u);
-    apLoadGameBuffer->ReadTypedData(&this->_1f, 1u);
+    // Station links compare these IDs before the separate InitLoadGame pass.
+    savedFormID = 0;
+    apBuffer->ReadFormIdentifier(&savedFormID);
+    apBuffer->LoadData(&active, 1u);
+    apBuffer->LoadData(&playing, 1u);
+    apBuffer->LoadData(&unk1e, 1u);
+    apBuffer->LoadData(&changed, 1u);
 }
 
 BGSSaveLoadGame* g_BGSSaveLoadGame;
@@ -116,8 +113,7 @@ void BGSSaveLoadGlobalData_RevertGlobalDataRange(unsigned int start, unsigned in
     }
 }
 
-extern "C" void* __cdecl __memcpy(void*, const void*, unsigned int);
-void __cdecl _fnv_call_845cc0(const char*);
+void __cdecl SaveGameWarning(const char*, ...);
 
 // Copies aiSize bytes from the load buffer into apData, advances the offset, and checks that the next byte is the '|' spacer.
 // @fnv 0x00864820
@@ -129,11 +125,11 @@ void BGSLoadGameBuffer::ReadTypedData(NiQuaternion* apData, unsigned int aiSize)
     {
         return;
     }
-    __memcpy(apData, pBuffer + iBufferPosition, aiSize);
+    std::memmove(apData, pBuffer + iBufferPosition, aiSize);
     iBufferPosition += aiSize;
     if (pBuffer[iBufferPosition] != '|')
     {
-        _fnv_call_845cc0("SAVELOAD: Invalid spacer hit while loading data from the buffer");
+        SaveGameWarning("SAVELOAD: Invalid spacer hit while loading data from the buffer");
     }
     iBufferPosition += 1;
 }
@@ -155,7 +151,7 @@ struct FUN_008579e0_shell
 // pdb params: apData, aiSize
 void FUN_008579e0_shell::TESSaveLoadGame_LoadGameDataOLD(void* apData, unsigned int aiSize)
 {
-    __memcpy(apData, _14, aiSize);
+    std::memmove(apData, _14, aiSize);
     ((FUN_00857bd0*)this)->Init(aiSize);
 }
 
@@ -209,57 +205,14 @@ int BGSLoadGameBuffer::Load(SaveLoadFile* file, unsigned int uiSize)
     return (int)read;
 }
 
-namespace fnv_008648a0 {
-struct PackedFormID
-{
-    unsigned int GetNumericID();
-    void SetFormNumericID(unsigned int);
-    bool IsZero();
-    unsigned char m_ucIDByte0;
-    unsigned char m_ucIDByte1;
-    unsigned char m_ucIDByte2;
-};
-typedef char _sizecheck_BGSNumericIDIndex[sizeof(PackedFormID) == 3 ? 1 : -1];
-
-struct Dummy84eaf0
-{
-    void ClearNumericIDIndex();
-};
-unsigned int __fastcall BGSNumericIDIndex_GetNumericID(void*);
-}
-
 // @fnv 0x008648a0
 // pdb: BGSLoadGameBuffer::LoadFormID | BGSLoadGameBuffer.obj | retail, call graph, high
 // pdb locals: iformID, formIDIndex
 unsigned int BGSLoadGameBuffer::ReadFormIdentifier()
 {
-    using namespace fnv_008648a0;
-    unsigned int iformID;
-    PackedFormID formIDIndex;
-    ((Dummy84eaf0*)&formIDIndex)->ClearNumericIDIndex();
-    ReadTypedData(reinterpret_cast<NiQuaternion*>(&formIDIndex), 3);
-    iformID = BGSNumericIDIndex_GetNumericID(&formIDIndex);
-    return iformID;
-}
-
-namespace fnv_008648e0 {
-struct PackedFormID
-{
-    unsigned int GetNumericID();
-    void SetFormNumericID(unsigned int);
-    bool IsZero();
-    unsigned char m_ucIDByte0;
-    unsigned char m_ucIDByte1;
-    unsigned char m_ucIDByte2;
-};
-typedef char _sizecheck_BGSNumericIDIndex[sizeof(PackedFormID) == 3 ? 1 : -1];
-
-struct Dummy84eaf0
-{
-    void ClearNumericIDIndex();
-};
-unsigned int __fastcall BGSNumericIDIndex_GetNumericID(void*);
-bool __fastcall BGSNumericIDIndex_IsZero(void*);
+    BGSNumericIDIndex index;
+    ReadTypedData(reinterpret_cast<NiQuaternion*>(&index), sizeof(index));
+    return index.GetNumericID();
 }
 
 // @fnv 0x008648e0
@@ -267,30 +220,17 @@ bool __fastcall BGSNumericIDIndex_IsZero(void*);
 // pdb locals: iformID, formIDIndex
 bool BGSLoadGameBuffer::ReadFormIdentifier(unsigned int* aiFormID)
 {
-    using namespace fnv_008648e0;
-    PackedFormID formIDIndex;
-    ((Dummy84eaf0*)&formIDIndex)->ClearNumericIDIndex();
-    ReadTypedData(reinterpret_cast<NiQuaternion*>(&formIDIndex), 3);
-    *aiFormID = BGSNumericIDIndex_GetNumericID(&formIDIndex);
-    return !BGSNumericIDIndex_IsZero(&formIDIndex) && *aiFormID == 0;
+    BGSNumericIDIndex index;
+    ReadTypedData(reinterpret_cast<NiQuaternion*>(&index), sizeof(index));
+    *aiFormID = index.GetNumericID();
+    return !index.IsZero() && *aiFormID == 0;
 }
-
-struct FUN_00864940_shell
-{
-    unsigned char BGSNumericIDIndex_IsZero();
-};
 
 // Returns 1 if the first three bytes at this are all zero, otherwise 0.
 // @fnv 0x00864940
-// src: XBOX_PDB 0x00864940
-// pdb: BGSLoadGameBuffer::Load | BGSLoadGameBuffer.obj | retail, object-file run extension, low
-// pdb params: apFile
-unsigned char FUN_00864940_shell::BGSNumericIDIndex_IsZero()
+bool BGSNumericIDIndex::IsZero()
 {
-    return (!(unsigned char)*reinterpret_cast<char*>(this) && !(unsigned char)reinterpret_cast<char*>(this)[1] &&
-            !(unsigned char)reinterpret_cast<char*>(this)[2])
-               ? 1
-               : 0;
+    return !m_ucIDByte0 && !m_ucIDByte1 && !m_ucIDByte2;
 }
 
 // @fnv 0x008649a0
@@ -361,30 +301,11 @@ IntSeenData::IntSeenData(char acSectionX, char acSectionY)
     pNextSection = 0;
 }
 
-struct PackedFormID
-{
-    unsigned int GetNumericID();
-    void SetFormNumericID(unsigned int);
-    bool IsZero();
-    unsigned char m_ucIDByte0;
-    unsigned char m_ucIDByte1;
-    unsigned char m_ucIDByte2;
-};
-typedef char _sizecheck_BGSNumericIDIndex[sizeof(PackedFormID) == 3 ? 1 : -1];
-struct FUN_00853500_shell : public PackedFormID
-{
-    unsigned int BGSNumericIDIndex_GetNumericID();
-};
-
-struct FUN_00846d20_shell
-{
-    unsigned int BGSSaveLoadFormIDMap_GetFormID(unsigned int);
-};
 // @fnv 0x00853500
 // src: XBOX_PDB 0x00853500
 // pdb: BGSNumericIDIndex::GetNumericID | BGSSaveLoadStructs.obj | debug, upstream name already matches, high
 // pdb locals: iindex
-unsigned int FUN_00853500_shell::BGSNumericIDIndex_GetNumericID()
+unsigned int BGSNumericIDIndex::GetNumericID()
 {
     unsigned int uiValue = (unsigned int)((unsigned char)m_ucIDByte0 << 0x10) +
                            (unsigned int)((unsigned char)m_ucIDByte1 << 8) + (unsigned int)(unsigned char)m_ucIDByte2;
@@ -394,7 +315,7 @@ unsigned int FUN_00853500_shell::BGSNumericIDIndex_GetNumericID()
         uiValue |= 0xff000000;
         return uiValue;
     }
-    return ((FUN_00846d20_shell*)g_BGSSaveLoadGame->GetFormIDMap())->BGSSaveLoadFormIDMap_GetFormID(uiValue);
+    return g_BGSSaveLoadGame->GetFormIDMap()->GetFormID(uiValue);
 }
 
 void* __cdecl operator new(unsigned int);

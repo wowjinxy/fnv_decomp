@@ -877,7 +877,7 @@ void __cdecl Interface_SaveGame(BGSSaveFormBuffer*);
 void __cdecl BGSSaveLoadGlobalData_SaveEffects(BGSSaveFormBuffer*);
 void __cdecl MiscStatManager_SaveGame(BGSSaveFormBuffer*);
 void __cdecl ActorCause_SaveActorCausesList(BGSSaveFormBuffer*);
-void __cdecl FalloutRadio_SaveGame(BGSSaveFormBuffer*);
+void __cdecl FalloutRadio_SaveGame(BGSSaveGameBuffer*);
 void __cdecl TESAudio_SaveGame(BGSSaveFormBuffer*);
 void __cdecl SaveGameWarning(const char*, ...);
 struct Manager84

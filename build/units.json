@@ -4440,7 +4440,7 @@
     },
     {
      "address": "0x008363a0",
-     "symbol": "?ProcessEntries_008363a0@FUN_008363a0_shell@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?InitLoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 195
     },
     {
@@ -4633,7 +4633,6 @@
     "?FUN_00726070@FUN_005549d0_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_006137b0_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_006138b0_node@@QAEPAU1@XZ": "0x00726070",
-    "?FUN_00726070@FUN_008363a0_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_0083e110_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_008c5000_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_008c5090_node@@QAEPAU1@XZ": "0x00726070",
@@ -4649,7 +4648,6 @@
     "?FUN_008256d0@CopyList@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@Node@@QAE_NXZ": "0x008256d0",
     "?Conversation_ClearList@FUN_0083b8d0@fnv_0083b8d0@@QAEXXZ": "0x0083b930",
-    "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083c420",
     "?FUN_0083c720@FUN_0083dec0_item@@QAEPAXH@Z": "0x0083c720",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@TESForm@@QAEIXZ": "0x0084e3a0",
     "?Actor_GetDamageLocation@Obj_009b1510@@QAEHH@Z": "0x008b3ef0",
@@ -4687,7 +4685,6 @@
     "?SetQuantity@QuantityData@@QAEXI@Z": "0x00537e90",
     "?_g_thePlayer@@3PAUFUN_004f2770_Class@@A": "0x011dea3c",
     "?_ref_0063f7b0@FUN_0060f3a0_node@@QAEXXZ": "0x0063f7b0",
-    "?_ref_0063f7b0@FUN_008363a0_node@@QAEXXZ": "0x0063f7b0",
     "?_ref_0063f7b0@FUN_0083dec0_node@@QAEXXZ": "0x0063f7b0",
     "?_ref_0063f7b0@FUN_008d1560_list@@QAEXXZ": "0x0063f7b0",
     "?_ref_006815c0@FUN_004ee7d0_node@@QAEPAPAUFUN_004ee7d0_obj@@XZ": "0x006815c0",
@@ -4696,7 +4693,6 @@
     "?_ref_006815c0@FUN_0060f3a0_node@@QAEPAPAUFUN_0060f3a0_obj@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_006137b0_node@@QAEPAPAVTESForm@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_006138b0_node@@QAEPAPAVTESForm@@XZ": "0x006815c0",
-    "?_ref_006815c0@FUN_008363a0_node@@QAEPAPAUFUN_008363a0_item@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_0083dec0_node@@QAEPAPAUFUN_0083dec0_item@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_0083e110_node@@QAEPAPAHXZ": "0x006815c0",
     "?_ref_006815c0@FUN_008c5000_node@@QAEPAPAUFUN_008c5000_item@@XZ": "0x006815c0",
@@ -4709,13 +4705,11 @@
     "?_ref_006815c0@Node_009b0e00@@QAEPAPAUItem_009b0e00@@XZ": "0x006815c0",
     "?_ref_006815c0@Standin_ListBase@@QAEPAPAUStandin_Item@@XZ": "0x006815c0",
     "?_ref_008256d0@FUN_0060f3a0_node@@QAE_NXZ": "0x008256d0",
-    "?_ref_008256d0@FUN_008363a0_node@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@FUN_0083dec0_node@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@FUN_008d1560_list@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@FUN_009b1630_node@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@Node_009b0e00@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@Standin_ListBase@@QAE_NXZ": "0x008256d0",
-    "?_ref_00905330@FUN_008363a0_node@@QAEXPAPAUFUN_008363a0_item@@@Z": "0x00905330",
     "?g_011c7d20@@3UFUN_004ee7d0_node@@A": "0x011c7d20",
     "?g_011d6124@@3UG2@@A": "0x011d6124",
     "?g_011dfe14@@3UFUN_008d1560_list@@A": "0x011dfe14",
@@ -4765,7 +4759,13 @@
     "??0?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@AAPAVRadioReceiver@FalloutRadio@@@Z": "0x00470440",
     "??_GRadioReceiver@FalloutRadio@@QAEPAXI@Z": "0x00832190",
     "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0",
-    "__ehhandler$?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x00eeb0fb"
+    "__ehhandler$?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x00eeb0fb",
+    "?InitLoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x008363a0",
+    "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c420",
+    "??0?$BSSimpleList@PAVDialogueItem@@@@QAE@XZ": "0x0096a2d0",
+    "??0?$BSSimpleList@PAVDialogueResponse@@@@QAE@XZ": "0x0096a2d0",
+    "?AddHead@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEXAAPAVRadioStationState@FalloutRadio@@@Z": "0x005ae3d0",
+    "?AddTail@?$BSSimpleList@PAVDialogueResponse@@@@QAEXAAPAVDialogueResponse@@@Z": "0x00905820"
    },
    "eh_tails": [
     {
@@ -60008,7 +60008,7 @@
     },
     {
      "address": "0x0083b830",
-     "symbol": "??0FUN_0083b830@@QAE@XZ",
+     "symbol": "??0Conversation@@QAE@XZ",
      "size": 32
     },
     {
@@ -60108,10 +60108,7 @@
     "?SaveGame@DialoguePackage@fnv_009f01d0@@QAEXPAUBGSSaveFormBuffer@2@@Z": "0x009f01d0",
     "?SetBoundingBox@PC7d@@QAEXPAVBSBound@@@Z": "0x005c8a30",
     "??0Conversation@fnv_009eff60@@QAE@PAVCharacter@@PAVPlayerCharacter@@PAVTESTopic@@@Z": "0x0083b850",
-    "??0FUN_0083b830@@QAE@XZ": "0x0083b830",
     "??0Handle114@@QAE@ABU0@@Z": "0x00418900",
-    "??0List0083b830SV@fnv_009f0460@@QAE@XZ": "0x0083b830",
-    "??0SL@@QAE@XZ": "0x0096a2d0",
     "??0String114@@QAE@PAU0@@Z": "0x004047f0",
     "??0String114@@QAE@XZ": "0x004037b0",
     "??1Date@@QAE@XZ": "0x00483710",
@@ -60119,7 +60116,6 @@
     "??1String114@@QAE@XZ": "0x004037d0",
     "??1TESPackage@@UAE@XZ": "0x006708b0",
     "??2@YAPAXI@Z": "0x00401000",
-    "??2List0083b830SV@fnv_009f0460@@SAPAXI@Z": "0x00401000",
     "??C?$NiPointer@VNiNode@@@@QBEPAVNiNode@@XZ": "0x00559450",
     "??_7FUN_009edf40@@6B@": "0x01092f6c",
     "??_GQ@@QAEPAXI@Z": "0x00798450",
@@ -60183,16 +60179,10 @@
     "?Conversation_FirstItem@Obj114@@QAEXXZ": "0x0083b9a0",
     "?Conversation_NextItem@Obj114@@QAEXXZ": "0x0083b9f0",
     "?GetDialogueItemIndex@Conversation@fnv_009ef6e0@@QAEFPAVDialogueItem@@@Z": "0x0083ba50",
-    "?GetDialogueItemIndex@Conversation@fnv_009f01d0@@QAEFPAVDialogueItem@@@Z": "0x0083ba50",
     "?GetDialogueItemByIndex@Conversation@fnv_009eff60@@QAEPAVDialogueItem@@F@Z": "0x0083bac0",
-    "?GetDialogueItemByIndex@List0083b830SV@fnv_009f0460@@QAEPAXG@Z": "0x0083bac0",
-    "?GetDialogueItemByIndex@SLObj@@QAEHG@Z": "0x0083bac0",
     "?GetSaveSize_0083bb30@Conversation@fnv_009ef560@@QAEGXZ": "0x0083bb30",
     "?GetSaveSize_0083bb30@Conversation@fnv_009ef6e0@@QAEGXZ": "0x0083bb30",
     "?InitLoadGameTES_0083c220@Conversation@fnv_009eff60@@QAEXXZ": "0x0083c220",
-    "?SaveGameBGS_0083c270@Conversation@fnv_009f01d0@@QAEXPAVBGSSaveFormBuffer@@@Z": "0x0083c270",
-    "?LoadGameBGS_0083c330@List0083b830SV@fnv_009f0460@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083c330",
-    "?InitLoadGame_0083c420@Conversation@fnv_009f0740@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083c420",
     "?FUN_0083c7b0@Obj114@@QAEXXZ": "0x0083c7b0",
     "?NextResponse_0083c7e0@Obj114@@QAEXXZ": "0x0083c7e0",
     "?FUN_0083c820@Obj114@@QAEPAU1@XZ": "0x0083c820",
@@ -60235,7 +60225,6 @@
     "?GetSaveSize@TESPackage@@UAEGXZ": "0x00678fd0",
     "?GetTimeStamp@TESSaveLoadGame@@QAEIXZ": "0x00825c00",
     "?LoadBGSTerrainManager@@YAPAVBGSTerrainManager@@PBD@Z": "0x004d52f0",
-    "?LoadFromSave@SLObj@@QAEXXZ": "0x0083bec0",
     "?LoadGame@TESPackage@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x006798c0",
     "?PlaySoundByFormID@Obj114@@QAE?AUHandle114@@PAU1@HIH@Z": "0x00933150",
     "?PrintDebugMessage@DialoguepackageInterfaceView@fnv_009ef560@@SAXPBDHH0@Z": "0x0040fbe0",
@@ -60278,7 +60267,15 @@
     "$SG15817": "0x01093108",
     "$SG15818": "0x0101536c",
     "$SG15826": "0x01093108",
-    "$SG15827": "0x01015318"
+    "$SG15827": "0x01015318",
+    "??0Conversation@@QAE@XZ": "0x0083b830",
+    "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c420",
+    "?LoadGameBGS_0083c330@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c330",
+    "?SaveGameBGS_0083c270@Conversation@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083c270",
+    "??0?$BSSimpleList@PAVDialogueItem@@@@QAE@XZ": "0x0096a2d0",
+    "?GetDialogueItemByIndex@Conversation@@QAEPAVDialogueItem@@G@Z": "0x0083bac0",
+    "?GetDialogueItemIndex@Conversation@@QAEFPAVDialogueItem@@@Z": "0x0083ba50",
+    "?LoadFromSave@Conversation@@QAEXXZ": "0x0083bec0"
    }
   },
   {
@@ -61063,7 +61060,7 @@
     },
     {
      "address": "0x0083c4d0",
-     "symbol": "??0FUN_0083c4d0@@QAE@XZ",
+     "symbol": "??0DialogueItem@@QAE@XZ",
      "size": 72
     },
     {
@@ -63569,7 +63566,6 @@
     "??0QueuePtr65@fnv_008df1e0@@QAE@ABU01@@Z": "0x006ebf30",
     "??0Request120@fnv_008dddf0@@QAE@XZ": "0x006e5390",
     "??0Result65@fnv_008df1e0@@QAE@XZ": "0x006e9bd0",
-    "??0SL@@QAE@XZ": "0x0096a2d0",
     "??0SpawnedObject@fnv_009006a0@@QAE@XZ": "0x008c6e90",
     "??0Target120@fnv_008dddf0@@QAE@ABUV120@1@PAVActor@@@Z": "0x006dce10",
     "??0Target120@fnv_008dddf0@@QAE@PAVActor@@@Z": "0x006dcd70",
@@ -65556,7 +65552,8 @@
     "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0",
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?GetProcess@Actor@@QBEPAVBaseProcess@@XZ": "0x008d8520",
-    "?ExtraDataList_SetPackageExtraActionComplete@FUN_0041cbd0_class@@QAEX_N@Z": "0x0041cbd0"
+    "?ExtraDataList_SetPackageExtraActionComplete@FUN_0041cbd0_class@@QAEX_N@Z": "0x0041cbd0",
+    "??0?$BSSimpleList@PAVDialogueResponse@@@@QAE@XZ": "0x0096a2d0"
    },
    "eh_tails": [
     {
@@ -80844,7 +80841,7 @@
     },
     {
      "address": "0x00836240",
-     "symbol": "?LoadRadioFields@Radio652@@QAEXPAUBuffer652@@@Z",
+     "symbol": "?LoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 343
     },
     {
@@ -81578,7 +81575,6 @@
     "??0BSSoundHandle@@QAE@XZ": "0x0041a250",
     "??0DispatchMembers@fnv_009eb500@@QAE@XZ": "0x0096a2d0",
     "??0EffectParallelTask@@QAE@P6AXPAV?$BSSimpleArray@UParentSpaceNode@@$0EAA@@@H@ZPAXI@Z": "0x0087cf10",
-    "??0FUN_0083b830@@QAE@XZ": "0x0083b830",
     "??0FUN_0096a2d0@@QAE@XZ": "0x0096a2d0",
     "??0FUN_0096a2d0@fnv_0096dcb0@@QAE@XZ": "0x0096a2d0",
     "??0FUN_00978c50@@QAE@XZ": "0x00978c50",
@@ -81930,7 +81926,6 @@
     "?FUN_008256d0@Node_973590@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@ProcesslistsListNodeView@fnv_00976680@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@S_972aa0_ActorNode@fnv_00972aa0@@QAE_NXZ": "0x008256d0",
-    "?LoadGameBGS_0083c330@FUN_0083b830@@QAEXPAUBuffer652@@@Z": "0x0083c330",
     "?FUN_0084d030@FUN_0084d030_timer@fnv_0096d810@@QAEMXZ": "0x0084d030",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@Controller96@@QAEIXZ": "0x0084e3a0",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@FUN_008f25e0@@QAEPAVTESForm@@XZ": "0x0084e3a0",
@@ -81938,9 +81933,6 @@
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@S_972600_Crime@@QAEHXZ": "0x0084e3a0",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@S_972aa0_Crime@fnv_00972aa0@@QAEIXZ": "0x0084e3a0",
     "?TESSaveLoadGame_SaveGameDataOLD@TESSaveLoadGame@@QAEXPAXH@Z": "0x008579b0",
-    "?FUN_008648e0@Buffer652@@QAEXPAPAVTESObjectREFR@@@Z": "0x008648e0",
-    "?LoadData@Buffer652@@QAEXPAXI@Z": "0x00864980",
-    "?FUN_00864a60@Buffer652@@QAEIXZ": "0x00864a60",
     "?BSmemmove@@YAXPAXIPBXI@Z": "0x008661e0",
     "?Calendar_GetYear@RandomData@fnv_009eb500@@QAEHXZ": "0x00867c60",
     "?Calendar_GetYear@Settings970d50@@QAEHXZ": "0x00867c60",
@@ -82513,7 +82505,13 @@
     "?Script_InitActionList@@YAXPAVTESObjectREFR@@PAVExtraDataList@@@Z": "0x005ac190",
     "?DAT_01012060@@3NB": "0x01012060",
     "?GetActiveReceiver@FalloutRadio@@SAPAVRadioReceiver@1@PAVTESObjectREFR@@@Z": "0x00832930",
-    "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0"
+    "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0",
+    "??0Conversation@@QAE@XZ": "0x0083b830",
+    "?LoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836240",
+    "?LoadGameBGS_0083c330@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c330",
+    "?LoadData@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
+    "?ReadElementCount@BGSLoadGameBuffer@@QAEHXZ": "0x00864a60",
+    "?ReadFormIdentifier@BGSLoadGameBuffer@@QAE_NPAI@Z": "0x008648e0"
    }
   },
   {
@@ -84093,12 +84091,12 @@
     },
     {
      "address": "0x00833150",
-     "symbol": "?FalloutRadio_FORadioStation_ctor@FUN_00833150_shell@fnv_00833150@@QAEPAU12@XZ",
+     "symbol": "??0RadioStationState@FalloutRadio@@QAE@XZ",
      "size": 25
     },
     {
      "address": "0x00833170",
-     "symbol": "??0FUN_00833170@@QAE@XZ",
+     "symbol": "??0RadioConversation@FalloutRadio@@QAE@XZ",
      "size": 74
     },
     {
@@ -84208,7 +84206,7 @@
     },
     {
      "address": "0x00836660",
-     "symbol": "?FalloutRadio_FORadioStation_InitLoadGame@StateStandIn@@QAEXPAX@Z",
+     "symbol": "?InitLoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 95
     },
     {
@@ -84218,7 +84216,7 @@
     },
     {
      "address": "0x008366e0",
-     "symbol": "?FalloutRadio_SaveGame@fnv_008366e0@@YAXPAULoadBuffer@1@@Z",
+     "symbol": "?FalloutRadio_SaveGame@@YAXPAVBGSSaveGameBuffer@@@Z",
      "size": 452
     },
     {
@@ -84346,10 +84344,7 @@
     "??0BSSoundHandle@@QAE@XZ": "0x0041a250",
     "??0Conversation@@QAE@PAVCharacter@@PAVPlayerCharacter@@PAVTESTopic@@@Z": "0x0083b850",
     "??0Conversation@fnv_008372e0@@QAE@PAVCharacter@@0PAVTESTopic@@@Z": "0x0083b850",
-    "??0FUN_00833150@fnv_00832cb0@@QAE@XZ": "0x00833150",
     "??0RadioConvTask@@QAE@PAURadioState@@@Z": "0x00837250",
-    "??0RadioLoadStationEntry@@QAE@XZ": "0x00833150",
-    "??0SL@@QAE@XZ": "0x0096a2d0",
     "??1?$BSSimpleList@M@@QAE@XZ": "0x008373f0",
     "??1?$BSSimpleList@PAUS_008356e0_Item@@@@QAE@XZ": "0x0046ffb0",
     "??1?$BSSimpleList@PAVRadioStationRef@@@@QAE@XZ": "0x0046ffb0",
@@ -84375,11 +84370,9 @@
     "??_R0?AVTESObjectREFR@@@8": "0x011841cc",
     "?AddHead@?$BSSimpleList@I@@QAEXAAI@Z": "0x005ae3d0",
     "?AddHead@?$SimpleList@PAUActorEntry@@@@QAEXAAPAUActorEntry@@@Z": "0x005ae3d0",
-    "?AddHead@G2@fnv_00832cb0@@QAEXAAPAH@Z": "0x005ae3d0",
     "?HUDMainMenu_ShowMessage@UI@RadioUpdate@@QAEXPBDH0HMH@Z": "0x00775380",
     "?AdvanceConversation@@YAXPAURadioUpdateState@@H@Z": "0x00837060",
     "?BeginMediaUpdate@FalloutAudioMedia@@SAXXZ": "0x008304a0",
-    "?Call@FUN_00833170@fnv_00833150@@QAEXXZ": "0x00833170",
     "?Callback57e0@@YAXPAX@Z": "0x008357e0",
     "?CreateRadioStationState@@YAPAUSta@@PAVRef@@_N@Z": "0x00832cb0",
     "?CreateRadioStationState@@YAPAUStationView@@PAXPAUReferenceView@@@Z": "0x00832cb0",
@@ -84415,7 +84408,6 @@
     "?DAT_011dd448@@3_NA": "0x011dd448",
     "?DAT_011dd448@RadioUpdate@@3PADA": "0x011dd448",
     "?DAT_011dd448@fnv_00832240@@3PADA": "0x011dd448",
-    "?DAT_011dd448@fnv_008366e0@@3IA": "0x011dd448",
     "?DAT_011dd554@@3V?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@A": "0x011dd554",
     "?DAT_011dd58c@@3V?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@A": "0x011dd58c",
     "?DAT_011dd59c@@3V?$BSSimpleList@I@@A": "0x011dd59c",
@@ -84474,8 +84466,6 @@
     "?TESObjectREFR_GetWorldSpace@RadioUpdateRefObj@@QAEPAXXZ": "0x00575d70",
     "?TESTopicInfo_IsRunImmediately@RadioUpdateObj@@QAE_NXZ": "0x00579200",
     "?Script_IsPendingEnabledReference@@YA_NPAVRadioStationRef@@@Z": "0x005aa680",
-    "?FUN_005ae3d0@?$RadioLoadListView@I@@QAEXPAI@Z": "0x005ae3d0",
-    "?FUN_005ae3d0@?$RadioLoadListView@PAVRadioStationState@FalloutRadio@@@@QAEXPAPAVRadioStationState@FalloutRadio@@@Z": "0x005ae3d0",
     "?TESTopicInfo_RunResult@RadioUpdateObj@@QAEXHPAV1@@Z": "0x0061f170",
     "?RadioEntry_Data_SetLastSignalStrength@RadioUpdateSub4@@QAEX_N@Z": "0x00632d20",
     "?FUN_00639b40@RadioUpdateObj@@QAEHXZ": "0x00639b40",
@@ -84494,7 +84484,6 @@
     "?FUN_00798450@Conversation@@QAEPAXI@Z": "0x00798450",
     "?BGSSaveFormBuffer_GetForm@@YIIPAX@Z": "0x007af430",
     "?BGSSaveFormBuffer_GetForm@Entry@RadioUpdate@@QAEPAUSoundForm@2@XZ": "0x007af430",
-    "?BGSSaveFormBuffer_GetForm@RadioForm@fnv_008366e0@@QAEIXZ": "0x007af430",
     "?BGSSaveFormBuffer_GetForm@RadioSource@fnv_008359e0@@QAEPAURadioRef@2@XZ": "0x007af430",
     "?BGSSaveFormBuffer_GetForm@RadioUpdateObj@@QAEPAVTESBoundObject@@XZ": "0x007af430",
     "?BGSSaveFormBuffer_GetForm@RefView@fnv_00832240@@QAEPAXXZ": "0x007af430",
@@ -84542,10 +84531,6 @@
     "?FalloutRadio_UpdateStation@@YAXPAVRadioStationState@FalloutRadio@@@Z": "0x00834260",
     "?RadioEntry_Data_GetFlags1@RadioUpdateSub4@@QAE_NXZ": "0x00835650",
     "?FalloutRadio_SoundCompletionCallback@RadioUpdate@@YAXPAUStation@1@@Z": "0x008357e0",
-    "?FalloutRadio_FORadioReceiver_LoadGame@RadioLoadReceiverView@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835f80",
-    "?ProcessEntries_008363a0@ListStandIn@@QAEXPAX@Z": "0x008363a0",
-    "?RadioEntry_Save@RadioStationSaveView@fnv_008366e0@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836600",
-    "?FalloutRadio_FORadioStation_LoadGame@RadioLoadStationView@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836630",
     "?UpdateSoundItems_Thunk@FUN_008366c0_shell@@QAEXH@Z": "0x008366c0",
     "?BSSimpleList_float_RemoveAll@@YIXPAX@Z": "0x00837410",
     "?Conversation_FirstItem@RadioUpdateObj@@QAEXXZ": "0x0083b9a0",
@@ -84558,16 +84543,6 @@
     "?FUN_0083c820@RadioUpdateObj@@QAEPAV1@XZ": "0x0083c820",
     "?FUN_0083c820@Track@RadioUpdate@@QAEPAUEntry@2@XZ": "0x0083c820",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@RadioUpdateObj@@QAEPAV1@XZ": "0x0084e3a0",
-    "?FUN_008648a0@RadioLoadBufferView@@QAEIXZ": "0x008648a0",
-    "?FUN_008648e0@RadioLoadBufferView@@QAEXPAI@Z": "0x008648e0",
-    "?LoadData@RadioLoadBufferView@@QAEXPAXI@Z": "0x00864980",
-    "?FUN_008649a0@RadioLoadBufferView@@QAEPADPAD@Z": "0x008649a0",
-    "?FUN_00864a60@RadioLoadBufferView@@QAEIXZ": "0x00864a60",
-    "?FUN_00865df0@LoadBuffer@fnv_008366e0@@QAEXII@Z": "0x00865df0",
-    "?FUN_00865e50@LoadBuffer@fnv_008366e0@@QAEXPAXII@Z": "0x00865e50",
-    "?SaveString@LoadBuffer@fnv_008366e0@@QAEXPAXI@Z": "0x00865e70",
-    "?StartVariableSizedValue@LoadBuffer@fnv_008366e0@@QAEIXZ": "0x00865f20",
-    "?SaveVariableSizedValue_00865ff0@LoadBuffer@fnv_008366e0@@QAEXII@Z": "0x00865ff0",
     "?FUN_008d6f30@RadioUpdateObj@@QAEPAVTESObjectCELL@@XZ": "0x008d6f30",
     "?FUN_008d6f30@RadioUpdateRefObj@@QAEPAVTESObjectCELL@@XZ": "0x008d6f30",
     "?NiAVObject_GetParent@RadioUpdateObj@@QAEPAXXZ": "0x009611e0",
@@ -84587,7 +84562,6 @@
     "?GetDisabled@RadioStationRef@@QAE_NXZ": "0x00440da0",
     "?GetDuration@BSSoundHandle@@QAEHXZ": "0x00ad8b30",
     "?GetField45@RadioUpdateSnd@@QAEEXZ": "0x00553b90",
-    "?GetFormByID@@YAPAVTESForm@@I@Z": "0x004839c0",
     "?GetFormByID@TESForm@@SAPAV1@I@Z": "0x004839c0",
     "?GetFormType@FUN_00475120_shell@fnv_00832cb0@@QAEHXZ": "0x00401170",
     "?GetFormType@Form2@@QAEHXZ": "0x00401170",
@@ -84616,9 +84590,7 @@
     "?GetTarget@LowProcess@@UBEPAVTESObjectREFR@@XZ": "0x008d6f30",
     "?GetTimeStamp@TimeGlobal@@QAEIXZ": "0x00825c00",
     "?GetTopicSubTypeName@@YAPAVTESTopic@@HH@Z": "0x0061a2d0",
-    "?InitLoadGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835f10",
     "?InitLoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836660",
-    "?InitLoadGame@TeleportableReference@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835fe0",
     "?Int@SettingT_GameSettingCollection_@@QAEPATSETTING_VALUE@@XZ": "0x0043d4d0",
     "?IsCellInterior@TESObjectCELL@@QBE_NXZ": "0x00425fd0",
     "?IsEmpty@?$BSSimpleList@I@@QAE_NXZ": "0x008256d0",
@@ -84752,7 +84724,29 @@
     "?AddHead@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXAAPAVRadioReceiver@FalloutRadio@@@Z": "0x005ae3d0",
     "??0RadioReceiver@FalloutRadio@@QAE@XZ": "0x008327d0",
     "??_GRadioReceiver@FalloutRadio@@QAEPAXI@Z": "0x00832190",
-    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0"
+    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0",
+    "?InitLoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x008363a0",
+    "??0RadioConversation@FalloutRadio@@QAE@XZ": "0x00833170",
+    "??0RadioStationState@FalloutRadio@@QAE@XZ": "0x00833150",
+    "?FalloutRadio_SaveGame@@YAXPAVBGSSaveGameBuffer@@@Z": "0x008366e0",
+    "?LoadGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835f80",
+    "?SaveGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x00835f10",
+    "?LoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836630",
+    "?SaveGame@RadioStationState@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x00836600",
+    "?LoadData@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
+    "?ReadElementCount@BGSLoadGameBuffer@@QAEHXZ": "0x00864a60",
+    "?ReadFormIdentifier@BGSLoadGameBuffer@@QAE_NPAI@Z": "0x008648e0",
+    "??0?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@XZ": "0x0096a2d0",
+    "?AddHead@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEXAAPAVRadioStationState@FalloutRadio@@@Z": "0x005ae3d0",
+    "?GetObjectReference@TESObjectREFR@@QAEPAVTESBoundObject@@XZ": "0x007af430",
+    "?LoadString@BGSLoadGameBuffer@@QAEPADPAD@Z": "0x008649a0",
+    "?ReadFormIdentifier@BGSLoadGameBuffer@@QAEIXZ": "0x008648a0",
+    "?SaveData@BGSSaveGameBuffer@@QAEXPAXII@Z": "0x00865e50",
+    "?SaveString@BGSSaveGameBuffer@@QAEXPBDH@Z": "0x00865e70",
+    "?SaveVariableSizedValue_00865ff0@BGSSaveGameBuffer@@QAEXII@Z": "0x00865ff0",
+    "?SerializeFormData@BGSSaveGameBuffer@@QAEXPAVTESForm@@I@Z": "0x00865df0",
+    "?StartVariableSizedValue@BGSSaveGameBuffer@@QAEIXZ": "0x00865f20",
+    "?InitLoadGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835fe0"
    }
   },
   {
@@ -85313,17 +85307,17 @@
     },
     {
      "address": "0x0083c270",
-     "symbol": "?SaveGameBGS_0083c270@Conversation@@QAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGameBGS_0083c270@Conversation@@QAEXPAVBGSSaveGameBuffer@@@Z",
      "size": 182
     },
     {
      "address": "0x0083c330",
-     "symbol": "?LoadGameBGS_0083c330@Conversation@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGameBGS_0083c330@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 237
     },
     {
      "address": "0x0083c420",
-     "symbol": "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 71
     },
     {
@@ -85370,8 +85364,6 @@
     "?FUN_0083c8a0@Conversation@@QAEXPAVDialogueItem@@@Z": "0x0083c8a0",
     "?TESSaveLoadGame_SaveGameDataOLD@TESSaveLoadGame@@QAEXPAXH@Z": "0x008579b0",
     "?TESSaveLoadGame_UseSaveGameBlocks@TESSaveLoadGame@@QAE_NXZ": "0x00862110",
-    "?StartVariableSizedValue@BGSSaveFormBuffer@@QAEIXZ": "0x00865f20",
-    "?SaveVariableSizedValue_00865ff0@BGSSaveFormBuffer@@QAEXHI@Z": "0x00865ff0",
     "?FUN_008df040@TESSaveLoadGame@@QAEEXZ": "0x008df040",
     "?TESTopic_CreateConversation@@YAXPAVCharacter@@PAVPlayerCharacter@@PAVConversation@@PAVTESTopic@@@Z": "0x0061b440",
     "?GetDialogueItemSaveSize@@YIGPAVDialogueItem@@@Z": "0x0083c9e0",
@@ -85381,15 +85373,10 @@
     "?GetNext@?$BSSimpleList@PAVDialogueItem@@@@QAEPAV1@XZ": "0x00726070",
     "?GetTimeStamp@TESSaveLoadGame@@QAEIXZ": "0x00825c00",
     "?IsEmpty@?$BSSimpleList@PAVDialogueItem@@@@QAE_NXZ": "0x008256d0",
-    "?LoadGame@DialogueItem@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083cf40",
     "?DialogueItem_LoadGame@@YIXPAVDialogueItem@@@Z": "0x0083cc10",
     "?LookupFormByID@@YAPAVTESForm@@I@Z": "0x004839c0",
-    "?ReadElementCount@BGSLoadFormBuffer@@QAEHXZ": "0x00864a60",
-    "?ReadTypedData@BGSLoadFormBuffer@@QAEXPAXI@Z": "0x00864980",
     "?ReadTypedData@TESSaveLoadGame@@QAEXPAXI@Z": "0x008579e0",
-    "?RefreshObjectRef@DialogueItem@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083d0d0",
     "?ResolveDialogueItemSpeaker@@YIXPAVDialogueItem@@@Z": "0x0083cdf0",
-    "?SaveData@BGSSaveFormBuffer@@QAEXPAXHH@Z": "0x00865e50",
     "?DialogueItem_SaveGame@@YIXPAVDialogueItem@@UDialogueSaveBufferArgument@@@Z": "0x0083ce40",
     "?SaveDialogueItemToSave@@YIXPAVDialogueItem@@@Z": "0x0083ca90",
     "?SaveWarning@@YAXPBDZZ": "0x0040fbe0",
@@ -85420,7 +85407,17 @@
     "$SG16600": "0x0107db20",
     "$SG16601": "0x010154a0",
     "$SG16604": "0x0107db20",
-    "$SG16605": "0x01015440"
+    "$SG16605": "0x01015440",
+    "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c420",
+    "?LoadGameBGS_0083c330@Conversation@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083c330",
+    "?SaveGameBGS_0083c270@Conversation@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083c270",
+    "?LoadGame@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083cf40",
+    "?RefreshObjectRef@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083d0d0",
+    "?LoadData@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
+    "?ReadElementCount@BGSLoadGameBuffer@@QAEHXZ": "0x00864a60",
+    "?SaveData@BGSSaveGameBuffer@@QAEXPAXII@Z": "0x00865e50",
+    "?SaveVariableSizedValue_00865ff0@BGSSaveGameBuffer@@QAEXII@Z": "0x00865ff0",
+    "?StartVariableSizedValue@BGSSaveGameBuffer@@QAEIXZ": "0x00865f20"
    }
   },
   {
@@ -85545,7 +85542,6 @@
     "?FNV_Warning@@YAXPBD@Z": "0x005b5e40",
     "?ProcessAndReturnValue_0083d420@FUN_0083c9e0_resp@@QAEGXZ": "0x0083d420",
     "?DialogueResponse_LoadGame@DialogueResponse@@QAEXXZ": "0x0083d550",
-    "?DialogueResponse_SaveGame@DialogueResponseBufferWriter@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083d690",
     "?TESSaveLoadGame_SaveGameDataOLD@TESSaveLoadGame@@QAEXPAXH@Z": "0x008579b0",
     "?TESSaveLoadGame_LoadGameDataOLD@TESSaveLoadGame@@QAEXPAXI@Z": "0x008579e0",
     "?TESSaveLoadGame_SaveNumericID@TESSaveLoadGame@@QAEXPAXH@Z": "0x00857a10",
@@ -85559,15 +85555,11 @@
     "?GetNext@?$BSSimpleList@PAVDialogueResponse@@@@QAEPAV1@XZ": "0x00726070",
     "?GetNext@TESResponse@@QAEPAV1@XZ": "0x0045cd60",
     "?IsEmpty@?$BSSimpleList@PAVDialogueResponse@@@@QAE_NXZ": "0x008256d0",
-    "?SaveData@BGSSaveGameBuffer@@QAEXPAXHH@Z": "0x00865e50",
     "?SaveToGame@DialogueResponseSave@@QAEXXZ": "0x0083d490",
-    "?SerializeFormData@BGSSaveGameBuffer@@QAEXPAXH@Z": "0x00865df0",
     "?_FNV_Warning@@YAXPBD@Z": "0x005b5e40",
     "?_ref_0063f7b0@ListX@fnv_0083c670@@QAEXXZ": "0x0063f7b0",
-    "?_ref_006815c0@@YIAAPAVDialogueResponse@@PAX@Z": "0x006815c0",
     "?_ref_006815c0@ListX@fnv_0083c670@@QAEPAPAUDialogueResponse@2@XZ": "0x006815c0",
     "?_ref_00726070@@YIPAXPAX@Z": "0x00726070",
-    "?_ref_008256d0@@YI_NPAX@Z": "0x008256d0",
     "?_ref_008256d0@ListX@fnv_0083c670@@QAE_NXZ": "0x008256d0",
     "?g_TESSaveLoadGame@@3PAVTESSaveLoadGame@@A": "0x011de45c",
     "___RTDynamicCast": "0x00ec43fb",
@@ -85576,7 +85568,10 @@
     "__ehhandler$??1DialogueItem@@QAE@XZ": "0x00f123d8",
     "__ehhandler$?DialogueItem_LoadGame@@YIXPAVDialogueItem@@@Z": "0x00ef662b",
     "$SG78166": "0x0107dba8",
-    "$SG78180": "0x0107dc20"
+    "$SG78180": "0x0107dc20",
+    "?SaveGame@DialogueResponse@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083d690",
+    "?SaveData@BGSSaveGameBuffer@@QAEXPAXII@Z": "0x00865e50",
+    "?SerializeFormData@BGSSaveGameBuffer@@QAEXPAVTESForm@@I@Z": "0x00865df0"
    }
   },
   {
@@ -85593,7 +85588,7 @@
    "functions": [
     {
      "address": "0x0083d1e0",
-     "symbol": "??0FUN_0083d1e0@@QAE@XZ",
+     "symbol": "??0DialogueResponse@@QAE@XZ",
      "size": 149
     },
     {
@@ -85624,8 +85619,6 @@
    ],
    "symbols": {
     "?SaveToGame@FUN_0083d490_shell@@QAEXXZ": "0x0083d490",
-    "??0FUN_0083d1e0_SubA@@QAE@XZ": "0x004037b0",
-    "??0FUN_0083d1e0_SubB@@QAE@XZ": "0x004037b0",
     "??0FUN_0083d280_Sub@@QAE@XZ": "0x004037b0",
     "??1FUN_0083d280_Obj@@QAE@XZ": "0x004037d0",
     "??1FUN_0083d280_Sub@@QAE@XZ": "0x004037d0",
@@ -85656,7 +85649,10 @@
     "__ehhandler$??0FUN_0083d1e0@@QAE@XZ": "0x00ef8708",
     "__ehhandler$??0FUN_0083d280_cls@@QAE@HHHHPAUFUN_0083d280_Src@@@Z": "0x00f12423",
     "$SG3841": "0x01011584",
-    "$SG3845": "0x01011584"
+    "$SG3845": "0x01011584",
+    "??0DialogueResponse@@QAE@XZ": "0x0083d1e0",
+    "??0?$BSStringT@D@@QAE@XZ": "0x004037b0",
+    "??1?$BSStringT@D@@QAE@XZ": "0x004037d0"
    }
   },
   {
@@ -137351,7 +137347,7 @@
     },
     {
      "address": "0x00835f80",
-     "symbol": "?FalloutRadio_FORadioReceiver_LoadGame@FUN_00835f80_shell@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 93
     },
     {
@@ -137361,7 +137357,7 @@
     },
     {
      "address": "0x00853500",
-     "symbol": "?BGSNumericIDIndex_GetNumericID@FUN_00853500_shell@@QAEIXZ",
+     "symbol": "?GetNumericID@BGSNumericIDIndex@@QAEIXZ",
      "size": 107
     },
     {
@@ -137416,7 +137412,7 @@
     },
     {
      "address": "0x00864940",
-     "symbol": "?BGSNumericIDIndex_IsZero@FUN_00864940_shell@@QAEEXZ",
+     "symbol": "?IsZero@BGSNumericIDIndex@@QAE_NXZ",
      "size": 64
     },
     {
@@ -137474,16 +137470,9 @@
     "??3@YAXPAX@Z": "0x00401030",
     "??_7BGSLoadGameBuffer@@6B@": "0x01082048",
     "??_7IntSeenData@@6B@": "0x01083fe4",
-    "?ClearNumericIDIndex@Dummy84eaf0@fnv_008648a0@@QAEXXZ": "0x0084eaf0",
-    "?ClearNumericIDIndex@Dummy84eaf0@fnv_008648e0@@QAEXXZ": "0x0084eaf0",
     "?DAT_011d60cc@@3HA": "0x011d60cc",
     "?ActorCause_LoadGameBGS@FUN_0066deb0@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0066e440",
     "?FUN_0081db90@FUN_0081db60_shell@@QAEXXZ": "0x0081db90",
-    "?BGSSaveLoadFormIDMap_GetFormID@FUN_00846d20_shell@@QAEII@Z": "0x00846d20",
-    "?BGSNumericIDIndex_GetNumericID@fnv_008648a0@@YIIPAX@Z": "0x00853500",
-    "?BGSNumericIDIndex_GetNumericID@fnv_008648e0@@YIIPAX@Z": "0x00853500",
-    "?BGSNumericIDIndex_IsZero@fnv_008648e0@@YI_NPAX@Z": "0x00864940",
-    "?GetFormIDMap@BGSSaveLoadGame@@QAEPAVFormIDConverter@@XZ": "0x0044ddc0",
     "?GetLoadState@BGSSaveLoadGame@@QAEEXZ": "0x00847570",
     "?Init@FUN_00857bd0@@QAEXI@Z": "0x00857bd0",
     "?Load@BGSLoadGameBuffer@@QAEHPAUSaveLoadFile@@I@Z": "0x00864790",
@@ -137494,13 +137483,19 @@
     "?ReadFormIdentifier@BGSLoadFormBuffer@@QAE_NPAX@Z": "0x008648e0",
     "?ReadTypedData@BGSLoadFormBuffer@@QAEXPAXI@Z": "0x00864980",
     "?ToRotationMatrix@NiQuaternion@@QAEXAAVNiMatrix3@@@Z": "0x004f0180",
-    "?_fnv_call_845cc0@@YAXPBD@Z": "0x00845cc0",
     "?g_BGSSaveLoadGame@@3PAVBGSSaveLoadGame@@A": "0x011ddf38",
-    "___memcpy": "0x00401460",
     "___security_cookie": "0x011c16bc",
     "__ehhandler$?ActorCause_LoadActorCausesList@@YAXPAVBGSLoadGameBuffer@@@Z": "0x00f0062b",
     "__ehhandler$?BGSSaveLoadGlobalData_RevertGlobalDataRange@@YAXIIE@Z": "0x00f12df8",
-    "$SG3428": "0x0107ee40"
+    "$SG3428": "0x0107ee40",
+    "?GetNumericID@BGSNumericIDIndex@@QAEIXZ": "0x00853500",
+    "?IsZero@BGSNumericIDIndex@@QAE_NXZ": "0x00864940",
+    "?LoadGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00835f80",
+    "?GetFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846d20",
+    "??0BGSNumericIDIndex@@QAE@XZ": "0x0084eaf0",
+    "?GetFormIDMap@BGSSaveLoadGame@@QAEPAVBGSSaveLoadFormIDMap@@XZ": "0x0044ddc0",
+    "?SaveGameWarning@@YAXPBDZZ": "0x00845cc0",
+    "_memmove": "0x00401460"
    },
    "eh_tails": [
     {
@@ -138784,12 +138779,12 @@
     },
     {
      "address": "0x00835f10",
-     "symbol": "?DynamicRadio_Save@FUN_00835f10_shell@@QAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z",
      "size": 105
     },
     {
      "address": "0x0083d690",
-     "symbol": "?DialogueResponse_SaveGame@FUN_0083d690_shell@@QAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGame@DialogueResponse@@QAEXPAVBGSSaveGameBuffer@@@Z",
      "size": 162
     },
     {
@@ -138886,12 +138881,9 @@
     "??1BGSSaveGameBuffer@@QAE@XZ": "0x00865c10",
     "??BFlt@@QAEIXZ": "0x00559450",
     "??_7BGSSaveGameBuffer@@6B@": "0x01082324",
-    "?ClearNumericIDIndex@Dummy84eaf0@@QAEXXZ": "0x0084eaf0",
-    "?ClearNumericIDIndex@Dummy84eaf0@fnv_00865df0@@QAEXXZ": "0x0084eaf0",
     "?DAT_011de134@@3PAVBGSSaveLoadManager@@A": "0x011de134",
     "?FUN_00401460@@YAPAXPAXPBXI@Z": "0x00401460",
     "?InterfaceManager_GetMenuMode@BGSSaveLoadManager@@QAE_NXZ": "0x00424940",
-    "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@TESForm@@QAEIXZ": "0x0084e3a0",
     "?ForwardToShell@@YAXPAUFUN_00846330_shell@@PAXH@Z": "0x00845d00",
     "??1BGSSaveFormBuffer@@QAE@XZ": "0x00847dd0",
     "?ExpandBuffer@BGSSaveGameBuffer@@QAEXXZ": "0x008660b0",
@@ -138908,15 +138900,19 @@
     "?SerializeFormData@BGSSaveFormBuffer@@QAEXPAXH@Z": "0x00865df0",
     "?ShiftBuffer@BGSSaveGameBuffer@@QAEXIH@Z": "0x00866140",
     "?WriteAtOffset@BGSSaveGameBuffer@@QAEXPAXII@Z": "0x00865570",
-    "?BGSNumericIDIndex_SetNumericID@Dummy84eaf0@@QAEXI@Z": "0x00853570",
-    "?BGSNumericIDIndex_SetNumericID@PackedFormID@fnv_00865df0@@QAEXI@Z": "0x00853570",
     "?BGSSaveLoadFile_Write@FUN_00846330_shell@@QAEXHH@Z": "0x00846330",
     "?_Deallocate@@YAXPAX@Z": "0x00401030",
     "?__memcpy@@YAPAXPAXPBXI@Z": "0x00401460",
     "?_fnv_call_845cc0@@YAXPBDI@Z": "0x00845cc0",
     "?_strlen@@YAIPBD@Z": "0x00ec6130",
     "$SG4523": "0x0107ee00",
-    "$SG4823": "0x0107ee00"
+    "$SG4823": "0x0107ee00",
+    "?SaveGame@DialogueResponse@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083d690",
+    "?SaveGame@RadioReceiver@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x00835f10",
+    "??0BGSNumericIDIndex@@QAE@XZ": "0x0084eaf0",
+    "?SetNumericID@BGSNumericIDIndex@@QAEXI@Z": "0x00853570",
+    "?GetFormID@TESForm@@QAEIXZ": "0x0084e3a0",
+    "?String@?$BSStringT@D@@QBEPBDXZ": "0x00559450"
    }
   },
   {
@@ -139433,7 +139429,7 @@
     },
     {
      "address": "0x00846d20",
-     "symbol": "?BGSSaveLoadFormIDMap_GetFormID@FUN_00846d20_shell@@QAEII@Z",
+     "symbol": "?GetFormID@BGSSaveLoadFormIDMap@@QAEII@Z",
      "size": 82
     },
     {
@@ -139464,28 +139460,28 @@
     "?BGSSaveLoadFormIDMap_Save@FUN_00846e00_cls@fnv_00846e00@@QAEXPAUSaveLoadFile@2@@Z": "0x00846e00",
     "?BGSSaveLoadFormIDMap_Load@FUN_00846e70_shell@@QAEXPAUSaveLoadFile@@@Z": "0x00846e70",
     "?SetAt@DummyPointerMap@@QAEXII@Z": "0x00844700",
-    "??0?$NiTPointerMap@II@@QAE@I@Z": "0x006e2080",
-    "??1?$NiTPointerMap@II@@UAE@XZ": "0x006e2150",
     "?Clear@BGSSaveLoadFormIDMap@@QAEXXZ": "0x00846c50",
-    "?BGSSaveLoadFormIDMap_GetFormID@FUN_00846d20_shell@fnv_00846e00@@QAEII@Z": "0x00846d20",
     "?FormIDExists@TESDataHandler@@QAE_NI@Z": "0x00469860",
     "?FreeItem@CleanupItem@@QAEII@Z": "0x0044f3b0",
-    "?GetAt@?$NiTMapBase@V?$NiTPointerAllocator@I@@II@@QBE_NIAAI@Z": "0x00853130",
     "?GetByteAtOffset@FUN_00846de0_cls@@QAEEE@Z": "0x00846de0",
     "?GetFriendHitSlotCount@FUN_0044ee40_cls@@QAEIXZ": "0x00559450",
     "?ReadFileIntoBuffer@@YAXPAUSaveLoadFile@@PAII@Z": "0x00845d20",
     "?ReadFileIntoBuffer@fnv_00846e00@@YAXPAUSaveLoadFile@1@PAII@Z": "0x00845d00",
     "?AddFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846c90",
     "?RemapFormID@FUN_00846d80_cls@@QAEII@Z": "0x00846d80",
-    "?RemoveAll@?$NiTMapBase@V?$NiTPointerAllocator@I@@II@@QAEXXZ": "0x00438af0",
-    "?SetAt@?$NiTMapBase@V?$NiTPointerAllocator@I@@II@@QAEXII@Z": "0x00844700",
     "?SlotFree@@YAXPAX@Z": "0x00401030",
     "?TailClear@@YAXPAX@Z": "0x0044e360",
     "?g_BGSSaveLoadGame@@3PAUFUN_00846de0_cls@@A": "0x011ddf38",
     "?g_dataHandler@@3PAVTESDataHandler@@A": "0x011c3f2c",
     "___security_cookie": "0x011c16bc",
     "__ehhandler$??0BGSSaveLoadFormIDMap@@QAE@I@Z": "0x00f12a63",
-    "__ehhandler$??1BGSSaveLoadFormIDMap@@QAE@XZ": "0x00f12a63"
+    "__ehhandler$??1BGSSaveLoadFormIDMap@@QAE@XZ": "0x00f12a63",
+    "?GetFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846d20",
+    "??0?$NiTMap@II@@QAE@I@Z": "0x006e2080",
+    "??1?$NiTMap@II@@UAE@XZ": "0x006e2150",
+    "?GetAt@?$NiTMapBase@V?$DFALL@V?$NiTMapItem@II@@@@II@@QBE_NIAAI@Z": "0x00853130",
+    "?RemoveAll@?$NiTMapBase@V?$DFALL@V?$NiTMapItem@II@@@@II@@QAEXXZ": "0x00438af0",
+    "?SetAt@?$NiTMapBase@V?$DFALL@V?$NiTMapItem@II@@@@II@@QAEXII@Z": "0x00844700"
    }
   },
   {
@@ -140482,7 +140478,6 @@
     "?Interface_SaveGame@@YAXPAVBGSSaveFormBuffer@@@Z": "0x007066d0",
     "?FUN_00726070@ItemListNode@fnv_00975840@@QAEPAU12@XZ": "0x00726070",
     "?TESAudio_SaveGame@@YAXPAVBGSSaveFormBuffer@@@Z": "0x0082ec40",
-    "?FalloutRadio_SaveGame@@YAXPAVBGSSaveFormBuffer@@@Z": "0x008366e0",
     "?FalloutRadio_LoadGame@@YAXPAVBGSLoadGameBuffer@@@Z": "0x008368b0",
     "?SaveGameWarning@@YAXPBDZZ": "0x00845cc0",
     "?BSprintf@@YAXPBDZZ": "0x0084cbd0",
@@ -140627,7 +140622,8 @@
     "??0?$NiPointer@VImageSpaceModifierInstance@@@@QAE@PAVImageSpaceModifierInstance@@@Z": "0x00633c90",
     "??1?$NiPointer@VImageSpaceModifierInstance@@@@QAE@XZ": "0x0045cec0",
     "??B?$NiPointer@VImageSpaceModifierInstance@@@@QBEPAVImageSpaceModifierInstance@@XZ": "0x00559450",
-    "?Remove@?$BSSimpleList@V?$NiPointer@VImageSpaceModifierInstance@@@@@@QAEXABV?$NiPointer@VImageSpaceModifierInstance@@@@@Z": "0x00631620"
+    "?Remove@?$BSSimpleList@V?$NiPointer@VImageSpaceModifierInstance@@@@@@QAEXABV?$NiPointer@VImageSpaceModifierInstance@@@@@Z": "0x00631620",
+    "?FalloutRadio_SaveGame@@YAXPAVBGSSaveGameBuffer@@@Z": "0x008366e0"
    },
    "eh_tails": [
     {
@@ -140941,22 +140937,22 @@
     },
     {
      "address": "0x0084eac0",
-     "symbol": "?ReferenceLocationInitialData_ReferenceLocationInitialData@Outer84eac0@@QAEPAU1@XZ",
+     "symbol": "??0RefLocData@@QAE@XZ",
      "size": 44
     },
     {
      "address": "0x0084eaf0",
-     "symbol": "?ClearNumericIDIndex@@YIPAUBGSNumericIDIndex3@@PAU1@@Z",
+     "symbol": "??0BGSNumericIDIndex@@QAE@XZ",
      "size": 34
     },
     {
      "address": "0x0084eb20",
-     "symbol": "?CreatedReferenceInitialData_CreatedReferenceInitialData@BGSNumericIDIndex3@fnv_0084eb20@@QAEPAU12@XZ",
+     "symbol": "??0CreatedRefData@@QAE@XZ",
      "size": 33
     },
     {
      "address": "0x0084eb50",
-     "symbol": "?MovedReferenceInitialData_MovedReferenceInitialData@S84eb50@fnv_0084eb50@@QAEPAU12@XZ",
+     "symbol": "??0MovedRefData@@QAE@XZ",
      "size": 33
     },
     {
@@ -140996,7 +140992,6 @@
     }
    ],
    "symbols": {
-    "?ClearNumericIDIndex@@YIPAUBGSNumericIDIndex3@@PAU1@@Z": "0x0084eaf0",
     "?DetermineInitialDataType@BGSSaveLoadInitialDataPacket@@SA?AW4INITIAL_DATA_TYPE@@PAVTESForm@@VFormChangeMask@@@Z": "0x0084e700",
     "?ExtraDataList_GetLevCreaOriginalBase@ExtraAccess@@QAEPAVTESBoundObject@@XZ": "0x004216f0",
     "?BGSSaveLoadInitialData_SaveInitialData@@YA?AW4INITIAL_DATA_TYPE@@PAVBGSSaveFormBuffer@@PAVTESForm@@VFormChangeMask@@@Z": "0x0084eb80",
@@ -141016,9 +141011,6 @@
     "??_R0?AVTESForm@@@8": "0x01183028",
     "?CallExtraDataListMethod35@ExtraDataList@@QAEXPAVTESObjectCELL@@@Z": "0x0041d390",
     "?ClearForm@BGSSaveLoadGame@@QAEXPAVTESForm@@@Z": "0x0084a880",
-    "?ClearNumericIDIndex@Dummy84eaf0@@QAEXXZ": "0x0084eaf0",
-    "?ClearNumericIDIndex@Dummy84eaf0@fnv_0084eb20@@QAEXXZ": "0x0084eaf0",
-    "?ClearNumericIDIndex@Dummy84eaf0@fnv_0084eb50@@QAEXXZ": "0x0084eaf0",
     "?ContainsAnyFlags@InitialDataChangeMask@@QAE_NH@Z": "0x004280f0",
     "?DAT_01015890@@3QBDB": "0x01015890",
     "?DAT_0107f86c@@3QBDB": "0x0107f86c",
@@ -141048,28 +141040,18 @@
     "?TESObjectREFR_GetWorldSpace@@YIPAVTESWorldSpace@@PAVTESObjectREFR@@@Z": "0x00575d70",
     "?BSFile_GetDevice@TESObjectREFR@@QAEPAVExtraDataList@@XZ": "0x005d43c0",
     "?BGSSaveLoadGame_GetPlayerLocationInvalid@BGSSaveLoadGame@@QAE_NXZ": "0x0063ef00",
-    "?FUN_006815c0@NiPoint3@@QAEXXZ": "0x006815c0",
     "?BGSSaveFormBuffer_GetForm@TESObjectREFR@@QAEPAVTESBoundObject@@XZ": "0x007af430",
     "?SaveGameWarning@@YAXPBDZZ": "0x00845cc0",
     "?FUN_00846300@GameFileBuf@@QAEXPAXI@Z": "0x00846300",
-    "?AddFormID@BGSSaveLoadGame_SubAccessor@@QAEGI@Z": "0x00846c90",
     "?QueueSubBuffer@BGSSaveLoadGame@@QAEXHPAVBGSLoadFormBuffer@@H@Z": "0x0084a810",
     "?CellInitialData_Initialize_CHAR@InitDataA@@QAEXPAUExtCellCharData@@@Z": "0x0084e340",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@BGSSaveFormBuffer@@QAEIXZ": "0x0084e3a0",
-    "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@BGSSaveLoadGame@@QAEIXZ": "0x0084e3a0",
     "?ReferenceInitialData_Initialize_LOCATION@InitDataD@@QAEXPAURefLocData@@@Z": "0x0084e460",
     "?ReferenceInitialData_Initialize_CREATED@InitDataE@@QAEXPAUCreatedRefData@@@Z": "0x0084e4f0",
     "?ReferenceInitialData_Initialize_MOVED@InitDataF@@QAEXPAUMovedRefData@@@Z": "0x0084e580",
     "?BGSSaveLoadInitialData_GetInitialDataTypeDataSize@@YAIH@Z": "0x0084e800",
     "?BGSSaveLoadInitialData_GetInitialDataTypeSize@@YAIH@Z": "0x0084e830",
     "?BGSSaveLoadInitialData_LoadInitialDataStruct@@YAHPAXH0@Z": "0x0084e930",
-    "?ReferenceLocationInitialData_ReferenceLocationInitialData@BGSNumericIDIndex3@fnv_0084eb20@@QAEXXZ": "0x0084eac0",
-    "?ReferenceLocationInitialData_ReferenceLocationInitialData@Base84eac0@fnv_0084eb50@@QAEXXZ": "0x0084eac0",
-    "?ReferenceLocationInitialData_ReferenceLocationInitialData@RefLocData@@QAEPAU1@XZ": "0x0084eac0",
-    "?CreatedReferenceInitialData_CreatedReferenceInitialData@CreatedRefData@@QAEPAU1@XZ": "0x0084eb20",
-    "?CreatedReferenceInitialData_CreatedReferenceInitialData@CreatedRefInitialData@@QAEPAU1@XZ": "0x0084eb20",
-    "?MovedReferenceInitialData_MovedReferenceInitialData@MovedRefData@@QAEPAU1@XZ": "0x0084eb50",
-    "?MovedReferenceInitialData_MovedReferenceInitialData@MovedRefInitialData@@QAEPAU1@XZ": "0x0084eb50",
     "?BGSSaveLoadInitialData_IsInitialDataRefType@@YA_NW4INITIAL_DATA_TYPE@@@Z": "0x0084f840",
     "?BGSSaveLoadInitialData_IsInitialDataCellType@@YA_NW4INITIAL_DATA_TYPE@@@Z": "0x0084f860",
     "?Actor_SetEditorLocationForm@TESObjectREFR@@QAEXPAVTESForm@@@Z": "0x0084f8c0",
@@ -141112,7 +141094,6 @@
     "?SetSkill@TESRecipe@@QAEXH@Z": "0x007037c0",
     "?Test@BGSChangeFlags@@QAE_NI@Z": "0x004280f0",
     "?TruncateFloatToInt@@YAHM@Z": "0x00406d90",
-    "?BGSNumericIDIndex_SetNumericID@FUN_00853570_shell@@QAEXI@Z": "0x00853570",
     "?WriteToSaveGameBuffer@FakeBGSLoadGameSubBuffer@@QAEXPAVBGSSaveFormBuffer@@@Z": "0x00865510",
     "?g_BGSSaveLoadGame@@3PAVBGSSaveLoadGame@@A": "0x011ddf38",
     "?g_TES@@3PAVTES@@A": "0x011dea10",
@@ -141124,7 +141105,14 @@
     "___security_cookie": "0x011c16bc",
     "__ehhandler$?BGSSaveLoadInitialData_CreateReference@@YAPAVTESForm@@IPAVReferencePlacementData@@PAV1@@Z": "0x00f12f9b",
     "_memcpy": "0x00401460",
-    "$SG19238": "0x0107f818"
+    "$SG19238": "0x0107f818",
+    "??0BGSNumericIDIndex@@QAE@XZ": "0x0084eaf0",
+    "??0CreatedRefData@@QAE@XZ": "0x0084eb20",
+    "??0MovedRefData@@QAE@XZ": "0x0084eb50",
+    "??0RefLocData@@QAE@XZ": "0x0084eac0",
+    "?GetWorldspaceFormIDMap@BGSSaveLoadGame@@QAEPAVBGSSaveLoadFormIDMap@@XZ": "0x0084e3a0",
+    "?SetNumericID@BGSNumericIDIndex@@QAEXI@Z": "0x00853570",
+    "?AddFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846c90"
    }
   },
   {
@@ -141778,7 +141766,7 @@
     },
     {
      "address": "0x00853570",
-     "symbol": "?BGSNumericIDIndex_SetNumericID@FUN_00853570_shell@@QAEXI@Z",
+     "symbol": "?SetNumericID@BGSNumericIDIndex@@QAEXI@Z",
      "size": 102
     },
     {
@@ -141902,7 +141890,6 @@
     "?GetSumOfFields@FUN_00854810_shell@@QAEHXZ": "0x00854810",
     "?LoadStats@SavedStats@@QAEXXZ": "0x00853b90",
     "?SetupResponse@SavedStats@@QAEXPAUTESForm@@IPAUSavedBuffer@@@Z": "0x00854b10",
-    "?BGSNumericIDIndex_SetNumericID@FUN_00853570_shell@@QAEXI@Z": "0x00853570",
     "??0BSFile@@QAE@PBDHI_N@Z": "0x00b00260",
     "??0FUN_00854af0@@QAE@XZ": "0x00854af0",
     "??0FUN_00854c80_shell@@QAE@H@Z": "0x00854c80",
@@ -141971,7 +141958,6 @@
     "?GetCurrentID@B4B10DialogueManager@@QAEHXZ": "0x00851110",
     "?GetDifference@SavedBuffer@@QAEHXZ": "0x00853dc0",
     "?GetFirstPos@SaveLoadStatsDump@fnv_00853e10@@QAEPAXXZ": "0x004b9ba0",
-    "?GetFlags@BgssaveloadstructsOffset08View@@QAEIXZ": "0x0044ddc0",
     "?GetFullName@MobileObject@@QAEPBDXZ": "0x0055d520",
     "?GetFullName@TESFullName@@SAPADPAVTESForm@@@Z": "0x00482720",
     "?GetHistory@xSaveLoad@fnv_00853e10@@QAEPAUxHistory@2@XZ": "0x00441110",
@@ -141989,7 +141975,6 @@
     "?Insert@AEList@@QAEXPAXP6AH00@Z@Z": "0x007a7eb0",
     "?Measure@SaveLoadStatsDump@fnv_00853e10@@QAEXPAVTESForm@@UxSizeArg@2@PAUxSizer@2@@Z": "0x00854b10",
     "?Next@xNodeL@fnv_00853e10@@QAEPAU12@XZ": "0x00726070",
-    "?AddFormID@FormIDConverter@@QAEII@Z": "0x00846c90",
     "?Reset@B4B10Response@@QAEXXZ": "0x00847db0",
     "?SetAt@SetAtHelper@@QAEXII@Z": "0x00844700",
     "?SetFile@TextDumpWriter@@QAEXPAVBSFile@@@Z": "0x00984f60",
@@ -142060,7 +142045,11 @@
     "$SG71061": "0x01077dc0",
     "$SG71066": "0x01080198",
     "$SG71067": "0x0101f520",
-    "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520"
+    "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
+    "?GetFormIDMap@BGSSaveLoadGame@@QAEPAVBGSSaveLoadFormIDMap@@XZ": "0x0044ddc0",
+    "?GetWorldspaceFormIDMap@BGSSaveLoadGame@@QAEPAVBGSSaveLoadFormIDMap@@XZ": "0x0084e3a0",
+    "?SetNumericID@BGSNumericIDIndex@@QAEXI@Z": "0x00853570",
+    "?AddFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846c90"
    }
   },
   {
@@ -576268,7 +576257,7 @@
     },
     {
      "address": "0x00836110",
-     "symbol": "?RadioEntry_Data_Save@SoundTimer@@QAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGame@RadioConversation@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z",
      "size": 300
     },
     {
@@ -576278,12 +576267,12 @@
     },
     {
      "address": "0x00836600",
-     "symbol": "?RadioEntry_Save@FUN_00836600_class@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?SaveGame@RadioStationState@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z",
      "size": 44
     },
     {
      "address": "0x00836630",
-     "symbol": "?FalloutRadio_FORadioStation_LoadGame@FUN_00836630@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 40
     },
     {
@@ -576368,12 +576357,12 @@
     },
     {
      "address": "0x0083cf40",
-     "symbol": "?DialogueItem_LoadGame@DialogueItem_shell@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGame@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 390
     },
     {
      "address": "0x0083d0d0",
-     "symbol": "?RefreshObjectRef@FUN_0083d0d0_Class@@QAEXH@Z",
+     "symbol": "?RefreshObjectRef@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 83
     },
     {
@@ -576383,7 +576372,7 @@
     },
     {
      "address": "0x0083d740",
-     "symbol": "?DialogueResponse_LoadGame@FUN_0083d740_Class@@QAEXPAVBGSLoadGameBuffer@@@Z",
+     "symbol": "?LoadGame@DialogueResponse@@QAEXPAVBGSLoadGameBuffer@@@Z",
      "size": 321
     },
     {
@@ -576457,7 +576446,6 @@
     "?DialogueItem_LoadGame@DialogueItem_shell@@QAEXPAUBGSLoadFormBuffer@@@Z": "0x0083cf40",
     "?ImpactMixer_PlayGunshot@@YAXPAUWeap@@PAUVObj1d0@@PAUListObj@@_N@Z": "0x0083ac30",
     "?ProcessNodeChain@S_0083d130_Class@fnv_0083d130@@QAEXXZ": "0x0083d130",
-    "?RefreshObjectRef@FUN_0083d0d0_Class@@QAEXH@Z": "0x0083d0d0",
     "?FalloutAudioMedia_ThreadProc@@YAHPAH@Z": "0x00830b30",
     "?SetGlobalPointerAtOffset@fnv_008374e0@@YAXHPBD@Z": "0x008374e0",
     "?SetMinMax@GameSound@@QAEXMM@Z": "0x00ad8be0",
@@ -576479,7 +576467,6 @@
     "??0FUN_0044fae0@@QAE@XZ": "0x0044fae0",
     "??0FUN_0081dd00@@QAE@HHHHVNiPoint3@@0@Z": "0x0081dd00",
     "??0FUN_0082f240@@QAE@XZ": "0x0082f240",
-    "??0FUN_0083d1e0@@QAE@XZ": "0x0083d1e0",
     "??0FnvSimpleArrayInt@@QAE@XZ": "0x00438660",
     "??0FnvSimpleArrayPtr@@QAE@XZ": "0x00822600",
     "??0NiPoint3@@QAE@XZ": "0x006815c0",
@@ -576541,7 +576528,6 @@
     "??_R0?AVTESTopic@@@8": "0x01184720",
     "??_R0?AVTESTopicInfo@@@8": "0x01184738",
     "?AddHead@G2@@QAEXPAPAUWeatherEntry@@@Z": "0x005ae3d0",
-    "?AddTail@DialogueResponseList@@QAEXABQAUFUN_0083d1e0@@@Z": "0x00905820",
     "?AdvanceParticleTimes@EffectTime@@QAEXM@Z": "0x00ba6cf0",
     "?AudGetTimer@@YAPAUAudTimer@@XZ": "0x00453a70",
     "?AudLock@@YAXXZ": "0x00830470",
@@ -576628,7 +576614,6 @@
     "?DAT_011dea3c@weapon_audio@@3PAUPlayer@1@A": "0x011dea3c",
     "?DAT_011e0e80@@3UProcessRegistry@@A": "0x011e0e80",
     "?DAT_011f426c@weapon_audio@@3ULocalVec3@@A": "0x011f426c",
-    "?Data@SoundListNode@@QAEPAPAUSoundEntry@@XZ": "0x006815c0",
     "?Deallocate@@YAXPAX@Z": "0x00401030",
     "?FNV_GetFormType@@YIHPAVTESForm@@@Z": "0x00401170",
     "?FormHeapFreeAndLog_00401030@@YAXI@Z": "0x00401030",
@@ -576666,13 +576651,9 @@
     "?SetVtableAndProcessState_00831fb0@FUN_00831f80_class@@QAEXXZ": "0x00831fb0",
     "?AdjustThisAndForward_00831fe0@Derived_00831fe0@@UAAXXZ": "0x00831eb0",
     "?FUN_00836030@FUN_008321c0_Class@@QAEXXZ": "0x00836030",
-    "?RadioEntry_Data_Save@FUN_00836600_class@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x00836110",
     "?ImpactMixer_GetGunshotsInitialized@weapon_audio@@YA_NXZ": "0x00839da0",
     "?SetVtableAndProcessState_0083b710@FUN_0083b740_Class@@QAEXXZ": "0x0083b710",
     "?FUN_0083c750@FUN_0083c750_class@@QAEXXZ": "0x0083c750",
-    "?FUN_0083c8a0@DialogueItem_shell@@QAEXPAUFUN_0083d1e0@@@Z": "0x0083c8a0",
-    "?DialogueResponse_LoadGame@FUN_0083d1e0@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083d740",
-    "?SaveVariableSizedValue_00865ff0@BGSSaveFormBuffer@@QAEXHI@Z": "0x00865ff0",
     "?TESAnimGroup_GetDecal@FNVHandle@@QAE_NXZ": "0x008905f0",
     "?TESAnimGroup_GetDecal@ProbeTarget@@QAE_NXZ": "0x008905f0",
     "?Actor_CheckDeletedCaster@Actor@@QAEXPAUBCaster_S@@@Z": "0x008c4f10",
@@ -576688,13 +576669,10 @@
     "?Get@AudSetting@@QAEPAHXZ": "0x0043d4d0",
     "?GetBoltSound@EffectSetting@@QAEPAVTESSound@@XZ": "0x004fd3c0",
     "?GetField45@TESSound@@QAEEXZ": "0x00553b90",
-    "?GetFormByID@@YAPAVTESForm@@I@Z": "0x004839c0",
     "?GetNext@?$BSSimpleList@UContNode@@@@QAEPAV1@XZ": "0x00726070",
     "?GetNext@TESObject@@QAEPAV1@XZ": "0x007af430",
     "?GetPlaybackFlags@TESSound@@SAII@Z": "0x005e39b0",
     "?GetPointerByFlag@Weap@weapon_audio@@QAEPAX_N@Z": "0x00522470",
-    "?GetPos@BGSSaveFormBuffer@@QAEIXZ": "0x00865f20",
-    "?GetResponseByIndex@DialogueItem_shell@@QAEPAUFUN_0083d1e0@@F@Z": "0x0083c970",
     "?GetSoundStaticAttenuation@@YIGPAVTESSound@@@Z": "0x0082d680",
     "?GetSynchTime@BSAudio@@QAEIXZ": "0x0063d040",
     "?GetTime@AudTimer@@QAEIXZ": "0x0063d040",
@@ -576711,28 +576689,16 @@
     "?Leave@RecursiveLock@@QAEXXZ": "0x0082f1f0",
     "?Length@S7010@@QAEIXZ": "0x004048e0",
     "?Length@S7010@fnv_0083e0a0@@QAEIXZ": "0x004048e0",
-    "?LoadGame@FUN_00836240@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x00836240",
-    "?LoadStringA@BGSLoadGameBufferHelper@@QAEPADPAD@Z": "0x008649a0",
-    "?LoadStringA@BGSLoadGameBufferLoadStringHelper@@QAEPADPAD@Z": "0x008649a0",
     "?LookupSound@DataHandler@@QAEPAVTESSound@@I@Z": "0x004615d0",
-    "?Next@SoundListNode@@QAEPAU1@XZ": "0x00726070",
     "?Play@BSSoundHandle@@QAE_N_N@Z": "0x00ad8830",
     "?Read@StreamFile@@QAEIPAXI@Z": "0x00462d80",
     "?ReadElementCount@BGSLoadGameBuffer@@QAEHXZ": "0x00864a60",
-    "?ReadFormIdentifier@BGSLoadFormBuffer@@QAE_NPAX@Z": "0x008648e0",
-    "?ReadFormIdentifier@BGSLoadFormBufferHelper@@QAEIXZ": "0x008648a0",
     "?ReadFormIdentifier@BGSLoadGameBuffer@@QAEIXZ": "0x008648a0",
     "?ReadFormIdentifier@BGSLoadGameBuffer@@QAE_NPAI@Z": "0x008648e0",
-    "?ReadTypedData@BGSLoadFormBufferHelper@@QAEXPAXI@Z": "0x00864980",
-    "?ReadTypedData@BGSLoadGameBuffer@@QAEXPAFI@Z": "0x00864980",
-    "?ReadTypedData@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
     "?Release@Holder_b5774@@QAEXXZ": "0x00576760",
     "?RemoveAll@?$NiTMapBase@V?$NiTPointerAllocator@I@@HH@@QAEXXZ": "0x00438af0",
     "?RemoveAll@B3B6B0MapBase@@QAEXXZ": "0x00438af0",
     "?RemoveAll@FUN_0082ef50@@QAEXXZ": "0x00438af0",
-    "?SaveData@BGSSaveFormBuffer@@QAEXPAXIH@Z": "0x00865e50",
-    "?SaveGame@SoundQueue@@QAEXPAVBGSSaveFormBuffer@@@Z": "0x0083c270",
-    "?SerializeFormData@BGSSaveFormBuffer@@QAEXPAXH@Z": "0x00865df0",
     "?Set@?$BSStringT@D@@QAE_NPBDI@Z": "0x004037f0",
     "?Set@StrMem@@QAE_NPBDI@Z": "0x004037f0",
     "?SetAttenuationCurve@BSSoundHandle@@QAEXGGGGG@Z": "0x00ad8c20",
@@ -576747,12 +576713,10 @@
     "?SetVolume@BSSoundHandle@@QAE_NM@Z": "0x00ad89e0",
     "?Stop@BSSoundHandle@@QAE_NXZ": "0x00ad88f0",
     "?_NiMalloc@@YAPAXI@Z": "0x00aa1070",
-    "?_ref_004839c0@@YAPAVTESForm@@I@Z": "0x004839c0",
     "?_ref_006815c0@FUN_00827200_class@@QAEXXZ": "0x006815c0",
     "?g_dataHandler@@3PAUDataHandler@@A": "0x011c3f2c",
     "?g_thePlayer@@3PAVActor@@A": "0x011dea3c",
     "?memset@fnv_0083b640@@YAPAXPAXHI@Z": "0x00403d30",
-    "?ref_004839c0@@YAPAVTESForm@@PAV1@@Z": "0x004839c0",
     "?ref_006815c0@ContNode@@QAEPAPAUSndItem@@XZ": "0x006815c0",
     "?ref_006815c0@S_0083d130_Node@fnv_0083d130@@QAEPAPAUS_0083d130_Obj@2@XZ": "0x006815c0",
     "?ref_006815c0@S_0083d130_Obj@fnv_0083d130@@QAEPAUS_0083d130_Str@2@XZ": "0x006815c0",
@@ -576817,7 +576781,28 @@
     "$SG77769": "0x0101a6c0",
     "$SG77772": "0x0101a6c0",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0"
+    "??1RadioReceiver@FalloutRadio@@QAE@XZ": "0x008321e0",
+    "?LoadGame@RadioConversation@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836240",
+    "?SaveGameBGS_0083c270@Conversation@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x0083c270",
+    "??0DialogueResponse@@QAE@XZ": "0x0083d1e0",
+    "?LoadGame@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083cf40",
+    "?LoadGame@DialogueResponse@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083d740",
+    "?LoadGame@RadioStationState@FalloutRadio@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x00836630",
+    "?RefreshObjectRef@DialogueItem@@QAEXPAVBGSLoadGameBuffer@@@Z": "0x0083d0d0",
+    "?SaveGame@RadioConversation@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x00836110",
+    "?SaveGame@RadioStationState@FalloutRadio@@QAEXPAVBGSSaveGameBuffer@@@Z": "0x00836600",
+    "?LoadData@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
+    "?LoadString@BGSLoadGameBuffer@@QAEPADPAD@Z": "0x008649a0",
+    "?SaveData@BGSSaveGameBuffer@@QAEXPAXII@Z": "0x00865e50",
+    "?SaveVariableSizedValue_00865ff0@BGSSaveGameBuffer@@QAEXII@Z": "0x00865ff0",
+    "?SerializeFormData@BGSSaveGameBuffer@@QAEXPAVTESForm@@I@Z": "0x00865df0",
+    "?StartVariableSizedValue@BGSSaveGameBuffer@@QAEIXZ": "0x00865f20",
+    "?AddTail@?$BSSimpleList@PAVDialogueResponse@@@@QAEXAAPAVDialogueResponse@@@Z": "0x00905820",
+    "?GetFormByID@TESForm@@SAPAV1@I@Z": "0x004839c0",
+    "?GetItem@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEAAPAVRadioReceiver@FalloutRadio@@XZ": "0x006815c0",
+    "?GetNext@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEPAV1@XZ": "0x00726070",
+    "?GetResponseByIndex@DialogueItem@@QAEPAVDialogueResponse@@F@Z": "0x0083c970",
+    "?SetActiveDialogueResponse@@YIXPAVDialogueItem@@UDialogueResponseArgument@@@Z": "0x0083c8a0"
    }
   },
   {
@@ -578058,7 +578043,6 @@
     "?FUN_00844ff0@FUN_00843220_Class@@QAEXXZ": "0x00844ff0",
     "?Object_ProcessState_008462c0@@YIXPAD@Z": "0x008462c0",
     "?Bgssaveloadfile_ReleaseStorage_00846690@@YIXPAPAX@Z": "0x00846690",
-    "?BGSSaveLoadFormIDMap_GetFormID@FUN_00846d20_shell@@QAEII@Z": "0x00846d20",
     "?BGSSaveLoadFormIDMap_GetFormID@ItemRef@@QAEIXZ": "0x00846d20",
     "?IOManager_ForceHighestPriority@Mgr98@@QAEXXZ": "0x008495b0",
     "?ResetVirtualTableAndClear_0084b5a0@FUN_0084baa0_Class@@QAEXXZ": "0x0084b5a0",
@@ -578068,7 +578052,6 @@
     "?BGSSaveLoadGlobalData_InitGlobalDataRange@@YAXII@Z": "0x0084bfb0",
     "?FUN_0084d3f0@FUN_0084d270_class@@QAEXXZ": "0x0084d3f0",
     "?NiTMapBase_DFALL_NiTMapItem_TESGlobal_bool_TESGlobal_bool_dtor@FUN_0084d480_Class@@QAEXXZ": "0x0084d450",
-    "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@BGSSaveLoadGame@@QAEIXZ": "0x0084e3a0",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@Cell859@@QAEIXZ": "0x0084e3a0",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@EntryListNode@@QAEIXZ": "0x0084e3a0",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@FUN_0084e3a0_Class@@QAEHXZ": "0x0084e3a0",
@@ -578273,7 +578256,9 @@
     "?DAT_011de23c@@3_NA": "0x011de23c",
     "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0",
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
-    "?IsDeleted@TESObjectREFR@@QAE_NXZ": "0x00440d80"
+    "?IsDeleted@TESObjectREFR@@QAE_NXZ": "0x00440d80",
+    "?GetFormID@BGSSaveLoadFormIDMap@@QAEII@Z": "0x00846d20",
+    "?GetWorldspaceFormIDMap@BGSSaveLoadGame@@QAEPAVBGSSaveLoadFormIDMap@@XZ": "0x0084e3a0"
    }
   },
   {

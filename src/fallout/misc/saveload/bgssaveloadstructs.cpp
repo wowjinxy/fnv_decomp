@@ -9,6 +9,9 @@
 #include "../../../../include/DummyPointerMap.h"
 #include "../../../../include/SL.h"
 #include "../../../../include/TESFullName.h"
+#include "BGSNumericIDIndex.h"
+#include "FormIDConverter.h"
+#include <stddef.h>
 
 // src/fallout/misc/saveload/bgssaveloadstructs.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/misc/saveload/bgssaveloadstructs.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -176,36 +179,34 @@ int __thiscall FUN_00849220_shell::BGSUnloadedFormBuffer_GetFormType()
     return BGSSaveLoadFormInfo_GetFormType(p);
 }
 
-struct FormIDConverter
-{
-    unsigned int AddFormID(unsigned int);
-};
-// Exe 0x00853570: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
-struct BgssaveloadstructsOffset08View
-{
-    unsigned int GetFlags();
-};
-struct BGSSaveLoadGame;
 extern BGSSaveLoadGame* g_BGSSaveLoadGame;
-struct FUN_00853570_shell
+
+BGSSaveLoadFormIDMap* BGSSaveLoadGame::GetFormIDMap()
 {
-    void BGSNumericIDIndex_SetNumericID(unsigned int aiNumericID);
-};
+    static_assert(sizeof(void*) != 4 || offsetof(BGSSaveLoadGame, pFormIDMap) == 8, "Win32 form ID map slot");
+    return pFormIDMap;
+}
+
+BGSSaveLoadFormIDMap* BGSSaveLoadGame::GetWorldspaceFormIDMap()
+{
+    static_assert(sizeof(void*) != 4 || offsetof(BGSSaveLoadGame, pWorldspaceFormIDMap) == 12, "Win32 world ID map slot");
+    return pWorldspaceFormIDMap;
+}
+
 // @fnv 0x00853570
 // src: XBOX_RETAIL_PDB 0x00853570
 // pdb: BGSNumericIDIndex::SetNumericID | BGSSaveLoadStructs.obj | retail, call graph (shared callers), high
 // pdb params: aiNumericID
 // pdb locals: iindex, ifileIndex
-void FUN_00853570_shell::BGSNumericIDIndex_SetNumericID(unsigned int aiNumericID)
+void BGSNumericIDIndex::SetNumericID(unsigned int aiNumericID)
 {
-    unsigned int iElementIndex = reinterpret_cast<FormIDConverter*>(reinterpret_cast<BgssaveloadstructsOffset08View*>(g_BGSSaveLoadGame)->GetFlags())
-                              ->AddFormID(aiNumericID);
+    unsigned int iElementIndex = g_BGSSaveLoadGame->GetFormIDMap()->AddFormID(aiNumericID);
     unsigned int ifileIndex = iElementIndex >> 24;
     if (ifileIndex == 0xFF)
         iElementIndex |= 0x800000;
-    ((unsigned char*)this)[0] = (unsigned char)(iElementIndex >> 16);
-    ((unsigned char*)this)[1] = (unsigned char)(iElementIndex >> 8);
-    ((unsigned char*)this)[2] = (unsigned char)iElementIndex;
+    m_ucIDByte0 = (unsigned char)(iElementIndex >> 16);
+    m_ucIDByte1 = (unsigned char)(iElementIndex >> 8);
+    m_ucIDByte2 = (unsigned char)iElementIndex;
 }
 
 extern "C" void* memset(void*, int, unsigned int);

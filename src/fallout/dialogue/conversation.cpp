@@ -2,34 +2,13 @@
 
 #include "layout_support.h"
 
-#include "../../../include/BGSLoadFormBuffer.h"
-#include "../../../include/BGSSaveFormBuffer.h"
+#include "../../../include/BGSLoadGameBuffer.h"
+#include "../../../include/BGSSaveGameBuffer.h"
+#include "../../../include/Conversation.h"
 #include "../../../include/DialogueItem.h"
 #include "../../../include/Setting.h"
 #include "../../../include/TESForm.h"
 #include "../../../include/TESSaveLoadGame.h"
-
-// No shared Conversation header exists yet. Its list prefix and current node are
-// shared by the methods bound at 0x0083b850, 0x0083ba50 and 0x0083c8a0.
-// pdb: class Conversation, size 0xc, 2 members
-class Conversation
-{
-  public:
-    BSSimpleList<DialogueItem*> lDialogueItems; // src: XBOX_RETAIL_PDB +0x0 (old: m_kDialogueItems)
-    BSSimpleList<DialogueItem*>* pCurrentItem; // src: XBOX_RETAIL_PDB +0x8 (old: m_pCurrentDialogueNode)
-
-    Conversation(Character*, PlayerCharacter*, TESTopic*);
-    short GetDialogueItemIndex(DialogueItem* apDialogueItem);
-    DialogueItem* GetDialogueItemByIndex(unsigned short);
-    unsigned short GetSaveSize_0083bb30();
-    void SaveConversation();
-    void LoadFromSave();
-    void InitLoadGameTES_0083c220();
-    void SaveGameBGS_0083c270(BGSSaveFormBuffer*);
-    void LoadGameBGS_0083c330(BGSLoadFormBuffer*);
-    void InitLoadGame_0083c420(BGSLoadFormBuffer*);
-    void FUN_0083c8a0(DialogueItem*);
-};
 
 // @fnv 0x0083c7b0
 // pdb: DialogueItem::FirstResponse | DialogueItem.obj | debug, call graph, high
@@ -62,7 +41,7 @@ void Conversation::InitLoadGameTES_0083c220()
 // src: XBOX_PDB 0x0083c420
 // pdb: Conversation::InitLoadGame | Conversation.obj | retail, object-file run extension, high
 // pdb locals: plist, pdialogueItem
-void Conversation::InitLoadGame_0083c420(BGSLoadFormBuffer* apLoadGameBuffer)
+void Conversation::InitLoadGame_0083c420(BGSLoadGameBuffer* apLoadGameBuffer)
 {
     BSSimpleList<DialogueItem*>* pCurrentElementNext = &lDialogueItems;
     while (pCurrentElementNext)
@@ -225,12 +204,26 @@ DialogueItem* Conversation::GetDialogueItemByIndex(unsigned short aiIndex)
     return 0;
 }
 
+// PC 0083C8A0 is shared with the response selector. The two lists
+// have different item types; both leave the cursor alone on a miss.
+void Conversation::FUN_0083c8a0(DialogueItem* item)
+{
+    for (auto* node = &lDialogueItems; node && !node->IsEmpty(); node = node->GetNext())
+    {
+        if (node->GetItem() == item)
+        {
+            pCurrentItem = node;
+            break;
+        }
+    }
+}
+
 // @fnv 0x0083c330
 // src: COMMUNITY 0x0083c330
 // pdb: Conversation::SaveGame | Conversation.obj | retail, object-file run extension, low
 // pdb note: debug build links it to Conversation::LoadGame
 // pdb locals: icount, plist, itempStartPosition, iblockSize, pcount, icurrentItem, pblockSize, iblockHeader, pdialogueItem, icurrentBufferPosition, pheader, pform, istartBufferPosition
-void Conversation::LoadGameBGS_0083c330(BGSLoadFormBuffer* buffer)
+void Conversation::LoadGameBGS_0083c330(BGSLoadGameBuffer* buffer)
 {
     short count;
     unsigned int currentItem = buffer->ReadElementCount();
@@ -244,7 +237,7 @@ void Conversation::LoadGameBGS_0083c330(BGSLoadFormBuffer* buffer)
     }
 
     count = -1;
-    buffer->ReadTypedData(static_cast<void*>(&count), 2u);
+    buffer->LoadData(&count, 2u);
 
     if (count != -1)
     {
@@ -326,7 +319,7 @@ unsigned short Conversation::GetSaveSize_0083bb30()
 // preserving the original member call without declaring another DialogueItem class.
 struct DialogueSaveBufferArgument
 {
-    BGSSaveFormBuffer* buffer;
+    BGSSaveGameBuffer* buffer;
 };
 void __fastcall DialogueItem_SaveGame(DialogueItem*, DialogueSaveBufferArgument);
 
@@ -336,7 +329,7 @@ void __fastcall DialogueItem_SaveGame(DialogueItem*, DialogueSaveBufferArgument)
 // pdb: Conversation::InitLoadGame | Conversation.obj | retail, object-file run extension, low
 // pdb note: debug build links it to Conversation::SaveGame
 // pdb locals: plist, pdialogueItem
-void Conversation::SaveGameBGS_0083c270(BGSSaveFormBuffer* pkBuffer)
+void Conversation::SaveGameBGS_0083c270(BGSSaveGameBuffer* pkBuffer)
 {
     int iCount7 = 0;
     unsigned int uiChunk = pkBuffer->StartVariableSizedValue();
@@ -346,14 +339,14 @@ void Conversation::SaveGameBGS_0083c270(BGSSaveFormBuffer* pkBuffer)
         DialogueItem* pkItem = pkNode4->GetItem();
         if (pkItem)
         {
-            DialogueItem_SaveGame(pkItem, *reinterpret_cast<DialogueSaveBufferArgument*>(&pkBuffer));
+            DialogueItem_SaveGame(pkItem, DialogueSaveBufferArgument{pkBuffer});
             iCount7++;
         }
         pkNode4 = pkNode4->GetNext();
     }
     pkBuffer->SaveVariableSizedValue_00865ff0(iCount7, uiChunk);
     short sIndex3 = pCurrentItem ? GetDialogueItemIndex(pCurrentItem->GetItem()) : -1;
-    pkBuffer->SaveData(&sIndex3, 2, 0);
+    pkBuffer->SaveData(static_cast<void*>(&sIndex3), 2u, 0u);
 }
 
 void __fastcall SaveDialogueItemToSave(DialogueItem*);

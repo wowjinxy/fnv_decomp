@@ -3,6 +3,7 @@
 // that unit declares it this way.
 
 #include "../../../include/BGSTalkingActivator.h"
+#include "../../../include/TESObjectREFR.h"
 #include "../../../include/BSAudio.h"
 #include "../../../include/DialogueItem.h"
 #include "../../../include/FalloutRadioLists.h"
@@ -73,7 +74,7 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
     BSSimpleList<FalloutRadio::RadioStationState*>* entries = &DAT_011dd554;
     while (entries && entries->GetItem())
     {
-        if (entries->GetItem()->form == apTargetStation)
+        if (static_cast<TESForm*>(entries->GetItem()->form) == static_cast<TESForm*>(apTargetStation))
         {
             station = entries->GetItem();
             break;
@@ -109,7 +110,7 @@ void FalloutRadio_StartRadioConversation(BGSTalkingActivator* apTargetStation, T
             FUN_008304c0();
         }
     }
-    BSSimpleList<FalloutRadio::RadioReceiver*>* b = &station->receivers;
+    BSSimpleList<FalloutRadio::RadioReceiver*>* b = &station->station.receivers;
     while (b && b->GetItem())
     {
         FalloutRadio::RadioReceiver* receiver = b->GetItem();

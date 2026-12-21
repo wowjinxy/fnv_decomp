@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "layout_support.h"
 #include "../../../include/DialogueItem.h"
+#include "../../../include/DialogueResponse.h"
 
 #include "../../../include/BGSSaveGameBuffer.h"
 #include "../../../include/TESForm.h"
@@ -163,9 +164,6 @@ DialogueResponse* DialogueItem::GetResponseByIndex(short index)
     return 0;
 }
 
-bool __fastcall _ref_008256d0(void*);
-DialogueResponse*& __fastcall _ref_006815c0(void*);
-void* __fastcall _ref_00726070(void*);
 struct DialogueResponseArgument
 {
     DialogueResponse* response;
@@ -176,15 +174,13 @@ struct DialogueResponseArgument
 // pdb locals: ispeakerID
 void __fastcall SetActiveDialogueResponse(DialogueItem* item, DialogueResponseArgument argument)
 {
-    void* pCurrentElementNext = (void*)item;
-    while (pCurrentElementNext && !_ref_008256d0(pCurrentElementNext))
+    for (auto* node = &item->lResponses; node && !node->IsEmpty(); node = node->GetNext())
     {
-        if (argument.response == _ref_006815c0(pCurrentElementNext))
+        if (node->GetItem() == argument.response)
         {
-            item->pCurrentResponse = static_cast<BSSimpleList<DialogueResponse*>*>(pCurrentElementNext);
+            item->pCurrentResponse = node;
             break;
         }
-        pCurrentElementNext = _ref_00726070(pCurrentElementNext);
     }
 }
 
@@ -250,10 +246,6 @@ void __fastcall ResolveDialogueItemSpeaker(DialogueItem* item)
     }
 }
 
-struct DialogueResponseBufferWriter
-{
-    void DialogueResponse_SaveGame(BGSSaveGameBuffer*);
-};
 struct DialogueSaveBufferArgument
 {
     BGSSaveGameBuffer* buffer;
@@ -280,18 +272,18 @@ void __fastcall DialogueItem_SaveGame(DialogueItem* item, DialogueSaveBufferArgu
         ::DialogueResponse* presponse = pCurrentElementNext->GetItem();
         if (presponse)
         {
-            reinterpret_cast<DialogueResponseBufferWriter*>(presponse)->DialogueResponse_SaveGame(argument.buffer);
+            presponse->SaveGame(argument.buffer);
             isaveGameCount++;
         }
         pCurrentElementNext = pCurrentElementNext->GetNext();
     }
     argument.buffer->SaveVariableSizedValue_00865ff0(isaveGameCount, isaveGameBufferPos);
     scurrentResponse = item->pCurrentResponse ? item->GetResponseIndex(item->pCurrentResponse->GetItem()) : -1;
-    argument.buffer->SaveData(static_cast<void*>(&scurrentResponse), 2, 0);
-    argument.buffer->SerializeFormData(static_cast<void*>(item->pInfo), 0);
-    argument.buffer->SerializeFormData(static_cast<void*>(item->pTopic), 0);
-    argument.buffer->SerializeFormData(static_cast<void*>(item->pQuest), 0);
-    argument.buffer->SerializeFormData(static_cast<void*>(item->pSpeaker), 0);
+    argument.buffer->SaveData(static_cast<void*>(&scurrentResponse), 2u, 0u);
+    argument.buffer->SerializeFormData(item->pInfo, 0u);
+    argument.buffer->SerializeFormData(item->pTopic, 0u);
+    argument.buffer->SerializeFormData(item->pQuest, 0u);
+    argument.buffer->SerializeFormData(item->pSpeaker, 0u);
 }
 
 
@@ -341,21 +333,6 @@ DialogueItem::DialogueItem(TESQuest* apQuest, TESTopic* apTopic, TESTopicInfo* a
 }
 
 class TESIdleForm;
-class DialogueResponse
-{
-  public:
-    DialogueResponse();
-    void DialogueResponse_LoadGame();
-    BSStringT<char> cText; // src: XBOX_RETAIL_PDB +0x0 (old: m_kResponseText)
-    unsigned int eEmotion;
-    unsigned int uiEmotion; // src: XBOX_RETAIL_PDB +0xc (old: m_uiEmotionValue)
-    BSStringT<char> cVoice; // src: XBOX_RETAIL_PDB +0x10 (old: m_kResponseNotes)
-    TESIdleForm* pSpeakerIdle; // src: XBOX_RETAIL_PDB +0x18 (old: m_pFirstIdleForm)
-    TESIdleForm* pListenIdle; // src: XBOX_RETAIL_PDB +0x1c (old: m_pSecondIdleForm)
-    TESTopic* pVoiceSound; // src: XBOX_RETAIL_PDB +0x20 (old: pTopic)
-    TESTopicInfo* bUseEmotion; // src: XBOX_RETAIL_PDB +0x24 (old: pInfo)
-    TESQuest* nResponseID; // src: XBOX_RETAIL_PDB +0x28 (old: pQuest)
-};
 // Reads response count, current index, topic info, topic, quest, and speaker IDs from the save stream into the dialogue item.
 // @fnv 0x0083cc10
 // src: XBOX_DEBUG_PDB 0x0083cc10

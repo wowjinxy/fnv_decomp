@@ -32,6 +32,8 @@ def run():
         section(tile, 'inline BSSoundHandle::BSSoundHandle()', end='{}'),
         section(tile, 'inline BSSoundHandle::~BSSoundHandle()', end='{}'),
         section(radio, 'FalloutRadio::RadioReceiver::RadioReceiver()', end='{}'),
+        section(radio, 'FalloutRadio::RadioStationState::RadioStationState()', end='{}'),
+        section(radio, 'FalloutRadio::RadioConversation::RadioConversation()'),
         section('src/staging/blk_00820000_od.cpp', 'FalloutRadio::RadioReceiver::~RadioReceiver()', end='{}'),
         section(radio, 'FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver('),
         section(extra, 'bool BSSoundHandle::operator==(const BSSoundHandle& other) const'),
