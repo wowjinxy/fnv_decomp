@@ -450,18 +450,6 @@ struct FUN_00c5ced0 : FUN_00a744a0 {
 struct FUN_00c5cfd0_class {
     void __thiscall UpdateState_00c5cfd0(int a, int b, int c, int d);
 };
-extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSXFlags_InitSDM();
-extern "C" unsigned char DAT_01204364;
-void __cdecl BSMain_InitSDM();
-extern unsigned char DAT_01204364;
-void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c435a0();
-void __cdecl Object_UpdateFields_00c5d520();
 struct FUN_00c5dea0_Entry {
     unsigned char mFlag;
 };

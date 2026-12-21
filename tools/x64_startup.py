@@ -60,7 +60,7 @@ def port_main(source):
     prefix, body, suffix = source[:entry], source[entry:end], source[end:]
     # These are the implementations bound to the same addresses in units.json.
     prefix = prefix.replace('int __cdecl NiStaticDataManager_Init(...);', 'void NiStaticDataManager_Init(void*);')
-    for name in ('BSMain_InitSDM', 'Menu_InitSDM', 'TES_InitSDM'):
+    for name in ('Menu_InitSDM', 'TES_InitSDM'):
         prefix = prefix.replace(f'int __cdecl {name}(...);', f'void {name}();')
     prefix = prefix.replace('int __cdecl FixedStrings_InitSDM(...);',
                             'class BipedNodeNames { public: static void FixedStrings_InitSDM(); };')

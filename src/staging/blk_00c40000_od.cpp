@@ -177,13 +177,12 @@ char NiStringExtraData::BSXFlags_IsEqual(const char* apObject)
 }
 
 struct NiFixedString;
-extern NiFixedString* DAT_01202ddc;
 // @fnv 0x00c43470
 // src: XBOX_PDB 0x00c43470
 // pdb: BSXFlags::Init | BSXFlags.obj | debug, upstream name already matches, high
 void NiAVObject::BSXFlags_Init()
 {
-    SetName(*DAT_01202ddc);
+    SetName(*BSExtraDataTags::xFlags);
 }
 
 extern "C" void* g_01202de0;
@@ -1752,18 +1751,15 @@ void __thiscall FUN_00c5cfd0_class::UpdateState_00c5cfd0(int a, int b, int c, in
     *(int*)((char*)this + 0xd0) = d;
 }
 
-extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSXFlags_InitSDM();
-extern "C" unsigned char DAT_01204364;
+// 01204364: set only after all seven tag constructors return.
+static bool s_tagsInitialized = false;
 
 // @fnv 0x00c5d4e0
 // src: COMMUNITY 0x00c5d4e0
 // pdb: BSMain::InitSDM | BSMain.obj | retail, upstream name already matches, high
 void __cdecl BSMain_InitSDM()
 {
-    if (!DAT_01204364) {
+    if (!s_tagsInitialized) {
         BSAttachPoints_InitSDM();
         BSBound_InitSDM();
         BSFurnitureMarker_InitSDM();
@@ -1771,22 +1767,16 @@ void __cdecl BSMain_InitSDM()
         BSTextureData_InitSDM();
         BSWArray_InitSDM();
         BSXFlags_InitSDM();
-        DAT_01204364 = 1;
+        s_tagsInitialized = true;
     }
 }
-
-extern unsigned char DAT_01204364;
-void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c435a0();
 
 // @fnv 0x00c5d520
 // src: GUESS 0x00c5d520 (confidence: low)
 // pdb: BSMain::KillSDM | BSMain.obj | retail, object-file run extension, low
 void __cdecl Object_UpdateFields_00c5d520()
 {
-    if (DAT_01204364) {
+    if (s_tagsInitialized) {
         Runtime_ReleaseStorage_00c655d0();
         Object_UpdateFields_00c552a0();
         Object_UpdateFields_00c54760();
@@ -1794,7 +1784,7 @@ void __cdecl Object_UpdateFields_00c5d520()
         Object_UpdateFields_00c5f2e0();
         Object_UpdateFields_00c61760();
         Object_UpdateFields_00c435a0();
-        DAT_01204364 = 0;
+        s_tagsInitialized = false;
     }
 }
 
@@ -2543,7 +2533,7 @@ void FUN_00c43070_shell::SetVtableAndProcessState_00c43070()
 
 extern void* _g_01202de0;
 
-// Returns the extra data attached to obj under DAT_01202ddc if its vfn_0008 matches _g_01202de0, otherwise null.
+// Returns the BSX entry only if its RTTI matches _g_01202de0.
 // @fnv 0x00c43490
 // pdb: BSXFlags::Find | BSXFlags.obj | retail, call graph, high
 // pdb params: apObject
@@ -2553,7 +2543,7 @@ void* GetExtraDataChecked(NiAVObject* apObject)
     void* result5 = 0;
     if (apObject != 0) {
         NiExtraData* extra;
-        NiFixedString* name = DAT_01202ddc;
+        NiFixedString* name = BSExtraDataTags::xFlags;
         extra = apObject->GetExtraData(*name);
         bool ok2;
         if (extra == 0) {

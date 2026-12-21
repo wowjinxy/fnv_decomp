@@ -5,6 +5,7 @@
 
 #include "../../../../include/NiAVObject.h"
 #include "../../../../include/NiColor.h"
+#include "../../../../include/BSExtraDataTags.h"
 #include "../../../../include/NiFixedString.h"
 #include "../../../../include/NiObject.h"
 #include "../../../../include/NiRTTI.h"
@@ -16,7 +17,7 @@
 inline NiColor::NiColor()
 {}
 
-extern NiFixedString* DAT_012031c0;
+NiFixedString* BSExtraDataTags::furnitureMarker = nullptr;
 extern int g_012031c4;
 struct MM
 {
@@ -45,20 +46,15 @@ struct FUN_00c54cc0_cls
     bool __thiscall HasEqualFields(FUN_00c54cc0_cls* other);
 };
 
-inline void NiFixedString::operator delete(void* pvMem)
-{
-    g_memoryManager._DeallocateAlias(pvMem);
-}
-
 // @fnv 0x00c54760
 // src: GUESS 0x00c54760 (confidence: low)
 // pdb: NiTNewInterface<FurnitureMark>::Allocate | BSFurnitureMarker.obj | retail, object-file run extension, low
 // pdb note: debug build links it to BSFurnitureMarker::KillSDM
 // pdb params: uiNumElements
-void Object_UpdateFields_00c54760()
+void __cdecl Object_UpdateFields_00c54760()
 {
-    delete DAT_012031c0;
-    DAT_012031c0 = 0;
+    delete BSExtraDataTags::furnitureMarker;
+    BSExtraDataTags::furnitureMarker = nullptr;
 }
 
 struct ElemZ
@@ -128,7 +124,7 @@ NiObject* __cdecl BSFurnitureMarker_Find(NiAVObject* apObject)
     NiObject* pkResult = 0;
     if (apObject)
     {
-        const NiFixedString& kName = *DAT_012031c0;
+        const NiFixedString& kName = *BSExtraDataTags::furnitureMarker;
         NiObject* pkTarget = (NiObject*)apObject->FUN_00a5bdd0(kName);
         if (!pkTarget)
             pkResult = 0;
@@ -246,12 +242,6 @@ void NiIntegerStreamExtraData::BSFurnitureMarker_Add(const NiIntegerStreamEntryD
     }
 }
 
-struct StreamHeap
-{
-    void* Alloc(unsigned int size);
-};
-extern StreamHeap DAT_011f6238;
-
 struct StreamEntry
 {
     unsigned int m_00;
@@ -359,21 +349,13 @@ IntegersExtraData::IntegersExtraData()
 }
 
 
-__forceinline void* NiFixedString::operator new(size_t size)
-{
-    return DAT_011f6238.Alloc(size);
-}
-
-
-namespace fnv_00c546c0 {
 // @fnv 0x00c546c0
 // src: COMMUNITY 0x00c546c0
 // pdb: BSFurnitureMarker::InitSDM | BSFurnitureMarker.obj | retail, upstream name already matches, high
 void __cdecl BSFurnitureMarker_InitSDM()
 {
-    DAT_012031c0 = new NiFixedString((const char*)"FRN");
+    BSExtraDataTags::furnitureMarker = new NiFixedString("FRN");
 }
-}  // namespace fnv_00c546c0
 
 struct NiIntStreamMemoryC
 {

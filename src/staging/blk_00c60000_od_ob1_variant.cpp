@@ -1204,7 +1204,7 @@ void Obj645::BSDecalPlacementVectorExtraData_GetViewerStrings(ViewerStrings645* 
     pkStrings->FUN_0096a610(NiViewerStrings_NiGetViewerString_Title(DAT_011f4428.GetName()));
 }
 
-extern const char* DAT_012043ec;
+NiFixedString* BSExtraDataTags::attachPoints = nullptr;
 void* NiMalloc64d(unsigned int uiSize);
 
 struct ModBase64d
@@ -1254,7 +1254,8 @@ struct Arr64d : ArrBase64d
 
 inline const char* GetDefaultName64d()
 {
-    return DAT_012043ec;
+    // 00C64DE0 passes the address of the fixed string, not its text.
+    return reinterpret_cast<const char*>(BSExtraDataTags::attachPoints);
 }
 
 struct FUN_00c64de0 : ModBase64d
@@ -3194,33 +3195,22 @@ void C65490_Owner::BSAttachPoints_AddPair(int arParent, int arChild)
 }
 }  // namespace fnv_00c65490
 
-namespace fnv_00c65530 {
-extern MemoryManager DAT_011f6238;
-extern int DAT_0109b220;
-int __cdecl FUN_00a5b690(const char* s);
-
-extern NiFixedString* DAT_012043ec;
-
 // @fnv 0x00c65530
 // src: COMMUNITY 0x00c65530
 // pdb: BSAttachPoints::InitSDM | BSAttachPoints.obj | retail, upstream name already matches, high
 void __cdecl BSAttachPoints_InitSDM()
 {
-    DAT_012043ec = new NiFixedString("ATP");
+    BSExtraDataTags::attachPoints = new NiFixedString("ATP");
 }
-}  // namespace fnv_00c65530
 
-namespace fnv_00c655d0 {
-extern NiFixedString* DAT_012043ec;
 // @fnv 0x00c655d0
 // src: GUESS 0x00c655d0 (confidence: low)
 // pdb: BSAttachPoints::KillSDM | BSAttachPoints.obj | retail, object-file run extension, high
-void Runtime_ReleaseStorage_00c655d0()
+void __cdecl Runtime_ReleaseStorage_00c655d0()
 {
-    delete DAT_012043ec;
-    DAT_012043ec = 0;
+    delete BSExtraDataTags::attachPoints;
+    BSExtraDataTags::attachPoints = nullptr;
 }
-}  // namespace fnv_00c655d0
 
 void __cdecl _NiFree_00aa10f0(void* p);
 // NiExtraData's virtual destructor changes the original staged destructor at 0x00c613a0.

@@ -78,6 +78,7 @@
 #include "../../include/InterfacedClass.h"
 #include "../../include/NP.h"
 #include "../../include/NiFile.h"
+#include "../../include/BSExtraDataTags.h"
 #include "../../include/NiFixedString.h"
 #include "../../include/NiPoint3.h"
 #include "../../include/NiRTTI.h"
@@ -241,7 +242,6 @@ class NiFixedString;
 
 
 const NiFixedString& BSXFlags_Tag();
-extern NiFixedString* DAT_01202ddc;
 
 
 // REVIEW PROPOSAL ONLY. Include within the existing modelloader.cpp TU if approved.
@@ -600,7 +600,7 @@ NiRenderer* NiXenonRenderer_GetRenderer()
 // src: XBOX_PDB 0x00448a80
 const NiFixedString& BSXFlags_Tag()
 {
-    return *DAT_01202ddc;
+    return *BSExtraDataTags::xFlags;
 }
 
 // @fnv 0x0043c490

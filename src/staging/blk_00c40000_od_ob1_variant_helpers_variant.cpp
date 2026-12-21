@@ -225,7 +225,6 @@ bool NiStringExtraData::IsEqual(NiObject* other) const
 {
     return 0;
 }
-extern NiFixedString* DAT_01202ddc;
 extern "C" void* g_01202de0;
 struct FUN_00c43650_Class {
     void* __thiscall BSXFlags_GetRTTI();
@@ -566,24 +565,6 @@ struct FUN_00c5ced0 : FUN_00a744a0 {
 struct FUN_00c5cfd0_class {
     void __thiscall UpdateState_00c5cfd0(int a, int b, int c, int d);
 };
-extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSBound_InitSDM();
-extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl PArrayPoint_InitSDM();
-extern "C" void __cdecl BSTextureData_InitSDM();
-extern "C" void __cdecl BSWArray_InitSDM();
-extern "C" void __cdecl BSXFlags_InitSDM();
-extern "C" unsigned char DAT_01204364;
-void __cdecl BSMain_InitSDM();
-extern unsigned char DAT_01204364;
-void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c552a0();
-void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Runtime_ReleaseReference_00c61990();
-void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c61760();
-void __cdecl Object_UpdateFields_00c435a0();
-void __cdecl Object_UpdateFields_00c5d520();
 struct FUN_00c5dea0_Entry {
     unsigned char mFlag;
 };
@@ -8145,34 +8126,6 @@ struct EB90Obj {
     bool BSMasterParticleSystem_ChildHasActiveParticles();
 };
 __forceinline EB90Sub* eb90_pick(EB90Sub* b) { return (b, b); }
-struct NiSmallValue {
-    int unk00;
-};
-extern NiSmallValue DAT_01204374;
-struct NiBaseStandIn {
-    virtual void vfn_0000();
-    int unk04;
-    int unk08;
-    ~NiBaseStandIn();
-    NiBaseStandIn(NiSmallValue value);
-};
-struct NiMemberStandIn {
-    int unk00;
-    NiMemberStandIn();
-    ~NiMemberStandIn();
-};
-struct FUN_00c5ecf0 : public NiBaseStandIn {
-    virtual void vfn_0000();
-    NiMemberStandIn m_0c;
-    FUN_00c5ecf0();
-};
-inline NiSmallValue c5ecf0_base_arg()
-{
-    int a;
-    int b;
-    int c;
-    return DAT_01204374;
-}
 class F010Item {
 public:
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();

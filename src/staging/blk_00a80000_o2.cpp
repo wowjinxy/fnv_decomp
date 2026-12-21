@@ -668,7 +668,6 @@ struct Stub {
     void NiTStringPointerMap_NiAVObject_RemoveAt(void* p);
 };
 extern int DAT_0109f73c;
-extern void* _EmptyFS;
 extern int (__stdcall* DAT_00fdf1c4)(void*);
 extern const void* vftable_NiRefObject;
 
@@ -685,7 +684,7 @@ void FUN_00a8f810_class::SetVtableAndProcessState_00a8f810()
     s->NiTStringPointerMap_NiAVObject_RemoveAt((char*)this + 8);
     void* p = *(void**)((char*)this + 8);
     int (__stdcall* fn)(void*) = DAT_00fdf1c4;
-    if (p != _EmptyFS)
+    if (p != ::NiGlobalStringTable::ms_pcEmptyString)
         fn((char*)p - 8);
     *(const void**)this = &vftable_NiRefObject;
     fn((void*)&DAT_011f4400);
@@ -3300,7 +3299,7 @@ struct MaterialLibraryView {
     void ProcessEntries_00a8fdb0();
 };
 
-// Swap-removes this from the pointer array at DAT_011f5e44, releases m_8 via DAT_00fdf1c4 unless it is _EmptyFS, and sets the NiRefObject vtable.
+// Swap-removes this from DAT_011f5e44, releases the name handle, and sets the NiRefObject vtable.
 // @fnv 0x00a8fdb0
 // src: GUESS 0x00a8fdb0 (confidence: low)
 // pdb: NiMaterialLibrary::~NiMaterialLibrary | NiMaterialLibrary.obj | retail, object-file run extension, low
@@ -3325,7 +3324,7 @@ void MaterialLibraryView::ProcessEntries_00a8fdb0()
     }
     int h = m_8;
     int (__stdcall* fn)(void*) = DAT_00fdf1c4;
-    if (h != (int)_EmptyFS) {
+    if (reinterpret_cast<char*>(h) != ::NiGlobalStringTable::ms_pcEmptyString) {
         fn((void*)(h - 8));
     }
     vtbl = (void*)&vftable_NiRefObject;

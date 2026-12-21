@@ -37,7 +37,6 @@ VOID_CALLS = {
     'Object_ClearGlobalObjectPointer_006ff620': '',
     'Object_UpdateFields_0086bd00': '',
     'Object_UpdateFields_00bc2960': '',
-    'Object_UpdateFields_00c5d520': '',
     'Runtime_ReleaseStorage_00626f10': '',
     'Runtime_ReleaseStorage_00a1c790': '',
     'ScreenSplatter_Shutdown': '',

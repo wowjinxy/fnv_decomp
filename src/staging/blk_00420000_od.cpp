@@ -949,11 +949,10 @@ void* __thiscall FUN_0042ff50_host::FUN_0042ff50(unsigned int flags)
     return this;
 }
 
-extern void* _EmptyFS;
 void* __cdecl NiGlobalStringTable_GetRealBufferStart(void*);
 void __cdecl FinishScriptRunLock(void*);
 
-// If the object at p is not _EmptyFS, obtains a value via FUN_00438210 and passes it to FinishScriptRunLock.
+// Nonempty handles store the reference count eight bytes before the string.
 // @fnv 0x004381d0
 // src: XBOX_PDB 0x004381d0
 // pdb: NiGlobalStringTable::DecRefCount | ExtraDataObjects.obj | debug, upstream name already matches, high
@@ -961,7 +960,7 @@ void __cdecl FinishScriptRunLock(void*);
 // pdb locals: pkMem
 void NiGlobalStringTable_DecRefCount(void* p)
 {
-    if (*(void**)p == _EmptyFS)
+    if (*(void**)p == ::NiGlobalStringTable::ms_pcEmptyString)
         return;
     void* r = NiGlobalStringTable_GetRealBufferStart(p);
     FinishScriptRunLock(r);
@@ -1214,7 +1213,6 @@ void NiMultiTargetTransformController::SetInterpolatorTarget(unsigned short inde
 }
 
 namespace fnv_0043ba60 {
-extern int _EmptyFS;
 void* __cdecl NiGlobalStringTable_GetRealBufferStart(void*);
 int __cdecl InitScriptRunLock(void*);
 // @fnv 0x0043ba60
@@ -1225,7 +1223,7 @@ int __cdecl InitScriptRunLock(void*);
 void __cdecl NiGlobalStringTable_IncRefCount(int* kHandle)
 {
     void* v;
-    if (*kHandle == _EmptyFS)
+    if (reinterpret_cast<char*>(*kHandle) == ::NiGlobalStringTable::ms_pcEmptyString)
     {
     }
     else

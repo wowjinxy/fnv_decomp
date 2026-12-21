@@ -4,6 +4,7 @@
 #include "niintegersextradata_decls.h"
 #include "../../../../include/NiAVObject.h"
 #include "../../../../include/NiColor.h"
+#include "../../../../include/BSExtraDataTags.h"
 #include "../../../../include/NiFixedString.h"
 // Loads the extra data from the stream: reads a count, resizes entries, then reads and appends that many NiIntegerStreamEntry objects.
 // @fnv 0x00c540a0
@@ -82,7 +83,6 @@ void NiIntegersExtraData::LoadBinary(NiStream& arStream)
     }
 }
 
-extern NiFixedString* DAT_012031c0;
 
 struct NiExtraDataNameInitializer : NiExtraData
 {
@@ -94,7 +94,7 @@ struct NiExtraDataNameInitializer : NiExtraData
 // pdb: BSFurnitureMarker::Init | BSFurnitureMarker.obj | debug, call graph, medium
 void NiExtraDataNameInitializer::BSFurnitureMarker_SetName()
 {
-    reinterpret_cast<NiAVObject*>(this)->SetName(*DAT_012031c0);
+    reinterpret_cast<NiAVObject*>(this)->SetName(*BSExtraDataTags::furnitureMarker);
 }
 
 extern int g_012031c4;

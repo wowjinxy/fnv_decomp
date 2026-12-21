@@ -330,7 +330,7 @@ bool NiStringExtraData::IsEqual(NiObject* other) const
 {
     return 0;
 }
-extern NiFixedString* DAT_01202ddc;
+NiFixedString* BSExtraDataTags::xFlags = nullptr;
 
 extern "C" void* g_01202de0;
 struct FUN_00c43650_Class
@@ -828,18 +828,6 @@ struct FUN_00c5cfd0_class
 {
     void __thiscall UpdateState_00c5cfd0(int a, int b, int c, int d);
 };
-extern "C" void __cdecl BSAttachPoints_InitSDM();
-extern "C" void __cdecl BSFurnitureMarker_InitSDM();
-extern "C" void __cdecl BSTextureData_InitSDM();
-void __cdecl BSXFlags_InitSDM();
-extern "C" unsigned char DAT_01204364;
-void __cdecl BSMain_InitSDM();
-extern unsigned char DAT_01204364;
-void __cdecl Runtime_ReleaseStorage_00c655d0();
-void __cdecl Object_UpdateFields_00c54760();
-void __cdecl Object_UpdateFields_00c5f2e0();
-void __cdecl Object_UpdateFields_00c435a0();
-void __cdecl Object_UpdateFields_00c5d520();
 struct FUN_00c5dea0_Entry
 {
     unsigned char mFlag;
@@ -5216,15 +5204,6 @@ struct C4F320Obj
 void C4F320Obj::BSCullingProcess_AddShared(int apObject)
 {
     GetChild()->V9c(apObject);
-}
-
-__forceinline void* NiFixedString::operator new(size_t size)
-{
-    return g_memoryManager.Allocate(size);
-}
-inline void NiFixedString::operator delete(void* memory)
-{
-    g_memoryManager.Deallocate(memory);
 }
 
 inline void NiRefObject::IncRefCount()
@@ -14689,10 +14668,10 @@ bool EB90Obj::BSMasterParticleSystem_ChildHasActiveParticles()
 
 struct NiSmallValue
 {
-    int unk00;
+    const NiFixedString* name;
 };
 
-extern NiSmallValue DAT_01204374;
+NiFixedString* BSExtraDataTags::textureData = nullptr;
 
 struct NiBaseStandIn
 {
@@ -14719,10 +14698,7 @@ struct FUN_00c5ecf0 : public NiBaseStandIn
 
 inline NiSmallValue c5ecf0_base_arg()
 {
-    int a;
-    int b;
-    int c;
-    return DAT_01204374;
+    return {BSExtraDataTags::textureData};
 }
 
 // @fnv 0x00c5ecf0
@@ -14944,18 +14920,13 @@ void C5F190Holder::BSTextureData_GetViewerStrings(NiTPrimitiveArray<unsigned int
 }
 }  // namespace fnv_00c5f190
 
-namespace fnv_00c5f240 {
-extern const char str_010c3194[];
-extern NiFixedString* DAT_01204374;
-
 // @fnv 0x00c5f240
 // src: COMMUNITY 0x00c5f240
 // pdb: BSTextureData::InitSDM | BSTextureData.obj | retail, upstream name already matches, high
-void BSTextureData_InitSDM()
+void __cdecl BSTextureData_InitSDM()
 {
-    DAT_01204374 = new NiFixedString(str_010c3194);
+    BSExtraDataTags::textureData = new NiFixedString("TXD");
 }
-}  // namespace fnv_00c5f240
 
 namespace fnv_00c5f5a0 {
 struct SubQ
@@ -16909,24 +16880,14 @@ PerpPoint PerpPoint::NiPoint3_Perpendicular() const
 }
 }  // namespace fnv_00c5a800
 
-namespace fnv_00c5f2e0 {
-extern char* DAT_0109b220;
-extern MemoryManager _g_memoryManager;
-
-
-
-
-extern NiFixedString* DAT_01204374;
-
 // @fnv 0x00c5f2e0
 // src: GUESS 0x00c5f2e0 (confidence: low)
 // pdb: BSTextureData::KillSDM | BSTextureData.obj | debug, object-file gap fill, medium
 void __cdecl Object_UpdateFields_00c5f2e0()
 {
-    delete DAT_01204374;
-    DAT_01204374 = 0;
+    delete BSExtraDataTags::textureData;
+    BSExtraDataTags::textureData = nullptr;
 }
-}  // namespace fnv_00c5f2e0
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedCompareExchange(volatile long*, long, long);
 struct RemovalMapNode;
@@ -17412,10 +17373,8 @@ extern "C++" void* __cdecl FUN_00a5b690(const char* text);
 // pdb: BSXFlags::InitSDM | BSXFlags.obj | retail, upstream name already matches, high
 void __cdecl BSXFlags_InitSDM()
 {
-    DAT_01202ddc = (NiFixedString*)new NiFixedString("BSX");
+    BSExtraDataTags::xFlags = new NiFixedString("BSX");
 }
-
-namespace fnv_00c435a0 {
 
 // @fnv 0x00c435a0
 // src: GUESS 0x00c435a0 (confidence: low)
@@ -17423,10 +17382,9 @@ namespace fnv_00c435a0 {
 // pdb note: debug build links it to BSXFlags::KillSDM
 void __cdecl Object_UpdateFields_00c435a0()
 {
-    delete (NiFixedString*)DAT_01202ddc;
-    DAT_01202ddc = 0;
+    delete BSExtraDataTags::xFlags;
+    BSExtraDataTags::xFlags = nullptr;
 }
-}  // namespace fnv_00c435a0
 
 struct CameraViewportC52
 {

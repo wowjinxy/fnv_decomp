@@ -277,7 +277,6 @@ void* __cdecl NiControllerSequence_CreateObject()
 }
 
 extern char DAT_01096584;
-extern void* _EmptyFS;
 extern int(__stdcall* DAT_00fdf1c4)(void*);
 
 struct FUN_00a31500_shell
@@ -338,7 +337,7 @@ void NiControllerSequence::ProcessState_00a35640()
     }
 
     void* pString = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(this) + 0x5c);
-    if (pString != _EmptyFS)
+    if (pString != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         pDecrementRef(reinterpret_cast<char*>(pString) - 8);
     }
@@ -353,7 +352,7 @@ void NiControllerSequence::ProcessState_00a35640()
     }
 
     pString = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(this) + 0x8);
-    if (pString != _EmptyFS)
+    if (pString != ::NiGlobalStringTable::ms_pcEmptyString)
     {
         pDecrementRef(reinterpret_cast<char*>(pString) - 8);
     }
@@ -644,9 +643,6 @@ bool NiControllerSequence::RegisterStreamables_00a30ea0(NiStream& kStream)
         ((NiObject**)m_pkAnimNotes)[j]->RegisterStreamables(kStream);
     return true;
 }
-
-
-extern void* _EmptyFS;
 
 
 struct FUN_00a312d0
