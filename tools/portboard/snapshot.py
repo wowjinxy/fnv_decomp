@@ -23,10 +23,23 @@ def write(path, data):
 def selected(tag, ledger):
     # The most recent explicitly named probe in a numbered modular summary.
     section = ledger.partition('## Modular measurements')[2].split('\n## ',1)[0]
-    ids = re.findall(r'^E\d+:.*?\b(int\d+'+tag+r')\b',section,re.M)
+    suffix = {'bs': 'bs|cs', 'rni': 'rni|v'}[tag]
+    ids = re.findall(r'^E\d+:.*?\b(int(\d+)(?:'+suffix+r'))\b',section,re.M)
     if not ids:
         raise ValueError('No accepted modular '+tag+' path; specify --bs and --ni')
-    return ROOT/'out'/max(ids,key=lambda s:int(s[3:-len(tag)]))
+    return ROOT/'out'/max(ids,key=lambda pair:int(pair[1]))[0]
+
+
+def base_verified(folder, ledger):
+    # A successful LINK produces an empty log. Require positive evidence
+    # for this particular run, never a success from a different checkpoint.
+    if folder.name == 'int354rni':
+        return 'E354: Rebuilt 82 independent and 39 scene libraries' in ledger
+    match = re.fullmatch(r'int(\d+)(?:rni|v)', folder.name)
+    if not match:
+        return False
+    marker = f'{folder.name}: Gamebryo base Win32 image verified'
+    return any(line.startswith(f'E{match[1]}:') and marker in line for line in ledger.splitlines())
 
 
 def refresh(bs=None, ni=None, scan=True):
@@ -41,10 +54,8 @@ def refresh(bs=None, ni=None, scan=True):
     print('Checking',len(history),'accepted checkpoints through',history[-1]['label'],flush=True)
     modules = matrix(bs)
     combined = modular(ni)
-    if ni.name=='int354rni' and combined['base']==dict(missing=0,duplicates=0):
-        # Positive evidence in the accepted ledger, not just the empty success log.
-        combined['confirmed'] = 'E354: Rebuilt 82 independent and 39 scene libraries' in (
-            ROOT/'WIN32_LINK_PROGRESS.md').read_text(encoding='utf-8')
+    if not combined['confirmed'] and combined['base']==dict(missing=0,duplicates=0):
+        combined['confirmed'] = base_verified(ni, ledger)
     write(cachefile,cache)
     recent = commits(history)
     trends(history, cache.setdefault('blobs',{}))

@@ -18,7 +18,7 @@ from analysis import alternatives, classification, index
 from board import SAVED, gate, search
 from claims import TTL, queue
 from reports import TARGET, read, strict
-from snapshot import write
+from snapshot import base_verified, selected, write
 
 
 class Tests(unittest.TestCase):
@@ -27,6 +27,24 @@ class Tests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.db = self.root/'claims.db'
+
+    def test_probe_selection(self):
+        ledger = """## Modular measurements
+E447: int447cs: matrix. int447v: Gamebryo base Win32 image verified.
+E422: int422bs and int422v.
+E354: Rebuilt 82 independent and 39 scene libraries in int354rni.
+## Other work
+E500: int500cs and int500v are experimental.
+"""
+        self.assertEqual(selected('bs', ledger).name, 'int447cs')
+        self.assertEqual(selected('rni', ledger).name, 'int447v')
+        self.assertTrue(base_verified(Path('int447v'), ledger))
+        self.assertFalse(base_verified(Path('int422v'), ledger))
+        old = ledger.replace('E447:', 'Draft:').replace('int422v', 'pending')
+        self.assertEqual(selected('bs', old).name, 'int422bs')
+        self.assertEqual(selected('rni', old).name, 'int354rni')
+        self.assertTrue(base_verified(Path('int354rni'), old))
+        self.assertFalse(base_verified(Path('int447v'), old))
 
     def test_exclusion(self):
         def take(owner):

@@ -19,7 +19,7 @@ Against the E280 recovery build, the net reductions are 4,059 unresolved names, 
 
 ## Modular measurements
 
-E447: int447cs: all 255 combinations duplicate-free; only the 128 including BSMenu changed, losing the old warning name. int447v: Gamebryo 82 at 0/0; 90 and 93 at 4,208 and 4,002 respectively, each -1/+0; zero duplicates and 93 stable hashes.
+E447: int447cs: all 255 combinations duplicate-free; only the 128 including BSMenu changed, losing the old warning name. int447v: Gamebryo base Win32 image verified (82 providers, 0 unresolved, 0 duplicates; standalone link repeated for publication). The 90 and 93 library checks finished at 4,208 and 4,002 respectively, each -1/+0; zero duplicates and 93 stable hashes.
 
 E446: int446cs: all 255 combinations duplicate-free; only the 128 including BSShader changed, losing both obsolete names and adding none. int446v: Gamebryo 82 at 0/0; 90 and 93 checks at 4,209 and 4,003 respectively, both -2/+0, no duplicates and 93 stable hashes.
 

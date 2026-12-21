@@ -111,8 +111,11 @@ The server binds only to 127.0.0.1. Do not expose it on a network.
 2. Append the accepted row in the existing ledger format
    (`| int356m/strict-x86 (...) | missing | duplicates | startup | ... |`).
    End the commit subject with the matching `(E356)`. Name new
-   `intNNNbs` and `intNNNrni` reports in the numbered Modular measurements
-   paragraphs. Do not select the newest retry by timestamp.
+   `intNNNbs` or `intNNNcs` matrix reports and `intNNNrni` or `intNNNv`
+   combined reports in the numbered Modular measurements paragraphs. Do
+   not select the newest retry by timestamp. For a saved reprobe with an
+   empty base log, include `intNNNv: Gamebryo base Win32 image verified`
+   in its E-numbered paragraph only after verifying that link and image.
 3. The browser polls for a new HEAD or index every 15 seconds. A changed
    accepted checkpoint triggers re-indexing if a local index exists.
    **Refresh** or the CLI handles initial indexing and same-HEAD edits:
