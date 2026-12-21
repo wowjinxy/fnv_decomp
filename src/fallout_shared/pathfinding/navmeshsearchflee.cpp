@@ -89,8 +89,8 @@ bool NavMeshSearchFlee::IsNodeValid(const AStarNode<NavMeshTriangleReference, Na
             return false;
     }
     fscore = 0.0f;
-    if (static_cast<const PathingRequest*>(pCurrentRequest)->GetString())
-        fscore = static_cast<const PathingRequest*>(pCurrentRequest)->GetString()->GetAvoidanceAtPoint(nodeCenter);
+    if (static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray())
+        fscore = static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray()->GetAvoidanceAtPoint(nodeCenter);
     return fscore <= _gModifierZero;
 }
 
@@ -171,8 +171,8 @@ bool NavMeshSearchFlee::BuildNodePath(PathingRequest* apRequest, const FleeStart
     NiPoint3 a = apRequest->GetOrigin()->FUN_005c3420();
     reinterpret_cast<NiPoint3&>(AvoidNodeCenter) = NiPoint3_ZERO;
     fDistanceUpperBound = static_cast<const PathingRequest*>(apRequest)->GetFloatAtOffsetB0();
-    if (static_cast<const PathingRequest*>(pCurrentRequest)->GetString())
-        static_cast<FleeAvoidNodes*>(static_cast<const PathingRequest*>(pCurrentRequest)->GetString())->PathingAvoidNodeArray_ComputeCenter(a, AvoidNodeCenter);
+    if (static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray())
+        static_cast<FleeAvoidNodes*>(static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray())->PathingAvoidNodeArray_ComputeCenter(a, AvoidNodeCenter);
     AStarNode<NavMeshTriangleReference, NavMeshTriangleEdgeReference>* p =
         FUN_006a7c90(GetKeyForNode_006a94f0(aStartNode->m_pLocationNavMesh, aStartNode->m_usTriangleIdentifier), aStartNode, 0.0f);
     SetNodeFleeCost(p, aStartNode->m_pLocationNavMesh, aStartNode->m_usTriangleIdentifier);
@@ -250,7 +250,7 @@ bool NavMeshSearchFlee::ExpandNode(Node* apNode, NodeArray* apRetNodes)
 {
     float position[3];  // Raw storage avoids invoking NiPoint3's default constructor.
     NiPoint3 direction = ((NodeGeometry*)&apNode->edgeData)->FastNavMeshTriLocation_GetLocation();
-    PathingAvoidNodeArray* avoid = static_cast<const PathingRequest*>(pCurrentRequest)->GetString();
+    PathingAvoidNodeArray* avoid = static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray();
     reinterpret_cast<NiPoint3&>(position) = *(const NiPoint3*)&pathingrequestZero;
     if (avoid)
     {
@@ -304,7 +304,7 @@ bool NavMeshSearchFlee::ExpandNode(Node* apNode, NodeArray* apRetNodes)
             float extra = static_cast<const NiPoint3&>(cost).Length() * delta + apNode->cost;
             if (avoid)
             {
-                extra += static_cast<const PathingRequest*>(pCurrentRequest)->GetString()->GetAvoidanceAtPoint(multiplier);
+                extra += static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray()->GetAvoidanceAtPoint(multiplier);
                 NiPoint3 penalty = cost;
                 penalty.Unitize_004a0c10();
                 float travel = BSMAX_00404010(0.0f, penalty.Dot(reinterpret_cast<NiPoint3&>(position)));

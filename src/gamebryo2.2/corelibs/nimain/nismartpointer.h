@@ -117,9 +117,9 @@ void PathingRequest::SetDestination(PathingLocation* aDestination)
 // @fnv 0x006d61e0
 // pdb: PathingRequest::SetAvoidNodeArray | Pathfind.obj | debug, upstream name already matches, high
 // pdb params: apAvoidNodeArray
-void PathingRequest::SetAvoidNodeArray(BSSimpleArray<void*, 1024>* apAvoidNodeArray)
+void PathingRequest::SetAvoidNodeArray(PathingAvoidNodeArray* apAvoidNodeArray)
 {
-    spAvoidNodeArray = reinterpret_cast<PathingAvoidNodeArray*>(apAvoidNodeArray);
+    spAvoidNodeArray = apAvoidNodeArray;
 }
 
 #pragma optimize("gty", on)

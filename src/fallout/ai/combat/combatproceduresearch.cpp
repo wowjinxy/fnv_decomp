@@ -627,7 +627,7 @@ void CombatProcedureSearch::UpdateSearchState()
                 PathingRequestHelper req;
                 pActor2->BuildPathingRequest(&req, &pObj28->FUN_006815c0(), pObj28->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), DAT_0101e704, 0);
                 req.SetUseSoft(false);
-                if (!pActor2->SetPathingRequestAvoidNodes(&req))
+                if (!pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                 {
                     this->CombatProcedure_SetFailed("Cannot setup path to investigate point");
                     break;
@@ -649,7 +649,7 @@ void CombatProcedureSearch::UpdateSearchState()
                     pActor2->BuildPathingRequest(&req, (void*)pObjE0->TESObjectREFR_GetLinkedDoorTeleportPosition(), pObjE0->TESObjectREFR_GetSpace(), 0.0f, 0);
                     NiPoint3 rot = *pObjE0->TESObjectREFR_GetLinkedDoorTeleportRotation();
                     req.SetTargetAngle(WrapAngle(rot.z - 3.1415927410125732));
-                    if (!pActor2->SetPathingRequestAvoidNodes(&req))
+                    if (!pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                     {
                         this->CombatProcedure_SetFailed("Cannot setup path to search door");
                         break;
@@ -671,7 +671,7 @@ void CombatProcedureSearch::UpdateSearchState()
                             {
                                 pActor2->BuildPathingRequest(&req, loc1ac.FUN_006815c0(), loc1ac.GetHavokWorldObjectCountInSceneGraph_0084e3a0(),
                                                              DAT_0101e704, 0);
-                                if (!pActor2->SetPathingRequestAvoidNodes(&req))
+                                if (!pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                                 {
                                     this->CombatProcedure_SetFailed("Cannot setup path to search center");
                                     break;
@@ -809,7 +809,7 @@ void CombatProcedureSearch::UpdateSearchState()
                         break;
                     }
                     pActor2->BuildPathingRequest(&req, p3a0->FUN_00717e50(), p3a0->DoorTeleportData_GetTeleportSpace(), 0.0f, 0);
-                    if (!pActor2->SetPathingRequestAvoidNodes(&req))
+                    if (!pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                     {
                         this->CombatProcedure_SetFailed("Cannot setup path through search door");
                         break;
@@ -852,7 +852,7 @@ void CombatProcedureSearch::UpdateSearchState()
             {
                 PathingRequestHelper req;
                 pActor2->BuildPathingRequest(&req, (void*)pObj460->TESObjectREFR_GetLinkedDoorTeleportPosition(), pObj460->TESObjectREFR_GetSpace(), 0.0f, 0);
-                if (pActor2->SetPathingRequestAvoidNodes(&req))
+                if (pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                 {
                     this->eState = 2;
                     this->pSearchDoor = reinterpret_cast<TESObjectREFR*>(pObj460);

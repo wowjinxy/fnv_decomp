@@ -16937,7 +16937,7 @@ void HighProcess::ProcessActorMovement(Actor* actor)
                                   radiusSlot11, 0);
             actor->ForceMoveMode(0x202);
             movement.SetUseSoft(0);
-            if (!actor->SetPathingRequestAvoidNodes(movement))
+            if (!actor->SetPathingRequestAvoidNodes(&movement))
                 return;
         }
     }
@@ -16970,7 +16970,7 @@ void HighProcess::ProcessActorMovement(Actor* actor)
                 tracking.SetTargetAngle(0);
                 tracking.SetUseSoft(0);
                 actor->ForceMoveMode(0x202);
-                if (!actor->SetPathingRequestAvoidNodes(tracking))
+                if (!actor->SetPathingRequestAvoidNodes(&tracking))
                     return;
                 lastSeenPostion = (*((const MobileObject*)target)->GetPos());
             }
@@ -24382,7 +24382,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
                     &tmp34, p18Local4->GetPackageLocationPosition(apRefr), p18Local4->GetPackageLocationCell(apRefr),
                     p18Local4->GetPackageWorldSpace(apRefr), out1b4Local2, 0);
                 ((PathingRequestWalkOptions&)tmp34).SetCanWalk((int)p1cLocal57 == fnv_008dfa10::DAT_011dea3c);
-                if (!apRefr->SetPathingRequestAvoidNodes(tmp34))
+                if (!apRefr->SetPathingRequestAvoidNodes(&tmp34))
                     return;
             }
         }
@@ -24799,7 +24799,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                                                 m_pFurnitureReference->TESObjectREFR_GetWorldSpace(), *pathDistanceSetting.Float(), false);
                         pathRequestLocal8.SetTargetAngle(headingLocal22);
                         pathRequestLocal8.SetUseSoft(true);
-                        if (!subject->SetPathingRequestAvoidNodes(pathRequestLocal8))
+                        if (!subject->SetPathingRequestAvoidNodes(&pathRequestLocal8))
                             return;
                         cCurrentFurnitureIndex = (unsigned char)nextMarker;
                     }
@@ -24810,7 +24810,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                     subject->PathToLocation(&fallbackRequest, *((const MobileObject*)m_pFurnitureReference)->GetPos(), m_pFurnitureReference->GetParentCell(),
                                             m_pFurnitureReference->TESObjectREFR_GetWorldSpace(), 200.0f, false);
                     fallbackRequest.SetUseSoft(false);
-                    if (!subject->SetPathingRequestAvoidNodes(fallbackRequest))
+                    if (!subject->SetPathingRequestAvoidNodes(&fallbackRequest))
                     {
                         return;
                     }
@@ -25015,7 +25015,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                 subject->PathToLocation(&targetRequest, *((const MobileObject*)m_pFurnitureReference)->GetPos(), package->TESPackage_GetLocationCell(subject),
                                         package->FUN_00675a50(subject), *pathDistanceSetting.Float(), false);
                 targetRequest.SetUseSoft(true);
-                if (!subject->SetPathingRequestAvoidNodes(targetRequest))
+                if (!subject->SetPathingRequestAvoidNodes(&targetRequest))
                     return;
             }
             else if (m_pFurnitureReference && ((TESObjectREFR*)m_pFurnitureReference)->GetNiNode() &&
@@ -25026,7 +25026,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                                         package->FUN_00675a50(subject), *pathDistanceSetting.Float(), false);
                 markerRequest.SetTargetAngle(FurnitureMarker.GetCurrentTargetDistance());
                 markerRequest.SetUseSoft(true);
-                if (!subject->SetPathingRequestAvoidNodes(markerRequest))
+                if (!subject->SetPathingRequestAvoidNodes(&markerRequest))
                     return;
                 m_pFurnitureReference = reference2_2;
                 cCurrentFurnitureIndex = (unsigned char)retryMarkerLocal6;
@@ -25054,7 +25054,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                     locationRequest.SetTargetAngle(reference2_2->FUN_00430830()->z);
             }
             locationRequest.SetUseSoft(false);
-            if (!subject->SetPathingRequestAvoidNodes(locationRequest))
+            if (!subject->SetPathingRequestAvoidNodes(&locationRequest))
                 return;
         }
     }
@@ -25084,7 +25084,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                 subject->PathToLocation(&movingRequest, *((const MobileObject*)movingTarget3)->GetPos(), movingTarget3->FUN_008d6f30(),
                                         (void*)movingTarget3->TESObjectREFR_GetWorldSpace(), radius7, false);
                 movingRequest.SetUseSoft(false);
-                if (!subject->SetPathingRequestAvoidNodes(movingRequest))
+                if (!subject->SetPathingRequestAvoidNodes(&movingRequest))
                     return;
                 lastSeenPostion = *((const MobileObject*)movingTarget3)->GetPos();
             }
@@ -25842,7 +25842,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
                         PathingRequest req;
                         apActor->InitializePathingRequestFromPosition(&req, *(const NiPoint3*)&FurnitureMarker, pTarget->GetParentCell(), pTarget->TESObjectREFR_GetWorldSpace(), 5.0f, 0);
                         req.SetUseSoft(true);
-                        if (!apActor->SetPathingRequestAvoidNodes(req))
+                        if (!apActor->SetPathingRequestAvoidNodes(&req))
                             return false;
                         cCurrentFurnitureIndex = (unsigned char)iIdx;
                     }

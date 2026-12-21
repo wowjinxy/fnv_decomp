@@ -100,9 +100,9 @@ bool NavMeshSearch::NavMeshSearchClosePoint_BuildNodePath(PathingRequest* apRequ
     NiPoint3 kStartPos = static_cast<const PathingLocation*>(apRequest->GetStartLoc())->GetLocation();
     (*reinterpret_cast<NiPoint3*>(&TempDoorLock)) = NiPoint3_ZERO;
     (*reinterpret_cast<float*>(&unk2098)) = 0.0f;
-    if ((*reinterpret_cast<PathingRequest**>(&unk2058))->GetAvoidNodes())
+    if ((*reinterpret_cast<PathingRequest**>(&unk2058))->GetAvoidNodeArray())
     {
-        (*reinterpret_cast<float*>(&unk2098)) = (*reinterpret_cast<PathingRequest**>(&unk2058))->GetAvoidNodes()->GetAvoidCost(kStartPos, (*reinterpret_cast<NiPoint3*>(&TempDoorLock)));
+        (*reinterpret_cast<float*>(&unk2098)) = (*reinterpret_cast<PathingRequest**>(&unk2058))->GetAvoidNodeArray()->GetAvoidCost(kStartPos, (*reinterpret_cast<NiPoint3*>(&TempDoorLock)));
     }
     NavMeshNodeInfo kNode7;
     kNode7.m_pLocationNavMesh = aStartNode->m_pLocationNavMesh;
@@ -317,9 +317,9 @@ bool FUN_006a90a0_Class::IsNodeWithinSearchCriteria(NavMeshAStarNode* apNode)
         return false;
 
     float fAvoidCost = 0.0f;
-    if ((*reinterpret_cast<PathingRequest**>(&this->unk2058))->GetAvoidNodes())
+    if ((*reinterpret_cast<PathingRequest**>(&this->unk2058))->GetAvoidNodeArray())
     {
-        fAvoidCost = ((PathingAvoidNodeArray_Sub*)(*reinterpret_cast<PathingRequest**>(&this->unk2058))->GetAvoidNodes())->SumNodeValues(*reinterpret_cast<const NiPoint3*>(&pt));
+        fAvoidCost = ((PathingAvoidNodeArray_Sub*)(*reinterpret_cast<PathingRequest**>(&this->unk2058))->GetAvoidNodeArray())->SumNodeValues(*reinterpret_cast<const NiPoint3*>(&pt));
     }
     return fAvoidCost <= DAT_01012060;
 }

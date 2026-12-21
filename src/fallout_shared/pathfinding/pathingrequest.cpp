@@ -142,7 +142,7 @@ void PathingRequest::CopyTo(PathingRequest* apDest)
     NiPoint3 center = GetTargetPoint();
     apDest->PathingRequest_SetCenterRadius(center, GetTargetRadius());
     apDest->SetSmoothingRandomness(GetSmoothingRandomness());
-    apDest->SetAvoidNodeArray(GetString());
+    apDest->SetAvoidNodeArray(GetAvoidNodeArray());
     apDest->SetSmoothingRandomness(GetSmoothingRandomness());
     apDest->SetGoalZDelta(GetGoalZDelta());
     apDest->bCantOpenDoors = bCantOpenDoors;
@@ -194,6 +194,13 @@ PathingRequest::PathingRequest() : spAvoidNodeArray(0)
 }
 
 #include "../../../include/PathingAvoidNodes.inl"
+
+// @fnv 0x0069e390
+// PathingRequest::GetAvoidNodeArray borrows the current array, without taking a reference.
+PathingAvoidNodeArray* PathingRequest::GetAvoidNodeArray() const
+{
+    return spAvoidNodeArray.m_pObject;
+}
 
 void __cdecl Deallocate(void*);
 

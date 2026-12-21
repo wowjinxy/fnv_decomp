@@ -55,7 +55,7 @@ public:
     void SetCurvedPath(int);
     void SetCenterRadius(float);
     void SetActorRadius(float);
-    void SetAvoidNodeArray(BSSimpleArray<void*, 1024>*);
+    void SetAvoidNodeArray(PathingAvoidNodeArray*);
     void SetGoalZDelta(float);
     void DestroyPathingRequest();
     void IncRefCount();
@@ -83,9 +83,7 @@ public:
     int DialoguePackage_GetCurrentDialogItem();  // 0x008cdd90 (folded getter): the int at +0xa8, PathBuilder's pass limit
     bool FUN_006cd1d0(); // 0x006cd1d0: the byte at +0xa3
     const NiMatrix3& GetRotate();
-    PathingAvoidNodeArray* GetString() const;
-    BSSimpleArray<void*, 1024>* GetString();
-    PathingAvoidNodeArray* GetAvoidNodes() const;
+    PathingAvoidNodeArray* GetAvoidNodeArray() const;
 
     void PathingRequestClosePoint_SetMinDistance(float);
     bool TESCombatStyle_GetPowerAttackF();

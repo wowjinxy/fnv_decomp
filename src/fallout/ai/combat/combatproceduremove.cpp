@@ -1308,7 +1308,7 @@ bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
     ((Request052*)e)->PathingRequest_SetCenterRadius(h, g);
     if (d)
         ((Request052*)e)->SetUseSoft(0);
-    if (!a->SetPathingRequestAvoidNodes(e))
+    if (!a->SetPathingRequestAvoidNodes(static_cast<PathingRequest*>(e)))
     {
         Fail(DAT_01091c80);
         return false;

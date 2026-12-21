@@ -246,20 +246,6 @@ FakePoint3 FUN_0069e0c0_shell::MakePointOnCircle(float afRadius)
 }
 }
 
-struct _Dummy_0069e390
-{
-    char _pad[0x94];
-    BSStringT<char> m_str;
-    const char* GetString() const;
-};
-
-// @fnv 0x0069e390
-// pdb: PathingRequest::GetAvoidNodeArray | NavMeshPOVSearch.obj | debug, call graph, high
-const char* _Dummy_0069e390::GetString() const
-{
-    return m_str;
-}
-
 // @fnv 0x0069ef80
 float __fastcall GetFloatAtOffset68(const char* pThis)
 {

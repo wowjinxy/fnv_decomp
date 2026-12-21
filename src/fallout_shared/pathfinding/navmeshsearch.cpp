@@ -674,9 +674,9 @@ bool NavMeshSearchEdges::FindEdgeConnections(const SearchNode* apNode, BSSimpleA
                         baseDistance7 = (nextCenter - currentCenter5).NiPoint3_XYLength();
                         if (neighborMesh->FUN_005582f0(neighborTriangle)->HasFlag40())
                             baseDistance7 *= DAT_01016408;
-                        if (m_pPathingRequest != 0 && m_pPathingRequest->GetString() != 0)
+                        if (m_pPathingRequest != 0 && m_pPathingRequest->GetAvoidNodeArray() != 0)
                         {
-                            float avoidance = m_pPathingRequest->GetString()->GetAvoidanceAtPoint(nextCenter);
+                            float avoidance = m_pPathingRequest->GetAvoidNodeArray()->GetAvoidanceAtPoint(nextCenter);
                             if (avoidance > 0.0)
                                 baseDistance7 *= 1.0f + avoidance;
                         }

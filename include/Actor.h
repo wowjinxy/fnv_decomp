@@ -455,7 +455,6 @@ public:
     static float GetActorScale();
     void* TESObjectREFR_GetWorldSpace(float);
     void PathToLocation(void*, void*, void*, void*, bool);
-    bool SetPathingRequestAvoidNodes(void*);
     Vec4 TESObjectREFR_GetWorldLocation();
     // Explicit aggregate result types retain their own return and copy conventions.
     template <class Result>
@@ -547,7 +546,6 @@ public:
     bool IsPathing();
     bool Actor_SetPathfindingGoal(const NiPoint3&, void*, int);
     void PathToLocation(PathingRequest*, const NiPoint3&, void*, void*, float, int);
-    bool SetPathingRequestAvoidNodes(PathingRequest&);
     void Actor_RequestRotate_008bb5c0(float, bool);
     void StopMoving_008b3ab0();
     Ref* TESObjectREFR_GetLinkedRef();
@@ -594,7 +592,7 @@ public:
     void InitPathingRequest(PathingRequest*, NiPoint3*, int);
     void InitializePathingRequestFromPosition(PathingRequest*, const NiPoint3&, TESObjectCELL*, TESWorldSpace*, float,
                                               PathingAvoidNodeArray*);
-    void SetPathingRequestAvoidNodes(PathingRequest*);
+    bool SetPathingRequestAvoidNodes(PathingRequest*);
     float GetCurrentMovementSpeed();
     void Actor_MoveActorAndFollowers_008ad910(TESObjectREFR*, bool, bool);
     bool DispatchWithObj(TESObjectREFR*, float, void*);

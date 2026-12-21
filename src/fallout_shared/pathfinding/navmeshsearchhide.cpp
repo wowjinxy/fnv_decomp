@@ -150,8 +150,8 @@ bool NavMeshSearchHide::ExpandNeighbors(NavSearchNodeInfo* apNode, NavSearchNode
             NiPoint3 kDeltaW = kCenterTmp.SubtractIntoVector(kPosX);
             float fCost_ = kDeltaW.NiPoint3_XYLength() * fMultY + apNode->m_fCost;
             float fExtraZ = 0.0f;
-            if (reinterpret_cast<const PathingRequest*>(m_pActor)->GetString())
-                fExtraZ = reinterpret_cast<const PathingRequest*>(m_pActor)->GetString()->GetAvoidanceAtPoint(kCenterTmp);
+            if (reinterpret_cast<const PathingRequest*>(m_pActor)->GetAvoidNodeArray())
+                fExtraZ = reinterpret_cast<const PathingRequest*>(m_pActor)->GetAvoidNodeArray()->GetAvoidanceAtPoint(kCenterTmp);
             float fDist6 = kCenterTmp.SubtractIntoVector(ThreatLocation).NiPoint3_XYLength();
             float fNearOut = 1.0f - fDist6 / 512.0;
             fExtraZ += BSMAX_00404010(fNearOut, 0.0f);
@@ -222,9 +222,9 @@ int NavMeshSearchHide::BuildNodePath(ActorX* apRequest, TriRef20* aStartNode, Pa
     NiPoint3 kActorPos5 = reinterpret_cast<PathingRequest*>(apRequest)->GetOffsetC().FUN_005c3420();
     AvoidNodeCenter = DAT_011f426c;
     fDistanceUpperBound = 0.0f;
-    if (reinterpret_cast<const PathingRequest*>(m_pActor)->GetString())
+    if (reinterpret_cast<const PathingRequest*>(m_pActor)->GetAvoidNodeArray())
     {
-        fDistanceUpperBound = reinterpret_cast<const PathingRequest*>(m_pActor)->GetString()->GetAvoidCost(kActorPos5, AvoidNodeCenter);
+        fDistanceUpperBound = reinterpret_cast<const PathingRequest*>(m_pActor)->GetAvoidNodeArray()->GetAvoidCost(kActorPos5, AvoidNodeCenter);
     }
 
     InfoF kInfo3;
@@ -309,8 +309,8 @@ bool NavMeshSearchHide::IsGoalNode(NavData6aa4* apNode)
         return false;
 
     float fDist_2 = 0.0f;
-    if (reinterpret_cast<const PathingRequest*>(m_pkActor)->GetString())
-        fDist_2 = reinterpret_cast<const PathingRequest*>(m_pkActor)->GetString()->GetAvoidanceAtPoint(kPos);
+    if (reinterpret_cast<const PathingRequest*>(m_pkActor)->GetAvoidNodeArray())
+        fDist_2 = reinterpret_cast<const PathingRequest*>(m_pkActor)->GetAvoidNodeArray()->GetAvoidanceAtPoint(kPos);
     return fDist_2 <= DAT_01012060;
 }
 

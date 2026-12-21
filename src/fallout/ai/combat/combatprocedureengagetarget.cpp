@@ -278,7 +278,7 @@ bool Procedure::CheckAndApply(bool abOutsideAbsoluteRange)
         request.SetMaxDistance_006e5ee0(height);
         request.PathingRequestCoveredMove_SetAttackerHeight(range * DAT_01011588);
         request.PathingRequestCoveredMove_SetAttackerSneakHeight(angle);
-        if (!actor->SetPathingRequestAvoidNodes(&request))
+        if (!actor->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&request)))
             return false;
         target = targetActor3->TESObjectREFR_GetWorldLocation();
         SetMoveMode_00996e20(abOutsideAbsoluteRange ? 3 : 1);
@@ -298,7 +298,7 @@ bool Procedure::CheckAndApply(bool abOutsideAbsoluteRange)
         PathRequest_combatprocedureengagetarget request2;
         actor2->PathToLocation(&request2, query2.CombatLocation_GetPoint(), actor2->FUN_008d6f30(),
                                actor2->TESObjectREFR_GetWorldSpace(DAT_0101e57c), false);
-        if (!actor2->SetPathingRequestAvoidNodes(&request2))
+        if (!actor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&request2)))
             return false;
         point = query2.FUN_006815c0();
         target = targetActor2->TESObjectREFR_GetWorldLocation();
@@ -882,7 +882,7 @@ void EngageProc::UpdateEngagement()
             PathRequest_combatprocedureengagetarget req;
             static_cast<ActorPathingAccess*>(actorZ)->BuildPathTo(
                 &req, targetLocX.GetPos(), targetLocX.GetContainingCell(), DAT_01012054, 0);
-            if (actorZ->SetPathingRequestAvoidNodes(&req))
+            if (actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
             {
                 m_dest = targetLocX;
                 UpdatePlayerStatus(1);
@@ -917,7 +917,7 @@ void EngageProc::UpdateEngagement()
                 actorZ->PathToLocation(reinterpret_cast<PathingRequest*>(&req2), *reinterpret_cast<const NiPoint3*>(&m_dodgePos),
                                        actorZ->FUN_008d6f30(), reinterpret_cast<void*>(actorZ->TESObjectREFR_GetWorldSpace()),
                                        0.0f, 0);
-                if (actorZ->SetPathingRequestAvoidNodes(&req2))
+                if (actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req2)))
                 {
                     UpdatePlayerStatus(1);
                     m_iFadeIndex = 7;
@@ -959,7 +959,7 @@ void EngageProc::UpdateEngagement()
                         RawPoint dir;
                         req34.GetDirection(&dir)->FUN_005c3420();
                         req34.SetDirection(&dir, dodgeDist + DAT_010231d8);
-                        if (!actorZ->SetPathingRequestAvoidNodes(&req34))
+                        if (!actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req34)))
                         {
                             Fail("Cannot setup path to dodge location");
                             return;
@@ -976,7 +976,7 @@ void EngageProc::UpdateEngagement()
                         PathRequest_combatprocedureengagetarget req4;
                         static_cast<ActorPathingAccess*>(actorZ)->BuildPathTo(
                             &req4, targetLocX.GetPos(), targetLocX.GetContainingCell(), DAT_0101e704, 0);
-                        if (!actorZ->SetPathingRequestAvoidNodes(&req4))
+                        if (!actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req4)))
                         {
                             Fail("Cannot setup path to target location");
                             return;
@@ -1000,7 +1000,7 @@ void EngageProc::UpdateEngagement()
                                 actorZ->PathToLocation(
                                     reinterpret_cast<PathingRequest*>(&req5), *reinterpret_cast<const NiPoint3*>(&navPos3),
                                     reinterpret_cast<void*>(coordX3), reinterpret_cast<void*>(coordY), DAT_0101e704, 0);
-                                if (!actorZ->SetPathingRequestAvoidNodes(&req5))
+                                if (!actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req5)))
                                 {
                                     Fail("Cannot setup path to target location");
                                     return;
@@ -1047,7 +1047,7 @@ void EngageProc::UpdateEngagement()
                     RawPoint dir2;
                     req62.GetDirection(&dir2)->FUN_005c3420();
                     req62.SetDirection(&dir2, dist + DAT_010231d8);
-                    if (!actorZ->SetPathingRequestAvoidNodes(&req62))
+                    if (!actorZ->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req62)))
                     {
                         Fail("Cannot setup path to dodge location");
                         return;

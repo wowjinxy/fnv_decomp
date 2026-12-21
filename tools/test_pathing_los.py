@@ -129,6 +129,14 @@ def run(out=OUT):
         part('src/bscore/bssimplearray.h', 'void BSSimpleArray<PathingAvoidNode, 1024>::_InitialSetup(',
              '// Candidate address 00a0cf60'),
         part(MESH, '// @fnv 0x006915d0', 'extern int DAT_01031fac;'),
+        selected_bodies(ROOT, {
+            'src/fallout_shared/pathfinding/pathingrequest.cpp': (
+                'PathingAvoidNodeArray* PathingRequest::GetAvoidNodeArray() const',),
+            SMART: ('void PathingRequest::SetAvoidNodeArray(PathingAvoidNodeArray*',),
+            'src/fallout/ai/actor.cpp': ('bool Actor::SetPathingRequestAvoidNodes(',),
+            'src/fallout_shared/pathfinding/pathsmootherpov.cpp': (
+                'void PathSmootherPOVSearch::CollectAvoidSpheres()',),
+        }),
     ))
     (out / 'avoid_bodies.inl').write_text(avoid, encoding='latin1')
     native = ROOT / 'tools/x64'

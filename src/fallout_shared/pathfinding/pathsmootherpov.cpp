@@ -1,4 +1,7 @@
 #include "../../../include/NiPoint3Unitize.h"
+#define FNV64_NIPOINTER_INLINE_BODIES
+#include "../../../include/PathingAvoidNode.h"
+#include "../../../include/PathingAvoidNodeArray.h"
 #include "../../../include/PathingGraphNode.h"
 #include "../../../include/NavMeshTriangle.h"
 // fallout_shared/pathfinding/pathsmootherpov.cpp: PathSmootherPOVSearch and pathfinding helpers (63 functions)
@@ -393,7 +396,7 @@ bool PathSmootherPOVSearch::SmoothPath(PathingRequest* apRequest,
     m_kSecondaryPathPoints.GrowCapacity(const_cast<BSSimpleArray<NavMeshTriangleEdgeReference>&>(aLinks).GetSize());
     m_kPrimaryEdgeRecords.GrowCapacity(const_cast<BSSimpleArray<NavMeshTriangleEdgeReference>&>(aLinks).GetSize());
     m_kSecondaryEdgeRecords.GrowCapacity(const_cast<BSSimpleArray<NavMeshTriangleEdgeReference>&>(aLinks).GetSize());
-    m_kRequestPathPoints.GrowCapacity(pRequest->GetString() ? pRequest->GetString()->GetSize() * 2 : 0);
+    m_kRequestPathPoints.GrowCapacity(pRequest->GetAvoidNodeArray() ? pRequest->GetAvoidNodeArray()->iSize * 2 : 0);
     allPOVs.GrowCapacity(const_cast<BSSimpleArray<NavMeshTriangleEdgeReference>&>(aLinks).GetSize() * 2 + m_kRequestPathPoints.GetHavokWorldObjectCountInSceneGraph_0084e3a0() + 2);
     AddAvoidanceNodes();
     PathSmootherPOVAvoidanceNode m_kStartingTriangle;
@@ -3991,28 +3994,6 @@ void PathSmootherPOVSearch::AddAvoidanceNodes()
     }
 }
 
-class AvoidSphereExt : public AvoidSphere
-{
-  public:
-    int BGSSaveFormBuffer_GetForm();
-};
-
-class AvoidNodeArray
-{
-  public:
-    unsigned int GetCount();
-    AvoidSphere* At(unsigned int);
-};
-
-class AvoidNodeArrayHolder
-{
-  public:
-    void* unk00;
-    AvoidNodeArrayHolder(BSSimpleArray<void*>*);
-    ~AvoidNodeArrayHolder();
-    AvoidNodeArray* Get();
-};
-
 extern const NiPoint3 DAT_011f426c;
 
 // @fnv 0x006aefc0
@@ -4020,33 +4001,33 @@ extern const NiPoint3 DAT_011f426c;
 // pdb locals: spavoidNodes, i, node, ppov, psmallerPov
 void PathSmootherPOVSearch::CollectAvoidSpheres()
 {
-    AvoidNodeArrayHolder holder(this->pRequest->GetString());
-    if (holder.Get() != 0)
+    NiPointer<PathingAvoidNodeArray> holder(pRequest->GetAvoidNodeArray());
+    if (holder.m_pObject)
     {
-        for (unsigned int i = 0; i < holder.Get()->GetCount(); i++)
+        for (unsigned int i = 0; i < holder->iSize; i++)
         {
-            AvoidSphereExt* avoid = (AvoidSphereExt*)holder.Get()->At(i);
+            const PathingAvoidNode* avoid = holder->BSSimpleArray_PathingAvoidNode_1024_GetAt(i);
             PathSmootherPOVPoint* cur = new PathSmootherPOVPoint();
             cur->eType = 4;
             cur->m_kFirstEdge = DAT_011f426c;
             cur->m_kSecondEdge = DAT_011f426c;
-            cur->Center = avoid->FUN_006815c0();
+            cur->Center = avoid->m_kLocation;
             cur->m_fWeight = 1.0f;
-            cur->fRadius = (float)(avoid->GetRadius() + this->pRequest->GetFloatAtOffset68() * 1.2f);
+            cur->fRadius = (float)(avoid->fRadius + static_cast<double>(pRequest->fActorRadius) * 1.2f);
             cur->m_uiReferenceIndex = 0xffffffff;
             cur->m_uiCompositeId = i;
             this->allPOVs.Add(cur);
             this->m_kRequestPathPoints.Add(cur);
 
-            if (avoid->BGSSaveFormBuffer_GetForm() == 2)
+            if (avoid->eType == 2)
             {
                 PathSmootherPOVPoint* pov2 = new PathSmootherPOVPoint();
                 pov2->eType = 5;
                 pov2->m_kFirstEdge = DAT_011f426c;
                 pov2->m_kSecondEdge = DAT_011f426c;
-                pov2->Center = avoid->FUN_006815c0();
+                pov2->Center = avoid->m_kLocation;
                 pov2->m_fWeight = 10.0f;
-                pov2->fRadius = (float)(avoid->GetRadius() * 0.25 + this->pRequest->GetFloatAtOffset68() * 1.2f);
+                pov2->fRadius = (float)(avoid->fRadius * 0.25 + static_cast<double>(pRequest->fActorRadius) * 1.2f);
                 pov2->m_uiReferenceIndex = 0xffffffff;
                 pov2->m_uiCompositeId = i;
                 this->allPOVs.Add(pov2);

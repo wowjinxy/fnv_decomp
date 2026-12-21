@@ -600,6 +600,64 @@ static void CheckGridVisibility()
 #include "PathingAvoidNode.h"
 template <> PathingAvoidNode* BSSimpleArray<PathingAvoidNode>::_Allocate(unsigned int);
 template <> void BSSimpleArray<PathingAvoidNode>::InitializeItems(PathingAvoidNode*, unsigned int);
+// Request shell only: use the production getter and setter with the real
+// secondary-refcounted array. The game unit also checks the full request layout.
+struct PathingRequest {
+    unsigned char prefix[0x68]{};
+    float fActorRadius = 51;
+    unsigned char tail[0x94 - 0x6c]{};
+    NiPointer<PathingAvoidNodeArray> spAvoidNodeArray{nullptr};
+    unsigned after = 0x89abcdef;
+    PathingAvoidNodeArray* GetAvoidNodeArray() const;
+    void SetAvoidNodeArray(PathingAvoidNodeArray*);
+};
+static_assert(offsetof(PathingRequest, spAvoidNodeArray) == 0x94, "Win32 node pointer");
+// Only the process callback, movement sink and output containers are fixtures.
+struct Actor;
+struct ProcessFixture {
+    PathingAvoidNodeArray* nodes;
+    Actor* last = nullptr;
+    int calls = 0;
+    PathingAvoidNodeArray* GetPathingAvoidNodeArray(Actor* actor)
+    {
+        ++calls;
+        last = actor;
+        return nodes;
+    }
+};
+struct MoverFixture {
+    const PathingRequest* last = nullptr;
+    bool result = false;
+    int calls = 0;
+    bool SetGoal(const PathingRequest* request)
+    {
+        ++calls;
+        last = request;
+        return result;
+    }
+};
+struct Actor {
+    ProcessFixture* pCurrentProcess;
+    MoverFixture* pActorMover;
+    bool SetPathingRequestAvoidNodes(PathingRequest*);
+};
+struct PathSmootherPOVPoint {
+    int eType;
+    NiPoint3 m_kFirstEdge, m_kSecondEdge, Center;
+    float fRadius, m_fWeight;
+    unsigned m_uiReferenceIndex, m_uiCompositeId;
+};
+struct PointOutput {
+    PathSmootherPOVPoint* values[3]{};
+    unsigned count = 0;
+    void Add(PathSmootherPOVPoint* p) { assert(count < 3); values[count++] = p; }
+};
+struct PathSmootherPOVSearch {
+    PathingRequest* pRequest;
+    PointOutput allPOVs, m_kRequestPathPoints;
+    void CollectAvoidSpheres();
+};
+static const NiPoint3 DAT_011f426c{};
 #include "avoid_bodies.inl"
 #include "PathingAvoidNodes.inl"
 
@@ -611,6 +669,23 @@ static void CheckAvoidNodes()
     assert(reinterpret_cast<char*>(static_cast<NiRefObject*>(array)) - reinterpret_cast<char*>(array) == 0x10);
     holder = array;
     assert(array->GetRefCount() == 1);
+    {
+        PathingRequest first, copy;
+        first.tail[0x27] = 0xb4;
+        assert(!first.GetAvoidNodeArray());
+        first.SetAvoidNodeArray(array);
+        first.SetAvoidNodeArray(first.GetAvoidNodeArray());
+        assert(first.GetAvoidNodeArray() == array && array->GetRefCount() == 2);
+        copy.SetAvoidNodeArray(first.GetAvoidNodeArray());
+        assert(array->GetRefCount() == 3);
+        first.SetAvoidNodeArray(new PathingAvoidNodeArray);
+        assert(first.GetAvoidNodeArray()->GetRefCount() == 1);
+        assert(copy.GetAvoidNodeArray() == array && array->GetRefCount() == 2);
+        first.SetAvoidNodeArray(nullptr);
+        assert(!first.GetAvoidNodeArray() && NiRefObject::ms_lObjectCount == 1);
+        assert(first.tail[0x27] == 0xb4 && first.after == 0x89abcdef);
+    }
+    assert(array->GetRefCount() == 1);
     NiPoint3 point;
     point.x = 1; point.y = -2; point.z = 3;
     alignas(PathingAvoidNode) unsigned char storage[sizeof(PathingAvoidNode)];
@@ -619,6 +694,44 @@ static void CheckAvoidNodes()
     for (int i = 12; i < 24; ++i)
         assert(storage[i] == 0x55);
     assert(node->m_kLocation.y == -2 && node->fRadius == 512 && node->m_fPathingCostCur == 25 && !node->eType);
+    {
+        PathingRequest request;
+        ProcessFixture process{array};
+        MoverFixture mover;
+        Actor actor{&process, &mover};
+        assert(!actor.SetPathingRequestAvoidNodes(nullptr));
+        assert(!process.calls && !mover.last && mover.calls == 1);
+        assert(!actor.SetPathingRequestAvoidNodes(&request));
+        assert(process.calls == 1 && process.last == &actor && mover.last == &request);
+        assert(request.GetAvoidNodeArray() == array && array->GetRefCount() == 2);
+        mover.result = true;
+        process.nodes = nullptr;
+        assert(actor.SetPathingRequestAvoidNodes(&request));
+        assert(process.calls == 1 && mover.calls == 3 && request.GetAvoidNodeArray() == array);
+        PathSmootherPOVSearch smoother{&request};
+        smoother.CollectAvoidSpheres();
+        assert(!smoother.allPOVs.count && array->GetRefCount() == 2);
+        PathingAvoidNode sphere(point, 3, 10);
+        array->Add(static_cast<const PathingAvoidNode&>(sphere));
+        sphere.eType = 2;
+        sphere.m_kLocation.x = 9;
+        array->Add(static_cast<const PathingAvoidNode&>(sphere));
+        smoother.CollectAvoidSpheres();
+        assert(smoother.allPOVs.count == 3 && smoother.m_kRequestPathPoints.count == 3);
+        assert(array->GetRefCount() == 2);
+        for (unsigned i = 0; i != 3; ++i)
+        {
+            auto* p = smoother.allPOVs.values[i];
+            assert(smoother.m_kRequestPathPoints.values[i] == p);
+            assert(p->m_uiCompositeId == (i ? 1u : 0u) && p->m_uiReferenceIndex == ~0u);
+            assert(p->Center.x == (i ? 9 : 1) && p->Center.y == -2 && p->Center.z == 3);
+            assert(p->eType == (i == 2 ? 5 : 4) && p->m_fWeight == (i == 2 ? 10 : 1));
+            assert(p->fRadius == (i == 2 ? 61.95000076293945f : 64.20000457763672f));
+            delete p;
+        }
+        array->Clear(true);
+    }
+    assert(array->GetRefCount() == 1);
     for (unsigned i = 0; i <= 2048; ++i)
     {
         node->m_kLocation.x = static_cast<float>(i);
