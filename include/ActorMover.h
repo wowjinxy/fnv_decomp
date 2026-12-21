@@ -35,7 +35,7 @@ public:
     virtual void Update_009dc120(float);
     virtual void vf06();
     virtual void vf07();
-    virtual unsigned int vf08();
+    virtual unsigned int GetMoveMode();
     virtual bool GetPathingDelta(NiPoint3&);
     virtual void SaveGame_009df100(BGSSaveFormBuffer* apSaveGameBuffer);
     virtual void LoadGame_009df3d0(BGSLoadFormBuffer* apLoadGameBuffer);
@@ -95,7 +95,6 @@ public:
     unsigned int GetCurrentMoveModeType();
     void UpdatePackageData(TESPackage*);
     void ForceMoveMode(int aiMoveMode);
-    unsigned int GetActorStateFlags();
     void UpdateTeleportPathState();
     void UpdateFlagFromTarget();
     DcVec* GetVec(DcVec* out, float f);
@@ -143,7 +142,6 @@ public:
     bool IsPathingComplete();
     void* RequestRotateActor(NiPoint3 aTargetPoint, bool abForceTurn);
     bool RequestRotateActor_009dce80(float afTargetAngle, bool abForceTurn);
-    unsigned int GetPreferredMoveModeType_009dd130();
     void FinishMoving(bool clearHandler);
     void FinishMoving(int);
     void SetCurrentFrameMoveModeAndDelta();

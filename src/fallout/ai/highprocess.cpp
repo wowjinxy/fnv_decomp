@@ -16239,7 +16239,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
         {
             bool useRun = true;
             if (targetActorVal)
-                useRun = (targetActorVal->FUN_008846e0() & 0x200) != 0;
+                useRun = (targetActorVal->GetActorStateFlags() & 0x200) != 0;
             if (direction == -1)
             {
                 int movementDirection = 0;
@@ -16790,7 +16790,7 @@ void Owner93::UpdateSelectionTimer(Actor* actor)
         Transform93 transform82;
         Bound93* bound20 = (Bound93*)node.Modelloader_GetReferencedThis()->bhkWorldObject_GetShape();
         offset4 = bound20->GetNiPoint3();
-        int flags8 = actor->FUN_008846e0();
+        int flags8 = actor->GetActorStateFlags();
         if (flags8 & 2)
         {
             transform82.translate = Vec93(0.0f, -offset4.y, offset4.z);
@@ -17430,7 +17430,7 @@ void HighProcess::ProcessAcquire(Actor* apActor)
                 else
                     ((HighProcess*)this)->SetProcessTarget(apActor, 1);
             }
-            if (apActor->FUN_008846e0() == 0x400)
+            if (apActor->GetActorStateFlags() == 0x400)
             {
                 apActor->SetWalkRunFlagDirty();
                 apActor->ForwardToVtSlot(0x400);

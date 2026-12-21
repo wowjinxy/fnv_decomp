@@ -2830,32 +2830,12 @@ bool FUN_008846c0_shell::Animation_ReloadAnimQueued()
     return *(unsigned short*)((char*)this + 0x122) != 0xff ? true : false;
 }
 
-struct FUN_008846e0_shell : public Actor
-{
-    unsigned int GetVtbl20Result();
-};
-
-struct _Vtbl008846e0
-{
-    virtual void vfn_00();
-    virtual void vfn_04();
-    virtual void vfn_08();
-    virtual void vfn_0c();
-    virtual void vfn_10();
-    virtual void vfn_14();
-    virtual void vfn_18();
-    virtual void vfn_1c();
-    virtual unsigned int vfn_20();
-};
-
-// Returns the result of vfn_20 on the object at offset 0x190, or 0 if that pointer is null.
 // @fnv 0x008846e0
 // pdb: Actor::GetMoveMode | Actor.obj | debug, call graph, medium
-unsigned int FUN_008846e0_shell::GetVtbl20Result()
+unsigned int Actor::GetActorStateFlags()
 {
-    return *reinterpret_cast<_Vtbl008846e0**>(reinterpret_cast<char*>(this) + 0x190)
-               ? (*reinterpret_cast<_Vtbl008846e0**>(reinterpret_cast<char*>(this) + 0x190))->vfn_20()
-               : 0;
+    static_assert(sizeof(void*) != 4 || offsetof(Actor, pActorMover) == 0x190, "PC actor mover");
+    return pActorMover ? pActorMover->GetMoveMode() : 0;
 }
 
 struct FUN_00884730_shell : public Actor
@@ -6806,10 +6786,6 @@ struct ProcV
     virtual void v274();
     virtual bool v275();
 };
-struct ActMM
-{
-    unsigned int GetActorStateFlags();
-};
 struct DatT
 {
     unsigned int GetFlags();
@@ -6821,7 +6797,7 @@ extern Actor* pPlayer;
 // pdb: Actor::GetWantWeaponDrawn | Actor.obj | retail, upstream name already matches, high
 bool FUN_008a6970_shell::Actor_GetWantWeaponDrawn()
 {
-    if (((ActMM*)this)->GetActorStateFlags() & 0x800)
+    if (GetActorStateFlags() & 0x800)
     {
         if (this == pPlayer && ((DatT*)&DAT_011f2250)->GetFlags() == 4)
             ((DatT*)&DAT_011f2250)->SetEquipmentState(false, false);
@@ -22403,7 +22379,6 @@ struct TESResponseApi
 };
 struct ActorCalls_S
 {
-    unsigned int GetActorStateFlags();
     float GetWalkSpeed();
     float GetRunSpeed();
     float Actor_GetSwimWalkSpeed();
@@ -22423,20 +22398,20 @@ float FUN_008a0b10_shell::Actor_GetCurrentSpeed()
     float fspeed = 0.0f;
     if (pCurrentProcess && !reinterpret_cast<TESResponseApi*>(pCurrentProcess)->GetNext())
     {
-        if (reinterpret_cast<ActorCalls_S*>(this)->GetActorStateFlags() & 0x200)
+        if (GetActorStateFlags() & 0x200)
         {
-            if (reinterpret_cast<ActorCalls_S*>(this)->GetActorStateFlags() & 0x800)
+            if (GetActorStateFlags() & 0x800)
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->Actor_GetSwimRunSpeed();
-            else if (reinterpret_cast<ActorCalls_S*>(this)->GetActorStateFlags() & 0x2000)
+            else if (GetActorStateFlags() & 0x2000)
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->Actor_GetFlySpeed();
             else
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->GetRunSpeed();
         }
         else
         {
-            if (reinterpret_cast<ActorCalls_S*>(this)->GetActorStateFlags() & 0x800)
+            if (GetActorStateFlags() & 0x800)
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->Actor_GetSwimWalkSpeed();
-            else if (reinterpret_cast<ActorCalls_S*>(this)->GetActorStateFlags() & 0x2000)
+            else if (GetActorStateFlags() & 0x2000)
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->Actor_GetFlySpeed();
             else
                 fspeed = reinterpret_cast<ActorCalls_S*>(this)->GetWalkSpeed();
@@ -24765,7 +24740,6 @@ struct ActorV_S
     virtual void v206();
     virtual void v207();
     virtual void vfn340(int);
-    unsigned int GetActorStateFlags();
     bool IsAlert();
     bool IsFirstActorFlagSet();
     Anim_S* GetAnimation() const;
@@ -24779,7 +24753,7 @@ struct ActorV_S
 // pdb locals: pproc, panim, pfileList
 void FUN_008a6840_shell::Actor_SetWantWeaponDrawn(bool abTF)
 {
-    if (abTF && (reinterpret_cast<ActorV_S*>(this)->GetActorStateFlags() & 0x800))
+    if (abTF && (GetActorStateFlags() & 0x800))
         return;
     if (this == g_thePlayer && reinterpret_cast<ActorV_S*>(this)->IsAlert())
         return;

@@ -7371,7 +7371,7 @@ bool Script_GetIsTurningConditionFunction(TESObjectREFR* apRefObject, void* apPa
     afReturnValue = 0.0;
     if (apRefObject && apRefObject->IsActor())
     {
-        unsigned int mode = ((const Actor*)apRefObject)->GetActorStateFlags() & 0x30;
+        unsigned int mode = static_cast<Actor*>(apRefObject)->GetActorStateFlags() & 0x30;
         if (mode & 0x10)
             afReturnValue = 1.0;
         else if (mode & 0x20)

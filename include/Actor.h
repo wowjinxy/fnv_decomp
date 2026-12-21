@@ -324,7 +324,7 @@ public:
     bool IsHostileToActor(Actor* apActor, int bAttacked, int* aeReaction, bool abIgnoreCombat);
     MagicCaster* GetMagicCaster();
     int GetBaseLevel();
-    unsigned int GetActorStateFlags();
+    unsigned int GetActorStateFlags();            // 0x008846e0, Actor::GetMoveMode
     bool IsMoving();
     bool IsSneaking();
     void UpdateActorMovement(float delta);
@@ -478,7 +478,6 @@ public:
     bool FUN_005a03f0(int);                     // 0x005a03f0
     void* Actor_GetClass();                       // 0x00884350
     void* Actor_GetActorBaseEnergyLevel();                       // 0x0087f990
-    unsigned int FUN_008846e0();                // 0x008846e0
     bool Actor_IsAllowedToSwim();                        // 0x00884b50
     bool IsFlying();                            // 0x0087f350 (not FUN_: actor.cpp and actormover.cpp have a free __fastcall FUN_0087f350)
     bool IsFalling();                           // 0x0087f570 (named so it does not hide actor.cpp's free __fastcall FUN_0087f570)
@@ -665,7 +664,6 @@ public:
     bool IsInIdleState();
     float ProcessActorAction();
     bool HasFaction(TESFaction* apFaction);
-    unsigned int GetActorStateFlags() const;
     BooleanFloatQuery* RefreshActorRuntimeData();
     const char* Actor_GetPickUpSoundName(TESForm*, int, int);
     bool GetDismembered(int);

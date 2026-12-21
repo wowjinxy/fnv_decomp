@@ -26,7 +26,9 @@ public:
     void UpdatePlayerStatus(unsigned int auMode, bool abSet);
     void SetSideVec(const NiPoint3& arSideVec);
     void ClearMode(unsigned int auMode);
+    // The PC also folds unrelated, nonvirtual +0x94 reads into this getter.
     unsigned int GetActorStateFlags();
+    unsigned int GetMoveMode() override { return GetActorStateFlags(); }
 
     NiPoint3 SideVec; // src: XBOX_RETAIL_PDB +0x88 (old: m_kSideVec)
     unsigned int MoveMode; // src: XBOX_RETAIL_PDB +0x94 (old: ByteAndFlagState)

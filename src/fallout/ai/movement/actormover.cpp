@@ -103,7 +103,7 @@ unsigned int MobileObject::GetCurrentProcessLevel()
 // @fnv 0x009ddb70
 // pdb: ActorMover::GetMoveMode | ActorMover.obj | debug, vtable slot, medium
 // pdb locals: ireturnMoveMode
-unsigned int ActorMover::GetActorStateFlags()
+unsigned int ActorMover::GetMoveMode()
 {
     unsigned int uiMoveMode = bPathingFailed ? GetPreferredMoveModeType() : iCachedLastValidMoveMode;
     return uiMoveMode;
@@ -336,7 +336,7 @@ bool ActorMover::IsPathingComplete()
 
 // @fnv 0x009dd130
 // src: XBOX_PDB 0x009dd130
-unsigned int ActorMover::GetPreferredMoveModeType_009dd130()
+unsigned int ActorMover::GetPreferredMoveModeType()
 {
     return uiPreferredMoveMode & 0xff00;
 }

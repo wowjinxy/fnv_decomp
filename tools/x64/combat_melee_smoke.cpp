@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstring>
 #include "Actor.h"
+#include "PlayerMover.h"
 #include "CombatController.h"
 #include "CombatProcedureAttackMelee.h"
 #include "CombatDistance.h"
@@ -18,7 +19,7 @@ struct Body {
     Actor* actor() { return reinterpret_cast<Actor*>(storage); }
 };
 Body attacker{}, target{};
-unsigned moveFlags, queries, headings;
+unsigned queries, headings;
 float headingX, headingZ;
 
 NiPoint3* __fastcall position(Actor* self)
@@ -35,12 +36,17 @@ void __fastcall heading(Actor* self, void*, NiPoint3& out)
     out.y = 0;
     out.z = headingZ;
 }
+
+// Only supply the dispatch tables. Each slot invokes its real, qualified body.
+unsigned int __fastcall actorMode(ActorMover* self)
+{
+    return self->ActorMover::GetMoveMode();
 }
 
-unsigned int Actor::GetActorStateFlags()
+unsigned int __fastcall playerMode(ActorMover* self)
 {
-    assert(this == target.actor());
-    return moveFlags;
+    return static_cast<PlayerMover*>(self)->PlayerMover::GetMoveMode();
+}
 }
 
 float __cdecl CombatUtilities_GetDistanceBetweenFacingActors(Actor* first, Actor* second, bool melee)
@@ -70,11 +76,31 @@ int main()
     proc->fFacingTargetDistance = -1;
     assert(!proc->IsTargetMovingAway());
     controller->pTarget = target.actor();
-    moveFlags = 0x10;
+    assert(!target.actor()->GetActorStateFlags());
+    assert(!proc->IsTargetMovingAway());
+    static_assert(offsetof(ActorMover, uiPreferredMoveMode) == 0x34);
+    static_assert(offsetof(ActorMover, iCachedLastValidMoveMode) == 0x3c);
+    static_assert(offsetof(ActorMover, bPathingFailed) == 0x70);
+    static_assert(offsetof(PlayerMover, MoveMode) == 0x94);
+    alignas(PlayerMover) unsigned char moverBytes[sizeof(PlayerMover)]{};
+    auto* mover = reinterpret_cast<PlayerMover*>(moverBytes);
+    void* moverSlots[9]{};
+    moverSlots[0x20 / 4] = reinterpret_cast<void*>(&actorMode);
+    auto* moverTable = moverSlots;
+    std::memcpy(moverBytes, &moverTable, sizeof(moverTable));
+    target.actor()->pActorMover = mover;
+    mover->uiPreferredMoveMode = 0x12345678;
+    mover->iCachedLastValidMoveMode = 0x89abcdef;
+    mover->MoveMode = 0x10;
+    assert(target.actor()->GetActorStateFlags() == 0x89abcdef);
+    mover->bPathingFailed = true;
+    assert(target.actor()->GetActorStateFlags() == 0x5600);
+    moverSlots[0x20 / 4] = reinterpret_cast<void*>(&playerMode);
+    assert(target.actor()->GetActorStateFlags() == 0x10);
     assert(!proc->IsTargetMovingAway());
     assert(!queries && !headings && proc->fFacingTargetDistance == -1);
 
-    moveFlags = 1;
+    mover->MoveMode = 1;
     target.position.x = 5;
     headingX = -1;
     headingZ = 100;

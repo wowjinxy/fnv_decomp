@@ -19,6 +19,10 @@ def run():
         section(renderer, 'inline NiPoint3 NiPoint3::operator+('),
         section(renderer, 'inline NiPoint3 NiPoint3::operator-('),
         section(engine + 'niparticle/nipsysturbulencefieldmodifier.cpp', 'inline float NiPoint3::SqrLength() const'),
+        section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetPreferredMoveModeType('),
+        section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetMoveMode('),
+        section('src/fallout_shared/tesobjectcell.cpp', 'unsigned int PlayerMover::GetActorStateFlags('),
+        section(ai + 'actor.cpp', 'unsigned int Actor::GetActorStateFlags('),
         section(ai + 'actor.cpp', 'bool ::Actor::IsMoving_004938e0('),
         section(ai + 'combatcontroller.cpp', 'Actor* CombatController::GetAttacker('),
         section(ai + 'combatcontroller.cpp', 'CombatActor* CombatController::CombatController_GetTarget('),
@@ -40,7 +44,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: melee roles, cache, projected distance and boundary passed')
+            print(f'Win32 {opt}: movement dispatch, melee roles, cache, projected distance and boundary passed')
 
 
 if __name__ == '__main__':

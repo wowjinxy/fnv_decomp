@@ -30233,7 +30233,7 @@
     },
     {
      "address": "0x008846e0",
-     "symbol": "?GetVtbl20Result@FUN_008846e0_shell@@QAEIXZ",
+     "symbol": "?GetActorStateFlags@Actor@@QAEIXZ",
      "size": 65
     },
     {
@@ -33747,7 +33747,6 @@
     "?GetType@TESAnimGroup@fnv_008c2190@@QAEIXZ": "0x005f2420",
     "?GetUnk66@FUN_008b4380_Class@@QAEDXZ": "0x008b4380",
     "?GetVectorElement@bhkCharacterController@fnv_008a50d0@@QAEAAMH@Z": "0x00560d30",
-    "?GetVtbl20Result@FUN_008846e0_shell@@QAEIXZ": "0x008846e0",
     "?GetWaterDepthAtPoint@FUN_00885560_shell@@QAEMMPAVTESObjectCELL@@@Z": "0x00885560",
     "?GetWeaponObject@HX@@QAEPAUWeaponObject@@XZ": "0x008a5eb0",
     "?GetWeaponType@TESObjectWEAP@fnv_008a8420@@QBEHXZ": "0x00446390",
@@ -37431,10 +37430,7 @@
     "?GetActorHeight@ActorV_S@@QBEMXZ": "0x008853a0",
     "?GetActorHeight@MobileObject@@QBEMXZ": "0x008853a0",
     "?GetActorHeight@xActor@@QBEMXZ": "0x008853a0",
-    "?GetActorStateFlags@ActMM@fnv_008a6970@@QAEIXZ": "0x008846e0",
     "?GetActorStateFlags@Actor@@QAEIXZ": "0x008846e0",
-    "?GetActorStateFlags@ActorCalls_S@fnv_008a0b10@@QAEIXZ": "0x008846e0",
-    "?GetActorStateFlags@ActorV_S@fnv_008a6840@@QAEIXZ": "0x008846e0",
     "?GetActorValueInfo@ActorValue@fnv_00880700@@YAPAUActorValueInfo@@H@Z": "0x0066e920",
     "?GetActorValueModifierAmount@FUN_00880660_ml@@QAEMDAA_N@Z": "0x009376e0",
     "?GetActorValueModifierAmount@ML_0092ce00@@QAEMD@Z": "0x00937730",
@@ -64616,7 +64612,6 @@
     "?Actor_CanMove@Actor@@QAE_NXZ": "0x008843a0",
     "?Actor_CanSpeak@Actor@@QAE_NXZ": "0x00884480",
     "?Animation_ReloadAnimQueued@Anim8da@@QAE_NXZ": "0x008846c0",
-    "?FUN_008846e0@Actor@@QAEIXZ": "0x008846e0",
     "?Actor_IsAllowedToSwim@Actor@@QAE_NXZ": "0x00884b50",
     "?SetWalkRunFlagDirty@Actor@@QAEXXZ": "0x00884f80",
     "?Actor_SetWalkSpeed@Actor@@QAEXM@Z": "0x00884fc0",
@@ -72679,7 +72674,7 @@
     "?GetTarget@xInfo@@QAEPAXXZ": "0x00671d10",
     "?GetTempRef@BGSTalkingActivator@@QAEPAURefStub@@XZ": "0x00516bf0",
     "?GetVectorElement@bhkCharacterController@@QAEAAMH@Z": "0x00560d30",
-    "?GetVtbl20Result@FUN_008846e0_shell@fnv_0092f260@@QAEIXZ": "0x008846e0",
+    "?GetActorStateFlags@Actor@@QAEIXZ": "0x008846e0",
     "?GetLowestProcessMiddleLow@CellStandIn@fnv_009334b0@@QAE_NXZ": "0x00551620",
     "?HasFlag20@CharFlags@fnv_0092f260@@QAE_NXZ": "0x009304b0",
     "?bhkCharacterController_QFarAway@bhkCharControllerVT@fnv_0092f260@@QAE_NXZ": "0x00930570",
@@ -73574,7 +73569,7 @@
     },
     {
      "address": "0x009dd130",
-     "symbol": "?GetPreferredMoveModeType_009dd130@ActorMover@@QAEIXZ",
+     "symbol": "?GetPreferredMoveModeType@ActorMover@@QAEIXZ",
      "size": 22
     },
     {
@@ -73604,7 +73599,7 @@
     },
     {
      "address": "0x009ddb70",
-     "symbol": "?GetActorStateFlags@ActorMover@@QAEIXZ",
+     "symbol": "?GetMoveMode@ActorMover@@UAEIXZ",
      "size": 55
     },
     {
@@ -73792,7 +73787,7 @@
     "?ForwardValueToVtbl@@YIXPAUFUN_009dc950_Obj@@UFUN_009dc950_Arg@@@Z": "0x009dc950",
     "?Get@?$PathPtr@UPathRequest@@@@QAEPAUPathRequest@@XZ": "0x00559450",
     "?Get@?$PathPtr@UPathSolution@@@@QAEPAUPathSolution@@XZ": "0x00559450",
-    "?GetActorStateFlags@ActorMover@@QAEIXZ": "0x009ddb70",
+    "?GetMoveMode@ActorMover@@UAEIXZ": "0x009ddb70",
     "?GetCurrentProcessLevel@MobileObject@@QAE?AW4PROCESS_TYPE@@XZ": "0x00931850",
     "?GetLastNodeIndex@PathingSolutionX@@QAEIXZ": "0x00441110",
     "?GetNode@Fx_Sub@@QAEPAUFx_Node@@XZ": "0x00559450",
@@ -224924,7 +224919,6 @@
     "?GetActorBase@XActor@fnv_0059d400@@QAEPAXXZ": "0x004181e0",
     "?GetActorBase@XActor@fnv_0059e510@@QAEPAXXZ": "0x004181e0",
     "?GetActorStateFlags@Actor@@QAEIXZ": "0x008846e0",
-    "?GetActorStateFlags@Actor@@QBEIXZ": "0x008846e0",
     "?GetAddon@BSXFlags@@QBE_NXZ": "0x00448a40",
     "?GetAnimAction@AnimActionObject@@QAEHXZ": "0x008a7570",
     "?GetAudioBackendData@Sky@@QAEPAUTESWeather@@XZ": "0x0044edb0",

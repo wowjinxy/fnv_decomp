@@ -5182,10 +5182,6 @@ struct FUN_0080f790_S
 {
     float GetAngleZOnReference(bool);
 };
-struct FUN_008846e0_shell
-{
-    unsigned int GetVtbl20Result();
-};
 struct Act_009e3520
 {
     float GetCurrentMovementSpeed();
@@ -5840,7 +5836,7 @@ bhkCharacterController* FUN_0092f260_shell::MobileObject_Move(float afDeltaTime,
                 ((CharFlags*)((char*)pcon + 0x410))->bhkCharacterListener_SetStuckQuadruped(0);
                 ((bhkCharControllerVT*)pcon)->SetField558(*g_011e0574.Float() * g_timeGlobal.GetStoredFloatValue());
             }
-            if (pactor && (((FUN_008846e0_shell*)pactor)->GetVtbl20Result() & 0x3f))
+            if (pactor && (pactor->GetActorStateFlags() & 0x3f))
                 kMoveData.fSpeed = ((Act_009e3520*)pactor)->GetCurrentMovementSpeed();
             else
                 kMoveData.fSpeed = 0;
