@@ -5822,7 +5822,7 @@ struct CollectorRef { RayCollector* p; RayCollector* operator->() const { return
 struct OutputRef { unsigned address; void* get() const { return reinterpret_cast<void*>(address); } };
 struct TraversalArena { unsigned char* current; };
 struct TraversalEntry { TreeNode* node; float nearT, farT; unsigned reserved; };
-extern const float DAT_01011d78, DAT_01017718, DAT_01016248;
+extern const float DAT_01011d78, DAT_01017718;
 extern const RayVector DAT_010c4c10;
 extern const float DAT_010d4080, DAT_010cd644, DAT_0104e148, DAT_0104da48;
 extern const double DAT_010217d0, DAT_01032980;

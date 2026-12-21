@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 #include "../../include/hkArray.h"
@@ -13892,7 +13893,6 @@ using ::_mm_movemask_ps;
 extern "C" double fabs(double);
 
 extern LocalM128 DAT_01017d10;
-extern float DAT_01016248;
 
 struct WorldWrapAdjust : FUN_00c9a070_shell
 {

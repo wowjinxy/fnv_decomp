@@ -190,7 +190,7 @@ void __cdecl _hkGskManifold_removePoint(S_00dad640_Set* set, unsigned int index)
     hkGskManifold_garbageCollect(iShift, set);
 }
 
-extern float DAT_01011d78, DAT_01017718, DAT_01016248;
+extern float DAT_01011d78, DAT_01017718;
 extern __m128 DAT_010ec7f0, DAT_010c44d0;
 
 class Scalar

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSStringT.h"
 #include "../../include/InterfaceManager.h"
 // fallout_shared/tesworldspace.cpp: TESWorldSpace, TESObjectCELL, TESRegion, InterfaceManager and more (90 functions)
@@ -1815,7 +1816,6 @@ void TESWorldSpace::ClearCellMap()
     cellMap->RemoveAll();
 }
 
-extern float const DAT_01016248;
 
 float __fastcall GetWorldScale(void* apWorld);
 

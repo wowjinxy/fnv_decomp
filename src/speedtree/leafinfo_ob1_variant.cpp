@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // src/speedtree/leafinfo_ob1_variant.cpp - flag-variant unit created 2026-10-31 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHsc /Gy /Ob1 (unit src/speedtree/leafinfo.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -93,7 +94,7 @@ struct S_00b3cf40
 
 #include <string>
 #include <vector>
-extern const float DAT_01030ff0, DAT_0101df44, DAT_01016248, DAT_010a587c, DAT_01017b78;
+extern const float DAT_01030ff0, DAT_0101df44, DAT_010a587c, DAT_01017b78;
 struct LeafPoint
 {
     float x, y, z;

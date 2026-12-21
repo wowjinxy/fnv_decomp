@@ -225,7 +225,6 @@ extern const __m128 DAT_01017d10;
 extern const __m128 DAT_010ec7f0;
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 extern const double DAT_010c9300;
 extern const int DAT_01267e30;
 void __cdecl Hkpconvexpenetrationutil_ComputeTriangleBarycentricCoordinates(const void* g, void* a, void* b, void* c, void* out);

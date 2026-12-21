@@ -41,5 +41,4 @@ extern const float DAT_01017870;
 extern const float DAT_01017718;
 extern const float DAT_010162c0;
 extern const float DAT_01016088;
-extern const float DAT_01016248;
 extern const float DAT_0101e570;

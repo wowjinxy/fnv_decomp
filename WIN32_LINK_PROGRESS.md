@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E413
+## Win32 checkpoint: E414
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,577 | **11,602** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,543 | **11,636** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,103 | **391** |
-| Separate modular check, with the expanded provider set (rechecked E413) | 8,057 | 4,049 | **4,008** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,102 | **392** |
+| Separate modular check, with the expanded provider set (rechecked E414) | 8,057 | 4,046 | **4,011** |
 
-Compared with E412 (fca52064), the script access and runner fixes cleared 18 missing names (40 mentions) including six startup blockers, without new missing names or duplicate changes. The modular count is a separate check.
+Compared with E413 (43a0610f), the shared half constant cleared 34 missing names (84 mentions) including one startup blocker, with no additions or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,077 unresolved names, 17 duplicates and 78 startup names. Against the later integrated int280 build, the net reductions are 3,060, 14 and 105 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,111 unresolved names, 17 duplicates and 79 startup names. Against the later integrated int280 build, the net reductions are 3,094, 14 and 106 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E414: int414bs compiled 246 entries. Each of 128 subsets containing BSShader cleared exactly three spellings of 01016248. All 127 other sets unchanged, no duplicates in any of the 255. Eight together: 4,459 unresolved. int414v: Gamebryo 82 providers still 0/0, 90 and 93 together now 4,252 and 4,046 unresolved (-3 each), no duplicates and 93 stable input hashes.
 
 E413: int413bs compiled 246 entries and all 255 Bethesda subsets kept E403 missing and duplicate sets (zero duplicates; eight together: 4,462 unresolved). int413v: Gamebryo base 82 providers 0/0, combined 4,255 and supported 4,049 unresolved, no duplicates, 93 stable input hashes.
 
@@ -499,6 +501,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E414: Unified PC 01016248 (+0.5 binary32) under one external const float in BSShaderManager, removing four selectany owners, local and C spellings, and 14 initializer-only names. All 701 PC operands were read-only scalar loads or comparisons. Verified 14 initializer fld operands in their corresponding PC routines; native SIMD consumers retain an addressable constant. The 144 Win32 entries retain all 343 reads (including compiler literals) across 253 COFF bodies with unchanged caller bytes and offsets after normalizing only this float. Exactly one public read-only definition contains 00 00 00 3F. All 68,666 function address/size pairs preserved. Win32 Lighting30 (114 pass codes), shader callbacks (16 modes), VATS lifecycle /Od and /O2 passed.
 - E413: Closed all six script dependencies exposed by E412. Restored Script::GetHeader (+0x18), the two type-0D ExtraScript reads (+0x0C and +0x10), ScriptRunManager initialization, the runner-active test (+0x14), the shared nested warning and expression lifetime. QuestStage and TESTopicInfo now pass the null container and partial-run flag to Script::Run, not the extra-list getter. Matched PC calls for 67 pre-existing getter reads and both corrected script call sequences. Header, manager ctor and expression dtor match PC bytes; nested warning matches all 91 bytes including NUL. All ten new layout assertions survived generation. tools/test_script_access.py passed Win32 /Od and /O2 including guarded constructor and stack checks, writable header, real runner and eight native extra-list cases. Address/size set unchanged (68,666). No game scripts executed.
 - E412: Route the reference base-object read (007AF430, pointer at +0x20) and embedded extra-list address (005D43C0, +0x44) through TESObjectREFR, including ProcessLists::InitPackageLocations (00970D50). Corrected Script_InitActionList to the existing reference/list signature; HighProcess passes true to the package setter, not the list getter. The two primary getters match PC bytes; 189 getter reads and two dependent calls across 86 COFF bodies retain caller bytes and relocation offsets, with matching PC call order (including the two unmapped variants). tools/test_reference_access.py: 105 checks per Win32 /Od and /O2 on guarded REFR, Actor and PlayerCharacter images. All 68,666 function address/size pairs preserved. The six newly reachable startup stops were already full-link errors in E411, all under the script action path (locals, manager construction, runner state, expression cleanup, script header and nested-run diagnostic).
 - E411: Separate TESForm::IsAltered (00460340, +8 mask 0x02) from IsDeleted (00440D80, mask 0x20) and GetDisabled (0x800). Fixed the wrong existing binding for the first SaveCellToFile check and other GetDeleted callers, retaining the altered gate in SaveForm. Checked 71 redirected calls across 46 compiled bodies (58 deleted, all 13 altered) against PC call sequences, including NavMesh and both cell save paths. Caller instructions and unrelated relocations unchanged. Win32 tools/test_form_type.py passed /Od and /O2 with 1,752 reads per mode across all flag combinations and bit/inverse patterns without writes. Address map preserved all 68,666 function address/size pairs. No game saves loaded or written.
@@ -1621,6 +1624,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int411r/strict-x86 (71 rebuilt) | 114,602 | 580 | 1,106 | Strict -14/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 | int412r/strict-x86 (45 rebuilt) | 114,595 | 580 | 1,109 | Strict -7/+0 names, duplicates unchanged, -3/+6 startup (all previously unresolved). LNK1120 remains. |
 | int413r/strict-x86 (25 rebuilt) | 114,577 | 580 | 1,103 | Strict -18/+0 names, duplicates unchanged, -6/+0 startup. LNK1120 remains. |
+| int414r/strict-x86 (144 rebuilt) | 114,543 | 580 | 1,102 | Strict -34/+0 names, duplicates unchanged, -1/+0 startup. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1741,7 +1745,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Check the high-reach startup constant at 01016248 for exact storage, read-only callers and alternate owners before consolidating. Keep the separate ScriptRunner::Run entry distinct from its action-list runner.
+- Next: Verify the binary64 positive zero at 01012060 including folded arithmetic users, the options and scene source transformations, and provider boundaries between Bethesda modules. Avoid changing the neighboring 1.0 constants.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

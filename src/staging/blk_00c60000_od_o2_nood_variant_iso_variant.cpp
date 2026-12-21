@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 // src/staging/blk_00c60000_od_o2_nood_variant_iso_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/staging/blk_00c60000_od_o2_nood_variant.cpp that match byte for byte only
@@ -1942,7 +1943,7 @@ struct FxRTTI
     const FxRTTI* m_pBaseRTTI;
 };
 extern const FxRTTI DAT_012043f8, bhkLimitedHingeConstraint_ms_RTTI, DAT_01268310, DAT_0126864c; // src: XBOX_RETAIL_PDB 0x0126831c (old: DAT_0126831c/g_0126831c)
-extern const float DAT_01011d78, DAT_01017718, DAT_01016248;
+extern const float DAT_01011d78, DAT_01017718;
 extern const double DAT_0102f248, DAT_01066808, DAT_01020758, DAT_0102fc70, DAT_01023128;
 extern const char* DAT_0109b220;
 extern "C" long(__stdcall* DAT_00fdf1c4)(long*);
@@ -2975,7 +2976,7 @@ extern float DAT_01267d3c, DAT_01267d30, DAT_01267d24;
 extern P064Quad DAT_01017d10;
 extern const float DAT_01017d00;
 extern P064Quad DAT_010c71e0, DAT_010c7170, DAT_010c44d0, DAT_010c4c00, DAT_010c4c10, DAT_010c71b0;
-extern const float DAT_01011d78, DAT_01017718, DAT_01016248;
+extern const float DAT_01011d78, DAT_01017718;
 static __forceinline void P064Assign(P064Quad& dst, const P064Quad& src)
 {
     dst = src;

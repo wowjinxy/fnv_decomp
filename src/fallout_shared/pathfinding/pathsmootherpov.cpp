@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiPoint3Unitize.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../include/PathingAvoidNode.h"
@@ -3923,7 +3924,7 @@ NiPoint3 NiPoint3_UpdateState_006ba550(const NiPoint3& aSegmentStart, const NiPo
 }
 
 namespace AvoidNodes {
-extern const float DAT_01016248, DAT_0101df44, DAT_01016410;
+extern const float DAT_0101df44, DAT_01016410;
 extern const double DAT_010290c0, DAT_010290b0;
 struct FUN_006ae120
 {
@@ -3960,7 +3961,7 @@ void PathSmootherPOVSearch::AddAvoidanceNodes()
         AvoidNodes::FUN_006ae120* centerSlot13 = new AvoidNodes::FUN_006ae120;
         centerSlot13->type = 4;
         centerSlot13->center =
-            ((NiPoint3&)m_kPathStartPosition).FUN_00439e90((NiPoint3&)GoalLocation).ApplyScaled(AvoidNodes::DAT_01016248);
+            ((NiPoint3&)m_kPathStartPosition).FUN_00439e90((NiPoint3&)GoalLocation).ApplyScaled(::DAT_01016248);
         centerSlot13->radius =
             ((NiPoint3&)m_kPathStartPosition).SubtractIntoVector((NiPoint3&)GoalLocation).ComputeMagnitude() * AvoidNodes::DAT_010290c0;
         centerSlot13->vertex = 0xffff;
@@ -4598,7 +4599,6 @@ struct VectorNegation
     NiPoint3 GetNegatedVector() const;
 };
 extern const double DAT_0106b9e8;
-extern const float DAT_01016248;
 extern const float DAT_010177e8;
 extern const float DAT_01016970;
 

@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_PACKET_BODIES
 #include "../../../../../../../include/hkBool.h"
 #include "../../../../../../../include/hkResult.h"
@@ -1043,7 +1044,6 @@ struct CollectorState {
  void __thiscall hkpKdTreeWorldLinearCaster_linearCast(int tree, Obj* collA, Vertex* input, void* filter, MatrixData* collInput, FloatPtr config, void* volatile castCollector, void* volatile startPointCollector);
 };
 extern "C" const __m128 DAT_010ec7f0={1,1,1,1};
-extern "C" __declspec(selectany) const float DAT_01016248=0.5f;
 inline void hkVector4::interpolate(const hkVector4& a,const hkVector4& b,const Scalar& scale) {
  __m128 weight=scale.spread();
  __m128 opposite=_mm_sub_ps(DAT_010ec7f0,weight);

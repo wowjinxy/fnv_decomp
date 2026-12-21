@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BoolSettings.h"
 #include "../../include/ImageSpacePassState.h"
 #include "../../include/ImageSpaceWaterFFT.h"
@@ -2965,7 +2966,7 @@ struct WCell
 };
 
 extern WSetting DAT_011c7b54;
-extern float DAT_010231a0, DAT_0102319c, DAT_01016248, DAT_0102295c;
+extern float DAT_010231a0, DAT_0102319c, DAT_0102295c;
 float LinearInterpolate(float, float, float, float, float);
 int __stdcall TESWaterSystem_GetWaterRoot(float);
 
@@ -7027,7 +7028,7 @@ extern BoolSettingW DAT_011c7c80;
 extern FloatSettingW DAT_011c7a7c;
 extern PtrW DAT_011c7b64;
 extern bool DAT_011fffec;
-extern const float DAT_010231a0, DAT_0102319c, DAT_01016248, DAT_0102295c;
+extern const float DAT_010231a0, DAT_0102319c, DAT_0102295c;
 struct SinkW
 {
     void Set(const Point2W&);

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_ADD4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_ADDMUL4_consthkVector4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_MUL4_consthkSimdReal   // this unit keeps the out-of-line hkVector4 form
@@ -4494,7 +4495,6 @@ struct MotionController {
 extern float DAT_01267e30;
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 void __cdecl FUN_00458620(LocalM128* result, const LocalM128* vector);
 
 union __declspec(align(16)) GsVec4 { LocalM128 v; float f[4]; char c[16]; };

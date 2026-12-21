@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // gamebryo2.2/corelibs/nianimation/nitexturetransformcontroller.cpp: NiTextureTransformController, NiNIFImageReader, TextureTransformOwner (20 functions)
 
 #include "../../../../include/BSFadeNode.h"
@@ -66,7 +67,6 @@ struct TexturePropertyLayout
 };
 inline NiPoint2::NiPoint2(float a, float b) : x(a), y(b)
 {}
-extern const float DAT_01016248;
 class NiTexturingProperty__Map
 {
   public:

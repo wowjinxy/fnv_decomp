@@ -1,3 +1,4 @@
+#include "../../../../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../../../../include/hkArrayBase.h"
 
 // src/havok/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/hkpragdolllimitsdrawer_gs_ehsc_nogs_noehsc_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
@@ -14,7 +15,6 @@ struct Renderer;
 
 extern float DAT_01011d78;
 extern const float DAT_01017718;
-extern float DAT_01016248;
 extern double DAT_01030f38;
 extern float DAT_010c44d0;
 __forceinline __m128 cross0(const Vec4& b, const Vec4& a)

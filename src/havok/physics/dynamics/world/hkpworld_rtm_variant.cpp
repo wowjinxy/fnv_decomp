@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #include "../../../../../include/BSThreadCriticalSectionPC.h"
 #include "../../../../../include/hkArray.h"
 // src/havok/physics/dynamics/world/hkpworld_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/dynamics/world/hkpworld.cpp that match byte for byte only
@@ -8229,7 +8230,6 @@ struct ArrowVectorView {
 };
 extern float DAT_01019de0;
 extern float DAT_01017718;
-extern float DAT_01016248;
 extern ArrowVectorView DAT_010ec7f0;
 
 

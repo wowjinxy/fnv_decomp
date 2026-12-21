@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/BSShaderLevels.h"
 // bsshader/lighting30shader.cpp: SM3ShaderLoader, Shadow, Lighting, MapOwner and more (36 functions)
@@ -1998,7 +1999,6 @@ struct ActorOrigin
     NiPoint3 position1e4;
 };
 extern ActorOrigin* DAT_011f91c8;
-extern const float DAT_01016248;
 RenderData* __cdecl BSShaderManager_GetCurrentAccumulator();
 void __cdecl SetLightColor(int i, int v, float amount);
 void __cdecl ApplyWaterLighting(int i, int v, float amount);

@@ -1,4 +1,4 @@
-
+#include "../../../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/hkpconstraintdrawer.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/hkpconstraintdrawer.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -232,7 +232,6 @@ void FUN_00de47a0_cls::SetField18_00de47a0(unsigned int value)
     m_18 = value;
 }
 
-extern float DAT_01016248;
 
 unsigned int PackColorBigEndian(float red, float green, float blue, float alpha);
 

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/TESLandTextureState.h"
 #include "../../include/ScreenCustomSplatter.h"
@@ -1398,7 +1399,7 @@ GlobalObject_0045cfe0 g_011c740c(g_011c740c_arg0, 256);
 // @fnv 0x00f40300
 // @fnv 0x00fc93d0
 // pdb: `dynamic initializer for 'Renderer::fIniAlphaAddInterior'' | Renderer.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011c74f8(g_011c74f8_arg0, g_011c74f8_arg1);
+GlobalObject_0044f440 g_011c74f8(g_011c74f8_arg0, DAT_01016248);
 // @fnv 0x00f40330
 // @fnv 0x00fc93e0
 // pdb: `dynamic initializer for 'Renderer::fIniAlphaAddExterior'' | Renderer.obj | debug, unique string literal, high
@@ -1410,7 +1411,7 @@ GlobalObject_0044f440 g_011c72a0(g_011c72a0_arg0, 0.0f);
 // @fnv 0x00f40390
 // @fnv 0x00fc9400
 // pdb: `dynamic initializer for 'Renderer::fIniSkyBrightness'' | Renderer.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011c774c(g_011c774c_arg0, g_011c774c_arg1);
+GlobalObject_0044f440 g_011c774c(g_011c774c_arg0, DAT_01016248);
 // @fnv 0x00f403c0
 // @fnv 0x00fc9410
 // pdb: `dynamic initializer for 'Renderer::fIniSISpecularMult'' | Renderer.obj | debug, unique string literal, high
@@ -1430,7 +1431,7 @@ GlobalObject_0044f440 g_011c7350(g_011c7350_arg0, g_011c7350_arg1);
 // @fnv 0x00f40480
 // @fnv 0x00fc9450
 // pdb: `dynamic initializer for 'Renderer::fIniGetHitShader_BlurAmount'' | Renderer.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011c7338(g_011c7338_arg0, g_011c7338_arg1);
+GlobalObject_0044f440 g_011c7338(g_011c7338_arg0, DAT_01016248);
 // @fnv 0x00f404b0
 // @fnv 0x00fc9460
 // pdb: `dynamic initializer for 'Renderer::bIniAllow20HairShader'' | Renderer.obj | debug, unique string literal, high
@@ -1494,7 +1495,7 @@ GlobalObject_0044f440 g_011c7758(g_011c7758_arg0, 0.0f);
 // @fnv 0x00f40780
 // @fnv 0x00fc9550
 // pdb: `dynamic initializer for 'Renderer::fIniSkyBrightnessHDR'' | Renderer.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011c75bc(g_011c75bc_arg0, g_011c75bc_arg1);
+GlobalObject_0044f440 g_011c75bc(g_011c75bc_arg0, DAT_01016248);
 // @fnv 0x00f407b0
 // @fnv 0x00fc9560
 // pdb: `dynamic initializer for 'Renderer::fIniSISpecularMultHDR'' | Renderer.obj | debug, unique string literal, high
@@ -1550,7 +1551,7 @@ GlobalObject_0044f440 g_011c74ac(g_011c74ac_arg0, g_011c74ac_arg1);
 // @fnv 0x00f40a20
 // @fnv 0x00fc9630
 // pdb: `dynamic initializer for 'Renderer::fEyeAdaptSpeedInterior'' | Renderer.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011c720c(g_011c720c_arg0, g_011c720c_arg1);
+GlobalObject_0044f440 g_011c720c(g_011c720c_arg0, DAT_01016248);
 // @fnv 0x00f40a50
 // @fnv 0x00fc9640
 // pdb: `dynamic initializer for 'Renderer::fEmissiveHDRMultInterior'' | Renderer.obj | debug, unique string literal, high
@@ -10774,7 +10775,7 @@ GlobalObject_0044f440 g_011db570(g_011db570_arg0, g_011db570_arg1);
 // @fnv 0x00f95270
 // @fnv 0x00fd86c0
 // pdb: `dynamic initializer for 'fRaceSexMenuScale'' | FORenderedMenuRaceSex.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011db544(g_011db544_arg0, g_011db544_arg1);
+GlobalObject_0044f440 g_011db544(g_011db544_arg0, DAT_01016248);
 // @fnv 0x00f95340
 // @fnv 0x00fd86d0
 // pdb: `dynamic initializer for 'fRenderedTerminalScanlineScale'' | FORenderedTerminal.obj | debug, unique string literal, high
@@ -10836,7 +10837,7 @@ GlobalObject_0044f440 g_011db720(g_011db720_arg0, g_011db720_arg1);
 // @fnv 0x00f95830
 // @fnv 0x00fd87b0
 // pdb: `dynamic initializer for 'fVATSBlurIntensity'' | FOVATSEffectManager.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011db714(g_011db714_arg0, g_011db714_arg1);
+GlobalObject_0044f440 g_011db714(g_011db714_arg0, DAT_01016248);
 // @fnv 0x00f95860
 // @fnv 0x00fd87c0
 // pdb: `dynamic initializer for 'fVATSDistortVerticalScale'' | FOVATSEffectManager.obj | debug, unique string literal, high
@@ -11100,7 +11101,7 @@ GlobalObject_0044f440 g_011dd580(g_011dd580_arg0, g_011dd580_arg1);
 // @fnv 0x00f9e3f0
 // @fnv 0x00fd8a10
 // pdb: `dynamic initializer for 'fRadioDialogMute'' | FalloutRadio.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011dd5a4(g_011dd5a4_arg0, g_011dd5a4_arg1);
+GlobalObject_0044f440 g_011dd5a4(g_011dd5a4_arg0, DAT_01016248);
 // @fnv 0x00f9e420
 // @fnv 0x00fd8a20
 // pdb: `dynamic initializer for 'fCreatureRadioMin'' | FalloutRadio.obj | debug, unique string literal, high
@@ -11898,11 +11899,11 @@ GlobalObject_0044f440 g_011e02c4(g_011e02c4_arg0, g_011e02c4_arg1);
 // @fnv 0x00fa7490
 // @fnv 0x00fd9710
 // pdb: `dynamic initializer for 'fHealthBarEmittanceFadeTime'' | HighProcess.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011e01f4(g_011e01f4_arg0, g_011e01f4_arg1);
+GlobalObject_0044f440 g_011e01f4(g_011e01f4_arg0, DAT_01016248);
 // @fnv 0x00fa74c0
 // @fnv 0x00fd9720
 // pdb: `dynamic initializer for 'fINIDetectDoorsForPathingTime'' | HighProcess.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011e029c(g_011e029c_arg0, g_011e029c_arg1);
+GlobalObject_0044f440 g_011e029c(g_011e029c_arg0, DAT_01016248);
 // @fnv 0x00fa76e0
 GlobalObject_00a2e180 g_011e0334;
 // @fnv 0x00fa7940
@@ -12325,11 +12326,11 @@ GlobalObject_0044f440 g_011f1a4c(g_011f1a4c_arg0, g_011f1a4c_arg1);
 // @fnv 0x00fabc40
 // @fnv 0x00fd9d40
 // pdb: `dynamic initializer for 'fLowPerfPCTargetLOSTimer'' | CombatState.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011f1ab0(g_011f1ab0_arg0, g_011f1ab0_arg1);
+GlobalObject_0044f440 g_011f1ab0(g_011f1ab0_arg0, DAT_01016248);
 // @fnv 0x00fabc70
 // @fnv 0x00fd9d50
 // pdb: `dynamic initializer for 'fHiPerfNPCTargetLOSTimer'' | CombatState.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011f1a38(g_011f1a38_arg0, g_011f1a38_arg1);
+GlobalObject_0044f440 g_011f1a38(g_011f1a38_arg0, DAT_01016248);
 // @fnv 0x00fabca0
 // @fnv 0x00fd9d60
 // pdb: `dynamic initializer for 'fLowPerfNPCTargetLOSTimer'' | CombatState.obj | debug, unique string literal, high
@@ -12368,7 +12369,7 @@ GlobalObject_0045cf30 g_011f1c30(g_011f1c30_arg0, 0);
 // @fnv 0x00fac550
 // @fnv 0x00fd9db0
 // pdb: `dynamic initializer for 'fDebugCombatTextSize'' | CombatUtilities.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011f1c70(g_011f1c70_arg0, g_011f1c70_arg1);
+GlobalObject_0044f440 g_011f1c70(g_011f1c70_arg0, DAT_01016248);
 // @fnv 0x00fac580
 // @fnv 0x00fd9dc0
 // pdb: `dynamic initializer for 'bDebugCombatProjectileLOS'' | CombatUtilities.obj | debug, unique string literal, high
@@ -12516,7 +12517,7 @@ GlobalObject_0044f440 g_011f2b98(g_011f2b98_arg0, g_011f2b98_arg1);
 // @fnv 0x00fb0e50
 // @fnv 0x00fd9f10
 // pdb: `dynamic initializer for 'fINIAvoidanceDetectionTime'' | DetailedActorPathHandler.obj | debug, unique string literal, high
-GlobalObject_0044f440 g_011f2b1c(g_011f2b1c_arg0, g_011f2b1c_arg1);
+GlobalObject_0044f440 g_011f2b1c(g_011f2b1c_arg0, DAT_01016248);
 // @fnv 0x00fb0e80
 // @fnv 0x00fd9f20
 // pdb: `dynamic initializer for 'fINIAvoidanceConeAngle'' | DetailedActorPathHandler.obj | debug, unique string literal, high

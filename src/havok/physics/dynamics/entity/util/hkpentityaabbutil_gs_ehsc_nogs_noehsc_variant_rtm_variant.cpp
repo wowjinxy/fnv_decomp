@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../include/Vec4.h"
 #include <string.h>
 
@@ -32,7 +33,6 @@ void Hkpentityaabbutil_ProcessEntries_00d1b1d0(S_00d1b1d0_Item* pItems, int iLow
 
 extern "C" double DAT_01011588;
 
-extern "C" float DAT_01016248;
 
 extern "C" float DAT_010ec7f0[4];
 

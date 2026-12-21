@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 extern "C" void* const DAT_010ce504[];
 
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
@@ -2348,7 +2349,6 @@ D3FE10Entry* __cdecl Runtime_ResetEntryAgents_Thunk(D3FE10Header* pkHeader, D3FE
 
 #include <xmmintrin.h>
 extern float DAT_01011d78;
-extern float DAT_01016248;
 extern float DAT_01017718;
 
 struct D212D0Seg {

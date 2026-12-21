@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/Setting.h"
 // 0x00408d60 returns the setting value at +4 (or a fallback byte for null this).
 
@@ -113,7 +114,6 @@ extern char DAT_01022ab8;
 extern float DAT_01022960;
 extern float DAT_0102295c;
 extern float DAT_01022958;
-extern float DAT_01016248;
 extern double DAT_01011598;
 extern const double runtimeInitializationDouble1;
 extern float xScaleX;

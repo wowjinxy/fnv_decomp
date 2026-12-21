@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // shadowscenenode_od_variant_ctxr_variant.cpp: rename variant for 0x006056f0 (integration 2026-10-30): the unit's skeleton with strncmp renamed, whose names are bound elsewhere.
 // src/bsshader/shadowscenenode_od_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/bsshader/shadowscenenode.cpp functions whose prologue its flags cannot
 // produce (ebp frame in an /O2 unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
@@ -454,7 +454,6 @@ void BSFaceGenManager_PrepareHeadForShaders(UpdateObject*, UpdatePacket&);
 extern unsigned DAT_0101f5f8;
 extern unsigned NiMaterialProperty_ms_RTTI; // src: XBOX_RETAIL_PDB 0x011f4a5c (old: DAT_011f4a5c/g_011f4a5c)
 extern char DAT_0104a7bc;
-extern float DAT_01016248;
 extern "C" int __cdecl strncmp_r006056f0(const char*, const char*, unsigned);
 // @fnv 0x006056f0
 // src: COMMUNITY 0x006056f0

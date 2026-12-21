@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
 #define FNV64_HKVECTOR4_OWN_COPY   // this unit defines its own hkVector4 copy form
 
@@ -39,7 +40,6 @@
 extern "C" void _ReadWriteBarrier();
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 struct Arg2S { float unk00, unk04, f8; };
 static __forceinline bool compareValue(float a,float b) { return b>=a; }
 static __forceinline void perpendicular(hkVector4& dst, hkVector4& d) {

@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #ifndef _INCLUDED_MM2
 // Exe 0x00d5bb10 FUN_00d5bb10: retain this LocalM128 view; the CRT type does not preserve this unit.
 // VC9 requires the __m128 compatibility typedef for its native SIMD ABI (renamed tags fail C2719).
@@ -1311,7 +1312,6 @@ void runProbe()
 }
 #pragma optimize("", on)
 
-extern float DAT_01016248;
 
 namespace sphere_pair_build {
 

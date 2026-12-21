@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/SettingT.h"
 #include "../../include/ScreenCustomSplatter.h"
@@ -42,7 +43,7 @@ class GraphicsRenderer
 NiRenderer* NiXenonRenderer_GetRenderer();
 extern SettingT<INISettingCollection> DAT_011c77f4;
 extern SettingT_GameSettingCollection_ DAT_011cfc2c;
-extern float DAT_01022960, DAT_01016248, DAT_0102295c, DAT_01022958, g_fDebrisRangeX, g_fDebrisRangeY;
+extern float DAT_01022960, DAT_0102295c, DAT_01022958, g_fDebrisRangeX, g_fDebrisRangeY;
 extern double DAT_01011598, DAT_01011588;
 
 // Releases each non-null portal entry; this is not the complete BSPortal destructor.

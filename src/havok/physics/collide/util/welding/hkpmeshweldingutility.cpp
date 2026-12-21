@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../include/hkArray.h"
 #define FNV64_HKVECTOR4_OWN_SETSUB4_consthkVector4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
@@ -755,7 +756,6 @@ int __cdecl Hkpmeshweldingutility_MergeTriangleVectors(const welding_simd::Local
 
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 
 struct ScalarNormal
 {

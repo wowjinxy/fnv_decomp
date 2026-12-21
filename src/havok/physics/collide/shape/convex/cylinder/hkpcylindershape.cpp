@@ -1,4 +1,4 @@
-
+#include "../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/collide/shape/convex/cylinder/hkpcylindershape.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/collide/shape/convex/cylinder/hkpcylindershape.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -207,7 +207,6 @@ void Cyl_d57220::InitPerpendiculars()
 }
 }  // namespace fnv_00d57220
 
-extern float DAT_01016248;
 
 struct S00d57830 {
     void* m_ppVirtualMethodTable;

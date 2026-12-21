@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_ADD4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_ADDMUL4_consthkVector4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_MUL4_consthkSimdReal   // this unit keeps the out-of-line hkVector4 form
@@ -2495,7 +2496,6 @@ extern "C" __m128 _mm_cmpeq_ss(__m128, __m128);
 extern "C" __m128 _mm_andnot_ps(__m128, __m128);
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern float DAT_01016248;
 
 struct SolverVector
 {
@@ -3313,7 +3313,6 @@ struct MotorOutput
 };
 
 extern const unsigned char DAT_010d33c0[];
-extern float DAT_01016248;
 struct PulleyInfo
 {
     hkVec4 m_fixedPivotA;

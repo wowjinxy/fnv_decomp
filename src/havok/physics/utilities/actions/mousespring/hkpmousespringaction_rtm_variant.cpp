@@ -374,7 +374,7 @@ struct FUN_00cbb4e0
     hkArray<char> m_kAppliedCallbacks;
     FUN_00cbb4e0(int rb);
 };
-extern float DAT_01016248, DAT_01017870, DAT_0101ffc0;
+extern float DAT_01017870, DAT_0101ffc0;
 
 extern "C"
 {

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/MemoryManager.h"
 // LocalVec3: unit-local copy of the former shared stand-in Vec3. Same layout as NiPoint3; this unit defines inline bodies for both NiPoint3 and the stand-in in different forms (constructor/temporary, operand order), so one NiPoint3 cannot carry both.
 #include "../../include/NiPoint3.h"
@@ -2393,7 +2394,6 @@ __forceinline void setFlag(unsigned char value)
     DAT_011f8c04 = value;
 }
 extern unsigned short DAT_011f8d84;
-extern float DAT_01016248;
 
 struct FUN_00b06090
 {

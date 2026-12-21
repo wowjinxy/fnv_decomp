@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/common/base/math/quaternion/hkquaternion_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/common/base/math/quaternion/hkquaternion_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -100,7 +100,6 @@ extern float DAT_01012054;
 extern double DAT_010c8758;
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 inline __m128 scalar(float f)
 {
     return _mm_load_ss(&f);

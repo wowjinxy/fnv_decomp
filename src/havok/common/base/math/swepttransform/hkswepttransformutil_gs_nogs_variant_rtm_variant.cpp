@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_SUB4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
 // src/havok/common/base/math/swepttransform/hkswepttransformutil_gs_nogs_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/common/base/math/swepttransform/hkswepttransformutil_gs_nogs_variant.cpp that match byte for byte only
@@ -475,7 +476,6 @@ extern double DAT_010924a8;
 extern double DAT_0101de30;
 extern double DAT_01011588;
 extern double DAT_01016ff0;
-extern float DAT_01016248;
 extern float DAT_01011d78;
 extern float DAT_01017718;
 extern __declspec(align(16)) float DAT_010ec7f0[4];
@@ -693,7 +693,6 @@ extern double DAT_0101de30;  // 0.75
 extern double DAT_01011588;  // 0.5
 extern double DAT_01016ff0;  // 1.5
 extern double DAT_01012070;  // 1.0
-extern float DAT_01016248;   // 0.5f
 extern float DAT_01011d78;   // 0.0f
 extern float DAT_01017718;   // 3.0f
 

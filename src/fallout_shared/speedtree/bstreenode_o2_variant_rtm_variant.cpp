@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_PACKET_BODIES
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
@@ -2315,7 +2316,6 @@ struct Sphere
 extern "C" void __cdecl hkLineSegmentUtil_closestPointLineSeg(const Sphere*, LocalM128*, LocalM128*, LocalM128*);
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 __forceinline float scalar(LocalM128 v)
 {
     float x;
@@ -2496,7 +2496,6 @@ using ::_mm_mul_ps;
 using ::_mm_add_ps;
 }
 
-extern "C" __declspec(selectany) const float DAT_01016248 = 0.5f;
 
 struct BoundsTarget
 {

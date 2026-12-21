@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/dynamics/constraint/response/hkpsimplecollisionresponse_gs_nogs_variant.cpp - flag-variant unit created 2026-10-31 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS- /EHsc /Gy (unit src/havok/physics/dynamics/constraint/response/hkpsimplecollisionresponse.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -9,7 +10,6 @@
 #include <math.h>
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern float DAT_01016248;
 
 class D9Scalar
 {

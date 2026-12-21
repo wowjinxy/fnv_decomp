@@ -3538,7 +3538,6 @@ extern "C"
 
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 
 struct PlaneScalar
 {

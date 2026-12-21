@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "NiRefObject_inline.h"
 #include "../../../../include/SettingT.h"
@@ -39,7 +40,6 @@ extern OSGlobals* g_osGlobals;
 extern int xiCamMode;
 extern bool xbAnimStarted, xbRumble;
 extern float xfTotalTime, xfShotElapsed;
-extern const float DAT_01016248;
 void BSShaderManager_SetFullScreenMotionBlurVATS(unsigned char);
 #include "../../../../include/PlayerCharacter.h"
 #include "../../../../include/SettingT_GameSettingCollection_.h"

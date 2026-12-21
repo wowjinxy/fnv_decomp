@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 // src/havok/common/internal/convexhull/hkgeometryutility_gs_nogs_rtm_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/common/internal/convexhull/hkgeometryutility.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with) and /MT /O2 /GS- /EHsc /Gy (unit lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton.
 #define FNV_VEC4_SIMD
@@ -762,7 +763,6 @@ struct BoundsVector
     };
 };
 
-extern const float DAT_01016248;
 
 extern float DAT_01011d78;
 

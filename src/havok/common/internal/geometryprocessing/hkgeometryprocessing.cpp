@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_SETSUB4_consthkVector4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_SUB4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_COPY   // this unit defines its own hkVector4 copy form
@@ -1045,7 +1046,6 @@ float hkVector4_ProcessAndReturnValue_00dea980(const hkVector4* apFirst, const h
     return 0.0f;
 }
 
-extern float DAT_01016248;
 extern GeometryQuad DAT_010ec7f0;
 static __forceinline void medianInterpolate(hkVector4& result, const hkVector4& first, const hkVector4& second,
                                             const hkSimdReal& fraction)

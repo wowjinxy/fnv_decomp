@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00ce0000_o2_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/staging/blk_00ce0000_o2.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -1616,7 +1617,6 @@ struct QsTransform
 
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 
 extern const __m128 DAT_010c71c0;
 extern const __m128 DAT_010c71d0;

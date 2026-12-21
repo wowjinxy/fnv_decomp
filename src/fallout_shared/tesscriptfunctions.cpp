@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/BoolSettings.h"
 #include "../../include/ImageSpaceLighting.h"
@@ -14746,7 +14747,6 @@ void ImageSpaceModifierInstance_Stop(ImageSpaceModifierInstanceDOF*);
 ImageSpaceModifierInstanceDOF* ImageSpaceModifierInstanceRB_Trigger(float, float, float, float, float, NiPoint2*, float);
 
 extern ImageSpaceModifierInstanceDOF* g_pRadialBlurInstance;
-extern const float DAT_01016248;
 
 namespace fnv_anon_005bbc50 {
 struct TLSData_5bbc50 {
@@ -24028,7 +24028,7 @@ struct GridScene { void FUN_00458e20(NiNode*,float); };
 extern GridPlayer* DAT_011dea3c; extern GridScene* DAT_011dea10;
 extern GridSetting DAT_011c63cc;
 extern const double DAT_01020758,DAT_01011590,DAT_0101db80,DAT_01017a10;
-extern const float DAT_01016088,DAT_01016248,DAT_0102295c,DAT_01018f5c;
+extern const float DAT_01016088,DAT_0102295c,DAT_01018f5c;
 extern NiPoint3 DAT_011f426c; extern NiColorA DAT_011a9be0; extern GridRotation DAT_011a9448;
 bool Script_ParseParameters(int,int,int,int,int,int,int,int*);
 float SeenData_GetSeenPosSize(); int FloatToInt(float); int TESObjectCELL_GetSeenValue(const NiPoint3*);

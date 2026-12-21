@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 struct PlaneVector;
 #include "../../../../../../../include/hkArray.h"
 // src/havok/physics/utilities/visualdebugger/viewer/collide/hkpconvexradiusbuilder_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/utilities/visualdebugger/viewer/collide/hkpconvexradiusbuilder_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
@@ -269,7 +270,6 @@ extern const float DAT_01017718;
 extern const float DAT_01011d78;
 extern float DAT_010c7160;
 extern float DAT_010c44d0;
-extern const float DAT_01016248;
 extern const double DAT_01023b88;
 extern float DAT_01017d00;
 static __forceinline __m128 dot3(__m128 a, __m128 b)

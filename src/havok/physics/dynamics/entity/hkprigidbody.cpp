@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #include "../../../../../include/hkArray.h"
 // src/havok/physics/dynamics/entity/hkprigidbody.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/dynamics/entity/hkprigidbody.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -100,7 +101,6 @@ const hkTransform& hkpRigidBody::getTransform() const
     return m_motion.m_kMotionState.m_transform;
 }
 
-extern float DAT_01016248;
 
 inline float lowerPair(float left, float right)
 {

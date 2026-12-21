@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 #define FNV64_HKVECTOR4_OWN_SUB4_consthkVector4   // this unit defines its own form
@@ -5478,7 +5479,6 @@ using ::_mm_rsqrt_ss;
 using ::_mm_cmpeq_ss;
 using ::_mm_andnot_ps;
 extern float DAT_01017718;
-extern float DAT_01016248;
 extern float DAT_01011d78;
 
 static __forceinline LocalM128 dotThree(LocalM128 a, LocalM128 b)

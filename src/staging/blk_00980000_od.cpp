@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00980000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -3679,7 +3679,7 @@ struct GroupSetting
     float* Setting_Float_00403e20();
 };
 extern GroupSetting g_011cf870, g_011ce35c, g_011cf24c;
-extern float DAT_01016248, DAT_0108d540;
+extern float DAT_0108d540;
 float CombatTimer_GetTimer();
 float RandomFloat(float afMin, float afMax);
 struct GroupMember

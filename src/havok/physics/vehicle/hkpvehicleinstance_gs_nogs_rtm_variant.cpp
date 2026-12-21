@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // Vehicle wheel update and ground-body preparation, VC9 RTM /O2 /GS- variant.
 #include "../../../../include/hkpVehicleInstance.h"
 #include "../../../../include/hkpVehicleInstanceWheelInfo.h"
@@ -105,7 +106,6 @@ struct __declspec(align(16)) WheelUpdateCdWheel
 
 
 extern float DAT_01017718;
-extern float DAT_01016248;
 extern VUC_Vector4 DAT_010c71e0;
 
 }

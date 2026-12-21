@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_PACKET_BODIES
 #define FNV64_HKVECTOR4_OWN_CONVERSION
 #define FNV64_HKVECTOR4_OWN_SETADD4_consthkVector4_consthkVector4
@@ -308,7 +309,6 @@ int __cdecl hkVector4_UpdateState_00cece50(float* src, float mass, float thickne
 
 
 extern const float DAT_0104da48;
-extern const float DAT_01016248;
 extern const __m128 DAT_010c44d0;
 extern const __m128 DAT_010ec7f0;
 // src: GUESS 0x00cec7f0 (confidence: high)

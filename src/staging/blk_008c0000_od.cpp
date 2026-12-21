@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // Distinct original implementations share reconstructed identifiers.
 // Keep each matched body under its own address-qualified name.
 #define SetTaskFlag SetTaskFlag_fnv_008d6f10
@@ -2806,7 +2807,6 @@ struct EventTarget
     EventProperty* bhkWorldObject_GetShape();
 };
 ResourceInfo* __cdecl FindFirstCollisionObject(int ap3D);
-extern float DAT_01016248;
 struct EventRecord
 {
     int param1;

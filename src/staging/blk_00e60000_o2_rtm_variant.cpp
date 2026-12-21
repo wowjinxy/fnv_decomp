@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_PACKET_BODIES
 #include "../../include/hkArray.h"
 #define FNV64_HKVECTOR4_OWN_SETSUB4_consthkVector4_consthkVector4   // this unit defines its own form
@@ -6793,7 +6794,6 @@ extern "C"
 }
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 struct PlaneVector
 {
     __m128 m_vComponents;
@@ -7588,7 +7588,6 @@ struct Polytope
 };
 extern float DAT_0104da48;
 __declspec(selectany) extern const float DAT_0104da4c = 1.1920928955078125e-7f;
-__declspec(selectany) extern const float DAT_01016248 = 0.5f;
 
 static __forceinline __m128 splat(const float* p)
 {

@@ -744,7 +744,6 @@ namespace fnv_00e67740 {
 
 extern const float DAT_01011d78 = 0.0f;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 static __forceinline void SetHullCross(hkVector4& result, const hkVector4& a, const hkVector4& b)
     {
         LocalM128 a0 = _mm_shuffle_ps(a.quad, a.quad, 0xc9);

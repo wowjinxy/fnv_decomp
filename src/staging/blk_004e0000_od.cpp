@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_004e0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -2556,7 +2556,6 @@ extern TES4e1* DAT_011dea10;
 extern Setting DAT_011c7bbc;
 extern bool DAT_011ff100;
 extern bool DAT_011ad86e;
-extern const float DAT_01016248;
 extern const float DAT_0101e2bc;
 extern FUN_00414430 DAT_011ff3b8;
 extern FUN_00414430 DAT_011ff3c8;

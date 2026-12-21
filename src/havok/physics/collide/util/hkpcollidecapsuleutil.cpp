@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_SETSUB4_consthkVector4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
 
@@ -57,7 +58,6 @@ inline float fabs(float _X)
 
 extern float DAT_01011d78;
 extern const float DAT_01017718;
-extern float DAT_01016248;
 extern float DAT_0104da4c;
 extern const LocalM128 DAT_010c44d0;
 

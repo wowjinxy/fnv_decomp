@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 // src/havok/common/internal/collide/tree/aabbtree/hkaabbtree_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/common/internal/collide/tree/aabbtree/hkaabbtree_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -554,7 +555,7 @@ struct AabbTree16 {
 
     void hkAabbTree_hkAabbTreeData_hkAabbTreeAabb16_unsigned_short_build(const TreeAabb* aabbs, const int* keys, int n, TreeArray<unsigned short>* out) throw();
 };
-extern float DAT_0104da48, DAT_0104e148, DAT_01016248;
+extern float DAT_0104da48, DAT_0104e148;
 extern "C" {
 void _ReadWriteBarrier();
 }

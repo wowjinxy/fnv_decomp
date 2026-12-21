@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../../include/hkArray.h"
 #define FNV64_HKVECTOR4_OWN_ADD4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
 #define FNV64_HKVECTOR4_OWN_ADDMUL4_consthkVector4_consthkVector4   // this unit keeps the out-of-line hkVector4 form
@@ -3967,7 +3968,6 @@ extern "C" void _ReadWriteBarrier(void);
 extern unsigned long DAT_0126835c;
 extern int DAT_01269200;
 extern float DAT_0104f498;
-extern float DAT_01016248;
 extern char DAT_010cd540[];
 extern char DAT_010cd534[];
 extern char DAT_010cd520[];

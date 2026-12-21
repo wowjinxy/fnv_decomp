@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 #include "../../../../include/CombatLocationInfo.h"
 // fallout/ai/combat/combatstate.cpp: CombatState, Host, Holder and shared BSSimpleArray specializations (141 functions)
@@ -192,7 +193,6 @@ extern const float DAT_01017870;
 extern const float DAT_01017718;
 extern const float DAT_010162c0;
 extern const float DAT_01016088;
-extern const float DAT_01016248;
 extern const float DAT_0101e570;
 #include "../../../../include/Projectile.h"
 // Gets or adds the InventoryChanges for this reference and returns the count of the given object in it, or 0 if none.

@@ -197,7 +197,6 @@ int __cdecl FUN_00cabb00(int a, int b, int c, int d);
 extern int DAT_01267e30;
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 extern double DAT_01030f38;
 extern const __m128 DAT_010c44d0;
 struct P2Vtbl

@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 typedef union __declspec(intrin_type) __declspec(align(16)) {
     float m128_f32[4];
 } __m128, LocalM128;
@@ -1625,7 +1626,6 @@ void __stdcall hkpGenericConstraintData_setLinearLimitW(int** currentCommand, in
 }
 
 namespace fnv_00d51170 {
-extern float DAT_01016248;
 
 struct AnglePool
 {

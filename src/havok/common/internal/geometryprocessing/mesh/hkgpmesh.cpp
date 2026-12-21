@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../include/NiMathTolerance.h"
 #include "../../../../../../include/hkArray.h"
 #define FNV64_HKVECTOR4_OWN_MUL4_consthkVector4   // this unit defines its own form
@@ -7405,7 +7406,6 @@ void FUN_00e21dd0_cls::hkgpMesh_LineShape_getBoundingBox(__m128* result) {
 extern "C" __m128 _mm_load_ss(const float* p);
 #endif
 
-extern float DAT_01016248;
 
 struct FUN_00e21e60_pair {
     __m128 m_v00;
@@ -9611,7 +9611,6 @@ struct HostE10 {
 };
 __declspec(selectany) extern const float DAT_010141cc = 0.0001f;
 extern float DAT_01017718;
-extern float DAT_01016248;
 float __cdecl ClampedAcos(float);
 
 // Accumulates face normals into vertex acc20 fields, normalizes each vertex accumulator, and sets flag101 to 1.

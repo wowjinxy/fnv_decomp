@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00d40000_od_o2_gs_nood_nogs_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS- /EHsc /Gy (unit src/staging/blk_00d40000_od.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -8,7 +8,7 @@
 #include "../../include/layout_support.h"
 
 #include <xmmintrin.h>
-extern float DAT_01017718, DAT_01011d78, DAT_01016248;
+extern float DAT_01017718, DAT_01011d78;
 
 struct FloatMatrix3
 {

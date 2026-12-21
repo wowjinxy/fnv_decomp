@@ -1,4 +1,4 @@
-
+#include "../../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/collide/shape/convex/capsule/hkpcapsuleshape.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/collide/shape/convex/capsule/hkpcapsuleshape.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -162,7 +162,6 @@ void __cdecl GetClosestLinePoints(const Point4& aLineAStart, const Point4& aLine
     *pfDistance = result.distance;
 }
 
-extern float DAT_01016248;
 
 // Stores (m_kMax + m_kMin) scaled by the float at DAT_01016248 into pkCenter.
 // @fnv 0x00d22440

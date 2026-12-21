@@ -2023,7 +2023,6 @@ extern "C" __m128 __cdecl _mm_rsqrt_ss(__m128);
 extern "C" __m128 __cdecl _mm_mul_ss(__m128, __m128);
 extern "C" __m128 __cdecl _mm_sub_ss(__m128, __m128);
 extern "C" __m128 __cdecl _mm_andnot_ps(__m128, __m128);
-extern float DAT_01016248;
 extern float DAT_01017718;
 extern float DAT_01011d78;
 

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArrayBase.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
@@ -22884,7 +22885,6 @@ struct FUN_00d53200_class {
 };
 
 extern const float DAT_01011d78;
-extern const float DAT_01016248;
 extern const float DAT_01017718;
 __forceinline void Normalize(LocalM128& v) {
     LocalM128 vector = v;
@@ -25005,7 +25005,6 @@ extern float DAT_01267e3c;
 extern const float DAT_01018238;
 extern const float DAT_01050de4;
 extern const float DAT_01012054;
-extern const float DAT_01016248;
 extern const float DAT_01030ff0;
 
 
@@ -25082,7 +25081,6 @@ extern LocalM128 DAT_010c71c0;
 extern LocalM128 DAT_010cb630;
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 
 void __stdcall hkQuaternionf_setFlippedRotation(const LocalM128* from);
 

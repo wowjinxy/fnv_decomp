@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // bsshader/geometrydecalshader.cpp: GeometryDecalShader, DecalCls, Fx_Self (10 functions)
 
 #include "../../include/BSShaderFactories.h"
@@ -856,7 +857,6 @@ struct Fx_Color
     float r, g, b, a;
 };
 extern Fx_Mgr** DAT_011f91e0;
-extern float DAT_01016248;
 __forceinline float fx_pow10(float x)
 {
     float r = 1.0f;

@@ -33,7 +33,6 @@ struct FUN_00b40800_t
     char GetNextChar();
 };
 extern int DAT_010a58fc;
-extern float DAT_01016248;
 struct FUN_00b40850
 {
     float unk00;

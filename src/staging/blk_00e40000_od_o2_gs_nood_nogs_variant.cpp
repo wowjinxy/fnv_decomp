@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 
@@ -23,7 +24,6 @@ struct RotationVector
 extern const LocalM128 DAT_01017d10;
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 float __cdecl Atan2(float y, float x);
 
 static __forceinline float AbsValue(float r)

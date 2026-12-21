@@ -1,3 +1,4 @@
+#include "../../../../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_ASSIGN   // this unit defines its own hkVector4 assign form
 #define FNV64_HKVECTOR4_OWN_COPY   // this unit defines its own hkVector4 copy form
 // src/havok/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/hkpprimitivedrawer_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/hkpprimitivedrawer_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
@@ -182,7 +183,6 @@ static inline __m128 PlaneDrawDot3(__m128 t)
 
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 extern const __m128 DAT_010c71e0;
 extern const float DAT_01064f60;
 extern const float DAT_0101ff38;

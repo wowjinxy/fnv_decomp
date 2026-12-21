@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // Keep the original intrinsic storage: additional union aliases change MSVC's alias analysis.
 #ifndef _INCLUDED_MM2
 #define _INCLUDED_MM2
@@ -2541,7 +2542,6 @@ extern "C" LocalM128 _mm_setzero_ps(void);
 
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 
 
 

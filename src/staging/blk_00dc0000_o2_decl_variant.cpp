@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00dc0000_o2_decl_variant.cpp - declaration variant unit created 2026-10-27 by decl_variants.py for paused function 0x00dcc820: the skeleton of src/staging/blk_00dc0000_o2.cpp
 // with declarations corrected to what the original code does (unit: static __declspec(noinline) unsigned short FUN_00dcc240(unsi -> static __declspec(noinline) __int64 FUN_00dcc240(unsigned ch). Move the function to its real unit once
 // that unit declares it this way.
@@ -298,7 +298,6 @@ struct FUN_00dd50f0_cls
 // FUN_00dd5150: initialises six float members of the object: five of them to
 // 1.0 and the last one to the global float constant DAT_01016248; returns the
 // object pointer.
-extern float DAT_01016248;
 struct FUN_00dd5150_cls
 {
     float m_f00;

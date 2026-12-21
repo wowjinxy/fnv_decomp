@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // src/speedtree/branchinfo.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/speedtree/branchinfo.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -41,7 +42,6 @@ struct S_00b3f310_Item
 extern float DAT_01017870;
 extern float DAT_01018f5c;
 extern float DAT_01017b78;
-extern float DAT_01016248;
 extern float DAT_0101622c;
 extern float DAT_0101e2bc;
 

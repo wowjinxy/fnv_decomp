@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_MUL4_consthkSimdReal   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_SETADD4_consthkVector4_consthkVector4   // this unit defines its own form
 #define FNV64_HKVECTOR4_OWN_SETMUL4_consthkVector4_consthkVector4   // this unit defines its own form
@@ -826,7 +827,7 @@ struct Collision_hit
     Collision_vector normal;
     float fraction;
 };
-extern const float DAT_01017718, DAT_01016248, DAT_01011d78;
+extern const float DAT_01017718, DAT_01011d78;
 extern const double DAT_01016978;
 extern const float DAT_010d51b0;
 extern const double DAT_010d51a8;

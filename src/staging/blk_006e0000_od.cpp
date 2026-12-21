@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 // Matched operands prove the original import slot named below.
 #define SteamUser fnv_Import_SteamUtils_00fdf49c
@@ -5370,7 +5371,6 @@ void F08::PathSmoother_BuildShrunkEdgeLeftRightArrays()
     unk54.FUN_006f2270()->copy = unk54.FUN_006f2270()->original;
 }
 
-extern const float DAT_01016248;
 
 struct Elem_6f03a0
 {
@@ -5418,7 +5418,6 @@ namespace fnv_006f1d30 {
 namespace fnv_006f1d30 {
 
 float __cdecl BSMIN(float a, float b);
-extern float DAT_01016248;
 
 // pdb: class PathSmoother, size 0xb8 (here 0x68), 15 members
 struct PathSmoother

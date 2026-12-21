@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../../include/hkMemoryRouter.h"
 #include "../../../../../../../include/hkAabb.h"
 #include "../../../../../../../include/Vec4.h"
@@ -863,7 +864,7 @@ void AabbTree16::hkAabbTree_hkAabbTreeData_hkAabbTreeAabb16_unsigned_short_build
     hkAabbTree_hkAabbTreeData_hkAabbTreeAabb16_unsigned_short_checkConsistency(m_kNodeCollection, 0);
 }
 
-extern float DAT_0104da48, DAT_0104e148, DAT_01016248;
+extern float DAT_0104da48, DAT_0104e148;
 extern "C" {
 void _ReadWriteBarrier();
 }

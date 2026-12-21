@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 // src/havok/common/internal/convexhull/hkgeometryutility_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/common/internal/convexhull/hkgeometryutility.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -723,7 +724,6 @@ extern const double DAT_010d1020;
 
 extern const float DAT_01017718;
 
-extern const float DAT_01016248;
 
 extern float DAT_01013ea4;
 
@@ -1250,7 +1250,6 @@ struct BoundsVector
     };
 };
 
-extern const float DAT_01016248;
 
 extern float DAT_01011d78;
 

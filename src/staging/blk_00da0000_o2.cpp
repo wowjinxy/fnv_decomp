@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 extern "C" void* const DAT_010d460c[];
 
 #define FNV64_HKVECTOR4_PACKET_BODIES
@@ -3048,7 +3049,6 @@ extern "C"
 
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 extern __m128 DAT_010c44d0;
 
 // Keep the original inline SIMD operations and intrinsic type on shared hkVector4 storage.

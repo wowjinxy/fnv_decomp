@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/speedtree/frondengine_ob1_variant.cpp - flag-variant unit created 2026-10-25 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHsc /Gy /Ob1 (unit src/speedtree/frondengine.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -317,7 +317,6 @@ extern double FUN_00ec9f30(double);
 extern double FUN_00eca060(double);
 extern const float DAT_010a54e8;
 extern const float DAT_010a54ec;
-extern const float DAT_01016248;
 
 struct FrondMatrix
 {

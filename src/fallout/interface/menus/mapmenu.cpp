@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // Distinct original implementations share reconstructed identifiers.
 // Keep each matched body under its own address-qualified name.
 #define GetReputationName GetReputationName_fnv_00616710
@@ -4419,7 +4420,7 @@ struct Reference
 extern Reference* DAT_011dea3c;
 
 extern int DAT_011da350, DAT_011da34c;
-extern const float DAT_01016248, DAT_01023cd8, DAT_0101e704;
+extern const float DAT_01023cd8, DAT_0101e704;
 extern const double DAT_010290d0, DAT_01011590;
 
 }

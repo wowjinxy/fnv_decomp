@@ -1,3 +1,4 @@
+#include "../../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../../include/hkArrayBase.h"
 // src/havok/physics/utilities/visualdebugger/viewer/collide/hkpcontactpointviewer_rtmfull_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/utilities/visualdebugger/viewer/collide/hkpcontactpointviewer.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with) and /MT /O2 /GS /EHsc /Gy (unit lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton.
@@ -567,7 +568,6 @@ extern const float DAT_01011d78;
 
 extern const float DAT_01017718;
 
-extern const float DAT_01016248;
 
 extern const float DAT_01019de0;
 

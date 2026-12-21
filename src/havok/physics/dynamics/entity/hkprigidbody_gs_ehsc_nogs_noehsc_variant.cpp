@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 // Shared Havok layouts. Only construction declarations absent from the shared
 // headers remain local.
 #include "../../../../../include/hkAabb.h"
@@ -20,7 +21,6 @@
 // These value types are initialized by the surrounding SIMD code.
 inline hkAabb::hkAabb() {}
 
-extern float DAT_01016248;
 inline float lowerPair(float left, float right)
 {
     return left < right ? left : right;

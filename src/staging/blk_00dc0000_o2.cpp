@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // staging/blk_00dc0000_o2.cpp: SpawnedObject, ArrayHost, Lock_dd9, hkOwnerDCB1 and more (96 functions)
 
 #include <windows.h>
@@ -925,7 +926,6 @@ FUN_00dd50f0_cls* FUN_00dd50f0_cls::hkpMoppSplitter_hkpMoppSplitParams_hkpMoppSp
 // FUN_00dd5150: initialises six float members of the object: five of them to
 // 1.0 and the last one to the global float constant DAT_01016248; returns the
 // object pointer.
-extern float DAT_01016248;
 
 struct FUN_00dd5150_cls
 {

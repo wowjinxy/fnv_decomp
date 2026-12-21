@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00d20000_o2_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/staging/blk_00d20000_o2.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -855,7 +856,6 @@ struct D3FE70Info {
 D3FE10Entry* __cdecl Runtime_ResetEntryAgents_Thunk(D3FE10Header* pkHeader, D3FE10Entry* pkEntry, D3FE10Manager* pkManager, D3FE70Info kInfo);
 #include <xmmintrin.h>
 extern float DAT_01011d78;
-extern float DAT_01016248;
 extern float DAT_01017718;
 struct D212D0Seg {
     __m128 a;

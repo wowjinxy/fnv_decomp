@@ -2205,7 +2205,6 @@ struct F08
     unsigned int UpdateNodeDirection(unsigned int, float, bool);
     void PathSmoother_BuildShrunkEdgeLeftRightArrays();
 };
-extern const float DAT_01016248;
 struct Pt_6f03a0
 {
     float x, y, z;

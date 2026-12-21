@@ -755,7 +755,6 @@ struct SpawnedSourceOwner
 extern "C" unsigned long __readfsdword(unsigned long);
 
 extern float DAT_01268170;
-extern float DAT_01016248;
 extern float DAT_01012054;
 extern int DAT_01267b80;
 extern int DAT_01267b84;

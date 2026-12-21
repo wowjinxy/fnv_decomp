@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 // src/staging/blk_00e20000_od_o2_nood_variant_gs_nogs_rtm_variant.cpp - variant unit created 2026-11-01 by rtm_route.py: community reworks of src/staging/blk_00e20000_od_o2_nood_variant.cpp that match byte for byte only
@@ -49,7 +50,6 @@ struct Face {
 };
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 static __forceinline LocalM128 dot3(LocalM128 a, LocalM128 b) {
     LocalM128 v = _mm_mul_ps(a,b);
     return _mm_add_ss(_mm_shuffle_ps(v,v,0xaa), _mm_add_ss(_mm_shuffle_ps(v,v,0x55),v));
@@ -375,7 +375,6 @@ extern "C" {
 
 extern "C" double __cdecl sqrt(double) throw();
 
-using ::DAT_01016248;
 extern float DAT_0104da48;
 extern const float DAT_0104da4c;
 extern float DAT_0102295c;

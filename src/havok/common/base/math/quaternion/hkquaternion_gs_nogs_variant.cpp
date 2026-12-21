@@ -29,7 +29,6 @@ extern const double DAT_01016978;
 extern const float DAT_0102b3c8;
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 
 float __cdecl ClampedAcos(float val);
 

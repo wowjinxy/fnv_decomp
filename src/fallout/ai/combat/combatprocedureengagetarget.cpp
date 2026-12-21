@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/Actor.h"
 #include "../../../../include/BGSLoadFormBuffer.h"
 #include "../../../../include/BGSSaveFormBuffer.h"
@@ -769,7 +770,6 @@ struct CombatOwner
     void* GetGroup();
 };
 
-extern float DAT_01016248;
 extern float DAT_0101e2bc;
 extern double DAT_01011588;
 extern double DAT_01091138;

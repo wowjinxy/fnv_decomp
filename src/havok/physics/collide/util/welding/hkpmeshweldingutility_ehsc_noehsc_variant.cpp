@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../include/hkArray.h"
 // src/havok/physics/collide/util/welding/hkpmeshweldingutility_ehsc_noehsc_variant.cpp - flag-variant unit created 2026-10-31 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /O2 /GS /EHs-c- /Gy (unit src/havok/physics/collide/util/welding/hkpmeshweldingutility.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
@@ -388,7 +389,6 @@ __declspec(align(16)) struct FUN_00ddea00_cls
 int __cdecl Hkpmeshweldingutility_MergeTriangleVectors(const LocalM128* a, const LocalM128* b, int index, LocalM128* out, int* result);
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 struct ScalarNormal
 {
     LocalM128 q;

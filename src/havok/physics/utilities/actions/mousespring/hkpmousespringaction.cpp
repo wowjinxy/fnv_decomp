@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/utilities/actions/mousespring/hkpmousespringaction.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/utilities/actions/mousespring/hkpmousespringaction.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -593,7 +593,7 @@ struct FUN_00cbb4e0
     hkArrayBase<char> m_kAppliedCallbacks;
     FUN_00cbb4e0(int rb);
 };
-extern float DAT_01016248, DAT_01017870, DAT_0101ffc0;
+extern float DAT_01017870, DAT_0101ffc0;
 // Initializes the hkpMouseSpringAction fields with default spring constants, zeroed vectors, and the action name.
 // @fnv 0x00cbb4e0
 // pdb: hkpMouseSpringAction::hkpMouseSpringAction | hkpMouseSpringAction.obj | retail, object-file gap fill, high

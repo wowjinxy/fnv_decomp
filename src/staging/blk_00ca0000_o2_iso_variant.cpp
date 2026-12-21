@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 extern int DAT_0102016c;
 extern int DAT_010c8914;
 
@@ -6057,7 +6058,6 @@ union __declspec(intrin_type) __declspec(align(16)) __m128
 };
 #endif
 extern const __m128 DAT_01267e30;
-extern float DAT_01016248;
 extern float DAT_0101e2bc;
 extern __declspec(thread) int DAT_012722b4;
 struct S00cb87e0_Node

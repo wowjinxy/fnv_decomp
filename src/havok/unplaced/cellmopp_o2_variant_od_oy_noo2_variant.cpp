@@ -914,7 +914,6 @@ struct S00cb0820_Outer
 };
 extern char DAT_010c853c;
 extern double DAT_01012070;
-extern float DAT_01016248;
 struct S00cb0820_Shape : S00cb0820_Ref
 {
     int unk08;

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/CTreeEngine.h"
 
 // src/speedtree/treeengine.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/speedtree/treeengine.cpp).
@@ -232,7 +233,6 @@ struct FUN_00b3d720_Class
 
 extern float DAT_01030ff0;
 extern float DAT_0101df44;
-extern float DAT_01016248;
 extern float DAT_010a587c;
 extern float DAT_01017b78;
 
@@ -291,7 +291,6 @@ FUN_00b3d720_Class* __thiscall FUN_00b3d720_Class::SIdvLeafTexture_SIdvLeafTextu
 
 extern int DAT_010a5670;
 extern const float DAT_01012054;
-extern float DAT_01016248;
 extern const float DAT_01017870;
 extern float DAT_010181bc;
 extern const float runtimeFloatSettingDefault1000;

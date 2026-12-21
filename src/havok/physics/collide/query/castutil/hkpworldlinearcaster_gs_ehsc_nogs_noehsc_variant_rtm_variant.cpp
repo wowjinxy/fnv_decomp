@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/collide/query/castutil/hkpworldlinearcaster_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/collide/query/castutil/hkpworldlinearcaster_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -60,7 +61,6 @@ struct FUN_00cfae50_cls
 #include <xmmintrin.h>
 
 extern __m128 DAT_010ec7f0;
-extern float DAT_01016248;
 
 struct __declspec(align(16)) S_00cfaed0_V4
 {

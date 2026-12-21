@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 extern "C" void* const DAT_010c477c[];
 extern int DAT_0102016c;
 extern int DAT_010c8914;
@@ -12567,7 +12568,6 @@ StringStorageCB* StringStorageCB::hkStringPtr_ctor(const char* s, int len)
 }  // namespace fnv_00cb0ba0
 
 extern const LocalM128 DAT_01267e30;
-extern float DAT_01016248;
 extern float DAT_0101e2bc;
 extern __declspec(thread) int DAT_012722b4;
 

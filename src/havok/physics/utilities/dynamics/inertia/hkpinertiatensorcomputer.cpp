@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../include/hkArrayBase.h"
 #define FNV64_HKVECTOR4_PACKET_BODIES
 #define FNV64_HKVECTOR4_OWN_CONVERSION
@@ -1887,7 +1888,6 @@ void VertexComponentData::InternalInertiaTensorComputer_compProjectionIntegrals(
 
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 struct Inertia
 {
     hkVector4 row0, row1, row2;
@@ -2276,7 +2276,6 @@ __declspec(noinline) void Receiver::SetScalarAndRescaleVector(float value)
 
 
 extern const float DAT_0104da48;
-extern const float DAT_01016248;
 extern const LocalM128 DAT_010c44d0;
 extern const LocalM128 DAT_010ec7f0;
 

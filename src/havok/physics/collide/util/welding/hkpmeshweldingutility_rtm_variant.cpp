@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_DEFAULT
 #define FNV64_HKVECTOR4_OWN_ASSIGN
 #include "../../../../../../include/hkArray.h"
@@ -402,7 +403,6 @@ extern "C"
 }
 extern const float DAT_01011d78;
 extern const float DAT_01017718;
-extern const float DAT_01016248;
 struct ScalarNormal
 {
     LocalM128 q;

@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/vehicle/driverinput/default/hkpvehicledefaultanalogdriverinput.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/physics/vehicle/driverinput/default/hkpvehicledefaultanalogdriverinput.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -347,7 +347,6 @@ extern "C"
 }
 
 __declspec(selectany) extern const float DAT_01011d78 = 0.0f;
-__declspec(selectany) extern const float DAT_01016248 = 0.5f;
 extern const float DAT_01017718 = 3.0f;
 __declspec(selectany) extern const float DAT_0104da4c = 1.1920928955078125e-07f;
 extern const float DAT_010ebf10 = 1.38888896f;

@@ -938,7 +938,6 @@ struct LiquidVec
     }
 };
 
-extern const float DAT_01016248;
 
 struct LiquidVecOf : LiquidVec
 {

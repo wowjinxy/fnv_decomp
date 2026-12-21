@@ -2357,7 +2357,6 @@ NiAVObject* __cdecl FloatingText_FloatingText(const char* text,float x,float y,f
 #include <math.h>
 
 extern NiBound DAT_011f4288;
-extern float DAT_01016248;
 extern "C" int DAT_011a9be0;
 
 

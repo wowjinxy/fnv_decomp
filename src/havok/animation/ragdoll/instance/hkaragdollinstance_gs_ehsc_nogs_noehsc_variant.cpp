@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_SETADD4_consthkVector4_consthkVector4   // this unit defines its own form
 
 // src/havok/animation/ragdoll/instance/hkaragdollinstance_gs_ehsc_nogs_noehsc_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
@@ -32,7 +33,6 @@ ArrayRouter* __cdecl hkMemoryRouter_getInstance();
 #include <xmmintrin.h>
 // FUN_00ce0d30 - build orthonormal basis from 3 indexed points, convert to quaternion via FUN_00cb26e0
 
-extern float DAT_01016248;  // 0.5f
 extern float DAT_01011d78;  // 0.0f
 extern float DAT_01017718;  // 3.0f
 

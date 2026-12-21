@@ -11881,7 +11881,6 @@ struct BoxColor
     float r, g, b, a;
 };
 extern unsigned short DAT_010c2c38[36];
-extern const float DAT_01016248;
 extern const float DAT_0102295c;
 __forceinline void buildBox(NiPoint3* boxCorners, const NiPoint3& size, const BoxColor* color, BoxColor*& colors,
                             unsigned short*& indices, NiPoint3*& vertices, int& i, unsigned int& j,

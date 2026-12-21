@@ -1758,7 +1758,6 @@ struct EventTarget
     EventProperty* bhkWorldObject_GetShape();
 };
 ResourceInfo* __cdecl FindFirstCollisionObject(int ap3D);
-extern float DAT_01016248;
 struct EventRecord
 {
     int param1;

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // staging/blk_00e20000_od_o2_nood_variant.cpp: Face, Hull (8 functions)
 #include <windows.h>
 #include "../../include/hkMonitorStream.h"
@@ -49,7 +50,6 @@ struct Face {
 };
 extern float DAT_01011d78;
 extern float DAT_01017718;
-extern float DAT_01016248;
 static __forceinline LocalM128 dot3(LocalM128 a, LocalM128 b) {
     LocalM128 v = _mm_mul_ps(a,b);
     return _mm_add_ss(_mm_shuffle_ps(v,v,0xaa), _mm_add_ss(_mm_shuffle_ps(v,v,0x55),v));

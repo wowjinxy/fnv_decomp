@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../../include/BoolSettings.h"
 #include "../../../../include/InterfaceManager.h"
@@ -3676,7 +3677,7 @@ extern float DAT_011d979c;
 extern const char DAT_01073474[];
 extern RefX* DAT_011f21cc;
 extern const double DAT_0101db88, DAT_01073480, DAT_0101e568, DAT_01017b70, DAT_010357e8;
-extern const float DAT_010162c0, DAT_01016248, DAT_01021f44;
+extern const float DAT_010162c0, DAT_01021f44;
 struct HUDUpdate : HUDMainMenu
 {
     void HUDMainMenu_DoIdle();
@@ -5971,7 +5972,6 @@ struct BreathPlayer
 extern BreathPlayer* breathPlayer;
 float __cdecl MaxBreath(int);
 extern float DAT_011d979c;
-extern const float DAT_01016248;
 struct BreathUpdate
 {
     float time;

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00d20000_od_o2_nood_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/staging/blk_00d20000_od_o2_nood_variant.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -197,7 +198,6 @@ extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 extern "C" void _ReadWriteBarrier(void);
 extern "C" unsigned __int64 __rdtsc(void);
 extern unsigned long DAT_0126835c;
-extern float DAT_01016248;
 extern MoppSimd::LocalM128 DAT_010ec7f0;
 extern char DAT_010ce8e8[];
 extern char DAT_010c41f8[];

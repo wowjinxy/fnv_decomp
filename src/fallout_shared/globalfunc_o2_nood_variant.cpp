@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/fallout_shared/globalfunc_o2_nood_variant.cpp - flag-variant unit created 2026-10-24 by flag_moves.py: the bytes and the matched neighbours of these functions
 // say /MT /O2 /GS /EHsc /Gy /GF (unit src/fallout_shared/globalfunc.cpp lists /MT /Od /Oy- /GS /EHsc /Gy /GF). Declarations copied from that unit's skeleton; move the functions to their real
 // unit once identified.
@@ -55,7 +55,6 @@ struct MemoryContextScope
 };
 char* __cdecl NiViewerStrings_NiGetViewerString_Title(const char*);
 char* __cdecl NiGetViewerString_00a7d550(const char*, float);
-extern const float DAT_01016248;
 extern const float DAT_01017870;
 extern const float DAT_0101b2d0;
 extern const float str_0101ffc0;

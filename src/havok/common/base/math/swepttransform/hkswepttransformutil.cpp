@@ -1,3 +1,4 @@
+#include "../../../../../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_SETADD4_consthkVector4_consthkVector4   // this unit defines its own form
 
 // src/havok/common/base/math/swepttransform/hkswepttransformutil.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/projects/fallout/code/havok/source/common/base/math/swepttransform/hkswepttransformutil.cpp).
@@ -634,7 +635,6 @@ extern double DAT_010924a8;
 extern double DAT_0101de30;
 extern double DAT_01011588;
 extern double DAT_01016ff0;
-extern float DAT_01016248;
 extern float DAT_01011d78;
 extern float DAT_01017718;
 extern __declspec(align(16)) float DAT_010ec7f0[4];

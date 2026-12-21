@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 #include "../../include/MainFrame.h"
 // Distinct original implementations share reconstructed identifiers.
@@ -6202,7 +6203,6 @@ unsigned char InterfaceManager_GetContainerMenuQueued();
 bool Interface_IsPipboyClosed();
 bool IsStartMenuFlag1Set();
 extern float DAT_011e0bac;
-extern const float DAT_01016248;
 extern MSetting DAT_011ce3a8, DAT_011cedb8, DAT_011d03a0;
 extern "C" float BSMAX_00404010(float, float);
 extern "C" unsigned int Cmd_GetSessionTime_Execute();

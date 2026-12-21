@@ -1093,7 +1093,6 @@ class C04990Geometry
 
     bool IsAlphaVisible();
 };
-extern float DAT_01016248;
 extern void* DAT_010bcaac;
 struct FUN_00ba4080_class
 {

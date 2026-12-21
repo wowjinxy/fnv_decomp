@@ -45,7 +45,6 @@ struct S_00b3f310_Item
 extern float DAT_01017870;
 extern float DAT_01018f5c;
 extern float DAT_01017b78;
-extern float DAT_01016248;
 extern float DAT_0101622c;
 extern float DAT_0101e2bc;
 struct FUN_00b3f310

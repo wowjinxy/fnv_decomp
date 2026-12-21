@@ -3635,7 +3635,6 @@ struct FUN_00e21dd0_cls
     LocalM128 unk20;
     void hkgpMesh_LineShape_getBoundingBox(LocalM128* result);
 };
-extern float DAT_01016248;
 struct FUN_00e21e60_pair
 {
     LocalM128 m_v00;

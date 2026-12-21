@@ -74,7 +74,6 @@ struct FUN_00b3d720_Class
 };
 extern float DAT_01030ff0;
 extern float DAT_0101df44;
-extern float DAT_01016248;
 extern float DAT_010a587c;
 extern float DAT_01017b78;
 

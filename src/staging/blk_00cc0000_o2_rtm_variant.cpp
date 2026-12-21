@@ -16704,7 +16704,6 @@ struct FUN_00d53200_class
     void hkRagdollConstraintCinfo_LoadBinary(LocalStream&);
 };
 extern const float DAT_01011d78;
-extern const float DAT_01016248;
 extern const float DAT_01017718;
 __forceinline void Normalize(__m128& v)
 {
@@ -17883,7 +17882,6 @@ extern float DAT_01267e3c;
 extern const float DAT_01018238;
 extern const float DAT_01050de4;
 extern const float DAT_01012054;
-extern const float DAT_01016248;
 extern const float DAT_01030ff0;
 struct S00cd8920_Vec
 {

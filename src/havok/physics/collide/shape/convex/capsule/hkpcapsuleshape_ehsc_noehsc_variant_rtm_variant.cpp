@@ -91,7 +91,6 @@ extern "C" LocalM128 _mm_mul_ps(LocalM128, LocalM128);
 extern "C" LocalM128 _mm_shuffle_ps(LocalM128, LocalM128, int);
 extern "C" LocalM128 _mm_load_ss(const float*);
 extern "C" void _mm_store_ps(float*, LocalM128);
-extern float DAT_01016248;
 class Aabb_d22440 {
 public:
     int unk00;

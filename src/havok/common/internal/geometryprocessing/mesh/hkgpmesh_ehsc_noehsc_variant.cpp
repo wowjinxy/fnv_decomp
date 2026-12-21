@@ -3439,7 +3439,6 @@ struct FUN_00e21dd0_cls
     __m128 unk20;
     void hkgpMesh_LineShape_getBoundingBox(__m128* result);
 };
-extern float DAT_01016248;
 struct FUN_00e21e60_pair
 {
     __m128 m_v00;

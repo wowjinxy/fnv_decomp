@@ -30,7 +30,6 @@ __forceinline hkThreadMemory* getThreadMemory() throw()
 }
 void __cdecl FUN_00c90940(void* mem, void* array, int sizeElem) throw();
 void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem) throw();
-extern const float DAT_01016248;
 extern const float DAT_01017718;
 extern const float DAT_01011d78;
 extern const __m128 DAT_010c71a0;

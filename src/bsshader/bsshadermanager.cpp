@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiProperty.h"
 #include "../../include/NiPoint3Unitize.h"
 #include "NiShaderRTTI.h"
@@ -3219,7 +3220,7 @@ inline void NiFixedString::operator delete(void* data)
     _g_memoryManager.Deallocate(data);
 }
 extern NiColorA DAT_011fa090;
-extern const float DAT_01016248;
+extern const float DAT_01016248 = 0.5f;
 struct GlobalShaderInit
 {
     void MTRenderingSystem_CreateThreads();

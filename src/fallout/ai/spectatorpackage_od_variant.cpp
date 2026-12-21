@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout/ai/spectatorpackage_od_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/fallout/ai/spectatorpackage.cpp functions whose prologue its flags cannot
 // produce (ebp frame in an /O2 unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
 
@@ -1494,7 +1494,6 @@ struct ThreatList
     Threat* BSSimpleArray_SpectatorThreatInfo_1024_GetAt(int);
 };
 extern const NiPoint3 DAT_011f426c;
-extern const float DAT_01016248;
 float BSMAX_00404010(float, float);
 float BSMIN(float, float);
 float FUN_004019d0(float);

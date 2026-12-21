@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiSceneTypes.h"
 #include "NiParticleTypes.h"
 #include "../../include/NiMathTolerance.h"
@@ -16757,7 +16758,6 @@ __forceinline void* operator new[](unsigned int size)
 
 extern float DAT_010c2c34;
 extern double DAT_01011590;
-extern const float DAT_01016248;
 extern const float DAT_01012054;
 extern char DAT_010c2c80[];
 
@@ -17592,7 +17592,6 @@ struct BoxColor
     float r, g, b, a;
 };
 extern unsigned short DAT_010c2c38[36];
-extern const float DAT_01016248;
 extern const float DAT_0102295c;
 
 // Inlined under /Ob1. Its locals are reserved after the caller's new-expression
@@ -18569,7 +18568,6 @@ struct Color4
 
 extern float DAT_010c2c34;
 extern double DAT_01011590;
-extern const float DAT_01016248;
 extern const float DAT_01012054;
 extern char DAT_010c2c80[];
 

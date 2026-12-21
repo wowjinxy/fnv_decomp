@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/ImageSpacePassState.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSProjectedShadows.h"
@@ -2152,7 +2153,6 @@ bool C04990Geometry::IsAlphaVisible()
     return false;
 }
 
-extern float DAT_01016248;
 extern void* DAT_010bcaac;
 
 struct FUN_00ba4080_class

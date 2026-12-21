@@ -1186,7 +1186,7 @@ struct TypeInfo
 
 extern TypeInfo DAT_0126818c, DAT_01268158, DAT_012681f0, DAT_01267e64;
 
-extern const float DAT_01050de4, DAT_0101e2bc, DAT_01016248, DAT_01017718, DAT_01011d78;
+extern const float DAT_01050de4, DAT_0101e2bc, DAT_01017718, DAT_01011d78;
 
 struct Backend
 {

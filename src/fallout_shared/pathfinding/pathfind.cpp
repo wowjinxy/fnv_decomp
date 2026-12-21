@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/pathfinding/pathfind.cpp: Pathing, ActorDeletionQueue_pathfind_decls, PathBuilder, ArrHelper and more (87 functions)
 
 #define FNV64_NIPOINTER_INLINE_BODIES
@@ -2905,7 +2906,6 @@ struct ResultPath
     ~ResultPath();
 };
 extern const NiPoint3 DAT_011f426c;
-extern const float DAT_01016248;
 extern const double DAT_01012060;
 extern unsigned short __cdecl NavMeshTriangle_GetCoverLevel(float afHeight, int abRoundDown, int abRoundClosest);
 extern double __cdecl FUN_00408840(float value);

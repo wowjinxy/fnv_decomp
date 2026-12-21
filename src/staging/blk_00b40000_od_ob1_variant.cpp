@@ -49,7 +49,6 @@ struct FUN_00b40070_Class
     FUN_00b40070_Class* __thiscall UpdateState_00b40070(NiPoint3* position, unsigned char value18, unsigned char value10,
                                                 float value, int result);
 };
-extern float DAT_01016248;
 struct FUN_00b40850
 {
     float unk00;

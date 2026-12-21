@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/Setting.h"
 // 0x00408d60 returns the setting value at +4 (or a fallback byte for null this).
@@ -6577,7 +6578,6 @@ struct BlendMain
 extern BlendMain* DAT_011dea10;
 extern BlendActor* DAT_011dea3c;
 extern const double DAT_0101db88, DAT_01011588, DAT_01016408;
-extern const float DAT_01016248;
 extern const char DAT_0101dc58[], DAT_0101dbe8[], DAT_0101db90[];
 struct BlendGroupInfo
 {

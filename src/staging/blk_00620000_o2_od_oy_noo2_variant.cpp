@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include <xmmintrin.h>
 typedef ::__m128 LocalM128;
 
@@ -3577,7 +3578,6 @@ using ::_mm_mul_ss;
 using ::_mm_sub_ss;
 using ::_mm_andnot_ps;
 
-extern float DAT_01016248;
 extern float DAT_01017718;
 extern float DAT_01011d78;
 
