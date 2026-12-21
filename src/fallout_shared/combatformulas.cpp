@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/combatformulas.cpp: CombatDamageCalculator, NiCamera (52 functions)
 
 #include "../../include/BSStringT.h"
@@ -612,7 +613,6 @@ float CombatFormulas_CalcCreatureDamage(int a, int b)
 }
 
 float NiSqrt_004579e0(float a);
-extern double _gModifierZero;
 
 // Returns 0 when 1-b is negative, otherwise returns FUN_004579e0(1-b) multiplied by a.
 // @fnv 0x00647960
@@ -863,7 +863,6 @@ struct AnimGroupTiming : TESAnimGroup
 };
 extern PlayerCharacter* g_thePlayer;
 extern int DAT_0118a838[];
-extern double gModifierZero;
 int __cdecl GetType(unsigned short);
 bool __fastcall TESObjectWEAP_IsThrownWeapon(TESObjectWEAP*);
 
@@ -919,7 +918,7 @@ float Actor_GetAttackSpeedMult(TESObjectREFR* apActorRef, TESObjectWEAP* apWeapo
             fweapSPS = 1.0f / static_cast<AnimGroupTiming*>(panimGroup)->GetActionTime(3);
         }
     }
-    if (abUseReload && fweapReloadTime > gModifierZero && fweapSPS > gModifierZero)
+    if (abUseReload && fweapReloadTime > DAT_01012060 && fweapSPS > DAT_01012060)
     {
         int inumRounds = TESObjectWEAP_IsThrownWeapon(apWeapon) ? 1 : apWeapon->GetClipRounds(bClipSize);
         float freloadRounds = fweapReloadTime / inumRounds;
@@ -1471,7 +1470,6 @@ void __cdecl RollChanceOutcome(void* unused, ChanceModifier* modifier, int baseC
     }
 }
 
-extern const double g_d644810Zero;
 
 unsigned int __cdecl C644810Random();
 
@@ -1493,7 +1491,7 @@ bool __cdecl CheckChanceSuccess(C644810Actor* pkActor, float fDifficulty, bool b
         return false;
 
     float fChancePercent = pkActor->GetBaseChance();
-    if (fChancePercent == g_d644810Zero)
+    if (fChancePercent == DAT_01012060)
         return false;
     else if (fChancePercent >= 100.0)
         return true;
@@ -1784,7 +1782,6 @@ float __cdecl CombatFormulas_ChooseDodge(void* apCombatStyle, int aiWalkSpeed, f
 extern Setting DAT_011cf044;
 extern Setting DAT_011cec88;
 extern Setting DAT_011cfdf0;
-extern const double DAT_01012060;
 
 // Combines setting values using a1 and a2, then sets the result to zero if it is below a global threshold.
 // @fnv 0x00646660

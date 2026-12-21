@@ -720,7 +720,6 @@ struct MagicprojectileInterfaceView
 };
 extern MagicprojectileInterfaceView* DAT_011d8804;
 
-extern const double DAT_01012060;
 extern const double DAT_010290d0;
 
 // Computes clamped delta time from the global clock, accumulates it into unk90, and calls Update when the interface check passes.

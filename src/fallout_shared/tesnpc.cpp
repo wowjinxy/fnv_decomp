@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/SettingT.h"
 // fallout_shared/tesnpc.cpp: TESNPC, ActorValue, TESActorBaseData, FR2MatrixVTCData and more (114 functions)
@@ -3236,7 +3237,6 @@ int NPCDerivedValueQueries::ComputeDerivedValue(bool bUseBase)
     return iResult;
 }
 
-extern const double DAT_01012060;
 struct WeightAccessor
 {
     float GetArrValue();

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/combat/grenadeprojectile.cpp: GrenadeProjectile, ImpactProjectile (11 functions)
 
 #include "../../../../include/NiColor.h"
@@ -41,7 +42,6 @@ bool GrenadeProjectile::TurnOff(int apActionActor, bool abSilent)
     return r;
 }
 
-extern double _gModifierZero;
 // @fnv 0x009b4c70
 // src: COMMUNITY 0x009b4c70
 // pdb: GrenadeProjectile::ReportHavokDeactivation | GrenadeProjectile.obj | retail, upstream name already matches, high
@@ -49,7 +49,7 @@ void GrenadeProjectile::ReportHavokDeactivation()
 {
     if (GetProjectileBase()->GetHasExplosionDetonates() ||
         (GetProjectileBase()->GetHasExplosionAltTrigger() &&
-         GetProjectileBase()->GetExplosionProximity() > _gModifierZero))
+         GetProjectileBase()->GetExplosionProximity() > DAT_01012060))
     {
         Creature::SetNodeFlagsRecursive(reinterpret_cast<NiAVObject*>(GetNiNode()), 5, true, false, true);
     }
@@ -903,7 +903,6 @@ extern Ref* DAT_011f21ec;
 
 extern float DAT_0102918c;
 
-extern double DAT_01012060;
 
 struct TargetSettings
 {

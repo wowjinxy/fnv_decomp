@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/loadingmenu.cpp: LoadingMenu, BSAudio, LoadingMenu, LoadingMenu and more (71 functions)
 
 #include "../../../../include/MEDIATYPE.h"
@@ -1086,7 +1087,6 @@ struct FUN_00575d10_shell
 };
 extern const double DAT_010704f0;
 extern const double DAT_010704e8;
-extern const double gModifierZero;
 extern const float DAT_01073f20;
 extern int DAT_011a9bd0;
 using ::DAT_011a0295;
@@ -1140,7 +1140,7 @@ void LoadingMenu::_Create(TESForm* apLocation)
 
     *(TESForm**)((char*)this + 0x1e8) = apLocation;
 
-    if (DAT_011a0294 || fnv_007890e0::DAT_011c3f3c->GetValue() != fnv_007890e0::gModifierZero)
+    if (DAT_011a0294 || fnv_007890e0::DAT_011c3f3c->GetValue() != ::DAT_01012060)
     {
         this->HideAllBut(0, false);
     }
@@ -1402,7 +1402,6 @@ extern bool DAT_011da0c9;
 extern double DAT_01073fb8;
 extern double DAT_0101db88;
 extern const double runtimeInitializationDouble5;
-extern double _gModifierZero;
 extern TES* g_TES;
 extern SettingT_GameSettingCollection_ g_011de740;
 extern SettingT_GameSettingCollection_ g_011da0f0;
@@ -1556,7 +1555,7 @@ void LoadingMenu::Update_00789820()
         Tile3D* p3dtile = (Tile3D*)this->m_pTiles[0];
         if (p3dtile->Tile3D_IsPlaying())
         {
-            if (!DAT_011a0294 && DAT_011c3f3c->GetValue() == _gModifierZero && !StartMenu_MainMenuIsActive() &&
+            if (!DAT_011a0294 && DAT_011c3f3c->GetValue() == DAT_01012060 && !StartMenu_MainMenuIsActive() &&
                 (!this->GetFloat(3) ||
                  ((Tile*)this->m_pTiles[34])->ContainsTrait(0xfa3)))
                 this->UpdateLoadingScreenText(0);

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/pathfinding/pathingsolution.cpp: pathing solutions and spline helpers (34 functions)
 
 #include <cstddef>
@@ -753,7 +754,6 @@ float PathingSolution::GetSplineLengthAtParameter(float afParameter)
 
 namespace fnv_006e8680 {
 void __cdecl BSClamp_float(float&, float, float);
-extern double _gModifierZero;
 } // namespace fnv_006e8680
 // @fnv 0x006e8680
 // pdb: PathingSolution::GetSplineParametersFromPercentage | PathingSolution.obj | debug, object-file run extension, low
@@ -777,7 +777,7 @@ float PathingSolution::FindSegmentAtFraction(float afPosition, float afScale, un
         if (fTotal + fSeg >= fDistance)
         {
             *piNode = i;
-            fSequenceTimeRatio = fSeg != fnv_006e8680::_gModifierZero ? (fDistance - fTotal) / fSeg : 0.0;
+            fSequenceTimeRatio = fSeg != ::DAT_01012060 ? (fDistance - fTotal) / fSeg : 0.0;
             bFound = true;
             break;
         }

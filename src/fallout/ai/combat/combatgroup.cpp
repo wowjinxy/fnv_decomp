@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 #include "../../../../include/CombatState.h"
 #include "../../../../include/CombatManager.h"
@@ -141,18 +142,17 @@ CombatTarget* ActorCombatGroup::CombatGroup_GetCombatTarget(unsigned int index)
     return &reinterpret_cast<FnvCombat::GroupPrefix*>(this)->targets.GetAt(index);
 }
 
-extern double _gModifierZero;
 
 struct FUN_009871e0_shell
 {
     bool __thiscall IsModifierZero();
 };
 
-// Returns whether the float at offset 0x5c of this object equals _gModifierZero.
+// Returns whether the float at offset 0x5c of this object equals DAT_01012060.
 // @fnv 0x009871e0
 bool __thiscall FUN_009871e0_shell::IsModifierZero()
 {
-    return (*(float*)((char*)this + 0x5c)) == _gModifierZero;
+    return (*(float*)((char*)this + 0x5c)) == DAT_01012060;
 }
 
 // Exe 0x009877c0: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
@@ -1338,7 +1338,7 @@ struct FUN_0098a470_shell
 // pdb params: aiIndex, afMinimumTimePassed
 bool FUN_0098a470_shell::CombatGroup_CheckGroupStrategyChosenTimeStamp(unsigned int aiIndex, float afMinimumTimePassed)
 {
-    if (p44.GetX() == _gModifierZero)
+    if (p44.GetX() == DAT_01012060)
         return true;
     if (m_kPointA != aiIndex)
         return true;
@@ -1394,13 +1394,13 @@ struct FUN_00990500_host
     float f14;
     float __thiscall CombatGroupData_GetMemberHealthPercentage();
 };
-// Returns f14, computing and storing it from p0->ComputeAverageRatio() first when f14 equals _gModifierZero.
+// Returns f14, computing and storing it from p0->ComputeAverageRatio() first when f14 equals DAT_01012060.
 // @fnv 0x00990500
 // src: XBOX_DEBUG_PDB 0x00990500
 // pdb: CombatGroupData::GetMemberHealthPercentage | CombatGroupStrategy.obj | debug, call graph, high
 float __thiscall FUN_00990500_host::CombatGroupData_GetMemberHealthPercentage()
 {
-    if (f14 == _gModifierZero)
+    if (f14 == DAT_01012060)
         f14 = p0->ComputeAverageRatio();
     return f14;
 }
@@ -2606,7 +2606,6 @@ extern Setting originalRuntimeFloatSetting487;
 extern Setting originalRuntimeFloatSetting488;
 extern Setting originalRuntimeFloatSetting493;
 extern Setting g_011ceb44;
-extern double _DAT_01012060;
 
 // @fnv 0x00986150
 // src: COMMUNITY 0x00986150
@@ -2650,7 +2649,7 @@ void FUN_00986150_shell::CombatGroup_Update()
         {
             *reinterpret_cast<signed char*>(reinterpret_cast<char*>(this) + 0x154) = 0;
 
-            if (*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xc8) > _DAT_01012060)
+            if (*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xc8) > DAT_01012060)
             {
                 float ratio = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xc0) /
                               *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xc8);
@@ -4528,7 +4527,6 @@ struct FUN_0098cb30_cls
     float CombatGroup_GetMemberCombatStrength(FUN_0098cb30_inner* apMember);
 };
 
-extern double _gModifierZero;
 
 // Sums per-entry modifier values for entries matching a1 (or all others), skipping non-positive values, and returns m_c0 when a1 is null.
 // @fnv 0x0098cb30
@@ -4552,14 +4550,14 @@ float FUN_0098cb30_cls::CombatGroup_GetMemberCombatStrength(FUN_0098cb30_inner* 
         if (apMember == pObj->m_pInner && r != 0)
         {
             float fValue = ((FUN_0098cb30_res*)r)->CombatController_GetCombatState()->FUN_00453700();
-            if (fValue > _gModifierZero)
+            if (fValue > DAT_01012060)
             {
                 fSum += fValue;
             }
         }
         else if (r == 0 || !((FUN_0098cb30_res*)r)->IsFleeing_00981990())
         {
-            if (pObj->m_iThirdValue > _gModifierZero)
+            if (pObj->m_iThirdValue > DAT_01012060)
             {
                 fSum += pObj->m_iThirdValue;
             }
@@ -7851,7 +7849,7 @@ extern Setting DAT_011f1840;
 extern float DAT_0108d540, DAT_0101ff50, DAT_0108d660, DAT_011a4d78, DAT_011a4d74;
 extern float DAT_011a4d70, DAT_011a4d6c, DAT_011a4d68, DAT_011a4d64, DAT_011a4d60;
 extern float DAT_011f18b0, DAT_01032adc, DAT_011a4d5c, DAT_011a4d58, DAT_011a4d54, DAT_011a4d50;
-extern double DAT_01012060, DAT_01023128, DAT_0108d658, DAT_0101db88;
+extern double DAT_01023128, DAT_0108d658, DAT_0101db88;
 struct ActorSelect
 {
     virtual void v000();

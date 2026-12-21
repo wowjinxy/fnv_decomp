@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/mobileobject.cpp: MobileObject, Actor, TESObjectREFR, VTableHelper and more (95 functions)
 
 #include "../../../include/ActorCause.h"
@@ -12455,7 +12456,7 @@ using ::DAT_011d951c;
 extern Setting g_011cd378, originalRuntimeFloatSetting1221, g_011e060c, originalRuntimeFloatSetting184;
 extern EventManager g_011f11e0;
 extern Clock g_timeGlobal;
-extern double DAT_0101db88, DAT_01017b70, DAT_01012060, DAT_01017a40;
+extern double DAT_0101db88, DAT_01017b70, DAT_01017a40;
 extern float g_011c56fc_arg1;
 extern char str_01084d70;
 int __cdecl FUN_00406d30(char*, unsigned int, const char*);

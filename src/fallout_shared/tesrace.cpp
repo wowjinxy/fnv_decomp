@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSStringT.h"
 // fallout_shared/tesrace.cpp: TESRace and race helpers (42 functions)
 
@@ -489,7 +490,6 @@ void RaceHeadTextureNameAccess::TESRace_SetBodyPartTexture(int aeSex, int aePart
 }
 }  // namespace fnv_00613c00
 
-extern double _gModifierZero;
 struct RaceMainClampAccess : TESRace
 {
     float TESRace_GetClampFaceGeoValue();
@@ -499,10 +499,9 @@ struct RaceMainClampAccess : TESRace
 // src: COMMUNITY 0x00613120
 float RaceMainClampAccess::TESRace_GetClampFaceGeoValue()
 {
-    return m_fFaceGenMainClamp > _gModifierZero ? m_fFaceGenMainClamp : 5.0f;
+    return m_fFaceGenMainClamp > DAT_01012060 ? m_fFaceGenMainClamp : 5.0f;
 }
 
-extern double _gModifierZero;
 struct RaceFaceClampAccess : TESRace
 {
     float GetFieldA4OrDefault();
@@ -511,7 +510,7 @@ struct RaceFaceClampAccess : TESRace
 // @fnv 0x00613160
 float RaceFaceClampAccess::GetFieldA4OrDefault()
 {
-    return m_fFaceGenFaceClamp > _gModifierZero ? m_fFaceGenFaceClamp : 3.0f;
+    return m_fFaceGenFaceClamp > DAT_01012060 ? m_fFaceGenFaceClamp : 3.0f;
 }
 
 struct RaceHeadTextureAccess : TESRace

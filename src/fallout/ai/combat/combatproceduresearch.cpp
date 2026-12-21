@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 #include "../../../../include/CombatProcedureSearch.h"
 #include "../../../../include/BGSSaveFormBuffer.h"
@@ -271,7 +272,7 @@ struct Context
 extern const char DAT_01090b68[], DAT_01092078[], DAT_0109205c[], DAT_0108cfe4[], DAT_0109204c[], DAT_0109202c[],
     DAT_01092020[], DAT_0109200c[], DAT_01091ff0[], DAT_01091fe0[], DAT_01091fd8[], DAT_01091fb0[], DAT_01091f88[],
     DAT_01091f60[], DAT_01091f40[];
-extern const double DAT_01012060, DAT_01017a40;
+extern const double DAT_01017a40;
 }
 
 struct Output
@@ -384,7 +385,6 @@ extern const float DAT_0101e704;
 extern const double DAT_0106cd60;
 extern const float DAT_010231a0;
 extern const float DAT_01017718;
-extern const double DAT_01012060;
 extern const double DAT_01012070;
 
 // TimeoutTimer.h lacks the double-returning elapsed-time helper.

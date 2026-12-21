@@ -101,7 +101,6 @@ struct FUN_009871c0_shell
 {
     void CombatGroup_GetCombatTarget(int aiIndex);
 };
-extern double _gModifierZero;
 struct FUN_009871e0_shell
 {
     bool __thiscall IsModifierZero();
@@ -1393,7 +1392,6 @@ extern Setting originalRuntimeFloatSetting487;
 extern Setting originalRuntimeFloatSetting488;
 extern Setting originalRuntimeFloatSetting493;
 extern Setting g_011ceb44;
-extern double _DAT_01012060;
 struct Pair8
 {
     int a;
@@ -2686,7 +2684,6 @@ struct FUN_0098cb30_cls
     FUN_0098cb30_obj* CombatGroup_GetCombatMember(unsigned int aiIndex);
     float GetModifierSum(Actor* a1);
 };
-extern double _gModifierZero;
 class B8EB30Group;
 class B8EB30GroupInfo
 {
@@ -5408,7 +5405,7 @@ extern ConfigSwitch DAT_011f1840;
 extern float DAT_0108d540, DAT_0101ff50, DAT_0108d660, DAT_011a4d78, DAT_011a4d74;
 extern float DAT_011a4d70, DAT_011a4d6c, DAT_011a4d68, DAT_011a4d64, DAT_011a4d60;
 extern float DAT_011f18b0, DAT_01032adc, DAT_011a4d5c, DAT_011a4d58, DAT_011a4d54, DAT_011a4d50;
-extern double DAT_01012060, DAT_01023128, DAT_0108d658, DAT_0101db88;
+extern double DAT_01023128, DAT_0108d658, DAT_0101db88;
 struct ActorSelect
 {
     virtual void v000();

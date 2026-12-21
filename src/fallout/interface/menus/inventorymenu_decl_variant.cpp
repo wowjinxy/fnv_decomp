@@ -103,7 +103,6 @@ struct FUN_00780be0_shell
     void __thiscall SetByte13(unsigned char value);
 };
 
-extern double _gModifierZero;
 void __cdecl InventoryMenu_SetVisibleFunc(Tile* pTile);
 bool __cdecl _FUN_004b71d0();
 int __cdecl Interface_GetTopMenuID();

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/FlameProjectile.h"
 #include "NiParticleTypes.h"
 #include "../../../../include/NiAVObject.h"
@@ -130,7 +131,6 @@ struct Particle
 bool __cdecl NiObject_IsKindOf(RTTI const* rtti, NiObject* object);
 
 extern int g_01202500_arg1;
-extern double _DAT_01012060;
 
 float GetMaxParticleGlobalValue(NiNode* apObject);
 
@@ -150,7 +150,7 @@ float GetMaxParticleGlobalValue(NiNode* apObject)
         {
             Particle* particle = reinterpret_cast<Particle*>(apObject);
 
-            for (unsigned int i = 0; result == _DAT_01012060 && i < particle->NiParticleSystem_GetModifierCount(); ++i)
+            for (unsigned int i = 0; result == DAT_01012060 && i < particle->NiParticleSystem_GetModifierCount(); ++i)
             {
                 NiObject* object = particle->GetByIndex(i);
 

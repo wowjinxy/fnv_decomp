@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/Actor.h"
 #include "../../../include/DarknessEffect.h"
 #include "../../../include/InvisibilityEffect.h"
@@ -46,7 +47,6 @@ ActiveEffect* DarknessEffect::Copy()
     return presult;
 }
 
-double _DAT_01012060;
 double g_d100;
 
 // @fnv 0x0080c570
@@ -66,7 +66,7 @@ void DarknessEffect::Start()
         fnewDarkness = static_cast<float>(
             1.0 - ptargetActor->GetCurrentActorValue(eWhichActorValue) / g_d100);
 
-        if (fnewDarkness < _DAT_01012060)
+        if (fnewDarkness < DAT_01012060)
             fnewDarkness = 0.0f;
 
         if (fnewDarkness > 1.0)
@@ -90,7 +90,7 @@ void DarknessEffect::Finish()
     {
         fnewDarkness = 1.0 - ptargetActor->GetCurrentActorValue(eWhichActorValue) / g_d100;
 
-        if (fnewDarkness < _DAT_01012060)
+        if (fnewDarkness < DAT_01012060)
             fnewDarkness = 0.0f;
         if (fnewDarkness > 1.0)
             fnewDarkness = 1.0f;

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/surgerymenu.cpp: SurgeryMenu, AnimOwner, SurgeryFrameOperations, PainMenu and more (31 functions)
 
 #include "../../../../include/NiControllerManager.h"
@@ -1968,7 +1969,6 @@ namespace ActorValue {
 const char* GetActorValueName(Index aiIndex);
 }
 int Tile_TextToTrait(const char* name);
-extern const double _gModifierZero;
 
 struct SurgeryLimbMenu
 {
@@ -2050,7 +2050,7 @@ float SurgeryLimbMenu::SurgeryMenu_GetLimbPercentFromSequences()
         range8 += src->GetEndKeyTime_00508100() - src->NiPSysSpawnModifier_GetLifeSpan();
         node3 = node3->GetNext();
     }
-    if (total < _gModifierZero)
+    if (total < DAT_01012060)
         total = 0;
     total = total / range8;
     return 1.0 - total;

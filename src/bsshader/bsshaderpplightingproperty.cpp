@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/BSShaderLevels.h"
 // bsshader/bsshaderpplightingproperty.cpp: BSShaderPPLightingProperty and related render-pass helpers
@@ -1260,7 +1261,6 @@ NewObj* __cdecl CreateNewObj()
     return new NewObj();
 }
 
-extern const double DAT_01012060;
 extern int DAT_01000000;
 
 struct FUN_0066b0d0

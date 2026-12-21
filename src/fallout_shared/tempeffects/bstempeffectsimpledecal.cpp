@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/tempeffects/bstempeffectsimpledecal.cpp (27 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
@@ -471,7 +472,6 @@ FUN_0068ad20::FUN_0068ad20(int apParent, float afLifetime, SimpleDecalParamsView
     b141 = arDecalData->b79;
 }
 
-extern const double DAT_01012060;
 extern const double DAT_01012070;
 void* __cdecl NiMaterialProperty_GetType();
 
@@ -1619,7 +1619,7 @@ struct Plane
     const NiPoint3& FUN_006815c0();
     double FUN_0084d030();
 };
-extern const double DAT_01012070, DAT_01069ff0, DAT_01012060;
+extern const double DAT_01012070, DAT_01069ff0;
 extern const char DAT_01069f88[];
 void Warning_005b5e40(const char*, ...);
 // Clips a polygon against a plane, emitting intersection vertices where edges cross it and dropping vertices outside, and returns the output vertex count.

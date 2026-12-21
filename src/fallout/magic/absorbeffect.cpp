@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/ActorValue.h"
 #include "../../../include/NiColorA.h"
 #include "../../../include/Setting.h"
@@ -222,7 +223,6 @@ AbsorbEffect* __cdecl CreateAbsorbRecord(MagicCaster* apCaster, MagicItem* apIte
     return new AbsorbEffect(apCaster, apItem, apEffect);
 }
 
-extern double DAT_01012060;
 
 // @fnv 0x00803070
 // pdb: AbsorbEffect::Start | AbsorbEffect.obj | retail, upstream name already matches, high

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/magic/effectitemlist.cpp: EffectItemList and related magic helpers (28 functions)
 
 #include <cstdarg>
@@ -556,7 +557,6 @@ EffectItem* EffectItemList::GetUsageMonitorEffect()
     return pkResult;
 }
 
-extern double DAT_01012060;
 float __cdecl FloatFloor(float);
 // @fnv 0x004063e0
 // pdb: EffectItemList::GetCost | EffectItemList.obj | retail, vtable slot, high

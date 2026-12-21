@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_DEFAULT
 #define FNV64_HKVECTOR4_OWN_ASSIGN
 // fallout_shared/tesobjectcell.cpp: TESObjectCELL, Owner, Cell, hkpEntityListener and more (325 functions)
@@ -19018,7 +19019,6 @@ extern float DAT_0102f05c;
 extern const double DAT_01011590;
 extern const double DAT_0102f080;
 extern const double DAT_0102f078;
-extern const double DAT_01012060;
 
 SceneObject* __cdecl FUN_00450b80(int aiUnk);
 CullObject* __cdecl TESWaterSystem_GetWaterRoot();

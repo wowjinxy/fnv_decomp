@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // src/havok/physics/vehicle/hkpvehicleinstance_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/havok/physics/vehicle/hkpvehicleinstance_gs_ehsc_nogs_noehsc_variant.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -160,7 +161,6 @@ __forceinline void S00e384e0_hkVector4E38::setRotatedInverseDir(const S00e384e0_
     setAdd4(ret, ret);
 }
 
-extern const double DAT_01012060;
 
 struct S00e384e0_hkTransformE38
 {

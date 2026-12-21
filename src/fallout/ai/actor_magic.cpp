@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/hkpClosestRayHitCollector.h"
 #include "../../../include/Setting.h"
 // 0x00408d60 returns the setting value at +4 (or a fallback byte for null this).
@@ -582,7 +583,6 @@ class Calendar
 extern Calendar g_calendar;
 extern ActorDeletionQueue_actor_magic DAT_011e0e80;
 extern double DAT_01012640;
-extern double DAT_01012060;
 extern double DAT_010290d0;
 extern float DAT_01017d00;
 

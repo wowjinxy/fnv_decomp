@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // Distinct original implementations share reconstructed identifiers.
 // Keep each matched body under its own address-qualified name.
 #define SetShowZero SetShowZero_fnv_005f6060
@@ -2870,7 +2871,6 @@ struct Entry
 extern Ref* g_pPlayer;
 extern double g_dPercent;
 extern float g_fVolume;
-extern double g_dZero;
 
 int __cdecl GetFlagBits(int v);
 bool __cdecl SoundDistanceTest(SndForm* apSound, NiPoint3 aLoc, float aMod);
@@ -3066,7 +3066,7 @@ void FUN_005f2b60_cls::ProcessSoundEntries(Ref* ref, float fFrom, float fTo, Scr
                             char* pStr6 = pArr2[pEntry7->data.u & 0xff].Get()->GetStr();
                             unsigned int uOff5 = (pEntry7->data.u & 0xffffff00) >> 8;
                             float fShake3 = (float)StrToD(pStr6 + uOff5 + 0x12);
-                            if (fShake3 > g_dZero)
+                            if (fShake3 > DAT_01012060)
                                 ShakeCamera(fShake3, ref->GetPos());
                         }
                     }

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/combat/combataction.cpp: CombatAction (12 functions)
 
 #include "combataction_decls.h"
@@ -265,7 +266,6 @@ struct IMH
 {
     CombatState* CombatController_GetCombatState();
 };
-extern double _gModifierZero;
 extern float DAT_0108ca80;
 
 // Gets the combat state's attack DPS for a weapon type and returns the default value if zero, otherwise the max attack DPS minus it.
@@ -281,7 +281,7 @@ float GetWeaponDPSDeficit(CombatController* apCombatController, int aeWeaponType
 
     pcombatState = reinterpret_cast<IMH*>(apCombatController)->CombatController_GetCombatState();
     fattackDPS = pcombatState->GetCombatWeaponDPS(aeWeaponType);
-    if (fattackDPS == _gModifierZero)
+    if (fattackDPS == DAT_01012060)
         return DAT_0108ca80;
     fmaxAttackDPS = pcombatState->GetMaxCombatWeaponDPS();
     return fmaxAttackDPS - fattackDPS;

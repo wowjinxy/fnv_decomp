@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/itemmodmenu.cpp: ItemModMenu and RepairMenu (19 functions)
 
 #include "../../../../include/ItemModMenu.h"
@@ -253,7 +254,6 @@ struct ModTileList
     Tile** FUN_007b5370();
 };
 extern ModObject* DAT_011d9f58;
-extern double DAT_01012060;
 extern float DAT_01073c54;
 // @fnv 0x007836d0
 // pdb: ItemModMenu::InitFunc | ItemModMenu.obj | debug, object-file gap fill, medium

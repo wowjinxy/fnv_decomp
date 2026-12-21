@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/facegen/bsfacegenkeyframe.cpp: BSFaceGenKeyframeMultiple and BSFaceGenKeyframe (26 functions)
 
 #include "layout_support.h"
@@ -259,9 +260,8 @@ BSFaceGenKeyframeMultiple* BSFaceGenKeyframeMultiple::CreateCopy_0064f530()
     return preturn;
 }
 
-extern double _gModifierZero;
 
-// Loops over the keyframes, calling the virtual at vtable slot 19; returns false if any keyframe is active and its value exceeds _gModifierZero, otherwise true.
+// Loops over the keyframes, calling the virtual at vtable slot 19; returns false if any keyframe is active and its value exceeds DAT_01012060, otherwise true.
 // @fnv 0x0064f7e0
 // src: XBOX_PDB 0x0064f7e0
 bool BSFaceGenKeyframeMultiple::IsEmpty_0064f7e0()
@@ -269,7 +269,7 @@ bool BSFaceGenKeyframeMultiple::IsEmpty_0064f7e0()
     unsigned int i;
     for (i = 0; i < iNumQuantities; ++i)
     {
-        if (IsQuantityInRange(i) && pQuantities[i] > _gModifierZero)
+        if (IsQuantityInRange(i) && pQuantities[i] > DAT_01012060)
             return false;
     }
     return true;

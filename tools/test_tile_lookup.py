@@ -97,6 +97,25 @@ def menu_root_bodies(out):
     (out / 'menu_root_bodies.inl').write_text('\n'.join(parts), encoding='latin1')
 
 
+def scene_support(out):
+    # Same production definitions as the game, without pulling in the other
+    # property factories or the plane implementation from the point unit.
+    core = 'src/gamebryo2.2/corelibs/nimain/'
+    point = core + 'console/nipoint3.inl'
+    support = out / 'tile_scene_support.cpp'
+    support.write_text('\n'.join((
+        '#include "NiPropertyState.h"',
+        '#include "RecursiveSpinLock.h"',
+        '#include "NiPoint3.h"',
+        '#include "NiMathTolerance.h"',
+        '#include <cmath>',
+        section(core + 'nipropertystate.cpp', 'RecursiveSpinLock NiPropertyState::ms_kPropertyLock;', end=';'),
+        section(point, 'float NiPoint3::ComputeMagnitude() const'),
+        section(point, 'float NiPoint3::UnitizeGetLength()'),
+    )), encoding='latin1')
+    return support
+
+
 def run(arch, directory, optimize='/O2'):
     cl, env = find_msvc(arch)
     out = directory / arch
@@ -140,22 +159,7 @@ def run(arch, directory, optimize='/O2'):
         section('src/fallout/ai/combat/combatstate.cpp', 'void CombatCoverMap::LockForWrite('),
     )), encoding='latin1')
     sources.append(str(lock_source))
-    # Same production definitions as the game, without pulling in the other
-    # property factories or the plane implementation from the point unit.
-    core = 'src/gamebryo2.2/corelibs/nimain/'
-    point = core + 'console/nipoint3.inl'
-    support = out / 'tile_scene_support.cpp'
-    support.write_text('\n'.join((
-        '#include "NiPropertyState.h"',
-        '#include "RecursiveSpinLock.h"',
-        '#include "NiPoint3.h"',
-        '#include "NiMathTolerance.h"',
-        '#include <cmath>',
-        section(core + 'nipropertystate.cpp', 'RecursiveSpinLock NiPropertyState::ms_kPropertyLock;', end=';'),
-        section(point, 'float NiPoint3::ComputeMagnitude() const'),
-        section(point, 'float NiPoint3::UnitizeGetLength()'),
-    )), encoding='latin1')
-    sources.extend((str(support), str(ROOT / 'src/bscore/bsspinlock_h_unit.cpp')))
+    sources.extend((str(scene_support(out)), str(ROOT / 'src/bscore/bsspinlock_h_unit.cpp')))
     image = out / 'tile.exe'
     subprocess.run([cl, *flags, *sources, '/Fe' + str(image), '/link', '/INCREMENTAL:NO',
                     '/OPT:REF', '/MACHINE:' + arch, 'user32.lib'], cwd=out, env=env, check=True)

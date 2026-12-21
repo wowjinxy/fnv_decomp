@@ -4484,7 +4484,6 @@ struct RequestAccess
 {
     float GetFloatAtOffset68();
 };
-extern const double DAT_01012060;
 extern const double DAT_0103c7c8;
 extern const double DAT_0106b9d8;
 extern const double DAT_010290f0;

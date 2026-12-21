@@ -378,7 +378,6 @@ extern "C" double __cdecl sqrt(double) throw();
 extern float DAT_0104da48;
 extern const float DAT_0104da4c;
 extern float DAT_0102295c;
-extern double DAT_01012060;
 
 struct S2d6c0_Vector
 {

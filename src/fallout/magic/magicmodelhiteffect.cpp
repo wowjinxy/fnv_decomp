@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/magic/magicmodelhiteffect.cpp: MagicModelHitEffect (22 functions)
 
 #include "../../../include/NiTPointerMap.h"
@@ -154,7 +155,6 @@ const NiRTTI* MagicModelHitEffect::GetRTTI() const
     return &g_011dc724;
 }
 
-extern double _gModifierZero;
 
 // Initialises the effect with the target, filename and lifetime (clamped to FLT_MAX when negative), clearing the object and clone pointers.
 // @fnv 0x0081c720
@@ -167,7 +167,7 @@ MagicModelHitEffect::MagicModelHitEffect(TESObjectREFR* apTarget, const char* ap
     b3rdPerson = false;
     pFilename = apFilename;
     bOwnPath = false;
-    if (afTime < _gModifierZero)
+    if (afTime < DAT_01012060)
     {
         m_fParticleParameter5 = 3.402823466e+38F;
     }

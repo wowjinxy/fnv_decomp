@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // the shared NiTArray first: NiNode.h then takes it (its own copy is only for units without one)
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/NiTArray.h"
@@ -2458,7 +2459,6 @@ int MultiBoundAABBSphereTest::TestSphereBox(const NiBound& bound)
     return s ? 2 : (eb ? 1 : 0);
 }
 
-extern double DAT_01012060;
 
 class MultiBoundSphereIntersection : public BSMultiBoundSphere
 {

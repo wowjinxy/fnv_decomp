@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // RTTI variants of the character equipment-weight functions.
 
 #include "../../../include/BGSLoadFormBuffer.h"
@@ -14,7 +15,6 @@
 
 namespace CharacterRTTIVariant
 {
-extern double _gModifierZero;
 
 struct FUN_004bc5f0
 {
@@ -48,7 +48,7 @@ float CharacterEquipmentWeight::Character_GetArmorDamageThreshold()
     int count = 0;
     ::TESObjectARMO* forms3[20];
     forms3[0] = 0;
-    if (fArmorThreshold < _gModifierZero)
+    if (fArmorThreshold < DAT_01012060)
     {
         fArmorThreshold = 0.0f;
         EquipmentList536* list6 = reinterpret_cast<ExtraList536*>(GetExtraData())->FUN_00418520();

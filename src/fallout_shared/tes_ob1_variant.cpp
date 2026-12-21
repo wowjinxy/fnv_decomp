@@ -391,7 +391,6 @@ unsigned int Main_GetWorldSceneGraph();
 void TESObjectREFR_AddMasterParticleAddonNodes(TESObjectREFR* apNode);
 void TESObjectREFR_RemoveMasterParticleAddonNodes(TESObjectREFR* apNode);
 void TES_RangedNodeVisibilityChangedCB(TESObjectREFR* apNode, bool abVisible);
-extern "C" double _gModifierZero;
 struct FUN_00451cd0_shell
 {
     unsigned char TESClimate_GetVolatilityIndex();

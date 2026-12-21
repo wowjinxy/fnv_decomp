@@ -515,7 +515,6 @@ struct FUN_006665c0_cls
     unsigned int GetCount();
     void ReleaseEntries_006665c0();
 };
-extern const double g_dblConst;
 extern int g_timerA;
 extern int g_timerB;
 extern unsigned char g_counter;
@@ -625,7 +624,6 @@ struct DetClassCls
     unsigned int m_14;
     void __thiscall WriteToSaveBuffer(BGSSaveFormBuffer* buffer);
 };
-extern double DAT_01012060;
 extern double DAT_01017a40;
 class StatsGetterCls
 {

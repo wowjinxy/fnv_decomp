@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiPoint3Unitize.h"
 #include "../../../include/bhkWorldActivate.h"
 #include "../../../include/SettingT.h"
@@ -8122,7 +8123,6 @@ struct FUN_008acbe0_shell : public Actor
     float GetModifiedDamagePerSecond(float);
 };
 
-extern double _gModifierZero;
 extern double DAT_0101db88;
 float __cdecl BSMIN(float, float);
 float __fastcall Actor_GetWeaponDamagePerSecond(Actor*);
@@ -8150,7 +8150,7 @@ float FUN_008acbe0_shell::GetModifiedDamagePerSecond(float afDamagePerSecond)
     float farmorRating;
     float fmodifiedHealth;
 
-    if (afDamagePerSecond < _gModifierZero)
+    if (afDamagePerSecond < DAT_01012060)
     {
         afDamagePerSecond = fnv_008acbe0::Actor_GetWeaponDamagePerSecond(this);
     }
@@ -16829,7 +16829,6 @@ bool GetFlag(int, unsigned int);
 bool HasActorValueChangedCallback(int);
 void NotifyActorValueChanged(AVO_00880700*, int, float, float, AVO_00880700*);
 }
-extern double _gModifierZero;
 // @fnv 0x00880700
 // src: COMMUNITY 0x00880700
 // pdb: Actor::SetActorValue | Actor.obj | retail, upstream name already matches, high
@@ -16843,7 +16842,7 @@ void FUN_00880700_shell::Actor_SetActorValue(int aiWhich, float afValue)
             ActorValue::HasActorValueChangedCallback(aiWhich) ? ((AX_00880700*)this)->GetActorValue(aiWhich) : 0.0f;
         if (ActorValue::GetFlag(aiWhich, 0x100))
         {
-            if (afValue < _gModifierZero)
+            if (afValue < DAT_01012060)
             {
                 afValue = 0.0f;
             }
@@ -17185,7 +17184,6 @@ struct P09ActorH
     void* GetLogDate();
     void Actor_CheckSkillLevelChange(int, bool);
 };
-extern double _gModifierZero;
 // @fnv 0x00880ad0
 // src: COMMUNITY 0x00880ad0
 // pdb: Actor::PermanentModActorValue | Actor.obj | retail, object-file run extension, low
@@ -17194,7 +17192,7 @@ extern double _gModifierZero;
 // pdb locals: foldValue
 void FUN_00880ad0_shell::Actor_ModActorValue(int aiWhich, float afValue, Actor* apAttacker)
 {
-    if (aiWhich == 0x16 && afValue < _gModifierZero && !((P09VT*)this)->s227())
+    if (aiWhich == 0x16 && afValue < DAT_01012060 && !((P09VT*)this)->s227())
         return;
     if (P09AV::GetFlag(aiWhich, 0x100))
         return;
@@ -17203,7 +17201,7 @@ void FUN_00880ad0_shell::Actor_ModActorValue(int aiWhich, float afValue, Actor* 
         P09AV::HasActorValueChangedCallback(aiWhich) ? GetCurrentActorValue((ActorValue::Index)aiWhich) : 0.0f;
     if (pCurrentProcess)
         ((P09VT*)((P09ActorH*)this)->GetLogDate())->s232(this, aiWhich, afValue);
-    if (aiWhich == 0x10 && afValue < _gModifierZero)
+    if (aiWhich == 0x10 && afValue < DAT_01012060)
         ((P09VT*)this)->s302(apAttacker, afValue);
     ((P09VT*)this)->s18(0x100000);
     ((P09ActorH*)this)->Actor_CheckSkillLevelChange(aiWhich, false);
@@ -28769,7 +28767,6 @@ struct FUN_008853a0_shell : public Actor
     float GetActorHeight();
 };
 
-extern double _gModifierZero;
 
 // Local call surface of TESResponseApi for the function below (differs from the shared declaration).
 // Local call surface of TESResponse for the functions below (differs from the shared declaration).
@@ -28918,7 +28915,7 @@ float FUN_008853a0_shell::GetActorHeight()
     {
         phighProcess = *(TESResponseApi**)((char*)this + 0x68);
         fheight = GetField42C((char*)phighProcess);
-        if (fheight == _gModifierZero)
+        if (fheight == DAT_01012060)
         {
             fheight = (((ActorVt*)this)->vfn_1dc().z - ((ActorVt*)this)->vfn_1d8().z) * ((ActorV_S*)this)->GetScale();
             HighProcess_SetActorHeight((FUN_008854b0_helper*)phighProcess, fheight);
@@ -30356,7 +30353,6 @@ void FUN_004a41e0_class::BGSImpactData_GetParallaxPasses()
 
 extern "C" float __cdecl _logf(float);
 float __cdecl WrapAngle(float);
-extern double _gModifierZero;
 
 // Computes an angle from a direction vector's x/y ratio via log, adds pi when y is negative, handles y==0 with pi/2 or 3pi/2, then wraps the result.
 // @fnv 0x004b13c0
@@ -30366,16 +30362,16 @@ extern double _gModifierZero;
 float GetDirectionAngle(const NiPoint3* aDirection)
 {
     float fretangle = 0.0f;
-    if (aDirection->y != _gModifierZero)
+    if (aDirection->y != DAT_01012060)
     {
         float ftan = aDirection->x / aDirection->y;
         fretangle = _logf(ftan);
-        if (aDirection->y < _gModifierZero)
+        if (aDirection->y < DAT_01012060)
             fretangle += 3.1415927f;
     }
     else
     {
-        if (aDirection->x > _gModifierZero)
+        if (aDirection->x > DAT_01012060)
             fretangle = 1.5707963705062866f;
         else
             fretangle = 4.71238899230957f;
@@ -37662,17 +37658,16 @@ void __thiscall FUN_008bbf00_class::BaseProcess_SetAssistance(int aiValue)
 }
 }  // namespace fnv_008bbf00
 
-extern double _gModifierZero;
 struct Struct_008bc520
 {
     bool PlayerCharacter_HasNoLastHelloTime();
 };
-// Returns whether the float at offset 0xE24 of this object is less than _gModifierZero.
+// Returns whether the float at offset 0xE24 of this object is less than DAT_01012060.
 // @fnv 0x008bc520
 // src: COMMUNITY 0x008bc520
 bool Struct_008bc520::PlayerCharacter_HasNoLastHelloTime()
 {
-    return *(float*)((char*)this + 0xE24) < _gModifierZero;
+    return *(float*)((char*)this + 0xE24) < DAT_01012060;
 }
 
 struct MyCC
@@ -37811,13 +37806,12 @@ class Setting_S
   public:
     float* Float();
 };
-extern double _gModifierZero;
 extern Setting_S originalRuntimeFloatSetting705;
 struct ProxyActor : public Actor
 {
     float GetActorBaseValue();
 };
-// Returns the actor base's value via ::TESCreature::FUN_00821640, falling back to originalRuntimeFloatSetting705.Float() when it equals _gModifierZero.
+// Returns the actor base's value via ::TESCreature::FUN_00821640, falling back to originalRuntimeFloatSetting705.Float() when it equals DAT_01012060.
 // @fnv 0x008d47f0
 float ProxyActor::GetActorBaseValue()
 {
@@ -37825,7 +37819,7 @@ float ProxyActor::GetActorBaseValue()
     ::TESActorBase* base = GetActorBase();
     if (base)
         value = ((::TESCreature*)base)->TESObjectWEAP_GetShotsPerSecond();
-    if (value == _gModifierZero)
+    if (value == DAT_01012060)
         value = *originalRuntimeFloatSetting705.Float();
     return value;
 }
@@ -40802,7 +40796,6 @@ struct Holder0087
 {
     float Actor_GetActorBaseSpeedMult();
 };
-extern double _gModifierZero;
 
 
 
@@ -40815,7 +40808,7 @@ void __fastcall UpdateControllerFlag(::MobileObject* pThis)
     if (controller && !((DummyFlags*)((char*)controller + 0x410))->FUN_00621270(0x10000000))
     {
         bool state = true;
-        state = ((Holder0087*)pThis)->Actor_GetActorBaseSpeedMult() == _gModifierZero;
+        state = ((Holder0087*)pThis)->Actor_GetActorBaseSpeedMult() == DAT_01012060;
         ((Dummy629670*)((char*)controller + 0x410))->bhkCharacterListener_SetFlag(0x4000, state);
     }
 }
@@ -53343,7 +53336,6 @@ void FUN_0088b510_cls::SetScaledValue(float afSecondsElapsed)
     }
 }
 
-extern "C" double gModifierZero;
 
 float GamePlayFormulas_CalcFatigueReturn(float fValue);
 
@@ -53421,10 +53413,10 @@ void B88B5A0Actor::Actor_RestoreFatigue(float afSecondsElapsed)
     float fCurrentAmountNext = GetFatigue();
     Actor_RestoreActorValue(0x16, fDamageVal);
     float fNew = fCurrentAmountNext + fDamageVal;
-    if (fCurrentAmountNext < gModifierZero && fNew >= gModifierZero)
+    if (fCurrentAmountNext < DAT_01012060 && fNew >= DAT_01012060)
     {
         float fBase = m_kValueOwner.GetBaseValue(0x16);
-        if (fBase < gModifierZero)
+        if (fBase < DAT_01012060)
             Actor_RestoreActorValue(0x16, (float)(-fBase + 1.0));
     }
 }
@@ -55764,7 +55756,6 @@ struct SWeapon
     SForm* TESObjectWEAP_GetCurrentAmmo(SActor*);
     float GetAmmoRegenRate(bool);
 };
-extern double DAT_01012060;
 // @fnv 0x00892520
 // pdb: Actor::AddObjecttoContainer | Actor.obj | retail, object-file run extension, low
 // pdb params: apObj, apExtra, aicount
@@ -59389,7 +59380,7 @@ struct Package
     void SetFlag2000000(int);
 };
 
-extern double DAT_01012060, DAT_0101a6b0;
+extern double DAT_0101a6b0;
 extern float DAT_01017868;
 } // namespace ActorPackageUpdate
 
@@ -59402,7 +59393,6 @@ void ::Actor::SetTravelPackage(void* destination, bool immediate, bool run, bool
     using ActorPackageUpdate::Process;
     using ActorPackageUpdate::World;
     using ActorPackageUpdate::Target;
-    using ActorPackageUpdate::DAT_01012060;
     using ActorPackageUpdate::DAT_0101a6b0;
     using ActorPackageUpdate::DAT_01017868;
 
@@ -68268,7 +68258,6 @@ struct ActorView
     AnimView* GetBipedAnim(bool);
 };
 extern ActorView* playerView;
-extern double _gModifierZero;
 void Notify(ActorView*, int);
 // Subtracts the ammo used by a shot from the process ammo count, reloads or unequips when empty, and returns the remaining count.
 // @fnv 0x008a89a0
@@ -68296,7 +68285,7 @@ unsigned int ActorView::ConsumeAmmo(unsigned int shots)
         TimerView* timer = process->Timer();
         if (timer)
             timer->Reset(0.0f);
-        if (process->Weapon() && process->Weapon()->Item()->Rating(process->Weapon()->Flag(6)) <= _gModifierZero &&
+        if (process->Weapon() && process->Weapon()->Item()->Rating(process->Weapon()->Flag(6)) <= DAT_01012060 &&
             Reload(process->Weapon()->Item(), IsSpecial(), process->Weapon()->Flag(2), 0))
         {
             remaining7 = process->Ammo()->Count();
@@ -69269,7 +69258,6 @@ struct Ret4181
 {
     int GetHealth_005f0b00();
 };
-extern double DAT_01012060;
 bool __cdecl TESHavokUtilities_Should3DRagDoll(void* apRef, int ap3D);
 struct ThisC1
 {
@@ -70746,7 +70734,6 @@ struct HostActor
 };
 
 extern HostActor* g_pHostPlayer;
-extern const double g_dHostZero;
 void __cdecl HostApplyPerkModifiers(int aiEntryPoint, HostActor* apActor, ...);
 
 // @fnv 0x008b06d0
@@ -70771,7 +70758,7 @@ bool HostActor::IsHostileTo(HostActor* apActor, bool bAttacked, int* aeReaction,
         {
             if (apActor->CanReceiveMagicEffects(0))
                 return false;
-            if (GetVariableValue("FollowerSwitchAggressive") == g_dHostZero)
+            if (GetVariableValue("FollowerSwitchAggressive") == DAT_01012060)
             {
                 if (apActor->IsAlive() && (apActor->IsInCombatWith(g_pHostPlayer) || apActor->IsInCombatWith(this)))
                     return true;
@@ -78669,7 +78656,6 @@ struct AVActor : AVActorBase, AVOwner
     void SetWalkRunFlagDirty();
 };
 
-extern double g_dAVModifierZero;
 
 void __cdecl Actor_ConditionModifiedCallback(AVOwner* apActor, int aiWhich, float afOriginalValue, float afDelta, void* apActorSource);
 float __cdecl FUN_00646800(AVOwner* apOwner, int aiAV, int aiUnk);
@@ -78691,7 +78677,7 @@ void __cdecl ApplyAVModifierAndUpdatePair(AVOwner* apOwner, int aiAV, float afOl
         return;
 
     AVActor* pActor = static_cast<AVActor*>(apOwner);
-    float fFlag = (afOld <= g_dAVModifierZero) ? 0.0f : 1.0f;
+    float fFlag = (afOld <= DAT_01012060) ? 0.0f : 1.0f;
     float fOther3 = FUN_00646800(pActor, (aiAV == 0x1d) ? 0x1e : 0x1d, 0);
     pActor->SetWalkRunFlagDirty();
     CheckRangeConditions(pActor, fFlag, FUN_00646800(pActor, aiAV, 0), fOther3);
@@ -78712,8 +78698,8 @@ void __cdecl UpdateActorValueFlag(ActorValueOwner* owner, ActorValue::Index av, 
     newValue = previousValue + change;
     float permanentValue = owner->GetPermanentActorValueAdjustment(av);
     {
-        bool decrease = change < _gModifierZero && newValue < permanentValue;
-        bool increase = change > _gModifierZero && newValue >= permanentValue;
+        bool decrease = change < DAT_01012060 && newValue < permanentValue;
+        bool increase = change > DAT_01012060 && newValue >= permanentValue;
         if (decrease)
         {
             if (av == (ActorValue::Index)16)
@@ -79054,7 +79040,6 @@ void Actor_EnduranceModifiedCallback(StatOwner* owner, int unused, float amount,
     }
 }
 
-extern double DAT_01012060;
 extern double DAT_01011590;
 
 class RangeOwner
@@ -85680,7 +85665,6 @@ bool FUN_008c3400_Actor::Actor_RemoveActorEffect(::SpellItem* spell)
 }  // namespace fnv_008c3400
 
 namespace fnv_008c4330 {
-extern const double DAT_01012060;
 extern double DAT_01016408;
 extern const float DAT_01016410;
 struct SettingsTable
@@ -91845,7 +91829,6 @@ struct FadeMenu
 void __cdecl BSShaderPPLightingProperty_SetRefractionRecurse(FadeNode* apObject, bool abEnable, float afRefractionPower, int abFire, float afRefractionFirePeriod, bool abTinted);
 FadeMenu* __cdecl Interface_GetPipboy();
 
-extern double DAT_01012060;
 
 struct FadePlayer
 {
@@ -101700,7 +101683,6 @@ struct VP89
 
 extern "C" void* g_thePlayer;
 extern "C" void* DAT_011f1958;
-extern "C" double DAT_01012060;
 extern "C" double DAT_010290b0;
 
 struct PKG
@@ -102905,7 +102887,7 @@ struct ActorUpdateShell : Actor
 
 extern ActorUpdateShell* DAT_011dea3c;
 using ::DAT_011df674;
-extern const double DAT_01012060, DAT_01066808, DAT_01023128, DAT_010217d8;
+extern const double DAT_01066808, DAT_01023128, DAT_010217d8;
 extern NiPoint3 DAT_011f426c;
 extern ::Setting DAT_011cd2f4, DAT_011cd750, DAT_011cdbb8, DAT_011df828, DAT_011df810, DAT_011df78c, DAT_011df700;
 extern SettingData DAT_011df848, DAT_011cd480, DAT_011cda1c;
@@ -114622,7 +114604,6 @@ void ActorWorker::Actor_UpdateCombat()
     }
 }
 
-extern double _gModifierZero;
 extern float DAT_01013974;
 
 struct ActorAVResetShell : public FUN_0088b740_shell
@@ -114638,12 +114619,12 @@ void ActorAVResetShell::Actor_RestoreFullHealthAndConditions()
 {
     float afDamageAmount;
     afDamageAmount = GetTemporaryActorValue((ActorValue::Index)0x10);
-    if (afDamageAmount < _gModifierZero)
+    if (afDamageAmount < DAT_01012060)
     {
         Actor_RestoreActorValue(0x10, -afDamageAmount + 1.0);
     }
     afDamageAmount = GetTemporaryActorValue((ActorValue::Index)0x16);
-    if (afDamageAmount < _gModifierZero)
+    if (afDamageAmount < DAT_01012060)
     {
         Actor_RestoreActorValue(0x16, -afDamageAmount + 1.0);
     }
@@ -118132,7 +118113,7 @@ struct C_008b2b60
     int Actor_GetIronSightsAttack(Animation* apAnim, int aeAttack, FUN_00508070_class* apWeapon);
 };
 
-// Returns a3 + 3 when a4's value exceeds _gModifierZero (or a4 is null) and a4 passes the check for whether a2 is the player's animation, else a3.
+// Returns a3 + 3 when a4's value exceeds DAT_01012060 (or a4 is null) and a4 passes the check for whether a2 is the player's animation, else a3.
 // @fnv 0x008b2b60
 // src: XBOX_PDB 0x008b2b60
 // pdb: Actor::GetIronSightsAttack | Actor.obj | retail, upstream name already matches, high
@@ -118141,7 +118122,7 @@ int C_008b2b60::Actor_GetIronSightsAttack(Animation* apAnim, int aeAttack, FUN_0
 {
     if (apWeapon != 0)
     {
-        if (apWeapon->Projectile_GetDistanceMoved() <= _gModifierZero)
+        if (apWeapon->Projectile_GetDistanceMoved() <= DAT_01012060)
             return aeAttack;
     }
     if (apAnim == ((PC_Anim*)g_thePlayer)->GetAnimation(1) &&
@@ -121607,7 +121588,7 @@ struct EColor
     EColor(float, float, float, float);
 };
 extern "C" const char DAT_01084918;
-extern "C" const double DAT_01012060, DAT_01011588, DAT_01016ff0;
+extern "C" const double DAT_01011588, DAT_01016ff0;
 extern const float DAT_0101e340, DAT_0101e570, DAT_01030ff0, DAT_01075a9c, DAT_010162c0, DAT_010231a0, DAT_0101e574,
     DAT_01017b78;
 extern EActor* _g_thePlayer;
@@ -123584,7 +123565,6 @@ extern HProcessLists DAT_011e0e80;
 extern HEventMgr* DAT_011f1708;
 extern unsigned long DAT_011df684;
 extern const float DAT_010162c0;
-extern double DAT_01012060;
 extern double DAT_01016408;
 
 extern MSetting DAT_011d3240;
@@ -130292,7 +130272,6 @@ extern PointerAccess* DAT_011de45c;
 extern Actor* DAT_011dea3c;
 extern unsigned char DAT_011f1220, DAT_011f122c;
 extern float DAT_01084838, DAT_01017718;
-extern double DAT_01012060;
 unsigned int TESObjectCELL_GetHoursToRespawnCell();
 void __cdecl TESObjectREFR_MoveRefToNewSpace(Actor*, int, int);
 

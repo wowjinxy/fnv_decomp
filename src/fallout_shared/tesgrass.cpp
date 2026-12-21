@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/tesgrass.cpp: TESGrass, TESGrass__GRASS_DATA (36 functions)
 
 #include "tesgrass_decls.h"
@@ -437,19 +438,18 @@ void FUN_00509c40_shell::TESGrass_SetFitToSlope(bool abSet)
     abSet ? m_64 |= 4 : m_64 &= ~4;
 }
 
-extern double _gModifierZero;
 struct FUN_00509de0_class
 {
     char _pad[0x54];
     float m_54;
     bool TESGrass_SetPositionRange(float);
 };
-// Stores v in m_54 and returns true when v is between _gModifierZero and 512.0, otherwise returns false.
+// Stores v in m_54 and returns true when v is between DAT_01012060 and 512.0, otherwise returns false.
 // @fnv 0x00509de0
 // src: COMMUNITY 0x00509de0
 bool FUN_00509de0_class::TESGrass_SetPositionRange(float afValue)
 {
-    if (afValue >= _gModifierZero && afValue <= 512.0)
+    if (afValue >= DAT_01012060 && afValue <= 512.0)
     {
         m_54 = afValue;
         return true;
@@ -457,7 +457,6 @@ bool FUN_00509de0_class::TESGrass_SetPositionRange(float afValue)
     return false;
 }
 
-extern double _gModifierZero;
 
 struct FUN_00509e20_shell
 {
@@ -466,12 +465,12 @@ struct FUN_00509e20_shell
     bool TESGrass_SetHeightRange(float value);
 };
 
-// Stores value in m_58 and returns true when value is between _gModifierZero and 1.0; otherwise returns false.
+// Stores value in m_58 and returns true when value is between DAT_01012060 and 1.0; otherwise returns false.
 // @fnv 0x00509e20
 // src: COMMUNITY 0x00509e20
 bool FUN_00509e20_shell::TESGrass_SetHeightRange(float value)
 {
-    if (value >= _gModifierZero && value <= 1.0)
+    if (value >= DAT_01012060 && value <= 1.0)
     {
         m_58 = value;
         return true;
@@ -479,19 +478,18 @@ bool FUN_00509e20_shell::TESGrass_SetHeightRange(float value)
     return false;
 }
 
-extern double _gModifierZero;
 struct FUN_00509e60_Holder
 {
     char _pad[0x5c];
     float m_5c;
     bool TESGrass_SetColorRange(float v);
 };
-// Stores v in m_5c and returns true when v is between _gModifierZero and 1.0; otherwise returns false.
+// Stores v in m_5c and returns true when v is between DAT_01012060 and 1.0; otherwise returns false.
 // @fnv 0x00509e60
 // src: COMMUNITY 0x00509e60
 bool FUN_00509e60_Holder::TESGrass_SetColorRange(float afValue)
 {
-    if (afValue >= _gModifierZero && afValue <= 1.0)
+    if (afValue >= DAT_01012060 && afValue <= 1.0)
     {
         m_5c = afValue;
         return true;
@@ -499,7 +497,6 @@ bool FUN_00509e60_Holder::TESGrass_SetColorRange(float afValue)
     return false;
 }
 
-extern double _gModifierZero;
 extern double g_d100;
 struct FUN_00509ea0_Class
 {
@@ -507,12 +504,12 @@ struct FUN_00509ea0_Class
     float m_60;
     bool TESGrass_SetWavePeriod(float value);
 };
-// Stores value in m_60 and returns true when value is greater than _gModifierZero and at most g_d100; otherwise returns false.
+// Stores value in m_60 and returns true when value is greater than DAT_01012060 and at most g_d100; otherwise returns false.
 // @fnv 0x00509ea0
 // src: COMMUNITY 0x00509ea0
 bool FUN_00509ea0_Class::TESGrass_SetWavePeriod(float value)
 {
-    if (value > _gModifierZero && value <= g_d100)
+    if (value > DAT_01012060 && value <= g_d100)
     {
         m_60 = value;
         return true;

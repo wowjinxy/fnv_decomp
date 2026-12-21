@@ -1417,7 +1417,6 @@ struct Entry
 extern Ref* g_pPlayer;
 extern double g_dPercent;
 extern float g_fVolume;
-extern double g_dZero;
 int __cdecl GetFlagBits(int v);
 bool __cdecl SoundDistanceTest(SndForm* apSound, NiPoint3 aLoc, float aMod);
 void __cdecl ImpactMixer_PlayFootstep(Ref* apRef, int aiFootType);

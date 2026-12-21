@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/combat/combatmanager.cpp: CombatManager and combat helpers (37 functions)
 
 #include "../../../../include/Actor.h"
@@ -417,7 +418,6 @@ struct FUN_00435de0_ctor
 
 float __cdecl CombatTimer_GetTimer();
 
-extern double _gModifierZero;
 using ::DAT_0108d9b0;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting486;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting485;
@@ -487,7 +487,7 @@ bool FUN_00992d90_shell::UpdateCombatMusic()
                                 }
                             }
                         }
-                        if (fgroupCombatStrength > _gModifierZero)
+                        if (fgroupCombatStrength > DAT_01012060)
                         {
                             float fthreatRatio = fplayerCombatStrength / fgroupCombatStrength;
                             if (fthreatRatio < originalRuntimeFloatSetting486.Float()->f)

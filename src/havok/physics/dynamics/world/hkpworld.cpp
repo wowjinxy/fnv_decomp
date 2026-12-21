@@ -1,3 +1,4 @@
+#include "../../../../../include/FnvFloatConstants.h"
 extern "C" void* const DAT_010c5ce4[];
 
 #include "../../../../../include/BSThreadCriticalSectionPC.h"
@@ -9903,7 +9904,6 @@ void __stdcall hkpWorld_UpdateState_00c982d0(unsigned char* out, int a2, int a3)
 }
 
 namespace fnv_00c96df0 {
-extern double DAT_01012060;
 extern const char str_010c68ec[];
 extern const char str_010c6748[];
 extern const char str_010c68dc[];

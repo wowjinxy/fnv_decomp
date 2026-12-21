@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/BSFaceGenBaseMorphExtraData.h"
 #include "../../../include/FaceGenMatrix.h"
 // RTTI 0x0101dce4 and ctor 0x004968b0 identify the 8-byte NiRefObject base, not PathingInfo.
@@ -593,20 +594,19 @@ int __thiscall BSFaceGenMorphDataHead::GetExpressionMorph(int aiIndex)
     return ppExpressionMorphs == 0 || aiIndex <= -1 || aiIndex >= 0xf ? 0 : (int)ppExpressionMorphs[aiIndex];
 }
 
-extern double _gModifierZero;
 struct FUN_00662460_iface
 {
     virtual void v0();
     virtual void ApplyMorph_00662460(int a, int b, float c);
 };
-// Forwards a, b and c to the hair morph when it and a are set and c is not below _gModifierZero.
+// Forwards a, b and c to the hair morph when it and a are set and c is not below DAT_01012060.
 // @fnv 0x00662460
 // src: COMMUNITY 0x00662460
 // pdb: BSFaceGenMorphDataHair::ApplyMorph | BSFaceGenMorphData.obj | debug, object-file gap fill, medium
 // pdb params: apGeom, apExtraData, afModifierValue
 void BSFaceGenMorphDataHair::ApplyMorph_00662460(int aiArg1, int aiArg2, float c)
 {
-    if (!pHairMorph || !aiArg1 || c < _gModifierZero)
+    if (!pHairMorph || !aiArg1 || c < DAT_01012060)
         return;
     ((FUN_00662460_iface*)pHairMorph)->ApplyMorph_00662460(aiArg1, aiArg2, c);
 }

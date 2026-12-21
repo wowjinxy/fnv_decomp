@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/SettingT.h"
 #include "NiParticleTypes.h"
@@ -2024,7 +2025,6 @@ BSShaderPPLightingProperty* __cdecl FindPerPixelLighting(NiNode* apNode)
     return FindAcceptedForm(apNode);
 }
 
-extern double _gModifierZero;
 extern double DAT_0101ff58;
 
 // @fnv 0x004b15e0
@@ -2036,10 +2036,10 @@ float __cdecl GetAngleDelta(float startAngle, float targetAngle, float* pfOutDir
 {
     float angleDelta = targetAngle - startAngle;
     *pfOutDir = 0.0f;
-    if (angleDelta != _gModifierZero)
+    if (angleDelta != DAT_01012060)
     {
         *pfOutDir = 1.0f;
-        if (angleDelta < _gModifierZero)
+        if (angleDelta < DAT_01012060)
         {
             if (angleDelta > DAT_0101ff58)
                 *pfOutDir = -1.0f;

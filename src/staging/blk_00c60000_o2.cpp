@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArray.h"
 
 // src/staging/blk_00c60000_o2.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -14234,7 +14235,6 @@ BC6DF60Phantom* BC6DF60Wrapper::GetOrCreatePhantom(bool* arCreated)
 // Apply the current water settings: scaled shader parameters and the quarter-size reflection dimensions.
 
 extern double g_dC75910SpeedScale;
-extern double g_dC75910DepthScale;
 
 struct C75910Settings
 {
@@ -14470,7 +14470,7 @@ void C75910Water::UpdateShaderParams()
     C75910ShaderParams* pkParams = *m_ppkParams;
     pkParams->m_fEmissionSpeed = (float)(m_pkSource->m_pkSettings->m_fEmissionSpeed * g_dC75910SpeedScale);
     pkParams->m_fAmplitude = (float)(m_pkSource->m_pkSettings->m_fAmplitude * 0.10000000149011612);
-    pkParams->m_fFogDepth = (float)(m_pkSource->m_pkSettings->m_fFogDepth * g_dC75910DepthScale);
+    pkParams->m_fFogDepth = (float)(m_pkSource->m_pkSettings->m_fFogDepth * DAT_01012060);
     m_uiReflectWidth = (unsigned int)((float)m_pkSource->m_pkSettings->m_uiImageWidth * 0.25);
     m_uiReflectHeight = (unsigned int)((float)m_pkSource->m_pkSettings->m_uiImageHeight * 0.25);
 }

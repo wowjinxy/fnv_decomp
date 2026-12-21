@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NavMeshSearchClosePoint.h"
 #include "../../../include/PathingRequest.h"
 #include "../../../include/PathingLocation.h"
@@ -286,7 +287,6 @@ struct PathingAvoidNodeArray_Sub : PathingAvoidNodeArray
 
 bool __cdecl IsPathingLocationClear(PathingLocation* loc, float f);
 
-extern double DAT_01012060;
 
 struct NiPoint3_Sub : NiPoint3
 {

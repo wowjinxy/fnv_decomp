@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout/ai/actor_rtm_variant.cpp - RTM variant unit created 2026-11-01 by rtm_route.py: community reworks of src/fallout/ai/actor.cpp that match byte for byte only
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
@@ -414,7 +415,6 @@ extern CameraNode* DAT_011e07d4;
 extern CameraNode* DAT_011e07d0;
 extern int DAT_01267e64;
 extern int DAT_012683ec;
-extern const double DAT_01012060;
 extern const double DAT_01021798;
 
 bool __cdecl Main_GetSceneIsComplex();

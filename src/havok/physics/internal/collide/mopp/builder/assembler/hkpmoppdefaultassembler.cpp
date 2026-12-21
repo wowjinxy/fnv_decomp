@@ -1,3 +1,4 @@
+#include "../../../../../../../../include/FnvFloatConstants.h"
 #include "../../../../../../../../include/hkArray.h"
 
 #include "../../../../../../../../include/hkMemoryRouter.h"
@@ -2398,7 +2399,6 @@ int __thiscall MyTree::hkpMoppDefaultAssembler_preCalcScale(KdNode* currentNode,
 }
 
 #include <xmmintrin.h>
-extern double _gModifierZero;
 struct FUN_00e07b90_bounds
 {
     float unk00, unk04, unk08, minimumX, maximumX, minimumY, maximumY, minimumZ, maximumZ;
@@ -2419,7 +2419,7 @@ void __stdcall hkpMoppDefaultAssembler_getScaleInfo(const FUN_00e07b90_bounds* b
     _mm_store_ps(&result->x, minCorner);
     float fLargestExtent = 0.0f;
     float extent = bounds->maximumX - bounds->minimumX;
-    if (!(extent < _gModifierZero))
+    if (!(extent < DAT_01012060))
         fLargestExtent = extent;
     extent = bounds->maximumY - bounds->minimumY;
     if (!(fLargestExtent > extent))

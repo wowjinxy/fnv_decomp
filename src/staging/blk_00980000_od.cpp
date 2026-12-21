@@ -8634,7 +8634,7 @@ struct Danger
 };
 
 extern float DAT_010236e0, DAT_01018bfc, DAT_01017718;
-extern double DAT_01011590, DAT_0106b9e8, DAT_01012060, DAT_0106cd60;
+extern double DAT_01011590, DAT_0106b9e8, DAT_0106cd60;
 
 bool Pathing_ComputeApproximatePathingDistance(const void*, const void*, Path*, float*, List*);
 int Pathing_GetCoverPoints(Search*, Nodes*);

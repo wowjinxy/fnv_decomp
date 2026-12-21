@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/Actor.h"
 #include "NiParticleTypes.h"
 #include "../../../../include/BeamProjectile.h"
@@ -1256,7 +1257,6 @@ struct S_00979a70_Obj
 };
 
 extern int DAT_011f4acc;
-extern const double DAT_01012060;
 bool __cdecl NiObject_IsKindOf(const void* rtti, S_00979a70_Obj* obj);
 
 

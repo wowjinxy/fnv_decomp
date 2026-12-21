@@ -403,7 +403,6 @@ struct GlobalObject_0045cf30 : FUN_0050e620_S
 {
 };
 extern unsigned char DAT_011c8fa0;
-extern double _DAT_01012060;
 extern Setting g_011c8fb0;
 extern GlobalObject_0045cf30 g_011c8ff0;
 extern GlobalObject_0045cf30 g_011c9028;
@@ -571,7 +570,6 @@ class FUN_00507da0_cls
     void TESEffectShader_AnimateValue(float afCurrentValue, float afTimeDelta, float afTime, unsigned char abFade, float afFadeIn);
     void TESEffectShader_BirthParticles(float a, float b, float c, unsigned char flag);
 };
-extern "C" double gModifierZero;
 extern float runtimeInitializationFloat2255;
 float sin_004e44b0(float fValue);
 class B5081D0Actor
@@ -582,7 +580,6 @@ class B5081D0Actor
 
     float TESEffectShader_CalculateEdgeAlphaPulse(float fTime);
 };
-extern "C" double gModifierZero;
 extern float runtimeInitializationFloat2255;
 float C508240Curve(float fValue);
 class C508240Ref
@@ -1080,7 +1077,6 @@ extern double DAT_010290d8;
 extern double DAT_01011588;
 extern double DAT_010290d0;
 extern double DAT_010290c8;
-extern double DAT_01012060;
 extern double DAT_01021928;
 extern double DAT_01020998;
 extern double DAT_01012070;

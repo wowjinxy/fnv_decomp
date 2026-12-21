@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/sky/moon.cpp: Moon, TaskQueueInterface (11 functions)
 
 #include "../../../include/BSShaderManager.h"
@@ -191,7 +192,6 @@ Moon::Moon(const char* apMoonName, float afAngleFadeStart, float afAngleFadeEnd,
 struct TESSaveLoadGame;
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-extern double _gModifierZero;
 extern double _DAT_010231b0;
 extern double DAT_01012638;
 extern double DAT_0103c348;
@@ -285,10 +285,10 @@ void Moon::Update(::Sky* apSky, float afSecondsPassed)
         fPos = DAT_010249d8;
     }
     fTimePassed = GetFieldEC((const char*)apSky) - fLastPosUpdate;
-    if (fTimePassed < _gModifierZero)
+    if (fTimePassed < DAT_01012060)
         fTimePassed = fTimePassed + 24.0;
     fPos = fSpeed * DAT_01012638 * fTimePassed + fPos;
-    while (fPos < _gModifierZero)
+    while (fPos < DAT_01012060)
         fPos = fPos + DAT_0103c348;
     while (fPos >= DAT_0103c348)
         fPos = fPos - DAT_0103c348;
@@ -300,7 +300,7 @@ void Moon::Update(::Sky* apSky, float afSecondsPassed)
     fvisShadow = BSMIN(fvisShadow, fvisStars);
 
     if (eUpdateMoonTexture == US_INITIALIZE ||
-        (eUpdateMoonTexture == US_WHEN_CULLED && fvisMoon <= _gModifierZero && fvisShadow <= _gModifierZero))
+        (eUpdateMoonTexture == US_WHEN_CULLED && fvisMoon <= DAT_01012060 && fvisShadow <= DAT_01012060))
     {
         SkyShaderProperty* pprop =
             (SkyShaderProperty*)((PropHelper*)((const Flt*)&spMoonMesh)->operator unsigned int())->GetProperty(3);
@@ -329,14 +329,14 @@ void Moon::Update(::Sky* apSky, float afSecondsPassed)
         ((FUN_00524ac0_shell*)&matrixMoonX)->FUN_00524ac0(-fPos * DAT_01023128);
         ((FUN_004a0c90_shell*)&matrixMoonZ)->FUN_004a0c90(fZOffset * DAT_01023128);
         ((NiAVObject*)((const Flt*)&spRoot)->operator unsigned int())->SetLocalRotation(matrixMoonX * matrixMoonZ);
-        if (fvisMoon <= _gModifierZero && fvisShadow <= _gModifierZero)
+        if (fvisMoon <= DAT_01012060 && fvisShadow <= DAT_01012060)
         {
             ((NiAVObject*)((const Flt*)&spRoot)->operator unsigned int())->SetAppCulled(true);
         }
         else
         {
             ((NiAVObject*)((const Flt*)&spRoot)->operator unsigned int())->SetAppCulled(false);
-            if (fvisMoon <= _gModifierZero ||
+            if (fvisMoon <= DAT_01012060 ||
                 !((::NiAVObject*)((const Flt*)&spMoonMesh)->operator unsigned int())->GetDisplayObject())
             {
                 ((NiAVObject*)((const Flt*)&spMoonNode)->operator unsigned int())->SetAppCulled(true);
@@ -356,7 +356,7 @@ void Moon::Update(::Sky* apSky, float afSecondsPassed)
                 if (pshadeProperty)
                     ((NiColorA*)&pshadeProperty->propertyData[0x60])->a = fvisMoon;
             }
-            if (fvisShadow <= _gModifierZero ||
+            if (fvisShadow <= DAT_01012060 ||
                 !((::NiAVObject*)((const Flt*)&spShadowMesh)->operator unsigned int())->GetDisplayObject())
             {
                 ((NiAVObject*)((const Flt*)&spShadowNode)->operator unsigned int())->SetAppCulled(true);

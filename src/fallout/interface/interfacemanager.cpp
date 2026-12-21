@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "fnv_setting_globals.h"
 #include "fnv_screen_size.h"
@@ -8244,7 +8245,6 @@ void __thiscall FUN_007e6700_Class::ProcessState_007e6700()
 }
 
 extern float DAT_01204360;
-extern const double DAT_01012060;
 extern int DAT_01203b58[];
 extern float DAT_01203350[];
 extern int DAT_01203f58[];
@@ -9187,7 +9187,6 @@ struct VATS
 };
 extern VATS DAT_011f2250;
 extern bool DAT_011e0780;
-extern const double DAT_01012060;
 double __cdecl GetCameraShakeMult();
 struct IfaceStub
 {

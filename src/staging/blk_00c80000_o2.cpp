@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArray.h"
 
 // src/staging/blk_00c80000_o2.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -6216,7 +6217,6 @@ FUN_00c90830::FUN_00c90830() : m_kLock(4000)
     m_iArrayLength = 0;
 }
 
-extern const double DAT_01012060;
 
 struct FUN_00c90e00
 {

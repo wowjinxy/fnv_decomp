@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 // fallout/interface/menus/vatsmenu.cpp (58 functions)
 
@@ -2252,7 +2253,6 @@ struct FUN_007f06d0_Node
 };
 
 extern float DAT_010718c0;
-extern double DAT_01012060;
 extern double DAT_01012070;
 void* __stdcall Main_GetWorldSceneGraph(FUN_007f06d0_Tri* t, float* f0, float* f6, float r);
 
@@ -4893,7 +4893,6 @@ namespace fnv_007f1290 {
 extern float DAT_01016970;
 extern float DAT_0101e704;
 extern double DAT_01012070;
-extern double DAT_01012060;
 extern double DAT_01017a40;
 extern double DAT_01011590;
 extern WeaponX* DAT_011ca278;
@@ -5018,10 +5017,10 @@ float VATSMenu::CalculateVATSChance(LimbListM* targetNode)
     fnv_007f1290::SetContextInfo(reinterpret_cast<fnv_007f1290::TempSound1290*>(pTemporaryVATSCommand.m_pActionObject), &pTemporaryVATSCommand);
     fnv_007f1290::FUN_005e58f0(8, xDAT_011dea3c, otherA ? otherA : fnv_007f1290::DAT_011ca278, xDAT_011f21cc, &maximumA);
     fnv_007f1290::FUN_005e58f0(0x21, xDAT_011dea3c, &effectsB);
-    bConcentratedFirePerk = (effectsB != fnv_007f1290::DAT_01012060) ? true : false;
+    bConcentratedFirePerk = (effectsB != ::DAT_01012060) ? true : false;
     if (maximumA > kResult)
         kResult = maximumA;
-    if (target->fHitChance == fnv_007f1290::DAT_01012060 && kResult > fnv_007f1290::DAT_01012060)
+    if (target->fHitChance == ::DAT_01012060 && kResult > ::DAT_01012060)
         target->fHitChance = kResult;
     return kResult;
 }
@@ -7887,7 +7886,7 @@ extern Actor* DAT_011f21cc;
 extern int DAT_011f2250;
 extern int DAT_011a59f0;
 extern const float DAT_0106b158, DAT_01016970, DAT_0101df44, DAT_01023cd8;
-extern const double DAT_0102f248, DAT_010357e8, DAT_01012060;
+extern const double DAT_0102f248, DAT_010357e8;
 void* InterfaceManager_GetSingleton();
 bool InterfaceManager_Has360Controller();
 BSFaceGenNiNode* Main_GetWorldSceneGraph();
@@ -8289,7 +8288,6 @@ extern Mgr DAT_011cdcbc;
 extern Mgr DAT_011cd7d8;
 extern double DAT_0102e430;
 extern double DAT_01011590;
-extern double DAT_01012060;
 extern double DAT_01012070;
 extern float DAT_010718c0;
 

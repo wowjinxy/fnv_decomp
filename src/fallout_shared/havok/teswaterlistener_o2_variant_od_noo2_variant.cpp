@@ -28,7 +28,6 @@ extern "C" float __cdecl ExpFloat(float);
 float exp_00630aa0(float value);
 extern "C" double __cdecl _exp(double);
 float ExpFloat(float value);
-extern float _gModifierZero;
 float __cdecl SignOfFloat(float a);
 struct FUN_005631e0_shell
 {

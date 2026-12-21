@@ -4318,7 +4318,6 @@ class FUN_00c90830 : public C90830ReferencedObject
     FUN_00c90830();
     virtual ~FUN_00c90830();
 };
-extern const double DAT_01012060;
 struct FUN_00c90e00
 {
     virtual void unk00();

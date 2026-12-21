@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/pathfinding/navmesh_util.cpp: NavMesh, std, CircularArc, ASC and more (100 functions)
 
 #define FNV64_NIPOINTER_INLINE_BODIES
@@ -886,7 +887,6 @@ namespace std {
 float __cdecl abs(float);
 }
 
-extern double _gModifierZero;
 
 // Builds per-vertex edge lists from triangle edges, pairs edges into portals, and assigns each triangle the nearest portal vertex within a radius.
 // @fnv 0x00699b60
@@ -1011,12 +1011,12 @@ void NavMesh::BuildPortalPOVs()
             NiPoint3 cross = edge1.Cross(edge2);
             float fdot = edge1.DotProduct(edge2);
             bool badd = false;
-            if (fdot > _gModifierZero)
+            if (fdot > DAT_01012060)
             {
                 if (cross.z < (double)0.1f)
                 {
                     badd = true;
-                    if (cross.z > _gModifierZero)
+                    if (cross.z > DAT_01012060)
                     {
                         NiPoint3 temp = edge1;
                         edge1 = edge2;

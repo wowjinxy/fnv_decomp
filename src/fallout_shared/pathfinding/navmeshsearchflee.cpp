@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/DoorAccessData.h"
 #include "../../../include/NavMesh.h"
 #include "../../../include/NavMeshPtr.h"
@@ -52,7 +53,6 @@ template <class N, class L> class AStarNode
     N kNode;
     const N& FUN_00413f40() const;
 };
-extern double _gModifierZero;
 
 // @fnv 0x006a9a70
 // pdb: NavMeshSearchFlee::IsGoalNode | NavMeshSearchFlee.obj | retail, vtable slot, high
@@ -91,7 +91,7 @@ bool NavMeshSearchFlee::IsNodeValid(const AStarNode<NavMeshTriangleReference, Na
     fscore = 0.0f;
     if (static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray())
         fscore = static_cast<const PathingRequest*>(pCurrentRequest)->GetAvoidNodeArray()->GetAvoidanceAtPoint(nodeCenter);
-    return fscore <= _gModifierZero;
+    return fscore <= DAT_01012060;
 }
 
 void BSClamp_float(float&, float, float);

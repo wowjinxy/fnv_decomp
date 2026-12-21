@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSSimpleList.h"
 #include "../../../../include/FnvWarning.h"
 #include "../../../../include/ListBox_ItemChange___.h"
@@ -1601,7 +1602,6 @@ void BarterMenu::CompleteTransaction()
         fnv_0072fd10::g_player_011dea3c->GetProcess()->SetCurrentAmmunition(0);
 }
 
-extern double DAT_01012060;
 void __cdecl InterfaceManager_UpdatePipBoyInventoryEffects(int pTileFade1, int pTileFade2, int pTilePulseSTR, S_0072e370_Item* pItemPulseSTRREQ, int abSkill);
 
 struct TESBoundObjectExt

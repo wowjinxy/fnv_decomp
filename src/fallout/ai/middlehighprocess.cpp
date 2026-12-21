@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/TESSaveLoadGame.h"
 #include "../../../include/SETTING_VALUE.h"
 // fallout/ai/middlehighprocess.cpp: MiddleHighProcess, FurnitureProcess, ActorPackage_GetTarget_Helper and more (180 functions)
@@ -8278,7 +8279,6 @@ class B91FD90TimeGlobal
     float GetMovementDelta();
 };
 
-extern const double gModifierZero;
 extern B91FD90TimeGlobal g_kB91FD90Time;
 
 class B91FD90Owner
@@ -8461,7 +8461,7 @@ void B91FD90Owner::MiddleHighProcess_ProcessDialogue(B91FD90Actor* apActor)
     if (apActor == pkTarget)
         pkTarget = pkOther;
 
-    if (pkPackage->m_fTimer > gModifierZero)
+    if (pkPackage->m_fTimer > DAT_01012060)
     {
         pkPackage->m_fTimer -= g_kB91FD90Time.GetMovementDelta();
     }
@@ -9427,7 +9427,6 @@ extern CvActor* g_cvPlayer;
 extern CvTimer g_cvTimer;
 CvMgr* __cdecl CvGetMgr(int a);
 float __cdecl CvMax(float a, float b);
-extern const double dbl_01012060;
 extern const double dbl_01012070;
 extern const double dbl_01011590;
 extern const double dbl_01017a40;
@@ -9909,7 +9908,7 @@ struct CvOwner
 void CvOwner::UpdateLevel(CvActor* target, bool useTarget)
 {
     float result = 0.0f;
-    if (GetValue() <= dbl_01012060)
+    if (GetValue() <= DAT_01012060)
     {
         if (m220.GetList() != 0)
         {
@@ -9988,7 +9987,7 @@ void CvOwner::UpdateLevel(CvActor* target, bool useTarget)
         {
             result = flt_01016410;
         }
-        else if (result < dbl_01012060)
+        else if (result < DAT_01012060)
         {
             result = 0.0f;
         }
@@ -27808,7 +27807,6 @@ struct TimeGlobal
     float FUN_0084d030();
 };
 extern TimeGlobal g_timeGlobal;
-extern double DAT_01012060;
 extern float DAT_01012054;
 extern float DAT_01030ff0;
 int FUN_00ecadb8();
@@ -28397,7 +28395,6 @@ extern Setting g_settingStub;
 extern VATS g_vatsStub;
 extern Actor* g_playerStub;
 extern Actor* g_vatsTargetStub;
-extern double g_zeroStub;
 
 struct AutoFireProcess : MiddleHighProcess
 {
@@ -28425,7 +28422,7 @@ unsigned char AutoFireProcess::UpdateAutoFire(Actor* apActor)
     float fRate = pWeap->GetFireRate() * pWeap->GetRateMult(((WeapEntryStub*)pWeapon)->HasModFlag(8));
     unsigned char cShots2 = 0;
     float fInterval = 1.0f / fRate;
-    while (fAutomaticShotDelay < g_zeroStub)
+    while (fAutomaticShotDelay < DAT_01012060)
     {
         fAutomaticShotDelay += fInterval;
         cShots2++;
@@ -28538,7 +28535,6 @@ float __cdecl FUN_006e25d0();
 bool __cdecl HasPathingSolution(void*);
 extern float DAT_010231d0;
 extern float DAT_01012054;
-extern double DAT_01012060;
 // Proc9's own virtual calls: slots 520 on of the MiddleHighProcess vtable as this view declares them
 struct Proc9Slots : MiddleLowProcess
 {

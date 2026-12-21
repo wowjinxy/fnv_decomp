@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 extern "C" void* const DAT_0102814c[];
 extern "C" void* const DAT_01028128[];
 
@@ -880,7 +881,6 @@ typedef Setting* (__thiscall *AssignSettingFloatFn)(Setting*, float);
 typedef bool (__thiscall *AssignSettingByteFn)(Setting*, unsigned char);
 
 extern unsigned char DAT_011c8fa0;
-extern double _DAT_01012060;
 
 extern Setting g_011c8fb0;
 extern Setting g_011c8ff0;
@@ -1174,7 +1174,6 @@ void FUN_00507da0_cls::TESEffectShader_BirthParticles(float a, float b, float c,
     TESEffectShader_AnimateValue(a, b, c, flag, FUN_0051b8e0(GetField90Float(BGSProjectile_GetMuzzleFlashDuration(Explosion_GetRadius(NiAVObject_GetWorldScale())))));
 }
 
-extern "C" double gModifierZero;
 extern float runtimeInitializationFloat2255;
 
 float sin_004e44b0(float fValue);
@@ -1194,13 +1193,12 @@ class B5081D0Actor
 // pdb params: afTime
 float B5081D0Actor::TESEffectShader_CalculateEdgeAlphaPulse(float fTime)
 {
-    if (GetFloatAt64() > gModifierZero)
+    if (GetFloatAt64() > DAT_01012060)
         return GetFloatAt64() * sin_004e44b0(fTime * runtimeInitializationFloat2255 * GetFloatAtOffset68());
     else
         return 1.0f;
 }
 
-extern "C" double gModifierZero;
 extern float runtimeInitializationFloat2255;
 
 float C508240Curve(float fValue);
@@ -1220,7 +1218,7 @@ class C508240Ref
 // pdb params: afTime
 float C508240Ref::TESEffectShader_CalculateFillAlphaPulse(float afValue)
 {
-    if (GetScale() > gModifierZero)
+    if (GetScale() > DAT_01012060)
         return GetScale() * C508240Curve(afValue * runtimeInitializationFloat2255 * GetHeight());
     else
         return 1.0f;
@@ -1945,7 +1943,6 @@ extern double DAT_010290d8;
 extern double DAT_01011588;
 extern double DAT_010290d0;
 extern double DAT_010290c8;
-extern double DAT_01012060;
 extern double DAT_01021928;
 extern double DAT_01020998;
 extern double DAT_01012070;

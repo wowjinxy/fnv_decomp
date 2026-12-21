@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/hkArray.h"
 // staging/blk_00e40000_o2.cpp: KnotVector, ThunkDerived, FourComponentVector, Quat4 and more (195 functions)
 
@@ -6013,7 +6014,6 @@ struct BoundaryTable {
     float initialScale;
 };
 
-extern double _gModifierZero;
 extern float DAT_0104da4c;
 __declspec(selectany) extern const float runtimeFloatSettingDefault1085 = 1.1f;
 
@@ -6064,7 +6064,7 @@ static void hkVehicleFrictionSolverClipImpulse(SolverState* __restrict state, co
     cnt = cnt - 1.0f;
     float index = squaredLength - cnt;
     float idx;
-    idx = (float)(index - _gModifierZero);
+    idx = (float)(index - DAT_01012060);
     idx = (float)fabs(idx);
     if (idx < DAT_0104da4c)
         index = DAT_0104da4c;
@@ -6098,7 +6098,7 @@ static void hkVehicleFrictionSolverClipImpulse(SolverState* __restrict state, co
     state->m_80 = updatedY;
 
     float fTailNormSq = state->m_60 * state->m_60 + state->m_68 * state->m_68;
-    idx = (float)(fTailNormSq - _gModifierZero);
+    idx = (float)(fTailNormSq - DAT_01012060);
     idx = (float)fabs(idx);
     if (idx < DAT_0104da4c)
         fTailNormSq = DAT_0104da4c;

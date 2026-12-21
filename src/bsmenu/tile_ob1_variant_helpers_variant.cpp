@@ -942,7 +942,6 @@ extern MenuArray DAT_011f3508;
 int __cdecl Tile_GetMenuByClass(int id);
 void __cdecl AutoTileLock_AutoTileLock();
 void __cdecl Object___imp__LeaveCriticalSection_Thunk();
-extern const double _gModifierZero;
 class MenuLockB35 {
 public:
     MenuLockB35() { AutoTileLock_AutoTileLock(); }

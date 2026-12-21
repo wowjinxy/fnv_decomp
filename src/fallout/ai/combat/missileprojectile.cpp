@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/NiUpdateData.h"
 #include "../../../../include/FnvWarning.h"
 #include "../../../../include/NiBound.h"
@@ -387,7 +388,6 @@ struct FUN_009a7f00_obj
 };
 
 int DAT_011f2250;
-extern double _DAT_01012060;
 
 // Computes flags from the actor base's pathing/target state and the global flags, then sets each beam flag via FUN_005de0a0 and calls FUN_009bda10.
 // @fnv 0x009b7cc0
@@ -643,7 +643,6 @@ MissileProjectile::~MissileProjectile()
 }
 
 extern NiRTTI DAT_011f4428;
-extern double _DAT_01012060;
 
 // POD snapshot: 0x009b7e40 copies four words; NiBound's declared copy constructor adds a call.
 struct ProjectileBoundSnapshot
@@ -670,7 +669,7 @@ void MissileProjectile::UpdateProjectileNodeVisibility()
     {
         NiNode* pNode5 = static_cast<NiNode*>(p3D);
         pNode5->SetAppCulled(false);
-        if (reinterpret_cast<PathReq*>(FUN_004181e0())->GetRadiusVal() > _DAT_01012060)
+        if (reinterpret_cast<PathReq*>(FUN_004181e0())->GetRadiusVal() > DAT_01012060)
         {
             if (pNode5->NiNode_GetAtChecked(0u))
                 pNode5->GetAt(0)->SetAppCulled(reinterpret_cast<bool(__thiscall*)(void*, int)>(MissileLocal::IsImpactFlagSet)(this, 0x10));

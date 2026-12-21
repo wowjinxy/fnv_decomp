@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/Actor.h"
 #include "NiParticleTypes.h"
 #include "../../../include/TESAnimationTime.h"
@@ -81,12 +82,11 @@ unsigned short MagicFogProjectile::GetSaveSize_0081ad00(unsigned int aiFlags)
     return isize;
 }
 
-extern double _gModifierZero;
-// Returns true when _m14 is greater than _gModifierZero.
+// Returns true when _m14 is greater than DAT_01012060.
 // @fnv 0x00818ba0
 bool MagicFogProjectile::IsAboveZero()
 {
-    return *(float*)((char*)this + 0x14) > _gModifierZero;
+    return *(float*)((char*)this + 0x14) > DAT_01012060;
 }
 
 // @fnv 0x00819830

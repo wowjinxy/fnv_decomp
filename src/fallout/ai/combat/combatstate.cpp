@@ -851,18 +851,17 @@ bool FUN_00998a30_shell::CombatController_GetAttackerCanSneak()
     return *(bool*)((char*)this + 0xd4);
 }
 
-extern double _gModifierZero;
 struct FUN_009990c0_s
 {
     int a;
     float value;
     bool IsNegative();
 };
-// Returns true when value is less than _gModifierZero.
+// Returns true when value is less than DAT_01012060.
 // @fnv 0x009990c0
 bool FUN_009990c0_s::IsNegative()
 {
-    return value < _gModifierZero;
+    return value < DAT_01012060;
 }
 
 struct FUN_00999100_shell
@@ -883,19 +882,18 @@ struct Modifier
 {
     float GetValue();
 };
-extern double _gModifierZero;
 struct Holder
 {
     unsigned char _pad[0xB4];
     Modifier mod;
     bool IsModifierZero();
 };
-// Returns whether the holder's modifier value equals _gModifierZero.
+// Returns whether the holder's modifier value equals DAT_01012060.
 // @fnv 0x00999120
 // pdb: CombatController::IsPlanUpdateForced | CombatState.obj | debug, call graph, high
 bool Holder::IsModifierZero()
 {
-    return mod.GetValue() == _gModifierZero;
+    return mod.GetValue() == DAT_01012060;
 }
 
 // Returns true when state is neither 3 nor 4.
@@ -2980,7 +2978,6 @@ void FUN_009a06c0_struct::SetArrayEntry(int aiIndex, TESObjectREFRHelper* apRefr
 }  // namespace fnv_009a06c0
 
 namespace fnv_009a0c50 {
-extern double _gModifierZero;
 
 extern Setting originalRuntimeFloatSetting429;
 
@@ -3015,7 +3012,7 @@ struct FUN_009a0c50_class
     void CombatState_UpdateCombatArea(bool abForceUpdate);
 };
 
-// If field_C4 is null or its byte0 is 3 and arg_8 is set, computes a modifier value and applies it via FUN_009a0910 when it exceeds _gModifierZero.
+// If field_C4 is null or its byte0 is 3 and arg_8 is set, computes a modifier value and applies it via FUN_009a0910 when it exceeds DAT_01012060.
 // @fnv 0x009a0c50
 // src: XBOX_RETAIL_PDB 0x009a0c50
 // pdb: CombatState::UpdateCombatArea | CombatState.obj | retail, call graph (shared callers), high
@@ -3031,7 +3028,7 @@ void FUN_009a0c50_class::CombatState_UpdateCombatArea(bool abForceUpdate)
         }
     }
     float f = ((CameraShotHelper*)field_1C4->GetCurrentCombatStyle())->GetField4C();
-    if (f > _gModifierZero)
+    if (f > DAT_01012060)
     {
         Ref_997440* pRef = (Ref_997440*)field_1C4->GetFieldBC();
         {
@@ -3545,7 +3542,6 @@ extern Setting originalRuntimeFloatSetting357;
 bool RandomBoolean(float);
 extern const float fCombatTimerReset999260a;
 extern const float fCombatTimerReset999260b;
-extern double _gModifierZero;
 
 struct FUN_00999260_shell
 {
@@ -3700,7 +3696,7 @@ void FUN_00999260_shell::UpdateCombatFlags()
         {
             iFlags |= 1;
         }
-        if (fValue > _gModifierZero)
+        if (fValue > DAT_01012060)
         {
             iFlags |= 2;
         }
@@ -5954,7 +5950,7 @@ struct Timer
 
 extern Setting DAT_011ce4ac, DAT_011cf660;
 extern const char DAT_0108dfb0[];
-extern double DAT_01017a40, DAT_01012060, DAT_0106b798, DAT_0102f078;
+extern double DAT_01017a40, DAT_0106b798, DAT_0102f078;
 extern float DAT_0108dfac, DAT_010162c0;
 void* ourMemset(void*, int, unsigned int);
 float CombatFormulas_CalcCombatWeaponDPS(Actor*, Weapon*, float, CombatData*, int, int);
@@ -7959,7 +7955,6 @@ bool WeaponSearch::SelectBestWeaponTarget()
 }
 
 extern double DAT_010718b8;
-extern double _gModifierZero;
 
 struct CS_Loc16
 {
@@ -8198,14 +8193,14 @@ void CS_State::UpdateRangeValue()
                 auto* pItem5 = reinterpret_cast<CS_Item*>(controller->GetCombatGroup());
                 float fA4 = pItem5->CombatGroup_GetMemberCombatStrength(pActor2);
                 float fDivA4 = pItem5->GetDivA();
-                if (fA4 >= _gModifierZero && fDivA4 > _gModifierZero)
+                if (fA4 >= DAT_01012060 && fDivA4 > DAT_01012060)
                 {
                     fImpulseRadiusSquared = fA4 / fDivA4;
-                    if (fImpulseRadiusSquared > _gModifierZero && pOwner->GetFlags()->IsSet())
+                    if (fImpulseRadiusSquared > DAT_01012060 && pOwner->GetFlags()->IsSet())
                     {
                         float _fB = pItem5->CombatGroup_GetAverageMemberDamagePerSecond(pActor2);
                         float fDivB5 = pItem5->GetDivB();
-                        if (_fB >= _gModifierZero && fDivB5 > _gModifierZero)
+                        if (_fB >= DAT_01012060 && fDivB5 > DAT_01012060)
                         {
                             float fScaled5 = pActor2->GetScaledRange(_fB);
                             float fNew2 = fScaled5 / fDivB5;

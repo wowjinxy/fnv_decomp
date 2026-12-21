@@ -12,7 +12,7 @@ from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_audio_core import selected_bodies
 from test_pass_pool import section
-from test_tile_lookup import UNITS as SCENE_UNITS
+from test_tile_lookup import UNITS as SCENE_UNITS, scene_support
 
 
 # Keep unrelated renderer, input and filesystem calls out of this executable.
@@ -227,6 +227,7 @@ def run(build, out, *, niobject=None):
         '/I' + str(headers / 'include'), '/I' + str(headers / 'src/bsmenu'), '/I' + str(out),
         *(['/I' + str(ROOT / 'src/bsshader')] if niobject else []),
         str(support / 'menu_smoke.cpp'),
+        *([] if niobject else [str(scene_support(out))]),
         *(str(support / (name + '.cpp')) for name in SCENE_UNITS
           if name.startswith('fnv_native_') and not (niobject and name == 'fnv_native_allocator')),
         str(support / 'fnv_native_global_new.cpp'), str(maps),

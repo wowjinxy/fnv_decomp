@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 #include "../../include/NiMathTolerance.h"
 extern int DAT_010b1340;
@@ -8168,12 +8169,11 @@ void ISEffectX::InitFromTexOwner(TexOwner* owner, int unused)
     SetEffectAt(1, t1, param2, 0);
 }
 
-extern "C" double gModifierZero;
 extern float g_fB9BB10Duration;
 
 static inline float B9BB10Max(float f)
 {
-    return f < gModifierZero ? 0.0f : f;
+    return f < DAT_01012060 ? 0.0f : f;
 }
 static inline float B9BB10Min(float f)
 {
@@ -14186,7 +14186,6 @@ inline float Sat2(float v)
         return 0.0f;
     return v;
 }
-extern "C" double gModifierZero;
 inline float Clamp3(float v, float lo, float hi)
 {
     v = v > hi ? hi : v;
@@ -14347,7 +14346,7 @@ float __fastcall ComputeShadowLightFade(ShadowSceneLight* self, void*, PointB9 p
         FnvMath::UnitizeComponents(toLight.x, toLight.y, toLight.z);
         float dot = (float)(-dir * toLight);
         float hi = 1.0 < dot ? 1.0f : dot;
-        float clamped = hi < gModifierZero ? 0.0f : hi;
+        float clamped = hi < DAT_01012060 ? 0.0f : hi;
         float m = MaxF(r.x, MaxF(r.y, r.z));
         return self->fLuminance = self->fLuminance * clamped * m;
     }
@@ -14358,7 +14357,6 @@ extern const double DAT_010b7e90 = (double)1.4f;
 extern double DAT_010b7e98, DAT_010731a8;
 extern const float DAT_01016264, DAT_01032adc;
 
-extern double DAT_01012060;
 extern double DAT_01012070, DAT_010231d8, DAT_010217d8, DAT_0101de30;
 static float ClipHighD(float x, double d)
 {

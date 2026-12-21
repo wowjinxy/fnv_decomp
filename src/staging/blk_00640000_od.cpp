@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00640000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -3597,7 +3597,6 @@ float Object_006428b0::GetLinkedValueFloat()
 }
 
 extern double DAT_010356d8;
-extern double DAT_01012060;
 float __cdecl FUN_00476b70(float afMin, float afMax);
 
 // @fnv 0x006429e0
@@ -3774,7 +3773,6 @@ bool ActorValueOwner_ShouldDamageKnockdownTarget(AVOwnerStub_646400* owner, int 
     return result2;
 }
 
-extern double DAT_01012060;
 extern double DAT_01016408;
 extern double DAT_01017a40;
 
@@ -3911,7 +3909,6 @@ int __cdecl Get_Ni_FAD()
     return DAT_011d5744;
 }
 
-extern double DAT_01012060;
 extern double DAT_01012070;
 
 struct FUN_0064bda0_Class

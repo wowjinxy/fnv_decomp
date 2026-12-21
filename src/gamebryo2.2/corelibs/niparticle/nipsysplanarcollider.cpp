@@ -1,4 +1,4 @@
-
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/NiAVObject.h"
 #include "../../../../include/NiBinaryStream.h"
 #include "../../../../include/NiColor.h"
@@ -346,7 +346,6 @@ inline float absf(float x)
 {
     return (float)fabs(x);
 }
-extern "C" const double DAT_01012060;
 extern "C" unsigned int DAT_012026c4;
 extern "C" float DAT_012026c0;
 struct PlaneVector : NiPoint3

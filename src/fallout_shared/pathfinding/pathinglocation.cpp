@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/pathfinding/pathinglocation.cpp: PathingLocation and pathfinding helpers (34 functions)
 
 #include "pathinglocation_decls.h"
@@ -791,7 +792,6 @@ void PathingLocation::PrintDebugText(char* apBuffer, int aiMaxSize)
 
 bool __cdecl PathingLocationTestPoint(PathingLocation* aStartLocation, NiPoint3* aGoalLocation, int apReturnIntersectionLocation, int apFilter);
 
-extern double _gModifierZero;
 
 // @fnv 0x006ded70
 // src: XBOX_DEBUG_PDB 0x006ded70
@@ -803,7 +803,7 @@ bool PathingLocation::IsValidLocation(float afRadius)
     FUN_006dd6f0(0);
     if (!FUN_006dd6a0())
         return false;
-    if (afRadius <= _gModifierZero)
+    if (afRadius <= DAT_01012060)
         return true;
     NiPoint3 kLoc4 = FUN_005c3420();
     NiPoint3 kMinX2 = kLoc4;

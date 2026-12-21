@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/Tile.h"
 #include "../../../../include/ExtraDataList.h"
 #include "../../../../include/InventoryStackRecord.h"
@@ -228,7 +229,6 @@ struct Cfg
 
 extern Cfg DAT_011d018c;
 extern double DAT_01020758;
-extern double DAT_01012060;
 
 Obj* __cdecl FUN_00480db0(Obj*);
 bool __cdecl TESContainer_IsGold(Obj*);

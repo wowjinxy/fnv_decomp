@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/ImageSpaceBlurTable.h"
 #include "../../include/ImageSpaceWaterFFT.h"
 #include <cstring>
@@ -13146,7 +13147,6 @@ extern unsigned char DAT_012005a2;
 extern float DAT_011f9410;
 extern float DAT_011add08;
 extern double DAT_01015a38;
-extern double DAT_01012060;
 extern double DAT_01012070;
 
 struct FUN_00bae560_cls

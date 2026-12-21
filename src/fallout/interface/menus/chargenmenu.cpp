@@ -1,4 +1,4 @@
-
+#include "../../../../include/FnvFloatConstants.h"
 // src/fallout/interface/menus/chargenmenu.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/interface/menus/chargenmenu.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -36,7 +36,6 @@ int __cdecl CharGenMenu_GetMenuID_()
 // @fnv 0x00753380: compiler-generated scalar deleting destructor for CharGenMenu.
 // pdb: CharGenMenu::`scalar deleting destructor' | CharGenMenu.obj | retail, vtable slot, high
 
-extern "C" double _gModifierZero;
 extern int DAT_011d9220;
 extern int DAT_011d92a0;
 struct PC7d
@@ -50,7 +49,7 @@ extern PC7d* g_thePlayer;
 // pdb params: apTile, aeIndex
 void __cdecl CharGenMenu_TagSkillsFunc(Tile* apTile, ActorValue::Index aeIndex)
 {
-    if (apTile->GetFloat(0xfac) == _gModifierZero)
+    if (apTile->GetFloat(0xfac) == DAT_01012060)
         DAT_011d92a0 = 0;
     if (apTile->ContainsTrait(DAT_011d9220))
     {

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/ListBox.h"
 #include "../../../../include/BSSimpleArray.h"
 #include "../../../../include/InterfaceManager.h"
@@ -573,7 +574,7 @@ int BSstrlen(const char*);
 void FUN_00406d30(char*, unsigned int, const char*);
 int BSstrcmp(const char*, const char*);
 extern const char DAT_01011584[], DAT_01020770[], DAT_01063d7c[];
-extern const double DAT_01017b70, DAT_01012060, DAT_0101e568;
+extern const double DAT_01017b70, DAT_0101e568;
 extern unsigned int DAT_010173f0;
 struct Messages
 {
@@ -761,7 +762,6 @@ struct TimerCalls
     unsigned int FUN_00825c00();
 };
 void __cdecl MessageMenu_ClearMessageQueueHead();
-extern double DAT_01012060;
 // @fnv 0x007aa2a0
 // pdb: MessageMenu::DoIdle | MessageMenu.obj | retail, vtable slot, high
 // pdb locals: pcurrMessage

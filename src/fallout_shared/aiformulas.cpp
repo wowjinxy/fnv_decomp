@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/aiformulas.cpp: AIFormulas (22 functions)
 
 #include "../../include/Actor.h"
@@ -284,7 +285,6 @@ float AiFormulas_AVDeriveCarryWeight(ActorValueOwner* pActorValueOwner)
 namespace fnv_00643b50 {
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting313;
 extern SettingT_GameSettingCollection_ g_011cd12c;
-extern double _DAT_01012060;
 
 // @fnv 0x00643b50
 // src: COMMUNITY 0x00643b50
@@ -302,7 +302,7 @@ float AiFormulas_AVDeriveFromPrimary(ActorValueOwner* apActor, int aiWhich)
             ((static_cast<double>(apActor->GetActorValueFloatByIndex(5)) + originalRuntimeFloatSetting313.Float()->f) *
              g_011cd12c.Float()->f)));
 
-        if (fClampedValue > _DAT_01012060)
+        if (fClampedValue > DAT_01012060)
             fResult += fClampedValue;
         break;
     }

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/TESPackage.h"
 #include "../../include/TESSaveLoadGame.h"
 #include "../../include/PackageTargetRecord.h"
@@ -2035,7 +2036,6 @@ struct TESObjectREFR_H
     TESWorldSpace* GetParentWorldSpace();
     TESObjectCELL* GetTarget();
 };
-extern double _gModifierZero;
 extern double g_d100;
 // The point is initialized from the shared return-by-value method at its first use.
 struct Frame
@@ -2120,7 +2120,7 @@ bool TESPackage::IsActorWithinPackageRadius(Actor* apMobileObject, bool bignored
     if (!frame.bsamespace)
         return false;
     frame.btriggered = false;
-    if (frame.pLoc && (double)frame.pLoc->PackageLocation_GetRadius() == _gModifierZero)
+    if (frame.pLoc && (double)frame.pLoc->PackageLocation_GetRadius() == DAT_01012060)
     {
         if (frame.pLoc->LookupAndStore(apMobileObject, apMobileObject, &frame.btriggered))
             return frame.btriggered;

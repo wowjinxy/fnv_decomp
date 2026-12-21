@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiUpdateData.h"
 #include "fnv_setting_globals.h"
 #include "../bssystem/filefinder_filefinder_decls.h"
@@ -966,7 +967,6 @@ extern "C" double __cdecl fmod(double, double);
 
 void __cdecl NormalizeSmartQuotes(unsigned char*);
 unsigned int __cdecl _strlen(const char*);
-extern double gModifierZero;
 extern double DAT_010731a8;
 
 const float TAB_WIDTH = 75.0f;
@@ -1027,7 +1027,7 @@ FontPoint3 FontDimensions::GetStringDimensions(const char* strText, int aiFont, 
         if (cletter != '~' || cletter == '\n')
             fcurrLineWidth += fcurrLetterWidth;
         if (fcurrLineWidth > afWrapwidth || cletter == '\n') {
-            if (fwrapPointWidth > gModifierZero) {
+            if (fwrapPointWidth > DAT_01012060) {
                 fcurrLineWidth -= fwrapPointWidth;
                 if (!bsoftHyphen) {
                     if (cletter == '\n')
@@ -4861,7 +4861,6 @@ TQShape* TQOwner::FontManager_MakeImage(TQStr kPath, float fX, float fY, float f
 }
 }  // namespace fnv_00a1a800
 
-extern double _gModifierZero;
 inline FontManager* FontAlignmentInstance() { return FontManager::pInstance; }
 
 struct FUN_00a12370_shell : Font {
@@ -4877,7 +4876,7 @@ struct FUN_00a12370_shell : Font {
 void FUN_00a12370_shell::Font_GetLineOffsets(const char* apTextString, float& afX, float& afY, int aiFlags, unsigned int aiStart)
 {
     FontPoint3 stringDims;
-    float fwrapWidth = (afX > _gModifierZero) ? afX : 3.4028234663852886e+38f;
+    float fwrapWidth = (afX > DAT_01012060) ? afX : 3.4028234663852886e+38f;
 
     switch (aiFlags & 0xf)
     {

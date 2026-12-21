@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/audio/falloutaudiomedia.cpp: FalloutAudioMedia, FAMThread (30 functions)
 
 #include "../../../include/ActorTaskManager.h"
@@ -191,7 +192,6 @@ extern SettingT_GameSettingCollection_ g_011dd084;
 extern double DAT_01073490;
 extern double g_d100;
 extern float DAT_0107cc20;
-extern double _gModifierZero;
 extern double DAT_01032980;
 extern float const g_011c5aa8_arg1;
 
@@ -224,7 +224,7 @@ float __cdecl ComputeAttenuatedVolume(int aeMediaType, float attenuation)
     fVolumeDb = (float)(log_0082ffd0(vol) * DAT_01073490 + attenuation * g_d100);
     if (fVolumeDb < -10000.0)
         fVolumeDb = DAT_0107cc20;
-    else if (fVolumeDb > _gModifierZero)
+    else if (fVolumeDb > DAT_01012060)
         fVolumeDb = 0.0f;
 
     vol = pow_004dd130(10.0f, (float)(fVolumeDb / DAT_01073490));

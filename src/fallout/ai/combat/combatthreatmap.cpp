@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/combat/combatthreatmap.cpp: LocalCombatThreatMap, DelStandIn, ThreatMap (8 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
@@ -180,7 +181,6 @@ struct Threat
     float Evaluate(const NiPoint3& pos, int arg, float time, float a, float b);
 };
 #include "../../../../include/BSReadWriteLock.h"
-extern double DAT_01012060;
 float __cdecl CombatTimer_GetTimer();
 
 struct ThreatMap

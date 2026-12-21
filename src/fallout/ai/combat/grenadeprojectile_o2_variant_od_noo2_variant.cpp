@@ -53,7 +53,6 @@ struct S4700
         f185(), f186(), f187(), f188(), f189(), f190(), f191(), f192(), f193(), f194();
     virtual void At30C();
 };
-extern double _gModifierZero;
 struct C009c58e0
 {
     void __thiscall RevertBGS_009c58e0(BGSLoadFormBuffer*);

@@ -12251,7 +12251,6 @@ class Time : public Calendar
 };
 
 extern Time DAT_011de7b8;
-extern double _DAT_01012060;
 
 
 class FUN_005a3a30_ObjectBase

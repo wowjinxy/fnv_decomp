@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/companionwheelmenu.cpp: CompanionWheelMenu, Foo, WheelHost, InteractionMenu and more (30 functions)
 
 #include "companionwheelmenu_decls.h"
@@ -346,7 +347,6 @@ float __cdecl NiATan(float fValue);
 int __cdecl _FUN_00ec7d40(int value);
 
 extern char $SG3295[];
-extern double _DAT_01012060;
 extern double DAT_01071e20;
 extern float DAT_01071e28;
 extern float DAT_01071e2c;
@@ -1610,7 +1610,6 @@ struct CRandom_757690
 };
 extern CInterface_757690 DAT_011d8928;
 extern CRandom_757690 DAT_011d2178;
-extern double DAT_01012060;
 extern double DAT_01017b70;
 unsigned __cdecl FUN_00ec6130(int);
 unsigned __cdecl Cmd_GetSessionTime_Execute();
@@ -2775,7 +2774,7 @@ struct HealingActor : HealingActorBase, HealingActorValues
 };
 extern HealingActor* DAT_011dea3c;
 extern char DAT_01183108, DAT_01183028, DAT_011830cc;
-extern double DAT_01012060, DAT_01012070;
+extern double DAT_01012070;
 extern float DAT_01013974;
 TESForm* FUN_0058db10(int);
 void* FUN_00ec43fb(void*, int, void*, void*, int);

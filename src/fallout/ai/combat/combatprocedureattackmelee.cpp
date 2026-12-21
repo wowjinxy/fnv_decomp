@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/Pathing.h"
 // fallout/ai/combat/combatprocedureattackmelee.cpp: CombatProcedureAttackMelee, This, MeleeProc, CombatAttackHelper and more (57 functions)
 
@@ -326,14 +327,13 @@ void FUN_009ce190_shell::CombatProcedureAttackMelee_StartAdvance()
     CombatProcedureAttackMelee_HandleAdvance();
 }
 
-extern double _gModifierZero;
 int __fastcall GetCurrentWeapon(int);
 float __cdecl CombatUtilities_GetWeaponReach(Actor*, int);
 struct FUN_009ce560_shell
 {
     float CombatProcedureAttackMelee_GetCurrentAttackReach();
 };
-// Returns the cached modifier value, recomputing it from the attacker and the value at offset 4 when it is below _gModifierZero.
+// Returns the cached modifier value, recomputing it from the attacker and the value at offset 4 when it is below DAT_01012060.
 // @fnv 0x009ce560
 // src: XBOX_PDB 0x009ce560
 // pdb: CombatProcedureAttackMelee::GetCurrentAttackReach | CombatProcedureAttackMelee.obj | retail, upstream name already matches, high
@@ -341,7 +341,7 @@ struct FUN_009ce560_shell
 float FUN_009ce560_shell::CombatProcedureAttackMelee_GetCurrentAttackReach()
 {
     Actor* pattacker = reinterpret_cast<CombatProcedure*>(this)->GetAttacker();
-    if (((float*)this)[0x16] < _gModifierZero)
+    if (((float*)this)[0x16] < DAT_01012060)
         ((float*)this)[0x16] = CombatUtilities_GetWeaponReach(pattacker, GetCurrentWeapon(((int*)this)[1]));
     return ((float*)this)[0x16];
 }
@@ -1613,7 +1613,6 @@ struct MeleeProc
     void ContinueM();
     void CombatProcedureAttackMelee_HandleBlock();
 };
-extern double _gModifierZero;
 
 // In mode 1, checks the actor's readiness, timer value and attack state, and either sets state 3, finishes, or continues the melee procedure.
 // @fnv 0x009ccfb0
@@ -1636,7 +1635,7 @@ void MeleeProc::CombatProcedureAttackMelee_HandleBlock()
             ((AnimDataM*)reinterpret_cast<CombatProcedure*>(this)->GetAttacker()->GetAnimData())->GetControllerSequence(2)->GetState() != 1)
             bAttacking4 = true;
         float fTime = timer5->GetValue(0);
-        if (fTime <= _gModifierZero && !bAttacking4)
+        if (fTime <= DAT_01012060 && !bAttacking4)
         {
             actor->Actor_SetBlock(false);
             SetStateM(3);
@@ -1926,7 +1925,6 @@ void __cdecl Warning_005b5e40(const char*, ...);
 bool __cdecl CombatController_GetShowVerboseMessages();
 void __cdecl Interface_PrintLine(const char*, ...);
 
-extern double DAT_01012060;
 extern double DAT_01012070;
 extern double DAT_01090d68;
 extern double DAT_01021798;
@@ -2121,7 +2119,6 @@ struct CombatContext
 {
     CombatNode_combatprocedureattackmelee* GetCurrentCombatStyle();
 };
-extern double DAT_01012060;
 struct MeleeProcedure
 {
     int unk00;
@@ -2196,7 +2193,7 @@ struct Options
     unsigned short FUN_004a8ae0();
 };
 extern Setting DAT_011ce380;
-extern const double DAT_01012060, DAT_0104f2f0, DAT_01020758, DAT_01017a40;
+extern const double DAT_0104f2f0, DAT_01020758, DAT_01017a40;
 extern const char DAT_01090cb8[], DAT_01090cb0[], DAT_01090ca4[], DAT_01090c9c[], DAT_01090c60[];
 bool CombatUtilities_IsActorUsingRanged(Actor*);
 float CombatFormulas_ChooseDodge(Config*, int, float, bool);

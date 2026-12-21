@@ -1529,7 +1529,6 @@ struct ArmorStub : ItemForm
 struct PlayerStub;
 extern PlayerStub* g_thePlayer;
 void __cdecl ApplyPerkModifiers(int id, PlayerStub* actor, ...);
-extern double _gModifierZero;
 bool __cdecl IsItemEquivalent(ItemForm* a, ItemForm* b);
 
 // FUN_00461cf0 (0x00461cf0, 1340 bytes) -- TESFile record scan.

@@ -1,3 +1,4 @@
+#include "../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../include/BSStringT.h"
 #include "../include/Setting.h"
@@ -1209,7 +1210,6 @@ FUN_0051b9b0_cls::FUN_0051b9b0_cls() : TESTextureBase()
     m_pVTable = &DAT_0102beb4;
 }
 
-extern double DAT_01012060;
 extern double DAT_010179e0;
 extern double DAT_0102c188;
 
@@ -1487,7 +1487,6 @@ template <class T> class SpPtr
 };
 void* NiMalloc(unsigned int);
 void* memcpy(void*, const void*, unsigned int);
-extern double DAT_01012060;
 class TreeObj
 {
   public:

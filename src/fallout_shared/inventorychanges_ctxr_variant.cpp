@@ -958,7 +958,6 @@ class B4BDF00Data
     B4BDF00Form* m_pkForm;
 };
 extern float DAT_01012054;
-extern double DAT_01012060;
 struct BookForm
 {
     unsigned int FUN_00401170();

@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout_shared/pathfinding/navmeshsearchhide.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout shared/pathfinding/navmeshsearchhide.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -249,7 +249,6 @@ int NavMeshSearchHide::BuildNodePath(ActorX* apRequest, TriRef20* aStartNode, Pa
     return !apReturnNodeArray->NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty();
 }
 
-extern const double DAT_01012060;
 
 bool __cdecl NavMeshMath_Get2DBaryCentricCoord(const NiPoint3& aV0, const NiPoint3& aV1, const NiPoint3& aV2, const NiPoint3& aLoc,
                           NiPoint3* aCoord);

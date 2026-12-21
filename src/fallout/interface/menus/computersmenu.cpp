@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSStringT.h"
 #include "../../../../include/BSSimpleArray.h"
 #include "../../../../include/StartMenu.h"
@@ -1650,7 +1651,6 @@ struct ScrollData
     Tile* pTile14;
 };
 
-extern double DAT_01012060;
 float __cdecl FUN_004e4430(float afValue);
 int __cdecl BSMAX_00647b70(int aiMinimum, int aiValue);
 int __cdecl Tile_TextToTrait(const char* apText);

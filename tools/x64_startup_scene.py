@@ -68,7 +68,7 @@ def port_scene_names(source, path):
             'reinterpret_cast<Seq*>(FnvFindSequence(manager, *FixedStrings_QSpecialIdle_AreaEffect()))')
     if path == 'src/staging/blk_00c40000_od.cpp':
         start = source.index('class FUN_00c4b470_owner {')
-        return source[:start] + source[source.index('extern double DAT_01012060;', start):]
+        return source[:start] + source[source.index('struct FUN_00c4cdc0_child', start):]
     if path == 'src/fallout_shared/bipedanim.cpp':
         start = source.index('void __cdecl BSUtilities_GetObjectByName_00c4b470(int, int, int);')
         end = source.index('\n}', source.index('void __cdecl BSUtilities_GetObjectByName_004ade00(', start))

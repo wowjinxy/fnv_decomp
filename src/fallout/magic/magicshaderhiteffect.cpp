@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/TESTexture.h"
 // fallout/magic/magicshaderhiteffect.cpp: MagicShaderHitEffect, Effect, ThisHolder, Actor and more (45 functions)
@@ -1561,7 +1562,7 @@ struct EffectShaderUpdateView : TESEffectShader
 
 bool NiObject_IsKindOf(void*, Scene*);
 extern unsigned int DAT_011f9140;
-extern double DAT_0106d508, DAT_01012060, DAT_0101a6b0;
+extern double DAT_0106d508, DAT_0101a6b0;
 extern float DAT_0106682c, DAT_01013ea4;
 unsigned int FUN_00ba52d0();
 float BSMIN(float, float);
@@ -1612,7 +1613,7 @@ bool MagicShaderHitEffect::Update(float afTimeDelta)
             __asm fstp multiplier
         }
         float actorScale = static_cast<Actor*>(pTarget)->GetAlphaMult();
-        if (actorScale > ParticleUpdate::DAT_01012060)
+        if (actorScale > ::DAT_01012060)
             multiplier /= actorScale;
     }
     if (m_kParticleShaderProperties.GetSize() > 0 && reinterpret_cast<ParticleUpdate::TestRef*>(&m_pParticleShaderNode)->FUN_0052aa80(0))
@@ -1621,7 +1622,7 @@ bool MagicShaderHitEffect::Update(float afTimeDelta)
         for (unsigned int index = 0; index < m_kParticleShaderProperties.GetSize(); index++)
             total += reinterpret_cast<ParticleUpdate::Property*>(static_cast<ParticleShaderProperty*>(m_kParticleShaderProperties.GetAt(index)))->FUN_006a78f0() * ParticleUpdate::FUN_00ba52d0();
         float available = static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->TESEffectShader_BirthParticles(total, afTimeDelta, m_fEffectShaderScale, bWasPlaying);
-        if (available > ParticleUpdate::DAT_01012060)
+        if (available > ::DAT_01012060)
             done = false;
         for (unsigned int index2 = 0; index2 < m_kParticleShaderProperties.GetSize(); index2++)
         {
@@ -1638,7 +1639,7 @@ bool MagicShaderHitEffect::Update(float afTimeDelta)
         {
             float delta = afTimeDelta / (!bWasPlaying ? static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->TESObjectWEAP_GetShotsPerSecond() : static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->GetFootWeight() * ParticleUpdate::DAT_0101a6b0);
             m_fAddonModelTimer = ParticleUpdate::BSMAX_00404010(0.0f, ParticleUpdate::BSMIN(1.0f, m_fAddonModelTimer + delta));
-            if (m_fAddonModelTimer > ParticleUpdate::DAT_01012060)
+            if (m_fAddonModelTimer > ::DAT_01012060)
                 done = false;
             delta = afTimeDelta / (!bWasPlaying ? static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->GetFloatAt144() : static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->GetValue() * ParticleUpdate::DAT_0101a6b0);
             m_fAddonModelScale = ParticleUpdate::BSMAX_00404010(0.0f, ParticleUpdate::BSMIN(1.0f, m_fAddonModelScale + delta));
@@ -1658,7 +1659,7 @@ bool MagicShaderHitEffect::Update(float afTimeDelta)
         static_cast<ParticleUpdate::EffectShaderUpdateView*>(m_pEffectShader)->UpdateShaderState(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData), afTimeDelta, m_fEffectShaderScale, m_fFirstFloatValue, bWasPlaying);
         *reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x18) *= multiplier;
         *reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x28) *= multiplier;
-        if (*reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x48) > ParticleUpdate::DAT_01012060 || *reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x38) > ParticleUpdate::DAT_01012060)
+        if (*reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x48) > ::DAT_01012060 || *reinterpret_cast<float*>(static_cast<BSShaderPPLightingProperty::TextureEffectData*>(spTexEffectData)->data + 0x38) > ::DAT_01012060)
             done = false;
     }
     if (bWasPlaying && done)

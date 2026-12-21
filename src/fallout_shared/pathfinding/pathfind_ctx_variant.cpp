@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // pathfind_ctx_variant.cpp: context variant of src/fallout_shared/pathfinding/pathfind.cpp: its stripped skeleton, as these functions were checked
 // against, for verified matches whose own declarations clash with the unit's current types.
 #include "../../../include/NiPoint3.h"
@@ -9,7 +9,6 @@ extern const NiPoint3 DAT_011f426c;
 extern const float DAT_01032adc;
 extern const float DAT_01018204;
 extern const double DAT_0106cbc8;
-extern const double DAT_01012060;
 extern const double DAT_010240c0;
 extern bool __cdecl FUN_006d7490(PathingLocation&, const NiPoint3&, PathingLocation*, void*);
 extern bool __cdecl Pathing_CheckLineOfSight(PathingLocation&, PathingLocation&, PathingLocation*, void*);

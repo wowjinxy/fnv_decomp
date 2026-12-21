@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiTPointerList.h"
 // fallout_shared/facegen/bsfacegenanimationdata.cpp: BSFaceGenAnimationData, BSFaceGenKeyframeMultiple, BSFaceGenEyeData (43 functions)
 
@@ -230,7 +231,6 @@ void BSFaceGenAnimationData_InitSDM()
     DAT_011d5744 = ::new NiFixedString("FAD");
 }
 
-extern const double gModifierZero;
 
 struct BSFaceGenAnimationData_Vtable
 {
@@ -250,7 +250,7 @@ void BSFaceGenAnimationData::ResetFaceGenAnimationData(float afTime, bool abRese
     (*reinterpret_cast<BSFaceGenAnimationData_Vtable**>(this))
         ->vfn_bc(this, afTime, abResetExpression, abResetPhoneme, abResetModifier, abResetCustomMorph);
 
-    if (afTime == gModifierZero)
+    if (afTime == DAT_01012060)
     {
         if (abResetExpression)
         {
@@ -284,7 +284,6 @@ void BSFaceGenAnimationData::ResetFaceGenAnimationData(float afTime, bool abRese
     reinterpret_cast<RecursiveSpinLock*>(reinterpret_cast<char*>(this) + 0x1a0)->Unlock();
 }
 
-extern double _gModifierZero;
 
 // @fnv 0x0064a520
 // pdb: BSFaceGenAnimationData::ResetSpeechCurrentMorphs | BSFaceGenAnimationData.obj | debug, object-file run extension, low
@@ -303,7 +302,7 @@ void BSFaceGenAnimationData::ResetFaceGenData(float afTime, bool abResetExpressi
         reinterpret_cast<void(__thiscall*)(void*, float)>((*reinterpret_cast<void***>(
             reinterpret_cast<char*>(this) + 0x10))[0x10 / 4])(reinterpret_cast<char*>(this) + 0x10, 0.0f);
 
-        if (afTime > _gModifierZero)
+        if (afTime > DAT_01012060)
         {
             reinterpret_cast<void(__thiscall*)(void*, int, float)>((*reinterpret_cast<void***>(this))[0x114 / 4])(
                 this, -1, 1.0f);
@@ -320,7 +319,7 @@ void BSFaceGenAnimationData::ResetFaceGenData(float afTime, bool abResetExpressi
         reinterpret_cast<void(__thiscall*)(void*, float)>((*reinterpret_cast<void***>(
             reinterpret_cast<char*>(this) + 0x94))[0x10 / 4])(reinterpret_cast<char*>(this) + 0x94, 0.0f);
 
-        if (afTime > _gModifierZero)
+        if (afTime > DAT_01012060)
         {
             if (abForDeath)
             {
@@ -356,7 +355,7 @@ void BSFaceGenAnimationData::ResetFaceGenData(float afTime, bool abResetExpressi
         reinterpret_cast<void(__thiscall*)(void*, float)>((*reinterpret_cast<void***>(
             reinterpret_cast<char*>(this) + 0xc8))[0x10 / 4])(reinterpret_cast<char*>(this) + 0xc8, 0.0f);
 
-        if (afTime > _gModifierZero)
+        if (afTime > DAT_01012060)
         {
             reinterpret_cast<void(__thiscall*)(void*, int, float, int)>((*reinterpret_cast<void***>(this))[0xf4 / 4])(
                 this, 0, afTime, 1);
@@ -373,7 +372,7 @@ void BSFaceGenAnimationData::ResetFaceGenData(float afTime, bool abResetExpressi
         reinterpret_cast<void(__thiscall*)(void*, float)>((*reinterpret_cast<void***>(
             reinterpret_cast<char*>(this) + 0xfc))[0x10 / 4])(reinterpret_cast<char*>(this) + 0xfc, 0.0f);
 
-        if (afTime > _gModifierZero)
+        if (afTime > DAT_01012060)
         {
             reinterpret_cast<void(__thiscall*)(void*, int, float, int)>((*reinterpret_cast<void***>(this))[0xf4 / 4])(
                 this, 3, afTime, 1);
@@ -473,7 +472,7 @@ extern const double DAT_01023128;
 void BSFaceGenAnimationData_GetTrackEyeXYMinMax(float* afMinOut, float* afMaxOut)
 {
     *afMaxOut = *originalRuntimeFloatSetting1271.Float() * DAT_01023128;
-    if (*afMaxOut < _gModifierZero)
+    if (*afMaxOut < DAT_01012060)
         *afMaxOut = 0.0f;
     if (*afMaxOut > DAT_01064f50)
         *afMaxOut = 1.5707964f;
@@ -489,7 +488,7 @@ extern const double DAT_01023128;
 void ClampMinMaxFromSetting(float* afMin, float* afMax)
 {
     *afMax = *originalRuntimeFloatSetting1271.Float() * DAT_01023128;
-    if (*afMax < _gModifierZero)
+    if (*afMax < DAT_01012060)
         *afMax = 0.0f;
     if (*afMax > DAT_01064f50)
         *afMax = 1.5707964f;
@@ -499,7 +498,6 @@ void ClampMinMaxFromSetting(float* afMin, float* afMax)
 
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting1273;
 extern const double DAT_01023128;
-extern double _gModifierZero;
 void __cdecl BSFaceGenAnimationData_GetTrackEyeXYMinMax(float*, float*);
 // @fnv 0x00649fe0
 // src: COMMUNITY 0x00649fe0
@@ -511,7 +509,7 @@ void BSFaceGenAnimationData_GetTrackDeadZoneXYMinMax(float* afMinOut, float* afM
     float fMin;
     float fScaledValue;
     *afMaxOut = *originalRuntimeFloatSetting1273.Float() * DAT_01023128;
-    if (*afMaxOut < _gModifierZero)
+    if (*afMaxOut < DAT_01012060)
         *afMaxOut = 0.0f;
     if (*afMaxOut > DAT_01064f50)
         *afMaxOut = 1.5707964f;
@@ -523,7 +521,6 @@ void BSFaceGenAnimationData_GetTrackDeadZoneXYMinMax(float* afMinOut, float* afM
 
 extern const double DAT_01023128;
 extern const double DAT_01064f50;
-extern double _gModifierZero;
 extern Setting originalRuntimeFloatSetting1274;
 void __cdecl ClampMinMaxFromSetting(float*, float*);
 
@@ -537,7 +534,7 @@ void __cdecl GetEyeAngleLimits(float* afMinOut, float* afMaxOut)
     float fminEye;
     float fmaxEye;
     *afMaxOut = *originalRuntimeFloatSetting1274.Float() * DAT_01023128;
-    if (*afMaxOut < _gModifierZero)
+    if (*afMaxOut < DAT_01012060)
         *afMaxOut = 0.0f;
     if (*afMaxOut > DAT_01064f50)
         *afMaxOut = 1.5707963705062866f;
@@ -550,7 +547,6 @@ void __cdecl GetEyeAngleLimits(float* afMinOut, float* afMaxOut)
 namespace fnv_0064b630 {
 typedef char _sizecheck_NiPoint2[sizeof(NiPoint2) == 8 ? 1 : -1];
 
-extern double _gModifierZero;
 float RandomFloat0To1();
 bool BSFaceGenManager_GetUseProceduralEyeBlinking();
 extern Setting originalRuntimeFloatSetting1263;
@@ -604,9 +600,9 @@ bool BSFaceGenAnimationData::UpdateFaceGenAnimation(float afTime)
     bool bchangedPhon;
 
     if (fnv_0064b630::BSFaceGenManager_GetUseProceduralEyeBlinking() && !*((bool*)this + 0x18e) && reinterpret_cast<NiTPointerList<BSFaceGenKeyframe*>*>((char*)this + 0x88)->IsEmpty() &&
-        *originalRuntimeFloatSetting1263.Float() > fnv_0064b630::_gModifierZero &&
-        *originalRuntimeFloatSetting1264.Float() > fnv_0064b630::_gModifierZero &&
-        *originalRuntimeFloatSetting1265.Float() > fnv_0064b630::_gModifierZero &&
+        *originalRuntimeFloatSetting1263.Float() > ::DAT_01012060 &&
+        *originalRuntimeFloatSetting1264.Float() > ::DAT_01012060 &&
+        *originalRuntimeFloatSetting1265.Float() > ::DAT_01012060 &&
         *originalRuntimeFloatSetting1266.Float() >= *originalRuntimeFloatSetting1265.Float() &&
         flookdown < *originalRuntimeFloatSetting1276.Float())
     {
@@ -629,7 +625,7 @@ bool BSFaceGenAnimationData::UpdateFaceGenAnimation(float afTime)
             pmods, *originalRuntimeFloatSetting1264.Float());
     }
 
-    if (afTime > fnv_0064b630::_gModifierZero)
+    if (afTime > ::DAT_01012060)
     {
         *((bool*)this + 0x18b) = false;
 
@@ -944,7 +940,6 @@ BSFaceGenAnimationData::~BSFaceGenAnimationData()
     BSFaceGenAnimationData::SetMorphFlags(true, true, true, true);
 }
 
-extern const double DAT_01012060;
 
 // @fnv 0x0064ac30
 // pdb: BSFaceGenAnimationData::AddCustomMorphKeyframe | BSFaceGenAnimationData.obj | debug, object-file run extension, low

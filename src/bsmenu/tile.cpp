@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "fnv_setting_globals.h"
 #include "menu_storage.h"
 #include "fnv_native_controls.h"
@@ -228,9 +229,8 @@ struct FUN_00a01440_shell : public Tile {
     float GetAccumulatedFloat();
 };
 
-extern const double gModifierZero;
 
-// Sums GetFloat(0xfa2) over this tile and its 0x28-linked chain, adding each linked tile's 0xfa2 when its 0xfa8 differs from gModifierZero.
+// Sums GetFloat(0xfa2) over this tile and its 0x28-linked chain, adding each linked tile's 0xfa2 when its 0xfa8 differs from DAT_01012060.
 // @fnv 0x00a01440
 // pdb: Tile::GetRealY | Tile.obj | retail, call graph, high
 // pdb locals: fy, ptile
@@ -240,7 +240,7 @@ float FUN_00a01440_shell::GetAccumulatedFloat()
     Tile* ptile = *(Tile**)((char*)this + 0x28);
     while (ptile != 0)
     {
-        if (ptile->GetFloat(0xfa8) != gModifierZero)
+        if (ptile->GetFloat(0xfa8) != DAT_01012060)
         {
             fTotal = ptile->GetFloat(0xfa2) + fTotal;
         }
@@ -917,7 +917,6 @@ extern FUN_00a0c7c0_Helper DAT_011f3348;
 struct P09TileFade { void UpdateTrait(int); };
 int __cdecl GetTileValueID(const char*, int);
 extern double DAT_01011588;
-extern double _gModifierZero;
 __declspec(dllimport) unsigned long __stdcall GetTickCount();
 // Starts a fade on this tile: allocates a P09Fade, fills start/end/length/type and tick, sets flash traits for types 2 and 3, then queues it via DAT_011f3348.
 // @fnv 0x00a07c60
@@ -927,7 +926,7 @@ __declspec(dllimport) unsigned long __stdcall GetTickCount();
 void FUN_00a07c60_shell::StartFade(int aiTrait, float afStart, float afEnd, float afLength, int aeFadeType)
 {
     P09Fade* pFade;
-    if (afStart != afEnd && afLength > _gModifierZero) {
+    if (afStart != afEnd && afLength > DAT_01012060) {
         float ftotalFlashes;
         ((P09TileFade*)this)->UpdateTrait(aiTrait);
         {
@@ -1608,7 +1607,6 @@ int FUN_007a71b0_cls::GetUnfilteredRaceCount()
 struct RecurseItem;
 struct RecurseNode;
 
-extern const double DAT_01012060;
 
 float __cdecl Object_ProcessEntries_00a01540(RecurseItem* self);
 
@@ -2335,7 +2333,6 @@ int F7Menu::GetUnfilteredRaceCount_007a86e0()
     return GetRaceCount() - (unsigned int)pList->FUN_00a011b0(s_iNumFiltered);
 }
 
-extern double g_dZero;
 Tile* FUN_00706cd0();
 
 struct S00a014b0_Tile : Tile {
@@ -2354,7 +2351,7 @@ float S00a014b0_Tile::SumLinkedTileTraitFAD()
     pChild = *(Tile**)((char*)this + 0x28);
     while (pChild) {
         Tile* pNext2;
-        if (pChild->GetFloat(0xfa8) != g_dZero || (pNext2 = *(Tile**)((char*)pChild + 0x28), pNext2 == FUN_00706cd0()))
+        if (pChild->GetFloat(0xfa8) != DAT_01012060 || (pNext2 = *(Tile**)((char*)pChild + 0x28), pNext2 == FUN_00706cd0()))
             fTotal += pChild->GetFloat(0xfad);
         pChild = *(Tile**)((char*)pChild + 0x28);
     }

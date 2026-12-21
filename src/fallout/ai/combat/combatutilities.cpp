@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 // Avoid collision with the compiler-generated constructor closure in TESBoundObject.
 #define __local_vftable_ctor_closure FNVLocalVftableCtorClosure
@@ -321,7 +322,6 @@ float ComputeLaunchAngle(float afDeltaXY, float afDeltaZ, float afSpeed, float a
     return runtimeInitializationFloat1935 * 0.25;
 }
 
-extern "C" double DAT_01012060;
 extern "C" float DAT_011f1c00;
 // Reads a base value; if not flagged, scales arg (or a queried value) squared by a queried value times a constant when above a threshold.
 // @fnv 0x009a7f00
@@ -1360,7 +1360,6 @@ void __cdecl CombatUtilities_GetTargetVelocity(TrajVec* out, void* a3);
 void __cdecl BGSProjectile_UpdateState_009a8df0(TrajOut* out, Actor* target, TrajVec p, TrajVec q, void* a4, BGSProjectile* actor, float speed,
                           bool flag);
 
-extern "C" double DAT_01012060;
 extern "C" int DAT_011cebd4;
 extern "C" int DAT_011cf270;
 extern "C" int DAT_011ceb5c;

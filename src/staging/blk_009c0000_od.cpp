@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 
 // src/staging/blk_009c0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -591,7 +592,6 @@ struct OrientationObject
 extern "C" float __cdecl atanf(float);
 extern "C" float __cdecl GetDirectionAngle(NiPoint3*);
 extern "C" float __cdecl FUN_00408840(float);
-extern const double DAT_01012060;
 extern const double DAT_01018c00;
 typedef void*(__thiscall* GetContextFn)(OrientationObject*);
 typedef float(__thiscall* GetAngleFn)(OrientationObject*, int);

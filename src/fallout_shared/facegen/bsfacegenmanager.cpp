@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/BSSimpleArray.h"
 // fallout_shared/facegen/bsfacegenmanager.cpp: BSFaceGenManager, FGModelCache, BSFaceGenModelMap_t, TESRace and more (111 functions)
 
@@ -666,7 +667,6 @@ NiExtraData* __cdecl GetExtraDataIfPresent(NiAVObject* apGeom)
 }
 
 namespace fnv_00653470 {
-extern double _gModifierZero;
 struct Morph653
 {
     void ApplyMorph_00662460(NiGeometry*, int, float);
@@ -680,7 +680,7 @@ void __cdecl BSFaceGenUtils_RefreshMeshFromBaseMorphExtraData(NiGeometry*, Geome
 // pdb locals: pmorphHair, iter
 void BSFaceGenManager_ApplyHairMorph(NiGeometry* apGeom, float afModifierValue)
 {
-    if (!apGeom || afModifierValue < _gModifierZero)
+    if (!apGeom || afModifierValue < DAT_01012060)
         return;
     Morph653* pMorph = BSFaceGenUtils_GetFaceGenMorphDataHair(apGeom);
     if (!pMorph)
@@ -725,13 +725,12 @@ int __cdecl BSFaceGenManager_GetExpressionFromEmotion(int aiValue)
     }
 }
 
-extern double _gModifierZero;
 
 // @fnv 0x00653d70
 void __cdecl SplitSignedDifference(float afValueA, float afValueB, float* param_3, float* param_4)
 {
     float diff = afValueA * -1.0 + afValueB;
-    if (diff >= _gModifierZero)
+    if (diff >= DAT_01012060)
     {
         *param_3 = 0.0f;
         *param_4 = diff;

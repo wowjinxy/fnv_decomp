@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../../include/NiPoint3Unitize.h"
 #include "../../../../include/SettingT.h"
@@ -684,7 +685,6 @@ union SETTING_VALUE;
 class GameSettingCollection;
 using ::SettingT;
 
-extern double _gModifierZero;
 extern float DAT_010923dc;
 extern float DAT_010923e0;
 extern float DAT_010923e4;
@@ -884,7 +884,7 @@ bool FUN_009e7610_shell::TurnTowardGoalAngle(float afGoalAngle, bool abForceTurn
     if (*reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0xc0))
         return false;
 
-    if (afGoalAngle < _gModifierZero)
+    if (afGoalAngle < DAT_01012060)
         afGoalAngle = fmod(float(afGoalAngle + 6.2831854820251465), 6.2831854820251465f);
     else if (afGoalAngle >= 6.2831854820251465)
         afGoalAngle = fmod(afGoalAngle, 6.2831854820251465f);
@@ -906,7 +906,7 @@ bool FUN_009e7610_shell::TurnTowardGoalAngle(float afGoalAngle, bool abForceTurn
 
     if (fabsoluteDelta > fepsilon)
     {
-        if (fdir > _gModifierZero)
+        if (fdir > DAT_01012060)
             *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0xdd) = true;
         else
             *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0xdd) = false;
@@ -1165,7 +1165,6 @@ float __cdecl GetDirectionAngle(const NiPoint3&);
 extern float DAT_01092470;
 using ::g_011e0994_arg1;
 extern double DAT_0107d1b8;
-extern double _gModifierZero;
 
 namespace std {
 float __cdecl abs(float);
@@ -1270,7 +1269,7 @@ int PathTravelUpdate::UpdatePathTravel(float afPercentTraveled, float afDeltaT)
             fgoalAngle = GetDirectionAngle(dirVec);
         if (!bpathTransition)
         {
-            if (afPercentTraveled == _gModifierZero)
+            if (afPercentTraveled == DAT_01012060)
                 StartTurningToAngle(fgoalAngle, false, bpathTransition);
             else
                 ((Actor*)pActor)->SetFurnitureHeading(fgoalAngle);
@@ -1278,7 +1277,7 @@ int PathTravelUpdate::UpdatePathTravel(float afPercentTraveled, float afDeltaT)
     }
 
     eState = 2;
-    if (afDeltaT > _gModifierZero)
+    if (afDeltaT > DAT_01012060)
         return ((ActorPathHandler*)this)->vfn_0c(afDeltaT);
     return 0;
 }
@@ -1334,7 +1333,6 @@ NiPoint3 __cdecl CombatUtilities_GetAngleToProjectedPoint(Actor*, NiPoint3);
 extern double g_d100;
 bool __fastcall GetTurretBehavior(void*);
 float __cdecl GetAngleDelta(float, float, float*);
-extern double _gModifierZero;
 using ::DAT_010923dc;
 extern Setting originalRuntimeFloatSetting220;
 extern const double DAT_01023128;
@@ -1398,7 +1396,7 @@ int FUN_009e16e0_shell::DetailedActorPathHandler_NoPathUpdate(float afDeltaT)
         if (*((bool*)this + 0xe1))
         {
             *(float*)((char*)this + 0xb8) -= afDeltaT;
-            if (*(float*)((char*)this + 0xb8) < _gModifierZero)
+            if (*(float*)((char*)this + 0xb8) < DAT_01012060)
             {
                 *((bool*)this + 0xe1) = false;
                 eresult = 0;
@@ -1444,7 +1442,7 @@ int FUN_009e16e0_shell::DetailedActorPathHandler_NoPathUpdate(float afDeltaT)
                     if (fclampedAngleDelta > frotateMax)
                         fclampedAngleDelta = frotateMax;
                     unsigned int inewMoveMode = *(unsigned int*)((char*)this + 0x60);
-                    if (!bimmobile && *(float*)((char*)this + 0x94) > _gModifierZero)
+                    if (!bimmobile && *(float*)((char*)this + 0x94) > DAT_01012060)
                     {
                         *(float*)((char*)this + 0x94) -= afDeltaT;
                         fCurrentAngle += fclampedAngleDelta * fdir;
@@ -1738,7 +1736,6 @@ float __cdecl FUN_004f6e40(float);
 void __cdecl BSClamp_float(float&, float, float);
 
 extern double DAT_01011588;
-extern double _gModifierZero;
 extern double const DAT_01020998;
 extern double _DAT_010241b0;
 extern double const DAT_01064f50;
@@ -1780,7 +1777,7 @@ void FUN_009e3560_shell::UpdatePathRotation(float afDeltaT)
         deltaToTargetPoint.Unitize_004a0c10();
         BSClamp_float(deltaToTargetPoint.z, -1.0f, 1.0f);
         float fangle;
-        if (deltaToTargetPoint.z >= _gModifierZero)
+        if (deltaToTargetPoint.z >= DAT_01012060)
         {
             fangle = FUN_004f6e40(deltaToTargetPoint.z);
             fangle = DAT_01064f50 - fangle;
@@ -1790,7 +1787,7 @@ void FUN_009e3560_shell::UpdatePathRotation(float afDeltaT)
             fangle = FUN_004f6e40(-deltaToTargetPoint.z);
             fangle = fangle - DAT_01064f50;
         }
-        if (((DetailedActorPathHandler*)this)->MoveDelta.y < _gModifierZero &&
+        if (((DetailedActorPathHandler*)this)->MoveDelta.y < DAT_01012060 &&
             (((DetailedActorPathHandler*)this)->MoveMode & 2))
         {
             rot.MakeXRotation(-fangle);
@@ -1840,7 +1837,6 @@ void FUN_009e3560_shell::UpdatePathRotation(float afDeltaT)
 
 namespace fnv_009e3d50 {
 float __cdecl BSMAX_00404010(float, float);
-extern double _gModifierZero;
 
 
 // 0x009E3D50 uses the shared handler layout; UpdatePathing is absent from its header.
@@ -1865,13 +1861,13 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
             ((PathingGraphNode*)((NiPointer<PathingSolution>&)pCurrentPathingSolution)->PathingSolution_GetLastNode())->GetLocation().GetPoint<NiPoint3>();
         return;
     }
-    if ((MoveMode & 1) && MoveDelta.y < _gModifierZero)
+    if ((MoveMode & 1) && MoveDelta.y < DAT_01012060)
         return;
-    if ((MoveMode & 2) && MoveDelta.y > _gModifierZero)
+    if ((MoveMode & 2) && MoveDelta.y > DAT_01012060)
         return;
-    if ((MoveMode & 4) && MoveDelta.x > _gModifierZero)
+    if ((MoveMode & 4) && MoveDelta.x > DAT_01012060)
         return;
-    if ((MoveMode & 8) && MoveDelta.x < _gModifierZero)
+    if ((MoveMode & 8) && MoveDelta.x < DAT_01012060)
         return;
 
     NiMatrix3 kRotationBasis;
@@ -1890,7 +1886,7 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
     float fTargetDistSqr = ((const NiPoint3&)MoveDelta).SqrLength() * 4.0;
     fTargetDistSqr = BSMAX_00404010(fTargetDistSqr, *(float*)((char*)this + 0x14) * *(float*)((char*)this + 0x14));
 
-    if (fDot < _gModifierZero || fAheadDot < _gModifierZero || fSqDist < fTargetDistSqr)
+    if (fDot < DAT_01012060 || fAheadDot < DAT_01012060 || fSqDist < fTargetDistSqr)
     {
         fDistanceTraveled = ((NiPointer<PathingSolution>&)pCurrentPathingSolution)
                              ->GetSplineLengthAtParameter(fCurrentSplineT);
@@ -1925,7 +1921,7 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
                     (float)(pCurrentPathingSolution->GetNodeCount() - 1);
                 break;
             }
-            if (fDot < _gModifierZero || fAheadDot < _gModifierZero)
+            if (fDot < DAT_01012060 || fAheadDot < DAT_01012060)
             {
                 if (fDot < fLastDot)
                     break;
@@ -2092,7 +2088,6 @@ void __cdecl UpdateAliveActorList();
 bool __cdecl DetailedActorPathHandler_CheckDetection(Actor* apActor, void* apHandler, Actor* apOtherActor, NiPoint3* aLocation, NiPoint3* aVelocityDir,
                           float afDistanceCheck, float afAvoidAngleCone, float* afOutDetection, bool abFlag);
 
-extern double _gModifierZero;
 extern const double DAT_01026998;
 extern double DAT_0106b798;
 using ::DAT_011a5cf4;
@@ -2180,7 +2175,7 @@ void EvaluateAvoidance(Actor* apActor, PathingRequest* apRequest, unsigned int a
                     kToOther.Subtract(((NiPoint3&)akStart));
                     NiPoint3 kToOtherDir = kToOther;
                     kToOtherDir.Unitize_004a0c10();
-                    if (kToOtherDir.Dot(kNormDir) < _gModifierZero)
+                    if (kToOtherDir.Dot(kNormDir) < DAT_01012060)
                         continue;
                 }
                 fTimeToTarget = fOffsetLength / fTime;
@@ -2213,7 +2208,6 @@ struct FUN_009e3c00_cls
 };
 bool __cdecl GetNavMeshHeight(PathingLocation*, float*);
 extern const double DAT_01020998;
-extern double _gModifierZero;
 struct FUN_009e77d0_cls : public DetailedActorPathHandler
 {
     void UpdatePathTether(float);
@@ -2231,7 +2225,7 @@ void FUN_009e77d0_cls::UpdatePathTether(float afPercentTraveled)
     if (bWaitingForUpdate)
     {
         bWaitingForUpdate = false;
-        if (fPathLength == _gModifierZero)
+        if (fPathLength == DAT_01012060)
         {
             iCurrentNodeIndex = pCurrentPathingSolution->GetNodeCount() - 1;
             fCurrentSplineT = (float)iCurrentNodeIndex;
@@ -2246,7 +2240,7 @@ void FUN_009e77d0_cls::UpdatePathTether(float afPercentTraveled)
         NiPoint3 actorLoc = *((const TESObjectREFR*)*(TESObjectREFR**)((char*)this + 4))->GetPos();
         NiPoint3 actorDirVec = ((const NiPoint3&)TetherTargetPoint).SubtractIntoVector(actorLoc);
         float factDotCheck = actorDirVec.Dot((const NiPoint3&)oldDirVec);
-        bool bpastGoal = factDotCheck < _gModifierZero;
+        bool bpastGoal = factDotCheck < DAT_01012060;
         float fcheck5 = DAT_01020998 / fPathLength;
         float fcheck20 = fcheck5 * 4.0;
         float fdot;
@@ -2270,7 +2264,7 @@ void FUN_009e77d0_cls::UpdatePathTether(float afPercentTraveled)
             actorToTetherDir.z = 0;
             fdot = actorToTetherDir.Dot((const NiPoint3&)oldDirVec);
             fsqrDist = actorToTetherDir.GetSquaredXYLength();
-            if ((!bpastGoal && fdot < _gModifierZero) || (bpastGoal && fdot > _gModifierZero))
+            if ((!bpastGoal && fdot < DAT_01012060) || (bpastGoal && fdot > DAT_01012060))
             {
                 if (botherSide)
                 {
@@ -2308,7 +2302,7 @@ void FUN_009e77d0_cls::UpdatePathTether(float afPercentTraveled)
         ((PathingSolution*)*(const Flt*)&pCurrentPathingSolution)
             ->GetLocationAtSplineParameter(fCurrentSplineT, &TetherTargetPoint);
         LastTetherPoint = TetherTargetPoint;
-        if (afPercentTraveled > _gModifierZero)
+        if (afPercentTraveled > DAT_01012060)
         {
             PathingLocation tetherNavMeshLoc((const NiPoint3&)TetherTargetPoint, *(::TESObjectREFR**)((char*)this + 4));
             NiPoint3 snapLocation = TetherTargetPoint;
@@ -2342,7 +2336,6 @@ bool __fastcall FUN_009e8670(unsigned int);
 int Warning(const char*, ...);
 extern double DAT_01092508;
 extern float DAT_011a5d00;
-extern double _gModifierZero;
 
 
 struct LocS
@@ -2445,8 +2438,8 @@ int FUN_009e8000_shell::UpdatePathingGoal()
                     *(NiPoint3*)((char*)this + 0x34) - *(const NiPoint3*)((const MobileObject*)*(MobileObject**)((char*)this + 4))->GetPos();
                 actorToTetherDir.z = 0.0f;
                 float fdot = ((NiPoint3&)tetherDir).Dot(actorToTetherDir);
-                if (fdot >= _gModifierZero && *(float*)((char*)this + 0x78) == _gModifierZero &&
-                    *(float*)((char*)this + 0x88) == _gModifierZero)
+                if (fdot >= DAT_01012060 && *(float*)((char*)this + 0x78) == DAT_01012060 &&
+                    *(float*)((char*)this + 0x88) == DAT_01012060)
                     bvalidCheck = false;
             }
             if (bvalidCheck)
@@ -3004,7 +2997,6 @@ float DetailedPathRemainingDistanceQueries::DetailedActorPathHandler_GetDistance
     return flength;
 }
 
-extern double _gModifierZero;
 void __cdecl BSClamp_float(float&, float, float);
 struct DetailedPathProgressQueries : DetailedActorPathHandler
 {
@@ -3017,7 +3009,7 @@ struct DetailedPathProgressQueries : DetailedActorPathHandler
 float DetailedPathProgressQueries::DetailedActorPathHandler_GetPercentTraveled()
 {
     float fRatio;
-    if (fPathLength <= _gModifierZero)
+    if (fPathLength <= DAT_01012060)
         return 1.0f;
     fRatio = vfn_18() / fPathLength;
     BSClamp_float(fRatio, 0.0f, 1.0f);
@@ -3187,7 +3179,6 @@ struct FUN_009e5480_shell
 {
     void ResetPathState();
 };
-extern double gModifierZero;
 
 // @fnv 0x009e3c00
 // pdb: DetailedActorPathHandler::UpdateTetherPosition | DetailedActorPathHandler.obj | retail, call graph (shared callers), high
@@ -3207,7 +3198,7 @@ void FUN_009e3c00_shell::AdvanceAlongPath(float afDist)
     ((FUN_009e5480_shell*)this)->ResetPathState();
     NiPoint3 newPoint;
     float fnewSplineT;
-    if (afDist >= gModifierZero)
+    if (afDist >= DAT_01012060)
         ((PathingSolution*)pCurrentPathingSolution)
             ->FindPointOnPath(this->fCurrentSplineT, afDist, 1, (int*)&fnewSplineT,
                            (NiPoint3*)&newPoint);
@@ -6255,7 +6246,7 @@ float FUN_009e7d70_shell::DetailedActorPathHandler_UpdateRotation(float afDeltaT
     BSWrap(var_8, -3.1415927f, 3.1415927f);
     float var4 = this->fRotateGoal - var_8;
     BSWrap(var4, -3.1415927f, 3.1415927f);
-    bool var2 = var4 > _gModifierZero;
+    bool var2 = var4 > DAT_01012060;
     if (std::abs(var4) > DAT_01023128)
     {
         float var_10 = ((VCallHelper_354*)this->pActor)->v213() * DAT_01023128 * afDeltaT;
@@ -6270,7 +6261,7 @@ float FUN_009e7d70_shell::DetailedActorPathHandler_UpdateRotation(float afDeltaT
         if (var_10 > std::abs(var4))
         {
             var_8 = this->fRotateGoal;
-            if (this->fMinRotateTime <= _gModifierZero)
+            if (this->fMinRotateTime <= DAT_01012060)
             {
                 this->bRotateMode = false;
                 ((ActorMover*)this->pActorMover)->FUN_00483710();
@@ -6293,7 +6284,7 @@ float FUN_009e7d70_shell::DetailedActorPathHandler_UpdateRotation(float afDeltaT
     else
     {
         var_8 = this->fRotateGoal;
-        if (this->fMinRotateTime <= _gModifierZero)
+        if (this->fMinRotateTime <= DAT_01012060)
         {
             this->bRotateMode = false;
             ((ActorMover*)this->pActorMover)->FUN_00483710();

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/SettingT.h"
 #include "../../include/BSStringT.h"
 // fallout_shared/inventorychanges.cpp: Inventory, InventoryChanges, Target, TESBipedModelForm and more (144 functions)
@@ -3005,7 +3006,6 @@ float B4BDF00Data::ItemChange_GetModifiedAttackDamage(void* apActor, float afDam
 }
 
 extern float DAT_01012054;
-extern double DAT_01012060;
 struct BookForm
 {
     unsigned int FUN_00401170();

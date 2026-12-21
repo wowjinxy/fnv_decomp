@@ -167,7 +167,6 @@ struct FUN_0066bf80_data
     float time;
 };
 struct NiCamera;
-extern double gModifierZero;
 extern "C" unsigned int __cdecl BSTreeManager_GetCamera();
 extern bool __cdecl NodeInFrustum(NiAVObject*, NiCamera*);
 #include "../../../include/MEM_CONTEXT.h"

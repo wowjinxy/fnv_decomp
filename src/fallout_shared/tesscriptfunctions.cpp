@@ -6164,7 +6164,6 @@ struct GlobalObject_0045cfe0 { int* Int(); };
 extern BSOcclusionPlane* g_thePlayer;
 extern GlobalObject_0045cfe0 g_011c63cc;
 extern NiMatrix3 DAT_011a9448;
-extern double _gModifierZero;
 
 // @fnv 0x005b78a0
 // src: EXE 0x005b78a0
@@ -6184,7 +6183,7 @@ bool Cmd_TestSeenData_Execute(const ScriptParameter* paramInfo, const char* scri
                 NiPoint3 kPos(0.0f, 0.0f, ((const TESObjectREFR*)g_thePlayer)->GetPos()->z);
                 pCellSeenData->AddToNode((::NiNode*)pNode, (::NiPoint3&)kPos, true);
                 float fAngleDifference = -1.0 * reinterpret_cast<FUN_00555ad0_shell*>(pCell)->TESObjectCELL_GetNorthRotation();
-                if (fAngleDifference != _gModifierZero)
+                if (fAngleDifference != DAT_01012060)
                 {
                     // Preserve the original raw copy without calling a constructor under /Od.
                     float kRot[sizeof(NiMatrix3) / sizeof(float)];
@@ -19543,7 +19542,6 @@ bool __cdecl Cmd_OutputLocalMapPictures_Execute()
 
 namespace fnv_005d4740 {
 extern "C" unsigned char __cdecl Script_ParseParameters(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, float*);
-extern const double DAT_01012060;
 // @fnv 0x005d4740
 // src: EXE 0x005d4740
 // pdb: Script::SetDepthOfFieldRange | TESScriptFunctions.obj | debug, object-file run extension, low
@@ -24421,7 +24419,6 @@ bool __cdecl BSShaderManager_IsRefractionEnabled();
 float BSMIN(float, float);
 float BSMAX_00404010(float, float);
 void __cdecl BSShaderPPLightingProperty_SetRefractionRecurse(RefractionTarget*, bool, float, bool, float, bool);
-extern double DAT_01012060;
 void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b9b40
@@ -38600,7 +38597,6 @@ bool __cdecl Cmd_SetWeaponHealthPerc_Execute(const void* params, const char* tex
 }
 
 extern double DAT_01017a40;
-extern double DAT_01012060;
 unsigned int __cdecl FUN_004873d0(TESForm* pkForm);
 
 struct HealthExtraList5da

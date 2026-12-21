@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // Distinct original implementations share reconstructed identifiers.
 // Keep each matched body under its own address-qualified name.
 #define Destroy Destroy_fnv_007cb510
@@ -1041,7 +1042,6 @@ struct FUN_007d61e0_shell : public StartMenu
 };
 
 int __cdecl GetTileValueID(char const*, int);
-extern double gModifierZero;
 extern double DAT_0101e568;
 
 // @fnv 0x007d61e0
@@ -1053,7 +1053,7 @@ void FUN_007d61e0_shell::FadeTile(int aeIndex, bool abFadeIn, int aiTrait, float
     {
         aiTrait = GetTileValueID("_alpha", -1);
     }
-    if (afFadeTime < gModifierZero)
+    if (afFadeTime < DAT_01012060)
     {
         afFadeTime = 0.25f;
     }
@@ -1064,7 +1064,7 @@ void FUN_007d61e0_shell::FadeTile(int aeIndex, bool abFadeIn, int aiTrait, float
             ((Tile**)((char*)this + 0x28))[aeIndex]->SetTraitFade(aiTrait, 0.0f, 255.0f, afFadeTime,
                                                                   (Tile::TILE_FADE_CONTROL_TYPE)0);
         }
-        else if (!abFadeIn && ((Tile**)((char*)this + 0x28))[aeIndex]->GetFloat(aiTrait) > gModifierZero)
+        else if (!abFadeIn && ((Tile**)((char*)this + 0x28))[aeIndex]->GetFloat(aiTrait) > DAT_01012060)
         {
             ((Tile**)((char*)this + 0x28))[aeIndex]->SetTraitFade(aiTrait, 255.0f, 0.0f, afFadeTime,
                                                                   (Tile::TILE_FADE_CONTROL_TYPE)0);
@@ -3104,7 +3104,6 @@ struct P03Value
     void Tile_Value_SetFloat(int);
 };
 int __cdecl GetTileValueID(const char*, int);
-extern double _gModifierZero;
 extern const char _kListBoxNumFiltered[];
 
 struct FUN_007d6ff0_shell
@@ -3155,7 +3154,7 @@ void* FUN_007d6ff0_shell::CreateListItem(int aAssociatedData, const char* apcIte
             pTile->Set(0xfac, m_usPassCountLocal++);
         }
         if (((VATSMenu*)this)->GetSelectedTargetIndex() == 1 &&
-            ((TGF*)pParent)->GetFloat(GetTileValueID(_kListBoxNumFiltered, -1)) > _gModifierZero)
+            ((TGF*)pParent)->GetFloat(GetTileValueID(_kListBoxNumFiltered, -1)) > DAT_01012060)
         {
             P03Value* pheight = (P03Value*)static_cast<StartMenuTileTraits*>(pParent)->FindTraitValue(0xfb0);
             pheight->RemoveFromReactions();
@@ -4039,7 +4038,6 @@ void KeyBindingListBuilder::StartMenu_PopulateControlsListBox()
     }
 }
 
-extern "C" double gModifierZero;
 
 class C7D1360Actor
 {
@@ -4951,12 +4949,12 @@ class C7D1360Actor
     bool PlayerCharacter_IsInSlowMo();
 };
 
-// Returns whether m_fValue is greater than gModifierZero.
+// Returns whether m_fValue is greater than DAT_01012060.
 // @fnv 0x007d1360
 // src: COMMUNITY 0x007d1360
 bool C7D1360Actor::PlayerCharacter_IsInSlowMo()
 {
-    return m_fValue > gModifierZero;
+    return m_fValue > DAT_01012060;
 }
 
 struct FUN_007d1400_Class
@@ -6623,7 +6621,6 @@ void OptionListPopulation::StartMenu_PopulateOptionsListBox(int aiModes)
 namespace fnv_007d52a0 {
 extern "C" const char str_0107702c[];
 
-extern double DAT_01012060;
 
 extern float DAT_0105559c;
 
@@ -7016,7 +7013,6 @@ struct TimerProxy
 extern TimerProxy* DAT_011c3f3c;
 extern bool DAT_011daacd, DAT_011daace;
 extern const float DAT_01012054;
-extern const double DAT_01012060;
 struct PanelProxy
 {
     unsigned int value;

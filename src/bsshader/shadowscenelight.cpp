@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSShaderLevels.h"
 // bsshader/shadowscenelight.cpp: ShadowSceneLight and shared rendering helpers (22 functions)
 
@@ -583,7 +584,6 @@ inline float MaxF(float a, float b)
 {
     return a > b ? a : b;
 }
-extern double _gModifierZero;
 
 // Computes a light's attenuation at apPoint from its dimmed color and distance/radius falloff, storing and returning the result at this+0xc.
 // @fnv 0x00b9bc50
@@ -600,7 +600,7 @@ float ShadowSceneLight::ComputeLightAttenuation(NiPoint3 apPoint, NiLight* apIgn
     if (bPointLight)
     {
         float fdistance = (reinterpret_cast<const NiPoint3&>(apPoint) - lightPos).Length() / plightRadius;
-        fdistance = MinF(1.0f, fdistance < _gModifierZero ? 0.0f : fdistance);
+        fdistance = MinF(1.0f, fdistance < DAT_01012060 ? 0.0f : fdistance);
         fLuminance = 1.0f - fdistance * fdistance;
     }
     fLuminance = MaxF(lightColor.r, MaxF(lightColor.g, lightColor.b)) * fLuminance;

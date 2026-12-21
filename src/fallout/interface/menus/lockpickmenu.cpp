@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/RendererAspect.h"
 #include "../../../../include/NiColorA.h"
@@ -645,7 +646,6 @@ extern float DAT_0102978c;
 extern double DAT_010718f0;
 extern float DAT_01017718;
 extern double DAT_01072310;
-extern double DAT_01012060;
 extern double DAT_01011590;
 extern double DAT_010356f8;
 extern double DAT_01034208;

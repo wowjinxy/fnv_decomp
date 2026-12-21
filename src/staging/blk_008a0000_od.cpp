@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiAVObject.h"
 // src/staging/blk_008a0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -2565,7 +2565,6 @@ extern "C" char DAT_011cdf84;
 extern "C" char DAT_011cde20;
 extern "C" char DAT_011de7b8;
 extern "C" char DAT_011e0e80;
-extern "C" double DAT_01012060;
 
 struct SettingValue
 {

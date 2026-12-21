@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BoolSettings.h"
 #include "../../include/bhkWorldActivate.h"
 #include "../../include/SettingT.h"
@@ -5967,7 +5968,6 @@ struct FUN_008be4f0_shell : public TESObjectREFR
     BSAnimNoteReceiver* Actor_IsParalyzed();
 };
 
-extern double _gModifierZero;
 
 struct CombatLOS
 {
@@ -6002,10 +6002,10 @@ bool __fastcall Actor_IsParalyzed(DummyActor* pThis)
         (*reinterpret_cast<CombatLOS**>(reinterpret_cast<char*>(pThis) + 0x68))->BaseProcess_HasCachedValues())
     {
         return (*reinterpret_cast<CombatLOS**>(reinterpret_cast<char*>(pThis) + 0x68))
-                   ->BaseProcess_GetParalysis(pThis ? reinterpret_cast<ActorValueOwner*>(&pThis->vfptr_avo) : 0) > _gModifierZero;
+                   ->BaseProcess_GetParalysis(pThis ? reinterpret_cast<ActorValueOwner*>(&pThis->vfptr_avo) : 0) > DAT_01012060;
     }
 
-    return pThis->vfptr_avo->vfn_1c(reinterpret_cast<ActorValueOwner*>(&pThis->vfptr_avo)) > _gModifierZero;
+    return pThis->vfptr_avo->vfn_1c(reinterpret_cast<ActorValueOwner*>(&pThis->vfptr_avo)) > DAT_01012060;
 }
 }  // namespace fnv_008be4f0
 
@@ -9772,14 +9772,13 @@ void FUN_0055a3b0_Class::TESObjectREFR_GetAnimData()
 }
 }  // namespace fnv_0055a3b0
 
-extern double _gModifierZero;
 extern float DAT_01267bc4;
 
 // @fnv 0x0055e230
 // src: COMMUNITY 0x0055e230
 void __cdecl bhkCharacterController_SetGravFrictDampSpeed(float value)
 {
-    if (value > _gModifierZero)
+    if (value > DAT_01012060)
         DAT_01267bc4 = value;
 }
 
@@ -11079,7 +11078,6 @@ struct LoadedRefData_00568cb0
     float fRadius;
 };
 bool __cdecl FloatEQ(float, float, float);
-extern double _gModifierZero;
 extern const float runtimeFloatSettingDefault247;
 extern FNVForm_00568cb0* DAT_011ca224;
 extern FNVForm_00568cb0* DAT_011ca228;
@@ -11095,7 +11093,7 @@ float FUN_00568cb0_shell::TESObjectREFR_GetRadius()
 {
     float fVal;
     if (*(LoadedRefData_00568cb0**)((char*)this + 0x64) &&
-        (*(LoadedRefData_00568cb0**)((char*)this + 0x64))->fRadius >= _gModifierZero)
+        (*(LoadedRefData_00568cb0**)((char*)this + 0x64))->fRadius >= DAT_01012060)
         return (*(LoadedRefData_00568cb0**)((char*)this + 0x64))->fRadius;
     fVal = 0.0f;
     if (!((FNVRef_00568cb0*)this)->_FNV_GetObjectReference())
@@ -28382,7 +28380,7 @@ struct Base
 extern Base* DAT_011ca240;
 extern Base* DAT_011ca220;
 extern Base* DAT_011ca250;
-extern const double DAT_01012060, DAT_01017a40;
+extern const double DAT_01017a40;
 extern const char DAT_010300b0[], DAT_01019f08[];
 struct Finalizer
 {
@@ -48220,7 +48218,6 @@ template <typename T> struct BSSimpleList;
 
 struct TESObjectACTI;
 
-extern double _gModifierZero;
 extern TESObjectACTI* DAT_011ca27c;
 extern TESObjectACTI* DAT_011ca280;
 
@@ -48244,7 +48241,7 @@ struct Standin_Cell
     void AddActivatingRef(void*);
 };
 
-// Iterates reference entries, activates those whose delay is at most _gModifierZero, and calls a helper when any delay is greater.
+// Iterates reference entries, activates those whose delay is at most DAT_01012060, and calls a helper when any delay is greater.
 // @fnv 0x0056a290
 // src: XBOX_PDB 0x0056a290
 // pdb: TESObjectREFR::InitChildActivates | TESObjectREFR.obj | retail, upstream name already matches, high
@@ -48264,7 +48261,7 @@ void ChildActivateView::TESObjectREFR_InitChildActivates(TESObjectREFR* apAction
         pData2 = *_ref_006815c0_data(pList);
         pData2->m_fDelay = ((Standin_41e9e0*)((ChildActivateExtraView*)pData2->m_pFourthReference)->BSFile_GetDevice())
                                ->FUN_0041e9e0(this);
-        if (pData2->m_fDelay <= _gModifierZero)
+        if (pData2->m_fDelay <= DAT_01012060)
         {
             ((TESObjectREFR*)pData2->m_pFourthReference)
                 ->Activate(((TESObjectSTAT*)::_FNV_GetObjectReference(reinterpret_cast<TESObjectREFR*>(this)) ==
@@ -48375,7 +48372,6 @@ struct OwnerHelper
     TESGlobal* GetLockLevelGlobal();
 };
 bool __fastcall TESFaction_GetAllowSell(TESFaction*);
-extern double gModifierZero;
 
 // @fnv 0x005785e0
 // src: XBOX_PDB 0x005785e0
@@ -48426,7 +48422,7 @@ bool OwnershipReferenceView::TESObjectREFR_IsAnOwner(Actor* pOwner, bool busefac
                 busefaction = true;
             if (!pfac || !busefaction)
             {
-                if (!pglobal || pglobal->GetValue() == gModifierZero)
+                if (!pglobal || pglobal->GetValue() == DAT_01012060)
                     bretval = false;
             }
             else if (pfac && pactorbase && ((::Actor*)pOwner)->HasFaction((TESForm*)pfac))

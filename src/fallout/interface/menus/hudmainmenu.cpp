@@ -122,7 +122,6 @@ struct FUN_00771540_shell : public HUDMainMenu
 };
 
 extern PlayerCharacter* pPlayer;
-extern double _gModifierZero;
 
 float __cdecl BSMAX_00404010(float, float);
 float __cdecl BSMIN(float, float);
@@ -138,7 +137,7 @@ void FUN_00771540_shell::UpdateActorValueMeter(int aeActorValue)
     {
     case 16: {
         float fbase = ((ActorValueOwner*)((char*)pPlayer + 0xa4))->GetPermanentActorValueAdjustment((ActorValue::Index)16);
-        if (fbase != _gModifierZero)
+        if (fbase != DAT_01012060)
         {
             fbase = BSMAX_00404010(0.0f, ((ActorValueOwner*)((char*)pPlayer + 0xa4))->GetCurrentActorValue((ActorValue::Index)16)) / fbase;
         }
@@ -158,7 +157,7 @@ void FUN_00771540_shell::UpdateActorValueMeter(int aeActorValue)
     }
     case 12: {
         float fbase = BSMAX_00404010(0.0f, ((ActorValueOwner*)((char*)pPlayer + 0xa4))->GetPermanentActorValueAdjustment((ActorValue::Index)12));
-        if (fbase != _gModifierZero)
+        if (fbase != DAT_01012060)
         {
             fbase = BSMAX_00404010(0.0f, ((ActorValueOwner*)((char*)pPlayer + 0xa4))->GetCurrentActorValue((ActorValue::Index)12)) / fbase;
         }
@@ -851,7 +850,6 @@ unsigned int FUN_00772820::Get()
     return *reinterpret_cast<Flt*>(reinterpret_cast<char*>(this) + 0xcc);
 }
 
-extern double _gModifierZero;
 extern const double DAT_0102f248;
 float __cdecl _logf(float);
 float __cdecl WrapAngle(float);
@@ -865,14 +863,14 @@ float __cdecl GetAngleBetweenPoints(const NiPoint3& aStart, const NiPoint3& aDes
 {
     float fretangle = 0.0f;
     NiPoint3 direction = aDest - aStart;
-    if (direction.y != _gModifierZero)
+    if (direction.y != DAT_01012060)
     {
         float ftan = direction.x / direction.y;
         fretangle = _logf(ftan);
-        if (direction.y < _gModifierZero)
+        if (direction.y < DAT_01012060)
             fretangle += (double)3.1415927f;
     }
-    else if (direction.x < _gModifierZero)
+    else if (direction.x < DAT_01012060)
     {
         fretangle = 3.1415927f;
     }
@@ -882,7 +880,6 @@ float __cdecl GetAngleBetweenPoints(const NiPoint3& aStart, const NiPoint3& aDes
 
 namespace fnv_00772c30 {
 extern HUDMainMenu* g_pHudMainMenuInstance;
-extern double _gModifierZero;
 
 // @fnv 0x00772c30
 // pdb: HUDMainMenu::SetWorldspaceText | HUDMainMenu.obj | retail, object-file run extension, high
@@ -890,7 +887,7 @@ extern double _gModifierZero;
 void __cdecl SetHoldText(const char* apWorldspaceName)
 {
     static int iHoldTrait = Tile::GetTraitID("_Hold");
-    if (apWorldspaceName && (*(Tile**)((char*)g_pHudMainMenuInstance + 0x68))->GetFloat(4009) == _gModifierZero &&
+    if (apWorldspaceName && (*(Tile**)((char*)g_pHudMainMenuInstance + 0x68))->GetFloat(4009) == DAT_01012060 &&
         (*(Tile**)((char*)g_pHudMainMenuInstance + 0x68))->Tile_GetFadeFinished(4009))
     {
         (*(Tile**)((char*)g_pHudMainMenuInstance + 0x64))->Set(4036, apWorldspaceName, true);
@@ -932,7 +929,6 @@ struct HUDAudio : public BSAudio
 // The shared HUDMainMenu lacks this operation; floating arguments stay on the stack.
 void __fastcall HUDMainMenu_UpdateRadiationMeterConditions(HUDMainMenu* menu, float afDrinkinRads, float afStandinRads);
 extern HUDMainMenu* g_pHudMainMenuInstance;
-extern double _gModifierZero;
 
 // @fnv 0x007738c0
 // src: XBOX_RETAIL_PDB 0x007738c0
@@ -944,9 +940,9 @@ void __cdecl HUDMainMenu_SetRadiationLevel(float afDrinkinRads, float afStandinR
     float ftotalRads = afDrinkinRads + afStandinRads;
     if (g_pHudMainMenuInstance)
     {
-        if (ftotalRads > _gModifierZero)
+        if (ftotalRads > DAT_01012060)
         {
-            if (!g_pHudMainMenuInstance->GeigerSound.IsValid() && afStandinRads > _gModifierZero)
+            if (!g_pHudMainMenuInstance->GeigerSound.IsValid() && afStandinRads > DAT_01012060)
             {
                 g_pHudMainMenuInstance->GeigerSound =
                     ((HUDAudio*)BSAudio::QInstance())->GetSoundHandleByEditorID("UIPipBoyRadiationTestLP", 0x11);
@@ -1052,7 +1048,6 @@ namespace fnv_00778990 {
 
 extern StartMenu g_011d30c0;
 extern HUDMainMenu* g_pHudMainMenuInstance;
-extern double _gModifierZero;
 void __cdecl ApplyPerkModifiers(int eEntryPoint, Actor* pActor, ...);
 int __cdecl _sprintf(char* buffer, const char* format, ...);
 
@@ -1071,7 +1066,7 @@ void __cdecl UpdateRadiationInfo(int aiRadiationAmount, int aiInfoLabel, int aiI
     fresistance *= feffectivenessMult;
     fmodifiedMagnitude = aiRadiationAmount * fresistance;
     _sprintf(str, "%i",
-             (fmodifiedMagnitude > _gModifierZero && fmodifiedMagnitude < 1.0) ? 1 : (int)fmodifiedMagnitude);
+             (fmodifiedMagnitude > DAT_01012060 && fmodifiedMagnitude < 1.0) ? 1 : (int)fmodifiedMagnitude);
     g_pHudMainMenuInstance->pTiles[aiInfoLabel]->Set(4036, str, true);
     g_pHudMainMenuInstance->pTiles[aiInfoValue]->Set(4036, ((const StartMenu&)g_011d30c0).GetMenuTitle(), true);
 }
@@ -1227,7 +1222,6 @@ struct FUN_00aa4ee0_shell : public GameTimerRecord
 };
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long dwMilliseconds);
-extern double _gModifierZero;
 extern float DAT_011ac3a0;
 struct FUN_00aa4ee0_t : public GameTimerRecord
 {
@@ -1244,7 +1238,7 @@ void FUN_00aa4ee0_t::BSTimer_Update(unsigned int aiTime)
     unsigned int iscaleTime = aiTime - iFirstTime;
     if ((bool)(cDisableCounter ? 0 : 1))
     {
-        if (fClamp != _gModifierZero)
+        if (fClamp != DAT_01012060)
         {
             fClampRemainder += fClamp;
             unsigned int iclampTicks = (unsigned int)fClampRemainder;
@@ -1391,7 +1385,6 @@ struct RegionDisplayInfo
 extern unsigned int DAT_011d9aec;
 extern AnimIdle g_timeGlobal;
 extern HUDMainMenu* g_pHudMainMenuInstance;
-extern double _gModifierZero;
 int __cdecl BSstrcmp(const char* a, const char* b);
 
 // @fnv 0x007728f0
@@ -1408,11 +1401,11 @@ void __cdecl HUDMainMenu_SetRegionText(const RegionDisplayInfo* aRegionData)
         if (aRegionData->bShowOnce)
             DAT_011d9aec = aRegionData->uiRegionID;
         bool bshowRegion =
-            g_pHudMainMenuInstance->pTiles[15]->GetFloat(4009) == _gModifierZero ||
+            g_pHudMainMenuInstance->pTiles[15]->GetFloat(4009) == DAT_01012060 ||
             !BSstrcmp(aRegionData->m_kName,
                           g_pHudMainMenuInstance->pTiles[15]->GetString(4036));
         if (aRegionData->m_kName[0] &&
-            g_pHudMainMenuInstance->pTiles[16]->GetFloat(4009) == _gModifierZero &&
+            g_pHudMainMenuInstance->pTiles[16]->GetFloat(4009) == DAT_01012060 &&
             g_pHudMainMenuInstance->pTiles[16]->Tile_GetFadeFinished(4009))
         {
             g_pHudMainMenuInstance->pTiles[15]->Set(Tile::GetTraitID("_Hold"), 0);
@@ -4380,14 +4373,14 @@ extern const double DAT_01073490;
 void __fastcall HUDMainMenu_UpdateRadiationMeterConditions(HUDMainMenu* menu, float afDrinkinRads, float afStandinRads)
 {
     float totalRads = afDrinkinRads + afStandinRads;
-    if (afDrinkinRads > _gModifierZero)
+    if (afDrinkinRads > DAT_01012060)
     {
         reinterpret_cast<RadiationTile*>(g_pHudMainMenuInstance->pTiles[19])
             ->Tile_Set(0x100a, (float)((double)g_011f6394.FUN_00825c00() + DAT_01073490), 1);
         reinterpret_cast<RadiationTile*>(g_pHudMainMenuInstance->pTiles[19])->Tile_Set(0x1009, totalRads, 1);
         reinterpret_cast<RadiationTile*>(g_pHudMainMenuInstance->pTiles[19])->FUN_00700320(0x100b, 1);
     }
-    else if (afStandinRads > _gModifierZero)
+    else if (afStandinRads > DAT_01012060)
     {
         if (reinterpret_cast<RadiationTile*>(g_pHudMainMenuInstance->pTiles[19])->FUN_00a011b0(0x100a) <=
             (double)g_011f6394.FUN_00825c00())
@@ -4426,7 +4419,6 @@ extern HudSetting fHudCripple2;
 extern HudSetting fHudCripple1;
 extern HUDMainMenu* g_pHUDMainMenu;
 extern PlayerCharacter* g_pHudPlayer;
-extern const double kHudZero;
 extern const double kHudOne;
 float __cdecl GetActorValueScaled(ActorValueOwner* apOwner, int aeAV, int aiFlag);
 
@@ -4444,22 +4436,22 @@ void HudMenuShell::UpdateCrippleMeters(bool abShow)
 
     int iCrippled3 = 0;
     float fHead = GetActorValueScaled(g_pHudPlayer, 0x1b, 0);
-    if (fHead == kHudZero)
+    if (fHead == DAT_01012060)
         iCrippled3++;
     float fTorso5 = GetActorValueScaled(g_pHudPlayer, 0x1d, 0);
-    if (fTorso5 == kHudZero)
+    if (fTorso5 == DAT_01012060)
         iCrippled3++;
     float fRightArm = GetActorValueScaled(g_pHudPlayer, 0x1e, 0);
-    if (fRightArm == kHudZero)
+    if (fRightArm == DAT_01012060)
         iCrippled3++;
     float fLeftArm = GetActorValueScaled(g_pHudPlayer, 0x1c, 0);
-    if (fLeftArm == kHudZero)
+    if (fLeftArm == DAT_01012060)
         iCrippled3++;
     float fPerception = GetActorValueScaled(g_pHudPlayer, 0x19, 0);
-    if (fPerception == kHudZero)
+    if (fPerception == DAT_01012060)
         iCrippled3++;
     float fEndurance8 = GetActorValueScaled(g_pHudPlayer, 0x1a, 0);
-    if (fEndurance8 == kHudZero)
+    if (fEndurance8 == DAT_01012060)
         iCrippled3++;
 
     float _fPenalty = 0.0f;
@@ -6305,7 +6297,6 @@ struct ScriptObj
 };
 void** __fastcall _ref_006815c0(void*);
 int __cdecl BSsprintf(char*, unsigned int, const char*, ...);
-extern double _gModifierZero;
 extern float DAT_011d979c;
 extern const char* DAT_011a00c4[];
 extern const char str_01073868[];
@@ -6362,10 +6353,10 @@ void MenuC::HUDMainMenu_ShowCrippledGuy()
         {
             state = ((ActorValueOwner*)((char*)DAT_011dea3c + 0xa4))->GetCurrentActorValue((ActorValue::Index)t) / 100.0;
             BSsprintf(buf, 0x104,
-                         state > _gModifierZero ? "Interface\\Stats\\%s.dds" : "Interface\\Stats\\%s_broken.dds",
+                         state > DAT_01012060 ? "Interface\\Stats\\%s.dds" : "Interface\\Stats\\%s_broken.dds",
                          DAT_011a00c4[t]);
             m_tiles[val]->Tile_Set_00a01350(0xfcc, buf, true);
-            if (state == _gModifierZero)
+            if (state == DAT_01012060)
             {
                 m_tiles[val]->FUN_00700320(0xff4, 2);
                 m_tiles[val]->StartFade(0xfa9, 0.0f, DAT_011d979c, 5.0f, 3);

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // gamebryo2.2/corelibs/nimain/niintegersextradata.cpp: NiIntegersExtraData, NiExtraDataSaveHelperShell (19 functions)
 
 #include "niintegersextradata_decls.h"
@@ -314,7 +315,6 @@ void S_00c54130::BSFurnitureMarker_LinkObject(int arStream)
     FUN_00a7b3b0(arStream);
 }
 
-extern double DAT_01012060;
 extern float runtimeInitializationFloat4222;
 extern double DAT_01017b70;
 

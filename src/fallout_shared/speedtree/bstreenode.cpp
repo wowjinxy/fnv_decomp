@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/NiStream.h"
 #include "../../../include/BSTreeNode.h"
@@ -482,7 +483,6 @@ bool BSTreeNode::SetFrondTextureVariant(unsigned short asLevel, unsigned char ac
 }
 
 struct NiCamera;
-extern double gModifierZero;
 extern "C" unsigned int __cdecl BSTreeManager_GetCamera();
 extern bool __cdecl NodeInFrustum(NiAVObject*, NiCamera*);
 #include "../../../include/MEM_CONTEXT.h"
@@ -496,7 +496,7 @@ void BSTreeNode::UpdateDownwardPass(NiUpdateData& UpdateData, unsigned int uFlag
                            "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\SpeedTree\\BSTreeNode.cpp", 0x20d);
     if (!BSTreeManager_GetTreesEnabled())
         return;
-    if (UpdateData.fTime > gModifierZero)
+    if (UpdateData.fTime > DAT_01012060)
     {
         if (!NodeInFrustum((NiAVObject*)this, (NiCamera*)BSTreeManager_GetCamera()))
             return;
@@ -626,7 +626,7 @@ void BSTreeNode::UpdateSelectedDownwardPass(NiUpdateData& UpdateData, unsigned i
                                0x223);
     if (!BSTreeManager_GetTreesEnabled())
         return;
-    if (UpdateData.fTime > gModifierZero)
+    if (UpdateData.fTime > DAT_01012060)
     {
         if (!NodeInFrustum((NiAVObject*)this, (NiCamera*)BSTreeManager_GetCamera()))
             return;

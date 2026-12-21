@@ -1497,7 +1497,6 @@ class B91FD90TimeGlobal
   public:
     float GetMovementDelta();
 };
-extern const double gModifierZero;
 extern B91FD90TimeGlobal g_kB91FD90Time;
 class B91FD90Owner
 {
@@ -2489,7 +2488,6 @@ extern CvActor* g_cvPlayer;
 extern CvTimer g_cvTimer;
 CvMgr* __cdecl CvGetMgr(int a);
 float __cdecl CvMax(float a, float b);
-extern const double dbl_01012060;
 extern const double dbl_01012070;
 extern const double dbl_01011590;
 extern const double dbl_01017a40;
@@ -11154,7 +11152,6 @@ extern TimerStub g_timerStub;
 extern Setting g_settingStub;
 extern Actor* g_playerStub;
 extern Actor* g_vatsTargetStub;
-extern double g_zeroStub;
 struct AutoFireProcess : MiddleHighProcess
 {
     unsigned char UpdateAutoFire(Actor* apActor);
@@ -11257,7 +11254,6 @@ float __cdecl FUN_006e25d0();
 bool __cdecl HasPathingSolution(void*);
 extern float DAT_010231d0;
 extern float DAT_01012054;
-extern double DAT_01012060;
 struct Proc9 : MiddleHighProcess
 {
     virtual void v493();

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout_shared/magic/effectitem.cpp: EffectItem, EffectItemList, ScriptEffect, Setting and more (52 functions)
 
 #include "../../../include/BSStringT.h"
@@ -346,14 +347,13 @@ float __cdecl BSMAX_00404010(float fA, float fB)
 }
 
 float __cdecl TruncateToInt(float);
-extern const double _gModifierZero;
 
 // @fnv 0x00404040
 // src: XBOX_PDB 0x00404040
 float __cdecl FloatFloor(float aIn)
 {
     float droundToZero = TruncateToInt(aIn);
-    return (aIn - droundToZero >= _gModifierZero) ? droundToZero : (droundToZero - 1.0);
+    return (aIn - droundToZero >= DAT_01012060) ? droundToZero : (droundToZero - 1.0);
 }
 
 // @fnv 0x004042a0

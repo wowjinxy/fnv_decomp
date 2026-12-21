@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/bgsdestructibleobjectform.cpp: BGSDestructibleObjectForm, TESObjectREFR, ActorValueOwner, TargetLocation (35 functions)
 
 #include "../../include/Actor.h"
@@ -1675,7 +1676,6 @@ void BGSDestructibleObjectForm::Save()
     }
 }
 
-extern double DAT_01012060;
 extern double DAT_01017a40;
 
 struct MyDestructionStage

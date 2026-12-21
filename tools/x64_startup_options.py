@@ -156,7 +156,7 @@ def wire_confirmation(source):
     start = source.index('void FUN_007d61e0_shell::FadeTile(')
     end = source.index('\n}', start)
     body = source[start:end].replace('FUN_007d61e0_shell::FadeTile', 'StartMenu::FadeOptionTile')
-    body = body.replace('gModifierZero', '0.0f').replace('DAT_0101e568', '255.0f')
+    body = body.replace('DAT_0101e568', '255.0f')
     source = source[:start] + body + source[end:]
     source = source.replace('    void FadeTile(int, int, unsigned int, float);',
                             '    void FadeTile(int index, int show, unsigned trait, float time) {'

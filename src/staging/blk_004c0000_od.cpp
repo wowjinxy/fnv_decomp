@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/ScreenCustomSplatter.h"
 #include "NiParticleTypes.h"
@@ -944,13 +945,12 @@ void __cdecl TESRenderer_GetNPatchSegments()
 extern float g_fGRGamma;
 extern float DAT_011ad83c;
 extern char DAT_011c6fb8;
-extern double _gModifierZero;
-// Stores value into g_fGRGamma and DAT_011ad83c and sets DAT_011c6fb8 to 1 when value differs from g_fGRGamma and is greater than _gModifierZero.
+// Stores value into g_fGRGamma and DAT_011ad83c and sets DAT_011c6fb8 to 1 when value differs from g_fGRGamma and is greater than DAT_01012060.
 // @fnv 0x004dc2d0
 // src: COMMUNITY 0x004dc2d0
 void __cdecl Renderer_SetGamma(float value)
 {
-    if (g_fGRGamma != value && value > _gModifierZero)
+    if (g_fGRGamma != value && value > DAT_01012060)
     {
         g_fGRGamma = value;
         DAT_011c6fb8 = 1;

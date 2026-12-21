@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 struct Dummy_00afbbf0;
 int __cdecl ArchiveFile_ReadNoSwap(Dummy_00afbbf0*, int, int);
 void __cdecl CallVirtualMethodAtOffset48(void*, int, int);
@@ -172,7 +173,6 @@ float __fastcall GetSettingFloat(bhkCharacterController*);
 float __cdecl HK2NI(float);
 bool __fastcall bhkCharacterListener_QQuadruped(void*);
 
-extern double gModifierZero;
 extern double DAT_0101db88;
 
 // @fnv 0x008b2f90
@@ -196,7 +196,7 @@ bool MobileObject::Actor_IsAtPoint(const NiPoint3& aPoint, float afRadius, bool 
             else
             {
                 float height = GetActorHeight();
-                if (height == gModifierZero)
+                if (height == DAT_01012060)
                 {
                     height = 128.0f;
                 }

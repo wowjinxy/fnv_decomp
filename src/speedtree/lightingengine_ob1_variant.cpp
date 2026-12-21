@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_HKVECTOR4_OWN_DEFAULT
 #define FNV64_HKVECTOR4_OWN_ASSIGN
 
@@ -280,7 +281,6 @@ struct DeviceData
 extern DeviceData DAT_011ad168[8];
 extern unsigned char DAT_011f8d50[8];
 extern float DAT_01012054;
-extern double DAT_01012060;
 extern double DAT_01012070;
 __forceinline void BlendWeight(float& weight, float blend)
 {

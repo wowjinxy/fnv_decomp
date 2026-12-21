@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSShaderCamera.h"
 #include "../../include/NiCullingProcess.h"
@@ -3245,7 +3246,6 @@ bool UpdateQueuedGeometry(NiTriBasedGeom* geom, ShadowSceneNode* scene, bool /*a
     return true;
 }
 
-extern const double _gModifierZero;
 inline float maximum(float a, float b)
 {
     return a > b ? a : b;
@@ -3381,7 +3381,7 @@ float __fastcall ShadowSceneNode_GetViewLuminanceAtPoint(ShadowSceneNode* self, 
     float factor = target.Dot(direction);
     factor += 0.25;
     float clamped = 1.0f < factor ? 1.0f : factor;
-    factor = clamped < _gModifierZero ? 0.0 : clamped;
+    factor = clamped < DAT_01012060 ? 0.0 : clamped;
     factor = 1.0 - factor;
     return factor * value + total;
 }
@@ -5526,7 +5526,6 @@ struct BlendDirection : NiPoint3
     {}
 };
 extern const double DAT_010228a0;
-extern const double DAT_01012060;
 inline ShadowSceneLight* const& NextLight(BlendNode*& pos)
 {
     ShadowSceneLight* const& item = pos->light;

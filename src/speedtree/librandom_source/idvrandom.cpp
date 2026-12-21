@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // speedtree/librandom_source/idvrandom.cpp: RandomNumberGenerator, Uniform (8 functions)
 
 #include "../../../include/Random.h"
@@ -77,7 +78,6 @@ FloatIntPair* Random::vf05(FloatIntPair* pValue)
     pValue->f = DAT_010a58ec;
     return pValue;
 }
-extern double _gModifierZero;
 // pdb: class Uniform, size 0x4 (here 0x1), bases: Random, 0 members
 struct Uniform
 {
@@ -92,10 +92,10 @@ float Uniform::Next()
     return ((Random*)this)->Random::Next();
 }
 
-// Returns 1.0f when x is within [_gModifierZero, 1.0], otherwise 0.0f.
+// Returns 1.0f when x is within [DAT_01012060, 1.0], otherwise 0.0f.
 // @fnv 0x00b3f2a0
 // src: XBOX_PDB 0x00b3f2a0
 float Uniform::Density_00b3f2a0(float afValue) const
 {
-    return (afValue < _gModifierZero || afValue > 1.0) ? 0.0f : 1.0f;
+    return (afValue < DAT_01012060 || afValue > 1.0) ? 0.0f : 1.0f;
 }

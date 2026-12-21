@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "processlists_private/processlists_layout_support.h"
 #include "../../../include/PlayerGlobals.h"
@@ -1235,7 +1236,6 @@ extern __int64 DAT_011e0e20;
 extern unsigned int DAT_011e0e30;
 extern bool DAT_011e0e34;
 extern RecursiveSpinLock DAT_011f11a0;
-extern const double _gModifierZero;
 
 // @fnv 0x0096b050
 // pdb: ProcessLists::UpdateLowList | ProcessLists.obj | retail, call graph, high
@@ -1300,7 +1300,7 @@ void FUN_0096b050_shell::UpdateLowProcesses(float afDelta, bool abSleeping)
                         else
                         {
                             float fhour = fcurrenthour - flastprocesstime;
-                            if (fhour >= 1.0 || fhour < _gModifierZero || afDelta != _gModifierZero)
+                            if (fhour >= 1.0 || fhour < DAT_01012060 || afDelta != DAT_01012060)
                             {
                                 if (pproc->IsProcessConditionMet())
                                 {
@@ -2023,7 +2023,6 @@ struct PC7d
     virtual void v266();
     virtual Actor* GetDialogueTarget();
 };
-extern double _gModifierZero;
 extern Setting originalRuntimeFloatSetting1062;
 extern Setting originalRuntimeFloatSetting1060;
 extern PC7d* g_thePlayer;
@@ -2035,7 +2034,7 @@ void FUN_00977cb0_shell::StartActorDialogue(int eaction, TESObjectREFR* apObject
     if (!eaction)
         return;
     int iElementIndex = 0;
-    if (*(float*)((char*)this + 0x154) <= _gModifierZero || abMakecomment)
+    if (*(float*)((char*)this + 0x154) <= DAT_01012060 || abMakecomment)
     {
         Actor* pTalk = 0;
         bool blineofsight = false;
@@ -2079,7 +2078,7 @@ void FUN_00977cb0_shell::StartActorDialogue(int eaction, TESObjectREFR* apObject
                     if (eaction == 7 || eaction == 5)
                     {
                         if (!apObject || !((RefUse*)apObject)->CanBeUsed(pact, true) ||
-                            *(float*)((char*)this + 0x158) > _gModifierZero)
+                            *(float*)((char*)this + 0x158) > DAT_01012060)
                             bsetactor = false;
                         else
                             *(float*)((char*)this + 0x158) = *originalRuntimeFloatSetting1062.Float();
@@ -3273,7 +3272,6 @@ struct FUN_00977130_shell : public ProcessLists
 
 bool Main_GetSceneIsComplex();
 bool __fastcall TESObjectREFR_HasQuestObject(Actor*);
-extern double _gModifierZero;
 extern Setting originalRuntimeFloatSetting1023;
 extern Setting originalRuntimeFloatSetting1024;
 extern Setting g_011d08f8;
@@ -3391,7 +3389,7 @@ struct ActorV_S
 void FUN_00977130_shell::ProcessLists_DisableExcessDeadActors(float afDeltaTime)
 {
     *(float*)((char*)this + 0x103bc) -= afDeltaTime;
-    if (*(float*)((char*)this + 0x103bc) <= _gModifierZero)
+    if (*(float*)((char*)this + 0x103bc) <= DAT_01012060)
     {
         MobileObject* pCurrentObject;
         bool bcomplex;
@@ -3418,7 +3416,7 @@ void FUN_00977130_shell::ProcessLists_DisableExcessDeadActors(float afDeltaTime)
                         HighProcess* phigh = (HighProcess*)pprocess;
                         if (!static_cast<BaseProcess*>(phigh)->GetCurrentFadeState() && !((ActorV_S*)pactor)->IsDisabledOrDeleted() &&
                             !TESObjectREFR_HasQuestObject(pactor) && !((::Actor*)pactor)->TESObjectREFR_IsDead(0) &&
-                            ((HighProcess*)pprocess)->GetMovementTimer() < _gModifierZero)
+                            ((HighProcess*)pprocess)->GetMovementTimer() < DAT_01012060)
                         {
                             if (!((Fn56ac90*)pactor)->TESObjectREFR_GetEnableStateChildList() ||
                                 ((BSSimpleList<Actor*>*)((Fn56ac90*)pactor)->TESObjectREFR_GetEnableStateChildList())->IsEmpty())
@@ -8333,7 +8331,6 @@ void DetectionLists::ProcessLists_RunDetectionForAllActors()
 }
 
 namespace fnv_0096d810 {
-extern const double DAT_01012060;
 extern const double DAT_01011590;
 
 struct FUN_0084d030_timer

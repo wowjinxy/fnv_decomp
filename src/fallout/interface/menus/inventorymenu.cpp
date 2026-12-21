@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/inventorymenu.cpp: InventoryMenu, Interface, Menu, InventoryCheck and more (30 functions)
 
 #include "../../../../include/InterfaceManager.h"
@@ -343,16 +344,15 @@ void InterfaceManager::SetInventoryPageNumber(char value)
     byte013 = value;
 }
 
-extern double _gModifierZero;
 
-// Sets tile property 0xFA3 to whether the float from property 0xFAC is greater than or equal to _gModifierZero.
+// Sets tile property 0xFA3 to whether the float from property 0xFAC is greater than or equal to DAT_01012060.
 // @fnv 0x00780c00
 // src: XBOX_PDB 0x00780c00
 // pdb: InventoryMenu::SetVisibleFunc | InventoryMenu.obj | retail, upstream name already matches, high
 // pdb params: apTile, apItem
 void __cdecl InventoryMenu_SetVisibleFunc(Tile* pTile)
 {
-    pTile->Set(0xFA3, static_cast<const Tile*>(pTile)->GetFloat(0xFAC) >= _gModifierZero);
+    pTile->Set(0xFA3, static_cast<const Tile*>(pTile)->GetFloat(0xFAC) >= DAT_01012060);
 }
 
 bool __cdecl _FUN_004b71d0();

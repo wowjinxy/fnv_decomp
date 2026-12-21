@@ -1,4 +1,4 @@
-
+#include "../../../../include/FnvFloatConstants.h"
 // src/fallout/ai/combat/combatcovermap.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatcovermap.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -408,7 +408,6 @@ struct FUN_008a88f0_cls
     MemberVt* m68;
     float Actor_GetCurrentAmmoClipPercent();
 };
-extern const double DAT_01012060;
 // Gets two values from m68's members and returns their ratio, or 1.0 when either member is null or the divisor equals DAT_01012060.
 // @fnv 0x008a88f0
 // src: XBOX_PDB 0x008a88f0

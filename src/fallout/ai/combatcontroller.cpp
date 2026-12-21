@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/combatcontroller.cpp: CombatController, CombatPlanner and helpers (89 functions)
 
 // Required by the shared Actor/PlayerCharacter declarations.
@@ -943,14 +944,13 @@ void CombatController::SaveGame_009819f0(BGSSaveFormBuffer* apSaveGameBuffer)
 
 namespace fnv_0097ef50 {
 
-extern double _gModifierZero;
 
 // @fnv 0x0097ef50
 // src: XBOX_DEBUG_PDB 0x0097ef50
 // pdb: CombatController::UpdateLowMovement | CombatController.obj | debug, call graph, high
 void __fastcall CombatController_UpdateLowMovement(CombatController* controller)
 {
-    if (controller->m_fCombatModifier > _gModifierZero)
+    if (controller->m_fCombatModifier > DAT_01012060)
     {
         if (controller->m_pkAttacker->IsPathing())
         {

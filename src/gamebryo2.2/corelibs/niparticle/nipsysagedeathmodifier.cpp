@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSFadeNode.h"
 #include "../../../../include/NiBinaryStream.h"
 #include "../../../../include/NiObject.h"
@@ -417,7 +418,6 @@ void NiPSysAgeDeathModifier::SaveAgeDeathModifier(NiStream* stream)
     pVtbl[12](stream, modifier->m_pkSpawnModifier);
 }
 
-double g_01012060 = 0.0;
 double g_01012070 = 1.0;
 
 // Clamps fValue to [0,1] and stores it into the target's unk64 field.
@@ -428,7 +428,7 @@ void __thiscall NiPSysAirFieldSpreadCtlr::SetTargetFloatValue_00c2f3f0(float fVa
     FUN_00c2f3f0Target* target = this->unk3c;
     float fClamped = fValue;
 
-    if (fClamped < g_01012060)
+    if (fClamped < DAT_01012060)
     {
         fClamped = 0.0f;
     }

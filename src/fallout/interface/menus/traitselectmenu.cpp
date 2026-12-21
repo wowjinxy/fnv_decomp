@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/TraitSelectMenu.h"
 #include "../../../../include/BGSSaveLoadGame.h"
 #include "../../../../include/BSAudio.h"
@@ -491,7 +492,6 @@ void TraitSelectMenu::ScrollForm(float afDeltaY)
 }
 
 
-extern double const _DAT_01012060;
 
 // Selects a trait tile by clearing the previous selection, marking the new one, and computing m_fRatio from the selected and initial setting values.
 // @fnv 0x007e8470
@@ -532,7 +532,7 @@ void __thiscall TraitSelectMenu::SetScroll(int aiID, bool abForce)
                 settingValue = settings->GetFloat(0x1008);
                 initialSetting = m_pTiles[15]->GetFloat(0xfb0);
                 selectedValue = m_pTiles[m_iSelectedTrait]->GetFloat(0xfa2);
-                if (initialSetting != _DAT_01012060)
+                if (initialSetting != DAT_01012060)
                 {
                     m_fRatio = selectedValue / initialSetting;
                 }

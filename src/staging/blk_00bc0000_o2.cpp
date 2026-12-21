@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSShaderLevels.h"
 // ShadowSceneLight includes the Windows headers; keep min/max available as local names.
 #ifndef NOMINMAX
@@ -17179,7 +17180,6 @@ done:
 }
 
 // FUN_00bc2660: thiscall, /MT /O2 /GS /EHsc /Gy, 2 float stack args, returns void
-extern const double DAT_01012060;
 float __cdecl FUN_00ec9e10(double x);
 int __cdecl FUN_00ec62c0();
 

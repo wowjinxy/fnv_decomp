@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/middlelowprocess.cpp: MiddleLowProcess, StandIn, Holder, ProcStandIn (24 functions)
 
 #include "../../../include/layout_support.h"
@@ -1603,7 +1604,6 @@ extern float DAT_01012054;
 extern float DAT_01030020;
 extern double DAT_010356d8;
 extern double DAT_01012640;
-extern double DAT_01012060;
 extern double DAT_01011590;
 extern Queue* DAT_011c3f2c;
 extern int DAT_011ca248;

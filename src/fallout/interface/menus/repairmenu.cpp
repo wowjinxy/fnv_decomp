@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/repairmenu.cpp: RepairMenu and local menu handlers (18 functions)
 
 #include "../../../../include/RepairMenu.h"
@@ -419,7 +420,6 @@ extern RepairString DAT_011d396c;
 extern RepairString DAT_011d20c4;
 extern RepairHud* DAT_011dea3c;
 extern const double DAT_01017a40;
-extern const double DAT_01012060;
 extern const char DAT_01047008[];
 extern float __cdecl GetWeaponDamage(RepairForm*, float, int, int);
 extern float __cdecl FUN_004bd510(float, float);

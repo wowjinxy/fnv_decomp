@@ -409,7 +409,6 @@ void __cdecl TESRenderer_GetNPatchSegments();
 extern float g_fGRGamma;
 extern float DAT_011ad83c;
 extern char DAT_011c6fb8;
-extern double _gModifierZero;
 void __cdecl Renderer_SetGamma(float value);
 struct Flt
 {

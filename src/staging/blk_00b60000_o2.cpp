@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/ImageSpaceBlurTable.h"
 #include "../../include/ImageSpaceWaterFFT.h"
@@ -7123,7 +7124,6 @@ bool __cdecl ProcessCommands(BSShaderAccumulator* accumulator, NiGeometry* geome
     return true;
 }
 
-extern double _gModifierZero;
 struct FUN_00b66700_class
 {
     char m_auiShapeKeys[0xe0];
@@ -7132,7 +7132,7 @@ struct FUN_00b66700_class
 };
 inline float Max0(float v)
 {
-    return (v < _gModifierZero) ? 0.0f : v;
+    return (v < DAT_01012060) ? 0.0f : v;
 }
 inline float Min1(float v)
 {

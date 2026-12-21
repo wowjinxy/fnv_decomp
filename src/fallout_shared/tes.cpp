@@ -670,7 +670,6 @@ void TES_RangedNodeVisibilityChangedCB(TESObjectREFR* apNode, bool abVisible)
     }
 }
 
-extern "C" double _gModifierZero;
 
 
 // Computes the dot product of this camera's xyz with other minus w and returns 2 if negative, 1 if positive, else 0.

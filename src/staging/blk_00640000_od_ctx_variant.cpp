@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/SettingT.h"
 
 // blk_00640000_od_ctx_variant.cpp: context variant of src/staging/blk_00640000_od.cpp: its stripped skeleton, as these functions were checked
@@ -1282,7 +1283,6 @@ struct Object_006428b0
     float GetLinkedValueFloat();
 };
 extern double DAT_010356d8;
-extern double DAT_01012060;
 float __cdecl FUN_00476b70(float afMin, float afMax);
 float __cdecl AiFormulas_RandomHour(float afMin, float afMax);
 extern GlobalObject_0040e0b0 g_011cddec;
@@ -1335,7 +1335,6 @@ extern FloatSetting_646400 gs_011cecd0;
 extern FloatSetting_646400 gs_011ce808;
 unsigned int DialogueRandom();
 bool ActorValueOwner_ShouldDamageKnockdownTarget(AVOwnerStub_646400* owner, int value);
-extern double DAT_01012060;
 extern double DAT_01016408;
 extern double DAT_01017a40;
 struct FUN_00647a30_Obj
@@ -1378,7 +1377,6 @@ extern double DAT_01011588;
 int __cdecl GamePlayFormulas_GetSpeechChallengeChance(float afPlayerSpeech, float afTargetDisposition, int aiTopicDifficulty);
 extern int DAT_011d5744;
 int __cdecl Get_Ni_FAD();
-extern double DAT_01012060;
 extern double DAT_01012070;
 struct FUN_0064bda0_Class
 {

@@ -633,7 +633,6 @@ struct ReferenceLightData
 float __cdecl BSMAX_00404010(float, float);
 float __cdecl BSMIN(float, float);
 ReferenceLightData* __fastcall ProcessAndReturnValue_0057bd40(PlayerCharacter* apPlayer);
-extern double _gModifierZero;
 extern SettingT_GameSettingCollection_ g_011db308;
 
 }  // namespace fnv_007fa810

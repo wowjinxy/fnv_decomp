@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSSimpleList.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/NiPoint3.h"
@@ -16325,7 +16326,6 @@ extern unsigned int DAT_011d9204;
 extern bool DAT_011d9200;
 extern CMTime DAT_011f6394;
 extern CMNodePtr g_011d91e4;
-extern const double DAT_01012060 = 0.0;
 extern const double DAT_010718b8 = 120.0;
 extern const double DAT_010718b0 = 265.0;
 struct A_NodeList

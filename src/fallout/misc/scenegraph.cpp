@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiStream.h"
 #include "../../../include/BGSCameraPath.h"
 #include "../../../include/BGSTerrainManager.h"
@@ -54,7 +55,6 @@ extern SettingT_GameSettingCollection_ g_0120312c;
 extern SettingT_GameSettingCollection_ g_01203138;
 extern float DAT_01083c64;
 extern float DAT_010c26d8;
-extern double _gModifierZero;
 
 float __cdecl LinearInterpolate(float, float, float, float, float);
 
@@ -74,7 +74,7 @@ float FUN_008786b0_shell::SceneGraph_GetFarDistance()
         if (g_TES && ((BGSCameraPath*)g_TES)->GetPrevPath() && g_TES->GetLogDate()->Sky_GetMode() == 1)
         {
             ffar = ((TESObjectCELL*)((BGSCameraPath*)g_TES)->GetPrevPath())->GetInteriorLightValue();
-            if (ffar <= _gModifierZero || ffar > DAT_010c26d8)
+            if (ffar <= DAT_01012060 || ffar > DAT_010c26d8)
             {
                 ffar = DAT_010c26d8;
             }
@@ -90,7 +90,7 @@ float FUN_008786b0_shell::SceneGraph_GetFarDistance()
         if (g_TES && ((BGSCameraPath*)g_TES)->GetPrevPath() && g_TES->GetLogDate()->Sky_GetMode() == 1)
         {
             ffarMax = ((TESObjectCELL*)((BGSCameraPath*)g_TES)->GetPrevPath())->GetInteriorLightValue();
-            if (ffarMax <= _gModifierZero || ffarMax > g_0120312c.Float()->f)
+            if (ffarMax <= DAT_01012060 || ffarMax > g_0120312c.Float()->f)
             {
                 ffarMax = g_0120312c.Float()->f;
             }

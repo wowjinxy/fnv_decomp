@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/TESWorldInstance.h"
 #include "../../include/SettingT.h"
@@ -2156,7 +2157,6 @@ void __thiscall FUN_009a03d0_cls::CombatState_ClearCoverLocation(unsigned char a
 
 extern "C" int __fastcall CombatController_GetTarget(void* obj);
 extern "C" float __cdecl TESAIForm_GetConfidenceLevel(unsigned int v);
-extern const double DAT_01012060;
 
 class FUN_009a1380_cls
 {
@@ -3493,7 +3493,6 @@ TESImageSpaceModifier* __cdecl TESImageSpaceModifier_GetExplosionInFace()
 
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting505;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting506;
-extern double _gModifierZero;
 
 float __cdecl CombatFormulas_CalcExplosionDamage(void* pExplosion);
 
@@ -3642,7 +3641,7 @@ struct FUN_009b0f80_Actor
 // pdb locals: pownerActor, fskill, fdamageMult
 float FUN_009b0f80_Actor::GetCachedValue()
 {
-    if (value100 >= _gModifierZero)
+    if (value100 >= DAT_01012060)
     {
         return value100;
     }
@@ -8354,7 +8353,7 @@ struct HitWeapon
 extern HitActor* DAT_011dea3c;
 extern HitWeapon* DAT_011ca278;
 extern const float DAT_01016410;
-extern const double DAT_01017a40, DAT_0103c7c8, DAT_01012060, DAT_01012070;
+extern const double DAT_01017a40, DAT_0103c7c8, DAT_01012070;
 double BSMIN(float, float);
 double BSMAX_00404010(float, float);
 float ComputeAmmoEffectValue(int, int, float);

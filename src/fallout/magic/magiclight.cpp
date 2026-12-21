@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/TESForm.h"
 #include "../../../include/GO.h"
 #include "../../../include/NiColor.h"
@@ -34,7 +35,6 @@ class MagicLightFormOperations : public TESObjectLIGH
     void UpdatePointLight(GO* apLight, int apExtra);
 };
 
-extern double _DAT_01012060;
 
 struct MagicEffectCollection
 {
@@ -63,7 +63,7 @@ void MagicEffectCollection::MagicLight_Update(float afDelta)
 
     if (m_pFadeTarget)
     {
-        if (m_fFadeOutTime > _DAT_01012060)
+        if (m_fFadeOutTime > DAT_01012060)
         {
             m_fFadeInTime += afDelta;
 
@@ -83,7 +83,7 @@ void MagicEffectCollection::MagicLight_Update(float afDelta)
                 m_fFadeOutTime = 0.0f;
                 flightScale = 1.0f;
             }
-            else if (flightScale < _DAT_01012060)
+            else if (flightScale < DAT_01012060)
             {
                 m_fFadeOutTime = 0.0f;
                 flightScale = 0.0f;

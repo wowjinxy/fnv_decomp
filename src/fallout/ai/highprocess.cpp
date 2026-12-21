@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/CombatState.h"
 #include "../../../include/BSFadeMultipliers.h"
@@ -12786,7 +12787,6 @@ void FUN_008fe960_cls::HighProcess_FadeOut(int apUnused, int a2, bool a3)
 }
 
 extern int DAT_011dea3c;
-extern const double DAT_01012060;
 
 struct Cl_008b3ab0
 {
@@ -22670,7 +22670,6 @@ struct FUN_00867da0_obj
 };
 extern FUN_00867da0_obj DAT_011de7b8;
 extern const double DAT_010290b0;
-extern const double DAT_01012060;
 
 struct FUN_00900830_follower
 {
@@ -22720,7 +22719,7 @@ void HighProcess::SetActorProcessTime(Actor* apRef, float afTime)
                     if (iState)
                     {
                         float fTime = afTime;
-                        if (fTime <= fnv_00900830::DAT_01012060)
+                        if (fTime <= ::DAT_01012060)
                             fTime = 3600.0f;
                         if (iState == 3)
                             pActor->GetProcess()->BaseProcess_SetLastTimeProcessed(fnv_00900830::DAT_011de7b8.FUN_00867da0() - 1.0);
@@ -22731,7 +22730,7 @@ void HighProcess::SetActorProcessTime(Actor* apRef, float afTime)
                         pActor->Unk_97(0.0f);
                         if (pActor->IsActor() && !pActor->FUN_00931850())
                         {
-                            if (pActor->Unk_AD() < fnv_00900830::DAT_01012060 && !fnv_00900830::Actor_IsUnConscious(pActor) &&
+                            if (pActor->Unk_AD() < ::DAT_01012060 && !fnv_00900830::Actor_IsUnConscious(pActor) &&
                                 !pActor->HasHealth(0))
                             {
                                 pActor->Unk_AC(kFOffset);
@@ -26336,7 +26335,6 @@ extern PackageClock DAT_011f6394;
 extern float DAT_010236e0;
 extern float DAT_01017b78;
 extern float DAT_01012054;
-extern double DAT_01012060;
 extern double DAT_0101e2c0;
 extern double DAT_0106b178;
 
@@ -26375,7 +26373,7 @@ void HighProcess::ProcessAmbushWait(Actor* apActor)
     {
         if (!pTarget || pTarget->GetDisabled())
         {
-            if (fEvaluateAcquireTimer <= PackageApproach::DAT_01012060)
+            if (fEvaluateAcquireTimer <= ::DAT_01012060)
             {
                 ((LowProcess*)this)->FindPackageTarget(apActor);
                 if (!pTarget)
@@ -26480,7 +26478,6 @@ struct Var88Obj
 };
 void __fastcall FUN_00483710(void* a1);
 extern const double DAT_010231b0;
-extern const double DAT_01012060;
 extern int* DAT_011a3ff0[];
 extern const double DAT_01023128;
 extern int DAT_011ca248;
@@ -26630,7 +26627,7 @@ void HighProcess::Update(MobileObject* aArg)
                         else
                             vfn_83c(pActorY);
                     }
-                    else if (this->GetMovementTimer() <= fnv_008eeec0::DAT_01012060)
+                    else if (this->GetMovementTimer() <= ::DAT_01012060)
                     {
                         pActorY->DoDeathStuff();
                     }
@@ -26741,7 +26738,7 @@ void HighProcess::Update(MobileObject* aArg)
                         if (!((PlayerCharacter*)g_thePlayer)->PlayerCharacter_IsPlayerCharacterInCombat(&bFlag45) && !pActorY->UpdateActorPackageState(false) &&
                             !pActorY->Actor_IsContinuingPackageforPC() && !bIsBusy3 && !pActorY->IsInDeadState() &&
                             !(pActorY->FUN_009336c0() && !pActorY->IsMoving_004938e0()) &&
-                            ((const LowProcess*)this)->GetTarget() != (void*)((PlayerCharacter*)g_thePlayer) && this->GetMovementTimer() <= fnv_008eeec0::DAT_01012060)
+                            ((const LowProcess*)this)->GetTarget() != (void*)((PlayerCharacter*)g_thePlayer) && this->GetMovementTimer() <= ::DAT_01012060)
                         {
                             iRand = fnv_008eeec0::GetTopicSubTypeName(1, 0);
                             pActorY->Actor_StartGreetingPlayer(iRand);
@@ -28204,7 +28201,6 @@ void HighProcess::ProcessGuard(Actor* apActor)
 }
 
 void* __cdecl operator new(unsigned int);
-extern double _DAT_01012060;
 
 struct FUN_008fe9e0_data
 {
@@ -28247,7 +28243,7 @@ void FUN_008fe9e0_shell::HighProcess_FadeOutAndMove(Actor* apActor, TESObjectREF
     data->y = y;
     data->z = z;
 
-    if (fade <= _DAT_01012060)
+    if (fade <= DAT_01012060)
         fade = 1.0f;
 }
 

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/BSDismemberSkinInstance.h"
 #include "../../../include/BSTempEffectGeometryDecal.h"
 #include "../../../include/NiPoint3.h"
@@ -762,7 +763,6 @@ struct Obj18c
 };
 void __cdecl FUN_00401460(void* dst, void* src, unsigned int n);
 void __cdecl FormHeapFreeAndLog_00401030(void* p);
-extern double DAT_01012060;
 extern void(__cdecl* DAT_00fdf0c8)();
 void __cdecl ourMemset(void* p, int v, unsigned int n);
 struct GeomObj

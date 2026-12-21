@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/SettingT.h"
 #include "../../../include/hkAabb.h"
 // RTTI 0x0101dce4 and ctor 0x004968b0 identify the 8-byte NiRefObject base, not PathingInfo.
@@ -4395,7 +4396,6 @@ struct Manager
     unsigned int FUN_00825c00();
 };
 extern Manager DAT_011f6394;
-extern double DAT_01012060;
 extern float DAT_01017a3c, DAT_0106c3ac, DAT_01016970, DAT_01015f5c;
 // Rebuilds an obstacle's position, rotation, local and world bounds from its collision body's transform and bounds, then bumps the generation counter.
 // @fnv 0x006c2650

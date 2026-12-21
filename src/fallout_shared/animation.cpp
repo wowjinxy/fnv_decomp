@@ -2517,7 +2517,6 @@ struct AnimGroupInfo
 extern AnimGroupInfo DAT_011977d8[];
 extern const char* DAT_01197794[];
 extern const char* DAT_011977a4[];
-extern double _gModifierZero;
 
 // @fnv 0x00493d50
 // src: XBOX_RETAIL_PDB 0x00493d50
@@ -2634,7 +2633,7 @@ void FUN_00493d50_shell::Animation_InitGroupSpeed(TESAnimGroup* apAnimGroup)
     case 12:
     case 13:
     case 14:
-        if (apAnimGroup->GetAnimationSpeed() == _gModifierZero)
+        if (apAnimGroup->GetAnimationSpeed() == DAT_01012060)
         {
             Warning("ANIMATION: AnimGroup '%s%s%s' for '%s' was exported with 'Animate in Place' from MAX.\r\n",
                     DAT_01197794[apAnimGroup->GetMoveAnimGroup()], DAT_011977a4[GetAnimGroupWeaponType(apAnimGroup)],
@@ -8441,7 +8440,6 @@ void FUN_0049bb70_shell::Animation_Revert(int aiUnused)
 }  // namespace fnv_0049bb70
 
 namespace fnv_0049bf10 {
-extern const double _gModifierZero;
 
 struct TimeGlobal
 {
@@ -8460,7 +8458,7 @@ void SetSequenceProgress(float afPercent, NiControllerManager* apManager, NiCont
     if (!apManager || !apSequence)
         return;
 
-    if (afPercent == _gModifierZero)
+    if (afPercent == DAT_01012060)
     {
         if (apSequence->GetState() == 1)
         {

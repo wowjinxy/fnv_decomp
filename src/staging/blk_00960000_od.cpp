@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/SettingT.h"
 #include "../../include/CombatLocationInfo.h"
 
@@ -1528,19 +1529,18 @@ void FUN_0097f240_Class::CombatState_SetLastDoorFleeTime(float value)
     m_uiFilterValue = *reinterpret_cast<int*>(&timestamp.fTimeStamp);
 }
 
-extern double _DAT_01012060;
 struct FUN_0097fa50_Class
 {
     int m_iWordAt00;
     float m_iWordAt04;
     bool CombatTimer_IsSet();
 };
-// Returns whether the float member differs from the global _DAT_01012060.
+// Returns whether the float member differs from the global DAT_01012060.
 // @fnv 0x0097fa50
 // src: XBOX_PDB 0x0097fa50
 bool FUN_0097fa50_Class::CombatTimer_IsSet()
 {
-    return m_iWordAt04 != _DAT_01012060;
+    return m_iWordAt04 != DAT_01012060;
 }
 
 extern int DAT_011cc5ec;
@@ -7015,7 +7015,6 @@ extern WTSetting g_kWTMsgUnk4b10;
 extern WTSetting g_kWTMsgUnk47d4;
 extern const float g_fWTMessageTime;
 extern const float g_fWTEnemyRadiusMult;
-extern const double g_dWTZero;
 extern WTProcessLists g_kWTProcessLists;
 extern WTPlayer* g_pWTPlayer;
 
@@ -7343,7 +7342,7 @@ void WTActor::PlayerCharacter_CanPassTime()
         QueueUIMessage(g_kWTMsgUnk4b10.String(), 0, "Interface\\Icons\\Message Icons\\glow_message_vaultboy_sad.dds", 0,
                        g_fWTMessageTime, false);
     }
-    else if (GetCurrentProcess() && GetCurrentProcess()->v764() != g_dWTZero)
+    else if (GetCurrentProcess() && GetCurrentProcess()->v764() != DAT_01012060)
     {
         QueueUIMessage(g_kWTMsgUnk4b10.String(), 0, "Interface\\Icons\\Message Icons\\glow_message_vaultboy_sad.dds", 0,
                        g_fWTMessageTime, false);

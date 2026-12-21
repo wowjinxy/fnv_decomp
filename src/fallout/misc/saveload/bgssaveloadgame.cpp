@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/misc/saveload/bgssaveloadgame.cpp: BGSSaveLoadGame and save/load helpers (59 functions)
 
 // TESFile needs the Windows types before layout_support declares their fallbacks.
@@ -1369,7 +1370,6 @@ struct Sub34
 };
 
 
-extern const double DAT_01012060;
 
 // Calls v3(0x10) on the ValueBase at p's holder base + 0x100 and, if the result exceeds DAT_01012060, calls m_34.FUN_00844700 with p->FUN_0084e3a0(p).
 // @fnv 0x0084a520

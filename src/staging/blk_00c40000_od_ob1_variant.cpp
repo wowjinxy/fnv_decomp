@@ -2705,7 +2705,6 @@ class FUN_00c4b470_owner
     FUN_00c4b470_owner* NiObjectNET_GetController(void* p);
 };
 int __cdecl BSUtilities_GetObjectByName_00c4b470(FUN_00c4b470_owner* apScene, void** apName, unsigned char bTestScenegraph);
-extern double DAT_01012060;
 struct FUN_00c4cdc0_child
 {
     void ReverseElements();
@@ -13863,7 +13862,6 @@ inline float FMod(float x, float y)
     return ((float)FUN_00ec9130((double)x, (double)y));
 }
 extern float DAT_010c2d4c;
-extern double DAT_01012060;
 
 struct SeqNode
 {
@@ -16814,7 +16812,7 @@ NiAVObject* BSTestObjects_CreateBox(const LocalVec3&, const LocalVec3&, float, f
 void* _NiMalloc_00aa1070(unsigned int);
 void* FUN_00ec44d0(void*, const void*, unsigned int);
 extern const unsigned short DAT_010c2d10[];
-extern double DAT_01034208, DAT_0101db80, DAT_01012060;
+extern double DAT_01034208, DAT_0101db80;
 // @fnv 0x00c5a0f0
 // pdb: BSTestObjects::Create3DArrow | BSTestObjects.obj | retail, upstream name already matches, high
 // pdb params: arStart, arFinish, afSize, afHeight, apStartColor, apEndColor

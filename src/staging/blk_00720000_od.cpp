@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSStringT.h"
 
 // src/staging/blk_00720000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -261,7 +262,6 @@ void FUN_00725aa0_cls::ProcessSlots()
     Finish2();
 }
 
-extern double DAT_01012060;
 extern float __cdecl FUN_004e4430(float value);
 extern int __cdecl BSMAX_00647b70(int lower, int upper);
 extern int __cdecl Tile_TextToTrait(const char* name);
@@ -420,7 +420,6 @@ void FUN_0072c700_cls::UpdateEntryMetrics_0072c700()
     UpdateHighlightTraits();
 }
 
-extern double DAT_01012060;
 extern float __cdecl FUN_004e4430(float value);
 extern int __cdecl BSMAX_00647b70(int lower, int upper);
 extern int __cdecl Tile_TextToTrait(const char* name);

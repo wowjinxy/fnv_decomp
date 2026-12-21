@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00460000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -3263,7 +3263,6 @@ struct ArmorStub : ItemForm
 struct PlayerStub;
 extern PlayerStub* g_thePlayer;
 void __cdecl ApplyPerkModifiers(int id, PlayerStub* actor, ...);
-extern double _gModifierZero;
 
 // @fnv 0x0047bb50
 bool __cdecl IsItemEquivalent(ItemForm* a, ItemForm* pItemB)
@@ -3286,7 +3285,7 @@ bool __cdecl IsItemEquivalent(ItemForm* a, ItemForm* pItemB)
             {
                 float fValue = 0.0f;
                 ApplyPerkModifiers(0x30, g_thePlayer, &fValue);
-                if (fValue > _gModifierZero && pItemB->FNV_GetFormType() == a->FNV_GetFormType() && !a->IsQuestItem())
+                if (fValue > DAT_01012060 && pItemB->FNV_GetFormType() == a->FNV_GetFormType() && !a->IsQuestItem())
                 {
                     switch (pItemB->FNV_GetFormType())
                     {

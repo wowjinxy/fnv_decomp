@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NiTMapItem.h"
 
 // src/staging/blk_00ec0000_od_ob1_variant.cpp - flag-variant unit created 2026-10-24 by flag_proofs.py: contributor code for these functions matched byte for
@@ -1915,7 +1916,6 @@ BSMoviePlayer::BSMoviePlayer()
 }  // namespace fnv_00ec20c0
 
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
-extern double DAT_01012060;
 
 struct S0ERTTI
 {

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/HackingMenu.h"
 #include "../../../../include/SL.h"
 #include "../../../../include/BSStringT.h"
@@ -792,7 +793,6 @@ int HackingMenu::GetCharHit()
 }
 
 unsigned int __cdecl gm_GetTickCount();
-extern double _gModifierZero;
 
 struct TileV
 {
@@ -820,7 +820,7 @@ void HackingMenu::DoShutdown()
         reinterpret_cast<unsigned int&>(dwAccessTime) = gm_GetTickCount() + delay;
         reinterpret_cast<BSSoundHandle&>(Sounds[3]).Play(false);
     }
-    if (reinterpret_cast<TileV*>(m_pTiles[5])->GetWidth() + reinterpret_cast<TileV*>(m_pTiles[5])->GetFloat(0xfb0) < _gModifierZero)
+    if (reinterpret_cast<TileV*>(m_pTiles[5])->GetWidth() + reinterpret_cast<TileV*>(m_pTiles[5])->GetFloat(0xfb0) < DAT_01012060)
     {
         reinterpret_cast<TileV*>(pMenu)->SetInt(0x1006, 1);
         eStage = 4;

@@ -115,7 +115,6 @@ float ExpFloat(float value)
     return static_cast<float>(_exp(value));
 }
 
-extern float _gModifierZero;
 
 // Returns 1.0 for a positive input, -1.0 for a negative input, and 0.0 for zero.
 // @fnv 0x00631070

@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/Stack.h"
 // fallout/interface/menus/statsmenu.cpp: StatsMenu, BodyPartDisplay, ClickMenu, BGSPerk and more (87 functions)
@@ -2071,7 +2072,7 @@ struct LimbModifierMenuMethods : StatsMenu
 };
 
 extern void* g_011dea3c;
-extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012060, g_01012070;
+extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012070;
 float __cdecl FUN_005c5420();
 float __cdecl BSMAX_00404010(float, float);
 float __cdecl FUN_004bd510(float, float);
@@ -2085,7 +2086,7 @@ void LimbModifierMenuMethods::StatsMenu_UpdateH20Level()
     float c = (-a / g_01011590) + FUN_005c5420() * a;
     float d = BSMAX_00404010(0.0f, ((ActorValueOwner*)((char*)g_011dea3c + 0xa4))->GetCurrentActorValue((ActorValue::Index)0x49));
     float e = g_01064f50 - (d + c) / g_01017b70 * g_0101ff40;
-    if (d > g_01012060 && d < g_01012070)
+    if (d > DAT_01012060 && d < g_01012070)
         d = 1.0f;
     else
         d = FUN_004bd510(d, 1.0f);
@@ -2095,7 +2096,7 @@ void LimbModifierMenuMethods::StatsMenu_UpdateH20Level()
 namespace fnv_007ddd10 {
 
 extern ActorValueOwner* g_011dea3c;
-extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012060, g_01012070;
+extern double g_01017b70, g_01011590, g_0101ff40, g_01064f50, g_01012070;
 extern double __cdecl FUN_005c5420();
 extern float __cdecl BSMAX_00404010(float, float);
 extern float __cdecl FUN_004bd510(float, float);
@@ -2120,7 +2121,7 @@ void SecondaryModifierMenuMethods::StatsMenu_UpdateFODLevel()
     currentValue =
         BSMAX_00404010(0.0f, (reinterpret_cast<ActorValueOwner*>(reinterpret_cast<char*>(g_011dea3c) + 0xa4))->GetCurrentActorValue((ActorValue::Index)0x4a));
     unusedResult = g_01064f50 - (currentValue + adjustment) / g_01017b70 * g_0101ff40;
-    if (currentValue > g_01012060 && currentValue < g_01012070)
+    if (currentValue > DAT_01012060 && currentValue < g_01012070)
         currentValue = 1.0f;
     else
         currentValue = FUN_004bd510(currentValue, 1.0f);
@@ -2128,7 +2129,6 @@ void SecondaryModifierMenuMethods::StatsMenu_UpdateFODLevel()
 }
 }  // namespace fnv_007ddd10
 
-extern const double gModifierZero;
 
 float __cdecl FUN_005c5420();
 float __cdecl BSMAX_00404010(float fA, float fB);
@@ -2148,7 +2148,7 @@ void ModifierMenuMethods::UpdateModifierTile()
     float fOffset5 = -fRange5 / 2.0 + FUN_005c5420() * fRange5;
     float fValue = BSMAX_00404010(0.0f, reinterpret_cast<PlayerCharacter*>(g_thePlayer)->GetCurrentActorValue((ActorValue::Index)0x4b));
     float fAngle2 = 1.5707963267948966 - (fValue + fOffset5) / 1000.0 * 3.1415927410125732;
-    if (fValue > gModifierZero && fValue < 1.0)
+    if (fValue > DAT_01012060 && fValue < 1.0)
         fValue = 1.0f;
     else
         fValue = FUN_004bd510(fValue, 1.0f);
@@ -2280,7 +2280,6 @@ int __cdecl CompareEntryText(const Entry* pLeftEntry, const Entry* pRightEntry)
     return BSstricmp(reinterpret_cast<TESFullName*>((char*)pLeftEntry->holder->item + sizeof(TESForm))->GetFullName(), reinterpret_cast<TESFullName*>((char*)pRightEntry->holder->item + sizeof(TESForm))->GetFullName());
 }
 
-extern const double DAT_01012060;
 
 // Returns true when apArg[2] is nonzero and the player's sub-object at offset 0xa4 returns a value above DAT_01012060 for 0x36.
 // @fnv 0x007e07a0
@@ -2715,7 +2714,6 @@ struct ReputationNode
 
 extern TESDataHandler* DAT_011c3f2c;
 extern StatsMenu* DAT_011dace0;
-extern const double DAT_01012060;
 void __cdecl CompareEntryNames(void* item);
 
 struct ReputationMenuList : ListBox_TESReputation___

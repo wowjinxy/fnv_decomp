@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout/magic/magiccaster_o2_variant_od_noo2_variant.cpp - flag-variant unit created 2026-10-27 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /GS /EHsc /Gy /GF (unit src/fallout/magic/magiccaster_o2_variant.cpp lists /MT /O2 /GS /EHsc /Gy /GF). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -113,7 +113,6 @@ struct Master
 };
 extern TargetInterface* DAT_011dea3c;
 extern Setting originalRuntimeFloatSetting1112;
-extern const double DAT_01012060;
 extern const double DAT_01011588;
 extern void* __stdcall bhkCollisionFilter_GetNewSystemGroup(int which);
 struct FormRef;

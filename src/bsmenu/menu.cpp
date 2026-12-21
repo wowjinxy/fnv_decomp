@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #define FNV64_BSSIMPLELIST_CUSTOM_DELETE
 #include "../../include/BSSimpleList.h"
 #include "../../include/NiTListItem.h"
@@ -221,7 +222,6 @@ MenuValueDescriptor* __cdecl Menu_GetXML(const char* apFilename, bool abAdd)
     return foundXML;
 }
 
-extern double _gModifierZero;
 void __cdecl Interface_NewTimer(Menu* m, float f);
 void __cdecl Interface_PopFromEnterStack(int a, int b);
 void __cdecl Interface_UpdateAllTimers();
@@ -235,7 +235,7 @@ void Menu::LoadMenuData()
     if (!t->ContainsTrait(0xfa3))
         return;
     ffade = pMenu->GetFloat(0xfc1);
-    if (ffade == _gModifierZero)
+    if (ffade == DAT_01012060)
         ffade = pMenu->GetFloat(0xfc2);
     Interface_NewTimer(this, ffade);
     xFadeState = Interface::FADING_OUT;
@@ -1051,3 +1051,5 @@ Menu::~Menu()
     if (!Interface_GetTopMenuID() && g_osGlobals->Main_GetControls()->Controls_GetUserAction(14, 0))
         g_osGlobals->Main_GetControls()->SetFlag(8);
 }
+
+extern const double DAT_01012060 = 0.0;

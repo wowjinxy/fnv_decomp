@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/AutoMemHelper.h"
 #include "../../include/TESObjectCELL.h"
 #include "../../include/NiFixedString.h"
@@ -1354,7 +1355,6 @@ void __cdecl BGSAutoWater_GeneratePlaceableWater(ParamObj* apCell)
 }
 
 extern float DAT_0106c288;
-extern double DAT_01012060;
 extern double DAT_01012070;
 
 float __cdecl FUN_00408840(float v);

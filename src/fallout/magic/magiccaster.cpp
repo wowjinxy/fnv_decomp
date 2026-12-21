@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiAVObject.h"
 #include "../../../include/BSStringT.h"
 // fallout/magic/magiccaster.cpp: MagicCaster, Caster, PhantomOverlapAccess, CastingCheck and more (34 functions)
@@ -4778,7 +4779,6 @@ struct MassVec
 extern Setting originalRuntimeFloatSetting1112;
 extern Setting originalRuntimeFloatSetting1131;
 extern Setting originalRuntimeFloatSetting1136;
-extern const double _gModifierZero;
 
 float CalcForce(int a, int b, float dist, int c, int d, float e);
 
@@ -4801,7 +4801,7 @@ void Pusher::MagicCaster_ExplodeRigidBody(PushRef* apRigidBody, NiPoint3 aSource
     float dist = vDirection.UnitizeGetLength();
     float force = CalcForce((int)afSpellCost, (int)((double)apDominantEffect->GetArea() * *originalRuntimeFloatSetting1112.Float()),
                             dist, 0, 0, 0.0f);
-    if (force > _gModifierZero)
+    if (force > DAT_01012060)
     {
         if (force > *originalRuntimeFloatSetting1131.Float())
             force = *originalRuntimeFloatSetting1131.Float();

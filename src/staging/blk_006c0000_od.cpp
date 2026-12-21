@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_006c0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -4270,7 +4270,6 @@ struct Pt6dc
 };
 
 extern float DAT_0106ccd0;
-extern const double DAT_01012060;
 
 struct Falloff6dc
 {

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/Actor.h"
 #include "../../../include/TESAnimationTime.h"
 #include "../../../include/TESSaveLoadGame.h"
@@ -90,7 +91,6 @@ float FUN_00810a80_shell::GetFloatAtOffset53C()
     return ((float*)((char*)this + 0x53c))[0];
 }
 
-extern double _gModifierZero;
 // Preserve the timer call absent from the approved ActorPackageContext header.
 float __fastcall GetProjectileFadeTimer(ActorPackageContext*);
 
@@ -102,7 +102,7 @@ struct FUN_00822a20_shell
 // @fnv 0x00822a20
 void FUN_00822a20_shell::CheckModifierNonZero(float a)
 {
-    if (a != _gModifierZero)
+    if (a != DAT_01012060)
     {
     }
 }
@@ -2160,7 +2160,7 @@ struct FUN_00817160_shell
 
 extern Setting DAT_011d1ad8, DAT_011d1d00, DAT_011d17f4;
 
-extern double DAT_01012638, DAT_01012060, DAT_01020998, DAT_01011590;
+extern double DAT_01012638, DAT_01020998, DAT_01011590;
 
 extern NiPoint3 DAT_011f426c;
 
@@ -6117,7 +6117,7 @@ struct Clock
 };
 extern Clock DAT_011ce684;
 
-extern const double DAT_01012060, DAT_01011588, DAT_01021928;
+extern const double DAT_01011588, DAT_01021928;
 extern double __cdecl HK2NI(float);
 extern float __cdecl NiASin_004b54c0(float);
 extern void __cdecl RecursiveSetPropertyFadeAlpha(PackageNodeHandler*, float);

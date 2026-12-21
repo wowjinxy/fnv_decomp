@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/interface/menus/levelupmenu.cpp: Holder, LBItemListBox, LevelUpMenu, EffectSetting and more (53 functions)
 
 #include "levelupmenu_decls.h"
@@ -764,7 +765,6 @@ struct FUN_007879f0_helper
 {
     unsigned int __thiscall FUN_007879f0();
 };
-extern const double DAT_01012060;
 extern char str_0106f90c[];
 extern char str_0106f8f8[];
 extern "C" int __cdecl Tile_TextToTrait(const char*);

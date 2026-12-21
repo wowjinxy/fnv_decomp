@@ -1149,18 +1149,17 @@ void Dummy::SetVectors(Vec12 const* apVec0, Vec12 const* apVec1, Vec12 const* ap
     m2 = *apVec2;
 }
 
-extern double _gModifierZero;
 struct FUN_006d7f00_shell
 {
     char _pad0x44[0x44];
     float _m44;
     bool IsModifierPositive();
 };
-// Returns true when the float at offset 0x44 is greater than _gModifierZero, otherwise false.
+// Returns true when the float at offset 0x44 is greater than DAT_01012060, otherwise false.
 // @fnv 0x006d7f00
 bool FUN_006d7f00_shell::IsModifierPositive()
 {
-    return _m44 > _gModifierZero ? 1 : 0;
+    return _m44 > DAT_01012060 ? 1 : 0;
 }
 
 // Exe 0x006d8990: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
@@ -1547,7 +1546,6 @@ struct TwoComponentVector
     double GetSquaredXYLength() const;
 };
 extern "C" TwoComponentVector __cdecl FUN_00532fd0(float scale, const TwoComponentVector& value);
-extern "C" const double DAT_01012060;
 
 // Computes a point from four 2D points using cross products and returns a or b when crossB*total exceeds DAT_01012060, otherwise the interpolated point.
 // @fnv 0x006ba3d0
@@ -2906,7 +2904,6 @@ struct ResultPath
     ~ResultPath();
 };
 extern const NiPoint3 DAT_011f426c;
-extern const double DAT_01012060;
 extern unsigned short __cdecl NavMeshTriangle_GetCoverLevel(float afHeight, int abRoundDown, int abRoundClosest);
 extern double __cdecl FUN_00408840(float value);
 extern bool __cdecl NavMeshMath_Find2DIntersection_006ba010(Vec2*, Vec2*, Vec2*, Vec2*);

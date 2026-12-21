@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/movement/virtualactorpathhandler.cpp: VirtualActorPathHandler (16 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
@@ -117,7 +118,6 @@ class Calendar
     float GetGameTimeScale();
 };
 extern Calendar g_calendar;
-extern double _gModifierZero;
 extern const double _DAT_01012640;
 extern const double DAT_010848d0;
 extern float g_f5920GameTime;
@@ -154,7 +154,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
     NiPoint3 nextLoc;
     float fdistCanTravel = pActor->GetCurrentMovementSpeed() * fdelta;
     float fdistToNode = 0;
-    while (fdistCanTravel >= _gModifierZero)
+    while (fdistCanTravel >= DAT_01012060)
     {
         nextLoc = pCurrentPathingSolution->GetVirtualNode(m_uiPathPointIndex)->Location.Location;
         deltaToNode = nextLoc - currentLoc;
@@ -195,7 +195,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
             break;
         }
     }
-    float fscale = fdistToNode != _gModifierZero ? 1.0 - (fdistToNode - fdistCanTravel) / fdistToNode : 0.0;
+    float fscale = fdistToNode != DAT_01012060 ? 1.0 - (fdistToNode - fdistCanTravel) / fdistToNode : 0.0;
     reinterpret_cast<NiPoint3&>(deltaToNode) *= fscale;
     reinterpret_cast<NiPoint3&>(currentLoc) += deltaToNode;
     fDistanceTraveled += deltaToNode.NiPoint3_XYLength();
@@ -270,7 +270,6 @@ int VirtualActorPathHandler::UpdateWhilePlayerWaits(float afDeltaT)
     return vfn_0c(afDeltaT);
 }
 
-extern double gModifierZero;
 // @fnv 0x009eb0b0
 // src: XBOX_PDB 0x009eb0b0
 // pdb: VirtualActorPathHandler::GetPercentTraveled | VirtualActorPathHandler.obj | debug, upstream name already matches, high
@@ -278,7 +277,7 @@ float VirtualActorPathHandler::GetPercentTraveled()
 {
     if (!pCurrentPathingSolution)
         return 0.0f;
-    if (m_uiPathPointIndex >= pCurrentPathingSolution->GetVirtualNodeCount() || fPathLength <= gModifierZero)
+    if (m_uiPathPointIndex >= pCurrentPathingSolution->GetVirtualNodeCount() || fPathLength <= DAT_01012060)
         return 1.0f;
     return fDistanceTraveled / fPathLength;
 }

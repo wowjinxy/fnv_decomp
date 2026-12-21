@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/gameplayformulas.cpp
 // ActorValueUtility_gameplayformulas::ConvertActorValue (0x00648b50).
 
@@ -177,7 +177,6 @@ struct CombatDamageCalculator
 {
     static float __cdecl GetActorValueMultiplier(ActorValueOwner*, ActorValue::Index, bool);
 };
-extern double _gModifierZero;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting832;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting826;
 extern SettingT_GameSettingCollection_ originalRuntimeFloatSetting1088;
@@ -230,7 +229,7 @@ float GamePlayFormulas_GetActorWalkSpeed(ActorValueOwner* apActor, TESObjectWEAP
     fSkill = (1.0f - fMult) * fSkill;
     if (abSneaking)
         fSkill *= originalRuntimeFloatSetting832.Float()->f;
-    if (fSkill < _gModifierZero)
+    if (fSkill < DAT_01012060)
         return 0.0f;
     return fSkill;
 }
@@ -393,7 +392,7 @@ float __cdecl GamePlayFormulas_GetActorFlySpeed(ActorValueOwner* actor)
     result = (float)(actor->GetCurrentActorValue((ActorValue::Index)21) * 0.01);
     scale = originalRuntimeFloatSetting839.Float()->f;
     scale += (originalRuntimeFloatSetting840.Float()->f - originalRuntimeFloatSetting839.Float()->f) * result;
-    if (scale < _gModifierZero)
+    if (scale < DAT_01012060)
         return 0.0f;
     return scale;
 }

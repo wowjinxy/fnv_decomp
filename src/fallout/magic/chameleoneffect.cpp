@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout/magic/chameleoneffect.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/magic/chameleoneffect.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
@@ -111,7 +111,6 @@ void ChameleonEffect::FinishLoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
     }
 }
 
-extern double DAT_01012060;
 
 // @fnv 0x0080aef0
 // src: XBOX_PDB 0x0080aef0

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/tesscript.cpp: Script and ScriptLocals runtime (82 functions)
 
 #ifndef FNV_TESSCRIPT_DECLS_H
@@ -1859,7 +1860,6 @@ void ScriptLocals::SaveGame(BGSSaveFormBuffer* apSaveGameBuffer)
     apSaveGameBuffer->FUN_00865e50(&result2, 1, 0);
 }
 
-extern double DAT_01012060;
 
 // Returns true when flag 0x8000 is set, fading is disabled, or the current fade exceeds the threshold.
 // @fnv 0x005aa8c0

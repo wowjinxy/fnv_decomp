@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/InterfaceManager.h"
 #include "../../../include/bhkWorldActivate.h"
 #include "../../../include/PlayerGlobals.h"
@@ -3049,7 +3050,6 @@ void PlayerActorValueOperations::PlayerCharacter_ModActorBaseValueF(int av, floa
     HandleAVChanged(this, av, oldValue, delta, 0);
 }
 
-extern "C" double gModifierZero;
 
 
 extern BGSSaveLoadGame* g_BGSSaveLoadGame;
@@ -3299,7 +3299,7 @@ class B93AB80Actor
     void PlayerCharacter_DamageActionPoints(float fAmount);
 };
 
-// Returns early if FUN_009526b0 or the save-load FUN_0042ce10 is true; otherwise, when fAmount exceeds gModifierZero, calls ModActorValue with 0xc and -fAmount.
+// Returns early if FUN_009526b0 or the save-load FUN_0042ce10 is true; otherwise, when fAmount exceeds DAT_01012060, calls ModActorValue with 0xc and -fAmount.
 // @fnv 0x0093ab80
 // src: COMMUNITY 0x0093ab80
 // pdb: PlayerCharacter::UseActionPoints | PlayerCharacter.obj | debug, object-file gap fill, medium
@@ -3308,7 +3308,7 @@ void B93AB80Actor::PlayerCharacter_DamageActionPoints(float fAmount)
 {
     if (PlayerCharacter_IsGodMode() || g_BGSSaveLoadGame->BGSSaveLoadGame_GetSaveGameLoading())
         return;
-    if (fAmount > gModifierZero)
+    if (fAmount > DAT_01012060)
         ModActorValue(0xc, -fAmount, 0);
 }
 
@@ -7192,7 +7192,7 @@ extern "C"
     extern MatchMatrix DAT_011a9448;
     extern MatchPoint DAT_011a9484, DAT_011f426c;
     extern float DAT_0108aff0;
-    extern double DAT_0101ff40, DAT_0101ff48, DAT_0101ff58, DAT_01012060, DAT_0102f070, DAT_0101ffa0;
+    extern double DAT_0101ff40, DAT_0101ff48, DAT_0101ff58, DAT_0102f070, DAT_0101ffa0;
     bool __cdecl StartMenu_MainMenuIsActive();
     void __cdecl Interface_CloseLoadingMenu();
     int __cdecl StartMenu_GetClassStatic();
@@ -13710,7 +13710,6 @@ void __cdecl FUN_00406cc0(float v);
 int __cdecl FUN_00ec62c0(void);
 float __cdecl LinearInterpolate(float a, float b, float c, float d, float e);
 extern "C" double DAT_01075d30;
-extern "C" double DAT_01012060;
 
 class FUN_00946190_cls
 {
@@ -13741,7 +13740,6 @@ float FUN_00946190_cls::NonLinearInterpolator_GetCurrent()
                                    : LinearInterpolate(m_table[idx], m_table[idx + 1], 0.0f, m_19c, m_19c - m_198);
 }
 
-extern double DAT_01012060;
 struct MotionRule
 {
     bool NonLinearInterpolator_GetFinished();
@@ -31322,7 +31320,6 @@ struct TransferManager
 extern TransferManager DAT_011e0e80;
 extern TransferReference* DAT_011e07a4;
 extern void* DAT_011dea3c;
-extern double DAT_01012060;
 extern bool GlobalTest(int, int);
 extern bool Interface_ContainerIsBarter();
 extern bool Interface_ContainerIsRecipe();
@@ -39895,7 +39892,6 @@ class Global_cls
   public:
     int FUN_0044ddc0();
 };
-extern double DAT_01012060;
 float ComputeSettingLerp(float v);
 int TESImageSpaceModifier_GetGetHit();
 void FUN_005299a0(int apMod, float afStrength, int apTarget);
@@ -42005,7 +42001,6 @@ struct FUN_00963bf0_item
 typedef PlayerList<FUN_00963bf0_item*> FUN_00963bf0_node;
 
 
-extern double DAT_01012060;
 void FormHeapFreeAndLog_00401030(void* p);
 
 struct FUN_00963bf0_cls
@@ -49188,7 +49183,6 @@ struct WeapObj
     int fa0;
     SubA4 sub;
 };
-extern double DAT_01012060;
 unsigned int __cdecl FUN_004873d0(Obj8*);
 struct Cls
 {

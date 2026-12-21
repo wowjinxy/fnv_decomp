@@ -509,7 +509,6 @@ struct FUN_004855a0_shell { void BeginFormRecord(); };
 struct FUN_00485680_shell { void FinishFormRecord(); };
 extern double DAT_0102dfe0;
 extern double DAT_0101e568;
-extern double DAT_01012060;
 struct Elem16 { float x; float y; float z; float w; };
 struct FUN_004a0c10_Class { float x; float y; float z; void Unitize_004a0c10(); };
 // Terrain vertex/normal/color arrays at 0x04/0x08/0x0C and four texture slots at 0x20 differ from Data's skill/category fields.
@@ -754,7 +753,6 @@ struct FUN_0053a830_cls {
     FUN_0053a830_Mid* m_28;
     float TESObjectLAND_GetTexturePercent(unsigned char type, unsigned short id, unsigned short idx);
 };
-extern "C" double gModifierZero;
 struct C53A8A0Data {
     int unk00;
     int unk04;

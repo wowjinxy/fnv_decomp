@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/falloutcharacterprogression.cpp: Flt, NiNodeBooleanState_falloutcharacterprogression (11 functions)
 
 // ActorValueUtility_falloutcharacterprogression: local type (was include/ActorValueUtility.h, which had no evidence of one real class); its methods are 0x00648b50 GamePlayFormulas::GetRequiredExperiencePoints
@@ -321,7 +322,6 @@ void FUN_008d5300_shell::SetPlayerLevel(int aLevel)
 }  // namespace fnv_008d5300
 
 namespace fnv_008d53f0 {
-extern double _gModifierZero;
 
 void __cdecl HUDMainMenu_ShowExperienceMeter(int);
 
@@ -351,7 +351,7 @@ void AV_XP_HandleChange(void* apTarget, int a2, int aiUnused, float afValue)
         CharacterProgression* prog = (CharacterProgression*)_g_thePlayer->GetCharacterProgressionInfo();
         if (*(bool*)((char*)prog->pData.operator->() + 8))
             return;
-        if (a2 == 0x18 && afValue > _gModifierZero)
+        if (a2 == 0x18 && afValue > DAT_01012060)
         {
             if ((int)afValue > 0)
                 HUDMainMenu_ShowExperienceMeter((int)afValue);

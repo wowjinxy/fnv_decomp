@@ -1150,7 +1150,6 @@ struct MyTree
     int __thiscall hkpMoppDefaultAssembler_preCalcScale(KdNode* currentNode, KdCtx* parentInfo, KdCtx* currentInfo);
 };
 #include <xmmintrin.h>
-extern double _gModifierZero;
 struct FUN_00e07b90_bounds
 {
     float unk00, unk04, unk08, minimumX, maximumX, minimumY, maximumY, minimumZ, maximumZ;

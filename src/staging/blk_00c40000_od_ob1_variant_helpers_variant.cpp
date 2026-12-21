@@ -2208,7 +2208,6 @@ public:
     FUN_00c4b470_owner* NiObjectNET_GetController(void* p);
 };
 int __cdecl BSUtilities_GetObjectByName_00c4b470(FUN_00c4b470_owner* apScene, void** apName, unsigned char bTestScenegraph);
-extern double DAT_01012060;
 struct FUN_00c4cdc0_child
 {
     void ReverseElements();
@@ -7801,7 +7800,6 @@ struct ArrayC5BB {
 double __cdecl FUN_00ec9130(double x, double y);
 inline float FMod(float x, float y) { return ((float)FUN_00ec9130((double)x, (double)y)); }
 extern float DAT_010c2d4c;
-extern double DAT_01012060;
 struct SeqNode {
     int u00,u04,u08,u0c,u10,u14,u18,u1c,u20,u24,u28,u2c,u30,u34,u38,u3c;
     int u40,u44,u48,u4c,u50,u54,u58,u5c,u60,u64,u68,u6c,u70,u74,u78,u7c;

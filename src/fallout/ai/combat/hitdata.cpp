@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSSimpleArray.h"
 // src/fallout/ai/combat/hitdata.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/hitdata.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -351,7 +352,6 @@ extern unsigned int DAT_011ca278;
 extern int DAT_011ce46c;
 extern int DAT_011ce858;
 extern int DAT_011ce57c;
-extern const double DAT_01012060;
 
 struct FUN_009b7060_weapon
 {

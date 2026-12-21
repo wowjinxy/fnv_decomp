@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "fnv_setting_globals.h"
 #include "menu_storage.h"
 #include <new>
@@ -2527,7 +2528,6 @@ void __cdecl Tile_AddReaction(int apRefVal, int apDependantVal)
 
 void __cdecl AutoTileLock_AutoTileLock();
 void __cdecl Object___imp__LeaveCriticalSection_Thunk();
-extern const double _gModifierZero;
 
 class MenuLockB35 {
 public:
@@ -2565,7 +2565,7 @@ void ChildTraitInvalidator::Cmd_SetSystemColor_Execute(int iValue, float fDefaul
 {
     MenuLockB35 kLock;
     float fValue = ((Tile*)this)->GetFloat(0xff4);
-    if (fValue == _gModifierZero)
+    if (fValue == DAT_01012060)
         fValue = fDefault;
     if ((float)iValue == fValue)
         Tile_SetChangeFlag(8);

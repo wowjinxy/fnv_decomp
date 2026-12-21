@@ -884,7 +884,6 @@ void CombatProcedureMove::Update_009d6ca0()
 extern NiPoint3 DAT_011f426c;
 extern const float DAT_0103a1c4;
 extern bool DAT_011a5bfc;
-extern const double DAT_01012060;
 struct Request052
 {
     int unk00;

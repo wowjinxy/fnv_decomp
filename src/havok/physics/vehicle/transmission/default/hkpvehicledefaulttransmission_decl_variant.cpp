@@ -1,4 +1,4 @@
-
+#include "../../../../../../include/FnvFloatConstants.h"
 // src/havok/physics/vehicle/transmission/default/hkpvehicledefaulttransmission_decl_variant.cpp - declaration variant unit created 2026-10-26 by decl_variants.py for paused function 0x00e43d40: the skeleton of src/havok/physics/vehicle/transmission/default/hkpvehicledefaulttransmission.cpp
 // with declarations corrected to what the original code does (hkpVehicleDefaultTransmission.h: hkpVehicleDefaultTransmission += float FUN_00e43d40(const struct Vehicle* vehicle, const void* input);; hkpVehicleTransmission.h: hkpVehicleTransmission += virtual void T01(); virtual void T02(); virtual void T03(); virtual void T04(); virtual void T05(); virtual voi). Move the function to its real unit once
 // that unit declares it this way.
@@ -105,7 +105,6 @@ struct FUN_00e43ea0_Class
     void hkpVehicleDefaultTransmission_updateCurrentGear(float a, int b, FUN_00e43ea0_State* st);
 };
 
-extern "C" const double gModifierZero;
 struct VehicleWheelInfo
 {
     int unk00;
@@ -213,7 +212,7 @@ float hkpVehicleDefaultTransmission::calcTransmissionRPM(const Vehicle* vehicle,
     }
     float engineRpm = rpm * getTransmissionRatio(vehicle, transmissionOut);
     float result;
-    if (engineRpm < gModifierZero)
+    if (engineRpm < DAT_01012060)
         result = 0.0f;
     else
         result = engineRpm;

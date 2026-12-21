@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/staging/blk_00660000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
@@ -1195,7 +1195,6 @@ void FUN_006665c0_cls::ReleaseEntries_006665c0()
     _TlsFree(m_04);
 }
 
-extern const double g_dblConst;
 extern int g_timerA;
 extern int g_timerB;
 extern unsigned char g_counter;
@@ -1278,11 +1277,11 @@ struct FUN_0066ca50_cls
 // pdb locals: bUpdate
 bool FUN_0066ca50_cls::BSTreeNode_CheckForCollision(float afTime)
 {
-    if (afTime == g_dblConst)
+    if (afTime == DAT_01012060)
     {
         return true;
     }
-    else if (m_f4 == g_dblConst)
+    else if (m_f4 == DAT_01012060)
     {
         m_f4 = (float)((double)(afTime + *Setting_Float_00403e20(&g_timerA)) +
                        (*Setting_Float_00403e20(&g_timerA) / *Setting_Int(&g_timerB)) * g_counter);
@@ -1433,7 +1432,6 @@ void __thiscall DetClassCls::WriteToSaveBuffer(BGSSaveFormBuffer* buffer)
     buffer->SaveVariableSizedValue_00865ff0(count, pos4);
 }
 
-extern double DAT_01012060;
 extern double DAT_01017a40;
 
 class StatsGetterCls

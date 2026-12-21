@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SL.h"
 #include "../../../../include/TESIcon.h"
 #include "../../../../include/BGSMessage.h"
@@ -844,7 +845,6 @@ struct RecipeList
     void FUN_00905820(RecipeEntry* const& recipe);
 };
 
-extern "C" double DAT_01012060;
 extern "C" char UNK_0106f860;
 int __cdecl Tile_AddUserTrait(const void* key, int fallback);
 
@@ -3988,7 +3988,6 @@ extern const char str_01020764[];
 extern const char str_01020768[];
 extern const char str_01019f08[];
 extern const char str_01047008[];
-extern double DAT_01012060;
 extern double DAT_01012070;
 extern float DAT_01023cd8;
 

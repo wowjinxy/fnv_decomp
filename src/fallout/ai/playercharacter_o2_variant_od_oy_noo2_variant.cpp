@@ -1,4 +1,4 @@
-
+#include "../../../include/FnvFloatConstants.h"
 // src/fallout/ai/playercharacter_o2_variant_od_oy_noo2_variant.cpp - flag-variant unit created 2026-10-24 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /GS /EHsc /Gy /Oy- (unit src/fallout/ai/playercharacter_o2_variant.cpp lists /MT /O2 /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
 // to their real unit once identified.
@@ -1418,7 +1418,6 @@ extern Setting DAT_011d037c;
 extern const double DAT_01012070;
 extern const double DAT_01072f98;
 extern const double DAT_0101a6b0;
-extern const double DAT_01012060;
 extern const double DAT_01020998;
 VObj* GetPf8(VObj* apEnt);
 VObj* LookupForm(int aphkCol);

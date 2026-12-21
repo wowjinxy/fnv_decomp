@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BoolSettings.h"
 #include "../../../../include/NiPointer.h"
 #include "../../../../include/BSStringT.h"
@@ -3826,7 +3827,7 @@ int MinInt(int, int);
 float BSMIN(float, float);
 float BSMAX_00404010(float, float);
 extern int DAT_011a07b0, DAT_011a07ac;
-extern double DAT_01075af8, DAT_01075af0, DAT_01017b70, DAT_01012060;
+extern double DAT_01075af8, DAT_01075af0, DAT_01017b70;
 extern float DAT_01075aec, DAT_0105559c;
 
 // Race/sex state beyond the shared Menu base.

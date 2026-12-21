@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/NiTListItem.h"
 #include "../../../include/bhkWorldActivate.h"
 #include "../../../include/TESAnimationTime.h"
@@ -686,7 +687,6 @@ struct GlobalObject_0040e0b0
     float* Float();
 };
 extern GlobalObject_0040e0b0 g_011cfbfc;
-extern const double _gModifierZero;
 
 struct FaceGenForm
 {
@@ -909,7 +909,7 @@ bool BSFaceGenKeyframe::BSTempEffectDebris_Update(float afTimeDelta)
     if (result5)
     {
         float delta8 = GetTime() - ActorPackage_GetPackageStartTime();
-        if (delta8 >= _gModifierZero)
+        if (delta8 >= DAT_01012060)
         {
             if (delta8 <= *g_011cfbfc.Float())
             {

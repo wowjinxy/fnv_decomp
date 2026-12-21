@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/movement/actormover.cpp: ActorMover, MobileObject and pathing helpers (79 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
@@ -2760,7 +2761,6 @@ struct Player13 : public RefrV
 extern TES* g_TES;
 extern "C" Player13* g_thePlayer;
 extern "C" float _runtimeFloatSettingDefault38;
-extern "C" double _gModifierZero;
 
 TESWorldSpace* __fastcall TESObjectREFR_GetWorldSpace(TESObjectREFR* refr);
 void __cdecl TESObjectREFR_MoveRefToNewSpace(void* actor, void* apInterior, void* apWorld);
@@ -2954,7 +2954,7 @@ void ActorMover::UpdateTargeting()
                     i4 = bB4.GetTotalPathLength();
                     float cell3;
                     cell3 = i4 - iB2;
-                    if (cell3 < _gModifierZero)
+                    if (cell3 < DAT_01012060)
                         cell3 = (float)(i4 * (double)0.5f);
                     memcpy(&idx, &bB4.GetPointAtDistance(0.0f, cell3), sizeof(idx));
                 }

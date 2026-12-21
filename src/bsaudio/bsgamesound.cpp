@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // bsaudio/bsgamesound.cpp: BSGameSound, BSGameSoundOperations, AudioPathFixer (24 functions)
 
 #include "audio_heap_bytes.h"
@@ -446,7 +447,6 @@ BSGameSound::~BSGameSound()
     ((OL4List*)QueuedMessages)->OL4List::~OL4List();
 }
 
-extern double _gModifierZero;
 
 // @fnv 0x00ae9b50
 // src: COMMUNITY 0x00ae9b50
@@ -455,7 +455,7 @@ bool BSGameSound::CanPlayNow(int mask, float afTime)
     if ((iWeatherFlags & mask) == 0 && iWeatherFlags != 0 && mask != 0)
         return false;
     float fSpan = fEndTime - fBeginTime;
-    fSpan = (fSpan < _gModifierZero) ? fSpan * -1.0 : fSpan;
+    fSpan = (fSpan < DAT_01012060) ? fSpan * -1.0 : fSpan;
     if (fSpan >= 0.09375)
     {
         if ((fBeginTime < fEndTime && (fBeginTime > afTime || fEndTime < afTime)) ||

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/modifierlist.cpp: ModifierListCalc (21 functions)
 
 #include "modifierlist_decls.h"
@@ -7,7 +8,6 @@
 #include "../../../include/TESSaveLoadGame.h"
 
 extern "C" int gModifierListIndex[];
-extern "C" const double gModifierZero;
 
 // Deletes every Modifier returned by GetItem while removing list heads, then deletes and nulls the stored object.
 // @fnv 0x009370b0
@@ -43,7 +43,7 @@ void ActorValueModifierList::AddFastModifier(char key, Modifier* modifier)
     if (pFastModifiers)
         pFastModifiers->RemoveModifier(key);
 
-    if (!modifier || (modifier->GetValue() == gModifierZero && !bZeroValuesAllowed))
+    if (!modifier || (modifier->GetValue() == DAT_01012060 && !bZeroValuesAllowed))
         return;
 
     if (!pFastModifiers)
@@ -135,7 +135,7 @@ void ActorValueModifierList::ModifyModifier(char acKey, float afValue, ClampStyl
     Modifier* modifier = GetModifierItem(acKey);
     if (!modifier)
     {
-        if (afValue != gModifierZero || bZeroValuesAllowed)
+        if (afValue != DAT_01012060 || bZeroValuesAllowed)
         {
             modifier = new Modifier(acKey, afValue);
             AppendModifier(modifier);
@@ -145,7 +145,7 @@ void ActorValueModifierList::ModifyModifier(char acKey, float afValue, ClampStyl
     {
         float value = ModifyAndClamp(modifier->GetValue(), afValue, aeClampStyle);
         modifier->SetValue(value);
-        if (modifier->GetValue() == gModifierZero && !bZeroValuesAllowed)
+        if (modifier->GetValue() == DAT_01012060 && !bZeroValuesAllowed)
             EraseModifier(modifier);
     }
 }
@@ -204,13 +204,13 @@ void ActorValueModifierList::ModifierList_SetModifier(char acKey, float afValue)
     Modifier* modifier = GetModifierItem(acKey);
     if (!modifier)
     {
-        if (afValue != gModifierZero || bZeroValuesAllowed)
+        if (afValue != DAT_01012060 || bZeroValuesAllowed)
         {
             modifier = new Modifier(acKey, afValue);
             AppendModifier(modifier);
         }
     }
-    else if (afValue == gModifierZero && !bZeroValuesAllowed)
+    else if (afValue == DAT_01012060 && !bZeroValuesAllowed)
     {
         EraseModifier(modifier);
     }
@@ -220,9 +220,8 @@ void ActorValueModifierList::ModifierList_SetModifier(char acKey, float afValue)
     }
 }
 
-extern double _gModifierZero;
 
-// Adds param1 and param2, then clamps the sum to 0.0f when param3 is 0 (if above _gModifierZero) or 1 (if below), returning the result.
+// Adds param1 and param2, then clamps the sum to 0.0f when param3 is 0 (if above DAT_01012060) or 1 (if below), returning the result.
 // @fnv 0x00937810
 float __cdecl ClampSumByMode(float afValueA, float afValueB, int aiMode)
 {
@@ -230,11 +229,11 @@ float __cdecl ClampSumByMode(float afValueA, float afValueB, int aiMode)
     switch (aiMode)
     {
     case 0:
-        if (result > _gModifierZero)
+        if (result > DAT_01012060)
             result = 0.0f;
         break;
     case 1:
-        if (result < _gModifierZero)
+        if (result < DAT_01012060)
             result = 0.0f;
         break;
     default:

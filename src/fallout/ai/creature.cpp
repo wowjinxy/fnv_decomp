@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/creature.cpp: Creature, Holder, XActorQ (25 functions)
 
 #include "creature_decls.h"
@@ -369,7 +370,6 @@ bool FUN_008d4ab0_shell::Creature_FindRagDoll(NiAVObject* apObject)
 }
 
 namespace fnv_008c50f0 {
-extern double _gModifierZero;
 
 struct ShellH
 {
@@ -768,7 +768,7 @@ void FUN_008c50f0_shell::ApplyModifier(bool abEnabled, float afModifier)
     bool b;
     ShellH* val;
 
-    if (abEnabled && f <= _gModifierZero)
+    if (abEnabled && f <= DAT_01012060)
     {
         if (((TES*)this)->GetLogDate())
         {
@@ -777,7 +777,7 @@ void FUN_008c50f0_shell::ApplyModifier(bool abEnabled, float afModifier)
     }
 
     b = abEnabled;
-    if (b && f <= _gModifierZero)
+    if (b && f <= DAT_01012060)
     {
         b = false;
     }
@@ -793,7 +793,6 @@ void FUN_008c50f0_shell::ApplyModifier(bool abEnabled, float afModifier)
 }
 }  // namespace fnv_008c50f0
 
-extern double _gModifierZero;
 
 struct FUN_0087d880_class
 {
@@ -824,7 +823,7 @@ struct FUN_008d4cc0_shell
 // src: COMMUNITY 0x008d4cc0
 float FUN_008d4cc0_shell::Creature_GetArmorDamageResistance()
 {
-    if (m_fFirstResetValue >= _gModifierZero)
+    if (m_fFirstResetValue >= DAT_01012060)
         return m_fFirstResetValue;
 
     int f = 0x12;
@@ -844,7 +843,6 @@ float FUN_008d4cc0_shell::Creature_GetArmorDamageResistance()
 }
 
 namespace fnv_008d4db0 {
-extern double _gModifierZero;
 
 struct FUN_0087d880_class
 {
@@ -874,7 +872,7 @@ struct FUN_008d4db0_shell
 // src: COMMUNITY 0x008d4db0
 float FUN_008d4db0_shell::Creature_GetArmorDamageThreshold()
 {
-    if (m_fSecondValue >= _gModifierZero)
+    if (m_fSecondValue >= DAT_01012060)
         return m_fSecondValue;
 
     int f = 0x4c;

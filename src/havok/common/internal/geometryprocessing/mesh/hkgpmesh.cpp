@@ -10570,7 +10570,6 @@ int PartMesh::hkgpMesh_explodeParts(PartArray<PartMesh*>& sets,bool doSimplify,b
 extern "C" __m128 _mm_load_ps(const float*);
 extern "C" __m128 _mm_load_ss(const float*);
 extern "C" __m128 _mm_sub_ps(__m128, __m128);
-extern double DAT_01012060;
 void __cdecl ResizeAudioStream(void*, void*, int) throw();
 
 struct CutVec {

@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/ai/character.cpp: Character, Self, XObj, PackageAssignment and more (36 functions)
 
 #include "../../../include/BGSLoadFormBuffer.h"
@@ -125,7 +126,6 @@ void __fastcall Character_SetFlyInventoryWeight(Character* this_ptr, float value
     *(float*)((char*)this_ptr + 0x1c4) = value;
 }
 
-extern double _gModifierZero;
 struct FUN_009dcc80_target
 {
     NiPoint3 GetVec(float);
@@ -135,14 +135,14 @@ struct FUN_008b3b30_shell
     NiPoint3* GetAddTopicList();
     NiPoint3 Actor_GetAnticipatedLocation(float f);
 };
-// Returns the stored point when f is not above _gModifierZero, otherwise delegates to the object at offset 0x190 with f.
+// Returns the stored point when f is not above DAT_01012060, otherwise delegates to the object at offset 0x190 with f.
 // @fnv 0x008b3b30
 // src: COMMUNITY 0x008b3b30
 // pdb: Actor::RotateActor | Actor.obj | debug, object-file run extension, low
 // pdb params: afTargetAngle, abForceTurn
 NiPoint3 FUN_008b3b30_shell::Actor_GetAnticipatedLocation(float f)
 {
-    if (f <= _gModifierZero)
+    if (f <= DAT_01012060)
     {
         return *GetAddTopicList();
     }

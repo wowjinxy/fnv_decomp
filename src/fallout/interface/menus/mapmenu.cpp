@@ -515,7 +515,6 @@ struct NoteReadState
 {
     void SetRead(bool);
 };
-extern double _gModifierZero;
 
 // Updates the map menu: toggles the playing item, handles map input modes, moves the highlight, marks notes read, and refreshes the menu.
 // @fnv 0x0079a130
@@ -565,7 +564,7 @@ void MapMenu::UpdateDialog()
                 fhighlightX = InterfaceManager_GetSingleton()->InterfaceManager_GetPipboyMouseX() - ((A7d*)m_pTiles[6]->GetParent())->GetTotalFloat();
                 fhighlightY =
                     InterfaceManager_GetSingleton()->GetScaledValue() - ((C7d*)m_pTiles[6]->GetParent())->GetAccumulatedFloat();
-                if (fhighlightX < _gModifierZero || fhighlightY < _gModifierZero || fhighlightX > DAT_01074f68 ||
+                if (fhighlightX < DAT_01012060 || fhighlightY < DAT_01012060 || fhighlightX > DAT_01074f68 ||
                     fhighlightY > 500.0)
                 {
                     InterfaceManager_GetSingleton()->GetParent()->Set(0xfa9, 255.0f, true);
@@ -1632,7 +1631,6 @@ struct FUN_004a0c90_shell
 };
 
 extern FUN_004a0c90_shell DAT_011a9448;
-extern double _DAT_01012060;
 
 NiPoint3 __cdecl NiPoint3_TransformByMatrix3(NiPoint3 const&, float const*);
 // The approved cell header lacks the original north-rotation accessor.
@@ -2418,7 +2416,6 @@ struct LBMenu
 
 int __cdecl Tile_AddUserTrait(const char*, int);
 extern const char _kListBoxNumFiltered[];
-extern double _gModifierZero;
 
 struct LBItem
 {
@@ -2485,7 +2482,7 @@ Tile* LBox::AddItem(int item, const char* text, int (*sortFunc)(LBItem*, LBItem*
         }
         if (GetRaceCount() == 1)
         {
-            if (parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > _gModifierZero)
+            if (parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > DAT_01012060)
             {
                 LBValue* value = parentTile->FindTraitValue(0xfb0);
                 value->RemoveFromReactions();
@@ -2698,7 +2695,6 @@ void FUN_007a78e0_cls::ListBox_BGSQuestObjective_Synchronize()
     Finish2();
 }
 
-extern double _DAT_01012060;
 float __cdecl FUN_004e4430(float);
 int __cdecl BSMAX_00647b70(int, int);
 
@@ -2727,7 +2723,7 @@ void ListScrollHost::ListBox_TESChallenge_SetTotalListHeight()
     {
         float fValue = scrollBar->GetFloat(0xfb0);
         int iVisibleItemCount = 1;
-        if (visibleHeight > _DAT_01012060 && fValue > _DAT_01012060)
+        if (visibleHeight > DAT_01012060 && fValue > DAT_01012060)
         {
             if (visibleHeight > fValue)
             {
@@ -3019,7 +3015,6 @@ extern const double DAT_01074f38;
 extern const double DAT_01074f30;
 extern const double DAT_0102fc70;
 extern const double DAT_01029790;
-extern const double DAT_01012060;
 extern const float DAT_01012054;
 extern const float DAT_01018204;
 extern Clock DAT_011f6394;
@@ -5353,7 +5348,6 @@ struct MyList
 };
 int __cdecl Tile_AddUserTrait(const char*, int);
 extern const char _kListBoxNumFiltered[];
-extern double _DAT_01012060;
 
 struct MyBox
 {
@@ -5403,7 +5397,7 @@ MyTile* MyBox::ListBox_BGSNote_AddItem(int aAssociatedData, const char* apcItemS
             }
             tile_2->FUN_00700320(4012, itemCount++);
         }
-        if (GetRaceCount() == 1 && parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > _DAT_01012060)
+        if (GetRaceCount() == 1 && parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > DAT_01012060)
         {
             MyValue* value = parentTile->FindTraitValue(4016);
             value->RemoveFromReactions();
@@ -5627,7 +5621,7 @@ Tile* InsertBox::ListBox_TESObjectREFR_AddItem(int item, const char* text, int (
             }
             tile->Set(0xfac, itemCount++);
         }
-        if (GetRaceCount() == 1 && parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > _DAT_01012060)
+        if (GetRaceCount() == 1 && parentTile->FUN_00a011b0(Tile_AddUserTrait(_kListBoxNumFiltered, -1)) > DAT_01012060)
         {
             LBValue* value = parentTile->FindTraitValue(0xfb0);
             value->RemoveFromReactions();
@@ -6046,7 +6040,6 @@ void SelectionList::UpdateSelectionState()
     }
 }
 
-extern double _gModifierZero;
 float __cdecl FUN_004e4430(float);
 int __cdecl BSMAX_00647b70(int, int);
 
@@ -6076,7 +6069,7 @@ void ScrollList::ListBox_BGSQuestObjective_SetTotalListHeight()
     {
         float m_fGlyphExtent = m_pHighlightedTile->GetFloat(0xfb0);
         int iCount = 1;
-        if (fTotalHeight > _gModifierZero && m_fGlyphExtent > _gModifierZero)
+        if (fTotalHeight > DAT_01012060 && m_fGlyphExtent > DAT_01012060)
         {
             if (fTotalHeight > m_fGlyphExtent)
             {
@@ -6619,7 +6612,6 @@ void __fastcall MapMenu_UpdatePlayingSounds(MapMenu* menu)
 }
 }  // namespace fnv_0079a660
 
-extern const double DAT_01012060;
 extern float DAT_01056528;
 
 struct PipboyLookup_host

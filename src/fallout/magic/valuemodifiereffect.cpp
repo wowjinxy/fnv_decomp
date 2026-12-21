@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 // fallout/magic/valuemodifiereffect.cpp: ValueModifierEffect, ActorValue, LocalEffect, Cls (16 functions)
 
 #include "../../../include/ActorValue.h"
@@ -415,7 +416,6 @@ struct Obj822b40
 {
     Actor* FUN_00822b40();
 };
-extern "C" double gModifierZero;
 struct Cls
 {
     virtual void vfn_0();
@@ -468,7 +468,7 @@ void Cls::ApplyEffect()
         ((BSThread*)this)->GetThreadID() ? ((Obj822b40*)((BSThread*)this)->GetThreadID())->FUN_00822b40() : 0;
     if (pEffect->GetEffectSetting()->IsFlagSet(2))
     {
-        if (pActor != 0 && m_fElapsedTime > gModifierZero)
+        if (pActor != 0 && m_fElapsedTime > DAT_01012060)
         {
             float fValue = FUN_0082ce70(-m_fElapsedTime) + m_fElapsedTime;
             if (GetActorValue() == 0x10)
@@ -476,7 +476,7 @@ void Cls::ApplyEffect()
                 if (((TESObjectREFR*)pActor)->GetHealth() + fValue <= 1.0 + m_fElapsedTime)
                     fValue += 1.0;
             }
-            if (fValue != gModifierZero)
+            if (fValue != DAT_01012060)
             {
                 pActor->DamageActorValue((ActorValue::Index)m_eActorValue, fValue,
                                          ((HighProcess*)this)->GetProcessLevel()
@@ -488,7 +488,7 @@ void Cls::ApplyEffect()
         if (pActor != 0 && pActor->HasHealth(0) && (m_eActorValue == 0x10 || m_eActorValue == 7))
         {
             float fTemp = (float)pActor->GetActorValue((ActorValue::Index)0x10);
-            if (fTemp > gModifierZero)
+            if (fTemp > DAT_01012060)
                 pActor->DamageActorValue((ActorValue::Index)0x10, -fTemp, 0);
         }
     }
@@ -1007,7 +1007,6 @@ struct ProcessRads
 
 
 float BSMIN(float, float);
-extern double _gModifierZero;
 
 // Updates a modifier, may add misc stats or call Kill, and may update radiation rate and player effects.
 // @fnv 0x0082c000
@@ -1041,7 +1040,7 @@ void FUN_0082c000_shell::ValueModifierEffect_Start()
                 MiscStatManager::AddMiscStat((MiscStatManager::MiscStat)0x10,
                                              (int)BSMIN(*(float*)((char*)this + 0x1c), fPlayerHealthDiff));
         }
-        if (*(int*)((char*)this + 0x48) == 7 && *(float*)((char*)this + 0x1c) < _gModifierZero &&
+        if (*(int*)((char*)this + 0x48) == 7 && *(float*)((char*)this + 0x1c) < DAT_01012060 &&
             pActor->GetCurrentActorValue((ActorValue::Index)16) <= 1.0)
         {
             Actor* pcasterActor = ((HighProcess*)this)->GetProcessLevel()

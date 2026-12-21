@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/bgsdecalmanager.cpp: BGSDecalManager and decal helpers (61 functions)
 
 // Use the checked layouts in place of the generated legacy base layouts.
@@ -2306,7 +2307,6 @@ extern "C" char DAT_011c58a8;
 extern "C" char DAT_011c5904x;
 extern "C" char DAT_011f4a20;
 extern "C" char DAT_011c7d34[];
-extern "C" double DAT_01012060;
 extern "C" char DAT_0101e420[];
 extern "C" char DAT_0101e450[];
 extern "C" char DAT_0101e460[];

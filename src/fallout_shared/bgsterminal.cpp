@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/bgsterminal.cpp: BGSTerminal, TermHack, PlayerCharacter, TerminalCleanup and more (31 functions)
 
 #include "../../include/BSStringT.h"
@@ -582,10 +583,9 @@ float TermHack::BGSTerminal_GetMinSkillRequiredToHack(TESObjectREFR* apItemActiv
 }
 
 extern "C" void ApplyPerkModifiers(int, void*, ...);
-extern double _gModifierZero;
 extern void* g_thePlayer;
 
-// Checks the script's referenced object state: returns false for state 0, compares a perk modifier against _gModifierZero for state 1, and true otherwise.
+// Checks the script's referenced object state: returns false for state 0, compares a perk modifier against DAT_01012060 for state 1, and true otherwise.
 // @fnv 0x00501990
 // src: XBOX_PDB 0x00501990
 // pdb: BGSTerminal::IsLockedOut | BGSTerminal.obj | retail, upstream name already matches, high
@@ -603,7 +603,7 @@ bool __cdecl BGSTerminal_IsLockedOut(Script* apRef)
         case 1: {
             float fPerkModifier = 0.0f;
             ApplyPerkModifiers(0x14, g_thePlayer, &fPerkModifier);
-            return fPerkModifier == _gModifierZero;
+            return fPerkModifier == DAT_01012060;
         }
         default:
             return true;

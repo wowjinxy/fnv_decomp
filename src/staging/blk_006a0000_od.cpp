@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/NavMeshTriangle.h"
 #include "../../include/NiColorA.h"
 #include "../../include/NiPoint3.h"
@@ -7454,7 +7455,6 @@ struct ThreeDimensionalVector
     ThreeDimensionalVector operator+(const ThreeDimensionalVector& other) const;
 };
 ThreeDimensionalVector __cdecl operator*(float scale, const ThreeDimensionalVector& point);
-extern const double DAT_01012060;
 
 // Tests whether segments a-b and c-d intersect using cross products and, if so, writes the intersection point to output and returns true.
 // @fnv 0x006ba240
@@ -8787,7 +8787,6 @@ struct Vec3Ops
     Vec3Ops* __thiscall Add(Vec3Ops* result, const Vec3Ops& rhs) const;
 };
 Vec3Ops* __cdecl FUN_004a3760(Vec3Ops* result, float amount, const Vec3Ops& value);
-extern double DAT_01012060;
 
 // @fnv 0x006ba100
 // src: COMMUNITY 0x006ba100
@@ -8922,7 +8921,7 @@ struct Result
     Hit first, second;
 };
 extern float DAT_01017d00;
-extern double DAT_01012060, DAT_01012070;
+extern double DAT_01012070;
 float FUN_00408840(float);
 float sqrt_004019b0(float);
 // Computes where a line intersects a circle, filling result with hit points, parameters and a type code, and returns whether a valid intersection was found.

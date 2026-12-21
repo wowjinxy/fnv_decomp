@@ -1743,7 +1743,7 @@ struct Timer
 extern Timer DAT_011f6394, DAT_011de7b8;
 extern Setting DAT_011cd348, DAT_011ce570, DAT_011cf998;
 extern char DAT_011846a0, DAT_0118c6f4;
-extern double DAT_0101a6b0, DAT_01012060, DAT_010356d8, DAT_01012640;
+extern double DAT_0101a6b0, DAT_010356d8, DAT_01012640;
 extern float DAT_01013974;
 struct NamedType
 {

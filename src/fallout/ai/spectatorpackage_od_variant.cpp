@@ -1801,7 +1801,6 @@ FUN_006e3850* __thiscall FUN_009f8570_class::SpectatorPackage_CreateAvoidNodeArr
     return output;
 }
 
-extern const double DAT_01012060;
 unsigned int __cdecl FUN_00487f50();
 void* __cdecl GetTopicSubTypeName(int iType, int iFlags);
 

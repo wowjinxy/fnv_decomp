@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 #include "../../include/BSStringT.h"
 
 // src/staging/blk_007a0000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
@@ -602,7 +603,6 @@ struct FUN_007ac9f0 : Base7ac9f0
 FUN_007ac9f0::FUN_007ac9f0() : spObj0(0), spObj1(0), spObj2(0), spObj3(0), spObj4(0), spObj5(0)
 {}
 
-extern "C" const double DAT_01012060;
 struct ActiveEffectEntry
 {
     float FUN_00a011b0(unsigned int id);

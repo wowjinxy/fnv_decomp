@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include <string.h>
 #pragma intrinsic(memcpy)
 #include "../../../include/BSAudio.h"
@@ -1216,7 +1217,6 @@ struct AimOwner
 float __cdecl AimAtan2(float fNumerator, float fDenominator);
 
 extern PlayerCharacter* g_pAimPlayer;
-extern double g_dAimZero;
 
 struct AimProjectile
 {
@@ -1292,7 +1292,7 @@ bool AimProjectile::UpdateProjectileAimNode()
             AimPoint3 kPos = *pSource->GetWorldTranslate();
             ((AimNode*)m_pController)->SetLocalTranslate(kPos);
         }
-        if (GetField90Float() > g_dAimZero)
+        if (GetField90Float() > DAT_01012060)
         {
             AimPoint3 kNodePosB = *((AimNode*)m_pController)->GetWorldTranslate();
             AimPoint3 kTargetPos3;

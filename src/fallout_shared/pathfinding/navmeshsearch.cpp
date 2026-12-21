@@ -549,7 +549,7 @@ void FUN_006a83f0_cls::InsertSortedNode(SortNode* node)
     *slot = node;
 }
 
-extern double DAT_01012060, DAT_01016408, DAT_01011588, DAT_0101ff40;
+extern double DAT_01016408, DAT_01011588, DAT_0101ff40;
 extern float DAT_01016410, DAT_0101712c, DAT_0101e570, DAT_010231a0;
 extern float DAT_0106b648, DAT_0102b3c8;
 

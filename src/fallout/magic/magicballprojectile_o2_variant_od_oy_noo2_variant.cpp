@@ -11,7 +11,6 @@ struct FUN_00810a80_shell
 {
     float GetFloatAtOffset53C();
 };
-extern double _gModifierZero;
 struct FUN_00822a20_shell
 {
     void CheckModifierNonZero(float a);

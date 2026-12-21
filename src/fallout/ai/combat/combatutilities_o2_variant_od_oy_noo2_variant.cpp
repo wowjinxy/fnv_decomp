@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/bhkFilter.h"
 #include "../../../../include/BGSProjectile.h"
 #include "../../../../include/GameSettingCollection.h"
@@ -98,7 +99,6 @@ extern int DAT_011dea24;
 extern int DAT_011dea3c;
 extern float DAT_011f1c00;
 extern const double DAT_01011590;
-extern "C" double gModifierZero;
 
 float __cdecl NiASin_004b54c0(float fValue);
 float __cdecl sin_004e44b0(float a);
@@ -149,7 +149,7 @@ bool __cdecl CombatUtilities_CalculateProjectileLOS(void* a0, void* a1, float a2
     unsigned int v430 = 1;
     unsigned int cnt = 1;
 
-    if (v2c == gModifierZero)
+    if (v2c == DAT_01012060)
     {
         ((FUN_004a3da0_shell*)&obj410)->bhkPickData_SetFrom(&vecStart);
         ((FUN_004a3eb0_shell*)&obj410)->bhkPickData_SetTo(&pos);
@@ -169,7 +169,7 @@ bool __cdecl CombatUtilities_CalculateProjectileLOS(void* a0, void* a1, float a2
         float v44c = ((const NiPoint3*)&diff)->Length();
         float v450 = FUN_004b1550(&diff);
         float v454 = a2;
-        if (v454 == gModifierZero)
+        if (v454 == DAT_01012060)
         {
             v454 = ((const PathingRequest*)a1)->GetFloatAtOffset68();
         }

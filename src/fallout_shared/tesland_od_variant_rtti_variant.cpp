@@ -660,7 +660,6 @@ struct FUN_00485680_shell
 };
 extern double DAT_0102dfe0;
 extern double DAT_0101e568;
-extern double DAT_01012060;
 struct FUN_004a0c10_Class
 {
     float x;
@@ -1124,7 +1123,6 @@ struct FUN_0053a830_cls
     FUN_0053a830_Mid* m_28;
     float TESObjectLAND_GetTexturePercent(unsigned char type, unsigned short id, unsigned short idx);
 };
-extern "C" double gModifierZero;
 struct C53A8A0Data
 {
     int unk00;

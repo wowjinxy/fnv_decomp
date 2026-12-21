@@ -1,4 +1,4 @@
-
+#include "../../include/FnvFloatConstants.h"
 // src/fallout_shared/tesland_od_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/fallout_shared/tesland.cpp functions whose prologue its flags cannot
 // produce (ebp frame in an /O2 unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
 
@@ -1305,7 +1305,6 @@ struct FUN_004855a0_shell { void BeginFormRecord(); };
 struct FUN_00485680_shell { void FinishFormRecord(); };
 extern double DAT_0102dfe0;
 extern double DAT_0101e568;
-extern double DAT_01012060;
 
 // Terrain save buffers: point/color pointers at 0x04/0x08/0x0C and four-entry arrays at 0x20/0x30/0x40, unlike Data's 0x10-byte record.
 struct LandSerializationBuffers {
@@ -1980,7 +1979,6 @@ float FUN_0053a830_cls::TESObjectLAND_GetTexturePercent(unsigned char type, unsi
     return result;
 }
 
-extern "C" double gModifierZero;
 
 struct C53A8A0Data {
     int unk00;
@@ -2024,7 +2022,7 @@ public:
 void C53A8A0Owner::TESObjectLAND_SetTexturePercent(unsigned char ucTable, unsigned short usRow, unsigned short usColumn, float fValue)
 {
     if (ucTable < 4 && usRow < 0x121 && usColumn < 6 && m_pUserData) {
-        if (fValue > gModifierZero)
+        if (fValue > DAT_01012060)
             m_pUserData->m_appfTables[ucTable][usRow][usColumn] = fValue;
         else if (m_pUserData->m_appfTables[ucTable])
             m_pUserData->m_appfTables[ucTable][usRow][usColumn] = 0.0f;

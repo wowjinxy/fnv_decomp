@@ -836,7 +836,6 @@ bool FrustQ::BSMultiBoundOBB_QPointWithin(const Pt3Q& aPoint)
 }
 
 extern "C" double fabs(double);
-extern double DAT_01012060;
 
 
 inline LocalVec3::LocalVec3() {}

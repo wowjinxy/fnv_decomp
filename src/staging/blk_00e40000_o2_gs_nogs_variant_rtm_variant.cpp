@@ -2515,7 +2515,6 @@ struct BoundaryTable {
     float scale;
     float initialScale;
 };
-extern double _gModifierZero;
 extern float DAT_0104da4c;
 __declspec(selectany) extern const float runtimeFloatSettingDefault1085 = 1.1f;
 inline void ApplyBound(float& out, float value) {

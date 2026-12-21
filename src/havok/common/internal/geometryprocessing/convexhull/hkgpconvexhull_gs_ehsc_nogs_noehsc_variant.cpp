@@ -6175,7 +6175,6 @@ struct ErrStream {
     __declspec(nothrow) ~ErrStream() throw();
     __declspec(nothrow) ErrStream& operator<<(const char* s) throw();
 };
-extern const double DAT_01012060;
 extern const double DAT_01011588;
 extern const LocalM128 DAT_010ec7f0;
 class HullVec {

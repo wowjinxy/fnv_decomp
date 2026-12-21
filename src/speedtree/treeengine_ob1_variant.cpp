@@ -38,7 +38,6 @@ struct FUN_00b04d40_Obj
     float CVec3_Distance(int cVec);
 };
 extern FUN_00b04d40_Obj DAT_011f8e9c;
-extern double DAT_01012060;
 extern double DAT_01012070;
 
 struct FUN_00b3d720_String

@@ -1,3 +1,4 @@
+#include "../../include/FnvFloatConstants.h"
 // fallout_shared/actorvalue.cpp: ActorValue, ActorValueInfo, ActorValueOwner, TESObjectWEAP and more (38 functions)
 
 #include "actorvalue_decls.h"
@@ -691,7 +692,6 @@ const char* GetActorValueDescription(ActorValue::Index aiIndex)
     return 0;
 }
 
-extern double DAT_01012060;
 bool __cdecl ActorValue_IsFlagSet(int, unsigned int);
 
 // @fnv 0x0066eea0

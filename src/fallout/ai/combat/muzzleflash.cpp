@@ -1,3 +1,4 @@
+#include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BGSProjectile.h"
 #include "../../../../include/TESAnimationTime.h"
 #include "../../../../include/BSMultiBoundRoom.h"
@@ -56,7 +57,6 @@ void* FUN_009baee0_owner::MuzzleFlash_GetMuzzleFlashModel()
     return (pItem && BGSProjectile_GetHasMuzzleFlash(pItem)) ? reinterpret_cast<BSMultiBoundRoom*>(pItem)->TESCombatStyle_GetAdvancedData() : 0;
 }
 
-extern double _gModifierZero;
 struct FUN_009bb690_shell
 {
     unsigned char unk0;
@@ -69,13 +69,13 @@ struct FUN_009bb690_shell
     PathingRequest* ptr14;
     void MuzzleFlash_Enable();
 };
-// If unk4 is at or below _gModifierZero, sets unk0 and unk2 to 1 and stores ptr14->FUN_00507e10() into unk8.
+// If unk4 is at or below DAT_01012060, sets unk0 and unk2 to 1 and stores ptr14->FUN_00507e10() into unk8.
 // @fnv 0x009bb690
 // src: COMMUNITY 0x009bb690
 // pdb: MuzzleFlash::Enable | MuzzleFlash.obj | debug, upstream name already matches, high
 void FUN_009bb690_shell::MuzzleFlash_Enable()
 {
-    if (unk4 <= _gModifierZero)
+    if (unk4 <= DAT_01012060)
     {
         unk0 = 1;
         unk2 = 1;
@@ -324,7 +324,6 @@ struct S_009bb080_Global
     int FUN_0044ddc0();
 };
 extern S_009bb080_Global DAT_011f2250;
-extern double DAT_01012060;
 extern float DAT_0101e2bc;
 float FUN_00716440();
 void __cdecl TESObjectREFR_AddMasterParticleAddonNodes(void*);

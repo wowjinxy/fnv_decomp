@@ -1,3 +1,4 @@
+#include "../../../include/FnvFloatConstants.h"
 #include "../../../include/ShieldEffect.h"
 #include "../../../include/ActiveEffect.h"
 #include "../../../include/EffectSetting.h"
@@ -57,7 +58,6 @@ void ShieldEffect::LoadGame(Actor* apActor)
         g_TESSaveLoadGame->ReadTypedData(&eAdditionalActorValue, 4);
 }
 
-extern double gModifierZero;
 // @fnv 0x008281b0
 // pdb: ShieldEffect::Update | ShieldEffect.obj | retail, upstream name already matches, high
 // pdb params: afSecondsElapsed
@@ -69,7 +69,7 @@ void ShieldEffect::Update(float afSecondsElapsed)
     {
         Actor* actor =
             ActiveEffect::FUN_0059bb30() ? ActiveEffect::FUN_0059bb30()->GetOwnerActor() : 0;
-        if (fDuration > gModifierZero || m_eSpellType == 4)
+        if (fDuration > DAT_01012060 || m_eSpellType == 4)
             ApplyActorValueModifier(actor, m_fElapsedTime * afSecondsElapsed);
     }
 }
@@ -114,7 +114,7 @@ void ShieldEffect::Start()
 {
     Actor* actor;
     ValueModifierEffect::Start();
-    if (this->pEffect->GetEffectSetting()->IsFlagSet(2) || this->fDuration == gModifierZero)
+    if (this->pEffect->GetEffectSetting()->IsFlagSet(2) || this->fDuration == DAT_01012060)
     {
         actor = (ActiveEffect::FUN_0059bb30() != 0)
                     ? ActiveEffect::FUN_0059bb30()->FUN_00822b40()
