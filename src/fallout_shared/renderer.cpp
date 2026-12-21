@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/FnvPower.h"
 #include <cmath>
@@ -162,7 +163,6 @@ GO g_011c73b4;
 #include "../bsshader/shadow_accumulators.h"
 int __cdecl BSMAX_00647b70(int, int);
 void __cdecl MessageHandler_ForceNextWarningToDisplay();
-void __cdecl _FNV_Warning(const char*, ...);
 
 // Calls FUN_00b54630, and on final kill releases the renderer via FUN_00461300, warning if smart pointers remain, then clears g_011c73b4.
 // @fnv 0x004da4d0
@@ -181,12 +181,12 @@ void __cdecl Renderer_Kill(bool abFinalKill)
 
             if (reinterpret_cast<ShaderReference*>(g_011c73b4.operator unsigned int())->_ref_00726070() == 2)
             {
-                _FNV_Warning(
+                ::FNV_Warning(
                     "SHADERS: There is 1 object with a smart pointer to the renderer we are trying to release.");
             }
             else
             {
-                _FNV_Warning(
+                ::FNV_Warning(
                     "SHADERS: There are %d objects with smart pointers to the renderer we are trying to release.",
                     reinterpret_cast<ShaderReference*>(g_011c73b4.operator unsigned int())->_ref_00726070() - 1);
             }

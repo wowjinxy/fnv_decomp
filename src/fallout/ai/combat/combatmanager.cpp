@@ -1,3 +1,4 @@
+#include "../../../../include/FnvWarning.h"
 #include "../../../../include/FnvFloatConstants.h"
 // fallout/ai/combat/combatmanager.cpp: CombatManager and combat helpers (37 functions)
 
@@ -897,7 +898,6 @@ void CombatMapRef::CombatPlanner_GetNodeKey(CombatMap** ppCombatMap)
 
 extern const char $SG8126[];
 
-void _FNV_Warning(const char*, ...);
 
 
 // Retained allocation definition: ActorCombatGroup.h lacks the 0x15C layout and unsigned-id constructor (0x00985d10).
@@ -929,7 +929,7 @@ FUN_00985d10* FUN_00991e80_shell::CombatManager_CreateCombatGroup()
         reinterpret_cast<ActorCombatGroup* const&>(pgroup));
     if (ipos > 0x40)
     {
-        _FNV_Warning(
+        ::FNV_Warning(
             "COMBAT: In CombatManager, MAX_NUM_COMBAT_GROUPS( %i ) has been exceeded to %i.  Its value needs to be raised.",
             0x40, ipos);
     }

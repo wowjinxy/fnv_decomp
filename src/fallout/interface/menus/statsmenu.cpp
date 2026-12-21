@@ -1,3 +1,4 @@
+#include "../../../../include/FnvWarning.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/InterfaceManager.h"
 #include "../../../../include/Stack.h"
@@ -630,7 +631,6 @@ int __cdecl MiscStatManager_GetVal(int);
 
 void* __cdecl InterfaceManager_GetSingleton();
 int __cdecl StatsMenu_GetClassStatic();
-void __cdecl _FNV_Warning(const char*, ...);
 const char* __cdecl GetGameSettingString(int);
 void __cdecl CompareActorValueNames();
 StatusH* __stdcall StatsMenu_BodyPartController_GetInstance(int);
@@ -688,7 +688,7 @@ Tile* StatsMenu_Create()
         ((MenuH*)StatsMenu::ms_pInventoryMenu)->SetTileMenu((TileMenu*)ptile, false);
         if (!((MenuH*)StatsMenu::ms_pInventoryMenu)->HasAllSlots())
         {
-            _FNV_Warning("MENUS: Stats Menu Creation Failed... Are your menu and art resources up to date?");
+            ::FNV_Warning("MENUS: Stats Menu Creation Failed... Are your menu and art resources up to date?");
             return 0;
         }
         if (ptile->GetFloat(0xfa7) == _DAT_010704f0 || ptile->GetFloat(0xfa7) == _DAT_010704e8)

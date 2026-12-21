@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/BoolSettings.h"
@@ -1758,7 +1759,6 @@ bool __cdecl Script_IsActionRefFunction(const ScriptParameter* apParameters, con
 
 
 extern PlayerCharacter* pPlayer;
-void __cdecl _FNV_Warning(const char*, ...);
 TESObjectREFR* __fastcall TESObjectREFR_GetActionRef(TESObjectREFR*);
 __declspec(thread) char _tls_pad_005b59f0[0x28c];
 __declspec(thread) unsigned int _tls_uActivateDepth;
@@ -1776,7 +1776,7 @@ bool __cdecl Script_ActivateFunction(const ScriptParameter* apParameters, const 
 
     if ((TESObjectREFR*)pPlayer == apRefObject)
     {
-        _FNV_Warning("SCRIPTS: Never have the player character activate something in a script very Bad");
+        ::FNV_Warning("SCRIPTS: Never have the player character activate something in a script very Bad");
         return false;
     }
 
@@ -1945,7 +1945,6 @@ extern DataHandler* g_dataHandler;
 extern GlobalObject2_0040c150 g_011c3ea4;
 
 bool __fastcall TESObjectREFR_CanBeMoved(TESObjectREFR*);
-void __cdecl _FNV_Warning(const char*, ...);
 void __cdecl TaskQueueInterface_QueueScriptFunctionCall(TaskQueueInterface*, int, TESObjectREFR*, ...);
 void __cdecl Script_SetPosBase(TESObjectREFR*, unsigned char, float);
 
@@ -1970,7 +1969,7 @@ bool __cdecl Cmd_SetPos_Execute(const ScriptParameter* paramInfo, const char* sc
         }
         if (!g_dataHandler->FormIDExists(((TESSound*)scriptObj)->Deallocate()))
         {
-            _FNV_Warning("SCRIPTS: Script '%s' (%08X) is attempting to move reference '%s' (%08X), but it cannot be moved",
+            ::FNV_Warning("SCRIPTS: Script '%s' (%08X) is attempting to move reference '%s' (%08X), but it cannot be moved",
                 reinterpret_cast<SharedForm*>(scriptObj)->GetName(),
                 ((TESSound*)scriptObj)->Deallocate(),
                 reinterpret_cast<SharedForm*>(thisObj)->GetName(),
@@ -19924,7 +19923,6 @@ extern TESObjectREFR* _g_thePlayer;
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 float __cdecl CombatFormulas_GetKnockbackSpeed(ActorValueOwner*, int);
 void __cdecl FUN_005f5950(int, int, void*, FormS*, int, int, int);
-void __cdecl _FNV_Warning(const char*, ...);
 
 // @fnv 0x005d6b60
 // src: XBOX_PDB 0x005d6b60
@@ -19953,7 +19951,7 @@ bool __cdecl Script_PushActorAwayFunction(const ScriptParameter* apParameters, c
             ((ScriptPushActorAway)(*(void***)pHigh8)[0x418 / 4])(pHigh8, reinterpret_cast<Actor*>(pActor5), reinterpret_cast<const NiPoint3&>(*((RefS*)apRefObject)->GetPos(fForce7)));
         }
     } else if (apScript) {
-        _FNV_Warning("SCRIPTS: PushActorAway in script '%s' is attempting to push a non-actor reference.", apScript->GetName());
+        ::FNV_Warning("SCRIPTS: PushActorAway in script '%s' is attempting to push a non-actor reference.", apScript->GetName());
     }
     return true;
 }
@@ -26504,13 +26502,13 @@ bool __cdecl Script_PlayExplosionFunction(const ScriptParameter* apParameters, c
                     pForwardSequence->SetOffset(-fMaxFloat5c);
                     pMgr->SetActive(true);
                 } else {
-                    _FNV_Warning("ANIMATION: (PlayExplosion Error) Sequence '%s' not found for '%s' (%08X).", "SpecialIdle_AreaEffect", apRefObject->GetFullName(), apRefObject->GetFormID());
+                    ::FNV_Warning("ANIMATION: (PlayExplosion Error) Sequence '%s' not found for '%s' (%08X).", "SpecialIdle_AreaEffect", apRefObject->GetFullName(), apRefObject->GetFormID());
                 }
             } else {
-                _FNV_Warning("ANIMATION: (PlayExplosion Error) No NiControllerManager found for '%s' (%08X).", apRefObject->GetFullName(), apRefObject->GetFormID());
+                ::FNV_Warning("ANIMATION: (PlayExplosion Error) No NiControllerManager found for '%s' (%08X).", apRefObject->GetFullName(), apRefObject->GetFormID());
             }
         } else {
-            _FNV_Warning("ANIMATION: (PlayExplosion Error) No 3d or controllers found for '%s' (%08X).", apRefObject->GetFullName(), apRefObject->GetFormID());
+            ::FNV_Warning("ANIMATION: (PlayExplosion Error) No 3d or controllers found for '%s' (%08X).", apRefObject->GetFullName(), apRefObject->GetFormID());
         }
         apRefObject->SetAltered(true);
     }
@@ -35443,8 +35441,8 @@ bool Script_SetObjectiveCompletedFunction(const ScriptParameter* a, const char* 
  if (!objective->FUN_005a5dc0()) objective->FUN_005ec5d0(2 + (objective->FUN_005a5e70() != 0));
  } else objective->FUN_005ec5d0(0);
  }
- } else _FNV_Warning("Script error: objective %d does not exist in quest %s (%08X)",show,index->vfn78(),index->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
- } else _FNV_Warning("Script error: quest %s (%08X) does not exist.",index->vfn78(),index->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+ } else ::FNV_Warning("Script error: objective %d does not exist in quest %s (%08X)",show,index->vfn78(),index->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+ } else ::FNV_Warning("Script error: quest %s (%08X) does not exist.",index->vfn78(),index->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
  return true;
 }
 }  // namespace fnv_005d7c20
@@ -36046,7 +36044,7 @@ bool __cdecl Cmd_AddItemHealthPercent_Execute(const ScriptParameter* parameters,
         } else if (object && count) {
             items.AddObject((SharedObject*)object, count, 0);
         } else {
-            _FNV_Warning("SCRIPTS: AddItem in script '%s' failed to generate an item.",
+            ::FNV_Warning("SCRIPTS: AddItem in script '%s' failed to generate an item.",
                 static_cast<TESForm*>(script)->GetName());
         }
         items.ApplyHealthPercentToContainer(condition);
@@ -45076,13 +45074,13 @@ extern "C" bool __cdecl Cmd_Wait_Execute(const ::ScriptParameter* apParameters, 
             }
             else
             {
-                ::_FNV_Warning("PACKAGES: Package %s is not a follow or an escort. ",
+                ::FNV_Warning("PACKAGES: Package %s is not a follow or an escort. ",
                     pPackage->GetName());
             }
         }
         else
         {
-            ::_FNV_Warning("PACKAGES: Package %s is not  %s current package",
+            ::FNV_Warning("PACKAGES: Package %s is not  %s current package",
                 pPackage->GetName(), pActor->GetFullName());
         }
     }
@@ -45430,7 +45428,6 @@ struct TalkRef {
     TalkRef* GetTalkTarget();
 };
 
-void __cdecl _FNV_Warning(const char*, ...);
 void ShowCaravanMenu(TalkRef* apNPCChallenger, void* apNPCDeck, int aiDiffLevel, float afBetPercentage, bool abDebugMode);
 
 
@@ -45448,7 +45445,7 @@ bool Script_ShowCaravanMenu(const ScriptParameter* apParameters, const char* apC
         int count = 0;
         float value = 0.0f;
         if (!ExtractArgs(apParameters, apCompiledParams, auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &card3, &count, &value)) {
-            _FNV_Warning("Invalid Parameters used in script ShowCaravanMenu ");
+            ::FNV_Warning("Invalid Parameters used in script ShowCaravanMenu ");
             return true;
         }
         if (apRefObject && apRefObject != (TESObjectREFR*)g_thePlayer && card3) {

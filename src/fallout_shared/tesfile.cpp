@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/BSStringT.h"
 // fallout_shared/tesfile.cpp: TESFile and related operations (87 functions)
 
@@ -664,7 +665,6 @@ bool TESFile::FindForm(TESForm* apForm)
 }
 
 unsigned int __cdecl SetWarningState(bool);
-void __cdecl _FNV_Warning(const char*, ...);
 int __cdecl _sprintf(char*, const char*, ...);
 
 // Returns true and warns if the file version exceeds 1.34, otherwise returns false.
@@ -681,7 +681,7 @@ bool TESFile::IsFileVersionTooHigh()
         SetWarningState(false);
         char pMessage[260];
         _sprintf(pMessage, "File %s is a higher version than this EXE can load.", GetFilename());
-        _FNV_Warning(pMessage);
+        ::FNV_Warning(pMessage);
         SetWarningState(true);
     }
     return bretval;

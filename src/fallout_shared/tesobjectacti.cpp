@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/BSStringT.h"
 #include "../../include/BGSSaveFormBuffer.h"
 #include "../../include/BGSLoadFormBuffer.h"
@@ -276,7 +277,6 @@ struct TESModelTextureSwapInitItemProxy
 };
 
 TESForm* _GetFormByNumericID(unsigned int formID);
-void _FNV_Warning(const char* format, ...);
 
 void BGSDestructibleObjectFormInitItemProxy::InitItem(TESForm* apOwner)
 {}
@@ -304,7 +304,7 @@ void FUN_00510770_shell::TESObjectACTI_InitItem()
         RemapFormIDForFile(itempint, GetFile(-1));
         m_pSoundEffect = dynamic_cast<TESSound*>(_GetFormByNumericID(itempint));
         if (!m_pSoundEffect)
-            _FNV_Warning("MASTERFILE: Could not find looping sound (%08X) for activator '%s' (%08X).", itempint,
+            ::FNV_Warning("MASTERFILE: Could not find looping sound (%08X) for activator '%s' (%08X).", itempint,
                          GetName(), GetFormID());
     }
 
@@ -314,7 +314,7 @@ void FUN_00510770_shell::TESObjectACTI_InitItem()
         RemapFormIDForFile(itempint, GetFile(-1));
         m_pLoopSound = dynamic_cast<TESSound*>(_GetFormByNumericID(itempint));
         if (!m_pLoopSound)
-            _FNV_Warning("MASTERFILE: Could not find activate sound (%08X) for activator '%s' (%08X).", itempint,
+            ::FNV_Warning("MASTERFILE: Could not find activate sound (%08X) for activator '%s' (%08X).", itempint,
                          GetName(), GetFormID());
     }
 
@@ -324,7 +324,7 @@ void FUN_00510770_shell::TESObjectACTI_InitItem()
         RemapFormIDForFile(itempint, GetFile(-1));
         pRadioTemplate = dynamic_cast<TESSound*>(_GetFormByNumericID(itempint));
         if (!pRadioTemplate)
-            _FNV_Warning("MASTERFILE: Could not find pRadioTemplate (%08X) for activator '%s' (%08X).", itempint,
+            ::FNV_Warning("MASTERFILE: Could not find pRadioTemplate (%08X) for activator '%s' (%08X).", itempint,
                          GetName(), GetFormID());
     }
 
@@ -334,7 +334,7 @@ void FUN_00510770_shell::TESObjectACTI_InitItem()
         RemapFormIDForFile(itempint, GetFile(-1));
         m_pWaterForm = dynamic_cast<TESWaterForm*>(_GetFormByNumericID(itempint));
         if (!m_pWaterForm)
-            _FNV_Warning("MASTERFILE: Could not find water form (%08X) for activator '%s' (%08X).", itempint, GetName(),
+            ::FNV_Warning("MASTERFILE: Could not find water form (%08X) for activator '%s' (%08X).", itempint, GetName(),
                          GetFormID());
     }
 
@@ -345,7 +345,7 @@ void FUN_00510770_shell::TESObjectACTI_InitItem()
         m_pTalkingActivator = dynamic_cast<BGSTalkingActivator*>(_GetFormByNumericID(itempint));
         if (!m_pTalkingActivator || !m_pTalkingActivator->IsRadioStation())
         {
-            _FNV_Warning("MASTERFILE: Could not find radio station (%08X) for activator '%s' (%08X).", itempint,
+            ::FNV_Warning("MASTERFILE: Could not find radio station (%08X) for activator '%s' (%08X).", itempint,
                          GetName(), GetFormID());
             m_pTalkingActivator = 0;
         }

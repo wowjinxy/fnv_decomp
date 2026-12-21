@@ -1,3 +1,4 @@
+#include "../../../include/FnvWarning.h"
 #include "../../../include/BSRandomRange.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/FnvPower.h"
@@ -22261,7 +22262,6 @@ struct FUN_008a1a70_shell : public Actor
     void Actor_ApplyCriticalStage();
 };
 
-void __cdecl _FNV_Warning(const char*, ...);
 namespace fnv_005672c0 {
 struct TQI
 {
@@ -22516,7 +22516,7 @@ void FUN_008a1a70_shell::Actor_ApplyCriticalStage()
         return;
     }
     if (!((ActorVT_8a1a70*)this)->V22c(false) && *(int*)((char*)this + 0x10c))
-        _FNV_Warning("Applying critical stage %i to actor '%s' (%08X) who is not dead", *(int*)((char*)this + 0x10c),
+        ::FNV_Warning("Applying critical stage %i to actor '%s' (%08X) who is not dead", *(int*)((char*)this + 0x10c),
                      GetName(), GetFormID());
     switch (*(int*)((char*)this + 0x10c))
     {

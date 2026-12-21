@@ -89,7 +89,7 @@ static TileBuildStorage* DAT_011f32d0 = nullptr;
 static Menu* activeMenu;
 Menu* Tile::GetMenu() { return activeMenu; }
 static unsigned warnings;
-void _FNV_Warning(const char*, ...) { ++warnings; }
+void __cdecl FNV_Warning(const char*, ...) { ++warnings; }
 class TestTile final : public Tile {
 public:
     int kind;

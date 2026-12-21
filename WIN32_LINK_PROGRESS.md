@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E446
+## Win32 checkpoint: E447
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 113,597 | **12,582** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 113,595 | **12,584** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,037 | **457** |
-| Separate modular check, with the expanded provider set (rechecked E446) | 8,057 | 4,003 | **4,054** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,036 | **458** |
+| Separate modular check, with the expanded provider set (rechecked E447) | 8,057 | 4,002 | **4,055** |
 
-Compared with E445 (d3a237fa), four names cleared from both the strict and six-level startup sets with no additions or duplicate changes. The modular count is a separate check.
+Compared with E446 (a6fa0172), two unresolved names (14 mentions) and one startup name cleared with no additions or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 4,057 unresolved names, 17 duplicates and 144 startup names. Against the later integrated int280 build, the net reductions are 4,040, 14 and 171 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 4,059 unresolved names, 17 duplicates and 145 startup names. Against the later integrated int280 build, the net reductions are 4,042, 14 and 172 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E447: int447cs: all 255 combinations duplicate-free; only the 128 including BSMenu changed, losing the old warning name. int447v: Gamebryo 82 at 0/0; 90 and 93 at 4,208 and 4,002 respectively, each -1/+0; zero duplicates and 93 stable hashes.
 
 E446: int446cs: all 255 combinations duplicate-free; only the 128 including BSShader changed, losing both obsolete names and adding none. int446v: Gamebryo 82 at 0/0; 90 and 93 checks at 4,209 and 4,003 respectively, both -2/+0, no duplicates and 93 stable hashes.
 
@@ -565,6 +567,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E447: Reconnected text-first 005B5E40 warnings across 13 files and the native reference loader. The 37 old variadic calls correspond to 38 PC sites (two action errors selected in one expression). Also checked the unsupported form copy/compare warnings, linked door warning, and original missing-base text and ID order. All 41 retained calls preserve instruction bytes and other targets; 42 physical with repeated Tile. Renderer internal linkage tags were normalized after checking the private helper; retained all 68,666 function address/size pairs. Menu generation ends the old region at A031B0. Menu tests passed including one warning for an invalid template followed by valid recovery. Warning trace on/off, reference access and transform tests passed at /Od and /O2. No asset loading or game boot claimed.
 - E446: BSShaderManager_Free now uses 00406D00 and the PC shutdown text (255 bytes of capacity); Main_PerformGameReset calls the no-argument 0040FBE0 diagnostic. The FaceGen CTL and assertion sites call the existing text-first 005B5E40 providers. Checked message bytes and all four PC call shapes. Rebuilt COFF keeps all four routines' instruction bytes and other relocation targets; all 68,666 address/size pairs preserved. Win32 warning tests passed trace on/off, queued-description formatting and console lifetime passed at /Od and /O2; shader accumulator lifetime also passed. The assertion site's old name remains in other callers.
 - E445: Reconnected five BSsprintf spellings to the signed-capacity variadic 00406D00 method. Matched PC arguments and stack cleanup including shared optimized shader branches and deferred cleanup. All 69 retained calls across 22 routines preserve instruction bytes, relocation positions and other targets including literal contents. The repeated StartMenu entry accounts for a 70th physical call. Kept all 68,666 function address/size pairs and the two StartMenu mapping owners separate. The loader generator now anchors on QEntry, not the removed declaration. Win32 tools/test_queued_description.py passed /Od and /O2 with production formatter and queued-file body: exact capacity and adjacent guards, packed offset/size masks, three file/name cases, percent-containing name, shader and coordinate strings. This does not exercise live I/O or out-of-range capacities.
 - E444: Shared the PC 0040FBE0 variadic declaration across five remaining fixed-signature calls and the implementation. Six menu/font warnings use the separate 005B5E40 text or context forms, including MENUS (18). The terminal minigame borrows its selected word as a pointer, not an integer. Win32 checks at +19C/+1A0 survived generation. For all nine affected routines verified unchanged instruction bytes, relocation positions and message contents; five former external strings including the dictionary path now match the PC bytes locally. Preserved 68,666 address/size pairs. Win32 /Od and /O2 passed warning trace on/off, word shuffle and bounded draws, console lifetime and variadic forwarding. No live menu or terminal session.
@@ -1753,6 +1756,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int444s/strict-x86 (9 rebuilt) | 113,606 | 580 | 1,041 | Strict -9/+0; startup and duplicate sets unchanged. LNK1120 remains. |
 | int445s/strict-x86 (19 rebuilt) | 113,601 | 580 | 1,041 | Strict -5/+0; startup and duplicate sets unchanged. LNK1120 remains. |
 | int446s/strict-x86 (3 rebuilt) | 113,597 | 580 | 1,037 | Strict -4/+0; startup -4/+0; duplicate set unchanged. LNK1120 remains. |
+| int447s/strict-x86 (14 rebuilt) | 113,595 | 580 | 1,036 | Strict -2/+0; startup -1/+0; duplicate set unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1873,7 +1877,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify remaining text-first _FNV_Warning references, preserving numbered contexts, nested declarations and the tile generation boundary.
+- Next: Unify the verified Tile value checks at 00A01230. Preserve the distinction between missing traits, numeric zero and present nonzero values; do not change the unrelated condition-set ContainsTrait calls.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

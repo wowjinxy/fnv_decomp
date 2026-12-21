@@ -1,6 +1,7 @@
 // fallout_shared/tesanimgroup.cpp: TESAnimGroup, BSAnimGroupSequence, Holder (35 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
+#include "../../include/FnvWarning.h"
 #include "../../include/TESAnimGroup.h"
 #include "../../include/NiFixedString.h"
 #include "../../include/NiMemObject.h"
@@ -285,7 +286,6 @@ bool TESAnimGroup::SetActionTime(unsigned int aiIndex, float afValue)
     return true;
 }
 
-void __cdecl _FNV_Warning(const char*, ...);
 int __cdecl _FNV_IsNaN(double);
 
 struct AnimGroupInfo_011977d8
@@ -303,13 +303,13 @@ float TESAnimGroup::GetActionTime(int groupAction)
 {
     if (groupAction < 0)
     {
-        _FNV_Warning("ANIMATION: Invalid anim group action (action %d too small) in %s (%04X).", groupAction,
+        ::FNV_Warning("ANIMATION: Invalid anim group action (action %d too small) in %s (%04X).", groupAction,
                      DAT_011977d8[GetType(sType)].name, sType);
         return 0.0f;
     }
     if ((unsigned int)groupAction >= frameCount)
     {
-        _FNV_Warning("ANIMATION: Invalid anim group action (action %d too big %d max) in %s (%04x).", groupAction,
+        ::FNV_Warning("ANIMATION: Invalid anim group action (action %d too big %d max) in %s (%04x).", groupAction,
                      frameCount, DAT_011977d8[GetType(sType)].name, sType);
         return 0.0f;
     }
@@ -317,7 +317,7 @@ float TESAnimGroup::GetActionTime(int groupAction)
     {
         if (_FNV_IsNaN(times[groupAction]))
         {
-            _FNV_Warning("ANIMATION: Time %d in group %04X is QNAN", groupAction, sType);
+            ::FNV_Warning("ANIMATION: Time %d in group %04X is QNAN", groupAction, sType);
             return 0.0f;
         }
         return times[groupAction];

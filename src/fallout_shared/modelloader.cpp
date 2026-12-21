@@ -5,6 +5,7 @@
 // fallout_shared/modelloader.cpp: DelStandIn, QueuedTreeModel, ModelLoader, QueuedHelmet and more (493 functions)
 
 #define FNV64_NIPOINTER_INLINE_READS
+#include "../../include/FnvWarning.h"
 #include "../../include/BSFileEntry.h"
 #include "../../include/BSTexturePalette.h"
 #include "../../include/BSFaceGenManager.h"
@@ -904,7 +905,6 @@ struct _ModelLoaderStub00448370
 
 #include "../../include/BSCoreMessage.h"
 
-void __cdecl _FNV_Warning(const char*, ...);
 int __cdecl _sprintf(char*, const char*, ...);
 bool __cdecl IsHeapLoggerPresent();
 
@@ -916,7 +916,7 @@ void FUN_0043bb80_shell::LoadedFile_dtor()
 {
     if (!bFileUsed && bInLoadedFileMap)
     {
-        _FNV_Warning("LoadedFile %s was loaded at %i and added to the map, but is being thrown away without being used",
+        ::FNV_Warning("LoadedFile %s was loaded at %i and added to the map, but is being thrown away without being used",
                      pFileName, this);
     }
     if (bInLoadedFileMap)
@@ -16625,7 +16625,6 @@ struct StreamObj
     bool LockFreeMap_PathingRequest_PathingTaskData_GetNext(void*, int*, void*, int);
 };
 
-void __cdecl _FNV_Warning(const char*, ...);
 extern const char DAT_01016ea0[];
 extern const char DAT_01016e70[];
 
@@ -16670,7 +16669,7 @@ void Self::ModelLoader_dtor()
             }
         }
         if (a_count > 0)
-            _FNV_Warning(DAT_01016ea0, a_count);
+            ::FNV_Warning(DAT_01016ea0, a_count);
     }
 
     IterB iterB;
@@ -16704,7 +16703,7 @@ void Self::ModelLoader_dtor()
             }
         }
         if (countC > 0)
-            _FNV_Warning(DAT_01016e70, countC);
+            ::FNV_Warning(DAT_01016e70, countC);
     }
 
     delete m_00;

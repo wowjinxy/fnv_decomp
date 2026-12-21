@@ -17,7 +17,7 @@ def port_tile_storage(source):
     for start, end in (
         ('struct TV { bool IsVisible(); };', 'struct FUN_00a079d0_shell'),
         ('namespace fnv_00a077c0 {', 'namespace fnv_00a07c60 {'),
-        ('struct FUN_00a00e90_shell : public Tile {', 'void __cdecl _FNV_Warning(const char*, ...);'),
+        ('struct FUN_00a00e90_shell : public Tile {', '// @fnv 0x00a031b0'),
         ('struct FUN_00a00f30_shell : public Tile {', 'struct FUN_00a0c900_shell {'),
         ('extern void* DAT_01094c2c;', '// @fnv 0x00a0ab70'),
         ('namespace fnv_00a07dc0 {', '// @fnv 0x00a08f20'),

@@ -2,14 +2,13 @@
 // by rotation, whereas the object stores angle followed by position.
 #include "fnv_native_tes_reference_record.h"
 #include "ExtraAction.h"
+#include "FnvWarning.h"
 
 namespace FnvReferenceRuntime {
 void ClearForDeletedRecord(TESObjectREFR&);
 bool LoadExtraChunk(TESObjectREFR&, TESFile&);
 void ValidatePatrolScript(TESObjectREFR&);
 }
-
-void Warning(const char*, ...);
 
 bool TESObjectREFR::LoadForm(TESFile* file)
 {
@@ -59,7 +58,7 @@ bool TESObjectREFR::LoadForm(TESFile* file)
             data.m_pPlacedObject = dynamic_cast<TESBoundObject*>(TESForm::GetFormByID(id));
             missingBase = !data.m_pPlacedObject;
             if (missingBase)
-                Warning("MASTERFILE: Missing or invalid base (%08X) for reference (%08X).", id, GetFormID());
+                ::Warning("MASTERFILE: Missing/Invalid base object (%08X) for reference (%08X)", id, GetFormID());
             break;
         }
         case FnvTES::Tag('D', 'A', 'T', 'A'): {

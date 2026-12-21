@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/FnvFloatConstants.h"
 #include "fnv_setting_globals.h"
 #include "menu_storage.h"
@@ -777,7 +778,6 @@ void* FUN_00a01000_shell::GetOrCreateTraitValue(int aiTrait)
 }
 }  // namespace fnv_00a01000
 
-void __cdecl _FNV_Warning(const char*, ...);
 // @fnv 0x00a031b0
 // src: XBOX_RETAIL_PDB 0x00a031b0
 // pdb: Tile::BuildAndNameTree | Tile.obj | retail, string-set bridge, high
@@ -792,7 +792,7 @@ Tile* Tile::BuildAndNameTree(Tile__TileTemplate* source)
         if (item->kind == 6) {
             Tile* child = fnv_00a00c20::Tile_CreateByID(static_cast<int>(item->value));
             if (!child) {
-                _FNV_Warning("MENUS: Unable to create tile. Aborting menu creation.");
+                ::FNV_Warning("MENUS: Unable to create tile. Aborting menu creation.");
                 return nullptr;
             }
             child->Init(parent, item->text.pString, nullptr);

@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/FnvFloatConstants.h"
 #include "fnv_setting_globals.h"
 #include "menu_storage.h"
@@ -3327,7 +3328,6 @@ void __cdecl Tile_UpdateFadeControls()
 // the accepted functions renumbers their string literals ($SG...), which the manifest binds.
 #include "fnv_asm_helpers.h"
 
-void __cdecl _FNV_Warning(const char*, ...);
 
 // @fnv 0x00a033b0
 // The first pass bound each opening token to a tile. Only now are forward
@@ -3360,7 +3360,7 @@ void Tile::ConnectTraitsToTree(Tile__TileTemplate* source)
             break;
         case 8:
             if (!current) {
-                _FNV_Warning("MENUS: Trait defined outside of any tile.");
+                ::FNV_Warning("MENUS: Trait defined outside of any tile.");
             } else if ((item->value == -2147483648.0f && item->text.sLen != 0)
                        || item->integer == 0xfc4 || item->integer == 0xfcc) {
                 if (item->integer == 0xbba) {
@@ -3383,13 +3383,13 @@ void Tile::ConnectTraitsToTree(Tile__TileTemplate* source)
             break;
         case 9:
             if (!trait || !current)
-                _FNV_Warning("MENUS: Action defined outside of any trait.");
+                ::FNV_Warning("MENUS: Action defined outside of any trait.");
             else if (auto* target = current->GetOrCreateTraitValue(trait))
                 target->AppendFloatAction(item->integer, item->value);
             break;
         case 10:
             if (!trait || !current) {
-                _FNV_Warning("MENUS: Action link defined outside of any trait.");
+                ::FNV_Warning("MENUS: Action link defined outside of any trait.");
             } else if (auto* other = Tile_GetTileByName(current, item->text.String())) {
                 if (auto* target = current->GetOrCreateTraitValue(trait))
                     target->Tile_Value_AddRefValueAction(item->integer, static_cast<void*>(other),
@@ -3399,7 +3399,7 @@ void Tile::ConnectTraitsToTree(Tile__TileTemplate* source)
         case 2:
         case 3:
             if (!trait || !current) {
-                _FNV_Warning(item->kind == 2 ? "MENUS: Action begun outside of any trait."
+                ::FNV_Warning(item->kind == 2 ? "MENUS: Action begun outside of any trait."
                                              : "MENUS: Action ended outside of any trait.");
             } else if (auto* target = current->GetOrCreateTraitValue(trait)) {
                 target->AppendFloatAction(item->kind == 2 ? VA_LEFT_PAREN : VA_RIGHT_PAREN,

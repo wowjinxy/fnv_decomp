@@ -1,3 +1,4 @@
+#include "../../include/FnvWarning.h"
 #include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/BoolSettings.h"
@@ -35579,7 +35580,6 @@ bool FloatEQ(float, float, float);
 extern float DAT_01017d00;
 void* __cdecl __memcpy(void*, const void*, unsigned);
 void FUN_0047aec0(Ref*, bool, bool);
-void FNV_Warning(const char*);
 struct BaseView
 {
     void GenDynamic(Ref*, CopyNode*, bool);
@@ -35807,7 +35807,7 @@ void Ref::TESObjectREFR_Copy(TESForm* apCopy)
                 warning = true;
             }
             if (warning)
-                FNV_Warning("DEFAULT: Conflicting shared data removed from linked door reference.");
+                ::FNV_Warning("DEFAULT: Conflicting shared data removed from linked door reference.");
         }
     }
     if (!TESForm_GetTemporary() && TESObjectREFR_GetEnableStateParent())
@@ -38591,7 +38591,6 @@ using ::TESForm;
 void* __fastcall _FNV_GetObjectReference(void*);
 bool __cdecl FindEmittanceProperty(void*);
 unsigned int __fastcall GetFormID(void*);
-void __cdecl _FNV_Warning(const char*, ...);
 
 struct TESObjectREFR_Emittance : public TESObjectREFR
 {
@@ -38617,7 +38616,7 @@ bool FUN_005694c0_shell::TESObjectREFR_CheckUsesExternalEmittance()
             bemits = FindEmittanceProperty(((void*(__fastcall*)(void*))(*(void***)this)[0x1d0 / 4])(this));
             if (!bemits && ((TESObjectREFR_Emittance*)this)->GetOwnerForm())
             {
-                _FNV_Warning(
+                ::FNV_Warning(
                     "3D for Ref '%s' (%08X) does not support external emittance but ref has explicit emittance data",
                     ((const char*(__fastcall*)(void*))(*(void***)this)[0x130 / 4])(this), ::GetFormID(this));
             }

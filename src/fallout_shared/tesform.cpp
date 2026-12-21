@@ -3,6 +3,7 @@
 // Use the shared base definitions required by ActorValueInfo and the components.
 #include "tesform_layout_support.h"
 #include "tesform_containers.h"
+#include "../../include/FnvWarning.h"
 #include "../../include/TESForm.h"
 #include "../../include/FormChangeMask.h"
 #include "../../include/TESValueForm.h"
@@ -1636,18 +1637,16 @@ struct TESForm_Proxy40e30
 {
     char const* TESForm_GetFormTypeString();
 };
-int _FNV_Warning(char const*, char const*, char const*);
 // Logs a warning that copying the given form is unsupported, printing its name and type name.
 // @fnv 0x00485130
 // pdb: TESForm::Copy | TESForm.obj | retail, string-set bridge, high
 // pdb params: apCopy
 void FUN_00485130_shell::WarnCopyUnsupported(TESForm* apCopy)
 {
-    _FNV_Warning("FORMS: Trying to copy form \"%s\".\r\nNo copy function for %s form types.\r\n", apCopy->GetName(),
+    ::Warning("FORMS: Trying to copy form \"%s\".\r\nNo copy function for %s form types.\r\n", apCopy->GetName(),
                  ((TESForm_Proxy40e30*)apCopy)->TESForm_GetFormTypeString());
 }
 
-void _FNV_Warning(const char*, ...);
 struct Fake440e30
 {
     const char* TESForm_GetFormTypeString();
@@ -1663,7 +1662,7 @@ struct Mid485170
 // pdb params: apCopy
 bool Mid485170::TESForm_Compare(TESForm* apCopy)
 {
-    _FNV_Warning("FORMS: Trying to compare form \"%s\".\r\nNo compare function for %s form types.\r\n",
+    ::Warning("FORMS: Trying to compare form \"%s\".\r\nNo compare function for %s form types.\r\n",
                  apCopy->GetName(), ((Fake440e30*)apCopy)->TESForm_GetFormTypeString());
     return false;
 }
@@ -2944,7 +2943,7 @@ void TESForm_CompressSaveBuffer()
         int l = FUN_00b46360(&cf, -1, "1.2.1", 56);
         if (l != 0)
         {
-            _FNV_Warning("SAVELOAD: Error initializing ZLib stream for deflate.");
+            ::FNV_Warning("SAVELOAD: Error initializing ZLib stream for deflate.");
             return;
         }
         unsigned int eb = q * 2;
@@ -2956,7 +2955,7 @@ void TESForm_CompressSaveBuffer()
         l = deflate(&cf, 4);
         if (l == -2)
         {
-            _FNV_Warning("SAVELOAD: Error deflating ZLib stream.");
+            ::FNV_Warning("SAVELOAD: Error deflating ZLib stream.");
             delete[] ba;
             return;
         }
@@ -3114,7 +3113,7 @@ void FUN_00485c10_shell::TESForm_SetFormID(unsigned int aiID, bool abUpdateFile)
             MessageHandler_ForceNextWarningToDisplay();
             BSStringT<char> details;
             debug->GetDebugInfo(&details);
-            _FNV_Warning(DAT_0101c9c8, aiID, TESForm_GetFormTypeString(), details.String());
+            ::FNV_Warning(DAT_0101c9c8, aiID, TESForm_GetFormTypeString(), details.String());
             DAT_011c54b9 = 1;
         }
         else if (abUpdateFile && iFormID != 0)
