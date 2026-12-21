@@ -9916,7 +9916,6 @@ struct FUN_004614e0_dh
 {
     void UpdateAutoCalcNPCs();
 };
-void __cdecl FUN_008324e0(int aiValue);
 FUN_006c09f0_mgr* GetNavMeshObstacleManager();
 void GarbageCollector_ClearAll(int aiValue);
 void NiObjectGarbage_ClearAll(int aiValue);
@@ -9951,7 +9950,7 @@ void FUN_008774a0_shell::Main_PerformGameReset(bool abCreateMainMenu)
     DAT_011dea3c->PlayerCharacter_StopHeartbeatSound();
     bool bSaveFlag = DAT_011ddf38->BGSSaveLoadGame_SetGlobalAllowChanges(false);
     BSAudio::QInstance()->SetAudioState(static_cast<unsigned int>(-1));
-    FUN_008324e0(0);
+    FalloutRadio::SetRadioEnabled(false);
     if (DAT_011dea3c->FUN_008d6f30())
         DAT_011dea3c->FUN_008d6f30()->TESObjectCELL_RemoveReference(DAT_011dea3c);
 

@@ -1248,7 +1248,6 @@ template BSSimpleList<DialogueResponse*>* BSSimpleList<DialogueResponse*>::GetNe
 template bool BSSimpleList<DialogueResponse*>::IsEmpty();
 template void BSSimpleList<DialogueResponse*>::AddTail(DialogueResponse*&);
 
-extern unsigned char DAT_011dd436;
 
 // @fnv 0x00832010
 // src: COMMUNITY 0x00832010

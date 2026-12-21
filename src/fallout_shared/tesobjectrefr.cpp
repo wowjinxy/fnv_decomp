@@ -1,6 +1,7 @@
 #include "../../include/BSExtraDataTags.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/BoolSettings.h"
+#include "../../include/FalloutRadio.h"
 #include "../../include/bhkWorldActivate.h"
 #include "../../include/SettingT.h"
 #include "../../include/TESAnimationTime.h"
@@ -219,7 +220,6 @@ class GarbageCollectorUpdateState;
 class BGSEncounterZone;
 extern BGSEncounterZone* DAT_011c9520;
 extern unsigned char DAT_011c7a58;
-extern unsigned char DAT_011dd435;
 
 
 class DurationData

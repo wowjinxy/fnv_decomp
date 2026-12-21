@@ -107,6 +107,7 @@ inline NiPoint3 operator*(float scalar, const NiPoint3& point)
 #include "../../../include/BSShaderProperty.h"
 #include "../../../include/BSShaderAccumulator.h"
 #include "../../../include/BSSoundHandle.h"
+#include "../../../include/FalloutRadio.h"
 #include "../../../include/BSXFlags.h"
 #include "../../../include/NiBound.h"
 #include "../../../include/TESObjectREFR.h"
@@ -142220,7 +142221,6 @@ struct GlobV
     int* VATS_GetCurrentAction();
     void VATS_InitPlayerDeath();
 };
-int __cdecl FUN_008324e0(int);
 int __cdecl StartFade(int, int);
 bool __cdecl Interface_IsTopMenuID(int);
 void __cdecl SurgeryMenu_Close();
@@ -142947,7 +142947,7 @@ void __thiscall KillActor::Actor_Kill(::Actor* apAttacker, float afDamage)
     ((KillSupport::ThisProc2*)this)->GetWeaponObject();
     if ((::Actor*)this == KillSupport::DAT_011dea3c)
     {
-        KillSupport::FUN_008324e0(0);
+        FalloutRadio::SetRadioEnabled(false);
         KillSupport::StartFade(0x3e8, 0);
         {
             ((KillSupport::DeathAudio*)::BSAudio_QInstance())

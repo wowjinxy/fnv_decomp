@@ -983,7 +983,6 @@ void MapMenu::HandleSelection(int aiID, Tile* apTarget)
     }
 }
 
-extern bool DAT_011dd434;
 
 // @fnv 0x00798440
 // src: XBOX_PDB 0x00798440

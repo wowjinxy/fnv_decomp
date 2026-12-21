@@ -29,8 +29,6 @@ class FalloutAudioMedia
 };
 
 extern FalloutRadio::RadioStationState* DAT_011dd42c;
-extern bool DAT_011dd434;
-extern unsigned char DAT_011dd436;
 extern BSSoundHandle DAT_011dd5bc;
 
 void FalloutAudioMedia_MediaSetRadio(bool);

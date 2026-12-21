@@ -3,7 +3,12 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <new>
+#include "ENUM_FORM_ID.h"
+#include "MEDIATYPE.h"
+#include "BSAudio.h"
+#include "BSAudioManager.h"
 #include "BGSLoadGameBuffer.h"
 #include "BGSSaveGameBuffer.h"
 #include "BGSSaveLoadGame.h"
@@ -14,6 +19,7 @@
 #include "NiTMapStorage.inl"
 #include "MemoryManager.h"
 #include "TESObjectREFR.h"
+#include "TESObjectACTI.h"
 #include "BSSimpleListReads.inl"
 #include "BSSimpleListRadio.inl"
 #include "FalloutRadioLists.h"
@@ -45,7 +51,53 @@ static unsigned warnings;
 void __cdecl SaveGameWarning(const char*, ...) { ++warnings; }
 void FNV_Warning(const char*) { ++warnings; }
 void _FNV_Warning(const char*) { ++warnings; }
+unsigned int DAT_011dd42c;
+BSSoundHandle DAT_011dd5bc, DAT_011dd638;
+void FalloutAudioMedia_MediaSetRadio(bool);
+namespace RadioUpdate { void FalloutRadio_PipboyUpdate(bool); }
 #include "form_id_bodies.inl"
+
+// Record the audio-manager, media and UI requests, not the sound-handle calls.
+enum Op { Stop, Release, Query, Begin, SetRadio, Play, End, Pipboy };
+struct AudioCall { Op op; unsigned value; };
+static AudioCall calls[32];
+static unsigned callCount;
+static void Record(Op op, unsigned value = 0)
+{
+    assert(callCount < 32);
+    calls[callCount++] = {op, value};
+}
+static void Expect(std::initializer_list<AudioCall> expected)
+{
+    assert(callCount == expected.size());
+    unsigned i = 0;
+    for (auto call : expected)
+    {
+        assert(calls[i].op == call.op && calls[i].value == call.value);
+        ++i;
+    }
+    callCount = 0;
+}
+
+AudioMessageStack::~AudioMessageStack() { assert(!pTop && !iCount); }
+BSAudioManager::BSAudioManager() = default;
+BSAudioManager::~BSAudioManager() = default;
+BSAudioManager& BSAudioManager::GetRandomGenerator()
+{
+    static BSAudioManager audio;
+    return audio;
+}
+bool BSAudioManager::BSAudioManager_Stop(unsigned id) { Record(Stop, id); return false; }
+bool BSAudioManager::BSAudioManager_Release(unsigned id) { Record(Release, id); return true; }
+bool FalloutAudioMedia::IsRadioPlaying() { Record(Query); return false; }
+void FalloutAudioMedia::BeginMediaUpdate() { Record(Begin); }
+void FalloutAudioMedia_MediaSetRadio(bool value) { Record(SetRadio, value); }
+void FalloutAudioMedia::PlayMedia(MEDIATYPE type, const char*, unsigned, bool, bool, float, unsigned)
+{
+    Record(Play, type);
+}
+void FalloutAudioMedia::EndMediaUpdate() { Record(End); }
+void RadioUpdate::FalloutRadio_PipboyUpdate(bool force) { Record(Pipboy, force); }
 
 using Receiver = FalloutRadio::RadioReceiver;
 using Station = FalloutRadio::RadioStationState;
@@ -315,6 +367,135 @@ static void CheckDialogue()
     for (auto* p : owned) assert(!FnvMemory::Size(p));
 }
 
+static void CheckFinishTimer()
+{
+    struct Case { unsigned now, elapsed; int state; unsigned start; bool reset; };
+    const Case cases[] = {
+        {100, 100, 2, 0, false}, {0xfffffff0, 3, 4, 0xffffffed, false},
+        {3, 0xfffffff0, 2, 0, true}, {100, 10, 0, 0, true}, {100, 10, -1, 0, true},
+    };
+    for (auto test : cases)
+    {
+        BSAudio::QInstance()->SynchTimer.m_uiValueAt00 = test.now;
+        Station station;
+        auto& radio = station.station;
+        auto* active = radio.conversation = new Conversation;
+        auto* queued = radio.nextConversation = new Conversation;
+        radio.state = test.state;
+        radio.nextUpdate = test.elapsed;
+        radio.flags = 0xab123456;
+        station.FinishLoadGame(nullptr);
+        assert(radio.nextUpdate == test.start && radio.state == (test.reset ? 1 : test.state));
+        assert(radio.conversation == (test.reset ? nullptr : active));
+        assert((FnvMemory::Size(active) == 0) == test.reset);
+        assert(radio.nextConversation == queued && FnvMemory::Size(queued) && radio.flags == 0xab123456);
+    }
+    Expect({});
+}
+
+static void PrepareReceiver(Receiver& receiver, unsigned id)
+{
+    receiver.form = nullptr;
+    MarkSounds(receiver);
+    receiver.sound.iSoundID = id;
+    receiver.secondarySound.iSoundID = id + 1;
+    receiver.active = 1;
+    receiver.playing = 0x82;
+    receiver.unk1e = 0x43;
+    receiver.changed = 0xfe;
+}
+
+static void CheckFinishReceivers()
+{
+    static_assert(offsetof(TESObjectREFR, data) == 0x20 && offsetof(TESObjectACTI, m_pTalkingActivator) == 0x84);
+    // Only the production base-object, type and talking-activator reads touch these images.
+    enum Input { NoForm, NoBase, MissingTemplate, HasTemplate, Other };
+    for (auto input : {NoForm, NoBase, MissingTemplate, HasTemplate, Other})
+    {
+        alignas(TESObjectREFR) unsigned char reference[sizeof(TESObjectREFR)]{};
+        alignas(TESObjectACTI) unsigned char base[sizeof(TESObjectACTI)]{};
+        auto* ref = reinterpret_cast<TESObjectREFR*>(reference);
+        auto* object = reinterpret_cast<TESBoundObject*>(base);
+        Receiver receiver;
+        PrepareReceiver(receiver, 10);
+        if (input != NoForm) receiver.form = ref;
+        if (input != NoBase) std::memcpy(reference + 0x20, &object, sizeof(object));
+        base[4] = input == Other ? 0x16 : 0x15;
+        // A non-null +7C cannot substitute for +84.
+        std::memcpy(base + (input == HasTemplate ? 0x84 : 0x7c), &ref, sizeof(ref));
+        unsigned char before[sizeof(receiver)];
+        std::memcpy(before, &receiver, sizeof(before));
+        RadioConversation radio;
+        radio.receivers.GetItem() = &receiver;
+        radio.FinishLoadGame(nullptr);
+        assert(radio.receivers.GetItem() == &receiver && !radio.receivers.GetNext());
+        if (input == HasTemplate || input == Other)
+        {
+            Expect({});
+            assert(!std::memcmp(before, &receiver, sizeof(before)));
+        }
+        else
+        {
+            Expect({{Stop, 10}, {Release, 10}, {Stop, 11}, {Release, 11}});
+            assert(receiver.sound.GetID() == ~0u && receiver.secondarySound.GetID() == ~0u);
+            assert(receiver.sound.eState == BSSoundHandle::ASSUMED_STATE_STOPPED);
+            assert(receiver.secondarySound.eState == BSSoundHandle::ASSUMED_STATE_STOPPED);
+            assert(receiver.sound.bAssumeSuccess && !receiver.secondarySound.bAssumeSuccess);
+            assert(!receiver.active && receiver.playing == 0x82 && receiver.unk1e == 0x43 && receiver.changed == 0xfe);
+            assert(receiver.form == (input == NoForm ? nullptr : ref));
+        }
+    }
+}
+
+static void CheckApplyLoadBuffer()
+{
+    BGSLoadGameBuffer reader;
+    Station first, second;
+    Receiver a, b, ignored;
+    PrepareReceiver(a, 20);
+    PrepareReceiver(b, 30);
+    PrepareReceiver(ignored, 50);
+    auto* current = &a;
+    auto* trailing = &ignored;
+    auto& links = first.station.receivers;
+    links.AddHead(trailing);
+    links.AddHead(current);
+    links.AddHead(current);
+    links.GetNext()->GetItem() = nullptr; // Ends this receiver walk, not the station walk.
+    second.station.receivers.GetItem() = &b;
+    first.station.state = second.station.state = 3;
+    first.station.nextUpdate = 90;
+    second.station.nextUpdate = 80;
+    BSAudio::QInstance()->SynchTimer.m_uiValueAt00 = 100;
+
+    auto& stations = DAT_011dd554;
+    auto* one = &first;
+    auto* two = &second;
+    stations.AddHead(two);
+    stations.AddHead(one);
+    stations.AddHead(one);
+    stations.GetItem() = nullptr; // A null station head is removed and its successor processed.
+    DAT_011dd434 = true;
+    DAT_011dd42c = reinterpret_cast<unsigned>(&first);
+    FalloutRadio::ApplyLoadBuffer(&reader);
+    Expect({{Stop, 20}, {Release, 20}, {Stop, 21}, {Release, 21},
+            {Stop, 30}, {Release, 30}, {Stop, 31}, {Release, 31},
+            {Begin}, {SetRadio, 1}, {Play, MEDIATYPE_MEDIA_RADIO}, {End}, {Pipboy, 1}});
+    assert(stations.GetItem() == one && stations.GetNext()->GetItem() == two && !stations.GetNext()->GetNext());
+    assert(first.station.nextUpdate == 10 && second.station.nextUpdate == 20 && DAT_011dd42c);
+    assert(!a.active && !b.active && ignored.active && ignored.sound.GetID() == 50);
+    assert(ignored.secondarySound.GetID() == 51 && links.GetNext()->GetNext()->GetItem() == trailing);
+    stations.RemoveAll();
+
+    // Disabling clears the current station before the conditional Pip-Boy update.
+    DAT_011dd434 = false;
+    DAT_011dd5bc.iSoundID = 40;
+    DAT_011dd638.iSoundID = 41;
+    FalloutRadio::ApplyLoadBuffer(&reader);
+    Expect({{Query}, {Stop, 40}, {Release, 40}, {Stop, 41}, {Release, 41}});
+    assert(!DAT_011dd42c && !reader.iBufferPosition);
+}
+
 int main()
 {
     assert(FnvMemory::Initialize());
@@ -336,6 +517,13 @@ int main()
     assert(map.IndexToFormIDMap.m_kItemCount.m_uiCount == 3);
     CheckStation(first, second);
     CheckDialogue();
+    static_assert(offsetof(BSAudio, SynchTimer) == 0x14);
+    alignas(BSAudio) unsigned char audio[sizeof(BSAudio)]{};
+    DAT_011f6d98 = reinterpret_cast<BSAudio*>(audio);
+    CheckFinishTimer();
+    CheckFinishReceivers();
+    CheckApplyLoadBuffer();
+    DAT_011f6d98 = nullptr;
 
     map.Clear();
     assert(map.iCurrentIndex == 1 && !map.GetFormID(1) && !map.GetFormID(2));

@@ -110,22 +110,23 @@ class TimeGlobal
 
 
 extern unsigned int DAT_011dd42c;
-extern bool DAT_011dd434;
-extern unsigned char DAT_011dd436;
-extern unsigned char DAT_011dd437;
+bool DAT_011dd434 = false;
+unsigned char DAT_011dd435 = 0;
+unsigned char DAT_011dd436 = 0;
+unsigned char DAT_011dd437 = 0;
 extern BSSoundHandle DAT_011dd5bc;
 extern BSSoundHandle DAT_011dd638;
-extern unsigned int DAT_011dd424;
-extern unsigned char DAT_011dd435;
-extern unsigned int DAT_011dd438;
-extern unsigned int DAT_011dd43c;
+unsigned int DAT_011dd424 = 0;
+unsigned int DAT_011dd428 = 0;
+unsigned int FalloutRadio::ms_uiRadioSyncFlags = 0;
+unsigned int DAT_011dd43c = 0;
 extern unsigned int DAT_011dd430;
-extern TESSound* DAT_011dd440;
+TESSound* DAT_011dd440 = nullptr;
 extern SettingT_GameSettingCollection_ DAT_011dd5cc;
 extern TimeGlobal g_timeGlobal;
 extern PlayerCharacter* g_thePlayer;
 extern TESDataHandler* g_dataHandler;
-extern const char DAT_0107ce14[];
+const char DAT_0107ce14[] = "AMLRadio";
 
 void FalloutAudioMedia_MediaSetRadio(bool);
 
@@ -253,17 +254,17 @@ bool FalloutRadio::Update(bool abForceStationUpdate)
     if (abForceStationUpdate)
         update = true;
 
-    if (DAT_011dd438 & 1)
+    if (ms_uiRadioSyncFlags & 1)
     {
         DAT_011dd43c &= ~2;
         DAT_011dd43c |= 1;
     }
-    else if (DAT_011dd438 & 2)
+    else if (ms_uiRadioSyncFlags & 2)
     {
         DAT_011dd43c &= ~1;
         DAT_011dd43c |= 2;
     }
-    DAT_011dd438 = 0;
+    ms_uiRadioSyncFlags = 0;
 
     FalloutRadio::RefreshRadioReceivers(false);
     if (DAT_011dd440 == 0)
@@ -692,8 +693,8 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
 // pdb: FalloutRadio::RadioSynchPaused | FalloutRadio.obj | debug, upstream name already matches, high
 void __cdecl FalloutRadio_RadioSynchPaused()
 {
-    DAT_011dd438 &= 0xfffffffd;
-    DAT_011dd438 |= 1;
+    FalloutRadio::ms_uiRadioSyncFlags &= ~2u;
+    FalloutRadio::ms_uiRadioSyncFlags |= 1;
     if (DAT_011dd42c != 0)
         FalloutRadio_UpdateStation((FalloutRadio::RadioStationState*)DAT_011dd42c);
 }
@@ -1071,23 +1072,10 @@ void FUN_0083c470_holder::Conversation_PrecacheSounds()
 FalloutRadio::RadioStationState::RadioStationState() : station()
 {}
 
-struct FUN_00836470_shell
-{
-    void __thiscall UpdateSoundItems(int a);
-};
-
-struct FUN_008366c0_shell
-{
-    void __thiscall UpdateSoundItems_Thunk(int a);
-};
-
 // @fnv 0x008366c0
-// src: GUESS 0x008366c0 (confidence: medium)
-// pdb: FalloutRadio::FORadioStation::FinishLoadGame | FalloutRadio.obj | debug, object-file gap fill, medium
-// pdb params: apLoadGameBuffer
-void __thiscall FUN_008366c0_shell::UpdateSoundItems_Thunk(int a)
+void FalloutRadio::RadioStationState::FinishLoadGame(BGSLoadGameBuffer* buffer)
 {
-    ((FUN_00836470_shell*)((char*)this + 4))->UpdateSoundItems(a);
+    station.FinishLoadGame(buffer);
 }
 
 struct FUN_00832420_shell
@@ -1491,7 +1479,6 @@ struct RadioState
 extern RadioState* g_011dd42c;
 RadioState* FalloutRadio_GetActiveStation(void*);
 RadioState* CreateRadioStationState(RefView*, int);
-void FUN_008324e0(int);
 // Clears DAT_011dd448, resolves a radio station from the player or the given form, stores it in g_011dd42c and updates its sub-state timers and flags.
 // @fnv 0x00832240
 // src: XBOX_PDB 0x00832240
@@ -1522,7 +1509,7 @@ bool FalloutRadio_TunePipboyToStation(RefView* apTargetStation, bool abForceStat
     {
         g_011dd42c = CreateRadioStationState(apTargetStation, 0);
         if (!g_011dd42c)
-            FUN_008324e0(0);
+            FalloutRadio::SetRadioEnabled(false);
         if (!abForceStationUpdate)
             UpdateRadioSignals(true);
     }
@@ -1547,7 +1534,6 @@ extern const float DAT_010162c0, DAT_01016264;
 extern const char DAT_0107ce80[], DAT_0107ce44[], DAT_0107ce34[], DAT_0107ce2c[], DAT_0107ce20[], DAT_0101996c[];
 struct Station;
 struct Player;
-extern BSSoundHandle DAT_011dd638, DAT_011dd5bc;
 
 extern Setting DAT_011d25f8;
 struct Activator
@@ -1743,7 +1729,6 @@ struct Player
 };
 extern Player* DAT_011dea3c;
 void BSStringT_char_SPrintF(::BSStringT<char>*, const char*, ...);
-void FUN_008324e0(int);
 float powf_004dd150(float, float);
 bool FalloutAudioMedia_MediaIsPlaying(int, int);
 bool FalloutRadio_GetIsDialogueOnlyRadio();
@@ -1774,7 +1759,7 @@ void FalloutRadio_PipboyUpdate(bool abForceUpdate)
         sound.Play(0);
         BSStringT_char_SPrintF(&message3, DAT_011d25f8.FUN_00403df0(), DAT_011dd42c->form->TESObjectREFR_GetFullName());
         DAT_011dd430 = DAT_011dd42c;
-        FUN_008324e0(0);
+        FalloutRadio::SetRadioEnabled(false);
         DAT_011dd638.Stop();
         DAT_011dd638.Release();
         DAT_011d96c0->HUDMainMenu_ShowMessage(message3.String(), 0, DAT_0107ce44, 0, DAT_010162c0, 0);
@@ -2077,47 +2062,33 @@ void FalloutRadio_SetBroadcastState(RadioSource* apTargetStation, bool abEnabled
 }
 }  // namespace fnv_008359e0
 
-void __cdecl FUN_008324e0(bool enabled);
-void __cdecl FalloutRadio_PipboyUpdate(bool abForceUpdate);
-// Iterates the radio receiver list, calls FUN_008366c0 on each receiver, removes null entries, then calls FUN_008324e0 and UpdateRadio.
 // @fnv 0x00836e20
-// pdb: FalloutRadio::FinishLoadGame | FalloutRadio.obj | retail, call graph, medium
-// pdb params: apLoadGameBuffer
-// pdb locals: plist, plastList, pstation, bremove
-void __cdecl UpdateRadioReceivers(int updateMode)
+// Finish the station records before restoring playback. Disabling can clear the current station.
+void FalloutRadio::ApplyLoadBuffer(BGSLoadGameBuffer* buffer)
 {
-    BSSimpleList<FalloutRadio::RadioStationState*>* current = &DAT_011dd554;
-    BSSimpleList<FalloutRadio::RadioStationState*>* previous = 0;
-    while (current != 0 && !current->IsEmpty())
+    auto* current = &DAT_011dd554;
+    BSSimpleList<RadioStationState*>* previous = nullptr;
+    while (current && !current->IsEmpty())
     {
-        FalloutRadio::RadioStationState* receiver = current->GetItem();
-        bool remove = false;
-        if (receiver != 0)
-            reinterpret_cast<FUN_008366c0_shell*>(receiver)->UpdateSoundItems_Thunk(updateMode);
-        else
-            remove = true;
-        if (remove)
+        if (RadioStationState* entry = current->GetItem())
         {
-            if (previous != 0)
-            {
-                previous->Remove(current->GetItem());
-                current = previous->GetNext();
-            }
-            else
-                current->RemoveHead();
-        }
-        else
-        {
+            entry->FinishLoadGame(buffer);
             previous = current;
             current = current->GetNext();
         }
+        else if (previous)
+        {
+            previous->Remove(current->GetItem());
+            current = previous->GetNext();
+        }
+        else
+            current->RemoveHead();
     }
-    FUN_008324e0(DAT_011dd434);
-    if (DAT_011dd42c != 0)
-        FalloutRadio_PipboyUpdate(true);
+    SetRadioEnabled(DAT_011dd434);
+    if (DAT_011dd42c)
+        RadioUpdate::FalloutRadio_PipboyUpdate(true);
 }
 
-extern unsigned int DAT_011dd428;
 extern bool DAT_011dd448;
 // Resets radio globals, deletes all queued items from two lists, and stops the sound objects in the radio lists.
 // @fnv 0x00836ef0
@@ -2438,7 +2409,6 @@ FalloutRadio::RadioStationState* CreateRadioStationState(TESObjectREFR* a1, TESO
 }
 }  // namespace fnv_00832cb0
 
-extern unsigned int DAT_011dd428;
 // @fnv 0x008366e0
 void __cdecl FalloutRadio_SaveGame(BGSSaveGameBuffer* buffer)
 {
@@ -2801,7 +2771,6 @@ class RadioUpdateFSetting
 };
 
 int __cdecl FalloutAudioMedia_MediaGetDuration(int);
-void __cdecl FUN_008324e0(int);
 void __cdecl FalloutAudioMedia_MediaPause();
 void __cdecl ResetThreadFlags();
 unsigned char __cdecl FalloutRadio_GetIsDialogueOnlyRadio();
@@ -2810,7 +2779,6 @@ void __cdecl FalloutAudioMedia_MediaSetRadio(int);
 void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, unsigned int);
 void __cdecl FUN_008304c0();
 void __cdecl AdvanceConversation(RadioUpdateState*, int);
-void __cdecl FalloutRadio_PipboyUpdate(int);
 float __cdecl powf_004dd150(float, float);
 unsigned int __cdecl BSstrlen(RadioUpdateObj*);
 void __cdecl FUN_00406d30(char*, unsigned int, const char*);
@@ -2905,7 +2873,7 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
         if (bCurrentVal)
         {
             if (aDone)
-                FUN_008324e0(0);
+                FalloutRadio::SetRadioEnabled(false);
             if (((RadioUpdateState*)DAT_011dd42c) && ((RadioUpdateState*)DAT_011dd42c)->sub.IsFlag8Set())
             {
                 if (aTag)
@@ -3212,7 +3180,7 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
                 if (bCurrentVal && !(*aNext->FUN_006815c0())->b1d && !aState)
                 {
                     aState = true;
-                    FalloutRadio_PipboyUpdate(1);
+                    RadioUpdate::FalloutRadio_PipboyUpdate(true);
                 }
                 if ((*aNext->FUN_006815c0())->b1d)
                     (*aNext->FUN_006815c0())->b1d = 0;
@@ -3231,7 +3199,7 @@ void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* pStatio
     }
 
     if (((RadioUpdateState*)pStation) == ((RadioUpdateState*)DAT_011dd42c) && !aState)
-        FalloutRadio_PipboyUpdate(0);
+        RadioUpdate::FalloutRadio_PipboyUpdate(false);
     DAT_011dd5e8.FUN_004538c0();
 }
 

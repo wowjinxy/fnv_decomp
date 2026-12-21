@@ -149,6 +149,8 @@ public:
 #include "../../include/MagicProjectile.h"
 #include "../../include/MobileObject.h"
 #include "../../include/TESObjectREFR.h"
+#include "../../include/TESObjectACTI.h"
+#include "../../include/ENUM_FORM_ID.h"
 #include "../../include/TESQuest.h"
 #include "../../include/TESTopicInfo.h"
 
@@ -766,67 +768,39 @@ bool GetSoundLoopPoints(TESSound* self, int* outA, int* outB)
     return false;
 }
 
-struct SndItem
-{
-    TESObject* obj;
-    BSSoundHandle first;
-    BSSoundHandle second;
-    bool active;
-};
-int __fastcall FNV_GetFormType(TESForm*);
-struct ContNode
-{
-    SndItem** ref_006815c0();
-};
-bool __fastcall FUN_008256d0(ContNode*);
+struct ContNode {};
 ContNode* __fastcall FUN_00726070(ContNode*);
-struct Q
-{
-    ~Q();
-};
-struct S_00836470
-{
-    Q* m_p;
-    int m_iWordAt04;
-    unsigned int m_uiCommandId;
-    int m_uiItemCount;
-    int m_10;
-    int m_14;
-    ContNode m_kNode;
-    void UpdateSoundItems(int);
-};
+
+static_assert(sizeof(void*) != 4 || offsetof(TESObjectACTI, m_pTalkingActivator) == 0x84, "Win32 radio template");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, nextUpdate) == 8, "Win32 radio clock");
+static_assert(sizeof(void*) != 4 || offsetof(FalloutRadio::RadioConversation, state) == 0xc, "Win32 radio state");
 
 // @fnv 0x00836470
-// pdb: FalloutRadio::StationState::FinishLoadGame | FalloutRadio.obj | debug, object-file gap fill, medium
-// pdb params: apLoadGameBuffer
-// pdb locals: users
-void S_00836470::UpdateSoundItems(int)
+void FalloutRadio::RadioConversation::FinishLoadGame(BGSLoadGameBuffer*)
 {
-    if (BSAudio::QInstance()->GetSynchTime() < m_uiCommandId || m_uiItemCount <= 0)
+    // SaveGame recorded elapsed time. The PC compares unsigned ticks but signed state.
+    if (BSAudio::QInstance()->GetSynchTime() < nextUpdate || state <= 0)
     {
-        m_uiCommandId = 0;
-        m_uiItemCount = 1;
-        delete m_p;
-        m_p = 0;
+        nextUpdate = 0;
+        state = 1;
+        delete conversation;
+        conversation = nullptr;
     }
     else
+        nextUpdate = BSAudio::QInstance()->GetSynchTime() - nextUpdate;
+
+    for (auto* node = &receivers; node && !node->IsEmpty() && node->GetItem(); node = node->GetNext())
     {
-        m_uiCommandId = BSAudio::QInstance()->GetSynchTime() - m_uiCommandId;
-    }
-    ContNode* node = &m_kNode;
-    while (node && !FUN_008256d0(node) && *node->ref_006815c0())
-    {
-        if (!(*node->ref_006815c0())->obj || !(*node->ref_006815c0())->obj->GetNext() ||
-            (FNV_GetFormType((TESForm*)(*node->ref_006815c0())->obj->GetNext()) == 0x15 &&
-             !((EffectSetting*)(*node->ref_006815c0())->obj->GetNext())->GetBoltSound()))
+        const auto* base = node->GetItem()->form ? node->GetItem()->form->GetObjectReference() : nullptr;
+        if (!base || (base->GetFormType() == ENUM_FORM_ID_ACTI_ID &&
+                      !static_cast<const TESObjectACTI*>(base)->m_pTalkingActivator))
         {
-            (*node->ref_006815c0())->first.Stop();
-            (*node->ref_006815c0())->first.Clear();
-            (*node->ref_006815c0())->second.Stop();
-            (*node->ref_006815c0())->second.Clear();
-            (*node->ref_006815c0())->active = false;
+            node->GetItem()->sound.Stop();
+            node->GetItem()->sound.Release();
+            node->GetItem()->secondarySound.Stop();
+            node->GetItem()->secondarySound.Release();
+            node->GetItem()->active = false;
         }
-        node = FUN_00726070(node);
     }
 }
 

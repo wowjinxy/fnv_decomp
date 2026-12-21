@@ -9,6 +9,11 @@ class BGSTalkingActivator;
 class Conversation;
 class TESObjectREFR;
 
+extern bool DAT_011dd434;
+extern unsigned char DAT_011dd435;
+extern unsigned char DAT_011dd436;
+extern unsigned char DAT_011dd437;
+
 // pdb: class FalloutRadio, size 0x1, 0 members
 class FalloutRadio
 {
@@ -55,6 +60,7 @@ public:
         void SaveGame(BGSSaveGameBuffer*);
         void LoadGame(BGSLoadGameBuffer*);
         void InitLoadGame(BGSLoadGameBuffer*);
+        void FinishLoadGame(BGSLoadGameBuffer*);
 
         bool IsFlag20Set();
         bool FalloutRadio_StationState_IsTransmitting();
@@ -76,8 +82,8 @@ public:
         ~RadioStationState();
         void SaveGame(BGSSaveGameBuffer*);
         void LoadGame(BGSLoadGameBuffer*);
-
         void InitLoadGame(BGSLoadGameBuffer*);
+        void FinishLoadGame(BGSLoadGameBuffer*);
     };
 
     static bool __cdecl SetRadioEnabled(bool);

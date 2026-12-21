@@ -4450,7 +4450,6 @@ int FUN_005def70_Class::GetMaskedValue_005def70()
     return *(int*)((int*)this + 0x1c) & 4;
 }
 
-extern unsigned char DAT_011dd437;
 
 // @fnv 0x005e0080
 // src: COMMUNITY 0x005e0080

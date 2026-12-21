@@ -48,6 +48,11 @@ void Expect(std::initializer_list<const void*> expected)
 #define FnvMemory ProbeMemory
 #include "fnv_native_global_new.cpp"
 #undef FnvMemory
+
+// No current station in the sync fixture. A pause must not request playback.
+class TESSound;
+unsigned int DAT_011dd42c = 0;
+void __cdecl FalloutRadio_UpdateStation(FalloutRadio::RadioStationState*) { assert(false); }
 #include "accessor_bodies.inl"
 
 static_assert(sizeof(BSSoundHandle) == 12 && offsetof(BSSoundHandle, iSoundID) == 0);
@@ -57,6 +62,54 @@ static_assert(sizeof(Receiver) == 0x20 && offsetof(Receiver, form) == 0);
 static_assert(offsetof(Receiver, sound) == 4 && offsetof(Receiver, secondarySound) == 0x10);
 static_assert(offsetof(Receiver, active) == 0x1c && offsetof(Receiver, playing) == 0x1d);
 static_assert(offsetof(Receiver, unk1e) == 0x1e && offsetof(Receiver, changed) == 0x1f);
+
+// Observe calls at the handle boundary, including repeated requests for the
+// same sound. Do not open the audio device or let the first Release mask them.
+namespace ProbeSound
+{
+static const BSSoundHandle* expected;
+static unsigned calls;
+static unsigned char shutdown;
+
+void Begin(const Receiver* receiver, bool shuttingDown)
+{
+    expected = receiver ? &receiver->sound : nullptr;
+    calls = 0;
+    shutdown = shuttingDown;
+}
+
+void Record(const BSSoundHandle* handle, bool release)
+{
+    assert(handle == expected && DAT_011dd436 == shutdown);
+    assert((calls & 1u) == release); // Stop then Release, even if Stop failed.
+    ++calls;
+}
+}
+
+bool BSSoundHandle::Stop() { ProbeSound::Record(this, false); return false; }
+bool BSSoundHandle::Release() { ProbeSound::Record(this, true); return true; }
+
+static void CheckRadioSync()
+{
+    assert(!DAT_011dd424 && !DAT_011dd428 && !DAT_011dd434 && !DAT_011dd435);
+    assert(!DAT_011dd436 && !DAT_011dd437 && !DAT_011dd43c && !DAT_011dd440);
+    assert(!std::strcmp(DAT_0107ce14, "AMLRadio"));
+    auto& pending = FalloutRadio::ms_uiRadioSyncFlags;
+    assert(!pending && !DAT_011dd42c);
+    DAT_011dd43c = 0x12345678u; // Flags already consumed by the current update.
+    constexpr unsigned high = 0xa5a5a5a4u;
+    for (unsigned low = 0; low < 4; ++low)
+    {
+        pending = high | low;
+        FalloutRadio_RadioSynchPaused();
+        assert(pending == (high | 1u));
+        pending = high | low;
+        FalloutRadio::RadioSynchUnPaused();
+        assert(pending == (high | 2u));
+        assert(DAT_011dd43c == 0x12345678u && !DAT_011dd42c);
+    }
+    pending = DAT_011dd43c = 0;
+}
 
 template<class T>
 static void CheckRadioList()
@@ -297,6 +350,68 @@ static void CheckStationRemoval()
     delete c;
 }
 
+static void CheckRadioShutdown()
+{
+    auto& stations = DAT_011dd554;
+    auto& receivers = DAT_011dd58c;
+    auto& ids = DAT_011dd59c;
+    assert(stations.IsEmpty() && receivers.IsEmpty() && ids.IsEmpty() && !DAT_011dd436);
+    auto* a = new FalloutRadio::RadioStationState;
+    auto* b = new FalloutRadio::RadioStationState;
+    auto* current = a->station.conversation = new Conversation;
+    auto* queued = a->station.nextConversation = new Conversation;
+    stations.AddHead(b);
+    stations.AddHead(a);
+    auto* stationLink = stations.GetNext();
+    unsigned value = 11;
+    ids.AddHead(value);
+    ++value;
+    ids.AddHead(value);
+    auto* idLink = ids.GetNext();
+
+    auto* active = new Receiver;
+    auto* inactive = new Receiver;
+    auto* unlisted = new Receiver;
+    active->active = unlisted->active = 1;
+    inactive->active = 0;
+    receivers.AddHead(unlisted);
+    receivers.AddHead(inactive);
+    receivers.AddHead(active);
+    auto* inactiveLink = receivers.GetNext();
+    auto* unlistedLink = inactiveLink->GetNext();
+    auto& borrowed = a->station.receivers;
+    borrowed.AddHead(active);
+    borrowed.AddHead(inactive);
+    borrowed.AddHead(inactive);
+    auto* firstLink = borrowed.GetNext();
+    auto* secondLink = firstLink->GetNext();
+    b->station.receivers.AddHead(inactive);
+
+    ProbeSound::Begin(inactive, false);
+    ProbeMemory::Begin();
+    FalloutRadio::RefreshRadioReceivers(false);
+    ProbeMemory::Expect({inactiveLink, firstLink, secondLink, inactive});
+    assert(ProbeSound::calls == 6 && !DAT_011dd436);
+    assert(borrowed.GetItem() == active && !borrowed.GetNext() && b->station.receivers.IsEmpty());
+    assert(receivers.GetItem() == active && receivers.GetNext() == unlistedLink);
+    assert(unlistedLink->GetItem() == unlisted && !unlistedLink->GetNext());
+
+    // PC 832010 explicitly frees the current conversation before station
+    // destruction, unlike deleting a station directly (CheckStationCleanup).
+    ProbeSound::Begin(active, true);
+    ProbeMemory::Begin();
+    FalloutRadio_Shutdown();
+    ProbeMemory::Expect({unlistedLink, active, unlisted, current, queued, a, b, stationLink, idLink});
+    assert(ProbeSound::calls == 2 && DAT_011dd436 == 1);
+    assert(stations.IsEmpty() && receivers.IsEmpty() && ids.IsEmpty());
+    ProbeSound::Begin(nullptr, true);
+    ProbeMemory::Begin();
+    FalloutRadio_Shutdown();
+    ProbeMemory::Expect({});
+    assert(!ProbeSound::calls && DAT_011dd436 == 1);
+    assert(stations.IsEmpty() && receivers.IsEmpty() && ids.IsEmpty());
+}
+
 static void CheckMenuTopic()
 {
     for (bool borrowed : {false, true})
@@ -334,6 +449,7 @@ static void CheckMenuTopic()
 int main()
 {
     assert(FnvMemory::Initialize());
+    CheckRadioSync();
     CheckStationRemoval();
     CheckMenuTopic();
     CheckConversationCleanup();
@@ -344,6 +460,7 @@ int main()
     CheckRadioHeads();
     CheckRadioList<FalloutRadio::RadioReceiver>();
     CheckRadioList<FalloutRadio::RadioStationState>();
+    CheckRadioShutdown();
 
     InventoryStackRecord record;
     record.iNumber = -17;

@@ -16,6 +16,12 @@ PARTS = {
     'include/fnv_native_tes_form_types.inl': (
         'unsigned TESForm::GetFormID() {', 'NiTPointerMap<unsigned, TESForm*>* TESForm::ms_pFormIDMap = nullptr;',
         'TESForm* TESForm::GetFormByID('),
+    'include/fnv_native_tes_reference_cell.inl': ('TESBoundObject* TESObjectREFR::GetObjectReference() {',),
+    'src/fallout_shared/tesform.cpp': ('ENUM_FORM_ID TESForm::GetFormType() const',),
+    'src/fallout_shared/tes.cpp': ('BSAudio* DAT_011f6d98;', 'BSAudio* BSAudio::QInstance()'),
+    'src/fallout/interface/forenderedmenu.cpp': ('unsigned int BSAudio::GetSynchTime()',),
+    'src/bsaudio/bssoundhandle.cpp': ('bool BSSoundHandle::Stop()',),
+    'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release()',),
     'src/bsmenu/tile_ob1_variant.cpp': ('inline BSSoundHandle::BSSoundHandle()',
                                        'inline BSSoundHandle::~BSSoundHandle()'),
     'src/bscore/bssimplelist.inl': (
@@ -26,8 +32,13 @@ PARTS = {
     'src/bscore/bssimplelist_h_unit.cpp': (
         'Conversation::~Conversation()', 'void Conversation::ClearList()',
         'void FalloutRadio::RadioConversation::InitLoadGame('),
-    'src/generated/global_object_initializers2.cpp': ('BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;',),
+    'src/generated/global_object_initializers2.cpp': (
+        'BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;',
+        'BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;'),
     'src/fallout/audio/falloutradio.cpp': (
+        'bool DAT_011dd434 = false;', 'unsigned char DAT_011dd436 = 0;', 'unsigned char DAT_011dd437 = 0;',
+        'class FalloutAudioMedia\n{', 'bool FalloutRadio::SetRadioEnabled(',
+        'void FalloutRadio::ApplyLoadBuffer(', 'void FalloutRadio::RadioStationState::FinishLoadGame(',
         'FalloutRadio::RadioReceiver::RadioReceiver()', 'FalloutRadio::RadioConversation::RadioConversation()',
         'FalloutRadio::RadioStationState::RadioStationState()',
         'FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver('),
@@ -46,6 +57,7 @@ PARTS = {
         'void Conversation::SaveGameBGS_0083c270(', 'void Conversation::InitLoadGame_0083c420('),
     'src/fallout/ai/processlists.cpp': ('void FalloutRadio::RadioConversation::LoadGame(',),
     'src/staging/blk_00820000_od.cpp': (
+        'void FalloutRadio::RadioConversation::FinishLoadGame(',
         'DialogueResponse::~DialogueResponse()', 'FalloutRadio::RadioConversation::~RadioConversation()',
         'FalloutRadio::RadioStationState::~RadioStationState()',
         'FalloutRadio::RadioReceiver::~RadioReceiver()', 'void FalloutRadio::RadioStationState::LoadGame(',
@@ -83,7 +95,7 @@ PARTS = {
 
 
 def bodies(sources):
-    # The selected radio build omits the owners of the shared string methods.
+    # Shared string methods include explicit template instantiations.
     strings = 'src/bscore/bsstring.cpp'
     yield section(strings, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,')
     yield section(strings, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';')
@@ -102,7 +114,7 @@ def bodies(sources):
             end = source.index('\n', brace)
             if '}' not in source[brace:end]:
                 end = source.index('\n}', brace) + 2
-            if signature.startswith('struct '):
+            if signature.startswith(('struct ', 'class ')):
                 end = source.index('\n};', brace) + 3
             yield source[start:end]
 
@@ -133,7 +145,7 @@ def main():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 codec test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {mode}: packed form IDs, radio links and populated dialogue round-trip passed')
+            print(f'Win32 {mode}: packed form IDs, radio completion and populated dialogue round-trip passed')
 
 
 if __name__ == '__main__':

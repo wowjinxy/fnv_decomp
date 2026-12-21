@@ -30,6 +30,16 @@ def run():
         section(globals_unit, 'BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;', end=';'),
         section(globals_unit, 'BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;', end=';'),
         section(globals_unit, 'BSSimpleList<unsigned int> DAT_011dd59c;', end=';'),
+        section(radio, 'bool DAT_011dd434 =', end=';'),
+        section(radio, 'unsigned char DAT_011dd435 =', end=';'),
+        section(radio, 'unsigned char DAT_011dd436 =', end=';'),
+        section(radio, 'unsigned char DAT_011dd437 =', end=';'),
+        section(radio, 'unsigned int DAT_011dd424 =', end=';'),
+        section(radio, 'unsigned int DAT_011dd428 =', end=';'),
+        section(radio, 'unsigned int FalloutRadio::ms_uiRadioSyncFlags =', end=';'),
+        section(radio, 'unsigned int DAT_011dd43c =', end=';'),
+        section(radio, 'TESSound* DAT_011dd440 =', end=';'),
+        section(radio, 'const char DAT_0107ce14[] =', end=';'),
         section(inventory, 'InventoryStackRecord::InventoryStackRecord()'),
         section(inventory, 'InventoryStackRecord::~InventoryStackRecord()'),
         section(tile, 'inline BSSoundHandle::BSSoundHandle()', end='{}'),
@@ -52,6 +62,10 @@ def run():
         section(list_unit, 'struct FUN_0083dec0 :', 'FUN_0083dec0::~FUN_0083dec0()'),
         section('src/bsaudio/bsaudio.cpp', 'void* Conversation::FUN_00798450('),
         section(radio, 'FalloutRadio::RadioReceiver* __cdecl FalloutRadio::GetActiveReceiver('),
+        section(radio, 'void FalloutRadio::RefreshRadioReceivers('),
+        section(list_unit, 'void FalloutRadio_Shutdown()'),
+        section(radio, 'void __cdecl FalloutRadio_RadioSynchPaused()'),
+        section(radio, 'void FalloutRadio::RadioSynchUnPaused()'),
         section(extra, 'bool BSSoundHandle::operator==(const BSSoundHandle& other) const'),
         section(extra, 'bool BSSoundHandle::operator!=(const BSSoundHandle& other) const'),
         section(stage, 'bool BSSoundHandle::operator==(unsigned int value) const'),
@@ -74,7 +88,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {optimize}: radio, dialogue and menu topic lifetimes, inventory list identity and sound IDs passed')
+            print(f'Win32 {optimize}: radio sync, shutdown, dialogue and menu topic lifetimes, inventory list identity and sound IDs passed')
 
 
 if __name__ == '__main__':
