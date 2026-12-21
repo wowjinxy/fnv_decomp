@@ -84694,13 +84694,10 @@
     "?_DAT_011dcfa4@@3EA": "0x011dcfa4",
     "?_Deallocate@@YAXPAX@Z": "0x00401030",
     "?_FNV_GetObjectReference@FNVHelper00835b90@fnv_00835b90@@QAEPAVBGSTalkingActivator@@XZ": "0x007af430",
-    "?_ref_006815c0@@YIPAPAVRadioReceiver@FalloutRadio@@PAX@Z": "0x006815c0",
     "?_ref_006815c0@FUN_0083b9f0_node@@QAEPAHXZ": "0x006815c0",
     "?_ref_006815c0@fnv_0083c470@@YIPAPAXPAX@Z": "0x006815c0",
-    "?_ref_00726070@@YIPAV?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@PAX@Z": "0x00726070",
     "?_ref_00726070@FUN_0083b9f0_node@@QAEPAU1@XZ": "0x00726070",
     "?_ref_00726070@fnv_0083c470@@YIPAXPAX@Z": "0x00726070",
-    "?_ref_008256d0@@YI_NPAX@Z": "0x008256d0",
     "?_ref_008256d0@fnv_0083c470@@YI_NPAX@Z": "0x008256d0",
     "?_sprintf_s@@YAPADPADIPBDZZ": "0x00406d00",
     "?g_011d4348@@3VSettingString@@A": "0x011d4348",
@@ -84806,7 +84803,9 @@
     "?g_011dd5e8@@3VATM@@A": "0x011dd5e8",
     "$SG70664": "0x0107ceec",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0"
+    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0",
+    "?IsEmpty@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
+    "?IsEmpty@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE_NXZ": "0x008256d0"
    }
   },
   {

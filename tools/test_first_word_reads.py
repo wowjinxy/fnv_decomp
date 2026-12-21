@@ -1,4 +1,4 @@
-"""Check distinct inventory and sound accessors folded together at PC 00559450."""
+"""Check inventory and sound accessors at PC 00559450 and radio list traversal."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -40,7 +40,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {optimize}: inventory list identity and sound ID comparisons passed')
+            print(f'Win32 {optimize}: radio lists, inventory list identity and sound ID comparisons passed')
 
 
 if __name__ == '__main__':

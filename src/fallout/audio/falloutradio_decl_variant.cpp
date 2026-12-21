@@ -8,6 +8,21 @@
 #include "../../../include/FalloutRadio.h"
 
 #include "../../../include/MEDIATYPE.h"
+#include "../../../include/BSSimpleListReads.inl"
+#include <stddef.h>
+
+// Both radio units walk these lists. Emit only their read operations here.
+using ReceiverList = BSSimpleList<FalloutRadio::RadioReceiver*>;
+using StationList = BSSimpleList<FalloutRadio::RadioStationState*>;
+static_assert(sizeof(void*) != 4 || (sizeof(ReceiverList) == 8 && offsetof(ReceiverList, m_item) == 0 && offsetof(ReceiverList, m_pkNext) == 4), "Win32 receiver list");
+static_assert(sizeof(void*) != 4 || (sizeof(StationList) == 8 && offsetof(StationList, m_item) == 0 && offsetof(StationList, m_pkNext) == 4), "Win32 station list");
+
+template FalloutRadio::RadioReceiver*& ReceiverList::GetItem();
+template ReceiverList* ReceiverList::GetNext();
+template bool ReceiverList::IsEmpty();
+template FalloutRadio::RadioStationState*& StationList::GetItem();
+template StationList* StationList::GetNext();
+template bool StationList::IsEmpty();
 
 // pdb: class FalloutAudioMedia, size 0x1, 0 members
 class FalloutAudioMedia

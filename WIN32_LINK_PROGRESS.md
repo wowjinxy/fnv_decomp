@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E421
+## Win32 checkpoint: E422
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,331 | **11,848** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,323 | **11,856** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,079 | **415** |
-| Separate modular check, with the expanded provider set (rechecked E421) | 8,057 | 4,036 | **4,021** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,073 | **421** |
+| Separate modular check, with the expanded provider set (rechecked E422) | 8,057 | 4,036 | **4,021** |
 
-Compared with E420 (6abc8ac6), the scene lookup, actor bone wrappers and remaining sphere-name cleanup cleared ten names (11 mentions) without additions or changes to the startup or duplicate sets. The modular count is a separate check.
+Compared with E421 (83996bb3), the radio list methods and receiver helper calls cleared eight names (12 mentions), including six startup names. No additions or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,323 unresolved names, 17 duplicates and 102 startup names. Against the later integrated int280 build, the net reductions are 3,306, 14 and 129 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,331 unresolved names, 17 duplicates and 108 startup names. Against the later integrated int280 build, the net reductions are 3,314, 14 and 135 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E422: int422bs: 246/246 compiled, all 255 Bethesda subset unresolved sets identical to int421bs with zero duplicates. int422v: 82 Gamebryo providers independently linked (0/0). The 90 and 93 library checks retain the same unresolved sets at 4,242 and 4,036 with no duplicates; 93 stable hashes.
 
 E421: int421bs: 246/246 compiled, all 255 Bethesda subset unresolved sets identical to int419bs with zero duplicates. int421v: 82 Gamebryo providers independently linked (0/0). The 90 and 93 library checks retain the same unresolved sets at 4,242 and 4,036 with no duplicates; 93 stable hashes.
 
@@ -515,6 +517,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E422: Reused BSCore's GetItem, GetNext and IsEmpty on the two FalloutRadio pointer list types only. 50 typed reads plus 9 previously anonymous calls in 00832930 and 008359E0: all 59 calls in ten COFF bodies retain instruction bytes and match PC call order, including mixed numeric and RadioStationRef loops. Other types stay separate. All 85 public BSCore code sections in unit 30 remain byte-identical. Both GetItem and GetNext specializations match PC 006815C0 and 00726070 byte-for-byte; IsEmpty matches 008256D0 except for zero-extension of the return byte. Both list layout checks survived generation. All 68,666 mapped function addresses and sizes preserved. Win32 tools/test_first_word_reads.py passed /Od and /O2 for writable slot identity, a null item with a successor, non-owning traversal, inventory identity and sound ID comparison. This does not exercise radio playback or shutdown.
 - E421: Restored the raw C-string 00C4B310 lookup and kept 00C4B470 separate for existing NiFixedString references. The raw path checks inputs, gets the controller, interns the name, checks the palette at +0x78 (virtual +0x8C), then optionally the graph (+0x9C); the const name avoids a nonvirtual overload. The Win32 offset check survived generation. All 13 direct calls in 10 updated callers match the PC targets and retained instruction bytes; both wrappers (004AAE30, 00490310) also matched the PC bytes except the call displacement. The new definition satisfies 19 additional calls in three existing Blackjack methods, verified against PC call counts. Unit 1090 now releases the bhkSphereShape handle against the shared sentinel, per 00CA0A68 -> 00FDE1D0. All 68,666 function addresses/sizes unchanged. Win32 test_scene_cstring.py passed /Od and /O2 with recording fixtures and the real allocator and string table. Win32 test_tile_lookup.run passed /Od and /O2, linking the production C-string routine against a real three-node graph, verifying absent and null names, self and descendant hits, graph search disabled, and stable reference count. This does not exercise game rendering.
 - E420: Connected 46 units using 23 spellings for the 0109B220 fixed-string sentinel to NiGlobalStringTable::ms_pcEmptyString. In 104 affected COFF bodies, 101 retained identical instruction bytes and normalized public references. A remaining unmapped _EmptyFS import in unit 1090 keeps one of these names unresolved. The two typed controller writes match the PC +0x38 and +0x44 offsets; 00A31910 compares four times using three loads, including a shared value at A31D30. Replaced the stale byte declaration at C4B348 with the shared NiControllerManager descriptor at 011F36AC. Its 254-byte caller was unchanged. Both other consumers of nimemobject_decls.h rebuilt with identical code and references. All 68,666 mapped addresses and sizes preserved. Win32 tools/test_sequence_id_tags.py passed /Od and /O2 on stored empty vs absent strings, assignment, all 32 field masks, reset, destruction and real allocator cleanup, including a non-null marker. test_pass_pool.py and test_ni_accumulator.py passed. This does not prove animation playback or rendering.
 - E419: Completed the seven BSMain extra-data tag lifetimes with ATP, FRN, TXD and BSX. One private byte at 01204364 guards the two manager routines. Verified the 14 PC calls in order, the seven exact literal bytestrings and matching separate owner slots in the compiled objects. The shared header replaces two variadic declarations and their generator rules; all 4,410 WinMain bytes and 339 external references were unchanged. Replaced six other sentinel reads across five functions without instruction changes. Preserved all 68,666 mapped function addresses/sizes. Win32 test_sdm_tags.py passed /Od and /O2 with the game allocator, including guard timing, repeated init/kill, independent cleanup and outstanding handles. This only verifies tag lifetimes; the separate attachment and texture factories still use unresolved parent placeholders.
@@ -1653,6 +1656,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int419r/strict-x86 (18 rebuilt) | 114,364 | 580 | 1,079 | Strict -19/+0 names, startup -9/+0, duplicates unchanged. LNK1120 remains. |
 | int420r/strict-x86 (46 rebuilt) | 114,341 | 580 | 1,079 | Strict -23/+0 names, duplicates and startup unchanged. LNK1120 remains. |
 | int421r/strict-x86 (8 rebuilt) | 114,331 | 580 | 1,079 | Strict -10/+0 names; startup and duplicate sets unchanged. LNK1120 remains. |
+| int422r/strict-x86 (3 rebuilt) | 114,323 | 580 | 1,073 | Strict -8/+0 names, -6/+0 startup; duplicate set unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1773,7 +1777,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify the six typed RadioReceiver and RadioStationState list reads in fallout/audio against 006815C0, 00726070 and 008256D0. Keep the numeric and unrelated helper cases separate. BSAttachPoints still needs its pair array, virtual overrides, stream format and cleanup verified together.
+- Next: Replace the four-byte placeholders at 011DD554, 011DD58C and 011DD59C with separate eight-byte lists. Verify head lifetime independently of payload cleanup at 00832010. The station lookup at 00832830 currently uses a receiver view; verify its callers before changing that type.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

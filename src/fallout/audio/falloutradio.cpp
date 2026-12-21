@@ -444,10 +444,6 @@ void FalloutRadio::RadioSynchUnPaused()
     ms_uiRadioSyncFlags |= 2;
 }
 
-bool __fastcall _ref_008256d0(void*);
-FalloutRadio::RadioReceiver** __fastcall _ref_006815c0(void*);
-BSSimpleList<FalloutRadio::RadioReceiver*>* __fastcall _ref_00726070(void*);
-
 // Walks the DAT_011dd58c list until an entry whose first int equals param_1 is found, returning that entry or null.
 // @fnv 0x00832930
 // src: XBOX_PDB 0x00832930
@@ -460,14 +456,14 @@ FalloutRadio::RadioReceiver* __cdecl FalloutRadio_GetActiveReceiver(int apReques
     BSSimpleList<FalloutRadio::RadioReceiver*>* node = &DAT_011dd58c;
     {
         bool found = false;
-        while (node && !_ref_008256d0(node) && !found)
+        while (node && !node->IsEmpty() && !found)
         {
-            if (apRequestedReceiver == *(int*)*_ref_006815c0(node))
+            if (apRequestedReceiver == *(int*)node->GetItem())
             {
-                result = *_ref_006815c0(node);
+                result = node->GetItem();
                 found = true;
             }
-            node = _ref_00726070(node);
+            node = node->GetNext();
         }
     }
     return result;
@@ -2196,14 +2192,14 @@ void FalloutRadio_SetBroadcastState(RadioSource* apTargetStation, bool abEnabled
         if (station->data.IsFlag20Set() && !abEnabled)
         {
             BSSimpleList<FalloutRadio::RadioReceiver*>* node = &station->receivers;
-            while (node && !_ref_008256d0(node))
+            while (node && !node->IsEmpty())
             {
-                if (reinterpret_cast<BSSoundHandle&>((*_ref_006815c0(node))->sound).IsValid())
+                if (node->GetItem()->sound.IsValid())
                 {
-                    reinterpret_cast<BSSoundHandle&>((*_ref_006815c0(node))->sound).Stop();
-                    reinterpret_cast<BSSoundHandle&>((*_ref_006815c0(node))->sound).Release();
+                    node->GetItem()->sound.Stop();
+                    node->GetItem()->sound.Release();
                 }
-                node = _ref_00726070(node);
+                node = node->GetNext();
             }
             if (DAT_011dd42c == (unsigned int)station && DAT_011dd434)
             {

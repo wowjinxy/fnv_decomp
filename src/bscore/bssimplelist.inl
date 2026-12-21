@@ -35,26 +35,7 @@ template<class T> void BSSimpleList<T>::AddTail(T& item)
         tail->m_item = item;
 }
 
-// @fnv 0x006815c0
-template<class T> T& BSSimpleList<T>::GetItem()
-{
-    return m_item;
-}
-
-// @fnv 0x00726070
-// pdb: BSstrcat | EffectItemList.obj | debug, call graph, medium
-// pdb params: apString1, aiSize, apString2
-template<class T> BSSimpleList<T>* BSSimpleList<T>::GetNext()
-{
-    return m_pkNext;
-}
-
-// @fnv 0x008256d0
-// pdb: BSSimpleList<SpellDispelData *>::~BSSimpleList<SpellDispelData *> | MagicTarget.obj | debug, object-file run extension, low
-template<class T> bool BSSimpleList<T>::IsEmpty()
-{
-    return !m_pkNext && !m_item;
-}
+#include "../../include/BSSimpleListReads.inl"
 
 // @fnv 0x00470470
 // pdb: BSSimpleList<VATS_COMMAND *>::RemoveAll | VATS.obj | retail, call graph, medium
