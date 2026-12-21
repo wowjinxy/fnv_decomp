@@ -15,7 +15,6 @@ public:
     virtual NiNode* Clone3DAlt(TESObjectREFR* requester);
     virtual bool ReplaceModelAlt(const char* path);
 
-    int GetFormType() const;
     float GetBoundSize();
     bool CannotSell();
     int GetSpellType();

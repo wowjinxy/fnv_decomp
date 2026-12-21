@@ -38,8 +38,6 @@ public:
     bool AtA0();
     bool TESObjectBOOK_GetScroll();
 
-    int GetFormType() const;
-    unsigned int GetFormType();
     unsigned int _FNV_GetFormType();
     unsigned int FNV_GetFormType();
     TESObject* GetNext();
