@@ -117,37 +117,72 @@ function change(h){
  return `<span class="delta">${tag('−'+removed.length,'green')}${tag('+'+added.length,added.length?'red':'')}${extra?tag('Review','orange'):''}</span>`;
 }
 
+function historyAxis(rows){
+ const times=rows.map(row=>Date.parse(row.date));
+ const start=times[0], duration=times.at(-1)-start;
+ // Some older links have no matching Git record. Never invent a timestamp.
+ const timed=times.every((t,i)=>Number.isFinite(t)&&(!i||t>=times[i-1])) &&
+             (duration>0||rows.length===1);
+ const positions=times.map((t,i)=>{
+   if(rows.length===1)return 0.5;
+   return timed ? (t-start)/duration : i/(rows.length-1);
+ });
+ function nearest(fraction){
+   let i=0;
+   while(i+1<positions.length && fraction>=(positions[i]+positions[i+1])/2)i++;
+   return i;
+ }
+ function ticks(count){
+   const n=Math.min(rows.length,count);
+   return Array.from({length:n},(_,i)=>{
+     const x=n===1 ? 0.5 : i/(n-1);
+     if(!timed)return {x,label:esc(rows[nearest(x)].label)};
+     const date=new Date(start+x*duration);
+     const day=date.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+     const time=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+     return {x,label:day+'<br> '+time};
+   });
+ }
+ return {timed,positions,nearest,ticks,times};
+}
+
 function chart(){
  document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.metric===metric));
  const a=s.history, values=a.map(x=>x[metric]), lo=Math.min(...values), hi=Math.max(...values);
  const step=Math.max(1,Math.ceil((hi-lo)/4)), base=lo;
- const xy=i=>[8+(i/Math.max(1,a.length-1))*980,6+(1-(values[i]-base)/(4*step))*188];
+ const axis=historyAxis(a);
+ const xy=i=>[8+axis.positions[i]*980,6+(1-(values[i]-base)/(4*step))*188];
  const pts=a.map((_,i)=>xy(i).join(',')).join(' ');
  const grid=Array.from({length:5},(_,i)=>`<div class="tick" style="top:${3+i*23.5}%">${num(base+(4-i)*step)}</div>`).join('');
- const xlabels=Array.from({length:6},(_,i)=>a[Math.round(i*(a.length-1)/5)].label);
  const diff=values[0]-values.at(-1);
- $('#plot').innerHTML=`<p>${num(Math.abs(diff))} ${diff>=0?'fewer':'more'} ${metrics[metric].toLowerCase()} names across ${a.length} checkpoints</p>
+ const measure=metric==='duplicates'?'duplicate names':metrics[metric].toLowerCase()+' names';
+ $('#plot').innerHTML=`<p>${num(Math.abs(diff))} ${diff>=0?'fewer':'more'} ${measure} across ${a.length} checkpoints${axis.timed?' · Local&nbsp;time':''}</p>
  <div class="chart" tabindex="0" role="slider" aria-label="Inspect checkpoint" aria-valuemin="0" aria-valuemax="${a.length-1}">
  ${grid}<svg preserveAspectRatio="none" viewBox="0 0 1000 200" aria-hidden="true">
  <defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4763e" stop-opacity=".21"/><stop offset="100%" stop-color="#f4763e" stop-opacity=".01"/></linearGradient></defs>
- <polygon points="8,200 ${pts} 988,200" fill="url(#grad)"/>
+ <polygon points="${xy(0)[0]},200 ${pts} ${xy(a.length-1)[0]},200" fill="url(#grad)"/>
  <polyline points="${pts}" fill="none" stroke="#e36731" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
- <i></i><output hidden></output></div><div class="axis">${xlabels.map(x=>`<span>${x}</span>`).join('')}</div>`;
+ <i></i><output hidden></output></div><div class="axis">${axis.ticks(7).map(({x,label})=>
+   `<span style="left:${.8+x*98}%">${label}</span>`).join('')}</div>`;
  const graph=$('.chart'), dot=$('.chart i'), tooltip=$('.chart output');
  let i=a.length-1;
  function mark(show){
    let [x,y]=xy(i);
    dot.style.left=x/10+'%';dot.style.top=y/2+'%';
    tooltip.hidden=!show;
-   tooltip.textContent=a[i].label+' · '+num(values[i]);
-   tooltip.style.left=Math.min(85,Math.max(15,x/10))+'%';
+   const date=Number.isFinite(axis.times[i])?new Date(axis.times[i]).toLocaleString('en-US',{
+     month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'
+   }):'';
+   tooltip.textContent=a[i].label+' · '+num(values[i])+(date?'\n'+date:'');
+   tooltip.style.left=x/10+'%';
+   tooltip.style.setProperty('--shift',-x/10+'%');
    tooltip.style.top=y/2+'%';
    graph.setAttribute('aria-valuenow',i);
    graph.setAttribute('aria-valuetext',tooltip.textContent);
  }
- graph.onpointermove=e=>{
+ graph.onpointerdown=graph.onpointermove=e=>{
    const box=graph.getBoundingClientRect();
-   i=Math.max(0,Math.min(a.length-1,Math.round(((e.clientX-box.left)/box.width-.008)/.98*(a.length-1))));
+   i=axis.nearest(((e.clientX-box.left)/box.width-.008)/.98);
    mark(true);
  };
  graph.onkeydown=e=>{
