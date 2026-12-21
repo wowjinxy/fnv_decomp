@@ -179,17 +179,12 @@ void FloatValueProvider::TESObjectACTI_SetActivationPrompt(BSStringT<char> Activ
     m_kActivationPrompt.Set(ActivateTextOverrideInput);
 }
 
-struct TESFullName_ext : TESFullName
-{
-    const char* GetFullName();
-};
-
 // @fnv 0x00511840
 // src: XBOX_PDB 0x00511840
 // pdb: TESSound::GetFilename | TESObjectACTI.obj | debug, upstream name already matches, high
 const char* __fastcall TESSound_GetFilename(char* apObject)
 {
-    return ((TESFullName_ext*)(apObject + 0x30))->GetFullName();
+    return reinterpret_cast<TESSound*>(apObject)->GetSoundFile();
 }
 
 void _Deallocate(void*);
@@ -212,10 +207,6 @@ struct FUN_00484d60_holder
 {
     void SaveIfChanged(BGSSaveFormBuffer*);
 };
-struct FNStub
-{
-    const char* GetFullName() const;
-};
 struct FUN_00511860_holder
 {
     void TESObjectACTI_SaveGame(BGSSaveFormBuffer* apSaveGameBuffer);
@@ -230,7 +221,7 @@ void FUN_00511860_holder::TESObjectACTI_SaveGame(BGSSaveFormBuffer* apSaveGameBu
     ((FUN_00484d60_holder*)this)->SaveIfChanged(apSaveGameBuffer);
     if (((BGSLoadFormBuffer*)apSaveGameBuffer)->GetChangeFlags(4).operator bool())
     {
-        const char* pfullname = ((FNStub*)((char*)this + 0x30))->GetFullName();
+        const char* pfullname = reinterpret_cast<TESObjectACTI*>(this)->TESFullName::GetFullName();
         ((BGSSaveGameBuffer*)apSaveGameBuffer)->SaveString(pfullname, 0);
     }
 }

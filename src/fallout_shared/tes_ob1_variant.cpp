@@ -205,18 +205,6 @@ struct FUN_00453500_shell
 };
 extern unsigned char DAT_011f9427;
 void BSShaderManager_SetInterior(unsigned char value);
-struct FNStub
-{
-    char const* GetFullName() const;
-};
-char const* FNStub::GetFullName() const
-{
-    return 0;
-}
-struct FUN_00454b50_shell
-{
-    char const* TESWorldSpace_GetWaterNoiseTextureName() const;
-};
 struct TESFaction_RankDataView
 {
     unsigned char* GetRankDataList(void);

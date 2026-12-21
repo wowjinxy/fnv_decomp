@@ -4,6 +4,7 @@
 #error Requires Win32 and enabled assertions
 #endif
 #include <cassert>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <climits>
@@ -12,6 +13,10 @@
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "BSShaderPPLightingProperty.h"
 #include "BGSTextureSet.h"
+#include "TESFullName.h"
+#include "TESSoundFile.h"
+#include "TESTexture.h"
+#include "FormComponentString.h"
 #include "TESLandTexture.h"
 #include "NiTexture.h"
 #include "fnv_native_allocator.h"
@@ -22,6 +27,34 @@ template<class T> struct Storage {
     alignas(T) unsigned char bytes[sizeof(T)]{};
     T* get() { return reinterpret_cast<T*>(bytes); }
 };
+
+static_assert(offsetof(BSStringT<char>, pString) == 0);
+static_assert(offsetof(TESFullName, m_kName) == 4);
+static_assert(offsetof(TESSoundFile, cSoundFile) == 4);
+static_assert(offsetof(TESTexture, FullNameComponent) == 4);
+
+template<class T>
+char* CheckComponentString(char* (T::*getter)())
+{
+    static_assert(sizeof(T) == 0xc);
+    Storage<T> record;
+    std::memset(record.bytes, 0xa5, sizeof(record.bytes));
+    const auto read = [&](char* value) {
+        std::memcpy(record.bytes + 4, &value, sizeof(value));
+        const auto before = record;
+        char* result = (record.get()->*getter)();
+        assert(!std::memcmp(record.bytes, before.bytes, sizeof(record.bytes)));
+        return result;
+    };
+    char* empty = read(nullptr);
+    assert(empty && !*empty);
+    char text[] = "borrowed";
+    char blank[] = "";
+    assert(read(text) == text && !std::memcmp(text, "borrowed", sizeof(text)));
+    assert(read(blank) == blank && !*blank);
+    assert(read(nullptr) == empty && !*empty);
+    return empty;
+}
 
 Storage<TESLandTexture> fallback;
 int fallbackCalls;
@@ -49,6 +82,10 @@ void __fastcall getTexture(BSTextureSet* self, void*, BSShaderProperty::TextureT
 int main()
 {
     assert(FnvMemory::Initialize());
+    char* empty = CheckComponentString<TESFullName>(&TESFullName::GetFullName);
+    assert(CheckComponentString<TESSoundFile>(&TESSoundFile::GetSoundFile) == empty);
+    assert(CheckComponentString<TESTexture>(&TESTexture::GetTextureResourceName) == empty);
+    std::puts("Win32 component strings: shared null fallback, borrowed buffers and unchanged bytes passed");
     Storage<BSShaderPPLightingProperty> shader;
     auto* p = shader.get();
     // Keep one external reference alive throughout the test.

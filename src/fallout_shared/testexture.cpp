@@ -5,6 +5,7 @@
 #include "../../include/TESEyes.h"
 #include "../../include/TESModel.h"
 #include "../../include/TESSkill.h"
+#include "../../include/FormComponentString.h"
 
 // pdb: class TaskQueueInterface, size 0x10 (here 0x1), 4 members
 class TaskQueueInterface
@@ -22,8 +23,7 @@ char* __cdecl strrchr_0040ab30(char* string, int character);
 // @fnv 0x00408da0
 char* TESTexture::GetTextureResourceName()
 {
-    static char empty[] = "";
-    return FullNameComponent.pString ? FullNameComponent.pString : empty;
+    return FormComponentString(FullNameComponent.pString);
 }
 
 // @fnv 0x00489100

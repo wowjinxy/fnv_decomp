@@ -148,6 +148,7 @@ public:
     TESClimate* GetClimate();
     TESWaterForm* GetLODWaterType();
     const char* GetWorldMapTextureName();
+    const char* GetWaterNoiseTextureName();
     PointerPairData* GetWorldMapData();
     TESObjectCELL* GetCellFromWorldCoord(const NiPoint3&);
     void RemoveCellFromMap(TESObjectCELL*);

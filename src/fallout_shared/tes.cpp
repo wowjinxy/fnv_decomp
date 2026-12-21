@@ -335,27 +335,12 @@ void BSShaderManager_SetInterior(unsigned char value)
     DAT_011f9427 = value;
 }
 
-struct FNStub
-{
-    char const* GetFullName() const;
-};
-
-char const* FNStub::GetFullName() const
-{
-    return 0;
-}
-
-struct FUN_00454b50_shell
-{
-    char const* TESWorldSpace_GetWaterNoiseTextureName() const;
-};
-
 // @fnv 0x00454b50
 // src: XBOX_PDB 0x00454b50
 // pdb: TESWorldSpace::GetWaterNoiseTextureName | TES.obj | debug, upstream name already matches, high
-char const* FUN_00454b50_shell::TESWorldSpace_GetWaterNoiseTextureName() const
+const char* TESWorldSpace::GetWaterNoiseTextureName()
 {
-    return ((FNStub*)((char*)this + 0xe0))->GetFullName();
+    return WaterNoiseTexture.GetTextureResourceName();
 }
 
 // @fnv 0x00455600
@@ -2165,7 +2150,7 @@ void FUN_00459d20_shell::MoveToCell(TESObjectCELL* apCell, unsigned int aiOption
         {
             TesInterfaceView::PrintDebugMessage(
                 "Moving to interior cell %08X %s", reinterpret_cast<TESForm*>(apCell)->GetFormID(),
-                reinterpret_cast<FNStub*>(reinterpret_cast<unsigned char*>(apCell) + 0x18)->GetFullName());
+                apCell->TESFullName::GetFullName());
         }
         else
         {
@@ -2173,7 +2158,7 @@ void FUN_00459d20_shell::MoveToCell(TESObjectCELL* apCell, unsigned int aiOption
                 "Moving to exterior cell %08X (%i,%i) %s",
                 reinterpret_cast<TESForm*>(apCell)->GetFormID(),
                 reinterpret_cast<TESObjectCELL*>(apCell)->GetCellGridX(), reinterpret_cast<TESObjectCELL*>(apCell)->GetCellGridY(),
-                reinterpret_cast<FNStub*>(reinterpret_cast<unsigned char*>(apCell) + 0x18)->GetFullName());
+                apCell->TESFullName::GetFullName());
         }
 
         icenterOnCellStartTime = gm_GetTickCount();
@@ -5740,10 +5725,9 @@ struct ReloadScene
     void ChangeProcessLevel(bool);
     bool FUN_00454b10();
 };
-struct ReloadName
+struct ReloadName : TESWorldSpace
 {
     void* FUN_006733e0();
-    const char* TESWorldSpace_GetWaterNoiseTextureName();
 };
 struct ReloadRoot
 {
@@ -6019,11 +6003,11 @@ void ReloadManager::TES_LeaveInterior(ReloadPoint* apPos)
     if (TES_CellTestRunning())
         TES_ShowLoadingMenu(0, 0, 0);
     FUN_00452490(0);
-    if (name && *name->TESWorldSpace_GetWaterNoiseTextureName())
+    if (name && *name->GetWaterNoiseTextureName())
     {
         ReloadContext context(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 3434);
         ReloadNode node3(0);
-        reloadMenu->FUN_004568c0(name->TESWorldSpace_GetWaterNoiseTextureName(), node3, 1, 0);
+        reloadMenu->FUN_004568c0(name->GetWaterNoiseTextureName(), node3, 1, 0);
         reloadMenu->DetailedActorPathHandler_GetCurrentNodeIndex()->SetColorData(node3.Modelloader_GetReferencedThis());
     }
     else
@@ -6431,7 +6415,6 @@ struct WorldTextureSource : TESWorldSpace
 {
     WS458200_Obj* GetFieldD0();
     WS458200_Quest* FUN_006733e0();
-    const char* TESWorldSpace_GetWaterNoiseTextureName() const;
     bool IsFlag4C20Set();
 };
 struct CanopySky : Sky
@@ -6488,11 +6471,11 @@ void WorldSpaceAssignment::TES_SetWorldSpace(WorldTextureSource* apWorldSpace)
         FUN_00450d80();
         FUN_007043c0();
         Interface_SetRootMapSpace(apWorldSpace);
-        if (*apWorldSpace->TESWorldSpace_GetWaterNoiseTextureName())
+        if (*apWorldSpace->GetWaterNoiseTextureName())
         {
             AutoMemContext kMemContext(0x1d, true, DAT_01017874, 0x1751);
             NiPointer<NiSourceTexture> spTexture(0);
-            g_pWS458200TES->CreateTextureImage(apWorldSpace->TESWorldSpace_GetWaterNoiseTextureName(), spTexture, true, true);
+            g_pWS458200TES->CreateTextureImage(apWorldSpace->GetWaterNoiseTextureName(), spTexture, true, true);
             g_pWS458200TES->GetSky()->SetColorData(spTexture);
         }
         else
@@ -6702,10 +6685,6 @@ extern const char DAT_01017e24[];
 struct EmptyStructPlaceholder
 {
 };
-struct TestWorldString
-{
-    const char* TESModel_GetModel();
-};
 struct TestWorld
 {
     virtual void Slot0();
@@ -6786,7 +6765,7 @@ struct TestWorld
     virtual void Slot75();
     virtual const char* DebugName();
     int unk04, unk08, unk0c, unk10, unk14;
-    TestWorldString name;
+    TESFullName name;
     float FUN_004565f0();
     float GetUnka4();
     float FUN_009b88a0();
@@ -6864,7 +6843,7 @@ void CellTest::TES_RunCellTest(unsigned int aiOptions)
             int minY5 = ((int)world->GetUnka4()) >> 12;
             int maxX6 = ((int)world->FUN_009b88a0()) >> 12;
             int maxY6 = ((int)world->LowProcess_GetPlayerDamageDealt()) >> 12;
-            const char* name3 = world->name.TESModel_GetModel();
+            const char* name3 = world->name.GetFullName();
             if (!name3 || !BSstrlen(name3))
                 name3 = world->DebugName();
             ProgramFlow(DAT_01017e24, world->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), name3, minX, minY5, maxX6, maxY6);

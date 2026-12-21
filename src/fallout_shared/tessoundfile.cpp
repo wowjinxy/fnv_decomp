@@ -4,6 +4,13 @@
 #include "../../include/BaseFormComponent.h"
 #include "../../include/TESModel.h"
 #include "../../include/TESSoundFile.h"
+#include "../../include/FormComponentString.h"
+
+// PC 00408DA0, applied here to the sound-file component.
+char* TESSoundFile::GetSoundFile()
+{
+    return FormComponentString(cSoundFile.pString);
+}
 
 // Casts apCopyFC to TESSoundFile and, if successful, copies its sound file name via SetSoundFile.
 // @fnv 0x0048cf00

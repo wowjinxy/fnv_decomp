@@ -5,6 +5,7 @@
 
 #include "layout_support.h"
 #include "../../include/TESFullName.h"
+#include "../../include/FormComponentString.h"
 
 #include "../../include/TESDescription.h"
 #include "../../include/TESForm.h"
@@ -31,10 +32,11 @@ struct FUN_004870f0_shell : public TESFullName
 };
 
 
-struct FNStub
+// PC 00408DA0 is shared by several distinct string components.
+char* TESFullName::GetFullName()
 {
-    char const* GetFullName(void);
-};
+    return FormComponentString(m_kName.pString);
+}
 
 // Casts apCopyFC to TESFullName and, if successful, copies its full name into this object's ::BSStringT<char> at offset 4.
 // @fnv 0x004870f0
@@ -46,7 +48,7 @@ void FUN_004870f0_shell::CopyFullNameFrom(BaseFormComponent* apCopyFC)
     TESFullName* pCopy = dynamic_cast<TESFullName*>(apCopyFC);
     if (!pCopy)
         return;
-    ((::BSStringT<char>*)((char*)this + 4))->Set(((FNStub*)pCopy)->GetFullName(), 0);
+    m_kName.Set(pCopy->GetFullName(), 0);
 }
 
 // Casts apObj to TESFullName and returns its full name, or an empty string if the cast fails.
@@ -55,10 +57,16 @@ void FUN_004870f0_shell::CopyFullNameFrom(BaseFormComponent* apCopyFC)
 // pdb: TESFullName::GetFullName | TESContainer.obj | retail, upstream name already matches, high
 // pdb params: apObj
 // pdb locals: pFullName
+char* TESFullName::GetFullName(TESForm* apObj)
+{
+    auto* fullName = dynamic_cast<TESFullName*>(apObj);
+    return fullName ? fullName->GetFullName() : FormComponentString(nullptr);
+}
+
+// Existing callers of the free-function spelling use the same form query.
 const char* TESFullName_GetFullName(TESForm* apObj)
 {
-    TESFullName* pFullName = dynamic_cast<TESFullName*>(apObj);
-    return pFullName ? ((FNStub*)pFullName)->GetFullName() : "";
+    return TESFullName::GetFullName(apObj);
 }
 
 class StringShell487 : public BSStringT<char>
@@ -71,7 +79,6 @@ class FullNameShell487 : public TESFullName
 {
   public:
     unsigned int GetLength() const;
-    const char* GetName() const;
 
     bool CompareFullName(BaseFormComponent* apCompareFC);
 };
@@ -90,8 +97,7 @@ bool FullNameShell487::CompareFullName(BaseFormComponent* apCompareFC)
     {
         if (GetLength() != static_cast<FullNameShell487*>(pkOther)->GetLength())
             return true;
-        else if (static_cast<StringShell487*>(&m_kName)->StrCmp(static_cast<FullNameShell487*>(pkOther)->GetName(),
-                                                                false))
+        else if (static_cast<StringShell487*>(&m_kName)->StrCmp(pkOther->GetFullName(), false))
             return true;
     }
     return false;

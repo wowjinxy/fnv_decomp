@@ -216949,7 +216949,7 @@
     },
     {
      "address": "0x00454b50",
-     "symbol": "?TESWorldSpace_GetWaterNoiseTextureName@FUN_00454b50_shell@@QBEPBDXZ",
+     "symbol": "?GetWaterNoiseTextureName@TESWorldSpace@@QAEPBDXZ",
      "size": 25
     },
     {
@@ -217728,7 +217728,6 @@
     "?FloatToInt@@YAHM@Z": "0x00406d90",
     "?FloatToInt@fnv_00457620@@YAHM@Z": "0x00406d90",
     "?FUN_00408d60@SaveLogSetting@@QAEPA_NXZ": "0x00408d60",
-    "?TESModel_GetModel@TestWorldString@@QAEPBDXZ": "0x00408da0",
     "?ProgramFlow@@YAXPBDZZ": "0x0040fbe0",
     "?FUN_00413f40@Obj@fnv_0045bc80@@QAEPAU12@XZ": "0x00413f40",
     "?FUN_00425fd0@@YI_NPAVTESObjectCELL@@@Z": "0x00425fd0",
@@ -217837,8 +217836,6 @@
     "?FUN_00454b10@ReloadScene@fnv_00454450@@QAE_NXZ": "0x00454b10",
     "?ShadowSceneNode_QPortalGraph@Obj@fnv_0045bc80@@QAEPAU12@XZ": "0x00454b30",
     "?ShadowSceneNode_QPortalGraph@ReloadRoot@fnv_00454450@@QAEPAXXZ": "0x00454b30",
-    "?TESWorldSpace_GetWaterNoiseTextureName@ReloadName@fnv_00454450@@QAEPBDXZ": "0x00454b50",
-    "?TESWorldSpace_GetWaterNoiseTextureName@WorldTextureSource@@QBEPBDXZ": "0x00454b50",
     "?FUN_00454b70@ReloadHandler@fnv_00454450@@QAE_NXZ": "0x00454b70",
     "?TES_AddToInteriorBuffer@ReloadManager@@QAEXPAUReloadScene@@@Z": "0x00454c20",
     "?FUN_00454d50@CellBufferPurge@@QAEXE@Z": "0x00454d50",
@@ -218204,7 +218201,6 @@
     "?GetFieldD0@WorldTextureSource@@QAEPAUWS458200_Obj@@XZ": "0x00458400",
     "?GetFlag@FUN_00452420_shell@@QBE_NI@Z": "0x00452420",
     "?GetFormID@TESForm@@QAEIXZ": "0x0084e3a0",
-    "?GetFullName@FNStub@@QBEPBDXZ": "0x00408da0",
     "?GetGrass@BGSAddonNode@@QAEIXZ": "0x0068a830",
     "?GetHitSound@EffectSetting@@QAEPAVTESSound@@XZ": "0x004fd3e0",
     "?GetHitSound@WorldSpaceQuery@@QAEPAVTESWorldSpace@@XZ": "0x004fd3e0",
@@ -218652,7 +218648,10 @@
     "?g_011c7b98@@3VSetting@@A": "0x011c7b98",
     "?g_011c3d40@@3VSetting@@A": "0x011c3d40",
     "?Bool@Setting@@QAEPA_NXZ": "0x00408d60",
-    "?GetBoolValue@Setting@@QAE_NXZ": "0x00454af0"
+    "?GetBoolValue@Setting@@QAE_NXZ": "0x00454af0",
+    "?GetWaterNoiseTextureName@TESWorldSpace@@QAEPBDXZ": "0x00454b50",
+    "?GetFullName@TESFullName@@QAEPADXZ": "0x00408da0",
+    "?GetTextureResourceName@TESTexture@@QAEPADXZ": "0x00408da0"
    },
    "eh_tails": [
     {
@@ -231661,7 +231660,7 @@
    "functions": [
     {
      "address": "0x00482720",
-     "symbol": "?TESFullName_GetFullName@@YAPBDPAVTESForm@@@Z",
+     "symbol": "?GetFullName@TESFullName@@SAPADPAVTESForm@@@Z",
      "size": 68
     },
     {
@@ -231690,9 +231689,7 @@
     "?GetChunkData@TESFile@@QAE_NPAXI@Z": "0x00472890",
     "?GetChunkID@TESFile@@QAEIXZ": "0x004726b0",
     "?GetChunkSize@TESFile@@QAEIXZ": "0x00401660",
-    "?GetFullName@FNStub@@QAEPBDXZ": "0x00408da0",
     "?GetLength@FullNameShell487@@QBEIXZ": "0x0048cee0",
-    "?GetName@FullNameShell487@@QBEPBDXZ": "0x00408da0",
     "?Set@?$BSStringT@D@@QAE_NPBDI@Z": "0x004037f0",
     "?SetName@TESFullNameSetter@@QAEXPBD@Z": "0x00489100",
     "?StrCmp@StringShell487@@QBEHPBD_N@Z": "0x00408a80",
@@ -231700,7 +231697,10 @@
     "___RTDynamicCast": "0x00ec43fb",
     "___security_cookie": "0x011c16bc",
     "__alloca_probe_16": "0x00ec5ec0",
-    "$SG65893": "0x01011584"
+    "$SG65893": "0x01011584",
+    "?GetFullName@TESFullName@@SAPADPAVTESForm@@@Z": "0x00482720",
+    "?TESFullName_GetFullName@@YAPBDPAVTESForm@@@Z": "0x00482720",
+    "?GetFullName@TESFullName@@QAEPADXZ": "0x00408da0"
    }
   },
   {
@@ -241037,8 +241037,6 @@
     "?GetFormThreeA@ACTIView@@QAEPAVTESForm@@XZ": "0x00407840",
     "?GetFormTwoA@ACTIView@@QAEPAVTESForm@@XZ": "0x00407820",
     "?GetFormVersion@TESFileFormVersion@@QAEGXZ": "0x00403570",
-    "?GetFullName@FNStub@@QBEPBDXZ": "0x00408da0",
-    "?GetFullName@TESFullName_ext@@QAEPBDXZ": "0x00408da0",
     "?GetLoopSoundA@ACTIView@@QAEPAVTESSound@@XZ": "0x004fd3a0",
     "?GetPromptA@ACTIView@@QAE?AV?$BSStringT@D@@XZ": "0x005110e0",
     "?GetString@ActiSave@@QAE?AV?$BSStringT@D@@XZ": "0x005110e0",
@@ -241088,7 +241086,9 @@
     "$SG71836": "0x01029fd8",
     "$SG71841": "0x01029f88",
     "$SG71847": "0x01029f40",
-    "$SG71854": "0x01029ef0"
+    "$SG71854": "0x01029ef0",
+    "?GetFullName@TESFullName@@QAEPADXZ": "0x00408da0",
+    "?GetSoundFile@TESSoundFile@@QAEPADXZ": "0x00408da0"
    },
    "eh_tails": [
     {

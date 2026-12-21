@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the port's terrain texture methods on Win32 without a live renderer."""
+"""Run the port's terrain texture and component string methods on Win32."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
@@ -27,7 +27,7 @@ def fixture():
         section(LAND, 'static void SetLandTextures('),
         section(STRINGS, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,'),
         section(STRINGS, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';'),
-        section(TEXTURE, 'char* TESTexture::GetTextureResourceName()'),
+        section(TEXTURE, 'char* TESTexture::GetTextureResourceName()', end='}'),
         section(TEXTURE, 'void TESTexture::SetTexture('),
         section(SET, 'static TESTexture* TextureForShaderSlot('),
         section(SET, 'const char* BGSTextureSet::GetTexture('),
@@ -44,12 +44,20 @@ def run():
         env.update(TMP=temp, TEMP=temp)
         prepare_selected_tree(ROOT, out, [SHADER, SPEC, LAND, SET, TEXTURE, STRINGS], 'x86')
         (out / 'landscape_bodies.inl').write_text(fixture(), encoding='latin1')
+        # Keep each getter in a separate translation unit to catch a TU-local fallback.
+        readers = []
+        for component, method in (('TESFullName', 'GetFullName'), ('TESSoundFile', 'GetSoundFile')):
+            source = f'src/fallout_shared/{component.lower()}.cpp'
+            reader = out / (component + '.cpp')
+            reader.write_text(f'#include "{component}.h"\n#include "FormComponentString.h"\n' +
+                              section(source, f'char* {component}::{method}()', end='}'), encoding='latin1')
+            readers.append(str(reader))
         for opt in ('Od', 'O2'):
             exe = out / ('landscape_' + opt + '.exe')
             subprocess.run([
-                compiler, '/nologo', '/MT', '/' + opt, '/EHsc', '/std:c++17',
+                compiler, '/nologo', '/MT', '/' + opt, '/EHsc', '/std:c++17', '/UNDEBUG',
                 '/FI' + str(out / 'include/fnv_x64.h'), '/I' + temp, '/I' + str(out / 'include'),
-                '/I' + str(runtime), str(runtime / 'landscape_smoke.cpp'),
+                '/I' + str(runtime), str(runtime / 'landscape_smoke.cpp'), *readers,
                 str(runtime / 'fnv_native_allocator.cpp'), str(runtime / 'fnv_native_global_new.cpp'),
                 '/Fe:' + str(exe), '/link', '/INCREMENTAL:NO', '/MACHINE:X86',
             ], cwd=out, env=env, check=True)
