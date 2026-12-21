@@ -152,8 +152,6 @@ inline NiPoint3 NiPoint3::operator-(const NiPoint3& p) const
     return r;
 }
 inline NiPoint3 NiPoint3::operator*(float f) const { return NiPoint3(f * x, f * y, f * z); }
-inline float NiPoint3::SqrLength() { return x * x + y * y + z * z; }
-inline float NiPoint3::SqrLength() const { return x * x + y * y + z * z; }
 inline LocalVec3::LocalVec3() {}
 inline LocalVec3::LocalVec3(float fx, float fy, float fz) : x(fx), y(fy), z(fz) {}
 inline LocalVec3 LocalVec3::operator*(float s) const { return LocalVec3(x * s, y * s, z * s); }

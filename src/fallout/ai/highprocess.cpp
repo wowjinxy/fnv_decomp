@@ -2467,7 +2467,7 @@ void HighProcess::ActorEntity(TESObjectREFR* reference, Actor* observer, bool& c
                                                                     (*(NiPoint3*)((TESTopicInfo*)
                                                                                       perceptionContext.target)
                                                                           ->GetAddTopicList());
-                                                                if (difference.FUN_004a7290() <=
+                                                                if (difference.SqrLength() <=
                                                                     perceptionContext.radius * perceptionContext.radius)
                                                                     inAggroRadius = true;
                                                             }
@@ -3493,7 +3493,7 @@ bool HighProcess::ShouldProcessActor(Actor* actor)
                                                                                                                                       target)
                                                                                                                           ->GetAddTopicList());
                                                                                                                 if (difference
-                                                                                                                        .FUN_004a7290() <=
+                                                                                                                        .SqrLength() <=
                                                                                                                     radius *
                                                                                                                         radius)
                                                                                                                     inAggroRadius =
@@ -12011,7 +12011,7 @@ bool CombatS::HighProcess_AimAtTarget(Actor* apActor, Actor* apTarget, bool abHi
     {
         float range = *originalRuntimeFloatSetting387.Float() * weapX->FUN_008f7710();
         NiPoint3 diff2 = *static_cast<const Actor*>(apActor)->GetPos() - aim2;
-        bool inRange5 = diff2.FUN_004a7290() > range * range;
+        bool inRange5 = diff2.SqrLength() > range * range;
         apActor->SetAimingWeapon(inRange5, 0, 0);
         return IsWithinAimLimits(apActor, &aim2, 0.08726646f, 0.08726646f);
     }
@@ -15770,10 +15770,10 @@ void HighProcess::ProcessAccompany(Actor* apActor)
     NiPoint3 deltaD2 = a3->SubtractIntoVector(*apX);
     float c4 = (float)a4->TESPackage_GetEscortFollowDistance();
     float radiusSq6 = c4 * c4;
-    float distAB = aF.FUN_004a7290();
-    float distB_2 = deltaBX.FUN_004a7290();
-    float distC = deltaC.FUN_004a7290();
-    float distD = deltaD2.FUN_004a7290();
+    float distAB = aF.SqrLength();
+    float distB_2 = deltaBX.SqrLength();
+    float distC = deltaC.SqrLength();
+    float distD = deltaD2.SqrLength();
     if (apActor->IsPathingComplete() && (distAB < distB_2 || distC < radiusSq6))
     {
         ((HighProcess*)this)->StopActorMovement(apActor);
@@ -23309,7 +23309,7 @@ void Engine_00902c80::HighProcess_ProcessGuardWaitToAttack(Actor* apActor, Curre
     bool inRange3 = false;
     float distanceSquared2 = (*((GetPosition)(*(void***)requestedC)[0x1f4 / 4])(requestedC) -
                               *((GetPosition)(*(void***)oldTargetC)[0x1f4 / 4])(oldTargetC))
-                                 .FUN_004a7290();
+                                 .SqrLength();
     if (distanceSquared2 < idealDistance)
     {
         chooseRequested_2 = true;

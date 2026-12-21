@@ -7,6 +7,7 @@
 #include "../../../../include/CombatTarget.h"
 // NiPoint3_helper_combatgroup: local type (was include/NiPoint3_helper.h, which had no evidence of one real class); its methods are 0x00439ef0 NiPoint3::operator-
 #include "../../../../include/NiPoint3.h"
+#include <float.h>
 // In-class bodies of the former Point stand-in.
 inline NiPoint3 NiPoint3::operator-() const
 {
@@ -2175,39 +2176,19 @@ void FUN_009869a0_shell::CombatGroup_RemoveMember(Actor* apActor)
 
 
 
-struct B006815c0 : public NiPoint3
-{
-    B006815c0();
-};
-
-
-
-
-
 extern float _DAT_010162c0;
-
-struct FUN_00989eb0_shell
-{
-    void __thiscall CombatGroup_ComputeTargetBoundingBox(B006815c0* apCorners, int abAlreadyInitialized);
-    void __thiscall CombatGroup_ComputeTargetBoundingSphere(NiPoint3* result);
-};
-
 // @fnv 0x00989eb0
 // src: COMMUNITY 0x00989eb0
 // pdb: CombatGroup::ComputeTargetBoundingSphere | CombatGroup.obj | retail, upstream name already matches, high
 // pdb params: arCenter
 // pdb locals: corners, vec
-void FUN_00989eb0_shell::CombatGroup_ComputeTargetBoundingSphere(NiPoint3* result)
+float ActorCombatGroup::ComputeTargetBoundingSphere(NiPoint3& center)
 {
-    B006815c0 points[8];
-
-    this->CombatGroup_ComputeTargetBoundingBox(points, 0);
-
-    *reinterpret_cast<NiPoint3_helper_combatgroup*>(result) = (const NiPoint3_helper_combatgroup&)(points[0] + points[7]).ProcessAndReturnValue_0053d280(_DAT_010162c0);
-
-    NiPoint3 difference = ((NiPoint3*)&points[0])->operator-(*(NiPoint3*)&points[7]);
-
-    ((const TESCombatStyle*)&difference)->UpdateCombatStyle();
+    NiPoint3 corners[8];
+    ComputeTargetBoundingBox(corners, false);
+    center = (corners[0] + corners[7]).ProcessAndReturnValue_0053d280(2.0f);
+    // The PC returns the squared full diagonal, not the squared radius.
+    return (corners[0] - corners[7]).SqrLength();
 }
 
 struct FUN_0098a390_shell
@@ -3414,435 +3395,65 @@ bool Grp_Call2::CombatGroup_CheckMemberTargetIntersection()
     return false;
 }
 
-struct Tag_00989e20_cls
-{
-    int unk00;
-    void FUN_004a7290();
-};
-
-struct Helper_00989e20_cls
-{
-    void SubtractIntoVector(Tag_00989e20_cls* p0, NiPoint3* p1);
-    NiPoint3* FUN_00439e90(NiPoint3* p0, NiPoint3* p1, NiPoint3* p2);
-};
-
-struct Vec_00989e20_cls
-{
-    NiPoint3* ProcessAndReturnValue_0053d280(float value) const;
-};
-
-struct Blk_00989e20_cls
-{
-    int a0;
-    Tag_00989e20_cls t;
-    int a8;
-    int ac;
-};
-
-struct FUN_00989e20_cls
-{
-    void CombatGroup_ComputeMemberBoundingBox(B006815c0* apCorners, int abAlreadyInitialized);
-    void CombatGroup_ComputeMemberBoundingSphere(NiPoint3* arCenter);
-};
-
 // @fnv 0x00989e20
-// src: COMMUNITY 0x00989e20
-// pdb: CombatGroup::ComputeMemberBoundingSphere | CombatGroup.obj | retail, upstream name already matches, high
-// pdb params: arCenter
-// pdb locals: corners, vec
-void FUN_00989e20_cls::CombatGroup_ComputeMemberBoundingSphere(NiPoint3* arCenter)
+float ActorCombatGroup::ComputeMemberBoundingSphere(NiPoint3& center)
 {
-    // These output buffers must not invoke NiPoint3 default constructors.
-    float v88[3];
-    float v7c3[3];
-    B006815c0 arr[8];
-    Blk_00989e20_cls pa0;
-
-    this->CombatGroup_ComputeMemberBoundingBox(arr, 0);
-    *reinterpret_cast<NiPoint3_helper_combatgroup*>(arCenter) = *reinterpret_cast<NiPoint3_helper_combatgroup*>(((Vec_00989e20_cls*)((Helper_00989e20_cls*)arr)->FUN_00439e90((NiPoint3*)v7c3, (NiPoint3*)&arr[7], (NiPoint3*)v88))
-                ->ProcessAndReturnValue_0053d280(_DAT_010162c0));
-    ((Helper_00989e20_cls*)arr)->SubtractIntoVector(&pa0.t, (NiPoint3*)&arr[7]);
-    pa0.t.FUN_004a7290();
+    NiPoint3 corners[8];
+    ComputeMemberBoundingBox(corners, false);
+    center = (corners[0] + corners[7]).ProcessAndReturnValue_0053d280(2.0f);
+    // The PC returns the squared full diagonal, not the squared radius.
+    return (corners[0] - corners[7]).SqrLength();
 }
 
-struct BoundsVector
+// PC 0108D57C: X, Y and Z use bits 2, 1 and 0 in descending corner order.
+static void InitializeCombatBounds(NiPoint3* corners)
 {
-    float x, y, z;
-    float& GetFloatElementPointer(unsigned int axis);
-};
-struct BoundsActor
-{
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual void slot25();
-    virtual void slot26();
-    virtual void slot27();
-    virtual void slot28();
-    virtual void slot29();
-    virtual void slot30();
-    virtual void slot31();
-    virtual void slot32();
-    virtual void slot33();
-    virtual void slot34();
-    virtual void slot35();
-    virtual void slot36();
-    virtual void slot37();
-    virtual void slot38();
-    virtual void slot39();
-    virtual void slot40();
-    virtual void slot41();
-    virtual void slot42();
-    virtual void slot43();
-    virtual void slot44();
-    virtual void slot45();
-    virtual void slot46();
-    virtual void slot47();
-    virtual void slot48();
-    virtual void slot49();
-    virtual void slot50();
-    virtual void slot51();
-    virtual void slot52();
-    virtual void slot53();
-    virtual void slot54();
-    virtual void slot55();
-    virtual void slot56();
-    virtual void slot57();
-    virtual void slot58();
-    virtual void slot59();
-    virtual void slot60();
-    virtual void slot61();
-    virtual void slot62();
-    virtual void slot63();
-    virtual void slot64();
-    virtual void slot65();
-    virtual void slot66();
-    virtual void slot67();
-    virtual void slot68();
-    virtual void slot69();
-    virtual void slot70();
-    virtual void slot71();
-    virtual void slot72();
-    virtual void slot73();
-    virtual void slot74();
-    virtual void slot75();
-    virtual void slot76();
-    virtual void slot77();
-    virtual void slot78();
-    virtual void slot79();
-    virtual void slot80();
-    virtual void slot81();
-    virtual void slot82();
-    virtual void slot83();
-    virtual void slot84();
-    virtual void slot85();
-    virtual void slot86();
-    virtual void slot87();
-    virtual void slot88();
-    virtual void slot89();
-    virtual void slot90();
-    virtual void slot91();
-    virtual void slot92();
-    virtual void slot93();
-    virtual void slot94();
-    virtual void slot95();
-    virtual void slot96();
-    virtual void slot97();
-    virtual void slot98();
-    virtual void slot99();
-    virtual void slot100();
-    virtual void slot101();
-    virtual void slot102();
-    virtual void slot103();
-    virtual void slot104();
-    virtual void slot105();
-    virtual void slot106();
-    virtual void slot107();
-    virtual void slot108();
-    virtual void slot109();
-    virtual void slot110();
-    virtual void slot111();
-    virtual void slot112();
-    virtual void slot113();
-    virtual void slot114();
-    virtual void slot115();
-    virtual void slot116();
-    virtual void slot117();
-    virtual void slot118();
-    virtual void slot119();
-    virtual void slot120();
-    virtual void slot121();
-    virtual void slot122();
-    virtual void slot123();
-    virtual void slot124();
-    virtual const BoundsVector& GetBoundsPoint();
-};
-extern bool DAT_0108d57c[8][3];
-struct BoundsGroup
-{
-    unsigned int CombatGroup_GetMemberCount();
-    BoundsActor* GetIntAt(unsigned int index);
-    void CombatGroup_ComputeMemberBoundingBox(BoundsVector* apCorners, bool abAlreadyInitialized);
-};
+    for (unsigned i = 0; i < 8; ++i)
+        for (unsigned axis = 0; axis < 3; ++axis)
+            corners[i].components[axis] = (i & (4u >> axis)) ? FLT_MAX : -FLT_MAX;
+}
 
-// Initializes or expands eight corner points from each actor's bounds point, taking per-axis min/max according to the corner sign table.
+static void ExpandCombatBounds(NiPoint3* corners, const NiPoint3& position)
+{
+    for (unsigned i = 0; i < 8; ++i)
+    {
+        for (unsigned axis = 0; axis < 3; ++axis)
+        {
+            float& bound = corners[i].components[axis];
+            const float value = position.components[axis];
+            if ((i & (4u >> axis)) ? value < bound : value > bound)
+                bound = value;
+        }
+    }
+}
+
 // @fnv 0x00989f40
-// src: XBOX_DEBUG_PDB 0x00989f40
-// pdb: CombatGroup::ComputeMemberBoundingBox | CombatGroup.obj | debug, call graph, high
-// pdb params: apCorners, abAlreadyInitialized
-// pdb locals: imemberCount, i, j, pmember, loc, fcoordValue
-void BoundsGroup::CombatGroup_ComputeMemberBoundingBox(BoundsVector* apCorners, bool abAlreadyInitialized)
+void ActorCombatGroup::ComputeMemberBoundingBox(NiPoint3* corners, bool alreadyInitialized)
 {
-    if (!abAlreadyInitialized)
+    if (!alreadyInitialized)
+        InitializeCombatBounds(corners);
+    const unsigned count = GetCount();
+    for (unsigned i = 0; i < count; ++i)
     {
-        for (unsigned int corner = 0; corner < 8; ++corner)
-        {
-            for (unsigned int axis = 0; axis < 3; ++axis)
-            {
-                apCorners[corner].GetFloatElementPointer(axis) = DAT_0108d57c[corner][axis] ? -DAT_0108d540 : DAT_0108d540;
-            }
-        }
-    }
-    unsigned int count = CombatGroup_GetMemberCount();
-    for (unsigned int index = 0; index < count; ++index)
-    {
-        BoundsActor* actor = GetIntAt(index);
-        BoundsVector position = actor->GetBoundsPoint();
-        for (unsigned int corner = 0; corner < 8; ++corner)
-        {
-            for (unsigned int axis = 0; axis < 3; ++axis)
-            {
-                float value = position.GetFloatElementPointer(axis);
-                if (DAT_0108d57c[corner][axis])
-                {
-                    if (value > apCorners[corner].GetFloatElementPointer(axis))
-                        apCorners[corner].GetFloatElementPointer(axis) = value;
-                }
-                else
-                {
-                    if (value < apCorners[corner].GetFloatElementPointer(axis))
-                        apCorners[corner].GetFloatElementPointer(axis) = value;
-                }
-            }
-        }
+        const Actor* actor = GetIntAt(static_cast<int>(i));
+        const NiPoint3 position = *actor->GetPos();
+        ExpandCombatBounds(corners, position);
     }
 }
 
-namespace fnv_0098a110 {
-extern unsigned char DAT_0108d57c[8][3];
-extern float DAT_0108d540;
-struct PointAccess
-{
-    float x, y, z;
-    float& GetFloatElementPointer(unsigned int);
-};
-struct CombatActorAccess
-{
-    virtual void v000();
-    virtual void v001();
-    virtual void v002();
-    virtual void v003();
-    virtual void v004();
-    virtual void v005();
-    virtual void v006();
-    virtual void v007();
-    virtual void v008();
-    virtual void v009();
-    virtual void v010();
-    virtual void v011();
-    virtual void v012();
-    virtual void v013();
-    virtual void v014();
-    virtual void v015();
-    virtual void v016();
-    virtual void v017();
-    virtual void v018();
-    virtual void v019();
-    virtual void v020();
-    virtual void v021();
-    virtual void v022();
-    virtual void v023();
-    virtual void v024();
-    virtual void v025();
-    virtual void v026();
-    virtual void v027();
-    virtual void v028();
-    virtual void v029();
-    virtual void v030();
-    virtual void v031();
-    virtual void v032();
-    virtual void v033();
-    virtual void v034();
-    virtual void v035();
-    virtual void v036();
-    virtual void v037();
-    virtual void v038();
-    virtual void v039();
-    virtual void v040();
-    virtual void v041();
-    virtual void v042();
-    virtual void v043();
-    virtual void v044();
-    virtual void v045();
-    virtual void v046();
-    virtual void v047();
-    virtual void v048();
-    virtual void v049();
-    virtual void v050();
-    virtual void v051();
-    virtual void v052();
-    virtual void v053();
-    virtual void v054();
-    virtual void v055();
-    virtual void v056();
-    virtual void v057();
-    virtual void v058();
-    virtual void v059();
-    virtual void v060();
-    virtual void v061();
-    virtual void v062();
-    virtual void v063();
-    virtual void v064();
-    virtual void v065();
-    virtual void v066();
-    virtual void v067();
-    virtual void v068();
-    virtual void v069();
-    virtual void v070();
-    virtual void v071();
-    virtual void v072();
-    virtual void v073();
-    virtual void v074();
-    virtual void v075();
-    virtual void v076();
-    virtual void v077();
-    virtual void v078();
-    virtual void v079();
-    virtual void v080();
-    virtual void v081();
-    virtual void v082();
-    virtual void v083();
-    virtual void v084();
-    virtual void v085();
-    virtual void v086();
-    virtual void v087();
-    virtual void v088();
-    virtual void v089();
-    virtual void v090();
-    virtual void v091();
-    virtual void v092();
-    virtual void v093();
-    virtual void v094();
-    virtual void v095();
-    virtual void v096();
-    virtual void v097();
-    virtual void v098();
-    virtual void v099();
-    virtual void v100();
-    virtual void v101();
-    virtual void v102();
-    virtual void v103();
-    virtual void v104();
-    virtual void v105();
-    virtual void v106();
-    virtual void v107();
-    virtual void v108();
-    virtual void v109();
-    virtual void v110();
-    virtual void v111();
-    virtual void v112();
-    virtual void v113();
-    virtual void v114();
-    virtual void v115();
-    virtual void v116();
-    virtual void v117();
-    virtual void v118();
-    virtual void v119();
-    virtual void v120();
-    virtual void v121();
-    virtual void v122();
-    virtual void v123();
-    virtual void v124();
-    virtual const PointAccess& Position();
-};
-struct CornerAccumulator
-{
-    unsigned int PathingSolution_GetVirtualNodeCount();
-    CombatActorAccess* CombatGroup_GetTarget(unsigned int);
-    void CombatGroup_ComputeTargetBoundingBox(PointAccess*, bool);
-};
-// Initializes 8 corner points from DAT_0108d57c signs and DAT_0108d540, then expands each corner per axis with every actor's position.
 // @fnv 0x0098a110
-// src: XBOX_DEBUG_PDB 0x0098a110
-// pdb: CombatGroup::ComputeTargetBoundingBox | CombatGroup.obj | debug, call graph, high
-// pdb params: apCorners, abAlreadyInitialized
-// pdb locals: itargetCount, i, j, loc, ptarget, fcoordValue
-void CornerAccumulator::CombatGroup_ComputeTargetBoundingBox(PointAccess* apCorners, bool abAlreadyInitialized)
+void ActorCombatGroup::ComputeTargetBoundingBox(NiPoint3* corners, bool alreadyInitialized)
 {
-    unsigned int f, eb;
-    unsigned int s;
-    unsigned int cf;
-    CombatActorAccess* q;
-    PointAccess b;
-    unsigned int ba, k;
-    float l;
-    if (!abAlreadyInitialized)
+    if (!alreadyInitialized)
+        InitializeCombatBounds(corners);
+    const unsigned count = CombatGroup_GetTargetCount();
+    for (unsigned i = 0; i < count; ++i)
     {
-        for (f = 0; f < 8; ++f)
-        {
-            for (eb = 0; eb < 3; ++eb)
-            {
-                apCorners[f].GetFloatElementPointer(eb) = DAT_0108d57c[f][eb] ? -DAT_0108d540 : DAT_0108d540;
-            }
-        }
-    }
-    s = PathingSolution_GetVirtualNodeCount();
-    for (cf = 0; cf < s; ++cf)
-    {
-        q = CombatGroup_GetTarget(cf);
-        b = q->Position();
-        for (ba = 0; ba < 8; ++ba)
-        {
-            for (k = 0; k < 3; ++k)
-            {
-                l = b.GetFloatElementPointer(k);
-                if (DAT_0108d57c[ba][k])
-                {
-                    if (l > apCorners[ba].GetFloatElementPointer(k))
-                        apCorners[ba].GetFloatElementPointer(k) = l;
-                }
-                else
-                {
-                    if (l < apCorners[ba].GetFloatElementPointer(k))
-                        apCorners[ba].GetFloatElementPointer(k) = l;
-                }
-            }
-        }
+        const Actor* actor = CombatGroup_GetTarget(i);
+        const NiPoint3 position = *actor->GetPos();
+        ExpandCombatBounds(corners, position);
     }
 }
-}  // namespace fnv_0098a110
 
 struct SearchNodeArrayOwner
 {
@@ -9390,7 +9001,6 @@ struct AvoidArray9894 : PathingAvoidNodeArray
 
 struct FUN_00989490_shell
 {
-    float GetBoundsSq(NiPoint3* apCenter);
     PathingAvoidNodeArray* __thiscall CombatGroup_CreateFlankingAvoidNodeArray(int apActor, int arDestination, int afExtraRadius, PathingAvoidNodeArray* apExistingAvoidNodeArray);
 };
 
@@ -9403,10 +9013,10 @@ struct FUN_00989490_shell
 PathingAvoidNodeArray* __thiscall FUN_00989490_shell::CombatGroup_CreateFlankingAvoidNodeArray(int apActor, int arDestination, int afExtraRadius,
                                                                    PathingAvoidNodeArray* apExistingAvoidNodeArray)
 {
-    B006815c0 kTargetCenter;
+    NiPoint3 kTargetCenter;
     float fBoundsSq;
     float fR = 1024.0f;
-    fBoundsSq = GetBoundsSq(&kTargetCenter);
+    fBoundsSq = reinterpret_cast<ActorCombatGroup*>(this)->ComputeTargetBoundingSphere(kTargetCenter);
     if (fBoundsSq > fR * fR)
         fR = NiSqrt_004579e0(fBoundsSq);
     PathingAvoidNodeArray* pArray = apExistingAvoidNodeArray;

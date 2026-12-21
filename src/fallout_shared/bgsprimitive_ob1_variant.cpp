@@ -1165,10 +1165,7 @@ inline float NiSqrt_004579e0(float value) { return sqrt_004019b0(value); }
 inline NiPoint3::NiPoint3(float a, float b, float c) : x(a), y(b), z(c) {}
 inline NiPoint3 NiPoint3::operator-(const NiPoint3& rhs) const
 { return NiPoint3(x - rhs.x, y - rhs.y, z - rhs.z); }
-inline float NiPoint3::SqrLength() const { return x * x + y * y + z * z; }
 inline float NiPoint3::Length() const { return NiSqrt_004579e0(x * x + y * y + z * z); }
-// Non-const locals call these overloads: same inline bodies as the const ones.
-inline float NiPoint3::SqrLength() { return x * x + y * y + z * z; }
 inline float NiPoint3::Length() { return NiSqrt_004579e0(x * x + y * y + z * z); }
 
 // @fnv 0x00c4ff60

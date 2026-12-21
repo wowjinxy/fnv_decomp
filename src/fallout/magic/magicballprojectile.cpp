@@ -44,6 +44,7 @@ public:
 #include "../../../include/NiFixedString.h"
 #include "../../../include/NiObjectNET.h"
 #include "../../../include/NiPoint3.h"
+#include "../../../include/LengthCheck.h"
 // In-class bodies of the former NiPoint3_ext stand-in.
 inline NiPoint3::NiPoint3(float fX, float fY, float fZ) : x(fX), y(fY), z(fZ)
 {}
@@ -3730,8 +3731,6 @@ extern const double DAT_0101db88;
 extern const float DAT_0101e704;
 extern const float DAT_0101e340;
 
-extern "C" int LengthCheck_004b5470(NiPoint3* point, float value);
-
 struct ProjectileImpactCandidate : ProjectileImpact
 {
     bool IsPointWithinImpactRange(const NiPoint3& point, float afRadius, bool abExpandRadius, int abAlwaysTestHeight);
@@ -3764,7 +3763,7 @@ bool ProjectileImpactCandidate::IsPointWithinImpactRange(const NiPoint3& point, 
             float adjustment = DAT_0101e340;
             afRadius += adjustment;
         }
-        return LengthCheck_004b5470(&result, afRadius) <= 0;
+        return LengthCheck_004b5470(result, afRadius) <= 0;
     }
 }
 }  // namespace fnv_00935820

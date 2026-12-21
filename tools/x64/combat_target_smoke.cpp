@@ -11,6 +11,8 @@
 #include "CombatProcedure.h"
 #include "BaseProcess.h"
 #include <cstdio>
+#include <cfloat>
+#include <initializer_list>
 #include <cstdlib>
 #include <cstring>
 #include <new>
@@ -23,6 +25,8 @@ namespace {
 struct ActorInput {
     unsigned char pad[12];
     unsigned id;
+    NiPoint3 position;
+    static NiPoint3* __fastcall GetPos(ActorInput* self) { return &self->position; }
     Actor* actor() { return reinterpret_cast<Actor*>(this); }
 };
 struct ControllerInput {
@@ -199,6 +203,35 @@ void CheckCombatTargets(CombatManager& manager)
     SetTarget(buffer[0], a.actor(), 1);
     SetTarget(buffer[1], b.actor(), 2);
     SetTarget(buffer[2], c.actor(), 3);
+    using PositionSlot = NiPoint3* (__fastcall*)(ActorInput*);
+    PositionSlot positionSlots[0x1f4 / sizeof(void*) + 1]{};
+    positionSlots[0x1f4 / sizeof(void*)] = ActorInput::GetPos;
+    auto* table = positionSlots;
+    for (ActorInput* actor : {&a, &b, &c, &missing})
+        std::memcpy(actor->pad, &table, sizeof(table));
+    a.position = NiPoint3(2, 1, 8);
+    b.position = NiPoint3(-1, 4, 0);
+    c.position = NiPoint3(0, 5, -4);
+    missing.position = NiPoint3(20, -8, 3);
+    NiPoint3 corners[8], center;
+    group->ComputeTargetBoundingBox(corners, false);
+    for (unsigned i = 0; i < 8; ++i)
+    {
+        CHECK(corners[i].x == ((i & 4) ? -1 : 2));
+        CHECK(corners[i].y == ((i & 2) ? 1 : 5));
+        CHECK(corners[i].z == ((i & 1) ? -4 : 8));
+    }
+    CHECK(group->ComputeTargetBoundingSphere(center) == 169);
+    CHECK(center.x == 0.5f && center.y == 3 && center.z == 2);
+    group->ComputeMemberBoundingBox(corners, true);
+    CHECK(corners[0].x == 20 && corners[0].y == 5 && corners[0].z == 8);
+    CHECK(corners[7].x == -1 && corners[7].y == -8 && corners[7].z == -4);
+    CHECK(group->ComputeMemberBoundingSphere(center) == 0);
+    CHECK(center.x == 20 && center.y == -8 && center.z == 3);
+    members.iSize = 0;
+    group->ComputeMemberBoundingBox(corners, false);
+    CHECK(corners[0].x == -FLT_MAX && corners[7].z == FLT_MAX);
+    members.iSize = 1;
     CHECK(group->CombatGroup_GetTargetCount() == 3);
     CHECK(group->CombatGroup_GetTarget(1) == b.actor());
     CHECK(group->CombatGroup_GetCombatTarget(1) == buffer + 1);

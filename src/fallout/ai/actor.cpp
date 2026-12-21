@@ -106648,13 +106648,13 @@ bool FUN_0099e840_cls::CombatState_FindOptimalLocation(float m_fMinimumRange, fl
     if (!FUN_006d6f80(kStart.FUN_00441110(), reinterpret_cast<unsigned int>(kStart.FUN_006dd4f0()), &kIdeal4, &kFound2))
         return false;
     NiPoint3 kDelta6 = ((::NiPoint3&)kFound2) - kIdeal4;
-    if (((::NiPoint3&)kDelta6).FUN_004a7290() > fError7 * fError7)
+    if (((::NiPoint3&)kDelta6).SqrLength() > fError7 * fError7)
         return false;
     ::PathingLocation kEndB(kFound2, reinterpret_cast< ::TESObjectREFR*>(pTarget3));
     ::PathingLocation kNewResult = Pathing_FindClosestReachableLocation(kStart, kEndB, fError7 * 2.0f);
     NiPoint3 kResultPos = static_cast<const ::PathingLocation&>(kNewResult).GetLocation();
     kDir2 = ((::NiPoint3&)kResultPos) - kSelfPos7;
-    float fDistSqr4 = ((::NiPoint3&)kDir2).FUN_004a7290();
+    float fDistSqr4 = ((::NiPoint3&)kDir2).SqrLength();
     if (fDistSqr4 < afAbsoluteMinRange * afAbsoluteMinRange || fDistSqr4 > afAbsoluteMaxRange * afAbsoluteMaxRange)
         return false;
     if (abCheckTargetLOS && !CombatUtilities_CalculateLOS(pTarget3, pSelf2, &kResultPos, &kSelfPos7, 0, -1))

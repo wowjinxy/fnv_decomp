@@ -8660,7 +8660,7 @@ bool CombatState_FindBestAdvanceLocation(Actor* apCoveredMoveRequest, float afMi
     Context* context = reinterpret_cast<Context*>(apCoveredMoveRequest->GetNavMeshInfo_0068efb0());
     State* stateSlot21 = GameSettingCollection_File(apCoveredMoveRequest);
     NiPoint3 deltaSlot18 = target->FUN_005c3420().SubtractIntoVector(actorSlot12->FUN_005c3420());
-    float squareSlot52 = deltaSlot18.FUN_004a7290();
+    float squareSlot52 = deltaSlot18.SqrLength();
     if (squareSlot52 < afMinDistance * afMinDistance)
         return false;
 
@@ -8743,14 +8743,14 @@ bool CombatState_FindBestAdvanceLocation(Actor* apCoveredMoveRequest, float afMi
             }
 
             NiPoint3 differenceSlot52 = positionSlot42.SubtractIntoVector(target->FUN_005c3420());
-            if (differenceSlot52.FUN_004a7290() > minimumSlot14 * minimumSlot14)
+            if (differenceSlot52.SqrLength() > minimumSlot14 * minimumSlot14)
             {
                 node->status = 7;
                 continue;
             }
 
             NiPoint3 fromActorSlot3 = actorSlot12->FUN_005c3420().SubtractIntoVector(positionSlot42);
-            if (fromActorSlot3.FUN_004a7290() < afMinDistance * afMinDistance)
+            if (fromActorSlot3.SqrLength() < afMinDistance * afMinDistance)
             {
                 node->status = 8;
                 continue;
@@ -8759,7 +8759,7 @@ bool CombatState_FindBestAdvanceLocation(Actor* apCoveredMoveRequest, float afMi
             if (overridePositionSlot12)
             {
                 NiPoint3 fromOverride = positionSlot42.SubtractIntoVector(context->target);
-                if (fromOverride.FUN_004a7290() < DAT_0106cd60)
+                if (fromOverride.SqrLength() < DAT_0106cd60)
                 {
                     node->status = 10;
                     continue;

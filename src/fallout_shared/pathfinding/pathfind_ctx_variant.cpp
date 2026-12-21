@@ -36,16 +36,16 @@ NiPoint3 __cdecl Pathing_ComputeInitialTangentForActor(float afHeading, PathingL
     PathingLocation leftEnd5(goalId_.SubtractIntoVector(sideShape7), start0);
     if (!Pathing_CheckLineOfSight(leftStartB, leftEnd5, &first2, 0))
     {
-        if (first2.FUN_005c3420().SubtractIntoVector(leftStartB.FUN_005c3420()).FUN_004a7290() <
-            initial.FUN_004a7290())
+        if (first2.FUN_005c3420().SubtractIntoVector(leftStartB.FUN_005c3420()).SqrLength() <
+            initial.SqrLength())
             goalId_ = first2.FUN_005c3420();
     }
     PathingLocation rightStart2(origin20.FUN_00439e90(sideShape7), start0);
     PathingLocation rightEnd2(goalId_.FUN_00439e90(sideShape7), start0);
     if (!Pathing_CheckLineOfSight(rightStart2, rightEnd2, &first2, 0))
     {
-        if (first2.FUN_005c3420().SubtractIntoVector(rightStart2.FUN_005c3420()).FUN_004a7290() <
-            initial.FUN_004a7290())
+        if (first2.FUN_005c3420().SubtractIntoVector(rightStart2.FUN_005c3420()).SqrLength() <
+            initial.SqrLength())
             goalId_ = first2.FUN_005c3420();
     }
     goalId_.Subtract(forwardAxis.ApplyScaled(afRadius).ApplyScaled(DAT_01018204));

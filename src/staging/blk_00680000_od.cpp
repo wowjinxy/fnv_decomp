@@ -3199,7 +3199,7 @@ NiPoint3 NavMeshBounds::DistanceFromPointToBounds(const NiPoint3& aPoint)
                         next = 0;
                     {
                         NiPoint3 kPoint = bounds_detail::GetClosestPointOnSegment(aPoint, kTriangle[j], kTriangle[next]);
-                        fDistance = (aPoint - kPoint).FUN_004a7290();
+                        fDistance = (aPoint - kPoint).SqrLength();
                         if (fDistance < fPointHeight)
                         {
                             kClosest = kPoint;

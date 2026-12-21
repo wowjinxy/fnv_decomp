@@ -6719,7 +6719,7 @@ void ObsMgr::NavMeshObstacleManager_ProcessMovingReferences()
         h.FUN_004a3c90(item.operator->()->m_pRigidBody.Modelloader_GetReferencedThis()->GetReferenceFlags()->hkpRigidBody_getPosition());
         NiPoint3 v;
         FUN_00458620(&v, &h);
-        if (v.SubtractIntoVector(item.operator->()->pos).FUN_004a7290() > kObsDist &&
+        if (v.SubtractIntoVector(item.operator->()->pos).SqrLength() > kObsDist &&
             g_timeGlobal.FUN_00825c00() - item.operator->()->lastUpdate >= uiTimeLimitMs)
             NavMeshObstacleManager_UpdateObstacle(&item);
     }

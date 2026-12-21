@@ -52,6 +52,19 @@ float NiPoint3::DotProduct(const NiPoint3& point)
     return static_cast<const NiPoint3&>(*this).DotProduct(point);
 }
 
+// @fnv 0x004a7290
+// Squared XYZ length. PC retains the products on the x87 stack and
+// rounds to float after the final addition, as in DotProduct above.
+float NiPoint3::SqrLength() const
+{
+    return static_cast<float>(double(x) * x + double(y) * y + double(z) * z);
+}
+
+float NiPoint3::SqrLength()
+{
+    return static_cast<const NiPoint3&>(*this).SqrLength();
+}
+
 // PC 00A59BE0 and 00A69780 are folded with the three-channel color
 // methods below. Keep each scalar as a separate four-byte stream call.
 void NiPoint3::LoadBinary(NiStream& stream)

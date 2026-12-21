@@ -1267,7 +1267,7 @@ bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
         h = *i->location.FUN_006815c0();
         g = k->CombatState_GetLocationTargetDistance();
         NiPoint3 delta = h - *static_cast<const ::Actor*>(a)->GetPos();
-        if (delta.FUN_004a7290() > g * g)
+        if (delta.SqrLength() > g * g)
             g = 0.0f;
     }
     request = 0.0f;

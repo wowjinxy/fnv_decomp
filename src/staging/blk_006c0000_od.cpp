@@ -3996,7 +3996,7 @@ bool __cdecl Pathing_FindClosestOpenEdge(PathingLocation* aLocation, float afMax
                 NiPoint3 cf;
                 a.Object_GetIndexedValue_006a1440(j)->mesh->GetEdgeVertices_0068f0c0(a.Object_GetIndexedValue_006a1440(j)->triangle, a.Object_GetIndexedValue_006a1440(j)->edge, i, cf);
                 NiPoint3 f = GetClosestPointOnSegment(aLocation->FUN_005c3420<NiPoint3>(), i, cf);
-                float s = (f - aLocation->FUN_005c3420<NiPoint3>()).FUN_004a7290();
+                float s = (f - aLocation->FUN_005c3420<NiPoint3>()).SqrLength();
                 if (s < p)
                 {
                     p = s;

@@ -567,7 +567,7 @@ bool FUN_006ab180_shell::NavMeshSearchLOS_IsGoalNode(SeqObj* apNode)
             {
                 NiPoint3 kDelta = ((LOSTarget*)(BSFadeNode*)m_spReferencedObject)->GetDest() -
                                     *(NiPoint3*)&apNode->GetName().FastNavMeshTriLocation_GetLocation();
-                float fDist = kDelta.FUN_004a7290();
+                float fDist = kDelta.SqrLength();
                 if (fDist < m_fClosest)
                 {
                     m_pkClosest = apNode;

@@ -6994,7 +6994,7 @@ bool __cdecl CombatState_CheckCoverLOS(void* arCoverPathingLocation, ParentSpace
     if ((unsigned char)abSkipDistanceCheck == 0)
     {
         ((NiPoint3*)arTargetLocation)->SubtractIntoVector((NiPoint3*)&s2, (const NiPoint3*)((FUN_005c3420_cls*)arCoverPathingLocation)->FUN_005c3420(&s1));
-        if ((double)((NiPoint3*)&s2)->FUN_004a7290() > DAT_0108d658)
+        if ((double)((NiPoint3*)&s2)->SqrLength() > DAT_0108d658)
         {
             return false;
         }
@@ -7036,7 +7036,7 @@ bool FUN_0099ccd0_shell::CombatState_CheckCoverSafe(Seg99* arCoverLocation, NiPo
 {
     NiPoint3 kTargetPos = *((const Actor*)apTarget)->GetPos();
     NiPoint3 kDiff = *arCoverPoint - kTargetPos;
-    float fDistSqr9 = kDiff.FUN_004a7290();
+    float fDistSqr9 = kDiff.SqrLength();
     if (fDistSqr9 < DAT_0106cd60)
         return false;
     if (abUseViewCone)
@@ -8823,11 +8823,7 @@ struct QWeapon
 {
     float GetRange();
 };
-struct QCombatInfo
-{
-    float GetMinRange(QPoint* out);
-    float GetMaxRange(QPoint* arCenter);
-};
+struct QCombatInfo;
 struct QProcess
 {
     QWeapon* GetLoadedForm();
@@ -9083,12 +9079,18 @@ bool FUN_0099b8e0_cls::CombatState_FindBestCoverLocation(int apWeapon, QOut* apC
     builder2.SetOrigin(&origin);
     if (aiLocation == 5)
     {
-        QPoint lo3;
-        QPoint maxPt;
-        float _lo = reinterpret_cast<QCombatInfo*>(controller->GetCombatGroup())->GetMinRange(&lo3);
-        float hiA3 = reinterpret_cast<QCombatInfo*>(controller->GetCombatGroup())->GetMaxRange(&maxPt);
-        apCoverSearchInfo->pos = lo3;
-        QPoint dir = maxPt - lo3;
+        NiPoint3 targetCenter;
+        NiPoint3 memberCenter;
+        controller->GetCombatGroup()->ComputeTargetBoundingSphere(targetCenter);
+        controller->GetCombatGroup()->ComputeMemberBoundingSphere(memberCenter);
+        apCoverSearchInfo->pos.x = targetCenter.x;
+        apCoverSearchInfo->pos.y = targetCenter.y;
+        apCoverSearchInfo->pos.z = targetCenter.z;
+        const NiPoint3 direction = memberCenter - targetCenter;
+        QPoint dir;
+        dir.x = direction.x;
+        dir.y = direction.y;
+        dir.z = direction.z;
         builder2.SetTarget(&dir);
     }
     else

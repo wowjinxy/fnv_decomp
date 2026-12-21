@@ -606,7 +606,7 @@ bool NavMeshSearchEdges::FindEdgeConnections(const SearchNode* apNode, BSSimpleA
                     {
                         NiPoint3 centerA = neighborMesh->GetNavMeshData(neighborTriangle);
                         NiPoint3 toDestination = centerA - m_pPathingRequest->GetTargetPoint();
-                        if (toDestination.FUN_004a7290() >
+                        if (toDestination.SqrLength() >
                             m_pPathingRequest->FUN_006a78f0() * m_pPathingRequest->FUN_006a78f0())
                             continue;
                     }

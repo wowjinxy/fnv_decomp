@@ -6366,7 +6366,7 @@ int CombatController::PlayerCharacter_AttemptYield()
                 cf->RemoveByTarget(reinterpret_cast<Actor*>(b));
 
             NiPoint3 p = k.SubtractIntoVector(b->vtable->GetPosition(b));
-            float h = p.FUN_004a7290();
+            float h = p.SqrLength();
             if (h < f)
             {
                 l = b;

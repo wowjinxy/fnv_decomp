@@ -3296,7 +3296,7 @@ float NavOwner::NavMeshPOVSearch_CheckSegmentAgainstPOVs(NavObj* apThisPOV, cons
                 continue;
             if (pObj->pList->Find(apThisPOV, 0, CompareObj) != -1)
                 continue;
-            if ((pObj->pos - aStart).Len() < pObj->radius * pObj->radius)
+            if ((pObj->pos - aStart).SqrLength() < pObj->radius * pObj->radius)
                 continue;
             if (NavMeshMath_DoCircleAndSegmentIntersect(pObj->pos, pObj->radius, aStart, aGoal))
             {
@@ -5733,7 +5733,7 @@ bool Owner::BuildGroups(Input* input, Groups* output)
                     for (unsigned int next = index + 1; next < output->At(other)->Count(); next++)
                     {
                         if ((output->At(group)->At(index)->position - output->At(other)->At(next)->position)
-                                .FUN_004a7290() < threshold9)
+                                .SqrLength() < threshold9)
                         {
                             if (removalsTmp.FindMatchingEntry(Pair(group, index), 0, CallMethodOnObject) == -1)
                                 removalsTmp.Add(Pair(group, index));
@@ -5745,7 +5745,7 @@ bool Owner::BuildGroups(Input* input, Groups* output)
                     for (unsigned int nextOther = 0; nextOther < output->At(other)->Count(); nextOther++)
                     {
                         if ((output->At(group)->At(index)->position - output->At(other)->At(nextOther)->position)
-                                .FUN_004a7290() < threshold9)
+                                .SqrLength() < threshold9)
                         {
                             if (removalsTmp.FindMatchingEntry(Pair(group, index), 0, CallMethodOnObject) == -1)
                                 removalsTmp.Add(Pair(group, index));
@@ -10592,7 +10592,7 @@ float NavOwnerArc::NavMeshPOVSearch_CheckArcAgainstPOVs(NavObj* apThisPOV, ArcSt
             if (pObj->pList->Find(apThisPOV, 0, CompareObj) != -1)
                 continue;
             Sphere kOther4((const NiPoint3&)pObj->pos, pObj->radius);
-            if ((kOther4.Center - kPoint).FUN_004a7290() < kOther4.fRadius * kOther4.fRadius)
+            if ((kOther4.Center - kPoint).SqrLength() < kOther4.fRadius * kOther4.fRadius)
                 continue;
             if (!ArcBlockedBySphere(kSelf, aArc, kOther4))
             {

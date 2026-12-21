@@ -691,7 +691,7 @@ void SandboxPackageOperations::SelectSandboxActivity(Actor* apActor, TESPackage*
             if (fmaxDistSqr <
                 reinterpret_cast<const NiPoint3&>(reinterpret_cast<NiPoint3*>(static_cast<const TESObjectREFR*>(ptargObject)->GetPos())
                                                          ->operator-(reinterpret_cast<const NiPoint3&>(packageLoc)))
-                    .FUN_004a7290())
+                    .SqrLength())
             {
                 item->FUN_0041fd00(0);
                 continue;

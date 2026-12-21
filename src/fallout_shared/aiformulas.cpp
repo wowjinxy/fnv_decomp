@@ -653,7 +653,7 @@ float __cdecl GetFollowerOffset(Actor* actor, Actor* leader)
                     FollowerEntry& entry = followerList.GetElementAddress16(index);
                     entry.actor = follower;
                     entry.distance = (*static_cast<const Actor*>(leader)->GetPos() -
-                                      *static_cast<const Actor*>(follower)->GetPos()).FUN_004a7290();
+                                      *static_cast<const Actor*>(follower)->GetPos()).SqrLength();
                     entry.spacing = (float)*g_011cde98.Setting_Int();
                     entry.radius = follower->FUN_008be1b0();
                     entry.spacing = package->GetPackageResult(actor, false);

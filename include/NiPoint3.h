@@ -106,7 +106,6 @@ class NiPoint3
     NiPoint3 GetNegatedVector() const;
     NiPoint3* GetNegatedVector(NiPoint3* out);
     void FUN_004a0c90(float scalar);
-    float FUN_004a7290() const;
     NiPoint3* FUN_004b4500(void* context, NiPoint3* a, NiPoint3* b);
     NiPoint3 ProcessAndReturnValue_0053d280(float scalar) const;
     void FUN_005df510(unsigned int value, NiPoint3* point);
@@ -147,7 +146,6 @@ class NiPoint3
     NiPoint3* SubtractIntoVector(NiPoint3* output, const NiPoint3& point) const;
     float DotAccumulated(const NiPoint3& other) const;
     float DotPlane(const NiPoint3& other) const;
-    float Len() const;
     float Length2() const;
     void SubtractIntoVector(NiPoint3* dest, void* context);
     float DotPart(float value, const NiPoint3& point) const;
@@ -174,7 +172,6 @@ class NiPoint3
     void AddBinormal(const NiPoint3& point);
     void AddZTo(float& output) const;
     void AssignOutput(const NiPoint3& point);
-    float UpdateCombatStyle();
 
     void LoadBinary(NiStream* stream);
     void LoadBinary(NiStream& stream);

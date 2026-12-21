@@ -2775,7 +2775,7 @@ bool __cdecl Pathing_ComputeApproximatePathingDistance(PathingLocation* aStartLo
             NiPoint3 leftB4, rightB31;
             edgeB6->mesh->GetEdgeVertices_0068f0c0(edgeB6->triangle, edgeB6->index, &leftB4, &rightB31);
             NiPoint3 aB4 = previousPosB26.SubtractIntoVector(leftB4), bB61 = previousPosB26.SubtractIntoVector(rightB31);
-            if (aB4.FUN_004a7290() < bB61.FUN_004a7290())
+            if (aB4.SqrLength() < bB61.SqrLength())
                 nodeB5->SetFromFloat3(leftB4);
             else
                 nodeB5->SetFromFloat3(rightB31);
@@ -2968,11 +2968,11 @@ unsigned int __cdecl Pathing_GetCoverPoints(GeometrySource* apRequest, OutputLis
                 continue;
             triangleCenter = (const NiPoint3&)(kNodes.Modelloader_GetReferencedThis()->FUN_00558220(linkedIndexVal));
             projected6 = (const NiPoint3&)(sourcePoint33 - ((NiPoint3&)triangleCenter));
-            distanceSquared4 = ((const NiPoint3&)projected6).FUN_004a7290();
+            distanceSquared4 = ((const NiPoint3&)projected6).SqrLength();
             if (useSourcePoint23)
             {
                 NiPoint3 alternativeDelta = alternativePoint20 - ((NiPoint3&)triangleCenter);
-                if (((const NiPoint3&)alternativeDelta).FUN_004a7290() > maxDistanceSquared23)
+                if (((const NiPoint3&)alternativeDelta).SqrLength() > maxDistanceSquared23)
                     continue;
             }
             else
@@ -2985,7 +2985,7 @@ unsigned int __cdecl Pathing_GetCoverPoints(GeometrySource* apRequest, OutputLis
             {
                 {
                     NiPoint3 delta = ((NiPoint3&)centerB) - ((NiPoint3&)triangleCenter);
-                    distanceSquared4 = ((const NiPoint3&)delta).FUN_004a7290();
+                    distanceSquared4 = ((const NiPoint3&)delta).SqrLength();
                     if (goal.FUN_00439090(const_cast<NiPoint3*>(&DAT_011f426c)))
                     {
                         float distanceToGoal = delta.DotProduct(&goal);

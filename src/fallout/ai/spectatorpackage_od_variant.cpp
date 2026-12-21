@@ -1625,13 +1625,13 @@ void Package::SpectatorPackage_ComputeCenterPoint()
             continue;
         if (radiusThreat->hasSource)
         {
-            distance = midpointSlot20.SubtractIntoVector(radiusThreat->CopyVectorAtOffset14()).FUN_004a7290();
+            distance = midpointSlot20.SubtractIntoVector(radiusThreat->CopyVectorAtOffset14()).SqrLength();
             if (distance >= radiusSquaredSlot57)
                 radiusSquaredSlot57 = distance;
         }
         if (radiusThreat->hasTarget)
         {
-            distance = midpointSlot20.SubtractIntoVector(radiusThreat->CopyPointAtOffset20_009f7080()).FUN_004a7290();
+            distance = midpointSlot20.SubtractIntoVector(radiusThreat->CopyPointAtOffset20_009f7080()).SqrLength();
             if (distance >= radiusSquaredSlot57)
                 radiusSquaredSlot57 = distance;
         }

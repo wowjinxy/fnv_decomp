@@ -9163,7 +9163,7 @@ bool __cdecl NavMeshMath_CheckArcAgainstCircle(const NiBound* aCircle1, Obstacle
     if (aCircle2->m_fRadius == 0.0)
         return true;
     NiPoint3 c = aCircle2->m_kCenter.SubtractIntoVector(aCircle1->m_kCenter);
-    float p = c.FUN_004a7290();
+    float p = c.SqrLength();
     float l = c.GetSquaredXYLength();
     if (l == 0.0)
         return false;

@@ -4,6 +4,7 @@ void __cdecl CallVirtualMethodAtOffset48(void*, int, int);
 void __cdecl CompressedArchiveFile_ReadNoSwap(void*, int, int);
 
 #include "../../include/BSSimpleList.h"
+#include "../../include/LengthCheck.h"
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../include/NiPointer.h"
 #undef FNV64_NIPOINTER_INLINE_BODIES
@@ -170,7 +171,6 @@ int __fastcall bhkCharacterController_GetState(bhkCharacterController*);
 float __fastcall GetSettingFloat(bhkCharacterController*);
 float __cdecl HK2NI(float);
 bool __fastcall bhkCharacterListener_QQuadruped(void*);
-int __cdecl LengthCheck_004b5470(const NiPoint3&, float);
 
 extern double gModifierZero;
 extern double DAT_0101db88;

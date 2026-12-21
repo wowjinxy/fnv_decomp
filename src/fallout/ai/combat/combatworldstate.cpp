@@ -509,7 +509,7 @@ void WorldStateManager::CombatWorldStateArray_Update(Context* apCombatController
             CombatUtilities_CalculateCoverPositions(apCombatController, entry7, &point4, 0);
             NiPoint3 delta = point4 - *position6.FUN_006815c0();
             delta.z *= 0.10000000149011612;
-            if (static_cast<const NiPoint3&>(delta).FUN_004a7290() < 1024.0)
+            if (static_cast<const NiPoint3&>(delta).SqrLength() < 1024.0)
                 q |= 1 << entry7->bit;
         }
     }

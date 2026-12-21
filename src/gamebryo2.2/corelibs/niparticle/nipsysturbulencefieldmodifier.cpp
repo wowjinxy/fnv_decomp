@@ -27,16 +27,6 @@ inline NiPoint3 NiPoint3::operator*(float scalar) const
     return NiPoint3(scalar * x, scalar * y, scalar * z);
 }
 
-inline float NiPoint3::SqrLength()
-{
-    return x * x + y * y + z * z;
-}
-
-inline float NiPoint3::SqrLength() const
-{
-    return x * x + y * y + z * z;
-}
-
 inline NiTransform::NiTransform()
 {}
 

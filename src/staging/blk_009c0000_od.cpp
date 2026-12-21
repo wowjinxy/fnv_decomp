@@ -2230,7 +2230,7 @@ bool FUN_009d4f50_cls::CombatProcedureEngageTarget_CanAttackerSneak()
     *reinterpret_cast<NiPoint3*>(local18) = *static_cast<const TESObjectREFR*>(m_04->CombatController_GetTarget())->GetPos();
     *reinterpret_cast<NiPoint3*>(local0c) = *static_cast<const TESObjectREFR*>(m_04->GetFieldBC())->GetPos();
     reinterpret_cast<NiPoint3*>(local18)->SubtractIntoVector(reinterpret_cast<NiPoint3*>(local24), local0c);
-    if (reinterpret_cast<NiPoint3*>(local24)->FUN_004a7290() < DAT_0108e058)
+    if (reinterpret_cast<NiPoint3*>(local24)->SqrLength() < DAT_0108e058)
     {
         return false;
     }

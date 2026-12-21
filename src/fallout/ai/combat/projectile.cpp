@@ -9339,7 +9339,7 @@ bool Proj::Projectile_CheckExplosionProximity()
             continue;
         if (actor->GetGhost_008ace90())
             continue;
-        float distance = (*reinterpret_cast<const NiPoint3*>(static_cast<const MobileObject*>(candidate1)->GetPos())).SubtractIntoVector(Position()).FUN_004a7290();
+        float distance = (*reinterpret_cast<const NiPoint3*>(static_cast<const MobileObject*>(candidate1)->GetPos())).SubtractIntoVector(Position()).SqrLength();
         if (distance < radiusSq2 && Projectile_GetMineReactsToTarget(actor, ownerActor53, ownerForm4))
         {
             found = true;
@@ -9349,7 +9349,7 @@ bool Proj::Projectile_CheckExplosionProximity()
     if (!Projectile_IsFlagSet(0x4000) && !found)
     {
         candidate1 = DAT_011dea3c;
-        float distancePlayer = (*reinterpret_cast<const NiPoint3*>(static_cast<const MobileObject*>(candidate1)->GetPos())).SubtractIntoVector(Position()).FUN_004a7290();
+        float distancePlayer = (*reinterpret_cast<const NiPoint3*>(static_cast<const MobileObject*>(candidate1)->GetPos())).SubtractIntoVector(Position()).SqrLength();
         if (distancePlayer < radiusSq2 && Projectile_GetMineReactsToTarget(DAT_011dea3c, ownerActor53, ownerForm4))
         {
             float chance = 100.0f;

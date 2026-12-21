@@ -2,6 +2,7 @@
 #define FNV64_HKVECTOR4_OWN_ASSIGN
 // fallout_shared/tesobjectcell.cpp: TESObjectCELL, Owner, Cell, hkpEntityListener and more (325 functions)
 #include "../../include/TESWorldInstance.h"
+#include "../../include/LengthCheck.h"
 #include "../../include/BSRenderedTexture.h"
 #include "../../include/TESAnimationTime.h"
 #include "../../include/NiControllerTypes.h"
@@ -20004,7 +20005,6 @@ struct Position
     bool HasEqualComponents(Position* pkOther);
 };
 
-int LengthCheck(Position* pkPosition, Position* pkCenter, float fRadius);
 
 
 
@@ -20043,10 +20043,10 @@ bool Owner::TESObjectCELL_EnumReferencesCloseToPoint(Position* aPoint1, float af
     {
         Actor* pkActor = *pkNode->FUN_006815c0();
         pkNode = pkNode->FUN_00726070();
-        if (afRadius1 == 3.402823466e+38F || LengthCheck(reinterpret_cast<Position*>(static_cast<const Actor*>(pkActor)->GetPos()), aPoint1, afRadius1) < 0)
+        if (afRadius1 == 3.402823466e+38F || LengthCheck(*static_cast<const Actor*>(pkActor)->GetPos(), *reinterpret_cast<const NiPoint3*>(aPoint1), afRadius1) < 0)
         {
             if (afRadius2 == 3.402823466e+38F || (afRadius1 == afRadius2 && aPoint1->HasEqualComponents(aPoint2)) ||
-                LengthCheck(reinterpret_cast<Position*>(static_cast<const Actor*>(pkActor)->GetPos()), aPoint2, afRadius2) < 0)
+                LengthCheck(*static_cast<const Actor*>(pkActor)->GetPos(), *reinterpret_cast<const NiPoint3*>(aPoint2), afRadius2) < 0)
             {
                 if (apfnEnumFunc(pkActor, aiEnumData))
                 {
@@ -20681,7 +20681,6 @@ struct PortalVisitList
     int FUN_0049c680(PortalVisitCell* const&, int);
     void NiTPointerListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_RemoveAll();
 };
-int LengthCheck(const PortalVisitPoint&, const PortalVisitPoint&, float);
 extern PortalVisitPoint portalVisitZero;
 extern PortalVisitForm* portalVisitExcludedDoor;
 extern float portalVisitRemaining;
@@ -20719,10 +20718,10 @@ bool __cdecl TESObjectCELL_EnumReferencesCloseToPointFromInterior(PortalVisitCel
             item3 = item3->FUN_00726070();
             if (ref)
             {
-                if (afRadius1 == double(FLT_MAX) || LengthCheck(ref->GetPosition(), aPoint1, afRadius1) < 0)
+                if (afRadius1 == double(FLT_MAX) || LengthCheck(reinterpret_cast<const NiPoint3&>(ref->GetPosition()), reinterpret_cast<const NiPoint3&>(aPoint1), afRadius1) < 0)
                 {
                     if (afRadius2 == double(FLT_MAX) || (afRadius1 == afRadius2 && aPoint1.HasEqualComponents(aPoint2)) ||
-                        LengthCheck(ref->GetPosition(), aPoint2, afRadius2) < 0)
+                        LengthCheck(reinterpret_cast<const NiPoint3&>(ref->GetPosition()), reinterpret_cast<const NiPoint3&>(aPoint2), afRadius2) < 0)
                     {
                         if (apfnEnumFunc(ref, aiEnumData))
                             stop4 = true;

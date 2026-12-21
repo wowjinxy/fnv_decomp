@@ -17,6 +17,4 @@ public:
     void ResetFormData();
     bool Load(TESFile*);
     float GetRandomValue();
-    float UpdateCombatStyle();
-    void UpdateCombatStyle() const;
 };

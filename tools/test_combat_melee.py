@@ -24,7 +24,10 @@ def run():
         section(engine + 'nimain/nipoint3.cpp', 'const NiPoint3 NiPoint3::ZERO{};', end=';'),
         section(renderer, 'inline NiPoint3 NiPoint3::operator+('),
         section(renderer, 'inline NiPoint3 NiPoint3::operator-('),
-        section(engine + 'niparticle/nipsysturbulencefieldmodifier.cpp', 'inline float NiPoint3::SqrLength() const'),
+        section(engine + 'nimain/nipoint3.cpp', 'float NiPoint3::SqrLength() const',
+                'float NiPoint3::SqrLength()\n'),
+        section('src/fallout_shared/globalfunc.cpp', 'int __cdecl LengthCheck_004b5470('),
+        section('src/fallout_shared/globalfunc.cpp', 'int __cdecl LengthCheck('),
         section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetPreferredMoveModeType('),
         section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetMoveMode('),
         section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetPreferredMoveMode('),
@@ -97,7 +100,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: actor goal overloads, virtual/detailed nodes, XY/3D distances, path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
+            print(f'Win32 {opt}: signed length checks, actor goal overloads, virtual/detailed nodes, XY/3D distances, path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
 
 
 if __name__ == '__main__':

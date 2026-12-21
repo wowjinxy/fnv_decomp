@@ -2822,7 +2822,7 @@ bool NavMesh::FindClosestTriangleForLocation(const NiPoint3& aLocation, unsigned
                 else
                 {
                     NiPoint3 bestD2 = FUN_00558220(pObj) - aLocation;
-                    float list = ((NiPoint3*)&bestD2)->FUN_004a7290();
+                    float list = ((NiPoint3*)&bestD2)->SqrLength();
                     if (list < bestSq)
                     {
                         d2 = pObj;
@@ -2864,7 +2864,7 @@ bool NavMesh::FindClosestTriangleForLocation(const NiPoint3& aLocation, unsigned
                 {
                     NiPoint3 count2 = FUN_00558220((unsigned short)t) - aLocation;
                     float sq2;
-                    sq2 = ((NiPoint3*)&count2)->FUN_004a7290();
+                    sq2 = ((NiPoint3*)&count2)->SqrLength();
                     if (sq2 < bestSq)
                     {
                         d2 = (unsigned short)t;
@@ -3190,8 +3190,8 @@ bool NavMesh::LinkMatchingEdges()
                             {
                                 NiPoint3 start, end;
                                 otherMesh.Modelloader_GetReferencedThis()->GetEdgeVertices_0068f0c0(link->triangle, candidateEdge, start, end);
-                                if ((edgeStart - end).FUN_004a7290() < 400.0 &&
-                                    (edgeEnd - start).FUN_004a7290() < 400.0)
+                                if ((edgeStart - end).SqrLength() < 400.0 &&
+                                    (edgeEnd - start).SqrLength() < 400.0)
                                 {
                                     matchingEdge = candidateEdge;
                                     edgeCount = 1;

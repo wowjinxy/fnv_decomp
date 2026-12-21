@@ -1461,7 +1461,7 @@ int Manager496::CountNearbyActors(NiPoint3 origin, float range, float time, Acto
         fnv_00991770::DetectionVisualPosition A;
         reinterpret_cast<PredictActorPosition>((*reinterpret_cast<void***>(F))[0x136])(F, reinterpret_cast<NiPoint3*>(&A), time);
         NiPoint3 H = origin - reinterpret_cast<const NiPoint3&>(A);
-        if (g > H.FUN_004a7290())
+        if (g > H.SqrLength())
         {
             i++;
             if (F == source)

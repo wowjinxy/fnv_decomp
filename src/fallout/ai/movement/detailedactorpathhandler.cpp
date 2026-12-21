@@ -1887,7 +1887,7 @@ void PathSplineUpdate::UpdatePathing(float afDeltaT)
     fDot = ((const NiPoint3&)kForward).Dot(kToTarget);
     float fAheadDot = ((const NiPoint3&)kAhead).Dot(kToTarget);
     float fSqDist = kToTarget.SqrXYLength();
-    float fTargetDistSqr = ((const NiPoint3&)MoveDelta).FUN_004a7290() * 4.0;
+    float fTargetDistSqr = ((const NiPoint3&)MoveDelta).SqrLength() * 4.0;
     fTargetDistSqr = BSMAX_00404010(fTargetDistSqr, *(float*)((char*)this + 0x14) * *(float*)((char*)this + 0x14));
 
     if (fDot < _gModifierZero || fAheadDot < _gModifierZero || fSqDist < fTargetDistSqr)

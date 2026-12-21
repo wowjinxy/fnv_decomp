@@ -749,9 +749,9 @@ void* BGSPrimitiveSphere::FUN_004a71f0(unsigned int flags)
 // src: XBOX_PDB 0x004a7240
 // pdb: BGSPrimitiveSphere::IsInside | BGSPrimitive.obj | debug, upstream name already matches, high
 // pdb params: aPoint
-bool BGSPrimitiveSphere::IsInside(TESCombatStyle& aPoint)
+bool BGSPrimitiveSphere::IsInside(const NiPoint3& aPoint)
 {
-    return (double)*(float*)((char*)this + 0x18) * *(float*)((char*)this + 0x18) > aPoint.UpdateCombatStyle();
+    return (double)*(float*)((char*)this + 0x18) * *(float*)((char*)this + 0x18) > aPoint.SqrLength();
 }
 
 // Initializes the base, center and radius.

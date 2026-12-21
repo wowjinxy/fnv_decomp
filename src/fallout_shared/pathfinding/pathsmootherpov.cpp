@@ -218,7 +218,7 @@ void PathSmootherPOVSearch::AddPathPoints(bool addGoal)
             else
                 Dir *= Nodes.Object_GetIndexedValue_006a1440(i).m_pAvoidNode->fRadius;
             Dir *= 3.0f;
-            if (Dir.FUN_004a7290() > segmentLength * segmentLength)
+            if (Dir.SqrLength() > segmentLength * segmentLength)
             {
                 Dir.Unitize_004a0c10();
                 Dir *= segmentLength;
@@ -250,7 +250,7 @@ void PathSmootherPOVSearch::AddPathPoints(bool addGoal)
         else
             Dir *= Nodes.Object_GetIndexedValue_006a1440(i + 1).m_pAvoidNode->fRadius;
         Dir *= 3.0f;
-        if (Dir.FUN_004a7290() > segmentLength * segmentLength)
+        if (Dir.SqrLength() > segmentLength * segmentLength)
         {
             Dir.Unitize_004a0c10();
             Dir *= segmentLength;
@@ -611,10 +611,10 @@ void PathSmootherPOVSearch::AddNavMeshEdgeRecord(NavMesh* mesh, unsigned short t
                     NiPoint3 Crossing;
                     if (NavMeshMath_Find2DIntersection_2(p1, p2, start, end, Crossing))
                     {
-                        if ((Crossing - start).FUN_004a7290() > 1024.0f && (Crossing - end).FUN_004a7290() > 1024.0f &&
+                        if ((Crossing - start).SqrLength() > 1024.0f && (Crossing - end).SqrLength() > 1024.0f &&
                             pSolution->PathingSolution_GetLastNode() &&
                             (Crossing - pSolution->PathingSolution_GetLastNode()->FUN_00717e50().FUN_005c3420())
-                                    .FUN_004a7290() > 1024.0f)
+                                    .SqrLength() > 1024.0f)
                         {
                             if (bUnderWaterPath)
                             {
@@ -809,7 +809,7 @@ bool PathSmootherPOVSearch::FindPathToPoint(const POVNode* node, PathSmootherPOV
         if (!node->GetField54())
         {
             NiPoint3 direction = currentNode.m_pAvoidNode->Center - pov->Center;
-            if (direction.FUN_004a7290() < pov->fRadius * pov->fRadius)
+            if (direction.SqrLength() < pov->fRadius * pov->fRadius)
             {
                 direction.z = 0.0f;
                 float radialDistance = direction.UnitizeGetLength();
@@ -1685,7 +1685,7 @@ bool PathSmootherPOVSearch::AddIntersectingPOVsAsBadNodes(BSSimpleArray<NavMeshT
         NiPoint3 kEndPt;
         Edges->operator[](i).m_pLocationNavMesh->GetEdgeVertices_0068f0c0(Edges->operator[](i).m_usTriangleIdentifier,
                                                               Edges->operator[](i).m_iEdgeIndex, kStartPt, kEndPt);
-        if ((kStartPt - kEndPt).FUN_004a7290() < pRequest->GetFloatAtOffset68() * pRequest->GetFloatAtOffset68() * 4.0)
+        if ((kStartPt - kEndPt).SqrLength() < pRequest->GetFloatAtOffset68() * pRequest->GetFloatAtOffset68() * 4.0)
         {
             apBadNodeArray->Add(Edges->operator[](i));
             bStateChanged = true;
@@ -3908,7 +3908,7 @@ NiPoint3 NiPoint3_UpdateState_006ba550(const NiPoint3& aSegmentStart, const NiPo
     NiPoint3 kResult3 = aSegmentStart + fRatio * (aSegmentEnd - aSegmentStart);
     if (fB * fA2 > 0.0)
     {
-        if ((kResult3 - aSegmentStart).FUN_004a7290() < (kResult3 - aSegmentEnd).FUN_004a7290())
+        if ((kResult3 - aSegmentStart).SqrLength() < (kResult3 - aSegmentEnd).SqrLength())
             return aSegmentStart;
         else
             return aSegmentEnd;
@@ -4646,7 +4646,7 @@ bool PathSmootherPOVSearch::TripleCheckSegmentAgainstNavMesh(const NavMeshEdgePo
     NiPoint3 offsetAVal, offsetBVal, aOffsetC, offsetD2;
 
     float spread9;
-    if (pRequest->GetFloatAtOffset68() * pRequest->GetFloatAtOffset68() > delta.FUN_004a7290())
+    if (pRequest->GetFloatAtOffset68() * pRequest->GetFloatAtOffset68() > delta.SqrLength())
         spread9 = delta.ComputeMagnitude() * DAT_0106b9e8;
     else
         spread9 = pRequest->GetFloatAtOffset68() * DAT_0106b9e8;

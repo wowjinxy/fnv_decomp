@@ -2933,7 +2933,7 @@ void Dialogue9CF::StopIfSpeakerOutOfRange()
     {
         Actor* pkSpeaker = reinterpret_cast<CombatProcedure*>(this)->GetAttacker();
         NiPoint3 kDelta = m_kListener.GetPos() - *(const NiPoint3*)((const Actor*)pkSpeaker)->GetPos();
-        if (kDelta.FUN_004a7290() >= *g_kTalkDistance9CF.Float() * *g_kTalkDistance9CF.Float())
+        if (kDelta.SqrLength() >= *g_kTalkDistance9CF.Float() * *g_kTalkDistance9CF.Float())
             Stop();
     }
 }

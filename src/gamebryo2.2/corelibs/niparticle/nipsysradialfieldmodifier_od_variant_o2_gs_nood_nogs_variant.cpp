@@ -30,11 +30,6 @@ inline NiPoint3 NiPoint3::operator*(float fScalar) const
     return NiPoint3(fScalar * x, fScalar * y, fScalar * z);
 }
 
-inline float NiPoint3::SqrLength() const
-{
-    return x * x + y * y + z * z;
-}
-
 inline void AddComponent(float& dst, float value)
 {
     dst += value;

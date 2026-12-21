@@ -51,7 +51,7 @@ float CoordinateTriple::BGSWorldLocation_GetDistanceSquared(const CoordinateTrip
     {
         return 3.4028234663852886e+38f;
     }
-    return (arWorldLocation.pos - this->pos).UpdateCombatStyle();
+    return (arWorldLocation.pos - this->pos).SqrLength();
 }
 }  // namespace fnv_00527a40
 
@@ -166,7 +166,7 @@ float FUN_00527ac0_shell::BGSWorldLocation_GetModifiedDistanceSquared(FUN_00527a
     diff.x = diff.x * arCoordMult->x;
     diff.y = diff.y * arCoordMult->y;
     diff.z = diff.z * arCoordMult->z;
-    return ((TESCombatStyle*)&diff)->UpdateCombatStyle();
+    return diff.SqrLength();
 }
 
 struct FUN_00425fd0_shell

@@ -2063,7 +2063,7 @@ float LowProcess::UpdatePatrolProgress(Actor* actor, PatrolActorPackageData* pat
         {
             NiPoint3 difference = *static_cast<const TESObjectREFR*>(patrol->GetCurrentPatrolReference())->GetPos();
             difference.Subtract(*static_cast<const TESObjectREFR*>(context.reference)->GetPos());
-            if (difference.FUN_004a7290() < static_cast<double>(0.001f))
+            if (difference.SqrLength() < static_cast<double>(0.001f))
                 context.remaining = 0.0f;
         }
         ProcessPatrolStartTravelToNextRef(actor, patrol);

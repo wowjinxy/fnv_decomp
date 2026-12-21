@@ -869,7 +869,7 @@ void CombatProcedureSearch::UpdateSearchState()
                 if (pActor2->Actor_GetCurrentPathfindingGoal(&loc53c))
                 {
                     NiPoint3 vDiff = *reinterpret_cast<const NiPoint3*>(static_cast<const TESObjectREFR*>(pActor2)->GetPos()) - loc53c.FUN_005c3420<NiPoint3>();
-                    float dist = vDiff.FUN_004a7290();
+                    float dist = vDiff.SqrLength();
                     if (dist < originalRuntimeFloatSetting457.Float()[0] * originalRuntimeFloatSetting457.Float()[0])
                     {
                         loc53c.FUN_006dd6f0(0);

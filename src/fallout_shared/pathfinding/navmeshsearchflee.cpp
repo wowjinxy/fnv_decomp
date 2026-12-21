@@ -85,7 +85,7 @@ bool NavMeshSearchFlee::IsNodeValid(const AStarNode<NavMeshTriangleReference, Na
     {
         NiPoint3 destinationVec = GoalLocation - nodeCenter;
         NiPoint3 originDestinationVec = pCurrentRequest->GetOrigin()->FUN_005c3420() - GoalLocation;
-        if (originDestinationVec.FUN_004a7290() < destinationVec.FUN_004a7290())
+        if (originDestinationVec.SqrLength() < destinationVec.SqrLength())
             return false;
     }
     fscore = 0.0f;
@@ -143,7 +143,7 @@ NavMeshSearchFlee::~NavMeshSearchFlee()
 {}
 
 // the start node is the 20-byte triangle reference itself (mesh, triangle, centre): 0x006a92e0 copies 20 bytes
-struct FleeStartNode : NavMeshTriangleReference
+class FleeStartNode : public NavMeshTriangleReference
 {
 };
 struct FleePath
@@ -189,7 +189,7 @@ bool NavMeshSearchFlee::BuildNodePath(PathingRequest* apRequest, const FleeStart
         float s = static_cast<const PathingRequest*>(pCurrentRequest)->GetFloatAtOffsetB0() * 0.5;
         s = BSMIN(s, 256.0f);
         NiPoint3 i = a - eb;
-        if (i.FUN_004a7290() > s * s)
+        if (i.SqrLength() > s * s)
             h = true;
     }
     return h;

@@ -8,6 +8,7 @@ class BGSLoadGameBuffer;
 class CombatActor;
 class CombatStrategy;
 class CombatTarget;
+class NiPoint3;
 template <class T, unsigned int Growth> class BSSimpleArray;
 struct Inner097;
 struct Member;
@@ -39,6 +40,10 @@ public:
     void FillTargetArray(BSSimpleArray<Actor*, 1024>& actors);
     void FillMemberArray(BSSimpleArray<Actor*, 1024>& actors);
     unsigned int CombatGroup_GetTargetCount();
+    void ComputeMemberBoundingBox(NiPoint3* corners, bool alreadyInitialized);
+    void ComputeTargetBoundingBox(NiPoint3* corners, bool alreadyInitialized);
+    float ComputeMemberBoundingSphere(NiPoint3& center);
+    float ComputeTargetBoundingSphere(NiPoint3& center);
     Actor* CombatGroup_GetTarget(unsigned int index);
     CombatTarget* CombatGroup_GetCombatTarget(unsigned int index);
     CombatTarget* CombatGroup_GetCombatTargetForNumericID(unsigned int formID);

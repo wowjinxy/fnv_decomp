@@ -9296,8 +9296,8 @@ void AvoidPath::ClipPathAgainstObstacles()
                         }
                         else if (available2[0] && available2[1])
                         {
-                            float first = entry29[0].SubtractIntoVector(exit[1]).FUN_004a7290();
-                            float second = entry29[1].SubtractIntoVector(exit[0]).FUN_004a7290();
+                            float first = entry29[0].SubtractIntoVector(exit[1]).SqrLength();
+                            float second = entry29[1].SubtractIntoVector(exit[0]).SqrLength();
                             if (first < second)
                             {
                                 from8 = 0;

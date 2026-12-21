@@ -455,7 +455,7 @@ void CombatProcedureHideFromTarget::Update()
                 LookAtPosition = CombatUtilities_GetTargetFiringLocation(enemy2, 2);
         }
         NiPoint3 delta7 = actor2->position() - HidePosition;
-        if (found7 && static_cast<const NiPoint3&>(delta7).FUN_004a7290() > 625.0)
+        if (found7 && static_cast<const NiPoint3&>(delta7).SqrLength() > 625.0)
         {
             SetMoveMode_00996e20(3);
             Request request2;

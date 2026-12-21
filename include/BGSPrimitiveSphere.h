@@ -18,7 +18,7 @@ public:
 
     void* FUN_004a71f0(unsigned int flags);
     void SetRadii(NiPoint3& aRadii);
-    bool IsInside(TESCombatStyle& point);
+    bool IsInside(const NiPoint3& point);
     void SetColor_004a7830(NiColorA& color);
 
     void CreateSphereGeometry();

@@ -306,7 +306,7 @@ bool PathingLocation::FindContainingTriangle(FindTriangleForLocationFilter* apFi
                 if (bounds)
                 {
                     NiPoint3 delta = bounds->DistanceFromPointToBounds(Location);
-                    float distance = delta.FUN_004a7290();
+                    float distance = delta.SqrLength();
                     if (distance < nearest.minimumDistance)
                     {
                         nearest.minimumDistance = distance;
@@ -590,7 +590,7 @@ bool PathingLocation::IsCloseTo(void* aOtherLoc, float afTolerance)
             return false;
         }
     }
-    if (static_cast<const PathingLocation*>(aOtherLoc)->Location.Sub(Location).FUN_004a7290() > afTolerance * afTolerance)
+    if (static_cast<const PathingLocation*>(aOtherLoc)->Location.Sub(Location).SqrLength() > afTolerance * afTolerance)
     {
         return false;
     }

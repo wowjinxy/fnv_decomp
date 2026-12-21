@@ -16,6 +16,7 @@
 #include "CombatController.h"
 #include "CombatProcedureAttackMelee.h"
 #include "CombatDistance.h"
+#include "LengthCheck.h"
 
 static_assert(sizeof(void*) == 4 && offsetof(CombatProcedureAttackMelee, fFacingTargetDistance) == 0x5c);
 static_assert(offsetof(CombatProcedure, pCombatController) == 4);
@@ -277,10 +278,30 @@ static void testPathNodes()
     assert(path->GetRefCount() == 1);
 }
 
+static void testLengthChecks()
+{
+    NiPoint3 a, b;
+    a.x = 4; a.y = 2; a.z = -9;
+    b.x = 1; b.y = -2; b.z = 3;
+    const NiPoint3 delta = a - b;
+    assert(delta.SqrLength() == 169);
+    for (int i = -1; i <= 1; ++i)
+    {
+        const float limit = 13.0f - i;
+        assert(LengthCheck_004b5470(delta, limit) == i);
+        assert(LengthCheck(a, b, limit) == i && LengthCheck(b, a, -limit) == i);
+    }
+    // Rounding each product before the sum loses both unit terms at 4096.
+    a.x = 4096; a.y = 1; a.z = 1;
+    assert(a.SqrLength() == 16777218.0f);
+    assert(static_cast<const NiPoint3&>(a).SqrLength() == 16777218.0f);
+}
+
 int main()
 {
     testPathReplies();
     testDestinations();
+    testLengthChecks();
     // Position and heading callbacks occupy the slots the PC calls.
     void* slots[0x2ac / 4 + 1]{};
     slots[0x1f4 / 4] = reinterpret_cast<void*>(&position);

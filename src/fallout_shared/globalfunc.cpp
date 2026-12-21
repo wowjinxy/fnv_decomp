@@ -24,6 +24,7 @@
 #include "../../include/bhkSerializable.h"
 #include "../../include/bhkUnaryAction.h"
 #include "../../include/NiPoint3.h"
+#include "../../include/LengthCheck.h"
 // In-class bodies of the former Point stand-in.
 inline NiPoint3 NiPoint3::operator-() const
 {
@@ -899,13 +900,11 @@ float __fastcall bhkRigidBody_GetMass(void* pThis)
     return pb ? hkpRigidBody_getMass(pb) : 0.0f;
 }
 
-bool __cdecl LengthCheck_004b5470(const NiPoint3& aPt, float afCompLength);
-
 // @fnv 0x004b5440
 // src: XBOX_PDB 0x004b5440
 // pdb: LengthCheck | GlobalFunc.obj | debug, call graph (shared callers), high
 // pdb params: aPt1, aPt2, afCompLength
-bool __cdecl LengthCheck(const NiPoint3& aPt1, const NiPoint3& aPt2, float afCompLength)
+int __cdecl LengthCheck(const NiPoint3& aPt1, const NiPoint3& aPt2, float afCompLength)
 {
     return LengthCheck_004b5470(aPt1 - aPt2, afCompLength);
 }
@@ -1717,11 +1716,11 @@ NiAVObject* FindFirstCollisionObject(NiAVObject* ap3D)
 // pdb: LengthCheck | GlobalFunc.obj | debug, call graph, medium
 // pdb params: aVector, afCompLength
 // pdb locals: fsqrlen, fsqrcomp
-int LengthCheck_004b5470(TESCombatStyle* apCombatStyle, float afValue)
+int __cdecl LengthCheck_004b5470(const NiPoint3& aVector, float afValue)
 {
     float f1;
     float f2;
-    f1 = apCombatStyle->UpdateCombatStyle();
+    f1 = aVector.SqrLength();
     f2 = afValue * afValue;
     if (f1 < f2)
         return -1;
