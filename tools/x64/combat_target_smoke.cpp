@@ -1,10 +1,10 @@
 // Real array, manager, target and reservation methods; only the actor and controller
 // inputs are field fixtures. A full gameplay world isn't part of this Win32 test.
 #define FNV64_NIPOINTER_INLINE_BODIES
-#include "fnv_combat_storage.h"
-#include "fnv_combat_maps.inl"
-#include "fnv_combat_api.h"
-#include "fnv_combat_group.h"
+#include <fnv_combat_storage.h>
+#include <fnv_combat_maps.inl>
+#include <fnv_combat_api.h>
+#include <fnv_combat_group.h>
 #include "ActorCombatGroup.h"
 #include "Actor.h"
 #include "CombatController.h"
@@ -17,7 +17,22 @@
 #include <cstring>
 #include <new>
 
+#include "PathingAvoidNodeArray.h"
+#include "PathingAvoidNode.h"
+template <> PathingAvoidNode* BSSimpleArray<PathingAvoidNode>::_Allocate(unsigned int);
+template <> void BSSimpleArray<PathingAvoidNode>::InitializeItems(PathingAvoidNode*, unsigned int);
+
+// Only the settings are inputs. Exercise the generated reads and actual node storage.
+namespace FnvGame {
+struct AvoidSettingInput
+{
+    float value;
+    float* Float() { return &value; }
+};
+static AvoidSettingInput Float382{1.25f}, Float383{512.0f}, Float384{25.0f};
+}
 #include "combat_target_bodies.inl"
+#include "PathingAvoidNodes.inl"
 
 #define CHECK(expr) do { if (!(expr)) { std::fprintf(stderr, "target:%d %s\n", __LINE__, #expr); std::abort(); } } while (false)
 
@@ -209,6 +224,21 @@ void CheckCombatTargets(CombatManager& manager)
     auto* table = positionSlots;
     for (ActorInput* actor : {&a, &b, &c, &missing})
         std::memcpy(actor->pad, &table, sizeof(table));
+    {
+        // A four-unit half-segment scaled by 1.25 gives radius 5.
+        const NiPoint3 end(8, 0, 0);
+        missing.position = NiPoint3(0, 0, 0);
+        a.position = NiPoint3(4, 3, 4);
+        b.position = NiPoint3(4, 1, 1);
+        c.position = NiPoint3(4, 0, 6);
+        CHECK(!group->CombatGroup_CreateMovementAvoidNodeArray(missing.actor(), &end, 0, nullptr, b.actor()));
+        auto* nodes = group->CombatGroup_CreateMovementAvoidNodeArray(missing.actor(), &end, 0, nullptr, nullptr);
+        CHECK(nodes && nodes->iSize == 1 && nodes->pBuffer[0].m_kLocation.y == 1);
+        CHECK(nodes->pBuffer[0].fRadius == 512 && nodes->pBuffer[0].m_fPathingCostCur == 25);
+        CHECK(group->CombatGroup_CreateMovementAvoidNodeArray(missing.actor(), &end, 3, nodes, a.actor()) == nodes);
+        CHECK(nodes->iSize == 3 && nodes->pBuffer[2].m_kLocation.z == 6);
+        delete nodes;
+    }
     a.position = NiPoint3(2, 1, 8);
     b.position = NiPoint3(-1, 4, 0);
     c.position = NiPoint3(0, 5, -4);

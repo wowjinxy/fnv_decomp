@@ -404,19 +404,7 @@ ASC6a0e90* ASC6a0e90::Multiply(ASC6a0e90* out, const ASC6a0e90* apOther)
     return out;
 }
 
-struct S3e60
-{
-    bool GetFlag(unsigned int) const;
-    bool BSSimpleArray_PathingAvoidNode_1024_GetAt(unsigned int f);
-};
-// @fnv 0x006a1400
-// src: XBOX_PDB 0x006a1400
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::GetAt | NavMeshPOVSearch.obj | debug, call graph, medium
-// pdb params: aiIndex
-bool S3e60::BSSimpleArray_PathingAvoidNode_1024_GetAt(unsigned int auiFlag)
-{
-    return GetFlag(auiFlag);
-}
+// 006A1400 returns the record address (PathingAvoidNodes.inl).
 
 extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
 __declspec(dllimport) void __stdcall Sleep(unsigned long);

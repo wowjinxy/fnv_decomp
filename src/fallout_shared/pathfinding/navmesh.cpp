@@ -260,26 +260,11 @@ struct BGSLoadFormBuffer;
 struct BGSSaveFormBuffer;
 typedef char _sizecheck_PathingAvoidNode[sizeof(PathingAvoidNode) == 36 ? 1 : -1];
 
-void __fastcall _ref_006815c0(NiPoint3*);
-
-
-// The shared constructor invokes NiPoint3 constructors; this entry only copies and initializes the fields.
-struct PathingAvoidNodeInitializer : public PathingAvoidNode
-{
-    PathingAvoidNode* Initialize(const NiPoint3&, float, float);
-};
-
 // @fnv 0x006915d0
-PathingAvoidNode* PathingAvoidNodeInitializer::Initialize(const NiPoint3& arPoint, float afRadius, float afCost)
-{
-    reinterpret_cast<ObjectBytes<sizeof(NiPoint3)>&>(m_kLocation) =
-        reinterpret_cast<const ObjectBytes<sizeof(NiPoint3)>&>(arPoint);
-    _ref_006815c0(&TwoComponentVector);
-    fRadius = afRadius;
-    m_fPathingCostCur = afCost;
-    eType = 0;
-    return this;
-}
+// Point avoidance leaves the second point untouched.
+PathingAvoidNode::PathingAvoidNode(const NiPoint3& position, float radius, float cost)
+    : m_kLocation(position), TwoComponentVector(), fRadius(radius), m_fPathingCostCur(cost), eType(0)
+{}
 
 extern int DAT_01031fac;
 

@@ -81,6 +81,7 @@ struct EventPositionOutput_00575650 { float x, y, z, w; };
 #include "../../../../include/TESObjectREFR.h"
 #include "../../../../include/TimeoutTimer.h"
 #include "../../../../include/PathingAvoidNodeArray.h"
+#include "../../../../include/PathingAvoidNode.h"
 
 // src/fallout/ai/combat/combatgroup.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatgroup.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -6729,203 +6730,37 @@ extern SettingT<GameSettingCollection> originalRuntimeFloatSetting382;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting383;
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting384;
 float& __fastcall Setting_Float_00403e20(float* pValue);
-extern float DAT_010162c0;
-
-struct Pos9892
-{
-    float x;
-    float y;
-    float z;
-
-    Pos9892 FUN_00439e90(const Pos9892& kOther) const;
-    Pos9892 SubtractIntoVector(const Pos9892& kOther) const;
-    Pos9892 ProcessAndReturnValue_0053d280(float fScale) const;
-    float FUN_004a7290() const;
-};
-
-struct FUN_006915d0
-{
-    float m_af[9];
-
-    FUN_006915d0(const Pos9892& kPos);
-};
-
-struct AvoidArray9892 : PathingAvoidNodeArray
-{
-    void AppendNode(const FUN_006915d0& kNode, float fA, float fB);
-};
-
-struct AvoidMember9892
-{
-    virtual void v000();
-    virtual void v001();
-    virtual void v002();
-    virtual void v003();
-    virtual void v004();
-    virtual void v005();
-    virtual void v006();
-    virtual void v007();
-    virtual void v008();
-    virtual void v009();
-    virtual void v010();
-    virtual void v011();
-    virtual void v012();
-    virtual void v013();
-    virtual void v014();
-    virtual void v015();
-    virtual void v016();
-    virtual void v017();
-    virtual void v018();
-    virtual void v019();
-    virtual void v020();
-    virtual void v021();
-    virtual void v022();
-    virtual void v023();
-    virtual void v024();
-    virtual void v025();
-    virtual void v026();
-    virtual void v027();
-    virtual void v028();
-    virtual void v029();
-    virtual void v030();
-    virtual void v031();
-    virtual void v032();
-    virtual void v033();
-    virtual void v034();
-    virtual void v035();
-    virtual void v036();
-    virtual void v037();
-    virtual void v038();
-    virtual void v039();
-    virtual void v040();
-    virtual void v041();
-    virtual void v042();
-    virtual void v043();
-    virtual void v044();
-    virtual void v045();
-    virtual void v046();
-    virtual void v047();
-    virtual void v048();
-    virtual void v049();
-    virtual void v050();
-    virtual void v051();
-    virtual void v052();
-    virtual void v053();
-    virtual void v054();
-    virtual void v055();
-    virtual void v056();
-    virtual void v057();
-    virtual void v058();
-    virtual void v059();
-    virtual void v060();
-    virtual void v061();
-    virtual void v062();
-    virtual void v063();
-    virtual void v064();
-    virtual void v065();
-    virtual void v066();
-    virtual void v067();
-    virtual void v068();
-    virtual void v069();
-    virtual void v070();
-    virtual void v071();
-    virtual void v072();
-    virtual void v073();
-    virtual void v074();
-    virtual void v075();
-    virtual void v076();
-    virtual void v077();
-    virtual void v078();
-    virtual void v079();
-    virtual void v080();
-    virtual void v081();
-    virtual void v082();
-    virtual void v083();
-    virtual void v084();
-    virtual void v085();
-    virtual void v086();
-    virtual void v087();
-    virtual void v088();
-    virtual void v089();
-    virtual void v090();
-    virtual void v091();
-    virtual void v092();
-    virtual void v093();
-    virtual void v094();
-    virtual void v095();
-    virtual void v096();
-    virtual void v097();
-    virtual void v098();
-    virtual void v099();
-    virtual void v100();
-    virtual void v101();
-    virtual void v102();
-    virtual void v103();
-    virtual void v104();
-    virtual void v105();
-    virtual void v106();
-    virtual void v107();
-    virtual void v108();
-    virtual void v109();
-    virtual void v110();
-    virtual void v111();
-    virtual void v112();
-    virtual void v113();
-    virtual void v114();
-    virtual void v115();
-    virtual void v116();
-    virtual void v117();
-    virtual void v118();
-    virtual void v119();
-    virtual void v120();
-    virtual void v121();
-    virtual void v122();
-    virtual void v123();
-    virtual void v124();
-    virtual Pos9892* GetPos();
-};
-
-struct FUN_009892a0_shell
-{
-    unsigned int PathingSolution_GetVirtualNodeCount();
-    AvoidMember9892* CombatGroup_GetTarget(unsigned int aiIndex);
-    PathingAvoidNodeArray* CombatGroup_CreateMovementAvoidNodeArray(AvoidMember9892* apActor, const Pos9892* arDestination, float afExtraRadius,
-                                        PathingAvoidNodeArray* apExistingAvoidNodeArray, AvoidMember9892* apIgnoreActor);
-};
-
 // @fnv 0x009892a0
 // src: XBOX_PDB 0x009892a0
 // pdb: CombatGroup::CreateMovementAvoidNodeArray | CombatGroup.obj | retail, upstream name already matches, high
 // pdb params: apActor, arDestination, afExtraRadius, apExistingAvoidNodeArray, apIgnoreActor
 // pdb locals: destinationVector, pavoidNodeArray, itargetCount, center, fradiusSquared, i, ptarget, targetLoc, centerVector
-PathingAvoidNodeArray* FUN_009892a0_shell::CombatGroup_CreateMovementAvoidNodeArray(AvoidMember9892* apActor, const Pos9892* arDestination, float afExtraRadius,
-                                                        PathingAvoidNodeArray* apExistingAvoidNodeArray, AvoidMember9892* apIgnoreActor)
+PathingAvoidNodeArray* ActorCombatGroup::CombatGroup_CreateMovementAvoidNodeArray(
+    Actor* actor, const NiPoint3* destination, float extraRadius, PathingAvoidNodeArray* nodes, Actor* ignore)
 {
-    PathingAvoidNodeArray* pResult_2 = apExistingAvoidNodeArray;
-    Pos9892 kCenterTmp = apActor->GetPos()->FUN_00439e90(*arDestination).ProcessAndReturnValue_0053d280(DAT_010162c0);
-    Pos9892 kOffsetValue = arDestination->SubtractIntoVector(kCenterTmp);
-    float afValueAfterThirdFloat = kOffsetValue.FUN_004a7290() + afExtraRadius * afExtraRadius;
-    afValueAfterThirdFloat = Setting_Float_00403e20((float*)&originalRuntimeFloatSetting382) *
-                             Setting_Float_00403e20((float*)&originalRuntimeFloatSetting382) * afValueAfterThirdFloat;
-    unsigned int uiCountTmp = PathingSolution_GetVirtualNodeCount();
-    for (unsigned int i4 = 0; i4 < uiCountTmp; i4++)
+    const NiPoint3 center = (*static_cast<const Actor*>(actor)->GetPos() + *destination)
+                                .ProcessAndReturnValue_0053d280(2.0f);
+    const NiPoint3 offset = *destination - center;
+    float radiusSquared = static_cast<float>(offset.SqrLength() + static_cast<double>(extraRadius) * extraRadius);
+    const double scale = Setting_Float_00403e20((float*)&originalRuntimeFloatSetting382);
+    radiusSquared = static_cast<float>(scale * Setting_Float_00403e20((float*)&originalRuntimeFloatSetting382) * radiusSquared);
+    const unsigned int count = CombatGroup_GetTargetCount();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        AvoidMember9892* pMember = CombatGroup_GetTarget(i4);
-        if (pMember != apIgnoreActor)
+        const Actor* target = CombatGroup_GetTarget(i);
+        if (target == ignore)
+            continue;
+        const NiPoint3 position = *target->GetPos();
+        const NiPoint3 delta = center - position;
+        if (delta.SqrLength() < radiusSquared)
         {
-            Pos9892 kPos3 = *pMember->GetPos();
-            Pos9892 kDelta_ = kCenterTmp.SubtractIntoVector(kPos3);
-            if (kDelta_.FUN_004a7290() < afValueAfterThirdFloat)
-            {
-                if (!pResult_2)
-                    pResult_2 = new PathingAvoidNodeArray;
-                ((AvoidArray9892*)pResult_2)
-                    ->AppendNode(FUN_006915d0(kPos3), Setting_Float_00403e20((float*)&originalRuntimeFloatSetting383),
-                                 Setting_Float_00403e20((float*)&originalRuntimeFloatSetting384));
-            }
+            if (!nodes)
+                nodes = new PathingAvoidNodeArray;
+            nodes->Add(PathingAvoidNode(position, Setting_Float_00403e20((float*)&originalRuntimeFloatSetting383),
+                                       Setting_Float_00403e20((float*)&originalRuntimeFloatSetting384)));
         }
     }
-    return pResult_2;
+    return nodes;
 }
 
 namespace CombatRegion {
@@ -8989,16 +8824,6 @@ FUN_00985d10::FUN_00985d10(int a1)
       m_134(false), m_148(0), m_14c(0), m_150(0), m_154(-1), m_158(0)
 {}
 
-struct AvoidNode9894 : AvoidanceVectorData
-{
-    AvoidNode9894(const NiPoint3& arPos, float afR, float afHeight);
-};
-
-struct AvoidArray9894 : PathingAvoidNodeArray
-{
-    void AddNode(const AvoidanceVectorData& arNode);
-};
-
 struct FUN_00989490_shell
 {
     PathingAvoidNodeArray* __thiscall CombatGroup_CreateFlankingAvoidNodeArray(int apActor, int arDestination, int afExtraRadius, PathingAvoidNodeArray* apExistingAvoidNodeArray);
@@ -9022,8 +8847,7 @@ PathingAvoidNodeArray* __thiscall FUN_00989490_shell::CombatGroup_CreateFlanking
     PathingAvoidNodeArray* pArray = apExistingAvoidNodeArray;
     if (!pArray)
         pArray = new PathingAvoidNodeArray;
-    static_cast<AvoidArray9894*>(pArray)->AddNode(
-        AvoidNode9894(kTargetCenter, fR, Setting_Float_00403e20((float*)&originalRuntimeFloatSetting384) * 4.0));
+    pArray->Add(PathingAvoidNode(kTargetCenter, fR, Setting_Float_00403e20((float*)&originalRuntimeFloatSetting384) * 4.0f));
     return pArray;
 }
 

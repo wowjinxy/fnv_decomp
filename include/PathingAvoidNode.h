@@ -36,6 +36,8 @@ public:
         };
     };
 
+    // 00692710 default-initializes the two points without zeroing the record.
+    PathingAvoidNode() {}
     PathingAvoidNode(const NiPoint3&, float, float);
     float GetAvoidanceAtPoint(NiPoint3*);
     NavMeshTriangle* GetAvoidanceAtPoint(unsigned short);

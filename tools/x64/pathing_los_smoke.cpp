@@ -596,11 +596,69 @@ static void CheckGridVisibility()
     assert(mesh->GetRefCount() == 3 && map->GetRefCount() == 1);
 }
 
+#include "PathingAvoidNodeArray.h"
+#include "PathingAvoidNode.h"
+template <> PathingAvoidNode* BSSimpleArray<PathingAvoidNode>::_Allocate(unsigned int);
+template <> void BSSimpleArray<PathingAvoidNode>::InitializeItems(PathingAvoidNode*, unsigned int);
+#include "avoid_bodies.inl"
+#include "PathingAvoidNodes.inl"
+
+static void CheckAvoidNodes()
+{
+    NiPointer<PathingAvoidNodeArray> holder(new PathingAvoidNodeArray);
+    auto* array = holder.m_pObject;
+    assert(array->GetRefCount() == 1 && !array->pBuffer && !array->iSize && !array->SimpleArrayStorage);
+    assert(reinterpret_cast<char*>(static_cast<NiRefObject*>(array)) - reinterpret_cast<char*>(array) == 0x10);
+    holder = array;
+    assert(array->GetRefCount() == 1);
+    NiPoint3 point;
+    point.x = 1; point.y = -2; point.z = 3;
+    alignas(PathingAvoidNode) unsigned char storage[sizeof(PathingAvoidNode)];
+    std::memset(storage, 0x55, sizeof(storage));
+    auto* node = ::new (storage) PathingAvoidNode(point, 512, 25);
+    for (int i = 12; i < 24; ++i)
+        assert(storage[i] == 0x55);
+    assert(node->m_kLocation.y == -2 && node->fRadius == 512 && node->m_fPathingCostCur == 25 && !node->eType);
+    for (unsigned i = 0; i <= 2048; ++i)
+    {
+        node->m_kLocation.x = static_cast<float>(i);
+        assert(array->Add(static_cast<const PathingAvoidNode&>(*node)) == i);
+        if (i == 0 || i == 4 || i == 1024 || i == 2048)
+            assert(array->SimpleArrayStorage == (i == 0 ? 4 : i == 4 ? 8 : i == 1024 ? 2048 : 3072));
+    }
+    for (unsigned i = 0; i < array->iSize; ++i)
+    {
+        node->m_kLocation.x = static_cast<float>(i);
+        assert(std::memcmp(array->BSSimpleArray_PathingAvoidNode_1024_GetAt(i), node, sizeof(*node)) == 0);
+    }
+    array->SetSize(769, true);
+    assert(array->SimpleArrayStorage == 3072);
+    array->SetSize(768, true);
+    assert(array->SimpleArrayStorage == 768 && array->pBuffer[767].m_kLocation.x == 767);
+    array->SetSize(12, false);
+    array->SetSize(773, true);
+    assert(array->SimpleArrayStorage == 773 && array->pBuffer[11].m_kLocation.x == 11);
+    array->MoveItems(array->pBuffer + 1, array->pBuffer, 9);
+    assert(array->pBuffer[9].m_kLocation.x == 8);
+    array->MoveItems(array->pBuffer, array->pBuffer + 1, 9);
+    assert(array->pBuffer[0].m_kLocation.x == 0);
+    array->BSSimpleArray_PathingAvoidNode_1024_SetSize(0, false);
+    assert(!array->iSize && array->SimpleArrayStorage == 773);
+    array->Clear(true);
+    assert(!array->pBuffer && !array->SimpleArrayStorage);
+    array->SetSize(3, true);
+    assert(array->iSize == 3 && array->SimpleArrayStorage == 3);
+    holder = new PathingAvoidNodeArray;
+    assert(NiRefObject::ms_lObjectCount == 1 && holder->GetRefCount() == 1);
+}
+
 int main()
 {
     assert(FnvMemory::Initialize());
     for (int i = 0; i < 3; ++i)
     {
+        CheckAvoidNodes();
+        assert(NiRefObject::ms_lObjectCount == 0);
         CheckLoadedMeshes();
         CheckFindAndVisit();
         CheckScores();

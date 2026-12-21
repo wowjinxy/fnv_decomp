@@ -9,6 +9,7 @@ class CombatActor;
 class CombatStrategy;
 class CombatTarget;
 class NiPoint3;
+class PathingAvoidNodeArray;
 template <class T, unsigned int Growth> class BSSimpleArray;
 struct Inner097;
 struct Member;
@@ -45,6 +46,8 @@ public:
     float ComputeMemberBoundingSphere(NiPoint3& center);
     float ComputeTargetBoundingSphere(NiPoint3& center);
     Actor* CombatGroup_GetTarget(unsigned int index);
+    PathingAvoidNodeArray* CombatGroup_CreateMovementAvoidNodeArray(Actor*, const NiPoint3*, float,
+                                                                   PathingAvoidNodeArray*, Actor*);
     CombatTarget* CombatGroup_GetCombatTarget(unsigned int index);
     CombatTarget* CombatGroup_GetCombatTargetForNumericID(unsigned int formID);
     CombatTarget* CombatGroup_GetCombatTargetForActor(const Actor* actor);

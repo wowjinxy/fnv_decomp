@@ -123,6 +123,14 @@ def run(out=OUT):
                    'void PathingLOSGrid::LoadGame('),
     })
     (out / 'los_grid_save.inl').write_text(persistence, encoding='latin1')
+    # Use the same raw-storage initializer and point ctor as the Win32 game.
+    avoid = '\n'.join((
+        'template <>',
+        part('src/bscore/bssimplearray.h', 'void BSSimpleArray<PathingAvoidNode, 1024>::_InitialSetup(',
+             '// Candidate address 00a0cf60'),
+        part(MESH, '// @fnv 0x006915d0', 'extern int DAT_01031fac;'),
+    ))
+    (out / 'avoid_bodies.inl').write_text(avoid, encoding='latin1')
     native = ROOT / 'tools/x64'
     for option in ('/Od', '/O2'):
         image = out / f'pathing-los-{option[1:]}.exe'

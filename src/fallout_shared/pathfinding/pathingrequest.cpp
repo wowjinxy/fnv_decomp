@@ -1,5 +1,6 @@
 // fallout_shared/pathfinding/pathingrequest.cpp: PathingRequest, PathingAvoidNodeArray, PathingRequestDebugView (24 functions)
 
+#define FNV64_NIPOINTER_INLINE_BODIES
 #include "../../../include/PathingLocation.h"
 // The unit type header also includes an older local PathingLocation header.
 #define FNV_PATHINGLOCATION_H
@@ -83,12 +84,12 @@ void PathingRequest::LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
     unsigned int count = apLoadGameBuffer->ReadElementCount();
     if (count)
     {
-        reinterpret_cast<PathingAvoidPointerView*>(&spAvoidNodeArray)->Assign(reinterpret_cast<PathingAvoidNodeArray*>(new PathingAvoidNodeArrayStorage));
-        reinterpret_cast<PathingAvoidPointerView*>(&spAvoidNodeArray)->Get()->BSSimpleArray_PathingAvoidNode_1024_SetSize(count, true);
+        spAvoidNodeArray = new PathingAvoidNodeArray;
+        spAvoidNodeArray->BSSimpleArray_PathingAvoidNode_1024_SetSize(count, true);
         for (unsigned int i = 0; i < count; ++i)
         {
             PathingAvoidNode* node =
-                reinterpret_cast<PathingAvoidPointerView*>(&spAvoidNodeArray)->Get()->BSSimpleArray_PathingAvoidNode_1024_GetAt(i);
+                spAvoidNodeArray->BSSimpleArray_PathingAvoidNode_1024_GetAt(i);
             node->LoadPathingAvoidNode(apLoadGameBuffer);
         }
     }
@@ -192,30 +193,7 @@ PathingRequest::PathingRequest() : spAvoidNodeArray(0)
     fSmoothingRandomness = 0.0f;
 }
 
-// Calls Destruct on this, frees the object with operator delete when flags has bit 0 set, and returns this.
-// @fnv 0x006e3880
-// pdb: PathingAvoidNodeArray::`scalar deleting destructor' | PathingRequest.obj | debug, vtable slot, medium
-PathingAvoidNodeArrayStorage* PathingAvoidNodeArrayStorage::Destroy(unsigned int flags)
-{
-    reinterpret_cast<PathingAvoidNodeArrayDestructionView*>(this)->Destruct();
-    if (flags & 1)
-        PathingAvoidNodeArrayStorage::operator delete(this, 24);
-    return this;
-}
-// @fnv 0x006e3850
-// pdb: PathingAvoidNodeArray::PathingAvoidNodeArray | PathingRequest.obj | debug, call graph, medium
-PathingAvoidNodeArrayStorage::PathingAvoidNodeArrayStorage()
-{
-    FUN_006e3960();
-    *reinterpret_cast<void**>(data) = &DAT_0106d1e4;
-    *reinterpret_cast<void**>(data + 16) = &DAT_0106d1d8;
-}
-// @fnv 0x006e38b0
-// pdb: PathingAvoidNodeArray::~PathingAvoidNodeArray | PathingRequest.obj | debug, call graph, medium
-PathingAvoidNodeArrayStorage::~PathingAvoidNodeArrayStorage()
-{
-    FUN_006e39d0();
-}
+#include "../../../include/PathingAvoidNodes.inl"
 
 void __cdecl Deallocate(void*);
 
@@ -301,53 +279,6 @@ void FUN_006e2bb0_shell::SetInitialPathHeading(float afInitialPathHeading)
     *(bool*)((char*)this + 0xa0) = true;
 }
 
-struct FUN_006e3a80
-{
-    virtual void va();
-    char pad[12];
-    FUN_006e3a80();
-    ~FUN_006e3a80();
-};
-struct FUN_006e3960 : public FUN_006e3a80, public NiRefObject
-{
-    FUN_006e3960();
-    ~FUN_006e3960();
-};
-// @fnv 0x006e3960
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::_MoveItems | PathingRequest.obj | retail, object-file run extension, low
-// pdb note: debug build links it to BSSimpleArrayRefCounted<PathingAvoidNode,1024>::BSSimpleArrayRefCounted<PathingAvoidNode,1024>
-// pdb params: apDestAddr, apSrcAddr, aiCount
-// pdb locals: i
-FUN_006e3960::FUN_006e3960()
-{}
-
-struct FUN_006e3ab0
-{
-    virtual void va();
-    char pad[12];
-    ~FUN_006e3ab0();
-};
-struct FUN_00496910
-{
-    virtual void vb();
-    ~FUN_00496910();
-};
-struct GlobalObject_00869f00
-{
-    void Clear(bool);
-};
-struct FUN_006e39d0 : public FUN_006e3ab0, public FUN_00496910
-{
-    ~FUN_006e39d0();
-};
-// Destructor that calls Clear(true) on the object at this address.
-// @fnv 0x006e39d0
-// pdb: BSSimpleArrayRefCounted<PathingAvoidNode,1024>::~BSSimpleArrayRefCounted<PathingAvoidNode,1024> | PathingRequest.obj | debug, call graph, medium
-FUN_006e39d0::~FUN_006e39d0()
-{
-    ((GlobalObject_00869f00*)this)->Clear(true);
-}
-
 struct EBase
 {
     unsigned char ebasePad[8];
@@ -372,38 +303,6 @@ class FUN_006e2620 : public EBase
 // pdb: PathingRequest::~PathingRequest | PathingRequest.obj | retail, call graph, high
 FUN_006e2620::~FUN_006e2620()
 {}
-
-struct BSSimpleArray_PathingAvoidNode_1024
-{
-    PathingAvoidNode* AllocateBuffer(unsigned int aiSizeInItem);
-};
-
-// Allocates a buffer of aiSizeInItem elements of 0x24 bytes each and returns the pointer.
-// @fnv 0x006e3c10
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::_Allocate | PathingRequest.obj | debug, vtable slot, medium
-// pdb params: aiSizeInItem
-// pdb locals: pnewBuffer
-PathingAvoidNode* BSSimpleArray_PathingAvoidNode_1024::AllocateBuffer(unsigned int aiSizeInItem)
-{
-    PathingAvoidNode* pBuffer = static_cast<PathingAvoidNode*>(operator new(aiSizeInItem * 0x24));
-    return pBuffer;
-}
-
-extern "C" void* __cdecl Reallocate(void*, unsigned int);
-
-struct FUN_006e3c40_shell
-{
-    void* __thiscall Reallocate_Thunk_006e3c40(void* apBuffer, unsigned int aiNewSizeInItem);
-};
-
-// @fnv 0x006e3c40
-// src: GUESS 0x006e3c40 (confidence: medium)
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::_Reallocate | PathingRequest.obj | debug, vtable slot, medium
-// pdb params: apBuffer, aiNewSizeInItem
-void* __thiscall FUN_006e3c40_shell::Reallocate_Thunk_006e3c40(void* apBuffer, unsigned int aiNewSizeInItem)
-{
-    return Reallocate(apBuffer, aiNewSizeInItem * 0x24);
-}
 
 struct FUN_006dad70_shell : public PathingRequest
 {
@@ -430,12 +329,7 @@ void FUN_006e2b90::SetFlag(unsigned char value)
 
 
 
-// Exe 0x006e3230: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
-struct PathingrequestOffset08View
-{
-    unsigned int GetFlags();
-};
-
+static_assert(sizeof(void*) != 4 || offsetof(PathingRequest, spAvoidNodeArray) == 0x94, "Win32 request avoidance nodes");
 struct FUN_006dc890_Class
 {
     void PathingAvoidNode_SaveGame(BGSSaveFormBuffer*);
@@ -486,19 +380,14 @@ void FUN_006e3230_shell::PathingRequest_SaveGame(BGSSaveFormBuffer* apSaveGameBu
     apSaveGameBuffer->SaveData(reinterpret_cast<void*>(reinterpret_cast<char*>(this) + 0x9e), 1, 0);
     apSaveGameBuffer->SaveData(reinterpret_cast<void*>(reinterpret_cast<char*>(this) + 0xac), 1, 0);
 
-    i = reinterpret_cast<PathingAvoidPointerView*>(reinterpret_cast<char*>(this) + 0x94)->Get()
-            ? reinterpret_cast<PathingrequestOffset08View*>(
-                  reinterpret_cast<PathingAvoidPointerView*>(reinterpret_cast<char*>(this) + 0x94)->Get())
-                  ->GetFlags()
-            : 0;
+    PathingAvoidNodeArray* nodes = reinterpret_cast<PathingRequest*>(this)->spAvoidNodeArray.m_pObject;
+    i = nodes ? nodes->iSize : 0;
 
     apSaveGameBuffer->SaveVariableSizedValue(i);
 
     for (isaveGameCount = 0; isaveGameCount < i; ++isaveGameCount)
     {
-        avoidNode = reinterpret_cast<PathingAvoidPointerView*>(reinterpret_cast<char*>(this) + 0x94)
-                        ->Get()
-                        ->BSSimpleArray_PathingAvoidNode_1024_GetAt(isaveGameCount);
+        avoidNode = nodes->BSSimpleArray_PathingAvoidNode_1024_GetAt(isaveGameCount);
         reinterpret_cast<FUN_006dc890_Class*>(avoidNode)->PathingAvoidNode_SaveGame(apSaveGameBuffer);
     }
 }

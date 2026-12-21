@@ -71,19 +71,7 @@ void* S006949d0::GetFirst()
     return GetAt(0);
 }
 
-struct FUN_006a1490_class
-{
-    int m_iWordAt00;
-    int m_iWordAt04;
-    int EvaluateValue_006a1490(int index);
-};
-
-// @fnv 0x006a1490
-// src: GUESS 0x006a1490 (confidence: low)
-int FUN_006a1490_class::EvaluateValue_006a1490(int index)
-{
-    return index * 0x24 + m_iWordAt04;
-}
+// 006A1490: BSSimpleArray<PathingAvoidNode>::GetAt in PathingAvoidNodes.inl.
 
 extern int DAT_0106b3b0;
 struct GlobalObject_00869f00

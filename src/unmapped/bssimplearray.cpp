@@ -1496,72 +1496,7 @@ void BSSimpleArray<PathingGraphNode, 1024>::RemoveAt(unsigned int aiIndex, bool 
     this->iSize = this->iSize - 1;
 }
 
-struct S5460_FUN_006e3d30_Helper
-{
-    void* __thiscall BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(unsigned int aiNewSize, unsigned int aiCopyCount);
-};
-
-struct BSSimpleArray_PathingAvoidNode_1024
-{
-    virtual void* Dummy();
-    virtual void* Allocate(unsigned int newSize);
-
-    PathingAvoidNode* pBuffer;
-    unsigned int iSize;
-    unsigned int SimpleArrayStorage;
-
-    void InitializeItems(PathingAvoidNode* pItems, unsigned int ItemUpdateArray);
-    void BSSimpleArray_PathingAvoidNode_1024_SetSize(unsigned int aiNewSize, bool abFreeMemory);
-};
-
-// @fnv 0x006e3ad0
-// src: XBOX_RETAIL_PDB 0x006e3ad0
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::SetSize | PathingRequest.obj | retail, call graph (shared callers), high
-// pdb params: aiNewSize, abFreeMemory
-void BSSimpleArray_PathingAvoidNode_1024::BSSimpleArray_PathingAvoidNode_1024_SetSize(unsigned int aiNewSize, bool abFreeMemory)
-{
-    if (aiNewSize == 0)
-    {
-        ((BSSimpleArray<PathingAvoidNode, 1024>*)this)->Clear(abFreeMemory);
-        return;
-    }
-
-    if (aiNewSize > SimpleArrayStorage)
-    {
-        if (SimpleArrayStorage == 0)
-        {
-            pBuffer = (PathingAvoidNode*)Allocate(aiNewSize);
-            SimpleArrayStorage = aiNewSize;
-        }
-        else
-        {
-            ((S5460_FUN_006e3d30_Helper*)this)->BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(aiNewSize, iSize);
-            SimpleArrayStorage = aiNewSize;
-        }
-
-        InitializeItems(pBuffer + iSize, aiNewSize - iSize);
-        iSize = aiNewSize;
-    }
-    else
-    {
-        if (aiNewSize < iSize)
-        {
-            ((FUN_0072ba80_shell*)this)->FUN_0072ba80((char*)(pBuffer + aiNewSize), iSize - aiNewSize);
-            iSize = aiNewSize;
-
-            if (abFreeMemory && aiNewSize <= SimpleArrayStorage / 4)
-            {
-                ((S5460_FUN_006e3d30_Helper*)this)->BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(aiNewSize, aiNewSize);
-                SimpleArrayStorage = aiNewSize;
-            }
-        }
-        else
-        {
-            InitializeItems(pBuffer + iSize, aiNewSize - iSize);
-            iSize = aiNewSize;
-        }
-    }
-}
+// 006E3AD0: BSSimpleArray<PathingAvoidNode>::SetSize in PathingAvoidNodes.inl.
 
 class SandBoxChoiceListItem;
 
@@ -1998,37 +1933,7 @@ void __thiscall FUN_006cfe70_Class::BSSimpleArray_VirtualPathingNode_1024_Reallo
 void* __cdecl operator new(unsigned int size, void* place);
 void __cdecl operator delete(void* p, void* place);
 
-struct SpawnedObject9
-{
-    int m_00;
-    int m_04;
-    int m_08;
-    int m_0c;
-    int m_10;
-    int m_14;
-    int m_18;
-    int m_1c;
-    int m_20;
-
-    SpawnedObject9();
-};
-
-struct FUN_006e3c90_cls
-{
-    void ConstructSpawnedObjects(char* base, unsigned int count);
-};
-
-// Placement-constructs count SpawnedObject9 instances at 0x24-byte strides starting at base.
-// @fnv 0x006e3c90
-// pdb: BSSimpleArrayRefCounted<PathingAvoidNode,1024>::~BSSimpleArrayRefCounted<PathingAvoidNode,1024> | PathingRequest.obj | retail, object-file run extension, low
-// pdb note: debug build links it to BSSimpleArray<PathingAvoidNode,1024>::_ConstructItems
-void FUN_006e3c90_cls::ConstructSpawnedObjects(char* base, unsigned int count)
-{
-    for (unsigned int i = 0; i < count; i++)
-    {
-        new (base + i * 0x24) SpawnedObject9();
-    }
-}
+// 006E3C90: typed InitializeItems in PathingAvoidNodes.inl.
 
 struct FUN_006e9470_Helper
 {

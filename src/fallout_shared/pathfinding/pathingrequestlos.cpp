@@ -22,25 +22,8 @@ float WrapAngle(float afAngle)
     return afAngle;
 }
 
-struct C006e39d0
-{
-    void FUN_006e39d0();
-};
-void __cdecl _delete(void*, unsigned int);
-struct S006e3a50
-{
-    void* FUN_006e3a50(unsigned int);
-};
-// Calls FUN_006e39d0 on this, deletes this with size 24 when flags has bit 0 set, and returns this.
-// @fnv 0x006e3a50
-// pdb: BSSimpleArrayRefCounted<PathingAvoidNode,1024>::`scalar deleting destructor' | PathingRequest.obj | debug, vtable slot, medium
-void* S006e3a50::FUN_006e3a50(unsigned int flags)
-{
-    reinterpret_cast<C006e39d0*>(this)->FUN_006e39d0();
-    if (flags & 1)
-        _delete(this, 24);
-    return this;
-}
+// 006E3A50 is the deleting destructor of BSSimpleArrayRefCounted<PathingAvoidNode, 1024>.
+// It is emitted with the class in pathingrequest.cpp.
 
 // @fnv 0x006e5890
 // pdb: PathingRequestLOS::`scalar deleting destructor' | PathingRequestLOS.obj | retail, vtable slot, high

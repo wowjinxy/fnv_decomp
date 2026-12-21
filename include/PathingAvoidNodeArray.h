@@ -3,7 +3,17 @@
 #include "BSSimpleArrayRefCounted.h"
 
 class PathingAvoidNode;
-class PathingAvoidNode;
+
+// 006E39D0 clears the buffer before destroying the secondary NiRefObject.
+template <>
+class BSSimpleArrayRefCounted<PathingAvoidNode, 1024>
+    : public BSSimpleArray<PathingAvoidNode, 1024>, public NiRefObject
+{
+public:
+    BSSimpleArrayRefCounted();
+    ~BSSimpleArrayRefCounted() override;
+};
+
 class AvoidanceEntry;
 class AvoidanceVectorData;
 class TopicInfoRecord;
@@ -16,15 +26,7 @@ public:
     PathingAvoidNodeArray();
     ~PathingAvoidNodeArray();
 
-    // vftable 0x0106d1e4: the deleting destructor 0x006e3880 (slot 0, from BSSimpleArray's virtual destructor),
-    // then these three.
-    virtual PathingAvoidNode* AllocateBuffer(unsigned int);
-    virtual void FreeBuffer(void*);
-    virtual void* __thiscall Reallocate_Thunk_006e3c40(void*, unsigned int);
-
-
-    void FUN_006e3960();
-    void FUN_006e39d0();
+    // The four primary virtual slots are inherited from BSSimpleArray.
     PathingAvoidNode* BSSimpleArray_PathingAvoidNode_1024_GetAt(unsigned int);
     void BSSimpleArray_PathingAvoidNode_1024_SetSize(unsigned int, bool);
     unsigned int AppendNode(const AvoidanceEntry&);

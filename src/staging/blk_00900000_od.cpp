@@ -168,33 +168,7 @@ void FUN_009157c0::Method()
     ((QHeadPtr*)((char*)this + 0x14))->dtor();
 }
 
-struct FUN_00905a10_StandIn
-{
-    unsigned int GetNextIndex();
-};
-struct BSSimpleArray_PathingAvoidNode_1024
-{
-    void InitializeItems(PathingAvoidNode* pDest, unsigned int count);
-};
-struct FUN_00905450_StandIn
-{
-    int m_iArrayLength;
-    PathingAvoidNode* m_pData;
-    unsigned int GetNextIndex();
-    unsigned int AppendNode(PathingAvoidNode* pSrc);
-};
-// Appends a copy of the given node to the array and returns the index it was stored at.
-// @fnv 0x00905450
-// pdb: BSTCommonLLMessageQueue<ActorPathingMessage>::~BSTCommonLLMessageQueue<ActorPathingMessage> | HighProcess.obj | retail, object-file run extension, low
-// pdb note: debug build links it to BSSimpleArray<PathingAvoidNode,1024>::Add
-// pdb locals: dummyMessage
-unsigned int FUN_00905450_StandIn::AppendNode(PathingAvoidNode* apNode)
-{
-    unsigned int count = GetNextIndex();
-    ((BSSimpleArray_PathingAvoidNode_1024*)this)->InitializeItems(&m_pData[count], 1);
-    *(PathingAvoidNode*)&m_pData[count] = *apNode;
-    return count;
-}
+// 00905450: BSSimpleArray<PathingAvoidNode>::Add in PathingAvoidNodes.inl.
 
 int __cdecl BSAtomicCompareExchange(long volatile*, long, long);
 // Exe 0x00905510: unit-local Interface view; declarations and layout are preserved.
@@ -343,44 +317,7 @@ bool FUN_009063b0_Class::LockedCall(void* apArg1, void* apArg2, void* apArg3, bo
     return r;
 }
 
-struct S5460
-{
-    virtual void v0();
-    virtual void* v1(unsigned int);
-    virtual void* v2(unsigned int);
-    virtual void v3();
-    virtual void v4();
-    bool BSSimpleArray_NavMeshInfo_1024_ShouldGrow();
-    unsigned int BSSimpleArray_NavMeshInfo_1024_GetNewSizeForGrow();
-    void* BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(unsigned int aiNewSize, unsigned int aiCopyCount);
-    void* m_iWordAt04;
-    unsigned int m_8;
-    unsigned int m_iThirdValue;
-    unsigned int GetNextIndex();
-};
-// @fnv 0x00905a10
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::AddUninitialized | HighProcess.obj | debug, call graph, medium
-// pdb locals: inewSize
-unsigned int S5460::GetNextIndex()
-{
-    if (BSSimpleArray_NavMeshInfo_1024_ShouldGrow())
-    {
-        if (m_iThirdValue == 0)
-        {
-            unsigned int count = 4;
-            m_iWordAt04 = v1(count);
-            m_iThirdValue = count;
-        }
-        else
-        {
-            unsigned int idx = BSSimpleArray_NavMeshInfo_1024_GetNewSizeForGrow();
-            BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(idx, m_8);
-            m_iThirdValue = idx;
-        }
-    }
-    ++m_8;
-    return m_8 - 1;
-}
+// 00905A10: typed ReserveIndex in PathingAvoidNodes.inl.
 
 struct _Base_00441d20
 {

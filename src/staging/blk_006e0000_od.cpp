@@ -229,39 +229,7 @@ void __thiscall PathingRequest::SetActorLockData(PathingActorData* a1)
     ((Copy9*)((char*)this + 0x5c))->FUN_00502630(reinterpret_cast<const Copy9*>(a1));
 }
 
-struct PathingAvoidNode;
-struct FUN_006e3a80
-{
-    void __thiscall _InitialSetup(unsigned int, unsigned int);
-    const char* m_p;
-    FUN_006e3a80();
-};
-// @fnv 0x006e3a80
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::BSSimpleArray<PathingAvoidNode,1024> | PathingRequest.obj | debug, object-file gap fill, medium
-FUN_006e3a80::FUN_006e3a80()
-{
-    m_p = "`<n";
-    _InitialSetup(0, 0);
-}
-
-namespace fnv_006e3ab0 {
-struct GlobalObject_00869f00
-{
-    void __thiscall Clear(bool);
-};
-struct FUN_006e3ab0_Class
-{
-    void __thiscall BSSimpleArray_PathingAvoidNode_1024_dtor();
-};
-// @fnv 0x006e3ab0
-// src: XBOX_DEBUG_PDB 0x006e3ab0
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::~BSSimpleArray<PathingAvoidNode,1024> | PathingRequest.obj | debug, call graph (shared callers), high
-void __thiscall FUN_006e3ab0_Class::BSSimpleArray_PathingAvoidNode_1024_dtor()
-{
-    *reinterpret_cast<const char**>(this) = "`<n";
-    reinterpret_cast<GlobalObject_00869f00*>(this)->Clear(true);
-}
-}  // namespace fnv_006e3ab0
+// 006E3A80, 006E3AB0: BSSimpleArray<PathingAvoidNode> in PathingAvoidNodes.inl.
 
 // @fnv 0x006e5ee0
 // src: XBOX_PDB 0x006e5ee0
@@ -2692,32 +2660,7 @@ FUN_006ff920::FUN_006ff920(int a1, int a2)
         ((FUN_006ffb20_Class*)this)->SetSourceAndTarget(a1, a2);
 }
 
-void* __cdecl FUN_00ec7230(char* dst, const char* src, unsigned int size);
-
-struct FUN_006e3e70_Class
-{
-    void __thiscall ProcessEntries_006e3e70(char* a, char* b, unsigned int c);
-};
-
-// @fnv 0x006e3e70
-// src: GUESS 0x006e3e70 (confidence: low)
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::_InitialSetup | PathingRequest.obj | debug, object-file run extension, low
-// pdb params: aiReserveSize, aiInitialSize
-void __thiscall FUN_006e3e70_Class::ProcessEntries_006e3e70(char* pDst, char* pSrc, unsigned int c)
-{
-    if (c <= 0)
-        return;
-    if (pDst < pSrc)
-    {
-        for (unsigned int i = 0; i < c; ++i)
-            FUN_00ec7230(pDst + i * 0x24, pSrc + i * 0x24, 0x24);
-    }
-    else if (pDst > pSrc)
-    {
-        for (int i = c - 1; i >= 0; --i)
-            FUN_00ec7230(pDst + i * 0x24, pSrc + i * 0x24, 0x24);
-    }
-}
+// 006E3E70: typed MoveItems in PathingAvoidNodes.inl.
 
 struct SaveGameSizeState
 {
@@ -4179,47 +4122,7 @@ FUN_006e2210::FUN_006e2210() : m_04(), m_2c()
     m_38 = 0;
 }
 
-struct FUN_006e3d30_cls
-{
-    virtual void v0();
-    virtual int v1(int a);
-    virtual void v2();
-    virtual int v3(int a, int b);
-    int m_04;
-    int m_08;
-    int m_0c;
-    void BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(int aiNewSize, int aiCopyCount);
-    void ProcessEntries_006e3e70(int a, int b, int c);
-    void FUN_006a8500();
-};
-
-// @fnv 0x006e3d30
-// src: XBOX_PDB 0x006e3d30
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::_ReallocateBuffer | PathingRequest.obj | debug, call graph, high
-// pdb params: aiNewSize, aiCopyCount
-// pdb locals: pnewBuffer
-void FUN_006e3d30_cls::BSSimpleArray_PathingAvoidNode_1024_ReallocateBuffer(int aiNewSize, int aiCopyCount)
-{
-    if (m_04 != 0)
-    {
-        if (aiCopyCount == m_0c)
-        {
-            m_04 = v3(m_04, aiNewSize);
-        }
-        else
-        {
-            int t = v1(aiNewSize);
-            ProcessEntries_006e3e70(t, m_04, aiCopyCount);
-            FUN_006a8500();
-            m_04 = t;
-        }
-    }
-    else
-    {
-        m_04 = v1(aiNewSize);
-        m_0c = aiNewSize;
-    }
-}
+// 006E3D30: typed ReallocateStorage in PathingAvoidNodes.inl.
 
 struct TESObjectCELL_s
 {
@@ -10974,46 +10877,8 @@ FUN_006e0f90_cls::~FUN_006e0f90_cls()
     this->unk08();
 }
 
-struct FUN_006e3ab0
-{
-    ~FUN_006e3ab0();
-};
-struct FUN_006e3c60 : public FUN_006e3ab0
-{
-    virtual ~FUN_006e3c60();
-};
-// @fnv 0x006e3c60
-// pdb: BSSimpleArray<PathingAvoidNode,1024>::`scalar deleting destructor' | PathingRequest.obj | retail, vtable slot, high
-FUN_006e3c60::~FUN_006e3c60()
-{}
-
-// FUN_006e3f10 (0x006e3f10, 8 bytes): `sub ecx,0x10 ; jmp FUN_006e3a50`
-// This is a compiler-generated adjustor thunk: the second base of a multiply
-// inherited class sits 0x10 bytes into the object, so the slot inherited from
-// that base has to move `this` back to the start of the derived object before
-// jumping to the implementation of the overridden virtual.
-struct PrimaryBase
-{
-    virtual void FUN_006e3f10();
-    int unk04;
-    int unk08;
-    int unk0C;
-};
-
-struct SecondaryBase
-{
-    virtual void FUN_006e3f10();
-};
-
-struct Derived : PrimaryBase, SecondaryBase
-{
-    Derived();
-// @fnv 0x006e3f10
-    virtual void FUN_006e3f10();
-};
-
-Derived::Derived()
-{}
+// 006E3C60 and 006E3F10 are compiler-generated destruction entries for the
+// avoidance array and its ref-counted base. See PathingAvoidNodes.inl.
 
 void __cdecl operator delete(void*, void*);
 

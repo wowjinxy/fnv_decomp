@@ -31,6 +31,11 @@ def combat_target_bodies(out):
                 'inline NiPoint3 NiPoint3::operator-(const NiPoint3&'),
         # tile_lookup_smoke already compiles nipoint3.cpp via archive_nif_test_stream.inl.
         section('src/fallout_shared/tesland.cpp', 'NiPoint3 NiPoint3::ProcessAndReturnValue_0053d280('),
+        'template <>\n' + section('src/bscore/bssimplearray.h',
+                                  'void BSSimpleArray<PathingAvoidNode, 1024>::_InitialSetup('),
+        section('src/fallout_shared/pathfinding/navmesh.cpp',
+                'PathingAvoidNode::PathingAvoidNode(const NiPoint3& position,', end='{}'),
+        section(group, 'PathingAvoidNodeArray* ActorCombatGroup::CombatGroup_CreateMovementAvoidNodeArray('),
         section('tools/x64/fnv_combat_game.inl', 'unsigned ActorCombatGroup::GetCount('),
         section('tools/x64/fnv_combat_game.inl', 'Actor* ActorCombatGroup::GetIntAt('),
         section(group, 'static void InitializeCombatBounds(', 'void ActorCombatGroup::ComputeTargetBoundingBox('),
