@@ -92,7 +92,6 @@ class NiNode : public NiAVObject
     NiAVObject* FUN_0043b4a0(unsigned int i);
 
     void BSShaderPPLightingProperty_SetLODTexParams(float x, float y, float z);
-    bool PathingSolution_IsValid();
     void SetRotate_0043fa80(const FloatMatrix3& rotation);
     using NiAVObject::SetRotate_0043fa80;
     void NiNode_RemoveAllChildren();

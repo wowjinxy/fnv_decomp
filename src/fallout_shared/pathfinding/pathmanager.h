@@ -7,7 +7,8 @@
 
 // @fnv 0x00800190
 // pdb: ActorPathingMessage::~ActorPathingMessage | PathManager.obj | debug, call graph, medium
-QueuedMessage::~QueuedMessage()
-{}
+ActorPathingMessage::~ActorPathingMessage()
+{
+}
 
 #endif  // FNV_PATHMANAGER_H

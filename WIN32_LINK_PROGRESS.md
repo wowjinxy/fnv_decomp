@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E392
+## Win32 checkpoint: E393
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,994 | **11,185** |
-| Full-game duplicate names | 617 | 582 | **35** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,977 | **11,202** |
+| Full-game duplicate names | 617 | 581 | **36** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,126 | **368** |
-| Separate modular check, with the expanded provider set (rechecked E392) | 8,057 | 4,049 | **4,008** |
+| Separate modular check, with the expanded provider set (rechecked E393) | 8,057 | 4,049 | **4,008** |
 
-Compared with E391 (edecb4e6), the strict link removed 36 unresolved names (48 mentions), added none, and left duplicate and startup sets unchanged. The modular count is a separate check.
+Compared with E392 (2efcde79), the strict link removed 17 unresolved names (17 mentions) and one duplicate, with no additions or change to the startup set. Some calls now share existing unresolved names; these are not 17 new functions. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 2,660 unresolved names, 15 duplicates and 55 startup names. Against the later integrated int280 build, the net reductions are 2,643, 12 and 82 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 2,677 unresolved names, 16 duplicates and 55 startup names. Against the later integrated int280 build, the net reductions are 2,660, 13 and 82 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E393: int393v: all 82 Gamebryo providers linked independently. Unchanged Bethesda + Gamebryo (4,255) and supported (4,049) sets with zero duplicates. Reused unaffected int386bs, int362ni and support libraries (93 stable hashes).
 
 E392: int392v: all 82 Gamebryo providers linked independently. Unchanged Bethesda + Gamebryo (4,255) and supported (4,049) sets with zero duplicates. Reused unaffected int386bs, int362ni and support libraries (93 stable hashes).
 
@@ -457,6 +459,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E393: ActorMover +20h now owns a PathingSolution; the worker and mover share the eight-byte path reply, typed constructors, assignment, destruction and queue slot +10h. All 12 compiled validity calls reach the PC 009DC530 behavior. Kept 008B6800 as an unsigned count, not validity. The solution uses the real NiRefObject reference operations. Removed the wrong NiNode destructor specialization. Compared reply calls at 006E9BD0/006E9C00/006E9C60/00800190 (relocations and compiler NOPs only). Both Win32 optimization modes passed reference handoffs, 2,048 completion combinations, movement/targeting and three LOS cycles with zero live objects. No in-game movement claim.
 - E392: Restored Actor::IsPathingComplete (008B3BB0): 28 unresolved names across 131 PC calls in 64 routines, plus 14 repeated calls in two alternate builds. The getter matches the 25 PC bytes after relocation. Verified caller bodies and address counts before/after, including the distinct package checks at 008A6290. Seven cleanup calls now reach ActorMover::ClearCurrentData (009DAF80); sit/sleep and get-up read the same player. The compiled reset preserves state 6, handler deletion, the waiting-only 1Ch queue allocation, virtual slot +10h and the PC 00483710 return-only hook. Assertions survived generation. Win32 melee and LOS regressions passed at /Od and /O2. Compiled dispatch and cleanup checks do not prove in-game movement.
 - E391: Unified path failure at 009DE490 and movement cleanup/result calls. PathingRequest marks the destination at +34h unused via PathingLocation::SetUnused; QUnused checks bit 1 of the byte at +26h. All three layout assertions survived generation. The mapped caller/target counts for 60 calls across 34 routines were unchanged in the COFF objects and match the PC calls. Win32 /Od and /O2 melee tests passed all 256 flag bytes, failed-destination access and repeated writes, and both line-of-sight tests completed three cycles with zero live objects.
 - E390: Matched both 15-slot movement tables to the PC, including a full-width forced mode at slot 3, the empty base / active player turn timer at 6 and unmasked preference at 7. Player save/load/init/revert call the respective qualified base methods. Player cleanup uses the compiler table and one base destructor with conditional release. Verified table relocations, retained direct +94h field calls and the compiled +0Ch actor/sneak/swim writes. Win32 /Od and /O2 tests passed the timer (including crossing zero and seated), flag and preference cases. Actual mover construction still uses separate placeholder classes.
@@ -1537,6 +1540,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int390a/strict-x86 (30 rebuilt) | 115,053 | 582 | 1,126 | Strict -7/+0 names, -0/+0 duplicates and -0/+0 startup. LNK1120 remains. |
 | int391a/strict-x86 (16 rebuilt) | 115,030 | 582 | 1,126 | Strict -23/+0 names, -0/+0 duplicates and -0/+0 startup. LNK1120 remains. |
 | int392b/strict-x86 (25 rebuilt) | 114,994 | 582 | 1,126 | Strict -36/+0 names, -0/+0 duplicates and -0/+0 startup. LNK1120 remains. |
+| int393b/strict-x86 (38 rebuilt) | 114,977 | 581 | 1,126 | Strict -17/+0 names, -1/+0 duplicates and -0/+0 startup. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1657,7 +1661,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Connect the 12 path validity checks at 009DC530 to PathingSolution rather than NiNode or ActorMover. Verify the +20h smart pointer lifecycle and the separate unsigned node count getter at 008B6800 before changing ownership. Then cover waiting, state and valid/invalid solution branches in the movement test.
+- Next: Separate combat targets from virtual path counts at 005A4320; restore the detailed 008B6800 count and verify both array layouts. The virtual and detailed element accessors use different strides.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

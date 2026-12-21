@@ -5778,16 +5778,13 @@ struct EmptyBase332
     ~EmptyBase332()
     {}
 };
-int FUN_004019a0(long*);
-unsigned int NiAtomicIncrement_0040b460(void*);
 inline void PathingSolution::DecRefCount()
 {
-    if (!FUN_004019a0((long*)&m_uiRefCount))
-        DeleteThis();
+    NiRefObject::DecRefCount();
 }
 inline void PathingSolution::IncRefCount()
 {
-    NiAtomicIncrement_0040b460(&m_uiRefCount);
+    NiRefObject::IncRefCount();
 }
 struct PathReference332
 {

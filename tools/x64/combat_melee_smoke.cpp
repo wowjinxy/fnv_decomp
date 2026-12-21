@@ -3,7 +3,10 @@
 #include <cassert>
 #include <cstddef>
 #include <cstring>
+#define FNV64_NIPOINTER_INLINE_BODIES
 #include "Actor.h"
+#include "PathingSolution.h"
+#include "ActorPathingMessage.h"
 #include "PlayerMover.h"
 #include "PathingRequest.h"
 #include "CombatController.h"
@@ -97,8 +100,67 @@ static void testDestinations()
     }
 }
 
+static void testPathReplies()
+{
+    // These observed inputs retain one reference each throughout the handoff.
+    alignas(PathingSolution) unsigned char a[sizeof(PathingSolution)]{}, b[sizeof(PathingSolution)]{};
+    auto* first = reinterpret_cast<PathingSolution*>(a);
+    auto* second = reinterpret_cast<PathingSolution*>(b);
+    first->m_uiRefCount = second->m_uiRefCount = 1;
+    alignas(ActorMover) unsigned char storage[sizeof(ActorMover)]{};
+    auto* mover = reinterpret_cast<ActorMover*>(storage);
+    Body owner{};
+    owner.actor()->pActorMover = mover;
+    assert(owner.actor()->IsPathingComplete() && !mover->HasPathingSolution());
+    {
+        ActorPathingMessage reply;
+        assert(reply.msgType == -1 && !reply.spSolution);
+        ActorPathingMessage ok(PATHING_MESSAGE_TYPE_PMT_OK, NiPointer<PathingSolution>(first));
+        assert(ok.msgType == 0 && first->GetRefCount() == 2);
+        reply = ok;
+        reply = ok;
+        assert(reply.spSolution.operator->() == first && first->GetRefCount() == 3);
+        mover->spCurrentPath = reply.spSolution;
+        assert(first->GetRefCount() == 4);
+        ActorPathingMessage error(PATHING_MESSAGE_TYPE_PMT_ERROR, NiPointer<PathingSolution>(second));
+        reply = error;
+        assert(reply.msgType == 1 && reply.spSolution.operator->() == second);
+        assert(first->GetRefCount() == 3 && second->GetRefCount() == 3);
+        mover->spCurrentPath = reply.spSolution;
+        assert(first->GetRefCount() == 2 && second->GetRefCount() == 4);
+    }
+    assert(first->GetRefCount() == 1 && second->GetRefCount() == 2);
+
+    for (unsigned mask = 0; mask != 32; ++mask)
+    {
+        second->member1.iSize = mask & 1;
+        second->member1.firstValue = (mask & 2) ? -1 : 0;
+        second->member1.secondValue = (mask & 4) ? -1 : 1;
+        second->member2.iSize = (mask & 8) ? 2 : 0;
+        second->bIncompletePath = (mask & 16) != 0;
+        const bool valid = (mask & 1) && (mask & 14);
+        assert(second->PathingSolution_IsValid() == valid);
+        assert(mover->HasPathingSolution() == second->bIncompletePath);
+        for (int state = 0; state <= 7; ++state)
+        {
+            mover->eState = state;
+            for (unsigned flags = 0; flags != 4; ++flags)
+            {
+                mover->bWaitingForPath = (flags & 1) != 0;
+                mover->bPathingFailed = (flags & 2) != 0;
+                const bool complete = !(flags & 1) && (state == 6 || state == 7 || (state != 4 && !valid));
+                assert(owner.actor()->IsPathingComplete() == complete);
+            }
+        }
+    }
+    assert(second->GetRefCount() == 2);
+    mover->spCurrentPath = static_cast<PathingSolution*>(nullptr);
+    assert(second->GetRefCount() == 1);
+}
+
 int main()
 {
+    testPathReplies();
     testDestinations();
     // Position and heading callbacks occupy the slots the PC calls.
     void* slots[0x2ac / 4 + 1]{};

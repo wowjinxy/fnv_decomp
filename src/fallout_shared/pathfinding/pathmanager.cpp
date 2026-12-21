@@ -21,6 +21,20 @@
 #include "../../../include/BSTaskletData.h"
 #include "../../../include/NiAVObject.h"
 
+// @fnv 0x006e9bd0
+ActorPathingMessage::ActorPathingMessage()
+    : msgType(PATHING_MESSAGE_TYPE_PMT_UNDEF), spSolution(static_cast<PathingSolution*>(nullptr))
+{
+    static_assert(sizeof(void*) != 4 || (sizeof(ActorPathingMessage) == 8 && offsetof(ActorPathingMessage, spSolution) == 4),
+                  "Win32 actor path reply layout");
+}
+
+// @fnv 0x006e9c00
+ActorPathingMessage::ActorPathingMessage(PATHING_MESSAGE_TYPE type, const NiPointer<PathingSolution>& solution)
+    : msgType(type), spSolution(solution)
+{
+}
+
 // Copies the two fields of source into this object and returns a reference to this object.
 // @fnv 0x006e9c60
 // pdb: ActorPathingMessage::operator= | PathManager.obj | debug, call graph, medium
@@ -177,50 +191,6 @@ S00559a40* S00559a40::NiPointer_PathingSolution_NiPointer_PathingSolution(S00559
     p = apOther->p;
     if (p)
         p->NiRefObject_IncRefCount();
-    return this;
-}
-
-struct G006e9bd0
-{
-    int v;
-    void FUN_ctor(int);
-};
-struct S006e9bd0
-{
-    int a;
-    G006e9bd0 g;
-    S006e9bd0* ActorPathingMessage_ctor();
-};
-// Sets a to -1, constructs g with 0, and returns this.
-// @fnv 0x006e9bd0
-// src: XBOX_DEBUG_PDB 0x006e9bd0 (was COMMUNITY)
-// pdb: ActorPathingMessage::ActorPathingMessage | PathManager.obj | debug, call graph (shared callers), high
-S006e9bd0* S006e9bd0::ActorPathingMessage_ctor()
-{
-    a = -1;
-    g.FUN_ctor(0);
-    return this;
-}
-
-struct N006e9c00
-{
-    int v;
-    void FUN_nip(const N006e9c00&);
-};
-struct S006e9c00
-{
-    int type;
-    N006e9c00 sp;
-    S006e9c00* ActorPathingMessage_ActorPathingMessage(int t, N006e9c00* s);
-};
-// @fnv 0x006e9c00
-// src: COMMUNITY 0x006e9c00
-// pdb: ActorPathingMessage::ActorPathingMessage | PathManager.obj | debug, object-file gap fill, medium
-// pdb params: aType, aspSolution
-S006e9c00* S006e9c00::ActorPathingMessage_ActorPathingMessage(int aiType, N006e9c00* apSource)
-{
-    type = aiType;
-    sp.FUN_nip(*apSource);
     return this;
 }
 

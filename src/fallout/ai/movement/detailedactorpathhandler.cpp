@@ -2596,12 +2596,6 @@ class TESObjectCELL;
 namespace fnv_009e3110 {
 struct TeleportableReference;
 
-struct Flt
-{
-    operator unsigned int() const;
-};
-
-
 struct TeleportableReference
 {
     TESObjectREFR* m_pLinkedDoorReference;
@@ -2633,11 +2627,10 @@ bool FUN_009e3110_t::IsPathReachableToPlayer() const
     TESWorldSpace* pplayerWorld;
     TESObjectCELL* pplayerCell;
 
-    if (!(unsigned int)*(const Flt*)&pCurrentPathingSolution ||
-        !((PathingSolution*)(unsigned int)*(const Flt*)&pCurrentPathingSolution)->PathingSolution_IsValid())
+    if (!pCurrentPathingSolution || !pCurrentPathingSolution->PathingSolution_IsValid())
         return false;
 
-    inumNodes = ((PathingSolution*)(unsigned int)*(const Flt*)&pCurrentPathingSolution)->GetObjectFlags();
+    inumNodes = pCurrentPathingSolution->GetNodeCount();
     iscanNodes = iCurrentNodeIndex + 1;
     bcompareCells = true;
     pplayerCell = (TESObjectCELL*)g_thePlayer->GetParentCell();
@@ -2660,7 +2653,7 @@ bool FUN_009e3110_t::IsPathReachableToPlayer() const
         const PathingGraphNode* pnode;
         const PathingLocation* ploc;
 
-        pnode = (const PathingGraphNode*)((PathingSolution*)(unsigned int)*(const Flt*)&pCurrentPathingSolution)->GetNode_006e7970(iscanNodes);
+        pnode = pCurrentPathingSolution->GetNode_006e7970(iscanNodes);
         if (!pnode)
             continue;
         ploc = &pnode->FUN_00717e50();
@@ -3527,9 +3520,8 @@ extern double DAT_01011588;
 // pdb locals: actorCurrent, bfixupTether, fwaitDist, fdiff, fnewLen, fupdateLen, newPathOrigin, bSetInitialTangent, finitialAngle, tetherTangent, plist, pavoidActor
 void FUN_009e6ba0_shell::UpdatePathingOrigin(PathingRequest* apRequest)
 {
-    if (!(PathingSolution*)(NiPointerOps<PathingSolution>&)((DetailedActorPathHandler*)this)->pCurrentPathingSolution ||
-        !((PathingSolution*)(NiPointerOps<PathingSolution>&)((DetailedActorPathHandler*)this)->pCurrentPathingSolution)
-             ->IsValid() ||
+    const auto& current = ((DetailedActorPathHandler*)this)->pCurrentPathingSolution;
+    if (!current || !current->GetNodeCount() ||
         g_thePlayer->IsSleepingOrResting())
     {
         ((DetailedActorPathHandler*)this)->eState = 0;

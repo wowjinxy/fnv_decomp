@@ -41,7 +41,6 @@ def port_paths(source, path):
     if path == 'src/fallout_shared/tesscript.cpp':
         return replace_region(source, '// @fnv 0x006ebc50', '// @fnv 0x005ab7d0')
     if path == PATH + 'pathmanager_decls.h':
-        source = source.replace('NiPointer<WaitableObject> spSolution;', 'NiPointer<PathingSolution> spSolution;')
         source = replace_region(source, 'class PerformanceMeasurement;', 'class INISettingCollection;',
                                 '#include "fnv_native_paths.h"\n#include "MEM_CONTEXT.h"\n')
         return source[:source.index('struct DummyTimer')]

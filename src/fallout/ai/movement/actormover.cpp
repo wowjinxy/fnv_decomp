@@ -10,6 +10,7 @@
 #include "../../../../include/BGSSaveFormBuffer.h"
 #include "../../../../include/BSFadeNode.h"
 #include "../../../../include/ActorPathingMessageQueue.h"
+#include "../../../../include/ActorPathingMessage.h"
 #include "../../../../include/BGSSaveLoadGame.h"
 #include "../../../../include/GameSettingCollection.h"
 #include "../../../../include/BSAnimGroupSequence.h"
@@ -55,9 +56,6 @@ public:
 
 // NiPointer<void> is only used as an opaque reference; its primary template forms void&.
 template <> class NiPointer<void>;
-
-// The shared declaration lacks the boolean flag getter at 0x006b05d0.
-bool __fastcall GetPathingSolutionFlag40(PathingSolution* solution);
 
 #include "../../../../include/TESObjectCELL.h"
 #include "../../../../include/BaseProcess.h"
@@ -234,7 +232,7 @@ void ActorMover::ClearCurrentData()
     static_assert(sizeof(void*) != 4 || sizeof(ActorPathingMessageQueue) == 0x1c, "PC pathing queue");
     eState = 6;
     spCurrentRequest = static_cast<PathingRequest*>(nullptr);
-    spCurrentPath = static_cast<NiNode*>(nullptr);
+    spCurrentPath = static_cast<PathingSolution*>(nullptr);
     if (m_pPathHandler)
     {
         delete m_pPathHandler;
@@ -264,22 +262,23 @@ bool ActorMover::SetGoal(const PathingRequest* apRequest)
     return BackGroundBuildPath(apRequest);
 }
 
-struct ArrHelper
-{
-    bool NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty() const;
-};
-
 // @fnv 0x009dc530
 // src: COMMUNITY 0x009dc530
 // pdb: PathingSolution::IsValid | ActorMover.obj | debug, upstream name already matches, high
-bool ActorMover::PathingSolution_IsValid()
+bool PathingSolution::PathingSolution_IsValid()
 {
-    if (((ArrHelper*)((char*)this + 8))->NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty())
+    static_assert(sizeof(void*) != 4 || (sizeof(PathingSolution) == 0x44 &&
+                  offsetof(PathingSolution, member1) + offsetof(PathingSolutionMember1, iSize) == 0x10 &&
+                  offsetof(PathingSolution, member1) + offsetof(PathingSolutionMember1, firstValue) == 0x18 &&
+                  offsetof(PathingSolution, member1) + offsetof(PathingSolutionMember1, secondValue) == 0x1c &&
+                  offsetof(PathingSolution, member2) + offsetof(PathingSolutionMember2, iSize) == 0x28 &&
+                  offsetof(PathingSolution, bIncompletePath) == 0x40), "Win32 path solution layout");
+    if (!member1.iSize)
         return false;
-    if (*(int*)((char*)this + 0x18) != -1 && *(int*)((char*)this + 0x1c) != -1 &&
-        ((ArrHelper*)((char*)this + 0x20))->NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty())
+    if (member1.firstValue != -1 && member1.secondValue != -1 && !member2.iSize)
         return false;
-    if (GetPathingSolutionFlag40((PathingSolution*)this))
+    // The PC routine accepts both incomplete and complete paths after these tests.
+    if (IsIncomplete())
         return true;
     return true;
 }
@@ -319,10 +318,7 @@ bool __fastcall ActorMover_IsActorInLoadedArea(ActorMover* pMover)
 
 // @fnv 0x009dcd40
 // src: XBOX_PDB 0x009dcd40
-// pdb: ActorMover::SetGoalAndAngle | ActorMover.obj | retail, object-file run extension, low
-// pdb note: debug build links it to ActorMover::IsPathingComplete
-// pdb params: aGoalLocation, apCell, apWorldSpace, afAngleToFace, afTargetRadius, apAvoidNodes
-// pdb locals: request
+// pdb: ActorMover::IsPathingComplete | ActorMover.obj | debug
 bool ActorMover::IsPathingComplete()
 {
     if (bWaitingForPath)
@@ -333,9 +329,7 @@ bool ActorMover::IsPathingComplete()
     {
         return true;
     }
-    else if (((NiNode*)spCurrentPath &&
-              ((NiNode*)(NiNode*)spCurrentPath)->PathingSolution_IsValid()) ||
-             eState == 4)
+    else if ((spCurrentPath && spCurrentPath->PathingSolution_IsValid()) || eState == 4)
     {
         return false;
     }
@@ -523,20 +517,11 @@ void* ActorMover::RequestRotateActor(NiPoint3 aTargetPoint, bool abForceTurn)
     }
 }
 
-namespace fnv_009de420 {
-
-// Returns true if the Flt at offset 0x20 is non-zero and its PathingSolution FUN_006b05d0 check succeeds; otherwise false.
-} // namespace fnv_009de420
-
 // @fnv 0x009de420
 // pdb: ActorMover::IsPathIncomplete | ActorMover.obj | debug, object-file gap fill, medium
 bool ActorMover::HasPathingSolution()
 {
-    using namespace fnv_009de420;
-    if ((NiNode*)spCurrentPath &&
-        GetPathingSolutionFlag40((PathingSolution*)(unsigned int)(NiNode*)spCurrentPath))
-        return true;
-    return false;
+    return spCurrentPath && spCurrentPath->IsIncomplete();
 }
 
 // @fnv 0x009daef0
@@ -561,7 +546,7 @@ void ActorMover::ClearDataForNewPathingRequest(bool abClearWaitingFlag)
         if (abClearWaitingFlag)
             bWaitingForPath = false;
     }
-    spCurrentPath = (NiNode*)0;
+    spCurrentPath = static_cast<PathingSolution*>(nullptr);
     SetPathingFailed(false);
     FUN_00483710();
 }
@@ -789,7 +774,7 @@ void ActorMover::Revert(BGSLoadFormBuffer* apLoadGameBuffer)
         spMessageQueue = new ActorPathingMessageQueue;
     eState = 0;
     spCurrentRequest = (PathingRequest*)0;
-    spCurrentPath = (NiNode*)0;
+    spCurrentPath = static_cast<PathingSolution*>(nullptr);
     delete m_pPathHandler;
     m_pPathHandler = 0;
     uiPreferredMoveMode = 0x101;
@@ -814,14 +799,6 @@ void ActorMover::Revert(BGSLoadFormBuffer* apLoadGameBuffer)
     iFirstFailureTimeStamp = 0;
 }
 
-// @fnv 0x0045cec0
-template <> NiPointer<NiNode>::~NiPointer()
-{
-    if (m_pObject != 0)
-    {
-        m_pObject->DecRefCount();
-    }
-}
 
 struct FUN_009dfd50Class
 {
@@ -879,7 +856,7 @@ int ActorMover::GetCurrentNodeIndex()
 // pdb params: afDeltaT
 bool ActorMover::IsWaitingForAvoidance()
 {
-    if (m_pPathHandler && (NiNode*)spCurrentPath && ((NiNode*)(NiNode*)spCurrentPath)->PathingSolution_IsValid())
+    if (m_pPathHandler && spCurrentPath && spCurrentPath->PathingSolution_IsValid())
         return m_pPathHandler->vfn_3c();
     return true;
 }
@@ -895,7 +872,7 @@ namespace fnv_009dcb90 {
 bool ActorMover::IsMovementBlocked()
 {
     using namespace fnv_009dcb90;
-    if (m_pPathHandler && (NiNode*)spCurrentPath && ((NiNode*)(NiNode*)spCurrentPath)->PathingSolution_IsValid())
+    if (m_pPathHandler && spCurrentPath && spCurrentPath->PathingSolution_IsValid())
         return m_pPathHandler->vfn_40();
     return 0;
 }
@@ -943,7 +920,7 @@ float ActorMover::GetDistanceRemaining()
 // pdb params: apRequest
 bool ActorMover::ComputePathPassesThroughPlayersArea()
 {
-    if (!(NiNode*)spCurrentPath || !((NiNode*)(NiNode*)spCurrentPath)->PathingSolution_IsValid())
+    if (!spCurrentPath || !spCurrentPath->PathingSolution_IsValid())
         return false;
     return m_pPathHandler->vfn_44();
 }
@@ -966,7 +943,7 @@ namespace fnv_009de110 {
 bool ActorMover::GetNodeLocation(int aiIndex, int arLocation)
 {
     using namespace fnv_009de110;
-    if ((NiNode*)spCurrentPath && m_pPathHandler)
+    if (spCurrentPath && m_pPathHandler)
         return m_pPathHandler->vfn_24((unsigned int)aiIndex, *(NiPoint3*)arLocation);
     return false;
 }
@@ -985,7 +962,7 @@ void ActorMover::SetFormID(TESForm* pForm)
 // pdb: ActorMover::IsPathValid | ActorMover.obj | debug, upstream name already matches, high
 bool ActorMover::IsPathValid()
 {
-    if ((NiNode*)spCurrentPath && ((NiNode*)(NiNode*)spCurrentPath)->PathingSolution_IsValid())
+    if (spCurrentPath && spCurrentPath->PathingSolution_IsValid())
         return true;
     return false;
 }
@@ -1187,7 +1164,7 @@ void ActorMover::UpdateTeleportPathState()
     {
         if (!spCurrentPath)
             return;
-        if (iPreviousNode == iNextNode && iPreviousNode < ((PathingSolution*)(NiNode*)spCurrentPath)->GetVirtualNodeCount() - 1)
+        if (iPreviousNode == iNextNode && iPreviousNode < spCurrentPath->GetVirtualNodeCount() - 1)
             return;
         bActorChangedProcessLevel = false;
     }
@@ -1325,14 +1302,6 @@ int Pathing_UpdateSolutionMoveToLow(PathingRequest* apRequest, PathingSolution* 
 }
 
 struct TESForm;
-struct Sol11
-{
-    bool PathingSolution_IsValid();
-    int FUN_00441110();
-    unsigned int PathingSolution_GetVirtualNodeCount();
-    void* GetVirtualNode_006e78b0(unsigned int);
-};
-struct QueueVt11;
 struct Req11
 {
     bool GetByteAtOffset9B();
@@ -1346,13 +1315,6 @@ struct Loc11
     int m_00;
     Loc11& operator=(const Loc11&);
     void FUN_006ddbe0();
-};
-struct Msg11
-{
-    int m_type;
-    NiPointer<Sol11> m_sol;
-    Msg11();
-    ~Msg11();
 };
 struct ProcVt11
 {
@@ -1806,14 +1768,6 @@ struct ProcVt11
     virtual bool v6fc();
 };
 
-struct QueueVt11
-{
-    virtual void v000();
-    virtual void v004();
-    virtual void v008();
-    virtual void v00c();
-    virtual bool v10(void*);
-};
 struct Proc11 : public ProcVt11
 {
     int FUN_0045cd60();
@@ -1865,7 +1819,7 @@ void ActorMover::Update(float fdeltaT)
         {
             if (!bWaitingForPath)
             {
-                if ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath) && ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->PathingSolution_IsValid())
+                if (spCurrentPath && spCurrentPath->PathingSolution_IsValid())
                 {
                     eState = 3;
                     UpdateMovement(fdeltaT);
@@ -1874,21 +1828,21 @@ void ActorMover::Update(float fdeltaT)
             }
             else
             {
-                Msg11 msg;
-                if (((QueueVt11*)(*(NiPointer<QueueVt11>*)&spMessageQueue))->v10(&msg))
+                ActorPathingMessage msg;
+                if (spMessageQueue->TryPop(msg))
                 {
-                    switch (msg.m_type)
+                    switch (msg.msgType)
                     {
-                    case 0:
+                    case PATHING_MESSAGE_TYPE_PMT_OK:
                         eState = 3;
                         bWaitingForPath = 0;
-                        (*(NiPointer<Sol11>*)&spCurrentPath) = msg.m_sol;
+                        spCurrentPath = msg.spSolution;
                         UpdatePathingState(fdeltaT);
                         break;
-                    case 1: {
+                    case PATHING_MESSAGE_TYPE_PMT_ERROR: {
                         bWaitingForPath = 0;
-                        (*(NiPointer<Sol11>*)&spCurrentPath) = msg.m_sol;
-                        if ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath) && ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->PathingSolution_IsValid() && ((Req11*)(*(NiPointer<Req11>*)&spCurrentRequest))->GetByteAtOffset9B())
+                        spCurrentPath = msg.spSolution;
+                        if (spCurrentPath && spCurrentPath->PathingSolution_IsValid() && ((Req11*)(*(NiPointer<Req11>*)&spCurrentRequest))->GetByteAtOffset9B())
                         {
                             eState = 3;
                             UpdatePathingState(fdeltaT);
@@ -1896,14 +1850,14 @@ void ActorMover::Update(float fdeltaT)
                         }
                         eState = 7;
                         SetPathingFailed(true);
-                        if ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))
+                        if (spCurrentPath)
                         {
-                            int idx = ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->FUN_00441110();
+                            int idx = static_cast<int>(spCurrentPath->FUN_00441110());
                             if (idx != -1)
                             {
-                                if (((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->PathingSolution_GetVirtualNodeCount() > 0)
+                                if (spCurrentPath->GetVirtualNodeCount() > 0)
                                 {
-                                    void* node = ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->GetVirtualNode_006e78b0(idx);
+                                    void* node = spCurrentPath->GetVirtualNode_006e78b0(idx);
                                     if (node)
                                     {
                                         (*(Loc11*)&FailedPathDestination) = *(Loc11*)((Node11*)node)->FUN_00717e50();
@@ -1925,7 +1879,7 @@ void ActorMover::Update(float fdeltaT)
         }
     }
 SECB:
-    if (!((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath) && ((Sol11*)(*(NiPointer<Sol11>*)&spCurrentPath))->PathingSolution_IsValid() && !bPathingFailed))
+    if (!(spCurrentPath && spCurrentPath->PathingSolution_IsValid() && !bPathingFailed))
     {
         if (m_pPathHandler)
         {
@@ -2016,7 +1970,7 @@ struct PkgTriple
 // pdb: ActorMover::GetNextNodeLocation | ActorMover.obj | debug, call graph, high
 NiPoint3 ActorMoverVectorResults::ActorMover_GetNextNodeLocation()
 {
-    if (reinterpret_cast<NiPointer<NiNode>*>(&spCurrentPath)->operator->() == 0 || m_pPathHandler == 0)
+    if (spCurrentPath.operator->() == 0 || m_pPathHandler == 0)
     {
         return *static_cast<const Actor*>(pActor)->GetPos();
     }
@@ -2067,7 +2021,6 @@ struct Fx_Obj
 
 struct Fx_Node
 {
-    bool Test();
     Fx_Obj* Find();
 };
 
@@ -2077,11 +2030,11 @@ bool ActorMover::ApplyNodeLookup(Fx_Arg* arg)
 {
     Fx_Obj* obj;
 
-    if (((NiPointer<Fx_Node>*)&spCurrentPath)->operator->() != 0)
+    if (spCurrentPath.operator->() != 0)
     {
-        if (((NiPointer<Fx_Node>*)&spCurrentPath)->operator->()->Test())
+        if (spCurrentPath->PathingSolution_IsValid())
         {
-            obj = ((NiPointer<Fx_Node>*)&spCurrentPath)->operator->()->Find();
+            obj = reinterpret_cast<Fx_Node*>(spCurrentPath.operator->())->Find();
             if (obj != 0)
             {
                 arg->Apply(obj->Lookup());
@@ -2188,13 +2141,13 @@ void ActorMover::UpdatePathingState(float a1)
 {
     FUN_00483710();
     bool flag;
-    if ((*(NiPointer<PathingSolution>*)&spCurrentPath).operator->()->GetObjectFlags() > 0)
+    if (spCurrentPath->GetObjectFlags() > 0)
     {
         if (pActor->FUN_00931850())
         {
             flag = false;
             spCurrentRequest.operator->()->FUN_006e2b20(pActor);
-            switch (Pathing_UpdateSolutionMoveToLow(spCurrentRequest.operator->(), (PathingSolution*)(*(NiPointer<PathingSolution>*)&spCurrentPath).operator->()))
+            switch (Pathing_UpdateSolutionMoveToLow(spCurrentRequest.operator->(), spCurrentPath.operator->()))
             {
                 break;
             case -1:
@@ -2215,7 +2168,7 @@ void ActorMover::UpdatePathingState(float a1)
         {
             flag = true;
             spCurrentRequest.operator->()->FUN_006e2b20(pActor);
-            switch (QueryPathScope(spCurrentRequest.operator->(), (PathingSolution*)(*(NiPointer<PathingSolution>*)&spCurrentPath).operator->(), 0))
+            switch (QueryPathScope(spCurrentRequest.operator->(), spCurrentPath.operator->(), 0))
             {
                 break;
             case -1:
@@ -2233,10 +2186,10 @@ void ActorMover::UpdatePathingState(float a1)
     }
     if (flag)
     {
-        iPreviousNode = GetPathingCurrentNodeIndex((*(NiPointer<PathingSolution>*)&spCurrentPath).operator->());
-        iNextNode = GetPathingLastNodeIndex((*(NiPointer<PathingSolution>*)&spCurrentPath).operator->());
+        iPreviousNode = GetPathingCurrentNodeIndex(spCurrentPath.operator->());
+        iNextNode = GetPathingLastNodeIndex(spCurrentPath.operator->());
         ActorPathHandler* old = m_pPathHandler;
-        m_pPathHandler = (ActorPathHandler*)new FUN_009e0190(pActor, this, (*(NiPointer<PathingSolution>*)&spCurrentPath), spCurrentRequest.operator->());
+        m_pPathHandler = (ActorPathHandler*)new FUN_009e0190(pActor, this, spCurrentPath, spCurrentRequest.operator->());
         m_pPathHandler->vf22(old);
         if (old)
         {
@@ -2246,12 +2199,12 @@ void ActorMover::UpdatePathingState(float a1)
     else
     {
         iPreviousNode = 0;
-        iNextNode = (*(NiPointer<PathingSolution>*)&spCurrentPath).operator->()->PathingSolution_GetVirtualNodeCount() - 1;
+        iNextNode = spCurrentPath->GetVirtualNodeCount() - 1;
         if (m_pPathHandler)
         {
             delete m_pPathHandler;
         }
-        m_pPathHandler = (ActorPathHandler*)new FUN_009ea770(pActor, this, (*(NiPointer<PathingSolution>*)&spCurrentPath), spCurrentRequest.operator->());
+        m_pPathHandler = (ActorPathHandler*)new FUN_009ea770(pActor, this, spCurrentPath, spCurrentRequest.operator->());
     }
     int res = m_pPathHandler->vfn_04(0.0f, a1);
     HandlePathResult(res);
@@ -2278,7 +2231,7 @@ void ActorMover::HandlePathResult(int aiResult)
     case 5:
     case 6: {
         int iUpdateResult = EndOfCurrentPathCheck();
-        if (!((PathingSolution*)spCurrentPath.operator->())->IsIncomplete())
+        if (!spCurrentPath->IsIncomplete())
         {
             if (aiResult == 6 && eState != 7)
             {
@@ -2288,10 +2241,10 @@ void ActorMover::HandlePathResult(int aiResult)
         }
         else if (iUpdateResult != 1)
         {
-            if (((PathingSolution*)spCurrentPath.operator->())->GetNodeCount() > 0)
+            if (spCurrentPath->GetNodeCount() > 0)
             {
                 NiPoint3 kDelta =
-                    reinterpret_cast<PathingGraphNode*>(((PathingSolution*)spCurrentPath.operator->())->GetVirtualNode(GetPathingLastNodeIndex((PathingSolution*)spCurrentPath.operator->())))->FUN_00717e50().GetPoint() -
+                    reinterpret_cast<PathingGraphNode*>(spCurrentPath->GetVirtualNode(GetPathingLastNodeIndex(spCurrentPath.operator->())))->FUN_00717e50().GetPoint() -
                     *static_cast<const Actor*>(pActor)->GetPos();
                 if (kDelta.GetSquaredXYLength() <= spCurrentRequest.operator->()->FUN_009b0bd0() * spCurrentRequest.operator->()->FUN_009b0bd0())
                 {
@@ -2990,11 +2943,11 @@ void ActorMover::UpdateTargeting()
     {
         if (m_pPathHandler != 0)
         {
-            if (((NiPointer<PathingSolution>*)&spCurrentPath)->operator->() != 0)
+            if (spCurrentPath.operator->() != 0)
             {
                 if (!m_pPathHandler->vfn_34())
                 {
-                    if (!GetPathingSolutionFlag40((PathingSolution*)((NiPointer<PathingSolution>*)&spCurrentPath)->operator->()))
+                    if (!spCurrentPath->IsIncomplete())
                     {
                         ((Actor13*)pActor)->Actor_InitiateMovementBlockedPackage();
                         return;

@@ -73290,11 +73290,6 @@
      "size": 127
     },
     {
-     "address": "0x0045cec0",
-     "symbol": "??1?$NiPointer@VNiNode@@@@QAE@XZ",
-     "size": 29
-    },
-    {
      "address": "0x0047d0b0",
      "symbol": "?GetPathManager@@YAPAUPathManager@@XZ",
      "size": 116
@@ -73411,7 +73406,7 @@
     },
     {
      "address": "0x009dc530",
-     "symbol": "?PathingSolution_IsValid@ActorMover@@QAE_NXZ",
+     "symbol": "?PathingSolution_IsValid@PathingSolution@@QAE_NXZ",
      "size": 94
     },
     {
@@ -73802,7 +73797,7 @@
     "??0FUN_009ea770@@QAE@PAVActor@@PAVActorMover@@AAV?$NiPointer@VPathingSolution@@@@PAVPathingRequest@@@Z": "0x009ea770",
     "??0Helper13@fnv_009de8b0@@QAE@XZ": "0x006e2420",
     "??0LargePathHandler@@QAE@PAVPathActor_actormover@@PAXPAV?$NiPointer@UPathSolution@@@@PAUPathRequest@@@Z": "0x009e0190",
-    "??0Msg11@@QAE@XZ": "0x006e9bd0",
+    "??0ActorPathingMessage@@QAE@XZ": "0x006e9bd0",
     "??0NiPoint3@@QAE@MMM@Z": "0x00416870",
     "??0NiPoint3@@QAE@XZ": "0x006815c0",
     "??0NormalHandler@loadpath@@QAE@PAVActor@@PAVActorMover@@AAV?$NiPointer@USolution@loadpath@@@@PAURequest@1@@Z": "0x009e0190",
@@ -73818,11 +73813,11 @@
     "??0VirtualHandler@loadpath@@QAE@PAVActor@@PAVActorMover@@AAV?$NiPointer@USolution@loadpath@@@@PAURequest@1@@Z": "0x009ea770",
     "??1?$NiPointer@VActorPathingMessageQueue@@@@QAE@XZ": "0x006ebf90",
     "??1?$NiPointer@VBSPortalGraph@@@@QAE@XZ": "0x0045cec0",
-    "??1?$NiPointer@VNiNode@@@@QAE@XZ": "0x0045cec0",
+    "??1?$NiPointer@VPathingSolution@@@@QAE@XZ": "0x0045cec0",
     "??1?$NiPointer@VPathingRequest@@@@QAE@XZ": "0x0045cec0",
     "??1FUN_006d0b80@@QAE@XZ": "0x006d0b80",
     "??1Helper13@fnv_009de8b0@@QAE@XZ": "0x006e2620",
-    "??1Msg11@@QAE@XZ": "0x00800190",
+    "??1ActorPathingMessage@@QAE@XZ": "0x00800190",
     "??1PLoc@fnv_009de8b0@@QAE@XZ": "0x004ff7e0",
     "??1PathingLocation@@QAE@XZ": "0x004ff7e0",
     "??1PathingRequestHelper@@UAE@XZ": "0x006e2620",
@@ -73833,33 +73828,30 @@
     "??2Solution@loadpath@@SAPAXI@Z": "0x00aa13e0",
     "??3@YAXPAX@Z": "0x00401030",
     "??4?$NiPointer@URequest@loadpath@@@@QAEAAV0@PAURequest@loadpath@@@Z": "0x0066b0d0",
-    "??4?$NiPointer@USol11@@@@QAEAAV0@ABV0@@Z": "0x006e5cc0",
+    "??4?$NiPointer@VPathingSolution@@@@QAEAAV0@ABV0@@Z": "0x006e5cc0",
     "??4?$NiPointer@USolution@loadpath@@@@QAEAAV0@PAUSolution@loadpath@@@Z": "0x0066b0d0",
     "??4?$NiPointer@VActorPathingMessageQueue@@@@QAEAAV0@PAVActorPathingMessageQueue@@@Z": "0x009057d0",
     "??4?$NiPointer@VBackgroundPathRequest14@@@@QAEAAV0@PAVBackgroundPathRequest14@@@Z": "0x0066b0d0",
-    "??4?$NiPointer@VNiNode@@@@QAEAAV0@PAVNiNode@@@Z": "0x0066b0d0",
+    "??4?$NiPointer@VPathingSolution@@@@QAEAAV0@PAVPathingSolution@@@Z": "0x0066b0d0",
     "??4?$NiPointer@VPathingRequest@@@@QAEAAV0@PAVPathingRequest@@@Z": "0x0066b0d0",
     "??4Loc11@@QAEAAU0@ABU0@@Z": "0x006dcce0",
     "??4PathingActorData@@QAEAAV0@ABV0@@Z": "0x006e2b20",
     "??4PathingLocation@@QAEAAV0@ABV0@@Z": "0x006dcce0",
-    "??B?$NiPointer@UQueueVt11@@@@QBEPAUQueueVt11@@XZ": "0x00559450",
+    "??C?$NiPointer@VActorPathingMessageQueue@@@@QBEPAVActorPathingMessageQueue@@XZ": "0x00559450",
     "??B?$NiPointer@UReq11@@@@QBEPAUReq11@@XZ": "0x00559450",
     "??B?$NiPointer@URequest@loadpath@@@@QBEPAURequest@loadpath@@XZ": "0x00559450",
-    "??B?$NiPointer@USol11@@@@QBEPAUSol11@@XZ": "0x00559450",
     "??B?$NiPointer@USolution@loadpath@@@@QBEPAUSolution@loadpath@@XZ": "0x00559450",
     "??B?$NiPointer@VActor@@@@QBEPAVActor@@XZ": "0x00559450",
     "??B?$NiPointer@VActorPathingMessageQueue@@@@QBEPAVActorPathingMessageQueue@@XZ": "0x00559450",
     "??B?$NiPointer@VBackgroundPathRequest14@@@@QBEPAVBackgroundPathRequest14@@XZ": "0x00559450",
-    "??B?$NiPointer@VNiNode@@@@QBEPAVNiNode@@XZ": "0x00559450",
+    "??B?$NiPointer@VPathingSolution@@@@QBEPAVPathingSolution@@XZ": "0x00559450",
     "??B?$NiPointer@VPathingRequest@@@@QBEPAVPathingRequest@@XZ": "0x00559450",
-    "??C?$NiPointer@UFx_Node@@@@QBEPAUFx_Node@@XZ": "0x00559450",
     "??C?$NiPointer@UPathRequest@@@@QBEPAUPathRequest@@XZ": "0x00559450",
     "??C?$NiPointer@UPathSolution@@@@QBEPAUPathSolution@@XZ": "0x00559450",
     "??C?$NiPointer@URequest@ActorMovement@@@@QBEPAURequest@ActorMovement@@XZ": "0x00559450",
     "??C?$NiPointer@USavedRequest@@@@QBEPAUSavedRequest@@XZ": "0x00559450",
     "??C?$NiPointer@USavedSolution@@@@QBEPAUSavedSolution@@XZ": "0x00559450",
     "??C?$NiPointer@USolution@PathEndCheck14@@@@QBEPAUSolution@PathEndCheck14@@XZ": "0x00559450",
-    "??C?$NiPointer@VNiNode@@@@QBEPAVNiNode@@XZ": "0x00559450",
     "??C?$NiPointer@VPathingRequest@@@@QBEPAVPathingRequest@@XZ": "0x00559450",
     "??C?$NiPointer@VPathingSolution@@@@QBEPAVPathingSolution@@XZ": "0x00559450",
     "??GNiPoint3@@QBE?AV0@ABV0@@Z": "0x00439ef0",
@@ -73889,7 +73881,6 @@
     "?Data@Node@loadpath@@QAEPAUObjectResolver@2@XZ": "0x00717e50",
     "?Deallocate@@YAXPAX@Z": "0x00401030",
     "?DebugOnStopMoving@ActorMover@@AAEXXZ": "0x00483710",
-    "?DecRefCount@NiNode@@QAEXXZ": "0x00401970",
     "?End@PathSolution@@QAEIXZ": "0x00441110",
     "?Exists@PathActor_actormover@@QAEHXZ": "0x00931850",
     "?ExtendPath@@YAHPAUPathRequest@@PAUPathSolution@@I@Z": "0x006d5420",
@@ -73902,7 +73893,7 @@
     "?SubtractIntoVector@NiPoint3@@QAE?AV1@PAV1@@Z": "0x00439ef0",
     "?FUN_00441110@BackgroundPathLocation14@@QAEPAXXZ": "0x00441110",
     "?FUN_00441110@Reference@ActorMovement@@QAEHXZ": "0x00441110",
-    "?FUN_00441110@Sol11@@QAEHXZ": "0x00441110",
+    "?FUN_00441110@PathingSolution@@QAEIXZ": "0x00441110",
     "?TESObjectCELL_GetAttached@@YI_NPAX@Z": "0x00450ff0",
     "?TES_GetNavMeshInfoMap@ActormoverMapView@ActorMovement@@QAEPAUArea@2@PAUWorld@2@I@Z": "0x0045af00",
     "?FUN_0045cd60@Proc11@@QAEHXZ": "0x0045cd60",
@@ -73915,7 +73906,6 @@
     "?TESObjectREFR_GetWorldSpace@fnv_009de8b0@@YIPAVTESWorldSpace@@PAVTESObjectREFR@@@Z": "0x00575d70",
     "?NiPoint3_XYLength@NiPoint3@@QBEMXZ": "0x00589850",
     "?PathingSolution_GetVirtualNodeCount@PathingSolution@@QAEIXZ": "0x005a4320",
-    "?PathingSolution_GetVirtualNodeCount@Sol11@@QAEIXZ": "0x005a4320",
     "?PathingSolution_GetVirtualNodeCount@Solution@PathEndCheck14@@QAEIXZ": "0x005a4320",
     "?PathingSolution_GetVirtualNodeCount@Solution@loadpath@@QAEIXZ": "0x005a4320",
     "?FUN_005c3420@BackgroundPathLocation14@@QBE?AVNiPoint3@@XZ": "0x005c3420",
@@ -73954,7 +73944,7 @@
     "?FUN_006e2b20@Helper13@fnv_009de8b0@@QAEXPAX@Z": "0x006e2b20",
     "?FUN_006e2b20@PathingRequest@@QAEXPAX@Z": "0x006e2b20",
     "?FUN_006e2b90@Helper13@fnv_009de8b0@@QAEX_N@Z": "0x006e2b90",
-    "?GetVirtualNode_006e78b0@Sol11@@QAEPAXI@Z": "0x006e78b0",
+    "?GetVirtualNode_006e78b0@PathingSolution@@QAEPAVLocationDescriptor@@I@Z": "0x006e78b0",
     "?GetVirtualNode_006e78b0@Solution@loadpath@@QAEPAUNode@2@I@Z": "0x006e78b0",
     "?FUN_006e8b10@SavedSolution@@QAEXPAVBGSSaveFormBuffer@@@Z": "0x006e8b10",
     "?FUN_006e8d50@Solution@loadpath@@QAEXPAUBuffer@2@@Z": "0x006e8d50",
@@ -73963,7 +73953,6 @@
     "?FUN_00717e50@PathingGraphNode@@QAEAAVPathingLocation@@XZ": "0x00717e50",
     "?FUN_00717e50@fnv_009de8b0@@YIPAUContNode@1@PAX@Z": "0x00717e50",
     "?FUN_0072ba80@FUN_00691c90_shell@@QAEXPAUTypeValueCount@@I@Z": "0x0072ba80",
-    "?NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty@ArrHelper@@QBE_NXZ": "0x0076b610",
     "?FUN_00825c00@Clock@ActorMovement@@QAEIXZ": "0x00825c00",
     "?FUN_0084d030@FrameMoveTimeView14@@QAEMXZ": "0x0084d030",
     "?FUN_00865db0@BGSSaveFormBuffer@@QAEXIH@Z": "0x00865db0",
@@ -73992,8 +73981,7 @@
     "?FUN_009db930@BackgroundPathRequest14@@QAEXI@Z": "0x009db930",
     "?SetGoal_009dba50@ActorMover@@QAE_NHHHMH@Z": "0x009dba50",
     "?SetGoalAndAngle@ActorMover@@QAEXPAVNiPoint3@@PAVTESObjectREFR@@PAVTESWorldSpace@@MMH@Z": "0x009dbb60",
-    "?PathingSolution_IsValid@NiNode@@QAE_NXZ": "0x009dc530",
-    "?PathingSolution_IsValid@Sol11@@QAE_NXZ": "0x009dc530",
+    "?PathingSolution_IsValid@PathingSolution@@QAE_NXZ": "0x009dc530",
     "?UpdateMovement@ActorMover@@QAEXM@Z": "0x009dc590",
     "?RequestRotateActor_009dce80@ActorMover@@QAE_NM_N@Z": "0x009dce80",
     "?StopMoving@ActorMover@@QAEXXZ": "0x009dd0a0",
@@ -74033,7 +74021,6 @@
     "?GetPathManager@@YAPAUPathManager@@XZ": "0x0047d0b0",
     "?GetPathingCurrentNodeIndex@@YIHPAVPathingSolution@@@Z": "0x009611e0",
     "?GetPathingLastNodeIndex@@YIIPAVPathingSolution@@@Z": "0x00441110",
-    "?GetPathingSolutionFlag40@@YI_NPAVPathingSolution@@@Z": "0x006b05d0",
     "?GetPoint@PathingLocation@@QBE?AVNiPoint3@@XZ": "0x005c3420",
     "?GetPointAtDistance@Sol13@fnv_009de8b0@@QAE?AVNiPoint3@@MM@Z": "0x006e8790",
     "?GetPosition@PathPosition@@QAE?AUPathVec@@XZ": "0x005c3420",
@@ -74110,7 +74097,6 @@
     "?SpecialMovement@@YA_NXZ": "0x008c7aa0",
     "?Start@PathSolution@@QAEIXZ": "0x009611e0",
     "?Stop@PathActor_actormover@@QAEXH@Z": "0x00881860",
-    "?Test@Fx_Node@@QAE_NXZ": "0x009dc530",
     "?Test@ProcessFlags@loadpath@@QAE_NH@Z": "0x008c6b00",
     "?TryMove@ActorMovementOperation@@QAEXH@Z": "0x00881860",
     "?TryMove@ActorStub_009dc7f0@fnv_009dc7f0@@QAEXH@Z": "0x00881860",
@@ -74826,7 +74812,6 @@
     "??BAvoidRefPath@fnv_009e5ae0@@QBEPAUAvoidPath@1@XZ": "0x00559450",
     "??BAvoidRefRequest@fnv_009e5ae0@@QBEPAUAvoidRequest@1@XZ": "0x00559450",
     "??BFlt@fnv_009e2900@@QAEIXZ": "0x00559450",
-    "??BFlt@fnv_009e3110@@QBEIXZ": "0x00559450",
     "??BFlt@fnv_009e4800@@QBEIXZ": "0x00559450",
     "??BFlt@fnv_009e77d0@@QBEPAVPathingSolution@@XZ": "0x00559450",
     "??BFlt@fnv_009e8000@@QBEIXZ": "0x00559450",
@@ -75202,7 +75187,6 @@
     "?IsSleepingOrResting@PlayerOps_9e6ba0@fnv_009e6ba0@@QAE_NXZ": "0x0094df60",
     "?IsSleepingOrResting@UpdatePlayer@@QAE_NXZ": "0x0094df60",
     "?IsTransitionNode@PathingGraphNode@@QAE_NXZ": "0x006ca0c0",
-    "?IsValid@PathingSolution@@QAEIXZ": "0x008b6800",
     "?IsWithinDistanceOfSameLocation@AvoidLocation@fnv_009e5ae0@@QAE_NPBU12@@Z": "0x006deeb0",
     "?Last@UpdateNodeList@@QAEPAUUpdateNode@@XZ": "0x009ddb30",
     "?Length2@NiPoint3@@QBEMXZ": "0x00457910",
@@ -205946,18 +205930,23 @@
    ],
    "functions": [
     {
+     "address": "0x0045cec0",
+     "symbol": "??1?$NiPointer@VPathingSolution@@@@QAE@XZ",
+     "size": 29
+    },
+    {
      "address": "0x00559a40",
      "symbol": "?NiPointer_PathingSolution_NiPointer_PathingSolution@S00559a40@@QAEPAU1@PAU1@@Z",
      "size": 44
     },
     {
      "address": "0x006e9bd0",
-     "symbol": "?ActorPathingMessage_ctor@S006e9bd0@@QAEPAU1@XZ",
+     "symbol": "??0ActorPathingMessage@@QAE@XZ",
      "size": 36
     },
     {
      "address": "0x006e9c00",
-     "symbol": "?ActorPathingMessage_ActorPathingMessage@S006e9c00@@QAEPAU1@HPAUN006e9c00@@@Z",
+     "symbol": "??0ActorPathingMessage@@QAE@W4PATHING_MESSAGE_TYPE@@ABV?$NiPointer@VPathingSolution@@@@@Z",
      "size": 39
     },
     {
@@ -206272,7 +206261,7 @@
     }
    ],
    "symbols": {
-    "??4QueuedMessage@@QAEAAV0@ABV0@@Z": "0x006e9c60",
+    "??4ActorPathingMessage@@QAEAAV0@ABV0@@Z": "0x006e9c60",
     "?AssignRequestAndQueue@PathingTaskShell@@QAEXPAVPathingRequest@@V?$NiPointer@VActorPathingMessageQueue@@@@@Z": "0x006e9db0",
     "?PathManager_CancelCurrentPathsAndPause@FUN_006ebcf0_cls@@QAEXXZ": "0x006ebcf0",
     "?PathManager_QIdle@FUN_006ebcb0_shell@@QAEXXZ": "0x006ebcb0",
@@ -206356,7 +206345,7 @@
     "??2NiMemObject@@SAPAXI@Z": "0x00aa13e0",
     "??3@YAXPAX@Z": "0x00401030",
     "??4?$NiPointer@VPathingSolution@@@@QAEAAV0@PAVPathingSolution@@@Z": "0x0066b0d0",
-    "??4?$NiPointer@VWaitableObject@@@@QAEAAV0@ABV0@@Z": "0x006e5cc0",
+    "??4?$NiPointer@VPathingSolution@@@@QAEAAV0@ABV0@@Z": "0x006e5cc0",
     "??4PathingLocation17@@QAEAAU0@ABU0@@Z": "0x006dcce0",
     "??B?$NiPointer@VActorPathingMessageQueue@@@@QBEPAVActorPathingMessageQueue@@XZ": "0x00559450",
     "??B?$NiPointer@VPathingRequest@@@@QBEPAVPathingRequest@@XZ": "0x00559450",
@@ -206438,8 +206427,7 @@
     "?FUN_00877a30@SearchArray@@QAEAAPAUSearchItem@@I@Z": "0x00877a30",
     "?BSReadWriteLock_TryLockForRead@@YI_NPAX@Z": "0x00aa6120",
     "?BSReadWriteLock_UnlockRead@@YIXPAX@Z": "0x00aa62c0",
-    "?FUN_ctor@G006e9bd0@@QAEXH@Z": "0x00633c90",
-    "?FUN_nip@N006e9c00@@QAEXABU1@@Z": "0x00559a40",
+    "??0?$NiPointer@VPathingSolution@@@@QAE@ABV0@@Z": "0x00559a40",
     "?Get@RefView@@QBEPAUQueueTarget@@XZ": "0x00559450",
     "?GetAt@?$NiTArray@PAVTESObjectREFR@@V?$NiTNewInterface@PAVTESObjectREFR@@@@@@QAEAAPAVTESObjectREFR@@I@Z": "0x00877a30",
     "?GetAt@Arr1_006e9e20@@QAEAAPAUElem1_006e9e20@@I@Z": "0x00877a30",
@@ -206686,13 +206674,13 @@
    "functions": [
     {
      "address": "0x00800190",
-     "symbol": "??1QueuedMessage@@QAE@XZ",
+     "symbol": "??1ActorPathingMessage@@QAE@XZ",
      "size": 22
     }
    ],
    "symbols": {
-    "??1QueuedMessage@@QAE@XZ": "0x00800190",
-    "??1?$NiPointer@VWaitableObject@@@@QAE@XZ": "0x0045cec0"
+    "??1ActorPathingMessage@@QAE@XZ": "0x00800190",
+    "??1?$NiPointer@VPathingSolution@@@@QAE@XZ": "0x0045cec0"
    }
   },
   {

@@ -11,7 +11,7 @@ class Actor;
 class ActorPathingMessageQueue;
 class BGSLoadFormBuffer;
 class BGSSaveFormBuffer;
-class NiNode;
+class PathingSolution;
 class PathingRequest;
 class TESForm;
 class TESPackage;
@@ -46,7 +46,7 @@ public:
     NiPoint3 LookAtPoint;                 // 0x04 // src: XBOX_RETAIL_PDB +0x4 (old: m_kLookAtTargetPosition)
     NiPoint3 CachedMoveDelta;                        // 0x10 // src: XBOX_RETAIL_PDB +0x10 (old: m_kPathingDelta)
     NiPointer<PathingRequest> spCurrentRequest;              // 0x1c // src: XBOX_RETAIL_PDB +0x1c (old: request)
-    NiPointer<NiNode> spCurrentPath;                  // 0x20 // src: XBOX_RETAIL_PDB +0x20 (old: m_pActorNode)
+    NiPointer<PathingSolution> spCurrentPath;        // 0x20
     union
     {
         ActorPathHandler* m_pPathHandler;           // 0x24
@@ -123,7 +123,6 @@ public:
     bool BackGroundBuildPath(const PathingRequest* request);
     bool SetGoal(const PathingRequest* request);
     void ClearCurrentData();
-    bool PathingSolution_IsValid();
     int EndOfCurrentPathCheck();
     bool IsPathingComplete();
     void* RequestRotateActor(NiPoint3 aTargetPoint, bool abForceTurn);

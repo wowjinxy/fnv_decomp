@@ -7,10 +7,6 @@
 #include <deque>
 extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
 
-ActorPathingMessage::ActorPathingMessage(PATHING_MESSAGE_TYPE type,
-                                         const NiPointer<PathingSolution>& solution)
-    : msgType(type), spSolution(solution) {}
-
 namespace {
 struct PathQueryJob;
 thread_local PathQueryJob* currentPath;

@@ -14,7 +14,13 @@ def run():
     melee = ai + 'combat/combatprocedureattackmelee.cpp'
     engine = 'src/gamebryo2.2/corelibs/'
     renderer = engine + 'nimain/nirenderer.cpp'
+    paths = 'src/fallout_shared/pathfinding/'
+    refs = 'src/staging/blk_00c40000_od_ob1_variant.cpp'
     bodies = [
+        section('tools/x64/fnv_native_nirefobject.inl', 'void NiRefObject::IncRefCount()',
+                'void NiRefObject::DecRefCount()'),
+        section(refs, 'inline void PathingSolution::IncRefCount('),
+        section(refs, 'inline void PathingSolution::DecRefCount('),
         section(engine + 'nimain/nipoint3.cpp', 'const NiPoint3 NiPoint3::ZERO{};', end=';'),
         section(renderer, 'inline NiPoint3 NiPoint3::operator+('),
         section(renderer, 'inline NiPoint3 NiPoint3::operator-('),
@@ -24,6 +30,15 @@ def run():
         section(ai + 'movement/actormover.cpp', 'unsigned int ActorMover::GetPreferredMoveMode('),
         section(ai + 'movement/actormover.cpp', 'void ActorMover::ForceMoveMode('),
         section(ai + 'movement/actormover.cpp', 'void ActorMover::UpdateTurnTimer('),
+        section(ai + 'movement/actormover.cpp', 'bool PathingSolution::PathingSolution_IsValid('),
+        section(ai + 'movement/actormover.cpp', 'bool ActorMover::HasPathingSolution('),
+        section(ai + 'movement/actormover.cpp', 'bool ActorMover::IsPathingComplete('),
+        section('src/fallout_shared/teleportdata.cpp', 'bool Actor::IsPathingComplete('),
+        section(paths + 'pathsmootherpov.cpp', 'bool PathingSolution::IsIncomplete('),
+        section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage()'),
+        section(paths + 'pathmanager.cpp', 'ActorPathingMessage::ActorPathingMessage(PATHING_MESSAGE_TYPE'),
+        section(paths + 'pathmanager.cpp', 'ActorPathingMessage& ActorPathingMessage::operator=('),
+        section(paths + 'pathmanager.h', 'ActorPathingMessage::~ActorPathingMessage()'),
         section(ai + 'movement/playermover.cpp', 'void PlayerMover::UpdateTurnTimer('),
         section(ai + 'movement/playermover.cpp', 'void PlayerMover::SetMoveModePreference('),
         section(ai + 'movement/playermover.cpp', 'void PlayerMover::ClearMoveModePreference('),
@@ -57,7 +72,7 @@ def run():
             if not is_native_image(exe, 'x86'):
                 raise RuntimeError('Expected a Win32 test image')
             subprocess.run([exe], cwd=out, env=env, check=True, timeout=15)
-            print(f'Win32 {opt}: 256 destination flags, movement dispatch, melee roles, cache and distance passed')
+            print(f'Win32 {opt}: path replies, completion, 256 destination flags, movement dispatch, melee roles, cache and distance passed')
 
 
 if __name__ == '__main__':
