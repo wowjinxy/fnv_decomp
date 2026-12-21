@@ -1544,7 +1544,6 @@ void* FUN_007cb580_Class::FUN_007cb580(unsigned int flags)
 
 namespace fnv_007cb5b0 {
 bool __cdecl StartMenu_MainMenuIsActive(void);
-void __cdecl FalloutAudio_SetMainMenuMusic(bool abEnable);
 void __cdecl HUDMainMenu_ResetHUDOpacity(float afHUDOpacity);
 // pdb: class FalloutAudioMedia, size 0x1, 0 members
 struct FalloutAudioMedia
@@ -1583,7 +1582,7 @@ StartMenu::~StartMenu()
     BSAudio::QInstance()->BSAudio_UnPauseWorldVoices();
     if (fnv_007cb5b0::StartMenu_MainMenuIsActive())
     {
-        fnv_007cb5b0::FalloutAudio_SetMainMenuMusic(false);
+        ::FalloutAudio_SetMainMenuMusic(false);
         fnv_007cb5b0::FalloutAudioMedia::FadeOutMedia(2000, 0);
     }
     static_cast<fnv_007cb5b0::StartMenuSaveLoadCleanup*>(fnv_007cb5b0::DAT_011de134)->BGSSaveLoadManager_FreeSavesList();
@@ -2315,7 +2314,6 @@ class FalloutAudioMedia
 };
 void* memset(void*, int, unsigned int);
 int _sprintf_s(char*, unsigned int, const char*, ...);
-void __cdecl FalloutAudio_SetMainMenuMusic(bool);
 extern TESGlobal* DAT_011c3f3c;
 using ::DAT_011daacd;
 struct StartMenu_Wrap : StartMenu
@@ -3489,7 +3487,6 @@ unsigned int __cdecl FUN_00ec8d08(const char* apString, char** appEnd, int aiRad
 void __cdecl CloseStartMenu(int aiReason);
 void __cdecl nullsub_330();
 void __cdecl LoadingMenu_FlagReset(bool abFlag);
-void __cdecl FalloutAudio_SetMainMenuMusic(bool abFlag);
 void __cdecl FalloutAudio_SetNewGameMusic(unsigned char aucFlag);
 int __cdecl Warning(const char* apFormat, ...);
 // @fnv 0x007d32b0

@@ -1,4 +1,5 @@
 #include "../../../include/BSExtraDataTags.h"
+#include "../../../include/FalloutAudioMediaState.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/RendererAspect.h"
 #include "../../../include/ScreenCustomSplatter.h"
@@ -5482,7 +5483,6 @@ int __cdecl NiXenonRenderer_BeginOffScreenFrame(...);
 int __cdecl NiXenonRenderer_EndOffScreenFrame(...);
 int __cdecl Main_OnIdle(...);
 int __cdecl UnPauseSynchTimer(...);
-int __cdecl FalloutAudioMedia_MediaMenuUnPause(...);
 int __cdecl FUN_00832ad0(...);
 int __cdecl FUN_00ad7740(...);
 unsigned char __cdecl TESRenderer_GetFullScreen();
@@ -5490,7 +5490,6 @@ int __cdecl FUN_0078d020(...);
 int __cdecl TESMain_GetThread(...);
 int __cdecl FUN_0078cfc0(...);
 int __cdecl BSWin32Audio_Pause(...);
-int __cdecl FalloutAudioMedia_MediaMenuPause(...);
 int __cdecl Main_QDrawWorldAccum(...);
 int __cdecl BSShaderAccumulator_ClearSunQueries(...);
 Receiver86* __cdecl FUN_0049fef0();

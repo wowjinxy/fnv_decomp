@@ -1409,8 +1409,6 @@ void* memset(void*, int, unsigned int);
 int sprintf_s(char*, unsigned int, const char*, ...);
 unsigned int BSStringLength(const char*);
 void BSClamp_float(float&, float, float);
-void FalloutAudio_SetMainMenuMusic(bool);
-void FalloutAudioMedia_MediaMenuUnPause();
 int Warning(const char*, ...);
 TESForm** __fastcall _ref_006815c0(void*);
 void __fastcall LoadingMenu_AdvanceScreen(char*);
@@ -1870,7 +1868,6 @@ void UpdateIfEnabled(int aiValue)
 class NiRenderer;
 namespace fnv_007887a0 {
 NiRenderer* __cdecl NiXenonRenderer_GetRenderer();
-void __cdecl FalloutAudio_SetMainMenuMusic(unsigned char);
 void __cdecl FalloutAudio_SetNewGameMusic(unsigned char);
 unsigned char __cdecl FalloutAudio_GetNewGameMusic();
 void __fastcall LoadingMenu_FlushLoadScreenList(char*);
@@ -1968,7 +1965,7 @@ LoadingMenu::~LoadingMenu()
     if (fnv_007887a0::FalloutAudio_GetNewGameMusic())
     {
         fnv_007887a0::FalloutAudio_SetNewGameMusic(0);
-        fnv_007887a0::FalloutAudio_SetMainMenuMusic(0);
+        ::FalloutAudio_SetMainMenuMusic(0);
         fnv_007887a0::FalloutAudioMedia::FadeOutMedia(4000, (MEDIATYPE)0);
     }
     if (this->GetFloat(2) && BSAudio::QInstance()->TESRegionData_GetPriority())

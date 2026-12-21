@@ -134,7 +134,7 @@ def port_media_threads(source, path):
             ('namespace fnv_anon_falloutaudiomedia {}', '// Checks whether either radio state'),
             ('namespace fnv_anon_falloutaudiomedia {}', '#include "../../../include/SettingT_GameSettingCollection_.h"'),
             ('struct FUN_0082f950_shell', 'extern "C" __declspec(dllimport) int __stdcall SetEvent'),
-            ('struct FAMThread : BSThread', 'extern unsigned char DAT_011dcfa5;'),
+            ('struct FAMThread : BSThread', 'namespace fnv_008300c0 {'),
             ('struct EmptyType\n{', 'void _FNV_Warning'),
         ):
             source = replace_region(source, start, end)

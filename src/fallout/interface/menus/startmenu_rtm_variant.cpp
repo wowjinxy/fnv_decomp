@@ -2,6 +2,7 @@
 // with VC9 RTM (cl 15.00.21022.08, the compiler the game was built with). Declarations copied from that unit's skeleton.
 
 #include "../../../../include/BSAudio.h"
+#include "../../../../include/FalloutAudioMediaState.h"
 #include "../../../../include/BGSSaveLoadFileEntry.h"
 // BGSSaveLoadUI_startmenu_rtm_variant: local type (was include/BGSSaveLoadUI.h, which had no evidence of one real class); its methods are 0x007d0bb0 XGamerProfile::ForcePresenceUpdate, 0x007d0bd0 XGamerProfile::SetPlayingFlag, 0x007d3170 XGamerProfile::GetRumbleDefault, 0x00a26120 XGamerProfile::RevokeCode
 class BGSSaveLoadUI_startmenu_rtm_variant
@@ -46,7 +47,6 @@ void __cdecl PlayAudioMedia(int, const char*, unsigned int, bool, bool, float, u
 void __cdecl FUN_008304c0();
 void __cdecl Interface_HideMenus();
 void __cdecl Interface_CloseAllSupportMenus(int);
-void __cdecl FalloutAudio_SetMainMenuMusic(bool);
 void __cdecl FalloutAudioMedia_MediaClear();
 BGSSaveLoadUI_startmenu_rtm_variant* __cdecl XGamerProfile_Instance();
 extern StartMenu* DAT_011daac0;

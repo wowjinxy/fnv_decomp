@@ -20,8 +20,6 @@ VOID_CALLS = {
     'DecalManager_Destroy_': '',
     'EffectSettingCollection_Destroy': '',
     'FORenderedTerminal_ReleaseStaticGeometry': '',
-    'FalloutAudioMedia_MediaMenuPause': '',
-    'FalloutAudioMedia_MediaMenuUnPause': '',
     'FalloutAudioMedia_Shutdown': '',
     'FalloutRadio_Shutdown': '',
     'FreeNiNodeBlocks': '',

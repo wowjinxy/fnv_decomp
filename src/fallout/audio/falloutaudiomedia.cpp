@@ -23,6 +23,8 @@ float DAT_011dd308;
 float DAT_011dd30c;
 char DAT_011dd310;
 char DAT_011dd311;
+unsigned char DAT_011dd312;
+unsigned char DAT_011dcfa5;
 unsigned char DAT_011dd313;
 unsigned long DAT_011dd314;
 unsigned int DAT_011dd318;
@@ -46,6 +48,7 @@ unsigned int DAT_011dd35c;
 unsigned int DAT_011dd360;
 unsigned int DAT_011dd364;
 int DAT_011dd368;
+int DAT_011dd370;
 
 // @fnv 0x008304a0
 // pdb: FalloutAudioMedia::MediaClose | FalloutAudioMedia.obj | retail, call graph (shared callers), medium
@@ -292,12 +295,10 @@ void __cdecl FalloutAudioMedia_MediaAccessEnter()
     g_011dd3d8.Enter(0);
 }
 
-extern char DAT_011dd312;
-
 // @fnv 0x00830660
 // src: XBOX_PDB 0x00830660
 // pdb: FalloutAudioMedia::MediaMenuUnPause | FalloutAudioMedia.obj | retail, upstream name already matches, high
-void FalloutAudioMedia_MediaMenuUnPause()
+void __cdecl FalloutAudioMedia_MediaMenuUnPause()
 {
     FalloutAudioMedia_MediaAccessEnter();
     DAT_011dd312 = 0;
@@ -488,8 +489,6 @@ void ResetThreadFlags()
     DAT_011dd311 &= -5;
     FalloutAudioMedia_MediaAccessLeave();
 }
-
-extern char DAT_011dd312;
 
 // @fnv 0x00830640
 // src: COMMUNITY 0x00830640
@@ -856,7 +855,6 @@ void __cdecl FalloutAudioMedia_Startup()
     (DAT_011dd1f4 + 1)->FUN_00aa6550(zero);
 }
 
-extern unsigned char DAT_011dcfa5;
 namespace fnv_008300c0 {
 struct EmptyType
 {

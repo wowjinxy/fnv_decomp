@@ -1,4 +1,5 @@
 #include "../../../../include/SettingT.h"
+#include "../../../../include/FalloutAudioMediaState.h"
 #include "../../../../include/BSStringT.h"
 #include "../../../../include/InterfaceManager.h"
 // fallout/misc/saveload/bgssaveloadmanager.cpp: BGSSaveLoadManager, PathManager, Interface and more (39 functions)
@@ -145,7 +146,6 @@ extern TES* g_TES;
 extern ModelLoader* g_modelLoader;
 BGSSaveLoadUI_bgssaveloadmanager* __cdecl XGamerProfile_Instance();
 extern SettingT<GameSettingCollection> originalRuntimeFloatSetting16;
-void __cdecl FalloutAudioMedia_MediaMenuUnPause();
 class GlobalObject_0096d020
 {
   public:

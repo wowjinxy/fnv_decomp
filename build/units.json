@@ -83873,7 +83873,6 @@
     "?DAT_011dd30c@@3MA": "0x011dd30c",
     "?DAT_011dd310@@3DA": "0x011dd310",
     "?DAT_011dd311@@3DA": "0x011dd311",
-    "?DAT_011dd312@@3DA": "0x011dd312",
     "?DAT_011dd313@@3EA": "0x011dd313",
     "?DAT_011dd314@@3KA": "0x011dd314",
     "?DAT_011dd318@@3IA": "0x011dd318",
@@ -83965,7 +83964,9 @@
     "?Enter@FalloutMediaLock@@QAEXH@Z": "0x004538a0",
     "?Leave@FalloutMediaLock@@QAEXXZ": "0x004538c0",
     "__imp__EnterCriticalSection@4": "0x00fdf05c",
-    "__imp__LeaveCriticalSection@4": "0x00fdf100"
+    "__imp__LeaveCriticalSection@4": "0x00fdf100",
+    "?DAT_011dd312@@3EA": "0x011dd312",
+    "?DAT_011dd370@@3HA": "0x011dd370"
    }
   },
   {
@@ -102281,7 +102282,6 @@
     "?SkipKey@CreditsMenu@@QAEXXZ": "0x00760b80",
     "?CreateImage@CreditsMenu@@QAEPAUCreditSceneNode@@ABUCreditString@@HHM@Z": "0x00760cf0",
     "?ContinuePlayingAfterCreditsCallback@@YAXXZ": "0x00761410",
-    "?FalloutAudio_SetMainMenuMusic@@YAX_N@Z": "0x00761460",
     "?FUN_007614c0@CreditBackgrounds@CreditsMenu@@QAEXABUCreditTextureName@@@Z": "0x007614c0",
     "?StartMenu__EndCredits@CreditsModeOperations@@QAEXXZ": "0x007d6c90",
     "?TileShaderProperty_SetTileAlpha@CreditTextureEffect@@QAEXM@Z": "0x00821600",
@@ -102362,7 +102362,8 @@
     "$SG75418": "0x010723b0",
     "$SG74510": "0x010724f0",
     "?Update@NiAVObject@@QAEXAAVNiUpdateData@@@Z": "0x00a59c60",
-    "?ms_pcEmptyString@NiGlobalStringTable@@2PADA": "0x0109b220"
+    "?ms_pcEmptyString@NiGlobalStringTable@@2PADA": "0x0109b220",
+    "?FalloutAudio_SetMainMenuMusic@@YAXE@Z": "0x00761460"
    },
    "eh_tails": [
     {
@@ -108389,8 +108390,6 @@
     "?Tile_GetTileUpdateAllCriticalSectionLock@@YAPAVRecursiveLock@@XZ": "0x00713d70",
     "?FUN_00717740@@YAXH@Z": "0x00717740",
     "?FUN_00726070@?$LoadingStatsTileList@PAVTile@@@@QAEPAV?$NiTListItem@PAVTile@@@@XZ": "0x00726070",
-    "?FalloutAudio_SetMainMenuMusic@@YAX_N@Z": "0x00761460",
-    "?FalloutAudio_SetMainMenuMusic@fnv_007887a0@@YAXE@Z": "0x00761460",
     "?FalloutAudio_SetNewGameMusic@fnv_007887a0@@YAXE@Z": "0x00788a90",
     "?FalloutAudio_GetNewGameMusic@fnv_007887a0@@YAEXZ": "0x00788aa0",
     "?Reset_00788ab0@LoadingMenu@@QAEXH@Z": "0x00788ab0",
@@ -108668,7 +108667,8 @@
     "?NiAVObject_SetScale@NiAVObject@@QAEXM@Z": "0x00440490",
     "?SetAppCulled@NiAVObject@@QAEX_N@Z": "0x00450f90",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?FalloutAudio_SetMainMenuMusic@@YAXE@Z": "0x00761460"
    },
    "eh_tails": [
     {
@@ -117817,7 +117817,8 @@
     "?EndSlowMotion@PlayerCharacter@@QAEXH_N@Z": "0x0093e770",
     "?g_011f2250@@3VVATS@@A": "0x011f2250",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?FalloutAudio_SetMainMenuMusic@@YAXE@Z": "0x00761460"
    }
   },
   {
@@ -119311,9 +119312,6 @@
     "?StartMenu_SetFlag@StartMenu_Wrap@fnv_007d5f80@@QAEXW4Flag@StartMenu@@_N@Z": "0x0075f6f0",
     "?StartMenu_SetFlag@StartMenu_Wrap@fnv_007d6c90@@QAEXW4Flag@StartMenu@@_N@Z": "0x0075f6f0",
     "?StartMenu_SetFlag@StartSaveMenu@fnv_007d5af0@@QAEXH_N@Z": "0x0075f6f0",
-    "?FalloutAudio_SetMainMenuMusic@@YAX_N@Z": "0x00761460",
-    "?FalloutAudio_SetMainMenuMusic@fnv_007cb5b0@@YAX_N@Z": "0x00761460",
-    "?FalloutAudio_SetMainMenuMusic@fnv_007d6c90@@YAX_N@Z": "0x00761460",
     "?ListBox_int_RemoveAll@FUN_007d6f80@p07@@QAEXXZ": "0x007d7290",
     "?ListBox_int_IsEnabled@LBInt@fnv_007ce9b0@@QAE_NXZ": "0x00764e40",
     "?TileShaderProperty_SetAlphaTexture@NodeObj@fnv_007d51a0@@QAEXI@Z": "0x007700b0",
@@ -120141,7 +120139,8 @@
     "?EndSlowMotion@PlayerCharacter@@QAEXH_N@Z": "0x0093e770",
     "?g_011f2250@@3VVATS@@A": "0x011f2250",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?DAT_011c7568@fnv_007d20f0@@3VSetting@@A": "0x011c7568"
+    "?DAT_011c7568@fnv_007d20f0@@3VSetting@@A": "0x011c7568",
+    "?FalloutAudio_SetMainMenuMusic@@YAXE@Z": "0x00761460"
    },
    "eh_tails": [
     {
@@ -120205,7 +120204,6 @@
     "?TES_ShowLoadingMenu@MainMenuWorldAccess@@QAEXHHH@Z": "0x00457d70",
     "?Interface_HideMenus@@YAXXZ": "0x00703610",
     "?Interface_CloseAllSupportMenus@@YAXH@Z": "0x00706320",
-    "?FalloutAudio_SetMainMenuMusic@@YAX_N@Z": "0x00761460",
     "?kMainMenuFromIngameMenuRetnAddr@MainMenuResetAccess@@QAEXXZ": "0x007d0b90",
     "?XGamerProfile_ForcePresenceUpdate@BGSSaveLoadUI_startmenu_rtm_variant@@QAEXXZ": "0x007d0bb0",
     "?XGamerProfile_SetPlayingFlag@BGSSaveLoadUI_startmenu_rtm_variant@@QAEX_N@Z": "0x007d0bd0",
@@ -120223,7 +120221,8 @@
     "_memset": "0x00403d30",
     "_sprintf_s": "0x00406d00",
     "$SG74688": "0x01076f3c",
-    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70"
+    "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
+    "?FalloutAudio_SetMainMenuMusic@@YAXE@Z": "0x00761460"
    }
   },
   {
@@ -135643,8 +135642,6 @@
     "?VATSEffect_FreeOcclusionQueries@Receiver86@@QAEXXZ": "0x008026b0",
     "?FalloutAudioMedia_Shutdown@@YAHZZ": "0x0082f9c0",
     "?FUN_008304a0@@YAHZZ": "0x008304a0",
-    "?FalloutAudioMedia_MediaMenuPause@@YAHZZ": "0x00830640",
-    "?FalloutAudioMedia_MediaMenuUnPause@@YAHZZ": "0x00830660",
     "?FalloutRadio_Shutdown@@YAHZZ": "0x00832010",
     "?FUN_00832ad0@@YAHZZ": "0x00832ad0",
     "?RevertAllChanges@FUN_007d6bd0_save@fnv_008774a0@@QAEXXZ": "0x0084a840",
@@ -136734,7 +136731,9 @@
     "?DAT_01012070@@3NB": "0x01012070",
     "?BSBound_Tag@@YAPBVNiFixedString@@XZ": "0x0050ea90",
     "?GetExtraData@NiAVObject@@QAEPAVNiExtraData@@ABVNiFixedString@@@Z": "0x00a5bdd0",
-    "?SetRadioEnabled@FalloutRadio@@SA_N_N@Z": "0x008324e0"
+    "?SetRadioEnabled@FalloutRadio@@SA_N_N@Z": "0x008324e0",
+    "?FalloutAudioMedia_MediaMenuPause@@YAXXZ": "0x00830640",
+    "?FalloutAudioMedia_MediaMenuUnPause@@YAXXZ": "0x00830660"
    },
    "literal_symbols": [
     "??_C@_06NDELCHGE@3DMenu?$AA@"

@@ -12,8 +12,8 @@
 #include "fnv_native_task_interface.h"
 #include "media_lock.inl"
 
-// Observe the calls made by the extracted queries and worker, forwarding each
-// to the unmodified production functions and the same global critical section.
+// Forward queries, menu commands and worker calls to the unmodified production
+// lock functions, checking that each operation takes the shared lock once.
 enum class Access { Idle, ExpectEnter, Held, Released };
 static thread_local Access access = Access::Idle;
 
@@ -36,7 +36,6 @@ static void ObserveLeave()
 #include "media_state.inl"
 
 // The production thread only clears its slot if the command is still current.
-static int DAT_011dd370; // Number of running workers on entry to the finish block.
 static void Finish(int channel, int id2)
 {
     assert(access == Access::Idle);
@@ -47,6 +46,12 @@ static void Finish(int channel, int id2)
 }
 #undef FalloutAudioMedia_MediaAccessLeave
 #undef FalloutAudioMedia_MediaAccessEnter
+
+// Only the channel/menu part of the worker's pause decision, before the timer.
+static bool WorkerPauseRequested(char flags)
+{
+#include "worker_pause.inl"
+}
 
 template<class Function, class... Args>
 static auto Query(Function fn, Args... args)
@@ -98,6 +103,47 @@ struct Channel
             assert(std::memcmp(*path, "NONE", 5) == 0);
     }
 };
+
+static void CheckMenuCommand(void (__cdecl* command)(), unsigned char expected)
+{
+    assert(access == Access::Idle);
+    access = Access::ExpectEnter;
+    command();
+    assert(access == Access::Released);
+    access = Access::Idle;
+    assert(DAT_011dd312 == expected && DAT_011dd313 == 0x31 && DAT_011dcfa5 == 0x80);
+}
+
+static void CheckMenuPause(const Channel& first, const Channel& second)
+{
+    first.Seed(1);
+    second.Seed(4);
+    DAT_011dd370 = 2;
+    FalloutAudioMedia_MediaSetRadio(0x31);
+    FalloutAudio_SetMainMenuMusic(0x80);
+    assert(!WorkerPauseRequested(*first.flags) && WorkerPauseRequested(*second.flags));
+    for (int i = 0; i < 2; ++i)
+    {
+        CheckMenuCommand(FalloutAudioMedia_MediaMenuPause, 1);
+        assert(WorkerPauseRequested(*first.flags));
+        first.Check(1);
+        second.Check(4);
+    }
+    FalloutAudioMedia_MediaClear();
+    first.Check(0);
+    second.Check(0);
+    assert(DAT_011dd312 == 1 && WorkerPauseRequested(0));
+    assert(DAT_011dcfa5 == 0x80 && DAT_011dd370 == 2);
+    for (int i = 0; i < 2; ++i)
+    {
+        CheckMenuCommand(FalloutAudioMedia_MediaMenuUnPause, 0);
+        assert(!WorkerPauseRequested(0) && WorkerPauseRequested(4));
+    }
+    FalloutAudio_SetMainMenuMusic(0);
+    assert(DAT_011dcfa5 == 0 && DAT_011dd313 == 0x31);
+    FalloutAudioMedia_MediaSetRadio(0);
+    DAT_011dd370 = 0;
+}
 
 static void CheckPlayback(const Channel& first, const Channel& second)
 {
@@ -208,8 +254,10 @@ int main()
                          &DAT_011dd358, &DAT_011dd35c, &DAT_011dd360, &DAT_011dd364, &DAT_011dd368};
     first.Check(0, true);
     second.Check(0, true);
-    assert(DAT_011dd36c == 0);
+    assert(DAT_011dd36c == 0 && DAT_011dd370 == 0);
+    assert(DAT_011dcfa5 == 0 && DAT_011dd312 == 0 && !WorkerPauseRequested(0));
     CheckPlayback(first, second);
+    CheckMenuPause(first, second);
     CheckContendedFinish(first, second);
     DAT_011dd36c = 1;
     DAT_011dd370 = 4;
@@ -237,5 +285,5 @@ int main()
         second.Check(0);
         assert(DAT_011dd36c == 0);
     }
-    std::puts("Win32 media: radio, fading, duration, recursive lock, contention, worker cleanup and resets passed");
+    std::puts("Win32 media: menu pause, radio, fading, duration, recursive lock, contention, worker cleanup and resets passed");
 }

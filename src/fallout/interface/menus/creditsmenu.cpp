@@ -1,3 +1,4 @@
+#include "../../../../include/FalloutAudioMediaState.h"
 #include "../../../../include/NiGlobalStringTable.h"
 #include "../../../../include/CreditsMenu.h"
 #include "../../../../include/StartMenu.h"
@@ -45,7 +46,6 @@ struct CreditsModeOperations : StartMenu
     void StartMenu__EndCredits();
 };
 char __cdecl ConsumeByteAtE4(void);
-void __cdecl FalloutAudio_SetMainMenuMusic(bool);
 void __cdecl FalloutAudioMedia_MediaStop(void);
 struct FUN_008467b0_shell
 {
@@ -71,11 +71,9 @@ void __cdecl ContinuePlayingAfterCreditsCallback()
     }
 }
 
-extern unsigned char DAT_011dcfa5;
-
 // @fnv 0x00761460
 // src: COMMUNITY 0x00761460
-void FalloutAudio_SetMainMenuMusic(unsigned char value)
+void __cdecl FalloutAudio_SetMainMenuMusic(unsigned char value)
 {
     DAT_011dcfa5 = value;
 }

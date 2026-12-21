@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E430
+## Win32 checkpoint: E431
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,108 | **12,071** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,100 | **12,079** |
 | Full-game duplicate names | 617 | 580 | **37** |
-| Unresolved names in the six-level startup trace | 1,494 | 1,045 | **449** |
-| Separate modular check, with the expanded provider set (rechecked E430) | 8,057 | 4,013 | **4,044** |
+| Unresolved names in the six-level startup trace | 1,494 | 1,044 | **450** |
+| Separate modular check, with the expanded provider set (rechecked E431) | 8,057 | 4,013 | **4,044** |
 
-Compared with E429 (adf76483), the shared media lock cleared six full-game names, two on startup paths. No additions or duplicate changes. The modular count is a separate check.
+Compared with E430 (5ebf5731), menu playback flags and worker count cleared eight full-game names (12 mentions) including one startup name. No additions or duplicate changes. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,546 unresolved names, 17 duplicates and 136 startup names. Against the later integrated int280 build, the net reductions are 3,529, 14 and 163 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,554 unresolved names, 17 duplicates and 137 startup names. Against the later integrated int280 build, the net reductions are 3,537, 14 and 164 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E431: int431v: no library sources changed. The 93 input hashes remained stable. Gamebryo base 82 at 0/0; 90 and 93 libraries retain their 4,219 and 4,013 unresolved sets and zero duplicates.
 
 E430: int430v: no library units changed. Rechecked the E429 library inputs (93 unchanged hashes): Gamebryo base 82 at 0/0; 90 and 93 libraries retain their 4,219 and 4,013 unresolved sets and zero duplicates.
 
@@ -533,6 +535,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E431: The menu and media worker now share the raw pause byte 011DD312, main-menu music byte 011DCFA5 and active worker count 011DD370. All start zero and survive MediaClear; the existing media lock still brackets the counter updates. Eight PC music writes (11 calls with both start-menu variants) retain their exact arguments and all affected compiled caller instruction bytes are unchanged. Verified the two main-loop pause calls, two loading-menu unpauses and the save-load unpause. Shared declarations replace startup generator rewrites. All 68,666 mapped addresses and sizes are unchanged. Win32 test_media_state.py passed /Od and /O2 for repeated pause/unpause, both worker flags before the timer condition, raw 0x80 music and 0x31 radio bytes, nonzero worker count through reset, recursive locking, contention and cleanup. These checks do not start playback.
 - E430: Restored 00830470 and 00830490 with a single 24-byte Win32 critical section at 011DD3D8. The CRT constructs and destroys it at F9E0C0 / FD89D0. The resolved initializer matches the PC bytes; the destructor has one extra NOP. All 19 enter and 24 leave calls retain their compiled caller bytes and match PC ordering, including the second fade body, five early playback exits and four worker pairs. The command locks remain separate. All 68,666 mapped addresses and sizes are unchanged. Win32 media-state and form-ID tests passed /Od and /O2, including recursive acquisition, contention, reset, cleanup and dialogue round-trip. The x86 worker suite passed, including 64 media commands and idle shutdown. No in-game playback tested.
 - E429: Unified the radio and media declarations for 008325A0, 00830AD0, 00830750, 008308C0, 00833CE0 and 00833CF0. The media code owns the raw radio byte at 011DD313; MediaClear leaves it alone. Both PC callers zero-extend the normalized result of IsRadioPlaying; the first signed-char build did not, so the final signature uses unsigned char. All six caller bodies now match the pre-change instruction bytes, with all 26 calls to these targets matching PC counts and the changed relocations retaining their original PC addresses. Rebuilt 85 Win32 units and preserved all 68,666 address/size pairs. Win32 test_media_state.py, test_form_id_codec.py and test_first_word_reads.py passed /Od and /O2 including raw 0x80, reset, both channels, fading masks, high-bit duration, load, callbacks, cleanup and shutdown. Lock entry/exit ordering was observed at the call boundary; mutual exclusion and playback were not tested.
 - E428: Replaced four 4-byte global shells with distinct 12-byte BSSoundHandle objects for underwater, ambient, radio voice and radio static. Restored 008357E0 as the (context, skip) callback for both Pip-Boy and world sounds. The six PC data and callback references are no longer unresolved. The four initializer bodies match all 28 PC bytes each after resolving relocations, the four exit thunks differ only by one compiler NOP each. Both registration bodies retained every instruction byte and only their callback relocation changed. Verified all four Win32 layout checks and 68,666 original function address/size pairs. Win32 tools/test_form_id_codec.py passed /Od and /O2 with initial handle state, distinct storage, station +10h only, skip/null paths, disabled immediate completion even for invalid IDs, enabled registration and null callback. The test records manager dispatch; no device playback. Unrelated units still reference generic constructor/destructor names.
@@ -1689,6 +1692,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int428s/strict-x86 (85 rebuilt) | 114,125 | 580 | 1,049 | Strict -6/+0, startup -2/+0; duplicates unchanged. LNK1120 remains. |
 | int429t/strict-x86 (85 rebuilt) | 114,114 | 580 | 1,047 | Strict -11/+0, startup -2/+0; duplicate set unchanged. LNK1120 remains. |
 | int430s/strict-x86 (87 rebuilt) | 114,108 | 580 | 1,045 | Strict -6/+0, startup -2/+0; duplicate set unchanged. LNK1120 remains. |
+| int431s/strict-x86 (90 rebuilt) | 114,100 | 580 | 1,044 | Strict -8/+0, startup -1/+0; duplicate set unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1809,7 +1813,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Verify the media pause byte and the 008300C0 playback opener, including the release on file-open failure and the distinction between the menu and radio volumes.
+- Next: Restore the worker's three 0063D040 time reads and 00831DE0/00831E00 pause check to BSAudio and its embedded synchronization timer. Check callback order before bit changes. Keep the separate drift threshold and file opener under review.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.
