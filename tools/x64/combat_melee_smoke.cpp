@@ -37,7 +37,21 @@ void __fastcall heading(Actor* self, void*, NiPoint3& out)
     out.z = headingZ;
 }
 
-// Only supply the dispatch tables. Each slot invokes its real, qualified body.
+int sitState;
+unsigned sitQueries;
+int __fastcall sitSleep(Actor* self)
+{
+    assert(self == target.actor());
+    ++sitQueries;
+    return sitState;
+}
+
+// Qualified calls let the fixture exercise the real slot bodies.
+void __fastcall forceMode(ActorMover* self, void*, unsigned mode)
+{
+    self->ActorMover::ForceMoveMode(mode);
+}
+
 unsigned int __fastcall actorMode(ActorMover* self)
 {
     return self->ActorMover::GetMoveMode();
@@ -64,6 +78,7 @@ int main()
     void* slots[0x2ac / 4 + 1]{};
     slots[0x1f4 / 4] = reinterpret_cast<void*>(&position);
     slots[0x2ac / 4] = reinterpret_cast<void*>(&heading);
+    slots[0x214 / 4] = reinterpret_cast<void*>(&sitSleep);
     auto* table = slots;
     std::memcpy(attacker.storage, &table, sizeof(table));
     std::memcpy(target.storage, &table, sizeof(table));
@@ -81,7 +96,12 @@ int main()
     static_assert(offsetof(ActorMover, uiPreferredMoveMode) == 0x34);
     static_assert(offsetof(ActorMover, iCachedLastValidMoveMode) == 0x3c);
     static_assert(offsetof(ActorMover, bPathingFailed) == 0x70);
+    static_assert(offsetof(ActorMover, bForceMoveMode) == 0x71);
+    static_assert(offsetof(ActorMover, uiForcedMoveMode) == 0x38);
+    static_assert(sizeof(ActorMover) == 0x88 && sizeof(PlayerMover) == 0xa0);
     static_assert(offsetof(PlayerMover, MoveMode) == 0x94);
+    static_assert(offsetof(PlayerMover, LastTurnDir) == 0x98);
+    static_assert(offsetof(PlayerMover, fMinTurnTime) == 0x9c);
     alignas(PlayerMover) unsigned char moverBytes[sizeof(PlayerMover)]{};
     auto* mover = reinterpret_cast<PlayerMover*>(moverBytes);
     void* moverSlots[9]{};
@@ -91,6 +111,27 @@ int main()
     target.actor()->pActorMover = mover;
     mover->uiPreferredMoveMode = 0x12345678;
     mover->iCachedLastValidMoveMode = 0x89abcdef;
+    moverSlots[0xc / 4] = reinterpret_cast<void*>(&forceMode);
+    target.actor()->ForceMoveMode(0x4321abcd);
+    assert(mover->bForceMoveMode && mover->uiForcedMoveMode == 0x4321abcd);
+    assert(mover->ActorMover::GetPreferredMoveMode() == 0x12345678);
+    mover->pActor = target.actor();
+    mover->MoveMode = 0x200;
+    mover->LastTurnDir = 0x10;
+    mover->fMinTurnTime = 0.25f;
+    mover->ActorMover::UpdateTurnTimer(0.5f);
+    assert(mover->fMinTurnTime == 0.25f && sitQueries == 0);
+    mover->PlayerMover::UpdateTurnTimer(0.5f);
+    assert(mover->fMinTurnTime == -0.25f && mover->MoveMode == 0x210 && sitQueries == 1);
+    mover->PlayerMover::UpdateTurnTimer(0.5f);
+    assert(mover->fMinTurnTime == -0.25f && sitQueries == 1);
+    mover->PlayerMover::ClearMoveModePreference(0x10);
+    mover->PlayerMover::SetMoveModePreference(0x400);
+    sitState = 1;
+    mover->fMinTurnTime = 1;
+    mover->PlayerMover::UpdateTurnTimer(0.25f);
+    assert(mover->fMinTurnTime == 0.75f && sitQueries == 2);
+    assert(mover->PlayerMover::GetPreferredMoveMode() == 0x600);
     mover->MoveMode = 0x10;
     assert(target.actor()->GetActorStateFlags() == 0x89abcdef);
     mover->bPathingFailed = true;

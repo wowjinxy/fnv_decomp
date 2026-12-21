@@ -2,6 +2,7 @@
 // fallout/ai/combat/combatprocedureattackmelee.cpp: CombatProcedureAttackMelee, This, MeleeProc, CombatAttackHelper and more (57 functions)
 
 #include "../../../../include/Actor.h"
+#include "../../../../include/ActorMover.h"
 // CombatNode_combatprocedureattackmelee: local type (was include/CombatNode.h, which had no evidence of one real class); its methods are 0x00505c00 TESCombatStyle::GetPowerAttackF, 0x00505c20 TESCombatStyle::GetPowerAttackB, 0x005524b0 TESCombatStyle::GetPowerAttackChance, 0x006a9560 TESCombatStyle::GetPowerAttackL
 class CombatNode_combatprocedureattackmelee
 {
@@ -965,15 +966,6 @@ int CombatProcedureAttackMelee::ChooseMeleeAttack(bool abMidAttack, float afDist
     return iAttack;
 }
 
-struct TargetInterface
-{
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0c(int arg);
-};
-
-
 // Forwards the argument to the movement controller virtual method at slot 0x0C.
 // @fnv 0x008b3a20
 // src: XBOX_DEBUG_PDB 0x008b3a20
@@ -981,7 +973,7 @@ struct TargetInterface
 // pdb params: auiMoveMode
 void Actor::ForceMoveMode(int auiMoveMode)
 {
-    ((TargetInterface*)pActorMover)->v0c(auiMoveMode);
+    pActorMover->ForceMoveMode(auiMoveMode);
 }
 
 struct CombatProcBase

@@ -1,6 +1,3 @@
-extern "C" void* const DAT_0109297c[];
-
-
 // Fallout: New Vegas - original source reconstruction.
 // Source unit: fallout/ai/movement/playermover.cpp
 //
@@ -64,7 +61,7 @@ void PlayerMover::InitLoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
 // @fnv 0x009ea2f0
 // pdb: PlayerMover::UpdateTurnTimer | PlayerMover.obj | retail, object-file run extension, high
 // pdb params: fdeltaT
-void PlayerMover::SetMovementValue(float fdeltaT)
+void PlayerMover::UpdateTurnTimer(float fdeltaT)
 {
     if (fMinTurnTime > 0.0)
     {
@@ -184,7 +181,7 @@ void PlayerMover::Update(float fdeltaT)
 // pdb: PlayerMover::ForceMoveMode | PlayerMover.obj | debug, vtable slot, medium
 // pdb params: aiMoveMode
 // pdb locals: bsneakChanged, eaimGroup, sanimGroup, panim, pseq
-void PlayerMover::SetMoverMode(unsigned int auMode)
+void PlayerMover::ForceMoveMode(unsigned int auMode)
 {
     bool changed = (MoveMode & 0x400) != (auMode & 0x400);
     if (auMode & 0x30)
@@ -259,21 +256,16 @@ void PlayerMover::SetMoveModePreference(unsigned int auiPreferredMoveMode)
 }
 
 // @fnv 0x009e9e30
-// src: GUESS 0x009e9e30 (confidence: medium)
-// pdb: PlayerMover::~PlayerMover | PlayerMover.obj | debug, object-file gap fill, medium
-void PlayerMover::ResetVtableAndDestroyActorMover()
-{
-    *reinterpret_cast<int*>(this) = (int)DAT_0109297c;
-    ActorMover::~ActorMover();
-}
+// C++ installs the player table and then runs the base destructor once.
+PlayerMover::~PlayerMover() = default;
 
 void __cdecl _Deallocate(void*);
 // Calls FUN_009e9e30, then deallocates this object if auFlags has bit 0 set, and returns this.
 // @fnv 0x009e9e00
 // pdb: PlayerMover::`scalar deleting destructor' | PlayerMover.obj | debug, vtable slot, medium
-void* PlayerMover::FUN_009e9e00(unsigned int auFlags)
+void* PlayerMover::DestroyIfFlagged(unsigned int auFlags)
 {
-    ResetVtableAndDestroyActorMover();
+    this->~PlayerMover();
     if (auFlags & 1)
         _Deallocate(this);
     return this;
@@ -283,9 +275,9 @@ void* PlayerMover::FUN_009e9e00(unsigned int auFlags)
 // src: XBOX_PDB 0x009ea5a0
 // pdb: PlayerMover::SaveGame | PlayerMover.obj | retail, object-file run extension, high
 // pdb params: apSaveGameBuffer
-void PlayerMover::SaveGame_009ea5a0(BGSSaveFormBuffer* apSaveGameBuffer)
+void PlayerMover::SaveGame(BGSSaveFormBuffer* apSaveGameBuffer)
 {
-    ActorMover::SaveGame_009df100(apSaveGameBuffer);
+    ActorMover::SaveGame(apSaveGameBuffer);
     apSaveGameBuffer->SaveData(&SideVec, 0xC, 0);
     apSaveGameBuffer->SaveData(&MoveMode, 4, 0);
     apSaveGameBuffer->SaveData(&LastTurnDir, 4, 0);

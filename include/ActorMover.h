@@ -28,20 +28,20 @@ public:
     ~ActorMover();
 
     virtual void* DestroyIfFlagged(unsigned int flags);
-    virtual void SetMoveModeFlags(unsigned int);
-    virtual void ClearFlags(unsigned int mask);
-    virtual void SetAnimationFlags(unsigned short flags);
+    virtual void SetMoveModePreference(unsigned int);
+    virtual void ClearMoveModePreference(unsigned int mask);
+    virtual void ForceMoveMode(unsigned int moveMode);
     virtual void ResetMovementData();
-    virtual void Update_009dc120(float);
-    virtual void vf06();
-    virtual void vf07();
+    virtual void Update(float);
+    virtual void UpdateTurnTimer(float);
+    virtual unsigned int GetPreferredMoveMode();
     virtual unsigned int GetMoveMode();
     virtual bool GetPathingDelta(NiPoint3&);
-    virtual void SaveGame_009df100(BGSSaveFormBuffer* apSaveGameBuffer);
-    virtual void LoadGame_009df3d0(BGSLoadFormBuffer* apLoadGameBuffer);
-    virtual void InitLoadGame_009df8c0(BGSLoadFormBuffer* buffer);
+    virtual void SaveGame(BGSSaveFormBuffer* apSaveGameBuffer);
+    virtual void LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
+    virtual void InitLoadGame(BGSLoadFormBuffer* buffer);
     virtual void FinishLoadGame_009dfa00(BGSLoadFormBuffer* buffer);
-    virtual void ResetPathingState(BGSLoadFormBuffer* apBuffer);
+    virtual void Revert(BGSLoadFormBuffer* apBuffer);
 
     NiPoint3 LookAtPoint;                 // 0x04 // src: XBOX_RETAIL_PDB +0x4 (old: m_kLookAtTargetPosition)
     NiPoint3 CachedMoveDelta;                        // 0x10 // src: XBOX_RETAIL_PDB +0x10 (old: m_kPathingDelta)
@@ -88,13 +88,9 @@ public:
     void UpdateMovementStatus(bool);
     bool HasActiveMovement();
     void ForceStopMoving();
-    void Revert(BGSLoadFormBuffer* apBuffer);
-    void LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-    void InitLoadGame(BGSLoadFormBuffer* apBuffer);
     bool GetLookAtTargetPosition(NiPoint3& point);
     unsigned int GetCurrentMoveModeType();
     void UpdatePackageData(TESPackage*);
-    void ForceMoveMode(int aiMoveMode);
     void UpdateTeleportPathState();
     void UpdateFlagFromTarget();
     DcVec* GetVec(DcVec* out, float f);

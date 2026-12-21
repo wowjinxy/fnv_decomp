@@ -73380,7 +73380,7 @@
     },
     {
      "address": "0x009daec0",
-     "symbol": "??_GActorMover@@QAEPAXI@Z",
+     "symbol": "?DestroyIfFlagged@ActorMover@@UAEPAXI@Z",
      "size": 44
     },
     {
@@ -73445,7 +73445,7 @@
     },
     {
      "address": "0x009dc120",
-     "symbol": "?Update_009dc120@ActorMover@@UAEXM@Z",
+     "symbol": "?Update@ActorMover@@UAEXM@Z",
      "size": 1032
     },
     {
@@ -73605,17 +73605,17 @@
     },
     {
      "address": "0x009ddf60",
-     "symbol": "?SetMoveModeFlags@ActorMover@@UAEXI@Z",
+     "symbol": "?SetMoveModePreference@ActorMover@@UAEXI@Z",
      "size": 217
     },
     {
      "address": "0x009de040",
-     "symbol": "?ClearFlags@ActorMover@@UAEXI@Z",
+     "symbol": "?ClearMoveModePreference@ActorMover@@UAEXI@Z",
      "size": 30
     },
     {
      "address": "0x009de060",
-     "symbol": "?ForceMoveMode@ActorMover@@QAEXH@Z",
+     "symbol": "?ForceMoveMode@ActorMover@@UAEXI@Z",
      "size": 29
     },
     {
@@ -73695,17 +73695,17 @@
     },
     {
      "address": "0x009df100",
-     "symbol": "?SaveGame_009df100@ActorMover@@UAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGame@ActorMover@@UAEXPAVBGSSaveFormBuffer@@@Z",
      "size": 715
     },
     {
      "address": "0x009df3d0",
-     "symbol": "?LoadGame_009df3d0@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 1260
     },
     {
      "address": "0x009df8c0",
-     "symbol": "?InitLoadGame_009df8c0@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?InitLoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 314
     },
     {
@@ -73715,7 +73715,7 @@
     },
     {
      "address": "0x009dfb80",
-     "symbol": "?ResetPathingState@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?Revert@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 464
     }
    ],
@@ -74188,17 +74188,19 @@
     "__ehhandler$?BackGroundBuildPath@ActorMover@@QAE_NPBVPathingRequest@@@Z": "0x00f1ba6f",
     "__ehhandler$?SetGoal_009dba50@ActorMover@@QAE_NHHHMH@Z": "0x00f1bacb",
     "__ehhandler$?SetGoalAndAngle@ActorMover@@QAE_NHHHMMH@Z": "0x00f1bacb",
-    "__ehhandler$?Update_009dc120@ActorMover@@UAEXM@Z": "0x00f1bb38",
+    "__ehhandler$?Update@ActorMover@@UAEXM@Z": "0x00f1bb38",
     "__ehhandler$?RequestRotateActor_009dce80@ActorMover@@QAE_NM_N@Z": "0x00f00bdb",
     "__ehhandler$?FinishMoving@ActorMover@@QAEX_N@Z": "0x00f1bb6f",
-    "__ehhandler$?LoadGame_009df3d0@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00f1bc45",
-    "__ehhandler$?InitLoadGame_009df8c0@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00f1bc68",
+    "__ehhandler$?LoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00f1bc45",
+    "__ehhandler$?InitLoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00f1bc68",
     "__ehhandler$?FinishLoadGame_009dfa00@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00f1bcaf",
     "__ehhandler$?GetPathManager@@YAPAUPathManager@@XZ": "0x00eeee3e",
     "__ehhandler$?PathingRequest_SetOrigin@FUN_006e29f0_shell@fnv_006e29f0@@QAEXPAVActor@@@Z": "0x00f05b08",
     "__ehhandler$?ClearDataForNewPathingRequest@ActorMover@@QAEX_N@Z": "0x00f1ba9f",
-    "__ehhandler$?ResetPathingState@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00ef00ef",
-    "__ehhandler$?SetMoveModeFlags@ActorMover@@UAEXI@Z": "0x00eed64b",
+    "__ehhandler$?Revert@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x00ef00ef",
+    "__ehhandler$?SetMoveModePreference@ActorMover@@UAEXI@Z": "0x00eed64b",
+    "?UpdateTurnTimer@ActorMover@@UAEXM@Z": "0x004534f0",
+    "?GetPreferredMoveMode@ActorMover@@UAEIXZ": "0x005f36f0",
     "__ehhandler$?SetMoveTarget@ActorMover@@QAEXVNiPoint3@@@Z": "0x00eed64b",
     "__ehhandler$?SetupPathingRequest@fnv_009dbc90@@YAXPAVActor@@PAVPathingRequest@@ABVNiPoint3@@PAVTESObjectCELL@@PAVTESWorldSpace@@MPAX@Z": "0x00f05218",
     "__ehhandler$?UpdatePathMovement@ActorMover@@QAEXXZ": "0x00f1bba9",
@@ -75579,32 +75581,32 @@
    "functions": [
     {
      "address": "0x009e9dc0",
-     "symbol": "?SetMoveModePreference@PlayerMover@@QAEXI@Z",
+     "symbol": "?SetMoveModePreference@PlayerMover@@UAEXI@Z",
      "size": 27
     },
     {
      "address": "0x009e9de0",
-     "symbol": "?ClearMoveModePreference@PlayerMover@@QAEXI@Z",
+     "symbol": "?ClearMoveModePreference@PlayerMover@@UAEXI@Z",
      "size": 25
     },
     {
      "address": "0x009e9e00",
-     "symbol": "?FUN_009e9e00@PlayerMover@@QAEPAXI@Z",
+     "symbol": "?DestroyIfFlagged@PlayerMover@@UAEPAXI@Z",
      "size": 44
     },
     {
      "address": "0x009e9e30",
-     "symbol": "?ResetVtableAndDestroyActorMover@PlayerMover@@QAEXXZ",
+     "symbol": "??1PlayerMover@@QAE@XZ",
      "size": 28
     },
     {
      "address": "0x009e9e50",
-     "symbol": "?Update@PlayerMover@@QAEXM@Z",
+     "symbol": "?Update@PlayerMover@@UAEXM@Z",
      "size": 1177
     },
     {
      "address": "0x009ea2f0",
-     "symbol": "?SetMovementValue@PlayerMover@@QAEXM@Z",
+     "symbol": "?UpdateTurnTimer@PlayerMover@@UAEXM@Z",
      "size": 111
     },
     {
@@ -75619,7 +75621,7 @@
     },
     {
      "address": "0x009ea3e0",
-     "symbol": "?SetMoverMode@PlayerMover@@QAEXI@Z",
+     "symbol": "?ForceMoveMode@PlayerMover@@UAEXI@Z",
      "size": 391
     },
     {
@@ -75629,28 +75631,28 @@
     },
     {
      "address": "0x009ea5a0",
-     "symbol": "?SaveGame_009ea5a0@PlayerMover@@QAEXPAVBGSSaveFormBuffer@@@Z",
+     "symbol": "?SaveGame@PlayerMover@@UAEXPAVBGSSaveFormBuffer@@@Z",
      "size": 112
     },
     {
      "address": "0x009ea610",
-     "symbol": "?LoadGame@PlayerMover@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?LoadGame@PlayerMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 104
     },
     {
      "address": "0x009ea680",
-     "symbol": "?InitLoadGame@PlayerMover@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?InitLoadGame@PlayerMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 25
     },
     {
      "address": "0x009ea6a0",
-     "symbol": "?Revert@PlayerMover@@QAEXPAVBGSLoadFormBuffer@@@Z",
+     "symbol": "?Revert@PlayerMover@@UAEXPAVBGSLoadFormBuffer@@@Z",
      "size": 100
     }
    ],
    "symbols": {
-    "?SetMovementValue@PlayerMover@@QAEXM@Z": "0x009ea2f0",
-    "?SetMoverMode@PlayerMover@@QAEXI@Z": "0x009ea3e0",
+    "?UpdateTurnTimer@PlayerMover@@UAEXM@Z": "0x009ea2f0",
+    "?ForceMoveMode@PlayerMover@@UAEXI@Z": "0x009ea3e0",
     "??1ActorMover@@QAE@XZ": "0x009daef0",
     "??HNiPoint3@@QBE?AV0@ABV0@@Z": "0x00439e90",
     "?BlendOut@Animation@@QAEXH_N@Z": "0x004994f0",
@@ -75661,8 +75663,8 @@
     "?PlayerCharacter_Is3rdPerson@PlayerCharacter@@QAE_NXZ": "0x004eaf60",
     "?FUN_0050d4a0@PlayerCharacter@@QAE_NXZ": "0x0050d4a0",
     "?bhkCharacterListener_StuckToSomeone@ControllerState@bhkCharacterController@@QAE_NXZ": "0x008b7320",
-    "?SaveGame_009df100@ActorMover@@UAEXPAVBGSSaveFormBuffer@@@Z": "0x009df100",
-    "?ResetVtableAndDestroyActorMover@PlayerMover@@QAEXXZ": "0x009e9e30",
+    "?SaveGame@ActorMover@@UAEXPAVBGSSaveFormBuffer@@@Z": "0x009df100",
+    "??1PlayerMover@@QAE@XZ": "0x009e9e30",
     "?Float@SettingT_GameSettingCollection_@@QAEPATSETTING_VALUE@@XZ": "0x00403e20",
     "?GetActorStateFlags@Actor@@QAEIXZ": "0x008846e0",
     "?GetAddTopicList@TESTopicInfo@@QAEPAV?$BSSimpleList@PAVTESTopic@@@@XZ": "0x00436aa0",
@@ -75678,15 +75680,15 @@
     "?GetPhysicsCharacterController@PlayerCharacter@@QAEPAVbhkCharacterController@@XZ": "0x009306d0",
     "?GetScale@PlayerCharacter@@QAEMXZ": "0x00567400",
     "?GetTarget@LowProcess@@UBEPAVTESObjectREFR@@XZ": "0x008d6f30",
-    "?InitLoadGame@ActorMover@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x009df8c0",
+    "?InitLoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x009df8c0",
     "?IsAimAnimation@TESAnimGroup@@SA_NG@Z": "0x005f2630",
     "?IsAlert@PlayerCharacter@@QAE_NXZ": "0x008bbc10",
     "?IsCellInterior@TESObjectCELL@@QBE_NXZ": "0x00425fd0",
     "?Length@NiPoint3@@QBEMXZ": "0x00457990",
-    "?LoadGame@ActorMover@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x009df3d0",
+    "?LoadGame@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x009df3d0",
     "?Actor_GetKnockedDownMovementDelta@PlayerCharacter@@QAE_NAAVNiPoint3@@@Z": "0x00886b30",
     "?ReadDataBlock@BGSLoadGameBuffer@@QAEXPAXI@Z": "0x00864980",
-    "?Revert@ActorMover@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x009dfb80",
+    "?Revert@ActorMover@@UAEXPAVBGSLoadFormBuffer@@@Z": "0x009dfb80",
     "?SaveData@BGSSaveFormBuffer@@QAEXPAXHH@Z": "0x00865e50",
     "?UpdatePlayerStatus@PlayerMover@@QAEXI_N@Z": "0x009ea360",
     "?ZERO@NiPoint3@@2V1@B": "0x011f426c",
@@ -75699,7 +75701,9 @@
     "__real@3ff921fb60000000": "0x01030f38",
     "__real@4040000000000000": "0x0102f070",
     "__real@bf800000": "0x01012054",
-    "_DAT_0109297c": "0x0109297c"
+    "?GetPreferredMoveMode@PlayerMover@@UAEIXZ": "0x009185e0",
+    "?GetMoveMode@PlayerMover@@UAEIXZ": "0x009185e0",
+    "??_7PlayerMover@@6B@": "0x0109297c"
    }
   },
   {

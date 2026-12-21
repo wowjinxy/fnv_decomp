@@ -334,6 +334,18 @@ bool ActorMover::IsPathingComplete()
     }
 }
 
+// PC slot 6 (004534F0) consumes one argument and returns immediately.
+// Only the player has a turn timer.
+void ActorMover::UpdateTurnTimer(float)
+{
+}
+
+// PC slot 7 (005F36F0) returns the entire preference, not just bits 8-15.
+unsigned int ActorMover::GetPreferredMoveMode()
+{
+    return uiPreferredMoveMode;
+}
+
 // @fnv 0x009dd130
 // src: XBOX_PDB 0x009dd130
 unsigned int ActorMover::GetPreferredMoveModeType()
@@ -389,7 +401,7 @@ struct Dummy_0xe4
 // @fnv 0x009ddf60
 // pdb: ActorMover::SetMoveModePreference | ActorMover.obj | retail, vtable slot, high
 // pdb params: auiPreferredMoveMode
-void ActorMover::SetMoveModeFlags(unsigned int auiPreferredMoveMode)
+void ActorMover::SetMoveModePreference(unsigned int auiPreferredMoveMode)
 {
     if (auiPreferredMoveMode & 0xff00)
     {
@@ -664,7 +676,7 @@ void FUN_006d3ae0::SetValue(float value)
 // src: XBOX_PDB 0x009de060
 // pdb: ActorMover::ForceMoveMode | ActorMover.obj | debug, upstream name already matches, high
 // pdb params: aiMoveMode
-void ActorMover::ForceMoveMode(int aiMoveMode)
+void ActorMover::ForceMoveMode(unsigned int aiMoveMode)
 {
     bForceMoveMode = true;
     uiForcedMoveMode = aiMoveMode;
@@ -759,7 +771,7 @@ extern NiPoint3 _NiPoint3_ZERO;
 // @fnv 0x009dfb80
 // pdb: ActorMover::Revert | ActorMover.obj | retail, vtable slot, high
 // pdb params: apLoadGameBuffer
-void ActorMover::ResetPathingState(BGSLoadFormBuffer* apLoadGameBuffer)
+void ActorMover::Revert(BGSLoadFormBuffer* apLoadGameBuffer)
 {
     using namespace fnv_009dfb80;
     if (bWaitingForPath)
@@ -926,7 +938,7 @@ bool ActorMover::ComputePathPassesThroughPlayersArea()
 }
 
 // @fnv 0x009de040
-void ActorMover::ClearFlags(unsigned int mask)
+void ActorMover::ClearMoveModePreference(unsigned int mask)
 {
     uiPreferredMoveMode &= ~mask;
 }
@@ -1247,7 +1259,7 @@ struct SPathReq
 // pdb: ActorMover::InitLoadGame | ActorMover.obj | retail, vtable slot, high
 // pdb params: apLoadGameBuffer
 // pdb locals: pcombatController, plosRequest
-void ActorMover::InitLoadGame_009df8c0(BGSLoadFormBuffer* apLoadGameBuffer)
+void ActorMover::InitLoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
 {
     using namespace fnv_009df8c0;
     if (m_pPathHandler)
@@ -1802,7 +1814,7 @@ struct Proc11 : public ProcVt11
 // pdb: ActorMover::Update | ActorMover.obj | retail, vtable slot, high
 // pdb params: fdeltaT
 // pdb locals: pprocess, msg, ilastLoadedVirtualNodeIndex, plastLoadedVirtualNode
-void ActorMover::Update_009dc120(float fdeltaT)
+void ActorMover::Update(float fdeltaT)
 {
     if (bStopMovementNextUpdate)
     {
@@ -3106,7 +3118,7 @@ struct SavedLocation
 // pdb: ActorMover::SaveGame | ActorMover.obj | retail, vtable slot, high
 // pdb params: apSaveGameBuffer
 // pdb locals: ioffset, cflags, ctype
-void ActorMover::SaveGame_009df100(BGSSaveFormBuffer* apSaveGameBuffer)
+void ActorMover::SaveGame(BGSSaveFormBuffer* apSaveGameBuffer)
 {
     apSaveGameBuffer->FUN_00865e50(&iPreviousNode, 2, 0);
     apSaveGameBuffer->FUN_00865e50(&iNextNode, 2, 0);
@@ -3298,7 +3310,7 @@ void Warning(const char*, ...);
 // pdb: ActorMover::LoadGame | ActorMover.obj | retail, string-set bridge, high
 // pdb params: apLoadGameBuffer
 // pdb locals: cflags, clearStaleNavPath, ioffset, ctype, i
-void ActorMover::LoadGame_009df3d0(BGSLoadFormBuffer* apLoadGameBuffer)
+void ActorMover::LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
 {
     using namespace loadpath;
     ((loadpath::Buffer*)apLoadGameBuffer)->Read(&iPreviousNode, 2);

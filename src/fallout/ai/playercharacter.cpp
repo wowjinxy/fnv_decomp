@@ -10445,7 +10445,7 @@ class CharacterActionState : public Actor
     void PlayerCharacter_Sneak();
 };
 
-// Masks the current move mode with 0xCC00, ORs in 0x0400, and passes the combined flags to m_pActorMover->SetAnimationFlags.
+// Keep the PC's low-word mask before forcing the full mover mode.
 // @fnv 0x0093dd20
 // src: XBOX_PDB 0x0093dd20
 // pdb: PlayerCharacter::Sneak | PlayerCharacter.obj | retail, upstream name already matches, high
@@ -10456,7 +10456,7 @@ void CharacterActionState::PlayerCharacter_Sneak()
     unsigned short flags = 0;
     flags = currentGroup & 0xCC00;
     flags |= 0x0400;
-    pActorMover->SetAnimationFlags(flags);
+    pActorMover->ForceMoveMode(flags);
 }
 
 namespace fnv_0093dd80 {
@@ -38331,9 +38331,7 @@ void FUN_0095f590_shell::PlayerCharacter_SetControlsDisabled_0095f590(unsigned c
     {
         moveMode = static_cast<unsigned short>(GetActorStateFlags());
         moveMode &= ~0x400;
-        reinterpret_cast<ActorMover*>(
-            *reinterpret_cast<ActorMover**>(reinterpret_cast<char*>(this) + 0x190))
-            ->SetAnimationFlags(moveMode);
+        pActorMover->ForceMoveMode(moveMode);
     }
 }
 

@@ -8800,7 +8800,7 @@ struct FUN_008b39f0_shell : public Actor
 // pdb params: auiMoveMode
 void FUN_008b39f0_shell::Actor_SetMoveMode(unsigned int auiMoveMode)
 {
-    (*(::ActorMover**)((char*)this + 0x190))->SetMoveModeFlags(auiMoveMode);
+    pActorMover->SetMoveModePreference(auiMoveMode);
 }
 
 // @fnv 0x008b3ab0

@@ -11,24 +11,24 @@ class PlayerMover : public ActorMover
 public:
     ~PlayerMover();
 
-    void SetMoveModePreference(unsigned int auiPreferredMoveMode);
-    void ClearMoveModePreference(unsigned int auiPreferredMoveMode);
-    void* FUN_009e9e00(unsigned int auFlags);
-    void ResetVtableAndDestroyActorMover();
-    void SaveGame_009ea5a0(BGSSaveFormBuffer* apSaveGameBuffer);
+    void* DestroyIfFlagged(unsigned int auFlags) override;
+    void SetMoveModePreference(unsigned int auiPreferredMoveMode) override;
+    void ClearMoveModePreference(unsigned int auiPreferredMoveMode) override;
+    void ForceMoveMode(unsigned int auMode) override;
+    void Update(float fdeltaT) override;
+    void UpdateTurnTimer(float fdeltaT) override;
+    unsigned int GetPreferredMoveMode() override { return GetActorStateFlags(); }
+    unsigned int GetMoveMode() override { return GetActorStateFlags(); }
+    void SaveGame(BGSSaveFormBuffer* apSaveGameBuffer) override;
+    void LoadGame(BGSLoadFormBuffer* apLoadGameBuffer) override;
+    void InitLoadGame(BGSLoadFormBuffer* apLoadGameBuffer) override;
+    void Revert(BGSLoadFormBuffer* apLoadGameBuffer) override;
 
-    void Revert(BGSLoadFormBuffer* apLoadGameBuffer);
-    void LoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-    void InitLoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
-    void SetMovementValue(float fdeltaT);
-    void Update(float fdeltaT);
-    void SetMoverMode(unsigned int auMode);
     void UpdatePlayerStatus(unsigned int auMode, bool abSet);
     void SetSideVec(const NiPoint3& arSideVec);
     void ClearMode(unsigned int auMode);
     // The PC also folds unrelated, nonvirtual +0x94 reads into this getter.
     unsigned int GetActorStateFlags();
-    unsigned int GetMoveMode() override { return GetActorStateFlags(); }
 
     NiPoint3 SideVec; // src: XBOX_RETAIL_PDB +0x88 (old: m_kSideVec)
     unsigned int MoveMode; // src: XBOX_RETAIL_PDB +0x94 (old: ByteAndFlagState)
