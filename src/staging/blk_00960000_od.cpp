@@ -1,4 +1,5 @@
 #include "../../include/SettingT.h"
+#include "../../include/CombatLocationInfo.h"
 
 // src/staging/blk_00960000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
@@ -7553,7 +7554,6 @@ struct MoveBoolSetting
     bool* Bool();
 };
 extern MoveBoolSetting g_011f1840;
-extern float DAT_011a56b4, DAT_011a5654;
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 struct IdleAction
@@ -7802,7 +7802,7 @@ void CombatMove::CombatController_UpdateLow()
                         if (goal.CombatLocation_GetFlag(1))
                             actionB = new IdleAction(12);
                         else
-                            actionB = new TravelAction(&goal, DAT_011a56b4, 12);
+                            actionB = new TravelAction(&goal, g_combatLocationInfo[12].fRadius, 12);
                         SetMovementProcedure(actionB);
                     }
                 }
@@ -7817,7 +7817,7 @@ void CombatMove::CombatController_UpdateLow()
                 goal.CombatLocation_CombatLocation();
                 goal.CombatLocation_SetRef(target);
                 if (brain->CombatState_CheckMovement_009a02a0(goal.ref_006815c0(), 1, 1))
-                    SetMovementProcedure(new TravelAction(&goal, DAT_011a5654, 0));
+                    SetMovementProcedure(new TravelAction(&goal, g_combatLocationInfo[0].fRadius, 0));
                 break;
             }
             case 3: {
@@ -7833,7 +7833,7 @@ void CombatMove::CombatController_UpdateLow()
                     if (current3.BGSWorldLocation_GetDistanceSquared(&position7) > 100.0)
                     {
                         goal.AssignV4(&position7);
-                        SetMovementProcedure(new TravelAction(&goal, DAT_011a5654, 15));
+                        SetMovementProcedure(new TravelAction(&goal, g_combatLocationInfo[0].fRadius, 15));
                         next = 3;
                     }
                 }

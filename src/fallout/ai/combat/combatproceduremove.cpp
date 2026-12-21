@@ -1,4 +1,31 @@
 #include "../../../../include/CombatProcedureMove.h"
+#include "../../../../include/CombatLocationInfo.h"
+
+// PC 0x011a5650. The flanking case has its own avoidance path.
+const CombatLocationInfo g_combatLocationInfo[22] = {
+    {true,  true,  true,  true,   64.0f}, // 0
+    {true,  true,  true,  true,  128.0f},
+    {true,  true,  true,  true,   10.0f},
+    {false, true,  false, false,  10.0f},
+    {true,  true,  true,  false,  10.0f}, // 4
+    {true,  true,  true,  true,   10.0f},
+    {true,  true,  true,  true,   10.0f},
+    {false, true,  true,  true,   10.0f},
+    {false, true,  true,  false,  10.0f}, // 8
+    {false, true,  true,  true,   10.0f},
+    {false, true,  true,  true,   10.0f},
+    {false, true,  true,  true,   10.0f},
+    {false, false, false, true,   10.0f}, // 12
+    {false, true,  true,  true,  128.0f},
+    {false, true,  true,  true,   10.0f},
+    {true,  false, true,  true,   64.0f},
+    {false, true,  true,  true,   10.0f}, // 16
+    {false, true,  true,  true,  128.0f},
+    {false, true,  true,  true,  128.0f},
+    {false, true,  true,  true,  128.0f},
+    {false, true,  true,  true,  128.0f},
+    {false, true,  true,  true,  128.0f},
+};
 #include "../../../../include/CombatTargetTimestamp.h"
 #include "../../../../include/CombatProcedureEngageTarget.h"
 #include "../../../../include/CombatProcedureAttackRanged.h"
@@ -412,16 +439,6 @@ struct IMValue
 {
     ResultValue* FUN_004fb070(TargetActor*, void*);
 };
-struct ModeValue
-{
-    char unk00;
-    char unk01;
-    char unk02;
-    unsigned char enabled;
-    int unk04;
-};
-extern ModeValue DAT_011a5650[];
-// Calls the vtable getter on the holder, updates the target, and writes values to output depending on unk3c and DAT_011a5650[unk3c].enabled.
 // @fnv 0x009d82e0
 // pdb: CombatProcedureMove::CreateAvoidNodeArray | CombatProcedureMove.obj | debug, call graph, medium
 // pdb params: arspAvoidNodeArray
@@ -444,7 +461,7 @@ void CombatProcedureMove::UpdateOutput(OutputValue* output)
         actor = GetTarget();
         break;
     }
-    if (DAT_011a5650[iLocation].enabled)
+    if (g_combatLocationInfo[iLocation].bUseMovementAvoidance)
     {
         output->Assign(
             reinterpret_cast<IMValue*>(pCombatController)->FUN_004fb070(holder, reinterpret_cast<MemberValue*>(&startTransform)->FUN_006815c0(0.0f, output->Modelloader_GetReferencedThis()))->CombatGroup_CreateMovementAvoidNodeArray(actor));
@@ -724,14 +741,6 @@ bool Probe(MoveProbe*, MoveVec*, int, int);
 bool InRange(const MoveVec&, const MoveVec&, const MoveVec&, const MoveVec&);
 void UpdateMove(MoveOwner*, MovePath*, MoveVec*, MoveVec*);
 float MoveAmount(MoveRef*, int, int);
-struct ByteAndFlagState
-{
-    char x, y;
-    bool enabled;
-    char z;
-    int flags;
-};
-extern ByteAndFlagState MoveModes[];
 extern bool DAT_011a5bfc;
 // @fnv 0x009d6ca0
 // src: XBOX_PDB 0x009d6ca0
@@ -908,7 +917,7 @@ void CombatProcedureMove::Update_009d6ca0()
                 return;
             return;
         }
-        if (!DAT_011a5bfc && eState == 1 && !actorsB->Busy() && !actorStatus5 && MoveModes[iLocation].enabled &&
+        if (!DAT_011a5bfc && eState == 1 && !actorsB->Busy() && !actorStatus5 && g_combatLocationInfo[iLocation].bUseCoveredMove &&
             manager2->Allowed(1))
         {
             float radius5 = 256.0f;
@@ -1282,7 +1291,7 @@ bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
     void* e = 0;
     Request052 j;
     SpecialRequest052 f;
-    if (DAT_011a5bfc && (unsigned char)DAT_011a5650[iLocation].unk02 && k->IsFlagSet(1) && !a->FUN_00931850())
+    if (DAT_011a5bfc && g_combatLocationInfo[iLocation].bUseCoveredMove && k->IsFlagSet(1) && !a->FUN_00931850())
     {
         k->BuildCoveredMoveRequest(&f);
         f.FUN_00705b10(iLocation);

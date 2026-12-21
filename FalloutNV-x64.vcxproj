@@ -3601,6 +3601,7 @@
     <ClInclude Include="include\CombatGroupStrategyFallBack.h" />
     <ClInclude Include="include\CombatGroupStrategyFlank.h" />
     <ClInclude Include="include\CombatManager.h" />
+    <ClInclude Include="include\CombatLocationInfo.h" />
     <ClInclude Include="include\CombatPlan.h" />
     <ClInclude Include="include\CombatPlanner.h" />
     <ClInclude Include="include\CombatProcedure.h" />

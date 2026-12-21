@@ -12131,6 +12131,9 @@
     <ClInclude Include="include\CombatManager.h">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="include\CombatLocationInfo.h">
+      <Filter>include</Filter>
+    </ClInclude>
     <ClInclude Include="include\CombatPlan.h">
       <Filter>include</Filter>
     </ClInclude>

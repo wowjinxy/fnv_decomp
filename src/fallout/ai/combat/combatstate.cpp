@@ -1,4 +1,5 @@
 #include "../../../../include/SettingT.h"
+#include "../../../../include/CombatLocationInfo.h"
 // fallout/ai/combat/combatstate.cpp: CombatState, Host, Holder and shared BSSimpleArray specializations (141 functions)
 
 #include "../../../../include/ActorCombatGroup.h"
@@ -9491,15 +9492,6 @@ struct CombatLocations
     void CombatPlannerData_SetCombatCoverLocation(int aiLocation, CombatSearch* apCombatCoverLocation);
 };
 
-struct CombatTypeInfo
-{
-    bool bSkipSearch;
-    bool bMeasure;
-    char pad02[2];
-    float fRadius;
-};
-extern CombatTypeInfo DAT_011a5650[];
-
 struct CombatSetting
 {
     float* Setting_Float_00403e20();
@@ -9539,13 +9531,13 @@ bool CombatState::FindCombatLocation_0099ac20(int aiLocation)
     CombatFind::CombatSpot* pFinalSpot = new CombatFind::CombatSpot();
     CombatFind::CombatSearch* pSearch = new CombatFind::CombatSearch();
     pFinalSpot->FUN_00600ab0(aiLocation);
-    pFinalSpot->CombatLocation_SetRadius(CombatFind::DAT_011a5650[aiLocation].fRadius);
+    pFinalSpot->CombatLocation_SetRadius(g_combatLocationInfo[aiLocation].fRadius);
     if ((*(CombatFind::CombatTimed**)((char*)this + 0x18c)) && (*(CombatFind::CombatTimed**)((char*)this + 0x18c))->FUN_00825c00() == aiLocation)
     {
         pFinalSpot->CombatLocation_Copy((*(CombatFind::CombatTimed**)((char*)this + 0x18c)));
         if ((*(CombatFind::CombatTyped**)((char*)this + 0xe4)) && (*(CombatFind::CombatTyped**)((char*)this + 0xe4))->iType == aiLocation)
             pSearch->CombatCoverLocation_Copy((*(CombatFind::CombatTyped**)((char*)this + 0xe4)));
-        if (!CombatFind::DAT_011a5650[aiLocation].bSkipSearch)
+        if (!g_combatLocationInfo[aiLocation].bSkipSearch)
         {
             pFinalSpot->CombatLocation_UpdateRefLocation();
             bFound = true;
@@ -9686,7 +9678,7 @@ bool CombatState::FindCombatLocation_0099ac20(int aiLocation)
         if (kSpotPosTmp.FUN_006815c0()->HasEqualComponents(&CombatFind::DAT_011f426c) || CombatState_CheckMovement_009a02a0((::CombatPos*)&kSpotPosTmp, 1, bFlag))
         {
             float fDistance = 0.0f;
-            if (CombatFind::DAT_011a5650[aiLocation].bMeasure)
+            if (g_combatLocationInfo[aiLocation].bMeasure)
             {
                 CombatFind::CombatPos kActorPos = pActorOld->TESObjectREFR_GetWorldLocation();
                 fDistance = CombatFind::CombatAction_GetMovementCost((*(CombatController**)((char*)this + 0x1c4)), &kActorPos, &kSpotPosTmp);
