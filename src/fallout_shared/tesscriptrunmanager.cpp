@@ -4,6 +4,7 @@
 #include "../../include/BSStringT.h"
 #include "../../include/ScriptRunner.h"
 #include "../../include/Script.h"
+#include "../../include/FnvWarning.h"
 #include "../../include/ScriptReferencedObject.h"
 #include "../../include/TESObjectREFR.h"
 #include "../../include/TESBoundObject.h"
@@ -17,10 +18,11 @@
 
 
 ScriptFunctionInfo* GetFunctionByOpcode(SCRIPT_OUTPUT output);
-int Warning(const char* format, ...);
 bool ExtractArgs(const ScriptParameter* parameters, const char* data, unsigned int* offset,
                  TESObjectREFR* reference, TESObjectREFR* container, Script* script, ScriptLocals* locals, ...);
-extern "C" const char g_nestedScriptRunFormat[];
+// Shared by both nested-run warnings at 005E0DFF and 005E11E9.
+extern "C" const char g_nestedScriptRunFormat[] =
+    "SCRIPTS: Nested call to ScriptRunner::Run.  Script '%s' attempting to execute script '%s'.";
 extern "C" char g_scriptRunLock;
 extern int __cdecl InitScriptRunLock(void* lock);
 extern void __cdecl FinishScriptRunLock(void* lock);
@@ -415,6 +417,13 @@ bool ScriptRunner::EvaluateLine(Script* apScript, const SCRIPT_OUTPUT aeExp, TES
     return true;
 }
 
+// 0096A2D0 initializes the two runner slots, without allocating a runner.
+static_assert(sizeof(void*) != 4 || sizeof(ScriptRunManager) == 8, "Win32 runner manager");
+static_assert(sizeof(void*) != 4 || offsetof(ScriptRunManager, pCurrentRunner) == 4, "Win32 current runner");
+ScriptRunManager::ScriptRunManager() : m_pScriptRunner(nullptr), pCurrentRunner(nullptr)
+{
+}
+
 // Returns a pointer to the function-local static instance of the class.
 // @fnv 0x005e24d0
 // pdb: ScriptRunManager::Instance | TESScriptRunManager.obj | retail, call graph, high
@@ -541,9 +550,6 @@ ScriptRunManager::~ScriptRunManager()
     pCurrentRunner = 0;
 }
 
-// The shared runner header does not yet declare the active-state query.
-extern bool __fastcall IsScriptRunnerActive(ScriptRunner* runner);
-
 // Creates a ScriptRunner if needed, then calls RunScript on either it or a temporary runner.
 // @fnv 0x005e2730
 // src: XBOX_PDB 0x005e2730
@@ -554,7 +560,7 @@ bool ScriptRunManager::ScriptRunManager_InitActionList(Script* apScript, TESObje
 {
     if (!m_pScriptRunner)
         m_pScriptRunner = new ScriptRunner;
-    if (IsScriptRunnerActive(m_pScriptRunner))
+    if (m_pScriptRunner->IsRunning())
     {
         ScriptRunner* pTempScriptRunner = new ScriptRunner;
         pTempScriptRunner->RunScript(apScript, apOwnerObject, apOwnerVars);

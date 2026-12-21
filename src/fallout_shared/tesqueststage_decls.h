@@ -5,7 +5,6 @@
 class QuestStage;
 class PlayerQuestData;
 class Date;
-class ScriptContext;
 
 class QuestStage
 {
@@ -41,12 +40,6 @@ class RegionObjectEntry
     unsigned char m_done;
     unsigned char layoutPadding1[11];
     unsigned int m_uiEdgeIndex;
-};
-
-class ScriptContext
-{
-  public:
-    void* ExtraDataList_GetScriptLocals();
 };
 
 class PlayerQuestData

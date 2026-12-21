@@ -1444,42 +1444,34 @@ short FUN_00418770_shell::ExtraDataList_GetCount()
     }
 }
 
-struct FUN_00418800_shell : public ExtraDataList
-{
-    Script* ExtraDataList_GetScript();
-};
+static_assert(sizeof(void*) != 4 || offsetof(ExtraScript, pScript) == 0x0C, "Win32 extra script");
+static_assert(sizeof(void*) != 4 || offsetof(ExtraScript, m_pLocals) == 0x10, "Win32 extra script locals");
 
 // Returns the Script pointer stored in the extra data of type 0x0D, or null if that extra data is absent.
 // @fnv 0x00418800
 // src: XBOX_PDB 0x00418800
 // pdb: ExtraDataList::GetScript | ExtraDataList.obj | retail, upstream name already matches, high
 // pdb locals: pScript
-Script* FUN_00418800_shell::ExtraDataList_GetScript()
+Script* ExtraDataList::ExtraDataList_GetScript()
 {
-    BSExtraData* pScript = GetExtraData(0x0D);
-    if (pScript)
-        return *(Script**)((char*)pScript + 0x0C);
-    else
-        return 0;
+    auto* extra = static_cast<ExtraScript*>(GetExtraData(0x0D));
+    return extra ? extra->pScript : nullptr;
 }
-
-struct FUN_00418830_shell : public ExtraDataList
-{
-    ScriptLocals* ExtraDataList_GetScriptLocals();
-};
 
 // Returns the ScriptLocals pointer stored in the extra data of type 0x0D, or null if that extra data is absent.
 // @fnv 0x00418830
 // src: XBOX_PDB 0x00418830
 // pdb: ExtraDataList::GetScriptLocals | ExtraDataList.obj | retail, upstream name already matches, high
 // pdb locals: pScript
-ScriptLocals* FUN_00418830_shell::ExtraDataList_GetScriptLocals()
+ScriptLocals* ExtraDataList::ExtraDataList_GetScriptLocals()
 {
-    BSExtraData* pScript = GetExtraData(0x0D);
-    if (pScript)
-        return *(ScriptLocals**)((char*)pScript + 0x10);
-    else
-        return 0;
+    auto* extra = static_cast<ExtraScript*>(GetExtraData(0x0D));
+    return extra ? extra->m_pLocals : nullptr;
+}
+
+ScriptLocals* ExtraDataList::GetScriptLocalData()
+{
+    return ExtraDataList_GetScriptLocals();
 }
 
 typedef char _sizecheck_BSSoundHandle[sizeof(BSSoundHandle) == 12 ? 1 : -1];
@@ -15288,11 +15280,11 @@ void ExtraCopyList::ExtraDataList_CopyListForReference(ExtraCopyList* apCopy, bo
             }
             else
             {
-                Script* script = ((FUN_00418800_shell*)apCopy)->ExtraDataList_GetScript();
+                Script* script = ((ExtraDataList*)apCopy)->ExtraDataList_GetScript();
                 ExtraScript* scriptExtra = new ExtraScript(script);
                 AddExtra(reinterpret_cast<BSExtraData*>(scriptExtra));
                 ((FUN_00419f80_shell*)this)
-                    ->ExtraDataList_SetScriptLocals(((ScriptCopyHelper*)((FUN_00418800_shell*)apCopy)->ExtraDataList_GetScript())->FUN_005abf60());
+                    ->ExtraDataList_SetScriptLocals(((ScriptCopyHelper*)((ExtraDataList*)apCopy)->ExtraDataList_GetScript())->FUN_005abf60());
             }
             break;
         }

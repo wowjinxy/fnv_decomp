@@ -1,17 +1,28 @@
 // fallout_shared/expression.cpp: ExpressionConverter (10 functions)
 
-#include "expression_decls.h"
+#include <cstddef>
 #include "ExpressionEvaluator.h"
+
+static_assert(sizeof(void*) != 4 || offsetof(CExpression, m_kOperatorStack) == 0x404, "PC expression operators");
+static_assert(sizeof(void*) != 4 || offsetof(CExpression, m_kOperandStack) == 0x508, "PC expression operands");
+using OperatorStack = decltype(CExpression::m_kOperatorStack);
+using ValueStack = decltype(CExpression::m_kOperandStack);
+static_assert(sizeof(void*) != 4 || offsetof(OperatorStack, top) == 0x100, "PC operator stack top");
+static_assert(sizeof(void*) != 4 || offsetof(ValueStack, top) == 0x200, "PC operand stack top");
 
 // Initializes the character and operand stacks and sets the error state to zero.
 // @fnv 0x00593490
 // pdb: CExpression::CExpression | Expression.obj | debug, call graph, high
 CExpression::CExpression()
 {
-    reinterpret_cast<ExpressionCharStackInit*>(&m_kOperatorStack)->Stack_enum_EXPRESSION_OPERATORS_64_Stack_enum_EXPRESSION_OPERATORS_64();
-    reinterpret_cast<ExpressionOperandStackInit*>(&m_kOperandStack)->InitStack();
+    // 00594B60 and 00594C60 initialize just the two top indices.
+    m_kOperatorStack.top = -1;
+    m_kOperandStack.top = -1;
     m_eExpressionError = static_cast<EXPRESSION_ERROR>(0);
 }
+
+// The PC destructor at 00483710 releases nothing; both stacks are inline.
+CExpression::~CExpression() = default;
 
 // @fnv 0x00594b60
 // src: XBOX_PDB 0x00594b60

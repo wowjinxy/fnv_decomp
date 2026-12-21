@@ -78,10 +78,6 @@ struct FUN_005e1140_Class
 {
     void FUN_005e1140(float value);
 };
-struct FUN_005e2850_class
-{
-    bool ScriptRunner_IsRunning();
-};
 struct Stub
 {
     void FUN_005e9590();
@@ -2151,12 +2147,11 @@ struct FUN_005e5380_Class
 // 0x005e0d20 - ScriptRunner::Run-like: nested-run guard, climate-list loop,
 // per-run expression object (ctor 0x593490 / dtor 0x483710), optional timing.
 extern "C" __int64 DAT_011caec8;
-extern "C" char g_nestedScriptRunFormat[];
+extern "C" const char g_nestedScriptRunFormat[];
 extern "C" void* __fastcall FNV_GetObjectReference(void*);
 __declspec(dllimport) long __stdcall QueryPerformanceCounter(__int64*);
 __declspec(dllimport) long __stdcall QueryPerformanceFrequency(__int64*);
 bool Interface_IsDebugTextVisible();
-void Warning_005b5e40(const char* fmt, int a, int b);
 struct Clist
 {
     char m0[8];
@@ -2255,7 +2250,7 @@ struct Vt130
     virtual void d73();
     virtual void d74();
     virtual void d75();
-    virtual int v130();
+    virtual char* v130() const;
 };
 struct A8 : Vt130
 {

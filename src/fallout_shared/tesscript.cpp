@@ -706,6 +706,13 @@ ScriptLocals* Script::GetOrCreateScriptLocals()
     return sl;
 }
 
+// 00500940 returns the address of the embedded header, including for writes.
+static_assert(sizeof(void*) != 4 || offsetof(Script, m_header) == 0x18, "Win32 script header");
+ScriptHeaderData* Script::GetHeader()
+{
+    return &m_header;
+}
+
 // @fnv 0x005ac190
 // src: XBOX_PDB 0x005ac190
 // pdb: Script::InitActionList | TESScript.obj | retail, upstream name already matches, high

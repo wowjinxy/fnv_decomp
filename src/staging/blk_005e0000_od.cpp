@@ -20,6 +20,8 @@
 #include "../../include/NavMeshPtr.h"
 #include "../../include/PlayerCharacter.h"
 #include "../../include/Script.h"
+#include "../../include/ScriptRunner.h"
+#include "../../include/FnvWarning.h"
 #include "../../include/TESActorBaseData.h"
 #include "../../include/TESAttributes.h"
 #include "../../include/TESChallenge.h"
@@ -186,16 +188,13 @@ void ScriptRuntimeOperations::AddProfileTime(float value)
     reinterpret_cast<Script*>(this)->fProfilerTimer += value;
 }
 
-struct FUN_005e2850_class
-{
-    bool ScriptRunner_IsRunning();
-};
+static_assert(sizeof(void*) != 4 || offsetof(ScriptRunner, m_scriptRunning) == 0x14, "Win32 running script");
 
 // @fnv 0x005e2850
 // src: XBOX_PDB 0x005e2850
-bool FUN_005e2850_class::ScriptRunner_IsRunning()
+bool ScriptRunner::IsRunning() const
 {
-    return *(int*)((char*)this + 0x14) != 0;
+    return m_scriptRunning != nullptr;
 }
 
 struct Stub
@@ -4468,13 +4467,12 @@ bool FUN_005e5380_Class::IsFlag2Set()
 // per-run expression object (ctor 0x593490 / dtor 0x483710), optional timing.
 
 extern "C" __int64 DAT_011caec8;
-extern "C" char g_nestedScriptRunFormat[];
+extern "C" const char g_nestedScriptRunFormat[];
 extern "C" void* __fastcall FNV_GetObjectReference(void*);
 __declspec(dllimport) long __stdcall QueryPerformanceCounter(__int64*);
 __declspec(dllimport) long __stdcall QueryPerformanceFrequency(__int64*);
 
 bool Interface_IsDebugTextVisible();
-void Warning_005b5e40(const char* fmt, int a, int b);
 
 struct Clist
 {
@@ -4577,7 +4575,7 @@ struct Vt130
     virtual void d73();
     virtual void d74();
     virtual void d75();
-    virtual int v130();
+    virtual char* v130() const;
 };
 
 struct A8 : Vt130
@@ -4639,7 +4637,7 @@ bool Runner::RunScript(A8* apScript, void* apObject, SLoc* a3, int a4, bool a5, 
 
     if (this->m14)
     {
-        Warning_005b5e40(g_nestedScriptRunFormat, this->m14->v130(), apScript->v130());
+        Warning(g_nestedScriptRunFormat, this->m14->v130(), apScript->v130());
         return this->m_a1;
     }
     this->m14 = apScript;

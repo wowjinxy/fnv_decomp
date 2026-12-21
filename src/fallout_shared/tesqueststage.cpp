@@ -2,6 +2,7 @@
 
 #include "../../include/MemoryManager.h"
 #include "../../include/PerkEntryConditionSet.h"
+#include "../../include/ExtraDataList.h"
 #include "../../include/PlayerCharacter.h"
 #include "../../include/Script.h"
 #include "../../include/ScriptHeaderData.h"
@@ -166,7 +167,9 @@ void QuestStage::MarkDone(bool done)
         if (FUN_005ac740() && script && script->GetHeader()->dataSize)
         {
             script->GetHeader()->m_bQuest = false;
-            script->Run(g_thePlayer, g_thePlayer->BSFile_GetDevice(false, true)->ExtraDataList_GetScriptLocals());
+            // The two pushes preceding the list access are Run's container and partial flag.
+            script->Run(static_cast<TESObjectREFR*>(g_thePlayer),
+                        g_thePlayer->GetExtraData()->ExtraDataList_GetScriptLocals(), nullptr, true);
         }
     }
 }

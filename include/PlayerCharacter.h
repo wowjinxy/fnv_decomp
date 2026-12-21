@@ -28,7 +28,6 @@ class PlayerQuestData;
 class QuestObjectiveNode;
 class Ref;
 class RegionSound;
-class ScriptContext;
 class SpellItem;
 class TelekinesisReference;
 class TESQuest;
@@ -271,7 +270,6 @@ public:
     TESQuest* PlayerCharacter_GetActiveQuest();
     void SetActiveQuest(int apActiveQuest);
     void SetActiveQuest(TESQuest* apActiveQuest);
-    ScriptContext* BSFile_GetDevice(bool first, bool second);
     void PlayerCharacter_DestroyMouseSpring();
     void PlayerCharacter_CreateMouseSpring(TelekinesisReference*, int, float);
     TESObjectREFR* QPlayerMapMarker();

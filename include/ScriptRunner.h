@@ -33,6 +33,7 @@ public:
     bool m_bStopObjectScriptExecution; // src: XBOX_RETAIL_PDB +0xa1 (old: m_bExecutionFlagSet)
 
     ScriptRunner();
+    bool IsRunning() const; // 0x005e2850
     bool GetNextLine(Script* apScript, SCRIPT_OUTPUT& aeNextExp, unsigned int& auiDataOffset, int& aiLineSize,
                      TESObjectREFR** appRefObject, bool abSkip);
     void SetErrorMessage(Script* script, char* message, ...);

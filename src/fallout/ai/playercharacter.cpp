@@ -102,6 +102,7 @@ inline NiPoint3 operator*(float scalar, const NiPoint3& point)
 #include "../../../include/NiBound.h"
 #include "../../../include/BSShaderAccumulator.h"
 #include "../../../include/Script.h"
+#include "../../../include/ExtraDataList.h"
 #include "../../../include/Setting.h"
 #include "../../../include/SettingT_GameSettingCollection_.h"
 #include "../../../include/SkyObject.h"
@@ -1714,20 +1715,9 @@ class ArgObj
     virtual bool Unk_3F();
 };
 
-struct NodeRef
-{
-    int unk00;
-    int unk04;
-    int m_08;
-};
-
 struct StubCallees
 {
     void* FUN_0061eb60(void* aeScript);
-    void* FUN_00500940();
-    void* BSFile_GetDevice(int a, int b);
-    int ExtraDataList_GetScriptLocals();
-    void FUN_005ac1e0(void* a, int b);
     void MarkAsRefusal();
     bool TESTopicInfo_IsSayOnceADay();
     void LoadRecord(void* a);
@@ -1750,10 +1740,11 @@ void FUN_0061f170_cls::TESTopicInfo_RunResult(void* aeScript, ArgObj* apRef)
 {
     if (apRef == 0)
         return;
-    void* obj = ((StubCallees*)this)->FUN_0061eb60(aeScript);
-    if (FUN_005ac740() && obj != 0 && ((NodeRef*)((StubCallees*)obj)->FUN_00500940())->m_08 != 0)
+    Script* script = static_cast<Script*>(((StubCallees*)this)->FUN_0061eb60(aeScript));
+    if (FUN_005ac740() && script && script->GetHeader()->dataSize != 0)
     {
-        ((StubCallees*)obj)->FUN_005ac1e0(apRef, ((StubCallees*)((StubCallees*)apRef)->BSFile_GetDevice(0, 1))->ExtraDataList_GetScriptLocals());
+        auto* owner = reinterpret_cast<TESObjectREFR*>(apRef);
+        script->Run(owner, owner->GetExtraData()->ExtraDataList_GetScriptLocals(), nullptr, true);
     }
     ((StubCallees*)this)->MarkAsRefusal();
     if (((StubCallees*)this)->TESTopicInfo_IsSayOnceADay())
