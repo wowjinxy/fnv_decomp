@@ -2199,7 +2199,7 @@ struct FUN_006bf670_Class
     int* GetElementAddress_006bf670(int);
 };
 
-float __cdecl GetActorScale(void);
+float __cdecl CombatTimer_GetTimer(void);
 
 struct FUN_0098bfb0_Header
 {
@@ -2236,7 +2236,7 @@ void __thiscall FUN_0098bfb0_Class::CombatGroup_AddSearchLocation(void* arLocati
         ->m_kHeader = *reinterpret_cast<const FUN_0098bfb0_Header*>(arLocation);
 
     {
-        CombatTargetTimestamp timestamp(GetActorScale());
+        CombatTargetTimestamp timestamp(CombatTimer_GetTimer());
 
         reinterpret_cast<FUN_0098bfb0_Record*>(
             reinterpret_cast<FUN_006bf670_Class*>(reinterpret_cast<char*>(this) + 0x110)->GetElementAddress_006bf670(index))

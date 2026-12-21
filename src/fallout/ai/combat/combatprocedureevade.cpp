@@ -9,6 +9,13 @@
 #include "../../../../include/PathingRequestFlee.h"
 #include "../../../../include/BGSLoadFormBuffer.h"
 #include "../../../../include/CombatController.h"
+#include "../../../../include/CombatManager.h"
+#include "../../../../include/CombatThreatMap.h"
+#include "../../../../include/ActorCombatGroup.h"
+#include "../../../../include/CombatState.h"
+#include "../../../../include/PathingAvoidNodeArray.h"
+
+extern CombatManager* g_011f1958;
 
 // src/fallout/ai/combat/combatprocedureevade.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatprocedureevade.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -344,11 +351,6 @@ struct EvadeController
     void ClearAndDeletePointer();
     void CombatState_ReachedDestination(const EvadeWorldLocation*, int);
 };
-struct EvadeMovement
-{
-    int CombatGroup_CreateMovementAvoidNodeArray(EvadeActor*, NiPoint3*, float, int, int);
-    int CombatGroup_CreateFleeAvoidNodeArray(EvadeActor*, int);
-};
 struct EvadeContext;
 struct EvadeProcedure
 {
@@ -365,21 +367,12 @@ struct EvadeManager
     void CombatDialogueManager_StartDialogue(EvadeContext*, int, int, int);
 };
 extern EvadeManager* DAT_011f1708;
-struct EvadeSearchResult
-{
-    int BuildAvoidanceNodes();
-};
-struct EvadeSearch
-{
-    EvadeSearchResult* FUN_00825c00(NiPoint3*, EvadeActor*, float);
-};
-extern EvadeSearch* DAT_011f1958;
 struct EvadeSetting
 {
     float* Setting_Float_00403e20();
 };
 extern EvadeSetting DAT_011cea80;
-extern float DAT_0101e704, DAT_01012054, DAT_01050b98;
+extern float DAT_0101e704;
 extern const char DAT_01091a08[], DAT_010919e8[], DAT_010919c8[];
 
 // @fnv 0x009d5b90
@@ -387,19 +380,20 @@ extern const char DAT_01091a08[], DAT_010919e8[], DAT_010919c8[];
 // pdb locals: pcombatState, pattacker, attackerLocation, fleeRequest, pavoidNodeArray, destination
 void EvadeProcedure::UpdateFleeState()
 {
-    EvadeActor* actor = reinterpret_cast<EvadeActor*>(reinterpret_cast<CombatProcedure*>(this)->GetAttacker());
+    Actor* attacker = reinterpret_cast<CombatProcedure*>(this)->GetAttacker();
+    auto* actor = reinterpret_cast<EvadeActor*>(attacker);
     auto* controller = reinterpret_cast<CombatController*>(context);
     auto* pController = reinterpret_cast<EvadeController*>(controller->GetCombatState());
     switch (state)
     {
     case 0: {
-        NiPoint3 actorPosition = *actor->GetPosition();
+        NiPoint3 actorPosition = *static_cast<const Actor*>(attacker)->GetPos();
         PathingRequestFlee fleeRequest;
         fleeRequest.PathingRequest::InitFromActor(actor);
         fleeRequest.SetInitialPathHeading(actor->GetRadius(0));
         if (actor->IsCreature())
             fleeRequest.SetCantOpenDoors(actor->FUN_004181e0()->data.CanSwim());
-        int destination = 0;
+        PathingAvoidNodeArray* destination = nullptr;
         switch (location)
         {
         case 14: {
@@ -410,19 +404,19 @@ void EvadeProcedure::UpdateFleeState()
                 fleeRequest.PathingRequest_SetNoDestination();
             else
                 fleeRequest.SetDestination(&PathingLocation(targetPosition, (TESObjectREFR*)actor));
-            destination = DAT_011f1958->FUN_00825c00(&actorPosition, actor, DAT_01012054)->BuildAvoidanceNodes();
-            destination = reinterpret_cast<EvadeMovement*>(controller->GetCombatGroup())
-                ->CombatGroup_CreateMovementAvoidNodeArray(actor, &actorPosition, DAT_01050b98, destination, 0);
+            destination = ::g_011f1958->GetThreatMap()->CreateAvoidNodeArray(actorPosition, attacker, -1.0f);
+            destination = controller->GetCombatGroup()->CombatGroup_CreateMovementAvoidNodeArray(
+                attacker, &actorPosition, 384.0f, destination, nullptr);
             break;
         }
         case 10:
         case 12:
             fleeRequest.PathingRequestClosePoint_SetMinDistance(*DAT_011cea80.Setting_Float_00403e20());
             fleeRequest.PathingRequest_SetNoDestination();
-            destination = reinterpret_cast<EvadeMovement*>(controller->GetCombatGroup())->CombatGroup_CreateFleeAvoidNodeArray(actor, 0);
+            destination = controller->GetCombatGroup()->CombatGroup_CreateFleeAvoidNodeArray(attacker, nullptr);
             break;
         }
-        fleeRequest.FUN_006d61e0(reinterpret_cast<PathingAvoidNodeArray*>(destination));
+        fleeRequest.SetAvoidNodeArray(destination);
         fleeRequest.SetByteAtOffset9B(true);
         if (!actor->Actor_SetPathfindingFlee(&fleeRequest))
         {

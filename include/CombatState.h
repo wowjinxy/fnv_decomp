@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include "CombatTargetTimestamp.h"
 
 class Actor;
@@ -37,12 +38,15 @@ class TESObjectWEAP;
 class TimeoutTimer;
 class WEAPStub;
 
-// pdb: class CombatState, size 0x22c (here 0x8), 74 members
+// Win32: 0097D491 allocates 0x22c bytes; 00997600 initializes through +0x228.
 class CombatState
 {
 public:
     unsigned int id;
     unsigned int type;
+    unsigned char unknown08[0xc0 - 0x08];
+    float threatsConsideredTime;
+    unsigned char unknownC4[0x22c - 0xc4];
 
     void SetProcessLevelForIndex(int, int);
     void DoInitialUpdate();
@@ -248,3 +252,6 @@ public:
     bool GetHasBuffered360LineOfSight_00998980();
     int FUN_0041ca90();
 };
+
+static_assert(sizeof(void*) != 4 || sizeof(CombatState) == 0x22c, "CombatStateSizeCheck");
+static_assert(sizeof(void*) != 4 || offsetof(CombatState, threatsConsideredTime) == 0xc0, "CombatStateThreatTimeOffsetCheck");

@@ -8,10 +8,9 @@
 class DebugDisplay;
 class MoveInput;
 class MoveRef;
-class MoveRequest;
 class MoveVec;
-class Output052;
-class OutputValue;
+class PathingAvoidNodeArray;
+template<class T> class NiPointer;
 
 // pdb: class CombatProcedureMove, size 0x7c, bases: CombatProcedure, 15 members
 class CombatProcedureMove : public CombatProcedure
@@ -59,8 +58,8 @@ public:
     void LoadGame_009d89a0(BGSLoadFormBuffer* apLoadGameBuffer);
     void InitLoadGame_009d8ad0(unsigned int apLoadGameBuffer);
     float GetHidingTime();
-    void UpdateOutput(OutputValue* output);
-    bool CreatePath(Output052* arspAvoidNodeArray);
+    void CreateAvoidNodeArray(NiPointer<PathingAvoidNodeArray>& output);
+    bool CreatePath(NiPointer<PathingAvoidNodeArray>& arspAvoidNodeArray);
 
     bool Begin();
     void Fail(const char*);
@@ -69,7 +68,6 @@ public:
     void Look(const MoveVec&, unsigned char);
     void SetState(int);
     void Reset();
-    void Avoid(MoveRequest*);
 
     unsigned int eState; // src: XBOX_RETAIL_PDB +0x10 (old: unk10)
     Location startTransform;

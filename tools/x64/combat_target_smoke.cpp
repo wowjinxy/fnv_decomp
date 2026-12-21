@@ -9,6 +9,7 @@
 #include "Actor.h"
 #include "CombatController.h"
 #include "CombatProcedure.h"
+#include "CombatState.h"
 #include "BaseProcess.h"
 #include "TESObjectCELL.h"
 #include "TESWorldSpace.h"
@@ -211,9 +212,31 @@ static void CheckCombatCache()
     actor->UpdateCombatData();
 }
 
+static void CheckThreatTime()
+{
+    alignas(CombatState) unsigned char bytes[0x22c];
+    std::memset(bytes, 0xA5, sizeof(bytes));
+    auto* state = ::new (bytes) CombatState;
+    DAT_011f1bf0 = 19.25f;
+    state->SetThreatsConsideredTimeStamp(CombatTimer_GetTimer());
+    float stored;
+    std::memcpy(&stored, bytes + 0xc0, sizeof(stored));
+    CHECK(stored == 19.25f);
+    for (unsigned i = 0; i < sizeof(bytes); ++i)
+        if (i < 0xc0 || i >= 0xc4)
+            CHECK(bytes[i] == 0xA5);
+    CombatTargetTimestamp stamp(stored);
+    CHECK(stamp.GetElapsedTime() == 0.0f);
+    DAT_011f1bf0 = 20.0f;
+    CHECK(stamp.GetElapsedTime() == 0.75f);
+    DAT_011f1bf0 = 18.0f;
+    CHECK(stamp.GetElapsedTime() == -1.25f);
+}
+
 void CheckCombatTargets(CombatManager& manager)
 {
     CheckCombatCache();
+    CheckThreatTime();
     FnvCombat::GroupPrefix storage{};
     storage.slot = 4;
     auto* group = reinterpret_cast<ActorCombatGroup*>(&storage);

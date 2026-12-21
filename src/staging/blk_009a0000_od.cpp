@@ -5231,24 +5231,14 @@ struct AvoidanceSource
     AvoidanceEntry CombatThreat_GetAvoidNode(AvoidanceContext*);
 };
 extern S_9a54a0_Setting DAT_011cfbcc;
-struct AvoidanceMap
-{
-    unsigned int state;
-    unsigned int buckets;
-    unsigned int size;
-    unsigned int capacity;
-    BSReadWriteLock lock;
-    void* FUN_004b9ba0();
-    void FUN_006b7f20(void*&, unsigned int&, AvoidanceSource*&);
-    PathingAvoidNodeArray* BuildAvoidanceNodes(void*, AvoidanceContext*, float);
-};
 // Collects avoidance entries scored above a threshold into a new PathingAvoidNodeArray, falling back to the best-scoring entry if none qualify.
 // @fnv 0x009a57a0
 // pdb: CombatThreatMap::CreateAvoidNodeArray | CombatThreatMap.obj | debug, call graph (shared callers), medium
 // pdb params: arLocation, apActor, afTime
 // pdb locals: pcombatStyle, fhighestThreatScore, pavoidNodeArray, fcompareTime, pbestThreat, it, ithreatID, pthreat, fthreatScore
-PathingAvoidNodeArray* AvoidanceMap::BuildAvoidanceNodes(void* argument, AvoidanceContext* context, float time)
+PathingAvoidNodeArray* CombatThreatMap::CreateAvoidNodeArray(const NiPoint3& location, Actor* attacker, float time)
 {
+    auto* context = reinterpret_cast<AvoidanceContext*>(attacker);
     {
         AvoidanceActor* actor = context->Actor_GetCombatStyle();
         if (actor->TESCombatStyle_GetIgnoreThreats())
@@ -5262,14 +5252,15 @@ PathingAvoidNodeArray* AvoidanceMap::BuildAvoidanceNodes(void* argument, Avoidan
     PathingAvoidNodeArray* nodes = 0;
     AvoidanceSource* pBestEntry = 0;
     float result = 0.0f;
-    lock.LockForRead();
-    void* position = FUN_004b9ba0();
+    Lock.LockForRead();
+    void* position = GetFirstPos();
     while (position)
     {
         unsigned int sourceKey = 0;
-        AvoidanceSource* entry = 0;
-        FUN_006b7f20(position, sourceKey, entry);
-        float score = entry->ComputeFalloff(argument, context, evaluationTime, 1024.0f, 0.0f);
+        CombatThreat* threat = nullptr;
+        GetNext(position, sourceKey, threat);
+        auto* entry = reinterpret_cast<AvoidanceSource*>(threat);
+        float score = entry->ComputeFalloff(const_cast<NiPoint3*>(&location), context, evaluationTime, 1024.0f, 0.0f);
         if (score > result)
         {
             result = score;
@@ -5282,7 +5273,7 @@ PathingAvoidNodeArray* AvoidanceMap::BuildAvoidanceNodes(void* argument, Avoidan
             nodes->AppendNode(entry->CombatThreat_GetAvoidNode(context));
         }
     }
-    lock.UnlockRead();
+    Lock.UnlockRead();
     if (!nodes && pBestEntry)
     {
         nodes = new PathingAvoidNodeArray;

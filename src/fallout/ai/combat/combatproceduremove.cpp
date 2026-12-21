@@ -41,6 +41,14 @@ const CombatLocationInfo g_combatLocationInfo[22] = {
 #include "../../../../include/PathingAvoidNode.h"
 #include "../../../../include/Setting.h"
 #include "../../../../include/CombatController.h"
+#include <cstring>
+#include "../../../../include/CombatManager.h"
+#include "../../../../include/CombatThreatMap.h"
+#include "../../../../include/ActorCombatGroup.h"
+#include "../../../../include/CombatState.h"
+#include "../../../../include/PathingAvoidNodeArray.h"
+
+extern CombatManager* g_011f1958;
 
 // src/fallout/ai/combat/combatproceduremove.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatproceduremove.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
@@ -68,15 +76,11 @@ bool FUN_009d7bd0_shell::IsFlagSet(unsigned int flags)
     return ((1 << flags) & *(unsigned int*)((char*)this + 0x90)) ? true : false;
 }
 
-struct Holder
-{
-    void SetValue(float);
-};
 // @fnv 0x009d8410
-void Holder::SetValue(float afValue)
+void CombatState::SetThreatsConsideredTimeStamp(float afValue)
 {
-    CombatTargetTimestamp t(afValue);
-    *(int*)((char*)this + 0xC0) = *reinterpret_cast<int*>(&t.fTimeStamp);
+    const CombatTargetTimestamp stamp(afValue);
+    threatsConsideredTime = stamp.fTimeStamp;
 }
 
 extern float DAT_010162c0;
@@ -279,192 +283,40 @@ CombatProcedureMove::CombatProcedureMove(MoveInput* apCombatLocation, float afTa
 CombatProcedureMove::~CombatProcedureMove()
 {}
 
-struct TargetActor;
-struct ActorVTable
-{
-    void* unk000;
-    void* unk004;
-    void* unk008;
-    void* unk00c;
-    void* unk010;
-    void* unk014;
-    void* unk018;
-    void* unk01c;
-    void* unk020;
-    void* unk024;
-    void* unk028;
-    void* unk02c;
-    void* unk030;
-    void* unk034;
-    void* unk038;
-    void* unk03c;
-    void* unk040;
-    void* unk044;
-    void* unk048;
-    void* unk04c;
-    void* unk050;
-    void* unk054;
-    void* unk058;
-    void* unk05c;
-    void* unk060;
-    void* unk064;
-    void* unk068;
-    void* unk06c;
-    void* unk070;
-    void* unk074;
-    void* unk078;
-    void* unk07c;
-    void* unk080;
-    void* unk084;
-    void* unk088;
-    void* unk08c;
-    void* unk090;
-    void* unk094;
-    void* unk098;
-    void* unk09c;
-    void* unk0a0;
-    void* unk0a4;
-    void* unk0a8;
-    void* unk0ac;
-    void* unk0b0;
-    void* unk0b4;
-    void* unk0b8;
-    void* unk0bc;
-    void* unk0c0;
-    void* unk0c4;
-    void* unk0c8;
-    void* unk0cc;
-    void* unk0d0;
-    void* unk0d4;
-    void* unk0d8;
-    void* unk0dc;
-    void* unk0e0;
-    void* unk0e4;
-    void* unk0e8;
-    void* unk0ec;
-    void* unk0f0;
-    void* unk0f4;
-    void* unk0f8;
-    void* unk0fc;
-    void* unk100;
-    void* unk104;
-    void* unk108;
-    void* unk10c;
-    void* unk110;
-    void* unk114;
-    void* unk118;
-    void* unk11c;
-    void* unk120;
-    void* unk124;
-    void* unk128;
-    void* unk12c;
-    void* unk130;
-    void* unk134;
-    void* unk138;
-    void* unk13c;
-    void* unk140;
-    void* unk144;
-    void* unk148;
-    void* unk14c;
-    void* unk150;
-    void* unk154;
-    void* unk158;
-    void* unk15c;
-    void* unk160;
-    void* unk164;
-    void* unk168;
-    void* unk16c;
-    void* unk170;
-    void* unk174;
-    void* unk178;
-    void* unk17c;
-    void* unk180;
-    void* unk184;
-    void* unk188;
-    void* unk18c;
-    void* unk190;
-    void* unk194;
-    void* unk198;
-    void* unk19c;
-    void* unk1a0;
-    void* unk1a4;
-    void* unk1a8;
-    void* unk1ac;
-    void* unk1b0;
-    void* unk1b4;
-    void* unk1b8;
-    void* unk1bc;
-    void* unk1c0;
-    void* unk1c4;
-    void* unk1c8;
-    void* unk1cc;
-    void* unk1d0;
-    void* unk1d4;
-    void* unk1d8;
-    void* unk1dc;
-    void* unk1e0;
-    void* unk1e4;
-    void* unk1e8;
-    void* unk1ec;
-    void* unk1f0;
-    void*(__thiscall* get)(TargetActor*, TargetActor*, float);
-};
-struct TargetActor
-{
-    ActorVTable* vtable;
-};
-struct ResultValue
-{
-    void* BuildAvoidanceNodes();
-    void* CombatGroup_CreateFlankingAvoidNodeArray();
-    void* CombatGroup_CreateMovementAvoidNodeArray(void*);
-};
-struct ManagerValue
-{
-    ResultValue* FUN_00825c00(void*);
-};
-extern ManagerValue* DAT_011f1958;
 extern const float DAT_01012054;
 extern float CombatTimer_GetTimer();
-struct OutputValue
-{
-    void Assign(void*);
-    void* Modelloader_GetReferencedThis();
-};
-struct MemberValue
-{
-    void* FUN_006815c0(float, void*);
-};
-struct IMValue
-{
-    ResultValue* FUN_004fb070(TargetActor*, void*);
-};
+
+static_assert(sizeof(void*) != 4 || offsetof(CombatProcedureMove, startTransform) == 0x14,
+              "Win32 combat destination offset");
+
 // @fnv 0x009d82e0
 // pdb: CombatProcedureMove::CreateAvoidNodeArray | CombatProcedureMove.obj | debug, call graph, medium
 // pdb params: arspAvoidNodeArray
 // pdb locals: pcombatState, pignoreActor, pattacker
-void CombatProcedureMove::UpdateOutput(OutputValue* output)
+void CombatProcedureMove::CreateAvoidNodeArray(NiPointer<PathingAvoidNodeArray>& output)
 {
-    TargetActor* holder = reinterpret_cast<TargetActor*>(GetAttacker());
-    auto* target = reinterpret_cast<Holder*>(pCombatController->GetCombatState());
-    output->Assign(
-        DAT_011f1958->FUN_00825c00(holder->vtable->get(holder, holder, DAT_01012054))->BuildAvoidanceNodes());
-    target->SetValue(CombatTimer_GetTimer());
-    void* actor = 0;
-    switch (static_cast<int>(iLocation))
+    Actor* attacker = GetAttacker();
+    CombatState* state = pCombatController->GetCombatState();
+    const NiPoint3& position = *static_cast<const Actor*>(attacker)->GetPos();
+    output = ::g_011f1958->GetThreatMap()->CreateAvoidNodeArray(position, attacker, -1.0f);
+    state->SetThreatsConsideredTimeStamp(CombatTimer_GetTimer());
+
+    Actor* ignore = nullptr;
+    NiPoint3 destination;
+    if (iLocation == 4)
     {
-    case 4:
-        output->Assign(reinterpret_cast<IMValue*>(pCombatController)->FUN_004fb070(holder, reinterpret_cast<MemberValue*>(&startTransform)->FUN_006815c0(0.0f, output->Modelloader_GetReferencedThis()))->CombatGroup_CreateFlankingAvoidNodeArray());
-        break;
-    case 0:
-    case 1:
-        actor = GetTarget();
-        break;
+        std::memcpy(&destination, &startTransform, sizeof(destination));
+        output = pCombatController->GetCombatGroup()->CombatGroup_CreateFlankingAvoidNodeArray(
+            attacker, &destination, 0.0f, output.m_pObject);
     }
+    else if (iLocation == 0 || iLocation == 1)
+        ignore = GetTarget();
+
     if (g_combatLocationInfo[iLocation].bUseMovementAvoidance)
     {
-        output->Assign(
-            reinterpret_cast<IMValue*>(pCombatController)->FUN_004fb070(holder, reinterpret_cast<MemberValue*>(&startTransform)->FUN_006815c0(0.0f, output->Modelloader_GetReferencedThis()))->CombatGroup_CreateMovementAvoidNodeArray(actor));
+        std::memcpy(&destination, &startTransform, sizeof(destination));
+        output = pCombatController->GetCombatGroup()->CombatGroup_CreateMovementAvoidNodeArray(
+            attacker, &destination, 0.0f, output.m_pObject, ignore);
     }
 }
 
@@ -633,13 +485,6 @@ struct MoveRef
     bool PathPoint(int, MoveVec*);
     MoveLoc Location();
     int Cell();
-};
-struct MoveRequest
-{
-    int value;
-    MoveRequest(int);
-    ~MoveRequest();
-    void* Get();
 };
 struct MoveQuery
 {
@@ -927,7 +772,7 @@ void CombatProcedureMove::Update_009d6ca0()
             {
                 iCurrentNode = pathIndex9;
                 reinterpret_cast<MoveTimer*>(&CoveredMoveSearchTimer)->Set(2.0f);
-                MoveRequest avoid7(0);
+                NiPointer<PathingAvoidNodeArray> avoid7(nullptr);
                 bool initialized16 = false;
                 MoveVec previous6_2 = *actorsB->Position();
                 MoveVec point35;
@@ -947,10 +792,10 @@ void CombatProcedureMove::Update_009d6ca0()
                     lengthVal = lengthVal + segment5;
                     previous6_2 = point35;
                     if (!initialized16)
-                        Avoid(&avoid7);
+                        CreateAvoidNodeArray(avoid7);
                     initialized16 = true;
                     MoveQuery query_2;
-                    if (manager2->Query(&query_2, &point35, iLocation, radius5, avoid7.Get()))
+                    if (manager2->Query(&query_2, &point35, iLocation, radius5, avoid7.m_pObject))
                     {
                         bReservedSecondaryLocation = true;
                         manager2->Refresh();
@@ -1214,18 +1059,15 @@ struct Location052
     ~Location052();
     bool IsValidLocation(float);
 };
-struct Avoid052
+// @fnv 0x009d7c80
+// CombatProcedureMove::CreatePath (no-argument entry).
+bool CombatProcedureMove::Begin()
 {
-    int unk00, unk04, unk08, unk0c, unk10, unk14;
-    static void* operator new(unsigned int);
-    Avoid052();
-    void AppendNode(const PathingAvoidNode&);
-};
-struct Output052
-{
-    Avoid052* Modelloader_GetReferencedThis();
-    void Assign(Avoid052*);
-};
+    NiPointer<PathingAvoidNodeArray> nodes(nullptr);
+    CreateAvoidNodeArray(nodes);
+    return CreatePath(nodes);
+}
+
 extern Setting DAT_011cf120, DAT_011cf4e0;
 struct Ref052
 {
@@ -1239,7 +1081,7 @@ extern const char DAT_01091c80[];
 // src: XBOX_RETAIL_PDB 0x009d7d00
 // pdb: CombatProcedureMove::CreatePath | CombatProcedureMove.obj | retail, string-set bridge, high
 // pdb locals: spavoidNodeArray
-bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
+bool CombatProcedureMove::CreatePath(NiPointer<PathingAvoidNodeArray>& arspAvoidNodeArray)
 {
     float request;
     bool d;
@@ -1281,9 +1123,9 @@ bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
             CombatUtilities_CalculateLOS(a, reinterpret_cast<::Actor*>(pTargetRef), &position, reinterpret_cast<LocationMember052*>(&startTransform)->FUN_006815c0(), 0, -1))
         {
             reinterpret_cast<LocationMember052*>(&CurrentDestination)->FUN_0098ddd0(&position);
-            if (!arspAvoidNodeArray->Modelloader_GetReferencedThis())
-                arspAvoidNodeArray->Assign(new Avoid052);
-            arspAvoidNodeArray->Modelloader_GetReferencedThis()->AppendNode(
+            if (!arspAvoidNodeArray.m_pObject)
+                arspAvoidNodeArray = new PathingAvoidNodeArray;
+            arspAvoidNodeArray.m_pObject->Add(
                 PathingAvoidNode(*reinterpret_cast<const ::Actor*>(pTargetRef)->GetPos(), *DAT_011cf4e0.Setting_Float_00403e20(), *DAT_011cf120.Setting_Float_00403e20()));
         }
     }
@@ -1304,7 +1146,7 @@ bool CombatProcedureMove::CreatePath(Output052* arspAvoidNodeArray)
         request = -request;
         d = true;
     }
-    static_cast<CombatMovementRequestAccess*>(a)->BuildPathingRequest(e, reinterpret_cast<LocationMember052*>(&CurrentDestination)->FUN_006815c0(), reinterpret_cast<LocationMember052*>(&CurrentDestination)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), request, arspAvoidNodeArray->Modelloader_GetReferencedThis());
+    static_cast<CombatMovementRequestAccess*>(a)->BuildPathingRequest(e, reinterpret_cast<LocationMember052*>(&CurrentDestination)->FUN_006815c0(), reinterpret_cast<LocationMember052*>(&CurrentDestination)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), request, arspAvoidNodeArray.m_pObject);
     ((Request052*)e)->PathingRequest_SetCenterRadius(h, g);
     if (d)
         ((Request052*)e)->SetUseSoft(0);

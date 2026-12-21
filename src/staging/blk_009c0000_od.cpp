@@ -390,30 +390,6 @@ void* FUN_009c8870_Class::VATS_COMMAND_ScalarDtor(unsigned int flags)
     return this;
 }
 
-struct PathingRequestAvoidPointer
-{
-    PathingRequestAvoidPointer(PathingAvoidNodeArray*);
-    ~PathingRequestAvoidPointer();
-    PathingAvoidNodeArray* p;
-    PathingRequestAvoidPointer& operator=(PathingRequestAvoidPointer const&);
-};
-struct FUN_009d7c80_Class
-{
-    bool CombatProcedureMove_CreatePath();
-    void UpdateOutput(PathingRequestAvoidPointer*);
-    bool CreatePath(PathingRequestAvoidPointer*);
-};
-// @fnv 0x009d7c80
-// src: XBOX_PDB 0x009d7c80
-// pdb: CombatProcedureMove::CreatePath | CombatProcedureMove.obj | debug, call graph, high
-// pdb locals: spavoidNodeArray
-bool FUN_009d7c80_Class::CombatProcedureMove_CreatePath()
-{
-    PathingRequestAvoidPointer t(0);
-    UpdateOutput(&t);
-    return CreatePath(&t);
-}
-
 extern int xiShotIndex;
 
 

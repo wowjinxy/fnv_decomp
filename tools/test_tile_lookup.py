@@ -23,6 +23,9 @@ def combat_target_bodies(out):
     grid = 'src/staging/blk_00960000_od.cpp'
     cover = 'src/staging/blk_00980000_od.cpp'
     parts = [
+        section('src/fallout/ai/actor.cpp', 'float DAT_011f1bf0;', 'float CombatTimer_GetTimer()'),
+        section('src/fallout_shared/extradataobjects.cpp', 'float CombatTargetTimestamp::GetElapsedTime()'),
+        section('src/fallout/ai/combat/combatproceduremove.cpp', 'void CombatState::SetThreatsConsideredTimeStamp('),
         section(grid, 'template <>\nCombatTarget* BSSimpleArray<CombatTarget>::GetAtPointer('),
         section(variant, 'template <>\nCombatTarget& BSSimpleArray<CombatTarget>::GetAt('),
         section(cover, 'template <>\nvoid BSSimpleArray<CombatTarget>::MoveItems('),

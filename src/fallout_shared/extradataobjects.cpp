@@ -2823,12 +2823,12 @@ ExtraSavedHavokData::ExtraSavedHavokData() : BSExtraData(0x3d)
     m_pSavedHavokData = 0;
 }
 
-float __cdecl GetActorScale();
+float __cdecl CombatTimer_GetTimer();
 
 // @fnv 0x00435e00
 float CombatTargetTimestamp::GetElapsedTime()
 {
-    return GetActorScale() - fTimeStamp;
+    return CombatTimer_GetTimer() - fTimeStamp;
 }
 
 struct FUN_00437a30_Class

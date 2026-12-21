@@ -9,6 +9,8 @@
 
 class CombatTargetMap;
 class CombatThreat;
+class Actor;
+class PathingAvoidNodeArray;
 class BGSLoadGameBuffer;
 class BGSSaveFormBuffer;
 
@@ -37,6 +39,7 @@ public:
     virtual ~CombatThreatMap();
 
     void InitThreatObjects();
+    PathingAvoidNodeArray* CreateAvoidNodeArray(const NiPoint3& location, Actor* attacker, float time);
     void ApplyLoadBuffer(BGSLoadGameBuffer* buffer);
     void ClearAndDestroy(int);
     void ResetThreatObjects(int);
