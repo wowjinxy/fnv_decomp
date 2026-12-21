@@ -20,3 +20,13 @@ template<class T> bool BSSimpleList<T>::IsEmpty()
 {
     return !m_pkNext && !m_item;
 }
+
+// PC 005AE380: count occupied pointer slots, not the number of links.
+template<class T> unsigned int BSSimpleList<T>::ItemsInList()
+{
+    unsigned int count = 0;
+    for (BSSimpleList* node = this; node; node = node->GetNext())
+        if (node->GetItem() != nullptr)
+            ++count;
+    return count;
+}

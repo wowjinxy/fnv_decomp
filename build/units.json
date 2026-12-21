@@ -3566,6 +3566,11 @@
      "size": 297
     },
     {
+     "address": "0x00944480",
+     "symbol": "?IntInRange@MersenneTwister@@QAEIHH@Z",
+     "size": 31
+    },
+    {
      "address": "0x00aa5140",
      "symbol": "??0MersenneTwister@@QAE@XZ",
      "size": 46
@@ -3606,7 +3611,8 @@
     "___security_cookie": "0x011c16bc",
     "__ehhandler$??0FUN_0049fcd0_Object@@QAE@XZ": "0x00eefb08",
     "__ehhandler$?GetRandomGenerator@MersenneTwister@@SAPAV1@XZ": "0x00eeec5e",
-    "__imp__GetTickCount@0": "0x00fdf060"
+    "__imp__GetTickCount@0": "0x00fdf060",
+    "?IntInRange@MersenneTwister@@QAEIHH@Z": "0x00944480"
    },
    "eh_tails": [
     {
@@ -4331,11 +4337,6 @@
      "size": 78
     },
     {
-     "address": "0x00591a40",
-     "symbol": "?GetRandomItem@FUN_00591a40_class@@QAEPAXXZ",
-     "size": 297
-    },
-    {
      "address": "0x005a6280",
      "symbol": "?Cmd_PlayerInRegion_Eval@@YA_NPAX00AAN@Z",
      "size": 152
@@ -4565,7 +4566,6 @@
     "?GetConditions@BGSCameraPath@@QAEPAVPerkEntryConditionSet@@XZ": "0x00500940",
     "?GetItemAt@FUN_00966bb0_shell@@QAEPAUFUN_00966bb0_item@@H@Z": "0x00966bb0",
     "?GetLinkToList@TESTopicInfoData@@QAEPAV?$BSSimpleList@PAVTESTopic@@@@XZ": "0x00413f40",
-    "?GetRandomItem@FUN_00591a40_class@@QAEPAXXZ": "0x00591a40",
     "?RemoveAll@SL@fnv_00623430@@QAEXXZ": "0x00470470",
     "?ListBox_BGSSaveLoadFileEntry_RemoveItem@FUN_007d8040_shell@@QAE_NPAX@Z": "0x007d8040",
     "?RemoveHead@?$BSSimpleList@PAVInventoryStackRecord@@@@QAEXXZ": "0x0063f7b0",
@@ -4606,7 +4606,6 @@
     "?DAT_011d60cc@@3HA": "0x011d60cc",
     "?DAT_011dd436@@3EA": "0x011dd436",
     "?DestroyAllItems@FUN_00408b60@@QAEXXZ": "0x00408bc0",
-    "?TESModel_GetModel@FUN_00591a40_fallback@@QAEPAXXZ": "0x00408da0",
     "?FUN_0044ddc0@CopySource@@QAEPAUCopyList@@XZ": "0x0044ddc0",
     "?NiAVObject_GetWorldTranslate@@YIPAUFUN_006137b0_node@@PAUFUN_006137b0_shell@@@Z": "0x0045bb80",
     "?NiAVObject_GetWorldTranslate@@YIPAUSoundListView@@PAUFUN_00613810_shell@@@Z": "0x0045bb80",
@@ -4618,7 +4617,6 @@
     "?GetBackTexture@fnv_00613910@@YIPAUSoundListView@1@PAUFUN_00613910_shell@1@@Z": "0x00503650",
     "?TESObjectREFR_TogglePrimitive@FUN_005549d0_obj@@QAEX_N@Z": "0x00577390",
     "?ScriptLocals_ClearActionList@CopyOwner@@QAEXXZ": "0x005a8c00",
-    "?FUN_005ae380@FUN_005ae380_node@@QAEHXZ": "0x005ae380",
     "?FUN_005ae3d0@CopyList@@QAEXABQAUCopyPair@@@Z": "0x005ae3d0",
     "?FUN_0060f410@FUN_0060f3a0_obj@@QAEPAXH@Z": "0x0060f410",
     "?Object_ComputeValue_0061f420@@YA_NII@Z": "0x0061f420",
@@ -4767,7 +4765,8 @@
     "?RemoveHead@?$BSSimpleList@PAVDialogueItem@@@@QAEXXZ": "0x0063f7b0",
     "?RemoveHead@?$BSSimpleList@PAVDialogueResponse@@@@QAEXXZ": "0x0063f7b0",
     "?RemoveHead@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEXXZ": "0x0063f7b0",
-    "__ehhandler$??1Conversation@@QAE@XZ": "0x00eeaa58"
+    "__ehhandler$??1Conversation@@QAE@XZ": "0x00eeaa58",
+    "?ItemsInList@?$BSSimpleList@PAVInventoryStackRecord@@@@QAEIXZ": "0x005ae380"
    },
    "eh_tails": [
     {
@@ -152437,10 +152436,14 @@
      "address": "0x00591740",
      "symbol": "?BGSMusicType_Compare@MusicTypeCompareEntry@@QAE_NPAVTESForm@@@Z",
      "size": 104
+    },
+    {
+     "address": "0x00591a40",
+     "symbol": "?GetRandomEntry@BGSMusicType@@QAEPBDXZ",
+     "size": 297
     }
    ],
    "symbols": {
-    "?IsEmpty@?$BSSimpleListWithoutItemsInList@PAVMusicTrack@BGSMusicType@@@@QAE_NXZ": "0x008256d0",
     "??1?$BSSimpleList@PAVMusicTrack@BGSMusicType@@@@QAE@XZ": "0x0046ffb0",
     "??1BGSMusicType@@UAE@XZ": "0x00591320",
     "??1TESForm@@UAE@XZ": "0x00483630",
@@ -152480,7 +152483,9 @@
     "___security_cookie": "0x011c16bc",
     "__alloca_probe_16": "0x00ec5ec0",
     "__ehhandler$??1BGSMusicType@@UAE@XZ": "0x00ef83ae",
-    "_sprintf_s": "0x00406d00"
+    "_sprintf_s": "0x00406d00",
+    "?GetRandomEntry@BGSMusicType@@QAEPBDXZ": "0x00591a40",
+    "?GetNext@?$BSSimpleList@PAVMusicTrack@BGSMusicType@@@@QAEPAV1@XZ": "0x00726070"
    }
   },
   {
@@ -653245,11 +653250,6 @@
      "address": "0x004f4f70",
      "symbol": "?Validate@FUN_004f4f70_shell@@QAE_NXZ",
      "size": 26
-    },
-    {
-     "address": "0x00944480",
-     "symbol": "?IntInRange@FUN_00944480_shell@@QAEHHH@Z",
-     "size": 31
     }
    ],
    "symbols": {
@@ -653295,7 +653295,6 @@
     "?GetChunkSize@TESFile@@QAEIXZ": "0x00401660",
     "?GetFormByID@TESForm@@SAPAV1@I@Z": "0x004839c0",
     "?GetItem@F4BD0List@@QAEPAPAUF4BD0Item@@XZ": "0x006815c0",
-    "?GetRandomUInt@MersenneTwister@@QAEII@Z": "0x00aa5230",
     "?IsEndianConversionRequired@TESFile@@QAE_NXZ": "0x00401680",
     "?Override@RegionBlend@@QAEEXZ": "0x004f1540",
     "?Priority@RegionBlend@@QAEEXZ": "0x005bb4d0",

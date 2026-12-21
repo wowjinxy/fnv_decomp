@@ -1,4 +1,5 @@
 #include "../../include/BGSMusicType.h"
+#include "../../include/BSSimpleListReads.inl"
 // fallout_shared/bgsmusictype.cpp: BGSMusicType, MusicTypeDeletion, MusicTypeWriter, MusicTypeCopyEntry and more (8 functions)
 
 #define FNV_TESFILE_H  // the shared TESFile below replaces layout_support.h's stub
@@ -81,11 +82,35 @@ void BGSMusicType::InitItem()
             SetSoundFile(static_cast<const char*>(fullPath));
         }
     }
-    iLastSelection =
-        reinterpret_cast<BSSimpleList<MusicTrack*>&>(pMusicFileList).IsEmpty()
-            ? 0
-            : GetRandomNumberInRange(0, reinterpret_cast<BSSimpleList<MusicTrack*>&>(pMusicFileList).ItemsInList() - 1);
+    iLastSelection = pMusicFileList.IsEmpty() ? 0 : GetRandomNumberInRange(0, pMusicFileList.ItemsInList() - 1);
     SetInitializationState(true);
+}
+
+// @fnv 0x00591a40
+const char* BGSMusicType::GetRandomEntry()
+{
+    const unsigned int count = pMusicFileList.ItemsInList();
+    if (pMusicFileList.IsEmpty() && !count)
+        return GetSoundFile();
+    if (count == 1)
+    {
+        // The PC returns the inline head, even if the one live item is farther down.
+        MusicTrack* first = pMusicFileList.GetItem();
+        return first ? first->m_acTrackName : nullptr;
+    }
+
+    BSSimpleList<MusicTrack*>* node = &pMusicFileList;
+    unsigned int index = GetRandomNumberInRange(0, pMusicFileList.ItemsInList());
+    if (index == iLastSelection)
+        index = iLastSelection ? 0 : 1;
+    iLastSelection = index;
+
+    // Selection walks raw links; it does not skip the empty slots ignored by the count.
+    while (node && index--)
+        node = node->GetNext();
+    if (node && node->GetItem())
+        return node->GetItem()->m_acTrackName;
+    return GetSoundFile();
 }
 
 struct MusicTypeDeletion : public BGSMusicType

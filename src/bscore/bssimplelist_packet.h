@@ -4,17 +4,12 @@
 #define FNV_BSSIMPLELIST_PACKET_H
 
 #include "bssimplelist_decls.h"
+#include "bsrandom.h"
 class QuantityData
 {
   public:
     QuantityData();
     void SetQuantity(unsigned int);
-};
-class MersenneTwister
-{
-  public:
-    static MersenneTwister* GetRandomGenerator();
-    unsigned int IntInRange(int, int);
 };
 
 class ActorCause;

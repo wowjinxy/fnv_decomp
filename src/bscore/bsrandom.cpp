@@ -93,6 +93,14 @@ unsigned int MersenneTwister::GetRandomUInt(unsigned int bound)
     }
 }
 
+// @fnv 0x00944480
+// PC BSRandom::Int subtracts and adds modulo 2^32, including reversed bounds.
+unsigned int MersenneTwister::IntInRange(int minimum, int maximum)
+{
+    const unsigned int lo = static_cast<unsigned int>(minimum);
+    return GetRandomUInt(static_cast<unsigned int>(maximum) - lo) + lo;
+}
+
 extern ProcessLists g_011c77b4;
 
 // @fnv 0x00446e10

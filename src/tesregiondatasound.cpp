@@ -89,41 +89,8 @@ bool TESRegionDataSound::LoadRegionSoundData(TESFile* apFile)
     return true;
 }
 
-struct MersenneTwister
-{
-    void Init(unsigned int);
-    void BSRandom_Seed(unsigned int);
-    void Kill();
-    unsigned int GetRandomUInt(unsigned int, unsigned int);
-    unsigned int GetRandomUInt();
-    unsigned int GetRandomUInt(unsigned int);
-    int Int(int, int);
-    int Int();
-    float Float(float, float);
-    float Float0To1();
-    float FloatNeg1To1();
-    float FloatTwoPi();
-    float FloatNegPiToPi();
-    bool Bool(float);
-    static MersenneTwister* GetRandomGenerator();
-    unsigned int m_uiSeed;
-    unsigned int m_uiLastValue;
-    char mt[2496];
-    unsigned int mti;
-};
-typedef char _sizecheck_BSRandom[sizeof(MersenneTwister) == 2508 ? 1 : -1];
-struct FUN_00944480_shell : public MersenneTwister
-{
-    int IntInRange(int, int);
-};
-
-// @fnv 0x00944480
-// pdb: BSRandom::Int | TESRegionDataSound.obj | debug, call graph, medium
-// pdb params: aiMin, aiMax
-int FUN_00944480_shell::IntInRange(int aiMin, int aiMax)
-{
-    return GetRandomUInt(aiMax - aiMin) + aiMin;
-}
+#include "bscore/bsrandom.h"
+static_assert(sizeof(void*) != 4 || sizeof(MersenneTwister) == 2508, "Win32 BSRandom state");
 
 template <int N> struct EndianSizeTag
 {

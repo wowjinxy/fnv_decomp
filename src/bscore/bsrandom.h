@@ -17,6 +17,7 @@ class MersenneTwister
     void BSRandom_Seed(unsigned int aiSeed);
     unsigned int GetRandomUInt();
     unsigned int GetRandomUInt(unsigned int bound);
+    unsigned int IntInRange(int minimum, int maximum);
     bool Bool(float chance);
     float Float(float lo, float hi);
     float Float0To1();
