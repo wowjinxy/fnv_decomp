@@ -91,7 +91,7 @@ int __cdecl Tile_AddUserTrait(const char* name, int defaultValue);
 Tile* __cdecl Tile_GetTileByName(Tile* apTarget, const char* apName);
 void __cdecl HUDMainMenu_SetBrightness(Tile* tile, int style);
 int __cdecl Tile_TextToTrait(const char* name);
-void __cdecl ProgramFlow(const char* message);
+#include "../../../../include/ProgramFlow.h"
 void __cdecl Interface_EmergencyCloseAllMenusAndBreakStuff();
 void __cdecl Tile_UpdateAll(bool abDoNiUpdate);
 void __cdecl HUDMainMenu_ResetHUDOpacity(float afHUDOpacity);

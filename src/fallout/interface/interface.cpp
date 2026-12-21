@@ -4017,7 +4017,7 @@ extern "C" void __debugbreak();
 
 char ConsumeByteAtE4();
 void Interface_MessageMenuYesToAll();
-void __cdecl ProgramFlow(const char* format, ...);
+#include "../../../include/ProgramFlow.h"
 
 // Switches on ConsumeByteAtE4: for 1 or 3 warns and exits the process, for 2 calls FUN_00703fd0.
 // @fnv 0x0086a530

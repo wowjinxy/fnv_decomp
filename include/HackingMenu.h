@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include "Menu.h"
 #include "BSSoundHandle.h"
 
@@ -143,7 +144,7 @@ public:
     ListState xUsedBonuses; // src: XBOX_RETAIL_PDB +0x188 (old: list188)
     int pTerminal; // src: XBOX_RETAIL_PDB +0x194 (old: unk194)
     int pTerminalRef; // src: XBOX_RETAIL_PDB +0x198 (old: unk198)
-    int pPassword; // src: XBOX_RETAIL_PDB +0x19c (old: unk19c)
+    char* pPassword; // Borrowed from wordList (PC 00768070).
     int iNumGuesses; // src: XBOX_RETAIL_PDB +0x1a0 (old: unk1a0)
     int iTotGuesses; // src: XBOX_RETAIL_PDB +0x1a4 (old: unk1a4)
     int iWordsHave; // src: XBOX_RETAIL_PDB +0x1a8 (old: unk1a8)
@@ -191,3 +192,5 @@ public:
     void __thiscall UpdateScrollingCursor(HackEntry*);
     void __thiscall UpdateScrollingCursor(Entry28*);
 };
+static_assert(sizeof(void*) != 4 || offsetof(HackingMenu, pPassword) == 0x19C);
+static_assert(sizeof(void*) != 4 || offsetof(HackingMenu, iNumGuesses) == 0x1A0);

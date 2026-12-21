@@ -1,6 +1,8 @@
 #include "../../../../include/BSSimpleListReads.inl"
 #include "../../../../include/BSSimpleListSort.inl"
 #include "../../../../include/BSRandomRange.h"
+#include "../../../../include/ProgramFlow.h"
+#include "../../../../include/FnvWarning.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/HackingMenu.h"
 #include "../../../../include/SL.h"
@@ -1201,7 +1203,7 @@ void HackingMenu::RemoveRandomWord()
         word = &(*reinterpret_cast<HackList*>(&wordList));
         while (iter--)
             word = word->Next();
-    } while (!BSstrcmp(*word->Get(), reinterpret_cast<const char*>(pPassword)));
+    } while (!BSstrcmp(*word->Get(), pPassword));
     aRow = 4;
     for (position3 = reinterpret_cast<unsigned int*>(iBufferPos)[index]; position3 > 12; position3 -= 12)
         ++aRow;
@@ -1373,13 +1375,8 @@ FUN_0076b300::FUN_0076b300(const char* apString, char* apParent, const char* apT
 // Adapted from prior contributor's code (credited in packet.json)
 extern "C" void* __cdecl memset(void*, int, unsigned int);
 extern "C" void* __cdecl FUN_00afdf20(const char*, unsigned int, unsigned int, unsigned int);
-extern "C" void __cdecl Warning_005b5e40(int, const char*, const char*);
 unsigned int __cdecl BSStringCapacityMaximum(unsigned int, unsigned int);
-void __cdecl ProgramFlow(const char*, int);
 unsigned int __cdecl BSStringLength(const char*);
-extern char str_01072a34[];
-extern char str_01072a00[];
-extern char str_010729e8[];
 unsigned int __cdecl gm_GetTickCount();
 void __cdecl HackingMenu_Close();
 
@@ -1449,11 +1446,11 @@ void __thiscall HackingMenu::Prepare(unsigned int aiWordsWant)
     ahead = 0;
     if (*(unsigned int*)((char*)this + 0x1ac) == 0)
         return;
-    dataFileName = str_01072a34;
+    dataFileName = "Data\\Menus\\FalloutDict.txt";
     openedFile = (FileObj*)FUN_00afdf20(dataFileName.String(), 0, 0x4000, 0x100);
     if (!openedFile || !openedFile->FUN_20(0, 0))
     {
-        Warning_005b5e40(0x12, str_01072a00, dataFileName.String());
+        ::Warning(0x12, "Hacking Menu: Couldn't locate dictionary file %s", dataFileName.String());
         HackingMenu_Close();
         return;
     }
@@ -1540,8 +1537,8 @@ void __thiscall HackingMenu::Prepare(unsigned int aiWordsWant)
     currentNode = ((WordsView*)((char*)this + 0x180));
     for (int index = 0; (unsigned int)index < bracket; ++index)
         currentNode = currentNode->FUN_00726070();
-    *(char**)((char*)this + 0x19c) = *currentNode->FUN_006815c0();
-    ProgramFlow(str_010729e8, (int)*(char**)((char*)this + 0x19c));
+    pPassword = *currentNode->FUN_006815c0();
+    ProgramFlow("The password is '%s'", pPassword);
     MatrixWrapper bonus(*(unsigned int*)((char*)this + 0x1a8));
     row = 0;
     for (currentNode = ((WordsView*)((char*)this + 0x180)); currentNode && *currentNode->FUN_006815c0();
@@ -1601,7 +1598,6 @@ struct Node83
 void* ourMemset(void*, int, unsigned int);
 unsigned int BSstrlen(const char*);
 void* FUN_00401460(void*, const void*, unsigned int);
-void __cdecl Warning_005b5e40(const char*, ...);
 void* InterfaceManager_GetSingleton();
 bool InterfaceManager_Has360Controller();
 void operator delete(void*);
@@ -1670,12 +1666,12 @@ void HackingMenu::MakePasswordFile()
                 continue;
             else
             {
-                Warning_005b5e40(
+                ::FNV_Warning(
                     "MENUS: Unable to construct complete password file for hacking minigame.  Continuing with fewer words.");
                 while (*node15->FUN_006815c0())
                 {
-                    if (reinterpret_cast<char*&>(pPassword) == *node15->FUN_006815c0())
-                        reinterpret_cast<char*&>(pPassword) = *node15->FUN_006815c0();
+                    if (pPassword == *node15->FUN_006815c0())
+                        pPassword = *node15->FUN_006815c0();
                     delete[] *node15->FUN_006815c0();
                     node15->FUN_0063f7b0();
                     iWordsHave--;
@@ -2491,8 +2487,6 @@ void HackingMenu::DoIntro()
 }
 
 // FUN_0076a540 - HackingMenu: open a hacking terminal menu tile.
-extern char DAT_01072b00;
-void __cdecl FNV_Warning(const char* format);
 
 struct MenuPX
 {
@@ -2528,7 +2522,7 @@ void HackingMenu::TransitionToComputersMenu()
         FORenderedTerminal* r = dynamic_cast<FORenderedTerminal*>(Interface_GetCurrentRenderedMenu());
         if (!r)
         {
-            FNV_Warning(&DAT_01072b00);
+            ::FNV_Warning("MENUS: HackingMenu::TransitionToComputersMenu being called but we are not in a renderedterminal.  Creating a new one.");
             r = new FORenderedTerminal;
         }
         r->FUN_00984f60(pTile);
@@ -3005,7 +2999,6 @@ HackingMenu* Tile_GetMenuByClass(int);
 Interface84* InterfaceManager_GetSingleton();
 float FUN_00a01530();
 extern unsigned int DAT_0119f27c, DAT_0119f280;
-void __cdecl Warning_005b5e40(const char*, ...);
 unsigned int FUN_0042f5a0(unsigned int, unsigned int);
 void FUN_005e58f0(int, Player84*, float*);
 float BSMAX_00404010(float, float);
@@ -3062,7 +3055,7 @@ Tile84* HackingMenu_Create(Ref84* apTerminalRef)
         int missing1;
         if (!DAT_011d95b8->HasAllSlots(&missing1))
         {
-            Warning_005b5e40("MENUS: Hacking Menu Creation Failed... Missing index = #%d", missing1);
+            ::FNV_Warning("MENUS: Hacking Menu Creation Failed... Missing index = #%d", missing1);
             return 0;
         }
         if (tile4->FUN_00a011b0(4007) == 6006.0 || tile4->FUN_00a011b0(4007) == 102.0)
@@ -3527,7 +3520,7 @@ void HackingMenu::HandleSelection(int aiID, Tile* apTarget)
         if (word && *word)
         {
             reinterpret_cast<BSSoundHandle&>(Sounds[4]).Play(false);
-            unsigned int matched = CommonPositions(word, reinterpret_cast<const char*>(pPassword));
+            unsigned int matched = CommonPositions(word, pPassword);
             if (!fnv_00766b80::FUN_00ec86e1(*word) && fnv_00766b80::BSStringLength(word) > 1)
             {
                 BSStringT<char> c[3];

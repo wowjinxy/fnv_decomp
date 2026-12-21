@@ -114,7 +114,7 @@ int IsIntegerString(const char* pcString)
 static_assert(sizeof(void*) != 4 || sizeof(ScriptFunctionInfo) == 0x28);
 static_assert(sizeof(void*) != 4 || offsetof(ScriptFunctionInfo, m_eOutputType) == 8);
 static_assert(sizeof(void*) != 4 || sizeof(ScriptCompiler) == 1);
-void __cdecl ProgramFlow(const char* format, ...);
+#include "../../include/ProgramFlow.h"
 
 // @fnv 0x005aea50
 // The last entries are sentinel opcodes, excluded from GetFunctionByOpcode.

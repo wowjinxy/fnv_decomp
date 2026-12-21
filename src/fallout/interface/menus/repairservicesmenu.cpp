@@ -302,8 +302,8 @@ void RepairServicesMenu::HandleRepairAction(int aiID, RepairTile* apTarget)
     }
 }
 
-void __cdecl ProgramFlow(const char* apMessage);
-void __cdecl FNV_Warning(const char* apMessage);
+#include "../../../../include/ProgramFlow.h"
+#include "../../../../include/FnvWarning.h"
 int __cdecl BSstrcmp(const char* apString1, const char* apString2);
 float __cdecl FUN_00a01530();
 void __cdecl DialogMenu_ServiceStart();

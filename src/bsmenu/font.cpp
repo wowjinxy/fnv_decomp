@@ -1,4 +1,6 @@
 #include "../../include/FnvFloatConstants.h"
+#include "../../include/ProgramFlow.h"
+#include "../../include/FnvWarning.h"
 #include "../../include/NiUpdateData.h"
 #include "fnv_setting_globals.h"
 #include "../bssystem/filefinder_filefinder_decls.h"
@@ -1721,7 +1723,6 @@ extern __declspec(thread) ThreadState gThread;
 inline unsigned int GetContext() { return gThread.context; }
 inline void SetContext(unsigned int v) { gThread.context=v; }
 struct ContextScope { unsigned int old; ContextScope(unsigned int v) { old=GetContext(); SetContext(v); } ~ContextScope() { SetContext(old); } };
-extern void __cdecl FNV_Warning(const char*,...);
 extern int __cdecl _sprintf_s(char*,unsigned int,const char*,...);
 
 struct Glyph { int texture; float u0,v0,u1,v1,u2,v2,u3,v3; float width,height,leading,spacing,top; };
@@ -2382,7 +2383,6 @@ struct FontC {
                       int* aeResultMatch, char* acResultChar, bool bKeep);
 };
 
-void __cdecl Warning_005b5e40(int, const char*, int);
 void __cdecl FUN_00ec8d5f(char*, int, const char*, int);
 void __cdecl Interface_FindTextReplacementString(char*, char*, int, int);
 void __cdecl FUN_00ec61c0(void*, int, unsigned int);
@@ -2428,7 +2428,7 @@ SStr FontC::Font_CollectTo(const char* apSource, int* aiIndex, unsigned aebfMatc
                        apSource[*aiIndex + n5 - 1] != ';')
                     n5++;
                 if (apSource[*aiIndex + n5 - 1] != ';') {
-                    Warning_005b5e40(0x12, "Font::CollectTo() -- Found GameSetting w/o ending ; in HTML text.", 0);
+                    ::Warning(0x12, "Font::CollectTo() -- Found GameSetting w/o ending ; in HTML text.", 0);
                 } else {
                     int iLen;
                     void* lenB = ((MM*)&DAT_011f6238)->Game_DoHeapAlloc(n5 + 1);
@@ -4632,8 +4632,6 @@ int TextWrapper::Font_LineBreakText(BSStringT<char>* axTextString, int* aiWidth,
 }
 
 extern __declspec(thread) int g_tlsMemContext;
-extern char DAT_0109518c;
-void __cdecl ProgramFlow(const char*);
 namespace FontManagerInitialization {
 struct Memory { void* Game_DoHeapAlloc(unsigned int); };
 extern Memory DAT_011f6238;
@@ -4669,7 +4667,7 @@ FUN_00a168b0::FUN_00a168b0() {
         break;
       }
     }
-    if (!loaded) ProgramFlow(&DAT_0109518c);
+    if (!loaded) ProgramFlow("Missing all font data. The program will be terminated.");
 
 }
 

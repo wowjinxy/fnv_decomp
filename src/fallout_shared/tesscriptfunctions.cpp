@@ -2,6 +2,7 @@
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/BoolSettings.h"
 #include "../../include/InterfacePrint.h"
+#include "../../include/ProgramFlow.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSPreviousCamera.h"
@@ -33664,7 +33665,6 @@ int __cdecl BSstricmp(const char*, const char*);
 void __cdecl BGSAutoWater_GeneratePlaceableWaterForCell(void*);
 bool __cdecl TESWaterSystem_GetWaterEnabled();
 void __cdecl BSsprintf(char*, unsigned int, const char*, ...);
-void __cdecl ProgramFlow(const char*, int);
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(long long*);
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(long long*);
 
@@ -39697,7 +39697,6 @@ unsigned int GetHavokWorldObjectCountInSceneGraph_0084e3a0();
 struct ItemListContainer { TargetRef* ref; BSStringT<char> name; };
 struct TargetList { bool FUN_008256d0(); };
 struct HandlerAccess { bool FUN_00469860(unsigned int); };
-void __cdecl ProgramFlow(const char*,...);
 
 class ScriptProjectile : public Projectile {
 public:
