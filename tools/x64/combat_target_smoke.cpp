@@ -10,6 +10,10 @@
 #include "CombatController.h"
 #include "CombatProcedure.h"
 #include "BaseProcess.h"
+#include "TESObjectCELL.h"
+#include "TESWorldSpace.h"
+#include "BGSWorldLocation.h"
+#include <cmath>
 #include <cstdio>
 #include <cfloat>
 #include <initializer_list>
@@ -30,7 +34,16 @@ struct AvoidSettingInput
     float* Float() { return &value; }
 };
 static AvoidSettingInput Float382{1.25f}, Float383{512.0f}, Float384{25.0f};
+static AvoidSettingInput Float440{21.0f}, Float441{5.0f}, Float442{7.0f};
 }
+// Only the extra-list lookup and CRT boundary are provided here.
+static const ExtraDataList* persistentList;
+static TESObjectCELL* persistentCell;
+TESObjectCELL* ExtraDataList::GetPersistentCell() const
+{
+    return this == persistentList ? persistentCell : nullptr;
+}
+float sqrt_004019b0(float value) { return static_cast<float>(std::sqrt(static_cast<double>(value))); }
 #include "combat_target_bodies.inl"
 #include "PathingAvoidNodes.inl"
 
@@ -41,6 +54,9 @@ struct ActorInput {
     unsigned char pad[12];
     unsigned id;
     NiPoint3 position;
+    unsigned char padding[0x40 - 0x1c];
+    TESObjectCELL* parent;
+    unsigned char extra[sizeof(ExtraDataList)];
     static NiPoint3* __fastcall GetPos(ActorInput* self) { return &self->position; }
     Actor* actor() { return reinterpret_cast<Actor*>(this); }
 };
@@ -52,6 +68,8 @@ struct ControllerInput {
     CombatController* controller() { return reinterpret_cast<CombatController*>(this); }
 };
 static_assert(offsetof(ActorInput, id) == offsetof(Actor, iFormID), "actor form ID");
+static_assert(offsetof(ActorInput, parent) == offsetof(TESObjectREFR, pParentCell), "cell");
+static_assert(offsetof(ActorInput, extra) == offsetof(TESObjectREFR, m_Extra), "extra data");
 static_assert(offsetof(ControllerInput, group) == offsetof(CombatController, m_pCombatData), "group");
 static_assert(offsetof(ControllerInput, attacker) == offsetof(CombatController, m_pkAttacker), "attacker");
 
@@ -238,6 +256,46 @@ void CheckCombatTargets(CombatManager& manager)
         CHECK(group->CombatGroup_CreateMovementAvoidNodeArray(missing.actor(), &end, 3, nodes, a.actor()) == nodes);
         CHECK(nodes->iSize == 3 && nodes->pBuffer[2].m_kLocation.z == 6);
         delete nodes;
+    }
+    {
+        alignas(TESObjectCELL) unsigned char raw[2][sizeof(TESObjectCELL)]{};
+        auto* interior = reinterpret_cast<TESObjectCELL*>(raw[0]);
+        auto* exterior = reinterpret_cast<TESObjectCELL*>(raw[1]);
+        alignas(TESWorldSpace) unsigned char world[sizeof(TESWorldSpace)]{};
+        auto* space = reinterpret_cast<TESWorldSpace*>(world);
+        interior->cCellFlags = 1;
+        interior->pParentWorldSpace = exterior->pParentWorldSpace = space;
+        missing.parent = a.parent = interior;
+        b.parent = exterior;
+        persistentList = &c.actor()->m_Extra;
+        persistentCell = exterior;
+        CHECK(missing.actor()->TESObjectREFR_GetSpace() == interior);
+        CHECK(c.actor()->TESObjectREFR_GetSpace() == space);
+        persistentCell = interior;
+        CHECK(!c.actor()->TESObjectREFR_GetSpace());
+        missing.position = NiPoint3(0, 0, 0);
+        a.position = NiPoint3(3, 0, 4);
+        b.position = c.position = NiPoint3(1, 0, 0);
+        CHECK(!group->CombatGroup_CreateFleeAvoidNodeArray(missing.actor(), nullptr));
+        a.position.z = 3;
+        auto* nodes = group->CombatGroup_CreateFleeAvoidNodeArray(missing.actor(), nullptr);
+        CHECK(nodes && nodes->iSize == 1 && nodes->pBuffer[0].m_kLocation.z == 3);
+        CHECK(nodes->pBuffer[0].fRadius == 21 && nodes->pBuffer[0].m_fPathingCostCur == 7);
+        missing.parent = nullptr; // both spaces null: c still qualifies
+        CHECK(group->CombatGroup_CreateFleeAvoidNodeArray(missing.actor(), nodes) == nodes);
+        CHECK(nodes->iSize == 2);
+        CHECK(group->CombatGroup_CreateFlankingAvoidNodeArray(nullptr, nullptr, 42, nodes) == nodes);
+        CHECK(nodes->iSize == 3 && nodes->pBuffer[2].fRadius == 1024 && nodes->pBuffer[2].m_fPathingCostCur == 100);
+        delete nodes;
+        a.position = NiPoint3(1500, 0, 0);
+        b.position = NiPoint3(0, 0, 0);
+        c.position = NiPoint3(3000, 0, 0);
+        nodes = group->CombatGroup_CreateFlankingAvoidNodeArray(nullptr, nullptr, 0, nullptr);
+        CHECK(nodes && nodes->iSize == 1 && nodes->pBuffer[0].fRadius == 3000);
+        CHECK(nodes->pBuffer[0].m_kLocation.x == 1500);
+        delete nodes;
+        persistentList = nullptr;
+        persistentCell = a.parent = b.parent = nullptr;
     }
     a.position = NiPoint3(2, 1, 8);
     b.position = NiPoint3(-1, 4, 0);

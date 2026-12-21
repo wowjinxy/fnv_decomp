@@ -114,6 +114,7 @@ public:
     void SetLeveledItemIndex(int index);
     void GetLevCreaMultiplier(float& multiplier, int& count);
     void CallExtraDataListMethod35(TESObjectCELL* cell);
+    TESObjectCELL* GetPersistentCell() const;
     void SetRagDollData(TESObjectREFR* reference);
     float GetRadius();
     NavMeshPortalData* GetNavMeshPortal();

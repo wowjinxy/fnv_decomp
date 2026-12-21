@@ -5,6 +5,7 @@
 #include "NiPoint3.h"
 #include "TESObjectREFR.h"
 class TeleportableReference;
+class BGSWorldLocation;
 #pragma pack(push, 4)
 class TeleportableReference
 {
@@ -17,6 +18,8 @@ class TeleportableReference
     TESWorldSpace* GetTeleportWorldspace(void);
     void SetConnectedCellsPublic(TESObjectREFR* apDoorRef, bool abIsPublic);
     DoorCell* DoorTeleportData_GetTeleportCell(void);
+    TESForm* GetTeleportSpace() const;
+    BGSWorldLocation GetTeleportWorldLocation() const;
     bool InitItem(TESForm* apOwner);
     void Load(TESFile* file);
     // SaveGame

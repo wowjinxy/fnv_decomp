@@ -2,7 +2,8 @@
 #include "../../include/BGSLoadGameBuffer.h"
 #include "../../include/BGSSaveGameBuffer.h"
 #include "../../include/NiPoint3.h"
-#include "../../include/NiPoint3.h"
+#include "../../include/BGSWorldLocation.h"
+#include <float.h>
 #include "../../include/TES.h"
 #include "../../include/TESCombatStyle.h"
 #include "../../include/TESForm.h"
@@ -31,29 +32,16 @@ bool CoordinateTriple::BGSWorldLocation_IsLocationLoaded()
     return g_TES->IsCellBuffered(pcell, false);
 }
 
-namespace fnv_00527a40 {
-
-struct CoordinateTriple
-{
-    NiPoint3 pos;
-    // +0x0c
-    void* m_pPathingCell;
-    float BGSWorldLocation_GetDistanceSquared(const CoordinateTriple& arWorldLocation);
-};
-
 // @fnv 0x00527a40
 // src: XBOX_PDB 0x00527a40
 // pdb: BGSWorldLocation::GetDistanceSquared | BGSWorldLocation.obj | debug, upstream name already matches, high
 // pdb params: arWorldLocation
-float CoordinateTriple::BGSWorldLocation_GetDistanceSquared(const CoordinateTriple& arWorldLocation)
+float BGSWorldLocation::GetDistanceSquared(const BGSWorldLocation& other) const
 {
-    if (this->m_pPathingCell != arWorldLocation.m_pPathingCell)
-    {
-        return 3.4028234663852886e+38f;
-    }
-    return (arWorldLocation.pos - this->pos).SqrLength();
+    if (space != other.space)
+        return FLT_MAX;
+    return (other.position - position).SqrLength();
 }
-}  // namespace fnv_00527a40
 
 struct Pt
 {

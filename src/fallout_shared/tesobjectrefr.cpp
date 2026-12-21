@@ -163,6 +163,7 @@ enum FNV2062_WeaponSoundLevel;
 #include "../../include/TESModel.h"
 #include "../../include/TESModelTextureSwap.h"
 #include "../../include/TESObjectCELL.h"
+#include "../../include/BGSWorldLocation.h"
 #include "../../include/TESRaceForm.h"
 #include "../../include/TESTexture.h"
 #include "../../include/TESTopicInfo.h"
@@ -31513,33 +31514,13 @@ void RefOps::TESObjectREFR_AddReferenceItem(RefOps* apObject, int aiNumber, bool
 }
 }  // namespace fnv_00574b30
 
-struct Unknown;
-struct FUN_00575650_Result
-{
-    void FUN_0043a3c0(int first, int second);
-};
-struct FUN_00575650_Class : Unknown
-{
-    virtual int v117();
-    virtual int v118();
-    virtual int v119();
-    virtual int v120();
-    virtual int v121();
-    virtual int v122();
-    virtual int v123();
-    virtual int v124();
-    virtual int v125();
-    int TESObjectREFR_GetSpace();
-    FUN_00575650_Result* TESObjectREFR_GetWorldLocation(FUN_00575650_Result* target);
-};
-// Calls FUN_0043a3c0 on target with this->v125() and this->FUN_00575ca0(), then returns target.
 // @fnv 0x00575650
 // src: COMMUNITY 0x00575650
 // pdb: TESObjectREFR::GetWorldLocation | TESObjectREFR.obj | retail, upstream name already matches, high
-FUN_00575650_Result* FUN_00575650_Class::TESObjectREFR_GetWorldLocation(FUN_00575650_Result* pResult)
+BGSWorldLocation TESObjectREFR::GetWorldLocation() const
 {
-    pResult->FUN_0043a3c0(this->v125(), this->TESObjectREFR_GetSpace());
-    return pResult;
+    TESForm* space = TESObjectREFR_GetSpace();
+    return BGSWorldLocation(*GetPos(), space);
 }
 
 // Actor parent-cell change: update the water height for the new cell, notify the player hooks and the process.
@@ -41914,61 +41895,21 @@ int Thing::TESObjectREFR_GetInventoryCount(unsigned char abBarter, unsigned char
 }
 }  // namespace fnv_00575590
 
-namespace s575ca0 {
-
-struct Package
-{
-    Package* FUN_0054ddd0();
-};
-
-struct Process
-{
-    Package* ExtraDataList_GetPersistentCell();
-};
-
-struct Owner
-{
-    int unk000;
-    int unk004;
-    int unk008;
-    int unk00c;
-    int unk010;
-    int unk014;
-    int unk018;
-    int unk01c;
-    int unk020;
-    int unk024;
-    int unk028;
-    int unk02c;
-    int unk030;
-    int unk034;
-    int unk038;
-    int unk03c;
-    Package* m_pkPackage;
-
-    Process* BSFile_GetDevice();
-    Package* TESObjectREFR_GetSpace();
-};
-
-// Returns FUN_0054ddd0's result when non-null, otherwise m_pkPackage; without m_pkPackage, returns that result for the process package or null.
 // @fnv 0x00575ca0
 // src: XBOX_PDB 0x00575ca0
 // pdb: TESObjectREFR::GetSpace | TESObjectREFR.obj | retail, upstream name already matches, high
 // pdb locals: ppersistentCell, pworld
-Package* Owner::TESObjectREFR_GetSpace()
+TESForm* TESObjectREFR::TESObjectREFR_GetSpace() const
 {
-    if (m_pkPackage)
+    if (pParentCell)
     {
-        Package* pkCurrent = m_pkPackage->FUN_0054ddd0();
-        if (pkCurrent)
-            return pkCurrent;
-        else
-            return m_pkPackage;
+        if (auto* world = pParentCell->GetParentWorldSpace())
+            return world;
+        return pParentCell;
     }
-    Package* pkProcessPackage = BSFile_GetDevice()->ExtraDataList_GetPersistentCell();
-    return pkProcessPackage ? pkProcessPackage->FUN_0054ddd0() : 0;
-}
-
+    // A persistent cell supplies its world only, never the cell itself.
+    auto* persistent = m_Extra.GetPersistentCell();
+    return persistent ? persistent->GetParentWorldSpace() : nullptr;
 }
 
 class FUN_00575e30_cls;

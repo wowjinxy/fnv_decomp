@@ -48,6 +48,9 @@ public:
     Actor* CombatGroup_GetTarget(unsigned int index);
     PathingAvoidNodeArray* CombatGroup_CreateMovementAvoidNodeArray(Actor*, const NiPoint3*, float,
                                                                    PathingAvoidNodeArray*, Actor*);
+    PathingAvoidNodeArray* CombatGroup_CreateFleeAvoidNodeArray(Actor*, PathingAvoidNodeArray*);
+    PathingAvoidNodeArray* CombatGroup_CreateFlankingAvoidNodeArray(Actor*, const NiPoint3*, float,
+                                                                  PathingAvoidNodeArray*);
     CombatTarget* CombatGroup_GetCombatTarget(unsigned int index);
     CombatTarget* CombatGroup_GetCombatTargetForNumericID(unsigned int formID);
     CombatTarget* CombatGroup_GetCombatTargetForActor(const Actor* actor);

@@ -26,7 +26,6 @@ struct ObjA
 };
 struct Refr
 {
-    int TESObjectREFR_GetSpace();
     bool TESObjectREFR_IsFurniture();
     Refr* FUN_0067f390();
     int PackageLocation_GetLocType();
@@ -527,7 +526,7 @@ void ThisCls::ProcessLists_PlaceActorsinBedsOrChairs()
                                             continue;
                                         {
                                             j->FUN_008c3c40(0, 0);
-                                            int pObj4 = (int)j->TESObjectREFR_GetSpace();
+                                            const TESForm* actorSpace = j->TESObjectREFR_GetSpace();
                                             Refr* accepted = 0;
                                             bool visible = false;
                                             bool _x = false;
@@ -568,7 +567,7 @@ void ThisCls::ProcessLists_PlaceActorsinBedsOrChairs()
                                             _object = ((Proc*)j->FUN_008d8520())->v4d4();
                                             unsigned int idx13 = -1;
                                             if (refr38 != 0 && refr38->TESObjectREFR_IsFurniture() &&
-                                                refr38->TESObjectREFR_GetSpace() == pObj4)
+                                                reinterpret_cast<const TESObjectREFR*>(refr38)->TESObjectREFR_GetSpace() == actorSpace)
                                             {
                                                 accepted = refr38;
                                                 chosen = accepted->BGSSaveFormBuffer_GetForm();
@@ -581,7 +580,7 @@ void ThisCls::ProcessLists_PlaceActorsinBedsOrChairs()
                                                     _x = true;
                                                 }
                                             }
-                                            else if (q != 0 && q->TESObjectREFR_IsFurniture() && q->TESObjectREFR_GetSpace() == pObj4)
+                                            else if (q != 0 && q->TESObjectREFR_IsFurniture() && reinterpret_cast<const TESObjectREFR*>(q)->TESObjectREFR_GetSpace() == actorSpace)
                                             {
                                                 accepted = q;
                                                 chosen = accepted->BGSSaveFormBuffer_GetForm();
@@ -605,7 +604,7 @@ void ThisCls::ProcessLists_PlaceActorsinBedsOrChairs()
                                                 {
                                                     currentReference = *iter->FUN_006815c0();
                                                     bool flag49 = false;
-                                                    if (currentReference->TESObjectREFR_GetSpace() == pObj4)
+                                                    if (reinterpret_cast<const TESObjectREFR*>(currentReference)->TESObjectREFR_GetSpace() == actorSpace)
                                                     {
                                                         if (currentReference->TESObjectREFR_GetOwner() == 0 ||
                                                             currentReference->TESObjectREFR_IsAnOwner(j, true))
@@ -647,7 +646,7 @@ void ThisCls::ProcessLists_PlaceActorsinBedsOrChairs()
                                                     {
                                                         currentReference = *iter->FUN_006815c0();
                                                         bool flag4a = false;
-                                                        if (currentReference->TESObjectREFR_GetSpace() == pObj4 &&
+                                                        if (reinterpret_cast<const TESObjectREFR*>(currentReference)->TESObjectREFR_GetSpace() == actorSpace &&
                                                             currentReference != 0)
                                                         {
                                                             if (currentReference->TESObjectREFR_GetOwner() == 0 ||

@@ -462,7 +462,6 @@ bool BGSSaveLoadGame::ContainsReference(unsigned id)
             '    unsigned short layoutPadding1E;', '    unsigned short layoutPadding1E = 0;')
     if path == 'include/ExtraDataList.h':
         return source.replace('    void CallExtraDataListMethod35(TESObjectCELL* cell);', '''    void SetPersistentCell(TESObjectCELL* cell);
-    TESObjectCELL* GetPersistentCell() const;
     void CallExtraDataListMethod35(TESObjectCELL* cell) { SetPersistentCell(cell); }''').replace(
             '    ~ExtraDataList();', '''    ~ExtraDataList();
     void* vf00(unsigned int flags) override;

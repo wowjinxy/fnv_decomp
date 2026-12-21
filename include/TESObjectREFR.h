@@ -40,6 +40,7 @@ class TESModel;
 class TESSound;
 class CellDataNode;
 class TESObjectCELL;
+class BGSWorldLocation;
 class TESObjectWEAP;
 class TESTopic;
 class TESWorldSpace;
@@ -144,6 +145,8 @@ public:
 
     ScriptLocals* GetReferenceLocals();
     TESObjectCELL* GetParentCell();
+    TESForm* TESObjectREFR_GetSpace() const;
+    BGSWorldLocation GetWorldLocation() const;
     void SetInZone(WaterZone* zone, bool add);
     TESBoundObject* GetObjectReference();
     ExtraDataList* GetExtraData();

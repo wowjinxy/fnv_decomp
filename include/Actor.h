@@ -426,7 +426,6 @@ public:
     int __thiscall TESObjectREFR_GetWorldLocation(void* output);
     int __thiscall TESObjectREFR_GetWorldLocation(FourFloatVector* output);
     int __thiscall TESObjectREFR_GetWorldLocation(void* output, Actor* reference, float radius);
-    void* TESObjectREFR_GetSpace();
     void* BSFile_GetDevice();
     float TESObjectREFR_GetDistanceFromReference(Actor* a, int abDisabled, int bSameSpace);
     int GetBootWeight(Target* pItem);

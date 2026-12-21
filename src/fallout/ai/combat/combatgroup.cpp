@@ -8,6 +8,7 @@
 // NiPoint3_helper_combatgroup: local type (was include/NiPoint3_helper.h, which had no evidence of one real class); its methods are 0x00439ef0 NiPoint3::operator-
 #include "../../../../include/NiPoint3.h"
 #include <float.h>
+#include "../../../../include/BGSWorldLocation.h"
 // In-class bodies of the former Point stand-in.
 inline NiPoint3 NiPoint3::operator-() const
 {
@@ -3039,61 +3040,37 @@ void B989230Tracker::UpdateEntryFromRef(int iUnused, B989230Ref* pkRef)
     }
 }
 
-struct AvoidVector
-{
-    float x, y, z;
-};
-struct AvoidPosition
-{
-    AvoidVector point;
-    unsigned space;
-    float BGSWorldLocation_GetDistanceSquared(const AvoidPosition&);
-    AvoidVector& FUN_006815c0();
-};
-struct AvoidActor
-{
-    AvoidPosition TESObjectREFR_GetWorldLocation();
-};
-struct AvoidanceVectorData
-{
-    float x, y, z, r0, r1, r2, r3, r4, r5;
-    AvoidanceVectorData(const AvoidVector&);
-};
-struct AvoidSetting
-{
-    float* Setting_Float_00403e20();
-};
-extern AvoidSetting DAT_011cea50, DAT_011ceb2c, DAT_011ce900;
-struct AvoidWork
-{
-    unsigned PathingSolution_GetVirtualNodeCount();
-    AvoidActor* CombatGroup_GetTarget(unsigned);
-    PathingAvoidNodeArray* CombatGroup_CreateFleeAvoidNodeArray(AvoidActor*, PathingAvoidNodeArray*);
-};
+class GameSettingCollection;
+extern SettingT<GameSettingCollection> originalRuntimeFloatSetting440;
+extern SettingT<GameSettingCollection> originalRuntimeFloatSetting441;
+extern SettingT<GameSettingCollection> originalRuntimeFloatSetting442;
+float& __fastcall Setting_Float_00403e20(float* pValue);
 // @fnv 0x009895a0
 // src: XBOX_RETAIL_PDB 0x009895a0
 // pdb: CombatGroup::CreateFleeAvoidNodeArray | CombatGroup.obj | retail, object-file run extension, high
 // pdb params: apActor, apExistingAvoidNodeArray
 // pdb locals: memberWorldLoc, fmaxDistSquared, pavoidNodeArray, itargetCount, i, ptarget, targetWorldLoc
-PathingAvoidNodeArray* AvoidWork::CombatGroup_CreateFleeAvoidNodeArray(AvoidActor* apActor, PathingAvoidNodeArray* apExistingAvoidNodeArray)
+PathingAvoidNodeArray* ActorCombatGroup::CombatGroup_CreateFleeAvoidNodeArray(
+    Actor* actor, PathingAvoidNodeArray* nodes)
 {
-    PathingAvoidNodeArray* h = apExistingAvoidNodeArray;
-    unsigned p = PathingSolution_GetVirtualNodeCount();
-    float a = *DAT_011cea50.Setting_Float_00403e20() * *DAT_011cea50.Setting_Float_00403e20();
-    AvoidPosition i = apActor->TESObjectREFR_GetWorldLocation();
-    for (unsigned uiIndex = 0; uiIndex < p; ++uiIndex)
+    const unsigned count = CombatGroup_GetTargetCount();
+    const double radius = Setting_Float_00403e20((float*)&originalRuntimeFloatSetting441);
+    const float maxDistanceSquared = static_cast<float>(
+        radius * Setting_Float_00403e20((float*)&originalRuntimeFloatSetting441));
+    const BGSWorldLocation origin = actor->GetWorldLocation();
+    for (unsigned i = 0; i < count; ++i)
     {
-        AvoidActor* other = CombatGroup_GetTarget(uiIndex);
-        AvoidPosition location = other->TESObjectREFR_GetWorldLocation();
-        if (i.BGSWorldLocation_GetDistanceSquared(location) < a)
+        const BGSWorldLocation target = CombatGroup_GetTarget(i)->GetWorldLocation();
+        if (origin.GetDistanceSquared(target) < maxDistanceSquared)
         {
-            if (!h)
-                h = new PathingAvoidNodeArray;
-            h->AppendNode(AvoidanceVectorData(location.FUN_006815c0()), *DAT_011ce900.Setting_Float_00403e20(),
-                          *DAT_011ceb2c.Setting_Float_00403e20());
+            if (!nodes)
+                nodes = new PathingAvoidNodeArray;
+            nodes->Add(PathingAvoidNode(target.position,
+                Setting_Float_00403e20((float*)&originalRuntimeFloatSetting440),
+                Setting_Float_00403e20((float*)&originalRuntimeFloatSetting442)));
         }
     }
-    return h;
+    return nodes;
 }
 
 struct B9897F0Quad
@@ -8824,24 +8801,18 @@ FUN_00985d10::FUN_00985d10(int a1)
       m_134(false), m_148(0), m_14c(0), m_150(0), m_154(-1), m_158(0)
 {}
 
-struct FUN_00989490_shell
-{
-    PathingAvoidNodeArray* __thiscall CombatGroup_CreateFlankingAvoidNodeArray(int apActor, int arDestination, int afExtraRadius, PathingAvoidNodeArray* apExistingAvoidNodeArray);
-};
-
 // Adds an avoidance node at the target center with a radius derived from the bounds square to the given pathing avoid node array.
 // @fnv 0x00989490
 // src: COMMUNITY 0x00989490
 // pdb: CombatGroup::CreateFlankingAvoidNodeArray | CombatGroup.obj | retail, upstream name already matches, high
 // pdb params: apActor, arDestination, afExtraRadius, apExistingAvoidNodeArray
 // pdb locals: targetCenter, fradius, pavoidNodeArray, fboundingSphereRadiusSquared
-PathingAvoidNodeArray* __thiscall FUN_00989490_shell::CombatGroup_CreateFlankingAvoidNodeArray(int apActor, int arDestination, int afExtraRadius,
-                                                                   PathingAvoidNodeArray* apExistingAvoidNodeArray)
+PathingAvoidNodeArray* ActorCombatGroup::CombatGroup_CreateFlankingAvoidNodeArray(
+    Actor*, const NiPoint3*, float, PathingAvoidNodeArray* apExistingAvoidNodeArray)
 {
     NiPoint3 kTargetCenter;
-    float fBoundsSq;
     float fR = 1024.0f;
-    fBoundsSq = reinterpret_cast<ActorCombatGroup*>(this)->ComputeTargetBoundingSphere(kTargetCenter);
+    const float fBoundsSq = ComputeTargetBoundingSphere(kTargetCenter);
     if (fBoundsSq > fR * fR)
         fR = NiSqrt_004579e0(fBoundsSq);
     PathingAvoidNodeArray* pArray = apExistingAvoidNodeArray;

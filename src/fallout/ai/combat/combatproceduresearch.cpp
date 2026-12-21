@@ -246,11 +246,6 @@ FUN_009da550_val* FUN_009da550_cls::GetValue(FUN_009da550_val* apOut)
 }
 
 namespace SearchDiagnostics {
-// TESObjectREFR.h lacks the containing-space helper used by these diagnostics.
-struct Reference : TESObjectREFR
-{
-    void* TESObjectREFR_GetSpace();
-};
 typedef CombatProcedureSearch::Location Location;
 struct Radius
 {
@@ -296,7 +291,7 @@ struct Output
 void CombatProcedureSearch::PrintDebugInfo(Output* apDebugText, int aeLocation, int aeJustify)
 {
     using namespace SearchDiagnostics;
-    Reference* actor = reinterpret_cast<Reference*>(GetAttacker());
+    const TESObjectREFR* actor = GetAttacker();
     auto* context = reinterpret_cast<SearchDiagnostics::Context*>(pCombatController->GetCombatGroup());
     switch (eState)
     {
@@ -436,7 +431,6 @@ struct SearchRef : S00568fa0
     const NiPoint3& FUN_006815c0();
     float CombatSearchLocation_GetScore();
     NiPoint3* TESObjectREFR_GetLinkedDoorTeleportRotation();
-    void* TESObjectREFR_GetSpace();
     void* FUN_00568e50();
     Location16 TESObjectREFR_GetWorldLocation();
     void* DoorTeleportData_GetTeleportSpace();
@@ -646,7 +640,7 @@ void CombatProcedureSearch::UpdateSearchState()
                 if (pObjE0)
                 {
                     PathingRequestHelper req;
-                    pActor2->BuildPathingRequest(&req, (void*)pObjE0->TESObjectREFR_GetLinkedDoorTeleportPosition(), pObjE0->TESObjectREFR_GetSpace(), 0.0f, 0);
+                    pActor2->BuildPathingRequest(&req, (void*)pObjE0->TESObjectREFR_GetLinkedDoorTeleportPosition(), reinterpret_cast<const TESObjectREFR*>(pObjE0)->TESObjectREFR_GetSpace(), 0.0f, 0);
                     NiPoint3 rot = *pObjE0->TESObjectREFR_GetLinkedDoorTeleportRotation();
                     req.SetTargetAngle(WrapAngle(rot.z - 3.1415927410125732));
                     if (!pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
@@ -851,7 +845,7 @@ void CombatProcedureSearch::UpdateSearchState()
             if (pObj460)
             {
                 PathingRequestHelper req;
-                pActor2->BuildPathingRequest(&req, (void*)pObj460->TESObjectREFR_GetLinkedDoorTeleportPosition(), pObj460->TESObjectREFR_GetSpace(), 0.0f, 0);
+                pActor2->BuildPathingRequest(&req, (void*)pObj460->TESObjectREFR_GetLinkedDoorTeleportPosition(), reinterpret_cast<const TESObjectREFR*>(pObj460)->TESObjectREFR_GetSpace(), 0.0f, 0);
                 if (pActor2->SetPathingRequestAvoidNodes(reinterpret_cast<::PathingRequest*>(&req)))
                 {
                     this->eState = 2;

@@ -4,6 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "PointStorage.h"
+#include "../../include/BGSWorldLocation.h"
 #include "../../include/Actor.h"
 #include "../../include/ActorMover.h"
 #include "../../include/BaseProcess.h"
@@ -224,55 +225,28 @@ void FUN_0043a2e0_host::SetString(::BSStringT<char>* apStr)
         apStr->Set($SG4382, 0);
 }
 
-struct UnkArg
-{
-    void FUN_0043a3c0(ActorPackageContext*, int);
-};
-struct UnkThis : BaseProcess
-{
-    int DoorTeleportData_GetTeleportSpace();
-    UnkArg* DoorTeleportData_GetTeleportWorldLocation(UnkArg*);
-};
-// Calls a->FUN_0043a3c0 with BaseProcess::GetCurrentProcessData() and FUN_0043a3f0(), then returns a.
 // @fnv 0x0043a390
 // src: COMMUNITY 0x0043a390
 // pdb: DoorTeleportData::GetTeleportWorldLocation | TeleportData.obj | retail, upstream name already matches, high
-UnkArg* UnkThis::DoorTeleportData_GetTeleportWorldLocation(UnkArg* apArg)
+BGSWorldLocation TeleportableReference::GetTeleportWorldLocation() const
 {
-    apArg->FUN_0043a3c0(BaseProcess::GetCurrentProcessData(), DoorTeleportData_GetTeleportSpace());
-    return apArg;
+    static_assert(sizeof(void*) != 4 || offsetof(TeleportableReference, position) == 4, "PC teleport point");
+    TESForm* space = GetTeleportSpace();
+    return BGSWorldLocation(position, space);
 }
-
-struct FUN_0043a3c0
-{
-    PointStorage Point;  // the original constructor builds no point here
-    TESForm* m_pPathingCell;
-    FUN_0043a3c0(const NiPoint3& aPoint, TESForm* aSpace);
-};
 
 // @fnv 0x0043a3c0
-FUN_0043a3c0::FUN_0043a3c0(const NiPoint3& aPoint, TESForm* aSpace)
+BGSWorldLocation::BGSWorldLocation(const NiPoint3& point, TESForm* owner)
+    : position(point), space(owner)
 {
-    reinterpret_cast<NiPoint3&>(Point) = aPoint;
-    m_pPathingCell = aSpace;
 }
 
-struct Callee_575ca0
-{
-    int TESObjectREFR_GetSpace();
-};
-struct Caller_43a3f0
-{
-    Callee_575ca0* p;
-    int DoorTeleportData_GetTeleportSpace();
-};
-// Returns the result of calling FUN_00575ca0 on p when p is non-null, otherwise returns 0.
 // @fnv 0x0043a3f0
 // src: XBOX_PDB 0x0043a3f0
 // pdb: DoorTeleportData::GetTeleportSpace | TeleportData.obj | debug, upstream name already matches, high
-int Caller_43a3f0::DoorTeleportData_GetTeleportSpace()
+TESForm* TeleportableReference::GetTeleportSpace() const
 {
-    return p ? p->TESObjectREFR_GetSpace() : 0;
+    return m_pLinkedDoorReference ? m_pLinkedDoorReference->TESObjectREFR_GetSpace() : nullptr;
 }
 
 unsigned int __fastcall _FNV_GetFormID(TESObjectREFR* object);
