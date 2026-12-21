@@ -830,14 +830,14 @@ void TaskQueueInterface::TaskUnpackFunc(const BSPackedTask& arTask)
         TESObjectREFR* ref = static_cast<TESObjectREFR*>(arTask.m_akPackedTaskVariantData[1].pData);
         TESObjectREFR* pWaterReference = static_cast<TESObjectREFR*>(arTask.m_akPackedTaskVariantData[2].pData);
         float fRate = arTask.m_akPackedTaskVariantData[3].fData;
-        g_TES->GetActorScale()->AddTESObjectToWaterGroup(ref, pWaterReference, fRate);
+        g_TES->GetWaterSystem()->AddTESObjectToWaterGroup(ref, pWaterReference, fRate);
         break;
     }
     case 26: {
         TESObjectREFR* ref = static_cast<TESObjectREFR*>(arTask.m_akPackedTaskVariantData[1].pData);
         TESObjectREFR* pWaterReference = static_cast<TESObjectREFR*>(arTask.m_akPackedTaskVariantData[2].pData);
         float fRate = arTask.m_akPackedTaskVariantData[3].fData;
-        g_TES->GetActorScale()->UpdateWaterZone(ref, pWaterReference, fRate);
+        g_TES->GetWaterSystem()->UpdateWaterZone(ref, pWaterReference, fRate);
         break;
     }
     case 27: {
@@ -900,7 +900,7 @@ void TaskQueueInterface::TaskUnpackFunc(const BSPackedTask& arTask)
         float rippleRadius = arTask.m_akPackedTaskVariantData[1].fData;
         NiPoint3 kPosition(arTask.m_akPackedTaskVariantData[2].fData, arTask.m_akPackedTaskVariantData[3].fData,
                            arTask.m_akPackedTaskVariantData[4].fData);
-        g_TES->GetActorScale()->AddWaterRipple(kPosition, rippleRadius);
+        g_TES->GetWaterSystem()->AddWaterRipple(kPosition, rippleRadius);
         break;
     }
     case 38: {

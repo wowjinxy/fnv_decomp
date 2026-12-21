@@ -2218,20 +2218,20 @@ void FUN_008727d0_shell::TESMain_DrawWorld_UpdateWater()
             ShadowSceneNode* pscene = NiAdditionalGeometryData::GetShadowSceneNodeForIndex(0);
             bool bwasLightUpdateDisabled = SceneCheck_005f9ad0(pscene);
             pscene->SetCreatureType(1);
-            ((TESWaterSystem*)g_TES->GetActorScale())->TESWaterSystem_UpdateWaterSystem(Main_WorldRootCamera(), pscene);
+            g_TES->GetWaterSystem()->TESWaterSystem_UpdateWaterSystem(Main_WorldRootCamera(), pscene);
             pscene->SetCreatureType(bwasLightUpdateDisabled);
         }
         else
         {
             DAT_011ff104 = false;
-            ((TESWaterSystem*)g_TES->GetActorScale())->m_uiPathPointIndex = 0;
+            g_TES->GetWaterSystem()->m_uiPathPointIndex = 0;
             g_osGlobals->Main_QDrawWorldAccum()->f(false);
             DAT_011ff8c4 = false;
-            ((TESWaterSystem*)g_TES->GetActorScale())->TESWaterSystem_SetIsUnderWater(0);
+            g_TES->GetWaterSystem()->TESWaterSystem_SetIsUnderWater(0);
         }
         BSStageState::maxAnisotropy = isavemaxaniso;
     }
-    for (int i = ((TESWaterSystem*)g_TES->GetActorScale())->m_uiPathPointIndex + 1; i < 17; i++)
+    for (int i = g_TES->GetWaterSystem()->m_uiPathPointIndex + 1; i < 17; i++)
     {
         TaskThreadManager::GetSingleton()->MTRenderingSystem_SetThreadStage(0, i);
         TaskThreadManager::GetSingleton()->MTRenderingSystem_WaitOnThreadStage(1, i);

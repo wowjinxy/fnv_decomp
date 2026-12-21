@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise Win32 water noise preload, image resolution and ownership without game files."""
+"""Exercise Win32 cell water names, noise textures, image resolution and ownership."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +11,7 @@ from test_pass_pool import section
 from x64_sources import prepare_selected_tree
 
 TES = 'src/fallout_shared/tes.cpp'
+CELL = 'src/staging/blk_00440000_od.cpp'
 WATER = 'src/fallout_shared/teswaterform.cpp'
 TEXTURE = 'src/fallout_shared/testexture.cpp'
 HANDLER = 'src/fallout_shared/tesdatahandler.cpp'
@@ -33,6 +34,9 @@ def fixture():
         section(STRINGS, 'template <class T> inline unsigned int BSStringT<T>::Length() const'),
         section(TEXTURE, 'char* TESTexture::GetTextureResourceName()', end='}'),
         section(TEXTURE, 'unsigned int TESTexture::GetTextureNameLength()', end='}'),
+        section(CELL, 'const char* TESObjectCELL::GetWaterNoiseTextureName()', end='}'),
+        section(TES, 'TESWaterSystem* TES::GetWaterSystem()', end='}'),
+        section(TES, 'void TESWaterSystem::SetWaterNoiseTexture(NiSourceTexture*', end='}'),
         section(WATER, 'unsigned int TESWaterForm::GetNoiseTextureNameLength()', end='}'),
         section(WATER, 'char const* TESWaterForm::GetNoiseTextureName() const', end='}'),
         section(WATER, 'void TESWaterForm::SetTexture(NiTexture*', end='}'),
@@ -47,7 +51,7 @@ def run():
     with TemporaryDirectory(prefix='fnv-water-preload-') as temp:
         out = Path(temp)
         env.update(TMP=temp, TEMP=temp)
-        prepare_selected_tree(ROOT, out, [TES, WATER, TEXTURE, HANDLER, STRINGS, SHADER, PREFS, FINDER], 'x86')
+        prepare_selected_tree(ROOT, out, [TES, CELL, WATER, TEXTURE, HANDLER, STRINGS, SHADER, PREFS, FINDER], 'x86')
         (out / 'water_preload_bodies.inl').write_text(fixture(), encoding='latin1')
         for opt in ('Od', 'O2'):
             exe = out / ('water_preload_' + opt + '.exe')

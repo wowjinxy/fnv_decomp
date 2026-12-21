@@ -3,6 +3,7 @@
 #error Requires Win32 and enabled assertions
 #endif
 #include <cassert>
+#include <cstddef>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -12,8 +13,10 @@
 #include "Setting.h"
 #include "TES.h"
 #include "TESDataHandler.h"
+#include "TESObjectCELL.h"
 #include "TESWaterForm.h"
 #include "NiSourceTexture.h"
+#include "TESWaterSystem.h"
 #include "FormComponentString.h"
 #include "BSShaderTextureDefaults.h"
 #include "BSTexturePalette.h"
@@ -122,6 +125,62 @@ int __cdecl Warning(const char* format, ...)
 
 #include "water_preload_bodies.inl"
 
+static void CheckCellWaterName()
+{
+    // The native cell has a separate state byte where the PC component began.
+    static_assert(offsetof(TESObjectCELL, cWaterState) == 0x58);
+    static_assert(offsetof(TESObjectCELL, waterNoiseTexture) == 0x5c);
+    Storage<TESObjectCELL> cell;
+    cell.get()->cWaterState = 0xa5;
+    const auto read = [&](char* text) {
+        auto& name = cell.get()->waterNoiseTexture.FullNameComponent;
+        name.pString = text;
+        name.sLen = text ? static_cast<unsigned short>(std::strlen(text)) : 0;
+        const auto before = cell;
+        const char* result = cell.get()->GetWaterNoiseTextureName();
+        assert(!std::memcmp(cell.bytes, before.bytes, sizeof(cell.bytes)));
+        return result;
+    };
+    const char* fallback = read(nullptr);
+    assert(fallback == FormComponentString(nullptr) && !*fallback);
+    char blank[] = "";
+    char path[] = "Water\\Cell.dds";
+    assert(read(blank) == blank && !*blank);
+    assert(read(path) == path && !std::strcmp(path, "Water\\Cell.dds"));
+    assert(read(nullptr) == fallback);
+}
+
+static void CheckWaterSystem(NiSourceTexture* left, NiSourceTexture* right)
+{
+    static_assert(offsetof(TES, pWaterSystem) == 0x64 && offsetof(TES, pSky) == 0x68);
+    static_assert(offsetof(TESWaterSystem, spWaterNoiseTexture) == 0x1c);
+    Storage<TES> world;
+    Storage<TESWaterSystem> system;
+    world.get()->pSky = reinterpret_cast<Sky*>(right);
+    assert(world.get()->GetWaterSystem() == nullptr);
+    world.get()->pWaterSystem = system.get();
+    const auto before = world;
+    auto* water = world.get()->GetWaterSystem();
+    assert(water == system.get() && !std::memcmp(world.bytes, before.bytes, sizeof(world.bytes)));
+
+    // Poison both sides of the smart pointer. Only its four bytes may change.
+    std::memset(system.bytes, 0xa5, sizeof(system.bytes));
+    water->spWaterNoiseTexture.m_pObject = nullptr;
+    auto expected = system;
+    const auto assign = [&](NiSourceTexture* texture) {
+        water->SetWaterNoiseTexture(texture);
+        std::memcpy(expected.bytes + 0x1c, &texture, sizeof(texture));
+        assert(!std::memcmp(system.bytes, expected.bytes, sizeof(system.bytes)));
+        assert(left->GetRefCount() == 1u + (texture == left));
+        assert(right->GetRefCount() == 1u + (texture == right));
+    };
+    assign(left);
+    assign(left);
+    assign(right);
+    assign(nullptr);
+    assign(nullptr);
+}
+
 // L = palette lookup, F = file check, C = create, R = register, W = warning.
 static void CheckResolution(NiSourceTexture* left, NiSourceTexture* right)
 {
@@ -157,6 +216,9 @@ int main()
     auto* right = b.get();
     left->IncRefCount();
     right->IncRefCount();
+    CheckCellWaterName();
+    CheckWaterSystem(left, right);
+    std::puts("Win32 water system: cell names, system vs sky, retained texture and adjacent fields passed");
     CheckResolution(left, right);
     const auto preload = [&](const char* events) {
         const int previous = FnvMemory::Context();

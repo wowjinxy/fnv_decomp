@@ -4,6 +4,9 @@
 
 #include "NiAVObject.h"
 #include "NiPoint3.h"
+#include "NiPointer.h"
+
+class NiSourceTexture;
 
 class TESObjectREFR;
 class WaterSurface;
@@ -14,12 +17,13 @@ class ShadowSceneNode;
 class TESWaterSystem
 {
   public:
-    union
-    {
-        char layoutPadding00[0x3c];
-        int m_uiPathPointIndex;
-    };
+    int m_uiPathPointIndex;
+    char layoutPadding04[0x18];
+    NiPointer<NiSourceTexture> spWaterNoiseTexture; // PC +1C, initialized at 004E1650
+    char layoutPadding20[0x1C];
     NiTPointerList<WaterSurface*> m_kWaterZoneList;
+
+    void SetWaterNoiseTexture(NiSourceTexture* texture);
 
     void UpdateWaterZone(TESObjectREFR*, TESObjectREFR*, float); // @ref 0x004e5df0 UpdateWaterZone@TESWaterSystem
     WaterSurface* GetWaterZone(TESObjectREFR*, TESObjectREFR*, float); // @ref 0x004e59f0

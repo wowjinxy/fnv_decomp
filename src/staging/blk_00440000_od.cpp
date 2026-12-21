@@ -703,20 +703,14 @@ void FUN_00454380_Class::bhkWorld_SetEnabled(bool abTF)
     *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x15) = abTF;
 }
 
-struct FNStub
-{
-    const char* GetFullName();
-};
-struct FUN_004543a0_Class
-{
-    const char* TESObjectCELL_GetWaterNoiseTextureName();
-};
+#include "../../include/TESObjectCELL.h"
+#include "../../include/TESTexture.h"
+
 // @fnv 0x004543a0
-// src: XBOX_PDB 0x004543a0
-// pdb: TESObjectCELL::GetWaterNoiseTextureName | TES.obj | debug, upstream name already matches, high
-const char* FUN_004543a0_Class::TESObjectCELL_GetWaterNoiseTextureName()
+const char* TESObjectCELL::GetWaterNoiseTextureName()
 {
-    return ((FNStub*)((char*)this + 0x58))->GetFullName();
+    // Retail: component at +58. The native CELL splits the two data pointers.
+    return reinterpret_cast<TESTexture*>(formData + 0x34)->GetTextureResourceName();
 }
 
 

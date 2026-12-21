@@ -340,7 +340,6 @@ public:
     TESObjectCELL* GetPrevPath();
     TESWorldSpace* GetHitSound();
     void FinishLoadGame(BGSLoadGameBuffer*);
-    TESWaterSystem* GetActorScale();
     void CreateTextureImage(const char*, NiSourceTexture*&, bool, bool);
     template <class TexturePointer>
     void CreateTextureImage(const char*, TexturePointer&, bool, bool);

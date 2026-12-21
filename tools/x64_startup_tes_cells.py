@@ -75,6 +75,9 @@ struct RoomRefData
             '    NiTPointerList<BSOcclusionPlane*>& GetOccluderList();',
             '''    NiPointer<NiNode> portalRoot;
     NiTPointerList<BSOcclusionPlane*>& GetOccluderList();''')
+    if path == 'src/staging/blk_00440000_od.cpp':
+        return source.replace('reinterpret_cast<TESTexture*>(formData + 0x34)->GetTextureResourceName()',
+                              'waterNoiseTexture.GetTextureResourceName()')
     if path == 'include/TESObjectCELL.h':
         source = source.replace('return formData[0xA8 + static_cast<unsigned>(field)];',
                                 'return attachmentState[static_cast<unsigned>(field)];')

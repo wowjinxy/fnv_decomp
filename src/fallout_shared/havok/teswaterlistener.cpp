@@ -19,6 +19,7 @@
 #include "../../../include/TESBoundObject.h"
 #include "../../../include/BGSPlaceableWater.h"
 #include "../../../include/TESWaterSystem.h"
+#include "../../../include/TES.h"
 #include "../../../include/NiPoint3.h"
 
 // src/fallout_shared/havok/teswaterlistener.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout shared/havok/teswaterlistener.cpp).
@@ -466,7 +467,7 @@ void FUN_006312d0_shell::TESWaterListener_RemoveWaterZoneForReference(void* apWa
     }
 }
 
-extern int g_TES;
+extern TES* g_TES;
 struct FUN_00631230_shell
 {
     FUN_00631230_shell(TESObjectREFR*, void*);
@@ -975,12 +976,6 @@ void* __cdecl BSTempEffectParticle_Spawn_00689210(TESObjectCELL* apCell, float a
                            int aiFlags, void* apFollowObject);
 bool __cdecl AILinearTaskThreadManager_ShouldQueue3DTask();
 
-class TES_Ext
-{
-  public:
-    TESWaterSystem* GetWaterMgr();
-};
-
 // pdb: class TaskQueueInterface, size 0x10 (here 0x1), 4 members
 class TaskQueueInterface
 {
@@ -1036,7 +1031,7 @@ void __cdecl TESWaterListener_PlaySplashEffects(float afSplashingBodySize, NiPoi
     }
     if (!AILinearTaskThreadManager_ShouldQueue3DTask())
     {
-        ((TES_Ext*)g_TES)->GetWaterMgr()->AddWaterRipple(aSplashLocation, 0.01f);
+        g_TES->GetWaterSystem()->AddWaterRipple(aSplashLocation, 0.01f);
     }
     else
     {

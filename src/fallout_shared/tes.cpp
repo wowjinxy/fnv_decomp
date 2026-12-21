@@ -117,6 +117,7 @@ public:
 #include "../../include/NiPointer.h"
 #include "../../include/ProcessLists.h"
 #include "../../include/TreeRecordData.h"
+#include "../../include/TESWaterSystem.h"
 #include "../../include/TESWaterForm.h"
 #include "../../include/NiSourceTexture.h"
 #include "../../include/FnvWarning.h"
@@ -337,6 +338,22 @@ extern unsigned char DAT_011f9427;
 void BSShaderManager_SetInterior(unsigned char value)
 {
     DAT_011f9427 = value;
+}
+
+static_assert(sizeof(void*) != 4 || offsetof(TES, pWaterSystem) == 0x64, "TES water system");
+static_assert(sizeof(void*) != 4 || offsetof(TESWaterSystem, spWaterNoiseTexture) == 0x1C, "Water noise texture");
+static_assert(sizeof(void*) != 4 || offsetof(TESWaterSystem, m_kWaterZoneList) == 0x3C, "Water zone list");
+
+// PC 0070EC90: returns the system, not the adjacent sky.
+TESWaterSystem* TES::GetWaterSystem()
+{
+    return pWaterSystem;
+}
+
+// PC 0052D3B0: same assignment sequence as a color interpolator, different owner.
+void TESWaterSystem::SetWaterNoiseTexture(NiSourceTexture* texture)
+{
+    spWaterNoiseTexture = texture;
 }
 
 // @fnv 0x00454b50
@@ -3133,7 +3150,7 @@ void ReferenceSoundReset::TES_QueueReferencesForAttachedCells()
 void TES::PreloadPlaceableWaterNoiseTextures()
 {
     AutoMemContext kMemContext(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 7207);
-    (void)pWaterSystem; // 0070EC90 reads this field; the caller discards the result.
+    GetWaterSystem(); // 0070EC90; the PC caller discards the result.
     if (*g_011c7b98.Bool())
         return;
     for (auto* node = g_dataHandler->GetTESWaterFormList(); node && (node->m_item || node->m_pkNext); node = node->m_pkNext)
@@ -5173,7 +5190,6 @@ struct ReloadScene
     void TESObjectCELL_AttachModels(bool);
     ReloadObject* GetOrCreateWidget();
     void TESObjectCELL_AttachLights(bool);
-    const char* TESObjectCELL_GetWaterNoiseTextureName();
 };
 struct ReloadName
 {
@@ -5242,10 +5258,6 @@ struct ReloadTerrain
     void ProcessLists_PlaceActorsinBedsOrChairs();
     void FUN_00972bb0();
 };
-struct ReloadZone
-{
-    void SetColorData(void*);
-};
 struct ReloadNode
 {
     unsigned object;
@@ -5256,14 +5268,6 @@ struct ReloadNode
 struct TileReloadContext
 {
     void TES_ActivateAllSubmergedReferencesIslands();
-    void FUN_004568c0(const char*, ReloadNode&, int, int);
-    ReloadZone* DetailedActorPathHandler_GetCurrentNodeIndex();
-};
-struct ReloadContext
-{
-    int old;
-    ReloadContext(int, bool, const char*, int);
-    ~ReloadContext();
 };
 struct ReloadPathing
 {
@@ -5642,15 +5646,16 @@ void ReloadManager::AttachScene(ReloadScene* destination, ReloadPoint* position)
             TES_ShowLoadingMenu(0, 0, 0);
         FUN_00452490(0);
         ReloadDropResources(0);
-        if (*cellB->TESObjectCELL_GetWaterNoiseTextureName())
+        auto* cell = reinterpret_cast<TESObjectCELL*>(cellB);
+        if (*cell->GetWaterNoiseTextureName())
         {
-            ReloadContext context(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 3188);
-            ReloadNode node3(0);
-            reloadMenu->FUN_004568c0(cellB->TESObjectCELL_GetWaterNoiseTextureName(), node3, 1, 0);
-            reloadMenu->DetailedActorPathHandler_GetCurrentNodeIndex()->SetColorData(node3.Modelloader_GetReferencedThis());
+            AutoMemContext context(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 3188);
+            NiPointer<NiSourceTexture> texture(nullptr);
+            g_TES->CreateTextureImage(cell->GetWaterNoiseTextureName(), texture, true, false);
+            g_TES->GetWaterSystem()->SetWaterNoiseTexture(texture);
         }
         else
-            reloadMenu->DetailedActorPathHandler_GetCurrentNodeIndex()->SetColorData(0);
+            g_TES->GetWaterSystem()->SetWaterNoiseTexture(nullptr);
         if (!reloadMode->BGSSaveLoadGame_GetSaveGameLoading())
             ReloadPathingGet()->NavMeshObstacleManager_ForceUpdate();
     }
@@ -5765,28 +5770,6 @@ struct ReloadTerrain
     void ProcessLists_PlaceActorsinBedsOrChairs();
     void FUN_00972bb0();
 };
-struct ReloadZone
-{
-    void SetColorData(void*);
-};
-struct ReloadNode
-{
-    unsigned object;
-    ReloadNode(int);
-    ~ReloadNode();
-    void* Modelloader_GetReferencedThis();
-};
-struct TileReloadContext
-{
-    void FUN_004568c0(const char*, ReloadNode&, int, int);
-    ReloadZone* DetailedActorPathHandler_GetCurrentNodeIndex();
-};
-struct ReloadContext
-{
-    int old;
-    ReloadContext(int, bool, const char*, int);
-    ~ReloadContext();
-};
 struct ReloadPathing
 {
     void NavMeshObstacleManager_ForceUpdate();
@@ -5801,7 +5784,6 @@ extern ReloadAudio* reloadAudio;
 extern ReloadSetting reloadSetting;
 extern ReloadFade* reloadFade;
 extern ReloadTerrain reloadTerrain;
-extern TileReloadContext* reloadMenu;
 extern bool reloadFinished, reloadFlagA, reloadFlagB, reloadHasWorld, reloadFlagC;
 extern ReloadPoint reloadRotation;
 extern ReloadPair reloadCurrent, reloadPrevious;
@@ -5982,13 +5964,13 @@ void ReloadManager::TES_LeaveInterior(ReloadPoint* apPos)
     FUN_00452490(0);
     if (name && *name->GetWaterNoiseTextureName())
     {
-        ReloadContext context(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 3434);
-        ReloadNode node3(0);
-        reloadMenu->FUN_004568c0(name->GetWaterNoiseTextureName(), node3, 1, 0);
-        reloadMenu->DetailedActorPathHandler_GetCurrentNodeIndex()->SetColorData(node3.Modelloader_GetReferencedThis());
+        AutoMemContext context(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 3434);
+        NiPointer<NiSourceTexture> texture(nullptr);
+        g_TES->CreateTextureImage(name->GetWaterNoiseTextureName(), texture, true, false);
+        g_TES->GetWaterSystem()->SetWaterNoiseTexture(texture);
     }
     else
-        reloadMenu->DetailedActorPathHandler_GetCurrentNodeIndex()->SetColorData(0);
+        g_TES->GetWaterSystem()->SetWaterNoiseTexture(nullptr);
     reloadFinished = true;
     reloadCurrent = ReloadPair((gridX + 0.5) * 4096.0, (gridY + 0.5) * 4096.0);
     reloadPrevious = reloadCurrent;
@@ -6370,15 +6352,6 @@ struct WorldTextureSource : TESWorldSpace
     WS458200_Quest* FUN_006733e0();
     bool IsFlag4C20Set();
 };
-struct CanopySky : Sky
-{
-    void SetColorData(NiSourceTexture* pkColorData);
-};
-struct WorldTextureUpdate : TES
-{
-    CanopySky* GetSky();
-};
-extern WorldTextureUpdate* g_pWS458200TES;
 void __cdecl FUN_0058eeb0(WS458200_Quest*);
 void __cdecl FUN_007043c0();
 void __cdecl Interface_SetRootMapSpace(WorldTextureSource*);
@@ -6427,12 +6400,12 @@ void WorldSpaceAssignment::TES_SetWorldSpace(WorldTextureSource* apWorldSpace)
         {
             AutoMemContext kMemContext(0x1d, true, DAT_01017874, 0x1751);
             NiPointer<NiSourceTexture> spTexture(0);
-            g_pWS458200TES->CreateTextureImage(apWorldSpace->GetWaterNoiseTextureName(), spTexture, true, true);
-            g_pWS458200TES->GetSky()->SetColorData(spTexture);
+            g_TES->CreateTextureImage(apWorldSpace->GetWaterNoiseTextureName(), spTexture, true, true);
+            g_TES->GetWaterSystem()->SetWaterNoiseTexture(spTexture);
         }
         else
         {
-            g_pWS458200TES->GetSky()->SetColorData(0);
+            g_TES->GetWaterSystem()->SetWaterNoiseTexture(nullptr);
         }
         BSShaderManager_SetUseNoiseMap(!apWorldSpace->IsFlag4C20Set());
     }

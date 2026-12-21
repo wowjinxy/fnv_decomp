@@ -88,6 +88,7 @@ public:
     bool IsInterior();
     bool HasWater() const;  // 0x004518e0 (Xbox debug PDB TESObjectCELL::HasWater)
     float GetWaterHeight();  // 0x005471e0
+    const char* GetWaterNoiseTextureName(); // 0x004543a0
     bool IsPointInCell(const NiPoint3& point);
     bool IsActorTrespassing(Actor* actor);
     bool IsOutdoorCell();
