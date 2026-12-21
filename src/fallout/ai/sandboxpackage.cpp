@@ -1,6 +1,7 @@
 
 // Fallout: New Vegas - original source reconstruction.
 // Original: platforms/common/code/fallout/ai/sandboxpackage.cpp
+#include "../../../include/BSRandomRange.h"
 #include "../../../include/TESPackage.h"
 #include "../../../include/BaseProcess.h"
 #include "../../../include/BSAnimGroupSequence.h"
@@ -531,7 +532,6 @@ extern int g_011cdb3c;
 extern int g_011cd0a4;
 extern int g_011cdf60;
 int& __fastcall Setting_Int(int*);
-unsigned int GetRandomNumberInRange(int, int);
 int BSMAX_00647b70(int, int);
 int GetRandomNumber();
 

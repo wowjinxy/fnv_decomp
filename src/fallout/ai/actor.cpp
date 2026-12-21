@@ -1,3 +1,4 @@
+#include "../../../include/BSRandomRange.h"
 #include "../../../include/FnvFloatConstants.h"
 #include "../../../include/FnvPower.h"
 #include "../../../include/BSSceneLookup.h"
@@ -99080,7 +99081,6 @@ extern float DAT_010162c0;
 extern float DAT_01084100;
 extern bool __cdecl FUN_007043c0();
 extern int __cdecl TESValueForm_GetFormValue(FNVObject*);
-extern int __cdecl FUN_00944460(int, int);
 extern void __cdecl bhkNiCollisionObject_ResetSim(int, bool);
 extern bool __cdecl DispatchMessageToSink(const char*, int, const char*, const char*, float, bool);
 extern const char g_011cba18_arg1[];
@@ -99244,7 +99244,7 @@ int FNVObject::Actor_DropObject(FNVObject* apobject, FNVObject* apExtra, int ain
         Actor_SetWantWeaponDrawn(0);
         if (actorA->TESObjectWEAP_GetCurrentAmmo(this))
         {
-            int count7 = FUN_00944460(0, actorA->GetFlaggedValue(0));
+            int count7 = GetRandomNumberInRange(0, actorA->GetFlaggedValue(0));
             if (count7 > 0)
             {
                 ((FNVObject*)result2)->BSFile_GetDevice(actorA->TESObjectWEAP_GetCurrentAmmo(this), count7)->ExtraDataList_SetAmmoExtra();
@@ -123549,7 +123549,6 @@ extern "C" HCollision* __cdecl FUN_004b5a20(HBody*);
 extern "C" HActor* __cdecl TESObjectREFR_FindReferenceFor3D(HCollision*);
 extern "C" float __cdecl FUN_00716440();
 extern "C" void __cdecl AddTimedEntry(HActor*, int);
-extern "C" unsigned int __cdecl FUN_00944460(int, int);
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
 extern "C" float __cdecl RandomFloat(float, float);
 extern HActor* DAT_011dea3c;
@@ -124279,7 +124278,7 @@ void HActor::Actor_HitMe(HHit* apData, signed char cMeleeEffect)
     if (Actor_IsTalking() || FUN_009336c0() || DAT_011df684 > GetTickCount())
         stagger = false;
     if (DAT_011df684 < GetTickCount())
-        DAT_011df684 = GetTickCount() + FUN_00944460((int)(*DAT_011df73c.Setting_Float_00403e20() * 1000.0),
+        DAT_011df684 = GetTickCount() + GetRandomNumberInRange((int)(*DAT_011df73c.Setting_Float_00403e20() * 1000.0),
                                                      (int)(*DAT_011df70c.Setting_Float_00403e20() * 1000.0));
     if (!reaction)
     {

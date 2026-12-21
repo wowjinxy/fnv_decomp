@@ -1,3 +1,4 @@
+#include "../../include/BSRandomRange.h"
 #include "../../include/BSStringT.h"
 // bscore/bssimplelist_h_unit.cpp: RangeConsumer, CopyOwner, Thing (41 functions)
 

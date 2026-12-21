@@ -1,3 +1,4 @@
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/Pathing.h"
 // fallout/ai/combat/combatprocedureattackmelee.cpp: CombatProcedureAttackMelee, This, MeleeProc, CombatAttackHelper and more (57 functions)
@@ -1920,7 +1921,6 @@ struct PowerAttackEntry
 };
 void* __cdecl ourMemset(void*, int, unsigned int);
 float __cdecl BSMAX_00404010(float, float);
-unsigned int __cdecl FUN_00944460(unsigned int, unsigned int);
 void __cdecl Warning_005b5e40(const char*, ...);
 bool __cdecl CombatController_GetShowVerboseMessages();
 void __cdecl Interface_PrintLine(const char*, ...);
@@ -2033,7 +2033,7 @@ int S009ce870::CombatProcedureAttackMelee_SelectPowerAttack(float afDistance, fl
     }
     else if (count > 1 && bPower7 && !pDataVal->HasCombatFlag(1))
     {
-        int r = FUN_00944460(0, count);
+        int r = GetRandomNumberInRange(0, count);
         iAttack5 = aiAttacks[r];
     }
     if (iAttack5 == 0xff)
@@ -2081,7 +2081,7 @@ int S009ce870::CombatProcedureAttackMelee_SelectPowerAttack(float afDistance, fl
                 uiTotal += aucWeightsA[aiAttacks[u] - 0x5c];
             if (uiTotal > 0)
             {
-                unsigned int uiAttackSelectionRoll = FUN_00944460(0, uiTotal);
+                unsigned int uiAttackSelectionRoll = GetRandomNumberInRange(0, uiTotal);
                 unsigned int uiAcc = 0;
                 for (unsigned int u = 0; u < (unsigned int)count; u++)
                 {

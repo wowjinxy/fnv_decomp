@@ -37128,7 +37128,6 @@
     "?PlayerCharacter_RemoveActorFromPlayercombatList@Actor@@QAEXPAV1@@Z": "0x0093a660",
     "?PlayerCharacter_AddActorToPlayerCombatList@ActorWorker@@QAEXPAVActor@@@Z": "0x0093a690",
     "?PlayerCharacter_SetSlowMoCamera@Player93@KillSupport@@QAEXPAXMHH@Z": "0x0093e530",
-    "?FUN_00944460@fnv_008929a0@@YAHHH@Z": "0x00944460",
     "?PlayerCharacter_AmmoSwapHelper@PlayerC@fnv_0088c830@@QAEXHH@Z": "0x009462c0",
     "?FUN_0094df60@CombatObjectAccess@fnv_00886360@@QAE_NXZ": "0x0094df60",
     "?FUN_0094df60@MovePlayer454@fnv_008ad1c0@@QAE_NXZ": "0x0094df60",
@@ -39157,7 +39156,6 @@
     "_FUN_007038b0": "0x007038b0",
     "_Interface_PrintLine": "0x00703c00",
     "_FUN_00716440": "0x00716440",
-    "_FUN_00944460": "0x00944460",
     "_FUN_00ec43fb": "0x00ec43fb",
     "_FnvLookupB": "0x004826d0",
     "_CombatUtilities_IsTargetWithinStrikeAngle": "0x009a6ae0",
@@ -39414,7 +39412,8 @@
     "?BSUtilities_GetObjectByName@@YAPAVNiAVObject@@PAV1@PBD@Z": "0x004aae30",
     "?SetRadioEnabled@FalloutRadio@@SA_N_N@Z": "0x008324e0",
     "?pow_004dd130@@YAMMM@Z": "0x004dd130",
-    "?powf_004dd150@@YAMMM@Z": "0x004dd150"
+    "?powf_004dd150@@YAMMM@Z": "0x004dd150",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    },
    "eh_tails": [
     {
@@ -47184,7 +47183,6 @@
     "?FUN_008d7f40@Timer@CombatRegion@@QAEXM@Z": "0x008d7f40",
     "?FUN_008d7f80@Timer@CombatRegion@@QAE_NXZ": "0x008d7f80",
     "?FUN_00931850@Actor@@QAEHXZ": "0x00931850",
-    "?FUN_00944460@CombatRegion@@YAIII@Z": "0x00944460",
     "?NiAVObject_GetParent@DebugNode@@QAEPAU1@XZ": "0x009611e0",
     "?CombatGroup_GetTarget@FUN_005a4320_shell@@QAEPAUActorPos@@I@Z": "0x00968630",
     "?CombatGroup_GetTarget@FUN_005a4320_shell@fnv_00986aa0@@QAEPAVActor@@I@Z": "0x00968630",
@@ -47498,7 +47496,8 @@
     "?GetPersistentCell@ExtraDataList@@QBEPAVTESObjectCELL@@XZ": "0x0041d460",
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?BSFile_GetDevice@TESObjectREFR@@QAEPAVExtraDataList@@XZ": "0x005d43c0",
-    "?DAT_01012060@@3NB": "0x01012060"
+    "?DAT_01012060@@3NB": "0x01012060",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -47531,7 +47530,8 @@
     "?GetAtPointer@?$BSSimpleArray@VCombatTarget@@$0EAA@@@QAEPAVCombatTarget@@H@Z": "0x0096a330",
     "?TESObjectREFR_GetSpace@TESObjectREFR@@QBEPAVTESForm@@XZ": "0x00575ca0",
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
-    "?BSFile_GetDevice@TESObjectREFR@@QAEPAVExtraDataList@@XZ": "0x005d43c0"
+    "?BSFile_GetDevice@TESObjectREFR@@QAEPAVExtraDataList@@XZ": "0x005d43c0",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -49483,7 +49483,6 @@
     "?FUN_008d8520@ZActor@@QAEPAUZProcess@@XZ": "0x008d8520",
     "?TESWeightForm_InitializeDataComponent@Sub48_9cc240@@QAEXXZ": "0x00910b10",
     "?TESTextureList_GetTextureCount@MeleeDebugFlags@@QAE_NXZ": "0x009373f0",
-    "?FUN_00944460@@YAIII@Z": "0x00944460",
     "?CombatController_HasLineOfSight@@YI_NPAX@Z": "0x0097f2d0",
     "?CombatController_HasLineOfSight@Context_9cf@@QAE_NXZ": "0x0097f2d0",
     "?CombatController_HasLineOfSight@Controller9cd430@@QAE_NXZ": "0x0097f2d0",
@@ -49742,7 +49741,8 @@
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?GetProcess@Actor@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?DAT_01012060@@3NB": "0x01012060",
-    "?DAT_01012070@@3NB": "0x01012070"
+    "?DAT_01012070@@3NB": "0x01012070",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -64058,7 +64058,6 @@
     "?FUN_00470470@SearchList@@QAEXXZ": "0x00470470",
     "?FUN_00470470@fnv_00900830@@YIXPAX@Z": "0x00470470",
     "?FUN_00476b70@@YAMMM@Z": "0x00476b70",
-    "?FUN_00476c00@fnv_008dddf0@@YGPAURandom120@1@HH@Z": "0x00476c00",
     "?FUN_00477ba0@Actor@@QAE_NXZ": "0x00477ba0",
     "?FUN_00479e80@IdleComponent59@fnv_00901c70@@QAEHXZ": "0x00479e80",
     "?FUN_0047a030@IdleComponent59@fnv_00901c70@@QAEIPAVActor@@0PAUIdleArray59@2@@Z": "0x0047a030",
@@ -65000,8 +64999,6 @@
     "?GetProcessLevel@BaseProcess@@QAE?AW4PROCESS_TYPE@@XZ": "0x0045cd60",
     "?GetProcessTier@MobileObject@@QAEHXZ": "0x009334b0",
     "?ExtraDataList_GetOrCreateExtraFollowerSwimBreadcrumbs@FollowData@fnv_008e0f80@@QAEPAUFollowQueue@2@XZ": "0x0042f420",
-    "?GetRandomNumberInRange@@YAHHH@Z": "0x00944460",
-    "?GetRandomNumberInRange@fnv_008e3140@@YAIHH@Z": "0x00944460",
     "?GetReactionToActor@Actor@@QAEHPAV1@PA_N@Z": "0x008b87a0",
     "?GetRefA@ScriptDataStub@@QAEPAURefObj8ee@@XZ": "0x00680020",
     "?GetReferenceSpace@RefObj8ee@@QAEPAXXZ": "0x007af430",
@@ -65081,7 +65078,6 @@
     "?Int@SettingHelper@fnv_008ecbb0@@QAEPAHXZ": "0x0043d4d0",
     "?Int@SettingT_GameSettingCollection_@@QAEPATSETTING_VALUE@@XZ": "0x0043d4d0",
     "?Int@WalkIntSetting@@QAEPAHXZ": "0x0043d4d0",
-    "?IntInRange@Random120@fnv_008dddf0@@QAEHXZ": "0x00944480",
     "?InvalidateValue@ActorValueStore@@QAEXW4Index@ActorValue@@@Z": "0x008c6f40",
     "?IsActionTypeValid@@YA_NG@Z": "0x005f2540",
     "?IsActorFriendlyToActor@HighProcess@@QAE_NPAVActor@@0@Z": "0x008ffd10",
@@ -65556,7 +65552,10 @@
     "?FUN_008d8520@MobileObject@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?GetProcess@Actor@@QBEPAVBaseProcess@@XZ": "0x008d8520",
     "?ExtraDataList_SetPackageExtraActionComplete@FUN_0041cbd0_class@@QAEX_N@Z": "0x0041cbd0",
-    "??0?$BSSimpleList@PAVDialogueResponse@@@@QAE@XZ": "0x0096a2d0"
+    "??0?$BSSimpleList@PAVDialogueResponse@@@@QAE@XZ": "0x0096a2d0",
+    "?IntInRange@MersenneTwister@@QAEIHH@Z": "0x00944480",
+    "?GetRandomGenerator@MersenneTwister@@SAPAV1@XZ": "0x00476c00",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    },
    "eh_tails": [
     {
@@ -82859,7 +82858,6 @@
     "?GetProcedure@SandboxProcedureData@@QAE?AW4SANDBOX_PROCEDURE@@XZ": "0x00726070",
     "?GetProcessTarget@ActorTargetSource@@QAEPAVSandboxTargetInfo@@XZ": "0x009344a0",
     "?GetRandomNumber@fnv_009f4700@@YAHXZ": "0x00ecadb8",
-    "?GetRandomNumberInRange@fnv_009f4700@@YAIHH@Z": "0x00944460",
     "?GetSandboxActionRefHandle@@YIHPAVTESPackage@@@Z": "0x00678ca0",
     "?GetSandboxTargetRef@@YIPAVTESObjectREFR@@PAVTESPackage@@@Z": "0x0067f390",
     "?GetSettingPairValues@@YAXHPAM0@Z": "0x00643540",
@@ -82924,7 +82922,8 @@
     "__real@7f7fffff": "0x01016970",
     "__real@bf800000": "0x01012054",
     "?SqrLength@NiPoint3@@QBEMXZ": "0x004a7290",
-    "?GetProcess@Actor@@QBEPAVBaseProcess@@XZ": "0x008d8520"
+    "?GetProcess@Actor@@QBEPAVBaseProcess@@XZ": "0x008d8520",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -84648,7 +84647,6 @@
     "?ms_uiRadioSyncFlags@FalloutRadio@@2IA": "0x011dd438",
     "@__security_check_cookie@4": "0x00ec408c",
     "_FalloutRadio_GetRadioRefrForStation": "0x008356e0",
-    "_GetRandomNumberInRange": "0x00944460",
     "___RTDynamicCast": "0x00ec43fb",
     "___security_cookie": "0x011c16bc",
     "__ehhandler$?AdvanceConversation@@YA_NPAURadioState@@PAVTESTopic@@@Z": "0x00f120c6",
@@ -84720,7 +84718,8 @@
     "?FalloutRadio_SoundCompletionCallback@@YAXPAX_N@Z": "0x008357e0",
     "?FalloutAudioMedia_MediaIsPlaying@@YA_NK_N@Z": "0x00830750",
     "?FalloutAudioMedia_MediaGetDuration@@YAIK@Z": "0x008308c0",
-    "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ": "0x00830ad0"
+    "?IsRadioPlaying@FalloutAudioMedia@@SAEXZ": "0x00830ad0",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -97551,7 +97550,6 @@
     "?GetObjectByName@SceneObjectLookup@@SAPAVNiAVObject@@PAV2@PBD@Z": "0x004aae30",
     "?GetProcessInteger@Node_00733500@@QAEPAUAccum_00733500@@XZ": "0x008d80e0",
     "?GetProperty@NiAVObject@@QAEPAVNiProperty@@I@Z": "0x00a59d30",
-    "?GetRandomNumberInRange@@YAHHH@Z": "0x00944460",
     "?HandValue@BJDeck@@QAEHPAX@Z": "0x00738ff0",
     "?HasFlag@BlackjackButtonMenu@@QAE_NI@Z": "0x00734d30",
     "?HasFlag@FUN_007399f0_cls@@QAE_NH@Z": "0x00734d30",
@@ -97694,7 +97692,8 @@
     "$SG76809": "0x0106ec90",
     "?Update@NiAVObject@@QAEXAAVNiUpdateData@@@Z": "0x00a59c60",
     "?GetController@NiAVObject@@QAEPAVNiTimeController@@PBVNiRTTI@@@Z": "0x00a5c570",
-    "?DAT_011f36ac@@3VNiRTTI@@A": "0x011f36ac"
+    "?DAT_011f36ac@@3VNiRTTI@@A": "0x011f36ac",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    },
    "eh_tails": [
     {
@@ -98969,8 +98968,6 @@
     "?Main_GetControls@OSGlobals@@QAEPAVInputManager@@XZ": "0x00877720",
     "?FUN_008d80e0@C_Card@@QAEHXZ": "0x008d80e0",
     "?FUN_008d80e0@CaravanCard@@QAEHXZ": "0x008d80e0",
-    "?FUN_00944460@E_Fn@@SAIHH@Z": "0x00944460",
-    "?FUN_00944460@fnv_0073ea90@@YAHHH@Z": "0x00944460",
     "?BSSimpleArray_Actor_1024_RemoveFast@CardArray@fnv_0073ea90@@QAEXHH@Z": "0x009a4320",
     "?BSSimpleArray_Actor_1024_RemoveFast@GameList@@QAEXIH@Z": "0x009a4320",
     "?BSSimpleArray_Actor_1024_RemoveFast@MatchArray@@QAEXIH@Z": "0x009a4320",
@@ -99079,8 +99076,6 @@
     "?GetProperty@Scene@fnv_0074d730@@QAEPAUShader@2@H@Z": "0x00a59d30",
     "?GetProperty@SceneObject@@QAEPAUShaderProperty@@I@Z": "0x00a59d30",
     "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460",
-    "?GetRandomNumberInRange@fnv_0074f9b0@@YAIHH@Z": "0x00944460",
-    "?GetRandomNumberInRange@fnv_0074fc00@@YAIHH@Z": "0x00944460",
     "?GetRegionDataManager@CaravanGame@fnv_0073ea90@@QAEHXZ": "0x00740940",
     "?GetRegionDataManager@CaravanState@@QAEIXZ": "0x00740940",
     "?GetSelectionItem@fnv_0074e480@@YAPAUSceneObject@1@PAXPBD@Z": "0x004aae30",
@@ -99238,7 +99233,6 @@
     "?xFUN_0073ca50@@YAXXZ": "0x0073ca50",
     "?xFUN_0074a090@@YAXH@Z": "0x0074a090",
     "?QuantityMenu_Create@@YAXHP6AXH@ZH@Z": "0x007aba00",
-    "?xFUN_00944460@@YAIHH@Z": "0x00944460",
     "?xg_11d9170@@3HA": "0x011d9170",
     "?xg_11d9174@@3HA": "0x011d9174",
     "?xg_11d917c@@3PAUxGameState@@A": "0x011d917c",
@@ -116902,7 +116896,7 @@
     },
     {
      "address": "0x007c56e0",
-     "symbol": "?SelectSpinResults@SlotMachineMenu@@QAEXXZ",
+     "symbol": "?SelectSpinResults@SlotMachineMenu@@QAEHXZ",
      "size": 119
     },
     {
@@ -116924,14 +116918,12 @@
    "symbols": {
     "??1SoundPlaybackHandle@@QAE@XZ": "0x00483710",
     "?AdjustReels@SlotsMenu@fnv_007c2460@@QAE_NH@Z": "0x007c58f0",
-    "?SelectSpinResults@SlotsMenu@fnv_007c2460@@QAEHXZ": "0x007c56e0",
     "?InterpretSpin@SlotsMenu@fnv_007c2460@@QAEHXZ": "0x007c5760",
     "?Prepare3DElements@MenuW7@@QAEXXZ": "0x007c1af0",
     "?SetupActiveReels@SlotMachineAssets@@QAE_NXZ": "0x007c16b0",
     "?InitializeCasinoData@SlotMachineAssets@@QAE_NXZ": "0x007c1490",
     "?Play@Sound@@QAE_N_N@Z": "0x00ad8830",
     "?SetTile@SlotMachineMenu@fnv_007c0810@@QAEXHPAUTile@2@@Z": "0x007c0810",
-    "?SpinResult@SlotMenu@fnv_007c2c70@@QAEHXZ": "0x007c5760",
     "?Update@SlotMenu@fnv_007c2c70@@QAEXXZ": "0x007c2c70",
     "?UpdateTileText@GameMenu@fnv_007c0a40@@QAEXXZ": "0x007c5e60",
     "??0?$BSStringT@D@@QAE@XZ": "0x004037b0",
@@ -117087,7 +117079,6 @@
     "?FUN_008256d0@RecordList@fnv_007c0a40@@QAE_NXZ": "0x008256d0",
     "?FUN_0084d030@NiBoundW7@@QAEMXZ": "0x0084d030",
     "?GetHavokWorldObjectCountInSceneGraph_0084e3a0@Casino@fnv_007c0a40@@QAEPAXXZ": "0x0084e3a0",
-    "?FUN_00944460@@YAHHH@Z": "0x00944460",
     "?SetLastAntiCheatTime@PlayerCharacter@@QAEXXZ": "0x00969b20",
     "?GetAntiCheatTimeRemaining@Player@fnv_007c0a40@@QAEHXZ": "0x00969b40",
     "?IsCasinoAntiCheat@Player@fnv_007c0a40@@QAE_NXZ": "0x00969b80",
@@ -117152,7 +117143,6 @@
     "?Play@BSSoundHandle@@QAE_N_N@Z": "0x00ad8830",
     "?PrintfString@?$BSStringT@D@@QAAHPBDZZ": "0x00406f60",
     "?QueueUIMessage@@YA_NPBDH00M_N@Z": "0x007052f0",
-    "?RandomizeSlotReels@@YIHPAVSlotMachineMenu@@@Z": "0x007c56e0",
     "?Refresh@SlotMachineMenu@@QAEXXZ": "0x00a1d910",
     "?Set@ColorList@fnv_007c2c70@@QAEXHPAVNiUpdateData@@@Z": "0x00a59c60",
     "?Set@Tile@@QAEXHPBD_N@Z": "0x00a01350",
@@ -117167,7 +117157,6 @@
     "?SetTraitAndReset@SlotsTile@fnv_007c2460@@QAEXHM@Z": "0x00a01290",
     "?Show@ProgressObj@fnv_007c2c70@@QAEXH@Z": "0x0060c9c0",
     "?ShowMessage@fnv_007c2c70@@YAXPBDH0PAUInvItem@1@MH@Z": "0x007052f0",
-    "?SpinResult@SlotMachineMenu@@QAEHXZ": "0x007c5760",
     "?StartSpin@SlotMachineMenu@@QAEXXZ": "0x007c40b0",
     "?StopReels@SlotMachineMenu@@QAEXXZ": "0x007c4d70",
     "?String@?$BSStringT@D@@QBEPBDXZ": "0x00559450",
@@ -117254,7 +117243,9 @@
     "$SG79456": "0x01029ca8",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
     "?DAT_011a0828@@3HA": "0x011a0828",
-    "?DAT_011a082c@@3HA": "0x011a082c"
+    "?DAT_011a082c@@3HA": "0x011a082c",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460",
+    "?SelectSpinResults@SlotMachineMenu@@QAEHXZ": "0x007c56e0"
    },
    "eh_tails": [
     {
@@ -214478,7 +214469,6 @@
     "?xFUN_00560dc0@fnv_0066c160@@YIPAUxVec4@1@PAUxB@1@@Z": "0x00560dc0",
     "?xFUN_005c5420@fnv_0066c160@@YAMXZ": "0x005c5420",
     "?xFUN_00837550@fnv_0066c160@@YAXPAUxBound@1@@Z": "0x00837550",
-    "?xFUN_00944460@fnv_0066c160@@YAHHH@Z": "0x00944460",
     "?xFUN_00c6dec0@fnv_0066c160@@YAPAUxCreated@1@HPAX@Z": "0x00c6dec0",
     "?xFUN_00ec7750@fnv_0066c160@@YAPBDPBD0@Z": "0x00ec7750",
     "?xg_11d5e58@fnv_0066c160@@3UxIntSetting@1@A": "0x011d5e58",
@@ -214493,7 +214483,8 @@
     "__real@3fe0000000000000": "0x01011588",
     "__real@3ff0000000000000": "0x01012070",
     "__real@4056800000000000": "0x01066808",
-    "__real@4059000000000000": "0x01017a40"
+    "__real@4059000000000000": "0x01017a40",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    },
    "eh_tails": [
     {
@@ -273617,7 +273608,6 @@
     "?FUN_006629f0@Node45@@QAEPAUModelOps@@XZ": "0x006629f0",
     "?FUN_006815c0@NiBound@@QAEPAVNiPoint3@@XZ": "0x006815c0",
     "?FUN_0084d030@NiBound@@QBEMXZ": "0x0084d030",
-    "?FUN_00944460@fnv_0057de00@@YAHHH@Z": "0x00944460",
     "?BSSceneGraph_GetCameraFOV@Node45@@QAEMXZ": "0x0099e040",
     "?NiAVObject_Update@TerrainNode@TerrainLOD@@QAEXPAUUpdateData@2@@Z": "0x00a59c60",
     "?FUN_00b5d9f0@TerrainNode@TerrainLOD@@QAEXPAU12@H@Z": "0x00b5d9f0",
@@ -273678,7 +273668,8 @@
     "$SG69280": "0x010310d8",
     "$SG70125": "0x010310d8",
     "?UpdateProperties@NiAVObject@@QAEXXZ": "0x00a5a040",
-    "?DAT_011ca430@@3_NA": "0x011ca430"
+    "?DAT_011ca430@@3_NA": "0x011ca430",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    },
    "eh_tails": [
     {
@@ -579889,7 +579880,6 @@
     "?FUN_008d6f30@SpellActor@@QAEPAUAppliedEffect@@XZ": "0x008d6f30",
     "?FUN_008d8520@SpellActor@@QAEPAUProcessView@@XZ": "0x008d8520",
     "?FUN_009344a0@Refr@@QAEPAUTargetInfo@@XZ": "0x009344a0",
-    "?FUN_00944460@@YAIHH@Z": "0x00944460",
     "?PlayerCharacter_GetAnimation@SpellActor@@QAEPAUAnimView@@XZ": "0x00950a10",
     "?GetBiped@SpellActor@@QAEPAUBipedView@@_N0@Z": "0x00950b00",
     "?IsFleeing_00981990@S981990@@QAE_NXZ": "0x00981990",
@@ -579921,7 +579911,8 @@
     "__real@42400000": "0x0101e574",
     "$SG77107": "0x01020504",
     "?GetWorldScale@NiAVObject@@QBEMXZ": "0x008d01e0",
-    "?bhkWorld_Activate@@YA_NPAVNiAVObject@@_N11@Z": "0x00c6a270"
+    "?bhkWorld_Activate@@YA_NPAVNiAVObject@@_N11@Z": "0x00c6a270",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -582674,7 +582665,6 @@
     "_InterfaceManager_CheckMenuButton": "0x00717a40",
     "_HUDMainMenu_UpdateVisibilityState": "0x00771700",
     "_VATSMenu_BuildTargetList": "0x007f52c0",
-    "_FUN_00944460": "0x00944460",
     "_FUN_00ec43fb": "0x00ec43fb",
     "_FUN_00ec7d40": "0x00ec7d40",
     "_TESSound_GetPassThroughSound": "0x005e2a70",
@@ -582705,7 +582695,8 @@
     "?Unitize_004a0c10@NiPoint3@@QAEXXZ": "0x004a0c10",
     "?OnIdle_UpdateImageSpace@Main@@QAEX_N@Z": "0x0086fd90",
     "?EndSlowMotion@PlayerCharacter@@QAEXH_N@Z": "0x0093e770",
-    "?xfAlarmTimer@@3MA": "0x011e07e8"
+    "?xfAlarmTimer@@3MA": "0x011e07e8",
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {
@@ -653360,7 +653351,7 @@
     "?FUN_006815c0@FUN_004f4f90_node@@QAEPAIXZ": "0x006815c0",
     "?FUN_00726070@FUN_004f4f90_node@@QAEPAU1@XZ": "0x00726070",
     "?RemoveMatchingItem@FUN_004f4f90_node@@QAEXPAI@Z": "0x00905330",
-    "?FUN_00944460@@YAHHH@Z": "0x00944460"
+    "?GetRandomNumberInRange@@YAIHH@Z": "0x00944460"
    }
   },
   {

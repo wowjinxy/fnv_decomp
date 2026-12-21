@@ -1,3 +1,4 @@
+#include "../../include/BSRandomRange.h"
 #include "../../include/FnvFloatConstants.h"
 #include "../../include/NiPoint3Unitize.h"
 #include "../../include/MainFrame.h"
@@ -6209,7 +6210,6 @@ extern "C" unsigned int Cmd_GetSessionTime_Execute();
 extern unsigned int DAT_011e0ba8;
 extern char DAT_01186568, DAT_01183108;
 extern "C" TickSoundID* TESSound_GetPassThroughSound(int);
-extern "C" unsigned int FUN_00944460(int, int);
 
 // @fnv 0x0093e860
 // src: XBOX_PDB 0x0093e860
@@ -7668,7 +7668,7 @@ axesDone:
                                         BSAudio_QInstance()
                                             ->GetSoundHandleByFormID_00ad73b0(ambient->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), 0x101)
                                             .Play(false);
-                                        DAT_011e0ba8 = Cmd_GetSessionTime_Execute() + FUN_00944460(1500, 2000);
+                                        DAT_011e0ba8 = Cmd_GetSessionTime_Execute() + GetRandomNumberInRange(1500, 2000);
                                     }
                                 }
                             }

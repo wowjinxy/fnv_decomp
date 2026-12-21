@@ -14,6 +14,7 @@ public:
     static void SetRenderCamera(void* camera, unsigned int accumulator, bool unused);
     static void SetAlphaOnNode(NiNode* node, float alpha);
 };
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/BSStringT.h"
 #include "../../../../include/NiColorA.h"
 #include "../../../../include/SlotMachineMenu.h"
@@ -405,21 +406,20 @@ void SlotMachineMenu::Prepare3DElements()
     SwapBackfacingTextures();
 }
 
-int __cdecl FUN_00944460(int, int);
 
 // @fnv 0x007c56e0
 // src: GUESS 0x007c56e0 (confidence: medium)
 // pdb: SlotMachineMenu::SpinReels | SlotMachineMenu.obj | retail, object-file run extension, low
 // pdb locals: i
-void SlotMachineMenu::SelectSpinResults()
+int SlotMachineMenu::SelectSpinResults()
 {
     for (int i = 0; i < 3; ++i)
     {
         savedResults[i] = currentResults[i];
-        currentResults[i] = sourceValues[FUN_00944460(0, valueCount * 2 - 1)];
+        currentResults[i] = symbols[static_cast<int>(GetRandomNumberInRange(0, valueCount * 2 - 1))];
     }
 
-    InterpretSpin();
+    return InterpretSpin();
 }
 
 extern PlayerCharacter* g_thePlayer;
@@ -1380,7 +1380,7 @@ void SlotMachineMenu::Update()
         break;
     case 2: {
         int won = 0;
-        m_result = SpinResult();
+        m_result = InterpretSpin();
         if (m_result == 6)
         {
             switch (m_e8)
@@ -2089,14 +2089,12 @@ bool SlotMachineMenu::InitializeCasinoData()
 #include <stdlib.h>
 // The shared declaration is void, but these original callers consume EAX.
 // One ECX argument preserves the ABI of this entry with no stack arguments.
-int __fastcall RandomizeSlotReels(SlotMachineMenu*);
-int __cdecl FUN_00944460(int, int);
 
 // @fnv 0x007c58f0
 bool SlotMachineMenu::AdjustReels(int a)
 {
     int base = abs((iTolerance - 5) * 10);
-    if (FUN_00944460(0, 100) + base > 100)
+    if (static_cast<int>(GetRandomNumberInRange(0, 100) + base) > 100)
     {
         int r0 = reels[0];
         int R = reels[1];
@@ -2106,7 +2104,7 @@ bool SlotMachineMenu::AdjustReels(int a)
             switch (a)
             {
             case 0:
-                while (RandomizeSlotReels(this) < a)
+                while (SelectSpinResults() < a)
                 {
                 }
                 return AdjustReels(InterpretSpin());
@@ -2114,18 +2112,18 @@ bool SlotMachineMenu::AdjustReels(int a)
             case 2:
                 if (reels[0] == 12)
                 {
-                    reels[1] = symbols[FUN_00944460(0, iValueCount) * 2];
-                    reels[2] = symbols[FUN_00944460(0, iValueCount) * 2];
+                    reels[1] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
+                    reels[2] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
                 }
                 else if (reels[1] == 12)
                 {
-                    reels[0] = symbols[FUN_00944460(0, iValueCount) * 2];
-                    reels[2] = symbols[FUN_00944460(0, iValueCount) * 2];
+                    reels[0] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
+                    reels[2] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
                 }
                 else
                 {
-                    reels[0] = symbols[FUN_00944460(0, iValueCount) * 2];
-                    reels[1] = symbols[FUN_00944460(0, iValueCount) * 2];
+                    reels[0] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
+                    reels[1] = symbols[static_cast<int>(GetRandomNumberInRange(0, iValueCount)) * 2];
                 }
                 if (InterpretSpin() > a)
                 {
@@ -2283,7 +2281,7 @@ void SlotMachineMenu::DoClick_007c2460(int aiID, void* apTarget)
             if (funds < bet)
                 break;
             soundIndex = 1;
-            result = RandomizeSlotReels(this);
+            result = SelectSpinResults();
             won = AdjustReels(result);
             result = InterpretSpin();
             state = 1;

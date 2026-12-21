@@ -2,22 +2,24 @@
 
 Goal: a naturally linked Win32 FalloutNV.exe that reaches startup with the installed game assets. The retail PC executable is for verification only. Current status: **not linked**. The counts below are distinct external names, not functions or runtime call counts.
 
-## Win32 checkpoint: E438
+## Win32 checkpoint: E439
 
 Strict Win32 build, 2,989 compiled objects, 2,979 link inputs after equivalent repeats. No diagnostic stubs or forced resolution. The executable still fails to link (LNK1120).
 
 | Comparison | Start | Latest | Net fewer |
 | --- | ---: | ---: | ---: |
-| Full-game unresolved names from the original strict baseline | 126,179 | 114,039 | **12,140** |
+| Full-game unresolved names from the original strict baseline | 126,179 | 114,018 | **12,161** |
 | Full-game duplicate names | 617 | 580 | **37** |
 | Unresolved names in the six-level startup trace | 1,494 | 1,043 | **451** |
-| Separate modular check, with the expanded provider set (rechecked E438) | 8,057 | 4,010 | **4,047** |
+| Separate modular check, with the expanded provider set (rechecked E439) | 8,057 | 4,010 | **4,047** |
 
-Compared with E437 (95729041), the BSCore range and music-track selector cleared seven names (seven mentions): five now defined and two obsolete references removed. No additions, startup changes or duplicate changes. The modular count is a separate check.
+Compared with E438 (5a32024b), the range callers, idle dialogue and slot results cleared 21 full-game unresolved names (25 mentions), with no additions or changes to startup or duplicates. The modular count is a separate check.
 
-Against the E280 recovery build, the net reductions are 3,615 unresolved names, 17 duplicates and 138 startup names. Against the later integrated int280 build, the net reductions are 3,598, 14 and 165 respectively. These comparisons overlap and must not be added.
+Against the E280 recovery build, the net reductions are 3,636 unresolved names, 17 duplicates and 138 startup names. Against the later integrated int280 build, the net reductions are 3,619, 14 and 165 respectively. These comparisons overlap and must not be added.
 
 ## Modular measurements
+
+E439: int439cs: repacked BSCore with the rebuilt list object (158 matching code sections including relocations) and reused the other seven E438 libraries. BSCore (329) and all eight (4,423) retained identical unresolved names and mentions, zero duplicates. int439v: 82 Gamebryo at 0/0; 90 and 93 libraries unchanged at 4,216 and 4,010 unresolved, zero duplicates, 93 stable hashes. The last full 255-combination sweep was E438.
 
 E438: int438cs: rebuilt 246/246. The 128 combinations with BSCore lost three unresolved names, the other 127 were unchanged, and all 255 were duplicate-free. Audio/Core and Audio/Main Win32 regressions passed, including rejection of three invalid audio layouts; 173 BSCore code sections matched the full build including relocations. int438v: 82 Gamebryo libraries at 0/0; 90 and 93 libraries at 4,216 and 4,010 unresolved (-3/+0 each), zero duplicates and 93 stable hashes.
 
@@ -549,6 +551,7 @@ Both the six new pass dependencies and the three effect dependencies have provid
 
 ## Source and behavior checks
 
+- E439: Routed 41 calls under 17 spellings to the existing 00944460 cdecl range helper. Verified PC call sites including the separate combat-group variant, preserved signed terrain, tree, slot and actor uses, unsigned weights and timer arithmetic. Restored 008DDDF0 idle dialogue's explicit generator lookup then IntInRange(0, 100). The slot spin selector now returns InterpretSpin from the full 28-entry symbol table. Its 119 bytes match the PC after relocation; remaining 40 range-call sites retained their instructions and referenced data. Checked all 68,666 manifest function addresses and sizes. Win32 /Od and /O2 passed reel selection, seed sequence, adjustment threshold and rerolls, music selection, radio/list and melee tests. AdjustReels(2) was tested directly, not inferred reachable through InterpretSpin. No game UI or gameplay tested.
 - E438: Moved 00591A40 from a model/inventory stand-in to BGSMusicType and 00944480 from the region-sound shell to BSCore. Verified all ten selector call targets against the PC, including the +18 sound component, +28 list, +30 last index and a second occupied-slot count before drawing. Verified 00944460 byte-for-byte after relocation, the member subtraction and addition modulo 2^32 and ret 8, the 2,508-byte Win32 state assertion in the generated input and all 68,666 mapped function addresses/sizes. Win32 /Od and /O2 passed track selection (sparse lists, repeated picks, 625 draws, mask and 32,767-entry past-end fallback), music dispatch and first-word/radio regressions. The test exercises selection, not sound output.
 - E437: Reconnected 005C24B0 via the actual BGSMusicType pointer and the existing 00830010 overload, reading attenuation and looping before selecting the filename. Removed the extra free wrapper. The four PC calls at 00446EB1, 005C24F4, 0078A1A6 and 0086F65F now resolve to the shared 0082FB70 Update body. Update and all caller instruction bytes unchanged; verified relocations and all 68,666 mapped function addresses/sizes. Win32 /Od and /O2 passed music dispatch (including failed extraction, null success, signed zero and all seven open arguments), media open and media state. Tests isolate script decoding, random track selection, worker delivery and Update; unresolved runtime dependencies under those functions still matter. No playback tested.
 - E436: Restored the shared unsigned MEDIATYPE position and sub-duration queries. Both compiled 166-byte routines match PC 00830970 and 00830A20 byte for byte after relocation. All five PC media-set calls retained their original order (including both rereads), with unchanged caller code and relocations. All 68,666 mapped addresses and sizes retained. Win32 /Od and /O2 media state tests distinguish three time fields on each channel, high-bit values, wildcard, missing track, mismatched type, invalid selector, fading, lock entry/leave and cleanup. No playback tested.
@@ -1721,6 +1724,7 @@ Fresh strict Win32 baseline before the scene update pass: all 2,989 units compil
 | int436s/strict-x86 (8 rebuilt) | 114,048 | 580 | 1,043 | Strict -2/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int437s/strict-x86 (11 rebuilt) | 114,046 | 580 | 1,043 | Strict -2/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 | int438s/strict-x86 (12 rebuilt) | 114,039 | 580 | 1,043 | Strict -7/+0, startup and duplicate sets unchanged. LNK1120 remains. |
+| int439s/strict-x86 (18 rebuilt) | 114,018 | 580 | 1,043 | Strict -21/+0, startup and duplicate sets unchanged. LNK1120 remains. |
 
 E55: 2,979 game inputs, 10 equivalent repeats omitted, 7,194 depth-six sections. 26 target records and 55 new object symbol mappings verified across 68,667 records. No diagnostic stubs. Full game still fails to link (1120). D: checkout remains untouched by this batch; work is staged on E:.
 
@@ -1841,7 +1845,7 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 
 ## Next checks
 
-- Next: Route the 41 verified 00944460 alias calls through the existing two-bound BSCore helper. Keep signed comparisons separate from unsigned timers and distinguish the direct generator call in 008DDDF0. The loading menu counts TESLoadScreen pointers, not music tracks.
+- Next: Trace one-bound RandomUnsignedInt 005A00A0, container and lockpick generator callers, and Script::EvaluateRandomPercentage 005A0040. Keep the actual script console flag and variadic log call separate from unrelated TLS fields.
 
 - Check the dynamic geometry lifecycle, shader reload virtual dispatch and image-space effect constructors. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.

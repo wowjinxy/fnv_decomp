@@ -1,3 +1,4 @@
+#include "../../include/BSRandomRange.h"
 #include "../../include/BGSMusicType.h"
 #include "../../include/BSSimpleListReads.inl"
 // fallout_shared/bgsmusictype.cpp: BGSMusicType, MusicTypeDeletion, MusicTypeWriter, MusicTypeCopyEntry and more (8 functions)
@@ -52,7 +53,6 @@ bool BGSMusicType::LoadForm(TESFile* apFile)
 }
 
 extern "C" int __cdecl sprintf_s(char* buffer, unsigned int size, const char* format, ...);
-unsigned int __cdecl GetRandomNumberInRange(int minimum, int maximum);
 
 // Prefixes the sound file with Data\\Music unless it ends in a backslash, then selects a random track index when tracks exist.
 // @fnv 0x00591410

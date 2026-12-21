@@ -30,11 +30,7 @@ public:
         struct
         {
             union { int state; int m_uiContentCount; };
-            union
-            {
-                int symbols[28];
-                int sourceValues[10];
-            };
+            int symbols[28];
             union { int result; int m_result; };
             union { Tile* tile; Tile* tilea0; };
             union { Tile* tilea4; Tile* m_a4; };
@@ -95,14 +91,13 @@ public:
     void Update();
     void SwapBackfacingTextures();
     void SwapFrontfacingTextures();
-    void SelectSpinResults();
+    int SelectSpinResults();
     int InterpretSpin();
     bool AdjustReels(int);
     void UpdateTileText();
     int GetMode();
     Tile* GetMenuTile();
     void Refresh();
-    int SpinResult();
     void UpdateReels();
     void StartSpin();
     void StopReels();

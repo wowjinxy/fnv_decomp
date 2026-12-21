@@ -1,3 +1,5 @@
+#include "../../../include/BSRandomRange.h"
+#include "../../bscore/bsrandom.h"
 #include "../../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../../include/CombatState.h"
@@ -15123,7 +15125,6 @@ void HighProcess::ProcessFleeNonCombat(Actor* apActor)
 namespace fnv_008dddf0 {
 struct V120;
 struct FleeHandle120;
-struct Random120 { int IntInRange(); };
 struct FleeHandle120 { FleeHandle120* Modelloader_GetReferencedThis(); FleeHandle120* FUN_00568e50(); V120& FUN_00717e50(); };
 struct Request120;
 struct V120
@@ -15247,7 +15248,6 @@ struct Time120
 };
 extern Setting120 DAT_011ce570, DAT_011cf998, DAT_011ce6c0, DAT_011cf70c, DAT_011cd838, DAT_011cd18c, DAT_011cd008;
 
-Random120* __stdcall FUN_00476c00(int, int);
 TESTopic* GetTopicSubTypeName(int, int);
 float FUN_006465f0(float, float);
 float BSMIN(float, float);
@@ -15324,7 +15324,7 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
             if (fIdleChatterTimer <= 0.0 && !((PlayerCharacter*)DAT_011dea3c)->PlayerCharacter_IsImportantConversationRunning() &&
                 !((PlayerCharacter*)DAT_011dea3c)->FUN_008defe0())
             {
-                int roll = FUN_00476c00(0, 100)->IntInRange();
+                int roll = static_cast<int>(MersenneTwister::GetRandomGenerator()->IntInRange(0, 100));
                 if (roll <= *DAT_011cd838.Setting_Int())
                 {
                     TESTopic* topic = fnv_008dddf0::GetTopicSubTypeName(2, 3);
@@ -27546,7 +27546,6 @@ float FloatAbs(float value);
 int GetFormTypeCode(TESForm* apForm);
 bool MatchesFormType(TESForm* apForm, int aeType);
 int BSMax(int a, int b);
-int GetRandomNumberInRange(int min, int max);
 float RandomFloat(float afMin, float afMax);
 int GetAnimGroupType(unsigned short group);
 int GetAnimGroupMove(unsigned short group);
@@ -28401,7 +28400,6 @@ extern ProcessEatWorldView* DAT_011c3f2c;
 extern unsigned int DAT_011ca28c;
 extern bool DAT_011e01dc;
 unsigned int __cdecl DialogueRandom();
-unsigned int __cdecl GetRandomNumberInRange(int, int);
 TESForm* __cdecl FUN_0058db10(int);
 float __cdecl RandomFloat(float, float);
 bool __fastcall FUN_00425fd0(TESObjectCELL*);

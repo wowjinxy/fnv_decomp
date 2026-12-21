@@ -1,5 +1,6 @@
 // fallout_shared/testerrainlodmanager.cpp: free functions (11 functions)
 
+#include "../../include/BSRandomRange.h"
 #include "../../include/MEM_CONTEXT.h"
 #include "layout_support.h"
 #include "../../include/AutoMemContext.h"
@@ -708,7 +709,6 @@ bool TallGrassShaderProperty_ContainsChunk(LODSettings* aiGrassID, void* alTerra
 float RandomFloatNeg1To1();
 float FloatFloor(float fValue);
 int TruncateFloatToInt(float fValue);
-int FUN_00944460(int iMin, int iMax);
 void PopulateGrassInstances(void* pvOwner, int iA, int iB, int iC, LODSettings* pkSettings, NiPoint3* pkPositions,
                             float* pfValues, int iCount);
 
@@ -795,7 +795,7 @@ void TESTerrainLODManager_CreateGrass(int aiCellx, int aiCelly, int aiBlock, LOD
                     (1.0f - fNewV) +
                 ((1.0f - fTextureCoordinateU) * fH01Out + fH11Info * fTextureCoordinateU) * fNewV;
             int iChanceRes = (unsigned int)(fDensityIn * 32768.0);
-            if (iChanceRes && FUN_00944460(0, 0x7fff) < iChanceRes)
+            if (iChanceRes && static_cast<int>(GetRandomNumberInRange(0, 0x7fff)) < iChanceRes)
             {
                 float fGroundZ = 0.0f;
                 float fRandTmp = RandomFloatNeg1To1();

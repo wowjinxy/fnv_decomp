@@ -3,6 +3,7 @@
 
 // src/fallout/ai/combat/combatgroup.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatgroup.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/Actor.h"
 #include "../../../../include/ActorCombatGroup.h"
 #include "../../../../include/BGSCameraPath.h"
@@ -4783,7 +4784,6 @@ extern Manager* DAT_011f1708;
 bool FUN_006d6f80(unsigned int, unsigned int, const NiPoint3&, NiPoint3&);
 float FUN_004b1480(float);
 void BuildPathNodeHolder(ShapePtr*, RegionArray*, FloatArray*);
-unsigned int FUN_00944460(unsigned int, unsigned int);
 struct Group
 {
     unsigned int unk0;
@@ -4996,7 +4996,7 @@ void Group::CombatGroup_UpdateSearch()
             }
             updateTimer.FUN_008d7f40(*DAT_011ce43c.Setting_Float_00403e20());
             unsigned int actorCountSlot3 = CombatGroup_GetMemberCount();
-            unsigned int chosenSlot40 = FUN_00944460(0, actorCountSlot3);
+            unsigned int chosenSlot40 = GetRandomNumberInRange(0, actorCountSlot3);
             Actor* actor = GetIntAt(chosenSlot40);
             Actor* otherSlot37 = actor->GetCombatTarget();
             if (actor != DAT_011dea3c && otherSlot37)

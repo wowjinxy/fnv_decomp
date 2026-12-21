@@ -2,6 +2,7 @@
 // src/staging/blk_00880000_od.cpp - STAGING unit created 2026-10-16 by stage_units.py for functions with no attributed unit
 // (128 KB address window, od code style). Not a real source path: move functions to their real units once identified.
 
+#include "../../include/BSRandomRange.h"
 #include "../../include/NiAVObject.h"
 #include "../../include/bhkWorldActivate.h"
 #include "../../include/Bound.h"
@@ -1118,7 +1119,6 @@ float BSMAX_00404010(float, float);
 float FUN_00476b70(float, float);
 float FUN_00406cc0(float);
 float RandomFloatTwoPi();
-unsigned int FUN_00944460(int, int);
 // @fnv 0x0088fb00
 // src: XBOX_PDB 0x0088fb00
 // pdb: Actor::CreateBloodOnWeapon | Actor.obj | retail, string-set bridge, high
@@ -1177,7 +1177,7 @@ void SpellActor::Actor_CreateBloodOnWeapon(float afDamage, HitSource* apHitData,
                     parts3 = node2->FUN_00a5bdd0(FixedStrings_QDVPG());
                 if (parts3 && h < parts3->count)
                 {
-                    unsigned int choice = FUN_00944460(0, parts3->entries[h]->count - 1);
+                    unsigned int choice = GetRandomNumberInRange(0, parts3->entries[h]->count - 1);
                     memcpy(&point, &parts3->entries[h]->positions[choice], sizeof(point));
                     memcpy(&playerNormal4, &parts3->entries[h]->normals[choice], sizeof(playerNormal4));
                 }

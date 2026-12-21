@@ -1,3 +1,4 @@
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/BSSimpleList.h"
 #include "../../../../include/InterfaceManager.h"
@@ -957,7 +958,6 @@ void CaravanMenu::DeselectTrackCard()
 
 namespace fnv_0074fc00 {
 int __cdecl MinInt(int, int);
-unsigned int __cdecl GetRandomNumberInRange(int, int);
 
 
 
@@ -6852,7 +6852,6 @@ struct MatchScene
     void FUN_00b5ca70(MatchNode*, float);
 };
 MatchScene* __cdecl FUN_00450b80(int);
-unsigned int __cdecl GetRandomNumberInRange(int, int);
 struct MatchArray
 {
     int data, size, capacity, grow;
@@ -13124,7 +13123,6 @@ struct Elem
     Elem* FUN_00a5d680();
 };
 int __cdecl MinInt(int a, int b);
-unsigned int __cdecl GetRandomNumberInRange(int a, int b);
 void __cdecl NiTimeController_StartAnimations(Elem* pkObj);
 struct AddObj
 {
@@ -16427,7 +16425,6 @@ struct E_OSGlobals
 struct E_Fn
 {
     static CMAVObject* __cdecl BSUtilities_GetObjectByName(CMAVObject* root, const char* name);
-    static unsigned int __cdecl FUN_00944460(int lo, int hi);
     static int __cdecl FUN_00ec7d40(int v);
     static int __cdecl Tile_TextToTrait(const char* name);
     static float __cdecl FUN_00408840(float v);
@@ -17625,7 +17622,7 @@ void CaravanGame::CaravanMenu_DoIdle()
                 oppHand.BSSimpleArray_HUDMainMenu_SubtitleData_1024_Remove(handIndex, true);
                 oppHand.FUN_007cb2e0(drawn);
                 deck[1].BSSimpleArray_HUDMainMenu_SubtitleData_1024_Remove(pickOpponent, true);
-                pickOpponent = E_Fn::FUN_00944460(0, deck[1].FUN_0044ddc0());
+                pickOpponent = GetRandomNumberInRange(0, deck[1].FUN_0044ddc0());
                 CaravanMenu_UpdateDealCardTexture(0);
                 deckChanged = true;
                 state = 0xc;
@@ -17667,7 +17664,7 @@ void CaravanGame::CaravanMenu_DoIdle()
                 if (!deck[1].FUN_0044ddc0())
                     pickOpponent = -1;
                 else
-                    pickOpponent = E_Fn::FUN_00944460(0, deck[1].FUN_0044ddc0());
+                    pickOpponent = GetRandomNumberInRange(0, deck[1].FUN_0044ddc0());
                 CaravanMenu_UpdateDealCardTexture(0);
             }
             else
@@ -17704,7 +17701,7 @@ void CaravanGame::CaravanMenu_DoIdle()
                 if (!deck[1].FUN_0044ddc0())
                     pickOpponent = -1;
                 else
-                    pickOpponent = E_Fn::FUN_00944460(0, deck[1].FUN_0044ddc0());
+                    pickOpponent = GetRandomNumberInRange(0, deck[1].FUN_0044ddc0());
                 cardList[curLane][curCol].FUN_007cb2e0(cardId);
                 CaravanMenu_UpdateDealCardTexture(0);
             }
@@ -18011,7 +18008,6 @@ struct xTrack
 bool xFUN_00702450(void*);
 void xFUN_0073ca50();
 int xFUN_004a8f20(int, int);
-unsigned int xFUN_00944460(int, int);
 void QuantityMenu_Create(int, void (*)(int), int);
 void xFUN_0074a090(int);
 extern int xg_11d9174;
@@ -18245,7 +18241,7 @@ bool xCaravan::CaravanMenu_DoGamepad(int aiButton, int afValue)
                             if (!m_b04.FUN_0044ddc0())
                                 m_e40 = -1;
                             else
-                                m_e40 = xFUN_00944460(0, m_b04.FUN_0044ddc0());
+                                m_e40 = GetRandomNumberInRange(0, m_b04.FUN_0044ddc0());
                             CaravanMenu_UpdateDealCardTexture(true);
                         }
                         else
@@ -18361,10 +18357,10 @@ bool xCaravan::CaravanMenu_DoGamepad(int aiButton, int afValue)
                 m_a6c.BSSimpleArray_NiAVObject_1024_GetAt(I)->SetCantOpenDoors(false);
                 m_aec = 0;
             }
-            int qAhbO = qArxcFu > 30 ? xFUN_00944460(30, qArxcFu) : 30;
+            int qAhbO = qArxcFu > 30 ? GetRandomNumberInRange(30, qArxcFu) : 30;
             for (int J = 0; J < qAhbO; J++)
             {
-                int PICK = xFUN_00944460(0, qxQHW.FUN_0044ddc0());
+                int PICK = GetRandomNumberInRange(0, qxQHW.FUN_0044ddc0());
                 int CARDIDX = qxQHW.BSSimpleArray_NiAVObject_1024_GetAt(PICK);
                 qxQHW.BSSimpleArray_HUDMainMenu_SubtitleData_1024_Remove(PICK, true);
                 if (!m_a6c.BSSimpleArray_NiAVObject_1024_GetAt(CARDIDX)->FUN_0073cb80())
@@ -18415,7 +18411,7 @@ bool xCaravan::CaravanMenu_DoGamepad(int aiButton, int afValue)
                     if (!m_b04.FUN_0044ddc0())
                         m_e40 = -1;
                     else
-                        m_e40 = xFUN_00944460(0, m_b04.FUN_0044ddc0());
+                        m_e40 = GetRandomNumberInRange(0, m_b04.FUN_0044ddc0());
                     CaravanMenu_UpdateDealCardTexture(true);
                 }
                 else
@@ -18783,7 +18779,6 @@ extern GameSetting DAT_011d4204;
 extern GameSetting DAT_011d4d80;
 extern GameSetting DAT_011d4198;
 extern GameSetting DAT_011d29f4;
-int __cdecl FUN_00944460(int lo, int hi);
 int __cdecl BSsprintf(char* buf, int size, const char* fmt, ...);
 void __cdecl NiTimeController_StartAnimations(SceneNode* pkObj);
 
@@ -18823,7 +18818,6 @@ void CaravanMenu::PrepareGameMenu()
     using fnv_0073ea90::DAT_011d91e4;
     using fnv_0073ea90::DAT_011dea3c;
     using fnv_0073ea90::BSsprintf;
-    using fnv_0073ea90::FUN_00944460;
     using fnv_0073ea90::NiTimeController_StartAnimations;
     using fnv_0073ea90::FixedStr;
     using fnv_0073ea90::GameSetting;
@@ -18858,16 +18852,16 @@ void CaravanMenu::PrepareGameMenu()
 
     for (int iDraw = 0; iDraw < 8; iDraw++)
     {
-        int iPick = FUN_00944460(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).FUN_0044ddc0());
+        int iPick = GetRandomNumberInRange(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).FUN_0044ddc0());
         (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb24))).FUN_007cb2e0((*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).BSSimpleArray_NiAVObject_1024_GetAt(iPick));
         (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).BSSimpleArray_Actor_1024_RemoveFast(iPick, 1);
-        iPick = FUN_00944460(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).FUN_0044ddc0());
+        iPick = GetRandomNumberInRange(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).FUN_0044ddc0());
         (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb34))).FUN_007cb2e0((*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).BSSimpleArray_NiAVObject_1024_GetAt(iPick));
         (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).BSSimpleArray_Actor_1024_RemoveFast(iPick, 1);
     }
 
-    (*reinterpret_cast<int*>((reinterpret_cast<char*>(this) + 0xe40))) = FUN_00944460(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).FUN_0044ddc0());
-    (*reinterpret_cast<int*>((reinterpret_cast<char*>(this) + 0xe44))) = FUN_00944460(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).FUN_0044ddc0());
+    (*reinterpret_cast<int*>((reinterpret_cast<char*>(this) + 0xe40))) = GetRandomNumberInRange(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb04))).FUN_0044ddc0());
+    (*reinterpret_cast<int*>((reinterpret_cast<char*>(this) + 0xe44))) = GetRandomNumberInRange(0, (*reinterpret_cast<CardArray*>((reinterpret_cast<char*>(this) + 0xb14))).FUN_0044ddc0());
     (*reinterpret_cast<CardNode**>((reinterpret_cast<char*>(this) + 0x104))) = 0;
     pPlayerList = 0;
     pOpponent = 0;

@@ -1,3 +1,4 @@
+#include "../../../include/BSRandomRange.h"
 #include "../../../include/NiTArray.h"
 #include "../../../include/hkVector4.h"
 #include "../../../include/hkMemoryAllocator.h"
@@ -2154,7 +2155,6 @@ xP3* xFUN_00458620(xP3*, xVec4*);
 void xFUN_00837550(xBound*);
 float xFUN_005c5420();
 float xFUN_004dfea0();
-int xFUN_00944460(int, int);
 float xFUN_004587d0(float);
 void* xFUN_004a3a40(unsigned int);
 struct xShapeX
@@ -2306,14 +2306,14 @@ void xEffect::BSTreeNode_UpdateBSTreeNode(float afTime)
         }
         else if (PB)
         {
-            if (xFUN_00944460(0, 100) <= CHANCE)
+            if (static_cast<int>(GetRandomNumberInRange(0, 100)) <= CHANCE)
             {
                 xVec4 V1(*xFUN_00560dc0(PB));
                 xVec4 V2(*PB->hkpRigidBody_getAngularVelocity());
                 if (V1.hkVector4_lengthSquared3().EvaluateValue_004586d0() > 1.0)
                 {
                     float SPEED = V1.FUN_00630b40().EvaluateValue_004586d0() *
-                                  (1.0 - xFUN_00944460(*xg_11d5e58.Setting_Int(), *xg_11d5e94.Setting_Int()) / 100.0);
+                                  (1.0 - static_cast<int>(GetRandomNumberInRange(*xg_11d5e58.Setting_Int(), *xg_11d5e94.Setting_Int())) / 100.0);
                     float R1 = xFUN_004dfea0();
                     float R2 = xFUN_004dfea0();
                     float R3 = xFUN_004dfea0() - 0.25;
@@ -2325,7 +2325,7 @@ void xEffect::BSTreeNode_UpdateBSTreeNode(float afTime)
                 }
                 if (V2.hkVector4_lengthSquared3().EvaluateValue_004586d0() > 1.0)
                 {
-                    float SPEED2 = V2.FUN_00630b40().EvaluateValue_004586d0() * (xFUN_00944460(0, 20) / 100.0 + 90.0);
+                    float SPEED2 = V2.FUN_00630b40().EvaluateValue_004586d0() * (static_cast<int>(GetRandomNumberInRange(0, 20)) / 100.0 + 90.0);
                     float R4 = xFUN_004dfea0();
                     float R5 = xFUN_004dfea0();
                     float R6 = xFUN_004dfea0() - 0.25;

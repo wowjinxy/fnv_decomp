@@ -1,5 +1,6 @@
 // fallout/audio/falloutradio.cpp: FalloutRadio, RadioConvTask, FalloutAudioMedia, Interface and more (61 functions)
 
+#include "../../../include/BSRandomRange.h"
 #include "../../../include/BSStringT.h"
 #include "../../../include/FnvPower.h"
 
@@ -2261,7 +2262,6 @@ class FUN_00833060_shell
 
 
 
-extern "C" unsigned int __cdecl GetRandomNumberInRange(int, int);
 
 
 extern "C" void* __cdecl FalloutRadio_GetRadioRefrForStation(void*, TESObjectREFR*);

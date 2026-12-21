@@ -1,4 +1,5 @@
 // the shared NiTArray first: NiNode.h then takes it (its own copy is only for units without one)
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/NiTArray.h"
 // BSShaderRenderUtility_blackjackmenu: local type (was include/BSShaderRenderUtility.h, which had no evidence of one real class); its methods are 0x00469860 TESDataHandler::IsFormIDCreated, 0x00b6ba70 BSShaderUtil::InitSDM, 0x00b6bb30 BSShaderUtil::RecursiveSetPropertyFadeAlpha, 0x00b6c0d0 BSShaderUtil::RenderScene
 class AnimIdle;
@@ -3284,7 +3285,6 @@ struct BJCard
     ~BJCard();
     BJCard& operator=(const BJCard&);
 };
-int __cdecl GetRandomNumberInRange(int, int);
 int __cdecl FUN_00ec7d40(int);
 struct BJDeck
 {

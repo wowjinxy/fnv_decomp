@@ -1,3 +1,4 @@
+#include "../../../../include/BSRandomRange.h"
 #include "../../../../include/FnvFloatConstants.h"
 #include "../../../../include/SettingT.h"
 #include "../../../../include/CombatState.h"
@@ -6865,7 +6866,6 @@ extern Manager* DAT_011f1708;
 bool FUN_006d6f80(unsigned int, unsigned int, const NiPoint3&, NiPoint3&);
 float FUN_004b1480(float);
 void BuildPathNodeHolder(ShapePtr*, RegionArray*, FloatArray*);
-unsigned int FUN_00944460(unsigned int, unsigned int);
 struct Group
 {
     unsigned int unk0;
@@ -7074,7 +7074,7 @@ void Group::CombatGroup_UpdateSearch()
             }
             updateTimer.FUN_008d7f40(*DAT_011ce43c.Setting_Float_00403e20());
             unsigned int actorCountSlot3 = CombatGroup_GetMemberCount();
-            unsigned int chosenSlot40 = FUN_00944460(0, actorCountSlot3);
+            unsigned int chosenSlot40 = GetRandomNumberInRange(0, actorCountSlot3);
             Actor* actor = GetIntAt(chosenSlot40);
             Group* otherSlot37 = reinterpret_cast<Group*>(actor->GetCombatTarget());
             if (actor != DAT_011dea3c && otherSlot37)
