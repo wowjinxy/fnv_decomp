@@ -38,9 +38,7 @@ public:
     void ResetFormData();
     bool Load(TESFile*);
     void SetSpellItem(SpellItem*);
-    unsigned int HasTexture();
-    const char* GetTexturePath() const;
-    void SetTexture(NiSourceTexture* apTexture);
+    void SetTexture(NiTexture* texture);
     int __thiscall _FNV_GetFormType();
     WaterShaderSettings* GetShaderSettings();
     WaterShaderSettings* Sky_GetStarsColor();
@@ -53,7 +51,6 @@ public:
     void SetMaterialName(const char*);
     unsigned int GetNoiseTextureNameLength();
     const char* GetNoiseTextureName() const;
-    void SetNP(void*);
     void GetNoiseTexture(NiPointer<NiTexture>&);
     float GetOpacity_00580100();
     BGSPlaceableWater* GetPlaceableAutoWater();

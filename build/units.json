@@ -136845,7 +136845,8 @@
     "?Interface3DSceneGraph_Destroy@@YAXXZ": "0x004dc590",
     "?InterfaceSceneGraph_Destroy@@YAXXZ": "0x004dc560",
     "?spMenuRoot@Main@@2V?$NiPointer@VSceneGraph@@@@A": "0x011dee84",
-    "??C?$NiPointer@VNiNode@@@@QBEPAVNiNode@@XZ": "0x00559450"
+    "??C?$NiPointer@VNiNode@@@@QBEPAVNiNode@@XZ": "0x00559450",
+    "?PreloadPlaceableWaterNoiseTextures@TES@@QAEXXZ": "0x0045a600"
    },
    "literal_symbols": [
     "??_C@_06NDELCHGE@3DMenu?$AA@"
@@ -217054,7 +217055,7 @@
     },
     {
      "address": "0x004568c0",
-     "symbol": "?CreateTextureImage@TESTextureImageAccess@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z",
+     "symbol": "??$CreateTextureImage@V?$NiPointer@VNiSourceTexture@@@@@TES@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z",
      "size": 347
     },
     {
@@ -217239,7 +217240,7 @@
     },
     {
      "address": "0x0045a600",
-     "symbol": "?LoadWaterTextures@WaterTextureLoader@@QAEXXZ",
+     "symbol": "?PreloadPlaceableWaterNoiseTextures@TES@@QAEXXZ",
      "size": 291
     },
     {
@@ -217502,7 +217503,6 @@
     "?IsLoading@TESDataHandler45A@@QAE_NXZ": "0x004516b0",
     "?IsRefUsable@TES@@QAE_NPAUTESObjectREFR@@@Z": "0x00451e40",
     "?LoadStartMenuModels@FUN_0045a520_shell@fnv_0045a520@@QAEXXZ": "0x0045a520",
-    "?LoadWaterTextures@WaterTextureLoader@@QAEXXZ": "0x0045a600",
     "?MoveCellToFront@FUN_00454e70_shell@@QAEXPAUTESObjectCELL@@@Z": "0x00454e70",
     "?MoveToCell@FUN_00459d20_shell@fnv_00459d20@@QAEXPAUTESObjectCELL@@II@Z": "0x00459d20",
     "?Pause@World@s450dd0@@QAEX_NH@Z": "0x00450dd0",
@@ -217536,7 +217536,6 @@
     "??0BatchPoint@@QAE@MMM@Z": "0x00416870",
     "??0BatchPoint@@QAE@XZ": "0x006815c0",
     "??0BatchString@@QAE@XZ": "0x004037b0",
-    "??0FixedStr@@QAE@PBD@Z": "0x00438170",
     "??0GO@@QAE@H@Z": "0x00633c90",
     "??0ModelCloneNode@@QAE@XZ": "0x0045ab30",
     "??0ModelPtr@@QAE@XZ": "0x006694e0",
@@ -217560,7 +217559,6 @@
     "??1AutoMemContext@@QAE@XZ": "0x00404ee0",
     "??1AutoMemHelper@@QAE@XZ": "0x00404ee0",
     "??1BatchString@@QAE@XZ": "0x004037d0",
-    "??1FixedStr@@QAE@XZ": "0x004381b0",
     "??1ModelPtr@@QAE@XZ": "0x0045cec0",
     "??1Profile@GridRefresh@@QAE@XZ": "0x00404ee0",
     "??1ReloadContext@@QAE@XZ": "0x00404ee0",
@@ -217635,10 +217633,8 @@
     "?ContainsCell@ReloadManager@@QAE_NPAUReloadScene@@@Z": "0x00454bd0",
     "?ContainsCell@ReloadManager@fnv_00454450@@QAE_NPAUReloadScene@2@@Z": "0x00454bd0",
     "?Count@BatchProcess@@QAEIXZ": "0x0096bc50",
-    "?Create@SourceTextureStub@@SAPAVNiSourceTexture@@ABUFixedStr@@AAUNiTextureFormatPrefs@@_N2@Z": "0x00a5fd70",
     "?CreateCSDFadeNode@@YAXXZ": "0x004de580",
     "?BSSplatterExtraData_InitSDM@@YAXXZ": "0x004e0050",
-    "?CreateTextureImage@WorldTextureUpdate@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z": "0x004568c0",
     "?DAT_01000000@@3HA": "0x01000000",
     "?DAT_01012c78@@3QBDB": "0x01012c78",
     "?DAT_01012cb0@@3QBDB": "0x01012cb0",
@@ -218068,7 +218064,6 @@
     "?FUN_00705e80@@YA_NXZ": "0x00705e80",
     "?FUN_00705e80@GridRefresh@@YA_NXZ": "0x00705e80",
     "?Interface_SetRootMapSpace@@YAXPAUWorldTextureSource@@@Z": "0x00709d20",
-    "?DetailedActorPathHandler_GetCurrentNodeIndex@@YIIPAD@Z": "0x0070ec90",
     "?DetailedActorPathHandler_GetCurrentNodeIndex@TileReloadContext@@QAEPAUReloadZone@@XZ": "0x0070ec90",
     "?DetailedActorPathHandler_GetCurrentNodeIndex@TileReloadContext@fnv_00454450@@QAEPAUReloadZone@2@XZ": "0x0070ec90",
     "?DetailedActorPathHandler_GetCurrentNodeIndex@fnv_0045bc80@@YIIPAD@Z": "0x0070ec90",
@@ -218162,7 +218157,6 @@
     "?bhkWorld_StopBatchingAdds@Scheduler@s450dd0@@QAEXH@Z": "0x00c6b540",
     "?bhkWindListener_SetWind@@YAXMM@Z": "0x00c74550",
     "?MoviePlayer_GetPlayingSequence@ReloadRuntime@@QAE_NXZ": "0x00ec17c0",
-    "?FindFileLocation@@YAHPBDPADII@Z": "0x00456a20",
     "?FinishMove@BatchPlayer@@QAEXXZ": "0x0093bea0",
     "?Float@Setting@@QAEPAMXZ": "0x00403e20",
     "?Get@GridCellArray@@QAEPAVGridCell@@II@Z": "0x004ba490",
@@ -218210,7 +218204,6 @@
     "?GetInteriorCell@TES@@QAEPAVTESObjectCELL@@XZ": "0x005f36f0",
     "?GetInteriorCellCount@TESDataHandler@@QAEIXZ": "0x00461960",
     "?GetInventoryEntryData@InventoryChanges@@QAEPAVInventoryStackRecord@@H_N@Z": "0x004c8c10",
-    "?GetItem@WaterFormNode@@QAEPAPAUTESWaterForm@@XZ": "0x006815c0",
     "?GetLandHeightAt@ReloadManager@fnv_00454450@@QAEXPAUReloadPoint@2@AAM@Z": "0x004572e0",
     "?GetLandHeightAt@TES4512@@QAE_NABVNiPoint3@@AAM@Z": "0x004572e0",
     "?GetLandHeightAtPosition@TESObjectLAND@@QAE_NABVNiPoint3@@AAM@Z": "0x0053f180",
@@ -218224,7 +218217,6 @@
     "?GetMinX@BatchWorld@@QAEMXZ": "0x004565f0",
     "?GetMinY@BatchWorld@@QAEMXZ": "0x00812870",
     "?GetNext@ModelCloneNode@@QAEPAU1@XZ": "0x0044ddc0",
-    "?GetNext@WaterFormNode@@QAEPAU1@XZ": "0x00726070",
     "?GetOcclusionManager@C6760World@@QAEPAVC6760ManagerBase@@XZ": "0x007af430",
     "?GetOrAddInventoryChanges@InventoryChanges@@SAPAU1@PAVActor@@@Z": "0x004bf220",
     "?GetOrCreateWidget@AttachCell@@QAEXXZ": "0x00545cf0",
@@ -218250,7 +218242,6 @@
     "?GetSky@WorldTextureUpdate@@QAEPAUCanopySky@@XZ": "0x0070ec90",
     "?GetTESWaterFormList@TESDataHandler@@QAEPAV?$BSSimpleList@PAVTESWaterForm@@@@XZ": "0x0045a730",
     "?GetTESWorldSpaceList@TESDataHandler@@QAEPAV?$BSSimpleList@PAVTESWorldSpace@@@@XZ": "0x00460140",
-    "?GetTexturePath@TESWaterForm@@QBEPBDXZ": "0x005800a0",
     "?GetUInt@BufferSizeSetting@@QAEIXZ": "0x004503f0",
     "?GetUnka4@TestWorld@@QAEMXZ": "0x00812870",
     "?GetWorld@C6760Cell@@QAEPAVC6760World@@XZ": "0x004543c0",
@@ -218259,7 +218250,6 @@
     "?HandleRef@ActorSpellView@@QAE_NPAUItemEntry@@@Z": "0x008c1cd0",
     "?IsFlagSet@FormFlagQuery@@QAE_NH@Z": "0x00452460",
     "?HasSpell@MagicTarget@@QAE_NPAVMagicItem@@_N@Z": "0x00822b90",
-    "?HasTexture@TESWaterForm@@QAEIXZ": "0x00580080",
     "?HasWater@TESObjectCELL@@QBE_NXZ": "0x004518e0",
     "?InitFromArg@Obj@fnv_0045bc80@@QAEXH@Z": "0x00c47980",
     "?InitFromMatrix@ReloadManager@fnv_00454450@@QAEXXZ": "0x0045c840",
@@ -218274,7 +218264,6 @@
     "?IsCellInterior@BatchTES@@QAEPAUBatchCell@@XZ": "0x005f36f0",
     "?IsCellInterior@TES@@QAEPAVTESObjectCELL@@XZ": "0x005f36f0",
     "?IsDeleted@RefH@@QBE_NXZ": "0x00440d80",
-    "?IsEmpty@WaterFormNode@@QAE_NXZ": "0x008256d0",
     "?IsFlag4C20Set@WorldTextureSource@@QAE_NXZ": "0x005862e0",
     "?IsFlagged@ReferenceSceneStateAccess@@QAE_NXZ": "0x00564e60",
     "?IsInterior@TESObjectCELL@@QAE_NXZ": "0x00425fd0",
@@ -218291,7 +218280,6 @@
     "?LockSpinLock@fnv_00452490@@YAXXZ": "0x00452510",
     "?LookupSaveForm@@YAPAUSaveForm@@I@Z": "0x004839c0",
     "?Matches@ListNodeB@@QAE_NPAX@Z": "0x00822510",
-    "?ModelWarning@@YAXPBDZZ": "0x005b5e40",
     "?Move@BatchPlayer@@QAEXPAUBatchDestination@@@Z": "0x0093be30",
     "?MoveToCell@CellTest@@QAEXPAUEmptyStructPlaceholder@@IH@Z": "0x00459d20",
     "?Next@BatchMemory@@QAEPAU1@XZ": "0x0055b980",
@@ -218362,17 +218350,14 @@
     "?SetProcessEnabled@ReloadRoot@fnv_00454450@@QAEX_N@Z": "0x00c6a640",
     "?SetShortAtOffsetBC@AddonParticleNode@@QAEXG@Z": "0x0045a140",
     "?SetSound@AddonParticleNode@@QAEXI@Z": "0x004030d0",
-    "?SetTexture@TESWaterForm@@QAEXPAVNiSourceTexture@@@Z": "0x005800c0",
     "?SetTransforms@FUN_004571c0_obj@@QAEXPBVNiPoint3@@0H@Z": "0x00e98e20",
     "?TESWaterListener_SetWaterHeight@FUN_0062e710_shell@fnv_0062f460@@QAEXMHH@Z": "0x0062e710",
     "?SetWorld@BatchTES@@QAEXPAUBatchWorld@@@Z": "0x00458200",
     "?Size@BatchMemory@@QAEIXZ": "0x0059bb30",
-    "?StreamGetTexture@@YA_NPBDPAV?$NiPointer@VNiSourceTexture@@@@@Z": "0x00a61b90",
     "?String@ModelSetting@@QAEPADXZ": "0x00403df0",
     "?String@SettingT_GameSettingCollection_@@QAEPBDXZ": "0x00403df0",
     "?Terrain@BatchCell@@QAEPAUBatchTerrain@@PAUBatchPoint@@PAM@Z": "0x00546fb0",
     "?Test@xChk@@QAE_NXZ": "0x0053f570",
-    "?TextureLoaded@@YAXPAVNiSourceTexture@@H@Z": "0x00a61c50",
     "?Unlock@Q455490Lock@fnv_00455490@@QAEXXZ": "0x0040fba0",
     "?Update@BatchCalendar@@QAEXM@Z": "0x00867a40",
     "?Update@BatchSave@@QAEXH@Z": "0x00861f20",
@@ -218449,7 +218434,6 @@
     "?g_dataHandler@@3PAVTESDataHandler@@A": "0x011c3f2c",
     "?g_dataHandler@fnv_00453940@@3PAVTESDataHandler@@A": "0x011c3f2c",
     "?g_dataHandler@fnv_00456cb0@@3PAXA": "0x011c3f2c",
-    "?g_kTexturePrefs@@3UNiTextureFormatPrefs@@A": "0x011a9598",
     "?g_modelLoader@@3PAUModelLoader@@A": "0x011c3b3c",
     "?g_modelLoader@fnv_0045a520@@3PAUModelLoader@1@A": "0x011c3b3c",
     "?g_pWS458200TES@@3PAUWorldTextureUpdate@@A": "0x011dea10",
@@ -218510,14 +218494,12 @@
     "__ehhandler$??1FUN_0045ae50@@QAE@XZ": "0x00eed618",
     "__ehhandler$?AddCloneEntry@ModelCloneOwner@@QAEXPAVNiObject@@@Z": "0x00f00b76",
     "__ehhandler$?AttachScene@ReloadManager@@QAEXPAUReloadScene@@PAUReloadPoint@@@Z": "0x00eed3a0",
-    "__ehhandler$?CreateTextureImage@TESTextureImageAccess@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z": "0x00eed470",
     "__ehhandler$?TES_LeaveInterior@ReloadManager@fnv_00454450@@QAEXPAUReloadPoint@2@@Z": "0x00eed3d0",
     "__ehhandler$?TES_TestAllCells@BatchTES@@QAEXH@Z": "0x00eed409",
     "__ehhandler$?TES_SetWorldSpace@WorldSpaceAssignment@@QAEXPAUWorldTextureSource@@@Z": "0x00eed4d0",
     "__ehhandler$?TES_PreloadAddonNodes@AddonOwner@@QAEXXZ": "0x00eed563",
     "__ehhandler$?TES_PreloadDefaultModels@TextureLoader@fnv_0045a370@@QAEXXZ": "0x00eed5b8",
     "__ehhandler$?TES_ResetAllMultiBoundNodes@ThisC@fnv_0045bc80@@QAEXEE@Z": "0x00eed6b8",
-    "__ehhandler$?LoadWaterTextures@WaterTextureLoader@@QAEXXZ": "0x00eed5f0",
     "__ehhandler$?PreloadModelSettings@PreloadOwner@@QAEXXZ": "0x00eec338",
     "__ehhandler$?QueueLoadForAll@Target45@fnv_0045a1e0@@QAEXXZ": "0x00eed593",
     "__ehhandler$?TES_GridArrayLoad@Grid@GridRefresh@@QAEXXZ": "0x00eed368",
@@ -218651,7 +218633,21 @@
     "?GetBoolValue@Setting@@QAE_NXZ": "0x00454af0",
     "?GetWaterNoiseTextureName@TESWorldSpace@@QAEPBDXZ": "0x00454b50",
     "?GetFullName@TESFullName@@QAEPADXZ": "0x00408da0",
-    "?GetTextureResourceName@TESTexture@@QAEPADXZ": "0x00408da0"
+    "?GetTextureResourceName@TESTexture@@QAEPADXZ": "0x00408da0",
+    "__ehhandler$??$CreateTextureImage@V?$NiPointer@VNiSourceTexture@@@@@TES@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z": "0x00eed470",
+    "__ehhandler$?PreloadPlaceableWaterNoiseTextures@TES@@QAEXXZ": "0x00eed5f0",
+    "?PreloadPlaceableWaterNoiseTextures@TES@@QAEXXZ": "0x0045a600",
+    "??$CreateTextureImage@V?$NiPointer@VNiSourceTexture@@@@@TES@@QAEXPBDAAV?$NiPointer@VNiSourceTexture@@@@_N2@Z": "0x004568c0",
+    "?SetTexture@TESWaterForm@@QAEXPAVNiTexture@@@Z": "0x005800c0",
+    "?GetNoiseTextureNameLength@TESWaterForm@@QAEIXZ": "0x00580080",
+    "?GetNoiseTextureName@TESWaterForm@@QBEPBDXZ": "0x005800a0",
+    "?Warning@@YAHPBDZZ": "0x005b5e40",
+    "?Exist@FileFinder@@SA?AW4FILE_LOCATION@1@PBDPADII@Z": "0x00456a20",
+    "?SetTexture@TextureFileEntrySetter@@SAXPAVNiTexture@@PBVBSFileEntry@@@Z": "0x00a61c50",
+    "?Create@NiSourceTexture@@SAPAV1@ABVNiFixedString@@AAUTextureFormatPreferences@NiTexture@@_N2@Z": "0x00a5fd70",
+    "?DAT_011a9598@@3UTextureFormatPreferences@NiTexture@@A": "0x011a9598",
+    "??0NiFixedString@@QAE@PBD@Z": "0x00438170",
+    "??1NiFixedString@@QAE@XZ": "0x004381b0"
    },
    "eh_tails": [
     {
@@ -274080,7 +274076,9 @@
     "_sprintf_s": "0x00406d00",
     "_strlen": "0x00ec6130",
     "?GetTextureResourceName@TESTexture@@QAEPADXZ": "0x00408da0",
-    "?SetTexture@TESTexture@@QAEXPBD@Z": "0x00489100"
+    "?SetTexture@TESTexture@@QAEXPBD@Z": "0x00489100",
+    "?GetTextureNameLength@TESTexture@@QAEIXZ": "0x0048cee0",
+    "?Length@?$BSStringT@D@@QBEIXZ": "0x004048e0"
    },
    "eh_tails": [
     {
@@ -277728,7 +277726,7 @@
     },
     {
      "address": "0x005800c0",
-     "symbol": "?SetNP@TESWaterForm@@QAEXPAX@Z",
+     "symbol": "?SetTexture@TESWaterForm@@QAEXPAVNiTexture@@@Z",
      "size": 31
     },
     {
@@ -277807,7 +277805,6 @@
     "??1TESTexture@@QAE@XZ": "0x0048e2e0",
     "??2@YAPAXI@Z": "0x00401000",
     "??4?$NiPointer@VNiTexture@@@@QAEAAV0@ABV0@@Z": "0x006e5cc0",
-    "??4NP@@QAEAAV0@PAX@Z": "0x0066b0d0",
     "??B?$BSStringT@D@@QBEPBDXZ": "0x00559450",
     "??BFormChangeMask@@QBE_NXZ": "0x004280f0",
     "??_7TESWaterForm@@6BTESAttackDamageForm@@@": "0x010313dc",
@@ -277933,7 +277930,11 @@
     "__real@40000000": "0x010162c0",
     "__real@41200000": "0x01017b78",
     "__real@42c80000": "0x01016410",
-    "_memcpy": "0x00401460"
+    "_memcpy": "0x00401460",
+    "?SetTexture@TESWaterForm@@QAEXPAVNiTexture@@@Z": "0x005800c0",
+    "?GetNoiseTextureNameLength@TESWaterForm@@QAEIXZ": "0x00580080",
+    "?GetNoiseTextureName@TESWaterForm@@QBEPBDXZ": "0x005800a0",
+    "??4?$NiPointer@VNiTexture@@@@QAEAAV0@PAVNiTexture@@@Z": "0x0066b0d0"
    },
    "eh_tails": [
     {

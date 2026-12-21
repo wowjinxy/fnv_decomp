@@ -395,4 +395,7 @@ public:
     void Actor_SetShouldCheckMagicNode(unsigned char);
 };
 
+template <>
+void TES::CreateTextureImage<NiPointer<NiSourceTexture>>(const char*, NiPointer<NiSourceTexture>&, bool, bool);
+
 #undef TES_ADD_DEAD_COUNT

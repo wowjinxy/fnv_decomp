@@ -100,6 +100,8 @@ public:
 #include "../../include/TES.h"
 #include "../../include/NiTexture.h"
 #include "../../include/BSTexturePalette.h"
+#include "../../include/BSShaderTextureDefaults.h"
+#include "../bssystem/filefinder_filefinder_decls.h"
 #include "../../include/TESDataHandler.h"
 #include "../../include/TESEnchantableForm.h"
 #include "../../include/TESForm.h"
@@ -116,6 +118,8 @@ public:
 #include "../../include/ProcessLists.h"
 #include "../../include/TreeRecordData.h"
 #include "../../include/TESWaterForm.h"
+#include "../../include/NiSourceTexture.h"
+#include "../../include/FnvWarning.h"
 #include "../../include/TESWorldSpace.h"
 #include "../../include/BGSTerrainManager.h"
 #include "../../include/BSTempNode.h"
@@ -2217,9 +2221,7 @@ extern bool DAT_011c3c0c;
 extern const unsigned char DAT_01017830[5][5];
 
 // @fnv 0x0045c780
-// pdb: TES::PreloadPlaceableWaterNoiseTextures | TES.obj | retail, object-file run extension, low
-// pdb note: debug build links it to TES::HideUnneededLandPasses
-// pdb locals: tempMemContext, pwaterlist, pwater, spSourceTexture
+// PC: terrain blend-pass visibility, not the water preload at 0045A600.
 void FUN_0045c780_shell::InitSoundGrid()
 {
     if (*g_011c63cc.Int() == 5)
@@ -3124,51 +3126,26 @@ void ReferenceSoundReset::TES_QueueReferencesForAttachedCells()
 }
 
 
-unsigned int __fastcall DetailedActorPathHandler_GetCurrentNodeIndex(char* apName);
-
-
-struct NiSourceTexture;
-
-struct WaterFormNode
-{
-    bool IsEmpty();
-    TESWaterForm** GetItem();
-    WaterFormNode* GetNext();
-};
-
-
-// TES.h lacks the typed texture overload; add its declaration without duplicating TES storage.
-struct TESTextureImageAccess : TES
-{
-    void CreateTextureImage(const char* apfilename, NiPointer<NiSourceTexture>& aspSourceTexture, bool abNoFileOK, bool abB);
-};
-
-struct WaterTextureLoader
-{
-    void LoadWaterTextures();
-};
-
-// Iterates the water form list and, unless g_011c7b98.Bool() is set, creates and assigns a texture image for each form that has a texture.
+// With per-worldspace noise disabled, each named water texture is loaded independently.
 // @fnv 0x0045a600
 // pdb: TES::PreloadPlaceableWaterNoiseTextures | TES.obj | debug, object-file run extension, low
 // pdb locals: tempMemContext, pwaterlist, pwater, spSourceTexture
-void WaterTextureLoader::LoadWaterTextures()
+void TES::PreloadPlaceableWaterNoiseTextures()
 {
     AutoMemContext kMemContext(29, true, "D:\\_Fallout3\\Platforms\\Common\\Code\\Fallout Shared\\TES.cpp", 7207);
-    DetailedActorPathHandler_GetCurrentNodeIndex((char*)this);
+    (void)pWaterSystem; // 0070EC90 reads this field; the caller discards the result.
     if (*g_011c7b98.Bool())
         return;
-    WaterFormNode* pNode = (WaterFormNode*)g_dataHandler->GetTESWaterFormList();
-    while (pNode && !pNode->IsEmpty())
+    for (auto* node = g_dataHandler->GetTESWaterFormList(); node && (node->m_item || node->m_pkNext); node = node->m_pkNext)
     {
-        TESWaterForm* m_pWaterForm = *pNode->GetItem();
-        if (m_pWaterForm->HasTexture())
+        TESWaterForm* water = node->m_item;
+        if (water->GetNoiseTextureNameLength())
         {
-            NiPointer<NiSourceTexture> spTexture(0);
-            ((TESTextureImageAccess*)g_TES)->CreateTextureImage(m_pWaterForm->GetTexturePath(), spTexture, true, false);
-            m_pWaterForm->SetTexture(spTexture);
+            NiPointer<NiSourceTexture> spTexture(nullptr);
+            g_TES->CreateTextureImage(water->GetNoiseTextureName(), spTexture, true, false);
+            // A failed load clears the old texture; an unnamed form is untouched.
+            water->SetTexture(spTexture);
         }
-        pNode = pNode->GetNext();
     }
 }
 
@@ -6169,45 +6146,21 @@ void QuestCellUpdate::TES_RunScripts()
 }
 }  // namespace fnv_00455490
 
-struct NiSourceTexture;
-struct NiTextureFormatPrefs
-{
-    int ePixelLayout;
-    int eAlphaFmt;
-    int eMipMapped;
-};
-extern NiTextureFormatPrefs g_kTexturePrefs;
-
-struct FixedStr
-{
-    const char* m_kHandle;
-    FixedStr(const char* apString);
-    ~FixedStr();
-};
-
-// FileFinder::Exist is 0x00456a20 (also bound by bipedanim.cpp); no shared FileFinder.h exists yet.
-int __cdecl FindFileLocation(const char* apName, char* apFilePath, unsigned int aiFlags, unsigned int aiArchiveType);
-
-struct SourceTextureStub
-{
-    static NiSourceTexture* Create(const FixedStr& arName, NiTextureFormatPrefs& arPrefs, bool abA, bool abB);
-};
-
-bool StreamGetTexture(const char* apPath, NiPointer<NiSourceTexture>* apTexture);
-void TextureLoaded(NiSourceTexture* apTex, int apEntry);
-void ModelWarning(const char* apFormat, ...);
-
 // @fnv 0x004568c0
 // pdb: TES::CreateTextureImage | TES.obj | retail, string-set bridge, high
 // pdb params: apfilename, aspSourceTexture, abNoFileOK, abArchiveOnly
 // pdb locals: iflags, pimage
-void TESTextureImageAccess::CreateTextureImage(const char* apfilename, NiPointer<NiSourceTexture>& aspSourceTexture, bool abNoFileOK,
-                                bool abArchiveOnly)
+template <>
+void TES::CreateTextureImage<NiPointer<NiSourceTexture>>(const char* apfilename, NiPointer<NiSourceTexture>& aspSourceTexture,
+                                                        bool abNoFileOK, bool abArchiveOnly)
 {
     unsigned int uiFlags = 0;
     unsigned int uiMask = 0xffff;
-    aspSourceTexture = 0;
-    StreamGetTexture(apfilename, &aspSourceTexture);
+    aspSourceTexture = nullptr;
+    NiTexture* cached = nullptr;
+    FindTextureByPath(apfilename, &cached);
+    // The palette already retained this reference. Adopt it without a second increment.
+    aspSourceTexture.m_pObject = static_cast<NiSourceTexture*>(cached);
     if (aspSourceTexture)
         return;
     NiPointer<NiSourceTexture> spTexture(0);
@@ -6216,13 +6169,13 @@ void TESTextureImageAccess::CreateTextureImage(const char* apfilename, NiPointer
         uiFlags = 6;
         uiMask = 2;
     }
-    if (!FindFileLocation(apfilename, 0, uiFlags, uiMask) && abNoFileOK)
+    if (FileFinder::Exist(apfilename, nullptr, uiFlags, uiMask) == FileFinder::NOTFOUND && abNoFileOK)
         return;
-    aspSourceTexture = SourceTextureStub::Create(FixedStr(apfilename), g_kTexturePrefs, true, false);
+    aspSourceTexture = NiSourceTexture::Create(NiFixedString(apfilename), DAT_011a9598, true, false);
     if (aspSourceTexture)
-        TextureLoaded(aspSourceTexture, 0);
+        TextureFileEntrySetter::SetTexture(aspSourceTexture.m_pObject, nullptr);
     else if (!abNoFileOK)
-        ModelWarning("MODELS: TES::CreateTextureImage unable to create image for \"%s\".\r\n", apfilename);
+        Warning("MODELS: TES::CreateTextureImage unable to create image for \"%s\".\r\n", apfilename);
 }
 
 struct FUN_00450f90_obj
@@ -6424,7 +6377,6 @@ struct CanopySky : Sky
 struct WorldTextureUpdate : TES
 {
     CanopySky* GetSky();
-    void CreateTextureImage(const char* apfilename, NiPointer<NiSourceTexture>& aspSourceTexture, bool abNoFileOK, bool abB);
 };
 extern WorldTextureUpdate* g_pWS458200TES;
 void __cdecl FUN_0058eeb0(WS458200_Quest*);

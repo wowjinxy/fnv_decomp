@@ -20,6 +20,12 @@ char* __cdecl strrchr_0040ab30(char* string, int character);
 #include <stdio.h>
 #include <string.h>
 
+// PC 0048CEE0: BSStringT::Length also handles the long-string sentinel.
+unsigned int TESTexture::GetTextureNameLength()
+{
+    return FullNameComponent.Length();
+}
+
 // @fnv 0x00408da0
 char* TESTexture::GetTextureResourceName()
 {

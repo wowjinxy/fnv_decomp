@@ -21,7 +21,7 @@
 #include "teswaterform_decls.h"
 #include "../../include/WaterShaderSettings.h"
 #include "../../include/BGSSaveFormBuffer.h"
-#include "../../include/NP.h"
+#include <stddef.h>
 #include "../../include/EffectItem.h"
 #include "../../include/TESTexture.h"
 #include "../../include/TESFullName.h"
@@ -301,10 +301,13 @@ char const* TESWaterForm::GetNoiseTextureName() const
     return const_cast<TESTexture&>(NoiseTexture).GetTextureResourceName();
 }
 
+static_assert(sizeof(void*) != 4 || offsetof(TESWaterForm, NoiseTexture) == 0x64, "Water noise filename component");
+static_assert(sizeof(void*) != 4 || offsetof(TESWaterForm, spNoiseTexture) == 0x17C, "Water noise texture owner");
+
 // @fnv 0x005800c0
-void TESWaterForm::SetNP(void* apValue)
+void TESWaterForm::SetTexture(NiTexture* texture)
 {
-    *reinterpret_cast<NP*>(&spNoiseTexture) = apValue;
+    spNoiseTexture = texture;
 }
 
 // @fnv 0x005806e0
@@ -588,7 +591,7 @@ BGSPlaceableWater* TESWaterForm::GetPlaceableLODWater()
 // pdb: TESWaterForm::~TESWaterForm | TESWaterForm.obj | retail, upstream name already matches, high
 TESWaterForm::~TESWaterForm()
 {
-    reinterpret_cast<NP*>(&spNoiseTexture)->operator=((void*)0);
+    spNoiseTexture = static_cast<NiTexture*>(nullptr);
 }
 
 // @fnv 0x0057eba0
