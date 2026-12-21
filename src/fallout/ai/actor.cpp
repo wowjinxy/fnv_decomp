@@ -1,4 +1,5 @@
 #include "../../../include/FnvFloatConstants.h"
+#include "../../../include/BSSceneLookup.h"
 #include "../../../include/NiPoint3Unitize.h"
 #include "../../../include/bhkWorldActivate.h"
 #include "../../../include/SettingT.h"
@@ -105582,7 +105583,6 @@ struct Actor419
     ::NiAVObject* Actor_GetProjectileNode();
 };
 extern "C" Actor419* g_thePlayer;
-::NiAVObject* BSUtilities_GetObjectByName(::NiAVObject* root, const char* name);
 // Returns the cached projectile node from process, or finds it under the root node, caches it via SetProjectileNode and returns it.
 // @fnv 0x008be0a0
 // src: COMMUNITY 0x008be0a0
@@ -105604,7 +105604,7 @@ extern "C" Actor419* g_thePlayer;
         if (!root5)
             return 0;
         weaponA = Actor_GetCurrentWeapon();
-        cached = weaponA ? weaponA->TESObjectWEAP_GetFireNode(root5) : BSUtilities_GetObjectByName(root5, "ProjectileNode");
+        cached = weaponA ? weaponA->TESObjectWEAP_GetFireNode(root5) : ::BSUtilities_GetObjectByName(root5, "ProjectileNode");
         process->SetProjectileNode(cached);
         return cached;
     }
@@ -113381,7 +113381,6 @@ struct PC_00891190 : public FUN_008a1710_shell
 void __cdecl BGSDestructibleObjectForm_UpdateDamageStageNodes(void*, int);
 int* __cdecl FixedStrings_QWeapon();
 ::NiAVObject* __cdecl BSUtilities_GetObjectByName_004ade00(NiNode*, int*);
-::NiAVObject* __cdecl BSUtilities_GetObjectByName(NiNode*, const char*);
 
 // @fnv 0x00891190
 // src: XBOX_PDB 0x00891190
@@ -136852,7 +136851,6 @@ class BipedLoadingView
   public:
     bool FUN_0047c850();
 };
-::NiAVObject* __cdecl BSUtilities_GetObjectByName(::NiAVObject*, ::NiFixedString*);
 struct BipedBone
 {
     unsigned int flags;
@@ -136904,7 +136902,7 @@ void BipedWeaponRemoval::BipedAnim_RemoveBipedWeapon()
             !((BipedLoadingView*)::g_TESSaveLoadGame)->FUN_0047c850() &&
             this != ((BipedPlayerCalls*)::pPlayer)->GetBiped(true))
             ((BipedActorCalls*)actor)->Actor_ReloadTargets(false);
-        BipedSceneObject* process = (BipedSceneObject*)BSUtilities_GetObjectByName((::NiAVObject*)root, (::NiFixedString*)"Backpack");
+        BipedSceneObject* process = (BipedSceneObject*)::BSUtilities_GetObjectByName((::NiAVObject*)root, "Backpack");
         if (process)
         {
             process->NiAVObject_GetParent()->RemoveObject(reinterpret_cast< ::NiAVObject*>(process));

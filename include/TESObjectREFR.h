@@ -161,6 +161,7 @@ public:
     BGSEncounterZone* FindEncounterZone();
     ExtraRadioData* GetExtraRadioData();
     NiAVObject* Get3DSimple();
+    NiAVObject* GetActorBone(NiNode* root, const char* name); // 00490310, raw text
     void TESObjectREFR_SetTargeted(int flag);
     int GetFormEditorIDLength();
     const char* GetFullName();

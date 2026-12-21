@@ -9,6 +9,9 @@
 #include "fnv_menu_visibility.h"
 #include "fnv_cell_scene.h"
 #include "fnv_scene_names.h"
+#ifdef FNV_TEST_SCENE_CSTRING
+#include "BSSceneLookup.h"
+#endif
 #include "fnv_cell_physics.h"
 #include "NiTListItem.h"
 #include "NiTPointerListBase.h"
@@ -559,6 +562,15 @@ void CheckTiles()
     child->AddObjectAt(0, leaf);
     const NiFixedString name("Bip01 Spine");
     FnvSetSceneName(leaf.m_pObject, name);
+#ifdef FNV_TEST_SCENE_CSTRING
+    const auto leafRefs = leaf->NiRefObject::GetRefCount();
+    CHECK(!BSUtilities_GetObjectByName_00c4b310(root, "Bip01 Spine", false));
+    CHECK(!BSUtilities_GetObjectByName_00c4b310(root, nullptr, true));
+    CHECK(!BSUtilities_GetObjectByName_00c4b310(root, "Absent", true));
+    CHECK(BSUtilities_GetObjectByName_00c4b310(root, "Bip01 Spine", true) == leaf.m_pObject);
+    CHECK(BSUtilities_GetObjectByName_00c4b310(leaf, "Bip01 Spine", true) == leaf.m_pObject);
+    CHECK(leaf->NiRefObject::GetRefCount() == leafRefs);
+#endif
     CHECK(FnvFindSceneObject<NiNode>(root.m_pObject, &name) == leaf.m_pObject);
     CHECK(!FnvFindSceneObject<NiNode>(root.m_pObject, nullptr));
     CHECK(!FnvFindSequence(nullptr, name));

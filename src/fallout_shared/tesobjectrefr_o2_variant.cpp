@@ -1,4 +1,5 @@
 #include "../../include/NiTArray.h"
+#include "../../include/NiGlobalStringTable.h"
 
 // src/fallout_shared/tesobjectrefr_o2_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/fallout_shared/tesobjectrefr.cpp functions whose prologue its flags cannot
 // produce (frameless code in an /Od unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
@@ -5959,7 +5960,6 @@ struct S_00ca09e0_Target
 };
 S_00ca09e0_Shape* __cdecl BSTestObjects_CreateSphere(float afRadius, int aiSlices, int aiStacks, int apColor);
 char* __cdecl FUN_00a5b690(const char* s);
-extern char* _EmptyFS;
 struct S_00ca09e0_Str
 {
     char* p;
@@ -5969,7 +5969,8 @@ struct S_00ca09e0_Str
     }
     ~S_00ca09e0_Str()
     {
-        if (p != _EmptyFS)
+        // 00CA0A68 registers 00FDE1D0 to release this interned name.
+        if (p != NiGlobalStringTable::ms_pcEmptyString)
             InterlockedDecrement((long*)(p - 8));
     }
 };

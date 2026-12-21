@@ -1,4 +1,5 @@
 #include "../../../include/NiQuaternion.h"
+#include "../../../include/BSSceneLookup.h"
 #include "../../../include/TESImageSpace.h"
 #include "../../../include/TESObjectCELL.h"
 
@@ -1416,7 +1417,6 @@ struct SettingString
     const char* GetString();
 };
 extern SettingString DAT_011cc83c;
-NiAVObject* __cdecl BSUtilities_GetObjectByName(NiAVObject* a, NiFixedString* b);
 struct GetterObj
 {
     float FUN_00450410();
@@ -1753,7 +1753,7 @@ void HostShell::Actor_HitMeAlt(ParamObj* apAttacker, float afDamage, float afBlo
     void* scene = ((ImpactNode*)this)->GetScene();
     if (((ImpactNode*)this)->IsGhost())
         return;
-    void* manager = BSUtilities_GetObjectByName((NiAVObject*)scene, (NiFixedString*)DAT_011cc83c.GetString());
+    void* manager = BSUtilities_GetObjectByName((NiAVObject*)scene, DAT_011cc83c.GetString());
     ImpactPoint origin;
     ImpactPoint target;
     NodeObj* node = (NodeObj*)apAttacker->GetNode116();
@@ -1821,7 +1821,7 @@ void HostShell::Actor_HitMeAlt(ParamObj* apAttacker, float afDamage, float afBlo
                     }
                     if (!part)
                         part = (int)BSUtilities_GetObjectByName((NiAVObject*)scene,
-                                                 (NiFixedString*)((SettingString*)&DAT_011cc8cc)->GetString());
+                                                 ((SettingString*)&DAT_011cc8cc)->GetString());
                     if (part)
                     {
                         const char* name = ((HitPart*)part)->GetNameObject()->GetName();

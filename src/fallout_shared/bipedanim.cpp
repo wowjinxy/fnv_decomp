@@ -1,6 +1,7 @@
 // fallout_shared/bipedanim.cpp: BipedAnim, BipedAnimWeap, FaceLoader, BipedAnimHelper (75 functions)
 
 #include "bipedanim_decls.h"
+#include "../../include/BSSceneLookup.h"
 #include "../../include/PlayerGlobals.h"
 #include "../../include/GO.h"
 // local form of BSPackedTask: 0x0087b360 needs a direct char[20] member for the original /GS cookie (union form extent 46 vs 66).
@@ -1196,15 +1197,14 @@ int FUN_004f8a30_shell2::SettingCollectionMap_Setting_GetPtr(int apID)
 }
 
 
-NiAVObject* __cdecl BSUtilities_GetObjectByName_00c4b310(NiAVObject*, NiFixedString*, int);
 
 // @fnv 0x004aae30
 // src: COMMUNITY 0x004aae30
 // pdb: BSUtilities::GetObjectByName | BipedAnim.obj | debug, call graph, medium
 // pdb params: apScene, apName
-NiAVObject* __cdecl BSUtilities_GetObjectByName(NiAVObject* apObject, NiFixedString* a2)
+NiAVObject* __cdecl BSUtilities_GetObjectByName(NiAVObject* apObject, const char* apName)
 {
-    return BSUtilities_GetObjectByName_00c4b310(apObject, a2, 1);
+    return BSUtilities_GetObjectByName_00c4b310(apObject, apName, true);
 }
 
 extern NiFixedString* DAT_011c61e4;
@@ -2147,7 +2147,6 @@ void FUN_004ae250(NiAVObject*, NiAVObject*, NiAVObject*, int, int, int);
 bool NiObject_IsKindOf(const NiRTTI*, NiAVObject*);
 
 void FNV_Warning(const char*, ...);
-NiAVObject* BSUtilities_GetObjectByName(NiAVObject*, NiFixedString*);
 // @fnv 0x004aeed0
 // src: XBOX_PDB 0x004aeed0
 // pdb: BipedAnim::LoadAndAttachAddOn | BipedAnim.obj | retail, string-set bridge, high
@@ -2217,7 +2216,7 @@ NiAVObject* __cdecl BipedAnim_LoadAndAttachAddOn(TESForm* apObject, TESModel* mo
             {
                 if (aeAttachmentType != -1 && DAT_01188be8[aeAttachmentType] != -1)
                 {
-                    NiAVObject* found5 = BSUtilities_GetObjectByName(parent5, (NiFixedString*)DAT_01188b74[DAT_01188be8[aeAttachmentType]]);
+                    NiAVObject* found5 = BSUtilities_GetObjectByName(parent5, DAT_01188b74[DAT_01188be8[aeAttachmentType]]);
                     attach7 = found5;
                 }
                 if (attach7)

@@ -2,6 +2,7 @@
 // src/fallout_shared/bipedanim_o2_variant.cpp - flag-variant unit created 2026-10-17 by flag_variants.py for src/fallout_shared/bipedanim.cpp functions whose prologue its flags cannot
 // produce (frameless code in an /Od unit). Declarations copied from that unit's skeleton; move the functions to their real unit once identified.
 
+#include "../../include/BSSceneLookup.h"
 #include "../../include/NiFixedString.h"
 #include "../../include/NiAVObject.h"
 #include "../../include/NiExtraData.h"
@@ -56,8 +57,6 @@ void __cdecl BSShaderManager_SetEmittanceRecurse(NiGeometry* apObject, NiPoint3*
     }
 }
 
-NiAVObject* BSUtilities_GetObjectByName_00c4b310(NiAVObject* apScene, const char* apName, int bTestScenegraph);
-NiAVObject* BSUtilities_GetObjectByName_00c4b470(NiAVObject* apScene, NiFixedString* apName, int bTestScenegraph);
 struct AttachInfo
 {
     void* m_data;
@@ -94,13 +93,13 @@ static __forceinline NiAVObject* FindAttachParent(NiAVObject* obj, NiAVObject* r
 // pdb locals: pweaponBone, pbackpack, pweaponAttach, pbackpackAttach
 void __stdcall WeaponObject_UpdateConstraints(void* abEnable, AttachInfo aOwnerFilter, NiAVObject* apRoot3d, bool abDefaultKeyframed)
 {
-    NiAVObject* obj = BSUtilities_GetObjectByName_00c4b310(apRoot3d, "Weapon", 0);
+    NiAVObject* obj = BSUtilities_GetObjectByName_00c4b310(apRoot3d, "Weapon", false);
     NiAVObject* parent = FindAttachParent(obj, apRoot3d);
     if (obj && parent)
         WeaponObject_Constrain(abEnable, aOwnerFilter, obj, parent, abDefaultKeyframed);
 
     static NiFixedString kBackpack("Backpack");
-    obj = BSUtilities_GetObjectByName_00c4b470(apRoot3d, &kBackpack, 0);
+    obj = BSUtilities_GetObjectByName_00c4b470(apRoot3d, kBackpack, false);
     parent = FindAttachParent(obj, apRoot3d);
     if (obj && parent)
         WeaponObject_Constrain(abEnable, aOwnerFilter, obj, parent, abDefaultKeyframed);

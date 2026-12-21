@@ -140,6 +140,8 @@ def run(arch, directory, optimize='/O2'):
         menu_root_bodies(out)
         flags.extend(['/DFNV_TEST_COMBAT_TARGETS', '/DFNV_TEST_MENU_ROOTS', '/I' + str(out)])
         sources.append(str(ROOT / 'tools/x64/combat_target_smoke.cpp'))
+        flags.append('/DFNV_TEST_SCENE_CSTRING')
+        sources.append(str(ROOT / 'src/fallout_shared/bipedanim_ob1_variant.cpp'))
     # The lock lives in two game units; avoid importing unrelated perk and heap code.
     lock_source = out / 'combat_lock_bodies.cpp'
     base = 'src/staging/blk_00aa0000_od.cpp'

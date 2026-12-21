@@ -1,4 +1,5 @@
 #include "../../include/FnvFloatConstants.h"
+#include "../../include/BSSceneLookup.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/Setting.h"
 // 0x00408d60 returns the setting value at +4 (or a fallback byte for null this).
@@ -262,12 +263,6 @@ class AnimationNodeAccess : public NiNode
     void Update(const NiUpdateData&);
 };
 #include "../../include/NiMemObject.h"
-// TESObjectREFR non-virtual (0x00490310) the canonical header does not declare yet.
-class TESObjectREFR_AnimationExt : public TESObjectREFR
-{
-  public:
-    NiAVObject* TESObjectREFR_GetActorBone(NiNode*, const char*);
-};
 struct Root490;
 // No shared KFModel.h is available yet; all KFModel views use this declaration.
 // pdb: class KFModel, size 0x14 (here 0x1), 5 members
@@ -470,7 +465,7 @@ bool Animation::Init(AnimationList<const char*>* apFileList, NiNode* apRoot, TES
     for (int i = 0; i <= 7; ++i)
         if (DAT_01199bcc[i])
             pSoundPriorityBone[i] =
-                static_cast<TESObjectREFR_AnimationExt*>(apRef)->TESObjectREFR_GetActorBone(apRoot, DAT_01199bcc[i]);
+                apRef->GetActorBone(apRoot, DAT_01199bcc[i]);
     static_cast<AnimationNodeAccess*>((NiNode*)pAnimRoot)->NiAVObject_SetSelectiveUpdate(false);
     spManager = new NiControllerManager(pAnimRoot, true);
     bool bQueue = IsAnimationLoaded();
@@ -703,20 +698,13 @@ void TaskQueueInterface::NiAVObject_SetSelectiveUpdate(bool bUpdate)
     SetTaskFlagDWord(bUpdate, 2);
 }
 
-struct FUN_00490310_shell : public TESObjectREFR
-{
-    NiAVObject* TESObjectREFR_GetActorBone(NiAVObject*, NiFixedString*);
-};
-
-NiAVObject* __cdecl BSUtilities_GetObjectByName_00c4b310(NiAVObject*, NiFixedString*, int);
-
 // @fnv 0x00490310
 // src: XBOX_PDB 0x00490310
 // pdb: TESObjectREFR::GetActorBone | Animation.obj | debug, call graph (shared callers), high
 // pdb params: apRoot, apSearch
-NiAVObject* FUN_00490310_shell::TESObjectREFR_GetActorBone(NiAVObject* apRoot, NiFixedString* apSearch)
+NiAVObject* TESObjectREFR::GetActorBone(NiNode* apRoot, const char* apSearch)
 {
-    return BSUtilities_GetObjectByName_00c4b310(apRoot, apSearch, 1);
+    return BSUtilities_GetObjectByName_00c4b310(apRoot, apSearch, true);
 }
 
 namespace fnv_00490d90 {

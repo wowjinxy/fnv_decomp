@@ -10551,11 +10551,6 @@ struct FUN_00571550_shell
     Model* TESObjectREFR_GetActorBone_00571530(NiAVObject* object, NiFixedString* string);
 };
 
-struct TESObjectREFR_AnimationExt
-{
-    NiAVObject* TESObjectREFR_GetActorBone(NiNode* node, char const* string);
-};
-
 struct TLSData
 {
     unsigned char padding[0x268];
@@ -10596,7 +10591,7 @@ bool Script_IsFacingUpConditionFunction(TESObjectREFR* apRefObject, void* apPara
         p3d4 = reinterpret_cast<FUN_00571550_shell*>(pactor)->TESObjectREFR_GetActorBone_00571530(proot, FixedStrings_QBip01Spine());
 
         if (!p3d4)
-            p3d4 = reinterpret_cast<TESObjectREFR_AnimationExt*>(pactor)->TESObjectREFR_GetActorBone(reinterpret_cast<NiNode*>(proot), "Bip01 Spine01");
+            p3d4 = pactor->GetActorBone(static_cast<NiNode*>(proot), "Bip01 Spine01");
 
         if (!p3d4 || bhkNiCollisionObject_GetFaceUp(p3d4, 0))
             afReturnValue = 1.0;
