@@ -496,7 +496,7 @@ struct SpawnedObject_b9530
 {
     char m00[8];
     SpawnedObject_b9530(int a);
-    static void* operator new(unsigned int size, void* heap)
+    static void* operator new(size_t size, void* heap)
     {
         return Memory_ReturnPlacementAddress(size, heap);
     }
@@ -628,7 +628,7 @@ bool FUN_00906570_Class::AdvanceRequest(Request9065* arIterator, void** arKey, v
     return success;
 }
 
-extern "C" void* __cdecl memset(void* pvDest, int iValue, unsigned int ItemUpdateArray);
+extern "C" void* __cdecl memset(void* pvDest, int iValue, size_t ItemUpdateArray);
 void* NiMalloc(unsigned int uiSize);
 
 class NiTMapItem913;

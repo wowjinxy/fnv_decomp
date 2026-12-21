@@ -1067,7 +1067,9 @@ extern void* playerObject;
 extern int DAT_011da748, DAT_011da74c;
 float RoundHealth(float);
 int CompareText(const char*, const char*);
-void* operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* operator new(size_t);
+#endif
 struct ExtraList
 {
     void AddHead(Extra*&);

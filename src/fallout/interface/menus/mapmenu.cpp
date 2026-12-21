@@ -670,7 +670,7 @@ extern SettingT_GameSettingCollection_ g_011d4f54;
 extern SettingT_GameSettingCollection_ g_011db37c;
 extern SettingT_GameSettingCollection_ g_011db458;
 extern PlayerCharacter* g_thePlayer;
-int sprintf_s(char*, unsigned int, const char*, ...);
+int sprintf_s(char*, size_t, const char*, ...);
 int _stricmp(const char*, const char*);
 void FalloutRadio_TunePipboyToStation(TESObjectREFR*, bool);
 bool MapMenu_ShouldHideNote(BGSNote*);
@@ -5245,7 +5245,7 @@ struct InsertList
     void BSSimpleList_ActiveEffect_Insert(FUN_007a62e0*, InsertCompare);
     void FUN_00905820(FUN_007a62e0* const&);
 };
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 extern const char DAT_0106f860[];
 extern int __cdecl Tile_AddUserTrait(const char*, int);

@@ -429,7 +429,7 @@ unsigned int FUN_00695370_class::GetArrFlags()
     return arr.GetFlags();
 }
 
-extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dst, int value, size_t count);
 
 // @fnv 0x00695390
 // pdb: BSmemset | TESScriptFunctions.obj | debug, call graph, medium
@@ -1005,7 +1005,7 @@ void* FUN_00691ea0_class::FUN_006917a0(unsigned int flags)
 }
 
 extern "C" void* __cdecl _NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dst, int value, size_t count);
 extern int SG6701;
 struct FUN_006918c0_class
 {
@@ -1459,7 +1459,7 @@ void* FUN_0069d0c0_class::FUN_0069d0c0(unsigned int flags)
     return this;
 }
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 template <>
 // @fnv 0x0069d0f0
 // pdb: BSSimpleArray<NavMeshBounds::NavMeshBoundsTriangle,1024>::_ConstructItems | NavMeshBounds.obj | debug, object-file run extension, low
@@ -2570,7 +2570,7 @@ int __thiscall FUN_00692000_class::AddData(FUN_00692000_data* source)
     return index;
 }
 
-void* __cdecl operator new(unsigned int uiSize, void* pvMem);
+void* __cdecl operator new(size_t uiSize, void* pvMem);
 void __cdecl operator delete(void* pvObject, void* pvMem);
 
 // @fnv 0x00692320
@@ -2581,7 +2581,7 @@ void BSSimpleArray<EdgeExtraInfo>::InitializeItems(EdgeExtraInfo* entries, unsig
         ::new (entries + i) EdgeExtraInfo;
 }
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 inline void __cdecl operator delete(void*, void*)
 {}
 
@@ -2615,7 +2615,7 @@ void PathLocItemArray::ConstructItems(PathLocItem* items, unsigned int count)
     }
 }
 
-void* operator new(unsigned int size, void* place);
+void* operator new(size_t size, void* place);
 void operator delete(void* object, void* place);
 
 struct PairCell
@@ -2781,11 +2781,11 @@ struct Obj_b9971
     int m_08;
     int m_0c;
     Obj_b9971();
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return FormHeap_Allocate(size);
     }
-    static void operator delete(void*, unsigned int);
+    static void operator delete(void*, size_t);
 };
 
 struct FUN_0069b8a0_cls
@@ -3248,7 +3248,7 @@ struct LDEndianTag
 
 void __cdecl LDSwap32(int* apValue, LDEndianTag aTag);
 void __cdecl LDSwap16(short* apValue, LDEndianTag aTag);
-extern "C" int __cdecl memcpy_s(void* apDest, unsigned int auiDestSize, const void* apSrc, unsigned int auiCount);
+extern "C" int __cdecl memcpy_s(void* apDest, size_t auiDestSize, const void* apSrc, size_t auiCount);
 
 struct LDFile
 {
@@ -3542,7 +3542,7 @@ extern float DAT_01030ff4;
 extern double DAT_0101de30;
 extern int DAT_011f426c;
 
-void* operator new(unsigned int n);
+void* operator new(size_t n);
 void* __cdecl Object_DispatchCommandFour(unsigned int n);
 void* __cdecl FormHeap_Allocate(unsigned int n);
 void* __stdcall GetPathManager(void* p, int a);
@@ -3596,8 +3596,8 @@ struct ObjX
     int unk00a4;
     int unk00a8;
     ObjX(int a);
-    static void* operator new(unsigned int n);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t n);
+    static void operator delete(void*, size_t);
 };
 struct ObjY
 {
@@ -3609,8 +3609,8 @@ struct ObjY
     int unk0014;
     int unk0018;
     ObjY();
-    static void* operator new(unsigned int n);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t n);
+    static void operator delete(void*, size_t);
     ObjY* FUN_004391c0();
 };
 struct GRes2

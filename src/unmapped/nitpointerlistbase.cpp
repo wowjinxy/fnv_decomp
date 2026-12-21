@@ -68,7 +68,9 @@ void* __thiscall FUN_004edc90_t::NiTPrimitiveArray_enum_BSTextureManager_eTextur
 
 class ActorCombatGroup;
 namespace fnv_004edcc0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 extern int DAT_010232c4;
 struct FUN_004edcc0_t
 {
@@ -177,7 +179,7 @@ void NiTPointerListBase<NiTPointerAllocator<unsigned int>, Script*>::RemoveAll()
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct FUN_004ed960
 {
@@ -205,7 +207,7 @@ void* __thiscall FUN_004ed960::Init(unsigned int uiSize)
 
 extern int DAT_01023274;
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dst, int c, unsigned int n);
+void* __cdecl memset(void* dst, int c, size_t n);
 struct FUN_004eda60_t
 {
     void* __thiscall NiTMapBase_NiTPointerAllocator_unsigned_int_TESWaterForm_bool_NiTMapBase_NiTPointerAllocator_unsigned_int_TESWaterForm_bool(unsigned int count);
@@ -227,7 +229,7 @@ void* __thiscall FUN_004eda60_t::NiTMapBase_NiTPointerAllocator_unsigned_int_TES
 
 extern int DAT_01023294;
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_004edb60_t
 {
     int* __thiscall NiTMapBase_NiTPointerAllocator_unsigned_int_TESObjectREFR_WadingWaterData_NiTMapBase_NiTPointerAllocator_unsigned_int_TESObjectREFR_WadingWaterData(int size);
@@ -264,7 +266,9 @@ FUN_004edbd0::~FUN_004edbd0()
 }
 
 namespace fnv_004edd80 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 struct FUN_004edc30_t
 {
     void __thiscall ClearAndFreeMap();
@@ -328,7 +332,9 @@ void* __thiscall FUN_004ebb50_shell::FUN_004ede10(unsigned int flags)
 }
 
 namespace fnv_004ede40 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 struct FUN_004ebb50_shell
 {
     void __thiscall InitAndDeallocate_Thunk();

@@ -25,7 +25,7 @@
 
 extern unsigned int __cdecl GetEncodedIntegerSize(unsigned int value);
 extern void __cdecl WriteEncodedInteger(char* destination, unsigned int value);
-extern "C" void* __cdecl memcpy(void* destination, const void* source, unsigned int size);
+extern "C" void* __cdecl memcpy(void* destination, const void* source, size_t size);
 
 struct FUN_008659c0_Buffer;
 
@@ -442,7 +442,7 @@ void BGSLoadGameSubBuffer::LoadHavokData(TESForm* apForm)
 }
 
 extern void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_010822a8;
 struct FUN_008656c0_This
 {

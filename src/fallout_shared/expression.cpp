@@ -127,7 +127,7 @@ int S_00594bc0::Expression_Operands_Pop()
     return unk00[unk100--];
 }
 
-extern void* __cdecl memcpy(void*, const void*, unsigned int);
+extern void* __cdecl memcpy(void*, const void*, size_t);
 extern unsigned int __cdecl BSStringLength(const char*);
 struct OperatorInfo
 {

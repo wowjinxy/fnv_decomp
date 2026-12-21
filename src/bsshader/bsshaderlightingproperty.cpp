@@ -789,7 +789,7 @@ struct _Helper_00ba8b10
 
 struct FUN_00ba8e50
 {
-    static void* operator new(unsigned int size) { return BSFadeNode::operator new(size); }
+    static void* operator new(size_t size) { return BSFadeNode::operator new(size); }
     FUN_00ba8e50();
     virtual void vf();
     char p0[0x18];
@@ -840,7 +840,7 @@ NewObj* __fastcall BSShaderLightingProperty_CreateClone(_Helper_00ba8b10* self, 
 
 struct FUN_00b71720
 {
-    static void* operator new(unsigned int size) { return BSFadeNode::operator new(size); }
+    static void* operator new(size_t size) { return BSFadeNode::operator new(size); }
     FUN_00b71720();
     virtual void vf();
     char p0[0x18];

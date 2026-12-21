@@ -26,10 +26,10 @@
 #include "../../../include/NiUpdateData.h"
 
 // Unit-specific declarations; shared Ni types come from NiGeometry.h.
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
-void* __cdecl operator new[](unsigned int);
+void* __cdecl operator new[](size_t);
 void __cdecl operator delete[](void*);
 #include "../../../include/MEM_CONTEXT.h"
 #include "../../../include/HAIR_PART.h"
@@ -872,8 +872,8 @@ FUN_00659a20::~FUN_00659a20()
         delete m_pTextureData;
 }
 
-int __cdecl strcpy_s(char*, unsigned int, const char*);
-int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
+int __cdecl strcat_s(char*, size_t, const char*);
 char* __cdecl strrchr_0040ab30(char*, int);
 struct FUN_0065a840_t : public BSFaceGenModel
 {

@@ -169,7 +169,7 @@ void FUN_004aa340::RemoveAllEntries()
     reinterpret_cast<NiTMap<unsigned int, FUN_004aa830*>*>(reinterpret_cast<unsigned char*>(this) + 4)->RemoveAll();
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct G2
 {

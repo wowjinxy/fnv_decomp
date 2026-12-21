@@ -84,7 +84,7 @@ struct PerkOperations
 
 BGSPerkEntry* CreatePerkEntry(unsigned char type);
 
-void* __cdecl operator new[](unsigned int);
+void* __cdecl operator new[](size_t);
 void __cdecl operator delete[](void*);
 BGSEntryPointFunctionData* BGSEntryPointFunctionData_CreateFunctionDataOfType(unsigned char);
 int Warning(const char*, ...);
@@ -1454,7 +1454,7 @@ void PerkOperations::ClearConditions()
     reinterpret_cast<ConditionCleanup*>(&reinterpret_cast<BGSPerk*>(this)->m_kConditions)->FUN_00680fe0();
 }
 
-extern "C" int __cdecl sprintf_s(char*, unsigned int, const char*, ...);
+extern "C" int __cdecl sprintf_s(char*, size_t, const char*, ...);
 int __cdecl AppendPerkDescription(char*, unsigned int, const char*);
 
 struct LocalizedText

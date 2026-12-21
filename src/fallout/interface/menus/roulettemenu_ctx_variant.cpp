@@ -435,7 +435,7 @@ extern SceneHolder g_011da8d0;
 NiNode* __cdecl BSUtilities_GetObjectByName(NiNode*, const char*);
 NiNode* __cdecl FUN_00450b80(int);
 void __cdecl NiTimeController_StartAnimations(NiNode*);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 struct FUN_00733f50
 {
     int formID;
@@ -739,7 +739,7 @@ extern SettingT_GameSettingCollection_ DAT_011d1df0;
 extern SettingT_GameSettingCollection_ DAT_011d40c0;
 extern SettingT_GameSettingCollection_ DAT_011d2d30;
 int __cdecl FUN_00406d30(char*, unsigned int, const char*);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct BoundRes
 {
     NiPoint3* FUN_006815c0();

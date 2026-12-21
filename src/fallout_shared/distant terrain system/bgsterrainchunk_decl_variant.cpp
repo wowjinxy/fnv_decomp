@@ -74,7 +74,7 @@ struct FUN_0043d410
 };
 struct TESObjectDoorController
 {
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
 };
 struct Obj006fac;

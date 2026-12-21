@@ -357,7 +357,7 @@ unsigned int BSSimpleArray<NiFixedString, 1024>::ReserveIndex()
     return iSize - 1;
 }
 
-void* __cdecl operator new(unsigned int size, void* where);
+void* __cdecl operator new(size_t size, void* where);
 void __cdecl operator delete(void* p, void* where);
 
 // Placement-constructs count fixed strings into the array.
@@ -717,7 +717,7 @@ struct FUN_0076bb40 : Menu
     virtual ~FUN_0076bb40();
 };
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 // @fnv 0x0076bb40
 // pdb: HUDMainMenu::HUDMainMenu | HUDMainMenu.obj | debug, call graph, high
@@ -878,8 +878,8 @@ struct WeatherEntry
     int subtitleFont;
     char icon[260];
 };
-void* __cdecl operator new(unsigned int);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+void* __cdecl operator new(size_t);
+int __cdecl strcpy_s(char*, size_t, const char*);
 void __cdecl QuestUpdateManager_AddQuestNamesTail(char*);
 // Allocates a WeatherEntry, copies the title, subtitle and icon strings, validates the fonts, and queues the entry by priority.
 // @fnv 0x0076b960

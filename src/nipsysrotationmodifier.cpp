@@ -126,7 +126,7 @@ bool FUN_00c20a60_shell::NiPSysRotationModifier_IsEqual(NiObject* pkObject)
 }
 
 extern int DAT_010bdaec;
-inline void* __cdecl operator new(unsigned int, void* p)
+inline void* __cdecl operator new(size_t, void* p)
 {
     return p;
 }

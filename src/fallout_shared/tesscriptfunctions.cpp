@@ -2888,7 +2888,7 @@ void* DelStandIn::FUN_00709a60(unsigned int flags)
 }
 }  // namespace fnv_00709a60
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 namespace fnv_005ce3e0 {
 void __cdecl DebugLog(const char*, ...);
@@ -6818,7 +6818,7 @@ bool Cmd_GetButtonPressed_Execute(const ScriptParameter* p1, const char* p2, TES
 
 namespace fnv_005b72f0 {
 void __cdecl _DebugLog(const char*, ...);
-int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl strcat_s(char*, size_t, const char*);
 char* __cdecl BSUtilities_GetPersonalPath();
 extern const char* const DAT_011a2ff0;
 extern const char* const DAT_011a2ff4;
@@ -22697,7 +22697,7 @@ bool __cdecl Cmd_IncrementScriptedChallenge_Execute(const ScriptParameter* param
     return true;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct RecFile {
     RecFile* GetRealFile();
@@ -23117,7 +23117,7 @@ extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESO
 int __cdecl FUN_00406d30(char*, unsigned int, const char*);
 extern "C" int __cdecl _sprintf_s(char*, unsigned int, const char*, ...);
 extern "C" void* __cdecl _fnv_zlib_memset(void*, int, unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern "C" unsigned int __cdecl _strlen(const char*);
 char* __cdecl FUN_004812f0(char*, const char*);
 char* __cdecl BSstrlwr(char*, unsigned int);
@@ -23372,7 +23372,7 @@ namespace fnv_005b6800 {
 class ScriptParameter;
 
 void* __cdecl _fnv_zlib_memset(void* dst, int value, unsigned int count);
-int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 void __cdecl DebugLog(const char* format, ...);
 struct RefVirt {
     virtual void Slot000();
@@ -31477,8 +31477,8 @@ struct FUN_00a746e0 {
     int unkc0;
     FUN_00a746e0(unsigned short usVertices, LinePoint* pkVertex, LineColor* pkColor, void* pkTexture,
                  unsigned short usNumTextureSets, int eNBTMethod, bool* pkFlags);
-    static void* operator new(unsigned int size);
-    static void operator delete(void* p, unsigned int);
+    static void* operator new(size_t size);
+    static void operator delete(void* p, size_t);
     void NiAVObject_SetTranslate(const LinePoint* pkPos);
 };
 struct LineDrawer {
@@ -33255,7 +33255,7 @@ struct Motion { void SetPosition_005620e0(NiPoint3*); };
 struct MoveRequest {
  World* world; Cell* cell; NiPoint3 position; float xRotation; float unk18; float zRotation;
  bool enabled; char unk21; short unk22; int unk24; int unk28; Reference* destination; int unk30;
- MoveRequest(); static void* operator new(unsigned int);
+ MoveRequest(); static void* operator new(size_t);
 };
 struct Process {
 virtual void v000();
@@ -34598,8 +34598,8 @@ public:
     unsigned int unk60;
     unsigned int unk64;
     unsigned int unk68;
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     ShaderEffect(TESObjectREFR*, TESForm*, float);
 };
 struct ShaderEffectQueue { void ProcessLists_AddTempEffect(ShaderEffect*); };
@@ -34858,7 +34858,7 @@ struct FUN_0081c720 {
  int unk30;
  int unk34;
  int unk38;
- static void* operator new(unsigned int); static void operator delete(void*, unsigned int);
+ static void* operator new(size_t); static void operator delete(void*, size_t);
  FUN_0081c720(EffectReference*,void*,float);
 };
 struct EffectManager { void ProcessLists_AddTempEffect(FUN_0081c720*); };
@@ -39072,8 +39072,8 @@ struct xNode {
 
 bool xExtractArgs(const void* pParams, const char* pData, unsigned int* pOffset, xRef* pThis, xRef* pContainer, void* pScript, void* pLocals, ...);
 extern "C" int __cdecl xStricmp(const char* a, const char* b);
-extern "C" int __cdecl sprintf_s(char* buf, unsigned int size, const char* fmt, ...);
-extern "C" void* __cdecl memset(void* p, int v, unsigned int n);
+extern "C" int __cdecl sprintf_s(char* buf, size_t size, const char* fmt, ...);
+extern "C" void* __cdecl memset(void* p, int v, size_t n);
 extern "C" void* __cdecl FUN_00ec61c0(void* p, int v, unsigned int n);
 void xDebugLog(const char* fmt, ...);
 void xConsolePrint(BSStringT<char> kText);
@@ -41204,7 +41204,7 @@ public:
     static bool __cdecl IsWorldSpaceEnabled(TESWorldSpace*);
 };
 
-int __cdecl strcat_s(char*, unsigned int, char const*);
+int __cdecl strcat_s(char*, size_t, char const*);
 char* __cdecl FUN_004812f0(char const*, char const*);
 void __cdecl _DebugLog(char const*, ...);
 
@@ -41390,7 +41390,7 @@ public:
     void DebugTextManager_SetScreenDebugPage();
 };
 
-int __cdecl strcat_s(char*, unsigned int, char const*);
+int __cdecl strcat_s(char*, size_t, char const*);
 char* __cdecl BSUtilities_GetPersonalPath(void);
 StringFormattingUtility* __stdcall DebugTextManager_GetSingleton(char*);
 StringFormattingUtility* __stdcall DebugTextManager_GetSingleton(char*, unsigned int);

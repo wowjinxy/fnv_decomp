@@ -2047,7 +2047,7 @@ void TES::AddTempDebugObject(NiAVObject* apObject, float afTime)
         pTempNode->NiAVObject::UpdateProperties();
     }
 }
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct G2
 {

@@ -213,7 +213,7 @@ struct SceneElem
     unsigned int unk18;
 
     SceneElem() throw();
-    static void* operator new[](unsigned int size) throw()
+    static void* operator new[](size_t size) throw()
     {
         return DAT_011f6238.Alloc(size);
     }
@@ -235,7 +235,7 @@ struct FUN_00a730e0_cls
     void NiAdditionalGeometryData_SetDataStreamCount(unsigned int uiCount);
 };
 
-extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int n);
+extern "C" void* __cdecl memcpy(void* dst, const void* src, size_t n);
 
 // @fnv 0x00a730e0
 // src: COMMUNITY 0x00a730e0
@@ -332,7 +332,7 @@ Obj_a73e20* __cdecl NiAdditionalGeometryData_CreateObject()
 struct Impl00a8a680
 {
     Impl00a8a680(int usVertices, int pkVertex, int pkColor, int pkTexture, int usNumTextureSets, int eNBTMethod, int pkFlags) throw();
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
     int unk00;
     int unk04;
     int unk08;
@@ -374,7 +374,7 @@ FUN_00a746e0::FUN_00a746e0(int usVertices, int a2, int a3, int a4, int a5, int a
 
 // Equality of two byte buffers: same size and identical contents.
 
-extern "C" int __cdecl memcmp(const void* pvBuf1, const void* pvBuf2, unsigned int uiSize);
+extern "C" int __cdecl memcmp(const void* pvBuf1, const void* pvBuf2, size_t uiSize);
 
 class A2440Buffer
 {

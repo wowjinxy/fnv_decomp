@@ -15,7 +15,9 @@ int __cdecl BSstrlen(char* s);
 extern const char saveExtension[];
 int __cdecl FUN_004564f0(char* a, const char* b, int n);
 int __cdecl BSsprintf(char* buf, unsigned int sz, const char* fmt, ...);
-void* __cdecl operator new(unsigned int n);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t n);
+#endif
 
 class Finder
 {

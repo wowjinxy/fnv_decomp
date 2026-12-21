@@ -54,7 +54,7 @@ class BloodSplatterShaderLocal_00b80d30 : public BSShader
     NiPointer<NiD3DVertexShader> m_spTreeVertexShader[2];    // +0x74, 8 bytes
     NiPointer<NiD3DPixelShader> m_spPixelShaderVariants[2];  // +0x7C, 8 bytes
     BloodSplatterShaderLocal_00b80d30();
-    static void* __cdecl operator new(unsigned int size);
+    static void* __cdecl operator new(size_t size);
     void BSShaderBloodSplatter_LoadShaders();
     bool BSShaderBloodSplatter_LoadStagesAndPasses();
     void BSShaderBloodSplatterProperty_SetClampD3D(unsigned int);
@@ -205,7 +205,7 @@ inline void NiD3DPass::SetRenderState(unsigned int state, unsigned int value, bo
 void ConfigureBeamStage(BeamStage*, unsigned int, unsigned int, unsigned int, bool);
 #include "../../include/_D3DXMACRO.h"
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
-extern "C" int __cdecl sprintf_s(char*, unsigned int, const char*, ...);
+extern "C" int __cdecl sprintf_s(char*, size_t, const char*, ...);
 extern NiD3DPass* DAT_0126f74c;
 
 // Configures two NiD3DPass objects with two texture stages each, render states, vertex and pixel shaders, and returns true.

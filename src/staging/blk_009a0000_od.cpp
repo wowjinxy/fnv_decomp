@@ -585,7 +585,7 @@ void* FUN_009a42c0_Class::FUN_009a42c0(unsigned int flags)
 }
 
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int value, unsigned int count);
+void* __cdecl memset(void* dest, int value, size_t count);
 struct FUN_009a4290_class2
 {
     void* __thiscall InitArray(int a);
@@ -660,7 +660,7 @@ void* __thiscall FUN_009a51b0_class::FUN_009a51b0(unsigned int flags)
 
 extern void* DAT_0108e328;
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_009a5d80_class
 {
     void* vfn_00;
@@ -2324,7 +2324,7 @@ int FUN_009a3910_cls::BSSimpleArray_NavMeshInfo_1024_GetNewSizeForGrow()
     return (this->m_0c > 0x400) ? (int)(this->m_0c + 0x400) : (int)(this->m_0c << 1);
 }
 
-void* __cdecl operator new(unsigned int count, void* place);
+void* __cdecl operator new(size_t count, void* place);
 void __cdecl operator delete(void* ptr, void* place);
 struct FUN_009a3d90
 {
@@ -4621,7 +4621,7 @@ bool __thiscall FUN_009bec50_Class::Projectile_PostProcess(float afDelta)
     return false;
 }
 
-void* __cdecl operator new(unsigned int uiSize, void* pvMem);
+void* __cdecl operator new(size_t uiSize, void* pvMem);
 void __cdecl operator delete(void* pvObject, void* pvMem);
 
 struct E9A3A80Entry
@@ -5790,7 +5790,7 @@ TargetQueue* __stdcall FUN_004537b0(TargetRef*);
 bool __cdecl AILinearTaskThreadManager_ShouldQueue3DTask();
 extern TargetRef* DAT_011dea3c;
 void __cdecl FUN_005e58f0(int, TargetRef*, ...);
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Creates a new projectile reference from a form, source and parent, scales it, attaches extra data, links it to the parent and updates or queues it.
 // @fnv 0x009ac9c0

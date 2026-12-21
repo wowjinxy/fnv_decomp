@@ -170,7 +170,7 @@ void* FUN_004a9630_shell::FUN_004a9630(unsigned int flags)
 }
 
 extern int DAT_0101ec68;
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct FUN_004a7c40_shell
 {
@@ -189,7 +189,7 @@ void* FUN_004a7c40_shell::InitializeFields_004a7c40()
     return this;
 }
 
-void* __cdecl memset(void* dest, int c, unsigned int n);
+void* __cdecl memset(void* dest, int c, size_t n);
 
 struct FUN_004a7c80_shell
 {
@@ -1037,7 +1037,7 @@ StatActor* __cdecl bhkNiCollisionObject_GetbhkNiCollisionObject(StatObject*);
 int __cdecl BGSSceneInfo_GetHavokFaceCount(StatForm*);
 StatObject* __cdecl FUN_00450b80(int);
 void __cdecl AddToRefCountIfNotFlagged(void*, void*);
-int __cdecl strncmp(const char*, const char*, unsigned int);
+int __cdecl strncmp(const char*, const char*, size_t);
 // Walks the scene object tree and accumulates per-category counts into output or counters, then calls DAT_011dea10->ClearQueuedFile().
 // @fnv 0x004a82d0
 // src: XBOX_RETAIL_PDB 0x004a82d0
@@ -1289,7 +1289,9 @@ struct Clear245
     void FUN_00438af0();
 };
 extern Clear245 DAT_011c5c40;
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 // Accumulates cost and count over the interior cell or nearby exterior cells, adding the list total when include is set, then calls FUN_00438af0.
 // @fnv 0x004a8bb0
 // src: XBOX_PDB 0x004a8bb0

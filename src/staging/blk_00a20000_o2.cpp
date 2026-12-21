@@ -584,8 +584,8 @@ struct BezFloatKey {
     float inTan;
     float outTan;
     ~BezFloatKey() {}
-    static void* operator new[](unsigned int n) { return g_memoryManager.Allocate(n); }
-    static void operator delete[](void* p, unsigned int) { g_memoryManager.Deallocate(p); }
+    static void* operator new[](size_t n) { return g_memoryManager.Allocate(n); }
+    static void operator delete[](void* p, size_t) { g_memoryManager.Deallocate(p); }
 };
 
 void NiInterpScalar_AdjustBezier(float p0, float t0, float* tan0, float p1, float t1, float* tan1, float t, float p, float* a, float* b);
@@ -685,7 +685,7 @@ class A27250FloatKey {
 public:
     ~A27250FloatKey();
 
-    static void* operator new[](unsigned int uiSize)
+    static void* operator new[](size_t uiSize)
     {
         return reinterpret_cast<A27250Heap&>(g_memoryManager).Allocate(uiSize);
     }
@@ -1632,7 +1632,7 @@ struct Elem {
     int a; int b;
     void Init(int x);
     ~Elem();
-    static void* operator new[](unsigned n) { return DAT_011f6238.Alloc(n); }
+    static void* operator new[](size_t n) { return DAT_011f6238.Alloc(n); }
     static void operator delete[](void*) {}
 };
 // Allocates an array of n Elem objects and calls Init(x) on each element, returning the array.
@@ -1896,7 +1896,7 @@ struct Elem28 {
     int unk14;
     int unk18;
 
-    static void* operator new[](unsigned int aSize) { return DAT_011f6238.Allocate(aSize); }
+    static void* operator new[](size_t aSize) { return DAT_011f6238.Allocate(aSize); }
     static void operator delete[](void* apBlock) { DAT_011f6238.Free(apBlock); }
     ~Elem28() {}
 };
@@ -2162,7 +2162,7 @@ struct KeyframeElement {
     float bias;
     ~KeyframeElement();
     void LoadBaseAndThreeValues(void* context);
-    static void* operator new[](unsigned int bytes) {
+    static void* operator new[](size_t bytes) {
         return g_memoryManager.Allocate(bytes);
     }
 };
@@ -2279,7 +2279,7 @@ struct KeyPair8 {
     float value;
 
     ~KeyPair8() {}
-    static void* operator new[](unsigned int aSize) { return reinterpret_cast<DynamicMemoryAllocator*>(&DAT_011f6238)->Game_DoHeapAlloc(aSize); }
+    static void* operator new[](size_t aSize) { return reinterpret_cast<DynamicMemoryAllocator*>(&DAT_011f6238)->Game_DoHeapAlloc(aSize); }
 };
 
 void* _memmove(void* d, const void* s, unsigned int n);
@@ -2682,7 +2682,7 @@ struct FloatKey {
     float time;
     float value;
     ~FloatKey() throw() {}
-    static void* operator new[](unsigned int n) { return g_memoryManager.Allocate(n); }
+    static void* operator new[](size_t n) { return g_memoryManager.Allocate(n); }
 };
 
 void __cdecl FUN_00ec44d0(void* dst, const void* src, unsigned int count);

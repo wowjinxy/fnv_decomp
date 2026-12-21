@@ -620,14 +620,14 @@ struct PointJack
     {}
     PointJack(float a, float b, float c) : x(a), y(b), z(c)
     {}
-    static void* operator new[](unsigned int n);
+    static void* operator new[](size_t n);
 };
 struct ColorJack
 {
     float r, g, b, a;
     ColorJack() : r(0), g(0), b(0), a(0)
     {}
-    static void* operator new[](unsigned int n);
+    static void* operator new[](size_t n);
 };
 struct MatrixJack
 {
@@ -666,11 +666,11 @@ struct NameJack
         }
     }
 };
-inline void* PointJack::operator new[](unsigned int n)
+inline void* PointJack::operator new[](size_t n)
 {
     return DAT_011f6238.Allocate(n);
 }
-inline void* ColorJack::operator new[](unsigned int n)
+inline void* ColorJack::operator new[](size_t n)
 {
     return DAT_011f6238.Allocate(n);
 }
@@ -683,7 +683,7 @@ struct JackGeometry
     unsigned int unk64, unk68, unk6c, unk70, unk74, unk78, unk7c;
     unsigned int unk80, unk84, unk88, unk8c, unk90, unk94, unk98, unk9c;
     unsigned int unka0, unka4, unka8, unkac, unkb0, unkb4, unkb8, unkbc, unkc0;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     JackGeometry(int, PointJack*, ColorJack*, int, int, int, char*);
     void SetName(const NameJack&);

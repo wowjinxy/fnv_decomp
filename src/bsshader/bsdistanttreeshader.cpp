@@ -254,7 +254,7 @@ FUN_00bb6300::~FUN_00bb6300()
     decl = 0;
 }
 
-extern "C" void* __cdecl memmove(void* dst, const void* src, unsigned int size);
+extern "C" void* __cdecl memmove(void* dst, const void* src, size_t size);
 
 extern unsigned int DAT_012007b8;
 
@@ -404,7 +404,7 @@ struct DistantTreeInstance
             DAT_012007b8 = BSShaderLevels::renderer >= 2 ? 114 : 40;
         return DAT_012007b8;
     }
-    static void* operator new[](unsigned int size)
+    static void* operator new[](size_t size)
     {
         return g_memoryManager.Allocate(size);
     }
@@ -650,7 +650,7 @@ struct FUN_00bb6c30
     int unkf0;
     int unkf4;
     int unkf8;
-    static void* operator new(unsigned int bytes)
+    static void* operator new(size_t bytes)
     {
         return Object_DispatchCommandFour(bytes);
     }

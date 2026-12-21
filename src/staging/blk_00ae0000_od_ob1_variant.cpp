@@ -3560,7 +3560,7 @@ struct AF1d80
     {
         UpdateAndReleaseTarget();
     }
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return g_memoryManager.Allocate(n);
     }

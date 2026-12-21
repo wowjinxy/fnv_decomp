@@ -292,14 +292,14 @@ public:
         m_name = apName;
         m_pOwnerObject = apOwner;
     }
-    static void* operator new(unsigned int auiSize) { return g_mm.Allocate(auiSize); }
+    static void* operator new(size_t auiSize) { return g_mm.Allocate(auiSize); }
 };
 struct TemplateList_00a0ae70 {
     TileTemplate_00a0ae70* m_item;
     TemplateList_00a0ae70* m_pkNext;
 
     TemplateList_00a0ae70(TileTemplate_00a0ae70* apItem) : m_item(apItem), m_pkNext(0) {}
-    static void* operator new(unsigned int auiSize) { return g_mm.Allocate(auiSize); }
+    static void* operator new(size_t auiSize) { return g_mm.Allocate(auiSize); }
 
     void AddTail(TileTemplate_00a0ae70** apItem) {
         if (*apItem == 0) return;
@@ -499,8 +499,8 @@ struct TileWork {
 };
 unsigned int BSStringLength(const char*);
 inline unsigned int BSStringCapacityMaximum(unsigned int a, unsigned int b) { return a > b ? a : b; }
-void* __cdecl memcpy(void*, const void*, unsigned int);
-void* operator new(unsigned int size);
+void* __cdecl memcpy(void*, const void*, size_t);
+void* operator new(size_t size);
 void operator delete(void* memory);
 struct ReuseNode {
     int trait;

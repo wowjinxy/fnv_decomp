@@ -413,7 +413,7 @@ struct Tile__Extra : NiExtraData
         pNode = node;
         SetName("Tileptr");
     }
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
 };
 
 NiNode* __fastcall GetTileNiNode(Tile* tile);
@@ -520,7 +520,7 @@ NiNode* Tile3DCalc::CreateTileNode()
     return node;
 }
 
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 template <class T> inline const T* BSStringT<T>::String() const
 {
     return pString;

@@ -209,7 +209,9 @@ struct FUN_004d94a0_shell : public RagDollData
     bool LoadRagdollChunk(TESFile*);
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 template <int N> struct EndianSizeTag
 {
 };

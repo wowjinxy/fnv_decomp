@@ -1190,7 +1190,7 @@ void __thiscall S_00ec2d80_Class::UpdateFields_00ec2d80(int a, int b)
 
 // Look up the file name registered under a key and copy it into a MAX_PATH buffer.
 
-extern "C" int __cdecl strcpy_s(char* pcDest, unsigned int uiSize, const char* pcSrc);
+extern "C" int __cdecl strcpy_s(char* pcDest, size_t uiSize, const char* pcSrc);
 
 class EC2DF0NameMap
 {
@@ -2530,7 +2530,7 @@ struct PlaybackMessage
     long cursorY;
 };
 
-extern "C" __declspec(dllimport) int __stdcall PeekMessageA(PlaybackMessage*, void*, unsigned int, unsigned int,
+extern "C" __declspec(dllimport) int __stdcall PeekMessageA(PlaybackMessage*, void*, size_t, size_t,
                                                             unsigned int);
 extern "C" __declspec(dllimport) int __stdcall TranslateMessage(const PlaybackMessage*);
 extern "C" __declspec(dllimport) long __stdcall DispatchMessageA(const PlaybackMessage*);

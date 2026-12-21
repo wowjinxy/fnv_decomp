@@ -1,6 +1,9 @@
 #include "../../include/NiUpdateData.h"
 #include "fnv_setting_globals.h"
 #include "../bssystem/filefinder_filefinder_decls.h"
+#ifdef __clang__   // the placement new this file declares inside namespaces, for clang
+#include <new>
+#endif
 #include "../../include/NiRect.h"
 #include "../../include/BSSimpleArray.h"
 #include "../../include/BSStringT.h"
@@ -47,7 +50,7 @@ inline NiPoint2::NiPoint2(float fX, float fY) { x = fX; y = fY; }
 #include "../../include/BSShaderTextureDefaults.h"
 struct FontPoint3 { float x, y, z; };
 
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 inline unsigned int FontStringRuntimeLength(const char* text) { return strlen(text); }
 
 template <class T> inline BSStringT<T>::~BSStringT() { Set(0, 0); }
@@ -280,11 +283,11 @@ void __cdecl NormalizeSmartQuotes(unsigned char* acChar)
 
 extern char str_010a435c[];
 
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 int __cdecl _stricmp(const char*, const char*);
-int __cdecl _strnicmp(const char*, const char*, unsigned int);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
-extern "C" int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl _strnicmp(const char*, const char*, size_t);
+int __cdecl strcpy_s(char*, size_t, const char*);
+extern "C" int __cdecl strcat_s(char*, size_t, const char*);
 
 // Builds dst from src: prefixes "Trees" when src ends in "spt", prefixes str_010a435c unless src starts with "meshes\", else copies src.
 // @fnv 0x00af4250
@@ -307,7 +310,7 @@ void __cdecl StandardizeModelPath(const char* apFileName, char* apStandardizedFi
 }
 
 void __cdecl StandardizeModelPath(int, char*, int);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 struct FUN_00c3d090_shell2 {
     char pad[0x28];
     char* p;
@@ -333,7 +336,7 @@ inline void* NiPoint2::operator new[](size_t size) { return g_memoryManager.Allo
 struct fnv_00a168b0 {
     char data[0x24];
     fnv_00a168b0();
-    static __forceinline void* operator new(unsigned int s) { return g_memoryManager.Allocate(s); }
+    static __forceinline void* operator new(size_t s) { return g_memoryManager.Allocate(s); }
     static __forceinline void operator delete(void*) {}
 };
 
@@ -733,7 +736,7 @@ struct GeomPtr { NiGeometryData* m_pObject; operator NiGeometryData*() const { r
 struct FontPoint3 {
     float x, y, z;
     FontPoint3() {}
-    static void* operator new[](unsigned int n) { return g_memoryManager.Allocate(n); }
+    static void* operator new[](size_t n) { return g_memoryManager.Allocate(n); }
 };
 struct TexMap { char pad[8]; NiTexture* m_pkTexture; NiTexture* GetTexture() { return m_pkTexture; } };
 struct TexProp {
@@ -830,13 +833,13 @@ namespace fnv_00a19c00 {
 struct FUN_00a1bd40 {
     char m_data[0x30];
     FUN_00a1bd40(void*, void*, unsigned int, unsigned int);
-    static __forceinline void* operator new(unsigned int s) { return ::MemoryManager::Instance().Allocate(s); }
+    static __forceinline void* operator new(size_t s) { return ::MemoryManager::Instance().Allocate(s); }
     static void operator delete(void*);
 };
 struct FUN_00a1be10 {
     char m_data[0x44];
     FUN_00a1be10(void*, void*, unsigned int, unsigned int);
-    static __forceinline void* operator new(unsigned int s) { return ::MemoryManager::Instance().Allocate(s); }
+    static __forceinline void* operator new(size_t s) { return ::MemoryManager::Instance().Allocate(s); }
     static void operator delete(void*);
 };
 struct FUN_00a19f70_t { void* WrapLine(void*, unsigned int); };
@@ -1255,8 +1258,8 @@ void FUN_00a1b770_cls::InitializeCharacterData()
     FontManager_CharData_SetChar(0x20);
 }
 
-unsigned int __cdecl strlen(const char*);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+size_t __cdecl strlen(const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 extern MemoryManager g_memoryManager;
 extern __declspec(thread) int g_tlsMode;
 
@@ -1419,7 +1422,7 @@ void GQFont::BuildGlyphQuad(GQGlyph* apLetter, unsigned int aiVert, NiGeometry* 
     axPos->x += apLetter->m_fGlyphWidthInPixels + ((apLetter->m_fGlyphWidthInPixels > 0.0) ? apLetter->m_fHorizontalSpacing : 0.0f);
 }
 
-struct AtlasVertex { float x,y,z;AtlasVertex() {} static void* operator new[](unsigned n) { return g_memoryManager.Allocate(n); } };
+struct AtlasVertex { float x,y,z;AtlasVertex() {} static void* operator new[](size_t n) { return g_memoryManager.Allocate(n); } };
 struct AtlasData {
  unsigned unk00;
  unsigned unk04;
@@ -1819,7 +1822,7 @@ static void SetFontTexture(GO& slot, NiTexturingProperty* incoming)
 }
 inline float FontMax(float a,float b) { return b>a?b:a; }
 inline float FontMin(float a,float b) { return a<b?a:b; }
-inline void* FontData::operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+inline void* FontData::operator new(size_t size) { return g_memoryManager.Allocate(size); }
 // These accessors preserve the loader's out-of-line calls; Font has no equivalents.
 struct FontLoaderAccess : Font {
     unsigned short RefCount() { return iRefCount; }
@@ -1889,7 +1892,7 @@ SetFontTexture(pTextureData[index3], property);
 
 namespace fnv_00a19f70 {
 struct LayoutMemory { void Deallocate(void*); };
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 unsigned int LayoutLength(const char*);
 unsigned int LayoutCapacity(unsigned int,unsigned int);
@@ -1970,7 +1973,7 @@ struct LayoutItem {
     }
     bool Empty() const { return !string.Get() || !string[0]; }
     ~LayoutItem() {}
-    static void* operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+    static void* operator new(size_t size) { return g_memoryManager.Allocate(size); }
     static void operator delete(void* p) { ((LayoutMemory*)&g_memoryManager)->Deallocate(p); }
 };
 struct LayoutNode { LayoutNode* next; LayoutNode* prev; LayoutItem* item; };
@@ -2004,7 +2007,7 @@ struct LayoutLine {
     LayoutNode* head; LayoutNode* tail; int count,width,unk10,height,depth,unk1c,unk20,maxWidth,unk28;
     LayoutOwner* owner;
     LayoutLine(LayoutOwner*,LayoutItem*,int,int);
-    static void* operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+    static void* operator new(size_t size) { return g_memoryManager.Allocate(size); }
     static void operator delete(void* p) { ((LayoutMemory*)&g_memoryManager)->Deallocate(p); }
     LayoutItem* RemoveTail() {
         LayoutItem* value=0;
@@ -2149,7 +2152,7 @@ struct IconData {
     IconRect uv;
 };
 void __cdecl Tile_GetTextureAtlasInfo(const char*, const char*, BSStringT<char>*, IconRect*);
-void* operator new(unsigned int, void* address) { return address; }
+void* operator new(size_t, void* address) { return address; }
 struct IconArray {
     void** vtable;
     IconData* data;
@@ -2271,7 +2274,7 @@ struct FontManager_CharData // src: XBOX_DEBUG_PDB 0x00a1b450 (first debug link 
         unk34 = 0;
     }
     // end ctor
-    static __forceinline void* operator new(unsigned int s) { return g_memoryManager.Allocate(s); }
+    static __forceinline void* operator new(size_t s) { return g_memoryManager.Allocate(s); }
     static __forceinline void operator delete(void*) {}
 
     FontManager_CharData* Copy();
@@ -2574,7 +2577,7 @@ struct RunNodeBase { void* b0; void* b4; void* b8; RunNodeBase(); };
 struct RunNode : RunNodeBase {
     int c, d, e;
     RunNode(int a, int b, int cc) : RunNodeBase() { this->c = a; this->d = b; this->e = cc; }
-    static void* operator new(unsigned int n) { return ((fnv_00a18a30::Pool*)&fnv_00a18a30::DAT_011f6238)->Game_DoHeapAlloc(n); }
+    static void* operator new(size_t n) { return ((fnv_00a18a30::Pool*)&fnv_00a18a30::DAT_011f6238)->Game_DoHeapAlloc(n); }
     fnv_00a18a30::ListObj* GetList();
     void FontManager_TextDoc_AddChar(fnv_00a18a30::TextRun*);
     void* GetB8() { return b8; }
@@ -2647,11 +2650,11 @@ extern float DAT_0102f0f8;
 extern double DAT_010731a8;
 double __cdecl FUN_00ec9130(double, double);
 extern char DAT_01011584[];
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 unsigned int LayoutLength(const char*);
 unsigned int LayoutCapacity(unsigned int,unsigned int);
-extern "C" void* __cdecl memcpy(void*,const void*,unsigned int);
+extern "C" void* __cdecl memcpy(void*,const void*,size_t);
 inline void* LayoutCopy(void* destination,const void* source,unsigned int size) { return memcpy(destination,source,size); }
 struct LayoutText {
     char* data; unsigned short length,capacity;
@@ -2967,7 +2970,7 @@ inline void DeadQ14(){int a[14];}
 inline void DeadQ15(){int a[15];}
 inline void DeadQ16(){int a[16];}
 inline void DeadQ17(){int a[17];}
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
 extern MemoryManager g_memoryManager;
 __forceinline char* AllocZ(unsigned int count) { unsigned int sz = 1; sz = count * sz; char* p = (char*)g_memoryManager.Allocate(sz); fnv_zlib_memset(p, 0, sz); return p; }
@@ -3013,13 +3016,13 @@ struct LayoutMemory { void Deallocate(void*); };
 extern float DAT_01095268;
 extern float DAT_01095264;
 extern float DAT_01095260;
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 unsigned int LayoutLength(const char*);
 unsigned int LayoutCapacity(unsigned int,unsigned int);
-extern "C" void* __cdecl memcpy(void*,const void*,unsigned int);
+extern "C" void* __cdecl memcpy(void*,const void*,size_t);
 inline void* LayoutCopy(void* destination,const void* source,unsigned int size) { return memcpy(destination,source,size); }
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" char* __cdecl strcpy(char*,const char*);
 extern "C" int __cdecl toupper(int);
 extern "C" int __cdecl _stricmp(const char*,const char*);
@@ -3162,7 +3165,7 @@ struct LayoutItem {
     }
     bool Empty() const { return !string.Get() || !string[0]; }
     ~LayoutItem() {}
-    static void* operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+    static void* operator new(size_t size) { return g_memoryManager.Allocate(size); }
     static void operator delete(void* p) { ((LayoutMemory*)&g_memoryManager)->Deallocate(p); }
 };
 struct LayoutLine { void* head; void* tail; int count,width,unk10,height,depth,unk1c; };
@@ -3181,7 +3184,7 @@ struct FUN_00a1b940 {
 struct LayoutBlock : FUN_00a1b940 {
     int width,height,unk14;
     LayoutBlock(int newWidth,int newHeight,int newUnk14) { width=newWidth; height=newHeight; unk14=newUnk14; }
-    static void* operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+    static void* operator new(size_t size) { return g_memoryManager.Allocate(size); }
     static void operator delete(void* p) { ((LayoutMemory*)&g_memoryManager)->Deallocate(p); }
     void FontManager_TextDoc_AddChar(LayoutItem*,int,bool);
     LayoutPage* GetValueAtCount();
@@ -3411,7 +3414,7 @@ struct OwnQ;
 struct EntQ {
   int unk00, unk04, unk08, unk0C, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C, unk30, unk34, unk38, unk3C, unk40;
   EntQ* ProcessEntries_00a19c00(int a, int b);
-  void* operator new(unsigned int n) { int aiD[9]; return DAT_011f6238.Game_DoHeapAlloc(n); }
+  void* operator new(size_t n) { int aiD[9]; return DAT_011f6238.Game_DoHeapAlloc(n); }
   void operator delete(void* p);
 };
 struct FUN_00a1bc70 : EntQ { FUN_00a1bc70(OwnQ* pOwner, int a, int c, int d); };
@@ -3555,14 +3558,14 @@ FUN_00a1b450::FUN_00a1b450(int aiFontIndex, unsigned char acChar, NiColorA axCol
     m34 = 0;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 unsigned int LayoutLength(const char*);
 unsigned int LayoutCapacity(unsigned int,unsigned int);
-extern "C" void* __cdecl memcpy(void*,const void*,unsigned int);
+extern "C" void* __cdecl memcpy(void*,const void*,size_t);
 inline void* LayoutCopy(void* destination,const void* source,unsigned int size) {return memcpy(destination,source,size);}
 namespace TextLayout {
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" char* __cdecl strcpy(char*,const char*);
 extern "C" int __cdecl FUN_00ec65a6(char*,unsigned int,const char*);
 extern "C" void* __cdecl FUN_00ec61c0(void*,int,unsigned int);
@@ -3604,7 +3607,7 @@ struct FontListNodeView {
  int value;
  FontListNodeView* next;
  FontListNodeView(const int& item) : value(item), next(0) {}
- static void* operator new(unsigned int size) { return DAT_011f6238.Game_DoHeapAlloc(size); }
+ static void* operator new(size_t size) { return DAT_011f6238.Game_DoHeapAlloc(size); }
  void FUN_00af25b0(int* item) {
   if (!*item) return;
   FontListNodeView* tail = this;
@@ -3841,7 +3844,7 @@ void Font::PrepText(const char* apOrigString,TextLayout::Layout* axData) {
  TextLayout::DAT_011f6238.MemoryManager_Deallocate(outputSlot60);
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 namespace PageMeshes {
 
@@ -4640,7 +4643,7 @@ extern Memory DAT_011f6238;
 // Font lacks class-specific allocation and exception cleanup declarations.
 struct FontAllocation : Font {
     FontAllocation(int index, const char* name, int enabled);
-    static __forceinline void* operator new(unsigned int n) { return DAT_011f6238.Game_DoHeapAlloc(n); }
+    static __forceinline void* operator new(size_t n) { return DAT_011f6238.Game_DoHeapAlloc(n); }
     static __forceinline void operator delete(void*) {}
 };
 }
@@ -4690,7 +4693,7 @@ struct TQPoint3 {
 
     TQPoint3() {}
     TQPoint3(float fX, float fY, float fZ) { x = fX; y = fY; z = fZ; }
-    static void* operator new[](unsigned int uiSize) { return DAT_011f6238.Game_DoHeapAlloc(uiSize); }
+    static void* operator new[](size_t uiSize) { return DAT_011f6238.Game_DoHeapAlloc(uiSize); }
 };
 
 using TQStr = BSStringT<char>;
@@ -4793,7 +4796,7 @@ int unk0C8;
 int unk0CC;
 int unk0D0;
 
-    static void* __cdecl operator new(unsigned int uiSize);
+    static void* __cdecl operator new(size_t uiSize);
     TQShape(unsigned short usVertices, TQPoint3* pkVertex, TQPoint3* pkNormal, void* pkColor, NiPoint2* pkTexture,
             unsigned short usNumTextureSets, int eNBTMethod, unsigned short usTriangles, unsigned short* pusTriList,
             int iUnk1, int iUnk2, int iUnk3, int iUnk4);

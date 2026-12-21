@@ -432,7 +432,7 @@ struct FactionReaction
     char _pad_5[3];
 };
 typedef char _sizecheck_FACTION_RANK[sizeof(FactionReaction) == 8 ? 1 : -1];
-void* __cdecl memcpy(void*, const void*, unsigned int);
+void* __cdecl memcpy(void*, const void*, size_t);
 struct SoundListView
 {
     void AddTail(char* const&);
@@ -1298,7 +1298,9 @@ class FactionReaction
     char m_ucRank;
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 TESForm* __cdecl TESForm_GetFormByNumericID(unsigned int);
 void __cdecl FNV_Warning(const char*, ...);
 

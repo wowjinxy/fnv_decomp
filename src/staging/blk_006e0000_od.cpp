@@ -842,7 +842,7 @@ void __thiscall FUN_006f4b90_Class::UpdateState_006f4b90()
 }
 }  // namespace fnv_006f4b90
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct FUN_006f4bb0_Class
 {
@@ -1291,7 +1291,7 @@ void __cdecl _Deallocate(void*);
 
 // 006e1250 is emitted by the virtual destructor of BSSimpleArray<signed char>.
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 struct FUN_006e1280_Class
 {
     void __thiscall VisitPlacementAddresses(char* a1, unsigned int a2);
@@ -4090,7 +4090,7 @@ void FUN_006f28a0_Class::InsertPathingLocation(unsigned int index, PathingLocati
 
 extern void* DAT_0106ced8;
 void* __cdecl _NiMalloc(unsigned int size);
-void* __cdecl memset(void* destination, int value, unsigned int size);
+void* __cdecl memset(void* destination, int value, size_t size);
 
 struct FUN_006e0f20_Class
 {
@@ -4315,7 +4315,7 @@ struct Child80_s
     void SetChild(Child84_s* a1);
 };
 void* __cdecl HeapAlloc_s(unsigned int acAlignment, unsigned int aSize);
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 void __cdecl operator delete(void*, void*);
 
 struct PathObj_s
@@ -4622,7 +4622,7 @@ FUN_006e9570_cls& FUN_006e9570_cls::operator=(const FUN_006e9570_cls& kOther)
     return *this;
 }
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 void __cdecl operator delete(void*, void*);
 struct FUN_006f4cd0
 {
@@ -4755,7 +4755,7 @@ bool FUN_006ec2e0_Class::PopHead(FUN_006ec2e0_Out* aMessage)
     return bPopped;
 }
 
-void* operator new(unsigned int size, void* where);
+void* operator new(size_t size, void* where);
 void operator delete(void* p, void* where);
 
 class FUN_006ec4b0_item
@@ -5101,7 +5101,7 @@ void FUN_006edd30_shell::UpdateState_006edd30(const NiPoint3* start, const NiPoi
 }
 
 extern unsigned int DAT_010a2720;
-void* __cdecl operator new(unsigned int size, void* place);
+void* __cdecl operator new(size_t size, void* place);
 void __cdecl operator delete(void* ptr, void* place);
 struct FUN_006ee050_Size28 : public FUN_006ee050_Class
 {
@@ -5142,7 +5142,7 @@ struct Heap_006ee070
     void* __thiscall Allocate(unsigned int size, unsigned int flags);
 };
 
-void* __cdecl operator new(unsigned int size, void* where);
+void* __cdecl operator new(size_t size, void* where);
 void __cdecl operator delete(void* p, void* where);
 
 struct FUN_006ee070_obj
@@ -6635,7 +6635,7 @@ int S_006f9c20::AddElement(const S_006f9c20_Elem* pElem)
     return iIndex;
 }
 
-void* __cdecl operator new(unsigned int size, void* place);
+void* __cdecl operator new(size_t size, void* place);
 void __cdecl operator delete(void* p, void* place);
 
 class BoundArrayElement
@@ -9654,7 +9654,7 @@ FUN_006f2b30::FUN_006f2b30()
 }
 }  // namespace fnv_006f2b30
 
-inline void* __cdecl operator new(unsigned int, void* pvWhere)
+inline void* __cdecl operator new(size_t, void* pvWhere)
 {
     return pvWhere;
 }
@@ -10590,7 +10590,7 @@ void PathSmoother::BuildInternalArrays()
 }
 
 extern unsigned int DAT_010a2720;
-void* __cdecl operator new(unsigned int size, void* place);
+void* __cdecl operator new(size_t size, void* place);
 void __cdecl operator delete(void* object, void* place);
 
 struct Allocator_006edc40

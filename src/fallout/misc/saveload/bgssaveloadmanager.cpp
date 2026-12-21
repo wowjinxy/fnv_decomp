@@ -48,8 +48,8 @@ class TaskQueueInterface
 // These game wrappers have different addresses from the CRT entry points.
 namespace SaveLoadString
 {
-    int __cdecl strcat_s(char*, unsigned int, const char*);
-    int __cdecl strcpy_s(char*, unsigned int, const char*);
+    int __cdecl strcat_s(char*, size_t, const char*);
+    int __cdecl strcpy_s(char*, size_t, const char*);
     int __cdecl _stricmp(const char*, const char*);
 }
 char* __cdecl BSUtilities_GetLocalAppDataPath();
@@ -200,7 +200,7 @@ extern "C" const char g_currentExeVersion[];
 extern "C" const char g_versionInfoFormat[];
 extern "C" const char g_dateTimeFormat[];
 extern "C" void* __cdecl fnv_zlib_memset(void* destination, int value, unsigned int size);
-extern "C" int __cdecl sprintf_s(char* output, unsigned int capacity, const char* format, ...);
+extern "C" int __cdecl sprintf_s(char* output, size_t capacity, const char* format, ...);
 
 struct FNVSystemTime
 {
@@ -832,7 +832,7 @@ void S00851cd0::PlayerCharacter_UpdateTotalPlayingTime()
     ((BGSSaveLoadManager*)this)->UpdateSaveTimestamp();
 }
 
-extern "C" int __cdecl sprintf_s(char* output, unsigned int capacity, const char* format, ...);
+extern "C" int __cdecl sprintf_s(char* output, size_t capacity, const char* format, ...);
 
 struct FUN_00851cb0_shell
 {

@@ -96,7 +96,7 @@ void CombatManager::FinishLoadGame(BGSLoadGameBuffer* apLoadGameBuffer)
     pThreatMap->ProcessAllProjectiles(apLoadGameBuffer);
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 extern TESWorldSpace* BGSSaveLoadGlobalDataWorldspacePtr;
 
@@ -1677,7 +1677,7 @@ bool ThreatManager::IsThreatWithinLimits(ThreatActor* apAttacker, ThreatActor* a
     return true;
 }
 
-extern "C" void* __cdecl memset(void* dest, int c, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int c, size_t count);
 
 extern int DAT_011f1590;
 

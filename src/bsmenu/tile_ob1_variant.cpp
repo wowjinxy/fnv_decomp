@@ -1619,7 +1619,7 @@ struct SmallArray {
 // account for, so the factory keeps the view under its own name.
 namespace tile_factory {
 struct Tile3D_FactoryView : ::Tile {
-    static __forceinline void* operator new(unsigned int bytes) {
+    static __forceinline void* operator new(size_t bytes) {
         return DAT_011f6238.Allocate(bytes);
     }
     static __forceinline void operator delete(void* memory) {
@@ -2485,7 +2485,7 @@ struct ListNode_a0a130 {
     int m_item;
     ListNode_a0a130* m_pkNext;
     ListNode_a0a130() { m_item = 0; m_pkNext = 0; }
-    static void* operator new(unsigned int uiSize) { return DAT_011f6238.Allocate(uiSize); }
+    static void* operator new(size_t uiSize) { return DAT_011f6238.Allocate(uiSize); }
     static void operator delete(void* pvMem)
     {
         int unused[5];   // frame space the original's inlined pool free reserves (never touched)
@@ -3216,7 +3216,7 @@ extern FadeList DAT_011f3348;
 int __cdecl Tile_TextToTrait(const char*);
 struct FUN_00ae83e0 {
     FadeRecord* item; FUN_00ae83e0* next;
-    static void* operator new(unsigned int size) {return g_memoryManager.Allocate(size);}
+    static void* operator new(size_t size) {return g_memoryManager.Allocate(size);}
     static void operator delete(void* p) {g_memoryManager.Deallocate(p);}
     ~FUN_00ae83e0();
     inline void RemoveAll() { while (next) { FUN_00ae83e0* after=next->next; next->next=0; delete next; next=after; } item=0; }

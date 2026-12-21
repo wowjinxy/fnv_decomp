@@ -138,7 +138,7 @@ extern const char* DAT_011ad36c;
 extern unsigned int DAT_010173f0;
 void FUN_00ec7c56();
 void std_Traits_helper_copy_s_std_char_traits_char(char*, unsigned int, const char*, unsigned int);
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 
 struct SptAllocator
 {
@@ -430,7 +430,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag

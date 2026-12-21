@@ -467,7 +467,7 @@ unsigned int __stdcall hkBinaryTagfileReader_load(unsigned int a, unsigned int b
 
 extern char DAT_01011584;
 
-inline void* operator new(unsigned int, void* p)
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
@@ -1119,7 +1119,7 @@ struct ParamP
 };
 extern "C" unsigned __int64 __fastcall ReadVarInt(void*);
 extern "C" float __fastcall hkIArchive_readFloat32(void*);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct ValueWorld
 {
     virtual void dummy0();

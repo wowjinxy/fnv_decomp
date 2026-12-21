@@ -2491,7 +2491,7 @@ void AbstractHeapLifecycle::Destroy()
     *(void**)this = &DAT_010a28c8;
 }
 
-extern "C" __declspec(dllimport) void* __stdcall VirtualAlloc(void*, unsigned int, unsigned long, unsigned long);
+extern "C" __declspec(dllimport) void* __stdcall VirtualAlloc(void*, size_t, unsigned long, unsigned long);
 
 class VirtualReservationSearch
 {

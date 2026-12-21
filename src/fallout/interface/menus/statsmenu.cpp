@@ -866,7 +866,7 @@ Tile* StatsMenu_Create()
 }
 
 namespace fnv_00404820 {
-void* __cdecl memcpy(void*, const void*, unsigned int);
+void* __cdecl memcpy(void*, const void*, size_t);
 }
 
 // Appends text, growing the buffer when the combined length exceeds MaxLength.
@@ -3333,7 +3333,7 @@ bool Owner::SetIndexFromType(unsigned int uiType, int* piIndex)
 
 }
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 
 BGSHungerStage* __cdecl FindHungerStage(float level);
 BGSSleepDeprevationStage* __cdecl GetSleepDeprivationStage(float level);

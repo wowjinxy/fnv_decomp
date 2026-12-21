@@ -486,7 +486,7 @@ bool FUN_0040f700_shell::IsDifferentFrom(BSExtraData* apCompare)
 }
 
 extern int DAT_01014300;
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 // Sets pThis[0] to the address of DAT_01014300, clears pThis[1], zeroes 0x15 bytes at offset 8, and returns pThis.
 // @fnv 0x0040f740
@@ -522,7 +522,7 @@ void __cdecl BaseExtraList_ClearLastExtra(void* apList, int aeType)
     }
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_011c38e4;
 
 __declspec(thread) int tls_pad_0;
@@ -1678,7 +1678,7 @@ struct FUN_00418d50_shell : public ExtraDataList
     ExtraStartingPosition* GetOrCreateStartingPosition(TESObjectREFR*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 // Returns the ExtraStartingPosition extra data at index 0x0F, creating and adding a new one for apObject if none exists.
@@ -1812,7 +1812,7 @@ struct FUN_0041aa20_shell : public ExtraDataList
     void SetWornState(bool, bool);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 // Adds or removes the ExtraWorn or ExtraWornLeft extra data depending on the requested worn state and side.
@@ -1853,7 +1853,7 @@ struct FUN_0041ab70_shell : public ExtraDataList
     void ExtraDataList_SetCanNotWear(bool);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Adds an ExtraCannotWear extra when abCantWear is set and none exists, or removes extra type 0x3e when it is cleared and present.
 // @fnv 0x0041ab70
@@ -2666,7 +2666,9 @@ struct FUN_0041d280_shell : public ExtraDataList
     void SetLeveledItemIndex(int);
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 // Finds or creates the ExtraLeveledItem extra data, sets its iIndex to aiIndex and clears m_bIsLeveledItem.
 // @fnv 0x0041d280
@@ -2807,7 +2809,7 @@ struct FUN_0041da40_shell : public ExtraDataList
     void ExtraDataList_SetEnableStateParent(TESObjectREFR*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 
 // Sets the enable-state-parent extra data to apParent, creating it if missing, or removes that extra when apParent is null.
@@ -2944,7 +2946,9 @@ struct FUN_0041e160_shell : public ExtraDataList
     void ExtraDataList_SetWaterType(TESWaterForm*);
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 // Sets the cell's water type extra data to apWater, creating it if absent, or removes the water type extra when apWater is null.
 // @fnv 0x0041e160
@@ -3016,7 +3020,7 @@ struct FUN_0041e440_shell : public ExtraDataList
     void ExtraDataList_SetLinkedRef(TESObjectREFR*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void* __fastcall FUN_00433640(void*);
 
 struct ExtraLinkedRef_dummy : public LegacyExtraData
@@ -3118,7 +3122,7 @@ struct FUN_0041ece0_shell : public ExtraDataList
     void SetTextOverride(char*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct DummyExtra0x53 : public LegacyExtraData
 {
@@ -3179,7 +3183,7 @@ struct FUN_0041edd0_shell : public ExtraDataList
     void ExtraDataList_AddActivateRefChild(TESObjectREFR*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct ReferenceFloatEntry
 {
@@ -3524,7 +3528,9 @@ struct FUN_00421310_shell : public ExtraDataList
     void ExtraDataList_AddGuard(Actor*);
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 void __fastcall FUN_00430f30(void*);
 
 // Gets the 0x7c extra data list entry, creating and adding an ExtraGuardedRefData if absent, then passes apActor to it.
@@ -3598,7 +3604,7 @@ struct FUN_00421540_shell : public ExtraDataList
     void ExtraDataList_SetLevCreaModifier(int);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 // @fnv 0x00421540
 // src: XBOX_PDB 0x00421540
 // pdb: ExtraDataList::SetLevCreaModifier | ExtraDataList.obj | retail, upstream name already matches, high
@@ -3756,7 +3762,7 @@ struct FUN_00421e40_shell : public ExtraDataList
     void ExtraDataList_SetMultiBoundRef(TESObjectREFR*);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 
 
@@ -3987,7 +3993,7 @@ struct FUN_00422350_shell : public ExtraDataList
     void SetRadiation(float);
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Sets the radiation extra data to afRadiation, removing it when zero, updating the existing extra, or allocating and adding a new one.
 // @fnv 0x00422350
@@ -4602,7 +4608,7 @@ struct FUN_0042e760_shell : public ExtraDataList
     void ExtraDataList_AddFactionChangesExtra();
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Retrieves the extra data of type 0x5e, creating and adding a new ExtraFactionChanges if none exists.
 // @fnv 0x0042e760
@@ -9830,7 +9836,9 @@ void FUN_0041be10_Class::ExtraDataList_SetTerminalState(unsigned char acState)
 }  // namespace fnv_0041be10
 
 namespace fnv_0041c390 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 struct FUN_0040f1b0_shell : LegacyExtraData
 {
     void* m_pCellImpactSwapValue;
@@ -10748,7 +10756,7 @@ BSExtraData* __thiscall FUN_0042f420_helper::ExtraDataList_GetOrCreateExtraFollo
 
 namespace fnv_0040f900 {
 extern int DAT_011c38e4;
-extern "C" void* __cdecl memset(void* dest, int c, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int c, size_t count);
 struct FUN_0040f900_tls
 {
     int pad0;
@@ -13734,7 +13742,7 @@ bool S_0041dc20_Cls::ExtraDataList_ShouldPopOutWhenDisabledByParent()
 
 // ExtraDataList: add an item to the type-0x3A extra's list, creating that extra on first use.
 
-void* __cdecl operator new(unsigned int uiSize);
+void* __cdecl operator new(size_t uiSize);
 
 class E000Item;
 
@@ -16062,9 +16070,9 @@ void ExtraList::WriteToSave()
 }
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
-void* __cdecl operator new[](unsigned int);
+void* __cdecl operator new[](size_t);
 void __cdecl operator delete[](void*);
 #include "../../include/NavMeshEdgeInfo.h"
 
@@ -16187,7 +16195,7 @@ struct EndianTag
 void __cdecl endian(void*, EndianTag);
 void __cdecl ResolveFormID(unsigned int*, File*);
 void __cdecl warning(const char*, ...);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct LinkedData
 {
@@ -16379,8 +16387,8 @@ struct Plane
     int unkf0;
     int unkf4;
     int unkf8;
-    static void* __cdecl operator new(unsigned int);
-    static void __cdecl operator delete(void*, unsigned int);
+    static void* __cdecl operator new(size_t);
+    static void __cdecl operator delete(void*, size_t);
     Plane();
     void BSOcclusionPlane_SetHalfExtents(void*);
     void BSOcclusionPlane_SetCenter(void*);
@@ -17222,8 +17230,8 @@ struct ExtraSound : LegacyExtraData
 {
     BSSoundHandle pHandle; // src: XBOX_RETAIL_PDB +0xc (old: kHandle)
     ExtraSound(BSSoundHandle);
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
 };
 
 struct SoundExtraList41a : BaseExtraList
@@ -17575,7 +17583,7 @@ void WorkerExtraList::ExtraDataList_SetRefractsRef(TESObjectREFR* apRef, bool bV
     }
 }
 
-void* __cdecl operator new(unsigned int uiSize);
+void* __cdecl operator new(size_t uiSize);
 void __cdecl operator delete(void* pvMem);
 
 class C420160Values
@@ -21347,7 +21355,7 @@ struct Entry
 extern __declspec(thread) Owner* DAT_01272008;
 extern __declspec(thread) Entry* DAT_01272010[147];
 
-void* memset(void* pvDest, int iValue, unsigned int uiSize);
+void* memset(void* pvDest, int iValue, size_t uiSize);
 
 // @fnv 0x0040fa40
 // src: XBOX_PDB 0x0040fa40
@@ -21623,7 +21631,7 @@ struct ExtraDataNode
 
 extern RecursiveSpinLock g_011c3920;
 void __cdecl BaseExtraList_ClearLastExtraAll(const BaseExtraList*);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 // Locks g_011c3920, resets the TLS buffer, optionally deletes each extra in the list or clears pHead, then zeroes iFlags and unlocks.
 // @fnv 0x0040fae0
 // src: EXE 0x0040fae0

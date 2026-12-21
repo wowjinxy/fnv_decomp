@@ -55,7 +55,7 @@ template <class K, class V> class BSMap : public BSMapBase<K, V>
 };
 
 bool TESModel_IsModelChunk(int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 #pragma intrinsic(_alloca)
 
 int Warning();
@@ -68,7 +68,7 @@ class TaskQueueInterface
   public:
     static void CopyStringToBuffer(char*, unsigned int, const char*);
 };
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 extern NiFixedString EmptyFS;
 void NiGlobalStringTable_IncRefCount(const NiFixedString&);

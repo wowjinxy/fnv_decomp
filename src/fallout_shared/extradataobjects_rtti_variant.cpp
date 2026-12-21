@@ -33,9 +33,9 @@
 #include "../../include/TESTopic.h"
 #include "../../include/ExtraDataList.h"
 #include "../../include/ExtraLitWaterRefs.h"
-void* __cdecl operator new[](unsigned int size);
+void* __cdecl operator new[](size_t size);
 void __cdecl operator delete[](void* pointer);
-extern "C" void* __cdecl memcpy(void* destination, const void* source, unsigned int size);
+extern "C" void* __cdecl memcpy(void* destination, const void* source, size_t size);
 // @fnv 0x00877a30
 // pdb: NiTArray<NiTexturingProperty::Map *,NiTMallocInterface<NiTexturingProperty::Map *> >::GetAt | TESDataHandler.obj | debug, call graph, medium
 // pdb params: uiIndex

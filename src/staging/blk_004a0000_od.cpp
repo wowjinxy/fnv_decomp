@@ -793,7 +793,7 @@ void FUN_004b9d80_Class::ReleaseStorage_004b9d80(void* pObject)
     ((Unk6b*)((char*)this + 0xc))->FreeMemory(pObject);
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct FUN_004b9de0
 {
@@ -1448,7 +1448,7 @@ unsigned int bhkNiCollisionObject_GetbhkNiCollisionObject(BGSBodyPart* apObject)
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_004a97e0_Class
 {
     void* m_vtbl;
@@ -1476,7 +1476,7 @@ void* __thiscall FUN_004a97e0_Class::NiTMapBase_DFALL_NiTMapItem_NiTexture_TEX_U
 
 extern int DAT_0101ed4c;
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_004a98e0_class
 {
     int __thiscall NiTMapBase_DFALL_NiTMapItem_TESObjectCELL_bool_TESObjectCELL_bool_NiTMapBase_DFALL_NiTMapItem_TESObjectCELL_bool_TESObjectCELL_bool(int count);
@@ -1511,7 +1511,7 @@ void* __thiscall FUN_004a9a00_Class::FUN_004a9a00(unsigned int flags)
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* p, int c, unsigned int n);
+void* __cdecl memset(void* p, int c, size_t n);
 struct FUN_004a9c50_class
 {
     void* vtbl;
@@ -1588,7 +1588,7 @@ void __thiscall FUN_004a9fc0_Class::ReleaseStorage_004a9fc0()
 
 namespace fnv_004aa210 {
 extern "C" void* __cdecl NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dst, int value, size_t count);
 struct FUN_004aa210_class
 {
     int* vtbl;
@@ -1617,7 +1617,7 @@ FUN_004aa210_class* __thiscall FUN_004aa210_class::NiTMapBase_DFALL_NiTMapItem_S
 
 extern int DAT_0101fbfc;
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct FUN_004b0030_Class
 {
@@ -2190,7 +2190,7 @@ void FUN_004a9e00_Class::UpdateFields_004a9e00(unsigned int requested, unsigned 
 
 extern int DAT_0101ede0;
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_004a9ef0_Class
 {
     void* m_vtbl;
@@ -2217,7 +2217,7 @@ FUN_004a9ef0_Class* __thiscall FUN_004a9ef0_Class::NiTMapBase_DFALL_NiTMapItem_T
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_0101ee20;
 struct FUN_004aa080_t
 {
@@ -2245,7 +2245,7 @@ void* FUN_004aa080_t::NiTMapBase_DFALL_NiTMapItem_int_int_int_int_NiTMapBase_DFA
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_004aff30_Class
 {
     void* m_vtbl;
@@ -2779,7 +2779,7 @@ struct ScanItem64
     int ClearToZero();
 };
 
-void* __cdecl operator new(unsigned int size, void* placement) throw();
+void* __cdecl operator new(size_t size, void* placement) throw();
 void __cdecl operator delete(void* p, void* placement) throw();
 
 struct FUN_004a9ab0_cls
@@ -3393,7 +3393,7 @@ struct Base_4ba280
 };
 
 void GridCellArray_FixGridsToLoadINISetting();
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern char DAT_01189184;
 
 struct FUN_004ba280 : Base_4ba280
@@ -3594,7 +3594,7 @@ NiTriShape* __cdecl CreateOctahedron(float size, const NiColorA* color, bool lig
     return vertices;
 }
 
-void* operator new[](unsigned int);
+void* operator new[](size_t);
 void operator delete[](void*);
 // Builds an 8-vertex box mesh from eight corner positions and a color, with 72 triangle indices, and optionally attaches extra data.
 // @fnv 0x004b2eb0

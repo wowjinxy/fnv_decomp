@@ -134,7 +134,7 @@ S5a* S5a::ScriptCompiler_ctor()
     return this;
 }
 
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 struct ScriptVariableData
 {
@@ -249,7 +249,7 @@ void TESDataHandler::ClearHairList()
     }
 }
 
-void* __cdecl memset(void* dst, int c, unsigned int n);
+void* __cdecl memset(void* dst, int c, size_t n);
 
 struct FUN_005af370_shell
 {
@@ -382,7 +382,7 @@ bool ScriptCompiler::CompilePartialScript(Script* apScript, TESObjectREFR* apOwn
     return bResult;
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 char* __cdecl ourCalloc(int, int);
 
 extern char $SG3295[];
@@ -471,7 +471,7 @@ FUN_005ae5c0::~FUN_005ae5c0()
 }  // namespace fnv_005ae5c0
 
 extern "C" int __cdecl isalnum(int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 struct ScriptLineBuffer
 {
@@ -1255,7 +1255,7 @@ int ScriptBlockScanner::ScriptCompiler_CountIfLines(CStringArgument* apCompileDa
 
 // CRT isalnum in the game image
 int __cdecl FUN_00ec86e1(int c);
-int strcpy_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
 void* __memcpy(void* dst, const void* src, unsigned int size);
 
 typedef bool(__cdecl* ScriptParseFunctionB15)(unsigned short usParamCount, void* pParams,
@@ -1846,7 +1846,7 @@ void Owner5AE6C0::ScriptCompileData_ClearAllReferenceObjects()
 void __cdecl ReportScriptError(CStringArgument* a, const char* fmt, ...);
 unsigned char __cdecl ScriptCompiler_GetFunction(ScriptVariableData* apWord);
 extern "C" char* strchr(char* s, int c);
-int __cdecl strcpy_s(char* dst, unsigned int n, const char* src);
+int __cdecl strcpy_s(char* dst, size_t n, const char* src);
 extern "C" int isalnum(int c);
 extern "C" int isalpha(int c);
 extern "C" void* _FNV_DynamicCast(void* obj, int a, void* src, void* dst, int b);

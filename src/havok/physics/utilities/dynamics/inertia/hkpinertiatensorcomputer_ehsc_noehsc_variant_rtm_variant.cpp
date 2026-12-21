@@ -719,7 +719,7 @@ struct S00cf0f40_Arr
         m_iElementCount = n;
     }
 };
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 inline void S00cf0f40_Swap4(void* p)
 {
     unsigned int t;
@@ -1325,7 +1325,7 @@ struct CapsuleMassBody
 };
 struct CapsuleMassElement
 {
-    static __forceinline void* operator new(unsigned int, void* p)
+    static __forceinline void* operator new(size_t, void* p)
     {
         return p;
     }

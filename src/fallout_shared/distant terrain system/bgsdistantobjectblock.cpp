@@ -27,7 +27,7 @@
 #include "../../bssystem/filefinder_filefinder_decls.h"
 #include <cstdio>
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 void __cdecl operator delete(void* object);
 
 

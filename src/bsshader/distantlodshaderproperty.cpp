@@ -81,7 +81,7 @@ struct S_A
     }
     void FUN_00b6f0b0();
     void BSTextureManager_PrecreateTextures(unsigned int apRenderer);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return DAT_011f6238.Alloc(n);
     }
@@ -295,7 +295,7 @@ struct S_B
         DAT_011f6238.Free(this);
     }
     void FUN_00b97690();
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return DAT_011f6238.Alloc(n);
     }
@@ -921,7 +921,7 @@ struct Resource : NiRefObject
 
     virtual void v00();
 
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
 };
 
 struct CacheEntry
@@ -980,7 +980,7 @@ struct Input
     void* key;
 };
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 
 int __cdecl PrintError(char*, unsigned int, const char*, ...);
 

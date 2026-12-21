@@ -117,7 +117,7 @@ class NiShaderConstantMap
             m_kConstantName = other.m_kConstantName;
             return *this;
         }
-        static void* operator new[](unsigned int size) throw()
+        static void* operator new[](size_t size) throw()
         {
             return g_memoryManager.Allocate(size);
         }
@@ -130,9 +130,9 @@ class NiShaderConstantMap
     static ShaderConstantMapEntry* ms_pkConstantMap;
     static unsigned int ms_uiConstantMapEntryCount;
 };
-extern "C" int strcpy_s(char*, unsigned int, const char*);
+extern "C" int strcpy_s(char*, size_t, const char*);
 // The mutable-source C++ overload is distinct from the CRT entry point.
-int strcpy_s(char*, unsigned int, char*);
+int strcpy_s(char*, size_t, char*);
 extern "C" char* strchr(char*, int);
 extern "C" int isdigit(int);
 extern "C" char* strtok_s(char*, const char*, char**);

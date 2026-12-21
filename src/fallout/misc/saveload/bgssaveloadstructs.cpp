@@ -208,7 +208,7 @@ void FUN_00853570_shell::BGSNumericIDIndex_SetNumericID(unsigned int aiNumericID
     ((unsigned char*)this)[2] = (unsigned char)iElementIndex;
 }
 
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 extern int DAT_011a2428[];
 extern unsigned int DAT_011de3e0;
 extern unsigned char DAT_011de360[];
@@ -385,7 +385,7 @@ void __thiscall FormNameEntry::BuildFormName(char* apName, unsigned int aiNameSi
     }
 }
 
-void* operator new(unsigned int);
+void* operator new(size_t);
 
 int __cdecl Object_CompareSumsDescending(FUN_008547f0_shell*, FUN_008547f0_shell*);
 

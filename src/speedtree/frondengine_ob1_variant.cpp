@@ -1,3 +1,6 @@
+#ifdef __clang__   // the placement new this file declares inside namespaces, for clang
+#include <new>
+#endif
 
 // src/speedtree/frondengine_ob1_variant.cpp - flag-variant unit created 2026-10-25 by flag_proofs.py: contributor code for these functions matched byte for
 // byte only under /MT /Od /Oy- /GS /EHsc /Gy /Ob1 (unit src/speedtree/frondengine.cpp lists /MT /Od /Oy- /GS /EHsc /Gy). Declarations copied from that unit's skeleton; move the functions
@@ -263,7 +266,7 @@ struct FUN_00ec78f1_t
     void* __thiscall FUN_00ec78f1(int* out);
 };
 void __stdcall FUN_00ec7894(FUN_00ec78f1_t* info, const char* fmt);
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 extern int DAT_010176f8;
 extern int DAT_01140ef8;
 void* __cdecl Object_AllocateElementStorage_00b23980(unsigned int n);
@@ -763,7 +766,7 @@ Iter* __thiscall Iter::ProcessAndReturnValue_00b235e0(int _Off)
     return this;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // @fnv 0x00b23b50
 // src: GUESS 0x00b23b50 (confidence: low)
@@ -1344,7 +1347,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -2899,16 +2902,18 @@ VecQ& VecQ::UpdateState_00b1d130(const VecQ& _Right)
 }
 
 namespace fnv_00b1d8a0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace vct1d8a0 {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -4105,16 +4110,18 @@ void __thiscall FUN_00b1df10_obj::UpdateState_00b1df10()
 }
 
 namespace fnv_00b1e090 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace ctoraca {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -5432,16 +5439,18 @@ void VcVector::ClearAllElements()
 }
 
 namespace fnv_00b1e3e0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace vct1e3e0 {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -7308,7 +7317,7 @@ void VecQ::UpdateState_00b1ecf0(CItQ _Where, unsigned _Count, const ElQ& _Val)
 }  // namespace fnv_00b1ecf0
 
 namespace buyElement24 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -7701,8 +7710,10 @@ bool BxVector::UpdateState_00b1f590(unsigned int _Capacity)
 }
 
 namespace fnv_00b1f800 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
-int __cdecl memcpy_s(void*, unsigned int, const void*, unsigned int);
+#endif
+int __cdecl memcpy_s(void*, size_t, const void*, size_t);
 struct EraseSecureTag
 {
 };
@@ -7773,7 +7784,9 @@ struct EraseElement
     }
 };
 unsigned int __cdecl FUN_00ec7c56();
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 EraseElement* __cdecl Frondengine_EvaluateValue_00b23830(EraseElement*, EraseElement*, EraseElement*);
 struct EraseVector;
 struct EraseIteratorBase
@@ -7924,7 +7937,9 @@ EraseIterator EraseVector::ProcessAndReturnValue_00b1f800(EraseConstIterator fir
 }  // namespace fnv_00b1f800
 
 namespace fnv_00b1f9e0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
+#endif
 extern int DAT_010173f0;
 namespace tidyb1f9 {
 void FUN_00ec7c56();
@@ -7933,7 +7948,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -8858,7 +8873,7 @@ void FUN_00b1f9e0::ReleaseStorage_00b1f9e0()
 
 namespace fnv_00b1fbe0 {
 namespace buyb1f {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -9529,16 +9544,18 @@ void VecQ::InsertFilledElements_00b20360(CItQ _Where, unsigned _Count, const ElQ
 }  // namespace fnv_00b20360
 
 namespace fnv_00b20ba0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace auxb20b {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -11923,16 +11940,18 @@ FUN_00b23520_It& FUN_00b23520_It::ProcessAndReturnValue_00b23520(int _Off)
 }
 
 namespace fnv_00b23760 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace cpyb237 {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -13035,7 +13054,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -13392,9 +13411,11 @@ EUMB* __cdecl Frondengine_EvaluateValue_00b23930(EUMB* _First, EUMB* _Last, EUMB
 }  // namespace fnv_00b23930
 
 namespace fnv_00b239e0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace cbkb239 {
 template <class T> inline void swap(T& _Left, T& _Right)
 {
@@ -13410,7 +13431,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -14784,7 +14805,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -15148,7 +15169,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -15536,7 +15557,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -15924,7 +15945,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -16321,7 +16342,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -17571,7 +17592,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -17956,7 +17977,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -18458,7 +18479,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -18683,16 +18704,18 @@ Elem64a0* __cdecl Object_ProcessAndReturnValue_00b264a0(Elem64a0* _First, Elem64
 }  // namespace fnv_00b264a0
 
 namespace fnv_00b26ab0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace swapb26a {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -19721,16 +19744,18 @@ void __cdecl Frondengine_ProcessEntries_00b26b50(SFrondGuideEntry* first, int ho
 }
 
 namespace fnv_00b26ce0 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace cbkb26c {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -20650,16 +20675,18 @@ ElQ* Frondengine_ProcessEntries_00b26db0(ElQ* first, ElQ* last, ElQ* dest)
 }  // namespace fnv_00b26db0
 
 namespace fnv_00b26e80 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace pushb26e {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -21537,16 +21564,18 @@ void Object_ProcessEntries_00b26e80(GvElem* _First, int _Hole, int _Top, GvElem 
 }  // namespace fnv_00b26e80
 
 namespace fnv_00b26f90 {
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void* _Ptr) throw();
 inline void operator delete(void*, void*) throw()
 {}
+#endif
 namespace popb26f {
 void FUN_00ec7c56();
 template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -22821,7 +22850,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -23602,7 +23631,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -24621,7 +24650,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -24896,9 +24925,11 @@ template <class _Ty> class vectorS : public _Vector_valS<_Ty>
     pointer _Mylast;
     pointer _Myend;
 };
-extern "C" unsigned int __cdecl strlen(const char* pcString);
-extern "C" int __cdecl memcpy_s(void* pvDst, unsigned int uiDstSize, const void* pvSrc, unsigned int ItemUpdateArray);
-void* __cdecl operator new(unsigned int uiSize);
+extern "C" size_t __cdecl strlen(const char* pcString);
+extern "C" int __cdecl memcpy_s(void* pvDst, size_t uiDstSize, const void* pvSrc, size_t ItemUpdateArray);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t uiSize);
+#endif
 namespace std {
 class bad_alloc
 {
@@ -25424,10 +25455,12 @@ SA4830* __cdecl Object_ProcessAndReturnValue_00b23b00(SA4830* _First, SA4830* _L
 
 namespace fnv_00b24180 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 inline void FreeQ(void* p)
 {
     FormHeapFreeAndLog_00401030(p);
@@ -25485,10 +25518,12 @@ void Object_ConstructFilledRange(ElemQ* first, unsigned int n, const ElemQ& val)
 
 namespace fnv_00b243a0 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 struct StrY
 {
     char b[0x1c];
@@ -25537,10 +25572,12 @@ void Object_ProcessEntries_00b243a0(FUN_00b22f80* first, unsigned int n, const F
 
 namespace fnv_00b24580 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 inline void FreeQ(void* p)
 {
     FormHeapFreeAndLog_00401030(p);
@@ -25745,7 +25782,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -26029,9 +26066,11 @@ template <class _Ty> class vectorS : public _Vector_valS<_Ty>
     pointer _Mylast;
     pointer _Myend;
 };
-extern "C" unsigned int __cdecl strlen(const char* pcString);
-extern "C" int __cdecl memcpy_s(void* pvDst, unsigned int uiDstSize, const void* pvSrc, unsigned int ItemUpdateArray);
-void* __cdecl operator new(unsigned int uiSize);
+extern "C" size_t __cdecl strlen(const char* pcString);
+extern "C" int __cdecl memcpy_s(void* pvDst, size_t uiDstSize, const void* pvSrc, size_t ItemUpdateArray);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t uiSize);
+#endif
 namespace std {
 class bad_alloc
 {
@@ -26620,7 +26659,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -26904,9 +26943,11 @@ template <class _Ty> class vectorS : public _Vector_valS<_Ty>
     pointer _Mylast;
     pointer _Myend;
 };
-extern "C" unsigned int __cdecl strlen(const char* pcString);
-extern "C" int __cdecl memcpy_s(void* pvDst, unsigned int uiDstSize, const void* pvSrc, unsigned int ItemUpdateArray);
-void* __cdecl operator new(unsigned int uiSize);
+extern "C" size_t __cdecl strlen(const char* pcString);
+extern "C" int __cdecl memcpy_s(void* pvDst, size_t uiDstSize, const void* pvSrc, size_t ItemUpdateArray);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t uiSize);
+#endif
 namespace std {
 class bad_alloc
 {
@@ -27346,10 +27387,12 @@ E48C0* __cdecl Object_ProcessAndReturnValue_00b248c0(E48C0* _First, E48C0* _Last
 
 namespace fnv_00b25ba0 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 struct StrY
 {
     char b[0x1c];
@@ -27399,10 +27442,12 @@ FUN_00b22f80* Object_ProcessEntries_00b25ba0(FUN_00b22f80* first, FUN_00b22f80* 
 
 namespace fnv_00b25ca0 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 inline void FreeQ(void* p)
 {
     FormHeapFreeAndLog_00401030(p);
@@ -27476,10 +27521,12 @@ ElemQ* Object_ProcessEntries_00b25ca0(ElemQ* first, ElemQ* last, ElemQ* dest)
 
 namespace fnv_00b25e20 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 inline void FreeQ(void* p)
 {
     FormHeapFreeAndLog_00401030(p);
@@ -27553,10 +27600,12 @@ ElemQ* Object_ProcessEntries_00b25e20(ElemQ* first, ElemQ* last, ElemQ* dest)
 
 namespace fnv_00b25fa0 {
 void FormHeapFreeAndLog_00401030(void* p);
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
+#endif
 inline void FreeQ(void* p)
 {
     FormHeapFreeAndLog_00401030(p);
@@ -30344,10 +30393,10 @@ FUN_00b22ff0::FUN_00b22ff0(const FUN_00b22ff0& _Right) : VectorOperations(_Right
 }
 
 namespace FrondComputeCrt {
-extern "C" unsigned __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 }
 void __cdecl operator delete(void*);
-void* __cdecl operator new(unsigned);
+void* __cdecl operator new(size_t);
 int* __cdecl GetErrorNumber();
 char* __cdecl GetErrorText(int);
 inline IdvFileError::IdvFileError(const std::string& message, bool systemError)

@@ -15,7 +15,7 @@
 #include "../../../../include/PixelDataExpander.h"
 #include "../../../../include/RecursiveSpinLock.h"
 
-__forceinline void* operator new(unsigned int, void* memory) throw() { return memory; }
+__forceinline void* operator new(size_t, void* memory) throw() { return memory; }
 
 inline NiPalette* NiPixelData::GetPalette() const throw()
 {
@@ -916,7 +916,7 @@ void __cdecl NiDevImageConverter_ConvertPAL8To32(unsigned int uiWidth, unsigned 
             *pDstPixel++ = auiTable[*pSrc++];
 }
 
-void strcpy_s(char* dst, unsigned int size, const char* src);
+void strcpy_s(char* dst, size_t size, const char* src);
 
 inline NiImageReader* const& NiDevImageConverter::GetNext(NiTListItem<NiImageReader*>*& pkPos)
 {
@@ -1307,7 +1307,7 @@ struct ReaderAllocator
 extern ReaderAllocator DAT_011f6238;
 struct ReaderStorage
 {
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return DAT_011f6238.Allocate(size);
     }

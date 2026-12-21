@@ -1407,7 +1407,9 @@ bool __thiscall FUN_00862430_cls::HasInvalidComponents(FUN_00862430_vec* pVec)
 class TESTopicInfo;
 template <class T> class NiTMallocInterface;
 namespace fnv_008632a0 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 
 
@@ -2623,7 +2625,7 @@ extern TESObjectREFR* g_player_861f20;
 extern SaveLoadDataHandler* g_dh_861f20;
 extern int DAT_011de500;
 
-int sprintf_s(char*, unsigned int, const char*, ...);
+int sprintf_s(char*, size_t, const char*, ...);
 
 // @fnv 0x00861f20
 // pdb: TESSaveLoadGame::TestAllCells | TESSaveLoadGame.obj | retail, string-set bridge, high
@@ -3759,10 +3761,10 @@ struct SaveSetting
 extern SaveSetting g_011c3f74;
 const char* PrepareScriptMessage(const char*, bool);
 char* BSUtilities_GetPersonalPath();
-int sprintf_s(char*, unsigned int, const char*, ...);
+int sprintf_s(char*, size_t, const char*, ...);
 char* strrchr_0040ab30(char*, int);
 unsigned int BSStringLength(const char*);
-extern "C" int _strnicmp(const char*, const char*, unsigned int);
+extern "C" int _strnicmp(const char*, const char*, size_t);
 char* FUN_004812f0(const char*, const char*);
 int FUN_00ec862c(const char*, const char*);
 // FileFinder::Exist (0x00456a20) is static; no shared FileFinder header exists yet.
@@ -5673,7 +5675,7 @@ struct PixelData
     int unk68;
     int unk6c;
     int unk70;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     PixelData(unsigned int, unsigned int, const PixelFormat&, unsigned int, unsigned int);
     void* NiPixelData_GetPixels(unsigned int, unsigned int);
@@ -7743,7 +7745,7 @@ void __thiscall Host58030::TESSaveLoadGame_SaveGlobalData(int apFile)
 #include "../../include/MEM_CONTEXT.h"
 extern const char DAT_010804c8[];
 extern const char DAT_01080750[];
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 extern "C" void __cdecl ProgramFlow(const char*);
 
 struct SaveMemory
@@ -9644,7 +9646,7 @@ struct Flame77 : CreatedForm77
     Flame77();
 };
 
-void* operator new(unsigned int);
+void* operator new(size_t);
 void operator delete(void*);
 enum MEM_CONTEXT;
 

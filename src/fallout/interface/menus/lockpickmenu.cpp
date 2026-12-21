@@ -353,8 +353,8 @@ struct Renderer
 };
 struct FUN_00aa13e0
 {  // allocator base: supplies the class operator new
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
 };
 struct FUN_00a712f0 : FUN_00aa13e0
 {  // camera object, size 0x114

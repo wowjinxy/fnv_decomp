@@ -847,8 +847,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetPrivateProfileString
     const char* lpAppName, const char* lpKeyName, const char* lpDefault, char* lpReturnedString, unsigned long nSize,
     const char* lpFileName);
 extern "C" long __cdecl strtol(const char* str, char** endptr, int base);
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
-extern "C" int __cdecl strcat_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
+extern "C" int __cdecl strcat_s(char* dst, size_t size, const char* src);
 
 extern char DAT_01202fa0[];
 extern const char* DAT_011a2ff8;

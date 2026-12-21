@@ -385,7 +385,7 @@ int BSFaceGenManager_GetForcedLod()
     return DAT_0119b4e4;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 extern "C" void __cdecl _security_check_cookie(unsigned int);
 struct RaceEditorNameAccess : TESRace
 {
@@ -743,7 +743,7 @@ void TESRace::SetBodyTextureModelPath(int aiIndex, const char* path)
     m_kFaceGenTextureModels[aiIndex].SetModelFilePath(path);
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern BGSVoiceType* DAT_011cb298;
 extern BGSVoiceType* DAT_011cb29c;
 extern const char* DAT_01199fe8[2][8];
@@ -807,7 +807,7 @@ void TESRace::ResetFormData()
     m_pYoungerRace = 0;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 bool __cdecl TESForm_QEndianSwapOnSave();
 void __cdecl TESForm_AddChunk(unsigned int);
 void __cdecl TESForm_AddChunkArray(unsigned int, const void*, unsigned int);
@@ -1440,16 +1440,16 @@ struct FUN_005dd590_C
 
 struct FUN_00649680_C
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     char pad[0x1c0];
     FUN_00649680_C();
 };
 
 struct FUN_006628c0_C
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     char pad[0xec];
     FUN_006628c0_C();
     virtual void v00();
@@ -1588,7 +1588,7 @@ struct RaceTexture : TESRace
     bool TESRace_GetBodyTexture(NiPointer<NiSourceTexture>&, NiPointer<NiTexture>&, TESNPC*, BIPED_OBJECT, bool);
     void* TESRace_GetMeanFaceCoord(int);
 };
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 void __cdecl FNV_Warning(const char*, ...);
 NiTexture* __cdecl GetFaceGenManagerValue();
 const char* __cdecl GetModelEgtFilename(BSStringT<char>*, const char*);
@@ -1693,7 +1693,7 @@ template <int N> struct RaceLoadEndianTag
 };
 void __cdecl BSEndian_00401080(int*, RaceLoadEndianTag<4>);
 void* __cdecl ourMemset(void*, int, unsigned int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct RaceLoadReactionEndian
 {

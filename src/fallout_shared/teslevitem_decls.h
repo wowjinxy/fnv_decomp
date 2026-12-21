@@ -16,7 +16,7 @@ class ContainerItemExtra
 {
   public:
     unsigned int pOwnerForm[3]; // src: XBOX_RETAIL_PDB +0x0 (old: data)
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     ContainerItemExtra();
     bool Load(TESFile*);
@@ -32,6 +32,6 @@ class LeveledObject
     void LEVELED_OBJECT_FILE_Endian();
 };
 extern LeveledObject* DAT_011c8f1c;
-extern "C" void* __cdecl memset(void*, int, unsigned int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
+extern "C" void* __cdecl _alloca(size_t);
 #endif

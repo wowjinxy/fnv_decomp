@@ -90,7 +90,7 @@ public:
 #include "../../include/StrArr.h"
 
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 inline V4::V4() {}
 inline V4::V4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
 inline void V4::operator=(const V4& other)
@@ -274,7 +274,7 @@ OwnerMap* __fastcall DestroyOwnerMap(OwnerMap* self, void*, bool dealloc)
 }
 
 void __cdecl FUN_00b60d80(void);
-extern "C" void __cdecl operator delete(void*, unsigned int);
+extern "C" void __cdecl operator delete(void*, size_t);
 
 struct FUN_00b61220_class
 {
@@ -294,7 +294,7 @@ void* FUN_00b61220_class::TallGrassShaderProperty_ScalarDtor(int aiFlags)
 }
 
 // The room map and its slot methods are defined in accumulator_rooms.inl.
-extern "C" void __cdecl operator delete(void* p, unsigned int size);
+extern "C" void __cdecl operator delete(void* p, size_t size);
 
 // @fnv 0x00b66570
 void BSShaderAccumulator::FinishAccumulatingPostResolveDepth()
@@ -317,7 +317,7 @@ int __cdecl Object_ComputeValue_00b66760(int a)
 
 void __cdecl FUN_00b6a520();
 
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 
 struct FUN_00b6adb0_class
 {
@@ -335,7 +335,7 @@ void* FUN_00b6adb0_class::FUN_00b6adb0(int flags)
 }
 
 void __cdecl FUN_00b6aef0();
-void __cdecl operator delete(void* p, unsigned int) throw();
+void __cdecl operator delete(void* p, size_t) throw();
 
 struct FUN_00b6b160_class
 {
@@ -555,7 +555,7 @@ void FUN_00b6f460_class::LoadAndSetAdditional(NiStream* kStream)
     }
 }
 
-extern "C" void* __cdecl memmove(void* dst, const void* src, unsigned int n);
+extern "C" void* __cdecl memmove(void* dst, const void* src, size_t n);
 struct FUN_00b71ad0_class
 {
     void CopySourceData(const void* src);
@@ -1056,8 +1056,8 @@ template <> NiPointer<FnvB60280Ref>& NiPointer<FnvB60280Ref>::operator=(FnvB6028
     return *this;
 }
 
-extern "C" unsigned int __cdecl strlen(const char*);
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
+extern "C" size_t __cdecl strlen(const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
 void* __cdecl _NiMalloc_00aa1070(unsigned int);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
@@ -1600,7 +1600,7 @@ class RenderPassB66
   public:
     RenderPassB66(void* pvOwner, int iType, ...);
 
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return g_memoryManager.Allocate(uiSize);
     }
@@ -2770,7 +2770,7 @@ struct RenderTarget_b6d170
     int unk34;
     int unk38;
     int unk3C;
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
     RenderTarget_b6d170(void* tex, int a, void* depth);
     static RenderTarget_b6d170* __cdecl BSRenderedTexture_Create(const NiFixedString& aName, unsigned int aiWidth,
                                                                   unsigned int aiHeight, TexPrefs_b6d170* arPrefs, int aeMultiSamplePreference,
@@ -3390,7 +3390,7 @@ class BlobBase_cls
     unsigned int unk58;
     unsigned int unk5c;
 
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return Object_DispatchCommandFour(size);
     }
@@ -6055,7 +6055,7 @@ struct B6AE60Obj
     int unk148;
     int unk14c;
     B6AE60Obj();
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return Object_DispatchCommandFour(size);
     }
@@ -6341,7 +6341,7 @@ void* __cdecl Object_DispatchCommandFour(unsigned int size);
 struct FUN_00b6abb0
 {
     FUN_00b6abb0();
-    static void* operator new(unsigned int size, unsigned int requestedSize)
+    static void* operator new(size_t size, unsigned int requestedSize)
     {
         return Object_DispatchCommandFour(requestedSize);
     }
@@ -8642,7 +8642,7 @@ struct FUN_00537bf0
 {
     int unk00, unk04, unk08, unk0c, unk10, unk14, unk18, unk1c, unk20, unk24, unk28;
     FUN_00537bf0(unsigned int);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return Object_DispatchCommandFour(n);
     }
@@ -9227,7 +9227,7 @@ class B61PropBase
     unsigned short m_usFlags;
     unsigned char m_ucTestRef;
     unsigned char unk1b;
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return Object_DispatchCommandFour(uiSize);
     }
@@ -9677,7 +9677,7 @@ class B61Loaded : public FnvB60280Ref
         if (InterlockedDecrement(&m_ref) == 0)
             delete this;
     }
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return g_memoryManager.Allocate(uiSize);
     }
@@ -9709,7 +9709,7 @@ class B61Entry : public B61Ref
     unsigned char m_ucKind;
     unsigned char m_ucPending;
     unsigned short m_usGroup;
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return Object_DispatchCommandFour(uiSize);
     }

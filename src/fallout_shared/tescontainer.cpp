@@ -548,7 +548,9 @@ bool __cdecl TESContainer_IsGold(TESObject* pObj)
 }
 
 namespace fnv_004818e0 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 namespace N {
 struct ContainerItemExtra
 {
@@ -1062,7 +1064,7 @@ bool TESContainer::CompareWithBase(BaseFormComponent* apCompareFC)
     return false;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 // The shared header has no declaration for this operation; the free helper keeps the object in ECX.
 // Copies the object list in reverse order, then removes entries that share the same object pointer.
 // @fnv 0x00482b00

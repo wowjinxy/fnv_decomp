@@ -48,7 +48,7 @@ enum FogFunction
     FOG_VERTEX_ALPHA = 2
 };
 
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 void* __cdecl NiMalloc(unsigned int);
 char* __cdecl NiSprintf(char*, unsigned int, const char*, ...);
 
@@ -110,7 +110,7 @@ struct PropertyCloneRoutines
 void* __cdecl Object_DispatchCommandFour(unsigned int);
 void __stdcall CreateVertexBufferSet(void*, int);
 
-void* __cdecl operator new(unsigned int, void* p)
+void* __cdecl operator new(size_t, void* p)
 {
     return p;
 }

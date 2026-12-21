@@ -44,7 +44,7 @@ public:
 #include "../../../include/PathingLocation.h"
 #include "../../../include/TwoIntRecord.h"
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 namespace std {
 float abs(float);
@@ -1451,7 +1451,7 @@ MidCopy& MidCopy::AssignFrom(const MidCopy& other)
 
 extern void* DAT_0106b1f4;
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct FUN_0069b360_shell
 {
@@ -3359,8 +3359,8 @@ struct NavChange;
 
 struct NavChange
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     virtual ~NavChange();
     unsigned int unk04, state;
     NavObstaclePtr obstacle;

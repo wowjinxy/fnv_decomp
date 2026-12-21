@@ -103,7 +103,7 @@ struct ShaderExtraDataObject : NiAVObject
 };
 __forceinline NiFixedString::operator const char*() const { return m_kHandle; }
 
-inline void* operator new(unsigned int, void* location) { return location; }
+inline void* operator new(size_t, void* location) { return location; }
 
 class Direct3DDeviceInterface
 {

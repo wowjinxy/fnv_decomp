@@ -1,6 +1,9 @@
 #include <d3d9.h>
 #include <float.h>
 #include <limits.h>
+#ifdef __clang__   // the placement new this file declares inside namespaces, for clang
+#include <new>
+#endif
 #include "../../include/BSShaderProperty.h"
 #include "../../include/NiTListItem.h"
 // bsshader/bsbatchrenderer.cpp: BSBatchRenderer and rendering helpers (43 functions)

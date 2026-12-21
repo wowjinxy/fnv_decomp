@@ -220,9 +220,9 @@ class TESNPCFileAccess : public TESFileFormVersion
     const char* GetFilename();
 };
 
-extern "C" void* __cdecl _alloca(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
-void* __cdecl operator new(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
+extern "C" void* __cdecl memset(void*, int, size_t);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 void __cdecl operator delete[](void*);
 template <int N> struct EndianSizeTag
@@ -300,7 +300,7 @@ class SceneObjectLookup
 };
 const char* TESRace_GetHeadPartNodeName(bool);
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 extern const char* DAT_01188b98[];
 
 

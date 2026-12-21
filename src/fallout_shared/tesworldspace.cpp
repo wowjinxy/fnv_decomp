@@ -28,7 +28,7 @@ class Tile;
 class TESSound;
 class TESQuest;
 class TESEffectShader;
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 extern float DAT_01031920;
 extern const char DAT_010187a0[];
 int Warning(const char*, ...);
@@ -334,7 +334,7 @@ void TESWorldSpace::RemovePersistentRef(TESObjectREFR* apRef)
     }
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 extern float const DAT_01015f5c;
 
 struct OFFSET_DATA_24
@@ -1334,8 +1334,8 @@ void TESWorldSpace::InitializeData_00583070()
 
 struct A51BF0Base
 {
-    static void* __cdecl operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* __cdecl operator new(size_t);
+    static void operator delete(void*, size_t);
 };
 
 struct FUN_00c5a9d0 : A51BF0Base
@@ -2105,7 +2105,7 @@ void WorldSpaceSaveMethods::TESWorldSpace_Save()
 extern "C" void* _FNV_DynamicCast(void*, int, const void*, const void*, int);
 extern char _FNV_RTTI_TESForm;
 extern char _FNV_RTTI_TESWorldSpace;
-void* __cdecl memcpy(void*, const void*, unsigned int);
+void* __cdecl memcpy(void*, const void*, size_t);
 struct FUN_0058efd0
 {
     unsigned int unk000;
@@ -3044,9 +3044,11 @@ bool WorldSpacePointQueryMethods::ContainsPoint(const NiPoint3* position)
 }
 
 namespace fnv_00583560 {
-extern "C" void* _alloca(unsigned int);
-void* operator new(unsigned int);
+extern "C" void* _alloca(size_t);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* operator new(size_t);
 void operator delete(void*);
+#endif
 struct B006815c0
 {
     float x, y;

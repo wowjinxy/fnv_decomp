@@ -289,9 +289,9 @@ class ModelLoader
 extern ModelLoader* g_modelLoader;
 extern const char* DAT_01199bcc[];
 extern char DAT_011a9448;
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 int Warning(const char*, ...);
 #include "../../include/ANIM_GROUP_ACTION.h"
 // No shared Animation.h is available yet; retain the canonical per-file layout.
@@ -2361,7 +2361,7 @@ void* DelStandIn::FUN_0048efc0(unsigned int flags)
 }
 }
 
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 struct NiFixedStr
 {
     operator const char*() const;
@@ -4103,7 +4103,7 @@ bool FUN_004981f0_shell::Animation_SpecialIdleLoaded()
 
 // The shared base has no nontrivial destructor, so it cannot emit this cleanup region.
 namespace fnv_0048f220 {
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
 struct NiFixedStr
 {
     operator const char*() const;
@@ -4186,7 +4186,7 @@ void S_00490400_Anim::Animation_AddAnimationsFromList(AnimationList<const char*>
     }
 }
 
-extern "C" int __cdecl _strnicmp(const char* pcA, const char* pcB, unsigned int ItemUpdateArray);
+extern "C" int __cdecl _strnicmp(const char* pcA, const char* pcB, size_t ItemUpdateArray);
 extern "C" int __cdecl tolower(int c);
 unsigned int BSStringLength(const char* pcString);
 
@@ -4726,8 +4726,8 @@ struct Root490
 };
 struct Seq490 : Root490
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     Seq490(Group490*, Root490*);
     unsigned int GetCount();
     void GetTarget(unsigned int, char*);

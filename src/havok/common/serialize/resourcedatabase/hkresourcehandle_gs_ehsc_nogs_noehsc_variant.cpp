@@ -230,7 +230,7 @@ void S00e2e3f0_Obj::hkMemoryResourceHandle_clearExternalLinks()
     m_uiItemCount = 0;
 }
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 extern "C" int __cdecl hkString_strCmp(const char*, const char*);
 
 // Two tagged strings (release at 0x00cb0c00), unlike include/Pair.h's integer/reference pair.
@@ -844,7 +844,7 @@ void __cdecl hkArrayUtil_reserveMore(hkMemoryAllocator* mem, void* array, int si
 template <class T> struct hkRefPtrE2E
 {
     T* m_pRetainedObject;
-    static void* operator new(unsigned int, void* p) throw()
+    static void* operator new(size_t, void* p) throw()
     {
         return p;
     }

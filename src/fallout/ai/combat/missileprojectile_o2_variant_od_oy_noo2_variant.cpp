@@ -229,7 +229,7 @@ class OwnerBase_t
     unsigned int m_04;
     unsigned int m_08;
 
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return Object_DispatchCommandFour(size);
     }
@@ -469,7 +469,7 @@ struct S_cbde40_Obj
     int unk08;
     int unk0c;
     int unk10;
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return DAT_011f6238.Game_DoHeapAlloc(n);
     }
@@ -710,7 +710,7 @@ struct PathRef
     int unk08;
     int unk0C;
     PathRef(Path* arInfo);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return Object_DispatchCommandFour(n);
     }

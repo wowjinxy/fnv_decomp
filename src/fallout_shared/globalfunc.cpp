@@ -103,7 +103,7 @@ inline NiPoint3 operator*(float scalar, const NiPoint3& point)
 
 class BSShaderPPLightingProperty;
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 class BipedNodeNames
@@ -170,11 +170,11 @@ int GetIsControllerConnected_();
 LANGUAGE GetConfiguredLanguage();
 const char* LocateString(const char*, const char*);
 template <class T> unsigned int BSStringLength(const T*);
-int strcat_s(char*, unsigned int, const char*);
-extern "C" int memcpy_s(void*, unsigned int, const void*, unsigned int);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+int strcat_s(char*, size_t, const char*);
+extern "C" int memcpy_s(void*, size_t, const void*, size_t);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 #pragma intrinsic(memcpy)
-extern "C" unsigned int strlen(const char*);
+extern "C" size_t strlen(const char*);
 extern const char* DAT_01189038[4];
 extern const char* DAT_01188f84[5];
 
@@ -196,7 +196,7 @@ const NiFixedString& get_g_EditorMarker0();
 const NiFixedString& get_g_EditorMarker1();
 const NiFixedString& get_g_EditorMarker2();
 int BSstricmp(const char*, const char*);
-extern "C" int _strnicmp(const char*, const char*, unsigned int);
+extern "C" int _strnicmp(const char*, const char*, size_t);
 
 int BSSM_ShaderPropertyIsLighting(NiProperty*);
 class TESObjectLIGH;
@@ -2328,7 +2328,7 @@ class TimedTextEntry
 };
 
 template <class T> unsigned int BSStringLength(const T*);
-extern "C" int _strnicmp(const char*, const char*, unsigned int);
+extern "C" int _strnicmp(const char*, const char*, size_t);
 
 // Looks up the named sequence on obj's controller manager and returns the value of the first entry whose name starts with prefix, else 0.
 // @fnv 0x004b6220
@@ -3250,7 +3250,7 @@ class FUN_00b668b0 : public NiMemObject
   public:
     FUN_00b668b0();
     // This unit uses the sized allocation cleanup entry.
-    static void operator delete(void*, unsigned int);
+    static void operator delete(void*, size_t);
     unsigned int vtable;
     unsigned int referenceCount;
     unsigned int flags;

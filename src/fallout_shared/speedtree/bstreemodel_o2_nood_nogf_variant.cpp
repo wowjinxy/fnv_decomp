@@ -122,7 +122,7 @@ struct ColorAX
 };
 struct MemObjX
 {
-    static void* operator new(unsigned int auiSize);
+    static void* operator new(size_t auiSize);
     static void operator delete(void* apMem);
 };
 struct LeafDataX : public MemObjX
@@ -283,8 +283,8 @@ struct FUN_00666650 : PathingSolutionBase
     FUN_00666650();
     virtual ~FUN_00666650();
 };
-int strcpy_s(char* apDst, unsigned int auiSize, const char* apSrc);
-int strcat_s(char* apDst, unsigned int auiSize, const char* apSrc);
+int strcpy_s(char* apDst, size_t auiSize, const char* apSrc);
+int strcat_s(char* apDst, size_t auiSize, const char* apSrc);
 template <class T> unsigned int BSStringLength(const T* apString);
 // pdb: class FileFinder, size 0x10 (here 0x1), 1 members
 class FileFinder
@@ -459,7 +459,7 @@ struct Geometry
     int unkb8;
     int unkbc;
     int unkc0;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     Geometry(GeometryData*);
     void NiAVObject_AttachProperty(Property*);
@@ -673,7 +673,7 @@ struct Tree
     int unkec;
     int unkf0;
     int unkf4;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     Tree(Model*, Object*);
     void UpdateProperties();

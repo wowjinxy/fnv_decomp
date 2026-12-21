@@ -278,8 +278,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetPrivateProfileString
     const char* lpAppName, const char* lpKeyName, const char* lpDefault, char* lpReturnedString, unsigned long nSize,
     const char* lpFileName);
 extern "C" long __cdecl strtol(const char* str, char** endptr, int base);
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
-extern "C" int __cdecl strcat_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
+extern "C" int __cdecl strcat_s(char* dst, size_t size, const char* src);
 extern char DAT_01202fa0[];
 extern const char* DAT_011a2ff8;
 extern const char* DAT_011a7e60[];
@@ -6254,7 +6254,7 @@ Mgr* Mgr::Controls_Controls(int arg)
 struct S_00a25920_Obj
 {
     int unk00;
-    static __forceinline void* operator new(unsigned int)
+    static __forceinline void* operator new(size_t)
     {
         return DAT_011f6238.Allocate(0x14280);
     }

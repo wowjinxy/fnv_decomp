@@ -658,7 +658,7 @@ void Object_DecreaseCurrentLoveTesterActorValue()
 namespace fnv_00796100 {
 extern TES* g_TES;
 int __cdecl _sprintf_s(char* aBuf, int aSize, const char* aFmt, ...);
-int __cdecl strcpy_s(char* aDst, unsigned int aSize, const char* aSrc);
+int __cdecl strcpy_s(char* aDst, size_t aSize, const char* aSrc);
 void __cdecl FUN_004b7240(char* aDst, char* aSrc, unsigned int aSize);
 bool __cdecl Interface_Has360Controller();
 extern const char str_0101996c[];
@@ -1158,8 +1158,8 @@ struct FUN_00a712f0
     unsigned int unk108;
     unsigned int unk10c;
     unsigned int unk110;
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     FUN_00a712f0();
     void FUN_00712e60(const NiColorA&);
     void NiCamera_SetMaxFarNearRatio(float);
@@ -1667,8 +1667,8 @@ struct Light109 : Scene109
     int unk0f4;
     int unk0f8;
     Light109();
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
 };
 struct Loader109
 {

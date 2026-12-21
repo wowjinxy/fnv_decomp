@@ -295,15 +295,15 @@ inline void DeadQ6()
 }
 class Actor;
 bool __cdecl FileFinder_PlatformFindSingleFile(const char*);
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 const char* __cdecl strrchr(const char*, int);
 void* __cdecl _memmove(void*, const void*, unsigned int);
-void __cdecl strcat_s(char*, unsigned int, const char*);
+void __cdecl strcat_s(char*, size_t, const char*);
 #include "../../include/BSSimpleList.h"
 template <class T> inline BSSimpleList<T>::BSSimpleList() { m_item = 0; m_pkNext = 0; }
 template <class T> inline BSSimpleList<T>::~BSSimpleList() { RemoveAll(); }
 template <class T> inline bool BSSimpleList<T>::IsEmpty() { return (m_pkNext == 0 && m_item == 0) ? 1 : 0; }
-template <class T> inline void* BSSimpleList<T>::operator new(unsigned int size) { return g_memoryManager.Allocate(size); }
+template <class T> inline void* BSSimpleList<T>::operator new(size_t size) { return g_memoryManager.Allocate(size); }
 template <class T> inline void BSSimpleList<T>::operator delete(void* p) { g_memoryManager.Deallocate(p); }
 inline void CopyQ(char* d, const char* s, unsigned int n)
 {
@@ -382,7 +382,7 @@ struct FileMatchList
     {
         return next == 0 && data == 0;
     }
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return g_memoryManager.Allocate(size);
     }

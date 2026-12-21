@@ -43,7 +43,7 @@ class BoltShader : public BSShader
     virtual void vfn_140();
     BoltShader(NiD3DVertexDeclaration*);
     void UpdateShaderConstants();
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     // const NiRTTI* __cdecl BoltShader::*()
     // BoltShader
     // void __cdecl BoltShader::*()

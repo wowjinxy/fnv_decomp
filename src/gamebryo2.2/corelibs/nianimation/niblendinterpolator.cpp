@@ -688,7 +688,7 @@ void NiBlendInterpolator::SaveBinary(NiStream& kStream)
 // The engine replaces the global deallocation function with a sized variant;
 // this is the routine the original's deleting destructor calls with the size
 // of the object it is releasing.
-void __cdecl operator delete(void* p, unsigned int n);
+void __cdecl operator delete(void* p, size_t n);
 
 // Stand-in for NiBlendInterpolator (48 bytes, virtual destructor in vftable
 // slot 0).  The real class is the engine's blend interpolator: it owns an
@@ -697,7 +697,7 @@ void __cdecl operator delete(void* p, unsigned int n);
 struct FUN_00a37670_NiBlendInterpolator
 {
     virtual __declspec(noinline) ~FUN_00a37670_NiBlendInterpolator();
-    static void operator delete(void* p, unsigned int n);
+    static void operator delete(void* p, size_t n);
     int unk04;                      // NiObject
     float m_fLastTime;              // NiInterpolator
     unsigned char m_uiObjectFlags;         // +12
@@ -729,7 +729,7 @@ FUN_00a37670_NiBlendInterpolator::~FUN_00a37670_NiBlendInterpolator()
     m_ucInterpCount = 0;
 }
 
-void FUN_00a37670_NiBlendInterpolator::operator delete(void* p, unsigned int n)
+void FUN_00a37670_NiBlendInterpolator::operator delete(void* p, size_t n)
 {
     ::operator delete(p, n);
 }

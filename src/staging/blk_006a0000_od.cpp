@@ -1366,7 +1366,7 @@ void* __thiscall FUN_006a6340_class::FUN_006a6340(int flags)
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_006a6370_class
 {
     int* p;
@@ -1529,7 +1529,7 @@ FUN_006a8700_Class* FUN_006a8700_Class::AStarNode_AStarNode()
     return this;
 }
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 struct FUN_006a8a30_class
 {
     void __thiscall BSSimpleArray_WeaponData_1024_ConstructItems(int base, unsigned int count);
@@ -1846,7 +1846,7 @@ void* __thiscall S_006b3d90::AllocateAndConstructObject68()
     return q;
 }
 
-void* memset(void* dest, int value, unsigned int count);
+void* memset(void* dest, int value, size_t count);
 
 struct FUN_006b3de0_Class
 {
@@ -2060,7 +2060,7 @@ void* FUN_006b7eb0_t::NiTMapBase_NiTPointerAllocator_unsigned_int_unsigned_int_N
 }
 
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int value, unsigned int count);
+void* __cdecl memset(void* dest, int value, size_t count);
 struct FUN_006b8060_class
 {
     void* __thiscall NiTMapBase_DFALL_NiTMapItem_unsigned_int_NiTMap_unsigned_int_BSSimpleArray_NavMeshInfo_1024_unsigned_int_NiTMap_unsigned_int_BSSimpleArray_NavMeshInfo_1024_NiTMapBase(int size);
@@ -2079,7 +2079,7 @@ void* FUN_006b8060_class::NiTMapBase_DFALL_NiTMapItem_unsigned_int_NiTMap_unsign
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_0106c1d4;
 struct FUN_006b8160_class
 {
@@ -2760,7 +2760,7 @@ void FUN_006a2470_class::UpdateState_006a2470(unsigned int requested, unsigned i
 
 namespace fnv_006a64e0 {
 extern "C" void* __cdecl NiMalloc(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 struct FUN_006a64e0_class
 {
     int* m_p;
@@ -3169,7 +3169,7 @@ void FUN_006a69b0_Class::BSSimpleArray_NiColorA_1024_InitialSetup(unsigned int a
     }
 }
 
-void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
+void* __cdecl memcpy(void* dst, const void* src, size_t count);
 struct ScrapHeap2
 {
     void* Allocate(unsigned int a, unsigned int b);
@@ -4132,14 +4132,14 @@ struct PendingItem
     int m_iWordAt00;
     int m_iWordAt04;
     PendingItem();
-    void* operator new(unsigned int size, void* where);
+    void* operator new(size_t size, void* where);
     void operator delete(void* p, void* where);
 };
 
 PendingItem::PendingItem()
 {}
 
-void* PendingItem::operator new(unsigned int size, void* where)
+void* PendingItem::operator new(size_t size, void* where)
 {
     return where;
 }
@@ -4818,7 +4818,7 @@ unsigned int FUN_006b3fd0_cls::UpdateState_006b3fd0()
     return m_08 - 1;
 }
 
-void* operator new(unsigned int uiSize, void* pvWhere);
+void* operator new(size_t uiSize, void* pvWhere);
 void operator delete(void* pvMem, void* pvWhere);
 
 class C6B40F0Element
@@ -8019,12 +8019,14 @@ bool PathTriangleCheck::NavMeshObstacleCutter_CheckTriangleAgainstObstacle(Local
 }
 
 namespace fnv_006bf3c0 {
-inline void* operator new(unsigned int, void* p)
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
 inline void operator delete(void*, void*)
 {}
+#endif
 
 class FUN_006bf3c0_cls
 {
@@ -8325,7 +8327,7 @@ void FUN_006a1720_class::ResizeElementStorage(unsigned int requested, bool shrin
     }
 }
 
-void* __cdecl operator new(unsigned int size, void* placement);
+void* __cdecl operator new(size_t size, void* placement);
 struct FUN_006a14b0
 {
     unsigned int unk00;
@@ -11423,8 +11425,8 @@ namespace PathDebugRender {
 
 struct DbgObject
 {
-    static void* operator new(unsigned int auiSize);
-    static void operator delete(void* apMem, unsigned int);
+    static void* operator new(size_t auiSize);
+    static void operator delete(void* apMem, size_t);
     void NiMaterialProperty_SetEmittance(void* apKey);
     void NiMaterialProperty_SetAlpha(float c);
     void NiAVObject_AttachProperty(DbgObject* pkProperty);
@@ -12050,7 +12052,7 @@ void __thiscall FUN_006bf870_class::SetVtableAndProcessState_006bf870()
     reinterpret_cast<BSSimpleArray<SandBoxChoiceListItem>*>(this)->Clear(true);
 }
 
-void* __cdecl operator new(unsigned int uiSize, void* pvMem);
+void* __cdecl operator new(size_t uiSize, void* pvMem);
 void __cdecl operator delete(void* pvObject, void* pvMem);
 
 struct B6BFDD0Entry

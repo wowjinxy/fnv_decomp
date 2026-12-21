@@ -213,13 +213,13 @@ struct FUN_00c600c0_class
 {
     void* __thiscall UpdateState_00c5fd50();
     void* __thiscall FUN_00c600c0(unsigned int flags);
-    static void __cdecl operator delete(void* p, unsigned int size);
+    static void __cdecl operator delete(void* p, size_t size);
 };
 struct FUN_00c613a0_Class
 {
     void __thiscall FUN_00c613a0();
     void* __thiscall FUN_00c617e0(unsigned int flags);
-    void operator delete(void* p, unsigned int size);
+    void operator delete(void* p, size_t size);
 };
 extern "C" void NiFree(void*);
 extern MemoryManager g_memoryManager;
@@ -251,7 +251,7 @@ struct FUN_00c63970_class : NiPSysModifier
     void __thiscall BSParentVelocityModifier_SaveBinary(void* arStream);
 };
 void __cdecl FUN_00c63b40(void* p);
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c64610_Class
 {
     void __thiscall FUN_00c63b40();
@@ -304,7 +304,7 @@ extern NiPoint3 _NiPoint3_ZERO;
 extern int _DAT_011f4270;
 extern int _DAT_011f4274;
 extern int DAT_010c37fc;
-int strcpy_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
 size_t strlen(const char*);
 struct FUN_00c64780_Class
 {
@@ -369,7 +369,7 @@ struct FUN_00c60a10_Class
     bool __thiscall BSPSysSimpleColorModifier_IsEqual(NiObject*);
 };
 void __cdecl FUN_00c31750(void);
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c60d10_Class
 {
     void FUN_00c31750();
@@ -377,7 +377,7 @@ struct FUN_00c60d10_Class
 };
 struct A51BF0Base
 {
-    static void* __cdecl operator new(unsigned int size);
+    static void* __cdecl operator new(size_t size);
 };
 struct FUN_00c612b0_Class : NiAVObject, A51BF0Base
 {
@@ -408,7 +408,7 @@ struct FUN_00c63900_class : NiPSysModifier
 {
     void LoadModifierData(NiStream& arStream);
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c31750_Class
 {
     void __thiscall FUN_00c31750();
@@ -442,7 +442,7 @@ struct FUN_00c64dc0_Class
     int m_10;
     FUN_0043ba10_shell* BSAttachPointPair_SetChild(unsigned int arChild);
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c64e70_Class
 {
     void __thiscall FUN_00c64e70();
@@ -453,7 +453,7 @@ struct SpawnedObject_b9118
 {
     char m00[0x60];
     SpawnedObject_b9118();
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return Object_DispatchCommandFour(size);
     }
@@ -691,7 +691,7 @@ struct PositionModifierObject_b9439
 {
     char m00[0x3c];
     PositionModifierObject_b9439();
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return Object_DispatchCommandFour(size);
     }
@@ -1818,7 +1818,7 @@ struct FilterCast : WorldRayCaster
         hkpWorldRayCaster_castRay(world->field58, query, mode, cache, collector);
     }
 };
-inline void* __cdecl operator new(unsigned int, void* p)
+inline void* __cdecl operator new(size_t, void* p)
 {
     return p;
 }
@@ -2289,7 +2289,7 @@ struct CompoundInfo
 struct FUN_00cab710 : ShapeRef
 {
     FUN_00cab710(NiPoint3 const&, NiPoint3 const&, float);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return Object_DispatchCommandFour(n);
     }
@@ -2298,7 +2298,7 @@ struct FUN_00cab710 : ShapeRef
 struct FUN_00c6d290 : ShapeRef
 {
     FUN_00c6d290(CompoundInfo const&);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return Object_DispatchCommandFour(n);
     }
@@ -2311,7 +2311,7 @@ struct FUN_00cd8160
     int unk08, unk0c;
     float radius;
     int unk14, unk18, unk1c;
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         HeapContext* ctx = hkMemoryRouter_getInstance();
         FUN_00cd8160* result = (FUN_00cd8160*)ctx->allocator->Allocate(n);
@@ -2344,7 +2344,7 @@ struct FUN_00c6d1e0 : ShapeRef
 {
     int unk14, unk18, unk1c;
     FUN_00c6d1e0(AuxInfo const&, ShapeOwner*);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         unsigned char* p = (unsigned char*)DAT_011f6238.Game_DoHeapAlloc(n + 16);
         unsigned char offset = 16 - ((unsigned int)p & 15);
@@ -5813,7 +5813,7 @@ using ::_mm_move_ss;
 }
 extern "C" unsigned long __readfsdword(unsigned long);
 extern "C" double __cdecl sqrt(double);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct Vec3C
 {
     float x, y, z;
@@ -6766,7 +6766,7 @@ struct FUN_00c6d9f0
     PointerC object;
     Vec3C position, normal, velocity;
     FUN_00c6d9f0() throw();
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return _g_memoryManager.Allocate(size);
     }

@@ -564,7 +564,7 @@ GO* __thiscall GO::FUN_008228f0(unsigned int flags)
 }
 
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_0082eee0_class
 {
     void* __thiscall InitArray(int size);
@@ -653,7 +653,7 @@ char FUN_00837280_Class::RadioConvTask_GetFileIndex()
 
 namespace fnv_0083b640 {
 extern "C" void* _NiMalloc(unsigned int size);
-void* memset(void* dest, int c, unsigned int count);
+void* memset(void* dest, int c, size_t count);
 extern "C" void* DAT_0107d9e4;
 struct FUN_0083b640_class
 {
@@ -876,7 +876,7 @@ void S_00836470::UpdateSoundItems(int)
     }
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 TESForm* __cdecl GetFormByID(unsigned int formID);
 struct FUN_0083d1e0

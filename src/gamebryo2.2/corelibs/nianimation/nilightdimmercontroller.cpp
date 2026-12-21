@@ -41,7 +41,7 @@ GlobalObjectO2_00a7b610* __cdecl NiLightDimmerController_GetRTTI()
 }
 
 extern int DAT_01098ccc;
-inline void* __cdecl operator new(unsigned int, void* p)
+inline void* __cdecl operator new(size_t, void* p)
 {
     return p;
 }

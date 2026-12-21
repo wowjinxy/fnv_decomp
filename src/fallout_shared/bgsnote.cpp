@@ -1,6 +1,6 @@
 // fallout_shared/bgsnote.cpp: BGSNote and note serialization operations (25 functions)
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 #include "../../include/BGSNote.h"
@@ -36,7 +36,7 @@ template <class T> struct BGSNoteReference
     T* form;
 };
 bool __cdecl IsChunkTypeIcon(int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 #pragma intrinsic(_alloca)
 
 // @fnv 0x005e8240

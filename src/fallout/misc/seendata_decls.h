@@ -5,9 +5,9 @@
 extern void* DAT_01083fc4;
 extern unsigned int DAT_011a31ec;
 extern float DAT_011a31e8;
-extern "C" void* __cdecl memset(void* destination, int value, unsigned int size);
+extern "C" void* __cdecl memset(void* destination, int value, size_t size);
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 void __cdecl operator delete(void* pointer);
 
 #endif

@@ -3449,7 +3449,9 @@ struct LocationDescriptor
 };
 typedef char _sizecheck_PackageLocation[sizeof(LocationDescriptor) == 12 ? 1 : -1];
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 struct FUN_00670b30 : LocationDescriptor
 {
@@ -6489,7 +6491,7 @@ FUN_0067b170_cls* FUN_0067b170_cls::UpdateState_0067b170()
     return this;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 struct FUN_0067f030
 {
     int kind;
@@ -6748,7 +6750,7 @@ void PackageCopy::CopyFromPackage(TESForm* apCopy)
     ePROCEDURE_TYPE = ((PackageAccessor*)p)->NiAVObject_GetParent();
 }
 
-extern "C" void* _alloca(unsigned int);
+extern "C" void* _alloca(size_t);
 void* ourMemset(void*, int, unsigned int);
 struct PkgFile
 {
@@ -12432,8 +12434,10 @@ class Form679
 extern TESSaveLoadGame* g_TESSaveLoadGame;
 Form679* __cdecl TESForm_GetFormByNumericID(unsigned int);
 void __cdecl FNV_Warning(const char*, ...);
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
+#endif
 class FUN_0067f030
 {
   public:

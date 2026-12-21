@@ -488,7 +488,7 @@ hkMemoryRouter* __cdecl GetMemoryRouterC68();
 class hkFreeListMemorySystem : public hkMemorySystem
 {
   public:
-    void* operator new(unsigned int, void* pvWhere)
+    void* operator new(size_t, void* pvWhere)
     {
         return pvWhere;
     }
@@ -554,7 +554,7 @@ extern MemoryManager g_kMemoryManagerC68;
 class bhkSingletonC68
 {
   public:
-    void* operator new(unsigned int uiSize)
+    void* operator new(size_t uiSize)
     {
         return g_kMemoryManagerC68.Allocate(uiSize);
     }
@@ -953,7 +953,7 @@ void RemovePostProcess(S_00a63540_PostProcess apPostProcess)
 }
 }  // namespace fnv_00a63540
 
-extern "C" int __cdecl strcpy_s(char* destination, unsigned int size, const char* source);
+extern "C" int __cdecl strcpy_s(char* destination, size_t size, const char* source);
 extern "C" char* __cdecl strtok_s(char* text, const char* delimiters, char** context);
 extern long __cdecl FUN_00eca6d3(const char* text);
 
@@ -1216,7 +1216,7 @@ void FUN_00a63ee0_shell::NiStream_SaveFixedStringTable()
 }  // namespace fnv_00a63ee0
 
 namespace fnv_00a640b0 {
-int strcpy_s(char* dest, unsigned int size, const char* src);
+int strcpy_s(char* dest, size_t size, const char* src);
 void _fnv_CopyFilePath(char* dest, unsigned int destSize, const char* src, unsigned int count);
 
 
@@ -1838,7 +1838,7 @@ void NiStream::LoadObjectGroups()
     }
 }
 
-extern "C" unsigned int __cdecl strlen(const char* pcStr);
+extern "C" size_t __cdecl strlen(const char* pcStr);
 
 extern unsigned int g_uiNifMaxVersion_011a9b0c;
 extern unsigned int g_uiNifMaxUserVersion_011a9b10;
@@ -2461,7 +2461,7 @@ void __fastcall Object_ReleaseStorage_00a65300(FUN_00a65300_holder* s)
 
 namespace fnv_00a65400 {
 extern "C" char* __cdecl strstr(const char* pStr, const char* pSub);
-extern "C" int __cdecl strcpy_s(char* pDest, unsigned int uiSize, const char* pSrc);
+extern "C" int __cdecl strcpy_s(char* pDest, size_t uiSize, const char* pSrc);
 int __cdecl FUN_00404d80(char* pDest, unsigned int uiSize, const char* pSrc);
 
 bool __cdecl NiBinaryStream_GetEndianMatchHint();
@@ -2601,8 +2601,8 @@ void NiStream::LoadTopLevelObjects()
 
 namespace fnv_00a65800 {
 extern "C" int __cdecl strcmp(const char* pA, const char* pB);
-extern "C" int __cdecl strcpy_s(char* pDest, unsigned int uiSize, const char* pSrc);
-extern "C" int __cdecl strcat_s(char* pDest, unsigned int uiSize, const char* pSrc);
+extern "C" int __cdecl strcpy_s(char* pDest, size_t uiSize, const char* pSrc);
+extern "C" int __cdecl strcat_s(char* pDest, size_t uiSize, const char* pSrc);
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* plAddend);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile* plAddend);
 
@@ -2994,7 +2994,7 @@ extern MemoryManager g_memoryManager;
 class A660A0Object
 {
   public:
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return g_memoryManager.Allocate(uiSize);
     }

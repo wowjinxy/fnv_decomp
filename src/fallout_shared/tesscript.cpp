@@ -362,7 +362,7 @@ Script::~Script()
     ClearData();
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 __declspec(thread) extern char tls_pad[0x268];
 __declspec(thread) extern bool tls_bIsInitialized;
@@ -398,7 +398,7 @@ void Script::ClearVariableList()
     }
 }
 
-void* __cdecl memcpy(void*, const void*, unsigned int);
+void* __cdecl memcpy(void*, const void*, size_t);
 
 // Copies the header, data, referenced objects, variables and text from another Script into this one, resetting the variable count.
 // @fnv 0x005aa420
@@ -631,7 +631,7 @@ char* __cdecl ourCalloc(unsigned int aNum, unsigned int aSize)
     return (char*)pBuffer;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 bool __fastcall _ref_008256d0(void*);
 int* __fastcall _ref_006815c0(void*);
 void* __fastcall _ref_00726070(void*);
@@ -662,8 +662,8 @@ void __cdecl CopyListToTail(void* pSourceList, SoundListView* pCopyToList)
 }
 
 void __cdecl Deallocate(void*);
-unsigned int __cdecl strlen(const char*);
-void* __cdecl memcpy(void*, const void*, unsigned int);
+size_t __cdecl strlen(const char*);
+void* __cdecl memcpy(void*, const void*, size_t);
 char* __cdecl ourCalloc(int, int);
 
 // Frees the stored string, then copies newText into a newly allocated buffer (or clears it when newText is null).
@@ -689,7 +689,7 @@ void Script::SetText(const char* newText)
     }
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void* __fastcall CopyVariableList(Script*);
 
 // Allocates a ScriptLocals, stores the result of CopyVariableList(this) at offset 0xc and this at offset 0, then returns it.
@@ -2266,7 +2266,7 @@ void __cdecl WriteReferenceLists(BGSSaveFormBuffer* buffer)
 }
 
 int _mbscmp(const unsigned char* _s1, const unsigned char* _s2);
-unsigned int __cdecl strlen(const char*);
+size_t __cdecl strlen(const char*);
 
 // @fnv 0x005ab240
 // src: XBOX_RETAIL_PDB 0x005ab240

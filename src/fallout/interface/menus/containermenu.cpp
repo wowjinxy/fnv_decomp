@@ -390,7 +390,7 @@ class SaveHeaderOps
 class TESIdleForm;
 extern char* DAT_011a2224;
 extern const char ENGLISH[];
-extern "C" unsigned __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned);
 int BSstrcmp(const char*, const char*);
 #endif
@@ -1971,7 +1971,7 @@ extern float DAT_01016970;
 extern double DAT_01072310, DAT_010356b0, DAT_01021928;
 void* ourMemset(void*, int, unsigned int);
 int FUN_00406d50(char*, unsigned int, const char*);
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 // @fnv 0x0075e8c0
 // src: XBOX_RETAIL_PDB 0x0075e8c0
@@ -2819,7 +2819,7 @@ struct FloatSetting539
 extern BoolSetting539 DAT_011d8928;
 extern FloatSetting539 DAT_011d2178;
 extern const char DAT_010721f4[];
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 unsigned int __cdecl Cmd_GetSessionTime_Execute();
 struct ActorAccess539
 {

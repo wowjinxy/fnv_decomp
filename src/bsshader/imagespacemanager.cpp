@@ -1833,7 +1833,7 @@ void ImageSpaceManager::EndParamModifiers()
 using ::sqrt;
 using ::fabs;
 
-extern "C" void* __cdecl memmove(void*, const void*, unsigned);
+extern "C" void* __cdecl memmove(void*, const void*, size_t);
 
 struct Vec2
 {

@@ -965,7 +965,7 @@ TESModelTextureSwap* TESBipedModelForm_GetBipedTESModel(TESForm* apObj, TESObjec
 }
 
 extern int DAT_0101d274;
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void* _fnv_zlib_memset(void* p, int c, unsigned int n);
 struct FUN_0048b3e0_t
 {
@@ -1110,7 +1110,7 @@ void __thiscall FUN_0049f990_class::BSSimpleArray_NiPoint3_1024_InitialSetup(uns
 }
 
 extern "C" void* __cdecl NiMalloc(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern int $SG6245;
 struct FUN_00486fa0_Class
 {
@@ -1309,7 +1309,7 @@ void __cdecl TESForm_AddChunk_3(unsigned int aeChunkID, unsigned char aiData)
     AppendChunk((void*)aeChunkID, &aiData, 1);
 }
 
-int __cdecl strcpy_s(char*, unsigned int, char*);
+int __cdecl strcpy_s(char*, size_t, char*);
 void* __cdecl _NiMalloc(unsigned int);
 unsigned int __cdecl _strlen(const char*);
 
@@ -1981,7 +1981,7 @@ int FUN_0049f7d0_cls::FindIndexIf(int a1, unsigned int start, bool(__cdecl* pred
     return -1;
 }
 
-void* __cdecl operator new(unsigned int uiSize, void* pvMem);
+void* __cdecl operator new(size_t uiSize, void* pvMem);
 void __cdecl operator delete(void* pvObject, void* pvMem);
 
 struct B49F8F0Entry
@@ -2010,7 +2010,7 @@ void B49F8F0Allocator::ConstructEntries(B49F8F0Entry* pkArray, unsigned int Item
         new (&pkArray[i]) B49F8F0Entry;
 }
 
-void* __cdecl operator new(unsigned int size, void* where);
+void* __cdecl operator new(size_t size, void* where);
 void __cdecl operator delete(void*, void*);
 struct FUN_0049f1c0
 {
@@ -2458,7 +2458,7 @@ MyNode* __cdecl bhkUtilFunctions_FindNextCollisionObject(MyNode* apObj);
 void __cdecl bhkUtilFunctions_SetCOUseVel(int abUseVel, void* apObj);
 void __fastcall FinishScriptRunLockIfActive(void* a);
 void __fastcall SpecialIdlePlay(Animation* a);
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 struct AnimPosition
 {
     float x;
@@ -3218,7 +3218,7 @@ void __cdecl BGSAutoWater_GeneratePolygons(CellView* apCell)
     }
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 void* __memcpy(void*, const void*, unsigned int);
 void __cdecl BSEndian(unsigned char*, EndianSizeTag<1>);
 

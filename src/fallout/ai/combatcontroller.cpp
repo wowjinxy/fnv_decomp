@@ -3529,7 +3529,7 @@ struct Entry
     void* unk00;
     void* unk04;
     Entry(void*);
-    static void* operator new(unsigned, void*);
+    static void* operator new(size_t, void*);
     static void operator delete(void*, void*);
 };
 struct Context

@@ -104,14 +104,14 @@ NiShaderConstantMap::ShaderConstantMapEntry::operator=(const ShaderConstantMapEn
     return *this;
 }
 
-inline void* NiShaderConstantMap::ShaderConstantMapEntry::operator new[](unsigned int size) throw()
+inline void* NiShaderConstantMap::ShaderConstantMapEntry::operator new[](size_t size) throw()
 {
     return g_memoryManager.Allocate(size);
 }
 
-extern "C" int strcpy_s(char*, unsigned int, const char*);
+extern "C" int strcpy_s(char*, size_t, const char*);
 // The mutable-source C++ overload is distinct from the CRT entry point.
-int strcpy_s(char*, unsigned int, char*);
+int strcpy_s(char*, size_t, char*);
 extern "C" char* strchr(char*, int);
 extern "C" int isdigit(int);
 extern "C" char* strtok_s(char*, const char*, char**);

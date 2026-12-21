@@ -61,7 +61,7 @@ struct Q4
 };
 
 extern void*(__stdcall* DAT_00fdf28c)(int, int, int, void*);
-int sprintf_s(char*, unsigned int, const char*, ...);
+int sprintf_s(char*, size_t, const char*, ...);
 const char* PrepareScriptMessage(const char*, bool);
 
 class LockCtx
@@ -160,8 +160,8 @@ void LockCtx::NiTreeCtrl_AddControllerSequence(int arg1, NiControllerSequence* a
     }
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
-void* __cdecl operator new(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 struct CellFile
 {

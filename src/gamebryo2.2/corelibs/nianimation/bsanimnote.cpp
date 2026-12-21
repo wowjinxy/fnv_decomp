@@ -34,7 +34,7 @@ bool __thiscall BSAnimNote::vf35(const TimedTextEntry* apTextKey)
 }
 
 extern int DAT_01097dd4;
-inline void* operator new(unsigned int, void* storage) { return storage; }
+inline void* operator new(size_t, void* storage) { return storage; }
 
 // Allocates a 0x10-byte BSFadeNode, calls Init on it, sets its vtable to DAT_01097dd4, and returns the pointer or 0.
 // @fnv 0x00a44940

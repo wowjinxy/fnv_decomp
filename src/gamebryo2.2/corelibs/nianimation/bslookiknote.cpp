@@ -36,7 +36,7 @@ void* __thiscall BSLookIKNote::Destroy(unsigned int flags)
 }
 
 extern int DAT_01097c8c;
-inline void* operator new(unsigned int, void* storage) { return storage; }
+inline void* operator new(size_t, void* storage) { return storage; }
 
 // @fnv 0x00a43fb0
 // pdb: BSLookIKNote::CreateObject | BSLookIKNote.obj | retail, object-file run extension, low
@@ -486,8 +486,8 @@ NiObject* BSLookIKNote::MakeClone(CloningProcess& cloning)
     return pkClone;
 }
 
-extern "C" int __cdecl strncmp(const char* s1, const char* s2, unsigned int n);
-extern "C" char* __cdecl strncpy(char* dest, const char* src, unsigned int n);
+extern "C" int __cdecl strncmp(const char* s1, const char* s2, size_t n);
+extern "C" char* __cdecl strncpy(char* dest, const char* src, size_t n);
 
 inline NiFixedString::operator const char*() const
 {

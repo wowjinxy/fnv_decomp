@@ -493,7 +493,9 @@ struct FUN_005ffbd0_cls
     void ForwardCall_005ffbd0();
     void* __thiscall FUN_00600fa0(unsigned int flags);
 };
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 // Calls FUN_005ffbd0, then deletes this if flags has bit 0 set, and returns this.
 // @fnv 0x00600fa0
 // pdb: NiTPrimitiveArray<TESIdleForm *>::`scalar deleting destructor' | TESIdleManager.obj | debug, vtable slot, medium
@@ -563,7 +565,7 @@ FUN_006010a0_Class* __thiscall FUN_006010a0_Class::NiTStringTemplateMap_NiTMap_c
 }
 
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int c, unsigned int count);
+void* __cdecl memset(void* dest, int c, size_t count);
 struct FUN_00601100_cls
 {
     void* vtbl;
@@ -874,7 +876,7 @@ void* __thiscall FUN_0061fa40_class::FUN_0061fa40(unsigned int flags)
 
 namespace fnv_0061fa70 {
 extern "C" void* __cdecl NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dst, int c, unsigned int n);
+extern "C" void* __cdecl memset(void* dst, int c, size_t n);
 struct FUN_0061fa70_class
 {
     int __thiscall NiTMapBase_DFALL_NiTMapItem_TESObjectREFR_int_TESObjectREFR_int_NiTMapBase(int a);

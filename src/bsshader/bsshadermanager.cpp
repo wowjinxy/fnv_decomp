@@ -612,7 +612,7 @@ void B4F9A0ShaderManager::ClearAllCachedStates()
             reinterpret_cast<B4F9A0Shader*>(slot.m_pObject)->ClearCachedState();
 }
 
-int sprintf_s(char* apBuffer, unsigned int auiSize, const char* apFormat, ...);
+int sprintf_s(char* apBuffer, size_t auiSize, const char* apFormat, ...);
 
 // @fnv 0x00b4f9d0
 // src: XBOX_PDB 0x00b4f9d0
@@ -2513,7 +2513,7 @@ void __cdecl BSShaderManager_PrepareGeometry(AVObj* apGeometry, bool aeObjectTyp
 }
 
 void* __cdecl NiMalloc(unsigned int);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 void* __cdecl _fnv_zlib_memset(void*, int, unsigned int);
 extern MemoryManager _g_memoryManager;
 
@@ -2607,7 +2607,7 @@ struct Material : NiRefObject
     Color3* colorOverride;
     float value38, value3C, value40;
     unsigned int revision, unk48;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     Material();
     void SetColor1(const Color3& v)
     {
@@ -3199,7 +3199,7 @@ struct TextureLoaderInit
     TextureLoaderInit(void*);
     ~TextureLoaderInit();
     void Load(void*);
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return _g_memoryManager.Allocate(n);
     }
@@ -3345,7 +3345,7 @@ struct TangentPoint3
         z += p.Z();
         return *this;
     }
-    static void* operator new[](unsigned int bytes)
+    static void* operator new[](size_t bytes)
     {
         return _g_memoryManager.Allocate(bytes);
     }
@@ -3356,7 +3356,7 @@ struct NativeB66810 : NiRefObject
     unsigned char unk09, unk0a, unk0b;
     TangentPoint3* first;
     TangentPoint3* second;
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return Object_DispatchCommandFour(n);
     }

@@ -5351,7 +5351,7 @@ struct Message86
     int x;
     int y;
 };
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 extern Receiver86* g_dataHandler;
 extern Receiver86* g_TESSaveLoadGame;
 extern Receiver86* g_BGSSaveLoadGame;
@@ -6484,7 +6484,7 @@ extern HandlerInit* handlerInstance;
 extern int DAT_011a2ffc;
 int* BSUtilities_GetLocalAppDataPath();
 const char* PrepareScriptMessage(const char*, bool);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 // Keep the two unresolved startup declarations until the staged player
 // constructor and Actor's spell path use the shared types. No extra fields
 // or virtual slots: all published state belongs to the PlayerCharacter base.
@@ -8759,12 +8759,12 @@ struct Output : Scene
     unsigned int unk278;
     unsigned int unk27c;
     Output(int, int, int);
-    static __forceinline void* operator new(unsigned int);
+    static __forceinline void* operator new(size_t);
     static __forceinline void operator delete(void*)
     {}
 };
 void* Object_DispatchCommandFour(unsigned int);
-__forceinline void* Output::operator new(unsigned int n)
+__forceinline void* Output::operator new(size_t n)
 {
     return Object_DispatchCommandFour(n);
 }

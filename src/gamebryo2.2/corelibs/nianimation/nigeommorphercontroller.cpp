@@ -492,7 +492,7 @@ void NiGeomMorpherController::ProcessClone(CloningProcess& process)
             track->ProcessClone(process);
 }
 
-void* NiGeomMorpherController::InterpItem::operator new[](unsigned int size) throw()
+void* NiGeomMorpherController::InterpItem::operator new[](size_t size) throw()
 {
     return g_memoryManager.Allocate(size);
 }

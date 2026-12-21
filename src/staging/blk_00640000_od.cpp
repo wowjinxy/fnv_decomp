@@ -1388,7 +1388,7 @@ int CompareObjects(int aiLeft, int aiRight)
         return 0;
 }
 
-void* __cdecl operator new(unsigned int size, void* placement);
+void* __cdecl operator new(size_t size, void* placement);
 struct FUN_00644490_Class
 {
     void __thiscall BSSimpleArray_NavMeshTriangle_1024_ConstructItems(char* items, unsigned int count);
@@ -3135,7 +3135,7 @@ void FUN_0064cc90_Class::BSFaceGenAnimationData_SetAnimHeadCulled(unsigned char 
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* dst, int value, unsigned int size);
+void* __cdecl memset(void* dst, int value, size_t size);
 struct FUN_00659490_cls2
 {
     void* m_vtbl;
@@ -3326,7 +3326,7 @@ struct FUN_00658ad0_class
     void __thiscall AssignString(FUN_00658ad0_arg* pkItem, char* pcKey, GO val);
 };
 
-int __cdecl strcpy_s(char*, unsigned int, char*);
+int __cdecl strcpy_s(char*, size_t, char*);
 int __cdecl strlen(char*);
 void* __cdecl _NiMalloc(unsigned int);
 extern unsigned int _data_011c16bc;
@@ -6251,7 +6251,7 @@ struct S_0065e550_Err
     ~S_0065e550_Err();
 };
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 
 // Clamps n to 0, throws S_0065e550_Err(0) if n * 0x34 would overflow, and returns operator new(n * 0x34).
 // @fnv 0x0065e550
@@ -7205,7 +7205,7 @@ FUN_00657af0::~FUN_00657af0()
     Clear();
 }
 
-void* __cdecl operator new(unsigned int uiSize);
+void* __cdecl operator new(size_t uiSize);
 
 class C658CA0BadAlloc
 {
@@ -8314,7 +8314,7 @@ void* __thiscall FUN_0065ec70_class::FUN_0065ec70(unsigned int flags)
 }
 }  // namespace fnv_0065ec70
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct GridStorage
 {
     int unk00, unk04, unk08, unk0c, unk10, unk14;

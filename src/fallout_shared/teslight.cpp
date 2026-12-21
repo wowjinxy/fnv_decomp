@@ -62,9 +62,9 @@ struct LightRecordAccess : TESObjectLIGH
 };
 
 template <class T> unsigned int __cdecl BSStringLength(const T* string);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
-extern "C" void* __cdecl memset(void* destination, int value, unsigned int size);
+extern "C" void* __cdecl memset(void* destination, int value, size_t size);
 extern "C" const char DAT_01029064[];
 extern int __cdecl Warning(const char* format, ...);
 extern float DAT_010249d8;

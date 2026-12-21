@@ -9,7 +9,7 @@ class PlayerCharacter;
 #include "menutopic_layout.h"
 #include "../../../include/TESTopic.h"
 #include "../../../include/TESTopicInfo.h"
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 extern PlayerCharacter* g_thePlayer;
 #include "../../../include/FnvWarning.h"

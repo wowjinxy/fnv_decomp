@@ -281,11 +281,11 @@ struct TallGrassShaderPropertyInstance
     int m_94;
     TallGrassShaderPropertyInstance();
     // This property uses the same allocator as BSFadeNode, but has its own layout.
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return BSFadeNode::operator new(size);
     }
-    static void operator delete(void* pointer, unsigned int size)
+    static void operator delete(void* pointer, size_t size)
     {
         BSFadeNode::operator delete(pointer, size);
     }

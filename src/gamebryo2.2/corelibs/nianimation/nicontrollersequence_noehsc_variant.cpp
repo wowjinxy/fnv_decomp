@@ -126,7 +126,7 @@ struct FUN_00a30900_shell
 };
 struct A51BF0Base
 {
-    static void* __cdecl operator new(unsigned int);
+    static void* __cdecl operator new(size_t);
 };
 struct FUN_00a316a0_shell
 {
@@ -159,7 +159,7 @@ struct RefBase
     virtual void Release()
     {}
 };
-extern "C" unsigned int __cdecl strlen(const char* s);
+extern "C" size_t __cdecl strlen(const char* s);
 void __cdecl FUN_00a305b0(char* out, unsigned int size, const char* fmt, const char* a, const char* b, const char* c);
 void __cdecl FUN_00ec65a6(char* c, unsigned int b, const char* a);
 struct FUN_00a307c0_entry
@@ -1235,7 +1235,7 @@ template <class T> struct ClonePtr
         }
         return *this;
     }
-    static void* operator new[](unsigned int size, MemoryManager& memory = _g_memoryManager) throw()
+    static void* operator new[](size_t size, MemoryManager& memory = _g_memoryManager) throw()
     {
         return memory.Allocate(size);
     }
@@ -1254,7 +1254,7 @@ struct FUN_00a31240
     void* blend;
     unsigned char blendIndex, priority, unk0e, unk0f;
     FUN_00a31240() throw();
-    static void* operator new[](unsigned int size, MemoryManager& memory = _g_memoryManager) throw()
+    static void* operator new[](size_t size, MemoryManager& memory = _g_memoryManager) throw()
     {
         return memory.Allocate(size);
     }
@@ -1265,7 +1265,7 @@ struct FUN_00a31680
     FUN_00a31680() throw();
     ~FUN_00a31680();
     void NiControllerSequence_IDTag_Operator_Set(const FUN_00a31680&);
-    static void* operator new[](unsigned int size, MemoryManager& memory = _g_memoryManager) throw()
+    static void* operator new[](size_t size, MemoryManager& memory = _g_memoryManager) throw()
     {
         return memory.Allocate(size);
     }
@@ -1378,7 +1378,7 @@ struct InterpArrayItem
             m_spControllerInterpolator->DecRefCount();
     }
     InterpArrayItem& operator=(const InterpArrayItem& kItem);
-    static void* operator new[](unsigned int uiSize)
+    static void* operator new[](size_t uiSize)
     {
         return _g_memoryManager.Allocate(uiSize);
     }
@@ -1411,7 +1411,7 @@ struct IDTag
             InterlockedDecrement((long volatile*)(pc - 8));
     }
     IDTag& operator=(const IDTag& kTag);
-    static void* operator new[](unsigned int uiSize)
+    static void* operator new[](size_t uiSize)
     {
         return _g_memoryManager.Allocate(uiSize);
     }
@@ -1471,8 +1471,8 @@ struct Memory71
 };
 struct Array71
 {
-    static void operator delete[](void*, unsigned int);
-    static void* operator new[](unsigned int n) throw()
+    static void operator delete[](void*, size_t);
+    static void* operator new[](size_t n) throw()
     {
         return reinterpret_cast<Memory71&>(DAT_011f6238).Game_DoHeapAlloc(n);
     }

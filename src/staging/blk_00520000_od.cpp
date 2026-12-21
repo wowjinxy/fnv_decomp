@@ -500,7 +500,7 @@ struct FUN_005277d0_Class
     FUN_005277d0_Class* __thiscall InitBuffer(unsigned int size);
 };
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dst, int value, unsigned int count);
+void* __cdecl memset(void* dst, int value, size_t count);
 // Sets the vtable, stores size, clears next, allocates size*4 bytes with NiMalloc, zeroes them, and returns this.
 // @fnv 0x005277d0
 // pdb: NiTMapBase<DFALL<NiTMapItem<unsigned int,TESObjectREFR *> >,unsigned int,TESObjectREFR *>::NiTMapBase<DFALL<NiTMapItem<unsigned int,TESObjectREFR *> >,unsigned int,TESObjectREFR *> | BGSLoadedReferenceCollection.obj | debug, object-file run extension, low
@@ -746,7 +746,7 @@ struct FUN_00526c90
     FUN_00526c90();
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // @fnv 0x00526e10
 // src: COMMUNITY 0x00526e10

@@ -101,7 +101,7 @@ void __thiscall PathingLOSGridMap::Reset()
     Initialize_006e0320(&m_1C, fRadius);
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 // @fnv 0x006e0d20
 void PathingLOSGridMap::LoadGame(BGSLoadFormBuffer* buffer)
 {
@@ -401,7 +401,7 @@ bool LOSGridOwner::UpdateNavMeshes(NiPointer<PathingLOSMap>& arTarget)
 
 
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Local PathingLOSGridMap fallback: the shared header lacks this update method.
 struct LOSGridUpdateState

@@ -1,3 +1,6 @@
+#ifdef __clang__   // the placement new this file declares inside namespaces, for clang
+#include <new>
+#endif
 struct Dummy_00afbbf0;
 int __cdecl ArchiveFile_ReadNoSwap(Dummy_00afbbf0*, int, int);
 void __cdecl CallVirtualMethodAtOffset48(void*, int, int);
@@ -68,9 +71,9 @@ inline bool ArchivePointerNotEqual(const NiPointer<Archive>& pointer, Archive* o
 
 // bssystem/archive.cpp: archive management and file streams (114 functions).
 
-extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
-extern "C" int __cdecl strcat_s(char*, unsigned int, const char*);
-extern "C" int __cdecl _strlwr_s(char*, unsigned int);
+extern "C" int __cdecl _strnicmp(const char*, const char*, size_t);
+extern "C" int __cdecl strcat_s(char*, size_t, const char*);
+extern "C" int __cdecl _strlwr_s(char*, size_t);
 extern "C" const char kDataPrefix[] = "data\\";
 extern "C" const char kTexturePrefix[] = "textures\\";
 
@@ -729,8 +732,8 @@ void __fastcall ArchivePtr_ArchivePtr(int* piValue)
 
 extern "C" int __cdecl _splitpath_s(const char*, char*, unsigned int, char*, unsigned int, char*, unsigned int, char*,
                                     unsigned int);
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
+extern "C" size_t __cdecl strlen(const char*);
 // @fnv 0x00afd270
 void __cdecl FileNameHash::CreateDirectoryAndFileHashes(const char* path, FileNameHash& directory, FileNameHash& file)
 {
@@ -747,10 +750,10 @@ void __cdecl FileNameHash::CreateDirectoryAndFileHashes(const char* path, FileNa
     std::memcpy(&directory, &folderKey, sizeof(directory));
 }
 
-extern "C" int __cdecl _splitpath_s(const char*, char*, unsigned int, char*, unsigned int, char*, unsigned int, char*,
+extern "C" int __cdecl _splitpath_s(const char*, char*, size_t, char*, size_t, char*, size_t, char*,
                                     unsigned int);
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
+extern "C" size_t __cdecl strlen(const char*);
 void __cdecl ComputeNameHash(const char*, const char*, void*);
 
 struct FUN_00afd390_class
@@ -1392,7 +1395,7 @@ const char* __cdecl ArchiveManager_TrimFileName(const char* apFileName)
 }
 
 namespace fnv_00af5700 {
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
 int __cdecl _stricmp(const char*, const char*);
 struct FileFinder
 {
@@ -1850,7 +1853,7 @@ struct ArchiveFileOpen;
 struct FUN_00afb300 : public ArchiveFile
 {
     FUN_00afb300(const char*, ArchiveFileOpen*, unsigned int, unsigned int, int);
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return ::MemoryManager::Instance().Allocate(uiSize);
     }
@@ -1859,7 +1862,7 @@ struct FUN_00afb300 : public ArchiveFile
 struct FUN_00afc430 : public CompressedArchiveFile
 {
     FUN_00afc430(const char*, ArchiveFileOpen*, unsigned int, unsigned int, int);
-    static void* operator new(unsigned int uiSize)
+    static void* operator new(size_t uiSize)
     {
         return ::MemoryManager::Instance().Allocate(uiSize);
     }
@@ -1923,7 +1926,7 @@ struct ArchiveFileCreate;
 struct FUN_00afb300 : ArchiveFile
 {
     FUN_00afb300(unsigned int, ArchiveFileCreate*, unsigned int, unsigned int, unsigned int);
-    __forceinline static void* operator new(unsigned int s)
+    __forceinline static void* operator new(size_t s)
     {
         return g_memoryManager.Allocate(s);
     }
@@ -1931,7 +1934,7 @@ struct FUN_00afb300 : ArchiveFile
 struct FUN_00afc430 : CompressedArchiveFile
 {
     FUN_00afc430(unsigned int, ArchiveFileCreate*, unsigned int, unsigned int, unsigned int);
-    __forceinline static void* operator new(unsigned int s)
+    __forceinline static void* operator new(size_t s)
     {
         return g_memoryManager.Allocate(s);
     }
@@ -2960,8 +2963,8 @@ bool ArchiveFileHashLookup::Archive_FindFileInDirectory(unsigned int aiDirectory
 }  // namespace fnv_00afa120
 
 namespace fnv_00afad00 {
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
-extern "C" int __cdecl strcat_s(char*, unsigned int, const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
+extern "C" int __cdecl strcat_s(char*, size_t, const char*);
 template <unsigned int N> inline int strcat_s(char (&dest)[N], const char* src)
 {
     return strcat_s(dest, N, src);
@@ -3170,7 +3173,7 @@ int ArchiveMatchedEntries::ClearMatchedEntries()
 }
 }  // namespace fnv_00afad00
 
-extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
+extern "C" int __cdecl _strnicmp(const char*, const char*, size_t);
 
 struct FUN_00afb520_mm
 {
@@ -3898,8 +3901,8 @@ extern const char DAT_010a443c[];
 extern const char DAT_010a4434[];
 extern const char DAT_010a442c[];
 extern bool DAT_011acdf8;
-int __cdecl strcpy_s(char*, unsigned int, const char*);
-unsigned int __cdecl strlen(const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
+size_t __cdecl strlen(const char*);
 const char* __cdecl FUN_00ec7750(const char*, const char*);
 void __cdecl FNV_Warning(const char*);
 __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
@@ -3956,7 +3959,7 @@ struct OpenNode
 {
     OpenPtr item;
     OpenNode* next;
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return ((MemoryManagerAllocHelper*)&g_memoryManager)->Allocate(size);
     }
@@ -4181,12 +4184,12 @@ bool __cdecl ArchiveManager_GetFileNameForFileEntry(unsigned int aeArchiveTypeIn
 
 namespace fnv_00af7060 {
 extern MemoryManager _g_memoryManager;
-inline void* __cdecl operator new[](unsigned int n)
+inline void* __cdecl operator new[](size_t n)
 {
     return _g_memoryManager.Allocate(n);
 }
-extern "C" unsigned int __cdecl strlen(const char*);
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
+extern "C" size_t __cdecl strlen(const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
 
@@ -4211,7 +4214,7 @@ struct HashKey
         return order;
     }
     HashKey(const char*, int);
-    void* operator new(unsigned int n)
+    void* operator new(size_t n)
     {
         return _g_memoryManager.Allocate(n);
     }
@@ -4229,7 +4232,7 @@ inline void AppendPath(char* dest, unsigned int size, const char* src)
 {
     strcat_s(dest, size, src);
 }
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 // ArchivePathList: unit-local list node of path strings (item +0, next +4; BSSimpleList<const char*> shape), not the
 // shared PathNode (NavMesh* at +0): 0x00af7060 walks it; its insert is 0x005ae3d0
 struct ArchivePathList
@@ -4365,7 +4368,7 @@ extern unsigned char DAT_011acdf9;
 extern bool DAT_011f8154;
 extern int DAT_011acdfc, DAT_011ace00, DAT_011ace04;
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
 struct FileStat077
 {
@@ -5021,8 +5024,8 @@ __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
 
 __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
 
-extern "C" unsigned int __cdecl strlen(const char*);
-extern "C" int __cdecl strcpy_s(char*, unsigned int, const char*);
+extern "C" size_t __cdecl strlen(const char*);
+extern "C" int __cdecl strcpy_s(char*, size_t, const char*);
 extern "C" char* __cdecl strrchr(const char*, int);
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
@@ -5227,7 +5230,7 @@ __if_not_exists(MemMgrStand)
 }
 extern MemMgrStand g_arcMemMgr;
 struct ArchiveArray;
-inline void* operator new(unsigned int, void* memory)
+inline void* operator new(size_t, void* memory)
 {
     return memory;
 }
@@ -5238,7 +5241,7 @@ struct FUN_00afd390
     unsigned int low;
     unsigned int high;
     FUN_00afd390(const char*, int);
-    inline void* operator new(unsigned int size)
+    inline void* operator new(size_t size)
     {
         return g_arcMemMgr.Allocate(size);
     }
@@ -5255,7 +5258,7 @@ struct FUN_00afcce0
     unsigned int count;
     unsigned int capacity;
     FUN_00afcce0();
-    inline void* operator new(unsigned int size)
+    inline void* operator new(size_t size)
     {
         return g_arcMemMgr.Allocate(size);
     }
@@ -5379,7 +5382,7 @@ struct ArcInflateReadState
     unsigned char* m_pNextOutputByte;
     unsigned int m_uiAvailableOutputBytes;
 };
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 int __cdecl FUN_00b44000(ArcInflateReadState* state, int flush);
 int __cdecl FUN_00b45db0(ArcInflateReadState* state);
 struct DecompReadFile : public CompressedArchiveFile

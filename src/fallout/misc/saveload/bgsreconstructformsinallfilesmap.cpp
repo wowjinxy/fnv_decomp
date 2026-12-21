@@ -978,7 +978,7 @@ void MyHost::SetEntryKeyAndValue(MyItem* pkItem, unsigned int key, MyVal val)
     pkItem->f8 = val;
 }
 
-extern "C" void* __cdecl memset(void* dst, int c, unsigned int n);
+extern "C" void* __cdecl memset(void* dst, int c, size_t n);
 extern "C" void* __cdecl _NiMalloc(unsigned int size);
 extern int DAT_0107ec68;
 
@@ -1007,7 +1007,7 @@ int __thiscall FUN_008442a0_shell::NiTMapBase_DFALL_NiTMapItem_unsigned_int_Reco
 }
 
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_0107ed1c;
 
 struct FUN_00844db0_shell
@@ -1217,7 +1217,9 @@ void SetAtHelper::BGSReconstructCellSubBlocksMap_AddCellForm(TESObjectCELL* apCe
 }
 
 namespace fnv_008418b0 {
-void* operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* operator new(size_t);
+#endif
 
 int __cdecl TESObjectCELL_CalcExtGroupSubBlockKey(int, int);
 
@@ -1248,7 +1250,9 @@ void FUN_008418b0_shell::BGSReconstructCellSubBlocksMap_AddCellForm(unsigned int
 }  // namespace fnv_008418b0
 
 namespace fnv_00841fc0 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 struct DoorH
 {
@@ -1302,7 +1306,9 @@ struct CellBlockReconstructionOperations : BGSReconstructCellBlocksMap
     void BGSReconstructCellBlocksMap_AddCellForm(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 };
 
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 unsigned int __fastcall _ref_0084e3a0(unsigned int);
 
@@ -1333,7 +1339,9 @@ void FUN_008420a0_class::BGSReconstructWorldSpacesMap_AddCellForm_008420a0(unsig
 }  // namespace fnv_008420a0
 
 namespace fnv_00842600 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 struct CellBlockReferenceOperations : BGSReconstructCellBlocksMap
 {
@@ -1384,7 +1392,9 @@ void FileCellReconstructionOperations::ProcessCell(TESObjectCELL* apCell, int ap
 }  // namespace fnv_00842600
 
 namespace fnv_00842730 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 struct WorldSpaceMapOperations : BGSReconstructWorldSpacesMap
 {
@@ -1415,7 +1425,9 @@ void FileWorldReconstructionOperations::EnsureObjectAndCall(int apWorldSpace, in
 }  // namespace fnv_00842730
 
 namespace fnv_00843630 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 void __cdecl _fnv_call_845cc0(char const*, ...);
 
 struct TESFormCallProxy
@@ -1552,7 +1564,9 @@ void FUN_00844c90_shell::BSSimpleArray_RemoveAt(unsigned int index, bool useArra
 }  // namespace fnv_00844c90
 
 namespace fnv_00841b20 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 // The shared reference does not expose this save-state query.
 struct ReferenceSaveCheck : TESObjectREFR

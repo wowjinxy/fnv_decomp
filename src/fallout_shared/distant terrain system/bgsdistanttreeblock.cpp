@@ -1143,8 +1143,8 @@ void BGSDistantTreeBlockLoadTask::Run()
 
 struct Lod77Foo1
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     Lod77Foo1();
     int unk00;
     int unk04;
@@ -1159,8 +1159,8 @@ struct Lod77Foo1
 
 struct Lod77Foo2
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     Lod77Foo2();
     int unk00;
     int unk04;

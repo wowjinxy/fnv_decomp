@@ -189,7 +189,7 @@ __declspec(noinline) FUN_00d4a170::FUN_00d4a170(FinishingFlag flag) throw()
       m_kMaterials(FinishingFlag(flag.m_bFinishing)), m_kMaterialIndices16(FinishingFlag(flag.m_bFinishing))
 {}
 
-inline void* operator new(unsigned int, void* p) throw()
+inline void* operator new(size_t, void* p) throw()
 {
     return p;
 }
@@ -590,10 +590,12 @@ hkpExtendedMeshShapeTrianglesSubpartD4AB& hkpExtendedMeshShapeTrianglesSubpartD4
 }
 
 namespace fnv_00d4ad60 {
-inline void* operator new(unsigned int, void* p) throw()
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p) throw()
 {
     return p;
 }
+#endif
 
 template <class T> class hkRefPtrD4AD
 {
@@ -977,10 +979,12 @@ extern "C"
 }
 #endif
 
-inline void* operator new(unsigned int, void* p) throw()
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+inline void* operator new(size_t, void* p) throw()
 {
     return p;
 }
+#endif
 
 typedef float hkReal;
 typedef signed char hkInt8;

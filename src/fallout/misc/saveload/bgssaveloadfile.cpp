@@ -23,7 +23,7 @@ struct SaveLoadManagerFileOperations : public BGSSaveLoadManager
 };
 extern int DAT_010a2480;
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 void __cdecl ReadSaveFileHeader(void*, void*);
 NiTexture* __cdecl BGSSaveLoadHeader_LoadHeaderScreenshot(SaveLoadHeader*, unsigned int, unsigned int, unsigned int);
@@ -321,8 +321,8 @@ struct MemoryManagerStatic
 {
     static void* __cdecl Allocate(unsigned int);
 };
-void* __cdecl memset(void*, int, unsigned int);
-int __cdecl strcpy_s(char*, unsigned int, const char*);
+void* __cdecl memset(void*, int, size_t);
+int __cdecl strcpy_s(char*, size_t, const char*);
 unsigned int __cdecl _strlen(const char*);
 struct FUN_008465b0_stub
 {
@@ -455,7 +455,7 @@ struct GlobalObject_0045cfe0
     int* Int();
 };
 extern GlobalObject_0045cfe0 DAT_011de2c8;
-int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl strcat_s(char*, size_t, const char*);
 int __cdecl FUN_00ecbf05(const char*, int);
 int __cdecl FUN_00ec862c(const char*, const char*);
 __declspec(dllimport) int __stdcall DeleteFileA(const char*);

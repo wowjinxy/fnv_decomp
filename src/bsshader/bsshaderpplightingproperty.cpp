@@ -50,7 +50,7 @@ struct NewObj
 {
     char pad[0x104];
     NewObj();
-    static void* operator new(unsigned int n)
+    static void* operator new(size_t n)
     {
         return BSFadeNode::operator new(n);
     }
@@ -1469,7 +1469,7 @@ template <class T> class TextureArrayPtr
         }
         return *this;
     }
-    static void* operator new[](unsigned int size)
+    static void* operator new[](size_t size)
     {
         return _g_memoryManager.Allocate(size);
     }

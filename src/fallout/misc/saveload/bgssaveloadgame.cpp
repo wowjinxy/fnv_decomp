@@ -193,7 +193,7 @@ void FUN_006665a0_shell::ClearBuffer_006665a0()
     pBuffer = 0;
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 // @fnv 0x00847d50
 void* __fastcall ClearObject(void* apObject)
@@ -702,7 +702,7 @@ void __thiscall BGSLoadFormBuffer::SetSkipForm_00848d90(bool abSet)
         iFlags &= ~1;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 // The shared game has no ordinary destructor declaration. This API-only view
 // preserves its destruction calls without duplicating the game layout.
 struct SaveLoadGameMemberDestruction
@@ -1459,7 +1459,7 @@ void TESObjectREFR::SetLocationOnReference(const NiPoint3& position)
     MarkAsModified(2);
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 int __cdecl CompareSaveFileNames(const char*, const char*);
 void __cdecl SaveGameWarning(const char*, ...);
 
@@ -1924,7 +1924,7 @@ extern GlobalTask* DAT_01202d98;
 extern PlayerMethods* DAT_011dea3c;
 extern FinalizeMethods DAT_011de7b8;
 extern const char DAT_0107f048[], DAT_0107efd0[], DAT_0107efb0[];
-extern void* __cdecl operator new(unsigned int);
+extern void* __cdecl operator new(size_t);
 void __cdecl FUN_0084dff0(FUN_0084ded0*, const char*, ...);
 void __cdecl ReadFileIntoBuffer(SaveFile*, unsigned char*, unsigned int);
 void __cdecl StartMenu_SetMissingContentFlag(unsigned int);

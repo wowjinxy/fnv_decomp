@@ -67,7 +67,7 @@ extern "C" unsigned int __security_cookie;
 extern "C" void __fastcall __security_check_cookie(unsigned int);
 #include <cstring>
 #include <cstdlib>
-extern "C" int sprintf_s(char*, unsigned int, const char*, ...);
+extern "C" int sprintf_s(char*, size_t, const char*, ...);
 struct _iobuf;
 #include "../../include/_D3DXMACRO.h"
 #define WIN32_LEAN_AND_MEAN
@@ -1509,7 +1509,7 @@ inline void Cat(char* d, unsigned n, const char* s)
 {
     strcat_s(d, n, s);
 }
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 
 }  // namespace fnv_00be0fe0
 

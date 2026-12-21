@@ -551,7 +551,9 @@ SlotMachineMenu::~SlotMachineMenu()
 }
 
 namespace fnv_007c0a40 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 struct FUN_00733f50
 {
     void* owner;

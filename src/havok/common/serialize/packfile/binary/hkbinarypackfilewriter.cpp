@@ -1955,7 +1955,7 @@ struct SubVec
     int v08;
     void SwapThreeInts(Arr8* a);
 };
-inline void* operator new(unsigned int, void* p)
+inline void* operator new(size_t, void* p)
 {
     return p;
 }
@@ -2056,7 +2056,7 @@ void* hkMemoryRouter_getInstance();
 extern void __cdecl ResizeAudioStream(void* mem, void* array, unsigned int sizeElem);
 extern void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);
 extern int __cdecl hkString_strLen(void* p);
-extern void* __cdecl memset(void*, int, unsigned int);
+extern void* __cdecl memset(void*, int, size_t);
 extern "C" void _ReadWriteBarrier();
 
 extern void FUN_00ec61c0(void* dst, int value, int n);

@@ -367,7 +367,7 @@ void FUN_0084ba70_Cls::NiTMap_int64_int_DeleteItem(void* arg)
     reinterpret_cast<Unk6b*>(reinterpret_cast<char*>(this) + 0xc)->FreeMemory(arg);
 }
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 
 struct FUN_0084bb30_class
 {
@@ -1007,7 +1007,7 @@ void FUN_00853340::Init()
 }  // namespace fnv_00853340
 
 extern "C" void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* dst, int c, unsigned int n);
+void* __cdecl memset(void* dst, int c, size_t n);
 extern int DAT_0107ec88;
 
 struct FUN_00844590
@@ -1034,7 +1034,7 @@ FUN_00844590::FUN_00844590(unsigned int ItemUpdateArray)
 
 extern int DAT_0107eca8;
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int value, unsigned int count);
+void* __cdecl memset(void* dest, int value, size_t count);
 struct FUN_00844690_class
 {
     void* vtbl;
@@ -1073,7 +1073,7 @@ NiTMapBase<DFALL<NiTMapItem<unsigned int, BGSReconstructCellSubBlocksMap*> >,
 }
 
 void* __cdecl _NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int c, unsigned int count);
+void* __cdecl memset(void* dest, int c, size_t count);
 
 struct FUN_00844970_class
 {
@@ -1274,7 +1274,7 @@ void* __thiscall FUN_0084b510_class::FUN_0084b510(unsigned int flags)
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* dest, int c, unsigned int count);
+void* __cdecl memset(void* dest, int c, size_t count);
 extern int DAT_0107f4c8;
 struct FUN_0084b650_t
 {
@@ -1300,7 +1300,7 @@ void* __thiscall FUN_0084b650_t::NiTMapBase_DFALL_NiTMapItem_unsigned_int_Actor_
 }
 
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dst, int value, unsigned int count);
+void* __cdecl memset(void* dst, int value, size_t count);
 extern int DAT_0107f4e8;
 struct FUN_0084b750
 {
@@ -1377,7 +1377,7 @@ void* __thiscall FUN_0084d270_class::FUN_0084d270(unsigned int flags)
 
 namespace fnv_0084d2a0 {
 extern "C" void* __cdecl NiMalloc(unsigned int);
-extern "C" void* __cdecl memset(void* dst, int c, unsigned int n);
+extern "C" void* __cdecl memset(void* dst, int c, size_t n);
 extern int DAT_0107f734;
 struct FUN_0084d2a0_t
 {
@@ -1584,7 +1584,7 @@ void* FUN_00853090_class::FUN_00853090(unsigned int flags)
 }
 
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_008530c0_obj
 {
     int* vtbl;
@@ -1697,7 +1697,7 @@ void* __thiscall FUN_00854cb0_class::FUN_00854cb0(unsigned int flags)
 }
 
 extern "C" void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int value, unsigned int size);
+void* __cdecl memset(void* dest, int value, size_t size);
 extern int DAT_01080454;
 struct FUN_00854ce0_class
 {
@@ -1778,7 +1778,7 @@ void TESSaveLoadGame::QueueFormForFinalization(TESForm* apForm)
         m_QueuedFormList.AddHead(apForm);
 }
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 #pragma intrinsic(memcpy)
 
 unsigned int __fastcall BGSNumericIDIndex_GetNumericID(void*);
@@ -1887,7 +1887,7 @@ struct FUN_0084ff30_shell
 {
     void CreateScriptMessageDirectory(char* a);
 };
-int __cdecl strcat_s(char* dst, unsigned int size, const char* src);
+int __cdecl strcat_s(char* dst, size_t size, const char* src);
 
 struct FUN_0084ff90_shell : FUN_0084fec0_shell
 {
@@ -2365,7 +2365,7 @@ FUN_00857280::FUN_00857280(int x, int y, int z, char f)
     d = f;
 }
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 void* __cdecl __memcpy(void* dst, const void* src, unsigned int count);
 // Allocates value + 2 bytes, copies the 2-byte value to the start of the block, and returns the block.
 // @fnv 0x0085ef80
@@ -2552,7 +2552,7 @@ struct Obj_b9971
     int m_08;
     int m_0c;
     Obj_b9971();
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return FormHeap_Allocate(size);
     }
@@ -3083,7 +3083,7 @@ unsigned int __thiscall FUN_00859120_cls::TESSaveLoadGame_CheckNewReference(TESF
     return aiFlags;
 }
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 extern char DAT_01080864;
 void __cdecl Warning_005b5e40(void*);
 
@@ -3524,9 +3524,9 @@ void FUN_0085fe80_cls::SetPair(FUN_0085fe80_pair aPair)
     m_158 = 1;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct SaveMemberA
 {
     int a, b, c, d;
@@ -4807,7 +4807,7 @@ RestoredObject* ObjectRestorer::TESSaveLoadGame_CreateReferenceFromFile(unsigned
     return object5;
 }
 
-void* memset(void* dst, int val, unsigned int size);
+void* memset(void* dst, int val, size_t size);
 
 struct FileTimeStamp
 {
@@ -4945,7 +4945,7 @@ struct FUN_00851680_class
 // The game runtime binding is separate from the Windows SDK CRT declaration.
 namespace GameCRT
 {
-int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 }
 int __cdecl _stricmp(const char* a, const char* b);
 

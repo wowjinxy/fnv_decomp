@@ -444,8 +444,8 @@ using ::AutoMemContext;
 struct Sol
 {
     char pad[0x10];
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     Sol();
     unsigned int BSFaceGenModel_GetString();
     void LoadModelTexture(void* apEGTFilename);
@@ -465,7 +465,7 @@ struct GO45CFE0
     char* FUN_004503f0();
 };
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 
@@ -1688,8 +1688,8 @@ struct NarrowString
 class FaceGenAlphaProperty
 {
   public:
-    static void* operator new(unsigned int stSize);
-    static void operator delete(void* pMem, unsigned int);
+    static void* operator new(size_t stSize);
+    static void operator delete(void* pMem, size_t);
     FaceGenAlphaProperty();
     void IncRefCount();
     void DecRefCount();
@@ -1986,7 +1986,7 @@ const char* BuildEgmFilename(BSStringT<char>* aOutFilename, const char* apModel,
 }
 }  // namespace fnv_00653520
 
-extern int sprintf_s(char*, unsigned int, const char*, ...);
+extern int sprintf_s(char*, size_t, const char*, ...);
 extern char* __cdecl strrchr_0040ab30(char*, int);
 
 // @fnv 0x006537d0
@@ -2466,8 +2466,8 @@ struct FGModelCacheEntry
     const char* pcKey;
     void* m_pRenderedNodeEntry;
     unsigned int ulFadeStartTimeTick;
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     FGModelCacheEntry();
 };
 struct MapH
@@ -4393,7 +4393,7 @@ struct FUN_00a75650 : NiExtraData
     // Preserve the complete extra-data allocation represented by the original local base.
     char faceGenExtraDataStorage[0x4c - sizeof(NiExtraData)];
     FUN_00a75650();
-    static void operator delete(void*, unsigned int);
+    static void operator delete(void*, size_t);
 };
 // Constructor maps to the game's property constructor.
 struct FG547NewProperty

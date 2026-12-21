@@ -916,7 +916,7 @@ extern void __cdecl Warning_005b5e40(const char*, ...);
 extern R01Form* __cdecl TESForm_GetFormByNumericID(int);
 extern void __cdecl TESObjectREFR_LoadControllerManager(void*, R01Node*, float);
 extern void __cdecl NiTimeController_StartAnimations(R01Node*);
-extern void* __cdecl memset(void*, int, unsigned int);
+extern void* __cdecl memset(void*, int, size_t);
 
 // Reads a particle temp effect from the save buffer, rebuilds its scene node and transform, and reports block header or buffer size errors.
 // @fnv 0x00689f80

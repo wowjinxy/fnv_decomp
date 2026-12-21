@@ -127,7 +127,7 @@ class FUN_00d979a0
     virtual ~FUN_00d979a0()
     {}
 
-    static void* operator new(unsigned int, void* p)
+    static void* operator new(size_t, void* p)
     {
         return p;
     }

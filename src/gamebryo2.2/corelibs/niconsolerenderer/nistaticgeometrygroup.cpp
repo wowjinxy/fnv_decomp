@@ -381,7 +381,7 @@ struct S00e94b80_Heap
 {
 };
 static S00e94b80_Heap s00e94b80_heap;
-inline void* operator new(unsigned int n, S00e94b80_Heap) throw()
+inline void* operator new(size_t n, S00e94b80_Heap) throw()
 {
     return Object_DispatchCommandFour(n);
 }

@@ -104,7 +104,7 @@ struct SpawnedObject
     unsigned int unk80, unk84, unk88, unk8C, unk90, unk94, unk98, unk9C;
     unsigned int unkA0, unkA4, unkA8, unkAC, unkB0, unkB4, unkB8, unkBC;
 
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return Object_DispatchCommandFour(size);
     }

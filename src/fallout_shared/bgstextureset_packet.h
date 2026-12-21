@@ -54,7 +54,7 @@ struct TESDataHandlerForms
 class TESDataHandler;
 extern TESDataHandler* g_dataHandler;
 
-void* operator new(unsigned int);
+void* operator new(size_t);
 void operator delete(void*);
 struct TESFileChunkData16
 {
@@ -69,6 +69,6 @@ struct TaskQueueInterface
 {
     static void CopyStringToBuffer(char*, unsigned int, const char*);
 };
-int strcat_s(char*, unsigned int, const char*);
+int strcat_s(char*, size_t, const char*);
 #include "../../include/BSArchiveLookup.h"
 #endif

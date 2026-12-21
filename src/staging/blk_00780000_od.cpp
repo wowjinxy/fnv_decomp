@@ -334,7 +334,7 @@ FUN_0078e0f0::~FUN_0078e0f0()
     NiAdditionalGeometryData::GetShadowSceneNodeForIndex(1)->RemoveAllLights();
 }
 
-void* operator new(unsigned int size, void* place);
+void* operator new(size_t size, void* place);
 void operator delete(void* object, void* place);
 
 struct Elem_788
@@ -531,7 +531,7 @@ struct Renderer
 };
 Renderer* GetRenderer();
 bool extern DAT_011a0294;
-void* memset(void*, int, unsigned int);
+void* memset(void*, int, size_t);
 struct FUN_00788440 : Menu
 {
     int unk028;

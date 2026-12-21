@@ -271,7 +271,7 @@ int FUN_00626390_class::HavokFileStreambufReader_tell()
     return pFile ? BSFile_Tell(reinterpret_cast<char*>(pFile)) : 0;
 }
 
-int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl strcat_s(char*, size_t, const char*);
 int __cdecl FUN_00462d40(const char*, int, int, int, int, char*, int, char*, int);
 char* __cdecl hkString_strDup_00cb1410(const char*);
 struct FUN_00626420_shell
@@ -403,7 +403,7 @@ struct FUN_00626000
     unsigned int counter;
     unsigned int state;
     FUN_00626000(int index);
-    static __forceinline void* operator new(unsigned int nbytes)
+    static __forceinline void* operator new(size_t nbytes)
     {
         return Object_AllocateStorage_0056d280(nbytes);
     }
@@ -1077,7 +1077,7 @@ struct StreamObject : StreamBase
     BSFile* file;
     bool ownsFile;
     StreamObject(void* path);
-    static __forceinline void* operator new(unsigned int nbytes)
+    static __forceinline void* operator new(size_t nbytes)
     {
         return Object_AllocateStorage_0056d280(nbytes);
     }

@@ -180,13 +180,13 @@ struct FUN_00c600c0_class
 {
     void* __thiscall UpdateState_00c5fd50();
     void* __thiscall FUN_00c600c0(unsigned int flags);
-    static void __cdecl operator delete(void* p, unsigned int size);
+    static void __cdecl operator delete(void* p, size_t size);
 };
 struct FUN_00c613a0_Class
 {
     void __thiscall FUN_00c613a0();
     void* __thiscall FUN_00c617e0(unsigned int flags);
-    void operator delete(void* p, unsigned int size);
+    void operator delete(void* p, size_t size);
 };
 extern "C" void NiFree(void*);
 extern MemoryManager g_memoryManager;
@@ -217,7 +217,7 @@ struct FUN_00c63970_class : NiPSysModifier
     void __thiscall BSParentVelocityModifier_SaveBinary(void* arStream);
 };
 void __cdecl FUN_00c63b40(void* p);
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c64610_Class
 {
     void __thiscall FUN_00c63b40();
@@ -287,7 +287,7 @@ struct FUN_00c61b10
     char m_iWordAt00[0x6c];
     FUN_00c61b10();
     ~FUN_00c61b10();
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
 };
 FUN_00c61b10* BSPSysArrayEmitter_CreateObject();
 extern "C" void* __cdecl NiMalloc(unsigned int);
@@ -309,7 +309,7 @@ struct FUN_00c63330 : NiPSysPositionModifier
 {
     FUN_00c63330();
 };
-int strcpy_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
 size_t strlen(const char*);
 struct FUN_00c64780_Class
 {
@@ -367,7 +367,7 @@ struct FUN_00c60a10_Class
     bool __thiscall BSPSysSimpleColorModifier_IsEqual(NiObject*);
 };
 void __cdecl FUN_00c31750(void);
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c60d10_Class
 {
     void FUN_00c31750();
@@ -375,7 +375,7 @@ struct FUN_00c60d10_Class
 };
 struct A51BF0Base
 {
-    static void* __cdecl operator new(unsigned int size);
+    static void* __cdecl operator new(size_t size);
 };
 struct FUN_00c612b0_Class : NiAVObject, A51BF0Base
 {
@@ -406,7 +406,7 @@ struct FUN_00c63900_class : NiPSysModifier
 {
     void LoadModifierData(NiStream& arStream);
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c31750_Class
 {
     void __thiscall FUN_00c31750();
@@ -444,7 +444,7 @@ struct FUN_00c64dc0_Class
     int m_10;
     FUN_0043ba10_shell* BSAttachPointPair_SetChild(unsigned int arChild);
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c64e70_Class
 {
     void __thiscall FUN_00c64e70();
@@ -455,7 +455,7 @@ struct SpawnedObject_b9118
 {
     char m00[0x60];
     SpawnedObject_b9118();
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return Object_DispatchCommandFour(size);
     }
@@ -700,7 +700,7 @@ struct PositionModifierObject_b9439
 {
     char m00[0x3c];
     PositionModifierObject_b9439();
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return Object_DispatchCommandFour(size);
     }

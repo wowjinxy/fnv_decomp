@@ -49,7 +49,7 @@ struct Arr6
     Elem6* FUN_0069ccf0(unsigned int);
 };
 bool TESForm_QEndianSwapOnSave();
-void* memcpy(void* dst, const void* src, unsigned int n);
+void* memcpy(void* dst, const void* src, size_t n);
 
 struct Owner69c4c0
 {

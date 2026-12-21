@@ -657,7 +657,7 @@ __forceinline NiRefObject::NiRefObject()
     InterlockedIncrement((long volatile*)&ms_lObjectCount);
 }
 
-extern "C" unsigned int __cdecl strlen(const char* pcString);
+extern "C" size_t __cdecl strlen(const char* pcString);
 
 static const char kBackslash = 0x5c;
 static const char kForwardSlash = 0x2f;

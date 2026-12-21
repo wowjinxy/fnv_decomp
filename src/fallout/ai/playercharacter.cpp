@@ -149,7 +149,7 @@ inline NiPoint3 operator*(float scalar, const NiPoint3& point)
 #include "../../../include/Sky.h"
 #include "../../../include/bhkCollisionObject.h"
 #include "../../../include/bhkWorld.h"
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 #pragma intrinsic(memcpy)
 #undef __vecDelDtor
 
@@ -322,7 +322,7 @@ float PlayerCharacter::GetActorValueModifierAmount(ModifierGroup modifier, Actor
     return value;
 }
 
-void* operator new(unsigned int) throw();
+void* operator new(size_t) throw();
 void operator delete(void*);
 
 struct IntSetting
@@ -1052,8 +1052,8 @@ struct Alloc1C8
 struct AllocB0
 {
     AllocB0();
-    static void* operator new(unsigned int) throw();
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t) throw();
+    static void operator delete(void*, size_t);
     unsigned int unk000;
     unsigned int unk004;
     unsigned int unk008;
@@ -1103,8 +1103,8 @@ struct AllocB0
 struct Alloc44
 {
     Alloc44(float, float, float, float);
-    static void* operator new(unsigned int) throw();
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t) throw();
+    static void operator delete(void*, size_t);
     unsigned int unk000;
     unsigned int unk004;
     unsigned int unk008;
@@ -10480,8 +10480,8 @@ extern DataHandler93dd80* g_dataHandler;
 
 struct Obj93dd80
 {
-    static void* operator new(unsigned int size);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t size);
+    static void operator delete(void*, size_t);
     Obj93dd80(void* form, unsigned int apEffectData, float afTime);
     virtual ~Obj93dd80();
     virtual void v01();
@@ -11584,8 +11584,8 @@ struct Effect
     int unk60;
     int unk64;
     int unk68;
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     Effect(void*, void*, float);
 };
 struct Collection
@@ -21347,7 +21347,9 @@ class GarbageCollectorDeleteB
   public:
     ~GarbageCollectorDeleteB();
 };
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 struct OSState
 {
     bool FUN_005dc960();
@@ -22275,7 +22277,7 @@ void PlayerView::PlayerCharacter_Set3D(NiNode* apNode, bool force)
 }  // namespace fnv_0094eb40
 
 extern const char DAT_01011584[];
-int __cdecl _snprintf(char* buf, unsigned int size, const char* fmt, ...);
+int __cdecl _snprintf(char* buf, size_t size, const char* fmt, ...);
 
 struct DbgCore
 {
@@ -25656,8 +25658,8 @@ struct xGO
 };
 struct xFadeNode
 {
-    static void* operator new(unsigned int);
-    static void operator delete(void*, unsigned int);
+    static void* operator new(size_t);
+    static void operator delete(void*, size_t);
     xFadeNode();
     int m_kPointA[0x70];
 };
@@ -32533,7 +32535,7 @@ int __cdecl ProgramFlow(const char* fmt, ...);
 unsigned short __cdecl Animation_GetAnimationSaveSize(void* a1, void* a2);
 unsigned short __cdecl ActiveEffect_GetActiveEffectListSaveSize(void* apActiveEffectList, void* apActor);
 int __cdecl EffectSettingCollection_GetKnownEffectsSaveSize();
-unsigned int __cdecl strlen(const char* s);
+size_t __cdecl strlen(const char* s);
 struct This954
 {
     unsigned int unk000;
@@ -36463,7 +36465,7 @@ bool PlayerCharacter::AddEatDrinkItem(MagicItem* apItem)
     return badded;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 
 
@@ -41111,7 +41113,7 @@ VTableTarget116* FUN_00963730_cls::PlayerCharacter_GetAutoAimActor()
     return (m_0D2C != 0 && m_0D2C->v116() != 0) ? m_0D2C : 0;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl StatsMenu_UpdatePerks(void);
 
 struct FUN_005eb6a0_Class
@@ -53929,7 +53931,7 @@ struct Sphere
     int unk008;
     int unk00c;
     int unk010;
-    static void* operator new(unsigned);
+    static void* operator new(size_t);
     Sphere(float, bool);
     void* Bipedanim_GetReferenceFlagsOrZero();
 };
@@ -59333,7 +59335,7 @@ struct AudioNode
     unsigned int unk44;
     unsigned int unk48;
     unsigned int unk4C;
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
     AudioNode();
     void bhkBlendCollisionObjectAddRotation_CopyFrom(void* apBlendObj);
 };

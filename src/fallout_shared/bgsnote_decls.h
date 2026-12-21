@@ -3,7 +3,7 @@
 #ifndef FNV_BGSNOTE_DECLS_H
 #define FNV_BGSNOTE_DECLS_H
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 
 
@@ -35,6 +35,6 @@ template <class T> struct BGSNoteReference
     T* form;
 };
 bool __cdecl IsChunkTypeIcon(int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 #pragma intrinsic(_alloca)
 #endif

@@ -1390,7 +1390,7 @@ extern unsigned int DAT_011c1118;
 extern int DAT_0126fa58;
 
 struct A51BF0Base {
-    static void* __cdecl operator new(unsigned int);
+    static void* __cdecl operator new(size_t);
 };
 
 // Allocates DAT_011c1118 zero-initialised 0x20-byte nodes, links each to the previous head via offsets 0x1c and 0x18, and updates DAT_0126fa58 to the new head.
@@ -10442,7 +10442,7 @@ struct FUN_00e69b40_shell {
     unsigned int GetEntry(unsigned int index);
 };
 struct Outer;
-extern "C" void* memmove(void* dst, const void* src, unsigned int n);
+extern "C" void* memmove(void* dst, const void* src, size_t n);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void* cs);
 struct SixIntegerRecord {
     int d00; int d04; int d08; int d0c; int d10; int d14;
@@ -10690,7 +10690,7 @@ fill:
     return buffer;
 }
 
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 
 struct D3DINDEXBUFFER_DESC_L
@@ -10827,13 +10827,13 @@ struct Chip8F6D0 {
     int unk30;
     int unk34;
     ~Chip8F6D0();
-    static void operator delete(void* pvMem, unsigned int uiSize);
+    static void operator delete(void* pvMem, size_t uiSize);
 };
 struct Entry8F6D0 {
     int unk00;
     int unk04;
     Chip8F6D0* m_apChips[5];
-    static void operator delete(void* pvMem, unsigned int uiSize);
+    static void operator delete(void* pvMem, size_t uiSize);
 };
 
 struct Map8F6D0 {
@@ -10961,7 +10961,7 @@ FUN_00e9ec90::~FUN_00e9ec90() {
 }
 
 static const void* kNull = 0;
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern "C" void _ReadWriteBarrier();
 void* Object_DispatchCommandFour(unsigned int size);
 

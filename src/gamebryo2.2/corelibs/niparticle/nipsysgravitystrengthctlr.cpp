@@ -78,7 +78,7 @@ class C2A8C0Base
   public:
     C2A8C0Base() throw();
     virtual ~C2A8C0Base();
-    static void* operator new(unsigned int uiSize) throw();
+    static void* operator new(size_t uiSize) throw();
     static void operator delete(void* pvMem);
 
     int unk04;

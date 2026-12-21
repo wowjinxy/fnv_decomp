@@ -361,7 +361,7 @@ struct FUN_00471e10_class
 {
     void __thiscall SetFlag40(bool set);
 };
-void* memset(void*, int, unsigned int);
+void* memset(void*, int, size_t);
 extern int DAT_010a2480;
 extern unsigned int DAT_01187014;
 struct MyForm
@@ -394,7 +394,7 @@ struct FUN_00474500_Class
 };
 extern int DAT_0101a384;
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_00474660_class
 {
     void* vtbl;
@@ -468,7 +468,7 @@ struct S
     S* __thiscall ConstructShadowSceneArray();
 };
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void* p, int v, unsigned int n);
+void* __cdecl memset(void* p, int v, size_t n);
 struct FUN_004791f0_holder2
 {
     void* __thiscall InitArrayHolder(int a);
@@ -960,12 +960,12 @@ struct SpawnedItem_b10003
     unsigned int unk10;
     unsigned int unk14;
     SpawnedItem_b10003();
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return FormHeap_Allocate(size);
     }
 };
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 struct FUN_0048a3d0;
 typedef void(__thiscall* CopyMethod)(FUN_0048a3d0*, const FUN_0048a3d0*);
 typedef void*(__thiscall* ReleaseMethod)(FUN_0048a3d0*, int);

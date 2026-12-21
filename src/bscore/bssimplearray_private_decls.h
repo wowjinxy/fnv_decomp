@@ -14,7 +14,7 @@
 
 // Canonical placeholder for the runtime copy routine at 0x00ec7230 (_memmove is 0x00ec44d0).
 void* __cdecl FUN_00ec7230(void*, const void*, unsigned int);
-extern "C" void* __cdecl bsearch(const void*, const void*, unsigned int, unsigned int, BSSimpleArrayCompare);
+extern "C" void* __cdecl bsearch(const void*, const void*, size_t, size_t, BSSimpleArrayCompare);
 
 extern unsigned int DAT_0106c264;
 extern unsigned int DAT_0106f798;

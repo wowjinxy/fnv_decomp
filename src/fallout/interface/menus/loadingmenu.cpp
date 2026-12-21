@@ -1404,8 +1404,8 @@ extern double _gModifierZero;
 extern TES* g_TES;
 extern SettingT_GameSettingCollection_ g_011de740;
 extern SettingT_GameSettingCollection_ g_011da0f0;
-void* memset(void*, int, unsigned int);
-int sprintf_s(char*, unsigned int, const char*, ...);
+void* memset(void*, int, size_t);
+int sprintf_s(char*, size_t, const char*, ...);
 unsigned int BSStringLength(const char*);
 void BSClamp_float(float&, float, float);
 void FalloutAudio_SetMainMenuMusic(bool);
@@ -2111,7 +2111,7 @@ struct TileListX
 
 extern SettingT_GameSettingCollection_ g_011d2358_x;
 
-int sprintf_s(char* apBuffer, unsigned int auiSize, const char* apFormat, ...);
+int sprintf_s(char* apBuffer, size_t auiSize, const char* apFormat, ...);
 
 } // namespace fnv_0078c210
 
@@ -2241,7 +2241,7 @@ extern bool DAT_011da0c8;
 LoadingMenuCreateTile* Tile_GetMenuByClass(int);
 void FUN_00717740(int);
 void FUN_0078d020();
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // Looks up a loading-menu tile by id; if missing, loads loading_menu.xml, initialises the menu, creates the thread and returns the tile.
 // @fnv 0x00788cc0
@@ -2304,7 +2304,7 @@ struct ScreenEntry
     int unk00, unk04, unk08, unk0c, unk10, unk14;
     ScreenPath path;
     int unk1c, unk20, unk24, unk28, unk2c, unk30, unk34, unk38, unk3c;
-    static void* operator new(unsigned int) throw();
+    static void* operator new(size_t) throw();
     static void operator delete(void*);
     ScreenEntry();
     void Prepare();

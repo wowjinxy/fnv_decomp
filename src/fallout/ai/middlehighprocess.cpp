@@ -1919,7 +1919,7 @@ struct FUN_0091fe80_shell : public MiddleHighProcess
     void MiddleHighProcess_SetAnimation(Animation*);
 };
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 void __cdecl AddAnimationToGarbageCollector(Animation*);
 
 // @fnv 0x0091fe80
@@ -6597,7 +6597,9 @@ void FUN_0092c540::SetHitData(FUN_009b4d90* apData)
 }  // namespace fnv_0092c540
 
 namespace fnv_009293b0 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 
 extern unsigned int _data_011c16bc;
 
@@ -6915,7 +6917,7 @@ struct FUN_0092c950
 };
 extern char DAT_011f426c;
 extern float DAT_01012054;
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_00913fe0 : FUN_0092c950
 {
     void FUN_008d8140(int);

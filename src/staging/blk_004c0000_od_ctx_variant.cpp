@@ -227,7 +227,7 @@ struct FUN_004d4de0_Class
     void* __thiscall NiTMap_TESObject_bool_ctor(unsigned int);
 };
 extern "C" void* __cdecl NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dest, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int value, size_t count);
 extern int DAT_01020944;
 struct FUN_004d4e40_Class
 {
@@ -301,7 +301,7 @@ struct FUN_004d8560_StandIn
     void* __thiscall GetInnerVirtualResult();
 };
 void* __cdecl NiMalloc(unsigned int size);
-void* __cdecl memset(void* dest, int value, unsigned int count);
+void* __cdecl memset(void* dest, int value, size_t count);
 struct FUN_004d8fa0_Class
 {
     int* m_p0;
@@ -476,7 +476,7 @@ struct FUN_004d5a90_Class
     int m_i4;
     float GetNegativeMagnitude();
 };
-extern "C" int __cdecl sprintf_s(char* destination, unsigned int size, const char* format, ...);
+extern "C" int __cdecl sprintf_s(char* destination, size_t size, const char* format, ...);
 extern const char DAT_01020d58[];
 struct FUN_0040c150
 {
@@ -492,7 +492,7 @@ struct FUN_004d5b60
     FUN_004d5b60(int index, int number, int extra);
 };
 extern void* DAT_011c6d50[43];
-extern "C" void* __cdecl memset(void* dest, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int value, size_t count);
 void __cdecl ClearGlobalArray(void);
 int __cdecl StatsMenu_GetClassStatic();
 void __cdecl _Deallocate(void* p);
@@ -995,13 +995,13 @@ struct FUN_0066b0d0_Helper
     void FUN_0066b0d0(int);
 };
 void Object_ProcessEntries_004def20();
-void* __cdecl operator new(unsigned int uiSize);
+void* __cdecl operator new(size_t uiSize);
 void __cdecl operator delete(void* pvMem);
 class C4DF040Object
 {
   public:
-    static void* operator new(unsigned int uiSize);
-    static void operator delete(void* pvMem, unsigned int);
+    static void* operator new(size_t uiSize);
+    static void operator delete(void* pvMem, size_t);
 };
 class C4DF040Point3
 {
@@ -1498,7 +1498,7 @@ class ViewerStrings
     void RemoveAll();
 };
 const char* PrepareScriptMessage(const char*, bool);
-int __cdecl sprintf_s(char*, unsigned int, const char*, ...);
+int __cdecl sprintf_s(char*, size_t, const char*, ...);
 int __cdecl FUN_00406d50(char*, unsigned int, const char*);
 void BSstrncpy(char*, const char*, unsigned int);
 struct TreeItemFields

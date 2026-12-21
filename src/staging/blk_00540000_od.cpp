@@ -518,7 +518,9 @@ struct FUN_005422b0Class
     void NiTPrimitiveArray_TESObjectREFR_dtor();
     void* FUN_00559970(unsigned int flags);
 };
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
 void __cdecl operator delete(void*);
+#endif
 // @fnv 0x00559970
 // pdb: NiTPrimitiveArray<TESObjectREFR *>::`scalar deleting destructor' | TESObjectCELL.obj | debug, vtable slot, medium
 void* __thiscall FUN_005422b0Class::FUN_00559970(unsigned int flags)
@@ -647,7 +649,7 @@ FUN_005408e0::~FUN_005408e0()
 }
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* dst, int value, unsigned int count);
+void* __cdecl memset(void* dst, int value, size_t count);
 
 struct FUN_00540940_Class
 {
@@ -1065,7 +1067,7 @@ void __thiscall FUN_00559c90_Class::NiTPointerListBase_DFALL_NiTListItem_BSAnimG
 
 namespace fnv_00559d20 {
 extern "C" void* __cdecl _NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dest, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int value, size_t count);
 extern int DAT_0102f428;
 
 struct FUN_00559d20_Class
@@ -1205,7 +1207,7 @@ void __thiscall FUN_00558600_Class::BSShaderAccumulator_GetDebugStats(int* a, in
     *k = DAT_011f9fec;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 extern "C" void* __cdecl _fnv_zlib_memset(void* dst, int value, unsigned int count);
 extern int DAT_0102f3e8;
 struct FUN_00559b40
@@ -2160,7 +2162,7 @@ struct LightData
     int unk18;
     int unk1c;
     int unk20;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     LightData();
     bool HasEnoughSeenPoints(const NiPoint3*, const NiPoint3*);
 };
@@ -2312,7 +2314,7 @@ void Cell::TESObjectCELL_UpdateSeenData(const NiPoint3* aCoord)
 }
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl operator delete(void*);
 struct Result556ef0
 {

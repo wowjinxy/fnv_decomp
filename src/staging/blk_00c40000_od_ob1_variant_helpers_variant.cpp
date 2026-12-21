@@ -458,7 +458,7 @@ void __cdecl SetVtableAndProcessState_00c43070(void*);
 struct FUN_00c43620_Class {
     void __thiscall SetVtableAndProcessState_00c43070();
     void* __thiscall FUN_00c43620(unsigned int flags);
-    static void __cdecl operator delete(void* p, unsigned int size);
+    static void __cdecl operator delete(void* p, size_t size);
 };
 struct FUN_00c43850_Class {
     void __thiscall ForwardToBase(void* dst, unsigned int size);
@@ -544,7 +544,7 @@ struct FUN_00c51640_Class {
 struct FUN_00878690_shell {
     void __thiscall FUN_00c51df0();
 };
-void __cdecl operator delete(void* ptr, unsigned int size);
+void __cdecl operator delete(void* ptr, size_t size);
 struct FUN_00c52830_class {
     void* __thiscall FUN_00c52830(unsigned int flags);
 };
@@ -552,7 +552,7 @@ struct FUN_00c52830_class {
 struct FUN_00a7b300_shell { void __thiscall DestroyFields_00a7b300(); };
 struct FUN_00c55330_class {
     void* __thiscall FUN_00c55330(unsigned int flags);
-    void operator delete(void* p, unsigned int size);
+    void operator delete(void* p, size_t size);
 };
 extern int DAT_010c2d54;
 extern int DAT_010c2d54;
@@ -598,11 +598,11 @@ struct FUN_00c5e560_class : public NiNode_Helper {
 struct FUN_00c5db90_Class {
     void __thiscall FUN_00c5db90();
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c5eb20_Class {
     void* __thiscall FUN_00c5eb20(unsigned int flags);
 };
-void __cdecl operator delete(void* p, unsigned int size);
+void __cdecl operator delete(void* p, size_t size);
 struct FUN_00c5ed60_Class {
     void __thiscall FUN_00c5ed60();
 };
@@ -620,7 +620,7 @@ struct FUN_00c5f500_class {
 };
 struct FUN_00c5fc20_class {
     void* __thiscall FUN_00c5fc20(unsigned int flags);
-    void __cdecl operator delete(void* p, unsigned int size);
+    void __cdecl operator delete(void* p, size_t size);
     void __thiscall FUN_00c5faa0();
 };
 struct BaseForCall { bool NiNode_IsEqual(NiObject*); };
@@ -783,7 +783,7 @@ struct FUN_00c450d0 : FUN_00c5f570_Class {
     FUN_00c450d0();
 };
 struct FUN_00c465a0_class {
-    void* operator new(unsigned int);
+    void* operator new(size_t);
     FUN_00c465a0_class();
     char pad[0x1c];
 };
@@ -800,7 +800,7 @@ struct FUN_00c465a0 {
     int f;
     FUN_00c465a0();
     ~FUN_00c465a0();
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
 };
 FUN_00c465a0* __cdecl BSWindModifier_CreateObject();
 struct FUN_00c48fe0_Class {
@@ -912,7 +912,7 @@ struct FUN_00c46930_class {
 struct A51BF0Base {
     char pad[0xb4];
 
-    static void* __cdecl operator new(unsigned int size);
+    static void* __cdecl operator new(size_t size);
     A51BF0Base();
 
     void __thiscall BSMultiBoundNode_CopyMembers(A51BF0Base* copy, int arCloneData);
@@ -985,7 +985,7 @@ struct FUN_00c5ce40_Class {
 };
 struct FUN_00c5d260_view {
     void __thiscall Destruct();
-    static void __cdecl operator delete(void* p, unsigned int sz);
+    static void __cdecl operator delete(void* p, size_t sz);
 };
 struct FUN_00c5d260 : FUN_00c5d260_view {
     void* __thiscall FUN_00c5d260_method(unsigned int flags);
@@ -1074,12 +1074,12 @@ struct SpawnedObject_b9874 {
     char m00[0x10];
     SpawnedObject_b9874();
     void Init(int* arg);
-    static void* operator new(unsigned int size) { return Object_DispatchCommandFour(size); }
+    static void* operator new(size_t size) { return Object_DispatchCommandFour(size); }
 };
 SpawnedObject_b9874* BSXFlags_CreateObject();
 struct S_00c437c0_Obj {
     int unk00, unk04, unk08, unk0c, unk10, unk14, unk18, unk1c, unk20, unk24, unk28, unk2c, unk30, unk34, unk38, unk3c, unk40, unk44, unk48, unk4c, unk50, unk54, unk58, unk5c, unk60, unk64, unk68, unk6c, unk70, unk74, unk78, unk7c, unk80, unk84, unk88, unk8c, unk90, unk94, unk98, unk9c, unka0, unka4, unka8, unkac, unkb0, unkb4;
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     S_00c437c0_Obj();
 };
 struct S_00c437c0 : FUN_00c43850_Class {
@@ -1087,7 +1087,7 @@ struct S_00c437c0 : FUN_00c43850_Class {
 };
 void* __cdecl Object_DispatchCommandFour(unsigned int size);
 struct SpawnedObject_b9504 : FUN_00c43660 {
-    static void* operator new(unsigned int size) throw() { return Object_DispatchCommandFour(size); }
+    static void* operator new(size_t size) throw() { return Object_DispatchCommandFour(size); }
 };
 FUN_00c43660* __cdecl BSValueNode_CreateObject();
 class FUN_00c43be0_cls {
@@ -1443,7 +1443,7 @@ struct NewObject_b9649 {
     unsigned int unkAC;
     unsigned int unkB0;
     NewObject_b9649();
-    static void* operator new(unsigned int size) { return Object_DispatchCommandFour(size); }
+    static void* operator new(size_t size) { return Object_DispatchCommandFour(size); }
 };
 NewObject_b9649* CreateNewObject();
 struct UpdateContext {
@@ -2796,7 +2796,7 @@ struct EmitterObjectStub {
     int unkcc;
     int unkd0;
     EmitterObjectStub();
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
     static void operator delete(void* p);
 };
 struct EmitterOwnerStub {
@@ -2861,14 +2861,14 @@ struct FUN_00c5d0a0_cls {
 };
 typedef void* HKEY_t;
 int __cdecl Setting_DataType_00c33090(int);
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 struct RegSetting {
     int unk00;
     int value;
     char* pName;
     unsigned int GetSize();
 };
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 int __cdecl GetStateResult(int* apParams);
 // FUN_00c5de30: thiscall, zero two fields, reset sub-object at +0xac
 struct ResetHelper {
@@ -3448,7 +3448,7 @@ struct PositionModifierInstance {
     bool active;
     float lastTime;
     void* next;
-    static __forceinline void* operator new(unsigned int amount) {
+    static __forceinline void* operator new(size_t amount) {
         return Object_DispatchCommandFour(amount);
     }
 };
@@ -3535,7 +3535,7 @@ struct ThisC43220 {
 class BC45120CloningProcess;
 class BC45120Object {
 public:
-    static void* operator new(unsigned int uiSize);
+    static void* operator new(size_t uiSize);
     static void operator delete(void* pvMem);
 
     BC45120Object();
@@ -3987,7 +3987,7 @@ struct C45440_Obj : FUN_00c450d0 {
     int uA4;
     int uA8;
     int uAC;
-    static void* __cdecl operator new(unsigned int size);
+    static void* __cdecl operator new(size_t size);
 };
 C45440_Obj* __cdecl CreateC45440Obj(void);
 struct Animation;
@@ -4125,7 +4125,7 @@ struct Pointer351 {
     Ref351* pointer;
     Pointer351() : pointer(0) { if (pointer) pointer->IncRefCount(); }
     ~Pointer351() { if (pointer) pointer->DecRefCount(); }
-    static void* operator new[](unsigned int size) { return g_memoryManager.Allocate(size); }
+    static void* operator new[](size_t size) { return g_memoryManager.Allocate(size); }
     static void operator delete[](void* memory) { reinterpret_cast<MemoryManager*>(&g_memoryManager)->Deallocate(memory); }
 };
 void* Runtime_GetIndexedValue_00c46170(unsigned int count);
@@ -4847,7 +4847,7 @@ struct HandlerRegistration {
     HandlerRegistration* next;
     QueueRefPtr item;
     __forceinline HandlerRegistration() : next(0) {}
-    __forceinline static void* operator new(unsigned int size) { return _g_memoryManager.Allocate(size); }
+    __forceinline static void* operator new(size_t size) { return _g_memoryManager.Allocate(size); }
     __forceinline static void operator delete(void* p) { _g_memoryManager.Deallocate(p); }
 };
 struct InnerOwnedItem {
@@ -4867,7 +4867,7 @@ struct Inner {
         _g_memoryManager.Deallocate(unk08);
         DAT_0fdf050(unk04);
     }
-    __forceinline static void* operator new(unsigned int size) { return _g_memoryManager.Allocate(size); }
+    __forceinline static void* operator new(size_t size) { return _g_memoryManager.Allocate(size); }
     __forceinline static void operator delete(void* p) { _g_memoryManager.Deallocate(p); }
 };
 unsigned int gm_GetCurrentThreadId();
@@ -4956,7 +4956,7 @@ struct FUN_00c4a070 {
     void Shrink(unsigned int uiNewSize) { int aiB[8]; UpdateCachedRef(uiNewSize, uiNewSize); m_uiCapacity = uiNewSize; }
     void SetSize(unsigned int aiNewSize, bool abFreeMemory);
 };
-inline void* operator new(unsigned int, void* pv) { return pv; }
+inline void* operator new(size_t, void* pv) { return pv; }
 struct ElemY { int a, b, c; };
 struct FUN_00c4a1e0 {
     virtual void v00();
@@ -4974,11 +4974,11 @@ struct FUN_00c4a1e0 {
 extern char DAT_010c1eb4;
 struct DerQ : FUN_00c450d0 {
   int unk64, unk68, unk6C, unk70, unk74, unk78, unk7C, unk80, unk84, unk88, unk8C, unk90, unk94, unk98, unk9C, unkA0, unkA4, unkA8, unkAC;
-  static void* operator new(unsigned int size) { return Object_DispatchCommandFour(size); }
+  static void* operator new(size_t size) { return Object_DispatchCommandFour(size); }
   DerQ() { vtbl = (int)&DAT_010c1eb4; }
 };
 DerQ* BSBlastNode_CreateObject();
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct ItemW { int a, b, c; };
 struct ArrW {
     virtual void v00();
@@ -5326,7 +5326,7 @@ struct Pool {
     int GetSize() { return unk00; }
     Pool(int a);
     ~Pool();
-    static void* operator new(unsigned int size) { return g_memMgr.Allocate(size); }
+    static void* operator new(size_t size) { return g_memMgr.Allocate(size); }
     static void operator delete(void* p) { g_memMgr.Deallocate(p); }
 };
 struct NodeMap {
@@ -5574,7 +5574,7 @@ struct S_00c42960_Node {
 __forceinline NodeLink::~NodeLink() { if (value) reinterpret_cast<ReleaseObject*>(value)->BSTask_int64_DecRefCount(); }
 struct S_00c42960_Slot {
     S_00c42960_Node* m_pReferencedNode;
-    static void* operator new[](unsigned int bytes) { return reinterpret_cast<S_00c42960_Heap*>(&DAT_011f6238)->Game_DoHeapAlloc(bytes); }
+    static void* operator new[](size_t bytes) { return reinterpret_cast<S_00c42960_Heap*>(&DAT_011f6238)->Game_DoHeapAlloc(bytes); }
     static void operator delete[](void* p) { reinterpret_cast<S_00c42960_Heap*>(&DAT_011f6238)->MemoryManager_Deallocate(p); }
 };
 struct S_00c42960_Counter {
@@ -6249,7 +6249,7 @@ struct ObjC4aa40 : FUN_00c450d0 {
     int unka4;
     int unka8;
     int unkac;
-    __forceinline static void* operator new(unsigned int size) { return Object_DispatchCommandFour(size); }
+    __forceinline static void* operator new(size_t size) { return Object_DispatchCommandFour(size); }
     __forceinline ObjC4aa40() {
         vtbl = (int)&DAT_010c1eb4;
     }
@@ -6283,7 +6283,7 @@ struct S00c4af00_Obj : FUN_00c450d0
     int unkA8;
     int unkAC;
     S00c4af00_Obj() : FUN_00c450d0() { vtbl = (int)&DAT_010c20d4; }
-    static void* operator new(unsigned int size) throw() { return Object_DispatchCommandFour(size); }
+    static void* operator new(size_t size) throw() { return Object_DispatchCommandFour(size); }
 };
 struct S00c4af00_Cls
 {
@@ -6312,7 +6312,7 @@ struct C4B0C0_Obj : FUN_00c450d0
     int uA4;
     int uA8;
     int uAC;
-    static void* operator new(unsigned int size) { return Object_DispatchCommandFour(size); }
+    static void* operator new(size_t size) { return Object_DispatchCommandFour(size); }
     __forceinline C4B0C0_Obj() { vtbl = (int)&DAT_010c20d4; }
 };
 C4B0C0_Obj* BSDamageStage_CreateObject();
@@ -6555,7 +6555,7 @@ struct Alloc086 { void* Game_DoHeapAlloc(unsigned int); };
 extern "C" char DAT_011f6238;
 struct NewShorts086 : Shorts086 {
     __forceinline NewShorts086() { table=&DAT_0106abe4; BSSimpleArray_unsigned_short_1024_InitialSetup(0,0); }
-    __forceinline static void* operator new(unsigned int n) { return ((Alloc086*)&DAT_011f6238)->Game_DoHeapAlloc(n); }
+    __forceinline static void* operator new(size_t n) { return ((Alloc086*)&DAT_011f6238)->Game_DoHeapAlloc(n); }
     static void operator delete(void*);
 };
 struct RefBase086 {
@@ -6662,7 +6662,7 @@ struct FUN_00a5ecb0 : RefBase086 {
     int unka4;
     int unka8;
     FUN_00a5ecb0(unsigned int);
-    static void* operator new(unsigned int size);
+    static void* operator new(size_t size);
     static void operator delete(void*);
 };
 struct Holder086 {
@@ -6711,7 +6711,7 @@ struct S00c4db20_Pt {
 struct FUN_006917d0_Arr {
     int unk00, unk04, unk08, unk0c;
     FUN_006917d0_Arr();
-    static __forceinline void* operator new(unsigned int size) {
+    static __forceinline void* operator new(size_t size) {
         S00c4db20_Pt t;
         return g_memoryManager.Allocate(size);
     }
@@ -6774,7 +6774,7 @@ struct P3Arr { int unk0; NP3* p; };
 struct ShArr { int unk0; unsigned short* p; };
 struct TESObjectDoorController {
     char pad[0x58];
-    static void* operator new(unsigned int n);
+    static void* operator new(size_t n);
     static void operator delete(void*);
     TESObjectDoorController(unsigned short a1, NP3* a2, NP3* a3, NC4* a4,
                             NP2* a5, int a6, int a7, unsigned short a8, void* a9);
@@ -7350,7 +7350,7 @@ struct Q5Hold { Q5Item** m_data; unsigned m_alloc; unsigned m_uiItemCount;
   inline unsigned Count() { return m_uiItemCount; } };
 struct Q5Obj { virtual void v00(),v04(),v08(),v0c(),v10(),v14(),v18(),v1c(),v20(),v24(),v28(),v2c(),v30(),v34(),v38(),v3c(),v40(),v44(),v48(),v4c(),v50(),v54(),v58(),v5c(),v60(),v64(),v68(),v6c(),v70(),v74(),v78(),v7c(),v80(),v84(),v88(),v8c(),v90(),v94(); virtual void v98(Q5Item*);
  char pad[0x48];
-  static __forceinline void* operator new(unsigned int amount) { int dq[2]; return Object_DispatchCommandFour(amount); }
+  static __forceinline void* operator new(size_t amount) { int dq[2]; return Object_DispatchCommandFour(amount); }
   Q5Obj();
   bool InitializeData_00c52d80(Q5Item* pkBoneRoot); bool NiBSBoneLODController_SetBoneLOD(unsigned iLOD); };
 struct Q5Item { void NiObjectNET_RemoveController(Q5Obj* pkControl); };

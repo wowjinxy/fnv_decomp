@@ -240,7 +240,7 @@ void NiBillboardNode::GetViewerStrings_00a7e890(StrArr* pkStrings)
     AddViewerString(pkStrings, NiBillboardNode_GetViewerString("m_eMode", uiFlags));
 }
 
-extern "C" unsigned int __cdecl strlen(const char* s);
+extern "C" size_t __cdecl strlen(const char* s);
 
 void* __cdecl _NiMalloc_00aa1070(unsigned int size);
 int __cdecl FUN_00a305b0(char* buffer, unsigned int size, const char* format, ...);

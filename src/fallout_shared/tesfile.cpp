@@ -343,8 +343,8 @@ void TESFile::ClearMasterLists()
     iMasterCount = 0;
 }
 
-int __cdecl strcpy_s(char*, unsigned int, const char*);
-int __cdecl strcat_s(char*, unsigned int, const char*);
+int __cdecl strcpy_s(char*, size_t, const char*);
+int __cdecl strcat_s(char*, size_t, const char*);
 char* __cdecl strchr(char*, int);
 bool __fastcall TESDataHandler_GetClearingData(TESDataHandler*);
 void __fastcall ProcessGroups(TESFile*);
@@ -460,7 +460,7 @@ unsigned int TESFile::GetIndexCount()
     return GetFieldAt3FC(this);
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 extern int DAT_010a2480;
 
 // Seeks the stream to offset DAT_010a2480, zeroes the fields at 0x264-0x26c and the 0x18-byte block at 0x240, then calls GetTESForm if getform is set.
@@ -940,7 +940,7 @@ struct MyForm
 };
 extern int DAT_00ffffff;
 bool FUN_00484b40(unsigned int formID);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 }  // namespace fnv_00472bc0
 
@@ -1042,7 +1042,7 @@ bool TESFile::ReadChunkHeader()
     return true;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct S7010
 {
@@ -1109,7 +1109,7 @@ struct _ULARGE_INTEGER
 };
 typedef char _sizecheck__ULARGE_INTEGER[sizeof(_ULARGE_INTEGER) == 8 ? 1 : -1];
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 template <int N> struct EndianSizeTag
 {
 };
@@ -1221,7 +1221,7 @@ int TESFile::ReadTESInfo()
 
 namespace fnv_004721d0 {
 
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 extern int DAT_010a2480;
 int __fastcall MissileProjectile_GetImpactResult(int);
@@ -1308,7 +1308,7 @@ const char* TESFile::GetIndexName(unsigned int count)
     return (const char*)list->GetItem();
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 void __cdecl __memcpy(void* dst, const void* src, unsigned int size);
 struct G2
 {
@@ -1829,7 +1829,7 @@ TESFile::~TESFile()
     ClearThreadSafeFiles();
 }
 
-int __cdecl sprintf_s(char* buffer, unsigned int size, const char* format, ...);
+int __cdecl sprintf_s(char* buffer, size_t size, const char* format, ...);
 
 // @fnv 0x00471af0
 // pdb: TESFile::GetFileIndex | TESFile.obj | debug, object-file run extension, low
@@ -2215,7 +2215,7 @@ int BSFile::NiBinaryStream_Write(const char* pvBuffer, unsigned int uiBytes)
     return uiRead;
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 int __fastcall BSFile_Tell(char*);
 void _FNV_Warning(const char*, ...);
 extern int DAT_010a2480;

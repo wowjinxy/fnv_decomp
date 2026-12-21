@@ -2498,7 +2498,7 @@ inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, random_access_
                _Range_checked_iterator_tagS());
     return _Result;
 }
-extern "C" int __cdecl memmove_s(void* _Dst, unsigned int _DstSize, const void* _Src, unsigned int _MaxCount);
+extern "C" int __cdecl memmove_s(void* _Dst, size_t _DstSize, const void* _Src, size_t _MaxCount);
 template <class _InIt, class _OutIt, class _InOutItCat>
 inline _OutIt _Copy_optS(_InIt _First, _InIt _Last, _OutIt _Dest, _InOutItCat, _Scalar_ptr_iterator_tagS,
                          _Range_checked_iterator_tagS)
@@ -2773,11 +2773,11 @@ struct FUN_00b37660
     int unk7c;
     int unk80;
     FUN_00b37660(const B13970Tmp& strInput);
-    static void* operator new(unsigned int size)
+    static void* operator new(size_t size)
     {
         return FormHeap_Allocate(size);
     }
-    static void* operator new(unsigned int size, void* p)
+    static void* operator new(size_t size, void* p)
     {
         return p;
     }

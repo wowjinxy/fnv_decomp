@@ -312,7 +312,7 @@ BSSimpleArray<FootIK_DATA__FootIK_Leg_DATA, 1024>::~BSSimpleArray()
     Clear(true);
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 // @fnv 0x005ef150
 // pdb: BSSimpleArray<FootIK_DATA::FootIK_Leg_DATA,1024>::_Allocate | BGSRagdoll.obj | debug, vtable slot, medium
@@ -2250,7 +2250,7 @@ struct EntryArray
     void SetEntryCount(unsigned int, bool);
 };
 
-int strcpy_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
 
 // 0x005ecb30 also binds FootIKOperations::CopyData; its flag, seven floats and two arrays differ from Data.h.
 struct FootIKConfiguration
@@ -2306,7 +2306,7 @@ void FootIKConfiguration::FootIK_DATA_Copy(FootIKConfiguration* arData)
 }
 
 namespace fnv_005ecfd0 {
-int strcpy_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
 
 struct Entry28
 {
@@ -2466,7 +2466,7 @@ void FUN_005efa80_cls::BSSimpleArray_PathingLocation_1024_ReallocateBuffer(void*
     }
 }
 
-void* operator new(unsigned int uiSize, void* pvMem);
+void* operator new(size_t uiSize, void* pvMem);
 void operator delete(void* pvMem, void* pvPlace);
 
 struct EFBC0Item
@@ -3708,7 +3708,7 @@ bool Target005ed1e0::BGSRagdoll_GrabIK_Compare(Target005ed1e0* arData)
     return different;
 }
 
-void* __cdecl operator new(unsigned int, void*);
+void* __cdecl operator new(size_t, void*);
 
 struct SpawnItem : FUN_005ef7f0_Data
 {
@@ -3737,7 +3737,7 @@ void BSSimpleArray<FootIK_DATA__FootIK_Leg_DATA, 1024>::InitializeItems(FootIK_D
     }
 }
 
-void* __cdecl operator new(unsigned int uiSize, void* pvMem);
+void* __cdecl operator new(size_t uiSize, void* pvMem);
 void __cdecl operator delete(void* pvObject, void* pvMem);
 
 struct E5EF9A0Entry
@@ -4174,8 +4174,8 @@ TESSound* __cdecl TESSound_FindSoundByFilename(char const* apFilename)
     return result;
 }
 
-int strcpy_s(char* dst, unsigned int size, const char* src);
-int strcat_s(char* dst, unsigned int size, const char* src);
+int strcpy_s(char* dst, size_t size, const char* src);
+int strcat_s(char* dst, size_t size, const char* src);
 
 bool __cdecl ArchiveManager_GetInvalidateOlderFiles();
 bool __cdecl ArchiveManager_GetRandomFileNameForDirectory(const char*, char*, int);
@@ -5268,7 +5268,7 @@ bool SoundRecordOperations::Compare(TESForm* apCompare)
     return false;
 }
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 struct FUN_005e63f0 : s5e63f0::Derived
 {
@@ -5346,7 +5346,7 @@ char** NiTObjectArray_NiPointer_NiTexture_NiTObjectArray_NiPointer_NiTexture(uns
     return reinterpret_cast<char**>(new NiPointer<AnimIdle>[count]);
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 struct SaveManager
 {

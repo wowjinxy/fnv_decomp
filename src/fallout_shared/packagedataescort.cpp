@@ -48,7 +48,7 @@ struct LocationDescriptor
 {
     void Save(int);
 };
-void* memset(void*, int, unsigned int);
+void* memset(void*, int, size_t);
 }  // namespace fnv_0067bec0
 
 // @fnv 0x0067bec0
@@ -105,7 +105,9 @@ TESEscortPackageData::~TESEscortPackageData()
 }
 
 namespace fnv_0067c330 {
-void* __cdecl operator new(unsigned int);
+#ifndef __clang__   // clang: operator new/delete cannot be declared inside a namespace
+void* __cdecl operator new(size_t);
+#endif
 struct LocationDescriptor
 {
     LocationDescriptor();

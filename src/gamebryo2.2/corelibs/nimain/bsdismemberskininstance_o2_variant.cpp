@@ -25,7 +25,7 @@ struct DismemberOperations : BSDismemberSkinInstance
 };
 
 extern int DAT_01069a84;
-inline void* __cdecl operator new(unsigned int, void* p)
+inline void* __cdecl operator new(size_t, void* p)
 {
     return p;
 }
@@ -307,7 +307,7 @@ void DismemberOperations::LoadPartitions(A6C900Stream& kStream)
         bVisiblePartitions |= pPartitionDataArray[i].enabled;
 }
 
-int sprintf_s(char* buffer, unsigned int size, const char* format, ...);
+int sprintf_s(char* buffer, size_t size, const char* format, ...);
 
 #include "../../../../include/NiTMallocInterface.h"
 #include "../../../../include/NiTPrimitiveArray.h"

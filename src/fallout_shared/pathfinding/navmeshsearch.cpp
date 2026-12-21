@@ -315,7 +315,7 @@ bool HX::AStarSearch_NavMeshSearchNode_NavMeshSearchLink_GetPathToNode(PNode* ap
     return true;
 }
 
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 
 // @fnv 0x006a84e0
 // src: XBOX_PDB 0x006a84e0
@@ -463,7 +463,7 @@ void FUN_006a8490_class::UnlinkNode(FUN_006a8490_node* pNode)
 
 struct A83A0ScrapHeap;
 
-void* operator new(unsigned int uiSize, A83A0ScrapHeap* pkHeap);
+void* operator new(size_t uiSize, A83A0ScrapHeap* pkHeap);
 
 struct A83A0Node
 {

@@ -1052,7 +1052,7 @@ void __thiscall FUN_00471e10_class::SetFlag40(bool set)
         *(unsigned int*)((char*)this + 0x3e8) &= ~0x40;
 }
 
-void* memset(void*, int, unsigned int);
+void* memset(void*, int, size_t);
 extern int DAT_010a2480;
 extern unsigned int DAT_01187014;
 
@@ -1108,7 +1108,7 @@ void FUN_00471e60_shell::LoadFormAndUpdateFlag()
 // Scalar deleting destructor 0x00474500 is emitted for NiTPointerMap<unsigned int, TESFile*>.
 
 void* __cdecl NiMalloc(unsigned int);
-void* __cdecl memset(void* p, int value, unsigned int size);
+void* __cdecl memset(void* p, int value, size_t size);
 
 // @fnv 0x00474560
 template <>
@@ -1123,7 +1123,7 @@ NiTMapBase<NiTPointerAllocator<unsigned int>, unsigned int, TESFile*>::NiTMapBas
 
 extern int DAT_0101a384;
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void*, int, unsigned int);
+void* __cdecl memset(void*, int, size_t);
 struct FUN_00474660_class
 {
     void* vtbl;
@@ -1317,7 +1317,7 @@ BSSimpleArray<NiNode*>::BSSimpleArray()
 }
 
 void* __cdecl _NiMalloc(unsigned int);
-void* __cdecl memset(void* p, int v, unsigned int n);
+void* __cdecl memset(void* p, int v, size_t n);
 struct FUN_004791f0_holder2
 {
     void* __thiscall InitArrayHolder(int a);
@@ -2394,7 +2394,7 @@ struct SpawnedItem_b10003
     unsigned int unk10;
     unsigned int unk14;
     SpawnedItem_b10003();
-    static void* operator new(unsigned int size) throw()
+    static void* operator new(size_t size) throw()
     {
         return FormHeap_Allocate(size);
     }
@@ -2423,7 +2423,7 @@ SpawnedItem_b10003** FUN_00478e90_This::AllocateSpawnedItemArray(unsigned char c
     return pItemArray;
 }
 
-void* __cdecl operator new(unsigned int size);
+void* __cdecl operator new(size_t size);
 struct FUN_0048a3d0;
 typedef void(__thiscall* CopyMethod)(FUN_0048a3d0*, const FUN_0048a3d0*);
 typedef void*(__thiscall* ReleaseMethod)(FUN_0048a3d0*, int);

@@ -10,7 +10,7 @@
 #include "../include/TESForm.h"
 #include "../include/NiFile.h"
 
-void* __cdecl operator new(unsigned int);
+void* __cdecl operator new(size_t);
 
 BGSCameraPath* g_forcedCameraPath = 0;
 BGSCameraPath* g_queuedCameraPath = 0;
@@ -210,8 +210,8 @@ struct SceneNode
     int unkA4;
     int unkA8;
     SceneNode(unsigned short childCount);
-    static void* operator new(unsigned int size);
-    static void operator delete(void* p, unsigned int size);
+    static void* operator new(size_t size);
+    static void operator delete(void* p, size_t size);
     SceneNode* NiAVObject_GetParent();
     void NiAVObject_SetWorldTranslate(void* arg);
 };

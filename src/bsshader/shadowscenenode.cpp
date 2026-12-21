@@ -11,6 +11,9 @@
 #include "fnv_native_allocator.h"
 #include "../../include/NiUpdateData.h"
 #include "../../include/NiPoint3Unitize.h"
+#ifdef __clang__   // the placement new this file declares inside namespaces, for clang
+#include <new>
+#endif
 #include "../../include/NiTListItem.h"
 #include "../../include/NiViewerStrings.h"
 #include "shadow_accumulators.h"
@@ -1408,7 +1411,7 @@ template <class T> struct RefPtr
 struct ShadowRenderTarget : RefObj
 {
     ShadowRenderTarget(int a);
-    static void* operator new(unsigned int);
+    static void* operator new(size_t);
     static void operator delete(void*);
     int unk08;
     int unk0c;
@@ -2009,7 +2012,7 @@ struct Base
 };
 struct Alloc
 {
-    static void* operator new(unsigned);
+    static void* operator new(size_t);
     static void operator delete(void*);
 };
 

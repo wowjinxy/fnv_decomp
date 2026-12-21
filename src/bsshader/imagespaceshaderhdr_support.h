@@ -15,7 +15,7 @@ struct ImageSpaceShaderHDRMacro
 };
 
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern unsigned char g_HDRDoTest;
 
 class ImageSpaceShaderHDRInterface
