@@ -14,6 +14,7 @@
 #include "../../include/TESTopicInfoData.h"
 #include "../../include/TESWeather.h"
 #include "bssimplelist.inl"
+#include "../../include/FalloutRadioLists.h"
 
 #include "../../include/EnchantmentItem.h"
 #include "../../include/MagicItem.h"
@@ -1316,26 +1317,26 @@ struct Entry2_00832010
     ~Entry2_00832010();
 };
 
-struct Node_00832010
-{
-    bool _ref_008256d0();
-    Entry_00832010** _ref_006815c0();
-    Node_00832010* FUN_00726070();
-    void RemoveAll();
-};
-struct Node2_00832010
-{
-    bool _ref_008256d0();
-    Entry2_00832010** _ref_006815c0();
-    Node2_00832010* FUN_00726070();
-    void RemoveAll();
-};
+// Keep the read operations used by both radio units with the list lifetime methods.
+template FalloutRadio::RadioReceiver*& BSSimpleList<FalloutRadio::RadioReceiver*>::GetItem();
+template BSSimpleList<FalloutRadio::RadioReceiver*>* BSSimpleList<FalloutRadio::RadioReceiver*>::GetNext();
+template bool BSSimpleList<FalloutRadio::RadioReceiver*>::IsEmpty();
+template FalloutRadio::RadioStationState*& BSSimpleList<FalloutRadio::RadioStationState*>::GetItem();
+template BSSimpleList<FalloutRadio::RadioStationState*>* BSSimpleList<FalloutRadio::RadioStationState*>::GetNext();
+template bool BSSimpleList<FalloutRadio::RadioStationState*>::IsEmpty();
+
+// The PC list heads contain a pointer or ID followed by the next link.
+template BSSimpleList<FalloutRadio::RadioStationState*>::BSSimpleList();
+template BSSimpleList<FalloutRadio::RadioStationState*>::~BSSimpleList();
+template void BSSimpleList<FalloutRadio::RadioStationState*>::RemoveAll();
+template BSSimpleList<FalloutRadio::RadioReceiver*>::BSSimpleList();
+template BSSimpleList<FalloutRadio::RadioReceiver*>::~BSSimpleList();
+template void BSSimpleList<FalloutRadio::RadioReceiver*>::RemoveAll();
+template BSSimpleList<unsigned int>::BSSimpleList();
+template BSSimpleList<unsigned int>::~BSSimpleList();
+template void BSSimpleList<unsigned int>::RemoveAll();
 
 extern unsigned char DAT_011dd436;
-extern Node_00832010 g_011dd554;
-extern Node2_00832010 g_011dd58c;
-extern Node2_00832010 g_011dd59c;
-void FUN_008329a0(int);
 
 // @fnv 0x00832010
 // src: COMMUNITY 0x00832010
@@ -1344,27 +1345,29 @@ void FUN_008329a0(int);
 void FalloutRadio_Shutdown()
 {
     DAT_011dd436 = 1;
-    FUN_008329a0(1);
-    Node_00832010* node = &g_011dd554;
-    while (node && !node->_ref_008256d0())
+    FalloutRadio::RefreshRadioReceivers(true);
+
+    // Keep the three explicit payload destructor paths distinct from link cleanup.
+    auto* node = &DAT_011dd554;
+    while (node && !node->IsEmpty())
     {
-        if ((*node->_ref_006815c0())->unk04)
+        if (node->GetItem()->station.conversation)
         {
-            delete (*node->_ref_006815c0())->unk04;
-            (*node->_ref_006815c0())->unk04 = 0;
+            delete reinterpret_cast<Conv_00832010*>(node->GetItem()->station.conversation);
+            node->GetItem()->station.conversation = nullptr;
         }
-        delete *node->_ref_006815c0();
-        node = node->FUN_00726070();
+        delete reinterpret_cast<Entry_00832010*>(node->GetItem());
+        node = node->GetNext();
     }
-    g_011dd554.RemoveAll();
-    Node2_00832010* iter = &g_011dd58c;
-    while (iter && !iter->_ref_008256d0())
+    DAT_011dd554.RemoveAll();
+    auto* iter = &DAT_011dd58c;
+    while (iter && !iter->IsEmpty())
     {
-        delete *iter->_ref_006815c0();
-        iter = iter->FUN_00726070();
+        delete reinterpret_cast<Entry2_00832010*>(iter->GetItem());
+        iter = iter->GetNext();
     }
-    g_011dd58c.RemoveAll();
-    g_011dd59c.RemoveAll();
+    DAT_011dd58c.RemoveAll();
+    DAT_011dd59c.RemoveAll();
 }
 
 struct FUN_0095ec40_Effects

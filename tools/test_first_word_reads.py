@@ -15,10 +15,14 @@ def run():
     tile = 'src/bsmenu/tile_ob1_variant.cpp'
     extra = 'src/fallout_shared/extradatalist.cpp'
     stage = 'src/staging/blk_00760000_od.cpp'
+    globals_unit = 'src/generated/global_object_initializers2.cpp'
     bodies = [
         section(lists, 'template<class T> BSSimpleList<T>::BSSimpleList()'),
         section(lists, 'template<class T> void BSSimpleList<T>::RemoveAll()'),
         section(lists, 'template<class T> BSSimpleList<T>::~BSSimpleList()'),
+        section(globals_unit, 'BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;', end=';'),
+        section(globals_unit, 'BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;', end=';'),
+        section(globals_unit, 'BSSimpleList<unsigned int> DAT_011dd59c;', end=';'),
         section(inventory, 'InventoryStackRecord::InventoryStackRecord()'),
         section(inventory, 'InventoryStackRecord::~InventoryStackRecord()'),
         section(tile, 'inline BSSoundHandle::BSSoundHandle()', end='{}'),

@@ -2,6 +2,9 @@
 // Original names/source paths are unknown.
 #include "original_global_object_initializers2.h"
 #include "../../include/BGSTerrainChunkList.h"
+#include "../../include/FalloutRadioLists.h"
+
+static_assert(sizeof(void*) != 4 || (sizeof(DAT_011dd554) == 8 && sizeof(DAT_011dd58c) == 8 && sizeof(DAT_011dd59c) == 8), "Win32 radio list heads");
 
 // @fnv 0x00f36130
 // @fnv 0x00fc7c40
@@ -1644,15 +1647,15 @@ GlobalObject2_0045cfe0 g_011db744(g_011db744_arg0, g_011db744_arg1);
 // @fnv 0x00f9e4c0
 // @fnv 0x00fd8a60
 // pdb: `dynamic initializer for 'FalloutRadio::ActiveStationList'' | FalloutRadio.obj | debug, object-file run extension, low
-GlobalObject2_0096a2d0 g_011dd554;
+BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;
 // @fnv 0x00f9e4e0
 // @fnv 0x00fd8a70
 // pdb: `dynamic initializer for 'FalloutRadio::ActiveRadioList'' | FalloutRadio.obj | debug, object-file run extension, low
-GlobalObject2_0096a2d0 g_011dd58c;
+BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;
 // @fnv 0x00f9e500
 // @fnv 0x00fd8a80
 // pdb: `dynamic initializer for 'FalloutRadio::DiscoveredStationList'' | FalloutRadio.obj | debug, object-file run extension, low
-GlobalObject2_0096a2d0 g_011dd59c;
+BSSimpleList<unsigned int> DAT_011dd59c;
 // @fnv 0x00fa0570
 // @fnv 0x00fd8c80
 // pdb: `dynamic initializer for 'sSaveGameSafeMarkerID'' | BGSSaveLoadManager.obj | debug, unique string literal, high

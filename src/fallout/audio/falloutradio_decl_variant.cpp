@@ -5,24 +5,16 @@
 #include "../../../include/BGSTalkingActivator.h"
 #include "../../../include/BSAudio.h"
 #include "../../../include/DialogueItem.h"
-#include "../../../include/FalloutRadio.h"
+#include "../../../include/FalloutRadioLists.h"
 
 #include "../../../include/MEDIATYPE.h"
-#include "../../../include/BSSimpleListReads.inl"
 #include <stddef.h>
 
-// Both radio units walk these lists. Emit only their read operations here.
+// Both radio units walk the lists owned by the startup initializers.
 using ReceiverList = BSSimpleList<FalloutRadio::RadioReceiver*>;
 using StationList = BSSimpleList<FalloutRadio::RadioStationState*>;
 static_assert(sizeof(void*) != 4 || (sizeof(ReceiverList) == 8 && offsetof(ReceiverList, m_item) == 0 && offsetof(ReceiverList, m_pkNext) == 4), "Win32 receiver list");
 static_assert(sizeof(void*) != 4 || (sizeof(StationList) == 8 && offsetof(StationList, m_item) == 0 && offsetof(StationList, m_pkNext) == 4), "Win32 station list");
-
-template FalloutRadio::RadioReceiver*& ReceiverList::GetItem();
-template ReceiverList* ReceiverList::GetNext();
-template bool ReceiverList::IsEmpty();
-template FalloutRadio::RadioStationState*& StationList::GetItem();
-template StationList* StationList::GetNext();
-template bool StationList::IsEmpty();
 
 // pdb: class FalloutAudioMedia, size 0x1, 0 members
 class FalloutAudioMedia
@@ -38,7 +30,6 @@ extern FalloutRadio::RadioStationState* DAT_011dd42c;
 extern bool DAT_011dd434;
 extern unsigned char DAT_011dd436;
 extern BSSoundHandle DAT_011dd5bc;
-extern BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;
 
 void FalloutAudioMedia_MediaSetRadio(bool);
 

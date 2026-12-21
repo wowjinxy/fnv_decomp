@@ -30,7 +30,7 @@ class TESBoundObject;
 #include "../../../../include/DialogueItem.h"
 #include "../../../../include/FOPipboyManager.h"
 #include "../../../../include/FORenderedMenu.h"
-#include "../../../../include/FalloutRadio.h"
+#include "../../../../include/FalloutRadioLists.h"
 #include "../../../../include/OSGlobals.h"
 #include "../../../../include/SettingT_GameSettingCollection_.h"
 #include "../../../../include/PlayerCharacter.h"
@@ -1023,7 +1023,6 @@ unsigned int __cdecl GetPipboyRadio()
     return DAT_011dd42c;
 }
 
-extern BSSimpleList<unsigned int> DAT_011dd59c;
 
 // @fnv 0x0079c080
 // src: COMMUNITY 0x0079c080

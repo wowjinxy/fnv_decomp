@@ -8,7 +8,7 @@
 
 #include "../../../include/BSSoundHandle.h"
 #include "../../../include/BGSLoadGameBuffer.h"
-#include "../../../include/FalloutRadio.h"
+#include "../../../include/FalloutRadioLists.h"
 #include "../../../include/RadioConvTask.h"
 #include "../../../include/QueuedFileEntry.h"
 #include "../../../include/LowProcess.h"
@@ -98,9 +98,6 @@ extern unsigned char DAT_011dd436;
 extern unsigned char DAT_011dd437;
 extern BSSoundHandle DAT_011dd5bc;
 extern BSSoundHandle DAT_011dd638;
-extern BSSimpleList<FalloutRadio::RadioReceiver*> DAT_011dd58c;
-extern BSSimpleList<FalloutRadio::RadioStationState*> DAT_011dd554;
-extern BSSimpleList<unsigned int> DAT_011dd59c;
 extern unsigned int DAT_011dd424;
 extern unsigned char DAT_011dd435;
 extern unsigned int DAT_011dd438;

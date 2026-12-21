@@ -4642,16 +4642,13 @@
     "?FUN_00726070@FUN_00966bb0_node@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_00978990_shell@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@FUN_009b1630_node@@QAEPAU1@XZ": "0x00726070",
-    "?FUN_00726070@Node2_00832010@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@Node@@QAEPAU1@XZ": "0x00726070",
-    "?FUN_00726070@Node_00832010@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@Node_009b0e00@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@RangeNode@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@Standin_ListBase@@QAEPAU1@XZ": "0x00726070",
     "?FUN_00726070@TESEnchantableForm@@QAEPAVEnchantmentItem@@XZ": "0x00726070",
     "?FUN_008256d0@CopyList@@QAE_NXZ": "0x008256d0",
     "?FUN_008256d0@Node@@QAE_NXZ": "0x008256d0",
-    "?FUN_008329a0@@YAXH@Z": "0x008329a0",
     "?Conversation_ClearList@FUN_0083b8d0@fnv_0083b8d0@@QAEXXZ": "0x0083b930",
     "?InitLoadGame_0083c420@Conversation@@QAEXPAVBGSLoadFormBuffer@@@Z": "0x0083c420",
     "?FUN_0083c720@FUN_0083dec0_item@@QAEPAXH@Z": "0x0083c720",
@@ -4685,8 +4682,6 @@
     "?RemoveAll@?$BSSimpleList@PAVInventoryStackRecord@@@@QAEXXZ": "0x00470470",
     "?RemoveAll@FUN_008c5090_node@@QAEXXZ": "0x00470470",
     "?RemoveAll@List_009e03e0@fnv_009ac940@@QAEXXZ": "0x00470470",
-    "?RemoveAll@Node2_00832010@@QAEXXZ": "0x00470470",
-    "?RemoveAll@Node_00832010@@QAEXXZ": "0x00470470",
     "?RemoveAll@SL@@QAEXXZ": "0x00470470",
     "?RemoveHead@B3B930List@@QAEXXZ": "0x0063f7b0",
     "?ListBox_BGSSaveLoadFileEntry_Remove@FUN_007d8040_shell@@QAE_NPAUStandin_ListBase@@0@Z": "0x007d9ac0",
@@ -4712,8 +4707,6 @@
     "?_ref_006815c0@FUN_00966bb0_node@@QAEPAPAUFUN_00966bb0_item@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_00978990_shell@@QAEPAUFlt@@XZ": "0x006815c0",
     "?_ref_006815c0@FUN_009b1630_node@@QAEPAPAUItem_009b1630@@XZ": "0x006815c0",
-    "?_ref_006815c0@Node2_00832010@@QAEPAPAUEntry2_00832010@@XZ": "0x006815c0",
-    "?_ref_006815c0@Node_00832010@@QAEPAPAUEntry_00832010@@XZ": "0x006815c0",
     "?_ref_006815c0@Node_009b0e00@@QAEPAPAUItem_009b0e00@@XZ": "0x006815c0",
     "?_ref_006815c0@Standin_ListBase@@QAEPAPAUStandin_Item@@XZ": "0x006815c0",
     "?_ref_008256d0@FUN_0060f3a0_node@@QAE_NXZ": "0x008256d0",
@@ -4721,16 +4714,11 @@
     "?_ref_008256d0@FUN_0083dec0_node@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@FUN_008d1560_list@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@FUN_009b1630_node@@QAE_NXZ": "0x008256d0",
-    "?_ref_008256d0@Node2_00832010@@QAE_NXZ": "0x008256d0",
-    "?_ref_008256d0@Node_00832010@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@Node_009b0e00@@QAE_NXZ": "0x008256d0",
     "?_ref_008256d0@Standin_ListBase@@QAE_NXZ": "0x008256d0",
     "?_ref_00905330@FUN_008363a0_node@@QAEXPAPAUFUN_008363a0_item@@@Z": "0x00905330",
     "?g_011c7d20@@3UFUN_004ee7d0_node@@A": "0x011c7d20",
     "?g_011d6124@@3UG2@@A": "0x011d6124",
-    "?g_011dd554@@3UNode_00832010@@A": "0x011dd554",
-    "?g_011dd58c@@3UNode2_00832010@@A": "0x011dd58c",
-    "?g_011dd59c@@3UNode2_00832010@@A": "0x011dd59c",
     "?g_011dfe14@@3UFUN_008d1560_list@@A": "0x011dfe14",
     "_NavMesh_SetDisableNavMesh": "0x00694500",
     "___RTDynamicCast": "0x00ec43fb",
@@ -4750,7 +4738,29 @@
     "__real@0000000000000000": "0x01012060",
     "__real@3ff0000000000000": "0x01012070",
     "__real@4059000000000000": "0x01017a40",
-    "?ZERO@NiPoint3@@2V1@B": "0x011f426c"
+    "?ZERO@NiPoint3@@2V1@B": "0x011f426c",
+    "?RefreshRadioReceivers@FalloutRadio@@SAX_N@Z": "0x008329a0",
+    "??0?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@XZ": "0x0096a2d0",
+    "??1?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@XZ": "0x0046ffb0",
+    "?GetItem@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEAAPAVRadioReceiver@FalloutRadio@@XZ": "0x006815c0",
+    "?GetNext@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEPAV1@XZ": "0x00726070",
+    "?IsEmpty@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
+    "?RemoveAll@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEXXZ": "0x00470470",
+    "??_G?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAEPAXI@Z": "0x004702f0",
+    "??0?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE@XZ": "0x0096a2d0",
+    "??1?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE@XZ": "0x0046ffb0",
+    "?GetItem@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEAAPAVRadioStationState@FalloutRadio@@XZ": "0x006815c0",
+    "?GetNext@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEPAV1@XZ": "0x00726070",
+    "?IsEmpty@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
+    "?RemoveAll@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEXXZ": "0x00470470",
+    "??_G?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAEPAXI@Z": "0x004702f0",
+    "??0?$BSSimpleList@I@@QAE@XZ": "0x0096a2d0",
+    "??1?$BSSimpleList@I@@QAE@XZ": "0x0046ffb0",
+    "?RemoveAll@?$BSSimpleList@I@@QAEXXZ": "0x00470470",
+    "??_G?$BSSimpleList@I@@QAEPAXI@Z": "0x004702f0",
+    "?DAT_011dd554@@3V?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@A": "0x011dd554",
+    "?DAT_011dd58c@@3V?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@A": "0x011dd58c",
+    "?DAT_011dd59c@@3V?$BSSimpleList@I@@A": "0x011dd59c"
    },
    "eh_tails": [
     {
@@ -84803,9 +84813,7 @@
     "?g_011dd5e8@@3VATM@@A": "0x011dd5e8",
     "$SG70664": "0x0107ceec",
     "?QInstance@BSAudio@@SAPAV1@XZ": "0x00453a70",
-    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0",
-    "?IsEmpty@?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE_NXZ": "0x008256d0",
-    "?IsEmpty@?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE_NXZ": "0x008256d0"
+    "?GetDisabled@TESForm@@QBE_NXZ": "0x00440da0"
    }
   },
   {
@@ -443784,17 +443792,17 @@
     },
     {
      "address": "0x00f9e4c0",
-     "symbol": "??__Eg_011dd554@@YAXXZ",
+     "symbol": "??__EDAT_011dd554@@YAXXZ",
      "size": 28
     },
     {
      "address": "0x00f9e4e0",
-     "symbol": "??__Eg_011dd58c@@YAXXZ",
+     "symbol": "??__EDAT_011dd58c@@YAXXZ",
      "size": 28
     },
     {
      "address": "0x00f9e500",
-     "symbol": "??__Eg_011dd59c@@YAXXZ",
+     "symbol": "??__EDAT_011dd59c@@YAXXZ",
      "size": 28
     },
     {
@@ -445999,17 +446007,17 @@
     },
     {
      "address": "0x00fd8a60",
-     "symbol": "??__Fg_011dd554@@YAXXZ",
+     "symbol": "??__FDAT_011dd554@@YAXXZ",
      "size": 15
     },
     {
      "address": "0x00fd8a70",
-     "symbol": "??__Fg_011dd58c@@YAXXZ",
+     "symbol": "??__FDAT_011dd58c@@YAXXZ",
      "size": 15
     },
     {
      "address": "0x00fd8a80",
-     "symbol": "??__Fg_011dd59c@@YAXXZ",
+     "symbol": "??__FDAT_011dd59c@@YAXXZ",
      "size": 15
     },
     {
@@ -447433,12 +447441,6 @@
     "?g_011db744_arg1@@3QBDB": "0x1078990",
     "?g_011db744@@3VGlobalObject2_0045cfe0@@A": "0x11db744",
     "??__Fg_011db744@@YAXXZ": "0xfd88c0",
-    "?g_011dd554@@3VGlobalObject2_0096a2d0@@A": "0x11dd554",
-    "??__Fg_011dd554@@YAXXZ": "0xfd8a60",
-    "?g_011dd58c@@3VGlobalObject2_0096a2d0@@A": "0x11dd58c",
-    "??__Fg_011dd58c@@YAXXZ": "0xfd8a70",
-    "?g_011dd59c@@3VGlobalObject2_0096a2d0@@A": "0x11dd59c",
-    "??__Fg_011dd59c@@YAXXZ": "0xfd8a80",
     "?g_011de25c_arg0@@3QBDB": "0x107fddc",
     "?g_011de25c_arg1@@3QBDB": "0x107fdfc",
     "?g_011de25c@@3VGlobalObject2_0045cfe0@@A": "0x11de25c",
@@ -447584,7 +447586,19 @@
     "??1?$BSSimpleList@PAVBGSTerrainChunk@@@@QAE@XZ": "0x0046ffb0",
     "?g_011d8524@@3V?$BSSimpleList@PAVBGSDistantObjectBlock@@@@A": "0x011d8524",
     "??0?$BSSimpleList@PAVBGSDistantObjectBlock@@@@QAE@XZ": "0x0096a2d0",
-    "??1?$BSSimpleList@PAVBGSDistantObjectBlock@@@@QAE@XZ": "0x0046ffb0"
+    "??1?$BSSimpleList@PAVBGSDistantObjectBlock@@@@QAE@XZ": "0x0046ffb0",
+    "??__FDAT_011dd554@@YAXXZ": "0xfd8a60",
+    "??__FDAT_011dd58c@@YAXXZ": "0xfd8a70",
+    "??__FDAT_011dd59c@@YAXXZ": "0xfd8a80",
+    "?DAT_011dd554@@3V?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@A": "0x11dd554",
+    "??0?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE@XZ": "0x0096a2d0",
+    "?DAT_011dd58c@@3V?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@A": "0x11dd58c",
+    "??0?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@XZ": "0x0096a2d0",
+    "?DAT_011dd59c@@3V?$BSSimpleList@I@@A": "0x11dd59c",
+    "??0?$BSSimpleList@I@@QAE@XZ": "0x0096a2d0",
+    "??1?$BSSimpleList@PAVRadioStationState@FalloutRadio@@@@QAE@XZ": "0x0046ffb0",
+    "??1?$BSSimpleList@PAVRadioReceiver@FalloutRadio@@@@QAE@XZ": "0x0046ffb0",
+    "??1?$BSSimpleList@I@@QAE@XZ": "0x0046ffb0"
    }
   },
   {

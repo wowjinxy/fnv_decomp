@@ -1,7 +1,7 @@
 #include <cassert>
 #include <cstddef>
 #include "BSSimpleListReads.inl"
-#include "FalloutRadio.h"
+#include "FalloutRadioLists.h"
 #include "InventoryStackRecord.h"
 #include "BSSoundHandle.h"
 #include "accessor_bodies.inl"
@@ -28,8 +28,38 @@ static void CheckRadioList()
     assert(head.IsEmpty() && tail.GetItem() == &second);
 }
 
+static void CheckRadioHeads()
+{
+    auto& stations = DAT_011dd554;
+    auto& receivers = DAT_011dd58c;
+    auto& discovered = DAT_011dd59c;
+    assert(stations.IsEmpty() && receivers.IsEmpty() && discovered.IsEmpty());
+    FalloutRadio::RadioStationState station{};
+    FalloutRadio::RadioReceiver receiver{};
+    receiver.active = 1;
+    station.receivers.GetItem() = &receiver;
+    stations.GetItem() = &station;
+    receivers.GetItem() = &receiver;
+    discovered.GetItem() = 0xf1234567u;
+    stations.m_pkNext = new BSSimpleList<FalloutRadio::RadioStationState*>();
+    stations.GetNext()->GetItem() = &station;
+    receivers.m_pkNext = new BSSimpleList<FalloutRadio::RadioReceiver*>();
+    receivers.GetNext()->GetItem() = &receiver;
+    discovered.m_pkNext = new BSSimpleList<unsigned int>();
+    discovered.GetNext()->GetItem() = 73;
+    stations.RemoveAll();
+    assert(stations.IsEmpty() && receivers.GetNext()->GetItem() == &receiver);
+    receivers.RemoveAll();
+    assert(receivers.IsEmpty() && station.receivers.GetItem()->active == 1);
+    assert(discovered.GetItem() == 0xf1234567u && discovered.GetNext()->GetItem() == 73);
+    discovered.RemoveAll();
+    assert(discovered.IsEmpty());
+}
+
 int main()
 {
+    CheckRadioHeads();
+    CheckRadioHeads();
     CheckRadioList<FalloutRadio::RadioReceiver>();
     CheckRadioList<FalloutRadio::RadioStationState>();
 
