@@ -761,7 +761,7 @@ void MidProc::MiddleHighProcess_ProcessPursue(Actor* apActor, int abNewpackage, 
         return;
     }
 
-    if (!apActor->FUN_008b3bb0())
+    if (!apActor->IsPathingComplete())
         this->v165(apActor);
 
     if (this->pTarget)
@@ -1705,7 +1705,7 @@ void FleeProcedure::MiddleHighProcess_ProcessFleeNonCombat(Actor* apActor)
             // Spell out the ABI return buffer so the shared method fills kPos directly.
             (pPackage2->*reinterpret_cast<void (TESPackage::*)(FleeVec3*, Actor*)>(
                 &TESPackage::GetPackageLocationPosition))(&kPos, apActor);
-            if (apActor->FUN_008b3bb0())
+            if (apActor->IsPathingComplete())
             {
                 if (!Move824(apActor, kPos, pCell4, apActor->TESObjectREFR::TESObjectREFR_GetWorldSpace()))
                 {
@@ -1720,7 +1720,7 @@ void FleeProcedure::MiddleHighProcess_ProcessFleeNonCombat(Actor* apActor)
         }
         else
         {
-            if (!apActor->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
             {
                 Fail294(apActor);
             }
@@ -2450,7 +2450,7 @@ void FleeUpdate::Process::MiddleHighProcess_ProcessFlee(::Actor* apActor)
             }
             else
                 threshold = *DAT_011cf998.Setting_Float_00403e20();
-            if (distance < threshold && apActor->FUN_008b3bb0())
+            if (distance < threshold && apActor->IsPathingComplete())
             {
                 ::Actor* reference = packageTmp->FUN_005e3fc0();
                 bool expired = false;
@@ -2484,7 +2484,7 @@ void FleeUpdate::Process::MiddleHighProcess_ProcessFlee(::Actor* apActor)
                 packageTmp->bhkCharacterControllerCinfo_SetAvoidBox(0);
                 packageTmp->FleePackage_ModFleeTimer((float)(packageTmp->GetField90Float() * -1.0));
             }
-            if (!apActor->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
             {
                 NamedType* type = TESForm_GetFormByNumericID(0x3a);
                 float hour = DAT_011de7b8.FUN_00867da0();

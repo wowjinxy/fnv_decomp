@@ -3797,7 +3797,6 @@ class AAActor
     bool GetGhost_008ace90();
     bool Actor_CanTalk();
     void StartDialog(void* pkSceneVal, int iA, int iB);
-    bool FUN_008b3bb0();
     void Actor_StopAttack();
     void Actor_ForceIdleAnimation();
     TESPackage* FUN_009344a0();
@@ -3978,7 +3977,7 @@ bool AAHandler::OnActivate(TESObjectREFR* apItemActivated, TESObjectREFR* apActi
             TESObjectREFR* pkSpeaker = 0;
             if (pkActivator == (AAActor*)DAT_011dea3c)
             {
-                if (!pkActorVal->FUN_008b3bb0())
+                if (!reinterpret_cast<::Actor*>(pkActorVal)->IsPathingComplete())
                     pkActorVal->FUN_008d8520()->StopIdle(pkActorVal);
                 pkActivator->Actor_StopAttack();
                 pkActorVal->Actor_StopAttack();

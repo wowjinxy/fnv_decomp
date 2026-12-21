@@ -11395,7 +11395,7 @@ void HighProcess::ProcessSearchforTarget(Actor* apActor)
     apActor->SetAlert_008a5e40(1);
     fEvaluateAcquireTimer += DAT_011f6394.FUN_0084d030();
     this->SetActorDetectionState(apActor, 0x201, 1);
-    if (apActor->FUN_008b3bb0())
+    if (apActor->IsPathingComplete())
     {
         ((LowProcess*)this)->SetAnimationComplete(1);
         NiPoint3 position = pSpecialPackage->SearchPackage_CalculateLocationToExamine(apActor);
@@ -12078,7 +12078,7 @@ void HighProcess::CleanUpAfterProcessUseWeapon(Actor* apActor)
     this->RefreshActorValues(apActor);
     MiddleHighProcess_ClearShootingAction(apActor);
     this->SetProcessActive(1);
-    if (!apActor->FUN_008b3bb0())
+    if (!apActor->IsPathingComplete())
     {
         ((HighProcess*)this)->StopActorMovement(apActor);
     }
@@ -15018,7 +15018,7 @@ void HighProcess::SelectTarget(Actor* apActor)
             {
                 if (h)
                     ((LowProcess*)this)->SetTarget(g_thePlayer);
-                if (!((Actor*)apActor)->FUN_008b3bb0())
+                if (!((Actor*)apActor)->IsPathingComplete())
                     ((HighProcess*)this)->StopActorMovement(apActor);
                 ((HighProcess*)this)->SetProcessTarget(apActor, true);
                 return;
@@ -15115,7 +15115,7 @@ void HighProcess::ProcessFleeNonCombat(Actor* apActor)
             h->AddAvoidedRef(p);
         return;
     }
-    else if (!apActor->FUN_008b3bb0())
+    else if (!apActor->IsPathingComplete())
     {
         this->StopActorMovement(apActor);
         AnimDDA* p = reinterpret_cast<AnimDDA*>(apActor->GetAnimData());
@@ -15417,7 +15417,7 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
                     world30 = (void*)follow->TESObjectREFR_GetWorldSpace();
                 }
             }
-            if (actor->FUN_008b3bb0() || (actor->Actor_IsPathValid() && actor->pActorMover->GetDistanceTraveled() > 128.0 &&
+            if (actor->IsPathingComplete() || (actor->Actor_IsPathValid() && actor->pActorMover->GetDistanceTraveled() > 128.0 &&
                                           actor->pActorMover->GetDistanceRemaining() < 128.0))
             {
                 Request120 move;
@@ -15464,7 +15464,7 @@ void HighProcess::UpdatePackageExecution(Actor* actor)
         }
     }
     destination12 = package38->GetAVEffect();
-    if (actor->FUN_008b3bb0() || (!destination12 && actor->Actor_IsPathValid() && actor->pActorMover->GetDistanceTraveled() > 128.0 &&
+    if (actor->IsPathingComplete() || (!destination12 && actor->Actor_IsPathValid() && actor->pActorMover->GetDistanceTraveled() > 128.0 &&
                                   actor->pActorMover->GetDistanceRemaining() < 128.0))
     {
         Actor* follow = package38->FUN_005e3fc0();
@@ -15730,7 +15730,7 @@ void HighProcess::ProcessAccompany(Actor* apActor)
         if (!pTarget || (!((Actor*)pTarget)->IsActor() && !apActor->TESObjectREFR_HasObjectId((void*)pTarget->GetHavokWorldObjectCountInSceneGraph_0084e3a0())))
         {
             ((HighProcess*)this)->SetProcessTarget(apActor, 1);
-            if (!apActor->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
                 ((HighProcess*)this)->StopActorMovement(apActor);
             return;
         }
@@ -15752,7 +15752,7 @@ void HighProcess::ProcessAccompany(Actor* apActor)
     if (((TESObjectREFR*)otherPos4)->HasHealth(0) || otherPos4->FUN_00440da0())
     {
         ((HighProcess*)this)->SetProcessTarget(apActor, 1);
-        if (!apActor->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
             ((HighProcess*)this)->StopActorMovement(apActor);
         return;
     }
@@ -15774,7 +15774,7 @@ void HighProcess::ProcessAccompany(Actor* apActor)
     float distB_2 = deltaBX.FUN_004a7290();
     float distC = deltaC.FUN_004a7290();
     float distD = deltaD2.FUN_004a7290();
-    if (apActor->FUN_008b3bb0() && (distAB < distB_2 || distC < radiusSq6))
+    if (apActor->IsPathingComplete() && (distAB < distB_2 || distC < radiusSq6))
     {
         ((HighProcess*)this)->StopActorMovement(apActor);
         if (apActor->TESObjectREFR_GetDistanceFromReference(otherPos4, 0, 0) > c4 + 300.0)
@@ -16029,7 +16029,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
             ((HighProcess*)this)->SetActorProcessState(fnv_008e0f80::_g_thePlayer);
             if (actor->Actor_LineOfSight(0, targetRef4, 1, 0, 0) || !this->GetDetectionState(targetRef4, (BaseProcess::DetectionListType)0))
             {
-                if (!actor->HasEssentialStatus())
+                if (!actor->IsPathingComplete())
                     ((HighProcess*)this)->StopActorMovement(actor);
                 return;
             }
@@ -16079,7 +16079,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
                 ((LowProcess*)this)->CheckForNewPackage(actor, 0);
                 return;
             }
-            if (!actor->HasEssentialStatus())
+            if (!actor->IsPathingComplete())
                 ((HighProcess*)this)->StopActorMovement(actor);
         }
         goto Movement;
@@ -16158,7 +16158,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
                 if (node2)
                 {
                     queued7 = true;
-                    if (actor->HasEssentialStatus())
+                    if (actor->IsPathingComplete())
                     {
                         FollowMeshPtr mesh;
                         FollowMeshLookup* lookup = followTES->Lookup(node2->meshID)->GetMeshLookup();
@@ -16199,7 +16199,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
             (forceMove || targetMovement2 > minMove ||
              (((targetActorVal && targetActorVal->IsMoving_004938e0()) ||
                !((MobileObject*)actor)->IsWithinDistance((NiPoint3*)&targetPos3, moveDistance7 + extraDistance, 0, 0)) &&
-              (actor->HasEssentialStatus() || (!actor->HasBoundObject() && ((FollowController*)actor->pActorMover)->GetAnimationSpeed() > 0.5)))))
+              (actor->IsPathingComplete() || (!actor->HasBoundObject() && ((FollowController*)actor->pActorMover)->GetAnimationSpeed() > 0.5)))))
         {
             if (retry)
             {
@@ -16234,7 +16234,7 @@ void HighProcess::UpdateActorPackage(Actor* actor, bool complete, unsigned int d
                 return;
             *(FollowVec*)&lastSeenPostion = (*(const FollowVec*)((const MobileObject*)targetRef4)->GetPos());
         }
-        if (!actor->HasEssentialStatus())
+        if (!actor->IsPathingComplete())
         {
             bool useRun = true;
             if (targetActorVal)
@@ -16287,7 +16287,7 @@ Movement:
         actor->Actor_SetWalkSpeed(angleX);
     }
     if (!queued7 && distance_2 < nearDistance3 &&
-        (targetRef4 != fnv_008e0f80::_g_thePlayer || actor->Actor_LineOfSight(0, targetRef4, 1, 0, 0)) && !actor->HasEssentialStatus() &&
+        (targetRef4 != fnv_008e0f80::_g_thePlayer || actor->Actor_LineOfSight(0, targetRef4, 1, 0, 0)) && !actor->IsPathingComplete() &&
         !actor->IsMovementActive())
     {
         BaseProcess* process = 0;
@@ -16888,12 +16888,12 @@ void HighProcess::ProcessActorMovement(Actor* actor)
     destination->GetVector80((*reinterpret_cast<NiPoint3*>(pointSlot1)));
     float distanceSlot1 = actor->GetLightLevelAtPoint((*reinterpret_cast<NiPoint3*>(pointSlot1)));
     bool reachedSlot10 = false;
-    if (actor->FUN_008b3bb0() || actor == PackageMovement::DAT_011dea3c)
+    if (actor->IsPathingComplete() || actor == PackageMovement::DAT_011dea3c)
         reachedSlot10 = actor->IsWithinDistance((NiPoint3*)pointSlot1, DAT_0102f0f8, true, false);
     float radiusSlot11 = package->FUN_00678670(actor, 0);
     if (forcedSlot12)
         radiusSlot11 = DAT_01017b78;
-    if ((reachedSlot10 && actor->FUN_008b3bb0()) || MiddleHighProcess_DidPathingFail(actor))
+    if ((reachedSlot10 && actor->IsPathingComplete()) || MiddleHighProcess_DidPathingFail(actor))
     {
         fPackageIdleTimer = 0;
         bool special = MiddleHighProcess_DidPathingFail(actor);
@@ -16917,12 +16917,12 @@ void HighProcess::ProcessActorMovement(Actor* actor)
         if (!MiddleHighProcess_DidPathingFail(actor))
             return;
     }
-    if (reachedSlot10 && actor->FUN_008b3bb0())
+    if (reachedSlot10 && actor->IsPathingComplete())
     {
         ((HighProcess*)this)->SetProcessTarget(actor, 1);
         return;
     }
-    if (!reachedSlot10 && actor->FUN_008b3bb0() && !package->IsActorWithinPackageRadius(actor, forcedSlot12, PackageMovement::DAT_01012054, 0) &&
+    if (!reachedSlot10 && actor->IsPathingComplete() && !package->IsActorWithinPackageRadius(actor, forcedSlot12, PackageMovement::DAT_01012054, 0) &&
         !MiddleHighProcess_DidPathingFail(actor))
     {
         if (actor->GetSitSleepState() == 4 || this->GetSitSleepState() == 9)
@@ -16962,7 +16962,7 @@ void HighProcess::ProcessActorMovement(Actor* actor)
         {
             movementDistanceSlot0 = lastSeenPostion.SubtractIntoVector((*((const MobileObject*)target)->GetPos())).ComputeMagnitude();
             if (movementDistanceSlot0 > *DAT_011cd950.Setting_Float_00403e20() ||
-                (distanceSlot1 > radiusSlot11 && actor->FUN_008b3bb0()))
+                (distanceSlot1 > radiusSlot11 && actor->IsPathingComplete()))
             {
                 PathingRequest tracking;
                 actor->PathToLocation(&tracking, (*reinterpret_cast<NiPoint3*>(pointSlot1)), target->FUN_008d6f30(), (void*)target->TESObjectREFR_GetWorldSpace(),
@@ -17055,7 +17055,7 @@ bool HighProcess::vfn_840(Actor* actor)
                     ((Actor*)actor)->Unk_106();
                     return true;
                 }
-                if (actor->FUN_008b3bb0())
+                if (actor->IsPathingComplete())
                 {
                     if (packageCurrent->GetAlwaysRun())
                         actor->Actor_SetMoveMode(0x200);
@@ -17236,7 +17236,7 @@ bool HighProcess::vfn_840(Actor* actor)
                 packageCurrent->FUN_00671d10() ? (float)packageCurrent->FUN_00671d10()->GetTargValue() : 0.0f;
             distance = distance <= 0.0 ? 400.0f : distance;
             bool within = false;
-            if (actor->FUN_008b3bb0())
+            if (actor->IsPathingComplete())
             {
                 within = actor->TESObjectREFR_GetDistanceFromReference(recipientX, 0, 0) > distance;
             }
@@ -18181,10 +18181,6 @@ struct Equipment63
 {
     Form63* FUN_0044ddc0();
 };
-struct Controller63
-{
-    bool IsPathingComplete();
-};
 struct Clock63
 {
     float FUN_0084d030();
@@ -18310,7 +18306,7 @@ void HighProcess::vfn_84c(Actor* actor, const NiPoint3* overridePosition, float 
     }
     if (!simple13 && validate2)
     {
-        if (fEvaluateAcquireTimer <= 0.0 && actor->FUN_008b3bb0())
+        if (fEvaluateAcquireTimer <= 0.0 && actor->IsPathingComplete())
         {
             ((HighProcess*)this)->StopActorMovement(actor);
             ((HighProcess*)this)->SetProcessTarget(actor, -1);
@@ -18320,12 +18316,12 @@ void HighProcess::vfn_84c(Actor* actor, const NiPoint3* overridePosition, float 
         else
             fEvaluateAcquireTimer -= fnv_008ed420::DAT_011f6394.FUN_0084d030();
     }
-    if (!actor->FUN_008b3bb0())
+    if (!actor->IsPathingComplete())
     {
         this->SetActorDetectionState(actor, 0x101, 1);
         return;
     }
-    if (((Controller63*)actor->pActorMover)->IsPathingComplete() && (((TESObjectREFR*)actor)->GetSitSleepState() == 4 || ((TESObjectREFR*)actor)->GetSitSleepState() == 0 || ((TESObjectREFR*)actor)->GetSitSleepState() == 9))
+    if (actor->pActorMover->IsPathingComplete() && (((TESObjectREFR*)actor)->GetSitSleepState() == 4 || ((TESObjectREFR*)actor)->GetSitSleepState() == 0 || ((TESObjectREFR*)actor)->GetSitSleepState() == 9))
     {
         Vec63 position18 = *(const Vec63*)((const TESObjectREFR*)actor)->GetPos();
         Cell63* cell14 = ((Cell63*)actor->GetParentCell());
@@ -18428,7 +18424,7 @@ void HighProcess::vfn_84c(Actor* actor, const NiPoint3* overridePosition, float 
                 fDelayTimer = AiFormulas_ComputeTimeTillNextWander(actor->Actor_GetActorBaseEnergyLevel(), actor->GetFatigueRatio());
         }
     }
-    else if (!actor->FUN_008b3bb0())
+    else if (!actor->IsPathingComplete())
     {
         if (m_pFurnitureReference && m_pFurnitureReference->TESObjectREFR_GetMarkerUsed(cCurrentFurnitureIndex, 1))
         {
@@ -18622,7 +18618,7 @@ bool HighProcess::ProcessEscortOneHour(Actor* apActor, float afTimeDelta)
                 (!pTarget->IsActor() && !apActor->TESObjectREFR_HasObjectId((void*)((Actor*)pTarget)->GetHavokWorldObjectCountInSceneGraph_0084e3a0())))
             {
                 this->SetProcessTarget(apActor, 1);
-                if (!apActor->FUN_008b3bb0())
+                if (!apActor->IsPathingComplete())
                     this->StopActorMovement(apActor);
                 return false;
             }
@@ -18770,7 +18766,7 @@ bool HighProcess::ProcessEscortOneHour(Actor* apActor, float afTimeDelta)
                 if (((const BaseProcess*)target->FUN_008d8520())->GetOneTimePackage()->FUN_00674d40())
                 {
                     target->FUN_008d8520()->StopPackage();
-                    if (target->FUN_008b3bb0())
+                    if (target->IsPathingComplete())
                         target->Actor_EndMovement();
                     this->SetAnimationComplete(true);
                     this->CheckForNewPackage(apActor, false);
@@ -18778,7 +18774,7 @@ bool HighProcess::ProcessEscortOneHour(Actor* apActor, float afTimeDelta)
                 }
             }
         }
-        if (!apActor->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
             this->StopActorMovement(apActor);
         return false;
     }
@@ -18958,7 +18954,7 @@ bool HighProcess::CanPerformActorAction(Actor* apActor, float afTimeDelta)
     pPackage = this->GetOneTimePackage();
     if (!pPackage)
         return false;
-    if (!apActor->FUN_008b3bb0())
+    if (!apActor->IsPathingComplete())
         this->StopActorMovement(apActor);
     if (!((Actor*)pTarget))
         this->FindPackageTarget(apActor);
@@ -19227,7 +19223,7 @@ void HighProcess::Update_008f4020(Actor* ref, float time)
                             actor18->SetFurnitureHeading(height);
                         }
                     }
-                    else if (actor18->FUN_008b3bb0())
+                    else if (actor18->IsPathingComplete())
                     {
                         Actor* goal = 0;
                         if (package14->FUN_0055b980())
@@ -19395,7 +19391,7 @@ void HighProcess::Update_008f4020(Actor* ref, float time)
                     if (!((Actor*)pTarget))
                     {
                         this->SetProcessTarget(actor18, 1);
-                        if (!actor18->FUN_008b3bb0())
+                        if (!actor18->IsPathingComplete())
                             this->StopActorMovement(actor18);
                     }
                     this->CanPerformActorAction(actor18, time);
@@ -19511,7 +19507,7 @@ void HighProcess::Update_008f4020(Actor* ref, float time)
                         this->SetMobileObjectTarget(actor18);
                     else
                         this->StopPackage();
-                    if (!actor18->FUN_008b3bb0())
+                    if (!actor18->IsPathingComplete())
                         this->StopActorMovement(actor18);
                 }
                 if (this->GetCurrentPackage() && (this->GetCurrentPackage()->IsMustReachLocation() || this->GetCurrentPackage()->TESPackage_GetMustReachLocation() || this->GetCurrentPackage()->GetMustComplete()))
@@ -19928,7 +19924,7 @@ bool HighProcess::ProcessUseItemAt(Actor* apActor)
             {
                 ((HighProcess*)this)->SetProcessTarget(apActor, 2);
                 this->RefreshActorValues(apActor);
-                if (!apActor->FUN_008b3bb0())
+                if (!apActor->IsPathingComplete())
                     ((HighProcess*)this)->StopActorMovement(apActor);
                 return true;
             }
@@ -19973,7 +19969,7 @@ bool HighProcess::ProcessUseItemAt(Actor* apActor)
                     ((HighProcess*)this)->SetProcessTarget(apActor, 2);
                     MiddleHighProcess_ClearShootingAction(apActor);
                     this->RefreshActorValues(apActor);
-                    if (!apActor->FUN_008b3bb0())
+                    if (!apActor->IsPathingComplete())
                         ((HighProcess*)this)->StopActorMovement(apActor);
                     return true;
                 }
@@ -19998,7 +19994,7 @@ bool HighProcess::ProcessUseItemAt(Actor* apActor)
                 ((HighProcess*)this)->SetProcessTarget(apActor, 2);
                 MiddleHighProcess_ClearShootingAction(apActor);
                 this->RefreshActorValues(apActor);
-                if (!apActor->FUN_008b3bb0())
+                if (!apActor->IsPathingComplete())
                     ((HighProcess*)this)->StopActorMovement(apActor);
                 return true;
             }
@@ -23653,7 +23649,7 @@ void HighProcess::ProcessAvoidRadiation(Actor* actor)
     }
     else
     {
-        if (actor->FUN_008b3bb0() && fAvoidWaitTimer <= 0.0)
+        if (actor->IsPathingComplete() && fAvoidWaitTimer <= 0.0)
             ((HighProcess*)this)->SetProcessTarget(actor, true);
         else
             fAvoidWaitTimer -= reinterpret_cast<const NiBound*>(&g_timeGlobal)->FUN_0084d030();
@@ -24110,7 +24106,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
         if (pTarget == 0 || (!((Actor*)pTarget)->IsActor() && !apRefr->TESObjectREFR_HasObjectId((void*)pTarget->GetHavokWorldObjectCountInSceneGraph_0084e3a0())))
         {
             ((HighProcess*)this)->SetProcessTarget(apRefr, 1);
-            if (!apRefr->FUN_008b3bb0())
+            if (!apRefr->IsPathingComplete())
                 ((HighProcess*)this)->StopActorMovement(apRefr);
             return;
         }
@@ -24340,7 +24336,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
                         if (((const BaseProcess*)vA0Local6->FUN_008d8520())->GetOneTimePackage()->IsMustComplete())
                         {
                             vA0Local6->FUN_008d8520()->StopPackage();
-                            if (vA0Local6->FUN_008b3bb0())
+                            if (vA0Local6->IsPathingComplete())
                                 vA0Local6->Actor_EndMovement();
                             ((LowProcess*)this)->SetAnimationComplete(1);
                             ((LowProcess*)this)->CheckForNewPackage(apRefr, 0);
@@ -24351,7 +24347,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
                     ((HighProcess*)this)->SetProcessTarget(apRefr, 1);
                 }
             }
-            if (!apRefr->FUN_008b3bb0())
+            if (!apRefr->IsPathingComplete())
                 ((HighProcess*)this)->StopActorMovement(apRefr);
             return;
         }
@@ -24360,7 +24356,7 @@ void HighProcess::vfn_7b4(Actor* apRefr)
             if (p20Local8 || ((int)p1cLocal57 != fnv_008dfa10::DAT_011dea3c && p1cLocal57->FUN_009344a0() != 0 &&
                               ((MobileObject*)p1cLocal57)->GetCurrentPackage()->FUN_00678610()))
             {
-                if (!apRefr->FUN_008b3bb0())
+                if (!apRefr->IsPathingComplete())
                 {
                     this->SetCurrentMovementComplete(1);
                     ((HighProcess*)this)->SetProcessTarget(apRefr, -1);
@@ -24437,7 +24433,6 @@ struct TESObjectREFREx : public TESObjectREFR
 // Shared Actor lacks the 0x008924e0 reference/count entry point.
 struct ActorEx : public Actor
 {
-    bool FUN_008b3bb0();
     bool Actor_SetPathfindingGoal(NiPoint3*, TESObjectCELL*, TESWorldSpace*, float, int);
     void Actor_PayGoldToActor(TESObjectREFR*, int);
 };
@@ -24529,7 +24524,7 @@ void HighProcessEx::HighProcess_ProcessBuyObject(Actor* apActor)
                     apActor->Unk_106();
                     return;
                 }
-                if (((ActorEx*)apActor)->FUN_008b3bb0())
+                if (apActor->IsPathingComplete())
                 {
                     void* pTeleport8 = ((TESObjectREFREx*)this->pTarget)->FUN_00568e50();
                     if (!pTeleport8)
@@ -24553,7 +24548,7 @@ void HighProcessEx::HighProcess_ProcessBuyObject(Actor* apActor)
                         }
                     }
                 }
-                if (!((ActorEx*)apActor)->FUN_008b3bb0())
+                if (!apActor->IsPathingComplete())
                 {
                     this->SetActorDetectionState(apActor, 0x101, 1);
                 }
@@ -24561,7 +24556,7 @@ void HighProcessEx::HighProcess_ProcessBuyObject(Actor* apActor)
             }
         }
 
-        if (!((ActorEx*)apActor)->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
         {
             ((HighProcess*)this)->StopActorMovement(apActor);
         }
@@ -24761,7 +24756,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
             ((HighProcess*)this)->StopActorMovement(subject);
             return;
         }
-        else if (!((TESObjectREFR*)subject)->GetSitSleepState() && subject->FUN_008b3bb0() && subject != pathPlayer && m_pFurnitureReference &&
+        else if (!((TESObjectREFR*)subject)->GetSitSleepState() && subject->IsPathingComplete() && subject != pathPlayer && m_pFurnitureReference &&
                  m_pFurnitureReference->TESObjectREFR_GetMarkerUsed(currentMarker4, true))
         {
             if (update)
@@ -24776,9 +24771,9 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
             return;
         }
     }
-    if (reference2_2 && reference2_2->TESObjectREFR_IsFurniture() && !subject->FUN_008b3bb0() && !m_pFurnitureReference && cCurrentFurnitureIndex != 127)
+    if (reference2_2 && reference2_2->TESObjectREFR_IsFurniture() && !subject->IsPathingComplete() && !m_pFurnitureReference && cCurrentFurnitureIndex != 127)
         cCurrentFurnitureIndex = 127;
-    if (subject->FUN_008b3bb0() || subject == pathPlayer ||
+    if (subject->IsPathingComplete() || subject == pathPlayer ||
         (reference2_2 && m_pFurnitureReference != reference2_2 && reference2_2->TESObjectREFR_IsFurniture()))
     {
         if (reference2_2 && reference2_2->TESObjectREFR_IsFurniture())
@@ -24856,7 +24851,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
                 arrived5 = true;
             }
             else if (!((TESObjectREFR*)subject)->GetSitSleepState() && cCurrentFurnitureIndex != 127 && m_pFurnitureReference->TESObjectREFR_GetMarkerUsed(cCurrentFurnitureIndex, true) &&
-                     !subject->FUN_008b3bb0())
+                     !subject->IsPathingComplete())
             {
                 this->ProcessFurniture(subject);
                 ((HighProcess*)this)->StopActorMovement(subject);
@@ -24891,7 +24886,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
         radius7 = 20.0f;
     if (skip7)
         radius7 = 10.0f;
-    if ((arrived5 && subject->FUN_008b3bb0()) || MiddleHighProcess_DidPathingFail(subject))
+    if ((arrived5 && subject->IsPathingComplete()) || MiddleHighProcess_DidPathingFail(subject))
     {
         fPackageIdleTimer = 0.0f;
         if (package->FUN_0041ca90() == 3 && reference2_2 && reference2_2->TESObjectREFR_IsFurniture() && arrived5)
@@ -25004,12 +24999,12 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
         if (!MiddleHighProcess_DidPathingFail(subject) || !force)
             return;
     }
-    if (arrived5 && subject->FUN_008b3bb0())
+    if (arrived5 && subject->IsPathingComplete())
     {
         ((HighProcess*)this)->SetProcessTarget(subject, true);
         return;
     }
-    if (!arrived5 && subject->FUN_008b3bb0() &&
+    if (!arrived5 && subject->IsPathingComplete() &&
         (location ? !package->IsActorNearOwnerPackageLocation(subject, subject, skip7, -1.0f, false)
                   : !package->IsActorWithinPackageRadius(subject, skip7, -1.0f, false)) &&
         !MiddleHighProcess_DidPathingFail(subject))
@@ -25092,7 +25087,7 @@ void HighProcess::UpdateActorStateWithOptions(Actor* subject, bool force, bool u
         if (movingTarget3)
         {
             targetDistance5 = (lastSeenPostion - *((const MobileObject*)movingTarget3)->GetPos()).ComputeMagnitude();
-            if (targetDistance5 > *pathFollowSetting.Float() || (distanceA > radius7 && subject->FUN_008b3bb0()))
+            if (targetDistance5 > *pathFollowSetting.Float() || (distanceA > radius7 && subject->IsPathingComplete()))
             {
                 PathingRequest movingRequest;
                 subject->PathToLocation(&movingRequest, *((const MobileObject*)movingTarget3)->GetPos(), movingTarget3->FUN_008d6f30(),
@@ -25727,7 +25722,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
         if (pPackage->FUN_0041ca90() == 0x1c)
         {
             if (pTarget == (Actor*)g_thePlayer && this->IsDetectionEnabled() && ((Actor*)g_thePlayer)->TESObjectREFR_GetDistanceFromReference(apActor, 0, 0) > 800.0 &&
-                ((Actor*)g_thePlayer)->FUN_008b3bb0())
+                ((Actor*)g_thePlayer)->IsPathingComplete())
             {
                 if (pPkgData != 0)
                 {
@@ -25772,7 +25767,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
             }
             if (((TESObjectREFR*)apActor)->GetSitSleepState() != 0)
                 bReferencePresent = true;
-            if (m_pFurnitureReference != 0 && ((TESObjectREFR*)apActor)->GetSitSleepState() == 0 && pTarget->TESObjectREFR_GetMarkerUsed(cCurrentFurnitureIndex, 1) && !apActor->FUN_008b3bb0())
+            if (m_pFurnitureReference != 0 && ((TESObjectREFR*)apActor)->GetSitSleepState() == 0 && pTarget->TESObjectREFR_GetMarkerUsed(cCurrentFurnitureIndex, 1) && !apActor->IsPathingComplete())
             {
                 m_pFurnitureReference = 0;
                 ((HighProcess*)this)->StopActorMovement(apActor);
@@ -25838,7 +25833,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
                 return false;
             }
             float f54 = (lastSeenPostion - *((const TESObjectREFR*)pTarget)->GetPos()).Length();
-            if (apActor->FUN_008b3bb0() || f54 > fnv_008e9640::BSMIN(*DAT_011cd950.Setting_Float_00403e20(), afValueAfterThirdFloat * 0.75))
+            if (apActor->IsPathingComplete() || f54 > fnv_008e9640::BSMIN(*DAT_011cd950.Setting_Float_00403e20(), afValueAfterThirdFloat * 0.75))
             {
                 void* p60 = pTarget->GetExtraRadioData();
                 if (p60 != 0)
@@ -25894,7 +25889,7 @@ bool HighProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
                 }
                 lastSeenPostion = *((const TESObjectREFR*)pTarget)->GetPos();
             }
-            if (!apActor->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
             {
                 int flags13c = 0x100;
                 if (apActor->FUN_008d8220() || pPackage->GetAlwaysRun() || apActor->Actor_IsInCombat() ||
@@ -26455,7 +26450,7 @@ void HighProcess::ProcessAmbushWait(Actor* apActor)
         bReferencePresent = pProcessVal->IsTargetInRange(apActor, PackageApproach::DAT_01012054);
         if (bReferencePresent && ((Actor*)pTarget)->IsActor() && (pTarget != PackageApproach::DAT_011dea3c || !((PlayerCharacter*)PackageApproach::DAT_011dea3c)->bResting))
         {
-            if (!apActor->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
                 ((HighProcess*)this)->StopActorMovement(apActor);
             int iTargetResult = 0;
             if (!apActor->IsHostileToActor((Actor*)pTarget, 0, &iTargetResult, 0))
@@ -26821,7 +26816,7 @@ void HighProcess::Update(MobileObject* aArg)
                     after7e = this->GetOneTimePackage();
                     if (aArg != (Actor*)((PlayerCharacter*)g_thePlayer))
                     {
-                        if (bChanged8 || (after7e == 0 && !pActorY->FUN_008b3bb0()))
+                        if (bChanged8 || (after7e == 0 && !pActorY->IsPathingComplete()))
                         {
                             ((LowProcess*)this)->UpdateCurrentPackage(pActorY);
                             after7e = this->GetOneTimePackage();
@@ -27019,7 +27014,7 @@ void HighProcess::Update(MobileObject* aArg)
                                 }
                             }
                         }
-                        if (!pActorY->Actor_IsInCombat() && pActorY->FUN_008b3bb0() && after7e != 0 &&
+                        if (!pActorY->Actor_IsInCombat() && pActorY->IsPathingComplete() && after7e != 0 &&
                             ((TESPackage*)after7e)->IsActorWithinPackageRadius(pActorY, 0, -1.0f, 0) && after7e->FUN_0041ca90() != 0xc &&
                             after7e->FUN_0041ca90() != 0xe && after7e->FUN_0041ca90() != 0x10 && !this->IsDetecting())
                         {
@@ -27431,7 +27426,7 @@ void HighProcess::Update(MobileObject* aArg)
                                     ((HighProcess*)this)->SetProcessTarget(pActorY, -1);
                                     return;
                                 }
-                                else if (!pActorY->FUN_008b3bb0() || pActorY->IsMovementActive())
+                                else if (!pActorY->IsPathingComplete() || pActorY->IsMovementActive())
                                 {
                                     return;
                                 }
@@ -27502,7 +27497,7 @@ void HighProcess::Update(MobileObject* aArg)
                                             ((LowProcess*)this)->SetMobileObjectTarget(pActorY);
                                             after7e = this->GetOneTimePackage();
                                         }
-                                        if (!pActorY->FUN_008b3bb0())
+                                        if (!pActorY->IsPathingComplete())
                                             ((HighProcess*)this)->StopActorMovement(pActorY);
                                     }
                                 }
@@ -27979,7 +27974,7 @@ bool HighProcess::ProcessUseWeapon(Actor* apActor)
         {
             ChangeWeapon(apActor, firingWeapon3);
         }
-        else if (apActor->HasEssentialStatus())
+        else if (apActor->IsPathingComplete())
         {
             if ((int)this->GetAnimAction() == -1)
             {
@@ -28187,7 +28182,7 @@ void HighProcess::ProcessGuard(Actor* apActor)
         }
         if (pProcB->FUN_00726070())
         {
-            if (apActor->FUN_008b3bb0() && !bOk4 || apActor->DidPathingFail())
+            if (apActor->IsPathingComplete() && !bOk4 || apActor->DidPathingFail())
             {
                 ((LowProcess*)this)->vfn_7f8(apActor, (PatrolActorPackageData*)pProcB);
             }

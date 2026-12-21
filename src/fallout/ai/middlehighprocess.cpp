@@ -4647,7 +4647,7 @@ bool FUN_00929820_shell::MiddleHighProcess_ShouldPickPackIdle(Actor* apActor)
         }
         else
         {
-            if (apActor->HasEssentialStatus())
+            if (apActor->IsPathingComplete())
                 result = true;
         }
         break;
@@ -12449,7 +12449,6 @@ struct ActorY
 {
     void PathToLocation(PathingRequest*, int, int, void*, float, int);
     void SetPathingRequestAvoidNodes(PathingRequest*);
-    bool FUN_008b3bb0();
 };
 struct TargetX
 {
@@ -13038,7 +13037,7 @@ void ProcX::MiddleHighProcess_ProcessPatrolStartTravelToNextRef(ActorY* apActor,
     }
     apActor->SetPathingRequestAvoidNodes(&kRequest4);
     apData->unk04 = 1;
-    if (apActor->FUN_008b3bb0())
+    if (reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
     {
         V860(apActor, apData);
     }
@@ -15019,7 +15018,6 @@ struct P114ActorOps
 {
     P114RefOps* GetItemBeingEscorted();
     bool TESObjectREFR_HasObjectId(unsigned int);
-    bool FUN_008b3bb0();
     void Actor_PutItemInReference(int, P114RefOps*, TESObjectREFR*, int, unsigned int);
     TESObjectCELL* FUN_008d6f30();
     void Actor_EndMovement();
@@ -15178,7 +15176,7 @@ void P114Process::MiddleHighProcess_ProcessEscort(Actor* apActor)
                 (!pTarget->IsActor() && !((P114ActorOps*)apActor)->TESObjectREFR_HasObjectId(((P114RefOps*)pTarget)->GetHavokWorldObjectCountInSceneGraph_0084e3a0()))))
     {
         SetProcessTarget(apActor, 1);
-        if (!((P114ActorOps*)apActor)->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
             StopActorMovement(apActor);
         return;
     }
@@ -15270,14 +15268,14 @@ void P114Process::MiddleHighProcess_ProcessEscort(Actor* apActor)
                     P114Package* running = (P114Package*)static_cast<const BaseProcess*>(other2->GetCurrentAIProcess())->GetOneTimePackage();
                     delete (TESForm*)running;
                     other2->GetCurrentAIProcess()->StopPackage();
-                    if (((P114ActorOps*)other2)->FUN_008b3bb0())
+                    if (other2->IsPathingComplete())
                         ((P114ActorOps*)other2)->Actor_EndMovement();
                     CheckForNewPackage(apActor, false);
                     return;
                 }
             }
         }
-        if (!((P114ActorOps*)apActor)->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
             StopActorMovement(apActor);
         return;
     }
@@ -15288,17 +15286,17 @@ void P114Process::MiddleHighProcess_ProcessEscort(Actor* apActor)
         if (((p < a.FUN_00457990() && h.FUN_00457990() <= s.FUN_00457990()) ||
              (f != DAT_011dea3c && ((MobileObject*)f)->GetCurrentPackage() &&
               ((P114Package*)((MobileObject*)f)->GetCurrentPackage())->FUN_00678610())) &&
-            !((P114ActorOps*)apActor)->FUN_008b3bb0())
+            !apActor->IsPathingComplete())
         {
             SetCurrentMovementComplete(true);
             SetProcessTarget(apActor, -1);
             return;
         }
     }
-    if (((P114ActorOps*)apActor)->FUN_008b3bb0() && (!cf || p >= a.FUN_00457990()) &&
+    if (apActor->IsPathingComplete() && (!cf || p >= a.FUN_00457990()) &&
         !((P114ProcessSlots*)this)->Move(apActor, i->TESPackage_GetLocationCoord(apActor), i->TESPackage_GetLocationCell(apActor), i->FUN_00675a50(apActor)))
         return;
-    if (!((P114ActorOps*)apActor)->FUN_008b3bb0())
+    if (!apActor->IsPathingComplete())
     {
         P114Global* elapsed = TESForm_GetFormByNumericID(0x3a);
         float hour = DAT_011de7b8.FUN_00867da0();
@@ -18093,7 +18091,6 @@ struct PackageActor
     RunningPackage* FUN_009344a0();
     PackageAction* FUN_008d8520();
     int FUN_00931850();
-    bool FUN_008b3bb0();
     bool IsWaitingOnPath();
 };
 struct PackageInfo
@@ -18907,7 +18904,7 @@ void PackageProcess::UpdatePackage(MobileObject* object, float delta)
                                     UpdateInfo(actor_);
                                 else
                                     ClearInfo();
-                                if (!actor_->FUN_008b3bb0())
+                                if (!reinterpret_cast<::Actor*>(actor_)->IsPathingComplete())
                                     StopMovement(actor_);
                             }
                             {
@@ -18968,7 +18965,6 @@ struct ReferenceAccess
 {
     float TESObjectREFR_GetDistanceFromReference(TESObjectREFR*, int, int);
     TESWorldSpace* TESObjectREFR_GetWorldSpace();
-    bool FUN_008b3bb0();
     void Actor_EndMovement();
 };
 struct SettingIntAccess
@@ -19049,7 +19045,7 @@ bool FollowProcess::MiddleHighProcess_ProcessFollowOneHour(Actor* apActor, float
                 CheckForNewPackage(apActor, false);
                 return false;
             }
-            if (!((ReferenceAccess*)apActor)->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
                 StopActorMovement(apActor);
         }
     }
@@ -19057,7 +19053,7 @@ bool FollowProcess::MiddleHighProcess_ProcessFollowOneHour(Actor* apActor, float
     {
         float displacement = (lastSeenPostion - *static_cast<const ::TESObjectREFR*>(pTarget)->GetPos()).Length();
         if (displacement > *DAT_011cd950.Setting_Float_00403e20() ||
-            (distance > fRadius && ((ReferenceAccess*)apActor)->FUN_008b3bb0()))
+            (distance > fRadius && apActor->IsPathingComplete()))
         {
             if (!((FollowProcessSlots*)this)->UpdateDestination(apActor, *static_cast<const ::TESObjectREFR*>(pTarget)->GetPos(), pTarget->GetParentCell(),
                                    ((ReferenceAccess*)pTarget)->TESObjectREFR_GetWorldSpace()))
@@ -19066,7 +19062,7 @@ bool FollowProcess::MiddleHighProcess_ProcessFollowOneHour(Actor* apActor, float
         }
     }
     distance = ((ReferenceAccess*)apActor)->TESObjectREFR_GetDistanceFromReference(target, 0, 0);
-    if (distance < fRadius && !((ReferenceAccess*)apActor)->FUN_008b3bb0())
+    if (distance < fRadius && !apActor->IsPathingComplete())
         ((ReferenceAccess*)apActor)->Actor_EndMovement();
     return false;
 }
@@ -21257,7 +21253,6 @@ struct ActorAdapter
     virtual void unused123();
     virtual void unused124();
     virtual NiPoint3* Position();
-    bool FUN_008b3bb0();
     void Actor_PayGoldToActor(Actor*, int);
 };
 struct Component
@@ -21502,7 +21497,7 @@ void Proc::ProcessActorInteraction(Actor* apActor)
 
         if (!permitted && !MiddleHighProcess_DidPathingFail(apActor))
         {
-            if (((ActorAdapter*)apActor)->FUN_008b3bb0())
+            if (reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 int nextState = component40->FUN_00568e50();
                 if (nextState == 0)
@@ -21519,7 +21514,7 @@ void Proc::ProcessActorInteraction(Actor* apActor)
                         return;
                 }
             }
-            if (!((ActorAdapter*)apActor)->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 Timer* previous = TESForm_GetFormByNumericID(58);
                 float timer = DAT_011de7b8.FUN_00867da0();
@@ -21531,7 +21526,7 @@ void Proc::ProcessActorInteraction(Actor* apActor)
         }
         else
         {
-            if (!((ActorAdapter*)apActor)->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
                 ((ProcessActor)vtable[0x294 / 4])(this, apActor);
             if (!MiddleHighProcess_DidPathingFail(apActor))
             {
@@ -29174,7 +29169,6 @@ struct B570TargetData
 };
 struct B570ActorCalls : Actor
 {
-    bool FUN_008b3bb0();
     bool IsNodeKindSupported();
 };
 struct B570FormCalls
@@ -29259,7 +29253,7 @@ void B570ProcessCalls::UpdateTargetTracking(B570ActorCalls* actor, B570TargetDat
             return;
         }
     }
-    if (actor->FUN_008b3bb0())
+    if (actor->IsPathingComplete())
     {
         NiPoint3 delta = *static_cast<const ::TESObjectREFR*>(actor)->GetPos() - *static_cast<const ::TESObjectREFR*>(target)->GetPos();
         float distance = ((B570PointCalls*)&delta)->GetSquaredXYLength();
@@ -30052,7 +30046,6 @@ struct Ref92
     char pad194[0x190 - 4];
     Memb92* pMemb;
     bool DidPathingFail();
-    bool FUN_008b3bb0();
     float TESObjectREFR_GetDistanceFromReference(void* a, int abDisabled, int bSameSpace);
     Ref92* BGSSaveFormBuffer_GetForm();
     int FUN_00401170();
@@ -30691,7 +30684,7 @@ void This92::MiddleHighProcess_ProcessPatrolTravelingToNextRef(Ref92* apActor, v
             p = true;
         }
     }
-    v3 = apActor->FUN_008b3bb0();
+    v3 = reinterpret_cast<::Actor*>(apActor)->IsPathingComplete();
     aa11 = apActor->pMemb->GetCurrentPercent();
     z7 = 0.925f;
     if (v3 || (!p && aa11 > z7))
@@ -31029,7 +31022,6 @@ struct ActActor
     virtual void a104();
     virtual void a105();
     virtual void FUN_vt418();
-    bool FUN_008b3bb0();
     int FUN_00931850();
     int GetCellLoadState();
 };
@@ -31875,7 +31867,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
             bDoneEntry = true;
         }
         else if (pTarget->TESObjectREFR_IsFurniture() && !apActor->FUN_vt214() && pTarget->TESObjectREFR_GetMarkerUsed(ucMarker, 1) &&
-                 !apActor->FUN_008b3bb0())
+                 !reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
         {
             FUN_vt84(apActor);
             FUN_vt294(apActor);
@@ -31894,7 +31886,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
                 apActor->FUN_vt418();
                 return true;
             }
-            if (apActor->FUN_008b3bb0())
+            if (reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 void* pSitTarget = pTarget->FUN_00568e50();
                 if (pSitTarget == 0)
@@ -31926,7 +31918,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
                         return false;
                 }
             }
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 ActGlobal* pHourGlobal = TESForm_GetFormByNumericID(0x3a);
                 float fNowCur = DAT_011de7b8.FUN_00867da0();
@@ -31947,7 +31939,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
 
         if (bDoneEntry || MiddleHighProcess_DidPathingFail(apActor))
         {
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
                 FUN_vt294(apActor);
             if (((shared_types::TESPackage*)GetCurrentPackage())->FUN_0041ca90() == 0x1c && MiddleHighProcess_DidPathingFail(apActor))
             {
@@ -32073,7 +32065,6 @@ struct Pt
 struct ActShell
 {
     float TESObjectREFR_GetDistanceFromReference(TESObjectREFR* r, int abDisabled, int bSameSpace);
-    bool FUN_008b3bb0();
     void Actor_SetMoveMode(unsigned int a);
     void Actor_EndMovement();
 };
@@ -32928,14 +32919,14 @@ void MidProc::MiddleHighProcess_ProcessFollow(Actor* apActor, bool abflag, int e
                 this->v009(apActor, false);
                 return;
             }
-            if (!((ActShell*)apActor)->FUN_008b3bb0())
+            if (!apActor->IsPathingComplete())
                 this->v165(apActor);
         }
     }
     else
     {
         float fLen = (this->m_kPackageTargetPosition - *((V1f4*)this->pTarget)->v1f4()).Length();
-        if (fLen > *DAT_011cd950.Setting_Float_00403e20() || (fDist > fValue && ((ActShell*)apActor)->FUN_008b3bb0()))
+        if (fLen > *DAT_011cd950.Setting_Float_00403e20() || (fDist > fValue && apActor->IsPathingComplete()))
         {
             if (0)
             {
@@ -32947,7 +32938,7 @@ void MidProc::MiddleHighProcess_ProcessFollow(Actor* apActor, bool abflag, int e
             this->m_kPackageTargetPosition = *((V1f4*)this->pTarget)->v1f4();
         }
 
-        if (!((ActShell*)apActor)->FUN_008b3bb0())
+        if (!apActor->IsPathingComplete())
         {
             GlobVal* pGlobalForm = (GlobVal*)TESForm_GetFormByNumericID(0x3a);
             float fHour = DAT_011de7b8.FUN_00867da0();
@@ -32959,7 +32950,7 @@ void MidProc::MiddleHighProcess_ProcessFollow(Actor* apActor, bool abflag, int e
     }
 
     fDist = ((ActShell*)apActor)->TESObjectREFR_GetDistanceFromReference(pDetected, 0, 0);
-    if (fDist < fValue && !((ActShell*)apActor)->FUN_008b3bb0())
+    if (fDist < fValue && !apActor->IsPathingComplete())
         ((ActShell*)apActor)->Actor_EndMovement();
 }
 }  // namespace fnv_00918ee0
@@ -36069,7 +36060,6 @@ struct ProcedureActor : Actor
 
     BaseProcess* FUN_008d8520();
 
-    bool FUN_008b3bb0();
 
     bool IsWaitingOnPath();
 
@@ -36250,7 +36240,7 @@ void ProcedureProcess::MiddleHighProcess_Update(ProcedureActor* apActor)
 
         p = (shared_types::TESPackage*)static_cast<const BaseProcess*>(this)->GetOneTimePackage();
 
-        if (a || (!p && !h->FUN_008b3bb0()))
+        if (a || (!p && !h->IsPathingComplete()))
 
             UpdateCurrentPackage(h);
 
@@ -36442,7 +36432,7 @@ void ProcedureProcess::MiddleHighProcess_Update(ProcedureActor* apActor)
 
                     SetProcessTarget(h, 1);
 
-                    if (!h->FUN_008b3bb0())
+                    if (!h->IsPathingComplete())
                         StopActorMovement(h);
                 }
 
@@ -36721,7 +36711,7 @@ void ProcedureProcess::MiddleHighProcess_Update(ProcedureActor* apActor)
 
                         StopPackage();
 
-                        if (!h->FUN_008b3bb0())
+                        if (!h->IsPathingComplete())
                             StopActorMovement(h);
                     }
 
@@ -39611,7 +39601,6 @@ struct Actor70
     bool triggered;
     short unk18a;
 
-    bool FUN_008b3bb0();
     void Actor_SetMoveMode(int);
     bool MiddleHighProcess_DidPathingFail(Actor70*);
     float TESObjectREFR_GetDistanceFromPoint(const Vec70&);
@@ -39665,7 +39654,7 @@ void Actor70::MiddleHighProcess_ProcessTravel(Actor70* apActor, bool abNewpackag
     package34 = Package();
 
     if ((abNewpackage && !package34->CanReach(apActor, 0, -1.0f, 0)) ||
-        (apActor->FUN_008b3bb0() && !package34->CanReach(apActor, 0, -1.0f, 0) && !MiddleHighProcess_DidPathingFail(apActor)))
+        (reinterpret_cast<::Actor*>(apActor)->IsPathingComplete() && !package34->CanReach(apActor, 0, -1.0f, 0) && !MiddleHighProcess_DidPathingFail(apActor)))
     {
 
         apActor->Actor_SetMoveMode(aemovemode);
@@ -39704,7 +39693,7 @@ void Actor70::MiddleHighProcess_ProcessTravel(Actor70* apActor, bool abNewpackag
         if (apActor->SitState())
             reached26 = true;
 
-        else if (!apActor->SitState() && furniture->TESObjectREFR_GetMarkerUsed(marker, 1) && !apActor->FUN_008b3bb0())
+        else if (!apActor->SitState() && furniture->TESObjectREFR_GetMarkerUsed(marker, 1) && !reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
         {
             Reset(apActor);
             Finish(apActor, 1);
@@ -39905,7 +39894,7 @@ void Actor70::MiddleHighProcess_ProcessTravel(Actor70* apActor, bool abNewpackag
 
                 separation7 = position.SubtractIntoVector(reference2->Position()).FUN_00457990();
 
-                if (separation7 > *DAT_011cd950.Setting_Float_00403e20() || (distance9 > radius41 && apActor->FUN_008b3bb0()))
+                if (separation7 > *DAT_011cd950.Setting_Float_00403e20() || (distance9 > radius41 && reinterpret_cast<::Actor*>(apActor)->IsPathingComplete()))
                 {
 
                     if (!Move(apActor, reference2->Position(), reference2->FUN_008d6f30(), reference2->TESObjectREFR_GetWorldSpace()))
@@ -40808,7 +40797,6 @@ struct UseRef
     struct UseEntry* GetItemBeingEscorted();
     bool TESObjectREFR_HasObjectId(void* apOwner);
     struct UseEntry* TESObjectREFR_GetInventoryItem_00576260(void* apObject, int aId);
-    bool FUN_008b3bb0();
     UseCell* FUN_008d6f30();
     void Actor_PutItemInReference(void* apObject);
     TESBoundObject* BGSSaveFormBuffer_GetForm();
@@ -41181,7 +41169,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
         if (!pTarget || (!pTarget->IsActor() && !apActor->TESObjectREFR_HasObjectId(pTarget->GetHavokWorldObjectCountInSceneGraph_0084e3a0())))
         {
             SetProcessTarget(apActor, 1);
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
                 FUN_vt294(apActor);
             return false;
         }
@@ -41339,7 +41327,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
                     if (m_pReference->FUN_008d8520()->FUN_vt27c()->FUN_00674d40())
                     {
                         m_pReference->FUN_008d8520()->FUN_vt234();
-                        if (m_pReference->FUN_008b3bb0())
+                        if (reinterpret_cast<::Actor*>(m_pReference)->IsPathingComplete())
                             m_pReference->Actor_EndMovement();
                         FUN_vt118(1);
                         FUN_vt24(apActor, 0);
@@ -41348,7 +41336,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
                 }
             }
         }
-        if (!apActor->FUN_008b3bb0())
+        if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             FUN_vt294(apActor);
         return false;
     }

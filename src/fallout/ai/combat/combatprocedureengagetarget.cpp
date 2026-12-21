@@ -1119,7 +1119,7 @@ void EngageProc::UpdateEngagement()
                 m_timer28.Reset();
             }
         }
-        if (actorZ->FUN_008b3bb0())
+        if (actorZ->IsPathingComplete())
         {
             if (IsAimingWeapon() && RandChance(DAT_01016248))
             {
@@ -1250,7 +1250,7 @@ void EngageProc::UpdateEngagement()
                 actorZ->StopMoving();
             }
         }
-        if (actorZ->FUN_008b3bb0() || done)
+        if (actorZ->IsPathingComplete() || done)
         {
             if (IsAimingWeapon() && RandChance(DAT_01016248))
             {

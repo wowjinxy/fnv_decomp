@@ -535,7 +535,6 @@ struct CoverActor
     void UpdateAttackState();
     bool PathFailed();
     bool PathBuiltFailed();
-    bool PathFinished();
 };
 struct CombatCoverPoint
 {
@@ -707,7 +706,7 @@ void CombatProcedureBeInCover::UpdateCoverState()
             ((CombatProcedureEngageTarget*)this)->Fail(actor_->PathBuiltFailed() ? "Pathing failed while moving out" : "Path Building failed to move out");
             return;
         }
-        if (actor_->PathFinished())
+        if (reinterpret_cast<::Actor*>(actor_)->IsPathingComplete())
         {
             eState = COVER_STATE_WAITING_OUT_OF_COVER;
             ((CoverProcedureCalls*)this)->ClearLook();
@@ -770,7 +769,7 @@ void CombatProcedureBeInCover::UpdateCoverState()
             ((CombatProcedureEngageTarget*)this)->Fail(actor_->PathBuiltFailed() ? "Pathing failed while moving in" : "Path Building failed to move in");
             return;
         }
-        if (actor_->PathFinished())
+        if (reinterpret_cast<::Actor*>(actor_)->IsPathingComplete())
         {
             eState = COVER_STATE_WAITING_BEHIND_COVER;
             ((CoverProcedureCalls*)this)->ClearLook();
@@ -797,7 +796,7 @@ void CombatProcedureBeInCover::UpdateCoverState()
                                            : "Path Building failed to move in and rotate");
             return;
         }
-        if (actor_->PathFinished())
+        if (reinterpret_cast<::Actor*>(actor_)->IsPathingComplete())
         {
             eState = COVER_STATE_WAITING_BEHIND_COVER;
             ((CombatProcedureEngageTarget*)this)->SetMoveMode_00996e20(2);

@@ -161,7 +161,7 @@ void MemoryLevelManager::ResetActorReferences()
                                     if (!local.process->IsReferenceAvoided(local.source))
                                         local.process->AddAvoidArea(local.actor, *static_cast<const TESObjectREFR*>(local.source)->GetPos(), local.radius,
                                                                     3.402823466e+38f, local.value, local.source, false);
-                                    else if (!local.actor->HasEssentialStatus())
+                                    else if (!local.actor->IsPathingComplete())
                                         local.actor->UpdatePlayerStatus(0x200);
                                     else
                                         local.actor->UpdateActorEquipmentState(local.source, 0.0f);

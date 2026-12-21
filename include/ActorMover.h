@@ -122,7 +122,7 @@ public:
 
     bool BackGroundBuildPath(const PathingRequest* request);
     bool SetGoal(const PathingRequest* request);
-    void ActorMover_ClearCurrentData();
+    void ClearCurrentData();
     bool PathingSolution_IsValid();
     int EndOfCurrentPathCheck();
     bool IsPathingComplete();

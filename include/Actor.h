@@ -319,7 +319,6 @@ public:
     bool IsEssentialActor();
     bool IsInDeadState();
     bool GetGhost();
-    bool HasEssentialStatus();
     bool IsWithinRadius(int radius);
     bool IsHostileToActor(Actor* apActor, int bAttacked, int* aeReaction, bool abIgnoreCombat);
     MagicCaster* GetMagicCaster();
@@ -542,7 +541,7 @@ public:
     void Actor_UpdateActorMover(float);
     unsigned short GetAnimGroup(ANIM_GROUP_ENUM, InventoryStackRecord*, bool, Animation*);
     // 0x00572380 is TESObjectREFR::GetLightLevelAtPoint(const NiPoint3&).
-    bool FUN_008b3bb0();
+    bool IsPathingComplete();                  // 0x008b3bb0
     bool IsPathing();
     bool Actor_SetPathfindingGoal(const NiPoint3&, void*, int);
     void PathToLocation(PathingRequest*, const NiPoint3&, void*, void*, float, int);

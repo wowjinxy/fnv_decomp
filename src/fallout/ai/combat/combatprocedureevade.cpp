@@ -337,7 +337,6 @@ struct EvadeActor
     bool Actor_SetPathfindingFlee(PathingRequest*);
     bool DidPathingFail();
     bool Actor_IsPathValid();
-    bool FUN_008b3bb0();
     EvadeWorldLocation TESObjectREFR_GetWorldLocation();
 };
 struct EvadeController
@@ -450,7 +449,7 @@ void EvadeProcedure::UpdateFleeState()
             pController->ClearAndDeletePointer();
             CombatProcedure_SetFailed(actor->Actor_IsPathValid() ? DAT_010919e8 : DAT_010919c8);
         }
-        else if (actor->FUN_008b3bb0())
+        else if (reinterpret_cast<::Actor*>(actor)->IsPathingComplete())
         {
             pController->CombatState_ReachedDestination(&actor->TESObjectREFR_GetWorldLocation(), location);
             SetState();

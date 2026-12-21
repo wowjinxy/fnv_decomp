@@ -14,7 +14,6 @@ class TeleportableReference
     NiPoint3 rotation;                      // +0x10, 12 bytes
     unsigned char cFlags;                   // +0x1C, 1 bytes
     unsigned char layoutPadding1D[3];
-    TESForm* GetTeleportDestinationForm(void);
     TESWorldSpace* GetTeleportWorldspace(void);
     void SetConnectedCellsPublic(TESObjectREFR* apDoorRef, bool abIsPublic);
     DoorCell* DoorTeleportData_GetTeleportCell(void);

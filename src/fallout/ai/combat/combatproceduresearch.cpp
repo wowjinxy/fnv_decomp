@@ -765,7 +765,7 @@ void CombatProcedureSearch::UpdateSearchState()
                 }
                 this->CheckDestinationTimer.Start(g_011cfad4.Float()[0]);
             }
-            if (bFlag361 || pActor2->FUN_008b3bb0())
+            if (bFlag361 || pActor2->IsPathingComplete())
             {
                 if (bFlag361)
                 {
@@ -790,7 +790,7 @@ void CombatProcedureSearch::UpdateSearchState()
                                                        : "Path Building failed to search door");
             break;
         }
-        if (pActor2->FUN_008b3bb0())
+        if (pActor2->IsPathingComplete())
         {
             if (this->pSearchDoor)
             {
@@ -899,7 +899,7 @@ void CombatProcedureSearch::UpdateSearchState()
                 }
                 this->CheckDestinationTimer.Start(g_011cecc4.Float()[0]);
             }
-            if (bFlag455 || pActor2->FUN_008b3bb0())
+            if (bFlag455 || pActor2->IsPathingComplete())
             {
                 this->eState = 6;
                 this->LookingTimer.Start(1.0f);

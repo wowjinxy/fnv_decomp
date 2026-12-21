@@ -628,7 +628,6 @@ struct MoveRef
     bool BuildingFailed();
     bool Disabled();
     bool Deleted();
-    bool HasStopped();
     void Stop();
     int PathIndex();
     bool PathPoint(int, MoveVec*);
@@ -983,7 +982,7 @@ void CombatProcedureMove::Update_009d6ca0()
         }
         if (stop5)
             actorsB->Stop();
-        if (stop5 || actorsB->HasStopped())
+        if (stop5 || reinterpret_cast<::Actor*>(actorsB)->IsPathingComplete())
         {
             if (eState == 2)
             {

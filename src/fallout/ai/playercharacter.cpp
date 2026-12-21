@@ -30701,17 +30701,12 @@ struct PlayerStub
     int unk188;
     int unk18C;
     int unk190;
-    bool IsSomethingStub();
     void SetUnderAIControl(bool value);
     bool ResetStub(bool value);
     void PlayerCharacter_InitiateSitSleepPackage(void* apCurrentFurniture);
 };
 
-void __fastcall ClearFormStub(int form);
-
-extern PlayerCharacter* g_thePlayer;
-
-// Sets under-AI control (clearing a form first unless IsSomethingStub), resets at process level 7, then adds a must-complete package located at ref.
+// Clear an unfinished movement request before handing control to the sit/sleep package.
 // @fnv 0x00953d80
 // src: XBOX_RETAIL_PDB 0x00953d80
 // pdb: PlayerCharacter::InitiateSitSleepPackage | PlayerCharacter.obj | retail, object-file run extension, high
@@ -30719,8 +30714,8 @@ extern PlayerCharacter* g_thePlayer;
 // pdb locals: ploc, ppack
 void PlayerStub::PlayerCharacter_InitiateSitSleepPackage(void* apCurrentFurniture)
 {
-    if (!((PlayerStub*)g_thePlayer)->IsSomethingStub())
-        ClearFormStub(((PlayerStub*)g_thePlayer)->unk190);
+    if (!::g_thePlayer->IsPathingComplete())
+        ::g_thePlayer->pActorMover->ClearCurrentData();
     SetUnderAIControl(true);
     switch (process->GetProcessLevel())
     {
@@ -65009,15 +65004,6 @@ int PlayerView::PlayerCharacter_GetNumRockItAmmo()
 
 struct GetUpPackagePlayer : PlayerCharacter
 {
-    struct PathingCalls
-    {
-        bool FUN_008b3bb0();
-    };
-    struct MoverCalls
-    {
-        void ActorMover_ClearCurrentData();
-    };
-
     void PlayerCharacter_InitiateGetUpPackage();
     void PlayerCharacter_SetAIControlledFromPos(int enabled);
     void EnsurePackage26();
@@ -65029,8 +65015,8 @@ struct GetUpPackagePlayer : PlayerCharacter
 // pdb: PlayerCharacter::InitiateGetUpPackage | PlayerCharacter.obj | retail, upstream name already matches, high
 void GetUpPackagePlayer::PlayerCharacter_InitiateGetUpPackage()
 {
-    if (!reinterpret_cast<PathingCalls*>(::g_thePlayer)->FUN_008b3bb0())
-        reinterpret_cast<MoverCalls*>(::g_thePlayer->pActorMover)->ActorMover_ClearCurrentData();
+    if (!::g_thePlayer->IsPathingComplete())
+        ::g_thePlayer->pActorMover->ClearCurrentData();
     PlayerCharacter_SetAIControlledFromPos(1);
     EnsurePackage26();
 }

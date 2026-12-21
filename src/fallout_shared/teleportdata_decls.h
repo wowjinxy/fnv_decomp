@@ -1,4 +1,4 @@
-// fallout_shared/teleportdata_decls.h: declares DoorTeleportLoadData, DoorTeleportSpaceReceiver, DoorTeleportSpaceOwner, DoorCell and more
+// Shared types for door teleport data and cell access.
 #ifndef FNV_TELEPORTDATA_DECLS_H
 #define FNV_TELEPORTDATA_DECLS_H
 #include "../../include/layout_support.h"
@@ -15,16 +15,6 @@ struct DoorTeleportLoadData
     unsigned char flags;
     DoorTeleportLoadData();  // 0x0055a400
     void SwapEndian();
-};
-class DoorTeleportSpaceReceiver
-{
-  public:
-    TESForm* IsPathingComplete(void);
-};
-struct DoorTeleportSpaceOwner
-{
-    unsigned char padding[0x190];
-    DoorTeleportSpaceReceiver* receiver;
 };
 class DoorCell
 {

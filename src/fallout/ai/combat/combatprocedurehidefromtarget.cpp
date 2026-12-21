@@ -2,6 +2,7 @@
 // src/fallout/ai/combat/combatprocedurehidefromtarget.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout/ai/combat/combatprocedurehidefromtarget.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
+#include "../../../../include/Actor.h"
 #include "../../../../include/BGSLoadFormBuffer.h"
 #include "../../../../include/CombatProcedure.h"
 #include "../../../../include/CombatProcedureHideFromTarget.h"
@@ -368,7 +369,6 @@ struct ActorView
     bool path(Request*);
     bool failed();
     bool failedMove();
-    bool arrived();
     WorldPos world();
 };
 struct Hiding
@@ -486,7 +486,7 @@ void CombatProcedureHideFromTarget::Update()
                                               : "Path Building failed to hiding location");
             return;
         }
-        if (actor2->arrived())
+        if (reinterpret_cast<::Actor*>(actor2)->IsPathingComplete())
         {
             HidingTimer.FUN_008d7f40(duration);
             SetLookAtPoint(LookAtPosition, 3);

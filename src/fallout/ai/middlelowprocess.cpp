@@ -1466,7 +1466,6 @@ struct Ref
     virtual void SetAngle(float z);
     void ClearState();
     BaseObj* GetBase();
-    bool IsBusy();
     void ApplyThing(const NiPoint3& aGoalLocation, int apCell, int apWorldSpace);
     Owner* GetOwner();
     void Reset(int a);
@@ -2214,7 +2213,7 @@ void ProcStandIn::MiddleLowProcess_Update(Ref* apRef)
                         BaseObj* pBase = pActor->GetBase();
                         pExt = pBase != 0 ? pBase->Get514() : 0;
                     }
-                    if (!GetAssignedPackage()->CheckA(pActor, 0, DAT_01012054, 0) && pActor->IsBusy())
+                    if (!GetAssignedPackage()->CheckA(pActor, 0, DAT_01012054, 0) && reinterpret_cast<::Actor*>(pActor)->IsPathingComplete())
                     {
                         Spell* m_pEffectInstance = TESForm_GetFormByNumericID(0x3a);
                         float fNowVal = DAT_011de7b8.GetGameTime();

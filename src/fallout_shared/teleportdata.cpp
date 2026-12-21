@@ -4,6 +4,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "PointStorage.h"
+#include "../../include/Actor.h"
+#include "../../include/ActorMover.h"
 #include "../../include/BaseProcess.h"
 #include "../../include/BSExtraData.h"
 #include "../../include/GO.h"
@@ -18,9 +20,10 @@ ActorPackageContext* BaseProcess::GetCurrentProcessData(void) const
 
 // @fnv 0x008b3bb0
 // pdb: Actor::IsPathingComplete | Actor.obj | debug, call graph, medium
-TESForm* TeleportableReference::GetTeleportDestinationForm(void)
+bool Actor::IsPathingComplete()
 {
-    return ((DoorTeleportSpaceOwner*)this)->receiver->IsPathingComplete();
+    static_assert(sizeof(void*) != 4 || offsetof(Actor, pActorMover) == 0x190, "PC path controller");
+    return pActorMover->IsPathingComplete();
 }
 
 // @fnv 0x0043a320

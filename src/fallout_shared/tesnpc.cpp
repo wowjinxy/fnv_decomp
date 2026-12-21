@@ -7293,7 +7293,7 @@ bool TESNPC::Activate(TESObjectREFR* apItemActivated, TESObjectREFR* apActionRef
                             TESObjectREFR* pDialogueReference = 0;
                             if (pActivator == g_thePlayer)
                             {
-                                if (!pTarget->HasEssentialStatus() && !pTarget->IsMovementActive())
+                                if (!pTarget->IsPathingComplete() && !pTarget->IsMovementActive())
                                     pTarget->GetProcess()->StopActorMovement(pTarget);
                                 pActivator->Actor_StopAttack();
                                 pTarget->Actor_StopAttack();

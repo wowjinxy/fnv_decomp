@@ -5539,7 +5539,6 @@ struct P114ActorOps
 {
     P114RefOps* GetItemBeingEscorted();
     bool TESObjectREFR_HasObjectId(unsigned int);
-    bool FUN_008b3bb0();
     void Actor_PutItemInReference(int, P114RefOps*, TESObjectREFR*, int, unsigned int);
     TESObjectCELL* FUN_008d6f30();
     void Actor_EndMovement();
@@ -7764,7 +7763,6 @@ struct ReferenceAccess
 {
     float TESObjectREFR_GetDistanceFromReference(TESObjectREFR*, int, int);
     TESWorldSpace* TESObjectREFR_GetWorldSpace();
-    bool FUN_008b3bb0();
     void Actor_EndMovement();
 };
 struct SettingIntAccess
@@ -11408,7 +11406,6 @@ struct B570TargetData
 };
 struct B570ActorCalls : Actor
 {
-    bool FUN_008b3bb0();
     bool IsNodeKindSupported();
 };
 struct B570FormCalls
@@ -11798,7 +11795,6 @@ struct ActActor
     virtual void a104();
     virtual void a105();
     virtual void FUN_vt418();
-    bool FUN_008b3bb0();
     int FUN_00931850();
     int GetCellLoadState();
 };
@@ -12643,7 +12639,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
             bDoneEntry = true;
         }
         else if (pTarget->TESObjectREFR_IsFurniture() && !apActor->FUN_vt214() && pTarget->TESObjectREFR_GetMarkerUsed(ucMarker, 1) &&
-                 !apActor->FUN_008b3bb0())
+                 !reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
         {
             FUN_vt84(apActor);
             FUN_vt294(apActor);
@@ -12662,7 +12658,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
                 apActor->FUN_vt418();
                 return true;
             }
-            if (apActor->FUN_008b3bb0())
+            if (reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 void* pSitTarget = pTarget->FUN_00568e50();
                 if (pSitTarget == 0)
@@ -12694,7 +12690,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
                         return false;
                 }
             }
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             {
                 ActGlobal* pHourGlobal = TESForm_GetFormByNumericID(0x3a);
                 float fNowCur = DAT_011de7b8.FUN_00867da0();
@@ -12715,7 +12711,7 @@ bool ActProcess::MiddleHighProcess_ProcessActivate(ActActor* apActor, bool abInt
 
         if (bDoneEntry || MiddleHighProcess_DidPathingFail(apActor))
         {
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
                 FUN_vt294(apActor);
             if (GetCurrentPackage()->FUN_0041ca90() == 0x1c && MiddleHighProcess_DidPathingFail(apActor))
             {
@@ -16084,7 +16080,6 @@ struct UseRef
     struct UseEntry* GetItemBeingEscorted();
     bool TESObjectREFR_HasObjectId(void* apOwner);
     struct UseEntry* TESObjectREFR_GetInventoryItem_00576260(void* apObject, int aId);
-    bool FUN_008b3bb0();
     UseCell* FUN_008d6f30();
     void Actor_PutItemInReference(void* apObject);
     TESBoundObject* BGSSaveFormBuffer_GetForm();
@@ -16456,7 +16451,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
         if (!pTarget || (!pTarget->IsActor() && !apActor->TESObjectREFR_HasObjectId(pTarget->GetHavokWorldObjectCountInSceneGraph_0084e3a0())))
         {
             SetProcessTarget(apActor, 1);
-            if (!apActor->FUN_008b3bb0())
+            if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
                 FUN_vt294(apActor);
             return false;
         }
@@ -16614,7 +16609,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
                     if (m_pReference->FUN_008d8520()->FUN_vt27c()->FUN_00674d40())
                     {
                         m_pReference->FUN_008d8520()->FUN_vt234();
-                        if (m_pReference->FUN_008b3bb0())
+                        if (reinterpret_cast<::Actor*>(m_pReference)->IsPathingComplete())
                             m_pReference->Actor_EndMovement();
                         FUN_vt118(1);
                         FUN_vt24(apActor, 0);
@@ -16623,7 +16618,7 @@ bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(UseRef* apActor)
                 }
             }
         }
-        if (!apActor->FUN_008b3bb0())
+        if (!reinterpret_cast<::Actor*>(apActor)->IsPathingComplete())
             FUN_vt294(apActor);
         return false;
     }

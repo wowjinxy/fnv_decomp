@@ -103092,7 +103092,6 @@ struct ActorUpdateShell : Actor
     TESObjectREFR* SelectTarget();
     void* Actor_GetFaceAnimationData();
     bool FUN_008a3b30();
-    bool FUN_008b3bb0();
     int GameSettingCollection_File();
     ::Animation* Actor_GetAnimation();
     bool FUN_008b0190(int);
@@ -103206,7 +103205,7 @@ void ActorUpdateShell::Actor_HandleHeadTracking(float elapsed)
     bool withinRangeTmp;
     if (nodes)
     {
-        if (bShouldRotateToTrack && FUN_008b3bb0())
+        if (bShouldRotateToTrack && IsPathingComplete())
         {
             NiPoint3 kParticleVelocity = position25.SubtractIntoVector(*(NiPoint3*)static_cast<const ::TESObjectREFR*>(this)->GetPos());
             float speed8 = fnv_008a3100::GetDirectionAngle(kParticleVelocity);
@@ -103987,7 +103986,6 @@ class MatchActor : public Actor
 {
   public:
     Animation* Actor_GetAnimation();
-    bool FUN_008b3bb0();
     bool Actor_IsInCombat();
     int Actor_GetDetectionLevelAgainstActor(int, Actor*, bool*, bool, int, int, int);
     bool Actor_ShouldRotateToTrack(RefView* pRef);
@@ -104018,7 +104016,7 @@ bool MatchActor::Actor_ShouldRotateToTrack(RefView* pRef)
             return false;
         if (((ProcessView*)GetProcess())->Target() == (RefView*)this)
             return false;
-        if (!FUN_008b3bb0())
+        if (!IsPathingComplete())
             return false;
         if (Actor_IsInCombat())
             return false;

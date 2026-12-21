@@ -225,23 +225,34 @@ FUN_0040e0b0::FUN_0040e0b0(int a, float b) : FUN_0040e130(a, b)
 // @fnv 0x009daf80
 // src: XBOX_PDB 0x009daf80
 // pdb: ActorMover::ClearCurrentData | ActorMover.obj | retail, upstream name already matches, high
-void __fastcall ActorMover_ClearCurrentData(TESForm* pForm)
+void ActorMover::ClearCurrentData()
 {
-    *(int*)((char*)pForm + 0x6c) = 6;
-    ((NiPointer<PathingRequest>*)((char*)pForm + 0x1c))->operator=(0);
-    ((NiPointer<NiNode>*)((char*)pForm + 0x20))->operator=(0);
-    if (*(ActorPathHandler**)((char*)pForm + 0x24) != 0)
+    static_assert(sizeof(void*) != 4 || (offsetof(ActorMover, spCurrentRequest) == 0x1c &&
+                  offsetof(ActorMover, spCurrentPath) == 0x20 && offsetof(ActorMover, m_pPathHandler) == 0x24 &&
+                  offsetof(ActorMover, spMessageQueue) == 0x30 && offsetof(ActorMover, eState) == 0x6c &&
+                  offsetof(ActorMover, bWaitingForPath) == 0x74), "PC mover cleanup");
+    static_assert(sizeof(void*) != 4 || sizeof(ActorPathingMessageQueue) == 0x1c, "PC pathing queue");
+    eState = 6;
+    spCurrentRequest = static_cast<PathingRequest*>(nullptr);
+    spCurrentPath = static_cast<NiNode*>(nullptr);
+    if (m_pPathHandler)
     {
-        delete *(ActorPathHandler**)((char*)pForm + 0x24);
-        *(ActorPathHandler**)((char*)pForm + 0x24) = 0;
+        delete m_pPathHandler;
+        m_pPathHandler = nullptr;
     }
-    if (*(unsigned char*)((char*)pForm + 0x74) != 0)
+    if (bWaitingForPath)
     {
-        ((NiPointer<ActorPathingMessageQueue>*)((char*)pForm + 0x30))->operator=(new ActorPathingMessageQueue);
-        *(unsigned char*)((char*)pForm + 0x74) = 0;
+        spMessageQueue = new ActorPathingMessageQueue;
+        bWaitingForPath = false;
     }
-    ((ActorMover*)pForm)->ResetMovementData();
-    pForm->TESForm::ClearData();
+    ResetMovementData();
+    FUN_00483710();
+}
+
+// PC 00483710: the folded, argument-free post-update hook only returns.
+// It is not a TESForm call: the receiver here is the movement controller.
+void ActorMover::FUN_00483710()
+{
 }
 
 // @fnv 0x009dba30
@@ -382,7 +393,7 @@ void ActorMover::FinishMoving(bool abClearHandler)
     }
 
     SetPathingFailed(false);
-    ((TESForm*)this)->TESForm::ClearData();
+    FUN_00483710();
 }
 
 void* __cdecl operator new(unsigned int);
@@ -532,7 +543,7 @@ bool ActorMover::HasPathingSolution()
 // pdb: ActorMover::~ActorMover | ActorMover.obj | retail, upstream name already matches, high
 ActorMover::~ActorMover()
 {
-    ::ActorMover_ClearCurrentData((TESForm*)this);
+    ClearCurrentData();
 }
 
 // @fnv 0x009db950
@@ -552,7 +563,7 @@ void ActorMover::ClearDataForNewPathingRequest(bool abClearWaitingFlag)
     }
     spCurrentPath = (NiNode*)0;
     SetPathingFailed(false);
-    ((TESForm*)this)->TESForm::ClearData();
+    FUN_00483710();
 }
 
 struct PathingRequestHelper
@@ -749,7 +760,7 @@ void ActorMover::SetMoveTarget(NiPoint3 aTarget)
         return;
     if (!m_pPathHandler)
         m_pPathHandler = new fnv_009de160::Dummy_0xe4(pActor, this);
-    ((TESForm*)this)->TESForm::ClearData();
+    FUN_00483710();
 }
 
 struct FUN_009deff0_Class
@@ -1314,7 +1325,6 @@ int Pathing_UpdateSolutionMoveToLow(PathingRequest* apRequest, PathingSolution* 
 }
 
 struct TESForm;
-void __fastcall ActorMover_ClearCurrentData(TESForm*);
 struct Sol11
 {
     bool PathingSolution_IsValid();
@@ -1902,7 +1912,7 @@ void ActorMover::Update(float fdeltaT)
                                 }
                             }
                         }
-                        ::ActorMover_ClearCurrentData((TESForm*)this);
+                        ClearCurrentData();
                         break;
                     }
                     default:
@@ -2247,7 +2257,6 @@ void ActorMover::UpdatePathingState(float a1)
     HandlePathResult(res);
 }
 
-void __fastcall ActorMover_ClearPath(ActorMover* apMover);
 
 // Handles a pathing result code: on failure sets state 7 and resets the path, on success checks completion and distance to the last node.
 // @fnv 0x009dc5e0
@@ -2291,7 +2300,7 @@ void ActorMover::HandlePathResult(int aiResult)
             }
             eState = 7;
             SetPathingFailed(true);
-            ActorMover_ClearPath(this);
+            ClearCurrentData();
             ClearMovementPath();
         }
     }
@@ -3376,7 +3385,7 @@ void ActorMover::LoadGame(BGSLoadFormBuffer* apLoadGameBuffer)
         m_pPathHandler->Load(apLoadGameBuffer);
     if (flags)
     {
-        ActorMover_ClearCurrentData();
+        ClearCurrentData();
         eState = 7;
         SetPathingFailed(true);
     }
@@ -4268,7 +4277,6 @@ struct PathManager;
 PathManager* __cdecl GetPathManager();
 bool __fastcall TESObjectCELL_GetAttached(void*);
 void __cdecl DetailedActorPathHandler_UpdateAvoidNodesForPath(void*, BackgroundPathRequest14*, void*);
-void __fastcall ActorMover_ClearCurrentData(TESForm*);
 
 
 // Builds a request from apRequest, notifies the handler when present, then submits it to the path manager or returns early.
@@ -4376,7 +4384,7 @@ bool ActorMover::BackGroundBuildPath(const PathingRequest* apRequest)
         }
         if (!((PathManager14*)GetPathManager())->BuildPath((*(NiPointer<BackgroundPathRequest14>*)&spCurrentRequest), spMessageQueue, !sleeping))
         {
-            (::ActorMover_ClearCurrentData)((TESForm*)this);
+            ClearCurrentData();
             eState = 7;
             SetPathingFailed(true);
         }

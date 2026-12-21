@@ -4091,7 +4091,6 @@ struct ZActor
     bool IsWaitingOnPath();
     bool Actor_IsStoppingMovement();
     bool Actor_GetCurrentPathfindingGoal(B006815c0*);
-    bool FUN_008b3bb0();
     bool GetBlocked();
     void Actor_SetBlock(bool);
 };
@@ -4148,7 +4147,7 @@ void ZMelee::CombatProcedureAttackMelee_HandleAdvance()
         if (!ready3)
             CombatProcedureAttackMelee_MoveToFaceTargetLocation(&point2);
     }
-    if (actor2->FUN_008b3bb0())
+    if (reinterpret_cast<::Actor*>(actor2)->IsPathingComplete())
     {
         if (!mid4)
             CombatProcedureAttackMelee_StartEngage();

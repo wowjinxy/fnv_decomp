@@ -75,7 +75,6 @@ public:
     bool IsDone();
     NiPoint3 GetPosition();
     bool IsWithinProcThreshold();
-    bool FUN_008b3bb0();
     float TESObjectREFR_GetRelevantWaterHeight();
     void* TESObjectREFR_GetWorldSpace();
     void* FUN_008d6f30();
@@ -3603,7 +3602,7 @@ void PathActor_blk_008c0000_od::UpdatePathing(PathActor_blk_008c0000_od* actor)
     {
         if (!actor->IsWithinProcThreshold())
         {
-            if (actor->FUN_008b3bb0())
+            if (reinterpret_cast<::Actor*>(actor)->IsPathingComplete())
             {
                 float smoothing = DAT_010181e8;
                 PathPoint_blk_008c0000_od position4 = *reinterpret_cast<PathPoint_blk_008c0000_od*>(reinterpret_cast<const TESObjectREFR*>(actor)->GetPos());

@@ -350,7 +350,7 @@ void LowProcess::Update(MobileObject* mobile)
                 state.location = pGenericLocation;
                 if (!GetCurrentPackage()->IsActorWithinPackageRadius(update.actor, 0, -1.0f, false))
                 {
-                    if (update.actor->FUN_008b3bb0())
+                    if (update.actor->IsPathingComplete())
                     {
                         if (!update.actor->IsAtPosition(GetCurrentPackage()->GetPackageLocationPosition(update.actor),
                                                         GetCurrentPackage()->GetPackageLocationCell(update.actor),
@@ -1284,7 +1284,7 @@ bool LowProcess::ProcessActivate(Actor* apActor, bool abInterateindex)
         context.fTimeDelta = GetTimeDelta(apActor);
         bool bPickResultFound = false;
         context.fRadius = GetCurrentPackage()->GetPackageResult(apActor, false);
-        if (pTarget && context.fRadius < apActor->GetDistanceToReference(pTarget, false, false) && apActor->FUN_008b3bb0())
+        if (pTarget && context.fRadius < apActor->GetDistanceToReference(pTarget, false, false) && apActor->IsPathingComplete())
         {
             PROCESS_TYPE eProcessType = static_cast<PROCESS_TYPE>(apActor->GetCurrentProcessLevel());
             if (!apActor->DispatchWithObj(pTarget, -1.0f, 0))
@@ -1527,7 +1527,7 @@ float LowProcess::ProcessPatrolTravelingToNextRef(Actor* apActor, PatrolActorPac
                 apActor->Actor_MoveActorAndFollowers_008ad910(pPatrolRef, true, false);
                 ProcessPatrolStartAtRefBehavior(apActor, apData);
             }
-            else if (apActor->HasEssentialStatus())
+            else if (apActor->IsPathingComplete())
                 ProcessPatrolStartAtRefBehavior(apActor, apData);
             else
                 fTimeDelta = 0.0f;
@@ -1597,7 +1597,7 @@ void LowProcess::ProcessGuard(Actor* apActor)
                     : runtimeFloatSettingDefault51;
             bAtLocation = state.fRadius > apActor->GetDistanceToReference(state.pGuardTarget, false, false);
         }
-        if ((apActor->HasEssentialStatus() && !bAtLocation) || apActor->IsActorEssential())
+        if ((apActor->IsPathingComplete() && !bAtLocation) || apActor->IsActorEssential())
             vfn_7f8(apActor, state.pGuardData);
     }
 }
@@ -1652,7 +1652,7 @@ void LowProcess::UpdateActorPackage(Actor* actor, bool flag, unsigned int value,
         location.pTargetWorld = pTarget->GetParentWorldSpace();
         if (location.pActorWorld != location.pTargetWorld)
             bSameWorldspace = false;
-        if (actor->HasEssentialStatus() && pTarget &&
+        if (actor->IsPathingComplete() && pTarget &&
             (!bSameWorldspace || location.fRadius < actor->GetDistanceToReference(pTarget, false, false)))
         {
             actor->IsAtPosition(*static_cast<const TESObjectREFR*>(pTarget)->GetPos(), pTarget->GetParentCell(), pTarget->GetParentWorldSpace(),
@@ -8271,7 +8271,7 @@ void LowProcess::ProcessEscort(Actor* apActor)
         if (pTarget == 0 || !pTarget->IsActor() || static_cast<AcquireActor*>(apActor)->TESObjectREFR_GetDistanceFromReference(pTarget, 0, 0) < minDistanceRes ||
             actorPathLength > targetPathLength)
         {
-            if (static_cast<AcquireActor*>(apActor)->FUN_008b3bb0())
+            if (static_cast<AcquireActor*>(apActor)->IsPathingComplete())
                 static_cast<AcquireActor*>(apActor)->Actor_SetPathfindingGoal(((AcquirePackage*)GetCurrentPackage())->TESPackage_GetLocationCoord(apActor),
                                     ((AcquirePackage*)GetCurrentPackage())->TESPackage_GetLocationCell(apActor),
                                     ((AcquirePackage*)GetCurrentPackage())->FUN_00675a50(apActor), -1.0f, 0);
@@ -9190,7 +9190,6 @@ struct TargetX
         v264(), v268(), v26c(), v270(), v274(), v278(), v27c(), v280(), v284(), v288(), v28c(), v290(), v294(), v298(),
         v29c(), v2a0(), v2a4();
     virtual void v2a8(int i);
-    bool FUN_008b3bb0();
     void DispatchWithObj(RefX* apReference, float afTargetRadius, int apAvoidNodes);
 };
 void __cdecl TESObjectREFR_MoveRefToNewSpace(TargetX* p, ObjX* apInterior, int apWorld);
@@ -9233,7 +9232,7 @@ void LowProcess::DispatchToTarget(Actor* pkTarget)
     case 2:
         pkData->eState = SandBoxActorPackageData::SANDBOX_STATE_DOINGSTUFF;
     case 3:
-        if (pkTarget->FUN_008b3bb0())
+        if (pkTarget->IsPathingComplete())
         {
             RefX* pkOld_2 = pkData->GetLocation();
             if (pkData->IsLocationCheckDue())

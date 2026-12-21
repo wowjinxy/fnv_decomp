@@ -1077,7 +1077,6 @@ struct InteractionActor
     bool GetGhost_008ace90();
     void StartDialog(DialogueManager*, int, int);
     void Actor_RequestRotate(ActorPosition);
-    bool FUN_008b3bb0();
     bool Actor_IsRotating();
     void Actor_StopAttack();
     void Actor_ForceIdleAnimation();
@@ -1226,7 +1225,7 @@ void InteractionMenu::UpdateCompanionInteraction()
                             InteractionActor* participant = 0;
                             if (player2 == interactionPlayer)
                             {
-                                if (!aTarget->FUN_008b3bb0() && !aTarget->Actor_IsRotating())
+                                if (!reinterpret_cast<::Actor*>(aTarget)->IsPathingComplete() && !aTarget->Actor_IsRotating())
                                     aTarget->FUN_008d8520()->Prepare(aTarget);
                                 player2->Actor_StopAttack();
                                 aTarget->Actor_StopAttack();

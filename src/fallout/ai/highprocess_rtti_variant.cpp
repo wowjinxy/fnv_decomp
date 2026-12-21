@@ -237,7 +237,7 @@ void Actor::HighProcess_ProcessObserveCombat(Actor* apActor)
             nearSlot19 = true;
     }
     package->SpectatorPackage_Update(apActor);
-    if (apActor->FUN_008b3bb0())
+    if (apActor->IsPathingComplete())
     {
         package->SpectatorPackage_LookAtCombatants(apActor, 1);
         package->SpectatorPackage_MakeCombatComment(apActor, 1);
