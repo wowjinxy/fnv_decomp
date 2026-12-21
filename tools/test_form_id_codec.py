@@ -105,7 +105,7 @@ def bodies(sources):
     strings = 'src/bscore/bsstring.cpp'
     yield section(strings, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,')
     yield section(strings, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';')
-    yield section('src/bsmenu/tile3d.cpp', 'template <class T> inline const T* BSStringT<T>::String() const')
+    yield section('include/BSStringReads.inl', 'template <class T> inline const T* BSStringT<T>::String() const')
     for path, signatures in PARTS.items():
         source = '\n' + (sources / path).read_text(encoding='latin1')
         for signature in signatures:

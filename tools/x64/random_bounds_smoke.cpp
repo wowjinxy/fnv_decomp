@@ -65,7 +65,7 @@ void* Allocate(size_t size) noexcept
 // Record the vararg at the console boundary; the script flag and getter are real.
 static unsigned logged;
 static double loggedPercent;
-static void __cdecl DebugLog(const char* format, ...)
+static void __cdecl Interface_PrintLine(const char* format, ...)
 {
     assert(!std::strcmp(format, "GetRandomPercent >> %0.2f"));
     va_list args;

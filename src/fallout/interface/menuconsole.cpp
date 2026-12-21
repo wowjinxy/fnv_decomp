@@ -1,4 +1,4 @@
-// fallout/interface/menuconsole.cpp: ConsoleManager, ListHead, ConsoleDisplay, DumpConsole (13 functions)
+// fallout/interface/menuconsole.cpp: ConsoleManager, DumpConsole (13 functions)
 
 #include "menuconsole_support.h"
 #include "../../../include/BSFaceGenNiNode.h"
@@ -31,6 +31,7 @@ class TileListBoxCalls_menuconsole : public Tile
 };
 #include "../../../include/TileMenu.h"
 #include "menuconsole_idle.h"
+#include "../../../include/InterfacePrint.h"
 #include "menuconsole_decls.h"
 #include "../../../include/Font.h"
 
@@ -132,7 +133,7 @@ bool ConsoleManager::Idle(int aiKey)
                 DAT_011d8ce4 = true;
                 InterfaceManager* manager = InterfaceManager_GetSingleton();
                 reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(
-                    reinterpret_cast<BSSimpleArray<NavMeshInfo*, 1024>*>(&m_kOutputLines)->GetSize());
+                    m_kOutputLines.LineCount());
                 _MenuConsole_PrintLine(this, text);
                 BSStringT<char> line(text);
                 m_kCommandHistory.AssignString(line);
@@ -171,7 +172,7 @@ bool ConsoleManager::Idle(int aiKey)
                 {
                     m_kOutputLines.RemoveAll();
                     m_iOutputLineCount = 0;
-                    ResetOutputState();
+                    DrawConsoleLines();
                 }
                 else if (!_mbsicmp((const unsigned char*)text, (const unsigned char*)"tag"))
                 {
@@ -287,9 +288,9 @@ bool ConsoleManager::Idle(int aiKey)
                             edit.tile->Set(edit.trait, edit.value, true);
                         }
                         else if (edit.tile)
-                            MenuConsole_PrintLine("Unknown trait '%s'", traitName);
+                            VPrintLine("Unknown trait '%s'", traitName);
                         else
-                            MenuConsole_PrintLine("Can't find tile '%s'", tileName);
+                            VPrintLine("Can't find tile '%s'", tileName);
                     }
                 }
                 else if (!_tcsncmp(text, "depth", 5))
@@ -338,7 +339,7 @@ bool ConsoleManager::Idle(int aiKey)
                     fnv_zlib_memset(filename + 1, 0, 127);
                     sscanf(text, "bat %s", filename);
                     if (!strlen(filename))
-                        DebugLog("You must enter a filename.");
+                        Interface_PrintLine("You must enter a filename.");
                     else
                     {
                         char primaryName[260];
@@ -372,10 +373,10 @@ bool ConsoleManager::Idle(int aiKey)
                                 if (!batch.file || !batch.file->Open(false, false))
                                 {
                                     if (BSStringLength(alternateName))
-                                        DebugLog("Neither file '%s' or '%s' could be opened.", primaryName,
+                                        Interface_PrintLine("Neither file '%s' or '%s' could be opened.", primaryName,
                                                  alternateName);
                                     else
-                                        DebugLog("The file '%s' could not be opened.", primaryName);
+                                        Interface_PrintLine("The file '%s' could not be opened.", primaryName);
                                 }
                                 else
                                 {
@@ -387,7 +388,7 @@ bool ConsoleManager::Idle(int aiKey)
                                                 batchLine[i] = ' ';
                                         if (strlen(batchLine) > 1)
                                         {
-                                            DebugLog("> %s", batchLine);
+                                            Interface_PrintLine("> %s", batchLine);
                                             Script script;
                                             script.NotifySaveLoadGameOfFormChange();
                                             script.SetText(batchLine);
@@ -406,8 +407,8 @@ bool ConsoleManager::Idle(int aiKey)
                 {
                     if (!m_bRecordingBatch)
                     {
-                        DebugLog("Batch Recording Started.");
-                        DebugLog("Use rbat {filename} to save batch file or rbat with no filename to cancel.");
+                        Interface_PrintLine("Batch Recording Started.");
+                        Interface_PrintLine("Use rbat {filename} to save batch file or rbat with no filename to cancel.");
                         m_bRecordingBatch = true;
                         m_iBatchCommandCount = 0;
                         for (int i = 0; i < 20; i++)
@@ -420,14 +421,14 @@ bool ConsoleManager::Idle(int aiKey)
                         fnv_zlib_memset(filename + 1, 0, 127);
                         sscanf(text, "rbat %s", filename);
                         if (!strlen(filename))
-                            DebugLog("No filename specified; recording cancelled.");
+                            Interface_PrintLine("No filename specified; recording cancelled.");
                         else if (m_iBatchCommandCount <= 0)
-                            DebugLog("No commands recorded; recording cancelled.");
+                            Interface_PrintLine("No commands recorded; recording cancelled.");
                         else
                         {
                             BSFile* file = new BSFile(filename, NiFile::WRITE_ONLY, 4096, true);
                             if (!file || !file->Open(false, false))
-                                DebugLog("The file '%s' could not be opened.", filename);
+                                Interface_PrintLine("The file '%s' could not be opened.", filename);
                             else
                             {
                                 for (int i = 0; i < m_iBatchCommandCount; i++)
@@ -437,7 +438,7 @@ bool ConsoleManager::Idle(int aiKey)
                                     file->NiBinaryStream_Write(static_cast<const void*>(batchLine), BSStringLength(batchLine));
                                 }
                                 file->Close();
-                                DebugLog("Batch file '%s' created.", filename);
+                                Interface_PrintLine("Batch file '%s' created.", filename);
                             }
                             if (file)
                                 delete file;
@@ -453,10 +454,10 @@ bool ConsoleManager::Idle(int aiKey)
                         if (m_iBatchCommandCount < 20)
                         {
                             __insecure_strcpy(m_aacCommandHistory[m_iBatchCommandCount++], text);
-                            DebugLog("Recorded.");
+                            Interface_PrintLine("Recorded.");
                         }
                         else
-                            DebugLog("Recording full; command ignored. Use rbat to cancel or rbat {filename} to save.");
+                            Interface_PrintLine("Recording full; command ignored. Use rbat to cancel or rbat {filename} to save.");
                     }
                     for (int i = 0; i < strlen(text); i++)
                         if (text[i] == '\n')
@@ -507,32 +508,28 @@ bool ConsoleManager::Idle(int aiKey)
                     else if (state.key == (int)0x80000009)
                     {
                         reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(-DAT_011d8cfc.Int()->i + 1);
-                        ResetOutputState();
+                        DrawConsoleLines();
                     }
                     else if (state.key == (int)0x8000000a)
                     {
                         reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(DAT_011d8cfc.Int()->i - 1);
-                        ResetOutputState();
+                        DrawConsoleLines();
                     }
                     else if (state.key == (int)0x8000000a)
                     {
                         reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(DAT_011d8cfc.Int()->i - 1);
-                        ResetOutputState();
+                        DrawConsoleLines();
                     }
                     else if (state.key == (int)0x80000003)
                     {
-                        if (reinterpret_cast<BSSimpleArray<NavMeshInfo*, 1024>*>(&m_kCommandHistory)->GetSize())
+                        if (m_kCommandHistory.LineCount())
                         {
                             m_iCommandHistoryPosition++;
                             m_iCommandHistoryPosition = MinInt(
                                 m_iCommandHistoryPosition,
-                                reinterpret_cast<BSSimpleArray<NavMeshInfo*, 1024>*>(&m_kCommandHistory)->GetSize() -
+                                m_kCommandHistory.LineCount() -
                                     1);
-                            void* position =
-                                reinterpret_cast<
-                                    const NiTListBase<NiTPointerAllocator<unsigned int>, NiPointer<NiProperty> >*>(
-                                    &m_kCommandHistory)
-                                    ->GetHeadPos();
+                            void* position = m_kCommandHistory.m_pkHead;
                             for (int i = 0; i < m_iCommandHistoryPosition; i++)
                                 position = m_kCommandHistory.DereferenceIfNotNull(position);
                             sprintf(text, "%s", m_kCommandHistory.AddEight(position).String());
@@ -540,7 +537,7 @@ bool ConsoleManager::Idle(int aiKey)
                     }
                     else if (state.key == (int)0x80000004)
                     {
-                        if (reinterpret_cast<BSSimpleArray<NavMeshInfo*, 1024>*>(&m_kCommandHistory)->GetSize())
+                        if (m_kCommandHistory.LineCount())
                         {
                             m_iCommandHistoryPosition--;
                             m_iCommandHistoryPosition = BSMAX_00647b70(m_iCommandHistoryPosition, 0);
@@ -549,10 +546,7 @@ bool ConsoleManager::Idle(int aiKey)
                                 void* position = 0;
                                 if (m_iCommandHistoryPosition)
                                 {
-                                    position =
-                                        reinterpret_cast<const NiTListBase<NiTPointerAllocator<unsigned int>,
-                                                                           NiPointer<NiProperty> >*>(&m_kCommandHistory)
-                                            ->GetHeadPos();
+                                    position = m_kCommandHistory.m_pkHead;
                                     for (int i = 0; i < m_iCommandHistoryPosition; i++)
                                         position = m_kCommandHistory.DereferenceIfNotNull(position);
                                 }
@@ -630,7 +624,7 @@ bool ConsoleManager::Idle(int aiKey)
                 }
             }
             BSStringT<char> line(text);
-            if (!reinterpret_cast<BSSimpleArray<NavMeshInfo*, 1024>*>(&m_kCommandHistory)->GetSize())
+            if (!m_kCommandHistory.LineCount())
                 m_kCommandHistory.AssignString(line);
             else
             {
@@ -711,33 +705,19 @@ void FUN_0071d750_shell::ClearField()
     ((int*)this)[0x3c] = 0;
 }
 
-struct ConsoleListNode
-{
-    ConsoleListNode* next;
-};
-struct ListHead
-{
-    ConsoleListNode* head;
-    ConsoleListNode* tail;
-    int count;
-    void Clear();
-    void UpdateState_0071e0f0(ConsoleListNode*);
-};
 // @fnv 0x0071e070
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::RemoveAll | MenuConsole.obj | debug, object-file gap fill, medium
-// pdb locals: pkCurr, pkDel
-void ListHead::Clear()
+template <> void ConsoleStringList::RemoveAll()
 {
-    ConsoleListNode* pkNode = head;
-    while (pkNode != 0)
+    ConsoleStringNode* node = m_pkHead;
+    while (node)
     {
-        ConsoleListNode* pkTemp = pkNode;
-        pkNode = pkNode->next;
-        UpdateState_0071e0f0(pkTemp);
+        ConsoleStringNode* next = node->m_pkNext;
+        DeleteItem(node);
+        node = next;
     }
-    count = 0;
-    head = 0;
-    tail = 0;
+    m_kItemCount.m_uiCount = 0;
+    m_pkHead = nullptr;
+    m_pkTail = nullptr;
 }
 
 struct FUN_0071b020_shell
@@ -754,11 +734,6 @@ void __thiscall FUN_0071b020_shell::ClearConsoleOutput_()
 }
 
 void Interface_SetPickREFR(int);
-// Exe 0x0071d770: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
-struct MenuconsoleOffset08View
-{
-    unsigned int GetFlags();
-};
 struct FUN_0071d770_shell : public ConsoleManager
 {
     void MenuConsole_OnEnterMenuMode();
@@ -772,8 +747,8 @@ void FUN_0071d770_shell::MenuConsole_OnEnterMenuMode()
     {
         DebugText::Instance(true)->Print("|", (float)m_iConsoleX, (float)m_iConsoleY, 1, -1, -1.0f,
                                          DAT_011d8d38.Int()->i, 0);
-        ((InterfaceManager*)this)->MenuConsole_ScrollBy(((MenuconsoleOffset08View*)((char*)this + 4))->GetFlags());
-        ResetOutputState();
+        ((InterfaceManager*)this)->MenuConsole_ScrollBy(m_kOutputLines.LineCount());
+        DrawConsoleLines();
         Interface_SetPickREFR(0);
     }
 }
@@ -792,11 +767,6 @@ struct MenuconsoleInterfaceView
     static void __cdecl PrintDebugMessage();
 };
 
-// Exe 0x0071d620: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
-struct MenuconsoleOffset08View
-{
-    unsigned int GetFlags();
-};
 
 struct FUN_0071d750_shell
 {
@@ -837,14 +807,14 @@ void FUN_0071d620_shell::MenuConsole_SetVisible(char acState)
                 DebugText::Instance(true)->Print("|", (float)m_iConsoleX, (float)m_iConsoleY, 1, -1, -1.0f,
                                                  DAT_011d8d38.Int()->i, 0);
 
-                reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(reinterpret_cast<MenuconsoleOffset08View*>(reinterpret_cast<char*>(this) + 4)->GetFlags());
+                reinterpret_cast<InterfaceManager*>(this)->MenuConsole_ScrollBy(reinterpret_cast<ConsoleManager*>(this)->m_kOutputLines.LineCount());
             }
             else
             {
                 DebugText::Instance(true)->Print("", (float)m_iConsoleX, (float)m_iConsoleY, 1, -1, -1.0f, 0, 0);
             }
 
-            reinterpret_cast<ConsoleManager*>(this)->ResetOutputState();
+            reinterpret_cast<ConsoleManager*>(this)->DrawConsoleLines();
         }
         else
         {
@@ -893,19 +863,6 @@ FUN_0071b040::~FUN_0071b040()
         delete m_pkDecalData;
 }
 
-struct ConsoleLine
-{
-    const char* Modelloader_GetReferencedThis();
-};
-struct ConsoleLines
-{
-    void* head;
-    void* tail;
-    int count;
-    void* Modelloader_GetReferencedThis();
-    void* DereferenceIfNotNull(void* node);
-    ConsoleLine* AddEight(void* node);
-};
 struct ConsoleTextRenderer
 {
     void DebugText_Print(const char* apText, float afX, float afY, int aiJustify, int aiLine_num, float afDie, int aiFont,
@@ -913,21 +870,13 @@ struct ConsoleTextRenderer
 };
 ConsoleTextRenderer* __cdecl DebugText_Instance(int abCreate);
 extern float _DAT_01012054;
-struct ConsoleDisplay
-{
-    void* compiler;
-    ConsoleLines strings, inputs;
-    int m_iCommandHistoryPosition, m_iScrollPosition, m_iOutputLineCount, menuMode, iConsoleLineSpacing, m_iConsoleX,
-        m_iConsoleY;
-    void DrawConsoleLines();
-};
 // Draws the visible console string lines, padding with blank lines when the first visible index is negative, then advancing through the list.
 // @fnv 0x0071d410
 // pdb: MenuConsole::RefreshLines | MenuConsole.obj | debug, call graph (shared callers), high
 // pdb locals: xelem, ilast_line, iy, ifirst_line, a
-void ConsoleDisplay::DrawConsoleLines()
+void ConsoleManager::DrawConsoleLines()
 {
-    void* node = strings.Modelloader_GetReferencedThis();
+    void* node = m_kOutputLines.m_pkHead;
     int lineY = m_iConsoleY - DAT_011d8cfc.Int()->i * iConsoleLineSpacing;
     int lastLine = m_iOutputLineCount;
     int lineIndex = lastLine - DAT_011d8cfc.Int()->i;
@@ -938,12 +887,12 @@ void ConsoleDisplay::DrawConsoleLines()
         lineY += iConsoleLineSpacing;
     }
     for (int skipped = 0; skipped < lineIndex; ++skipped)
-        node = strings.DereferenceIfNotNull(node);
+        node = m_kOutputLines.DereferenceIfNotNull(node);
     while (lineIndex < lastLine)
     {
-        DebugText_Instance(1)->DebugText_Print(strings.AddEight(node)->Modelloader_GetReferencedThis(), (float)m_iConsoleX, (float)lineY, 1, -1,
+        DebugText_Instance(1)->DebugText_Print(m_kOutputLines.AddEight(node).String(), (float)m_iConsoleX, (float)lineY, 1, -1,
                                       _DAT_01012054, DAT_011d8d38.Int()->i, 0);
-        node = strings.DereferenceIfNotNull(node);
+        node = m_kOutputLines.DereferenceIfNotNull(node);
         ++lineIndex;
         lineY += iConsoleLineSpacing;
     }
@@ -1141,7 +1090,7 @@ void DumpConsole::DumpLoadedTextures()
         a8 = new BSFile("textures.txt", NiFile::WRITE_ONLY, 0x1000, true);
         if (!a8 || !a8->Open(false, false))
         {
-            DebugLog("The file textures.txt could not be opened.");
+            Interface_PrintLine("The file textures.txt could not be opened.");
             return;
         }
         a6 = 0;
@@ -1170,7 +1119,7 @@ void DumpConsole::DumpLoadedTextures()
             sprintf_s(buffer, 1024, "---------------------------------------\nTotal memory: %dkb", a6);
             a8->NiBinaryStream_Write(static_cast<const void*>(buffer), BSStringLength(buffer));
             a8->Close();
-            DebugLog("200 largest loaded textures dumped to the file textures.txt.");
+            Interface_PrintLine("200 largest loaded textures dumped to the file textures.txt.");
         }
     }
 }

@@ -14,10 +14,9 @@ bool __cdecl Script_IsEssentialConditionFunction(TESObjectREFR* reference, void*
 bool __cdecl IsPlayerEnteringSpaceConditionFunction(TESObjectREFR* reference, void* arg1, void* arg2, double& result);
 bool Script_GetHitLocationConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue);
 
+#include "../../include/InterfacePrint.h"
+
 namespace s59e490 {
-
-
-void Interface_PrintLine(const char* pcFormat, ...);
 
 struct Quest
 {

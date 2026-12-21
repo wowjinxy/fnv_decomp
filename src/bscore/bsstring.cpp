@@ -1,7 +1,8 @@
 // bscore/bsstring.cpp: free functions (15 functions)
 
 #include "layout_support.h"
-#include "../../include/BSStringT.h"
+#include "../../include/BSStringReads.inl"
+#include "../../include/ConsoleManager.h"
 #include "../../include/TimeoutTimer.h"
 #include <limits.h>
 #include <string.h>
@@ -74,6 +75,13 @@ template <class T> BSStringT<T>::BSStringT(const T* text)
     Set(text, 0);
 }
 
+// PC 004047F0 copies the string, not its buffer owner.
+template <class T> BSStringT<T>::BSStringT(const BSStringT<T>& text)
+{
+    Init();
+    Set(text.String(), 0);
+}
+
 // @fnv 0x004037d0
 // pdb: BSStringT<char>::~BSStringT<char> | EffectItem.obj | debug, call graph, medium
 template <class T> BSStringT<T>::~BSStringT()
@@ -122,6 +130,7 @@ template <class T> BSStringT<T>& BSStringT<T>::operator=(const T* text)
 
 template BSStringT<char>::BSStringT();
 template BSStringT<char>::BSStringT(const char*);
+template BSStringT<char>::BSStringT(const BSStringT<char>&);
 template BSStringT<char>::~BSStringT();
 template bool BSStringT<char>::Set(const char* text, unsigned int minimumCapacity);
 template void BSStringT<char>::Init();
@@ -248,35 +257,19 @@ unsigned int __thiscall FUN_00634830_cls::GetOffset58()
     return *(unsigned short*)((char*)this + 0x58);
 }
 
-#include <stdarg.h>
-struct ScopeLock
-{
-    void* m_p;
-    ScopeLock();
-    ~ScopeLock();
-};
-
-struct Outer
-{
-    void MenuConsole_PrintLine(const char* fmt, va_list args);
-};
-
-// Locks a scope, forwards the format string and variadic arguments to obj->FUN_0071d0a0, then releases the lock.
+// PC 0071D030 constructs a temporary string around the variadic call.
 // @fnv 0x0071d030
 // src: COMMUNITY 0x0071d030
 // pdb: MenuConsole::PrintLine | MenuConsole.obj | debug, object-file run extension, low
 // pdb params: apString, xlist
 // pdb locals: xstring
-void __cdecl _MenuConsole_PrintLine(Outer* apOuter, const char* fmt, ...)
+void __cdecl _MenuConsole_PrintLine(ConsoleManager* console, const char* fmt, ...)
 {
-    ScopeLock lock;
-    int x;
-    {
-        va_list args;
-        va_start(args, fmt);
-        apOuter->MenuConsole_PrintLine(fmt, args);
-        va_end(args);
-    }
+    BSStringT<char> temporary;
+    va_list args;
+    va_start(args, fmt);
+    console->VPrintLine(fmt, args);
+    va_end(args);
 }
 
 // @fnv 0x006b9130

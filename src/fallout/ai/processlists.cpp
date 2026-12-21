@@ -3615,34 +3615,26 @@ void FUN_00974b80_shell::ProcessLists_FinishMagicModelHitEffect(unsigned int apE
 }
 }  // namespace fnv_00974b80
 
-// pdb: class Modifier, size 0x8 (here 0x1), 2 members
-struct Modifier
-{
-    unsigned char GetKey();
-};
+#include "../../../include/InterfacePrint.h"
+#include "../../../include/ConsoleManager.h"
 
-struct ConsoleManager
-{
-    static ConsoleManager* __cdecl Instance(bool create);
-    bool IsConsoleActive();
-    void MenuConsole_PrintLine(char const* text, char const* context);
-};
-
-Modifier* __cdecl _FUN_004b7210();
+InterfaceManager* __cdecl InterfaceManager_GetSingleton();
 unsigned char __cdecl CombatController_GetShowVerboseMessages();
 
 // @fnv 0x00703c00
 // src: COMMUNITY 0x00703c00
 // pdb: Interface::PrintLine | Interface.obj | retail, upstream name already matches, high
-void __cdecl Interface_PrintLine(char const* text, char const* context)
+void __cdecl Interface_PrintLine(const char* text, ...)
 {
-    if (_FUN_004b7210() && _FUN_004b7210()->GetKey())
+    if (InterfaceManager_GetSingleton() && InterfaceManager_GetSingleton()->TESTextureList_GetTextureCount())
     {
-        if (ConsoleManager::Instance(false) && ConsoleManager::Instance(true)->IsConsoleActive() || CombatController_GetShowVerboseMessages())
+        if ((ConsoleManager::Instance(false) && ConsoleManager::Instance(true)->IsConsoleActive()) ||
+            CombatController_GetShowVerboseMessages())
         {
-            char const* contextPointer = (char const*)&context;
-            ConsoleManager::Instance(true)->MenuConsole_PrintLine(text, contextPointer);
-            contextPointer = 0;
+            va_list args;
+            va_start(args, text);
+            ConsoleManager::Instance(true)->VPrintLine(text, args);
+            va_end(args);
         }
     }
 }

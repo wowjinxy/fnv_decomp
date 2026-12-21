@@ -19,7 +19,7 @@ bool __cdecl Script_IsEssentialConditionFunction(TESObjectREFR* reference, void*
 bool __cdecl IsPlayerEnteringSpaceConditionFunction(TESObjectREFR* reference, void* arg1, void* arg2, double& result);
 bool Script_GetHitLocationConditionFunction(TESObjectREFR* apRefObject, void* apParam1, void* apParam2, double& afReturnValue);
 
-void __cdecl DebugLog(char const*, ...);
+#include "../../include/InterfacePrint.h"
 // @fnv 0x0059c010
 // src: XBOX_PDB 0x0059c010
 // pdb: Script::GetInZoneConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -45,6 +45,6 @@ bool __cdecl Script_GetInZoneConditionFunction(TESObjectREFR* apRefObject, void*
             afReturnValue = 1.0;
     }
     if (g_scriptConsoleOutput)
-        DebugLog("GetInZone >> %0.2f", afReturnValue);
+        Interface_PrintLine("GetInZone >> %0.2f", afReturnValue);
     return true;
 }

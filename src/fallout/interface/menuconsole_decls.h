@@ -25,11 +25,9 @@ class TaskQueueInterface
   public:
     static void CopyStringToBuffer(char*, unsigned int, const char*);
 };
-void DebugLog(const char*, ...);
 int _tcsncmp(const char*, const char*, unsigned int);
 int _mbsnbicmp_(const char*, const char*, unsigned int);
 void _mbsnbcpy_(char*, const char*, unsigned int);
-void _MenuConsole_PrintLine(ConsoleManager*, const char*, ...);
 void Interface_UpdateScreenShape(int, int);
 void Interface_ToggleSafeZone(int);
 void Interface_SetFirstChanceTextureRelease();

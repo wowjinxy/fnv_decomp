@@ -1,6 +1,7 @@
 #include "../../include/FnvFloatConstants.h"
 #define FNV64_NIPOINTER_INLINE_READS
 #include "../../include/BoolSettings.h"
+#include "../../include/InterfacePrint.h"
 #include "../../include/ImageSpaceLighting.h"
 #include "../../include/BSShaderLevels.h"
 #include "../../include/BSPreviousCamera.h"
@@ -1732,7 +1733,6 @@ S0042fa20* S0042fa20::ProcessAndReturnValue_0045ce80(int a)
 }
 
 TESObjectREFR* __fastcall TESObjectREFR_GetActionRef(TESObjectREFR*);
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b5950
 // src: XBOX_PDB 0x005b5950
@@ -1750,7 +1750,7 @@ bool __cdecl Script_IsActionRefFunction(const ScriptParameter* apParameters, con
         afReturnValue = 1.0;
 
     if (g_scriptConsoleOutput)
-        DebugLog("IsActionRef >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("IsActionRef >> %0.2f", afReturnValue);
 
     return true;
 }
@@ -1944,7 +1944,6 @@ extern DataHandler* g_dataHandler;
 extern GlobalObject2_0040c150 g_011c3ea4;
 
 bool __fastcall TESObjectREFR_CanBeMoved(TESObjectREFR*);
-void __cdecl DebugLog(const char*, ...);
 void __cdecl _FNV_Warning(const char*, ...);
 void __cdecl TaskQueueInterface_QueueScriptFunctionCall(TaskQueueInterface*, int, TESObjectREFR*, ...);
 void __cdecl Script_SetPosBase(TESObjectREFR*, unsigned char, float);
@@ -1966,7 +1965,7 @@ bool __cdecl Cmd_SetPos_Execute(const ScriptParameter* paramInfo, const char* sc
     {
         if (g_scriptConsoleOutput)
         {
-            DebugLog("%s cannot be moved.", reinterpret_cast<SharedForm*>(thisObj)->GetName());
+            ::Interface_PrintLine("%s cannot be moved.", reinterpret_cast<SharedForm*>(thisObj)->GetName());
         }
         if (!g_dataHandler->FormIDExists(((TESSound*)scriptObj)->Deallocate()))
         {
@@ -2095,7 +2094,6 @@ bool __cdecl Script_ScriptEffectFinish(const ScriptParameter* paramInfo, const c
 namespace fnv_005c7800 {
 
 extern PlayerCharacter* pPlayer;
-void __cdecl DebugLog(const char*, ...);
 // @fnv 0x005c7800
 // src: EXE 0x005c7800
 // pdb: Script::GetIsRace | TESScriptFunctions.obj | retail, object-file run extension, low
@@ -2107,7 +2105,7 @@ bool __cdecl Cmd_GetInCharGen_Execute(const ScriptParameter* a, const char* b, T
     if (pPlayer) {
         result = (double)reinterpret_cast<ScriptPlayerActions*>(pPlayer)->PlayerCharacter_GetInChargen();
         if (g_scriptConsoleOutput)
-            DebugLog("GetChargenValue >> %i", (int)result);
+            ::Interface_PrintLine("GetChargenValue >> %i", (int)result);
     }
     return true;
 }
@@ -2250,7 +2248,6 @@ namespace fnv_005cf490 {
 
 extern PlayerCharacter* pPlayer;
 
-void __cdecl DebugLog(char const*, ...);
 void __cdecl _FNV_Warning(const char*);
 char* __fastcall PlayerCharacter_GetAllOccupiedRegions(PlayerCharacter*);
 TESSound** __fastcall _ref_006815c0(char*);
@@ -2274,7 +2271,7 @@ bool __cdecl Script_IsPlayerInRegion(const ScriptParameter* apParameters, const 
                 if ((*_ref_006815c0(rlist + 4))->Deallocate() == region->Deallocate()) {
                     *afReturnValue = 1.0;
                     if (g_scriptConsoleOutput)
-                        DebugLog("IsPlayerInRegion >> %0.f", *afReturnValue);
+                        ::Interface_PrintLine("IsPlayerInRegion >> %0.f", *afReturnValue);
                     return true;
                 }
                 char* m_pActionSuccessor = _ref_00726070(rlist + 4);
@@ -2283,7 +2280,7 @@ bool __cdecl Script_IsPlayerInRegion(const ScriptParameter* apParameters, const 
         }
     }
     if (g_scriptConsoleOutput)
-        DebugLog("IsPlayerInRegion >> %0.f", *afReturnValue);
+        ::Interface_PrintLine("IsPlayerInRegion >> %0.f", *afReturnValue);
     return true;
 }
 }  // namespace fnv_005cf490
@@ -2789,7 +2786,7 @@ bool __cdecl Script_GetActionRefFunction(const ScriptParameter* apParameters, co
         ScriptH::CopyIdentifierBitsToValue(iid, afReturnValue);
     }
     if (g_scriptConsoleOutput)
-        DebugLog("GetActionRef >> (%08x)", iid);
+        ::Interface_PrintLine("GetActionRef >> (%08x)", iid);
     return true;
 }
 
@@ -2869,7 +2866,6 @@ void* DelStandIn::FUN_00709a60(unsigned int flags)
 void* __cdecl operator new(unsigned int);
 
 namespace fnv_005ce3e0 {
-void __cdecl DebugLog(const char*, ...);
 
 int __fastcall _FNV_GetFormType(TESForm*);
 
@@ -2893,13 +2889,11 @@ bool Script_GetSelfFunction(const ScriptParameter* apParameters, const char* apC
         }
     }
     if (g_scriptConsoleOutput) {
-        DebugLog("GetSelf >> (%08x)", iid);
+        ::Interface_PrintLine("GetSelf >> (%08x)", iid);
     }
     return true;
 }
 }  // namespace fnv_005ce3e0
-
-void __cdecl DebugLog(const char*, ...);
 
 struct TESQuestObjectiveView { BGSQuestObjective* GetObjective(unsigned int); };
 // @fnv 0x005d7e30
@@ -2922,7 +2916,7 @@ bool __cdecl Script_GetObjectiveCompletedFunction(const ScriptParameter* apParam
         {
             *afReturnValue = pObjective->GetCompleted() ? 1.0 : 0.0;
             if (g_scriptConsoleOutput)
-                DebugLog("GetObjectiveCompleted >> %0.2f", *afReturnValue);
+                ::Interface_PrintLine("GetObjectiveCompleted >> %0.2f", *afReturnValue);
         }
     }
     return true;
@@ -2945,7 +2939,6 @@ typedef char _sizecheck_SCRIPT_PARAMETER[sizeof(ScriptParameter) == 12 ? 1 : -1]
 
 typedef char _sizecheck_ScriptLocals[sizeof(ScriptLocals) == 20 ? 1 : -1];
 
-void __cdecl DebugLog(const char*, ...);
 bool __cdecl ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 
 
@@ -2970,7 +2963,7 @@ bool Script_GetObjectiveDisplayedFunction(const ScriptParameter* apParameters, c
         if (pobjective) {
             afReturnValue = pobjective->GetDisplayed() ? 1.0 : 0.0;
             if (g_scriptConsoleOutput) {
-                DebugLog("GetObjectiveDisplayed >> %0.2f", afReturnValue);
+                ::Interface_PrintLine("GetObjectiveDisplayed >> %0.2f", afReturnValue);
             }
         }
     }
@@ -3020,15 +3013,13 @@ void FUN_004f8940_class::Setting_DataType()
     Setting_DataType_00c33090(m_field_08);
 }
 
-void __cdecl DebugLog(const char* fmt, ...);
-
 // @fnv 0x005b5b90
 // src: XBOX_PDB 0x005b5b90
 // pdb: Script::ToggleCombatStatsFunction | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 bool __cdecl Script_ToggleCombatStatsFunction()
 {
-    DebugLog("Command removed. Use TDT and switch to COMBAT INFO page.");
+    ::Interface_PrintLine("Command removed. Use TDT and switch to COMBAT INFO page.");
     return true;
 }
 
@@ -3042,19 +3033,15 @@ bool Cmd_ShowRenderPasses_Execute()
     return true;
 }
 
-void __cdecl DebugLog(const char* format, ...);
-
 // @fnv 0x005b5db0
 // src: XBOX_RETAIL_PDB 0x005b5db0 (was EXE)
 // pdb: Script::FreezeRendererAccumulation | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 bool __cdecl Script_FreezeRendererAccumulation()
 {
-    DebugLog("Deprecated, use TFC 2 instead");
+    ::Interface_PrintLine("Deprecated, use TFC 2 instead");
     return 1;
 }
-
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b5e20
 // src: XBOX_RETAIL_PDB 0x005b5e20 (was EXE)
@@ -3062,7 +3049,7 @@ void __cdecl DebugLog(const char*, ...);
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 bool __cdecl Script_OutputMemContexts(const ScriptParameter*, const char*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, double&, unsigned int&)
 {
-    DebugLog("OutputMemContexts is no longer supported.  Use Sherlock or OutputMemStats for context info.");
+    ::Interface_PrintLine("OutputMemContexts is no longer supported.  Use Sherlock or OutputMemStats for context info.");
     return true;
 }
 
@@ -3142,7 +3129,6 @@ unsigned char __cdecl GetIsConversationsStatsEnabled()
 
 void __cdecl ToggleFullHelp();
 bool __cdecl Interface_GetFullHelp();
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b9170
 // src: XBOX_RETAIL_PDB 0x005b9170 (was EXE)
@@ -3160,7 +3146,7 @@ bool __cdecl Script_ToggleFullHelp()
     {
         s = "hidden.";
     }
-    DebugLog("Toggle Full Help %s", s);
+    ::Interface_PrintLine("Toggle Full Help %s", s);
     return true;
 }
 
@@ -3614,7 +3600,6 @@ struct FUN_005c59e0_Class {
 void FUN_005c59e0_Class::PlayerCharacter_Set1stPersonFOV(float value) { ((float*)this)[0x19D] = value; }
 
 char const* __cdecl PrepareScriptMessage(char const*, bool);
-void __cdecl DebugLog(char const*, ...);
 
 // @fnv 0x005c5a00
 // src: COMMUNITY 0x005c5a00
@@ -3622,7 +3607,7 @@ void __cdecl DebugLog(char const*, ...);
 // pdb params: apErrorString, apObject
 void __cdecl ConsoleShaderError(const char* message)
 {
-    DebugLog(PrepareScriptMessage(message, false));
+    ::Interface_PrintLine(PrepareScriptMessage(message, false));
 }
 
 namespace fnv_005c5a20 {
@@ -4471,7 +4456,6 @@ int __thiscall FUN_00aa47c0_Class::MemoryManager_OutputDebugInfo(int, int)
     return unused;
 }
 
-void __cdecl DebugLog(char const*, ...);
 void __cdecl PlayerCharacter_SetGodMode(bool);
 void __cdecl SetDemiGodMode(bool);
 unsigned char __cdecl GetDemigodeMode(void);
@@ -4492,7 +4476,7 @@ char __cdecl Script_ToggleDemigodModeFunction()
             pszState = "enabled.";
         else
             pszState = "disabled.";
-        DebugLog("Demigod Mode %s", pszState);
+        ::Interface_PrintLine("Demigod Mode %s", pszState);
     }
     return 1;
 }
@@ -4507,7 +4491,6 @@ char __cdecl Cmd_ReleaseWeatherOverride_Execute()
 }
 
 namespace fnv_005b9370 {
-extern "C" void __cdecl DebugLog(const char*, ...);
 extern unsigned char DAT_011cae44;
 
 struct CP_008c48d0 {
@@ -4526,7 +4509,7 @@ bool __cdecl Script_ToggleBordersFunction(const ScriptParameter*, const char*, T
         reinterpret_cast<TES*>(g_TES)->FUN_00456cb0(DAT_011cae44);
     }
     if (g_scriptConsoleOutput) {
-        DebugLog("Borders -> %s", DAT_011cae44 ? "On" : "Off");
+        ::Interface_PrintLine("Borders -> %s", DAT_011cae44 ? "On" : "Off");
     }
     return true;
 }
@@ -4602,8 +4585,6 @@ bool __cdecl Cmd_StreamMusic_Execute(const ScriptParameter* params, const char* 
     return true;
 }
 
-extern void __cdecl DebugLog(const char*, ...);
-
 // @fnv 0x005c3c90
 // src: XBOX_RETAIL_PDB 0x005c3c90 (was EXE)
 // pdb: Script::ShowFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -4616,7 +4597,7 @@ bool Script_ShowFunction(const ScriptParameter* apParameters, const char* apComp
     {
         return false;
     }
-    DebugLog("Value = %0.4f", fValue);
+    ::Interface_PrintLine("Value = %0.4f", fValue);
     return true;
 }
 
@@ -4862,7 +4843,6 @@ bool __cdecl Cmd_SetGamma_Execute(const ScriptParameter* params, const char* nam
 }
 
 namespace fnv_005d4af0 {
-extern "C" void __cdecl DebugLog(const char*, ...);
 bool __cdecl IsPlayerEnteringSpaceConditionFunction(TESObjectREFR*, void*, void*, double&);
 
 // @fnv 0x005d4af0
@@ -4873,7 +4853,7 @@ bool __cdecl Script_IsPlayerMovingIntoNewSpaceFunction(const ScriptParameter*, c
 {
     IsPlayerEnteringSpaceConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        DebugLog("Player is moving to new area >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("Player is moving to new area >> %0.2f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005d4af0
@@ -4897,7 +4877,6 @@ struct FUN_005db4c0_struct {
 };
 
 
-extern "C" void __cdecl DebugLog(const char*, ...);
 extern bool __fastcall FOPipboyManager_GetPipBoyManagerReset(char*);
 extern BSAudio* g_osGlobals;
 
@@ -4909,13 +4888,13 @@ bool __cdecl Script_ToggleDecalRendering()
 {
     if (FOPipboyManager_GetPipBoyManagerReset(reinterpret_cast<char*>(g_osGlobals->Main_QDrawWorldAccum())))
     {
-        DebugLog("Decal Rendering Off");
+        ::Interface_PrintLine("Decal Rendering Off");
         g_osGlobals->Main_QDrawWorldAccum()->BSShaderAccumulator_SetRenderDecals(false);
         return true;
     }
     else
     {
-        DebugLog("Decal Rendering On");
+        ::Interface_PrintLine("Decal Rendering On");
         g_osGlobals->Main_QDrawWorldAccum()->BSShaderAccumulator_SetRenderDecals(true);
         return true;
     }
@@ -4923,7 +4902,6 @@ bool __cdecl Script_ToggleDecalRendering()
 }  // namespace fnv_005d7850
 
 namespace fnv_005d7940 {
-extern "C" void __cdecl DebugLog(const char*, ...);
 
 struct ScriptHelper
 {
@@ -4942,7 +4920,7 @@ bool __cdecl Cmd_IsMoving_Execute(const ScriptParameter* apParameters, const cha
 
     if (g_scriptConsoleOutput)
     {
-        DebugLog("IsMoving >> %0.0f", afReturnValue);
+        ::Interface_PrintLine("IsMoving >> %0.0f", afReturnValue);
     }
 
     return true;
@@ -5094,7 +5072,6 @@ FUN_005e0560::FUN_005e0560()
 namespace fnv_005b5cc0 {
 extern int DAT_011e0e80;
 
-void __cdecl DebugLog(const char*);
 // @fnv 0x005b5cc0
 // src: XBOX_PDB 0x005b5cc0
 // pdb: Script::ShowWhoDetectsPlayer | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -5102,14 +5079,13 @@ void __cdecl DebugLog(const char*);
 bool __cdecl Script_ShowWhoDetectsPlayer()
 {
     ((SkyObject*)&DAT_011e0e80)->Update(1, -1);
-    DebugLog("Detection list printed");
+    ::Interface_PrintLine("Detection list printed");
     return true;
 }
 }  // namespace fnv_005b5cc0
 
 namespace fnv_005b5cf0 {
 extern int DAT_011e0e80;
-extern void __cdecl DebugLog(const char*);
 
 // @fnv 0x005b5cf0
 // src: XBOX_RETAIL_PDB 0x005b5cf0 (was EXE)
@@ -5118,7 +5094,7 @@ extern void __cdecl DebugLog(const char*);
 bool __cdecl Script_PrintAILists()
 {
     ((SkyObject*)&DAT_011e0e80)->Update((Sky*)0, -1);
-    DebugLog("Ai Lists Printed");
+    ::Interface_PrintLine("Ai Lists Printed");
     return true;
 }
 }  // namespace fnv_005b5cf0
@@ -5820,7 +5796,6 @@ unsigned char* FUN_005d5120_StandIn::ComputeValue_005d5120()
 }
 
 bool __cdecl Script_IsPC1stPersonConditionFunction(TESObjectREFR*, void*, void*, double&);
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005d56d0
 // src: XBOX_PDB 0x005d56d0
@@ -5831,7 +5806,7 @@ bool __cdecl Script_IsPC1stPersonFunction(const ScriptParameter* apParameters, c
     Script_IsPC1stPersonConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
     {
-        DebugLog("IsPC1stPerson >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("IsPC1stPerson >> %0.2f", afReturnValue);
     }
     return true;
 }
@@ -6076,7 +6051,6 @@ int Str004b10a0::Date_GetMonth()
 
 
 // Script distance condition (0x0059bfa0); kept free because Script.h does not declare this static helper.
-void __cdecl DebugLog(const char*, ...);
 // @fnv 0x0059bfa0
 // src: XBOX_RETAIL_PDB 0x0059bfa0
 // pdb: Script::GetDistanceConditionFunction | TESConditionFunctions.obj | retail, string-set bridge, high
@@ -6088,7 +6062,7 @@ bool Script_GetDistanceConditionFunction(TESObjectREFR* apRefObject, void* apPar
     if (apRefObject && pTarget2)
         afReturnValue = apRefObject->GetDistanceToReference(static_cast<TESObjectREFR*>(pTarget2), true, false);
     if (g_scriptConsoleOutput)
-        DebugLog("GetDistance >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetDistance >> %0.2f", afReturnValue);
     return true;
 }
 
@@ -6354,7 +6328,6 @@ struct FUN_005cb8e0_Player {
     BSSimpleListTESRaceSize* PlayerCharacter_GetCurrentTargetList();
 };
 extern FUN_005cb8e0_Player* g_thePlayer;
-void DebugLog(const char*, ...);
 struct SoundH { unsigned int Deallocate(); };
 
 
@@ -6367,12 +6340,12 @@ bool Script_ShowQuestTargetsFunction(const ScriptParameter* apParameters, const 
 {
     if (g_thePlayer->PlayerCharacter_GetActiveQuest())
     {
-        DebugLog("Active quest: %s", g_thePlayer->PlayerCharacter_GetActiveQuest()->GetEditorName());
+        ::Interface_PrintLine("Active quest: %s", g_thePlayer->PlayerCharacter_GetActiveQuest()->GetEditorName());
         BSSimpleListTESRaceSize* pActiveTargetList = g_thePlayer->PlayerCharacter_GetCurrentTargetList();
         if (!pActiveTargetList)
-            DebugLog("No current targets");
+            ::Interface_PrintLine("No current targets");
         else
-            DebugLog("%d current targets", pActiveTargetList->GetSize());
+            ::Interface_PrintLine("%d current targets", pActiveTargetList->GetSize());
         int iTargetCount = 1;
         while (pActiveTargetList && *pActiveTargetList->_ref_006815c0())
         {
@@ -6393,13 +6366,13 @@ bool Script_ShowQuestTargetsFunction(const ScriptParameter* apParameters, const 
             TESObjectREFR* ptrackingRef = pItem->TESQuestTarget_QTrackingRef();
             if (ptrackingRef && ((TESForm*)((TESObject*)ptrackingRef)->GetNext())->GetFormType() == 0x1c)
                 cDoorName.PrintfString("%s (%08X)", ((TESForm*)ptrackingRef)->GetName(), ((SoundH*)ptrackingRef)->Deallocate());
-            DebugLog("Target %d:  Reference: %s, load door: %s", iTargetCount, cRefName.String(), cDoorName.String());
+            ::Interface_PrintLine("Target %d:  Reference: %s, load door: %s", iTargetCount, cRefName.String(), cDoorName.String());
             iTargetCount++;
         }
     }
     else
     {
-        DebugLog("No active quest");
+        ::Interface_PrintLine("No active quest");
     }
     return true;
 }
@@ -6536,7 +6509,6 @@ extern int DAT_011e0e80;
 extern TESObjectREFR* _g_thePlayer;
 
 struct FUN_00974a50_shell { void ProcessLists_FinishMagicShaderHitEffect(void*, void*); };
-void _DebugLog(const char*, ...);
 // @fnv 0x005d2130
 // src: XBOX_RETAIL_PDB 0x005d2130 (was EXE)
 // pdb: Script::StopMagicShader | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -6555,10 +6527,10 @@ bool __cdecl Script_StopMagicShader(const ScriptParameter* apParameters, const c
         reference = _g_thePlayer;
     ((FUN_00974a50_shell*)&DAT_011e0e80)->ProcessLists_FinishMagicShaderHitEffect(reference, (void*)shader);
     if (((MobileObject*)reference)->GetFullName())
-        _DebugLog("Shader effect has been removed from %s",
+        ::Interface_PrintLine("Shader effect has been removed from %s",
                   ((MobileObject*)reference)->GetFullName());
     else
-        _DebugLog("Shader effect has been removed from reference");
+        ::Interface_PrintLine("Shader effect has been removed from reference");
     return true;
 }
 
@@ -6760,7 +6732,6 @@ bool Cmd_GetButtonPressed_Execute(const ScriptParameter* p1, const char* p2, TES
 }  // namespace fnv_005b4a80
 
 namespace fnv_005b72f0 {
-void __cdecl _DebugLog(const char*, ...);
 int __cdecl strcat_s(char*, unsigned int, const char*);
 char* __cdecl BSUtilities_GetPersonalPath();
 extern const char* const DAT_011a2ff0;
@@ -6793,13 +6764,12 @@ bool __cdecl Cmd_RefreshINI_Execute(const ScriptParameter* apParameters, const c
         strcat_s(buf, 260, DAT_011a2ff8);
         SettingT<INIPrefSettingCollection>::GetCollection()->j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(buf);
     }
-    _DebugLog("The in-game settings have been refreshed from the Fallout.ini file.");
+    ::Interface_PrintLine("The in-game settings have been refreshed from the Fallout.ini file.");
     return true;
 }
 }  // namespace fnv_005b72f0
 
 namespace fnv_005b9070 {
-extern "C" void _DebugLog(const char* format, ...);
 extern double DAT_0101ece0;
 void __cdecl BGSSceneInfo_CollectSceneDataForLoadedArea(float* a, float* b, int c, int d);
 // @fnv 0x005b9070
@@ -6819,7 +6789,7 @@ bool __cdecl Script_TestCode(const ScriptParameter* apParameters, const char* ap
     float fMnumber = 0.0f;
     BGSSceneInfo_CollectSceneDataForLoadedArea(&fTnumber, &fMnumber, 1, 0);
     fMnumber /= DAT_0101ece0;
-    _DebugLog("M# for loaded area = %.0f MB", (double)fMnumber);
+    ::Interface_PrintLine("M# for loaded area = %.0f MB", (double)fMnumber);
     return true;
 }
 }  // namespace fnv_005b9070
@@ -6842,7 +6812,6 @@ struct S_004ed780 {
     S_004ed780* ProcessAndReturnValue_004ed780(float value);
 };
 long __cdecl FUN_00eca6d3(const char* str);
-void __cdecl _DebugLog(const char* format, ...);
 
 // @fnv 0x005bee90
 // src: EXE 0x005bee90
@@ -6869,31 +6838,31 @@ bool Cmd_SetINISetting_Execute(const ScriptParameter* apParameters, const char* 
         case 0:
             ((S0042fa20*)pIS)->ProcessAndReturnValue_0045ce80(FUN_00eca6d3(settingValue));
             if (g_scriptConsoleOutput)
-                _DebugLog("INISetting %s >> %i", settingName, *((GlobalObject_0045cf30*)pIS)->Bool() ? 1 : 0);
+                ::Interface_PrintLine("INISetting %s >> %i", settingName, *((GlobalObject_0045cf30*)pIS)->Bool() ? 1 : 0);
             break;
         case 3:
             ((S0042fa20*)pIS)->ProcessAndReturnValue_0045ce80(FUN_00eca6d3(settingValue));
             if (g_scriptConsoleOutput)
-                _DebugLog("INISetting %s >> %i", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
+                ::Interface_PrintLine("INISetting %s >> %i", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
             break;
         case 5:
             ((S_004ed780*)pIS)->ProcessAndReturnValue_004ed780((float)atof(settingValue));
             if (g_scriptConsoleOutput)
-                _DebugLog("INISetting %s >> %.2f", settingName, *((Setting*)pIS)->Float());
+                ::Interface_PrintLine("INISetting %s >> %.2f", settingName, *((Setting*)pIS)->Float());
             break;
         case 6:
             pIS->AssignStringValue(settingValue);
             if (g_scriptConsoleOutput)
-                _DebugLog("INISetting %s >> '%s'", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
+                ::Interface_PrintLine("INISetting %s >> '%s'", settingName, *((GlobalObject_0045cfe0*)pIS)->Int());
             break;
         default:
-            _DebugLog("INISetting %s >> UNKNOWN TYPE", settingName);
+            ::Interface_PrintLine("INISetting %s >> UNKNOWN TYPE", settingName);
             break;
         }
     }
     else
     {
-        _DebugLog("INISetting %s >> NOT FOUND", settingName);
+        ::Interface_PrintLine("INISetting %s >> NOT FOUND", settingName);
     }
     return true;
 }
@@ -7016,7 +6985,6 @@ struct FUN_005e0560
 };
 extern ::Actor* _g_thePlayer;
 extern const char* DAT_01199e8c[];
-void __cdecl _DebugLog(const char*);
 void __cdecl TESNPC_FillCharGenPresetList(TESRace*, int, FUN_005e0560*);
 
 // @fnv 0x005c65a0
@@ -7063,7 +7031,7 @@ bool __cdecl Script_SexChange(const ScriptParameter* apParameters, const char* a
         {
             BSStringT<char> str;
             str.PrintfString("\"%s\" (%08x) is now %s", ((MobileObject*)pTarget3)->GetFullName(), ((TESSound*)pTarget3)->Deallocate(), DAT_01199e8c[aBFemale]);
-            _DebugLog(str.String());
+            ::Interface_PrintLine(str.String());
         }
     }
     return true;
@@ -7073,7 +7041,6 @@ bool __cdecl Script_SexChange(const ScriptParameter* apParameters, const char* a
 struct FNStub { void* GetFullName(void); };
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*,
     TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-extern void _DebugLog(const char*, ...);
 
 // @fnv 0x005c7fd0
 // src: XBOX_PDB 0x005c7fd0
@@ -7096,7 +7063,7 @@ bool __cdecl Script_GetFactionReaction(const ScriptParameter* apParameters, cons
     if (faction && target)
         afReturnValue = (double)faction->GetFactionReaction(target);
     if (g_scriptConsoleOutput)
-        _DebugLog("%.20s reaction to %.20s is %.1f",
+        ::Interface_PrintLine("%.20s reaction to %.20s is %.1f",
                   ((FNStub*)((char*)faction + 0x18))->GetFullName(),
                   ((FNStub*)((char*)target + 0x18))->GetFullName(), afReturnValue);
     }
@@ -7107,7 +7074,6 @@ struct TESFormInitFlag {
 };
 
 extern BGSCameraPath* DAT_01183028;
-void __cdecl _DebugLog(const char*, const char*);
 // @fnv 0x005cb580
 // src: XBOX_PDB 0x005cb580
 // pdb: Script::PlayVATSCamerasFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -7126,9 +7092,9 @@ bool __cdecl Script_PlayVATSCamerasFunction(const ScriptParameter* apParameters,
     g_forcedCameraPath = dynamic_cast<BGSCameraPath*>(form4);
     if (g_scriptConsoleOutput) {
         if (g_forcedCameraPath)
-            _DebugLog("PlayVATSCameras '%s' queued for next VATS playback.", cameraPathFormName);
+            ::Interface_PrintLine("PlayVATSCameras '%s' queued for next VATS playback.", cameraPathFormName);
         else
-            _DebugLog("PlayVATSCameras '%s' not found.", cameraPathFormName);
+            ::Interface_PrintLine("PlayVATSCameras '%s' not found.", cameraPathFormName);
     }
     return true;
 }
@@ -7223,7 +7189,6 @@ struct TaskQueue5ccf50 { static TaskQueue5ccf50* __cdecl GetInstance(); };
 
 void __cdecl TaskQueueInterface_QueueScriptFunctionCall(TaskQueue5ccf50*, int, Actor*, ...);
 bool __fastcall TESObjectREFR_CanBeMoved(TESObjectREFR*);
-void DebugLog(const char*, ...);
 void _FNV_Warning(const char*, ...);
 struct ScriptMoveHelper { static void __cdecl MoveReferenceToPosition(TESObjectREFR*, TESObjectREFR*, float, float, float); };
 
@@ -7242,7 +7207,7 @@ bool Script_MoveToFunction(const ScriptParameter* apParameters, const char* apCo
         return false;
     if (thisObj && !::TESObjectREFR_CanBeMoved(thisObj)) {
         if (g_scriptConsoleOutput)
-            DebugLog("%s cannot be moved.", ((RefVT*)thisObj)->GetEditorName());
+            ::Interface_PrintLine("%s cannot be moved.", ((RefVT*)thisObj)->GetEditorName());
         if (!((DataHandler5ccf50*)g_dataHandler)->FormIDExists(((FormIDView5ccf50*)apScript)->Deallocate()))
             _FNV_Warning("SCRIPTS: Script '%s' (%08X) is attempting to move reference '%s' (%08X), but it cannot be moved",
                 ((RefVT*)apScript)->GetEditorName(), ((FormIDView5ccf50*)apScript)->Deallocate(),
@@ -7866,7 +7831,6 @@ public:
     TESQuestList* GetTESQuestList();
 };
 extern DH* g_dataHandler;
-extern void _DebugLog(const char*, double);
 // @fnv 0x005d41f0
 // src: XBOX_PDB 0x005d41f0
 // pdb: Script::StartAllQuests | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -7885,12 +7849,11 @@ bool Script_StartAllQuests(const ScriptParameter* apParameters, const char* apCo
         pList = pList->GetNext();
     }
     if (g_scriptConsoleOutput)
-        _DebugLog("All Quests Enabled.", afReturnValue);
+        ::Interface_PrintLine("All Quests Enabled.", afReturnValue);
     return true;
 }
 }  // namespace fnv_005d41f0
 
-void __cdecl _DebugLog(const char*, ...);
 extern const char g_011d28a4_arg1[];
 extern unsigned int DAT_011ad82c;
 
@@ -7906,7 +7869,7 @@ bool __cdecl Script_ToggleCastShadows(const ScriptParameter* apParameters, const
         return false;
     if (iWhichType < 0 || iWhichType > 6) {
         if (g_scriptConsoleOutput)
-            _DebugLog("Shadow object type must be [0,6]");
+            ::Interface_PrintLine("Shadow object type must be [0,6]");
         return true;
     }
     if ((1 << iWhichType) & DAT_011ad82c)
@@ -7916,7 +7879,7 @@ bool __cdecl Script_ToggleCastShadows(const ScriptParameter* apParameters, const
     if (g_scriptConsoleOutput) {
         char* ptypetotext[7] = { "Undetermined", "Architecture", "Furniture", "Actors", "Items", (char*)g_011d28a4_arg1, "Other" };
         char* ptypetext = ptypetotext[iWhichType];
-        _DebugLog("Shadows %s: %s", ptypetext, ((1 << iWhichType) & DAT_011ad82c) ? "On" : "Off");
+        ::Interface_PrintLine("Shadows %s: %s", ptypetext, ((1 << iWhichType) & DAT_011ad82c) ? "On" : "Off");
     }
     return true;
 }
@@ -7957,7 +7920,6 @@ bool Cmd_DamageObject_Execute(const ScriptParameter* parameters, const char* scr
 namespace fnv_005d9170 {
 struct ConsoleManager { static ConsoleManager* __cdecl Instance(bool); };
 struct Holder { void MenuConsole_SetFileOutputName(const char*); };
-extern "C" void _DebugLog(const char*, ...);
 // @fnv 0x005d9170
 // src: XBOX_RETAIL_PDB 0x005d9170 (was EXE)
 // pdb: Script::SetConsoleOutputFileFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -7974,12 +7936,12 @@ bool __cdecl Script_SetConsoleOutputFileFunction(const ScriptParameter* apParame
     bool disabled = false;
     if (filename[0] == 0 || filename[0] == '0') {
         if (g_scriptConsoleOutput)
-            _DebugLog("SetConsoleOutputFilename >> OUTPUT_DISABLED");
+            ::Interface_PrintLine("SetConsoleOutputFilename >> OUTPUT_DISABLED");
         ((Holder*)ConsoleManager::Instance(true))->MenuConsole_SetFileOutputName(0);
     } else {
         ((Holder*)ConsoleManager::Instance(true))->MenuConsole_SetFileOutputName(filename);
         if (g_scriptConsoleOutput)
-            _DebugLog("SetConsoleOutputFilename >> '%s'", filename);
+            ::Interface_PrintLine("SetConsoleOutputFilename >> '%s'", filename);
     }
     return true;
 }
@@ -7991,7 +7953,6 @@ struct PC7d {
     TESClass* GetClass();
 };
 extern PC7d* _g_thePlayer;
-extern void __cdecl _DebugLog(const char*, ...);
 extern bool __cdecl ActorValueIsSkill(ActorValue::Index);
 // @fnv 0x005d9670
 // src: EXE 0x005d9670
@@ -8011,7 +7972,7 @@ bool Cmd_IsPlayerTagSkill_Execute(const ScriptParameter* parameters, const char*
     if (ActorValueIsSkill(skill) && _g_thePlayer->GetClass()->IsTagSkill(skill))
         result = 1.0;
     if (g_scriptConsoleOutput)
-        _DebugLog("IsPlayerTagSkill >> %.0f", result);
+        ::Interface_PrintLine("IsPlayerTagSkill >> %.0f", result);
     return true;
 }
 }  // namespace fnv_005d9670
@@ -8261,7 +8222,6 @@ struct BSSimpleListTESRaceSize { unsigned int GetSize(); };
 struct ContentMountRecord;
 extern "C" {
     int _sprintf_s(char*, unsigned int, const char*, ...);
-    void _DebugLog(const char*);
 }
 // @fnv 0x005df930
 // src: XBOX_RETAIL_PDB 0x005df930 (was EXE)
@@ -8289,7 +8249,7 @@ bool __cdecl Script_GetDLCCountFunction(const ScriptParameter* apParameters, con
     }
     char tmp[64];
     _sprintf_s(tmp, 64, "There are %u DLC packages available", (unsigned int)afReturnValue);
-    _DebugLog(tmp);
+    ::Interface_PrintLine(tmp);
     return true;
 }
 }  // namespace fnv_005df930
@@ -8459,7 +8419,6 @@ bool Cmd_PrintNPCDialog_Execute() {
 
 extern unsigned char DAT_011f9181;
 extern const char* const g_011c3248_arg1;
-void __cdecl DebugLog(const char* fmt, ...);
 
 // @fnv 0x005b5dd0
 // src: XBOX_PDB 0x005b5dd0
@@ -8468,13 +8427,12 @@ void __cdecl DebugLog(const char* fmt, ...);
 bool __cdecl Script_ToggleOcclusion()
 {
     DAT_011f9181 = !DAT_011f9181;
-    DebugLog("Occlusion Query : %s", DAT_011f9181 ? (const char*)&g_011c3248_arg1 : "off");
+    ::Interface_PrintLine("Occlusion Query : %s", DAT_011f9181 ? (const char*)&g_011c3248_arg1 : "off");
     return true;
 }
 
 void __cdecl CombatController_SetShowVerboseMessages(unsigned char);
 unsigned char __cdecl CombatController_GetShowVerboseMessages(void);
-void __cdecl _DebugLog(const char*, const char*);
 
 // @fnv 0x005b6f10
 // src: XBOX_RETAIL_PDB 0x005b6f10 (was EXE)
@@ -8483,13 +8441,11 @@ void __cdecl _DebugLog(const char*, const char*);
 bool __cdecl Script_ToggleVerboseFunction()
 {
     CombatController_SetShowVerboseMessages(!CombatController_GetShowVerboseMessages());
-    _DebugLog("Verbose messages %s", CombatController_GetShowVerboseMessages() ? "shown." : "hidden.");
+    ::Interface_PrintLine("Verbose messages %s", CombatController_GetShowVerboseMessages() ? "shown." : "hidden.");
     return true;
 }
 
 namespace fnv_005b6f80 {
-void _DebugLog(const char*);
-void _DebugLog(const char*, const char*);
 void PlayerCharacter_SetGodMode(bool);
 bool PlayerCharacter_IsGodMode();
 void SetDemiGodMode(bool);
@@ -8504,16 +8460,15 @@ bool Script_ToggleGodModeFunction()
     if (!PlayerCharacter_IsGodMode() && GetDemigodeMode())
     {
         SetDemiGodMode(false);
-        _DebugLog("Demigod Mode disabled");
+        ::Interface_PrintLine("Demigod Mode disabled");
     }
-    _DebugLog("God Mode %s", PlayerCharacter_IsGodMode() ? "enabled." : "disabled.");
+    ::Interface_PrintLine("God Mode %s", PlayerCharacter_IsGodMode() ? "enabled." : "disabled.");
     return true;
 }
 }  // namespace fnv_005b6f80
 
 struct FUN_005ac740 { static bool IsConsolePlatform(); };
 void __cdecl Script_SetProcessScripts(bool);
-void _DebugLog(const char*, const char*);
 
 // @fnv 0x005b7070
 // src: XBOX_RETAIL_PDB 0x005b7070 (was EXE)
@@ -8522,7 +8477,7 @@ void _DebugLog(const char*, const char*);
 bool Script_ToggleScriptsFunction()
 {
     Script_SetProcessScripts(!FUN_005ac740::IsConsolePlatform());
-    _DebugLog("Script processing %s", FUN_005ac740::IsConsolePlatform() ? "enabled." : "disabled.");
+    ::Interface_PrintLine("Script processing %s", FUN_005ac740::IsConsolePlatform() ? "enabled." : "disabled.");
     return true;
 }
 
@@ -8530,7 +8485,6 @@ struct TESStandIn {
     bool TES_CellTestRunning();
     void TES_TestAllCells(unsigned int);
 };
-void _DebugLog(const char*, const char*);
 
 // @fnv 0x005b71b0
 // src: XBOX_PDB 0x005b71b0
@@ -8545,7 +8499,7 @@ bool Script_TestAllCellsFunction(const ScriptParameter* apParameters, const char
     if (i == 0)
         i = -1;
     ((TESStandIn*)g_TES)->TES_TestAllCells(i);
-    _DebugLog("TestAllCells %s", ((TESStandIn*)g_TES)->TES_CellTestRunning() ? "running" : "stopped");
+    ::Interface_PrintLine("TestAllCells %s", ((TESStandIn*)g_TES)->TES_CellTestRunning() ? "running" : "stopped");
     return true;
 }
 
@@ -8553,7 +8507,6 @@ namespace fnv_005b7250 {
 
 
 extern BSOcclusionPlane* _g_thePlayer;
-void _DebugLog(const char*);
 void TESObjectCELL_RenderTestCell(int, int, int);
 
 // @fnv 0x005b7250
@@ -8565,17 +8518,16 @@ bool Cmd_RenderTestCell_Execute()
     if (_g_thePlayer->GetCullResult())
     {
         TESObjectCELL_RenderTestCell(_g_thePlayer->GetCullResult(), 0, 1);
-        _DebugLog("RenderTestCell complete. Check warnings file for more info.");
+        ::Interface_PrintLine("RenderTestCell complete. Check warnings file for more info.");
     }
     else
     {
-        _DebugLog("RenderTestCell failed: no cell");
+        ::Interface_PrintLine("RenderTestCell failed: no cell");
     }
     return true;
 }
 }  // namespace fnv_005b7250
 
-struct DebugLogStub { static void _DebugLog(const char*, const char*); };
 unsigned char __cdecl BSFaceGenManager_GetUseEmotions(void);
 void __cdecl SetNPCEmotionsEnabled(unsigned char);
 // @fnv 0x005b7420
@@ -8585,7 +8537,7 @@ void __cdecl SetNPCEmotionsEnabled(unsigned char);
 bool Script_ToggleEmotionsFunction()
 {
     SetNPCEmotionsEnabled(!BSFaceGenManager_GetUseEmotions());
-    DebugLogStub::_DebugLog("NPC Facial Emotions %s", BSFaceGenManager_GetUseEmotions() ? "Enabled." : "Disabled.");
+    ::Interface_PrintLine("NPC Facial Emotions %s", BSFaceGenManager_GetUseEmotions() ? "Enabled." : "Disabled.");
     return true;
 }
 
@@ -8648,7 +8600,6 @@ bool Cmd_RemoveImageSpaceModifier_Execute(const ScriptParameter* a, const char* 
 
 void __cdecl SetbIsConversationStats(unsigned char);
 unsigned char __cdecl GetIsConversationsStatsEnabled(void);
-void __cdecl _DebugLog(const char*, const char*);
 
 // @fnv 0x005b9100
 // src: XBOX_RETAIL_PDB 0x005b9100 (was EXE)
@@ -8657,13 +8608,12 @@ void __cdecl _DebugLog(const char*, const char*);
 bool __cdecl Script_ToggleConversationStatsFunction()
 {
     SetbIsConversationStats(!GetIsConversationsStatsEnabled());
-    _DebugLog("Conversation stats %s", GetIsConversationsStatsEnabled() ? "shown." : "hidden.");
+    ::Interface_PrintLine("Conversation stats %s", GetIsConversationsStatsEnabled() ? "shown." : "hidden.");
     return true;
 }
 
 void __cdecl SetIsMagicStatsEnabled(unsigned char);
 bool __cdecl GetLimbConditionEffectInitialized();
-void __cdecl _DebugLog(const char*, ...);
 // @fnv 0x005b91b0
 // src: XBOX_RETAIL_PDB 0x005b91b0 (was EXE)
 // pdb: Script::ToggleMagicStatsFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -8671,13 +8621,12 @@ void __cdecl _DebugLog(const char*, ...);
 bool Script_ToggleMagicStatsFunction()
 {
     SetIsMagicStatsEnabled(!GetLimbConditionEffectInitialized());
-    _DebugLog("Magic stats %s", GetLimbConditionEffectInitialized() ? "shown." : "hidden.");
+    ::Interface_PrintLine("Magic stats %s", GetLimbConditionEffectInitialized() ? "shown." : "hidden.");
     return true;
 }
 
 namespace fnv_005b9400 {
 void Projectile_ToggleDebug();
-void _DebugLog(const char*);
 // @fnv 0x005b9400
 // src: XBOX_PDB 0x005b9400
 // pdb: Script::ToggleProjectileDebugFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -8687,11 +8636,11 @@ bool Script_ToggleProjectileDebugFunction()
     Projectile_ToggleDebug();
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Debug lines/shapes now show for projectiles.");
-        _DebugLog("    -Yellow line for targeting.");
-        _DebugLog("    -Red diamond for spawn point.");
-        _DebugLog("    -Blue diamond for non-supersonic/non-hit-scan projectile sound start.");
-        _DebugLog("    -Teal diamond for near miss sound from supersonic.");
+        ::Interface_PrintLine("Debug lines/shapes now show for projectiles.");
+        ::Interface_PrintLine("    -Yellow line for targeting.");
+        ::Interface_PrintLine("    -Red diamond for spawn point.");
+        ::Interface_PrintLine("    -Blue diamond for non-supersonic/non-hit-scan projectile sound start.");
+        ::Interface_PrintLine("    -Teal diamond for near miss sound from supersonic.");
     }
     return true;
 }
@@ -8700,7 +8649,6 @@ bool Script_ToggleProjectileDebugFunction()
 namespace fnv_005b97f0 {
 unsigned int __cdecl Main_GetWorldSceneGraph();
 struct FUN_005b9870_This { void ShadowSceneNode_ToggleWireframe(); };
-extern "C" void __cdecl _DebugLog(const char*, ...);
 extern unsigned char DAT_011cae46;
 
 // @fnv 0x005b97f0
@@ -8715,7 +8663,7 @@ bool Script_ToggleWireframeFunction()
     FUN_005b9870_This* pScene = (FUN_005b9870_This*)NiAdditionalGeometryData::GetShadowSceneNodeForIndex(0);
     pScene->ShadowSceneNode_ToggleWireframe();
     if (g_scriptConsoleOutput) {
-        _DebugLog("Wireframe -> %s", DAT_011cae46 ? "On" : "Off");
+        ::Interface_PrintLine("Wireframe -> %s", DAT_011cae46 ? "On" : "Off");
     }
     return true;
 }
@@ -8752,7 +8700,6 @@ void FUN_005ba310_t::bhkRagdollController_SetGrabIKEnable(bool b)
 
 void bhkRagdollController_SetRagdollAnim(bool);
 bool bhkRagdollController_QRagdollAnim();
-void _DebugLog(const char*, ...);
 
 // @fnv 0x005ba560
 // src: XBOX_PDB 0x005ba560
@@ -8763,7 +8710,7 @@ bool Script_ToggleRagdollAnim()
     bhkRagdollController_SetRagdollAnim(1 ^ bhkRagdollController_QRagdollAnim());
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Ragdoll Animation %s", bhkRagdollController_QRagdollAnim() ? "On" : "Off");
+        ::Interface_PrintLine("Ragdoll Animation %s", bhkRagdollController_QRagdollAnim() ? "On" : "Off");
     }
     return true;
 }
@@ -8771,7 +8718,6 @@ bool Script_ToggleRagdollAnim()
 namespace fnv_005ba6d0 {
 unsigned char __cdecl BSShaderManager_GetLiteBrite();
 void __cdecl BSShaderManager_SetLiteBrite(unsigned char);
-extern "C" void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005ba6d0
 // src: XBOX_PDB 0x005ba6d0
@@ -8784,7 +8730,7 @@ bool __cdecl Script_ToggleLiteBriteFunction()
     BSShaderManager_SetLiteBrite(!pProcessData);
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Lite Brite -> %s", BSShaderManager_GetLiteBrite() ? "On" : "Off");
+        ::Interface_PrintLine("Lite Brite -> %s", BSShaderManager_GetLiteBrite() ? "On" : "Off");
     }
     return true;
 }
@@ -8803,7 +8749,6 @@ bool Cmd_SetUFOCamSpeedMult_Execute(const ScriptParameter* parameters, const cha
 }
 
 extern bool DAT_011f1221;
-void __cdecl DebugLog(const char*, const char*);
 
 // @fnv 0x005bbda0
 // src: XBOX_RETAIL_PDB 0x005bbda0 (was EXE)
@@ -8813,12 +8758,11 @@ bool Script_ToggleAiDetection()
 {
     DAT_011f1221 = !DAT_011f1221;
     if (g_scriptConsoleOutput)
-        DebugLog("AI Detection is  %s", DAT_011f1221 ? "On" : "Off");
+        ::Interface_PrintLine("AI Detection is  %s", DAT_011f1221 ? "On" : "Off");
     return true;
 }
 
 namespace fnv_005bc0d0 {
-extern "C" void __cdecl _DebugLog(const char*, ...);
 unsigned char __cdecl CombatController_ToggleCombatAI(void);
 // @fnv 0x005bc0d0
 // src: XBOX_PDB 0x005bc0d0
@@ -8829,7 +8773,7 @@ unsigned char Script_ToggleCombatAI()
 {
     unsigned char bresult = CombatController_ToggleCombatAI();
     if (g_scriptConsoleOutput)
-        _DebugLog("All Combat AI processing is %s", bresult ? "On" : "Off");
+        ::Interface_PrintLine("All Combat AI processing is %s", bresult ? "On" : "Off");
     return 1;
 }
 }  // namespace fnv_005bc0d0
@@ -8858,7 +8802,6 @@ bool Cmd_SetNoAvoidance_Execute(const ScriptParameter* parameters, const char* s
 }
 
 namespace fnv_005bc430 {
-extern "C" void __cdecl DebugLog(const char*, ...);
 extern bool DAT_011f1229;
 // @fnv 0x005bc430
 // src: XBOX_PDB 0x005bc430
@@ -8868,13 +8811,12 @@ bool __cdecl Script_ToggleLowProcess()
 {
     DAT_011f1229 = !DAT_011f1229;
     if (g_scriptConsoleOutput)
-        DebugLog("AI Processing for actors in Low is  %s", DAT_011f1229 ? "On" : "Off");
+        ::Interface_PrintLine("AI Processing for actors in Low is  %s", DAT_011f1229 ? "On" : "Off");
     return true;
 }
 }  // namespace fnv_005bc430
 
 namespace fnv_005bc4a0 {
-extern "C" void _DebugLog(const char*, ...);
 extern bool DAT_011f122b;
 
 // @fnv 0x005bc4a0
@@ -8885,7 +8827,7 @@ bool Script_ToggleMiddleLowProcess()
 {
     DAT_011f122b = !DAT_011f122b;
     if (g_scriptConsoleOutput)
-        _DebugLog("AI Processing for actors in Middle Low is  %s", DAT_011f122b ? "On" : "Off");
+        ::Interface_PrintLine("AI Processing for actors in Middle Low is  %s", DAT_011f122b ? "On" : "Off");
     return true;
 }
 }  // namespace fnv_005bc4a0
@@ -9305,7 +9247,6 @@ bool Cmd_SetPCFactionAttack_Execute(const ScriptParameter* parameters, const cha
 
 namespace fnv_005ce5c0 {
 
-void __cdecl _DebugLog(const char*, ...);
 void __cdecl CopyIdentifierBitsToValue(unsigned int const&, double&);
 
 // @fnv 0x005ce5c0
@@ -9322,7 +9263,7 @@ bool __cdecl Script_GetContainerFunction(const ScriptParameter* apParameters, co
         CopyIdentifierBitsToValue(iid, afReturnValue);
     }
     if (g_scriptConsoleOutput) {
-        _DebugLog("GetContainer >>(%08x)", iid);
+        ::Interface_PrintLine("GetContainer >>(%08x)", iid);
     }
     return true;
 }
@@ -9339,8 +9280,6 @@ struct FUN_005ce6b0_Script
 {
     static void CopyIdentifierBitsToValue(const unsigned int&, double&);
 };
-
-void _DebugLog(const char* apFormat, ...);
 
 // @fnv 0x005ce6b0
 // src: XBOX_PDB 0x005ce6b0
@@ -9360,7 +9299,7 @@ bool Script_GetLinkedRefFunction(const ScriptParameter* apParameters, const char
         }
     }
     if (g_scriptConsoleOutput)
-        _DebugLog("GetLinkedRef >> (%08x)", iid);
+        ::Interface_PrintLine("GetLinkedRef >> (%08x)", iid);
     return 1;
 }
 }  // namespace fnv_005ce6b0
@@ -9401,7 +9340,6 @@ bool __cdecl Script_ResetCellFunction(const ScriptParameter* a, const char* b, T
     return true;
 }
 
-void _DebugLog(const char* apFormat, ...);
 bool Script_GetNoRumorsConditionFunction(TESObjectREFR*, void*, void*, double&);
 
 // @fnv 0x005d2650
@@ -9413,12 +9351,11 @@ bool Script_GetNoRumorsFunction(const ScriptParameter* apParameters, const char*
 {
     bool bretval = Script_GetNoRumorsConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("GetNoRumors >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetNoRumors >> %0.2f", afReturnValue);
     return bretval;
 }
 
 bool __cdecl Cmd_WhichServiceMenu_Eval(TESObjectREFR* apRefObject, void* apContainer, void* apScript, double& afReturnValue);
-void __cdecl _DebugLog(const char* apFormat, ...);
 // @fnv 0x005d27a0
 // src: XBOX_RETAIL_PDB 0x005d27a0 (was EXE)
 // pdb: Script::GetWhichServiceFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9428,12 +9365,11 @@ bool __cdecl Script_GetWhichServiceFunction(const ScriptParameter* apParameters,
 {
     bool bretval = Cmd_WhichServiceMenu_Eval(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("GetWhichSerivce >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetWhichSerivce >> %0.2f", afReturnValue);
     return bretval;
 }
 
 bool __cdecl Script_IsInDangerousWaterConditionFunction(TESObjectREFR*, void*, void*, double&);
-void __cdecl _DebugLog(const char*, ...);
 // @fnv 0x005d2970
 // src: XBOX_PDB 0x005d2970
 // pdb: Script::IsInDangerousWaterFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9443,7 +9379,7 @@ bool __cdecl Script_IsInDangerousWaterFunction(const ScriptParameter*, const cha
 {
     bool bretval = Script_IsInDangerousWaterConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("Actor is in lava >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("Actor is in lava >> %0.2f", afReturnValue);
     return bretval;
 }
 
@@ -9472,7 +9408,6 @@ bool Cmd_AddAchievement_Execute(const ScriptParameter* apParameters, const char*
     return true;
 }
 
-void __cdecl _DebugLog(const char*, const char*);
 bool __cdecl Interface_GetFogOfWarEnabled();
 void __cdecl Interface_SetFogOfWarEnabled(bool);
 
@@ -9485,7 +9420,7 @@ bool Script_ToggleFogOfWar()
     Interface_SetFogOfWarEnabled(!Interface_GetFogOfWarEnabled());
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Fog of war - %s.", !Interface_GetFogOfWarEnabled() ? "DISABLED" : "ENABLED");
+        ::Interface_PrintLine("Fog of war - %s.", !Interface_GetFogOfWarEnabled() ? "DISABLED" : "ENABLED");
     }
     return true;
 }
@@ -9517,7 +9452,6 @@ bool Cmd_SetSceneIsComplex_Execute(const ScriptParameter* parameters, const char
     return true;
 }
 
-void __cdecl _DebugLog(const char* format, ...);
 bool __cdecl Script_IsActorConditionFunction(TESObjectREFR*, void*, void*, double&);
 
 // @fnv 0x005d4aa0
@@ -9528,7 +9462,7 @@ bool __cdecl Script_IsActorFunction(const ScriptParameter*, const char*, TESObje
 {
     Script_IsActorConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("IsActor >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("IsActor >> %0.2f", afReturnValue);
     return true;
 }
 
@@ -9536,7 +9470,6 @@ namespace fnv_005d52a0 {
 struct FNStub { char* GetFullName(); };
 struct PlayerStub { void PlayerCharacter_RemoveNote(void*); };
 extern PlayerStub* _g_thePlayer;
-extern bool __cdecl _DebugLog(const char*, ...);
 // @fnv 0x005d52a0
 // src: XBOX_RETAIL_PDB 0x005d52a0 (was EXE)
 // pdb: Script::RemoveNoteFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9550,14 +9483,11 @@ bool __cdecl Script_RemoveNoteFunction(const ScriptParameter* apParameters, cons
     if (pNote)
         _g_thePlayer->PlayerCharacter_RemoveNote(pNote);
     if (g_scriptConsoleOutput)
-        _DebugLog("Removed Note %s from Player ", ((FNStub*)((char*)pNote + 0x48))->GetFullName());
+        ::Interface_PrintLine("Removed Note %s from Player ", ((FNStub*)((char*)pNote + 0x48))->GetFullName());
     return true;
 }
 }  // namespace fnv_005d52a0
 
-struct DebugLogStandIn {
-    static void _DebugLog(const char*, ...);
-};
 struct GetLastHitLocationStandIn {
     static bool Script_GetHitLocationConditionFunction(TESObjectREFR*, void*, void*, double&);
 };
@@ -9569,7 +9499,7 @@ bool __cdecl Script_GetHitLocationFunction(const ScriptParameter*, const char*, 
 {
     GetLastHitLocationStandIn::Script_GetHitLocationConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        DebugLogStandIn::_DebugLog("GetHitLocation >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetHitLocation >> %0.2f", afReturnValue);
     return true;
 }
 
@@ -9615,8 +9545,6 @@ struct FUN_005a4160
     static bool Script_GetIsTurningConditionFunction(TESObjectREFR*, void*, void*, double&);
 };
 
-void __cdecl _DebugLog(const char*, ...);
-
 // @fnv 0x005d7990
 // src: XBOX_RETAIL_PDB 0x005d7990 (was EXE)
 // pdb: Script::GetIsTurningFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -9625,12 +9553,11 @@ bool __cdecl Script_GetIsTurningFunction(const ScriptParameter* apParameters, co
 {
     FUN_005a4160::Script_GetIsTurningConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("IsTurning >> %0.0f", afReturnValue);
+        ::Interface_PrintLine("IsTurning >> %0.0f", afReturnValue);
     return true;
 }
 
 namespace fnv_005d79e0 {
-extern "C" void __cdecl _DebugLog(const char* format, ...);
 bool __cdecl Script_GetAnimActionConditionFunction(TESObjectREFR*, void*, void*, double&);
 
 // @fnv 0x005d79e0
@@ -9644,7 +9571,7 @@ bool Script_GetAnimActionFunction(const ScriptParameter* apParameters, const cha
 {
     Script_GetAnimActionConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("GetAnimAction >> %0.0f", afReturnValue);
+        ::Interface_PrintLine("GetAnimAction >> %0.0f", afReturnValue);
     return true;
 }
 }  // namespace fnv_005d79e0
@@ -9721,7 +9648,6 @@ namespace fnv_005d9730 {
 struct FUN_0089f4e0_shell { TESObjectREFR* PlayerCharacter_GetGrabObject(); };
 
 extern TESObjectREFR* g_thePlayer;
-extern void _DebugLog(const char*, ...);
 void CopyIdentifierBitsToValue(const unsigned int&, double&);
 // @fnv 0x005d9730
 // src: XBOX_PDB 0x005d9730
@@ -9739,7 +9665,7 @@ bool Script_GetPlayerGrabbedRefFunction(const ScriptParameter* apParameters, con
         CopyIdentifierBitsToValue(iid, afReturnValue);
     }
     if (g_scriptConsoleOutput)
-        _DebugLog("GetPlayerGrabbedRef >> (%08x)", iid);
+        ::Interface_PrintLine("GetPlayerGrabbedRef >> (%08x)", iid);
     return true;
 }
 }  // namespace fnv_005d9730
@@ -9849,7 +9775,6 @@ bool Script_ForceTerminalBackFunction()
 
 extern bool DAT_011ad80f;
 namespace fnv_005dc530 {
-extern "C" void __cdecl _DebugLog(const char*, ...);
 extern const char* const g_011d258c_arg1;
 extern const char* const g_011d4dec_arg1;
 using ::DAT_011ad80f;
@@ -9866,7 +9791,7 @@ bool Script_ToggleDepthBiasFunction()
         state = (const char*)&g_011d4dec_arg1;
     else
         state = (const char*)&g_011d258c_arg1;
-    _DebugLog("Depth Bias is now %s!", state);
+    ::Interface_PrintLine("Depth Bias is now %s!", state);
     return true;
 }
 }  // namespace fnv_005dc530
@@ -9972,7 +9897,6 @@ bool Cmd_SetLastExtDoorActivated_Execute(const ScriptParameter* parameters, cons
 }  // namespace fnv_005de2d0
 
 void __cdecl BSTaskThread_SetPauseSleepValue(int);
-void _DebugLog(const char*, ...);
 
 // @fnv 0x005de3a0
 // src: XBOX_RETAIL_PDB 0x005de3a0 (was EXE)
@@ -9985,12 +9909,11 @@ bool __cdecl Script_SetTaskThreadSleepFunction(const ScriptParameter* apParamete
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &ival))
         return false;
     BSTaskThread_SetPauseSleepValue(ival);
-    _DebugLog("BSTaskThread::sPauseSleepValue set to %d ms", ival);
+    ::Interface_PrintLine("BSTaskThread::sPauseSleepValue set to %d ms", ival);
     return true;
 }
 
 namespace fnv_005de420 {
-extern "C" void _DebugLog(const char*, ...);
 void BSTaskThread_SetUpdateSleepValue(int);
 
 // @fnv 0x005de420
@@ -10008,7 +9931,7 @@ bool Script_SetTaskThreadUpdateSleepFunction(const ScriptParameter* apParameters
                      apScript, apScriptLocals, &ival))
         return false;
     BSTaskThread_SetUpdateSleepValue(ival);
-    _DebugLog("BSTaskThread::sUpdateSleepValue set to %d ms", ival);
+    ::Interface_PrintLine("BSTaskThread::sUpdateSleepValue set to %d ms", ival);
     return true;
 }
 }  // namespace fnv_005de420
@@ -10038,13 +9961,12 @@ bool Cmd_AddFormToFormList_Execute(const ScriptParameter* parameters, const char
 }
 
 extern "C" __declspec(dllimport) int __stdcall GetProcessAffinityMask(int, unsigned long*);
-void DebugLog(const char* fmt, ...);
 // @fnv 0x005dfde0
 // src: EXE 0x005dfde0
 bool __cdecl Cmd_IsNoHumanGoreExe_Execute(const ScriptParameter*, const char*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, double& result, unsigned int&)
 {
     result = 0.0;
-    if (g_scriptConsoleOutput) DebugLog("IsNoHumanGoreExe >> %0.f", result);
+    if (g_scriptConsoleOutput) ::Interface_PrintLine("IsNoHumanGoreExe >> %0.f", result);
     return true;
 }
 
@@ -10098,7 +10020,6 @@ struct CP_008c48d0 {
     int GetPrevPath();
 };
 extern bool DAT_011cae45;
-void _DebugLog(const char*, const char*);
 // @fnv 0x005b9540
 // src: XBOX_RETAIL_PDB 0x005b9540 (was EXE)
 // pdb: Script::ToggleSkyFunction | TESScriptFunctions.obj | retail, unique string literal, high
@@ -10118,7 +10039,7 @@ bool Script_ToggleSkyFunction()
             reinterpret_cast<Sky*>(reinterpret_cast<TES*>(g_TES)->GetLogDate())->SetMode(static_cast<::Sky::SKY_MODE>(Sky::SM_FULL));
     }
     if (g_scriptConsoleOutput)
-        _DebugLog("Sky -> %s", DAT_011cae45 ? "Off" : "On");
+        ::Interface_PrintLine("Sky -> %s", DAT_011cae45 ? "Off" : "On");
     return true;
 }
 }  // namespace fnv_005b9540
@@ -10213,7 +10134,6 @@ bool Script_SetEnemyFunction(const ScriptParameter* apParameters, const char* ap
 namespace fnv_005d5560 {
 
 struct FUN_005d5610_Class { void BSAudioManager_SetIgnoreGlobalTimeMultiplier(unsigned char); };
-struct DebugLog { static void _DebugLog(const char* format, ...); };
 extern GameTimerRecord g_timeGlobal;
 
 // @fnv 0x005d5560
@@ -10230,7 +10150,7 @@ bool Script_SetGlobalTimeMultiplierFunction(const ScriptParameter* apParameters,
     g_timeGlobal.SetGlobalTimeMultiplier(fmultiplier, true);
     ((FUN_005d5610_Class*)&BSAudioManager::GetRandomGenerator())->BSAudioManager_SetIgnoreGlobalTimeMultiplier(bIgnoreAudio != 0);
     if (g_scriptConsoleOutput)
-        DebugLog::_DebugLog("Global Time Multiplier >> '%0.2f'", fmultiplier);
+        ::Interface_PrintLine("Global Time Multiplier >> '%0.2f'", fmultiplier);
     return true;
 }
 }  // namespace fnv_005d5560
@@ -10253,7 +10173,6 @@ struct FUN_00b5ddb0_self
 {
     void FUN_00b5d270(NiAVObject*);
 };
-void _DebugLog(const char*);
 extern int DAT_011f2250;
 
 // @fnv 0x005d8660
@@ -10266,14 +10185,14 @@ bool Script_ToggleVATSLight()
     {
         if (((LodObject*)((LightTarget*)((VATS*)&DAT_011f2250)->VATS_GetVATSLight())->ShadowSceneLight_GetLight())->GetAppCulled_00456610())
         {
-            _DebugLog("VATS Lighting On");
+            ::Interface_PrintLine("VATS Lighting On");
             ((LodObject*)((LightTarget*)((VATS*)&DAT_011f2250)->VATS_GetVATSLight())->ShadowSceneLight_GetLight())->SetAppCulled(false);
             ((FUN_00b5ddb0_self*)NiAdditionalGeometryData::GetShadowSceneNodeForIndex(0))->FUN_00b5d270(((VATS*)&DAT_011f2250)->VATS_GetVATSLight());
             return true;
         }
         else
         {
-            _DebugLog("VATS Lighting Off");
+            ::Interface_PrintLine("VATS Lighting Off");
             ((LodObject*)((LightTarget*)((VATS*)&DAT_011f2250)->VATS_GetVATSLight())->ShadowSceneLight_GetLight())->SetAppCulled(true);
             return true;
         }
@@ -10568,7 +10487,6 @@ bool Script_SaveIniFiles()
 
 namespace fnv_005b72a0 {
 extern void* _g_thePlayer;
-extern void _DebugLog(const char*);
 int __cdecl TESObjectCELL_RenderTestCell(int, int, int);
 
 
@@ -10582,11 +10500,11 @@ bool Cmd_RenderTestHere_Execute(const ScriptParameter*, const char*, TESObjectRE
     if (reinterpret_cast<int>(reinterpret_cast<Actor*>(_g_thePlayer)->FUN_008d6f30()))
     {
         TESObjectCELL_RenderTestCell(reinterpret_cast<int>(reinterpret_cast<Actor*>(_g_thePlayer)->FUN_008d6f30()), 0, 0);
-        _DebugLog("RenderTestCell complete. Check warnings file for more info.");
+        ::Interface_PrintLine("RenderTestCell complete. Check warnings file for more info.");
     }
     else
     {
-        _DebugLog("RenderTestCell failed: no cell");
+        ::Interface_PrintLine("RenderTestCell failed: no cell");
     }
     return true;
 }
@@ -10685,8 +10603,6 @@ bool Cmd_SetImageSpace_Execute(const ScriptParameter* parameter, const char* nam
 
 namespace fnv_005b9ea0 {
 
-void _DebugLog(const char*);
-
 // @fnv 0x005b9ea0
 // pdb: Script::SetTargetDOF | TESScriptFunctions.obj | retail, string-set bridge, high
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
@@ -10703,7 +10619,7 @@ bool Script_SetTargetDOF(
     unsigned int& auiOffset)
 {
     if (g_scriptConsoleOutput)
-        _DebugLog("This function is no longer supported");
+        ::Interface_PrintLine("This function is no longer supported");
 
     return true;
 }
@@ -11049,7 +10965,6 @@ struct S_004ed780
 
 long __cdecl FUN_00eca6d3(char const*);
 double __cdecl _atof(char const*);
-void __cdecl _DebugLog(char const*, ...);
 
 // @fnv 0x005beb00
 // src: EXE 0x005beb00
@@ -11078,7 +10993,7 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
             reinterpret_cast<S0042fa20*>(pGS)->ProcessAndReturnValue_0045ce80(
                 FUN_00eca6d3(settingValue));
             if(g_scriptConsoleOutput)
-                _DebugLog("GameSetting %s >> %i",
+                ::Interface_PrintLine("GameSetting %s >> %i",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     *reinterpret_cast<GlobalObject_0045cfe0*>(pGS)->Int());
             break;
@@ -11087,7 +11002,7 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
             reinterpret_cast<S_004ed780*>(pGS)->ProcessAndReturnValue_004ed780(
                 static_cast<float>(_atof(settingValue)));
             if(g_scriptConsoleOutput)
-                _DebugLog("GameSetting %s >> %.2f",
+                ::Interface_PrintLine("GameSetting %s >> %.2f",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     *reinterpret_cast<Setting*>(pGS)->Float());
             break;
@@ -11095,19 +11010,19 @@ bool Cmd_SetGameSetting_Execute(const ScriptParameter* apParameters, const char*
         case 6:
             pGS->AssignStringValue(settingValue);
             if(g_scriptConsoleOutput)
-                fnv_005beb00::_DebugLog("GameSetting %s >> '%s'",
+                ::Interface_PrintLine("GameSetting %s >> '%s'",
                     reinterpret_cast<TesscriptfunctionsOffset08View*>(pGS)->GetFlags(),
                     reinterpret_cast<StartMenu*>(pGS)->GetMenuTitle());
             break;
 
         default:
-            _DebugLog("GameSetting %s >> UNKNOWN TYPE", settingName);
+            ::Interface_PrintLine("GameSetting %s >> UNKNOWN TYPE", settingName);
             break;
         }
     }
     else
     {
-        _DebugLog("GameSetting %s >> NOT FOUND", settingName);
+        ::Interface_PrintLine("GameSetting %s >> NOT FOUND", settingName);
     }
 
     return true;
@@ -11134,8 +11049,6 @@ public:
     int* Int();
 };
 
-void __cdecl _DebugLog(const char*, ...);
-
 // @fnv 0x005becf0
 // src: EXE 0x005becf0
 // pdb: Script::GetINISettingFunction | TESScriptFunctions.obj | debug, object-file run extension, low
@@ -11161,31 +11074,31 @@ bool __cdecl Cmd_GetINISetting_Execute(const ScriptParameter* parameter, const c
     if (setting) {
         switch (setting->Setting_DataType()) {
         case 3:
-            _DebugLog("INISetting %s >> %i", settingName,
+            ::Interface_PrintLine("INISetting %s >> %i", settingName,
                       *static_cast<GlobalObject_0045cfe0*>(setting)->Int());
             break;
 
         case 5:
-            _DebugLog("INISetting %s >> %.2f", settingName,
+            ::Interface_PrintLine("INISetting %s >> %.2f", settingName,
                       static_cast<double>(*setting->Float()));
             break;
 
         case 6:
-            _DebugLog("INISetting %s >> '%s'", settingName,
+            ::Interface_PrintLine("INISetting %s >> '%s'", settingName,
                       *static_cast<GlobalObject_0045cfe0*>(setting)->Int());
             break;
 
         case 0:
-            _DebugLog("INISetting %s >> %i", settingName,
+            ::Interface_PrintLine("INISetting %s >> %i", settingName,
                       !!*static_cast<GlobalObject_0045cf30*>(setting)->Bool());
             break;
 
         default:
-            _DebugLog("INISetting %s >> UNKNOWN TYPE", settingName);
+            ::Interface_PrintLine("INISetting %s >> UNKNOWN TYPE", settingName);
             break;
         }
     } else {
-        _DebugLog("INISetting %s >> NOT FOUND", settingName);
+        ::Interface_PrintLine("INISetting %s >> NOT FOUND", settingName);
     }
 
     return true;
@@ -11268,7 +11181,6 @@ extern unsigned int _data_011c16bc;
 
 int __fastcall _FNV_GetFormType(unsigned int formType);
 int __cdecl FUN_00ec6da0(char const*, char const*);
-void __cdecl _DebugLog(char const*, ...);
 void __fastcall _ref_00ec408c(unsigned int cookie);
 
 // src: XBOX_RETAIL_PDB 0x005c4940 (was EXE)
@@ -11314,7 +11226,7 @@ bool __cdecl Script_GetIsFormTypeFunction(
 // pdb locals: input
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Get Is Form Type >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("Get Is Form Type >> %0.2f", afReturnValue);
     }
 
     return true;
@@ -11380,7 +11292,6 @@ bool Cmd_ForceSave_Execute()
 
 bool __cdecl _FUN_0054ee20();
 void __cdecl BSTreeManager_SetTreesEnabled(bool);
-void __cdecl _DebugLog(const char*, const char*);
 
 // @fnv 0x005c57f0
 // src: XBOX_RETAIL_PDB 0x005c57f0 (was EXE)
@@ -11394,7 +11305,7 @@ bool __cdecl Script_ToggleTrees(const ScriptParameter* apParameters, const char*
         result = "NOT CULLED";
     else
         result = "CULLED";
-    _DebugLog("All trees are now %s.", result);
+    ::Interface_PrintLine("All trees are now %s.", result);
     return true;
 }
 
@@ -11925,8 +11836,6 @@ struct FUN_00976030_ProcessLists
 
 FUN_00976030_ProcessLists DAT_011e0e80;
 
-void __cdecl _DebugLog(const char* message);
-
 // src: XBOX_RETAIL_PDB 0x005d4400 (was EXE)
 bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
                   const char* apCompiledParams,
@@ -11954,7 +11863,7 @@ bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
 // pdb locals: iCount
     if (g_scriptConsoleOutput)
     {
-        _DebugLog("Deleted all non persistent actors in high process.");
+        ::Interface_PrintLine("Deleted all non persistent actors in high process.");
     }
 
     return true;
@@ -11963,8 +11872,6 @@ bool Script_FlushPersistantActors(const ScriptParameter* apParameters,
 
 namespace fnv_005d4480 {
 
-
-void _DebugLog(char const* format, ...);
 
 class FUN_ReferenceDeleter
 {
@@ -11996,11 +11903,11 @@ bool Script_DeleteReference(const ScriptParameter* apParameters, const char* apC
     {
         if (pref)
         {
-            _DebugLog("Deleting reference %s", ((MobileObject*)pref)->GetFullName());
+            ::Interface_PrintLine("Deleting reference %s", ((MobileObject*)pref)->GetFullName());
         }
         else
         {
-            _DebugLog("No reference to flush");
+            ::Interface_PrintLine("No reference to flush");
         }
     }
 
@@ -13280,7 +13187,6 @@ struct FormList17 { FormListData17* FUN_00500940(); };
 extern void* DAT_011dea3c;
 float CombatUtilities_GetDistanceBetweenFacingActors(void*,TESObjectREFR*,int);
 bool Interface_IsConsoleVisible();
-void Interface_PrintLine(const char*,...);
 extern const char DAT_01034044[];
 // @fnv 0x00594e40
 // src: XBOX_RETAIL_PDB 0x00594e40 (was EXE)
@@ -13385,7 +13291,7 @@ bool FOScriptFunctions_GetVATSValueConditionFunction(void* apRefObject,int apPar
    h=true;
   }
  }
- if(Interface_IsConsoleVisible()) Interface_PrintLine(DAT_01034044,apParam1,apParam2,afReturnValue);
+ if(Interface_IsConsoleVisible()) ::Interface_PrintLine(DAT_01034044,apParam1,apParam2,afReturnValue);
  return h;
 }
 
@@ -13722,7 +13628,6 @@ struct SpellPlayer {
     virtual bool AddSpell(SpellItem*);
 };
 extern SpellPlayer* DAT_011dea3c;
-void DebugLog(const char*, ...);
 // @fnv 0x005b5bb0
 // src: XBOX_PDB 0x005b5bb0
 // pdb: Script::PlayerSpellBook | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -13742,7 +13647,7 @@ bool Script_PlayerSpellBook()
         }
         list = list->FUN_00726070();
     }
-    DebugLog("%d spells added to Player Character", count);
+    ::Interface_PrintLine("%d spells added to Player Character", count);
     return true;
 }
 }  // namespace fnv_005b5bb0
@@ -13822,7 +13727,6 @@ public:
 void* TESTerrainLODManager_GetGrassNode();
 void* Main_GetWorldSceneGraph();
 void FUN_00b62a20();
-void Interface_PrintLine(const char* fmt, const char* s);
 void TESTerrainLODManager_UpdateGrass(Vec3f a, Vec3f b, float c);
 
 // @fnv 0x005b70c0
@@ -13845,7 +13749,7 @@ bool Script_ToggleGrassFunction()
                 TESTerrainLODManager_UpdateGrass(*((GrassItem*)r)->GetVec(), DAT_011f426c, 0.0f);
             }
         }
-        Interface_PrintLine("Grass Display %s", (flag == 0) ? "Enabled." : "Disabled.");
+        ::Interface_PrintLine("Grass Display %s", (flag == 0) ? "Enabled." : "Disabled.");
     }
     return true;
 }
@@ -14169,7 +14073,6 @@ void BSShaderAccumulator_ToggleRefractionDebugTexture()
 
 void __cdecl Interface_ToggleDebugTextVisible();
 bool __cdecl Interface_IsDebugTextVisible();
-void __cdecl Interface_PrintLine(const char* fmt, const char* text);
 
 // @fnv 0x005ba760
 // src: XBOX_PDB 0x005ba760
@@ -14189,7 +14092,7 @@ bool __cdecl Script_ToggleDebugTextFunction()
         {
             text = "Off";
         }
-        Interface_PrintLine("Debug Text -> %s", text);
+        ::Interface_PrintLine("Debug Text -> %s", text);
     }
     return true;
 }
@@ -14429,7 +14332,6 @@ class ScriptParameter;
 
 
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-void __cdecl DebugLog(const char*, ...);
 
 
 class ImageSpaceModifierInstance;
@@ -14461,7 +14363,7 @@ bool Script_SetGlobalRadialBlur(const ScriptParameter* apParameters, const char*
 
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, apRefObject, apContainer, apScript, apScriptLocals, &fStrength3, &fRampUpTmp, &fStart, &fRampDown, &m_fRampDownStart)) {
         if (g_scriptConsoleOutput)
-            DebugLog("SetGlobalRadialBlur strength rampup start rampdown downstart");
+            ::Interface_PrintLine("SetGlobalRadialBlur strength rampup start rampdown downstart");
         bResult = false;
     } else {
         g_pRadialBlurInstance = ImageSpaceModifierInstanceRB_Trigger(fStrength3, fRampUpTmp, fStart, fRampDown, m_fRampDownStart, &NiPoint2(DAT_01016248, DAT_01016248), 0.0f);
@@ -14484,7 +14386,6 @@ extern int DAT_011846d4;
 extern const char DAT_010399b8[];
 extern const char DAT_010399bc[];
 extern const char DAT_01039f58[];
-extern void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005bbe10
 // src: XBOX_RETAIL_PDB 0x005bbe10 (was EXE)
@@ -14508,7 +14409,7 @@ bool __cdecl Script_ToggleActorAI(
             } else {
                 state = DAT_010399b8;
             }
-            DebugLog(DAT_01039f58, target->GetName(), state);
+            ::Interface_PrintLine(DAT_01039f58, target->GetName(), state);
         }
     }
     return true;
@@ -14595,7 +14496,6 @@ bool __cdecl Cmd_ToggleFlyCam_Execute(ScriptParameter* parameter, const char* na
 }  // namespace fnv_005bc260
 
 extern bool DAT_011f122a;
-void __cdecl DebugLog(char const* fmt, ...);
 
 // @fnv 0x005bc510
 // src: XBOX_PDB 0x005bc510
@@ -14611,7 +14511,7 @@ bool __cdecl Script_ToggleMiddleHighProcess()
             state = "On";
         else
             state = "Off";
-        DebugLog("AI Processing for actors in Middle High is  %s", state);
+        ::Interface_PrintLine("AI Processing for actors in Middle High is  %s", state);
     }
     return true;
 }
@@ -14997,7 +14897,6 @@ bool __cdecl Script_ParseParameters(const ScriptParameter* apParameters, const c
 ScriptEditTarget* __cdecl FUN_00ec43fb(TESObjectREFR* apRef, int aUnk1, const char* aStr1, const char* aStr2, int aUnk2);
 bool __cdecl ActorValue_IsFlagSet(unsigned int uiA, unsigned int uiB);
 const char* __cdecl ActorValue_GetActorValueScriptName(unsigned int aiIndex);
-void __cdecl Interface_PrintLine(const char* apFmt, ...);
 
 // @fnv 0x005bdcd0
 // src: EXE 0x005bdcd0
@@ -15017,7 +14916,7 @@ bool __cdecl Cmd_SetActorValue_Execute(const ScriptParameter* apParameters, cons
             pTarget->Apply(uiA, uiB);
         } else {
             if (g_scriptConsoleOutput) {
-                Interface_PrintLine("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(uiA));
+                ::Interface_PrintLine("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(uiA));
             }
         }
     }
@@ -15589,7 +15488,6 @@ public:
 
 extern bool __cdecl FindActorEffect(int a1, int a2, int a3, int a4, int a5, int a6, int a7, ActorEffectEntry** out);
 extern ActorRefName* __cdecl LookupEffectRef(int a1, int a2, char* ctx, char* ctx2, int a3);
-extern int __cdecl ReportMessage(const char* fmt, ...);
 extern char DAT_011841cc[];
 extern char DAT_011846d4[];
 
@@ -15609,9 +15507,9 @@ bool __cdecl Script_RemoveSpellFunction(int apParameters, int apCompiledParams, 
         if (pRef != 0) {
             if (((bool (__thiscall*)(void*, ActorEffectEntry*))(*(void***)pRef)[249])(pRef, pEffect)) {
                 *afReturnValue = 1.0;
-                ReportMessage("Actor Effect '%s' removed from %s", pEffect->sub.GetName(), pRef->GetRefName());
+                ::Interface_PrintLine("Actor Effect '%s' removed from %s", pEffect->sub.GetName(), pRef->GetRefName());
             } else {
-                ReportMessage("Actor Effect '%s' not found in %s", pEffect->sub.GetName(), pRef->GetRefName());
+                ::Interface_PrintLine("Actor Effect '%s' not found in %s", pEffect->sub.GetName(), pRef->GetRefName());
             }
         }
     }
@@ -15803,7 +15701,6 @@ struct ScriptParameter;
 
 
 bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-void DebugLog(const char*, ...);
 bool GetCellNodeCulled(unsigned int);
 
 struct WaterSystemStub {
@@ -15842,9 +15739,9 @@ bool Script_ToggleCellNode(const ScriptParameter* apParameters, const char* apCo
             g_pTESStub->SetCellNodeCulled(nodeIndex, culled, 0);
             if (nodeIndex == 6 && g_pTESStub->GetWaterSystem())
                 g_pTESStub->GetWaterSystem()->SetCulled(culled, 0, 0);
-            DebugLog("Cell %s nodes now %s.", nodeName, culled ? "DISPLAYED" : "CULLED");
+            ::Interface_PrintLine("Cell %s nodes now %s.", nodeName, culled ? "DISPLAYED" : "CULLED");
         } else {
-            DebugLog("Invalid node index. (0-6).");
+            ::Interface_PrintLine("Invalid node index. (0-6).");
         }
     }
     return true;
@@ -16373,8 +16270,6 @@ bool Cmd_SetSkyParam_Execute(int p8, int pC, int p10, int p14, int p18, int p1C,
 }
 }  // namespace fnv_005c9980
 
-void __cdecl DebugLog(const char*, ...);
-
 struct HDRParamsManager {
     float GetBlurRadius();
     float GetBrightClamp();
@@ -16395,16 +16290,17 @@ HDRParamsManager* GetImageSpaceManager();
 // pdb locals: pismanager
 bool Script_PrintHDRParamFunction() {
     HDRParamsManager* pManager = GetImageSpaceManager();
-    DebugLog("Current HDR Params:");
-    DebugLog("SISG:");
-    DebugLog("    iNumBlurpasses: %d fBlurRadius: %f", pManager->GetBlurRadius());
-    DebugLog("    fBrightClamp: %f fBrightScale: %f", pManager->GetBrightClamp(), pManager->GetBrightScale());
-    DebugLog("SSP:");
-    DebugLog("    fSunlightDimmer: %f Lum Ramp: %f", ImageSpaceLighting::sunlightDimmer, ImageSpaceLighting::luminanceRamp);
-    DebugLog("SHP:");
-    DebugLog("    fEyeAdaptSpeed: %f fEmissiveHDRMult: %f", pManager->GetEyeAdaptSpeed(), pManager->GetEmissiveHDRMult());
-    DebugLog("    fTreeDimmer: %f fGrassDimmer: %f", ImageSpaceLighting::treeDimmer, ImageSpaceLighting::grassDimmer);
-    DebugLog("    fUpperLUMClamp: %f fTargetLUM: %f", pManager->GetUpperLUMClamp(), pManager->GetTargetLUM());
+    ::Interface_PrintLine("Current HDR Params:");
+    ::Interface_PrintLine("SISG:");
+    // PC 005C9A39 supplies only the double, not the preceding %d argument.
+    ::Interface_PrintLine("    iNumBlurpasses: %d fBlurRadius: %f", pManager->GetBlurRadius());
+    ::Interface_PrintLine("    fBrightClamp: %f fBrightScale: %f", pManager->GetBrightClamp(), pManager->GetBrightScale());
+    ::Interface_PrintLine("SSP:");
+    ::Interface_PrintLine("    fSunlightDimmer: %f Lum Ramp: %f", ImageSpaceLighting::sunlightDimmer, ImageSpaceLighting::luminanceRamp);
+    ::Interface_PrintLine("SHP:");
+    ::Interface_PrintLine("    fEyeAdaptSpeed: %f fEmissiveHDRMult: %f", pManager->GetEyeAdaptSpeed(), pManager->GetEmissiveHDRMult());
+    ::Interface_PrintLine("    fTreeDimmer: %f fGrassDimmer: %f", ImageSpaceLighting::treeDimmer, ImageSpaceLighting::grassDimmer);
+    ::Interface_PrintLine("    fUpperLUMClamp: %f fTargetLUM: %f", pManager->GetUpperLUMClamp(), pManager->GetTargetLUM());
     return true;
 }
 
@@ -16518,7 +16414,6 @@ public:
 
 
 bool __cdecl TESObjectREFR_AddAddonNodes(NiNode* apNode);
-void __cdecl B5CC970DebugLog(const char* pcFormat, ...);
 
 // @fnv 0x005cc970
 // src: XBOX_PDB 0x005cc970
@@ -16541,7 +16436,7 @@ bool __cdecl Script_AddFlamesFunction(B5CC970ParamInfo* apParameters, B5CC970Scr
             pkNode->Update(kUpdateData);
         }
         if (g_scriptConsoleOutput)
-            B5CC970DebugLog("AddFlames >> %0.2f", *afReturnValue);
+            ::Interface_PrintLine("AddFlames >> %0.2f", *afReturnValue);
     }
     return true;
 }
@@ -16673,7 +16568,6 @@ struct Reference {
 };
 extern "C" unsigned char __cdecl TESObjectREFR_RemoveAddonNodes(unsigned int);
 extern const char g_0103b654[];
-void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005cca50
 // src: XBOX_PDB 0x005cca50
@@ -16691,7 +16585,7 @@ bool __cdecl Script_RemoveFlamesFunction(const void* apParameters, const char* a
             afReturnValue = (double)TESObjectREFR_RemoveAddonNodes(form->V3());
         }
         if (g_scriptConsoleOutput) {
-            _DebugLog(g_0103b654, afReturnValue);
+            ::Interface_PrintLine(g_0103b654, afReturnValue);
         }
     }
     return true;
@@ -17067,7 +16961,6 @@ extern unsigned int _tls_index;
 void* __fastcall TESObjectREFR_GetEnableStateParent(void* ecx);
 unsigned int __fastcall GetHavokWorldObjectCountInSceneGraph_0084e3a0(void* ecx);
 void __cdecl FUN_005acc70(unsigned int* out, double* value);
-void __cdecl Interface_PrintLine(const char* fmt, unsigned int value);
 
 // @fnv 0x005ce630
 // src: XBOX_PDB 0x005ce630
@@ -17088,7 +16981,7 @@ bool __cdecl Script_GetParentRefFunction(unsigned int a0, unsigned int a1, void*
     }
     if (g_scriptConsoleOutput)
     {
-        Interface_PrintLine("GetParentRef >> (%08x)", result);
+        ::Interface_PrintLine("GetParentRef >> (%08x)", result);
     }
     return true;
 }
@@ -18601,7 +18494,6 @@ public:
 extern D29D0TES* g_pkD29D0TES;
 
 bool __cdecl D29D0IsWaterSystemOn();
-void __cdecl DebugLog(const char* pFormat, ...);
 
 // @fnv 0x005d29d0
 // src: XBOX_PDB 0x005d29d0
@@ -18611,11 +18503,11 @@ void __cdecl Script_ToggleWaterSystem()
 {
     g_pkD29D0TES->GetWaterManager();
     if (D29D0IsWaterSystemOn()) {
-        DebugLog("Water System Off");
+        ::Interface_PrintLine("Water System Off");
         g_pkD29D0TES->GetWaterManager()->TESWaterSystem_DisableWaterSystem(1, 0);
         return;
     } else {
-        DebugLog("Water System On");
+        ::Interface_PrintLine("Water System On");
         g_pkD29D0TES->GetWaterManager()->Enable();
     }
 }
@@ -18852,7 +18744,6 @@ void __cdecl SetRBMass(FUN_005d3c70_Owner* apCollision, FUN_005d3c70_Src* arData
 }
 
 bool __cdecl Script_GetIgnoreFriendlyHitsConditionFunction(TESObjectREFR*, unsigned int, int, double*);
-void __cdecl Interface_PrintLine(const char* apFmt, ...);
 
 // @fnv 0x005d3dc0
 // src: XBOX_PDB 0x005d3dc0
@@ -18869,7 +18760,7 @@ bool __cdecl Script_GetIgnoreFriendlyHitsFunction(const ScriptParameter* apParam
         } else {
             pMsg = "Actor counts friendly hits";
         }
-        Interface_PrintLine("%s", pMsg);
+        ::Interface_PrintLine("%s", pMsg);
     }
     return bResult;
 }
@@ -19316,7 +19207,6 @@ struct DebugPageOwner
 extern "C" void* __cdecl FUN_00ec61c0(void*, int, unsigned int);
 extern "C" bool __cdecl Script_ParseParameters(int, int, int, int, int, int, int, DebugTextBuffer*);
 extern "C" bool __cdecl Interface_IsDebugTextVisible();
-extern "C" void __cdecl Interface_PrintLine(const char*);
 extern "C" DebugPageOwner* __cdecl DebugTextManager_GetSingleton();
 extern "C" DebugPageOwner* __stdcall FUN_005ba8d1(unsigned char*, int);
 extern int DAT_011dea3c;
@@ -19340,7 +19230,7 @@ bool __cdecl Script_SendSherlockDebugPage(int apParameters, int apCompiledParams
     {
         if (!Interface_IsDebugTextVisible() && buf.first == 0)
         {
-            Interface_PrintLine("You must supply a debug page name if debug text is not showing");
+            ::Interface_PrintLine("You must supply a debug page name if debug text is not showing");
         }
         else
         {
@@ -19804,7 +19694,6 @@ virtual void Unk3f(); virtual unsigned char IsActive();};
 struct ScriptNode { unsigned char m_iWordAt00[0xbc]; unsigned char m_flag; int __thiscall TESObjectREFR_GetFullName(); };
 extern "C" bool __cdecl Script_ParseParameters(int, int, int, ScriptContextObject*, int, int, int, int*);
 extern "C" ScriptNode* __cdecl FUN_00ec43fb(ScriptContextObject*, int, const void*, const void*, int);
-extern "C" void __cdecl Interface_PrintLine(void*, int, const void*);
 extern const char DAT_011841cc;
 extern const char DAT_011846d4;
 extern const char DAT_010399b8;
@@ -19833,7 +19722,7 @@ bool __cdecl Script_SetActorsAIFunction(int a, int b, ScriptContextObject* conte
                     statusString = &DAT_010399bc;
                 else
                     statusString = &DAT_010399b8;
-                Interface_PrintLine((void*)&DAT_01039f58, scriptNode->TESObjectREFR_GetFullName(), statusString);
+                ::Interface_PrintLine(&DAT_01039f58, scriptNode->TESObjectREFR_GetFullName(), statusString);
             }
         }
     }
@@ -21487,7 +21376,6 @@ struct IdleManager {
 extern IdleManager* DAT_011dea10;
 extern const char DAT_0103d174[];
 extern const char DAT_0103d158[];
-extern void __cdecl Interface_PrintLine(const char*);
 
 // @fnv 0x005de4a0
 // src: XBOX_PDB 0x005de4a0
@@ -21520,9 +21408,9 @@ bool __cdecl Script_IsImageSpaceActiveFunction(
         node = node->FUN_00726070();
     }
     if (afReturnValue != 0.0)
-        Interface_PrintLine(DAT_0103d174);
+        ::Interface_PrintLine(DAT_0103d174);
     else
-        Interface_PrintLine(DAT_0103d158);
+        ::Interface_PrintLine(DAT_0103d158);
     return true;
 }
 }  // namespace fnv_005de4a0
@@ -22004,7 +21892,6 @@ extern char DAT_011841cc;
 extern char DAT_011846d4;
 void* __cdecl FUN_00ec43fb(TESObjectREFR* apRef, int aUnk1, const char* aStr1, const char* aStr2, int aUnk2);
 bool __fastcall Actor_GetRefEssential(void* apObj);
-void __cdecl Interface_PrintLine(const char* apFmt, ...);
 
 
 // @fnv 0x005dfc70
@@ -22018,11 +21905,11 @@ bool __cdecl Cmd_IsActorRefEssential_Execute(const ScriptParameter* apParameters
         iResult = Actor_GetRefEssential(pRef2) ? 1 : 0;
         afReturnValue = (double)iResult;
         if (g_scriptConsoleOutput) {
-            Interface_PrintLine("IsActorRefEssential >> %0.f", afReturnValue);
+            ::Interface_PrintLine("IsActorRefEssential >> %0.f", afReturnValue);
         }
     } else {
         if (g_scriptConsoleOutput) {
-            Interface_PrintLine("IsActorRefEssential >> Invalid actor reference ");
+            ::Interface_PrintLine("IsActorRefEssential >> Invalid actor reference ");
         }
     }
     return true;
@@ -22722,7 +22609,6 @@ class ScriptParameter;
 
 void* __cdecl _fnv_zlib_memset(void* dst, int value, unsigned int count);
 int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
-void __cdecl DebugLog(const char* format, ...);
 struct RefVirt {
     virtual void Slot000();
     virtual void Slot001();
@@ -22876,9 +22762,9 @@ bool __cdecl Script_OutputTextureUseMap(const ScriptParameter* apParameters, con
     else
         coll.BGSTextureUseMap_CollectTextureUseDataForLoadedArea(1);
     if (coll.BGSTextureUseMap_WriteToFile(buf))
-        DebugLog("map written to file '%s'", buf);
+        ::Interface_PrintLine("map written to file '%s'", buf);
     else
-        DebugLog("FAILED to write to '%s'", buf);
+        ::Interface_PrintLine("FAILED to write to '%s'", buf);
     BSStringT<char> str3;
     unsigned int totalSize;
     totalSize = coll.BGSTextureUseMap_GetTotalTextureSize();
@@ -22892,7 +22778,7 @@ bool __cdecl Script_OutputTextureUseMap(const ScriptParameter* apParameters, con
             str3.PrintfString("%d bytes", totalSize);
         }
     str3 += " textures in use.";
-    DebugLog((const char*)str3);
+    ::Interface_PrintLine((const char*)str3);
     return true;
 }
 }  // namespace fnv_005b6800
@@ -22940,7 +22826,6 @@ class ScriptParameter;
 
 
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-void __cdecl DebugLog(const char*, ...);
 
 template<class T> class MarkerList {
 public:
@@ -23035,7 +22920,7 @@ bool __cdecl Script_ToggleMapMarkersFunction(const ScriptParameter* apParameters
         }
     }
     if (g_scriptConsoleOutput)
-        DebugLog("All map markers %s", iShowA > 0 ? "shown." : "hidden.");
+        ::Interface_PrintLine("All map markers %s", iShowA > 0 ? "shown." : "hidden.");
     return true;
 }
 
@@ -23383,13 +23268,12 @@ bool __cdecl Script_ToggleMenusFunction(const ScriptParameter* apParameters, con
     DAT_0118c6f0 ^= 1;
     Interface_SetMenuSystemVisible(DAT_0118c6f0);
     if (g_scriptConsoleOutput)
-        static_cast<void (__cdecl*)(const char*, ...)>(Interface_PrintLine)("Menus -> %s", DAT_0118c6f0 ? "On" : "Off");
+        ::Interface_PrintLine("Menus -> %s", DAT_0118c6f0 ? "On" : "Off");
     return true;
 }
 
 extern unsigned char __cdecl BSTreeManager_AreLeavesVisible(void);
 extern void __cdecl BSTreeManager_SetLeavesEnabled(bool);
-extern void __cdecl Interface_PrintLine(const char*, const char*);
 extern const char str_010399afc[];
 extern const char str_010399b8[];
 extern const char str_010399bc[];
@@ -23409,7 +23293,7 @@ bool __cdecl Script_ToggleLeavesFunction(void)
         } else {
             puStack_8 = str_010399b8;
         }
-        Interface_PrintLine(str_010399afc, puStack_8);
+        ::Interface_PrintLine(str_010399afc, puStack_8);
     }
     return true;
 }
@@ -23442,7 +23326,7 @@ bool __cdecl Script_SetTargetRefraction(const ScriptParameter* apParameters,cons
     BSShaderPPLightingProperty_SetRefractionRecurse(node,alpha,enabled,false,0.0f,false);
    }
   }
-  if (g_scriptConsoleOutput) DebugLog("%s refraction has been set to %f",((MobileObject*)reference)->GetFullName(),enabled);
+  if (g_scriptConsoleOutput) ::Interface_PrintLine("%s refraction has been set to %f",((MobileObject*)reference)->GetFullName(),enabled);
  }
  return true;
 }
@@ -23454,7 +23338,6 @@ bool __cdecl BSShaderManager_IsRefractionEnabled();
 float BSMIN(float, float);
 float BSMAX_00404010(float, float);
 void __cdecl BSShaderPPLightingProperty_SetRefractionRecurse(RefractionTarget*, bool, float, bool, float, bool);
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b9b40
 // src: XBOX_PDB 0x005b9b40
@@ -23475,7 +23358,7 @@ bool __cdecl Script_SetTargetRefractionFire(const ScriptParameter* apParameters,
             if (pTarget) {
                 BSShaderPPLightingProperty_SetRefractionRecurse(pTarget, bEnable, fValue, true, (float)iPeriod, false);
                 if (g_scriptConsoleOutput)
-                    DebugLog("%s refraction fire has been set to %f, period of %d", thisObj->GetFullName(), fValue, iPeriod);
+                    ::Interface_PrintLine("%s refraction fire has been set to %f, period of %d", thisObj->GetFullName(), fValue, iPeriod);
             }
         }
     }
@@ -23500,7 +23383,6 @@ float BSMIN(float, float);
 float BSMAX_00404010(float, float);
 float NiCos(float);
 void __cdecl SetColor_5b9c90(Object3D_5b9c90*, NiColorA*);
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005b9c90
 // src: XBOX_PDB 0x005b9c90
@@ -23533,7 +23415,7 @@ bool __cdecl Script_SetTargetFalloff(const ScriptParameter* apParameters, const 
         if (p3D)
             SetColor_5b9c90(p3D, &color);
     } else if (g_scriptConsoleOutput) {
-        DebugLog("No Reference Selected");
+        ::Interface_PrintLine("No Reference Selected");
     }
     return true;
 }
@@ -23573,13 +23455,13 @@ bool __cdecl Script_ToggleFootIK(const ScriptParameter* apParameters, const char
     if (!reference) {
         bhkRagdollController_SetFootIK(bhkRagdollController_QFootIK() ^ 1);
         if (g_scriptConsoleOutput)
-            DebugLog("FootIK %s", bhkRagdollController_QFootIK() ? "On" : "Off");
+            ::Interface_PrintLine("FootIK %s", bhkRagdollController_QFootIK() ? "On" : "Off");
     } else {
         Actor* actor = dynamic_cast<Actor*>(reference);
         if (actor && reinterpret_cast<ReferenceView*>(actor)->process) {
             reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_SetFootIKEnable(reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_QFootIKEnable() ^ 1);
             if (g_scriptConsoleOutput)
-                DebugLog("FootIK on REF %s %s", reinterpret_cast<ReferenceView*>(reference)->GetName(), reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_QFootIKEnable() ? "On" : "Off");
+                ::Interface_PrintLine("FootIK on REF %s %s", reinterpret_cast<ReferenceView*>(reference)->GetName(), reinterpret_cast<ReferenceView*>(actor)->process->bhkRagdollController_QFootIKEnable() ? "On" : "Off");
         }
     }
     return true;
@@ -23686,20 +23568,19 @@ bool __cdecl Script_ToggleGrabIK(const ScriptParameter* apParameters, const char
     if (!thisObj) {
         bhkRagdollController_SetGrabIK(bhkRagdollController_QGrabIK() ^ true);
         if (g_scriptConsoleOutput)
-            Interface_PrintLine("GrabIK %s", bhkRagdollController_QGrabIK() ? "On" : "Off");
+            ::Interface_PrintLine("GrabIK %s", bhkRagdollController_QGrabIK() ? "On" : "Off");
     } else {
         Actor* pActor = dynamic_cast<Actor*>(thisObj);
         if (pActor && reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)) {
             reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->SetEnabled(reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->IsEnabled() ^ true);
             if (g_scriptConsoleOutput)
-                Interface_PrintLine("GrabIK on REF %s %s", ((GrabIKRefView*)thisObj)->GetName(),
+                ::Interface_PrintLine("GrabIK on REF %s %s", ((GrabIKRefView*)thisObj)->GetName(),
                     reinterpret_cast<GrabIKController*>(pActor->m_pRagdollController)->IsEnabled() ? "On" : "Off");
         }
     }
     return true;
 }
 
-void Interface_PrintLine(const char*, ...);
 bool bhkRagdollController_QLookIK();
 struct LookIKState { bool bhkRagdollController_QLookIKEnable(); void bhkRagdollController_SetLookIKEnable(unsigned char); };
 
@@ -23712,12 +23593,12 @@ struct LookIKState { bool bhkRagdollController_QLookIKEnable(); void bhkRagdollC
 bool Script_ToggleLookIK(const ScriptParameter*,const char*,TESObjectREFR* reference,TESObjectREFR*,Script*,ScriptLocals*,double&,unsigned int&) {
  if (!reference) {
   bhkRagdollController_SetLookIK(bhkRagdollController_QLookIK() ^ 1);
-  if (g_scriptConsoleOutput) Interface_PrintLine("LookIK %s",bhkRagdollController_QLookIK()?"On":"Off");
+  if (g_scriptConsoleOutput) ::Interface_PrintLine("LookIK %s",bhkRagdollController_QLookIK()?"On":"Off");
  } else {
   Actor* actor = dynamic_cast<Actor*>(reference);
   if (actor && reinterpret_cast<LookIKState*>(actor->m_pRagdollController)) {
    reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_SetLookIKEnable(reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable() ^ 1);
-   if (g_scriptConsoleOutput) Interface_PrintLine("LookIK on REF %s %s",((TESForm*)reference)->GetName(),reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable()?"On":"Off");
+   if (g_scriptConsoleOutput) ::Interface_PrintLine("LookIK on REF %s %s",((TESForm*)reference)->GetName(),reinterpret_cast<LookIKState*>(actor->m_pRagdollController)->bhkRagdollController_QLookIKEnable()?"On":"Off");
   }
  }
  return true;
@@ -24081,12 +23962,12 @@ bool __cdecl Script_ShowViewerStringsFunction(const ScriptParameter* apParameter
                 h = f->ChildAt(g);
         }
         if (!h) {
-            DebugLog("Node with no children supplied as reference...");
+            ::Interface_PrintLine("Node with no children supplied as reference...");
             return true;
         }
         h->GetViewerStrings(a);
         for (b = 0; b < a->GetSize(); b++)
-            DebugLog(a->GetAt(b));
+            ::Interface_PrintLine(a->GetAt(b));
         a->RemoveAll();
         if (h->GetCollision()) {
             d = h->GetCollision();
@@ -24094,13 +23975,13 @@ bool __cdecl Script_ShowViewerStringsFunction(const ScriptParameter* apParameter
             if (c) {
                 c->GetWorldObject()->GetViewerStrings(a);
                 for (e = 0; e < a->GetSize(); e++)
-                    DebugLog(a->GetAt(e));
+                    ::Interface_PrintLine(a->GetAt(e));
                 a->RemoveAll();
             }
         }
         delete a;
     } else {
-        DebugLog("Must supply a valid reference to show viewer string.");
+        ::Interface_PrintLine("Must supply a valid reference to show viewer string.");
     }
     return true;
 }
@@ -24128,27 +24009,27 @@ bool __cdecl Script_ToggleLODLandFunction(int apParameters, int apCompiledParams
     bool j, e, c, k;
     j = e = c = k = false;
     if (!ba || !*ba || !BSstrcmp(ba, "all")) {
-        DebugLog("Toggling all LOD.");
+        ::Interface_PrintLine("Toggling all LOD.");
         j = e = c = k = true;
     }
     if (!BSstrcmp(ba, "water")) {
-        DebugLog("Toggling water.");
+        ::Interface_PrintLine("Toggling water.");
         j = true;
     }
     if (!BSstrcmp(ba, "land")) {
-        DebugLog("Toggling land.");
+        ::Interface_PrintLine("Toggling land.");
         e = true;
     }
     if (!BSstrcmp(ba, "trees")) {
-        DebugLog("Toggling trees.");
+        ::Interface_PrintLine("Toggling trees.");
         c = true;
     }
     if (!BSstrcmp(ba, "objects") || !BSstrcmp(ba, "buildings")) {
-        DebugLog("Toggling objects.");
+        ::Interface_PrintLine("Toggling objects.");
         k = true;
     }
     if (!j && !e && !c && !k) {
-        DebugLog("Invalid parameter.  Please specify land, objects, trees, water, or all.");
+        ::Interface_PrintLine("Invalid parameter.  Please specify land, objects, trees, water, or all.");
         return true;
     }
     if (l->GetTreeNode() && c)
@@ -24347,8 +24228,6 @@ bool Cmd_ToggleTestLight_Execute(int p1,int p2,int reference,int container,int s
 }
 
 
-void __cdecl DebugLog(const char*, ...);
-
 // @fnv 0x005bbec0
 // src: XBOX_PDB 0x005bbec0
 // pdb: Script::IsActorsAIOff | TESScriptFunctions.obj | retail, upstream name already matches, high
@@ -24364,7 +24243,7 @@ bool __cdecl Script_IsActorsAIOff(void* apParameters, const char* apCompiledPara
         else
             afReturnValue = 0;
         if (g_scriptConsoleOutput)
-            DebugLog("%s processing is  %s", actor->GetFullName(), actor->bProcessMe ? "On" : "Off");
+            ::Interface_PrintLine("%s processing is  %s", actor->GetFullName(), actor->bProcessMe ? "On" : "Off");
     }
     return true;
 }
@@ -24385,10 +24264,10 @@ bool Script_ToggleAI(const ScriptParameter* apParameters, const char* apCompiled
  if (actor) {
   actor->bProcessMe = !actor->bProcessMe;
   ((ScriptActorActions*)actor)->Actor_EndMovement();
-  if (g_scriptConsoleOutput) DebugLog("%s processing is  %s",actor->TESObjectREFR_GetFullName(),actor->bProcessMe ? "On" : "Off");
+  if (g_scriptConsoleOutput) ::Interface_PrintLine("%s processing is  %s",actor->TESObjectREFR_GetFullName(),actor->bProcessMe ? "On" : "Off");
  } else {
   DAT_011f1220 = !DAT_011f1220;
-  if (g_scriptConsoleOutput) DebugLog("All AI Processing is  %s",DAT_011f1220 ? "On" : "Off");
+  if (g_scriptConsoleOutput) ::Interface_PrintLine("All AI Processing is  %s",DAT_011f1220 ? "On" : "Off");
   if (!DAT_011f1220) ((ProcessReset*)&DAT_011e0e80)->ProcessLists_TurnOffMovementinHigh();
  }
  return true;
@@ -24419,10 +24298,10 @@ bool __cdecl Script_ShowHeadTrackTarget(const ScriptParameter* apParameters, con
         TESObjectREFR* pkLinked = reinterpret_cast<ExtraListShell5BC*>(pkActor->GetExtraData())->GetLinkedRef();
         if (g_scriptConsoleOutput) {
             if (pkLinked)
-                DebugLog(g_pcLinkedRefFormat5BC, pkActor->GetFullName(),
+                ::Interface_PrintLine(g_pcLinkedRefFormat5BC, pkActor->GetFullName(),
                     pkLinked->GetFullName());
             else
-                DebugLog(g_pcNoLinkedRefFormat5BC, pkActor->GetFullName());
+                ::Interface_PrintLine(g_pcNoLinkedRefFormat5BC, pkActor->GetFullName());
         }
     }
     return true;
@@ -24431,7 +24310,6 @@ bool __cdecl Script_ShowHeadTrackTarget(const ScriptParameter* apParameters, con
 class TESObjectREFR;
 class Script;
 namespace fnv_005bc3b0 {
-void Interface_PrintLine(const char*, ...);
 class ScriptParameter;   
 class ProcMgr { public: void ProcessLists_TurnOffMovementinHigh(); };
 extern ProcMgr DAT_011e0e80;
@@ -24444,7 +24322,7 @@ bool Script_ToggleHighProcess(const ScriptParameter* apParameters, const char* a
 {
     DAT_011f1228 = !DAT_011f1228;
     if (g_scriptConsoleOutput)
-        Interface_PrintLine("AI Processing for actors in high is  %s", DAT_011f1228 ? "On" : "Off");
+        ::Interface_PrintLine("AI Processing for actors in high is  %s", DAT_011f1228 ? "On" : "Off");
     if (!DAT_011f1228)
         DAT_011e0e80.ProcessLists_TurnOffMovementinHigh();
     return true;
@@ -24455,7 +24333,6 @@ extern bool DAT_011f122c;
 extern const char DAT_010399b8[];
 extern const char DAT_010399bc[];
 extern const char DAT_0103a094[];
-void __cdecl Interface_PrintLine(const char* format, const char* value);
 
 // @fnv 0x005bc580
 // src: XBOX_PDB 0x005bc580
@@ -24467,7 +24344,7 @@ bool __cdecl Script_ToggleAISchedules()
 
     if (g_scriptConsoleOutput)
     {
-        Interface_PrintLine(DAT_0103a094,
+        ::Interface_PrintLine(DAT_0103a094,
                       DAT_011f122c ? DAT_010399bc : DAT_010399b8);
     }
     return true;
@@ -24751,7 +24628,7 @@ bool __cdecl Script_SpeakSoundFunction(const ScriptParameter* apParameters, cons
     actor->FUN_008d8520()->SetSpeechDuration(fScaleMultiplier);
 
     if (g_scriptConsoleOutput)
-        _DebugLog("The NPC will speak the sound now.");
+        ::Interface_PrintLine("The NPC will speak the sound now.");
     return true;
 }
 
@@ -24785,46 +24662,46 @@ bool __cdecl Script_HelpFunction(const ScriptParameter* apParameters,const char*
  {
  int mode;
  Script_ParseParameters(apParameters,apCompiledParams,&auiOffset,apRefObject,apContainer,apScript,apScriptLocals,search,&mode);
- DebugLog("----CONSOLE COMMANDS--------------------");
+ ::Interface_PrintLine("----CONSOLE COMMANDS--------------------");
  unsigned i;
  for(i=0;i<205;i++) {
  if(!search[0] || BSstristr(DAT_0118e8e0[i].description,search) || BSstristr(DAT_0118e8e0[i].name,search) || BSstristr(DAT_0118e8e0[i].alternate,search)) {
  if(DAT_0118e8e0[i].description && BSstrlen(DAT_0118e8e0[i].description)) {
- if(DAT_0118e8e0[i].alternate && BSstrlen(DAT_0118e8e0[i].alternate)) DebugLog("%s (%s) -> %s",DAT_0118e8e0[i].name,DAT_0118e8e0[i].alternate,DAT_0118e8e0[i].description);
- else DebugLog("%s -> %s",DAT_0118e8e0[i].name,DAT_0118e8e0[i].description);
- } else if(DAT_0118e8e0[i].alternate && BSstrlen(DAT_0118e8e0[i].alternate)) DebugLog("%s (%s)",DAT_0118e8e0[i].name,DAT_0118e8e0[i].alternate);
- else DebugLog("%s",DAT_0118e8e0[i].name);
+ if(DAT_0118e8e0[i].alternate && BSstrlen(DAT_0118e8e0[i].alternate)) ::Interface_PrintLine("%s (%s) -> %s",DAT_0118e8e0[i].name,DAT_0118e8e0[i].alternate,DAT_0118e8e0[i].description);
+ else ::Interface_PrintLine("%s -> %s",DAT_0118e8e0[i].name,DAT_0118e8e0[i].description);
+ } else if(DAT_0118e8e0[i].alternate && BSstrlen(DAT_0118e8e0[i].alternate)) ::Interface_PrintLine("%s (%s)",DAT_0118e8e0[i].name,DAT_0118e8e0[i].alternate);
+ else ::Interface_PrintLine("%s",DAT_0118e8e0[i].name);
  }
  }
- DebugLog("----SCRIPT FUNCTIONS--------------------");
+ ::Interface_PrintLine("----SCRIPT FUNCTIONS--------------------");
  for(i=0;i<640;i++) {
  if(!search[0] || BSstristr(DAT_01190910[i].description,search) || BSstristr(DAT_01190910[i].name,search) || BSstristr(DAT_01190910[i].alternate,search)) {
  if(DAT_01190910[i].description && BSstrlen(DAT_01190910[i].description)) {
- if(DAT_01190910[i].alternate && BSstrlen(DAT_01190910[i].alternate)) DebugLog("%s (%s) -> %s",DAT_01190910[i].name,DAT_01190910[i].alternate,DAT_01190910[i].description);
- else DebugLog("%s -> %s",DAT_01190910[i].name,DAT_01190910[i].description);
- } else if(DAT_01190910[i].alternate && BSstrlen(DAT_01190910[i].alternate)) DebugLog("%s (%s)",DAT_01190910[i].name,DAT_01190910[i].alternate);
- else DebugLog("%s",DAT_01190910[i].name);
+ if(DAT_01190910[i].alternate && BSstrlen(DAT_01190910[i].alternate)) ::Interface_PrintLine("%s (%s) -> %s",DAT_01190910[i].name,DAT_01190910[i].alternate,DAT_01190910[i].description);
+ else ::Interface_PrintLine("%s -> %s",DAT_01190910[i].name,DAT_01190910[i].description);
+ } else if(DAT_01190910[i].alternate && BSstrlen(DAT_01190910[i].alternate)) ::Interface_PrintLine("%s (%s)",DAT_01190910[i].name,DAT_01190910[i].alternate);
+ else ::Interface_PrintLine("%s",DAT_01190910[i].name);
  }
  }
  if(search[0]) {
- DebugLog("----GAME SETTINGS--------------------");
+ ::Interface_PrintLine("----GAME SETTINGS--------------------");
  SettingArray settings(0,true);
  FUN_00404a70()->Collect(settings);
  unsigned old;
  for(old=0;old<settings.NiTArray_char_NiTMallocInterface_char_GetEffectiveSize();old++) {
  char* text=settings.FUN_00877a30(old);
  if(text) {
- if(old && BSstristr(text,search)) DebugLog("%s",text);
+ if(old && BSstristr(text,search)) ::Interface_PrintLine("%s",text);
  delete text;
  }
  }
- DebugLog("----INI SETTINGS--------------------");
+ ::Interface_PrintLine("----INI SETTINGS--------------------");
  SettingArray ini(0,true);
  FUN_0044f560()->Collect(ini);
  for(old=0;old<ini.NiTArray_char_NiTMallocInterface_char_GetEffectiveSize();old++) {
  char* name=ini.FUN_00877a30(old);
  if(name) {
- if(old && BSstristr(name,search)) DebugLog("%s",name);
+ if(old && BSstristr(name,search)) ::Interface_PrintLine("%s",name);
  delete name;
  }
  }
@@ -25048,7 +24925,6 @@ extern bool __cdecl Script_ParseParameters(const ScriptParameter*, const char*, 
 extern const char* __cdecl ActorValue_GetActorValueScriptName(int);
 extern bool __cdecl ActorValue_GetDerivedActorValue(ActorValueOwner*, int, float*);
 extern bool __cdecl ActorValue_IsFlagSet(int, unsigned int);
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005bd960
 // src: XBOX_PDB 0x005bd960
@@ -25067,31 +24943,30 @@ bool __cdecl Script_GetActorValueInfoFunction(const ScriptParameter* apParameter
         Actor* actorLocal = apRefObject;
         int id4 = requestedValue2;
         float initial_2 = actorLocal->GetBaseActorValueFloat((ActorValue::Index)id4);
-        DebugLog("GetActorValueInfo: %s on %s", ActorValue_GetActorValueScriptName(id4), actorLocal->TESObjectREFR_GetFullName());
-        DebugLog("...Current Value: %.2f Computed Base: %.2f ", actorLocal->GetCurrentActorValue((ActorValue::Index)id4), (double)initial_2);
+        ::Interface_PrintLine("GetActorValueInfo: %s on %s", ActorValue_GetActorValueScriptName(id4), actorLocal->TESObjectREFR_GetFullName());
+        ::Interface_PrintLine("...Current Value: %.2f Computed Base: %.2f ", actorLocal->GetCurrentActorValue((ActorValue::Index)id4), (double)initial_2);
         float current4 = reinterpret_cast<OtherActor_005bd960*>(actorLocal->FUN_004181e0())->values.GetCurrentActorValue((ActorValue::Index)id4);
         float delta = 0.0f;
         bool hasDelta4 = ActorValue_GetDerivedActorValue(static_cast<ActorValueOwner*>(actorLocal), id4, &delta);
         unsigned char hasModifier = 0;
         typedef float (__thiscall *ScriptGetActorValueModifier)(Actor*, int, unsigned char*);
         float modifier = ((ScriptGetActorValueModifier)(*(void***)actorLocal)[0x48c / 4])(actorLocal, id4, &hasModifier);
-        DebugLog("...Base Value components:");
-        DebugLog("......Reference Base Value: %.2f %s", (double)current4,
+        ::Interface_PrintLine("...Base Value components:");
+        ::Interface_PrintLine("......Reference Base Value: %.2f %s", (double)current4,
             static_cast<ScriptActorActions*>(actorLocal)->Actor_IsAutoCalc() ? "(auto-calculated)" : (actorLocal->IsCreature() ? "(creature)" : ""));
         if (hasDelta4) {
-            DebugLog("......Derived Value: %.2f %s", (double)delta,
+            ::Interface_PrintLine("......Derived Value: %.2f %s", (double)delta,
                 ((!actorLocal->IsPlayerRef() && !static_cast<ScriptActorActions*>(actorLocal)->Actor_IsAutoCalc() && ActorValue_IsFlagSet(id4, 0x80)) || actorLocal->IsCreature()) ? "(Ignored)" : "");
         }
-        if (hasModifier) DebugLog("......SetAV override: %.2f", (double)modifier);
-        DebugLog("...Modifiers: Temp: %.2f Perm: %.2f Damage: %.2f", (double)actorLocal->GetPermanentActorValueFloat((ActorValue::Index)id4), (double)actorLocal->GetDamageActorValue((ActorValue::Index)id4), (double)actorLocal->GetTemporaryActorValue((ActorValue::Index)id4));
+        if (hasModifier) ::Interface_PrintLine("......SetAV override: %.2f", (double)modifier);
+        ::Interface_PrintLine("...Modifiers: Temp: %.2f Perm: %.2f Damage: %.2f", (double)actorLocal->GetPermanentActorValueFloat((ActorValue::Index)id4), (double)actorLocal->GetDamageActorValue((ActorValue::Index)id4), (double)actorLocal->GetTemporaryActorValue((ActorValue::Index)id4));
         if (actorLocal->IsPlayerRef())
-            DebugLog("...Level-up Value: %.2f", (double)((Actor*)_g_thePlayer)->GetPermanentActorValueAdjustment((ActorValue::Index)id4));
+            ::Interface_PrintLine("...Level-up Value: %.2f", (double)((Actor*)_g_thePlayer)->GetPermanentActorValueAdjustment((ActorValue::Index)id4));
     }
     return true;
 }
 
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-void __cdecl DebugLog(const char*, ...);
 
 namespace ActorValue {
     bool GetFlag(int aiActorValue, unsigned int auiFlag);
@@ -25205,7 +25080,7 @@ bool __cdecl Cmd_DamageActorValue_Execute(const ScriptParameter* apParameters, c
             pActor->ModActorValue(m_eAssociatedActorValue, fAmount, 0);
         }
         else if (g_scriptConsoleOutput) {
-            DebugLog("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(m_eAssociatedActorValue));
+            ::Interface_PrintLine("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(m_eAssociatedActorValue));
         }
     }
     return true;
@@ -25232,7 +25107,7 @@ bool __cdecl Cmd_RestoreActorValue_Execute(const ScriptParameter* paramInfo, con
         if (!ActorValue::GetFlag(eAV, 0x4000)) {
             ((ScriptActorActions*)pActor)->Actor_RestoreActorValue(eAV, ActorValue::GetFlag(eAV, 0x200) ? -fValue : std::abs(fValue));
         } else if (g_scriptConsoleOutput) {
-            DebugLog("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(eAV));
+            ::Interface_PrintLine("Actor Value '%s' cannot be modified in scripts or the console.", ActorValue_GetActorValueScriptName(eAV));
         }
     }
     return true;
@@ -25244,7 +25119,6 @@ class ScriptParameter;
 extern bool __cdecl ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 extern bool __cdecl ActorValue_IsFlagSet(unsigned int, unsigned int);
 extern const char* __cdecl ActorValue_GetActorValueScriptName(unsigned int);
-extern void __cdecl Interface_PrintLine(const char*, const char*);
 extern const char DAT_0103a310[];
 typedef void (__thiscall *ActorValueChange)(Actor*, unsigned int, float, int);
 // @fnv 0x005be190
@@ -25264,7 +25138,7 @@ bool __cdecl Cmd_ForceActorValue_Execute(const ScriptParameter* parameters, cons
             float amount = (float)((double)newValue - (double)(reinterpret_cast<ActorValueOwner*>((char*)pActor + 0xa4))->GetCurrentActorValue((ActorValue::Index)actorValue));
             ((ActorValueChange)(*(void***)pActor)[0x3a4 / 4])(pActor, actorValue, amount, 0);
         } else if (g_scriptConsoleOutput) {
-            Interface_PrintLine(DAT_0103a310, ActorValue_GetActorValueScriptName(actorValue));
+            ::Interface_PrintLine(DAT_0103a310, ActorValue_GetActorValueScriptName(actorValue));
         }
     }
     return true;
@@ -25867,25 +25741,25 @@ bool Cmd_GetGameSetting_Execute(const ScriptParameter* parameters, const char* s
         case 3:
             result = *pSetting->Setting_Int();
             if (g_scriptConsoleOutput)
-                DebugLog("GameSetting %s >> %i",pSetting->FUN_0044ddc0(),*pSetting->Setting_Int());
+                ::Interface_PrintLine("GameSetting %s >> %i",pSetting->FUN_0044ddc0(),*pSetting->Setting_Int());
             break;
         case 5:
             result = *pSetting->Setting_Float_00403e20();
             if (g_scriptConsoleOutput)
-                DebugLog("GameSetting %s >> %.2f",pSetting->FUN_0044ddc0(),*pSetting->Setting_Float_00403e20());
+                ::Interface_PrintLine("GameSetting %s >> %.2f",pSetting->FUN_0044ddc0(),*pSetting->Setting_Float_00403e20());
             break;
         case 6:
             if (g_scriptConsoleOutput)
-                DebugLog("GameSetting %s >> '%s'",pSetting->FUN_0044ddc0(),pSetting->FUN_00403df0());
+                ::Interface_PrintLine("GameSetting %s >> '%s'",pSetting->FUN_0044ddc0(),pSetting->FUN_00403df0());
             break;
         default:
             if (g_scriptConsoleOutput)
-                DebugLog("GameSetting %s >> UNKNOWN TYPE",pSetting->FUN_0044ddc0());
+                ::Interface_PrintLine("GameSetting %s >> UNKNOWN TYPE",pSetting->FUN_0044ddc0());
             break;
         }
     } else {
         if (g_scriptConsoleOutput)
-            DebugLog("GameSetting %s >> NOT FOUND",name,pSetting->FUN_00403df0());
+            ::Interface_PrintLine("GameSetting %s >> NOT FOUND",name,pSetting->FUN_00403df0());
     }
     return true;
 }
@@ -26714,7 +26588,7 @@ bool __cdecl Script_IsAnimPlayingFunction(int apParameters, int apCompiledParams
             }
         }
         if (g_scriptConsoleOutput)
-            DebugLog("IsAnimPlaying -> %1.0f", afReturnValue);
+            ::Interface_PrintLine("IsAnimPlaying -> %1.0f", afReturnValue);
     }
     return true;
 }
@@ -27164,7 +27038,7 @@ bool __cdecl Script_AddSpellFunction(const ScriptParameter* apParameters, const 
             if (((ScriptAddSpell)(*(void***)pkActor)[0x3e0 / 4])(pkActor, pkSpell))
             {
                 afReturnValue = 1.0;
-                DebugLog("Actor Effect '%s' added to %s", pkSpell->TESModel_GetModel(), pkActor->TESObjectREFR_GetFullName());
+                ::Interface_PrintLine("Actor Effect '%s' added to %s", pkSpell->TESModel_GetModel(), pkActor->TESObjectREFR_GetFullName());
                 if (reinterpret_cast<void*>(pkActor) == _g_thePlayer)
                 {
                     BSStringT<char> kMessage;
@@ -27176,7 +27050,7 @@ bool __cdecl Script_AddSpellFunction(const ScriptParameter* apParameters, const 
             }
             else
             {
-                DebugLog("Actor Effect '%s' not added to %s", pkSpell->TESModel_GetModel(), pkActor->TESObjectREFR_GetFullName());
+                ::Interface_PrintLine("Actor Effect '%s' not added to %s", pkSpell->TESModel_GetModel(), pkActor->TESObjectREFR_GetFullName());
             }
         }
     }
@@ -27515,7 +27389,6 @@ struct DHS {
 };
 
 void __cdecl Script_GetNumericIDFromDouble(unsigned int*, const double*);
-void __cdecl _DebugLog(const char*, ...);
 char* __fastcall _ref_00726070(void*);
 TESContainer* __fastcall TESObjectREFR_HasContainer(TESObjectREFR*);
 
@@ -27534,7 +27407,7 @@ bool __cdecl Script_ShowVarsFunction(const ScriptParameter* apParameters, const 
             ScrS* script = ((FUN_005673e0_shell*)thisObj)->TESObjectREFR_GetScriptPointer();
             ScriptLocals* locals = ((FUN_005673e0_shell*)thisObj)->TESObjectREFR_GetScriptVariables();
             if (((NodeS*)script->GetVariableList())->_ref_008256d0()) {
-                _DebugLog("No variables in script %s", script->GetName());
+                ::Interface_PrintLine("No variables in script %s", script->GetName());
             } else {
                 NodeS* node = (NodeS*)script->GetVariableList();
                 while (locals != 0 && node != 0 && *node->_ref_006815c0() != 0) {
@@ -27544,11 +27417,11 @@ bool __cdecl Script_ShowVarsFunction(const ScriptParameter* apParameters, const 
                         unsigned int varId = 0;
                         double value = ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip->unk00, 0);
                         Script_GetNumericIDFromDouble(&varId, &value);
-                        _DebugLog("%s->%s = (%08X)", script->GetName(), _ref_00726070(&ip->unk18), varId);
+                        ::Interface_PrintLine("%s->%s = (%08X)", script->GetName(), _ref_00726070(&ip->unk18), varId);
                     } else if (ip->flag10) {
-                        _DebugLog("%s->%s = %d", script->GetName(), _ref_00726070(&ip->unk18), (int)((FUN_005a9140_shell*)locals)->FUN_005a9140(ip->unk00, 0));
+                        ::Interface_PrintLine("%s->%s = %d", script->GetName(), _ref_00726070(&ip->unk18), (int)((FUN_005a9140_shell*)locals)->FUN_005a9140(ip->unk00, 0));
                     } else {
-                        _DebugLog("%s->%s = %0.4f", script->GetName(), _ref_00726070(&ip->unk18), ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip->unk00, 0));
+                        ::Interface_PrintLine("%s->%s = %0.4f", script->GetName(), _ref_00726070(&ip->unk18), ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip->unk00, 0));
                     }
                 }
             }
@@ -27565,7 +27438,7 @@ bool __cdecl Script_ShowVarsFunction(const ScriptParameter* apParameters, const 
                     ScrS* script = ((FUN_004bde40_shell*)item)->FUN_004bde40();
                     ScriptLocals* locals = item->GetScriptLocals();
                     if (((NodeS*)script->GetVariableList())->_ref_008256d0()) {
-                        _DebugLog("No variables in script %s", script->GetName());
+                        ::Interface_PrintLine("No variables in script %s", script->GetName());
                     } else {
                         NodeS* node2 = (NodeS*)script->GetVariableList();
                         while (locals != 0 && node2 != 0 && *node2->_ref_006815c0() != 0) {
@@ -27575,11 +27448,11 @@ bool __cdecl Script_ShowVarsFunction(const ScriptParameter* apParameters, const 
                                 unsigned int varId = 0;
                                 double value = ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip2->unk00, 0);
                                 Script_GetNumericIDFromDouble(&varId, &value);
-                                _DebugLog("%s->%s = (%08X)", script->GetName(), _ref_00726070(&ip2->unk18), varId);
+                                ::Interface_PrintLine("%s->%s = (%08X)", script->GetName(), _ref_00726070(&ip2->unk18), varId);
                             } else if (ip2->flag10) {
-                                _DebugLog("%s->%s = %d", script->GetName(), _ref_00726070(&ip2->unk18), (int)((FUN_005a9140_shell*)locals)->FUN_005a9140(ip2->unk00, 0));
+                                ::Interface_PrintLine("%s->%s = %d", script->GetName(), _ref_00726070(&ip2->unk18), (int)((FUN_005a9140_shell*)locals)->FUN_005a9140(ip2->unk00, 0));
                             } else {
-                                _DebugLog("%s->%s = %0.4f", script->GetName(), _ref_00726070(&ip2->unk18), ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip2->unk00, 0));
+                                ::Interface_PrintLine("%s->%s = %0.4f", script->GetName(), _ref_00726070(&ip2->unk18), ((FUN_005a9140_shell*)locals)->FUN_005a9140(ip2->unk00, 0));
                             }
                         }
                     }
@@ -27592,19 +27465,19 @@ bool __cdecl Script_ShowVarsFunction(const ScriptParameter* apParameters, const 
         NodeS* list = ((DHS*)g_dataHandler)->TESDataHandler_GetGlobalList();
         if (list != 0) {
             if (!list->_ref_008256d0()) {
-                _DebugLog("--- Global Variables -----------------------------");
+                ::Interface_PrintLine("--- Global Variables -----------------------------");
                 while (list != 0) {
                     GlobalT* g = (GlobalT*)*list->_ref_006815c0();
                     if (g != 0) {
                         switch (((FUN_00529ea0_shell*)g)->FUN_00529ea0()) {
                         case 0x73:
-                            _DebugLog("%s = %d", g->GetEditorID(), (short)(int)((TESGlobalValueReader*)g)->GetValue());
+                            ::Interface_PrintLine("%s = %d", g->GetEditorID(), (short)(int)((TESGlobalValueReader*)g)->GetValue());
                             break;
                         case 0x6c:
-                            _DebugLog("%s = %d", g->GetEditorID(), (int)((TESGlobalValueReader*)g)->GetValue());
+                            ::Interface_PrintLine("%s = %d", g->GetEditorID(), (int)((TESGlobalValueReader*)g)->GetValue());
                             break;
                         case 0x66:
-                            _DebugLog("%s = %0.4f", g->GetEditorID(), (double)((TESGlobalValueReader*)g)->GetValue());
+                            ::Interface_PrintLine("%s = %0.4f", g->GetEditorID(), (double)((TESGlobalValueReader*)g)->GetValue());
                             break;
                         }
                     }
@@ -27711,7 +27584,6 @@ unsigned int TESQuest_GetPriority();
 };
 bool __cdecl ExtractQuest(int,int,int,int,int,int,int,QuestView**);
 void __cdecl Script_GetNumericIDFromDouble(unsigned int*, const double*);
-void __cdecl DebugLog(const char*,...);
 // @fnv 0x005c3960
 // src: XBOX_RETAIL_PDB 0x005c3960 (was EXE)
 // pdb: Script::ShowQuestVarsFunction | TESScriptFunctions.obj | retail, unique string literal, high
@@ -27726,7 +27598,7 @@ bool __cdecl Script_ShowQuestVarsFunction(int apParameters,int apCompiledParams,
             Script* script = quest->script.FUN_00726070();
             ScriptLocals* locals = quest->FUN_0059e300();
             if (script->GetVariableList()->IsEmpty()) {
-                DebugLog("No script variables on quest %s", quest->EditorName());
+                ::Interface_PrintLine("No script variables on quest %s", quest->EditorName());
             } else {
                 BSSimpleList<ScriptVariableInfo*>* node = script->GetVariableList();
                 while (locals && node && node->GetItem()) {
@@ -27736,19 +27608,19 @@ bool __cdecl Script_ShowQuestVarsFunction(int apParameters,int apCompiledParams,
                         unsigned int reference = 0;
                         double value = locals->GetVariable(var->data.uiID,0);
                         Script_GetNumericIDFromDouble(&reference,&value);
-                        DebugLog("%s->%s = (%08X)",script->GetName(),var->name.String(),reference);
+                        ::Interface_PrintLine("%s->%s = (%08X)",script->GetName(),var->name.String(),reference);
                     } else if (var->data.m_bIsString) {
-                        DebugLog("%s->%s = %d",script->GetName(),var->name.String(),(int)locals->GetVariable(var->data.uiID,0));
+                        ::Interface_PrintLine("%s->%s = %d",script->GetName(),var->name.String(),(int)locals->GetVariable(var->data.uiID,0));
                     } else {
-                        DebugLog("%s->%s = %0.4f",script->GetName(),var->name.String(),locals->GetVariable(var->data.uiID,0));
+                        ::Interface_PrintLine("%s->%s = %0.4f",script->GetName(),var->name.String(),locals->GetVariable(var->data.uiID,0));
                     }
                 }
             }
         }
-        DebugLog("--- Quest state -----------------------------");
-        DebugLog("Running?       %s",quest->TESQuest_GetEnabled() ? "Yes" : "No");
-        DebugLog("Current stage: %d",quest->FUN_0060d700());
-        DebugLog("Priority:      %d",quest->TESQuest_GetPriority());
+        ::Interface_PrintLine("--- Quest state -----------------------------");
+        ::Interface_PrintLine("Running?       %s",quest->TESQuest_GetEnabled() ? "Yes" : "No");
+        ::Interface_PrintLine("Current stage: %d",quest->FUN_0060d700());
+        ::Interface_PrintLine("Priority:      %d",quest->TESQuest_GetPriority());
     }
     return true;
 }
@@ -27774,7 +27646,6 @@ struct List5c3bf0 {
     ListNode5c3bf0* FUN_00455600();
 };
 extern List5c3bf0* DAT_011c3f2c;
-void Interface_PrintLine(const char* fmt, ...);
 
 // @fnv 0x005c3bf0
 // src: XBOX_PDB 0x005c3bf0
@@ -27788,7 +27659,7 @@ bool Script_ShowQuestsFunction()
         Obj5c3bf0* obj = *node->FUN_006815c0();
         node = node->FUN_00726070();
         if (obj) {
-            Interface_PrintLine("%s (%s) -- Stage %d", obj->GetName(), obj->TESQuest_GetEnabled() ? "On" : "Off", obj->FUN_0060d700());
+            ::Interface_PrintLine("%s (%s) -- Stage %d", obj->GetName(), obj->TESQuest_GetEnabled() ? "On" : "Off", obj->FUN_0060d700());
         }
     }
     return true;
@@ -27797,8 +27668,6 @@ bool Script_ShowQuestsFunction()
 namespace fnv_005c3cf0 {
 class ScriptParameter;
 
-
-void __cdecl DebugLog(const char*, ...);
 
 class IdleName {
 public:
@@ -28022,36 +27891,36 @@ bool Script_ShowAnimFunction(const ScriptParameter* apParameters, const char* ap
     if (apRefObject && reinterpret_cast<Animation*>(apRefObject->GetAnimData()) && apRefObject->IsActor()) {
         Actor* pActor = (Actor*)dynamic_cast<Actor*>(apRefObject);
         if (pActor) {
-            DebugLog("--- Actor Variables -----------------------------");
+            ::Interface_PrintLine("--- Actor Variables -----------------------------");
             if (pActor->FUN_00931850() != -1)
-                DebugLog("Process Level: %s", g_tblA[pActor->FUN_00931850()]);
-            DebugLog("Wants Weapon Drawn %d, Weapon Drawn %d", pActor->GetCurrentProcess()->IsFirstActorFlagSet(), pActor->GetCurrentProcess()->IsAdditionalActorFlagSet());
+                ::Interface_PrintLine("Process Level: %s", g_tblA[pActor->FUN_00931850()]);
+            ::Interface_PrintLine("Wants Weapon Drawn %d, Weapon Drawn %d", pActor->GetCurrentProcess()->IsFirstActorFlagSet(), pActor->GetCurrentProcess()->IsAdditionalActorFlagSet());
             if (pActor->GetAnimAction() != -1)
-                DebugLog("Animation Action: %s", g_tblB[pActor->GetAnimAction()]);
-            DebugLog("Life State: %s", g_tblC[((ScriptActorActions*)pActor)->GameSettingCollection_File()]);
-            DebugLog("Sit/Sleep State: %s", g_tblD[pActor->GetCurrentProcess()->GetSitSleepState()]);
-            DebugLog("Knock State: %s", g_tblE[pActor->GetCurrentProcess()->GetKnockedState()]);
-            DebugLog("Has RagDoll: %s", pActor->FUN_vt38c() ? "Yes" : "No");
+                ::Interface_PrintLine("Animation Action: %s", g_tblB[pActor->GetAnimAction()]);
+            ::Interface_PrintLine("Life State: %s", g_tblC[((ScriptActorActions*)pActor)->GameSettingCollection_File()]);
+            ::Interface_PrintLine("Sit/Sleep State: %s", g_tblD[pActor->GetCurrentProcess()->GetSitSleepState()]);
+            ::Interface_PrintLine("Knock State: %s", g_tblE[pActor->GetCurrentProcess()->GetKnockedState()]);
+            ::Interface_PrintLine("Has RagDoll: %s", pActor->FUN_vt38c() ? "Yes" : "No");
             if (pActor->Actor_IsInCombat() && pActor->GetCombatTarget())
-                DebugLog("In Combat with \"%s\" (%08x)", pActor->GetCombatTarget()->GetFullName(), pActor->GetCombatTarget()->GetFormID());
+                ::Interface_PrintLine("In Combat with \"%s\" (%08x)", pActor->GetCombatTarget()->GetFullName(), pActor->GetCombatTarget()->GetFormID());
             if (pActor->GetCombatOpponent())
-                DebugLog("Current package target \"%s\" (%08x)", pActor->GetCombatOpponent()->GetFullName(), pActor->GetCombatOpponent()->GetFormID());
+                ::Interface_PrintLine("Current package target \"%s\" (%08x)", pActor->GetCombatOpponent()->GetFullName(), pActor->GetCombatOpponent()->GetFormID());
         }
         Animation* pAnim = reinterpret_cast<Animation*>(apRefObject->GetAnimData());
         if (pAnim) {
-            DebugLog("--- Animation -------------------------------");
-            DebugLog("Anims Loading: %d", pAnim->GetCount());
+            ::Interface_PrintLine("--- Animation -------------------------------");
+            ::Interface_PrintLine("Anims Loading: %d", pAnim->GetCount());
             for (int i = 0; i < 8; i++) {
                 AnimSeq* pForwardSequence = pAnim->GetControllerSequence(i);
                 if (pForwardSequence) {
                     unsigned short usGroup = pAnim->GetGroupID(i);
-                    DebugLog("%s -> %s/%s/%s", g_sectionNames[i], g_groupNamesA[GetGroupIdxB(usGroup)], g_groupNamesB[GetGroupIdxA(usGroup)], g_animGroupInfo[TESAnimGroup::GetType(usGroup)].name);
+                    ::Interface_PrintLine("%s -> %s/%s/%s", g_sectionNames[i], g_groupNamesA[GetGroupIdxB(usGroup)], g_groupNamesB[GetGroupIdxA(usGroup)], g_animGroupInfo[TESAnimGroup::GetType(usGroup)].name);
                 }
             }
             if (pAnim->spIdle)
-                DebugLog("IdleAnim: %s", ((IdleHolder*)pAnim->spIdle)->GetIdleForm()->GetName());
+                ::Interface_PrintLine("IdleAnim: %s", ((IdleHolder*)pAnim->spIdle)->GetIdleForm()->GetName());
             if (pAnim->spQueuedIdle)
-                DebugLog("IdleAnim Queued: %s", ((IdleHolder*)pAnim->spQueuedIdle)->GetIdleForm()->GetName());
+                ::Interface_PrintLine("IdleAnim Queued: %s", ((IdleHolder*)pAnim->spQueuedIdle)->GetIdleForm()->GetName());
         }
     }
     return true;
@@ -30969,7 +30838,6 @@ extern IdleManager* DAT_011cb6a0;
 struct IdleTLS {
     bool bDebug;
 };
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005cb0c0
 // src: XBOX_PDB 0x005cb0c0
@@ -31004,7 +30872,7 @@ bool __cdecl Script_PickIdleFunction(const ScriptParameter* apParameters, const 
                     reinterpret_cast<AIProcess*>(static_cast<const Actor*>(actor)->GetCurrentProcess())->SetFlag(0x80);
                 }
                 if (g_scriptConsoleOutput) {
-                    DebugLog("Picked Idle '%s' (%08X) file: %s", idle->GetEditorID(), idle->GetFormID(), idle->model.GetModelFilePath());
+                    ::Interface_PrintLine("Picked Idle '%s' (%08X) file: %s", idle->GetEditorID(), idle->GetFormID(), idle->model.GetModelFilePath());
                 }
             }
         }
@@ -31150,7 +31018,7 @@ bool __cdecl Script_PlayIdleFunction(const ScriptParameter* apParameters, const 
                     actor->MobileObject::FUN_008d8520()->AddPostAnimAction(static_cast<BaseProcess::PostAnimAction>(0x80));
                 }
                 if (g_scriptConsoleOutput)
-                    _DebugLog("PlayIdle found '%s' (%08X) file: %s", idle->GetName(),
+                    ::Interface_PrintLine("PlayIdle found '%s' (%08X) file: %s", idle->GetName(),
                               idle->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), reinterpret_cast<SharedModel*>(reinterpret_cast<char*>(idle) + 0x18)->GetModelFilePath());
             }
             }
@@ -31261,10 +31129,10 @@ bool __cdecl Cmd_ShowQuestLog_Execute(const ScriptParameter* paramInfo, const ch
         ourMemset(acText, 0, sizeof(acText));
         _mbsnbcpy_(acText, pkChallengeTmp->TESQuestStageItem_GetLogEntry(pkTargetVal), 0x103);
         ChalValue5cb* pkValue = pkChallengeTmp->FUN_008d8520();
-        DebugLog("------------------------------------------------");
-        DebugLog("%d of %s, %d", pkValue->Date_GetDay(), DAT_01189588[pkValue->Date_GetMonth()]->FUN_00403df0(), pkValue->Date_GetYear());
-        DebugLog("%s", pkChallengeTmp->FUN_005e3fa0()->kFullName.TESModel_GetModel());
-        DebugLog("%s", acText);
+        ::Interface_PrintLine("------------------------------------------------");
+        ::Interface_PrintLine("%d of %s, %d", pkValue->Date_GetDay(), DAT_01189588[pkValue->Date_GetMonth()]->FUN_00403df0(), pkValue->Date_GetYear());
+        ::Interface_PrintLine("%s", pkChallengeTmp->FUN_005e3fa0()->kFullName.TESModel_GetModel());
+        ::Interface_PrintLine("%s", acText);
     }
     return true;
 }
@@ -31319,10 +31187,10 @@ bool __cdecl Cmd_ShowFullQuestLog_Execute(const ScriptParameter* param,const cha
   ourMemset(buffer,0,260);
   _mbsnbcpy_(buffer,(void*)node->TESQuestStageItem_GetLogEntry(item),(void*)259);
   object=node->FUN_008d8520();
-  DebugLog("------------------------------------------------");
-  DebugLog("%d of %s, %d",object->Date_GetDay(),DAT_01189588[object->Date_GetMonth()]->FUN_00403df0(),object->Date_GetYear());
-  DebugLog("%s",node->FUN_005e3fa0()->fullName.GetFullName());
-  DebugLog("%s",buffer);
+  ::Interface_PrintLine("------------------------------------------------");
+  ::Interface_PrintLine("%d of %s, %d",object->Date_GetDay(),DAT_01189588[object->Date_GetMonth()]->FUN_00403df0(),object->Date_GetYear());
+  ::Interface_PrintLine("%s",node->FUN_005e3fa0()->fullName.GetFullName());
+  ::Interface_PrintLine("%s",buffer);
  }
  return true;
 }
@@ -31401,7 +31269,7 @@ bool Script_LockFunction(const ScriptParameter* apParameters, const char* apComp
     }
 
     if (g_scriptConsoleOutput)
-        DebugLog("Locked %s with lock level %d", apRefObject->GetDisplayName(), iLockLevel);
+        ::Interface_PrintLine("Locked %s with lock level %d", apRefObject->GetDisplayName(), iLockLevel);
 
     return true;
 }
@@ -32526,7 +32394,6 @@ struct ActorCD : RefCD { ProcCD* FUN_008d8520(); void* FUN_00931850(); };
 struct ManagerCD { bool FUN_00469860(unsigned); };
 struct SettingCD { int* Setting_Int(); };
 extern bool Script_ParseParameters(void*, void*, void*, RefCD*, RefCD*, RefCD*, void*, int*, float*, float*, float*);
-extern void Interface_PrintLine(const char*, ...);
 extern void Warning_005b5e40(const char*, ...);
 extern void* FUN_004537b0();
 extern void TaskQueueInterface_QueueScriptFunctionCall(void*, int, RefCD*, ...);
@@ -32545,7 +32412,7 @@ bool CmdCD::Script_MoveToFadeFunction(void* apParameters, void* apCompiledParams
     if (!Script_ParseParameters(apParameters,apCompiledParams,auiOffset,apRefObject,apContainer,apScript,apScriptLocals,&p,&h,&a,&i)) return false;
     if (apRefObject && !apRefObject->TESObjectREFR_CanBeMoved()) {
         if (g_scriptConsoleOutput)
-            Interface_PrintLine(&DAT_0103a598,apRefObject->v76());
+            ::Interface_PrintLine(&DAT_0103a598,apRefObject->v76());
         if (!(*(ManagerCD**)&DAT_011c3f2c)->FUN_00469860(apScript->GetHavokWorldObjectCountInSceneGraph_0084e3a0()))
             Warning_005b5e40(&DAT_0103a538,apScript->v76(),apScript->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),apRefObject->v76(),apRefObject->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
         return true;
@@ -32579,7 +32446,6 @@ class ScriptParameter;
 
 
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
-void __cdecl DebugLog(const char*, ...);
 
 class QuestPlayer {
 public:
@@ -32604,7 +32470,7 @@ bool __cdecl Script_MoveToQuestTargetFunction(const ScriptParameter* apParameter
     if (((QuestPlayer*)g_thePlayer)->GetActiveQuest()) {
         BSSimpleList<RegionObjectEntry*>* pNode = ((QuestPlayer*)g_thePlayer)->GetCurrentQuestTargets();
         if (!pNode)
-            DebugLog("No current targets");
+            ::Interface_PrintLine("No current targets");
         int i = 0;
         while (pNode && pNode->GetItem() && i < iTarget) {
             RegionObjectEntry* pTarget = pNode->GetItem();
@@ -32613,7 +32479,7 @@ bool __cdecl Script_MoveToQuestTargetFunction(const ScriptParameter* apParameter
             i++;
         }
     } else {
-        DebugLog("No active quest");
+        ::Interface_PrintLine("No active quest");
     }
 
     if (pRef)
@@ -32639,7 +32505,6 @@ struct PlayerSpellStub
 };
 
 extern PlayerSpellStub* g_pSpellPlayer;
-void __cdecl DebugLog(const char*, ...);
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 
 // @fnv 0x005cd750
@@ -32660,7 +32525,7 @@ bool __cdecl Script_SelectPlayerSpellFunction(const ScriptParameter* apParameter
         else
             g_pSpellPlayer->PlayerCharacter_SetSelectedScroll(pBookForm);
         if (g_scriptConsoleOutput)
-            DebugLog("Player Spell set to %s", !pSpell ? "NONE" : pSpell->GetFullName());
+            ::Interface_PrintLine("Player Spell set to %s", !pSpell ? "NONE" : pSpell->GetFullName());
     }
     return true;
 }
@@ -32803,7 +32668,6 @@ struct ValueContext {
     int GetHavokWorldObjectCountInSceneGraph_0084e3a0();
 };
 extern void __cdecl FUN_005acc70(int* value, double* result);
-extern void __cdecl Interface_PrintLine(const char* label, int value);
 extern char DAT_0103b76c;
 typedef ValueContext* (__thiscall *ActorContextMethod)(Actor*);
 // @fnv 0x005ce480
@@ -32824,7 +32688,7 @@ bool __cdecl Script_GetCombatTargetFunction(const ScriptParameter* apParameters,
         }
     }
     if (g_scriptConsoleOutput)
-        Interface_PrintLine(&DAT_0103b76c, value);
+        ::Interface_PrintLine(&DAT_0103b76c, value);
     return true;
 }
 
@@ -32859,7 +32723,8 @@ bool __cdecl Script_SetForceRun(
             action->Actor_SetForceRun(false);
         }
         if (g_scriptConsoleOutput) {
-            _DebugLog(str_0103b804, set);
+            // PC 005CE85D passes a single int despite the %0.2f format.
+            ::Interface_PrintLine(str_0103b804, set);
         }
     }
     return true;
@@ -32880,7 +32745,7 @@ bool __cdecl Script_GetForceSneak(const ScriptParameter* apParameters, const cha
         afReturnValue = 1.0;
     }
     if (g_scriptConsoleOutput) {
-        DebugLog("GetForceSneak >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetForceSneak >> %0.2f", afReturnValue);
     }
     return true;
 }
@@ -32905,7 +32770,8 @@ bool __cdecl Script_SetForceSneak(const ScriptParameter* apParameters, const cha
             actor->SetForceSneak(false);
         }
         if (g_scriptConsoleOutput) {
-            DebugLog("SetForceSneak >> %0.2f", value);
+            // PC 005CE9BD passes a single int despite the %0.2f format.
+            ::Interface_PrintLine("SetForceSneak >> %0.2f", value);
         }
     }
     return true;
@@ -32966,8 +32832,6 @@ struct SDO_OpenCloseForm
 bool __cdecl SDO_ExtractArgs(void* apParams, void* apCompiled, unsigned int* apOffset, SDO_Ref* apRef,
                              SDO_Ref* apContainer, void* apScript, void* apLocals, int* apOut);
 
-void __cdecl DebugLog(const char*, ...);
-
 // @fnv 0x005cebf0
 // src: XBOX_PDB 0x005cebf0
 // pdb: Script::SetDefaultOpenFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -32999,7 +32863,8 @@ bool __cdecl Script_SetDefaultOpenFunction(void* apParameters, void* apCompiledP
         SDO_OpenCloseForm::SetOpenState(apRefObject, bIsOpen, true);
     }
     if (g_scriptConsoleOutput)
-        DebugLog("SetDefaultOpen >> %0.2f", iOpen2);
+        // PC 005CED1C passes a single int despite the %0.2f format.
+        ::Interface_PrintLine("SetDefaultOpen >> %0.2f", iOpen2);
     return true;
 }
 
@@ -33333,17 +33198,17 @@ bool __cdecl Script_PlayMagicShader(const ScriptParameter* apParameters, const c
         ((ShaderEffectQueue*)&DAT_011e0e80)->ProcessLists_AddTempEffect(shader);
         if (g_scriptConsoleOutput) {
             if (((MobileObject*)reference)->GetFullName())
-                DebugLog("Shader effect has been applied to %s", ((MobileObject*)reference)->GetFullName());
+                ::Interface_PrintLine("Shader effect has been applied to %s", ((MobileObject*)reference)->GetFullName());
             else
-                DebugLog("Shader effect has been applied to reference");
+                ::Interface_PrintLine("Shader effect has been applied to reference");
         }
     } else {
         delete shader;
         if (g_scriptConsoleOutput) {
             if (((MobileObject*)reference)->GetFullName())
-                DebugLog("Shader effect initialization failed for %s", ((MobileObject*)reference)->GetFullName());
+                ::Interface_PrintLine("Shader effect initialization failed for %s", ((MobileObject*)reference)->GetFullName());
             else
-                DebugLog("Shader effect initialization failed for reference");
+                ::Interface_PrintLine("Shader effect initialization failed for reference");
         }
     }
     return true;
@@ -33589,8 +33454,8 @@ bool Script_PlayMagicEffect(const ScriptParameter* apParameters, const char* apC
   EffectInstance* position = BSTempEffectParticle_Spawn(reference->FUN_008d6f30(),1.0f,applied->model.v5(),direction,angles,1.0f,7,0);
   position->PlaySequence("SpecialIdle_HitEffect");
   if (g_scriptConsoleOutput) {
-   if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
-   else Interface_PrintLine("Visual effect has been applied to reference");
+   if (reference->TESObjectREFR_GetFullName()) ::Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
+   else ::Interface_PrintLine("Visual effect has been applied to reference");
   }
   return true;
  }
@@ -33599,14 +33464,14 @@ bool Script_PlayMagicEffect(const ScriptParameter* apParameters, const char* apC
  if (effect && effect->v49()) {
   ((EffectManager*)&DAT_011e0e80)->ProcessLists_AddTempEffect(effect);
   if (g_scriptConsoleOutput) {
-   if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
-   else Interface_PrintLine("Visual effect has been applied to reference");
+   if (reference->TESObjectREFR_GetFullName()) ::Interface_PrintLine("Visual effect has been applied to %s",reference->TESObjectREFR_GetFullName());
+   else ::Interface_PrintLine("Visual effect has been applied to reference");
   }
  } else {
   delete effect;
   if (g_scriptConsoleOutput) {
-   if (reference->TESObjectREFR_GetFullName()) Interface_PrintLine("Visual effect initialization failed for %s",reference->TESObjectREFR_GetFullName());
-   else Interface_PrintLine("Visual effect initialization failed for reference");
+   if (reference->TESObjectREFR_GetFullName()) ::Interface_PrintLine("Visual effect initialization failed for %s",reference->TESObjectREFR_GetFullName());
+   else ::Interface_PrintLine("Visual effect initialization failed for reference");
   }
  }
  return true;
@@ -33645,13 +33510,12 @@ bool __cdecl Script_IsActorRidingHorseFunction(const ScriptParameter* apParamete
 {
     bool bResult = Script_IsActorRidingHorseConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        static_cast<void (__cdecl*)(const char*, ...)>(Interface_PrintLine)("Is actor riding horse >> %0.2f", *afReturnValue);
+        ::Interface_PrintLine("Is actor riding horse >> %0.2f", *afReturnValue);
     return bResult;
 }
 
 namespace fnv_005d2910 {
 extern "C" bool __cdecl Cmd_Shared_Eval_5a2a50(void*, int, int, double*);
-extern "C" void __cdecl Interface_PrintLine(const char*, ...);
 extern const char DAT_0103bed4[];
 
 // @fnv 0x005d2910
@@ -33663,7 +33527,7 @@ extern "C" bool __cdecl Script_IsPlayersLastRiddenHorseFunction(void* first, voi
 {
     bool success = Cmd_Shared_Eval_5a2a50(condition, 0, 0, result);
     if (g_scriptConsoleOutput) {
-        Interface_PrintLine(DAT_0103bed4, *result);
+        ::Interface_PrintLine(DAT_0103bed4, *result);
     }
     return success;
 }
@@ -33797,7 +33661,6 @@ extern unsigned char DAT_011c7a65;
 
 bool __cdecl Script_ParseParameters(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, char*, float*);
 int __cdecl BSstricmp(const char*, const char*);
-void __cdecl Interface_PrintLine(const char*, ...);
 void __cdecl BGSAutoWater_GeneratePlaceableWaterForCell(void*);
 bool __cdecl TESWaterSystem_GetWaterEnabled();
 void __cdecl BSsprintf(char*, unsigned int, const char*, ...);
@@ -33812,12 +33675,11 @@ extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(long lo
 // pdb locals: input, value, pkWaterProp, pobj, pprop, Ticks, End, TicksPerSecond, pcmsg, Start, fTicksPerMicrosecond
 bool __cdecl Script_ModifyWaterShader(const ScriptParameter* apParameters, const char* apCompiledParams, TESObjectREFR* apRefObject, TESObjectREFR* apContainer, Script* apScript, ScriptLocals* apScriptLocals, double& afReturnValue, unsigned int& auiOffset)
 {
-    extern void __cdecl Interface_PrintLine(const char*, ...);
     WaterObj* p;
     float value = 0.0f;
     char buf[512];
     if (!Script_ParseParameters(apParameters, apCompiledParams, &auiOffset, apRefObject, apContainer, apScript, apScriptLocals, buf, &value)) {
-        Interface_PrintLine("reflectamt, fresnel, opacity, speed, noise, reflect, refract, lod");
+        ::Interface_PrintLine("reflectamt, fresnel, opacity, speed, noise, reflect, refract, lod");
         return false;
     }
     p = 0;
@@ -33835,68 +33697,68 @@ bool __cdecl Script_ModifyWaterShader(const ScriptParameter* apParameters, const
         if (value >= 0.0f && value <= 1.0f) {
             if (p) {
                 p->fbc = value;
-                Interface_PrintLine("set water reflectivity amount to %f", (double)value);
+                ::Interface_PrintLine("set water reflectivity amount to %f", (double)value);
                 p->f7f = 0;
             } else {
                 DAT_011ff3ec = value;
-                Interface_PrintLine("set water reflectivity amount to %f", (double)value);
+                ::Interface_PrintLine("set water reflectivity amount to %f", (double)value);
                 DAT_011c7a65 = 1;
             }
         } else {
-            Interface_PrintLine("usage : mws reflectamt (0.0 - 1.0)", (double)value);
+            ::Interface_PrintLine("usage : mws reflectamt (0.0 - 1.0)", (double)value);
         }
     } else if (!BSstricmp(buf, "distort")) {
         if (p) {
             p->fc4 = value;
-            Interface_PrintLine("set water distortion amount to %f", (double)value);
+            ::Interface_PrintLine("set water distortion amount to %f", (double)value);
             p->f7f = 0;
         } else {
             DAT_011ff3f4 = value;
-            Interface_PrintLine("set water distortion amount to %f", (double)value);
+            ::Interface_PrintLine("set water distortion amount to %f", (double)value);
             DAT_011c7a65 = 1;
         }
     } else if (!BSstricmp(buf, "fresnel")) {
         if (value >= 0.0f && value <= 1.0f) {
             if (p) {
                 p->f118 = value;
-                Interface_PrintLine("set fresnel term to %f", (double)value);
+                ::Interface_PrintLine("set fresnel term to %f", (double)value);
                 p->f7f = 0;
             } else {
                 DAT_011ff10c = value;
-                Interface_PrintLine("set fresnel term to %f", (double)value);
+                ::Interface_PrintLine("set fresnel term to %f", (double)value);
                 DAT_011c7a65 = 1;
             }
         } else {
-            Interface_PrintLine("usage : mws fresnel (0.0 - 1.0)", (double)value);
+            ::Interface_PrintLine("usage : mws fresnel (0.0 - 1.0)", (double)value);
         }
     } else if (!BSstricmp(buf, "opacity")) {
         if (value >= 0.0f && value <= 100.0f) {
             if (p) {
                 p->fc0 = value / 100.0f;
-                Interface_PrintLine("set water opacity to %d", (int)value);
+                ::Interface_PrintLine("set water opacity to %d", (int)value);
                 p->f7f = 0;
             } else {
                 DAT_011ff3f0 = value / 100.0f;
-                Interface_PrintLine("set water opacity to %d", (int)value);
+                ::Interface_PrintLine("set water opacity to %d", (int)value);
                 DAT_011c7a65 = 1;
             }
         } else {
-            Interface_PrintLine("usage : mws opacity (0.0 - 100.0)", (double)value);
+            ::Interface_PrintLine("usage : mws opacity (0.0 - 100.0)", (double)value);
         }
     } else if (!BSstricmp(buf, "blend")) {
     } else if (!BSstricmp(buf, "noise")) {
         if (value >= 0.0f && value <= 100.0f) {
             if (p) {
                 p->f11c = value;
-                Interface_PrintLine("set noise scale to %f", (double)value);
+                ::Interface_PrintLine("set noise scale to %f", (double)value);
                 p->f7f = 0;
             } else {
                 DAT_011ffe48 = value;
-                Interface_PrintLine("set noise to %f", (double)value);
+                ::Interface_PrintLine("set noise to %f", (double)value);
                 DAT_011c7a65 = 1;
             }
         } else {
-            Interface_PrintLine("usage : mws noise (0.0 - 100.0)", (double)value);
+            ::Interface_PrintLine("usage : mws noise (0.0 - 100.0)", (double)value);
         }
     } else if (!BSstricmp(buf, "off")) {
         if (p) {
@@ -33948,65 +33810,65 @@ bool __cdecl Script_ModifyWaterShader(const ScriptParameter* apParameters, const
         if (p) {
             if (p->f80) {
                 p->f80 = 0;
-                Interface_PrintLine("Toggle Reflections : OFF");
+                ::Interface_PrintLine("Toggle Reflections : OFF");
             } else {
                 p->f80 = 1;
-                Interface_PrintLine("Toggle Reflections : ON");
+                ::Interface_PrintLine("Toggle Reflections : ON");
             }
         } else {
             if (*DAT_011c7b6c.FUN_00408d60()) {
                 DAT_011c7b6c.Setting_SetValueB(0);
-                Interface_PrintLine("Toggle Global Water Reflections : OFF");
+                ::Interface_PrintLine("Toggle Global Water Reflections : OFF");
             } else {
                 DAT_011c7b6c.Setting_SetValueB(1);
-                Interface_PrintLine("Toggle Global Water Reflections : ON");
+                ::Interface_PrintLine("Toggle Global Water Reflections : ON");
             }
         }
     } else if (!BSstricmp(buf, "refract")) {
         if (p) {
             if (p->f81) {
                 p->f81 = 0;
-                Interface_PrintLine("Toggle Refractions : OFF");
+                ::Interface_PrintLine("Toggle Refractions : OFF");
             } else {
                 p->f80 = 1;
-                Interface_PrintLine("Toggle Refractions : ON");
+                ::Interface_PrintLine("Toggle Refractions : ON");
             }
         } else {
             if (*DAT_011c7c60.FUN_00408d60()) {
                 DAT_011c7c60.Setting_SetValueB(0);
-                Interface_PrintLine("Toggle Global Water Refractions : OFF");
+                ::Interface_PrintLine("Toggle Global Water Refractions : OFF");
             } else {
                 DAT_011c7c60.Setting_SetValueB(1);
-                Interface_PrintLine("Toggle Global Water Refractions : ON");
+                ::Interface_PrintLine("Toggle Global Water Refractions : ON");
             }
         }
     } else if (!BSstricmp(buf, "depth")) {
         if (p) {
             if (p->f63) {
                 p->f63 = 0;
-                Interface_PrintLine("Toggle Depth : OFF");
+                ::Interface_PrintLine("Toggle Depth : OFF");
             } else {
                 p->f63 = 1;
-                Interface_PrintLine("Toggle Depth : ON");
+                ::Interface_PrintLine("Toggle Depth : ON");
             }
         } else {
             if (*DAT_011c7bbc.FUN_00408d60()) {
                 DAT_011c7bbc.Setting_SetValueB(0);
-                Interface_PrintLine("Toggle Global Water Depth : OFF");
+                ::Interface_PrintLine("Toggle Global Water Depth : OFF");
             } else {
                 DAT_011c7bbc.Setting_SetValueB(1);
-                Interface_PrintLine("Toggle Global Water Depth : ON");
+                ::Interface_PrintLine("Toggle Global Water Depth : ON");
             }
         }
     } else if (!BSstricmp(buf, "fog")) {
         if (value >= 0.0f && value <= 100.0f) {
             if (p) {
                 p->f120 = value / 100.0f;
-                Interface_PrintLine("set fog amount to %d", (int)value);
+                ::Interface_PrintLine("set fog amount to %d", (int)value);
                 p->f7f = 0;
             } else {
                 DAT_011ff414 = value / 100.0f;
-                Interface_PrintLine("set fog amount to %d", (int)value);
+                ::Interface_PrintLine("set fog amount to %d", (int)value);
                 DAT_011c7a65 = 1;
             }
         }
@@ -34014,7 +33876,7 @@ bool __cdecl Script_ModifyWaterShader(const ScriptParameter* apParameters, const
         if (((Host5d*)DAT_011dea10)->DetailedActorPathHandler_GetCurrentNodeIndex()) {
             ((Host5d*)DAT_011dea10)->DetailedActorPathHandler_GetCurrentNodeIndex()->TESWaterSystem_DisplayWater(1, 1, 1);
         }
-        Interface_PrintLine("Toggle LOD Water");
+        ::Interface_PrintLine("Toggle LOD Water");
     } else if (!BSstricmp(buf, "autowater")) {
         double secondsPerTick = 1000.0;
         long long freq;
@@ -34141,7 +34003,7 @@ bool Script_CompleteAllQuestStages(const ScriptParameter* apParameters, const ch
     }
     Script_SetProcessScripts(bProcess_);
     if (g_scriptConsoleOutput) {
-        DebugLog("All Quest Stages Completed.", *afReturnValue);
+        ::Interface_PrintLine("All Quest Stages Completed.", *afReturnValue);
     }
     return true;
 }
@@ -34149,7 +34011,6 @@ bool Script_CompleteAllQuestStages(const ScriptParameter* apParameters, const ch
 namespace s5d4a50 {
 
 void Script_IsEssentialConditionFunction(void* pvRef, int apParam1, int apParam2, double* afReturnValue);
-void Interface_PrintLine(const char* pcFormat, ...);
 
 static const char s_szIsEssentialFormat[] = "IsEssential >> %0.2f";
 
@@ -34162,13 +34023,12 @@ bool Script_IsEssentialFunction(void* pvParamInfo, void* pvScriptData, void* pvT
 {
     Script_IsEssentialConditionFunction(pvThisObj, 0, 0, pdResult);
     if (g_scriptConsoleOutput)
-        Interface_PrintLine(s_szIsEssentialFormat, *pdResult);
+        ::Interface_PrintLine(s_szIsEssentialFormat, *pdResult);
     return true;
 }
 
 }
 
-void _DebugLog(const char* apFormat, ...);
 bool Script_GetTimeDeadConditionFunction(TESObjectREFR*, void*, void*, double&);
 // @fnv 0x005d4b40
 // src: XBOX_PDB 0x005d4b40
@@ -34178,7 +34038,7 @@ bool Script_GetTimeDeadFunction(const ScriptParameter* apParameters, const char*
 {
     Script_GetTimeDeadConditionFunction(apRefObject, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        _DebugLog("time dead >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("time dead >> %0.2f", afReturnValue);
     return true;
 }
 
@@ -34498,7 +34358,6 @@ public:
     virtual unsigned char GetPerkRank(PerkStub* perk, bool teammate);
     const char* GetActorName();
 };
-void __cdecl DebugLog(const char*, ...);
 extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
 
 // @fnv 0x005d4d90
@@ -34521,7 +34380,7 @@ bool Script_AddPerkFunction(const ScriptParameter* apParameters, const char* apC
         {
             pActor->AddPerk(pkPerk, ucRank + 1, bVal);
             if (g_scriptConsoleOutput)
-                DebugLog("Added Perk %s to %s with rank %i", pkPerk->fullName.GetName(), pActor->GetActorName(), ucRank + 1);
+                ::Interface_PrintLine("Added Perk %s to %s with rank %i", pkPerk->fullName.GetName(), pActor->GetActorName(), ucRank + 1);
             afReturnValue = ucRank + 1;
         }
         else
@@ -34570,7 +34429,7 @@ bool __cdecl Script_GetLastHitCriticalFunction(const ScriptParameter* apParamete
 {
     Script_GetLastHitCriticalConditionFunction(thisObj, 0, 0, afReturnValue);
     if (g_scriptConsoleOutput)
-        DebugLog("GetLastHitCritical >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetLastHitCritical >> %0.2f", afReturnValue);
     return true;
 }
 
@@ -34734,9 +34593,6 @@ unsigned int __cdecl FUN_00ec6130(const char* str);
 
 int __cdecl BSstricmp(const char* a, const char* b);
 
-void __cdecl Interface_PrintLine(const char* format, ...);
-void __cdecl Interface_PrintLine(const char* format, double val);
-
 // @fnv 0x005d5850
 // src: XBOX_RETAIL_PDB 0x005d5850 (was EXE)
 // pdb: Script::ToggleCombatDebugFunction | TESScriptFunctions.obj | retail, unique string literal, high
@@ -34826,7 +34682,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103cad4, anyOn ? DAT_010399b8 : DAT_010399bc);
+            ::Interface_PrintLine(DAT_0103cad4, anyOn ? DAT_010399b8 : DAT_010399bc);
 
     } else if (!BSstricmp(name, DAT_0103cacc)) {
 
@@ -34834,7 +34690,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103ca9c, *DAT_011f1680.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103ca9c, *DAT_011f1680.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103ca90)) {
 
@@ -34842,7 +34698,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103ca60, *DAT_011f16c0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103ca60, *DAT_011f16c0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103ca58) || !BSstricmp(name, DAT_0103ca4c)) {
 
@@ -34850,7 +34706,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103ca24, *DAT_011f1674.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103ca24, *DAT_011f1674.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103ca18) || !BSstricmp(name, DAT_0103ca08)) {
 
@@ -34858,7 +34714,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c9dc, *DAT_011f16e0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c9dc, *DAT_011f16e0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c9d4) || !BSstricmp(name, DAT_0103c9c4)) {
 
@@ -34866,7 +34722,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c990, *DAT_011f168c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c990, *DAT_011f168c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c988)) {
 
@@ -34874,7 +34730,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c964, *DAT_011f1ba0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c964, *DAT_011f1ba0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c95c)) {
 
@@ -34882,7 +34738,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c938, *DAT_011f1878.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c938, *DAT_011f1878.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c930)) {
 
@@ -34890,7 +34746,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c90c, *DAT_011f1858.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c90c, *DAT_011f1858.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c904)) {
 
@@ -34898,7 +34754,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c8e0, *DAT_011f1b24.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c8e0, *DAT_011f1b24.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c8d8)) {
 
@@ -34906,7 +34762,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c8b4, *DAT_011f1814.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c8b4, *DAT_011f1814.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c8ac)) {
 
@@ -34914,7 +34770,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c884, *DAT_011f15b0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c884, *DAT_011f15b0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c87c) || !BSstricmp(name, DAT_0103c870)) {
 
@@ -34922,7 +34778,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c844, *DAT_011f1824.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c844, *DAT_011f1824.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c83c)) {
 
@@ -34930,7 +34786,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c810, *DAT_011f15a4.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c810, *DAT_011f15a4.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c808)) {
 
@@ -34938,7 +34794,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c7d8, *DAT_011f1c30.FUN_00408d60() ? DAT_0103c800 : DAT_01011f58);
+            ::Interface_PrintLine(DAT_0103c7d8, *DAT_011f1c30.FUN_00408d60() ? DAT_0103c800 : DAT_01011f58);
 
     } else if (!BSstricmp(name, DAT_0103c7d0)) {
 
@@ -34950,7 +34806,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c7a0, *DAT_011f1c70.Setting_Float_00403e20());
+            ::Interface_PrintLine(DAT_0103c7a0, *DAT_011f1c70.Setting_Float_00403e20());
 
     } else if (!BSstricmp(name, DAT_0103c798) || !BSstricmp(name, DAT_0103c78c)) {
 
@@ -34958,7 +34814,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c758, *DAT_011f15d0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c758, *DAT_011f15d0.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c750)) {
 
@@ -34966,7 +34822,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c724, *DAT_011f197c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c724, *DAT_011f197c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c71c)) {
 
@@ -34974,7 +34830,7 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c6f0, *DAT_011f1c4c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c6f0, *DAT_011f1c4c.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (!BSstricmp(name, DAT_0103c6e8)) {
 
@@ -34982,11 +34838,11 @@ bool __cdecl Script_ToggleCombatDebugFunction(const ScriptParameter* apParameter
 
         if (g_scriptConsoleOutput)
 
-            Interface_PrintLine(DAT_0103c6c8, *DAT_011f15ec.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
+            ::Interface_PrintLine(DAT_0103c6c8, *DAT_011f15ec.FUN_00408d60() ? DAT_010399bc : DAT_010399b8);
 
     } else if (g_scriptConsoleOutput) {
 
-        Interface_PrintLine(DAT_0103c6b4, name);
+        ::Interface_PrintLine(DAT_0103c6b4, name);
 
     }
 
@@ -35151,7 +35007,7 @@ bool __cdecl Script_ForceCombatGroupStrategyFunction(const ScriptParameter* apPa
     if (!ExtractArgs(apParameters, apCompiledParams, &auiOffset, reference, apContainer, apScript, apScriptLocals, strategyName))
         return false;
     if (!static_cast<StrategyReference*>(reference)->IsActor()) {
-        DebugLog("%s is not an actor", static_cast<StrategyReference*>(reference)->GetFormEditorIDLength()
+        ::Interface_PrintLine("%s is not an actor", static_cast<StrategyReference*>(reference)->GetFormEditorIDLength()
             ? static_cast<StrategyReference*>(reference)->GetName()
             : static_cast<StrategyReference*>(reference)->TESObjectREFR_GetFullName());
         return true;
@@ -35161,7 +35017,7 @@ bool __cdecl Script_ForceCombatGroupStrategyFunction(const ScriptParameter* apPa
     {
     CombatController* controller = actor->GetCombatController();
     if (!controller) {
-        DebugLog("%s is not in combat", static_cast<StrategyReference*>(reference)->GetFormEditorIDLength()
+        ::Interface_PrintLine("%s is not in combat", static_cast<StrategyReference*>(reference)->GetFormEditorIDLength()
             ? static_cast<StrategyReference*>(reference)->GetName()
             : static_cast<StrategyReference*>(reference)->TESObjectREFR_GetFullName());
         return true;
@@ -35169,21 +35025,21 @@ bool __cdecl Script_ForceCombatGroupStrategyFunction(const ScriptParameter* apPa
     {
     ActorCombatGroupApi* group = reinterpret_cast<ActorCombatGroupApi*>(controller->FUN_004fb070());
     if (group->CombatGroup_GetMemberCount() < 2) {
-        DebugLog("The combat group has only one member");
+        ::Interface_PrintLine("The combat group has only one member");
         return true;
     }
     if (!strlen(strategyName)) {
         group->CombatGroup_ForceCombatGroupStrategy(0);
         if (g_scriptConsoleOutput)
-            DebugLog("Group strategy cleared");
+            ::Interface_PrintLine("Group strategy cleared");
     } else {
         CombatStrategy* strategy = CombatGroupStrategy_GetCombatGroupStrategyByName(strategyName);
         if (strategy) {
             group->CombatGroup_ForceCombatGroupStrategy(strategy);
             if (g_scriptConsoleOutput)
-                DebugLog("Group strategy set to: %s", strategy->CombatGroupStrategy_GetName());
+                ::Interface_PrintLine("Group strategy set to: %s", strategy->CombatGroupStrategy_GetName());
         } else if (g_scriptConsoleOutput) {
-            DebugLog("Unknown strategy '%s'", strategyName);
+            ::Interface_PrintLine("Unknown strategy '%s'", strategyName);
         }
     }
     }
@@ -35298,7 +35154,6 @@ struct InventoryDiagnosticEnchant {
 };
 InventoryDiagnosticEnchant* GetFormAsBipedModelList(InventoryDiagnosticForm*);
 const char* TESFullName_GetFullName(InventoryDiagnosticForm*);
-void Interface_PrintLine(const char*,...);
 extern const char DAT_0103cc6c[];
 extern const char DAT_0103cc5c[];
 extern const char DAT_01011584[];
@@ -35320,20 +35175,20 @@ bool Script_ShowInventoryFunction(const ScriptParameter* apParameters,const char
         if(reference->IsActor()) actor_11=reference;
         int count=reference->TESObjectREFR_GetInventoryCount(0,1);
         if(count>0) {
-            Interface_PrintLine(DAT_0103cc6c,reference->GetFormEditorIDLength()?reference->GetName():reference->TESObjectREFR_GetFullName(),reference->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),count);
+            ::Interface_PrintLine(DAT_0103cc6c,reference->GetFormEditorIDLength()?reference->GetName():reference->TESObjectREFR_GetFullName(),reference->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),count);
             for(unsigned int index=0;index<(unsigned int)count;index++) {
                 InventoryDiagnosticEntry* entry=reference->TESObjectREFR_GetInventoryItem(index,0);
                 if(entry && entry->FUN_0044ddc0()) {
                     InventoryDiagnosticForm* form3=entry->FUN_0044ddc0();
                     switch(form3->FUN_00401170()) {
                     case 40:
-                        Interface_PrintLine(DAT_0103cc30,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetItemHealth(0),entry->ItemChange_GetItemHealth(1),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584,actor_11&&!actor_11->Actor_CanUseWeapon(form3,true)?DAT_0103cc5c:DAT_01011584);
+                        ::Interface_PrintLine(DAT_0103cc30,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetItemHealth(0),entry->ItemChange_GetItemHealth(1),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584,actor_11&&!actor_11->Actor_CanUseWeapon(form3,true)?DAT_0103cc5c:DAT_01011584);
                         break;
                     case 24:
-                        Interface_PrintLine(DAT_0103cc10,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetItemHealth(0),entry->ItemChange_GetItemHealth(1),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584);
+                        ::Interface_PrintLine(DAT_0103cc10,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetItemHealth(0),entry->ItemChange_GetItemHealth(1),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584);
                         break;
                     default:
-                        Interface_PrintLine(DAT_0103cbfc,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584);
+                        ::Interface_PrintLine(DAT_0103cbfc,entry->FUN_00726070(),form3->GetFormEditorIDLength()?form3->GetName():TESFullName_GetFullName(form3),form3->GetHavokWorldObjectCountInSceneGraph_0084e3a0(),entry->ItemChange_GetWorn(0)?DAT_0103cc54:DAT_01011584);
                         break;
                     }
                     InventoryDiagnosticEnchant* enchant=GetFormAsBipedModelList(form3);
@@ -35341,10 +35196,10 @@ bool Script_ShowInventoryFunction(const ScriptParameter* apParameters,const char
                         InventoryDiagnosticForm* effect=enchant->FUN_00726070();
                         if(effect) {
                             InventoryDiagnosticList* list=effect->FUN_00500940();
-                            Interface_PrintLine(DAT_0103cbe8,effect->GetFormEditorIDLength()?effect->GetName():TESFullName_GetFullName(effect),effect->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                            ::Interface_PrintLine(DAT_0103cbe8,effect->GetFormEditorIDLength()?effect->GetName():TESFullName_GetFullName(effect),effect->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
                             while(list) {
                                 InventoryDiagnosticForm* detail=*list->FUN_006815c0();
-                                Interface_PrintLine(DAT_0103cbd4,detail->GetFormEditorIDLength()?detail->GetName():TESFullName_GetFullName(detail),detail->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                                ::Interface_PrintLine(DAT_0103cbd4,detail->GetFormEditorIDLength()?detail->GetName():TESFullName_GetFullName(detail),detail->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
                                 list=list->FUN_00726070();
                             }
                         }
@@ -35415,7 +35270,6 @@ bool __cdecl Cmd_SetSPECIALPoints_Execute(int p1, int p2, int p3, int p4, int p5
 
 extern unsigned int DAT_011c57f4;
 extern bool DAT_011f9442;
-extern void Interface_PrintLine(const char*, ...);
 
 // @fnv 0x005d7610
 // src: XBOX_RETAIL_PDB 0x005d7610 (was EXE)
@@ -35432,57 +35286,57 @@ bool Script_ToggleDecalDebug(const ScriptParameter* apParameters, const char* ap
             case 0:
                 if (DAT_011c57f4 & 1) {
                     DAT_011c57f4 &= ~1;
-                    Interface_PrintLine("Wireframe Decal Clipping Planes : DISABLED");
+                    ::Interface_PrintLine("Wireframe Decal Clipping Planes : DISABLED");
                 } else {
                     DAT_011c57f4 |= 1;
-                    Interface_PrintLine("Wireframe Decal Clipping Planes : ENABLED");
+                    ::Interface_PrintLine("Wireframe Decal Clipping Planes : ENABLED");
                 }
                 break;
             case 1:
                 if (DAT_011c57f4 & 2) {
                     DAT_011c57f4 &= ~2;
-                    Interface_PrintLine("Decal Clipping Planes : DISABLED");
+                    ::Interface_PrintLine("Decal Clipping Planes : DISABLED");
                 } else {
                     DAT_011c57f4 |= 2;
-                    Interface_PrintLine("Decal Clipping Planes : ENABLED");
+                    ::Interface_PrintLine("Decal Clipping Planes : ENABLED");
                 }
                 break;
             case 2:
                 if (DAT_011c57f4 & 4) {
                     DAT_011c57f4 &= ~4;
-                    Interface_PrintLine("Occlusion query camera direction : DISABLED");
+                    ::Interface_PrintLine("Occlusion query camera direction : DISABLED");
                 } else {
                     DAT_011c57f4 |= 4;
-                    Interface_PrintLine("Occlusion query camera direction : ENABLED");
+                    ::Interface_PrintLine("Occlusion query camera direction : ENABLED");
                 }
                 break;
             case 3:
                 if (DAT_011c57f4 & 8) {
                     DAT_011c57f4 &= ~8;
-                    Interface_PrintLine("Decal Transform : DISABLED");
+                    ::Interface_PrintLine("Decal Transform : DISABLED");
                 } else {
                     DAT_011c57f4 |= 8;
-                    Interface_PrintLine("Decal Transform : ENABLED");
+                    ::Interface_PrintLine("Decal Transform : ENABLED");
                 }
                 break;
             case 4:
                 if (DAT_011c57f4 & 16) {
                     DAT_011c57f4 &= ~16;
-                    Interface_PrintLine("Failed Decals : DISABLED");
+                    ::Interface_PrintLine("Failed Decals : DISABLED");
                 } else {
                     DAT_011c57f4 |= 16;
-                    Interface_PrintLine("Failed Decals : ENABLED");
+                    ::Interface_PrintLine("Failed Decals : ENABLED");
                 }
                 break;
             case 5:
                 if (DAT_011c57f4 & 32) {
                     DAT_011c57f4 &= ~32;
                     DAT_011f9442 = false;
-                    Interface_PrintLine("Wireframe Decals : DISABLED");
+                    ::Interface_PrintLine("Wireframe Decals : DISABLED");
                 } else {
                     DAT_011c57f4 |= 32;
                     DAT_011f9442 = true;
-                    Interface_PrintLine("Wireframe Decals : ENABLED");
+                    ::Interface_PrintLine("Wireframe Decals : ENABLED");
                 }
                 break;
         }
@@ -35650,7 +35504,7 @@ bool __cdecl Script_GetBroadcastState(const ScriptParameter* apParameters, const
     }
     afReturnValue = value;
     if (g_scriptConsoleOutput) {
-        DebugLog("GetBroadcastState >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetBroadcastState >> %0.2f", afReturnValue);
     }
     return true;
 }
@@ -37763,7 +37617,6 @@ extern "C" int __cdecl xStricmp(const char* a, const char* b);
 extern "C" int __cdecl sprintf_s(char* buf, unsigned int size, const char* fmt, ...);
 extern "C" void* __cdecl memset(void* p, int v, unsigned int n);
 extern "C" void* __cdecl FUN_00ec61c0(void* p, int v, unsigned int n);
-void xDebugLog(const char* fmt, ...);
 void xConsolePrint(BSStringT<char> kText);
 const char* __cdecl xExpressionName(int i);
 int xModifierName(int i);
@@ -37787,7 +37640,7 @@ bool Script_ModifyFaceGen(const void* apParameters, const char* apCompiledParams
     if (!xExtractArgs(apParameters, apCompiledParams, auiOffset, apRefObject, apContainer, apScript, apScriptLocals, acMode, &iIndex, &iValue))
         return false;
     if (!acMode[0]) {
-        xDebugLog("expression");
+        ::Interface_PrintLine("expression");
     } else {
         xFace* pkFace = apRefObject ? apRefObject->GetFace(0) : 0;
         if (pkFace) {
@@ -38305,7 +38158,6 @@ bool __cdecl Cmd_GetChallengeCompleted_Execute(int a1, int a2, int a3, int a4, i
 class ScriptParameter;
 
 
-void DebugLog(const char* fmt, ...);
 unsigned char FUN_00705ea0();
 
 // @fnv 0x005dfc10
@@ -38315,7 +38167,7 @@ unsigned char FUN_00705ea0();
 bool Cmd_IsLoadingMenuEnabled_Execute(const ScriptParameter* paramInfo, const char* scriptData, TESObjectREFR* thisObj, TESObjectREFR* containingObj, Script* script, ScriptLocals* locals, double& result, unsigned int& opcodeOffsetPtr) {
     result = (FUN_00705ea0() != 0);
     if (g_scriptConsoleOutput) {
-        DebugLog("IsLoadingMenuEnabled >> %0.f", result);
+        ::Interface_PrintLine("IsLoadingMenuEnabled >> %0.f", result);
     }
     return true;
 }
@@ -38336,7 +38188,6 @@ extern ScriptResult* __cdecl FUN_00ec43fb(
     TESForm* form, int zero, const void* a,
     const void* b, int flags);
 
-extern void __cdecl Interface_PrintLine(const void* value);
 extern const int DAT_011841cc;
 extern const int DAT_011846d4;
 extern const int DAT_0103d31c;
@@ -38356,7 +38207,7 @@ bool __cdecl Cmd_SetActorRefEssential_Execute(
         ScriptResult* result = FUN_00ec43fb(form, 0, &DAT_011841cc, &DAT_011846d4, 0);
         result->Actor_SetActorRefEssential(outcome > 0);
     } else if (g_scriptConsoleOutput) {
-        Interface_PrintLine(&DAT_0103d31c);
+        ::Interface_PrintLine(reinterpret_cast<const char*>(&DAT_0103d31c));
     }
 
     return true;
@@ -38380,7 +38231,6 @@ struct Map5df {
     void FUN_006b7f20(void*& kIter, unsigned int& auiFormId, Ref5df*& val);
 };
 extern Map5df* DAT_011c54c0;
-void __cdecl DebugLog(const char*, ...);
 
 // @fnv 0x005dfe90
 // src: EXE 0x005dfe90
@@ -38400,7 +38250,7 @@ bool Cmd_PersistentRefCount_Execute(const ScriptParameter* paParams, const char*
     }
     arResult = count;
     if (g_scriptConsoleOutput)
-        DebugLog("PersistentRefCount >> %u", count);
+        ::Interface_PrintLine("PersistentRefCount >> %u", count);
     return true;
 }
 
@@ -38423,7 +38273,7 @@ bool Cmd_AlwaysShowActorSubtitles_Execute(const ScriptParameter* apParameters, c
         Actor* pkActor = dynamic_cast<Actor*>(apRefObject);
         static_cast<DFF70Actor*>(pkActor)->SetAlwaysShowSubtitles(iShow > 0);
     } else if (g_scriptConsoleOutput) {
-        DebugLog("AlwaysShowActorSubtitles >> Invalid actor reference ");
+        ::Interface_PrintLine("AlwaysShowActorSubtitles >> Invalid actor reference ");
     }
     return true;
 }
@@ -39890,7 +39740,6 @@ public:
 
 int __cdecl strcat_s(char*, unsigned int, char const*);
 char* __cdecl FUN_004812f0(char const*, char const*);
-void __cdecl _DebugLog(char const*, ...);
 
 // @fnv 0x005b6b50
 // src: XBOX_RETAIL_PDB 0x005b6b50 (was EXE)
@@ -39931,11 +39780,11 @@ bool __cdecl Script_OutputArchiveProfile(
 
     if (Twin_00af4390::IsWorldSpaceEnabled(reinterpret_cast<TESWorldSpace*>(input)))
     {
-        _DebugLog("Outputting Archive profile to file %s", input);
+        ::Interface_PrintLine("Outputting Archive profile to file %s", input);
     }
     else
     {
-        _DebugLog("Archive profiling is not enabled");
+        ::Interface_PrintLine("Archive profiling is not enabled");
     }
 
     return true;
@@ -39951,9 +39800,6 @@ struct TESCollisionManager
 extern TESCollisionManager* g_TES;
 
 unsigned char __cdecl TES_QCollisionDisableFlag(void);
-
-void _DebugLog(const char* format, ...);
-
 
 // @fnv 0x005b9640
 // src: XBOX_PDB 0x005b9640
@@ -39979,7 +39825,7 @@ bool __cdecl Script_ToggleCollisionFunction(
 
         if (g_scriptConsoleOutput)
         {
-            _DebugLog(
+            ::Interface_PrintLine(
                 "Ref '%s' Collision -> %s",
                 reinterpret_cast<MobileObject*>(apRefObject)->GetFullName(),
                 bcol ? "Off" : "On");
@@ -39991,7 +39837,7 @@ bool __cdecl Script_ToggleCollisionFunction(
 
         if (g_scriptConsoleOutput)
         {
-            _DebugLog(
+            ::Interface_PrintLine(
                 "Collision -> %s",
                 TES_QCollisionDisableFlag() ? "Off" : "On");
         }
@@ -40004,8 +39850,6 @@ bool __cdecl Script_ToggleCollisionFunction(
 
 extern bool DAT_011f1222;
 extern int DAT_011f1224;
-
-void _DebugLog(const char*, ...);
 
 // @fnv 0x005b98a0
 // src: XBOX_PDB 0x005b98a0
@@ -40038,7 +39882,7 @@ bool Script_ToggleDetectionStats(const ScriptParameter* apParameters,
     DAT_011f1224 = (int)pactor;
 
     if (g_scriptConsoleOutput)
-        _DebugLog("AI Detection stats printing is  %s",
+        ::Interface_PrintLine("AI Detection stats printing is  %s",
                   DAT_011f1222 ? "On" : "Off");
 
     return true;
@@ -40274,7 +40118,6 @@ struct DH : public FUN_00450b40_Class
 extern DH* g_dataHandler;
 
 void __fastcall FUN_00471130(void*);
-void __cdecl _DebugLog(char const*, ...);
 
 // @fnv 0x005bfd50
 // src: XBOX_RETAIL_PDB 0x005bfd50 (was EXE)
@@ -40320,17 +40163,17 @@ bool Script_ForceCloseFile(
 
             if (g_scriptConsoleOutput)
             {
-                _DebugLog("Closed file '%s'.", pfilename);
+                ::Interface_PrintLine("Closed file '%s'.", pfilename);
             }
         }
         else if (g_scriptConsoleOutput)
         {
-            _DebugLog("ERR: Could not find file '%s'.", pfilename);
+            ::Interface_PrintLine("ERR: Could not find file '%s'.", pfilename);
         }
     }
     else if (g_scriptConsoleOutput)
     {
-        _DebugLog("ERR: No Filename.");
+        ::Interface_PrintLine("ERR: No Filename.");
     }
 
     return true;
@@ -40453,7 +40296,6 @@ public:
 };
 
 extern PC_00605d70* _g_thePlayer;
-void _DebugLog(const char*);
 
 // @fnv 0x005c40d0
 // src: XBOX_PDB 0x005c40d0
@@ -40475,26 +40317,26 @@ bool Script_Show1stPersonFunction(
         {
             _g_thePlayer->PlayerCharacter_Force3rdPerson(0);
             if (g_scriptConsoleOutput)
-                _DebugLog("Normal 1st person mode.");
+                ::Interface_PrintLine("Normal 1st person mode.");
         }
         else if (!_g_thePlayer->GetNode(true)->GetAppCulled_00456610())
         {
             _g_thePlayer->GetNode(true)->SetAppCulled(true);
             if (g_scriptConsoleOutput)
-                _DebugLog("Normal 3rd person mode.");
+                ::Interface_PrintLine("Normal 3rd person mode.");
         }
         else
         {
             _g_thePlayer->GetNode(true)->SetAppCulled(false);
             if (g_scriptConsoleOutput)
-                _DebugLog("Showing 1st and 3rd person models.");
+                ::Interface_PrintLine("Showing 1st and 3rd person models.");
         }
     }
     else
     {
         _g_thePlayer->PlayerCharacter_Force3rdPerson(1);
         if (g_scriptConsoleOutput)
-            _DebugLog("Showing 1st person model in 3rd person camera.");
+            ::Interface_PrintLine("Showing 1st person model in 3rd person camera.");
     }
 
     return true;
@@ -40703,8 +40545,6 @@ struct FUN_00973460_Standin
 
 extern int DAT_011e0e80;
 
-void _DebugLog(const char* format, const char* value);
-
 // @fnv 0x005cda20
 // src: XBOX_PDB 0x005cda20
 // pdb: Script::IsActorDetected | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -40728,10 +40568,10 @@ bool Script_IsActorDetected(const ScriptParameter* apParameters,
         if (g_scriptConsoleOutput)
         {
             if (*afReturnValue)
-                _DebugLog(" %s is detected",
+                ::Interface_PrintLine(" %s is detected",
                           reinterpret_cast<MobileObject*>(pactor)->GetFullName());
             else
-                _DebugLog(" %s is not detected",
+                ::Interface_PrintLine(" %s is not detected",
                           reinterpret_cast<MobileObject*>(pactor)->GetFullName());
         }
     }
@@ -41166,8 +41006,6 @@ namespace fnv_005d21e0 {
 extern TESObjectREFR* _g_thePlayer;
 extern ProcessLists DAT_011e0e80;
 
-void __cdecl _DebugLog(const char*, ...);
-
 // @fnv 0x005d21e0
 // src: XBOX_RETAIL_PDB 0x005d21e0 (was EXE)
 // pdb: Script::StopMagicEffect | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -41209,9 +41047,9 @@ bool Script_StopMagicEffect(
     if (g_scriptConsoleOutput)
     {
         if (reinterpret_cast<MobileObject*>(apRefObject)->GetFullName())
-            _DebugLog("Visual effect has been removed from %s", reinterpret_cast<MobileObject*>(apRefObject)->GetFullName());
+            ::Interface_PrintLine("Visual effect has been removed from %s", reinterpret_cast<MobileObject*>(apRefObject)->GetFullName());
         else
-            _DebugLog("Visual effect has been removed from reference");
+            ::Interface_PrintLine("Visual effect has been removed from reference");
     }
 
     return true;
@@ -41220,7 +41058,6 @@ bool Script_StopMagicEffect(
 
 namespace fnv_005d4660 {
 extern int __cdecl __ftol2_sse(double);
-extern void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005d4660
 // src: XBOX_RETAIL_PDB 0x005d4660 (was EXE)
@@ -41262,7 +41099,7 @@ bool Script_SetDepthOfField(const ScriptParameter* apParameters,
         imaxaniso = 16;
 
     if (g_scriptConsoleOutput)
-        _DebugLog("Maxaniso set to %d", imaxaniso);
+        ::Interface_PrintLine("Maxaniso set to %d", imaxaniso);
 
     BSStageState::maxAnisotropy = imaxaniso;
     return true;
@@ -41435,7 +41272,6 @@ bool Script_SetDispositionFunction(const ScriptParameter* apParameters,
 }
 
 bool __cdecl CombatAction_SetCombatActionCost(const char*, float);
-void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005d5780
 // src: XBOX_RETAIL_PDB 0x005d5780 (was EXE)
@@ -41465,9 +41301,9 @@ bool __cdecl Script_SetCombatActionCostFunction(const ScriptParameter* apParamet
     if (g_scriptConsoleOutput)
     {
         if (bsuccess)
-            _DebugLog("%s >> %0.2f", pactionName, fcost);
+            ::Interface_PrintLine("%s >> %0.2f", pactionName, fcost);
         else
-            _DebugLog("%s not found", pactionName);
+            ::Interface_PrintLine("%s not found", pactionName);
     }
 
     return true;
@@ -41738,7 +41574,6 @@ public:
 BGSSaveLoadUIApi* __cdecl XGamerProfile_Instance(void);
 
 extern "C" int __cdecl _sprintf_s(char*, size_t, const char*, ...);
-void __cdecl _DebugLog(char const*);
 
 extern char const g_011d3684_arg1[];
 extern char const g_011d34f8_arg1[];
@@ -41783,7 +41618,7 @@ bool __cdecl Script_IsCodeRedeemedFunction(
         cCode,
         ok ? g_011d34f8_arg1 : g_011d3684_arg1);
 
-    _DebugLog(msg);
+    ::Interface_PrintLine(msg);
 
     afReturnValue = ok ? 1.0 : 0.0;
 
@@ -41885,8 +41720,6 @@ struct ContainerCountStandIn
     int __thiscall TESObjectREFR_GetInventoryCount(int abBarter, int abPlayableCount);
 };
 
-void __cdecl DebugLog(const char* apFormat, ...);
-
 // @fnv 0x005e0100
 // src: EXE 0x005e0100
 // pdb: BlendSettingCollection::BlendSettingCollection | XBlendSettings.obj | debug, object-file run extension, low
@@ -41906,7 +41739,7 @@ bool __cdecl Cmd_GetContainerInventoryCount_Execute(
         afReturnValue = iCount;
         if (g_scriptConsoleOutput)
         {
-            DebugLog("GetContainerInventoryCount >> %i", (int)afReturnValue);
+            ::Interface_PrintLine("GetContainerInventoryCount >> %i", (int)afReturnValue);
         }
     }
     return true;
@@ -41933,7 +41766,7 @@ bool __cdecl Script_GetDefaultOpenFunction(
         return false;
 
     if (g_scriptConsoleOutput)
-        _DebugLog(&DAT_0103b84c, afReturnValue);
+        ::Interface_PrintLine(&DAT_0103b84c, afReturnValue);
 
     return true;
 }
@@ -42117,7 +41950,6 @@ extern float DAT_01018f5c;
 extern double DAT_01012640;
 extern NiPoint3 DAT_011a9c30;
 bool __cdecl Script_ParseParameters(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, int*, int*, int*);
-void __cdecl _DebugLog(const char*, ...);
 int __cdecl TESForm_GetFormByNumericID(int);
 int __cdecl MakeLine(NiPoint3*, NiPoint3*, NiPoint3*, NiPoint3*, int);
 
@@ -42590,9 +42422,9 @@ bool __cdecl Script_CalcLowPathToPointFunction(const ScriptParameter* apParamete
         for (; aD1x < (unsigned int)aBId.m_10.FUN_0044ddc0(); ++aD1x)
         {
             if (aBId.Object_GetIndexedValue_006a1440(aD1x)->m_00)
-                _DebugLog("Worldspace %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                ::Interface_PrintLine("Worldspace %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
             else
-                _DebugLog("Interior cell %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                ::Interface_PrintLine("Interior cell %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
             PathingLocation shell_(aD1x == 0 ? PathingLocation(reinterpret_cast<TESObjectREFR*>(DAT_011dea3c)) : PathingLocation(aBId.m_10.GetAt(aD1x - 1).position, (SharedCell*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08, (TESWorldSpace*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04));
             PathingLocation goal4(*(NiPoint3*)((S00568fa0*)aBId.m_10.GetAt(aD1x).m_00)->TESObjectREFR_GetLinkedDoorTeleportPosition(), (SharedCell*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08, (TESWorldSpace*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04);
             bool valid4 = true;
@@ -42612,29 +42444,29 @@ bool __cdecl Script_CalcLowPathToPointFunction(const ScriptParameter* apParamete
             if (!valid4)
             {
                 if (aD1x > 0)
-                    _DebugLog("Could not find navmesh path from Door %s (0x%08x) to Door %s (0x%08x)", ((PathRef*)aBId.m_10.GetAt(aD1x - 1).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x - 1).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                    ::Interface_PrintLine("Could not find navmesh path from Door %s (0x%08x) to Door %s (0x%08x)", ((PathRef*)aBId.m_10.GetAt(aD1x - 1).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x - 1).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
                 else
-                    _DebugLog("Could not find navmesh path from the Start to Door %s (0x%08x)", ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
-                _DebugLog("Make sure that the navmeshes on the way are finalized and connected");
+                    ::Interface_PrintLine("Could not find navmesh path from the Start to Door %s (0x%08x)", ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                ::Interface_PrintLine("Make sure that the navmeshes on the way are finalized and connected");
             }
             float travelTime8 = 0.0f;
             if (aD1x > 0)
                 travelTime8 = ((Pt&)((PtOp*)&aBId.m_10.GetAt(aD1x - 1).position)->operator-(*((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->Position())).Length();
             else
                 travelTime8 = ((Pt&)((PtOp*)&aBId.start)->operator-(*((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->Position())).Length();
-            _DebugLog("Travel %f units", (double)travelTime8);
+            ::Interface_PrintLine("Travel %f units", (double)travelTime8);
             TESObjectREFR* refr6 = (TESObjectREFR*)aBId.m_10.GetAt(aD1x).m_00;
             int aux3 = ((S00568e50*)refr6)->FUN_00568e50();
             BSStringT<char> strBuf_;
             if (((S00568e50*)refr6)->TESObjectREFR_GetLock() && ((S00568e50*)refr6)->TESObjectREFR_GetLock()->FUN_005021a0()) strBuf_ += "-Locked";
             if (((SharedForm*)refr6)->GetDisabled() || ((SharedForm*)((S59450*)aux3)->Modelloader_GetReferencedThis())->GetDisabled()) strBuf_ += "-Disabled";
             if (((RefExt*)refr6)->BGSSaveFormBuffer_GetForm()->FUN_00518000() || ((RefExt*)((S59450*)aux3)->Modelloader_GetReferencedThis())->BGSSaveFormBuffer_GetForm()->FUN_00518000()) strBuf_ += "-MinUse";
-            _DebugLog("Activate Door %s (%08x) (%s)", ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), strBuf_.String());
+            ::Interface_PrintLine("Activate Door %s (%08x) (%s)", ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->EditorID(), ((PathRef*)aBId.m_10.GetAt(aD1x).m_00)->GetHavokWorldObjectCountInSceneGraph_0084e3a0(), strBuf_.String());
         }
             if (aBId.Object_GetIndexedValue_006a1440(aD1x)->m_00)
-                _DebugLog("Worldspace %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                ::Interface_PrintLine("Worldspace %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
             else
-                _DebugLog("Interior cell %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
+                ::Interface_PrintLine("Interior cell %s (%08x)", ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->EditorID(), ((PathRef*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08)->GetHavokWorldObjectCountInSceneGraph_0084e3a0());
             PathingLocation aCur(aD1x == 0 ? PathingLocation(reinterpret_cast<TESObjectREFR*>(DAT_011dea3c)) : PathingLocation(aBId.m_10.GetAt(aD1x - 1).position, (SharedCell*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_08, (TESWorldSpace*)aBId.Object_GetIndexedValue_006a1440(aD1x)->m_04));
             PathingLocation aAng(reinterpret_cast<TESObjectREFR*>(apRefObject));
             bool aB10 = true;
@@ -42650,21 +42482,22 @@ bool __cdecl Script_CalcLowPathToPointFunction(const ScriptParameter* apParamete
             }
             if (!aB10)
             {
-                if (aD1x > 0) _DebugLog("Could not find navmesh path from Door %s (0x%08x) to Goal");
-                else _DebugLog("Could not find navmesh path from the Start to Goal");
-                _DebugLog("Make sure that the navmeshes on the way are finalized and connected");
+                // PC 005C3190 passes only the format string, with no arguments for %s or %08x.
+                if (aD1x > 0) ::Interface_PrintLine("Could not find navmesh path from Door %s (0x%08x) to Goal");
+                else ::Interface_PrintLine("Could not find navmesh path from the Start to Goal");
+                ::Interface_PrintLine("Make sure that the navmeshes on the way are finalized and connected");
             }
             float aE0x;
             if (aBId.m_10.NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty()) aE0x = ((Pt&)((PtOp*)&aBId.start)->operator-(aBId.finish)).Length();
             else aE0x = ((Pt&)((PtOp*)&aBId.m_10.GetAt(aD1x - 1).position)->operator-(aBId.finish)).Length();
-            _DebugLog("Travel %f units", (double)aE0x);
+            ::Interface_PrintLine("Travel %f units", (double)aE0x);
             float aBox = aBId.FUN_006f49c0();
             int aAll = TESForm_GetFormByNumericID(58);
             float ratio = aBox / ((SpeedObj*)DAT_011dea3c)->Actor_GetCurrentSpeed();
             ratio = (float)(ratio / DAT_01012640);
             ratio = ((TESGlobalValueReader*)aAll)->GetValue() * ratio;
-            _DebugLog("--Total distance: %.0f units.", (double)aBox);
-            _DebugLog("--Estimated Travel Time: %.2f game hours.", (double)ratio);
+            ::Interface_PrintLine("--Total distance: %.0f units.", (double)aBox);
+            ::Interface_PrintLine("--Estimated Travel Time: %.2f game hours.", (double)ratio);
             if (!aBId.m_10.NiTListBase_DFALL_NiTListItem_BSAnimGroupSequence_const_BSAnimGroupSequence_const_IsEmpty())
             {
                 int rr = MakeLine(((PathRef*)DAT_011dea3c)->Position(), &DAT_011a9c30, ((PathRef*)aBId.m_10.GetAt(0).m_00)->Position(), &DAT_011a9c30, 1);
@@ -42676,7 +42509,7 @@ bool __cdecl Script_CalcLowPathToPointFunction(const ScriptParameter* apParamete
                 ((ActivateObj*)DAT_011dea10)->FUN_00458e20(rr2, DAT_01018f5c);
             }
     }
-    else _DebugLog("No Path found.");
+    else ::Interface_PrintLine("No Path found.");
     return true;
 }
 }  // namespace fnv_005c25f0
@@ -43214,7 +43047,6 @@ extern DbgLog DAT_011c3ea4;
 
 bool __fastcall TESObjectREFR_CanBeMoved(TESObjectREFR* ref);
 int __fastcall GetHavokWorldObjectCountInSceneGraph_0084e3a0(void* obj);
-int Interface_PrintLine(const char* fmt, int arg);
 int Warning_005b5e40(const char* fmt, int a, int b, int c, int d);
 int FUN_004537b0();
 int TaskQueueInterface_QueueScriptFunctionCall(int aeFunc, int apRefObject, TESObjectREFR* r, int b, double f);
@@ -43235,7 +43067,7 @@ bool Cmd_SetAngle_Execute(const ScriptParameter* p1, const char* p2, TESObjectRE
 
     if (a3 != 0 && !(TESObjectREFR_CanBeMoved)(a3)) {
         if (g_scriptConsoleOutput) {
-            Interface_PrintLine("%s cannot be moved.",
+            ::Interface_PrintLine("%s cannot be moved.",
                          ((int (__thiscall*)(TESObjectREFR*))(*(void***)a3)[0x130 / 4])(a3));
         }
         if (!FUN_005c09c0_ns::DAT_011c3f2c->FUN_00469860((GetHavokWorldObjectCountInSceneGraph_0084e3a0)(a5))) {
@@ -43889,7 +43721,6 @@ bool BSShaderManager_IsRefractionEnabled();
 float MagicSystem_GetChameleonMaxRefraction();
 float FUN_0040df70();
 float FUN_004b3ab0(float, float, float, float, float);
-void DebugLog(const char*, ...);
 
 // @fnv 0x005d3f10
 // src: XBOX_RETAIL_PDB 0x005d3f10 (was EXE)
@@ -43942,7 +43773,7 @@ bool Script_SetActorRefractionFunction(const ScriptParameter* apParameters, cons
         }
 
         if (g_scriptConsoleOutput) {
-            DebugLog("%s refraction has been set to %f", ((RefractionNameAccess*)thisObj)->TESObjectREFR_GetFullName(), fRefraction);
+            ::Interface_PrintLine("%s refraction has been set to %f", ((RefractionNameAccess*)thisObj)->TESObjectREFR_GetFullName(), fRefraction);
         }
     }
     }
@@ -44533,7 +44364,6 @@ public:
 };
 
 bool Script_ParseParameters(int a0, int a1, int a2, int a3, int a4, int a5, int a6, unsigned short* out);
-void Interface_PrintLine(const char* fmt, unsigned int v);
 
 // @fnv 0x005d0d30
 // src: XBOX_PDB 0x005d0d30
@@ -44552,7 +44382,7 @@ bool Script_SetBarterGoldFunction(int apParameters, int apCompiledParams, int ap
             ((BarterSub_b10016*)((char*)obj2 + 0x30))->FUN_0047e240((unsigned short)wordSlot);
         }
         if (g_scriptConsoleOutput) {
-            Interface_PrintLine(" Actor's base barter gold is  %d ",
+            ::Interface_PrintLine(" Actor's base barter gold is  %d ",
                 ((BarterSub_b10016*)((char*)obj2 + 0x30))->FUN_0047d3f0());
         }
     }
@@ -44611,7 +44441,6 @@ struct UnlockNameAccess { const char* TESObjectREFR_GetFullName(); };
 struct UnlockTerminalAccess { void BGSTerminal_SetUnlocked(Script*); };
 void __fastcall TESObjectREFR_AddLockChange(void*);
 void __cdecl BGSTerminal_LockOut(Script*, bool);
-void DebugLog(const char*, ...);
 
 // @fnv 0x005cc120
 // src: XBOX_RETAIL_PDB 0x005cc120 (was EXE)
@@ -44641,12 +44470,10 @@ bool Script_UnlockFunction(const ScriptParameter* apParameters, const char* apCo
         BGSTerminal_LockOut((Script*)apRefObject, false);
     }
     if (g_scriptConsoleOutput)
-        DebugLog("Unlocked %s ", ((UnlockNameAccess*)apRefObject)->TESObjectREFR_GetFullName());
+        ::Interface_PrintLine("Unlocked %s ", ((UnlockNameAccess*)apRefObject)->TESObjectREFR_GetFullName());
     return true;
 }
 
-
-void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005ce730
 // src: XBOX_PDB 0x005ce730
@@ -44660,14 +44487,12 @@ bool Script_GetForceRun(const ScriptParameter* apParameters, const char* apCompi
     if (pActor && ((MiddleHighProcess*)pActor)->MiddleHighProcess::ResetAlertState())
         afReturnValue = 1.0;
     if (g_scriptConsoleOutput)
-        _DebugLog("GetForceRun >> %0.2f", afReturnValue);
+        ::Interface_PrintLine("GetForceRun >> %0.2f", afReturnValue);
     return true;
 }
 
 
 
-
-void __cdecl _DebugLog(const char* format, ...);
 
 // @fnv 0x005cffb0
 // src: XBOX_RETAIL_PDB 0x005cffb0 (was EXE)
@@ -44703,7 +44528,7 @@ bool Script_SetGhostFunction(
         pactor->Actor_SetGhost(ivalue > 0);
 
     if (g_scriptConsoleOutput)
-        _DebugLog("SetGhost >> %d", ivalue);
+        ::Interface_PrintLine("SetGhost >> %d", ivalue);
 
     return true;
 }
@@ -44800,7 +44625,6 @@ extern "C" void __cdecl FUN_005acc70(const unsigned int&, double&);
 extern "C" int DAT_011846d4;
 extern "C" int DAT_011841cc;
 extern "C" void* __cdecl _FNV_DynamicCast(void*, int, const void*, const void*, int);
-void __cdecl _DebugLog(const char*, ...);
 
 // @fnv 0x005ce520
 // src: XBOX_PDB 0x005ce520
@@ -44822,7 +44646,7 @@ bool Script_GetPackageTargetFunction(const ScriptParameter* apParameters, const 
         }
     }
     if (g_scriptConsoleOutput)
-        _DebugLog("GetPackageTarget >> (%08x)", iid);
+        ::Interface_PrintLine("GetPackageTarget >> (%08x)", iid);
     return true;
 }
 
@@ -45168,8 +44992,6 @@ public:
     virtual void SetDuration(float);
 };
 
-void __cdecl DebugLog(const char*, ...);
-
 // @fnv 0x005d1ab0
 // src: XBOX_RETAIL_PDB 0x005d1ab0 (was EXE)
 // pdb: Script::SetPackageDurationFunction | TESScriptFunctions.obj | retail, string-set bridge, high
@@ -45187,7 +45009,7 @@ bool Script_SetPackageDurationFunction(const ScriptParameter* apParameters, cons
             ((PackageDurationProcessAccess*)pProcess)->SetDuration(fDuration);
         }
         if (g_scriptConsoleOutput) {
-            DebugLog("Package duration is set to  %.02f ", fDuration);
+            ::Interface_PrintLine("Package duration is set to  %.02f ", fDuration);
         }
     }
     return true;
@@ -45214,7 +45036,7 @@ bool Cmd_RewardKarma_Execute(const ::ScriptParameter* a, const char* b, ::TESObj
 // pdb params: apParameters, apCompiledParams, apRefObject, apContainer, apScript, apScriptLocals, afReturnValue, auiOffset
 bool __cdecl Script_QuitGame()
 {
-    DebugLog("Bye.");
+    ::Interface_PrintLine("Bye.");
     reinterpret_cast<FUN_005b6cb0_Class*>(g_osGlobals)->kExitGameViaQQQRetnAddr();
     return true;
 }
@@ -45293,7 +45115,7 @@ bool __cdecl Script_ModBarterGoldFunction(const ::ScriptParameter* apParameters,
     }
 
     if (g_scriptConsoleOutput) {
-        ::DebugLog("Actor Barter Gold is  %d ",
+        ::Interface_PrintLine("Actor Barter Gold is  %d ",
             reinterpret_cast<BarterGoldActorView*>(pactor)->Actor_GetBarterGoldBase());
     }
 
@@ -45495,9 +45317,9 @@ bool __cdecl Script_GetWeaponHealthFunction(const ::ScriptParameter* apParameter
     {
         pweapon = reinterpret_cast<::HealthProcess5da*>(pactor->FUN_008d8520())->GetWeaponInfo();
         if (pweapon)
-            ::DebugLog("%.2f/100.0", pweapon->ItemChange_GetItemHealth(false));
+            ::Interface_PrintLine("%.2f/100.0", pweapon->ItemChange_GetItemHealth(false));
         else
-            ::DebugLog("%s has no weapon equipped.", reinterpret_cast<::MobileObject*>(pactor)->GetFullName());
+            ::Interface_PrintLine("%s has no weapon equipped.", reinterpret_cast<::MobileObject*>(pactor)->GetFullName());
     }
     else
     {
@@ -45527,7 +45349,7 @@ bool Script_SetItemValueFunction(const ::ScriptParameter* apParameters, const ch
             if (pvalue) {
                 pvalue->SetFormValue(iCount);
                 if (g_scriptConsoleOutput)
-                    ::_DebugLog("%s has been set to a VALUE of %i", ((::MobileObject*)apRefObject)->GetFullName(), iCount);
+                    ::Interface_PrintLine("%s has been set to a VALUE of %i", ((::MobileObject*)apRefObject)->GetFullName(), iCount);
                 BarterMenu_ForceBarterUpdate(false);
             }
         }
@@ -46079,7 +45901,7 @@ bool Cmd_ModActorValue_Execute(
         }
         else if (g_scriptConsoleOutput)
         {
-            ::DebugLog(
+            ::Interface_PrintLine(
                 "Actor Value '%s' cannot be modified in scripts or the console.",
                 ::ActorValue_GetActorValueScriptName(actorValue));
         }

@@ -1,5 +1,6 @@
 #include "../../include/ScriptExecutor.h"
 #include "../../include/ScriptConsole.h"
+#include "../../include/InterfacePrint.h"
 // fallout_shared/tesscriptrunmanager.cpp: ScriptRunner, ScriptExecutor (11 functions)
 
 #include "../../include/BSStringT.h"
@@ -29,7 +30,7 @@ extern int __cdecl InitScriptRunLock(void* lock);
 extern void __cdecl FinishScriptRunLock(void* lock);
 extern ScriptFunctionInfo g_scriptBlocks[kScriptBlockCount];
 extern const char* g_expressionErrorStrings[];
-extern void DebugLog(const char* format, ...);
+
 extern const char* PrepareScriptMessage(const char* message, bool localized);
 
 // Reads the output opcode, optional reference ID and line size from the script data at offset, resolving the reference and reporting an error if it is unknown.
@@ -233,7 +234,7 @@ bool ScriptRunner::EvaluateLine(Script* apScript, const SCRIPT_OUTPUT aeExp, TES
                             static_cast<TESGlobal*>(referencedObject->pForm)
                                 ->SetValue(static_cast<float>(expressionValue));
                             if (IsScriptDebuggingEnabled())
-                                DebugLog("set global >> %0.2f", static_cast<float>(expressionValue));
+                                Interface_PrintLine("set global >> %0.2f", static_cast<float>(expressionValue));
                         }
                     }
                     else
@@ -253,14 +254,14 @@ bool ScriptRunner::EvaluateLine(Script* apScript, const SCRIPT_OUTPUT aeExp, TES
                         case kScriptShortVariable:
                             currentPScriptVariables->SetVariable(variableID, static_cast<int>(expressionValue));
                             if (IsScriptDebuggingEnabled())
-                                DebugLog("set %s >> %i",
+                                Interface_PrintLine("set %s >> %i",
                                          currentPScriptVariables->m_pMasterScript->GetVariableName(variableID),
                                          static_cast<int>(expressionValue));
                             break;
                         case kScriptFloatVariable:
                             currentPScriptVariables->SetVariable(variableID, expressionValue);
                             if (IsScriptDebuggingEnabled())
-                                DebugLog("set %s >> %.2f",
+                                Interface_PrintLine("set %s >> %.2f",
                                          currentPScriptVariables->m_pMasterScript->GetVariableName(variableID),
                                          expressionValue);
                             break;
@@ -355,7 +356,7 @@ bool ScriptRunner::EvaluateLine(Script* apScript, const SCRIPT_OUTPUT aeExp, TES
                 message.PrintfString("SCRIPTS: Unable to find function definition for command %d in script '%s'.", aeExp,
                                 apScript->GetName());
                 if (IsScriptDebuggingEnabled())
-                    DebugLog(PrepareScriptMessage(message.String(), false));
+                    Interface_PrintLine(PrepareScriptMessage(message.String(), false));
                 else
                     Warning(PrepareScriptMessage(message.String(), false));
                 return false;
@@ -369,7 +370,7 @@ bool ScriptRunner::EvaluateLine(Script* apScript, const SCRIPT_OUTPUT aeExp, TES
                     message.PrintfString("SCRIPTS: Script '%s', line %d: Function '%s' requires a reference.",
                                     apScript->GetName(), auiCurrentLine, function->pFunctionName);
                     if (IsScriptDebuggingEnabled())
-                        DebugLog(PrepareScriptMessage(message.String(), false));
+                        Interface_PrintLine(PrepareScriptMessage(message.String(), false));
                     else
                         Warning(PrepareScriptMessage(message.String(), false));
                     return false;
@@ -508,7 +509,7 @@ void ScriptRunner::SetErrorMessage(Script* apScript, char* apFormat, ...)
 
     if (IsScriptDebuggingEnabled())
     {
-        DebugLog(PrepareScriptMessage(buffer, false));
+        Interface_PrintLine(PrepareScriptMessage(buffer, false));
     }
     else
     {

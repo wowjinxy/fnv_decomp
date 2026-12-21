@@ -7,6 +7,7 @@
 // The legacy layout support header also defines NiFile and scene containers.
 // Keep only the list API needed here, before its shared users.
 #include "../../include/BSStringT.h"
+#include "../../include/ConsoleLines.inl"
 
 #include "../../include/BSSimpleList.h"
 #include "../../include/GO.h"
@@ -357,73 +358,6 @@ struct FUN_0071d010_Class
 void FUN_0071d010_Class::SetByteAtOffset20(unsigned char aucValue)
 {
     *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x20) = aucValue;
-}
-
-struct FUN_0071e0d0_Class
-{
-    void CreateInstance();
-    void TextNode_Create_();
-};
-
-// @fnv 0x0071e0d0
-// src: COMMUNITY 0x0071e0d0
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::NewItem | MenuConsole.obj | debug, object-file gap fill, medium
-void FUN_0071e0d0_Class::TextNode_Create_()
-{
-    ((FUN_0071e0d0_Class*)((char*)this + 8))->CreateInstance();
-}
-
-struct Str6a70
-{
-    char c[8];
-    Str6a70& operator=(const char*);
-};
-struct FUN_0071e1a0_cls
-{
-    void UpdateFields_0071e1a0(const void*);
-};
-struct FUN_0071e0f0_cls
-{
-    void UpdateState_0071e0f0(const char* pkItem);
-};
-// @fnv 0x0071e0f0
-// src: GUESS 0x0071e0f0 (confidence: low)
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::DeleteItem | MenuConsole.obj | debug, call graph, high
-// pdb params: pkItem
-void FUN_0071e0f0_cls::UpdateState_0071e0f0(const char* pkItem)
-{
-    ((Str6a70*)((char*)pkItem + 8))->operator=(0);
-    ((FUN_0071e1a0_cls*)((char*)this + 8))->UpdateFields_0071e1a0(pkItem);
-}
-
-
-struct FUN_0071e230
-{
-    char pad[8];
-    StrMem m;
-    void* Init();
-};
-
-// @fnv 0x0071e230
-// pdb: NiTListItem<BSStringT<char> >::NiTListItem<BSStringT<char> > | MenuConsole.obj | debug, object-file run extension, low
-void* FUN_0071e230::Init()
-{
-    m.StrMem::StrMem();
-    return this;
-}
-
-struct FUN_0071e250_class
-{
-    void DestroyBSS();
-    void DestroyBSS_Thunk();
-};
-
-// @fnv 0x0071e250
-// src: GUESS 0x0071e250 (confidence: medium)
-// pdb: DFALL<NiTListItem<BSStringT<char> > >::AllocNode::~AllocNode | MenuConsole.obj | debug, object-file run extension, low
-void FUN_0071e250_class::DestroyBSS_Thunk()
-{
-    DestroyBSS();
 }
 
 // @fnv 0x0071f520
@@ -946,65 +880,6 @@ void __thiscall Holder::MenuConsole_SetFileOutputName(char const* a)
         *((char*)this + 0x810) = 0;
 }
 
-struct A71e0d0
-{
-    void* __thiscall TextNode_Create_();
-};
-struct B49fa20
-{
-    void __thiscall NiTListBase_NiTPointerAllocator_unsigned_int_unsigned_int_AddNodeHead(void*);
-};
-struct S71df20
-{
-    void __thiscall AssignString(const BSStringT<char>&);
-};
-// Gets a pointer via FUN_0071e0d0, assigns a to the object at offset 8, then passes the pointer to FUN_0049fa20.
-// @fnv 0x0071df20
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::AddTail | MenuConsole.obj | debug, object-file run extension, low
-// pdb params: element
-// pdb locals: pkNode
-void __thiscall S71df20::AssignString(const BSStringT<char>& aString)
-{
-    void* tmp = ((A71e0d0*)this)->TextNode_Create_();
-    ((BSStringT<char>*)((char*)tmp + 8))->operator=(aString);
-    ((B49fa20*)this)->NiTListBase_NiTPointerAllocator_unsigned_int_unsigned_int_AddNodeHead(tmp);
-}
-
-struct FUN_0071e200_Helper
-{
-    int __thiscall FUN_0071e200(int);
-};
-// If arg is non-null, calls FUN_0071e200 on it with 1; otherwise does nothing.
-// @fnv 0x0071e1a0
-// src: GUESS 0x0071e1a0 (confidence: low)
-// pdb: DFALL<NiTListItem<BSStringT<char> > >::Deallocate | MenuConsole.obj | debug, call graph, medium
-// pdb params: p
-void FUN_0071e1a0_cls::UpdateFields_0071e1a0(const void* apObject)
-{
-    FUN_0071e200_Helper* b;
-    {
-        const void* a;
-        a = apObject;
-        b = (FUN_0071e200_Helper*)a;
-    }
-    b ? b->FUN_0071e200(1) : 0;
-}
-
-void __cdecl _Deallocate(void*);
-struct S_0071e200
-{
-    void* __thiscall FUN_0071e200(unsigned int);
-};
-// @fnv 0x0071e200
-// pdb: DFALL<NiTListItem<BSStringT<char> > >::AllocNode::`scalar deleting destructor' | MenuConsole.obj | debug, object-file run extension, low
-void* __thiscall S_0071e200::FUN_0071e200(unsigned int flags)
-{
-    ((FUN_0071e250_class*)this)->DestroyBSS_Thunk();
-    if (flags & 1)
-        _Deallocate(this);
-    return this;
-}
-
 extern int DAT_0106ff84;
 extern int DAT_011db088;
 struct S
@@ -1240,19 +1115,6 @@ unsigned char __cdecl InventoryList_IsMisc(BlkOffset08View* apItem)
     return result;
 }
 
-
-struct FUN_0071e250
-{
-    char pad[8];
-    ::BSStringT<char> s;
-    void DestroyBSS();
-};
-// @fnv 0x0071e270
-// pdb: NiTListItem<BSStringT<char> >::~NiTListItem<BSStringT<char> > | MenuConsole.obj | debug, object-file run extension, low
-void FUN_0071e250::DestroyBSS()
-{
-    s.BSStringT<char>::~BSStringT();
-}
 
 struct FUN_00701500_Sub
 {
@@ -1596,119 +1458,6 @@ int __cdecl InventoryList_SortByHealth(SrcObj* apItem1, SrcObj* apItem2)
     }
 }
 
-struct FUN_0071dec0_Base
-{
-    void RemoveAll();
-    ~FUN_0071dec0_Base();
-};
-
-struct FUN_0071dec0 : FUN_0071dec0_Base
-{
-    ~FUN_0071dec0();
-};
-
-// @fnv 0x0071dec0
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::AddHead | MenuConsole.obj | debug, object-file run extension, low
-// pdb params: element
-// pdb locals: pkNode
-FUN_0071dec0::~FUN_0071dec0()
-{
-    RemoveAll();
-}
-
-struct FUN_00501c10_Class
-{
-    void __thiscall CallAndReturnSelf(int arString);
-};
-
-struct FUN_0071df60_Class
-{
-    void* __thiscall TextNode_Create_();
-    void __thiscall NiTListBase_NiTPointerAllocator_unsigned_int_BSFaceGenKeyframe_AddNodeTail(void* value);
-    void __thiscall NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_AddTail(int value);
-};
-
-// Retrieves an object via FUN_0071e0d0, passes value to the object at offset 8, then forwards the object to FUN_00559a70.
-// @fnv 0x0071df60
-// src: COMMUNITY 0x0071df60
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::Get | MenuConsole.obj | debug, object-file run extension, low
-// pdb params: kPos
-void __thiscall FUN_0071df60_Class::NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_AddTail(int value)
-{
-    void* result = this->TextNode_Create_();
-
-    reinterpret_cast<FUN_00501c10_Class*>(reinterpret_cast<unsigned char*>(result) + 8)->CallAndReturnSelf(value);
-
-    this->NiTListBase_NiTPointerAllocator_unsigned_int_BSFaceGenKeyframe_AddNodeTail(result);
-}
-
-class C71DFA0String
-{
-  public:
-    C71DFA0String(const C71DFA0String& kOther);
-    ~C71DFA0String();
-
-    char* m_pcData;
-    unsigned short m_usLength;
-    unsigned short m_usCapacity;
-};
-
-struct C71DFA0Node
-{
-    C71DFA0Node* m_pkNext;
-    C71DFA0Node* m_pkPrev;
-    C71DFA0String m_kValue;
-};
-
-class C71DFA0StringQueue
-{
-  public:
-    C71DFA0Node* m_pkHead;
-    C71DFA0Node* m_pkTail;
-    unsigned int m_uiCount;
-
-    void FreeNode(C71DFA0Node* pkItem);
-    C71DFA0String PopFront();
-};
-
-// Removes the head node from the queue, copies its string value, frees the node, decrements the count and returns the value.
-// @fnv 0x0071dfa0
-// pdb: NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::RemoveHead | MenuConsole.obj | debug, call graph (shared callers), high
-// pdb locals: pkNode, element
-C71DFA0String C71DFA0StringQueue::PopFront()
-{
-    C71DFA0Node* pkNode = m_pkHead;
-    m_pkHead = m_pkHead->m_pkNext;
-    if (m_pkHead)
-        m_pkHead->m_pkPrev = 0;
-    else
-        m_pkTail = 0;
-    C71DFA0String kValue(pkNode->m_kValue);
-    FreeNode(pkNode);
-    m_uiCount--;
-    return kValue;
-}
-
-struct FUN_0071e1e0
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0c;
-    FUN_0071e1e0();
-};
-struct Factory_0071e120
-{
-    FUN_0071e1e0* CreateInstance();
-};
-// Allocates and constructs a new FUN_0071e1e0 object, returning its pointer.
-// @fnv 0x0071e120
-// pdb: DFALL<NiTListItem<BSStringT<char> > >::Allocate | MenuConsole.obj | debug, object-file gap fill, medium
-FUN_0071e1e0* Factory_0071e120::CreateInstance()
-{
-    return new FUN_0071e1e0;
-}
-
 struct FUN_0071f4e0_cls
 {
     unsigned int m_00;
@@ -1935,36 +1684,13 @@ struct ConsoleFontManager
     ConsoleFont* FUN_005bd5c0(int);
 };
 ConsoleFontManager* __cdecl FUN_005bd5b0();
-struct ConsoleTextQueue
-{
-    void* head;
-    void* tail;
-    int count;
-    int unk0c;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1c;
-    int FUN_0044ddc0();
-    void NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_AddTail(const BSStringT<char>&);
-    BSStringT<char> PopFront();
-};
-struct ConsoleText
-{
-    int unk00;
-    ConsoleTextQueue lines;
-    int currentLine;
-    void WriteLine(const char*);
-    void DrawConsoleLines();
-    void MenuConsole_PrintLine(const char*, char*);
-};
 // Formats the text, appends it to the console line queue, wraps it into lines using the console font, and trims overflow lines.
 // @fnv 0x0071d0a0
 // src: XBOX_DEBUG_PDB 0x0071d0a0 (was COMMUNITY)
 // pdb: MenuConsole::PrintLine | MenuConsole.obj | debug, call graph (shared callers), high
 // pdb params: apString, axList
 // pdb locals: pstring, iwidth, pstring_start, xstring, inum_lines, iheight, b, a, bat_end, psave_me
-void ConsoleText::MenuConsole_PrintLine(const char* format, char* arguments)
+void ConsoleManager::VPrintLine(const char* format, va_list arguments)
 {
     if (FUN_00705ea0() && !StartMenu_MainMenuIsActive())
         return;
@@ -1984,17 +1710,17 @@ void ConsoleText::MenuConsole_PrintLine(const char* format, char* arguments)
     for (int q = 0; q < h; ++q)
     {
         bool j = false;
-        if (currentLine == lines.FUN_0044ddc0())
+        if (m_iOutputLineCount == m_kOutputLines.LineCount())
             j = true;
         BSStringT<char> l;
         l = f;
-        lines.NiTPointerListBase_DFALL_NiTListItem_BSStringT_char_BSStringT_char_AddTail(l);
+        m_kOutputLines.AppendOutput(l);
         if (j)
-            currentLine = lines.FUN_0044ddc0();
-        while (lines.FUN_0044ddc0() > *g_011d8cf0.Setting_Int())
+            m_iOutputLineCount = m_kOutputLines.LineCount();
+        while (m_kOutputLines.LineCount() > *g_011d8cf0.Setting_Int())
         {
-            lines.PopFront();
-            currentLine--;
+            m_kOutputLines.PopFront();
+            m_iOutputLineCount--;
         }
         if (q + 1 < h)
         {
@@ -2003,7 +1729,7 @@ void ConsoleText::MenuConsole_PrintLine(const char* format, char* arguments)
             ++f;
         }
     }
-    if (currentLine == lines.FUN_0044ddc0())
+    if (m_iOutputLineCount == m_kOutputLines.LineCount())
         DrawConsoleLines();
 }
 
@@ -2771,24 +2497,19 @@ void __cdecl Interface_GetControlPushTextFor(int aiIndex, char* axReturn, bool a
 #include <string.h>
 extern int DAT_010a2488;
 
-struct FUN_0071dd90_shell
-{
-    void WriteLine(const char* apText);
-};
-
 // If the path at offset 0x810 is non-empty and apText is not, opens it as a BSFile, seeks, and writes apText followed by CRLF.
 // @fnv 0x0071dd90
 // pdb: MenuConsole::WriteToOutputFile | MenuConsole.obj | debug, object-file run extension, low
 // pdb params: apOutText
 // pdb locals: outfile, ilen
-void FUN_0071dd90_shell::WriteLine(const char* apText)
+void ConsoleManager::WriteLine(const char* apText)
 {
-    if (!*((char*)this + 0x810))
+    if (!m_acOutputFilename[0])
         return;
     unsigned int uiLen = apText ? strlen(apText) : 0;
     if (!uiLen)
         return;
-    BSFile file((char*)this + 0x810, 1, 0x2800, true);
+    BSFile file(m_acOutputFilename, 1, 0x2800, true);
     if (file.Open(false, true))
     {
         file.BSFile::Seek(0, DAT_010a2488);
@@ -2798,20 +2519,6 @@ void FUN_0071dd90_shell::WriteLine(const char* apText)
     file.Close();
 }
 
-struct FUN_0071e1e0_cls
-{
-    void Step();
-    FUN_0071e1e0_cls* ProcessAndReturnValue_0071e1e0();
-};
-
-// @fnv 0x0071e1e0
-// src: GUESS 0x0071e1e0 (confidence: low)
-// pdb: DFALL<NiTListItem<BSStringT<char> > >::AllocNode::AllocNode | MenuConsole.obj | debug, object-file run extension, low
-FUN_0071e1e0_cls* FUN_0071e1e0_cls::ProcessAndReturnValue_0071e1e0()
-{
-    Step();
-    return this;
-}
 
 extern int DAT_011dea3c;
 extern void* DAT_011c3b3c;

@@ -25,6 +25,7 @@ def fixture():
         section(SHADER, 'void BSShaderPPLightingProperty::SetLandscapeTextureSet('),
         section(SPEC, 'void BSShaderPPLightingProperty::SetLandscapeSpecularExponents('),
         section(LAND, 'static void SetLandTextures('),
+        section('include/BSStringReads.inl', 'template <class T> inline const T* BSStringT<T>::String() const'),
         section(STRINGS, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,'),
         section(STRINGS, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';'),
         section(TEXTURE, 'char* TESTexture::GetTextureResourceName()', end='}'),

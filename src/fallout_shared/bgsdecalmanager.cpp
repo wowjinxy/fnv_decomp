@@ -655,59 +655,11 @@ void FUN_004a3fb0_shell::bhkPickData_SetAllCollector(hkpAllRayHitCollector* apCo
 }
 
 struct NiSourceTexture;
-struct ScriptCompiler;
-struct ConsoleManager
-{
-    static ConsoleManager* Instance(bool);
-    static void Release();
-    ScriptCompiler* QConsoleCompiler();
-    void Init();
-    void DoThis(char*);
-    bool Idle(int);
-    void PrintFormatted(char*, ...);
-    void PrintFormatted(char*, char*);
-    void ScrollBy(int);
-    void ResetOutputState();
-    bool GetLastMenuMode();
-    int GetConsoleLineSpacing();
-    void SetOutputFilename(char*);
-    void WriteToOutputFile(char*);
-    bool IsOutputFileEnabled();
-    bool IsVisible();
-    void SetVisible(char);
-    void OnEnterMenuMode();
-    void OnLeaveMenuMode();
-    void DumpTextureList();
-    bool ShouldDumpTexture(NiSourceTexture*);
-    void* __vecDelDtor(unsigned int);
-    ScriptCompiler* m_pScriptCompiler;
-    char m_kOutputLines[12];
-    char m_kCommandHistory[12];
-    int m_iCommandHistoryPosition;
-    int m_iScrollPosition;
-    int m_iOutputLineCount;
-    bool m_bVisible;
-    char _pad_29[3];
-    int iConsoleLineSpacing;
-    int m_iConsoleX;
-    int m_iConsoleY;
-    char cVisible;
-    bool bIsActive;
-    bool m_bRecordingBatch;
-    char _pad_3b[1];
-    int m_iBatchCommandCount;
-    char m_aacCommandHistory[2000];
-    char m_acOutputFilename[260];
-};
-typedef char _sizecheck_MenuConsole[sizeof(ConsoleManager) == 2324 ? 1 : -1];
-struct FUN_004a4020_shell : public ConsoleManager
-{
-    bool MenuConsole_IsVisible();
-};
+#include "../../include/ConsoleManager.h"
 
 // @fnv 0x004a4020
 // src: XBOX_PDB 0x004a4020
-bool FUN_004a4020_shell::MenuConsole_IsVisible()
+bool ConsoleManager::IsConsoleActive()
 {
     return cVisible > 0;
 }

@@ -30,7 +30,7 @@ def fixture():
                 'void NiSourceTexture::DecRefCount()', end='}'),
         section('tools/x64/fnv_settings.cpp', 'bool* Setting::Bool()', end='}'),
         section(HANDLER, 'BSSimpleList<TESWaterForm*>* TESDataHandler::GetTESWaterFormList()', end='}'),
-        section(STRINGS, 'template <class T> inline const T* BSStringT<T>::String() const'),
+        section('include/BSStringReads.inl', 'template <class T> inline const T* BSStringT<T>::String() const'),
         section(STRINGS, 'template <class T> inline unsigned int BSStringT<T>::Length() const'),
         section(TEXTURE, 'char* TESTexture::GetTextureResourceName()', end='}'),
         section(TEXTURE, 'unsigned int TESTexture::GetTextureNameLength()', end='}'),

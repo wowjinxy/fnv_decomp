@@ -50,6 +50,7 @@ def run():
         section(radio_stage, 'FalloutRadio::RadioReceiver::~RadioReceiver()', end='{}'),
         section(radio_stage, 'FalloutRadio::RadioStationState::~RadioStationState()', end='{}'),
         section(radio_stage, 'FalloutRadio::RadioConversation::~RadioConversation()'),
+        section('include/BSStringReads.inl', 'template <class T> inline const T* BSStringT<T>::String() const'),
         section(strings, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,'),
         section(strings, 'namespace {\nenum', 'template BSStringT<char>& BSStringT<char>::operator=(', end=';'),
         section('src/fallout/dialogue/dialogueresponse.cpp', 'DialogueResponse::DialogueResponse()'),

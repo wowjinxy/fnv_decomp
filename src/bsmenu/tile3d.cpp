@@ -2,7 +2,7 @@
 #include "../../include/NiTMapItem.h"
 // bsmenu/tile3d.cpp: Tile3D, Tile3DCalc, AnimTile, Tile3dInterfaceView and more (12 functions)
 
-#include "../../include/BSStringT.h"
+#include "../../include/BSStringReads.inl"
 #include "../../include/NiMemObject.h"
 #include <string.h>
 #include "../../include/GameTimerRecord.h"
@@ -521,10 +521,6 @@ NiNode* Tile3DCalc::CreateTileNode()
 }
 
 extern "C" unsigned int __cdecl strlen(const char*);
-template <class T> inline const T* BSStringT<T>::String() const
-{
-    return pString;
-}
 template <class T> inline BSStringT<T>& BSStringT<T>::operator=(const T* rhs)
 {
     Set(rhs, 0);
