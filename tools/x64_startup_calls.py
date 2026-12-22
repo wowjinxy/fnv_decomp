@@ -373,6 +373,17 @@ def port_companion(source, path):
                   source)
     if path == 'src/fallout_shared/tesscriptfunctions.cpp':
         source = port_script_personal_paths(source)
+    if path == 'src/fallout/interface/menus/specialbookmenu.cpp':
+        # PC 0x007c6126 calls the existing C++ 0x007c6110 leaf directly.
+        declaration = 'extern "C" int __cdecl SPECIALBookMenu_GetClassStatic();\n'
+        marker = '// @fnv 0x007c6120\n'
+        caller = 'void __cdecl SPECIALBookMenu_Close()\n{\n    int i;\n'
+        use = '    Menu* menu5 = FindMenuById(SPECIALBookMenu_GetClassStatic());\n'
+        if (source.count(declaration) != 1 or source.count(marker) != 1 or
+                source.count(caller + use) != 1 or source.count(use) != 1 or
+                not source.index(declaration) < source.index(marker) < source.index(caller)):
+            raise ValueError('specialbookmenu: unexpected SPECIALBookMenu_Close getter use')
+        return source.replace(declaration, 'int __cdecl SPECIALBookMenu_GetClassStatic();\n', 1)
     if path in ('include/BSTaskletManager.h', 'include/BSWin32TaskletManager.h'):
         return '#pragma once\n#include "fnv_native_tasklets.h"\n'
     if path == 'src/bssystemutilities/bsmsgdialogsystemutility.cpp':
