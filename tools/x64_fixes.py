@@ -80,6 +80,23 @@ def port_random_iterators(source):
 
 
 def port_modern_dependencies(source, relative):
+    if relative == 'src/staging/blk_00ee0000_o2.cpp':
+        # PC 00ee6d8c/00ee6daa tail-jump to WSOCK32 ordinals 57/15, which
+        # the native SDK supplies as these same Winsock C-linkage functions.
+        entries = (
+            ('gethostname', '__declspec(dllimport) int __stdcall gethostname(char* name, int namelen);',
+             '    return gethostname(name, namelen);'),
+            ('ntohs', '__declspec(dllimport) unsigned short __stdcall ntohs(unsigned short netshort);',
+             '    return ntohs(netshort);'),
+        )
+        code = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+        for api, declaration, call in entries:
+            line = '\n' + declaration + '\n'
+            if (source.count(line) != 1 or source.count('\n' + call + '\n') != 1
+                    or len(re.findall(r'\b' + api + r'\b', code)) != 2):
+                raise ValueError(f'Expected one original {api} declaration and forwarder in blk_00ee0000_o2.cpp')
+            source = source.replace(line, '\nextern "C" ' + declaration + '\n')
+        return source
     name = PurePosixPath(relative).name
     if relative == 'include/TESObjectWEAP.h':
         return source.replace('    enum SOUND_LEVEL;', '#ifndef SOUND_LEVEL\n    enum SOUND_LEVEL;\n#endif')
