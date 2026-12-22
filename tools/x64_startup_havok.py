@@ -68,6 +68,36 @@ STRING_BODY = re.compile(
     r'(?:hkStringPtr|~hkStringPtr|cString|operator=|printf_00cb0c70)\([^;\n]*\)'
     r'(?:[ \t]+(?:const|throw\(\)))?\s*\{')
 
+_SOLVER_DIR = 'src/havok/physics/constraintsolver/solve/'
+_SOLVER_SCALAR_COPY_PARAMETERS = {
+    _SOLVER_DIR + 'hkpsolver_gs_nogs_ctx_variant.cpp': ('pResult', 'pLeft', 'pRight'),
+    _SOLVER_DIR + 'hkpsolver_gs_nogs_variant.cpp': ('pResult', 'pLeft', 'pRight'),
+    _SOLVER_DIR + 'hkpsolver_od_noo2_variant.cpp': ('out', 'a', 'b'),
+    _SOLVER_DIR + 'hkpsolver_rtm_variant.cpp': ('pResult', 'pLeft', 'pRight'),
+}
+
+
+def _port_solver_scalar_copies(source, names):
+    out, left, right = names
+    edits = []
+    for address, function, intrinsic in (
+        ('0x00c6cce0', 'AddScalarFloat', '_mm_add_ss'),
+        ('0x00c6ccc0', 'SubtractScalarFloat', '_mm_sub_ss'),
+    ):
+        sig = f'extern "C" void __cdecl {function}(LocalM128* {out}, const LocalM128* {left}, const LocalM128* {right})'
+        tag = f'\n// @fnv {address}\n'
+        original = tag + sig + f'\n{{\n    *{out} = {intrinsic}(*{left}, *{right});\n}}\n'
+        if (source.count(original) != 1 or source.count(tag) != 1
+                or source.count('\n' + sig + '\n{') != 1):
+            raise ValueError(f'Unexpected native duplicate solver scalar leaf: {address} {function}')
+        edits.append((source.index(original), original, tag + sig + ';\n'))
+    if edits[0][0] >= edits[1][0]:
+        raise ValueError('Unexpected order of native duplicate solver scalar leaves')
+    for start, before, after in reversed(edits):
+        source = source[:start] + after + source[start+len(before):]
+    return source
+
+
 
 def uses_native_havok(root, path):
     if path in UNITS:
@@ -123,6 +153,10 @@ def port_havok_memory(source, path):
     source = drop_functions(source, REF_ALLOC)
     if 'hkStringPtr::' in source:
         source = drop_functions(source, STRING_BODY)
+    if path in _SOLVER_SCALAR_COPY_PARAMETERS:
+        # These C-linkage SIMD leaves are byte-for-byte identical in the
+        # native variant units; their original owners remain in hkpsolver.cpp.
+        source = _port_solver_scalar_copies(source, _SOLVER_SCALAR_COPY_PARAMETERS[path])
     if path in (SERIALIZE_UTIL, SERIALIZE_VARIANT, SERIALIZE_STAGING):
         source = port_compat_serializer(source, path)
     if path in PROCESS_REGISTRATION:
