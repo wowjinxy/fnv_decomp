@@ -1,5 +1,6 @@
 """Use native file, form and object storage in the master/plugin path."""
 
+from hashlib import sha256
 import re
 import x64_startup_defaults as defaults
 from x64_startup_objects import drop_functions
@@ -395,6 +396,38 @@ bool TESWorldSpace::TESFile_GetTempIDCanLoadFromFile(unsigned id, TESFile* file)
                      '#include "fnv_native_tes_world_offsets.inl"\n')
 
 
+def _bind_form_record_version(source):
+    # PC 0048563e calls the existing no-argument int provider at 00470bb0.
+    # Only this scoped, owned FormRecordHeader write is approved. In
+    # particular, TESFile::WriteForm still has a stale x64 member offset.
+    start = 'namespace fnv_004855a0 {\n'
+    end = '}  // namespace fnv_004855a0\n'
+    decl = 'int __cdecl return15();'
+    site = '    pForm->m_usFormVersion = return15();\n'
+    if (source.count(start) != 1 or source.count(end) != 1 or
+            source.count('\n\n' + start) != 1 or
+            len(re.findall(r'\breturn15\s*\(', source)) != 2):
+        raise ValueError('Unexpected TESForm record-version getter scope')
+    before, _, rest = source.partition(start)
+    # This is the reviewed native-stage prefix, not the raw VC9 TU. Pin
+    # its whole lexical context: a new enclosing namespace, C linkage
+    # block, macro, or preprocessor branch must not capture this prototype.
+    if sha256(before.encode('latin1')).hexdigest() != (
+            '5ca9cedd6e2657a16cc7d63959af115f80929818b879da704192b67ac7941ec4'):
+        raise ValueError('Unexpected TESForm record-version enclosing scope')
+    body, _, after = rest.partition(end)
+    scope = start + body + end
+    # Pin the entire archived typed owner, allocation, early exit, and AX
+    # destination, not just a shared PC/name or another return-15 leaf.
+    if (sha256(scope.encode('latin1')).hexdigest() !=
+            '018c9d04f04f5bd2c02b6ac59b86faf5242d85707f6559e8c318dbbcab3a1f43' or
+            scope.count('\n' + decl + '\n') != 1 or scope.count(site) != 1):
+        raise ValueError('Unexpected TESForm record-version caller body')
+    scope = scope.replace('\n' + decl + '\n', '\n\n', 1)
+    scope = scope.replace(site, site.replace('= return15()', '= ::return15()'), 1)
+    return before[:-1] + decl + '\n' + scope + after
+
+
 def port_tes_files(source, path):
     source = defaults.record_bodies(source, path)
     if path == 'src/fallout_shared/testopic.cpp':
@@ -506,6 +539,7 @@ public:
         source = drop_functions(source, r'(?m)^bool TESRegionList::AddRegion\([^;{}]*\)\s*\{')
         return source + '\n#include "fnv_native_tes_region_list.inl"\n'
     if path == 'src/fallout_shared/tesform.cpp':
+        source = _bind_form_record_version(source)
         source = drop_functions(source, r'(?m)^int __cdecl FindFormEnumIndex\([^;{}]*\)\s*\{')
         source = drop_functions(source, r'(?m)^TESForm\* TESForm_GetFormByNumericID\([^;{}]*\)\s*\{')
         source = drop_functions(source, r'(?m)^void FUN_00485c10_shell::TESForm_SetFormID\([^;{}]*\)\s*\{')
