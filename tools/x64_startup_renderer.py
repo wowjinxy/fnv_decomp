@@ -134,6 +134,21 @@ bool TESMain_ResetDeviceCallback(bool beforeReset, void*)
 ''' + source[end:]
 
 
+def _bind_multisample_query(source, pc, expected, old):
+    # Qualify only the original E8 site(s) in this one matched function.
+    marker = '// @fnv 0x' + pc + '\n'
+    if source.count(marker) != 1:
+        raise ValueError('Unexpected scope for MSAA query: ' + pc)
+    start = source.index(marker) + len(marker)
+    end = source.find('\n// @fnv ', start)
+    end = len(source) if end == -1 else end
+    body = source[start:end]
+    if body.count(expected) != 1:
+        raise ValueError('MSAA query site changed: ' + pc)
+    bound = expected.replace(old, '::TESRenderer_GetMultiSampleEnabled()')
+    return source[:start] + body.replace(expected, bound, 1) + source[end:]
+
+
 def port_renderer(source, path):
     # The matched x86 translations still describe a raw retail object. Give
     # that view a separate native symbol; it cannot share the manager's RTTI
@@ -247,6 +262,17 @@ private:
     bool m_deviceLost = false;
     bool m_useD3D9Ex = false;''')
     if path == 'src/fallout/misc/main.cpp':
+        # PC 0x004dc310 is already defined above all five calls in this unit.
+        query = 'TESRenderer_GetMultiSampleEnabled()'
+        for pc, site, old in (
+            ('00872940', 'const bool bmultiSampleEnabled = ' + query + ';', query),
+            ('008707c0', 'bool flag_ = ' + query + ';', query),
+            ('00870a00', 'bool flagVal = IsFlag870();', 'IsFlag870()'),
+            ('0086ff70', 'TESMain_DrawWorld_CopyMenuBG(BSShaderManager_GetImageSpaceManager(core, '
+                         + query + ', 0));', query),
+            ('00870bd0', 'bool q = ' + query + ';', query),
+        ):
+            source = _bind_multisample_query(source, pc, site, old)
         source = source.replace('int __cdecl Renderer_Init(int, int);',
                                 'namespace fnv_004da670 { bool Renderer_Init(HWND, HINSTANCE); }')
         source = source.replace('void __fastcall TESMain_InitRenderer(int* pThis)',
@@ -338,6 +364,22 @@ private:
         return source.replace('int __cdecl TESRenderer_GetHWND();', 'void* TESRenderer_GetHWND();')
     if path != 'src/fallout_shared/renderer.cpp':
         return source
+
+    # PC 0x004db4d1 and 0x004db4d8 discard AL. Keep both calls and branches.
+    query = 'TESRenderer_GetMultiSampleEnabled()'
+    vendor_branches = """    else if (BSRenderState_GetGPUVendor() == 3)
+    {
+        if (TESRenderer_GetMultiSampleEnabled())
+        {
+        }
+    }
+    else
+    {
+        if (TESRenderer_GetMultiSampleEnabled())
+        {
+        }
+    }"""
+    source = _bind_multisample_query(source, '004da670', vendor_branches, query)
 
     # File paths and HWND/HINSTANCEs must keep their native type all the way
     # to the device factory. Its member layout is a separate porting boundary.
@@ -531,6 +573,7 @@ void DetectGpuVendor(unsigned, unsigned, bool, int, const char*, int);
 int BSRenderState_GetGPUVendor();
 unsigned Renderer_GetScreenWidth();
 int Renderer_GetScreenHeight();
+bool __cdecl TESRenderer_GetMultiSampleEnabled();
 unsigned TESRenderer_GetFlags();
 int TESRenderer_GetAdapterIndex();
 int TESRenderer_GetDeviceType();
