@@ -367,7 +367,35 @@ PathingLocation::PathingLocation()
     return source
 
 
+def port_menu_getclass_ownership(source, relative):
+    # Matching recipes 0490/0501 own these virtual getters. The header
+    # units still own their other methods; only omit the repeated bodies.
+    if relative == 'src/fallout/interface/menus/repairmenu_h_unit.cpp':
+        cls, pc, result = 'RepairMenu', '007b54b0', 'kGetClassValue'
+        next_pc, args = '007b54c0', 'int tileID, Tile* tile'
+        if (source.count('static const int kGetClassValue = 1035;') != 1
+                or source.count('kGetClassValue') != 2):
+            raise ValueError('Unexpected RepairMenu class-ID constant')
+    elif relative == 'src/fallout/interface/menus/statsmenu.h':
+        cls, pc, result = 'StatsMenu', '0071f660', '1003'
+        next_pc, args = '0071fa50', 'int id, Tile* tile'
+    else:
+        return source
+
+    marker = f'// @fnv 0x{pc}\n'
+    getter = f'{marker}int {cls}::GetClass()\n{{\n    return {result};\n}}\n'
+    next_marker = f'// @fnv 0x{next_pc}\n'
+    neighbor = f'{next_marker}void {cls}::AssignTileByID({args})\n'
+    if (source.count(f'#include "../../../../include/{cls}.h"') != 1
+            or source.count(marker) != 1 or source.count(next_marker) != 1
+            or len(re.findall(rf'\b{cls}\s*::\s*GetClass\s*\(', source)) != 1
+            or source.count(getter + '\n' + neighbor) != 1):
+        raise ValueError(f'Unexpected {relative}: repeated class-ID getter layout')
+    return source.replace(getter, '\n' * getter.count('\n'), 1)
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
         # Override the actual referenced-object slot; these were reconstructed
