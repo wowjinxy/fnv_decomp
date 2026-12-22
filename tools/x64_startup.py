@@ -39,7 +39,46 @@ def replace_definition(source, kind, name, replacement):
     return re.sub(r'\b' + kind + ' ' + name + r'\s*\{[^{}]+\};', lambda _: replacement, source, count=1)
 
 
+def port_frame_update_scalar_leaves(source):
+    # Native only: PC 0086e83b -> 0086ef30 and 0086e89c -> 0086efa0.
+    # Both no-argument calls use the existing typed bodies above FrameUpdate.
+    def require_once(text, anchor):
+        if text.count(anchor) != 1:
+            raise ValueError('Main FrameUpdate scalar binding source drift: ' + repr(anchor))
+
+    scope = '\nnamespace FrameUpdate {\n'
+    address = '\n// @fnv 0x0086e650\n'
+    idle = '\nvoid MainLoop::Main_OnIdle()\n{\n'
+    end_scope = '\n}\n}\n\nnamespace fnv_008707c0 {\n'
+    for anchor in (scope, address, idle, end_scope):
+        require_once(source, anchor)
+    start, marker, begin, end = (source.index(anchor) for anchor in (scope, address, idle, end_scope))
+    if not start < marker < begin < end or '\n// @fnv' in source[marker + len(address):begin]:
+        raise ValueError('Main FrameUpdate scalar binding scope order drift')
+    prefix, declarations, body, suffix = source[:start], source[start:marker], source[begin:end], source[end:]
+    require_once(prefix, '\nvoid bhkWorld_ResetBatchProcessed()\n{\n    DAT_012677a2 = 0;\n}\n')
+    require_once(prefix, '\nbool StartMenu_CreditsMenuIsActive()\n{\n'
+                         '    return DAT_011daac0 && DAT_011daac0->IsFlagSet((StartMenu::Flag)0x10000);\n}\n')
+    for name, result, call_site in (
+        ('bhkWorld_ResetBatchProcessed', 'void',
+         '    DAT_011de134->FUN_00851d90();\n    bhkWorld_ResetBatchProcessed();\n'
+         '    bhkRagdollController_ResetFootCastTimer();\n'),
+        ('StartMenu_CreditsMenuIsActive', 'bool',
+         '    DAT_01202d98->UpdateQueue();\n    if (!StartMenu_CreditsMenuIsActive())\n'
+         '    {\n        if (StartMenu_MainMenuIsActive())\n'),
+    ):
+        declaration = f'\n{result} __cdecl {name}();\n'
+        require_once(declarations, name)
+        require_once(body, name)
+        require_once(declarations, declaration)
+        require_once(body, call_site)
+        declarations = declarations.replace(declaration, '\n', 1)
+        body = body.replace(call_site, call_site.replace(name + '(', '::' + name + '(', 1), 1)
+    return prefix + declarations + source[marker:begin] + body + suffix
+
+
 def port_main(source):
+    source = port_frame_update_scalar_leaves(source)
     # The old declarations only worked because the x86 comparison resolved
     # them by address. Use the SDK declarations and stop truncating handles.
     source = re.sub(r'(?m)^namespace main_win32 \{\n[^{}]+?\n\}  // namespace main_win32\n', '', source)
