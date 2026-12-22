@@ -29,3 +29,8 @@ One recurring Dot continuation checks for resumable work about every 30 minutes,
 Verified cycle 003: local source commits 8ec39c8f and 6b8ec90e. Latest accepted strict pair ../autonomous-cycle-003/builds with provider index ../autonomous-cycle-003/index. Unresolved 122,948 x86 / 123,032 x64, duplicate names 610 per target, no image. See ledger and actual COFF proofs. Standalone cycle 004 uses ../autonomous-cycle-004/RESUME.md. Next scheduled report remains approximately 9:15 p.m. Central.
 
 Verified cycle 004: local constructor source commit f99e3b69. Latest accepted strict pair ../autonomous-cycle-004/builds; provider index ../autonomous-cycle-004/index. Unresolved 122,946 x86 / 123,030 x64; 610 exact duplicates per target, no image. Proof preserves actual caller sites, named stores, and held routes. Next autonomous-cycle-005 is the independently reviewed Solver scalar duplicate pair; FrameUpdate and SPECIAL Book are queued afterward.
+
+
+## Accepted strict pair after resumed cycle 005
+
+Local solver source commit `729eff16`. Use `../autonomous-cycle-005/builds` as the comparison point: 122,946 x86 and 123,030 x64 unresolved, 608 duplicate names each, no game image. Two exact duplicate leaves and eight LNK2005 records removed per target; unresolved maps and startup frontiers unchanged. See the cycle 005 ledger for exact spellings, COFF and tests. The cycle 004 index is historical, not a fresh cycle 005 index; regenerate against the accepted pair before relying on duplicate rankings. Next: `../autonomous-cycle-006/RESUME.md`, not yet applied.
