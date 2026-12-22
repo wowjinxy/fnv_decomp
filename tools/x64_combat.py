@@ -8,7 +8,79 @@ def _replace_body(source, signature, replacement=''):
     return source[:start] + replacement + source[end:]
 
 
+# PC 00435DD0 returns the stored float, not a double or an actor-scale value.
+# Only the five original direct call sites below were verified; their scoped
+# declarations are deliberately retained so unrelated names cannot be rebound.
+_COMBAT_TIMER_SITES = {
+    'src/fallout/ai/combat/combatmanager.cpp': (
+        ('fnv_00992d90', '00992d90', 'FUN_00992d90_shell::UpdateCombatMusic(',
+         'float __cdecl CombatTimer_GetTimer();', '            ts1.FUN_00435de0(CombatTimer_GetTimer());'),
+    ),
+    'src/fallout/ai/combat/combatstate.cpp': (
+        ('fnv_00997cf0', '00997cf0', 'CombatUpdate::CombatState_UpdateImmediateData(',
+         'float CombatTimer_GetTimer();', '                timeA.FUN_00435de0(CombatTimer_GetTimer());'),
+        ('fnv_0099e190', '0099e190', 'FUN_0099e190_cls::CombatState_FindBestDodgeLocation(',
+         'float CombatTimer_GetTimer();', '    timer = CombatTimer_GetTimer();'),
+    ),
+    'src/fallout/ai/processlists.cpp': (
+        ('fnv_009eb500', '009eb500', 'FUN_009eb500::FUN_009eb500(',
+         'float __cdecl CombatTimer_GetTimer();', '    FloatValue fInitValue(CombatTimer_GetTimer());'),
+    ),
+    'src/staging/blk_00980000_od.cpp': (
+        ('CombatPosition', '0099d480', 'bool CombatState_FindBestAdvanceLocation(',
+         'float CombatTimer_GetTimer();', '    stateSlot21->time = CombatTimer_GetTimer();'),
+    ),
+}
+
+
+# Exact worker-reviewed native-emitter input (normalized LF), before the
+# current port_combat pass. In these four sources the insertion is at
+# translation-unit scope with ordinary C++ linkage. A new outer namespace,
+# extern "C", conditional, or other source drift requires a fresh review.
+_TIMER_INPUT_SHA256 = {
+    'src/fallout/ai/combat/combatmanager.cpp': '0d2a2d05211f5c60bc0459971bd134926bfebbcd795b0b3554c76f727c06b0aa',
+    'src/fallout/ai/combat/combatstate.cpp': '7fd92679b91b55d203a59b677061ac31f038a5ed343a21303b899bb8560d2d4c',
+    'src/fallout/ai/processlists.cpp': 'c397df1174dd3b6b1961c2592e6dfff75012106e187749aa7d2231c07ac8d6b2',
+    'src/staging/blk_00980000_od.cpp': '61545210daab719bc7fdd0a98e874240e73f9c2fb7675301918037d5589bb8b5',
+}
+
+
+def _port_combat_timer_calls(source, path):
+    sites = _COMBAT_TIMER_SITES.get(path)
+    if not sites:
+        return source
+    from hashlib import sha256
+    if sha256(source.encode('latin1')).hexdigest() != _TIMER_INPUT_SHA256[path]:
+        raise ValueError(f'{path}: CombatTimer declaration context or source changed')
+    edits = []
+    for scope, address, signature, decl, line in sites:
+        opening = f'namespace {scope} {{\n'
+        marker = f'\n// @fnv 0x{address}\n'
+        if source.count('\n' + opening) != 1 or source.count(marker) != 1:
+            raise ValueError(f'{path}: ambiguous CombatTimer scope 0x{address}')
+        ns = source.index('\n' + opening) + 1
+        site = source.index(marker)
+        body = source.index('\n{\n', site)
+        end = source.index('\n}\n', body + 3)
+        declaration_area = source[ns:site]
+        if (declaration_area.count('\n' + decl + '\n') != 1
+                or declaration_area.count('CombatTimer_GetTimer') != 1
+                or source[site:body].count(signature) != 1
+                or source[site + len(marker):end].count('// @fnv ') != 0
+                or source[body:end].count('\n' + line + '\n') != 1
+                or source[body:end].count('CombatTimer_GetTimer') != 1):
+            raise ValueError(f'{path}: changed CombatTimer declaration or call in 0x{address}')
+        edits.append((ns, source.index('\n' + line + '\n', body, end) + 1, line))
+    for _, at, line in sorted(edits, key=lambda row: row[1], reverse=True):
+        source = source[:at] + line.replace('CombatTimer_GetTimer()', '::CombatTimer_GetTimer()') + source[at + len(line):]
+    # Introduce a declaration, never a body, immediately before the first
+    # verified caller namespace. The original VC9 sources remain untouched.
+    ns = min(e[0] for e in edits)
+    return source[:ns] + 'float __cdecl CombatTimer_GetTimer();\n' + source[ns:]
+
+
 def port_combat(source, path):
+    source = _port_combat_timer_calls(source, path)
     if path == 'include/ActorCombatGroup.h':
         # PC 00985d10: slot zero, then the ID passed to the constructor.
         return source.replace('    int pad;', '    unsigned slot;\n    unsigned id;')
