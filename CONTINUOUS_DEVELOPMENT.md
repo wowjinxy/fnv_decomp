@@ -34,3 +34,8 @@ Verified cycle 004: local constructor source commit f99e3b69. Latest accepted st
 ## Accepted strict pair after resumed cycle 005
 
 Local solver source commit `729eff16`. Use `../autonomous-cycle-005/builds` as the comparison point: 122,946 x86 and 123,030 x64 unresolved, 608 duplicate names each, no game image. Two exact duplicate leaves and eight LNK2005 records removed per target; unresolved maps and startup frontiers unchanged. See the cycle 005 ledger for exact spellings, COFF and tests. The cycle 004 index is historical, not a fresh cycle 005 index; regenerate against the accepted pair before relying on duplicate rankings. Next: `../autonomous-cycle-006/RESUME.md`, not yet applied.
+
+
+## Accepted Cycle 006
+
+Use the verified strict `../autonomous-cycle-006/builds` and fresh `../autonomous-cycle-006/index` for subsequent comparisons. Source commits `628c55f2`, `1acd3f24`, `0f2dd4a0`. 122,941 x86 / 123,025 x64 unresolved, 608 duplicate names each, 1,460 / 1,461 depth-six unresolved frontier, no image. Review packets are leads only. Preserve the separate failed long-path attempt and use short fresh build directories. Next: isolated loading-menu visibility, separate MSAA and menu duplicate candidates, not yet integrated. Pathfinding wrappers held; see ledger and parent AUTONOMOUS_NEXT_QUEUE.md.
