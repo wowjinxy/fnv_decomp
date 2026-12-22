@@ -49,6 +49,7 @@ from x64_startup_loading import port_loading
 from x64_startup_render_cleanup import port_render_cleanup
 from x64_startup_grid import port_grid
 from x64_startup_controls import port_controls
+from x64_menu_query_bindings import port_loading_menu_query
 
 
 SOURCE_SUFFIXES = {'.c', '.cpp', '.h', '.hpp', '.inl'}
@@ -470,6 +471,7 @@ def port_source(source, relative, arch='x64'):
     result = port_goals(result, relative)
     result = port_strategies(result, relative)
     result = port_plans(result, relative)
+    result = port_loading_menu_query(result, relative)
     # Use the tag from the defining header even when a list specialization
     # is instantiated before that header. MSVC encodes the first declaration.
     if 'class TES' in result:
