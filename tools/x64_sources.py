@@ -522,7 +522,54 @@ def port_pathbuilder_borrowed_locations(source, relative):
     return source[:begin] + result + source[end:]
 
 
+def port_mesh_primitive_count_callers(source, relative):
+    # Original E60CB0 is one int __cdecl(int, int) scalar provider. Its
+    # E4A040 and E4A1D0 callers zero-extend the stored mode byte and pass
+    # the signed count unchanged. Reconcile only these two native call
+    # boundaries, keeping the matching raw declarations and storage intact.
+    if relative == 'src/havok/common/geometryutilities/mesh/memory/hkmemorymeshshape.cpp':
+        whole = '58ac6c03237fb7937f29fce23469bfd64c78c9ed1b8fdc43add1b53bf612869b'
+        begin = 'int __cdecl hkMeshPrimitiveUtil_calculateNumIndices(PrimitiveType type, int numPrims);\n'
+        end = 'void __cdecl hkReferencedObject_lockAll() throw();\n'
+        scope = '159cd09394ef2114fa619867aca302a60f1d61636706edadb5b964c932e5bb69'
+        changes = (
+            (begin, 'int __cdecl hkMeshPrimitiveUtil_calculateNumIndices(int type, int numPrims);\n'),
+            ('hkMeshPrimitiveUtil_calculateNumIndices(cinfo.m_primitiveType, cinfo.m_numPrimitives)',
+             'hkMeshPrimitiveUtil_calculateNumIndices(cinfo.m_primitiveType.m_kStorage, cinfo.m_numPrimitives)'),
+        )
+    elif relative == 'src/staging/blk_00e40000_o2.cpp':
+        whole = '843841b6b5a66401c178661cc59e8175c7eeaf4f8ba708192d63107ec78e4b7b'
+        begin = 'struct Ref { void FUN_00c90510(); };\n'
+        end = 'extern "C" void hkArrayUtil__reserve(hkMemoryAllocator*,void*,int,int);\n'
+        scope = 'f93438b8320d1f1a27c90b916231cb0fdb8407716edbdb81aff3025b4cfcbd3a'
+        changes = (
+            ('int hkMeshPrimitiveUtil_calculateNumIndices(unsigned char,int);',
+             'int hkMeshPrimitiveUtil_calculateNumIndices(int,int);'),
+            ('int hkMeshPrimitiveUtil_calculateNumIndices(unsigned char type,int numPrims);',
+             'int hkMeshPrimitiveUtil_calculateNumIndices(int type,int numPrims);'),
+        )
+    else:
+        return source
+    if hashlib.sha256(source.encode('latin1')).hexdigest() != whole:
+        raise ValueError('unexpected mesh primitive count caller source: ' + relative)
+    if source.count(begin) != 1 or source.count(end) != 1:
+        raise ValueError('unexpected mesh primitive count caller markers: ' + relative)
+    lo = source.index(begin)
+    hi = source.index(end, lo)
+    body = source[lo:hi]
+    if hashlib.sha256(body.encode('latin1')).hexdigest() != scope:
+        raise ValueError('unexpected mesh primitive count caller scope: ' + relative)
+    for old, new in changes:
+        if body.count(old) != 1:
+            raise ValueError('unexpected mesh primitive count caller spelling: ' + relative)
+        body = body.replace(old, new, 1)
+    if body.count('\n') != source[lo:hi].count('\n'):
+        raise ValueError('unexpected mesh primitive count caller line count: ' + relative)
+    return source[:lo] + body + source[hi:]
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_mesh_primitive_count_callers(source, relative)
     source = port_pathbuilder_borrowed_locations(source, relative)
     source = port_renderer_release_atomic(source, relative)
     source = port_duplicate_variant_getters(source, relative)
