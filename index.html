@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#181d1c">
-<title>Fallout: New Vegas · Win32 · SugarBombs Portboard</title>
+<title>Fallout: New Vegas · Native Windows · SugarBombs Portboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%23ec6432'/%3E%3Cpath d='m5 12 11-6 11 6-11 6zM5 18l11 6 11-6' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
-<script defer src="./public.js"></script>
-<script defer src="./board.js"></script>
+<script defer src="./native.js"></script>
 </head>
 <body>
 <aside>
@@ -16,25 +15,73 @@
   <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f6763f"/><path d="M6 13l12-6 12 6-12 6zM6 18l12 6 12-6M6 23l12 6 12-6" stroke="white" fill="none" stroke-width="2.2" stroke-linejoin="round"/></svg>
   <div>SugarBombs<small>PORTBOARD</small></div>
  </div>
- <nav aria-label="Workspace"></nav>
- <div id="branch"></div>
+ <nav aria-label="Workspace">
+  <div class="eyebrow">Current main</div>
+  <a href="./" aria-current="page">Native overview</a>
+  <a href="#native-queue">Native linker queue</a>
+  <a href="#native-history">Native history</a>
+  <a href="https://github.com/wowjinxy/fnv_decomp/issues">GitHub issues ↗</a>
+  <div class="eyebrow">Win32 integration · E447 (Dec 21)</div>
+  <a href="./legacy.html#overview">Win32 workstream overview</a>
+  <a href="./legacy.html#linker">Win32 linker queue</a>
+  <a href="./legacy.html#libraries">Win32 libraries</a>
+  <a href="./legacy.html#audit">Win32 source audit</a>
+  <a href="./legacy.html#activity">Win32 history</a>
+  <a href="./legacy.html#tasks">Win32 task board</a>
+ </nav>
+ <div id="branch"><div>Native Windows branch</div><code>main</code><div class="hash">0e6a80a3</div></div>
 </aside>
 <div id="workspace">
- <header><div id="crumb"></div><div class="row"><span id="sync"></span><button id="refresh" title="Re-index existing Win32 reports. Does not run builds.">Refresh</button></div></header>
- <div id="notices" role="status"></div>
- <main><p>Reading the latest accepted Win32 link…</p></main>
+ <header><div id="crumb"><strong>Fallout: New Vegas</strong><span>/</span> Native overview</div><div class="row"><span id="sync">Recorded checkpoint · Dec 24, 2026</span><a class="link" href="https://github.com/wowjinxy/fnv_decomp/tree/0e6a80a3338d2bb2612a0267084e85b19e85b51b">Source ↗</a></div></header>
+ <div id="notices" role="status"><div class="public-intro"><span><b>One SugarBombs product, multiple branch workstreams.</b> Main is the current integrated and verified snapshot, not the full set of project capabilities. Features on other branches may not be merged into main yet. Each workstream advances the same native Windows port; measured results remain branch-specific. <a class="link" href="https://github.com/wowjinxy/fnv_decomp/branches">Explore all branches ↗</a></span><a class="link" href="./legacy.html">Win32 integration workstream (E447) →</a></div></div>
+ <main>
+  <div class="heading between"><div><h1>Native Windows port</h1><p>Accepted strict x86 and x64 links · <a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/0e6a80a3338d2bb2612a0267084e85b19e85b51b"><code>0e6a80a3</code></a> · Recorded <time datetime="2026-12-24T22:40:47Z">2026-12-24 22:40:47 UTC</time></p></div><span class="pill orange">Full game link blocked</span></div>
+  <div class="grid stats">
+   <a class="panel kpi" href="#native-queue"><div>x86 unresolved names</div><strong>122,881</strong><footer><b class="good">↓ 4</b> since 367e3349</footer></a>
+   <a class="panel kpi" href="#native-queue"><div>x64 unresolved names</div><strong>122,965</strong><footer><b class="good">↓ 4</b> since 367e3349</footer></a>
+   <a class="panel kpi" href="#native-history"><div>Duplicate names / arch</div><strong>603</strong><footer><b class="good">↓ 3</b> since 367e3349</footer></a>
+   <a class="panel kpi" href="#native-history"><div>Recipes compiled / arch</div><strong>2,989</strong><footer>2,989 of 2,989</footer></a>
+  </div>
+  <div class="grid center">
+   <section class="panel"><h2>Strict linker results</h2><div class="scroll"><table aria-label="Current architecture comparison">
+   <thead><tr><th>Measurement</th><th>x86</th><th>x64</th></tr></thead>
+   <tbody>
+    <tr><td>Compilation</td><td><span class="pill green">2,989/2,989</span></td><td><span class="pill green">2,989/2,989</span></td></tr>
+    <tr><td>Retained game + support inputs</td><td>2,979 + 41</td><td>2,979 + 41</td></tr>
+    <tr><td>Unique unresolved names</td><td>122,881</td><td>122,965</td></tr>
+    <tr><td>Unresolved diagnostic occurrences</td><td>159,155</td><td>159,372</td></tr>
+    <tr><td>Duplicate names / diagnostics</td><td>603 / 1,108</td><td>603 / 1,109</td></tr>
+    <tr><td>Depth-six startup unresolved stops</td><td>1,458</td><td>1,459</td></tr>
+    <tr><td>Strict linker result</td><td><span class="pill orange">LNK1120 · no image</span></td><td><span class="pill orange">LNK1120 · no image</span></td></tr>
+   </tbody></table></div><p>Counts are actual strict diagnostic names and occurrences, not functions or percentage completion. Startup is a separate depth-six dependency view.</p></section>
+   <section class="panel steps"><h2>What is verified?</h2><p>Both architectures compiled the complete recipe. The latest correction reconciled two existing scalar primitive-index callers against the genuine provider; standalone native fixtures passed 531,436 representable cases per architecture.</p><h2>What is not verified?</h2><p>No complete game executable, startup, rendered scene or gameplay is demonstrated by these checks.</p><h2>Next development</h2><p>Continue bounded reconciliation of existing providers. Unproven storage and layout families remain held; production implementations must not be replaced by stubs or forced links.</p><p><a class="link" href="https://github.com/wowjinxy/fnv_decomp/blob/0e6a80a3338d2bb2612a0267084e85b19e85b51b/SYMBOL_RECONCILIATION_LEDGER.md">Verification ledger ↗</a></p><p><a class="link" href="https://github.com/wowjinxy/fnv_decomp/blob/0e6a80a3338d2bb2612a0267084e85b19e85b51b/CONTINUOUS_DEVELOPMENT.md">Development record ↗</a></p></section>
+  </div>
+  <section id="native-history" class="panel"><div class="between"><h2>Accepted native main checkpoints</h2><span class="pill">7 checkpoints</span></div><p>This series starts at the accepted upstream-sync reference. Times are public Git commit times (UTC), not inferred build completion times. See each commit and the ledger for exact symbol changes.</p>
+  <div class="scroll"><table aria-label="Accepted native history"><thead><tr><th rowspan="2">Commit · UTC</th><th rowspan="2">Verified checkpoint</th><th colspan="4">x86</th><th colspan="4">x64</th></tr><tr><th>Unresolved</th><th>Occurrences</th><th>Duplicates</th><th>Dup. diagnostics</th><th>Unresolved</th><th>Occurrences</th><th>Duplicates</th><th>Dup. diagnostics</th></tr></thead><tbody>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/367e3349669298eb2f47753b8617ca42a7a97268"><code>367e3349</code></a><br><time datetime="2026-12-24T08:15:34Z">2026-12-24 08:15:34</time></td><td>Record verified upstream native archive baseline</td><td>122,885</td><td>159,167</td><td>606</td><td>1,113</td><td>122,969</td><td>159,384</td><td>606</td><td>1,114</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/d0af7b56adb77e908307231f56e9fb26350635ce"><code>d0af7b56</code></a><br><time datetime="2026-12-24T18:12:56Z">2026-12-24 18:12:56</time></td><td>Record independently verified native duplicate ownership baseline</td><td>122,885</td><td>159,164</td><td>604</td><td>1,111</td><td>122,969</td><td>159,381</td><td>604</td><td>1,112</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/b0fe42a185c35535f4b3aeebc546868d1e2defcf"><code>b0fe42a1</code></a><br><time datetime="2026-12-24T19:00:08Z">2026-12-24 19:00:08</time></td><td>Record verified hkaBoneClass getter ownership and fixture holds</td><td>122,885</td><td>159,161</td><td>603</td><td>1,108</td><td>122,969</td><td>159,378</td><td>603</td><td>1,109</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/2d94a58022ccbc26c98e3360b155c2050ef5268a"><code>2d94a580</code></a><br><time datetime="2026-12-24T19:47:38Z">2026-12-24 19:47:38</time></td><td>Document verified native action-point setting reconciliation</td><td>122,884</td><td>159,159</td><td>603</td><td>1,108</td><td>122,968</td><td>159,376</td><td>603</td><td>1,109</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/6e1db95a64304ac890fb93334b2c70b177f7eb95"><code>6e1db95a</code></a><br><time datetime="2026-12-24T20:45:32Z">2026-12-24 20:45:32</time></td><td>Document verified native renderer atomic reconciliation</td><td>122,883</td><td>159,158</td><td>603</td><td>1,108</td><td>122,967</td><td>159,375</td><td>603</td><td>1,109</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/1fdecf97c4c0f758641542acad18759676f79952"><code>1fdecf97</code></a><br><time datetime="2026-12-24T21:50:26Z">2026-12-24 21:50:26</time></td><td>Document verified native PathBuilder borrowed receivers</td><td>122,883</td><td>159,157</td><td>603</td><td>1,108</td><td>122,967</td><td>159,374</td><td>603</td><td>1,109</td></tr>
+<tr><td><a class="file" href="https://github.com/wowjinxy/fnv_decomp/commit/0e6a80a3338d2bb2612a0267084e85b19e85b51b"><code>0e6a80a3</code></a><br><time datetime="2026-12-24T22:40:47Z">2026-12-24 22:40:47</time></td><td>Document verified native primitive-index scalar caller reconciliation</td><td>122,881</td><td>159,155</td><td>603</td><td>1,108</td><td>122,965</td><td>159,372</td><td>603</td><td>1,109</td></tr>
+  </tbody></table></div><p>All seven checkpoints compiled 2,989 recipes per architecture and ended in strict LNK1120 with no game image. Depth-six unresolved startup stops remained 1,458 and 1,459 respectively.</p></section>
+  <section id="native-queue" class="panel"><div class="between"><h2>Native main linker queue</h2><span class="pill">Read-only · 0e6a80a3</span></div>
+   <p>Search exact diagnostic names and mapped source participants. No provider ranking or candidate identity is implied. A diagnostic occurrence is not a runtime call.</p>
+   <div class="filters">
+    <select id="native-arch" aria-label="Architecture"><option value="x86">x86</option><option value="x64">x64</option></select>
+    <button type="button" id="native-load">Load current queue</button>
+    <input id="native-query" type="search" aria-label="Find a symbol or source file" placeholder="Search names or source files…" disabled>
+    <select id="native-group" aria-label="Diagnostic type" disabled><option value="all">All diagnostics</option><option value="unresolved">Unresolved</option><option value="duplicate">Duplicates</option><option value="startup">Depth-six startup</option></select>
+   </div>
+   <p id="native-status" role="status">Select an architecture and load its current main index. The separate Win32 integration workstream snapshot remains searchable.</p>
+   <div class="between listhead"><span id="native-total"></span><div class="pager row"><button type="button" id="native-prev" aria-label="Previous page" disabled>←</button><button type="button" id="native-next" aria-label="Next page" disabled>→</button></div></div>
+   <div id="native-results"></div>
+   <noscript><p>JavaScript is required for symbol search. The verified measurements above remain available.</p></noscript>
+   <p><a class="link" href="./legacy.html#linker">Win32 integration workstream linker queue (E447 snapshot) ↗</a></p>
+  </section>
+  <section class="panel focus"><h2>Contribute to current main</h2><p>Check <a class="link" href="https://github.com/wowjinxy/fnv_decomp/issues">existing GitHub issues</a> and the <a class="link" href="https://github.com/wowjinxy/fnv_decomp/blob/0e6a80a3338d2bb2612a0267084e85b19e85b51b/WINDOWS_BUILD_GOAL.md">build goals</a>. Verify signatures, layout, ownership and behavior before submitting a focused main-branch change. Keep game binaries, local logs, assets and saves out of submissions.</p><p>The <a class="link" href="./legacy.html">Win32 integration workstream (last verified snapshot E447)</a> records separate branch-specific progress from Dec 21, 2026, not necessarily the current branch tip. <a class="link" href="https://github.com/wowjinxy/fnv_decomp/tree/win32/gamebryo-integration-20261219">View its current branch ↗</a> · <a class="link" href="https://github.com/wowjinxy/fnv_decomp/branches">View all project workstreams ↗</a>. Those results are not aggregated into main.</p></section>
+ </main>
 </div>
-<dialog id="claim"><form>
- <div class="between"><h2>Claim a task</h2><button type="button" data-close aria-label="Cancel">×</button></div>
- <label>Owner<input name="owner" maxlength="60" placeholder="Agent or contributor" required></label>
- <label>Work description<input name="task" maxlength="300" required></label>
- <label>Source file<input name="path" placeholder="src/… or include/…" maxlength="512"></label>
- <label>PC address<input name="address" placeholder="0x…" maxlength="10"></label>
- <label>Linker name<input name="symbol" maxlength="4096"></label>
- <p>Reserve at least one file, address or symbol. Shared across local Git worktrees for seven days.</p>
- <p class="bad" role="alert"></p>
- <button type="submit" class="primary">Claim task</button>
-</form></dialog>
-<div id="toast" role="status"></div>
 </body>
 </html>
