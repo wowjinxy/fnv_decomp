@@ -464,7 +464,29 @@ def port_duplicate_bone_class_address_getters(source, relative):
     return source[:begin] + '\n' * lines + source[end:]
 
 
+def port_renderer_release_atomic(source, relative):
+    # Original PC 00E6F9B0 uses the imported 32-bit InterlockedDecrement.
+    # The native forced header already declares the SDK-backed intrinsic.
+    # Keep the existing typed LONG counter, dispatch and ownership order;
+    # do not redirect other imports or modify the matching variants.
+    if relative != 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer.cpp':
+        return source
+    declaration = 'extern "C" __declspec(dllimport) long __stdcall fnv_InterlockedDecrement(long volatile*);'
+    call = '        if (fnv_InterlockedDecrement(&obj->refCount) == 0) {'
+    scope = 'static inline void PktReleaseItem(PktItem* item)\n'
+    owner = '// @fnv 0x00e6f9b0\nbool __stdcall ReleaseOwnerItems(PktOwner* pOwner)\n'
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() !=
+            '79a390a1dbcba2bfb71a9f93cdb202b7a46c36a24d945dfc949cea69d6750633'
+            or source.count('fnv_InterlockedDecrement') != 2
+            or any(source.count(anchor) != 1 for anchor in (declaration, call, scope, owner))
+            or not source.index(scope) < source.index(call) < source.index(owner)):
+        raise ValueError(f'Unexpected {relative}: renderer release atomic context')
+    return source.replace(declaration, '', 1).replace(
+        call, '        if (_InterlockedDecrement(&obj->refCount) == 0) {', 1)
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_renderer_release_atomic(source, relative)
     source = port_duplicate_variant_getters(source, relative)
     source = port_duplicate_bone_class_address_getters(source, relative)
     source = port_menu_getclass_ownership(source, relative)
