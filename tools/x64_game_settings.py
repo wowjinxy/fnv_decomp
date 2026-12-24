@@ -1,5 +1,6 @@
 """Use typed game settings for the PC float initializers and GMST consumers."""
 from pathlib import Path
+import hashlib
 import re
 
 
@@ -102,6 +103,20 @@ def float_access(source, path):
 
 
 def port_game_settings(source, path):
+    if path == 'src/fallout_shared/actionpoints.cpp':
+        # PC 0066dda0 passes the owned fActionPointsRestoreRate object
+        # (011d5ff4) to 00403e20 and reads the returned float address.
+        # Native Float1786 is its existing typed registry owner.
+        old_header = '#include "../../include/SettingT_GameSettingCollection_.h"'
+        old_extern = 'extern SettingT_GameSettingCollection_ fActionPointsRestoreRate;'
+        old_return = '    return fActionPointsRestoreRate.Float()->f;'
+        if (hashlib.sha256(source.encode('latin1')).hexdigest() !=
+                '4a55886db42e3328f2af1be0c1add543fdf04013f72aa2ca4896ec8e884a7096'
+                or any(source.count(text) != 1 for text in (old_header, old_extern, old_return))):
+            raise ValueError('Unexpected ActionPoints::GetActionPoints native setting context')
+        return (source.replace(old_header, '#include "fnv_game_settings.h"', 1)
+                .replace(old_extern, '', 1)
+                .replace(old_return, '    return *::FnvGame::Float1786.Float();', 1))
     if path == 'src/generated/global_object_initializers.cpp':
         # The fldz/fld1 subset now lives alongside the other game floats.
         return re.sub(r'(?m)^GlobalObject_0040e0b0 g_([0-9a-f]+)\(g_\1_arg0, [01]\.0f\);',
