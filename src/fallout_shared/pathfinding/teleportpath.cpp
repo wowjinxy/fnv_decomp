@@ -3,7 +3,11 @@
 // src/fallout_shared/pathfinding/teleportpath.cpp - unit created 2026-10-16 from the whole-binary attribution (360 source path: d:/_fallout3/platforms/common/code/fallout shared/pathfinding/teleportpath.cpp).
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6
 typedef char _sizecheck_TeleportPath[sizeof(PathingPath) == 56 ? 1 : -1];
+#endif
+#line 7
 struct FUN_006f4990_shell : public PathingPath
 {
     void TeleportPath_Clear();

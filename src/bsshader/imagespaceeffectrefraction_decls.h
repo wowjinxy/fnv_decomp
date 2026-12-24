@@ -106,8 +106,12 @@ class RefractionImageSpaceEffect : public ImageSpaceEffect
 extern BSTextureManager* DAT_011f91a8;
 extern int DAT_011bf400;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 109
 FNV_STATIC_ASSERT(sizeof(ImageSpaceShaderParam) == 0x88);
 FNV_STATIC_ASSERT(sizeof(ImageSpaceEffect) == 0x58);
+#endif
+#line 111
 FNV_STATIC_ASSERT(offsetof(ImageSpaceEffect, pEffectParamList) == 0x18);
 FNV_STATIC_ASSERT(offsetof(ImageSpaceEffect, pTextures) == 0x28);
 FNV_STATIC_ASSERT(offsetof(RefractionImageSpaceEffect, m_kRefractionTexture) == 0x58);

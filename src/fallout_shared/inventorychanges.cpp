@@ -141,9 +141,13 @@ public:
     void ExtraDataList_SetItemDropper(int a);
     RefrShell* ExtraDataList_GetAshPileRef();
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 144
 FNV_STATIC_ASSERT(sizeof(InventoryChanges) == 0x14);
 FNV_STATIC_ASSERT(sizeof(InventoryStackRecord) == 0xC);
 FNV_STATIC_ASSERT(sizeof(ExtraDataList) == 0x20);
+#endif
+#line 147
 
 float TruncateToInt(float);
 #include "../../include/TESObjectREFR.h"
@@ -465,7 +469,11 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 468
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 469
 
 struct ExtraNode;
 ExtraDataList** __fastcall _ref_006815c0(ExtraNode*);
@@ -636,7 +644,11 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 639
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 640
 struct FUN_00418b10_shell
 {
     bool ExtraDataList_GetCanNotWear();
@@ -889,7 +901,11 @@ struct Animation
     char spAnimIdleFreeWhenInactiveA[8]; // src: XBOX_RETAIL_PDB +0x12c (old: LocalOutput)
     char replayDelayList[8]; // src: XBOX_RETAIL_PDB +0x134 (old: m_acTrailingData)
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 892
 typedef char _sizecheck_Animation[sizeof(Animation) == 316 ? 1 : -1];
+#endif
+#line 893
 struct FUN_004c0c90_shell : public Animation
 {
     void Animation_SetAttackSpeed(float);
@@ -938,7 +954,11 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 941
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 942
 struct TESFormAccess
 {
     virtual void Unk_00();
@@ -1169,9 +1189,17 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1172
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 1173
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1174
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
+#endif
+#line 1175
 struct FUN_0087ce80_shell : public TESObjectREFR
 {
     void TESWorldSpace_SetClimate(TESObjectCELL*);
@@ -1187,7 +1215,7 @@ void FUN_0087ce80_shell::TESWorldSpace_SetClimate(TESObjectCELL* apCell)
 
 extern Setting originalRuntimeFloatSetting543;
 extern GameTimerRecord g_timeGlobal;
-extern float DAT_011f21e0;
+extern float xfCloseTimer;
 
 // pdb: class VATS, size 0x48 (here 0xc), 17 members
 struct VATS
@@ -1208,7 +1236,7 @@ void VATS::QuitVATSPlayback(bool abForceQuit, bool abFinishCommandPlayback)
 {
     VATSCommand* pcommand;
     VATS_CommandList_inventorychanges* pCurrentElementNext;
-    if (!eMode || (DAT_011f21e0 != 0.0 && m_kCommandList.FUN_008256d0()))
+    if (!eMode || (xfCloseTimer != 0.0 && m_kCommandList.FUN_008256d0()))
         return;
     if (!abForceQuit && !m_kCommandList.FUN_008256d0() && (*m_kCommandList.FUN_006815c0())->eAction == 15)
         return;
@@ -1235,7 +1263,7 @@ void VATS::QuitVATSPlayback(bool abForceQuit, bool abFinishCommandPlayback)
     else
     {
         ProcessVATSCommands();
-        DAT_011f21e0 = *originalRuntimeFloatSetting543.Float();
+        xfCloseTimer = *originalRuntimeFloatSetting543.Float();
         g_timeGlobal.SetGlobalTimeMultiplier(1.0f, false);
     }
 }
@@ -2251,7 +2279,11 @@ struct InventoryItemEntry
     TESBoundObject* pObj;
     ContainerItemExtra* m_pExtraData;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2254
 typedef char _sizecheck_ContainerObject[sizeof(InventoryItemEntry) == 12 ? 1 : -1];
+#endif
+#line 2255
 struct FUN_004d1610_shell : public InventoryChanges
 {
     void InventoryChanges_InitFromContainerExtra();
@@ -2491,8 +2523,12 @@ struct blob4
 {
     char b[4];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2494
 typedef char _sizecheck_BGSLoadGameBuffer[sizeof(BGSLoadGameBuffer) == 16 ? 1 : -1];
 typedef char _sizecheck_BGSLoadFormBuffer[sizeof(BGSLoadFormBuffer) == 48 ? 1 : -1];
+#endif
+#line 2496
 struct FUN_004bee00_shell : public InventoryStackRecord
 {
     void ItemChange_LoadGame_(BGSLoadFormBuffer*);

@@ -1,6 +1,7 @@
 """Reconstruct native storage and startup order for the generated PC CRT callbacks."""
 
 from functools import lru_cache
+import json
 from pathlib import Path
 import re
 from x64_startup_objects import drop_functions
@@ -36,6 +37,46 @@ def records(path):
     source = (ROOT / path).read_text(encoding='latin1')
     for va, function, target, expression in RECORD.findall(source):
         yield int(va, 16), function, target, ' '.join(expression.split())
+
+
+# The generated sources now own the zero-initialized callback destinations.
+# A native startup table must call those functions, not define their storage
+# again in either the function's own TU or the TU containing that table.
+STORAGE_MARKER = "// ---- data these initializers set at startup: zero until they run, as in the original's .bss ----"
+STORAGE_RECORD = re.compile(r'(float|int) (\w+);  // (0x[0-9a-fA-F]+)')
+
+
+@lru_cache(maxsize=1)
+def verify_output_storage():
+    units = json.loads((ROOT / 'build/units.json').read_bytes())['units']
+    owners, addresses = {}, {}
+    for path in (*NUMERIC, STATUS):
+        matching = [unit['symbols'] for unit in units if unit['source'] == path]
+        if len(matching) != 1:
+            raise ValueError('Expected one generated CRT owner TU: ' + path)
+        source = (ROOT / path).read_text(encoding='latin1')
+        body, marker, storage = source.partition(STORAGE_MARKER + '\n')
+        if not marker or STORAGE_MARKER in storage:
+            raise ValueError('Missing or ambiguous generated CRT storage block: ' + path)
+        expected = {dest for _, _, dest, _ in RECORD.findall(body)}
+        actual = set()
+        kind, decoration = ('int', 'H') if path == STATUS else ('float', 'M')
+        for line in storage.splitlines():
+            match = STORAGE_RECORD.fullmatch(line)
+            if not match or match[1] != kind:
+                raise ValueError('Unexpected generated CRT definition: ' + path + ': ' + line)
+            name, address = match[2], int(match[3], 16)
+            symbol = '?' + name + '@@3' + decoration + 'A'
+            bound = matching[0].get(symbol)
+            if bound is None or int(bound, 16) != address:
+                raise ValueError('Generated CRT address disagrees with manifest: ' + name)
+            if name in owners or address in addresses:
+                raise ValueError('Duplicate generated CRT storage: ' + name)
+            owners[name] = path
+            addresses[address] = name
+            actual.add(name)
+        if expected != actual:
+            raise ValueError('Generated CRT storage does not match callback targets: ' + path)
 
 
 @lru_cache(maxsize=1)
@@ -94,7 +135,8 @@ struct Initialize{label} {{
 
 
 def numeric_storage():
-    inputs, outputs, callbacks = arithmetic()
+    verify_output_storage()
+    inputs, _, callbacks = arithmetic()
     return ''.join([
         '#include "original_float_call_initializers.h"\n',
         '#include <cmath>\n',
@@ -104,7 +146,6 @@ def numeric_storage():
         'double fnvDouble_01011598 = -0.5;\n',
         *(f'const double runtimeInitializationDouble{i} = {v};\n' for i, v in enumerate(DOUBLES, 1)),
         *(f'float {name} = {value};\n' for name, value in sorted(inputs.items())),
-        *(f'float {name};\n' for name in sorted(outputs)),
         startup_table(callbacks, 'Numeric')
     ])
 
@@ -132,10 +173,12 @@ def animation_callbacks(source):
         return f'{namespace}::{name}' if namespace else name
     source = re.sub(r'\bInitializeRuntimeCallbackGroup\d+\b', rename, source)
     return ('\n'.join(declarations) + '\n' + source + '\n' +
-            ''.join(f'int {name};\n' for name in sorted(results)) + startup_table(calls, 'AnimationKeys'))
+            startup_table(calls, 'AnimationKeys'))
 
 
 def port_crt(source, path):
+    if path in (*NUMERIC, STATUS):
+        verify_output_storage()
     if path == STATUS:
         return animation_callbacks(source)
     if path == 'src/fallout_shared/bgsdehydration.cpp':

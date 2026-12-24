@@ -19,5 +19,9 @@ class PerkButtonEntry
 };
 #pragma pack(pop)
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 22
 FNV_STATIC_ASSERT(sizeof(PerkButtonEntry) == 0x10);
+#endif
+#line 23
 #endif

@@ -84,7 +84,11 @@ class TaskQueueInterface
     // void* __cdecl TaskQueueInterface::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 87
 typedef char TaskQueueInterfaceSizeCheck[sizeof(TaskQueueInterface) == 16 ? 1 : -1];
+#endif
+#line 88
 typedef char TaskQueueInterfacePrimaryTaskProcessorOffsetCheck[offsetof(TaskQueueInterface, m_pPrimaryTaskProcessor) == 0 ? 1 : -1];
 typedef char TaskQueueInterfaceSecondaryTaskProcessorOffsetCheck[offsetof(TaskQueueInterface, m_pSecondaryTaskProcessor) == 4 ? 1 : -1];
 typedef char TaskQueueInterfaceTaskQueueProcessorOffsetCheck[offsetof(TaskQueueInterface, m_pTaskQueueProcessor) == 8 ? 1 : -1];

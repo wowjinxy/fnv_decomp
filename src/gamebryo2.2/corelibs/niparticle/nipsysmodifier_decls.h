@@ -35,12 +35,20 @@ template <class T> inline void NiBinaryStreamLoad(NiBinaryStream& kStream, T* pV
     kStream.BinaryRead(pValue, sizeof(T), &uiSize, 1);
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 38
 FNV_STATIC_ASSERT(sizeof(NiObject) == 8);
 FNV_STATIC_ASSERT(sizeof(CloningProcess) == 16);
 FNV_STATIC_ASSERT(sizeof(NiBinaryStream) == 16);
+#endif
+#line 41
 FNV_STATIC_ASSERT(offsetof(NiStream, m_uiNifFileVersion) == 0xD8);
 FNV_STATIC_ASSERT(offsetof(NiStream, m_pkIstr) == 0x24C);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 43
 FNV_STATIC_ASSERT(sizeof(NiPSysModifier) == 24);
+#endif
+#line 44
 FNV_STATIC_ASSERT(offsetof(NiPSysModifier, m_kName) == 8);
 FNV_STATIC_ASSERT(offsetof(NiPSysModifier, m_uiUpdateOrder) == 12);
 FNV_STATIC_ASSERT(offsetof(NiPSysModifier, m_pkTarget) == 16);

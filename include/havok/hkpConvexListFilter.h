@@ -17,5 +17,9 @@ class hkpConvexListFilter : public hkReferencedObject
     };
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 20
 typedef char fnv_hk_size_hkpConvexListFilter[(sizeof(hkpConvexListFilter) == 0x8) ? 1 : -1];
+#endif
+#line 21
 #endif

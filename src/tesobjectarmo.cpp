@@ -48,7 +48,11 @@ class SoundDescriptor
     unsigned char layoutPadding4[4];
     int eType;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 51
 FNV_STATIC_ASSERT(sizeof(SoundDescriptor) == 12);
+#endif
+#line 52
 class DistantTreeTextureInfo;
 
 class BipedModelForm
@@ -69,7 +73,11 @@ FNV_STATIC_ASSERT(offsetof(ArmorData, fArmorProtectionValue) == 4);
 FNV_STATIC_ASSERT(offsetof(ArmorData, cFlags) == 8);
 FNV_STATIC_ASSERT(offsetof(ArmorData, m_ucSubtype) == 9);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 72
 FNV_STATIC_ASSERT(sizeof(TESObjectARMO) == 400);
+#endif
+#line 73
 FNV_STATIC_ASSERT(offsetof(TESObjectARMO, data) == 376);
 FNV_STATIC_ASSERT(offsetof(TESObjectARMO, flags) == 388);
 FNV_STATIC_ASSERT(offsetof(TESObjectARMO, m_pPickupPutdownSoundList) == 392);
@@ -84,8 +92,8 @@ struct ArmorDataEndian
 
 // Record-loading helpers and legacy armor layouts.
 #include "../include/TESFile.h"
-extern "C" void* __cdecl _alloca(unsigned int);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 class TESFileFormVersion
@@ -112,7 +120,7 @@ struct TESObjectARMOOldData
     void BSEndian_Thunk();
 };
 
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 int __cdecl Warning(const char*, ...);
 
 // @fnv 0x00512e10

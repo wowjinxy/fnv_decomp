@@ -195,4 +195,8 @@ public:
     };
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 198
 typedef char hkLargeBlockAllocator_check_size[(sizeof(hkLargeBlockAllocator) == 0xC4) ? 1 : -1];
+#endif
+#line 199

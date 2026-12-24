@@ -43,7 +43,11 @@ class NiTArray_NiPointer_NiD3DTextureStage__NiTNewInterface_NiPointer_NiD3DTextu
     // void __cdecl NiTArray<NiPointer<BeamStage>,NiTNewInterface<NiPointer<BeamStage> > >::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 46
 FNV_STATIC_ASSERT(sizeof(NiTArray_NiPointer_NiD3DTextureStage__NiTNewInterface_NiPointer_NiD3DTextureStage_____) == 16);
+#endif
+#line 47
 FNV_STATIC_ASSERT(offsetof(NiTArray_NiPointer_NiD3DTextureStage__NiTNewInterface_NiPointer_NiD3DTextureStage_____,
                            m_ppVirtualMethodTable) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTArray_NiPointer_NiD3DTextureStage__NiTNewInterface_NiPointer_NiD3DTextureStage_____,

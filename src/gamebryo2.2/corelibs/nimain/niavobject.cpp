@@ -559,7 +559,7 @@ void __fastcall SaveAVObject(NiAVObject* object, void*, NiStream& kStream)
 }
 }  // namespace fnv_00a5a900
 
-extern "C" __declspec(dllimport) int __stdcall IsBadCodePtr(void* p);
+extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile* p);
 
 struct Child
 {
@@ -596,7 +596,7 @@ NiAVObject* __fastcall ConstructAVObject(NiAVObject* object)
     Child* p = (*reinterpret_cast<Child* volatile*>(&object->m_spCollisionObject.m_pObject));
     if (p != 0)
     {
-        if (!IsBadCodePtr(&p->m_04))
+        if (!InterlockedDecrement((volatile long*)&p->m_04))
             p->v01();
         (*reinterpret_cast<Child* volatile*>(&object->m_spCollisionObject.m_pObject)) = 0;
     }

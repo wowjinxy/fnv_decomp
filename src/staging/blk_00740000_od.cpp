@@ -1402,8 +1402,12 @@ struct CaravanOwner : Menu
     CaravanDecision CaravanMenu_ProcessAI();
 };
 typedef char CaravanDecisionSize[(sizeof(CaravanDecision) == 28) ? 1 : -1];
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1405
 typedef char CaravanArraySize[(sizeof(PointerArray) == 16) ? 1 : -1];
 typedef char CaravanChoicesSize[(sizeof(FUN_00753110) == 16) ? 1 : -1];
+#endif
+#line 1407
 // @fnv 0x0074fdc0
 // src: COMMUNITY 0x0074fdc0
 // pdb: CaravanMenu::ProcessAI | CaravanMenu.obj | retail, upstream name already matches, high

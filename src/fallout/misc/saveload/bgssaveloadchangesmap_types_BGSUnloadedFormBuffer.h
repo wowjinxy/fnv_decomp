@@ -25,6 +25,10 @@ class FormBufferContext
     // char* __cdecl FormBufferContext::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 28
 FNV_STATIC_ASSERT(sizeof(FormBufferContext) == 4);
+#endif
+#line 29
 FNV_STATIC_ASSERT(offsetof(FormBufferContext, pBuffer) == 0);
 #endif

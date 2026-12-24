@@ -14,5 +14,9 @@ class hkpSpringDamperConstraintMotor : public hkpLimitedForceConstraintMotor
     hkReal m_springDamping;   // +0x18 // src: XBOX_RETAIL_PDB +0x18 (old: m_fSpringDamping)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 17
 typedef char fnv_hk_size_hkpSpringDamperConstraintMotor[(sizeof(hkpSpringDamperConstraintMotor) == 0x1C) ? 1 : -1];
+#endif
+#line 18
 #endif

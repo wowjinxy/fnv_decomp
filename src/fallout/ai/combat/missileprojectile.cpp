@@ -102,7 +102,7 @@ void* bhkConstraint::DestroyConstraint(unsigned int flags)
 void MissileProjectile::LoadGame_009baad0(BGSLoadFormBuffer* apLoadGameBuffer)
 {
     reinterpret_cast<BeamProjectile*>(this)->BeamProjectile::LoadProjectile(apLoadGameBuffer);
-    apLoadGameBuffer->ReadTypedData((void*)((char*)this + 0x150), 4);
+    apLoadGameBuffer->ReadTypedData((void*)&uiImpactResult, 4);
 }
 
 // src: COMMUNITY 0x009c58e0
@@ -356,7 +356,7 @@ void __cdecl SaveProjectile(BGSLoadFormBuffer*);
 void MissileProjectile::SaveGame_009baaa0(BGSLoadFormBuffer* apSaveGameBuffer)
 {
     reinterpret_cast<void(__thiscall*)(void*, BGSLoadFormBuffer*)>(::SaveProjectile)(this, apSaveGameBuffer);
-    reinterpret_cast<BGSSaveFormBuffer*>(apSaveGameBuffer)->SaveData(reinterpret_cast<char*>(this) + 0x150, 4, 0);
+    reinterpret_cast<BGSSaveFormBuffer*>(apSaveGameBuffer)->SaveData(&uiImpactResult, 4, 0);
 }
 
 void __cdecl LoadMissileFormBase();
@@ -370,7 +370,7 @@ void MissileProjectile::Unk_21(BGSLoadFormBuffer* apLoadGameBuffer)
     if (GetNiNode())
         Initialize3D();
     else
-        *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x154) = 1;
+        bWaitingToInitialize3D = true;
 }
 
 // Exe 0x009b7cc0: local storage view; GetFlags binds the folded DWORD-at-+8 accessor 0x0044ddc0.
@@ -507,12 +507,12 @@ void MissileProjectile::Initialize3D()
 {
     FUN_009babe0_impact* pimpact;
 
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) == 4 ||
-        *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) == 3)
+    if (uiImpactResult == 4 ||
+        uiImpactResult == 3)
     {
         pimpact = *reinterpret_cast<FUN_009babe0_list*>(&kImpacts)->_ref_006815c0();
 
-        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) == 4)
+        if (uiImpactResult == 4)
         {
             pimpact = reinterpret_cast<FUN_009babe0_list*>(&kImpacts)->_ref_00726070()
                           ? *reinterpret_cast<FUN_009babe0_list*>(&kImpacts)
@@ -525,7 +525,7 @@ void MissileProjectile::Initialize3D()
             ProcessImpale();
     }
 
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) == 4)
+    if (uiImpactResult == 4)
         HandleMissileImpact();
 }
 
@@ -536,10 +536,10 @@ void MissileProjectile::Initialize3D()
 MissileProjectile::MissileProjectile(unsigned char a) : Projectile(*reinterpret_cast<bool*>(&a))
 {
     SetFormType(0x3d);
-    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) = 0;
-    *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x154) = 0;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158) = 0.0f;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x15c) = 0.0f;
+    uiImpactResult = 0;
+    bWaitingToInitialize3D = false;
+    fUnk158 = 0.0f;
+    fUnk15C = 0.0f;
 }
 
 // Initializes the projectile base, then clears the missile-specific state.
@@ -550,10 +550,10 @@ MissileProjectile::MissileProjectile(int a, int b, int c, NiPoint3 position, flo
     : Projectile(a, b, c, position, magnitude, duration)
 {
     SetFormType(61);
-    *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x150) = 0;
-    *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x154) = 0;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158) = 0.0f;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x15c) = 0.0f;
+    uiImpactResult = 0;
+    bWaitingToInitialize3D = false;
+    fUnk158 = 0.0f;
+    fUnk15C = 0.0f;
 }
 
 struct Obj_b9999
@@ -726,7 +726,7 @@ bool MissileProjectile::AddImpact_009b8900(int apCollidee, int aContactPoint, in
     bool p = reinterpret_cast<HitList*>(&kImpacts)->FUN_008256d0() || (*reinterpret_cast<HitList*>(&kImpacts)->FUN_006815c0())->flag;
     int h = apTargetCollidable ? CF845(apTargetCollidable->hkpCollidable_getCollisionFilterInfo()).CFilter_GetLayer() : 0;
     if (p && Projectile_IsValidImpact(apCollidee, apTargetCollidable, this, FUN_004181e0()) &&
-        (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150) != 3 || h == 1 || h == 2 || h == 9 || h == 17 || h == 13 || h == 20) &&
+        (uiImpactResult != 3 || h == 1 || h == 2 || h == 9 || h == 17 || h == 13 || h == 20) &&
         reinterpret_cast<bool(__thiscall*)(void*, int, int, int, Collider890*, int, int)>(MissileLocal::ProcessHit)(this, apCollidee, aContactPoint, aContactNormal, apTargetCollidable, aiKey, aeForceMaterial))
     {
         DetermineImpactResult();
@@ -893,19 +893,19 @@ struct UpdateColor
 // pdb locals: pimpact, ptargetAV, p3d, newTrans, breorient, bimpactListEmpty, bfirstUpdate, targetDelta, pdebug, oldpos, newpos, color, mMatrixLocal, mMatrix
 void MissileProjectile::UpdateProjectile_009b8030(float afDelta)
 {
-    if ((*reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x154)) && reinterpret_cast<UpdateNode*>(GetNiNode()))
+    if (bWaitingToInitialize3D && reinterpret_cast<UpdateNode*>(GetNiNode()))
         Initialize3D();
     if (reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetElapsedTime)(this) > reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetDetonationDelay)(this) && (reinterpret_cast<UpdateList*>(&kImpacts)->FUN_008256d0() || m_bHasImpactData))
         reinterpret_cast<void(__thiscall*)(void*)>(MissileLocal::Detonate)(this);
     if (FUN_00440d80() || reinterpret_cast<bool(__thiscall*)(void*)>(MissileLocal::IsDeleted)(this))
         return;
-    if ((*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150)) == 4)
+    if (uiImpactResult == 4)
     {
-        (*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158)) -= afDelta;
-        if ((*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158)) <= 0.0)
+        fUnk158 -= afDelta;
+        if (fUnk158 <= 0.0)
             reinterpret_cast<void(__thiscall*)(void*)>(MissileLocal::Detonate)(this);
     }
-    if (reinterpret_cast<bool(__thiscall*)(void*, int)>(MissileLocal::IsImpactFlagSet)(this, 128) && (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150)) == 4)
+    if (reinterpret_cast<bool(__thiscall*)(void*, int)>(MissileLocal::IsImpactFlagSet)(this, 128) && uiImpactResult == 4)
     {
         UpdateImpact* impact = *reinterpret_cast<UpdateList*>(&kImpacts)->FUN_006815c0();
         if (impact)
@@ -923,7 +923,7 @@ void MissileProjectile::UpdateProjectile_009b8030(float afDelta)
             reinterpret_cast<void(__thiscall*)(void*, bool, bool)>(MissileLocal::UpdateNodeTransformBool)(this, true, false);
         }
     }
-    else if (!m_bHasImpactData || reinterpret_cast<bool(__thiscall*)(void*, int)>(MissileLocal::IsImpactFlagSet)(this, 1) || (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150)) == 3)
+    else if (!m_bHasImpactData || reinterpret_cast<bool(__thiscall*)(void*, int)>(MissileLocal::IsImpactFlagSet)(this, 1) || uiImpactResult == 3)
     {
         bool stopped = !(reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetSpeed)(this) > 0.0);
         bool skipPosition = false;
@@ -962,18 +962,18 @@ void MissileProjectile::UpdateProjectile_009b8030(float afDelta)
             UpdateMatrix rotation;
             if (reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->GetUnka4() > 0.0)
             {
-                (reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y) += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->GetUnka4() * afDelta;
-                rotation.FUN_00524ac0(reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y);
+                fUnk15C += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->GetUnka4() * afDelta;
+                rotation.FUN_00524ac0(fUnk15C);
             }
             else if (reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->FUN_009b88a0() > 0.0)
             {
-                (reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y) += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->FUN_009b88a0() * afDelta;
-                rotation.FUN_0043f850(reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y);
+                fUnk15C += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->FUN_009b88a0() * afDelta;
+                rotation.FUN_0043f850(fUnk15C);
             }
             else if (reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->LowProcess_GetPlayerDamageDealt() > 0.0)
             {
-                (reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y) += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->LowProcess_GetPlayerDamageDealt() * afDelta;
-                rotation.FUN_004a0c90(reinterpret_cast<NiPoint3*>(reinterpret_cast<char*>(this) + 0x158)->y);
+                fUnk15C += reinterpret_cast<UpdateBase*>(Projectile::FUN_004181e0())->LowProcess_GetPlayerDamageDealt() * afDelta;
+                rotation.FUN_004a0c90(fUnk15C);
             }
             if (reinterpret_cast<UpdateNode*>(GetNiNode()))
             {
@@ -986,7 +986,7 @@ void MissileProjectile::UpdateProjectile_009b8030(float afDelta)
         }
     }
     reinterpret_cast<void(__thiscall*)(void*, float)>(MissileLocal::Projectile_CheckExplosion)(this, afDelta);
-    if (reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetSpeed)(this) > *DAT_011ce684.Setting_Float_00403e20() && (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x150)) != 4)
+    if (reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetSpeed)(this) > *DAT_011ce684.Setting_Float_00403e20() && uiImpactResult != 4)
         reinterpret_cast<void(__thiscall*)(void*)>(MissileLocal::Detonate)(this);
     if (reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetElapsedTime)(this) > reinterpret_cast<float(__thiscall*)(void*)>(MissileLocal::GetDetonationDelay)(this) && (reinterpret_cast<UpdateList*>(&kImpacts)->FUN_008256d0() || m_bHasImpactData))
     {
@@ -1400,7 +1400,7 @@ void MissileProjectile::HandleMissileImpact()
     {
         if (((MissileVats*)&DAT_011f2250)->BGSSaveFormBuffer_GetForm() == this)
             ((MissileVats*)&DAT_011f2250)->SetValue(0);
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x158) = DAT_01017b78;
+        fUnk158 = DAT_01017b78;
         MissileHit* hit31 = *reinterpret_cast<MissileHitHandle*>(&kImpacts)->FUN_006815c0();
         if (!hit31 || !hit31->node)
             return;

@@ -832,7 +832,11 @@ void CapsuleTriangleAgent::hkpCapsuleTriangleAgent_getPenetrations(const hkpCdBo
 }
 
 namespace fnv_00d3b1a0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" const int DAT_010ce81c __asm__("_DAT_010ce81c");
+#else
 extern "C" const int DAT_010ce81c;
+#endif
 
 struct LocalState_d3b1a0 {
     const int* m_pIntegerValue;

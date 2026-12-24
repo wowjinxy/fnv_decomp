@@ -346,7 +346,7 @@ FUN_00b01c20::~FUN_00b01c20()
 extern int DAT_010a4880;
 extern int DAT_010a48ac;
 extern "C" __declspec(dllimport) void __stdcall FreeLibrary(void*);
-extern "C" __declspec(dllimport) void __stdcall DestroyWindow(void*);
+extern "C" __declspec(dllimport) void __stdcall DeleteCriticalSection(void*);
 
 struct FUN_00b01f00_class
 {
@@ -358,7 +358,7 @@ void FUN_00b01f00_class::DestroyAndFreeLibraries()
 {
     *(int*)this = (int)&DAT_010a4880;
     FreeLibrary(*(void**)((char*)this + 0x270));
-    DestroyWindow((void*)((char*)this + 0x54));
+    DeleteCriticalSection((void*)((char*)this + 0x54));
     *(int*)this = (int)&DAT_010a48ac;
     FreeLibrary(*(void**)((char*)this + 0xc));
 }
@@ -1381,8 +1381,8 @@ int* Object_AllocateElementStorage_00b16b00(unsigned int count, int aiUnused)
     return (int*)operator new(count << 2);
 }
 
-extern "C" unsigned int __cdecl wcslen(const wchar_t* s);
-extern "C" void* __cdecl memmove(void* dst, const void* src, unsigned int size);
+extern "C" size_t __cdecl wcslen(const wchar_t* s);
+extern "C" void* __cdecl memmove(void* dst, const void* src, size_t size);
 
 struct Pad36
 {
@@ -1917,7 +1917,7 @@ void FUN_00b15600_cls::ReleaseEntries_00b15600()
     m_14 = 0;
 }
 
-extern "C" int __cdecl strcat_s(char* d, unsigned int n, const char* s);
+extern "C" int __cdecl strcat_s(char* d, size_t n, const char* s);
 // pdb: structure _FILETIME, size 0x8, 2 members
 struct _FILETIME
 {

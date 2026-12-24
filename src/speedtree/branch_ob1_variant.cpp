@@ -508,7 +508,7 @@ extern double __cdecl FUN_00eca190(double);
 extern const double DAT_010a4d90;
 extern double __cdecl FUN_00ec9ac0(double, double);
 extern double __cdecl fabs(double);
-extern float DAT_011f8c14, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
+extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 inline float BranchPower(float a, float b)
 {
     return (float)(double)(float)FUN_00ec9ac0(a, b);
@@ -718,11 +718,11 @@ struct BranchConfigList
     }
 };
 extern BranchConfigList DAT_011f8c50;
-extern float DAT_011f8c14, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
+extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 extern const double DAT_010a4d90, DAT_01066808;
 extern double __cdecl FUN_00ec9ac0(double, double);
 extern double __cdecl fabs(double);
-extern float DAT_011f8c14, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
+extern float runtimeInitializationFloat4160, DAT_010a54a0, DAT_010a549c, DAT_010a5498;
 struct CIdvBranch;
 struct BranchChild
 {
@@ -947,7 +947,7 @@ void CIdvBranch::CIdvBranch_Compute(unsigned int nSeed, float fSize, int nLevel,
     thickness = material->material->CIdvBezierSpline_Evaluate(fPercentOfParent);
     type = (unsigned short)material->sides;
     float step = material->animate ? base + 0.5 + fPercentOfParent : 0.0;
-    BranchPoint shape(material->fixedWidth ? material->width : material->width * length * DAT_011f8c14,
+    BranchPoint shape(material->fixedWidth ? material->width : material->width * length * runtimeInitializationFloat4160,
                       material->fixedHeight ? material->height : angle / fSize * material->height,
                       (childList.size() + nSeed) % 2 == 0 ? material->twist : -material->twist);
     float bend = material->radius->CIdvBezierSpline_Evaluate(0.0f) * length;
@@ -1848,7 +1848,7 @@ struct RingSettings
     int unk00, unk04;
     float strength;
 };
-extern float DAT_011f8c14;
+extern float runtimeInitializationFloat4160;
 extern float runtimeInitializationFloat4161;
 double __cdecl FUN_00ec9f30(double);
 double __cdecl FUN_00ec6054(double);
@@ -1931,9 +1931,9 @@ struct RingModifier
         if (runtimeInitializationFloat2066 < fTimeSinceScaleStart)
         {
             if (m_kCenter > afAngle)
-                afAngle += DAT_011f8c14;
+                afAngle += runtimeInitializationFloat4160;
             else
-                m_kCenter += DAT_011f8c14;
+                m_kCenter += runtimeInitializationFloat4160;
         }
         fTimeSinceScaleStart = (float)FUN_00ec6cde(afAngle - m_kCenter);
         if (fImpulseRadiusSquared > fTimeSinceScaleStart)
@@ -2029,7 +2029,7 @@ void RingOwner::ProcessEntries_00b14450(RingGeometry* geometry, float amount, fl
     color.a = 1.0f;
     for (int i = 0; i <= segments; ++i)
     {
-        float angle5 = DAT_011f8c14 * fProgress;
+        float angle5 = runtimeInitializationFloat4160 * fProgress;
         RingUV uv_;
         uv_.u = fProgress * uvScale->x;
         uv_.u += uvScale->z * amount;
@@ -2808,7 +2808,7 @@ inline float difference(float a, float b)
     return a - b;
 }
 extern "C" double __cdecl pow(double, double);
-extern float DAT_011f8c14;
+extern float runtimeInitializationFloat4160;
 struct ParticleFalloff
 {
     float unk00;
@@ -2833,11 +2833,11 @@ float ParticleFalloff::ProcessAndReturnValue_00b14980(float a, float b)
     {
         if (a < loTmp)
         {
-            a = a + DAT_011f8c14;
+            a = a + runtimeInitializationFloat4160;
         }
         else
         {
-            loTmp = loTmp + DAT_011f8c14;
+            loTmp = loTmp + runtimeInitializationFloat4160;
         }
     }
     x = (float)(double)(float)fabs((double)(float)difference(a, loTmp));

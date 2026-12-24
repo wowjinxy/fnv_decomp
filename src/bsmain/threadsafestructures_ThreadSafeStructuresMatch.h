@@ -42,9 +42,21 @@ template <class T> class ThreadInterfaceManager
 typedef LockFreeQueue<bhkRigidBody*> RigidBodyQueue;
 typedef LockFreeMap<unsigned int, NiPointer<ExteriorCellLoaderTask> > TreeMap;
 typedef char CheckSpinLockSize[(sizeof(RecursiveSpinLock) == 32) ? 1 : -1];
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 typedef char CheckQueueSize[(sizeof(RigidBodyQueue) == 64) ? 1 : -1];
+#endif
+#line 46
 typedef char CheckQueueLock[(offsetof(RigidBodyQueue, kLock) == 32) ? 1 : -1];
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 47
 typedef char CheckMapSize[(sizeof(TreeMap) == 64) ? 1 : -1];
+#endif
+#line 48
 typedef char CheckMapLock[(offsetof(TreeMap, kLock) == 32) ? 1 : -1];
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 49
 typedef char CheckMapInterface[(sizeof(TreeMap::DeletedNodeScanner) == 36) ? 1 : -1];
+#endif
+#line 50
 #endif

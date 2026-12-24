@@ -16,14 +16,22 @@
 #include "../../../include/NavMeshTriangleEdgeReference.h"
 #include "../../../include/NavMeshTriangleReference.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 19
 FNV_STATIC_ASSERT(sizeof(NavMeshTriangleReference) == 20);
+#endif
+#line 20
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleReference, m_pLocationNavMesh) == 0);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleReference, m_usTriangleIdentifier) == 4);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleReference, m_fCenterX) == 8);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleReference, m_fCenterY) == 12);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleReference, m_fCenterZ) == 16);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 26
 FNV_STATIC_ASSERT(sizeof(NavMeshTriangleEdgeReference) == 12);
+#endif
+#line 27
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleEdgeReference, m_pLocationNavMesh) == 0);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleEdgeReference, m_usTriangleIdentifier) == 4);
 FNV_STATIC_ASSERT(offsetof(NavMeshTriangleEdgeReference, m_iEdgeIndex) == 8);
@@ -108,13 +116,25 @@ template <class BoundingVolumeNode, class TLink> class AStarConnectionArray
 typedef AStarNode<NavMeshTriangleReference, NavMeshTriangleEdgeReference> NavMeshAStarNode;
 typedef AStarNode<AStarNodeData*, AStarNodeLink*> CombatPlanAStarNode;
 typedef AStarSearch<NavMeshTriangleReference, NavMeshTriangleEdgeReference> NavMeshAStarSearch;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 111
 FNV_STATIC_ASSERT(sizeof(NavMeshAStarNode) == 0x3C);
+#endif
+#line 112
 FNV_STATIC_ASSERT(offsetof(NavMeshAStarNode, iKey) == 0x34);
 FNV_STATIC_ASSERT(offsetof(NavMeshAStarNode, m_pNextHashNode) == 0x38);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 114
 FNV_STATIC_ASSERT(sizeof(CombatPlanAStarNode) == 0x24);
+#endif
+#line 115
 FNV_STATIC_ASSERT(offsetof(CombatPlanAStarNode, iKey) == 0x1C);
 FNV_STATIC_ASSERT(offsetof(CombatPlanAStarNode, m_pNextHashNode) == 0x20);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 117
 FNV_STATIC_ASSERT(sizeof(NavMeshAStarSearch) == 0x2058);
+#endif
+#line 118
 FNV_STATIC_ASSERT(offsetof(NavMeshAStarSearch, m_kNodeHashTable) == 0x14);
 FNV_STATIC_ASSERT(offsetof(NavMeshAStarSearch, AStarBucketQueue) == 0x1FF4);
 FNV_STATIC_ASSERT(offsetof(NavMeshAStarSearch, m_pFirstNode) == 0x2048);

@@ -1135,7 +1135,11 @@ void __cdecl NiBezPosKey_InterpolateD1(float fTime, TCBKeyS* pKey0, unsigned int
 
 namespace fnv_00a27e40 {
 extern "C" const double DAT_01034208;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" const double DAT_01011590 __asm__("_DAT_01011590");
+#else
 extern "C" const double DAT_01011590;
+#endif
 struct Vec3Output { float x,y,z; };
 // @fnv 0x00a27e40
 // src: GAMEBRYO_LIB 0x00a27e40
@@ -2530,7 +2534,11 @@ S_00a2b050_V3* __cdecl ComputeInterpolatedPosition(float t, S_00a2b050_Obj* pObj
 }
 
 extern "C" double DAT_01034208;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01011590;
+#else
 extern "C" double DAT_01011590;
+#endif
 
 
     inline LocalVector3 LocalVector3::operator*(double multiplier) const {
@@ -4142,7 +4150,11 @@ Object* Object::InitObject(int aiArg, float afArg, int aiArg2) {
 }  // namespace fnv_00a363b0
 
 static double DAT_010241b0 = -3.4028234663852886e+38;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" static float DAT_01096b8c = -3.4028234663852886e+38f;
+#else
 static float DAT_01096b8c = -3.4028234663852886e+38f;
+#endif
 struct S_00a385d0_V3 {
     float x, y, z;
     S_00a385d0_V3 Neg() const { S_00a385d0_V3 r; r.x = -x; r.y = -y; r.z = -z; return r; }
@@ -4537,7 +4549,11 @@ void __cdecl NiBezFloatKey_Interpolate(float fTime, const float* pKey0, const fl
 namespace fnv_00a29e00 {
 typedef void (__cdecl *FUN_00a29e00_Callback)(int, int, unsigned char);
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" FUN_00a29e00_Callback DAT_011f3780[] __asm__("_DAT_011f3780");
+#else
 extern "C" FUN_00a29e00_Callback DAT_011f3780[];
+#endif
 
 // For each of 3 entries, if the target is nonzero, calls the callback from DAT_011f3780 indexed by slot with target, value and flag.
 // @fnv 0x00a29e00
@@ -4734,8 +4750,16 @@ bool NiAnimationKey::FindKeyIndex(float fTime, NiAnimationKey* pkKeys, unsigned 
     return bResult;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01011590;
+#else
 extern "C" double DAT_01011590;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01021928;
+#else
 extern "C" double DAT_01021928;
+#endif
 
 // For each key after the first, computes two NiPoint3 tangent values from neighbouring positions scaled by DAT_01011590 and DAT_01021928 and stores them in the key.
 // @fnv 0x00a27ee0
@@ -4978,7 +5002,11 @@ struct FUN_00a31240_T {
     FUN_00a31240_T& ComputeValue_00a31240();
 };
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned char DAT_01096968;
+#else
 extern "C" unsigned char DAT_01096968;
+#endif
 
 // @fnv 0x00a31240
 // src: GUESS 0x00a31240 (confidence: low)
@@ -5456,7 +5484,11 @@ float TexelSampler::NiPathInterpolator_PathSpeed(unsigned int iI0,unsigned int i
 }
 
 extern "C" double DAT_01011588;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01011590;
+#else
 extern "C" double DAT_01011590;
+#endif
 
 // Float TCB (Kochanek-Bartels) key.
 struct FUN_00a2c6a0_Key {

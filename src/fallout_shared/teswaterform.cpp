@@ -509,39 +509,39 @@ BGSPlaceableWater* TESWaterForm::GetPlaceableAutoWater()
 {
     char ptempname[260];
 
-    if (*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180) == 0)
+    if (pPlaceableAutoWater == 0)
     {
-        *reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180) = new BGSPlaceableWater;
+        pPlaceableAutoWater = new BGSPlaceableWater;
 
-        (*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+        (pPlaceableAutoWater)
             ->NotifySaveLoadGameOfFormChange();
 
-        (*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))->BGSPlaceableWater_SetAutomaticWater(true);
+        (pPlaceableAutoWater)->BGSPlaceableWater_SetAutomaticWater(true);
 
-        reinterpret_cast<FUN_00580310_t*>(*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+        reinterpret_cast<FUN_00580310_t*>(pPlaceableAutoWater)
             ->SetFlag400(true);
 
-        (*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))->BGSPlaceableWater_SetReflectsLODLand(true);
+        (pPlaceableAutoWater)->BGSPlaceableWater_SetReflectsLODLand(true);
 
         reinterpret_cast<FUN_005802d0_shell*>(
-            *reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+            pPlaceableAutoWater)
             ->BGSPlaceableWater_SetReflectsLODBuildings(true);
 
         reinterpret_cast<FUN_005802f0_shell*>(
-            *reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+            pPlaceableAutoWater)
             ->BGSPlaceableWater_SetReflectsLODTrees(true);
 
         _sprintf_s(ptempname, 0x104, "PlaceableAutoWater");
 
-        (*reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+        (pPlaceableAutoWater)
             ->SetEditorID_AtRuntime(ptempname);
 
         reinterpret_cast<FUN_00589f50_shell*>(
-            *reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180))
+            pPlaceableAutoWater)
             ->SetSound(this);
     }
 
-    return *reinterpret_cast<BGSPlaceableWater**>(reinterpret_cast<char*>(this) + 0x180);
+    return pPlaceableAutoWater;
 }
 
 // @fnv 0x00580330
@@ -708,7 +708,7 @@ void TESWaterForm::Copy_0057fde0(TESForm* apCopy)
     reinterpret_cast<EffectSetting*>(this)->SetEnchantEffectShader(
         reinterpret_cast<TESEffectShader*>(reinterpret_cast<TESPackage*>(pcopy)->GetRefCount()));
     this->SetSpellItem(reinterpret_cast<SpellItem*>(pcopy->GetMember()));
-    memcpy(reinterpret_cast<unsigned char*>(this) + 0x148, reinterpret_cast<unsigned char*>(pcopy) + 0x148, 0xc);
+    memcpy(pWaterWeatherControl, pcopy->pWaterWeatherControl, 0xc);
     this->NoiseTexture.CopyFromBase(
         reinterpret_cast<BaseFormComponent*>(reinterpret_cast<unsigned char*>(pcopy) + 0x64));
     SetMaterialName(pcopy->GetMaterialName());

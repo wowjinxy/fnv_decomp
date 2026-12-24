@@ -119,7 +119,7 @@ extern Calendar g_calendar;
 extern double _gModifierZero;
 extern const double _DAT_01012640;
 extern const double DAT_010848d0;
-extern float DAT_011e0358;
+extern float g_f5920GameTime;
 extern const NiPoint3 NiPoint3_ZERO;
 float __cdecl GetDirectionAngle(const NiPoint3&);
 
@@ -143,7 +143,7 @@ int VirtualActorPathHandler::UpdatePathMovement(float afDeltaT)
         fdelta = DAT_010848d0 / g_calendar.GetGameTimeScale();
         BaseProcess* pactorProcess = pActor->GetCurrentProcess();
         if (pactorProcess)
-            fdelta = (DAT_011e0358 - pactorProcess->FUN_007df1f0()) * _DAT_01012640 /
+            fdelta = (g_f5920GameTime - pactorProcess->FUN_007df1f0()) * _DAT_01012640 /
                      g_calendar.GetGameTimeScale();
     }
     if (m_uiPathPointIndex >= ((PathingSolution*)pCurrentPathingSolution)->PathingSolution_GetVirtualNodeCount())

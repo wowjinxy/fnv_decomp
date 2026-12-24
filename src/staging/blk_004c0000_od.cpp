@@ -952,18 +952,18 @@ void __cdecl TESRenderer_GetNPatchSegments()
     g_011c7100.m_cell.GetCellStandValue();
 }
 
-extern float DAT_0118945c;
+extern float g_fGRGamma;
 extern float DAT_011ad83c;
 extern char DAT_011c6fb8;
 extern double _gModifierZero;
-// Stores value into DAT_0118945c and DAT_011ad83c and sets DAT_011c6fb8 to 1 when value differs from DAT_0118945c and is greater than _gModifierZero.
+// Stores value into g_fGRGamma and DAT_011ad83c and sets DAT_011c6fb8 to 1 when value differs from g_fGRGamma and is greater than _gModifierZero.
 // @fnv 0x004dc2d0
 // src: COMMUNITY 0x004dc2d0
 void __cdecl Renderer_SetGamma(float value)
 {
-    if (DAT_0118945c != value && value > _gModifierZero)
+    if (g_fGRGamma != value && value > _gModifierZero)
     {
-        DAT_0118945c = value;
+        g_fGRGamma = value;
         DAT_011c6fb8 = 1;
         DAT_011ad83c = value;
     }
@@ -1279,7 +1279,7 @@ float FUN_004d5a90_Class::GetNegativeMagnitude()
     return (float)(m_i4 < 0 ? (double)(m_i4 * -1) * DAT_010209a8 : 0.0);
 }
 
-extern "C" int __cdecl sprintf_s(char* destination, unsigned int size, const char* format, ...);
+extern "C" int __cdecl sprintf_s(char* destination, size_t size, const char* format, ...);
 extern const char DAT_01020d58[];
 
 struct FUN_0040c150

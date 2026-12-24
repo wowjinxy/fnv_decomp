@@ -11,7 +11,11 @@
 // NiTArray/ImageSpaceEffect layout follows the accepted bloom declarations
 // (decomp/src/bsshader/imagespaceeffectbloom_decls.h).
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 14
 typedef char ShaderMacroSize[(sizeof(BSShaderManager::BSShaderMacro) == 76) ? 1 : -1];
+#endif
+#line 15
 #include "../include/NiTMallocInterface.h"
 #include "../include/NiTArray.h"
 #include "../include/NiTPrimitiveArray.h"
@@ -32,8 +36,12 @@ class ImageSpaceEffect
     NiTPrimitiveArray<ImageSpaceEffectInput*> pEffectInputs;
     NiTPrimitiveArray<int> pEffectOutput;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 35
 typedef char ImageSpaceEffectSizeCheck[sizeof(ImageSpaceEffect) == 88 ? 1 : -1];
 typedef char BSShaderSizeCheck[sizeof(BSShader) == 108 ? 1 : -1];
+#endif
+#line 37
 class ImageSpaceEffectShader : public BSShader, public ImageSpaceEffect
 {
   public:
@@ -45,5 +53,9 @@ class ImageSpaceEffectShader : public BSShader, public ImageSpaceEffect
     virtual void SetParameters();
     virtual bool SetupPasses();
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 48
 typedef char ImageSpaceShaderSizeCheck[sizeof(ImageSpaceEffectShader) == 196 ? 1 : -1];
+#endif
+#line 49
 #endif

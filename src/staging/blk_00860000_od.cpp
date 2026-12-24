@@ -3000,7 +3000,7 @@ int __cdecl MessageHandler_GetWarningContext()
 
 extern unsigned char g_011f941e;
 extern float g_011adbcc;
-extern float g_011adbd0;
+extern float shaderToneB;
 
 
 extern Setting g_011cf8a4;
@@ -3034,7 +3034,7 @@ void TESMain_ImagespaceInit()
     if (g_011f941e != 0)
     {
         g_011adbcc = Sample_0086c120();
-        g_011adbd0 = Sample_0086c130();
+        shaderToneB = Sample_0086c130();
         SkyShader_SetSunBrightness(Sample_0086c100());
         SkyShader_SetSkyBrightness(Sample_0086c110());
     }
@@ -3043,7 +3043,7 @@ void TESMain_ImagespaceInit()
         SkyShader_SetSunBrightness(Sample_0086c0c0());
         SkyShader_SetSkyBrightness(Sample_0086c0d0());
         g_011adbcc = Sample_0086c0e0();
-        g_011adbd0 = Sample_0086c0f0();
+        shaderToneB = Sample_0086c0f0();
     }
     value = *g_011cf8a4.Setting_Float_00403e20();
     Factory_004e3270(12, value)->Next()->Run();

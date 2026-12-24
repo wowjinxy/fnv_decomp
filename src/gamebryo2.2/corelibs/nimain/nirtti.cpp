@@ -3,7 +3,11 @@
 #include "layout_support.h"
 #include "../../../../include/NiRTTI.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6
 FNV_STATIC_ASSERT(sizeof(NiRTTI) == 0x8);
+#endif
+#line 7
 
 // @fnv 0x00a7b610
 NiRTTI::NiRTTI(const char* pcName, const NiRTTI* pkBaseRTTI)

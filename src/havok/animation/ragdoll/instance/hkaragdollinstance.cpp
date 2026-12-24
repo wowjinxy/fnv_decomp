@@ -760,7 +760,11 @@ template <class T> struct InitArray : ObjectArrayLocalForm<T>
         this->m_iCapacityState = 0x80000000;
     }
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_010cb830;
+#else
 extern "C" int DAT_010cb830;
+#endif
 
 struct FUN_00ce2510
 {

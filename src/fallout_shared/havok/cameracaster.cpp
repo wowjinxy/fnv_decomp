@@ -108,7 +108,11 @@ void Cameracaster_UpdateState_00621170(void* apArg)
 }  // namespace fnv_00621170
 
 #include "../../../include/RootContactPoint.h"
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 111
 typedef char _sizecheck_RootContactPoint[sizeof(RootContactPoint) == 112 ? 1 : -1];
+#endif
+#line 112
 
 struct FUN_006281a0_shell
 {

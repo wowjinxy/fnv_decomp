@@ -550,7 +550,11 @@ struct MenuValueDescriptor {
     unsigned int m_uiValueId;
     char* m_pName;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 567
 typedef char _sizecheck_MenuValueDescriptor[sizeof(MenuValueDescriptor) == 8 ? 1 : -1];
+#endif
+#line 568
 
 extern MemoryManager g_memoryManager;
 // 0x00a0be10 frees the +4 buffer of an eight-byte XML record (XmlFile in tile_ob1_variant), not an XMLStorage class.
@@ -2413,7 +2417,7 @@ bool Owner::IsAllChildrenFlag0()
 
 }
 
-extern int DAT_011f32d4;
+extern int renderUpdateCount;
 extern int DAT_011f3320;
 
 // @fnv 0x00a04510
@@ -2438,7 +2442,7 @@ void Tile_PromoteHibernators()
     {
     unsigned int uiFlags2;
     iTemp = DAT_011f3320;
-    iCount = DAT_011f32d4 + iTemp;
+    iCount = renderUpdateCount + iTemp;
     if (iCount > 10)
         return;
     iCount = 11 - iCount;

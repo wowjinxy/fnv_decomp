@@ -65,7 +65,11 @@ class ActorData
     ActorData(Actor* actor);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 68
 FNV_STATIC_ASSERT(sizeof(PathingActorData) == 12);
+#endif
+#line 69
 FNV_STATIC_ASSERT(offsetof(PathingActorData, m_pActorBaseFormItem) == 0);
 FNV_STATIC_ASSERT(offsetof(PathingActorData, m_pInventoryChangesValue) == 4);
 FNV_STATIC_ASSERT(offsetof(PathingActorData, m_bCanIgnoreLocks) == 8);
@@ -78,7 +82,11 @@ class TESClass;
 class InventoryChanges;
 #pragma pack(push, 4)
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 81
 FNV_STATIC_ASSERT(sizeof(DoorAccessData) == 24);
+#endif
+#line 82
 FNV_STATIC_ASSERT(offsetof(DoorAccessData, m_pSourceCell) == 0);
 FNV_STATIC_ASSERT(offsetof(DoorAccessData, m_pDestinationCell) == 4);
 FNV_STATIC_ASSERT(offsetof(DoorAccessData, m_pTeleportData) == 8);
@@ -144,7 +152,11 @@ class LockExtraData
     bool IsLocked();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 147
 FNV_STATIC_ASSERT(sizeof(LockExtraData) == 20);
+#endif
+#line 148
 FNV_STATIC_ASSERT(offsetof(LockExtraData, m_uiLockState) == 0);
 FNV_STATIC_ASSERT(offsetof(LockExtraData, pKey) == 4);
 FNV_STATIC_ASSERT(offsetof(LockExtraData, cFlags) == 8);
@@ -407,7 +419,11 @@ struct TeleportableReference
     unsigned char cFlags;
     char _pad_1d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 410
 typedef char _sizecheck_DoorTeleportData[sizeof(TeleportableReference) == 32 ? 1 : -1];
+#endif
+#line 411
 struct FUN_00501e80_shell : public DoorAccessData
 {
     void DoorLock_SetFromDoorRef(TESObjectREFR*);

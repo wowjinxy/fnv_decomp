@@ -306,15 +306,40 @@ void FUN_0096e6f0_shell::RemoveActor(Actor* pactor)
 ''')
     source = replace_region(source, 'struct FUN_0096e570_shell\n{', '// @fnv 0x00977660',
                             'extern Setting originalRuntimeFloatSetting248;\n')
-    source = replace_region(source, '    *(unsigned int*)((char*)this + 0x150) = 0;\n    MemsetWrapper(',
-                            '    ((RecursiveSpinLock*)((char*)this + 0x10300))->BSSpinLock_Unlock();',
-                            '    FnvAI::ClearCloseActors(*this);\n')
+    # The reconstructed 00977660 now uses the canonical typed fields. The
+    # original 200-byte clear is still x86-only, so keep the native width-safe
+    # full-array clear (50 pointers) under the existing lock on both targets.
+    rebuild = ('void FUN_00977660_shell::ProcessLists_RebuildActorsCloseToPlayer()\n{\n'
+               '    m_kActorListLock.Lock(0);\n'
+               '    m_iActorCount = 0;\n'
+               '    MemsetWrapper(m_apActorCache, 0, 200);\n'
+               '    m_kActorListLock.BSSpinLock_Unlock();\n')
+    native_rebuild = ('void FUN_00977660_shell::ProcessLists_RebuildActorsCloseToPlayer()\n{\n'
+                      '    m_kActorListLock.Lock(nullptr);\n'
+                      '    FnvAI::ClearCloseActors(*this);\n'
+                      '    m_kActorListLock.Unlock();\n')
+    if source.count(rebuild) != 1:
+        raise ValueError('Actor cache rebuild (00977660) typed clear/lock drift')
+    source = source.replace(rebuild, native_rebuild, 1)
     source = source.replace('((ProcessListsInsertHelper*)&g_processLists)->ProcessLists_InsertActorCloseToPlayer(pactor);',
                             'fnv_0096e3c0::InsertNearby(g_processLists, pactor);')
     source = source.replace('((FUN_0096e570_shell*)&g_processLists)->ProcessLists_SortActorsCloseToPlayer();',
                             'SortNearby(g_processLists);')
     source = source.replace('((RecursiveSpinLock*)((char*)this + 0x10300))->Lock(0);', 'm_kActorListLock.Lock(nullptr);')
     source = source.replace('((RecursiveSpinLock*)((char*)this + 0x10300))->BSSpinLock_Unlock();', 'm_kActorListLock.Unlock();')
+    # Once sort, remove and rebuild are reconciled, the only remaining
+    # typed alias is the dialogue scan (00977cb0). Retain the previously
+    # selected native Unlock member, not the old unresolved spelling.
+    dialogue_unlock = '            m_kActorListLock.BSSpinLock_Unlock();'
+    if source.count('m_kActorListLock.BSSpinLock_Unlock();') != 1 or source.count(dialogue_unlock) != 1:
+        raise ValueError('Actor cache dialogue unlock (00977cb0) drift')
+    dialogue_lock = ('            m_kActorListLock.Lock(0);\n'
+                     '            int icurActor = 0;')
+    if source.count(dialogue_lock) != 1:
+        raise ValueError('Actor cache dialogue lock (00977cb0) drift')
+    source = source.replace(dialogue_lock,
+                            dialogue_lock.replace('Lock(0)', 'Lock(nullptr)'), 1)
+    source = source.replace(dialogue_unlock, '            m_kActorListLock.Unlock();', 1)
     source = source.replace('*(int*)((char*)this + 0x150)', 'm_iActorCount')
     source = source.replace('((Actor**)((char*)this + 0x88))', 'm_apActorCache')
     source = source.replace('*(float*)((char*)this + 0x103bc)', 'SemaphoreTimingState')

@@ -97,7 +97,11 @@ class NiD3DVertexDeclaration : public NiD3DShaderDeclaration
     // void __cdecl NiD3DVertexDeclaration::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 99
 FNV_NOLIGHTING_ASSERT(sizeof(NiD3DVertexDeclaration) == 52);
+#endif
+#line 100
 FNV_NOLIGHTING_ASSERT(offsetof(NiD3DVertexDeclaration, m_pkVertexElements) == 44);
 FNV_NOLIGHTING_ASSERT(offsetof(NiD3DVertexDeclaration, m_pkD3DVertexDeclaration) == 48);
 #endif
@@ -177,7 +181,11 @@ class BSShaderNoLighting : public BSShader
     // BSShaderNoLighting& __cdecl BSShaderNoLighting::*(const BSShaderNoLighting&)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 180
 FNV_NOLIGHTING_ASSERT(sizeof(BSShaderNoLighting) == 436);
+#endif
+#line 181
 FNV_NOLIGHTING_ASSERT(offsetof(BSShaderNoLighting, spRenderPass) == 108);
 FNV_NOLIGHTING_ASSERT(offsetof(BSShaderNoLighting, m_spTreeVertexShader) == 228);
 FNV_NOLIGHTING_ASSERT(offsetof(BSShaderNoLighting, m_spPixelShaderVariants) == 340);

@@ -42,5 +42,9 @@ public:
     NiTObjectArray<NiPointer<NiAVObject> > m_kSceneObjects; // 0x18
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 typedef char NiPSysMeshUpdateModifier_size_check[(sizeof(NiPSysMeshUpdateModifier) == 0x28) ? 1 : -1];
+#endif
+#line 46
 typedef char NiPSysMeshUpdateModifier_scene_objects_offset_check[(offsetof(NiPSysMeshUpdateModifier, m_kSceneObjects) == 0x18) ? 1 : -1];

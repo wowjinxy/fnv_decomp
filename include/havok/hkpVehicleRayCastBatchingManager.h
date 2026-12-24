@@ -11,5 +11,9 @@ class hkpVehicleRayCastBatchingManager : public hkpVehicleCastBatchingManager
   public:
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 14
 typedef char fnv_hk_size_hkpVehicleRayCastBatchingManager[(sizeof(hkpVehicleRayCastBatchingManager) == 0x18) ? 1 : -1];
+#endif
+#line 15
 #endif

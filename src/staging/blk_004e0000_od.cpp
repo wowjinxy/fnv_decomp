@@ -802,7 +802,11 @@ bool FUN_004f02e0_This::NiQuatTransform_IsRotateValid()
     return mod.GetValue() != -DAT_01023900;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" float DAT_01023900;
+#else
 extern "C" float DAT_01023900;
+#endif
 struct FUN_004f0320_class
 {
     bool __thiscall NiQuatTransform_IsScaleValid();

@@ -65,7 +65,11 @@ class LocationDescriptor
     // void* __cdecl LocationDescriptor::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 68
 FNV_STATIC_ASSERT(sizeof(LocationDescriptor) == 12);
+#endif
+#line 69
 FNV_STATIC_ASSERT(offsetof(LocationDescriptor, m_ucLocationType) == 0);
 FNV_STATIC_ASSERT(offsetof(LocationDescriptor, m_pLocationData) == 4);
 FNV_STATIC_ASSERT(offsetof(LocationDescriptor, pObject) == 8);

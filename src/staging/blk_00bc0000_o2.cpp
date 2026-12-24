@@ -8359,7 +8359,11 @@ struct AllocationManager
 {
     void* Game_DoHeapAlloc(unsigned int count);
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" AllocationManager DAT_011f6238 __asm__("_DAT_011f6238");
+#else
 extern "C" AllocationManager DAT_011f6238;
+#endif
 // Exe 0x00bdb380: unit-local ShaderPassEntry view; declarations and layout are preserved.
 
 struct RenderPassStack
@@ -14403,7 +14407,11 @@ struct SelectColor
     float r, g, b;
     bool HasEqualComponents(const SelectColor&);
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" SelectColor DAT_011f4998;
+#else
 extern SelectColor DAT_011f4998;
+#endif
 extern bool DAT_011ad80d;
 struct SelectMaterial
 {

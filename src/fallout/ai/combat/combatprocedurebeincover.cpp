@@ -42,8 +42,12 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESAttributes[sizeof(TESAttributes) == 12 ? 1 : -1];
+#endif
+#line 47
 // @fnv 0x009d2510
 int CombatProcedureBeInCover::GetType()
 {

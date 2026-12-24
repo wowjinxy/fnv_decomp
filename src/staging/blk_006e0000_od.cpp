@@ -515,7 +515,11 @@ FUN_006ecb70_Class::FUN_006ecb70_Class()
 }  // namespace fnv_006ecb70
 
 namespace fnv_006ecc00 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_0106d6b8 __asm__("_DAT_0106d6b8");
+#else
 extern "C" void* DAT_0106d6b8;
+#endif
 
 struct FUN_006ecc00_Class
 {
@@ -532,7 +536,11 @@ void* __thiscall FUN_006ecc00_Class::BSTMessageQueue_PathingMessage_BSTMessageQu
 }  // namespace fnv_006ecc00
 
 namespace fnv_006ecc20 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_0106d710 __asm__("_DAT_0106d710");
+#else
 extern "C" void* DAT_0106d710;
+#endif
 
 struct FUN_006ecc20_Class
 {

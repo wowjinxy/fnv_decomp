@@ -57,6 +57,32 @@ int main() {
 '''
 
 
+
+def check_output_owners(arch, objects):
+    """Verify the storage definitions in actual generated native COFF objects."""
+    expected = {}
+    for path in (*NUMERIC, STATUS):
+        decoration = 'H' if path == STATUS else 'M'
+        for _, _, dest, _ in records(path):
+            symbol = '?' + dest + '@@3' + decoration + 'A'
+            if symbol in expected:
+                raise ValueError('Duplicate expected CRT output: ' + symbol)
+            expected[symbol] = path
+    actual = {}
+    for path in (*NUMERIC, STATUS):
+        if path not in objects or not is_native_coff(objects[path], arch):
+            raise ValueError(f'Missing {arch} CRT object for {path}')
+        for sym in Object(objects[path]).symbols:
+            if sym and sym.storage == 2 and sym.section > 0 and sym.name in expected:
+                if sym.name in actual:
+                    raise ValueError(f'Duplicate {arch} CRT output: {sym.name}')
+                actual[sym.name] = path
+    if len(expected) != 10926 or actual != expected:
+        wrong = [name for name, path in expected.items() if actual.get(name) != path]
+        raise ValueError(f'Unexpected {arch} CRT storage owners: {wrong[:10]}')
+    print(f'{arch}: checked one owner for all {len(actual)} generated CRT outputs.')
+
+
 def check_registrations(arch, objects):
     """Verify actual MSVC relocations; this does not run the other 16 key modes."""
     def read(path):
@@ -111,6 +137,7 @@ def run(arch, root, directory):
     report = json.loads((build / 'report.json').read_bytes())
     compiled = {row['source']: Path(row['object']) for row in report['results']
                 if row['object'] and not row['error']}
+    check_output_owners(arch, compiled)
     check_registrations(arch, compiled)
     objects = {path: compiled[path] for path in NUMERIC if path in compiled}
     if set(objects) != set(NUMERIC) or not all(is_native_coff(o, arch) for o in objects.values()):

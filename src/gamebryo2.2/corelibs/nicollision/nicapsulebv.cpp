@@ -290,7 +290,11 @@ struct S_00ea04b0_Alloc
 
 extern "C" S_00ea04b0_Alloc DAT_011f6238;
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" NiPoint3 DAT_011f426c __asm__("_DAT_011f426c");
+#else
 extern "C" NiPoint3 DAT_011f426c;
+#endif
 extern "C" NiPoint3 DAT_011a946c;
 
 __forceinline void ConstructCapsule(NiCapsuleBV* p, NiPoint3 v1, NiPoint3 v2) throw()

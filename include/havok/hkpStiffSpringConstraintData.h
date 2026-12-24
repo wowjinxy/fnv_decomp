@@ -15,5 +15,9 @@ class hkpStiffSpringConstraintData : public hkpConstraintData
     hkpStiffSpringConstraintDataAtoms m_atoms;  // +0x10 // src: XBOX_RETAIL_PDB +0x10 (old: m_kBridgeAtoms)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18
 typedef char fnv_hk_size_hkpStiffSpringConstraintData[(sizeof(hkpStiffSpringConstraintData) == 0x50) ? 1 : -1];
+#endif
+#line 19
 #endif

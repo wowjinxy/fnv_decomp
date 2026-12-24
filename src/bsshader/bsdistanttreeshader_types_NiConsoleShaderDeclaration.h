@@ -35,7 +35,11 @@ class NiD3DVertexDeclaration : public NiD3DShaderDeclaration
     // void __cdecl NiD3DVertexDeclaration::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 38
 FNV_STATIC_ASSERT(sizeof(NiD3DVertexDeclaration) == 52);
+#endif
+#line 39
 FNV_STATIC_ASSERT(offsetof(NiD3DVertexDeclaration, m_pkVertexElements) == 44);
 FNV_STATIC_ASSERT(offsetof(NiD3DVertexDeclaration, m_pkD3DVertexDeclaration) == 48);
 #endif

@@ -17,7 +17,7 @@ void FUN_0085fbb0::Method_0085fbb0()
     BSFile::~BSFile();
 }
 
-extern "C" __declspec(dllimport) char* __stdcall lstrcpy(char*, const char*);
+extern "C" __declspec(dllimport) char* __stdcall lstrcpyA(char*, const char*);
 extern "C" __declspec(dllimport) char* __stdcall lstrcatA(char*, const char*);
 struct FindData_t
 {
@@ -190,7 +190,7 @@ void SaveLoadList::LoadSaveFiles()
                     if (list)
                         DeleteAllItems();
                     list = new SL;
-                    lstrcpy(path, BSUtilities_GetPersonalPath());
+                    lstrcpyA(path, BSUtilities_GetPersonalPath());
                     lstrcatA(path, PrepareScriptMessage(static_cast<const StartMenu&>(g_011c3f74).GetMenuTitle(), false));
                     lstrcatA(path, "*.ess");
                     handle = FindFirstFileA(path, (_WIN32_FIND_DATAA*)&findData);

@@ -3,6 +3,7 @@
 #define FNV_CAMERA_PATH_MANAGER_H
 
 #include "bgscamerapathmanager_layout_support.h"
+#include "../include/NiLayoutCheck.h"
 #include "../include/BGSCameraPath.h"
 #include "../include/CameraShotData.h"
 #include "../include/NiFormArray.h"
@@ -24,8 +25,9 @@ class CameraPathManager
     static BGSCameraPath* ms_pDefaultCameraPath;
 };
 extern CameraPathManager* DAT_011ca700;
-FNV_STATIC_ASSERT(sizeof(NiFormArray) == 24);
-FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray<BGSCameraPath*>) == 16);
-FNV_STATIC_ASSERT(sizeof(CameraPathManager) == 40);
-FNV_STATIC_ASSERT(offsetof(CameraPathManager, m_kCameraPathList) == 24);
+// The original PC layouts and these native layouts follow the same arrays' pointer widths.
+FNV_NI_LAYOUT_CHECK(CameraPathManager_PathArraySize, sizeof(NiFormArray), 24, 32);
+FNV_NI_LAYOUT_CHECK(CameraPathManager_ShotArraySize, sizeof(NiTPrimitiveArray<BGSCameraPath*>), 16, 24);
+FNV_NI_LAYOUT_CHECK(CameraPathManager_Size, sizeof(CameraPathManager), 40, 56);
+FNV_NI_LAYOUT_CHECK(CameraPathManager_PathListOffset, offsetof(CameraPathManager, m_kCameraPathList), 24, 32);
 #endif

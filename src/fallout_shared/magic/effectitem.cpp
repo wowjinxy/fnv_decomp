@@ -89,7 +89,7 @@ public:
 
 // Unit-specific declarations; TESForm is supplied by the shared headers.
 
-extern "C" void* __cdecl memset(void* destination, int value, unsigned int size);
+extern "C" void* __cdecl memset(void* destination, int value, size_t size);
 int __cdecl Warning(const char* format, ...);
 
 // The game uses the cdecl deallocation wrapper, rather than the manager member.
@@ -313,9 +313,13 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 316
 typedef char _sizecheck_TESChildCell[sizeof(TESChildCell) == 4 ? 1 : -1];
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
 typedef char _sizecheck_CachedValuesOwner[sizeof(CachedValuesOwner) == 4 ? 1 : -1];
+#endif
+#line 319
 float __cdecl MagicFormulas_AdjustMagicSpellCost(float, int, int);
 float __cdecl FloatFloor(float);
 float __cdecl BSMAX_00404010(float, float);

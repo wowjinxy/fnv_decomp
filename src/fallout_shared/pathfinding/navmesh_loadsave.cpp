@@ -645,7 +645,11 @@ struct NavMeshInfoSaveData
     unsigned short m_usTriangleIdentifier;
     char _pad_2e[2];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 648
 typedef char _sizecheck_EdgeExtraInfoOLD[sizeof(NavMeshInfoSaveData) == 48 ? 1 : -1];
+#endif
+#line 649
 struct FUN_00692950_shell : public NavMesh
 {
     bool NavMesh_Load(TESFile*);

@@ -109,7 +109,11 @@ struct CloningProcess
     char m_bExactType;
     char _pad_d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 112
 typedef char _sizecheck_NiCloningProcess[sizeof(CloningProcess) == 16 ? 1 : -1];
+#endif
+#line 113
 
 // Clone keys are NiObject pointers; GetAt at 0x00a53c30 is also bound to this
 // shared NiTPointerMap specialization by nitimecontroller.cpp and niblendinterpolator.cpp.

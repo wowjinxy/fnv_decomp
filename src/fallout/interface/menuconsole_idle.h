@@ -42,7 +42,11 @@ FNV_STATIC_ASSERT(offsetof(NiTListBase_DFALL_NiTListItem_BSStringT_char______BSS
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 FNV_STATIC_ASSERT(sizeof(NiTListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___) == 12);
+#endif
+#line 46
 FNV_STATIC_ASSERT(offsetof(NiTListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___, m_pkHead) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___, m_pkTail) == 4);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___, m_kItemCount) == 8);
@@ -76,7 +80,11 @@ class NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___
     // void* __cdecl NiTPointerListBase<DFALL<NiTListItem<BSStringT<char> > >,BSStringT<char> >::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 79
 FNV_STATIC_ASSERT(sizeof(NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___) == 12);
+#endif
+#line 80
 #pragma pack(push, 4)
 class NiTList_BSStringT_char___ : public NiTPointerListBase_DFALL_NiTListItem_BSStringT_char______BSStringT_char___
 {
@@ -88,7 +96,11 @@ class NiTList_BSStringT_char___ : public NiTPointerListBase_DFALL_NiTListItem_BS
     // void* __cdecl NiTList<BSStringT<char> >::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 91
 FNV_STATIC_ASSERT(sizeof(NiTList_BSStringT_char___) == 12);
+#endif
+#line 92
 #pragma pack(push, 4)
 class ConsoleManager
 {
@@ -125,7 +137,11 @@ class ConsoleManager
     static ConsoleManager* pInstance;
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 128
 FNV_STATIC_ASSERT(sizeof(ConsoleManager) == 2324);
+#endif
+#line 129
 FNV_STATIC_ASSERT(offsetof(ConsoleManager, m_pScriptCompiler) == 0);
 FNV_STATIC_ASSERT(offsetof(ConsoleManager, m_kOutputLines) == 4);
 FNV_STATIC_ASSERT(offsetof(ConsoleManager, m_kCommandHistory) == 16);

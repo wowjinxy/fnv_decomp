@@ -36,7 +36,11 @@ class D3DRenderStateGroup
 };
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 39
 NID3DPASS_STATIC_ASSERT(sizeof(D3DRenderStateGroup) == 20);
+#endif
+#line 40
 NID3DPASS_STATIC_ASSERT(offsetof(D3DRenderStateGroup, m_bHasBeenApplied) == 0);
 NID3DPASS_STATIC_ASSERT(offsetof(D3DRenderStateGroup, m_uiRenderStateEntryCount) == 4);
 NID3DPASS_STATIC_ASSERT(offsetof(D3DRenderStateGroup, m_pkRenderStateEntries) == 8);
@@ -54,7 +58,11 @@ void NiD3DPass::SetAlphaBlendMode(unsigned int uiSrcBlend, unsigned int uiDestBl
         m_pkRenderStateGroup = D3DRenderStateGroup::GetCurrentRenderStateGroup();
     m_pkRenderStateGroup->SetRenderState(0x14, uiDestBlend, true);
 }
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 57
 NID3DPASS_STATIC_ASSERT(sizeof(NiD3DPass) == 104);
+#endif
+#line 58
 NID3DPASS_STATIC_ASSERT(offsetof(NiD3DPass, m_szName) == 4);
 NID3DPASS_STATIC_ASSERT(offsetof(NiD3DPass, m_uiCurrentStage) == 20);
 NID3DPASS_STATIC_ASSERT(offsetof(NiD3DPass, m_uiStageCount) == 24);

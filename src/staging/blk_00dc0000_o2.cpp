@@ -1341,7 +1341,11 @@ struct FUN_00dd9160_Global
     virtual unsigned int vfn3(unsigned int arg);  // vtable slot +0x0c
 };
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" FUN_00dd9160_Global* DAT_01268364 __asm__("_DAT_01268364");  // game global (0x01268364)
+#else
 extern "C" FUN_00dd9160_Global* DAT_01268364;  // game global (0x01268364)
+#endif
 extern "C" int UNK_010d7c80;                   // game constant (0x010d7c80)
 
 struct FUN_00dd9160_Class

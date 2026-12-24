@@ -91,18 +91,34 @@ class SandboxProcedureData
 
 typedef BSSimpleArray<Tile::Value*, 8> BSSimpleArrayTileLayout;
 typedef BSScrapArray<OffsetData, 1024> BSScrapArrayOffsetLayout;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 94
 FNV_BSSA_ASSERT(sizeof(BSSimpleArrayTileLayout) == 16);
+#endif
+#line 95
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayTileLayout, pBuffer) == 4);
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayTileLayout, iSize) == 8);
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayTileLayout, SimpleArrayStorage) == 12);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 98
 FNV_BSSA_ASSERT(sizeof(BSScrapArrayOffsetLayout) == 20);
+#endif
+#line 99
 FNV_BSSA_ASSERT(offsetof(BSScrapArrayOffsetLayout, m_pAllocator) == 16);
 typedef BSSimpleArray<PathingAvoidNode, 1024> BSSimpleArrayAvoidLayout;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 101
 FNV_BSSA_ASSERT(sizeof(BSSimpleArrayAvoidLayout) == 16);
+#endif
+#line 102
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayAvoidLayout, pBuffer) == 4);
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayAvoidLayout, iSize) == 8);
 FNV_BSSA_ASSERT(offsetof(BSSimpleArrayAvoidLayout, SimpleArrayStorage) == 12);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 105
 FNV_BSSA_ASSERT(sizeof(OffsetData) == 8);
+#endif
+#line 106
 FNV_BSSA_ASSERT(offsetof(OffsetData, iOffset) == 0);
 FNV_BSSA_ASSERT(offsetof(OffsetData, m_pFormLookupMap) == 4);
 FNV_BSSA_ASSERT(sizeof(NiRect<float>) == 16);
@@ -116,7 +132,11 @@ FNV_BSSA_ASSERT(offsetof(ButtonIcon, m_fHorizontalOffset) == 4);
 FNV_BSSA_ASSERT(offsetof(ButtonIcon, m_fGlyphVerticalOffset) == 8);
 FNV_BSSA_ASSERT(offsetof(ButtonIcon, m_fHorizontalSpacing) == 12);
 FNV_BSSA_ASSERT(offsetof(ButtonIcon, m_kTextureCoordinates) == 16);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 119
 FNV_BSSA_ASSERT(sizeof(SandboxProcedureData) == 16);
+#endif
+#line 120
 FNV_BSSA_ASSERT(offsetof(SandboxProcedureData, pTarget) == 0);
 FNV_BSSA_ASSERT(offsetof(SandboxProcedureData, eProcedure) == 4);
 FNV_BSSA_ASSERT(offsetof(SandboxProcedureData, m_iActivityState) == 8);

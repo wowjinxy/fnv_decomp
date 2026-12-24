@@ -145,7 +145,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 148
 typedef char _sizecheck_TESDataHandler[sizeof(TESDataHandler) == 1596 ? 1 : -1];
+#endif
+#line 149
 struct FUN_004516b0_shell : public TESDataHandler
 {
     bool FUN_004516b0();
@@ -165,7 +169,11 @@ struct blob4
 {
     char b[4];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 168
 typedef char _sizecheck_BGSSaveLoadGame[sizeof(BGSSaveLoadGame) == 588 ? 1 : -1];
+#endif
+#line 169
 struct FUN_004523c0_shell : public BGSSaveLoadGame
 {
     bool TESObjectCELL_GetAttaching();
@@ -381,7 +389,11 @@ struct ModelLoader
     bool bHasDelayedFree; // src: XBOX_RETAIL_PDB +0x2c (old: m_bLoadTexturesDegraded)
     char _pad_2d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 384
 typedef char _sizecheck_ModelLoader[sizeof(ModelLoader) == 48 ? 1 : -1];
+#endif
+#line 385
 struct FUN_0045a5e0_shell : public ModelLoader
 {
     void ModelLoader_ReleaseFile(char*);

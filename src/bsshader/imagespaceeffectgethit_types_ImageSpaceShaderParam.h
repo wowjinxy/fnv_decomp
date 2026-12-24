@@ -25,7 +25,11 @@ class GetHitEffectParamLocalForm
     // void __cdecl GetHitEffectParamLocalForm::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 28
 GETHIT_STATIC_ASSERT(sizeof(GetHitEffectParamLocalForm) == 36);
+#endif
+#line 29
 GETHIT_STATIC_ASSERT(offsetof(GetHitEffectParamLocalForm, m_ppVirtualMethodTable) == 0);
 GETHIT_STATIC_ASSERT(offsetof(GetHitEffectParamLocalForm, m_kTextureTypes) == 4);
 GETHIT_STATIC_ASSERT(offsetof(GetHitEffectParamLocalForm, m_kFilterModes) == 20);
@@ -76,7 +80,11 @@ class ImageSpaceShaderParam : public GetHitEffectParamLocalForm
     // void __cdecl ImageSpaceShaderParam::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 79
 GETHIT_STATIC_ASSERT(sizeof(ImageSpaceShaderParam) == 136);
+#endif
+#line 80
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eShaderFilterMode) == 36);
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eClearFlags) == 40);
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eTextureClampMode) == 44);

@@ -22,6 +22,53 @@ BASE = 0x11f3780
 END = BASE + 36 * 4 * len(OPERATIONS)
 
 
+# The upstream matching TU now defines these 13 registration guards, five
+# key-size bytes and three Fill slots from its old extern declarations.
+# The native Registry in fnv_native_scene_stream.cpp (animation_tracks.inl)
+# already owns their storage and the rewritten initialization accesses it.
+# Keep the definitions in the matching source; consume only this exact,
+# zero-initialized owner trailer when emitting the native version.
+OWNER_STORAGE_TRAILER = """
+// ---- data these initializers set at startup: zero until they run, as in the original's .bss ----
+unsigned char DAT_011f3655;  // 0x011f3655
+char DAT_011f3656;  // 0x011f3656
+char DAT_011f3668;  // 0x011f3668
+bool FUN_00a28cb0_bRegistered;  // 0x011f3669
+char DAT_011f367c;  // 0x011f367c
+char DAT_011f367e;  // 0x011f367e
+unsigned char DAT_011f3693;  // 0x011f3693
+bool g_A2AD80Initialized;  // 0x011f3694
+unsigned char DAT_011f3696;  // 0x011f3696
+unsigned char DAT_011f3697;  // 0x011f3697
+unsigned char DAT_011f3698;  // 0x011f3698
+char DAT_011f369a;  // 0x011f369a
+unsigned char DAT_011f369c;  // 0x011f369c
+unsigned char DAT_011f3759;  // 0x011f3759
+unsigned char DAT_011f375a;  // 0x011f375a
+unsigned char DAT_011f375b;  // 0x011f375b
+unsigned char DAT_011f375d;  // 0x011f375d
+unsigned char DAT_011f375f;  // 0x011f375f
+void* DAT_011f3788;  // 0x011f3788
+void* DAT_011f378c;  // 0x011f378c
+S_00a2d360_Fn DAT_011f3794;  // 0x011f3794
+"""
+
+
+def owner_storage_slots():
+    return re.findall(r'(\w+);  // (0x[0-9a-f]+)', OWNER_STORAGE_TRAILER)
+
+
+def reconcile_owner_storage(source, aliases):
+    marker = OWNER_STORAGE_TRAILER.splitlines()[1]
+    if source.count(marker) != 1 or not source.endswith(OWNER_STORAGE_TRAILER):
+        raise ValueError('Unexpected animation registry storage definitions')
+    for name, address in owner_storage_slots():
+        va = int(address, 16)
+        if va >= SIZE and aliases.get(name) != va:
+            raise ValueError('Animation registry storage relocation changed: ' + name)
+    return source[:-len(OWNER_STORAGE_TRAILER)]
+
+
 @lru_cache(maxsize=1)
 def bindings():
     """Translate the aliases using this checkout's relocation manifest, not a game binary."""
@@ -31,6 +78,12 @@ def bindings():
     aliases = {}
     for unit in units:
         path = unit['source']
+        if path == OWNER:
+            for name, address in owner_storage_slots():
+                found = {va for symbol, va in unit['symbols'].items()
+                         if symbol.startswith('?' + name + '@@')}
+                if found != {address}:
+                    raise ValueError('Animation registry owner relocation changed: ' + name)
         if path in (OWNER, FLOAT, STEP):
             for fn in unit['functions']:
                 if match := SIGNATURE.match(fn['symbol']):
@@ -224,8 +277,14 @@ def port_keys(source, path):
     if not any(s in source for s in ('011f3', 'g_apfn', 'DAT_41890871')):
         return source
     _, aliases = bindings()
+    if path == OWNER:
+        source = reconcile_owner_storage(source, aliases)
     if path in (OWNER, STEP, FLOAT):
         source = port_registration(source, path, aliases)
+    if path == OWNER:
+        for name, _ in owner_storage_slots():
+            if re.search(r'\b' + re.escape(name) + r'\b', source):
+                raise ValueError('Unmapped animation registry storage: ' + name)
     if path == STAGING:
         source = drop_functions(source, r'(?m)^(?:void|bool) (?:__cdecl )?(?:NiEulerRotKey_(?:SaveToStream|'
                                 r'LoadBinary|Insert|Equal|Copy|FillDerivedVals)|Runtime_ProcessEntries_00a29b10|'

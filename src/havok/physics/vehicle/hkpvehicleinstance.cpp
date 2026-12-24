@@ -1128,7 +1128,11 @@ class FUN_00e38b20
     void CopyVehicleFields(const hkSourceE392* pkOther) throw();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1131
 typedef char fnv_check_e39210[(sizeof(FUN_00e38b20) == 0xd4) ? 1 : -1];
+#endif
+#line 1132
 
 class hkSourceE392
 {

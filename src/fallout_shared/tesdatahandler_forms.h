@@ -20,6 +20,8 @@ class TESFormList
     TESObject* GetFirst();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 23
 typedef char check_TESObjectACTI_size[(sizeof(TESObjectACTI) == 0x90) ? 1 : -1];
 typedef char check_BGSTalkingActivator_size[(sizeof(BGSTalkingActivator) == 0x98) ? 1 : -1];
 typedef char check_BGSTerminal_size[(sizeof(BGSTerminal) == 0xa8) ? 1 : -1];
@@ -47,6 +49,8 @@ typedef char check_TESObjectTREE_size[(sizeof(TESObjectTREE) == 0x94) ? 1 : -1];
 typedef char check_TESFurniture_size[(sizeof(TESFurniture) == 0x94) ? 1 : -1];
 typedef char check_TESObjectWEAP_size[(sizeof(TESObjectWEAP) == 0x388) ? 1 : -1];
 typedef char check_TESAmmo_size[(sizeof(TESAmmo) == 0xdc) ? 1 : -1];
+#endif
+#line 50
 class ActorBaseData
 {
   public:
@@ -57,6 +61,8 @@ class ActorBaseData
     virtual void vfn_c();
     virtual void vfn_10(bool);
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 60
 typedef char check_TESNPC_size[(sizeof(TESNPC) == 0x20c) ? 1 : -1];
 typedef char check_TESCreature_size[(sizeof(TESCreature) == 0x160) ? 1 : -1];
 typedef char check_TESLevCreature_size[(sizeof(TESLevCreature) == 0x70) ? 1 : -1];
@@ -116,30 +122,42 @@ typedef char check_ActorValueInfo_size[(sizeof(ActorValueInfo) == 0xc4) ? 1 : -1
 typedef char check_BGSRadiationStage_size[(sizeof(BGSRadiationStage) == 0x20) ? 1 : -1];
 typedef char check_BGSDehydrationStage_size[(sizeof(BGSDehydrationStage) == 0x20) ? 1 : -1];
 typedef char check_BGSHungerStage_size[(sizeof(BGSHungerStage) == 0x20) ? 1 : -1];
+#endif
+#line 119
 class BGSSleepDeprivationStage : public TESForm
 {
   public:
     BGSSleepDeprivationStage();
     unsigned char formData[0x8];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 125
 typedef char check_BGSSleepDeprivationStage_size[(sizeof(BGSSleepDeprivationStage) == 0x20) ? 1 : -1];
 typedef char check_BGSMessage_size[(sizeof(BGSMessage) == 0x40) ? 1 : -1];
 typedef char check_BGSRagdoll_size[(sizeof(BGSRagdoll) == 0x148) ? 1 : -1];
 typedef char check_BGSLightingTemplate_size[(sizeof(BGSLightingTemplate) == 0x44) ? 1 : -1];
 typedef char check_BGSMusicType_size[(sizeof(BGSMusicType) == 0x34) ? 1 : -1];
+#endif
+#line 130
 class BGSRecipe : public TESForm
 {
   public:
     BGSRecipe();
     unsigned char formData[0x44];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 136
 typedef char check_BGSRecipe_size[(sizeof(BGSRecipe) == 0x5c) ? 1 : -1];
+#endif
+#line 137
 class BGSRecipeCategory : public TESForm
 {
   public:
     BGSRecipeCategory();
     unsigned char formData[0x10];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 143
 typedef char check_BGSRecipeCategory_size[(sizeof(BGSRecipeCategory) == 0x28) ? 1 : -1];
 typedef char check_TESAmmoEffect_size[(sizeof(TESAmmoEffect) == 0x30) ? 1 : -1];
 typedef char check_TESCasinoChips_size[(sizeof(TESCasinoChips) == 0x9c) ? 1 : -1];
@@ -152,6 +170,8 @@ typedef char check_TESCaravanMoney_size[(sizeof(TESCaravanMoney) == 0xcc) ? 1 : 
 typedef char check_TESCaravanDeck_size[(sizeof(TESCaravanDeck) == 0x2c) ? 1 : -1];
 typedef char check_BGSMovableStatic_size[(sizeof(BGSMovableStatic) == 0x74) ? 1 : -1];
 typedef char check_TESFlora_size[(sizeof(TESFlora) == 0x9c) ? 1 : -1];
+#endif
+#line 155
 const char* GetStringForByte(unsigned char);
 int Warning(const char*, ...);
 #include "../../include/NiTMallocInterface.h"

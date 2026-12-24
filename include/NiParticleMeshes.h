@@ -41,6 +41,10 @@ class NiParticleMeshes : public NiParticles
     static const void* vftable;
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 44
 typedef char NiParticleMeshes_size_check[(sizeof(NiParticleMeshes) == 204) ? 1 : -1];
+#endif
+#line 45
 typedef char NiParticleMeshes_last_time_offset_check[(offsetof(NiParticleMeshes, m_fLastTime) == 0xC4) ? 1 : -1];
 typedef char NiParticleMeshes_update_offset_check[(offsetof(NiParticleMeshes, m_bUpdate) == 0xC8) ? 1 : -1];

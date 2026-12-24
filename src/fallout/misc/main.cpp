@@ -1356,7 +1356,11 @@ struct blob16
 {
     char b[16];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1354
 typedef char _sizecheck_ImageSpaceManager[sizeof(ImageSpaceManager) == 796 ? 1 : -1];
+#endif
+#line 1355
 struct FUN_00874b50_shell : public Main
 {
     void TESMain_DrawWorld_RestartRenderTexture(BSRenderedTexture*, bool, unsigned int);
@@ -1396,7 +1400,11 @@ struct blob16
     char b[16];
 };
 using ::ImageSpaceManager;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1394
 typedef char _sizecheck_ImageSpaceManager[sizeof(ImageSpaceManager) == 796 ? 1 : -1];
+#endif
+#line 1395
 struct FUN_00874b90_shell : public Main
 {
     void TESMain_DrawWorld_CopyMenuBG(ImageSpaceManager*, ::NiRenderer*, bool, BSRenderedTexture*);
@@ -2136,7 +2144,7 @@ unsigned char BSShaderManager_GetImageSpaceEffects()
 }
 
 struct HWND__;
-extern "C" __declspec(dllimport) HWND__* __stdcall GetForegroundWindow();
+extern "C" __declspec(dllimport) HWND__* __stdcall GetActiveWindow();
 // pdb: class Controls, size 0x470 (here 0x1), bases: XInputManager, 19 members
 struct Controls
 {
@@ -2159,7 +2167,7 @@ struct FUN_00871d10_t
 // pdb params: abValue
 bool FUN_00871d10_t::TESMain_HandleMouseMove(int x, int y)
 {
-    if (GetForegroundWindow() != *(HWND__**)((char*)this + 8))
+    if (GetActiveWindow() != *(HWND__**)((char*)this + 8))
         return false;
     if (!InterfaceH_main::IsSaveLoadActive() || !Controls_GetInstance()->Controls_IsMouseInBackground())
         return false;
@@ -3361,7 +3369,11 @@ struct blob16
     char b[16];
 };
 using ::ImageSpaceManager;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3369
 typedef char _sizecheck_ImageSpaceManager[sizeof(ImageSpaceManager) == 796 ? 1 : -1];
+#endif
+#line 3370
 struct FUN_00876850_shell : public Main
 {
     void TESMain_DrawWorld_End(BSRenderedTexture*, ImageSpaceManager*, ::NiRenderer*, Sun*);
@@ -6007,7 +6019,7 @@ int __stdcall WinMain_0086a850(unsigned int param_1, unsigned int param_2, unsig
                         main_win32::TranslateMessage(&message0);
                         main_win32::DispatchMessageA(&message0);
                     }
-                    if ((int)GetForegroundWindow() == gameWindow3 || ((Receiver86*)_DAT_011dea10)->TES_CellTestRunning() ||
+                    if ((int)GetActiveWindow() == gameWindow3 || ((Receiver86*)_DAT_011dea10)->TES_CellTestRunning() ||
                         g_011deb30.Modelloader_GetReferencedThis() || *g_011deed8.FUN_00408d60())
                     {
                         deviceStatus13 = NiXenonRenderer_GetRenderer()->NiXenonRenderer_GetD3DDevice()->TestCooperativeLevel();
@@ -6608,7 +6620,7 @@ extern HandlerInit* handlerInstance;
 extern int DAT_011a2ffc;
 int* BSUtilities_GetLocalAppDataPath();
 const char* PrepareScriptMessage(const char*, bool);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 struct ValueInit
 {
     virtual void v0();
@@ -13167,7 +13179,7 @@ struct IDirectInput8A
     virtual long __stdcall R();
     virtual long __stdcall CreateDevice(const DIGuid&, IDirectInputDevice8A**, void*);
 };
-extern "C" __declspec(dllimport) void* __stdcall GetForegroundWindow();
+extern "C" __declspec(dllimport) void* __stdcall GetActiveWindow();
 extern const unsigned char DAT_01100ebc[];
 
 void* _fnv_zlib_memset(void*, int, unsigned int);
@@ -13523,7 +13535,7 @@ int __stdcall DIEnumDevicesCallback(const DIDEVICEINSTANCEA* instance, void* con
     IDirectInputDevice8A* saved;
     manager->input->CreateDevice(instance->guidInstance, &saved, 0);
     IDirectInputDevice8A* device = saved;
-    device->SetCooperativeLevel(GetForegroundWindow(), 6);
+    device->SetCooperativeLevel(GetActiveWindow(), 6);
     device->SetDataFormat(DAT_01100ebc);
     DIDEVCAPS* caps = &manager->caps[manager->count];
     _fnv_zlib_memset(caps, 0, 0x2c);

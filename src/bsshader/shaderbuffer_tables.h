@@ -1,7 +1,7 @@
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
 extern int DAT_011ff9d8[];
 extern int DAT_011ffa30[];
-extern unsigned int DAT_011ffa4c;
+extern unsigned int g_uiB7DE0Level;
 extern unsigned int DAT_011ffa68;
 extern unsigned int DAT_011ffa8c;
 extern unsigned int DAT_011ffd3c;

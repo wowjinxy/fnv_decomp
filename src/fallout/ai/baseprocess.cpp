@@ -394,9 +394,13 @@ struct blob48
 {
     char b[48];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 397
 typedef char _sizecheck_TESSaveLoadGame[sizeof(TESSaveLoadGame) == 456 ? 1 : -1];
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESChildCell[sizeof(TESChildCell) == 4 ? 1 : -1];
+#endif
+#line 400
 
 // @fnv 0x008d0370
 bool BaseProcess::SetCurrentAmmunition(InventoryStackRecord* apForm)
@@ -868,7 +872,11 @@ void SavedProcess::BaseProcess_SaveGameTES(unsigned int aiFlags, unsigned int pm
 
 namespace fnv_008d0bc0 {
 extern "C" char DAT_011de45c;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_010865e0 __asm__("_DAT_010865e0");
+#else
 extern "C" char DAT_010865e0;
+#endif
 extern "C" char DAT_01015718;
 extern "C" char DAT_010156a8;
 extern "C" char DAT_01015588;

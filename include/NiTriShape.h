@@ -88,4 +88,8 @@ class NiTriShape : public NiTriBasedGeom
     void __local_vftable_ctor_closure();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 91
 typedef char NiTriShape_size_check[(sizeof(NiTriShape) == 196) ? 1 : -1];
+#endif
+#line 92

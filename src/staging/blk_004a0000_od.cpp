@@ -3131,7 +3131,7 @@ NiPoint3* __cdecl CreateElementArray(FUN_004b4910_Source* source)
 
 // Log a heading and the machine's computer name.
 
-extern "C" __declspec(dllimport) int __stdcall GetComputerNameA(char* lpBuffer, unsigned long* nSize);
+extern "C" __declspec(dllimport) int __stdcall GetUserNameA(char* lpBuffer, unsigned long* pcbBuffer);
 extern "C" int __cdecl sprintf(char* pcBuffer, const char* pcFormat, ...);
 
 void __cdecl B4A30Log(const char* pcFormat, ...);
@@ -3146,7 +3146,7 @@ void __cdecl FillUserNameGlobal(const char* pcHeading)
 {
     char acLine[264];
     unsigned long ulSize = 260;
-    if (GetComputerNameA(g_acB4A30ComputerName, &ulSize))
+    if (GetUserNameA(g_acB4A30ComputerName, &ulSize))
     {
         B4A30Log("%s", pcHeading);
         sprintf(acLine, "Computer Name: %s", PrepareScriptMessage(g_acB4A30ComputerName, false));

@@ -1,6 +1,7 @@
 // fallout_shared/tesobjectanio.cpp: TESObjectANIO (6 functions)
 
 #include "tesobjectanio_decls.h"
+#include "../../include/TESIdleForm.h"
 
 // @fnv 0x00511a90
 // pdb: TESObjectANIO::InitItem | TESObjectANIO.obj | retail, upstream name already matches, high
@@ -14,7 +15,7 @@ void TESObjectANIO::InitItem()
     {
         unsigned int formID = (unsigned int)pIdleAnim;
         TESForm::RemapFormIDForFile(formID, GetFile(-1));
-        pIdleAnim = dynamic_cast<TESObjectANIO*>(TESForm::GetFormByID(formID));
+        pIdleAnim = dynamic_cast<TESIdleForm*>(TESForm::GetFormByID(formID));
     }
     SetInitializationState(true);
 }
@@ -59,7 +60,7 @@ bool TESObjectANIO::LoadForm(TESFile* apFile)  // TESForm vslot 8
         case 0x41544144: {
             unsigned int formID = 0;
             apFile->GetChunkData(&formID);
-            pIdleAnim = (TESObjectANIO*)formID;
+            pIdleAnim = (TESIdleForm*)formID;
             break;
         }
         }

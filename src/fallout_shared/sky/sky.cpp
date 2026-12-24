@@ -329,25 +329,25 @@ void Sky::UpdateWind()
     // Raw storage avoids the shared default constructor call in this /Od function.
     float windPerturb[2];
 
-    if (*reinterpret_cast<TESWeather**>(reinterpret_cast<char*>(this) + 0x10) != 0 &&
-        (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xf8) == 3 ||
-         *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xf8) == 2))
+    if (pCurrentWeather != 0 &&
+        (eMode == 3 ||
+         eMode == 2))
     {
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc) =
-            (*reinterpret_cast<TESWeather**>(reinterpret_cast<char*>(this) + 0x10))->GetWeatherData(0, 1.0f, 0.0f);
-        if (*reinterpret_cast<TESWeather**>(reinterpret_cast<char*>(this) + 0x14) != 0)
+        fWindSpeed =
+            (pCurrentWeather)->GetWeatherData(0, 1.0f, 0.0f);
+        if (pLastWeather != 0)
         {
-            *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc) =
-                *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc) *
-                *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xf4);
-            *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc) =
-                (1.0f - *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xf4)) *
-                    (*reinterpret_cast<TESWeather**>(reinterpret_cast<char*>(this) + 0x14))
+            fWindSpeed =
+                fWindSpeed *
+                fCurrentWeatherPct;
+            fWindSpeed =
+                (1.0f - fCurrentWeatherPct) *
+                    (pLastWeather)
                         ->GetWeatherData(0, 1.0f, 0.0f) +
-                *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc);
+                fWindSpeed;
         }
         BSShaderManager_SetWindDirection(DAT_011a9b50, DAT_011a9b54);
-        BSShaderManager_SetWindMagnitude(*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc));
+        BSShaderManager_SetWindMagnitude(fWindSpeed);
         _ref_006815c0(reinterpret_cast<NiPoint2*>(windPerturb));
         fperiod = 15.0f;
         fscale = 15.0f;
@@ -496,21 +496,21 @@ void Sky::UnloadAllTextures_0063e210()
         Clouds_RemoveTextures(pClouds);
         (pClouds)->ClearCloudLayers();
     }
-    if (*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x30))
+    if (pMasser)
     {
-        Moon_RemoveTextures(*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x30));
+        Moon_RemoveTextures(pMasser);
     }
-    if (*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x34))
+    if (pSecunda)
     {
-        Moon_RemoveTextures(*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x34));
+        Moon_RemoveTextures(pSecunda);
     }
-    if (*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x28))
+    if (pSun)
     {
-        Sun_RemoveTextures(*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x28));
+        Sun_RemoveTextures(pSun);
     }
-    if (*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x24))
+    if (pStars)
     {
-        Stars_UnloadGeometry(*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x24));
+        Stars_UnloadGeometry(pStars);
     }
 }
 
@@ -1057,7 +1057,11 @@ struct SkySound
     unsigned int auiFormId;
     unsigned int uiData;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1060
 typedef char _sizecheck_SkySound[sizeof(SkySound) == 28 ? 1 : -1];
+#endif
+#line 1061
 
 struct SkySoundObj
 {

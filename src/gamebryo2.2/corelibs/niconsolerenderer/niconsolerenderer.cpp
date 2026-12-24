@@ -27187,7 +27187,7 @@ extern const NiPixelFormat DAT_011aa4e0;
 extern const NiPixelFormat DAT_011aa528;
 extern const NiPixelFormat DAT_011aa408;
 extern const NiPixelFormat DAT_011aad08;
-extern const NiPixelFormat DAT_011aa450;
+extern const NiPixelFormat kBUMPLUMA32;
 extern const NiPixelFormat DAT_011aab58;
 extern const NiPixelFormat DAT_011aa720;
 extern const NiPixelFormat DAT_011aa768;
@@ -27260,7 +27260,7 @@ void RendererBridge::CreateFormats(RendererStateSlot* state, unsigned int type, 
         p->unk10 = i;
         break;
     case 13:
-        p = new NPFNew(DAT_011aa450);
+        p = new NPFNew(kBUMPLUMA32);
         p->unk0c = FUN_00e7bd20((int)p);
         p->unk10 = i;
         break;
@@ -32866,7 +32866,11 @@ extern "C" void* __cdecl FUN_00ec61c0(void*,int,unsigned int);extern "C" __decls
 
 
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+typedef InitPoint Vec;extern "C++" unsigned char DAT_0126efd8[118] __asm__("_DAT_0126efd8");
+#else
 typedef InitPoint Vec;extern "C" unsigned char DAT_0126efd8[118];
+#endif
 
 
 
@@ -33519,7 +33523,11 @@ struct FrameInfo {
 
 struct Material {float r,g,b,a;};
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_011f4288[16];
+#else
 extern "C" char DAT_011f4288[16];
+#endif
 
 
 extern bool DAT_0126f0d0;

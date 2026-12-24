@@ -79,8 +79,12 @@ extern MemoryManager g_memoryManager;
 
 using ::SettingT;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 65
 typedef char BSFadeNodeSizeCheck[sizeof(BSFadeNode) == 0xE4 ? 1 : -1];
 typedef char NiAlphaPropertySizeCheck[sizeof(NiAlphaProperty) == 0x1C ? 1 : -1];
+#endif
+#line 67
 // PC depth texture forwarding declarations. The singleton has no known
 // canonical data name, so its address-based name is kept here.
 extern ImageSpaceManager* DAT_011f91ac;
@@ -185,7 +189,11 @@ BSRenderedTexture* BSShaderManager::GetSceneDepthRenderedTexture()
     return DAT_011f91ac->GetDepthRenderedTexture();
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 171
 typedef char _sizecheck_BSTreeNode[sizeof(BSTreeNode) == 304 ? 1 : -1];
+#endif
+#line 172
 struct FUN_00b4def0_shell : public BSFadeNode
 {
     bool BSFadeNode_RegisterStreamables(NiStream*);

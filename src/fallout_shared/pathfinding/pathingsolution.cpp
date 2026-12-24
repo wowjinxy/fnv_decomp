@@ -864,8 +864,12 @@ float PathingSolution::FindSegmentAtFraction(float afPosition, float afScale, un
 }
 
 struct BGSSaveFormBuffer;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 867
 typedef char _sizecheck_BGSLoadGameBuffer[sizeof(BGSLoadGameBuffer) == 16 ? 1 : -1];
 typedef char _sizecheck_BGSLoadFormBuffer[sizeof(BGSLoadFormBuffer) == 48 ? 1 : -1];
+#endif
+#line 869
 typedef char _sizecheck_PathingAvoidNode[sizeof(PathingAvoidNode) == 36 ? 1 : -1];
 
 struct FUN_006f5100_shell

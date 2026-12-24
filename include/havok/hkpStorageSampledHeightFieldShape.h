@@ -14,6 +14,10 @@ class hkpStorageSampledHeightFieldShape : public hkpSampledHeightFieldShape
     char fOffset[0x14]; // src: XBOX_RETAIL_PDB +0x6c (old: pad6C)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 17
 typedef char
     fnv_hk_size_hkpStorageSampledHeightFieldShape[(sizeof(hkpStorageSampledHeightFieldShape) == 0x80) ? 1 : -1];
+#endif
+#line 19
 #endif

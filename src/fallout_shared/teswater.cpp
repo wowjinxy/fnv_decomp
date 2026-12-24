@@ -580,7 +580,11 @@ struct Main
     char _pad_ad[3];
     char m_acTrailingData[4];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 583
 typedef char _sizecheck_Main[sizeof(Main) == 180 ? 1 : -1];
+#endif
+#line 584
 struct FUN_004e2190_shell : public Main
 {
     BSShaderAccumulator* Main_QDrawWorldAccum();
@@ -735,7 +739,11 @@ struct blob16
     char b[16];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 738
 typedef char _sizecheck_ImageSpaceManager[sizeof(ImageSpaceManager) == 796 ? 1 : -1];
+#endif
+#line 739
 
 
 // @fnv 0x004ebbc0

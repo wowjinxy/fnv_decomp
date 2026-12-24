@@ -2496,7 +2496,11 @@ using ::_mm_mul_ps;
 using ::_mm_add_ps;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" __declspec(selectany) const float DAT_01016248 = 0.5f;
+#else
 extern "C" __declspec(selectany) const float DAT_01016248 = 0.5f;
+#endif
 
 struct BoundsTarget
 {

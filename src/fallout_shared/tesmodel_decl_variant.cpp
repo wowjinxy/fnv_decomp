@@ -15,7 +15,11 @@
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 struct BSFileEntry;
 struct FileFormCollection;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18
 typedef char _sizecheck_TESTextureList[sizeof(FileEntryList) == 8 ? 1 : -1];
+#endif
+#line 19
 struct FUN_008c1be0_shell
 {
     void bhkTTNode_TESObjectREFR_GetFlags(int param_1);
@@ -60,8 +64,12 @@ struct blob8
 {
     char b[8];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 63
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESLeveledList[sizeof(TESLeveledList) == 28 ? 1 : -1];
+#endif
+#line 65
 struct G2
 {
     void AddHead(LeveledObject*&);
@@ -182,8 +190,8 @@ struct DestructionStageChunk
     unsigned int debrisCount;
     void SAVE_DESTRUCTIBLE_OBJECT_STAGE_Endian();
 };
-extern "C" void* __cdecl _alloca(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
+extern "C" void* __cdecl memset(void*, int, size_t);
 void __cdecl Warning_005b5e40(const char*, ...);
 void __cdecl TESModel_LoadModelTextureChunk(TESModel*, TESFile*);
 

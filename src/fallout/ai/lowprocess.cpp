@@ -116,7 +116,7 @@ void MobileObject_SayToCallBack(unsigned int, bool);
 namespace ActorValue {
 bool GetFlag(Index, unsigned int);
 }
-extern float DAT_011e0358;
+extern float g_f5920GameTime;
 extern unsigned int DAT_011a39c4, DAT_011e035c;
 extern signed char DAT_011e0360;
 
@@ -1228,9 +1228,9 @@ TESObjectREFR* LowProcess::ResolvePackageTarget(Actor* actor, TESPackage* packag
                         result = pAcquireObject->pObject;
                     else
                     {
-                        TESFaction* faction = dynamic_cast<TESFaction*>(pAcquireObject->pObject->GetOwner());
-                        if (faction)
-                            result = DAT_011e0e80.GetValueFromForm(faction, false);
+                        TESNPC* npc = dynamic_cast<TESNPC*>(pAcquireObject->pObject->GetOwner());
+                        if (npc)
+                            result = DAT_011e0e80.GetValueFromForm(npc, false);
                     }
                 }
                 else
@@ -2507,12 +2507,12 @@ void LowProcess::SetTarget(TESObjectREFR* apRef)
     reinterpret_cast<BGSPickupPutdownSounds*>(static_cast<const BaseProcess*>(this)->GetCurrentProcessData())->SetPutdownSound(reinterpret_cast<TESSound*>(apRef));
 }
 
-// Calls FUN_00693d50 with DAT_011e0358, then sets the recipe skill from DAT_011a39c4, DAT_011e0360 and DAT_011e035c.
+// Calls FUN_00693d50 with g_f5920GameTime, then sets the recipe skill from DAT_011a39c4, DAT_011e0360 and DAT_011e035c.
 // @fnv 0x00907650
 // pdb: LowProcess::ComputeLastTimeProcessed | LowProcess.obj | debug, object-file run extension, low
 void LowProcess::ResetPackageState()
 {
-    reinterpret_cast<ActiveEffect*>(this)->BaseProcess_SetLastTimeProcessed(DAT_011e0358);
+    reinterpret_cast<ActiveEffect*>(this)->BaseProcess_SetLastTimeProcessed(g_f5920GameTime);
     reinterpret_cast<TESRecipe*>(this)->SetSkill((DAT_011a39c4 << 9) | DAT_011e0360 | (DAT_011e035c << 13));
 }
 
@@ -7286,7 +7286,11 @@ void LowProcess::BuildMulitTargetObjectList(TESObjectREFR* apActor, TESObjectREF
 }
 
 namespace fnv_00911b00 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" TESObjectREFR* DAT_011dea3c __asm__("_DAT_011dea3c");
+#else
 extern "C" TESObjectREFR* DAT_011dea3c;
+#endif
 
 class List_009e03e0;
 

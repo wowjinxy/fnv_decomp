@@ -32,11 +32,19 @@ enum ANIM_ENUM
 };
 
 char* __cdecl strchr(char*, int);                   // C++ <string.h> overload, ?strchr@@YAPADPADH@Z = 0x0043B9D0
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 35
 TESANIMGROUP_ASSERT(sizeof(void*) == 4);
 TESANIMGROUP_ASSERT(sizeof(NiRefObject) == 8);
+#endif
+#line 37
 TESANIMGROUP_ASSERT(sizeof(NiPoint3) == 12);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 38
 TESANIMGROUP_ASSERT(sizeof(TESAnimGroup) == 60);
 TESANIMGROUP_ASSERT(sizeof(TESAnimGroup::AnimGroupSound) == 16);
+#endif
+#line 40
 TESANIMGROUP_ASSERT(offsetof(TESAnimGroup, m_ucSectionPriorities) == 8);
 TESANIMGROUP_ASSERT(offsetof(TESAnimGroup, sType) == 16);
 TESANIMGROUP_ASSERT(offsetof(TESAnimGroup, frameCount) == 20);
@@ -61,7 +69,11 @@ struct TESAnimGroupActionEntry
 };
 extern TESAnimGroupActionEntry DAT_011977e4[];
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 64
 TESANIMGROUP_ASSERT(sizeof(NiControllerSequence) == 116);
+#endif
+#line 65
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_kName) == 8);
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_uiNumControlledBlocks) == 12);
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_uiNumIDTags) == 16);
@@ -90,7 +102,11 @@ TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_sAnimNotesExtraDataIndex) =
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_pkAnimNotes) == 108);
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_usNumAnimNotes) == 112);
 TESANIMGROUP_ASSERT(offsetof(NiControllerSequence, m_bHasAnimNotes) == 114);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 93
 TESANIMGROUP_ASSERT(sizeof(BSAnimGroupSequence) == 120);
+#endif
+#line 94
 TESANIMGROUP_ASSERT(offsetof(BSAnimGroupSequence, m_spAnimGroup) == 116);
 extern const char* DAT_01199bcc[];
 
@@ -585,8 +601,12 @@ struct TimedTextEntry
 };
 
 namespace fnv_005f3a20 {
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 589
 typedef char _sizecheck_NiTextKey[sizeof(TimedTextEntry) == 8 ? 1 : -1];
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 591
 
 int _stricmp(const char* str1, const char* str2);
 int __strnicmp(const char* str1, const char* str2, int count);

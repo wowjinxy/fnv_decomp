@@ -17,5 +17,9 @@ class hkpGenericConstraintDataScheme
     hkArray<hkpConstraintMotor*> m_ppMotors;              // +0x34
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 20
 typedef char fnv_hk_size_hkpGenericConstraintDataScheme[(sizeof(hkpGenericConstraintDataScheme) == 0x40) ? 1 : -1];
+#endif
+#line 21
 #endif

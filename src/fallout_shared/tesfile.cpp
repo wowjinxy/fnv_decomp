@@ -600,7 +600,11 @@ struct blob8
     char b[8];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 603
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 604
 
 extern unsigned int DAT_01187014;
 struct FormEnumEntry
@@ -940,7 +944,7 @@ struct MyForm
 };
 extern int DAT_00ffffff;
 bool FUN_00484b40(unsigned int formID);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 }  // namespace fnv_00472bc0
 
@@ -1042,7 +1046,7 @@ bool TESFile::ReadChunkHeader()
     return true;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct S7010
 {
@@ -1109,7 +1113,7 @@ struct _ULARGE_INTEGER
 };
 typedef char _sizecheck__ULARGE_INTEGER[sizeof(_ULARGE_INTEGER) == 8 ? 1 : -1];
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 template <int N> struct EndianSizeTag
 {
 };
@@ -1221,7 +1225,7 @@ int TESFile::ReadTESInfo()
 
 namespace fnv_004721d0 {
 
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 extern int DAT_010a2480;
 int __fastcall MissileProjectile_GetImpactResult(int);

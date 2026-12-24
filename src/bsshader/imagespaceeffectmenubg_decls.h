@@ -104,9 +104,13 @@ class ImageSpaceEffectMenuBackground : public ImageSpaceEffect
     bool m_bMenuBackgroundEnabled;
     void ImageSpaceEffectMenuBG_Setup(ImageSpaceManager* apManager, MenuBgEffectParamLocalForm* apParam);
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 107
 typedef char ImageSpaceTexture_size_check[(sizeof(ImageSpaceTexture) == 16) ? 1 : -1];
 typedef char ImageSpaceShaderParam_size_check[(sizeof(ImageSpaceShaderParam) == 136) ? 1 : -1];
 typedef char ImageSpaceEffect_size_check[(sizeof(ImageSpaceEffect) == 88) ? 1 : -1];
+#endif
+#line 110
 typedef char ImageSpaceShaderParam_textures_offset_check[(offsetof(ImageSpaceShaderParam, m_kShaderTextures) == 88) ? 1 : -1];
 typedef char ImageSpaceShaderParam_renderState_offset_check[(offsetof(ImageSpaceShaderParam, m_kRenderStateMap) == 120) ? 1 : -1];
 typedef char ImageSpaceEffectMenuBackground_texture_offset_check[(offsetof(ImageSpaceEffectMenuBackground, m_pBackgroundTexture) == 88) ? 1 : -1];

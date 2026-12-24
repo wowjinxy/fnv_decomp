@@ -102,7 +102,11 @@ class BloodSplatterBeamShader : public BSShader
     // void __cdecl BloodSplatterBeamShader::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 106
 FNV_STATIC_ASSERT(sizeof(BloodSplatterBeamShader) == 192);
+#endif
+#line 107
 FNV_STATIC_ASSERT(offsetof(BloodSplatterBeamShader, m_pTextures) == 108);
 FNV_STATIC_ASSERT(offsetof(BloodSplatterBeamShader, m_pMenuBackgroundScreenGeometry) == 172);
 FNV_STATIC_ASSERT(offsetof(BloodSplatterBeamShader, m_spTreeVertexShader) == 176);

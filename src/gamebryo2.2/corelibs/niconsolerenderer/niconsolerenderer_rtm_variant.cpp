@@ -18719,7 +18719,7 @@ extern const NiPixelFormat DAT_011aa4e0;
 extern const NiPixelFormat DAT_011aa528;
 extern const NiPixelFormat DAT_011aa408;
 extern const NiPixelFormat DAT_011aad08;
-extern const NiPixelFormat DAT_011aa450;
+extern const NiPixelFormat kBUMPLUMA32;
 extern const NiPixelFormat DAT_011aab58;
 extern const NiPixelFormat DAT_011aa720;
 extern const NiPixelFormat DAT_011aa768;
@@ -23215,7 +23215,11 @@ namespace RendererReset {
 
 extern "C" void* __cdecl FUN_00ec61c0(void*,int,unsigned int);extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(volatile long*);
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+typedef InitPoint Vec;extern "C++" unsigned char DAT_0126efd8[118] __asm__("_DAT_0126efd8");
+#else
 typedef InitPoint Vec;extern "C" unsigned char DAT_0126efd8[118];
+#endif
 
 struct Ref {virtual void slot0();virtual void Destroy();volatile long count;};struct Ptr {Ref* object;void Clear(){Ref* old=object;if(old){if(!InterlockedDecrement(&old->count))old->Destroy();object=0;}}};
 

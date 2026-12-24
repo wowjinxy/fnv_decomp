@@ -1119,8 +1119,16 @@ void MemoryPool_CheckPools(void)
     DAT_00fdf100(&DAT_011f6bd4);
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void(__stdcall* DAT_00fdf05c)(void*);
+#else
 extern "C" void(__stdcall* DAT_00fdf05c)(void*);
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void(__stdcall* DAT_00fdf100)(void*);
+#else
 extern "C" void(__stdcall* DAT_00fdf100)(void*);
+#endif
 extern "C" void(__stdcall* DAT_00fdf1b4)(void*, int, int);
 extern "C" void(__stdcall* DAT_00fdf1c0)(void*);
 extern "C" void* DAT_011f6bfc;
@@ -2574,7 +2582,7 @@ void AbstractHeapLifecycle::Destroy()
     *(void**)this = &DAT_010a28c8;
 }
 
-extern "C" __declspec(dllimport) void* __stdcall VirtualAlloc(void*, unsigned int, unsigned long, unsigned long);
+extern "C" __declspec(dllimport) void* __stdcall VirtualAlloc(void*, size_t, unsigned long, unsigned long);
 
 class VirtualReservationSearch
 {

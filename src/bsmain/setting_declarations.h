@@ -22,9 +22,13 @@ void __cdecl EnsureINIPrefSettingCollection();
 void* __cdecl operator new(unsigned int size);
 void __cdecl operator delete(void* pointer);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 25
 FNV_STATIC_ASSERT(sizeof(INISettingCollection) == 0x114);
 FNV_STATIC_ASSERT(sizeof(INIPrefSettingCollection) == 0x114);
 FNV_STATIC_ASSERT(sizeof(SettingT<INISettingCollection>) == 0xC);
 FNV_STATIC_ASSERT(sizeof(SettingT<INIPrefSettingCollection>) == 0xC);
+#endif
+#line 29
 
 #endif

@@ -60,7 +60,11 @@ class MenuTopic
     TESTopicInfo* GetTopicInfo();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 63
 FNV_STATIC_ASSERT(sizeof(MenuTopic) == 44);
+#endif
+#line 64
 FNV_STATIC_ASSERT(offsetof(MenuTopic, m_kPrompt) == 0);
 FNV_STATIC_ASSERT(offsetof(MenuTopic, m_bFirstFlag) == 8);
 FNV_STATIC_ASSERT(offsetof(MenuTopic, m_bIsRefusal) == 9);

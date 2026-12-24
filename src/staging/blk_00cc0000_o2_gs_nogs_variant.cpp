@@ -15172,7 +15172,11 @@ struct CC9A20_Owner
     CC7970_RefData* __thiscall EnsureReference(bool* created);
 };
 extern int DAT_010ca744;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01268678;
+#else
 extern "C" int DAT_01268678;
+#endif
 extern "C" int(__cdecl* DAT_00fdf1c4)(void*);
 struct FUN_00ccbc00_elem
 {

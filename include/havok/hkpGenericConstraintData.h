@@ -15,5 +15,9 @@ class hkpGenericConstraintData : public hkpConstraintData
     hkpGenericConstraintDataScheme m_kConstraintDataScheme;  // +0x18
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18
 typedef char fnv_hk_size_hkpGenericConstraintData[(sizeof(hkpGenericConstraintData) == 0x58) ? 1 : -1];
+#endif
+#line 19
 #endif

@@ -24,12 +24,20 @@ class NiTexture;
 // the exe's NiTPrimitiveArray<BSTextureManager::eTextureType> (the name spells the instantiation)
 typedef NiTPrimitiveArray<BSTextureManager::eTextureType> NiTPrimitiveArray_enum_BSTextureManager__eTextureType_;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 27
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_enum_BSTextureManager__eTextureType_) == 16);
+#endif
+#line 28
 #pragma pack(push, 4)
 // the exe's NiTPrimitiveArray<NiTexturingProperty::FilterMode> (the name spells the instantiation)
 typedef NiTPrimitiveArray<NiTexturingProperty::FilterMode> NiTPrimitiveArray_enum_NiTexturingProperty__FilterMode_;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 32
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_enum_NiTexturingProperty__FilterMode_) == 16);
+#endif
+#line 33
 #pragma pack(push, 4)
 // local form of ImageSpaceEffectParam: 0x00b8a9e0 needs the 0x24-byte base with arrays at +4/+0x14, as the unit offset checks require.
 class ShaderEffectParamLocal_00b8a9e0
@@ -43,7 +51,11 @@ class ShaderEffectParamLocal_00b8a9e0
     // void __cdecl ShaderEffectParamLocal_00b8a9e0::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 46
 FNV_STATIC_ASSERT(sizeof(ShaderEffectParamLocal_00b8a9e0) == 36);
+#endif
+#line 47
 FNV_STATIC_ASSERT(offsetof(ShaderEffectParamLocal_00b8a9e0, m_ppVirtualMethodTable) == 0);
 FNV_STATIC_ASSERT(offsetof(ShaderEffectParamLocal_00b8a9e0, m_kTextureTypes) == 4);
 FNV_STATIC_ASSERT(offsetof(ShaderEffectParamLocal_00b8a9e0, m_kFilterModes) == 20);
@@ -95,7 +107,11 @@ class NiTMapBase_DFALL_NiTMapItem_unsigned_int_unsigned_int____unsigned_int_unsi
     // void __cdecl NiTMapBase<DFALL<NiTMapItem<unsigned int,unsigned int> >,unsigned int,unsigned int>::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 98
 FNV_STATIC_ASSERT(sizeof(NiTMapBase_DFALL_NiTMapItem_unsigned_int_unsigned_int____unsigned_int_unsigned_int_) == 16);
+#endif
+#line 99
 FNV_STATIC_ASSERT(offsetof(NiTMapBase_DFALL_NiTMapItem_unsigned_int_unsigned_int____unsigned_int_unsigned_int_,
                            m_ppVirtualMethodTable) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTMapBase_DFALL_NiTMapItem_unsigned_int_unsigned_int____unsigned_int_unsigned_int_,
@@ -107,7 +123,11 @@ FNV_STATIC_ASSERT(offsetof(NiTMapBase_DFALL_NiTMapItem_unsigned_int_unsigned_int
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 110
 FNV_STATIC_ASSERT(sizeof(NiTMap<unsigned int, unsigned int>) == 16);
+#endif
+#line 111
 #pragma pack(push, 4)
 // pdb: class ImageSpaceShaderParam, size 0x88, bases: ImageSpaceEffectParam, 13 members
 class ImageSpaceShaderParam : public ShaderEffectParamLocal_00b8a9e0
@@ -147,7 +167,11 @@ class ImageSpaceShaderParam : public ShaderEffectParamLocal_00b8a9e0
     // void __cdecl ImageSpaceShaderParam::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 150
 FNV_STATIC_ASSERT(sizeof(ImageSpaceShaderParam) == 136);
+#endif
+#line 151
 FNV_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eShaderFilterMode) == 36);
 FNV_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eClearFlags) == 40);
 FNV_STATIC_ASSERT(offsetof(ImageSpaceShaderParam, m_eTextureClampMode) == 44);

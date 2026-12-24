@@ -66,9 +66,13 @@ template <class NodeDataType, class LinkDataType> class AStarOpenList
     AStarOpenList();
 };
 typedef AStarOpenList<const NavMeshInfo*, TESObjectREFR*> NavMeshInfoQueue;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 69
 FNV_STATIC_ASSERT(sizeof(NavMeshInfoQueue) == 0x54);
+#endif
+#line 70
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearch, m_pGoalNavMeshInfo) == 0x2074);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 // The legacy destructor label is contradicted by the queue member initialization
 // at AStarSearch construction: the receiver is this + 0x1ff4.
@@ -247,7 +251,11 @@ struct NavMeshInfoSearchConstruction : public AStarSearch<const NavMeshInfo*, TE
     NavMeshInfoSearchConstruction();
     virtual ~NavMeshInfoSearchConstruction();
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 250
 FNV_STATIC_ASSERT(sizeof(NavMeshInfoSearchConstruction) == sizeof(NavMeshInfoSearch));
+#endif
+#line 251
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearchConstruction, a) == offsetof(NavMeshInfoSearch, m_kPathStartPosition));
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearchConstruction, c) == offsetof(NavMeshInfoSearch, m_kDoorAccessData));
 // The shared headers lack the out-of-line default constructors used here.

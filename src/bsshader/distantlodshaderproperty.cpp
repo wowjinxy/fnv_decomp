@@ -1087,7 +1087,7 @@ struct UnsignedShortBuffer : NiRefObject
     static void* operator new(unsigned int);
 };
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 
 int __cdecl PrintError(char*, unsigned int, const char*, ...);
 

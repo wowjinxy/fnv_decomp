@@ -11,10 +11,10 @@ extern const NiPixelFormat DAT_011aa1c8;
 extern const NiPixelFormat DAT_011aa210;
 extern const NiPixelFormat DAT_011aa258;
 extern const NiPixelFormat DAT_011aa2e8;
-extern const NiPixelFormat DAT_011aa330;
+extern const NiPixelFormat kBGRA5551;
 extern const NiPixelFormat DAT_011aa3c0;
 extern const NiPixelFormat DAT_011aa408;
-extern const NiPixelFormat DAT_011aa450;
+extern const NiPixelFormat kBUMPLUMA32;
 template <class T> class ImageConverterPointer
 {
   public:

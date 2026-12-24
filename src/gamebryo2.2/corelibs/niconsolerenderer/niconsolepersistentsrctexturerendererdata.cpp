@@ -5599,7 +5599,7 @@ PixelProxy* OwnerProxy::NiDX9RenderedTextureData_CreateSurf(TextureProxy* source
     return format;
 }
 
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 
 enum TextureSurfacePool
 {

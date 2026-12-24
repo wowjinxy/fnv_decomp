@@ -2551,9 +2551,9 @@ void __fastcall DestroyResources(void* thisPtr)
 {
     *(int*)thisPtr = (int)&DAT_010c1844;
     FreeLibrary(*(HMODULE*)((char*)thisPtr + 4));
-    DeleteObject(*(void**)((char*)thisPtr + 4));
-    DeleteObject(*(void**)((char*)thisPtr + 0x1c));
-    DeleteObject(*(void**)((char*)thisPtr + 0x10));
+    CloseHandle(*(void**)((char*)thisPtr + 4));
+    CloseHandle(*(void**)((char*)thisPtr + 0x1c));
+    CloseHandle(*(void**)((char*)thisPtr + 0x10));
 }
 
 extern int DAT_010a0d24;
@@ -4010,7 +4010,11 @@ namespace fnv_00c45ae0 {
 extern "C" unsigned short DAT_01202e2a;
 
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" NiTObjectArray<NiPointer<NiRefObject> > DAT_01202e20 __asm__("_DAT_01202e20");
+#else
 extern "C" NiTObjectArray<NiPointer<NiRefObject> > DAT_01202e20;
+#endif
 
 struct FUN_00c45ae0_LocalState {
     int field00;
@@ -7182,7 +7186,7 @@ void FUN_00c5d0a0_cls::CopyVec4AndHelper(FUN_00c5d0a0_cls* apOther, int aiArg) {
 
 typedef HKEY HKEY_t;
 int __cdecl Setting_DataType_00c33090(int);
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 
 
 struct RegStore : RegSettingCollection {
@@ -7229,7 +7233,7 @@ typedef unsigned long DWORD;
 typedef unsigned char BYTE;
 extern "C" __declspec(dllimport) long __stdcall RegQueryValueExA(HKEY hKey, const char* lpValueName, DWORD* lpReserved, DWORD* lpType, BYTE* lpData, DWORD* lpcbData);
 
-extern "C" int __cdecl strcpy_s(char* dst, unsigned int size, const char* src);
+extern "C" int __cdecl strcpy_s(char* dst, size_t size, const char* src);
 
 
 int __cdecl GetStateResult(int* apParams);
@@ -11518,7 +11522,7 @@ void __thiscall FUN_00c49f10_Obj::BSCompoundFrustum_VerifyGroups() {
     }
 }
 
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 
 struct RangeNameObj {
     int unk00;

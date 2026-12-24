@@ -61,9 +61,9 @@ extern TemporaryEffect* DAT_011f21e8;
 extern TemporaryEffect* DAT_011f21ec;
 extern TESObjectREFR* DAT_011f21cc;
 extern PlayerCharacter* DAT_011f21f0;
-extern int DAT_011f21b8, DAT_011f21c8;
-extern bool DAT_011f21d0, DAT_011f21d2, DAT_011f21d3, DAT_011f21e4;
-extern float DAT_011f21d4, DAT_011f21d8;
+extern int xiShotIndex, xiCamMode;
+extern bool DAT_011f21d0, xbAnimStarted, DAT_011f21d3, xbRumble;
+extern float xfTotalTime, xfShotElapsed;
 extern const float DAT_01016248;
 void BSShaderManager_SetFullScreenMotionBlurVATS(bool);
 #endif

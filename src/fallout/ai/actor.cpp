@@ -2077,7 +2077,11 @@ int __fastcall Actor_GetCurrentTarget(Actor* apActor)
 struct ActorPackageData;
 struct TESPackageData;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2080
 typedef char _sizecheck_ActorPackage[sizeof(::ActorPackageContext) == 24 ? 1 : -1];
+#endif
+#line 2081
 struct FUN_00881650_shell : public Actor
 {
     TESObjectREFR* Actor_GetCurrentPackageTarget();
@@ -4490,7 +4494,11 @@ struct BipedAnim
     float m_fFadeAlpha;
     TESObjectREFR* m_pActor;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4493
 typedef char _sizecheck_BipedAnim[sizeof(BipedAnim) == 692 ? 1 : -1];
+#endif
+#line 4494
 struct FUN_0088e0f0_shell : public BipedAnim
 {
     ::TESForm* BipedAnim_GetParent(int);
@@ -7571,7 +7579,11 @@ struct blob4
     char b[4];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7574
 typedef char _sizecheck_BGSLoadFormBuffer[sizeof(::BGSLoadFormBuffer) == 48 ? 1 : -1];
+#endif
+#line 7575
 
 
 } // namespace fnv_008a8150
@@ -9202,7 +9214,11 @@ struct FactionReaction
     char m_ucRank;
     char _pad_5[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 9205
 typedef char _sizecheck_FACTION_RANK[sizeof(FactionReaction) == 8 ? 1 : -1];
+#endif
+#line 9206
 struct FUN_008b8ca0_shell : public Actor
 {
     unsigned int Actor_IntegrateFactionLists(::TESFaction**, unsigned int, void*, void*);
@@ -12140,7 +12156,11 @@ struct Crime
     char m_kCrimeStamp[4];
     void* m_pEnemyFactions;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 12143
 typedef char _sizecheck_Crime[sizeof(Crime) == 60 ? 1 : -1];
+#endif
+#line 12144
 struct FUN_008bcb40_shell : public Actor
 {
     void Actor_RemoveEnemyFlagFromAllFactions();
@@ -16772,7 +16792,11 @@ float CVShell::Actor_GetActorValueF(int aiWhich)
 }  // namespace fnv_008805f0
 
 namespace fnv_00880700 {
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 16775
 typedef char _sizecheck_TESDescription[sizeof(::TESDescription) == 8 ? 1 : -1];
+#endif
+#line 16776
 struct FUN_00880700_shell : public Actor
 {
     void Actor_SetActorValue(int, float);
@@ -25793,7 +25817,11 @@ struct blob4
     char b[4];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 25796
 typedef char _sizecheck_BGSLoadFormBuffer[sizeof(::BGSLoadFormBuffer) == 48 ? 1 : -1];
+#endif
+#line 25797
 // Local call surface of NiMemObjectApi for the function below (differs from the shared declaration).
 // Local call surface of NiMemObject for the functions below (differs from the shared declaration).
 struct NiMemObjectApi
@@ -77473,7 +77501,7 @@ bool WorkerView::Actor_IsSkinnedToLimb(::NiAVObject* apSkin, int apLimb)
 // Actor: gather the limb-bone nodes of a model subtree into the fixed MAX_LIMB_BONES table
 // (reset on the outermost call), warning when the table overflows.
 
-extern "C" void* __cdecl memset(void* pvDest, int iValue, unsigned int ItemUpdateArray);
+extern "C" void* __cdecl memset(void* pvDest, int iValue, size_t ItemUpdateArray);
 void __cdecl B6FF0Warning(const char* pcFormat, ...);
 
 
@@ -139491,10 +139519,14 @@ struct ActorLayout
     MagicTarget target;
     ValueOwnerView values;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 139494
 enum
 {
     ValueOwnerOffsetCheck = 1 / (offsetof(ActorLayout, values) == 0xa4)
 };
+#endif
+#line 139498
 struct ProcessView
 {
     virtual void v0();

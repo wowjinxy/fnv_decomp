@@ -42,7 +42,11 @@ class BGSEntryPointFunction
     static unsigned int ms_auiArgumentCountsByType[];
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 FNV_STATIC_ASSERT(sizeof(BGSEntryPointFunction::EntryPointFunctionInfo) == 12);
+#endif
+#line 46
 FNV_STATIC_ASSERT(offsetof(BGSEntryPointFunction::EntryPointFunctionInfo, pFunctionName) == 0);
 FNV_STATIC_ASSERT(offsetof(BGSEntryPointFunction::EntryPointFunctionInfo, m_eFunctionType) == 4);
 FNV_STATIC_ASSERT(offsetof(BGSEntryPointFunction::EntryPointFunctionInfo, pFunction) == 8);

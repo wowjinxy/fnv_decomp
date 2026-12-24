@@ -44,7 +44,11 @@ class TimeGlobal
 };
 
 typedef char VATSPlayerTimerOffsetCheck[offsetof(PlayerCharacter, fVATSTimer) == 0xE18 ? 1 : -1];
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 47
 typedef char VATSPlayerSizeCheck[sizeof(PlayerCharacter) == 0xE50 ? 1 : -1];
+#endif
+#line 48
 
 class CameraPathManager
 {
@@ -110,7 +114,11 @@ class VATS
     void SetValue(int);
     void EvaluateCommand(VATSCommand*);
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 113
 typedef char VATSSizeCheck[sizeof(VATS) == 0x48 ? 1 : -1];
+#endif
+#line 114
 typedef char VATSModeOffsetCheck[offsetof(VATS, eMode) == 8 ? 1 : -1];
 typedef char VATSCameraOffsetCheck[offsetof(VATS, pCamera) == 0x10 ? 1 : -1];
 
@@ -169,7 +177,11 @@ float VATS::GetModeTimeMultiplier()
 }
 
 class HitData;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 172
 typedef char _sizecheck_VATS_COMMAND[sizeof(VATSCommand) == 40 ? 1 : -1];
+#endif
+#line 173
 
 extern PlayerCharacter* DAT_011f21f0;
 
@@ -423,7 +435,11 @@ class HitData
     void ClearData_009b4dc0();
     void SetFlag(int flag, bool val);
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 426
 typedef char HitDataSizeCheck[sizeof(HitData) == 0x64 ? 1 : -1];
+#endif
+#line 427
 
 void __cdecl SetContextInfo(HitData*, VATSCommand*);
 
@@ -513,7 +529,7 @@ void FUN_009ca500_shell::VATS_COMMAND_Initialize()
 }
 
 
-extern int DAT_011f21b8;
+extern int xiShotIndex;
 
 // @fnv 0x009c8c40
 // pdb: VATS::SetLastProjectile | VATS.obj | debug, call graph (shared callers), high
@@ -528,7 +544,7 @@ void VATS::SetValue(int apProjectile)
         if (fCameraMinTimer == 0.0)
         {
             bool ok = true;
-            while (pCamera != 0 && ok && DAT_011f21b8 > static_cast<CameraShotExtra*>(pCamera)->GetField38())
+            while (pCamera != 0 && ok && xiShotIndex > static_cast<CameraShotExtra*>(pCamera)->GetField38())
                 ok = UseNextCamera();
         }
     }
@@ -900,9 +916,9 @@ struct FUN_009c95e0_Anim
 };
 extern SettingT_GameSettingCollection_ DAT_011cf81c;
 
-extern int DAT_011f21b8;
+extern int xiShotIndex;
 
-// Processes a VATS command, updating the camera state flag DAT_011f21b8 based on validity, animation, and target distance checks.
+// Processes a VATS command, updating the camera state flag xiShotIndex based on validity, animation, and target distance checks.
 // @fnv 0x009c95e0
 // pdb: VATS::UpdateCurrentCameraAction | VATS.obj | debug, object-file run extension, low
 // pdb params: apCommand
@@ -912,25 +928,25 @@ void VATS::HandleCommand(VATSCommand* command)
     if (IsMeleeCommand(command))
     {
         FUN_009c95e0_Anim* animation = (FUN_009c95e0_Anim*)((const Actor*)DAT_011f21f0)->GetAnimation();
-        if (DAT_011f21b8 == 0)
+        if (xiShotIndex == 0)
         {
             FUN_009c95e0_Seq* sequence = animation->Animation_GetCurrentSequence(4);
             if (!sequence || (sequence->GetAnimGroup()->FUN_004937c0() && command->m_ucFirstActionCode == 0) ||
                 (sequence->GetAnimGroup()->FUN_004937e0() && animation->GetSlotValue(4) >= 1))
             {
-                DAT_011f21b8 = 2;
+                xiShotIndex = 2;
             }
             else if (command->pTarget)
             {
                 if (command->pTarget->HasHealth(false))
-                    DAT_011f21b8 = 2;
+                    xiShotIndex = 2;
             }
-            if (DAT_011f21b8 == 2)
+            if (xiShotIndex == 2)
             {
                 if (fCameraMinTimer == 0.0)
                 {
                     bool flag = true;
-                    while (flag && DAT_011f21b8 > static_cast<CameraShotExtra*>(pCamera)->GetField38())
+                    while (flag && xiShotIndex > static_cast<CameraShotExtra*>(pCamera)->GetField38())
                         flag = UseNextCamera();
                 }
             }
@@ -939,33 +955,33 @@ void VATS::HandleCommand(VATSCommand* command)
     }
     if (command && command->eAction == 0x12)
     {
-        DAT_011f21b8 = 2;
+        xiShotIndex = 2;
         static_cast<CameraShotExtra*>(pCamera)->SetByteAt76(1);
         return;
     }
-    if (pFirstProjectile && DAT_011f21b8 == 0)
-        DAT_011f21b8 = 1;
+    if (pFirstProjectile && xiShotIndex == 0)
+        xiShotIndex = 1;
     if (pFirstProjectile || pLastProjectile)
     {
         if (!pFirstProjectile)
-            DAT_011f21b8 = 2;
+            xiShotIndex = 2;
         else if (pFirstProjectile && pLastProjectile && (!pCamera || static_cast<CameraShotExtra*>(pCamera)->GetField38() == 2))
-            DAT_011f21b8 = 2;
+            xiShotIndex = 2;
         else
         {
             NiPoint3 ptOffset = *static_cast<const TESObjectREFR*>(command->pTarget)->GetPos() - *reinterpret_cast<const TESObjectREFR*>(pFirstProjectile)->GetPos();
             if (ptOffset.Length() < *DAT_011cf81c.Setting_Int() + command->pTarget->GetMaximum().y)
-                DAT_011f21b8 = 2;
+                xiShotIndex = 2;
             else if (pLastProjectile)
             {
                 ptOffset = *static_cast<const TESObjectREFR*>(command->pTarget)->GetPos() - *reinterpret_cast<const TESObjectREFR*>(pLastProjectile)->GetPos();
                 if (ptOffset.Length() < *DAT_011cf81c.Setting_Int() + command->pTarget->GetMaximum().y)
-                    DAT_011f21b8 = 2;
+                    xiShotIndex = 2;
             }
         }
     }
-    else if (DAT_011f21b8 == 1)
-        DAT_011f21b8 = 2;
+    else if (xiShotIndex == 1)
+        xiShotIndex = 2;
 }
 
 

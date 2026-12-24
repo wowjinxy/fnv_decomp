@@ -372,7 +372,11 @@ struct Animation
     char spAnimIdleFreeWhenInactiveA[8]; // src: XBOX_RETAIL_PDB +0x12c (old: LocalOutput)
     char replayDelayList[8]; // src: XBOX_RETAIL_PDB +0x134 (old: m_acTrailingData)
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 375
 typedef char _sizecheck_Animation[sizeof(Animation) == 316 ? 1 : -1];
+#endif
+#line 376
 struct FUN_004c0c90_shell : public Animation
 {
     void Animation_SetAttackSpeed(float);
@@ -384,7 +388,7 @@ struct FUN_004c94d0_shell
 bool __fastcall PlayerCharacter_IsHardcore(char* pThis);
 extern Setting originalRuntimeFloatSetting543;
 extern GameTimerRecord g_timeGlobal;
-extern float DAT_011f21e0;
+extern float xfCloseTimer;
 // pdb: class VATS, size 0x48 (here 0xc), 17 members
 struct VATS
 {
@@ -779,7 +783,11 @@ struct InventoryItemEntry
     TESBoundObject* pObj;
     ContainerItemExtra* m_pExtraData;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 782
 typedef char _sizecheck_ContainerObject[sizeof(InventoryItemEntry) == 12 ? 1 : -1];
+#endif
+#line 783
 struct ContNode;
 ContNode* __fastcall FUN_00717e50(void*);
 bool __fastcall FUN_008256d0(ContNode*);

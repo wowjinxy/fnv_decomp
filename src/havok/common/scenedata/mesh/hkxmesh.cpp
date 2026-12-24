@@ -108,7 +108,11 @@ struct FUN_00cce530
 FUN_00cce530::~FUN_00cce530()
 {}
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_010ec1dc;
+#else
 extern "C" int DAT_010ec1dc;
+#endif
 extern "C" int DAT_0102e388;
 struct FNV_00e4ad10_Ref
 {

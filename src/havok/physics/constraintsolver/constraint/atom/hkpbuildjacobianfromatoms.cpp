@@ -218,7 +218,11 @@ void Hkpbuildjacobianfromatoms_UpdateState_00d6ce70(FUN_00d6ce70_Vector* v, FUN_
 }
 
 namespace fnv_00d6f2b0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_010c9300 __asm__("_DAT_010c9300");
+#else
 extern "C" double DAT_010c9300;
+#endif
 struct EventRecord
 {
     union

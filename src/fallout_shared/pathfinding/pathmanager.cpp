@@ -424,7 +424,11 @@ struct PathingTaskMessage
     int m_eMessageType;
     PathingTaskData* m_pPathingTaskData;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 427
 typedef char _sizecheck_PathingMessage[sizeof(PathingTaskMessage) == 8 ? 1 : -1];
+#endif
+#line 428
 struct FUN_006eb7f0_shell : public PathManagerImpl
 {
     void DispatchPathingMessage(void*);

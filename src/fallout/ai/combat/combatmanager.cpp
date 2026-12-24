@@ -1286,7 +1286,11 @@ class NiQuaternion;
 class hkVector4;
 namespace fnv_00993440 {
 struct SaveLoadFile;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1289
 typedef char _sizecheck_BGSLoadGameBuffer[sizeof(BGSLoadGameBuffer) == 16 ? 1 : -1];
+#endif
+#line 1290
 struct FUN_00993440_shell : public CombatManager
 {
     void CombatManager_LoadGame(BGSLoadGameBuffer*);
@@ -1680,7 +1684,7 @@ bool ThreatManager::IsThreatWithinLimits(ThreatActor* apAttacker, ThreatActor* a
 
 extern "C" void* __cdecl memset(void* dest, int c, unsigned int count);
 
-extern int DAT_011f1590;
+extern int g_iCombatControllerCount;
 
 
 class SubClass_997600
@@ -1837,8 +1841,8 @@ class SubClass_997600
 CombatController::CombatController(Actor* apAttacker, int apCombatGroup, TESPackage* apCurrentPackage)
     : unkE8(static_cast<AnimIdle*>(0)), spCellDebugGeometry(static_cast<AnimIdle*>(0))
 {
-    float val = (DAT_011f1590 % 10) * (double)0.1f;
-    DAT_011f1590++;
+    float val = (g_iCombatControllerCount % 10) * (double)0.1f;
+    g_iCombatControllerCount++;
     this->unk80 = reinterpret_cast<ActorCombatGroup*>(apCombatGroup);
     this->unk84 = 0;
     this->unk88 = 0;

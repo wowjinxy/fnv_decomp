@@ -29,6 +29,10 @@ class FormComponentArray
     void ClearDataAllComponents();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 32
 FNV_STATIC_ASSERT(sizeof(FormComponentArray) == 152);
+#endif
+#line 33
 FNV_STATIC_ASSERT(offsetof(FormComponentArray, m_pComponents) == 0);
 #endif

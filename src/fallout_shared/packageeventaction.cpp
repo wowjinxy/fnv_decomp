@@ -33,6 +33,7 @@ public:
 #include "../../include/TESObjectREFR.h"
 
 #include "../../include/TESObjectANIO.h"
+#include "../../include/TESIdleForm.h"
 #include "../../include/TESTopic.h"
 #include "../../include/BGSCameraPath.h"
 #include "../../include/Script.h"
@@ -67,7 +68,7 @@ void PackageEventAction::InitItem(TESForm* apOwner)
 {
     unsigned int id = (unsigned int)pIdle;
     TESForm::RemapFormIDForFile(id, apOwner->GetFile(-1));
-    TESObjectANIO* idle = dynamic_cast<TESObjectANIO*>(GetFormByID(id));
+    TESIdleForm* idle = dynamic_cast<TESIdleForm*>(GetFormByID(id));
     if (idle)
         pIdle = reinterpret_cast<TESIdleForm*>(idle);
     else if (id)

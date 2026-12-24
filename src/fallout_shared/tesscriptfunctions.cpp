@@ -23,7 +23,11 @@ typedef unsigned __int64 FNVUInt64;
 typedef long long FNVInt64;
 typedef unsigned long long FNVUInt64;
 #endif
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 25
 FNV_STATIC_ASSERT(sizeof(void*) == 4);
+#endif
+#line 26
 FNV_STATIC_ASSERT(sizeof(long) == 4);
 using ::SettingT;
 class FormFlagRecord;
@@ -258,7 +262,11 @@ typedef bool(FNV_CDECL* FNVScriptConditionFunction)(TESObjectREFR*, void*, void*
 #include "../../include/NiTLargeArray.h"
 #include "../../include/NiTLargePrimitiveArray.h"
 typedef NiTObjectArray<TESObjectREFR*> FNVReferenceObjectArray;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 260
 FNV_STATIC_ASSERT(sizeof(FNVReferenceObjectArray) == 16);
+#endif
+#line 261
 FNV_STATIC_ASSERT(offsetof(FNVReferenceObjectArray, m_pBase) == 4);
 FNV_STATIC_ASSERT(offsetof(FNVReferenceObjectArray, m_usMaxSize) == 8);
 FNV_STATIC_ASSERT(offsetof(FNVReferenceObjectArray, m_usSize) == 10);
@@ -270,18 +278,34 @@ FNV_STATIC_ASSERT(offsetof(FNVReferenceObjectArray, m_usGrowBy) == 14);
 #include "../../include/Stack.h"
 class TESObjectCELL;
 class TESDataHandler;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 272
 FNV_STATIC_ASSERT(sizeof(BSSimpleList<void*>) == 8);
 FNV_STATIC_ASSERT(sizeof(BSStringT<char>) == 8);
+#endif
+#line 274
 FNV_STATIC_ASSERT(offsetof(BSStringT<char>, pString) == 0);
 FNV_STATIC_ASSERT(offsetof(BSStringT<char>, sLen) == 4);
 FNV_STATIC_ASSERT(offsetof(BSStringT<char>, sMaxLen) == 6);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 277
 FNV_STATIC_ASSERT(sizeof(NiPointer<NiObject>) == 4);
+#endif
+#line 278
 typedef NiTLargeArray<void*, NiTMallocInterface<void*> > FNVPointerArray;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 279
 FNV_STATIC_ASSERT(sizeof(FNVPointerArray) == 24);
+#endif
+#line 280
 FNV_STATIC_ASSERT(offsetof(FNVPointerArray, m_pBase) == 4);
 FNV_STATIC_ASSERT(offsetof(FNVPointerArray, m_uiSize) == 12);
 typedef BSSimpleArray<int, 1024> FNVSimpleArray;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 283
 FNV_STATIC_ASSERT(sizeof(FNVSimpleArray) == 16);
+#endif
+#line 284
 FNV_STATIC_ASSERT(offsetof(FNVSimpleArray, pBuffer) == 4);
 FNV_STATIC_ASSERT(offsetof(FNVSimpleArray, iSize) == 8);
 #ifdef _MSC_VER
@@ -303,11 +327,19 @@ FNV_FORCEINLINE long InterlockedIncrement(volatile long* value)
 #include "../../include/NiTPointerListBase.h"
 typedef NiTListItem<void*> FNVPointerListItem;
 typedef NiTListBase<NiTPointerAllocator<unsigned int>, void*> FNVPointerListBase;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 305
 FNV_STATIC_ASSERT(sizeof(FNVPointerListItem) == 12);
+#endif
+#line 306
 FNV_STATIC_ASSERT(offsetof(FNVPointerListItem, m_pkNext) == 0);
 FNV_STATIC_ASSERT(offsetof(FNVPointerListItem, m_pkPrev) == 4);
 FNV_STATIC_ASSERT(offsetof(FNVPointerListItem, m_element) == 8);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 309
 FNV_STATIC_ASSERT(sizeof(FNVPointerListBase) == 12);
+#endif
+#line 310
 FNV_STATIC_ASSERT(offsetof(FNVPointerListBase, m_pkHead) == 0);
 FNV_STATIC_ASSERT(offsetof(FNVPointerListBase, m_pkTail) == 4);
 FNV_STATIC_ASSERT(offsetof(FNVPointerListBase, m_kItemCount) == 8);
@@ -2178,7 +2210,11 @@ struct OffsetData {
     unsigned int iOffset;
     BGSReconstructFormsMap* m_pFormLookupMap;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2178
 typedef char _sizecheck_OffsetData[sizeof(OffsetData) == 8 ? 1 : -1];
+#endif
+#line 2179
 struct FUN_005ca4f0_shell : public OffsetData {
     bool ActorCause_IsValid();
 };
@@ -2219,7 +2255,11 @@ struct RegionObjectEntry {
     TESObjectREFR* m_pReference;
     char m_auiData[56];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2219
 typedef char _sizecheck_TESQuestTarget[sizeof(RegionObjectEntry) == 72 ? 1 : -1];
+#endif
+#line 2220
 struct FUN_005cbb70_shell : public RegionObjectEntry {
     TESObjectREFR* TESQuestTarget_QTrackingRef();
 };
@@ -2986,9 +3026,17 @@ struct ScriptParameter {
     bool m_bIsOptional;
     char _pad_9[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2986
 typedef char _sizecheck_SCRIPT_PARAMETER[sizeof(ScriptParameter) == 12 ? 1 : -1];
+#endif
+#line 2987
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2988
 typedef char _sizecheck_ScriptLocals[sizeof(ScriptLocals) == 20 ? 1 : -1];
+#endif
+#line 2989
 
 void __cdecl DebugLog(const char*, ...);
 bool __cdecl ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, ...);
@@ -5328,7 +5376,11 @@ bool __cdecl Cmd_GetVampire_Execute(const ScriptParameter*, const char*, TESObje
 }
 
 namespace fnv_005c6990 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* g_thePlayer __asm__("_g_thePlayer");
+#else
 extern "C" void* g_thePlayer;
+#endif
 bool __cdecl Script_SameRaceConditionFunction(void*, void*, void*, void*);
 // @fnv 0x005c6990
 // src: EXE 0x005c6990
@@ -8400,9 +8452,17 @@ struct ScriptParameter {
     bool m_bIsOptional;
     char _pad_9[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 8401
 typedef char _sizecheck_SCRIPT_PARAMETER[sizeof(ScriptParameter) == 12 ? 1 : -1];
+#endif
+#line 8402
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 8403
 typedef char _sizecheck_ScriptLocals[sizeof(ScriptLocals) == 20 ? 1 : -1];
+#endif
+#line 8404
 struct ContentMountRecord {
     bool IsMounted();
     void SetMounted(bool);
@@ -8417,7 +8477,11 @@ struct ContentMountRecord {
     bool m_bMounted;
     char _pad_139[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 8418
 typedef char _sizecheck_BSContentPackage[sizeof(ContentMountRecord) == 316 ? 1 : -1];
+#endif
+#line 8419
 
 namespace std {
     class StandardLibrarySingletonObject;
@@ -8929,7 +8993,11 @@ bool Script_ToggleAiDetection()
 namespace fnv_005bc0d0 {
 extern "C" void __cdecl _DebugLog(const char*, ...);
 struct TLSStandIn { unsigned char bCombatAILog; };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" __declspec(thread) TLSStandIn g_tlsStandIn __asm__("_g_tlsStandIn");
+#else
 extern "C" __declspec(thread) TLSStandIn g_tlsStandIn;
+#endif
 unsigned char __cdecl CombatController_ToggleCombatAI(void);
 // @fnv 0x005bc0d0
 // src: XBOX_PDB 0x005bc0d0
@@ -18359,7 +18427,11 @@ void Cmd_IsWin32_Execute(int a1, int a2, int a3, int a4, int a5, int a6, int a7)
 namespace fnv_005d11b0 {
 struct ValueStore { virtual int Read(unsigned int index); };
 struct GameManager { void PlayerCharacter_SetActorBaseValue(unsigned int index, int value); };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" GameManager* DAT_011dea3c __asm__("_DAT_011dea3c");
+#else
 extern "C" GameManager* DAT_011dea3c;
+#endif
 extern bool __cdecl Script_ParseParameters(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int*, int*);
 extern bool __cdecl ActorValue_IsAttribute(unsigned int);
 // @fnv 0x005d11b0
@@ -22646,7 +22718,11 @@ struct FNV_ScriptResult {
     int GetHavokWorldObjectCountInSceneGraph_0084e3a0();
     void* TESCasino_GetData();
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" FNV_ListOwner* DAT_011dea3c __asm__("_DAT_011dea3c");
+#else
 extern "C" FNV_ListOwner* DAT_011dea3c;
+#endif
 extern "C" double DAT_010290b0;
 extern "C" void __cdecl Script_ParseParameters(unsigned int, unsigned int, unsigned int,
                                       unsigned int, unsigned int, unsigned int,
@@ -22779,7 +22855,7 @@ bool __cdecl Cmd_IncrementScriptedChallenge_Execute(const ScriptParameter* param
     return true;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct RecFile {
     RecFile* GetRealFile();
@@ -23052,7 +23128,11 @@ struct HelpersB {
 };
 extern "C" char DAT_01039358;
 extern "C" char DAT_010231e0;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_011dea3c __asm__("_DAT_011dea3c");
+#else
 extern "C" char DAT_011dea3c;
+#endif
 // @fnv 0x005b4be0
 // src: EXE 0x005b4be0
 // pdb: Script::AddItemFunction | TESScriptFunctions.obj | debug, object-file run extension, low
@@ -23199,7 +23279,7 @@ extern bool ExtractArgs(const ScriptParameter*, const char*, unsigned int*, TESO
 int __cdecl FUN_00406d30(char*, unsigned int, const char*);
 extern "C" int __cdecl _sprintf_s(char*, unsigned int, const char*, ...);
 extern "C" void* __cdecl _fnv_zlib_memset(void*, int, unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern "C" unsigned int __cdecl _strlen(const char*);
 char* __cdecl FUN_004812f0(char*, const char*);
 char* __cdecl BSstrlwr(char*, unsigned int);
@@ -26238,8 +26318,8 @@ struct CellWorld { ModeCell* FUN_00457070(); };
 struct CellRangeSetting { int* Setting_Int(); };
 extern CellRangeSetting DAT_011c63cc;
 extern unsigned int DAT_011d6e24;
-extern bool DAT_011d6e28;
-extern bool DAT_011d6e29;
+extern bool xbShowCover;
+extern bool xbShowPortals;
 extern bool DAT_011d6ec4;
 
 // @fnv 0x005bcfe0
@@ -26257,7 +26337,7 @@ bool __cdecl Cmd_ToggleNavMesh_Execute(const ScriptParameter* parameters, const 
     if (uiMode == 4)
         uiMode = !bActive;
     if (uiMode == 5) {
-        DAT_011d6e28 = !DAT_011d6e28;
+        xbShowCover = !xbShowCover;
         if (bActive) {
             uiMode = DAT_011d6e24;
             NavMeshRender_GetSingleton()->NavMeshRender_SetDraw(false);
@@ -26267,7 +26347,7 @@ bool __cdecl Cmd_ToggleNavMesh_Execute(const ScriptParameter* parameters, const 
         }
     }
     if (uiMode == 6) {
-        DAT_011d6e29 = !DAT_011d6e29;
+        xbShowPortals = !xbShowPortals;
         if (bActive) {
             uiMode = DAT_011d6e24;
             NavMeshRender_GetSingleton()->NavMeshRender_SetDraw(false);
@@ -27226,7 +27306,11 @@ unsigned char __cdecl Cmd_GetBaseActorValue_Execute(int arg_8h, int arg_ch, int 
 namespace fnv_005be900 {
 #include <intrin.h>
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned long _tls_index __asm__("__tls_index");
+#else
 extern "C" unsigned long _tls_index;
+#endif
 struct GameSettingValue {
     unsigned int Setting_DataType();
     int* Setting_Int();
@@ -33884,7 +33968,11 @@ namespace fnv_005cd0e0 {
 extern "C" char DAT_0126fd98;
 extern "C" char DAT_0103a598;
 extern "C" char DAT_0103a538;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_011c3f2c __asm__("_DAT_011c3f2c");
+#else
 extern "C" char DAT_011c3f2c;
+#endif
 extern "C" char DAT_011c3ea4;
 extern "C" unsigned long __readfsdword(unsigned long);
 __pragma(intrinsic(__readfsdword))
@@ -35186,9 +35274,9 @@ extern float DAT_01200014;
 extern float DAT_01200018;
 extern float DAT_0120001c;
 extern float DAT_01200004;
-extern float DAT_01200008;
-extern float DAT_0120000c;
-extern float DAT_01200010;
+extern float g_ISParam2;
+extern float g_ISParam3;
+extern float g_ISParam4;
 extern unsigned char DAT_011c7a65;
 
 bool __cdecl Script_ParseParameters(const ScriptParameter*, const char*, unsigned int*, TESObjectREFR*, TESObjectREFR*, Script*, ScriptLocals*, char*, float*);
@@ -35327,17 +35415,17 @@ bool __cdecl Script_ModifyWaterShader(const ScriptParameter* apParameters, const
         }
     } else if (!BSstricmp(buf, "rainvelocity")) {
         if (value >= 0.0f && value <= 1.0f) {
-            DAT_01200008 = value;
+            g_ISParam2 = value;
             DAT_011c7a65 = 1;
         }
     } else if (!BSstricmp(buf, "rainfalloff")) {
         if (value >= 0.0f && value <= 1.0f) {
-            DAT_0120000c = value;
+            g_ISParam3 = value;
             DAT_011c7a65 = 1;
         }
     } else if (!BSstricmp(buf, "rainsize")) {
         if (value >= 0.0f && value <= 1.0f) {
-            DAT_01200010 = value;
+            g_ISParam4 = value;
             DAT_011c7a65 = 1;
         }
     } else if (!BSstricmp(buf, "reflect")) {
@@ -39167,8 +39255,8 @@ struct xNode {
 
 bool xExtractArgs(const void* pParams, const char* pData, unsigned int* pOffset, xRef* pThis, xRef* pContainer, void* pScript, void* pLocals, ...);
 extern "C" int __cdecl xStricmp(const char* a, const char* b);
-extern "C" int __cdecl sprintf_s(char* buf, unsigned int size, const char* fmt, ...);
-extern "C" void* __cdecl memset(void* p, int v, unsigned int n);
+extern "C" int __cdecl sprintf_s(char* buf, size_t size, const char* fmt, ...);
+extern "C" void* __cdecl memset(void* p, int v, size_t n);
 extern "C" void* __cdecl FUN_00ec61c0(void* p, int v, unsigned int n);
 void xDebugLog(const char* fmt, ...);
 void xConsolePrint(BSStringT<char> kText);
@@ -44717,7 +44805,11 @@ struct DbgCheck {
     bool FUN_00469860(int id);
 };
 namespace FUN_005c09c0_ns {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" DbgCheck* DAT_011c3f2c __asm__("_DAT_011c3f2c");
+#else
 extern "C" DbgCheck* DAT_011c3f2c;
+#endif
 }
 extern DbgLog DAT_011c3ea4;
 
@@ -45388,7 +45480,11 @@ public:
     const char* TESObjectREFR_GetFullName();
 };
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" TESObjectREFR* g_thePlayer __asm__("_g_thePlayer");
+#else
 extern "C" TESObjectREFR* g_thePlayer;
+#endif
 extern float DAT_0107a214;
 extern __declspec(thread) bool bEchoConsole;
 
@@ -46470,8 +46566,16 @@ bool Cmd_EnableLoadingMenu_Execute(const ScriptParameter* parameters, const char
 class PackageTargetFormAccess { public: unsigned int GetHavokWorldObjectCountInSceneGraph_0084e3a0(); };
 
 extern "C" void __cdecl FUN_005acc70(const unsigned int&, double&);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_011846d4;
+#else
 extern "C" int DAT_011846d4;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_011841cc;
+#else
 extern "C" int DAT_011841cc;
+#endif
 extern "C" void* __cdecl _FNV_DynamicCast(void*, int, const void*, const void*, int);
 void __cdecl _DebugLog(const char*, ...);
 extern "C" __declspec(thread) bool _DebugLogEnabled;

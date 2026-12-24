@@ -669,7 +669,8 @@ float Menu_GetMaxDepth()
     return fmaxdepth + 2.0;
 }
 
-typedef char _sizecheck_NiFixedString[sizeof(NiFixedString) == 4 ? 1 : -1];
+static const bool NiFixedStringLayoutMatches = sizeof(NiFixedString) == sizeof(void*);
+typedef char _sizecheck_NiFixedString[NiFixedStringLayoutMatches ? 1 : -1];
 
 
 // 011f32d0 is restored after a nested RenderTemplate call.

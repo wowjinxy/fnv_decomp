@@ -16,5 +16,9 @@ class hkxMesh : public hkReferencedObject
     hkArray<hkxMeshUserChannelInfo*> m_userChannelInfos;  // +0x14 // src: XBOX_RETAIL_PDB +0x14 (old: m_kUserChannelInfos)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 19
 typedef char fnv_hk_size_hkxMesh[(sizeof(hkxMesh) == 0x20) ? 1 : -1];
+#endif
+#line 20
 #endif

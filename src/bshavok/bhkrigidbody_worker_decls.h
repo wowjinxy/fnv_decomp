@@ -83,7 +83,11 @@ class bhkRigidBodyPrefix
     }
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 86
 FNV_STATIC_ASSERT(sizeof(bhkRigidBodyPrefix) == 0x20);
+#endif
+#line 87
 FNV_STATIC_ASSERT(offsetof(bhkRigidBodyPrefix, m_pHavokObject) == 8);
 struct __declspec(align(16)) bhkrigidbody_vector
 {

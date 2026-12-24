@@ -24,7 +24,19 @@ def verify_lists(paths):
                  read('src/fallout_shared/tesglobal.cpp'), read('src/fallout_shared/tesfaction.cpp'),
                  read('src/fallout_shared/bgsvoicetype.cpp'), read('src/fallout_shared/testopic.cpp'))
     defined = {s.name for o in providers for s in o.symbols if s and s.storage == 2 and s.section > 0}
-    required = {n for n in refs if 'BSSimpleList@' in n or n.startswith(('?DAT_011c', '?g_pLockpickItem@'))}
+    # The default object factory owns these two typed BSS pointers. TESRace
+    # must reference those very symbols, not its own storage or 32-bit aliases.
+    voice_names = ('?g_pDefaultMaleVoiceType@@', '?g_pDefaultFemaleVoiceType@@')
+    race = read('src/fallout_shared/tesrace.cpp')
+    race_refs = {s.name for section in range(1, len(race.sections)) for _, s in race.references(section)
+                 if s.storage == 2 and s.section == 0}
+    for prefix in voice_names:
+        matches = [n for n, s in names.items() if n.startswith(prefix) and 'BGSVoiceType@@' in n and s.section > 0]
+        separate = any(s and s.storage == 2 and s.section > 0 and s.name.startswith(prefix)
+                       for s in race.symbols)
+        if len(matches) != 1 or separate or matches[0] not in refs or matches[0] not in race_refs:
+            raise ValueError(f'Default voice slot not shared by TESDataHandler and TESRace: {prefix}')
+    required = {n for n in refs if 'BSSimpleList@' in n or n.startswith(('?DAT_011c', '?g_pLockpickItem@') + voice_names)}
     required = {n for n in required if not n.startswith('?DAT_011ca700@')}  # CameraPathManager
     records = ('?RegisterEditorID@TESForm@', '?InitDefaults@TESImageSpace@', '?SetValue@TESGlobal@',
                '?InitializeFaction@TESFaction@', '??0BGSVoiceType@', '?TESTopic_AddDefaultTopics@')

@@ -47,7 +47,11 @@ class NiControllerSequence__IDTag
     // void* __cdecl NiControllerSequence::IDTag::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 50
 FNV_STATIC_ASSERT(sizeof(NiControllerSequence__IDTag) == 20);
+#endif
+#line 51
 FNV_STATIC_ASSERT(offsetof(NiControllerSequence__IDTag, m_kAVObjectName) == 0);
 FNV_STATIC_ASSERT(offsetof(NiControllerSequence__IDTag, m_kPropertyType) == 4);
 FNV_STATIC_ASSERT(offsetof(NiControllerSequence__IDTag, m_kCtlrType) == 8);

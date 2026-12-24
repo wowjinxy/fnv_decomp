@@ -6109,7 +6109,7 @@ struct TickPlayer : VSlot<AV17, 0>
 extern TickGlobals* DAT_011dea0c;
 extern TickPlayer* DAT_011dea3c;
 extern TickVATS DAT_011f2250;
-extern float DAT_011e07e8;
+extern float xfAlarmTimer;
 extern bool DAT_011f21d0, DAT_011f21d1;
 extern BSSoundHandle DAT_011f6df0;
 extern MSetting DAT_011ca7c0, DAT_011d0fa8, DAT_011cdde0, DAT_011d0658, DAT_011d0b08;
@@ -6223,7 +6223,7 @@ extern "C" unsigned int FUN_00944460(int, int);
 void TickPlayer::PlayerCharacter_Update(float afDelta)
 {
     TickInput* input = DAT_011dea0c->Main_GetControls();
-    DAT_011e07e8 -= afDelta;
+    xfAlarmTimer -= afDelta;
     if (DAT_011f21d0)
     {
         if (DAT_011f21d1)

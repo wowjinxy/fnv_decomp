@@ -390,7 +390,7 @@ class SaveHeaderOps
 class TESIdleForm;
 extern char* DAT_011a2224;
 extern const char ENGLISH[];
-extern "C" unsigned __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned);
 int BSstrcmp(const char*, const char*);
 #endif
@@ -2095,8 +2095,16 @@ FUN_0071f240::FUN_0071f240()
 // thiscall, 2 stack args (ret 8): optional tile lookup, then a switch over the
 // tile id (0x14..0x16) driving two mutually exclusive state objects, then the
 // shared refresh path that re-inits the visible tile texts.
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned char DAT_011a002c;
+#else
 extern "C" unsigned char DAT_011a002c;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_011d93fc;
+#else
 extern "C" void* DAT_011d93fc;
+#endif
 
 
 
@@ -2819,7 +2827,7 @@ struct FloatSetting539
 extern BoolSetting539 DAT_011d8928;
 extern FloatSetting539 DAT_011d2178;
 extern const char DAT_010721f4[];
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 unsigned int __cdecl Cmd_GetSessionTime_Execute();
 struct ActorAccess539
 {

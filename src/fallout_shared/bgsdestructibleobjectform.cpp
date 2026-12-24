@@ -351,7 +351,11 @@ struct DestructionStageData
     unsigned int m_uiDebrisCount;
     TESModelTextureSwap* m_pReplacementModel;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 354
 typedef char _sizecheck_DestructibleObjectStage[sizeof(DestructionStageData) == 24 ? 1 : -1];
+#endif
+#line 355
 
 struct DestructibleObjectData_local
 {

@@ -1426,7 +1426,11 @@ void MenuTopic::SaveTopic()
 }
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1429
 typedef char _sizecheck_ResponseListWrapper[sizeof(TESResponseList) == 4 ? 1 : -1];
+#endif
+#line 1430
 struct FUN_0083df80_shell : public MenuTopic
 {
     void MenuTopic_FillResponseList_0083df80(TESObjectREFR*);

@@ -1624,7 +1624,11 @@ bool NiStream::SaveObjectSizeTable(unsigned int uiStartOffset)
 
 namespace fnv_00a63ee0 {
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1627
 typedef char _sizecheck_NiFixedString[sizeof(NiFixedString) == 4 ? 1 : -1];
+#endif
+#line 1628
 // NiStream.h does not declare the fixed-string table writer at 0x00a63ee0.
 struct FUN_00a63ee0_shell : public NiStream
 {
@@ -2304,7 +2308,7 @@ void NiStream::LoadObjectGroups()
     }
 }
 
-extern "C" unsigned int __cdecl strlen(const char* pcStr);
+extern "C" size_t __cdecl strlen(const char* pcStr);
 
 extern unsigned int g_uiNifMaxVersion_011a9b0c;
 extern unsigned int g_uiNifMaxUserVersion_011a9b10;
@@ -3068,7 +3072,7 @@ void NiStream::LoadTopLevelObjects()
 namespace fnv_00a65800 {
 extern "C" int __cdecl strcmp(const char* pA, const char* pB);
 extern "C" int __cdecl strcpy_s(char* pDest, unsigned int uiSize, const char* pSrc);
-extern "C" int __cdecl strcat_s(char* pDest, unsigned int uiSize, const char* pSrc);
+extern "C" int __cdecl strcat_s(char* pDest, size_t uiSize, const char* pSrc);
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* plAddend);
 extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long volatile* plAddend);
 

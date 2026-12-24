@@ -44,5 +44,9 @@ class NiPointLight : public NiLight
     unsigned char storage[0xfc - sizeof(NiLight)];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 47
 typedef char NiPointLight_size_check[(sizeof(NiPointLight) == 252) ? 1 : -1];
+#endif
+#line 48
 typedef char NiPointLight_storage_offset_check[(offsetof(NiPointLight, storage) == 0xf0) ? 1 : -1];

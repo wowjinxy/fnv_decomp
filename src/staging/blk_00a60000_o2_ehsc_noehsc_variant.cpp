@@ -928,7 +928,7 @@ struct FUN_0040fbf0_Class
     void BSSpinLock_Lock(int);
 };
 extern FUN_00a615c0_Class* DAT_011f4468;
-extern FUN_0040fbf0_Class DAT_011f4480;
+extern FUN_0040fbf0_Class g_spinLock;
 extern int DAT_011f4484;
 void __cdecl BSTexturePalette_RemoveAll();
 class BA643B0BinaryStream

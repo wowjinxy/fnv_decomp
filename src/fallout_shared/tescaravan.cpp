@@ -29,14 +29,26 @@ struct CaravanCardAccess : TESCaravanCard
 // Retained locally: the shared TESCaravanDeck lacks the accessors and comparison
 // used at 0x0059bb30, 0x004610d0 and 0x0059be50; this is the real deck layout.
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 32
 FNV_STATIC_ASSERT(sizeof(TESValueForm) == 8);
+#endif
+#line 33
 FNV_STATIC_ASSERT(offsetof(TESValueForm, iValue) == 4);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 35
 FNV_STATIC_ASSERT(sizeof(TESScriptableForm) == 0xC);
+#endif
+#line 36
 FNV_STATIC_ASSERT(offsetof(TESScriptableForm, m_pFormScript) == 0x4);
 FNV_STATIC_ASSERT(offsetof(TESScriptableForm, m_bHasScript) == 0x8);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 39
 FNV_STATIC_ASSERT(sizeof(BGSPickupPutdownSounds) == 12);
+#endif
+#line 40
 FNV_STATIC_ASSERT(offsetof(BGSPickupPutdownSounds, m_pPickupSound) == 4);
 FNV_STATIC_ASSERT(offsetof(BGSPickupPutdownSounds, m_pPutdownSound) == 8);
 
@@ -47,7 +59,11 @@ FNV_STATIC_ASSERT(offsetof(UnsignedValuePair, m_uiSecondValue) == 4);
 FNV_STATIC_ASSERT(sizeof(CaravanDeckData) == 4);
 FNV_STATIC_ASSERT(offsetof(CaravanDeckData, m_iValue) == 0);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 50
 FNV_STATIC_ASSERT(sizeof(TESCaravanDeck) == 44);
+#endif
+#line 51
 FNV_STATIC_ASSERT(offsetof(TESCaravanDeck, m_pCardListHeadCur) == 36);
 FNV_STATIC_ASSERT(offsetof(TESCaravanDeck, data) == 40);
 
@@ -68,7 +84,7 @@ class RegionDataEntry
     void Endian();
 };
 
-extern "C" void* memset(void* dst, int val, unsigned int size);
+extern "C" void* memset(void* dst, int val, size_t size);
 
 // @fnv 0x0059a370
 // pdb: TESCaravanCard::TESCaravanCard | TESCaravan.obj | retail, upstream name already matches, high
@@ -716,7 +732,11 @@ FUN_0059b940::~FUN_0059b940()
     unk0C();
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" const char DAT_01183028[];
+#else
 extern const char DAT_01183028[];
+#endif
 extern const char DAT_0118643c[];
 
 struct Itc

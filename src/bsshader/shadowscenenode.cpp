@@ -3336,7 +3336,11 @@ struct LocalLock
             owner = 0;
     }
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" LocalLock DAT_011f9ea0 __asm__("_DAT_011f9ea0"); extern "C++" LocalLock DAT_011f9ec0 __asm__("_DAT_011f9ec0");
+#else
 extern "C" LocalLock DAT_011f9ea0, DAT_011f9ec0;
+#endif
 struct LocalArray
 {
     virtual void v0();
@@ -4463,7 +4467,11 @@ struct GlobalObject_0096a2d0
             m_pOwnerObject = 0;
     }
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" GlobalObject_0096a2d0 DAT_011f9ea0 __asm__("_DAT_011f9ea0");
+#else
 extern "C" GlobalObject_0096a2d0 DAT_011f9ea0;
+#endif
 extern "C" void* __cdecl Object_DispatchCommandFour(unsigned int);
 
 struct ActiveLightList : public NiTPointerListBase<NiTPointerAllocator<unsigned int>, NiPointer<NiRefObject> >
@@ -4768,7 +4776,11 @@ struct S00b5d9f0_Lock
     void __thiscall BSSpinLock_Lock(int spin);
 };
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" S00b5d9f0_Lock DAT_011f9ec0;
+#else
 extern S00b5d9f0_Lock DAT_011f9ec0;
+#endif
 extern int DAT_011f9ec4;
 
 class S00b5d9f0_Obj

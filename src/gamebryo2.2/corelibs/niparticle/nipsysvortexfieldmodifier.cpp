@@ -67,7 +67,11 @@ struct CloningProcess
     char m_bExactType;
     char _pad_d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 70
 typedef char _sizecheck_NiCloningProcess[sizeof(CloningProcess) == 16 ? 1 : -1];
+#endif
+#line 71
 
 // 0x00c2c110 is the drag modifier clone hook (ctor 0x00c2c030, drag object at 0x18), not an air field.
 struct ParticleDragCloneOwner : NiPSysModifier

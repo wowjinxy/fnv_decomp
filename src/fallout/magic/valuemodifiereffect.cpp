@@ -507,6 +507,8 @@ void Cls::ApplyEffect()
     }
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 510
 typedef char _sizecheck_LimbConditionEffect[sizeof(LimbConditionEffect) == 80 ? 1 : -1];
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
@@ -515,6 +517,8 @@ typedef char _sizecheck_TESIcon[sizeof(TESIcon) == 12 ? 1 : -1];
 typedef char _sizecheck_BGSMessageIcon[sizeof(BGSMessageIcon) == 16 ? 1 : -1];
 typedef char _sizecheck_TESScriptableForm[sizeof(TESScriptableForm) == 12 ? 1 : -1];
 typedef char _sizecheck_TESWeightForm[sizeof(TESWeightForm) == 8 ? 1 : -1];
+#endif
+#line 518
 struct FUN_0082c000_shell : public ValueModifierEffect
 {
     void ValueModifierEffect_Start();

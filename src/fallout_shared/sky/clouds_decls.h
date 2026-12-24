@@ -47,6 +47,10 @@ class Model
     ~Model();
     NiNode* GetObject3D();
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 50
 typedef char clouds_stream_size[(sizeof(BSStream) == 0x5cc) ? 1 : -1];
 typedef char clouds_model_size[(sizeof(Model) == 0x10) ? 1 : -1];
+#endif
+#line 52
 #endif

@@ -142,7 +142,7 @@ void TESIdleForm::FixNextIdles(NiFormArray* apArray)
     orderState.next = 0;
     for (unsigned int i = 0; i < orderState.size; ++i)
     {
-        TESIdleForm* idle = reinterpret_cast<TESIdleForm*>(dynamic_cast<TESObjectANIO*>(apArray->FUN_00877a30(i)));
+        TESIdleForm* idle = reinterpret_cast<TESIdleForm*>(dynamic_cast<TESIdleForm*>(apArray->FUN_00877a30(i)));
         if (idle)
         {
             if (idle == this)

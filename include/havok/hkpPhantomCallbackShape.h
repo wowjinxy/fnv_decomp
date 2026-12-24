@@ -11,5 +11,9 @@ class hkpPhantomCallbackShape : public hkpShape
   public:
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 14
 typedef char fnv_hk_size_hkpPhantomCallbackShape[(sizeof(hkpPhantomCallbackShape) == 0x10) ? 1 : -1];
+#endif
+#line 15
 #endif

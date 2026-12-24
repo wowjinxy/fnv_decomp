@@ -200,8 +200,12 @@ TESCreature::TESCreature()
 
 struct BGSImpactDataSet;
 struct QueuedFile;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 203
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_BGSPreloadable[sizeof(BGSPreloadable) == 4 ? 1 : -1];
+#endif
+#line 205
 
 // @fnv 0x005f8bb0
 void TESCreature::SetImpactDataSet(BGSImpactDataSet* apSet)
@@ -1140,7 +1144,7 @@ void TESCreature::SaveForm()
     FinishFormRecord();
 }
 
-extern "C" void* _alloca(unsigned int);
+extern "C" void* _alloca(size_t);
 void* operator new(unsigned int);
 void operator delete(void*);
 void* ourMemset(void*, int, unsigned int);
@@ -1869,7 +1873,7 @@ void Actor::ApplyEffectToBodyParts(Effect* effect, int type, int part, void* sou
 extern "C" char DAT_01183a00;
 extern "C" char DAT_01183028;
 extern "C" void* __cdecl FUN_00ec43fb(void*, int, void*, void*, int);
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct S47bdd0
 {
     void FUN_0047bdd0(void*);

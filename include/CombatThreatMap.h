@@ -50,7 +50,11 @@ public:
     void SaveGame(BGSSaveFormBuffer* apSaveGameBuffer);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 53
 typedef char CombatThreatMap_size_check[(sizeof(CombatThreatMap) == 60) ? 1 : -1];
+#endif
+#line 54
 typedef char CombatThreatMap_lock_offset_check[(offsetof(CombatThreatMap, Lock) == 0x10) ? 1 : -1];
 typedef char CombatThreatMap_stamp_offset_check[(offsetof(CombatThreatMap, stamp) == 0x20) ? 1 : -1];
 typedef char CombatThreatMap_pair1_offset_check[(offsetof(CombatThreatMap, pair1) == 0x24) ? 1 : -1];

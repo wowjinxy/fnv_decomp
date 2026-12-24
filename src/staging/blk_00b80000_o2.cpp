@@ -1399,8 +1399,16 @@ FUN_00b927e0::FUN_00b927e0()
 }  // namespace fnv_00b927e0
 
 extern "C" void __cdecl _delete(void* p, unsigned int size);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" int DAT_010b5ea8;
+#else
 extern int DAT_010b5ea8;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" int DAT_010b5e84;
+#else
 extern int DAT_010b5e84;
+#endif
 void FUN_00c03a20();
 
 struct FUN_00b928f0_shell
@@ -6281,7 +6289,11 @@ extern "C" const char str_010b0124[];
 extern "C" const char str_010a93cc[];
 extern "C" const char str_010a93ec[];
 extern "C" const char str_010b4dbc[];
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01011584 __asm__("_DAT_01011584");
+#else
 extern "C" int DAT_01011584;
+#endif
 
 struct FUN_00b916f0_First
 {
@@ -6831,7 +6843,11 @@ void B91AB0ImageSpaceEffect::ImageSpaceShaderMenuUnpack_ReloadShaders()
 
 namespace fnv_00b91bf0 {
 extern "C" void* __cdecl FUN_00ec61c0(void* destination, int value, unsigned int size);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01011584 __asm__("_DAT_01011584");
+#else
 extern "C" int DAT_01011584;
+#endif
 
 struct FUN_00b91bf0_First
 {
@@ -7420,10 +7436,18 @@ FUN_00b922d0::FUN_00b922d0()
 namespace fnv_00b92390 {
 extern "C" char DAT_010b5ad4;
 extern "C" char DAT_010b33c4;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_01011584 __asm__("_DAT_01011584");
+#else
 extern "C" char DAT_01011584;
+#endif
 extern "C" char DAT_010b0820;
 extern "C" char DAT_010b5acc;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_010a93ec __asm__("_DAT_010a93ec");
+#else
 extern "C" char DAT_010a93ec;
+#endif
 extern "C" int __cdecl FUN_00b4f380(int value);
 extern "C" void* __cdecl FUN_00ec61c0(void* destination, int value, unsigned int size);
 

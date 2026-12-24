@@ -564,7 +564,11 @@ unsigned int DialogueRandom()
     return MersenneTwister::GetRandomGenerator()->GetRandomUInt();
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 567
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 568
 
 // Returns the value of the TESGlobalValueReader at offset 0x10 if present, otherwise the byte at offset 0x0c.
 // @fnv 0x00487790
@@ -577,7 +581,11 @@ unsigned char TESLeveledList::GetChanceNone()
     return cChanceNone;
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 580
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 581
 
 // @fnv 0x00487840
 bool TESLeveledList::UsesAllEntries()
@@ -588,7 +596,11 @@ bool TESLeveledList::UsesAllEntries()
         return false;
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 591
 typedef char _sizecheck_LEVELED_OBJECT[sizeof(LeveledObject) == 12 ? 1 : -1];
+#endif
+#line 592
 struct FUN_00487ba0_shell : public LeveledObject
 {
     void InitLeveledObject();
@@ -635,7 +647,11 @@ void TESLeveledList::CalculateCurrentFormListForRef(TESObjectREFR* apRef, TESCon
 
 namespace fnv_0050ad90 {
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 638
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 639
 struct LeveledListLevelDifference
 {
     static int __thiscall Creature(TESLeveledList* list);
@@ -656,7 +672,11 @@ int __thiscall LeveledListLevelDifference::Creature(TESLeveledList* list)
 
 namespace fnv_0050b370 {
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 659
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 660
 struct LeveledListLevelDifference
 {
     static int __thiscall Character(TESLeveledList* list);

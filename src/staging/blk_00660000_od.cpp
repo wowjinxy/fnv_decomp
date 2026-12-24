@@ -223,7 +223,11 @@ ActorPackageData* ActorPackageData::FUN_0067d920()
     return this;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01068aa4;
+#else
 extern "C" int DAT_01068aa4;
+#endif
 
 struct FUN_0067d970_Class
 {

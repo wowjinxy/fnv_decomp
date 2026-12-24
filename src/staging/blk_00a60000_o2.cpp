@@ -1923,7 +1923,11 @@ void ConvertPixelsToBytes(unsigned int count, unsigned int rows, unsigned int au
 }
 
 namespace fnv_00a77460 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned char DAT_00ff0000 __asm__("_DAT_00ff0000");
+#else
 extern "C" unsigned char DAT_00ff0000;
+#endif
 // Converts a width-by-height RGB source image to RGBA in dst, writing 0xFF alpha and swapping channels when mask[0] matches DAT_00ff0000.
 // @fnv 0x00a77460
 void __cdecl ConvertRgbToRgba(unsigned int width, unsigned int height, int, unsigned char* dst, int, int,
@@ -3126,7 +3130,7 @@ class NiPointer_A61F
 extern "C" bool __cdecl fnv_NiStreamGetTexture(const char* pcName, A61F::NiPointer_A61F* apTextureOutput) throw();
 bool __cdecl BSTexturePalette_RemoveTexture(const void* pvTexture) throw();
 
-// If DAT_011f4468 is set, locks DAT_011f4480, looks up pcName via fnv_NiStreamGetTexture, and returns FUN_00a61f30 of the result if found, else false.
+// If DAT_011f4468 is set, locks g_spinLock, looks up pcName via fnv_NiStreamGetTexture, and returns FUN_00a61f30 of the result if found, else false.
 // @fnv 0x00a61fb0
 // src: COMMUNITY 0x00a61fb0
 // pdb: BSTexturePalette::RemoveTexture | BSTexturePalette.obj | retail, call graph, high

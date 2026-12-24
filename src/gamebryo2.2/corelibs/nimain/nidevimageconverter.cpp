@@ -286,7 +286,7 @@ bool NiDevImageConverter::ConvertMipLevel(NiPixelData& kDest, const NiPixelData&
         else
             return false;
     }
-    else if (sf == DAT_011aa450)
+    else if (sf == kBUMPLUMA32)
     {
         if (!(dstFormat == 8 || dstFormat == 9))
             return false;
@@ -297,9 +297,9 @@ bool NiDevImageConverter::ConvertMipLevel(NiPixelData& kDest, const NiPixelData&
         else
             return false;
     }
-    else if (sf == DAT_011aa330 && df == DAT_011aa3c0)
+    else if (sf == kBGRA5551 && df == DAT_011aa3c0)
         convert = NiDevImageConverter_ConvertRGBA16ToBGRA16;
-    else if (sf == DAT_011aa3c0 && df == DAT_011aa330)
+    else if (sf == DAT_011aa3c0 && df == kBGRA5551)
         convert = NiPalette_NiDevImageConverter_ConvertRGBA16ToBGRA16_Thunk;
     else
     {
@@ -393,7 +393,7 @@ bool NiDevImageConverter::CanConvertPixelFormat(const NiPixelFormat& kSrcFmt, co
         else
             return false;
     }
-    else if (kSrcFmt == DAT_011aa408 || kSrcFmt == DAT_011aa450)
+    else if (kSrcFmt == DAT_011aa408 || kSrcFmt == kBUMPLUMA32)
     {
         if (dstFormat == 8 || dstFormat == 9)
         {
@@ -403,7 +403,7 @@ bool NiDevImageConverter::CanConvertPixelFormat(const NiPixelFormat& kSrcFmt, co
         else
             return false;
     }
-    else if (kSrcFmt == DAT_011aa330 || kSrcFmt == DAT_011aa3c0)
+    else if (kSrcFmt == kBGRA5551 || kSrcFmt == DAT_011aa3c0)
     {
         if (dstBpp != 16)
             return false;
@@ -1046,7 +1046,7 @@ const NiPixelFormat* NiDevImageConverter::FindClosestPixelFormatDX9(const NiText
         return &DAT_011aa498;
     }
     if (kFmtPrefs.m_ePreferredPixelLayout == 4)
-        return &DAT_011aa450;
+        return &kBUMPLUMA32;
     if (kFmtPrefs.m_ePreferredPixelLayout == 6)
     {
         if (kDesiredFmt.IsField4InRange() || const_cast<NiPixelFormat&>(kDesiredFmt).GetPalettized())
@@ -1161,7 +1161,7 @@ const NiPixelFormat* NiDevImageConverter::SelectFormat(const NiTexture::TextureF
     if (eLayout == 3)
         return PickCompressed_a78910(kDestFmt, bAlpha);
     if (eLayout == 4)
-        return &DAT_011aa450;
+        return &kBUMPLUMA32;
     if (eLayout == 6)
     {
         if (const_cast<NiPixelFormat&>(kDestFmt).GetPalettized() || kDestFmt.IsField4InRange())
@@ -1611,7 +1611,7 @@ NiPixelData* __stdcall NiDevImageConverter_GenerateBumpMap(const NiPixelData& kS
     const unsigned char *in, *below, *right;
     if (kSrc.m_kPixelFormat == SOURCE_FORMAT_RGB)
     {
-        dst = ::new (NiPixelData::operator new(sizeof(NiPixelData))) NiPixelData(width, height, DAT_011aa450, levels, 1);
+        dst = ::new (NiPixelData::operator new(sizeof(NiPixelData))) NiPixelData(width, height, kBUMPLUMA32, levels, 1);
         for (level = 0; level < levels; ++level)
         {
             out = dst->m_pucPixels + dst->m_puiOffsetInBytes[level];
@@ -1630,9 +1630,9 @@ NiPixelData* __stdcall NiDevImageConverter_GenerateBumpMap(const NiPixelData& kS
         dstStride = 4;
         srcStride = 4;
     }
-    else if (kSrc.m_kPixelFormat == DAT_011aa2e8 && kDestFmt == DAT_011aa450)
+    else if (kSrc.m_kPixelFormat == DAT_011aa2e8 && kDestFmt == kBUMPLUMA32)
     {
-        dst = ::new (NiPixelData::operator new(sizeof(NiPixelData))) NiPixelData(width, height, DAT_011aa450, levels, 1);
+        dst = ::new (NiPixelData::operator new(sizeof(NiPixelData))) NiPixelData(width, height, kBUMPLUMA32, levels, 1);
         for (level = 0; level < levels; ++level)
         {
             out = dst->m_pucPixels + dst->m_puiOffsetInBytes[level];

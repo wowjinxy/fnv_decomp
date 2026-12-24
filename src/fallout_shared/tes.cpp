@@ -226,7 +226,11 @@ struct blob4
     char b[4];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 229
 typedef char _sizecheck_BGSSaveLoadGame[sizeof(BGSSaveLoadGame) == 588 ? 1 : -1];
+#endif
+#line 230
 struct SaveLoadStateQuery : BGSSaveLoadGame
 {
     bool TESObjectCELL_GetAttaching();
@@ -624,7 +628,11 @@ struct ModelLoader
     bool bHasDelayedFree; // src: XBOX_RETAIL_PDB +0x2c (old: m_bLoadTexturesDegraded)
     char _pad_2d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 627
 typedef char _sizecheck_ModelLoader[sizeof(ModelLoader) == 48 ? 1 : -1];
+#endif
+#line 628
 struct FUN_0045a5e0_shell : public ModelLoader
 {
     void ModelLoader_ReleaseFile(char*);
@@ -8787,15 +8795,27 @@ namespace fnv_0045a370 {
 
 
 extern "C" SettingT_GameSettingCollection_ DAT_011d14c4;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" SettingT_GameSettingCollection_ DAT_011cebb0 __asm__("_DAT_011cebb0");
+#else
 extern "C" SettingT_GameSettingCollection_ DAT_011cebb0;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" SettingT_GameSettingCollection_ DAT_011d12c0 __asm__("_DAT_011d12c0");
+#else
 extern "C" SettingT_GameSettingCollection_ DAT_011d12c0;
+#endif
 extern "C" SettingT_GameSettingCollection_ DAT_011d0ce4;
 extern "C" SettingT_GameSettingCollection_ DAT_011cfd40;
 struct QueueHelper
 {
     void ModelLoader_QueueModel_00444040(const char*, int, int, int, bool, bool, bool);
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" QueueHelper* DAT_011c3b3c __asm__("_DAT_011c3b3c");
+#else
 extern "C" QueueHelper* DAT_011c3b3c;
+#endif
 int __cdecl BSsprintf(char*, int, const char*, ...);
 struct TextureLoader
 {

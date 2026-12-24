@@ -356,12 +356,12 @@ NiPoint3 BGSCameraShot::GetTargetPos()
 
 // SetupCamera v01 - worker10 one-pass transcription (history draw, fnvrec v1.1)
 extern NiPoint3 NiPoint3_ZERO;
-extern float DAT_011f21d4;
+extern float xfTotalTime;
 extern unsigned char DAT_011ca728;
 extern unsigned char DAT_011ca729;
 extern unsigned char DAT_011e07c3;
-extern float DAT_011ca72c;
-extern float DAT_011ca730;
+extern float xfSlowMoStart;
+extern float xfSlowMoAmount;
 extern float DAT_011ca734;
 extern NiPoint3 DAT_011ca7a8;
 extern NiPoint3 DAT_011ca75c;
@@ -529,10 +529,10 @@ void BGSCameraShot::InitCamera(void* apTargetRef, int aeZoom)
     }
     if (((NodePtrObj*)&spCameraNode)->Modelloader_GetReferencedThis())
     {
-        NiUpdateData auxPtr(DAT_011f21d4, true, false);
+        NiUpdateData auxPtr(xfTotalTime, true, false);
         if (((CameraShotAccess*)this)->IsFlag20Set())
         {
-            BSUtils_SetPhaseRecurse(((NodePtrObj*)&spCameraNode)->Modelloader_GetReferencedThis(), -DAT_011f21d4);
+            BSUtils_SetPhaseRecurse(((NodePtrObj*)&spCameraNode)->Modelloader_GetReferencedThis(), -xfTotalTime);
         }
         ((NodePtrObj*)&spCameraNode)->Modelloader_GetReferencedThis()->NiAVObject_Update(&auxPtr);
         if ((signed char)cCameraHasRotation == -1 && !bCameraIsKillCam)
@@ -608,8 +608,8 @@ void BGSCameraShot::InitCamera(void* apTargetRef, int aeZoom)
         }
         break;
     }
-    DAT_011ca72c = 0.0f;
-    DAT_011ca730 = 0.0f;
+    xfSlowMoStart = 0.0f;
+    xfSlowMoAmount = 0.0f;
     DAT_011ca7a8 = NiPoint3_ZERO;
     DAT_011ca75c = NiPoint3_ZERO;
     VatsState* vatsPtr2 = ((VATSObj*)&DAT_011f2250)->VATS_GetCurrentAction();
@@ -850,8 +850,8 @@ extern NiPoint3 DAT_011ca75c;
 extern NiPoint3 DAT_011e0808;
 extern NiPoint3 DAT_011ca7a8;
 extern NiPoint3 DAT_011f426c;
-extern float DAT_011ca72c;
-extern float DAT_011ca730;
+extern float xfSlowMoStart;
+extern float xfSlowMoAmount;
 extern float DAT_011ca734;
 extern unsigned char DAT_011ca728;
 extern unsigned char DAT_011ca729;
@@ -912,12 +912,12 @@ void BGSCameraShot::Update(float afTime)
                 if (static_cast<const NiPoint3&>(DAT_011ca7a8).Length() <= *Setting_Float_00403e20(&DAT_011ca76c))
                 {
                     DAT_011ca728 = 0;
-                    DAT_011ca72c = 0.0f;
+                    xfSlowMoStart = 0.0f;
                 }
                 else if (Data.m_eAction == 0)
                 {
                     DAT_011ca728 = 0;
-                    DAT_011ca72c = 0.0f;
+                    xfSlowMoStart = 0.0f;
                 }
                 else
                 {
@@ -926,14 +926,14 @@ void BGSCameraShot::Update(float afTime)
                         BSSoundHandle snd = BSAudio::BSAudio_QInstance()->BSAudio_GetSoundHandleByEditorName("UIVATSCameraIn", 0x121);
                         snd.Play(false);
                     }
-                    DAT_011ca730 = (1.0f / DAT_011ca734) * (afTime - DAT_011ca72c);
-                    if (DAT_011ca730 >= 1.0)
+                    xfSlowMoAmount = (1.0f / DAT_011ca734) * (afTime - xfSlowMoStart);
+                    if (xfSlowMoAmount >= 1.0)
                     {
                         DAT_011ca728 = 0;
-                        DAT_011ca72c = 0.0f;
+                        xfSlowMoStart = 0.0f;
                     }
                     else
-                        DAT_011e0808 = DAT_011ca75c + DAT_011ca7a8 * DAT_011ca730;
+                        DAT_011e0808 = DAT_011ca75c + DAT_011ca7a8 * xfSlowMoAmount;
                 }
             }
             Prop* pCam = ((NiPtr6c*)&spCameraNode)->Modelloader_GetReferencedThis()->NiNode_GetAtChecked(0);

@@ -199,7 +199,11 @@ struct ChangeData
     unsigned int iFlags;
     void* pBuffer;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 202
 typedef char _sizecheck_ChangeData[sizeof(ChangeData) == 8 ? 1 : -1];
+#endif
+#line 203
 
 extern TESSaveLoadGame* g_TESSaveLoadGame;
 struct Chg00855220
@@ -885,7 +889,11 @@ struct ChangeData
     unsigned int iFlags;
     void* pBuffer;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 888
 typedef char _sizecheck_ChangeData[sizeof(ChangeData) == 8 ? 1 : -1];
+#endif
+#line 889
 struct FUN_00858730_shell : public TESSaveLoadGame
 {
     bool TESSaveLoadGame_LoadForm(TESForm*);
@@ -6006,8 +6014,8 @@ struct TimeHeader
 {
     unsigned short year, month, dayOfWeek, day, hour, minute, second, milliseconds;
 };
-extern "C" __declspec(dllimport) void __stdcall GetSystemTime(TimeHeader*);
-extern "C" __declspec(dllimport) int __stdcall CoCreateGuid(void*);
+extern "C" __declspec(dllimport) void __stdcall GetLocalTime(TimeHeader*);
+extern "C" __declspec(dllimport) void __stdcall GetSystemTime(void*);
 struct PixelHeader
 {
     virtual ~PixelHeader();
@@ -6094,7 +6102,7 @@ void SaveHeader::TESSaveLoadGame_SaveHeader(void* apFile, const char* apFileName
     Write(apFile, &revision, 1);
     if (!unka8)
     {
-        CoCreateGuid(&unk98);
+        GetSystemTime(&unk98);
         unka8 = revision;
     }
     Write(apFile, &unk98, 16);
@@ -6112,7 +6120,7 @@ void SaveHeader::TESSaveLoadGame_SaveHeader(void* apFile, const char* apFileName
         _c0 = BSStringLength(_h) + 1;
     float _b = g_calendar.GetDaysPassed() + g_calendar.GetHours() / 24.0;
     TimeHeader _n;
-    GetSystemTime(&_n);
+    GetLocalTime(&_n);
     unsigned int _image = 0;
     int _ap = 256;
     int _cb_ = 256;

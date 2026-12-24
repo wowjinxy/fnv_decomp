@@ -41,7 +41,11 @@ public:
     CIdvCamera& CloneCamera();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 44
 typedef char CIdvCameraClone_size_check[(sizeof(CIdvCameraClone) == 76) ? 1 : -1];
+#endif
+#line 45
 typedef char CIdvCameraClone_unk10_offset_check[(offsetof(CIdvCameraClone, unk10) == 0x10) ? 1 : -1];
 typedef char CIdvCameraClone_unk14_offset_check[(offsetof(CIdvCameraClone, unk14) == 0x14) ? 1 : -1];
 typedef char CIdvCameraClone_unk18_offset_check[(offsetof(CIdvCameraClone, unk18) == 0x18) ? 1 : -1];

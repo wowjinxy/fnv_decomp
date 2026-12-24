@@ -22,7 +22,7 @@ void BGSIdleCollection::InitializeComponent()
 // pdb locals: pidle, i, iid
 void BGSIdleCollection::InitItem(TESForm* apOwner)
 {
-    TESObjectANIO* idle;
+    TESIdleForm* idle;
 
     idle = 0;
     for (unsigned int index = 0; index < cIdleCount; ++index)
@@ -30,7 +30,7 @@ void BGSIdleCollection::InitItem(TESForm* apOwner)
         unsigned int formID;
         formID = reinterpret_cast<unsigned int>(pIdleArray[index]);
         TESForm::RemapFormIDForFile(formID, apOwner->GetFile(-1));
-        idle = dynamic_cast<TESObjectANIO*>(TESFormInitFlag::GetFormByID(formID));
+        idle = dynamic_cast<TESIdleForm*>(TESFormInitFlag::GetFormByID(formID));
         if (idle)
         {
             if (reinterpret_cast<TESIdleForm*>(idle)->CheckIdleFile())
@@ -195,7 +195,7 @@ BGSIdleCollection::~BGSIdleCollection()
     BGSIdleCollection::Free();
 }
 
-extern "C" int __cdecl memcmp(const void*, const void*, unsigned int);
+extern "C" int __cdecl memcmp(const void*, const void*, size_t);
 
 // @fnv 0x00479930
 // pdb: BGSIdleCollection::CompareComponent | BGSIdleCollection.obj | retail, vtable slot, high
@@ -267,7 +267,7 @@ void BGSIdleCollection::CopyFromBase(BaseFormComponent* apCopyFC)
 void __cdecl TESForm_AddChunk_3(unsigned int, unsigned char);
 void __cdecl _FUN_00485910(unsigned int, float);
 void __cdecl _FUN_00485710(unsigned int, unsigned int*, unsigned int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 // @fnv 0x004799f0
 // src: XBOX_RETAIL_PDB 0x004799f0

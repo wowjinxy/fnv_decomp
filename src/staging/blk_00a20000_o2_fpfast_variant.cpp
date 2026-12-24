@@ -1207,7 +1207,11 @@ struct S_00a2b050_Obj {
 };
 S_00a2b050_V3* __cdecl ComputeInterpolatedPosition(float t, S_00a2b050_Obj* o, int unused, S_00a2b050_V3* out);
 extern "C" double DAT_01034208;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01011590;
+#else
 extern "C" double DAT_01011590;
+#endif
 void __cdecl NiTCBPosKey_InterpolateD2(float amount, const float* transform, unsigned int unused, NiPoint3* result);
 struct NiStreamImpl {
     char pad[0x24c];
@@ -2564,8 +2568,16 @@ struct BezPosKey {
 };
 void BezSortKeys(BezPosKey* keys, unsigned int count, unsigned int stride);
 bool InsertBezPosKey(float t, BezPosKey** pKeys, unsigned int* pCount);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01011590;
+#else
 extern "C" double DAT_01011590;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" double DAT_01021928;
+#else
 extern "C" double DAT_01021928;
+#endif
 void ComputeTCBKeyTangents(TCBKeyS* keys, unsigned int count, unsigned int stride);
 struct Elem00a2dd70 {
     int unk00;
@@ -2617,7 +2629,11 @@ struct FUN_00a31240_T {
     unsigned char unk0D;
     FUN_00a31240_T& ComputeValue_00a31240();
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned char DAT_01096968;
+#else
 extern "C" unsigned char DAT_01096968;
+#endif
 
 
 template <> inline __declspec(nothrow) NiPointer<NiTextKeyExtraData>::NiPointer(NiTextKeyExtraData* object)

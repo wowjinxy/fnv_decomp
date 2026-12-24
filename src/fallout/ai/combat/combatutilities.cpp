@@ -112,7 +112,11 @@ char RotateSlot(char acSlot, char acAmount)
 }
 
 extern "C" double DAT_0103c348;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_011a558c;
+#else
 extern "C" int DAT_011a558c;
+#endif
 
 // Converts arg to int, multiplies by DAT_0103c348, divides by DAT_011a558c, and returns the result as float.
 // @fnv 0x009a99f0

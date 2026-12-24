@@ -1208,9 +1208,13 @@ struct blob8
 {
     char b[8];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1210
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
 typedef char _sizecheck_TESAttackDamageForm[sizeof(TESAttackDamageForm) == 8 ? 1 : -1];
+#endif
+#line 1213
 
 
 
@@ -2039,10 +2043,18 @@ struct CellPoint3;
 struct NiQuaternion;
 
 struct hkVector4;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2041
 typedef char _sizecheck_BGSLoadGameBuffer[sizeof(BGSLoadGameBuffer) == 16 ? 1 : -1];
+#endif
+#line 2042
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2044
 typedef char _sizecheck_BGSLoadFormBuffer[sizeof(BGSLoadFormBuffer) == 48 ? 1 : -1];
+#endif
+#line 2045
 
 
 
@@ -2122,7 +2134,11 @@ struct blob8
 {
     char b[8];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2124
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 2125
 
 // @fnv 0x00558b60
 } // namespace fnv_00558b60
@@ -2710,7 +2726,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2712
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 2713
 
 
 
@@ -3454,7 +3474,7 @@ char FUN_00557d30_class::PathingRequestCover_GetSortDistanceFromTarget()
 
 namespace fnv_00558fb0 {
 void* __cdecl _NiMalloc(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 extern int DAT_0102f378;
 // NiTMapItemView: unit-local view (declares only what 0x00558fb0 calls), not the shared NiTMapItem; renamed so no local type keeps the shared name
 struct NiTMapItemView
@@ -4167,7 +4187,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4171
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 4172
 
 
 struct FUN_00550c60_AB
@@ -15623,7 +15647,7 @@ struct CellSeenData
     static void* operator new(unsigned int);
 
 };
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 extern const char DAT_0102ed68[], DAT_01015718[], DAT_010156a8[], DAT_01015588[], DAT_01015500[], DAT_010154a0[],
     DAT_01015440[];
 void Warning_005b5e40(const char*, ...);
@@ -19687,7 +19711,7 @@ extern const float DAT_01016970;
 void SnapToGridCell(NiPoint3& pos);
 bool __fastcall FUN_00425fd0(CellS* cell);
 int TruncateFloatToInt(float value);
-extern "C" void* memset(void* dst, int val, unsigned int count);
+extern "C" void* memset(void* dst, int val, size_t count);
 
 // Snaps a copy of the player's position to the grid and, when it matches the prior value, updates lighting in the current cell and selected neighboring cells.
 // @fnv 0x00555c20

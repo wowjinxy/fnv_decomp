@@ -61,7 +61,11 @@ class QuantityData
     void SetItem(TESForm* apItem);
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 64
 FNV_STATIC_ASSERT(sizeof(QuantityData) == 8);
+#endif
+#line 65
 FNV_STATIC_ASSERT(offsetof(QuantityData, Quantity) == 0);
 FNV_STATIC_ASSERT(offsetof(QuantityData, m_pItemForm) == 4);
 

@@ -5,8 +5,12 @@
 #include "matrixvt_decls.h"
 #include <string.h>
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 8
 FNV_STATIC_ASSERT(sizeof(FR2MatrixVTCData) == 24);
 FNV_STATIC_ASSERT(sizeof(FaceGenMatrix<float>) == 32);
+#endif
+#line 10
 FNV_STATIC_ASSERT(offsetof(FaceGenMatrix<float>, m_uiRowCount) == 24);
 FNV_STATIC_ASSERT(offsetof(FaceGenMatrix<float>, m_uiColumnCount) == 28);
 

@@ -82,9 +82,13 @@ class RadioPathingPath
 };
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 85
 FNV_STATIC_ASSERT(sizeof(PathingLocation) == 40);
 FNV_STATIC_ASSERT(sizeof(RadioPathingPath) == 56);
 FNV_STATIC_ASSERT(sizeof(ParentSpaceNode) == 12);
+#endif
+#line 88
 
 // @fnv 0x004ff1a0
 // pdb: BGSTalkingActivator::GetRadioStationsInRangeOfRef | BGSTalkingActivator.obj | retail, string-set bridge, high

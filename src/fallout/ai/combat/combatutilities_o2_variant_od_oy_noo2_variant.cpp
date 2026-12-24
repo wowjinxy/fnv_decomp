@@ -18,7 +18,11 @@ float __cdecl CombatUtilities_ComputeProjectileTime(float a, float b, float c);
 extern int DAT_011a558c;
 char RotateSlot(char acSlot, char acAmount);
 extern "C" double DAT_0103c348;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_011a558c;
+#else
 extern "C" int DAT_011a558c;
+#endif
 float ScaleCharToFloat(char arg);
 struct FUN_009a9f00_shell
 {

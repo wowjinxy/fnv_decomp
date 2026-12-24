@@ -43,7 +43,11 @@ class ContainerItemExtra
     bool IsDefault();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 46
 FNV_STATIC_ASSERT(sizeof(ContainerItemExtra) == 12);
+#endif
+#line 47
 FNV_STATIC_ASSERT(offsetof(ContainerItemExtra, m_pForm) == 0);
 FNV_STATIC_ASSERT(offsetof(ContainerItemExtra, m_pGlobal) == 4);
 FNV_STATIC_ASSERT(offsetof(ContainerItemExtra, m_cRank) == 4);

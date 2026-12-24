@@ -83,7 +83,11 @@ template <class T> __forceinline NiPointer<T>::~NiPointer()
 }
 
 extern Setting g_011d33f0;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 81
 typedef char tileimage_size_check[sizeof(TileImage) == 0x48 ? 1 : -1];
+#endif
+#line 82
 typedef char tileimage_flags_check[offsetof(Tile, uiFlags) == 0x30 ? 1 : -1];
 typedef char tileimage_texture_check[offsetof(TileImage, spTexture) == 0x3c ? 1 : -1];
 class TextureReceiver
@@ -274,7 +278,11 @@ void TileImage_ConvertToActualFilename(const char* apFilename, float* afScale, f
 }
 
 namespace fnv_00a1fa20 {
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 280
 typedef char _sizecheck_NiFixedString[sizeof(NiFixedString) == 4 ? 1 : -1];
+#endif
+#line 281
 typedef char _sizecheck_AutoMemContext[sizeof(AutoMemContext) == 4 ? 1 : -1];
 
 extern __declspec(thread) int OM06_tlsMemContext;

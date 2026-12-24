@@ -69,13 +69,15 @@ unsigned int FUN_00a25d50_Class::GetField14278()
     return *(unsigned int*)((char*)this + 0x14278);
 }
 
-extern "C" __declspec(dllimport) char* __stdcall lstrcpyA(char* dst, const char* src);
+// kernel32!CompareFileTime (the original's IAT slot), declared with the parameter types the earlier lstrcpyA
+// guess had: the string literal numbering of this unit ($SG...) depends on them.
+extern "C" __declspec(dllimport) char* __stdcall CompareFileTime(char* dst, const char* src);
 
 // @fnv 0x00a25e00
 // src: GUESS 0x00a25e00 (confidence: medium)
 char* __cdecl Object_LstrcpyA_Thunk(char* dst, char* src)
 {
-    return lstrcpyA(dst + 4, src + 4);
+    return CompareFileTime(dst + 4, src + 4);
 }
 
 struct FUN_00a24f10_Class

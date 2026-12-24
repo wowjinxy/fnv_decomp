@@ -313,7 +313,7 @@ int __cdecl NiShaderFactory_ReportError(int, bool, const char*, ...);
 int __cdecl strcpy_s(char*, unsigned int, char*);
 void NiFree(void*);
 void* _memmove(void*, const void*, unsigned int);
-extern unsigned int DAT_0126fa24;
+extern unsigned int g_uiShaderAssembleFlags;
 inline void NiMemcpy(void* pvDest, const void* pvSrc, unsigned int ItemUpdateArray)
 {
     _memmove(pvDest, pvSrc, ItemUpdateArray);
@@ -342,7 +342,7 @@ bool NiD3DShaderProgramCreatorHLSL::LoadShaderCodeFromBuffer(const void* pvBuffe
     ID3DXBuffer* pkErrors;
     ID3DXBuffer* pkCode;
     long m_kResult = D3DXCompileShader((const char*)pvBuffer, uiBufferSize, 0, 0, pcEntryPoint, pcShaderTarget,
-                                       m_uiShaderCreationFlags | DAT_0126fa24, &pkCode, &pkErrors, &pkConstantTable);
+                                       m_uiShaderCreationFlags | g_uiShaderAssembleFlags, &pkCode, &pkErrors, &pkConstantTable);
     if (m_kResult < 0)
     {
         char* pcErrorText = 0;
@@ -858,7 +858,7 @@ bool HLSLFileCreator::NiD3DShaderProgramCreatorHLSL_LoadShaderCodeFromFile(const
 
     ID3DXBuffer* pkErrors;
     ID3DXBuffer* pkShader;
-    long hr = D3DXCompileShaderFromFileA(acPath, 0, 0, pcEntryPoint, pcShaderTarget, m_uiShaderCreationFlags | DAT_0126fa24,
+    long hr = D3DXCompileShaderFromFileA(acPath, 0, 0, pcEntryPoint, pcShaderTarget, m_uiShaderCreationFlags | g_uiShaderAssembleFlags,
                                          &pkShader, &pkErrors, &pkConstantTable);
     if (hr < 0)
     {

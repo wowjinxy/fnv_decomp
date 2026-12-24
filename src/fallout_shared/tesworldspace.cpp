@@ -27,7 +27,7 @@ class Tile;
 class TESSound;
 class TESQuest;
 class TESEffectShader;
-extern "C" void* memset(void*, int, unsigned int);
+extern "C" void* memset(void*, int, size_t);
 extern float DAT_01031920;
 extern const char DAT_010187a0[];
 int Warning(const char*, ...);
@@ -233,9 +233,9 @@ void TESWorldSpace::BuildTeleportDoorList(BSSimpleArray<TESObjectREFR*, 1024>& d
 void TESWorldSpace::SetFlagBit0(bool abVal)
 {
     if (abVal)
-        *(unsigned char*)((char*)this + 0x4c) |= 1;
+        cFlags |= 1;
     else
-        *(unsigned char*)((char*)this + 0x4c) &= ~1;
+        cFlags &= ~1;
 }
 
 // Packs two shorts into one int: asX shifted left 16 bits, OR'd with the low 16 bits of asY.
@@ -442,9 +442,9 @@ bool TESWorldSpace::AddCell(TESObjectCELL* apCell)
         return false;
     if (apCell->IsCellPersistent())
     {
-        if (*(TESObjectCELL**)((char*)this + 0x34))
+        if (pPersistentCell)
             return false;
-        *(TESObjectCELL**)((char*)this + 0x34) = apCell;
+        pPersistentCell = apCell;
     }
     else
     {
@@ -530,13 +530,13 @@ void TESWorldSpace::RemoveFromPersistentRefData(TESObjectREFR* apRef)
 // pdb: TESWorldSpace::CreatePersistentCell | TESWorldSpace.obj | debug, object-file gap fill, medium
 TESObjectCELL* TESWorldSpace::GetOrCreateCell()
 {
-    if (!*(TESObjectCELL**)((char*)this + 0x34))
+    if (!pPersistentCell)
     {
-        *(TESObjectCELL**)((char*)this + 0x34) = new TESObjectCELL;
-        (*(CellRuntimeMethods**)((char*)this + 0x34))->SetFlag400(1);
-        (*(CellRuntimeMethods**)((char*)this + 0x34))->CreateCellData();
+        pPersistentCell = new TESObjectCELL;
+        ((CellRuntimeMethods*)pPersistentCell)->SetFlag400(1);
+        ((CellRuntimeMethods*)pPersistentCell)->CreateCellData();
     }
-    return *(TESObjectCELL**)((char*)this + 0x34);
+    return pPersistentCell;
 }
 
 struct FormIDData
@@ -626,7 +626,7 @@ struct WorldSpaceFlagMethods : TESWorldSpace
 // @fnv 0x00586210
 bool WorldSpaceFlagMethods::HasFlag2()
 {
-    if (((unsigned char)(*((unsigned char*)this + 0x4c)) & 2))
+    if (cFlags & 2)
         return true;
     return false;
 }
@@ -650,7 +650,7 @@ char TesworldspaceOffset08View::HasFlag80000()
 // @fnv 0x00586260
 bool WorldSpaceFlagMethods::IsFlag8Set()
 {
-    if (((unsigned char*)this)[0x4c] & 8)
+    if (cFlags & 8)
         return 1;
     return 0;
 }
@@ -660,15 +660,15 @@ bool WorldSpaceFlagMethods::IsFlag8Set()
 void WorldSpaceFlagMethods::SetFlag8(bool bFlag)
 {
     if (bFlag)
-        ((unsigned char*)this)[0x4c] |= 8;
+        cFlags |= 8;
     else
-        ((unsigned char*)this)[0x4c] &= ~8;
+        cFlags &= ~8;
 }
 
 // @fnv 0x005862c0
 bool WorldSpaceFlagMethods::IsFlagSet()
 {
-    if (((unsigned char*)((char*)this + 0x4c))[0] & 0x10)
+    if (cFlags & 0x10)
         return 1;
     return 0;
 }
@@ -677,7 +677,7 @@ bool WorldSpaceFlagMethods::IsFlagSet()
 // @fnv 0x00586300
 char WorldSpaceFlagMethods::IsFlag80Set()
 {
-    if ((*(unsigned char*)((char*)this + 0x4c) & 0x80) != 0)
+    if ((cFlags & 0x80) != 0)
         return 1;
     return 0;
 }
@@ -686,7 +686,7 @@ char WorldSpaceFlagMethods::IsFlag80Set()
 // src: COMMUNITY 0x00586320
 bool WorldSpaceFlagMethods::TESWorldSpace_IsAllowNPCFallDamage()
 {
-    if ((*(unsigned char*)((char*)this + 0x4c) & 0x40) != 0)
+    if ((cFlags & 0x40) != 0)
         return false;
     return true;
 }
@@ -1316,19 +1316,19 @@ struct WorldSpaceVirtual
 void TESWorldSpace::InitializeData_00583070()
 {
 
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x70) = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xd0) = 0;
-    *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x4c) = 0;
-    *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(this) + 0x4e) = 0;
+    pParentWorld = 0;
+    pEncounterZone = 0;
+    cFlags = 0;
+    sParentUseFlags = 0;
 
     if (!reinterpret_cast<fnv_00583070::FormProxy*>(this)->IsReservedFormID())
         SetFlagBit0(true);
 
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x40) = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x44) = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x74) = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x78) = 0;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x7c) = 0.0f;
+    pClimate = 0;
+    pImageSpace = 0;
+    pWorldWater = 0;
+    pLODWater = 0;
+    fLODWaterHeight = 0.0f;
     *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x90) = 1.0f;
     *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x94) = 0.0f;
     *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x98) = 0.0f;
@@ -1336,9 +1336,9 @@ void TESWorldSpace::InitializeData_00583070()
     ClearWorldSpaceReferences();
 
     *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x9c) = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x48) = 0;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xc8) = DAT_01031920;
-    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0xcc) = 0.0f;
+    pImpactSwap = 0;
+    fDefaultLandHeight = DAT_01031920;
+    fDefaultWaterHeight = 0.0f;
 
     reinterpret_cast<GO*>(reinterpret_cast<char*>(this) + 0x6c)->operator=(0);
 

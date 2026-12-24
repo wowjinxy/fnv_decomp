@@ -43,5 +43,9 @@ class hkpSerializedAgentNnEntry : public hkReferencedObject
     char pad134[0xC];
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 46
 typedef char fnv_hk_size_hkpSerializedAgentNnEntry[(sizeof(hkpSerializedAgentNnEntry) == 0x140) ? 1 : -1];
+#endif
+#line 47
 #endif

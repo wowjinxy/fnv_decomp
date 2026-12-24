@@ -205,8 +205,12 @@ inline void SetMapAt(NiTPrimitiveArray<NiTexturingProperty::Map*>& maps, unsigne
     maps.SetAt(i, map);
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 208
 typedef char CheckPropertySize[sizeof(NiTexturingProperty) == 0x30 ? 1 : -1];
 typedef char CheckMapSize[sizeof(NiTexturingProperty::Map) == 0x10 ? 1 : -1];
+#endif
+#line 210
 
 // This placement overload retains the original allocation and constructor calls without
 // introducing cleanup through the sized delete inherited from the shared NiProperty.
@@ -484,7 +488,11 @@ struct CloningProcess
     char m_bExactType;
     char _pad_d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 487
 typedef char _sizecheck_NiCloningProcess[sizeof(CloningProcess) == 16 ? 1 : -1];
+#endif
+#line 488
 
 struct TexturingPropertyCopyOperation
 {

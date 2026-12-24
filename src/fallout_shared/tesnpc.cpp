@@ -194,7 +194,11 @@ class FaceGenCoordinateBasis
 };
 class NiTexture;
 class FaceGenUndo;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 197
 typedef char TESNPC_unit_actorbase_size_check[(sizeof(TESActorBase) == 0x10c) ? 1 : -1];
+#endif
+#line 198
 typedef char TESNPC_unit_class_offset_check[(offsetof(TESNPC, m_pClass) == 0x130) ? 1 : -1];
 typedef char TESNPC_unit_hair_offset_check[(offsetof(TESNPC, m_pHair) == 0x1b8) ? 1 : -1];
 typedef char TESNPC_unit_weight_offset_check[(offsetof(TESNPC, fWeight) == 0x1f8) ? 1 : -1];
@@ -216,8 +220,8 @@ class TESNPCFileAccess : public TESFileFormVersion
     const char* GetFilename();
 };
 
-extern "C" void* __cdecl _alloca(unsigned int);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
+extern "C" void* __cdecl memset(void*, int, size_t);
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 void __cdecl operator delete[](void*);
@@ -296,7 +300,7 @@ class SceneObjectLookup
 };
 const char* TESRace_GetHeadPartNodeName(bool);
 extern TESSaveLoadGame* g_TESSaveLoadGame;
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 extern const char* DAT_01188b98[];
 
 

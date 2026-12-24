@@ -40,11 +40,19 @@ FNV_STATIC_ASSERT(offsetof(TESBoundObject__BOUND_DATA, m_kBoundMax) == 6);
 
 #pragma pack(push, 4)
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 43
 FNV_STATIC_ASSERT(sizeof(BSTextureSet) == 8);
 FNV_STATIC_ASSERT(sizeof(TESBoundObject) == 48);
+#endif
+#line 45
 FNV_STATIC_ASSERT(offsetof(TESBoundObject, TESBoundObjectBounds) == 36);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 47
 FNV_STATIC_ASSERT(sizeof(BGSTextureSet) == 0xA0);
+#endif
+#line 48
 FNV_STATIC_ASSERT(offsetof(BGSTextureSet, pTextures) == 56);
 FNV_STATIC_ASSERT(offsetof(BGSTextureSet, m_pDecalData) == 128);
 FNV_STATIC_ASSERT(offsetof(BGSTextureSet, iFlags) == 132);

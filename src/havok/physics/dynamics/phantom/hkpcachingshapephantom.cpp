@@ -301,7 +301,11 @@ __forceinline void* hkpCachingShapePhantom::operator new(unsigned int uiSize) th
     return p;
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 304
 typedef char fnv_check_d4d0d0[(sizeof(hkpCachingShapePhantom) == 0x170) ? 1 : -1];
+#endif
+#line 305
 
 // @fnv 0x00d4d0d0
 // src: HAVOK_SRC 0x00d4d0d0

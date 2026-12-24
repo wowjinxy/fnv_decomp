@@ -23,7 +23,11 @@ class CloningProcess
     // void __cdecl CloningProcess::*()
     // void* __cdecl CloningProcess::*(unsigned int)
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 26
 FNV_STATIC_ASSERT(sizeof(CloningProcess) == 16);
+#endif
+#line 27
 FNV_STATIC_ASSERT(offsetof(CloningProcess, m_pCloneMap) == 0);
 FNV_STATIC_ASSERT(offsetof(CloningProcess, m_pProcessMap) == 4);
 FNV_STATIC_ASSERT(offsetof(CloningProcess, m_eCloneCopyMode) == 8);

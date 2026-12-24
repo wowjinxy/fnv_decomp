@@ -166,7 +166,11 @@ union BSPackedTask__PackedTaskVariantData;
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 169
 FNV_STATIC_ASSERT(sizeof(BSPackedTask__PackedTaskVariantData) == 4);
+#endif
+#line 170
 FNV_STATIC_ASSERT(offsetof(BSPackedTask__PackedTaskVariantData, bData) == 0);
 FNV_STATIC_ASSERT(offsetof(BSPackedTask__PackedTaskVariantData, pcDataA) == 0);
 FNV_STATIC_ASSERT(offsetof(BSPackedTask__PackedTaskVariantData, psDataA) == 0);
@@ -176,7 +180,11 @@ FNV_STATIC_ASSERT(offsetof(BSPackedTask__PackedTaskVariantData, pData) == 0);
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 179
 FNV_STATIC_ASSERT(sizeof(BSPackedTask) == 32);
+#endif
+#line 180
 FNV_STATIC_ASSERT(offsetof(BSPackedTask, m_akPackedTaskVariantData) == 0);
 #endif
 
@@ -200,7 +208,11 @@ class BSTMessageQueue_BSPackedTask_
     // void __cdecl BSTMessageQueue<BSPackedTask>::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 203
 FNV_STATIC_ASSERT(sizeof(BSTMessageQueue_BSPackedTask_) == 4);
+#endif
+#line 204
 FNV_STATIC_ASSERT(offsetof(BSTMessageQueue_BSPackedTask_, m_ppVirtualMethodTable) == 0);
 #pragma pack(push, 4)
 class BSTCommonMessageQueue_BSPackedTask_ : public BSTMessageQueue_BSPackedTask_
@@ -218,7 +230,11 @@ class BSTCommonMessageQueue_BSPackedTask_ : public BSTMessageQueue_BSPackedTask_
     // void __cdecl BSTCommonMessageQueue<BSPackedTask>::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 221
 FNV_STATIC_ASSERT(sizeof(BSTCommonMessageQueue_BSPackedTask_) == 8);
+#endif
+#line 222
 FNV_STATIC_ASSERT(offsetof(BSTCommonMessageQueue_BSPackedTask_, m_uiLockState) == 4);
 #pragma pack(push, 4)
 class BSTCommonScrapHeapMessageQueue_BSPackedTask_ : public BSTCommonMessageQueue_BSPackedTask_
@@ -238,11 +254,19 @@ class BSTCommonScrapHeapMessageQueue_BSPackedTask_ : public BSTCommonMessageQueu
     // void __cdecl BSTCommonScrapHeapMessageQueue<BSPackedTask>::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 241
 FNV_STATIC_ASSERT(sizeof(BSTCommonScrapHeapMessageQueue_BSPackedTask_) == 20);
+#endif
+#line 242
 FNV_STATIC_ASSERT(offsetof(BSTCommonScrapHeapMessageQueue_BSPackedTask_, m_pAllocator) == 8);
 FNV_STATIC_ASSERT(offsetof(BSTCommonScrapHeapMessageQueue_BSPackedTask_, pHead) == 12);
 FNV_STATIC_ASSERT(offsetof(BSTCommonScrapHeapMessageQueue_BSPackedTask_, m_ppTailLink) == 16);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 245
 FNV_STATIC_ASSERT(sizeof(CountingSemaphore) == 12);
+#endif
+#line 246
 FNV_STATIC_ASSERT(offsetof(CountingSemaphore, iCount) == 0);
 FNV_STATIC_ASSERT(offsetof(CountingSemaphore, hSemaphore) == 4);
 FNV_STATIC_ASSERT(offsetof(CountingSemaphore, m_iMaximumCount) == 8);
@@ -270,7 +294,11 @@ class PackedTaskQueueProcessor
     // void* __cdecl PackedTaskQueueProcessor::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 273
 FNV_STATIC_ASSERT(sizeof(PackedTaskQueueProcessor) == 40);
+#endif
+#line 274
 FNV_STATIC_ASSERT(offsetof(PackedTaskQueueProcessor, Queue) == 0);
 FNV_STATIC_ASSERT(offsetof(PackedTaskQueueProcessor, m_kQueuedTaskSemaphore) == 20);
 FNV_STATIC_ASSERT(offsetof(PackedTaskQueueProcessor, m_pTaskCompletionCallback) == 32);
@@ -374,14 +402,18 @@ class TaskQueueInterface
     // void* __cdecl TaskQueueInterface::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 377
 FNV_STATIC_ASSERT(sizeof(TaskQueueInterface) == 16);
+#endif
+#line 378
 FNV_STATIC_ASSERT(offsetof(TaskQueueInterface, m_pPrimaryTaskProcessor) == 0);
 FNV_STATIC_ASSERT(offsetof(TaskQueueInterface, m_pSecondaryTaskProcessor) == 4);
 FNV_STATIC_ASSERT(offsetof(TaskQueueInterface, m_pTaskQueueProcessor) == 8);
 FNV_STATIC_ASSERT(offsetof(TaskQueueInterface, m_uiTaskFlags) == 12);
 #endif
 
-extern "C" int strcpy_s(char* apDestination, unsigned int auiSize, const char* apSource);
+extern "C" int strcpy_s(char* apDestination, size_t auiSize, const char* apSource);
 unsigned int gm_GetCurrentThreadId();
 
 // @fnv 0x00406d30

@@ -250,8 +250,8 @@ def port_shared_calls(prefix, body, suffix):
     # layout against the constructor's type separately, not against Calendar.
     prefix = prefix.replace('    f = abEnabled;\n}\n}  // namespace fnv_00871c90',
                             '    FnvStartup::SetMainActive(this, abEnabled);\n}\n}  // namespace fnv_00871c90')
-    prefix = prefix.replace('if (GetForegroundWindow() != *(HWND__**)((char*)this + 8))',
-                            'if (GetForegroundWindow() != FnvStartup::MainWindow(this))')
+    prefix = prefix.replace('if (GetActiveWindow() != *(HWND__**)((char*)this + 8))',
+                            'if (GetActiveWindow() != FnvStartup::MainWindow(this))')
     suffix += '''
 namespace FnvStartup {
 bool CellTestRunning(const void* world)

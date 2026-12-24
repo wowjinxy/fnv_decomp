@@ -74,7 +74,11 @@ class SandboxProcedureData
     void InitLoadGame(BGSLoadFormBuffer* apLoadGameBuffer);
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 77
 FNV_STATIC_ASSERT(sizeof(SandboxProcedureData) == 16);
+#endif
+#line 78
 FNV_STATIC_ASSERT(offsetof(SandboxProcedureData, pTarget) == 0);
 FNV_STATIC_ASSERT(offsetof(SandboxProcedureData, eProcedure) == 4);
 FNV_STATIC_ASSERT(offsetof(SandboxProcedureData, m_iActivityState) == 8);
@@ -97,7 +101,11 @@ class Calendar
     float GetGameTime();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 100
 FNV_STATIC_ASSERT(sizeof(Calendar) == 28);
+#endif
+#line 101
 FNV_STATIC_ASSERT(offsetof(Calendar, m_pYearGlobal) == 0);
 FNV_STATIC_ASSERT(offsetof(Calendar, m_pMonthGlobal) == 4);
 FNV_STATIC_ASSERT(offsetof(Calendar, m_pDayGlobal) == 8);

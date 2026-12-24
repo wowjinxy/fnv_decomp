@@ -512,18 +512,18 @@ void TESTopicInfo::InitItem()
                 {
                     unsigned int formID;
                     TESForm* form;
-                    ActorValueInfo* actorValue;
+                    BGSPerk* perk;
                 } resolved;
                 resolved.formID = reinterpret_cast<unsigned int>(pPerkSkillStat);
                 RemapFormIDForFile(resolved.formID, GetFile(-1));
                 resolved.form = GetFormByID(resolved.formID);
-                resolved.actorValue = dynamic_cast<ActorValueInfo*>(resolved.form);
-                if (resolved.actorValue)
-                    pPerkSkillStat = resolved.actorValue;
+                resolved.perk = dynamic_cast<BGSPerk*>(resolved.form);
+                if (resolved.perk)
+                    pPerkSkillStat = resolved.perk;
                 else
                 {
-                    BGSPerk* perk = dynamic_cast<BGSPerk*>(resolved.form);
-                    pPerkSkillStat = perk;
+                    ActorValueInfo* actorValue = dynamic_cast<ActorValueInfo*>(resolved.form);
+                    pPerkSkillStat = actorValue;
                 }
             }
             SetInitializationState(true);
@@ -1447,7 +1447,7 @@ void TESTopicInfo::Copy(TESForm* apCopy)
     SetInitializationState(topic->IsFormInitialized());
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 void ourMemset(void*, int, unsigned int);
 struct FileOps : TESFile
 {

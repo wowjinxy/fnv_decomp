@@ -42,7 +42,11 @@
 
 extern BGSSaveLoadGame* g_BGSSaveLoadGame;
 extern TESSaveLoadGame* g_TESSaveLoadGame;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 FNV_STATIC_ASSERT(sizeof(TESValueForm) == 8);
+#endif
+#line 46
 FNV_STATIC_ASSERT(offsetof(TESValueForm, uiValue) == 4);
 
 // Walks the source-file list, returning the last non-null TESFile, or the one at fileIndex when fileIndex is not -1.
@@ -667,7 +671,11 @@ struct IdleAnimationManager
     char _pad_15[3];
     NiTPrimitiveArray<unsigned int> m_kIdleForms;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 670
 typedef char _sizecheck_TESIdleManager[sizeof(IdleAnimationManager) == 40 ? 1 : -1];
+#endif
+#line 671
 struct FUN_005ffbf0_shell : public IdleAnimationManager
 {
     void AddIdleToArray(TESIdleForm*);
@@ -814,9 +822,13 @@ struct blob48
 {
     char b[48];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 817
 typedef char _sizecheck_TESChildCell[sizeof(TESChildCell) == 4 ? 1 : -1];
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
 typedef char _sizecheck_CachedValuesOwner[sizeof(CachedValuesOwner) == 4 ? 1 : -1];
+#endif
+#line 820
 struct FUN_004011d0_shell : public TESForm
 {
     bool TESForm_GetNeedToChangeProcess();
@@ -962,9 +974,13 @@ struct blob48
 {
     char b[48];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 965
 typedef char _sizecheck_TESChildCell[sizeof(TESChildCell) == 4 ? 1 : -1];
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
 typedef char _sizecheck_CachedValuesOwner[sizeof(CachedValuesOwner) == 4 ? 1 : -1];
+#endif
+#line 968
 struct FUN_004011f0_shell : public TESForm
 {
     bool TESForm_GetHasPLSpecTex();
@@ -1851,7 +1867,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1854
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
+#endif
+#line 1855
 struct FormComponentArray
 {
     void InitializeFromForm(TESForm*);
@@ -1964,7 +1984,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1967
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
+#endif
+#line 1968
 struct FormComponentArray
 {
     void InitializeFromForm(TESForm*);
@@ -2032,11 +2056,15 @@ void FUN_00483870_shell::TESForm_ClearDataAllComponents()
 
 class TESObjectREFR;
 namespace fnv_00484730 {
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2035
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
 typedef char _sizecheck_TESDescription[sizeof(TESDescription) == 8 ? 1 : -1];
 typedef char _sizecheck_TESTexture[sizeof(TESTexture) == 12 ? 1 : -1];
 typedef char _sizecheck_TESIcon[sizeof(TESIcon) == 12 ? 1 : -1];
 typedef char _sizecheck_ActorValueInfo[sizeof(ActorValueInfo) == 196 ? 1 : -1];
+#endif
+#line 2040
 struct FUN_00484730_shell : public TESForm
 {
     void TESForm_SetAltered(bool);
@@ -2088,11 +2116,15 @@ void FUN_00484730_shell::TESForm_SetAltered(bool abAltered)
 }
 }  // namespace fnv_00484730
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2091
 typedef char _sizecheck_TESAttributes[sizeof(TESAttributes) == 12 ? 1 : -1];
 typedef char _sizecheck_BGSClipRoundsForm[sizeof(BGSClipRoundsForm) == 8 ? 1 : -1];
 typedef char _sizecheck_TESUsesForm[sizeof(TESUsesForm) == 8 ? 1 : -1];
 typedef char _sizecheck_TESQualityForm[sizeof(TESQualityForm) == 8 ? 1 : -1];
 typedef char _sizecheck_TESWeightForm[sizeof(TESWeightForm) == 8 ? 1 : -1];
+#endif
+#line 2096
 struct FUN_00486620_shell : public TESForm
 {
     unsigned int TESForm_GetDataSizeAdded();
@@ -2266,7 +2298,7 @@ void FUN_00485530_shell::InitGroupForm(FormRecordHeader* apOutGroupFORM, GroupDa
 }
 
 extern "C" void* __cdecl _NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dest, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int value, size_t count);
 // @fnv 0x00486990
 // pdb: NiTStringTemplateMap<NiTMap<char const *,TESForm *>,TESForm *>::NiTStringTemplateMap<NiTMap<char const *,TESForm *>,TESForm *> | TESForm.obj | retail, object-file run extension, low
 // pdb note: debug build links it to NiTMapBase<NiTPointerAllocator<unsigned int>,unsigned int,TESForm *>::NiTMapBase<NiTPointerAllocator<unsigned int>,unsigned int,TESForm *>

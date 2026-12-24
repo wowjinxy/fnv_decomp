@@ -19,6 +19,10 @@ class Tile__RefValueAction : public Tile__Action
     // Tile::RefValueAction& __cdecl Tile::RefValueAction::*(const Tile::RefValueAction&)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 22
 typedef char Tile_RefValueAction_size_check[(sizeof(Tile__RefValueAction) == 16) ? 1 : -1];
+#endif
+#line 23
 typedef char Tile_RefValueAction_value_offset_check[(offsetof(Tile__RefValueAction, m_pReferencedValue) == 12) ? 1 : -1];
 #endif

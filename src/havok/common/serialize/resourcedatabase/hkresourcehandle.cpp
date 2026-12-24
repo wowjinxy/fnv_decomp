@@ -932,7 +932,11 @@ void* __thiscall FUN_00e2e9e0_class::hkMemoryResourceHandle_ctor()
     return this;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" int DAT_010eb2c4;
+#else
 extern int DAT_010eb2c4;
+#endif
 // The shared string header has no const-char constructor; retain its call here.
 void __cdecl hkStringPtr_ctor(hkStringPtr*, const char*);
 

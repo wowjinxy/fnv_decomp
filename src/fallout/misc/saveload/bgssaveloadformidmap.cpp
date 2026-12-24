@@ -73,7 +73,11 @@ struct SaveLoadFile
     unsigned int m_uiBufferSize;
     unsigned int m_uiFilePosition;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 76
 typedef char _sizecheck_BGSSaveLoadFile[sizeof(SaveLoadFile) == 272 ? 1 : -1];
+#endif
+#line 77
 struct FUN_00846e70_shell : public BGSSaveLoadFormIDMap
 {
     void BGSSaveLoadFormIDMap_Load(SaveLoadFile*);
@@ -221,7 +225,11 @@ struct SaveLoadFile
     unsigned int m_uiBufferSize;
     unsigned int m_uiFilePosition;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 224
 typedef char _sizecheck_BGSSaveLoadFile[sizeof(SaveLoadFile) == 272 ? 1 : -1];
+#endif
+#line 225
 
 struct FUN_00846d20_shell : public BGSSaveLoadFormIDMap
 {

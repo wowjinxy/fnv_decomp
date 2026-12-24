@@ -562,9 +562,17 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 565
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
+#endif
+#line 566
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 567
 typedef char _sizecheck_CachedValuesOwner[sizeof(CachedValuesOwner) == 4 ? 1 : -1];
+#endif
+#line 568
 
 struct Sky;
 
@@ -719,9 +727,17 @@ struct LocationDescriptor
 };
 typedef char _sizecheck_PackageLocation[sizeof(LocationDescriptor) == 12 ? 1 : -1];
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 722
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
+#endif
+#line 723
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 724
 typedef char _sizecheck_CachedValuesOwner[sizeof(CachedValuesOwner) == 4 ? 1 : -1];
+#endif
+#line 725
 
 struct BGSMessageInitAccess
 {
@@ -4024,11 +4040,23 @@ struct blob12
     char b[12];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4027
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 4028
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4029
 typedef char _sizecheck_TESFullName[sizeof(TESFullName) == 12 ? 1 : -1];
+#endif
+#line 4030
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4031
 typedef char _sizecheck_TESTexture[sizeof(TESTexture) == 12 ? 1 : -1];
+#endif
+#line 4032
 
 struct VActor
 {
@@ -6748,7 +6776,7 @@ void PackageCopy::CopyFromPackage(TESForm* apCopy)
     ePROCEDURE_TYPE = ((PackageAccessor*)p)->NiAVObject_GetParent();
 }
 
-extern "C" void* _alloca(unsigned int);
+extern "C" void* _alloca(size_t);
 void* ourMemset(void*, int, unsigned int);
 struct PkgFile
 {
@@ -10489,8 +10517,16 @@ struct Obj : Slots64
     float Actor_GetEyeLevel();
 };
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_011ca248 __asm__("_DAT_011ca248");
+#else
 extern "C" char DAT_011ca248;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" char DAT_011ca244 __asm__("_DAT_011ca244");
+#else
 extern "C" char DAT_011ca244;
+#endif
 extern "C" char DAT_011cde98;
 struct Package
 {
@@ -11512,10 +11548,18 @@ class TESPackageExt : public TESPackage
     V* __thiscall TESPackage_GetEscortTargetForPackage(V* apActor, bool abSkipExistingFollowers);
     bool __thiscall FUN_00674d40();
 };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" V* _g_thePlayer __asm__("__g_thePlayer");
+#else
 extern "C" V* _g_thePlayer;
+#endif
 extern "C" V* DAT_011d6580;
 extern "C" Setting originalRuntimeFloatSetting1307;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" Handler* g_dataHandler __asm__("_g_dataHandler");
+#else
 extern "C" Handler* g_dataHandler;
+#endif
 extern "C" NumberSingleton DAT_011cdad0;
 extern "C" MessageSetting g_011d3d54;
 extern "C" void __cdecl IsValidPickTarget();

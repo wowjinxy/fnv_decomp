@@ -482,7 +482,11 @@ struct AnimRetry : hkaWaveletCompressedAnimation
 };
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 extern "C" unsigned __int64 __rdtsc();
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned long DAT_0126835c;
+#else
 extern "C" unsigned long DAT_0126835c;
+#endif
 extern "C" void _ReadWriteBarrier();
 inline void monitorBegin(const char* name, const char* object, unsigned& stamp)
 {

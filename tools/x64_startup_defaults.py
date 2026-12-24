@@ -50,7 +50,12 @@ def default_storage(source):
     # The default record slots live in BSS; reference fields have pointer
     # width. Camera path, editor-ID map and water already have owners.
     header = (ROOT / SHARED / 'tesdatahandler_defaults.h').read_text(encoding='latin1')
-    slots = re.findall(r'^extern (\w+)\* (DAT_011\w+|g_pLockpickItem);', header, re.M)
+    # The typed globals at 011cb298 and 011cb29c are the named default male/female voices.
+    slots = re.findall(r'^extern (\w+)\* (DAT_011\w+|g_pLockpickItem|g_pDefaultMaleVoiceType|g_pDefaultFemaleVoiceType);',
+                       header, re.M)
+    voices = [pair for pair in slots if pair[1] in ('g_pDefaultMaleVoiceType', 'g_pDefaultFemaleVoiceType')]
+    if voices != [('BGSVoiceType', 'g_pDefaultMaleVoiceType'), ('BGSVoiceType', 'g_pDefaultFemaleVoiceType')]:
+        raise ValueError('Unexpected TESDataHandler default voice types')
     declarations = []
     for kind, name in slots:
         if name in ('DAT_011ca700', 'DAT_011c54c8'):

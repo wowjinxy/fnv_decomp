@@ -309,6 +309,8 @@ struct DestructibleData;
 
 
 // C++03 compile-time layout checks. No pragma or packing override.
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 312
 typedef char selector_size_check_3[(sizeof(BaseFormComponent) == 0x4) ? 1 : -1];
 typedef char selector_size_check_4[(sizeof(TESForm) == 0x18) ? 1 : -1];
 typedef char selector_size_check_5[(sizeof(TESObject) == 0x18) ? 1 : -1];
@@ -334,6 +336,8 @@ typedef char selector_size_check_24[(sizeof(TESBipedModelForm) == 0xdc) ? 1 : -1
 typedef char selector_size_check_25[(sizeof(TESObjectARMO) == 0x190) ? 1 : -1];
 typedef char selector_size_check_26[(sizeof(TESObjectARMA) == 0x190) ? 1 : -1];
 typedef char selector_size_check_27[(sizeof(TESObjectCLOT) == 0x154) ? 1 : -1];
+#endif
+#line 337
 typedef char selector_offset_check_0[(offsetof(TESForm, cFormType) == 0x4) ? 1 : -1];
 typedef char selector_offset_check_1[(offsetof(TESForm, iFormFlags) == 0x8) ? 1 : -1];
 typedef char selector_offset_check_2[(offsetof(TESForm, iFormID) == 0xc) ? 1 : -1];
@@ -776,7 +780,11 @@ void FUN_0043acb0_shell::ReleaseScriptRunLock()
 
 namespace fnv_0043b1b0 {
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 779
 typedef char _sizecheck_NiFixedString[sizeof(NiFixedString) == 4 ? 1 : -1];
+#endif
+#line 780
 
 const char* __cdecl NiGlobalStringTable_GetString(const void*);
 }  // namespace fnv_0043b1b0
@@ -902,7 +910,11 @@ struct LoadedFile : public NiMemObject
     bool bFileUsed; // src: XBOX_RETAIL_PDB +0xd (old: m_bFileFlagAtOffsetD)
     char _pad_e[2];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 905
 typedef char _sizecheck_LoadedFile[sizeof(LoadedFile) == 16 ? 1 : -1];
+#endif
+#line 906
 struct FUN_0043bb80_shell : public LoadedFile
 {
     void LoadedFile_dtor();
@@ -1427,7 +1439,11 @@ unsigned int FUN_0043dc30_shell::InitScriptRunLockTask()
 
 struct MagicItem;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 1434
 typedef char _sizecheck_QueuedMagicItem[sizeof(QueuedMagicItem) == 48 ? 1 : -1];
+#endif
+#line 1435
 
 void __fastcall PreloadModels(MagicItem*);
 unsigned int __fastcall FUN_0044ddc0(void*);
@@ -3010,7 +3026,11 @@ struct KFModel
     int BackgroundTask;
     int m_iActualRefCount;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3017
 typedef char _sizecheck_KFModel[sizeof(KFModel) == 28 ? 1 : -1];
+#endif
+#line 3018
 struct FUN_0044b010_shell : public KFModel
 {
     void KFModel_IncRefCount();
@@ -3054,7 +3074,11 @@ struct KFModel
     int BackgroundTask;
     int m_iActualRefCount;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3061
 typedef char _sizecheck_KFModel[sizeof(KFModel) == 28 ? 1 : -1];
+#endif
+#line 3062
 struct FUN_0044b050_shell : public KFModel
 {
     void KFModel_DecRefCount();
@@ -3105,7 +3129,11 @@ struct LoadedFile : public NiMemObject
     bool m_bFileFlagAtOffsetD;
     char _pad_e[2];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3112
 typedef char _sizecheck_LoadedFile[sizeof(LoadedFile) == 16 ? 1 : -1];
+#endif
+#line 3113
 struct FUN_0044b0f0_shell : public LoadedFile
 {
     void LoadedFile_IncRefCount();
@@ -3167,7 +3195,11 @@ struct LoadedFile : public NiMemObject
     bool m_bFileFlagAtOffsetD;
     char _pad_e[2];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3174
 typedef char _sizecheck_LoadedFile[sizeof(LoadedFile) == 16 ? 1 : -1];
+#endif
+#line 3175
 struct FUN_0044b180_shell : public LoadedFile
 {
     void LoadedFile_DecRefCount();
@@ -3292,7 +3324,11 @@ void* __fastcall Object_InitializeCriticalSection_Thunk(void* apCriticalSection)
 class NiObject;
 namespace fnv_0045bad0 {
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 3299
 typedef char _sizecheck_NiRTTI[sizeof(NiRTTI) == 8 ? 1 : -1];
+#endif
+#line 3300
 
 struct FUN_0045baf0_helper
 {
@@ -4631,9 +4667,17 @@ struct blob8
     char b[8];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4638
 typedef char _sizecheck_TESDescription[sizeof(TESDescription) == 8 ? 1 : -1];
+#endif
+#line 4639
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4640
 typedef char _sizecheck_EffectSetting[sizeof(EffectSetting) == 176 ? 1 : -1];
+#endif
+#line 4641
 struct FUN_00444f10_shell : public ModelLoader
 {
     void ModelLoader_QueueMagicItem(MagicItem*, EffectSetting*, int);
@@ -4679,21 +4723,53 @@ struct TESFaction;
 
 struct TESLevItem;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4686
 typedef char _sizecheck_TESActorBaseData[sizeof(TESActorBaseData) == 52 ? 1 : -1];
+#endif
+#line 4687
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4688
 typedef char _sizecheck_TESContainer[sizeof(TESContainer) == 12 ? 1 : -1];
+#endif
+#line 4689
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4690
 typedef char _sizecheck_BGSTouchSpellForm[sizeof(BGSTouchSpellForm) == 12 ? 1 : -1];
+#endif
+#line 4691
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4692
 typedef char _sizecheck_TESAIForm[sizeof(TESAIForm) == 32 ? 1 : -1];
+#endif
+#line 4693
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4694
 typedef char _sizecheck_TESAttributes[sizeof(TESAttributes) == 12 ? 1 : -1];
+#endif
+#line 4695
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4696
 typedef char _sizecheck_TESAnimation[sizeof(TESAnimation) == 12 ? 1 : -1];
+#endif
+#line 4697
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4698
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
+#endif
+#line 4699
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4700
 typedef char _sizecheck_TESRaceForm[sizeof(TESRaceForm) == 8 ? 1 : -1];
+#endif
+#line 4701
 struct FUN_00444fe0_shell : public ModelLoader
 {
     void ModelLoader_QueueHead(TESNPC*, void*, int, QueuedFile*);
@@ -4822,7 +4898,11 @@ struct KFModel
     int BackgroundTask;
     int m_iActualRefCount;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 4829
 typedef char _sizecheck_KFModel[sizeof(KFModel) == 28 ? 1 : -1];
+#endif
+#line 4830
 struct FUN_004471c0_shell : public ModelLoader
 {
     KFModel* LoadKFModel(char*);
@@ -6115,9 +6195,17 @@ FUN_00441920::FUN_00441920(int apRef, int aePriority) : FUN_004411d0(apRef, aePr
 namespace fnv_00441c50 {
 
 struct LoadedFile;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6123
 typedef char _sizecheck_QueuedFileEntry[sizeof(QueuedFileEntry) == 48 ? 1 : -1];
+#endif
+#line 6124
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6125
 typedef char _sizecheck_QueuedFileLoad[sizeof(QueuedFileLoad) == 56 ? 1 : -1];
+#endif
+#line 6126
 
 int __cdecl ModelLoader_GetArchiveTypeIndexForIOFileIndex(int);
 // Retained: QueuedFileLoad.h lacks the file-name/priority/index constructor
@@ -6369,7 +6457,11 @@ namespace fnv_0043cb50 {
 
 struct FileFormCollection;
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6377
 typedef char _sizecheck_TESTextureList[sizeof(FileEntryList) == 8 ? 1 : -1];
+#endif
+#line 6378
 typedef char _sizecheck_BSFileEntry[sizeof(BSFileEntry) == 16 ? 1 : -1];
 struct DistantTreeTextureInfo
 {
@@ -6377,7 +6469,11 @@ struct DistantTreeTextureInfo
     int m_iTextureSetIndex;
     char m_cTexturePath[128];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6385
 typedef char _sizecheck_TEX_SWAP[sizeof(DistantTreeTextureInfo) == 136 ? 1 : -1];
+#endif
+#line 6386
 struct FUN_0043cb50_shell : public QueuedModel
 {
     void QueueTextureFiles(FileEntryList*);
@@ -6590,7 +6686,11 @@ struct ReferenceIntersectionData
     char Intersect[12];
     char Normal[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 6598
 typedef char _sizecheck_REF_DECAL_DATA[sizeof(ReferenceIntersectionData) == 28 ? 1 : -1];
+#endif
+#line 6599
 struct FUN_0043fed0_shell : public QueuedReference
 {
     void QueuedReference_QueueMe();
@@ -7411,23 +7511,59 @@ struct BipedAnim
     float m_fFadeAlpha;
     TESObjectREFR* m_pActor;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7419
 typedef char _sizecheck_BipedAnim[sizeof(BipedAnim) == 692 ? 1 : -1];
+#endif
+#line 7420
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7421
 typedef char _sizecheck_TESActorBaseData[sizeof(TESActorBaseData) == 52 ? 1 : -1];
+#endif
+#line 7422
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7423
 typedef char _sizecheck_TESContainer[sizeof(TESContainer) == 12 ? 1 : -1];
+#endif
+#line 7424
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7425
 typedef char _sizecheck_BGSTouchSpellForm[sizeof(BGSTouchSpellForm) == 12 ? 1 : -1];
+#endif
+#line 7426
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7427
 typedef char _sizecheck_TESAIForm[sizeof(TESAIForm) == 32 ? 1 : -1];
+#endif
+#line 7428
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7429
 typedef char _sizecheck_TESAttributes[sizeof(TESAttributes) == 12 ? 1 : -1];
+#endif
+#line 7430
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7431
 typedef char _sizecheck_TESAnimation[sizeof(TESAnimation) == 12 ? 1 : -1];
+#endif
+#line 7432
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7433
 typedef char _sizecheck_ActorValueOwner[sizeof(ActorValueOwner) == 4 ? 1 : -1];
+#endif
+#line 7434
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7435
 typedef char _sizecheck_TESRaceForm[sizeof(TESRaceForm) == 8 ? 1 : -1];
+#endif
+#line 7436
 
 typedef char _sizecheck_AutoMemContext[sizeof(AutoMemContext) == 4 ? 1 : -1];
 struct FUN_00441560_shell : public QueuedCharacter
@@ -7630,11 +7766,23 @@ struct blob308
 {
     char b[308];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7638
 typedef char _sizecheck_QueuedFileEntry[sizeof(QueuedFileEntry) == 48 ? 1 : -1];
+#endif
+#line 7639
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7640
 typedef char _sizecheck_QueuedFileLoad[sizeof(QueuedFileLoad) == 56 ? 1 : -1];
+#endif
+#line 7641
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7642
 typedef char _sizecheck_QueuedFaceGenFile[sizeof(QueuedFaceGenFile) == 64 ? 1 : -1];
+#endif
+#line 7643
 
 struct Proc_S
 {
@@ -7870,7 +8018,11 @@ struct KFModel
     int BackgroundTask;
     int m_iActualRefCount;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 7878
 typedef char _sizecheck_KFModel[sizeof(KFModel) == 28 ? 1 : -1];
+#endif
+#line 7879
 struct FUN_004446a0_shell : public ModelLoader
 {
     bool QueueKFModelLoad(char*, int, QueuedFile*);

@@ -1025,7 +1025,11 @@ extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 
 extern "C" unsigned __int64 __rdtsc();
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned long DAT_0126835c;
+#else
 extern "C" unsigned long DAT_0126835c;
+#endif
 extern "C" void _ReadWriteBarrier();
 
 struct ObjectTimerRecord:hkTimerCommand_hkawaveletcompressedanimation {const char* object;};

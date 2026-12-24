@@ -435,7 +435,7 @@ Tile* LocalDialogMenu::DialogMenu_Create(MobileObjectView* apSpeaker, TESTopic* 
         {
             float distance = (*apSpeaker->GetPos() - *g_thePlayer->GetPos()).Length();
             DAT_011d9510->m_pDialogueDepthOfFieldModifier = ImageSpaceModifierInstanceDOF::CreateAndRegister(
-                distance, *DAT_011d46fc.Float(), ImageSpaceModifierInstanceDOF::DOF_BACK, 0.0f, 0.0f, 0.0f);
+                distance, *originalRuntimeFloatSetting1222.Float(), ImageSpaceModifierInstanceDOF::DOF_BACK, 0.0f, 0.0f, 0.0f);
             DAT_011d9510->m_pDialogueDepthOfFieldModifier->ImageSpaceModifierInstance_SetPermanent(true);
         }
         g_thePlayer->SetAimingWeapon(false, false, false);
@@ -580,7 +580,7 @@ void LocalDialogMenu::UpdateDialog()
         break;
     case eCameraZoomOut:
         m_fCameraTransitionTime += g_timeGlobal.FUN_0084d030();
-        m_fCameraTransitionAlpha = 1.0f - BSMIN(m_fCameraTransitionTime / *DAT_011d243c.Float(), 1.0f);
+        m_fCameraTransitionAlpha = 1.0f - BSMIN(m_fCameraTransitionTime / *originalRuntimeFloatSetting1220.Float(), 1.0f);
         if (m_fCameraTransitionAlpha == 0.0)
         {
             DAT_011f21d0 = true;
@@ -599,7 +599,7 @@ void LocalDialogMenu::UpdateDialog()
                               (float)(m_fCameraTransitionAlpha * (DAT_011a008c == 0.0 ? 1.0 : DAT_011a008c / 100.0)),
                               m_eDialogState == eCameraZoomOut);
     g_thePlayer->UpdateCamera(false, false);
-    m_pDialogueDepthOfFieldModifier->FUN_0063f790(*DAT_011d318c.Float() * m_fCameraTransitionAlpha);
+    m_pDialogueDepthOfFieldModifier->FUN_0063f790(*originalRuntimeFloatSetting1223.Float() * m_fCameraTransitionAlpha);
 }
 
 // @fnv 0x00762160

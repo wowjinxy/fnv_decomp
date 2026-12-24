@@ -22,7 +22,11 @@ extern unsigned char DAT_011f3764[NiAnimationKey::NUMKEYTYPES];
 extern unsigned char DAT_011f375e[NiAnimationKey::NUMKEYTYPES];
 extern unsigned char DAT_011f3758[NiAnimationKey::NUMKEYTYPES];
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 25
 FNV_STATIC_ASSERT(sizeof(NiTransformData) == 0x2c);
+#endif
+#line 26
 FNV_STATIC_ASSERT(offsetof(NiTransformData, m_eRotationKeyType) == 0x10);
 FNV_STATIC_ASSERT(offsetof(NiTransformData, m_pkRotationKeys) == 0x20);
 FNV_STATIC_ASSERT(offsetof(NiTransformData, m_pkPositionKeys) == 0x24);

@@ -45,7 +45,11 @@ class ImageSpaceEffect
     // void __cdecl ImageSpaceEffect::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 48
 GETHIT_STATIC_ASSERT(sizeof(ImageSpaceEffect) == 88);
+#endif
+#line 49
 
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceEffect, bIsActive) == 4);
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceEffect, bParamsChanged) == 5);
@@ -79,7 +83,11 @@ class ImageSpaceEffectWithTwoTextures : public ImageSpaceEffect
     // void __cdecl ImageSpaceEffectWithTwoTextures::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 82
 GETHIT_STATIC_ASSERT(sizeof(ImageSpaceEffectWithTwoTextures) == 124);
+#endif
+#line 83
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceEffectWithTwoTextures, pVector4) == 88);
 GETHIT_STATIC_ASSERT(offsetof(ImageSpaceEffectWithTwoTextures, m_kEffectTextures) == 92);
 #endif

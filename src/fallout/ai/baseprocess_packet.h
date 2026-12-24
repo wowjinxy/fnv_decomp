@@ -8,5 +8,9 @@
 
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 11
 FNV_STATIC_ASSERT(sizeof(BaseProcess) == 0x30);
+#endif
+#line 12
 #endif

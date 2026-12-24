@@ -15,5 +15,9 @@ class hkpSerializedTrack1nInfo
     hkArray<hkpSerializedSubTrack1nInfo*> m_subTracks;  // +0xC // src: XBOX_RETAIL_PDB +0xc (old: m_kSubTracks)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18
 typedef char fnv_hk_size_hkpSerializedTrack1nInfo[(sizeof(hkpSerializedTrack1nInfo) == 0x18) ? 1 : -1];
+#endif
+#line 19
 #endif

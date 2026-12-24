@@ -764,7 +764,7 @@ struct SubtitleRecord
 };
 void* __cdecl operator new(unsigned int);
 int __cdecl FUN_00406d30(char*, unsigned int, const char*);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 template <class T> struct SubtitleArray
 {
     void* table;

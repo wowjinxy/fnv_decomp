@@ -1809,8 +1809,8 @@ void TESDataHandler::GenerateDefaultObjects()
     DAT_011cb96c = 0;
     DAT_011cb600 = 0;
     DAT_011ca278 = 0;
-    DAT_011cb298 = 0;
-    DAT_011cb29c = 0;
+    g_pDefaultMaleVoiceType = 0;
+    g_pDefaultFemaleVoiceType = 0;
     DAT_011ca27c = 0;
     DAT_011ca280 = 0;
     DAT_011ca284 = 0;
@@ -1867,23 +1867,23 @@ void TESDataHandler::GenerateDefaultObjects()
         reinterpret_cast<TESFormList*>(pObjectList)->AddToObjectList(DAT_011ca280);
         DAT_011ca280->SetAltered(false);
     }
-    DAT_011cb298 = dynamic_cast<BGSVoiceType*>(TESFormInitFlag::GetFormByID(0x2d));
-    if (!DAT_011cb298)
+    g_pDefaultMaleVoiceType = dynamic_cast<BGSVoiceType*>(TESFormInitFlag::GetFormByID(0x2d));
+    if (!g_pDefaultMaleVoiceType)
     {
-        DAT_011cb298 = new BGSVoiceType;
-        DAT_011cb298->SetRefID(0x2d, true);
-        DAT_011cb298->SetEditorID_AtRuntime("AdultMaleVoice1");
-        GetBGSVoiceTypeList()->AddHead(DAT_011cb298);
-        DAT_011cb298->SetAltered(false);
+        g_pDefaultMaleVoiceType = new BGSVoiceType;
+        g_pDefaultMaleVoiceType->SetRefID(0x2d, true);
+        g_pDefaultMaleVoiceType->SetEditorID_AtRuntime("AdultMaleVoice1");
+        GetBGSVoiceTypeList()->AddHead(g_pDefaultMaleVoiceType);
+        g_pDefaultMaleVoiceType->SetAltered(false);
     }
-    DAT_011cb29c = dynamic_cast<BGSVoiceType*>(TESFormInitFlag::GetFormByID(0x2e));
-    if (!DAT_011cb29c)
+    g_pDefaultFemaleVoiceType = dynamic_cast<BGSVoiceType*>(TESFormInitFlag::GetFormByID(0x2e));
+    if (!g_pDefaultFemaleVoiceType)
     {
-        DAT_011cb29c = new BGSVoiceType;
-        DAT_011cb29c->SetRefID(0x2e, true);
-        DAT_011cb29c->SetEditorID_AtRuntime("AdultFemaleVoice1");
-        GetBGSVoiceTypeList()->AddHead(DAT_011cb29c);
-        DAT_011cb29c->SetAltered(false);
+        g_pDefaultFemaleVoiceType = new BGSVoiceType;
+        g_pDefaultFemaleVoiceType->SetRefID(0x2e, true);
+        g_pDefaultFemaleVoiceType->SetEditorID_AtRuntime("AdultFemaleVoice1");
+        GetBGSVoiceTypeList()->AddHead(g_pDefaultFemaleVoiceType);
+        g_pDefaultFemaleVoiceType->SetAltered(false);
     }
     DAT_011ca53c = dynamic_cast<TESWaterForm*>(TESFormInitFlag::GetFormByID(0x18));
     if (!DAT_011ca53c)
@@ -2501,8 +2501,12 @@ void* TESDataHandler::GetTopicList()
 struct BGSLoadFormBuffer;
 struct BGSSaveFormBuffer;
 struct TESActorBase;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2504
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
 typedef char _sizecheck_TESActorBaseData[sizeof(TESActorBaseData) == 52 ? 1 : -1];
+#endif
+#line 2506
 
 // @fnv 0x00461560
 // pdb: TESActorBaseData::GetMatchesPCLevel | TESDataHandler.obj | debug, upstream name already matches, high
@@ -2846,7 +2850,11 @@ struct Main
     char _pad_ad[3];
     char m_acTrailingData[4];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2858
 typedef char _sizecheck_Main[sizeof(Main) == 180 ? 1 : -1];
+#endif
+#line 2859
 struct FUN_004f6de0_shell : public Main
 {
     bool _GetByte05();
@@ -2912,7 +2920,11 @@ struct TESDataHandlerThread : public BSThread
     char m_acThreadData[12];
     TESDataHandler* pThis;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2924
 typedef char _sizecheck_CompileFilesTask[sizeof(TESDataHandlerThread) == 80 ? 1 : -1];
+#endif
+#line 2925
 
 struct LC3_Node : public TESFormList
 {
@@ -4199,12 +4211,12 @@ char* __fastcall TESBipedModelForm_GetIconDefaultPath(TESBipedModelForm* self)
     return self->icon[0].GetTextureResourcePath();
 }
 
-extern "C" int __cdecl memcmp(const void*, const void*, unsigned int);
+extern "C" int __cdecl memcmp(const void*, const void*, size_t);
 
 extern "C" __declspec(dllimport) int __stdcall FindClose(void*);
-// This unit imports lstrcpy through its original IAT entry.
-#undef lstrcpy
-extern "C" __declspec(dllimport) char* __stdcall lstrcpy(char*, const char*);
+// This unit imports lstrcpyA through its original IAT entry.
+#undef lstrcpyA
+extern "C" __declspec(dllimport) char* __stdcall lstrcpyA(char*, const char*);
 extern "C" __declspec(dllimport) char* __stdcall lstrcatA(char*, const char*);
 
 int strcpy_s(char*, unsigned int, const char*);
@@ -4254,7 +4266,7 @@ bool TESFile::OpenTES(char* ppath, char* pfilename, int accessmode, bool lock)
         filehandle = FindFirstFileA(szFilename, &Data);
         if (filehandle == (void*)-1)
         {
-            lstrcpy(szFilename, m_Path);
+            lstrcpyA(szFilename, m_Path);
             pExt = strchr(m_Filename, '.');
             if (pExt)
             {

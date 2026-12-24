@@ -50,7 +50,11 @@ FNV_STATIC_ASSERT(
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 53
 FNV_STATIC_ASSERT(sizeof(NiTListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffectSimpleDecal___) == 12);
+#endif
+#line 54
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffectSimpleDecal___,
                            m_pkHead) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffectSimpleDecal___,
@@ -87,8 +91,12 @@ class NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffec
     // void* __cdecl DecalNiTPointerListBase<DecalNiTPointerAllocator<unsigned int>,DecalNiPointer<BSTempEffectSimpleDecal> >::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 90
 FNV_STATIC_ASSERT(sizeof(NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffectSimpleDecal___) ==
                   12);
+#endif
+#line 92
 #pragma pack(push, 4)
 class NiTPointerList_NiPointer_BSTempEffectSimpleDecal___
     : public NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiPointer_BSTempEffectSimpleDecal___
@@ -101,7 +109,11 @@ class NiTPointerList_NiPointer_BSTempEffectSimpleDecal___
     // void* __cdecl NiTPointerList<DecalNiPointer<BSTempEffectSimpleDecal> >::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 104
 FNV_STATIC_ASSERT(sizeof(NiTPointerList_NiPointer_BSTempEffectSimpleDecal___) == 12);
+#endif
+#line 105
 #pragma pack(push, 4)
 class NiTListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter_____AntiBloatAllocator
     : public NiTPointerAllocator_unsigned_int_
@@ -117,7 +129,11 @@ FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__BGSDeca
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 120
 FNV_STATIC_ASSERT(sizeof(NiTListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___) == 12);
+#endif
+#line 121
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___, m_pkHead) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___, m_pkTail) == 4);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___, m_kItemCount) == 8);
@@ -128,14 +144,22 @@ class NiTPointerListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___
   public:
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 131
 FNV_STATIC_ASSERT(sizeof(NiTPointerListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___) == 12);
+#endif
+#line 132
 #pragma pack(push, 4)
 class NiTPointerList_BGSDecalEmitter___ : public NiTPointerListBase_NiTPointerAllocator_unsigned_int__BGSDecalEmitter___
 {
   public:
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 138
 FNV_STATIC_ASSERT(sizeof(NiTPointerList_BGSDecalEmitter___) == 12);
+#endif
+#line 139
 #pragma pack(push, 4)
 // pdb: class BGSDecalManager, size 0x28, 6 members
 class BGSDecalManager
@@ -168,7 +192,11 @@ class BGSDecalManager
     // void* __cdecl BGSDecalManager::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 171
 FNV_STATIC_ASSERT(sizeof(BGSDecalManager) == 40);
+#endif
+#line 172
 FNV_STATIC_ASSERT(offsetof(BGSDecalManager, m_pDecalRenderTexture) == 0);
 FNV_STATIC_ASSERT(offsetof(BGSDecalManager, m_bDecalRenderingEnabled) == 4);
 FNV_STATIC_ASSERT(offsetof(BGSDecalManager, m_kSimpleDecalList) == 8);

@@ -533,7 +533,11 @@ class FUN_00d1f730 : public hkpSimpleShapePhantom
     hkpWorldObject* ClonePhantom() const throw();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 536
 typedef char fnv_check_d1f7e0[(sizeof(FUN_00d1f730) == 0x170) ? 1 : -1];
+#endif
+#line 537
 
 // @fnv 0x00d1f7e0
 // pdb: hkpSimpleShapePhantom::clone | hkpSimpleShapePhantom.obj | retail, vtable slot, high

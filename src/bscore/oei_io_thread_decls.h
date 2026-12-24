@@ -9,8 +9,8 @@
 
 struct _iobuf;
 extern "C" int __cdecl fseek(_iobuf*, long, int);
-extern "C" unsigned int __cdecl fread(void*, unsigned int, unsigned int, _iobuf*);
-extern "C" unsigned int __cdecl fwrite(const void*, unsigned int, unsigned int, _iobuf*);
+extern "C" size_t __cdecl fread(void*, size_t, size_t, _iobuf*);
+extern "C" size_t __cdecl fwrite(const void*, size_t, size_t, _iobuf*);
 extern "C" __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void*, unsigned long);
 extern "C" __declspec(dllimport) int __stdcall ReleaseSemaphore(void*, long, long*);
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(volatile long*);
@@ -93,7 +93,11 @@ extern CountingSemaphore* g_pRequestAvailableSemaphore;
 extern CountingSemaphore* g_pShutdownCompleteSemaphore;
 extern RecursiveLock* g_pRequestQueueLock;
 extern BSList<OEI::IO::IORequest*>* g_pIORequestQueue;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 96
 FNV_STATIC_ASSERT(sizeof(OEI::IO::IORequest) == 0x1c);
+#endif
+#line 97
 FNV_STATIC_ASSERT(offsetof(OEI::IO::IORequest, m_eRequestType) == 4);
 FNV_STATIC_ASSERT(offsetof(OEI::IO::IORequest, result) == 0x18);
 #endif

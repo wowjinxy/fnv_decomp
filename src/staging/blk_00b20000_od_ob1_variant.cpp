@@ -2396,7 +2396,7 @@ FUN_00b2e330_It& FUN_00b2e330_It::UpdateState_00b2e330(int _Off)
 // Supplied other-agent string helper model reused with credit; new record copy below.
 namespace record_model {
 extern const unsigned int DAT_010173f0;
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -2739,7 +2739,11 @@ struct FUN_00b2e680
     BxString name;
     NiPoint3 first, second, third;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 2742
 typedef char FUN_00b2e680SizeCheck[(sizeof(FUN_00b2e680) == 0x54) ? 1 : -1];
+#endif
+#line 2743
 struct CheckedRange
 {
 };
@@ -4854,7 +4858,7 @@ void VecQ::UpdateState_00b33bd0(CItQ _Where, unsigned _Count, const ElQ& _Val)
 }  // namespace fnv_00b33bd0
 
 namespace buyUShort {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -5390,7 +5394,7 @@ void __cdecl Object_ProcessState_00b35ca0(unsigned int* first, unsigned count, c
 namespace fnv_00b35ce0 {
 // Supplied other-agent vector model reused withcredit; new swap/move helpers below.
 namespace asgnb36 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -6185,7 +6189,7 @@ asgnb36::AsVector* __cdecl Object_ProcessAndReturnValue_00b35ce0(asgnb36::AsVect
 namespace fnv_00b35da0 {
 // Supplied other-agent vector model reused withcredit; new swap/move helpers below.
 namespace asgnb36 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -7063,7 +7067,7 @@ unsigned short* __cdecl Object_ProcessAndReturnValue_00b35e60(unsigned short* fi
 namespace fnv_00b35f60 {
 // Reuses the supplied other-agent vector helper model with credit; new copy wrapper below.
 namespace asgnb36 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -9973,7 +9977,7 @@ namespace fnv_00b3e520 {
 // Supplied other-agent string helper model reused with credit; new record copy below.
 namespace record_model {
 extern const unsigned int DAT_010173f0;
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -10316,7 +10320,11 @@ struct FUN_00b2e680
     BxString name;
     NiPoint3 first, second, third;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 10319
 typedef char FUN_00b2e680SizeCheck[(sizeof(FUN_00b2e680) == 0x54) ? 1 : -1];
+#endif
+#line 10320
 struct CheckedRange
 {
 };
@@ -10752,7 +10760,7 @@ namespace fnv_00b2e3f0 {
 // Supplied other-agent string helper model reused with credit; new record copy below.
 namespace record_model {
 extern const unsigned int DAT_010173f0;
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -11095,7 +11103,11 @@ struct FUN_00b2e680
     BxString name;
     NiPoint3 first, second, third;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 11098
 typedef char FUN_00b2e680SizeCheck[(sizeof(FUN_00b2e680) == 0x54) ? 1 : -1];
+#endif
+#line 11099
 struct CheckedRange
 {
 };
@@ -11460,7 +11472,7 @@ void VecQ::UpdateState_00b34450(CItQ _Where, unsigned _Count, const ElQ& _Val)
 
 namespace fnv_00b36600 {
 namespace asgnb36 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -12335,7 +12347,7 @@ void __thiscall FUN_00b357d0::UpdateState_00b37190(FUN_00b357d0& o)
 }  // namespace fnv_00b37190
 
 namespace fnv_00b3c3f0 {
-extern "C" unsigned int __cdecl strlen(const char* pcString);
+extern "C" size_t __cdecl strlen(const char* pcString);
 extern "C" int __cdecl memcpy_s(void* pvDst, unsigned int uiDstSize, const void* pvSrc, unsigned int ItemUpdateArray);
 extern "C" int __cdecl memmove_s(void* pvDst, unsigned int uiDstSize, const void* pvSrc, unsigned int ItemUpdateArray);
 void* __cdecl operator new(unsigned int uiSize);
@@ -12660,7 +12672,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -13618,7 +13630,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -15982,7 +15994,7 @@ namespace fnv_00b3a050 {
 extern unsigned int DAT_010173f0;
 namespace treeb3a {
 void FUN_00ec7c56();
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag
@@ -16442,7 +16454,7 @@ template <class T> inline void GvDestroyOne(T* _Ptr)
 {
     _Ptr->~T();
 }
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag

@@ -656,7 +656,7 @@ void BSWin32Audio::Shutdown()
 
 extern "C" char DAT_011f6238;
 extern "C" char DAT_010a3b10, DAT_010a3ae0, DAT_010a3a78, DAT_010a3a38, DAT_010a39f8, DAT_01100fa4;
-extern "C" __declspec(dllimport) void* __stdcall GetModuleHandleA(const char*);
+extern "C" __declspec(dllimport) long __stdcall CoInitialize(void*);
 extern "C" int __stdcall DirectSoundCreate8_00ee81e0(int, void*, int);
 extern "C" void* __cdecl FUN_00ec61c0(void*, int, unsigned);
 struct Sound
@@ -712,7 +712,7 @@ void BSWin32AudioInitialization::SetWindow(int aiWindow)
         return;
     if (g_011f6d9c.uValue.b)
     {
-        GetModuleHandleA(0);
+        CoInitialize(0);
         iResult = DirectSoundCreate8_00ee81e0(0, &this->pDirectSound, 0);
         if (!CheckResult(iResult, &DAT_010a3b10))
             return;

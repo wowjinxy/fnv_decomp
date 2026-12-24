@@ -18,17 +18,41 @@
 #include "../../../include/TESModelList.h"
 #include "../../../include/TESNPC.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 21
 FNV_STATIC_ASSERT(sizeof(TESForm) == 0x18);
+#endif
+#line 22
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 23
 FNV_STATIC_ASSERT(sizeof(TESBoundObject) == 0x30);
+#endif
+#line 24
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 25
 FNV_STATIC_ASSERT(sizeof(TESFullName) == 0xC);
+#endif
+#line 26
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 27
 FNV_STATIC_ASSERT(sizeof(TESModel) == 0x18);
+#endif
+#line 28
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 29
 FNV_STATIC_ASSERT(sizeof(EffectItemList) == 0x10);
+#endif
+#line 30
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 31
 FNV_STATIC_ASSERT(sizeof(MagicItem) == 0x1C);
+#endif
+#line 32
 
 // pdb: class Model, size 0x10 (here 0x1), 4 members
 class Model
@@ -61,7 +85,7 @@ class TaskQueueInterface
 int AppendModelPath(char*, unsigned int, const char*);
 char* strrchr_0040ab30(char*, int);
 extern "C" const char* strrchr(const char*, int);
-extern "C" int _strnicmp(const char*, const char*, unsigned int);
+extern "C" int _strnicmp(const char*, const char*, size_t);
 extern "C" void FormHeapFreeAndLog(const void*);
 
 // Looks up the TESForm for auiID and returns it cast to MagicItemForm or MagicItemObject, otherwise null.

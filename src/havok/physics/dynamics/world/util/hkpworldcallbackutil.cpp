@@ -1478,7 +1478,11 @@ void __cdecl hkpWorldCallbackUtil_fireIslandPostCollideCallback(hkpWorld* world,
 }
 
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long dwTlsIndex);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned long DAT_0126835c;
+#else
 extern "C" unsigned long DAT_0126835c;
+#endif
 
 struct Listener
 {
@@ -2104,7 +2108,11 @@ void __cdecl hkpWorldCallbackUtil_fireConstraintViolated(hkpWorld* world, int co
 
 extern "C" void _ReadWriteBarrier(void);
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned long DAT_0126835c;
+#else
 extern "C" unsigned long DAT_0126835c;
+#endif
 extern "C" char str_010ccaf8;
 extern "C" char str_010ccaec;
 extern "C" char str_010c41f8;

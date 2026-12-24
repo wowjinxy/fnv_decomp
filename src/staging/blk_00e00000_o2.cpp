@@ -81,7 +81,11 @@ void finishLoadedObjecthkpSphereShape(int* pObject, int flag)
 }
 
 namespace fnv_00e009e0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_010305a8 __asm__("_DAT_010305a8");
+#else
 extern "C" void* DAT_010305a8;
+#endif
 extern "C" void* DAT_010d0e18;
 struct FUN_00e009e0_T
 {
@@ -2232,7 +2236,11 @@ CpuOpaque* __cdecl Runtime_GetDAT0126de68Address()
     return &DAT_0126de68;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" int DAT_010d0e18;
+#else
 extern int DAT_010d0e18;
+#endif
 // @fnv 0x00e00a10
 // src: GUESS 0x00e00a10 (confidence: low)
 int* __cdecl Runtime_GetDAT010d0e18Address()

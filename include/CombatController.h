@@ -252,7 +252,11 @@ public:
     void BuildCoveredMoveRequest(PathingRequest* request);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 255
 typedef char CombatControllerSizeCheck[(sizeof(CombatController) == 0x188) ? 1 : -1];
+#endif
+#line 256
 typedef char CombatControllerGroupOffsetCheck[(offsetof(CombatController, m_pCombatData) == 0x80) ? 1 : -1];
 typedef char CombatControllerProcedureOffsetCheck[(offsetof(CombatController, unk8C) == 0x8C) ? 1 : -1];
 typedef char CombatControllerStateOffsetCheck[(offsetof(CombatController, m_pModifier) == 0x9C) ? 1 : -1];

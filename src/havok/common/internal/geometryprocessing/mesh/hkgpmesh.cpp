@@ -3659,8 +3659,16 @@ FUN_00e23af0_cls* FUN_00e23af0_cls::hkgpMeshInternals_Ring_ScalarDtor(unsigned c
 }  // namespace fnv_00e23af0
 
 namespace fnv_00e23b50 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_010eaf50 __asm__("_DAT_010eaf50");
+#else
 extern "C" void* DAT_010eaf50;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_0102e388 __asm__("_DAT_0102e388");
+#else
 extern "C" void* DAT_0102e388;
+#endif
 
 
 
@@ -18106,12 +18114,20 @@ int BigSolver::CheckLinks() throw()
     return mapped > missing;
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18096
 enum { VerifySolverSize = 1 / (sizeof(BigSolver)==0x6e0 ) };
+#endif
+#line 18097
 enum { VerifyBoundarySize = 1 / (sizeof(BoundaryEntry)==0x40 ) };
 enum { VerifyOptionsSize = 1 / (sizeof(ObjB)==0x10 ) };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18099
 enum { VerifyViewSize = 1 / (sizeof(View)==0x0c ) };
 enum { VerifyVertexSize = 1 / (sizeof(VertexRecord)==0x20 ) };
 enum { VerifyTriangleSize = 1 / (sizeof(BNode)==0x50 ) };
+#endif
+#line 18102
 
 
 __forceinline OptVec4 BigSolver::projectWorld(const OptVec4& p) const {

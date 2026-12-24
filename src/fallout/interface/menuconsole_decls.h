@@ -6,9 +6,9 @@
 #include "menuconsole_support.h"
 
 extern "C" char* __cdecl __insecure_strcpy(char*, const char*);
-extern "C" unsigned int __cdecl strlen(const char*);
+extern "C" size_t __cdecl strlen(const char*);
 extern "C" int __cdecl sprintf(char*, const char*, ...);
-extern "C" int __cdecl sprintf_s(char*, unsigned int, const char*, ...);
+extern "C" int __cdecl sprintf_s(char*, size_t, const char*, ...);
 extern "C" int __cdecl sscanf(const char*, const char*, ...);
 extern "C" void* __cdecl fnv_zlib_memset(void*, int, unsigned int);
 namespace console_crt
@@ -46,7 +46,11 @@ extern SettingT_GameSettingCollection_ DAT_011d8d38;
 extern bool DAT_011d8ce4;
 
 #include "../../../include/COMPILER_NAME.h"
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 49
 FNV_STATIC_ASSERT(sizeof(Script) == 0x54);
+#endif
+#line 50
 Tile* FindNamedTile(Tile*, const char*);
 Menu* FindMenuById(int);
 
@@ -64,6 +68,10 @@ void* DynamicCastByRTTI(void*, NiNode*);
 extern unsigned char DAT_011f4428;
 const char* GetName_00700300(Tile*);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 67
 FNV_STATIC_ASSERT(sizeof(BSFile) == 0x158);
+#endif
+#line 68
 FNV_STATIC_ASSERT(sizeof(NiFrustum) == 28);
 #endif

@@ -25,5 +25,9 @@ class hkpCallbackConstraintMotor : public hkpLimitedForceConstraintMotor
     hkUlong m_userData2;  // +0x24 // src: XBOX_RETAIL_PDB +0x24 (old: m_pRefObjectLocalStore)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 28
 typedef char fnv_hk_size_hkpCallbackConstraintMotor[(sizeof(hkpCallbackConstraintMotor) == 0x28) ? 1 : -1];
+#endif
+#line 29
 #endif

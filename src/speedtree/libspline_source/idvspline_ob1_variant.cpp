@@ -1047,7 +1047,7 @@ Pos_b38f40 Spl_b38f40::ProcessAndReturnValue_00b38f40(Pt_b38f40* p0, Pt_b38f40* 
 // Reuses supplied independent string/error helper model with credit.
 // Supplied other-agent vector model reused withcredit; new swap/move helpers below.
 namespace asgnb36 {
-extern "C" unsigned int __cdecl strlen(const char* _Str);
+extern "C" size_t __cdecl strlen(const char* _Str);
 int FUN_00ec7c66(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 int FUN_00ec7c6b(void* _Dst, unsigned int _Size, const void* _Src, unsigned int _Count);
 struct BxSecureTag

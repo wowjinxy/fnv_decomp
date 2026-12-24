@@ -57,7 +57,11 @@ struct blob12
 {
     char b[12];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 60
 typedef char _sizecheck_BaseFormComponent[sizeof(BaseFormComponent) == 4 ? 1 : -1];
+#endif
+#line 61
 struct FUN_00565730_shell : public TESObjectREFR
 {
     void TESObjectREFR_InitScript();

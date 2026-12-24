@@ -29,7 +29,11 @@ class ObstacleTask
     ObstacleTask(const NiPointer<ObstacleData>& apObstacle, OBSTACLE_TASK_TYPE aeType, const NavMeshPtr& aspNavMesh);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 32
 FNV_STATIC_ASSERT(sizeof(ObstacleTask) == 0x10);
+#endif
+#line 33
 FNV_STATIC_ASSERT(offsetof(ObstacleTask, apSearchNavMesh) == 0x0c);
 
 
@@ -42,7 +46,11 @@ typedef NiTMap<bhkRigidBody*, NiPointer<ObstacleData> > RigidBodyObstacleMap;
 #include "../../../include/NavMeshObstacleManager.h"
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 45
 FNV_STATIC_ASSERT(sizeof(LockFreeQueue<bhkRigidBody*>) == 0x40);
+#endif
+#line 46
 FNV_STATIC_ASSERT(offsetof(NavMeshObstacleManager, m_kActiveObstacles) == 0x3c);
 FNV_STATIC_ASSERT(offsetof(NavMeshObstacleManager, m_kActivatedRigidBodies) == 0x60);
 FNV_STATIC_ASSERT(offsetof(NavMeshObstacleManager, RigidBodyObstacleLookup) == 0xe0);

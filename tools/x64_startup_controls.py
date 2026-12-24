@@ -17,7 +17,7 @@ def port_input_menu(source):
                             'FnvInput::SetRumblePreference(apUOpt->field_14 == 1);')
     source = source.replace('g_011e0850.GetBoolValue()', 'FnvInput::RumblePreference()')
     for begin, end in (
-        ('struct HWND__;\nextern "C" __declspec(dllimport) HWND__* __stdcall GetForegroundWindow();',
+        ('struct HWND__;\nextern "C" __declspec(dllimport) HWND__* __stdcall GetActiveWindow();',
          'struct FUN_007cf5c0_Class'),
         ('struct Input151\n{', 'struct Settings151\n{'),
         ('static InputDevice_7d* GetInputDevice_7d()', 'static void ShowInvalidBindingMessage_7d()'),

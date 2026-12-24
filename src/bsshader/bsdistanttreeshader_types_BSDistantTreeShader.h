@@ -64,7 +64,11 @@ class BSDistantTreeShader : public BSShader
     // BSDistantTreeShader& __cdecl BSDistantTreeShader::*(const BSDistantTreeShader&)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 67
 FNV_STATIC_ASSERT(sizeof(BSDistantTreeShader) == 252);
+#endif
+#line 68
 FNV_STATIC_ASSERT(offsetof(BSDistantTreeShader, spRenderPass) == 108);
 FNV_STATIC_ASSERT(offsetof(BSDistantTreeShader, m_spTreeVertexShader) == 116);
 FNV_STATIC_ASSERT(offsetof(BSDistantTreeShader, m_spPixelShaderVariants) == 120);

@@ -518,9 +518,13 @@ class DialogMenuInterfaceCalls
     static void Interface_SetGunScopeVisible(bool);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 521
 FNV_STATIC_ASSERT(sizeof(Menu) == 0x28);
 FNV_STATIC_ASSERT(sizeof(DialogListBox) == 0x30);
 FNV_STATIC_ASSERT(sizeof(LocalDialogMenu) == 0x13C);
+#endif
+#line 524
 FNV_STATIC_ASSERT(offsetof(LocalDialogMenu, m_eGoodbyeState) == 0x2C);
 FNV_STATIC_ASSERT(offsetof(LocalDialogMenu, m_kResponseListBox) == 0x40);
 #endif

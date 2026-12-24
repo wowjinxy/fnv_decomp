@@ -1541,9 +1541,21 @@ void BSShaderNoLightingShell::BSShaderNoLighting_ReloadShaders()
 }
 
 namespace NoLightingConsts {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned int DAT_01202158 __asm__("_DAT_01202158");
+#else
 extern "C" unsigned int DAT_01202158;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned int DAT_01202148 __asm__("_DAT_01202148");
+#else
 extern "C" unsigned int DAT_01202148;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" unsigned int DAT_01202048 __asm__("_DAT_01202048");
+#else
 extern "C" unsigned int DAT_01202048;
+#endif
 }
 
 extern unsigned char DAT_01011584[];

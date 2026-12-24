@@ -240,7 +240,11 @@ void __thiscall FUN_0094c380_Class::CameraCaster_Remove()
 }
 
 namespace fnv_0094c3a0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* _pme __asm__("__pme");
+#else
 extern "C" void* _pme;
+#endif
 extern Setting g_011d9748;
 
 // If _pme is set, stores value multiplied by the float from g_011d9748 into the field at offset 0x274 of _pme.

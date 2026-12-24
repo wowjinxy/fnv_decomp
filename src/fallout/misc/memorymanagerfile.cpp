@@ -21,7 +21,11 @@ void FUN_00878430_shell::SetPtr()
 }
 
 namespace fnv_008784b0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_01083b00 __asm__("_DAT_01083b00");
+#else
 extern "C" void* DAT_01083b00;
+#endif
 
 struct FUN_008784b0
 {

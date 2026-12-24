@@ -846,7 +846,11 @@ void __cdecl hkMultiThreadCheck_staticInit()
 }
 }  // namespace fnv_00cf6b10
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" int DAT_01268794;
+#else
 extern int DAT_01268794;
+#endif
 
 extern "C" __declspec(dllimport) void __stdcall FUN_00fdf05c(int value);
 extern "C" __declspec(dllimport) void __stdcall FUN_00fdf100(int value);

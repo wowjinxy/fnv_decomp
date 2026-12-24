@@ -94,7 +94,11 @@ void AccumWIP::SetShaderPassEnabled(unsigned int uiGroupIndex, bool bFlag)
 extern MemoryManager g_memoryManager;
 
 typedef BSSimpleList<unsigned short> BSShaderAccumulatorPassIndexList;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 92
 FNV_STATIC_ASSERT(sizeof(BSShaderAccumulatorPassIndexList) == 8);
+#endif
+#line 93
 FNV_STATIC_ASSERT(offsetof(BSShaderAccumulatorPassIndexList, m_item) == 0);
 FNV_STATIC_ASSERT(offsetof(BSShaderAccumulatorPassIndexList, m_pkNext) == 4);
 
@@ -467,7 +471,11 @@ struct RenderQueryVolume
     char _pad_1b[1];
     unsigned int m_uiQueryFlags;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 589
 typedef char _sizecheck_ReferenceVolume[sizeof(RenderQueryVolume) == 32 ? 1 : -1];
+#endif
+#line 590
 struct FUN_00b63680_shell : public BSShaderAccumulator
 {
     bool CheckVolumeState(unsigned int, bool);

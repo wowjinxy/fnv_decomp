@@ -221,7 +221,7 @@ struct FUN_004d4de0_Class
     void* __thiscall NiTMap_TESObject_bool_ctor(unsigned int);
 };
 extern "C" void* __cdecl NiMalloc(unsigned int size);
-extern "C" void* __cdecl memset(void* dest, int value, unsigned int count);
+extern "C" void* __cdecl memset(void* dest, int value, size_t count);
 extern int DAT_01020944;
 struct FUN_004d4e40_Class
 {
@@ -363,7 +363,7 @@ struct GlobalObject_0045cfe0
 };
 extern GlobalObject_0045cfe0 g_011c7100;
 void __cdecl TESRenderer_GetNPatchSegments();
-extern float DAT_0118945c;
+extern float g_fGRGamma;
 extern float DAT_011ad83c;
 extern char DAT_011c6fb8;
 extern double _gModifierZero;

@@ -3356,7 +3356,11 @@ struct PoseCount { int unk00, unk04, unk08; PoseSkeleton* skeleton; };
 struct MatrixNine { float xx,xy,xz,yx,yy,yz,zx,zy,zz; };
 struct MatrixQuaternion { float w,x,y,z; void FUN_00a6df40(const MatrixNine*); };
 struct NormalizeView { void normalize_005611c0(); };
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" float DAT_01267c20;
+#else
 extern "C" float DAT_01267c20;
+#endif
 // src: COMMUNITY 0x00c74dd0
 __declspec(noinline) PoseTransform* NI2HK_00c74dd0(void* ptr,NiTransform* source) {
  PoseTransform* output=static_cast<PoseTransform*>(ptr);

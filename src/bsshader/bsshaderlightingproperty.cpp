@@ -237,7 +237,11 @@ void __fastcall BSShaderLightingProperty_CopyTo(Dummy_00b70290* pThis, int edx_v
     pThis->v50(arg);
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 252
 typedef char _sizecheck_NiRTTI[sizeof(NiRTTI) == 8 ? 1 : -1];
+#endif
+#line 253
 struct FUN_00b702b0_shell : public NiRTTI
 {
     void BSShaderLightingProperty_CopyMembers(char*, void*);
@@ -607,7 +611,11 @@ struct CloningProcess
     char m_bExactType;
     char _pad_d[3];
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 622
 typedef char _sizecheck_NiCloningProcess[sizeof(CloningProcess) == 16 ? 1 : -1];
+#endif
+#line 623
 struct FUN_00b6f540_shell : public BSShaderLightingProperty
 {
     void CopyShaderLightingProperty(BSShaderLightingProperty*, CloningProcess*);

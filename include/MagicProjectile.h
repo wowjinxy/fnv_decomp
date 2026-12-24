@@ -84,7 +84,11 @@ public:
     EffectSetting* GetAVEffect();
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 87
 typedef char MagicProjectile_size_check[(sizeof(MagicProjectile) == 0x150) ? 1 : -1];
+#endif
+#line 88
 typedef char MagicProjectile_unk88_offset_check[(offsetof(MagicProjectile, unk88) == 0x88) ? 1 : -1];
 typedef char MagicProjectile_unk8C_offset_check[(offsetof(MagicProjectile, unk8C) == 0x8C) ? 1 : -1];
 typedef char MagicProjectile_unk90_offset_check[(offsetof(MagicProjectile, unk90) == 0x90) ? 1 : -1];

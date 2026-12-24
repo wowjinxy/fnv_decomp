@@ -1766,7 +1766,7 @@ extern int g_target_00ca6600;
 void* bhkNiTriStripsShape_GetRTTI();
 extern int DAT_012680f8;
 extern int DAT_012686d0;
-extern int DAT_012682e4;
+extern int g_fnvDecompCounter;
 void* __cdecl Object_DispatchCommandFour(unsigned int size);
 struct OwnerBase
 {
@@ -1806,7 +1806,7 @@ struct SpawnedObject : public ChainB_cls
     virtual void unkD2();
     SpawnedObject()
     {
-        DAT_012682e4 += 1;
+        g_fnvDecompCounter += 1;
     }
 };
 SpawnedObject* bhkNiTriStripsShape_CreateObject();
@@ -1966,7 +1966,7 @@ extern __declspec(thread) int g_threadAllocationContext;
 void __cdecl bhkSerializable_CloneCritLock();
 void __cdecl bhkSerializable_CloneCritUnlock();
 extern int DAT_010c771c;
-extern int DAT_012682e4;
+extern int g_fnvDecompCounter;
 struct AllocationContextGuard
 {
     int previous;
@@ -1991,7 +1991,7 @@ struct FNVShape : S_00cb79d0_Base
         m_vptr = &DAT_010c44e4;
         ++DAT_012686d0;
         m_vptr = &DAT_010c771c;
-        ++DAT_012682e4;
+        ++g_fnvDecompCounter;
     }
 };
 struct FNVShapeHost
@@ -4477,7 +4477,7 @@ struct ThisCls046
     void bhkShapeCollection_GetViewerStrings(SArr046* apStrings);
     void AppendSubpartNames(SArr046* apStrings);
 };
-extern int DAT_01268340;
+extern int g_spawnCount;
 class FUN_00cabf50 : public bhkSerializable
 {
   public:

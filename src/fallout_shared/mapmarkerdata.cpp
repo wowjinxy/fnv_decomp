@@ -39,7 +39,11 @@ class MapMarkerData
     void SetTravelLocation(bool travelLoc);
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 42
 FNV_STATIC_ASSERT(sizeof(MapMarkerData) == 20);
+#endif
+#line 43
 FNV_STATIC_ASSERT(offsetof(MapMarkerData, LocationName) == 0);
 FNV_STATIC_ASSERT(offsetof(MapMarkerData, cFlags) == 12);
 FNV_STATIC_ASSERT(offsetof(MapMarkerData, m_ucAdditionalFlags) == 13);

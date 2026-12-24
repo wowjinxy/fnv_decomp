@@ -72,7 +72,11 @@ class ParentSpaceNode
     TESObjectCELL* m_pReferenceCell;         // +0x8, 4 bytes
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 75
 FNV_STATIC_ASSERT(sizeof(ParentSpaceNode) == 12);
+#endif
+#line 76
 FNV_STATIC_ASSERT(offsetof(ParentSpaceNode, m_bIsWorldspace) == 0);
 FNV_STATIC_ASSERT(offsetof(ParentSpaceNode, m_pContainingWorldspace) == 4);
 FNV_STATIC_ASSERT(offsetof(ParentSpaceNode, m_pReferenceCell) == 8);
@@ -86,7 +90,11 @@ class TeleportLink
     // void __cdecl TeleportLink::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 89
 FNV_STATIC_ASSERT(sizeof(TeleportLink) == 16);
+#endif
+#line 90
 FNV_STATIC_ASSERT(offsetof(TeleportLink, pPathNodeDoor) == 0);
 FNV_STATIC_ASSERT(offsetof(TeleportLink, m_kDestinationPosition) == 4);
 #pragma pack(push, 4)
@@ -100,7 +108,11 @@ class NavMeshInfoSearchNode
     float m_fCost;             // +0x8, 4 bytes
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 103
 FNV_STATIC_ASSERT(sizeof(NavMeshInfoSearchNode) == 12);
+#endif
+#line 104
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearchNode, pInfo) == 0);
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearchNode, m_fPathingCostCur) == 4);
 FNV_STATIC_ASSERT(offsetof(NavMeshInfoSearchNode, m_fCost) == 8);
@@ -119,7 +131,11 @@ class CompactNavMeshEdgeReference
     // void __cdecl CompactNavMeshEdgeReference::*(char*, unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 122
 FNV_STATIC_ASSERT(sizeof(CompactNavMeshEdgeReference) == 8);
+#endif
+#line 123
 FNV_STATIC_ASSERT(offsetof(CompactNavMeshEdgeReference, m_pLocationNavMesh) == 0);
 FNV_STATIC_ASSERT(offsetof(CompactNavMeshEdgeReference, m_usTriangleID) == 4);
 #pragma pack(push, 4)
@@ -135,7 +151,11 @@ class NavMeshTrianglePathEntry
     // NavMeshTrianglePathEntry& __cdecl NavMeshTrianglePathEntry::*(const NavMeshTrianglePathEntry&)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 138
 FNV_STATIC_ASSERT(sizeof(NavMeshTrianglePathEntry) == 24);
+#endif
+#line 139
 FNV_STATIC_ASSERT(offsetof(NavMeshTrianglePathEntry, Triangle) == 0);
 FNV_STATIC_ASSERT(offsetof(NavMeshTrianglePathEntry, m_fPathingCostCur) == 8);
 FNV_STATIC_ASSERT(offsetof(NavMeshTrianglePathEntry, m_fCost) == 12);
@@ -263,7 +283,11 @@ class PathSmootherPOVDebugTests
     // void* __cdecl PathSmootherPOVDebugTests::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 266
 FNV_STATIC_ASSERT(sizeof(PathSmootherPOVDebugTests) == 48);
+#endif
+#line 267
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, POVPointerArray) == 0);
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, Rays) == 16);
 FNV_STATIC_ASSERT(offsetof(PathSmootherPOVDebugTests, m_kThirdArray) == 32);
@@ -296,7 +320,11 @@ class PacketNodeRecord
     // void* __cdecl PacketNodeRecord::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 299
 FNV_STATIC_ASSERT(sizeof(PacketNodeRecord) == 48);
+#endif
+#line 300
 FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, iFlags) == 0);
 FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, Location) == 4);
 FNV_STATIC_ASSERT(offsetof(PacketNodeRecord, m_pDoorRef) == 44);

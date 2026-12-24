@@ -7785,3 +7785,26 @@ int Object_ProcessAndReturnValue_00a2a720()
     DAT_011f3814 = Object_ConstructObject_00a2a620;
     return 1;
 }
+
+// ---- data these initializers set at startup: zero until they run, as in the original's .bss ----
+unsigned char DAT_011f3655;  // 0x011f3655
+char DAT_011f3656;  // 0x011f3656
+char DAT_011f3668;  // 0x011f3668
+bool FUN_00a28cb0_bRegistered;  // 0x011f3669
+char DAT_011f367c;  // 0x011f367c
+char DAT_011f367e;  // 0x011f367e
+unsigned char DAT_011f3693;  // 0x011f3693
+bool g_A2AD80Initialized;  // 0x011f3694
+unsigned char DAT_011f3696;  // 0x011f3696
+unsigned char DAT_011f3697;  // 0x011f3697
+unsigned char DAT_011f3698;  // 0x011f3698
+char DAT_011f369a;  // 0x011f369a
+unsigned char DAT_011f369c;  // 0x011f369c
+unsigned char DAT_011f3759;  // 0x011f3759
+unsigned char DAT_011f375a;  // 0x011f375a
+unsigned char DAT_011f375b;  // 0x011f375b
+unsigned char DAT_011f375d;  // 0x011f375d
+unsigned char DAT_011f375f;  // 0x011f375f
+void* DAT_011f3788;  // 0x011f3788
+void* DAT_011f378c;  // 0x011f378c
+S_00a2d360_Fn DAT_011f3794;  // 0x011f3794

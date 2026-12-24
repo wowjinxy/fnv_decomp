@@ -292,7 +292,11 @@ void FUN_00613fb0_C::Set(bool abIAmPC)
     bIAmPlayerCharacter = abIAmPC;
 }
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 295
 typedef char _sizecheck_TESFile[sizeof(TESFile) == 1068 ? 1 : -1];
+#endif
+#line 296
 int __cdecl _sprintf_s(char*, unsigned int, const char*, ...);
 int __cdecl __mbsnicmp(const char*, const char*, unsigned int);
 
@@ -383,7 +387,7 @@ int BSFaceGenManager_GetForcedLod()
     return DAT_0119b4e4;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 extern "C" void __cdecl _security_check_cookie(unsigned int);
 struct RaceEditorNameAccess : TESRace
 {
@@ -742,8 +746,8 @@ void TESRace::SetBodyTextureModelPath(int aiIndex, const char* path)
 }
 
 void* __cdecl memset(void*, int, unsigned int);
-extern BGSVoiceType* DAT_011cb298;
-extern BGSVoiceType* DAT_011cb29c;
+extern BGSVoiceType* g_pDefaultMaleVoiceType;
+extern BGSVoiceType* g_pDefaultFemaleVoiceType;
 extern const char* DAT_01199fe8[2][8];
 extern const char* DAT_0119a028[2][8];
 extern const char* DAT_0119a068[2][3];
@@ -768,8 +772,8 @@ void TESRace::ResetFormData()
     }
     m_apDefaultHairStyles[0] = 0;
     m_apDefaultHairStyles[1] = 0;
-    m_apDefaultVoiceTypes[0] = DAT_011cb298;
-    m_apDefaultVoiceTypes[1] = DAT_011cb29c;
+    m_apDefaultVoiceTypes[0] = g_pDefaultMaleVoiceType;
+    m_apDefaultVoiceTypes[1] = g_pDefaultFemaleVoiceType;
     m_fFaceGenMainClamp = 0.0f;
     m_fFaceGenFaceClamp = 0.0f;
     m_acDefaultHairColors[0] = 0;
@@ -805,7 +809,7 @@ void TESRace::ResetFormData()
     m_pYoungerRace = 0;
 }
 
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 bool __cdecl TESForm_QEndianSwapOnSave();
 void __cdecl TESForm_AddChunk(unsigned int);
 void __cdecl TESForm_AddChunkArray(unsigned int, const void*, unsigned int);
@@ -1698,7 +1702,7 @@ template <int N> struct RaceLoadEndianTag
 };
 void __cdecl BSEndian_00401080(int*, RaceLoadEndianTag<4>);
 void* __cdecl ourMemset(void*, int, unsigned int);
-extern "C" void* __cdecl _alloca(unsigned int);
+extern "C" void* __cdecl _alloca(size_t);
 
 struct RaceLoadReactionEndian
 {

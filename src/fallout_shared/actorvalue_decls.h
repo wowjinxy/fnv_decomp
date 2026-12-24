@@ -9,7 +9,11 @@
 #define FNV_JOIN_IMPL(a, b) a##b
 #define FNV_JOIN(a, b) FNV_JOIN_IMPL(a, b)
 #define FNV_STATIC_ASSERT(condition) typedef char FNV_JOIN(fnv_static_assert_, __LINE__)[(condition) ? 1 : -1]
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 12
 FNV_STATIC_ASSERT(sizeof(void*) == 4);
+#endif
+#line 13
 FNV_STATIC_ASSERT(sizeof(long) == 4);
 class EffectSetting;
 class TESFaction;
@@ -33,25 +37,41 @@ class TESSound;
 #include "../../include/TESObjectWEAP.h"
 #include "../../include/TESTexture.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 36
 FNV_STATIC_ASSERT(sizeof(BSSimpleList<void*>) == 8);
 FNV_STATIC_ASSERT(sizeof(BSStringT<char>) == 8);
+#endif
+#line 38
 #include "../../include/ENUM_FORM_ID.h"
 
 extern "C" void* __cdecl _alloca(size_t auiBytes);
 #include "../../include/CHUNK_ID.h"
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 44
 FNV_STATIC_ASSERT(sizeof(BaseFormComponent) == 0x4);
+#endif
+#line 45
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 47
 FNV_STATIC_ASSERT(sizeof(TESForm) == 0x18);
+#endif
+#line 48
 FNV_STATIC_ASSERT(offsetof(TESForm, cFormType) == 0x4);
 FNV_STATIC_ASSERT(offsetof(TESForm, iFormFlags) == 0x8);
 FNV_STATIC_ASSERT(offsetof(TESForm, iFormID) == 0xC);
 FNV_STATIC_ASSERT(offsetof(TESForm, m_kSourceFiles) == 0x10);
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 54
 FNV_STATIC_ASSERT(sizeof(TESFullName) == 0xC);
+#endif
+#line 55
 FNV_STATIC_ASSERT(offsetof(TESFullName, m_kName) == 0x4);
 
 #include "../../include/ActorValue.h"
@@ -129,7 +149,7 @@ unsigned char ToArrayIndex(int, Index);
 }
 bool ActorValue_IsAttribute(ActorValue::Index);
 int MinInt(int, int);
-extern "C" int __cdecl sprintf_s(char*, unsigned int, const char*, ...);
+extern "C" int __cdecl sprintf_s(char*, size_t, const char*, ...);
 class GlobalObject_0066ef90
 {
   public:

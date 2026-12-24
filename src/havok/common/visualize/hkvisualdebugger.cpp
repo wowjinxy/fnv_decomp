@@ -867,7 +867,11 @@ struct DefaultProcessSlot
 };
 extern "C" int __cdecl hkString_strCmp(unsigned int taggedObject, unsigned int wanted);
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" hkError* DAT_01268360 __asm__("_DAT_01268360");
+#else
 extern "C" hkError* DAT_01268360;
+#endif
 struct FUN_00cd1610_cls
 {
     unsigned int unk00;

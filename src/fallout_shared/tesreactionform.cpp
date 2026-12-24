@@ -512,7 +512,11 @@ struct GlobalObject_0045cf30
 };
 extern SaveC400* DAT_011de45c;
 extern GlobalObject_0045cf30 DAT_011de4e8;
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C" const char str_0101d4c8[];
+#else
 extern const char str_0101d4c8[];
+#endif
 extern const char str_010153a0[];
 extern const char str_0101536c[];
 extern const char str_01015318[];

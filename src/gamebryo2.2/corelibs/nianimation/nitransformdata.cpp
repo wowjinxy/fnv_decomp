@@ -578,10 +578,10 @@ template <class T> inline void TransformDataReadEnum(NiStream& stream, T& value)
     stream.Istr().Read(&serialized, sizeof(serialized));
     value = static_cast<T>(serialized);
 }
-extern TimedRotationKey*(__cdecl* DAT_011f3de0[])(NiStream&, unsigned int);
+extern TimedRotationKey*(__cdecl* g_apfnCreateKey[])(NiStream&, unsigned int);
 extern PositionKeyInterpolator*(__cdecl* DAT_011f3dc8[])(NiStream&, unsigned int);
 extern TimedAnimationKey*(__cdecl* DAT_011f3db0[])(NiStream&, unsigned int);
-extern void(__cdecl* DAT_011f37b0[])(TimedRotationKey*, unsigned int, unsigned char);
+extern void(__cdecl* g_apfnFillDerived[])(TimedRotationKey*, unsigned int, unsigned char);
 extern void(__cdecl* DAT_011f3798[])(PositionKeyInterpolator*, unsigned int, unsigned char);
 extern void(__cdecl* DAT_011f3780[])(TimedAnimationKey*, unsigned int, unsigned char);
 typedef TimedRotationKey*(__cdecl* RotCreateFunction)(NiStream&, unsigned int);
@@ -592,11 +592,11 @@ inline unsigned char GetRotKeySize(NiAnimationKey::KeyType type)
 }
 inline RotCreateFunction GetRotCreateFunction(NiAnimationKey::KeyType type)
 {
-    return DAT_011f3de0[type];
+    return g_apfnCreateKey[type];
 }
 inline RotLoadFunction GetRotLoadFunction(NiAnimationKey::KeyType type)
 {
-    return DAT_011f37b0[type];
+    return g_apfnFillDerived[type];
 }
 typedef PositionKeyInterpolator*(__cdecl* PosCreateFunction)(NiStream&, unsigned int);
 typedef void(__cdecl* PosLoadFunction)(PositionKeyInterpolator*, unsigned int, unsigned char);

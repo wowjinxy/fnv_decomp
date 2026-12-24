@@ -35,7 +35,11 @@ class ListBoxItem_ItemChange___;
 
 
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 38
 FNV_STATIC_ASSERT(sizeof(InventoryMenu) == 0x124);
+#endif
+#line 39
 FNV_STATIC_ASSERT(offsetof(InventoryMenu, m_pTiles) == 0x28);
 FNV_STATIC_ASSERT(offsetof(InventoryMenu, m_iCurrentTab) == 0x84);
 FNV_STATIC_ASSERT(offsetof(InventoryMenu, m_kPageStates) == 0x88);

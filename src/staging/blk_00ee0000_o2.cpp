@@ -51,7 +51,11 @@ FUN_00ee8a10::FUN_00ee8a10(const FUN_00ee8a10& src)
 }
 
 namespace fnv_00eea710 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* _EmptyFS __asm__("__EmptyFS");
+#else
 extern "C" void* _EmptyFS;
+#endif
 
 struct FUN_00eea710_class
 {

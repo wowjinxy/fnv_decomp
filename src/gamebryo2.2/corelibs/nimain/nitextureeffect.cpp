@@ -215,7 +215,11 @@ bool FindTexTypeIndex(const NiFixedString& kType, unsigned int& uiType)
 }
 
 namespace fnv_00a92bd0 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_0109fd0c __asm__("_DAT_0109fd0c");
+#else
 extern "C" void* DAT_0109fd0c;
+#endif
 
 struct RegistrationManager
 {

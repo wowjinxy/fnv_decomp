@@ -5143,7 +5143,7 @@ extern "C" const ::LocalM128 DAT_010c4c10; // mask xyz
 extern "C" const ::LocalM128 DAT_010c7170; // 1.0 splat
 
 extern "C" const float DAT_01012068;
-extern "C" __declspec(dllimport) int __stdcall IsBadWritePtr(void*,unsigned int);
+extern "C" __declspec(dllimport) int __stdcall IsBadWritePtr(void*,size_t);
 static __forceinline void StoreTimer(DWORD& out) { DWORD stamp; __assume(!IsBadWritePtr(&stamp,sizeof(stamp)));
 __asm {
 rdtsc

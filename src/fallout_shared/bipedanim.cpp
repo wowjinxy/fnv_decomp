@@ -581,7 +581,7 @@ void BipedAnim::QueueSkinTextures(unsigned int aiModelSkinFlags, IO_TASK_PRIORIT
 {
     if (!aiModelSkinFlags)
         return;
-    TESNPC* npc = (TESNPC*)dynamic_cast<TESFaction*>(m_pActor->GetObjectReference());
+    TESNPC* npc = dynamic_cast<TESNPC*>(m_pActor->GetObjectReference());
     if (npc)
     {
         if (aiModelSkinFlags & 2)

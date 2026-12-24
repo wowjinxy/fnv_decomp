@@ -36,8 +36,8 @@ public:
 #include "../../include/Setting.h"
 
 // Unit-specific declarations; TESForm comes from the shared reference header.
-extern "C" void* memset(void*, int, unsigned int);
-extern "C" void* _alloca(unsigned int);
+extern "C" void* memset(void*, int, size_t);
+extern "C" void* _alloca(size_t);
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 class TerminalMenuItem
@@ -53,8 +53,12 @@ class TerminalMenuItem
     void TERMINAL_MENU_ITEM_RunResultScript(Script* apActivator);
 };
 extern ScriptVariableInfo* DAT_011c83d4;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 56
 typedef char terminal_size_check[sizeof(BGSTerminal) == 0xa8 ? 1 : -1];
 typedef char menu_item_size_check[sizeof(TerminalMenuItem) == 0x78 ? 1 : -1];
+#endif
+#line 58
 int Warning();
 int Warning(const char*, ...);
 unsigned int SetWarningState(bool);
@@ -705,7 +709,7 @@ void BGSTerminal::ClearData()
     reinterpret_cast<TerminalStateAccess*>(this)->BGSTerminal_ClearMenuItemList();
 }
 
-extern "C" void* memcpy(void*, const void*, unsigned int);
+extern "C" void* memcpy(void*, const void*, size_t);
 
 struct TerminalPasswordAccess
 {
@@ -747,7 +751,7 @@ void BGSTerminal::CopyFrom(const TESForm* apCopy)
     TESObjectACTI::CopyFrom(pTerminal);
 }
 
-extern "C" int __cdecl memcmp(const void*, const void*, unsigned int);
+extern "C" int __cdecl memcmp(const void*, const void*, size_t);
 
 struct TerminalStringCmp
 {

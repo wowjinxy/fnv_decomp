@@ -16,27 +16,47 @@ class ImageSpaceEffectMultiTexture;
 // the exe's NiTPrimitiveArray<ImageSpaceEffect*> (the name spells the instantiation)
 typedef NiTPrimitiveArray<ImageSpaceEffect*> NiTPrimitiveArray_ImageSpaceEffect___;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 19
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_ImageSpaceEffect___) == 16);
+#endif
+#line 20
 #pragma pack(push, 4)
 // the exe's NiTPrimitiveArray<VatsScanEffectParamLocalForm*> (the name spells the instantiation)
 typedef NiTPrimitiveArray<VatsScanEffectParamLocalForm*> NiTPrimitiveArray_VatsScanEffectParamLocalForm___;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 24
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_VatsScanEffectParamLocalForm___) == 16);
+#endif
+#line 25
 #pragma pack(push, 4)
 // the exe's NiTPrimitiveArray<ImageSpaceTexture*> (the name spells the instantiation); declared here: void SetSize(unsigned int size);
 typedef NiTPrimitiveArray<ImageSpaceTexture*> NiTPrimitiveArray_ImageSpaceTexture___;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 29
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_ImageSpaceTexture___) == 16);
+#endif
+#line 30
 #pragma pack(push, 4)
 // the exe's NiTPrimitiveArray<ImageSpaceEffect__EffectInput*> (the name spells the instantiation)
 typedef NiTPrimitiveArray<ImageSpaceEffect__EffectInput*> NiTPrimitiveArray_ImageSpaceEffect__EffectInput___;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 34
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_ImageSpaceEffect__EffectInput___) == 16);
+#endif
+#line 35
 #pragma pack(push, 4)
 // the exe's NiTPrimitiveArray<int> (the name spells the instantiation)
 typedef NiTPrimitiveArray<int> NiTPrimitiveArray_int_;
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 39
 FNV_STATIC_ASSERT(sizeof(NiTPrimitiveArray_int_) == 16);
+#endif
+#line 40
 #pragma pack(push, 4)
 // pdb: class ImageSpaceEffect, size 0x58, 7 members
 class ImageSpaceEffect
@@ -65,7 +85,11 @@ class ImageSpaceEffect
     // void __cdecl ImageSpaceEffect::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 68
 FNV_STATIC_ASSERT(sizeof(ImageSpaceEffect) == 88);
+#endif
+#line 69
 FNV_STATIC_ASSERT(offsetof(ImageSpaceEffect, m_ppVirtualMethodTable) == 0);
 FNV_STATIC_ASSERT(offsetof(ImageSpaceEffect, bIsActive) == 4);
 FNV_STATIC_ASSERT(offsetof(ImageSpaceEffect, bParamsChanged) == 5);
@@ -93,5 +117,9 @@ class ImageSpaceEffectMultiTexture : public ImageSpaceEffect
     // void __cdecl ImageSpaceEffectMultiTexture::*()
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 96
 FNV_STATIC_ASSERT(sizeof(ImageSpaceEffectMultiTexture) == 88);
+#endif
+#line 97
 #endif

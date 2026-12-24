@@ -288,7 +288,11 @@ class Direct3DResourceRecord
     unsigned long m_uiFieldAtOffset14;  // +0x14, 4 bytes
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 291
 FNV_STATIC_ASSERT(sizeof(Direct3DResourceRecord) == 24);
+#endif
+#line 292
 FNV_STATIC_ASSERT(offsetof(Direct3DResourceRecord, Flags) == 0);
 FNV_STATIC_ASSERT(offsetof(Direct3DResourceRecord, m_uiResourceId) == 4);
 FNV_STATIC_ASSERT(offsetof(Direct3DResourceRecord, ResourceEntry) == 8);
@@ -386,7 +390,11 @@ FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiD3DSh
 #pragma pack(push, 4)
 
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 389
 FNV_STATIC_ASSERT(sizeof(NiTListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___) == 12);
+#endif
+#line 390
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___, m_pkHead) == 0);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___, m_pkTail) == 4);
 FNV_STATIC_ASSERT(offsetof(NiTListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___, m_kItemCount) == 8);
@@ -420,7 +428,11 @@ class NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface_
     // void* __cdecl NiTPointerListBase<NiTPointerAllocator<unsigned int>,NiD3DShaderInterface *>::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 423
 FNV_STATIC_ASSERT(sizeof(NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___) == 12);
+#endif
+#line 424
 #pragma pack(push, 4)
 class NiTPointerList_NiD3DShaderInterface___
     : public NiTPointerListBase_NiTPointerAllocator_unsigned_int__NiD3DShaderInterface___
@@ -433,7 +445,11 @@ class NiTPointerList_NiD3DShaderInterface___
     // void* __cdecl NiTPointerList<NiD3DShaderInterface *>::*(unsigned int)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 436
 FNV_STATIC_ASSERT(sizeof(NiTPointerList_NiD3DShaderInterface___) == 12);
+#endif
+#line 437
 #pragma pack(push, 4)
 class ShaderConstantLayout
 {
@@ -786,7 +802,11 @@ class GraphicsRenderer : public NiRenderer
     unsigned int GetRenderTargetHeight();
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 789
 FNV_STATIC_ASSERT(sizeof(GraphicsRenderer) == 2432);
+#endif
+#line 790
 FNV_STATIC_ASSERT(offsetof(GraphicsRenderer, RendererStateRecord) == 640);
 FNV_STATIC_ASSERT(offsetof(GraphicsRenderer, m_uiSecondUnsignedValue) == 644);
 FNV_STATIC_ASSERT(offsetof(GraphicsRenderer, m_bDeviceFlag) == 648);

@@ -72,7 +72,11 @@ void __cdecl Object_UpdateFields_009fa040(int* a)
 }
 
 namespace fnv_009fa180 {
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* __cdecl DAT_00fdf1c0 __asm__("_DAT_00fdf1c0");
+#else
 extern "C" void* __cdecl DAT_00fdf1c0;
+#endif
 
 // @fnv 0x009fa180
 // src: GUESS 0x009fa180 (confidence: low)
@@ -1565,8 +1569,16 @@ int __stdcall Object_GetField10_009fa8a0(FUN_009fa8a0_cls* a1)
     return a1->m_10;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01093d28;
+#else
 extern "C" int DAT_01093d28;
+#endif
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" int DAT_01093cf8;
+#else
 extern "C" int DAT_01093cf8;
+#endif
 struct EntryObject
 {
     void* volatile vtable;
@@ -2638,7 +2650,7 @@ int __stdcall Runtime_UpdateState_009f9cd0(int a)
 
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
-extern "C" void* __cdecl memset(void*, int, unsigned int);
+extern "C" void* __cdecl memset(void*, int, size_t);
 
 struct AllocSysInfo
 {
@@ -2796,7 +2808,7 @@ int FnvCpu_FUN_009fd0f0_CpuObject::NiInitOptions_GetAllocator()
     return value;
 }
 
-extern "C" int __cdecl memcmp(const void*, const void*, unsigned int);
+extern "C" int __cdecl memcmp(const void*, const void*, size_t);
 
 // Exe 0x009f9a80: unit-local Vector4f view; declarations and layout are preserved.
 struct BlkVector4fView
@@ -3235,7 +3247,7 @@ struct SampleProperties
     int cbBuffer;
 };
 
-extern "C" void* __cdecl memmove(void* dst, const void* src, unsigned int n);
+extern "C" void* __cdecl memmove(void* dst, const void* src, size_t n);
 
 // Copies a subset of MediaSample fields into a SampleProperties struct at pDest, clearing the 0x20 sample flag and zeroing pMediaType when the 0x8 flag is unset.
 // @fnv 0x009fa960
@@ -4544,7 +4556,7 @@ struct S9fcc60_Base
 };
 
 __declspec(nothrow) void* __cdecl FormHeap_Allocate(unsigned int size);
-extern "C" __declspec(dllimport) __declspec(nothrow) void* __stdcall VirtualAlloc(void* address, unsigned int size,
+extern "C" __declspec(dllimport) __declspec(nothrow) void* __stdcall VirtualAlloc(void* address, size_t size,
                                                                                   unsigned int allocationType,
                                                                                   unsigned int protect);
 
@@ -4680,7 +4692,7 @@ int __stdcall CompareWideStrings(const wchar_t* p, const wchar_t* q)
 }  // namespace fnv_009fd030
 
 extern "C" __declspec(dllimport) void* __stdcall CoTaskMemAlloc(unsigned long cb);
-extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int size);
+extern "C" void* __cdecl memcpy(void* dst, const void* src, size_t size);
 int __stdcall strlen_w(const wchar_t* psz);
 
 // Allocates a CoTaskMemAlloc'd copy of psz, writes the pointer to ppszReturn, and returns HRESULT.

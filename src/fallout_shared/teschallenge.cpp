@@ -24,7 +24,11 @@
 #include "../../include/TESQuest.h"
 #include "../../include/BGSSaveFormBuffer.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 27
 FNV_STATIC_ASSERT(sizeof(BGSMessageIcon) == 16);
+#endif
+#line 28
 FNV_STATIC_ASSERT(offsetof(BGSMessageIcon, Icon) == 4);
 FNV_STATIC_ASSERT(sizeof(ChallengeData) == 24);
 FNV_STATIC_ASSERT(offsetof(ChallengeData, m_iPrimaryValue) == 0);
@@ -37,7 +41,11 @@ FNV_STATIC_ASSERT(offsetof(ChallengeData, IndexedRecordValueTriple) == 20);
 FNV_STATIC_ASSERT(sizeof(ChallengeProgress) == 8);
 FNV_STATIC_ASSERT(offsetof(ChallengeProgress, iProgress) == 0);
 FNV_STATIC_ASSERT(offsetof(ChallengeProgress, m_iCompletionCount) == 4);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 40
 FNV_STATIC_ASSERT(sizeof(TESChallenge) == 124);
+#endif
+#line 41
 FNV_STATIC_ASSERT(offsetof(TESChallenge, data) == 84);
 FNV_STATIC_ASSERT(offsetof(TESChallenge, progress) == 108);
 FNV_STATIC_ASSERT(offsetof(TESChallenge, m_pPrimaryForm) == 116);

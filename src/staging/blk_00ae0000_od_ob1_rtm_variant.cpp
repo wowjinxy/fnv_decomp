@@ -4115,7 +4115,7 @@ extern "C" int __cdecl _splitpath_s(const char* source, char* drive, unsigned in
                                     char* extension, unsigned int extensionSize);
 extern "C" int __cdecl _makepath_s(char* result, unsigned int resultSize, const char* drive, const char* directory,
                                    const char* filename, const char* extension);
-extern unsigned int DAT_011f804c;
+extern unsigned int g_uiMatchFlags;
 void __cdecl WildCard_MakeString(char* apDest, const char* apSrc);
 extern "C" __declspec(dllimport) int __stdcall WriteFile(void*, const void*, unsigned long, unsigned long*, void*);
 struct SystemFileWriter : Win32ReadFile

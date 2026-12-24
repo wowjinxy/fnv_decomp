@@ -15,5 +15,9 @@ class hkpVehicleDefaultVelocityDamper : public hkpVehicleVelocityDamper
     hkReal m_collisionThreshold;    // +0x10 // src: XBOX_RETAIL_PDB +0x10 (old: m_fCollisionThreshold)
 };
 #pragma pack(pop)
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 18
 typedef char fnv_hk_size_hkpVehicleDefaultVelocityDamper[(sizeof(hkpVehicleDefaultVelocityDamper) == 0x14) ? 1 : -1];
+#endif
+#line 19
 #endif

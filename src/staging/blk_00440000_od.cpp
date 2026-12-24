@@ -399,7 +399,11 @@ void* __thiscall FUN_0044d6c0_class::std_bad_alloc_bad_alloc(void** p)
     return this;
 }
 
+#ifdef __clang__   // clang: one name, one language linkage; this declaration takes the earlier one's
+extern "C++" void* DAT_010176f8;
+#else
 extern "C" void* DAT_010176f8;
+#endif
 
 struct FUN_0044d6f0_This
 {
@@ -6675,7 +6679,7 @@ struct ListX
     int m0, m4, m8, mc;
     FUN_0044ed50* m10;
 };
-extern "C" void* __cdecl memcpy(void*, const void*, unsigned);
+extern "C" void* __cdecl memcpy(void*, const void*, size_t);
 struct OwnerX
 {
     ListX* m0;

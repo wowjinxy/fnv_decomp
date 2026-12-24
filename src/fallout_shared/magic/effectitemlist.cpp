@@ -53,7 +53,11 @@ struct blob8
     char b[8];
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 56
 typedef char _sizecheck_EffectItem[sizeof(EffectItem) == 36 ? 1 : -1];
+#endif
+#line 57
 
 // @fnv 0x004065e0
 // src: XBOX_PDB 0x004065e0

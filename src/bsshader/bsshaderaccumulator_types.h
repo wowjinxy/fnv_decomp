@@ -108,7 +108,11 @@ public:
     long RecursionCount;
     void* OwningThread;
 };
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 111
 FNV_STATIC_ASSERT(sizeof(AccumulatorCriticalSection) == 0x1C);
+#endif
+#line 112
 enum BSShaderAccumulator__etAccumulationMode
 {
     BSShaderAccumulator__etAccumulationMode_BSSA_ACCUMNORMAL = 0,

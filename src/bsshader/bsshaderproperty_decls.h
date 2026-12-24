@@ -43,6 +43,10 @@ template <class T, class TAlloc> inline unsigned int NiTArray<T, TAlloc>::Add(co
 }
 template <> void NiTArray<BSShaderProperty::ShaderPassEntry*, NiTNewInterface<BSShaderProperty::ShaderPassEntry*> >::SetSize(unsigned int);
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 46
 FNV_STATIC_ASSERT(sizeof(BSShaderProperty::ShaderPassEntry) == 16);
 FNV_STATIC_ASSERT(sizeof(BSShaderProperty::ShaderPassList) == 20);
+#endif
+#line 48
 #endif

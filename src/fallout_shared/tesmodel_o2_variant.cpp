@@ -6,7 +6,11 @@
 // Functions are listed by their @fnv annotations; compile flags inferred from the PC code.
 #include "../../include/FileEntryList.h"
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 9
 typedef char _sizecheck_TESTextureList[sizeof(FileEntryList) == 8 ? 1 : -1];
+#endif
+#line 10
 struct FUN_008c1be0_shell
 {
     void bhkTTNode_TESObjectREFR_GetFlags(int param_1);
@@ -85,7 +89,11 @@ struct PrimaryBase
     int unk2C;
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 88
 typedef char _sizecheck_PrimaryBase[sizeof(PrimaryBase) == 0x30 ? 1 : -1];
+#endif
+#line 89
 
 struct SecondaryBase
 {

@@ -32,5 +32,9 @@ class LocationDescriptor
     TESObjectREFR* ResolveLocationReference(MobileObject* apActor);
 };
 
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 35
 typedef char PackageLocation_size_check[sizeof(LocationDescriptor) == 12 ? 1 : -1];
+#endif
+#line 36
 #endif

@@ -16,7 +16,11 @@ FNV_STATIC_ASSERT(offsetof(NiColor, g) == 4);
 FNV_STATIC_ASSERT(offsetof(NiColor, b) == 8);
 struct ListProxy;
 struct DataProxy;
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 19
 FNV_STATIC_ASSERT(sizeof(TESRegion) == 56);
+#endif
+#line 20
 FNV_STATIC_ASSERT(offsetof(TESRegion, m_pRegionDataList) == 24);
 FNV_STATIC_ASSERT(offsetof(TESRegion, pRegionPointList) == 28);
 FNV_STATIC_ASSERT(offsetof(TESRegion, m_pContainingWorldspace) == 32);

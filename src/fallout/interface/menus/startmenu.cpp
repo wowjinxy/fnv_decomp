@@ -142,12 +142,20 @@ class GlobalObject_00709f00
 #pragma pack(pop)
 
 FNV_STATIC_ASSERT(offsetof(StartMenu, m_pTiles) == 0x28);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 144
 FNV_STATIC_ASSERT(sizeof(ListBox<int>) == 0x30);
+#endif
+#line 145
 FNV_STATIC_ASSERT(offsetof(ListBox<int>, m_pListTile) == 0xC);
 FNV_STATIC_ASSERT(offsetof(ListBox<int>, usFlags) == 0x2C);
+#ifndef _WIN64   // a 32-bit layout (4-byte pointers): checked on 32-bit builds
+#line 147
 FNV_STATIC_ASSERT(sizeof(StartMenu::Option) == 0x10);
 FNV_STATIC_ASSERT(sizeof(StartMenu::UserOption) == 0x30);
 FNV_STATIC_ASSERT(sizeof(StartMenu::OptionListBox) == 0x30);
+#endif
+#line 150
 FNV_STATIC_ASSERT(offsetof(StartMenu, m_kFirstOptionListBox) == 0x84);
 FNV_STATIC_ASSERT(offsetof(StartMenu, m_kDownloadOptions) == 0x114);
 FNV_STATIC_ASSERT(offsetof(StartMenu, m_kOptionIndexList) == 0x144);
@@ -2671,7 +2679,7 @@ unsigned int ListBox<T>::CountUnfilteredItems()
 template unsigned int ListBox<StartMenu::Option*>::CountUnfilteredItems();
 
 struct HWND__;
-extern "C" __declspec(dllimport) HWND__* __stdcall GetForegroundWindow();
+extern "C" __declspec(dllimport) HWND__* __stdcall GetActiveWindow();
 struct DIGUID
 {
     unsigned long Data1;
@@ -2728,12 +2736,12 @@ void MouseInputStandIn::RecreateDevice(bool abNonExclusive)
         *(IDirectInputDevice8A**)((char*)this + 0x30) = pDevice;
         if (abNonExclusive)
         {
-            hr = (*(IDirectInputDevice8A**)((char*)this + 0x30))->SetCooperativeLevel(GetForegroundWindow(), 2 | 4);
+            hr = (*(IDirectInputDevice8A**)((char*)this + 0x30))->SetCooperativeLevel(GetActiveWindow(), 2 | 4);
             *(unsigned int*)((char*)this + 4) |= 8;
         }
         else
         {
-            hr = (*(IDirectInputDevice8A**)((char*)this + 0x30))->SetCooperativeLevel(GetForegroundWindow(), 1 | 4);
+            hr = (*(IDirectInputDevice8A**)((char*)this + 0x30))->SetCooperativeLevel(GetActiveWindow(), 1 | 4);
             *(unsigned int*)((char*)this + 4) &= ~8;
         }
         switch (hr)
