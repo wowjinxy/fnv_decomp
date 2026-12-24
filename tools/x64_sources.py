@@ -485,7 +485,45 @@ def port_renderer_release_atomic(source, relative):
         call, '        if (_InterlockedDecrement(&obj->refCount) == 0) {', 1)
 
 
+def port_pathbuilder_borrowed_locations(source, relative):
+    # PC BuildPath 006C8E10 uses original address getters 0048D150/006A9540
+    # for the two embedded locations. Use the existing typed member lvalues
+    # in this one function on both native ABIs; reads/mutations still touch
+    # the actual borrowed request, never a copy or a fabricated wrapper.
+    if relative != 'src/fallout_shared/pathfinding/pathbuilder.cpp':
+        return source
+    marker = '// @fnv 0x006c8e10\n'
+    after = '// @fnv 0x006ca850\n'
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() !=
+            'd0e1e06f4ce01d3fc1e7ae7eaae00f902981660041a5d176abb08da17817d0a5'
+            or source.count(marker) != 1 or source.count(after) != 1):
+        raise ValueError(f'Unexpected {relative}: BuildPath source context')
+    begin = source.index(marker)
+    end = source.index(after, begin + len(marker))
+    body = source[begin:end]
+    if (hashlib.sha256(body.encode('latin1')).hexdigest() !=
+            '44e60cc86269f560b778c2096110b9c65c8376cf3e13c9ceb8f7f34abc963212'):
+        raise ValueError(f'Unexpected {relative}: BuildPath definition')
+    destination = '((PathingLocation*)((TESRecipe*)pRequest)->GetConditions())'
+    calls = (
+        ('pRequest->GetOffsetC().ResetLocation();', 'pRequest->Origin.ResetLocation();', 1),
+        ('((PathingLocation&)pRequest->GetOffsetC())', 'pRequest->Origin', 3),
+        (destination + '->', 'pRequest->Destination.', 2),
+        (destination + '\n                ->', 'pRequest->Destination\n                .', 1),
+        (destination + '\n            ->', 'pRequest->Destination\n            .', 1),
+    )
+    if any(body.count(old) != count for old, _, count in calls):
+        raise ValueError(f'Unexpected {relative}: BuildPath receiver calls')
+    result = body
+    for old, new, count in calls:
+        result = result.replace(old, new, count)
+    if 'GetOffsetC' in result or 'GetConditions' in result or result.count('\n') != body.count('\n'):
+        raise ValueError(f'Unexpected {relative}: BuildPath borrow result')
+    return source[:begin] + result + source[end:]
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_pathbuilder_borrowed_locations(source, relative)
     source = port_renderer_release_atomic(source, relative)
     source = port_duplicate_variant_getters(source, relative)
     source = port_duplicate_bone_class_address_getters(source, relative)
