@@ -309,6 +309,46 @@ def port_compiled_archives(source):
 
 
 def port_native_archive_members(source):
+    # The matching source keeps its retail layout checks; the established
+    # native stream projection owns storedLength and one ArchiveInflater pointer.
+    for name, retail32, retail64, native32, native64 in (
+        ('ArchiveFile', '0x160', '0x188', '0x164', '0x190'),
+        ('CompressedArchiveFile', '0x178', '0x1a8', '0x168', '0x198'),
+    ):
+        prefix = f'static const bool {name}LayoutMatches = sizeof({name}) == (sizeof(void*) == 4 ? '
+        retail = prefix + f'{retail32} : {retail64});'
+        native = prefix + f'{native32} : {native64});'
+        check = f'typedef char _sizecheck_{name}[{name}LayoutMatches ? 1 : -1];'
+        if source.count(retail) != 1 or source.count(check) != 1:
+            raise ValueError(f'Unexpected matching {name} layout check')
+        source = source.replace(retail, native, 1)
+
+    # 0x00afbfe0 is the old retail compressed-file destructor shell. Native
+    # CompressedArchiveFile::~CompressedArchiveFile releases its sole inflater;
+    # do not emit a second incompatible retail-field lifetime path.
+    legacy = '''void FUN_00afbfe0_shell::DestroyCompressedArchiveFile()
+{
+    ZlibStream* pzstream;
+    *(int**)this = &DAT_010a464c;
+    if (m_pArchiveStream != 0)
+    {
+        pzstream = reinterpret_cast<ZlibStream*>(m_pArchiveStream);
+        _inflateEnd(pzstream);
+        void* p1 = pzstream;
+        g_memoryManager._DeallocateAlias(p1);
+    }
+    if (m_pCompressedBuffer != 0)
+    {
+        void* p2 = m_pCompressedBuffer;
+        g_memoryManager._DeallocateAlias(p2);
+    }
+    ::FUN_00afb520(this);
+}
+'''
+    if source.count('void FUN_00afbfe0_shell::DestroyCompressedArchiveFile()') != 1 or source.count(legacy) != 1:
+        raise ValueError('Unexpected matched 0x00afbfe0 compressed destructor shell')
+    source = source.replace(legacy, '\n' * legacy.count('\n'), 1)
+
     source = drop_file_members(source, 'NiBinaryStream', 'BinaryRead')
     source = drop_file_members(source, 'BSFile', 'BinaryRead|Read|SetBufferSize')
     source = drop_file_members(source, 'CompressedArchiveFile|ArchiveFile', 'SetEndianSwap|Seek|~ArchiveFile')
