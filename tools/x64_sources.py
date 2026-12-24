@@ -426,8 +426,47 @@ def port_duplicate_variant_getters(source, relative):
     return source[:begin] + '\n' * body.count('\n') + source[end:]
 
 
+def port_duplicate_bone_class_address_getters(source, relative):
+    # Canonical recipe 2856 owns original 0x00DFBC10. Only the three copied
+    # native variant definitions are redundant; the canonical C-linkage
+    # hkaBoneClass reference and distinct typed storage are not reconciled here.
+    pins = {
+        'src/staging/blk_00de0000_o2_gs_ehsc_nogs_noehsc_variant.cpp': (
+            '92fe416000c61999ec71647da1e4802160cebe3c306f73eee6551007634d2c93',
+            '095839d10be364b2ace40ca8229a9cde85221e65bb71b6bd0b8c7e87943c207e', 5),
+        'src/staging/blk_00de0000_o2_gs_nogs_variant.cpp': (
+            'c62097e24b0e4b42bac7c46ff53368ecbefe1068500c2928f323e81bc20dc0ec',
+            '115fa7e698782148eb440c22fd78f45439e7ec77d69283b60ecfff9b670d4e15', 6),
+        'src/staging/blk_00de0000_o2_gs_nogs_variant_rtm_variant.cpp': (
+            'a1eb12f9458af4347072a6b4000c776fab720c42a92492e35e2d449a549b04d8',
+            '115fa7e698782148eb440c22fd78f45439e7ec77d69283b60ecfff9b670d4e15', 6),
+    }
+    if relative not in pins:
+        return source
+    source_sha, body_sha, lines = pins[relative]
+    before = ('extern "C" int hkaBoneClass; // src: XBOX_RETAIL_PDB '
+              '0x0126b078 (old: DAT_0126b078/g_0126b078)\n')
+    start = ('// @fnv 0x00dfbc10\n'
+             '// src: GUESS 0x00dfbc10 (confidence: low)\n')
+    after = ('struct CpuOpaque;\n'
+             'extern CpuOpaque hkaAnnotationTrackAnnotationClass; // src: XBOX_RETAIL_PDB '
+             '0x0126b0a8 (old: DAT_0126b0a8/g_0126b0a8)\n'
+             'CpuOpaque* __cdecl Runtime_GetDAT0126b0a8Address();\n')
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != source_sha
+            or any(source.count(anchor) != 1 for anchor in (before, start, after))):
+        raise ValueError(f'Unexpected {relative}: duplicate bone-class getter context')
+    begin = source.index(start)
+    end = source.index(after, begin + len(start))
+    body = source[begin:end]
+    if (not source[:begin].endswith(before) or body.count('\n') != lines
+            or hashlib.sha256(body.encode('latin1')).hexdigest() != body_sha):
+        raise ValueError(f'Unexpected {relative}: duplicate bone-class getter definition')
+    return source[:begin] + '\n' * lines + source[end:]
+
+
 def port_source(source, relative, arch='x64'):
     source = port_duplicate_variant_getters(source, relative)
+    source = port_duplicate_bone_class_address_getters(source, relative)
     source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
