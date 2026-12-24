@@ -8,6 +8,7 @@ from x64_startup_shaders import port_shaders
 
 from pathlib import Path
 from collections import defaultdict
+import hashlib
 import re
 import shutil
 
@@ -394,7 +395,39 @@ def port_menu_getclass_ownership(source, relative):
     return source.replace(getter, '\n' * getter.count('\n'), 1)
 
 
+def port_duplicate_variant_getters(source, relative):
+    # Matching manifest recipes 1613 and 2665 own these bodies. Only the
+    # native copies in variant recipes 1614 and 2666 are redundant. Leave
+    # the separate declarations, original matched sources and all other
+    # methods alone. Re-review either source if its scopes or owners change.
+    if relative == 'src/gamebryo2.2/corelibs/niparticle/nipsysgravityfieldmodifier_od_variant.cpp':
+        source_sha = '28ee981bc80d4a23a2dca7a2c4189c3fc7066c63ff8657c86ba97102033a2617'
+        body_sha = 'ce4ba6decb64925d18b30a9651d7d68661bc027c94585c56454bd92710e7ae18'
+        start = ('// @fnv 0x00c2a9b0\n// src: COMMUNITY 0x00c2a9b0\n'
+                 'const void* __cdecl NiPSysGravityFieldModifier_GetRTTI()\n')
+        after = '\nextern double DAT_01017cf8;\n'
+    elif relative == 'src/staging/blk_00640000_od_ctx_variant.cpp':
+        source_sha = '3ad3bc2e8b60b58cd19375d044fe87a5cc1af33b440144abd8b1018c1e2e8679'
+        body_sha = 'f5b7d499804b7c2d8961fe88f339ceebae7a5fa3a7414565ad20299c59403451'
+        start = ('// src: XBOX_PDB 0x0064bda0\n'
+                 'int __thiscall FUN_0064bda0_Class::BSFaceGenAnimationData_GetCurrentExpression()\n')
+        after = 'struct FUN_0040fbf0_lock\n'
+    else:
+        return source
+
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != source_sha
+            or source.count(start) != 1 or source.count(after) != 1):
+        raise ValueError(f'Unexpected {relative}: duplicate getter source context')
+    begin = source.index(start)
+    end = source.index(after, begin + len(start))
+    body = source[begin:end]
+    if hashlib.sha256(body.encode('latin1')).hexdigest() != body_sha:
+        raise ValueError(f'Unexpected {relative}: duplicate getter definition')
+    return source[:begin] + '\n' * body.count('\n') + source[end:]
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_duplicate_variant_getters(source, relative)
     source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
