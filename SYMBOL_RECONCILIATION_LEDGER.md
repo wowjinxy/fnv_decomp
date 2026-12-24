@@ -355,3 +355,52 @@ Archived original authenticated at 16/16 probe sites. Vtable sections 0449/0474/
 
 **Accepted evidence.** `../m8d` is the primary accepted strict diagnostic pair. Frozen guarded collector V2 SHA 237081712ccaedcfa958c3c37d9fd0cb78a111e3f61577f5e3a9f4d28a889863, summary 4e9bb8e45ac8d61e1e39005795533788bb8d965c2d7ce95ef04ca65878c53f78. Seals: top 6b71f0d53d43515059097c7714f2f84c25f594ef3d5c807015a111ba0bc72760, x86 00b4e94c7a36258bd930d39d9d3927b4f61a677c9d72c57f9c7393aaecdb8fc4, x64 eaf79a1eafcc9f0f347a777ec143faef24d4733dcefa3442572b147eb6f03d18. All 19789 files in m8d sealed as a complete tree (8d92a31b1b9379a772cd75424889e1148b18b72470b09b6cd38952355f24b0ea); 3,030 physical outputs per architecture, 3,020 ordered selected + 10 explicit omissions and retained recipe identities. Previous 19,782-file m8c and its original HOLDs, earlier A/B artifacts and 90 older protections preserved; archival evidence check 543ef23e643138a2d9c5d3fed89a9b4bef5b00c7cca1933888215e016e26b682. Closure check distinguishes 41 actual support CL commands in production capture order from the 41 actual selected LINK entries in response order; the same files are present in both, but the two orders are not equal. Initial metadata seal writer retained its no-output refusal of that incorrect ordering assumption; genuine build outputs and gates were not rerun or relabeled.
 Provider index: `../autonomous-cycle-007/index-menu`; roundtrip e5dade3d818743bea38a1f9d6a78d25fa36ae4384c9a126f577d0e3f0671af0d. Each undecorated/decorated input is retained as originally recorded, with raw per-name maps round-tripped to actual linker outputs, not automatically aliased. 25,329 review packets.
+
+## Upstream main refresh: native archive layout and destructor ownership (2026-12-24)
+
+**Source:** merge `38445297df8b3d2893dffba22b4ee139b5f7653f` (published fork parent `2f6eb87fa50457d53e1fa6c609801a3a643f36d6`, upstream `3cbfabe4a0a56b8ca9ef1bd27999be712988df9a`), corrective source commit `5e8d549b211a9d06aea288843321829ad8f24feb`. Only `tools/x64_startup_files.py` changed in the correction; raw matching source, declarations, distinct wrappers, existing native implementations and manifest are unchanged. The initial merged x86 full build completed 2,988/2,989; recipe 214 (`src/bssystem/archive.cpp`) exposed mismatched native size checks and the obsolete retail-field destructor shell. Its failure evidence remains separate.
+
+**Corrected existing native layout and ownership.** The raw matching size checks stay active at ArchiveFile 0x160/0x188 and CompressedArchiveFile 0x178/0x1A8 (x86/x64). The native emitter now requires the exact matching checks and preserves the active negative-size typedefs while correcting the projected native values to 0x164/0x190 and 0x168/0x198 respectively. NiFile 0x30/0x48 and BSFile 0x158/0x178 are unchanged. This is the existing native storedLength/ArchiveInflater layout, not new fields, padding or weakened assertions. Independently replayed whole source generation produced 6,840 files per target; only native archive.cpp changed.
+
+| Original PC or dependency | Existing provider / owner | Observed evidence and status |
+|---|---|---|
+| 0x00AFBFE0, compressed destructor | Original retail thiscall destructor; native existing typed CompressedArchiveFile::~CompressedArchiveFile in `tools/x64/fnv_native_archive_payload.inl`, compiled via `tools/x64/fnv_native_archive_io.cpp` | Original live vtable 0x010A464C -> 0x00AFC6F0 calls 0x00AFBFE0, which cleans original stream/buffer then base 0x00AFB520. Do not call it globally dead. Old native shell had no retained inbound native relocation; omit exactly its one incompatible native-only definition, not the raw matching body or declaration. |
+| 0x00AFC6C0 / 0x00AFC6F0 | Distinct original base/derived deleting wrappers; separate native namespace references still unresolved | Do not merge them or invent a forwarding owner. Both actual retained wrapper machine bodies, call sites, zero addends and all outgoing symbolic edges match prior objects. |
+| Fresh native typed destructor and allocator | Existing fnv_native_archive_io.cpp / archive payload implementation | Actual allocator sizes ArchiveFile 0x164/0x190, CompressedArchiveFile 0x168/0x198. Actual native vtable slot +4/+8 weak deleting fallback -> strong scalar deleting -> typed destructor and BSFile delete, sole inflater at +0x164/+0x190 with real inflateEnd/vector cleanup and base archive reference release. Both native archive-stream fixtures passed. |
+
+**Exact archive diagnostic changes.** Each of the following previously appeared once and is absent in both current fresh strict reports:
+
+| x86 | x64 |
+|---|---|
+| `?DAT_010a464c@@3HA` | `?DAT_010a464c@@3HA` |
+| `?_inflateEnd@@YAHPAUZlibStream@@@Z` | `?_inflateEnd@@YAHPEAUZlibStream@@@Z` |
+| `?FUN_00afb520@@YIXPAX@Z` | `?FUN_00afb520@@YAXPEAX@Z` |
+
+The two distinct namespace dependencies `?DestroyCompressedArchiveFile@fnv_00afc6c0@@YIXPAX@Z` and `?DestroyCompressedArchiveFile@fnv_00afc6f0@@YIXPAX@Z` (x64 suffix `@@YAXPEAX@Z`) remain one occurrence each. Other constructor-family dependencies, including x64 `?DAT_010a464c@fnv_00afc430@@3HA` and `?_inflateEnd@fnv_00afc430@@YAHPEAX@Z`, remain separate. No new engine implementation, alias or replacement owner was introduced.
+
+**Actual fresh dual-architecture validation.** Targeted recipe 214 passed both ABIs with the active checks. Fresh stock full builds compiled all 2,989 recipes each (2,979 distinct retained manifest inputs, 10 exact normalized identical-repeat omissions), and fresh strict native support compiled 41 objects per target. Actual stock archive-stream fixtures passed all 11 milestone groups, including compression/embedded names/seek/lifetime/corruption and loose files, with fresh typed provider COFF and synthetic native PE verification, not gameplay. Both strict responses used the exact original 94 typed allocator aliases, selected object order/omissions and SDK/FFmpeg library list; LINK returned 1120, no game image.
+
+| Baseline | x86 unresolved names / occurrences | x86 duplicate names / rows | x64 unresolved names / occurrences | x64 duplicate names / rows |
+|---|---:|---:|---:|---:|
+| Published parent m8d | 122,929 / 159,179 | 606 / 1,113 | 123,013 / 159,396 | 606 / 1,114 |
+| Local accepted Cycle009 d9c (separate branch) | 122,929 / 159,176 | 604 / 1,111 | 123,013 / 159,393 | 604 / 1,112 |
+| Current merged candidate | 122,885 / 159,167 | 606 / 1,113 | 122,969 / 159,384 | 606 / 1,114 |
+
+Per architecture, exact unresolved map changes vs published parent: 45 removed, one added, 33 changed surviving counts; -44 unique and -12 occurrences. Vs local d9c: same added/removed names, 36 changed surviving counts; -9 occurrences. Duplicates exactly unchanged vs published parent. The two additional names/rows vs local d9c are its separate protected ownership corrections, not a new duplicate introduced by the archive fix: x86 `?BSFaceGenAnimationData_GetCurrentExpression@FUN_0064bda0_Class@@QAEHXZ`, `?NiPSysGravityFieldModifier_GetRTTI@@YAPBXXZ`; x64 `?BSFaceGenAnimationData_GetCurrentExpression@FUN_0064bda0_Class@@QEAAHXZ`, `?NiPSysGravityFieldModifier_GetRTTI@@YAPEBXXZ`. These local corrections are not silently promoted or mixed into the merged baseline.
+
+**New import and frontier changes are not verified provider resolutions.** The added `__imp__BinkPause@8` / `__imp_BinkPause` is upstream's correction in recipe 2903, Movie::Pause at 0x00EC1FB0 (formerly incorrectly named SetThreadPriorityBoost). Original Pause/Resume calls at 0x00EC1FBF/0x00EC1FDF use the same IAT 0x00FDF3B0 (_BinkPause@8), flags 1/0, return ignored. The separate old resume spelling `__imp___BinkPause_8@8` / `__imp__BinkPause_8` remains unresolved. The native movie player does not establish an equivalent pause owner; x64's raw int handle cast truncates a true pointer. Hold proper native provider/ABI/lifetime reconciliation; no alias to Stop/Interrupt or the old wrong API.
+
+Direct startup lists remain 0 and adapter lists 126 each. Depth-six visited sections remain 7,148/13,536, unresolved stops 1,458/1,459; total stops 2,097->2,098 and 2,094->2,095. Six unresolved frontier spellings are substituted at the same original float addresses (x86 actual consumer bytes and all eight relocation sites unchanged); no frontier provider was resolved:
+
+| Old decorated symbol | New decorated symbol |
+|---|---|
+| `?DAT_0118945c@@3MA` | `?g_fGRGamma@@3MA` |
+| `?DAT_01189500@@3MA` | `?g_fDebrisRangeX@@3MA` |
+| `?DAT_01189504@@3MA` | `?g_fDebrisRangeY@@3MA` |
+| `?DAT_01189550@@3MA` | `?xScaleX@@3MA` |
+| `?DAT_01189554@@3MA` | `?xScaleY@@3MA` |
+| `?g_011adbd0@@3MA` | `?shaderToneB@@3MA` |
+
+Full frontier stop-record changes are 17 added/16 removed x86 and 18/17 x64; GetActiveWindow/GetUserNameA weak/external stops added, GetComputerNameA removed and GetForegroundWindow sites changed. Do not equate these upstream API/name corrections with resolved engine behavior.
+
+**Evidence qualification.** Genuine x86 native LINK report1120, decoded durable diagnostic, ordered response, full report maps and actual selected frontier were independently replayed after the original verification wrapper failed on a read-only helper argument TypeError. The original false wrapper and evidence were preserved, no linker rerun or retroactive wrapper-success claim. The distinct x64 stock continuation returned the expected outer diagnostic exit1/native1120 and its verification wrapper completed normally. Both actual current full input sets and same-ABI complete delta maps were independently checked. Exact machine-readable deltas are retained separately; canonical complete delta SHA-256 (published-parent / local-d9c): x86 `b1d7d7ada6d3cb42eb2f1216f57e9b255840b1e241aca2eff813be5da164f96f` / `016e7199a2d498e99923ce685d0b9fc34f3152eff7a57b97db386b1c6528a213`; x64 `11750c686a98257a1e064376abc1a126dc5d667970c7c00a1602975b9fe61d19` / `86b5116d1eba1b7384dbf2b7f049f6ea933250dbef6747ef0265c8234f36ac92`. These hashes describe full decoded line multisets, symbol counts and frontier records, not identical raw logs across the changed source tree. Earlier m8d, d9c, local candidate and failed evidence remain separate. No linked game image, gameplay run, or installed data/save modification is claimed.
