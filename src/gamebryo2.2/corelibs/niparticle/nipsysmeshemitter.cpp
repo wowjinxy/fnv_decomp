@@ -2254,7 +2254,7 @@ struct NiSkinRaw790
 
 struct NiSkinSlot790
 {
-    void __thiscall FUN_00c1f360(NiGeometry** element);
+    void __thiscall AddFirstEmpty(NiGeometry** element);
     void __thiscall FUN_00c1f420(NiGeometry** pp);
 };
 
@@ -2278,7 +2278,7 @@ void __thiscall FUN_00c1f790_cls::NiPSysMeshEmitter_AddGeometryEmitter(NiGeometr
     {
         NiGeometry* temp = pSkinGeom;
         InterlockedIncrement(reinterpret_cast<volatile LONG*>(&pSkinGeom->m_uiRefCount));
-        reinterpret_cast<NiSkinSlot790*>(&m_kGeomEmitterArray)->FUN_00c1f360(&temp);
+        reinterpret_cast<NiSkinSlot790*>(&m_kGeomEmitterArray)->AddFirstEmpty(&temp);
         if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(&pSkinGeom->m_uiRefCount)) == 0)
         {
             pSkinGeom->DeleteThis();
