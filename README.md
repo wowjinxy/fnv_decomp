@@ -6,15 +6,20 @@ intended to lift the original address-space ceiling. The 32-bit native build
 is a game target too, separate from the historic byte-matching workflow.
 See [the build goal](WINDOWS_BUILD_GOAL.md) for how to verify each target.
 
+Development branches are workstreams of this same port, not separate products.
+The integrated and measured `main` snapshot is not a complete catalogue of
+features under development in those other workstreams.
+
 **Status:** Both targets have object builds, but neither full game links or boots
 yet. Existing 32-bit DLL plugins cannot load directly into a 64-bit process.
-See [Native Windows builds](#native-windows-builds)
+See the [SugarBombs Portboard](https://wowjinxy.github.io/fnv_decomp/) for measured
+progress across the workstreams and [Native Windows builds](#native-windows-builds)
 for the Visual Studio setup.
 
 The upstream decompilation covers FNV's Steam release for PC (version 1.4.0.525):
-C++ source code rebuilt function by function from the game's executable. Built
-with the original compilers, every function listed in `build/units.json`
-compiles to the same bytes as the original.
+C++ source code rebuilt function by function from the game's executable. Its
+original-toolchain workflow compares compiled functions against the original
+machine code. The historical upstream results are listed under [Status](#status).
 
 The project was spearheaded on [fnvdecomp.com](https://fnvdecomp.com), where a frozen version of the community
 project stays online.
@@ -33,15 +38,19 @@ project stays online.
 
 ## Contributing
 
-Pull requests are welcome from anyone. Most of what is left is readability: many functions still have placeholder
-names (`FUN_00xxxxxx`), vague names or no comment, and all of that can be improved without changing a single byte of
-the output. By opening a pull request you dedicate your contribution to the public domain under CC0 1.0, like the rest
+Pull requests are welcome from anyone. The original byte-matching workflow focuses on readability: renaming
+placeholder names (`FUN_00xxxxxx`) and improving comments without changing output. The sections below describe
+that workflow and its original contribution rules. For the native port, see [the build goal](WINDOWS_BUILD_GOAL.md)
+for architecture-specific verification.
+
+By opening a pull request you dedicate your contribution to the public domain under CC0 1.0, like the rest
 of the contributors' work here (see [Legal](#legal)).
 
 ### The automatic check
 
-Every pull request gets an automatic check, called `match`. It runs on GitHub's machines, involves no part of the
-game, and has to pass before a pull request can be merged:
+The original-toolchain check, called `match`, runs on GitHub's machines for pull requests targeting `main` and
+pushes to `main`. It involves no part of the game. In the original matching workflow this check has to pass
+before a pull request is merged:
 
 1. It finds the translation units your change can affect: the files you changed, every unit that includes them, and
    every unit whose entry in `build/units.json` changed.
@@ -49,8 +58,8 @@ game, and has to pass before a pull request can be merged:
    built with.
 3. Every function has to come out identical, at its original address: the same code bytes, and every call and data
    reference resolving to the same original address through `build/units.json`, exception-handling code included.
-   A function that moved to another unit is compared with what it compiled to in its old unit. `main` matches the
-   game byte for byte, so a change that passes still does.
+   A function that moved to another unit is compared with what it compiled to in its old unit. The check compares
+   compiled output against its base revision, not directly against the original executable.
 
 What to expect:
 
@@ -67,7 +76,7 @@ What to expect:
 
 ### Review and merging
 
-A pull request is merged when the check passes and two reviewers have approved it:
+Upstream's documented original-toolchain merge rules require a passing check and two reviewer approvals:
 
 - Nobody can skip the check, the repository owner included.
 - Two approvals are needed. An approval is dropped when new commits arrive, and the last push has to be approved by
@@ -75,9 +84,9 @@ A pull request is merged when the check passes and two reviewers have approved i
 - The pull request has to be up to date with `main`. If `main` moves first, use "Update branch" and the check runs
   again on the combined code.
 
-After every change to `main`, the whole of `main` is also built against the game's executable on the project's own
-machine. That build proves `main` still matches the game byte for byte, not only that it compiles the same as
-before.
+Upstream also documents a full comparison against the original executable after changes to its `main`.
+That separate comparison can establish original byte matching, which the relative pull-request check alone cannot.
+This is not a claim that the current native-port fork has passed a new full comparison.
 
 ### Renaming a function
 
@@ -190,26 +199,41 @@ When `plan` reports no units to build, skip `shard` and run `report` without `..
 
 ## Status
 
+**Historical upstream byte-matching report** ([upstream checkpoint 3cbfabe4](https://github.com/momusdigital/fnv_decomp/blob/3cbfabe4/README.md#status)):
+
 - Functions in scope: 70,611 of 70,611 match byte for byte.
 - Bytes in scope: 11,537,067 of 11,537,067.
 
 "In scope" leaves out code the compiler and linker generate on their own (runtime stubs, thunks, padding) and a small
 list of entries in the executable that are not functions.
 
+These figures are upstream's report for the original-toolchain workflow,
+not a fresh verification of this fork's current main branch.
+
+**Measured native Windows snapshot** ([c04de3b4](https://github.com/wowjinxy/fnv_decomp/commit/c04de3b4c9c8b6da9132857a3127b0672c9e1014)):
+
+- Win32 (x86): 2,989 units compiled; 122,876 unresolved names and 595 duplicate names.
+- x64: 2,989 units compiled; 122,960 unresolved names and 595 duplicate names.
+
+Both strict links failed (LNK1120); neither produced a game executable. These
+are measured linker diagnostics, not gameplay or runtime qualification. See
+the [Portboard](https://wowjinxy.github.io/fnv_decomp/) for the current
+snapshots and branch workstreams.
+
 ## What this is, and what it is not
 
-- It is a reference: readable C++ that shows how the game works, and that reproduces the original machine code.
-- It is not a port, a source port or a replacement executable. Building it gives you object files to compare, not a
-  game.
+- It is a reference for the game's behavior, and an in-progress native Windows port based on the decompiled source.
+- The original-toolchain build produces object files for comparison. The modern native build targets a game
+  executable, but does not yet link or boot.
 - It does not contain, and will not accept, tools or instructions for getting around the game's copy protection.
 - It does not contain any part of the game's executable or data files. Addresses, function sizes and a few SHA-256
   fingerprints are the only facts about the executable in this repository.
 
 ## Names and comments
 
-The function comments were written by machine: Qwen 27B proposed them from the matched code, and Codex Luna and
+In the upstream byte-matching work, the function comments were written by machine: Qwen 27B proposed them from the matched code, and Codex Luna and
 Claude Sonnet reviewed them. The text is kept as reviewed. Many function, parameter and variable names were proposed by
-machine as well. Every such change was rebuilt and compared, so none of it changes a single byte of the output. The comments describe
+machine as well. Upstream reports that these changes were rebuilt and compared without changing compiled output. The comments describe
 what the code appears to do and can be wrong; the machine code is the authority. Corrections are welcome.
 
 ## What you need
