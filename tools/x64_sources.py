@@ -758,6 +758,38 @@ def port_hresult_signed_const_callers(source, relative):
     return source
 
 
+def port_duplicate_monitor_height_owner(source, relative):
+    # Recipe1796 owns original PC 00e0c2c0. Omit only the copied native
+    # definitions after the existing exact GetSelf variant pass.
+    pins = {
+        'src/havok/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamanalyzer_ehsc_noehsc_full_variant.cpp': (
+            'adc6c8c2506e01d853cfe84f137d3fe375b6f2c720e80a971f9f78e6270d8dc4', 2396, 128076,
+            '\n', '\n'),
+        'src/havok/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamanalyzer_ehsc_noehsc_variant.cpp': (
+            'd9461fb7817216d9e7ba666f99be45cbfde951afbee0ff198784594f47c3f6b7', 1972, 93882,
+            '', ''),
+    }
+    if relative not in pins:
+        return source
+    digest, start, tail, before_gap, after_gap = pins[relative]
+    marker = '// @fnv 0x00e0c2c0\n'
+    body = (marker + '// src: HAVOK_LIB 0x00e0c2c0\n'
+            'int hkMonitorStreamAnalyzer_ThreadDrawInput_computePerThreadHeightToFit(int aiDividend, int aiDivisor, int c, int aiSubtrahend, int aiOffset, int aiUnused)\n'
+            '{\n    return (aiDividend / aiDivisor - aiSubtrahend) / c - aiOffset;\n}\n')
+    before = 'float MaxFloat(float a, float b);\n' + before_gap
+    after = after_gap + ('// @fnv 0x00e0c2e0\n'
+                         'unsigned int __fastcall RoundUpToNextPowerOfTwo(unsigned int uiValue);\n')
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != digest
+            or source.count(marker) != 1 or source.count(body) != 1
+            or len(body) != 275 or body.count('\n') != 6
+            or hashlib.sha256(body.encode('latin1')).hexdigest() != '6befad5ede138e0b3ede8a59228e24ce33706d5f3f79d6a205212e4c1ff58cb2'
+            or source.index(body) != start or len(source) - start - len(body) != tail
+            or source[start-len(before):start] != before
+            or not source[start+len(body):].startswith(after)):
+        raise ValueError(f'{relative}: native monitor height copied definition drift')
+    return source[:start] + '\n' * 6 + source[start+len(body):]
+
+
 def port_duplicate_mesh_material_address_getter(source, relative):
     # Recipe 2818 owns the original PC address getter. Omit only the
     # copied body in recipe 2820; retain the declaration and the owner's
@@ -964,6 +996,7 @@ def port_source(source, relative, arch='x64'):
                                             '#pragma intrinsic(_InterlockedExchangeAdd)')
         for call in calls:
             result = result.replace(call, '_' + call)
+    result = port_duplicate_monitor_height_owner(result, relative)
     return result
 
 
