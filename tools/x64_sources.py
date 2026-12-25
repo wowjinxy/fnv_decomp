@@ -675,11 +675,95 @@ def port_hresult_scalar_callers(source, relative):
     return source
 
 
+def port_hresult_signed_const_callers(source, relative):
+    # This runs after the existing E89D50 scalar and renderer atomic passes.
+    # The eleven additional signed int/long/HRESULT status arguments have
+    # proven original dword boundaries to the same existing const provider.
+    # Keep every old declaration and guard/sink, add an earlier global
+    # prototype on the same source line, and explicitly preserve status bits.
+    # No mutable/C/int-return or enclosing renderer behavior is reconciled.
+    plans = {
+        "src/gamebryo2.2/corelibs/niconsolerenderer/niconsolepersistentsrctexturerendererdata.cpp": (
+            "e8801713a1f53eb8a06f965e8ce624a19afa47c92a5763fb6bf359bce7f504b6",
+            "const char* __cdecl GetHResultName(int);\nvoid __cdecl Object_DoNothing(const char*, const char*);\n",
+            "const char* __cdecl GetHResultName(int);", (
+                ("00e900c0", "PixelFormat* CubeData::CreateSurface(Texture* texture)",
+                 805, "f0e4935bf3ac163c3ae244d4180ffce5e3e5bff803ee8410a0891f986e79a5e8", (("hr",1),)),
+                ("00e8fe10", "PixelProxy* OwnerProxy::NiDX9RenderedTextureData_CreateSurf(TextureProxy* source, int multisample)",
+                 1315, "7dda473e00ef7d4de6ee18de881de9adf9706b6f989f6fb536e6e3a1b80194be", (("hr",1),)),
+            )),
+        "src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer.cpp": (
+            "e914f328db02f060fb74a83e0cd9c9c8572eba550df03ab4d768a022a60a5d33",
+            "const char* __cdecl GetHResultName(int code);\nvoid __cdecl Object_DoNothing(const char* fmt, const char* text);\n",
+            "const char* __cdecl GetHResultName(int code);", (
+                ("00e6de70", "bool __thiscall FUN_00e6de70_cls::NiDX9Renderer_UnLockDynamicTexture(FUN_00e6de70_A* a1)",
+                 978, "41ec67d4bedd9035a98ee4258651c9e3846d00684049f41fea83f3847db514e6", (("r",1),("r3",1),)),
+                ("00e6f6e0", "bool RendX::NiDX9Renderer_FastCopy(const BufX* pkSrc, BufX* pkDest, const RectUX* pkSrcRect, unsigned int uiDestX, unsigned int uiDestY)",
+                 1745, "674a95a6c0ce92541efcf031f373814feb7eb37d54afd0a12b0619281e45c0cf", (("hr",1),)),
+            )),
+        "src/gamebryo2.2/corelibs/niconsolerenderer/nid3dpass.cpp": (
+            "d3ab11559ffc96cfa57d09e162c95776bc1181af274b0a802dac6217a7018dde",
+            "const char* GetHResultName(HRESULT result);\nvoid Object_DoNothing(const char* format, ...);\n",
+            "const char* GetHResultName(HRESULT result);", (
+                ("00e7cf50", "bool NiDX9AdditionalDepthStencilBufferData::Recreate(IDirect3DDevice9* pkD3DDevice9)",
+                 1490, "c823105a062cbf4ccb7af22a14fc3e325c52dfb9fd7560737f99e6fedfcdf8ec", (("result",1),)),
+            )),
+        "src/staging/blk_00e60000_o2.cpp": (
+            "8649601465312ad70eef11e98293ebc84fef51a3538ac5205f1b6ac1223021fd",
+            "    unsigned bytesPerPixel;\n};\nconst char* __cdecl GetHResultName(long);\nvoid __cdecl Object_DoNothing(const char*, ...);\n",
+            "const char* __cdecl GetHResultName(long);", (
+                ("00e68150", "void __cdecl NiDX9SourceTextureData_CopyDataToSurfaceLevel(CopyPixels* pSourcePixels, unsigned level, CopySurface* surface, unsigned face)",
+                 1947, "d71ca3617ac6ae7f726b2d230798f743eb7517c0627b9a7148969918013a1c7e", (("hr",2),)),
+                ("00e682b0", "bool TextureOwner::CreateTextureFromInput(TextureInput* input, int format)",
+                 1094, "221a41c625e3cfa315a559414b1c42cd72aa37dafb3ec8c86e7219b03d39c27a", (("hr",1),)),
+                ("00e683d0", "void __cdecl NiDX9SourceTextureData_CopyRendererDataToSurfaceLevel(TextureAccessor* source, unsigned int level, CopySurface* surface, unsigned int face)",
+                 1711, "6a0f675d9ef9a4fcfa6a9cfe81bce0d19756da2e91e734306d38a83f66ad9e73", (("result",2),)),
+            )),
+    }
+    if relative not in plans:
+        return source
+    whole, anchor, declaration, scopes = plans[relative]
+    canonical = 'const char* __cdecl GetHResultName(unsigned int uiResult);'
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != whole
+            or source.count(anchor) != 1 or anchor.count(declaration + '\n') != 1):
+        raise ValueError('unexpected signed HRESULT caller source/declaration: ' + relative)
+    before_lines = source.count('\n')
+    source = source.replace(anchor, anchor.replace(declaration + '\n',
+                            declaration + ' ' + canonical + '\n', 1), 1)
+    for pc, signature, length, scope_sha, arguments in scopes:
+        marker = '// @fnv 0x' + pc + '\n'
+        if source.count(marker) != 1 or source.count(signature + '\n') != 1:
+            raise ValueError('unexpected signed HRESULT caller marker: ' + relative)
+        begin = source.index(signature + '\n')
+        mark = source.index(marker)
+        prefix = source[mark:begin]
+        expected_prefix = (marker, marker + '// src: EXE 0x' + pc + '\n')
+        body = source[begin:begin + length]
+        if (prefix not in expected_prefix or not body.endswith('\n}')
+                or source[begin + length:begin + length + 1] != '\n'
+                or hashlib.sha256(body.encode('latin1')).hexdigest() != scope_sha):
+            raise ValueError('unexpected signed HRESULT caller body: ' + relative)
+        updated = body
+        for variable, count in arguments:
+            old = 'GetHResultName(' + variable + ')'
+            new = '::GetHResultName(static_cast<unsigned int>(' + variable + '))'
+            if updated.count(old) != count:
+                raise ValueError('unexpected signed HRESULT argument: ' + relative)
+            updated = updated.replace(old, new, count)
+        if updated.count('\n') != body.count('\n'):
+            raise ValueError('unexpected signed HRESULT line count: ' + relative)
+        source = source[:begin] + updated + source[begin + length:]
+    if source.count('\n') != before_lines:
+        raise ValueError('unexpected signed HRESULT source line count: ' + relative)
+    return source
+
+
 def port_source(source, relative, arch='x64'):
     source = port_hresult_scalar_callers(source, relative)
     source = port_mesh_primitive_count_callers(source, relative)
     source = port_pathbuilder_borrowed_locations(source, relative)
     source = port_renderer_release_atomic(source, relative)
+    source = port_hresult_signed_const_callers(source, relative)
     source = port_duplicate_variant_getters(source, relative)
     source = port_duplicate_bone_class_address_getters(source, relative)
     source = port_duplicate_native_self_and_rpm(source, relative)
