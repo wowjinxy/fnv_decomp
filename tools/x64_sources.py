@@ -758,6 +758,33 @@ def port_hresult_signed_const_callers(source, relative):
     return source
 
 
+def port_duplicate_mesh_material_address_getter(source, relative):
+    # Recipe 2818 owns the original PC address getter. Omit only the
+    # copied body in recipe 2820; retain the declaration and the owner's
+    # unresolved plain C storage reference, distinct from typed storage.
+    if relative != 'src/staging/blk_00d40000_o2_rtm_variant.cpp':
+        return source
+    before = ('extern "C" int hkpStorageExtendedMeshShapeMaterialClass; '
+              '// src: XBOX_RETAIL_PDB 0x01268c8c '
+              '(old: DAT_01268c8c/g_01268c8c/g_kHkpMeshMaterialClass)\n')
+    body = ('// @fnv 0x00d4b160\n// src: GUESS 0x00d4b160 (confidence: low)\n'
+            'extern "C" void* __cdecl Object_GetGlobalObjectAddress_00d4b160()\n'
+            '{\n    return &hkpStorageExtendedMeshShapeMaterialClass;\n}\n')
+    after = 'struct S_00d4b170\n{\n'
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() !=
+            '88b992523f4fa1a0bf84a754e49253f7f5893b4ace015b573cd5a35dc38b2395'
+            or source.count(body.splitlines(keepends=True)[0]) != 1
+            or source.count(body) != 1 or body.count('\n') != 6
+            or hashlib.sha256(body.encode('latin1')).hexdigest() !=
+            '0bbe4bae3fd7e0aa0d411e223b25858cfc34f8f06f5985cbcaacd83229ed2073'):
+        raise ValueError(f'Unexpected {relative}: duplicate mesh material getter')
+    begin = source.index(body)
+    end = begin + len(body)
+    if not source[:begin].endswith(before) or not source[end:].startswith(after):
+        raise ValueError(f'Unexpected {relative}: duplicate mesh material getter neighbors')
+    return source[:begin] + '\n' * body.count('\n') + source[end:]
+
+
 def port_source(source, relative, arch='x64'):
     source = port_hresult_scalar_callers(source, relative)
     source = port_mesh_primitive_count_callers(source, relative)
@@ -767,6 +794,7 @@ def port_source(source, relative, arch='x64'):
     source = port_duplicate_variant_getters(source, relative)
     source = port_duplicate_bone_class_address_getters(source, relative)
     source = port_duplicate_native_self_and_rpm(source, relative)
+    source = port_duplicate_mesh_material_address_getter(source, relative)
     source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
