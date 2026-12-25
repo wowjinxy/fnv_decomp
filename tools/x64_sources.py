@@ -785,6 +785,46 @@ def port_duplicate_mesh_material_address_getter(source, relative):
     return source[:begin] + '\n' * body.count('\n') + source[end:]
 
 
+def port_duplicate_heightfield_wrapper_owners(source, relative):
+    # Recipe 2053 owns both original wrapper addresses. Retain the
+    # genuine ProcessSphereQueries provider in 2054 and the distinct
+    # unresolved C staticGetPenetrations edge in the canonical owner.
+    pins = {
+        'src/havok/physics/collide/agent/heightfieldagent/hkpheightfieldagent_gs_ehsc_nogs_noehsc_variant.cpp': (
+            'fbe4f49ba828e6cdf64e3f0dbae5962047c6a56ea803db8ad46b8eb9ee01d214', False),
+        'src/havok/physics/collide/agent/heightfieldagent/hkpheightfieldagent_rtm_variant.cpp': (
+            '62fa223f094c0447a64a4f6c98e09febffffb3907965d5bea8443bea85b5c000', True),
+    }
+    if relative not in pins:
+        return source
+    source_sha, has_comment = pins[relative]
+    linear_decl = ('extern "C" void __cdecl hkpHeightFieldAgent_ProcessSphereQueries'
+                   '(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4);\n')
+    pen_decl = ('extern "C" void __cdecl hkpHeightFieldAgent_staticGetPenetrations'
+                '(void* csBody, void* hfBody, void* arg2, void* arg3);\n')
+    linear = ('// @fnv 0x00d32030\n// src: HAVOK_SRC 0x00d32030\n'
+              'extern "C" void __stdcall hkpHeightFieldAgent_linearCast'
+              '(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4)\n'
+              '{\n    hkpHeightFieldAgent_ProcessSphereQueries(arg0, arg1, arg2, arg3, arg4);\n}\n')
+    pen = ('// @fnv 0x00d32150\n// src: HAVOK_SRC 0x00d32150\n'
+           'extern "C" void __stdcall hkpHeightFieldAgent_getPenetrations'
+           '(void* arg0, void* arg1, void* arg2, void* arg3)\n'
+           '{\n    hkpHeightFieldAgent_staticGetPenetrations(arg0, arg1, arg2, arg3);\n}\n')
+    before = linear_decl + ('// Forwards all five arguments unchanged to FUN_00d31d30.\n'
+                            if has_comment else '')
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != source_sha
+            or any(source.count(body.splitlines(keepends=True)[0]) != 1
+                   or source.count(body) != 1 or body.count('\n') != 6
+                   or hashlib.sha256(body.encode('latin1')).hexdigest() != sha
+                   for body, sha in (
+                       (linear, 'e2a6def4a6f603029189e5d27b5dd7f673a88b70253ac6c50106a3edb4992f07'),
+                       (pen, '283901578b330eecf43b5de0b996428cff31f6b775185cd82916cfdd979a3327')))):
+        raise ValueError(f'Unexpected {relative}: duplicate heightfield wrapper bodies')
+    if (source.count(before + linear + pen_decl + pen + 'extern char DAT_010ce81c;\n') != 1):
+        raise ValueError(f'Unexpected {relative}: duplicate heightfield wrapper neighbors')
+    return source.replace(linear, '\n' * 6, 1).replace(pen, '\n' * 6, 1)
+
+
 def port_source(source, relative, arch='x64'):
     source = port_hresult_scalar_callers(source, relative)
     source = port_mesh_primitive_count_callers(source, relative)
@@ -795,6 +835,7 @@ def port_source(source, relative, arch='x64'):
     source = port_duplicate_bone_class_address_getters(source, relative)
     source = port_duplicate_native_self_and_rpm(source, relative)
     source = port_duplicate_mesh_material_address_getter(source, relative)
+    source = port_duplicate_heightfield_wrapper_owners(source, relative)
     source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
