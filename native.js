@@ -1,10 +1,11 @@
 'use strict';
 const NativePortboard = (() => {
-  const commit='0e6a80a3338d2bb2612a0267084e85b19e85b51b';
+  const commit='c04de3b4c9c8b6da9132857a3127b0672c9e1014';
+  const publishedCommit='01278fa10f2870558194a616219f65a8aaa5f451';
   const repo='https://github.com/wowjinxy/fnv_decomp';
   const expected={
-    x86:{rows:123484,unresolved:122881,unresolved_occurrences:159155,duplicates:603,duplicate_occurrences:1108,startup_unresolved:1458,startup_duplicates:16},
-    x64:{rows:123568,unresolved:122965,unresolved_occurrences:159372,duplicates:603,duplicate_occurrences:1109,startup_unresolved:1459,startup_duplicates:16}
+    x86:{rows:123471,unresolved:122876,unresolved_occurrences:159140,duplicates:595,duplicate_occurrences:1094,startup_unresolved:1458,startup_duplicates:16},
+    x64:{rows:123555,unresolved:122960,unresolved_occurrences:159357,duplicates:595,duplicate_occurrences:1095,startup_unresolved:1459,startup_duplicates:16}
   };
   const count=n=>n.toLocaleString('en-US');
   const archival=hash=>/^#(?:overview|linker|libraries|audit|activity|tasks)(?:\?|$)/.test(hash);
@@ -12,7 +13,7 @@ const NativePortboard = (() => {
     p.split('/').every(part=>part&&part!=='.'&&part!=='..');
   function checkMeta(meta,arch){
     const target=meta?.targets?.[arch], spec=expected[arch];
-    if(!spec||meta?.format!==1||meta.branch!=='main'||meta.commit!==commit||
+    if(!spec||meta?.format!==1||meta.branch!=='main'||meta.commit!==commit||meta.published_commit!==publishedCommit||
        !target||typeof target.file!=='string'||typeof target.sha256!=='string'||
        !/^[a-f0-9]{64}$/.test(target.sha256)||
        target.file!=='native-'+arch+'-'+target.sha256.slice(0,16)+'.bin'||
