@@ -881,6 +881,38 @@ def port_duplicate_heightfield_wrapper_owners(source, relative):
     return source.replace(linear, '\n' * 6, 1).replace(pen, '\n' * 6, 1)
 
 
+def port_duplicate_aabb_forward_owner(source, relative, arch):
+    # Recipe 1866 owns the original PC 00d1d530. Suppress only the
+    # three copied native no-argument wrappers after every prior pass.
+    base = 'src/havok/common/internal/collide/tree/aabbtree/queryutils/hkaabbtreequeryutils'
+    pins = {
+        base + '_ehsc_noehsc_variant.cpp': (
+            '3e879b84b06dc8ef9b3852035f69afa2f54db9702295b92712b93bf7d84465d3', 3632, 5140),
+        base + '_gs_ehsc_nogs_noehsc_variant.cpp': (
+            '414aaaa1198bcb5364239b5b408667db48fbc2ab3c456f47c29f92180cd65961', 3284, 12671),
+        base + '_gs_nogs_variant.cpp': (
+            'c0c29f195c40f46937132e8f70596f782ac847b8d50a6bb0b85f4db31ec858c8', 3079, 3752),
+    }
+    if relative not in pins:
+        return source
+    # Both actually compiled architecture projections have these exact LF
+    # bytes. Refuse any other architecture or unexplained source drift.
+    import hashlib
+    before, start, tail = pins[relative]
+    if arch not in ('x86', 'x64') or hashlib.sha256(source.encode('latin1')).hexdigest() != before:
+        raise ValueError('Unexpected final native AabbTree copy source')
+    marker = '// @fnv 0x00d1d530\n'
+    if source.count(marker) != 1 or source.index(marker) != start:
+        raise ValueError('Unexpected copied AabbTree wrapper anchor')
+    body = source[start:start + 160]
+    if (len(source) - start - len(body) != tail or body.count('\n') != 6
+            or hashlib.sha256(body.encode('latin1')).hexdigest() !=
+            'caa0c5e8762da0bf7a0b8f7cc16ecf6fbc8efec4d971bea772d9345500a21eaa'
+            or source.count('extern "C" void __cdecl Object_ProcessEntries_00d1ca00();') != 1):
+        raise ValueError('Unexpected copied AabbTree body or retained extern')
+    return source[:start] + '\n' * 6 + source[start + 160:]
+
+
 def port_source(source, relative, arch='x64'):
     source = port_hresult_scalar_callers(source, relative)
     source = port_mesh_primitive_count_callers(source, relative)
@@ -1022,6 +1054,7 @@ def port_source(source, relative, arch='x64'):
             result = result.replace(call, '_' + call)
     result = port_duplicate_monitor_height_owner(result, relative)
     result = port_duplicate_solver_byte_copy_owner(result, relative)
+    result = port_duplicate_aabb_forward_owner(result, relative, arch)
     return result
 
 
