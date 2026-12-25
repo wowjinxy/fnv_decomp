@@ -148,3 +148,17 @@ Use new output folders to preserve previous comparison inputs. Compare actual na
 - Check Lighting30 factory, construction and deletion against PC vtable 010ba0f8. Follow projected texture slots 011f95e4/e8 and the NiD3DPass pool separately. Navigation grid lookup at 006d8a00/20 remains separate.
 - Potential pre-existing stall: the matching-water-reference branch at 004e611a returns to 004e601b without advancing at 004e62c8. Kept PC behavior. Verify the branch during in-game testing before changing it.
 - Check NiObjectNET equality and derived property types before converting the abstract property base. PC slot 35 on the base is purecall, not a default property kind.
+
+
+## Current native checkpoint and isolated diagnostic evidence (2026-12-25)
+
+The older Win32 measurements above remain historical. The current integrated u24 checkpoint (`c04de3b4`, published source/audit `01278fa1`) compiled all 2,989 recipes for each architecture and selected 3,020 objects including support; both strict links stopped with LNK1120, no game image.
+
+| Measured integrated u24 | Unique unresolved names | Unresolved occurrences | Duplicate names | Duplicate occurrences |
+| --- | ---: | ---: | ---: | ---: |
+| Win32 (x86) | 122,876 | 159,140 | 595 | 1,094 |
+| x64 | 122,960 | 159,357 | 595 | 1,095 |
+
+Read-only x86 raw inventories matched the historical ordered 3,030-object byte commitment twice, with separately retained current physical observations. The diagnostic metadata census reached 1,836 supported-format summaries (1,826 selected and 10 omitted) across the initial and disjoint suffix passes; two strict reader SafeSEH target-form refusals remain HOLD, not a mitigation or runtime-defect conclusion. The selected storage graph is incomplete. See the [symbol reconciliation ledger](SYMBOL_RECONCILIATION_LEDGER.md) for the exact scope and preserved receipts.
+
+The isolated recipe461 timer caller proposal (DoIdle and DoClick) is not integrated. Separate ordinary per-unit compilations produced matched ordered dependency reports and verified four intended direct call retargets, unchanged caller code and the scoped x64 unwind records. The whole-object equations still differ on both architectures, including debugger metadata and local label names; no normalization, repeated trial, linker reduction or runtime qualification is claimed. The forecast is two fewer unique unresolved names and two fewer diagnostic occurrences per architecture, **not measured**. All previous storage audit and t24/v24 HOLDs remain. These are not additional integrated link measurements; the table above is unchanged.
