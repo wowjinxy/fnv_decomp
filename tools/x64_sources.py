@@ -464,6 +464,50 @@ def port_duplicate_bone_class_address_getters(source, relative):
     return source[:begin] + '\n' * lines + source[end:]
 
 
+def port_duplicate_native_self_and_rpm(source, relative):
+    # Recipes 1796 and 2539 own these original PC members. Remove only
+    # the three duplicate native variant definitions, not their class views,
+    # other functions, or the matched sources used by the original build.
+    pins = {
+        'src/havok/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamanalyzer_ehsc_noehsc_full_variant.cpp': (
+            '73428bfdb0df4d0b3a469e08555e590b593b11975700c540d8f7e715af06865e',
+            '8cf14fd4721dfb9d2dbeefc2c613e363e54fc1179e944c574fc5e0df5c1ed2b3', False),
+        'src/havok/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamanalyzer_ehsc_noehsc_variant.cpp': (
+            'a0a9265003734fbdb037f6fee632366ffb482871c3fdb8ecbf40013c0d03ce33',
+            '8cf14fd4721dfb9d2dbeefc2c613e363e54fc1179e944c574fc5e0df5c1ed2b3', False),
+        'src/havok/physics/vehicle/hkpvehicleinstance_rtmfull_variant.cpp': (
+            '98885239b0f1e5bc48e20f18d18dce59b43c4d973086f1eb81da133054d01cea',
+            '5301d2a47833f21586a86d644c22869708bacca2f0b4e0b4693c1018e7e737da', True),
+    }
+    if relative not in pins:
+        return source
+    source_sha, body_sha, rpm = pins[relative]
+    if rpm:
+        body = ('// @fnv 0x00e370a0\n// src: HAVOK_SRC 0x00e370a0\n'
+                'float CpuObject::hkpVehicleInstance_calcRPM()\n{\n    return value;\n}\n')
+        before = '    float hkpVehicleInstance_calcRPM();\n};\n'
+        after = '\nstruct Filtered\n'
+    else:
+        body = ('// @fnv 0x00e0f700\n// src: GUESS 0x00e0f700 (confidence: high)\n'
+                'void* FUN_00e0f700_s::GetSelf_00e0f700(int dummy)\n{\n    return this;\n}\n')
+        before = '    void* GetSelf_00e0f700(int dummy);\n};\n'
+        after = 'struct S00e0c690_entry\n'
+        if relative.endswith('_full_variant.cpp'):
+            before += '\n'
+            after = '\n' + after
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() != source_sha
+            or source.count(body.splitlines(keepends=True)[0]) != 1
+            or source.count(body) != 1 or body.count('\n') != 6
+            or hashlib.sha256(body.encode('latin1')).hexdigest() != body_sha):
+        raise ValueError(f'Unexpected {relative}: duplicate leaf source/definition')
+    begin = source.index(body)
+    end = begin + len(body)
+    if (not source[:begin].endswith(before)
+            or not source[end:].startswith(after)):
+        raise ValueError(f'Unexpected {relative}: duplicate leaf neighbors')
+    return source[:begin] + '\n' * body.count('\n') + source[end:]
+
+
 def port_renderer_release_atomic(source, relative):
     # Original PC 00E6F9B0 uses the imported 32-bit InterlockedDecrement.
     # The native forced header already declares the SDK-backed intrinsic.
@@ -638,6 +682,7 @@ def port_source(source, relative, arch='x64'):
     source = port_renderer_release_atomic(source, relative)
     source = port_duplicate_variant_getters(source, relative)
     source = port_duplicate_bone_class_address_getters(source, relative)
+    source = port_duplicate_native_self_and_rpm(source, relative)
     source = port_menu_getclass_ownership(source, relative)
     source = port_pathing_location_default(source, relative)
     if relative in {'include/hkpWorldObject.h', 'include/hkpEntity.h'}:
