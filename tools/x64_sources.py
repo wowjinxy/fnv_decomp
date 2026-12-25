@@ -568,7 +568,71 @@ def port_mesh_primitive_count_callers(source, relative):
     return source[:lo] + body + source[hi:]
 
 
+def port_hresult_scalar_callers(source, relative):
+    # Existing original E89D50 is const char* __cdecl(unsigned int). The
+    # verified scalar callers at E90340, E7D250, E7D390 and E68010 pass the
+    # status dword unchanged and forward its borrowed pointer to existing
+    # diagnostic calls. Preserve all other overloads, sinks and control flow.
+    # The native signed long/HRESULT is 32-bit; conversion to unsigned int
+    # preserves its bits. This does not validate renderer behavior.
+    if relative == 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolepersistentsrctexturerendererdata.cpp':
+        whole = '812b373f54fb189f8c5dd92d358838db7e2ddf92eb16c73e7ce294daa6637897'
+        scopes = (
+            ('const char* __cdecl GetD3DErrorString(long hr);\n', 'struct FnvRttiNode\n',
+             'd9a57086dabe177c7ac79fd90bd329e2e5f6634b1ef1d8f2d51098ba10f84921', (
+                ('const char* __cdecl GetD3DErrorString(long hr);',
+                 'const char* __cdecl GetHResultName(unsigned int uiResult);', 1),
+                ('GetD3DErrorString(hr)',
+                 '::GetHResultName(static_cast<unsigned int>(hr))', 3),
+             )),
+        )
+    elif relative == 'src/staging/blk_00e60000_o2.cpp':
+        whole = '5da4214a4ebee41357ea62dcfb32bdc215eba3488625588ffab6c075f7a9e102'
+        scopes = (
+            ('const char* __cdecl NiDX9ErrorString(long hr);\n', 'namespace fnv_00e7d4e0 {\n',
+             'cb980cb35a9adfab155eaeb518d54dc113292ba25b0ef3697efec91ffc22857e', (
+                ('const char* __cdecl NiDX9ErrorString(long hr);',
+                 'const char* __cdecl GetHResultName(unsigned int uiResult);', 1),
+                ('NiDX9ErrorString(hr)',
+                 '::GetHResultName(static_cast<unsigned int>(hr))', 1),
+             )),
+            ('// @fnv 0x00e7d390\n', 'struct IndexAllocator\n',
+             '7a79e7d15ae0875ebf61b9d2f370fc4a3e68940ed0aa42bed1dc7bf641eb0d69', (
+                ('NiDX9ErrorString(status)',
+                 '::GetHResultName(static_cast<unsigned int>(status))', 1),
+             )),
+            ('namespace fnv_00e68010 {\n', 'extern const char DAT_010ed328[];\n',
+             '52cab0924145699613fa752fe82c7a4a2a366b8d2bca1075da56fcd5b71ad4ae', (
+                ('const char* GetErrorString(HRESULT hr);',
+                 '', 1),
+                ('GetErrorString(hr)',
+                 '::GetHResultName(static_cast<unsigned int>(hr))', 1),
+             )),
+        )
+    else:
+        return source
+    if hashlib.sha256(source.encode('latin1')).hexdigest() != whole:
+        raise ValueError('unexpected HRESULT scalar caller source: ' + relative)
+    for begin, end, scope, changes in scopes:
+        if source.count(begin) != 1 or source.count(end) != 1:
+            raise ValueError('unexpected HRESULT scalar caller markers: ' + relative)
+        lo = source.index(begin)
+        hi = source.index(end, lo)
+        body = source[lo:hi]
+        if hashlib.sha256(body.encode('latin1')).hexdigest() != scope:
+            raise ValueError('unexpected HRESULT scalar caller scope: ' + relative)
+        for old, new, count in changes:
+            if body.count(old) != count:
+                raise ValueError('unexpected HRESULT scalar caller spelling: ' + relative)
+            body = body.replace(old, new, count)
+        if body.count('\n') != source[lo:hi].count('\n'):
+            raise ValueError('unexpected HRESULT scalar caller line count: ' + relative)
+        source = source[:lo] + body + source[hi:]
+    return source
+
+
 def port_source(source, relative, arch='x64'):
+    source = port_hresult_scalar_callers(source, relative)
     source = port_mesh_primitive_count_callers(source, relative)
     source = port_pathbuilder_borrowed_locations(source, relative)
     source = port_renderer_release_atomic(source, relative)
