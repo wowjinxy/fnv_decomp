@@ -758,6 +758,30 @@ def port_hresult_signed_const_callers(source, relative):
     return source
 
 
+def port_duplicate_solver_byte_copy_owner(source, relative):
+    # Recipe 2236 owns PC D921C0. Keep all other solver functions,
+    # including the distinct JSchema and one-argument enum-return shapes.
+    if relative != 'src/havok/physics/constraintsolver/solve/hkpsolver_od_noo2_variant.cpp':
+        return source
+    marker = '// @fnv 0x00d921c0\n'
+    body = (marker + '// src: GUESS 0x00d921c0 (confidence: low)\n'
+            'char* __cdecl Object_ComputeValue_00d921c0(char* dst, const char* src)\n'
+            '{\n    *dst = *src;\n    return dst;\n}\n')
+    before = 'extern "C" void __cdecl AddScalarFloat(LocalM128* out, const LocalM128* a, const LocalM128* b);\n\n'
+    after = '\nusing ::_mm_sub_ss;\n// @fnv 0x00c6ccc0\n'
+    if (hashlib.sha256(source.encode('latin1')).hexdigest() !=
+            'b76c4aff0fede50fd87c54de044c6f549fdf96b0ee08819bd544f7d5b4fc43b1'
+            or source.count(marker) != 1 or source.count(body) != 1
+            or len(body) != 170 or body.count('\n') != 7
+            or hashlib.sha256(body.encode('latin1')).hexdigest() !=
+            '3023e8193b3585975c9a998a583e779ac9f591f8f0da7a0aa56551e5c39d9edc'
+            or source.index(body) != 1074 or len(source) - 1074 - len(body) != 608
+            or source[1074-len(before):1074] != before
+            or not source[1074+len(body):].startswith(after)):
+        raise ValueError(f'{relative}: native solver byte copy definition drift')
+    return source[:1074] + '\n' * 7 + source[1074+len(body):]
+
+
 def port_duplicate_monitor_height_owner(source, relative):
     # Recipe1796 owns original PC 00e0c2c0. Omit only the copied native
     # definitions after the existing exact GetSelf variant pass.
@@ -997,6 +1021,7 @@ def port_source(source, relative, arch='x64'):
         for call in calls:
             result = result.replace(call, '_' + call)
     result = port_duplicate_monitor_height_owner(result, relative)
+    result = port_duplicate_solver_byte_copy_owner(result, relative)
     return result
 
 
