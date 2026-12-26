@@ -14,7 +14,7 @@ from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
 from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
-from x64_hk_plain import RECORDS, SYMBOLS
+from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 
@@ -47,6 +47,9 @@ def main():
     init = (sources / INIT).read_text(encoding='latin1')
     assert '#include "fnv_win32_hk_classes.inl"' in init
     code = '#include <fnv_win32_hk_classes.inl>\n'
+    tables = enum_tables()
+    assert init.count(tables) == 1
+    code += tables
     records = [line for line in init.splitlines()
                if re.match(r'(static char g_0126\w+_name\[\]|hkClass \w+ = make\w+Descriptor\()', line)
                and not any(line.startswith(f'static char g_{addr:08x}_name') for addr in RECORDS)

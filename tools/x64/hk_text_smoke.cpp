@@ -234,25 +234,30 @@ static void checkRootTypes() {
     unsigned total = 0;
     unsigned links = 0;
     unsigned enums = 0, items = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 166);
+    unsigned enumLinks = 0;
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 179);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
-        if (type->m_declaredEnums.m_data) {
-            assert(type->m_declaredEnums.m_iElementCount == 1);
+        assert(bool(type->m_declaredEnums.m_data) == (type->m_declaredEnums.m_iElementCount > 0));
+        for (int j = 0; j < type->m_declaredEnums.m_iElementCount; ++j) {
             ++enums;
-            const auto& e = type->m_declaredEnums.m_data[0];
+            const auto& e = type->m_declaredEnums.m_data[j];
             assert(e.m_name && *e.m_name && !e.m_attributes && !e.m_flags);
             assert(e.m_items.m_data && e.m_items.m_iElementCount > 0);
             for (int i = 0; i < e.m_items.m_iElementCount; ++i) {
                 assert(e.m_items.m_data[i].name && *e.m_items.m_data[i].name);
                 ++items;
             }
-        } else assert(!type->m_declaredEnums.m_iElementCount);
+        }
         for (int i = 0; i < type->GetNumDeclaredMembers(); ++i) {
             const auto& member = type->m_declaredMembers.m_data[i];
             assert(member.m_name && *member.m_name);
-            assert(!member.m_enum && !member.m_attributes);
+            assert(!member.m_attributes);
+            if (member.m_enum) {
+                assert(member.m_enum->m_name && member.m_enum->m_items.m_iElementCount > 0);
+                ++enumLinks;
+            }
             if (member.m_class) {
                 assert(member.m_class->m_name && member.m_class->m_objectSize > 0);
                 ++links;
@@ -262,7 +267,21 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 572 && links == 59 && enums == 15 && items == 62);
+    assert(total == 603 && links == 63 && enums == 32 && items == 300 && enumLinks == 27);
+    const auto& welding = hkpWeldingUtilityClass.m_declaredEnums;
+    assert(welding.m_iElementCount == 3);
+    const int sectors[] = {1, 0, 2, 4, 3};
+    assert(welding.m_data[1].m_items.m_iElementCount == 5);
+    for (int i = 0; i < 5; ++i)
+        assert(welding.m_data[1].m_items.m_data[i].value == sectors[i]);
+    assert(welding.m_data[2].m_items.m_data[0].value == 31);
+    const auto& frame = hkMonitorStreamFrameInfoClass;
+    assert(frame.m_declaredMembers.m_data[3].m_enum == frame.m_declaredEnums.m_data);
+    assert(frame.m_declaredEnums.m_data->m_items.m_data[2].value == -1);
+    const auto* vertex = hkxVertexDescriptionElementDeclClass.m_declaredMembers.m_data;
+    assert(vertex[1].m_enum == hkxVertexDescriptionClass.m_declaredEnums.m_data);
+    assert(vertex[2].m_enum == vertex[1].m_enum + 1);
+    assert(hkxAnimatedVectorClass.m_declaredMembers.m_data[1].m_enum == hkxAttributeClass.m_declaredEnums.m_data);
     assert(hkxNodeSelectionSetClass.m_declaredMembers.m_data[0].m_class == &hkxNodeClass);
     assert(hkxMeshUserChannelInfoClass.m_parent == &g_0126e9f0);
     assert(!std::strcmp(hkxMaterialShaderClass.m_declaredEnums.m_data->m_items.m_data[4].name,

@@ -1,10 +1,22 @@
 """Generate complete Win32 hkClass objects for verified plain member tables."""
 import re
 
-from x64_hk_plain_records import ENUMS, RECORDS
+from x64_hk_plain_records import ENUMS, MEMBER_ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00da0670: "Runtime_GetUnk0126961cAddress",
+    0x00dfc7e0: "Object_GetGlobalObjectAddress_00dfc7e0",
+    0x00e02110: "Runtime_GetUnk0126e7f8Address",
+    0x00da0a40: "Object_GetGlobalObjectAddress_00da0a40",
+    0x00dfe2c0: "Object_ComputeValue_00dfe2c0",
+    0x00da0660: "Object_GetGlobalObjectAddress_00da0660",
+    0x00dccb50: "Runtime_GetDAT01269c14Address",
+    0x00de8150: "Runtime_EvaluateValue_00de8150",
+    0x00dfb860: "Object_GetGlobalObjectAddress_00dfb860",
+    0x00dfd590: "Runtime_GetDAT0126c368Address",
+    0x00dfdf30: "Runtime_GetDAT0126c860Address",
+    0x00dfe160: "Object_GetGlobalObjectAddress_00dfe160",
     0x00e01ce0: "Object_GetGlobalObjectAddress_00e01ce0",
     0x00e01e10: "Runtime_GetDAT0126e720Address",
     0x00da0970: "Runtime_GetDAT0126979cAddress",
@@ -155,6 +167,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x0126961c, 0x012698bc, 0x012695ec, 0x01269ce8,
     0x0126979c, 0x0126982c, 0x0126985c, 0x0126988c, 0x0126994c, 0x0126a4a8,
     0x126e9f0,
     0x126ea80,
@@ -184,9 +197,11 @@ def port_getters(source, path):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')
+    if path.startswith('src/staging/blk_00da0000_o2'):
+        source = source.replace('g_unk0126961c', 'g_0126961c').replace('g_target_00da0a40', 'g_012698bc')
     if path.startswith(('src/staging/blk_00da0000_o2', 'src/staging/blk_00de0000_o2',
                         'src/staging/blk_00e00000_o2')):
-        source = re.sub(r'\bDAT_(0126(?:979c|982c|985c|988c|994c|a4a8|e9f0))\b', r'g_\1', source)
+        source = re.sub(r'\bDAT_(0126(?:95ec|979c|982c|985c|988c|994c|9ce8|a4a8|e9f0))\b', r'g_\1', source)
         source = source.replace('extern Data_0126e8d0 hkxLightClass;', 'extern hkClass hkxLightClass;')
         source = source.replace('Data_0126e8d0* __cdecl Runtime_GetDAT0126e8d0Address(',
                                 'hkClass* __cdecl Runtime_GetDAT0126e8d0Address(')
@@ -214,21 +229,30 @@ def port_getters(source, path):
     return source
 
 
+def enum_tables():
+    # A field can use an enum from a later class. Emit the shared tables
+    # before all descriptors without adding any dynamic constructors.
+    lines = []
+    for addr, enums in ENUMS.items():
+        stem = f'g_{addr:08x}'
+        for i, (label, items) in enumerate(enums):
+            lines.append(f'static char {stem}_enumName{i}[] = "{label}";')
+            lines.append(f'static hkClassEnumItem {stem}_items{i}[] = {{')
+            lines.extend(f'    {{{value}, "{item}"}},' for value, item in items)
+            lines.append('};')
+        lines.append(f'static hkClassEnum {stem}_enums[] = {{')
+        for i, (_, items) in enumerate(enums):
+            lines.append(f'    {{{stem}_enumName{i}, {{{stem}_items{i}, {len(items)}}}, nullptr, 0}},')
+        lines.append('};')
+    return '\n'.join(lines) + '\n'
+
+
 def definition(addr):
     name, parent, size, interfaces, flags, version, _, members = RECORDS[addr]
     stem = f'g_{addr:08x}'
     ref = SYMBOLS.get(parent, f'g_{parent:08x}') if parent else None
     lines = [f'static char {stem}_name[] = "{name}";']
-    extra = ''
-    if addr in ENUMS:
-        label, items = ENUMS[addr]
-        lines.append(f'static char {stem}_enumName[] = "{label}";')
-        lines.append(f'static hkClassEnumItem {stem}_items[] = {{')
-        lines.extend(f'    {{{value}, "{item}"}},' for value, item in items)
-        lines.append('};')
-        lines.append(f'static hkClassEnum {stem}_enum = '
-                     f'{{{stem}_enumName, {{{stem}_items, {len(items)}}}, nullptr, 0}};')
-        extra = f', &{stem}_enum'
+    extra = f', {stem}_enums, {len(ENUMS[addr])}' if addr in ENUMS else ''
     data = 'nullptr'
     if members:
         data = stem + '_members'
@@ -242,7 +266,13 @@ def definition(addr):
                 # hkReferencedObject and hkLocalFrame are defined outside RECORDS.
                 nested = '&' + (f'g_{address:08x}' if address in (0x1268748, 0x126964c)
                                 else SYMBOLS[address])
-            lines.append(f'    {{{stem}_field{i}, {nested}, nullptr, {kind}, {sub}, '
+            enum = 'nullptr'
+            if (addr, i) in MEMBER_ENUMS:
+                owner, index = MEMBER_ENUMS[addr, i]
+                if not 0 <= index < len(ENUMS[owner]):
+                    raise ValueError('Review member enum: ' + label)
+                enum = f'&g_{owner:08x}_enums[{index}]'
+            lines.append(f'    {{{stem}_field{i}, {nested}, {enum}, {kind}, {sub}, '
                          f'{count}, {mode}, {offset}, nullptr}},')
         lines.append('};')
     ptr = '&' + ref if ref else 'nullptr'
@@ -265,7 +295,7 @@ def plain_records(source, *, header):
         stem = f'g_{addr:08x}'
         null = '(const char*)0'
         args = [stem + '_arg0', stem + '_arg1' if parent else null, size, 0, interfaces,
-                stem + '_arg5' if addr in ENUMS else null, int(addr in ENUMS),
+                stem + '_arg5' if addr in ENUMS else null, len(ENUMS.get(addr, ())),
                 stem + '_arg7' if members else null, len(members), null, null, flags, version]
         start = source.index('GlobalObjectO2_00d472a0 ' + symbol + '(')
         end = source.index(');', start)
@@ -273,4 +303,6 @@ def plain_records(source, *, header):
         if [token.strip() for token in text.split(',')] != list(map(str, args)):
             raise ValueError('Review reflection record: ' + symbol)
         source = source[:start] + definition(addr) + source[end + 2:]
+    if not header:
+        source = enum_tables() + source
     return source

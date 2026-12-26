@@ -2355,3 +2355,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   verifying the statistics serializer, and 01268940 pending convex
   statistics calls. Next: follow nested class links unlocked by these
   records, preserving the explicit enum and default-data exclusions.
+
+### Win32: Havok multi-enum and cross-descriptor member references
+
+* 13 more classes including welding, animation, vertex and frame data.
+  DDBFD1 passes the frame descriptor to E0BD40. FC38F0 connects the
+  timer enum to field 3. The raw member tables alone miss 27 runtime
+  links: emit those as native relocations, including FC3270 (vertex),
+  FC1530 (four quantization fields) and FBEF60 (two mesh fields).
+  Only the extended mesh enum tables are included, not its defaults.
+* Checked 179 records, 603 fields, 63 member class references, 35 enums
+  and 311 items including mesh tables. All 12 new address getters
+  target the expected symbols. Same 857 initializer positions. Text,
+  descriptors, packfile, ragdoll /Od and /O2 passed. Rebuilt 18 units.
+* Strict hkenum1 -> hkmulti1: 121268 -> 121219 (-49 names, -50
+  mentions), none added, same 575 duplicates, 1431 startup blockers
+  (7180 visited). No executable. Next: derived constraint atoms.
+  Link log SHA256: 77a9cd120e5ed5241144b45d679c415cb50392e885dbc8a3cd69eb8119da9ba0.
