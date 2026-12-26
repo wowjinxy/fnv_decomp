@@ -2062,3 +2062,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   Same 576 duplicates, 1431 startup stops (7180 visited, 3020 inputs).
   LNK1120 remains. Next: inspect the remaining MessageBuilder teardown
   in unit 2352 against D02E70 before changing the event diagnostic.
+
+### Win32: full time-of-impact queue warning
+
+* D02E70 compares count against the low 30 bits of capacity and returns
+  after CB1600, CC01C0, the +0C diagnostic and CC00E0. Preserve the
+  PC text, source, line 1015 and F0323454. Between EnterCriticalSection
+  and LeaveCriticalSection all 52 decoded instructions match the previous
+  object after accounting for a 16-byte shift in local stack offsets.
+* test_hk_text.py --build out/hkbuf1/x86 passed /Od and /O2 including
+  full and non-full branches with both high flags set. This checks the
+  warning and early exit, not simulation scheduling. Unit 2352 rebuilt;
+  strict hktag1 -> hktoi1: 122058 -> 122055 (-3 names, -3 mentions),
+  no additions, same 576 duplicates and same 1431 startup stops (7180
+  visited, 3020 inputs), LNK1120. Next: CB1660 and the separate
+  _hkErrorMessage stream wrappers in 1811.

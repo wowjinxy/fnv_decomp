@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_support
-from x64_hk_buffered import ALLOC, ATTRIBUTES, ROUTER, OSTREAM, WRITER
+from x64_hk_buffered import ALLOC, ATTRIBUTES, ROUTER, OSTREAM, SIMULATION, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
@@ -46,6 +46,9 @@ def main():
     matrix = attributes[attributes.index('struct __declspec(align(16)) HMat4'):
                         attributes.index('struct AssertHandler\n')]
     matrix += function(attributes, '// @fnv 0x00e5cc00')
+    simulation = (sources / SIMULATION).read_text(encoding='latin1')
+    event = function(simulation, '// @fnv 0x00d02e70')
+    full = event[event.index('    if (count34'):event.index('    WriteTrace(')]
     for unit, header in ((OSTREAM, 'fnv_win32_hk_ostream.inl'), (WRITER, 'fnv_win32_hk_buffered.inl')):
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
@@ -55,6 +58,7 @@ def main():
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
         (work / 'hk_matrix.inl').write_text(matrix, encoding='latin1')
+        (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
         support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
                    compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]

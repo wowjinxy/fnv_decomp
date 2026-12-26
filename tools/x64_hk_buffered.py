@@ -7,6 +7,7 @@ ERROR = 'src/havok/common/base/system/error/hkerror.cpp'
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
 ALLOC = 'src/staging/blk_00c80000_o2.cpp'
 ATTRIBUTES = 'src/havok/common/scenedata/attributes/hkxattributegroup.cpp'
+SIMULATION = 'src/havok/physics/dynamics/world/simulation/multithreaded/hkpmultithreadedsimulation.cpp'
 MAPPER = ('src/havok/animation/animation/mapper/'
           'hkaskeletonmapperutils_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp')
 
@@ -73,6 +74,13 @@ hkOstream& hkOstream::operator<<(const hkStringPtr& name)
                << groupName << " attribute group";
         DAT_01268360->assertFailure(1, 0xabbaab81, scratch, ".\\Attributes\\hkxAttributeGroup.cpp", 0xc4);
 ''')
+    elif relative == SIMULATION:
+        replace('struct MessageBuilder\n', 'struct ObjectLink\n', '#include "hkErrStream.h"\n')
+        # D02E70 returns before tracing or entering the lock on a full queue.
+        replace('        MessageBuilder message((char*)buffer, sizeof(buffer));',
+                '        message.ProcessAndReturnValue_00cc01c0(', '''        hkErrStream message(buffer, sizeof(buffer));
+''')
+        replace('        message.FUN_00cc00e0();', '        return;')
     elif relative == ERROR:
         replace('struct CB1600Bool', 'struct S_00cb17b0_Allocator')
     elif relative == MAPPER:

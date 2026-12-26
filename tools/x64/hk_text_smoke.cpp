@@ -88,6 +88,32 @@ void check() {
 }
 }
 
+namespace QueueTest {
+struct Receiver {
+    int count = 0;
+    void Log(int level, unsigned code, const char* message, const char* path, int line) {
+        assert(level == 1 && code == 0xf0323454 && line == 1015);
+        assert(!std::strcmp(path, ".\\World\\Simulation\\Multithreaded\\hkpMultithreadedSimulation.cpp"));
+        assert(!std::strcmp(message, "Toi event queue full, consider using HK_COLLIDABLE_QUALITY_DEBRIS"
+                                     " for some objects or increase hkpWorldCinfo::m_sizeOfToiEventQueue"));
+        ++count;
+    }
+};
+static Receiver receiver;
+static Receiver* DAT_01268360 = &receiver;
+static int continued;
+void probe(int count34, unsigned capacity38) {
+#include "hk_queue_full.inl"
+    ++continued;
+}
+void check() {
+    probe(3, 0xc0000003);
+    assert(receiver.count == 1 && !continued);
+    probe(2, 0xc0000003);
+    assert(receiver.count == 1 && continued == 1);
+}
+}
+
 struct Heap : bhkMemoryAllocator {
     int pending = 0;
     void* blockAlloc(int bytes) override {
@@ -230,6 +256,7 @@ int main() {
     assert(&err->operator<<("err") == err);
     checkBuffers();
     MatrixTest::check();
+    QueueTest::check();
     reportHullState(UINT_MAX, false);
     reportHullState(0, true);
     assert(calls == 18 && reports == 2);
