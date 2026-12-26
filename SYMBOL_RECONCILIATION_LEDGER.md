@@ -4650,3 +4650,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   position, shared flag and final padding. No game image.
 * Next: CB22F0 inverse multiply and CF1510 sweep interpolation.
   Link log SHA256: c6c63738d84655d078fa96cd66e57545513014cd55cd0bd4374803c6221981b3.
+
+### 2026-12-26: Win32 relative transforms and interpolated poses
+
+* CB22F0 now uses hkTransform's two-reference member; the local CB22
+  layout remains for CB2160. CF1510 interpolates into hkTransform,
+  using the PC polynomial, normalization and blend constants directly.
+  No changes to CF1710's separate high-accuracy path or x64.
+* hkshape26a -> hkpose26b (2 units, 3020 inputs): 119749 -> 119747
+  unresolved (-2, none added), 567 duplicates unchanged. Six other
+  names had fewer mentions but remain unresolved. 1431 startup stops /
+  7180 reached unchanged. Gamebryo 0/0; dynamics checks passed.
+  /Od and /O2 vector and test_hk_relative.py checks passed, including
+  CB2D90, endpoints, midpoint, rotated offset and both operand orders.
+  No game image or in-game physics test.
+* Next: verify remaining untyped inverse callers individually, then
+  run the processor with transformed bodies and previous-frame data.
+  Link log SHA256: 2152203b21e723de745225c2f765162bbbbef72e0139bd5f1321ff0f8b36ae62.

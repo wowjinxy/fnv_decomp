@@ -101,6 +101,7 @@ from x64_hk_toi import port_toi
 from x64_hk_binding import port_binding
 from x64_hk_process_agent import port_process_agent
 from x64_hk_transformed import port_transformed
+from x64_hk_relative import port_relative_transform
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1244,6 +1245,7 @@ def port_source(source, relative, arch='x64'):
         result = port_binding(result, relative)
         result = port_process_agent(result, relative)
         result = port_transformed(result, relative)
+        result = port_relative_transform(result, relative)
     return result
 
 
