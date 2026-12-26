@@ -980,3 +980,14 @@ All 128 BSCore combinations rechecked, no duplicates. Eight libraries
 new dependencies outside BSCore have compiled providers in Fallout units
 0413 (refresh and two destructors), 0418 (dialogue item destructor) and
 1680 (three lists). Next: inspect response destruction inside 0418.
+
+### Win32 Havok direction rotation
+
+The two typed hkVector4_setRotatedDir forms have 22 calls across 12
+units, matched to PC 00C7F700. Unit 1776 now uses the three-column
+hkRotation (offsets 0/16/32) and writes all four lanes in the original
+(Y + X) + Z order. Both entries use ret 8. No quaternion or untyped
+overloads changed. tools/x64/havok_rotate_smoke.cpp passed /Od and /O2
+for a non-symmetric matrix, in-place operation and cancellation order.
+Strict retained-input link: 122807 -> 122805 (-12 mentions), no other
+name or occurrence changes, 595 duplicate names, still LNK1120.
