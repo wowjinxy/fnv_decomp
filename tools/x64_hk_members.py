@@ -1,0 +1,133 @@
+"""Win32 reflection records and recursive class layout."""
+from x64_hk_platform import LAYOUT
+from x64_hk_text import REFLECTION
+
+MEMBERS = 'src/havok/common/base/reflection/hkclassmember.cpp'
+STAT_UTIL = 'src/havok/common/base/debugutil/statisticscollector/util/hkstatisticscollectorutil.cpp'
+DATA_NATIVE = 'src/havok/common/serialize/data/native/hkdataobjectnative.cpp'
+
+
+def port_hk_members(source, path):
+    def change(old, new, count=1):
+        nonlocal source
+        if source.count(old) != count:
+            raise ValueError(f'{path}: expected {count} {old!r}')
+        source = source.replace(old, new)
+
+    def span(first, last, replacement=''):
+        begin = source.index(first)
+        change(source[begin:source.index(last, begin)], replacement)
+
+    if path == MEMBERS:
+        change('extern char DAT_011b6ab0;', '#define FNV_DEFINE_HK_MEMBER_TYPES\n#include "fnv_win32_hk_type_info.h"')
+        change('char* __cdecl hkClassMember_getClassMemberTypeProperties(int index)',
+               'const FnvHkMemberType* __cdecl hkClassMember_getClassMemberTypeProperties(int index)')
+        change('return &DAT_011b6ab0 + index * 12;', 'return fnvHkMemberTypes + index;')
+        span('struct NativeTypePropertyD86A\n', '// Returns the memory alignment')
+        change('((const NativeTypePropertyD86A*)&DAT_011b6ab0)[type].m_usFlags', 'fnvHkMemberTypes[type].alignment')
+        change('i < GetNumMembers(member->m_class)', 'i < int(GetNumMembers(member->m_class))')
+        span('struct TypeDescription\n', 'extern const char str_010d3a74[];')
+        change('DAT_011b6ab4[ret].name', 'fnvHkMemberTypes[ret].name', 2)
+        span('struct TypeProps_d869\n', '// For handled types,')
+        for key in ('m_type', 'm_subtype'):
+            change(f'typeProps_d869()[member->{key}].m_iElementCount', f'fnvHkMemberTypes[member->{key}].size')
+    if path == STAT_UTIL:
+        span('struct TypeInfo\n', '// @fnv 0x00cf61c0', '#include "fnv_win32_hk_type_info.h"\n')
+        change('TypeInfo* pInfo = hkClassMember_', 'const auto* pInfo = hkClassMember_')
+        change('pInfo->m_sValue', 'pInfo->size')
+        change('pInfo->m_ucKind', 'static_cast<unsigned char>(pInfo->id)')
+    if path == REFLECTION:
+        span('struct NativeTypeProperties\n', 'int __cdecl hkString_strLen(const char* str);',
+             '#include "fnv_win32_hk_type_info.h"\n')
+        change('hkClassMember_getClassMemberTypeProperties(info.m_subtype)->m_size',
+               'hkClassMember_getClassMemberTypeProperties(info.m_subtype)->size')
+        change('NativeTypeProperties* info = hkClassMember_', 'const auto* info = hkClassMember_')
+        change('info->m_size', 'info->size', 2)
+        change('void __cdecl hkString_memCpy(void* dst, const void* src, int n);', '#include "fnv_win32_hk_pack.h"')
+        change('// Looks up the type info for type,',
+               'static_assert(offsetof(ReflectionValueStorage, m_data) == 16 && sizeof(ReflectionValueStorage) == 80);\n'
+               '// Looks up the type info for type,')
+    if path == DATA_NATIVE:
+        span('struct hkClassMemberTypeDBBD\n', 'struct hkArrayBaseDBBD\n', '#include "fnv_win32_hk_type_info.h"\n')
+        change('hkClassMemberTypeDBBD* pTypeInfo = hkClassMember_', 'const auto* pTypeInfo = hkClassMember_')
+        change('pTypeInfo->m_iElementCount', 'pTypeInfo->size')
+        for tag in ('m_nativeType', 'subType'):
+            change(f'hkClassMember_getClassMemberTypeProperties({tag})->m_iElementCount',
+                   f'hkClassMember_getClassMemberTypeProperties({tag})->size')
+    if path == LAYOUT:
+        span('struct DataBufferInfo\n', '__declspec(noinline) int Owner::FUN_00d86b30()', '''#include "fnv_win32_hk_type_info.h"
+#include "fnv_native_havok_base.h"
+#include "hkError.h"
+#include "hkErrStream.h"
+#include "hkArray.h"
+#include "hkMemoryRouter.h"
+#include <cstring>
+#include <intrin.h>
+
+''')
+        change('g_011b6ab8[FUN_00d86b30()].value', 'fnvHkMemberTypes[FUN_00d86b30()].size')
+        span('struct SizeNode;\n', '// Returns a value for the node')
+        change('SizeNode* member', 'const hkClassMember* member')
+        change('member->GetAlignment()', 'GetMemberAlignment(member)')
+        change('member->unk0D', 'member->m_subtype')
+        change('SizeNodeList* list = member->FUN_00d86910();', 'const hkClass* list = member->GetClass();')
+        change('list->FUN_00d46f00()', 'int(GetNumMembers(list))')
+        change('SizeNode* child = list->getMember(iIndex);', 'const hkClassMember* child = &list->getMember(iIndex);')
+        change('child->unk0C', 'child->m_type')
+        change('member->unk10', 'member->m_flags')
+        span('struct Log_cls\n', '// @fnv 0x00dc1690')
+        change('int computeMemberSize(Lay_cls* member, unsigned char* rules, int type)',
+               'int computeMemberSize(const hkClassMember* member, const unsigned char* rules, int type)')
+        change('member->F86980()', 'GetMemberSize(member)')
+        change('member->F86940()', 'member->getCstyleArraySize()', 4)
+        change('((Mem_cls*)(member->F86910()))->F470d0()', 'GetObjectSize(member->GetClass())')
+        change('int t = member->m_type;', 'int t = member->m_subtype;')
+        change('        StrBuf_cls s;\n        s.Init(buf, 0x200);\n        s.Assign("Unknown class member type in structureLayout::getMemberSize().");',
+               '''        hkErrStream s(buf, sizeof(buf));
+        s << "Unknown class member type in structureLayout::getMemberSize().";''')
+        change('DAT_01268360->v3(', 'DAT_01268360->message(')
+        change('        s.Free();\n', '')
+        span('enum MemberKind\n', '// Recursively visits child')
+        change('NodeListEx& topLevelClass', 'hkClass& topLevelClass')
+        span('    Manager* i = hkMemoryRouter_getInstance();', '    int iPointerSize;', '''    classesDone.insert(hkMemoryRouter::getInstance().heap(), reinterpret_cast<int>(&topLevelClass), 0);
+    if (recurse)
+    {
+        const int count = GetNumMembers(&topLevelClass);
+        for (int i = 0; i < count; ++i)
+        {
+            hkClass* nested = topLevelClass.getMember(i).m_class;
+            if (nested && classesDone.FindSlot(reinterpret_cast<int>(nested)) > classesDone.m_iPairCount)
+                retargetClassInplace(*nested, rules, classesDone, recurse);
+        }
+    }
+    // D10710 -> CD1E20 -> CD1D80 inserts one pointer at the front.
+    hkArrayBase<hkClass*> nodeArray;
+    for (hkClass* p = &topLevelClass; p; p = p->m_parent)
+    {
+        auto& temp = hkMemoryRouter::getInstance().temp();
+        const int n = nodeArray.getSize();
+        if (n == nodeArray.getCapacity())
+            hkArrayUtil::_reserve(temp, &nodeArray, n ? 2 * n : 1, sizeof(p));
+        std::memmove(nodeArray.m_data + 1, nodeArray.m_data, n * sizeof(p));
+        nodeArray[0] = p;
+        nodeArray.m_iElementCount = n + 1;
+    }
+''')
+        change('NodeListEx* idx', 'hkClass* idx')
+        change('idx->GetUnk0C_00d46e20()', 'idx->m_numImplementedInterfaces')
+        change('idx->FUN_00d46f70()', 'idx->GetNumDeclaredMembers()')
+        change('NodeEx* kIter = const_cast<NodeEx*>(&idx->FUN_00d46f80(k));',
+               'auto* kIter = const_cast<hkClassMember*>(&idx->GetDeclaredMember(k));')
+        change('(SizeNode*)kIter', 'kIter')
+        change('kIter->ReadType()', 'kIter->m_type', 2)
+        change('kIter->ReadWorldData()', 'kIter->m_offset')
+        change('kIter->SetOffset(n);', 'kIter->m_offset = static_cast<unsigned short>(n);')
+        change('(Lay_cls*)kIter, ((unsigned char*)&rules)', 'kIter, &rules.m_ucBytesInPointer')
+        change('idx->FUN_00d470d0()', 'GetObjectSize(idx)')
+        change('idx->FUN_00d470e0(c);', 'idx->m_objectSize = c;')
+        change('    nodeArray.Free();', '''    auto& temp = hkMemoryRouter::getInstance().temp();
+    nodeArray.m_iElementCount = 0;
+    if (!(nodeArray.m_iCapacityState & 0x80000000))
+        temp.bufFree(nodeArray.m_data, nodeArray.getCapacity() * sizeof(hkClass*));''')
+        change('*reinterpret_cast<NodeListEx*>(klass)', '*klass')
+    return source

@@ -54,6 +54,7 @@ from x64_hk_buffered import port_hk_buffered
 from x64_hk_array_writer import port_array_writer
 from x64_hk_deep import port_hk_deep
 from x64_hk_platform import port_hk_platform
+from x64_hk_members import port_hk_members
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1140,6 +1141,7 @@ def port_source(source, relative, arch='x64'):
         result = port_array_writer(result, relative)
         result = port_hk_deep(result, relative)
         result = port_hk_platform(result, relative)
+        result = port_hk_members(result, relative)
         result = port_hk_resources(result, relative)
         result = port_hk_attributes(result, relative)
         result = port_hk_classes(result, relative)

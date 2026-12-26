@@ -839,17 +839,6 @@ static void test() {
 }
 }
 
-// Isolate the still-unlinked member-layout recursion. Check DC1BB0's
-// visited-table gate and layout receiver with an actual cached copy.
-static const StructureLayoutRules* expectedRules;
-static int visits;
-struct NodeListEx { hkClass klass; };
-void retargetClassInplace(NodeListEx& item, const StructureLayoutRules& layout, FUN_00cb18f0_t& map, int recurse) {
-    assert(recurse == 1 && &layout == expectedRules);
-    map.insert(hkMemoryRouter::getInstance().heap(), int(&item), 0);
-    ++visits;
-}
-
 namespace OffsetTest {
 struct Sink final : hkStreamWriter {
     int offset = 34;
@@ -891,6 +880,7 @@ static void test() {
     hkMemoryRouter router;
     router.setHeap(&heap);
     router.stack().m_next = DeepTest::stack;
+    router.setTemp(&heap);
     hkMemoryRouter::replaceInstance(&router);
     char ordinary[] = "hkClassMember", special[] = "hkClass";
     auto target = fnvHkHostLayout;
@@ -924,16 +914,16 @@ static void test() {
     {
         hkPlatformObjectWriter writer(target);
         auto& cache = *writer.cache;
-        expectedRules = &writer.layout();
         cache.copies.insert(heap, int(&source), 0);
         assert(!cache.resolve(&source, writer.layout()) && !cache.roots.getSize());
         auto* one = cache.resolve(&type, writer.layout());
-        assert(one && one != &type && visits == 1);
+        assert(one && one != &type && one->m_objectSize == 1 && type.m_objectSize == 0);
+        one->m_objectSize = 37;
         assert(cache.resolve(&type, writer.layout()) == one && cache.roots.getSize() == 1);
         fnvHkComputeOffsets(writer.layout(), one, cache.processed, 1);
-        assert(visits == 1);
+        assert(one->m_objectSize == 37);
         auto* two = cache.resolve(&converted, writer.layout());
-        assert(two != one && cache.roots.getSize() == 2 && visits == 2);
+        assert(two != one && cache.roots.getSize() == 2 && two->m_objectSize == 1);
         cache.copies.insert(heap, int(&copy), int(&two->m_objectSize));
     }
     PackPointerMap links{{0, 0, -1}};
@@ -1211,6 +1201,7 @@ int main() {
     assert(&err->operator<<("err") == err);
     checkArrayWriter();
     DeepTest::check();
+    checkMemberLayouts();
     checkBuffers();
     checkClassLookup();
     const char path[] = "x.a[2].b\"\xff";

@@ -118,3 +118,96 @@ static void check() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 }
+
+static void checkMemberLayouts() {
+    struct Temp : bhkMemoryAllocator {
+        int released = 0;
+        void bufFree(void* p, int bytes) override {
+            assert(bytes == 4 || bytes == 8);
+            ++released;
+            bhkMemoryAllocator::bufFree(p, bytes);
+        }
+    } temp;
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    router.setTemp(&temp);
+    hkMemoryRouter::replaceInstance(&router);
+    using M = hkClassMember;
+    ReflectionValueStorage value;
+    unsigned char source[64];
+    std::memset(&value, 0x5a, sizeof(value));
+    std::memset(source, 0x7b, sizeof(source));
+    assert(value.SetData(source, M::TYPE_MATRIX4) == 0 && value.m_type == M::TYPE_MATRIX4);
+    assert(!std::memcmp(value.m_data, source, 64) && value.unk0C == 0x5a5a5a5a);
+    assert(value.SetData(nullptr, M::TYPE_STRUCT) == 1 && value.m_type == M::TYPE_MATRIX4);
+    assert(value.SetData(nullptr, M::TYPE_VOID) == 1 && value.m_type == M::TYPE_MATRIX4);
+    source[0] = 1;
+    source[1] = 2;
+    assert(value.SetData(source, M::TYPE_BOOL) == 0 && value.m_data[0] == 1 && value.m_data[1] == 0x7b);
+    M element{};
+    assert(hkStatisticsCollectorUtil__getArrayElementSize(&element) == -1);
+    element.m_subtype = M::TYPE_MATRIX3;
+    assert(hkStatisticsCollectorUtil__getArrayElementSize(&element) == 48);
+    hkClass storage{};
+    storage.m_objectSize = 72;
+    element.m_class = &storage;
+    element.m_subtype = M::TYPE_STRUCT;
+    assert(hkStatisticsCollectorUtil__getArrayElementSize(&element) == 72);
+    for (int i = 0; i <= M::TYPE_MAX; ++i) {
+        auto* entry = hkClassMember_getClassMemberTypeProperties(i);
+        assert(entry == fnvHkMemberTypes + i && entry->id == i && entry->name[0]);
+    }
+    hkClass base{}, child{}, nested{};
+    M parent[2]{}, fields[3]{}, inner[2]{};
+    base.m_declaredMembers = {parent, 2};
+    child.m_parent = &base;
+    child.m_declaredMembers = {fields, 3};
+    nested.m_declaredMembers = {inner, 2};
+    parent[0].m_type = M::TYPE_INT32;
+    parent[1].m_type = M::TYPE_CHAR;
+    fields[0].m_type = M::TYPE_CHAR;
+    fields[1].m_type = M::TYPE_STRUCT;
+    fields[1].m_class = &nested;
+    fields[1].m_cArraySize = 2;
+    fields[2].m_type = M::TYPE_FLAGS;
+    fields[2].m_subtype = M::TYPE_UINT16;
+    fields[2].m_flags = M::ALIGN_16;
+    inner[0].m_type = M::TYPE_POINTER;
+    inner[0].m_class = &child;
+    inner[1].m_type = M::TYPE_BOOL;
+    inner[1].m_cArraySize = 3;
+    for (int reuse : {0, 1}) {
+        CopiedOffsets visited;
+        auto rules = fnvHkHostLayout;
+        rules.m_bReusePaddingOptimization = static_cast<unsigned char>(reuse);
+        int before = temp.released;
+        fnvHkComputeOffsets(rules, &child, visited, 1);
+        assert(temp.released >= before + 2);
+        assert(base.m_objectSize == 8 && parent[1].m_offset == 4);
+        assert(nested.m_objectSize == 8 && inner[1].m_offset == 4);
+        assert(fields[0].m_offset == (reuse ? 5 : 8));
+        assert(fields[1].m_offset == (reuse ? 8 : 12));
+        assert(GetMemberSize(&fields[1]) == 16 && GetMemberAlignment(&fields[1]) == 4);
+        assert(GetMemberSize(&fields[2]) == 2 && GetMemberAlignment(&fields[2]) == 16);
+        assert(fields[2].m_offset == 32 && child.m_objectSize == 48);
+        assert(copyOffset(visited, &child, -1) == 0 && copyOffset(visited, &nested, -1) == 0);
+        child.m_objectSize = 13;
+        fnvHkComputeOffsets(rules, &child, visited, 1);
+        assert(child.m_objectSize == 13);
+    }
+    for (int optimized : {0, 1}) {
+        CopiedOffsets visited;
+        hkClass parentType{}, derived{};
+        M field{};
+        field.m_type = M::TYPE_BOOL;
+        derived.m_parent = &parentType;
+        derived.m_declaredMembers = {&field, 1};
+        auto rules = fnvHkHostLayout;
+        rules.m_bEmptyBaseClassOptimization = static_cast<unsigned char>(optimized);
+        fnvHkComputeOffsets(rules, &derived, visited, 1);
+        assert(parentType.m_objectSize == 1 && field.m_offset == 1 - optimized);
+        assert(derived.m_objectSize == 2 - optimized);
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}

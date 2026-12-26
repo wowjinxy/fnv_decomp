@@ -2624,3 +2624,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   -28 mentions). No additions, same 574 duplicates, 1431 startup blockers
   (7180 visited). Next: DC1960 member hierarchy and alignment dependencies.
   Link log SHA256: dfe39c571361404916c5859fd0cf03820e9afef02ef72bc10b8b019ade2e6766.
+
+### Win32 Havok reflection layout (2026-12-26)
+
+* Verified 35 records against PC 011B6AB0 including id, text, signed
+  size and alignment. D868A0 returns a 12-byte record; checked the six
+  +8 reads in CF61C0, D47490, D476E0, DBBD90 and DBC150. D476E0 calls
+  CB1260 only for an unsigned width <=64. D86A90 and DC1850 apply
+  different rules for explicit alignment; preserve the distinction.
+* DC1960 uses a heap visited map, temp hierarchy array and verified
+  inherited member lookup. Replaced the test's layout stand-in with
+  production code. Five units rebuilt; /Od and /O2 text, packfile and
+  ragdoll suites passed: visited cycle, nested tuple, base padding,
+  empty base, 64-byte copy limit, sentinel widths, element sizes.
+  Field serializers still use test-only fixtures for graph traversal.
+* Strict hkplatform26b -> hkmlayout26c: 120924 -> 120895 (-29 names,
+  -30 mentions). Across four batches since hkptrgrowth26a: -86 names,
+  -101 mentions, no additions, same 574 duplicates and 1431 startup
+  blockers (7180 visited). Next: D86BC0 enum setter receiver.
+  Link log SHA256: 3e07c5a0d0883374249bd6e5f12a36a846c9f51c290ca940bd03a94dada104b5.

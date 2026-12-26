@@ -213,9 +213,18 @@ def main():
     pack = (sources / PACK).read_text(encoding='latin1')
     code += function(pack, '// @fnv 0x00dbdb10')
     code += pack[pack.index('struct PackPointerMap :'):pack.index('struct MapB8E150\n')]
-    code += 'struct NodeListEx;\n'
-    code += 'void retargetClassInplace(NodeListEx&, const StructureLayoutRules&, FUN_00cb18f0_t&, int);\n'
-    code += function((sources / LAYOUT).read_text(encoding='latin1'), '// @fnv 0x00dc1bb0')
+    from x64_hk_members import MEMBERS, STAT_UTIL
+    member = (sources / MEMBERS).read_text(encoding='latin1')
+    code += '#define FNV_DEFINE_HK_MEMBER_TYPES\n#include <fnv_win32_hk_type_info.h>\n'
+    code += '#include <fnv_native_havok_base.h>\n#include <hkError.h>\n#include <intrin.h>\n'
+    for addr in ('d868a0', 'd86910', 'd86940', 'd86a90', 'd86980'):
+        code += function(member, '// @fnv 0x00' + addr)
+    code += function((sources / STAT_UTIL).read_text(encoding='latin1'), '// @fnv 0x00cf61c0')
+    reflection = (sources / REFLECTION).read_text(encoding='latin1')
+    code += reflection[reflection.index('struct ReflectionTypeTag\n'):reflection.index('// @fnv 0x00d86b30')]
+    structure = (sources / LAYOUT).read_text(encoding='latin1')
+    for addr in ('dc1850', 'dc1690', 'dc1960', 'dc1bb0'):
+        code += function(structure, '// @fnv 0x00' + addr)
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
