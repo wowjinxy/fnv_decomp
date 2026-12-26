@@ -11,6 +11,7 @@
 #include "fnv_win32_mesh_planes.inl"
 #include "fnv_win32_mesh_transform.h"
 #include "fnv_win32_quaternion_matrix.h"
+#include "fnv_win32_axis_angle.h"
 #include "hkRotation.h"
 #include "hkQuaternion.h"
 #include "rotation_constructors.inl"
@@ -68,7 +69,41 @@ static void transforms() {
     assert(v[0].position[3] == 1);
 }
 
+static void axisAngleChecks() {
+    using namespace FnvHavok;
+    const float quarterTurn = 1.5707963267948966f;
+    // CB2450 does not normalize XYZ or use the incoming W as cos.
+    alignas(16) float inPlace[] = {2,-3,4,99,83};
+    axisQuaternion(inPlace, inPlace, -quarterTurn);
+    const float s = std::sqrt(.5f);
+    const float expected[] = {-2*s,3*s,-4*s,s};
+    for (int i = 0; i < 4; ++i) assert(std::fabs(inPlace[i] - expected[i]) < 1e-6f);
+    assert(inPlace[4] == 83);
+    hkVector4 axis;
+    const float z[] = {0,0,1,53};
+    std::memcpy(&axis, z, sizeof(z));
+    hkQuaternion q;
+    q.hkQuaternion_setAxisAngle(axis, quarterTurn);
+    float raw[4];
+    std::memcpy(raw, &q, 16);
+    assert(raw[0] == 0 && raw[1] == 0);
+    assert(std::fabs(raw[2] - s) < 1e-6f && std::fabs(raw[3] - s) < 1e-6f);
+    hkRotation r;
+    r.setAxisAngle(&axis, quarterTurn);
+    hkRotation fromQ;
+    fromQ.set(q);
+    assert(!std::memcmp(&r, &fromQ, sizeof(r)));
+    float cols[12];
+    std::memcpy(cols, &r, sizeof(cols));
+    assert(std::fabs(cols[1] - 1) < 1e-6f && std::fabs(cols[4] + 1) < 1e-6f && cols[10] == 1);
+    q.hkQuaternion_setAxisAngle(static_cast<void*>(&axis), 0);
+    std::memcpy(raw, &q, 16);
+    assert(raw[0] == 0 && raw[1] == 0 && raw[2] == 0 && raw[3] == 1);
+    assert(!std::memcmp(&axis, z, 16));
+}
+
 int main() {
+    axisAngleChecks();
     // No implicit normalization. The last lanes of columns 0 and 1
     // repeat the Y and X values of column 2. Translation must survive.
     alignas(16) float matrix[16] = {1,2,3,4, 0,0,0,0, 0,0,0,0, 11,12,13,14};

@@ -10,6 +10,7 @@ from test_vector_checks import release_image
 from x64_clamped_acos import OWNER as ANGLE
 from x64_mesh_normals import EDGES, MESH, VALUES
 from x64_quaternion_matrix import QUATERNION_MESH, ROTATION
+from x64_axis_angle import OWNER as AXIS
 from x64_sources import prepare_selected_tree
 from x64_vector_checks import OWNER, VECTOR, NORMAL
 
@@ -22,6 +23,7 @@ def main():
     owner, mesh = unit(OWNER), unit(MESH)
     edges = unit(EDGES)
     rotation = unit(ROTATION)
+    axis = unit(AXIS)
     checks = (owner[owner.index('// @fnv 0x00c7f4a0'):owner.index('extern int DAT_01267b70;', owner.index('// @fnv 0x00c7f500'))] +
               function(unit(VECTOR), '// @fnv 0x00c7f4e0') +
               function(unit(NORMAL), '// @fnv 0x00c7f520'))
@@ -52,8 +54,13 @@ def main():
         (temp / 'rotation_constructors.inl').write_text('\n'.join(
             next(line for line in unit(path).splitlines() if signature + ' {}' in line)
             for path, signature in constructors), encoding='latin1')
+        (temp / 'axis.cpp').write_text(
+            '#include <math.h>\n#include <xmmintrin.h>\n#include "fnv_win32_axis_angle.h"\n' +
+            axis[axis.index('__declspec(align(16)) struct FUN_00cb2450_cls'):], encoding='latin1')
         (temp / 'rotation.cpp').write_text(
+            '#include "fnv_win32_axis_angle.h"\n' +
             '#include "fnv_win32_quaternion_matrix.h"\n#include "hkRotation.h"\n#include <xmmintrin.h>\n' +
+            function(rotation, '// @fnv 0x00cb2e30') +
             function(rotation, 'struct FUN_00cd4d90_cls\n').rstrip() + ';\n' +
             rotation[rotation.index('static const __m128 DAT_010c7180'):], encoding='latin1')
         (temp / 'checks.cpp').write_text(
@@ -65,7 +72,8 @@ def main():
             exe = temp / ('normals-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', opt,
                             '/I' + scratch, '/I' + str(src / 'include'), '/I' + str(ROOT / 'tools/x64'),
-                            'angle.cpp', 'checks.cpp', 'rotation.cpp', str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
+                            'angle.cpp', 'checks.cpp', 'rotation.cpp', 'axis.cpp',
+                            str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
                             '/Fe:' + str(exe)], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=15)
             release_image(exe)

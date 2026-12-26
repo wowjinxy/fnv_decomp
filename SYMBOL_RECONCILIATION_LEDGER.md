@@ -1830,3 +1830,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, same 581 duplicates, 1431 depth-six stops (7180 visited, 3020
   inputs). Still LNK1120. Next: CB2E30 calls CB2450 with an axis pointer
   and angle, not an integer axis index. CB2FC0 instead uses CB2830.
+
+### Win32: Havok axis-angle conversions
+
+* PC CB2450 (37 direct calls) multiplies the axis by sine of the
+  float half-angle and replaces W with cosine. No axis normalization.
+  CB2E30 (six direct calls) uses CB2450 followed by CB2D90. Both
+  public Win32 method forms pop eight argument bytes. The new internal
+  bridge functions take explicit destination pointers.
+* Reused unit 1770's conversion. Retained distinct wheel-local and
+  world axes, including wheel offsets +90 and +C4 hex, stride E0.
+  The three additional P064 copies are variants of C755E0. COFF call
+  counts outside the two providers were preserved (44 before/after,
+  including local forwarding, not a count of distinct PC calls).
+* test_mesh_normals.py (non-unit axis, aliasing, negative angle, W,
+  canary, typed quaternion and rotation), test_vector_checks.py and
+  test_mesh_query.py passed /Od and /O2. No in-game tests.
+* Strict quatmatrix2 -> axisangle1 (27 units): 122240 -> 122220
+  unresolved (-20 names, -26 mentions), none added; unchanged 581
+  duplicates and 1431 depth-six startup stops (7180 visited, 3020
+  inputs), LNK1120. Next: CB2830 must use the actual CB2550 matrix
+  conversion, not cb2550_clobber; verify 5611C0/5611E0 normalization.
