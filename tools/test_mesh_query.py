@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_support
 from test_aabb_index import nearest_source, unit, function
+from x64_clamped_acos import OWNER as ANGLE
 from x64_sources import prepare_selected_tree
 from x64_triangle import TRIANGLE, LINE, MESH
 
@@ -43,6 +44,8 @@ def main():
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
         (temp / 'mesh_query.inl').write_text(nearest_source() + extract(src), encoding='latin1')
+        (temp / 'angle.cpp').write_text('#include <math.h>\n#include "fnv_win32_clamped_acos.h"\n' +
+                                        function(unit(ANGLE), '// @fnv 0x00c74a70'), encoding='latin1')
         (temp / 'face.cpp').write_text(geometry, encoding='latin1')
         (temp / 'line.cpp').write_text('#include <xmmintrin.h>\n#include "fnv_win32_triangle.h"\n' +
                                        function(unit(LINE), '// @fnv 0x00de9e10'), encoding='latin1')
@@ -59,7 +62,7 @@ def main():
             exe = temp / ('query-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', opt, '/I' + scratch,
                             '/I' + str(sources / 'include'), '/I' + str(ROOT / 'tools/x64'),
-                            '/Zc:sizedDealloc-', 'face.cpp', 'line.cpp',
+                            '/Zc:sizedDealloc-', 'face.cpp', 'line.cpp', 'angle.cpp',
                             str(ROOT / 'tools/x64/mesh_query_smoke.cpp'), '/Fe:' + str(exe), *objects],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=15)

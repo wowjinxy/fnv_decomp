@@ -34,6 +34,7 @@ from x64_aabb_index import port_aabb_index
 from x64_kd_query import port_kd_query
 from x64_monitor_slot import port_monitor_slot
 from x64_triangle import port_triangle
+from x64_clamped_acos import port_clamped_acos
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1097,6 +1098,7 @@ def port_source(source, relative, arch='x64'):
         result = port_kd_query(result, relative)
         result = port_monitor_slot(result, relative)
         result = port_triangle(result, relative)
+        result = port_clamped_acos(result, relative)
     return result
 
 

@@ -1715,3 +1715,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   added. Same 582 duplicate names and same 1431 unresolved startup
   stops at depth six (7180 visited). Still LNK1120. Next: inspect
   DEDF10's vertex-normal provider and the mesh tree build calls.
+
+### Win32: shared clamped angle for mesh normals, IK and physics
+
+* Retained C74A70 in unit 2774. PC CE0800 inlines the same clamp;
+  CE0AD1, CDC58A/CDC59A, CEEE96, D2AF5D, E11F99 and E20DBE call
+  it directly. COFF has 8 references across five objects to one
+  provider. The interior path uses double acos then rounds to float,
+  with +0 and 0x40490FDB at the positive and negative limits.
+* tools/test_mesh_query.py passed Win32 /Od and /O2 for the angle
+  limits, interior values, signed zero, infinities, NaN and the
+  integrated mesh queries. Not a gameplay or animation test.
+* Strict triangle1 -> meshangle1: 122312 -> 122310 (-2 unresolved
+  names, -3 mentions); 582 -> 581 duplicate names (-2 diagnostics).
+  No additions. Same 1431 startup stops at depth six (7180 visited).
+  Still LNK1120. Next: C7F4A0 finite check feeding C7F520 / C7F5B0,
+  then E11E10 vertex normals and DEDF10.

@@ -3,6 +3,9 @@
 #include <cstdlib>
 #include <intrin.h>
 #include <new>
+#include <limits>
+#include <initializer_list>
+#include "fnv_win32_clamped_acos.h"
 #include "hkArray.h"
 #include "hkMemoryRouter.h"
 #include "hkVector4.h"
@@ -48,6 +51,14 @@ static void query(__m128 p, MeshResult& hit) {
 }
 
 int main() {
+    const float inf = std::numeric_limits<float>::infinity();
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    for (float x : {-inf, -1.01f, -1.f, -.99999f, -.5f, -0.f, 0.f, .5f, .99999f, 1.f, 1.01f, inf}) {
+        const float expected = x >= 1 ? 0.f : x <= -1 ? 3.1415927410125732f :
+                               static_cast<float>(std::acos(static_cast<double>(x)));
+        if (ClampedAcos(x) != expected) return 21;
+    }
+    if (!std::isnan(ClampedAcos(nan))) return 22;
     alignas(16) unsigned char storage[sizeof(MeshResult)];
     std::memset(storage, 0x71, sizeof(storage));
     const auto* result = new (storage) MeshResult;
