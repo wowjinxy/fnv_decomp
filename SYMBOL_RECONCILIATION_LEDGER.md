@@ -1307,3 +1307,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   lose only the mismatched conversion name, no duplicates. Eight modules
   5630 -> 5629; with Gamebryo 5523 -> 5522. Fourteen Gamebryo providers
   alone still link cleanly. Next: typed zero-vector reads in units 61/63.
+
+### Win32: shared Havok zero and identity rotation
+
+* 19 units, 67 zero reads: bind the verified SIMD uses of 01267E30
+  to the aligned zero provider, not independent scalar globals. Strict
+  122624 -> 122621. Eight further units use 012683B0 (0,0,0,1 from
+  00FBDE20), including both arrow callers of 0062AAD0, convex hull and
+  the four fields of 00CC4500. One aligned identity definition in 63.
+* Strict 122621 -> 122611. Neither pass added names; 584 duplicate names
+  and 1431 depth-six blockers unchanged. Still LNK1120. Tests /Od and
+  /O2 with --identity-build out/quat1/x86 added to the position test:
+  getter address, alignment, exact bits, separation from zero and dashpot
+  constructor (distinct lane sentinels and untouched +0C).
+* Rebuilt BSHavok twice. Each of the 128 affected module combinations
+  loses one name per pass with no duplicates. Eight 5629 -> 5627; with
+  Gamebryo 5522 -> 5520. Standalone Gamebryo still clean. Next: review
+  004B4DB0 destinations for four writable floats, including unaligned ones.

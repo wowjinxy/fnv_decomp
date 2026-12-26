@@ -7,6 +7,13 @@
 
 using namespace FnvCharacter;
 
+#ifdef FNV_TEST_IDENTITY
+namespace fnv_00cc4500 {
+    float DAT_0101e2bc = 0.1f;
+    float DAT_01013ea4 = 0.01f;
+}
+#endif
+
 // Fixture for the controller's slot 37. The second callback changes
 // the borrowed translation to detect an early copy between calls.
 static PositionFields* expected;
@@ -23,6 +30,26 @@ static void __fastcall observe(PositionFields* controller)
 
 int main()
 {
+#ifdef FNV_TEST_IDENTITY
+    const auto& rotation = FnvHavok::identityRotation();
+    const auto& hullRotation = hkQuaternion::GetIdentityTransform();
+    const __m128 identity = _mm_setr_ps(0, 0, 0, 1);
+    const __m128 zero = _mm_setzero_ps();
+    assert(&rotation == &hullRotation);
+    assert(static_cast<const void*>(&rotation) == &FnvHavok::identity);
+    assert((reinterpret_cast<size_t>(&rotation) & 15) == 0);
+    assert(!std::memcmp(&rotation, &identity, 16));
+    assert(!std::memcmp(&DAT_01267e30, &zero, 16));
+    assert(&FnvHavok::identity != &DAT_01267e30);
+    fnv_00cc4500::FUN_00cc4500_cls dash{};
+    dash.m_00 = dash.m_04 = dash.m_08 = dash.unk0C = 0xabcdef;
+    FnvHavok::identity = _mm_setr_ps(1, 2, 3, 4);
+    assert(dash.hkAngularDashpotActionCinfo_hkAngularDashpotActionCinfo() == &dash);
+    assert(!dash.m_00 && !dash.m_04 && !dash.m_08 && dash.unk0C == 0xabcdef);
+    assert(dash.m_10 == 1 && dash.m_14 == 2 && dash.m_18 == 3 && dash.m_1c == 4);
+    assert(dash.m_20 == 0.1f && dash.m_24 == 0.01f);
+    FnvHavok::identity = identity;
+#endif
     PositionFields fields{};
     auto* controller = reinterpret_cast<PositionView*>(&fields);
     expected = &fields;

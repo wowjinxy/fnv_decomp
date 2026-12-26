@@ -41,6 +41,7 @@ def main():
     parser.add_argument('--velocity-build', type=Path, help='check the generated velocity wrappers')
     parser.add_argument('--scale-build', type=Path, help='build containing 004587D0 and 00458B20')
     parser.add_argument('--box-build', type=Path, help='check box half-extents and collision-object velocity')
+    parser.add_argument('--identity-build', type=Path, help='check the Win32 quaternion and getter')
     args = parser.parse_args()
     sources = args.build.resolve() / 'sources'
     query = (sources / 'src/havok/physics/utilities/charactercontrol/characterproxy/hkpcharacterproxy.cpp').read_text(encoding='latin1')
@@ -76,6 +77,16 @@ def main():
         body += routine(high, 'static const hkVector4& __fastcall boxHalfExtents(')
         body += routine(high, 'struct S5620 {', 'NiPoint3 S5620::GetNiPoint3()')
         body += routine(collision, 'void* WeaponObject::GetTranslation(void* a1)')
+    if args.identity_build:
+        src = args.identity_build / 'sources/src'
+        body += '\n#define FNV_TEST_IDENTITY\n#include "hkQuaternion.h"\n'
+        body += '#include "fnv_win32_havok_identity.inl"\n#include "fnv_win32_havok_zero.h"\n'
+        body += routine(src / 'staging/blk_00620000_od.cpp', 'const hkQuaternion& __cdecl FnvHavok::identityRotation()')
+        body += routine(src / 'havok/common/internal/geometryprocessing/convexhull/hkgpconvexhull.cpp',
+                        'inline const hkQuaternion& __cdecl hkQuaternion::GetIdentityTransform()')
+        body += routine(src / 'staging/blk_00cc0000_o2.cpp', 'namespace fnv_00cc4500 {',
+                        'FUN_00cc4500_cls* FUN_00cc4500_cls::hkAngularDashpotActionCinfo_hkAngularDashpotActionCinfo()')
+        body += '}\n'
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)
