@@ -638,6 +638,67 @@ static void testStringMap() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+namespace BinaryNamesTest {
+unsigned __fastcall ComputeSignature(const hkClass* type, void*, int flags) {
+    assert(type && !flags);
+    return 0x11223344;
+}
+static unsigned char output[512];
+static int cursor;
+static int __fastcall append(void*, void*, const void* bytes, int n) {
+    assert(n > 0 && n <= int(sizeof(output)) - cursor);
+    std::memcpy(output + cursor, bytes, n);
+    cursor += n;
+    return n;
+}
+static int __fastcall tell(void*, void*) { return cursor; }
+
+static void test() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    void* vtable[9] = {};
+    vtable[4] = reinterpret_cast<void*>(&append);
+    vtable[8] = reinterpret_cast<void*>(&tell);
+    auto* dispatch = vtable;
+    char name1[] = "Aa", name2[] = "Aa", collision[] = "BB";
+    hkClass classes[3]{};
+    classes[0].m_name = name1;
+    classes[1].m_name = name2;
+    classes[2].m_name = collision;
+    ThisEntry data[] = {{0, classes}, {0, classes + 1}, {0, &g_0126ee20}, {0, classes + 2}};
+    Origin start{23};
+    for (unsigned char reverse : {0, 1}) {
+        cursor = start.start;
+        Src src{};
+        src.clock1c = reinterpret_cast<ClockObj*>(&dispatch);
+        src.names.init(0);
+        src.flag4c = reverse;
+        exercise(&src, {data, 4}, &start);
+        assert(src.names.count == 6);
+        int offset = 0;
+        const hkClass* expected[] = {&g_0126cae8, &g_0126ca58, &g_0126cab8, &g_0126ca88, classes, classes + 2};
+        for (auto* type : expected) {
+            unsigned sig;
+            const auto* p = output + start.start + offset;
+            std::memcpy(&sig, p, sizeof(sig));
+            assert(sig == (reverse ? 0x44332211u : 0x11223344u) && p[4] == 9);
+            offset += 5;
+            assert(src.names.getOrDefault(type->getName(), -1) == offset);
+            const auto length = std::strlen(type->getName()) + 1;
+            assert(!std::memcmp(p + 5, type->getName(), length));
+            offset += int(length);
+        }
+        assert(src.names.keyAt(src.names.find(name2)) == name1);
+        assert(src.names.getOrDefault("absent", -1) == -1);
+        assert(start.start + offset == cursor);
+        src.names.release();
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+}
+
 static void testWriterSections() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
@@ -845,6 +906,7 @@ int main() {
     testHostHeader();
     testBinaryArrays();
     testWriterSections();
+    BinaryNamesTest::test();
     testStringMap();
     testOwnedStrings();
     void* slots[5] = {};

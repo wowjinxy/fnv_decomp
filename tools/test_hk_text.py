@@ -139,6 +139,20 @@ def main():
         code += f'#include <{header}>\n'
     binary = (sources / BINARY).read_text(encoding='latin1')
     code += relocations(sources, binary)
+    # Exercise the generated DBCEA0 set and DBC6F0 writer verbatim with
+    # a recording stream and deterministic signature input, not the CRC graph.
+    code += 'namespace BinaryNamesTest {\n'
+    code += binary[binary.index('struct FUN_00dbc6f0_cls_key'):binary.index('struct Target\n')]
+    code += binary[binary.index('struct ClockObj\n'):binary.index('struct FUN_00d874b0_class\n')]
+    code += 'struct Src { ClockObj* clock1c; FnvHkStringMap names; unsigned char flag4c; };\n'
+    code += 'unsigned __fastcall ComputeSignature(const hkClass*, void*, int);\n'
+    code += binary[binary.index('// @fnv 0x00dbc6f0'):binary.index('struct ThisSub\n')]
+    code += ('struct Entries {ThisEntry* m_data; int m_iElementCount;};\n'
+             'struct Origin {int start;};\nvoid exercise(Src* context, Entries entries, Origin* stats) {\n'
+             'int j;\n')
+    start = binary.index('        FnvHkStringMap seen;')
+    code += binary[start:binary.index('        padUp(context->clock1c, 16);', start)]
+    code += 'seen.release();\n}\n}\n'
     assert '#include "fnv_win32_hk_sections.inl"' in (sources / PACK).read_text(encoding='latin1')
     code += '#include <fnv_win32_hk_sections.inl>\n'
     code += function((sources / POINTER_MAP).read_text(encoding='latin1'), '// @fnv 0x00cb1930')

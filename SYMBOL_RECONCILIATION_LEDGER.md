@@ -2498,3 +2498,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). Next: borrowed class-name maps in DBCEA0 and
   DBC960. Neither the full game nor end-to-end serialization is working yet.
   Link log SHA256: 3441cb7763d63cd0a0d41f95917ecdfe8299cf427c7a89eb82710dc36a6766cc.
+
+### Win32: Havok binary packfile class names
+
+* DBCEA0 uses a temporary borrowed-key set in addition to the writer's
+  +30 offset map. DBC6F0 writes a signature (byte-reversed if requested)
+  and tag 9 before recording the relative name offset and writing the
+  terminated name. DBCBBF and DBCD98 query that map with fallback -1;
+  ordinary types are at entry +4 while the indexed root class is at +0.
+* Rebuilt the binary writer. Text, packfile and ragdoll checks passed
+  /Od and /O2. Exercised the generated name loop with four built-ins,
+  repeated names in distinct storage, collisions, both byte orders and
+  a nonzero origin. The isolated test supplies a fixed signature and
+  recording stream, not a CRC calculation or a complete save.
+* Strict hkrelocs26a -> hkbinmaps26a: 121009 -> 120997 (-12 names,
+  -13 mentions), no additions, same 575 duplicates and 1431 startup
+  blockers (7180 visited). The full link still fails. Next: reconcile
+  DBD8A0/DBD910 context lifetime and platform writer methods.
+  Link log SHA256: 6b1df9026484d0afed0440ea0866b98e961e876b9b82d23de0398f0dd1626ffa.

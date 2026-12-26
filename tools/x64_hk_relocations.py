@@ -2,6 +2,7 @@
 from x64_hk_pack import BINARY, PACK
 from x64_hk_layout import COMMON, COPY
 from x64_hk_resources import PRIMARY
+from x64_hk_binary_names import port_binary_names
 
 RELOCATION = COMMON + 'serialize/serialize/hkrelocationinfo.cpp'
 OBJECT_IO = COMMON + 'visualize/serialize/hkobjectserialize.cpp'
@@ -61,6 +62,7 @@ void fnvHkInitRelocations(void* frame)
         change('Vec<Record12> a3;', 'Arr8 a3;')
         for receiver in ('f', 'context', 'p[i]', 'work'):
             change(receiver + '.FUN_00e028e0();', 'fnvHkReleaseRelocations(&' + receiver + ');')
+        source = port_binary_names(source)
     elif path == PACK:
         change('    void __thiscall FUN_00dbd870();\n    void __thiscall FUN_00e028e0();', '')
         check('BufObjE150', (12, 'm_data'), (16, 'm_uiItemCount'), (48, 'unk30'))
