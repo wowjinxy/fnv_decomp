@@ -7,6 +7,9 @@
 #include "fnv_win32_shape_info.inl"
 #include "fnv_win32_rigid_velocity.inl"
 #include "proxy_methods.inl"
+#ifdef FNV_TEST_VELOCITY
+#include "fnv_win32_rigid_point.inl"
+#endif
 
 using namespace FnvCharacter;
 
@@ -216,6 +219,28 @@ int main()
     out.guard = 55;
     write->bhkCharacterProxy_GetLinearVelocity(&out.point);
     const float scale = 0x1.bff1acp+2f; // PC F38070: 0x40DFF8D6
+    {
+        alignas(16) unsigned char native[0x1d0]{};
+        FnvHavok::ObjectFields rigidWrapper{};
+        rigidWrapper.object = native;
+        hkVector4 spin;
+        spin.v = _mm_setr_ps(-4, 5, 6, 88);
+        std::memcpy(native + 0x1b0, &raw, sizeof(raw));
+        std::memcpy(native + 0x1c0, &spin, sizeof(spin));
+        struct { NiPoint3 linear, angular; unsigned guard; } pair{};
+        pair.guard = 42;
+        FnvHavok::readAngularPoint(&rigidWrapper, 0, pair.angular);
+        FnvHavok::readLinearPoint(&rigidWrapper, 0, pair.linear);
+        assert(pair.linear.x == scale && pair.linear.y == -2 * scale && pair.linear.z == 3 * scale);
+        assert(pair.angular.x == -4 && pair.angular.y == 5 && pair.angular.z == 6);
+        assert(pair.guard == 42 && &HK2NINS(pair.angular, spin) == &pair.angular);
+        rigidWrapper.object = nullptr;
+        FnvHavok::readLinearPoint(&rigidWrapper, 0, pair.linear);
+        FnvHavok::readAngularPoint(nullptr, 0, pair.angular);
+        for (int i = 0; i < 3; ++i)
+            assert(pair.linear.components[i] == 0 && pair.angular.components[i] == 0);
+        assert(pair.guard == 42);
+    }
     assert(out.point.x == scale && out.point.y == -2 * scale && out.point.z == 3 * scale);
     assert(out.guard == 55 && reads == 8);
     fields.proxy = nullptr;

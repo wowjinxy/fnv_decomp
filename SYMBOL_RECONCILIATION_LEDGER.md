@@ -1400,3 +1400,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero-valued native storage, tolerance boundaries and differing W.
   Next: velocity conversions and activation. Keep linear scaling separate
   from angular XYZ; do not merge activation with island bookkeeping.
+
+### Win32: rigid-body velocity records
+
+* Both save paths (560A10, 563220) read scaled linear XYZ then unscaled
+  angular XYZ. 62E970 and 9A4A10 use the scaled read. PC 4A3970 returns
+  its destination and leaves W out; also verified 11 calls in 9C6490,
+  CC7090 and CC8AD0. Both setters now reach hkpEntity::activate_00c9c1d0.
+* Four non-modular units rebuilt. Strict 122516 -> 122509 (-7 names,
+  -9 mentions), no additions, unchanged 584 duplicates and 1431 startup
+  names. Still LNK1120. /Od and /O2 tests passed with separate input
+  vectors, adjacent records, a guard word and both missing-body paths.
+* Next: markIslandActive (CB5500) and markIslandInactive (CB5420) use
+  the dirty-island list and C90940, not an audio stream.

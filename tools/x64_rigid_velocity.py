@@ -36,8 +36,13 @@ static_assert(offsetof(MotionData, angularVelocity) == 0x1c0);
         source = replace_region(source, 'namespace fnv_00560d80 {', 'template <class T> class BSSimpleList;')
         source = replace_region(source, 'int __fastcall hkpMotion_getTransform(void* pThis);', '// pdb: class Modifier,')
         source = replace_region(source, 'struct Inner560\n', 'namespace fnv_00561b40 {')
-        source = _replace(source, '*(const hkVector4*)bhkRigidBody_GetAngularVelocity()',
-                          '*static_cast<const hkVector4*>(FnvHavok::angularVelocity(this))')
+        source = replace_region(source, 'void* bhkRigidBody_GetAngularVelocity();\nstruct FUN_00560de0_class',
+                                'namespace fnv_00569080 {')
+        source = _replace(source, '        activate_00c9c1d0();',
+                          '        reinterpret_cast<hkpEntity*>(this)->activate_00c9c1d0();')
+        source = _replace(source, '        this->activate_00c9c1d0();',
+                          '        reinterpret_cast<hkpEntity*>(this)->activate_00c9c1d0();')
+        source = _replace(source, '    void __thiscall activate_00c9c1d0();\n', '', 2)
         source = _replace(source, 'context->hkVector4_equals4(hkpRigidBody_getLinearVelocity(DAT_01017d00))',
                           'FnvHavok::equalLanes(context, 0, FnvHavok::nativeLinearVelocity(this), DAT_01017d00)')
         source = _replace(source, 'newVel->hkVector4_equals4(this->hkpRigidBody_getAngularVelocity(DAT_01017d00))',
@@ -75,20 +80,32 @@ static_assert(offsetof(MotionData, angularVelocity) == 0x1c0);
         source = _replace(source, 'xFUN_00560dc0(PB)', 'static_cast<const xVec4*>(FnvHavok::nativeLinearVelocity(PB))')
         source = _replace(source, 'PB->hkpRigidBody_getAngularVelocity()', 'static_cast<const xVec4*>(FnvHavok::nativeAngularVelocity(PB))')
     elif path == 'src/staging/blk_00560000_od.cpp':
+        header = '#include "fnv_win32_rigid_point.h"\n'
         source = replace_region(source, 'void __cdecl SetNiPoint3FromHkVector4(hkVector4 const&, void*);',
                                 'struct ReferenceFlags : TESObjectREFR', '''
-NiPoint3& __cdecl SetNiPoint3FromHkVector4(NiPoint3&, const hkVector4&);
-struct FUN_00560d50_Struct
+#include "fnv_win32_rigid_point.inl"
+void bhkRigidBody::bhkRigidBody_GetLinearVelocity(NiPoint3& out)
 {
-    void __thiscall bhkRigidBody_GetLinearVelocity(NiPoint3&);
-};
-// @fnv 0x00560d50
-void __thiscall FUN_00560d50_Struct::bhkRigidBody_GetLinearVelocity(NiPoint3& arPos)
+    FnvHavok::readLinearPoint(this, 0, out);
+}
+
+void bhkRigidBody::bhkRigidBody_GetAngularVelocityNi(NiPoint3& out)
 {
-    SetNiPoint3FromHkVector4(arPos, *static_cast<const hkVector4*>(FnvHavok::linearVelocity(this)));
+    FnvHavok::readAngularPoint(this, 0, out);
 }
 
 ''')
+    elif path == 'src/fallout_shared/havok/teswaterlistener.cpp':
+        header = '#include "fnv_win32_rigid_point.h"\n'
+        source = _replace(source, 'apBody->bhkRigidBody_GetLinearVelocity(vel);',
+                          'FnvHavok::readLinearPoint(apBody, 0, vel);')
+    elif path == 'src/staging/blk_009a0000_od.cpp':
+        header = '#include "fnv_win32_rigid_point.h"\n'
+        source = _replace(source, 'pCollisionEntry->bhkRigidBody_GetLinearVelocity(kMotionVelocity);', '''{
+            NiPoint3 velocity;
+            FnvHavok::readLinearPoint(pCollisionEntry, 0, velocity);
+            kMotionVelocity = { velocity.x, velocity.y, velocity.z };
+        }''')
     elif path == 'src/staging/blk_00620000_o2_od_oy_noo2_variant.cpp':
         source = _replace(source, 'pkRef->GetPosition()', 'FnvHavok::nativeLinearVelocity(pkRef)')
         source = _replace(source, 'other->bhkRigidBody_GetLinearVelocity_00560d80()',
