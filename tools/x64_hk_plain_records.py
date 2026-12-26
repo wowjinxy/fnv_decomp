@@ -10,6 +10,74 @@ Attribute pointers are null.
 # Owner VA -> ordered (enum name, ordered (signed value, item name) pairs).
 # Extended mesh (01268e24) supplies member types before its defaults are ported.
 ENUMS = {
+    0x0126ca58: (
+        ('Type', (
+            (0, 'TYPE_VOID'),
+            (1, 'TYPE_BOOL'),
+            (2, 'TYPE_CHAR'),
+            (3, 'TYPE_INT8'),
+            (4, 'TYPE_UINT8'),
+            (5, 'TYPE_INT16'),
+            (6, 'TYPE_UINT16'),
+            (7, 'TYPE_INT32'),
+            (8, 'TYPE_UINT32'),
+            (9, 'TYPE_INT64'),
+            (10, 'TYPE_UINT64'),
+            (11, 'TYPE_REAL'),
+            (12, 'TYPE_VECTOR4'),
+            (13, 'TYPE_QUATERNION'),
+            (14, 'TYPE_MATRIX3'),
+            (15, 'TYPE_ROTATION'),
+            (16, 'TYPE_QSTRANSFORM'),
+            (17, 'TYPE_MATRIX4'),
+            (18, 'TYPE_TRANSFORM'),
+            (19, 'TYPE_ZERO'),
+            (20, 'TYPE_POINTER'),
+            (21, 'TYPE_FUNCTIONPOINTER'),
+            (22, 'TYPE_ARRAY'),
+            (23, 'TYPE_INPLACEARRAY'),
+            (24, 'TYPE_ENUM'),
+            (25, 'TYPE_STRUCT'),
+            (26, 'TYPE_SIMPLEARRAY'),
+            (27, 'TYPE_HOMOGENEOUSARRAY'),
+            (28, 'TYPE_VARIANT'),
+            (29, 'TYPE_CSTRING'),
+            (30, 'TYPE_ULONG'),
+            (31, 'TYPE_FLAGS'),
+            (32, 'TYPE_HALF'),
+            (33, 'TYPE_STRINGPTR'),
+            (34, 'TYPE_MAX'),
+        )),
+        ('FlagValues', (
+            (0, 'FLAGS_NONE'),
+            (128, 'ALIGN_8'),
+            (256, 'ALIGN_16'),
+            (512, 'NOT_OWNED'),
+            (1024, 'SERIALIZE_IGNORED'),
+        )),
+        ('DeprecatedFlagValues', (
+            (8, 'DEPRECATED_SIZE_8'),
+            (8, 'DEPRECATED_ENUM_8'),
+            (16, 'DEPRECATED_SIZE_16'),
+            (16, 'DEPRECATED_ENUM_16'),
+            (32, 'DEPRECATED_SIZE_32'),
+            (32, 'DEPRECATED_ENUM_32'),
+        )),
+    ),
+    0x0126cab8: (
+        ('FlagValues', (
+            (0, 'FLAGS_NONE'),
+        )),
+    ),
+    0x0126cae8: (
+        ('SignatureFlags', (
+            (1, 'SIGNATURE_LOCAL'),
+        )),
+        ('FlagValues', (
+            (0, 'FLAGS_NONE'),
+            (1, 'FLAGS_NOT_SERIALIZABLE'),
+        )),
+    ),
     0x01268e24: (
         ('IndexStridingType', (
             (0, 'INDICES_INVALID'),
@@ -447,6 +515,11 @@ ENUMS = {
 
 # PC pre-constructor writes: (descriptor, field index) -> (enum owner, index).
 MEMBER_ENUMS = {
+    (0x0126ca58, 3): (0x0126ca58, 0),
+    (0x0126ca58, 4): (0x0126ca58, 0),
+    (0x0126ca58, 6): (0x0126ca58, 1),
+    (0x0126cab8, 3): (0x0126cab8, 0),
+    (0x0126cae8, 8): (0x0126cae8, 1),
     (0x0126979c, 0): (0x0126979c, 0),
     (0x0126982c, 1): (0x0126982c, 0),
     (0x0126985c, 2): (0x0126985c, 0),
@@ -477,6 +550,39 @@ MEMBER_ENUMS = {
 }
 
 RECORDS = {
+    0x0126ca58: ('hkClassMember', 0x00000000, 24, 0, 0, 0, 0x00dfe180, (
+        ('name', 29, 0, 0, 0, 0),
+        ('class', 20, 25, 0, 0, 4, 0x0126cae8),
+        ('enum', 20, 25, 0, 0, 8, 0x0126cab8),
+        ('type', 24, 4, 0, 0, 12),
+        ('subtype', 24, 4, 0, 0, 13),
+        ('cArraySize', 5, 0, 0, 0, 14),
+        ('flags', 31, 6, 0, 0, 16),
+        ('offset', 6, 0, 0, 0, 18),
+        ('attributes', 20, 25, 0, 1024, 20, 0x0126c998),
+    )),
+    0x0126ca88: ('hkClassEnumItem', 0x00000000, 8, 0, 0, 0, 0x00dfe1a0, (
+        ('value', 7, 0, 0, 0, 0),
+        ('name', 29, 0, 0, 0, 4),
+    )),
+    0x0126cab8: ('hkClassEnum', 0x00000000, 20, 0, 0, 0, 0x00dfe1c0, (
+        ('name', 29, 0, 0, 0, 0),
+        ('items', 26, 25, 0, 0, 4, 0x0126ca88),
+        ('attributes', 20, 25, 0, 1024, 12, 0x0126c998),
+        ('flags', 31, 8, 0, 0, 16),
+    )),
+    0x0126cae8: ('hkClass', 0x00000000, 48, 0, 0, 0, 0x00dfe1e0, (
+        ('name', 29, 0, 0, 0, 0),
+        ('parent', 20, 25, 0, 0, 4, 0x0126cae8),
+        ('objectSize', 7, 0, 0, 0, 8),
+        ('numImplementedInterfaces', 7, 0, 0, 0, 12),
+        ('declaredEnums', 26, 25, 0, 0, 16, 0x0126cab8),
+        ('declaredMembers', 26, 25, 0, 0, 24, 0x0126ca58),
+        ('defaults', 20, 0, 0, 1024, 32),
+        ('attributes', 20, 25, 0, 1024, 36, 0x0126c998),
+        ('flags', 31, 8, 0, 0, 40),
+        ('describedVersion', 7, 0, 0, 0, 44),
+    )),
     0x01269d78: ('hkpSimpleContactConstraintAtom', 0x01269ce8, 48, 0, 0, 0, 0x00de81d0, (
         ('sizeOfAllAtoms', 6, 0, 0, 0, 2),
         ('numContactPoints', 6, 0, 0, 0, 4),

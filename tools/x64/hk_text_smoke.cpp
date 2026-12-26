@@ -235,7 +235,7 @@ static void checkRootTypes() {
     unsigned links = 0;
     unsigned enums = 0, items = 0;
     unsigned enumLinks = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 205);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 209);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
@@ -267,7 +267,18 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 661 && links == 75 && enums == 32 && items == 300 && enumLinks == 27);
+    assert(total == 686 && links == 84 && enums == 38 && items == 350 && enumLinks == 32);
+    assert(g_0126cae8.GetDeclaredMember(1).m_class == &g_0126cae8);
+    assert(g_0126cae8.GetDeclaredMember(5).m_class == &g_0126ca58);
+    assert(g_0126cab8.GetDeclaredMember(1).m_class == &g_0126ca88);
+    assert(&g_0126ca88 != &g_0126ee20 && !std::strcmp(g_0126ca88.getName(), g_0126ee20.getName()));
+    assert(g_0126ca58.getMember(4).m_offset == offsetof(hkClassMember, m_subtype));
+    hkClassMember legacyFields[3]{}, expectedFields[3]{};
+    hkClass descriptor{};
+    descriptor.m_declaredMembers = {legacyFields, 3};
+    expectedFields[2].m_subtype = hkClassMember::TYPE_STRUCT;
+    updateConstraintSubtype(&descriptor);
+    assert(!std::memcmp(legacyFields, expectedFields, sizeof(legacyFields)));
     assert(hkpMassChangerModifierConstraintAtomClass.m_parent == &g_0126a168);
     assert(g_0126a168.m_parent == &g_01269ce8);
     const auto& childField = g_0126a168.m_declaredMembers.m_data[2];

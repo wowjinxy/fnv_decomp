@@ -5,6 +5,10 @@ from x64_hk_plain_records import ENUMS, MEMBER_ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00dfe180: "Object_GetGlobalObjectAddress_00dfe180",
+    0x00dfe1a0: "Object_ComputeValue_00dfe1a0",
+    0x00dfe1c0: "Object_GetGlobalObjectAddress_00dfe1c0",
+    0x00dfe1e0: "Object_GetGlobalObjectAddress_00dfe1e0",
     0x00de81d0: "Runtime_GetUnk01269d78Address",
     0x00de8210: "Runtime_GetDAT01269dd8Address",
     0x00de8230: "Runtime_GetUnk01269e08Address",
@@ -193,6 +197,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x0126ca58, 0x0126ca88, 0x0126cab8, 0x0126cae8,
     0x0126a168, 0x0126bc90,
     0x0126961c, 0x012698bc, 0x012695ec, 0x01269ce8,
     0x0126979c, 0x0126982c, 0x0126985c, 0x0126988c, 0x0126994c, 0x0126a4a8,
@@ -213,6 +218,29 @@ _GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|(?:unsign
 
 
 def port_getters(source, path):
+    if path.endswith(('/hkinspectprocess.cpp', '/hkinspectprocess_ehsc_noehsc_variant.cpp',
+                      '/hkobjectcopier_gs_ehsc_nogs_noehsc_variant.cpp')):
+        source = source.replace('DAT_0126cae8', 'g_0126cae8')
+        return 'class hkClass;\n' + _EXTERNAL.sub(r'extern hkClass \1;', source)
+    if path.endswith('/hkclassupdate.cpp'):
+        start = source.index('struct TraverseNode\n')
+        end = source.index('int __cdecl hkString_strCmp', start)
+        source = source[:start] + '''struct TraverseNode;
+extern hkClass g_0126ca58;
+static const char DAT_010d27bc[] = "hkpConstraintInstance";
+static void updateConstraintSubtype(hkClass* type)
+{
+    auto& member = const_cast<hkClassMember&>(type->GetDeclaredMember(2));
+    const auto offset = g_0126ca58.getMember(4).m_offset;
+    reinterpret_cast<unsigned char*>(&member)[offset] = hkClassMember::TYPE_STRUCT;
+}
+''' + source[end:]
+        source = source.replace('node->FUN_00d46d40(), DAT_010d27bc',
+                                'reinterpret_cast<hkClass*>(node)->getName(), DAT_010d27bc')
+        start = source.index('            char* member = node->FUN_00d46f80(2);')
+        end = source.index('        }', start)
+        source = source[:start] + '            updateConstraintSubtype(reinterpret_cast<hkClass*>(node));\n' + source[end:]
+        return '#include "hkClass.h"\n#include "hkClassMember.h"\n' + source
     if '/storageextendedmesh/hkpstorageextendedmeshshape' in path:
         source = source.replace('extern GlobalObjectO2_00d472a0 hkpNamedMeshMaterialClass, '
                                 'hkpStorageExtendedMeshShapeMaterialClass;',
@@ -227,6 +255,7 @@ def port_getters(source, path):
     if path.startswith('src/staging/blk_00da0000_o2'):
         source = source.replace('g_unk0126961c', 'g_0126961c').replace('g_target_00da0a40', 'g_012698bc')
     if path.startswith('src/staging/blk_00de0000_o2'):
+        source = re.sub(r'\bDAT_(0126ca(?:58|88|b8|e8))\b', r'g_\1', source)
         # DE8250 is not the namespaced E02530 getter of the same spelling.
         source = source.replace('GlobalObject* __cdecl Runtime_GetGlobalAddress()',
                                 'hkClass* __cdecl Runtime_GetGlobalAddress()')

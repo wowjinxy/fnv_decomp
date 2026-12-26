@@ -26,7 +26,8 @@ def main():
     cl, env = find_msvc('x86')
     methods = {
         STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140'),
-        REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0'),
+        REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0',
+                     'd46f00', 'd46f20', 'd46f80'),
         STATS: ('cf6170',),
         ADDRESS: ('cf6990',),
         'src/havok/physics/dynamics/collide/hkpsimpleconstraintcontactmgr.cpp': ('cfdad0',),
@@ -72,6 +73,8 @@ def main():
         if unit == SCALARS:
             code += text[text.index('struct CcScratch8 {'):text.index('// @fnv 0x00cc0230')]
         code += ''.join(function(text, '// @fnv 0x00' + addr) for addr in addresses)
+    update = (sources / 'src/havok/common/base/reflection/hkclassupdate.cpp').read_text(encoding='latin1')
+    code += function(update, 'static void updateConstraintSubtype(')
     stream = (sources / STREAM).read_text(encoding='latin1')
     code += function(stream, '__declspec(nothrow) hkOstream& hkOstream::operator<<(')
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')

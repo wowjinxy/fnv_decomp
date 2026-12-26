@@ -2386,3 +2386,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   removing redundant generator entries. Next: packfile reflection
   descriptors CA58, CA88, CAB8, CAE8; keep CA88 distinct from EE20.
   Link log SHA256: 4d40957ab1c2305c4395f898d76d8ffa4d19aaa013620b421ff0815ca4d727f9.
+
+### Win32: packfile writer and reflection class descriptors
+
+* Native CAE8/CA58/CAB8/CA88 used in that order at DBC670 and DBCEA0.
+  COFF also confirms CAB8/CA58/CAE8 at DBE4D0. CA88 is distinct from
+  EE20 even with the same name and fields. DBDF30 gets the descriptor
+  name, not the descriptor address, for the map key. FC3B30/BB0/BF0
+  supply the five member enum references. Verified all 209 records,
+  686 fields, 188 mapped getters and unchanged 857 initializer positions.
+* /Od and /O2 pack, text/reflection and ragdoll tests passed including
+  E04CC0's subtype edit (byte 13, declared member 2); not a test of
+  the entire legacy update traversal or of writing a complete packfile.
+  Rebuilt 14 units. Strict hkatoms2 -> hkmetapack3: 121122 -> 121093
+  (-29 names, -30 mentions), none added. Still 575 duplicates, 1431
+  startup blockers (7180 visited) and no game image. Next: writer
+  section tags and DBDEF0 forwarding to DBDD40.
+  Link log SHA256: db6e918cc8e3f84594189a1cee5fe8fefef58c8833b9a197bddc9667de4a9e3f.

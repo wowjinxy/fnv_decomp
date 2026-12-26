@@ -27,6 +27,17 @@ def port_hk_pack(source, path):
         change('extern void __cdecl FUN_00ec61c0(void* dest, int value, unsigned int count);', '')
         change('FUN_00ec61c0(dest, value, count);', 'memset(dest, value, count);')
     elif path == PACK:
+        start = source.index('struct FUN_00dbdf30_s\n')
+        source = source[:start] + source[source.index('// @fnv 0x00dbdf30', start):]
+        change('hkPackfileWriter_setSectionForClass(int k, int sectionTag)',
+               'hkPackfileWriter_setSectionForClass(const hkClass* k, int sectionTag)')
+        change('((const hkClass*)(void*)k)->getName()', 'k->getName()')
+        change('extern char DAT_0126cae8;', '')
+        source = source.replace('&DAT_0126cae8', '&g_0126cae8')
+        # DBE62F/46/5D register the enum, member and class, not enum item.
+        for key, dest in zip('ABC', ('cab8', 'ca58', 'cae8')):
+            change(f'extern hkClass g_kClass{key}E4D;', '')
+            change(f'&g_kClass{key}E4D', '&g_0126' + dest)
         change('extern "C" void __cdecl hkString_snprintf(void*, void*, const char*, int, int, int, const char*);',
                '#include "fnv_win32_hk_format.h"')
         change('void __cdecl hkPackfileWriter_getCurrentVersion(void* a, void* b)',
@@ -34,7 +45,13 @@ def port_hk_pack(source, path):
         change('hkString_snprintf(a, b, "Havok-', 'hkString_snprintf(dst, capacity, "Havok-')
     else:
         # DBC860 and DBC960 pass the two distinct class records to slot 3.
-        source = 'class hkClass;\n' + source
+        start = source.index('struct GlobalObjectO2_00d472a0\n')
+        source = source[:start] + source[source.index('extern int DAT_011b7a7c;', start):]
+        start = source.index('struct FUN_00dbdf30_s\n')
+        source = source[:start] + source[source.index('struct FUN_00dbc670\n', start):]
+        source = '#include "hkClass.h"\n' + source
+        change('FUN_00d46d40_s* g = (FUN_00d46d40_s*)tbl[i];', 'auto* g = static_cast<hkClass*>(tbl[i]);')
+        change('const char* name = g->FUN_00d46d40();', 'const char* name = g->getName();')
         change('extern int hkPackfileHeaderClass;', 'extern hkClass hkPackfileHeaderClass;')
         change('extern int hkPackfileSectionHeaderClass;', 'extern hkClass hkPackfileSectionHeaderClass;')
         change('virtual void Call(int value, void* a, void* b, void* c);',
