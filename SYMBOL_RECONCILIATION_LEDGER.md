@@ -3858,3 +3858,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: confirm CFDBE0 agent TIM invalidation and its collision input
   at the end of DCE180 before connecting that remaining call.
   Link log SHA256: ed9d856706c463953a2dd7a005ce417683a7a723e67f8f7f2d8d4fea7f214997.
+
+### 2026-12-26: Win32 collision agent cache invalidation
+
+* CFDBE0 has distinct payload offsets: commands 2/6/10/14 pass +0x20;
+  4/12 set time to -1 (01012054), zero the four lanes at +0x20 and
+  pass +0x30. The method at (agentType + 0x49) * 0x50 is optional.
+  PC calls CF87AA, CF95A0, CF9979, CF9AB5, CF9B40, CF9B91, CC0EBA,
+  DCE767 agree with COFF counts 6/1/1 across simulation, world agent
+  and contact restore. One typed definition now serves all eight.
+* hkat26b -> hkti26b: rebuilt 2343, 2360, 2452 and 2804. Strict 3020
+  inputs: 120141 -> 120139 (-2, no additions). Duplicate names still
+  567, same 1431 startup blockers (7180 visited). Standalone Gamebryo
+  14-provider link 0/0. No EXE. Next: compare CFDD70 collidable-pair
+  lookup callers in the broadphase and simulation units.
+* test_hk_tim.py exercised 256 command bytes, three agent indices and
+  both callback states; test_hk_system.py and test_hk_entry.py also
+  passed /Od and /O2. These are isolated tests, not game startup.
+  Link log SHA256: 2270902f2e066382ed674753bfdddeb35591b08ecfc58c2bd667b6eb7b4bae15.
