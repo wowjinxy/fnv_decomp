@@ -1,4 +1,6 @@
 #include <cassert>
+#include <initializer_list>
+#include <new>
 #include <cstring>
 #include <intrin.h>
 #include <fnv_win32_monitor_slot.h>
@@ -136,6 +138,87 @@ static void checkTotals(hkpSimulationIsland* island, hkpConstraintInstance* c)
     c->m_internal = nullptr;
 }
 
+struct ModifierHeap : bhkMemoryAllocator {
+    void* pending = nullptr;
+    int releases = 0;
+    void blockFree(void* p, int size) override {
+        assert(p == pending && size == 32);
+        pending = nullptr;
+        ++releases;
+        bhkMemoryAllocator::blockFree(p, size);
+    }
+    hkpModifierConstraintAtom* make(int type, hkpModifierConstraintAtom* next, int bytes) {
+        auto* m = new (blockAlloc(32)) hkpModifierConstraintAtom{};
+        m->m_type = type;
+        m->m_usModifierAtomSize = 32;
+        m->m_pChildAtom = next;
+        m->m_iChildSize = bytes;
+        return m;
+    }
+};
+
+static void checkModifiers(hkMemoryRouter& router)
+{
+    ModifierHeap heap;
+    auto* previous = &router.heap();
+    router.setHeap(&heap);
+    hkpConstraintOwner owner;
+    alignas(hkpConstraintInstance) unsigned char bytes[sizeof(hkpConstraintInstance)]{};
+    auto* c = reinterpret_cast<hkpConstraintInstance*>(bytes);
+    alignas(hkpEntity) unsigned char entities[2][sizeof(hkpEntity)]{};
+    for (int i = 0; i < 2; ++i) c->m_entities[i] = reinterpret_cast<hkpEntity*>(entities[i]);
+    hkpModifierConstraintAtom leaf{};
+    leaf.m_type = 5;
+    assert(!hkpWorldConstraintUtil_findLastModifier(c));
+    auto* b = heap.make(0x1a, &leaf, 8);
+    auto* a = heap.make(0x18, b, 32);
+    c->m_constraintModifiers = a;
+    assert(hkpWorldConstraintUtil_findLastModifier(c) == b);
+    struct { hkpConstraintInfo info; int guard; } output{{400, 0, 9, 11}, 0x76543210};
+    unsigned char flags = 0x80;
+    assert(!hkpModifierConstraintAtom_addAllModifierDataToConstraintInfo(a, output.info, flags));
+    assert(flags == 0x85 && output.info.m_iSchemaByteSize == 160);
+    hkpIgnoreModifierConstraintAtom ignore{};
+    ignore.m_type = 0x1b;
+    ignore.m_pChildAtom = a;
+    ignore.m_iChildSize = 32;
+    assert(!ignore.addModifierDataToConstraintInfo(output.info, flags));
+    assert(output.info.m_iMaxSchemaSize == 400 && output.info.m_iSchemaByteSize == 0);
+    assert(output.info.m_iSolverResultCount == 6 && output.info.m_iSolverElementTemporaryCount == 8);
+    for (int type : {1, 22}) {
+        leaf.m_type = type;
+        ignore.addModifierDataToConstraintInfo(output.info, flags);
+        assert(!output.info.m_iSchemaByteSize && output.info.m_iSolverResultCount == 6);
+    }
+    assert(output.guard == 0x76543210 && flags == 0x85);
+    fnv_00d27ac0::ConstraintInternal record{};
+    record.constraint = c;
+    c->m_internal = reinterpret_cast<ConstraintRuntimeInfo*>(&record);
+    record.atoms = reinterpret_cast<hkpConstraintAtom*>(a);
+    record.atomSize = 32;
+    owner.m_iSchemaByteSize = record.unk14 = 160;
+    owner.m_iMaxSchemaSize = 240;
+    owner.m_iSolverResultCount = owner.m_iSolverElementTemporaryCount = 0;
+    hkpWorldConstraintUtil_removeAndDeleteModifier(c, &owner, 0x19);
+    assert(!heap.releases && a->m_pChildAtom == b);
+    heap.pending = b;
+    hkpWorldConstraintUtil_removeAndDeleteModifier(c, &owner, 0x1a);
+    assert(a->m_iChildSize == 8 && a->m_pChildAtom == &leaf && heap.releases == 1);
+    assert(hkpWorldConstraintUtil_findLastModifier(c) == a && record.atomSize == 32);
+    assert(owner.m_iSchemaByteSize == 80 && record.unk14 == 80);
+    c->m_entities[1]->m_responseModifierFlags = 1;
+    heap.pending = a;
+    hkpWorldConstraintUtil_removeAndDeleteModifier(c, &owner, 0x18);
+    assert(!c->m_constraintModifiers && record.atoms == reinterpret_cast<hkpConstraintAtom*>(&leaf));
+    assert(record.atomSize == 8 && heap.releases == 2);
+    assert(owner.m_iSchemaByteSize == 80 && record.unk14 == 80 && owner.m_iMaxSchemaSize == 240);
+    c->m_internal = nullptr;
+    heap.pending = c->m_constraintModifiers = heap.make(0x1c, &leaf, 8);
+    hkpWorldConstraintUtil_removeAndDeleteModifier(c, &owner, 0x1c);
+    assert(!c->m_constraintModifiers && heap.releases == 3 && owner.m_iSchemaByteSize == 80);
+    router.setHeap(previous);
+}
+
 int main()
 {
     alignas(hkpWorld) unsigned char worldData[sizeof(hkpWorld)]{};
@@ -157,6 +240,7 @@ int main()
     router.setHeap(&heap);
     router.m_debug = &heap;
     hkMemoryRouter::replaceInstance(&router);
+    checkModifiers(router);
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

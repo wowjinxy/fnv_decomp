@@ -33,3 +33,17 @@ void hkpConstraintOwner::addConstraintInfo(hkpConstraintInstance* constraint, co
     if (m_iMaxSchemaSize < record->unk14)
         m_iMaxSchemaSize = record->unk14;
 }
+
+// @fnv 0x00cb7480
+void hkpConstraintOwner::subConstraintInfo(hkpConstraintInstance* constraint, hkpConstraintInfo& delta)
+{
+    auto* record = reinterpret_cast<fnv_00d27ac0::ConstraintInternal*>(constraint->m_internal);
+    if (!record)
+        return;
+    m_iSchemaByteSize -= delta.m_iSchemaByteSize;
+    m_iSolverResultCount -= delta.m_iSolverResultCount;
+    m_iSolverElementTemporaryCount -= delta.m_iSolverElementTemporaryCount;
+    record->unk16 -= static_cast<unsigned short>(delta.m_iSolverResultCount);
+    record->unk14 -= static_cast<unsigned short>(delta.m_iSchemaByteSize);
+    record->unk18 -= static_cast<unsigned short>(delta.m_iSolverElementTemporaryCount);
+}

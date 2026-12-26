@@ -4077,3 +4077,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   physics-system tests passed /Od and /O2. Next: modifier chain,
   distinguishing the 16-byte counters from 24-byte atom details.
   Link log SHA256: 3d416cb818f0a5b18037bdb332ba838d9a9e736bbd037aff8d5d3efe90824da8.
+
+### 2026-12-26: Win32 modifier chains and removal
+
+* D2797A -> D277F0 checks the child tag before advancing. D27BE0 ->
+  D22120 checks the current tag. D22090 only updates four counters;
+  ignore (D22030) needs a separate 24-byte D21A60 output. CDFE57
+  and CE006C remove types 1A and 1B via D27690. Reconnect the child
+  before accounting, apply 010CB7A8, debit via CB7480 (also inlined
+  at CFD2A5), then free the removed modifier using its +10 size.
+* hkcst26a -> hkmod26a, units 2251-53/2282/2362/2365-66/2793/2800/2810.
+  Strict 3020 inputs: 120054 -> 120047 (-7, none added), duplicates
+  567 and startup 1431/7180 unchanged. Gamebryo 14-provider link
+  stayed 0/0. The game does not link.
+* test_hk_constraint_owner.py /Od and /O2 exercised terminal tags,
+  ignored atoms, real schema calculation, guard words, masked flags,
+  missing, inner and head removal, allocator sizes and free counts.
+  Agent track, union-find and system regressions passed both modes.
+  Next: D21A30 and other callers still miss hkString_memSet despite
+  a CB1280 provider with different linkage and count type.
+  Link log SHA256: d798b4ed7ad3537e3e63d963942dec628df74715bf4c07866b0d2d100ba67ebe.

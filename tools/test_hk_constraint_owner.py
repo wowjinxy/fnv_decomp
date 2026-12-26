@@ -10,6 +10,7 @@ from test_vector_checks import release_image
 from x64_hk_union_find import OPS, SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
+from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
 
 
@@ -19,13 +20,14 @@ def main():
     with TemporaryDirectory(prefix='hk-constraint-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS]
+        units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA]
         prepare_selected_tree(ROOT, src, units, 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
         s = (src / callbacks).read_text(encoding='latin1')
-        code = function(owner, '// @fnv 0x00d07100')
+        code = owner[owner.index('void hkpConstraintOwner::'):owner.index('static_assert(')]
+        code += function(owner, '// @fnv 0x00d07100')
         code += s[s.index('static __forceinline void D00370Array_removeAtAndCopy'):s.index('// Callers so the file-static')]
         code += s[s.index('class ProfTarget'):s.index('// Iterates m_kTargets in reverse, calling v2')]
         code += function(s, '// @fnv 0x00d00a00')
@@ -45,17 +47,29 @@ def main():
         code += function(reserve, '// @fnv 0x00d06c30')
         code += function((src / BACKWARD).read_text(encoding='latin1'), '// @fnv 0x00d2cb70')
         code += '#include <fnv_win32_hk_constraint_array.inl>\n'
+        assert 'fnv_win32_hk_modifier.inl' in (src / GROUPS).read_text(encoding='latin1')
+        code += '#include <fnv_win32_hk_modifier.inl>\n'
+        atoms = (src / ATOM).read_text(encoding='latin1')
+        code += function(atoms, 'class hkpIgnoreModifierConstraintAtom :') + ';\n'
+        for marker in ('0x00d22030', '0x00d22090', '0x00d22120'):
+            code += function(atoms, '// @fnv ' + marker)
+        data = (src / DATA).read_text(encoding='latin1')
+        # D21A30 addInstance is unrelated and requires the separate hkString_memSet provider.
+        data = data[:data.index('struct FUN_00d21a30_class')] + data[data.index('extern "C" void _ReadWriteBarrier'):]
+        schema = (src / DATA).with_name('schema.cpp')
+        schema.write_text(data, encoding='latin1')
         (temp / 'callbacks.inl').write_text(code, encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
-                            str(ROOT / 'tools/x64/hk_constraint_owner_smoke.cpp'), '/Fe:' + str(exe),
+                            str(ROOT / 'tools/x64/hk_constraint_owner_smoke.cpp'),
+                            str(schema), '/Fe:' + str(exe),
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'constraint totals, notifications, insertion, removal and overlapping moves passed')
+            print('Win32', mode, 'modifiers, constraint totals, notifications, insertion, removal and overlapping moves passed')
 
 
 if __name__ == '__main__':
