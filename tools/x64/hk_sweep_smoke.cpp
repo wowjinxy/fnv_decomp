@@ -271,7 +271,7 @@ static void intervals(hkMemoryRouter& router) {
     router.setHeap(nullptr);
 }
 
-static void checkEndpoints(const hkp3AxisSweep& s) {
+static void checkEndpoints(const hkp3AxisSweep& s, unsigned yzBoundary = 0) {
     for (int a = 0; a != 3; ++a) {
         const auto& axis = s.m_kAxisEndPoints[a];
         auto* data = reinterpret_cast<hkp3AxisSweep::EndPoint*>(axis.m_data);
@@ -286,7 +286,7 @@ static void checkEndpoints(const hkp3AxisSweep& s) {
                                         : (high ? n.m_usValue06 : n.m_usValue02);
             assert(i == pos);
             if (!i || i == axis.m_iElementCount - 1) {
-                assert(ep.m_usIndex == 0 && ep.m_uiFilterValue == (i ? 0xfffd : 0));
+                assert(ep.m_usIndex == (a ? yzBoundary : 0) && ep.m_uiFilterValue == (i ? 0xfffd : 0));
             } else {
                 assert(data[i-1].m_uiFilterValue <= ep.m_uiFilterValue);
                 if (data[i-1].m_uiFilterValue == ep.m_uiFilterValue)
@@ -733,6 +733,43 @@ __declspec(noinline) static void batchGrowth(hkpBroadPhase& phase, hkMemoryRoute
     checkEndpoints(s);
 }
 
+__declspec(noinline) static void compact(hkpBroadPhase& phase, hkMemoryRouter& router) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    assert(s.m_iMarkerCount == 1);
+    auto& marker = *static_cast<FnvSweepMarker*>(s.unkD8);
+    phase.Defragment();
+    // D16273 calls D11790 for markers too. Its four Y/Z stores use
+    // the two boundary slots on each axis, not extra marker endpoints.
+    checkEndpoints(s, 1);
+    hkArray<BroadPhaseCastCollector> pairs;
+    hkpBroadPhaseHandle handles[4];
+    phase.addObject(handles, packedBox(40000, 55000), pairs);
+    phase.addObject(handles + 1, packedBox(200, 50000), pairs);
+    phase.addObject(handles + 2, packedBox(100, 50000), pairs);
+    phase.addObject(handles + 3, packedBox(100, 300), pairs);
+    assert(marker.overlaps.m_iElementCount == 2);
+    auto* original = &router.temp();
+    Heap scratch;
+    scratch.round = true;
+    router.setTemp(&scratch);
+    phase.Defragment();
+    router.setTemp(original);
+    assert(scratch.used == 3 && scratch.releases == 3);
+    const int sizes[] = {96,24,24}, order[] = {2,1,0};
+    assert(!std::memcmp(scratch.requests, sizes, sizeof sizes));
+    assert(!std::memcmp(scratch.freed, order, sizeof order));
+    for (int pass = 0; pass < 2; ++pass) {
+        checkEndpoints(s, 4);
+        assert(handles[2].m_id == 1 && handles[3].m_id == 2 && handles[1].m_id == 3);
+        assert(marker.node == 4 && handles[0].m_id == 5);
+        assert(marker.overlaps.m_iElementCount == 2 && marker.overlaps[0] == 3 && marker.overlaps[1] == 1);
+        if (!pass) phase.Defragment();
+    }
+    for (auto& handle : handles) phase.RemoveBroadPhaseObject(&handle, pairs);
+    assert(marker.overlaps.m_iElementCount == 0 && marker.node == 1);
+    checkEndpoints(s, 1);
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -756,7 +793,12 @@ static void mutations(hkMemoryRouter& router) {
     batchPairs(static_cast<hkp3AxisSweep&>(*phase));
     edit(*phase);
     delete phase;
+    phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    compact(*phase, router);
+    delete phase;
     phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
+    phase->Defragment();
+    checkEndpoints(static_cast<hkp3AxisSweep&>(*phase));
     batchEdit(*phase);
     batchGrowth(*phase, router);
     delete phase;

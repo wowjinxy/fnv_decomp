@@ -94,7 +94,7 @@ def port_sweep(source, path):
                                  unsigned short index, unsigned* bits) const;
 ''' + source[end:]
         retired = ('removeObjectBatch(RemovedHandleList*', '_fixDeterministicOrderAfterNodeIdWasDecreased(int ',
-                   'calcAabbCache(ItemList*', 'calcAabbCacheInternal(Blk*',
+                   'calcAabbCache(ItemList*', 'calcAabbCacheInternal(Blk*', 'void defragment();',
                    'reQuerySingleObject(', 'hkp3AxisSweep_updateNodesAfterDelete(',
                    'Hkp3axissweepGsEhscNogsNoehsc_ProcessEntries_00d10b30(',
                    'addObject_00d142b0(', 'removeObject(unsigned int* object,')
@@ -165,6 +165,14 @@ def port_sweep(source, path):
     replace_range('struct S_00d19d90_Class {', '// hkp3AxisSweep endpoint (Havok', '0x00d19d90')
     replace_range('// hkp3AxisSweep endpoint (Havok', '// Recursive quicksort partition', '0x00d19ef0')
     replace_range('struct SweepMerge {', '// The compiler emits the scalar deleting', '0x00d19e40')
+    replace_range('template <typename T>\nstruct HkDynamicArray {',
+                  '// The compiler emits the scalar deleting', '0x00d15fc0')
+    # D11790 still assigns the marker's ID at Y/Z index zero. There
+    # is no preceding endpoint to compare there in the native array.
+    compare = 'while (e[0].m_uiFilterValue == e[-1].m_uiFilterValue)'
+    if source.count(compare) != 1:
+        raise ValueError(path)
+    source = source.replace(compare, 'while (i && e[0].m_uiFilterValue == e[-1].m_uiFilterValue)')
     replace_range('struct FUN_00d11e80_cls {', 'extern "C" void _ReadWriteBarrier(void);', '0x00d11e80')
     source = source.replace('using S_00d1a180_EndPoint = hkp3AxisSweep::EndPoint;\n', '')
     source = source.replace('void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);\n', '')

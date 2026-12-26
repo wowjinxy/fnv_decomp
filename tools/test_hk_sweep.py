@@ -38,6 +38,7 @@ def main():
                      if line.startswith('inline hkpBroadPhaseCastCollector::~')) + '\n'
         sweep = read(SWEEP)
         impl += function(sweep, '// @fnv 0x00d19fa0')
+        impl += function(sweep, '// @fnv 0x00d1a220')
         records = read(RADIX32)
         impl += records[records.index('struct RadixRecord'):records.index('// Sorts RadixRecord')]
         impl += function(records, '// @fnv 0x00da0010')
@@ -59,7 +60,7 @@ def main():
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
                   'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
                   'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults',
-                  'CalcAabbCache', 'UpdatePairs', 'RemoveObjectBatch'}
+                  'CalcAabbCache', 'UpdatePairs', 'RemoveObjectBatch', 'Defragment'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue

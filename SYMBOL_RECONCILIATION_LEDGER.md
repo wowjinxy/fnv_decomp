@@ -3262,3 +3262,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: compare D15FC0 defragmentation with the sweep virtual table
   and check endpoint renumbering and scratch lifetimes.
   Link log SHA256: 56824513c7c600b691b88b5b3f0ffbaa4897a7bf6223367454d0836f90455ea3.
+
+### 2026-12-26: Win32 sweep node defragmentation
+
+* Slot 12 (30h) now reaches D15FC0. Keep node zero, use the existing
+  D1A220 unsigned low-word sort on X endpoint indices, then remap
+  handles, tagged markers, overlap lists and all three endpoint arrays.
+  PC D16273 calls D11790 for every non-root node, including markers:
+  their Y/Z writes assign the boundary IDs too. Stop at index zero
+  before comparing the preceding endpoint outside native storage.
+* hkbatch26a -> hkdefrag26b: 2091-2095, 2130 and 2323 rebuilt. Strict
+  120476 -> 120474 (-2 names, -2 mentions), no additions, unchanged
+  567 duplicates and 1431 startup stops (7180 visited). No EXE.
+  COFF confirms slot, sort and unsigned fixup. Fresh and staged Win32
+  /Od and /O2 sweep tests passed including empty, marker-only, repeated
+  compaction, tied endpoints, live marker overlaps, removal, rounded
+  scratch and reverse frees. Lock regression passed in both modes.
+  Next: D12040, D12B80 and D175F0 use the same four crossing helpers
+  D11C60/D11D00 (X), D11BC0/D11C10 (Y/Z). Verify their marker handling
+  and pair order separately before connecting the three callers.
+  Link log SHA256: eaf98574c4f0767e43a65866755893dcf803d7e5809517645cc179c7d8df790f.
