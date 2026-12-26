@@ -1124,3 +1124,16 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict retained Win32 link: 122730 -> 122725 (-5 names, -7 mentions);
   no additions, 584 duplicates and the 1431 depth-six set unchanged.
   Still LNK1120. Next: controller calls to 00CBC510 and 00933810.
+
+### Win32: borrowed current character state
+
+* 00933810 reads controller +3EC and +3F0; 009337B0 checks the result
+  and calls slot 3 on a second lookup. The controller update calls at
+  C73233, C73A7B, CD4877 and CD449D use state slot 8 with the complete
+  controller. The five CA9600 calls from C73170 use context +3E0.
+* Rebuilt 0385, 2704, 2796, 2799 with offset assertions. The Move
+  instructions were unchanged with all eight references redirected.
+  Verified lookup offsets in the compiled helper. Not a gameplay test.
+* Strict retained Win32 link 122725 -> 122718 (-7), no additions,
+  584 duplicates unchanged, same 1431 depth-six blockers. LNK1120.
+  Next: CA96A0 context update and remaining CA9600 state-ID reads.
