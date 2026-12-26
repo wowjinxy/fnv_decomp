@@ -4365,3 +4365,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   D2CDE0 dispatch and D2CF00 shutdown need six records at +8 with
   0x30 stride and separate completion storage at +12c.
   Link log SHA256: 664ec38745e5e2558323b2017b295cfd4615a8b3e4c908d5085fe61e2e77ee1d.
+
+### 2026-12-26: Win32 job dispatch and finish/retry path
+
+* PC D051B0 calls D05190 then D04E80. D04570 tail-jumps through
+  +fc + type*16 and must preserve the fourth argument (the replacement
+  record). D04FB0 decrements the original type exactly once; D04FDF
+  retries after a wake without repeating finish. Checked all 11 jump
+  table entries (8 uses the default) and marker strings in the PC image.
+* Matched D2D0AD/C93B0D/D02AC5/D0312D/D09756/D0AAB9/E42A29,
+  D95D79 and D96510 with rebuilt objects. DF87BC needs a separate
+  buffer extent check. hksem26b -> hkdispatch26a, 13 units:
+  strict 3020 inputs 119940 -> 119928 (-12, none added, one fewer
+  Et mention); same 567 duplicates, 1431 stops / 7180 reached.
+  Standalone Gamebryo 0/0. No executable or gameplay claim.
+* /Od and /O2: real queue dispatch, replacement via fourth argument,
+  wait and retry released by a second thread without double-finishing,
+  agent-track and union-find passed. Next: CPU pool lifecycle and
+  six-way dispatch via its native vtable, preserving thread conventions.
+  Link log SHA256: 0bbe1b4622c030bc0f34d0779297e61a1073c4faff6eebf1a09a5fa33ed7f157.

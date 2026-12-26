@@ -1,26 +1,4 @@
-#include "fnv_win32_hk_job_storage.h"
-#include "fnv_win32_hk_job_ring.h"
-#include "fnv_win32_hk_job_thread.h"
-#include "fnv_win32_hk_semaphore.h"
-#include "fnv_win32_monitor_slot.h"
-#include "hkMonitorStream.h"
-#include <intrin.h>
-extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
-
-namespace {
-    void recordJobWait(const char* name)
-    {
-        auto* stream = static_cast<hkMonitorStream*>(TlsGetValue(DAT_0126835c));
-        auto*& cursor = stream->m_end.m_storage;
-        if (cursor < stream->m_capacityMinus16.m_storage) {
-            std::memcpy(cursor, &name, 4);
-            _ReadWriteBarrier();
-            const unsigned tick = static_cast<unsigned>(__rdtsc());
-            std::memcpy(cursor + 4, &tick, 4);
-            cursor += 12;
-        }
-    }
-}
+#include "fnv_win32_hk_job_trace.h"
 
 // @fnv 0x00d05840
 // Consumes the caller's lock, even when no job can be returned.
@@ -89,8 +67,8 @@ int FnvJobQueueStorage::findJobInternal(int newQueue, PoolTable* data, int waitS
     const int index = workerSlot();
     ++data->waiting[index];
     unlockQueue(data);
-    recordJobWait("TtNoJobAvailable");
+    recordJobMarker("TtNoJobAvailable");
     hkSemaphore_acquire_ForwardCall_00d043b0(semaphores[index]);
-    recordJobWait("Et");
+    recordJobMarker("Et");
     return -1;
 }

@@ -316,7 +316,8 @@ static void checkJobSetup()
     for (int i = 5; i < 8; ++i)
         assert(raw[i] == 0x5a);
     assert(!setup.lists.data && !setup.lists.count && setup.lists.capacity == int(0x80000000u));
-    assert(hkDefaultPopJobFunc(nullptr, nullptr, nullptr, nullptr) == 0 && hkDefaultFinishJobFunc() == 1);
+    assert(hkDefaultPopJobFunc(nullptr, nullptr, nullptr, nullptr) == 0);
+    assert(hkDefaultFinishJobFunc(nullptr, nullptr, nullptr, nullptr) == 1);
 
     int first[] = {11, 22, 33, 44};
     int second[] = {99, 100};
@@ -496,6 +497,90 @@ static void checkJobFinder()
     assert(!std::strcmp(names[0], "TtNoJobAvailable") && !std::strcmp(names[1], "Et"));
     data.m_counts[1] = 0x8000;
     assert(find(1) == 2);
+    sem.ForwardCall_00d04370();
+    queue.lock.close();
+}
+
+static HANDLE finishing;
+static int runCount, finishCount;
+
+static int __cdecl copyJob(void*, void*, void* item, void* output)
+{
+    std::memcpy(output, item, 128);
+    return 0;
+}
+
+static int __cdecl finishTestJob(void* context, void* data, const void* old, void* created)
+{
+    assert(static_cast<FnvJobQueueStorage*>(context)->table == data);
+    assert((reinterpret_cast<size_t>(created) & 15) == 0);
+    ++finishCount;
+    if (finishing) {
+        assert(SetEvent(finishing));
+        return 1;
+    }
+    auto& out = *static_cast<LunaCallbackItem*>(created);
+    out.unk00 = 0;
+    std::memcpy(&out.payload, old, 128);
+    return ++out.payload.data[31] == 18 ? 0 : 1;
+}
+
+static int __cdecl runTestJob(void* context, void* job)
+{
+    auto* queue = static_cast<FnvJobQueueStorage*>(context);
+    assert(queue->table->m_counts[1] == 1);
+    assert((reinterpret_cast<size_t>(job) & 15) == 0);
+    assert(static_cast<S_00d056a0_Elem*>(job)->unk7c == 17 + runCount);
+    ++runCount;
+    return queue->finishJobAndGetNextJob(job, job, 0);
+}
+
+static DWORD WINAPI finishWaitingJob(void* context)
+{
+    assert(WaitForSingleObject(finishing, 3000) == WAIT_OBJECT_0);
+    auto& queue = *static_cast<FnvJobQueueStorage*>(context);
+    auto* data = queue.lockQueue(nullptr);
+    assert(data->waiting[0] == 1 && data->m_counts[1] == 0);
+    data->m_counts[0] = 0;
+    queue.wakeOne(0, data);
+    queue.unlockQueue(data);
+    return 0;
+}
+
+static void checkJobDispatch()
+{
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    PoolTable data{};
+    queue.table = &data;
+    queue.typeCount = 2;
+    queue.pop = defaultPopDispatchFunc;
+    queue.finish = Runtime_UpdateState_00d04570;
+    FnvJobRun run[] = {nullptr, nullptr, runTestJob};
+    queue.handlers[1] = {run, 3, copyJob, finishTestJob};
+    queue.queryRules[0] = 1;
+    queue.queryRules[1] = 255;
+    S_00d056a0_Elem item{};
+    item.unk00 = 0x102;
+    item.unk7c = 17;
+    data.m_entries[1] = {&item, 1, 0, 0, 1};
+    data.m_i18 = 3;
+    assert(queue.processAllJobs() == 2);
+    assert(runCount == 2 && finishCount == 2 && data.m_counts[1] == 0);
+    assert(item.unk7c == 18 && !data.m_entries[1].m_iNodeCount);
+
+    FUN_00d04370_cls sem{CreateSemaphoreA(nullptr, 0, 1, nullptr)};
+    queue.semaphores[0] = &sem;
+    queue.semaphoreCount = 1;
+    data.m_counts[0] = data.m_counts[1] = 1;
+    finishing = CreateEventA(nullptr, FALSE, FALSE, nullptr);
+    HANDLE worker = CreateThread(nullptr, 0, finishWaitingJob, &queue, 0, nullptr);
+    assert(worker && finishing && sem.m_hHandle);
+    assert(queue.finishJobAndGetNextJob(&item, &item, 0) == 2);
+    assert(WaitForSingleObject(worker, 3000) == WAIT_OBJECT_0);
+    assert(finishCount == 3 && data.m_counts[1] == 0 && !data.waiting[0]);
+    CloseHandle(worker);
+    CloseHandle(finishing);
+    finishing = nullptr;
     sem.ForwardCall_00d04370();
     queue.lock.close();
 }
@@ -801,6 +886,7 @@ int main()
     checkWorkerNumber();
     checkWorkerHandles();
     checkJobFinder();
+    checkJobDispatch();
     auto* world = reinterpret_cast<hkpWorld*>(worldData);
     Listener a, b;
     a.id = 1;

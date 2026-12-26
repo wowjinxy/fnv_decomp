@@ -81,10 +81,13 @@ def main():
         code += '#include <fnv_win32_hk_job_assign.inl>\n'
         code += function(setup, '// @fnv 0x00d043d0')
         code += function(setup, '// @fnv 0x00d043e0')
+        code += function(setup, '// @fnv 0x00d04570')
         finder = (src / FIND).read_text(encoding='latin1')
-        assert 'fnv_win32_hk_job_find.inl' in finder and jobs.count('->findJobInternal(') == 2
+        assert 'fnv_win32_hk_job_find.inl' in finder and jobs.count('->findJobInternal(') == 1
+        assert 'fnv_win32_hk_job_dispatch.inl' in jobs
         code += function(jobs, '// @fnv 0x00d04550')
         code += '#include <fnv_win32_hk_job_find.inl>\n'
+        code += '#include <fnv_win32_hk_job_dispatch.inl>\n'
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
