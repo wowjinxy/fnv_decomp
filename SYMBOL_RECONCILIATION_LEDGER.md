@@ -4270,3 +4270,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   still needs the configuration rules and TLS slot. Next: lock transfer
   to D05840 and D049D0 vs D04450 wait-policy and flag paths.
   Link log SHA256: 663a7eeb8bf02e4917d49dd62989bc1c4df4f9535729d10be75e42a83fd58a80.
+
+### 2026-12-26: Win32 job queue lock transfer and wait policy
+
+* D04400 enters the queue's critical section and returns its +18
+  pointer, ignoring scratch; D04420 leaves without freeing either.
+  D04E80 and D05020 transfer ownership to D05840, which leaves before
+  D05B01 waits. D04440 reads table +18 without locking; D04450 only
+  wakes the master. D049D0 writes +1c and drains when policy is zero.
+  Verified the separate DF8398/DF83E8 and D9611E/D9618D pairs too.
+* hksetup26b -> hkjlock26a, units 1839/1841/2134/2347/2352/2786/2807.
+  Strict 3020 inputs: 119989 -> 119967 (-22; no new names), same 567
+  duplicate names and 1431 startup stops/7180 reached. Gamebryo
+  14-provider standalone 0/0. No game image or gameplay test.
+* Win32 /Od and /O2 constraint-owner, locks and union-find passed.
+  Test probes cross-thread exclusion and release, untouched scratch,
+  independent fields, no master fallback, and drain on policy zero.
+  FindJobInternal still requires worker TLS and requeue work. Keep
+  short packet addJobQueueLocked requests distinct until payload
+  extents are verified; two still use the original Win32 int ABI.
+  Link log SHA256: b704881e59e4864a81579ad3710affa9f60a48d2af0eb9cf20cc83bda28148e6.

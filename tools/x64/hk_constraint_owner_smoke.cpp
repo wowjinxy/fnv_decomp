@@ -346,6 +346,25 @@ static void checkJobSetup()
     setup.clearLists();
 }
 
+static DWORD WINAPI probeJobLock(void* arg)
+{
+    auto* queue = static_cast<FnvJobQueueStorage*>(arg);
+    if (!TryEnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(&queue->lock)))
+        return 0;
+    queue->lock.leave();
+    return 1;
+}
+
+static bool anotherThreadCanEnter(FnvJobQueueStorage& queue)
+{
+    HANDLE thread = CreateThread(nullptr, 0, probeJobLock, &queue, 0, nullptr);
+    assert(thread && WaitForSingleObject(thread, 3000) == WAIT_OBJECT_0);
+    DWORD result;
+    assert(GetExitCodeThread(thread, &result) && result <= 1);
+    CloseHandle(thread);
+    return result != 0;
+}
+
 static void checkWakeups()
 {
     FnvJobQueueStorage queue{FnvHkLock(0)};
@@ -360,6 +379,16 @@ static void checkWakeups()
     queue.firstWorker = 1;
     queue.workerLimit = 3;
     queue.queueLimit = 9;
+    queue.table = &data;
+    queue.master = 2;
+    alignas(16) unsigned char scratch[0x170];
+    std::memset(scratch, 0x5a, sizeof(scratch));
+    assert(queue.lockQueue(scratch) == &data);
+    assert(!anotherThreadCanEnter(queue));
+    queue.unlockQueue(scratch);
+    assert(anotherThreadCanEnter(queue));
+    for (auto value : scratch)
+        assert(value == 0x5a);
     data.m_counts[0] = 9;
     data.m_b21 = 0xab;
     data.waiting[0] = 1;
@@ -370,6 +399,20 @@ static void checkWakeups()
         for (int i = 0; i < 5; ++i)
             assert(WaitForSingleObject(sem[i].m_hHandle, 0) == (i == chosen ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
     };
+    queue.setWaitPolicy(1);
+    assert(data.m_i1c == 1 && queue.finishingFlags() == 0);
+    check(-1);
+    queue.setFinishingFlags(0x418);
+    assert(data.waiting[2] == 0x8000 && queue.finishingFlags() == 0x418);
+    assert(data.m_i1c == 1);
+    check(2);
+    data.waiting[2] = 0;
+    data.m_entries[1].m_iNodeCount = 1;
+    queue.setFinishingFlags(2);
+    check(-1);
+    assert(data.waiting[1] == 2 && queue.finishingFlags() == 2);
+    data.m_entries[1].m_iNodeCount = 0;
+    data.waiting[2] = 0x8001;
     queue.wakeOne(2, &data);
     assert(data.waiting[2] == 0x8000);
     check(2);
@@ -391,7 +434,9 @@ static void checkWakeups()
     queue.wakePending(&data);
     check(-1);
     data.waiting[3] = 2;
-    queue.wakeAll(&data);
+    queue.setWaitPolicy(0);
+    assert(data.m_i1c == 0 && queue.finishingFlags() == 2);
+    assert(anotherThreadCanEnter(queue));
     assert(!data.waiting[0] && !data.waiting[3] && data.waiting[4] == 3);
     assert(data.m_counts[0] == 9 && data.m_b21 == 0xab);
     assert(hkSemaphore_acquire(&sem[0]) == WAIT_OBJECT_0);

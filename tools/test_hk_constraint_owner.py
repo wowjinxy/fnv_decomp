@@ -60,6 +60,8 @@ def main():
         code += function(jobs, '// @fnv 0x00d043c0')
         assert 'fnv_win32_hk_job_wake.inl' in jobs
         code += '#include <fnv_win32_hk_job_wake.inl>\n'
+        assert 'fnv_win32_hk_job_lock.inl' in jobs
+        code += '#include <fnv_win32_hk_job_lock.inl>\n'
         code += function((src / base_system).read_text(encoding='latin1'), '// @fnv 0x00cbb960')
         code += function(jobs, '// @fnv 0x00d05450')
         setup = (src / WAIT).read_text(encoding='latin1')
@@ -69,6 +71,8 @@ def main():
         code += function(setup, '// @fnv 0x00d043e0')
         finder = (src / FIND).read_text(encoding='latin1')
         assert finder.count('->wakeOne(') == 2 and finder.count('->wakeAll(') == 2
+        assert finder.count('->unlockQueue(data)') == 5
+        assert finder.rindex('->unlockQueue(data)') < finder.rindex('hkSemaphore_acquire_ForwardCall_00d043b0(')
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
