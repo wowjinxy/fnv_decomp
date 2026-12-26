@@ -900,3 +900,23 @@ produced a game. None of these symbols was a u24 depth-six stop. This is not
 a fresh integrated build or proof of the surrounding allocation, growth or
 replacement operations. The separate global c_str wrapper (0x0044A560) was
 not missing under this name and remains unchanged.
+
+### Isolated native candidate: hkArrayUtil reserve methods
+
+The Content Tools metadata supplied a type-name lead only. The signatures
+come from include/hkArray.h. The PC bodies and recipe 1742 identify _reserve
+(0x00C908C0) and _reserveMore (0x00C90940, also labeled ResizeAudioStream).
+The native memory provider handles the two exact class methods only. No
+legacy free-function aliases, external libraries or SDK code were added.
+Both targets call allocator slots 3 and 5, copy only live elements from
+borrowed storage, and use the allocator-adjusted byte count for capacity.
+The allocator smoke test passed for both targets including empty, borrowed,
+rounded and owned growth. The compiled calls were counted from relocation
+sites (54 + 32 per target, including local sections), not runtime invocations.
+
+Replacing only the native Havok memory object in each prior substring
+candidate response file cleared two names (29 + 21 occurrences) per target:
+x86 122872 -> 122870, x64 122956 -> 122954. No other diagnostic name or
+occurrence changes, 595 duplicate names per target, both still LNK1120.
+Neither class method was a u24 depth-six stop. This is a local strict
+relink using retained inputs, not a clean rebuild or game startup test.

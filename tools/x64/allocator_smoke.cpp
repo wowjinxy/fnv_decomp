@@ -9,6 +9,7 @@
 #include "MemoryManagerGlobals.h"
 #include "NiMemObject.h"
 #include "hkMemorySystem.h"
+#include "hkArray.h"
 #include "hkMonitorStream.h"
 #include "fnv_native_havok_memory.h"
 #include "fnv_native_havok_system.h"
@@ -372,6 +373,51 @@ bool CheckScratch()
 bool CheckWorldTracks();
 bool CheckDispatcher();
 
+bool CheckHavokArrayGrowth(bhkMemoryAllocator& heap)
+{
+    hkArrayBase<int> empty;
+    hkArrayUtil::_reserveMore(heap, &empty, sizeof(int));
+    CHECK(empty.m_data && empty.getSize() == 0 && empty.getCapacityAndFlags() == 1);
+    heap.bufFree(empty.m_data, sizeof(int));
+
+    struct RoundingHeap : bhkMemoryAllocator {
+        int allocation = 0;
+        int previous = 0;
+        int request = 0;
+        void* bufAlloc(int& bytes) override
+        {
+            allocation = bytes;
+            bytes += 5;
+            void* block = blockAlloc(bytes);
+            if (block)
+                std::memset(block, 0x5a, bytes);
+            return block;
+        }
+        void* bufRealloc(void* old, int oldBytes, int& bytes) override
+        {
+            previous = oldBytes;
+            request = bytes;
+            return hkMemoryAllocator::bufRealloc(old, oldBytes, bytes);
+        }
+    } probe;
+
+    int borrowed[] = {17, 23, 99};
+    hkArrayBase<int> array(borrowed, 2, 3);
+    hkArrayUtil::_reserveMore(probe, &array, sizeof(int));
+    CHECK(probe.allocation == 16 && !probe.previous && !probe.request);
+    CHECK(array.m_data && array.m_data != borrowed && array.getSize() == 2);
+    CHECK(array.getCapacityAndFlags() == 5 && array[0] == 17 && array[1] == 23);
+    CHECK(array.m_data[2] == 0x5a5a5a5a && borrowed[2] == 99);
+
+    array.m_iCapacityState |= 0x40000000;
+    hkArrayUtil::_reserve(probe, &array, 8, sizeof(int));
+    CHECK(probe.previous == 20 && probe.request == 32);
+    CHECK(array.getCapacityAndFlags() == 9 && array.getSize() == 2);
+    CHECK(array[0] == 17 && array[1] == 23);
+    probe.bufFree(array.m_data, 36);
+    return true;
+}
+
 bool CheckHavokMemory()
 {
     hkMemorySystem::FrameInfo defaults;
@@ -381,6 +427,7 @@ bool CheckHavokMemory()
     CHECK(!main.m_heap && !main.m_temp && !main.m_debug && !main.m_solver && !main.m_global && !main.m_userData);
     CHECK(!main.m_stack.m_start.val() && !main.m_stack.m_next.val() && !main.m_stack.m_end.val());
     bhkMemoryAllocator heap;
+    CHECK(CheckHavokArrayGrowth(heap));
     main.setHeap(&heap);
     SetThreadLocalValue(&main);
     CHECK(GetMemoryRouterC68() == &main && &hkMemoryRouter::getInstance().heap() == &heap);

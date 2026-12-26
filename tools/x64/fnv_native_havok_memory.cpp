@@ -1,6 +1,7 @@
 // The shared AMD64 Havok memory boundary. No copied x86 TLS slot numbers
 // or alternate struct layouts are needed to store a native router pointer.
 #include "hkMemorySystem.h"
+#include "hkArray.h"
 #include "fnv_native_allocator.h"
 #include "fnv_native_havok_memory.h"
 
@@ -45,6 +46,48 @@ void* hkMemoryAllocator::bufRealloc(void* old, int oldBytes, int& requested)
         bufFree(old, oldBytes);
     }
     return next;
+}
+
+// PC 0x00C908C0. The erased argument may be any hkArrayBase<T>. Copy its
+// header representation rather than accessing it as an unrelated specialization.
+namespace {
+struct ArrayHeader {
+    void* data;
+    int size;
+    int capacityAndFlags;
+};
+using ByteArray = hkArrayBase<unsigned char>;
+static_assert(sizeof(ArrayHeader) == sizeof(ByteArray));
+static_assert(offsetof(ArrayHeader, data) == offsetof(ByteArray, m_data));
+static_assert(offsetof(ArrayHeader, size) == offsetof(ByteArray, m_iElementCount));
+static_assert(offsetof(ArrayHeader, capacityAndFlags) == offsetof(ByteArray, m_iCapacityState));
+}
+
+void hkArrayUtil::_reserve(hkMemoryAllocator& mem, void* array, int count, int stride)
+{
+    ArrayHeader header;
+    std::memcpy(&header, array, sizeof(header));
+    int bytes = count * stride;
+    if (header.capacityAndFlags & ByteArray::DONT_DEALLOCATE_FLAG) {
+        void* next = mem.bufAlloc(bytes);
+        if (header.size)
+            std::memcpy(next, header.data, static_cast<size_t>(header.size) * stride);
+        header.data = next;
+    } else {
+        const int capacity = header.capacityAndFlags & ByteArray::CAPACITY_MASK;
+        header.data = mem.bufRealloc(header.data, capacity * stride, bytes);
+    }
+    // Both allocator calls can round up their in/out byte count.
+    header.capacityAndFlags = bytes / stride;
+    std::memcpy(array, &header, sizeof(header));
+}
+
+// PC 0x00C90940 doubles the live count, not the capacity.
+void hkArrayUtil::_reserveMore(hkMemoryAllocator& mem, void* array, int stride)
+{
+    int size;
+    std::memcpy(&size, static_cast<const unsigned char*>(array) + offsetof(ArrayHeader, size), sizeof(size));
+    _reserve(mem, array, size ? size * 2 : 1, stride);
 }
 
 void hkMemoryAllocator::blockAllocBatch(void** out, int count, int bytes)
