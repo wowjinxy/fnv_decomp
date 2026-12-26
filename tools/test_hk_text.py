@@ -198,6 +198,17 @@ def main():
     code += function(version, '// @fnv 0x00dc0fb0')
     code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb1290')
     code += native[native.index('struct hkPackfileHeader\n'):native.index('struct hkPackfileSectionHeaderN')]
+    from x64_hk_deep import ARCHIVE, COPIER, DEEP
+    archive = (sources / ARCHIVE).read_text(encoding='latin1')
+    copier = (sources / COPIER).read_text(encoding='latin1')
+    deep = (sources / DEEP).read_text(encoding='latin1')
+    assert '#include "fnv_win32_hk_oarchive.inl"' in archive
+    assert '#include "fnv_win32_hk_copier.inl"' in copier
+    code += '#include <hkOArchive.h>\n#include <fnv_win32_hk_oarchive.inl>\n'
+    code += function(copier, '// @fnv 0x00e032d0')
+    code += '#include <fnv_win32_hk_copier.inl>\n'
+    code += function(copier, '// @fnv 0x00e04920')
+    code += deep[deep.index('template <class T> __forceinline void hkConstructWithCopy'):] + '\n'
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')

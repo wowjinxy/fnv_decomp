@@ -496,6 +496,8 @@ static void checkDiagnostics() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+#include "hk_deep_smoke.inl"
+
 static void checkArrayWriter() {
     struct WriterHeap : bhkMemoryAllocator {
         int headers = 0, writers = 0, buffers = 0;
@@ -1174,6 +1176,7 @@ int main() {
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
     checkArrayWriter();
+    DeepTest::check();
     checkBuffers();
     checkClassLookup();
     const char path[] = "x.a[2].b\"\xff";

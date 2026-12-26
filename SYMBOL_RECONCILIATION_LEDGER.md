@@ -2586,3 +2586,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   -12 mentions), same 574 duplicates, no additions. Unchanged 1431
   startup blockers (7180 visited). Next: E4AFE0 graph copy storage.
   Link log SHA256: 2be35f953ac0a389d522bd33c1572b72afc67981c455056c71357dd9de7499d7.
+
+### Win32 Havok object graph storage (2026-12-26)
+
+* E4AFE0 uses the shared stream, typed relocation lanes, pointer tables,
+  host layout and easy allocator. Publish all previous copies before the
+  loaded callbacks. Pending duplicate objects remain distinct; the final
+  table entry supplies the target even for an untyped global fixup.
+* E03120 preserves both layouts, 32-bit flags and byte-order mismatch.
+  E04920 now constructs the actual D60830 archive with a writer reference
+  and releases it via D60590. E03360 tells at +20 and writes at +10,
+  restoring the router stack after both aligned and unaligned positions.
+* Four compiled units. /Od and /O2 text, packfile and ragdoll tests
+  passed. Graph fixture supplies only field serializers for this path:
+  empty output, repeated child, cycle to offset zero, prior copy, local
+  fixups, zero padding and notification order. Production saveBody and
+  saveExtras remain unresolved; not a complete asset round trip.
+* Strict hkarraywriter26a -> hkdeepcopy26c: 120973 -> 120950 (-23 names,
+  -29 mentions), same 574 duplicates and 1431 startup blockers (7180
+  visited), no additions. Next: platform cache E02CB0 / E02D40.
+  Link log SHA256: 7663d2c8344b511845cb235e4c8d7d541d24f0bf557a2588a6a6edb9cbb05660.
