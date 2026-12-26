@@ -18,6 +18,8 @@ public:
 };
 #include "context_methods.inl"
 #include <fnv_win32_hk_world_listeners.inl>
+class hkVisualDebugger;
+#include <fnv_win32_hk_context_worlds.inl>
 
 using namespace FnvWorld;
 using Operation = void(*)(hkpWorld*, void*);
@@ -45,12 +47,89 @@ struct Observer {
     }
 };
 
+// Record the inspection boundary, independently of the still-unlinked
+// system snapshot and network debugger. Check order and receiver identity.
+using namespace FnvPhysics;
+static ContextView* active;
+static hkVisualDebugger* expectedOwner;
+static int changes;
+static hkpWorld* seen[16];
+static bool attached[16];
+void ContextView::addForInspection(hkpWorld* w)
+{
+    assert(this == active && process.owner == expectedOwner && findWorld(w) >= 0);
+    attached[changes] = true;
+    seen[changes++] = w;
+}
+void ContextView::removeFromInspection(hkpWorld* w)
+{
+    assert(this == active && process.owner == expectedOwner && findWorld(w) >= 0);
+    seen[changes++] = w;
+}
+
+// Test-only base of the observer fixture: no viewer or renderer is linked.
+hkpPhysicsContextWorldListener::~hkpPhysicsContextWorldListener() throw() = default;
+void hkpPhysicsContextWorldListener::WorldAddedCallback(hkpWorld*) { assert(false); }
+void hkpPhysicsContextWorldListener::WorldRemovedCallback(hkpWorld*) { assert(false); }
+struct Sink final : WorldObserver {
+    Sink* extra = nullptr;
+    int adds = 0, removes = 0;
+    void WorldAddedCallback(hkpWorld* w) override {
+        assert(active->findWorld(w) >= 0);
+        assert(w->m_worldDeletionListeners[0] == &active->deletion);
+        if (extra) active->addWorldAddedListener(extra);
+        ++adds;
+    }
+    void WorldRemovedCallback(hkpWorld* w) override {
+        assert(active->findWorld(w) >= 0 && !w->m_worldDeletionListeners[0]);
+        ++removes;
+    }
+};
+
+static void transitions()
+{
+    ContextView context{};
+    active = &context;
+    hkpWorld a, b, other;
+    Sink first, second;
+    first.extra = &second;
+    context.addWorldAddedListener(&first);
+    context.addWorldAddedListener(&first);
+    context.addWorld(&a);
+    context.addWorld(&a);
+    context.addWorld(&b);
+    context.removeWorld(&other);
+    assert(changes == 2 && first.adds == 2 && second.adds == 2);
+    assert(context.observers.getSize() == 2 && a.m_worldDeletionListeners.getSize() == 1);
+    int token;
+    expectedOwner = reinterpret_cast<hkVisualDebugger*>(&token);
+    context.process.setOwner(expectedOwner);
+    assert(changes == 4 && seen[2] == &a && seen[3] == &b);
+    context.process.setOwner(expectedOwner);
+    assert(changes == 8 && seen[4] == &a && seen[5] == &b && seen[6] == &a && seen[7] == &b);
+    assert(!attached[4] && !attached[5] && attached[6] && attached[7]);
+    context.process.setOwner(nullptr);
+    assert(changes == 10 && seen[8] == &a && seen[9] == &b && !context.process.owner);
+    assert(!attached[8] && !attached[9]);
+    expectedOwner = nullptr;
+    context.deletion.worldDeletedCallback(&a);
+    assert(changes == 11 && context.findWorld(&b) == 0 && context.findWorld(&a) == -1);
+    context.removeWorldAddedListener(&first);
+    context.removeWorldAddedListener(&first);
+    context.removeWorld(&b);
+    assert(changes == 12 && first.removes == 1 && second.removes == 2 && !context.worlds.getSize());
+    auto& heap = hkMemoryRouter::getInstance().heap();
+    heap.bufFree(context.observers.m_data, context.observers.getCapacity() * sizeof(void*));
+    heap.bufFree(context.worlds.m_data, context.worlds.getCapacity() * sizeof(void*));
+}
+
 int main()
 {
     hkMemoryRouter router;
     bhkMemoryAllocator heap;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    transitions();
     {
         hkpWorld world;
         world.lock();

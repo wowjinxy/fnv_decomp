@@ -27,7 +27,10 @@ def main():
         world = (src / WORLD).read_text(encoding='latin1')
         assert 'fnv_win32_hk_world_listeners.inl' in world
         inc = src / 'include'
+        context = (src / CONTEXT).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_context_worlds.inl' in context
         methods = function(world, 'template <typename T>\n__forceinline void hkArrayUtil::constructWithCopy(')
+        methods += function(context, 'template <typename T> __forceinline void hkArrayBase<T>::removeAt(')
         methods += function(world, 'template <typename T>\n__forceinline void hkArrayBase<T>::_pushBack(')
         methods += function((inc / 'fnv_native_world_border.inl').read_text(encoding='latin1'),
                             'void hkpWorld::hkpWorld_addWorldDeletionListener(')
@@ -44,7 +47,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'world locks, registration, removal and dispatch passed')
+            print('Win32', mode, 'world locks, registration, dispatch and owner changes passed')
 
 
 if __name__ == '__main__':

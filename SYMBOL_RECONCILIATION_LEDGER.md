@@ -3575,3 +3575,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   reverse dispatch, not a running world. Next: context owner transitions
   and the deletion callback into CD2260.
   Link log SHA256: 09b39478cc34287cdcfa44100abac8737d9621bf72d627aaf43295ee2d36bdb7.
+
+### 2026-12-26: Win32 physics context world transitions
+
+* CD2050, CD2210, CD2260, CD2460, CD2470, CD24D0, CD2530 use a
+  common non-owning layout. CD2460 subtracts 58 hex and CD24D0 receives
+  the process view at +8. CD2690 removes in reverse via CD2260.
+  Notifications use the project's hkpPhysicsContextWorldListener and
+  reread the count after each callback. Replacing even the same owner
+  detaches every world before reattaching them in forward order.
+* test_hk_context /Od and /O2 passed from freshly generated input,
+  including observers added during dispatch, duplicate/unknown worlds,
+  swap removal and receiver adjustments. Inspection endpoints recorded
+  by this isolated test; no live viewer, full snapshot or startup claim.
+* hkwl26a -> hkow26b: rebuilt 2464. Strict 3020 inputs, 120311 ->
+  120305 unresolved (-6, none added), 567 duplicates unchanged, 1431
+  startup stops unchanged (7180 visited). No game EXE. Next: verify
+  C929E0 snapshot consumption and C905B0 reference release.
+  Link log SHA256: 16dddf05acc0f93c39fc28e7ecf91d8ac536745b04f6926a4a62660806dec905.

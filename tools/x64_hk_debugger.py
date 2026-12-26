@@ -42,12 +42,41 @@ def context_listeners(source):
             source = source.replace(call, 'FnvWorld::' + name + '(reinterpret_cast<hkpWorld*>(w), ')
     source = source.replace('w->IncrementCounter();', 'reinterpret_cast<hkpWorld*>(w)->lock();')
     source = source.replace('w->hkpWorld_unlock();', 'reinterpret_cast<hkpWorld*>(w)->unlock();')
-    source = source.replace('oldWorld->removeOwner(this);',
-                            'FnvWorld::removeWorldDeletionListener(reinterpret_cast<hkpWorld*>(oldWorld),\n'
-                            '                                              static_cast<CD2260Interface*>(this));')
-    source = source.replace('obj->hkpWorld_addWorldDeletionListener(param);',
-                            'reinterpret_cast<hkpWorld*>(obj)->hkpWorld_addWorldDeletionListener(param);')
-    return source
+    # Replace the redundant one-method context views, not the inspection
+    # bodies or their outstanding snapshot dependencies.
+    for first, last, count in (
+        ('struct Prefix\n{\n    virtual void slot();\n    unsigned int f04;',
+         'static_assert(sizeof(hkProcessContext)', 2),
+        ('struct CD2050World\n', 'struct S_00cd2080_Listener\n', 1),
+        ('struct CD2210Listener;', 'struct CD22Listener\n', 2),
+        ('struct SpawnedCallee\n', 'extern const char DAT_010cb2c0[] =', 2),
+    ):
+        a = source.index(first)
+        b = source.index(last, a)
+        if source[a:b].count('// @fnv ') != count:
+            raise ValueError('Review context boundaries at ' + first)
+        source = source[:a] + source[b:]
+    marker = 'class FUN_00cd2690 :'
+    source = source.replace(marker, '''#include "fnv_win32_hk_context_worlds.inl"
+
+void FnvPhysics::ContextView::addForInspection(hkpWorld* w)
+{
+    reinterpret_cast<CD22Object*>(this)->hkpPhysicsContext_addForInspection(reinterpret_cast<CD22Registry*>(w));
+}
+
+void FnvPhysics::ContextView::removeFromInspection(hkpWorld* w)
+{
+    reinterpret_cast<S_00cd2080_Class*>(this)->hkpPhysicsContext_removeFromInspection(reinterpret_cast<S_00cd2080_Param*>(w));
+}
+
+''' + marker)
+    source = source.replace('    void hkpPhysicsContext_removeWorld(void* oldWorld);\n', '')
+    return source.replace('        hkpPhysicsContext_removeWorld(m_kTrackedObjects[i]);',
+                          '''        reinterpret_cast<FnvPhysics::ContextView*>(this)->removeWorld(
+            static_cast<hkpWorld*>(m_kTrackedObjects[i]));
+    static_assert(offsetof(FUN_00cd2690, m_kTrackedObjects) == 0x6c);
+    static_assert(sizeof(FUN_00cd2690) == sizeof(FnvPhysics::ContextView));''')
+
 
 
 def physics_name(source, path):
