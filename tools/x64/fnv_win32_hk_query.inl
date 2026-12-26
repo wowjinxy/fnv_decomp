@@ -53,7 +53,7 @@ static void querySweep(const hkp3AxisSweep& sweep, const hkAabb& box, Hit hit) {
             if (!(mask & 1)) continue;
             const auto& n = nodes[id];
             if (sweepOverlapsYZ(bounds, n) && !(n.unk0C & 1))
-                hit(reinterpret_cast<hkpBroadPhaseHandle*>(n.unk0C));
+                hit(n);
         }
     }
     if (capacity > 0) hkMemoryRouter::getInstance().temp().bufFree(bits, (capacity & 0x3fffffff) * 4);
@@ -62,11 +62,15 @@ static void querySweep(const hkp3AxisSweep& sweep, const hkAabb& box, Hit hit) {
 // @fnv 0x00d14ef0
 void hkp3AxisSweep::FindOverlappingPairs(const hkAabb& box,
                                          hkArray<BroadPhaseCastCollector>& pairs) const {
-    querySweep(*this, box, [&](auto* handle) { appendSweepPair(pairs, nullptr, handle); });
+    querySweep(*this, box, [&](const Node& n) {
+        appendSweepPair(pairs, nullptr, reinterpret_cast<hkpBroadPhaseHandle*>(n.unk0C));
+    });
 }
 
 // @fnv 0x00d154a0
 void hkp3AxisSweep::CollectAabbCastResults(const hkAabb& box, hkpBroadPhaseCastCollector* out) const {
     // D15886 and the other three unrolled calls discard the float.
-    querySweep(*this, box, [&](auto* handle) { out->ReleaseCollector(handle, 0); });
+    querySweep(*this, box, [&](const Node& n) {
+        out->ReleaseCollector(reinterpret_cast<hkpBroadPhaseHandle*>(n.unk0C), 0);
+    });
 }

@@ -37,6 +37,10 @@ def main():
         impl += next(line for line in world.read_text(encoding='latin1').splitlines()
                      if line.startswith('inline hkpBroadPhaseCastCollector::~')) + '\n'
         sweep = read(SWEEP)
+        impl += function(sweep, '// @fnv 0x00d19fa0')
+        bounds = read('include/fnv_native_world_bounds.inl')
+        impl += bounds[bounds.index('hkpCollidableBoundingVolumeData::hkpCollidableBoundingVolumeData()'):
+                       bounds.index('inline hkpLinkedCollidable::hkpLinkedCollidable(')]
         impl += sweep[sweep.index('typedef hkp3AxisSweep::Node SweepEdgeNode;'):
                       sweep.index('extern "C" int __cdecl hkStatisticsCollector_getAllocatedSize')]
         impl += next(line for line in read('include/fnv_win32_proxy_position.inl').splitlines()
@@ -49,7 +53,8 @@ def main():
         tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
                   'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
-                  'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults'}
+                  'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults',
+                  'CalcAabbCache'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue
@@ -57,7 +62,7 @@ def main():
             if call.split('(')[0] in tested:
                 continue
             traps.append(f'{result} hkp3AxisSweep::{call} {{ std::abort(); }}')
-        assert len(traps) == 28 - len(tested) - 1  # two addObject overloads
+        assert len(traps) == 28 - len(tested) - 2  # addObject and CalcAabbCache overloads
         (temp / 'collision_traps.inl').write_text('\n'.join(traps), encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
@@ -70,7 +75,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep lifecycle, intervals, mutations, pair/collector queries and ownership passed')
+            print('Win32', mode, 'sweep lifecycle, mutations, pair/collector queries, caches and ownership passed')
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@ SWEEP = 'src/havok/physics/collide/broadphase/3axissweep/hkp3axissweep.cpp'
 SCALE = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
 INTERVAL = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant.cpp'
 RAY = SWEEP[:-4] + '_gs_nogs_variant.cpp'
+RTM = SWEEP[:-4] + '_rtm_variant.cpp'
 PHANTOM = 'src/havok/physics/dynamics/phantom/hkpphantom.cpp'
 
 
@@ -32,11 +33,15 @@ def _searches(source, path):
     remove('__declspec(noinline) void* SortArr15::LowerBoundEntry(', 'union PackedBatchBounds')
     source = source.replace('    __declspec(noinline) void* LowerBoundEntry(void* begin, void* end, int thresh);\n', '')
     source = source.replace('sa->LowerBoundEntry(', 'sweepLowerBoundRaw(')
-    if path == INTERVAL:
-        source = source.replace('    Endpoint* LowerBoundEntry(Endpoint* first, Endpoint* last, unsigned int value);\n', '')
-        source = source.replace('ax.LowerBoundEntry(', 'sweepLowerBound(')
+    remove('struct EndpointOrder { };', 'void __cdecl hkRadixSort_sort16(', '''struct EndpointOrder { };
+__forceinline void sortSweepEndpoints(void* p, int count, EndpointOrder) {
+    if (count > 1)
+        hkAlgorithm_quickSortRecursive_class_hkp3AxisSweep_hkpBpEndPoint_class_hkAlgorithm_less_class_hkp3AxisSweep_hkpBpEndPoint(
+            static_cast<unsigned*>(p), 0, count - 1, 0);
+}
+''')
     if (source.count('LowerBoundEntry(') != 1 or source.count('sweepLowerBoundRaw(') != 4 or
-            source.count('sweepLowerBound(') != (4 if path == INTERVAL else 0)):
+            source.count('sweepLowerBound(') != 0):
         raise ValueError(f'{path}: sweep search callers changed')
     source = source.replace('struct S_00d19d90_Class {', '''static_assert(sizeof(Entry) == 4 && offsetof(Entry, key) == 0);
 static_assert(sizeof(Endpoint) == 4 && offsetof(Endpoint, value) == 0);
@@ -46,6 +51,12 @@ struct S_00d19d90_Class {''')
 
 
 def port_sweep(source, path):
+    if path == RTM:
+        a = source.index('struct CacheOwner {')
+        b = source.index('#include <xmmintrin.h>', a)
+        if '@fnv' in source[a:b] or source[a:b].count('CacheOwner::calcAabbCacheInternal') != 1:
+            raise ValueError(path)
+        return source[:a] + source[b:]
     if path == RAY:
         return _quantization(source)
     if path == SCALE:
@@ -79,7 +90,8 @@ def port_sweep(source, path):
         source = source[:start] + '''    void setBitsBasedOnXInterval(int count, int x, const Node* query,
                                  unsigned short index, unsigned* bits) const;
 ''' + source[end:]
-        retired = ('reQuerySingleObject(', 'hkp3AxisSweep_updateNodesAfterDelete(',
+        retired = ('calcAabbCache(ItemList*', 'calcAabbCacheInternal(Blk*',
+                   'reQuerySingleObject(', 'hkp3AxisSweep_updateNodesAfterDelete(',
                    'Hkp3axissweepGsEhscNogsNoehsc_ProcessEntries_00d10b30(',
                    'addObject_00d142b0(', 'removeObject(unsigned int* object,')
         return ''.join(line for line in source.splitlines(keepends=True)
@@ -104,6 +116,8 @@ def port_sweep(source, path):
         replace_range('struct S4ef0Allocator {', 'inline void* __cdecl operator new(size_t, void* storage)',
                       '0x00d14ef0')
         replace_range('namespace fnv_00d154a0 {', '// @fnv 0x00d11000', '0x00d154a0')
+        replace_range('namespace fnv_00d159a0 {', '}  // namespace fnv_00d159a0', '0x00d159a0')
+        source = source.replace('}  // namespace fnv_00d159a0\n', '')
         return _quantization(_searches(source, path))
     replace_range('struct SpawnedObject {', '// Writes the smallest of v[0]', '0x00d182a0',
                   '#include "fnv_win32_hk_sweep.inl"\n\n')
@@ -129,6 +143,8 @@ def port_sweep(source, path):
                   '0x00d10ea0', '#include "fnv_win32_hk_search.inl"\n\n')
     replace_range('struct FUN_00d11da0_cls;', 'struct S_00d138a0_Pair {', '0x00d11da0')
     replace_range('struct SweepNodeX {', 'struct CacheNode {', '0x00d14600')
+    replace_range('struct SweepEndpoint {', 'BSAudio* __cdecl hkMemoryRouter_getInstance() throw();', '0x00d13950')
+    replace_range('struct CacheNode {', '#include <xmmintrin.h>', '0x00d15f10')
     replace_range('struct Entry4 { unsigned short value;', '// Retained: using the shared ShiftAllObjects',
                   '0x00d142b0')
     # The shared constructor uses the standard placement operator from <new>.

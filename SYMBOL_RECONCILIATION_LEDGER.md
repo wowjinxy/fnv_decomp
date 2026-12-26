@@ -3152,3 +3152,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   append/growth, axis separation, callback order and nonpositive
   callback results. No game simulation. Next: D159A0 AABB cache layout.
   Link log SHA256: 5d31ac7adf1c9624b1a65691f26c061fd9dc95bf22333338fb56eaae9aebb4f2.
+
+### 2026-12-26: Win32 Havok box and collidable cache builders
+
+* Verified emitted slots 25 (D15F10, collidable list) and 26 (D159A0,
+  box). The list reads IDs at +14h and restores the 128-byte rounded
+  stack allocation; the box stores matching node pointers in temp memory.
+  D13950 writes three borrowed arrays with a 0xfffc high sentinel.
+  Cache and batch insertion now call the existing D19FA0 sorter using
+  coordinate first and ID second. Removed unused RTM cache copy.
+* hkquery26b -> hkcache26a: 2091-2095, 2130 and 2323 rebuilt of 3020
+  strict inputs. 120506 -> 120500 (-6 names, -7 mentions), none added.
+  Unchanged 567 duplicates and 1431 startup stops (7180 visited).
+  Fresh and staged test_hk_sweep.py /Od and /O2 passed empty and
+  populated cache comparisons with and without markers, out-of-order
+  inputs, tied keys, sentinels, stack restoration and output guards.
+  Lock and ragdoll regressions passed. No game EXE or simulation yet.
+  Next: verify D1A040/D1A0E0/D1A180 remaps and 011B37A4 word offsets.
+  Link log SHA256: 1a97bdf2e7688dc8783dd7a792abdbbc85151e33de34f69d84ee31d9762f71a1.

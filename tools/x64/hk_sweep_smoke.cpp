@@ -366,6 +366,51 @@ struct QueryCollector final : hkpBroadPhaseCastCollector {
     }
 };
 
+__declspec(noinline) static void cacheQueries(hkpBroadPhase& phase, const hkpBroadPhaseHandle* objects) {
+    const void* empty = nullptr;
+    hkpCollidable a(empty, empty, 0), b(empty, empty, 0), c(empty, empty, 0);
+    hkpCollidable* collidables[] = {&c, &a, &b};
+    const int order[] = {2, 0, 1};
+    for (int i = 0; i < 3; ++i)
+        std::memcpy(collidables[i]->m_broadPhaseHandle.pad0, &objects[order[i]].m_id, 4);
+    auto& stack = hkMemoryRouter::getInstance().stack();
+    alignas(128) unsigned char scratch[256];
+    std::memset(scratch, 0x65, sizeof scratch);
+    stack.m_next = scratch;
+    assert(phase.GetAabbCacheSize() == 36 + 24 * 131);
+    for (int n : {0, 3}) {
+        alignas(16) unsigned char left[160], right[160];
+        std::memset(left, 0x57, sizeof left);
+        std::memset(right, 0x57, sizeof right);
+        hkArrayBase<hkpCollidable*> list(collidables, n, 3);
+        phase.CalcAabbCache(list, reinterpret_cast<hkpBroadPhaseAabbCache*>(left));
+        assert(stack.m_next.val() == scratch);
+        for (unsigned i = n * 4; i < sizeof scratch; ++i) assert(scratch[i] == 0x65);
+        hkAabb box;
+        box.m_kMinimumCorner.m_vComponents = _mm_setr_ps(30000, 50, 50, 0);
+        box.m_kMaximumCorner.m_vComponents = _mm_setr_ps(n ? 32784.f : 31000.f, 50, 50, 0);
+        phase.CalcAabbCache(box, reinterpret_cast<hkpBroadPhaseAabbCache*>(right));
+        int size = 2 * n + 2;
+        for (auto* raw : {left, right}) {
+            auto* axes = reinterpret_cast<hkArrayBase<unsigned>*>(raw);
+            for (int i = 0; i < 3; ++i) {
+                auto& axis = axes[i];
+                assert(axis.m_iElementCount == size && unsigned(axis.m_iCapacityState) == (0x80000000u | size));
+                auto* data = reinterpret_cast<unsigned*>(raw + 36) + i * size;
+                assert(data == axis.m_data && !data[0] && data[size - 1] == 0xfffc);
+                for (int j = 0; j < n; ++j) {
+                    const unsigned id = objects[j].m_id << 16;
+                    assert(data[1 + (i ? j : j*2)] == (id | (i ? 10 : 32768 + j*8)));
+                    assert(data[2 + (i ? n+j-1 : j*2)] == (id | (i ? 101 : 32773 + j*8)));
+                }
+            }
+            for (unsigned i = 36 + 12 * size; i < sizeof left; ++i) assert(raw[i] == 0x57);
+        }
+        assert(!std::memcmp(left + 36, right + 36, 12 * size));
+    }
+    stack.m_next = nullptr;
+}
+
 __declspec(noinline) static void query(hkpBroadPhase& phase) {
     auto& sweep = static_cast<hkp3AxisSweep&>(phase);
     hkVector4 zero, scale;
@@ -405,6 +450,7 @@ __declspec(noinline) static void query(hkpBroadPhase& phase) {
     check(32776, 20, 20, 32800, 1, 4);
     check(32776, 102, 20, 32800, 0, 0);
     check(32776, 20, 6, 32800, 0, 0);
+    cacheQueries(phase, objects);
     for (int i = 129; i >= 0; --i) phase.RemoveBroadPhaseObject(objects + i, pairs);
     check(0, 50, 50, 65532, 0, 0);
 }
