@@ -50,6 +50,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', required=True, type=Path)
     parser.add_argument('--check-dispatch', action='store_true', help='also inspect the four Win32 state objects')
+    parser.add_argument('--controller-build', type=Path, help='exercise the generated 005C0880 controller getter')
     args = parser.parse_args()
     if args.check_dispatch:
         check_dispatch(args.build)
@@ -68,13 +69,21 @@ def main():
         out = Path(scratch)
         (out / 'state_ref.inl').write_text(unit[start:end], encoding='latin1')
         (out / 'state_update.inl').write_text(pending + climb, encoding='latin1')
+        additional = ()
+        if args.controller_build:
+            script = args.controller_build / 'sources/src/fallout_shared/tesscriptfunctions.cpp'
+            text = script.read_text(encoding='latin1')
+            first = text.index('int __fastcall FnvCharacter::controllerStateId(void* controller)')
+            last = text.index('\n}', first) + 2
+            (out / 'state_id.inl').write_text(text[first:last], encoding='latin1')
+            additional = ('/DFNV_TEST_CONTROLLER_ID',)
         objects = [compile_allocator(cl, env, out, sources), compile_global_new(cl, env, out, sources),
                    compile_support(cl, env, out, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-')),
                    *compile_havok_memory(cl, env, out, sources, smoke=True)]
         for opt in ('/Od', '/O2'):
             test = compile_support(cl, env, out, 'havok_state_ref_smoke', (out, sources / 'include', manager.parent),
-                                   cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/wd4201', opt))
+                                   cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/wd4201', opt, *additional))
             image = out / ('refs-' + opt[1:] + '.exe')
             subprocess.run([str(Path(cl).with_name('link.exe')), '/NOLOGO', '/MACHINE:X86',
                             '/SUBSYSTEM:CONSOLE', '/INCREMENTAL:NO', '/OPT:REF', '/OUT:' + image.name,

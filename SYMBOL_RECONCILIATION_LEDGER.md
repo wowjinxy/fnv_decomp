@@ -1192,3 +1192,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven units rebuilt; strict 122702 -> 122691 (-11), no new names,
   unchanged 584 duplicates and 1431 depth-six blockers. Still LNK1120.
   Next: the full-controller state ID getter at 005C0880.
+
+### Win32: character controller state ID
+
+* All 23 calls to 005C0880 pass the full controller. The getter calls
+  00CA9600 on its +3E0 context and reads the current ID at +3F0. Nine
+  Win32 objects preserve all 23 call offsets and the getter body.
+  No changes to movement conditions, previous state or reference counts.
+* Strict link 122691 -> 122680 (-11), no additions, same 584 duplicate
+  names and 1431 depth-six blockers. Still LNK1120. Rebuilt BSSystem
+  (23 members), checked all 128 combinations containing it and the
+  combined Gamebryo probe. Only the external getter spelling changes
+  there: 5630 / 5523 unresolved, no duplicates. The 14-provider
+  Gamebryo base still links independently.
+* tools/test_havok_state_refs.py --build out/states8/x86 --check-dispatch
+  --controller-build out/controllerid1/x86 passed /Od and /O2 on IDs
+  0 through 11, including zero and the pending sentinel. Not gameplay.
+  Next: distinguish elapsed fall time from fall distance and start height.

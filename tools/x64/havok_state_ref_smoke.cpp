@@ -19,6 +19,26 @@
 #include "fnv_win32_character_states.inl"
 using LocalM128 = __m128;
 #include "state_update.inl"
+#ifdef FNV_TEST_CONTROLLER_ID
+#include "fnv_win32_controller_id.h"
+#include "state_id.inl"
+
+static void checkControllerId()
+{
+    auto* manager = new hkpCharacterStateManager;
+    {
+        FnvCharacter::ControllerView controller{{}, {manager, 0}};
+        controller.context.unk14 = 77;
+        for (int id = 0; id <= 11; ++id) {
+            controller.context.unk10 = id;
+            assert(FnvCharacter::controllerStateId(&controller) == id);
+            assert(controller.context.unk14 == 77 && manager->getReferenceCount() == 2);
+        }
+    }
+    assert(manager->getReferenceCount() == 1);
+    manager->removeReference();
+}
+#endif
 
 static int released;
 struct TestState final : hkReferencedObject {
@@ -187,5 +207,8 @@ int main()
     const int before = heap.stateFrees;
     checkControllerStates();
     assert(heap.stateFrees == before + 2);
+#ifdef FNV_TEST_CONTROLLER_ID
+    checkControllerId();
+#endif
     hkMemoryRouter::replaceInstance(nullptr);
 }
