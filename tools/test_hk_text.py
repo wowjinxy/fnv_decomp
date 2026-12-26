@@ -12,6 +12,7 @@ from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
+from x64_hk_classes import INIT, STATS, ADDRESS
 
 
 def main():
@@ -21,7 +22,9 @@ def main():
     cl, env = find_msvc('x86')
     methods = {
         STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140'),
-        REFLECTION: ('cb0fa0', 'd46d40', 'd46d50'),
+        REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0'),
+        STATS: ('cf6170',),
+        ADDRESS: ('cf6990',),
         OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660',),
@@ -32,7 +35,13 @@ def main():
         HULL: ('cc02d0',),
         SCALARS: ('cc0170', 'cc01e0', 'cc0230', 'cc0320', 'cc0370', 'cc03c0'),
     }
-    code = ''
+    init = (sources / INIT).read_text(encoding='latin1')
+    assert '#include "fnv_win32_hk_classes.inl"' in init
+    code = '#include <fnv_win32_hk_classes.inl>\n'
+    records = [line for line in init.splitlines() if line.startswith('hkClass g_0126')
+               and ('g_01268748' in line or 'g_012691c8' in line)]
+    assert len(records) == 2 and 'g_01268748' in records[0]
+    code += '\n'.join(records) + '\n'
     for unit, addresses in methods.items():
         text = (sources / unit).read_text(encoding='latin1')
         if unit == SCALARS:
@@ -84,7 +93,8 @@ def main():
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]
         for part in ('memory', 'monitor', 'ref', 'services', 'compat'):
             support.append(compile_support(cl, env, work, 'fnv_native_havok_' + part,
-                                           (sources / 'include',), cxx=True, defines=('FNV_HAVOK_SMOKE',),
+                                            (sources / 'include',), cxx=True,
+                                            defines=() if part == 'ref' else ('FNV_HAVOK_SMOKE',),
                                            options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/O2', '/Gy')))
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')

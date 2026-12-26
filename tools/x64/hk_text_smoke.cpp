@@ -197,7 +197,50 @@ void Registry::unk3() { std::abort(); }
 const hkClass* Registry::GetClassByName(const char*) { std::abort(); }
 }
 
+// Record CF6920's arguments without pulling in the downstream collector.
+static int reports;
+static const hkClass* reported;
+static void* reportedObject;
+void hkStatisticsCollectorUtil_addClassContentsAll(void* object, const hkClass* type, void*) {
+    ++reports;
+    reported = type;
+    reportedObject = object;
+}
+
+static void checkRootTypes() {
+    const auto& ref = g_01268748;
+    const auto& base = g_012691c8;
+    assert(Runtime_GetDAT01268748Address() == &ref);
+    assert(!std::strcmp(ref.getName(), "hkReferencedObject") && GetObjectSize(&ref) == 8);
+    assert(!std::strcmp(base.getName(), "hkBaseObject") && GetObjectSize(&base) == 4);
+    assert(!GetParent(&base) && GetParent(&ref) == &base);
+    assert(base.m_numImplementedInterfaces == 1 && !ref.m_numImplementedInterfaces);
+    assert(ref.GetLastNodeFlag() && base.GetLastNodeFlag());
+    assert(ref.GetNumDeclaredMembers() == 2 && !base.GetNumDeclaredMembers());
+    const auto* fields = ref.m_declaredMembers.m_data;
+    assert(!std::strcmp(fields[0].m_name, "memSizeAndFlags"));
+    assert(!std::strcmp(fields[1].m_name, "referenceCount"));
+    assert(fields[0].m_type == 6 && fields[0].m_offset == 4);
+    assert(fields[1].m_type == 5 && fields[1].m_offset == 6);
+    assert(fields[0].m_flags == 1024 && fields[1].m_flags == 1024);
+
+    hkClass empty{}, child{};
+    empty.m_parent = &g_01268748;
+    child.m_parent = &empty;
+    child.m_declaredMembers = ref.m_declaredMembers;
+    hkReferencedObject sample;
+    for (auto* type : {static_cast<const hkClass*>(nullptr), &ref, &base, static_cast<const hkClass*>(&empty)})
+        sample.calcContentStatistics(nullptr, type);
+    assert(reports == 0);
+    sample.calcContentStatistics(nullptr, &child);
+    assert(reports == 1 && reported == &child && reportedObject == &sample);
+    empty.m_parent = nullptr;
+    child.m_numImplementedInterfaces = 1;
+    assert(!child.GetLastNodeFlag());
+}
+
 static void checkClassLookup() {
+    checkRootTypes();
     using namespace fnv_00e05030;
     struct Lookup : Registry {
         const hkClass* actual;

@@ -2163,3 +2163,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   stops (7180 visited). LNK1120 remains. Next: the resource destructor
   at E04F80 also calls D46D80, but uses a global class at 01268748;
   investigate that object's type and initialization independently.
+
+### Win32: hkReferencedObject and hkBaseObject reflection
+
+* FBE770/FBF6D0 call D472A0 for 01268748/012691C8. These are 48-byte
+  hkClass records, not the four-byte generated placeholder. The first
+  stores the address of the second. Verified both CRT entries in 1681
+  (offset 1616 then 1792 of 857 entries), typed InitializeClass ret 34h,
+  and the D470F0 root interface test (hkBool, ret 4).
+* 010CC488 has two 24-byte members: unsigned memSizeAndFlags at +4,
+  signed referenceCount at +6; both SERIALIZE_IGNORED. Reconciled
+  statistics, copier, resource cleanup, version comparisons and the
+  address getter. C90360 now uses CF6170 from the real native method.
+  The class record selects the reference-release vs sized-free path
+  in E04F80; that routine still needs its two original vtables.
+* Win32 test_hk_text.py --build out/hkerr1/x86 passed Od/O2 with
+  native reference support and a recording CF6920 sink. Tested parent
+  identity, member names/flags/offsets, root-only interface count,
+  skipped reference fields, empty descendants and nonempty selection.
+  Pack and ragdoll regressions passed both modes. No full loader run.
+* Strict hktype1 -> hkroot1 -> hkroot2 -> hkroot3 (1681, 1682, 1754,
+  1803, 1946, 1951, 1971, 2781, 2800 and native ref): 121998 -> 121978
+  (-20 names, -24 mentions), no additions, same 575 duplicates and
+  1431 startup stops (7180 visited, 3020 inputs). LNK1120 remains.
+  Next: verify the other D472A0 argument records before sharing storage.

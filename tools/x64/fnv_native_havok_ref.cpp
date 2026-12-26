@@ -7,6 +7,11 @@
 #include "hkClass.h"
 #include "hkMemoryRouter.h"
 #include "hkReferencedObjectLock.h"
+#if defined(_M_IX86) && !defined(FNV_HAVOK_SMOKE)
+#include "fnv_win32_hk_classes.h"
+unsigned char* hkStatisticsCollectorUtil_hasContents(unsigned char*, const hkClass*);
+void hkStatisticsCollectorUtil_addClassContentsAll(void*, const hkClass*, void*);
+#endif
 
 #include <atomic>
 #include <algorithm>
@@ -73,6 +78,13 @@ UserShapePhantomTypeIdentifier* phantomTypeRegistry = nullptr;
 const hkClass* hkReferencedObject::getClassType() const { return nullptr; }
 void hkReferencedObject::calcContentStatistics(hkStatisticsCollector* out, const hkClass* cls) const
 {
+#if defined(_M_IX86) && !defined(FNV_HAVOK_SMOKE)
+    // C90360 and CF6170 stop before the reference-tracking members,
+    // even when they are inherited by an otherwise empty class.
+    unsigned char hasMembers;
+    if (cls && cls != &g_01268748 && *hkStatisticsCollectorUtil_hasContents(&hasMembers, cls))
+        hkStatisticsCollectorUtil_addClassContentsAll(const_cast<hkReferencedObject*>(this), cls, out);
+#else
     if (!out)
         return;
     for (auto* current = cls; current; current = current->m_parent) {
@@ -86,6 +98,7 @@ void hkReferencedObject::calcContentStatistics(hkStatisticsCollector* out, const
             return;
         }
     }
+#endif
 }
 
 void* FnvHavok::CreateWorldLock(unsigned spinCount)
