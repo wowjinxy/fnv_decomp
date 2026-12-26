@@ -77,7 +77,32 @@ static_assert(offsetof(SmallType, m_ppData) == 0x44);
         span('extern int DAT_010cf9a4;', 'struct S_00d483a0_Result')
         s = s.replace('extern int DAT_01268b9c;', 'class hkClass;\nextern hkClass hkpPhysicsDataClass;')
         s = s.replace('return &DAT_01268b9c;', 'return &hkpPhysicsDataClass;')
+    elif path == 'src/gamebryo2.2/corelibs/nimain/nistream.cpp':
+        part = s[s.index('extern int FNV_vtbl_010c3c44;'):]
+        part = part[:part.index('struct Thing\n')]
+        if part.count('// @fnv ') != 1 or '// @fnv 0x00c681c0' not in part:
+            raise ValueError('Review world config constructor in ' + path)
+        span('extern int FNV_vtbl_010c3c44;', 'struct Thing\n',
+             '#include "fnv_win32_hk_game_config.inl"\n\n')
     elif path == 'src/staging/blk_00c60000_o2.cpp':
+        s = '#include "fnv_setting_globals.h"\n#include "fnv_win32_hk_config_copy.h"\n' + s
+        span('extern float DAT_01267b38;', 'float __cdecl BSMIN(float, float);',
+             'extern float DAT_011ac3a0;\n')
+        s = s.replace('DAT_012677ac, DAT_01267b38, DAT_011afe60', 'DAT_012677ac, DAT_011afe60')
+        if s.count('DAT_01267b38') != 3 or s.count('DAT_01267b34.Float()') != 1:
+            raise ValueError('Review C66760 and C66A00 maximum timing reads')
+        s = s.replace('DAT_01267b38', 'g_01267b34.uValue.f').replace('DAT_01267b34.Float()', 'g_01267b34.Float()')
+        span('extern __declspec(thread) int g_C687B0AllocTag;', 'class C687B0Owner\n',
+             'class C687B0Listener;\n')
+        s = s.replace('virtual C687B0World* GetWorld();', 'virtual hkpWorld* GetWorld();')
+        s = s.replace('C687B0AllocTagScope kScope(0x10);', 'AutoMemContext kScope(0x10);')
+        span('        m_pkListener = new C687B0Object();', '    return m_pkListener;', '''        auto* info = FnvWorld::createGameConfig();
+        m_pkListener = reinterpret_cast<C687B0Listener*>(reinterpret_cast<char*>(info) + 0xf0);
+        if (m_pkActive)
+            if (auto* world = GetWorld())
+                FnvWorld::copyConfiguration(world, info);
+    }
+''')
         s = header + '#include "hkOstream.h"\n' + s
         span('// pdb: class Key, size 0x8 (here 0xc)', '// @fnv 0x00c67430')
         span('bool Owner67430::bhkWorld_SaveSnapshot(', 'namespace sc68e90 {', '''bool bhkWorld::bhkWorld_SaveSnapshot(const char* filename)

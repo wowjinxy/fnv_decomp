@@ -7,6 +7,9 @@ WORLD = 'src/havok/physics/dynamics/world/hkpworld.cpp'
 
 
 def world_listeners(source):
+    source = '#include "fnv_setting_globals.h"\n' + source
+    source = source.replace('extern float DAT_01267b38;\n', '')
+    source = source.replace('DAT_011ac3a0 * DAT_01267b38;', 'DAT_011ac3a0 * g_01267b34.uValue.f;')
     # All ten local stand-ins have no compiled consumers. C93A60 already
     # has a typed provider in fnv_native_world_border.inl.
     for first, last, count in (

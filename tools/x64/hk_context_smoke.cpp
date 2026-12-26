@@ -26,6 +26,11 @@ class hkVisualDebugger;
 using LocalM128 = __m128;
 #include "world_copy.inl"
 #include <fnv_win32_hk_snapshot_config.h>
+#include <AutoMemContext.h>
+#include <fnv_native_allocator.h>
+int DAT_011afe5c = 3;
+#include <fnv_win32_hk_game_config.inl>
+#include "game_owner.inl"
 
 using namespace FnvWorld;
 using Operation = void(*)(hkpWorld*, void*);
@@ -212,6 +217,63 @@ static void configCopy()
     token->removeReference();
 }
 
+static int queries;
+static hkpWorld* testWorld;
+hkpWorld* C687B0Owner::GetWorld()
+{
+    assert(FnvMemory::Context() == 0x10 && m_pkListener);
+    ++queries;
+    return testWorld;
+}
+
+static void gameConfig()
+{
+    static_assert(offsetof(C687B0Owner, m_pkListener) == 12);
+    // Exercise the inactive path, which must never dispatch through the vtable.
+    C687B0Owner instance{};
+    auto* owner = &instance;
+    bool created = false;
+    int before = FnvMemory::Context();
+    g_01267b34.uValue.f = .0125f;
+    DAT_011afe5c = 2;
+    auto* handle = owner->GetOrCreateListener(&created);
+    assert(created && handle && FnvMemory::Context() == before && queries == 0);
+    auto* info = reinterpret_cast<GameWorldConfig*>(reinterpret_cast<char*>(handle) - 0xf0);
+    assert(info->m_memSizeAndFlags == 0xf0 && info->getReferenceCount() == 1);
+    assert(info->m_gravity.y == 0 && info->m_gravity.z == -98.10000610351562f);
+    assert(info->m_expectedMinPsiDeltaTime == .0125f && info->m_simulationType == 2);
+    assert(info->m_collisionTolerance == .1f && info->m_broadPhaseBorderBehaviour == 3);
+    g_01267b34.uValue.f = .05f;
+    assert(owner->GetOrCreateListener(&created) == handle && !created);
+    assert(info->m_expectedMinPsiDeltaTime == .0125f && FnvMemory::Context() == before);
+    info->removeReference();
+    owner->m_pkActive = owner;
+    owner->m_pkListener = nullptr;
+    handle = owner->GetOrCreateListener(&created);
+    assert(created && queries == 1 && FnvMemory::Context() == before);
+    info = reinterpret_cast<GameWorldConfig*>(reinterpret_cast<char*>(handle) - 0xf0);
+    assert(info->m_expectedMinPsiDeltaTime == .05f);
+    info->removeReference();
+    owner->m_pkListener = nullptr;
+    Src_00c91c50 src{};
+    Sub_08 step{};
+    Sub_78 collision{};
+    Sub_78_70 properties{};
+    Sub_80 dispatcher{};
+    src.p08 = &step;
+    src.p78 = &collision;
+    collision.p70 = &properties;
+    src.p80 = &dispatcher;
+    dispatcher.f1e44 = .075f;
+    testWorld = reinterpret_cast<hkpWorld*>(&src);
+    handle = owner->GetOrCreateListener(&created);
+    info = reinterpret_cast<GameWorldConfig*>(reinterpret_cast<char*>(handle) - 0xf0);
+    assert(created && queries == 2 && info->m_expectedMinPsiDeltaTime == .075f);
+    assert(owner->GetOrCreateListener(&created) == handle && !created && queries == 2);
+    info->removeReference();
+    testWorld = nullptr;
+}
+
 int main()
 {
     hkMemoryRouter router;
@@ -221,6 +283,7 @@ int main()
     transitions();
     inspection();
     configCopy();
+    gameConfig();
     {
         hkpWorld world;
         world.lock();

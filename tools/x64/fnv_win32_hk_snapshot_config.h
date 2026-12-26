@@ -14,7 +14,7 @@ void freeSnapshotBlock(void* storage)
 
 // Heap snapshots and in-place debugger copies own the same three references.
 // Stack defaults used while loading a world remain plain hkpWorldCinfo.
-class alignas(16) SnapshotConfig final : public hkpWorldCinfo {
+class alignas(16) SnapshotConfig : public hkpWorldCinfo {
     template<class T> static void drop(T*& slot)
     {
         if (slot)

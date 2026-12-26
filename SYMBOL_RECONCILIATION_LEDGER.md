@@ -3636,3 +3636,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   size, defaults and reference counts. Next: C687B0's +F0 view and
   C681C0 game-specific defaults, separate from C90B80.
   Link log SHA256: 03a7c7e27862d94683f874882dd19f5c66097776eff65bb7f8e65643dc5012da.
+
+### 2026-12-26: Win32 game configuration, cache and max time
+
+* C681C0 starts with C90B80 then applies game gravity, timing, simulation
+  mode and border settings (not CELL bounds). C687B0 tags context 10h,
+  stores the +F0 handle in +0C and copies to the base via C91C50 only
+  for a newly created active owner with a non-null +94 world lookup.
+  C66760, C66A00 and C6AE70 use the same +4 value of fMaxTime:HAVOK.
+* hksc26a -> hkgc26a: rebuilt 1524/2333/2463/2464/2774. Strict 3020
+  inputs: 120298 -> 120288 (-10, none added); 567 duplicates and 1431
+  startup stops unchanged (7180 visited). No EXE. Fresh generated inputs
+  matched the compile. test_hk_context and test_hk_physics_data passed
+  /Od and /O2 with native settings, allocation context restoration,
+  inactive, null and populated world fixtures, repeated lookup and release.
+* Re-linked the 14 manifest Gamebryo providers: valid x86 DLL, zero
+  missing and duplicate names. An extra probe with NiRangeLODData also
+  needs FnvNif::RemainingBlockBytes (native stream loader, not base).
+  Next: C929E0 physics system construction. No game startup claimed.
+  Link log SHA256: 265104bb29ebd81b8954beda2fbb046291f650ce4f4802b11e974e846d571d3a.

@@ -1,5 +1,6 @@
 """Check Win32 world listener lifecycle using the production allocator."""
 import argparse
+import re
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -23,7 +24,10 @@ def main():
             src = args.build.resolve() / 'sources'
         else:
             src = temp / 'sources'
-            prepare_selected_tree(ROOT, src, [WORLD, CONTEXT], 'x86')
+            prepare_selected_tree(ROOT, src, [WORLD, CONTEXT, 'src/staging/blk_00c60000_o2.cpp',
+                                              'src/gamebryo2.2/corelibs/nimain/nistream.cpp'], 'x86')
+        stream = (src / 'src/gamebryo2.2/corelibs/nimain/nistream.cpp').read_text(encoding='latin1')
+        assert 'fnv_win32_hk_game_config.inl' in stream
         world = (src / WORLD).read_text(encoding='latin1')
         assert 'fnv_win32_hk_world_listeners.inl' in world
         inc = src / 'include'
@@ -41,13 +45,22 @@ def main():
         config = world[world.index('struct HkRefPtr {'):world.index('struct MatchAllocator {')]
         config += world[world.index('#include "fnv_win32_hk_config_copy.h"'):]
         (temp / 'world_copy.inl').write_text(config, encoding='latin1')
+        stage = (src / 'src/staging/blk_00c60000_o2.cpp').read_text(encoding='latin1')
+        owner = stage[stage.index('class C687B0Listener;'):stage.index('// @fnv 0x00c687b0')]
+        # Only the isolated receiver needs a vtable. Trap any calls outside
+        # the verified +94 getter; keep the production function body intact.
+        owner, slots = re.subn(r'(virtual void VFunc\w+\(\));', r'\1 { assert(false); }', owner)
+        assert slots == 0x94 // 4
+        owner += function(stage, 'C687B0Listener* C687B0Owner::GetOrCreateListener(')
+        (temp / 'game_owner.inl').write_text(owner, encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
                             str(ROOT / 'tools/x64/hk_context_smoke.cpp'),
-                            '/Fe:' + str(exe), *support, '/link', '/OPT:REF'],
+                            str(ROOT / 'tools/x64/fnv_settings.cpp'),
+                            '/Fe:' + str(exe), *support, '/link', '/OPT:REF', 'advapi32.lib'],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
