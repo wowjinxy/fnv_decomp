@@ -1,0 +1,44 @@
+"""Win32: check actual island callback bits and both notification walks."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from test_aabb_index import function
+from test_hk_relocation_support import native_support
+from test_vector_checks import release_image
+from x64_hk_union_find import SPLIT, WORLD
+from x64_sources import prepare_selected_tree
+
+
+def main():
+    cl, env = find_msvc('x86')
+    callbacks = WORLD + 'util/hkpworldcallbackutil.cpp'
+    with TemporaryDirectory(prefix='hk-constraint-') as folder:
+        temp = Path(folder)
+        src = temp / 'sources'
+        prepare_selected_tree(ROOT, src, [callbacks, SPLIT], 'x86')
+        assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
+        owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
+        s = (src / callbacks).read_text(encoding='latin1')
+        code = function(owner, '// @fnv 0x00d07100')
+        code += s[s.index('static __forceinline void D00370Array_removeAtAndCopy'):s.index('// Callers so the file-static')]
+        code += s[s.index('class ProfTarget'):s.index('// Iterates m_kTargets in reverse, calling v2')]
+        code += function(s, '// @fnv 0x00d00a00')
+        code += function(s, 'struct D00960Listener') + ';\n'
+        code += function(s, '// @fnv 0x00d00960')
+        (temp / 'callbacks.inl').write_text(code, encoding='latin1')
+        support = native_support(cl, env, temp, src, reflection=False)
+        for mode in ('Od', 'O2'):
+            exe = temp / (mode + '.exe')
+            subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
+                            '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
+                            str(ROOT / 'tools/x64/hk_constraint_owner_smoke.cpp'), '/Fe:' + str(exe),
+                            *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
+            subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
+            release_image(exe)
+            print('Win32', mode, 'constraint callback bits, listener order and null removal passed')
+
+
+if __name__ == '__main__':
+    main()

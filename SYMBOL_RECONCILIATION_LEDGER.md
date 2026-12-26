@@ -4001,3 +4001,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   split, not the entire job. Next: island constraint-owner virtuals,
   currently preventing an isolated test with real child construction.
   Link log SHA256: 9bf04b0111a63ace6a471c3bca989b16f1db6029c4dd3960d74c50d7358bf14d.
+
+### 2026-12-26: Win32 Havok constraint owners and world notifications
+
+* PC RTTI tables 010CCEBC, 010CCF28 and 010D3DF8 distinguish concrete
+  owner, simulation island and deferred owner. The base's last four
+  slots return immediately (A89AF0 twice, D070A0, A29680). The island
+  overrides +0C/+10/+14 with D070C0/D070E0/D07100; the object files
+  confirm those slots and inherited +18. Deferred handling is separate.
+* CB3C80/CB3CA0 insert before notifying; CB3DA0/CB3DD0 notify before
+  removal. Verified C97DCB, CB71AE, DD047E, DF2619, DF262C/DF25D2.
+  Listeners use slots +4/+8. Both immediate and locked paths now use
+  the typed callbacks and existing D27AC0 and D27820 operations.
+* hkjs26a -> hkco26a rebuilt 19 units. Strict 3020 inputs:
+  120087 -> 120068 (-19, none added), 567 duplicates, startup set
+  unchanged (1431 stops, 7180 visited); standalone Gamebryo 14/14
+  linked with zero unresolved or duplicates. No game executable yet.
+* test_hk_constraint_owner.py checks OR at internal +12, adjacent
+  bytes, reverse notification order and stable null removal using
+  the native monitor. Passed /Od and /O2, as did test_hk_agent_track,
+  test_hk_union_find and test_hk_system. Not a full constraint test:
+  D27AC0/D27820 still need storage and modifier operations. Next:
+  CB1270 overlapping moves and the 010CB7A8 runtime-size table.
+  Link log SHA256: d649c71aa5e996c673ccbd75cc31b62cff25499108ffea8ea516f6fcc5f1e176.
