@@ -1428,3 +1428,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   -9 mentions), no additions, 584 duplicates and 1431 startup stops
   unchanged. Still LNK1120. Next: pointer growth in CB4790/5000/5100,
   CB4640/5310/5DD0; check the exact allocator slot and stride.
+
+### Win32: world pointer lists and regrouping
+
+* Rebuilt non-modular unit 2365. Checked 10 reserve-more sites and five
+  explicit reserves in the PC instructions, including CB4C60 and CB55D0.
+  COFF retained ten growth references and four explicit reserves (shared
+  template bodies); no legacy resize imports remain in this object.
+  CB4640 uses heap blockAlloc, CB5DD0 frees owned scratch via bufFree,
+  and D282C0 keeps temp (+0C) separate from the persistent heap (+10).
+* Strict 122501 -> 122494 (-7 names, -12 mentions), no additions or
+  duplicate changes (584), same 1431 startup stops. Still LNK1120.
+  Win32 allocator suite passed, including growth and deactivation checks.
+  Next: data dictionary vector counts and element widths (unit 1939).
