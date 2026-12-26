@@ -113,7 +113,11 @@ void hkAgent3Bridge_registerAgent3(hkpCollisionDispatcher* dispatcher)
         Child(data)->ProcessContactPoints(a, b, in, owner);
     };
     f.m_pCalcStats = [](FourByteState*, hkpAgentData* data, const CollisionAgentContext&, hkStatisticsCollector* stats) {
+#if defined(_M_IX86)
+        stats->addReferencedObject("ChildAgent2", Child(data), 0);
+#else
         stats->addChildObject("ChildAgent2", Child(data), nullptr);
+#endif
     };
     f.m_pAgentFunction10 = [](FourByteState*, hkpAgentData* data, const CollisionAgentContext& in) {
         Child(data)->RemovePoint(in);

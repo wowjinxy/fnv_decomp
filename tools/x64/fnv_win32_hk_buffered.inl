@@ -56,7 +56,7 @@ const hkClass* hkBufferedStreamWriter::getClassType() const
 void hkBufferedStreamWriter::calcContentStatistics(hkStatisticsCollector* collector, const hkClass*) const
 {
     collector->AddMemoryChunk(1, "Buffer", m_buffer, m_capacity, 0);
-    collector->addChildObject("stream", m_destination, nullptr);
+    collector->addReferencedObject("stream", m_destination, 0);
 }
 
 // @fnv 0x00d27210

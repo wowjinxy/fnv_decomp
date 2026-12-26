@@ -215,6 +215,10 @@ def main():
     code += '#include <fnv_win32_hk_seen.h>\n#include <fnv_win32_hk_stat_size.h>\n'
     for addr in ('d06f80', 'd06e60'):
         code += function(stats_base, '// @fnv 0x00' + addr)
+    assert '#include "fnv_win32_hk_stat_base.inl"' in stats_base
+    assert '#include "fnv_win32_hk_stat_stream.inl"' in stats
+    code += '#include <fnv_win32_hk_stat_base.inl>\nusing hkArrayCharLocalForm = FnvHkStats::Commands;\n'
+    code += function(stats, '// @fnv 0x00ddf370') + '#include <fnv_win32_hk_stat_stream.inl>\n'
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

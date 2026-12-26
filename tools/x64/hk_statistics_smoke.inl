@@ -1,4 +1,103 @@
+static void testCollectorWalk() {
+    using namespace FnvHkStats;
+    struct Heap : bhkMemoryAllocator {
+        void* frees[16]{};
+        int sizes[16]{};
+        int count = 0, queries = 0;
+        void blockFree(void* p, int n) override {
+            if (p) {
+                assert(count < 16);
+                frees[count] = p;
+                sizes[count++] = n;
+                bhkMemoryAllocator::blockFree(p, n);
+            }
+        }
+        void* bufAlloc(int& bytes) override {
+            bytes += 16;
+            return blockAlloc(bytes);
+        }
+        int getAllocatedSize(const void* p, int n) override {
+            assert(p);
+            ++queries;
+            return n + 2;
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    struct Sample : hkReferencedObject {
+        mutable int visits = 0;
+        mutable const hkClass* observed = nullptr;
+        const hkClass* type = nullptr;
+        const hkClass* getClassType() const override { return type; }
+        void calcContentStatistics(hkStatisticsCollector* c, const hkClass* cls) const override {
+            ++visits;
+            observed = cls;
+            c->addReferencedObject("cycle", this, 0);
+        }
+    } first, second;
+    hkVtableClassRegistry registry;
+    const void* table;
+    std::memcpy(&table, &first, sizeof(table));
+    registry.RegisterVtable(table, &g_01268748); // size 8
+    first.type = &g_012691c8; // size 4; direct class wins, size uses registry
+    first.m_memSizeAndFlags = 0x8000;
+    second.m_memSizeAndFlags = 0x801f;
+
+    auto* storage = heap.blockAlloc(sizeof(Collector));
+    std::memset(storage, 0xcd, sizeof(Collector));
+    auto* stream = ::new (storage) Collector(&registry, 240);
+    hkStatisticsCollector* base = stream;
+    assert(base->getReferenceCount() == 1 && !base->m_includeUnmanagedArrayMemory);
+    assert(!stream->m14.m_iElementCount && stream->m14.getCapacity() == 256);
+    assert(!base->findClass(nullptr) && !base->referencedSize(&first));
+    base->m_includeUnmanagedArrayMemory = 1;
+    assert(base->referencedSize(&first) == 8 && base->referencedSize(&second) == 31);
+    base->addReferencedObject("xy", &first, 0);
+    base->addReferencedObject(nullptr, &first, 0);
+    base->addReferencedObject(nullptr, &second, 1);
+    assert(first.observed == first.type && second.observed == &g_01268748);
+    assert(first.visits == 1 && second.visits == 1 && heap.queries == 1);
+    unsigned char expected[] = {'P',4,8,0,10,0,'x','y',0,0, 'p',0,0,0,0,0};
+    assert(stream->m14.m_iElementCount == sizeof(expected));
+    assert(!std::memcmp(stream->m14.m_data, expected, sizeof(expected)));
+    int plain = 0;
+    base->addObject(&g_012691c8, "z", &plain, 0);
+    base->addObject(&g_012691c8, "z", &plain, 0);
+    assert(reports == 1 && reported == &g_012691c8 && reportedObject == &plain);
+    reports = 0;
+    unsigned char plainRecord[] = {'P',2,4,0,6,0,'z',0,'p',0,0,0,0,0};
+    assert(!std::memcmp(stream->m14.m_data + sizeof(expected), plainRecord, sizeof(plainRecord)));
+    stream->m14.m_iElementCount = 0;
+    base->beginObject(nullptr);
+    base->AddMemoryChunk(3, nullptr, nullptr, 0, 0);
+    base->addNormalChunk("n", &plain, 12, 0);
+    base->endObject();
+    unsigned char chunks[] = {'P',0,0,0,0,0,'C',2,12,0,16,0,'n',0,'p',0,0,0,0,0};
+    assert(stream->m14.m_iElementCount == sizeof(chunks));
+    assert(!std::memcmp(stream->m14.m_data, chunks, sizeof(chunks)));
+    stream->m14.m_iElementCount = 256 - 70;
+    base->addObject(&g_01268748, nullptr, stream, 0);
+    base->endObject();
+    assert(!reports && stream->m14.m_iElementCount == 186);
+    --stream->m14.m_iElementCount;
+    base->addObject(&g_01268748, nullptr, stream, 1);
+    assert(reports == 1 && reportedObject == stream && stream->m14.m_iElementCount == 185);
+    reports = 0;
+    auto* map = reinterpret_cast<void*>(stream->seen.m_uiStandInValue);
+    auto* buffer = stream->m14.m_data;
+    base->m_memSizeAndFlags = 0x802c;
+    base->m_clientData = 42;
+    int mark = heap.count;
+    delete base;
+    assert(heap.count == mark + 3 && heap.frees[mark] == map);
+    assert(heap.frees[mark+1] == buffer && heap.sizes[mark+1] == 256);
+    assert(heap.frees[mark+2] == storage && heap.sizes[mark+2] == 0x802c);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void testStatisticsTree() {
+    testCollectorWalk();
     using namespace FnvHkStats;
     struct MonitorHeap : bhkMemoryAllocator {
         int queries = 0;
@@ -52,7 +151,8 @@ static void testStatisticsTree() {
         assert(!seen.remember(i * 128));
     seen.finish();
     assert(!heap.live);
-    Collector c{};
+    {
+    Collector c(nullptr, 0);
     // Parent owns 8/16 bytes. Merge repeated children, use zero-size fallback,
     // keep unnamed records distinct and put the parent's own charge first.
     unsigned char commands[] = {
@@ -91,9 +191,9 @@ static void testStatisticsTree() {
         names.m_data[i].release();
     heap.bufFree(names.m_data, names.getCapacity() * sizeof(Name));
     releaseBuffer(roots);
-    assert(heap.live == 1);
+    assert(heap.live == 2);
     c.writeStatistics(0, 0);
-    assert(heap.live == 1 && heap.nodes == 0);
+    assert(heap.live == 2 && heap.nodes == 0);
     unsigned char swapped[] = {'C', 0, 1, 2, 3, 4};
     c.hkStreamStatisticsCollector_setDataByCopying(swapped, sizeof(swapped), true);
     Node existing(nullptr, "reuse", 1);
@@ -112,14 +212,14 @@ static void testStatisticsTree() {
     assert(!existing.children.m_data && existing.children.m_iCapacityState == int(0x80000000));
     existing.destroy(0);
     releaseBuffer(reused);
-    assert(heap.nodes == 0 && heap.live == 1);
+    assert(heap.nodes == 0 && heap.live == 2);
     unsigned char bad[] = {'P',0,1,0,1,0,'!',0,0,0,0,0};
     c.hkStreamStatisticsCollector_setDataByCopying(bad, sizeof(bad), false);
     c.makeTree(roots, nullptr);
     assert(!roots.m_data[0]->values[0]); // unknown command exits before summation
     roots.m_data[0]->destroy(1);
     releaseBuffer(roots);
-    heap.bufFree(c.m14.m_data, c.m14.getCapacity());
+    }
     assert(!heap.live && !heap.nodes);
     hkMemoryRouter::replaceInstance(nullptr);
 }

@@ -65,5 +65,5 @@ const hkClass* hkOstream::getClassType() const
 // @fnv 0x00cc04a0
 void hkOstream::calcContentStatistics(hkStatisticsCollector* collector, const hkClass*) const
 {
-    collector->addChildObject("writer", m_writer, nullptr);
+    collector->addReferencedObject("writer", m_writer, 0);
 }

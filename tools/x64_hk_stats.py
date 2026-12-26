@@ -47,28 +47,22 @@ def port_hk_stats(source, path):
         return source
     if path != COLLECTOR + '.cpp':
         return source
-    cut('inline void* operator new(size_t, void* p)', 'extern int DAT_010d8040;',
-        '#include "fnv_win32_hk_statistics.inl"\n\n')
-    cut('struct FUN_00ddeff0\n', 'struct FUN_00ddf640_Cls')
-    cut('struct BSAudio;\n', 'union Swap16', '''#include "fnv_win32_hk_stats.h"
+    # The compiler generates the scalar deleting destructor for the actual
+    # class. Reject any additional mapped operations before replacing views.
+    methods = [int(line.split()[2], 16) for line in source.splitlines() if line.startswith('// @fnv ')]
+    if sorted(methods) != [0xddeff0, 0xddf020, 0xddf170, 0xddf240, 0xddf2a0, 0xddf370, 0xddf420,
+                           0xddf4d0, 0xddf5a0, 0xddf640, 0xddf680, 0xddf970, 0xddfa10, 0xddfab0, 0xddfb40]:
+        raise ValueError('Check stream collector methods: ' + str(methods))
+    source = source[:source.index('inline void* operator new(size_t, void* p)')]
+    cut('struct VirtualBase\n', 'union Swap16', '''#include "fnv_win32_hk_stats.h"
 #include "fnv_win32_hk_pack.h"
 using hkArrayCharLocalForm = FnvHkStats::Commands;
 ''')
     cut('struct Record\n', '// Copies n bytes', 'using Obj = FnvHkStats::Collector;\n')
     change('Record* pRecord = (Record*)', 'FnvHkStats::Command* pRecord = (FnvHkStats::Command*)')
-    change('Record* rec = (Record*)', 'FnvHkStats::Command* rec = (FnvHkStats::Command*)')
     change('void Obj::hkStreamStatisticsCollector_setDataByCopying',
            'void FnvHkStats::Collector::hkStreamStatisticsCollector_setDataByCopying')
-    change('void __cdecl ResizeAudioStream(void* mem, void* array, int sizeElem);')
+    cut('namespace fnv_00ddfb40 {', '// @fnv 0x00ddf370')
     change('hkMemoryRouter* pAudioMgr = audio();', 'auto& heap = hkMemoryRouter::getInstance().heap();')
     change('ResizeAudioStream(pAudioMgr->m_heap, stream, 1)', 'hkArrayUtil::_reserveMore(heap, stream, 1)')
-    change('hkArrayUtil__reserve((hkMemoryAllocator*)&alloc,', 'hkArrayUtil::_reserve(alloc,')
-    change('hkRouterDDF9::heap(hkRouterDDF9::hkMemoryRouter_getInstance())', 'hkMemoryRouter::getInstance().heap()', 2)
-    change('audio()->', 'hkMemoryRouter::getInstance().', 2)
-    cut('inline hkMemoryRouter* holderGet()', 'struct SpawnedHandle')
-    change('holderGet()->', 'hkMemoryRouter::getInstance().')
-    change('extern hkMemoryRouter* __cdecl hkMemoryRouter_getInstance();')
-    change('hkMemoryRouter* __cdecl hkMemoryRouter_getInstance() throw();', count=2)
-    change('hkMemoryRouter* hkMemoryRouter_getInstance();')
-    change('= hkMemoryRouter_getInstance();', '= &hkMemoryRouter::getInstance();', 5)
-    return source
+    return source + '#include "fnv_win32_hk_statistics.inl"\n#include "fnv_win32_hk_stat_stream.inl"\n'

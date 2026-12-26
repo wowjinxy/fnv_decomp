@@ -5,6 +5,8 @@
 #include "hkMemoryAllocator.h"
 #include "fnv_win32_hk_string_calls.h"
 #include "fnv_win32_hk_tagged.h"
+#include "hkStatisticsCollector.h"
+#include "fnv_win32_hk_seen.h"
 
 namespace FnvHkStats {
 struct Name {
@@ -75,13 +77,24 @@ struct Commands {
         m_iElementCount = size;
     }
 };
-// The stream view ends at +20; the collector's map is not part of the stream.
-struct Collector {
-    int prefix[5];
+// 010D8040: the stream is followed by a separate visited-object map.
+struct Collector : hkStatisticsCollector {
     Commands m14;
+    Seen seen;
+    Collector(const hkVtableClassRegistry*, int capacity);
+    ~Collector() override;
+    void addReferencedObject(const char*, const void*, int) override;
+    void addObject(const hkClass*, const char*, const void*, int) override;
+    void AddMemoryChunk(int, const char*, const void*, int, int) override;
+    void beginObject(const char*) override;
+    void endObject() override;
+    void startObject(const char*, const void*, int);
+    void finishObject();
+    bool room() const { return m14.getCapacity() > m14.m_iElementCount + 0x46; }
     void hkStreamStatisticsCollector_setDataByCopying(const void* buffer, int length, hkBool endianSwap);
     void makeTree(Nodes& roots, Names* strings);
     void writeStatistics(int outstream, int reportLevel);
 };
-static_assert(offsetof(Collector, m14) == 0x14 && sizeof(Commands) == 12);
+static_assert(offsetof(Collector, m14) == 0x14 && sizeof(Commands) == 12 &&
+              offsetof(Collector, seen) == 0x20 && sizeof(Collector) == 0x2c);
 }

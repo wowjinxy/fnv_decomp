@@ -2788,3 +2788,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 1431 startup names (7180 visited, 3020 objects). Next inspect
   stream object begin/end calls and base lifetime; 010D8040 still open.
   Link log SHA256: e282749599be9850d97d31c4224b5dcc4952fd19aa18fae4bedc7f226d9506e4.
+
+### Win32 Havok collector lifecycle and object walks (2026-12-26)
+
+* Replaced the reconstructed receiver views with one abstract base (0x14)
+  and stream (0x2c). COFF verifies all eight slots against 010CCE98 and
+  010D8040, including the inherited class/contents slots and five pure
+  base slots. MSVC emits the deleting destructors; the release uses the
+  raw unsigned +4 word. The map goes before the stream and base.
+* DDFA10/DDFAB0 visit once before recursion. D06D50 consults object then
+  registry; D06D90 masks the size and, when enabled, uses registry only.
+  DDF420 starts a padded record; DDF020 ends via +1C. Verified +0C
+  referenced calls versus +18 directory calls and +14 chunk calls,
+  including the generated writer and collision includes. D06FB0 is now
+  shared by the sweep and contact manager. No borrowed PC vtable.
+* Rebuilt 41 units; /Od and /O2 text/collector tests passed including
+  recursive visit, flags, 70-byte boundary, class/size disagreement,
+  P/C/p bytes, allocator rounding and ordered release. CF6920 remains
+  a recording fixture only in the isolated test. Pack, AABB/kd and
+  ragdoll regressions passed. Strict hksizes26a -> hkwalk26b: 120768 ->
+  120754 (-14 unresolved, -16 mentions), 572 duplicates, none added;
+  1431 startup names unchanged (7180 visited, 3020 objects). No EXE.
+  Next: embedded collector at D63280/D63340 and resets at DDF030..50;
+  reflected field enumeration in 1754 still needs its own treatment.
+  Link log SHA256: 75285f1035258ddaecc0a508257fe6a98c513c2c2c5f98d70c77d7f29f907524.

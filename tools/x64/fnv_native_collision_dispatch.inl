@@ -97,7 +97,11 @@ void Dispatcher::calcContentStatistics(hkStatisticsCollector* collector, const h
     }
     for (const auto& row : m_apContactMgrFactoriesByResponsePair)
         for (auto* slot : row)
+#if defined(_M_IX86)
+            collector->addReferencedObject("contactMgrFactory", slot, 0);
+#else
             collector->addChildObject("contactMgrFactory", slot, nullptr);
+#endif
 }
 
 // 00cfb510 / 00cfbf60. Descendants inherit each new ancestor too.
