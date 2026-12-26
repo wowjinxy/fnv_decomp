@@ -39,6 +39,13 @@ public:
         assert s.count('// @fnv ') == 1 and '// @fnv 0x00e05c20' in s
         s = '#include "fnv_win32_hk_entry.inl"\n'
     elif path.startswith(CONTACT + 'hkpsavecontactpointsutil'):
+        stop = ('int(__cdecl* g_DCD6A0GetAgentId)' if path.endswith('util.cpp')
+                else 'extern int(__cdecl* g_DCD6A0GetAgentId)')
+        span('void __cdecl DCD6A0Agent1();', stop, 0, '''static int DCD6A0GetAgentId(DCD6A0AgentFunc func)
+{
+    return hkpSaveContactPointsUtil_getSerializedAgentType(reinterpret_cast<void*>(func));
+}
+''')
         span('struct S_00dcdd80_RefObj\n', 'struct S_00dcdd80_WorldObj\n', 0)
         s = s.replace('FUN_00dce930', 'hkpSerializedAgentNnEntry')
         s = '#include "havok/hkpSerializedAgentNnEntry.h"\n' + s
@@ -69,6 +76,14 @@ public:
             s = s.replace('void** agent1nTrackOut, int trackInfoOut)',
                           'void** agent1nTrackOut, hkpSerializedTrack1nInfo* trackInfoOut)')
             span('namespace fnv_00dce9e0 {', 'struct AgentKey\n', 1)
+            span('struct AgentKey\n', '#include "fnv_win32_hk_track.inl"', 0)
+            s = s.replace('AgentKey key = {(void*)(*input)->m_entries[entry->unk01].m_key};',
+                          'void* key = reinterpret_cast<void*>((*input)->m_entries[entry->unk01].m_key);')
+            s = s.replace('extern "C" int hkpSaveContactPointsUtil_destroyOldEntry(int agentType, '
+                          'void* input, WorkObj* mgr, int constraintOwner, void* nnEntry);', '')
+            s = s.replace('hkpSaveContactPointsUtil_destroyOldEntry(item_end, collisionInput, c, ecx0_2, entry)',
+                          'hkpSaveContactPointsUtil_destroyOldEntry(item_end, static_cast<DCD6A0Context**>(collisionInput), '
+                          'reinterpret_cast<int>(c), ecx0_2, reinterpret_cast<DCD6A0Item*>(entry))')
             span('int hkpSaveContactPointsUtil_serializeEntry(S00dcd720_Src*', 'struct ResourceDce;', 1,
                  'extern "C" void hkString_memCpy(void*, const void*, int);\n'
                  '#include "fnv_win32_hk_serialize_entry.inl"\n'

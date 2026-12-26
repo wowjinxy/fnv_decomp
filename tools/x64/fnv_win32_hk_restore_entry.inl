@@ -32,7 +32,7 @@ int __cdecl hkpSaveContactPointsUtil_deserializeEntry(
     if (live[0] != 2 && live[0] != 4)
         return 1;
     auto* payload = live + (live[0] == 2 ? 32 : 48);
-    AgentKey key{reinterpret_cast<void*>((*input)->m_entries[live[1]].m_key)};
+    void* key = reinterpret_cast<void*>((*input)->m_entries[live[1]].m_key);
     if (hkpSaveContactPointsUtil_getSerializedAgentType(key) != type || type < 1 || type > 9)
         return 1;
     std::memcpy(live + 24, saved->m_nnEntryData + 24, 104);

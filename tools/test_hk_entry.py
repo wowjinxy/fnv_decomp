@@ -33,7 +33,10 @@ def main():
         (temp / 'registration.inl').write_text(info[:info.index('void* __cdecl getVtablehkpPhysicsSystem()')])
         decoder = s[s.index('struct DCD6A0Context;'):s.index('struct DCD6A0Item\n')]
         decoder += function(s, 'struct CollisionRecordHeader\n') + ';\n'
-        decoder += function(s, 'struct AgentKey\n') + ';\n'
+        decoder += function(s, 'struct DCD6A0Item\n') + ';\n'
+        decoder += function(s, '// @fnv 0x00dcd4d0')
+        decoder += function(s, 'static int DCD6A0GetAgentId(')
+        decoder += function(s, '// @fnv 0x00dcd6a0')
         (temp / 'entry_types.inl').write_text(decoder)
         (temp / 'decode.inl').write_text(function(s, '// @fnv 0x00dcd550'))
         support = native_support(cl, env, temp, src, reflection=False)

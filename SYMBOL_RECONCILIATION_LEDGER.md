@@ -3776,3 +3776,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   header restore and copy bounds. Synthetic dispatcher keys, not a game
   save test. Next: validate the outer DCE180 call and destroyOldEntry.
   Link log SHA256: 1150edfd46ffbe6ddc7878b539a984b2583213c5b2ba328012ae5013572cc1ac.
+
+### 2026-12-26: Win32 contact agent lookup and destruction
+
+* DCE180 calls DCD6A0 with the signed byte at +19h and the live entry.
+  DCD6A0, DCD550 and DCDE10 all use DCD4D0; share the existing nine
+  code-address comparisons. The dispatcher key and callback are at
+  +16DCh and +16B4h respectively, with an 80-byte stride.
+* hkrs26a -> hkag26b: rebuilt 2452-53. The object diff removed the nine
+  synthetic DCD6A0Agent names and the C destroyOldEntry import. Strict
+  3020 inputs: 120201 -> 120191 (-10, no additions); 567 duplicates,
+  1431 startup stops unchanged (7180 visited). Gamebryo 14-provider
+  link clean. No EXE.
+* test_hk_entry.py /Od and /O2 passed using the production lookup with
+  distinct, non-executing test keys. Verified all nine identities,
+  mismatched and zero IDs, unsupported commands, both payload offsets,
+  callback arguments and counts. This does not implement the underlying
+  collision agents. Next: DCEA10 to DCE180 input and body views.
+  Link log SHA256: e99b3c902c09a58336522ddb4c2dac13e1c76309dd7e070be4628317e38cf32a.

@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cstdlib>
 #include <initializer_list>
 #include <fnv_native_havok_memory.h>
 #include <fnv_native_havok_services.h>
@@ -7,10 +8,23 @@
 #include <registration.inl>
 #include <fnv_win32_hk_entry_info.inl>
 #include <fnv_win32_hk_collision_entry.h>
+// The lookup compares identities only. Distinct test keys must never execute.
+static void unexpected(int id) { std::exit(id); }
+#define KEY(fn, id) static void fn() { unexpected(id); }
+KEY(hkBoxBoxAgent3_process, 1)
+KEY(hkCapsuleTriangleAgent3_process, 2)
+KEY(hkPredGskAgent3_process, 3)
+KEY(hkPredGskCylinderAgent3_process, 4)
+KEY(hkConvexListAgent3_process, 5)
+KEY(hkListAgent3_process, 6)
+KEY(hkBvTreeAgent3_process, 7)
+KEY(process_00d35770, 8)
+KEY(hkpCollectionAgent3_process, 9)
+#undef KEY
 #include <entry_types.inl>
-
-// Only the dispatcher key is synthetic; exercise the production recursive decoder.
-int hkpSaveContactPointsUtil_getSerializedAgentType(AgentKey key) { return reinterpret_cast<int>(key.value); }
+static DCD6A0AgentFunc keys[] = {nullptr, hkBoxBoxAgent3_process, hkCapsuleTriangleAgent3_process,
+    hkPredGskAgent3_process, hkPredGskCylinderAgent3_process, hkConvexListAgent3_process,
+    hkListAgent3_process, hkBvTreeAgent3_process, process_00d35770, hkpCollectionAgent3_process};
 #include <track_address.inl>
 #include <fnv_win32_hk_track.inl>
 #include <decode.inl>
@@ -161,7 +175,7 @@ static void nested(Heap& heap)
     DCD6A0Context dispatch{};
     auto* input = &dispatch;
     for (int type : {5, 6}) {
-        dispatch.m_entries[0].m_key = reinterpret_cast<DCD6A0AgentFunc>(type);
+        dispatch.m_entries[0].m_key = keys[type];
         for (int command : {1, 6}) {
             heap.n = 0;
             ContactSector blank{}, parent{}, leaf{};
@@ -231,7 +245,7 @@ static void restore()
             };
             dispatch.m_entries[0].m_key = nullptr;
             assert(run() == 1 && live[24] == 0xab);
-            dispatch.m_entries[0].m_key = reinterpret_cast<DCD6A0AgentFunc>(type);
+            dispatch.m_entries[0].m_key = keys[type];
             if (command == 6) {
                 assert(run() == 1 && live[24] == 0xab);
                 continue;
@@ -255,6 +269,35 @@ static void restore()
     }
 }
 
+static int calls;
+static void __cdecl releaseAgent(DCD6A0Item* live, void* data, int manager, int owner, DCD6A0Context* ctx)
+{
+    assert(data == reinterpret_cast<char*>(live) + (live->m_type == 2 ? 32 : 48));
+    assert(manager == 13 && owner == 17 && ctx->m_entries[0].m_func == releaseAgent);
+    ++calls;
+}
+
+static void destroyOld()
+{
+    DCD6A0Context ctx{};
+    auto* input = &ctx;
+    ctx.m_entries[0].m_func = releaseAgent;
+    alignas(16) unsigned char storage[128]{};
+    auto* live = ::new(storage) DCD6A0Item{};
+    for (int type = 0; type <= 9; ++type) {
+        ctx.m_entries[0].m_key = keys[type];
+        for (int command : {2, 4, 6}) {
+            live->m_type = command;
+            calls = 0;
+            assert(hkpSaveContactPointsUtil_destroyOldEntry(type + 1, &input, 13, 17, live) == 1);
+            assert(!calls);
+            int result = hkpSaveContactPointsUtil_destroyOldEntry(type, &input, 13, 17, live);
+            bool valid = type && command != 6;
+            assert(result == (valid ? 0 : 1) && calls == (valid ? 1 : 0));
+        }
+    }
+}
+
 int main()
 {
     hkMemoryRouter router;
@@ -266,5 +309,6 @@ int main()
     save(heap);
     nested(heap);
     restore();
+    destroyOld();
     hkMemoryRouter::replaceInstance(nullptr);
 }
