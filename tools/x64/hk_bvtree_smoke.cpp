@@ -15,6 +15,8 @@ static Shape first{va}, second{vb};
 static hkpCdBody a(&first, motion), b(&second, motion);
 static int count, phase;
 static bool cached;
+static S00da6eb0_List children{};
+static bool listMode;
 
 template<class T> static T& field(unsigned char* p, int offset) {
     return *reinterpret_cast<T*>(p + offset);
@@ -53,6 +55,17 @@ static const hkpShapeContainer* __fastcall container(Shape* self, void*) {
 void __cdecl fnv_00da4aa0::hkAgent1nMachine_Process(AgentSectorPointerArray& list, const Q14& in,
         const hkpShapeContainer* ptr, const unsigned* hits, Q6& out) {
     assert(static_cast<void*>(&list)==track && static_cast<const void*>(&in)==request);
+    if (listMode) {
+        assert(static_cast<const void*>(ptr)==&children.unk10 && phase++==0);
+        assert(static_cast<void*>(&out)==outputBytes && hits==scratchKeys);
+        int size=children.m_uiSize;
+        assert(hkMemoryRouter::getInstance().stack().m_next.val()==hits+((size+32)/32)*32);
+        int k=0;
+        for (int j=0; j<size; ++j)
+            if (j==0 || j==31 || j==32 || j>=255) assert(hits[k++]==unsigned(j));
+        assert(hits[k]==~0u && hits[k+1]==0x55555555);
+        return;
+    }
     assert(static_cast<void*>(&out)==outputBytes && static_cast<const void*>(ptr)==&second);
     assert(hits == scratchKeys && phase++ == (count == 4096 ? 4 : 3));
     assert(hkMemoryRouter::getInstance().stack().m_next.val()==scratchKeys+4096);
@@ -133,6 +146,25 @@ int main() {
         field<hkVector4>(request,112),field<GskAgentInput>(ctx,0),
         reinterpret_cast<hkAabb*>(region),scratchKeys,4096)==-1);
     assert(phase==1 && scratchKeys[0]==912);
+    listMode=true;
+    S00da6eb0_Router shapeRef{&children};
+    field<void*>(request,4)=&shapeRef;
+    children.m_uiHash[0]=0x80000001;
+    children.m_uiHash[1]=1;
+    children.m_uiHash[7]=0x80000000;
+    const int sizes[]={0,1,31,32,33,255,256,259};
+    for (int size : sizes) {
+        phase=0;
+        children.m_uiSize=size;
+        mon.reset();
+        std::memset(scratchKeys,0x55,sizeof(scratchKeys));
+        assert(hkListAgent3_process(request,nullptr,track,nullptr,outputBytes)==track+16);
+        assert(phase==1 && router.stack().m_next.val()==scratchKeys);
+        const char* start=mon.m_start.val();
+        assert(mon.m_end.val()==start+24);
+        assert(!std::strcmp(*reinterpret_cast<const char* const*>(start),"TtList3"));
+        assert(!std::strcmp(*reinterpret_cast<const char* const*>(start+12),"Et"));
+    }
     assert(!hkBaseSystem_quitThread());
     return 0;
 }

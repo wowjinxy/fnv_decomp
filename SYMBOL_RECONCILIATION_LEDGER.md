@@ -4836,3 +4836,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 0/0 passed. No game image. Next: verify remaining DA4AA0
   callers and both D35770 queries against their individual arguments.
   Link log SHA256: 02ff249884ae03265278065d0ed03009c7c763a587c1d0f99bb733616fa9c65e.
+
+### 2026-12-26: Win32 list and collection collision processors
+
+* D2E521 (hit list or null), D36AE8, D34395, D36217, D330E1 and DA6F4A
+  use DA4AA0. Keep the container base adjustments of +10 for lists and
+  +14 for convex lists, and the original track offsets. D36171 instead
+  uses DA5B80 with both containers. D3597F and D359D9 reuse D2D4F0
+  with different body order and relative motion. Checked the C85750
+  stack calls and DA6EB0 timer strings against the PC executable.
+* The first rebuild exposed a changed WorldOperationEntry decoration
+  at the stream vtable. Scope the pair declaration to its two units;
+  the compiled 2014 import and 2016 definition agree again. Seven
+  five-argument calls, one pair call and two tree queries verified.
+* test_hk_bvtree.py /Od and /O2 passed: added the production list
+  processor through a controlled downstream receiver, including
+  empty, 31/32, 255/256, trailing enabled children, terminator,
+  adjusted container pointer, stack reservation/release and markers.
+* hkbvagent26b -> hkkeyproc26b (10 units, 3020 inputs): 119704 ->
+  119695 unresolved (-9, none added). Same 563 duplicates, 1431
+  startup stops / 7180 reached. Dynamics COFF and Gamebryo 0/0 passed.
+  No game image. Next: agent registration and saved-contact identity.
+  Link log SHA256: f5047a6b5e73c29facb06750c48c2eb8bb2bfc77d66e538c462ae29c3c784e13.
