@@ -1413,3 +1413,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   vectors, adjacent records, a guard word and both missing-body paths.
 * Next: markIslandActive (CB5500) and markIslandInactive (CB5420) use
   the dirty-island list and C90940, not an audio stream.
+
+### Win32: simulation island activation
+
+* CB5500, CB5420 and CB5480 share a dirty-list append; the MT path
+  clears flag bits before locking and unlocks even for an existing index.
+  Matched six PC calls including CF916B and D93C07. Checked router heap,
+  world list and critical section, island flags, index and world offsets;
+  compiled MT calls surround queueDirty with Enter/LeaveCriticalSection.
+* Win32 allocator suite passed, including all 256 flag inputs, repeated
+  indices, borrowed capacity, growth and preservation of prior entries.
+  The test covers the shared list logic, not a running physics simulation.
+  Three non-modular units rebuilt; strict 122509 -> 122501 (-8 names,
+  -9 mentions), no additions, 584 duplicates and 1431 startup stops
+  unchanged. Still LNK1120. Next: pointer growth in CB4790/5000/5100,
+  CB4640/5310/5DD0; check the exact allocator slot and stride.

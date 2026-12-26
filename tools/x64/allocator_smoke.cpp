@@ -10,6 +10,9 @@
 #include "NiMemObject.h"
 #include "hkMemorySystem.h"
 #include "hkArray.h"
+#if defined(_M_IX86)
+#include "fnv_win32_dirty_list.h"
+#endif
 #include "hkMonitorStream.h"
 #include "fnv_native_havok_memory.h"
 #include "fnv_native_havok_system.h"
@@ -430,6 +433,33 @@ bool CheckHavokMemory()
     main.setHeap(&heap);
     SetThreadLocalValue(&main);
     CHECK(GetMemoryRouterC68() == &main && &hkMemoryRouter::getInstance().heap() == &heap);
+#if defined(_M_IX86)
+    for (unsigned bits = 0; bits < 256; ++bits) {
+        auto flags = static_cast<unsigned char>(bits);
+        FnvHavok::markActiveFlags(flags);
+        const bool waking = (bits & 15) >= 1 && (bits & 15) <= 3;
+        CHECK(flags == (((waking ? (bits & ~32u) | 16u : bits) & ~12u) | 4u));
+        flags = static_cast<unsigned char>(bits);
+        FnvHavok::markInactiveFlags(flags);
+        CHECK(flags == (bits & ~12u));
+    }
+    {
+        unsigned short keys[3] = {0xffff, 0xffff, 0xffff};
+        void* borrowed[1]{};
+        hkArrayBase<void*> dirty(borrowed, 0, 1);
+        FnvHavok::queueDirty(dirty, keys[0], &keys[0]);
+        CHECK(dirty.m_data == borrowed && dirty.getSize() == 1 && keys[0] == 0);
+        for (unsigned i = 0; i < 3; ++i) {
+            FnvHavok::queueDirty(dirty, keys[i], &keys[i]);
+            FnvHavok::queueDirty(dirty, keys[i], &keys[i]);
+            CHECK(keys[i] == i && dirty.getSize() == static_cast<int>(i) + 1);
+        }
+        CHECK(dirty.m_data != borrowed && dirty.getCapacity() == 4 && borrowed[0] == &keys[0]);
+        for (int i = 0; i < 3; ++i)
+            CHECK(dirty[i] == &keys[i]);
+        heap.bufFree(dirty.m_data, dirty.getCapacity() * sizeof(void*));
+    }
+#endif
     CHECK(CheckWorldTracks());
     CHECK(CheckDispatcher());
 
