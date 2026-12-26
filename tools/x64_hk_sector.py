@@ -5,6 +5,15 @@ from x64_hk_dynamics import POST, SECTOR
 from x64_hk_job_insert import BROAD, SIM
 
 UTILS = SIM.rsplit('/', 1)[0] + '/hkpdynamicsjobqueueutils.cpp'
+CONTINUOUS = SIM.rsplit('/', 2)[0] + '/continuous/hkpcontinuoussimulation.cpp'
+
+# Receiver, island, local argument type, number of exit paths.
+LOCK_USERS = {
+    CONTINUOUS: ('world', 'entities[0]->handle', 'unsigned', 2),
+    SECTOR: ('tl->world', 'island', 'Island *', 1),
+    BROAD: ('device', '(*conn)->lockId', 'int v', 2),
+    POST: ('(*tl)', 'acc', 'Accum* a', 1),
+}
 
 
 def port_sector(s, path):
@@ -12,7 +21,7 @@ def port_sector(s, path):
         if re.findall(r'// @fnv (0x\w+)', s) != ['0x00d96530', '0x00d965b0']:
             raise ValueError('recheck agent sector provider')
         return '#include "fnv_win32_hk_sector.inl"\n'
-    if path not in (BROAD, SIM + '.cpp', SECTOR, POST):
+    if path not in LOCK_USERS and path != SIM + '.cpp':
         return s
 
     def change(old, new, count=1):
@@ -20,6 +29,24 @@ def port_sector(s, path):
         if s.count(old) != count:
             raise ValueError(f'recheck {path}: {old}')
         s = s.replace(old, new)
+
+    if path in LOCK_USERS:
+        receiver, arg, decl, exits = LOCK_USERS[path]
+        prefix = 'void __thiscall ' if path in (CONTINUOUS, POST) else 'void '
+        for old, method, count in [
+            ('FUN_00c911d0' if path == BROAD else 'EnterLock', 'lock', 1),
+            ('hkpWorld_unlockIslandForConstraintUpdate', 'unlock', exits),
+        ]:
+            change(f'{prefix}{old}({decl});', '')
+            change(f'{receiver}->{old}({arg});',
+                   f'reinterpret_cast<hkpWorld*>({receiver})->{method}IslandForConstraintUpdate('
+                   f'reinterpret_cast<hkpSimulationIsland*>({arg}));', count)
+        if path == CONTINUOUS:
+            # Respect the unit's local intrinsics and vector ownership macros.
+            include = '#include "../../../../../../../include/hkVector4.h"'
+            change(include, include + '\n#include "hkpWorld.h"')
+            return s
+        s = '#include "hkpWorld.h"\n' + s
 
     if path in (BROAD, SIM + '.cpp'):
         prefix = 'extern "C" ' if path == BROAD else ''

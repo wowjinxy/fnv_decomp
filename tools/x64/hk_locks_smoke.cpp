@@ -54,11 +54,20 @@ static void testWorldLock() {
     auto* world = reinterpret_cast<hkpWorld*>(bytes);
     world->lockIslandConstraints(nullptr);
     world->unlockIslandConstraints(nullptr);
+    world->lockIslandForConstraintUpdate(nullptr);
+    world->unlockIslandForConstraintUpdate(nullptr);
     auto* cs = FnvHavok::CreateWorldLock(4000);
     world->m_modifyConstraintCriticalSection = cs;
     world->lockIslandConstraints(nullptr);
     assert(!fromOtherThread(cs));
+    world->lockIslandForConstraintUpdate(nullptr);
     world->unlockIslandConstraints(nullptr);
+    assert(!fromOtherThread(cs));
+    world->unlockIslandForConstraintUpdate(nullptr);
+    assert(fromOtherThread(cs));
+    world->lockIslandForConstraintUpdate(nullptr);
+    assert(!fromOtherThread(cs));
+    world->unlockIslandForConstraintUpdate(nullptr);
     assert(fromOtherThread(cs));
     FnvHavok::DestroyWorldLock(cs);
 }

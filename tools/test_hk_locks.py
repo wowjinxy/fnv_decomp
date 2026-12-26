@@ -31,7 +31,7 @@ def main():
 
         check = read(CHECK)
         impl = function(read(THREAD_ID), '// @fnv 0x00d87a40')
-        for address in ('00c911f0', '00c91230'):
+        for address in ('00c911d0', '00c911f0', '00c91210', '00c91230'):
             impl += function(read(WORLD), '// @fnv 0x' + address)
         impl += next(line for line in read(WORLD).splitlines()
                      if line.startswith('inline hkMultiThreadCheck::hkMultiThreadCheck()')) + '\n'

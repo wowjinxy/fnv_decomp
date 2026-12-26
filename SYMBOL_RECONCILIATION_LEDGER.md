@@ -4533,3 +4533,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: C911D0/C91210 island lock pair and DF25F0 command processing.
   No linked game image yet.
   Link log SHA256: 498f90dac6571018b19784918e589edef7431efaa60cde81e68830fcaa342b52.
+
+### 2026-12-26: Win32 world constraint update locks
+
+* C911D0/C91210 use the optional world critical section at +B8, ignoring
+  the island argument. Preserved distinct C911F0/C91230 split entries.
+  D0D3F0, D93380, D93BA0 and D931A0 now use the shared world methods.
+  Four enter and six leave relocations remain: two reconstructed exits
+  in each broad-phase path converge in PC code. Continuous simulation
+  keeps its existing SIMD declarations before the world include.
+* hksector26a -> hkislock26b (5 units, 3020 inputs): 119787 -> 119779
+  unresolved (-8, none added), unchanged 567 duplicates, 1431 startup
+  stops / 7180 reached. Gamebryo 0/0. Compiled dispatch check passed.
+  /Od and /O2 actual two-thread exclusion, nested locks, optional null
+  lock, system, queue, worker, sector, island and agent tests passed.
+* Next: DF25F0 collision command machine and D93310 fixed queue.
+  Full game remains unlinked.
+  Link log SHA256: d6e90d99bcb967f8513169306fac3baf7d50fdd8c59761f745576e74aee548b0.

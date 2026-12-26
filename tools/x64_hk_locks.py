@@ -28,6 +28,8 @@ def port_locks(source, path):
 
     if path == 'include/hkpWorld.h':
         change('    void unlock();', '''    void unlock();
+    void lockIslandForConstraintUpdate(hkpSimulationIsland*);
+    void unlockIslandForConstraintUpdate(hkpSimulationIsland*);
     void lockIslandConstraints(hkpSimulationIsland*);
     void unlockIslandConstraints(hkpSimulationIsland*);''')
         return source
@@ -93,6 +95,26 @@ static_assert(offsetof(FUN_00d02c80, firstLock) == 0x78 && offsetof(FUN_00d02c80
         change('allocates a FUN_00cf6da0 with capacity 1000', 'allocates a lock with spin count 1000')
         source += '\nstatic_assert(offsetof(fnv_00dd9cc0::FUN_00dd9cc0, lock) == 0x10);\n'
     elif path == WORLD:
+        # C911D0/C91210 take the same island parameter as the split path
+        # but have distinct PC entries. Both pairs use the lock at +B8.
+        cut('struct FUN_00c911d0_Class {', 'extern void (__stdcall *DAT_00fdf05c)', '''
+// @fnv 0x00c911d0
+void hkpWorld::lockIslandForConstraintUpdate(hkpSimulationIsland*)
+{
+    if (m_modifyConstraintCriticalSection)
+        EnterCriticalSection(m_modifyConstraintCriticalSection);
+}
+
+''')
+        cut('struct FUN_00c91210_Class {', 'struct FUN_00c91180_Helper {', '''
+// @fnv 0x00c91210
+void hkpWorld::unlockIslandForConstraintUpdate(hkpSimulationIsland*)
+{
+    if (m_modifyConstraintCriticalSection)
+        LeaveCriticalSection(m_modifyConstraintCriticalSection);
+}
+
+''')
         # CB6B4D/CB6D7C pass the island, but both PC implementations
         # replace it with the world's critical section before tail calling.
         cut('struct FUN_00c911f0_Class {', 'namespace fnv_00c91f40 {', '''
