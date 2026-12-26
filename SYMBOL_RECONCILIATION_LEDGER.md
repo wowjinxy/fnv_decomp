@@ -2113,3 +2113,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   -12 mentions); duplicates 576 -> 575, no new names, same 1431
   startup stops. LNK1120 remains. Next: verify the resource-database
   string comparison and character search against CB0FA0/CB1140.
+
+### Win32: Havok name comparison and character search
+
+* CB1140 jumps to EC7690. The D48440 quote parser, E2E0B0 dotted
+  names and D86C00/D86D70 array brackets all borrow the first match.
+  Use the const result and actual CRT declaration, not __strchr.
+* CB0FA0 uses unsigned byte ordering and normalizes the mismatch sign.
+  Made the existing reflection implementation public; removed private
+  declarations from the E0CB80/E0CBE0 monitor copies, D48F00 version
+  check and E2EDB0 handle lookup. Kept integer and C-linkage forms
+  separate. Named caller instruction bytes and call counts in changed
+  objects stayed intact. test_hk_text.py --build out/hkerr1/x86 passed
+  /Od and /O2 including high bytes, first hit, missing and zero bytes,
+  exact comparison signs, prefixes and embedded terminators.
+* Strict hkres1 -> hkchr1 (1744) -> hkcmp1 (1796/1797/1803/1953/1964):
+  122009 -> 122007 -> 122003 (-6 names, -25 mentions). No additions,
+  same 575 duplicates and 1431 startup stops (7180 visited). LNK1120.
+  Remaining __strchr caller: C43DA0, which calls EC7690 directly.

@@ -5,10 +5,12 @@ STREAM = 'src/havok/common/base/container/string/hkstringptr.cpp'
 MESH = 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp'
 PRINTF = 'src/havok/common/base/system/io/ostream/hkostream_gs_ehsc_nogs_noehsc_variant.cpp'
 FORMAT = 'src/staging/blk_00d80000_o2.cpp'
+REFLECTION = 'src/havok/common/base/reflection/hkclass.cpp'
+SERIALIZE = 'src/havok/common/serialize/util/hkserializeutil.cpp'
 
 
 def port_hk_text(source, path):
-    if path not in (STRINGS, STREAM, MESH, PRINTF, FORMAT):
+    if path not in (STRINGS, STREAM, MESH, PRINTF, FORMAT, REFLECTION, SERIALIZE):
         return source
 
     def change(old, new):
@@ -17,6 +19,17 @@ def port_hk_text(source, path):
             raise ValueError(f'Review Havok text in {path}: {old}')
         source = source.replace(old, new)
 
+    if path == REFLECTION:
+        # CB0FA0 compares unsigned bytes; the two SBBs normalize to -1/0/+1.
+        change('namespace fnv_00cb0fa0 {\n', '')
+        change('    return strcmp(pcA, pcB);\n}\n}  // namespace fnv_00cb0fa0',
+               '''    const int order = strcmp(pcA, pcB);
+    return (order > 0) - (order < 0);
+}''')
+        return source
+    if path == SERIALIZE:
+        change('int __cdecl hkString_strCmp(const char* left, const char* right);', '')
+        return 'int __cdecl hkString_strCmp(const char*, const char*);\n' + source
     if path == PRINTF:
         start = source.index('extern "C" void __cdecl hkString_vsnprintf(')
         end = source.index('// @fnv 0x00cc0410', start)
@@ -29,6 +42,17 @@ def port_hk_text(source, path):
         change('int __cdecl hkString_vsnprintf(char* buf, int size, const char* fmt, va_list args);', '')
         return '#include "fnv_win32_hk_format.h"\n' + source
     if path == STRINGS:
+        # CB1140 jumps to the CRT byte search. D48440 reads the returned
+        # pointer only, just like E2E0B0 and the bracket parsers.
+        change('char* __cdecl hkString_strChr(const char* s, int c);',
+               'const char* __cdecl hkString_strChr(const char* s, int c);')
+        change('char* pQuoteEnd = hkString_strChr', 'const char* pQuoteEnd = hkString_strChr')
+        change('namespace fnv_00cb1140 {\nextern "C" char* __cdecl _strchr(const char* s, int c);',
+               '#include <cstring>')
+        change('char* __cdecl hkString_strChr(const char* s, int c)\n'
+               '{\n    return _strchr(s, c);\n}\n}  // namespace fnv_00cb1140',
+               'const char* __cdecl hkString_strChr(const char* s, int c)\n'
+               '{\n    return std::strchr(s, c);\n}')
         # CB10D0 is a global length read; no native caller uses the private namespace.
         change('namespace fnv_00cb10d0 {\n', '')
         change('}  // namespace fnv_00cb10d0', '')

@@ -9,7 +9,7 @@ from link_x64 import compile_allocator, compile_global_new, compile_support
 from x64_hk_buffered import ALLOC, ATTRIBUTES, ERROR, ROUTER, OSTREAM, SIMULATION, TRACK, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
-from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
+from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import PRIMARY, RESOURCE
 
@@ -20,7 +20,8 @@ def main():
     sources = parser.parse_args().build.resolve() / 'sources'
     cl, env = find_msvc('x86')
     methods = {
-        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280'),
+        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140'),
+        REFLECTION: ('cb0fa0',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660',),
         STREAM: ('cc0080', 'cc01c0'),

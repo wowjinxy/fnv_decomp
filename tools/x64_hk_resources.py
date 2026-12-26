@@ -24,6 +24,11 @@ def port_hk_resources(source, path):
     # addresses to Deallocate; CB0C00 actually releases a tagged string.
     replace('struct S00e2e3f0_Pair\n', 'extern "C" void* __cdecl memcpy')
     change('void __cdecl Deallocate(void*);\n', '')
+    # E2EDB0 compares two names at CB0FA0, not either stale overload.
+    change('int __cdecl hkString_strCmp(const void* filter, const void* tagged);', '')
+    change('extern "C" int __cdecl hkString_strCmp(const char*, const char*);',
+           'int __cdecl hkString_strCmp(const char*, const char*);')
+    change('int __cdecl hkString_strCmp(const char* a, const char* b);', '')
 
     # E2E0B0 (two paths), E2E4C0, E2EDB0 and E2E790 dispatch to +0C.
     replace('struct S00e2e0b0_Error\n', 'static __forceinline hkMemoryAllocator& S00e2e0b0_heap')

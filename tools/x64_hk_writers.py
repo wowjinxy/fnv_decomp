@@ -19,6 +19,12 @@ def port_hk_writers(source, path):
             raise ValueError(f'Review stream output in {path}: {old}')
         source = source.replace(old, new)
 
+    # The E0FEC0 copies of E0CB80/E0CBE0 call the same CB0FA0 as
+    # the other child lookups, not a namespace-private comparator.
+    if path in MONITORS and 'namespace fnv_00e0fec0 {' in source:
+        change('int __cdecl hkString_strCmp(const char*, const char*);\n'
+               '// src: HAVOK_LIB 0x00e0cb80', '// src: HAVOK_LIB 0x00e0cb80')
+
     def drop_private(start, addr):
         nonlocal source
         a = source.index(start)
