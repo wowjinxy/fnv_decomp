@@ -9,9 +9,13 @@
 #include "hkCriticalSectionLock.h"
 #include "hkMultiThreadCheck.h"
 #include "hkpBroadPhase.h"
+#include "hkpWorld.h"
+#include "fnv_native_havok_ref.h"
 
 extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
 extern "C" __declspec(dllimport) int __stdcall TryEnterCriticalSection(void*);
+extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
+extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
 #include "checks.inl"
 
 struct RecordingHeap : bhkMemoryAllocator {
@@ -35,25 +39,39 @@ struct RecordingHeap : bhkMemoryAllocator {
     }
 };
 
-static bool fromOtherThread(FnvHkLock& lock) {
+static bool fromOtherThread(void* lock) {
     bool acquired = false;
     std::thread other([&] {
-        acquired = TryEnterCriticalSection(&lock) != 0;
-        if (acquired) lock.leave();
+        acquired = TryEnterCriticalSection(lock) != 0;
+        if (acquired) LeaveCriticalSection(lock);
     });
     other.join();
     return acquired;
+}
+
+static void testWorldLock() {
+    alignas(hkpWorld) unsigned char bytes[sizeof(hkpWorld)]{};
+    auto* world = reinterpret_cast<hkpWorld*>(bytes);
+    world->lockIslandConstraints(nullptr);
+    world->unlockIslandConstraints(nullptr);
+    auto* cs = FnvHavok::CreateWorldLock(4000);
+    world->m_modifyConstraintCriticalSection = cs;
+    world->lockIslandConstraints(nullptr);
+    assert(!fromOtherThread(cs));
+    world->unlockIslandConstraints(nullptr);
+    assert(fromOtherThread(cs));
+    FnvHavok::DestroyWorldLock(cs);
 }
 
 static void testLock(unsigned spin) {
     FnvHkLock lock(spin);
     lock.enter();
     lock.enter();
-    assert(!fromOtherThread(lock));
+    assert(!fromOtherThread(&lock));
     lock.leave();
-    assert(!fromOtherThread(lock));
+    assert(!fromOtherThread(&lock));
     lock.leave();
-    assert(fromOtherThread(lock));
+    assert(fromOtherThread(&lock));
     lock.close();
 }
 
@@ -80,15 +98,16 @@ static void testBroadPhase() {
         phase.enableMultiThreading(1);
         assert(heap.requests == 2 && check.count == 3 && phase.guard == 0xa1b2c3d4);
         phase.lockImplementation();
-        assert(!fromOtherThread(*phase.m_lock));
+        assert(!fromOtherThread(phase.m_lock));
         phase.unlockImplementation();
-        assert(fromOtherThread(*phase.m_lock));
+        assert(fromOtherThread(phase.m_lock));
     }
     assert(!heap.live && heap.frees == 1);
     hkMemoryRouter::getInstance().setHeap(nullptr);
 }
 
 int main() {
+    testWorldLock();
     for (unsigned spin : {0u, 1000u, 4000u, 10000u}) testLock(spin);
     FnvHkCheck check;
     check.marks = 0x53ab;

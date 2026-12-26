@@ -26,6 +26,18 @@ def port_locks(source, path):
         pos = source.index(start)
         change(source[pos:source.index(end, pos)], new)
 
+    if path == 'include/hkpWorld.h':
+        change('    void unlock();', '''    void unlock();
+    void lockIslandConstraints(hkpSimulationIsland*);
+    void unlockIslandConstraints(hkpSimulationIsland*);''')
+        return source
+    if path == WORLD.replace('hkpworld.cpp', 'util/hkpworldoperationutil_rtm_variant.cpp'):
+        for name, method in [('UpdateState_00c911f0', 'lockIslandConstraints'),
+                             ('ProcessState_00c91230', 'unlockIslandConstraints')]:
+            change('    void ' + name + '(hkpSimulationIsland* a);\n')
+            change('a1->' + name + '(currentIsland);',
+                   'reinterpret_cast<hkpWorld*>(a1)->' + method + '(currentIsland);')
+        return source
     if path == LOCK:
         if source.count('// @fnv ') != 1 or '// @fnv 0x00cf6da0' not in source:
             raise ValueError(path)
@@ -81,6 +93,27 @@ static_assert(offsetof(FUN_00d02c80, firstLock) == 0x78 && offsetof(FUN_00d02c80
         change('allocates a FUN_00cf6da0 with capacity 1000', 'allocates a lock with spin count 1000')
         source += '\nstatic_assert(offsetof(fnv_00dd9cc0::FUN_00dd9cc0, lock) == 0x10);\n'
     elif path == WORLD:
+        # CB6B4D/CB6D7C pass the island, but both PC implementations
+        # replace it with the world's critical section before tail calling.
+        cut('struct FUN_00c911f0_Class {', 'namespace fnv_00c91f40 {', '''
+static_assert(offsetof(hkpWorld, m_modifyConstraintCriticalSection) == 0xb8);
+// @fnv 0x00c911f0
+void hkpWorld::lockIslandConstraints(hkpSimulationIsland*)
+{
+    if (m_modifyConstraintCriticalSection)
+        EnterCriticalSection(m_modifyConstraintCriticalSection);
+}
+
+''')
+        cut('struct FUN_00c91230_World : hkpWorld {', 'struct FUN_00c912c0_Class : hkpWorld {', '''
+// @fnv 0x00c91230
+void hkpWorld::unlockIslandConstraints(hkpSimulationIsland*)
+{
+    if (m_modifyConstraintCriticalSection)
+        LeaveCriticalSection(m_modifyConstraintCriticalSection);
+}
+
+''')
         cut('struct FUN_00cf6d20_Class {', 'struct FUN_00c91280_Class {')
         for old, method in [('FUN_00cf6d30_Class', 'ResetThreadCheck'), ('FUN_00cf6d20_Class', 'hkMultiThreadCheck_disableChecks')]:
             change(old + '*', 'FnvHkCheck*', 2)

@@ -31,6 +31,8 @@ def main():
 
         check = read(CHECK)
         impl = function(read(THREAD_ID), '// @fnv 0x00d87a40')
+        for address in ('00c911f0', '00c91230'):
+            impl += function(read(WORLD), '// @fnv 0x' + address)
         impl += next(line for line in read(WORLD).splitlines()
                      if line.startswith('inline hkMultiThreadCheck::hkMultiThreadCheck()')) + '\n'
         impl += check[check.index('static FnvHkLock* checkLock'):check.index('struct FUN_00cf6d50_cls')]

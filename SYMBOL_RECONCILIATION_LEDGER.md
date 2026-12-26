@@ -3941,3 +3941,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   This tests the redistribution helper, not the whole CB6060 routine.
   Next: check D27F70/D28120/D281B0/D282C0 union-find group handling.
   Link log SHA256: e42effd1699ab73c628ffda47628a69ea3b3a4cf7047311c1443c0f260ad617e.
+
+### 2026-12-26: Win32 Havok split constraint lock
+
+* The PC split passes the world in ECX and pushes the island at CB6B4D
+  and CB6D7C. C911F0/C91230 both read world +B8, skip null or replace
+  the stack argument with that lock. Verified PE import slots FDF05C
+  and FDF100 as EnterCriticalSection/LeaveCriticalSection. Native COFF
+  now calls lock, split, unlock in order (2366), with matching Win32
+  imports, +B8 and ret 4 on the world side (2333).
+* hkspl26b -> hkilk26a rebuilt 2333/2366, strict 3020 inputs:
+  120110 -> 120108 (-2, no new names); unchanged 567 duplicate names,
+  1431 startup stops (7180 visited). Gamebryo 14 providers 0/0.
+  test_hk_locks.py and test_hk_agent_track.py passed /Od and /O2,
+  including null lock, real cross-thread exclusion and reacquisition.
+  Full game still unlinked. Next: group remap and island connectivity.
+  Link log SHA256: e8cc70335774997b2279f87d2e40d26284728ae12e6ed5fd94f761594193da78.
