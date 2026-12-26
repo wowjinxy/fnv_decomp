@@ -3897,3 +3897,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   flags, and removal order. The pair test observes destruction at CFEA30;
   next connect CFE020 deallocation and test real compaction.
   Link log SHA256: b6f4e4e5368dde52cd2259bf1e2c117e844912d18dfe095215791b7fa2d975c9.
+
+### 2026-12-26: Win32 collision-agent sector ownership
+
+* CFE820 allocates 512-byte sectors with 128-byte records. CFECA0
+  copies a record to a new track and repoints both collidable keys.
+  CFE020 fills a gap from the tail, unless the removed entry was already
+  last. CFEA30 repairs key indices after swap-removing each endpoint;
+  callback payload offsets are +20/+30 hex, table slot +16B4 + 80*type.
+  CFED90 walks backwards until the sector list is empty. CFF290 fills
+  the last partial sector before transferring remaining sector pointers.
+  C909D0 reduces owned arrays. Verified CB3F1F/CB3F69/CB3F74 and
+  CB4D16/CB7253 consumers. The RTM split implementation is separate.
+* hkpa26a -> hknnt26a rebuilt 2079 and 2365. Strict 3020 inputs:
+  120119 -> 120111 (-8, no additions); same 567 duplicate names and
+  1431 startup stops (7180 visited). Standalone Gamebryo 14 providers
+  0/0. Still no linked game.
+* test_hk_agent_track.py, test_hk_pair.py and test_hk_system.py passed
+  /Od and /O2. Eight-agent fixture used real allocation, typed dispatch
+  with observed callbacks, compaction, sector transfer and teardown.
+  Checked distinct array/sector tails, both owners and no live sectors.
+  Next: check CB6060 split at CB6BE1/CB6BE8 vs CB6D0C (whole sector).
+  Link log SHA256: 01293877e13dc7c5f3a3b968d26872bc5f61a62e6768ec8be8e6c2050c002c49.

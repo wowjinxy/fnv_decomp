@@ -1,0 +1,41 @@
+"""Win32 agent track: use production allocation, destruction, reduction and pair repair."""
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from test_hk_relocation_support import native_support
+from test_vector_checks import release_image
+from x64_hk_pair import MACHINE
+from x64_sources import prepare_selected_tree
+
+
+def main():
+    cl, env = find_msvc('x86')
+    array = 'src/havok/common/base/container/array/hkarrayutil.cpp'
+    with TemporaryDirectory(prefix='hk-nntrack-') as folder:
+        temp = Path(folder)
+        src = temp / 'sources'
+        prepare_selected_tree(ROOT, src, [MACHINE, array], 'x86')
+        s = (src / MACHINE).read_text(encoding='latin1')
+        owner = (src / array).read_text(encoding='latin1')
+        end = '}  // namespace fnv_00c909d0'
+        code = owner[owner.index('namespace fnv_00c909d0 {'):owner.index(end) + len(end)]
+        code += '\n' + s[s.index('static __forceinline void ConstructSectorPointers'):s.index('char* CFE820Allocate')]
+        code += s[s.index('__forceinline hkAgent3::DestroyFunc'):s.index('__forceinline hkMemoryAllocator& hkContainerHeapAllocator')]
+        assert 'fnv_win32_hk_agent_track.inl' in code
+        (temp / 'machine.inl').write_text(code, encoding='latin1')
+        support = native_support(cl, env, temp, src, reflection=False)
+        for mode in ('Od', 'O2'):
+            exe = temp / (mode + '.exe')
+            subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
+                            '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
+                            str(ROOT / 'tools/x64/hk_agent_track_smoke.cpp'), '/Fe:' + str(exe),
+                            *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
+            subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
+            release_image(exe)
+            print('Win32', mode, 'agent sector transfer, compaction and destroy passed')
+
+
+if __name__ == '__main__':
+    main()
