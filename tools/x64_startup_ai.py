@@ -397,6 +397,32 @@ const MobileObjectProcessArray* ProcessLists::GetProcessArray() const { return &
 
 
 def port_ai(source, path):
+    # The matching build uses case-insensitive local Actor.h/MobileObject.h
+    # includes. Only the two header units own the out-of-line methods.
+    if path == 'src/fallout/ai/actor_h_unit.cpp':
+        return '#define FNV_ACTOR_METHODS\n' + source
+    if path == 'src/fallout/ai/mobileobject_h_unit.cpp':
+        return '#define FNV_MOBILE_POSITION\n' + source
+    if path.lower() == 'src/fallout/ai/actor.h':
+        pos = source.index('// @fnv 0x0087d6f0')
+        end = source.rindex('#endif')
+        return source[:pos] + '#ifdef FNV_ACTOR_METHODS\n' + source[pos:end] + '#endif\n' + source[end:]
+    if path.lower() == 'src/fallout/ai/mobileobject.h':
+        # 00436AA0 also returns a dialogue list in actor.cpp, but here it
+        # returns the address of the reference's position, not a list.
+        pos = source.index('// @fnv 0x008ae4c0')
+        body = source[pos:source.index('// The original linker folded')]
+        body, count = re.subn(
+            r'reinterpret_cast<NiPoint3\*>\(\s*reinterpret_cast<TESTopicInfo\*>\(const_cast<MobileObject\*>\(this\)\)->GetAddTopicList\(\)\)',
+            '&const_cast<MobileObject*>(this)->data.Location', body)
+        if count != 3:
+            raise ValueError('Expected three raw position reads in MobileObject::GetPos')
+        body = body.replace('*&const_cast<MobileObject*>(this)->data.Location', 'data.Location')
+        return source[:pos] + '''#ifdef FNV_MOBILE_POSITION
+#ifndef _WIN64
+static_assert(offsetof(TESObjectREFR, data) + offsetof(PlacedObjectInfo, Location) == 0x30);
+#endif
+''' + body + '#endif\n#endif\n'
     source = port_media_threads(source, path)
     source = port_frame_world(source, path)
     if path == 'src/fallout/ai/character.cpp':

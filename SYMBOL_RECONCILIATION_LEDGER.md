@@ -1056,3 +1056,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict retained link 122750 -> 122739 (-11 names, -18 mentions).
   No additions, 595 duplicate names, 1431 depth-six blockers, LNK1120.
   Next: separate the duplicate actor and mobile header definitions.
+
+### Win32 actor and mobile header ownership
+
+* Native units 0255 and 0382 own the eight actor routines and the one
+  mobile position routine respectively. 0254 keeps the list accessor.
+  0258, 0259 and 0264 no longer emit the same ten definitions through
+  case-insensitive local header includes. All 22 mapped routines outside
+  0382 kept their instruction bytes, relocation offsets and targets
+  (nine changed compiler-generated string labels had identical data).
+* 008AE4C0 uses 00436AA0 three times for the position at +30. Read
+  data.Location directly instead of casting the mobile to TESTopicInfo.
+  tools/test_mobile_position.py passed /Od and /O2 with isolated inputs
+  for walking, missing water, rotating scratch storage and height limits.
+* Strict retained link: 595 -> 585 duplicate names (-33 occurrences);
+  same 122739 missing names with 130 fewer mentions. Depth-six set
+  unchanged (1431). Still LNK1120. Next: Actor movement mode slot 8.
