@@ -51,6 +51,13 @@ public:
                           f'{var}->removeReference();')
         if path.endswith('util.cpp'):
             span('struct S00dcd720_Bool\n', 'BSAudio* __cdecl _FUN_00c85750();', 0)
+            span('template <typename T> inline void S00dcdf70_construct(', 'struct SpawnedItem\n', 1)
+            span('extern "C" void* __cdecl Runtime_EvaluateValue_00d32ad0(',
+                 '// Resolves the collision data pointer', 0, '#include "fnv_win32_hk_track.inl"\n')
+            s = s.replace('Runtime_EvaluateValue_00d32ad0(entry, data)',
+                          'Runtime_EvaluateValue_00d32ad0(reinterpret_cast<int>(entry), reinterpret_cast<char*>(data))')
+            s = s.replace('void** agent1nTrackOut, int trackInfoOut)',
+                          'void** agent1nTrackOut, hkpSerializedTrack1nInfo* trackInfoOut)')
             span('namespace fnv_00dce9e0 {', 'struct AgentKey\n', 1)
             span('int hkpSaveContactPointsUtil_serializeEntry(S00dcd720_Src*', 'struct ResourceDce;', 1,
                  'extern "C" void hkString_memCpy(void*, const void*, int);\n'

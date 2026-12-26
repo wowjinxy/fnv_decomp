@@ -1,4 +1,3 @@
-#include "fnv_win32_hk_byte_array.inl"
 #include <cstring>
 
 template<class T>
@@ -21,7 +20,7 @@ int __cdecl hkpSaveContactPointsUtil_serializeCollisionEntry(
     void* track = nullptr;
     if (hkpSaveContactPointsUtil_serializeEntry(reinterpret_cast<CollisionRecordHeader*>(entry),
             1, reinterpret_cast<DCD6A0Context**>(collisionInput), &size, &agentType, &track,
-            reinterpret_cast<int>(&out->m_trackInfo)))
+            &out->m_trackInfo))
         return 1;
     out->m_agentType = static_cast<hkInt8>(agentType);
     if (size)

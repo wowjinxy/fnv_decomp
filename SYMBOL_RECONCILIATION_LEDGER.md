@@ -3742,3 +3742,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   calls. Next: D32AD0 and DCDF70 nested track serialization. No full
   save/load round trip claimed.
   Link log SHA256: 4ec845cfa4c14584ac0b27e17044ca64116f9848e090031afd844ec6ea3c8e95.
+
+### 2026-12-26: Win32 recursive contact track save
+
+* DCD550 / DCDF70 share the entry decoder and 18h track. D32AD0 is
+  the existing C++ helper returning the second argument +10h. The
+  0126C308 sector layout uses a 10h prefix and 1F0h payload. Walk
+  the allocated bytes only, copy all 200h bytes and record offsets
+  relative to the payload. An empty or rejected child is released.
+* hken26b -> hktr26a: rebuilt 2452. Strict 3020 inputs: 120209 ->
+  120205 (-4, none added), same 567 duplicates, same 1431 startup
+  stops (7180 visited). 14-provider Gamebryo link clean. No EXE.
+* test_hk_entry.py /Od and /O2 passed for direct and convex-list
+  nesting, second-sector offsets, tail copies and failure cleanup.
+  The isolated dispatcher supplies agent keys, not real game physics.
+  Next: DCDE10 and nested track restore; round trip not yet tested.
+  Link log SHA256: 759590217df9c2dc7fbfcce36e23e71beb3cd7cd727c4f914f6824c2d766eee6.

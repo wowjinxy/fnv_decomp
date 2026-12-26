@@ -9,10 +9,10 @@
 #include <fnv_win32_hk_collision_entry.h>
 #include <entry_types.inl>
 
-// Cases 0/1 and 6/14 never descend into another agent.
-int hkpSaveContactPointsUtil_getSerializedAgentType(AgentKey) { assert(false); return 0; }
-void* Runtime_EvaluateValue_00d32ad0(void*, void*) { assert(false); return nullptr; }
-int hkpSaveContactPointsUtil_serialize1nTrack(void*, DCD6A0Context**, int) { assert(false); return 1; }
+// Only the dispatcher key is synthetic; exercise the production recursive decoder.
+int hkpSaveContactPointsUtil_getSerializedAgentType(AgentKey key) { return reinterpret_cast<int>(key.value); }
+#include <track_address.inl>
+#include <fnv_win32_hk_track.inl>
 #include <decode.inl>
 #include <fnv_win32_hk_serialize_entry.inl>
 
@@ -155,6 +155,51 @@ static void save(Heap& heap)
     b->removeReference();
 }
 
+static void nested(Heap& heap)
+{
+    DCD6A0Context dispatch{};
+    auto* input = &dispatch;
+    for (int type : {5, 6}) {
+        dispatch.m_entries[0].m_key = reinterpret_cast<DCD6A0AgentFunc>(type);
+        for (int command : {1, 6}) {
+            heap.n = 0;
+            ContactSector blank{}, parent{}, leaf{};
+            leaf.bytesAllocated = 16;
+            leaf.data[0] = command;
+            leaf.data[495] = 0x77;
+            parent.bytesAllocated = 64;
+            parent.data[0] = 1;
+            parent.data[16] = 2;
+            parent.data[19] = 48;
+            parent.data[495] = 0x5a;
+            hkpAgent1nSector* top[] = {reinterpret_cast<hkpAgent1nSector*>(&blank),
+                                       reinterpret_cast<hkpAgent1nSector*>(&parent)};
+            hkpAgent1nSector* bottom[] = {reinterpret_cast<hkpAgent1nSector*>(&leaf)};
+            int offset = type == 5 ? 48 : 32;
+            using Sectors = hkArray<hkpAgent1nSector*>;
+            auto* embedded = ::new(parent.data + offset) Sectors(bottom, 1, 1);
+            Sectors roots(top, 2, 2);
+            {
+                hkpSerializedTrack1nInfo out;
+                const int result = hkpSaveContactPointsUtil_serialize1nTrack(&roots, &input, &out);
+                assert(result == (command == 6));
+                assert(out.m_sectors.getSize() == (result ? 1 : 2));
+                assert(out.m_subTracks.getSize() == (result ? 0 : 1));
+                if (!result) {
+                    auto* child = out.m_subTracks[0];
+                    assert(child->sectorIndex == 1 && child->offsetInSector == offset);
+                    assert(child->m_sectors.getSize() == 1 && !child->m_subTracks.getSize());
+                    assert(child->m_sectors[0] != bottom[0] && out.m_sectors[1] != top[1]);
+                    assert(!memcmp(child->m_sectors[0], &leaf, 512));
+                    assert(!memcmp(out.m_sectors[1], &parent, 512));
+                }
+            }
+            assert(heap.n == (command == 6 ? 6 : 9));
+            embedded->~Sectors();
+        }
+    }
+}
+
 int main()
 {
     hkMemoryRouter router;
@@ -164,5 +209,6 @@ int main()
     registration();
     tracks(heap);
     save(heap);
+    nested(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }
