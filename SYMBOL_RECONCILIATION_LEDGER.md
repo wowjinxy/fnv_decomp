@@ -1222,3 +1222,15 @@ the topic-info, topic and quest field reads on DialogueItem.
   /O2 passed including zero and negative steps and byte checks outside
   the timer. Next: 00C70550 needs the controller for the SIMD position
   query at 00C6E300 before converting to game coordinates.
+
+### Win32: controller position callers
+
+* 13 PC calls to 00C6E300: 11 now go through a size/alignment checked
+  adapter, two remain direct in hkvector4.cpp. 00C70550 previously
+  passed only the output buffer and lost the controller. The corrected
+  object passes this in ECX, then converts the four-lane result with
+  00458620. Verified the -410h adjustments in both listener callbacks.
+* Eight objects rebuilt, strict 122676 -> 122663 (-13); no new names
+  or changes to the 584 duplicates or 1431 depth-six blockers. LNK1120.
+  COFF check only: runtime position requires the rotation, borrowed
+  proxy position, slot 37 and zero fallback to be connected next.
