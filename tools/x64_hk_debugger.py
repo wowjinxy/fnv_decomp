@@ -29,7 +29,19 @@ def world_listeners(source):
     b = source.index('\n}', a)
     body = source[a:b].replace('IncrementCounter();', 'reinterpret_cast<hkpWorld*>(this)->lock();')
     body = body.replace('hkpWorld_unlock();', 'reinterpret_cast<hkpWorld*>(this)->unlock();')
-    return source[:a] + body + source[b:] + '\n#include "fnv_win32_hk_world_listeners.inl"\n'
+    return source[:a] + body + source[b:] + '''
+#include "fnv_win32_hk_world_listeners.inl"
+#include "fnv_win32_hk_config_copy.h"
+static_assert(offsetof(Src_00c91c50, p50) == 0x50 && offsetof(Src_00c91c50, p84) == 0x84);
+static_assert(offsetof(Src_00c91c50, p_1bc) == 0x1bc && offsetof(Src_00c91c50, b_340) == 0x340);
+static_assert(sizeof(Dst_00c91c50) == 0xf0 && offsetof(Dst_00c91c50, b_e0) == 0xe0);
+static_assert(offsetof(Dst_00c91c50, p58) == 0x58 && offsetof(Dst_00c91c50, p6c) == 0x6c);
+static_assert(offsetof(Dst_00c91c50, f_90) == 0x90);
+void FnvWorld::copyConfiguration(hkpWorld* world, hkpWorldCinfo* config)
+{
+    reinterpret_cast<Src_00c91c50*>(world)->hkpWorld_getCinfo(reinterpret_cast<Dst_00c91c50*>(config));
+}
+'''
 
 
 def context_listeners(source):
@@ -58,12 +70,14 @@ def context_listeners(source):
         source = source[:a] + source[b:]
     # Both inspection paths consume a C929E0 result. Preserve that real
     # dependency until the system builder is implemented.
-    source = '#include "fnv_win32_hk_inspection.inl"\n' + source
+    source = '#include "fnv_win32_hk_inspection.inl"\n#include "fnv_win32_hk_config_copy.h"\n' + source
+    source = source.replace('w->hkpWorld_getCinfo(e);',
+                            'FnvWorld::copyConfiguration(reinterpret_cast<hkpWorld*>(w), reinterpret_cast<hkpWorldCinfo*>(e));')
     for start, end, replacement in (
         ('struct S_00cd2080_Lists\n', 'struct S_00cd2080_Class\n',
          'struct S_00cd2080_Param;\n'),
         ('struct CD22Table\n', 'struct CD22Owner\n',
-         'struct CD22Registry { void hkpWorld_getCinfo(CD22Elem* info); };\n\n'),
+         'struct CD22Registry;\n\n'),
         ('    S_00cd2080_Lists* lists =', '\n}',
          '''    FnvPhysics::inspect(reinterpret_cast<hkpWorld*>(w)->getWorldAsOneSystem(),
                         &S_00cd2080_Listener::onEvent, pListener0, pListener1, pListener3, pListener2);'''),

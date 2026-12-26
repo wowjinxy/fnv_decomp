@@ -1,4 +1,6 @@
 #include <cassert>
+#include <cmath>
+#include <xmmintrin.h>
 #include <fnv_native_havok_memory.h>
 #include <fnv_native_havok_services.h>
 #include <hkReferencedObject.h>
@@ -21,6 +23,8 @@ public:
 class hkVisualDebugger;
 #include <fnv_win32_hk_context_worlds.inl>
 #include <fnv_win32_hk_inspection.inl>
+using LocalM128 = __m128;
+#include "world_copy.inl"
 
 using namespace FnvWorld;
 using Operation = void(*)(hkpWorld*, void*);
@@ -159,6 +163,44 @@ static void inspection()
     assert(events == 12345 && drops == 2);
 }
 
+static void configCopy()
+{
+    Src_00c91c50 src{};
+    Dst_00c91c50 dst{};
+    Sub_08 step{};
+    Sub_78 collision{};
+    Sub_78_70 properties{};
+    Sub_80 dispatcher{};
+    src.p08 = &step;
+    src.p78 = &collision;
+    collision.p70 = &properties;
+    src.p80 = &dispatcher;
+    src.f_cc = 11;
+    src.f_d0 = 22;
+    src.f_308 = 9;
+    src.b_340 = 5;
+    dst.pad94[0] = 77;
+    auto* token = new Snapshot;
+    src.p7c.m_p = src.p84.m_p = src.p50.m_p = token;
+    auto copy = [&] {
+        FnvWorld::copyConfiguration(reinterpret_cast<hkpWorld*>(&src), reinterpret_cast<hkpWorldCinfo*>(&dst));
+    };
+    copy();
+    assert(dst.b_28 == 3 && !dst.b_29 && dst.b_74 == 5);
+    assert(dst.f_90 == 22 && dst.pad94[0] == 77 && dst.f_88 == 3);
+    assert(token->getReferenceCount() == 4);
+    int border[14]{};
+    border[12] = 2;
+    border[13] = 1;
+    src.p_1bc = border;
+    copy();
+    assert(dst.b_28 == 2 && dst.b_29 == 1 && token->getReferenceCount() == 4);
+    src.p7c.m_p = src.p84.m_p = src.p50.m_p = nullptr;
+    copy();
+    assert(!dst.p58.m_p && !dst.p5c.m_p && !dst.p6c.m_p && token->getReferenceCount() == 1);
+    token->removeReference();
+}
+
 int main()
 {
     hkMemoryRouter router;
@@ -167,6 +209,7 @@ int main()
     hkMemoryRouter::replaceInstance(&router);
     transitions();
     inspection();
+    configCopy();
     {
         hkpWorld world;
         world.lock();

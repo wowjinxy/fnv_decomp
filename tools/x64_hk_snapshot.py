@@ -39,6 +39,8 @@ static_assert(offsetof(hkpPhysicsData, m_systems) == 12);
         assert s.count('// @fnv ') == 1 and '// @fnv 0x00d48370' in s
         s = '#include "fnv_win32_hk_physics_data.inl"\n'
     elif path == SERIALIZE + 'hkpphysicsdata.cpp':
+        s = '#include "fnv_win32_hk_config_copy.h"\n' + s
+        s = s.replace('    void hkpWorld_getCinfo(void*);\n', '')
         span('extern int DAT_010cf9a4;', 'int __cdecl CompareStringsCaseInsensitive(')
         span('struct BigType\n', 'struct SmallType\n')
         span('struct HostType\n', '// @fnv 0x00d4c2d0', '''static_assert(sizeof(SmallType) == 0x50);
@@ -47,7 +49,7 @@ static_assert(offsetof(SmallType, m_ppData) == 0x44);
         span('void HostType::hkpPhysicsData_populateFromWorld(', '    if (saveContactPoints', '''void hkpPhysicsData::populateFromWorld(hkpWorld* source, unsigned char saveContactPoints)
 {
     auto* world = reinterpret_cast<ClientType*>(source);
-    world->hkpWorld_getCinfo(snapshotConfig());
+    FnvWorld::copyConfiguration(source, snapshotConfig());
     auto* array = &m_systems;
     world->hkpWorld_getWorldAsSystems(array);
 

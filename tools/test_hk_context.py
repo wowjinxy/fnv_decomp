@@ -37,6 +37,9 @@ def main():
         methods += function((inc / 'fnv_native_world_callbacks.inl').read_text(encoding='latin1'),
                             'template<class Listener, class Arg>\nvoid NotifyWorld(')
         (temp / 'context_methods.inl').write_text(methods, encoding='latin1')
+        config = world[world.index('struct HkRefPtr {'):world.index('struct MatchAllocator {')]
+        config += world[world.index('#include "fnv_win32_hk_config_copy.h"'):]
+        (temp / 'world_copy.inl').write_text(config, encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')

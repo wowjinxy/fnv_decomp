@@ -3608,3 +3608,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   reference-counted fixtures with an extra outstanding owner. Next:
   verify C91C50 configuration stores and C90B80 construction.
   Link log SHA256: c68f5b709046b9ede7453b1039ab6d6db3d98ab1915a9c036a55677c8c864e14.
+
+### 2026-12-26: Win32 inspector and serializer world configuration
+
+* CD22F0 and D4C2D0 both call C91C50. Route through the existing
+  implementation with layout checks on the input/output views. Preserve
+  both PC writes to +90 (from +CC and +D0), not +94. C687B0 also calls
+  this routine, but its secondary pointer adjustment needs separate work.
+* hkins26a -> hkcc26a: only 2333, 2461 and 2464 changed. Strict 3020
+  inputs: 120301 -> 120299 (-2, no additions), 567 duplicates and 1431
+  startup stops unchanged (7180 visited). No EXE. test_hk_context and
+  test_hk_physics_data passed /Od and /O2: repeated assignments retain
+  the same references; clearing releases three. Checked +94 and border
+  fallback. Next: C90B80 construction in the debugger configuration array.
+  Link log SHA256: fe9dde1125f6de7e4c26573fadfbc2eb4d098ad52bbd1a4a72069441ebd6b6e5.
