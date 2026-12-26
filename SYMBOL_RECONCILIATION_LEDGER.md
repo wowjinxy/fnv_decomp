@@ -879,3 +879,24 @@ The first names the separate int-returning FUN_007aafb0_Class::GetCharacterPoint
 The exact KeyString constructor map is 0x0044A4C0 (58-byte sole catalog owner recipe2634 ??0FUN_0044a4c0@@QAE@PBD@Z). Its existing tracked source at 6488-6516 constructs a different StringBase125(Allocator125()) and calls existing fopen_0044a730(false,0) and AssignCString. The canonical constructor itself has a material strict duplicate owner: x86 LNK2005 row652 / x64 row651, recipe2634 already defined in recipe1051 tesobject_ob1_variant (??0FUN_0044a4c0@@QAE@PBD@Z / ??0FUN_0044a4c0@@QEAA@PEBD@Z). The recipe1051 source at 4669-4699 uses a distinct BxStringVal base, typed storage and reinterpret-cast BxString assignment. Their actual selected ownership and allocator/construction behavior must not be collapsed by the name. The KeyString destructor map is 0x0044A540 (23-byte sole catalog owner recipe1048 std_string_destroy), whose existing fastcall pointer-root source at 249-264 calls a separately declared _Tidy(true,0), not a proven native KeyString destructor or matching allocator. The bound map is 0x00825C00 (17-byte sole catalog owner recipe613 GameTimerRecord::GetTime in src/fallout_shared/animation.cpp 2369-2373, returning iLastTime); the catalog has 280 reference records/211 distinct spellings for that address. Do not identify the string's bound behavior or alias the timer-class native method because the original caller uses this address. Likewise the constructor address has 54 mapped records/41 distinct spellings, the destructor 14/12; neither is authority for blanket aliasing.
 
 This checked-character lane now ranks ahead of the broader ReplaceSubstring shell as a possible narrow future reconciliation: the existing 0x007AAFB0 body could be reviewed for ownership on the existing KeyString::GetCharacterPointerChecked(unsigned int) char& declaration, preserving its bounds condition, actual existing _Myptr data-pointer transfer and full-width return, rather than a new replacement implementation or integer reinterpretation. No change is proposed or applied here. Actual unique selected provider metadata, constructed native KeyString receiver layout, signed-byte caller use, constructor duplicate ownership, destructor/allocator/lifetime and separate bound helper evidence still need independent qualification before any binding. Do not retype other aliases, use the duplicate constructor as a shortcut or assume the original function's const qualifier. All ordinary control, string, object/storage and prior candidate HOLDs remain. Measured integrated u24 counts are unchanged; work is paused without any revised native trial, source integration or runtime claim.
+
+### Isolated native candidate: ReplaceSubstring buffer access (recipe 1048)
+
+Based on ba68fa3d, with getter checkpoint 97ede84c. Native-only member definitions
+for fnv_007ab0a0 use its own proxy, 16-byte union, unsigned size and capacity.
+No global string alias or change to the matching recipe. The six getter calls in
+PC 0x007AB0A0 and each retained caller agree. The x86 getter matches all 45 PC
+bytes at 0x0044A970. The inside test (0x0044AB90), size/terminator write
+(0x0044A880) and single-character assignment (0x0044A8C0) match after accounting
+for the verified call relocations. Both native callers retain their original
+instructions and references. Run `py -3 -B tools/test_replace_string.py` for
+the isolated x86/x64 /Od and /O2 storage, range and terminator tests.
+
+Strict local relinks replacing only 1048 in each u24 response file removed
+_Myptr, _Inside, _Eos (fnv_007ab0a0) and std_char_traits_char_assign
+(fnv_0044a880). No additions or other count changes: x86 122876 -> 122872,
+x64 122960 -> 122956 unresolved, 595 duplicate names each. Neither link
+produced a game. None of these symbols was a u24 depth-six stop. This is not
+a fresh integrated build or proof of the surrounding allocation, growth or
+replacement operations. The separate global c_str wrapper (0x0044A560) was
+not missing under this name and remains unchanged.
