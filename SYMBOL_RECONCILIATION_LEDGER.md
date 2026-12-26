@@ -3440,3 +3440,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: finish-loaded physics-data vtable, reflection dependencies including
   hkpWorldObject and hkpPhantom, conversion listener and world export.
   Link log SHA256: 372c1adf4004546519ea35e5b7a4e9ac4985abd9c11afa9b25813fbff0441db4.
+
+### 2026-12-26: Win32 physics snapshot type registration
+
+* FBEC50 initializes the six words at 01268B84: name, finish (D48350),
+  cleanup (D48330), compiler vtable (D48360), RTTI, and 24-byte size.
+  Distinct from the reflection descriptor at 01268B9C. Finish preserves
+  all 20 non-vptr bytes. Cleanup calls virtual slot zero with flag zero.
+  Registration needs no TLS router or runtime data from the PC image.
+* test_hk_physics_data, staged and fresh, /Od and /O2: verified raw RTTI,
+  null finish, loaded reference and array bytes, borrowed system cleanup
+  and no object deallocation for in-place destruction.
+* hkphys26b -> hkinfo26a: six units, 3020 inputs. Strict 120381 -> 120375
+  (-6 names, no additions); duplicate set unchanged at 567. Same startup
+  frontier (7180 visited, 1431 stops). No EXE. Next: verified leaf
+  descriptors for the world object and phantom; world export remains open.
+  Link log SHA256: 735b57acd81a673079684014524df74b1198da5adf9e547a8b85732e603134ca.

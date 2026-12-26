@@ -47,6 +47,9 @@ hkpWorldCinfo* hkpPhysicsData::snapshotConfig()
 // @fnv 0x00d4c220
 hkpPhysicsData::hkpPhysicsData() : m_worldCinfo(nullptr) {}
 
+// D48350 installs the vptr only: do not initialize loaded member bytes.
+hkpPhysicsData::hkpPhysicsData(FinishingFlag flag) : hkReferencedObject(flag), m_systems(flag) {}
+
 // @fnv 0x00d4c250
 hkpPhysicsData::~hkpPhysicsData()
 {

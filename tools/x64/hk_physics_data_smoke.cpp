@@ -4,6 +4,8 @@
 #include <hkpPhysicsData.h>
 #include <hkMemoryRouter.h>
 #include <hkpWorldCinfo.h>
+#include <original_aggregate_initializers_o2.h>
+#include <fnv_win32_hk_physics_info.inl>
 
 static int step;
 struct Heap final : bhkMemoryAllocator {
@@ -40,6 +42,20 @@ int main()
     Heap heap;
     hkMemoryRouter::replaceInstance(&router);
     router.setHeap(&heap);
+    auto& fields = g_01268b84.e;
+    assert(!std::strcmp(static_cast<const char*>(fields[0]), "hkpPhysicsData"));
+    assert(fields[4] == &typeid(hkpPhysicsData) && reinterpret_cast<unsigned>(fields[5]) == 24);
+    assert(!std::strcmp(typeid(hkpPhysicsData).raw_name(), ".?AVhkpPhysicsData@@"));
+    auto finish = reinterpret_cast<void(__cdecl*)(int*)>(const_cast<void*>(fields[1]));
+    auto cleanup = reinterpret_cast<void(__cdecl*)(void*)>(const_cast<void*>(fields[2]));
+    finish(nullptr);
+    alignas(hkpPhysicsData) unsigned char saved[24]{};
+    int words[] = {0, 0x00030000, 0, 0, 0, int(0x80000004u)};
+    std::memcpy(saved, words, sizeof(saved));
+    finish(reinterpret_cast<int*>(saved));
+    assert(!std::memcmp(saved, &fields[3], sizeof(void*)));
+    assert(!std::memcmp(saved + 4, words + 1, 20));
+    cleanup(saved);
     {
         hkpPhysicsData data;
         assert(!data.m_worldCinfo && data.getReferenceCount() == 1);
@@ -75,9 +91,12 @@ int main()
     assert(held->getReferenceCount() == 1);
     hkpPhysicsSystem* borrowed[] = {reinterpret_cast<hkpPhysicsSystem*>(held)};
     {
-        hkpPhysicsData other;
-        other.m_systems._useExternalArray(borrowed, 1);
-        other.m_systems.m_iElementCount = 1;
+        words[3] = reinterpret_cast<int>(borrowed);
+        words[4] = 1;
+        std::memcpy(saved, words, sizeof(saved));
+        finish(reinterpret_cast<int*>(saved));
+        assert(!std::memcmp(saved + 4, words + 1, 20));
+        cleanup(saved);
     }
     assert(step == 9);
     hkMemoryRouter::replaceInstance(nullptr);

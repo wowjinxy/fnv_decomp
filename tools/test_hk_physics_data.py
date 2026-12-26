@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
-from x64_hk_snapshot import PHYSICS_CLASS
+from x64_hk_snapshot import AGGREGATES, PHYSICS_CLASS
 from x64_sources import prepare_selected_tree
 
 
@@ -22,7 +22,8 @@ def main():
             src = args.build.resolve() / 'sources'
         else:
             src = temp / 'sources'
-            prepare_selected_tree(ROOT, src, [PHYSICS_CLASS], 'x86')
+            prepare_selected_tree(ROOT, src, [PHYSICS_CLASS, AGGREGATES], 'x86')
+        assert 'fnv_win32_hk_physics_info.inl' in (src / AGGREGATES).read_text(encoding='latin1')
         assert 'fnv_win32_hk_physics_data.inl' in (src / PHYSICS_CLASS).read_text(encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):

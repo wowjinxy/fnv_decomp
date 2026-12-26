@@ -4,6 +4,7 @@ from x64_hk_array_writer import SNAPSHOT
 SERIALIZE = 'src/havok/physics/utilities/serialize/'
 PHYSICS_CLASS = SERIALIZE + 'hkpphysicsdataclass.cpp'
 ROOT_CONTAINER = 'src/havok/common/serialize/util/hkrootlevelcontainer.cpp'
+AGGREGATES = 'src/generated/aggregate_initializers_o2.cpp'
 
 
 def port_world_snapshot(s, path):
@@ -24,6 +25,7 @@ def port_world_snapshot(s, path):
         s = s.replace('class hkpWorldCinfo;', 'class hkpWorld;\nclass hkpWorldCinfo;')
         s = s.replace('public:', '''public:
     hkpPhysicsData();
+    explicit hkpPhysicsData(FinishingFlag flag);
     ~hkpPhysicsData() override;
     static void operator delete(void*);
     hkpWorldCinfo* snapshotConfig();
@@ -65,7 +67,12 @@ static_assert(offsetof(SmallType, m_ppData) == 0x44);
         span('void* key = reinterpret_cast<S00cc0850_Registry*>', 'if (found == 0)',
              'void* found = slot->findObjectByType(hkpPhysicsDataClass.getName(), nullptr);\n            ')
         s = s.replace('slot->ProcessEntries_00d48150(names[i], 0)', 'slot->findObjectByName(names[i], nullptr)')
+    elif path == AGGREGATES:
+        span('Agg6 g_01268b84(', '// @fnv 0x00fbecc0', '#include "fnv_win32_hk_physics_info.inl"\n')
     elif path == 'src/staging/blk_00d40000_o2.cpp':
+        span('extern int DAT_010cf9a4;', 'struct FUN_00d49580_vtbl')
+        span('struct FUN_00d48330_vt', '// @fnv 0x00d49510')
+        span('extern int DAT_010cf9a4;', 'struct S_00d483a0_Result')
         s = s.replace('extern int DAT_01268b9c;', 'class hkClass;\nextern hkClass hkpPhysicsDataClass;')
         s = s.replace('return &DAT_01268b9c;', 'return &hkpPhysicsDataClass;')
     elif path == 'src/staging/blk_00c60000_o2.cpp':
