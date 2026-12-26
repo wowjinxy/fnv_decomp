@@ -15,6 +15,7 @@ int hkpSaveContactPointsUtil_getSerializedAgentType(AgentKey key) { return reint
 #include <fnv_win32_hk_track.inl>
 #include <decode.inl>
 #include <fnv_win32_hk_serialize_entry.inl>
+#include <fnv_win32_hk_restore_entry.inl>
 
 using Entry = hkpSerializedAgentNnEntry;
 struct Heap : bhkMemoryAllocator {
@@ -192,10 +193,64 @@ static void nested(Heap& heap)
                     assert(child->m_sectors[0] != bottom[0] && out.m_sectors[1] != top[1]);
                     assert(!memcmp(child->m_sectors[0], &leaf, 512));
                     assert(!memcmp(out.m_sectors[1], &parent, 512));
+                    Sectors restored;
+                    assert(!hkpSaveContactPointsUtil_deserialize1nTrack(&out, &input, &restored));
+                    assert(restored.getSize() == 2 && restored[1] != out.m_sectors[1]);
+                    auto* sector = reinterpret_cast<ContactSector*>(restored[1]);
+                    auto* copy = reinterpret_cast<Sectors*>(sector->data + offset);
+                    assert(sector->data[495] == 0x5a && copy->getSize() == 1);
+                    assert(copy->m_data != bottom && copy->m_data != child->m_sectors.m_data);
+                    assert((*copy)[0] != bottom[0] && (*copy)[0] != child->m_sectors[0]);
+                    assert(!memcmp((*copy)[0], &leaf, 512));
+                    heap.blockFree((*copy)[0], 512);
+                    copy->~Sectors();
+                    heap.blockFree(restored[0], 512);
+                    heap.blockFree(restored[1], 512);
                 }
             }
-            assert(heap.n == (command == 6 ? 6 : 9));
+            assert(heap.n == (command == 6 ? 6 : 14));
             embedded->~Sectors();
+        }
+    }
+}
+
+static void restore()
+{
+    DCD6A0Context dispatch{};
+    auto* input = &dispatch;
+    Entry saved;
+    memset(saved.m_nnEntryData, 0x41, 160);
+    for (int command : {2, 4, 6}) {
+        for (int type : {1, 4, 5, 6, 9}) {
+            alignas(16) unsigned char live[144];
+            memset(live, 0xab, sizeof(live));
+            live[0] = command;
+            live[1] = 0;
+            auto run = [&] {
+                return hkpSaveContactPointsUtil_deserializeEntry(&saved, type, &saved.m_trackInfo, &input, live);
+            };
+            dispatch.m_entries[0].m_key = nullptr;
+            assert(run() == 1 && live[24] == 0xab);
+            dispatch.m_entries[0].m_key = reinterpret_cast<DCD6A0AgentFunc>(type);
+            if (command == 6) {
+                assert(run() == 1 && live[24] == 0xab);
+                continue;
+            }
+            assert(!run());
+            assert(live[2] == (type <= 5 ? 0x41 : 0xab) && live[3] == live[2]);
+            assert(live[23] == 0xab && live[24] == 0x41 && live[127] == 0x41 && live[128] == 0xab);
+            int start = command == 2 ? 32 : 48;
+            if (type >= 5) {
+                using Sectors = hkArray<hkpAgent1nSector*>;
+                auto* a = reinterpret_cast<Sectors*>(live + start + (type == 5 ? 16 : 0));
+                assert(!a->m_data && !a->getSize() && a->m_iCapacityState == 0x80000000u);
+                a->~Sectors();
+            }
+            if (type == 5) {
+                saved.m_nnEntryData[start+11] |= 32;
+                assert(!run() && live[start+16] == 0x41);
+                saved.m_nnEntryData[start+11] = 0x41;
+            }
         }
     }
 }
@@ -210,5 +265,6 @@ int main()
     tracks(heap);
     save(heap);
     nested(heap);
+    restore();
     hkMemoryRouter::replaceInstance(nullptr);
 }

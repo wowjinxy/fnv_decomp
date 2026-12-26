@@ -3758,3 +3758,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   The isolated dispatcher supplies agent keys, not real game physics.
   Next: DCDE10 and nested track restore; round trip not yet tested.
   Link log SHA256: 759590217df9c2dc7fbfcce36e23e71beb3cd7cd727c4f914f6824c2d766eee6.
+
+### 2026-12-26: Win32 nested contact track restore
+
+* DCDE10 accepts live commands 2 and 4 only. Check the dispatcher key,
+  copy 68h bytes from +8Ch to +18h and restore bytes 2-3 for types
+  1-5 only. The convex-list flag can skip relocation; otherwise D32AC0
+  selects the nested header. DCD950 copies sectors before reconstructing
+  child arrays at saved offsets; no saved addresses are reused as live
+  array buffers.
+* hktr26a -> hkrs26a: rebuilt 2452. Strict 3020 inputs, 120205 ->
+  120201 (-4, none added); 567 duplicate names and 1431 startup stops
+  unchanged (7180 visited). Gamebryo
+  14-provider probe clean. No game executable.
+* test_hk_entry.py /Od and /O2 passed nested track save/restore,
+  buffer independence, agent mismatch, both payload offsets, selective
+  header restore and copy bounds. Synthetic dispatcher keys, not a game
+  save test. Next: validate the outer DCE180 call and destroyOldEntry.
+  Link log SHA256: 1150edfd46ffbe6ddc7878b539a984b2583213c5b2ba328012ae5013572cc1ac.

@@ -25,8 +25,10 @@ def main():
         assert 'fnv_win32_hk_serialize_entry.inl' in s
         assert 'fnv_win32_hk_track.inl' in s
         helper = 'src/staging/blk_00d20000_o2.cpp'
-        (temp / 'track_address.inl').write_text(function((ROOT / helper).read_text(encoding='latin1'),
-                                                         '// @fnv 0x00d32ad0'))
+        addresses = (ROOT / helper).read_text(encoding='latin1')
+        (temp / 'track_address.inl').write_text(function(addresses, '// @fnv 0x00d32ad0')
+                                               + function(addresses, '// @fnv 0x00d32ac0'))
+        assert 'fnv_win32_hk_restore_entry.inl' in s
         info = (src / 'include/fnv_win32_hk_system_info.inl').read_text(encoding='latin1')
         (temp / 'registration.inl').write_text(info[:info.index('void* __cdecl getVtablehkpPhysicsSystem()')])
         decoder = s[s.index('struct DCD6A0Context;'):s.index('struct DCD6A0Item\n')]

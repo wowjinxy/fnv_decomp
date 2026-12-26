@@ -50,6 +50,16 @@ public:
             s = s.replace(f'reinterpret_cast<hkReferencedObject*>({var})->removeReference();',
                           f'{var}->removeReference();')
         if path.endswith('util.cpp'):
+            span('namespace fnv_00dcde10 {', 'struct LocalContext\n', 1)
+            span('struct SrcNode\n', 'struct CollisionRecordHeader\n', 1)
+            s = s.replace('extern "C" int hkpSaveContactPointsUtil_deserializeEntry(NodeDce* serializedEntryIn, '
+                          'int agentType, void* serializedTrack, void* input, void* nnEntry);', '')
+            s = s.replace('hkpSaveContactPointsUtil_deserializeEntry(serializedEntryIn, v, '
+                          '&serializedEntryIn->unk0114, collisionInput, entry)',
+                          'hkpSaveContactPointsUtil_deserializeEntry('
+                          'reinterpret_cast<hkpSerializedAgentNnEntry*>(serializedEntryIn), v, '
+                          'reinterpret_cast<hkpSerializedTrack1nInfo*>(&serializedEntryIn->unk0114), '
+                          'static_cast<DCD6A0Context**>(collisionInput), reinterpret_cast<unsigned char*>(entry))')
             span('struct S00dcd720_Bool\n', 'BSAudio* __cdecl _FUN_00c85750();', 0)
             span('template <typename T> inline void S00dcdf70_construct(', 'struct SpawnedItem\n', 1)
             span('extern "C" void* __cdecl Runtime_EvaluateValue_00d32ad0(',
@@ -61,7 +71,8 @@ public:
             span('namespace fnv_00dce9e0 {', 'struct AgentKey\n', 1)
             span('int hkpSaveContactPointsUtil_serializeEntry(S00dcd720_Src*', 'struct ResourceDce;', 1,
                  'extern "C" void hkString_memCpy(void*, const void*, int);\n'
-                 '#include "fnv_win32_hk_serialize_entry.inl"\n')
+                 '#include "fnv_win32_hk_serialize_entry.inl"\n'
+                 '#include "fnv_win32_hk_restore_entry.inl"\n')
             span('struct DCEInfo\n', None, 1)
     elif path == 'src/staging/blk_00e00000_o2.cpp':
         span('namespace fnv_00e05d10 {', 'void __cdecl ReverseBytesInGroupsOfFour(unsigned char* p);', 1)
