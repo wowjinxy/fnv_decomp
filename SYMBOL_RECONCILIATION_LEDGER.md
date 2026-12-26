@@ -4777,3 +4777,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   count/packed-byte cases, guards and double flip. No game image.
 * Next: compare DA4920 and both transform inversion paths.
   Link log SHA256: 491ccfbb6b8a9fd28a8d4b7b588112d8977d5ba484d88b009f3fccdce436d2d3.
+
+### 2026-12-26: Win32 input flip, inverse pose and shared transpose
+
+* DA4920: all six calls from DA4AA0/DA5B80 now exchange bodies, copy
+  context and manager, negate xyz only and invert the pose via CB21E0.
+  D2E0D9, D35954, 62A960 and 62AC9C also reach CB21E0. Retain the
+  matrix owner's CD4BA0 transpose, including its zero fourth lanes;
+  remove the chain unit's duplicate. The two sign masks differ in w.
+* hkfeature26a -> hkflip26a (5 units, 3020 inputs): 119725 -> 119719
+  unresolved (-6), 566 -> 565 duplicates (-1), no additions. Same
+  1431 startup stops / 7180 reached. Gamebryo 0/0 and dynamics COFF
+  checks passed. /Od and /O2 tests passed for rigid inverse, pointer
+  exchange, unchanged source and destination gaps, velocity w, processor,
+  track, constraints and queue. The game does not link.
+* Next: check the other CB21E0 calls in AABB and box queries.
+  Link log SHA256: 4953aac3b5f496956f0c3f5c878c79c7072cf157b1196db1b910cff3a85cecca.

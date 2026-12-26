@@ -106,6 +106,7 @@ from x64_hk_interpolate import port_interpolate
 from x64_hk_child_input import port_child_input
 from x64_hk_move import port_move
 from x64_hk_feature_cache import port_feature_cache
+from x64_hk_flip_input import port_flip_input
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1254,6 +1255,7 @@ def port_source(source, relative, arch='x64'):
         result = port_child_input(result, relative)
         result = port_move(result, relative)
         result = port_feature_cache(result, relative)
+        result = port_flip_input(result, relative)
     return result
 
 
