@@ -40,7 +40,62 @@ static void checkAttributeCleanup(bool owned) {
     router.setHeap(previous);
 }
 
+static void checkSceneCleanup() {
+    struct Recorder : bhkMemoryAllocator {
+        int count = 0;
+        int order[5]{};
+        void blockFree(void* p, int bytes) override {
+            assert(count < 5);
+            order[count++] = bytes;
+            bhkMemoryAllocator::blockFree(p, bytes);
+        }
+    } heap;
+    auto& router = hkMemoryRouter::getInstance();
+    auto* previous = &router.heap();
+    router.setHeap(&heap);
+    auto initialize = [](void* storage) {
+        // Finish-loaded arrays point at packed (non-owned) buffers.
+        std::memset(storage, 0, sizeof(hkxNode));
+        auto* n = ::new(storage) hkxNode(FinishingFlag(1));
+        n->m_memSizeAndFlags = sizeof(hkxNode);
+        n->m_referenceCount = 1;
+        n->m_attributeGroups.m_iCapacityState = n->m_children.m_iCapacityState =
+            n->m_annotations.m_iCapacityState = n->m_keyFrames.m_iCapacityState = 0x80000000u;
+        return n;
+    };
+    alignas(hkxNode) unsigned char childBytes[sizeof(hkxNode)];
+    auto* child = initialize(childBytes);
+    auto* node = initialize(heap.blockAlloc(sizeof(hkxNode)));
+    void* vtable;
+    std::memcpy(&vtable, node, sizeof(vtable));
+    assert(vtable == Object_ProcessAndReturnValue_00dfd800());
+    node->m_object.object = child;
+    child->addReference();
+    hkxNode* kids[] = {child, nullptr, child};
+    child->addReference();
+    child->addReference();
+    node->m_children._useExternalArray(kids, 3);
+    node->m_children.m_iElementCount = 3;
+    hkArrayUtil::_reserve(heap, &node->m_keyFrames, 2, sizeof(SceneMatrix));
+    hkArrayUtil::_reserve(heap, &node->m_annotations, 1, sizeof(SceneAnnotation));
+    auto* ann = ::new(node->m_annotations.m_data) SceneAnnotation;
+    ann->description = "note";
+    node->m_annotations.m_iElementCount = 1;
+    hkArrayUtil::_reserve(heap, &node->m_attributeGroups, 1, sizeof(hkxAttributeGroup));
+    ::new(node->m_attributeGroups.m_data) hkxAttributeGroup;
+    node->m_attributeGroups.m_iElementCount = 1;
+    assert(child->getReferenceCount() == 4);
+    delete static_cast<hkReferencedObject*>(node);
+    assert(!kids[0] && !kids[1] && !kids[2] && child->getReferenceCount() == 1);
+    assert(heap.count == 4 && heap.order[0] == 8 && heap.order[1] == 128 &&
+           heap.order[2] == 16 && heap.order[3] == sizeof(hkxNode));
+    child->~hkxNode();
+    assert(heap.count == 4);
+    router.setHeap(previous);
+}
+
 static void checkAttributes(Reports& log) {
+    checkSceneCleanup();
     checkAttributeCleanup(false);
     checkAttributeCleanup(true);
     hkVtableClassRegistry registry;

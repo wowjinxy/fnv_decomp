@@ -43,6 +43,20 @@ def port_hk_attributes(source, path):
 
     if path == 'include/hkxAttribute.h':
         return source.replace('    enum Hint', '    hkxAttribute();\n    enum Hint')
+    if path == 'include/hkxNode.h':
+        return source.replace('struct SceneMatrix;\nstruct SceneAnnotation;', '''
+struct alignas(16) SceneMatrix { float values[16]; };
+struct SceneAnnotation { float time; hkStringPtr description; };
+struct SceneObjectRef {
+    hkReferencedObject* object;
+    explicit SceneObjectRef(FinishingFlag) noexcept {}
+    ~SceneObjectRef() noexcept {
+        if (object) object->removeReference();
+        object = nullptr;
+    }
+};''').replace('hkReferencedObject* m_object;', 'SceneObjectRef m_object;')
+    if path == NODE:
+        source = source.replace('m_name(flag), m_keyFrames(flag)', 'm_name(flag), m_object(flag), m_keyFrames(flag)')
     if path == ENTRY:
         if re.findall(r'// @fnv 0x00([a-f0-9]{6})', source) != ['e3f8e0']:
             raise ValueError(f'Unexpected attribute constructor: {path}')
@@ -53,6 +67,7 @@ def port_hk_attributes(source, path):
     if path == 'include/hkxAttributeHolder.h':
         return source.replace('class SceneAttribute;', '#include "hkxAttributeGroup.h"').replace(
             'hkArray<SceneAttribute>', '~hkxAttributeHolder() noexcept override;\n'
+            '    static void operator delete(void* storage) noexcept;\n'
             '    hkxAttributeHolder(const hkxAttributeHolder&);\n'
             '    const hkxAttributeGroup* findAttributeGroupByName(const char*) const;\n'
             '    hkReferencedObject* findAttributeObjectByName(const char*, const hkClass*) const;\n'
@@ -67,6 +82,17 @@ def port_hk_attributes(source, path):
             cls, address = 'hkxAttributeGroup', 'dfd840'
         replace(begin, end, '#include "fnv_win32_hk_attribute_cleanup.inl"\n'
                 f'// @fnv 0x00{address}\n{cls}::~{cls}() noexcept {{\n}}\n\n', [address])
+    if path == GROUP_DTOR:
+        # MSVC emits DFD8D0/DFD900's two flag tests from the virtual dtors.
+        replace('struct CpuAllocator\n', '}  // namespace fnv_00dfd8d0',
+                '''// DFD8D0 (holder) and DFD900 (node) use the same deallocation path.
+void hkxAttributeHolder::operator delete(void* storage) noexcept {
+    unsigned short size;
+    std::memcpy(&size, static_cast<const char*>(storage) + 4, sizeof(size));
+    hkMemoryRouter::getInstance().heap().blockFree(storage, size);
+}
+''', ['dfd900', 'dfd8d0'])
+        source = source.replace('}  // namespace fnv_00dfd8d0', '')
     if path == HOLDER_DTOR:
         replace('inline void* __cdecl operator new(', 'namespace fnv_00dfe360 {', '''#include <new>
 // @fnv 0x00e3e950
@@ -85,6 +111,10 @@ hkxAttributeHolder::hkxAttributeHolder(const hkxAttributeHolder& other)
 
 ''', ['e3e950'])
     if path == SEARCH:
+        replace('inline hkRefPtrE_blk_00e20000_o2::~', 'template <class T> __forceinline void destructAll2', '')
+        replace('__forceinline void destructAll(Elem40*', 'template <class T> __forceinline void destructAll(T*', '')
+        replace('struct BaseE3EAA0\n', 'struct E3F0F0Less\n',
+                '#include "fnv_win32_hkx_node.inl"\n', ['e3ed80'])
         replace('struct BE3E7E0Entry\n', 'void __cdecl SetEntity();', SHARED + '''
 namespace fnv_00cb0fe0 {
 int CompareStringsCaseInsensitive(const char*, const char*);

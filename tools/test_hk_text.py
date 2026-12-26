@@ -99,9 +99,14 @@ def main():
     lookup += function(attributes, 'void hkxAttributeGroup::reportMissing(')
     lookup += function(attributes, '// @fnv 0x00e5cc00')
     node = (sources / NODE).read_text(encoding='latin1')
+    lookup += '#include "fnv_win32_hkx_node.inl"\n'
+    lookup += function((sources / GROUP_DTOR).read_text(encoding='latin1'),
+                       'void hkxAttributeHolder::operator delete(')
     lookup += node[node.index('inline hkxAttributeHolder::hkxAttributeHolder('):
-                   node.index('inline hkxNode::hkxNode(')]
+                   node.index('// @fnv 0x00dfd800')]
+    lookup += function(node, '// @fnv 0x00dfd800')
     search = (sources / SEARCH).read_text(encoding='latin1')
+    assert '#include "fnv_win32_hkx_node.inl"' in search
     lookup += function(search, '// @fnv 0x00e3e7e0')
     lookup += function(search, '// @fnv 0x00e3e8e0')
     simulation = (sources / SIMULATION).read_text(encoding='latin1')

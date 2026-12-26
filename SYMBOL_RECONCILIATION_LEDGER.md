@@ -2308,3 +2308,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions. Same 575 duplicates, 1431 startup blockers, 7180 visited
   and 3020 input objects. Game still blocked at LNK1120. Next: check
   node ownership at DFD900 and E3ED80 before replacing the scalar delete.
+
+### Win32: finish-loaded scene node cleanup
+
+* E3ED80 destroys user text, annotations, child references, matrices,
+  object and name before releasing attribute groups. Confirmed the seven
+  reflected fields against the PC class record and checked compiled COFF
+  member teardown order. Both scalar wrappers (DFD900, DFD8D0) are now
+  emitted by MSVC and use the shared router blockFree with the stored
+  16-bit size at +4. No change to unrelated hkReferencedObject classes.
+* /Od and /O2 passed: DFD800 vtable identity, repeated child references,
+  borrowed slots cleared, owned frees 8/128/16/72 bytes in order, explicit
+  destruction without freeing the child. Text, pack, ragdoll passed.
+* Rebuilt 17 units. Strict hkcopy2 -> hknode1: 121358 -> 121353 (-5,
+  -6 mentions), none added; 575 duplicates, 1431 startup blockers and
+  7180 visited unchanged. LNK1120 remains. Next: node descriptor graph
+  depends on the hkxAttribute Hint enum; preserve the enum and all links.
