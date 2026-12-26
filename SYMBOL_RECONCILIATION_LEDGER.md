@@ -4896,3 +4896,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   119675 unresolved (-12, none added). Same 563 duplicates and 1431
   startup stops / 7180 reached. No game image. Next: DA3510 / DA35F0.
   Link log SHA256: df03e094ce19f3a701437d2cac5208d75afca70a9b913a704a5b299e07edaef1.
+
+### 2026-12-26: Win32 Havok child collision timing
+
+* DA3510 invalidates timed child records and clears all four normal
+  lanes. DA35F0 replaces a matching time only; a mismatch stores -1
+  without changing the normal. Keep callback offsets 16D0/16D4,
+  payload offsets 10/20 and the convex skip bit in D32B40 (hex).
+* Checked seven compiled calls per method against the PC callers,
+  including stack cleanup and table targets. Child-track and tree
+  tests passed /Od and /O2: matching and stale clocks, two sectors,
+  skip flag, null callback, payload and normal preservation. Saved
+  contact and dynamics checks passed, Gamebryo 0/0, Bethesda unchanged.
+* hkchildpool26a -> hkchildtime26b (11 units, 3020 inputs): 119675 ->
+  119663 unresolved (-12, none added), same 563 duplicates and same
+  1431 startup stops / 7180 reached. No game image. Next: verify the
+  collection-filter visitor and its child-record movement.
+  Link log SHA256: fe2bbf53d14f1c7c566d4c7aa2628477501bf2f020e534573b66e7e52cbc540e.

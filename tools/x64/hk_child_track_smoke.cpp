@@ -3,6 +3,11 @@
 #include <fnv_native_havok_memory.h>
 #include <hkMemoryRouter.h>
 #include <hkArray.h>
+#include <AgentSectorPointerArray.h>
+#include <hkpAgent1nSector.h>
+#include <xmmintrin.h>
+#include <hkVector4.h>
+#include <fnv_win32_hk_child_time.h>
 #include <fnv_win32_hk_child_track.h>
 #include "child.inl"
 
@@ -64,6 +69,71 @@ static void checkReset(const BlockPoolArrayLocalForm& track) {
     assert(!track.m_data && !track.m_iElementCount && unsigned(track.m_iCapacityState)==0x80000000u);
 }
 
+class CollisionAgentContext { public: unsigned char* dispatcher; };
+alignas(16) static unsigned char table[0x1800];
+static CollisionAgentContext context{table};
+static unsigned timingCalls;
+
+static void checkPayload(void* entry, void* payload) {
+    auto* bytes=static_cast<unsigned char*>(entry);
+    int kind=bytes[0];
+    bool timed=kind==4 || kind==5 || kind==12 || kind==13;
+    assert(bytes[1]==1 && payload==bytes+(timed ? 32 : 16));
+    ++timingCalls;
+}
+
+static void __cdecl warp(void* entry, void* payload, float a, float b, const CollisionAgentContext& input) {
+    assert(a==3 && b==8 && &input==&context);
+    checkPayload(entry,payload);
+}
+
+static void __cdecl invalidate(FourByteState* entry, void* payload, const CollisionAgentContext& input) {
+    assert(&input==&context);
+    checkPayload(entry,payload);
+}
+
+static void exerciseTime(BlockPoolArrayLocalForm& track) {
+    struct Record { char head[16]; BlockPoolArrayLocalForm data; };
+    Record record{{},track};
+    *reinterpret_cast<Da35FuncPtr*>(table+0x16d4+80)=warp;
+    *reinterpret_cast<InvalidateTimFunc*>(table+0x16d0+80)=invalidate;
+    auto visit=[&](int pass) {
+        for (int b=0; b<2; ++b) {
+            auto* p=reinterpret_cast<unsigned char*>(track.m_data[b])+16;
+            for (int i=0; i<6; ++i,p+=48) {
+                float& timestamp=*reinterpret_cast<float*>(p+12);
+                // Leave one timed entry without a callback: the PC still updates the fields.
+                p[1]=p[0]==13 ? 0 : 1;
+                bool timed=p[0]==4 || p[0]==5 || p[0]==12 || p[0]==13;
+                float initial=p[0]==5 ? 4.f : 3.f;
+                if (!pass) timestamp=initial;
+                else {
+                    float expected=initial;
+                    if (pass>=2 && timed) expected=(pass==3 || initial!=3) ? -1.f : 8.f;
+                    assert(timestamp==expected);
+                    for (int j=16; j<32; ++j) assert(p[j]==(pass==3 && timed ? 0 : 0x5a));
+                    assert(p[32]==0x5a);
+                }
+            }
+        }
+    };
+    visit(0);
+    record.head[11]=0x20;
+    hkConvexListAgent3_warpTime(0,&record,3,8,context);
+    CallIfNotFlagged(0,reinterpret_cast<int>(&record),reinterpret_cast<int>(&context));
+    assert(!timingCalls);
+    visit(1);
+    record.head[11]=0;
+    hkConvexListAgent3_warpTime(0,&record,3,8,context);
+    assert(timingCalls==9);
+    visit(2);
+    CallIfNotFlagged(0,reinterpret_cast<int>(&record),reinterpret_cast<int>(&context));
+    assert(timingCalls==18);
+    visit(3);
+    for (int b=0; b<2; ++b)
+        for (int j=0; j<6; ++j) reinterpret_cast<unsigned char*>(track.m_data[b])[17+j*48]=0;
+}
+
 static void exercise(Heap& heap) {
     struct Storage { BlockPoolArrayLocalForm track; unsigned guard; };
     Storage s{{nullptr, 0, 0}, 0xabcdef12};
@@ -97,6 +167,7 @@ static void exercise(Heap& heap) {
             entry->m_iElementCount=48;
         }
     }
+    exerciseTime(t);
     hkAgent1nMachine_Destroy(&t,&dispatcher,&manager,owner);
     checkReset(t);
     const unsigned sequence[]={2,3,4,5,6,100,10,11,12,13,14,101};
