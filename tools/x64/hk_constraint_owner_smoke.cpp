@@ -9,6 +9,7 @@
 #include <fnv_win32_hk_copy.h>
 #include <fnv_win32_hk_runtime_storage.h>
 #include <fnv_native_havok_memory.h>
+#include <fnv_native_allocator.h>
 #include <fnv_native_havok_system.h>
 #include <fnv_native_havok_base.h>
 #include <fnv_win32_hk_cpu_pool.h>
@@ -835,6 +836,62 @@ static void checkShutdown(hkMemoryRouter& router, bhkMemoryAllocator& original)
     router.setHeap(&original);
 }
 
+static void checkCpuQueue()
+{
+    auto* router = FnvHavok::StartMemorySystem();
+    assert(router && !hkBaseSystem_initThread(router));
+    const int saved = FnvMemory::SetContext(7);
+    for (int count : {2, 4}) {
+        FnvHkMtSystem system{};
+        system.owner = GetCurrentThreadId();
+        system.reserved = 123;
+        hkCpuJobThreadPoolCinfo info;
+        system.pool = new hkCpuJobThreadPool(info);
+        FnvJobSetup setup;
+        setup.initialize();
+        setup.processorCount = count;
+        fnvSetJobThread(reinterpret_cast<void*>(1));
+        auto* q = system.queue = FnvJobQueueStorage::create(setup, 10);
+        assert(q && !fnvJobThread() && q->typeCount == 10 && q->setup.processorCount == count);
+        assert(q->ownsSemaphores && q->semaphoreCount == 2 && q->table->m_i18 == 1023);
+        for (auto& ring : q->table->m_entries)
+            assert(ring.m_data && ring.m_pRayCursor == 128 && !ring.m_iNodeCount);
+        for (int i = 0; i < 10; ++i) {
+            auto& handler = q->handlers[i];
+            assert(!handler.run && !handler.count && handler.pop == hkDefaultPopJobFunc);
+            assert(handler.finish == hkDefaultFinishJobFunc && !q->table->m_counts[i]);
+        }
+        FnvJobQueueStorage::Entry borrowed{{-1, 0x77777777, -1}};
+        if (count == 2)
+            q->indexed = {&borrowed, 0, int(0x80000001u)};
+        q->registerJobWithCpuThread(0, 12, 1);
+        assert(q->routeCount == 1 && q->workerSlot(1) == 1 && q->routes[0].subtype == 12);
+        assert(q->indexed.count == 1 && q->indexed.data[0].words[2] == 1);
+        if (count == 2)
+            assert(borrowed.words[1] == 0x7777770c);
+        else
+            assert(q->indexed.capacity > 0);
+        FnvJobRun run[] = {nullptr, nullptr, runTestJob};
+        q->setHandler(1, {run, 3, copyJob, finishTestJob});
+        assert(!q->handlers[0].run && !q->handlers[2].run && q->handlers[1].count == 3);
+        S_00d056a0_Elem item{};
+        item.unk00 = 0x102;
+        item.unk7c = 17;
+        q->table->m_entries[q->queueBase + 1].enqueue(item);
+        runCount = finishCount = 0;
+        system.pool->processAllJobs(q, 0);
+        system.pool->waitForCompletion();
+        assert(runCount == 2 && finishCount == 2);
+        system.quit();
+        assert(!system.owner && !system.pool && !system.queue && system.reserved == 123);
+        system.quit();
+        assert(FnvMemory::Context() == 7);
+    }
+    FnvMemory::SetContext(saved);
+    assert(!hkBaseSystem_quitThread());
+    FnvHavok::StopMemorySystem();
+}
+
 static void checkCpuPool()
 {
     auto* router = FnvHavok::StartMemorySystem();
@@ -997,4 +1054,5 @@ int main()
     hkMonitorStream::getInstance().quit();
     hkMemoryRouter::replaceInstance(nullptr);
     checkCpuPool();
+    checkCpuQueue();
 }

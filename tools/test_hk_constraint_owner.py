@@ -67,7 +67,8 @@ def main():
         code += function(worker, '// @fnv 0x00d2cd80')
         code += function(worker, '// @fnv 0x00d2cda0')
         assert 'fnv_win32_hk_job_rules.inl' in (src / RULES).read_text(encoding='latin1')
-        assert '->updateJobQueryRules();' in jobs
+        create = (src / 'include/fnv_win32_hk_job_create.inl').read_text(encoding='latin1')
+        assert 'queue->updateJobQueryRules();' in create and '0x00d05490' in create
         code += '#include <fnv_win32_hk_job_rules.inl>\n'
         code += function(semaphore, '// @fnv 0x00d04380')
         code += function(semaphore, '// @fnv 0x00d04390')
@@ -92,6 +93,12 @@ def main():
         code += function(jobs, '// @fnv 0x00d04550')
         code += '#include <fnv_win32_hk_job_find.inl>\n'
         code += '#include <fnv_win32_hk_job_dispatch.inl>\n'
+        assert 'fnv_win32_hk_job_create.inl' in jobs
+        assert 'fnv_win32_hk_mt.inl' in (src / MT_SYSTEM).read_text(encoding='latin1')
+        code += '#include <fnv_win32_hk_job_create.inl>\n'
+        code += '#include <AutoMemContext.h>\n#include <fnv_win32_hk_mt.h>\n'
+        mt = (src / 'include/fnv_win32_hk_mt.inl').read_text(encoding='latin1')
+        code += function(mt, '// @fnv 0x00cbf2f0')
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')

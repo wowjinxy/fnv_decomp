@@ -42,7 +42,7 @@ int __cdecl defaultPopDispatchFunc(void*, void*, void*, void*);
 int __cdecl Runtime_UpdateState_00d04570(void*, void*, const void*, void*);
 
 struct FnvJobQueueStorage {
-    FnvHkLock lock;
+    FnvHkLock lock{0};
     PoolTable* table;
     FnvJobPop pop;
     FnvJobFinish finish;
@@ -82,6 +82,9 @@ struct FnvJobQueueStorage {
     struct Entry { int words[3]; };
     FnvJobBuffer<Entry> indexed;
     unsigned char trailing[0x14];
+    static FnvJobQueueStorage* create(const FnvJobSetup& source, int types);
+    void registerJobWithCpuThread(int type, unsigned char subtype, int threadId);
+    void setHandler(int index, Handler handler);
     int selectQueue(const void* job) const;
     void updateJobQueryRules();
     void releaseSemaphores();
@@ -101,6 +104,8 @@ struct FnvJobQueueStorage {
 };
 static_assert(sizeof(FnvJobBuffer<int>) == 12 && sizeof(FnvJobQueueStorage::Entry) == 12);
 static_assert(sizeof(FnvJobSetup) == 0x18 && offsetof(FnvJobSetup, lists) == 0xc);
+static_assert(offsetof(FnvJobQueueStorage, setup) == 0x58 && offsetof(FnvJobSetup, processorCount) == 8);
+static_assert(offsetof(FnvJobQueueStorage, state) == 0x70 && offsetof(FnvJobQueueStorage, semaphoreCount) == 0x8c);
 static_assert(offsetof(FnvJobQueueStorage, queueBase) == 0x30);
 static_assert(offsetof(FnvJobQueueStorage, routes) == 0x38 && sizeof(FnvJobQueueStorage::Route) == 8);
 static_assert(offsetof(FnvJobQueueStorage::Route, subtype) == 4 && offsetof(FnvJobQueueStorage::Route, queue) == 5);

@@ -90,6 +90,7 @@ from x64_hk_job_thread import port_job_thread
 from x64_hk_job_handles import port_job_handles
 from x64_hk_job_dispatch import port_job_dispatch
 from x64_hk_job_pool import port_job_pool
+from x64_hk_mt import port_mt_system
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1222,6 +1223,7 @@ def port_source(source, relative, arch='x64'):
         result = port_job_handles(result, relative)
         result = port_job_dispatch(result, relative)
         result = port_job_pool(result, relative)
+        result = port_mt_system(result, relative)
     return result
 
 

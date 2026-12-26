@@ -4404,3 +4404,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   system, agent track and union-find tests passed both modes. No game
   image yet. Next: DF87BC queue job buffer and pool construction sites.
   Link log SHA256: fefffc997727138e38cf6ad3e71e1400a44cdcb8cb065097142a3a3b2275ced8.
+
+### 2026-12-26: Win32 Havok MT ownership, queue construction and dynamics
+
+* CBF400/45CFE0/404920: iNumThreads:HAVOK defaults to one at +4.
+  CBF6B0 compares the current Windows thread with +C. CBF540 quits
+  first, stores the new owner, creates the 0x148 pool and 0x1C0 queue
+  (ten types), then registers jobs. CBF2F0 uses the allocator context,
+  releases queue storage before dropping the pool reference. Removed
+  an invalid +2B4 read relative to a four-byte TLS surrogate.
+* D05490 allocates its own 16 rings. D2CCA0 sets two handlers with the
+  same 17-entry run table. D04A20 writes one byte (12, not bool) at +4
+  of a 12-byte route; D044C0 takes a 16-byte handler by value.
+* hkpool26a -> hkmtsys26b (15 units; 3020 strict inputs): 119912 ->
+  119892 (-20, no additions; one fewer ResizeAudioStream mention);
+  567 duplicates and 1431 startup stops / 7180 reached unchanged.
+  Standalone Gamebryo 0/0. /Od and /O2: queue creation + replacement
+  on a real worker, owned/borrowed routing, byte preservation, repeated
+  quit and context restoration. System, agent and union-find checks pass.
+  This does not run full MT startup: DA3400 and DA3480 remain unresolved.
+  Next: connect those two query registrations, checking the callback
+  return status and the full 128-byte job extent. No game image yet.
+  Link log SHA256: bf6dccf8fd573dc61d4c9706b750ca8ac15c26b311342222d3339a1b2239daec.

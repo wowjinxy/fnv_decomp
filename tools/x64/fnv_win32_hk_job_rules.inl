@@ -45,7 +45,8 @@ void FnvJobQueueStorage::updateJobQueryRules()
         auto& route = routes[i];
         const auto& entry = indexed.data[i];
         std::memcpy(&route, &entry.words[0], 4);
-        route.subtype = static_cast<unsigned char>(entry.words[1]);
+        // D04A20 stores only the low byte. Padding may be uninitialized.
+        route.subtype = *reinterpret_cast<const unsigned char*>(&entry.words[1]);
         route.queue = static_cast<unsigned char>(routeBase + i);
         auto& slot = workerSlot(entry.words[2]);
         auto* src = order(slot);
