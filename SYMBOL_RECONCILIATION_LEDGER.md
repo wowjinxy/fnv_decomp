@@ -3224,3 +3224,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   low-byte scratch order, unsigned keys, padding, guards, record copies
   and free order. Next: D138A0 single-list pairs and D13620 two-list pairs.
   Link log SHA256: 0073b8ccea7aba1f4604c25c57725634a804419150d8b4bec231f8928a1d75db.
+
+### 2026-12-26: Win32 single-list and cross-list pair emission
+
+* D18400 and D193E0 each call D138A0 (__cdecl) then D13620
+  (__thiscall, ret 18h); the rebuilt objects have both calls and
+  matching stack cleanup. Keep A/B order when B starts earlier. B's
+  tagged handle is a marker byte offset; mode 0 adds, 1 skips and
+  other values swap-remove the ID. Single-list pairs skip tagged
+  candidates. Grow pair/marker storage via C90940 with stride 8/2.
+* hkradix26b -> hkpairs26a: 2091-2095, 2130, 2323 rebuilt; strict
+  120483 -> 120480 (-3 names, -3 mentions), no additions, unchanged
+  567 duplicate names and 1431 startup stops (7180 visited). No EXE.
+  Staged and fresh /Od and /O2 sweep tests passed: equal starts, X
+  boundary exclusion, Y separation, empty B sentinel, pair order and
+  marker add/skip/remove from both scan directions. UpdatePairs and
+  RemoveObjectBatch remain open. Check D18400 quantization and bounds
+  (0104DA48/0104E148 are +/-3.40282e38f), D193E0 allocator ownership
+  and D11790 unsigned node fixup before exposing those virtuals.
+  Link log SHA256: 6f8d8922e374bf110335c46145d2549f0d0501ffe0e232f0c6de8b7ff15d1684.

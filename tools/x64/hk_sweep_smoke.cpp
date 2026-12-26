@@ -572,6 +572,51 @@ static void radix(hkMemoryRouter& router) {
     router.setTemp(nullptr);
 }
 
+static void batchPairs(hkp3AxisSweep& sweep) {
+    using Node = hkp3AxisSweep::Node;
+    hkpBroadPhaseHandle handles[5];
+    auto node = [&](unsigned short lo, unsigned short hi, int i) -> Node {
+        handles[i].m_id = 9 + i;
+        return {4, 8, 8, 12, lo, hi, reinterpret_cast<unsigned>(&handles[i])};
+    };
+    const Node end{0, 0, 0, 0, 0xffff, 0, 0};
+    const Node marker{0, 0, 16, 16, 7, 8, 1};
+    Node a[] = {node(1, 9, 0), node(3, 7, 1), node(4, 6, 2), end};
+    a[2].m_usValue00 = 9; // disjoint Y
+    Node b[] = {node(1, 5, 3), node(2, 3, 4), marker, end};
+    hkArray<BroadPhaseCastCollector> out;
+    auto check = [&](int pos, int i, int j) {
+        assert(out.m_data[pos].m_kPointA == handles + i);
+        assert(out.m_data[pos].m_kPointB == handles + j);
+    };
+    hkp3AxisSweep::collide1Axis(&sweep, a, 3, out);
+    assert(out.m_iElementCount == 1);
+    check(0, 0, 1);
+    auto& list = static_cast<FnvSweepMarker*>(sweep.unkD8)->overlaps;
+    assert(!list.m_iElementCount);
+    sweep.collide1Axis(a, 3, b, 3, 0, out);
+    assert(out.m_iElementCount == 4);
+    check(1, 0, 3);
+    check(2, 0, 4);
+    check(3, 1, 3);
+    assert(list.m_iElementCount == 1 && list.m_data[0] == 9);
+    Node early[] = {marker, end};
+    early[0].m_usValue08 = 0;
+    early[0].m_usValue04 = 8; // include a[1], exclude a[2] starting at Y=9
+    sweep.collide1Axis(a + 1, 2, early, 1, 0, out);
+    assert(list.m_iElementCount == 2 && list.m_data[1] == 10);
+    sweep.collide1Axis(a, 3, b + 2, 1, 1, out);
+    assert(list.m_iElementCount == 2);
+    sweep.collide1Axis(a, 3, b + 2, 1, 2, out);
+    assert(list.m_iElementCount == 1 && list.m_data[0] == 10);
+    sweep.collide1Axis(a + 1, 2, early, 1, 2, out);
+    assert(!list.m_iElementCount && out.m_iElementCount == 4);
+    sweep.collide1Axis(a, 3, &end, 0, 1, out);
+    Node single[] = {a[0], marker, end};
+    hkp3AxisSweep::collide1Axis(&sweep, single, 2, out);
+    assert(out.m_iElementCount == 4);
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -591,6 +636,7 @@ static void mutations(hkMemoryRouter& router) {
     lo.m_vComponents = _mm_setzero_ps();
     hi.m_vComponents = _mm_set1_ps(65532.f);
     auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    batchPairs(static_cast<hkp3AxisSweep&>(*phase));
     edit(*phase);
     delete phase;
     phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);

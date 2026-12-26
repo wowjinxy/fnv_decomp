@@ -93,6 +93,16 @@ static_assert(offsetof(SweepBatchNode, minX) == 8 && offsetof(SweepBatchNode, ma
                                 'hkArrayUtil::_reserve(h->temp(),')
         source = source.replace('void* growArg = h->m_heap;', 'auto& growArg = h->heap();')
         source = source.replace('hkArrayUtil__reserve(growArg,', 'hkArrayUtil::_reserve(growArg,')
+        remove('    int collide1Axis(void* pa, int numA,', '};')
+        remove('void __cdecl hkp3AxisSweep_collide1Axis(void* a,', '__forceinline void Sweep15::collectSweepCandidates')
+        remove('    hkp3AxisSweep_collide1Axis(this, sortedNew.data,', '    {\n        hkMemoryRouter* h =', '''
+    auto* sweep = reinterpret_cast<hkp3AxisSweep*>(this);
+    auto& output = *reinterpret_cast<hkArray<BroadPhaseCastCollector>*>(newPairs);
+    auto* added = reinterpret_cast<hkp3AxisSweep::Node*>(sortedNew.data);
+    auto* prior = reinterpret_cast<hkp3AxisSweep::Node*>(sortedOld.data);
+    hkp3AxisSweep::collide1Axis(sweep, added, savedN, output);
+    sweep->collide1Axis(added, savedN, prior, cntC, 0, output);
+''')
     source = source.replace('sa->LowerBoundEntry(', 'sweepLowerBoundRaw(')
     remove('struct EndpointOrder { };', 'void __cdecl hkRadixSort_sort16(', '''struct EndpointOrder { };
 __forceinline void sortSweepEndpoints(void* p, int count, EndpointOrder) {
@@ -142,6 +152,10 @@ def port_sweep(source, path):
             raise ValueError(path)
         return source[:a] + '#include "fnv_win32_hk_pair.h"\n\n' + source[b:]
     if path == 'include/hkp3AxisSweep.h':
+        source = source.replace('    void collide1Axis(Node* pa, int numA, Node* pb, int numB, int markerHandlingForNodesB, BroadPhasePairArray& pairsOut);',
+                                '''    static void __cdecl collide1Axis(const hkp3AxisSweep*, const Node*, int,
+                                     hkArray<BroadPhaseCastCollector>&);
+    void collide1Axis(const Node*, int, const Node*, int, int, hkArray<BroadPhaseCastCollector>&);''')
         source = source.replace('    struct Axis\n    {', '''    struct Node;
     struct EndPoint;
     struct Axis
@@ -224,6 +238,20 @@ def port_sweep(source, path):
     replace_range('// Binary-searches a sorted Entry range', 'using S_00d1a180_EndPoint =',
                   '0x00d10ea0', '#include "fnv_win32_hk_search.inl"\n\n')
     replace_range('struct FUN_00d11da0_cls;', 'struct S_00d138a0_Pair {', '0x00d11da0')
+    replace_range('struct S_00d138a0_Pair {', '#include "fnv_win32_hk_sweep.inl"', '0x00d138a0')
+    replace_range('template <typename T>\nstatic void construct(T* p, int n)', '#include "fnv_asm_helpers.h"',
+                  '0x00d13620')
+    source = source.replace('void __cdecl hkp3AxisSweep_collide1Axis(void*, Box*, int, int);',
+                            'static_assert(sizeof(Box) == 16 && offsetof(Box, loZ) == 8 && offsetof(Box, ref) == 12);')
+    a = source.index('    hkp3AxisSweep_collide1Axis(this, pSortedBoxes,')
+    b = source.index('    m_axis0.removeBatch<0>', a)
+    if source[a:b].count('collide1Axis(') != 2 or 'iOverlapCount, 1,' not in source[a:b]:
+        raise ValueError(path)
+    source = source[:a] + '''    auto& output = *reinterpret_cast<hkArray<BroadPhaseCastCollector>*>(delPairsOut);
+    auto* removed = reinterpret_cast<Node*>(pSortedBoxes);
+    collide1Axis(this, removed, count, output);
+    collide1Axis(removed, count, reinterpret_cast<Node*>(pOverlapBoxes), iOverlapCount, 1, output);
+''' + source[b:]
     replace_range('struct SweepNodeX {', 'struct CacheNode {', '0x00d14600')
     replace_range('struct SweepEndpoint {', 'BSAudio* __cdecl hkMemoryRouter_getInstance() throw();', '0x00d13950')
     replace_range('struct CacheNode {', '#include <xmmintrin.h>', '0x00d15f10')

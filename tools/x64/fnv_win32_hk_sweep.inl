@@ -315,6 +315,19 @@ static void appendSweepPair(hkArray<BroadPhaseCastCollector>& pairs,
     ++pairs.m_iElementCount;
 }
 
+static void updateSweepMarker(hkArrayBase<unsigned short>& list, unsigned short id, bool add) {
+    if (add) {
+        auto& owner = hkMemoryRouter::getInstance();
+        if (list.m_iElementCount == (list.m_iCapacityState & 0x3fffffff))
+            hkArrayUtil::_reserveMore(owner.heap(), &list, sizeof(unsigned short));
+        list.m_data[list.m_iElementCount++] = id;
+    } else {
+        const int pos = sweepMarkerIndex(list, id);
+        --list.m_iElementCount;
+        if (pos != list.m_iElementCount) list.m_data[pos] = list.m_data[list.m_iElementCount];
+    }
+}
+
 static void sweepPairs(const hkp3AxisSweep& sweep, const hkpBroadPhaseHandle* object,
                        hkArray<BroadPhaseCastCollector>& pairs, SweepAction action) {
     const int count = sweep.nodeCount;
@@ -336,16 +349,7 @@ static void sweepPairs(const hkp3AxisSweep& sweep, const hkpBroadPhaseHandle* ob
                 if (action == SweepAction::Query) continue;
                 auto& list = reinterpret_cast<FnvSweepMarker*>(
                     sweep.m_markerBase + (other.unk0C & ~1u))->overlaps;
-                if (action == SweepAction::Add) {
-                    auto& owner = hkMemoryRouter::getInstance();
-                    if (list.m_iElementCount == (list.m_iCapacityState & 0x3fffffff))
-                        hkArrayUtil::_reserveMore(owner.heap(), &list, sizeof(unsigned short));
-                    list.m_data[list.m_iElementCount++] = id16;
-                } else {
-                    const int pos = sweepMarkerIndex(list, id16);
-                    --list.m_iElementCount;
-                    if (pos != list.m_iElementCount) list.m_data[pos] = list.m_data[list.m_iElementCount];
-                }
+                updateSweepMarker(list, id16, action == SweepAction::Add);
                 continue;
             }
             appendSweepPair(pairs, object, reinterpret_cast<hkpBroadPhaseHandle*>(other.unk0C));
@@ -366,3 +370,4 @@ void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
 #include "fnv_win32_hk_cache.inl"
 #include "fnv_win32_hk_remap.inl"
 #include "fnv_win32_hk_merge.inl"
+#include "fnv_win32_hk_batch_pairs.inl"
