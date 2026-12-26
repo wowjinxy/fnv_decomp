@@ -3,6 +3,51 @@ import re
 
 DEBUGGER = 'src/havok/common/visualize/hkvisualdebugger.cpp'
 CONTEXT = 'src/havok/physics/utilities/visualdebugger/hkpphysicscontext.cpp'
+WORLD = 'src/havok/physics/dynamics/world/hkpworld.cpp'
+
+
+def world_listeners(source):
+    # All ten local stand-ins have no compiled consumers. C93A60 already
+    # has a typed provider in fnv_native_world_border.inl.
+    for first, last, count in (
+        ('namespace fnv_00c937e0 {', 'namespace fnv_00c938a0 {', 3),
+        ('class hkOwnerXc937a0 {', 'struct hkSmallArrayUtilC97', 1),
+        ('class hkWorldXc91700 {', 'class hkWorldC918 {', 4),
+        ('class hkWorldXc91a70 {', 'class hkWorldXc91ac0 {', 1),
+        ('struct hkpWorld_Listener :', 'struct FUN_00c92c70_Class', 1),
+    ):
+        start = source.index(first)
+        stop = source.index(last, start)
+        assert source[start:stop].count('// @fnv ') == count
+        source = source[:start] + source[stop:]
+    # Preserve both legacy entry points still used outside this unit.
+    source = source.replace('    hkReferencedObject_lockAll();\n    ++(*(int*)((char*)this + 0xbc));',
+                            '    reinterpret_cast<hkpWorld*>(this)->lock();')
+    source = source.replace('    --*(int*)((char*)this + 0xbc);\n    hkReferencedObject_unlockAll();',
+                            '    reinterpret_cast<hkpWorld*>(this)->unlock();')
+    a = source.index('int CD22Registry::hkpWorld_collide()')
+    b = source.index('\n}', a)
+    body = source[a:b].replace('IncrementCounter();', 'reinterpret_cast<hkpWorld*>(this)->lock();')
+    body = body.replace('hkpWorld_unlock();', 'reinterpret_cast<hkpWorld*>(this)->unlock();')
+    return source[:a] + body + source[b:] + '\n#include "fnv_win32_hk_world_listeners.inl"\n'
+
+
+def context_listeners(source):
+    source = '#include <hkpWorld.h>\n#include "fnv_win32_hk_world_listeners.h"\n' + source
+    for action in ('add', 'remove'):
+        for kind in ('Entity', 'Phantom', 'Action', 'Constraint'):
+            name = action + kind + 'Listener'
+            call = 'w->hkpWorld_' + name + '('
+            assert source.count(call) == 1
+            source = source.replace(call, 'FnvWorld::' + name + '(reinterpret_cast<hkpWorld*>(w), ')
+    source = source.replace('w->IncrementCounter();', 'reinterpret_cast<hkpWorld*>(w)->lock();')
+    source = source.replace('w->hkpWorld_unlock();', 'reinterpret_cast<hkpWorld*>(w)->unlock();')
+    source = source.replace('oldWorld->removeOwner(this);',
+                            'FnvWorld::removeWorldDeletionListener(reinterpret_cast<hkpWorld*>(oldWorld),\n'
+                            '                                              static_cast<CD2260Interface*>(this));')
+    source = source.replace('obj->hkpWorld_addWorldDeletionListener(param);',
+                            'reinterpret_cast<hkpWorld*>(obj)->hkpWorld_addWorldDeletionListener(param);')
+    return source
 
 
 def physics_name(source, path):

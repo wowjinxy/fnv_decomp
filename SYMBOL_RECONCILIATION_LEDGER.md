@@ -3558,3 +3558,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   The owner setter receives the process subobject at +8, while the other
   two use full context addresses. Keep the distinct receivers.
   Link log SHA256: 1149bdb9693dc608b17dd8d3eefe3035efe47091ae7aaae170e775867006b86c.
+
+### 2026-12-26: Win32 world listener arrays and nested locking
+
+* C91180/C91190 bracket the +BC nesting counter with the shared reference
+  lock. C937A0-C93860 and C93A60 append even for duplicate registrations.
+  C91700-C917F0 and C91A70 clear the first matching slot, not the count.
+  As on PC, removal requires an existing registration. The dispatcher
+  compacts afterward. CD2530 and CD2260 pass the +58 deletion listener.
+* hkname26a -> hkwl26a: rebuilt 2333 and 2464. Strict 3020 inputs,
+  120326 -> 120311 unresolved (-15, none added); same 567 duplicates
+  and 1431 startup stops (7180 visited). No game EXE. No Bethesda or
+  Gamebryo library inputs changed.
+* test_hk_context and test_hk_text passed /Od and /O2. The isolated
+  world fixture tests all five arrays, nested locks, self-removal and
+  reverse dispatch, not a running world. Next: context owner transitions
+  and the deletion callback into CD2260.
+  Link log SHA256: 09b39478cc34287cdcfa44100abac8737d9621bf72d627aaf43295ee2d36bdb7.

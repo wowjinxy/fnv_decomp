@@ -4,7 +4,7 @@ import re
 from x64_hk_resources import OBJECT
 from x64_hk_text import REFLECTION
 from x64_hk_plain import plain_records, port_getters
-from x64_hk_debugger import CONTEXT, DEBUGGER, debugger_calls, physics_name
+from x64_hk_debugger import CONTEXT, DEBUGGER, WORLD, debugger_calls, physics_name, world_listeners, context_listeners
 
 INIT = 'src/generated/global_object_initializers_o2.cpp'
 DECL = 'include/original_global_object_initializers_o2.h'
@@ -85,10 +85,12 @@ int __fastcall HasDefault(const hkClass* cls, void*, int index)
     const hkClassMember* member;
     return GetDefaultValue(cls, nullptr, index, &value, &member) == 0;
 }''' + source[b:]
+    if path == WORLD:
+        return world_listeners(source)
     if path == DEBUGGER:
         return debugger_calls(source, path)
     if path == CONTEXT:
-        source = debugger_calls(source, path)
+        source = context_listeners(debugger_calls(source, path))
         a = source.index('struct CD22Owner\n')
         b = source.index('struct CD22Object\n', a)
         source = source[:a] + '''#include <stddef.h>
