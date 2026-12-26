@@ -1929,3 +1929,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   -> 122176 unresolved, none added, 578 duplicates unchanged, same
   1431 startup stops (7180 visited, 3020 inputs), LNK1120. Next:
   CE9E90's private ragdoll copies ignore the CE9C40/CE9CF0 tables.
+
+### Win32: ragdoll pivot tables and child alignment
+
+* CE9BA0, CE9C40 and CE9CF0 use the actual constraint data (+0C,
+  virtual slot +20). Checked both PC selector tables. CE9E90 copies
+  the first body's translation before clearing A; stiff springs share
+  A and B. CE9DB0 calls the CE9880 body mover above the XYZ squared
+  threshold. MSVC layout dump confirmed Body +10/E8/F0/140 (hex).
+* Kept the manifest's CEA030 and CEA7C0 owners in 1735. COFF confirms
+  reorder, align children, align spaces in order. Error formatting still
+  requires hkOstream::WriteInt (CC0280) and the error-stream lifecycle.
+* test_ragdoll_pivots.py passed /Od and /O2 with the generated loops,
+  test-only warning sink and move observer, including invalid types,
+  both pivot offsets per supported type and the shared-slot case.
+  test_havok_inverse.py and test_mesh_query.py also passed both modes.
+  No live physics world exercised. Strict inverse4 -> ragpivot2, five
+  non-module units: 122176 -> 122164 unresolved, 578 -> 576 duplicates,
+  no new names in either set. Same 1431 startup stops (7180 visited,
+  3020 inputs); still LNK1120. Next: verify CC0280's writer chain.
