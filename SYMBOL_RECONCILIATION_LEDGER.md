@@ -3070,3 +3070,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   seven calls via hkpBroadPhase, plus the allocation and release cases.
   Not a world simulation. Next: handle-to-node AABB, slots 15 and 19.
   Link log SHA256: b5c747e5e701c5147019248d65501144843348d62cb170a816134dca41bfec95.
+
+### 2026-12-26: Win32 sweep box queries
+
+* D119C0 tail-forwards the node selected by handle ID to D11650, leaving
+  the second argument (output box) intact. D11FA0 calls that same member
+  directly for every non-marker, including the root. D11470 checks both
+  directions and preserves the packed Y/Z sign-bit tests.
+* hksweepvt26a -> hkbox26b, 2091 rebuilt of 3020. Strict 120534 -> 120531
+  (-3 names, -3 mentions), no additions, 571 duplicate names unchanged,
+  same 1431 startup stops (7180 visited). Full game still does not link.
+  Fresh and staged test_hk_sweep.py /Od and /O2 passed individual corners,
+  touching and disjoint boxes on each axis, root and marker selection,
+  exact-size borrowed output and growth into a 96-byte owned buffer.
+  No in-game simulation. Next check D119E0 statistics and the D14100
+  re-query path before connecting any further virtuals.
+  Link log SHA256: 1a0a3e0b6255b37077ec8062d7b88ad0e7bb1d7b5e7bae8b30e90d273ccf8521.

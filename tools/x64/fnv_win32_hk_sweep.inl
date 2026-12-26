@@ -1,4 +1,6 @@
 #include "hkp3AxisSweep.h"
+#include "hkAabb.h"
+#include "hkpBroadPhaseHandle.h"
 #include "fnv_win32_hk_sweep.h"
 #include "hkMemoryRouter.h"
 #include <cstring>
@@ -186,4 +188,57 @@ void hkp3AxisSweep::GetWorldExtents(hkVector4& low, hkVector4& high) const {
     const __m128 refined = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, x), r));
     high.m_vComponents = _mm_mul_ps(_mm_set1_ps(65532.f), refined);
     high.m_vComponents = _mm_add_ps(low.m_vComponents, high.m_vComponents);
+}
+
+// @fnv 0x00d119c0
+void hkp3AxisSweep::getAabb(const hkpBroadPhaseHandle* handle, hkAabb& box) const {
+    getAabbFromNode(nodes[handle->m_id], box);
+}
+
+// @fnv 0x00d11650
+void hkp3AxisSweep::getAabbFromNode(const Node& n, hkAabb& box) const {
+    // PC stores single-precision reciprocals before multiplying. Preserve
+    // the endpoint's low bit on both sides, including the upper sentinel.
+    const float x = 1.f / scale.m128_f32[0];
+    const float y = 1.f / scale.m128_f32[1];
+    const float z = 1.f / scale.m128_f32[2];
+    const auto point = [&](unsigned ix, unsigned iy, unsigned iz) {
+        const __m128 p = _mm_setr_ps(x * axis0[ix].m_uiFilterValue,
+                                     y * axis1[iy].m_uiFilterValue,
+                                     z * axis2[iz].m_uiFilterValue, 0.f);
+        return _mm_sub_ps(p, offset);
+    };
+    box.m_kMinimumCorner.m_vComponents = point(n.m_usValue08, n.m_usValue00, n.m_usValue02);
+    box.m_kMaximumCorner.m_vComponents = point(n.m_usValue0A, n.m_usValue04, n.m_usValue06);
+}
+
+// @fnv 0x00d11fa0
+void hkp3AxisSweep::GetAllAabbs(hkArray<hkAabb>& out) const {
+    const int count = nodeCount - m_iMarkerCount;
+    auto& router = hkMemoryRouter::getInstance();
+    if ((out.m_iCapacityState & 0x3fffffff) < count)
+        hkArrayUtil::_reserve(router.heap(), &out, count, sizeof(hkAabb));
+    out.m_iElementCount = nodeCount - m_iMarkerCount;
+    int dest = 0;
+    for (int i = 0; i < nodeCount; ++i) {
+        if (!(nodes[i].unk0C & 1))
+            getAabbFromNode(nodes[i], out.m_data[dest++]);
+    }
+}
+
+// @fnv 0x00d11470
+bool hkp3AxisSweep::AreAabbsOverlapping(const hkpBroadPhaseHandle* first,
+                                       const hkpBroadPhaseHandle* second) const {
+    const Node& a = nodes[first->m_id];
+    const Node& b = nodes[second->m_id];
+    const unsigned xy = (unsigned(b.m_usValue0A) - a.m_usValue08) |
+                        (unsigned(a.m_usValue0A) - b.m_usValue08) |
+                        (unsigned(b.m_usValue04) - a.m_usValue00) |
+                        (unsigned(a.m_usValue04) - b.m_usValue00);
+    if (xy & 0x8000) return false;
+    // D11470 tests both sign bits after two packed 32-bit subtractions.
+    // A pair of independent signed comparisons loses the low-half borrow.
+    const auto minYZ = [](const Node& n) { return n.m_usValue00 | (unsigned(n.m_usValue02) << 16); };
+    const auto maxYZ = [](const Node& n) { return n.m_usValue04 | (unsigned(n.m_usValue06) << 16); };
+    return !(((maxYZ(b) - minYZ(a)) | (maxYZ(a) - minYZ(b))) & 0x80008000u);
 }

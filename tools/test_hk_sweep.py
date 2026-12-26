@@ -39,7 +39,8 @@ def main():
         # No other collision entry point should be reached by this test.
         traps = []
         tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
-                  'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents'}
+                  'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
+                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue

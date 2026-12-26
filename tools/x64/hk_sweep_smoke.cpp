@@ -137,9 +137,66 @@ static void check(int count, int shift, bool round) {
     hkMemoryRouter::getInstance().setHeap(nullptr);
 }
 
+// Only this fixture owns the output array; exercise both storage policies.
+template<> hkArray<hkAabb>::~hkArray() {
+    releaseSweepArray(*this, sizeof(hkAabb));
+}
+
+__declspec(noinline) static void boxes(hkpBroadPhase& phase) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    s.scale = _mm_setr_ps(2, 4, 8, 0);
+    s.offset = _mm_setr_ps(1, 2, 3, 4);
+    // Retain the root and three markers, then add two non-marker nodes.
+    for (int a = 0; a < 3; ++a) {
+        auto& axis = s.m_kAxisEndPoints[a];
+        auto* ep = reinterpret_cast<hkp3AxisSweep::EndPoint*>(axis.m_data);
+        for (int i = 0; i <= 9; ++i)
+            ::new (ep + i) hkp3AxisSweep::EndPoint{static_cast<unsigned short>(i + 8 * (1 << a)), 0};
+        axis.m_iElementCount = 10;
+    }
+    ::new (s.nodes + 4) hkp3AxisSweep::Node{2, 3, 6, 7, 1, 5, 0};
+    ::new (s.nodes + 5) hkp3AxisSweep::Node{6, 7, 9, 9, 5, 9, 2};
+    s.nodeCount = 6;
+    hkpBroadPhaseHandle a, b;
+    a.m_id = 4;
+    b.m_id = 5;
+    hkAabb box;
+    phase.getAabb(&a, box);
+    const float corners[] = {3.5f, 2.5f, 1.375f, -4.f, 5.5f, 3.5f, 1.875f, -4.f};
+    assert(!std::memcmp(&box, corners, sizeof corners));
+    assert(phase.AreAabbsOverlapping(&a, &b) && phase.AreAabbsOverlapping(&b, &a));
+    for (auto* lower : {&s.nodes[5].m_usValue08, &s.nodes[5].m_usValue00, &s.nodes[5].m_usValue02}) {
+        ++*lower;
+        assert(!phase.AreAabbsOverlapping(&a, &b) && !phase.AreAabbsOverlapping(&b, &a));
+        --*lower;
+    }
+    hkAabb first, last, fixed[3];
+    hkpBroadPhaseHandle root;
+    phase.getAabb(&root, first);
+    phase.getAabb(&b, last);
+    for (int capacity : {1, 3}) {
+        hkArray<hkAabb> out(fixed, 0, capacity);
+        phase.GetAllAabbs(out);
+        assert((out.m_data == fixed) == (capacity == 3));
+        assert(out.m_iElementCount == 3 && phase.GetAabbCacheSize() == 108);
+        assert(!std::memcmp(out.m_data, &first, sizeof first));
+        assert(!std::memcmp(out.m_data + 1, &box, sizeof box));
+        assert(!std::memcmp(out.m_data + 2, &last, sizeof last));
+    }
+}
+
 int main() {
     hkMemoryRouter router;
     hkMemoryRouter::replaceInstance(&router);
+    Heap heap;
+    router.setHeap(&heap);
+    hkVector4 bounds;
+    bounds.m_vComponents = _mm_setzero_ps();
+    auto* phase = hk3AxisSweep16CreateBroadPhase(bounds, bounds, 4);
+    boxes(*phase);
+    delete phase;
+    assert(heap.used == 7 && heap.releases == 7 && heap.requests[6] == 96);
+    router.setHeap(nullptr);
     for (bool round : {false, true}) {
         check(0, 0, round);
         check(1, 0, round);

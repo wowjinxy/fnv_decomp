@@ -35,5 +35,9 @@ def port_sweep(source, path):
     replace_range('extern __m128 DAT_010c44d0;', '// @fnv 0x00d10e80', '0x00d10e10')
     replace_range('// Copies the two __m128 members m_v70', '// The compiler emits the scalar deleting',
                   '0x00d1a2a0')
+    replace_range('// Reconstructed source for FUN_00d119c0', 'struct PairEntry {', '0x00d119c0')
+    replace_range('struct S00d11470_Entry {', 'void __cdecl hkArrayUtil__reserve(void* mem,', '0x00d11470')
+    replace_range('typedef hkArrayBase<char> d11Out;', 'struct SweepEndpoint {', '0x00d11fa0')
+    replace_range('namespace fnv_00d11650 {', 'extern "C" void _ReadWriteBarrier();', '0x00d11650')
     # The shared constructor uses the standard placement operator from <new>.
     return source.replace('inline void* operator new(size_t, void* p) { return p; }', '')
