@@ -20,6 +20,7 @@ public:
 #include <fnv_win32_hk_world_listeners.inl>
 class hkVisualDebugger;
 #include <fnv_win32_hk_context_worlds.inl>
+#include <fnv_win32_hk_inspection.inl>
 
 using namespace FnvWorld;
 using Operation = void(*)(hkpWorld*, void*);
@@ -123,6 +124,41 @@ static void transitions()
     heap.bufFree(context.worlds.m_data, context.worlds.getCapacity() * sizeof(void*));
 }
 
+// The real system constructor is still missing. Exercise the traversal
+// with the native allocator and reference-counted arrays, not a fake
+// getWorldAsOneSystem provider.
+static int events, drops;
+struct Snapshot final : hkReferencedObject {
+    hkArray<void*> m_rigidBodies, m_constraints, m_actions, m_phantoms;
+    ~Snapshot() override { ++drops; }
+};
+struct Probe {
+    int kind;
+    virtual void record(void* item) {
+        assert(*static_cast<int*>(item) / 10 == kind);
+        events = events * 10 + *static_cast<int*>(item) % 10;
+    }
+};
+static void inspection()
+{
+    Probe e, p, a, c;
+    e.kind = 1; p.kind = 2; a.kind = 3; c.kind = 4;
+    int values[] = {11,12,23,34,45};
+    auto* sample = new Snapshot;
+    sample->addReference();
+    sample->m_rigidBodies.pushBack(&values[0]);
+    sample->m_rigidBodies.pushBack(&values[1]);
+    sample->m_phantoms.pushBack(&values[2]);
+    sample->m_actions.pushBack(&values[3]);
+    sample->m_constraints.pushBack(&values[4]);
+    inspect(sample, &Probe::record, &e, &p, &a, &c);
+    assert(events == 12345 && !drops && sample->getReferenceCount() == 1);
+    sample->removeReference();
+    assert(drops == 1);
+    inspect(new Snapshot, &Probe::record, &e, &p, &a, &c);
+    assert(events == 12345 && drops == 2);
+}
+
 int main()
 {
     hkMemoryRouter router;
@@ -130,6 +166,7 @@ int main()
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
     transitions();
+    inspection();
     {
         hkpWorld world;
         world.lock();

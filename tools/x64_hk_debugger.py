@@ -56,6 +56,27 @@ def context_listeners(source):
         if source[a:b].count('// @fnv ') != count:
             raise ValueError('Review context boundaries at ' + first)
         source = source[:a] + source[b:]
+    # Both inspection paths consume a C929E0 result. Preserve that real
+    # dependency until the system builder is implemented.
+    source = '#include "fnv_win32_hk_inspection.inl"\n' + source
+    for start, end, replacement in (
+        ('struct S_00cd2080_Lists\n', 'struct S_00cd2080_Class\n',
+         'struct S_00cd2080_Param;\n'),
+        ('struct CD22Table\n', 'struct CD22Owner\n',
+         'struct CD22Registry { void hkpWorld_getCinfo(CD22Elem* info); };\n\n'),
+        ('    S_00cd2080_Lists* lists =', '\n}',
+         '''    FnvPhysics::inspect(reinterpret_cast<hkpWorld*>(w)->getWorldAsOneSystem(),
+                        &S_00cd2080_Listener::onEvent, pListener0, pListener1, pListener3, pListener2);'''),
+        ('    CD22Table* tbl =', '    reinterpret_cast<hkpWorld*>(w)->unlock();',
+         '''    FnvPhysics::inspect(reinterpret_cast<hkpWorld*>(w)->getWorldAsOneSystem(),
+                        &CD22Listener::Notify, &m_5c, &m_60, &m_68, &m_64);
+'''),
+    ):
+        a = source.index(start)
+        b = source.index(end, a)
+        if '// @fnv ' in source[a:b]:
+            raise ValueError('Review inspection boundaries at ' + start)
+        source = source[:a] + replacement + source[b:]
     marker = 'class FUN_00cd2690 :'
     source = source.replace(marker, '''#include "fnv_win32_hk_context_worlds.inl"
 

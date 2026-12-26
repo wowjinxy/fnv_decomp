@@ -3593,3 +3593,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup stops unchanged (7180 visited). No game EXE. Next: verify
   C929E0 snapshot consumption and C905B0 reference release.
   Link log SHA256: 16dddf05acc0f93c39fc28e7ecf91d8ac536745b04f6926a4a62660806dec905.
+
+### 2026-12-26: Win32 system inspection and release
+
+* CD2080 / CD22F0 dispatch rigid bodies, phantoms, actions and constraints
+  (+08/+2C/+20/+14) via slots +8 / +4, then call C905B0. Both release
+  sites now use removeReference. C929E0 creates a 44h system; its two
+  former names consolidate under the still-unresolved const hkpWorld
+  getter used by 2483 and 2518. This is not a working snapshot builder.
+* hkow26b -> hkins26a: rebuilt 2464. Strict 3020 inputs, 120305 ->
+  120301 missing (-4, no additions; two resolved, two consolidated).
+  Same 567 duplicates and 1431 startup stops (7180 visited). No EXE.
+  test_hk_context /Od and /O2 passed including populated and empty
+  reference-counted fixtures with an extra outstanding owner. Next:
+  verify C91C50 configuration stores and C90B80 construction.
+  Link log SHA256: c68f5b709046b9ede7453b1039ab6d6db3d98ab1915a9c036a55677c8c864e14.
