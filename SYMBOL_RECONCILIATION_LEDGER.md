@@ -1247,3 +1247,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   pointer identity, real rotation, four-lane subtraction, callback order,
   zero fallback and aliased output. Synthetic controller, not gameplay.
   Next: remaining 00CAC910 aliases in the movement and Havok units.
+
+### Win32: borrowed proxy position and shape phantom
+
+* Six units rebuilt for 00CAC910: five more position reads, four
+  slot-37 calls and the shared zero vector. 00C6D3F0 discards the
+  result without copying the vector. Strict 122653 -> 122647 (-6).
+* Five units rebuilt for 00CAC980: all 11 calls (1/1/2/2/5 in units
+  2333/2663/2774/2777/2786) now borrow the proxy's +30h pointer.
+  No reference or null-policy changes. Kept 00CAC990 separate.
+  Strict 122647 -> 122640 (-7, nine mentions). Both passes: no new
+  names, 584 duplicates and 1431 depth-six stops unchanged, LNK1120.
+* tools/test_havok_position.py --build out/proxy1/x86 --shape-build
+  out/phantom1/x86 passed /Od and /O2 with populated and null fields.
+  Next: distinguish 00620B80 physics pointers from collection lengths.

@@ -3,7 +3,67 @@
 from x64_startup_tasks import replace_region
 
 
+def port_proxy_readers(source, path):
+    if path == 'src/staging/blk_00440000_od.cpp':
+        # Only the no-argument 00458B20; the other overload is unrelated.
+        return source.replace('extern int DAT_01267e30;\n// @fnv 0x00458b20',
+                              'extern __m128 DAT_01267e30;\n// @fnv 0x00458b20')
+    if path == 'src/fallout/ai/mobileobject_o2_variant_rtm_variant.cpp':
+        source = source.replace('    S00c73170_Vec* hkpCharacterProxy_getPosition();', '')
+        source = source.replace('S00c73170_Vec position=*target->hkpCharacterProxy_getPosition();',
+                                '''S00c73170_Vec position;
+            static_assert(sizeof(position) == 16);
+            std::memcpy(&position.m_vComponents, reinterpret_cast<const FnvCharacter::ProxyPosition*>(target)->get(), 16);''')
+    elif path == 'src/fallout/ai/movement/detailedactorpathhandler.cpp':
+        # 00620B80 -> 0044DDC0 reads +8. The two calls around the
+        # position read are slot 37 dispatches, not queries for RTTI.
+        source = replace_region(source, 'int __fastcall GetReferenceFlags(void*);\nstruct FUN_00cac910_shell',
+                                '// @fnv 0x00621a40')
+        source = replace_region(source, '    int code;\n    void* result;\n    code = GetReferenceFlags(this);',
+                                '    return result;\n}', '''    const FnvCharacter::ProxyPosition* proxy;
+    std::memcpy(&proxy, reinterpret_cast<const char*>(this) + 8, sizeof(proxy));
+    void* result = hkVector4_getZero();
+    if (proxy) {
+        FnvCharacter::markRead(this);
+        result = const_cast<void*>(proxy->get());
+        FnvCharacter::markRead(this);
+    }
+''')
+    elif path == 'src/havok/physics/dynamics/world/hkpworld.cpp':
+        # 00C6D43D..44B discards the returned pointer without loading
+        # any coordinates. Only the two callbacks and lookup occur.
+        source = replace_region(source, 'union __declspec(align(16)) PositionQuad {', 'struct ActionObj {')
+        source = source.replace('    const SavedPosition& __thiscall hkpCharacterProxy_getPosition();', '')
+        source = replace_region(source, 'extern const SavedPosition zeroPosition;', '    bool __thiscall bhkCharacterController_SetShape(', '''
+struct HostClass : NiObject {
+    FUN_00cac910_shell* unk08;
+''')
+        source = source.replace('SavedPosition position(getPosition());', '''static_assert(offsetof(HostClass, unk08) == 8);
+                if (auto* proxy = reinterpret_cast<const FnvCharacter::ProxyPosition*>(unk08)) {
+                    FnvCharacter::markRead(this);
+                    proxy->get();
+                    FnvCharacter::markRead(this);
+                }''')
+    elif path.endswith('/characterproxy/hkpcharacterproxy_ehsc_noehsc_variant.cpp'):
+        source = source.replace('const PVec& hkpCharacterProxy_getPosition() const throw();', '')
+        source = source.replace('PVec position=hkpCharacterProxy_getPosition();', '''PVec position;
+    LocalM128 initial;
+    static_assert(sizeof(initial) == 16);
+    std::memcpy(&initial, reinterpret_cast<const FnvCharacter::ProxyPosition*>(this)->get(), sizeof(initial));
+    position = initial;''')
+    elif path == 'src/staging/blk_00ca0000_o2.cpp':
+        source = source.replace('    void* hkpCharacterProxy_getPosition();', '')
+        source = source.replace('pvSrc = pkProxy->hkpCharacterProxy_getPosition();',
+                                'pvSrc = reinterpret_cast<const FnvCharacter::ProxyPosition*>(pkProxy)->get();')
+    else:
+        return source
+    if source.count('FnvCharacter::ProxyPosition') != 1:
+        raise ValueError(f'Unexpected proxy position reader in {path}')
+    return '#include "fnv_win32_proxy_position.h"\n#include <cstring>\n' + source
+
+
 def port_controller_position(source, path):
+    source = port_proxy_readers(source, path)
     header = '#include "fnv_win32_controller_position.h"\n'
     proxy = '#include "fnv_win32_proxy_position.h"\n'
     if path.endswith('/characterproxy/hkpcharacterproxy.cpp'):

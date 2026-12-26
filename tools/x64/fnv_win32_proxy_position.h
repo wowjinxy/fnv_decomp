@@ -10,6 +10,7 @@ struct ProxyPosition {
     };
     unsigned char prefix[0x30];
     Phantom* phantom;
+    Phantom* shapePhantom() const;
     const void* get() const;
 };
 static_assert(offsetof(ProxyPosition, phantom) == 0x30);

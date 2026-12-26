@@ -44,6 +44,11 @@ int main()
     ProxyPosition proxy{{}, &phantom};
     fields.proxy = &proxy;
     assert(proxy.get() == transform + 0x30);
+#ifdef FNV_TEST_PHANTOM
+    assert(proxy.shapePhantom() == &phantom);
+    ProxyPosition empty{};
+    assert(empty.shapePhantom() == nullptr);
+#endif
     controller->position(&result);
     assert(reads == 2 && _mm_movemask_ps(_mm_cmpeq_ps(result, _mm_setr_ps(76, 172, 268, 364))) == 15);
     controller->position(&fields.offset);

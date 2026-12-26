@@ -12,7 +12,9 @@ from link_x64 import compile_support
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', required=True, type=Path)
-    sources = parser.parse_args().build.resolve() / 'sources'
+    parser.add_argument('--shape-build', type=Path, help='also check the generated 00CAC980 getter')
+    args = parser.parse_args()
+    sources = args.build.resolve() / 'sources'
     query = (sources / 'src/havok/physics/utilities/charactercontrol/characterproxy/hkpcharacterproxy.cpp').read_text(encoding='latin1')
     dispatch = (sources / 'src/staging/blk_00c80000_o2.cpp').read_text(encoding='latin1')
     first = query.index('const void* FnvCharacter::ProxyPosition::get() const')
@@ -20,6 +22,10 @@ def main():
     start = dispatch.index('struct FnvCpu_FUN_00c89720_CpuInterface\n')
     end = dispatch.index('\n}', dispatch.index('void __fastcall FnvCharacter::markRead(', start)) + 2
     body += '\n' + dispatch[start:end]
+    if args.shape_build:
+        shape = (args.shape_build / 'sources/src/staging/blk_00ca0000_o2.cpp').read_text(encoding='latin1')
+        first = shape.index('FnvCharacter::ProxyPosition::Phantom* FnvCharacter::ProxyPosition::shapePhantom() const')
+        body += '\n#define FNV_TEST_PHANTOM\n' + shape[first:shape.index('\n}', first) + 2]
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)
