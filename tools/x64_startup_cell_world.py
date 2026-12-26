@@ -104,7 +104,57 @@ class WaterZone;
 
 
 def port_cell_world(source, path):
+    if path.endswith('/statemachine/hkpcharactercontext.cpp'):
+        source = '#include "fnv_native_character_state_manager.h"\n' + source
+        # 00CA9610 reads the manager twice: leaveState may change it.
+        source = replace_region(source, '// Lookup-call view:', '// Leaves the current state', '''
+static CharacterTransitionDispatch* transitionState(hkpCharacterContext* context, int id)
+{
+    auto* manager = static_cast<hkpCharacterStateManager*>(context->unk0C);
+    return reinterpret_cast<CharacterTransitionDispatch*>(manager->getState(id));
+}
+
+''')
+        return source.replace('static_cast<const CharacterStateLookup*>(context->unk0C)\n'
+                              '        ->GetIndexedValue_00cbc510(', 'transitionState(context, ')
+    if path.endswith('/statemachine/hkpcharacterstatemanager.cpp'):
+        # Keep the matched 00CBC4E0 body. Use the compiler's own virtual
+        # destructor and the thread heap rather than a retail vtable address.
+        registration = source[source.index('// @fnv 0x00cbc4e0'):source.index('extern int DAT_010c9194;')]
+        return '''#include "fnv_native_character_state_manager.h"
+#include "hkMemoryRouter.h"
+#include <cstring>
+
+hkpCharacterStateManager::hkpCharacterStateManager() : m_states{} {}
+
+// 00CBC4A0
+hkpCharacterStateManager::~hkpCharacterStateManager()
+{
+    for (auto& state : m_states) {
+        if (state) {
+            state->removeReference();
+            state = nullptr;
+        }
+    }
+}
+
+// 00CBC520: use the allocation header, not a guessed constant size.
+void hkpCharacterStateManager::operator delete(void* block) noexcept
+{
+    unsigned short size;
+    std::memcpy(&size, static_cast<unsigned char*>(block) + sizeof(hkBaseObject), sizeof(size));
+    hkMemoryRouter::getInstance().heap().blockFree(block, size);
+}
+
+// 00CBC510
+hkReferencedObject* hkpCharacterStateManager::getState(int stateType) const
+{
+    return m_states[stateType];
+}
+
+''' + registration
     if path == 'src/staging/blk_00ca0000_o2.cpp':
+        source = replace_region(source, 'extern int DAT_010c9194;', 'void __cdecl ClearLists();')
         # PC cbfc10, cbfc60, cbfcb0 all receive the same dispatcher.
         source = replace_region(source, 'class CBFC60Dispatcher\n{', 'void __cdecl hkpListAgent_registerAgent(')
         source = replace_region(source, 'class CBFC10Bool\n{', 'void __cdecl CBFC10RegisterA(')
@@ -346,12 +396,17 @@ bhkSerializable::bhkSerializable() : pInfo(nullptr) {}
         # 00C6DA50 initializes this zero-filled state manager on demand.
         # 00C6D340 releases it without clearing the slot.
         source = replace_region(source, 'struct CallbackTarget\n{', 'struct ScopedThreadMode\n',
-                                'hkReferencedObject* DAT_01267bb8 = nullptr;\n')
+                                'hkpCharacterStateManager* DAT_01267bb8 = nullptr;\n')
+        source = '#include "fnv_native_character_state_manager.h"\n' + source
+        source = replace_region(source, 'struct FUN_00cbc460 : EntryBase', 'struct FUN_00cd47e0 : EntryBase')
         source = replace_region(source, 'struct AddRefT\n{', 'extern int DAT_010c4944;')
         source = source.replace('DAT_01267bb8->FUN_00c905b0();', 'DAT_01267bb8->removeReference();')
         start = source.index('struct RefPtr\n{\n    CallbackTarget* p;')
         end = source.index('struct __declspec(align(16)) C6E180Vec4', start)
         state = source[start:end].replace('CallbackTarget*', 'hkReferencedObject*')
+        state = state.replace('FUN_00cbc460* sm = new FUN_00cbc460();\n            DAT_01267bb8 = (hkReferencedObject*)sm;',
+                              'DAT_01267bb8 = new hkpCharacterStateManager();')
+        state = state.replace('((FUN_00cbc460*)DAT_01267bb8)->', 'DAT_01267bb8->')
         state = state.replace('((AddRefT*)mgr)->FUN_00c90510();', 'mgr->addReference();')
         state = state.replace('((hkReferencedObject*)p)->FUN_00c905b0();', 'p->removeReference();')
         state = state.replace('->FUN_00c905b0();', '->removeReference();')

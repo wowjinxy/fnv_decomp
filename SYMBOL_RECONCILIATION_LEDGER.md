@@ -1108,4 +1108,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Not a live controller test. No extracted tools or assets linked.
 * Strict retained link 122735 -> 122730 (-5 names, -9 mentions),
   duplicates 585 -> 584, no additions. Depth-six set unchanged (1431).
-  Still LNK1120. Next: inspect character-state registration at 00CBC460.
+  Still LNK1120. Next: inspect construction at 00CBC460 and registration at 00CBC4E0.
+
+### Win32: character state manager and context transitions
+
+* PC 00CBC460/4A0 initialize and release eleven slots at +08 (size 34 hex).
+  Use the native referenced base, keep 00CBC4E0 registration (retain
+  before release), and use the allocation header and thread heap for
+  deletion (00CBC520). No external 010C9194 table. 00CBC510 borrows a
+  slot. 00CA9610 looks up the old and new states separately around the
+  transition. Seven registrations and seven caller releases in 2774.
+* Rebuilt 2428, 2430, 2774, 2786. tools/test_havok_state_refs.py --build
+  <native-x86-build> passed /Od and /O2, including all eleven slots,
+  sole-owner reassignment, shared states and one 52-byte manager free.
+* Strict retained Win32 link: 122730 -> 122725 (-5 names, -7 mentions);
+  no additions, 584 duplicates and the 1431 depth-six set unchanged.
+  Still LNK1120. Next: controller calls to 00CBC510 and 00933810.

@@ -1,4 +1,4 @@
-"""Check the generated character state manager pointer with native Havok memory."""
+"""Check generated character state registration and lifetime with native Havok memory."""
 
 import argparse
 from pathlib import Path
@@ -16,6 +16,8 @@ def main():
     unit = (sources / 'src/staging/blk_00c60000_o2.cpp').read_text(encoding='latin1')
     start = unit.index('struct RefPtr\n{\n    hkReferencedObject* p;')
     end = unit.index('struct FUN_00c6cde0\n', start)
+    manager = sources / 'src/havok/physics/utilities/charactercontrol/statemachine/hkpcharacterstatemanager.cpp'
+    assert unit.count('DAT_01267bb8->registerState(') == 7
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)
@@ -25,7 +27,7 @@ def main():
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-')),
                    *compile_havok_memory(cl, env, out, sources, smoke=True)]
         for opt in ('/Od', '/O2'):
-            test = compile_support(cl, env, out, 'havok_state_ref_smoke', (out, sources / 'include'),
+            test = compile_support(cl, env, out, 'havok_state_ref_smoke', (out, sources / 'include', manager.parent),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/wd4201', opt))
             image = out / ('refs-' + opt[1:] + '.exe')
             subprocess.run([str(Path(cl).with_name('link.exe')), '/NOLOGO', '/MACHINE:X86',
