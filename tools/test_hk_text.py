@@ -309,6 +309,32 @@ def main():
     structure = (sources / LAYOUT).read_text(encoding='latin1')
     for addr in ('dc1850', 'dc1690', 'dc1960', 'dc1bb0'):
         code += function(structure, '// @fnv 0x00' + addr)
+    # Only the three arrays are needed; the full debugger would also start
+    # the network server and process registry. Keep production array cleanup.
+    from x64_hk_debugger import DEBUGGER
+    debugger = (sources / DEBUGGER).read_text(encoding='latin1')
+    code += '#include <hkVisualDebugger.h>\n'
+    for marker in ('template <class T> inline T& routerHeap(',
+                   'template <typename T> __forceinline void destructVdb(',
+                   'template <typename T> __forceinline hkVisualDebugger::Array<T>::~Array('):
+        code += function(debugger, marker)
+    code += debugger[debugger.index('namespace fnv_00cd1330 {'):debugger.index('// @fnv 0x00cd1330')]
+    code += debugger[debugger.index('template <int SIZE> __forceinline void memCpyOneAlignedXcd13c0'):
+                     debugger.index('// @fnv 0x00cd13c0')]
+    code += debugger[debugger.index('inline void memCpy4_836('):debugger.index('// @fnv 0x00cd10a0')]
+    code += '''struct TrackingTest {
+    char prefix[0x28];
+    hkVisualDebugger::Array<hkVisualDebuggerTrackedObject> m_trackedObjects;
+    hkVisualDebugger::Array<hkVisualDebuggerTrackedObjectCallback> m_trackCallbacks;
+    hkVisualDebugger::Array<void*> m_trackCallbackHandles;
+    void addTrackedObject(void*, const hkClass*, const char*, unsigned long);
+    void addTrackedObjectCallback(hkVisualDebuggerTrackedObjectCallback, void*);
+    void removeTrackedObject(void*);
+};\n'''
+    for addr in ('cd1330', 'cd13c0', 'cd10a0'):
+        body = function(debugger, '// @fnv 0x00' + addr)
+        code += body.replace('void hkVisualDebugger::', 'void TrackingTest::').replace(
+            'offsetof(hkVisualDebugger,', 'offsetof(TrackingTest,')
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')

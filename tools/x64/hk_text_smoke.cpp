@@ -1352,7 +1352,56 @@ static void testSnapshotFileWriter() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testDebuggerTracking() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        TrackingTest tracker;
+        struct Observer {
+            TrackingTest* owner;
+            int* sequence;
+            int index;
+            static void __cdecl notify(void* object, const hkClass* klass, hkBool add,
+                                       unsigned long tag, void* handle) {
+                auto& self = *static_cast<Observer*>(handle);
+                const int call = (*self.sequence)++;
+                assert(call % 2 == self.index);
+                const int event = call / 2;
+                const auto& objects = self.owner->m_trackedObjects;
+                assert(objects.getSize() == (event < 3 ? event + 1 : 5 - event));
+                if (event < 3) {
+                    assert(add && klass == &hkpWorldCinfoClass && tag == 20u + event);
+                    assert(objects[event].m_ptr == object && objects[event].m_tag == tag);
+                } else {
+                    assert(!add && !klass && !tag);
+                    if (event == 3) assert(objects[0].m_tag == 22);
+                }
+            }
+        };
+        int count = 0, first, other, unknown;
+        Observer observers[] = {{&tracker, &count, 0}, {&tracker, &count, 1}};
+        for (auto& o : observers) tracker.addTrackedObjectCallback(Observer::notify, &o);
+        tracker.removeTrackedObject(&unknown);
+        tracker.addTrackedObject(&first, &hkpWorldCinfoClass, "hkpWorldCinfo", 20);
+        tracker.addTrackedObject(&other, &hkpWorldCinfoClass, nullptr, 21);
+        tracker.addTrackedObject(&first, &hkpWorldCinfoClass, nullptr, 22);
+        tracker.removeTrackedObject(&unknown);
+        assert(count == 6);
+        tracker.removeTrackedObject(&first);
+        assert(tracker.m_trackedObjects[0].m_ptr == &first);
+        assert(tracker.m_trackedObjects[0].m_class == &hkpWorldCinfoClass);
+        tracker.removeTrackedObject(&first);
+        assert(tracker.m_trackedObjects[0].m_ptr == &other);
+        tracker.removeTrackedObject(&other);
+        assert(!tracker.m_trackedObjects.getSize() && count == 12);
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testDebuggerTracking();
     testSnapshotFileWriter();
     testRelocationCleanup();
     testHostHeader();

@@ -3508,3 +3508,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7180 visited and identical 1431 startup stops. No EXE.
 * Next: verify five CD10A0 debugger removal callers and CD1330 array growth.
   Link log SHA256: 51d694de8a7406a63ed5d4e79c682920b7bde6d3470d00f5a813ac7856f1ffb3.
+
+### 2026-12-26: Win32 Havok visual debugger tracking
+
+* CD1F60/CD1FA0/CD1FF0/CD2040 and CD2080 call CD10A0; four listener
+  adjustments -50/-54/-58/-5C hex, type 11 exclusion and 240-byte stride
+  retained. CD1F70 passes the existing phantom descriptor, "Phantoms"
+  and object address + 16 to CD1330, not a statistics collector.
+* COFF counts: five removals, one additional tracked object call, seven
+  C90940 growth calls replacing audio labels. test_hk_text passed /Od and
+  /O2 using isolated generated method bodies, production array cleanup
+  and allocator: two observers, duplicate and unknown keys, swap removal,
+  order and tag checks. No live server or network test.
+* hkwcfg26a -> hkvdb26b: rebuilt 1980 and 2464, strict 3020 inputs,
+  120339 -> 120332 unresolved (-7, none added), same 567 duplicate
+  names and 1431 startup stops (7180 visited). No EXE.
+* Next: CD27F0 process context stream arrays and CD2900 block release.
+  Link log SHA256: 84884ae55b11fcc01e8b28ad9e8fcfd9b10df8270b943bc2fbe0a7cb378b290b.
