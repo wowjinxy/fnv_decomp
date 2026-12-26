@@ -4667,3 +4667,16 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: verify remaining untyped inverse callers individually, then
   run the processor with transformed bodies and previous-frame data.
   Link log SHA256: 2152203b21e723de745225c2f765162bbbbef72e0139bd5f1321ff0f8b36ae62.
+
+### 2026-12-26: Win32 inverse transform operands
+
+* Confirmed all twelve untyped calls use CB22F0. Preserved B/A for
+  height fields and multi-ray checks, A/B for box, GSK and convex
+  lists, and world A / computed frame for the path constraint.
+  All twelve caller code sections retain identical instruction bytes.
+* hkpose26b -> hkinv26a (8 units, 3020 inputs): 119747 -> 119746
+  unresolved (-1, eight mentions, none added), unchanged 567 duplicates
+  and 1431 startup stops / 7180 reached. Gamebryo 0/0, dynamics COFF
+  and /Od and /O2 relative transform tests passed. No game image.
+* Next: test CFEDD0 with actual CFE1D0, CB22F0 and CF1510 implementations.
+  Link log SHA256: f82d3240547d56f9bb008f36288ddc01054acc7799c645af6d2948beb4758e01.

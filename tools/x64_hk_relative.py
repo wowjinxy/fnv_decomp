@@ -4,7 +4,36 @@ from x64_vector_checks import BASE, TRANSFORM
 SWEEP = BASE + 'swepttransform/hkswepttransformutil_gs_nogs_variant_rtm_variant.cpp'
 
 
+# CB22F0 call sites. Keep the operand order in each original expression.
+# The ray and height-field agents use B^-1 A, not A^-1 B.
+COLLIDE = 'src/havok/physics/collide/agent/'
+RAY = COLLIDE + 'miscagent/multirayconvex/hkpmultirayconvexagent'
+HEIGHT = COLLIDE + 'heightfieldagent/hkpheightfieldagent'
+GS = '_gs_ehsc_nogs_noehsc_variant.cpp'
+POINTER_CALLS = {
+    COLLIDE + 'convexagent/boxbox/hkpboxboxagent' + GS: ('bodyA->m_motion, bodyB->m_motion', 2),
+    COLLIDE + 'convexagent/gjk/hkpgskbaseagent.cpp': ('bodyA.m_motion, bodyB.m_motion', 4),
+    HEIGHT + '.cpp': ('bodyB->m_motion, bodyA->m_motion', 1),
+    HEIGHT + '_rtm_variant.cpp': ('bodyB->m_motion, bodyA->m_motion', 1),
+    RAY + GS: ('bodyB->transform,bodyA->transform', 1),
+    RAY + '_rtm_variant.cpp': ('b->m_motion, a->m_motion', 1),
+    'src/havok/physics/collide/agent3/convexlist3/hkpconvexlistagent3.cpp':
+        ('context->bodyA->m_motion, context->bodyB->m_motion', 1),
+    'src/havok/physics/dynamics/constraint/bilateral/pointtopath/hkppointtopathconstraintdata.cpp':
+        ('ws_T_Aos, &xform', 1),
+}
+
+
 def port_relative_transform(s, path):
+    if path in POINTER_CALLS:
+        args, expected = POINTER_CALLS[path]
+        original = f'hkTransform_setMulInverseMul({args})'
+        if s.count(original) != expected:
+            raise ValueError(f'{path}: recheck {original}')
+        left, right = args.split(',')
+        a = f'*reinterpret_cast<const hkTransform*>({left})'
+        b = 'xform' if right.strip() == '&xform' else f'*reinterpret_cast<const hkTransform*>({right.strip()})'
+        return s.replace(original, f'hkTransform_setMulInverseMul({a}, {b})')
     if path not in (TRANSFORM, SWEEP):
         return s
     if path == TRANSFORM:
