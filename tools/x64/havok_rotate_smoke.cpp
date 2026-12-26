@@ -17,6 +17,38 @@ struct alignas(16) hkpHingeConstraintData {
 };
 #include "hinge_body.inl"
 #include "solver_body.inl"
+#include "plane_body.inl"
+namespace ray {
+using LocalM128 = __m128;
+#include "ray_body.inl"
+}
+static void checkPlaneAndRay() {
+    using namespace fnv_00d847c0;
+    hkTransform t;
+    t.m_kColumn0 = _mm_setr_ps(0,1,0,0);
+    t.m_kColumn1 = _mm_setr_ps(-1,0,0,0);
+    t.m_kColumn2 = _mm_setr_ps(0,0,1,0);
+    t.m_vTranslation = _mm_setr_ps(3,5,7,0);
+    hkVector4 point;
+    point.v = ray::point(t, _mm_setr_ps(3,-4,2,0));
+    assert(point.x == 7 && point.y == 8 && point.z == 9);
+    Trans_d847c0 a{}, b{};
+    std::memcpy(&b, &t, sizeof(b));
+    a.m_rotation.col0(0) = a.m_rotation.col1(1) = a.m_rotation.col2(2) = 1;
+    Vec_d849a0 pivot{}, normal{};
+    std::memcpy(&pivot, &point, 16);
+    normal(0) = 1;
+    for (int n = 0; n < 3; ++n) {
+        PointToPlane_d847c0 frame{};
+        frame.m_a2 = static_cast<unsigned char>(n);
+        frame.SetFromTransforms(a, b, pivot, normal);
+        assert(frame.m_50(0) == 7 && frame.m_50(1) == 8 && frame.m_50(2) == 9);
+        assert(frame.m_90(0) == 3 && frame.m_90(1) == -4 && frame.m_90(2) == 2);
+        assert(frame.m_60.getColumn(n)(1) == -1 && frame.m_a2 == n);
+    }
+    point.hkVector4_setTransformedInversePos(t, point);
+    assert(point.x == 3 && point.y == -4 && point.z == 2);
+}
 static void checkSolver() {
     using namespace fnv_00d6c080;
     Obj4 a{}, b{};
@@ -72,6 +104,7 @@ int main()
 #ifdef FNV_TEST_INVERSE_HINGE
     checkHinge();
     checkSolver();
+    checkPlaneAndRay();
 #endif
     hkRotation r;
     r.m_kColumn0.v = _mm_setr_ps(1, 2, 3, 4);

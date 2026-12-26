@@ -13,6 +13,20 @@ RAY = 'src/staging/blk_00c60000_od_o2_nood_variant_rtm_variant.cpp'
 GSK = 'src/havok/common/internal/collide/gsk/hkgsk_rtm_variant.cpp'
 CONTINUOUS = 'src/havok/physics/internal/collide/gjk/continuous/hkpcontinuousgsk.cpp'
 MOVEMENT = 'src/staging/blk_00d60000_od_o2_nood_variant.cpp'
+COLLIDE = 'src/havok/physics/collide/'
+BILATERAL = 'src/havok/physics/dynamics/constraint/bilateral/'
+MULTIRAY = COLLIDE + 'agent/miscagent/multirayconvex/hkpmultirayconvexagent_rtm_variant.cpp'
+WORLD = COLLIDE + 'query/castutil/hkpworldraycaster.cpp'
+PLANE = BILATERAL + 'pointtoplane/hkppointtoplaneconstraintdata.cpp'
+PROJECTILE = 'src/fallout/ai/combat/projectile_o2_variant_od_oy_noo2_variant.cpp'
+GRAVITY = 'src/havok/physics/utilities/weapons/hkpgravitygun.cpp'
+INVERSE_CALLS = {
+    WORLD: 2,
+    COLLIDE + 'agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp': 3,
+    BILATERAL + 'limitedhinge/hkplimitedhingeconstraintdata.cpp': 2,
+    BILATERAL + 'prismatic/hkpprismaticconstraintdata.cpp': 2,
+    BILATERAL + 'ragdoll/hkpragdollconstraintdata.cpp': 2,
+}
 
 
 def port_havok_inverse(source, path):
@@ -22,6 +36,45 @@ def port_havok_inverse(source, path):
             raise ValueError(f'Review inverse transform in {path}: {old}')
         source = source.replace(old, new)
 
+    # D37010 and CBF710 emitted incompatible COMDATs with the same name.
+    # Keep D37010's forward math private; all other callers use the inverse.
+    if path == MULTIRAY:
+        start = source.index('inline void hkVector4::SetTransformedPosition(')
+        body = source.index('_mm_add_ps(', start)
+        end = source.index('\n}', body)
+        point = source.index('static LocalM128 point(', end)
+        return (source[:start] + 'static LocalM128 point(const hkTransform& transform, LocalM128 v)\n'
+                '{\n    return ' + source[body:end] + source[source.index('\n}', point):])
+    if path in INVERSE_CALLS:
+        if path == WORLD:
+            start = source.index('__forceinline void hkVector4::SetTransformedPosition(')
+            source = source[:start] + source[source.index('\n}', start) + 2:]
+        if source.count('.SetTransformedPosition(') != INVERSE_CALLS[path]:
+            raise ValueError('Review inverse position calls in ' + path)
+        return source.replace('.SetTransformedPosition(', '.hkVector4_setTransformedInversePos(')
+    if path == PLANE:
+        replace('// @fnv 0x00d847c0', '''static_assert(sizeof(Trans_d847c0) == 64);
+static_assert(offsetof(PointToPlane_d847c0, m_50) == 0x50);
+static_assert(offsetof(PointToPlane_d847c0, m_60) == 0x60);
+static_assert(offsetof(PointToPlane_d847c0, m_90) == 0x90);
+static_assert(offsetof(PointToPlane_d847c0, m_a2) == 0xa2);
+// @fnv 0x00d847c0''')
+        for slot, body in (('m_50', 'bodyA'), ('m_90', 'bodyB')):
+            replace(f'{slot}.SetTransformedPosition({body}, pivot);',
+                    f'FnvHavok::inversePosition(&{slot}, &{body}, &pivot);')
+        replace('static_cast<Out_d847c0&>(rot.getColumn(n)).setRotatedInverseDir(bodyB.m_rotation, normal);',
+                'FnvHavok::inverseDirection(&rot.getColumn(n), &bodyB.m_rotation, &normal);')
+    if path == PROJECTILE:
+        for end in ('Min', 'Max'):
+            replace(f'kAabb.m_k{end}.SetTransformedPosition((const hkTransform&)kXform, *(const hkVector4*)apPickData->Get{end}());',
+                    f'static_assert(sizeof(kXform) == 64 && sizeof(kAabb.m_k{end}) == 16);\n'
+                    f'                FnvHavok::inversePosition(&kAabb.m_k{end}, &kXform, apPickData->Get{end}());')
+    if path == GRAVITY:
+        replace('posInView.SetTransformedPosition(reinterpret_cast<const hkTransform&>(viewTransform), vCenterOfMass);',
+                '''static_assert(sizeof(GGTransform) == 64 && offsetof(GGTransform, m_vTranslation) == 48);
+                FnvHavok::inversePosition(&posInView, &viewTransform, &vCenterOfMass);''')
+    if path in (PLANE, PROJECTILE, GRAVITY):
+        return '#include "fnv_win32_inverse.h"\n#include <cstddef>\n' + source
     if path == SOLVER:
         # D6C080 reads the complete core matrix, not a single column.
         ns = source.index('namespace fnv_00d6c080 {')

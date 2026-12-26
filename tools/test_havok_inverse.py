@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from test_aabb_index import function, unit
 from test_vector_checks import release_image
-from x64_havok_inverse import HINGE, SOLVER
+from x64_havok_inverse import HINGE, SOLVER, MULTIRAY, PLANE
 
 
 def main():
@@ -29,6 +29,12 @@ def main():
         start = solver.index('#include "hkpVelocityAccumulator.h"\nnamespace fnv_00d6c080')
         end = solver.index('F4 g_first;', start)
         (work / 'solver_body.inl').write_text(solver[start:end] + '}\n', encoding='latin1')
+        plane = unit(PLANE)
+        start = plane.index('namespace fnv_00d847c0 {')
+        end = plane.index('}  // namespace fnv_00d847c0', start)
+        (work / 'plane_body.inl').write_text(plane[start:end] + '}\n', encoding='latin1')
+        (work / 'ray_body.inl').write_text(function(unit(MULTIRAY), 'static LocalM128 point('),
+                                           encoding='latin1')
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + mode,

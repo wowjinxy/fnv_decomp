@@ -1915,3 +1915,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-6 names, -8 mentions), no additions, 578 duplicates, 1431 stops
   unchanged (7180 visited, 3020 inputs), LNK1120. Next: separate
   opposite SetTransformedPosition definitions in 2060 and 2113.
+
+### Win32: separate forward rays from inverse positions
+
+* The COMDATs for SetTransformedPosition performed opposite operations.
+  Multiray D37010 now keeps its forward point calculation private (three
+  calls). CBF710 and six other units use inverse positions (14 calls).
+  D847C0 also uses two inverse positions and one inverse direction in
+  the column selected by +A2. Checked generated layouts and COFF calls.
+* test_havok_inverse.py /Od and /O2 passed: multiray round trip with
+  rotation and translation, all three point-to-plane axes, solver and
+  hinge tests. Strict inverse3 -> inverse4: 9 non-module units, 122178
+  -> 122176 unresolved, none added, 578 duplicates unchanged, same
+  1431 startup stops (7180 visited, 3020 inputs), LNK1120. Next:
+  CE9E90's private ragdoll copies ignore the CE9C40/CE9CF0 tables.
