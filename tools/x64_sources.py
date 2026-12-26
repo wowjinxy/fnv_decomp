@@ -40,6 +40,7 @@ from x64_mesh_normals import port_mesh_normals
 from x64_quaternion_matrix import port_quaternion_matrix
 from x64_axis_angle import port_axis_angle
 from x64_quat_normalize import port_quat_normalize
+from x64_havok_inverse import port_havok_inverse
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1109,6 +1110,7 @@ def port_source(source, relative, arch='x64'):
         result = port_quaternion_matrix(result, relative)
         result = port_axis_angle(result, relative)
         result = port_quat_normalize(result, relative)
+        result = port_havok_inverse(result, relative)
     return result
 
 

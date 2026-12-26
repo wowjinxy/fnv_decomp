@@ -1874,3 +1874,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, LNK1120. Same 1431 depth-six stops (7180 visited,
   3020 inputs). Next: inverse position C7F690 versus inverse
   direction 4B4AB0 -> 4B4AD0; do not conflate with C7F840.
+
+### Win32: inverse directions, character queries and constraint pivots
+
+* 4B4AB0 -> 4B4AD0 reads columns via 4B4CF0 (index times 16).
+  C7F690 subtracts column three before the transpose product. Preserve
+  PC operand order and all four output lanes. The Win32 vector unit
+  owns both methods; removed incompatible shell definitions in staging,
+  retaining the independent VectorR2 inline body in D60000.
+* COFF checks: three hkVector4 entry points and both character wrappers
+  pop eight bytes. C6FA20/C6EB00 retain four/two calls. CBE240 emits
+  direction x3 then pivot, twice; all five hinge offset checks compiled.
+  E5B3A0 and E5B440 retain two adjacent 16-byte outputs each, with
+  transforms at +F0. No changes to the separate C7F840 path.
+* test_havok_inverse.py --build out/inverse2/x86 passes /Od and /O2
+  including in-place writes, W, nonzero translations, two distinct
+  hinge bases/pivots and atom canaries. Mesh normals and query passed
+  on inverse1, proxy position regression on proxy1. Not gameplay.
+* Strict quatnorm2 -> inverse1 -> inverse2 (3 + 2 units outside
+  module folders): 122195 -> 122188 -> 122184 unresolved (-11 names,
+  -23 mentions), 579 -> 578 duplicate names, no additions. Same 1431
+  depth-six stops (7180 visited, 3020 inputs), still LNK1120.
+  Next: D6C080 reads rotation at +50 hex but its local Obj4 view
+  ends at +60; establish 48-byte rotation storage before connecting.

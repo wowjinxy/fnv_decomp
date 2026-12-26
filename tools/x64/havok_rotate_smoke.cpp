@@ -1,9 +1,50 @@
 // Build with cl /EHsc /std:c++17 /Iinclude tools/x64/havok_rotate_smoke.cpp
 #include <cassert>
 #include "fnv_native_havok_rotate.inl"
+#ifdef _M_IX86
+#include "fnv_win32_inverse.inl"
+inline hkTransform::hkTransform() {}
+#endif
 
 inline hkRotation::hkRotation() {}
 inline hkMatrix3::hkMatrix3() {}
+
+#ifdef FNV_TEST_INVERSE_HINGE
+#include <cmath>
+struct alignas(16) hkpHingeConstraintData {
+    unsigned char m_atoms[0xa0];
+    void SetLocalTransforms(const hkTransform&, const hkTransform&, const hkVector4&, const hkVector4&);
+};
+#include "hinge_body.inl"
+static void checkHinge() {
+    hkpHingeConstraintData fixture;
+    std::memset(&fixture, 0xed, sizeof(fixture));
+    hkTransform a, b;
+    a.m_kColumn0 = _mm_setr_ps(1,0,0,0);
+    a.m_kColumn1 = _mm_setr_ps(0,1,0,0);
+    a.m_kColumn2 = _mm_setr_ps(0,0,1,0);
+    a.m_vTranslation = _mm_setr_ps(1,2,3,0);
+    b.m_kColumn0 = a.m_kColumn1;
+    b.m_kColumn1 = _mm_setr_ps(-1,0,0,0);
+    b.m_kColumn2 = a.m_kColumn2;
+    b.m_vTranslation = _mm_setr_ps(3,5,7,0);
+    hkVector4 pivot, axis;
+    pivot.v = _mm_setr_ps(7,8,9,10);
+    axis.v = _mm_setr_ps(0,0,1,0);
+    fixture.SetLocalTransforms(a,b,pivot,axis);
+    const float expected[8][3] = {
+        {0,0,1},{0,1,0},{-1,0,0},{6,6,6},
+        {0,0,1},{1,0,0},{0,1,0},{3,-4,2}
+    };
+    float slots[8][4];
+    std::memcpy(slots, fixture.m_atoms+16, sizeof(slots));
+    for (int i=0; i<8; ++i)
+        for (int j=0; j<3; ++j)
+            assert(std::fabs(slots[i][j]-expected[i][j]) < 1e-6f);
+    for (int i=0; i<16; ++i)
+        assert(fixture.m_atoms[i] == 0xed && fixture.m_atoms[0x90+i] == 0xed);
+}
+#endif
 
 static void check(const hkVector4& result)
 {
@@ -12,12 +53,40 @@ static void check(const hkVector4& result)
 
 int main()
 {
+#ifdef FNV_TEST_INVERSE_HINGE
+    checkHinge();
+#endif
     hkRotation r;
     r.m_kColumn0.v = _mm_setr_ps(1, 2, 3, 4);
     r.m_kColumn1.v = _mm_setr_ps(5, 6, 7, 8);
     r.m_kColumn2.v = _mm_setr_ps(9, 10, 11, 12);
     hkVector4 input, output;
     input.v = _mm_setr_ps(2, -1, 3, 100);
+#ifdef _M_IX86
+    // Deliberately asymmetric columns. W is c2.y*x + c2.w*y + c2.w*z.
+    const auto inverseCheck = [](const hkVector4& v) {
+        assert(v.x == 9 && v.y == 25 && v.z == 41 && v.w == 44);
+    };
+    hkVector4 d;
+    d.v = input.v;
+    d.hkVector4_setRotatedInverseDir(r, d);
+    inverseCheck(d);
+    hkTransform t;
+    t.m_kColumn0 = r.m_kColumn0.v;
+    t.m_kColumn1 = r.m_kColumn1.v;
+    t.m_kColumn2 = r.m_kColumn2.v;
+    t.m_vTranslation = _mm_setr_ps(7,11,13,17);
+    hkVector4 point;
+    point.v = _mm_setr_ps(9,10,16,-100);
+    d.hkVector4_setTransformedInversePos(t, point);
+    inverseCheck(d);
+    point.hkVector4_setTransformedInversePos(&t, &point);
+    inverseCheck(point);
+    float raw[5] = {9,10,16,0,42};
+    FnvHavok::inversePosition(raw, &t, raw);
+    assert(raw[0] == 9 && raw[1] == 25 && raw[2] == 41 && raw[3] == 44 && raw[4] == 42);
+    assert(t.m_vTranslation.m128_f32[3] == 17);
+#endif
     output.hkVector4_setRotatedDir(r, input);
     check(output);
     input.v = _mm_setr_ps(2, -1, 3, -10);
