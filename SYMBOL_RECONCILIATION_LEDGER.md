@@ -1040,3 +1040,19 @@ Six rebuilt units on the same 3020-object strict input: 122763 ->
 122750 (-13 unresolved, -18 mentions), no additions, 595 duplicates
 and 1431 depth-six blockers unchanged. Still LNK1120. Next: verify
 the topic-info, topic and quest field reads on DialogueItem.
+
+### Win32 topic and info reads
+
+* Seven rebuilt units. The four emitted getters match the PC bytes
+  for 0084E3A0, 0044EDB0, 00825C00 and 009611E0. NPC activation at
+  00608365 reads the info, not a topic or a deallocation. 00762860
+  uses the selected topic (+28, 0045CD60), not the original (+1C).
+* 00619DF0 reads mask 1 at +25 for both info goodbye and topic rumor
+  remapping; 00579200 reads mask 8 there on info for script timing.
+  The compiled predicates match those offsets and masks, not all
+  instruction encodings. Win32 /Od and /O2 tests covered all 256
+  values with opposite topic/info flags in isolated fixtures, the
+  three item pointers and radio cleanup. Not an in-game script test.
+* Strict retained link 122750 -> 122739 (-11 names, -18 mentions).
+  No additions, 595 duplicate names, 1431 depth-six blockers, LNK1120.
+  Next: separate the duplicate actor and mobile header definitions.

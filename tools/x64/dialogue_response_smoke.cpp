@@ -8,11 +8,30 @@ static void _fnv_call_845cc0(const char*) { assert(false); }
 #include "fnv_native_legacy_stream.inl"
 #include "fnv_native_dialogue_response.inl"
 #include "fnv_native_dialogue_item_ctor.inl"
+#include "fnv_native_dialogue_fields.inl"
 #include "fnv_native_dialogue_item_cleanup.inl"
 #include "dialogue_test_inputs.inl"
 #include "dialogue_buffer_fixture.inl"
 #include "fnv_native_dialogue_navigation.inl"
 #include "fnv_native_conversation_cleanup.inl"
+#include "DialogueTopicData.h"
+#include "TopicInfoData.h"
+
+// The linked game units check the owning records' offsets. Exercise the
+// production predicates on the real data members without constructing forms.
+class TESTopic {
+public:
+    DialogueTopicData m_Data{};
+    bool IsRemappedRumors();
+    bool IsRemappedRumors() const;
+};
+class TESTopicInfo {
+public:
+    TopicInfoData m_Data{};
+    bool IsGoodbye();
+    bool IsRunImmediately();
+};
+#include "dialogue_test_flags.inl"
 
 // Only supply the surrounding objects, not the serialization or list methods.
 TESSaveLoadGame* g_TESSaveLoadGame;
@@ -74,6 +93,23 @@ int main()
     DialogueItem item;
     assert(item.lResponses.IsEmpty() && !item.pCurrentResponse);
     assert(!item.pInfo && !item.pTopic && !item.pQuest && !item.pSpeaker);
+    assert(!item.GetTopic() && !item.GetInfo() && !item.GetQuest());
+    TESTopic topic;
+    TESTopicInfo info;
+    int questTag;
+    item.pInfo = &info;
+    item.pTopic = &topic;
+    item.pQuest = reinterpret_cast<TESQuest*>(&questTag);
+    assert(item.GetInfo() == item.pInfo && item.GetTopic() == item.pTopic && item.GetQuest() == item.pQuest);
+    for (unsigned i = 0; i < 256; ++i) {
+        topic.m_Data.cFlags = static_cast<char>(255 - i);
+        info.m_Data.flags = static_cast<char>(i);
+        const TESTopic& readOnly = topic;
+        assert(item.GetTopic()->IsRemappedRumors() == !(i & 1));
+        assert(readOnly.IsRemappedRumors() == !(i & 1));
+        assert(item.GetInfo()->IsGoodbye() == !!(i & 1));
+        assert(item.GetInfo()->IsRunImmediately() == !!(i & 8));
+    }
     auto* first = new DialogueResponse;
     auto* second = new DialogueResponse;
     first->cText.Set("first");

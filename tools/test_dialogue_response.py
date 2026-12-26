@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from x64_sources import port_source
+from x64_radio import port_radio
 
 
 def main():
@@ -17,6 +18,7 @@ def main():
     path = 'src/fallout/dialogue/dialogueitem.cpp'
     item = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     conversation = (ROOT / 'src/fallout/dialogue/conversation.cpp').read_text(encoding='latin1')
+    flags = (ROOT / 'tools/x64/fnv_native_topic_flags.inl').read_text(encoding='latin1')
     parts = [
         lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')],
         strings[strings.index('unsigned int __cdecl BSMAX'):strings.index('struct FUN_00403a00_class')],
@@ -34,7 +36,11 @@ def main():
     ]
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
+        header = 'include/DialogueItem.h'
+        (temp / 'DialogueItem.h').write_text(
+            port_radio((ROOT / header).read_text(encoding='latin1'), header), encoding='latin1')
         (temp / 'dialogue_test_inputs.inl').write_text('\n'.join(parts), encoding='latin1')
+        (temp / 'dialogue_test_flags.inl').write_text(flags[flags.index('// 00619DF0'):], encoding='latin1')
         for opt in ('/Od', '/O2'):
             image = temp / ('dialogue-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', opt,

@@ -4,6 +4,21 @@ from x64_startup_tasks import replace_region
 
 
 def port_radio(source, path):
+    if path == 'include/DialogueItem.h':
+        return replace_region(source, '    TESTopic* GetAudioBackendData();', '    bool FUN_0083c7b0();',
+                              '    TESTopic* GetTopic();\n')
+    if path == 'src/fallout_shared/testopic.cpp':
+        source = source.replace('dialogue->GetAudioBackendData()', 'dialogue->GetTopic()')
+        return replace_region(source, 'struct FUN_00619df0_shell : public TESTopic',
+                              'TESTopicInfo* __cdecl GetTopicInfoByIndex(',
+                              '#include "fnv_native_topic_flags.inl"\n')
+    if path == 'src/fallout_shared/tesnpc.cpp':
+        source = source.replace('pDialogueItem->Deallocate()->IsRemappedRumors()',
+                                'pDialogueItem->GetInfo()->IsGoodbye()')
+        return source.replace('#include "../../include/DialogueItem.h"',
+                              '#include "../../include/DialogueItem.h"\n#include "TESTopicInfo.h"')
+    if path == 'src/fallout/interface/menus/dialogmenu.cpp':
+        return port_dialogue_menu(source)
     if path == 'src/fallout/ai/mobileobject.cpp':
         source = replace_region(source, 'struct FUN_0083b9a0_shell\n', 'struct FUN_009edd80;',
                                 '#include "fnv_native_conversation.h"\n')
@@ -13,8 +28,13 @@ def port_radio(source, path):
     if path == 'src/fallout/interface/menus/companionwheelmenu.cpp':
         # Preserve the local voice API, not its struct-vs-class return type.
         source = source.replace('struct DialogueResponse\n{', 'class DialogueResponse\n{\npublic:')
+        source = source.replace('item3->GetHavokWorldObjectCountInSceneGraph_0084e3a0()->TESTopic_IsRemappedRumors()',
+                                'item3->GetInfo()->IsGoodbye()')
         return source.replace('itemB.GetCurrentItem()', 'itemB.GetActiveResponse()')
     if path == 'src/fallout/ai/highprocess.cpp':
+        source = source.replace('m_pSayToDialogueTopic->GetAudioBackendData()', 'm_pSayToDialogueTopic->GetTopic()')
+        source = source.replace('m_pSayToDialogueTopic->GetHavokWorldObjectCountInSceneGraph_0084e3a0()',
+                                'm_pSayToDialogueTopic->GetInfo()')
         return replace_region(source, 'struct FUN_0083c4d0 : SL', 'struct FUN_008d72e0_Class',
                               '#include "fnv_native_dialogue_item_ctor.inl"\n')
     if path == 'src/fallout/misc/saveload/bgssavegamebuffer.cpp':
@@ -72,9 +92,31 @@ def port_radio(source, path):
     return source
 
 
+def port_dialogue_menu(source):
+    # 00762860 reads the selected topic at +28, not the original topic at +1C.
+    source = replace_region(source, '    // The MenuTopic info/original-topic accessors',
+                            '        m_eGoodbyeState = eForceGoodbye;',
+                            '    if (apTopic->pInfo->IsGoodbye())\n')
+    source = source.replace('reinterpret_cast<TESTopic*>(reinterpret_cast<TESResponse*>(apTopic)->GetNext()) ==',
+                            'apTopic->pTopic ==')
+    source = source.replace('DAT_011d9518->IsGoodbye()', 'DAT_011d9518->IsRunImmediately()')
+    source = source.replace('runEndScript && !pInfo->IsGoodbye()', 'runEndScript && !pInfo->IsRunImmediately()')
+    return source + """
+#ifndef _WIN64
+static_assert(offsetof(MenuTopic, pInfo) == 0x18);
+static_assert(offsetof(MenuTopic, pTopic) == 0x28);
+#endif
+"""
+
+
 def port_responses(source, path):
     header = '#include "fnv_native_dialogue_response.h"\n'
     if path.endswith('/menutopic.cpp'):
+        source = source.replace('((TESTopic*)locals.menuTopic->GetTopicInfo())->IsRemappedRumors()',
+                                'locals.menuTopic->GetTopicInfo()->IsGoodbye()')
+        source = source.replace('((FUN_00619df0_shell*)pTopic)->TESTopic_IsRemappedRumors()',
+                                'pTopic->IsRemappedRumors()')
+        source += '\nTESTopicInfo* MenuTopic::GetTopicInfo() { return pInfo; }\n'
         return replace_region(source, '// pdb: class DialogueResponse, size 0x2c',
                               'struct ResponseFillOwner', header)
     if path.endswith('/dialogueresponse.cpp'):
@@ -82,6 +124,7 @@ def port_responses(source, path):
                                 '#include "fnv_native_dialogue_response.inl"\n')
         return source[:source.index('namespace fnv_0083d550 {')]
     if path.endswith('/dialogueitem.cpp'):
+        source += '\n#include "fnv_native_dialogue_fields.inl"\n'
         source = replace_region(source, 'namespace fnv_0083c670 {', '// @fnv 0x0083c9e0',
                                 header + '#include "fnv_native_dialogue_item_cleanup.inl"\n')
         source = replace_region(source, 'namespace fnv_0083c520 {', '// Constructs a dialogue response list')
