@@ -440,6 +440,32 @@ bool CheckMeshRelease(hkMemoryRouter& router)
     };
     void* first = add();
     void* second = add();
+    if constexpr (Stride == 80) {
+        auto* front = static_cast<unsigned char*>(second);
+        auto* back = static_cast<unsigned char*>(first);
+        unsigned live = 2;
+        std::memcpy(front + 0xa04, &live, sizeof(live));
+        std::memcpy(back + 0xa04, &live, sizeof(live));
+        void* sentinel = front + 4 * Stride;
+        std::memcpy(front + 0xa00, &sentinel, sizeof(sentinel));
+        auto release = [&](const void* p) {
+            return FnvHavok::releaseMeshItem(list.blocks, list.count, p);
+        };
+        CHECK(release(nullptr) && !release(&list) && !release(front + 31 * Stride + 1));
+        CHECK(release(front + 31 * Stride));
+        std::memcpy(&live, front + 0xa04, sizeof(live));
+        void* freeHead = nullptr;
+        std::memcpy(&freeHead, front + 0xa00, sizeof(freeHead));
+        CHECK(live == 1 && freeHead == sentinel && list.count == 2 && heap.calls == 0);
+        CHECK(release(back + Stride) && !heap.calls);
+        CHECK(release(front) && heap.calls == 1 && heap.released[0] == second);
+        CHECK(heap.lengths[0] == 0xa08 && list.count == 1 && local[0] == first);
+        CHECK(release(back) && heap.calls == 2 && !list.count && heap.released[1] == first);
+        CHECK(list.blocks == local && list.capacity == 0x80000002u);
+        heap.calls = 0;
+        first = add();
+        second = add();
+    }
     list.first = first;
     list.items = 6;
     list.reset();

@@ -211,6 +211,73 @@ def _attachments(source):
     return source
 
 
+def _mesh_items(source):
+    # Keep the existing missing-item report (including break on request)
+    # in the same unit rather than making unrelated pools depend on it.
+    name = 'hkGeometryProcessing_PoolAllocator_hkgpMeshBase_Triangle_32_hkContainerHeapAllocator_release'
+    first = source.index('struct BlockAllocAB {')
+    cls = source.index('struct FUN_00e22f90_cls {', first)
+    body = source.index('\n{', source.index('// @fnv 0x00e22f90', cls))
+    end = source.index('\n}', body)
+    diag = source[source.index('            unsigned int buf[128];', body):end]
+    diag = diag[:diag.index('            ostr.FUN_00cc00e0();') + len('            ostr.FUN_00cc00e0();')]
+    diagnostic = '\n'.join(line[8:] for line in diag.splitlines())
+    source = (source[:first] + '''static_assert(sizeof(PoolBlockAB) == 0xa08 && offsetof(PoolBlockAB, m_iAllocatedCount) == 0xa04);
+static void reportForeignMeshItem()
+{
+''' + diagnostic + '''
+}
+template<class Block>
+static void releaseMeshPoolItem(Block** blocks, int& count, const void* item)
+{
+    if (!FnvHavok::releaseMeshItem(blocks, count, item))
+        reportForeignMeshItem();
+}
+struct FUN_00e22f90_cls {
+    PoolBlockAB** blocks;
+    int numBlocks, capacity;
+''' + source[source.index('    void ' + name, cls):body] + '''
+{
+    releaseMeshPoolItem(blocks, numBlocks, item);''' + source[end:])
+
+    for addr, owner, arg in [
+            ('e12bc0', 'VertexList', 'vertex'), ('e12e10', 'TrianglePool', 't'),
+            ('e14a90', 'E14a90List', 'node'), ('e15ab0', 'MeshFaceList', 'face'),
+            ('e1bd30', 'CutFreeList', 'node'), ('e1ce10', 'S_e1ce10_PoolBase', 'item'),
+            ('e1f4e0', 'ObjASub8', 'v')]:
+        start = source.index('struct ' + owner + ' {')
+        end = source.index('// @fnv 0x00' + addr, start)
+        block = source[start:end]
+        decl = next(line for line in block.splitlines() if 'void ' + name in line)
+        block = _replace(block, decl, '')
+        args = 'blocks, numBlocks'
+        site = name + '(' + arg + ');'
+        if addr == 'e1ce10':
+            site = 'm_pThreadAllocator.' + site
+            args = 'm_pThreadAllocator.m_kBlocks, m_pThreadAllocator.m_iBlockCount'
+            block = _replace(block, '    void* AllocateChainedSlotBlock() throw(); // allocate a new block', '')
+            block = _replace(block, '(S_e1ce10_Block<T>*)AllocateChainedSlotBlock()',
+                             'FnvHavok::allocateMeshPool<80>(this, m_kBlocks, m_iBlockCount, m_blocksCapacity)')
+            block += 'static_assert(sizeof(S_e1ce10_Vertex) == 80 && sizeof(S_e1ce10_Triangle) == 80);\n'
+        elif addr == 'e1bd30':
+            block = _replace(block, '    CutBlock* AllocateChainedSlotBlock();', '''    CutBlock* AllocateChainedSlotBlock() {
+        static_assert(sizeof(CutBlock) == 0xa08 && offsetof(CutBlock, free) == 0xa00);
+        return FnvHavok::allocateMeshPool<80>(this, blocks, numBlocks, capacity);
+    }''')
+        elif addr == 'e1f4e0':
+            block = _replace(block, 'void *data; int size; int capacity; void *head;',
+                             'void **data; int size; int capacity; void *head;')
+            args = 'data, size'
+        else:
+            fields = block.index('\n') + 1
+            head = block.index('* tail;' if addr == 'e15ab0' else '* m_pFirstNode;')
+            block = block[:fields] + '    void** blocks;\n    int numBlocks, capacity;\n' + block[block.rindex('\n', fields, head)+1:]
+            block += f'static_assert(sizeof({owner}) == 20 && offsetof({owner}, numBlocks) == 4);\n'
+        block = _replace(block, site, f'releaseMeshPoolItem({args}, {arg});')
+        source = source[:start] + block + source[end:]
+    return source
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -238,4 +305,5 @@ def port_mesh_arrays(source, path):
         else:
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
-    return '#include "fnv_win32_mesh_reset.h"\n' + _attachments(_mesh_reset(_mesh_cleanup(source)))
+    source = _attachments(_mesh_reset(_mesh_cleanup(source)))
+    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_items(source)

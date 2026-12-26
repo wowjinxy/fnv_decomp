@@ -1509,3 +1509,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   (3020 objects): 122431 -> 122425 (-6 names/mentions), none added,
   same 584 duplicates, same 1431 depth-six stops (7180 visited).
   Still LNK1120. Next: E22F90 pool release and E14A90 orphan removal.
+
+### Win32: hkgpMesh item lifetime
+
+* PC E22F90: 32 x 80-byte slots, inclusive last slot start, no free-list
+  insertion. Decrement +A04, free 0xA08 on zero, fill gap from array tail.
+  Connected E12BC0, E12E10, E14A90, E15AB0, E1BD30, E1CE10 and E1F4E0.
+  The last two pool types used by cut and append also allocate via E23530.
+  Retained E22F90 and its foreign-item report; the four retired ArrAB
+  and MemCpyOneAB template methods were private to this implementation.
+* Win32 allocator suite passed including null, foreign, last and past-end
+  items, partial release, unchanged free pointer, and swap removal. The
+  foreign-item return was tested; the in-game report remains unexecuted.
+  Strict meshattach1 -> meshitems1 (3020 objects): 122425 -> 122416
+  (-9 names/mentions), none added; same 584 duplicates, 1431 unresolved
+  depth-six stops (7180 visited). Still LNK1120. Next: E14A90 and five
+  callers (E17F40, E1BD30, E1CE10, E1DE00, E21100).
