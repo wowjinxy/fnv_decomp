@@ -155,6 +155,7 @@ static void duplicate(hkpPhysicsSystem* sys)
 }
 
 #include "hk_collection_smoke.inl"
+#include "hk_contact_load_smoke.inl"
 
 // Observe the two external boundaries of D4C2D0. This does not exercise
 // the actual collision serializer or configure a running physics world.
@@ -240,5 +241,6 @@ int main()
     assert(heap.systems == 2 && heap.contacts == 1);
     collection();
     contactSnapshot();
+    contactLoad();
     hkMemoryRouter::replaceInstance(nullptr);
 }

@@ -73,6 +73,9 @@ from x64_hk_archive import port_archive
 from x64_hk_snapshot import port_world_snapshot
 from x64_hk_system import port_physics_system
 from x64_hk_entry import port_serialized_entry
+from x64_hk_endian import port_contact_endian
+from x64_hk_pending import port_contact_pending
+from x64_hk_contact_load import port_contact_load
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1182,6 +1185,9 @@ def port_source(source, relative, arch='x64'):
         result = port_world_snapshot(result, relative)
         result = port_physics_system(result, relative)
         result = port_serialized_entry(result, relative)
+        result = port_contact_endian(result, relative)
+        result = port_contact_pending(result, relative)
+        result = port_contact_load(result, relative)
     return result
 
 

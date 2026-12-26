@@ -3794,3 +3794,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   callback arguments and counts. This does not implement the underlying
   collision agents. Next: DCEA10 to DCE180 input and body views.
   Link log SHA256: e99b3c902c09a58336522ddb4c2dac13e1c76309dd7e070be4628317e38cf32a.
+
+### 2026-12-26: Win32 contact loading, conversion and pending dispatch
+
+* D4C0C0 -> DCE7B0 / DCE7E0 -> DCEA10 now share the options, contact
+  system and entity fields. DCE840/DCE8D0/DCE8F0 use a pointer map and
+  a native selector table. CFDD70 searches the shorter collidable list.
+  A skipped record survives; on a failed DCE180 restore the remove flag
+  permits releasing it before filling its slot with the last entry.
+* E062A0 passes separate int and bool outputs to E06070. E061C0 recurses
+  over child sectors. Match the PC's two words per A-side user datum,
+  not the sum of both sides. C91120 / C91140 clear the corresponding
+  counters before calling CF7C10 / CF7AE0. The loader checks lock depth
+  and the pending operation block byte before dispatching.
+* hkag26b -> hkld26b: rebuilt 2079, 2333, 2364, 2451-53, 2461-62, 2862.
+  Strict 3020 inputs: 120191 -> 120152 (-39, none added); 567 duplicate
+  names, 1431 startup stops unchanged (7180 visited); 14-provider
+  Gamebryo link clean. No EXE.
+* test_hk_system.py, test_hk_endian.py, test_hk_pending.py, test_hk_entry.py
+  and test_hk_physics_data.py passed /Od and /O2. Loader observes restore,
+  conversion and drain boundaries; separate tests exercise conversion
+  and queue dispatch, not a live physics simulation. Next: DCDA40 island
+  arrays and DCE180 allocator/copy calls.
+  Link log SHA256: 797f77c7b7bb1309211ab956744054c0c2d75b38d18b314993d8aa3865fa85ba.
