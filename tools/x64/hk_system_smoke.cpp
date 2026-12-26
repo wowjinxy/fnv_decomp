@@ -168,7 +168,7 @@ void FnvWorld::copyConfiguration(hkpWorld* source, hkpWorldCinfo* config)
 void __cdecl ProcessCollisionRecords(ContactSaveInput* input, hkpWorld* source,
                                       hkpPhysicsSystemWithContacts* contacts)
 {
-    assert(source && input->flag == 0 && input->filter == 0);
+    assert(source && input->flag == 0 && !input->bodyId);
     assert(contacts->m_active && contacts->hasContacts() && !contacts->m_contacts.getSize());
     assert(contacts->m_memSizeAndFlags == 0x50 && contacts->getReferenceCount() == 1);
     contacts->addContact(nullptr);

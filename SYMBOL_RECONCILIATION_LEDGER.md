@@ -3719,3 +3719,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: DCE930 entry initialization and DCD720 serialization, not yet
   verified as a working save/load path.
   Link log SHA256: cd92d47065ea90975bfa53873ee8b6a8a3dc27922f27ca3045ea41a16e3dc28e.
+
+### 2026-12-26: Win32 serialized contact entry
+
+* DCE930 / DCE9E0 / E05D10 now share the reflected 140h entry with
+  DFC380 / DFC3E0 / DFC400. The load flag gates the stride update at
+  +2A; the probe preserves data. E05C20 releases owned sectors, then
+  recursive children, then both owned buffers. Inline track size 18h;
+  children 20h. No imported vtable or executable data required.
+* DCD720 and its three save paths share one entry and use DCD550.
+  Copy only active points; locate their properties after reserved
+  points. The input byte selects body-ID callbacks or two retained
+  references. The entry releases those references before its arrays.
+* hkct26d -> hken26b: rebuilt 1672, 2450, 2452-54, 2461, 2856, 2861-62.
+  Strict 3020 inputs: 120233 -> 120209 (-24, none added), 567 duplicate
+  names and 1431 startup stops unchanged (7180 visited). 14-provider
+  Gamebryo link clean. No EXE.
+* test_hk_entry.py and test_hk_system.py passed /Od and /O2: native
+  initialization, finish flag and byte overflow, nested owned/borrowed
+  cleanup, manager/point/command rejection, pointer vs. ID saves, and
+  system clone/remap. The isolated entry test traps unused deep-agent
+  calls. Next: D32AD0 and DCDF70 nested track serialization. No full
+  save/load round trip claimed.
+  Link log SHA256: 4ec845cfa4c14584ac0b27e17044ca64116f9848e090031afd844ec6ea3c8e95.

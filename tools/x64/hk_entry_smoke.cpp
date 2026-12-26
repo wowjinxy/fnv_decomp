@@ -1,0 +1,168 @@
+#include <cassert>
+#include <initializer_list>
+#include <fnv_native_havok_memory.h>
+#include <fnv_native_havok_services.h>
+#include <hkMemoryRouter.h>
+#include <original_aggregate_initializers_o2.h>
+#include <registration.inl>
+#include <fnv_win32_hk_entry_info.inl>
+#include <fnv_win32_hk_collision_entry.h>
+#include <entry_types.inl>
+
+// Cases 0/1 and 6/14 never descend into another agent.
+int hkpSaveContactPointsUtil_getSerializedAgentType(AgentKey) { assert(false); return 0; }
+void* Runtime_EvaluateValue_00d32ad0(void*, void*) { assert(false); return nullptr; }
+int hkpSaveContactPointsUtil_serialize1nTrack(void*, DCD6A0Context**, int) { assert(false); return 1; }
+#include <decode.inl>
+#include <fnv_win32_hk_serialize_entry.inl>
+
+using Entry = hkpSerializedAgentNnEntry;
+struct Heap : bhkMemoryAllocator {
+    int n = 0;
+    void* freed[32]{};
+    int sizes[32]{};
+    void blockFree(void* p, int bytes) override {
+        assert(n < 32);
+        freed[n] = p;
+        sizes[n++] = bytes;
+        bhkMemoryAllocator::blockFree(p, bytes);
+    }
+};
+
+static void registration()
+{
+    auto& record = g_0126b510;
+    assert(!strcmp(static_cast<const char*>(record.e[0]), "hkpSerializedAgentNnEntry"));
+    assert(record.e[4] == &typeid(Entry) && reinterpret_cast<size_t>(record.e[5]) == 320);
+    auto finish = reinterpret_cast<void(__cdecl*)(void*, int)>(record.e[1]);
+    auto clean = reinterpret_cast<void(__cdecl*)(void*)>(record.e[2]);
+    finish(nullptr, 1);
+    alignas(16) unsigned char storage[320];
+    memset(storage, 0xcd, sizeof(storage));
+    auto* entry = ::new(storage) Entry;
+    assert(entry->getReferenceCount() == 1 && !entry->m_bodyA && !entry->m_bodyB);
+    assert(entry->m_bodyAId == ~0ul && entry->m_bodyBId == ~0ul && !entry->m_useEntityIds);
+    for (int offset : {4,5,0x19,0x22,0x2f,0x74,0x113,0x134,0x13f}) assert(storage[offset] == 0xcd);
+    assert(entry->m_atom.m_type == 22 && !entry->m_atom.m_info && entry->m_atom.unk12 == 3);
+    for (int i=0x34; i<0x50; ++i) assert(!storage[i]);
+    assert(!memcmp(entry->m_endianCheckBuffer, "\3\1\0\0", 4) && entry->m_version == 1);
+    entry->~Entry();
+    for (int f : {0, 1, 2}) {
+        memset(storage, 0xcd, sizeof(storage));
+        storage[0x28] = f == 2 ? 250 : 1;
+        storage[0x29] = 9;
+        unsigned char expected[320];
+        memcpy(expected, storage, sizeof(storage));
+        memcpy(expected, &record.e[3], 4);
+        if (f) expected[0x2a] = f == 2 ? 32 : 60;
+        finish(storage, f);
+        assert(!memcmp(storage, expected, sizeof(storage)));
+        memset(storage + 8, 0, 16);
+        clean(storage); // poison capacities are non-owning
+    }
+}
+
+static void tracks(Heap& heap)
+{
+    heap.n = 0;
+    auto* entry = new Entry;
+    assert(entry->m_memSizeAndFlags == 320);
+    auto& t = entry->m_trackInfo;
+    auto* child = ::new(heap.blockAlloc(32)) hkpSerializedSubTrack1nInfo;
+    auto* sector = static_cast<hkpAgent1nSector*>(heap.blockAlloc(512));
+    hkpAgent1nSector* borrowed[] = {sector};
+    child->m_sectors.m_data = borrowed;
+    child->m_sectors.m_iElementCount = 1;
+    child->m_sectors.m_iCapacityState = 0x80000001;
+    t.m_sectors.reserve(2);
+    t.m_sectors.m_iElementCount = 2;
+    t.m_sectors[0] = nullptr;
+    t.m_sectors[1] = sector;
+    t.m_subTracks.reserve(2);
+    t.m_subTracks.m_iElementCount = 2;
+    t.m_subTracks[0] = child;
+    t.m_subTracks[1] = nullptr;
+    void* expected[] = {sector, child, t.m_subTracks.m_data, t.m_sectors.m_data, entry};
+    entry->removeReference();
+    assert(heap.n == 5 && !memcmp(heap.freed, expected, sizeof(expected)));
+    assert(heap.sizes[0] == 512 && heap.sizes[1] == 32 && heap.sizes[4] == 320);
+}
+
+struct Body : hkReferencedObject {
+    S_00dcdd80_Collidable part{};
+    Body() {
+        part.m_iOwnerOffset = -8;
+        part.m_type = 1;
+    }
+};
+static_assert(offsetof(Body, part) == 8);
+static int rejected;
+static int __fastcall managerType(ContactManagerView*, void*) { return rejected; }
+static unsigned long id(hkpEntity* e) { return reinterpret_cast<unsigned long>(e) ^ 0x5a; }
+
+static void save(Heap& heap)
+{
+    auto* a = new Body;
+    auto* b = new Body;
+    struct {
+        hkpSimpleContactConstraintAtom header;
+        unsigned char points[64], properties[20];
+    } data{};
+    data.header.m_numReservedContactPoints = 2;
+    data.header.m_contactPointPropertiesStriding = 20;
+    memset(data.points, 3, 32);
+    memset(data.properties, 7, 20);
+    unsigned char ids[] = {4, 5, 6};
+    void* slots[14]{};
+    slots[13] = reinterpret_cast<void*>(&managerType);
+    ContactManagerView manager{};
+    manager.table = slots;
+    manager.ids = ids;
+    manager.idCount = 3;
+    manager.atom = &data.header;
+    S_00dcdd80_Item item{0,0,&manager,0,&a->part,&b->part};
+    ContactSaveInput input{0, id};
+    for (int mode : {0, 7}) {
+        heap.n = 0;
+        auto* out = new Entry;
+        auto run = [&] { return hkpSaveContactPointsUtil_serializeCollisionEntry(&input, &item, 0, out); };
+        input.flag = mode;
+        data.header.m_numContactPoints = 0;
+        assert(run() == 1);
+        data.header.m_numContactPoints = 1;
+        rejected = 1;
+        assert(run() == 1);
+        rejected = 0;
+        item.unk00 = 6;
+        assert(run() == 1 && !out->m_bodyA && !out->m_cpIdMgr.m_data);
+        item.unk00 = 1;
+        assert(!run() && !out->m_agentType && !memcmp(&item, out->m_nnEntryData, 16));
+        assert(out->m_useEntityIds.m_cBooleanValue == mode);
+        assert(!memcmp(&out->m_atom, &data.header, 48));
+        assert(out->m_cpIdMgr.getSize() == 3 && !memcmp(out->m_cpIdMgr.m_data, ids, 3));
+        assert(out->m_propertiesStream.getSize() == 20 && !memcmp(out->m_propertiesStream.m_data, data.properties, 20));
+        assert(out->m_contactPoints.getSize() == 1 && !memcmp(out->m_contactPoints.m_data, data.points, 32));
+        if (mode) {
+            assert(!out->m_bodyA && !out->m_bodyB);
+            assert(out->m_bodyAId == id(reinterpret_cast<hkpEntity*>(a)));
+            assert(out->m_bodyBId == id(reinterpret_cast<hkpEntity*>(b)));
+        }
+        assert(a->getReferenceCount() == (mode ? 1 : 2) && b->getReferenceCount() == a->getReferenceCount());
+        out->removeReference();
+        assert(a->getReferenceCount() == 1 && b->getReferenceCount() == 1);
+    }
+    a->removeReference();
+    b->removeReference();
+}
+
+int main()
+{
+    hkMemoryRouter router;
+    Heap heap;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    registration();
+    tracks(heap);
+    save(heap);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
