@@ -1985,3 +1985,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, 576 duplicates and the same 1431 startup stops (7180
   visited, 3020 inputs), LNK1120. Next: remaining CB0F60 declarations
   and the unsigned CC02D0 writer requested by convex hull diagnostics.
+
+### Win32: scalar writers and CB0F60 callers
+
+* CC0120/0170/01E0/0230/02D0/0320/0370/03C0 return their stream and
+  call CC0080. Replaced local slot-zero pointer and bool writers; all
+  eight now reach the +10h write slot. Confirmed ret 4 vs ret 8, signed
+  and unsigned extension, PC format literals, 12 unsigned references in
+  unit 1881, and 29 typed formatter calls in the eight affected objects
+  including all three monitor variants. No callers of the retired private
+  signed CC02D0 spelling were found.
+* test_hk_text.py and test_hk_pack.py --build out/hkwrites1/x86 passed
+  /Od and /O2 including unsigned and signed extremes, pointer, bool, float,
+  one dispatch per value, and the complete binary header. Strict hkpack1
+  -> hkwrites1 (15 non-module units rebuilt): 122157 -> 122149 unresolved,
+  -17 mentions, no additions, 576 duplicates unchanged, same 1431 stops
+  (7180 visited, 3020 inputs), LNK1120. Next: ten 1885 hull diagnostics
+  with CC01C0 -> CC02D0 -> CC01C0 and type-specific data at +1B0.

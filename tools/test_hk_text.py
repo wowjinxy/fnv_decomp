@@ -8,6 +8,7 @@ from build_x64 import ROOT, find_msvc
 from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
+from x64_hk_writers import HULL, POINTER, SCALARS
 
 
 def main():
@@ -15,9 +16,21 @@ def main():
     parser.add_argument('--build', type=Path, required=True)
     sources = parser.parse_args().build.resolve() / 'sources'
     cl, env = find_msvc('x86')
-    code = ''.join(function((sources / unit).read_text(encoding='latin1'), '// @fnv 0x00' + addr)
-                   for unit, addr in ((STRINGS, 'cb10d0'), (STRINGS, 'cb0f50'), (STRINGS, 'cb0f60'), (STREAM, 'cc0080'),
-                                      (STREAM, 'cc01c0'), (MESH, 'cc0280'), (PRINTF, 'cc0410')))
+    methods = {
+        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60'),
+        STREAM: ('cc0080', 'cc01c0'),
+        MESH: ('cc0280',),
+        PRINTF: ('cc0410',),
+        POINTER: ('cc0120',),
+        HULL: ('cc02d0',),
+        SCALARS: ('cc0170', 'cc01e0', 'cc0230', 'cc0320', 'cc0370', 'cc03c0'),
+    }
+    code = ''
+    for unit, addresses in methods.items():
+        text = (sources / unit).read_text(encoding='latin1')
+        if unit == SCALARS:
+            code += text[text.index('struct CcScratch8 {'):text.index('// @fnv 0x00cc0230')]
+        code += ''.join(function(text, '// @fnv 0x00' + addr) for addr in addresses)
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
@@ -29,7 +42,7 @@ def main():
                            cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', opt, 'integer, string dispatch and bounded formatting passed')
+            print('Win32', opt, 'scalar, pointer, string dispatch and bounded formatting passed')
 
 
 if __name__ == '__main__':
