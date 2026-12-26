@@ -325,6 +325,68 @@ def _orphans(source):
     return source
 
 
+def _mesh_positions(source):
+    # E12640 has two direct PC callers, E137B8 and E14658. Both use
+    # caller-owned buffers and discard the returned mesh vertex count.
+    a = source.index('struct E12640VectorArrayLocalForm {')
+    b = source.index('struct E12640Mesh {', a)
+    source = source[:a] + '''struct E12640VectorArrayLocalForm {
+    hkVector4* data;
+    int size, capacity;
+};
+''' + source[b:]
+    a = source.index('struct E12640Mesh {')
+    b = source.index('\n}', source.index('// @fnv 0x00e12640', a))
+    block = source[a:b]
+    block = _replace(block, 'E12640Vertex* m_kVertices;', 'FnvHavok::MeshPositionNode* m_kVertices;')
+    block = block[:block.index('    int numVertices =')] + '''    static_assert(offsetof(E12640Mesh, m_kVertices) == 20 && offsetof(E12640Mesh, m_iStridedVertexCount) == 24);
+    return FnvHavok::appendMeshPositions(m_kVertices, m_iStridedVertexCount, positions);'''
+    source = source[:a] + block + source[b:]
+    for addr, owner, start in [('e13750', 'Hull', 'struct VectorArray {'),
+                               ('e14620', 'CellMesh', 'struct CellArray {')]:
+        a = source.index(start)
+        b = source.index('\n}', source.index('// @fnv 0x00' + addr, a))
+        block = source[a:b]
+        decl = next(line for line in block.splitlines() if 'void hkgpMesh_fetchPositions(' in line)
+        block = _replace(block, decl, '')
+        if owner == 'Hull':
+            block = _replace(block, 'unsigned int unk14;', 'FnvHavok::MeshPositionNode* head;')
+            # Replace operator new and its old type-punning allocator.
+            alloc = block.index(' static void* allocate(Allocator& heap,unsigned int bytes)')
+            methods = block.index(' __declspec(nothrow) void hkgpConvexHull_build(', alloc)
+            block = block[:alloc] + ''' static void* operator new(size_t bytes) {
+  static_assert(offsetof(FUN_00d76ca0, memorySize) == 4);
+  return FnvHavok::allocateMeshObject(bytes);
+ }
+''' + block[methods:]
+            block = _replace(block, 'Allocator& heap', 'hkMemoryAllocator& heap')
+            block = _replace(block, 'heap.freeBlock(data,', 'heap.bufFree(data,')
+            block = _replace(block, 'meshHeap(hkMemoryRouter_getInstance())', 'hkMemoryRouter::getInstancePtr()->heap()', 2)
+        else:
+            block = _replace(block, 'struct CellMesh {', '''struct CellMesh {
+    int prefix[5];
+    FnvHavok::MeshPositionNode* head;
+    int count;''')
+            block = _replace(block, 'hkMemoryRouter& router = hkMemoryRouter_getInstance();',
+                             'auto& heap = hkMemoryRouter::getInstancePtr()->heap();', 3)
+            block = _replace(block, 'ResizeAudioStream(reinterpret_cast<Allocator*>(router.m_heap), this, sizeof(T));',
+                             'hkArrayUtil::_reserveMore(heap, this, sizeof(T));', 3)
+            block = _replace(block, 'Allocator& heap = meshHeap(hkMemoryRouter_getInstance());',
+                             'auto& heap = hkMemoryRouter::getInstancePtr()->heap();')
+            block = _replace(block, 'heap.freeBlock(data,', 'heap.bufFree(data,')
+            block = _replace(block, '    BuildInput input;', '''    static_assert(sizeof(CellVec) == 16 && sizeof(CellBounds) == 32 && sizeof(BuildInput) == 12);
+    BuildInput input;''')
+        block = _replace(block, 'hkgpMesh_fetchPositions(vertices);',
+                         f'''static_assert(offsetof({owner}, head) == 20 && offsetof({owner}, count) == 24);
+    FnvHavok::appendMeshPositions(head, count, vertices);''')
+        source = source[:a] + block + source[b:]
+    # E1D960 allocates the mesh, not a hull builder. Both write the
+    # allocation size word at +4 before entering the constructor.
+    source = _replace(source, 'FUN_00d76ca0::allocate(meshHeap(hkMemoryRouter_getInstance()), 0x110)',
+                      'FnvHavok::allocateMeshObject(sizeof(FUN_00e1b750))')
+    return source
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -353,4 +415,5 @@ def port_mesh_arrays(source, path):
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
     source = _attachments(_mesh_reset(_mesh_cleanup(source)))
-    return '#include "fnv_win32_mesh_reset.h"\n' + _orphans(_mesh_items(source))
+    source = _orphans(_mesh_items(source))
+    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_positions(source)

@@ -63,6 +63,47 @@ int removeOrphanVertices(Block** blocks, int& numBlocks, Vertex*& head, int& ite
     return removed;
 }
 
+// E13750 and E1D960 initialize the hkReferencedObject size field in
+// unconstructed storage. Do not treat the full mesh as a hull builder.
+inline void* allocateMeshObject(unsigned bytes)
+{
+    auto* storage = static_cast<unsigned char*>(hkMemoryRouter::getInstancePtr()->heap().blockAlloc(bytes));
+    const auto size = static_cast<unsigned short>(bytes);
+    std::memcpy(storage + 4, &size, sizeof(size));
+    return storage;
+}
+
+// E12640 reads the next pointer and four position lanes, not a whole
+// vertex. The remaining bytes of each pool slot are caller-specific.
+struct MeshPositionNode {
+    MeshPositionNode* next;
+    unsigned char padding[12];
+    float position[4];
+};
+static_assert(offsetof(MeshPositionNode, position) == 0x10);
+
+template<class Array>
+int appendMeshPositions(MeshPositionNode* const& head, const int& count,
+                        Array& output)
+{
+    static_assert(sizeof(*output.data) == 16 && sizeof(Array) == 12);
+    static_assert(offsetof(Array, data) == 0 && offsetof(Array, size) == 4 && offsetof(Array, capacity) == 8);
+    const int added = count;
+    auto& heap = hkMemoryRouter::getInstancePtr()->heap();
+    const int first = output.size;
+    const int needed = first + added;
+    const int capacity = output.capacity & 0x3fffffff;
+    if (capacity < needed) {
+        const int doubled = capacity * 2;
+        hkArrayUtil::_reserve(heap, &output, needed < doubled ? doubled : needed, sizeof(*output.data));
+    }
+    output.size += added;
+    int index = first;
+    for (auto* vertex = head; vertex; vertex = vertex->next)
+        std::memcpy(output.data + index++, vertex->position, sizeof(*output.data));
+    return count;
+}
+
 // E157F0. Use fields rather than reinterpreting the constructor, destructor
 // and reset receivers as interchangeable classes.
 template<class Mesh, class Packet>

@@ -1540,3 +1540,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-5 names/mentions), none added, unchanged 584 duplicate names and
   1431 depth-six unresolved stops (7180 visited). Still LNK1120.
   Next: E12640 position reads in hull building and empty-space sampling.
+
+### Win32: mesh position buffers
+
+* Verified E12640 and calls E137B8/E14658. Shared position append reads
+  +14/+18, follows +00 and copies all four lanes at +10. Kept both local
+  packet types. Cell sampling uses _reserveMore on its bounds and sample
+  arrays. The caller frees owned buffers via bufFree. E13750 and E1D960
+  allocate 20 and 272 bytes respectively and initialize the size word
+  before construction. COFF confirms three append references, both size
+  preparations, three CellArray growth paths and the retained E12640 entry.
+* Allocator smoke passed: empty and two-element lists, preserved prefix
+  and fourth lane, exact fit, borrowed-to-owned growth, fresh storage,
+  both allocation size words. Verified generated unit against source.
+* Strict meshorphan1 -> meshpos2 (3020 objects): 122411 -> 122409
+  (-2 names/mentions), none added; same 584 duplicates, 1431 depth-six
+  unresolved stops (7180 visited). Still LNK1120. Next: E11530 in unit
+  2866 and E14717 in 1893; E13660 and E13210 distance/locate calls.

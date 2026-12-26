@@ -488,6 +488,39 @@ bool CheckMeshRelease(hkMemoryRouter& router)
     return true;
 }
 
+bool CheckMeshPositions(hkMemoryRouter& router)
+{
+    for (unsigned bytes : {20u, 0x110u}) {
+        auto* raw = static_cast<unsigned char*>(FnvHavok::allocateMeshObject(bytes));
+        unsigned short stored;
+        std::memcpy(&stored, raw + 4, sizeof(stored));
+        CHECK(stored == bytes && FnvMemory::Size(raw) >= bytes);
+        router.heap().blockFree(raw, bytes);
+    }
+    using FnvHavok::appendMeshPositions;
+    using Node = FnvHavok::MeshPositionNode;
+    struct Packet { unsigned lanes[4]; };
+    struct Buffer { Packet* data; int size, capacity; };
+    alignas(16) Node end{nullptr, {}, {1.0f, 2.0f, -3.0f, -0.0f}};
+    alignas(16) Node start{&end, {}, {4.0f, 5.0f, 6.0f, 42.0f}};
+    alignas(16) Packet local[3] = {{{12, 34, 56, 78}}};
+    Buffer result{local, 1, static_cast<int>(0x80000003u)};
+    CHECK(appendMeshPositions(nullptr, 0, result) == 0 && result.size == 1);
+    CHECK(appendMeshPositions(&start, 2, result) == 2 && result.size == 3);
+    CHECK(result.data == local && !std::memcmp(local + 1, start.position, 16));
+    CHECK(!std::memcmp(local + 2, end.position, 16));
+    CHECK(appendMeshPositions(&end, 1, result) == 1 && result.size == 4);
+    CHECK(result.data != local && result.capacity == 6);
+    CHECK(!std::memcmp(local, result.data, sizeof(local)));
+    CHECK(!std::memcmp(result.data + 3, end.position, 16));
+    router.heap().bufFree(result.data, result.capacity * sizeof(Packet));
+    result = {nullptr, 0, static_cast<int>(0x80000000u)};
+    CHECK(appendMeshPositions(&start, 2, result) == 2 && result.size == 2);
+    CHECK(result.capacity == 2 && !std::memcmp(result.data, local + 1, 32));
+    router.heap().bufFree(result.data, result.capacity * sizeof(Packet));
+    return true;
+}
+
 bool CheckMeshOrphans()
 {
     struct Vertex {
@@ -739,6 +772,7 @@ bool CheckHavokMemory()
     CHECK(CheckMeshRelease<0x24>(main));
     CHECK(CheckMeshReset());
     CHECK(CheckMeshOrphans());
+    CHECK(CheckMeshPositions(main));
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);
