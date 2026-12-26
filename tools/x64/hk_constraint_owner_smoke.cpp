@@ -303,6 +303,32 @@ static void checkPoolTable(bhkMemoryAllocator& heap)
     heap.blockFree(table, sizeof(PoolTable));
 }
 
+static void checkRoutes()
+{
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    queue.queueBase = 3;
+    queue.routes[0] = {200, {}, 231, 201, {}};
+    queue.routes[1] = {200, {}, 231, 4, {}};
+    Item job{};
+    auto* key = reinterpret_cast<unsigned char*>(&job);
+    key[0] = 231;
+    key[1] = 200;
+    for (int count : {-1, 0, 1, 2}) {
+        queue.routeCount = count;
+        assert(queue.selectQueue(&job) == (count > 0 ? 201 : 203));
+    }
+    queue.routes[0].subtype = 11;
+    assert(queue.selectQueue(&job) == 4);
+    key[1] = 199;
+    assert(queue.selectQueue(&job) == 202);
+    S_00d05020_Job other{};
+    for (int type = 0; type < 256; ++type) {
+        reinterpret_cast<unsigned char*>(&other)[1] = static_cast<unsigned char>(type);
+        assert(queue.selectQueue(&other) == type + 3);
+    }
+    queue.lock.close();
+}
+
 struct JobTestHeap : bhkMemoryAllocator {
     void* expected[24]{};
     int sizes[24]{};
@@ -408,6 +434,7 @@ int main()
     checkEnqueue(heap, true);
     checkPoolTable(heap);
     checkShutdown(router, heap);
+    checkRoutes();
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

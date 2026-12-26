@@ -4211,3 +4211,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   are isolated shutdown checks, not execution of QuitMTSystem or
   the still incomplete constructor. Next: D04890 queue selection.
   Link log SHA256: 541586263575507909083827d36f67cc46c064fe4b66dbbee09a5bae9c133cb7.
+
+### 2026-12-26: Win32 Havok job routing
+
+* PC D04B0B, D04C66, D04DEF, D04F0A and D05090 call D04890.
+  The first matching type/subtype pair at +38/+3c (stride eight)
+  selects unsigned byte +3d. Otherwise add the unsigned type to
+  +30. Keep the queue receiver unchanged across the five callers.
+  Rebuilt 1839 has five selectQueue references and no old requests;
+  shared-header user 2786 has no external-reference delta.
+* hkclose26a -> hkroute26a, strict 3020 inputs: 120015 -> 120010
+  (-5, no additions), duplicate set 567 unchanged. Same 1431 startup
+  stops, 7180 reached. Gamebryo 14-provider standalone 0/0. Win32
+  /Od and /O2 test_hk_constraint_owner.py checked negative/zero
+  counts, first match, second match, unsigned and fallback cases and
+  pool lifecycle. Game unlinked; next: D04990 and its D048E0
+  fallback, keeping waiter words separate from active-job counts.
+  Link log SHA256: 38566a492d6161870d6f4b35f97bb9e66c9c65b6d004d07d36c9e78ba878ac0c.

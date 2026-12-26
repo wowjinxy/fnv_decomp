@@ -50,6 +50,7 @@ def main():
         code += function((src / SEMAPHORE).read_text(encoding='latin1'), '// @fnv 0x00d04370')
         code += '#include <fnv_win32_hk_job_storage.h>\n#include <fnv_win32_hk_job_setup.inl>\n'
         code += '#include <fnv_win32_hk_job_shutdown.inl>\n'
+        code += function(jobs, '// @fnv 0x00d04890')
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')

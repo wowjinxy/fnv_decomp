@@ -31,7 +31,18 @@ struct FnvJobSetup {
 struct FnvJobQueueStorage {
     FnvHkLock lock;
     PoolTable* table;
-    unsigned char dispatch[0x58 - 0x1c];
+    unsigned char dispatch[0x30 - 0x1c];
+    int queueBase;
+    int reserved34;
+    struct Route {
+        unsigned char type;
+        unsigned char reserved[3];
+        unsigned char subtype;
+        unsigned char queue;
+        unsigned char trailing[2];
+    } routes[2];
+    int routeCount;
+    unsigned char ranges[0x58 - 0x4c];
     FnvJobSetup setup;
     int state;
     unsigned char ownsSemaphores;
@@ -41,10 +52,15 @@ struct FnvJobQueueStorage {
     struct Entry { int words[3]; };
     FnvJobBuffer<Entry> indexed;
     unsigned char trailing[0x14];
+    int selectQueue(const void* job) const;
     void shutdown();
 };
 static_assert(sizeof(FnvJobBuffer<int>) == 12 && sizeof(FnvJobQueueStorage::Entry) == 12);
 static_assert(sizeof(FnvJobSetup) == 0x18 && offsetof(FnvJobSetup, lists) == 0xc);
+static_assert(offsetof(FnvJobQueueStorage, queueBase) == 0x30);
+static_assert(offsetof(FnvJobQueueStorage, routes) == 0x38 && sizeof(FnvJobQueueStorage::Route) == 8);
+static_assert(offsetof(FnvJobQueueStorage::Route, subtype) == 4 && offsetof(FnvJobQueueStorage::Route, queue) == 5);
+static_assert(offsetof(FnvJobQueueStorage, routeCount) == 0x48);
 static_assert(offsetof(FnvJobQueueStorage, table) == 0x18 && offsetof(FnvJobQueueStorage, setup) == 0x58);
 static_assert(offsetof(FnvJobQueueStorage, ownsSemaphores) == 0x74);
 static_assert(offsetof(FnvJobQueueStorage, semaphores) == 0x78 && offsetof(FnvJobQueueStorage, semaphoreCount) == 0x8c);

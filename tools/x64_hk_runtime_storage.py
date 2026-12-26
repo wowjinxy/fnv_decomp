@@ -102,6 +102,40 @@ void hkQueue128::releaseStorage()
     return '#include "fnv_win32_hk_job_storage.h"\n' + s
 
 
+def _job_routes(s):
+    # D04B0B, D04C66, D04DEF, D04F0A and D05090 all pass the address
+    # of a job and the original, unadjusted queue receiver.
+    a = s.index('class FUN_00d04890_cls\n')
+    b = s.index('void __cdecl hkSemaphoreBusyWait_release(', a)
+    if re.findall(r'// @fnv (\w+)', s[a:b]) != ['0x00d04890']:
+        raise ValueError('recheck D04890 selector')
+    s = s[:a] + '''// @fnv 0x00d04890
+int FnvJobQueueStorage::selectQueue(const void* job) const
+{
+    const auto* bytes = static_cast<const unsigned char*>(job);
+    for (int i = 0; i < routeCount; ++i) {
+        const auto& route = routes[i];
+        if (bytes[1] == route.type && bytes[0] == route.subtype)
+            return route.queue;
+    }
+    return queueBase + bytes[1];
+}
+
+''' + s[b:]
+    for decl, call, arg in (
+        ('GetIndex(const Item& element)', 'GetIndex(job)', 'job'),
+        ('LookupSpawnedEntry(void* element)', 'this->LookupSpawnedEntry(&localJob)', 'localJob'),
+        ('FindIndex(Item* element)', 'FindIndex(&out.payload)', 'out.payload'),
+        ('LookupSpawnedEntry(Item* element)', 'LookupSpawnedEntry(&item.payload)', 'item.payload'),
+        ('LookupSpawnedEntry(const S_00d05020_Job& element)', 'LookupSpawnedEntry(jobInOut)', 'jobInOut'),
+    ):
+        prototype = '    int ' + decl + ';\n'
+        if s.count(prototype) != 1 or s.count(call) != 1:
+            raise ValueError(f'recheck D04890 caller: {call}')
+        s = s.replace(prototype, '').replace(call, f'reinterpret_cast<const FnvJobQueueStorage*>(this)->selectQueue(&{arg})')
+    return s
+
+
 def _job_pool(s):
     """The constructor clears 16 queue headers before the separate reserve pass."""
     a = s.index('struct PoolTable\n')
@@ -203,7 +237,7 @@ struct Registry
         s = s.replace(f'*(Item*)((char*)queue->unk00 + (queue->{index} << 7)) = localJob;',
                       f'std::memcpy(&queue->m_data[queue->{index}], &localJob, sizeof(localJob));')
     s = s.replace('*destination = item.payload;', 'std::memcpy(destination, &item.payload, sizeof(item.payload));')
-    s = _job_pool(s)
+    s = _job_routes(_job_pool(s))
     return '#include <cstring>\n' + s + '''
 static_assert(offsetof(Registry, buckets) == 0x2c);
 static_assert(offsetof(S_00d05020_DynamicData, m_kQueues) == 0x2c);
