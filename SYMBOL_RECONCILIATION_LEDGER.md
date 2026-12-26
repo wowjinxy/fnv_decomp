@@ -2239,3 +2239,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), no additions, 575 duplicates and 1431 startup stops
   unchanged (7180 visited, 3020 inputs). LNK1120 remains. Next:
   member tables with verified references to other class records.
+
+### Win32: 34 records with 40 class links, 110 fields and 31 getters
+
+* Verified the PC's CC0BC0 snapshot uses the root container record.
+  Nested references are native class addresses (no executable data
+  dependency). Checked COFF names/field bytes and class relocations
+  for 135 descriptors, 478 fields and 40 links, unchanged 857 startup
+  slots. All 31 new getters reference their PC-matched descriptors.
+* Rejected hkgraph1: the DFC240 tire-mark wheel getter requested a
+  private copy of the global. Corrected the declaration scope, rebuilt
+  all 17 units and repeated pack, text and ragdoll /Od and /O2 tests
+  including root variant and skeleton links. All passed.
+* Strict hkpmeta1 -> hkgraph2: 121607 -> 121488 (-119), none added;
+  575 duplicates and 1431 startup stops unchanged (7180 visited).
+  LNK1120 remains. Next: circular track and collision-body metadata.

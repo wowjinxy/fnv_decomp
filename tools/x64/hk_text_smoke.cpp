@@ -253,20 +253,28 @@ static void checkRootTypes() {
     }
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 101);
+    unsigned links = 0;
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 135);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
         for (int i = 0; i < type->GetNumDeclaredMembers(); ++i) {
             const auto& member = type->m_declaredMembers.m_data[i];
             assert(member.m_name && *member.m_name);
-            assert(!member.m_class && !member.m_enum && !member.m_attributes);
+            assert(!member.m_enum && !member.m_attributes);
+            if (member.m_class) {
+                assert(member.m_class->m_name && member.m_class->m_objectSize > 0);
+                ++links;
+            }
             assert(member.m_offset < type->m_objectSize);
             assert(member.m_type < hkClassMember::TYPE_MAX && member.m_subtype < hkClassMember::TYPE_MAX);
             ++total;
         }
     }
-    assert(total == 368);
+    assert(total == 478 && links == 40);
+    assert(hkRootLevelContainerClass.m_declaredMembers.m_data[0].m_class == &hkRootLevelContainerNamedVariantClass);
+    assert(hkaSkeletonClass.m_declaredMembers.m_data[2].m_class == &hkaBoneClass);
+    assert(hkaSkeletonClass.m_declaredMembers.m_data[5].m_class == &hkaSkeletonLocalFrameOnBoneClass);
     assert(hkpStorageExtendedMeshShapeMaterialClass.m_parent == &g_01269be4);
     assert(hkpNamedMeshMaterialClass.m_parent == &g_01269be4);
     assert(Runtime_GetGlobal0126B078Address() == &hkaBoneClass);

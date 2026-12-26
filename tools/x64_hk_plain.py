@@ -5,6 +5,37 @@ from x64_hk_plain_records import RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00d1f140: "Object_GetGlobalObjectAddress_00d1f140",
+    0x00d4b1c0: "Object_GetGlobalObjectAddress_00d4b1c0",
+    0x00d4b220: "Object_ComputeValue_00d4b220",
+    0x00d47f60: "Object_GetGlobalObjectAddress_00d47f60",
+    0x00d47f90: "Runtime_GetDAT01268b54Address",
+    0x00da0750: "Runtime_GetDAT012696c4Address",
+    0x00da0b00: "Object_GetGlobalObjectAddress_00da0b00",
+    0x00dfb990: "Runtime_GetDAT0126af10Address",
+    0x00dfb9b0: "Runtime_GetDAT0126af40Address",
+    0x00dfbc60: "Object_GetGlobalObjectAddress_00dfbc60",
+    0x00dfbdc0: "Object_GetGlobalObjectAddress_00dfbdc0",
+    0x00dfbeb0: "Runtime_GetDAT0126b228Address",
+    0x00dfbef0: "Runtime_GetDAT0126b288Address",
+    0x00dfbf40: "Object_GetGlobalObjectAddress_00dfbf40",
+    0x00dfc050: "Runtime_GetTargetFUN00dfc050Address",
+    0x00dfc240: "Object_GetGlobalObjectAddress_00dfc240",
+    0x00dfc260: "Object_GetGlobalObjectAddress_00dfc260",
+    0x00dfd0e0: "Object_GetGlobalObjectAddress_00dfd0e0",
+    0x00dfd1b0: "Runtime_GetDAT0126c0e0Address",
+    0x00dfdaa0: "Object_GetGlobalObjectAddress_00dfdaa0",
+    0x00dfdb10: "Runtime_GetTarget00dfdb10Address",
+    0x00dfdeb0: "Runtime_GetDAT0126c7d0Address",
+    0x00dfdf60: "Object_GetGlobalObjectAddress_00dfdf60",
+    0x00dfe0a0: "Object_GetGlobalObjectAddress_00dfe0a0",
+    0x00dfe100: "Object_GetGlobalObjectAddress_00dfe100",
+    0x00dfe480: "Object_GetGlobalObjectAddress_00dfe480",
+    0x00dfe5a0: "Object_GetGlobalObjectAddress_00dfe5a0",
+    0x00dfefe0: "Object_GetGlobalObjectAddress_00dfefe0",
+    0x00e00730: "Runtime_EvaluateValue_00e00730",
+    0x00e00800: "Object_GetGlobalObjectAddress_00e00800",
+    0x00e01390: "Runtime_EvaluateValue_00e01390",
     0x00d4b160: "Object_GetGlobalObjectAddress_00d4b160",
     0x00dccb00: "Object_GetGlobalObjectAddress_00dccb00",
     0x00dccb30: "Runtime_GetDAT01269be4Address",
@@ -96,14 +127,15 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x12695bc, 0x126a628, 0x126ee50,
     0x1268910, 0x1268d94, 0x12697cc, 0x12697fc, 0x126991c, 0x126997c, 0x12699ac,
     0x1269a54, 0x1269b84, 0x1269be4, 0x126c2d8, 0x126de68, 0x126e5b8, 0x126ee20,
 }
 SYMBOLS = {a: f'g_{a:08x}' if a in _UNNAMED else row[0] + 'Class' for a, row in RECORDS.items()}
 _EXTERNAL = re.compile(
-    r'(?m)^extern (?:\"C\" )?(?:const hkClass|int|char|unsigned char|void\*|CpuOpaque) ('
+    r'(?m)^extern (?:"C" )?(?:const hkClass|int|char|unsigned char|void\*|CpuOpaque|GlobalObject(?:O2_00d472a0)?) ('
     + '|'.join(SYMBOLS.values()) + r');')
-_GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|char\*) ((?:__cdecl )?(?:'
+_GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|(?:unsigned )?char\*|GlobalObject(?:O2_00d472a0)?\*) ((?:__cdecl )?(?:'
                      + '|'.join(GETTERS.values()) + r')\((?:void)?\))')
 
 
@@ -114,14 +146,16 @@ def port_getters(source, path):
                                 'extern hkClass hkpNamedMeshMaterialClass, hkpStorageExtendedMeshShapeMaterialClass;')
         return 'class hkClass;\n' + _EXTERNAL.sub(r'extern hkClass \1;', source)
     if not (path.startswith('src/staging/blk_00') or
-            path.endswith(('/hkpmultisphereshape.cpp', '/hkpplaneshape.cpp'))):
+            path.endswith(('/hkpmultisphereshape.cpp', '/hkpplaneshape.cpp',
+                           '/hkphavoksnapshot_ehsc_noehsc_variant.cpp'))):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')
-    source = source.replace('extern GlobalObjectO2_00d472a0 hkpCompressedMeshShapeConvexPieceClass;',
-                            'extern hkClass hkpCompressedMeshShapeConvexPieceClass;')
-    source = source.replace('GlobalObjectO2_00d472a0* __cdecl Runtime_GetField0126c230Address(',
-                            'hkClass* __cdecl Runtime_GetField0126c230Address(')
+    if path == 'src/staging/blk_00de0000_o2.cpp':
+        # DFC240 is namespaced to isolate a local stand-in type. Its data is not.
+        source = source.replace('extern GlobalObject hkpTyremarksWheelClass;', '')
+        source = source.replace('namespace fnv_00dfc240 {',
+                                'extern hkClass hkpTyremarksWheelClass;\nnamespace fnv_00dfc240 {')
     source, count = _EXTERNAL.subn(r'extern hkClass \1;', source)
     source, calls = _GETTER.subn(r'\1hkClass* \2', source)
     if count or calls:
@@ -146,8 +180,14 @@ def definition(addr):
         for i, (label, *_) in enumerate(members):
             lines.append(f'static char {stem}_field{i}[] = "{label}";')
         lines.append(f'static hkClassMember {data}[] = {{')
-        for i, (_, kind, sub, count, mode, offset) in enumerate(members):
-            lines.append(f'    {{{stem}_field{i}, nullptr, nullptr, {kind}, {sub}, '
+        for i, (_, kind, sub, count, mode, offset, *target) in enumerate(members):
+            nested = 'nullptr'
+            if target:
+                address, = target
+                # hkReferencedObject and hkLocalFrame are defined outside RECORDS.
+                nested = '&' + (f'g_{address:08x}' if address in (0x1268748, 0x126964c)
+                                else SYMBOLS[address])
+            lines.append(f'    {{{stem}_field{i}, {nested}, nullptr, {kind}, {sub}, '
                          f'{count}, {mode}, {offset}, nullptr}},')
         lines.append('};')
     ptr = '&' + ref if ref else 'nullptr'

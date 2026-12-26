@@ -1,9 +1,10 @@
-"""PC Havok reflection facts for D472A0 records without nested metadata.
+"""PC Havok reflection facts for D472A0 records without enums or defaults.
 
 Key: descriptor VA. Values: name, parent VA, object bytes, interfaces,
 flags, version, address getter VA (zero if not mapped here), members.
-Members: name, type, subtype, fixed count, flags, byte offset.
-All class, enum and attribute pointers on these members are null.
+Members: name, type, subtype, fixed count, flags, byte offset, optional
+class VA. Class references are resolved to native symbols, not addresses.
+The enum and attribute pointers on these members are null.
 """
 RECORDS = {
     0x01268838: ('hkpEntitySmallArraySerializeOverrideType', 0x00000000, 8, 0, 0, 1, 0x00d1f110, (
@@ -575,5 +576,183 @@ RECORDS = {
         ('contentsClassNameSectionOffset', 7, 0, 0, 0, 36),
         ('contentsVersion', 2, 0, 16, 0, 40),
         ('pad', 7, 0, 2, 0, 56),
+    )),
+    0x01268898: ('hkpEntityExtendedListeners', 0x00000000, 16, 0, 0, 0, 0x00d1f140, (
+        ('activationListeners', 25, 0, 0, 1024, 0, 0x01268838),
+        ('entityListeners', 25, 0, 0, 1024, 8, 0x01268838),
+    )),
+    0x01268b24: ('hkRootLevelContainerNamedVariant', 0x00000000, 12, 0, 0, 0, 0x00d47f60, (
+        ('name', 33, 0, 0, 0, 0),
+        ('className', 33, 0, 0, 0, 4),
+        ('variant', 20, 25, 0, 0, 8, 0x01268748),
+    )),
+    0x01268b54: ('hkRootLevelContainer', 0x00000000, 12, 0, 0, 0, 0x00d47f90, (
+        ('namedVariants', 22, 25, 0, 0, 0, 0x01268b24),
+    )),
+    0x01268cbc: ('hkpStorageExtendedMeshShapeMeshSubpartStorage', 0x01268748, 104, 0, 0, 3, 0x00d4b1c0, (
+        ('vertices', 22, 12, 0, 0, 8),
+        ('indices8', 22, 4, 0, 0, 20),
+        ('indices16', 22, 6, 0, 0, 32),
+        ('indices32', 22, 8, 0, 0, 44),
+        ('materialIndices', 22, 4, 0, 0, 56),
+        ('materials', 22, 25, 0, 0, 68, 0x01268c8c),
+        ('namedMaterials', 22, 25, 0, 0, 80, 0x01269bb4),
+        ('materialIndices16', 22, 6, 0, 0, 92),
+    )),
+    0x01268d04: ('hkpStorageExtendedMeshShapeShapeSubpartStorage', 0x01268748, 44, 0, 0, 2, 0x00d4b220, (
+        ('materialIndices', 22, 4, 0, 0, 8),
+        ('materials', 22, 25, 0, 0, 20, 0x01268c8c),
+        ('materialIndices16', 22, 6, 0, 0, 32),
+    )),
+    0x012695bc: ('hkpProperty', 0x00000000, 16, 0, 0, 0, 0x00000000, (
+        ('key', 8, 0, 0, 0, 0),
+        ('alignmentPadding', 8, 0, 0, 0, 4),
+        ('value', 25, 0, 0, 0, 8, 0x0126958c),
+    )),
+    0x012696c4: ('hkSimpleLocalFrame', 0x0126964c, 112, 0, 0, 1, 0x00da0750, (
+        ('transform', 18, 0, 0, 0, 16),
+        ('children', 22, 20, 0, 0, 80, 0x0126964c),
+        ('parentFrame', 20, 25, 0, 512, 92, 0x0126964c),
+        ('group', 20, 25, 0, 0, 96, 0x0126967c),
+        ('name', 33, 0, 0, 0, 100),
+    )),
+    0x01269a0c: ('hkpSingleShapeContainer', 0x012699dc, 8, 0, 0, 0, 0x00da0b00, (
+        ('childShape', 20, 25, 0, 0, 4, 0x01268910),
+    )),
+    0x0126a628: ('hkpVehicleSuspension', 0x01268748, 20, 0, 0, 0, 0x00000000, (
+        ('wheelParams', 22, 25, 0, 0, 8, 0x0126a5f8),
+    )),
+    0x0126af10: ('hkaSkeletonLocalFrameOnBone', 0x00000000, 8, 0, 0, 0, 0x00dfb990, (
+        ('localFrame', 20, 25, 0, 0, 0, 0x0126964c),
+        ('boneIndex', 7, 0, 0, 0, 4),
+    )),
+    0x0126af40: ('hkaSkeleton', 0x01268748, 72, 0, 0, 2, 0x00dfb9b0, (
+        ('name', 33, 0, 0, 0, 8),
+        ('parentIndices', 22, 5, 0, 0, 12),
+        ('bones', 22, 25, 0, 0, 24, 0x0126b078),
+        ('referencePose', 22, 16, 0, 0, 36),
+        ('floatSlots', 22, 33, 0, 0, 48),
+        ('localFrames', 22, 25, 0, 0, 60, 0x0126af10),
+    )),
+    0x0126b0d8: ('hkaAnnotationTrack', 0x00000000, 16, 0, 0, 0, 0x00dfbc60, (
+        ('trackName', 33, 0, 0, 0, 0),
+        ('annotations', 22, 25, 0, 0, 4, 0x0126b0a8),
+    )),
+    0x0126b180: ('hkpVehicleInstanceWheelInfo', 0x00000000, 224, 0, 0, 1, 0x00dfbdc0, (
+        ('contactPoint', 25, 0, 0, 0, 0, 0x0126c9f8),
+        ('contactFriction', 11, 0, 0, 0, 32),
+        ('contactBody', 20, 0, 0, 1024, 36),
+        ('contactShapeKey', 8, 0, 8, 0, 40),
+        ('hardPointWs', 12, 0, 0, 0, 80),
+        ('rayEndPointWs', 12, 0, 0, 0, 96),
+        ('currentSuspensionLength', 11, 0, 0, 0, 112),
+        ('suspensionDirectionWs', 12, 0, 0, 0, 128),
+        ('spinAxisChassisSpace', 12, 0, 0, 0, 144),
+        ('spinAxisWs', 12, 0, 0, 0, 160),
+        ('steeringOrientationChassisSpace', 13, 0, 0, 0, 176),
+        ('spinVelocity', 11, 0, 0, 0, 192),
+        ('spinAngle', 11, 0, 0, 0, 196),
+        ('skidEnergyDensity', 11, 0, 0, 0, 200),
+        ('sideForce', 11, 0, 0, 0, 204),
+        ('forwardSlipVelocity', 11, 0, 0, 0, 208),
+        ('sideSlipVelocity', 11, 0, 0, 0, 212),
+    )),
+    0x0126b228: ('hkpVehicleFrictionDescription', 0x00000000, 208, 0, 0, 0, 0x00dfbeb0, (
+        ('wheelDistance', 11, 0, 0, 0, 0),
+        ('chassisMassInv', 11, 0, 0, 0, 4),
+        ('axleDescr', 25, 0, 2, 0, 8, 0x0126b1f8),
+    )),
+    0x0126b288: ('hkpVehicleFrictionStatus', 0x00000000, 72, 0, 0, 0, 0x00dfbef0, (
+        ('axis', 25, 0, 2, 0, 0, 0x0126b258),
+    )),
+    0x0126b2e8: ('hkpVehicleDefaultSuspension', 0x0126a628, 32, 0, 0, 0, 0x00dfbf40, (
+        ('wheelSpringParams', 22, 25, 0, 0, 20, 0x0126b2b8),
+    )),
+    0x0126b360: ('hkpVehicleDefaultBrake', 0x0126a748, 24, 0, 0, 0, 0x00dfc050, (
+        ('wheelBrakingProperties', 22, 25, 0, 0, 8, 0x0126b330),
+        ('wheelsMinTimeToBlock', 11, 0, 0, 0, 20),
+    )),
+    0x0126b450: ('hkpTyremarksWheel', 0x01268748, 28, 0, 0, 0, 0x00dfc240, (
+        ('currentPosition', 7, 0, 0, 0, 8),
+        ('numPoints', 7, 0, 0, 0, 12),
+        ('tyremarkPoints', 22, 25, 0, 0, 16, 0x0126b420),
+    )),
+    0x0126b498: ('hkpTyremarksInfo', 0x01268748, 28, 0, 0, 0, 0x00dfc260, (
+        ('minTyremarkEnergy', 11, 0, 0, 0, 8),
+        ('maxTyremarkEnergy', 11, 0, 0, 0, 12),
+        ('tyremarksWheel', 22, 20, 0, 0, 16, 0x0126b450),
+    )),
+    0x0126c098: ('hkpMultiRayShape', 0x01268910, 32, 0, 0, 0, 0x00dfd0e0, (
+        ('rays', 22, 25, 0, 0, 16, 0x0126c068),
+        ('rayPenetrationDistance', 11, 0, 0, 0, 28),
+    )),
+    0x0126c0e0: ('hkpListShapeChildInfo', 0x00000000, 16, 0, 0, 0, 0x00dfd1b0, (
+        ('shape', 20, 25, 0, 256, 0, 0x01268910),
+        ('collisionFilterInfo', 8, 0, 0, 0, 4),
+        ('shapeSize', 7, 0, 0, 1024, 8),
+        ('numChildShapes', 7, 0, 0, 1024, 12),
+    )),
+    0x0126c530: ('hkxEnvironment', 0x01268748, 20, 0, 0, 1, 0x00dfdaa0, (
+        ('variables', 22, 25, 0, 0, 8, 0x0126c500),
+    )),
+    0x0126c5a8: ('hkxEnum', 0x01268748, 20, 0, 0, 0, 0x00dfdb10, (
+        ('items', 22, 25, 0, 0, 8, 0x0126c578),
+    )),
+    0x0126c7d0: ('hkMotionState', 0x00000000, 176, 0, 0, 0, 0x00dfdeb0, (
+        ('transform', 18, 0, 0, 0, 0),
+        ('sweptTransform', 25, 0, 0, 0, 64, 0x0126c770),
+        ('deltaAngle', 12, 0, 0, 0, 144),
+        ('objectRadius', 11, 0, 0, 0, 160),
+        ('linearDamping', 11, 0, 0, 0, 164),
+        ('angularDamping', 11, 0, 0, 0, 168),
+        ('maxLinearVelocity', 4, 0, 0, 0, 172),
+        ('maxAngularVelocity', 4, 0, 0, 0, 173),
+        ('deactivationClass', 4, 0, 0, 0, 174),
+    )),
+    0x0126c8c0: ('hkMonitorStreamColorTable', 0x01268748, 24, 0, 0, 0, 0x00dfdf60, (
+        ('colorPairs', 22, 25, 0, 0, 8, 0x0126c890),
+        ('defaultColor', 8, 0, 0, 0, 20),
+    )),
+    0x0126c938: ('hkGeometry', 0x00000000, 24, 0, 0, 0, 0x00dfe0a0, (
+        ('vertices', 22, 12, 0, 0, 0),
+        ('triangles', 22, 25, 0, 0, 12, 0x0126c908),
+    )),
+    0x0126c998: ('hkCustomAttributes', 0x00000000, 8, 0, 0, 0, 0x00dfe100, (
+        ('attributes', 26, 25, 0, 0, 0, 0x0126c968),
+    )),
+    0x0126cc68: ('hkaFootstepAnalysisInfoContainer', 0x01268748, 20, 0, 0, 1, 0x00dfe480, (
+        ('previewInfo', 22, 20, 0, 0, 8, 0x0126cc20),
+    )),
+    0x0126ccf8: ('hkaBoneAttachment', 0x01268748, 96, 0, 0, 1, 0x00dfe5a0, (
+        ('originalSkeletonName', 33, 0, 0, 0, 8),
+        ('boneFromAttachment', 17, 0, 0, 0, 16),
+        ('attachment', 20, 25, 0, 0, 80, 0x01268748),
+        ('name', 33, 0, 0, 0, 84),
+        ('boneIndex', 5, 0, 0, 0, 88),
+    )),
+    0x0126d1d8: ('hkpSerializedDisplayMarkerList', 0x01268748, 20, 0, 0, 0, 0x00dfefe0, (
+        ('markers', 22, 20, 0, 0, 8, 0x0126d220),
+    )),
+    0x0126dd48: ('hkpTransformShape', 0x01268910, 112, 0, 0, 0, 0x00e00730, (
+        ('childShape', 25, 0, 0, 0, 16, 0x01269a0c),
+        ('childShapeSize', 7, 0, 0, 1024, 24),
+        ('rotation', 13, 0, 0, 0, 32),
+        ('transform', 18, 0, 0, 0, 48),
+    )),
+    0x0126ddd8: ('hkpShapeInfo', 0x01268748, 112, 0, 0, 0, 0x00e00800, (
+        ('shape', 20, 25, 0, 0, 8, 0x01268910),
+        ('isHierarchicalCompound', 1, 0, 0, 0, 12),
+        ('hkdShapesCollected', 1, 0, 0, 0, 13),
+        ('childShapeNames', 22, 33, 0, 0, 16),
+        ('childTransforms', 22, 18, 0, 0, 28),
+        ('transform', 18, 0, 0, 0, 48),
+    )),
+    0x0126e2a0: ('hkpBvShape', 0x01268910, 28, 0, 0, 0, 0x00e01390, (
+        ('boundingVolumeShape', 20, 25, 0, 0, 16, 0x01268910),
+        ('childShape', 25, 0, 0, 0, 20, 0x01269a0c),
+    )),
+    0x0126ee50: ('hkClassEnum', 0x00000000, 12, 0, 0, 0, 0x00000000, (
+        ('name', 29, 0, 0, 0, 0),
+        ('items', 26, 25, 0, 0, 4, 0x0126ee20),
     )),
 }
