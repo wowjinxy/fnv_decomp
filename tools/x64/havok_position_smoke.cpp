@@ -5,6 +5,7 @@
 #include "fnv_win32_proxy_position.inl"
 #include "fnv_win32_havok_assign.h"
 #include "fnv_win32_shape_info.inl"
+#include "fnv_win32_rigid_velocity.inl"
 #include "proxy_methods.inl"
 
 using namespace FnvCharacter;
@@ -32,6 +33,30 @@ static void __fastcall observe(PositionFields* controller)
 
 int main()
 {
+    {
+        using namespace FnvHavok;
+        ObjectFields wrapper{};
+        assert(linearVelocity(nullptr) == &DAT_01267e30);
+        assert(angularVelocity(nullptr) == &DAT_01267e30);
+        assert(linearVelocity(&wrapper) == &DAT_01267e30);
+        assert(angularVelocity(&wrapper) == &DAT_01267e30);
+        alignas(16) unsigned char native[0x1d0]{};
+        wrapper.object = native;
+        float speed[] = {0.001f, -0.001f, 0, 0};
+        std::memcpy(native + 0x1b0, speed, sizeof(speed));
+        const auto* a = linearVelocity(&wrapper);
+        const auto* b = angularVelocity(&wrapper);
+        assert(a == native + 0x1b0 && a == nativeLinearVelocity(native));
+        assert(b == native + 0x1c0 && b == nativeAngularVelocity(native));
+        assert(equalLanes(a, 0, b, 0.001f));
+        assert(!equalLanes(a, 0, b, 0.0009f));
+        speed[3] = -0.002f;
+        assert(equalXYZ(speed, 0, b, 0.001f));
+        assert(!equalLanes(speed, 0, b, 0.001f));
+        speed[3] = 0;
+        assert(!std::memcmp(a, speed, sizeof(speed)));
+        assert(!std::memcmp(b, &DAT_01267e30, sizeof(speed)));
+    }
     {
         struct alignas(16) Packet { float lanes[4]; };
         const auto& borrowed = FnvHavok::zeroView<Packet>();

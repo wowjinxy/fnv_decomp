@@ -1383,3 +1383,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   including shared address and four distinct test values through a typed view.
 * Next: 560D80/E10 wrapper reads and 560DC0/E50 native velocities. Do
   not reuse the weighted sum in unit 57 or the probe array in unit 2779.
+
+### Win32: borrowed rigid-body velocities and comparison masks
+
+* PC 560D80/E10 use the shared zero vector only for missing wrappers
+  or bodies. 560DC0/E50 return addresses at native +1B0/+1C0. Replaced
+  the weighted sum and probe array. 561730 compares four lanes, 458900
+  compares XYZ. Checked motion dispatch +E0 then slots +40/+44 in COFF.
+* 14 units compiled, 25 getter references (including two internal calls)
+  and four comparison calls. Strict 122555 -> 122516 (-39 names, -41
+  mentions), no additions, unchanged 584 duplicates and 1431 depth-six
+  stops. All 128 BSHavok combinations and both Gamebryo probes passed
+  set comparisons without duplicates. Eight libraries 5623, with 14
+  providers 5516; those providers alone 0/0. Game still LNK1120.
+* Position and state tests passed /Od and /O2, including fallback address,
+  zero-valued native storage, tolerance boundaries and differing W.
+  Next: velocity conversions and activation. Keep linear scaling separate
+  from angular XYZ; do not merge activation with island bookkeeping.
