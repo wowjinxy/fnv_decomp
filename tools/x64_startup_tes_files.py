@@ -468,7 +468,8 @@ public:
                                 r'__fastcall TESObject_TESObject)\([^;{}]*\)\s*\{')
         source = source.replace('lpNew = InsertObjectAfter(m_pSecondObject, lpNew);\n    return lpNew;',
                                 'return AddToObjectList(lpNew);')
-        return source + '\n#include "fnv_native_tes_object_list.inl"\n'
+        return (source + '\n#include "fnv_native_tes_object_list.inl"\n'
+                '#include "fnv_native_replace_string.inl"\n')
     if path == 'src/fallout_shared/region system/tesregiondatamanager.cpp':
         return (source.replace('RegionDataManager_StandIn::GetRegionObjectsData',
                                'TESRegionDataManager::GetRegionDataBlock')
