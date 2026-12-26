@@ -496,6 +496,55 @@ static void checkDiagnostics() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void checkArrayWriter() {
+    struct WriterHeap : bhkMemoryAllocator {
+        int headers = 0, writers = 0, buffers = 0;
+        void blockFree(void* p, int n) override {
+            if (n == 12) ++headers;
+            if (n == 20) ++writers;
+            bhkMemoryAllocator::blockFree(p, n);
+        }
+        void bufFree(void* p, int n) override {
+            ++buffers;
+            bhkMemoryAllocator::bufFree(p, n);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        char bytes[] = "abc!?";
+        hkArray<char> buffer(bytes, 3, 4);
+        {
+            hkOstream stream(buffer);
+            hkStreamWriter* w = stream.m_writer;
+            assert(w->getClassType() == &g_01268ad8 && w->isOk() && w->seekTellSupported());
+            assert(w->getReferenceCount() == 1 && w->m_memSizeAndFlags == 20);
+            assert(w->tell() == 3 && !bytes[3] && bytes[4] == '?');
+            assert(w->write("de", 2) == 2 && buffer.getSize() == 5 && buffer.m_data != bytes);
+            assert(w->seek(3, hkStreamWriter::STREAM_END) == HK_SUCCESS && w->tell() == 2);
+            assert(w->write("X", 1) == 1 && !std::strcmp(buffer.m_data, "abXde"));
+            assert(w->seek(-4, hkStreamWriter::STREAM_CUR) == HK_FAILURE && w->tell() == 3);
+            assert(w->seek(12, hkStreamWriter::STREAM_SET) == HK_SUCCESS && w->tell() == 12);
+            assert(buffer.getSize() == 12 && buffer.getCapacity() >= 13);
+            for (int i = 5; i <= 12; ++i) assert(!buffer.m_data[i]);
+        }
+        assert(heap.writers == 1 && !heap.headers && buffer.getSize() == 12);
+        hkArrayStreamWriter writer(&buffer, 1);
+        assert(writer.tell() == 12);
+        writer.Reset();
+        assert(!writer.tell() && !buffer.getSize() && !buffer.m_data[0]);
+    }
+    int released = heap.buffers;
+    {
+        auto* owned = ::new (heap.blockAlloc(12)) hkArray<char>();
+        hkArrayStreamWriter writer(owned, 0);
+        assert(!writer.tell() && !owned->getSize() && !owned->m_data[0]);
+    }
+    assert(heap.headers == 1 && heap.buffers == released + 1);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkBuffers() {
     Heap heap;
     hkMemoryRouter router;
@@ -1124,6 +1173,7 @@ int main() {
     expected = "err";
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
+    checkArrayWriter();
     checkBuffers();
     checkClassLookup();
     const char path[] = "x.a[2].b\"\xff";

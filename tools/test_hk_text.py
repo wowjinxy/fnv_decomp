@@ -133,13 +133,18 @@ def main():
         'extern "C" void* __cdecl memcpy', original.index('struct S00e2e3f0_Pair'))]
     resources += variant[variant.index('template <class T> struct hkRefPtrE2E'):variant.index(
         'static_assert(sizeof(S00e2e0b0_Output)')]
-    stream_unit = (sources / OSTREAM).read_text(encoding='latin1')
-    code += function(stream_unit, '__forceinline hkMemoryAllocator& hkContainerHeapAllocator::get')
-    code += function(stream_unit, 'template <class T, class Allocator>\n__forceinline hkArray<T, Allocator>::~hkArray()')
-    for unit, header in ((OSTREAM, 'fnv_win32_hk_ostream.inl'), (WRITER, 'fnv_win32_hk_buffered.inl')):
+    from x64_hk_array_writer import ARRAY
+    for unit, header in ((OSTREAM, 'fnv_win32_hk_byte_array.inl'),
+                         (OSTREAM, 'fnv_win32_hk_ostream.inl'),
+                         (OSTREAM, 'fnv_win32_hk_array_ostream.inl'),
+                         (WRITER, 'fnv_win32_hk_buffered.inl')):
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
         code += f'#include <{header}>\n'
+    array = (sources / ARRAY).read_text(encoding='latin1')
+    code += function(array, 'template <class T>\n__forceinline void hkArrayBase<T>::_setSize')
+    for addr in ('d46770', 'd468c0', 'd46b30', 'd46920'):
+        code += function(array, '// @fnv 0x00' + addr)
     binary = (sources / BINARY).read_text(encoding='latin1')
     code += relocations(sources, binary)
     assert '#include "fnv_win32_hk_offset_writer.inl"' in (sources / OFFSET).read_text(encoding='latin1')

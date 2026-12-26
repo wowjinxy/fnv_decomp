@@ -2570,3 +2570,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). Next: E02CB0 cache copy and layout conversion;
   the full game remains unlinked.
   Link log SHA256: 710434d64a0d0392fa94cb6ca0fc94805891cc7234abc1b03722a21ab2dfff67.
+
+### Win32 Havok array output stream (2026-12-26)
+
+* CC0630 adopts a new writer's first reference. CC06F0 starts at the
+  payload length and keeps a trailing zero outside it. CC0780 releases
+  the array and its 12-byte header only for ownership zero. D46B30 is
+  the seek slot (end minus offset), not an unrelated capital-S method.
+  Connect the inspector and snapshot callers to the same typed array.
+* Rebuilt five units. /Od and /O2 text, packfile and ragdoll tests passed.
+  Tested virtual writes, overwrite, zero-filled growth, negative seek,
+  append/reset, borrowed inline storage, owned header and writer release.
+  No full asset conversion or viewer session tested.
+* Strict hkptrgrowth26a -> hkarraywriter26a: 120981 -> 120973 (-8 names,
+  -12 mentions), same 574 duplicates, no additions. Unchanged 1431
+  startup blockers (7180 visited). Next: E4AFE0 graph copy storage.
+  Link log SHA256: 2be35f953ac0a389d522bd33c1572b72afc67981c455056c71357dd9de7499d7.
