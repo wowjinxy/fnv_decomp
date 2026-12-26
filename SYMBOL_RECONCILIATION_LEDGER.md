@@ -4633,3 +4633,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: transformed shapes CFE1D0, inverse transform CB22F0 and sweep
   interpolation CF1510. Verify previous-body shape keys under optimization.
   Link log SHA256: 77e238fbf946122149e3afdab852f4f8cc4610b6fe7daf03de97db854b2da1d2.
+
+### 2026-12-26: Win32 transformed collision bodies
+
+* CFE1D0: verified 19 direct PC calls across five caller units,
+  including the two Q43 sites. Shared the existing walker with a typed
+  five-word signature. Caller code bytes unchanged, all 19 references
+  now point to the same definition. Preserved borrowed results, byte
+  flag and original lack of a slot limit check. The world utility's
+  0x2B4 bytes end exactly after the fourth radius; no widening needed.
+* hkagent26a -> hkshape26a (6 units, 3020 inputs): 119754 -> 119749
+  unresolved (-5, none added), 567 duplicates, 1431 startup stops /
+  7180 reached unchanged. Gamebryo 0/0; dynamics and agent track passed.
+  test_hk_transformed.py /Od and /O2 exercised the real walker and
+  quaternion multiply, nested parents, noncommuting rotations, inverse
+  position, shared flag and final padding. No game image.
+* Next: CB22F0 inverse multiply and CF1510 sweep interpolation.
+  Link log SHA256: c6c63738d84655d078fa96cd66e57545513014cd55cd0bd4374803c6221981b3.
