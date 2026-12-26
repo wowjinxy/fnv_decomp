@@ -121,7 +121,31 @@ def single(text, regex, new):
     return result
 
 
-def render(page, old, new, timestamp, commits, change):
+def check_delta(prev, rows, renames):
+    def names(data, startup=False):
+        return {(r[0], r[1]) for r in data if not startup or r[3]}
+
+    before, after = names(prev), names(rows)
+    require(names(rows, True) == names(prev, True), 'changed startup; review before publishing')
+    expected = set()
+    retired = set()
+    for old, new in renames:
+        require((old, 'unresolved') in before - after and old not in retired,
+                'expected a distinct retired unresolved name')
+        retired.add(old)
+        expected.add((new, 'unresolved'))
+    require(after - before == expected, 'unexpected diagnostic changes; review before publishing')
+    for new, _ in expected:
+        olds = {src for src, dst in renames if dst == new}
+        sources = [r for r in prev if r[0] in olds and r[1] == 'unresolved']
+        target = next(r for r in rows if r[:2] == [new, 'unresolved'])
+        require(sum(r[2] for r in sources) == target[2] and
+                {f for r in sources for f in r[4]} == set(target[4]),
+                'renamed diagnostic mentions or source files differ')
+    return len(expected)
+
+
+def render(page, old, new, timestamp, commits, change, renamed=0):
     # Do not rewrite a single previous row when updating the header and source links.
     top, table = page.split('<tbody>\n<tr><td><a class="file"')
     table = '<tr><td><a class="file"' + table
@@ -150,9 +174,11 @@ def render(page, old, new, timestamp, commits, change):
         top = single(top, f'<div>{label}</div><strong>.*?</b> vs main',
                      f'<div>{label}</div><strong>{value}</strong><footer><b class="good">↓ {drop}</b> vs main')
     require(new['startup_unresolved'] == 1431, 'update dashboard startup comparison before publishing')
-    summary = (f'Win32 removed {old["unresolved"]-new["unresolved"]:,} unresolved names and '
-               f'{old["duplicates"]-new["duplicates"]:,} duplicate names since {previous[:8]}. '
-               'No new diagnostic names appeared. The startup list is unchanged.')
+    detail = (f'New spellings for existing unresolved dependencies: {renamed}.'
+              if renamed else 'No new diagnostic names appeared.')
+    summary = (f'Win32 has {old["unresolved"]-new["unresolved"]:,} fewer unresolved names and '
+               f'{old["duplicates"]-new["duplicates"]:,} fewer duplicate names since {previous[:8]}. '
+               f'{detail} The startup list is unchanged.')
     top = single(top, r'<h2>What changed\?</h2>.*?<p><a class="link"',
                  f'<h2>What changed?</h2><p>{summary}</p><h2>What was tested?</h2><p>{html.escape(change)}. '
                  'The strict Win32 link used 3,020 objects, including reused inputs.</p>'
@@ -200,11 +226,7 @@ def refresh(args):
     count = git('rev-list', '--count', refs['refs/heads/main'] + '..' + sha)
     rows = project(args.link, args.sha256)
 
-    def names(data, startup=False):
-        return {(r[0], r[1]) for r in data if not startup or r[3]}
-
-    require(names(rows) <= names(prev) and names(rows, True) == names(prev, True),
-            'new diagnostics or changed startup; review before publishing')
+    renamed = check_delta(prev, rows, args.reviewed_rename)
     payload = gzip.compress((compact(rows) + '\n').encode(), mtime=0)
     fingerprint = digest(payload)
     name = 'native-x86-' + fingerprint[:16] + '.bin'
@@ -214,7 +236,7 @@ def refresh(args):
     js = (site / 'native.js').read_text(encoding='utf8')
     js = single(js, "const commit='" + old['commit'] + "';", "const commit='" + sha + "';")
     js = single(js, r'    x86:\{[^\n]*\},', '    x86:' + compact(spec) + ',')
-    page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count, args.change)
+    page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count, args.change, renamed)
     print(compact(meta['targets']['x86']))
     if args.write:
         require(not git('status', '--porcelain', cwd=site), 'site changed while validating')
@@ -233,5 +255,7 @@ if __name__ == '__main__':
     parser.add_argument('--commit', required=True, help='verified source SHA, not an untested branch tip')
     parser.add_argument('--sha256', required=True, help='verified link.log digest')
     parser.add_argument('--change', required=True, help='public summary of the tested change')
+    parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
+                        help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
     parser.add_argument('--write', action='store_true', help='generate files in the site checkout for review')
     refresh(parser.parse_args())
