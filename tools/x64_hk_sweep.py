@@ -82,6 +82,7 @@ def port_sweep(source, path):
     {
         void insert(Node* nodes, unsigned id, unsigned short low, unsigned short high,
                     unsigned short* lowIndex, unsigned short* highIndex);
+        template<int AxisIndex> void removeBatch(Node* base, const int* remap);
         void remove(int lowIndex, int highIndex);''')
         start = source.index('    void hkp3AxisSweep_setBitsBasedOnXInterval(')
         end = source.index('    void hkp3AxisSweep_updateNodesAfterDelete', start)
@@ -139,7 +140,20 @@ def port_sweep(source, path):
     replace_range('namespace fnv_00d11650 {', 'extern "C" void _ReadWriteBarrier();', '0x00d11650')
     replace_range('// Havok axis sweep. Based on community near miss', 'struct SweepNodeX {', '0x00d14100')
     replace_range('struct FUN_00d11960_cls {', 'namespace fnv_00d1a040 {', '0x00d11960')
-    replace_range('// Binary-searches a sorted Entry range', 'namespace fnv_00d1a040 {',
+    replace_range('namespace fnv_00d1a040 {', 'extern "C" hkMemoryRouter& __cdecl D1A0E0GetMemoryRouter', '0x00d1a040')
+    replace_range('extern "C" hkMemoryRouter& __cdecl D1A0E0GetMemoryRouter', 'struct S_00d1a180_ArrayUtil {', '0x00d1a0e0')
+    replace_range('struct S_00d1a180_ArrayUtil {', '// @fnv 0x00d10af0', '0x00d1a180',
+                  'using S_00d1a180_EndPoint = hkp3AxisSweep::EndPoint;\n')
+    for i, suffix in enumerate(('040', '0e0', '180')):
+        name = 'Stub_00d1a' + suffix
+        declaration, call = [line for line in source.splitlines() if name in line]
+        if not declaration.startswith('struct ') or f'(m_axis{i})' not in call or '&view' not in call:
+            raise ValueError(path)
+        source = source.replace(declaration + '\n', '').replace(call, f'    m_axis{i}.removeBatch<{i}>(nodes, view.data);')
+    source = source.replace('extern int DAT_011b37a4[];\n', '').replace('extern int DAT_011b37ac[2];\n', '')
+    for i, suffix in enumerate(('a4', 'ac', 'b4')):
+        source = source.replace('DAT_011b37' + suffix + '[', f'(fnv_sweep::positions + {2*i})[')
+    replace_range('// Binary-searches a sorted Entry range', 'using S_00d1a180_EndPoint =',
                   '0x00d10ea0', '#include "fnv_win32_hk_search.inl"\n\n')
     replace_range('struct FUN_00d11da0_cls;', 'struct S_00d138a0_Pair {', '0x00d11da0')
     replace_range('struct SweepNodeX {', 'struct CacheNode {', '0x00d14600')

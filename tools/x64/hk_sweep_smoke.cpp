@@ -455,11 +455,42 @@ __declspec(noinline) static void query(hkpBroadPhase& phase) {
     check(0, 50, 50, 65532, 0, 0);
 }
 
+template<int A>
+static void remapAxis() {
+    using Sweep = hkp3AxisSweep;
+    Sweep::EndPoint data[] = {{0,0}, {10,4}, {14,1}, {16,2}, {20,3}, {21,4},
+                              {25,2}, {29,3}, {45,1}, {0xfffd,0}, {111,222}};
+    Sweep::Axis axis{reinterpret_cast<UnsignedShortPair*>(data), 10, int(0x8000000a)};
+    Sweep::Node nodes[3], expected[3];
+    std::memset(nodes, 0xac, sizeof nodes);
+    std::memcpy(expected, nodes, sizeof nodes);
+    const int map[] = {0, -1, 2, -7, 1};
+    const Sweep::EndPoint want[] = {{0,0}, {10,1}, {16,2}, {21,1}, {25,2}, {0xfffd,0}};
+    for (int i = 0; i < 6; ++i) {
+        auto& n = expected[want[i].m_usIndex];
+        bool high = want[i].m_uiFilterValue & 1;
+        if (A == 0) (high ? n.m_usValue0A : n.m_usValue08) = i;
+        if (A == 1) (high ? n.m_usValue04 : n.m_usValue00) = i;
+        if (A == 2) (high ? n.m_usValue06 : n.m_usValue02) = i;
+    }
+    axis.removeBatch<A>(nodes, map);
+    assert(axis.m_iElementCount == 6 && unsigned(axis.m_iCapacityState) == 0x8000000a);
+    assert(!std::memcmp(data, want, sizeof want) && !std::memcmp(nodes, expected, sizeof nodes));
+    assert(data[10].m_uiFilterValue == 111 && data[10].m_usIndex == 222);
+    const int drop[] = {-1, -1, -1};
+    axis.removeBatch<A>(nodes, drop);
+    axis.removeBatch<A>(nodes, nullptr);
+    assert(!axis.m_iElementCount && !std::memcmp(nodes, expected, sizeof nodes));
+}
+
 static void mutations(hkMemoryRouter& router) {
     bhkMemoryAllocator heap, temp;
     router.setHeap(&heap);
     router.setTemp(&temp);
     hkVector4 lo, hi;
+    remapAxis<0>();
+    remapAxis<1>();
+    remapAxis<2>();
     lo.m_vComponents = _mm_setzero_ps();
     hi.m_vComponents = _mm_set1_ps(65532.f);
     auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);

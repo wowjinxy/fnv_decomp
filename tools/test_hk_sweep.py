@@ -75,7 +75,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep lifecycle, mutations, pair/collector queries, caches and ownership passed')
+            print('Win32', mode, 'sweep lifecycle, mutations, remaps, queries, caches and ownership passed')
 
 
 if __name__ == '__main__':

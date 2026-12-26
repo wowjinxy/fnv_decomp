@@ -19,7 +19,9 @@ def release_image(exe):
             exe.unlink()
             return
         except PermissionError as exc:
-            if exc.winerror != 32 or time.monotonic() >= deadline:
+            # Recently exited test images can report either access denied
+            # or a sharing violation. Keep the same bounded retry for both.
+            if exc.winerror not in (5, 32) or time.monotonic() >= deadline:
                 raise
             time.sleep(0.1)
 

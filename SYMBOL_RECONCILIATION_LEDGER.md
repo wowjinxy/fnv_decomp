@@ -3170,3 +3170,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Lock and ragdoll regressions passed. No game EXE or simulation yet.
   Next: verify D1A040/D1A0E0/D1A180 remaps and 011B37A4 word offsets.
   Link log SHA256: 1a97bdf2e7688dc8783dd7a792abdbbc85151e33de34f69d84ee31d9762f71a1.
+
+### 2026-12-26: Win32 sweep batch axis remapping
+
+* D193E0 calls D1A040/D1A0E0/D1A180 with node storage and the ID
+  remap. The only non-branch difference between the three bodies is
+  the pair of offsets selected from 011B37A4. Verified all 24 table
+  bytes and COFF relocation addends 0/8/16 for both the remaps and the
+  three merge readers. Superseded hkremap26a before acceptance because
+  its generated index mask applied to the whole offset expression.
+* hkcache26a -> hkremap26b: 2091-2095, 2130, 2323 of 3020 rebuilt.
+  120500 -> 120489 (-11 names, -12 mentions), none added. No change
+  to 567 duplicate names or 1431 startup stops (7180 visited). No EXE.
+  Staged/fresh Win32 /Od and /O2 sweep tests passed signed deletion
+  IDs, stable compaction, per-axis writes, payload guards and zero size.
+  Vector /Od and /O2 passed after adding bounded WinError 5 retries
+  to test-image cleanup. Full RemoveObjectBatch remains unresolved:
+  check the one-list collision helper, 16-bit radix sort and allocator
+  ownership before enabling the virtual. Next: batch merge callers.
+  Link log SHA256: 4e770674ebb557999cf7daddc5ba289656111943a6411db47a6bef21d8fad67c.
