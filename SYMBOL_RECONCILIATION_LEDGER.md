@@ -4175,3 +4175,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   checks. Next: verify D057A0/D057F0 enqueue and D05490 initial
   allocation separately before connecting further job pool callers.
   Link log SHA256: a7b759259f4a941dae02b32c99e3c39f37f570b2c0512b96e186d8771f7e1816.
+
+### 2026-12-26: Win32 Havok job pool creation and insertion
+
+* D05490 allocates 0x170 bytes; E46E80 clears five words per queue
+  before the separate reserve pass (16 rings at +2c, 128 entries each).
+  D04B00 and D04D80 use D057F0 for priority zero and D057A0 otherwise.
+  D04DD2 passes one callback output at ESP+10. D04DE8 selects its
+  payload at ESP+20, not an unrelated stack local.
+* hkring26a -> hkentry26a, unit 1839: strict full link 120028 ->
+  120022 (-6; no new names), 567 duplicates and 1431 startup stops
+  unchanged (7180 reached, 3020 inputs). Gamebryo base 14 providers
+  0/0. No game image. No Bethesda library source changed.
+* Win32 /Od and /O2 constraint-owner test covered nonzero storage,
+  initialization boundaries, distinct backing allocations, both payload
+  types and front/back insertion. Agent-track and union-find passed in
+  both modes. Next: D055C0 reverse teardown and D04890 selection.
+  Link log SHA256: 0b163f52fad7d9a2fcf377b9c6ca87e733fae9104f6017b15ba56f3ea2415277.

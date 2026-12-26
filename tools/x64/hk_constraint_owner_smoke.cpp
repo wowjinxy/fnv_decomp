@@ -265,6 +265,44 @@ static void checkEnqueue(bhkMemoryAllocator& heap, bool front)
     heap.blockFree(queue.m_data, 16 * 128);
 }
 
+static void checkPoolTable(bhkMemoryAllocator& heap)
+{
+    static_assert(sizeof(PoolTable) == 0x170);
+    alignas(PoolTable) unsigned char storage[sizeof(PoolTable)];
+    std::memset(storage, 0x5a, sizeof(storage));
+    PoolTable* table = ::new (storage) PoolTable;
+    for (unsigned i = 0; i < sizeof(storage); ++i)
+        assert(storage[i] == ((i >= 0x2c && i < 0x16c) ? 0 : 0x5a));
+    table->reserveEntries();
+    for (int i = 0; i < 16; ++i) {
+        auto& queue = table->m_entries[i];
+        assert(queue.m_data && queue.m_pRayCursor == 128 && queue.m_iNodeCount == 0);
+        assert(queue.m_pFirstNode == 0 && queue.m_pTail == 0);
+        for (int j = 0; j < i; ++j)
+            assert(table->m_entries[j].m_data != queue.m_data);
+        LunaCallbackItem out{};
+        std::memset(&out.payload, i + 1, sizeof(out.payload));
+        queue.enqueue(out.payload);
+        std::memset(&out.payload, i + 17, sizeof(out.payload));
+        queue.enqueueInFront(out.payload);
+        assert(queue.m_pFirstNode == 127 && queue.m_pTail == 1 && queue.m_iNodeCount == 2);
+    }
+    for (int i = 15; i >= 0; --i) {
+        auto& queue = table->m_entries[i];
+        auto* bytes = reinterpret_cast<const unsigned char*>(queue.m_data);
+        for (int j = 0; j < 128; ++j) {
+            assert(bytes[j] == i + 1);
+            assert(bytes[127 * 128 + j] == i + 17);
+        }
+        heap.blockFree(queue.m_data, 128 * 128);
+    }
+    table->~PoolTable();
+    table = new PoolTable;
+    assert(table && !table->m_entries[15].m_data);
+    table->~PoolTable();
+    heap.blockFree(table, sizeof(PoolTable));
+}
+
 int main()
 {
     for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
@@ -302,6 +340,7 @@ int main()
     checkJobGrowth(heap, 2, 4, 8);
     checkEnqueue(heap, false);
     checkEnqueue(heap, true);
+    checkPoolTable(heap);
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

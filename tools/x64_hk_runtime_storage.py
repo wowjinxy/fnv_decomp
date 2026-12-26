@@ -59,6 +59,52 @@ _COPY_COUNTS = {
 }
 
 
+def _job_pool(s):
+    """The constructor clears 16 queue headers before the separate reserve pass."""
+    a = s.index('struct PoolTable\n')
+    b = s.index('struct Slot16\n', a)
+    table = s[a:b].replace('reinterpret_cast<S_00d056a0_Allocator*>(&hkMemoryRouter_getInstance()->heap())->AllocateMemoryBlock(nbytes)',
+                           'hkMemoryRouter::getInstance().heap().blockAlloc(nbytes)')
+    table = table[:table.index('    PoolEntry m_entries')] + '''    hkQueue128 m_entries[16]{};
+    void reserveEntries()
+    {
+        for (auto& queue : m_entries)
+            queue.hkQueue_struct_hkJobQueue_JobQueueEntry_setCapacity(0x80);
+    }
+''' + table[table.index('    int m_i16c;'):]
+    s = s[:a] + table + s[b:]
+    s = s.replace('''    for (int i = 0; i < 16; ++i)
+    {
+        (*m_pTable)[i].Init80(0x80);
+    }''', '    m_pTable->reserveEntries();')
+    # D04D80: the callback writes priority at ESP+10 and payload at ESP+20.
+    # Two independent locals do not guarantee that relationship.
+    a = s.index('struct JobOut\n')
+    b = s.index('class Worker\n', a)
+    if '// @fnv ' in s[a:b]:
+        raise ValueError('recheck finishJob callback output')
+    s = s[:a] + s[b:]
+    for old, new in (
+        ('ItemPool m_pools[1];', 'hkQueue128 m_pools[16];'),
+        ('ItemPool& pool =', 'hkQueue128& pool ='),
+        ('pool.Insert(job)', 'pool.enqueueInFront(job)'),
+        ('pool.Insert2(job)', 'pool.enqueue(job)'),
+        ('Worker*, PoolSet*, TraceArg*, int*', 'Worker*, PoolSet*, TraceArg*, LunaCallbackItem*'),
+        ('JobOut out;\n    Item item;', 'alignas(16) LunaCallbackItem out;'),
+        ('oldJob, &out.m_iResultCode', 'oldJob, &out'),
+        ('FindIndex(&item)', 'FindIndex(&out.payload)'),
+        ('out.m_iResultCode == 0', 'out.unk00 == 0'),
+        ('m_pools[idx].Insert(item)', 'm_pools[idx].enqueueInFront(out.payload)'),
+        ('m_pools[idx].Insert2(item)', 'm_pools[idx].enqueue(out.payload)'),
+    ):
+        if s.count(old) != 1:
+            raise ValueError(f'recheck job pool use: {old}')
+        s = s.replace(old, new)
+    if 'Init80(' in s or 'heap().blockAlloc(nbytes)' not in table:
+        raise ValueError('recheck job pool constructor')
+    return s
+
+
 def _job_queue(s):
     """D04A80, D04BD0, D04E80 and D05020 index the same 20-byte records."""
     def take(first, last):
@@ -76,12 +122,27 @@ def _job_queue(s):
     queue = take('struct S_00d05020_Queue\n', 'struct S_00d05020_DynamicData\n')
     take('struct hkQueue128\n', '// Grows the underlying element array')
     take('struct Bucket\n', 'struct Registry\n')
+    take('struct ItemPool\n', 'struct PoolSet\n')
+    take('struct PoolEntry\n', 'struct PoolTable\n')
+    # D057A0 and D057F0 are the out-of-line versions of the same two
+    # inserts in D05020. Keep the typed payloads in the public signatures.
+    a = s.index('struct D057A0Element\n')
+    b = s.index('struct CallTarget\n', a)
+    if re.findall(r'// @fnv (\w+)', s[a:b]) != ['0x00d057a0', '0x00d057f0']:
+        raise ValueError('recheck job queue insert helpers')
+    s = s[:a] + s[b:]
     # Keep the job argument type used by external methods. Copy the payload
     # into the common slot, without treating either struct as the other.
     queue = queue.replace('S_00d05020_Queue', 'hkQueue128').replace('S_00d05020_Job* m_data;', 'S_00d056a0_Elem* m_data;')
-    for index in ('m_pFirstNode', 'm_pTail++'):
-        queue = queue.replace(f'm_data[{index}] = element;',
-                              f'std::memcpy(&m_data[{index}], &element, sizeof(element));')
+    for name, address in [('enqueueInFront', '00d057f0'), ('enqueue', '00d057a0')]:
+        queue = queue.replace(f'    void {name}(const S_00d05020_Job& element)\n    {{',
+                              f'    // @fnv 0x{address}\n    template<class Job>\n'
+                              f'    void {name}(const Job& element)\n    {{\n'
+                              '        static_assert(sizeof(Job) == sizeof(*m_data));')
+    queue = queue.replace('m_data[m_pFirstNode] = element;',
+                          'std::memcpy(&m_data[m_pFirstNode], &element, sizeof(element));')
+    queue = queue.replace('m_data[m_pTail++] = element;',
+                          'std::memcpy(&m_data[m_pTail], &element, sizeof(element));\n        ++m_pTail;')
     s = s.replace('struct Registry\n', entry + job + queue + '''static_assert(sizeof(hkQueue128) == 0x14);
 static_assert(offsetof(hkQueue128, m_iNodeCount) == 0x10);
 static_assert(sizeof(S_00d05020_Job) == 128);
@@ -99,10 +160,15 @@ struct Registry
         s = s.replace(f'*(Item*)((char*)queue->unk00 + (queue->{index} << 7)) = localJob;',
                       f'std::memcpy(&queue->m_data[queue->{index}], &localJob, sizeof(localJob));')
     s = s.replace('*destination = item.payload;', 'std::memcpy(destination, &item.payload, sizeof(item.payload));')
+    s = _job_pool(s)
     return '#include <cstring>\n' + s + '''
 static_assert(offsetof(Registry, buckets) == 0x2c);
 static_assert(offsetof(S_00d05020_DynamicData, m_kQueues) == 0x2c);
 static_assert(sizeof(Item) == 128);
+static_assert(offsetof(PoolSet, m_pools) == 0x2c);
+static_assert(offsetof(PoolTable, m_entries) == 0x2c);
+static_assert(offsetof(PoolTable, m_i16c) == 0x16c && sizeof(PoolTable) == 0x170);
+static_assert(offsetof(LunaCallbackItem, payload) == 0x10 && sizeof(LunaCallbackItem) == 0x90);
 '''
 
 

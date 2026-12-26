@@ -41,6 +41,8 @@ def main():
         code += function(jobs, 'struct S_00d05020_Job\n{') + ';\n'
         code += function(jobs, 'struct hkQueue128\n{') + ';\n'
         code += function(jobs, '// @fnv 0x00d056d0')
+        for name in ('Item', 'PoolTable', 'LunaCallbackItem'):
+            code += function(jobs, 'struct ' + name + '\n{') + ';\n'
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
