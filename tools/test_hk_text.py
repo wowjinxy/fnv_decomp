@@ -11,6 +11,7 @@ from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
+from x64_hk_resources import PRIMARY, RESOURCE
 
 
 def main():
@@ -53,6 +54,16 @@ def main():
     simulation = (sources / SIMULATION).read_text(encoding='latin1')
     event = function(simulation, '// @fnv 0x00d02e70')
     full = event[event.index('    if (count34'):event.index('    WriteTrace(')]
+    original = (sources / PRIMARY).read_text(encoding='latin1')
+    variant = (sources / RESOURCE).read_text(encoding='latin1')
+    assert 'S00e2e3f0_Obj' not in variant
+    resources = original[original.index('struct S00e2e3f0_Pair'):original.index(
+        'extern "C" void* __cdecl memcpy', original.index('struct S00e2e3f0_Pair'))]
+    resources += variant[variant.index('template <class T> struct hkRefPtrE2E'):variant.index(
+        'static_assert(sizeof(S00e2e0b0_Output)')]
+    stream_unit = (sources / OSTREAM).read_text(encoding='latin1')
+    code += function(stream_unit, '__forceinline hkMemoryAllocator& hkContainerHeapAllocator::get')
+    code += function(stream_unit, 'template <class T, class Allocator>\n__forceinline hkArray<T, Allocator>::~hkArray()')
     for unit, header in ((OSTREAM, 'fnv_win32_hk_ostream.inl'), (WRITER, 'fnv_win32_hk_buffered.inl')):
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
@@ -63,6 +74,7 @@ def main():
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
         (work / 'hk_matrix.inl').write_text(matrix, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
+        (work / 'hk_resource.inl').write_text(resources, encoding='latin1')
         support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
                    compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]

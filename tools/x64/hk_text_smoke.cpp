@@ -12,6 +12,9 @@
 #include "fnv_win32_hk_pack.h"
 #include "fnv_native_havok_memory.h"
 #include "hkMemoryRouter.h"
+#include "hkArray.h"
+#include "hkResourceBase.h"
+#include <new>
 #include "hk_text_methods.inl"
 #include <intrin.h>
 #include <fnv_native_havok_services.h>
@@ -172,6 +175,59 @@ struct Reports {
     }
 };
 
+#include "hk_resource.inl"
+// Only getParent is dispatched by E2E790. Trap unexpected virtual calls.
+void hkMemoryResourceContainer::v0c() { assert(false); }
+void hkMemoryResourceContainer::v10() { assert(false); }
+void hkMemoryResourceContainer::v14() { assert(false); }
+void hkMemoryResourceContainer::v18() { assert(false); }
+void hkMemoryResourceContainer::v1c() { assert(false); }
+void hkMemoryResourceContainer::v20() { assert(false); }
+hkMemoryResourceContainer* hkMemoryResourceContainer::getParent() throw() { return m_parent; }
+
+static void checkResources(Reports& log) {
+    using Pair = S00e2e3f0_Pair;
+    struct PairStorage { Pair pairs[2]; };
+    alignas(PairStorage) unsigned char storage[sizeof(PairStorage)] = {};
+    auto* pairs = (::new (storage) PairStorage)->pairs;
+    alignas(2) static const char borrowed[] = "borrowed";
+    pairs[0].m_kPointA = "first";
+    pairs[0].m_kPointB.m_stringAndFlag = borrowed;
+    pairs[1].m_kPointB = "second";
+    S00e2e3f0_Obj links{};
+    links.m_aiIndexedValues = pairs;
+    links.m_uiItemCount = 2;
+    links.hkMemoryResourceHandle_clearExternalLinks();
+    assert(links.m_aiIndexedValues == pairs && !links.m_uiItemCount);
+    links.hkMemoryResourceHandle_clearExternalLinks();
+    assert(!std::strcmp(borrowed, "borrowed"));
+
+    hkMemoryResourceContainer old{}, next{}, child{};
+    using Ref = hkRefPtrE2E<hkMemoryResourceContainer>;
+    child.m_memSizeAndFlags = sizeof(child);
+    child.m_name = "child";
+    next.m_name = "next";
+    child.m_parent = &old;
+    alignas(Ref) unsigned char slot[sizeof(Ref)];
+    old.m_children = {::new (slot) Ref(&child), 1, int(0x80000001u)};
+    next.m_children = {nullptr, 0, int(0x80000000u)};
+    next.m_parent = &child;
+    log.count = 0;
+    assert(child.parentTo(&next) == 1);
+    assert(log.count == 1 && std::strstr(log.first, "Cannot parent 'child' to 'next'"));
+    assert(child.m_parent == &old && old.m_children.m_iElementCount == 1);
+    assert(!next.m_children.m_iElementCount && child.m_referenceCount == 2);
+    next.m_parent = nullptr;
+    assert(child.parentTo(&next) == 0);
+    assert(!old.m_children.m_iElementCount && child.m_parent == &next);
+    auto& items = next.m_children;
+    assert(items.m_iElementCount == 1 && items.m_data->m_pRetainedObject == &child);
+    assert(child.m_referenceCount == 2 && log.count == 1);
+    items.removeAtAndCopy(0);
+    assert(child.m_referenceCount == 1);
+    hkMemoryRouter::getInstance().heap().bufFree(items.m_data, items.m_iCapacityState * sizeof(Ref));
+}
+
 static void checkDiagnostics() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
@@ -226,6 +282,7 @@ static void checkDiagnostics() {
     DAT_01268360->message(0, -1, "check", "outer", 7);
     assert(!std::strcmp(log.rows[13], "outer(7): [0x00001234] Report : check\n"));
     DAT_01268360->endSection();
+    checkResources(log);
     DAT_01268360->removeReference();
     DAT_01268360 = nullptr;
     hkMemoryRouter::replaceInstance(nullptr);

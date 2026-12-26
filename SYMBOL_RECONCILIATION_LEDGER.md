@@ -2097,3 +2097,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions). No added names; same 576 duplicates, same 1431 startup
   stops (7180 visited, 3020 inputs). LNK1120 remains. Next: the five
   PC resource-handle warnings using three views of the same slot.
+
+### Win32: resource link cleanup and child ownership
+
+* E2E3F0 belongs to 1952. Removed the competing 1953 copy that freed
+  field addresses instead of destructing each pair of tagged strings.
+  E2E0B0/E2E4C0/E2EDB0/E2E790 share hkError +0C. Checked output, byte
+  and child slot widths (16/1/4), parent +0C, child array +1C, and
+  C90510/C905B0 locked references while moving a child.
+* test_hk_text.py --build out/hkerr1/x86 passed /Od and /O2: borrowed
+  and owned links, repeat clear, cycle rejection with a real report,
+  transfer between parents with unchanged count and final removal.
+  Pack and ragdoll regressions passed both modes.
+* Strict hktrack1 -> hkres1 (1952/1953): 122021 -> 122009 (-12 names,
+  -12 mentions); duplicates 576 -> 575, no new names, same 1431
+  startup stops. LNK1120 remains. Next: verify the resource-database
+  string comparison and character search against CB0FA0/CB1140.

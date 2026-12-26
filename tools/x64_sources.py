@@ -47,6 +47,7 @@ from x64_hk_pack import port_hk_pack
 from x64_hk_writers import port_hk_writers
 from x64_hk_hull_diagnostics import port_hk_hull_diagnostics
 from x64_hk_buffered import port_hk_buffered
+from x64_hk_resources import port_hk_resources
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1123,6 +1124,7 @@ def port_source(source, relative, arch='x64'):
         result = port_hk_writers(result, relative)
         result = port_hk_hull_diagnostics(result, relative)
         result = port_hk_buffered(result, relative)
+        result = port_hk_resources(result, relative)
     return result
 
 
