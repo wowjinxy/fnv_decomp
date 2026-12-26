@@ -3981,3 +3981,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   group ties, root compression, remap growth and allocator rounding.
   Next: verify CB6060 callers and the old-entity transfer contract.
   Link log SHA256: 5ddb90f229f53b553b059d9b32829d2ccad5f5b7952da0a4a93e93d948dd3d1b.
+
+### 2026-12-26: Win32 Havok island split jobs and world callers
+
+* D94384 calls D942F0 with the island and the output list at job data
+  +5c. The low two flags clear before D07120 (bare return). CB6E70
+  uses the active or inactive world array, passing no old-entity list.
+  Both paths now reach CB6060. D01C22 now calls the typed CB6E70.
+* CB68CC exchanges the complete entity descriptor only for a non-null
+  output. Restored CB6D81 after the unlock: spare capacity rounds up
+  to a power of two; borrowed storage is not shrunk.
+* hkuf26c -> hkjs26a, units 2332/2350/2363/2365/2366/2831. Strict
+  3020 inputs: 120093 -> 120087 (-6, none added), duplicates 567,
+  startup stops 1431 (7180 visited), no changes to either set.
+  Standalone 14-provider Gamebryo link 0/0. No game executable yet.
+* test_hk_agent_track.py (including descriptor exchange, in-place
+  reuse and 0/1/4/5/12 sectors), test_hk_union_find.py and
+  test_hk_system.py passed /Od and /O2. These exercise pieces of the
+  split, not the entire job. Next: island constraint-owner virtuals,
+  currently preventing an isolated test with real child construction.
+  Link log SHA256: 9bf04b0111a63ace6a471c3bca989b16f1db6029c4dd3960d74c50d7358bf14d.

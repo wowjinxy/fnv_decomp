@@ -11,6 +11,7 @@
 #include <hkpConstraintOwner.h>
 #include <machine.inl>
 #include <fnv_win32_hk_agent_split.inl>
+#include <fnv_win32_hk_split_storage.inl>
 
 using Key = hkpLinkedCollidable::CollisionKeyEntry;
 struct Heap : bhkMemoryAllocator {
@@ -131,12 +132,55 @@ static void checkSplit(Heap& heap, bool sparse, int count, const char* stay, con
     assert(heap.sectors == 0);
 }
 
+static void checkSplitStorage(Heap& heap)
+{
+    Fixture<hkpSimulationIsland> storage;
+    auto& island = *storage.ptr();
+    Fixture<hkpEntity> bodies[2];
+    hkpEntity* entries[] = {bodies[0].ptr(), bodies[1].ptr()};
+    auto& list = island.entities;
+    list = {entries, 2, 0x80000002u};
+    FnvAgent::prepareEntitySplit(list, nullptr, 1);
+    assert(list.data == entries && !list.count && list.capRaw == 0x80000002u);
+    list.count = 2;
+    hkArrayNative<hkpEntity*> old{nullptr, 0, 0x80000000u};
+    FnvAgent::prepareEntitySplit(list, &old, 1);
+    assert(old.data == entries && old.count == 2 && old.capRaw == 0x80000002u);
+    assert(list.data && list.data != entries && !list.count && list.capRaw >= 1 && list.capRaw < 0x40000000u);
+    list.data[list.count++] = old.data[1];
+    auto* owned = list.data;
+    FnvAgent::prepareEntitySplit(list, &old, 2);
+    assert(old.data == owned && old.count == 1 && old.data[0] == bodies[1].ptr());
+    assert(list.data == entries && !list.count && list.capRaw == 0x80000002u);
+    heap.bufFree(old.data, old.capRaw * sizeof(*old.data));
+
+    hkpAgentNnSector* borrowed[16]{};
+    auto& sectors = island.sectors;
+    sectors = {borrowed, 0, 0x80000010u};
+    FnvAgent::compactSplitSectors(island);
+    assert(sectors.data == borrowed && sectors.capRaw == 0x80000010u);
+    constexpr int counts[] = {0, 1, 4, 5, 12};
+    for (int n : counts) {
+        sectors = {nullptr, 0, 0x80000000u};
+        hkArrayUtil::_reserve(heap, &sectors, 16, sizeof(*sectors.data));
+        sectors.count = n;
+        for (int i = 0; i < n; ++i)
+            sectors.data[i] = reinterpret_cast<hkpAgentNnSector*>(&borrowed[i]);
+        FnvAgent::compactSplitSectors(island);
+        assert(sectors.count == n && sectors.capRaw == (n == 0 ? 4u : n <= 4 ? 8u : 16u));
+        for (int i = 0; i < n; ++i)
+            assert(sectors.data[i] == reinterpret_cast<hkpAgentNnSector*>(&borrowed[i]));
+        heap.bufFree(sectors.data, sectors.capRaw * sizeof(*sectors.data));
+    }
+}
+
 int main()
 {
     Heap heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    checkSplitStorage(heap);
     dispatcher.ptr()->m_kAgent3FunctionTable[3].m_pAgent3DestroyFuncs = destroyed;
     for (auto& col : sides) {
         auto& array = col.ptr()->m_collisionEntries;

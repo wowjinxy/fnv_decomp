@@ -81,6 +81,7 @@ from x64_hk_tim import port_contact_tim
 from x64_hk_pair import port_contact_pair
 from x64_hk_agent_track import port_agent_track
 from x64_hk_union_find import port_union_find
+from x64_hk_island_split import port_island_split
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1198,6 +1199,7 @@ def port_source(source, relative, arch='x64'):
         result = port_contact_pair(result, relative)
         result = port_agent_track(result, relative)
         result = port_union_find(result, relative)
+        result = port_island_split(result, relative)
     return result
 
 
