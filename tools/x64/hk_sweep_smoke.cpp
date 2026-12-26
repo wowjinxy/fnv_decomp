@@ -4,6 +4,7 @@
 #include <cstring>
 #include <initializer_list>
 #include <fnv_native_havok_memory.h>
+#include <fnv_win32_hk_radix.h>
 #include <fnv_win32_hk_sweep.inl>
 #include <fnv_win32_hk_search.inl>
 #include "support.inl"
@@ -14,6 +15,7 @@ struct Heap final : bhkMemoryAllocator {
     void* blocks[12]{};
     int used = 0, releases = 0;
     bool round = false;
+    int wholeRecordBytes[12]{};
     void* blockAlloc(int n) override {
         int i = used++;
         assert(i < 12);
@@ -31,9 +33,11 @@ struct Heap final : bhkMemoryAllocator {
     void blockFree(void* p, int n) override {
         int i = 0;
         while (i < used && blocks[i] != p) ++i;
-        assert(p && i < used && n == bytes[i]);
+        assert(p && i < used);
+        // DB06C0 returns whole-record capacity; check the actual allocation guard separately.
+        assert(n == (wholeRecordBytes[i] ? wholeRecordBytes[i] : bytes[i]));
         for (int j = 0; j < 16; ++j)
-            assert(static_cast<unsigned char*>(p)[n + j] == 0xa5);
+            assert(static_cast<unsigned char*>(p)[bytes[i] + j] == 0xa5);
         if (i == 5) assert(*static_cast<unsigned*>(p) == 0);
         freed[releases++] = i;
         blocks[i] = nullptr;
@@ -534,7 +538,42 @@ static void mergeAxis(hkMemoryRouter& router, bool grow, bool equalLimit) {
     router.setHeap(nullptr);
 }
 
+static void radix(hkMemoryRouter& router) {
+    SweepSortKey keys[] = {{0x100,9}, {0xff,8}, {1,7}, {0xff,6}, {0x8000,5},
+                           {0xffff,4}, {0xffff,3}, {0xffff,2}, {111,222}};
+    SweepSortKey scratch[9]{};
+    const unsigned low[] = {9,5,7,8,6,4,3,2}, full[] = {7,8,6,9,5,4,3,2};
+    sortSweepKeys(keys, 0, scratch);
+    sortSweepKeys(keys, (5 + 3) & ~3, scratch);
+    for (int i = 0; i < 8; ++i) {
+        assert(scratch[i].idx == low[i] && keys[i].idx == full[i]);
+        assert(!i || keys[i-1].key <= keys[i].key);
+    }
+    assert(keys[8].key == 111 && keys[8].idx == 222 && !scratch[8].key && !scratch[8].idx);
+
+    Heap temp;
+    temp.round = true;
+    temp.wholeRecordBytes[2] = 5 * sizeof(S06c0_Rec); // 176 allocated, five complete records.
+    router.setTemp(&temp);
+    const unsigned values[] = {0x80000001u,1,0,0x10001,1,0xffffffff,0xffffffff,0xffffffff};
+    const int order[] = {2,1,4,3,0,5,6,7};
+    S06c0_Rec records[8], original[8];
+    for (int i = 0; i < 8; ++i) {
+        std::memset(&records[i], i + 1, sizeof records[i]);
+        records[i].first.x = values[i];
+    }
+    std::memcpy(original, records, sizeof records);
+    SortRecordsByKey(records, 5);
+    for (int i = 0; i < 8; ++i)
+        assert(!std::memcmp(records + i, original + order[i], sizeof records[i]));
+    assert(temp.used == 3 && temp.releases == 3 && temp.requests[0] == 64 &&
+           temp.requests[1] == 64 && temp.requests[2] == 160);
+    assert(temp.bytes[2] == 176 && temp.freed[0] == 1 && temp.freed[1] == 2 && temp.freed[2] == 0);
+    router.setTemp(nullptr);
+}
+
 static void mutations(hkMemoryRouter& router) {
+    radix(router);
     for (bool grow : {false, true}) {
         for (bool limit : {false, true}) {
             mergeAxis<0>(router, grow, limit);

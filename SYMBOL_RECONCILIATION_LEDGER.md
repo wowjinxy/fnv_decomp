@@ -3208,3 +3208,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   This tests the helpers, not the entire UpdatePairs virtual. Check
   D9FCF0 radix sort and both pair emitters before wiring that slot.
   Link log SHA256: 0ce90a284c3d82d3c3aa16776eda0382367e760e611d9630f09ee6167b3a8824.
+
+### 2026-12-26: Win32 packed sweep keys and 32-bit record sort
+
+* D18F7F/D1917A and D19600/D19A60 call D9FCF0 with padded four-byte
+  keys. Both COFF callers retain two calls through the typed helper.
+  DB077D instead calls DA0010 with eight-byte key/value records and
+  four stable byte passes. DB06C0 uses the temp allocator (C85750 +C)
+  for keys, scratch and output; the last buffer counts whole 32-byte
+  records (176 bytes returned by test allocator, 160 reported on free).
+* hkmerge26a -> hkradix26b: 1741, 2091-2093, 2095 and 2838 rebuilt.
+  120485 -> 120483 (-2 names, -3 mentions), none added. Same 567
+  duplicates and 1431 startup stops (7180 visited). No EXE. Fresh
+  and staged Win32 /Od and /O2 sweep tests passed: stable ties,
+  low-byte scratch order, unsigned keys, padding, guards, record copies
+  and free order. Next: D138A0 single-list pairs and D13620 two-list pairs.
+  Link log SHA256: 0073b8ccea7aba1f4604c25c57725634a804419150d8b4bec231f8928a1d75db.

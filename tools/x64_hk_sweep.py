@@ -5,6 +5,35 @@ INTERVAL = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant.cpp'
 RAY = SWEEP[:-4] + '_gs_nogs_variant.cpp'
 RTM = SWEEP[:-4] + '_rtm_variant.cpp'
 PHANTOM = 'src/havok/physics/dynamics/phantom/hkpphantom.cpp'
+RADIX16 = 'src/havok/common/base/algorithm/sort/hkradixsort.cpp'
+RADIX32 = 'src/staging/blk_00da0000_o2.cpp'
+
+
+def _sort_keys(source, path):
+    decl = 'void __cdecl hkRadixSort_sort16(void* a, int numObjects, void* buffer);'
+    if source.count(decl) != 1:
+        raise ValueError(path)
+    source = source.replace(decl, '')
+    if source.count('hkRadixSort_sort16(') != (2 if path in (SWEEP, INTERVAL) else 0):
+        raise ValueError(path)
+    source = source.replace('struct Key { unsigned short key, idx; };', 'using Key = SweepSortKey;')
+    source = source.replace('struct BatchSweepKey { unsigned short val,idx; };', 'using BatchSweepKey = SweepSortKey;')
+    return '#include "fnv_win32_hk_radix.h"\n' + source.replace('hkRadixSort_sort16(', 'sortSweepKeys(')
+
+
+def _sort_records(source):
+    # DB077D calls DA0010 with 8-byte key/value records, not D9FCF0.
+    a = source.index('inline hkMemoryRouter* s06c0_mgr()')
+    b = source.index('struct S06c0_Quad', a)
+    c = source.index('struct MaskArg', b)
+    part = source[b:c]
+    if part.count('// @fnv ') != 1 or '// @fnv 0x00db06c0' not in part or part.count('keys[i].index') != 2:
+        raise ValueError(RADIX32)
+    part = part.replace('void __cdecl RadixSort(S06c0_Key* keys, int count, S06c0_Key* scratch);',
+                        'static_assert(sizeof(RadixRecord) == 8 && offsetof(RadixRecord, value) == 4);\n'
+                        'static_assert(sizeof(S06c0_Rec) == 32);')
+    part = part.replace('S06c0_Key*', 'RadixRecord*').replace('keys[i].index', 'keys[i].value')
+    return source[:a] + part.replace('s06c0_mgr()->temp()', 'hkMemoryRouter::getInstance().temp()') + source[c:]
 
 
 def _quantization(source):
@@ -83,12 +112,16 @@ static_assert(sizeof(Endpoint) == 4 && offsetof(Endpoint, value) == 0);
 
 
 def port_sweep(source, path):
+    if path == RADIX16:
+        return '#include "fnv_win32_hk_radix.h"\n' + source
+    if path == RADIX32:
+        return _sort_records(source)
     if path == RTM:
         a = source.index('struct CacheOwner {')
         b = source.index('#include <xmmintrin.h>', a)
         if '@fnv' in source[a:b] or source[a:b].count('CacheOwner::calcAabbCacheInternal') != 1:
             raise ValueError(path)
-        return source[:a] + source[b:]
+        return _sort_keys(source[:a] + source[b:], path)
     if path == RAY:
         return _quantization(source)
     if path == SCALE:
@@ -101,7 +134,7 @@ def port_sweep(source, path):
         head, tail = source.split('extern "C" const float DAT_010cd5b0;')
         if tail.count('// @fnv ') != 1 or '// @fnv 0x00d11020' not in tail:
             raise ValueError(path)
-        return head
+        return _sort_keys(head, path)
     if path == PHANTOM:
         a = source.index('// Pair type used by the shared hkpBroadPhase')
         b = source.index('inline void hkpBroadPhase::lock()', a)
@@ -154,7 +187,7 @@ def port_sweep(source, path):
         replace_range('namespace fnv_00d154a0 {', '// @fnv 0x00d11000', '0x00d154a0')
         replace_range('namespace fnv_00d159a0 {', '}  // namespace fnv_00d159a0', '0x00d159a0')
         source = source.replace('}  // namespace fnv_00d159a0\n', '')
-        return _quantization(_searches(source, path))
+        return _sort_keys(_quantization(_searches(source, path)), path)
     replace_range('struct SpawnedObject {', '// Writes the smallest of v[0]', '0x00d182a0',
                   '#include "fnv_win32_hk_sweep.inl"\n\n')
     replace_range('void __cdecl hkMemoryRouter_easyFree(void*, void*) throw();',
@@ -203,4 +236,4 @@ def port_sweep(source, path):
     source = source.replace('using S_00d1a180_EndPoint = hkp3AxisSweep::EndPoint;\n', '')
     source = source.replace('void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);\n', '')
     # The shared constructor uses the standard placement operator from <new>.
-    return source.replace('inline void* operator new(size_t, void* p) { return p; }', '')
+    return _sort_keys(source.replace('inline void* operator new(size_t, void* p) { return p; }', ''), path)

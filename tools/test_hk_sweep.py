@@ -9,7 +9,7 @@ from test_aabb_index import function
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_locks import BROAD, CHECK, DISABLE, LOCK
-from x64_hk_sweep import SWEEP
+from x64_hk_sweep import RADIX16, RADIX32, SWEEP
 from x64_sources import prepare_selected_tree
 
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
@@ -26,7 +26,7 @@ def main():
             src = opts.build.resolve() / 'sources'
         else:
             src = temp / 'sources'
-            prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP], 'x86')
+            prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP, RADIX16, RADIX32], 'x86')
 
         def read(unit):
             return (src / unit).read_text(encoding='latin1')
@@ -38,6 +38,11 @@ def main():
                      if line.startswith('inline hkpBroadPhaseCastCollector::~')) + '\n'
         sweep = read(SWEEP)
         impl += function(sweep, '// @fnv 0x00d19fa0')
+        records = read(RADIX32)
+        impl += records[records.index('struct RadixRecord'):records.index('// Sorts RadixRecord')]
+        impl += function(records, '// @fnv 0x00da0010')
+        impl += records[records.index('template <class T> __forceinline T* hkMemoryAllocator::_bufAlloc'):
+                        records.index('struct MaskArg')]
         bounds = read('include/fnv_native_world_bounds.inl')
         impl += bounds[bounds.index('hkpCollidableBoundingVolumeData::hkpCollidableBoundingVolumeData()'):
                        bounds.index('inline hkpLinkedCollidable::hkpLinkedCollidable(')]
@@ -70,12 +75,12 @@ def main():
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
                             str(ROOT / 'tools/x64/hk_sweep_smoke.cpp'),
-                            *[str(src / unit) for unit in (LOCK, DISABLE, BROAD)],
+                            *[str(src / unit) for unit in (LOCK, DISABLE, BROAD, RADIX16)],
                             '/Fe:' + str(exe), *support, '/link', '/OPT:REF'],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep lifecycle, mutations, merges, remaps, queries, caches and ownership passed')
+            print('Win32', mode, 'radix16/32, sweep lifecycle, mutations, merges, remaps, queries, caches and ownership passed')
 
 
 if __name__ == '__main__':
