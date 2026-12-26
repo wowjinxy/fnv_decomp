@@ -236,7 +236,7 @@ static void checkRootTypes() {
     unsigned links = 0;
     unsigned enums = 0, items = 0;
     unsigned enumLinks = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 211);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 214);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
@@ -268,7 +268,17 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 696 && links == 87 && enums == 40 && items == 357 && enumLinks == 32);
+    assert(total == 700 && links == 87 && enums == 43 && items == 389 && enumLinks == 33);
+    const auto& chains = g_0126a2b8.m_declaredEnums.m_data[0].m_items;
+    assert(chains.m_iElementCount == 22 && chains.m_data[4].value == 6);
+    assert(chains.m_data[18].value == 100 && chains.m_data[19].value == 100);
+    assert(std::strcmp(chains.m_data[18].name, chains.m_data[19].name));
+    assert(g_0126a318.m_parent == &ref && g_0126a318.m_objectSize == 8);
+    assert(g_0126a318.m_declaredEnums.m_data[0].m_items.m_iElementCount == 3);
+    assert(g_0126a348.m_numImplementedInterfaces == 4 && g_0126a348.m_objectSize == 48);
+    const auto& filterType = g_0126a348.m_declaredMembers.m_data[1];
+    assert(filterType.m_enum == g_0126a348.m_declaredEnums.m_data && filterType.m_offset == 32);
+    assert(!std::strcmp(filterType.m_enum->m_items.m_data[6].name, "HK_FILTER_CONSTRAINT"));
     assert(g_0126cae8.GetDeclaredMember(1).m_class == &g_0126cae8);
     assert(g_0126cae8.GetDeclaredMember(5).m_class == &g_0126ca58);
     assert(g_0126cab8.GetDeclaredMember(1).m_class == &g_0126ca88);

@@ -10,6 +10,44 @@ Attribute pointers are null.
 # Owner VA -> ordered (enum name, ordered (signed value, item name) pairs).
 # Extended mesh (01268e24) supplies member types before its defaults are ported.
 ENUMS = {
+    0x0126a2b8: (('ConstraintType', (
+        (0, 'CONSTRAINT_TYPE_BALLANDSOCKET'),
+        (1, 'CONSTRAINT_TYPE_HINGE'),
+        (2, 'CONSTRAINT_TYPE_LIMITEDHINGE'),
+        (3, 'CONSTRAINT_TYPE_POINTTOPATH'),
+        (6, 'CONSTRAINT_TYPE_PRISMATIC'),
+        (7, 'CONSTRAINT_TYPE_RAGDOLL'),
+        (8, 'CONSTRAINT_TYPE_STIFFSPRING'),
+        (9, 'CONSTRAINT_TYPE_WHEEL'),
+        (10, 'CONSTRAINT_TYPE_GENERIC'),
+        (11, 'CONSTRAINT_TYPE_CONTACT'),
+        (12, 'CONSTRAINT_TYPE_BREAKABLE'),
+        (13, 'CONSTRAINT_TYPE_MALLEABLE'),
+        (14, 'CONSTRAINT_TYPE_POINTTOPLANE'),
+        (15, 'CONSTRAINT_TYPE_PULLEY'),
+        (16, 'CONSTRAINT_TYPE_ROTATIONAL'),
+        (18, 'CONSTRAINT_TYPE_HINGE_LIMITS'),
+        (19, 'CONSTRAINT_TYPE_RAGDOLL_LIMITS'),
+        (20, 'CONSTRAINT_TYPE_CUSTOM'),
+        (100, 'BEGIN_CONSTRAINT_CHAIN_TYPES'),
+        (100, 'CONSTRAINT_TYPE_STIFF_SPRING_CHAIN'),
+        (101, 'CONSTRAINT_TYPE_BALL_SOCKET_CHAIN'),
+        (102, 'CONSTRAINT_TYPE_POWERED_CHAIN'),
+    )),),
+    0x0126a318: (('ConvexListCollisionType', (
+        (0, 'TREAT_CONVEX_LIST_AS_NORMAL'),
+        (1, 'TREAT_CONVEX_LIST_AS_LIST'),
+        (2, 'TREAT_CONVEX_LIST_AS_CONVEX'),
+    )),),
+    0x0126a348: (('hkpFilterType', (
+        (0, 'HK_FILTER_UNKNOWN'),
+        (1, 'HK_FILTER_NULL'),
+        (2, 'HK_FILTER_GROUP'),
+        (3, 'HK_FILTER_LIST'),
+        (4, 'HK_FILTER_CUSTOM'),
+        (5, 'HK_FILTER_PAIR'),
+        (6, 'HK_FILTER_CONSTRAINT'),
+    )),),
     0x01268808: (
         ('MtChecks', (
             (0, 'MULTI_THREADING_CHECKS_ENABLE'),
@@ -528,6 +566,7 @@ ENUMS = {
 
 # PC pre-constructor writes: (descriptor, field index) -> (enum owner, index).
 MEMBER_ENUMS = {
+    (0x0126a348, 1): (0x0126a348, 0),  # FC08F0 fixes up 011B9198.
     (0x0126ca58, 3): (0x0126ca58, 0),
     (0x0126ca58, 4): (0x0126ca58, 0),
     (0x0126ca58, 6): (0x0126ca58, 1),
@@ -563,6 +602,15 @@ MEMBER_ENUMS = {
 }
 
 RECORDS = {
+    0x0126a2b8: ('hkpConstraintData', 0x01268748, 12, 0, 0, 0, 0, (
+        ('userData', 30, 0, 0, 0, 8),
+    )),
+    0x0126a318: ('hkpConvexListFilter', 0x01268748, 8, 0, 0, 0, 0, ()),
+    0x0126a348: ('hkpCollisionFilter', 0x01268748, 48, 4, 0, 0, 0, (
+        ('prepad', 8, 0, 2, 0, 24),
+        ('type', 24, 8, 0, 0, 32),
+        ('postpad', 8, 0, 3, 0, 36),
+    )),
     # FBE880, FBF430: world pointers and both listener arrays are ignored by serialization.
     0x01268808: ('hkpWorldObject', 0x01268748, 140, 0, 0, 0, 0, (
         ('world', 20, 0, 0, 1024, 8),

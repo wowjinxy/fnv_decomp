@@ -197,6 +197,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x0126a2b8, 0x0126a318, 0x0126a348,
     0x01268808, 0x0126902c,
     0x0126ca58, 0x0126ca88, 0x0126cab8, 0x0126cae8,
     0x0126a168, 0x0126bc90,

@@ -3475,3 +3475,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next descriptor dependencies: constraint data, collision and convex list
   filters; world configuration also requires its defaults table.
   Link log SHA256: 90fe9d0adc04f9fc82b48def570e77cf1121c452d5dcd85de2351f1057d816ac.
+
+### 2026-12-26: Win32 constraint data and collision filter descriptors
+
+* FC0850/FC08C0/FC0900: hkpConstraintData, hkpConvexListFilter and
+  hkpCollisionFilter. Preserved sparse type IDs and both aliases for 100.
+  FC08F0 installs hkpFilterType at member 1, enum field at 011B9198.
+  Compared names, nested links, parent, offsets, flags, sizes, interfaces,
+  versions, enum items against PC tables for all five new descriptors.
+* hkph26d -> hkfclass26a: rebuilt 1681, strict 3020 inputs, 120361 ->
+  120350 unresolved (-11, no additions), identical 567 duplicate names.
+  Same 7180 visited and 1431 startup stops. No EXE. test_hk_text passed
+  /Od and /O2 including 214 plain descriptors and 700 fields.
+* Next: FBF5B0 hkpWorldCinfo version 8. Its 54-member table needs 31
+  explicit defaults, with packed booleans at 332 and 333. Do not treat
+  a missing default (-1) as a zero or assume all fields have defaults.
+  Link log SHA256: b269a2bd490525dd558a274412e6ecf6632a7b3d7fcad121abd4bb954fc98f68.
