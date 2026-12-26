@@ -741,6 +741,51 @@ struct JobTestHeap : bhkMemoryAllocator {
     }
 };
 
+// Observe the command machine's two external calls only in this test.
+static hkpWorld* commandWorld;
+static int commandTrace;
+static CommandFlags commandState;
+void __cdecl hkpWorldOperationUtil_addConstraintToCriticalLockedIsland(hkpWorld* w, hkpConstraintInstance* c)
+{
+    assert(w == commandWorld && c == expected && commandTrace == 0);
+    assert(commandState.flags12 == 0x80);
+    reinterpret_cast<CommandObject*>(c)->state30 = &commandState;
+    commandTrace = 1;
+}
+void __cdecl hkpWorldOperationUtil_removeConstraintFromCriticalLockedIsland(hkpWorld* w, hkpConstraintInstance* c)
+{
+    assert(w == commandWorld && c == expected && commandTrace == 1);
+    assert(commandState.flags12 == 0x83);
+    commandTrace = 2;
+}
+
+static void checkCommandMachine(hkpWorld* world)
+{
+    SectorWorker::Owner worker{};
+    auto& q = worker.commands;
+    std::memset(&q, 0xa5, sizeof q);
+    assert(q.initialize() == &q && q.offset == 16 && q.size == 0 && q.capacity == 256);
+    for (int i = 12; i < sizeof q; ++i)
+        assert(reinterpret_cast<unsigned char*>(&q)[i] == 0xa5);
+    worker.pending = 1;
+    worker.critical = 0x103;
+    worker.object = reinterpret_cast<int>(expected);
+    worker.flush();
+    worker.pending = -1;
+    worker.flush();
+    assert(q.size == 32);
+    q.commands[2].tag = 2;
+    q.commands[3] = q.commands[0];
+    commandWorld = world;
+    for (int bytes : {0, 16, 32, 64}) {
+        commandState.flags12 = 0x80;
+        commandTrace = 0;
+        hkPhysicsCommandMachineProcess(world, q.commands, bytes);
+        assert(commandTrace == (bytes == 0 ? 0 : bytes == 16 ? 1 : 2));
+        assert(commandState.flags12 == (bytes ? 0x83 : 0x80));
+    }
+}
+
 struct SectorHeap : JobTestHeap {
     int calls = 0, failAt = -1;
     void* allocated[18]{};
@@ -787,7 +832,7 @@ static void checkSectorResults(hkMemoryRouter& router, bhkMemoryAllocator& origi
             worker.added = 1;
             worker.removed = 2;
             worker.changed = 3;
-            worker.commands.offset = 16;
+            worker.commands.initialize();
             int used = entries < 16 ? entries : 16;
             if (i == 1) used = 0;
             worker.commands.size = used * 16;
@@ -1167,6 +1212,7 @@ int main()
     auto* island = reinterpret_cast<hkpSimulationIsland*>(islandData);
     expected = reinterpret_cast<hkpConstraintInstance*>(data);
     checkTotals(island, expected);
+    checkCommandMachine(reinterpret_cast<hkpWorld*>(worldData));
     alignas(16) unsigned char internal[0x30]{};
     expected->m_internal = reinterpret_cast<ConstraintRuntimeInfo*>(internal);
     std::memset(internal, 0x20, sizeof(internal));

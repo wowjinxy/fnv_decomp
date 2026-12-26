@@ -17,6 +17,7 @@ from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
 from x64_hk_sector import UTILS, SECTOR
+from x64_hk_commands import MACHINE, SPLIT as COMMAND_INIT
 
 
 def main():
@@ -28,7 +29,8 @@ def main():
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
         base_system = 'src/havok/common/base/system/hkbasesystem.cpp'
         prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, RULES, base_system,
-                                                  WORKER, THREAD, CLOSE, CPU, START, QUERY, UTILS, SECTOR], 'x86')
+                                                  WORKER, THREAD, CLOSE, CPU, START, QUERY, UTILS, SECTOR,
+                                                  MACHINE, COMMAND_INIT], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -103,8 +105,12 @@ def main():
         assert 'fnv_win32_hk_sector.inl' in (src / UTILS).read_text(encoding='latin1')
         code += '#include <fnv_win32_hk_sector.inl>\n'
         sector = (src / SECTOR).read_text(encoding='latin1')
+        code += '#include <fnv_win32_hk_commands.h>\n'
+        code += function((src / COMMAND_INIT).read_text(encoding='latin1'), '// @fnv 0x00d93310')
+        machine = (src / MACHINE).read_text(encoding='latin1')
+        code += machine[machine.index('struct CommandFlags\n'):] + '\n'
         code += 'namespace SectorWorker {\n'
-        code += sector[sector.index('struct PhysicsCommand {'):sector.index('struct __declspec(align(16)) Owner')]
+        code += sector[sector.index('struct AddCommand {'):sector.index('struct __declspec(align(16)) Owner')]
         code += function(sector, 'struct __declspec(align(16)) Owner') + ';\n'
         code += function(sector, '__forceinline void storeResults(')
         code += '\n}\n'

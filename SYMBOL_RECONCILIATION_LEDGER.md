@@ -4550,3 +4550,21 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: DF25F0 collision command machine and D93310 fixed queue.
   Full game remains unlinked.
   Link log SHA256: d6e90d99bcb967f8513169306fac3baf7d50fdd8c59761f745576e74aee548b0.
+
+### 2026-12-26: Win32 collision command machine
+
+* D93402 initializes the fixed 256-byte command queue via D93310.
+  D93737 and D9328C pass world, begin and byte length to DF25F0.
+  Both ignore EAX, caller pops 12 bytes. DF25D0 sets the low flags
+  byte at +12 after CB3C80 attaches the internal record at +30.
+* hkislock26b -> hkcmd26a (4 units, 3020 inputs): 119779 -> 119776
+  unresolved (-3, none added), 567 duplicates, 1431 startup stops /
+  7180 reached unchanged. Gamebryo 0/0. Dynamics dispatch checks and
+  /Od and /O2 sector, queue, island, system and agent tests passed.
+  Isolated queue test uses the compiled initializer, flush and processor
+  with test-only observers for the two external constraint operations.
+  Verified 0/16/32/64 byte inputs, add before flag write, removal and
+  early return at an unknown tag. Not a live physics simulation.
+* Next: CFA7D0 collision input copy and D93807 scratch cleanup.
+  Full Win32 game does not link.
+  Link log SHA256: 1baf8253e80f4602ff2589a278e4802771bf7cc26f8bde73aba3b409a8f5988a.
