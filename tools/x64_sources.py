@@ -110,6 +110,7 @@ from x64_hk_flip_input import port_flip_input
 from x64_hk_bvtree import port_bv_tree
 from x64_hk_tree_callers import port_tree_callers
 from x64_hk_agent_entries import port_agent_entries
+from x64_hk_child_track import port_child_track
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1262,6 +1263,7 @@ def port_source(source, relative, arch='x64'):
         result = port_bv_tree(result, relative)
         result = port_tree_callers(result, relative)
         result = port_agent_entries(result, relative)
+        result = port_child_track(result, relative)
     return result
 
 

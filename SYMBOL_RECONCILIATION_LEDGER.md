@@ -4875,3 +4875,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved (-8, none added), same 563 duplicates and 1431 startup
   stops / 7180 reached. No game image.
   Link log SHA256: 57e2aab1e25e893c149de53563f4e8d9f080e4bbf8b46178b379b800d9518621.
+
+### 2026-12-26: Win32 one-to-many sector creation and cleanup
+
+* DA4430 uses C85750 heap+10, C908C0 reserve, C90940 reserveMore,
+  allocator +4 for 512 bytes. DA42B0 uses +8 for each block and +10
+  for owned pointer storage, never frees borrowed storage. Preserve
+  the 16/32 byte payload split and destroy table 16B4 + 50 * type.
+* Matched five create calls and seven destroy sites (eight compiled
+  calls with both D33890 variants). Preserve the manifold branch,
+  +30 track in the legacy convex and stream agents, +10 in list and
+  new convex agents. Share DA6FA0 and DA6DC0 with all three tables.
+* test_hk_child_track.py /Od and /O2: real allocator and callbacks,
+  rounded capacity, guard bytes, two sectors, ten command variants,
+  ignored record, end marker, free order and ownership. MSVC warns
+  about the existing placement new with no matching placement delete.
+  test_hk_agent_track.py, saved-contact and dynamics COFF checks and
+  Gamebryo 0/0 passed. No Bethesda library member changes.
+* hklistid26a -> hkchildpool26a (10 units, 3020 inputs): 119687 ->
+  119675 unresolved (-12, none added). Same 563 duplicates and 1431
+  startup stops / 7180 reached. No game image. Next: DA3510 / DA35F0.
+  Link log SHA256: df03e094ce19f3a701437d2cac5208d75afca70a9b913a704a5b299e07edaef1.
