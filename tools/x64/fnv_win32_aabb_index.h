@@ -14,3 +14,10 @@ struct IdxStand_ {
     }
 };
 static_assert(sizeof(IdxStand_) == 4 && offsetof(IdxStand_, m_iWordAt00) == 0);
+
+// D9A4D0: compressed bounds, 16-bit child/skip indices, 20-byte nodes.
+struct FUN_00d9a4d0_Class {
+    int unk00;
+    int __thiscall GetEntryOffset(unsigned short value);
+};
+static_assert(sizeof(FUN_00d9a4d0_Class) == 4);

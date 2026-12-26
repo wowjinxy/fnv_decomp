@@ -1632,3 +1632,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved stops at depth six (7180 visited). Still LNK1120.
   Next: D1DBB0 stack growth via C85750/C90940 and heap release, then
   connect the E221E0 collector and exercise real tree traversal.
+
+### Win32: Havok traversal stack, compressed and full AABB queries
+
+* D1DBB0, D1D5A0 and D1D890 use the real heap and array growth
+  providers (C85750, C908C0, C90940). D1DBB0 has 128 in-place
+  pointers, a pure leaf callback and initial limit 0x7F7FFFEE.
+  D1D540/D1D570 are defined only by unit 1866; removed exact copies
+  from the three variants after verifying each copied body.
+* DF6850 now threads one local cursor through successive queries.
+  D1D4A0/D1D4D0/D1D500 call D1C560, D1D540 calls D1CE50.
+  COFF confirms the ordered calls and retention of D1B930. The
+  D9A4D0 and D1BB40 pools use 20- and 48-byte strides respectively.
+* tools/test_aabb_index.py passed Win32 /Od and /O2: 130-level
+  traversal, early exit, heap growth/release, command stride, two
+  AABB passes, skip indices, no-hit and append behavior. At capacity
+  D1C848/D1CFB2 check after writing; preserved, tested with padding.
+  Does not exercise TLS profiling, job completion or the kd-tree pass.
+* Strict meshindex1 -> meshstack3 (3020 objects): 122375 -> 122361
+  (-14 names, -21 mentions), 584 -> 582 duplicate names, no new
+  names in either set. Same 1431 unresolved stops at depth six
+  (7180 visited). Still LNK1120. Next: D1B930/D1B4D0's cursor and
+  router stack, then the E221E0 concrete closest-leaf collector.
