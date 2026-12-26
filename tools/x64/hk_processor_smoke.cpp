@@ -98,8 +98,13 @@ int exercise_processor()
     alignas(16) unsigned char scratch[0xa0]{}, result[0x60]{};
     auto dest = reinterpret_cast<DaDest*>(scratch);
     auto second = reinterpret_cast<DaNode*>(scratch+16);
+    second->unk00 = &managerTag;
     second->unk04 = &ownerTag;
     hkAgent1nMachine_initInputAtTime(dest, &source, result);
+    auto previous = reinterpret_cast<DaResult*>(result);
+    if (previous->unk00 != dest || previous->unk04 != second || previous->unk0c != &step ||
+        previous->unk10 != &managerTag || second->unk00 != &managerTag ||
+        dest->unk08 != scratch+0x20 || second->unk08 != scratch+0x60) return 34;
     if (dest->pair.b != 37 || dest->unk0c != &left || second->unk0c != &right ||
         second->unk04 != &ownerTag || *reinterpret_cast<float*>(result + 0x50) != 5) return 33;
     alignas(16) int shapes[2][32]{};

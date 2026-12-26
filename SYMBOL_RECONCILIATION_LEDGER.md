@@ -4715,3 +4715,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: distinguish the other child-agent helpers from the two PC
   pre-step functions before connecting the Q28/AgentTransform forms.
   Link log SHA256: e5cf4cd414330ce8cfcb007f39cbd5f29b844bb9661b3a65069e08417364f211.
+
+### 2026-12-26: Win32 child agent previous-frame input
+
+* DA5293, DA557C, DA6561 and DA68E0 call DA49B0. Use the single
+  tested provider with checked current, previous and scratch layouts.
+  One reconstruction ended after writing only the first output pointer.
+  The four post-transform relative calls now use CB22F0 in A/B order.
+* hkswept26a -> hkchild26a (2 units, 3020 inputs): 119741 -> 119737
+  unresolved (-4, none added). 566 duplicate names unchanged; one
+  fewer getShapeKey duplicate mention. 1431 startup stops / 7180
+  reached unchanged. Gamebryo 0/0, dynamics COFF checks passed.
+  /Od and /O2 relative and transformed tests verified both body pointers,
+  manager and input, and preserved second shape and key in DA49B0.
+  Neither complete agent loop nor a game image has run.
+* Next: DA4AA0 and DA5B80 call C908C0 with four-byte array elements.
+  Check Q184 allocator and monitor accesses before reconnecting.
+  Link log SHA256: ed2996b32e0431fa2b3b9164697d588efceec56b1ef050d39a1b8550e0669c1a.
