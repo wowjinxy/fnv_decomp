@@ -176,6 +176,32 @@ def animation_callbacks(source):
             startup_table(calls, 'AnimationKeys'))
 
 
+def port_win32_string_calls(source, path):
+    # The PC calls EC65A6 (strcpy_s) and EC7690 (strchr) directly.
+    # These are C source spellings, not the leading-underscore COFF names.
+    if path == 'src/staging/blk_00c40000_od.cpp':
+        edits = (
+            ('extern "C" char* __cdecl _strchr(const char*, int);', '#include <cstring>'),
+            ('extern "C" int __cdecl _strcpy_s(char*, unsigned int, const char*);', ''),
+            ("_strchr(path, ':')", "std::strchr(path, ':')"),
+            ('_strcpy_s(apMainKey, 0x40, name);', 'strcpy_s(apMainKey, 0x40, name);'),
+        )
+    elif path == 'src/staging/blk_00a40000_o2.cpp':
+        edits = (
+            ('extern "C" unsigned int __cdecl _strcpy_s(char* dst, unsigned int size, const char* src);', ''),
+            ('_strcpy_s(path, sizeof(path), kString->m_kHandle);',
+             'strcpy_s(path, sizeof(path), kString->m_kHandle);'),
+            ('_strcpy_s(m_pcName, uiLen, pcName);', 'strcpy_s(m_pcName, uiLen, pcName);'),
+        )
+    else:
+        return source
+    for old, new in edits:
+        if source.count(old) != 1:
+            raise ValueError(f'Review Win32 CRT call in {path}: {old}')
+        source = source.replace(old, new)
+    return source
+
+
 def port_crt(source, path):
     if path in (*NUMERIC, STATUS):
         verify_output_storage()

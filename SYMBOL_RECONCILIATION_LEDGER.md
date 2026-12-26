@@ -2131,3 +2131,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   122009 -> 122007 -> 122003 (-6 names, -25 mentions). No additions,
   same 575 duplicates and 1431 startup stops (7180 visited). LNK1120.
   Remaining __strchr caller: C43DA0, which calls EC7690 directly.
+
+### Win32: CRT declarations in the INI and Gamebryo staging units
+
+* C43DA0 calls EC7690 for the first colon and EC65A6 for the 64-byte
+  copy. A57500 and A47BD0 use EC65A6 with 260 bytes and strlen+1
+  respectively. Use CRT header declarations directly; no linker aliases.
+  Rebuilt 2726/2769: no changes to named caller instruction bytes.
+* python tools/test_win32_main_key.py passed /Od and /O2 with null
+  output, null path, MAIN fallback, multiple separators, empty key
+  and the 63-character boundary with guards on both sides.
+* Strict hkcmp1 -> inicrt1: 122003 -> 122001 (-2 names, -3 mentions),
+  no additions; same 575 duplicates and 1431 startup stops (7180
+  visited). LNK1120. Next: D46D80 reflection ancestry checks.
