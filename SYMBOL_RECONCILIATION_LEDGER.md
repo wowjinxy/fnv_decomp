@@ -1485,3 +1485,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, unchanged 584 duplicates and 1431 unresolved depth-six
   stops (7180 visited). Still LNK1120. Next: mesh reset E157F0, its
   subobject release at E114C0 and the four lanes of 01267E30.
+
+### Win32: common mesh reset and zero vector
+
+* Rebuilt unit 1893. PC E1B750 and E18A50 both call E157F0. The three
+  compiled entry points now use the same reset, with E114C0 slot-zero
+  release before clearing +E4, four shared lanes at +F0, list resets
+  at +08/+20 and two false bytes at +100/+101. Verified packet reads
+  including E22CA0 (three copies), E144D0 and E11A60 against PC code.
+* Allocator suite passed: observed attachment lifetime and flags,
+  distinct lanes, preserved adjacent fields, no repeat release. Strict
+  meshfree1 -> meshstate1: 122443 -> 122431 (-12 names, -13 mentions),
+  none added, same 584 duplicates, same 1431 unresolved depth-six stops
+  (7180 visited). Still LNK1120. Next: six E114C0 callers in unit 1893.

@@ -13,7 +13,7 @@
 #if defined(_M_IX86)
 #include "fnv_win32_dirty_list.h"
 #include "fnv_win32_dict_arrays.inl"
-#include "fnv_win32_mesh_pool.h"
+#include "fnv_win32_mesh_reset.h"
 #endif
 #include "hkMonitorStream.h"
 #include "fnv_native_havok_memory.h"
@@ -462,6 +462,52 @@ bool CheckMeshRelease(hkMemoryRouter& router)
     return true;
 }
 
+bool CheckMeshReset()
+{
+    struct Attachment {
+        Attachment** slot = nullptr;
+        unsigned flags = 0;
+        int calls = 0;
+        virtual void Release(unsigned value) {
+            if (*slot == this)
+                flags = value;
+            ++calls;
+        }
+    } attachment;
+    struct Packet { unsigned bits[4]; };
+    struct Mesh {
+        int prefix[2];
+        FnvHavok::MeshList<80> vertices;
+        unsigned between;
+        FnvHavok::MeshList<80> triangles;
+        char pad34[0xe4 - 0x34];
+        Attachment* attachment;
+        unsigned padE8[2];
+        Packet vector;
+        bool flag0, flag1;
+        unsigned short guard;
+    } mesh{};
+    void* external[2] = {};
+    mesh.vertices = {external, 0, 0x80000001u, &mesh, 3};
+    mesh.triangles = {external + 1, 0, 0x80000001u, &mesh, 4};
+    mesh.between = 0x76543210;
+    mesh.guard = 0x1234;
+    mesh.flag0 = mesh.flag1 = true;
+    mesh.attachment = &attachment;
+    attachment.slot = &mesh.attachment;
+    const Packet distinct{{1, 2, 3, 4}};
+    FnvHavok::resetMesh(mesh, distinct);
+    CHECK(attachment.calls == 1 && attachment.flags == 1 && !mesh.attachment);
+    CHECK(!std::memcmp(&mesh.vector, &distinct, 16));
+    CHECK(!mesh.flag0 && !mesh.flag1 && mesh.between == 0x76543210 && mesh.guard == 0x1234);
+    CHECK(!mesh.vertices.first && !mesh.triangles.first && !mesh.vertices.items && !mesh.triangles.items);
+    CHECK(mesh.vertices.blocks == external && mesh.triangles.blocks == external + 1);
+    const Packet zero{};
+    FnvHavok::resetMesh(mesh, zero);
+    CHECK(attachment.calls == 1 && !std::memcmp(&mesh.vector, &zero, 16));
+    return true;
+}
+
 bool CheckDictionaryArrays(hkMemoryRouter& router)
 {
     // Pool sizes may exceed the request. Observe the actual byte count
@@ -598,6 +644,7 @@ bool CheckHavokMemory()
     CHECK(CheckMeshPool<0x14>(main) && CheckMeshPool<0x24>(main));
     CHECK(CheckMeshRelease<0x50>(main) && CheckMeshRelease<0x14>(main));
     CHECK(CheckMeshRelease<0x24>(main));
+    CHECK(CheckMeshReset());
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);

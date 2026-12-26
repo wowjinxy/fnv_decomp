@@ -106,6 +106,77 @@ def _mesh_cleanup(source):
     return source
 
 
+def _mesh_reset(source):
+    # The unit supplies its own __m128, so include the common owner only
+    # after that declaration. The four named words are lanes, not globals.
+    marker = 'struct Subobject { virtual void Release(unsigned int flags); };'
+    source = _replace(source, marker, '#include "fnv_win32_havok_zero.h"\n' + marker)
+    source = _replace(source, '    if (unkE4)\n        unkE4->Release(1);\n    unkE4 = 0;',
+                      '    static_assert(offsetof(FUN_00e114c0_Class, unkE4) == 0xe4);\n'
+                      '    FnvHavok::releaseMeshAttachment(unkE4);')
+    for suffix in ('0', '4', '8', 'c'):
+        source = _replace(source, 'extern unsigned int DAT_01267e3' + suffix + ';', '')
+    source = _replace(source, 'extern __m128 g_01267e30;', '')
+    source = _replace(source, 'm_kVector = g_01267e30;', 'm_kVector = ::DAT_01267e30;')
+    source = _replace(source, 'extern __m128 DAT_01267e30;', '')
+    source = _replace(source, 'extern float DAT_01267e30;', '')
+    begin = source.index('    this->m_00 = DAT_01267e30;')
+    stop = source.index('    this->m_40 =', begin)
+    if source[begin:stop].count('= DAT_01267e3') != 12:
+        raise ValueError('Review E22CA0 packet initialization')
+    source = source[:begin] + '''    static_assert(offsetof(FUN_00e22ca0_cls, m_30) == 48);
+    for (int i = 0; i < 3; ++i)
+        std::memcpy(reinterpret_cast<char*>(this) + i * 16, &::DAT_01267e30, 16);
+''' + source[stop:]
+    source = _replace(source, '''    cv.x = DAT_01267e30;
+    cv.y = DAT_01267e34;
+    cv.z = DAT_01267e38;
+    cv.w = DAT_01267e3c;''', '''    static_assert(sizeof(cv) == 16);
+    std::memcpy(&cv, &::DAT_01267e30, sizeof(cv));''')
+
+    lists = '''    FnvHavok::MeshList<80> vertices;
+    int unk1c;
+    FnvHavok::MeshList<80> triangles;
+    int unk34;
+'''
+    tail = '''    Subobject* attachment;
+    int unke8, unkec;
+    __m128 vector;
+    bool flag0, flag1;
+'''
+    reset = '    FnvHavok::resetMesh(*this, ::DAT_01267e30);'
+    begin = source.index('struct TargetClass {', source.index('namespace fnv_00e157f0 {'))
+    stop = source.index('}  // namespace fnv_00e157f0', begin)
+    source = (source[:begin] + 'struct TargetClass {\n    int prefix[2];\n' + lists
+              + '    char pad38[0xe4 - 0x38];\n' + tail
+              + '    void ResetState();\n};\n// @fnv 0x00e157f0\nvoid TargetClass::ResetState() {\n'
+              + reset + '\n}\n' + source[stop:])
+    begin = source.index('struct FUN_00e1b750 {')
+    end = source.index('\n}', source.index('// @fnv 0x00e1b750', begin))
+    ctor = source[begin:end]
+    ctor = ctor[:ctor.index('    volatile int f08')] + lists + ctor[ctor.index('    int* ptr38;'):]
+    ctor = ctor[:ctor.index(' int unk_e4;')] + '\n' + tail + ctor[ctor.index('    volatile float f104;'):]
+    ctor = _replace(ctor, '    void ResetState();', '')
+    ctor = ctor[:ctor.index('    f08 = 0;')] + '''    static_assert(sizeof(*this) == 0x110 && offsetof(FUN_00e1b750, sub40) == 0x40);
+    vertices = {nullptr, 0, 0x80000000u, nullptr, 0};
+    triangles = {nullptr, 0, 0x80000000u, nullptr, 0};
+''' + ctor[ctor.index('    vtable = &DAT_010eb000;'):]
+    ctor = _replace(ctor, '    unk_e4 = 0;', '    attachment = nullptr;')
+    source = source[:begin] + _replace(ctor, '    ResetState();', reset) + source[end:]
+    begin = source.index('struct FUN_00e18a50_cls {')
+    end = source.index('\n}', source.index('// @fnv 0x00e18a50', begin))
+    dtor = source[begin:end]
+    dtor = dtor[:dtor.index('    int unk08;')] + lists + dtor[dtor.index('    int unk38;'):]
+    dtor = _replace(dtor, '    void hkgpMesh_dtor();\n    void ResetState();', tail + '    void hkgpMesh_dtor();')
+    dtor = _replace(dtor, '    ResetState();', reset)
+    dtor = _replace(dtor, '(hkMemoryRouter*)fnvc_adapt::hkMemoryRouter_getInstance()',
+                    'hkMemoryRouter::getInstancePtr()', 3)
+    dtor = dtor[:dtor.index('    FUN_00e234e0_* pSub20')] + '''    triangles.destroy();
+    vertices.destroy();
+''' + dtor[dtor.index('    m_vptr00 = (int)&DAT_0102e388;'):]
+    return source[:begin] + dtor.replace('audio allocator', 'Havok heap') + source[end:]
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -133,4 +204,4 @@ def port_mesh_arrays(source, path):
         else:
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
-    return '#include "fnv_win32_mesh_pool.h"\n' + _mesh_cleanup(source)
+    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_reset(_mesh_cleanup(source))
