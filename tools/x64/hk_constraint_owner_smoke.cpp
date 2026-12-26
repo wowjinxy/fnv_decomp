@@ -368,6 +368,35 @@ static DWORD WINAPI probeWorkerNumber(void*)
     return 0;
 }
 
+static void checkWorkerHandles()
+{
+    FUN_00d2cd80_Obj shared{};
+    shared.unk00 = 42;
+    assert(shared.ProcessAndReturnValue_00d2cd80() == &shared && shared.unk00 == 42);
+    C_d2cda0 worker;
+    std::memset(&worker, 0x55, sizeof(worker));
+    assert(worker.InitializeFields_00d2cda0() == &worker);
+    assert(!worker.m_iWordAt00 && !worker.a8.m_hHandle && worker.m_18 == -1);
+    assert(!worker.m_20 && !worker.m_28 && !worker.m_2c && worker.pad21[0] == 0x55);
+    assert(worker.unk04 == 0x55555555 && worker.unk1C == 0x55555555);
+    auto check = [](FUN_00d04370_cls& sem, int limit) {
+        assert(WaitForSingleObject(sem.m_hHandle, 0) == WAIT_TIMEOUT);
+        assert(sem.release(limit) && !sem.release(1));
+        for (int i = 0; i < limit; ++i)
+            assert(hkSemaphore_acquire(&sem) == WAIT_OBJECT_0);
+        assert(WaitForSingleObject(sem.m_hHandle, 0) == WAIT_TIMEOUT);
+        sem.ForwardCall_00d04370();
+    };
+    check(shared.unk04, 6);
+    check(worker.b24, 1);
+    worker.a8.m_hHandle = CreateThread(nullptr, 0, probeWorkerNumber, nullptr, 0, nullptr);
+    assert(WaitForSingleObject(worker.a8.m_hHandle, 3000) == WAIT_OBJECT_0);
+    worker.a8.hkThread_stopThread_ForwardCall_00d87a70();
+    assert(!worker.a8.m_hHandle);
+    worker.a8.hkThread_stopThread();
+    assert(worker.unk0C == 0x55555555 && worker.unk10 == 0x55555555 && worker.unk14 == 0x55555555);
+}
+
 static void checkWorkerNumber()
 {
     auto* monitor = &hkMonitorStream::getInstance();
@@ -770,6 +799,7 @@ int main()
     hkMonitorStream::init();
     hkMonitorStream::getInstance().resize(512);
     checkWorkerNumber();
+    checkWorkerHandles();
     checkJobFinder();
     auto* world = reinterpret_cast<hkpWorld*>(worldData);
     Listener a, b;

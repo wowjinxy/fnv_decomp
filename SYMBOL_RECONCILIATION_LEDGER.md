@@ -4346,3 +4346,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify other four-byte semaphore constructors by call site,
   including the AABB tree and worker pool. Keep short packets separate.
   Link log SHA256: 8ea48b2020d5fe9fdd66315504ed383867279f53d7ecd24ec67d4070e9da19c6.
+
+### 2026-12-26: Havok semaphore users and thread handle (Win32)
+
+* D08DB5, D0A962, E429E7, D2CD8A and D2CDB2 all call D04350.
+  Preserve the original allocator and limits (1000, 6 shared, 1 per
+  worker). AABB ctor/wait/dtor use +6c, KD and E2A390 wait through
+  the +10 job field; the vehicle job uses aligned four-byte storage.
+  D87910 only zeroes the handle and D87A70 jumps to D87920 with
+  ECX intact. D87920 closes, then clears, without joining.
+* hkjrules26a -> hksem26b, 1843/2354/2367/2810/2831/2875/2880.
+  Strict 3020 inputs: 119954 -> 119940 (-14, no new names); 567
+  duplicate names (placement-new mentions 7 -> 6), same 1431
+  startup stops / 7180 reached. Gamebryo 0/0. Inspected COFF targets.
+* Constraint-owner and system /Od and /O2 passed. Worker initializers
+  preserve adjacent bytes; verified one/six-signal bounds and cleanup
+  of a real thread handle via both methods. No game image. Next:
+  D2CDE0 dispatch and D2CF00 shutdown need six records at +8 with
+  0x30 stride and separate completion storage at +12c.
+  Link log SHA256: 664ec38745e5e2558323b2017b295cfd4615a8b3e4c908d5085fe61e2e77ee1d.

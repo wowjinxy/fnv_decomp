@@ -10,6 +10,7 @@ from test_vector_checks import release_image
 from x64_hk_union_find import OPS, SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT, JOBS, SEMAPHORE, MT_SYSTEM
 from x64_hk_job_wait import WAIT, FIND, RULES
+from x64_hk_job_handles import WORKER, THREAD, CLOSE
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
@@ -23,7 +24,8 @@ def main():
         src = temp / 'sources'
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
         base_system = 'src/havok/common/base/system/hkbasesystem.cpp'
-        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, RULES, base_system], 'x86')
+        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, RULES, base_system,
+                                                  WORKER, THREAD, CLOSE], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -55,6 +57,11 @@ def main():
         code += function(jobs, '// @fnv 0x00d04890')
         semaphore = (src / SEMAPHORE).read_text(encoding='latin1')
         code += function(semaphore, '// @fnv 0x00d04350')
+        code += '#include <fnv_win32_hk_thread_handle.h>\n'
+        for unit, address in ((THREAD, 'd87910'), (CLOSE, 'd87920'), (THREAD, 'd87a70')):
+            code += function((src / unit).read_text(encoding='latin1'), '// @fnv 0x00' + address)
+        worker = (src / WORKER).read_text(encoding='latin1')
+        code += worker[worker.index('struct FUN_00d2cd80_Obj\n'):worker.index('struct FnvCpu_FUN_00d329b0_CpuCallData')]
         assert 'fnv_win32_hk_job_rules.inl' in (src / RULES).read_text(encoding='latin1')
         assert '->updateJobQueryRules();' in jobs
         code += '#include <fnv_win32_hk_job_rules.inl>\n'
