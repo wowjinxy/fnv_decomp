@@ -18,10 +18,15 @@ def main():
     end = unit.index('struct FUN_00c6cde0\n', start)
     manager = sources / 'src/havok/physics/utilities/charactercontrol/statemachine/hkpcharacterstatemanager.cpp'
     assert unit.count('DAT_01267bb8->registerState(') == 7
+    pending = unit[unit.index('void FnvCharacter::PendingStateView::applyPending()'):unit.index('struct FUN_00c6cca0\n')]
+    climb = (sources / 'src/staging/blk_00cc0000_od_o2_nood_variant.cpp').read_text(encoding='latin1')
+    climb = climb[climb.index('class S_00cd3c20_Obj\n'):climb.index('struct ShapeVector\n')]
+    assert 'DAT_010c4944' not in unit and 'DAT_010c496c' not in unit
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)
         (out / 'state_ref.inl').write_text(unit[start:end], encoding='latin1')
+        (out / 'state_update.inl').write_text(pending + climb, encoding='latin1')
         objects = [compile_allocator(cl, env, out, sources), compile_global_new(cl, env, out, sources),
                    compile_support(cl, env, out, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-')),

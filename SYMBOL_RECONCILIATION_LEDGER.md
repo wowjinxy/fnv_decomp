@@ -1158,3 +1158,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   122714 -> 122708 (-6). Neither strict link added errors; same 584
   duplicate names and final depth-six set of 1431. Still LNK1120.
   Next: climbing and flying state dispatch and C6CBA0 pending state.
+
+### Win32: climbing and flying character states
+
+* PC RTTI and all nine slots at 010C4944/010C496C identify climbing and
+  flying (IDs 3/4). Both allocate eight bytes and return through the
+  thread heap. Climbing dispatches CD3C20; A89AF0 returns immediately.
+  Ten C6CBA0 calls verified across six routines, all preserved in COFF.
+  Seven registrations remain. No executable data or external tables used
+  for these two states.
+* 12 rebuilt entries, strict 122708 -> 122702 (-6), no new missing names
+  or changes to the 584 duplicates or 1431 depth-six blockers. LNK1120.
+  Generated manager,
+  context and controller-state smoke passed /Od and /O2 for pending
+  state zero, sentinel 11, climbing flags/vertical velocity and an
+  unchanged flying controller. No gameplay or world simulation tested.
+  Next: remaining five state constructors and update dispatch.

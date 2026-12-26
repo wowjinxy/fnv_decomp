@@ -72,7 +72,55 @@ hkpCharacterContext::hkpCharacterContext(void* manager, int initialState)
     return source
 
 
+def port_pending_state(source, path):
+    if path == 'src/staging/blk_00c60000_o2.cpp':
+        source = '#include "fnv_win32_character_states.inl"\n' + source
+        source = source.replace('extern int DAT_010c4944;\nextern int DAT_010c496c;', '')
+        source = replace_region(source, 'static void* AllocEntry(unsigned int size)', 'struct RefPtr\n')
+        source = replace_region(source, '            char* pEntry3 =', '            FUN_00cd3c90* pEntry6', '''
+            auto* climbing = new bhkCharacterStateClimbing();
+            DAT_01267bb8->registerState(climbing, 3);
+            climbing->removeReference();
+            auto* flying = new bhkCharacterStateFlying();
+            DAT_01267bb8->registerState(flying, 4);
+            flying->removeReference();
+''')
+        return replace_region(source, 'struct FUN_00c6cba0_class\n', 'struct FUN_00c6cca0\n', '''
+// PC 00C6CBA0: 11 means no state pending.
+void FnvCharacter::PendingStateView::applyPending()
+{
+    if (pending != 11) {
+        active = pending;
+        pending = 11;
+    }
+}
+
+''')
+    counts = {
+        'src/staging/blk_00cc0000_o2_rtm_variant.cpp': 5,
+        'src/staging/blk_00cc0000_od_o2_nood_variant.cpp': 1,
+        'src/staging/blk_00cc0000_od_o2_nood_variant_rtm_variant.cpp': 4,
+    }
+    if path not in counts:
+        return source
+    if path == 'src/staging/blk_00cc0000_od_o2_nood_variant.cpp':
+        source = source.replace('// @fnv 0x00cd3c20', '''
+static_assert(offsetof(S_00cd3c20_Obj, unk414) == 0x414 && offsetof(S_00cd3c20_Obj, unk4f0) == 0x4f0);
+static_assert(offsetof(S_00cd3c20_Obj, unk514) == 0x514 && offsetof(S_00cd3c20_Obj, unk520) == 0x520);
+// @fnv 0x00cd3c20''')
+    for expr in ('reinterpret_cast<FUN_00c6cba0_class*>(arInput)',
+                 '((S00cd3fb0_FUN_00c6cba0_class*)arInput)'):
+        source = source.replace(expr + '->bhkCharacterController_UpdateState();',
+                                'arInput->bhkCharacterController_UpdateState();')
+    call = 'arInput->bhkCharacterController_UpdateState();'
+    if source.count(call) != counts[path]:
+        raise ValueError(f'Unexpected pending state calls in {path}')
+    return '#include "fnv_win32_character_state.h"\n' + source.replace(
+        call, 'reinterpret_cast<FnvCharacter::PendingStateView*>(arInput)->applyPending();')
+
+
 def port_controller_reads(source, path):
+    source = port_pending_state(source, path)
     source = port_context_lifetime(source, path)
     header = '#include "fnv_win32_character_state.h"\n'
     if path.endswith('/statemachine/hkpcharactercontext.cpp'):

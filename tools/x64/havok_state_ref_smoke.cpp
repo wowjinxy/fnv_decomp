@@ -16,6 +16,9 @@
 #include "hkMemoryRouter.h"
 #include "hkpcharacterstatemanager.cpp"
 #include "state_ref.inl"
+#include "fnv_win32_character_states.inl"
+using LocalM128 = __m128;
+#include "state_update.inl"
 
 static int released;
 struct TestState final : hkReferencedObject {
@@ -42,6 +45,41 @@ struct ProbeState final : hkReferencedObject {
             ctx->unk10 = next;
     }
 };
+
+static void checkControllerStates()
+{
+    auto* manager = new hkpCharacterStateManager;
+    auto* climb = new bhkCharacterStateClimbing;
+    auto* fly = new bhkCharacterStateFlying;
+    manager->registerState(climb, 3);
+    manager->registerState(fly, 4);
+    climb->removeReference();
+    fly->removeReference();
+    S_00cd3c20_Obj body{};
+    body.unk3f0 = 3;
+    body.unk414 = 0x21;
+    body.unk4f0 = _mm_set1_ps(-1.0f);
+    body.unk514 = 3.25f;
+    body.unk520 = 2;
+    auto* state = static_cast<FnvSimpleCharacterState*>(manager->getState(3));
+    assert(state->stateId() == 3 && state->getAllocatedSize() == 8);
+    state->updateController(&body);
+    assert(body.unk3f0 == 2 && body.unk520 == 11 && body.unk414 == 0x21);
+    assert(body.unk4f0.m128_f32[2] == -1.0f);
+    state->updateController(&body);
+    assert(body.unk414 == 0x421 && body.unk3f0 == 2 && body.unk520 == 11);
+    float expected[] = {0, 0, 3.25f, 0};
+    assert(!std::memcmp(&body.unk4f0, expected, sizeof(expected)));
+    body.unk520 = 0;
+    auto before = body;
+    state = static_cast<FnvSimpleCharacterState*>(manager->getState(4));
+    assert(state->stateId() == 4 && state->getAllocatedSize() == 8);
+    state->updateController(&body);
+    assert(!std::memcmp(&body, &before, sizeof(body)));
+    reinterpret_cast<FnvCharacter::PendingStateView*>(&body)->applyPending();
+    assert(!body.unk3f0 && body.unk520 == 11);
+    manager->removeReference();
+}
 
 static void checkUpdates()
 {
@@ -140,5 +178,6 @@ int main()
     assert(released == 14 && heap.frees == 1);
     heap.expected = nullptr;
     checkUpdates();
+    checkControllerStates();
     hkMemoryRouter::replaceInstance(nullptr);
 }
