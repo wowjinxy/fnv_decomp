@@ -150,8 +150,7 @@ def main():
     assert '#include "fnv_win32_hk_offset_writer.inl"' in (sources / OFFSET).read_text(encoding='latin1')
     code += '#include <fnv_win32_hk_offset_writer.inl>\n'
     platform = (sources / PLATFORM).read_text(encoding='latin1')
-    code += platform[platform.index('struct OffsetView\n'):platform.index('struct FUN_00e02d40_helper\n')]
-    code += platform[platform.index('struct E02A80LayoutView : OffsetView'):] + '\n'
+    assert '#include "fnv_win32_hk_platform.inl"' in platform
     # Exercise the generated DBCEA0 set and DBC6F0 writer verbatim with
     # a recording stream and deterministic signature input, not the CRC graph.
     code += 'namespace BinaryNamesTest {\n'
@@ -209,6 +208,14 @@ def main():
     code += '#include <fnv_win32_hk_copier.inl>\n'
     code += function(copier, '// @fnv 0x00e04920')
     code += deep[deep.index('template <class T> __forceinline void hkConstructWithCopy'):] + '\n'
+    from x64_hk_platform import LAYOUT
+    code += '#include <fnv_win32_hk_platform.inl>\n'
+    pack = (sources / PACK).read_text(encoding='latin1')
+    code += function(pack, '// @fnv 0x00dbdb10')
+    code += pack[pack.index('struct PackPointerMap :'):pack.index('struct MapB8E150\n')]
+    code += 'struct NodeListEx;\n'
+    code += 'void retargetClassInplace(NodeListEx&, const StructureLayoutRules&, FUN_00cb18f0_t&, int);\n'
+    code += function((sources / LAYOUT).read_text(encoding='latin1'), '// @fnv 0x00dc1bb0')
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')

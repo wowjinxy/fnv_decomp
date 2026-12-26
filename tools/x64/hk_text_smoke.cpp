@@ -839,6 +839,17 @@ static void test() {
 }
 }
 
+// Isolate the still-unlinked member-layout recursion. Check DC1BB0's
+// visited-table gate and layout receiver with an actual cached copy.
+static const StructureLayoutRules* expectedRules;
+static int visits;
+struct NodeListEx { hkClass klass; };
+void retargetClassInplace(NodeListEx& item, const StructureLayoutRules& layout, FUN_00cb18f0_t& map, int recurse) {
+    assert(recurse == 1 && &layout == expectedRules);
+    map.insert(hkMemoryRouter::getInstance().heap(), int(&item), 0);
+    ++visits;
+}
+
 namespace OffsetTest {
 struct Sink final : hkStreamWriter {
     int offset = 34;
@@ -847,72 +858,95 @@ struct Sink final : hkStreamWriter {
     int tell() const override { return offset; }
 };
 
-static hkClass type{}, converted{};
-static int source, copy;
-static int resolutions;
-static char* expectedLayout;
+static hkClass type{}, converted{}, source{}, copy{};
 
-struct Record {
-    void** table;
-    int calls;
-    int unused;
-    unsigned layout;
+struct Record : FUN_00e04920_cls {
+    Record() : FUN_00e04920_cls(fnvHkHostLayout, fnvHkHostLayout, 2) {}
+    int calls = 0;
     Sink* stream;
     void* output;
-    bool twoPass;
-};
+    int mode;
 
-static int __fastcall observe(Record* r, void*, void* data, void* klass,
-                              hkStreamWriter* stream, void* destination, void* reloc) {
-    assert(klass == &type && destination == (resolutions ? &converted : &type));
-    assert(stream->tell() == 34);
-    if (r->twoPass && !r->calls) {
-        assert(data == &copy && stream == r->stream && reloc != r->output);
-        auto* frame = static_cast<FnvHkRelocationFrame*>(reloc);
-        for (const auto& lane : frame->lanes)
-            assert(!lane.data && !lane.count && lane.capacity == 0x80000000u);
-        assert(!frame->pool);
-    } else {
-        assert(data == &source && reloc == r->output);
-        assert((stream != r->stream) == r->twoPass);
+    int hkObjectCopier_copyObject(unsigned data, unsigned klass, unsigned sink, unsigned destination, unsigned reloc) override {
+        auto* w = reinterpret_cast<hkStreamWriter*>(sink);
+        assert(klass == unsigned(&type) && destination == unsigned(mode ? &converted : &type));
+        assert(w->tell() == 34);
+        if (mode == 2 && !calls) {
+            assert(data == unsigned(&copy) && w == stream && reloc != unsigned(output));
+            auto* frame = reinterpret_cast<FnvHkRelocationFrame*>(reloc);
+            for (const auto& lane : frame->lanes)
+                assert(!lane.data && !lane.count && lane.capacity == 0x80000000u);
+            assert(!frame->pool);
+        } else {
+            assert(data == unsigned(&source) && reloc == unsigned(output));
+            assert((w != stream) == (mode == 2));
+        }
+        ++calls;
+        return w->write(nullptr, 8);
     }
-    ++r->calls;
-    return stream->write(nullptr, 8);
-}
+};
 
 static void test() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
+    router.stack().m_next = DeepTest::stack;
     hkMemoryRouter::replaceInstance(&router);
-    void* table[4] = {nullptr, nullptr, nullptr, reinterpret_cast<void*>(&observe)};
-    E02A80Helper cache;
     char ordinary[] = "hkClassMember", special[] = "hkClass";
+    auto target = fnvHkHostLayout;
+    target.m_bLittleEndian ^= 1;
     for (int mode : {0, 1, 2}) {
-        resolutions = 0;
         converted.m_name = mode == 2 ? special : ordinary;
         FnvHkRelocationFrame frame;
         fnvHkInitRelocations(&frame);
         Sink sink;
-        Record rec{table, 0, 0, 0, &sink, &frame, mode == 2};
-        expectedLayout = reinterpret_cast<char*>(&rec.layout);
-        E02A80_cls writer{0, 0, reinterpret_cast<E02A80Iface*>(&rec), mode ? &cache : nullptr};
-        int result = writer.hkPlatformObjectWriter_writeObject(&sink, reinterpret_cast<int>(&source),
-            reinterpret_cast<E02A80Helper*>(&type), reinterpret_cast<int>(&frame));
-        assert(resolutions == mode && rec.calls == 1 + int(rec.twoPass));
-        assert(sink.offset == 42 && result == !rec.twoPass);
+        Record rec;
+        rec.mode = mode;
+        rec.stream = &sink;
+        rec.output = &frame;
+        hkPlatformObjectWriter writer(mode ? target : fnvHkHostLayout);
+        assert(writer.copier->flags == 2 && writer.copier->m_flag14 == (mode != 0));
+        assert(&writer.layout() == &writer.copier->output);
+        assert(bool(writer.cache) == (mode != 0));
+        if (writer.cache) {
+            writer.cache->copies.insert(heap, int(&type), int(&converted));
+            writer.cache->copies.insert(heap, int(&source), int(&copy));
+        }
+        auto* original = writer.copier;
+        writer.copier = &rec;
+        int result = writer.writeObject(&sink, &source, &type, &frame);
+        writer.copier = original;
+        assert(rec.calls == 1 + int(mode == 2));
+        assert(sink.offset == 42 && result == (mode != 2));
+        assert(!writer.writeRaw(&sink, nullptr, 3) && sink.offset == 45);
         fnvHkReleaseRelocations(&frame);
     }
+    {
+        hkPlatformObjectWriter writer(target);
+        auto& cache = *writer.cache;
+        expectedRules = &writer.layout();
+        cache.copies.insert(heap, int(&source), 0);
+        assert(!cache.resolve(&source, writer.layout()) && !cache.roots.getSize());
+        auto* one = cache.resolve(&type, writer.layout());
+        assert(one && one != &type && visits == 1);
+        assert(cache.resolve(&type, writer.layout()) == one && cache.roots.getSize() == 1);
+        fnvHkComputeOffsets(writer.layout(), one, cache.processed, 1);
+        assert(visits == 1);
+        auto* two = cache.resolve(&converted, writer.layout());
+        assert(two != one && cache.roots.getSize() == 2 && visits == 2);
+        cache.copies.insert(heap, int(&copy), int(&two->m_objectSize));
+    }
+    PackPointerMap links{{0, 0, -1}};
+    links.rehash(heap, 8);
+    assert(links.LookupHashEntry(int(&type), -1) == -1);
+    links.insert(&type, 0);
+    assert(links.LookupHashEntry(int(&type), -1) == 0);
+    links.release(heap);
+    DeepTest::count = 0;
+    chasePointers(&DeepTest::root, &DeepTest::type, nullptr);
+    assert(DeepTest::count == 1);
     hkMemoryRouter::replaceInstance(nullptr);
 }
-}
-
-// Record cache calls for the isolated writer; E02CB0 is a separate dependency.
-E02A80Helper* E02A80Helper::Resolve(void* key, char* layout) {
-    using namespace OffsetTest;
-    assert(layout == expectedLayout);
-    assert(key == (resolutions ? static_cast<void*>(&source) : static_cast<void*>(&type)));
-    return resolutions++ ? reinterpret_cast<E02A80Helper*>(&copy) : reinterpret_cast<E02A80Helper*>(&converted);
 }
 
 static void testWriterSections() {

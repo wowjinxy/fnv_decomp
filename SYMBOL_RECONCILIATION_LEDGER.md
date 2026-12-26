@@ -2606,3 +2606,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   -29 mentions), same 574 duplicates and 1431 startup blockers (7180
   visited), no additions. Next: platform cache E02CB0 / E02D40.
   Link log SHA256: 7663d2c8344b511845cb235e4c8d7d541d24f0bf557a2588a6a6edb9cbb05660.
+
+### Win32 Havok platform conversion cache (2026-12-26)
+
+* DBDB10 uses the four-byte host layout and offset writer. E02BB0
+  allocates a 24-byte copier with flags 2; only a different destination
+  needs the 36-byte cache. E02CB0 distinguishes a cached null from a
+  miss and passes the processed table at +12 to DC1BB0. E02D40 frees
+  only root allocations, not interior addresses in the copies table.
+* Connected E02A80's two-pass writer, E02A40 short-write result, and
+  DBE150 / DC9EC0 pointer lookups and inserts. Rebuilt 1949/1955/1969.
+  Text, packfile and ragdoll tests passed /Od and /O2. Tested host path,
+  real cache hits and misses, two roots, visited gate and cleanup. The
+  isolated tests supply field serialization, the inner retarget routine,
+  and a recording copier for the two-pass case, not a full conversion.
+* Strict hkdeepcopy26c -> hkplatform26b: 120950 -> 120924 (-26 names,
+  -28 mentions). No additions, same 574 duplicates, 1431 startup blockers
+  (7180 visited). Next: DC1960 member hierarchy and alignment dependencies.
+  Link log SHA256: dfe39c571361404916c5859fd0cf03820e9afef02ef72bc10b8b019ade2e6766.

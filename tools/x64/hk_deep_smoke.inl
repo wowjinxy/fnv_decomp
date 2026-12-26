@@ -18,6 +18,16 @@ template<class T> void append(hkArrayBase<T>& lane, T record) {
 
 unsigned FUN_00e04920_cls::hkObjectCopier_saveBody(unsigned src, unsigned in, Scratch16* s, unsigned out) {
     using namespace DeepTest;
+    if (in == unsigned(&g_0126cae8)) {
+        assert(in == out && !flags && !s->archive.m_byteSwap);
+        s->archive.m_writer->write(reinterpret_cast<void*>(src), sizeof(hkClass));
+        return 0;
+    }
+    if (flags == 2) {
+        assert(in == unsigned(&type) && out == in && s->archive.m_writer->tell() == 0);
+        ++count;
+        return 0;
+    }
     assert(in == out && in == unsigned(&type) && flags == 0x12345678 && !m_flag14);
     auto* writer = s->archive.m_writer;
     assert(!s->archive.m_byteSwap && writer->getReferenceCount() == 2);
@@ -32,6 +42,7 @@ unsigned FUN_00e04920_cls::hkObjectCopier_saveExtras(unsigned src, unsigned, Scr
                                                      unsigned start, unsigned frame, unsigned level) {
     using namespace DeepTest;
     assert(!level && hkMemoryRouter::getInstance().stack().m_next.val() == stack);
+    if (!flags || flags == 2) return 0;
     assert(s->archive.m_writer->tell() == (empty ? 0 : start + 32));
     if (empty) return 0;
     auto& r = *reinterpret_cast<RelocInfo*>(frame);
