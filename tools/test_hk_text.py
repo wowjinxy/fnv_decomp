@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_support
-from x64_hk_buffered import ALLOC, ATTRIBUTES, ROUTER, OSTREAM, SIMULATION, WRITER
+from x64_hk_buffered import ALLOC, ATTRIBUTES, ERROR, ROUTER, OSTREAM, SIMULATION, TRACK, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
@@ -40,6 +40,10 @@ def main():
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
     hull = (sources / HULL).read_text(encoding='latin1')
     report = function(hull, 'static void reportHullState(')
+    assert '#include "fnv_win32_hk_error.inl"' in (sources / ERROR).read_text(encoding='latin1')
+    track = (sources / TRACK).read_text(encoding='latin1')
+    code += track[track.index('struct TrackStatistics\n'):track.index('#include "fnv_win32_hk_track_report.inl"')]
+    code += '#include <fnv_win32_hk_track_report.inl>\n'
     attributes = (sources / ATTRIBUTES).read_text(encoding='latin1')
     code += function(attributes, '// @fnv 0x00cc05a0')
     code += function(attributes, 'hkOstream& hkOstream::operator<<(const hkStringPtr&')
@@ -75,7 +79,7 @@ def main():
                            cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', opt, 'formatting, hull diagnostics, buffered I/O and ownership passed')
+            print('Win32', opt, 'formatting, diagnostics, track sections, buffered I/O and ownership passed')
 
 
 if __name__ == '__main__':

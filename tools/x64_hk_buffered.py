@@ -4,6 +4,7 @@ import re
 WRITER = 'src/havok/common/base/system/io/writer/buffered/hkbufferedstreamwriter.cpp'
 OSTREAM = 'src/havok/common/base/system/io/ostream/hkostream.cpp'
 ERROR = 'src/havok/common/base/system/error/hkerror.cpp'
+TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis.cpp'
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
 ALLOC = 'src/staging/blk_00c80000_o2.cpp'
 ATTRIBUTES = 'src/havok/common/scenedata/attributes/hkxattributegroup.cpp'
@@ -24,6 +25,7 @@ def port_hk_buffered(source, relative):
         if source.count(anchor) != 1:
             raise ValueError('Unexpected hkOstream layout')
         return source.replace(anchor, '''    explicit hkOstream(hkStreamWriter* destination);
+    static void operator delete(void* object) noexcept;
     const hkClass* getClassType() const override;
     void calcContentStatistics(hkStatisticsCollector*, const hkClass*) const override;
 ''' + anchor)
@@ -82,7 +84,16 @@ hkOstream& hkOstream::operator<<(const hkStringPtr& name)
 ''')
         replace('        message.FUN_00cc00e0();', '        return;')
     elif relative == ERROR:
-        replace('struct CB1600Bool', 'struct S_00cb17b0_Allocator')
+        # CB1600/CB17B0 are the constructor and deleting destructor
+        # supplied by the shared stream, not a second class hierarchy.
+        if sorted(re.findall(r'// @fnv 0x00([0-9a-f]+)', source)) != [
+                'cb1600', 'cb1660', 'cb1750', 'cb17b0']:
+            raise ValueError('Unexpected hkError unit methods')
+        return '#include "fnv_win32_hk_error.inl"\n'
+    elif relative == TRACK:
+        replace('struct TraceSink\n', 'struct TrackStatistics\n')
+        replace('// Formats each statistic field', '// hkMemoryRouter is the shared memory router:',
+                '#include "fnv_win32_hk_track_report.inl"\n\n')
     elif relative == MAPPER:
         # CE61C0 uses CB1600 at all twenty diagnostic sites.
         replace('// Using shared hkOstream here', 'typedef int(__cdecl* HkCompareFunc)',

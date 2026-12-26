@@ -2,6 +2,8 @@
 #include "hkErrStream.h"
 #include "hkClass.h"
 #include "hkStatisticsCollector.h"
+#include "hkMemoryRouter.h"
+#include <cstring>
 #include <new>
 
 // @fnv 0x00cc00b0
@@ -40,6 +42,16 @@ hkOstream::~hkOstream() throw()
 }
 
 hkErrStream::~hkErrStream() throw() = default;
+
+// @fnv 0x00cb17b0: compiler supplies the destructor and flag test.
+// Only the deleting path passes the stored allocation size to the router.
+void hkOstream::operator delete(void* object) noexcept
+{
+    unsigned short size;
+    std::memcpy(&size, static_cast<char*>(object) + offsetof(hkReferencedObject, m_memSizeAndFlags),
+                sizeof(size));
+    hkMemoryRouter::getInstance().heap().blockFree(object, size);
+}
 
 // @fnv 0x00cc04c0
 const hkClass* hkOstream::getClassType() const

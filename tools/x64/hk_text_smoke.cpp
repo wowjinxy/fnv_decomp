@@ -13,6 +13,15 @@
 #include "fnv_native_havok_memory.h"
 #include "hkMemoryRouter.h"
 #include "hk_text_methods.inl"
+#include <intrin.h>
+#include <fnv_native_havok_services.h>
+#include <hkError.h>
+
+// Record the request instead of entering a debugger in the test process.
+static int breaks;
+#define __debugbreak() (++breaks)
+#include <fnv_win32_hk_error.inl>
+#undef __debugbreak
 
 static int format(char* buf, int n, const char* fmt, ...) {
     va_list args;
@@ -34,7 +43,7 @@ static int __fastcall capture(void* self, void*, const void* buf, int count) {
     return count;
 }
 
-// Only the diagnostic receiver is substituted in the hull path.
+namespace HullTest {
 static int reports;
 struct TestError {
     int message(int kind, int id, const char* text, const char* file, int line) {
@@ -51,6 +60,7 @@ struct TestError {
 static TestError sink;
 static TestError* DAT_01268360 = &sink;
 #include "hk_report.inl"
+}
 
 namespace MatrixTest {
 struct Receiver {
@@ -149,12 +159,89 @@ struct Sink : hkStreamWriter {
     }
 };
 
+struct Reports {
+    char first[2048] = {};
+    char rows[14][160] = {};
+    int count = 0;
+    static void record(const char* text, void* data) {
+        auto& self = *static_cast<Reports*>(data);
+        if (self.count < 14 && std::strlen(text) < sizeof(self.rows[0]))
+            strcpy_s(self.rows[self.count], text);
+        if (!self.count++)
+            strcpy_s(self.first, text);
+    }
+};
+
+static void checkDiagnostics() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    Reports log;
+    assert(!DAT_01268360);
+    DAT_01268360 = FnvHavok::CreateDefaultError(Reports::record, &log);
+    DAT_01268360->setEnabled(0x2636fe25, false);
+    _hkErrorMessage("filtered");
+    assert(!breaks && !log.count);
+    DAT_01268360->enableAll();
+    _hkErrorMessage("literal %s");
+    assert(breaks == 1 && log.count >= 2);
+    assert(!std::strcmp(log.first, ".\\System\\Error\\hkError.cpp(40): [0x2636FE25] Error : literal %s\n"));
+    hkReferencedObject object;
+    object.m_memSizeAndFlags = 0xabcd;
+    for (short count : {SHRT_MIN, -1, 0, SHRT_MAX}) {
+        log.count = 0;
+        object.m_referenceCount = count;
+        int before = breaks;
+        hkReferenceCountError(&object, "test");
+        char prefix[256];
+        sprintf_s(prefix, ".\\System\\Error\\hkError.cpp(33): [0x2C66F2D8] Error : "
+                          "Reference count error on object %p with ref count of %d in test.\n", &object, count);
+        assert(!std::strncmp(log.first, prefix, std::strlen(prefix)));
+        assert(std::strstr(log.first, "32768 references? (unlikely)\n\n"));
+        assert(breaks == before + 1 && object.m_referenceCount == count && object.m_memSizeAndFlags == 0xabcd);
+    }
+    TrackStatistics stats{1,2,3,4,5,6,7,8,9,10,-1,INT_MAX,2,0.25f};
+    log.count = 0;
+    DAT_01268360->beginSection(0x1234, "outer");
+    DAT_01268360->setEnabled(0x432434a4, false);
+    stats.hkaTrackAnalysis_AnalysisStats_displayReport();
+    assert(!log.count);
+    DAT_01268360->enableAll();
+    stats.hkaTrackAnalysis_AnalysisStats_displayReport();
+    assert(log.count == 13);
+    const char* entries[] = {
+        "Total DOFs 2147483649", "Static position DOFs 1", "Static rotation DOFs 2",
+        "Static scale DOFs 3", "Static float DOFs 4", "Clear position DOFs 5",
+        "Clear rotation DOFs 6", "Clear scale DOFs 7", "Dynamic position DOFs 8",
+        "Dynamic rotation DOFs 9", "Dynamic scale DOFs 10", "Dynamic float DOFs 4294967295",
+        "Redundancy 0.250000"
+    };
+    for (int i = 0; i < 13; ++i) {
+        char expectedRow[160];
+        sprintf_s(expectedRow, ".\\Animation\\Util\\hkaTrackAnalysis.cpp(%d): [0x432434A4] Report : %s\n",
+                  i + 47, entries[i]);
+        assert(!std::strcmp(log.rows[i], expectedRow));
+    }
+    DAT_01268360->message(0, -1, "check", "outer", 7);
+    assert(!std::strcmp(log.rows[13], "outer(7): [0x00001234] Report : check\n"));
+    DAT_01268360->endSection();
+    DAT_01268360->removeReference();
+    DAT_01268360 = nullptr;
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkBuffers() {
     Heap heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
     alignas(16) char text[512];
+    std::memset(text, 0, sizeof(text));
+    hkReferencedObject* owned = new hkOstream(text, sizeof(text));
+    assert(heap.pending == 12 && owned->m_memSizeAndFlags == 12);
+    owned->removeReferenceLockUnchecked();
+    assert(!heap.pending);
     for (int pattern : {0, 0xff}) {
         std::memset(text, pattern, sizeof(text));
         {
@@ -255,11 +342,12 @@ int main() {
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
     checkBuffers();
+    checkDiagnostics();
     MatrixTest::check();
     QueueTest::check();
-    reportHullState(UINT_MAX, false);
-    reportHullState(0, true);
-    assert(calls == 18 && reports == 2);
+    HullTest::reportHullState(UINT_MAX, false);
+    HullTest::reportHullState(0, true);
+    assert(calls == 18 && HullTest::reports == 2);
     char buf[5] = "xxxx";
     assert(hkString_snprintf(buf, 3, "%i", 123) == 3);
     assert(!std::memcmp(buf, "123x", 4));

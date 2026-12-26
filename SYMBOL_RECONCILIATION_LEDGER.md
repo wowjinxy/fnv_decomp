@@ -2077,3 +2077,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, same 576 duplicates and same 1431 startup stops (7180
   visited, 3020 inputs), LNK1120. Next: CB1660 and the separate
   _hkErrorMessage stream wrappers in 1811.
+
+### Win32: reference-count diagnostics and animation track reports
+
+* CB1660/CB1750 use the native hkError slot (+0C), 512-byte stream,
+  signed count at +6, conditional int3 and CC00E0 teardown. CB17B0
+  is deleting destruction (not construction): free the stream through
+  the current heap only in the deleting arm, with the stored byte size.
+* E4E660 uses the same slot, +1C/20 begin/end section, ID -1, 12 unsigned
+  rows then one float. Verified all labels against the PC; the dynamic
+  float count label is 010EC630, not the malformed 010EC6F40.
+* test_hk_text.py --build out/hkerr1/x86 passed /Od and /O2 with the
+  native default error callback. Verified filtered and enabled reports,
+  break requests (intercepted only in fixture), signed limits, unchanged
+  object bytes, sized destruction, exact 13 rows and parent section
+  restoration. Pack and ragdoll tests passed both modes.
+* Strict hktoi1 -> hkerr1 (60 objects including stream header users)
+  -> hktrack1 (1704): 122055 -> 122043 -> 122021 (-34 names, -35
+  mentions). No added names; same 576 duplicates, same 1431 startup
+  stops (7180 visited, 3020 inputs). LNK1120 remains. Next: the five
+  PC resource-handle warnings using three views of the same slot.
