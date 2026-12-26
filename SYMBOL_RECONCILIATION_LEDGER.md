@@ -4192,3 +4192,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   types and front/back insertion. Agent-track and union-find passed in
   both modes. Next: D055C0 reverse teardown and D04890 selection.
   Link log SHA256: 0b163f52fad7d9a2fcf377b9c6ca87e733fae9104f6017b15ba56f3ea2415277.
+
+### 2026-12-26: Win32 job queue shutdown
+
+* PC D055C0 walks the 16 rings in reverse, D056A0 releases capacity
+  times 128 bytes, then the heap frees the 0x170 pool. D04370 closes
+  non-null owned handles only. CBF490 clears nested arrays in forward
+  order via bufFree; borrowed storage is reset but not freed. CBF34E
+  calls shutdown before the separate 0x1c0 free and C905B0 releases
+  the CPU pool by reference. Keep the outer free out of shutdown.
+* hkentry26a -> hkclose26a, units 1839/1842/2786. Strict link:
+  120022 -> 120015 (-7, none added). Same 567 duplicate names,
+  1431 startup stops and 7180 reached from 3020 inputs. Standalone
+  Gamebryo 14 providers 0/0. Game still does not link.
+* Win32 constraint-owner /Od and /O2 exercise ordered frees through
+  the game allocator, owned/borrowed semaphores and nested arrays;
+  physics-system lifecycle/contact tests passed both modes. These
+  are isolated shutdown checks, not execution of QuitMTSystem or
+  the still incomplete constructor. Next: D04890 queue selection.
+  Link log SHA256: 541586263575507909083827d36f67cc46c064fe4b66dbbee09a5bae9c133cb7.

@@ -303,6 +303,72 @@ static void checkPoolTable(bhkMemoryAllocator& heap)
     heap.blockFree(table, sizeof(PoolTable));
 }
 
+struct JobTestHeap : bhkMemoryAllocator {
+    void* expected[24]{};
+    int sizes[24]{};
+    int count = 0, next = 0;
+    void expect(void* p, int bytes) {
+        assert(count < 24);
+        expected[count] = p;
+        sizes[count++] = bytes;
+    }
+    void blockFree(void* p, int bytes) override {
+        assert(next < count && expected[next] == p && sizes[next] == bytes);
+        ++next;
+        bhkMemoryAllocator::blockFree(p, bytes);
+    }
+};
+
+static void checkShutdown(hkMemoryRouter& router, bhkMemoryAllocator& original)
+{
+    JobTestHeap heap;
+    router.setHeap(&heap);
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    queue.table = new PoolTable;
+    queue.table->reserveEntries();
+    for (int i = 15; i >= 0; --i)
+        heap.expect(queue.table->m_entries[i].m_data, 128 * 128);
+    heap.expect(queue.table, 0x170);
+    auto* sem = ::new (heap.blockAlloc(4)) FUN_00d04370_cls{CreateSemaphoreA(nullptr, 0, 1, nullptr)};
+    HANDLE handle = sem->m_hHandle;
+    assert(handle);
+    queue.ownsSemaphores = 1;
+    queue.semaphores[1] = sem;
+    queue.semaphoreCount = 2;
+    heap.expect(sem, 4);
+    queue.indexed = {static_cast<FnvJobQueueStorage::Entry*>(heap.blockAlloc(24)), 1, 0x40000002};
+    heap.expect(queue.indexed.data, 24);
+    int borrowed = 42;
+    FnvJobBuffer<int> lists[] = {
+        {static_cast<int*>(heap.blockAlloc(8)), 1, 2},
+        {&borrowed, 1, int(0x80000001u)},
+        {static_cast<int*>(heap.blockAlloc(4)), 0, 1}};
+    queue.setup.lists = {lists, 3, int(0x80000003u)};
+    heap.expect(lists[0].data, 8);
+    heap.expect(lists[2].data, 4);
+    queue.shutdown();
+    DWORD flags = 0;
+    assert(!GetHandleInformation(handle, &flags) && GetLastError() == ERROR_INVALID_HANDLE);
+    assert(heap.next == heap.count && borrowed == 42);
+    for (const auto& list : lists)
+        assert(!list.data && !list.count && list.capacity == int(0x80000000u));
+    assert(!queue.indexed.data && !queue.indexed.count && !queue.setup.lists.data);
+
+    FnvJobQueueStorage external{FnvHkLock(0)};
+    FUN_00d04370_cls shared{CreateSemaphoreA(nullptr, 1, 1, nullptr)};
+    external.semaphores[0] = &shared;
+    external.semaphoreCount = 1;
+    external.indexed.capacity = int(0x80000000u);
+    auto* records = ::new (heap.blockAlloc(12)) FnvJobBuffer<int>{&borrowed, 1, int(0x80000001u)};
+    external.setup.lists = {records, 1, 0x40000001};
+    heap.expect(records, 12);
+    external.shutdown();
+    assert(heap.next == heap.count && borrowed == 42);
+    assert(WaitForSingleObject(shared.m_hHandle, 0) == WAIT_OBJECT_0);
+    shared.ForwardCall_00d04370();
+    router.setHeap(&original);
+}
+
 int main()
 {
     for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
@@ -341,6 +407,7 @@ int main()
     checkEnqueue(heap, false);
     checkEnqueue(heap, true);
     checkPoolTable(heap);
+    checkShutdown(router, heap);
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

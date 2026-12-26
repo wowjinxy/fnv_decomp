@@ -59,6 +59,49 @@ _COPY_COUNTS = {
 }
 
 
+SEMAPHORE = 'src/havok/common/base/thread/semaphore/win32/hkwin32semaphore.cpp'
+MT_SYSTEM = 'src/staging/blk_00ca0000_o2.cpp'
+
+
+def _job_shutdown(s, path):
+    def replace_region(first, last, addresses, code):
+        nonlocal s
+        a = s.index(first)
+        b = s.index(last, a)
+        if re.findall(r'// @fnv (\w+)', s[a:b]) != addresses:
+            raise ValueError(f'recheck {path}: {first}')
+        s = s[:a] + code + '\n' + s[b:]
+
+    if path == SEMAPHORE:
+        replace_region('struct FUN_00d04370_cls\n', '// @fnv 0x00d04370', [],
+                       '#include "fnv_win32_hk_semaphore.h"')
+        return s
+    if path == MT_SYSTEM:
+        replace_region('struct ResourceOne\n', 'struct FUN_00cbf2f0_class\n', [], '')
+        s = s.replace('ResourceOne*', 'FnvJobQueueStorage*').replace('ResourceTwo* second;', 'hkReferencedObject* second;')
+        replace_region('owned->ProcessEntries_00d055c0();', '        }\n        first = 0;', [],
+                       '''owned->shutdown();
+            hkMemoryRouter::getInstance().heap().blockFree(owned, sizeof(*owned));''')
+        s = s.replace('second->FUN_00c905b0();', 'second->removeReference();')
+        replace_region('struct CBF490Allocator\n', 'void __cdecl hkpListAgent_registerAgent(',
+                       ['0x00cbf490'], '#include "fnv_win32_hk_job_setup.inl"')
+    else:
+        replace_region('struct S_00d056a0_Allocator\n', 'struct CallTarget\n', ['0x00d056a0'],
+                       '''// @fnv 0x00d056a0
+void hkQueue128::releaseStorage()
+{
+    if (m_pRayCursor)
+        hkMemoryRouter::getInstance().heap().blockFree(m_data, m_pRayCursor * sizeof(*m_data));
+}
+''')
+        s = s.replace('struct hkQueue128\n{', 'struct hkQueue128\n{\n    void releaseStorage();')
+        end = '}  // namespace fnv_00d055c0'
+        replace_region('namespace fnv_00d055c0 {', end, ['0x00d055c0'],
+                       '#include "fnv_win32_hk_semaphore.h"\n#include "fnv_win32_hk_job_shutdown.inl"')
+        s = s.replace(end, '')
+    return '#include "fnv_win32_hk_job_storage.h"\n' + s
+
+
 def _job_pool(s):
     """The constructor clears 16 queue headers before the separate reserve pass."""
     a = s.index('struct PoolTable\n')
@@ -173,6 +216,8 @@ static_assert(offsetof(LunaCallbackItem, payload) == 0x10 && sizeof(LunaCallback
 
 
 def port_memory_copy(s, path):
+    if path in (SEMAPHORE, MT_SYSTEM):
+        s = _job_shutdown(s, path)
     header = '#include "fnv_win32_hk_copy.h"\n'
     if path == STRING:
         return header + s
@@ -190,7 +235,7 @@ def port_memory_copy(s, path):
                       'aiMinCapacity * sizeof(S_00d056a0_Elem)));')
         s = s.replace('hkDeallocateChunk<S_00d056a0_Elem>(m_data, m_pRayCursor);',
                       'hkMemoryRouter::getInstance().heap().blockFree(m_data, m_pRayCursor * sizeof(S_00d056a0_Elem));')
-        s = _job_queue(s)
+        s = _job_shutdown(_job_queue(s), path)
     if path == 'src/staging/blk_00cc0000_o2.cpp':
         s = s.replace('void __cdecl AllocateFillBlock(void* dst, int value, unsigned int size);', '')
         s = s.replace('AllocateFillBlock(pose->m_pModelPose.m_data, *p, (unsigned int)(count * 3 * 16));',

@@ -8,7 +8,7 @@ from test_aabb_index import function
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_union_find import OPS, SPLIT, WORLD
-from x64_hk_runtime_storage import STRING, READER, CONSTRAINT, JOBS
+from x64_hk_runtime_storage import STRING, READER, CONSTRAINT, JOBS, SEMAPHORE, MT_SYSTEM
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
@@ -21,7 +21,7 @@ def main():
         temp = Path(folder)
         src = temp / 'sources'
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
-        prepare_selected_tree(ROOT, src, units, 'x86')
+        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -43,6 +43,13 @@ def main():
         code += function(jobs, '// @fnv 0x00d056d0')
         for name in ('Item', 'PoolTable', 'LunaCallbackItem'):
             code += function(jobs, 'struct ' + name + '\n{') + ';\n'
+        assert 'fnv_win32_hk_job_setup.inl' in (src / MT_SYSTEM).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_job_shutdown.inl' in jobs
+        code += function(jobs, '// @fnv 0x00d056a0')
+        code += '#include <fnv_win32_hk_lock.inl>\n#include <fnv_win32_hk_semaphore.h>\n'
+        code += function((src / SEMAPHORE).read_text(encoding='latin1'), '// @fnv 0x00d04370')
+        code += '#include <fnv_win32_hk_job_storage.h>\n#include <fnv_win32_hk_job_setup.inl>\n'
+        code += '#include <fnv_win32_hk_job_shutdown.inl>\n'
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
@@ -73,7 +80,7 @@ def main():
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'queue growth, modifiers, totals, notifications, insertion, removal and moves passed')
+            print('Win32', mode, 'queue growth, shutdown, modifiers, totals, notifications, insertion, removal and moves passed')
 
 
 if __name__ == '__main__':
