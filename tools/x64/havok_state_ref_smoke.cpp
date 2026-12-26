@@ -49,8 +49,11 @@ struct ProbeState final : hkReferencedObject {
 static void checkControllerStates()
 {
     auto* manager = new hkpCharacterStateManager;
-    auto* climb = new bhkCharacterStateClimbing;
-    auto* fly = new bhkCharacterStateFlying;
+    // Match 00C6DA50's value-initialization, including the parentheses.
+    auto* climb = new bhkCharacterStateClimbing();
+    auto* fly = new bhkCharacterStateFlying();
+    assert(climb->getAllocatedSize() == sizeof(*climb) && climb->getReferenceCount() == 1);
+    assert(fly->getAllocatedSize() == sizeof(*fly) && fly->getReferenceCount() == 1);
     manager->registerState(climb, 3);
     manager->registerState(fly, 4);
     climb->removeReference();
@@ -115,7 +118,10 @@ static void checkUpdates()
 struct TestHeap final : bhkMemoryAllocator {
     void* expected = nullptr;
     int frees = 0;
+    int stateFrees = 0;
     void blockFree(void* block, int size) override {
+        if (size == sizeof(bhkCharacterStateClimbing))
+            ++stateFrees;
         if (block == expected) {
             assert(size == 0x34);
             ++frees;
@@ -178,6 +184,8 @@ int main()
     assert(released == 14 && heap.frees == 1);
     heap.expected = nullptr;
     checkUpdates();
+    const int before = heap.stateFrees;
     checkControllerStates();
+    assert(heap.stateFrees == before + 2);
     hkMemoryRouter::replaceInstance(nullptr);
 }

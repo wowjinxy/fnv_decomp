@@ -1174,3 +1174,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   state zero, sentinel 11, climbing flags/vertical velocity and an
   unchanged flying controller. No gameplay or world simulation tested.
   Next: remaining five state constructors and update dispatch.
+
+### Win32: seven native character-state registrations
+
+* 00C6DA50 now constructs all seven in PC order (0,5,1,2,3,4,6).
+  Ground and air use distinct +8 fields (true and 2000.0f). Their
+  member updates and the three controller-only updates replace the
+  remaining table initializers from the CC staging variants. No new
+  runtime dependencies on the game image or Content Tools.
+* Checking emitted code caught value-initialization overwriting the
+  heap size at +4, including for climbing and flying. User-provided
+  constructors preserve the allocation header in all seven cases.
+  tools/test_havok_state_refs.py --build out/states8/x86 --check-dispatch
+  verified all seven nine-slot tables and registration handoffs; /Od
+  and /O2 ran the reference, transition, climbing/flying and sized-free
+  checks. The other five updates were not run in a simulated world.
+* Seven units rebuilt; strict 122702 -> 122691 (-11), no new names,
+  unchanged 584 duplicates and 1431 depth-six blockers. Still LNK1120.
+  Next: the full-controller state ID getter at 005C0880.

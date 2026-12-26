@@ -73,18 +73,24 @@ hkpCharacterContext::hkpCharacterContext(void* manager, int initialState)
 
 
 def port_pending_state(source, path):
+    if path == 'src/staging/blk_00cc0000_o2.cpp':
+        # Replace the five retail-table initializers with native construction
+        # at 00C6DA50; the update bodies live in the other two variants.
+        source = replace_region(source, 'extern int DAT_010cb3c4;', 'extern "C" void HasFinitePoseValuesEntry();')
+        return replace_region(source, 'extern int DAT_010cb344;', 'namespace fnv_00cd7d60 {')
     if path == 'src/staging/blk_00c60000_o2.cpp':
         source = '#include "fnv_win32_character_states.inl"\n' + source
         source = source.replace('extern int DAT_010c4944;\nextern int DAT_010c496c;', '')
-        source = replace_region(source, 'static void* AllocEntry(unsigned int size)', 'struct RefPtr\n')
-        source = replace_region(source, '            char* pEntry3 =', '            FUN_00cd3c90* pEntry6', '''
-            auto* climbing = new bhkCharacterStateClimbing();
-            DAT_01267bb8->registerState(climbing, 3);
-            climbing->removeReference();
-            auto* flying = new bhkCharacterStateFlying();
-            DAT_01267bb8->registerState(flying, 4);
-            flying->removeReference();
-''')
+        source = replace_region(source, 'struct MyAlloc\n', 'extern float DAT_01267e30;')
+        source = replace_region(source, 'struct AllocHeader\n', 'struct RefPtr\n')
+        states = ((0, 'OnGround'), (5, 'Swimming'), (1, 'Jumping'), (2, 'InAir'),
+                  (3, 'Climbing'), (4, 'Flying'), (6, 'Projectile'))
+        registration = ''.join(
+            f'            auto* entry{i} = new bhkCharacterState{name}();\n'
+            f'            DAT_01267bb8->registerState(entry{i}, {i});\n'
+            f'            entry{i}->removeReference();\n' for i, name in states)
+        source = replace_region(source, '            FUN_00cd47e0* pEntry0 =',
+                                '        }\n        m_a4 = DAT_01267bb8;', registration)
         return replace_region(source, 'struct FUN_00c6cba0_class\n', 'struct FUN_00c6cca0\n', '''
 // PC 00C6CBA0: 11 means no state pending.
 void FnvCharacter::PendingStateView::applyPending()
@@ -165,9 +171,40 @@ hkReferencedObject* FnvCharacter::ControllerView::currentState() const
         source = replace_region(source, 'struct ActionSet {', 'struct RefObj {')
         fields = ('MovementController', 'actions', 'actionIndex', 'ActionSet', 'Action', 'self', '00c73170')
     elif path == 'src/staging/blk_00cc0000_o2_rtm_variant.cpp':
+        header = '#include "fnv_win32_character_states.inl"\n'
+        source = replace_region(source, 'struct MotionController\n', '// @fnv 0x00cd4800')
+        source = source.replace(
+            'void MotionController::bhkCharacterStateOnGround_Update(FUN_00c6cba0_class* arInput)\n{',
+            '''void bhkCharacterStateOnGround::updateController(void* controller)
+{
+    auto* arInput = static_cast<FUN_00c6cba0_class*>(controller);''')
+        source += '''
+void bhkCharacterStateSwimming::updateController(void* controller)
+{
+    fnv_00cd44e0::bhkCharacterStateSwimming_Update(static_cast<fnv_00cd44e0::MotionState*>(controller));
+}
+'''
         source = replace_region(source, 'struct MotionStateManager\n', 'struct CharacterVtable\n')
         fields = ('FUN_00c6cba0_class', 'stateManager', 'stateId', 'MotionStateManager', 'MotionState', 'arInput', '00cd4800')
     elif path == 'src/staging/blk_00cc0000_od_o2_nood_variant_rtm_variant.cpp':
+        header = '#include "fnv_win32_character_states.inl"\n'
+        source = replace_region(source, 'struct S00cd3fb0_MotionContext {', 'struct S00cd3fb0_MotionScalarLane {')
+        source = source.replace('struct FUN_00c6cba0_class { void bhkCharacterController_UpdateState(); };', '')
+        source = source.replace(
+            'void S00cd3fb0_MotionContext::bhkCharacterStateInAir_Update(S00cd3fb0_MotionObject* arInput)\n{',
+            '''void bhkCharacterStateInAir::updateController(void* controller)
+{
+    auto* arInput = static_cast<S00cd3fb0_MotionObject*>(controller);''')
+        source += '''
+void bhkCharacterStateJumping::updateController(void* controller)
+{
+    bhkCharacterStateJumping_Update(static_cast<MotionController*>(controller));
+}
+void bhkCharacterStateProjectile::updateController(void* controller)
+{
+    bhkCharacterStateProjectile_Update(static_cast<Motion*>(controller));
+}
+'''
         source = replace_region(source, 'struct ListenerTable {', 'struct MotionVTable {')
         fields = ('MotionController', 'listeners', 'listenerIndex', 'ListenerTable', 'MotionListener', 'arInput', '00cd4280')
     else:
@@ -180,7 +217,14 @@ hkReferencedObject* FnvCharacter::ControllerView::currentState() const
     call = f'{obj}->{manager}->GetIndexedValue_00cbc510({obj}->{index})'
     if source.count(call) != (2 if obj == 'self' else 1):
         raise ValueError(f'Unexpected state lookup calls in {path}')
-    source = source.replace(call, f'reinterpret_cast<{dispatch}*>({obj}->{manager}->getState({obj}->{index}))')
+    if obj == 'arInput':
+        method = 'enter' if dispatch == 'MotionState' else 'update'
+        original = f'{call}->{method}(arInput)'
+        if source.count(original) != 1:
+            raise ValueError(f'Unexpected controller dispatch in {path}')
+        source = source.replace(original, f'static_cast<FnvSimpleCharacterState*>(arInput->{manager}->getState(arInput->{index}))->updateController(arInput)')
+    else:
+        source = source.replace(call, f'reinterpret_cast<{dispatch}*>({obj}->{manager}->getState({obj}->{index}))')
     marker = '// @fnv 0x' + address
     checks = (f'static_assert(offsetof({controller}, {manager}) == 0x3ec);\n'
               f'static_assert(offsetof({controller}, {index}) == 0x3f0);\n')

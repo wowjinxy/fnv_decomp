@@ -7,12 +7,53 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_havok_memory, compile_support
+from x64_frontier import Object
+
+
+def check_dispatch(build):
+    # Check real /Od objects: a smoke executable using only two virtual
+    # calls would not detect a missing or displaced slot in another state.
+    objects = [Object(next((build / 'obj').glob(f'{i:04d}-*.obj'))) for i in (2774, 2796, 2797, 2799)]
+    sections = {name: (obj, j) for obj in objects for j, name in obj.labels.items()}
+
+    def references(name):
+        obj, j = sections[name]
+        return [sym.name for _, sym in sorted(obj.references(j), key=lambda pair: pair[0])]
+
+    ordered = ('OnGround', 'Swimming', 'Jumping', 'InAir', 'Climbing', 'Flying', 'Projectile')
+    setup = references('??0FUN_00c6da50@@QAE@_N@Z')
+    calls = [s.split('@@')[0] for s in setup if s.startswith(
+        ('??0bhkCharacterState', '?registerState@hkpCharacterStateManager', '?removeReference@hkReferencedObject'))]
+    assert calls == [call for name in ordered for call in (
+        '??0bhkCharacterState' + name, '?registerState@hkpCharacterStateManager', '?removeReference@hkReferencedObject')], calls
+    for state in ordered:
+        cls = 'bhkCharacterState' + state
+        table = references('??_7' + cls + '@@6B@')
+        expected = ['??_R4' + cls, '??_E' + cls, '?getClassType@hkReferencedObject',
+                    '?calcContentStatistics@hkReferencedObject', '?stateId@' + cls,
+                    *('?' + method + '@FnvSimpleCharacterState' for method in ('enter', 'leave', 'change', 'update')),
+                    '?updateController@' + cls]
+        assert [s.split('@@')[0] for s in table] == expected, table
+        assert table[-1].endswith('@@UAEXPAX@Z')
+        targets = references(table[-1])
+        if state in ('Swimming', 'Jumping', 'Climbing', 'Projectile'):
+            body, = [s for s in targets if s.startswith('?' + cls + '_Update@')]
+            assert body in sections, body
+        elif state == 'Flying':
+            assert not targets
+        else:
+            assert any(s.startswith('?applyPending@PendingStateView@FnvCharacter@') for s in targets)
+    print('Win32: verified registration order, reference handoff and seven nine-slot state tables')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', required=True, type=Path)
-    sources = parser.parse_args().build.resolve() / 'sources'
+    parser.add_argument('--check-dispatch', action='store_true', help='also inspect the four Win32 state objects')
+    args = parser.parse_args()
+    if args.check_dispatch:
+        check_dispatch(args.build)
+    sources = args.build.resolve() / 'sources'
     unit = (sources / 'src/staging/blk_00c60000_o2.cpp').read_text(encoding='latin1')
     start = unit.index('struct RefPtr\n{\n    hkReferencedObject* p;')
     end = unit.index('struct FUN_00c6cde0\n', start)
