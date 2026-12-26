@@ -2,6 +2,7 @@
 struct FUN_00d04370_cls
 {
     void* m_hHandle;
+    FUN_00d04370_cls* hkSemaphore_ctor(long initialCount, long maxCount);
     void ForwardCall_00d04370();
     int release(int count);
 };

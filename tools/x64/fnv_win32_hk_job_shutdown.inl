@@ -7,6 +7,14 @@ void FnvJobQueueStorage::shutdown()
             pool->m_entries[i].releaseStorage();
         hkMemoryRouter::getInstance().heap().blockFree(pool, sizeof(PoolTable));
     }
+    releaseSemaphores();
+    indexed.release(hkMemoryRouter::getInstance().heap());
+    setup.clearLists();
+    lock.close();
+}
+
+void FnvJobQueueStorage::releaseSemaphores()
+{
     if (ownsSemaphores) {
         for (int i = 0; i < semaphoreCount; ++i) {
             auto* semaphore = semaphores[i];
@@ -16,7 +24,4 @@ void FnvJobQueueStorage::shutdown()
             }
         }
     }
-    indexed.release(hkMemoryRouter::getInstance().heap());
-    setup.clearLists();
-    lock.close();
 }

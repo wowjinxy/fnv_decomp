@@ -27,7 +27,7 @@ namespace {
 int FnvJobQueueStorage::findJobInternal(int newQueue, PoolTable* data, int waitStatus, void* output)
 {
     auto workerSlot = [this]() {
-        return reinterpret_cast<const signed char*>(this)[0xea + reinterpret_cast<size_t>(fnvJobThread())];
+        return this->workerSlot(reinterpret_cast<size_t>(fnvJobThread()));
     };
     const int rule = fnvJobThread() ? workerSlot() : defaultWorker;
     const auto* order = reinterpret_cast<const signed char*>(queryRules) + rule * 18;

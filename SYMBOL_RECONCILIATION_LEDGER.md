@@ -4327,3 +4327,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   FinishInit and query-rule construction; verify short packet callers
   separately before connecting them to full-size queue operations.
   Link log SHA256: 00fd679fe7b4daf2242a44f087271c0d20f68d441e7ad27218fa6d0785bf6428.
+
+### 2026-12-26: Win32 Havok job query order and semaphore allocation
+
+* D055A8 calls D04590. Reuse queue fields +28/+2c, 18-byte order
+  rows at +90, thread map at +ea, and the +1a0 route array. Copy
+  the full type word but compare the low byte as in D04890. Capture
+  the original master row at +54 before assigning a separate wake
+  slot if needed. Replace owned semaphores via D04370 and 4-byte
+  heap free; allocate via D04350 (initial 0, max 1000).
+* hkjfind26a -> hkjrules26a, 1837/1839-1842/2134/2347/2352/2786/2807.
+  Strict 3020 inputs: 119957 -> 119954 (-3 with none added);
+  unchanged 567 duplicates, 1431 startup stops / 7180 reached.
+  Gamebryo standalone 0/0. Win32 /Od and /O2 passed for shared and
+  separate caches, dedicated subtype priority, master wake split,
+  borrowed handle, 10 owned frees, semaphore limits, job search,
+  union-find, agent-track and system. No launch or game image.
+  Next: verify other four-byte semaphore constructors by call site,
+  including the AABB tree and worker pool. Keep short packets separate.
+  Link log SHA256: 8ea48b2020d5fe9fdd66315504ed383867279f53d7ecd24ec67d4070e9da19c6.

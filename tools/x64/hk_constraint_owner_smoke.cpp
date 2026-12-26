@@ -598,6 +598,74 @@ struct JobTestHeap : bhkMemoryAllocator {
     }
 };
 
+static void checkJobRules(hkMemoryRouter& router, bhkMemoryAllocator& original)
+{
+    JobTestHeap heap;
+    router.setHeap(&heap);
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    PoolTable data{};
+    queue.table = &data;
+    queue.setup.enabled = 1;
+    queue.setup.rules = 1;
+    queue.setup.processorCount = 3;
+    queue.typeCount = 2;
+    FUN_00d04370_cls borrowed{CreateSemaphoreA(nullptr, 0, 1, nullptr)};
+    assert(borrowed.m_hHandle);
+    queue.semaphoreCount = 1;
+    queue.semaphores[0] = &borrowed;
+    auto verify = [&](int count) {
+        for (auto& n : data.waiting)
+            n = 3;
+        queue.updateJobQueryRules();
+        assert(queue.ownsSemaphores && queue.semaphoreCount == count && heap.next == heap.count);
+        for (int i = 0; i < 5; ++i) {
+            assert(data.waiting[i] == (i < count ? 0 : 3));
+            if (i < count) {
+                auto* sem = queue.semaphores[i];
+                heap.expect(sem, 4);
+                assert(WaitForSingleObject(sem->m_hHandle, 0) == WAIT_TIMEOUT);
+                assert(sem->release(1000) && !sem->release(1));
+            }
+        }
+        assert(WaitForSingleObject(borrowed.m_hHandle, 0) == WAIT_TIMEOUT);
+    };
+    auto order = [&](int index, std::initializer_list<int> expected) {
+        auto* cursor = queue.queryRules + 18 * index;
+        for (int value : expected)
+            assert(*cursor++ == value);
+        assert(*cursor == 255);
+    };
+    verify(2);
+    assert(queue.master == 1 && queue.defaultWorker == 0 && queue.workerSlot(1) == 0);
+    order(0, {0, 1, 2});
+    int a[] = {0, 1}, b[] = {2};
+    FnvJobBuffer<int> lists[] = {{a, 2, 2}, {b, 1, 1}};
+    queue.setup.lists = {lists, 2, 2};
+    FnvJobQueueStorage::Entry entry{{0x10203001, 233, 1}};
+    queue.indexed = {&entry, 1, 1};
+    verify(3);
+    assert(queue.master == 0 && queue.workerSlot(1) == 2 && queue.workerSlot(2) == 1);
+    assert(queue.firstWorker == 0 && queue.workerLimit == 3 && queue.queueLimit == 5);
+    assert(!std::memcmp(queue.routes, &entry, 4));
+    unsigned char job[] = {233, 1};
+    assert(queue.selectQueue(job) == 2);
+    order(0, {0, 1, 3, 4, 2});
+    order(1, {1, 0, 3, 4, 2});
+    order(2, {2, 0, 1, 3, 4});
+    queue.indexed.count = 0;
+    queue.setup.rules = 0;
+    queue.setup.enabled = 0;
+    verify(5);
+    assert(queue.master == 4 && queue.defaultWorker == 2 && queue.workerSlot(1) == 2);
+    order(2, {2, 3, 4, 5, 0, 1});
+    order(3, {3, 2, 4, 5, 0, 1});
+    queue.releaseSemaphores();
+    assert(heap.next == 10);
+    borrowed.ForwardCall_00d04370();
+    queue.lock.close();
+    router.setHeap(&original);
+}
+
 static void checkShutdown(hkMemoryRouter& router, bhkMemoryAllocator& original)
 {
     JobTestHeap heap;
@@ -687,6 +755,7 @@ int main()
     checkEnqueue(heap, true);
     checkPoolTable(heap);
     checkShutdown(router, heap);
+    checkJobRules(router, heap);
     checkRoutes();
     checkWakeups();
     checkJobSetup();

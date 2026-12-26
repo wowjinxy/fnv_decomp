@@ -3,6 +3,7 @@ import re
 
 QUEUE = 'src/havok/common/base/thread/jobqueue/hkjobqueue.cpp'
 FIND = QUEUE.replace('.cpp', '_rtm_variant.cpp')
+RULES = QUEUE.replace('.cpp', '_ehsc_noehsc_variant.cpp')
 SEMAPHORE = 'src/havok/common/base/thread/semaphore/win32/hkwin32semaphore.cpp'
 CPU = 'src/havok/common/base/thread/job/threadpool/cpu/hkcpujobthreadpool.cpp'
 WORLD = 'src/havok/physics/dynamics/world/hkpworld.cpp'
@@ -11,7 +12,7 @@ QUERY = 'src/staging/blk_00de0000_o2.cpp'
 
 
 def port_job_wait(s, path):
-    if path not in (QUEUE, FIND, SEMAPHORE, CPU, WORLD, WAIT, QUERY):
+    if path not in (QUEUE, FIND, RULES, SEMAPHORE, CPU, WORLD, WAIT, QUERY):
         return s
 
     def change(old, new, count=1):
@@ -29,6 +30,9 @@ def port_job_wait(s, path):
         s = s[:a] + body + '\n' + s[b:]
 
     if path == SEMAPHORE:
+        region('struct FUN_00d04350_cls\n', '// @fnv 0x00d04350', [])
+        change('FUN_00d04350_cls* FUN_00d04350_cls::hkSemaphore_ctor', 'FUN_00d04370_cls* FUN_00d04370_cls::hkSemaphore_ctor')
+        change('handle = CreateSemaphoreA(0, initialCount, maxCount, 0);', 'm_hHandle = CreateSemaphoreA(0, initialCount, maxCount, 0);')
         change('int __fastcall hkSemaphore_acquire(void* h, int)', 'int __fastcall hkSemaphore_acquire(void* h)')
         region('struct FUN_00d04390\n', 'struct FUN_00d97970_cls\n', ['0x00d04390'], '''// @fnv 0x00d04390
 int FUN_00d04370_cls::release(int count)
@@ -48,6 +52,8 @@ int FUN_00d04370_cls::release(int count)
         for member in ('member10', 'm_p10'):
             change(f'void* {member};', f'FUN_00d04370_cls* {member};')
     elif path == QUEUE:
+        change('    void FinishInit() throw();\n', '')
+        change('    FinishInit();', '    reinterpret_cast<FnvJobQueueStorage*>(this)->updateJobQueryRules();')
         region('void __cdecl GetProcessorCount(unsigned int* out);', '// InitHookTable',
                ['0x00d05450'], '''void __cdecl GetProcessorCount(int* out);
 
@@ -131,6 +137,10 @@ int __cdecl hkSemaphoreBusyWait_release(FUN_00d04370_cls* semaphore, int count)
             change(f'    int hkJobQueue_findJobInternal(int queueIndexOfNewJob, {data}* data, int waitStatus, {output});\n', '')
             change(f'hkJobQueue_findJobInternal({args})',
                    f'reinterpret_cast<FnvJobQueueStorage*>(this)->findJobInternal({dest})')
+    elif path == RULES:
+        if re.findall(r'// @fnv (\w+)', s) != ['0x00d04590']:
+            raise ValueError(f'{path}: recheck rule unit')
+        return '#include "fnv_win32_hk_job_rules.inl"\n'
     elif path == FIND:
         # RTM variant contains only D05840 and private views of queue types.
         if re.findall(r'// @fnv (\w+)', s) != ['0x00d05840']:

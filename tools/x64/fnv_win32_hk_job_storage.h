@@ -47,7 +47,8 @@ struct FnvJobQueueStorage {
     FnvJobPop pop;
     void* finish;
     int typeCount;
-    unsigned char dispatch[0x30 - 0x28];
+    int cacheBase;
+    int routeBase;
     int queueBase;
     int queueLimit;
     struct Route {
@@ -69,6 +70,9 @@ struct FnvJobQueueStorage {
     unsigned char queryRules[0xea - 0x90];
     signed char master;
     signed char workerSlots[5];
+    signed char& workerSlot(size_t index) {
+        return index == 0 ? master : workerSlots[index - 1];
+    }
     struct Handler {
         int words[2];
         FnvJobPop pop;
@@ -78,6 +82,8 @@ struct FnvJobQueueStorage {
     FnvJobBuffer<Entry> indexed;
     unsigned char trailing[0x14];
     int selectQueue(const void* job) const;
+    void updateJobQueryRules();
+    void releaseSemaphores();
     int findJobInternal(int newQueue, PoolTable* data, int waitStatus, void* output);
     void wakeOne(int index, PoolTable* data);
     void wakePending(PoolTable* data);
@@ -100,6 +106,8 @@ static_assert(offsetof(FnvJobQueueStorage, firstWorker) == 0x4c && offsetof(FnvJ
 static_assert(offsetof(FnvJobQueueStorage, table) == 0x18 && offsetof(FnvJobQueueStorage, setup) == 0x58);
 static_assert(offsetof(FnvJobQueueStorage, ownsSemaphores) == 0x74);
 static_assert(offsetof(FnvJobQueueStorage, master) == 0xea);
+static_assert(offsetof(FnvJobQueueStorage, workerSlots) == 0xeb);
+static_assert(offsetof(FnvJobQueueStorage, cacheBase) == 0x28 && offsetof(FnvJobQueueStorage, routeBase) == 0x2c);
 static_assert(offsetof(FnvJobQueueStorage, queryRules) == 0x90 && offsetof(FnvJobQueueStorage, defaultWorker) == 0x54);
 static_assert(offsetof(FnvJobQueueStorage, pop) == 0x1c && offsetof(FnvJobQueueStorage, typeCount) == 0x24);
 static_assert(offsetof(FnvJobQueueStorage, handlers) == 0xf0 && sizeof(FnvJobQueueStorage::Handler) == 16);
