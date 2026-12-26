@@ -9,11 +9,37 @@ from build_x64 import find_msvc
 from link_x64 import compile_support
 
 
+def routine(path, start, signature=None):
+    source = path.read_text(encoding='latin1')
+    first = source.index(start)
+    return source[first:source.index('\n}', source.index(signature or start, first)) + 2] + '\n'
+
+
+def velocity_methods(build, scale):
+    src = build / 'sources/src'
+    root = Path(__file__).resolve().parents[1] / 'src'
+    units = scale / 'sources/src/staging/blk_00440000_od.cpp'
+    return ('\n#define FNV_TEST_VELOCITY\n#include "fnv_win32_havok_object.h"\n'
+            '#include "fnv_win32_havok_component.inl"\n#include "NiPoint3.h"\n'
+            + routine(units, 'void* __cdecl hkVector4_getZero()')
+            + routine(units, 'float HK2NI(float afValue)')
+            + routine(root / 'havok/physics/utilities/charactercontrol/statemachine/hkpcharactercontext.cpp',
+                      'inline float hkSimdReal::getReal() const')
+            + routine(root / 'bshavok/bhkconvert.h', 'NiPoint3& SetNiPoint3FromHkVector4(')
+            + routine(src / 'staging/blk_00ca0000_o2.cpp', 'const char* FnvCharacter::ProxyPosition::linearVelocity()')
+            + routine(src / 'fallout/ai/actor.cpp', 'struct HolderFUN\n{\n    void bhkCharacterProxy_GetLinearVelocity(',
+                      'void HolderFUN::bhkCharacterProxy_GetLinearVelocity(')
+            + routine(src / 'fallout/magic/bhkcharacterlistenerspell.cpp', 'struct Holder00807080\n',
+                      'const char* Holder00807080::bhkCharacterProxy_GethkLinearVelocity('))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', required=True, type=Path)
     parser.add_argument('--shape-build', type=Path, help='also check the generated 00CAC980 getter')
     parser.add_argument('--object-build', type=Path, help='also check typed 00620B80 reads')
+    parser.add_argument('--velocity-build', type=Path, help='check the generated velocity wrappers')
+    parser.add_argument('--scale-build', type=Path, help='build containing 004587D0 and 00458B20')
     args = parser.parse_args()
     sources = args.build.resolve() / 'sources'
     query = (sources / 'src/havok/physics/utilities/charactercontrol/characterproxy/hkpcharacterproxy.cpp').read_text(encoding='latin1')
@@ -35,6 +61,8 @@ def main():
             source = (root / file).read_text(encoding='latin1')
             first = source.index(signature)
             body += source[first:source.index('\n}', first) + 2] + '\n'
+    if args.velocity_build:
+        body += velocity_methods(args.velocity_build, args.scale_build or args.velocity_build)
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)

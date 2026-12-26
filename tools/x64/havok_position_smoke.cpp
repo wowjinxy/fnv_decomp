@@ -41,7 +41,7 @@ int main()
     assert(!reads && _mm_movemask_ps(_mm_cmpeq_ps(result, _mm_setr_ps(-24, -28, -32, -36))) == 15);
     alignas(16) unsigned char transform[0x40]{};
     ProxyPosition::Phantom phantom{{}, transform};
-    ProxyPosition proxy{{}, &phantom};
+    alignas(16) ProxyPosition proxy{{}, &phantom};
     fields.proxy = &proxy;
     assert(proxy.get() == transform + 0x30);
 #ifdef FNV_TEST_OBJECT
@@ -65,4 +65,32 @@ int main()
     assert(reads == 2 && _mm_movemask_ps(_mm_cmpeq_ps(result, _mm_setr_ps(76, 172, 268, 364))) == 15);
     controller->position(&fields.offset);
     assert(reads == 4 && !std::memcmp(&result, &fields.offset, sizeof(result)));
+#ifdef FNV_TEST_VELOCITY
+    hkVector4 raw;
+    raw.v = _mm_setr_ps(1, -2, 3, 77);
+    std::memcpy(proxy.prefix + 0x10, &raw.v, 16);
+    assert(proxy.linearVelocity() == reinterpret_cast<const char*>(proxy.prefix + 0x10));
+    for (int lane = -1; lane <= 4; ++lane) {
+        hkSimdReal packet;
+        assert(&raw.hkVector4_getSimdAt(packet, lane) == &packet);
+        auto byValue = raw.getComponent(lane);
+        assert(!std::memcmp(&packet, &byValue, 16));
+        const __m128 want = lane == 0 ? raw.v : _mm_set1_ps(lane == 1 ? -2.f : lane == 2 ? 3.f : 77.f);
+        assert(!std::memcmp(&packet, &want, 16));
+    }
+    auto* read = reinterpret_cast<Holder00807080*>(&fields);
+    auto* write = reinterpret_cast<HolderFUN*>(&fields);
+    assert(read->bhkCharacterProxy_GethkLinearVelocity() == proxy.linearVelocity() && reads == 6);
+    struct { NiPoint3 point; unsigned guard; } out{};
+    out.guard = 55;
+    write->bhkCharacterProxy_GetLinearVelocity(&out.point);
+    const float scale = 0x1.bff1acp+2f; // PC F38070: 0x40DFF8D6
+    assert(out.point.x == scale && out.point.y == -2 * scale && out.point.z == 3 * scale);
+    assert(out.guard == 55 && reads == 8);
+    fields.proxy = nullptr;
+    assert(read->bhkCharacterProxy_GethkLinearVelocity() == reinterpret_cast<const char*>(&DAT_01267e30));
+    const auto saved = out;
+    write->bhkCharacterProxy_GetLinearVelocity(&out.point);
+    assert(!std::memcmp(&saved, &out, sizeof(out)) && reads == 8);
+#endif
 }

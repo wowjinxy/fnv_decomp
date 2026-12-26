@@ -1273,3 +1273,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Added --object-build out/wrapped1/x86 to the previous position test:
   /Od and /O2 pass pointer identity, null, count vs capacity and high bit.
   Next: 00CAC950 returns an embedded velocity, not a pointer field.
+
+### Win32: proxy velocity and vector components
+
+* 00CAC950 returns proxy +10h. Eight calls in seven rebuilt units.
+  0066CA00 leaves output alone on null, 00807080 returns the zero
+  vector. Both use the wrapper's slot 37 around the successful read.
+  Strict 122634 -> 122630 (-4); two other names lost one caller each.
+* 00458700 copies all four lanes at index 0 and broadcasts Y, Z or
+  (default) W otherwise. Six units rebuilt; ten calls across five
+  unchanged caller objects now have providers for both signatures.
+  Strict 122630 -> 122628 (-2); no additions, unchanged 584 duplicates
+  and 1431 depth-six blockers. Still LNK1120. 0059 caller unchanged;
+  new provider in staging, outside standalone Bethesda library scope.
+* Added --velocity-build out/vel1/x86 --scale-build out/proxy2/x86 to
+  the preceding test; /Od and /O2 passed all lanes, null behaviors,
+  read ordering and a three-coordinate write with adjacent guard.
+  F38070 initializes the scale from 010120E8 / 01017820, yielding
+  0x40DFF8D6 like the generated HK2NI. Next: 008E5670 box half-extents
+  and the separate 00C65EF0 rigid-body velocity conversion.
