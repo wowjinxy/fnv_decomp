@@ -2895,3 +2895,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   objects. No executable. Embedded owner integration remains separate.
   Next: snapshot sort DD6F20 and its DD6EA0 hidden-result comparator.
   Link log SHA256: 54f329ed581e233b600bcc318ca3455aa8db1dfcd376ba4e22332bd221d84762.
+
+### Win32 Havok free-list and snapshot ordering (2026-12-26)
+
+* DD7680/DD78F0/DD7B40/D600C0 (six sorts) pass DD70F0 for raw
+  unsigned addresses. DD6F20 passes DD6EA0 for dereferenced unsigned
+  values. Both return a pointer to a one-byte result, not a native bool.
+  Use the two actual staged definitions with typed DD7D00 partitions;
+  CB55D0's island-specific callback stays distinct.
+* Rebuilt 1780/1781/1793. Strict hkleak26b -> hksort26a 120657 ->
+  120649 (-8 names, -10 mentions), none added, 572 duplicate names
+  unchanged. Same startup set (1431 names, 7180 visited, 3020 objects).
+  No executable. /Od and /O2 passed unsigned high addresses, duplicate
+  keys, callback result guards, metadata pairing, subtraction and free,
+  diagnostic, packfile and ragdoll tests. Free-list allocator startup
+  remains untested; next: reconcile its embedded FreeList with hkFreeList.
+  Link log SHA256: 3e761cac7aa848f6984142e04bef35dc3be273f73c1d5657aa581f73107211f7.

@@ -236,8 +236,12 @@ def main():
     tracer += '#include <fnv_win32_hk_calltree.inl>\n'
     snapshot = (sources / trace_units.SNAPSHOT).read_text(encoding='latin1')
     tracer += '#include <fnv_win32_hk_snapshot.h>\n'
-    tracer += snapshot[snapshot.index('template <typename T> inline void hkDeallocateChunkDD6E'):
-                       snapshot.index('template <typename T> inline T* hkAllocateDebug')]
+    comparators = (sources / 'src/staging/blk_00dc0000_o2.cpp').read_text(encoding='latin1')
+    for address in ('dd6ea0', 'dd70f0'):
+        tracer += function(comparators, '// @fnv 0x00' + address)
+    tracer += snapshot[snapshot.index('// @fnv 0x00dd7090'):] + '\n'
+    for unit, calls in ((trace_units.FREELIST, 5), (trace_units.FREE_ALLOC, 1)):
+        assert (sources / unit).read_text(encoding='latin1').count('FnvHkSort::sort<FnvHkSort::Address>') == calls
     tracer += '#include <fnv_win32_hk_leak.inl>\n#include "hk_leak_smoke.inl"\n'
     tracer += (sources / trace_units.CAPTURE).read_text(encoding='latin1')
     dump = (sources / trace_units.DUMP).read_text(encoding='latin1')

@@ -49,6 +49,43 @@ void testLeakTracking() {
     router.setDebug(&debug);
     router.setHeap(&monitor);
     hkMemoryRouter::replaceInstance(&router);
+    {
+        unsigned char result[3] = {0x23, 0xff, 0x42};
+        unsigned high = 0xf0000000u, low = 0x20;
+        assert(LessThan(result + 1, &high, &low) == result + 1 && !result[1]);
+        assert(CompareLessThan(result + 1, low, high) == result + 1 && result[1] == 1);
+        assert(result[0] == 0x23 && result[2] == 0x42);
+        unsigned* pointers[]{&high, &low, &high, &low, &high};
+        FnvHkSort::sort<FnvHkSort::Address>(pointers, 5);
+        for (int i = 1; i < 5; ++i)
+            assert(reinterpret_cast<unsigned>(pointers[i-1]) <= reinterpret_cast<unsigned>(pointers[i]));
+        auto make = [&](int count) {
+            return hkDebugMemorySnapshot{
+                static_cast<unsigned*>(debug.blockAlloc(count * 4)),
+                static_cast<SnapshotAllocationInfo*>(debug.blockAlloc(count * 72)), count};
+        };
+        auto a = make(5), b = make(2);
+        unsigned input[] = {high, 7, low, 7, 0x80000001u};
+        for (int i = 0; i < 5; ++i) {
+            a.m_pointers[i] = input[i];
+            a.m_info[i] = {i + 10, {input[i]}, 1};
+        }
+        b.m_pointers[0] = high;
+        b.m_pointers[1] = 7;
+        b.m_info[0] = b.m_info[1] = {};
+        a.subtract_00dd7090(b);
+        unsigned expected[] = {0, 7, low, 0x80000001u, 0};
+        assert(a.m_numPointers == 5 && !std::memcmp(a.m_pointers, expected, sizeof(expected)));
+        assert(b.m_pointers[0] == 7 && b.m_pointers[1] == high);
+        for (int i = 0; i < 5; ++i) {
+            auto& record = a.m_info[i];
+            assert(record.depth == 1 && record.trace[0] == input[record.size - 10]);
+            assert(record.trace[0] == (i == 0 ? 7 : i == 4 ? high : expected[i]));
+        }
+        a.FreeBuffers();
+        b.FreeBuffers();
+        assert(!debug.live);
+    }
     int reports = 0;
     LeakDetector detector;
     detector.init(&child, &debug, [](const char*, void* p) { ++*static_cast<int*>(p); }, &reports);

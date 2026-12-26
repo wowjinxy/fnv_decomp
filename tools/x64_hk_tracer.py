@@ -2,6 +2,8 @@
 from x64_hk_reset import STAGE
 
 BASE = 'src/havok/common/base/'
+FREELIST = BASE + 'memory/allocator/freelist/hkfreelist.cpp'
+FREE_ALLOC = BASE + 'memory/allocator/freelist/hkfreelistallocator.cpp'
 ARRAY = BASE + 'container/array/hkarrayutil.cpp'
 SNAPSHOT = BASE + 'memory/system/util/hkdebugmemorysnapshot.cpp'
 LEAK = BASE + 'memory/allocator/checking/hkleakdetectallocator.cpp'
@@ -60,7 +62,26 @@ def port_hk_tracer(source, path):
                 '// @fnv 0x00' + a in source for a in expected):
             raise ValueError('Review leak detector unit ownership')
         return '#include "fnv_win32_hk_trace_slot.inl"\n#include "fnv_win32_hk_leak.inl"\n'
+    elif path in (FREELIST, FREE_ALLOC):
+        if path == FREELIST:
+            cut('bool __cdecl CompareLessThan(const hkFreeList::Element*', '// Removes elements in the block range')
+            cut('void __cdecl hkFreeList_quickSortRecursive(', '// Sorts blocks and free elements')
+            cut('            hkAlgorithm_quickSortRecursive_hkFreeList_Block_', '        Element* pkLast =',
+                '            FnvHkSort::sort<FnvHkSort::Address>(ppElems, iNumFound);\n')
+            for array, size in [('blocks', 'numBlocks'), ('elements', 'numElements')]:
+                change(f'hkFreeList_quickSortRecursive((void**){array}, 0, {size} - 1, hkFreeList_comparePointers);',
+                       f'FnvHkSort::sort<FnvHkSort::Address>({array}, {size});')
+            change('quickSortPointers((void**)freeElems, numFree);',
+                   'FnvHkSort::sort<FnvHkSort::Address>(freeElems, numFree);')
+        cut('bool __cdecl CompareLessThan(void* a, void* b);',
+            '// Walks free blocks' if path == FREELIST else '// Collects free-list nodes')
+        change('quickSortPointers((void**)blocks, numBlocks);',
+               'FnvHkSort::sort<FnvHkSort::Address>(blocks, numBlocks);')
+        return '#include "fnv_win32_hk_pointer_sort.h"\n' + source
     elif path == SNAPSHOT:
+        cut('bool __cdecl LessThan(', '// @fnv 0x00dd6f20', '#include "fnv_win32_hk_pointer_sort.h"\n')
+        change('hkQuickSortQ(sorted, m_numPointers, LessThan);',
+               'FnvHkSort::sort<FnvHkSort::Snapshot>(sorted, m_numPointers);')
         cut('// The router returned by', '// @fnv 0x00dd7090', '#include "fnv_win32_hk_snapshot.h"\n')
         cut('namespace hkRouterDD6E {', 'template <typename T> inline void hkDeallocateChunkDD6E')
         change('hkRouterDD6E::hkMemoryRouter_getInstance()', 'hkMemoryRouter::getInstance()')
