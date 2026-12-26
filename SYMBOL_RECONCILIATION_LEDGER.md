@@ -1571,3 +1571,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-4 names/mentions), no additions, same 584 duplicates and 1431
   depth-six unresolved stops (7180 visited). Still LNK1120. Next:
   D5D660 four-lane generators, then E13660 distance queries.
+
+### Win32: share the four-lane random generator
+
+* D5C305 seeds both words from the vertex count; DEDC53 uses caller
+  state. Both COFF references now target the unchanged D5D660 code.
+  The centroid array uses the router heap and typed reserve/free pair;
+  one fewer reference to hkArrayUtil__reserve, still needed elsewhere.
+* tools/test_mesh_bounds.py passed /Od and /O2: two consecutive draws,
+  state preservation, endpoint rounding, and bounds regression checks.
+  Strict meshbounds1 -> meshrandom1 (3020 objects): 122405 -> 122403
+  (-2 names, -3 mentions), no additions, same 584 duplicates and 1431
+  depth-six unresolved stops (7180 visited). Still LNK1120. Next:
+  E22CA0 result initialization and E13660 distance queries.

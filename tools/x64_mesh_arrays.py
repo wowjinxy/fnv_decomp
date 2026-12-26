@@ -425,7 +425,45 @@ def _mesh_bounds(source, path):
     pending.push(initial);''')
 
 
+def _mesh_random(source, path):
+    header = '#include "fnv_win32_mesh_random.h"'
+    if path == 'src/staging/blk_00d40000_o2.cpp':
+        start = source.index('struct FUN_00d5d660_cls\n{')
+        entry = source.index('// @fnv 0x00d5d660', start)
+        return source[:start] + header + '\n' + source[entry:]
+
+    if path.endswith('/hkgeometryprocessing_gs_nogs_variant.cpp'):
+        # DEDC53: preserve the externally supplied generator's state.
+        source = _replace(source, 'struct Obj\n{\n    void NextFloat4(Vec4* p);\n};',
+                          header + '\nstruct Obj : FUN_00d5d660_cls {};')
+        return _replace(source, 'rndGenerator->NextFloat4(&cur);',
+                        'rndGenerator->NextFloat4(curStorage.m128_f32);')
+
+    # D5C305 initializes both words from the number of input vertices.
+    start = source.index('struct MeanCovArrayHeap')
+    end = source.index('struct MeanCovObbRandom', start)
+    block = source[start:end]
+    block = _replace(block, 'D5C110Allocator&', 'hkMemoryAllocator&', 4)
+    block = _replace(block, 'hkMemoryRouter_getInstance().heap()', 'hkMemoryRouter::getInstancePtr()->heap()')
+    block = _replace(block, 'heap.ReturnMemory(', 'heap.bufFree(')
+    block = _replace(block, 'hkArrayUtil__reserve(&heap,', 'hkArrayUtil::_reserve(heap,')
+    source = source[:start] + '#include "hkArray.h"\n#include "hkMemoryRouter.h"\n' + block + source[end:]
+    source = _replace(source, 'void __cdecl hkArrayUtil__reserve(void*, void*, int, int);', '', 2)
+    source = _replace(source, 'struct MeanCovObbRandom\n{\n    int seed0, seed1;\n    void NextFloat4(Vec4& out);\n};', header)
+    return _replace(source, '''            MeanCovObbRandom random;
+            random.seed0 = numVertices;
+            random.seed1 = numVertices;
+            LocalM128 delta;
+            random.NextFloat4((Vec4&)delta);''', '''            FUN_00d5d660_cls random{numVertices, numVertices};
+            LocalM128 delta;
+            random.NextFloat4(delta.m128_f32);''')
+
+
 def port_mesh_arrays(source, path):
+    if path in ('src/staging/blk_00d40000_o2.cpp',
+                'src/havok/common/internal/convexhull/hkgeometryutility_ehsc_noehsc_variant_rtm_variant.cpp',
+                'src/havok/common/internal/geometryprocessing/hkgeometryprocessing_gs_nogs_variant.cpp'):
+        source = _mesh_random(source, path)
     if path in ('src/staging/blk_00e00000_od_o2_nood_variant.cpp',
                 'src/havok/common/internal/geometryprocessing/hkgeometryprocessing_gs_nogs_variant.cpp'):
         return _mesh_bounds(source, path)
