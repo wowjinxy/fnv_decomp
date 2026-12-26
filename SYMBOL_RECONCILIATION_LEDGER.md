@@ -1209,3 +1209,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   --controller-build out/controllerid1/x86 passed /Od and /O2 on IDs
   0 through 11, including zero and the pending sentinel. Not gameplay.
   Next: distinguish elapsed fall time from fall distance and start height.
+
+### Win32: fall timer
+
+* 0088B0F0 reads elapsed time at +548; 00C6E2E0 adds the +4E8 step.
+  Three readers (actor update, animation and detailed path handling)
+  and the in-air update now use the same view. +544 is start height,
+  not elapsed time. 005471E0 reads cell water data and is unrelated.
+* Four objects rebuilt, strict 122680 -> 122676 (-4), no new names,
+  584 duplicates and 1431 depth-six blockers unchanged; still LNK1120.
+  Added --fall-build out/fall1/x86 to the previous state test. /Od and
+  /O2 passed including zero and negative steps and byte checks outside
+  the timer. Next: 00C70550 needs the controller for the SIMD position
+  query at 00C6E300 before converting to game coordinates.

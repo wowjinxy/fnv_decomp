@@ -19,6 +19,26 @@
 #include "fnv_win32_character_states.inl"
 using LocalM128 = __m128;
 #include "state_update.inl"
+#ifdef FNV_TEST_FALL_TIME
+#include "fnv_win32_fall_state.h"
+#include "fall_time.inl"
+
+static void checkFallTimer()
+{
+    FnvCharacter::FallStateView state{};
+    std::memset(&state, 0x5a, sizeof(state));
+    state.startHeight = -50.0f;
+    state.elapsed = 0.25f;
+    for (float step : {0.0f, 0.125f, 0.25f, -0.125f}) {
+        state.step = step;
+        auto expected = state;
+        expected.elapsed += step;
+        state.updateFalling();
+        assert(state.fallTime() == expected.elapsed);
+        assert(!std::memcmp(&state, &expected, sizeof(state)));
+    }
+}
+#endif
 #ifdef FNV_TEST_CONTROLLER_ID
 #include "fnv_win32_controller_id.h"
 #include "state_id.inl"
@@ -206,6 +226,9 @@ int main()
     checkUpdates();
     const int before = heap.stateFrees;
     checkControllerStates();
+#ifdef FNV_TEST_FALL_TIME
+    checkFallTimer();
+#endif
     assert(heap.stateFrees == before + 2);
 #ifdef FNV_TEST_CONTROLLER_ID
     checkControllerId();

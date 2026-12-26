@@ -51,6 +51,7 @@ def main():
     parser.add_argument('--build', required=True, type=Path)
     parser.add_argument('--check-dispatch', action='store_true', help='also inspect the four Win32 state objects')
     parser.add_argument('--controller-build', type=Path, help='exercise the generated 005C0880 controller getter')
+    parser.add_argument('--fall-build', type=Path, help='exercise the generated fall timer and reader')
     args = parser.parse_args()
     if args.check_dispatch:
         check_dispatch(args.build)
@@ -77,6 +78,15 @@ def main():
             last = text.index('\n}', first) + 2
             (out / 'state_id.inl').write_text(text[first:last], encoding='latin1')
             additional = ('/DFNV_TEST_CONTROLLER_ID',)
+        if args.fall_build:
+            bodies = []
+            for path, signature in (('fallout/ai/actor.cpp', 'float FnvCharacter::FallStateView::fallTime() const'),
+                                    ('staging/blk_00c60000_o2.cpp', 'void FnvCharacter::FallStateView::updateFalling()')):
+                text = (args.fall_build / 'sources/src' / path).read_text(encoding='latin1')
+                first = text.index(signature)
+                bodies.append(text[first:text.index('\n}', first) + 2])
+            (out / 'fall_time.inl').write_text('\n'.join(bodies), encoding='latin1')
+            additional += ('/DFNV_TEST_FALL_TIME',)
         objects = [compile_allocator(cl, env, out, sources), compile_global_new(cl, env, out, sources),
                    compile_support(cl, env, out, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-')),
