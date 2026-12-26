@@ -1234,3 +1234,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   or changes to the 584 duplicates or 1431 depth-six blockers. LNK1120.
   COFF check only: runtime position requires the rotation, borrowed
   proxy position, slot 37 and zero fallback to be connected next.
+
+### Win32: controller position implementation
+
+* 00C6E300 uses the existing 00C7F700 rotation, two 00C89720 slot-37
+  dispatches around 00CAC910 and the borrowed transform translation.
+  Startup 00FBD560 copies the 16 zero bytes at 010C7160 to 01267E30.
+  Defined only the verified writable SIMD symbol, not its other aliases.
+* Six units rebuilt. Strict 122663 -> 122653 (-10, 22 mentions), no
+  additions; 584 duplicates and 1431 depth-six stops unchanged. LNK1120.
+  tools/test_havok_position.py --build out/proxy1/x86 passed /Od and /O2:
+  pointer identity, real rotation, four-lane subtraction, callback order,
+  zero fallback and aliased output. Synthetic controller, not gameplay.
+  Next: remaining 00CAC910 aliases in the movement and Havok units.

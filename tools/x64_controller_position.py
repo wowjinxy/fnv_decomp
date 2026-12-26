@@ -5,16 +5,46 @@ from x64_startup_tasks import replace_region
 
 def port_controller_position(source, path):
     header = '#include "fnv_win32_controller_position.h"\n'
+    proxy = '#include "fnv_win32_proxy_position.h"\n'
+    if path.endswith('/characterproxy/hkpcharacterproxy.cpp'):
+        source = replace_region(source, 'struct CpuScalar {\n', 'extern float DAT_0101e2bc;', '''
+// @fnv 0x00cac910
+const void* FnvCharacter::ProxyPosition::get() const
+{
+    return phantom->transform + 0x30;
+}
+
+''')
+        return proxy + source.replace('// @fnv 0x00cac9a0', '''
+static_assert(offsetof(hkpCharacterProxy, m_shapePhantom) == 0x30);
+const hkVector4& hkpCharacterProxy::getPosition() const
+{
+    return *static_cast<const hkVector4*>(reinterpret_cast<const FnvCharacter::ProxyPosition*>(this)->get());
+}
+// @fnv 0x00cac9a0''')
+    if path == 'src/staging/blk_00c80000_o2.cpp':
+        return proxy + source.replace('    void bhkCharacterProxy_MarkRead();\n};\n// @fnv 0x00c89720',
+                                      '};\n// @fnv 0x00c89720').replace(
+            'void FnvCpu_FUN_00c89720_CpuInterface::bhkCharacterProxy_MarkRead()\n{\n    Invoke();',
+            'void __fastcall FnvCharacter::markRead(void* controller)\n{\n'
+            '    static_cast<FnvCpu_FUN_00c89720_CpuInterface*>(controller)->Invoke();')
     if path == 'src/havok/common/base/math/vector/hkvector4.cpp':
-        # Preserve the original member and the two calls local to its TU.
-        return header + source + '''
-void FnvCharacter::PositionView::writePosition(void* out)
+        return header + replace_region(source, 'extern __m128 DAT_01267e30;', 'struct __declspec(align(16)) CastVector', '''
+#include "fnv_win32_proxy_position.inl"
+// @fnv 0x00c6e300
+void bhkCharacterController::SubtractVectors(Vec4* arPos)
 {
     static_assert(sizeof(Vec4) == sizeof(__m128));
-    reinterpret_cast<bhkCharacterController*>(this)->SubtractVectors(reinterpret_cast<Vec4*>(out));
+    reinterpret_cast<FnvCharacter::PositionView*>(this)->position(reinterpret_cast<__m128*>(arPos));
 }
-'''
+
+''')
     if path == 'src/staging/blk_00c60000_od_o2_nood_variant.cpp':
+        source = source.replace('    void* bhkCharacterProxy_MarkRead();', '')
+        source = source.replace('    void* hkpCharacterProxy_getPosition();', '')
+        source = source.replace('                bhkCharacterProxy_MarkRead();', '                FnvCharacter::markRead(this);')
+        source = source.replace('n->hkpCharacterProxy_getPosition();', 'reinterpret_cast<FnvCharacter::ProxyPosition*>(n)->get();')
+        header += proxy
         source = replace_region(source, 'struct S00c70550_Point3\n', '#pragma strict_gs_check(pop)', '''
 #include "fnv_win32_fall_state.h"
 NiPoint3& __cdecl SetNiPoint3FromHkVector4(NiPoint3&, const hkVector4&);
@@ -38,6 +68,9 @@ float FnvCharacter::PositionView::fallDistance()
         return header + source.replace('hit->bhkCharacterController_GetFallDistance()',
                                        'reinterpret_cast<FnvCharacter::PositionView*>(hit)->fallDistance()')
     if path == 'src/staging/blk_00cc0000_od_o2_nood_variant_rtm_variant.cpp':
+        header += proxy
+        source = source.replace('    const void* bhkCharacterProxy_MarkRead();', '')
+        source = source.replace('arInput->bhkCharacterProxy_MarkRead();', 'FnvCharacter::markRead(arInput);')
         source = source.replace('struct S00cd3fb0_FUN_00c70550_class { float bhkCharacterController_GetFallDistance(); };', '')
         source = source.replace('((S00cd3fb0_FUN_00c70550_class*)arInput)->bhkCharacterController_GetFallDistance()',
                                 'reinterpret_cast<FnvCharacter::PositionView*>(arInput)->fallDistance()')
@@ -51,6 +84,13 @@ float FnvCharacter::PositionView::fallDistance()
                                 'reinterpret_cast<FnvCharacter::PositionView*>(arInput)->position(&reciprocal.v);')
         expected = 3
     elif path == 'src/staging/blk_00cc0000_o2_rtm_variant.cpp':
+        header += proxy
+        source = source.replace('    void bhkCharacterProxy_MarkRead();', '')
+        source = source.replace('    __m128* hkpCharacterProxy_getPosition();', '')
+        source = source.replace('arInput->bhkCharacterProxy_MarkRead();', 'FnvCharacter::markRead(arInput);')
+        source = source.replace('__m128* parent = (__m128*)&DAT_01267e30;', 'const __m128* parent = (const __m128*)&DAT_01267e30;')
+        source = source.replace('parentObject->hkpCharacterProxy_getPosition()',
+                                'static_cast<const __m128*>(reinterpret_cast<FnvCharacter::ProxyPosition*>(parentObject)->get())')
         source = source.replace('    void SubtractVectors(GroundVector* arPos);', '')
         source = source.replace('arInput->SubtractVectors(&position);',
                                 'reinterpret_cast<FnvCharacter::PositionView*>(arInput)->position(&position);')
