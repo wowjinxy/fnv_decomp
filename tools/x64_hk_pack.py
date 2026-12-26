@@ -1,6 +1,7 @@
 """Native Win32 packfile header: DBC860, DBDA20 and its string operations."""
 from x64_hk_text import STRINGS
 from x64_hk_string_map import port_string_map
+from x64_hk_binary_arrays import port_binary_arrays
 
 PACK = 'src/havok/common/serialize/packfile/hkpackfilewriter.cpp'
 BINARY = 'src/havok/common/serialize/packfile/binary/hkbinarypackfilewriter.cpp'
@@ -51,8 +52,10 @@ def port_hk_pack(source, path):
     for (int i = 0; i < m_pendingObjects.m_iElementCount; i++)''')
         cut('struct FUN_00dbdd40_s\n', 'struct DepthLimit\n', '#include "fnv_win32_hk_sections.inl"\n')
         cut('extern "C" void __cdecl hkPackfileWriter_sectionTagToIndex(void);', 'struct DbFirst\n')
-        cut('template <int SIZE> __forceinline void memCpyOneAlignedXdbdd40', 'struct hkMapDF6\n',
-            'void __cdecl ResizeAudioStream(void* mem, void* array, int sizeElem);\n')
+        cut('template <int SIZE> __forceinline void memCpyOneAlignedXdbdd40', 'struct hkMapDF6\n')
+        change('ResizeAudioStream(sg2->m_heap, exports, 8);',
+               'static_assert(sizeof(FixupLinkPair) == 8);\n'
+               '            hkArrayUtil::_reserveMore(sg2->heap(), exports, 8);')
         cut('struct S00dbddc0_Base\n', 'namespace fnv_00dbe680 {')
         cut('struct hkStringMapDF6\n', 'struct SectionDF6\n', '''struct hkStringMapDF6 : FnvHkStringMap {
     ~hkStringMapDF6() throw() { release(); }
@@ -137,4 +140,5 @@ struct Dbc860Sink
                'hkPackfileWriter_getCurrentVersion(header.version, sizeof(header.version));')
         change('CopyIfNonEmpty(&header.guid, writer->m_0c, 0x10);',
                'CopyIfNonEmpty(header.version, static_cast<const char*>(writer->m_0c), sizeof(header.version));')
+        source = port_binary_arrays(source)
     return '#include "fnv_win32_hk_pack.h"\n' + source

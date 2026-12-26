@@ -681,7 +681,66 @@ static void testWriterSections() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static unsigned position, padding;
+static unsigned __fastcall tellPosition(void*, void*) { return position; }
+static void __fastcall capturePadding(void*, void*, void* p, unsigned n) {
+    assert(!padding && n);
+    for (unsigned i = 0; i < n; ++i)
+        assert(static_cast<unsigned char*>(p)[i] == 0xff);
+    padding = n;
+}
+
+static void testBinaryArrays() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    FUN_00dbd820_pair borrowed{1, 2};
+    FUN_00dbd820_cls pairs{&borrowed, 1, 0x80000001u};
+    pairs.AppendPair({3, 4});
+    pairs.AppendPair({5, 6});
+    assert(pairs.m_data != &borrowed && pairs.m_iElementCount == 3);
+    for (unsigned i = 0; i < 3; ++i)
+        assert(pairs.m_data[i].first == 2*i+1 && pairs.m_data[i].second == 2*i+2);
+    heap.bufFree(pairs.m_data, pairs.m_flags * sizeof(borrowed));
+
+    SectionTagsPrivate::Writer writer{};
+    SectionTagsPrivate::Context context{};
+    const char* tags[] = {"x", "0123456789abcdefghi", "0123456789abcdefghi_more"};
+    writer.tags = tags;
+    for (int n : {1, 2, 3, 1}) {
+        writer.tagCount = n;
+        writer.hkBinaryPackfileWriter_fillSectionTags(&context);
+        auto& arr = context.headers;
+        assert(arr.size == n && arr.getCapacity() >= n);
+        for (int i = 0; i < n; ++i) {
+            unsigned char expected[48];
+            std::memset(expected, 0xff, sizeof(expected));
+            if (i == 0) {
+                expected[0] = 'x';
+                std::memset(expected + 1, 0, 18);
+            } else
+                std::memcpy(expected, tags[i], 19);
+            assert(!std::memcmp(&arr.data[i], expected, sizeof(expected)));
+        }
+    }
+    heap.bufFree(context.headers.data, context.headers.getCapacity() * 48);
+    void* slots[9] = {};
+    slots[4] = reinterpret_cast<void*>(&capturePadding);
+    slots[8] = reinterpret_cast<void*>(&tellPosition);
+    void** table = slots;
+    for (unsigned alignment : {4u, 16u, 32u, 64u, 128u}) {
+        for (position = 0; position <= alignment; ++position) {
+            padding = 0;
+            padUp(reinterpret_cast<S00dbcdd0_Obj*>(&table), alignment);
+            assert(padding == ((0u - position) & (alignment - 1)));
+        }
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testBinaryArrays();
     testWriterSections();
     testStringMap();
     testOwnedStrings();

@@ -2448,3 +2448,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   and 1431 startup blockers (7180 visited). Full game still blocked.
   Next: C90940 growth of eight-byte pairs at DBD847, DBD2F1 and DBE4A2.
   Link log SHA256: ba9875cbb23875ddb86b3740aea9198dc421c658a5658f661c181f6e97536245.
+
+### Win32: binary writer header array, alignment and pair growth
+
+* DBD620 calls DBC7A0, DBC860 and DBD720. The retail save call passes
+  options, the stream at context+1c, the section count at +8 and the sink
+  at +20. Restore the actual header call in place of the arithmetic helper.
+  DBD847, DBD2F1 and DBE4A2 reserve eight-byte records via C90940.
+* Win32 /Od and /O2 text, pack and ragdoll checks passed: compared all 48
+  bytes per section including the 19-byte copy limit, growth and shrink,
+  tested borrowed and owned pair arrays and 4/16/32/64/128-byte padding.
+  This is not an end-to-end save. Rebuilt 1947/1949; strict hksec3 ->
+  hkpacktags26: 121050 -> 121045 (-5 names, -7 mentions), no additions,
+  same 575 duplicates and 1431 startup blockers (7180 visited).
+  Next: reconcile the context lifetime at DBD8A0/DBD910 before joining
+  the object and deferred write paths. No executable yet.
+  Link log SHA256: 127aa8c30ca199401eaf72914273a9f3d09a71a87b7695196486ee1f32e10a0f.

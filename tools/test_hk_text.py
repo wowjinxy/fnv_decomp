@@ -18,7 +18,7 @@ from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 from x64_hk_string_map import FIRST, MAP
-from x64_hk_pack import PACK, POINTER_MAP
+from x64_hk_pack import BINARY, PACK, POINTER_MAP
 
 
 def main():
@@ -143,6 +143,13 @@ def main():
     assert '#include "fnv_win32_hk_sections.inl"' in (sources / PACK).read_text(encoding='latin1')
     code += '#include <fnv_win32_hk_sections.inl>\n'
     code += function((sources / POINTER_MAP).read_text(encoding='latin1'), '// @fnv 0x00cb1930')
+    binary = (sources / BINARY).read_text(encoding='latin1')
+    code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb10b0')
+    code += function(binary, '// @fnv 0x00dbd720')
+    code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
+    code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]
+    code += function(binary, '// @fnv 0x00dbd820')
+    code += binary[binary.index('struct S00dbcdd0_Obj'):binary.index('void S00dbcdd0_Entry(')]
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
