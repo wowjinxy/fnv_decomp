@@ -2550,3 +2550,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). Full link still fails. Next: check CB1870
   growth before binding insertion and the E02CB0 deep-copy dependency.
   Link log SHA256: 918dd7cc693b5c34db553a2519b33b9195f4cb3f489591a86a1fbc5997a369c9.
+
+### Win32: pointer table growth, tree insert and monitor record reader
+
+* CB1870 grows before probing if twice the count exceeds the mask.
+  CB1AC0 uses at least eight slots, reinserts live pairs in index order
+  and respects the old borrowed flag. CB1A90 clears keys before releasing
+  owned storage. D08940 now inserts through the real allocator.
+* All three E0CD20 reader bodies were identical. Keep unit 1796 as
+  provider, verifying each body before removing the duplicate variants.
+  DDC44D passes the same pointer table; DDC41E reserves eight slots for
+  zero requested items and DDC61F releases it before A29680 (ret).
+* Rebuilt six units. Text, packfile and ragdoll checks passed /Od and
+  /O2. Covered borrowed and owned growth, repeated key replacement,
+  real tree writes, all ten monitor tags, extra keys for L/O, skipped
+  small words and the unknown-tag stop. No full statistics capture yet.
+  Strict hkptrcache26a -> hkptrgrowth26a: 120987 -> 120981 (-6 names,
+  -10 mentions), duplicates 575 -> 574, no additions. Same 1431 startup
+  blockers (7180 visited). Next: E02CB0 cache copy and layout conversion;
+  the full game remains unlinked.
+  Link log SHA256: 710434d64a0d0392fa94cb6ca0fc94805891cc7234abc1b03722a21ab2dfff67.

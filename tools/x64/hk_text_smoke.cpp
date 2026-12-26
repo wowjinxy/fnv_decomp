@@ -715,15 +715,32 @@ static __declspec(noinline) void countWithoutWriting(hkStreamWriter& stream) {
 }
 
 namespace TreeActivation {
-static int inserts;
-static FUN_00cb18f0_t* expected;
-static const char* keyToInsert;
-
-void Sink::hkMapBase_unsigned_long_unsigned_long_hkMapOperations_unsigned_long_insert(void* heap, int key, int value) {
-    assert(reinterpret_cast<void*>(this) == expected);
-    assert(heap == &hkMemoryRouter::getInstance().heap());
-    assert(key == reinterpret_cast<int>(keyToInsert) && value == 1);
-    ++inserts;
+static void testRecords(hkMemoryAllocator& heap) {
+    FUN_00cb18f0_t map{0, 0, -1};
+    map.rehash(heap, 8);
+    char tags[] = "ELMNOPSTlp?X";
+    static const int sizes[] = {3, 4, 2, 1, 4, 1, 3, 3, 3, 1, 1, 1};
+    int records[48] = {9};
+    int n = 1;
+    for (int i = 0; i < 12; ++i) {
+        records[n] = reinterpret_cast<int>(&tags[i]);
+        if (sizes[i] == 4)
+            records[n + 3] = 0x1000 + i;
+        n += sizes[i];
+    }
+    ProcessRecords(reinterpret_cast<unsigned char*>(records),
+                   reinterpret_cast<unsigned char*>(records + n), &map);
+    assert(map.m_iValueAfterStandIn == 13 && map.m_iPairCount == 31);
+    int out;
+    for (int i = 0; i < 11; ++i) {
+        int key = reinterpret_cast<int>(&tags[i]);
+        assert(!LookupBucketValue(&map, 0, key, &out) && out == key);
+    }
+    assert(!LookupBucketValue(&map, 0, 0x1001, &out) && out == 0x1001);
+    assert(!LookupBucketValue(&map, 0, 0x1004, &out) && out == 0x1004);
+    assert(LookupBucketValue(&map, 0, 9, &out));
+    assert(LookupBucketValue(&map, 0, reinterpret_cast<int>(&tags[11]), &out));
+    map.release(heap);
 }
 
 static void test() {
@@ -747,13 +764,26 @@ static void test() {
     assert(!LookupBucketValue(&map, 0, 0x70, &out) && !out);
     assert(!LookupBucketValue(&map, 0, 0xf0, &out) && out == 99);
     assert(LookupBucketValue(&map, 0, 0x170, &out) == 1 && out == 99);
-    expected = &map;
-    keyToInsert = reinterpret_cast<const char*>(0x170);
+    map.m_iValueAfterStandIn |= 0x80000000u;
+    const auto keyToInsert = reinterpret_cast<const char*>(0x170);
     owner.hkpAabbTreeWorldManager_queueActivated(reinterpret_cast<const char*>(0x70));
     owner.hkpAabbTreeWorldManager_queueActivated(reinterpret_cast<const char*>(0xf0));
-    assert(inserts == 0);
+    assert(words[15] == 0 && words[1] == 99);
     owner.hkpAabbTreeWorldManager_queueActivated(keyToInsert);
-    assert(inserts == 1);
+    assert(!LookupBucketValue(&map, 0, 0x170, &out) && out == 1);
+    assert(!map.insert(heap, 0x170, 55));
+    assert(map.insert(heap, 0x1f0, 88));
+    assert(map.m_iPairCount == 7);
+    assert(map.insert(heap, 0x270, 9));
+    assert(map.m_iPairCount == 15 && map.m_iValueAfterStandIn == 5);
+    assert(!LookupBucketValue(&map, 0, 0x170, &out) && out == 55);
+    assert(words[14] == 0x70 && words[1] == 99);
+    map.release(heap);
+    map = {reinterpret_cast<int>(words), int(0x80000004u), 7};
+    map.release(heap);
+    for (int i = 0; i < 16; i += 2) assert(words[i] == -1);
+    assert(words[1] == 99 && map.m_iValueAfterStandIn == INT_MIN);
+    testRecords(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }
 }

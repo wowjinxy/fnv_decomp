@@ -21,6 +21,7 @@ from x64_hk_pack import BINARY, PACK, POINTER_MAP
 from x64_hk_layout import NATIVE, VERSION, PLATFORM
 from x64_hk_offset import OFFSET
 from x64_hk_ptr_lookup import TREE
+from x64_hk_writers import MONITOR, MONITORS
 
 
 def main():
@@ -167,9 +168,17 @@ def main():
     code += '#include <fnv_win32_hk_ptr_lookup.h>\n'
     code += function(pointers, '// @fnv 0x00cb18f0')
     code += function(pointers, '// @fnv 0x00cb1980')
+    assert '#include "fnv_win32_hk_ptr_insert.inl"' in pointers
+    code += '#include <fnv_win32_hk_ptr_insert.inl>\n'
+    for path in MONITORS:
+        monitor = (sources / path).read_text(encoding='latin1')
+        if path == MONITOR + '.cpp':
+            code += function(monitor, '// @fnv 0x00e0cd20')
+        else:
+            assert 'void __cdecl ProcessRecords(' not in monitor
     tree = (sources / TREE).read_text(encoding='latin1')
     code += 'namespace TreeActivation {\n'
-    code += tree[tree.index('struct Sink {'):tree.index('// @fnv 0x00d08940')]
+    code += tree[tree.index('struct FUN_00d08940_shell {'):tree.index('// @fnv 0x00d08940')]
     code += function(tree, '// @fnv 0x00d08940') + '}\n'
     code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb10b0')
     code += function(binary, '// @fnv 0x00dbd720')
