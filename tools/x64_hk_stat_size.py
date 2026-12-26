@@ -36,6 +36,18 @@ def port_stat_size(source, path):
         start = source.index(first)
         change(source[start:source.index(last, start)], replacement)
 
+    if path.endswith('/hkpworldobject.cpp'):
+        cut('    const auto report = [&](const char* name, const auto& array, int stride)',
+            '    const auto& bounds = m_kCollidable.m_boundingVolumeData;', '''    static_assert(sizeof(hkpLinkedCollidable::CollisionKeyEntry) == 8);
+    static_assert(sizeof(WorldObjectProperty) == 16);
+    FnvHkStats::reportWorldArray(collector, "CollAgtPtr", m_kCollidable.m_collisionEntries, sizeof(hkpLinkedCollidable::CollisionKeyEntry));
+    FnvHkStats::reportWorldArray(collector, "Properties", m_properties);
+''')
+        for index, stride in (('Aabbs', 32), ('Keys', 4)):
+            args = f'"ChildShapeAabbs", bounds.m_pChildShape{index}, count * {stride}, '
+            change('collector->AddMemoryChunk(1, ' + args + f'count * {stride});',
+                   'collector->addNormalChunk(' + args + '0);')
+        source = '#include "fnv_win32_hk_world_stats.h"\n' + source
     if path in ARRAY_USERS:
         source, count = re.subn(
             r'^(?:unsigned int|int|void\*) (?:__cdecl )?hkStatisticsCollector_getAllocatedSize'

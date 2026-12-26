@@ -3456,3 +3456,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   frontier (7180 visited, 1431 stops). No EXE. Next: verified leaf
   descriptors for the world object and phantom; world export remains open.
   Link log SHA256: 735b57acd81a673079684014524df74b1198da5adf9e547a8b85732e603134ca.
+
+### 2026-12-26: Win32 world-object and phantom reflection and statistics
+
+* FBE880/FBF430: 140/164-byte objects. Replaced initializer argument
+  placeholders with eight plus two fields, two enums, seven items and
+  native parent and nested-class links. Both listener lists are ignored
+  by serialization. Tests cover 211 plain records and 696 fields.
+* CF2AE0/D4CD60/D1F620 call D07CF0, then CD2B00 on the base. Restored
+  D06F80 heap size queries and D06FB0 for both child buffers. Collision
+  entries use stride 8 despite byte storage, properties 16, listeners 4.
+* hkinfo26a -> hkph26d: seven compiled units. Reviewed both early const
+  mismatches; all three consumers now refer to the mutable descriptor.
+  Strict 120375 -> 120361 (-14, no additions); same 567 duplicates,
+  3020 inputs, 7180 visited, same 1431 startup stops. No EXE.
+* test_hk_text /Od and /O2 passed including heap rounding, capacity flags,
+  borrowed array exclusion and normal chunks. Not a world simulation test.
+  Next descriptor dependencies: constraint data, collision and convex list
+  filters; world configuration also requires its defaults table.
+  Link log SHA256: 90fe9d0adc04f9fc82b48def570e77cf1121c452d5dcd85de2351f1057d816ac.

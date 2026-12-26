@@ -1,3 +1,5 @@
+#include <fnv_win32_hk_world_stats.h>
+
 static void testCollectorWalk() {
     using namespace FnvHkStats;
     struct Heap : bhkMemoryAllocator {
@@ -25,6 +27,37 @@ static void testCollectorWalk() {
     hkMemoryRouter router;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    {
+        struct Capture : hkStatisticsCollector {
+            Capture() : hkStatisticsCollector(nullptr) {}
+            int used = 0, allocated = 0, expectedKind = 3;
+            void addReferencedObject(const char*, const void*, int) override { std::abort(); }
+            void addObject(const hkClass*, const char*, const void*, int) override { std::abort(); }
+            void beginObject(const char*) override { std::abort(); }
+            void endObject() override { std::abort(); }
+            void AddMemoryChunk(int kind, const char*, const void*, int size, int actual) override {
+                assert(kind == expectedKind);
+                used = size;
+                allocated = actual;
+            }
+        } capture;
+        char bytes[32]{};
+        hkArray<char> entries(bytes, 2, 4);
+        reportWorldArray(&capture, "CollAgtPtr", entries, 8);
+        assert(!heap.queries && !capture.used);
+        capture.m_includeUnmanagedArrayMemory = 1;
+        reportWorldArray(&capture, "CollAgtPtr", entries, 8);
+        assert(heap.queries == 1 && capture.used == 16 && capture.allocated == 34);
+        void* listeners[4]{};
+        hkArray<void*> list(listeners, 3, 4);
+        list.m_iCapacityState |= 0x40000000;
+        reportWorldArray(&capture, "OvrlapLisPtr", list);
+        assert(heap.queries == 2 && capture.used == 12 && capture.allocated == 18);
+        capture.expectedKind = 1;
+        capture.addNormalChunk("ChildShapeAabbs", bytes, 32, 0);
+        assert(heap.queries == 3 && capture.used == 32 && capture.allocated == 34);
+        heap.queries = 0;
+    }
     struct Sample : hkReferencedObject {
         mutable int visits = 0;
         mutable const hkClass* observed = nullptr;

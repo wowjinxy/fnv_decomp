@@ -236,7 +236,7 @@ static void checkRootTypes() {
     unsigned links = 0;
     unsigned enums = 0, items = 0;
     unsigned enumLinks = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 209);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 211);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
@@ -268,7 +268,7 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 686 && links == 84 && enums == 38 && items == 350 && enumLinks == 32);
+    assert(total == 696 && links == 87 && enums == 40 && items == 357 && enumLinks == 32);
     assert(g_0126cae8.GetDeclaredMember(1).m_class == &g_0126cae8);
     assert(g_0126cae8.GetDeclaredMember(5).m_class == &g_0126ca58);
     assert(g_0126cab8.GetDeclaredMember(1).m_class == &g_0126ca88);
@@ -337,6 +337,19 @@ static void checkRootTypes() {
     assert(hkAabbClass.m_declaredMembers.m_data[1].m_offset == 16);
     assert(g_01268910.m_parent == &ref && g_01268910.m_objectSize == 16);
     assert(g_01269b84.m_parent == &g_01268910 && ref.hkClass_isSuperClass(g_01269b84));
+    assert(g_01268808.m_parent == &ref && g_01268808.m_objectSize == 140);
+    assert(g_0126902c.m_parent == &g_01268808 && g_0126902c.m_objectSize == 164);
+    assert(g_01268808.m_declaredEnums.m_iElementCount == 2);
+    const auto& broadPhase = g_01268808.m_declaredEnums.m_data[1];
+    assert(broadPhase.m_items.m_iElementCount == 5);
+    assert(!std::strcmp(broadPhase.m_items.m_data[2].name, "BROAD_PHASE_PHANTOM"));
+    assert(g_01268808.m_declaredMembers.m_data[2].m_class == &g_0126961c);
+    assert(g_01268808.m_declaredMembers.m_data[5].m_class == &g_012695bc);
+    for (int i = 0; i < 2; ++i) {
+        const auto& list = g_0126902c.m_declaredMembers.m_data[i];
+        assert(list.m_offset == 140 + i * 12 && list.m_flags == hkClassMember::SERIALIZE_IGNORED);
+        assert(list.m_type == hkClassMember::TYPE_ARRAY && list.m_subtype == hkClassMember::TYPE_POINTER);
+    }
 
     hkClass empty{}, child{};
     empty.m_parent = &g_01268748;

@@ -10,6 +10,19 @@ Attribute pointers are null.
 # Owner VA -> ordered (enum name, ordered (signed value, item name) pairs).
 # Extended mesh (01268e24) supplies member types before its defaults are ported.
 ENUMS = {
+    0x01268808: (
+        ('MtChecks', (
+            (0, 'MULTI_THREADING_CHECKS_ENABLE'),
+            (1, 'MULTI_THREADING_CHECKS_IGNORE'),
+        )),
+        ('BroadPhaseType', (
+            (0, 'BROAD_PHASE_INVALID'),
+            (1, 'BROAD_PHASE_ENTITY'),
+            (2, 'BROAD_PHASE_PHANTOM'),
+            (3, 'BROAD_PHASE_BORDER'),
+            (4, 'BROAD_PHASE_MAX_ID'),
+        )),
+    ),
     0x0126ca58: (
         ('Type', (
             (0, 'TYPE_VOID'),
@@ -550,6 +563,21 @@ MEMBER_ENUMS = {
 }
 
 RECORDS = {
+    # FBE880, FBF430: world pointers and both listener arrays are ignored by serialization.
+    0x01268808: ('hkpWorldObject', 0x01268748, 140, 0, 0, 0, 0, (
+        ('world', 20, 0, 0, 1024, 8),
+        ('userData', 30, 0, 0, 0, 12),
+        ('collidable', 25, 0, 0, 0, 16, 0x0126961c),
+        ('multiThreadCheck', 25, 0, 0, 0, 108, 0x012695ec),
+        ('name', 33, 0, 0, 0, 116),
+        ('properties', 22, 25, 0, 0, 120, 0x012695bc),
+        ('aiData', 20, 0, 0, 1024, 132),
+        ('treeData', 20, 0, 0, 1024, 136),
+    )),
+    0x0126902c: ('hkpPhantom', 0x01268808, 164, 0, 0, 0, 0, (
+        ('overlapListeners', 22, 20, 0, 1024, 140),
+        ('phantomListeners', 22, 20, 0, 1024, 152),
+    )),
     0x0126ca58: ('hkClassMember', 0x00000000, 24, 0, 0, 0, 0x00dfe180, (
         ('name', 29, 0, 0, 0, 0),
         ('class', 20, 25, 0, 0, 4, 0x0126cae8),

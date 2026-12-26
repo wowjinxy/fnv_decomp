@@ -197,6 +197,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x01268808, 0x0126902c,
     0x0126ca58, 0x0126ca88, 0x0126cab8, 0x0126cae8,
     0x0126a168, 0x0126bc90,
     0x0126961c, 0x012698bc, 0x012695ec, 0x01269ce8,
@@ -218,6 +219,36 @@ _GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|(?:unsign
 
 
 def port_getters(source, path):
+    if path.endswith(('/hkpaabbphantom.cpp', '/hkpcachingshapephantom.cpp', '/hkpsimpleshapephantom.cpp')):
+        source = source.replace('extern const hkClassD1F6 DAT_0126902c;', 'extern hkClass g_0126902c;')
+        source = source.replace('extern const hkClass DAT_0126902c;', 'extern hkClass g_0126902c;')
+        source = source.replace('DAT_0126902c', 'g_0126902c')
+        if path.endswith('/hkpcachingshapephantom.cpp'):
+            a = source.index('void WritePhantomLists();')
+            source = source[:a] + source[source.index('// @fnv 0x00d4d090', a):]
+            source = source.replace('WritePhantomLists(this, collector,', 'hkpPhantom::calcContentStatistics(collector,')
+        if path.endswith('/hkpsimpleshapephantom.cpp'):
+            a = source.index('    // 0x00d07cf0 is the phantom listener')
+            source = source[:a] + source[source.index('    void CollectStatistics(', a):]
+            source = source.replace('WritePhantomLists(collector,', 'hkpPhantom::calcContentStatistics(collector,')
+    if path.endswith('/hkpphantom.cpp'):
+        source = '#include "fnv_win32_hk_world_stats.h"\n' + source
+        source = source.replace('class PhArchive;\nstruct PhTag;\n', '')
+        source = source.replace('    void WriteToStream(PhArchive*, PhTag*);\n', '')
+        source = source.replace('    void WritePhantomLists(PhArchive*, int);\n', '')
+        a = source.index('class PhArchive {')
+        b = source.index('\n}', source.index('    int overlapCapacity =', a))
+        source = source[:a] + '''extern hkClass g_01268808;
+static_assert(offsetof(hkpPhantom, m_overlapListeners) == 0x8c);
+static_assert(offsetof(hkpPhantom, m_phantomListeners) == 0x98);
+static_assert(sizeof(hkpPhantom) == 0xa4);
+
+// @fnv 0x00d07cf0
+void hkpPhantom::calcContentStatistics(hkStatisticsCollector* collector, const hkClass*) const
+{
+    hkpWorldObject::calcContentStatistics(collector, &g_01268808);
+    FnvHkStats::reportWorldArray(collector, "OvrlapLisPtr", m_overlapListeners);
+    FnvHkStats::reportWorldArray(collector, "PhantmLisPtr", m_phantomListeners);''' + source[b:]
     if path.endswith(('/hkinspectprocess.cpp', '/hkinspectprocess_ehsc_noehsc_variant.cpp',
                       '/hkobjectcopier_gs_ehsc_nogs_noehsc_variant.cpp')):
         source = source.replace('DAT_0126cae8', 'g_0126cae8')
