@@ -2830,3 +2830,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 1431 startup names unchanged (7180 visited, 3020 objects).
   No EXE. Next: default error and HavokError map clears at +8 and +14.
   Link log SHA256: d09a06877cf20ffcc787551e6670e8170db01d1224b9b62f3ed9e31dd589dc22.
+
+### Win32 Havok diagnostic filters (2026-12-26)
+
+* The game handler has a pointer map at +14, not +08 (the latter is the
+  default handler). 6265C0/626600 call 4A4840 for the router heap, then
+  forward the original arguments to CB1870/CB1FE0. CB1FE0 selects at
+  least eight slots, not a D3DX bitset. 625BD0 -> 6264F0 -> CB1A90
+  releases owned pairs after file/line processing. 626630 is the
+  three-word base initialization, folded into the map constructor.
+* D2B3B0 writes one byte. D2B600 appends a 32-bit section ID; D2B6B0
+  frees owned sections before filters. 010CE5D4 and 0102E388 remain
+  unresolved on unit 1810 in the strict game link. The isolated test
+  supplies address markers for table stores only; no virtual dispatch.
+* Rebuilt 4 units. /Od and /O2 filter, section, ownership, statistics,
+  packfile and ragdoll tests passed. Strict hkreset26b -> hkfilter26a:
+  120744 -> 120718 (-26 names, -28 mentions), no additions; 572
+  duplicate names and 1431 startup names unchanged (7180 visited,
+  3020 objects). No EXE. Next: verify diagnostic message dispatch,
+  callback signature, and stack tracing before unifying the two views.
+  Link log SHA256: 4f50917c4f2b670c32ce5729e77ba04c4dcc5f29f52421cf81c4562926a1f3d5.

@@ -151,6 +151,37 @@ static void testStatisticsTree() {
     const char* labels[] = {"Unknown", "Object ", "Normal ", "Alloc'd", "Array  ", "Other  ", "Unknown"};
     for (int i = -1; i <= 5; ++i)
         assert(!std::strcmp(hkStatisticsCollector_memoryTypeToCstring(i), labels[i + 1]));
+    {
+        FnvHkErrorKeys game;
+        FnvHkDefaultError err{};
+        err.sizeFlags = 0x8028;
+        assert(err.init(17, 42) == &err && err.table == DAT_010ce5d4);
+        assert(err.sizeFlags == 0x8028 && err.refs == 1 && err.callback == 17 && err.user == 42);
+        unsigned char state[] = {2, 3};
+        for (int i = 0; i < 2; ++i) {
+            game.disable(0x70, 1);
+            err.setEnabled(0x70, 0);
+        }
+        assert(game.m_iValueAfterStandIn == 1 && err.filters.m_iValueAfterStandIn == 1);
+        game.disable(0xf0, 1);
+        err.setEnabled(0xf0, 0);
+        assert(err.isEnabled(state, 0x70) == state && !state[0] && state[1] == 3);
+        game.enable(0x70);
+        err.setEnabled(0x70, 1);
+        assert(game.get(0x70, 7) == 7 && game.get(0xf0, 0) == 1);
+        assert(*err.isEnabled(state, 0x70) && !*err.isEnabled(state, 0xf0));
+        err.sectionBegin(17, nullptr);
+        err.sectionBegin(-12, "section");
+        game.reset();
+        err.enableAll();
+        assert(game.get(0xf0, 7) == 7 && *err.isEnabled(state, 0xf0));
+        assert(err.ids.count == 2 && err.ids.data[0] == 17 && err.ids.data[1] == -12);
+        err.sectionEnd();
+        assert(err.ids.count == 1);
+        assert(err.destroy(0) == &err && err.table == &DAT_0102e388);
+        assert(!err.ids.data && err.ids.capacity == 0x80000000u);
+    }
+    assert(!heap.live);
     Seen seen;
     seen.init();
     assert(seen.m_iPairCount == 7 && heap.live == 1);

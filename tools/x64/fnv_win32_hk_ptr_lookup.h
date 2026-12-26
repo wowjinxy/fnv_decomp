@@ -10,6 +10,7 @@ struct FUN_00cb18f0_t {
     int FindSlot(int key);
     int& valueAt(int slot) { return reinterpret_cast<int*>(m_uiStandInValue)[2 * slot + 1]; }
     void rehash(hkMemoryAllocator&, int slots);
+    void reservePairs(hkMemoryAllocator&, int count);
     int insert(hkMemoryAllocator&, int key, int value);
     void release(hkMemoryAllocator&);
     void RemoveEntry(int slot);

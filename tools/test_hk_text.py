@@ -221,6 +221,14 @@ def main():
     code += '#include <fnv_win32_hk_stat_base.inl>\nusing hkArrayCharLocalForm = FnvHkStats::Commands;\n'
     code += function(stats, '// @fnv 0x00ddf370') + '#include <fnv_win32_hk_stat_stream.inl>\n'
     code += '#include <fnv_win32_hk_stat_reset.inl>\n'
+    game_errors = (sources / 'src/havok/unplaced/havokstream.cpp').read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_error_keys.inl>\n'
+    key_dtor = game_errors.split('// @fnv 0x00625bd0\n')[1].splitlines()[0]
+    assert key_dtor == 'FnvHkErrorKeys::~FnvHkErrorKeys() = default;'
+    code += key_dtor + '\n'
+    # Address-only sentinels for the two table stores. Never dispatch through
+    # these; neither definition is present in the strict game build.
+    code += 'char DAT_010ce5d4[4]; int DAT_0102e388;\n#include <fnv_win32_hk_error_filter.inl>\n'
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

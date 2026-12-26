@@ -20,6 +20,15 @@ void FUN_00cb18f0_t::rehash(hkMemoryAllocator& heap, int slots) {
     if (!borrowed) heap.blockFree(old, oldCount * 8);
 }
 
+// @fnv 0x00cb1fe0
+void FUN_00cb18f0_t::reservePairs(hkMemoryAllocator& heap, int count) {
+    const int needed = static_cast<int>(2u * count);
+    int slots = 8;
+    while (slots < needed)
+        slots = static_cast<int>(2u * slots);
+    rehash(heap, slots);
+}
+
 // @fnv 0x00cb1870
 int FUN_00cb18f0_t::insert(hkMemoryAllocator& heap, int key, int value) {
     if (static_cast<int>(static_cast<unsigned>(m_iValueAfterStandIn) * 2) > m_iPairCount)
