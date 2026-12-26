@@ -2713,3 +2713,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). Still unresolved: three names for the
   CB0B10 default slot and the RTM type-name copy at 2834.
   Link log SHA256: 5d67543146e03bad83660b7c48cc7bbd40914de31008fba09788e238cdf8d136.
+
+### Win32 Havok tagged strings (2026-12-26)
+
+* CB0B10 tests the untagged address before doing any work. The low bit
+  denotes ownership; only owned strings go through C856C0. CB0AA0 and
+  CB0AD0 duplicate with the router heap. The empty slot at 01268358
+  is zero-initialized. CB0BD0 duplicates the source, not its end pointer.
+* Rebuilt eight units including both statistics collectors, the class
+  registry, HKX scene/texture/animation teardown and RTM type-name copy.
+  COFF references reach the shared implementation. Kept the visual
+  debugger separate pending review of its compatibility allocator.
+* Win32 /Od and /O2 text, packfile and ragdoll tests passed. Checked
+  borrowed storage, same-pointer assignment with a changed limit,
+  replacement, double cleanup and a monitor name surviving its temporary.
+* Strict hkstrcalls26a -> hktagged26a: 120831 -> 120817 (-14 names,
+  -21 mentions), no additions, same 574 duplicates and 1431 startup
+  blockers (7180 visited, 3020 objects). No executable or gameplay test.
+  Link log SHA256: 38e91e7f33f3ae39dedb88fcfd618e495e9de1fd7be06a5f58c70c92a10a077d.

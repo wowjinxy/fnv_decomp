@@ -185,6 +185,14 @@ def main():
     code += tree[tree.index('struct FUN_00d08940_shell {'):tree.index('// @fnv 0x00d08940')]
     code += function(tree, '// @fnv 0x00d08940') + '}\n'
     code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb10b0')
+    stage = (sources / 'src/staging/blk_00ca0000_o2.cpp').read_text(encoding='latin1')
+    assert '#include "fnv_win32_hk_tagged.inl"' in stage
+    code += 'namespace fnv_00cb0ad0 {\n' + function(stage, '// @fnv 0x00cb0ad0') + '}\n'
+    code += function(stage, '// @fnv 0x00cb0aa0') + '#include <fnv_win32_hk_tagged.inl>\n'
+    code += stage[stage.index('struct CB0StringPtr\n'):stage.index('// @fnv 0x00cb0bd0')]
+    code += function(stage, '// @fnv 0x00cb0bd0')
+    stats = (sources / 'src/havok/common/base/debugutil/statisticscollector/stream/hkstreamstatisticscollector.cpp').read_text(encoding='latin1')
+    code += stats[stats.index('struct MonitorString\n'):stats.index('struct MonitorStrings\n')]
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

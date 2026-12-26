@@ -641,6 +641,45 @@ static void testOwnedStrings() {
         }
     }
     hkMemoryRouter::easyFree(heap, nullptr);
+    alignas(4) char borrowed[] = "monitor";
+    unsigned slot = reinterpret_cast<unsigned>(borrowed);
+    FnvHkTagged::assign(&slot, borrowed, 0);
+    assert(FnvHkTagged::read(&slot) == borrowed && !heap.pending);
+    FnvHkTagged::release(&slot);
+    assert(!slot && !heap.pending);
+    FnvHkTagged::construct(&slot, borrowed);
+    const unsigned saved = slot;
+    assert((slot & 1) && heap.pending == 24);
+    FnvHkTagged::assign(&slot, FnvHkTagged::read(&slot), 0);
+    assert(slot == saved && heap.pending == 24);
+    FnvHkTagged::assign(&slot, borrowed, 3);
+    assert(!std::strcmp(FnvHkTagged::read(&slot), "mon") && heap.pending == 20);
+    FnvHkTagged::release(&slot);
+    FnvHkTagged::release(&slot);
+    assert(!slot && !heap.pending);
+    struct CopyHeap : bhkMemoryAllocator {
+        int live = 0;
+        void* blockAlloc(int bytes) override {
+            assert(bytes == 24);
+            ++live;
+            return bhkMemoryAllocator::blockAlloc(bytes);
+        }
+        void blockFree(void* ptr, int bytes) override {
+            assert(bytes == 24 && live > 0);
+            --live;
+            bhkMemoryAllocator::blockFree(ptr, bytes);
+        }
+    } copies;
+    router.setHeap(&copies);
+    MonitorString temp, stored;
+    temp.InitializeTextHandle(borrowed);
+    stored.FUN_00cb0bd0(temp);
+    assert(copies.live == 2 && stored.tagged != temp.tagged);
+    temp.Object_UpdateFields_00cb0c00();
+    assert(!temp.tagged && copies.live == 1);
+    assert(!std::strcmp(FnvHkTagged::read(&stored.tagged), borrowed));
+    stored.Object_UpdateFields_00cb0c00();
+    assert(!copies.live);
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
