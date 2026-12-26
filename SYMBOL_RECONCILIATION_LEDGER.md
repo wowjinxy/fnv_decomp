@@ -4116,3 +4116,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: inspect CB1260 copy callers for overlap and return use
   separately; do not assume the CB1270 move contract.
   Link log SHA256: 254e1b311d2ff8d25a8635d57701ec7e4a27e73ebb9a9f7d3c92076098f3eee0.
+
+### 2026-12-26: Win32 Havok pose, world and clone copy calls
+
+* CB1260 jumps to EC44D0, whose overlap check includes the backwards
+  path at EC4694. Retain the existing overlap-safe implementation.
+  CDA127, C93C61, five CF7690 queue copies, CD9F2B/CD9F7B, and twelve
+  D85360-D856B0 clone sites use it. D85475 copies 12 bytes at +0xc;
+  D85698 copies 0x84 at +0x10. The old AllocateFillBlock label was
+  an array copy, not a byte fill. All 21 COFF calls remain; 20 have
+  unchanged code bytes and SetModelPose computes count * 48 directly
+  rather than multiplying by three and shifting left four.
+* hkfill26b -> hkcpy26a, units 261/1744/2333/2364/2793/2831.
+  Strict 3020 inputs: 120045 -> 120031 (-14 names, none added),
+  duplicates 567, startup 1431/7180 unchanged. _hkString_memCpy
+  also lost two mentions but still has six. Gamebryo 14-provider
+  link 0/0. No full game executable.
+* test_hk_pose_copy.py passed /Od and /O2 for three-bone local/model
+  copies, invalidation flags, guard bytes, overlap both ways and
+  return value. Owner, pack and text regressions passed both modes.
+  Next: six remaining C-name mentions and signed-size declarations;
+  keep the separate 16-byte-aligned copy helper out of that change.
+  Link log SHA256: 4613ff648d6cde2c1c83b7b28b26f0aaf77e3bee3b79b5f0ba441cc4211d356a.

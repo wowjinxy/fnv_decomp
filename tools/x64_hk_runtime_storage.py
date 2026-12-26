@@ -41,6 +41,37 @@ def port_memory_fill(s, path):
     return header + s
 
 
+# Counts of old declarations and verified PC CB1260 calls, respectively.
+_COPY_COUNTS = {
+    'src/fallout/ai/actor_o2_variant.cpp': (1, 1),
+    WORLD + 'hkpworld.cpp': (1, 1),
+    WORLD + 'util/hkpworldoperationqueue.cpp': (1, 5),
+    'src/staging/blk_00cc0000_o2.cpp': (1, 2),
+    'src/staging/blk_00d80000_o2.cpp': (10, 12),
+}
+
+
+def port_memory_copy(s, path):
+    header = '#include "fnv_win32_hk_copy.h"\n'
+    if path == STRING:
+        return header + s
+    if path not in _COPY_COUNTS:
+        return s
+    if path == 'src/staging/blk_00cc0000_o2.cpp':
+        s = s.replace('void __cdecl AllocateFillBlock(void* dst, int value, unsigned int size);', '')
+        s = s.replace('AllocateFillBlock(pose->m_pModelPose.m_data, *p, (unsigned int)(count * 3 * 16));',
+                      'hkString_memCpy(pose->m_pModelPose.m_data, reinterpret_cast<const void*>(*p), count * 48u);')
+    if path == 'src/staging/blk_00d80000_o2.cpp':
+        s = s.replace('void D85440MemCpy(void* dst, const void* src, int nbytes);', '')
+        s = s.replace('void __cdecl D85660MemCpy(void* pvDst, const void* pvSrc, int iNumBytes) throw();', '')
+        s = s.replace('D85440MemCpy(', 'hkString_memCpy(').replace('D85660MemCpy(', 'hkString_memCpy(')
+    s, n = re.subn(r'^(?:extern (?:"C" )?)?void\*? (?:__cdecl )?hkString_memCpy\(void\*[^;\n]+;\n',
+                   '', s, flags=re.M)
+    if (n, s.count('hkString_memCpy(')) != _COPY_COUNTS[path]:
+        raise ValueError(f'{path}: recheck CB1260 copy sites and declarations')
+    return header + s
+
+
 def port_runtime_storage(s, path):
     def change(old, new):
         nonlocal s
