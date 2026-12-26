@@ -6,6 +6,7 @@
 #define FNV64_HKMATRIX3_TRIVIAL_DEFAULT
 #include "hkMatrix3.h"
 #include "mapper.inl"
+#include "transform.inl"
 
 int main() {
     const float inf = std::numeric_limits<float>::infinity();
@@ -32,6 +33,14 @@ int main() {
     matrix.m_kColumn1 = q.scale;
     matrix.m_kColumn2 = q.scale;
     assert(matrix.isOk_00cd4af0());
+    S_cb2110_Foo transform;
+    transform.translation = q.translation;
+    transform.rotation.m_kColumn0 = q.scale;
+    transform.rotation.m_kColumn1 = q.scale;
+    transform.rotation.m_kColumn2 = q.scale;
+    // A finite but non-orthonormal basis passes this check.
+    bool ok = false;
+    assert(transform.hkTransform_isOk(&ok) == &ok && ok);
     const float invalid[] = {nan, inf, -inf};
     for (float x : invalid) {
         for (int i = 0; i != 4; ++i) {
@@ -42,6 +51,16 @@ int main() {
             assert(VectorCheckFinite4(&v, {out}) == out && !*out);
             assert(FnvHavok::normalized3(lane, 0.0001f) == (i == 3));
             assert(!*VectorIsNormalized4(&v, {out}, 0.0001f));
+            transform.translation = v;
+            assert(*transform.hkTransform_isOk(&ok) == (i == 3));
+            transform.translation = q.translation;
+            for (auto column : {&transform.rotation.m_kColumn0, &transform.rotation.m_kColumn1,
+                                &transform.rotation.m_kColumn2}) {
+                *column = v;
+                assert(bool(transform.rotation.isOk()) == (i == 3));
+                assert(*transform.hkTransform_isOk(&ok) == (i == 3));
+                *column = q.scale;
+            }
             for (auto column : {&matrix.m_kColumn0, &matrix.m_kColumn1, &matrix.m_kColumn2}) {
                 *column = v;
                 assert(bool(matrix.isOk_00cd4af0()) == (i == 3));

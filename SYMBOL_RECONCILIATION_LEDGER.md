@@ -1751,3 +1751,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   581 duplicate names and 1431 depth-six startup stops (7180 visited).
   LNK1120, no game image. Next: CB2110 -> CB2D70 -> CD4AF0 rotation
   forwarding and the E11E10 vertex-normal callers.
+
+### Win32: rotation and transform validation
+
+* PC CB212D and D7403C both reach CB2D70. That routine passes the
+  three rotation columns to CD4AF0, distinct from CB2E70. The compiled
+  shape collapse still checks orthonormality before finiteness. The
+  transform checks XYZ at +30 hex before rotation. Both validation
+  methods pop one four-byte result pointer, as in the PC executable.
+* Extended tools/test_vector_checks.py passed /Od and /O2 with finite
+  non-orthogonal columns, invalid coordinates and ignored fourth lanes
+  on translation and every column. No in-game physics test.
+* Strict finite1 -> rotationcheck1 (1762, 2433, 2786 rebuilt): 122292
+  -> 122289 unresolved (-3 names, -3 mentions); no additions, same
+  581 duplicates. Same 1431 depth-six startup stops (7180 visited,
+  3020 inputs). LNK1120. Next: DEDF94 and E1C97C both need E11E10.
+  The latter is between E11A60 and E11D80; its current substitute
+  writes an unrelated count and a fifth-index value. Review those
+  adjacent methods together before enabling the offset path.

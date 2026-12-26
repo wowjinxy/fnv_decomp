@@ -7,7 +7,7 @@ import time
 
 from build_x64 import ROOT, find_msvc
 from test_aabb_index import function, unit
-from x64_vector_checks import OWNER, VECTOR, NORMAL, QUAT, MATRIX, MAPPER
+from x64_vector_checks import OWNER, VECTOR, NORMAL, QUAT, MATRIX, MAPPER, ROTATION, TRANSFORM
 from x64_sources import prepare_selected_tree
 
 
@@ -17,12 +17,17 @@ def main():
     args = parser.parse_args()
     cl, env = find_msvc('x86')
     owner, mapper = unit(OWNER), unit(MAPPER)
+    rotation, transform = unit(ROTATION), unit(TRANSFORM)
+    collapse = unit('src/havok/physics/utilities/collide/shapeutils/collapsetransform/'
+                    'hkptransformcollapseutil_ehsc_noehsc_variant.cpp')
     bodies = {
         'finite': owner[owner.index('// @fnv 0x00c7f4a0'):owner.index('extern int DAT_01267b70;', owner.index('// @fnv 0x00c7f500'))],
         'xyz': function(unit(VECTOR), '// @fnv 0x00c7f4e0'),
         'normal': function(unit(NORMAL), '// @fnv 0x00c7f520') + function(unit(NORMAL), '// @fnv 0x00c7f5b0'),
         'quat': function(unit(QUAT), '// @fnv 0x00cb24c0'),
         'matrix': function(unit(MATRIX), '// @fnv 0x00cd4af0'),
+        'rotation': (rotation[rotation.index('#include "hkRotation.h"'):rotation.index('// @fnv 0x00cb2d70')]
+                     + function(rotation, '// @fnv 0x00cb2d70')),
     }
     with TemporaryDirectory(prefix='vector-checks-') as scratch:
         temp = Path(scratch)
@@ -38,6 +43,11 @@ def main():
         (temp / 'mapper.inl').write_text(
             mapper[mapper.index('struct FnvSpawnedObject {'):mapper.index('// @fnv 0x00ce2a00')] +
             function(mapper, '// @fnv 0x00ce2a00'), encoding='latin1')
+        (temp / 'transform.inl').write_text(
+            '#include "hkRotation.h"\n' +
+            next(line for line in collapse.splitlines() if 'hkRotation::hkRotation() {}' in line) + '\n' +
+            transform[transform.index('struct S_cb2110_Foo {'):transform.index('// @fnv 0x00cb2110')] +
+            function(transform, '// @fnv 0x00cb2110'), encoding='latin1')
         for opt in ('/Od', '/O2'):
             exe = temp / ('vector-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', opt,

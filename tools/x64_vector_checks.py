@@ -7,6 +7,7 @@ VECTOR = BASE + 'vector/hkvector4.cpp'
 NORMAL = BASE + 'vector/hkvector4_gs_ehsc_nogs_noehsc_variant.cpp'
 MATRIX = BASE + 'matrix/hkmatrix3.cpp'
 TRANSFORM = BASE + 'matrix/hktransform.cpp'
+ROTATION = 'src/staging/blk_00ca0000_o2.cpp'
 QUAT = BASE + 'quaternion/hkquaternion.cpp'
 MAPPER = 'src/staging/blk_00ce0000_o2.cpp'
 HULL = GEO + 'convexhull/hkgpconvexhull_gs_ehsc_nogs_noehsc_variant.cpp'
@@ -52,10 +53,34 @@ hkBool* __fastcall VectorCheckFinite{lanes}(const hkVector4* vector, VectorBoolR
             sub(f'reinterpret_cast<const CD4AF0Vector4&>(m_kColumn{i}).IsStreamValid()',
                 f'FnvHavok::finite3(m_kColumn{i})')
     elif path == TRANSFORM:
-        block('// The shared vector does not yet declare this method;', 'struct S_cb2110_Foo')
-        sub('    bool value1;\n    bool value2;', '    bool value2;')
-        sub('*reinterpret_cast<VectorFiniteCheck*>(&unk30)->CheckFloatsFinite(&value1)',
-            'FnvHavok::finite3(unk30)')
+        block('// The shared vector does not yet declare this method;', '// @fnv 0x00cb2110',
+              '''#include "hkRotation.h"
+struct S_cb2110_Foo {
+    hkRotation rotation;
+    hkVector4 translation;
+    bool* __thiscall hkTransform_isOk(bool* result);
+};
+static_assert(offsetof(S_cb2110_Foo, translation) == 0x30 && sizeof(S_cb2110_Foo) == 0x40);
+
+''')
+        block('    bool value1;\n    bool value2;', '\n}',
+              '''    *result = FnvHavok::finite3(translation) && rotation.isOk();
+    return result;''')
+    elif path == ROTATION:
+        sub('void __stdcall isOk_00cd4af0(int a1);', '''#include "hkRotation.h"
+#include "hkMatrix3.h"
+__forceinline hkMatrix3::hkMatrix3() {}
+static_assert(sizeof(hkMatrix3) == sizeof(hkRotation));''')
+        # CB2D70 delegates to CD4AF0 on the same three columns, not the
+        # separate CB2E70 orthonormality predicate. Avoid aliasing the classes.
+        block('unsigned int __stdcall hkRotation_isOk(unsigned int uiValue)', '\n}',
+              '''hkBool hkRotation::isOk() const
+{
+    hkMatrix3 m;
+    m.m_kColumn0.m_vComponents = m_kColumn0.m_vComponents;
+    m.m_kColumn1.m_vComponents = m_kColumn1.m_vComponents;
+    m.m_kColumn2.m_vComponents = m_kColumn2.m_vComponents;
+    return m.isOk_00cd4af0();''')
     elif path == QUAT:
         block('struct FUN_00cb24c0_cls\n', '// @fnv 0x00cb24c0', '#include "fnv_win32_quat_check.h"\n')
         sub('::hkQuaternion_isOk(unsigned char* apResult)', '::hkQuaternion_isOk(unsigned char* apResult) const')
