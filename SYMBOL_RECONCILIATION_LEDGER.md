@@ -3655,3 +3655,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   needs FnvNif::RemainingBlockBytes (native stream loader, not base).
   Next: C929E0 physics system construction. No game startup claimed.
   Link log SHA256: 265104bb29ebd81b8954beda2fbb046291f650ce4f4802b11e974e846d571d3a.
+
+### 2026-12-26: Win32 Havok physics system ownership and cloning
+
+* D065E0/D06640/D06C00 share 44h construction, reference ownership and
+  sized deallocation. D06090 retains array buffers and clears in body,
+  phantom, constraint, action order. D06130..D061F0 swap the last item;
+  D064A0..D06590 retain non-null inputs. World and split constructors
+  now use this implementation. Vtables 010CCE28/010D07F4 distinguish
+  D06720 remapping from DCEB80 null clone and opposite contact results.
+* hkgc26a -> hksy26c: rebuilt 2331/2333/2335/2450/2461-64/2483/2518.
+  Strict 3020 inputs: 120288 -> 120265 (-23, none added), 567 duplicate
+  names unchanged, startup 1431 unchanged (7180 visited). No EXE.
+  Corrected old constructor references and unrelated listener decoration
+  caught by the first comparison. 14-provider Gamebryo probe clean.
+* py -3 -B tools/test_hk_system.py passed /Od and /O2 using production
+  allocator, reference counting, system and contact code. Test-only
+  member fixtures exercise duplicate ownership, removal, release order,
+  copied names, remapped endpoints/actions and world constraints. Not a
+  simulation test; deeper constraint cloning still has dependencies.
+  Next: single and split world collection (C929E0 / C93B30).
+  Link log SHA256: 93bc77544d2daf0ff1e5a52431b7c866d7af7b6d6715ef5e545a448032924137.

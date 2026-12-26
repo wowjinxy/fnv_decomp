@@ -1,0 +1,44 @@
+"""Win32 system ownership, virtual clone and remapping checks."""
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from test_hk_relocation_support import native_support
+from test_vector_checks import release_image
+from x64_hk_system import WORLD, UTIL
+from x64_sources import prepare_selected_tree
+
+
+def main():
+    cl, env = find_msvc('x86')
+    system = WORLD + 'hkpphysicssystem.cpp'
+    contact = UTIL + 'dynamics/savecontactpoints/hkpphysicssystemwithcontacts.cpp'
+    with TemporaryDirectory(prefix='hk-system-') as folder:
+        temp = Path(folder)
+        src = temp / 'sources'
+        prepare_selected_tree(ROOT, src, [system, contact], 'x86')
+        s = (src / system).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_system.inl' in s
+        # Take the actual per-unit array templates; drop unrelated terrain code.
+        arrays = s[s.index('inline void memMoveD062('):s.index('void __stdcall hkMemoryTrackStreamWriter')]
+        arrays += s[s.rindex('inline void memCpy4_d061('):s.index('extern float DAT_0104da48;')]
+        (temp / 'system_arrays.inl').write_text(arrays, encoding='latin1')
+        c = (src / contact).read_text(encoding='latin1')
+        decl = c[c.index('class hkpPhysicsSystemWithContacts :'):c.index('// @fnv 0x00dcec70')]
+        (temp / 'system_contacts.inl').write_text('class hkpSerializedAgentNnEntry;\n' + decl, encoding='latin1')
+        support = native_support(cl, env, temp, src, reflection=False)
+        for mode in ('Od', 'O2'):
+            exe = temp / (mode + '.exe')
+            subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
+                            '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
+                            str(ROOT / 'tools/x64/hk_system_smoke.cpp'), str(src / contact),
+                            '/Fe:' + str(exe), *support, '/link', '/OPT:REF', 'advapi32.lib'],
+                           cwd=temp, env=env, check=True)
+            subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
+            release_image(exe)
+            print('Win32', mode, 'physics system lifecycle and clone remapping passed')
+
+
+if __name__ == '__main__':
+    main()
