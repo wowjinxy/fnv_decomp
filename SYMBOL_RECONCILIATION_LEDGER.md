@@ -991,3 +991,29 @@ overloads changed. tools/x64/havok_rotate_smoke.cpp passed /Od and /O2
 for a non-symmetric matrix, in-place operation and cancellation order.
 Strict retained-input link: 122807 -> 122805 (-12 mentions), no other
 name or occurrence changes, 595 duplicate names, still LNK1120.
+
+### Win32 dialogue lifetime and save-stream methods
+
+* 0030, 0363, 0418, 0419, 0420, 0590 and 2688: share the response layout,
+  typed response lists and the default constructors. PC 0083D1E0 leaves
+  +24 untouched, unlike the null-source branch of 0083D280. 0083C750
+  destroys voice then text. Both actors and conversations call 0083CF40
+  to read an item and 0083D0D0 later to resolve the speaker form.
+* 0083D490/0083D550 truncate each length to a byte in the legacy stream.
+  The 0083D740 form-buffer reader instead uses 16-bit lengths and
+  restores the flag and three forms. The game LoadString method is now
+  declared before Windows headers in this unit; both COFF calls reach
+  the 0585 provider. 008579B0/008579E0 use overlap-safe copies through
+  the cursor at +14; 00857BD0 advances it, 00825C00 returns it.
+* tools/test_dialogue_response.py passed /Od and /O2, including lengths
+  0, 255, 256 and 257, both copy directions, response selection and a
+  form-buffer record with test-only ID decoding and registry. Radio
+  cleanup reran cleanly. This is not a real save or game startup test.
+* Strict retained-input link: 122805 -> 122776 -> 122770 -> 122765
+  (-40 names, -123 mentions), no additions, 595 duplicates unchanged,
+  still LNK1120. Depth-six startup set unchanged at 1431. All 128
+  BSCore combinations remained duplicate-free; eight-library count
+  5630, 5523 including the Gamebryo providers. The five-argument
+  response constructor is one consolidation, not an implementation:
+  its two callers now request the same unresolved name. Its string
+  transformation and voice-path builder still need independent checks.

@@ -1,0 +1,42 @@
+"""Build the Win32 response test with the game's list and string bodies."""
+
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+
+
+def main():
+    cl, env = find_msvc('x86')
+    lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
+    strings = (ROOT / 'src/bscore/bsstring.cpp').read_text(encoding='latin1')
+    tile = (ROOT / 'src/bsmenu/tile3d.cpp').read_text(encoding='latin1')
+    loader = (ROOT / 'src/fallout/misc/saveload/bgsloadgamebuffer.cpp').read_text(encoding='latin1')
+    parts = [
+        lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')],
+        strings[strings.index('unsigned int __cdecl BSMAX'):strings.index('struct FUN_00403a00_class')],
+        tile[tile.index('template <class T> inline const T* BSStringT<T>::String()'):
+             tile.index('template <class T> inline BSStringT<T>& BSStringT<T>::operator=')],
+        tile[tile.index('template <class T> inline unsigned int BSStringT<T>::Length()'):
+             tile.index('// Comparison operators')],
+        loader[loader.index('// @fnv 0x00864980'):loader.index('class BGSSaveFormBuffer;')],
+        loader[loader.index('void BGSLoadGameBuffer::ReadTypedData(NiQuaternion*'):loader.index('struct FUN_00857bd0')],
+        loader[loader.index('// @fnv 0x008646b0'):loader.index('void ReadFileIntoBuffer')],
+        loader[loader.index('// @fnv 0x008649a0'):loader.index('namespace fnv_0043aaa0')],
+    ]
+    with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+        temp = Path(scratch)
+        (temp / 'dialogue_test_inputs.inl').write_text('\n'.join(parts), encoding='latin1')
+        for opt in ('/Od', '/O2'):
+            image = temp / ('dialogue-' + opt[1:] + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', opt,
+                            '/I' + scratch, '/I' + str(ROOT / 'include'),
+                            str(ROOT / 'tools/x64/dialogue_response_smoke.cpp'), '/Fe:' + str(image)],
+                           cwd=temp, env=env, check=True)
+            subprocess.run([image], cwd=temp, env=env, check=True, timeout=15)
+            print('Win32', opt, 'dialogue response checks passed')
+
+
+if __name__ == '__main__':
+    main()

@@ -4,6 +4,15 @@ from x64_startup_tasks import replace_region
 
 
 def port_radio(source, path):
+    if path == 'src/fallout/ai/highprocess.cpp':
+        return replace_region(source, 'struct FUN_0083c4d0 : SL', 'struct FUN_008d72e0_Class',
+                              '#include "fnv_native_dialogue_item_ctor.inl"\n')
+    if path == 'src/fallout/misc/saveload/bgssavegamebuffer.cpp':
+        return replace_region(source, 'struct FUN_00857bd0\n', '// Appends at the current position.',
+                              '#include "fnv_native_legacy_stream.inl"\n')
+    if path in ('src/fallout/dialogue/dialogueitem.cpp', 'src/fallout/dialogue/menutopic.cpp',
+                'src/fallout/dialogue/dialogueresponse.cpp', 'src/staging/blk_00820000_od.cpp'):
+        return port_responses(source, path)
     if path == 'include/FalloutRadio.h':
         return source.replace('char padding[12];', 'BSSoundHandle secondarySound;').replace(
             'unsigned int unk04;', 'Conversation* nextConversation;').replace(
@@ -27,7 +36,7 @@ def port_radio(source, path):
                                 '#include "fnv_native_radio_shutdown.inl"\n')
         # Emit the existing list bodies for callers in other units.
         for item in ('FalloutRadio::RadioStationState*', 'FalloutRadio::RadioReceiver*',
-                     'unsigned int', 'DialogueItem*'):
+                     'unsigned int', 'DialogueItem*', 'DialogueResponse*'):
             source += f'\ntemplate class BSSimpleList<{item}>;\n'
         return source
     if path in ('src/fallout/dialogue/conversation.cpp', 'src/fallout/audio/falloutradio.cpp',
@@ -42,4 +51,52 @@ def port_radio(source, path):
         source = source.replace('void __cdecl FUN_008329a0(bool);', '').replace(
             'FUN_008329a0(0);', 'FalloutRadio::RefreshRadioReceivers(false);')
         source += '\n#include "fnv_native_radio_cleanup.inl"\n'
+    return source
+
+
+def port_responses(source, path):
+    header = '#include "fnv_native_dialogue_response.h"\n'
+    if path.endswith('/menutopic.cpp'):
+        return replace_region(source, '// pdb: class DialogueResponse, size 0x2c',
+                              'struct ResponseFillOwner', header)
+    if path.endswith('/dialogueresponse.cpp'):
+        source = replace_region(source, 'struct FUN_0083d420_shell', 'struct FUN_0083d280_Obj',
+                                '#include "fnv_native_dialogue_response.inl"\n')
+        return source[:source.index('namespace fnv_0083d550 {')]
+    if path.endswith('/dialogueitem.cpp'):
+        source = replace_region(source, 'namespace fnv_0083c670 {', '// @fnv 0x0083c9e0',
+                                header + '#include "fnv_native_dialogue_item_cleanup.inl"\n')
+        source = replace_region(source, 'namespace fnv_0083c520 {', '// Constructs a dialogue response list')
+        source = replace_region(source, 'class TESIdleForm;\nclass DialogueResponse', '// Reads response count')
+        source = replace_region(source, 'struct DialogueResponseSave\n', '// @fnv 0x0083ca90')
+        source = source.replace('((DialogueResponseSave*)presponse3)->SaveToGame();', 'presponse3->SaveToGame();')
+        source = source.replace('FUN_0083c9e0_resp* pResponse = reinterpret_cast<FUN_0083c9e0_resp*>(pIter->GetItem());',
+                                'DialogueResponse* pResponse = pIter->GetItem();')
+        source = source.replace('pResponse->ProcessAndReturnValue_0083d420()', 'pResponse->GetSaveSize()')
+        source = source.replace('reinterpret_cast<DialogueResponse*>(new fnv_0083c520::DialogueResponse('
+                                'apQuest, apTopic, apInfo, apSpeaker, presponse))',
+                                'new DialogueResponse(apQuest, apTopic, apInfo, apSpeaker, presponse)')
+        source = source.replace('static_cast<BSSimpleList<DialogueResponse*>*>(_ref_00726070(pCurrentResponse))',
+                                'pCurrentResponse->GetNext()')
+        source = replace_region(source, 'bool __fastcall _ref_008256d0(void*);',
+                                'extern TESSaveLoadGame* g_TESSaveLoadGame;')
+        source = replace_region(source, '        reinterpret_cast<void (__thiscall*)(DialogueItem*, DialogueResponse*)>',
+                                '    else\n        item->pCurrentResponse',
+                                '        SelectResponse(item, item->GetResponseByIndex(cCurrentVal));\n')
+        return source
+    return port_response_buffer(source, header)
+
+
+def port_response_buffer(source, header):
+    # The form-buffer reader (0083D740) is not the old global stream.
+    # Declare the game method before transitive Windows includes define LoadString.
+    source = '#include "BGSLoadGameBuffer.h"\n' + source
+    source = replace_region(source, 'struct FUN_0083c750_class\n', '// pdb: structure WeatherEntry,', header)
+    source = replace_region(source, 'struct FUN_0083c750 :', 'namespace fnv_0082f1b0 {')
+    source = replace_region(source, 'struct FUN_0083d1e0\n', '// @fnv 0x0083cf40',
+                            '#include "fnv_native_dialogue_selection.h"\n')
+    source = replace_region(source, 'void DialogueItem_shell::DialogueItem_LoadGame(', 'struct ListX\n',
+                            '#include "fnv_native_dialogue_item_load.inl"\n')
+    source = replace_region(source, 'struct BGSLoadGameBufferHelper\n', 'namespace fnv_0083da50 {',
+                            '#include "fnv_native_dialogue_buffer.inl"\n')
     return source
