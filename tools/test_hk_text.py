@@ -19,6 +19,7 @@ from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 from x64_hk_string_map import FIRST, MAP
 from x64_hk_pack import BINARY, PACK, POINTER_MAP
+from x64_hk_layout import NATIVE, VERSION
 
 
 def main():
@@ -150,6 +151,13 @@ def main():
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]
     code += function(binary, '// @fnv 0x00dbd820')
     code += binary[binary.index('struct S00dbcdd0_Obj'):binary.index('void S00dbcdd0_Entry(')]
+    native = (sources / NATIVE).read_text(encoding='latin1')
+    version = (sources / VERSION).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_layout.h>\n'
+    code += version[version.index('const StructureLayoutRules fnvHkHostLayout ='):version.index('// @fnv 0x00dc0fb0')]
+    code += function(version, '// @fnv 0x00dc0fb0')
+    code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb1290')
+    code += native[native.index('struct hkPackfileHeader\n'):native.index('struct hkPackfileSectionHeaderN')]
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')

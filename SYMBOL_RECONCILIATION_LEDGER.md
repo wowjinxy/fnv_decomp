@@ -2464,3 +2464,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: reconcile the context lifetime at DBD8A0/DBD910 before joining
   the object and deferred write paths. No executable yet.
   Link log SHA256: 127aa8c30ca199401eaf72914273a9f3d09a71a87b7695196486ee1f32e10a0f.
+
+### Win32: initialized Havok host rules and packfile version
+
+* 011B7B88 on disk is 04 00 00 01. The initializer FBFFC0 referenced
+  at 01010048 sets byte 1 from the DWORD at 010D6AE4 (1). Use the
+  resulting 04 01 00 01 for Win32 only. Keep the explicit conversion
+  target 010D6AE8 distinct. DC1670 and DC1680 copy one four-byte value.
+  DC0FB0 returns the same Havok-7.1.0-r1 string referenced directly at
+  D47DAD, DB79FA and D49142. DC0640 checks each host byte separately.
+* Rebuilt 15 Win32 objects. Text, pack and ragdoll tests passed /Od
+  and /O2, including the generated validator for a constructed matching
+  header, four layout errors, invalid magic, null and version failures.
+  Strict hkpacktags26 -> hkhostrules26b: 121045 -> 121025 (-20 names,
+  -27 mentions), no additions, unchanged 575 duplicates and 1431 startup
+  blockers (7180 visited). This does not establish game startup or a
+  complete save/load. Next: relocation cleanup E028E0 and E029D0.
+  Link log SHA256: f34e6b6f27b5a40799789e213287e4a8596a551e556bb45b511ec86dd3329ac5.

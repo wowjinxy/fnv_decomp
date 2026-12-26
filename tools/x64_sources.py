@@ -44,6 +44,7 @@ from x64_havok_inverse import port_havok_inverse
 from x64_ragdoll import port_ragdoll
 from x64_hk_text import port_hk_text
 from x64_hk_pack import port_hk_pack
+from x64_hk_layout import port_hk_layout
 from x64_hk_writers import port_hk_writers
 from x64_hk_hull_diagnostics import port_hk_hull_diagnostics
 from x64_hk_buffered import port_hk_buffered
@@ -1123,6 +1124,7 @@ def port_source(source, relative, arch='x64'):
         result = port_ragdoll(result, relative)
         result = port_hk_text(result, relative)
         result = port_hk_pack(result, relative)
+        result = port_hk_layout(result, relative)
         result = port_hk_writers(result, relative)
         result = port_hk_hull_diagnostics(result, relative)
         result = port_hk_buffered(result, relative)

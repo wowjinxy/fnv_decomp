@@ -739,7 +739,40 @@ static void testBinaryArrays() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testHostHeader() {
+    static_assert(sizeof(hkPackfileHeader) == 64);
+    static_assert(offsetof(hkPackfileHeader, m_layoutRules) == 16);
+    static_assert(offsetof(hkPackfileHeader, m_contentsVersion) == 40);
+    const unsigned char rules[] = {4, 1, 0, 1};
+    assert(!hkString_memCmp(fnvHkHostBytes(), rules, 4));
+    assert(!std::strcmp(hkVersionUtil_getCurrentVersion(), "Havok-7.1.0-r1"));
+    hkPackfileHeader header;
+    auto* bytes = reinterpret_cast<unsigned char*>(&header);
+    std::memcpy(bytes + 16, rules, 4);
+    std::memcpy(bytes + 40, "Havok-7.1.0-r1", sizeof("Havok-7.1.0-r1"));
+    const char* error = nullptr;
+    assert(hkNativePackfileUtils_validatePackfileHeader(&header, &error) == 0 && !error);
+    const char* messages[] = {"pointer size", "endian", "padding", "empty base"};
+    for (int i = 0; i < 4; ++i) {
+        bytes[16+i] ^= 1;
+        assert(hkString_memCmp(fnvHkHostBytes(), bytes + 16, 4) != 0);
+        assert(hkNativePackfileUtils_validatePackfileHeader(&header, &error) == 1);
+        assert(std::strstr(error, messages[i]));
+        bytes[16+i] ^= 1;
+    }
+    bytes[40] = 'X';
+    assert(hkNativePackfileUtils_validatePackfileHeader(&header, &error) == 1);
+    assert(std::strstr(error, "not up to date"));
+    bytes[40] = 0xff;
+    assert(hkNativePackfileUtils_validatePackfileHeader(&header, &error) == 1);
+    assert(std::strstr(error, "too old"));
+    header.m_magic = 0;
+    assert(hkNativePackfileUtils_validatePackfileHeader(&header, nullptr) == 1);
+    assert(hkNativePackfileUtils_validatePackfileHeader(nullptr, nullptr) == 1);
+}
+
 int main() {
+    testHostHeader();
     testBinaryArrays();
     testWriterSections();
     testStringMap();
