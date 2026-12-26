@@ -1,5 +1,6 @@
 """Test Win32 Havok text from the generated units against a recording writer."""
 import argparse
+import re
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -12,7 +13,7 @@ from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
-from x64_hk_classes import INIT, STATS, ADDRESS
+from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
 
 
 def main():
@@ -25,6 +26,11 @@ def main():
         REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0'),
         STATS: ('cf6170',),
         ADDRESS: ('cf6990',),
+        'src/havok/physics/dynamics/collide/hkpsimpleconstraintcontactmgr.cpp': ('cfdad0',),
+        'src/havok/physics/dynamics/world/hkpsimulationisland.cpp': ('d078d0',),
+        ('src/havok/physics/internal/dynamics/world/simulation/continuous/'
+         'toiresourcemgr/default/hkpdefaulttoiresourcemgr.cpp'): ('d9fc60',),
+        'src/staging/blk_00de0000_o2.cpp': ('dfb4f0',),
         OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660',),
@@ -38,10 +44,13 @@ def main():
     init = (sources / INIT).read_text(encoding='latin1')
     assert '#include "fnv_win32_hk_classes.inl"' in init
     code = '#include <fnv_win32_hk_classes.inl>\n'
-    records = [line for line in init.splitlines() if line.startswith('hkClass g_0126')
-               and ('g_01268748' in line or 'g_012691c8' in line)]
-    assert len(records) == 2 and 'g_01268748' in records[0]
+    records = [line for line in init.splitlines()
+               if re.match(r'(static char g_0126\w+_name\[\]|hkClass \w+ = make\w+Descriptor\()', line)]
+    assert len(records) == 2 + 2 * len(SIMPLE) and 'g_01268748' in records[0]
     code += '\n'.join(records) + '\n'
+    code += 'static const hkClass* const simpleTypes[] = {\n'
+    code += ''.join('    &' + row.split()[1] + ',\n' for row in records if 'makeSimpleDescriptor(' in row)
+    code += '};\n'
     for unit, addresses in methods.items():
         text = (sources / unit).read_text(encoding='latin1')
         if unit == SCALARS:

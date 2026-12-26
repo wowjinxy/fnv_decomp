@@ -2187,3 +2187,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-20 names, -24 mentions), no additions, same 575 duplicates and
   1431 startup stops (7180 visited, 3020 inputs). LNK1120 remains.
   Next: verify the other D472A0 argument records before sharing storage.
+
+### Win32: 24 additional Havok descriptors without local member arrays
+
+* Checked all 13 D472A0 arguments and pointed-to names against the PC
+  for the 24 entries in SIMPLE. Seventeen inherit hkReferencedObject,
+  five are independent interfaces, two are standalone with no interfaces.
+  hkWorldMemoryAvailableWatchDog has version 1. Rebuilt 1681/1682,
+  2251, 2332, 2411 and 2856-59. All 857 CRT entries kept the same
+  offsets and order; each new symbol has hkClass storage, not an int.
+* test_hk_text.py --build out/hkerr1/x86 passed /Od and /O2 including
+  all 24 descriptors, root flag, version and address getters CFDAD0,
+  D078D0, D9FC60, DFB4F0. Strict hkroot3 -> hksimple1: 121978 ->
+  121933 (-45 names and mentions: 24 names, 17 parents, 4 typed data
+  references), no additions, same 575 duplicates and 1431 stops (7180
+  visited). LNK1120 remains. Next: records with plain member tables,
+  excluding unverified class/enum pointers, defaults and attributes.

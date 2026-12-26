@@ -1,4 +1,6 @@
 """Win32: restore the two root Havok reflection records and their typed users."""
+import re
+
 from x64_hk_resources import OBJECT
 from x64_hk_text import REFLECTION
 
@@ -10,8 +12,80 @@ VERSION = 'src/havok/common/serialize/version/hkversionutil.cpp'
 REFERENCE = 'src/staging/blk_00c80000_o2.cpp'
 ADDRESS = 'src/staging/blk_00ce0000_o2.cpp'
 
+# D472A0 call sites FBE7E0..FC1430. Only records with null members,
+# enums, defaults and attributes, and a verified parent or no parent.
+# Layout: class name, object bytes, interfaces, version, inherits hkReferencedObject.
+SIMPLE = {
+    0x01268798: ('hkpSimpleConstraintContactMgr', 128, 0, 0, True),
+    0x012687cc: ('hkpSimulationIsland', 108, 0, 0, True),
+    0x01268ad8: ('hkArrayStreamWriter', 20, 0, 0, False),
+    0x0126955c: ('hkpDefaultToiResourceMgr', 16, 0, 0, True),
+    0x0126964c: ('hkLocalFrame', 8, 0, 0, True),
+    0x012699dc: ('hkpShapeContainer', 4, 1, 0, False),
+    0x0126a2e8: ('hkWorldMemoryAvailableWatchDog', 8, 0, 1, True),
+    0x0126a538: ('hkaAnimatedReferenceFrame', 8, 0, 0, True),
+    0x0126a598: ('hkpVehicleVelocityDamper', 8, 0, 0, True),
+    0x0126a5c8: ('hkpVehicleTransmission', 8, 0, 0, True),
+    0x0126a658: ('hkpVehicleSteering', 8, 0, 0, True),
+    0x0126a688: ('hkpVehicleEngine', 8, 0, 0, True),
+    0x0126a6b8: ('hkpVehicleDriverInputStatus', 8, 0, 0, True),
+    0x0126a6e8: ('hkpVehicleDriverInput', 8, 0, 0, True),
+    0x0126a748: ('hkpVehicleBrake', 8, 0, 0, True),
+    0x0126a778: ('hkpVehicleAerodynamics', 8, 0, 0, True),
+    0x0126a7d8: ('hkpParametricCurve', 8, 0, 0, True),
+    0x0126a898: ('hkpBreakableBody', 8, 0, 0, True),
+    0x0126a8f8: ('hkpShapeCollectionFilter', 4, 1, 0, False),
+    0x0126a928: ('hkpRayShapeCollectionFilter', 4, 1, 0, False),
+    0x0126a958: ('hkpRayCollidableFilter', 4, 1, 0, False),
+    0x0126a9b8: ('hkpCollidableCollidableFilter', 4, 1, 0, False),
+    0x0126aa90: ('hkMeshMaterial', 8, 0, 0, True),
+    0x0126ad00: ('hkaKeyFrameHierarchyUtility', 1, 0, 0, False),
+}
+
+
+def simple_classes(source, path):
+    for address, (name, size, interfaces, version, inherited) in SIMPLE.items():
+        stem = f'g_{address:08x}'
+        parent = stem + '_arg1' if inherited else '(const char*)0'
+        if path == DECL:
+            if 'extern GlobalObjectO2_00d472a0 ' + stem + ';' in source:
+                symbol = stem
+            else:
+                symbol = name + 'Class'
+            decl = 'extern GlobalObjectO2_00d472a0 ' + symbol + ';'
+            if source.count(decl) != 1:
+                raise ValueError('Missing Havok descriptor declaration: ' + name)
+            source = source.replace(decl, f'extern hkClass {symbol};')
+            continue
+        args = (f'{stem}_arg0, {parent}, {size}, 0, {interfaces}, (const char*)0, 0, '
+                f'(const char*)0, 0, (const char*)0, (const char*)0, 0, {version}')
+        match = re.search(r'GlobalObjectO2_00d472a0 (\w+)\((' + stem + r'_arg0,[^;]+)\);', source)
+        if (not match or match[1] not in (stem, name + 'Class') or
+                ' '.join(match[2].split()) != args):
+            raise ValueError('Review reflection arguments: ' + name)
+        ref = '&g_01268748' if inherited else 'nullptr'
+        text = (f'static char {stem}_name[] = "{name}";\n'
+                f'hkClass {match[1]} = makeSimpleDescriptor({stem}_name, {ref}, {size}, {interfaces}, {version});')
+        source = source[:match.start()] + text + source[match.end():]
+    return source
+
 
 def port_hk_classes(source, path):
+    if path in (INIT, DECL):
+        source = simple_classes(source, path)
+    if path.endswith(('/hkpsimpleconstraintcontactmgr.cpp', '/hkpsimulationisland.cpp',
+                      '/hkpdefaulttoiresourcemgr.cpp')) or path.startswith('src/staging/blk_00de0000_o2'):
+        source, count = re.subn(
+            r'extern (?:int|GlobalObjectO2_00d472a0) (hkpSimpleConstraintContactMgrClass|'
+            r'hkpSimulationIslandClass|hkpDefaultToiResourceMgrClass|hkaKeyFrameHierarchyUtilityClass);',
+            r'extern hkClass \1;', source)
+        if count != 1:
+            raise ValueError('Review reflection getter: ' + path)
+        source = re.sub(r'(?:int|void|GlobalObjectO2_00d472a0)\*( (?:__cdecl )?(?:'
+                        r'hkpSimpleConstraintContactMgr_getClassType|hkpSimulationIsland_GetField012687ccAddress|'
+                        r'Object_GetGlobalObjectAddress_00d9fc60|Runtime_GetDAT0126ad00Address)\(\))',
+                        r'hkClass*\1', source)
+        return 'class hkClass;\n' + source
     if path not in (INIT, DECL, STATS, COPIER, VERSION, REFERENCE, ADDRESS, OBJECT, REFLECTION):
         return source
 

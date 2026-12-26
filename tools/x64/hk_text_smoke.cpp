@@ -223,6 +223,35 @@ static void checkRootTypes() {
     assert(fields[0].m_type == 6 && fields[0].m_offset == 4);
     assert(fields[1].m_type == 5 && fields[1].m_offset == 6);
     assert(fields[0].m_flags == 1024 && fields[1].m_flags == 1024);
+    assert(hkpSimpleConstraintContactMgr_getClassType() == &hkpSimpleConstraintContactMgrClass);
+    assert(hkpSimulationIsland_GetField012687ccAddress() == &hkpSimulationIslandClass);
+    assert(Object_GetGlobalObjectAddress_00d9fc60() == &hkpDefaultToiResourceMgrClass);
+    assert(Runtime_GetDAT0126ad00Address() == &hkaKeyFrameHierarchyUtilityClass);
+    assert(hkpSimpleConstraintContactMgrClass.m_objectSize == 128);
+    assert(hkpSimulationIslandClass.m_objectSize == 108);
+    assert(hkpDefaultToiResourceMgrClass.m_objectSize == 16);
+    assert(hkaKeyFrameHierarchyUtilityClass.m_objectSize == 1);
+    int inherited = 0, interfaces = 0, versioned = 0;
+    for (auto* type : simpleTypes) {
+        assert(type->m_name && *type->m_name);
+        assert(!type->m_defaults && !type->m_attributes && !type->m_flags);
+        assert(!type->m_declaredMembers.m_data && !type->GetNumDeclaredMembers());
+        assert(!type->m_declaredEnums.m_data && !type->m_declaredEnums.m_iElementCount);
+        if (type->m_parent) {
+            assert(type->m_parent == &ref && ref.hkClass_isSuperClass(*type));
+            ++inherited;
+        }
+        if (type->m_numImplementedInterfaces) {
+            assert(type->m_numImplementedInterfaces == 1 && !type->m_parent && type->m_objectSize == 4);
+            ++interfaces;
+        }
+        if (type->m_describedVersion) {
+            assert(type->m_describedVersion == 1 && !std::strcmp(type->m_name, "hkWorldMemoryAvailableWatchDog"));
+            ++versioned;
+        }
+        assert(bool(type->GetLastNodeFlag()) == bool(type->m_parent || type->m_numImplementedInterfaces));
+    }
+    assert(inherited == 17 && interfaces == 5 && versioned == 1);
 
     hkClass empty{}, child{};
     empty.m_parent = &g_01268748;
