@@ -3,6 +3,7 @@
 from x64_startup_objects import port_objects
 from x64_startup_targets import port_targets
 from x64_startup_textures import port_textures
+from x64_radio import port_radio
 from x64_startup_vertex_buffers import port_vertex_buffers
 from x64_startup_shaders import port_shaders
 
@@ -1011,6 +1012,7 @@ def port_source(source, relative, arch='x64'):
     result = port_sky(result, relative)
     result = port_tasks(result, relative)
     result = port_ai(result, relative)
+    result = port_radio(result, relative)
     result = port_controls(result, relative)
     result = port_animation(result, relative)
     result = port_loading(result, relative)

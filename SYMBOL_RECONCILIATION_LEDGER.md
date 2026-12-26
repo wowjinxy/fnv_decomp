@@ -957,3 +957,26 @@ Strict retained-input link: 122867 -> 122864 (-12 mentions); no other
 name or occurrence changes in either pass, duplicates 595, still LNK1120.
 Next: radio list ownership and shutdown; defer general container methods
 until their collection overrides have been checked.
+
+### Win32 radio shutdown and conversation lists
+
+PC 00832010 refreshes receivers (008329A0), destroys station contents
+and clears the station, receiver and ID lists in order. 00470470 owns
+list nodes, not pointed-to objects. The receiver handle destructors do
+not stop playback; refresh explicitly stops and releases the sound.
+00836030 distinguishes equal conversation pointers during direct station
+destruction. Shutdown separately deletes and clears the current conversation
+first, as in the PC code. Conversation cleanup (0083B930) deletes items
+before promoting the next node. The globals retain their initializer order.
+
+Rebuilt 11 Win32 units. tools/test_radio_shutdown.py passed /Od and /O2
+with isolated playback and dialogue counters, including duplicate receiver
+references, list aliasing and repeated shutdown. Not a playback test.
+Strict retained-input link: 122864 -> 122807 (-57 names, -80 mentions);
+no additions or changes to surviving counts, 595 duplicates, still LNK1120.
+Depth-six WinMain unresolved set: 1458 -> 1431, no additions.
+All 128 BSCore combinations rechecked, no duplicates. Eight libraries
+5644 -> 5630; with the 14 Gamebryo providers 5537 -> 5523. The seven
+new dependencies outside BSCore have compiled providers in Fallout units
+0413 (refresh and two destructors), 0418 (dialogue item destructor) and
+1680 (three lists). Next: inspect response destruction inside 0418.
