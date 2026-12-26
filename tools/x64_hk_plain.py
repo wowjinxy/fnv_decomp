@@ -1,10 +1,12 @@
 """Generate complete Win32 hkClass objects for verified plain member tables."""
 import re
+import struct
 
-from x64_hk_plain_records import ENUMS, MEMBER_ENUMS, RECORDS
+from x64_hk_plain_records import DEFAULTS, ENUMS, MEMBER_ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00d6aee0: "Object_GetGlobalObjectAddress_00d6aee0",
     0x00dfe180: "Object_GetGlobalObjectAddress_00dfe180",
     0x00dfe1a0: "Object_ComputeValue_00dfe1a0",
     0x00dfe1c0: "Object_GetGlobalObjectAddress_00dfe1c0",
@@ -344,12 +346,42 @@ def enum_tables():
     return '\n'.join(lines) + '\n'
 
 
+def default_words(addr):
+    """Build the signed member-offset prefix followed by the packed Win32 values."""
+    members = RECORDS[addr][-1]
+    offsets = [-1] * len(members)
+    values = bytearray()
+    pending = DEFAULTS[addr].copy()
+    for i, (name, kind, *_) in enumerate(members):
+        if name not in pending:
+            continue
+        offset, value = pending.pop(name)
+        padding = offset - len(values) - 4 * len(members)
+        if padding < 0 or padding > 15:
+            raise ValueError(f'Invalid default placement: {name}')
+        offsets[i] = offset
+        values.extend(bytes(padding))
+        fmt = {1: '?', 7: 'i', 8: 'I', 11: 'f', 12: '4f'}[kind]
+        values.extend(struct.pack('<' + fmt, *(value if kind == 12 else (value,))))
+    if pending:
+        raise ValueError(f'Unknown defaults: {list(pending)}')
+    values.extend(bytes(-len(values) % 4))
+    return offsets + [word for word, in struct.iter_unpack('<i', values)]
+
+
 def definition(addr):
     name, parent, size, interfaces, flags, version, _, members = RECORDS[addr]
     stem = f'g_{addr:08x}'
     ref = SYMBOLS.get(parent, f'g_{parent:08x}') if parent else None
     lines = [f'static char {stem}_name[] = "{name}";']
     extra = f', {stem}_enums, {len(ENUMS[addr])}' if addr in ENUMS else ''
+    if addr in DEFAULTS:
+        words = default_words(addr)
+        lines.append(f'static int {stem}_defaults[] = {{')
+        for i in range(0, len(words), 8):
+            lines.append('    ' + ', '.join(map(str, words[i:i+8])) + ',')
+        lines.append('};')
+        extra = (extra or ', nullptr, 0') + f', {stem}_defaults'
     data = 'nullptr'
     if members:
         data = stem + '_members'
@@ -360,8 +392,8 @@ def definition(addr):
             nested = 'nullptr'
             if target:
                 address, = target
-                # hkReferencedObject and hkLocalFrame are defined outside RECORDS.
-                nested = '&' + (f'g_{address:08x}' if address in (0x1268748, 0x126964c)
+                # hkReferencedObject, hkLocalFrame and hkWorldMemoryAvailableWatchDog.
+                nested = '&' + (f'g_{address:08x}' if address in (0x1268748, 0x126964c, 0x126a2e8)
                                 else SYMBOLS[address])
             enum = 'nullptr'
             if (addr, i) in MEMBER_ENUMS:
@@ -393,7 +425,8 @@ def plain_records(source, *, header):
         null = '(const char*)0'
         args = [stem + '_arg0', stem + '_arg1' if parent else null, size, 0, interfaces,
                 stem + '_arg5' if addr in ENUMS else null, len(ENUMS.get(addr, ())),
-                stem + '_arg7' if members else null, len(members), null, null, flags, version]
+                stem + '_arg7' if members else null, len(members),
+                stem + '_arg9' if addr in DEFAULTS else null, null, flags, version]
         start = source.index('GlobalObjectO2_00d472a0 ' + symbol + '(')
         end = source.index(');', start)
         text = source[source.index('(', start) + 1:end]

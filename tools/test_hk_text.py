@@ -1,6 +1,8 @@
 """Test Win32 Havok text from the generated units against a recording writer."""
 import argparse
+import hashlib
 import re
+import struct
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -14,7 +16,7 @@ from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
 from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
-from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
+from x64_hk_plain import RECORDS, SYMBOLS, default_words, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 from x64_hk_pack import BINARY, PACK, POINTER_MAP
@@ -35,7 +37,9 @@ def main():
         STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140',
                   'cb1090', 'cb1410', 'cb13c0'),
         REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0',
-                     'd46f00', 'd46f20', 'd46f80'),
+                     'd46f00', 'd46f20', 'd46f80', 'd47130', 'd471a0', 'd471c0', 'd47210'),
+        'src/staging/blk_00d40000_o2.cpp': ('d47180',),
+        'src/staging/blk_00d60000_o2.cpp': ('d6aee0',),
         STATS: ('cf6170',),
         ADDRESS: ('cf6990',),
         'src/havok/physics/dynamics/collide/hkpsimpleconstraintcontactmgr.cpp': ('cfdad0',),
@@ -76,6 +80,11 @@ def main():
     code += 'static const hkClass* const fieldTypes[] = {\n'
     code += ''.join('    &' + s + ',\n' for s in SYMBOLS.values())
     code += '};\n'
+    # PC 010D2CB8: 54 offsets plus packed data, not the constructor defaults.
+    defaults = struct.pack('<87i', *default_words(0x01269104))
+    assert hashlib.sha256(defaults).hexdigest() == 'f3aafdd4276ad2da636529c5050bfbb57001e381d67974a7cad11a777d02e1a8'
+    code += 'int __fastcall GetMemberSize(const hkClassMember*);\n'
+    code += function((sources / REFLECTION).read_text(encoding='latin1'), 'inline bool GetDeclaredDefaultAddress(')
     for unit, addresses in methods.items():
         text = (sources / unit).read_text(encoding='latin1')
         if unit == SCALARS:

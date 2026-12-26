@@ -1,4 +1,4 @@
-"""PC Havok reflection facts for D472A0 records without defaults.
+"""PC Havok reflection facts for D472A0 records without custom attributes.
 
 Key: descriptor VA. Values: name, parent VA, object bytes, interfaces,
 flags, version, address getter VA (zero if not mapped here), members.
@@ -10,6 +10,42 @@ Attribute pointers are null.
 # Owner VA -> ordered (enum name, ordered (signed value, item name) pairs).
 # Extended mesh (01268e24) supplies member types before its defaults are ported.
 ENUMS = {
+    0x01269104: (
+        ('SolverType', (
+            (0, 'SOLVER_TYPE_INVALID'),
+            (1, 'SOLVER_TYPE_2ITERS_SOFT'),
+            (2, 'SOLVER_TYPE_2ITERS_MEDIUM'),
+            (3, 'SOLVER_TYPE_2ITERS_HARD'),
+            (4, 'SOLVER_TYPE_4ITERS_SOFT'),
+            (5, 'SOLVER_TYPE_4ITERS_MEDIUM'),
+            (6, 'SOLVER_TYPE_4ITERS_HARD'),
+            (7, 'SOLVER_TYPE_8ITERS_SOFT'),
+            (8, 'SOLVER_TYPE_8ITERS_MEDIUM'),
+            (9, 'SOLVER_TYPE_8ITERS_HARD'),
+            (10, 'SOLVER_TYPE_MAX_ID'),
+        )),
+        ('SimulationType', (
+            (0, 'SIMULATION_TYPE_INVALID'),
+            (1, 'SIMULATION_TYPE_DISCRETE'),
+            (2, 'SIMULATION_TYPE_CONTINUOUS'),
+            (3, 'SIMULATION_TYPE_MULTITHREADED'),
+        )),
+        ('ContactPointGeneration', (
+            (0, 'CONTACT_POINT_ACCEPT_ALWAYS'),
+            (1, 'CONTACT_POINT_REJECT_DUBIOUS'),
+            (2, 'CONTACT_POINT_REJECT_MANY'),
+        )),
+        ('BroadPhaseBorderBehaviour', (
+            (0, 'BROADPHASE_BORDER_ASSERT'),
+            (1, 'BROADPHASE_BORDER_FIX_ENTITY'),
+            (2, 'BROADPHASE_BORDER_REMOVE_ENTITY'),
+            (3, 'BROADPHASE_BORDER_DO_NOTHING'),
+        )),
+        ('TreeUpdateType', (
+            (0, 'REBUILD_ACTIVE'),
+            (1, 'REBUILD_ALL'),
+        )),
+    ),
     0x0126a2b8: (('ConstraintType', (
         (0, 'CONSTRAINT_TYPE_BALLANDSOCKET'),
         (1, 'CONSTRAINT_TYPE_HINGE'),
@@ -566,6 +602,11 @@ ENUMS = {
 
 # PC pre-constructor writes: (descriptor, field index) -> (enum owner, index).
 MEMBER_ENUMS = {
+    # FBF580 resolves the four enum pointers before FBF5B0.
+    (0x01269104, 3): (0x01269104, 3),
+    (0x01269104, 8): (0x01269104, 4),
+    (0x01269104, 18): (0x01269104, 2),
+    (0x01269104, 47): (0x01269104, 1),
     (0x0126a348, 1): (0x0126a348, 0),  # FC08F0 fixes up 011B9198.
     (0x0126ca58, 3): (0x0126ca58, 0),
     (0x0126ca58, 4): (0x0126ca58, 0),
@@ -601,7 +642,101 @@ MEMBER_ENUMS = {
     (0x0126c860, 3): (0x0126c860, 0),
 }
 
+# 010D2CB8: serialized defaults, not C90B80 constructor values. Each
+# pair is a byte offset from the start of the table and the typed value.
+DEFAULTS = {
+    0x01269104: {
+        'gravity': (216, (0., -9.8, 0., 0.)),
+        'broadPhaseQuerySize': (232, 1024),
+        'autoUpdateKdTree': (236, True),
+        'collisionTolerance': (240, .1),
+        'expectedMaxLinearVelocity': (244, 200.),
+        'sizeOfToiEventQueue': (248, 250),
+        'expectedMinPsiDeltaTime': (252, 1 / 30),
+        'solverDamp': (256, .6),
+        'solverIterations': (260, 4),
+        'solverMicrosteps': (264, 1),
+        'maxConstraintViolation': (268, 3.40282e38),
+        'snapCollisionToConvexEdgeThreshold': (272, .524),
+        'snapCollisionToConcaveEdgeThreshold': (276, .698),
+        'iterativeLinearCastEarlyOutDistance': (280, .01),
+        'iterativeLinearCastMaxIterations': (284, 20),
+        'shouldActivateOnRigidBodyTransformChange': (288, True),
+        'deactivationReferenceDistance': (292, .02),
+        'toiCollisionResponseRotateNormal': (296, .2),
+        'maxSectorsPerCollideTask': (300, 4),
+        'processToisMultithreaded': (304, True),
+        'maxEntriesPerToiCollideTask': (308, 1),
+        'maxNumToiCollisionPairsSinglethreaded': (312, 1),
+        'numToisTillAllowedPenetrationSimplifiedToi': (316, 3.),
+        'numToisTillAllowedPenetrationToi': (320, 3.),
+        'numToisTillAllowedPenetrationToiHigher': (324, 4.),
+        'numToisTillAllowedPenetrationToiForced': (328, 20.),
+        'enableDeactivation': (332, True),
+        'enableSimulationIslands': (333, True),
+        'minDesiredIslandSize': (336, 64),
+        'processActionsInSingleThread': (340, True),
+        'frameMarkerPsiSnap': (344, .0001),
+    },
+}
+
 RECORDS = {
+    0x01269104: ('hkpWorldCinfo', 0x01268748, 240, 0, 0, 8, 0x00d6aee0, (
+        ('gravity', 12, 0, 0, 0, 16),
+        ('broadPhaseQuerySize', 7, 0, 0, 0, 32),
+        ('contactRestingVelocity', 11, 0, 0, 0, 36),
+        ('broadPhaseBorderBehaviour', 24, 3, 0, 0, 40),
+        ('mtPostponeAndSortBroadPhaseBorderCallbacks', 1, 0, 0, 0, 41),
+        ('broadPhaseWorldAabb', 25, 0, 0, 0, 48, 0x0126a378),
+        ('useKdTree', 1, 0, 0, 0, 80),
+        ('useMultipleTree', 1, 0, 0, 0, 81),
+        ('treeUpdateType', 24, 3, 0, 0, 82),
+        ('autoUpdateKdTree', 1, 0, 0, 0, 83),
+        ('collisionTolerance', 11, 0, 0, 0, 84),
+        ('collisionFilter', 20, 25, 0, 0, 88, 0x0126a348),
+        ('convexListFilter', 20, 25, 0, 0, 92, 0x0126a318),
+        ('expectedMaxLinearVelocity', 11, 0, 0, 0, 96),
+        ('sizeOfToiEventQueue', 7, 0, 0, 0, 100),
+        ('expectedMinPsiDeltaTime', 11, 0, 0, 0, 104),
+        ('memoryWatchDog', 20, 25, 0, 0, 108, 0x0126a2e8),
+        ('broadPhaseNumMarkers', 7, 0, 0, 0, 112),
+        ('contactPointGeneration', 24, 3, 0, 0, 116),
+        ('allowToSkipConfirmedCallbacks', 1, 0, 0, 0, 117),
+        ('solverTau', 11, 0, 0, 0, 120),
+        ('solverDamp', 11, 0, 0, 0, 124),
+        ('solverIterations', 7, 0, 0, 0, 128),
+        ('solverMicrosteps', 7, 0, 0, 0, 132),
+        ('maxConstraintViolation', 11, 0, 0, 0, 136),
+        ('forceCoherentConstraintOrderingInSolver', 1, 0, 0, 0, 140),
+        ('snapCollisionToConvexEdgeThreshold', 11, 0, 0, 0, 144),
+        ('snapCollisionToConcaveEdgeThreshold', 11, 0, 0, 0, 148),
+        ('enableToiWeldRejection', 1, 0, 0, 0, 152),
+        ('enableDeprecatedWelding', 1, 0, 0, 0, 153),
+        ('iterativeLinearCastEarlyOutDistance', 11, 0, 0, 0, 156),
+        ('iterativeLinearCastMaxIterations', 7, 0, 0, 0, 160),
+        ('deactivationNumInactiveFramesSelectFlag0', 4, 0, 0, 0, 164),
+        ('deactivationNumInactiveFramesSelectFlag1', 4, 0, 0, 0, 165),
+        ('deactivationIntegrateCounter', 4, 0, 0, 0, 166),
+        ('shouldActivateOnRigidBodyTransformChange', 1, 0, 0, 0, 167),
+        ('deactivationReferenceDistance', 11, 0, 0, 0, 168),
+        ('toiCollisionResponseRotateNormal', 11, 0, 0, 0, 172),
+        ('maxSectorsPerCollideTask', 7, 0, 0, 0, 176),
+        ('processToisMultithreaded', 1, 0, 0, 0, 180),
+        ('maxEntriesPerToiCollideTask', 7, 0, 0, 0, 184),
+        ('maxNumToiCollisionPairsSinglethreaded', 7, 0, 0, 0, 188),
+        ('numToisTillAllowedPenetrationSimplifiedToi', 11, 0, 0, 0, 192),
+        ('numToisTillAllowedPenetrationToi', 11, 0, 0, 0, 196),
+        ('numToisTillAllowedPenetrationToiHigher', 11, 0, 0, 0, 200),
+        ('numToisTillAllowedPenetrationToiForced', 11, 0, 0, 0, 204),
+        ('enableDeactivation', 1, 0, 0, 0, 208),
+        ('simulationType', 24, 3, 0, 0, 209),
+        ('enableSimulationIslands', 1, 0, 0, 0, 210),
+        ('minDesiredIslandSize', 8, 0, 0, 0, 212),
+        ('processActionsInSingleThread', 1, 0, 0, 0, 216),
+        ('allowIntegrationOfIslandsWithoutConstraintsInASeparateJob', 1, 0, 0, 0, 217),
+        ('frameMarkerPsiSnap', 11, 0, 0, 0, 220),
+        ('fireCollisionCallbacks', 1, 0, 0, 0, 224),
+    )),
     0x0126a2b8: ('hkpConstraintData', 0x01268748, 12, 0, 0, 0, 0, (
         ('userData', 30, 0, 0, 0, 8),
     )),

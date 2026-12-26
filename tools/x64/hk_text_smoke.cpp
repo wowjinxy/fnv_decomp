@@ -236,10 +236,10 @@ static void checkRootTypes() {
     unsigned links = 0;
     unsigned enums = 0, items = 0;
     unsigned enumLinks = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 214);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 215);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
-        assert(!type->m_defaults && !type->m_attributes);
+        assert(bool(type->m_defaults) == (type == &hkpWorldCinfoClass) && !type->m_attributes);
         assert(bool(type->m_declaredEnums.m_data) == (type->m_declaredEnums.m_iElementCount > 0));
         for (int j = 0; j < type->m_declaredEnums.m_iElementCount; ++j) {
             ++enums;
@@ -268,7 +268,50 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 700 && links == 87 && enums == 43 && items == 389 && enumLinks == 33);
+    assert(total == 754 && links == 91 && enums == 48 && items == 413 && enumLinks == 37);
+    {
+        const auto* world = Object_GetGlobalObjectAddress_00d6aee0();
+        assert(world == &hkpWorldCinfoClass && world->m_parent == &ref);
+        assert(world->m_objectSize == 240 && world->m_describedVersion == 8);
+        assert(world->GetNumDeclaredMembers() == 54 && GetNumMembers(world) == 56);
+        assert(!HasDefault(world, nullptr, 0) && !HasDefault(world, nullptr, 1));
+        int present = 0;
+        for (int i = 0; i < 54; ++i) {
+            const int offset = static_cast<const int*>(world->m_defaults)[i];
+            const bool found = offset >= 0;
+            char sentinel;
+            char* value = &sentinel;
+            const hkClassMember* member = nullptr;
+            assert(HasDeclaredDefault(world, nullptr, i) == int(found));
+            assert(HasDefault(world, nullptr, i + 2) == int(found));
+            assert(GetDefaultValue(world, nullptr, i + 2, &value, &member) == !found);
+            Sink local, inherited;
+            local.allowance = inherited.allowance = 32;
+            assert(WriteDeclaredDefaultValue(world, nullptr, i, &local) == !found);
+            assert(WriteDefaultValue(world, nullptr, i + 2, &inherited) == !found);
+            if (!found) {
+                assert(value == &sentinel && !member && !local.position && !inherited.position);
+                continue;
+            }
+            ++present;
+            assert(value == static_cast<char*>(world->m_defaults) + offset);
+            assert(member == &world->m_declaredMembers.m_data[i]);
+            const int size = i == 0 ? 16 : member->m_type == hkClassMember::TYPE_BOOL ? 1 : 4;
+            assert(local.position == size && inherited.position == size);
+            assert(!memcmp(local.log, value, size) && !memcmp(inherited.log, value, size));
+            if (i == 40) {
+                assert(!strcmp(member->m_name, "maxEntriesPerToiCollideTask"));
+                assert(offset == 308 && *reinterpret_cast<int*>(value) == 1);
+            }
+        }
+        assert(present == 31);
+        Sink shortWrite;
+        assert(WriteDefaultValue(world, nullptr, 2, &shortWrite) == 0 && shortWrite.position == 2);
+        hkClass copy = *world;
+        int missing[] = {-2};
+        copy.m_defaults = missing;
+        assert(!HasDeclaredDefault(&copy, nullptr, 0) && !HasDefault(&copy, nullptr, 2));
+    }
     const auto& chains = g_0126a2b8.m_declaredEnums.m_data[0].m_items;
     assert(chains.m_iElementCount == 22 && chains.m_data[4].value == 6);
     assert(chains.m_data[18].value == 100 && chains.m_data[19].value == 100);

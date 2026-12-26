@@ -3491,3 +3491,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   explicit defaults, with packed booleans at 332 and 333. Do not treat
   a missing default (-1) as a zero or assume all fields have defaults.
   Link log SHA256: b269a2bd490525dd558a274412e6ecf6632a7b3d7fcad121abd4bb954fc98f68.
+
+### 2026-12-26: Win32 Havok world configuration and default writers
+
+* FBF5B0 / 01269104: verified version 8 hkpWorldCinfo, all 54 members,
+  five enums, links and all 348 bytes at 010D2CB8. The table supplies
+  maxEntriesPerToiCollideTask = 1; construction at C90CD3 uses 8 instead.
+  No runtime dependency on the PC binary. D6AEE0 and CD22F0 use the same
+  descriptor; the latter calls hkVisualDebugger::addTrackedObject.
+* D47180 and D471C0 call D47130 with a member index, including inherited
+  members. Tested absence, untouched outputs, declared and inherited
+  writes, packed fields, and short writes. test_hk_text and
+  test_hk_physics_data passed Win32 /Od and /O2.
+* hkfclass26a -> hkwcfg26a: ten units, strict 3020 inputs, 120350 ->
+  120339 unresolved (-11, no additions), identical 567 duplicate names,
+  7180 visited and identical 1431 startup stops. No EXE.
+* Next: verify five CD10A0 debugger removal callers and CD1330 array growth.
+  Link log SHA256: 51d694de8a7406a63ed5d4e79c682920b7bde6d3470d00f5a813ac7856f1ffb3.

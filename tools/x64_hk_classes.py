@@ -73,6 +73,31 @@ def simple_classes(source, path):
 
 def port_hk_classes(source, path):
     source = port_getters(source, path)
+    if path == 'src/staging/blk_00d40000_o2.cpp':
+        a = source.index('struct D47180Cls\n')
+        b = source.index('\n}', source.index('// @fnv 0x00d47180', a)) + 2
+        return '#include "fnv_win32_hk_classes.h"\n' + source[:a] + '''// @fnv 0x00d47180
+int __fastcall HasDefault(const hkClass* cls, void*, int index)
+{
+    char* value;
+    const hkClassMember* member;
+    return GetDefaultValue(cls, nullptr, index, &value, &member) == 0;
+}''' + source[b:]
+    if path.endswith('/hkpphysicscontext.cpp'):
+        a = source.index('struct CD22Owner\n')
+        b = source.index('struct CD22Object\n', a)
+        source = source[:a] + '''#include "hkVisualDebugger.h"
+#include <stddef.h>
+extern hkClass hkpWorldCinfoClass;
+
+''' + source[b:]
+        source = source.replace('CD22Owner* m_0c;', 'hkVisualDebugger* m_0c;')
+        source = source.replace('// @fnv 0x00cd22f0', '''static_assert(offsetof(CD22Object, m_0c) == 0x0c);
+static_assert(offsetof(CD22Object, m_78) == 0x78);
+static_assert(sizeof(CD22Array) == 12);
+// @fnv 0x00cd22f0''')
+        return source.replace('m_0c->AddElementAndNotify(e, hkpWorldCinfoClass, str_010cb20c, 0);',
+                              'm_0c->addTrackedObject(e, &hkpWorldCinfoClass, "hkpWorldCinfo", 0);')
     if path in (INIT, DECL):
         source = plain_records(source, header=path == DECL)
         source = simple_classes(source, path)
@@ -141,6 +166,18 @@ hkBool hkClass::GetLastNodeFlag() const
     while (const hkClass* parent = GetParent(root))
         root = parent;
     return root->m_numImplementedInterfaces != 0;
+}
+
+''')
+        replace('int __fastcall LookupDefaultAddress(', 'class FUN_00def160 :', '''// @fnv 0x00d471c0
+int __fastcall WriteDefaultValue(const hkClass* cls, void*, int memberIndex, hkStreamWriter* target)
+{
+    char* value;
+    const hkClassMember* member;
+    int result = GetDefaultValue(cls, nullptr, memberIndex, &value, &member);
+    if (result == 0)
+        target->write(value, GetMemberSize(member));
+    return result;
 }
 
 ''')

@@ -52,10 +52,11 @@ __declspec(noinline) hkClass makeBaseDescriptor() {
 
 __declspec(noinline) hkClass makePlainDescriptor(char* name, hkClass* parent, int size, int interfaces,
                                                 hkClassMember* fields, int count, unsigned flags, int version,
-                                                hkClassEnum* declared = nullptr, int enumCount = 0) {
+                                                hkClassEnum* declared = nullptr, int enumCount = 0,
+                                                int* defaults = nullptr) {
     hkClass type{};
     InitializeClass(&type, nullptr, name, parent, size, nullptr, interfaces,
-                    declared, enumCount, fields, count, nullptr, nullptr, flags, version);
+                    declared, enumCount, fields, count, defaults, nullptr, flags, version);
     return type;
 }
 
