@@ -9,7 +9,7 @@ from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_union_find import OPS, SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT, JOBS, SEMAPHORE, MT_SYSTEM
-from x64_hk_job_wait import WAIT, FIND, RULES
+from x64_hk_job_wait import WAIT, FIND, RULES, QUERY
 from x64_hk_job_handles import WORKER, THREAD, CLOSE
 from x64_hk_job_pool import CPU, START
 from link_x64 import compile_support
@@ -27,7 +27,7 @@ def main():
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
         base_system = 'src/havok/common/base/system/hkbasesystem.cpp'
         prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, RULES, base_system,
-                                                  WORKER, THREAD, CLOSE, CPU, START], 'x86')
+                                                  WORKER, THREAD, CLOSE, CPU, START, QUERY], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -99,6 +99,18 @@ def main():
         code += '#include <AutoMemContext.h>\n#include <fnv_win32_hk_mt.h>\n'
         mt = (src / 'include/fnv_win32_hk_mt.inl').read_text(encoding='latin1')
         code += function(mt, '// @fnv 0x00cbf2f0')
+        query = (src / QUERY).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_query_callbacks.inl' in query
+        code += query[query.index('struct SDF7_Cmd16\n'):query.index('// @fnv 0x00df7ad0')]
+        code += function(query, '// @fnv 0x00df7ad0')
+        code += function(query, 'struct Param3Struct\n') + ';\n'
+        code += function(query, '// @fnv 0x00df9880')
+        code += '#include <fnv_win32_hk_queries.h>\n'
+        from textwrap import dedent
+        adapters = (src / 'include/fnv_win32_hk_query_callbacks.inl').read_text(encoding='latin1')
+        adapters = dedent(adapters.split('namespace FnvHkQueries {', 1)[1].rsplit('}', 1)[0])
+        for name in ('popQuery', 'popRay'):
+            code += 'namespace FnvHkQueries {\n' + function(adapters, 'int __cdecl ' + name + '(') + '}\n'
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')

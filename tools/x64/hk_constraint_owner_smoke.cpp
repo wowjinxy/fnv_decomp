@@ -836,6 +836,39 @@ static void checkShutdown(hkMemoryRouter& router, bhkMemoryAllocator& original)
     router.setHeap(&original);
 }
 
+static void checkQuerySplits()
+{
+    struct Test { FnvJobPop pop; int kind, offset, stride; };
+    using namespace FnvHkQueries;
+    const Test cases[] = {
+        {popQuery, 0, 0x34, 48}, {popQuery, 1, 0x24, 32}, {popQuery, 2, 0x30, 16},
+        {popQuery, 3, 0x30, 64}, {popQuery, 4, 0x20, 48},
+        {popRay, 0, 0x20, 80}, {popRay, 1, 0x20, 64}
+    };
+    for (auto test : cases) {
+        for (int count : {1, 2, 3}) {
+            alignas(16) unsigned char commands[240]{};
+            alignas(16) int source[33], dest[33];
+            std::memset(source, 0x5a, sizeof(source));
+            std::memset(dest, 0x3c, sizeof(dest));
+            source[0] = test.kind;
+            int i = test.offset / 4;
+            source[i] = 2;
+            source[i + 1] = reinterpret_cast<int>(commands);
+            source[i + 2] = count;
+            const bool split = count > 2;
+            assert(test.pop(nullptr, nullptr, source, dest) == int(split));
+            assert(source[i + 2] == (split ? count - 2 : count));
+            assert(dest[i + 2] == (split ? 2 : count));
+            assert(dest[i + 1] == reinterpret_cast<int>(commands));
+            assert(source[i + 1] == dest[i + 1] + (split ? test.stride * 2 : 0));
+            if (test.pop == popRay)
+                assert(source[12] == (test.kind == 1 && split ? 0 : 0x5a5a5a5a));
+            assert(dest[31] == 0x5a5a5a5a && dest[32] == 0x3c3c3c3c && source[32] == 0x5a5a5a5a);
+        }
+    }
+}
+
 static void checkCpuQueue()
 {
     auto* router = FnvHavok::StartMemorySystem();
@@ -1055,4 +1088,5 @@ int main()
     hkMemoryRouter::replaceInstance(nullptr);
     checkCpuPool();
     checkCpuQueue();
+    checkQuerySplits();
 }

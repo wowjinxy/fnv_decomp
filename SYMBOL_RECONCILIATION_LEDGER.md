@@ -4426,3 +4426,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: connect those two query registrations, checking the callback
   return status and the full 128-byte job extent. No game image yet.
   Link log SHA256: bf6dccf8fd573dc61d4c9706b750ca8ac15c26b311342222d3339a1b2239daec.
+
+### 2026-12-26: Win32 collision and ray-query job tables
+
+* PC DA3400 and DA3480 fill 01269AF0 (7 collision jobs) and 01269AD0
+  (8 ray jobs). Each table now registers an actual four-word handler.
+  Checked COFF registration order and all 15 finish calls against D04E80.
+  Use the original 128-byte input/output slot, including DF87BC; do not
+  copy the short input view or discard the queue status on return.
+* hkmtsys26b -> hkqueries26a (10 units, 3020 strict inputs): 119892 ->
+  119854 (-38, none added); same 567 duplicates, same 1431 startup
+  stops / 7180 reached. Standalone Gamebryo 0/0. /Od and /O2: DF7AD0
+  and DF9880 collision and ray split tests at counts 1/2/3 with limit 2,
+  all seven strides, guard bytes and ray reset. Pool/queue, agent-track,
+  union-find and system regressions passed. Not a full query simulation.
+* Next: D04B00 registration of jobs while locked. D057F0/D057A0 copy
+  128 bytes but DF8570 uses 0x70-stride records: verify the surrounding
+  storage and copy extent before changing those calls. No game image yet.
+  Link log SHA256: 70e2454568e7d5bfda2f4ada9935e63c146eea8860f186dbca02b1ac6dc69736.
