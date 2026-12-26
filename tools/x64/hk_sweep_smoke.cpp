@@ -483,7 +483,65 @@ static void remapAxis() {
     assert(!axis.m_iElementCount && !std::memcmp(nodes, expected, sizeof nodes));
 }
 
+template<int A>
+static void mergeAxis(hkMemoryRouter& router, bool grow, bool equalLimit) {
+    using Sweep = hkp3AxisSweep;
+    using Ep = Sweep::EndPoint;
+    Heap heap;
+    heap.round = true;
+    router.setHeap(&heap);
+    Ep storage[11] = {{0,0}, {10,1}, {12,2}, {19,1}, {31,2}, {0xfffd,0}};
+    storage[10] = {111,222};
+    const unsigned short last = equalLimit ? 0xfffd : 19;
+    const Ep batch[] = {{0,3}, {10,4}, {15,3}, {last,4}};
+    const Ep want[] = {{0,0}, {0,3}, {10,1}, {10,4}, {12,2}, {15,3},
+                       {19,1}, {last,4}, {31,2}, {0xfffd,0}};
+    Ep expected[10];
+    std::memcpy(expected, want, sizeof want);
+    if (equalLimit) {
+        expected[7] = want[8];
+        expected[8] = want[7];
+    }
+    Sweep::Axis axis{reinterpret_cast<UnsignedShortPair*>(storage), 6,
+                     int(grow ? 0x80000006u : 0x8000000au)};
+    Sweep::Node nodes[5], after[5];
+    std::memset(nodes, 0xac, sizeof nodes);
+    std::memcpy(after, nodes, sizeof nodes);
+    auto write = [&](int i) {
+        auto& n = after[expected[i].m_usIndex];
+        bool high = expected[i].m_uiFilterValue & 1;
+        if (A == 0) (high ? n.m_usValue0A : n.m_usValue08) = i;
+        if (A == 1) (high ? n.m_usValue04 : n.m_usValue00) = i;
+        if (A == 2) (high ? n.m_usValue06 : n.m_usValue02) = i;
+    };
+    int split = axis.insertTail(nodes, A, batch, 4);
+    assert(split == (equalLimit ? 9 : 8) && axis.m_iElementCount == 10);
+    for (int i = split; i < 10; ++i) write(i);
+    assert(!std::memcmp(nodes, after, sizeof nodes));
+    axis.mergeBackward<A>(nodes, split, batch, 4);
+    for (int i = 1; i < split; ++i) write(i);
+    assert(!std::memcmp(nodes, after, sizeof nodes));
+    assert(!std::memcmp(axis.m_data, expected, sizeof expected));
+    assert(storage[10].m_uiFilterValue == 111 && storage[10].m_usIndex == 222);
+    if (grow) {
+        assert(heap.used == 1 && heap.requests[0] == 48 && axis.m_iCapacityState == 16);
+        assert(storage[5].m_uiFilterValue == 0xfffd && storage[5].m_usIndex == 0);
+    } else {
+        assert(!heap.used && unsigned(axis.m_iCapacityState) == 0x8000000a);
+    }
+    releaseSweepArray(axis, sizeof(Ep));
+    assert(heap.releases == heap.used);
+    router.setHeap(nullptr);
+}
+
 static void mutations(hkMemoryRouter& router) {
+    for (bool grow : {false, true}) {
+        for (bool limit : {false, true}) {
+            mergeAxis<0>(router, grow, limit);
+            mergeAxis<1>(router, grow, limit);
+            mergeAxis<2>(router, grow, limit);
+        }
+    }
     bhkMemoryAllocator heap, temp;
     router.setHeap(&heap);
     router.setTemp(&temp);

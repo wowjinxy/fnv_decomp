@@ -31,7 +31,39 @@ def _searches(source, path):
     remove('void __fastcall ToggleBit(int index,void* storage)',
            'struct Holder {' if path == SCALE else 'struct BatchSweepKey {')
     remove('__declspec(noinline) void* SortArr15::LowerBoundEntry(', 'union PackedBatchBounds')
-    source = source.replace('    __declspec(noinline) void* LowerBoundEntry(void* begin, void* end, int thresh);\n', '')
+    remove('struct SortArr15 {', 'union PackedBatchBounds', '''#include "hkp3AxisSweep.h"
+static_assert(sizeof(SweepBatchNode) == sizeof(hkp3AxisSweep::Node));
+static_assert(offsetof(SweepBatchNode, minX) == 8 && offsetof(SweepBatchNode, maxX) == 10 &&
+              offsetof(SweepBatchNode, minY) == 0 && offsetof(SweepBatchNode, maxY) == 4 &&
+              offsetof(SweepBatchNode, minZ) == 2 && offsetof(SweepBatchNode, maxZ) == 6);
+''')
+    source = source.replace('SortArr15', 'hkp3AxisSweep::Axis')
+    source = source.replace('sa->data', 'sa->m_data').replace('sa->size', 'sa->m_iElementCount')
+    source = source.replace('axes[0].data', 'reinterpret_cast<Endpoint*>(axes[0].m_data)')
+    if path == INTERVAL:
+        source = source.replace('void* baseA0 = arrA0.data;',
+                                'auto* baseA0 = reinterpret_cast<hkp3AxisSweep::Node*>(arrA0.data);')
+        remove('        outArr[i] = sa->hkp3AxisSweep_hkpBpAxis_insertTail(', '    if(m_iMarkerCount)', '''
+        outArr[i] = sa->insertTail(baseA0, i, ptrs[i], endPointCount);
+    }
+    axes[0].mergeBackward<0>(baseA0, outArr[0], b1.data, endPointCount);
+    axes[1].mergeBackward<1>(baseA0, outArr[1], b2.data, endPointCount);
+    axes[2].mergeBackward<2>(baseA0, outArr[2], b3.data, endPointCount);
+''')
+        a = source.index('    Endpoint* ptrs[3];')
+        b = source.index('    if(m_iMarkerCount)', a)
+        batch = source[a:b].replace('Endpoint*', 'hkp3AxisSweep::EndPoint*')
+        batch = batch.replace('SweepBuffer<Endpoint>', 'SweepBuffer<hkp3AxisSweep::EndPoint>')
+        if batch.count('.value=') != 6 or batch.count('.handle=') != 6:
+            raise ValueError(f'{path}: expected two endpoints per axis')
+        batch = batch.replace('.value=', '.m_uiFilterValue=').replace('.handle=', '.m_usIndex=')
+        source = source[:a] + batch + source[b:]
+        source = source.replace('void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);',
+                                'static_assert(offsetof(Sweep15, axes) == 0xac && sizeof(hkp3AxisSweep::Axis) == 12);')
+        source = source.replace('hkArrayUtil__reserve(reinterpret_cast<BatchSweepAllocator*>(h->m_temp),',
+                                'hkArrayUtil::_reserve(h->temp(),')
+        source = source.replace('void* growArg = h->m_heap;', 'auto& growArg = h->heap();')
+        source = source.replace('hkArrayUtil__reserve(growArg,', 'hkArrayUtil::_reserve(growArg,')
     source = source.replace('sa->LowerBoundEntry(', 'sweepLowerBoundRaw(')
     remove('struct EndpointOrder { };', 'void __cdecl hkRadixSort_sort16(', '''struct EndpointOrder { };
 __forceinline void sortSweepEndpoints(void* p, int count, EndpointOrder) {
@@ -43,9 +75,9 @@ __forceinline void sortSweepEndpoints(void* p, int count, EndpointOrder) {
     if (source.count('LowerBoundEntry(') != 1 or source.count('sweepLowerBoundRaw(') != 4 or
             source.count('sweepLowerBound(') != 0):
         raise ValueError(f'{path}: sweep search callers changed')
-    source = source.replace('struct S_00d19d90_Class {', '''static_assert(sizeof(Entry) == 4 && offsetof(Entry, key) == 0);
+    remove('struct S_00d19d90_Class {', 'void __cdecl hkAlgorithm_quickSortRecursive_class_hkp3AxisSweep_', '''static_assert(sizeof(Entry) == 4 && offsetof(Entry, key) == 0);
 static_assert(sizeof(Endpoint) == 4 && offsetof(Endpoint, value) == 0);
-struct S_00d19d90_Class {''')
+''')
     return source.replace('Entry* __stdcall LowerBoundEntry(Entry* first, Entry* last, unsigned short key);',
                           '#include "fnv_win32_hk_search.h"')
 
@@ -78,8 +110,11 @@ def port_sweep(source, path):
         return source[:a] + '#include "fnv_win32_hk_pair.h"\n\n' + source[b:]
     if path == 'include/hkp3AxisSweep.h':
         source = source.replace('    struct Axis\n    {', '''    struct Node;
+    struct EndPoint;
     struct Axis
     {
+        int insertTail(Node* nodes, int axis, const EndPoint* batch, int count);
+        template<int A> void mergeBackward(Node* nodes, int out, const EndPoint* batch, int count);
         void insert(Node* nodes, unsigned id, unsigned short low, unsigned short high,
                     unsigned short* lowIndex, unsigned short* highIndex);
         template<int AxisIndex> void removeBatch(Node* base, const int* remap);
@@ -161,5 +196,11 @@ def port_sweep(source, path):
     replace_range('struct CacheNode {', '#include <xmmintrin.h>', '0x00d15f10')
     replace_range('struct Entry4 { unsigned short value;', '// Retained: using the shared ShiftAllObjects',
                   '0x00d142b0')
+    replace_range('struct S_00d19d90_Class {', '// hkp3AxisSweep endpoint (Havok', '0x00d19d90')
+    replace_range('// hkp3AxisSweep endpoint (Havok', '// Recursive quicksort partition', '0x00d19ef0')
+    replace_range('struct SweepMerge {', '// The compiler emits the scalar deleting', '0x00d19e40')
+    replace_range('struct FUN_00d11e80_cls {', 'extern "C" void _ReadWriteBarrier(void);', '0x00d11e80')
+    source = source.replace('using S_00d1a180_EndPoint = hkp3AxisSweep::EndPoint;\n', '')
+    source = source.replace('void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);\n', '')
     # The shared constructor uses the standard placement operator from <new>.
     return source.replace('inline void* operator new(size_t, void* p) { return p; }', '')

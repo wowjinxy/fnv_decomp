@@ -365,3 +365,4 @@ void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
 #include "fnv_win32_hk_query.inl"
 #include "fnv_win32_hk_cache.inl"
 #include "fnv_win32_hk_remap.inl"
+#include "fnv_win32_hk_merge.inl"

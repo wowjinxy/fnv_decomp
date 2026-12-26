@@ -3189,3 +3189,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   check the one-list collision helper, 16-bit radix sort and allocator
   ownership before enabling the virtual. Next: batch merge callers.
   Link log SHA256: 4e770674ebb557999cf7daddc5ba289656111943a6411db47a6bef21d8fad67c.
+
+### 2026-12-26: Win32 batch insertion tail and backward merge
+
+* PC D18400 calls D11E80 at D18DB3 then D19D90, D19E40 and D19EF0
+  at D18DDD/D18DF4/D18E0B. The last three differ only by branches
+  and position offsets. Use one 12-byte Axis, shifting the upper
+  sentinel unconditionally and moving the new endpoint first on a
+  backwards tie. D18400 reserves candidate pointers through temp (+C)
+  and nodes through heap (+10); D11E80 uses heap for four-byte entries.
+* hkremap26b -> hkmerge26a: rebuilt 2091-2095, 2130, 2323; COFF shows
+  the four matching methods and four real reserve references. Strict
+  link 120489 -> 120485 (-4 names, -6 mentions), none added. Same 567
+  duplicates, same 1431 startup stops (7180 visited). No game EXE.
+  Staged and freshly generated /Od and /O2 sweep tests passed: three
+  axes, borrowed and rounded growth, payload guards, equal keys and
+  equal upper sentinel. Locks and ragdoll pivots also passed both modes.
+  This tests the helpers, not the entire UpdatePairs virtual. Check
+  D9FCF0 radix sort and both pair emitters before wiring that slot.
+  Link log SHA256: 0ce90a284c3d82d3c3aa16776eda0382367e760e611d9630f09ee6167b3a8824.
