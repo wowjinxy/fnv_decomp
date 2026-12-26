@@ -411,6 +411,57 @@ bool CheckMeshPool(hkMemoryRouter& router)
     return true;
 }
 
+template<unsigned Stride>
+bool CheckMeshRelease(hkMemoryRouter& router)
+{
+    struct CountingHeap : bhkMemoryAllocator {
+        void* released[4] = {};
+        int lengths[4] = {};
+        int calls = 0;
+        void blockFree(void* p, int bytes) override {
+            if (calls < 4) {
+                released[calls] = p;
+                lengths[calls] = bytes;
+            }
+            ++calls;
+            bhkMemoryAllocator::blockFree(p, bytes);
+        }
+    } heap;
+    struct Restore {
+        hkMemoryRouter& router;
+        hkMemoryAllocator* old;
+        ~Restore() { router.setHeap(old); }
+    } restore{router, &router.heap()};
+    router.setHeap(&heap);
+    void* local[2] = {};
+    FnvHavok::MeshList<Stride> list{local, 0, 0x80000002u, nullptr, 0};
+    auto add = [&] {
+        return FnvHavok::allocateMeshPool<Stride>(&list, list.blocks, list.count, list.capacity);
+    };
+    void* first = add();
+    void* second = add();
+    list.first = first;
+    list.items = 6;
+    list.reset();
+    CHECK(heap.calls == 2 && heap.released[0] == second && heap.released[1] == first);
+    CHECK(heap.lengths[0] == 32 * Stride + 8 && heap.lengths[1] == heap.lengths[0]);
+    CHECK(!list.first && !list.count && !list.items);
+    CHECK(list.blocks == local && list.capacity == 0x80000002u);
+    void* third = add();
+    list.destroy();
+    CHECK(heap.calls == 3 && heap.released[2] == third);
+    CHECK(!list.blocks && !list.count && list.capacity == 0x80000000u);
+    heap.calls = 0;
+    void* owned = add();
+    auto** buffer = list.blocks;
+    CHECK(list.capacity == 1);
+    list.destroy();
+    list.destroy();
+    CHECK(heap.calls == 2 && heap.released[0] == owned && heap.released[1] == buffer);
+    CHECK(heap.lengths[1] == 4 && !list.blocks && list.capacity == 0x80000000u);
+    return true;
+}
+
 bool CheckDictionaryArrays(hkMemoryRouter& router)
 {
     // Pool sizes may exceed the request. Observe the actual byte count
@@ -545,6 +596,8 @@ bool CheckHavokMemory()
     CHECK(CheckDictionaryArrays(main));
     CHECK(CheckMeshPool<0x50>(main) && CheckMeshPool<0x1c>(main));
     CHECK(CheckMeshPool<0x14>(main) && CheckMeshPool<0x24>(main));
+    CHECK(CheckMeshRelease<0x50>(main) && CheckMeshRelease<0x14>(main));
+    CHECK(CheckMeshRelease<0x24>(main));
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);

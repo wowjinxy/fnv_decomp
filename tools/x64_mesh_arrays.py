@@ -43,6 +43,69 @@ def _arrays(block, address):
     return _replace(block, 'hkArrayUtil__reserve(&alloc,', 'hkArrayUtil::_reserve(alloc,') + 'static_assert(sizeof(hkVector4) == 16);\n'
 
 
+def _mesh_cleanup(source):
+    # Each of these calls is C85750 + heap at +10. Do not redirect other
+    # mesh-local copies of this spelling without checking the caller.
+    for addr, calls in [('e234e0', 1), ('e23860', 1), ('e239c0', 1),
+                        ('e23a10', 1), ('e23af0', 2), ('e23b50', 1),
+                        ('e23c70', 2), ('e23cf0', 2), ('e23d70', 2), ('e24de0', 1)]:
+        ns = 'namespace fnv_00' + addr
+        start = source.index(ns + ' {')
+        stop = source.index('}  // ' + ns, start)
+        block = source[start:stop]
+        declaration = next(l for l in block.splitlines() if 'hkMemoryRouter_getInstance()' in l)
+        block = _replace(block, declaration, '')
+        getter = ('fnvc_adapt::' if 'namespace fnvc_adapt' in declaration else '') + 'hkMemoryRouter_getInstance()'
+        router = 'hkMemoryRouter::getInstancePtr()'
+        if addr == 'e23a10':
+            getter += '.heap()'
+            router += '->heap()'
+            block += 'static_assert(sizeof(E23A10Block) == 0x488);\n'
+        block = _replace(block, getter, router, calls)
+        if addr == 'e239c0':
+            block = block[:block.index('struct EntryHandler')] + block[block.index('struct EntryListNode'):]
+            block = _replace(block, 'EntryHandlerRecord* context', 'auto* context')
+            block = _replace(block, 'context->handler->Process(', 'context->heap().blockFree(')
+        if addr == 'e23cf0':
+            block = block[:block.index('struct FixedAllocator')] + block[block.index('struct FUN_00e23cf0_cls'):]
+            block = _replace(block, 'FixedAllocator* alloc = reinterpret_cast<FixedAllocator*>(holder->m_heap);',
+                             'auto& alloc = holder->heap();')
+            block = _replace(block, 'alloc->FreeArray(', 'alloc.bufFree(')
+        if addr in ('e23b50', 'e24de0'):
+            regular = addr == 'e23b50'
+            start_sub = block.index('struct SpawnedSub')
+            block = block[:start_sub] + block[block.index('struct SpawnedObject'):]
+            left, right = ('m_sub08', 'm_sub20') if regular else ('m_subA', 'm_subB')
+            a, b = (80, 80) if regular else (20, 36)
+            fields = block.index('    FUN_00e234e0_cls m_sub08;' if regular else '    SpawnedSubA m_subA;')
+            block = (block[:fields] + f'    FnvHavok::MeshList<{a}> {left};\n    int unk1c;\n'
+                     f'    FnvHavok::MeshList<{b}> {right};' + block[block.index('\n\n', fields):])
+            for field in (right, left):
+                indent = '    ' if regular else '        '
+                first, second = ('FreeAllItems', 'FreeAllBlocks') if regular else ('Release1', 'Release2')
+                block = _replace(block, f'{field}.{first}();\n{indent}{field}.{second}();', f'{field}.destroy();')
+            block += (f'static_assert(offsetof(SpawnedObject, {left}) == 8 && '
+                      f'offsetof(SpawnedObject, {right}) == 0x20);\n')
+        source = source[:start] + block + source[stop:]
+    source = _replace(source, 'fnv_00e23860::hkMemoryRouter_getInstance()->heap()',
+                      'hkMemoryRouter::getInstancePtr()->heap()')
+    source = _replace(source, '*fnv_00e23a60::hkMemoryRouter_getInstance()->m_heap',
+                      'hkMemoryRouter::getInstancePtr()->heap()')
+    # These resets do not own the pointer buffer. The two arrays in the
+    # regular mesh have equal strides, unlike the triangulator pair.
+    for addr, name, stride1, stride2 in [('e238e0', 'FUN_00e238e0_', 80, 80),
+                                         ('e24a80', 'FUN_00e24a80_Class', 20, 36)]:
+        source = _replace(source, 'struct ' + name + ' {', 'struct ' + name + ' {\n'
+                          f'    int prefix[2]; FnvHavok::MeshList<{stride1}> vertices;\n'
+                          f'    int unk1c; FnvHavok::MeshList<{stride2}> triangles;')
+        body = source.index('\n{\n', source.index('// @fnv 0x00' + addr))
+        end = source.index('\n}', body) + 2
+        source = (source[:body] + '\n{\n    vertices.reset();\n    triangles.reset();\n}\n'
+                  f'static_assert(offsetof({name}, vertices) == 8 && offsetof({name}, triangles) == 0x20);'
+                  + source[end:])
+    return source
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -70,4 +133,4 @@ def port_mesh_arrays(source, path):
         else:
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
-    return '#include "fnv_win32_mesh_pool.h"\n' + source
+    return '#include "fnv_win32_mesh_pool.h"\n' + _mesh_cleanup(source)

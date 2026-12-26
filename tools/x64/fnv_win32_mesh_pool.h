@@ -4,6 +4,39 @@
 #include <cstring>
 
 namespace FnvHavok {
+// Reset leaves the pointer buffer in place. Only the second step of
+// destruction releases it; the high bit marks borrowed storage.
+template<unsigned Stride>
+struct MeshList {
+    void** blocks;
+    int count;
+    unsigned capacity;
+    void* first;
+    int items;
+
+    void reset()
+    {
+        for (int i = 0; i < count; ++i) {
+            void* block = blocks[i];
+            hkMemoryRouter::getInstancePtr()->heap().blockFree(block, 32 * Stride + 8);
+        }
+        count = 0;
+        first = nullptr;
+        items = 0;
+    }
+
+    void destroy()
+    {
+        reset();
+        auto& heap = hkMemoryRouter::getInstancePtr()->heap();
+        if (!(capacity & 0x80000000u))
+            heap.bufFree(blocks, (capacity & 0x3fffffffu) * sizeof(void*));
+        capacity = 0x80000000u;
+        blocks = nullptr;
+    }
+};
+static_assert(sizeof(MeshList<0x50>) == 20 && offsetof(MeshList<0x50>, items) == 16);
+
 // Four PC mesh pools differ only in the size of each of 32 slots.
 // Only the first pointer in an unused slot belongs to the free list.
 template<unsigned Stride, class Block, class Flags>

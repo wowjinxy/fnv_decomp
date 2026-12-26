@@ -1470,3 +1470,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   -> meshgrow1: 122479 -> 122462 (-17 names and mentions), no additions,
   same 584 duplicates, identical 1431 unresolved depth-six stops (7180
   visited). Still LNK1120. Next: mesh list reset vs owned storage release.
+
+### Win32: mesh reset and destruction
+
+* Rebuilt non-modular unit 1893. Reset at E238E0/E24A80 releases blocks
+  in array order and keeps pointer storage; E23B50/E24DE0 destroy the
+  +20 member before +08, including the +10 list count. Verified PC heap
+  calls in E234E0, E23860, E239C0, E23A10 and E23AF0 through E23D70.
+  E23C70 retains its base cleanup. E23A60 pointer assignment has no
+  separate emitted provider in this unit; no credit for that edit.
+* All prior object entry points retained. Allocator tests passed with
+  observed block sizes, borrowed reuse, owned release and second cleanup.
+  Strict meshgrow1 -> meshfree1: 122462 -> 122443 (-19 names/mentions),
+  no additions, unchanged 584 duplicates and 1431 unresolved depth-six
+  stops (7180 visited). Still LNK1120. Next: mesh reset E157F0, its
+  subobject release at E114C0 and the four lanes of 01267E30.
