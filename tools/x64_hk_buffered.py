@@ -61,21 +61,6 @@ hkOstream& hkOstream::operator<<(const hkStringPtr& name)
 }
 
 ''')
-        # E5CC00 passes the group's first field to CC05A0, not the lookup key.
-        replace('struct AttrLookup\n{', '    MatrixHolder* CallWithGlobalObject', '''struct AttrLookup
-{
-    hkStringPtr groupName;
-''')
-        replace('struct MessageBuilder\n', 'struct AssertHandler\n',
-                'static_assert(offsetof(AttrLookup, groupName) == 0);\n')
-        replace('extern "C" char DAT_010ecd74[];', '// Copies the named attribute')
-        replace('        __declspec(align(16)) void* scratch', '    }\n    return 1;', r'''        alignas(16) char scratch[512];
-        hkErrStream message(scratch, sizeof(scratch));
-        hkOstream& output = message;
-        output << "Matrix attribute " << apAttributeName << " not found in "
-               << groupName << " attribute group";
-        DAT_01268360->assertFailure(1, 0xabbaab81, scratch, ".\\Attributes\\hkxAttributeGroup.cpp", 0xc4);
-''')
     elif relative == SIMULATION:
         replace('struct MessageBuilder\n', 'struct ObjectLink\n', '#include "hkErrStream.h"\n')
         # D02E70 returns before tracing or entering the lock on a full queue.

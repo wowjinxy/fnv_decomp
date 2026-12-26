@@ -1,0 +1,22 @@
+// Member declarations for the native Win32 hkxAttributeGroup.
+    ~hkxAttributeGroup() noexcept;
+    int findAttributeIndexByName(const char*) const;
+    hkRefVariant findAttributeVariantByName(const char*) const;
+    hkReferencedObject* findAttributeObjectByName(const char*, const hkClass*) const;
+    hkReferencedObject* findBool(const char*) const;
+    hkReferencedObject* findInt(const char*) const;
+    hkReferencedObject* findEnum(const char*) const;
+    hkReferencedObject* findString(const char*) const;
+    hkReferencedObject* findFloat(const char*) const;
+    hkReferencedObject* findVector(const char*) const;
+    hkReferencedObject* findQuaternion(const char*) const;
+    hkReferencedObject* findMatrix(const char*) const;
+    int getBoolValue(const char*, bool, unsigned char*) const;
+    int getIntValue(const char*, bool, unsigned*) const;
+    int getUnsignedValue(const char*, bool, unsigned*) const;
+    int getStringValue(const char*, bool, const char**) const;
+    int getFloatValue(const char*, bool, float*) const;
+    int getVectorValue(const char*, bool, float*) const;
+    int getQuaternionValue(const char*, bool, float*) const;
+    int getMatrixValue(const char*, bool, float*) const;
+    void reportMissing(const char*, const char*, int) const;

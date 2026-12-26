@@ -772,4 +772,30 @@ RECORDS = {
     0x0126c830: ('hkMonitorStreamStringMap', 0x00000000, 12, 0, 0, 0, 0x00dfdf10, (
         ('map', 22, 25, 0, 0, 0, 0x0126c800),
     )),
+    0x0126c5f0: ('hkxSparselyAnimatedEnum', 0x0126e5b8, 36, 0, 0, 1, 0x00dfdb30, (
+        ('enum', 20, 25, 0, 0, 32, 0x0126c5a8),
+    )),
+    0x0126e570: ('hkxSparselyAnimatedString', 0x01268748, 32, 0, 0, 2, 0x00e018d0, (
+        ('strings', 22, 33, 0, 0, 8),
+        ('times', 22, 11, 0, 0, 20),
+    )),
+    0x0126e600: ('hkxSparselyAnimatedBool', 0x01268748, 32, 0, 0, 1, 0x00e01a20, (
+        ('bools', 22, 1, 0, 0, 8),
+        ('times', 22, 11, 0, 0, 20),
+    )),
+    0x0126ea38: ('hkxAnimatedVector', 0x01268748, 24, 0, 0, 1, 0x00e02530, (
+        ('vectors', 22, 12, 0, 0, 8),
+        ('hint', 24, 4, 0, 0, 20),
+    )),
+    0x0126ea80: ('hkxAnimatedQuaternion', 0x01268748, 20, 0, 0, 1, 0x00000000, (
+        ('quaternions', 22, 13, 0, 0, 8),
+    )),
+    0x0126eac8: ('hkxAnimatedMatrix', 0x01268748, 24, 0, 0, 1, 0x00e02620, (
+        ('matrices', 22, 17, 0, 0, 8),
+        ('hint', 24, 4, 0, 0, 20),
+    )),
+    0x0126eb10: ('hkxAnimatedFloat', 0x01268748, 24, 0, 0, 1, 0x00e026d0, (
+        ('floats', 22, 11, 0, 0, 8),
+        ('hint', 24, 4, 0, 0, 20),
+    )),
 }

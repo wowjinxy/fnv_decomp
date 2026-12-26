@@ -5,6 +5,12 @@ from x64_hk_plain_records import RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00dfdb30: "Runtime_GetDAT0126c5f0Address",
+    0x00e018d0: "Runtime_GetDAT0126e570Address",
+    0x00e01a20: "Object_GetGlobalObjectAddress_00e01a20",
+    0x00e02530: "Runtime_GetGlobalAddress",
+    0x00e02620: "Object_GetGlobalObjectAddress_00e02620",
+    0x00e026d0: "Runtime_GetDAT0126eb10Address",
     0x00dfc370: "Runtime_GetUnk0126b4e0Address",
     0x00dfdf10: "Runtime_GetUnk0126c830Address",
     0x00d1f140: "Object_GetGlobalObjectAddress_00d1f140",
@@ -129,6 +135,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x126ea80,
     0x126b528, 0x126c2a8,
     0x12695bc, 0x126a628, 0x126ee50,
     0x1268910, 0x1268d94, 0x12697cc, 0x12697fc, 0x126991c, 0x126997c, 0x12699ac,
@@ -139,7 +146,8 @@ _EXTERNAL = re.compile(
     r'(?m)^extern (?:"C" )?(?:const hkClass|int|char|unsigned char|void\*|CpuOpaque|GlobalObject(?:O2_00d472a0)?) ('
     + '|'.join(SYMBOLS.values()) + r');')
 _GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|(?:unsigned )?char\*|GlobalObject(?:O2_00d472a0)?\*) ((?:__cdecl )?(?:'
-                     + '|'.join(GETTERS.values()) + r')\((?:void)?\))')
+                     + '|'.join(name for addr, name in GETTERS.items() if addr != 0x00e02530)
+                     + r')\((?:void)?\))')
 
 
 def port_getters(source, path):
@@ -154,6 +162,12 @@ def port_getters(source, path):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')
+    if path == 'src/staging/blk_00e00000_o2.cpp':
+        source = source.replace('extern GlobalObject hkxAnimatedVectorClass;', '')
+        source = source.replace('namespace fnv_00e02530 {',
+                                'extern hkClass hkxAnimatedVectorClass;\nnamespace fnv_00e02530 {')
+        source = source.replace('GlobalObject* __cdecl Runtime_GetGlobalAddress()',
+                                'hkClass* __cdecl Runtime_GetGlobalAddress()')
     if path == 'src/staging/blk_00de0000_o2.cpp':
         # DFC240 is namespaced to isolate a local stand-in type. Its data is not.
         source = source.replace('extern GlobalObject hkpTyremarksWheelClass;', '')

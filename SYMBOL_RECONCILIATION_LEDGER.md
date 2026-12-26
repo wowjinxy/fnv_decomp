@@ -2273,3 +2273,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   D477A0 and releases its temporary reference on both outcomes. Verify
   the ECX receiver and return value for E5C5B0..E5C690 before connecting
   the queued animation records; several declarations lose both.
+
+### Win32: scene attributes, typed samples and group ownership
+
+* E3E7E0..E3E8E0 and E5C490..E5C540 now walk the holder and groups
+  with the PC strides, mask tagged names, compare via CB0FE0 and use
+  the real registry via D477A0. Variant lookup retains; object lookup
+  borrows. E5C5B0..E5C690 take the group in ECX and return the typed
+  sample object. Restored conversion and warning paths through E5CC00,
+  including E63E80's untouched output for an unknown enumeration.
+* Verified 146 records, 499 members and 126 mapped getters against the
+  PC. Checked the six new getter relocations and all 857 initializer
+  positions. Rejected hkatt3: the array destructor error changed names.
+  E3EAA0 and DFD840 now destroy the elements of both borrowed and owned
+  arrays, freeing only owned storage by masked capacity, inner first.
+* Rebuilt 27 units. Text / attributes (including release counts, buffer
+  order and sizes), pack and ragdoll passed /Od and /O2 in hkerr1/x86.
+  Strict hkcyc1 -> hkatt4: 121476 -> 121372 (-104 names, -113 mentions),
+  none added. Identical 575 duplicate names and 1431 startup blockers
+  (7180 visited, 3020 inputs). LNK1120 remains. Next: verify attribute
+  copying and replacement (E3E950, E5CCE0), including aliasing.

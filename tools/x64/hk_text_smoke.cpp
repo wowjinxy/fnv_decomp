@@ -67,31 +67,10 @@ static TestError* DAT_01268360 = &sink;
 #include "hk_report.inl"
 }
 
+#include "hk_attribute_test.inl"
+
 namespace MatrixTest {
-struct Receiver {
-    int count = 0;
-    void assertFailure(int severity, unsigned id, const char* text, const char* file, unsigned line) {
-        assert(severity == 1 && id == 0xabbaab81 && line == 196);
-        assert(!std::strcmp(file, ".\\Attributes\\hkxAttributeGroup.cpp"));
-        assert(!std::strcmp(text, "Matrix attribute transform not found in Bones attribute group"));
-        ++count;
-    }
-};
-static Receiver receiver;
-static Receiver* DAT_01268360 = &receiver;
-#include "hk_matrix.inl"
-MatrixHolder* AttrLookup::CallWithGlobalObject(const char* key) {
-    assert(!std::strcmp(key, "transform"));
-    return nullptr;
-}
 void check() {
-    AttrLookup group;
-    group.groupName = "Bones";
-    auto* tagged = group.groupName.m_stringAndFlag;
-    assert(reinterpret_cast<unsigned>(tagged) & 1);
-    assert(group.GetAttributeMatrix("transform", false, nullptr) == 1 && !receiver.count);
-    assert(group.GetAttributeMatrix("transform", true, nullptr) == 1 && receiver.count == 1);
-    assert(group.groupName.m_stringAndFlag == tagged);
     alignas(16) char text[512] = {};
     alignas(2) static const char borrowed[] = "name%";
     hkErrStream stream(text, sizeof(text));
@@ -254,7 +233,7 @@ static void checkRootTypes() {
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
     unsigned links = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 139);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 146);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
@@ -271,7 +250,7 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 487 && links == 45);
+    assert(total == 499 && links == 46);
     assert(hkpSerializedSubTrack1nInfoClass.m_parent == &g_0126b528);
     assert(g_0126b528.m_declaredMembers.m_data[1].m_class == &hkpSerializedSubTrack1nInfoClass);
     const auto& bodyParent = g_0126c2a8.m_declaredMembers.m_data[3];
@@ -383,6 +362,8 @@ static void checkResources(Reports& log) {
     hkMemoryRouter::getInstance().heap().bufFree(items.m_data, items.m_iCapacityState * sizeof(Ref));
 }
 
+#include "hk_attribute_smoke.inl"
+
 static void checkDiagnostics() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
@@ -437,6 +418,8 @@ static void checkDiagnostics() {
     DAT_01268360->message(0, -1, "check", "outer", 7);
     assert(!std::strcmp(log.rows[13], "outer(7): [0x00001234] Report : check\n"));
     DAT_01268360->endSection();
+    checkAttributes(log);
+    log.count = 0;
     checkResources(log);
     DAT_01268360->removeReference();
     DAT_01268360 = nullptr;

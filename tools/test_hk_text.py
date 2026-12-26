@@ -15,6 +15,8 @@ from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
 from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
 from x64_hk_plain import RECORDS, SYMBOLS
+from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
+from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR
 
 
 def main():
@@ -79,9 +81,26 @@ def main():
     attributes = (sources / ATTRIBUTES).read_text(encoding='latin1')
     code += function(attributes, '// @fnv 0x00cc05a0')
     code += function(attributes, 'hkOstream& hkOstream::operator<<(const hkStringPtr&')
-    matrix = attributes[attributes.index('struct __declspec(align(16)) HMat4'):
-                        attributes.index('struct AssertHandler\n')]
-    matrix += function(attributes, '// @fnv 0x00e5cc00')
+    staged = (sources / GROUP).read_text(encoding='latin1')
+    compare = (sources / 'src/staging/blk_00ca0000_o2.cpp').read_text(encoding='latin1')
+    lookup = '#include <hkVtableClassRegistry.h>\nextern hkVtableClassRegistry* DAT_01269b10;\n'
+    lookup += compare[compare.index('namespace fnv_00cb0fe0 {'):
+                      compare.index('}  // namespace fnv_00cb0fe0')] + '}\n'
+    for unit, part in ((GROUP_DTOR, 'cleanup'), (HOLDER, 'lookup'), (GROUP, 'types'), (GROUP, 'values')):
+        include = f'#include "fnv_win32_hk_attribute_{part}.inl"\n'
+        assert include in (staged if unit == GROUP else (sources / unit).read_text(encoding='latin1'))
+        lookup += include
+    for unit, addr in ((GROUP_DTOR, 'dfd840'), (HOLDER_DTOR, 'e3eaa0'),
+                       (VARIANT, 'd477a0'), (ENUM, 'e63e80'), (VECTOR, 'e5ca80'), (QUAT, 'e5cb40')):
+        lookup += function((sources / unit).read_text(encoding='latin1'), '// @fnv 0x00' + addr)
+    lookup += function(attributes, 'void hkxAttributeGroup::reportMissing(')
+    lookup += function(attributes, '// @fnv 0x00e5cc00')
+    node = (sources / NODE).read_text(encoding='latin1')
+    lookup += node[node.index('inline hkxAttributeHolder::hkxAttributeHolder('):
+                   node.index('inline hkxNode::hkxNode(')]
+    search = (sources / SEARCH).read_text(encoding='latin1')
+    lookup += function(search, '// @fnv 0x00e3e7e0')
+    lookup += function(search, '// @fnv 0x00e3e8e0')
     simulation = (sources / SIMULATION).read_text(encoding='latin1')
     event = function(simulation, '// @fnv 0x00d02e70')
     full = event[event.index('    if (count34'):event.index('    WriteTrace(')]
@@ -105,13 +124,13 @@ def main():
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
-        (work / 'hk_matrix.inl').write_text(matrix, encoding='latin1')
+        (work / 'hk_attribute_test.inl').write_text(lookup, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
         (work / 'hk_resource.inl').write_text(resources, encoding='latin1')
         support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
                    compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]
-        for part in ('memory', 'monitor', 'ref', 'services', 'compat'):
+        for part in ('memory', 'monitor', 'ref', 'services', 'compat', 'registry'):
             support.append(compile_support(cl, env, work, 'fnv_native_havok_' + part,
                                             (sources / 'include',), cxx=True,
                                             defines=() if part == 'ref' else ('FNV_HAVOK_SMOKE',),
