@@ -6,6 +6,7 @@
 #include <fnv_win32_monitor_slot.h>
 #include <fnv_win32_hk_constraint_ops.h>
 #include <fnv_win32_hk_fill.h>
+#include <fnv_win32_hk_copy.h>
 #include <fnv_win32_hk_runtime_storage.h>
 #include <fnv_native_havok_memory.h>
 #include <hkMemoryRouter.h>
@@ -220,6 +221,30 @@ static void checkModifiers(hkMemoryRouter& router)
     router.setHeap(previous);
 }
 
+static void checkJobGrowth(bhkMemoryAllocator& heap, int start, int count, int minimum)
+{
+    hkQueue128 queue{};
+    queue.hkQueue_struct_hkJobQueue_JobQueueEntry_setCapacity(4);
+    auto* original = queue.m_data;
+    assert(original && queue.m_pRayCursor == 4);
+    queue.m_pFirstNode = start;
+    queue.m_pTail = (start + count) % 4;
+    queue.m_iNodeCount = count;
+    for (int i = 0; i < 4; ++i)
+        std::memset(&original[i], 40 + i, 128);
+    queue.hkQueue_struct_hkJobQueue_JobQueueEntry_setCapacity(4);
+    assert(queue.m_data == original && queue.m_pFirstNode == start);
+    queue.hkQueue_struct_hkJobQueue_JobQueueEntry_setCapacity(minimum);
+    assert(queue.m_pRayCursor == (minimum > 8 ? minimum : 8));
+    assert(queue.m_pFirstNode == 0 && queue.m_pTail == count && queue.m_iNodeCount == count);
+    for (int i = 0; i < count; ++i) {
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&queue.m_data[i]);
+        for (int j = 0; j < 128; ++j)
+            assert(bytes[j] == 40 + (start + i) % 4);
+    }
+    heap.blockFree(queue.m_data, queue.m_pRayCursor * 128);
+}
+
 int main()
 {
     for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
@@ -251,6 +276,10 @@ int main()
     router.m_debug = &heap;
     hkMemoryRouter::replaceInstance(&router);
     checkModifiers(router);
+    checkJobGrowth(heap, 0, 0, 5);
+    checkJobGrowth(heap, 1, 2, 5);
+    checkJobGrowth(heap, 3, 3, 9);
+    checkJobGrowth(heap, 2, 4, 8);
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

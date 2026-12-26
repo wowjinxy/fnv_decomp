@@ -4138,3 +4138,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: six remaining C-name mentions and signed-size declarations;
   keep the separate 16-byte-aligned copy helper out of that change.
   Link log SHA256: 4613ff648d6cde2c1c83b7b28b26f0aaf77e3bee3b79b5f0ba441cc4211d356a.
+
+### 2026-12-26: Win32 archive, socket, job, version and MOPP copies
+
+* The six remaining _hkString_memCpy mentions represent eleven COFF
+  calls. PC sites D606B4, DA2F2A, D04BAD, D04C57, D05731/40/55,
+  DC1034, DC145C, E064C5 and E065B8 all call CB1260. The eight
+  outside job-queue growth retain the same code bytes. D056D0 now
+  uses the C85750 router for both allocation and release with sizes
+  shifted by seven (128-byte slots); keep distinct head/tail copies.
+* hkcpy26a -> hkjob26a, units 1815/1823/1839/1971/1972/2387.
+  Strict 3020 inputs: 120031 -> 120030 (-1, none added). No changes
+  to duplicates (567) or startup (1431/7180); 14-provider Gamebryo
+  0/0. The full executable still does not link.
+* test_hk_constraint_owner.py verified every byte of empty, linear,
+  wrapped and full ring growth with unchanged, doubled and larger
+  requested capacities. Both modes passed, as did pose and text.
+  Next: compare D056D0 queue receivers (Bucket and S_00d05020_Queue)
+  to the five-word queue, including first allocation and full rings.
+  Link log SHA256: a06269a8c43f18ed0638807b85a94ab21b84211200a505ce076da4d303a07da7.

@@ -41,8 +41,16 @@ def port_memory_fill(s, path):
     return header + s
 
 
+JOBS = 'src/havok/common/base/thread/jobqueue/hkjobqueue.cpp'
+
 # Counts of old declarations and verified PC CB1260 calls, respectively.
 _COPY_COUNTS = {
+    'src/havok/common/base/system/io/oarchive/hkoarchive.cpp': (1, 1),
+    'src/havok/common/base/system/io/socket/bsd/hkbsdsocket.cpp': (1, 1),
+    JOBS: (2, 5),
+    'src/havok/common/serialize/version/hkversionutil.cpp': (1, 1),
+    'src/havok/common/serialize/version/hkversionutil_ehsc_noehsc_variant.cpp': (1, 1),
+    'src/havok/physics/internal/collide/mopp/builder/assembler/hkpmoppcodegenerator.cpp': (2, 2),
     'src/fallout/ai/actor_o2_variant.cpp': (1, 1),
     WORLD + 'hkpworld.cpp': (1, 1),
     WORLD + 'util/hkpworldoperationqueue.cpp': (1, 5),
@@ -57,6 +65,18 @@ def port_memory_copy(s, path):
         return header + s
     if path not in _COPY_COUNTS:
         return s
+    if path == JOBS:
+        # D056D0: heap alloc/free slots +4/+8, sizes in bytes (entry count << 7).
+        a = s.index('template <typename T> inline T* hkAllocateChunk(')
+        b = s.index('struct hkQueue128\n', a)
+        if '// @fnv ' in s[a:b] or s.count('hkAllocateChunk<') != 1 or s.count('hkDeallocateChunk<') != 1:
+            raise ValueError('recheck D056D0 allocation users')
+        s = s[:a] + 'static_assert(sizeof(S_00d056a0_Elem) == 128);\n' + s[b:]
+        s = s.replace('hkAllocateChunk<S_00d056a0_Elem>(aiMinCapacity);',
+                      'static_cast<S_00d056a0_Elem*>(hkMemoryRouter::getInstance().heap().blockAlloc('
+                      'aiMinCapacity * sizeof(S_00d056a0_Elem)));')
+        s = s.replace('hkDeallocateChunk<S_00d056a0_Elem>(m_data, m_pRayCursor);',
+                      'hkMemoryRouter::getInstance().heap().blockFree(m_data, m_pRayCursor * sizeof(S_00d056a0_Elem));')
     if path == 'src/staging/blk_00cc0000_o2.cpp':
         s = s.replace('void __cdecl AllocateFillBlock(void* dst, int value, unsigned int size);', '')
         s = s.replace('AllocateFillBlock(pose->m_pModelPose.m_data, *p, (unsigned int)(count * 3 * 16));',
