@@ -4024,3 +4024,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   D27AC0/D27820 still need storage and modifier operations. Next:
   CB1270 overlapping moves and the 010CB7A8 runtime-size table.
   Link log SHA256: d649c71aa5e996c673ccbd75cc31b62cff25499108ffea8ea516f6fcc5f1e176.
+
+### 2026-12-26: Win32 constraint runtime storage and buffered moves
+
+* CB1270 jumps to EC7230 (overlap-aware CRT memmove). D278DE,
+  D27DF3 and D2B95E move runtime records or marked reader bytes.
+  Removal moves the remaining byte count, not a third pointer; it
+  repairs the surviving runtime pointers and internal back-references.
+  D27D7C and D27E9B reserve bytes and grow the slave pointer list.
+* One unsigned-word array for D27771/D27A12/D27C0F. All 16 bytes
+  compared equal between the final object and PC 010CB7A8.
+* hkco26a -> hkcrt26b rebuilt 1744/1819/2362/2810. Strict 3020 inputs:
+  120068 -> 120059 (-9, none added), 567 duplicates and 1431 startup
+  stops unchanged (7180 visited). Standalone Gamebryo 14 providers
+  0/0. The full link still fails.
+* test_hk_constraint_owner.py /Od and /O2 exercised actual removal
+  with and without runtime storage, record slide, slot and reference
+  updates, all eight sizes and marked compaction in both directions.
+  test_hk_union_find.py and test_hk_entry.py passed in both modes.
+  Next: D27F50 -> D27EC0 constraint-record insertion and ownership.
+  Link log SHA256: 155d97e86532da901b268941b294e0967e5186fd95a5f451da956ff3568c7d05.

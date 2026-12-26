@@ -1,0 +1,62 @@
+"""PC runtime byte storage and the three CB1270 memory moves."""
+
+from x64_hk_union_find import GROUPS, WORLD
+
+STRING = 'src/havok/common/base/container/string/hkstring.cpp'
+READER = 'src/havok/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp'
+CONSTRAINT = WORLD + 'util/hkpworldconstraintutil.cpp'
+HEADER = '#include "fnv_win32_hk_runtime_storage.h"\n'
+
+
+def port_runtime_storage(s, path):
+    def change(old, new):
+        nonlocal s
+        if s.count(old) != 1:
+            raise ValueError(f'{path}: expected one {old}')
+        s = s.replace(old, new)
+
+    if path == STRING:
+        change('void* __cdecl FUN_00ec7230(char* a, const char* b, int c);', '')
+        change('return FUN_00ec7230(a, b, c);', 'return memmove(a, b, c);')
+    elif path == READER:
+        change('extern "C" void __cdecl hkString_memMove(void*, const void*, int);', '')
+    elif path == GROUPS:
+        change('extern unsigned short DAT_010cb7a8;', '')
+        change('(&DAT_010cb7a8)[flags & 7]', 'FnvConstraint::extraBytes[flags & 7]')
+    elif path == CONSTRAINT:
+        for decl in ('void __cdecl hkString_memMove(int a, int b, char* c);',
+                     'void hkString_memMove(void*, const void*, int);',
+                     'extern const hkUint16 DAT_010cb7a8[];',
+                     'extern unsigned short DAT_010cb7a8[];',
+                     'void hkArrayUtil__reserve(void*, ByteArray*, int, int);',
+                     'void ResizeAudioStream(void*, ConstraintArray*, int);'):
+            change(decl, '')
+        change('DAT_010cb7a8[usedFlags & 7]', 'FnvConstraint::extraBytes[usedFlags & 7]')
+        change('DAT_010cb7a8[combined & 7]', 'FnvConstraint::extraBytes[combined & 7]')
+        change('hkArrayUtil__reserve(router->m_heap, &storage, newSize, 1);',
+               'hkArrayUtil::_reserve(router->heap(), &storage, newSize, sizeof(*storage.data));')
+        change('ResizeAudioStream(router->m_heap, &slaves, 4);',
+               'hkArrayUtil::_reserveMore(router->heap(), &slaves, sizeof(*slaves.data));')
+        change('    int cnt;\n    unsigned short sz;', '    char* runtime;\n    unsigned short sz;')
+        change('if (pRec->cnt)', 'if (pRec->runtime)')
+        change('int iTotal = pRec->sz + pRec->cnt;', 'char* tail = pRec->runtime + pRec->sz;')
+        change('hkString_memMove(pRec->cnt, iTotal, pBuf->data + (pBuf->size - iTotal));',
+               'hkString_memMove(pRec->runtime, tail, int((pBuf->data + pBuf->size) - tail));')
+        change('pRec->cnt = 0;', 'pRec->runtime = nullptr;')
+        change('pIter->cnt = pIter->cnt ? pIter->cnt + delta : 0;',
+               'if (pIter->runtime) pIter->runtime += delta;')
+        change('// @fnv 0x00d27820', '''static_assert(sizeof(S_00d27820_Rec) == 0x30);
+static_assert(offsetof(S_00d27820_Rec, runtime) == 0x1c);
+static_assert(offsetof(S_00d27820_Rec, sz) == 0x20);
+static_assert(offsetof(S_00d27820_Rec, slot) == 0x22);
+static_assert(offsetof(S_00d27820_Node, buf) == 0xc0);
+// @fnv 0x00d27820''')
+        change('// @fnv 0x00d27ac0', '''static_assert(sizeof(ConstraintPointer) == 4);
+static_assert(sizeof(ConstraintInternal) == 0x30);
+static_assert(offsetof(Entity, slaves) == 0xb4 && offsetof(Entity, runtime) == 0xc0);
+// @fnv 0x00d27ac0''')
+        s = ('#include "hkArray.h"\n'
+             'const unsigned short FnvConstraint::extraBytes[8] = {0, 80, 208, 288, 80, 160, 288, 368};\n' + s)
+    else:
+        return s
+    return HEADER + s

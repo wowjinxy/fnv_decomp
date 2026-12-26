@@ -3,6 +3,7 @@
 #include <intrin.h>
 #include <fnv_win32_monitor_slot.h>
 #include <fnv_win32_hk_constraint_ops.h>
+#include <fnv_win32_hk_runtime_storage.h>
 #include <fnv_native_havok_memory.h>
 #include <hkMemoryRouter.h>
 #include <hkpWorld.h>
@@ -21,6 +22,67 @@ struct Listener {
     virtual void removed(hkpConstraintInstance* c) { assert(c == expected); order = order * 10 + id + 2; }
     int id;
 };
+
+static void checkRemoval(bool useRuntime)
+{
+    alignas(hkpConstraintInstance) unsigned char objects[3][sizeof(hkpConstraintInstance)]{};
+    S_00d27820_Node master{}, slave{};
+    S_00d27820_Node* slots[3]{};
+    S_00d27820_Rec records[3]{};
+    S_00d27820_A owner{};
+    owner.cnt = 3;
+    owner.flags = 0xfe;
+    char bytes[64];
+    for (int i = 0; i < 64; ++i) bytes[i] = char(i);
+    master.unkac = records;
+    master.unkb0 = 3;
+    master.buf = {bytes, 48};
+    slave.arr = {slots, 3};
+    for (int i = 0; i < 3; ++i) {
+        auto* c = reinterpret_cast<hkpConstraintInstance*>(objects[i]);
+        slots[i] = reinterpret_cast<S_00d27820_Node*>(c);
+        c->m_memSizeAndFlags = sizeof(*c);
+        c->m_referenceCount = 2;
+        c->m_owner = reinterpret_cast<hkpConstraintOwner*>(&owner);
+        c->m_internal = reinterpret_cast<ConstraintRuntimeInfo*>(&records[i]);
+        records[i].constraint = c;
+        records[i].bodies[0] = &master;
+        records[i].bodies[1] = &slave;
+        records[i].slot = i;
+        records[i].runtime = useRuntime || i ? bytes + 16 * i : nullptr;
+        records[i].sz = 16;
+    }
+    auto* removed = records[0].constraint;
+    hkpWorldConstraintUtil_removeConstraint(removed);
+    assert(!removed->m_internal && !removed->m_owner && removed->m_referenceCount == 1);
+    assert(owner.cnt == 2 && owner.flags == 0xfd && master.unkb0 == 2);
+    assert(slave.arr.count == 2 && slots[0] == slots[2] && records[1].slot == 0);
+    const int delta = useRuntime ? 16 : 0;
+    assert(master.buf.size == 48 - delta);
+    for (int i = 0; i < 64; ++i)
+        assert(bytes[i] == (i < 32 ? i + delta : i));
+    for (int i = 0; i < 2; ++i) {
+        assert(records[i].constraint->m_internal == reinterpret_cast<ConstraintRuntimeInfo*>(&records[i]));
+        assert(records[i].runtime == bytes + 16 * (i + 1) - delta);
+    }
+}
+
+static void checkRefill(int start, int count)
+{
+    char data[1536], before[1536];
+    for (int i = 0; i < sizeof(data); ++i) before[i] = data[i] = char(i % 251);
+    BufferedReaderBuffer reader{};
+    reader.m_buf = data;
+    reader.m_markPos = start;
+    reader.m_markLimit = count;
+    reader.m_readPos = start + count;
+    reader.CompactBuffer();
+    int end = (count + 511) & ~511;
+    assert(reader.m_readPos == end && reader.m_bufferedBytes == end);
+    assert(reader.m_markPos == end - count);
+    for (int i = 0; i < sizeof(data); ++i)
+        assert(data[i] == before[i >= end - count && i < end ? start + i - (end - count) : i]);
+}
 
 int main()
 {
@@ -42,6 +104,13 @@ int main()
     router.setHeap(&heap);
     router.m_debug = &heap;
     hkMemoryRouter::replaceInstance(&router);
+    checkRemoval(false);
+    checkRemoval(true);
+    checkRefill(128, 512);
+    checkRefill(32, 700);
+    checkRefill(512, 0);
+    for (unsigned i = 0; i < 8; ++i)
+        assert(FnvConstraint::extraBytes[i] == ((i & 1) ? 80 : 0) + ((i & 2) ? 208 : 0) + ((i & 4) ? 80 : 0));
     hkMonitorStream::init();
     hkMonitorStream::getInstance().resize(512);
     auto* world = reinterpret_cast<hkpWorld*>(worldData);
