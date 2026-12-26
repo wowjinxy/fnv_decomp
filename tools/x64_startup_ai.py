@@ -397,6 +397,45 @@ const MobileObjectProcessArray* ProcessLists::GetProcessArray() const { return &
 
 
 def port_ai(source, path):
+    source = port_move_modes(source, path)
+    return port_ai_units(source, path)
+
+
+def port_move_modes(source, path):
+    if path == 'include/ActorMover.h':
+        return source.replace('virtual unsigned int vf08();', 'virtual unsigned int GetMoveMode();').replace(
+            '    unsigned int GetPreferredMoveModeType_009dd130();\n', '')
+    if path == 'include/PlayerMover.h':
+        # Keep the nonvirtual +94 getter. Other types also use that folded
+        # read, and those receivers are not necessarily movers.
+        return source.replace('    unsigned int GetActorStateFlags();',
+                              '    unsigned int GetActorStateFlags();\n    unsigned int GetMoveMode() override;')
+    if path == 'src/fallout/ai/movement/actormover.cpp':
+        source = source.replace('ActorMover::GetPreferredMoveModeType_009dd130()',
+                                'ActorMover::GetPreferredMoveModeType()')
+        return source + '''
+#ifndef _WIN64
+static_assert(offsetof(ActorMover, uiPreferredMoveMode) == 0x34);
+static_assert(offsetof(ActorMover, iCachedLastValidMoveMode) == 0x3C);
+static_assert(offsetof(ActorMover, bPathingFailed) == 0x70);
+#endif
+unsigned int ActorMover::GetMoveMode() { return GetActorStateFlags(); }
+'''
+    if path == 'src/fallout/ai/movement/playermover.cpp':
+        return source + '''
+#ifndef _WIN64
+static_assert(offsetof(PlayerMover, MoveMode) == 0x94);
+#endif
+unsigned int PlayerMover::GetMoveMode() { return GetActorStateFlags(); }
+'''
+    if path == 'src/fallout/ai/actor.cpp':
+        return replace_region(source, 'struct FUN_008846e0_shell : public Actor',
+                              'struct FUN_00884730_shell : public Actor',
+                              '#include "fnv_native_actor_move_mode.inl"\n')
+    return source
+
+
+def port_ai_units(source, path):
     # The matching build uses case-insensitive local Actor.h/MobileObject.h
     # includes. Only the two header units own the out-of-line methods.
     if path == 'src/fallout/ai/actor_h_unit.cpp':

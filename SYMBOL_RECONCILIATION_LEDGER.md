@@ -1072,3 +1072,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict retained link: 595 -> 585 duplicate names (-33 occurrences);
   same 122739 missing names with 130 fewer mentions. Depth-six set
   unchanged (1431). Still LNK1120. Next: Actor movement mode slot 8.
+
+### Win32 actor move modes
+
+* PC 008846E0 returns zero without a mover (+190), otherwise dispatches
+  slot 8. ActorMover uses 009DDB70 (cached +3C, or +34 masked by FF00
+  via 009DD130 when +70 is set). PlayerMover uses 009185E0 (+94).
+  Retain the nonvirtual player getter for folded non-mover callers.
+  Checked 20 actor reads and 13 preference reads against PC calls.
+* Rebuilt 13 units. The first generator pass skipped existing AI task
+  normalization and introduced eight names. Rejected that pass. The
+  corrected object references one global queue predicate. Explosion,
+  container and talking activator code and relocation targets unchanged.
+  tools/test_mobile_position.py passed /Od and /O2 including null mover,
+  path failure and the player override using isolated receivers.
+* Strict retained link 122739 -> 122735 (-4 names, -11 mentions),
+  no additions, 585 duplicate names and 1431 depth-six blockers
+  unchanged. Still LNK1120. Next: Havok entity reference ownership.
