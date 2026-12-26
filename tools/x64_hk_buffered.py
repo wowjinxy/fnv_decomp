@@ -6,6 +6,7 @@ OSTREAM = 'src/havok/common/base/system/io/ostream/hkostream.cpp'
 ERROR = 'src/havok/common/base/system/error/hkerror.cpp'
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
 ALLOC = 'src/staging/blk_00c80000_o2.cpp'
+ATTRIBUTES = 'src/havok/common/scenedata/attributes/hkxattributegroup.cpp'
 MAPPER = ('src/havok/animation/animation/mapper/'
           'hkaskeletonmapperutils_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp')
 
@@ -39,6 +40,39 @@ def port_hk_buffered(source, relative):
         # CC9F60: CC0500, five CC01C0 insertions, CC00E0.
         replace('struct BoolType\n', 'struct MoppCodeHeader')
         source = source.replace('OStream s(szWarning,', 'hkOstream s(szWarning,')
+    elif relative == ATTRIBUTES:
+        replace('// Adapted from unverified 2026-10-25', '#include <xmmintrin.h>', '''
+#include "hkErrStream.h"
+#include "fnv_win32_hk_text.h"
+
+// @fnv 0x00cc05a0
+__declspec(nothrow) hkOstream& hkOstream::WriteName(const hkStringPtr& name) throw()
+{
+    FnvHkText::writeString(m_writer, name.cString());
+    return *this;
+}
+
+hkOstream& hkOstream::operator<<(const hkStringPtr& name)
+{
+    return WriteName(name);
+}
+
+''')
+        # E5CC00 passes the group's first field to CC05A0, not the lookup key.
+        replace('struct AttrLookup\n{', '    MatrixHolder* CallWithGlobalObject', '''struct AttrLookup
+{
+    hkStringPtr groupName;
+''')
+        replace('struct MessageBuilder\n', 'struct AssertHandler\n',
+                'static_assert(offsetof(AttrLookup, groupName) == 0);\n')
+        replace('extern "C" char DAT_010ecd74[];', '// Copies the named attribute')
+        replace('        __declspec(align(16)) void* scratch', '    }\n    return 1;', r'''        alignas(16) char scratch[512];
+        hkErrStream message(scratch, sizeof(scratch));
+        hkOstream& output = message;
+        output << "Matrix attribute " << apAttributeName << " not found in "
+               << groupName << " attribute group";
+        DAT_01268360->assertFailure(1, 0xabbaab81, scratch, ".\\Attributes\\hkxAttributeGroup.cpp", 0xc4);
+''')
     elif relative == ERROR:
         replace('struct CB1600Bool', 'struct S_00cb17b0_Allocator')
     elif relative == MAPPER:

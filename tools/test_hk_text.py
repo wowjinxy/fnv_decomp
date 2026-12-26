@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_support
-from x64_hk_buffered import ALLOC, ROUTER, OSTREAM, WRITER
+from x64_hk_buffered import ALLOC, ATTRIBUTES, ROUTER, OSTREAM, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
@@ -40,6 +40,12 @@ def main():
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
     hull = (sources / HULL).read_text(encoding='latin1')
     report = function(hull, 'static void reportHullState(')
+    attributes = (sources / ATTRIBUTES).read_text(encoding='latin1')
+    code += function(attributes, '// @fnv 0x00cc05a0')
+    code += function(attributes, 'hkOstream& hkOstream::operator<<(const hkStringPtr&')
+    matrix = attributes[attributes.index('struct __declspec(align(16)) HMat4'):
+                        attributes.index('struct AssertHandler\n')]
+    matrix += function(attributes, '// @fnv 0x00e5cc00')
     for unit, header in ((OSTREAM, 'fnv_win32_hk_ostream.inl'), (WRITER, 'fnv_win32_hk_buffered.inl')):
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
@@ -48,10 +54,11 @@ def main():
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
+        (work / 'hk_matrix.inl').write_text(matrix, encoding='latin1')
         support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
                    compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
                                    cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]
-        for part in ('memory', 'monitor', 'ref', 'services'):
+        for part in ('memory', 'monitor', 'ref', 'services', 'compat'):
             support.append(compile_support(cl, env, work, 'fnv_native_havok_' + part,
                                            (sources / 'include',), cxx=True, defines=('FNV_HAVOK_SMOKE',),
                                            options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/O2', '/Gy')))

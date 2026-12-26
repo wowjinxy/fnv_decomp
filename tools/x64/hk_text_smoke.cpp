@@ -1,5 +1,7 @@
 #include <cassert>
 #include <initializer_list>
+#include <xmmintrin.h>
+#include "hkStringPtr.h"
 #include <climits>
 #include <cstdarg>
 #include <cstdio>
@@ -49,6 +51,42 @@ struct TestError {
 static TestError sink;
 static TestError* DAT_01268360 = &sink;
 #include "hk_report.inl"
+
+namespace MatrixTest {
+struct Receiver {
+    int count = 0;
+    void assertFailure(int severity, unsigned id, const char* text, const char* file, unsigned line) {
+        assert(severity == 1 && id == 0xabbaab81 && line == 196);
+        assert(!std::strcmp(file, ".\\Attributes\\hkxAttributeGroup.cpp"));
+        assert(!std::strcmp(text, "Matrix attribute transform not found in Bones attribute group"));
+        ++count;
+    }
+};
+static Receiver receiver;
+static Receiver* DAT_01268360 = &receiver;
+#include "hk_matrix.inl"
+MatrixHolder* AttrLookup::CallWithGlobalObject(const char* key) {
+    assert(!std::strcmp(key, "transform"));
+    return nullptr;
+}
+void check() {
+    AttrLookup group;
+    group.groupName = "Bones";
+    auto* tagged = group.groupName.m_stringAndFlag;
+    assert(reinterpret_cast<unsigned>(tagged) & 1);
+    assert(group.GetAttributeMatrix("transform", false, nullptr) == 1 && !receiver.count);
+    assert(group.GetAttributeMatrix("transform", true, nullptr) == 1 && receiver.count == 1);
+    assert(group.groupName.m_stringAndFlag == tagged);
+    alignas(16) char text[512] = {};
+    alignas(2) static const char borrowed[] = "name%";
+    hkErrStream stream(text, sizeof(text));
+    hkStringPtr name;
+    assert(&stream.WriteName(name) == &stream);
+    name.m_stringAndFlag = borrowed;
+    assert(&stream.WriteName(name) == &stream);
+    assert(!std::strcmp(text, "(null)name%") && name.m_stringAndFlag == borrowed);
+}
+}
 
 struct Heap : bhkMemoryAllocator {
     int pending = 0;
@@ -191,6 +229,7 @@ int main() {
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
     checkBuffers();
+    MatrixTest::check();
     reportHullState(UINT_MAX, false);
     reportHullState(0, true);
     assert(calls == 18 && reports == 2);

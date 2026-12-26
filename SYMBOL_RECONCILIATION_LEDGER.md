@@ -2046,3 +2046,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate names and 1431 startup stops (7180 visited, 3020 inputs).
   LNK1120 remains. Next: CC05A0 tagged string insertion; the mapper
   now requests hkOstream::WriteName along with units 1716 and 1950.
+
+### Win32: tagged name insertion and attribute diagnostics
+
+* CC05A0 masks the low ownership bit via hkStringPtr::cString(), then
+  uses the shared writer (six bytes for null). COFF counts agree with
+  PC calls for CE2AE0/CE5840/CE61C0/CEA810/E2E790 (2/4/5/1/2).
+  Keep the void-pointer formatter distinct. E5CC00 passes the group's
+  first field as its name after the matrix key, not another char pointer.
+* test_hk_text.py --build out/hkbuf1/x86 passed /Od and /O2 with
+  tagged, borrowed, percent-containing and null inputs, verbose/quiet
+  missing matrices, exact text, ID, path and line. Packfile and
+  ragdoll checks passed both modes. Six objects rebuilt; hkbuf2 ->
+  hktag1: 122069 -> 122058 (-11 unresolved, -15 mentions), no additions.
+  Same 576 duplicates, 1431 startup stops (7180 visited, 3020 inputs).
+  LNK1120 remains. Next: inspect the remaining MessageBuilder teardown
+  in unit 2352 against D02E70 before changing the event diagnostic.
