@@ -3525,3 +3525,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 1431 startup stops (7180 visited). No EXE.
 * Next: CD27F0 process context stream arrays and CD2900 block release.
   Link log SHA256: 84884ae55b11fcc01e8b28ad9e8fcfd9b10df8270b943bc2fbe0a7cb378b290b.
+
+### 2026-12-26: Win32 physics context allocator cleanup
+
+* CD27F0 clears end then start streams (+2C then +08), fetching the
+  thread heap separately. Verified buffer slot +10, high-bit ownership
+  and masked capacity times four. CD2690 uses the same heap for member
+  arrays. CD2900 calls blockFree (+08) only when flags & 1, with the
+  unsigned size at +04. Its separate destructor target remains unresolved.
+* test_hk_text passed /Od and /O2 including inline/borrowed buffers,
+  repeated cleanup and owned streams with unequal capacities. The test
+  isolates stream cleanup; it doesn't construct the full debugger.
+* hkvdb26b -> hkctx26a: rebuilt 2464, strict 3020 inputs, 120332 ->
+  120329 unresolved, only three obsolete router spellings removed. Same
+  567 duplicate names, 7180 visited and 1431 startup stops. No EXE.
+* Next: verify process context virtual slots and the derived owner setter
+  before connecting its incomplete constructor or destructor.
+  Link log SHA256: 97670eee29df34bbbf3cdd822b582a564c26ecf9450f1a5b3462e7b9606a1a3c.

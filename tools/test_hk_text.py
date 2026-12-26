@@ -311,7 +311,12 @@ def main():
         code += function(structure, '// @fnv 0x00' + addr)
     # Only the three arrays are needed; the full debugger would also start
     # the network server and process registry. Keep production array cleanup.
-    from x64_hk_debugger import DEBUGGER
+    from x64_hk_debugger import CONTEXT, DEBUGGER
+    context = (sources / CONTEXT).read_text(encoding='latin1')
+    code += '#include <InplaceArray6.h>\n'
+    code += function(context, 'static inline void clearMonitorArray(')
+    code += 'struct MonitorPair { InplaceArray6 m_monitorStreamBegins, m_monitorStreamEnds; ~MonitorPair() throw(); };\n'
+    code += function(context, '// @fnv 0x00cd27f0').replace('hkProcessContext', 'MonitorPair')
     debugger = (sources / DEBUGGER).read_text(encoding='latin1')
     code += '#include <hkVisualDebugger.h>\n'
     for marker in ('template <class T> inline T& routerHeap(',

@@ -1352,6 +1352,44 @@ static void testSnapshotFileWriter() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testMonitorRelease() {
+    struct MonitorHeap : bhkMemoryAllocator {
+        int released = 0;
+        InplaceArray6* expected[2] = {};
+        void bufFree(void* data, int bytes) override {
+            assert(released < 2);
+            auto* stream = expected[released++];
+            assert(stream && !stream->size && stream->data == data);
+            assert(bytes == (released == 1 ? 36 : 28));
+            bhkMemoryAllocator::bufFree(data, bytes);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        MonitorPair streams;
+        streams.m_monitorStreamEnds.size = 6;
+        clearMonitorArray(streams.m_monitorStreamEnds);
+        assert(!streams.m_monitorStreamEnds.data && !streams.m_monitorStreamEnds.size);
+        assert(streams.m_monitorStreamEnds.capacityAndFlags == 0x80000000u);
+    }
+    assert(heap.released == 0);
+    {
+        MonitorPair streams;
+        heap.expected[0] = &streams.m_monitorStreamEnds;
+        heap.expected[1] = &streams.m_monitorStreamBegins;
+        for (int n = 0; n < 2; ++n) {
+            auto* stream = heap.expected[n];
+            stream->capacityAndFlags = 0x40000000u | (n ? 7 : 9);
+            stream->size = 3;
+            stream->data = heap.blockAlloc(n ? 28 : 36);
+        }
+    }
+    assert(heap.released == 2);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void testDebuggerTracking() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
@@ -1401,6 +1439,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    testMonitorRelease();
     testDebuggerTracking();
     testSnapshotFileWriter();
     testRelocationCleanup();

@@ -30,6 +30,42 @@ def debugger_calls(source, path):
         return source
 
     source = '#include <hkVisualDebugger.h>\n#include <hkMemoryRouter.h>\n' + source
+    # CD2690, CD27F0 and CD2900 all fetch the heap at router+10.
+    # Stream arrays free capacity through slot 4; the scalar delete uses slot 2.
+    a = source.index('namespace fnv_00cd27f0 {')
+    b = source.index('struct FUN_00cd2900_owner\n', a)
+    source = source[:a] + '''static_assert(sizeof(hkProcessContext) == 0x50);
+static_assert(offsetof(hkProcessContext, m_monitorStreamBegins) == 8);
+static_assert(offsetof(hkProcessContext, m_monitorStreamEnds) == 0x2c);
+static inline void clearMonitorArray(InplaceArray6& stream)
+{
+    auto& heap = hkMemoryRouter::getInstance().heap();
+    unsigned flags = stream.capacityAndFlags;
+    stream.size = 0;
+    if (!(flags & 0x80000000u))
+        heap.bufFree(stream.data, (flags & 0x3fffffffu) * sizeof(void*));
+    stream.data = nullptr;
+    stream.capacityAndFlags = 0x80000000u;
+}
+
+// @fnv 0x00cd27f0
+hkProcessContext::~hkProcessContext() throw()
+{
+    clearMonitorArray(m_monitorStreamEnds);
+    clearMonitorArray(m_monitorStreamBegins);
+}
+
+namespace fnv_00cd2900 {
+''' + source[b:]
+    change('        Manager* manager = hkMemoryRouter_getInstance();\n'
+           '        manager->iface->deleteObject(this, unk04);',
+           '        hkMemoryRouter::getInstance().heap().blockFree(this, unk04);')
+    change('physicsContextHeap(hkMemoryRouter_getInstance())', 'hkMemoryRouter::getInstance().heap()')
+    change('extern AllocatorState* __cdecl hkMemoryRouter_getInstance();\n', '', 2)
+    a = source.index('inline hkMemoryAllocator& physicsContextHeap(')
+    source = source[:a] + source[source.index('template <typename T>', a):]
+    a = source.index('struct AllocatorState\n')
+    source = source[:a] + source[source.index('struct PointerArray\n', a):]
     change('AllocatorState* state = hkMemoryRouter_getInstance();',
            'auto& state = hkMemoryRouter::getInstance();')
     change('AllocatorState* holder = hkMemoryRouter_getInstance();',
