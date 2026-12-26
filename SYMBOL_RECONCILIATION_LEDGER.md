@@ -1654,3 +1654,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names in either set. Same 1431 unresolved stops at depth six
   (7180 visited). Still LNK1120. Next: D1B930/D1B4D0's cursor and
   router stack, then the E221E0 concrete closest-leaf collector.
+
+### Win32: Havok kd-tree jobs and closest-point searches
+
+* Connected DF6850 and DF6950 to the count-returning D1B930. C97A70
+  and DF6D3A now use D1B850 (temporary hit list) and D1B9B0 (visitor).
+  All three paths use D1B4D0. PC 010DB92C and rebuilt COFF agree on
+  the +4 visitor call with a hidden hkBool result. 011B3810 matches
+  the PC's four 0x37800080 lanes, with no retail data dependency.
+* tools/test_aabb_index.py passed /Od and /O2 testing left/right,
+  equality at the split, zero/one limit, high and low ID halves,
+  128-byte stack rounding and restoration, list growth via temp,
+  visitor stop, the real monitor timer pairs and both job loops.
+  No whole-world or scheduler execution; closest-point callbacks
+  still have independent unresolved methods.
+* Strict meshstack3 -> meshkd4 (3020 objects, units 1866/2130/2333/
+  2807/2856 rebuilt): 122361 -> 122352 (-9 names, -12 mentions),
+  no additions, same 582 duplicate names and same 1431 unresolved
+  startup stops at depth six (7180 visited). Still LNK1120.
+  Next: reconcile verified monitor TLS index reads (0126835C).

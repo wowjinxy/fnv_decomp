@@ -35,10 +35,25 @@ def main():
               function(nearest, '// @fnv 0x00d1dbb0'))
     query = unit(TREE + 'queryutils/hkaabbtreequeryutils.cpp')
     full = unit(TREE + 'queryutils/hkaabbtreequeryutils_gs_ehsc_nogs_noehsc_variant.cpp')
-    # Exercise DF6850's two AABB passes only; omit TLS profiling, the
-    # unrelated kd-tree query and the final task manager notification.
-    loop = query[query.index('    Frame* pFrame = nextJobOut;'):query.index('    if (pFrame->m_28)')]
-    advance = query[query.index('    in = (Inner*)((char*)in + 0x30);'):query.index('    pProfBuf = (hkMonitorStream*)')]
+    # Exercise DF6850 and DF6950 without TLS profiling or job notifications.
+    cpu = unit('src/staging/blk_00de0000_o2.cpp')
+    closest = unit('src/havok/physics/collide/query/multithreaded/collisionquery/cpu/'
+                   'hkpcpuworldgetclosestpointsjob_gs_ehsc_nogs_noehsc_variant.cpp')
+    source += next(line[line.index('inline hkKdTreeCastCollector::~'):] + '\n'
+                   for line in closest.splitlines() if 'inline hkKdTreeCastCollector::~' in line)
+    start = cpu.index('    int count = nextJobOut->taskCount;', cpu.index('// @fnv 0x00df6950'))
+    job = cpu[start:cpu.index('    trace = (ThreadProfile*)', start)]
+    loop = query[query.index('    Frame* pFrame = nextJobOut;'):query.index('    pProfBuf = (hkMonitorStream*)')]
+    source += (
+        distance[distance.index('alignas(16) LocalM128 DAT_011b3810'):distance.index('// @fnv 0x00d1b280')] +
+        distance[distance.index('extern "C" __declspec(dllimport) void* __stdcall TlsGetValue('):distance.index('// @fnv 0x00d1b850')] +
+        function(distance, '// @fnv 0x00d1b850') +
+        next(line for line in distance.splitlines() if line.startswith('typedef void*(__stdcall* S00d1b9b0_TlsGet)')) + '\n' +
+        function(distance, '// @fnv 0x00d1b9b0') +
+        distance[distance.index('static __forceinline float S00d1b4d0_decode'):distance.index('// @fnv 0x00d1b4d0')] +
+        function(distance, '// @fnv 0x00d1b4d0') + function(distance, '// @fnv 0x00d1b930') +
+        cpu[cpu.index('struct WorkItem\n'):cpu.index('struct ExecutionContext\n')] +
+        'static void kdPasses(WorkQueue* nextJobOut) {\n' + job + '}\n')
     setter = next(line for line in query.splitlines() if line.startswith('__forceinline void hkVector4::set(float'))
     source += (
         function(index, '// @fnv 0x00d9a4d0') +
@@ -52,7 +67,7 @@ def main():
         full[full.index('static inline bool overlaps('):full.index('// @fnv 0x00d1ce50')] +
         function(full, '// @fnv 0x00d1ce50') +
         query[query.index('struct Inner\n'):query.index('class Target\n')] +
-        'static void aabbPasses(Frame* nextJobOut) {\n' + loop + advance + '}\n')
+        'static void aabbPasses(Frame* nextJobOut) {\n' + loop + '}\n')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
         (temp / 'aabb_index.inl').write_text(source, encoding='latin1')
@@ -62,7 +77,7 @@ def main():
             sources = temp / 'sources'
             prepare_selected_tree(ROOT, sources, [], 'x86')
         objects = [compile_allocator(cl, env, temp, sources), compile_global_new(cl, env, temp, sources)]
-        for name in ('fnv_native_oei_io', 'fnv_native_havok_memory'):
+        for name in ('fnv_native_oei_io', 'fnv_native_havok_memory', 'fnv_native_havok_monitor'):
             objects.append(compile_support(cl, env, temp, name, (sources / 'include',),
                                            cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-', '/O2')))
         for opt in ('/Od', '/O2'):
@@ -71,7 +86,7 @@ def main():
                             '/I' + str(sources / 'include'), str(ROOT / 'tools/x64/aabb_index_smoke.cpp'),
                             '/Zc:sizedDealloc-', '/Fe:' + str(image), *objects], cwd=temp, env=env, check=True)
             subprocess.run([image], cwd=temp, env=env, check=True, timeout=15)
-            print('Win32', opt, 'AABB stride, distance and traversal passed')
+            print('Win32', opt, 'AABB and kd-tree jobs, stride, distance and traversal passed')
 
 
 if __name__ == '__main__':

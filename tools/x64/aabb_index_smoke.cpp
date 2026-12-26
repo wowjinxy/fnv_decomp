@@ -3,6 +3,8 @@
 #include <new>
 #include "hkArray.h"
 #include "hkMemoryRouter.h"
+#include "hkMonitorStream.h"
+#include "hkKdTreeCastCollector.h"
 #include "fnv_native_havok_memory.h"
 #include "fnv_native_allocator.h"
 #include <xmmintrin.h>
@@ -139,6 +141,113 @@ static int hits() {
     return 0;
 }
 
+struct KdVisitor final : hkKdTreeCastCollector {
+    void* top = nullptr;
+    unsigned id = 0;
+    int count = 0;
+    hkBool DidHit() override { return count != 0; }
+    hkReal GetHitFraction() override { return 0.0f; }
+    hkBool ReportHit(hkPrimitiveId value) override {
+        ++count;
+        top = hkMemoryRouter::getInstancePtr()->stack().m_next.m_storage;
+        id = value;
+        return true;
+    }
+};
+
+static int kdHits() {
+    Heap temp, heap, debug;
+    hkMemoryRouter router;
+    router.setTemp(&temp);
+    router.setDebug(&debug);
+    router.setHeap(&heap);
+    alignas(16) unsigned char stack[640]{};
+    auto& top = router.stack().m_next.m_storage;
+    top = stack;
+    hkMemoryRouter::replaceInstance(&router);
+    S00d1b4d0_Node nodes[] = {{0x80000008u, 0x80008000u}, {0, 1}, {1, 1}};
+    S00d1b4d0_Entry entries[2]{};
+    entries[0].unk06 = 0xabcd;
+    entries[0].unk0e = 0x1234;
+    entries[0].unk08 = 0x8000;
+    entries[1].unk06 = 0x7654;
+    entries[1].unk0e = 0xfedc;
+    entries[1].unk00 = 0x8000;
+    entries[1].unk08 = 0xffff;
+    constexpr unsigned left = 0x1234abcd, right = 0xfedc7654;
+    QueryObj tree{};
+    tree.unk00 = nodes;
+    tree.unk1c = reinterpret_cast<int>(entries);
+    tree.min = _mm_setr_ps(2, 0, 0, 0);
+    tree.max = _mm_setr_ps(65537, 1, 1, 0);
+    S00d1b4d0_Bounds box{{32770, 0, 0, -100}, {32770, 0, 0, -99}};
+    unsigned out[6]{};
+    unsigned* cursor = out;
+    auto query = [&](int limit) {
+        cursor = out;
+        std::memset(out, 0, sizeof(out));
+        return hkKdTreeAabbQueryUtils_queryAabbIterative_00d1b930(&tree, &box, &cursor, limit);
+    };
+    if (query(4) != 2 || cursor != out + 2 || out[0] != left || out[1] != right || top != stack) return 30;
+    if (query(1) != 1 || cursor != out + 1 || out[0] != left || out[1] || top != stack) return 31;
+    if (query(0) != 1 || cursor != out + 1 || out[1] || top != stack) return 32;
+    box.min[0] = box.max[0] = 32771;
+    if (query(4) != 1 || out[0] != right) return 33;
+    box.min[0] = box.max[0] = 2;
+    if (query(4) != 1 || out[0] != left) return 34;
+    box.min[0] = box.max[0] = 1;
+    if (query(4) || cursor != out || top != stack) return 35;
+    box.min[0] = box.max[0] = 32770;
+    KdVisitor visitor;
+    hkMonitorStream::init();
+    auto& stream = hkMonitorStream::getInstance();
+    stream.resize(256);
+    if (kdDispatch(&tree, &box, nullptr, &visitor, nullptr, 0) || visitor.count != 1 ||
+        visitor.id != left || visitor.top != stack + 512 || top != stack) return 36;
+    tree.unk0c = 33;
+    hkKdTreeAabbQueryUtils_queryAabbIterative_00d1b9b0(&tree, &box, &visitor);
+    if (visitor.count != 2 || visitor.top != stack + 256 || top != stack) return 37;
+    hkPrimitiveId borrowed = 17;
+    S00d1b4d0_List list(&borrowed, 1, 1);
+    hkKdTreeAabbQueryUtils_queryAabbIterative(&tree, &box, list);
+    if (list.m_iElementCount != 3 ||
+        list.m_data[0] != borrowed || list.m_data[1] != left || list.m_data[2] != right ||
+        list.m_data == &borrowed || !temp.allocated || heap.allocated || top != stack) return 38;
+    temp.bufFree(list.m_data, list.m_iCapacityState * 4);
+    if (temp.allocated != temp.released) return 39;
+    if (stream.m_end.val() != stream.m_start.val() + 48) return 42;
+    for (int i = 0; i != 4; ++i) {
+        const char* label;
+        std::memcpy(&label, stream.m_start.val() + 12 * i, sizeof(label));
+        if (std::strcmp(label, i % 2 ? "Et" : "TtqueryAabb")) return 43;
+    }
+    stream.quit();
+    if (debug.allocated != debug.released || hkMonitorStream::getInstancePtr()) return 44;
+    WorkItem item{};
+    WorkQueue queue{};
+    std::memcpy(&item, &box, sizeof(box));
+    item.value = reinterpret_cast<unsigned>(out);
+    item.remaining = 2;
+    queue.tasks = &item;
+    queue.taskCount = queue.processorCount = 1;
+    queue.processors[0] = &tree;
+    kdPasses(&queue);
+    if (item.processed != 2 || out[0] != left || out[1] != right || top != stack) return 40;
+    Inner command{};
+    Frame frame{};
+    std::memcpy(&command, &box, sizeof(box));
+    command.m_24 = reinterpret_cast<int>(out);
+    command.m_20 = 1;
+    frame.m_28 = reinterpret_cast<int>(&tree);
+    frame.m_2C = &command;
+    frame.m_30 = 1;
+    std::memset(out, 0, sizeof(out));
+    aabbPasses(&frame);
+    if (command.m_28 != 1 || out[0] != left || out[1] || top != stack) return 41;
+    hkMemoryRouter::replaceInstance(nullptr);
+    return 0;
+}
+
 int main() {
     if (int rc = hits()) return rc;
     static_assert(sizeof(TreeNode) == 48 && sizeof(Block32) == 32);
@@ -160,5 +269,6 @@ int main() {
     if (distanceToBox(box, point) != 25) return 3;
     point.m_vComponents = _mm_setr_ps(2, 3, 6, -100);
     if (distanceToBox(box, point) != 4) return 4;
-    return traversal();
+    if (int rc = traversal()) return rc;
+    return kdHits();
 }
