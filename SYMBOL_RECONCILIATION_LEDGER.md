@@ -1354,3 +1354,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   All 128 affected combinations clear only the old no-argument declaration,
   no duplicates. Eight 5626 -> 5625; with Gamebryo 5519 -> 5518.
   Standalone Gamebryo clean. Next: capsule factory CAB000 -> CAADE0.
+
+### Win32: capsule construction and remaining byte-view zero references
+
+* CAB0B9 passes a capsule and 0x30-byte record to CAADE0. Replaced
+  the untyped function-pointer union and unrelated hinge receiver with a
+  nullable capsule copy. Reload after convex prefix and each endpoint;
+  native +20/+30 to +10/+20, or shared zero. Both /Od and /O2 position
+  tests passed with eight distinct endpoint lanes and padding guards.
+* D84CA0/D84D30 and DCD270 use addresses, D97440/D974F0 load vectors,
+  D99570 uses the packet zero. The dispatch and packet/record instructions
+  stayed intact. Both math loads now use MOVAPS as on PC.
+* Five units; strict 122573 -> 122571 (-2), none added. 584 duplicates
+  and 1431 startup blockers unchanged. LNK1120. BSHavok rebuilt; all 128
+  affected sets identical, no duplicates; eight 5625, with Gamebryo 5518,
+  standalone Gamebryo 0/0. Next: verify typed SIMD zero reads in the AABB
+  tree, collision and solver code.

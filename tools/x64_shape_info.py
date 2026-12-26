@@ -7,7 +7,6 @@ from x64_startup_tasks import replace_region
 # Verified calls to 00C84E20 and 00C9FB70, then reads at 010C72BC.
 # The base call and radius read inside 00C9FB70 move with its body.
 _INPUTS = {
-    'src/bshavok/bhklimitedhingeconstraint.h': (0, 1, 0),
     'src/fallout_shared/speedtree/bstreenode_o2_nood_variant.cpp': (2, 1, 1),
     'src/fallout_shared/speedtree/bstreenode_o2_variant.cpp': (0, 0, 1),
     'src/fallout_shared/tesobjectrefr.cpp': (0, 0, 1),
@@ -26,18 +25,22 @@ _RADIUS = r'\b(?:DAT_010c72bc|g_f(?:CCADB0|CCFFD0|CCE1C0)DefaultScale|g_fConvexR
 
 
 def port_shape_info(source, path):
-    if path == 'src/bshavok/bhklimitedhingeconstraint_decls.h':
-        return source.replace('void bhkConvexShape_CopyCinfo();', '')
+    if path == 'src/bshavok/bhklimitedhingeconstraint.h':
+        if source.count('// @fnv ') != 1 or '// @fnv 0x00caade0' not in source:
+            raise ValueError('Review capsule info unit')
+        return '#include "fnv_win32_shape_info.inl"\n'
     if path not in _INPUTS:
         return source
     header = '#include "fnv_win32_shape_info.h"\n'
-    if path.endswith('/bhklimitedhingeconstraint.h'):
-        header = '#include "fnv_win32_shape_info.inl"\n'
-        source = source.replace('reinterpret_cast<void (__thiscall*)(bhkLimitedHingeConstraint*, '
-                                'bhkLimitedHingeOutput*)>(bhkConvexShape_CopyCinfo)(this, output);',
-                                'FnvHavok::copyConvexInfo(this, 0, output);')
     if path.endswith('/bstreenode_o2_variant.cpp'):
         source = replace_region(source, 'struct Middle\n', 'struct LegacyLinker : NiCollisionObject\n')
+        source = replace_region(source, '// The shared class has no declaration for the cinfo update helper.',
+                                '// @fnv 0x00cab000', '''static_assert(sizeof(BhkAllocObj) == 0x30 &&
+              offsetof(BhkAllocObj, unk10) == 0x10 && offsetof(BhkAllocObj, unk20) == 0x20);
+
+''')
+        source = replace_region(source, '            union\n            {\n                void (__cdecl* address)();',
+                                '\n        }', '            FnvHavok::copyCapsuleInfo(shape, 0, p);')
     if path.endswith('/tesobjectrefr_o2_variant.cpp'):
         source = replace_region(source, 'struct InnerS\n', 'struct ArgB\n')
         source = source.replace('SetOutput(m_pkOutput);', 'FnvHavok::copyConvexInfo(this, 0, m_pkOutput);')

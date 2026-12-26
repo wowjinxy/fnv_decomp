@@ -6,7 +6,6 @@ from x64_startup_tasks import replace_region
 
 
 _CALLS = {
-    'src/bshavok/bhklimitedhingeconstraint.h': 2,
     'src/fallout/ai/playercharacter.cpp': 1,
     'src/fallout/ai/playercharacter_o2_variant_od_oy_noo2_variant.cpp': 3,
     'src/fallout_shared/globalfunc_o2_variant.cpp': 2,

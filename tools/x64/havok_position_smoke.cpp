@@ -58,6 +58,31 @@ int main()
         out.word = 0;
         FnvHavok::copyConvexInfo(&wrapper, 0, &out);
         assert(out.word == word && out.radius == radius && out.untouched == 0x12345678);
+
+        alignas(16) unsigned char capsule[0x40]{};
+        const float points[] = {1, 2, 3, 4, 5, 6, 7, 8};
+        std::memcpy(capsule, shape, sizeof(shape));
+        std::memcpy(capsule + 0x20, points, sizeof(points));
+        wrapper.object = capsule;
+        struct CapsuleInfo {
+            Info prefix;
+            unsigned int padding;
+            float endpoints[8];
+            unsigned int guard;
+        } record{{0, -1, 42}, 43, {}, 44};
+        FnvHavok::copyCapsuleInfo(&wrapper, 0, &record);
+        assert(record.prefix.word == word && record.prefix.radius == radius);
+        assert(!std::memcmp(record.endpoints, points, sizeof(points)));
+        wrapper.object = nullptr;
+        FnvHavok::ObjectFields* missing[] = {&wrapper, nullptr};
+        for (auto* object : missing) {
+            std::memcpy(record.endpoints, points, sizeof(points));
+            FnvHavok::copyCapsuleInfo(object, 0, &record);
+            assert(record.prefix.word == 0 && record.prefix.radius == 0.1f);
+            for (float lane : record.endpoints)
+                assert(lane == 0);
+            assert(record.prefix.untouched == 42 && record.padding == 43 && record.guard == 44);
+        }
     }
     {
         alignas(16) float source[] = {-3, 2.5f, -0.0f, 11};
