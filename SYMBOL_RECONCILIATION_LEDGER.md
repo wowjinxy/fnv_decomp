@@ -1324,3 +1324,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   loses one name per pass with no duplicates. Eight 5629 -> 5627; with
   Gamebryo 5522 -> 5520. Standalone Gamebryo still clean. Next: review
   004B4DB0 destinations for four writable floats, including unaligned ones.
+
+### Win32: 004B4DB0 bhkVector4 assignment
+
+* 13 units including the former private SIMD implementation. All 39
+  COFF call sites across 12 callers retained. Read and write each lane
+  in order; return destination. Capsule +10/+20 include fourth floats
+  at +1C/+2C, not independent NiPoint3 outputs. CC3A50 writes +10 twice.
+* Strict 122611 -> 122595 (-16), none added. One further char zero
+  reference removed, three remain. 584 duplicate names and 1431 startup
+  blockers unchanged; LNK1120. Win32 position tests /Od and /O2 pass
+  with guarded unaligned destination, self-copy, overlap and signed zero.
+* Rebuilt BSHavok; 128 affected combinations each clear the hinge
+  assignment without duplicates. Eight 5627 -> 5626; with Gamebryo
+  5520 -> 5519. Standalone Gamebryo clean. Next: C84E20 and C9FB70.

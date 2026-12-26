@@ -3,6 +3,7 @@
 #include "fnv_win32_controller_position.h"
 #include "fnv_native_havok_rotate.inl"
 #include "fnv_win32_proxy_position.inl"
+#include "fnv_win32_havok_assign.h"
 #include "proxy_methods.inl"
 
 using namespace FnvCharacter;
@@ -30,6 +31,21 @@ static void __fastcall observe(PositionFields* controller)
 
 int main()
 {
+    {
+        alignas(16) float source[] = {-3, 2.5f, -0.0f, 11};
+        alignas(16) float output[] = {111, 0, 0, 0, 0, 222};
+        assert(FnvHavok::assignVector(output + 1, nullptr, source) == output + 1);
+        assert(output[0] == 111 && output[5] == 222);
+        assert(!std::memcmp(output + 1, source, sizeof(source)));
+        assert(FnvHavok::assignVector(source, nullptr, source) == source);
+        assert(!std::memcmp(output + 1, source, sizeof(source)));
+        // The PC routine reloads after each write, even on partial overlap.
+        alignas(16) float overlap[] = {7, 8, 9, 10, 11, 12};
+        FnvHavok::assignVector(overlap + 1, nullptr, overlap);
+        for (int i = 0; i < 5; ++i)
+            assert(overlap[i] == 7);
+        assert(overlap[5] == 12);
+    }
 #ifdef FNV_TEST_IDENTITY
     const auto& rotation = FnvHavok::identityRotation();
     const auto& hullRotation = hkQuaternion::GetIdentityTransform();
