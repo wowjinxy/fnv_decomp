@@ -24,6 +24,7 @@ struct hkContainerHeapAllocator;
 template <typename T, typename Allocator> class hkArray;''')
         change('    explicit hkOstream(hkStreamWriter* destination);',
                '''    explicit hkOstream(hkStreamWriter* destination);
+    explicit hkOstream(const char* filename);
     explicit hkOstream(hkArray<char, hkContainerHeapAllocator>& buffer);''')
     elif relative == 'include/hkArrayStreamWriter.h':
         change('class hkCharArray;', '#include <cstddef>')

@@ -3398,3 +3398,23 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: CC04D0 uses the file-system writer slot in C67430. Verify
   the snapshot invocation independently of the input stream work.
   Link log SHA256: 3cc5e4e27d55ab4a36bdc169c5a9bbd98f84d465eca06f0194b4908b435b83b3.
+
+### 2026-12-26: Win32 Havok world snapshot entry and file writer
+
+* 456B10 passes the .hkx path to C67430. CC04D0 opens the file
+  through the existing 01268364 service (+10 writer slot), adopting
+  the writer. C67430 calls the world's +94 method, then CC0D60 with
+  binary off, null layout, contacts off. D63040 uses an array writer,
+  binary on and its selected layout. Checked the shared decorated
+  target, one-byte result storage and 0x18 stack cleanup in both
+  rebuilt callers, and +94 / +10 virtual slots.
+* hkmemread26a -> hksnap26b: six Win32 units rebuilt. Strict
+  120401 -> 120395 (-6 names, -6 mentions), no new names or duplicate
+  changes (567). 3020 inputs, 7180 visited, same 1431 startup stops.
+  No EXE. test_hk_text passed /Od and /O2 including writer ownership
+  and exact file readback. Not a working snapshot serializer.
+* Next: verify 24-byte hkpPhysicsData D4C220/D4C2D0/D4C250 lifecycle
+  and CC0D30 -> CC0BC0 root-level call. The apparent 8-byte result
+  on the existing lower declaration does not match the PC byte read;
+  that inner call remains unresolved. CC0550 is a separate writer.
+  Link log SHA256: 1023e5c6777de821869e65b591c7c42243c710e2659e1c86c531620dc4d069a7.

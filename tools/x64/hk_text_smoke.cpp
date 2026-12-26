@@ -1264,7 +1264,30 @@ static void testRelocationCleanup() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testSnapshotFileWriter() {
+    hkMemoryRouter router;
+    bhkMemoryAllocator heap;
+    hkMemoryRouter::replaceInstance(&router);
+    router.setHeap(&heap);
+    DAT_01268364 = FnvHavok::CreateNativeFileSystem();
+    const unsigned char contents[] = {0x57, 0xe0, 0, 0x57, 0x10};
+    {
+        hkOstream output("writer-test.bin");
+        assert(output.m_writer && output.m_writer->getReferenceCount() == 1);
+        assert(output.m_writer->write(contents, sizeof(contents)) == sizeof(contents));
+    }
+    auto* reader = DAT_01268364->OpenReader("writer-test.bin");
+    unsigned char result[sizeof(contents) + 1]{};
+    assert(reader && reader->read(result, sizeof(result)) == sizeof(contents));
+    assert(!std::memcmp(contents, result, sizeof(contents)));
+    reader->removeReference();
+    DAT_01268364->removeReference();
+    DAT_01268364 = nullptr;
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testSnapshotFileWriter();
     testRelocationCleanup();
     testHostHeader();
     testBinaryArrays();

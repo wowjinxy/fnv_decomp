@@ -3,6 +3,7 @@
 #include "hkClass.h"
 #include "hkStatisticsCollector.h"
 #include "hkMemoryRouter.h"
+#include "hkFileSystem.h"
 #include <cstring>
 #include <new>
 
@@ -13,11 +14,17 @@ hkOstream::hkOstream(hkStreamWriter* destination) : m_writer(destination)
         destination->addReferenceLockUnchecked();
 }
 
+extern hkFileSystem* DAT_01268364;
+
+// @fnv 0x00cc04d0
+// The file system transfers its writer reference to the new stream.
+hkOstream::hkOstream(const char* filename) : m_writer(DAT_01268364->OpenWriter(filename)) {}
+
 // @fnv 0x00cb1600
 // Three two-argument signatures name the same in-place error stream.
 // The PC reserves 32 bytes for the 28-byte writer. Placement preserves
 // the allocation flags: the extra reference protects nonzero flags.
-hkOstream::hkOstream(void* memory, int bytes) throw() : hkOstream(nullptr)
+hkOstream::hkOstream(void* memory, int bytes) throw() : hkOstream(static_cast<hkStreamWriter*>(nullptr))
 {
     const int capacity = bytes - 32;
     m_writer = ::new (static_cast<char*>(memory) + capacity)
