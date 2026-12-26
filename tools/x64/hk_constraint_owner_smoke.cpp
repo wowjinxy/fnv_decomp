@@ -741,6 +741,70 @@ struct JobTestHeap : bhkMemoryAllocator {
     }
 };
 
+struct SectorHeap : JobTestHeap {
+    int calls = 0, failAt = -1;
+    void* allocated[18]{};
+    int allocatedBytes[18]{};
+    void* blockAlloc(int bytes) override {
+        assert(calls < 18);
+        void* p = calls == failAt ? nullptr : bhkMemoryAllocator::blockAlloc(bytes);
+        if (p) std::memset(p, 0xa5, bytes);
+        allocatedBytes[calls] = bytes;
+        return allocated[calls++] = p;
+    }
+    void blockFree(void* p, int bytes) override {
+        if (p) return JobTestHeap::blockFree(p, bytes);
+        assert(next < count && !expected[next] && sizes[next] == bytes);
+        ++next;
+    }
+};
+
+static void checkSectorResults(hkMemoryRouter& router, bhkMemoryAllocator& original)
+{
+    for (int tasks : {0, 1, 8, 9, 17}) {
+        SectorHeap heap;
+        if (tasks == 9) heap.failAt = 4;
+        router.setHeap(&heap);
+        int entries = tasks + 1;
+        int bytes = 32 + 16 * entries;
+        auto* h = FnvAgentSectorHeader::allocate(tasks, entries);
+        assert(h == heap.allocated[0] && heap.allocatedBytes[0] == 12 + 4 * tasks);
+        assert(h->count == tasks && h->remaining == tasks && h->blockBytes == bytes);
+        assert(heap.calls == tasks + 1);
+        for (int i = 0; i < tasks; ++i) {
+            auto* r = h->result(i);
+            assert(r == heap.allocated[i + 1] && heap.allocatedBytes[i + 1] == bytes);
+            heap.expect(r, bytes);
+            if (i + 1 == heap.failAt) { assert(!r); continue; }
+            auto* raw = reinterpret_cast<unsigned char*>(r);
+            assert(r && r->commands.offset == 16 && r->commands.capacity == bytes - 32);
+            assert(!r->commands.size && r->commands.get() == reinterpret_cast<char*>(raw + 32));
+            for (int j = 0; j < bytes; ++j)
+                if (j < 16 || j >= 28) assert(raw[j] == 0xa5);
+
+            SectorWorker::Owner worker{};
+            worker.maximum = i;
+            worker.added = 1;
+            worker.removed = 2;
+            worker.changed = 3;
+            worker.commands.offset = 16;
+            int used = entries < 16 ? entries : 16;
+            if (i == 1) used = 0;
+            worker.commands.size = used * 16;
+            std::memset(worker.commands.commands, 0x42, worker.commands.size);
+            SectorWorker::storeResults(r, worker);
+            assert(r->maximum == i && r->added == 1 && r->removed == 2 && r->changed == 3);
+            assert(r->commands.size == used * 16 && r->commands.capacity == bytes - 32);
+            for (int j = 32; j < bytes; ++j)
+                assert(raw[j] == (j < 32 + used * 16 ? 0x42 : 0xa5));
+        }
+        heap.expect(h, 12 + 4 * tasks);
+        h->deallocate();
+        assert(heap.next == heap.count);
+        router.setHeap(&original);
+    }
+}
+
 static void checkJobRules(hkMemoryRouter& router, bhkMemoryAllocator& original)
 {
     JobTestHeap heap;
@@ -1117,6 +1181,7 @@ int main()
     router.m_debug = &heap;
     hkMemoryRouter::replaceInstance(&router);
     checkModifiers(router);
+    checkSectorResults(router, heap);
     checkJobGrowth(heap, 0, 0, 5);
     checkJobGrowth(heap, 1, 2, 5);
     checkJobGrowth(heap, 3, 3, 9);

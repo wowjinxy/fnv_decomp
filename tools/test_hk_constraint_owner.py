@@ -16,6 +16,7 @@ from link_x64 import compile_support
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
+from x64_hk_sector import UTILS, SECTOR
 
 
 def main():
@@ -27,7 +28,7 @@ def main():
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
         base_system = 'src/havok/common/base/system/hkbasesystem.cpp'
         prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, RULES, base_system,
-                                                  WORKER, THREAD, CLOSE, CPU, START, QUERY], 'x86')
+                                                  WORKER, THREAD, CLOSE, CPU, START, QUERY, UTILS, SECTOR], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -99,6 +100,14 @@ def main():
         code += '#include <fnv_win32_hk_job_dispatch.inl>\n'
         assert 'fnv_win32_hk_job_insert.inl' in jobs
         code += '#include <fnv_win32_hk_job_insert.inl>\n'
+        assert 'fnv_win32_hk_sector.inl' in (src / UTILS).read_text(encoding='latin1')
+        code += '#include <fnv_win32_hk_sector.inl>\n'
+        sector = (src / SECTOR).read_text(encoding='latin1')
+        code += 'namespace SectorWorker {\n'
+        code += sector[sector.index('struct PhysicsCommand {'):sector.index('struct __declspec(align(16)) Owner')]
+        code += function(sector, 'struct __declspec(align(16)) Owner') + ';\n'
+        code += function(sector, '__forceinline void storeResults(')
+        code += '\n}\n'
         assert 'fnv_win32_hk_job_create.inl' in jobs
         assert 'fnv_win32_hk_mt.inl' in (src / MT_SYSTEM).read_text(encoding='latin1')
         code += '#include <fnv_win32_hk_job_create.inl>\n'

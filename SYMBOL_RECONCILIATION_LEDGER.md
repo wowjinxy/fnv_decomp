@@ -4515,3 +4515,21 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: D96530/D965B0 variable-size agent sector allocation and release,
   including both null-queue callers. No linked game image yet.
   Link log SHA256: 77f7102f5fb62eeb03a8fe4a0459555531793794727ba6027763590f7f5e44a2.
+
+### 2026-12-26: Win32 agent sector result storage
+
+* D96530/D965B0 share the thread heap and signed-short header allocation
+  calculation. The pointer table at +0C has one entry per task. The
+  command descriptor at result +10 points at +20. Connect D941BE,
+  D02A71 and D030F8 to this allocator, D93380 to the variable output,
+  and D931A0 to the same results, TLS stream, PC markers and release.
+* hkdynamics26a -> hksector26a (5 units, 3020 inputs): 119797 -> 119787
+  unresolved (-10, none added), 567 duplicate names, unchanged 1431
+  startup stops / 7180 reached. Gamebryo 0/0. Dispatch object checks
+  passed. /Od and /O2 verified 0/1/8/9/17 task headers, null task
+  storage at allocation and release, untouched bytes, actual worker
+  copies and free order, plus queue, system, agent and island tests.
+  This does not exercise a null task in a running collision job.
+* Next: C911D0/C91210 island lock pair and DF25F0 command processing.
+  No linked game image yet.
+  Link log SHA256: 498f90dac6571018b19784918e589edef7431efaa60cde81e68830fcaa342b52.
