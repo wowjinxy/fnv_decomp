@@ -4482,3 +4482,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   union-find passed. No full simulation, startup or linked game image.
 * Next: verify remaining monitor TLS spellings and D01E50 dispatch cases.
   Link log SHA256: 0b8792c5f79a9a29965a4e8255f36b82f607ace3a5d10bf6938dc2a394f5c819.
+
+### 2026-12-26: Win32 collision and Jacobian monitor key
+
+* Nine checked units read PC 0126835C and pass it to TlsGetValue,
+  including the cached import in DAC0B0 and D0AF60. Point only the
+  named timer reads at the existing native DWORD key, not a global
+  stream pointer. All 169 COFF text sections kept identical bytes;
+  12 relocations now use the shared index. Compiler-local string label
+  renumbering checked against the actual referenced string contents.
+* hkfinish26a -> hkmarkers26a (9 units, 3020 strict inputs) 119822 ->
+  119819 (-3, no additions); same 567 duplicates and 1431 startup stops
+  / 7180 reached. Gamebryo 0/0. /Od and /O2 queue/worker, constraint
+  and system regressions passed. No runtime collision scene or game image.
+* Next: D01E50 remaining dynamics callbacks, especially D94C40. Check
+  return propagation through D04E80 and keep full-width in/out slots.
+  Link log SHA256: 879c0e0f30aa2a8ed9ed9680747ae054a556016cdf772a5738f2679fc8e0afe2.

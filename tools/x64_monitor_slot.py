@@ -5,6 +5,12 @@ import re
 # Verified units with reads of PC 0126835C. Use paths and declaration counts,
 # not a general rewrite of types, addresses, TLS wrappers or export names.
 _DECLARATIONS = {
+    'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_gs_nogs_variant.cpp': 0,
+    'src/havok/physics/collide/agent/convexagent/spherecapsule/hkpspherecapsuleagent_gs_nogs_variant_rtm_variant.cpp': 0,
+    'src/havok/physics/collide/shape/deprecated/convexpiecemesh/hkpconvexpieceshape.cpp': 1,
+    'src/havok/physics/collide/shape/misc/transform/hkptransformshape_gs_ehsc_nogs_noehsc_variant.cpp': 1,
+    'src/havok/physics/dynamics/collide/contactlistener/util/hkpcollisioncallbackutil.cpp': 1,
+    'src/havok/physics/dynamics/world/simulation/multithreaded/cpu/hkpcpufirejacobiansetupcallbackjob.cpp': 0,
     'src/havok/physics/utilities/visualdebugger/viewer/collide/hkpshapedisplayviewer.cpp': 0,
     'src/havok/physics/utilities/visualdebugger/viewer/collide/hkpshapedisplayviewer_gs_ehsc_nogs_noehsc_variant.cpp': 0,
     'src/havok/animation/animation/animation/deltacompressed/hkadeltacompressedanimation.cpp': 2,
@@ -69,6 +75,29 @@ _DECLARATIONS = {
     'src/staging/blk_00e40000_o2.cpp': 1,
 }
 
+# PC marker writers. Each tuple identifies one declaration and the exact
+# number of TlsGetValue expressions, not the number of inlined calls.
+_TIMERS = {
+    'src/havok/physics/collide/agent/compoundagent/shapecollection/hkpshapecollectionagent.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 1),  # D43DC0
+    'src/havok/physics/collide/agent/convexagent/gjk/hkpgskbaseagent.cpp':
+        ('unsigned long', 'hkMonitorStreamTls', 3),  # DAC0B0
+    'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_gs_nogs_variant.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 1),  # D3C440
+    'src/havok/physics/collide/agent/convexagent/spherecapsule/hkpspherecapsuleagent_gs_nogs_variant_rtm_variant.cpp':
+        ('unsigned long', 'g_hkMonitorStreamTls', 1),  # D3E850
+    'src/havok/physics/collide/agent/miscagent/multirayconvex/hkpmultirayconvexagent_gs_ehsc_nogs_noehsc_variant.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 1),  # D374F0
+    'src/havok/physics/collide/shape/deprecated/convexpiecemesh/hkpconvexpieceshape.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 1),  # E609C0
+    'src/havok/physics/collide/shape/misc/transform/hkptransformshape_gs_ehsc_nogs_noehsc_variant.cpp':
+        ('unsigned long', 'hkMonitorStreamTlsIndex', 1),  # CF5CC0
+    'src/havok/physics/dynamics/collide/contactlistener/util/hkpcollisioncallbackutil.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 1),  # D0AF60
+    'src/havok/physics/dynamics/world/simulation/multithreaded/cpu/hkpcpufirejacobiansetupcallbackjob.cpp':
+        ('DWORD', 'hkMonitorStreamTls', 2),  # D94C40
+}
+
 _SCALAR = re.compile(
     r'\bextern (?:"C(?:\+\+)?" )?(?:volatile )?(?:unsigned(?: int| long)?|int|DWORD|u32) _?DAT_0126835c;'
 )
@@ -85,6 +114,10 @@ def port_monitor_slot(source, path):
             raise ValueError(f'Review monitor slot in {path}: {old}')
         source = source.replace(old, new)
 
+    if path in _TIMERS:
+        scalar, key, reads = _TIMERS[path]
+        edit(f'extern {scalar} {key};', '')
+        edit(f'TlsGetValue({key})', 'TlsGetValue(::DAT_0126835c)', reads)
     source, n = _SCALAR.subn('', source)
     if n != expected:
         raise ValueError(f'Review monitor declarations in {path}: {n} vs {expected}')
