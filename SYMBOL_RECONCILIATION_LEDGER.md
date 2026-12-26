@@ -2254,3 +2254,22 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict hkpmeta1 -> hkgraph2: 121607 -> 121488 (-119), none added;
   575 duplicates and 1431 startup stops unchanged (7180 visited).
   LNK1120 remains. Next: circular track and collision-body metadata.
+
+### Win32: reciprocal track and self-referencing collision records
+
+* DFC370 returns the subtrack record: its parent owns a subtrack array
+  whose element metadata points back. hkpCdBody's parent member at +12
+  refers to its own class, with SERIALIZE_IGNORED. DDC593 and DFDF10
+  use the same hkMonitorStreamStringMap record. No executable imports.
+* Checked 139 records / 487 member entries / 45 nested class links and
+  120 mapped getters against the PC, with the original 857 initializer
+  positions intact. Both new compiled getters have the right relocations.
+  Text, pack and ragdoll tests passed /Od and /O2 (out/hkerr1/x86).
+* Rebuilt 1681-82, 1986, 2856-59. Strict hkgraph2 -> hkcyc1: 121488
+  -> 121476 (-12), no additions. Same 575 duplicates, 1431 startup
+  stops, 7180 visited / 3020 inputs. LNK1120 remains.
+* Next: hkxAttributeGroup. E5C490 masks the low tag bit and compares
+  names via CB0FE0. E5C540 checks the object's runtime class through
+  D477A0 and releases its temporary reference on both outcomes. Verify
+  the ECX receiver and return value for E5C5B0..E5C690 before connecting
+  the queued animation records; several declarations lose both.

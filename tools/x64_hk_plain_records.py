@@ -755,4 +755,21 @@ RECORDS = {
         ('name', 29, 0, 0, 0, 0),
         ('items', 26, 25, 0, 0, 4, 0x0126ee20),
     )),
+    0x0126b4e0: ('hkpSerializedSubTrack1nInfo', 0x0126b528, 32, 0, 0, 0, 0x00dfc370, (
+        ('sectorIndex', 7, 0, 0, 0, 24),
+        ('offsetInSector', 7, 0, 0, 0, 28),
+    )),
+    0x0126b528: ('hkpSerializedTrack1nInfo', 0x00000000, 24, 0, 0, 0, 0x00000000, (
+        ('sectors', 22, 20, 0, 0, 0, 0x0126c308),
+        ('subTracks', 22, 20, 0, 0, 12, 0x0126b4e0),
+    )),
+    0x0126c2a8: ('hkpCdBody', 0x00000000, 16, 0, 0, 1, 0x00000000, (
+        ('shape', 20, 25, 0, 0, 0, 0x01268910),
+        ('shapeKey', 8, 0, 0, 0, 4),
+        ('motion', 20, 0, 0, 1024, 8),
+        ('parent', 20, 25, 0, 1024, 12, 0x0126c2a8),
+    )),
+    0x0126c830: ('hkMonitorStreamStringMap', 0x00000000, 12, 0, 0, 0, 0x00dfdf10, (
+        ('map', 22, 25, 0, 0, 0, 0x0126c800),
+    )),
 }

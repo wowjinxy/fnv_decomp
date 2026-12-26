@@ -5,6 +5,8 @@ from x64_hk_plain_records import RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00dfc370: "Runtime_GetUnk0126b4e0Address",
+    0x00dfdf10: "Runtime_GetUnk0126c830Address",
     0x00d1f140: "Object_GetGlobalObjectAddress_00d1f140",
     0x00d4b1c0: "Object_GetGlobalObjectAddress_00d4b1c0",
     0x00d4b220: "Object_ComputeValue_00d4b220",
@@ -127,6 +129,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x126b528, 0x126c2a8,
     0x12695bc, 0x126a628, 0x126ee50,
     0x1268910, 0x1268d94, 0x12697cc, 0x12697fc, 0x126991c, 0x126997c, 0x12699ac,
     0x1269a54, 0x1269b84, 0x1269be4, 0x126c2d8, 0x126de68, 0x126e5b8, 0x126ee20,
@@ -147,7 +150,7 @@ def port_getters(source, path):
         return 'class hkClass;\n' + _EXTERNAL.sub(r'extern hkClass \1;', source)
     if not (path.startswith('src/staging/blk_00') or
             path.endswith(('/hkpmultisphereshape.cpp', '/hkpplaneshape.cpp',
-                           '/hkphavoksnapshot_ehsc_noehsc_variant.cpp'))):
+                           '/hkphavoksnapshot_ehsc_noehsc_variant.cpp', '/hkstatisticsprocess.cpp'))):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')

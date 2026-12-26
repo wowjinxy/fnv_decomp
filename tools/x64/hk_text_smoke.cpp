@@ -254,7 +254,7 @@ static void checkRootTypes() {
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
     unsigned links = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 135);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 139);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
@@ -271,7 +271,12 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 478 && links == 40);
+    assert(total == 487 && links == 45);
+    assert(hkpSerializedSubTrack1nInfoClass.m_parent == &g_0126b528);
+    assert(g_0126b528.m_declaredMembers.m_data[1].m_class == &hkpSerializedSubTrack1nInfoClass);
+    const auto& bodyParent = g_0126c2a8.m_declaredMembers.m_data[3];
+    assert(bodyParent.m_class == &g_0126c2a8 && bodyParent.m_offset == 12);
+    assert(bodyParent.m_flags == hkClassMember::SERIALIZE_IGNORED);
     assert(hkRootLevelContainerClass.m_declaredMembers.m_data[0].m_class == &hkRootLevelContainerNamedVariantClass);
     assert(hkaSkeletonClass.m_declaredMembers.m_data[2].m_class == &hkaBoneClass);
     assert(hkaSkeletonClass.m_declaredMembers.m_data[5].m_class == &hkaSkeletonLocalFrameOnBoneClass);
