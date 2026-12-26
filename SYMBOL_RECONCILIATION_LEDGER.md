@@ -2643,3 +2643,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   -101 mentions, no additions, same 574 duplicates and 1431 startup
   blockers (7180 visited). Next: D86BC0 enum setter receiver.
   Link log SHA256: 3e07c5a0d0883374249bd6e5f12a36a846c9f51c290ca940bd03a94dada104b5.
+
+### Win32 Havok native enum writes (2026-12-26)
+
+* PC DC30F8 passes the copier in ECX to DC1BF0. Both enum and flags
+  branches check the descriptor at +8 before reading the source via
+  DBA990 (handle +4, virtual slot 12). D86BC0 passes the same member
+  receiver to D86980. Restore both member calls without function casts;
+  stride uses D86940 and D86980 as at DC2E13 and DC2E2A.
+* Four units rebuilt. Win32 /Od and /O2 text, pack and ragdoll checks
+  passed, including enum and flags, missing descriptor, invalid kind,
+  unaligned 1/2/4-byte writes with sentinels and unsupported width 8.
+* Strict hkmlayout26c -> hkenum26a: 120895 -> 120890 (-5 names and
+  mentions), none added; 574 duplicates and 1431 startup blockers
+  unchanged (7180 visited). Full game still fails to link. Next:
+  verify the remaining DBA990 readers separately from array indexing.
+  Link log SHA256: 80baf742dc6a41dd50a9f1d0c72443507ab2f16263f7bd1b5f77c225e44dd819.

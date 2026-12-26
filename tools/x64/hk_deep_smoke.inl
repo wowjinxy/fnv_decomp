@@ -119,7 +119,56 @@ static void check() {
 }
 }
 
+static void checkEnumWrites() {
+    using M = hkClassMember;
+    struct Reader final : S_00dba990_Target {
+        int reads = 0;
+        void v0() override { assert(false); }
+        void v1() override { assert(false); }
+        void v2() override { assert(false); }
+        void v3() override { assert(false); }
+        void v4() override { assert(false); }
+        void v5() override { assert(false); }
+        void v6() override { assert(false); }
+        void v7() override { assert(false); }
+        void v8() override { assert(false); }
+        void v9() override { assert(false); }
+        void v10() override { assert(false); }
+        void v11() override { assert(false); }
+        int v12(void* handle) override {
+            assert(handle == &reads);
+            ++reads;
+            return static_cast<int>(0x89abcdefu);
+        }
+    } reader;
+    NativeObjectCopier copier{};
+    S_00dba990 input{&reader, &reader.reads};
+    M field{};
+    field.m_type = M::TYPE_INT32;
+    assert(copier.fillNativeEnumMember(nullptr, &field, nullptr, nullptr) == 1);
+    for (auto kind : {M::TYPE_ENUM, M::TYPE_FLAGS}) {
+        field.m_type = kind;
+        field.m_enum = nullptr;
+        assert(copier.fillNativeEnumMember(nullptr, &field, nullptr, nullptr) == 0);
+        field.m_enum = reinterpret_cast<hkClassEnum*>(&reader);
+        for (auto t : {M::TYPE_UINT8, M::TYPE_INT16, M::TYPE_INT32, M::TYPE_UINT64}) {
+            field.m_subtype = t;
+            unsigned char buf[10];
+            std::memset(buf, 0x55, sizeof(buf));
+            const int before = reader.reads;
+            assert(!copier.fillNativeEnumMember(buf + 1, &field, &input, nullptr));
+            assert(reader.reads == before + 1);
+            const int width = t == M::TYPE_UINT8 ? 1 : t == M::TYPE_INT16 ? 2 : t == M::TYPE_INT32 ? 4 : 0;
+            assert(buf[0] == 0x55);
+            const unsigned char expected[] = {0xef, 0xcd, 0xab, 0x89};
+            for (int i = 0; i < 9; ++i)
+                assert(buf[i + 1] == (i < width ? expected[i] : 0x55));
+        }
+    }
+}
+
 static void checkMemberLayouts() {
+    checkEnumWrites();
     struct Temp : bhkMemoryAllocator {
         int released = 0;
         void bufFree(void* p, int bytes) override {

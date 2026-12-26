@@ -213,11 +213,15 @@ def main():
     pack = (sources / PACK).read_text(encoding='latin1')
     code += function(pack, '// @fnv 0x00dbdb10')
     code += pack[pack.index('struct PackPointerMap :'):pack.index('struct MapB8E150\n')]
-    from x64_hk_members import MEMBERS, STAT_UTIL
+    from x64_hk_members import MEMBERS, STAT_UTIL, DATA_OBJECT
     member = (sources / MEMBERS).read_text(encoding='latin1')
     code += '#define FNV_DEFINE_HK_MEMBER_TYPES\n#include <fnv_win32_hk_type_info.h>\n'
     code += '#include <fnv_native_havok_base.h>\n#include <hkError.h>\n#include <intrin.h>\n'
     for addr in ('d868a0', 'd86910', 'd86940', 'd86a90', 'd86980'):
+        code += function(member, '// @fnv 0x00' + addr)
+    code += '#include <fnv_win32_hk_native_copier.h>\n'
+    code += function((sources / DATA_OBJECT).read_text(encoding='latin1'), '// @fnv 0x00dba990')
+    for addr in ('d86bc0', 'dc1bf0'):
         code += function(member, '// @fnv 0x00' + addr)
     code += function((sources / STAT_UTIL).read_text(encoding='latin1'), '// @fnv 0x00cf61c0')
     reflection = (sources / REFLECTION).read_text(encoding='latin1')

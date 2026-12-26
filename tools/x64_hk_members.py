@@ -3,6 +3,8 @@ from x64_hk_platform import LAYOUT
 from x64_hk_text import REFLECTION
 
 MEMBERS = 'src/havok/common/base/reflection/hkclassmember.cpp'
+DATA_OBJECT = 'src/havok/common/serialize/data/hkdataobject.cpp'
+DATA_UTIL = 'src/havok/common/serialize/data/util/hkdataobjectutil.cpp'
 STAT_UTIL = 'src/havok/common/base/debugutil/statisticscollector/util/hkstatisticscollectorutil.cpp'
 DATA_NATIVE = 'src/havok/common/serialize/data/native/hkdataobjectnative.cpp'
 
@@ -18,7 +20,37 @@ def port_hk_members(source, path):
         begin = source.index(first)
         change(source[begin:source.index(last, begin)], replacement)
 
+    if path == 'include/hkClassMember.h':
+        change('    int __thiscall GetTagValue() const;', '''    int __thiscall GetTagValue() const;
+    void setEnumValue(void* destination, int value) const;''')
+    if path in (DATA_OBJECT, DATA_OBJECT.replace('.cpp', '_rtm_variant.cpp')):
+        end = '// @fnv 0x00dba990' if path == DATA_OBJECT else 'struct InnerObj\n'
+        span('struct S_00dba990_Target\n', end, '#include "fnv_win32_hk_data_value.h"\n')
     if path == MEMBERS:
+        span('int __cdecl FUN_00d86980();', '// @fnv 0x00d868b0', '''#include "fnv_win32_hk_native_copier.h"
+#include <cstring>
+
+// @fnv 0x00d86bc0
+void hkClassMember::setEnumValue(void* destination, int value) const
+{
+    const int width = GetMemberSize(this);
+    if (width == 1 || width == 2 || width == 4)
+        std::memcpy(destination, &value, width);
+}
+
+''')
+        span('struct FUN_00dba990_Obj\n', 'struct NativeTypePropertyD86A\n', '''// @fnv 0x00dc1bf0
+int NativeObjectCopier::fillNativeEnumMember(void* destination, const hkClassMember* member,
+                                             S_00dba990* value, Class355*) throw()
+{
+    if (member->m_type != hkClassMember::TYPE_ENUM && member->m_type != hkClassMember::TYPE_FLAGS)
+        return 1;
+    if (member->m_enum)
+        member->setEnumValue(destination, value->ForwardCall_00dba990());
+    return 0;
+}
+
+''')
         change('extern char DAT_011b6ab0;', '#define FNV_DEFINE_HK_MEMBER_TYPES\n#include "fnv_win32_hk_type_info.h"')
         change('char* __cdecl hkClassMember_getClassMemberTypeProperties(int index)',
                'const FnvHkMemberType* __cdecl hkClassMember_getClassMemberTypeProperties(int index)')
@@ -31,6 +63,18 @@ def port_hk_members(source, path):
         span('struct TypeProps_d869\n', '// For handled types,')
         for key in ('m_type', 'm_subtype'):
             change(f'typeProps_d869()[member->{key}].m_iElementCount', f'fnvHkMemberTypes[member->{key}].size')
+    if path == DATA_UTIL:
+        span('struct NativeObjectCopier\n', '// Deserializes an Object355',
+             '#include "fnv_win32_hk_native_copier.h"\n')
+        change('struct Value355\n{\n    void* impl;\n    int index;',
+               '#include "fnv_win32_hk_data_value.h"\nstruct Value355 : S_00dba990\n{')
+        change('    int getCstyleArraySize() throw();\n    int FUN_00d86980() throw();\n', '')
+        change('            int count = member->getCstyleArraySize();',
+               '''            auto* descriptor = reinterpret_cast<const hkClassMember*>(member);
+            int count = descriptor->getCstyleArraySize();''')
+        change('member->FUN_00d86980() / count', 'GetMemberSize(descriptor) / count')
+        change('hkClassMember_UpdateState_00dc1bf0(output, member, &value, type)',
+               'fillNativeEnumMember(output, descriptor, &value, type)')
     if path == STAT_UTIL:
         span('struct TypeInfo\n', '// @fnv 0x00cf61c0', '#include "fnv_win32_hk_type_info.h"\n')
         change('TypeInfo* pInfo = hkClassMember_', 'const auto* pInfo = hkClassMember_')
