@@ -28,6 +28,18 @@ def port_process_agent(s, path):
         reinterpret_cast<::hkpContactMgr*>({manager}));''')
 
     if path == MACHINE:
+        # CFE370, CFF3C0 and CFEDD0 preserve shape and key while changing
+        # the motion and parent. The temporary bodies are already live;
+        # do not restart their lifetimes after storing the shape/key.
+        for pair, source in [(('bodyTemp.m_body', 'bodyTemp.m_trans'), 'in'),
+                             (('b.', 'b.t'), 'current'),
+                             (('state.m_body', 'state.m_trans'), 'current')]:
+            for side in 'AB':
+                suffix = side.lower() if pair[0] == 'b.' else side
+                body, transform = (prefix + suffix for prefix in pair)
+                parent = f'{source}.m_body{side}'
+                change(f'::new (&{body}) hkpCdBody({parent}, &{transform});',
+                       f'{body}.m_parent = {parent};\n    {body}.m_motion = &{transform};')
         change('hkpProcessCollisionOutput& output)\n{\n    const hkpCdBody* a = entry->getCollidableA();',
                '''hkpProcessCollisionOutput& output, hkpContactMgr*)
 {

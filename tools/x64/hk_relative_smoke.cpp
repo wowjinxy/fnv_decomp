@@ -12,6 +12,8 @@ static bool near3(__m128 v, float x, float y, float z) {
     return fabsf(p[0]-x) < .0001f && fabsf(p[1]-y) < .0001f && fabsf(p[2]-z) < .0001f;
 }
 
+int exercise_processor();
+
 int main() {
     // Use the same raw 16-aligned scratch as the collision path.
     alignas(16) __m128 poses[13]{}, swept[5]{};
@@ -34,5 +36,5 @@ int main() {
     rel.hkTransform_setMulInverseMul(b,a);
     if (!near3(poses[8],0,-1,0) || !near3(poses[11],5,1,0)) return 4;
     if (!near3(poses[12],0,0,0)) return 5;
-    return 0;
+    return exercise_processor();
 }

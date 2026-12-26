@@ -4680,3 +4680,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   and /Od and /O2 relative transform tests passed. No game image.
 * Next: test CFEDD0 with actual CFE1D0, CB22F0 and CF1510 implementations.
   Link log SHA256: f82d3240547d56f9bb008f36288ddc01054acc7799c645af6d2948beb4758e01.
+
+### 2026-12-26: Win32 previous-frame bodies and processor integration
+
+* CFE370, CFF3C0 and CFEDD0 write shape/key, new motion and original
+  parent on the two live scratch bodies. Avoid placement construction
+  over the newly assigned fields. All three helpers retain two shape
+  writes each; the out-of-line parent/transform constructor remains in
+  2034 and 2081 no longer emits a competing definition.
+* hkinv26a -> hkprev26a (1 unit, 3020 inputs): exact same 119746
+  unresolved, 567 -> 566 duplicates (only that constructor removed),
+  1431 startup stops / 7180 reached unchanged. Gamebryo 0/0, dynamics
+  COFF and /Od and /O2 transformed-body and relative-pose tests passed.
+  The latter runs CFEDD0 with CFE1D0, CF1510, CB22F0 and CB2D90,
+  observing process, normal and cleanup slots with test callbacks.
+  Covers transformed child, prior shape keys, stale/cached time and
+  exact threshold with and without contacts. Not a game startup test.
+* Next: predictive GSK interpolation calls at D420DE and D420FC.
+  Link log SHA256: cab6dc355720240463dc925e1166f5fe6daff396801f9b055e680d3f07436d69.
