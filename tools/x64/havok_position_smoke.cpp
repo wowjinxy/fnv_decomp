@@ -44,6 +44,18 @@ int main()
     ProxyPosition proxy{{}, &phantom};
     fields.proxy = &proxy;
     assert(proxy.get() == transform + 0x30);
+#ifdef FNV_TEST_OBJECT
+    assert(FnvHavok::borrowed<ProxyPosition>(&fields) == &proxy);
+    assert(!FnvHavok::borrowed(&body));
+    assert(!Bipedanim_GetReferenceFlagsOrZero(nullptr));
+    // Raw Win32 layout fixture: count and capacity must not be confused.
+    unsigned int array[4]{0, 11, 0x80000001u, 0xffffffffu};
+    auto* meshes = reinterpret_cast<NavMeshCollection*>(array);
+    assert(GetNavMeshCollectionFlags(meshes) == 0x80000001u);
+    assert(static_cast<unsigned>(Bipedanim_GetReferenceFlagsOrZero(array)) == array[2]);
+    array[2] = 0;
+    assert(!GetNavMeshCollectionFlags(meshes));
+#endif
 #ifdef FNV_TEST_PHANTOM
     assert(proxy.shapePhantom() == &phantom);
     ProxyPosition empty{};

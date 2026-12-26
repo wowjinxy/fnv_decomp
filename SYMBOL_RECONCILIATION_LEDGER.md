@@ -1261,3 +1261,15 @@ the topic-info, topic and quest field reads on DialogueItem.
 * tools/test_havok_position.py --build out/proxy1/x86 --shape-build
   out/phantom1/x86 passed /Od and /O2 with populated and null fields.
   Next: distinguish 00620B80 physics pointers from collection lengths.
+
+### Win32: 00620B80 receiver split
+
+* Follows 0044DDC0 to +8. Ten physics reads borrow a pointer. The two
+  cell loops use NavMeshCollection::meshes.iSize (checked at +8), not
+  reference flags. 004AE750 remains a nullable word read. No broad
+  replacement of 0044DDC0 or unrelated nullable wrappers.
+* Nine units rebuilt. Strict 122640 -> 122634 (-6, 13 mentions); no
+  additions, same 584 duplicates and 1431 startup blockers, LNK1120.
+  Added --object-build out/wrapped1/x86 to the previous position test:
+  /Od and /O2 pass pointer identity, null, count vs capacity and high bit.
+  Next: 00CAC950 returns an embedded velocity, not a pointer field.

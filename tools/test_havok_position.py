@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', required=True, type=Path)
     parser.add_argument('--shape-build', type=Path, help='also check the generated 00CAC980 getter')
+    parser.add_argument('--object-build', type=Path, help='also check typed 00620B80 reads')
     args = parser.parse_args()
     sources = args.build.resolve() / 'sources'
     query = (sources / 'src/havok/physics/utilities/charactercontrol/characterproxy/hkpcharacterproxy.cpp').read_text(encoding='latin1')
@@ -26,6 +27,14 @@ def main():
         shape = (args.shape_build / 'sources/src/staging/blk_00ca0000_o2.cpp').read_text(encoding='latin1')
         first = shape.index('FnvCharacter::ProxyPosition::Phantom* FnvCharacter::ProxyPosition::shapePhantom() const')
         body += '\n#define FNV_TEST_PHANTOM\n' + shape[first:shape.index('\n}', first) + 2]
+    if args.object_build:
+        root = args.object_build / 'sources/src/fallout_shared'
+        body += '\n#define FNV_TEST_OBJECT\n#include "fnv_win32_havok_object.h"\n#include "NavMeshCollection.h"\n'
+        for file, signature in [('tesdatahandler.cpp', 'unsigned int __fastcall GetNavMeshCollectionFlags('),
+                                ('bipedanim.cpp', 'int __fastcall Bipedanim_GetReferenceFlagsOrZero(')]:
+            source = (root / file).read_text(encoding='latin1')
+            first = source.index(signature)
+            body += source[first:source.index('\n}', first) + 2] + '\n'
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)
