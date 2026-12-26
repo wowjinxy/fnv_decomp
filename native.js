@@ -1,10 +1,10 @@
 'use strict';
 const NativePortboard = (() => {
-  const commit='bd5ddd1a557be3e9d2efb3a36f13afe004591324';
+  const commit='da6005b5c5ade242dfb849ca6e2031600115e01d';
   const publishedCommit=commit;
   const repo='https://github.com/wowjinxy/fnv_decomp';
   const expected={
-    x86:{"commit":"bd5ddd1a557be3e9d2efb3a36f13afe004591324","rows":123063,"unresolved":122479,"unresolved_occurrences":158302,"duplicates":584,"duplicate_occurrences":1060,"startup_unresolved":1431,"startup_duplicates":16},
+    x86:{"commit":"da6005b5c5ade242dfb849ca6e2031600115e01d","rows":122902,"unresolved":122320,"unresolved_occurrences":158085,"duplicates":582,"duplicate_occurrences":1054,"startup_unresolved":1431,"startup_duplicates":16},
     x64:{"commit":"e9636df5adcdb8de141bfeafe1528622df506a7b","rows":123549,"unresolved":122954,"unresolved_occurrences":159303,"duplicates":595,"duplicate_occurrences":1095,"startup_unresolved":1459,"startup_duplicates":16}
   };
   const count=n=>n.toLocaleString('en-US');
@@ -13,13 +13,13 @@ const NativePortboard = (() => {
     p.split('/').every(part=>part&&part!=='.'&&part!=='..');
   function checkMeta(meta,arch){
     const target=meta?.targets?.[arch], spec=expected[arch];
-    if(!spec||meta?.format!==1||meta.branch!=='main'||meta.commit!==commit||meta.published_commit!==publishedCommit||
+    if(!spec||meta?.format!==1||meta.branch!=='fix/myptr-replace-1226'||meta.commit!==commit||meta.published_commit!==publishedCommit||
        !target||typeof target.file!=='string'||typeof target.sha256!=='string'||
        !/^[a-f0-9]{64}$/.test(target.sha256)||
        target.file!=='native-'+arch+'-'+target.sha256.slice(0,16)+'.bin'||
        !Number.isSafeInteger(target.bytes)||target.bytes<=0||
        Object.keys(spec).some(key=>target[key]!==spec[key]))
-      throw Error('Index metadata does not match this accepted main checkpoint.');
+      throw Error('Index metadata does not match this published checkpoint.');
     return target;
   }
   function checkRows(rows,spec){
@@ -114,7 +114,7 @@ const NativePortboard = (() => {
         let data=cache.get(selected);
         if(!data){
           const response=await fetch('./native-index.json?v='+publishedCommit,{cache:'no-cache'});
-          if(!response.ok)throw Error('Current main index is not available yet.');
+          if(!response.ok)throw Error('Current diagnostic index is not available yet.');
           data=await download(await response.json(),selected);
           cache.set(selected,data);
         }
