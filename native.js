@@ -1,10 +1,10 @@
 'use strict';
 const NativePortboard = (() => {
-  const commit='9edee72afcd02345f0a9fe859d1e21a7da201a88';
+  const commit='6b9bce5a3985c398fe823a43d35780ca797de80d';
   const publishedCommit=commit;
   const repo='https://github.com/wowjinxy/fnv_decomp';
   const expected={
-    x86:{"commit":"9edee72afcd02345f0a9fe859d1e21a7da201a88","rows":122891,"unresolved":122310,"unresolved_occurrences":158072,"duplicates":581,"duplicate_occurrences":1052,"startup_unresolved":1431,"startup_duplicates":16},
+    x86:{"commit":"6b9bce5a3985c398fe823a43d35780ca797de80d","rows":121933,"unresolved":121358,"unresolved_occurrences":156905,"duplicates":575,"duplicate_occurrences":1040,"startup_unresolved":1431,"startup_duplicates":16},
     x64:{"commit":"e9636df5adcdb8de141bfeafe1528622df506a7b","rows":123549,"unresolved":122954,"unresolved_occurrences":159303,"duplicates":595,"duplicate_occurrences":1095,"startup_unresolved":1459,"startup_duplicates":16}
   };
   const count=n=>n.toLocaleString('en-US');
@@ -60,9 +60,37 @@ const NativePortboard = (() => {
     const rows=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     return checkRows(rows,spec);
   }
+  // Git can report branch movement, never infer results for an unmeasured build.
+  async function compareSource(){
+    const note=document.querySelector('#notices .public-intro span');
+    const branch=document.querySelector('#branch code')?.textContent.trim();
+    if(!note||branch!=='fix/myptr-replace-1226')return;
+    const range=commit+'...'+branch;
+    const link=document.createElement('a');
+    link.className='link';
+    link.href=repo+'/compare/'+range;
+    link.textContent='Compare with latest code ↗';
+    note.append(' ',link);
+    try{
+      const response=await fetch('https://api.github.com/repos/wowjinxy/fnv_decomp/compare/'+range+'?per_page=1',
+        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(data.base_commit?.sha!==commit)return;
+      if(data.status==='identical'&&data.ahead_by===0){
+        link.textContent='Measured commit matches GitHub ↗';
+      }else if(data.status==='ahead'&&Number.isSafeInteger(data.ahead_by)&&data.ahead_by>0){
+        link.textContent=data.ahead_by+' newer commit'+(data.ahead_by===1?'':'s')+
+          ' on GitHub · counts still reflect '+commit.slice(0,8)+' ↗';
+      }
+    }catch{
+      // Offline, rate limited or unavailable: keep the ordinary comparison link.
+    }
+  }
   function start(){
     const route=()=>{if(archival(location.hash)){location.replace('./legacy.html'+location.hash);return true}return false};
     if(route())return;
+    compareSource();
     addEventListener('hashchange',route);
     const $=id=>document.getElementById(id);
     const arch=$('native-arch'),load=$('native-load'),query=$('native-query'),group=$('native-group');
