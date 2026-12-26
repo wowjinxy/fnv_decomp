@@ -235,7 +235,7 @@ static void checkRootTypes() {
     unsigned links = 0;
     unsigned enums = 0, items = 0;
     unsigned enumLinks = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 179);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 205);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
@@ -267,7 +267,15 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 603 && links == 63 && enums == 32 && items == 300 && enumLinks == 27);
+    assert(total == 661 && links == 75 && enums == 32 && items == 300 && enumLinks == 27);
+    assert(hkpMassChangerModifierConstraintAtomClass.m_parent == &g_0126a168);
+    assert(g_0126a168.m_parent == &g_01269ce8);
+    const auto& childField = g_0126a168.m_declaredMembers.m_data[2];
+    assert(childField.m_offset == 20 && childField.m_class == &g_01269ce8);
+    const auto* spring = hkpStiffSpringConstraintDataAtomsClass.m_declaredMembers.m_data;
+    assert(spring[0].m_class == &hkpSetLocalTranslationsConstraintAtomClass);
+    assert(spring[1].m_class == &hkpStiffSpringConstraintAtomClass && spring[1].m_offset == 48);
+    assert(hkxVertexBufferClass.m_declaredMembers.m_data[1].m_class == &hkxVertexDescriptionClass);
     const auto& welding = hkpWeldingUtilityClass.m_declaredEnums;
     assert(welding.m_iElementCount == 3);
     const int sectors[] = {1, 0, 2, 4, 3};

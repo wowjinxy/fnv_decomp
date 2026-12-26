@@ -477,6 +477,116 @@ MEMBER_ENUMS = {
 }
 
 RECORDS = {
+    0x01269d78: ('hkpSimpleContactConstraintAtom', 0x01269ce8, 48, 0, 0, 0, 0x00de81d0, (
+        ('sizeOfAllAtoms', 6, 0, 0, 0, 2),
+        ('numContactPoints', 6, 0, 0, 0, 4),
+        ('numReservedContactPoints', 6, 0, 0, 0, 6),
+        ('numUserDatasForBodyA', 4, 0, 0, 0, 8),
+        ('numUserDatasForBodyB', 4, 0, 0, 0, 9),
+        ('contactPointPropertiesStriding', 4, 0, 0, 0, 10),
+        ('maxNumContactPoints', 6, 0, 0, 0, 12),
+        ('info', 25, 0, 0, 256, 16, 0x0126b7b0),
+    )),
+    0x01269dd8: ('hkpStiffSpringConstraintAtom', 0x01269ce8, 8, 0, 0, 0, 0x00de8210, (
+        ('length', 11, 0, 0, 0, 4),
+    )),
+    0x01269e08: ('hkpSetLocalTransformsConstraintAtom', 0x01269ce8, 144, 0, 0, 0, 0x00de8230, (
+        ('transformA', 18, 0, 0, 0, 16),
+        ('transformB', 18, 0, 0, 0, 80),
+    )),
+    0x01269e38: ('hkpSetLocalTranslationsConstraintAtom', 0x01269ce8, 48, 0, 0, 0, 0x00de8250, (
+        ('translationA', 12, 0, 0, 0, 16),
+        ('translationB', 12, 0, 0, 0, 32),
+    )),
+    0x01269e68: ('hkpSetLocalRotationsConstraintAtom', 0x01269ce8, 112, 0, 0, 0, 0x00de8270, (
+        ('rotationA', 15, 0, 0, 0, 16),
+        ('rotationB', 15, 0, 0, 0, 64),
+    )),
+    0x01269e98: ('hkpOverwritePivotConstraintAtom', 0x01269ce8, 4, 0, 0, 0, 0x00de8290, (
+        ('copyToPivotBFromPivotA', 4, 0, 0, 0, 2),
+    )),
+    0x01269ec8: ('hkpLinConstraintAtom', 0x01269ce8, 4, 0, 0, 0, 0x00de82b0, (
+        ('axisIndex', 4, 0, 0, 0, 2),
+    )),
+    0x01269ef8: ('hkpLinSoftConstraintAtom', 0x01269ce8, 12, 0, 0, 0, 0x00de82d0, (
+        ('axisIndex', 4, 0, 0, 0, 2),
+        ('tau', 11, 0, 0, 0, 4),
+        ('damping', 11, 0, 0, 0, 8),
+    )),
+    0x01269f28: ('hkpLinLimitConstraintAtom', 0x01269ce8, 12, 0, 0, 0, 0x00de82f0, (
+        ('axisIndex', 4, 0, 0, 0, 2),
+        ('min', 11, 0, 0, 0, 4),
+        ('max', 11, 0, 0, 0, 8),
+    )),
+    0x01269f58: ('hkp2dAngConstraintAtom', 0x01269ce8, 4, 0, 0, 0, 0x00de8310, (
+        ('freeRotationAxis', 4, 0, 0, 0, 2),
+    )),
+    0x01269f88: ('hkpAngConstraintAtom', 0x01269ce8, 4, 0, 0, 0, 0x00de8330, (
+        ('firstConstrainedAxis', 4, 0, 0, 0, 2),
+        ('numConstrainedAxes', 4, 0, 0, 0, 3),
+    )),
+    0x0126a048: ('hkpAngFrictionConstraintAtom', 0x01269ce8, 12, 0, 0, 0, 0x00de83b0, (
+        ('isEnabled', 4, 0, 0, 0, 2),
+        ('firstFrictionAxis', 4, 0, 0, 0, 3),
+        ('numFrictionAxes', 4, 0, 0, 0, 4),
+        ('maxFrictionTorque', 11, 0, 0, 0, 8),
+    )),
+    0x0126a0d8: ('hkpLinFrictionConstraintAtom', 0x01269ce8, 8, 0, 0, 0, 0x00de8410, (
+        ('isEnabled', 4, 0, 0, 0, 2),
+        ('frictionAxis', 4, 0, 0, 0, 3),
+        ('maxFrictionForce', 11, 0, 0, 0, 4),
+    )),
+    0x0126a138: ('hkpPulleyConstraintAtom', 0x01269ce8, 64, 0, 0, 0, 0x00de8450, (
+        ('fixedPivotAinWorld', 12, 0, 0, 0, 16),
+        ('fixedPivotBinWorld', 12, 0, 0, 0, 32),
+        ('ropeLength', 11, 0, 0, 0, 48),
+        ('leverageOnBodyB', 11, 0, 0, 0, 52),
+    )),
+    0x0126a168: ('hkpModifierConstraintAtom', 0x01269ce8, 32, 0, 0, 0, 0x00de8470, (
+        ('modifierAtomSize', 6, 0, 0, 256, 16),
+        ('childSize', 6, 0, 0, 0, 18),
+        ('child', 20, 25, 0, 0, 20, 0x01269ce8),
+        ('pad', 8, 0, 2, 0, 24),
+    )),
+    0x0126a198: ('hkpSoftContactModifierConstraintAtom', 0x0126a168, 48, 0, 0, 0, 0x00de8490, (
+        ('tau', 11, 0, 0, 0, 32),
+        ('maxAcceleration', 11, 0, 0, 0, 36),
+    )),
+    0x0126a1c8: ('hkpMassChangerModifierConstraintAtom', 0x0126a168, 64, 0, 0, 1, 0x00de84b0, (
+        ('factorA', 12, 0, 0, 0, 32),
+        ('factorB', 12, 0, 0, 0, 48),
+    )),
+    0x0126a1f8: ('hkpCenterOfMassChangerModifierConstraintAtom', 0x0126a168, 64, 0, 0, 0, 0x00de84d0, (
+        ('displacementA', 12, 0, 0, 0, 32),
+        ('displacementB', 12, 0, 0, 0, 48),
+    )),
+    0x0126a228: ('hkpViscousSurfaceModifierConstraintAtom', 0x0126a168, 32, 0, 0, 0, 0x00de84f0, (
+    )),
+    0x0126a258: ('hkpMovingSurfaceModifierConstraintAtom', 0x0126a168, 48, 0, 0, 0, 0x00de8510, (
+        ('velocity', 12, 0, 0, 0, 32),
+    )),
+    0x0126a288: ('hkpIgnoreModifierConstraintAtom', 0x0126a168, 32, 0, 0, 0, 0x00de8530, (
+    )),
+    0x0126b858: ('hkpStiffSpringConstraintDataAtoms', 0x00000000, 64, 0, 0, 0, 0x00dfc6f0, (
+        ('pivots', 25, 0, 0, 0, 0, 0x01269e38),
+        ('spring', 25, 0, 0, 0, 48, 0x01269dd8),
+    )),
+    0x0126b9c0: ('hkpRotationalConstraintDataAtoms', 0x00000000, 128, 0, 0, 0, 0x00dfc8c0, (
+        ('rotations', 25, 0, 0, 0, 0, 0x01269e68),
+        ('ang', 25, 0, 0, 0, 112, 0x01269f88),
+    )),
+    0x0126bb28: ('hkpPulleyConstraintDataAtoms', 0x00000000, 112, 0, 0, 0, 0x00dfca50, (
+        ('translations', 25, 0, 0, 0, 0, 0x01269e38),
+        ('pulley', 25, 0, 0, 0, 48, 0x0126a138),
+    )),
+    0x0126bc90: ('hkpPointToPlaneConstraintDataAtoms', 0x00000000, 160, 0, 0, 0, 0x00dfcbb0, (
+        ('transforms', 25, 0, 0, 0, 0, 0x01269e08),
+        ('lin', 25, 0, 0, 0, 144, 0x01269ec8),
+    )),
+    0x0126c3c8: ('hkxVertexBuffer', 0x01268748, 104, 0, 0, 1, 0x00dfd650, (
+        ('data', 25, 0, 0, 0, 8, 0x0126c398),
+        ('desc', 25, 0, 0, 0, 92, 0x0126c368),
+    )),
     0x0126961c: ('hkpLinkedCollidable', 0x0126a4a8, 92, 0, 0, 0, 0x00da0670, (
         ('collisionEntries', 22, 0, 0, 1024, 80),
     )),

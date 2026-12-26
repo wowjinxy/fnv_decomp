@@ -5,6 +5,32 @@ from x64_hk_plain_records import ENUMS, MEMBER_ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00de81d0: "Runtime_GetUnk01269d78Address",
+    0x00de8210: "Runtime_GetDAT01269dd8Address",
+    0x00de8230: "Runtime_GetUnk01269e08Address",
+    0x00de8250: "Runtime_GetGlobalAddress",
+    0x00de8270: "Runtime_GetDAT01269e68Address",
+    0x00de8290: "Runtime_GetUnk01269e98Address",
+    0x00de82b0: "Runtime_GetUnk01269ec8Address",
+    0x00de82d0: "Runtime_GetField01269ef8Address",
+    0x00de82f0: "Runtime_GetDAT01269f28Address",
+    0x00de8310: "Runtime_GetUnkGlobal01269f58Address",
+    0x00de8330: "Runtime_GetDAT01269f88Address",
+    0x00de83b0: "Runtime_GetDAT0126a048Address",
+    0x00de8410: "Runtime_GetDAT0126a0d8Address",
+    0x00de8450: "Runtime_GetDAT0126a138Address",
+    0x00de8470: "Runtime_GetDAT0126a168Address",
+    0x00de8490: "Runtime_GetDAT0126a198Address",
+    0x00de84b0: "Runtime_GetDAT0126a1c8Address",
+    0x00de84d0: "Runtime_GetDAT0126a1f8Address",
+    0x00de84f0: "Runtime_GetDAT0126a228Address",
+    0x00de8510: "Runtime_GetDAT0126a258Address",
+    0x00de8530: "Runtime_GetField0126a288Address",
+    0x00dfc6f0: "Runtime_GetDAT0126b858Address",
+    0x00dfc8c0: "Object_GetGlobalObjectAddress_00dfc8c0",
+    0x00dfca50: "Runtime_GetDAT0126bb28Address",
+    0x00dfcbb0: "Runtime_GetDAT0126bc90Address",
+    0x00dfd650: "Runtime_GetTarget00dfd650Address",
     0x00da0670: "Runtime_GetUnk0126961cAddress",
     0x00dfc7e0: "Object_GetGlobalObjectAddress_00dfc7e0",
     0x00e02110: "Runtime_GetUnk0126e7f8Address",
@@ -167,6 +193,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x0126a168, 0x0126bc90,
     0x0126961c, 0x012698bc, 0x012695ec, 0x01269ce8,
     0x0126979c, 0x0126982c, 0x0126985c, 0x0126988c, 0x0126994c, 0x0126a4a8,
     0x126e9f0,
@@ -181,7 +208,7 @@ _EXTERNAL = re.compile(
     r'(?m)^extern (?:"C" )?(?:const hkClass|int|char|unsigned char|void\*|CpuOpaque|GlobalObject(?:O2_00d472a0)?) ('
     + '|'.join(SYMBOLS.values()) + r');')
 _GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|(?:unsigned )?char\*|GlobalObject(?:O2_00d472a0)?\*) ((?:__cdecl )?(?:'
-                     + '|'.join(name for addr, name in GETTERS.items() if addr != 0x00e02530)
+                     + '|'.join(name for name in GETTERS.values() if name != 'Runtime_GetGlobalAddress')
                      + r')\((?:void)?\))')
 
 
@@ -199,6 +226,15 @@ def port_getters(source, path):
         source = source.replace('DAT_01269be4', 'g_01269be4')
     if path.startswith('src/staging/blk_00da0000_o2'):
         source = source.replace('g_unk0126961c', 'g_0126961c').replace('g_target_00da0a40', 'g_012698bc')
+    if path.startswith('src/staging/blk_00de0000_o2'):
+        # DE8250 is not the namespaced E02530 getter of the same spelling.
+        source = source.replace('GlobalObject* __cdecl Runtime_GetGlobalAddress()',
+                                'hkClass* __cdecl Runtime_GetGlobalAddress()')
+        source = source.replace('FUN_00de87c0_class hkpCenterOfMassChangerModifierConstraintAtomClass;',
+                                'hkClass hkpCenterOfMassChangerModifierConstraintAtomClass;')
+        source = source.replace('FUN_00de87c0_class* __cdecl Runtime_GetDAT0126a1f8Address(',
+                                'hkClass* __cdecl Runtime_GetDAT0126a1f8Address(')
+        source = source.replace('DAT_0126a168', 'g_0126a168').replace('DAT_0126bc90', 'g_0126bc90')
     if path.startswith(('src/staging/blk_00da0000_o2', 'src/staging/blk_00de0000_o2',
                         'src/staging/blk_00e00000_o2')):
         source = re.sub(r'\bDAT_(0126(?:95ec|979c|982c|985c|988c|994c|9ce8|a4a8|e9f0))\b', r'g_\1', source)

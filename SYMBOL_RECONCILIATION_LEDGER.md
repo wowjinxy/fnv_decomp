@@ -2372,3 +2372,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), none added, same 575 duplicates, 1431 startup blockers
   (7180 visited). No executable. Next: derived constraint atoms.
   Link log SHA256: 77a9cd120e5ed5241144b45d679c415cb50392e885dbc8a3cd69eb8119da9ba0.
+
+### Win32: derived constraint atoms, atom groups and vertex buffer
+
+* 26 records, 58 fields and 12 class links added. Verified all 26
+  PC address returns, including DE8250 (translations, not E02530).
+  COFF checks cover 205 descriptors, 661 fields, 184 getter mappings,
+  all 26 new getter references and unchanged 857 initializer entries.
+* Rebuilt 1681-82 and 2856-59. Text/descriptor, ragdoll and packfile
+  tests passed /Od and /O2. Strict hkmulti1 -> hkatoms2: 121219 ->
+  121122 (-97), none added. Same 575 duplicates and 1431 startup
+  blockers, 7180 visited. No game image. Both link logs match after
+  removing redundant generator entries. Next: packfile reflection
+  descriptors CA58, CA88, CAB8, CAE8; keep CA88 distinct from EE20.
+  Link log SHA256: 4d40957ab1c2305c4395f898d76d8ffa4d19aaa013620b421ff0815ca4d727f9.
