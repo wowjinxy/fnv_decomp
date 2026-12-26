@@ -48,13 +48,20 @@ def port_job_handles(s, path):
         remove('struct FUN_00d04350_Obj\n')
         remove('struct SubA { void hkThread_hkThread();')
         remove('struct SubB { void hkSemaphore_ctor(')
-        change('FUN_00d04350_Obj unk04;', 'FUN_00d04370_cls unk04;')
-        change('SubA a8;', 'FnvHkThreadHandle a8;')
-        change('SubB b24;', 'FUN_00d04370_cls b24;')
-        check_struct('struct FUN_00d2cd80_Obj\n', 'unk04', 4)
-        check_struct('struct C_d2cda0 {', 'a8', 8)
-        check_struct('struct C_d2cda0 {', 'b24', 0x24)
-        s = handle + s + '\nstatic_assert(sizeof(C_d2cda0) == 0x30);\n'
+        remove('struct FUN_00d2cd80_Obj\n')
+        remove('struct C_d2cda0 {')
+        a = s.index('// @fnv 0x00d2cd80')
+        b = s.index('struct FnvCpu_FUN_00d329b0_CpuCallData', a)
+        body = s[a:b]
+        for old, new in (('FUN_00d2cd80_Obj', 'FnvPoolShared'), ('C_d2cda0', 'FnvPoolWorker'),
+                         ('ProcessAndReturnValue_00d2cd80', 'initialize'), ('unk04', 'completion'),
+                         ('InitializeFields_00d2cda0', 'initialize'), ('a8.', 'thread.handle.'),
+                         ('b24.', 'wake.'), ('m_28', 'begin'), ('m_2c', 'end'), ('m_20', 'stop'),
+                         ('m_18', 'number'), ('m_iWordAt00', 'shared')):
+            if old not in body:
+                raise ValueError(f'{path}: recheck worker field {old}')
+            body = body.replace(old, new)
+        s = '#include "fnv_win32_hk_worker.h"\n' + s[:a] + body + s[b:]
     elif path == AABB:
         remove('struct Semaphore {')
         remove('struct Cls_00d04370 {')

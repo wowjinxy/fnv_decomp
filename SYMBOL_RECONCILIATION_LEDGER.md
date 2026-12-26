@@ -4384,3 +4384,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   agent-track and union-find passed. Next: CPU pool lifecycle and
   six-way dispatch via its native vtable, preserving thread conventions.
   Link log SHA256: 0bbe1b4622c030bc0f34d0779297e61a1073c4faff6eebf1a09a5fa33ed7f157.
+
+### 2026-12-26: Win32 CPU pool and worker lifetime
+
+* PC D2CD80..D2D3B0, D87940: one 0x148 pool, six 0x30 records at
+  +8, shared queue at +128. Compared all ten COFF vtable entries to
+  010CE774. Retained the cdecl worker with a WINAPI entry adapter.
+  Constructor requests over six become five; resize caps at six.
+  Shared completion is distinct from each worker's wake semaphore.
+* /Od and /O2: actual Windows worker creation, shutdown of all six,
+  shrink to zero, restart, job replacement, timer growth/reset, four
+  rounds with five workers and distinct monitor buffers, deletion during
+  pending work. Six-worker dispatch is NOT verified: +EA..EF contains
+  the master and five worker slots; +F0 starts the handler table.
+  Check production processor counts before exercising that case.
+* hkdispatch26a -> hkpool26a, units 1837/1838/2810, 3020 strict inputs:
+  119928 -> 119912 (-16, none new), unchanged 567 duplicates and
+  1431 startup stops / 7180 reached. Gamebryo standalone 0/0; physics
+  system, agent track and union-find tests passed both modes. No game
+  image yet. Next: DF87BC queue job buffer and pool construction sites.
+  Link log SHA256: fefffc997727138e38cf6ad3e71e1400a44cdcb8cb065097142a3a3b2275ced8.

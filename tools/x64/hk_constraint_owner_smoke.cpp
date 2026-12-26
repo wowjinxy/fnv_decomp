@@ -9,6 +9,9 @@
 #include <fnv_win32_hk_copy.h>
 #include <fnv_win32_hk_runtime_storage.h>
 #include <fnv_native_havok_memory.h>
+#include <fnv_native_havok_system.h>
+#include <fnv_native_havok_base.h>
+#include <fnv_win32_hk_cpu_pool.h>
 #include <hkMemoryRouter.h>
 #include <hkpWorld.h>
 #include <hkpSimulationIsland.h>
@@ -371,15 +374,17 @@ static DWORD WINAPI probeWorkerNumber(void*)
 
 static void checkWorkerHandles()
 {
-    FUN_00d2cd80_Obj shared{};
-    shared.unk00 = 42;
-    assert(shared.ProcessAndReturnValue_00d2cd80() == &shared && shared.unk00 == 42);
-    C_d2cda0 worker;
+    FnvPoolShared shared{};
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    shared.queue = &queue;
+    assert(shared.initialize() == &shared && shared.queue == &queue);
+    queue.lock.close();
+    FnvPoolWorker worker;
     std::memset(&worker, 0x55, sizeof(worker));
-    assert(worker.InitializeFields_00d2cda0() == &worker);
-    assert(!worker.m_iWordAt00 && !worker.a8.m_hHandle && worker.m_18 == -1);
-    assert(!worker.m_20 && !worker.m_28 && !worker.m_2c && worker.pad21[0] == 0x55);
-    assert(worker.unk04 == 0x55555555 && worker.unk1C == 0x55555555);
+    assert(worker.initialize() == &worker);
+    assert(!worker.shared && !worker.thread.handle.m_hHandle && worker.number == -1);
+    assert(!worker.stop && !worker.begin && !worker.end && worker.reset == 0x55);
+    assert(worker.reserved == 0x55555555 && worker.processor == 0x55555555);
     auto check = [](FUN_00d04370_cls& sem, int limit) {
         assert(WaitForSingleObject(sem.m_hHandle, 0) == WAIT_TIMEOUT);
         assert(sem.release(limit) && !sem.release(1));
@@ -388,14 +393,14 @@ static void checkWorkerHandles()
         assert(WaitForSingleObject(sem.m_hHandle, 0) == WAIT_TIMEOUT);
         sem.ForwardCall_00d04370();
     };
-    check(shared.unk04, 6);
-    check(worker.b24, 1);
-    worker.a8.m_hHandle = CreateThread(nullptr, 0, probeWorkerNumber, nullptr, 0, nullptr);
-    assert(WaitForSingleObject(worker.a8.m_hHandle, 3000) == WAIT_OBJECT_0);
-    worker.a8.hkThread_stopThread_ForwardCall_00d87a70();
-    assert(!worker.a8.m_hHandle);
-    worker.a8.hkThread_stopThread();
-    assert(worker.unk0C == 0x55555555 && worker.unk10 == 0x55555555 && worker.unk14 == 0x55555555);
+    check(shared.completion, 6);
+    check(worker.wake, 1);
+    worker.thread.handle.m_hHandle = CreateThread(nullptr, 0, probeWorkerNumber, nullptr, 0, nullptr);
+    assert(WaitForSingleObject(worker.thread.handle.m_hHandle, 3000) == WAIT_OBJECT_0);
+    worker.thread.handle.hkThread_stopThread_ForwardCall_00d87a70();
+    assert(!worker.thread.handle.m_hHandle);
+    worker.thread.handle.hkThread_stopThread();
+    assert(worker.thread.reserved == 0x55555555 && worker.thread.idLow == 0x55555555 && worker.thread.idHigh == 0x55555555);
 }
 
 static void checkWorkerNumber()
@@ -830,6 +835,92 @@ static void checkShutdown(hkMemoryRouter& router, bhkMemoryAllocator& original)
     router.setHeap(&original);
 }
 
+static void checkCpuPool()
+{
+    auto* router = FnvHavok::StartMemorySystem();
+    assert(router && !hkBaseSystem_initThread(router));
+    hkCpuJobThreadPoolCinfo info;
+    assert(info.m_numThreads == 1 && info.m_havokStackSize == 4000000);
+    info.m_numThreads = 7;
+    int ids[6]{};
+    info.m_numHardwareThreadIds = 6;
+    info.m_hardwareThreadIds = ids;
+    info.m_threadPriority = 4096; // PC +0xc: monitor stream size
+    auto* pool = new hkCpuJobThreadPool(info);
+    assert(pool->getReferenceCount() == 1 && pool->getAllocatedSize() == sizeof(*pool));
+    assert(pool->getNumThreads() == 5 && !pool->isProcessing());
+    assert(hkReferencedObject::getLockMode() == hkReferencedObject::LOCK_MODE_AUTO);
+    for (int i = 0; i < 5; ++i)
+        assert(!pool->workers[i].processor && pool->workers[i].number == i + 1);
+    pool->setNumThreads(7);
+    assert(pool->getNumThreads() == 6);
+    for (auto& worker : pool->workers)
+        assert(worker.thread.handle.m_hHandle && worker.thread.idLow && !worker.thread.idHigh);
+    pool->setNumThreads(0);
+    for (auto& worker : pool->workers)
+        assert(!worker.thread.handle.m_hHandle);
+    pool->waitForCompletion();
+
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    PoolTable data{};
+    queue.table = &data;
+    queue.typeCount = 2;
+    queue.setup.enabled = 1;
+    queue.setup.processorCount = 2;
+    queue.setup.rules = 1;
+    queue.updateJobQueryRules();
+    queue.pop = defaultPopDispatchFunc;
+    queue.finish = Runtime_UpdateState_00d04570;
+    FnvJobRun run[] = {nullptr, nullptr, runTestJob};
+    queue.handlers[1] = {run, 3, copyJob, finishTestJob};
+    S_00d056a0_Elem item{};
+    item.unk00 = 0x102;
+    item.unk7c = 17;
+    data.m_entries[2] = {&item, 1, 0, 0, 1};
+    data.m_i18 = 3;
+    runCount = finishCount = 0;
+    pool->setNumThreads(1);
+    pool->processAllJobs(&queue, 0);
+    assert(pool->isProcessing());
+    pool->waitForCompletion();
+    assert(runCount == 2 && finishCount == 2 && !data.m_counts[1]);
+    assert(item.unk7c == 18 && !pool->isProcessing());
+    hkArrayBase<FnvTimerRange> timers;
+    pool->appendTimerData(timers, router->heap());
+    assert(timers.m_iElementCount == 1 && timers[0].begin && timers[0].end > timers[0].begin);
+    pool->clearTimerData();
+    auto& first = pool->workers[0];
+    assert(first.reset && first.end == first.begin);
+    pool->processAllJobs(&queue, 0);
+    pool->waitForCompletion();
+    assert(!first.reset && runCount == 2);
+    pool->appendTimerData(timers, router->heap());
+    assert(timers.m_iElementCount == 2 && timers[1].begin == timers[0].begin);
+    router->heap().bufFree(timers.m_data, (timers.m_iCapacityState & 0x3fffffff) * sizeof(FnvTimerRange));
+    // Five workers plus the main thread fit the six PC queue slots.
+    queue.setup.processorCount = 6;
+    queue.updateJobQueryRules();
+    pool->setNumThreads(5);
+    for (int round = 0; round < 4; ++round) {
+        pool->processAllJobs(&queue, 0);
+        pool->waitForCompletion();
+        for (int i = 0; i < 5; ++i) {
+            const auto& worker = pool->workers[i];
+            assert(worker.begin && worker.end > worker.begin && !worker.reset);
+            for (int j = 0; j < i; ++j)
+                assert(worker.begin != pool->workers[j].begin);
+        }
+        pool->clearTimerData();
+    }
+    pool->processAllJobs(&queue, 0);
+    delete static_cast<hkReferencedObject*>(pool);
+    assert(hkReferencedObject::getLockMode() == hkReferencedObject::LOCK_MODE_NONE);
+    queue.releaseSemaphores();
+    queue.lock.close();
+    assert(!hkBaseSystem_quitThread());
+    FnvHavok::StopMemorySystem();
+}
+
 int main()
 {
     for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
@@ -905,4 +996,5 @@ int main()
     }
     hkMonitorStream::getInstance().quit();
     hkMemoryRouter::replaceInstance(nullptr);
+    checkCpuPool();
 }
