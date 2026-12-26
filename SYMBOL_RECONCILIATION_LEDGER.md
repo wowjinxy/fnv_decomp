@@ -4858,3 +4858,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup stops / 7180 reached. Dynamics COFF and Gamebryo 0/0 passed.
   No game image. Next: agent registration and saved-contact identity.
   Link log SHA256: f5047a6b5e73c29facb06750c48c2eb8bb2bfc77d66e538c462ae29c3c784e13.
+
+### 2026-12-26: Win32 saved-contact agent identities
+
+* DCD4D0 compares the processors for IDs 5-9 to D32CD0, DA6EB0, D2D890,
+  D35770 and D365D0. Register those same addresses at +2C in D33140,
+  DA6FD0, D2D9D0, D36270 and D367B0. The last initializes from DA6FD0
+  before replacing that slot and calls D35770 at D3671D with modified
+  input plus all four remaining arguments. Preserve 128-byte input.
+* check_hk_agent_entries.py on the strict response checks the actual
+  /Od relocations, saved IDs, registration slots, delegation and cleanup.
+  Dynamics COFF, Gamebryo 0/0 and test_hk_bvtree.py /Od and /O2 passed.
+  This is not a save-game round trip. No additional Bethesda library
+  members changed. Next: compare agent track creation and destruction.
+* hkkeyproc26b -> hklistid26a (6 units, 3020 inputs): 119695 -> 119687
+  unresolved (-8, none added), same 563 duplicates and 1431 startup
+  stops / 7180 reached. No game image.
+  Link log SHA256: 57e2aab1e25e893c149de53563f4e8d9f080e4bbf8b46178b379b800d9518621.
