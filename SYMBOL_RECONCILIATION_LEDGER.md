@@ -1557,3 +1557,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-2 names/mentions), none added; same 584 duplicates, 1431 depth-six
   unresolved stops (7180 visited). Still LNK1120. Next: E11530 in unit
   2866 and E14717 in 1893; E13660 and E13210 distance/locate calls.
+
+### Win32: four-lane bounds for point sampling
+
+* Verified PC calls DEDBC4 and E14717 to E11530. Rebuilt units 1891,
+  1893 and 2866 share the owner prefix, position node and aligned output
+  argument. COFF retains all prior external definitions and confirms both
+  references to the staging provider. DEDBB0 uses the shared zero vector
+  and C85750/C90940 heap-growth pair, not an audio routine.
+* tools/test_mesh_bounds.py passed /Od and /O2 for the generated provider:
+  single and linked vertices, output identity, signed zeros and NaNs.
+  Strict meshpos2 -> meshbounds1 (3020 objects): 122409 -> 122405
+  (-4 names/mentions), no additions, same 584 duplicates and 1431
+  depth-six unresolved stops (7180 visited). Still LNK1120. Next:
+  D5D660 four-lane generators, then E13660 distance queries.

@@ -1,5 +1,6 @@
 #pragma once
 #include "fnv_win32_mesh_pool.h"
+#include "fnv_win32_mesh_node.h"
 
 // PC E114C0: the object stays published during its deleting destructor.
 namespace FnvHavok {
@@ -75,13 +76,6 @@ inline void* allocateMeshObject(unsigned bytes)
 
 // E12640 reads the next pointer and four position lanes, not a whole
 // vertex. The remaining bytes of each pool slot are caller-specific.
-struct MeshPositionNode {
-    MeshPositionNode* next;
-    unsigned char padding[12];
-    float position[4];
-};
-static_assert(offsetof(MeshPositionNode, position) == 0x10);
-
 template<class Array>
 int appendMeshPositions(MeshPositionNode* const& head, const int& count,
                         Array& output)

@@ -387,7 +387,48 @@ def _mesh_positions(source):
     return source
 
 
+def _mesh_bounds(source, path):
+    header = '#include "fnv_win32_mesh_bounds.h"'
+    if path == 'src/staging/blk_00e00000_od_o2_nood_variant.cpp':
+        start = source.index('struct S_00e11530_Node\n{')
+        entry = source.index('// @fnv 0x00e11530', start)
+        end = source.index('\n}', entry)
+        body = _replace(source[entry:end], 'S_00e11530_Node* node = unk14;', 'auto* node = head;')
+        body = _replace(body, '__m128 value = unk14->bounds;',
+                        '__m128 value;\n    std::memcpy(&value, node->position, 16);')
+        body = _replace(body, 'value = node->bounds;', 'std::memcpy(&value, node->position, 16);')
+        return source[:start] + header + '\n\n' + body + source[end:]
+
+    if path.endswith('/hkgeometryprocessing_gs_nogs_variant.cpp'):
+        # DEDBC4 consumes both packets; DEDCAC grows the Vec4 output.
+        source = _replace(source, 'struct Owner\n{\n    void ProcessEntries_00e11530(Vec4Pair* out);',
+                          header + '\nstruct Owner : S_00e11530_Owner\n{')
+        source = _replace(source, 'mesh->ProcessEntries_00e11530(&pair);',
+                          'mesh->ProcessEntries_00e11530(pairStorage);')
+        source = _replace(source, 'extern Vec4 DAT_01267e30;', '#include "fnv_win32_havok_zero.h"')
+        source = _replace(source, 'cur = DAT_01267e30;', 'curStorage = DAT_01267e30;')
+        source = _replace(source, 'hkMemoryRouter* __cdecl hkMemoryRouter_getInstance() throw();', '')
+        source = _replace(source, 'hkMemoryRouter* holder = hkMemoryRouter_getInstance();',
+                          'auto* holder = hkMemoryRouter::getInstancePtr();')
+        source = _replace(source, 'void __cdecl ResizeAudioStream(void* mem, Vec4Array* array, int sizeElem);',
+                          '#include "hkArray.h"\nstatic_assert(sizeof(Vec4) == 16 && sizeof(Vec4Array) == 12);')
+        return _replace(source, 'ResizeAudioStream(holder->m_heap, points, 0x10);',
+                        'hkArrayUtil::_reserveMore(holder->heap(), points, sizeof(Vec4));')
+
+    # E14717 uses the very same explicit output argument as DEDBC4.
+    start = source.index('struct CellMesh {')
+    stop = source.index('    float ProcessAndReturnValue_00e13660', start)
+    source = source[:start] + header + '\nstruct CellMesh : S_00e11530_Owner {\n    int count;\n' + source[stop:]
+    return _replace(source, 'pending.push(ProcessEntries_00e11530());', '''__m128 packets[2];
+    CellBounds initial;
+    std::memcpy(&initial, ProcessEntries_00e11530(packets), sizeof(initial));
+    pending.push(initial);''')
+
+
 def port_mesh_arrays(source, path):
+    if path in ('src/staging/blk_00e00000_od_o2_nood_variant.cpp',
+                'src/havok/common/internal/geometryprocessing/hkgeometryprocessing_gs_nogs_variant.cpp'):
+        return _mesh_bounds(source, path)
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
     pools = {
@@ -416,4 +457,4 @@ def port_mesh_arrays(source, path):
         source = source[:start] + block + source[end:]
     source = _attachments(_mesh_reset(_mesh_cleanup(source)))
     source = _orphans(_mesh_items(source))
-    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_positions(source)
+    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_bounds(_mesh_positions(source), path)
