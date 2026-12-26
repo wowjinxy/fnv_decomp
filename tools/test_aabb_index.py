@@ -19,6 +19,18 @@ def function(src, marker):
     return src[start:src.index('\n}', start)+2] + '\n'
 
 
+def nearest_source():
+    index = unit('src/staging/blk_00d80000_o2.cpp')
+    distance = unit('src/staging/blk_00d00000_o2.cpp')
+    tree = unit(TREE + 'hkaabbtree.cpp')
+    nearest = unit(TREE + 'queryutils/hkaabbtreequeryutils_ehsc_noehsc_variant.cpp')
+    return (function(index, '// @fnv 0x00d9a4c0') +
+              function(distance, '// @fnv 0x00d1bad0') +
+              tree[tree.index('struct __declspec(align(16)) Block32'):tree.index('struct MapD9 {')] +
+              nearest[nearest.index('#include "fnv_win32_closest.h"'):nearest.index('// @fnv 0x00d1dbb0')] +
+              function(nearest, '// @fnv 0x00d1dbb0'))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path, help='Reuse generated Win32 headers from this build')
@@ -26,13 +38,7 @@ def main():
     cl, env = find_msvc('x86')
     index = unit('src/staging/blk_00d80000_o2.cpp')
     distance = unit('src/staging/blk_00d00000_o2.cpp')
-    tree = unit(TREE + 'hkaabbtree.cpp')
-    nearest = unit(TREE + 'queryutils/hkaabbtreequeryutils_ehsc_noehsc_variant.cpp')
-    source = (function(index, '// @fnv 0x00d9a4c0') +
-              function(distance, '// @fnv 0x00d1bad0') +
-              tree[tree.index('struct __declspec(align(16)) Block32'):tree.index('struct MapD9 {')] +
-              nearest[nearest.index('struct AabbQ'):nearest.index('// @fnv 0x00d1dbb0')] +
-              function(nearest, '// @fnv 0x00d1dbb0'))
+    source = nearest_source()
     query = unit(TREE + 'queryutils/hkaabbtreequeryutils.cpp')
     full = unit(TREE + 'queryutils/hkaabbtreequeryutils_gs_ehsc_nogs_noehsc_variant.cpp')
     # Exercise DF6850 and DF6950 without TLS profiling or job notifications.

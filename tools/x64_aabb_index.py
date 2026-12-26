@@ -108,15 +108,12 @@ def _query_stack(source, part):
         else:
             # 010CD664: D1BAB0 is scalar deletion, +4 is the pure virtual
             # leaf callback. Concrete mesh collector: E22DB0 and E221E0.
-            source = source.replace('''struct ClosestCollector
-{
-    virtual void unk00();
-    virtual float processLeaf(const TreeNode* leaf);
-};''', '''struct ClosestCollector
-{
-    virtual ~ClosestCollector() = default;
-    virtual float processLeaf(const TreeNode* leaf) = 0;
-};''')
+            start = source.index('struct AabbQ\n')
+            stop = source.index('struct TreeNodeArray\n', start)
+            source = source[:start] + '#include "fnv_win32_closest.h"\n' + source[stop:]
+            start = source.index('struct ClosestCollector\n')
+            stop = source.index('\n};', start) + 3
+            source = source[:start] + source[stop:]
             start = source.index('struct HeapAllocator\n')
             end = source.index('template <class T> __forceinline void hkConstructWithCopy', start)
             source = source[:start] + source[end:]

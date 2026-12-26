@@ -1693,3 +1693,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   identical 582 duplicate names and 1431 depth-six startup stops
   (7180 visited). Still LNK1120. Next: E221E0 triangle collector,
   DE9F10 point/triangle distance and its DE9E10 edge helper.
+
+### Win32: closest mesh triangle through the AABB tree
+
+* E13210 now runs D1DBB0 with the concrete E221E0 visitor, not a
+  pointer into the PC's 010EADC8 table. The +20 leaf payload borrows
+  the triangle. Keep the first equally close hit. E22DB0's scalar
+  deletion checks bit zero, then frees 0x60 bytes via router heap +8.
+  COFF confirms destructor/visitor order, ret 4, heap dispatch and
+  all three DE9F10 -> DE9E10 calls. Read-only 010C7160 is distinct
+  from the runtime zero vector. No change to the matching VC9 units.
+* tools/test_mesh_query.py now uses real traversal and geometry in
+  place of a supplied hit. Win32 /Od and /O2 passed: empty tree,
+  face, three edges and vertices, tagged neighbor normal, ties,
+  input/output alias, optional weights, collapsed segment NaN and
+  allocator-backed deletion. The missing-normal diagnostic path is
+  excluded from the test only. tools/test_aabb_index.py also passed
+  both modes. No in-game collision test.
+* Strict monitorslot2 -> triangle1 (3020 objects; 1867, 1887, 1892,
+  1893 rebuilt): 122320 -> 122312 (-8 names, -10 mentions), none
+  added. Same 582 duplicate names and same 1431 unresolved startup
+  stops at depth six (7180 visited). Still LNK1120. Next: inspect
+  DEDF10's vertex-normal provider and the mesh tree build calls.
