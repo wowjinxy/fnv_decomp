@@ -1456,3 +1456,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   122494 -> 122479 (-15 names, -15 mentions), none added, 584 duplicates
   unchanged. Depth-six startup stops unchanged at 1431 (7180 visited).
   Still LNK1120. Next: mesh pools and array growth (unit 1893).
+
+### Win32: mesh block allocation and growth
+
+* Unit 1893, outside the modular probes. Checked PC E12640/C0 and E12890
+  explicit reserves (16-byte vectors/triangles and 4-byte pointers);
+  E15830/E1A7A0 grow eight-byte edges, and E1A7A0 calls E23530. PC
+  E23530/E235D0/E23670/E23710 chain 32 slots at 80/28/20/36 bytes.
+  Kept all prior COFF entry points. Five typed pool instantiations call
+  the shared heap router and reserveMore, not audio.
+* Win32 allocator suite passed, including all 32 links for three pools
+  of each size, borrowed list growth and front/last swap. Strict dictgrow1
+  -> meshgrow1: 122479 -> 122462 (-17 names and mentions), no additions,
+  same 584 duplicates, identical 1431 unresolved depth-six stops (7180
+  visited). Still LNK1120. Next: mesh list reset vs owned storage release.

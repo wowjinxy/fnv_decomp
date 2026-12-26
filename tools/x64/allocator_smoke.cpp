@@ -13,6 +13,7 @@
 #if defined(_M_IX86)
 #include "fnv_win32_dirty_list.h"
 #include "fnv_win32_dict_arrays.inl"
+#include "fnv_win32_mesh_pool.h"
 #endif
 #include "hkMonitorStream.h"
 #include "fnv_native_havok_memory.h"
@@ -377,6 +378,39 @@ bool CheckWorldTracks();
 bool CheckDispatcher();
 
 #if defined(_M_IX86)
+template<unsigned Stride>
+bool CheckMeshPool(hkMemoryRouter& router)
+{
+    hkArrayBase<void*> blocks;
+    void* local[1] = {};
+    blocks._useExternalArray(local, 1);
+    unsigned char* created[3] = {};
+    for (int i = 0; i < 3; ++i) {
+        auto* block = static_cast<unsigned char*>(FnvHavok::allocateMeshPool<Stride>(
+            &blocks, blocks.m_data, blocks.m_iElementCount, blocks.m_iCapacityState));
+        created[i] = block;
+        CHECK(blocks.getSize() == i + 1 && blocks.m_data[0] == block);
+        CHECK(blocks.getCapacity() == (1 << i));
+        CHECK(FnvMemory::Size(block) >= 32 * Stride + 8);
+        unsigned char* head;
+        int used;
+        std::memcpy(&head, block + 32 * Stride, 4);
+        std::memcpy(&used, block + 32 * Stride + 4, 4);
+        CHECK(used == 0);
+        for (int j = 0; j < 32; ++j) {
+            CHECK(head == block + j * Stride);
+            std::memcpy(&head, block + j * Stride, 4);
+        }
+        CHECK(head == nullptr);
+    }
+    CHECK(local[0] == created[0] && blocks.m_data != local);
+    CHECK(blocks[1] == created[0] && blocks[2] == created[1]);
+    for (auto* p : created)
+        router.heap().blockFree(p, Stride * 32 + 8);
+    router.heap().bufFree(blocks.m_data, blocks.getCapacity() * sizeof(void*));
+    return true;
+}
+
 bool CheckDictionaryArrays(hkMemoryRouter& router)
 {
     // Pool sizes may exceed the request. Observe the actual byte count
@@ -509,6 +543,8 @@ bool CheckHavokMemory()
     CHECK(GetMemoryRouterC68() == &main && &hkMemoryRouter::getInstance().heap() == &heap);
 #if defined(_M_IX86)
     CHECK(CheckDictionaryArrays(main));
+    CHECK(CheckMeshPool<0x50>(main) && CheckMeshPool<0x1c>(main));
+    CHECK(CheckMeshPool<0x14>(main) && CheckMeshPool<0x24>(main));
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);
