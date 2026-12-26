@@ -42,8 +42,10 @@ def main():
         methods += function((inc / 'fnv_native_world_callbacks.inl').read_text(encoding='latin1'),
                             'template<class Listener, class Arg>\nvoid NotifyWorld(')
         (temp / 'context_methods.inl').write_text(methods, encoding='latin1')
-        config = world[world.index('struct HkRefPtr {'):world.index('struct MatchAllocator {')]
-        config += world[world.index('#include "fnv_win32_hk_config_copy.h"'):]
+        start = world.index('struct HkRefPtr {')
+        config = world[start:world.index('extern "C" unsigned __int64 __rdtsc();', start)]
+        config += world[world.index('#include "fnv_win32_hk_config_copy.h"'):
+                        world.index('#include "fnv_win32_hk_collection.inl"')]
         (temp / 'world_copy.inl').write_text(config, encoding='latin1')
         stage = (src / 'src/staging/blk_00c60000_o2.cpp').read_text(encoding='latin1')
         owner = stage[stage.index('class C687B0Listener;'):stage.index('// @fnv 0x00c687b0')]

@@ -134,7 +134,7 @@ static void transitions()
     heap.bufFree(context.worlds.m_data, context.worlds.getCapacity() * sizeof(void*));
 }
 
-// The real system constructor is still missing. Exercise the traversal
+// The real system constructor is tested in hk_system_smoke. Exercise traversal
 // with the native allocator and reference-counted arrays, not a fake
 // getWorldAsOneSystem provider.
 static int events, drops;

@@ -17,12 +17,17 @@ def main():
     with TemporaryDirectory(prefix='hk-system-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        prepare_selected_tree(ROOT, src, [system, contact], 'x86')
+        world = WORLD + 'hkpworld.cpp'
+        prepare_selected_tree(ROOT, src, [system, contact, world], 'x86')
         s = (src / system).read_text(encoding='latin1')
         assert 'fnv_win32_hk_system.inl' in s
         # Take the actual per-unit array templates; drop unrelated terrain code.
         arrays = s[s.index('inline void memMoveD062('):s.index('void __stdcall hkMemoryTrackStreamWriter')]
         arrays += s[s.rindex('inline void memCpy4_d061('):s.index('extern float DAT_0104da48;')]
+        w = (src / world).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_collection.inl' in w
+        arrays += w[w.index('template <typename T>\n__forceinline void hkArrayUtil::constructWithCopy'):
+                    w.index('inline Pair::Pair()')]
         (temp / 'system_arrays.inl').write_text(arrays, encoding='latin1')
         c = (src / contact).read_text(encoding='latin1')
         decl = c[c.index('class hkpPhysicsSystemWithContacts :'):c.index('// @fnv 0x00dcec70')]

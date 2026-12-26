@@ -1,7 +1,8 @@
 """Refresh the native Win32 Portboard from a verified incremental full link.
 
-Run after testing and pushing the measured revision. Dry run unless --write.
-This does not compile, advance x64, push changes or touch the legacy site.
+Run after testing and pushing the measured revision. Dry run unless --write
+or --publish. The latter also commits and pushes the checked Pages files.
+This does not compile, advance x64 or touch the legacy site.
 The operator must identify the tested revision and verified log together.
 The log does not in itself prove which sources produced the input objects.
 """
@@ -195,6 +196,38 @@ def render(page, old, new, timestamp, commits, change, renamed=0):
     return top + '<tbody>\n' + history + row + '  </tbody></table></div><p>The first 16 measurements' + bottom
 
 
+def publish(site, baseline, meta, files):
+    """Publish only the generated files, never other work in the Pages checkout."""
+    sha = meta['commit']
+    require(git('branch', '--show-current', cwd=site) == 'gh-pages' and
+            git('rev-parse', 'HEAD', cwd=site) == baseline, 'site moved while generating')
+    require(not git('diff', '--cached', '--name-only', cwd=site), 'unexpected staged changes')
+    for target in meta['targets'].values():
+        checked(site, target)
+    subprocess.run(['node', '--check', 'native.js'], cwd=site, check=True)
+    paths = list(files)
+    git('add', '--', *paths, cwd=site)
+    git('diff', '--cached', '--check', cwd=site)
+    changed = set(git('diff', '--cached', '--name-only', cwd=site).splitlines())
+    require(changed <= set(paths) and {'index.html', 'native.js', 'native-index.json'} <= changed,
+            'unexpected staged files')
+    for name, expected in files.items():
+        staged = subprocess.check_output(['git', 'show', ':' + name], cwd=site)
+        require(staged == expected, 'unexpected staged content: ' + name)
+    git('commit', '-m', 'Publish verified Win32 measurements at ' + sha[:8], '--', *paths, cwd=site)
+    page = git('rev-parse', 'HEAD', cwd=site)
+    require(git('rev-parse', page + '^', cwd=site) == baseline and
+            set(git('diff', '--name-only', baseline, page, cwd=site).splitlines()) == changed,
+            'review local Pages commit before pushing')
+    for name, expected in files.items():
+        require(subprocess.check_output(['git', 'show', page + ':' + name], cwd=site) == expected,
+                'review committed Pages content: ' + name)
+    git('push', REPO + '.git', page + ':refs/heads/gh-pages', cwd=site)
+    require(git('ls-remote', REPO + '.git', 'refs/heads/gh-pages').split()[0] == page,
+            'Pages push not confirmed')
+    print('Verified GitHub gh-pages:', page, '(public deployment is separate)')
+
+
 def refresh(args):
     site = args.site.resolve()
     sha = args.commit
@@ -213,6 +246,12 @@ def refresh(args):
     require(refs['refs/heads/main'] == 'bd5ddd1a557be3e9d2efb3a36f13afe004591324'
             and refs['refs/heads/gh-pages'] == git('rev-parse', 'HEAD', cwd=site), 'review updated baseline')
     tip = refs['refs/heads/' + branch]
+    if args.publish:
+        require(sha == tip == git('rev-parse', 'HEAD'), 'publish only a verified, pushed branch tip')
+        require(not git('status', '--porcelain'), 'source checkout is not clean')
+        if sha == old['commit']:
+            print('Already published:', sha)
+            return
     git('merge-base', '--is-ancestor', old['commit'], sha)
     git('merge-base', '--is-ancestor', sha, tip)
     require(not git('diff', '--name-only', sha, '--', 'build', 'src', 'include', 'tools',
@@ -238,14 +277,18 @@ def refresh(args):
     js = single(js, r'    x86:\{[^\n]*\},', '    x86:' + compact(spec) + ',')
     page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count, args.change, renamed)
     print(compact(meta['targets']['x86']))
-    if args.write:
+    if args.write or args.publish:
         require(not git('status', '--porcelain', cwd=site), 'site changed while validating')
         if not (site / name).exists():
             with (site / name).open('xb') as out:
                 out.write(payload)
         checked(site, meta['targets']['x86'])
-        for path, text in [('native.js', js), ('index.html', page), ('native-index.json', compact(meta) + '\n')]:
-            (site / path).write_text(text, encoding='utf8', newline='\n')
+        files = {'native.js': js.encode(), 'index.html': page.encode(),
+                 'native-index.json': (compact(meta) + '\n').encode()}
+        for path, data in files.items():
+            (site / path).write_bytes(data)
+        if args.publish:
+            publish(site, refs['refs/heads/gh-pages'], meta, {**files, name: payload})
 
 
 if __name__ == '__main__':
@@ -257,5 +300,7 @@ if __name__ == '__main__':
     parser.add_argument('--change', required=True, help='public summary of the tested change')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                         help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
-    parser.add_argument('--write', action='store_true', help='generate files in the site checkout for review')
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument('--write', action='store_true', help='generate files in the site checkout for review')
+    output.add_argument('--publish', action='store_true', help='generate, check and push gh-pages after a verified link')
     refresh(parser.parse_args())

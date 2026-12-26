@@ -20,6 +20,8 @@ def port_physics_system(s, path):
         s = s.replace('virtual BoolResult vfunc4() throw();', 'virtual hkBool hasContacts() const throw();')
     elif path == UTIL + 'serialize/hkpphysicsdata.cpp':
         s = s.replace('->vfunc4().val', '->hasContacts()')
+        s = '#include "fnv_win32_hk_collection.h"\n' + s
+        s = s.replace('world->hkpWorld_getWorldAsSystems(array);', 'FnvWorld::collectSystems(source, *array);')
     elif path == UTIL + 'dynamics/savecontactpoints/hkpphysicssystemwithcontacts.cpp':
         s = s.replace('    virtual ~hkpPhysicsSystemWithContacts() throw();', '''    ~hkpPhysicsSystemWithContacts() throw() override;
     hkpPhysicsSystem* clone() const throw() override { return nullptr; } // DCEB80
@@ -41,14 +43,18 @@ def port_physics_system(s, path):
         s = s.replace('    return new FUN_00d065e0;', '''    static_assert(sizeof(SplitSystem) == sizeof(hkpPhysicsSystem));
     static_assert(offsetof(SplitSystem, active) == 0x40);
     return reinterpret_cast<SplitSystem*>(new hkpPhysicsSystem);''')
+    elif path == 'src/staging/blk_00c80000_o2.cpp':
+        # The staging approximation only touches volatile sinks, and even
+        # passes the destination twice. The real implementation lives in World.
+        span('extern "C" void __cdecl enumerateAllPhantomsInWorld(void*);', 'struct SmartC9\n', 1)
     elif path == WORLD + 'hkpworld.cpp':
-        s = s.replace('new FUN_00d065e0;', 'reinterpret_cast<FUN_00d065e0*>(new hkpPhysicsSystem);')
-        s += '\nstatic_assert(sizeof(FUN_00d065e0) == sizeof(hkpPhysicsSystem));\nstatic_assert(offsetof(FUN_00d065e0, active) == 0x40);\n'
-        s = s.replace('container->AddShape(shapes->data[index]);',
-                      'reinterpret_cast<hkpPhysicsSystem*>(container)->AddShape(reinterpret_cast<hkpRigidBody*>(shapes->data[index]));')
-        for entity in ('owner0->m_rigidBodyList.m_apEntities[i]', 'list->m_apEntities[k]'):
-            s = s.replace(f'a3->addBody({entity});', f'a3->AddShape(reinterpret_cast<hkpRigidBody*>({entity}));')
-        s = s.replace('sys->hkpPhysicsSystem_addConstraint(rec.m_object);',
-                      'sys->hkpPhysicsSystem::hkpPhysicsSystem_addConstraint(static_cast<hkpConstraintInstance*>(rec.m_object));')
-        s = s.replace('sys->hkpPhysicsSystem_addPhantom(', 'reinterpret_cast<hkpPhysicsSystem*>(sys)->hkpPhysicsSystem_addPhantom(', 2)
+        span('struct FUN_00c928c0_ActionList\n', 'struct FUN_00c92b50_Class', 1)
+        span('struct hkShapeC927 {', 'struct PendingOps {', 1)
+        span('extern "C" void __cdecl enumerateAllConstraintsInIsland(',
+             'void __cdecl hkSmallArrayUtil__reserveMore(', 1)
+        span('struct Shape64 {};', 'struct MonitorRecord {', 2)
+        span('struct RigidBody_s {', 'struct A1_00c98240 {', 1)
+        span('struct MatchAllocator {', 'extern "C" unsigned __int64 __rdtsc();', 1)
+        span('// @fnv 0x00c927c0', 'namespace fnv_00c982c0 {', 1)
+        s += '\n#include "fnv_win32_hk_collection.inl"\n'
     return s

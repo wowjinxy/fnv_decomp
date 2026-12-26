@@ -9,6 +9,8 @@
 #include <system_arrays.inl>
 #include <fnv_win32_hk_system.inl>
 #include <system_contacts.inl>
+#include <fnv_win32_hk_collection.inl>
+#include <fnv_win32_hk_inspection.inl>
 
 struct Heap : bhkMemoryAllocator {
     int systems = 0, contacts = 0;
@@ -145,6 +147,8 @@ static void duplicate(hkpPhysicsSystem* sys)
     copy->removeReference();
 }
 
+#include "hk_collection_smoke.inl"
+
 int main()
 {
     hkMemoryRouter router;
@@ -159,5 +163,6 @@ int main()
     assert(withContacts->hasContacts() && !withContacts->clone());
     withContacts->removeReference();
     assert(heap.systems == 2 && heap.contacts == 1);
+    collection();
     hkMemoryRouter::replaceInstance(nullptr);
 }

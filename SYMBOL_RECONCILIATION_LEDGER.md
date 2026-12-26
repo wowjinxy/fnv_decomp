@@ -3676,3 +3676,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   simulation test; deeper constraint cloning still has dependencies.
   Next: single and split world collection (C929E0 / C93B30).
   Link log SHA256: 93bc77544d2daf0ff1e5a52431b7c866d7af7b6d6715ef5e545a448032924137.
+
+### 2026-12-26: Win32 Havok world collection
+
+* C929E0 replaces the staging volatile sinks. C927C0 records active
+  island presence. C93B30 transfers one or two initial references, with
+  an always-active final system. Both skip only a shapeless first fixed
+  entity, ignore the six border phantoms, traverse active before inactive
+  for actions and master constraints and unwrap modifier atoms before
+  filtering type 22. D4C2D0 now uses the split path.
+* hksy26c -> hkwc26b: rebuilt 2333, 2461 and 2781. Strict 3020 inputs:
+  120265 -> 120253 (-12, none added); 567 duplicate names, 1431 startup
+  stops unchanged (7180 visited). 14-provider Gamebryo link clean. No EXE.
+* test_hk_system.py, test_hk_context.py and test_hk_physics_data.py passed
+  /Od and /O2. Offset fixtures feed the production collector, debugger
+  traversal and system cleanup. No simulated gameplay. Next: optional
+  contact serialization still installs the retail vtable at 010D07F4.
+* After verifying and pushing, refresh_native_board.py SITE DELTA --commit
+  FULL_SHA --sha256 LOG_DIGEST --change SUMMARY --publish checks the
+  remote branch, both queues and exact Pages blobs, then pushes gh-pages.
+  Plain source pushes without accepted results never update the counts.
+  Link log SHA256: 7c618c392fa0c8f7fd476cdf2faf6009cd1d6817b88b308215e29c48a39c41c5.
