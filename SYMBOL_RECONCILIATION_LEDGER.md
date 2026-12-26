@@ -3957,3 +3957,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   including null lock, real cross-thread exclusion and reacquisition.
   Full game still unlinked. Next: group remap and island connectivity.
   Link log SHA256: e8cc70335774997b2279f87d2e40d26284728ae12e6ed5fd94f761594193da78.
+
+### 2026-12-26: Win32 Havok connectivity and subgroup assignment
+
+* PC D077D0 uses 128-byte-rounded stack scratch for a D27F70 parent
+  array, not a bit field. D074C0 unions nonfixed collision partners,
+  constraint endpoints and action members (virtual +10, ten inline
+  entries). D01C77 and CB60A4 now reach the two typed checks.
+* D28030 keeps the lower root; D280E0 compresses before D28120 assigns
+  IDs. D281B0 moves the first largest group to zero. D282C0 accepts
+  a reference to a map pointer, not an owning array. Both CB4890 and
+  CB49E0 and the split's classify/combine calls share the provider.
+  Sizes use heap growth; sums and permutations use the temp allocator.
+  The split unit owns the typed checks to preserve D07830's original
+  struct tags. D07720 pointer cleanup agrees with the shared destructor.
+* hkilk26a -> hkuf26c rebuilt 2332/2363/2365/2366/2810. Strict 3020
+  inputs: 120108 -> 120093 (-15, none added); 567 duplicate names,
+  1431 startup stops (7180 visited), no change. Standalone Gamebryo
+  14 providers 0/0. The full game does not link yet.
+* test_hk_union_find.py, test_hk_agent_track.py, test_hk_system.py
+  passed /Od and /O2. Exercised all three connectivity passes, early
+  and normal returns with grown action scratch, borrowed/owned arrays,
+  group ties, root compression, remap growth and allocator rounding.
+  Next: verify CB6060 callers and the old-entity transfer contract.
+  Link log SHA256: 5ddb90f229f53b553b059d9b32829d2ccad5f5b7952da0a4a93e93d948dd3d1b.
