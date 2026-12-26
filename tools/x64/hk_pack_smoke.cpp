@@ -5,8 +5,7 @@
 #include "fnv_win32_hk_format.h"
 #include "pack_methods.inl"
 
-// Observe only the sink, reflection identity and frame cleanup in this fixture.
-int hkPackfileHeaderClass;
+// Use the generated metadata; observe only the sink and frame cleanup.
 static void* pending;
 static int observed;
 void Dbc860Frame::FUN_00e028e0() {
@@ -20,8 +19,13 @@ static unsigned char expected[64] = {
     5,6,7,8, 9,10,11,12
 };
 
-static void __fastcall capture(void*, void*, int stream, void* header, void* type, void* fixups) {
+static void __fastcall capture(void*, void*, int stream, void* header, hkClass* type, void* fixups) {
     assert(stream == 123 && type == &hkPackfileHeaderClass && !pending);
+    assert(!std::strcmp(type->m_name, "hkPackfileHeader") && type->m_objectSize == sizeof(expected));
+    assert(type->m_declaredMembers.m_iElementCount == 11);
+    const auto& version = type->m_declaredMembers.m_data[9];
+    assert(!std::strcmp(version.m_name, "contentsVersion") && version.m_cArraySize == 16);
+    assert(version.m_offset == offsetof(Dbc860Header, version));
     assert(!std::memcmp(header, expected, 64));
     unsigned int words[13];
     std::memcpy(words, fixups, sizeof(words));
@@ -31,6 +35,12 @@ static void __fastcall capture(void*, void*, int stream, void* header, void* typ
 }
 
 int main() {
+    const auto& section = hkPackfileSectionHeaderClass;
+    assert(!std::strcmp(section.m_name, "hkPackfileSectionHeader") && section.m_objectSize == 48);
+    assert(section.m_declaredMembers.m_iElementCount == 9);
+    const auto* fields = section.m_declaredMembers.m_data;
+    assert(fields[0].m_cArraySize == 19 && fields[1].m_offset == 19);
+    assert(fields[2].m_offset == 20 && fields[8].m_offset == 44);
     void* dispatch[4] = {nullptr, nullptr, nullptr, reinterpret_cast<void*>(&capture)};
     void** table = dispatch;
     Dbc860Src writer = {0x04030201, 0x08070605, 0xfeed1234, nullptr};

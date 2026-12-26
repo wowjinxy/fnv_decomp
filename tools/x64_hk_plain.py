@@ -5,6 +5,12 @@ from x64_hk_plain_records import RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00d4b160: "Object_GetGlobalObjectAddress_00d4b160",
+    0x00dccb00: "Object_GetGlobalObjectAddress_00dccb00",
+    0x00dccb30: "Runtime_GetDAT01269be4Address",
+    0x00dfd2d0: "Runtime_GetField0126c230Address",
+    0x00dfddc0: "Object_GetGlobalObjectAddress_00dfddc0",
+    0x00dfdde0: "Object_GetGlobalObjectAddress_00dfdde0",
     0x00d1f110: "Runtime_GetDAT01268838Address",
     0x00d1f130: "Runtime_GetUnk01268868Address",
     0x00d4be80: "Object_GetGlobalObjectAddress_00d4be80",
@@ -102,9 +108,20 @@ _GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|char\*) (
 
 
 def port_getters(source, path):
+    if '/storageextendedmesh/hkpstorageextendedmeshshape' in path:
+        source = source.replace('extern GlobalObjectO2_00d472a0 hkpNamedMeshMaterialClass, '
+                                'hkpStorageExtendedMeshShapeMaterialClass;',
+                                'extern hkClass hkpNamedMeshMaterialClass, hkpStorageExtendedMeshShapeMaterialClass;')
+        return 'class hkClass;\n' + _EXTERNAL.sub(r'extern hkClass \1;', source)
     if not (path.startswith('src/staging/blk_00') or
             path.endswith(('/hkpmultisphereshape.cpp', '/hkpplaneshape.cpp'))):
         return source
+    if path.startswith('src/staging/blk_00dc0000_o2'):
+        source = source.replace('DAT_01269be4', 'g_01269be4')
+    source = source.replace('extern GlobalObjectO2_00d472a0 hkpCompressedMeshShapeConvexPieceClass;',
+                            'extern hkClass hkpCompressedMeshShapeConvexPieceClass;')
+    source = source.replace('GlobalObjectO2_00d472a0* __cdecl Runtime_GetField0126c230Address(',
+                            'hkClass* __cdecl Runtime_GetField0126c230Address(')
     source, count = _EXTERNAL.subn(r'extern hkClass \1;', source)
     source, calls = _GETTER.subn(r'\1hkClass* \2', source)
     if count or calls:

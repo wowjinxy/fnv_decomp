@@ -75,7 +75,7 @@ RECORDS = {
     )),
     0x01269b84: ('hkpHeightFieldShape', 0x01268910, 16, 0, 0, 0, 0x00000000, (
     )),
-    0x01269be4: ('hkpMeshMaterial', 0x00000000, 4, 0, 0, 0, 0x00000000, (
+    0x01269be4: ('hkpMeshMaterial', 0x00000000, 4, 0, 0, 0, 0x00dccb30, (
         ('filterInfo', 8, 0, 0, 0, 0),
     )),
     0x0126a378: ('hkAabb', 0x00000000, 32, 0, 0, 0, 0x00de8750, (
@@ -535,5 +535,45 @@ RECORDS = {
     0x0126ee20: ('hkClassEnumItem', 0x00000000, 8, 0, 0, 0, 0x00000000, (
         ('value', 7, 0, 0, 0, 0),
         ('name', 29, 0, 0, 0, 4),
+    )),
+    0x01268c8c: ('hkpStorageExtendedMeshShapeMaterial', 0x01269be4, 12, 0, 0, 1, 0x00d4b160, (
+        ('restitution', 32, 0, 0, 0, 4),
+        ('friction', 32, 0, 0, 0, 6),
+        ('userData', 30, 0, 0, 0, 8),
+    )),
+    0x01269bb4: ('hkpNamedMeshMaterial', 0x01269be4, 8, 0, 0, 0, 0x00dccb00, (
+        ('name', 33, 0, 0, 0, 4),
+    )),
+    0x0126c230: ('hkpCompressedMeshShapeConvexPiece', 0x00000000, 64, 0, 0, 3, 0x00dfd2d0, (
+        ('offset', 12, 0, 0, 0, 0),
+        ('vertices', 22, 6, 0, 0, 16),
+        ('faceVertices', 22, 4, 0, 0, 28),
+        ('faceOffsets', 22, 6, 0, 0, 40),
+        ('reference', 6, 0, 0, 0, 52),
+        ('transformIndex', 6, 0, 0, 0, 54),
+    )),
+    0x0126c698: ('hkPackfileSectionHeader', 0x00000000, 48, 0, 0, 0, 0x00dfddc0, (
+        ('sectionTag', 2, 0, 19, 0, 0),
+        ('nullByte', 2, 0, 0, 0, 19),
+        ('absoluteDataStart', 7, 0, 0, 0, 20),
+        ('localFixupsOffset', 7, 0, 0, 0, 24),
+        ('globalFixupsOffset', 7, 0, 0, 0, 28),
+        ('virtualFixupsOffset', 7, 0, 0, 0, 32),
+        ('exportsOffset', 7, 0, 0, 0, 36),
+        ('importsOffset', 7, 0, 0, 0, 40),
+        ('endOffset', 7, 0, 0, 0, 44),
+    )),
+    0x0126c6c8: ('hkPackfileHeader', 0x00000000, 64, 0, 0, 0, 0x00dfdde0, (
+        ('magic', 7, 0, 2, 0, 0),
+        ('userTag', 7, 0, 0, 0, 8),
+        ('fileVersion', 7, 0, 0, 0, 12),
+        ('layoutRules', 4, 0, 4, 0, 16),
+        ('numSections', 7, 0, 0, 0, 20),
+        ('contentsSectionIndex', 7, 0, 0, 0, 24),
+        ('contentsSectionOffset', 7, 0, 0, 0, 28),
+        ('contentsClassNameSectionIndex', 7, 0, 0, 0, 32),
+        ('contentsClassNameSectionOffset', 7, 0, 0, 0, 36),
+        ('contentsVersion', 2, 0, 16, 0, 40),
+        ('pad', 7, 0, 2, 0, 56),
     )),
 }

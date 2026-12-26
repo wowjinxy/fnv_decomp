@@ -253,7 +253,7 @@ static void checkRootTypes() {
     }
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 96);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 101);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
@@ -266,7 +266,9 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 338);
+    assert(total == 368);
+    assert(hkpStorageExtendedMeshShapeMaterialClass.m_parent == &g_01269be4);
+    assert(hkpNamedMeshMaterialClass.m_parent == &g_01269be4);
     assert(Runtime_GetGlobal0126B078Address() == &hkaBoneClass);
     assert(Runtime_GetDAT0126a378Address() == &hkAabbClass);
     assert(!std::strcmp(hkaBoneClass.m_declaredMembers.m_data[1].m_name, "lockTranslation"));

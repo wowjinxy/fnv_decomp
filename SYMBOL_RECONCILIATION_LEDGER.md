@@ -2223,3 +2223,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   stops (7180 visited). LNK1120 remains. Total hktype1 -> hkplain1:
   -373 unresolved, -377 mentions. Next: review remaining plain records
   with packfile and mesh-material consumers separately.
+
+### Win32: packfile headers, mesh material classes and convex pieces
+
+* PC DBC860 and DBC960 use distinct 64/48-byte records. The header
+  smoke test now passes the real descriptor to the recording sink and
+  checks field offsets, array lengths and the separate section metadata.
+  D49DC0 and D4A2B0 compare different material identities sharing
+  the same parent (DCCB30); DFD2D0 returns the convex piece class.
+* Checked 101 descriptors, 368 member records, 87 getters against the
+  PC, and all 857 initializer slots against hkplain1. Rebuilt 17 units
+  including writer, both mesh sources and staging variants. Pack, text
+  and ragdoll tests passed /Od and /O2 on out/hkerr1/x86.
+* Strict hkplain1 -> hkpmeta1: 121625 -> 121607 (-18 names, -20
+  mentions), no additions, 575 duplicates and 1431 startup stops
+  unchanged (7180 visited, 3020 inputs). LNK1120 remains. Next:
+  member tables with verified references to other class records.

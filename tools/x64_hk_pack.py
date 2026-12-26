@@ -33,6 +33,18 @@ def port_hk_pack(source, path):
                'void __cdecl hkPackfileWriter_getCurrentVersion(char* dst, int capacity)')
         change('hkString_snprintf(a, b, "Havok-', 'hkString_snprintf(dst, capacity, "Havok-')
     else:
+        # DBC860 and DBC960 pass the two distinct class records to slot 3.
+        source = 'class hkClass;\n' + source
+        change('extern int hkPackfileHeaderClass;', 'extern hkClass hkPackfileHeaderClass;')
+        change('extern int hkPackfileSectionHeaderClass;', 'extern hkClass hkPackfileSectionHeaderClass;')
+        change('virtual void Call(int value, void* a, void* b, void* c);',
+               'virtual void Call(int value, void* a, hkClass* type, void* c);')
+        change('virtual void serialize(OutputStream*, SectionRecord*, int*, SectionContext*);',
+               'virtual void serialize(OutputStream*, SectionRecord*, hkClass*, SectionContext*);')
+        change('struct SectionFixups\n', '''static_assert(sizeof(SectionRecord) == 0x30);
+static_assert(offsetof(SectionRecord, base) == 0x14);
+struct SectionFixups
+''')
         start = source.index('struct Dbc860Guid\n')
         end = source.index('struct Dbc860Header\n', start)
         source = source[:start] + source[end:]
