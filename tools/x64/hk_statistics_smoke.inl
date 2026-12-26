@@ -108,6 +108,7 @@ static void testCollectorWalk() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+void testLeakTracking();
 static void testStatisticsTree() {
     testCollectorWalk();
     using namespace FnvHkStats;
@@ -188,6 +189,8 @@ static void testStatisticsTree() {
         assert(!FnvHkTrace::instance);
         auto* tracer = FnvHkTrace::acquire();
         assert(tracer && tracer == FnvHkTrace::acquire() && tracer->m_referenceCount == 1);
+        testLeakTracking();
+        assert(tracer == FnvHkTrace::acquire() && tracer->m_referenceCount == 1);
         FnvHkTrace::Tree tree{nullptr, 0, int(0x80000000u), &heap};
         assert(!tree.capture(tracer) && !tree.nodes);
         unsigned out[4] = {9, 8, 7, 6};

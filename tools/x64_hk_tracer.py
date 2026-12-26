@@ -3,6 +3,7 @@ from x64_hk_reset import STAGE
 
 BASE = 'src/havok/common/base/'
 ARRAY = BASE + 'container/array/hkarrayutil.cpp'
+SNAPSHOT = BASE + 'memory/system/util/hkdebugmemorysnapshot.cpp'
 LEAK = BASE + 'memory/allocator/checking/hkleakdetectallocator.cpp'
 CAPTURE = BASE + 'system/stacktracer/hkstacktracer.cpp'
 DEFAULT = BASE + 'system/error/hkdefaulterror.cpp'
@@ -51,31 +52,19 @@ def port_hk_tracer(source, path):
         change('functions->lineFromAddress(', 'functions->line(')
         change('FUN_00eca38d(buffer, 2048,', '_snprintf(buffer, 2048,')
     elif path == LEAK:
-        cut('struct Existing\n', '// @fnv 0x00d5ee80')
-        cut('    if (!DAT_01269a84)', '    void* pBlock = ((Allocator*)', '''    auto* tracer = FnvHkTrace::acquire();
-    unk04 = tracer;
-    tracer->addReferenceLockUnchecked();
-''')
-        cut('void* __stdcall hkStackTracer_getStackTrace(', 'struct ParamStruct\n')
-        cut('    volatile int unk04;\n    Helper8 unk08;', '    char cs[24];',
-            '    FnvHkTrace::Tracer* unk04;\n    FnvHkTrace::Tree unk08;\n')
-        change('    int buffer[32];\n    if (unk04)', '    unsigned buffer[32];\n    if (unk04)')
-        change('unk08.FindOrAddCallTrace(buffer, hkStackTracer_getStackTrace(buffer, 0x20))',
-               'unk08.insert(buffer, unk04->capture(buffer, 0x20))')
-        cut('namespace fnv_00da2bc0 {', 'struct FUN_00d5edc0_cls\n')
-        cut('    void* m_04;\n    int m_08;\n    int m_0c;\n    int m_10;\n    int m_14;\n    int m_18;\n    int m_1c;',
-            '    int m_20;', '    FnvHkTrace::Tracer* m_04;\n    FnvHkTrace::Tree m_08;\n    int m_18;\n    int m_1c;\n')
-        change('reinterpret_cast<FUN_00da2b50_cls*>(&m_08)->hkStackTracer_CallTree_getCallStack(info[0], (int)buf2, 0x20)',
-               'm_08.read(info[0], buf2, 0x20)')
-        change('reinterpret_cast<FUN_00da2990_cls*>(m_04)->hkStackTracer_dumpStackTrace((int)buf2, r, m_38, m_3c);',
-               'm_04->dump(buf2, r, reinterpret_cast<FnvHavok::ErrorReport>(m_38), reinterpret_cast<void*>(m_3c));')
-        cut('struct Node2b50\n', 'extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection')
-        cut('struct SourceD5\n', 'struct FUN_00d5ef20_Class\n')
-        cut('    SourceD5 m_pObservedSource;', '    CriticalSectionD5 m_kCriticalSection;',
-            '    FnvHkTrace::Tree m_pObservedSource;\n')
-        change('m_pObservedSource.hkStackTracer_CallTree_getCallStack(', 'm_pObservedSource.read(')
-        return '#include "fnv_win32_hk_trace_slot.inl"\n' + source + '''
-static_assert(offsetof(FUN_00d5f0a0_class, cs) == 0x18 && offsetof(FUN_00d5f0a0_class, sub40) == 0x40);
-static_assert(offsetof(FUN_00d5edc0_cls, m_38) == 0x38 && offsetof(FUN_00d5ef20_Class, m_map) == 0x40);
-'''
+        # Slot order follows the embedded allocator at 010CAD3C. Keep
+        # DA2B50/DA2BC0 with the trace slot, not the map release at D5F640.
+        expected = ('d5edc0 d5ee60 d5ee70 d5ee80 d5ef20 d5f0a0 d5f150 d5f260 d5f270 '
+                    'd5f290 d5f2b0 d5f2d0 d5f320 d5f480 d5f520 d5f570 d5f640 d5f670 da2b50 da2bc0').split()
+        if source.count('// @fnv ') != len(expected) or not all(
+                '// @fnv 0x00' + a in source for a in expected):
+            raise ValueError('Review leak detector unit ownership')
+        return '#include "fnv_win32_hk_trace_slot.inl"\n#include "fnv_win32_hk_leak.inl"\n'
+    elif path == SNAPSHOT:
+        cut('// The router returned by', '// @fnv 0x00dd7090', '#include "fnv_win32_hk_snapshot.h"\n')
+        cut('namespace hkRouterDD6E {', 'template <typename T> inline void hkDeallocateChunkDD6E')
+        change('hkRouterDD6E::hkMemoryRouter_getInstance()', 'hkMemoryRouter::getInstance()')
+        change('DebugAllocatorRouter* __cdecl hkMemoryRouter_getInstance();')
+        change('hkMemoryRouter_getInstance()->debug().blockAlloc', 'hkMemoryRouter::getInstance().debug().blockAlloc')
+        change('hkMemoryRouter_getInstance()->debug().blockFree', 'hkMemoryRouter::getInstance().debug().blockFree')
     return source

@@ -228,12 +228,17 @@ def main():
     assert key_dtor == 'FnvHkErrorKeys::~FnvHkErrorKeys() = default;'
     code += key_dtor + '\n'
     code += '#include <fnv_win32_hk_error_filter.inl>\n'
-    for path, name in ((trace_units.LEAK, 'trace_slot'), (trace_units.ARRAY, 'calltree'),
+    for path, name in ((trace_units.LEAK, 'trace_slot'), (trace_units.LEAK, 'leak'), (trace_units.ARRAY, 'calltree'),
                        (trace_units.MODULE, 'symbols')):
         assert f'#include "fnv_win32_hk_{name}.inl"' in (sources / path).read_text(encoding='latin1')
     tracer = '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cstdio>\n'
     tracer += '#include <fnv_win32_hk_symbols.inl>\n#include <fnv_win32_hk_trace_slot.inl>\n'
     tracer += '#include <fnv_win32_hk_calltree.inl>\n'
+    snapshot = (sources / trace_units.SNAPSHOT).read_text(encoding='latin1')
+    tracer += '#include <fnv_win32_hk_snapshot.h>\n'
+    tracer += snapshot[snapshot.index('template <typename T> inline void hkDeallocateChunkDD6E'):
+                       snapshot.index('template <typename T> inline T* hkAllocateDebug')]
+    tracer += '#include <fnv_win32_hk_leak.inl>\n#include "hk_leak_smoke.inl"\n'
     tracer += (sources / trace_units.CAPTURE).read_text(encoding='latin1')
     dump = (sources / trace_units.DUMP).read_text(encoding='latin1')
     tracer += '\n' + dump[dump.index('static char DAT_01269a88;'):dump.index('struct dad340_quad')]
@@ -300,7 +305,7 @@ def main():
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + opt,
-                            '/I' + tmp, '/I' + str(sources / 'include'),
+                            '/I' + tmp, '/I' + str(sources / 'include'), '/I' + str(ROOT / 'tools/x64'),
                             str(ROOT / 'tools/x64/hk_text_smoke.cpp'), 'tracer.cpp', '/Fe:' + str(exe),
                             '/Zc:sizedDealloc-', *support, '/link', '/OPT:REF'],
                            cwd=work, env=env, check=True)

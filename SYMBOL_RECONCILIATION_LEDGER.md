@@ -2876,3 +2876,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Base-wide startup/shutdown is not proven. Next: leak allocator quit,
   pointer-map storage and release (D5F640 is not the call tree itself).
   Link log SHA256: d84a9237353ee4111770c377a1abd31d39e08294dc2b754235ebc5ba8396850b.
+
+### Win32 Havok leak detector and debug snapshots (2026-12-26)
+
+* PC 010CAD3C / CD0A60: embedded 0x48 allocator, critical section at
+  +18h. Checked all 13 slots in the emitted object, including block vs.
+  buffer wrappers. D5F640 clears the 16-byte allocation records via
+  DC3980 and releases only owned storage. D5F320 separately releases
+  trace nodes, table data, table header, then the tracer reference.
+* D5EF20 and DD6EC0 use router debug (+14h) for snapshot storage and
+  heap (+10h) for size queries. D2CAA0 and CB1260 both jump to EC44D0.
+  /Od and /O2 covered wraparound removal, replacement, borrowed/owned
+  growth, reallocation, bytes in use, separate heaps, snapshots and
+  release order. Packfile and ragdoll regressions passed.
+* Rebuilt units 1779/1793. Strict hktrace26c -> hkleak26b: 120677 ->
+  120657 (-20 unresolved, -21 mentions), no additions; 572 duplicate
+  names unchanged. Same 1431 startup blockers (7180 visited), 3020
+  objects. No executable. Embedded owner integration remains separate.
+  Next: snapshot sort DD6F20 and its DD6EA0 hidden-result comparator.
+  Link log SHA256: 54f329ed581e233b600bcc318ca3455aa8db1dfcd376ba4e22332bd221d84762.
