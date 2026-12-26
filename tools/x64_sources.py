@@ -66,6 +66,7 @@ from x64_hk_free_lists import port_free_lists
 from x64_hk_large import port_large
 from x64_hk_owner import port_free_owner
 from x64_hk_pages import port_pages
+from x64_hk_locks import port_locks
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1164,6 +1165,7 @@ def port_source(source, relative, arch='x64'):
         result = port_large(result, relative)
         result = port_free_owner(result, relative)
         result = port_pages(result, relative)
+        result = port_locks(result, relative)
         result = port_hk_resources(result, relative)
         result = port_hk_attributes(result, relative)
         result = port_hk_classes(result, relative)

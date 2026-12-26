@@ -3009,3 +3009,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   rather than the reconstructed system. Check the remaining thread cache,
   solver and critical-section dependencies before switching that path.
   Link log SHA256: cb801991b068515b9da35310525ee4bd88464f5216fec15994cfc03cc624abbd.
+
+### Win32 Havok spin-count locks and broad-phase lifetime (2026-12-26)
+
+* CF6DA0 initializes exactly 24 bytes via InitializeCriticalSectionAndSpinCount.
+  Shared explicit lifetime for the memory-system locks, solver (+124, size
+  13C), queue, reference lock, simulation (+78/+9C/+100/+140), display and
+  broad-phase callers. Distinguish embedded cleanup from heap release.
+  CF6B10..CF6D60 use one pointer at 01268794. D87A40 zero-extends the
+  GetCurrentThreadId result. CF6D20 disables; CF6D30 resets only if disabled.
+* D97010..D97100: checked 29 table slots at 010D3F7C, including A29680
+  (ret) at slot 13. Correct lock at +10 and sweep arrays at +20/+A0.
+  Inspected generated base and sweep scalar deleting destructors, preserving
+  separate lock release and router free using the unsigned size at +4.
+* hkframe26a -> hklock26c, 20 rebuilt of 3020 strict inputs: 120586 ->
+  120553 (-33 names, -37 mentions), no new names or duplicate changes.
+  571 duplicates, 1431 startup stops unchanged (7180 visited). No EXE.
+  Fresh and reused test_hk_locks.py /Od and /O2 passed recursive exclusion
+  across threads, mark ownership, reset, allocation failure, retry, reuse
+  and release. Free-list owner, large blocks, lists, text, pack and ragdoll
+  regressions passed. Collision dispatch not exercised by the lock test.
+* Still unresolved: the D13BD0 sweep constructor has a separate base view,
+  incorrect router names and reserve helpers. Check its arrays and allocator
+  before connecting it to D97010. No x64, Gamebryo or Bethesda module edits.
+  Link log SHA256: 18acc6aaffb6bf6929b35fd910159914a0769ab8161fd299eb37db435a385226.
