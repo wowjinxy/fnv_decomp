@@ -30,6 +30,7 @@ from x64_rigid_velocity import port_rigid_velocity
 from x64_island import port_island
 from x64_dict_arrays import port_dict_arrays
 from x64_mesh_arrays import port_mesh_arrays
+from x64_aabb_index import port_aabb_index
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1088,6 +1089,8 @@ def port_source(source, relative, arch='x64'):
     result = port_duplicate_monitor_height_owner(result, relative)
     result = port_duplicate_solver_byte_copy_owner(result, relative)
     result = port_duplicate_aabb_forward_owner(result, relative, arch)
+    if arch == 'x86':
+        result = port_aabb_index(result, relative)
     return result
 
 

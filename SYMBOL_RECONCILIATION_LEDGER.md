@@ -1615,3 +1615,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 584 duplicates and 1431 unresolved stops at depth six (7180
   visited). Still LNK1120. Next: D1DBB0, D9A4C0, D1BAD0 and the
   collector at E221E0 (slot +4 of 010EADC8).
+
+### Win32: AABB node indexing and point-to-box distance
+
+* D9A4C0 uses a 48-byte stride even where the caller only describes
+  bounds or a payload. Confirmed 56 PC calls across units 1862-64,
+  1866-68 and 1893, including the mesh's embedded pool at +5C. Unit
+  2831 provides the shared index method. The 16-bit tree is separate.
+  D1DCAB and D1DCBD now use aligned copies with D1BAD0 from unit 2807.
+* COFF retained all previously defined externals and their code bytes;
+  both distance call relocations changed to the aligned input adapter.
+  tools/test_aabb_index.py passed /Od and /O2: three nodes through both
+  32- and 48-byte views, boundary and outside points, ignored W lane.
+  Strict meshquery1 -> meshindex1 (3020 objects): 122387 -> 122375
+  (-12 names, -14 mentions), none added, same 584 duplicates and 1431
+  unresolved stops at depth six (7180 visited). Still LNK1120.
+  Next: D1DBB0 stack growth via C85750/C90940 and heap release, then
+  connect the E221E0 collector and exercise real tree traversal.
