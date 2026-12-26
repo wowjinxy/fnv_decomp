@@ -9,6 +9,7 @@ from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_union_find import SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT
+from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_sources import prepare_selected_tree
 
 
@@ -18,7 +19,8 @@ def main():
     with TemporaryDirectory(prefix='hk-constraint-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        prepare_selected_tree(ROOT, src, [callbacks, SPLIT, STRING, READER, CONSTRAINT], 'x86')
+        units = [callbacks, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS]
+        prepare_selected_tree(ROOT, src, units, 'x86')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
         s = (src / callbacks).read_text(encoding='latin1')
@@ -36,6 +38,12 @@ def main():
         code += next(l for l in ops.splitlines() if l.startswith('const unsigned short FnvConstraint::extraBytes')) + '\n'
         code += ops[ops.index('struct S_00d27820_Node;'):ops.index('// @fnv 0x00d27820')]
         code += function(ops, '// @fnv 0x00d27820')
+        assert 'fnv_win32_hk_constraint_array.inl' in (src / GROUPS).read_text(encoding='latin1')
+        reserve = (src / RESERVE).read_text(encoding='latin1')
+        code += function(reserve, 'struct FUN_00d06c30_cls\n{') + ';\n'
+        code += function(reserve, '// @fnv 0x00d06c30')
+        code += function((src / BACKWARD).read_text(encoding='latin1'), '// @fnv 0x00d2cb70')
+        code += '#include <fnv_win32_hk_constraint_array.inl>\n'
         (temp / 'callbacks.inl').write_text(code, encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
@@ -46,7 +54,7 @@ def main():
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'constraint notifications, removal and overlapping buffer moves passed')
+            print('Win32', mode, 'constraint notifications, insertion, removal and overlapping moves passed')
 
 
 if __name__ == '__main__':

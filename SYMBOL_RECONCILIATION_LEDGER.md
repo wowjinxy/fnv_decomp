@@ -4044,3 +4044,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   test_hk_union_find.py and test_hk_entry.py passed in both modes.
   Next: D27F50 -> D27EC0 constraint-record insertion and ownership.
   Link log SHA256: 155d97e86532da901b268941b294e0967e5186fd95a5f451da956ff3568c7d05.
+
+### 2026-12-26: Win32 constraint-record insertion
+
+* D27CE3 -> D27F50 passes one 48-byte record to D27EC0. Shift the
+  tail backwards first, then copy the new records (both D2CB70).
+  D06C30 uses block allocation, preserves bit 14, and releases only
+  owned storage. The shared array descriptor is eight bytes.
+* hkcrt26b -> hkcia26a, units 1794/2362/2807/2810. Strict 3020
+  inputs: 120059 -> 120056 (-3, none added); _FUN_00ec44d0 also
+  lost one mention but remains unresolved. No change to duplicate
+  names (567) or startup (1431 stops/7180 visited). Standalone
+  Gamebryo 14-provider link 0/0. The game still does not link.
+* test_hk_constraint_owner.py /Od and /O2 checked empty, borrowed,
+  reused and grown storage; front and middle insertion; retention
+  of bit 14 and all nine record positions. test_hk_union_find.py and
+  test_hk_entry.py also passed both modes. Next: CB74D0 statistics
+  across the constraint owner and internal record.
+  Link log SHA256: ec15d743167b7fe95e877e5c4e0edb38a7ba651808e1ad3a49a00eeca26dce71.

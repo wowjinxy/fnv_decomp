@@ -23,6 +23,32 @@ struct Listener {
     int id;
 };
 
+static void checkInsert(bhkMemoryAllocator& heap)
+{
+    using namespace fnv_00d27ac0;
+    ConstraintInternal borrowed[2]{}, extra[5]{};
+    borrowed[0].unk24 = 1;
+    borrowed[1].unk24 = 4;
+    for (int i = 0; i < 5; ++i) extra[i].unk24 = 2 + i;
+    InternalArray array{borrowed, 2, 0xc002};
+    array.hkSmallArray_hkConstraintInternal_insertAt(1, extra);
+    assert(array.size == 3 && array.capacity == 0x4004 && array.data != borrowed);
+    assert(borrowed[0].unk24 == 1 && borrowed[1].unk24 == 4);
+    auto* first = array.data;
+    array.hkSmallArray_hkConstraintInternal_insertAt(2, extra + 1);
+    assert(array.size == 4 && array.data == first);
+    for (int i = 0; i < 4; ++i) assert(array.data[i].unk24 == i + 1);
+    array.Insert(0, extra, 5);
+    assert(array.size == 9 && array.capacity == 0x4009);
+    for (int i = 0; i < 9; ++i)
+        assert(array.data[i].unk24 == (i < 5 ? i + 2 : i - 4));
+    heap.blockFree(array.data, 9 * sizeof(*array.data));
+    InternalArray empty{nullptr, 0, 0x8000};
+    empty.Insert(0, extra, 1);
+    assert(empty.size == 1 && empty.capacity == 1 && empty.data->unk24 == 2);
+    heap.blockFree(empty.data, sizeof(*empty.data));
+}
+
 static void checkRemoval(bool useRuntime)
 {
     alignas(hkpConstraintInstance) unsigned char objects[3][sizeof(hkpConstraintInstance)]{};
@@ -104,6 +130,7 @@ int main()
     router.setHeap(&heap);
     router.m_debug = &heap;
     hkMemoryRouter::replaceInstance(&router);
+    checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);
     checkRefill(128, 512);
