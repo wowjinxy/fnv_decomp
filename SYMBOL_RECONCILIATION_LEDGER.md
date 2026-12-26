@@ -3033,3 +3033,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   incorrect router names and reserve helpers. Check its arrays and allocator
   before connecting it to D97010. No x64, Gamebryo or Bethesda module edits.
   Link log SHA256: 18acc6aaffb6bf6929b35fd910159914a0769ab8161fd299eb37db435a385226.
+
+### 2026-12-26: Win32 Havok 16-bit sweep lifecycle
+
+* D182A0, D13BD0 and D182E0 now use the actual 0xe0-byte derived object,
+  broad-phase base, router and reserve routines. C95CB5 uses the pointer
+  at 011B37A0. Shared checked C linkage across the packed world and class
+  vector views; only the world object's factory reference changed.
+* Default marker request 0 at C90C38 produces one root. PC correction
+  BB800400 uses a wide final midpoint. D14058 retains a root address
+  across potential growth: use index zero in native code, not a write
+  through an expired pointer if a 256+ request relocates the buffer.
+  No claim of matching invalid storage access or invalid marker inputs.
+* hklock26c -> hksweep26c: rebuilt 2091/2333 of 3020 strict objects;
+  120553 -> 120544 (-9 names, -10 mentions), none added; 571 duplicates
+  and 1431 startup stops unchanged (7180 visited). Still no executable.
+  Fresh test_hk_sweep.py /Od and /O2 passed counts 0/1/3/8/256, rounded
+  buffers, marker headers, sentinels, borrowed and owned overlap arrays,
+  reverse axis release and deleting destructor. Lock, free-list owner,
+  packfile, ragdoll and text checks passed. Collision methods not exercised.
+  Next: distinct virtual type and count slots on the derived sweep.
+  Link log SHA256: 283c3e263462a8d1ffa84174ca06aad04bf82bf7126e4a4c71b2a6dbc2df4665.

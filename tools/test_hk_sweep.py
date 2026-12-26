@@ -1,0 +1,65 @@
+"""Run the native Win32 16-bit sweep factory, marker initialization and destruction."""
+import argparse
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from test_aabb_index import function
+from test_hk_relocation_support import native_support
+from test_vector_checks import release_image
+from x64_hk_locks import BROAD, CHECK, DISABLE, LOCK
+from x64_hk_sweep import SWEEP
+from x64_sources import prepare_selected_tree
+
+ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build', type=Path)
+    opts = parser.parse_args()
+    cl, env = find_msvc('x86')
+    with TemporaryDirectory(prefix='hk-sweep-') as folder:
+        temp = Path(folder)
+        if opts.build:
+            src = opts.build.resolve() / 'sources'
+        else:
+            src = temp / 'sources'
+            prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP], 'x86')
+
+        def read(unit):
+            return (src / unit).read_text(encoding='latin1')
+
+        assert '#include "fnv_win32_hk_sweep.inl"' in read(SWEEP)
+        impl = function(read(CHECK), '// @fnv 0x00cf6d30')
+        for address in ('00c85690', '00c856c0'):
+            impl += function(read(ROUTER), '// @fnv 0x' + address)
+        (temp / 'support.inl').write_text(impl, encoding='latin1')
+        # No other collision entry point should be reached by this test.
+        traps = []
+        for line in read('include/hkp3AxisSweep.h').splitlines():
+            if not line.strip().startswith('virtual ') or '~' in line:
+                continue
+            _, result, call = line.strip().rstrip(';').split(' ', 2)
+            if result == 'BroadPhaseType':
+                result = 'hkp3AxisSweep::BroadPhaseType'
+            traps.append(f'{result} hkp3AxisSweep::{call} {{ std::abort(); }}')
+        assert len(traps) == 28
+        (temp / 'collision_traps.inl').write_text('\n'.join(traps), encoding='latin1')
+        support = native_support(cl, env, temp, src, reflection=False)
+        for mode in ('Od', 'O2'):
+            exe = temp / (mode + '.exe')
+            subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + mode,
+                            '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
+                            str(ROOT / 'tools/x64/hk_sweep_smoke.cpp'),
+                            *[str(src / unit) for unit in (LOCK, DISABLE, BROAD)],
+                            '/Fe:' + str(exe), *support, '/link', '/OPT:REF'],
+                           cwd=temp, env=env, check=True)
+            subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
+            release_image(exe)
+            print('Win32', mode, 'sweep factory, bounds, markers, endpoints and ownership passed')
+
+
+if __name__ == '__main__':
+    main()

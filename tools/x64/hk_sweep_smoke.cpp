@@ -1,0 +1,123 @@
+#include <cassert>
+#include <cstdlib>
+#include <cstring>
+#include <initializer_list>
+#include <fnv_native_havok_memory.h>
+#include <fnv_win32_hk_sweep.inl>
+#include "support.inl"
+#include "collision_traps.inl"
+
+struct Heap final : bhkMemoryAllocator {
+    int requests[12]{}, bytes[12]{}, freed[12]{};
+    void* blocks[12]{};
+    int used = 0, releases = 0;
+    bool round = false;
+    void* blockAlloc(int n) override {
+        int i = used++;
+        assert(i < 12);
+        if (!requests[i]) requests[i] = n;
+        bytes[i] = n;
+        blocks[i] = bhkMemoryAllocator::blockAlloc(n + 16);
+        std::memset(blocks[i], 0xa5, n + 16);
+        return blocks[i];
+    }
+    void* bufAlloc(int& n) override {
+        requests[used] = n;
+        if (round) n += 16;
+        return blockAlloc(n);
+    }
+    void blockFree(void* p, int n) override {
+        int i = 0;
+        while (i < used && blocks[i] != p) ++i;
+        assert(p && i < used && n == bytes[i]);
+        for (int j = 0; j < 16; ++j)
+            assert(static_cast<unsigned char*>(p)[n + j] == 0xa5);
+        if (i == 5) assert(*static_cast<unsigned*>(p) == 0);
+        freed[releases++] = i;
+        blocks[i] = nullptr;
+        bhkMemoryAllocator::blockFree(p, n);
+    }
+};
+
+static void check(int count, int shift, bool round) {
+    Heap heap;
+    heap.round = round;
+    hkMemoryRouter::getInstance().setHeap(&heap);
+    hkVector4 lo, hi;
+    const float values[] = {-123.f, -51.f, -9.f, 3.f, 9.f, 75.f, 12.f, 7.f};
+    std::memcpy(&lo, values, 16);
+    std::memcpy(&hi, values + 4, 16);
+    auto* s = static_cast<hkp3AxisSweep*>(hk3AxisSweep16CreateBroadPhase(lo, hi, count));
+    assert(s->m_memSizeAndFlags == 0xe0 && s->m_referenceCount == 1);
+    assert(!s->m_lock && s->m_kMultiThreadCheck.count == 0x8000);
+    assert(!std::memcmp(s->m_aabb, &lo, 16) && !std::memcmp(s->highBound, &hi, 16));
+    auto* raw = reinterpret_cast<unsigned char*>(s);
+    for (int i = 0x40; i < 0xa0; ++i) assert(raw[i] == (i < 0x70 ? 0 : 0xa5));
+    unsigned correction;
+    std::memcpy(&correction, &s->m_intToFloatFloorCorrection, 4);
+    assert(correction == 0xbb800400u);
+    const int power = 1 << shift;
+    assert(s->unkD4 == shift && s->m_iMarkerCount == power - 1 && s->nodeCount == power);
+    assert(heap.requests[0] == 224 && heap.requests[1] == 255 * 16);
+    assert(heap.requests[2] == (2 * power + 510) * 4);
+    assert(heap.requests[3] == 2048 && heap.requests[4] == 2048);
+    const auto& root = s->nodes[0];
+    assert(!root.m_usValue00 && !root.m_usValue02 && !root.m_usValue08 && !root.unk0C);
+    assert(root.m_usValue04 == 1 && root.m_usValue06 == 1 && root.m_usValue0A == 2 * power - 1);
+    for (int a = 0; a < 3; ++a) {
+        int last = (a ? 2 : 2 * power) - 1;
+        assert(s->m_kAxisEndPoints[a].m_iElementCount == last + 1);
+        auto* p = reinterpret_cast<hkp3AxisSweep::EndPoint*>(s->m_kAxisEndPoints[a].m_data);
+        assert(!p[0].m_uiFilterValue && !p[0].m_usIndex);
+        assert(p[last].m_uiFilterValue == 0xfffd && !p[last].m_usIndex);
+    }
+    auto* markers = static_cast<FnvSweepMarker*>(s->unkD8);
+    assert((markers == nullptr) == (power == 1));
+    if (markers) {
+        assert(heap.requests[5] == power * 16);
+        assert(static_cast<char*>(s->unkD8) == static_cast<char*>(heap.blocks[5]) + 16);
+    }
+    for (int i = 1; i < power; ++i) {
+        auto& m = markers[i - 1];
+        auto& n = s->nodes[i];
+        int v = i << (16 - shift);
+        assert(m.node == i && m.value == v && !m.overlaps.m_data && !m.overlaps.m_iElementCount);
+        assert(m.overlaps.m_iCapacityState == int(0x80000000));
+        assert(!n.m_usValue00 && !n.m_usValue02 && n.m_usValue04 == 1 && n.m_usValue06 == 1);
+        assert(n.m_usValue08 == 2*i - 1 && n.m_usValue0A == 2*i && n.unk0C == (i - 1)*16 + 1);
+        assert(s->axis0[2*i-1].m_uiFilterValue == v && s->axis0[2*i].m_uiFilterValue == v + 1);
+        assert(s->axis0[2*i-1].m_usIndex == i && s->axis0[2*i].m_usIndex == i);
+    }
+    unsigned short borrowed = 42;
+    if (power == 8) {
+        markers[1].overlaps.m_data = &borrowed;
+        for (int i : {0, 2}) {
+            auto& list = markers[i].overlaps;
+            list.m_data = static_cast<unsigned short*>(heap.blockAlloc(6));
+            list.m_iCapacityState = 0x40000003;
+            list.m_iElementCount = 1;
+        }
+    }
+    delete s;
+    assert(borrowed == 42 && heap.releases == heap.used);
+    int pos = 0;
+    if (power == 256 && !round) assert(heap.freed[pos++] == 1);
+    if (power == 8) assert(heap.freed[pos++] == 6 && heap.freed[pos++] == 7);
+    if (markers) assert(heap.freed[pos++] == 5);
+    for (int i : {4, 3, 2, (power == 256 && !round) ? 6 : 1, 0}) assert(heap.freed[pos++] == i);
+    assert(pos == heap.used);
+    hkMemoryRouter::getInstance().setHeap(nullptr);
+}
+
+int main() {
+    hkMemoryRouter router;
+    hkMemoryRouter::replaceInstance(&router);
+    for (bool round : {false, true}) {
+        check(0, 0, round);
+        check(1, 0, round);
+        check(3, 1, round);
+        check(8, 3, round);
+        check(256, 8, round);
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}

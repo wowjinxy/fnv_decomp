@@ -6,7 +6,11 @@
 
 // PC 011b37a0, 00d182a0. These are real engine dependencies: leave an
 // unfinished backend visible to the linker, never substitute an empty world.
+#if defined(_M_IX86)
+#include "fnv_win32_hk_sweep.h"
+#else
 hkpBroadPhase* hk3AxisSweep16CreateBroadPhase(const hkVector4&, const hkVector4&, int);
+#endif
 hkpBroadPhase::createBroadPhaseFunc hkpBroadPhase::ms_pDefaultCreationFunction = hk3AxisSweep16CreateBroadPhase;
 void UpdateSkyEntries(float, float);
 hkpSimulation* CreateContinuousSimulation(hkpWorld*);
