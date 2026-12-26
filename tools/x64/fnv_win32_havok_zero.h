@@ -8,3 +8,13 @@ __if_not_exists(__m128)
 }
 extern __m128 DAT_01267e30;
 static_assert(sizeof(DAT_01267e30) == 16 && alignof(__m128) == 16);
+
+namespace FnvHavok {
+template<class Packet>
+__forceinline const Packet& zeroView()
+{
+    static_assert(sizeof(Packet) == sizeof(DAT_01267e30));
+    static_assert(alignof(Packet) <= alignof(__m128));
+    return reinterpret_cast<const Packet&>(DAT_01267e30);
+}
+}

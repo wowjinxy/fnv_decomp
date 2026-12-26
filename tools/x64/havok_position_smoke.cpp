@@ -33,6 +33,16 @@ static void __fastcall observe(PositionFields* controller)
 int main()
 {
     {
+        struct alignas(16) Packet { float lanes[4]; };
+        const auto& borrowed = FnvHavok::zeroView<Packet>();
+        assert(static_cast<const void*>(&borrowed) == &DAT_01267e30);
+        const auto saved = DAT_01267e30;
+        DAT_01267e30 = _mm_setr_ps(1, 2, 3, 4);
+        for (int lane = 0; lane < 4; ++lane)
+            assert(borrowed.lanes[lane] == lane + 1);
+        DAT_01267e30 = saved;
+    }
+    {
         struct Info {
             unsigned int word;
             float radius;

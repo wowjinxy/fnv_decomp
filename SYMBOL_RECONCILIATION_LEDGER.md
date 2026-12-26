@@ -1370,3 +1370,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   affected sets identical, no duplicates; eight 5625, with Gamebryo 5518,
   standalone Gamebryo 0/0. Next: verify typed SIMD zero reads in the AABB
   tree, collision and solver code.
+
+### Win32: zero-vector packet views
+
+* Verified 24 units including D9C110/D9C610 AABB copies and clipping,
+  the E370B0 vehicle variants, solver and contact code, and C8D200/240.
+  Read one aligned zero object. Keep address-taking and local packet methods,
+  guard packet widths, and leave nearby globals in their original namespaces.
+* Strict 122571 -> 122555 (-16, 27 mentions); no additions, 584 duplicate
+  names and 1431 depth-six stops unchanged. Full game still LNK1120.
+  No modular members changed. Win32 /Od and /O2 position smoke tests passed,
+  including shared address and four distinct test values through a typed view.
+* Next: 560D80/E10 wrapper reads and 560DC0/E50 native velocities. Do
+  not reuse the weighted sum in unit 57 or the probe array in unit 2779.
