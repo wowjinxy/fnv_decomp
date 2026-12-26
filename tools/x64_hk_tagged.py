@@ -1,7 +1,6 @@
 """Win32 raw hkStringPtr slots using the Havok router's allocation header."""
-from x64_hk_string_calls import STAGE, STATS
+from x64_hk_string_calls import STAGE
 
-COLLECTOR = STATS + 'stream/hkstreamstatisticscollector'
 SCENE = 'src/havok/common/scenedata/'
 
 
@@ -54,11 +53,6 @@ static __declspec(noinline) void assign_00cb0b10(SelfRef ptr, const char* s, int
         change('    CB0SelfRef self = {(CB0StringPtr*)this};\n    assign_00cb0b10(self, other.cString(), -1);',
                '    FnvHkTagged::assign(&m_pcText, other.cString());')
         return source
-    elif path in (COLLECTOR + '.cpp', COLLECTOR + '_ehsc_noehsc_variant.cpp'):
-        cut('    void InitializeTextHandle(const char* s);', '};', '''    void InitializeTextHandle(const char* s) { FnvHkTagged::construct(&tagged, s); }
-    void FUN_00cb0bd0(const MonitorString& s) { FnvHkTagged::construct(&tagged, FnvHkTagged::read(&s.tagged)); }
-    void Object_UpdateFields_00cb0c00() { FnvHkTagged::release(&tagged); }
-''')
     elif path == 'src/havok/common/base/reflection/registry/hkvtableclassregistry.cpp':
         change('    void FUN_00cb0a60();', '    void FUN_00cb0a60() { FnvHkTagged::construct(&value); }')
         change('    void Object_UpdateFields_00cb0c00();',

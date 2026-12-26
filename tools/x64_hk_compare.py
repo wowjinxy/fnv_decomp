@@ -1,7 +1,6 @@
 """Only callers verified against PC CB0FA0, unsigned byte ordering."""
 from x64_hk_resources import PRIMARY
 from x64_hk_string_calls import DATA_UTIL, MONITOR, PATCH, STAGE, VISUAL
-from x64_hk_tagged import COLLECTOR
 
 NATIVE = 'src/havok/common/serialize/data/native/hkdataobjectnative.cpp'
 ROOT_LEVEL = 'src/havok/common/serialize/util/hkrootlevelcontainer.cpp'
@@ -19,9 +18,7 @@ def port_hk_compare(source, path):
         change(f'hkString_strCmp({a}, {b})',
                f'hkString_strCmp(reinterpret_cast<const char*>({a}), reinterpret_cast<const char*>({b}))', count)
 
-    if path in (COLLECTOR + '.cpp', COLLECTOR + '_ehsc_noehsc_variant.cpp'):
-        change('extern "C" int __cdecl hkString_strCmp(const char* a, const char* b);')
-    elif path in (MONITOR + '.cpp', MONITOR + '_ehsc_noehsc_full_variant.cpp', MONITOR + '_ehsc_noehsc_variant.cpp'):
+    if path in (MONITOR + '.cpp', MONITOR + '_ehsc_noehsc_full_variant.cpp', MONITOR + '_ehsc_noehsc_variant.cpp'):
         change('extern "C" int __cdecl hkString_strCmp(int a, unsigned int b);')
         change('int __cdecl hkString_strCmp(int a, int b);')
         pair('e->m_4c', '*pa', 2)

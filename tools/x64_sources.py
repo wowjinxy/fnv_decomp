@@ -58,6 +58,7 @@ from x64_hk_members import port_hk_members
 from x64_hk_string_calls import port_hk_string_calls
 from x64_hk_tagged import port_hk_tagged
 from x64_hk_compare import port_hk_compare
+from x64_hk_stats import port_hk_stats
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1148,6 +1149,7 @@ def port_source(source, relative, arch='x64'):
         result = port_hk_string_calls(result, relative)
         result = port_hk_tagged(result, relative)
         result = port_hk_compare(result, relative)
+        result = port_hk_stats(result, relative)
         result = port_hk_resources(result, relative)
         result = port_hk_attributes(result, relative)
         result = port_hk_classes(result, relative)

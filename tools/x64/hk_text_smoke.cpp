@@ -696,17 +696,19 @@ static void testOwnedStrings() {
         }
     } copies;
     router.setHeap(&copies);
-    MonitorString temp, stored;
-    temp.InitializeTextHandle(borrowed);
-    stored.FUN_00cb0bd0(temp);
+    FnvHkStats::Name temp, stored;
+    temp.init(borrowed);
+    stored.copy(temp);
     assert(copies.live == 2 && stored.tagged != temp.tagged);
-    temp.Object_UpdateFields_00cb0c00();
+    temp.release();
     assert(!temp.tagged && copies.live == 1);
     assert(!std::strcmp(FnvHkTagged::read(&stored.tagged), borrowed));
-    stored.Object_UpdateFields_00cb0c00();
+    stored.release();
     assert(!copies.live);
     hkMemoryRouter::replaceInstance(nullptr);
 }
+
+#include "hk_statistics_smoke.inl"
 
 static void testStringMap() {
     struct MapHeap : bhkMemoryAllocator {
@@ -1227,6 +1229,7 @@ int main() {
     BinaryNamesTest::test();
     testStringMap();
     testOwnedStrings();
+    testStatisticsTree();
     testBufferCompare();
     void* slots[5] = {};
     slots[4] = reinterpret_cast<void*>(&capture);

@@ -201,8 +201,15 @@ def main():
     code += function(stage, '// @fnv 0x00cb0aa0') + '#include <fnv_win32_hk_tagged.inl>\n'
     code += stage[stage.index('struct CB0StringPtr\n'):stage.index('// @fnv 0x00cb0bd0')]
     code += function(stage, '// @fnv 0x00cb0bd0')
-    stats = (sources / 'src/havok/common/base/debugutil/statisticscollector/stream/hkstreamstatisticscollector.cpp').read_text(encoding='latin1')
-    code += stats[stats.index('struct MonitorString\n'):stats.index('struct MonitorStrings\n')]
+    from x64_hk_stats import COLLECTOR, NEW_NODE, TREE as STATS_TREE, MONITOR as ANALYZER
+    for unit, name in ((ANALYZER + '.cpp', 'node'), (NEW_NODE, 'newnode'),
+                       (STATS_TREE, 'tree'), (COLLECTOR + '.cpp', 'statistics')):
+        header = f'fnv_win32_hk_{name}.inl'
+        assert f'#include "{header}"' in (sources / unit).read_text(encoding='latin1')
+        code += f'#include <{header}>\n'
+    stats = (sources / (COLLECTOR + '.cpp')).read_text(encoding='latin1')
+    code += stats[stats.index('union Swap16\n'):stats.index('using Obj = FnvHkStats::Collector;')]
+    code += function(stats, '// @fnv 0x00ddf2a0')
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

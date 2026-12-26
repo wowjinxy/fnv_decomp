@@ -2748,3 +2748,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited, 3020 objects). Still no executable. Review
   remaining tagged cleanup sites by creator and heap, not name alone.
   Link log SHA256: 002870cc12c830fb9c0bff42b1fffb3b86a736a1c5c48f6a83bae884e4b41f72.
+
+### Win32 Havok statistics collector and monitor node (2026-12-26)
+
+* Verified DDF070, DDF680, DDF740, DDF970, DDEFF0 and E0D000/E0D0A0
+  against the PC instructions. Units 1752, 1753, 1796 and 2852 now
+  share the 88-byte monitor node, 6-byte command and tagged name table.
+  The alternate 1797 analyzer no longer emits the primary unit's two
+  node bodies. DDEFF0 is a deleting destructor, not an empty constructor.
+  DDF970 forwards its receiver to makeTree, then destroys roots. Children
+  are released in order even with a borrowed array; names belong to the
+  input stream or external table. The primary collector's reserve, copy
+  and heap calls use the verified router and array helpers.
+* Five Win32 units compiled. COFF checked cross-unit calls. /Od and /O2
+  generated-method tests passed including nested P/C/p, duplicate and
+  missing names, byte swapping, unsigned sizes, self-first aggregation,
+  reuse, unknown command, non-owning slots, copy lifetime and zero live
+  allocations. Text, pack and ragdoll checks passed. Not an in-game test.
+* Strict hkcmp26a -> hkstats26b: 120810 -> 120790 (-20 unresolved names,
+  -33 mentions), 574 -> 572 duplicates, none added. Same 1431 startup
+  names (7180 visited, 3020 objects). Next: collector map ownership and
+  lifetime at DDF170/DDF240/DDFB40; vtable 010D8040 remains unresolved.
+  Link log SHA256: 147466488e726f1073792af3e7f3cadccbc595a7a866525b5a4627e226528c0a.
