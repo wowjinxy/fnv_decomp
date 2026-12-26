@@ -92,5 +92,29 @@ int main()
     const auto saved = out;
     write->bhkCharacterProxy_GetLinearVelocity(&out.point);
     assert(!std::memcmp(&saved, &out, sizeof(out)) && reads == 8);
+#ifdef FNV_TEST_BOX
+    alignas(16) unsigned char rigid[0x1c0]{};
+    FnvHavok::ObjectFields wrapper{};
+    DAT_01267e30 = _mm_set1_ps(2);
+    assert(&boxHalfExtents(nullptr).v == &DAT_01267e30);
+    assert(&boxHalfExtents(&wrapper).v == &DAT_01267e30);
+    alignas(16) unsigned char collision[sizeof(WeaponObject)]{};
+    auto* weapon = reinterpret_cast<WeaponObject*>(collision);
+    assert(weapon->GetTranslation(&out.point) == &out.point);
+    assert(out.point.x == 0 && out.point.y == 0 && out.point.z == 0);
+    auto* wrapped = &wrapper;
+    std::memcpy(collision + 0x10, &wrapped, sizeof(wrapped));
+    weapon->GetTranslation(&out.point);
+    assert(out.point.x == scale * 2 && out.point.y == scale * 2 && out.point.z == scale * 2);
+    wrapper.object = rigid;
+    std::memcpy(rigid + 0x1b0, &raw.v, 16);
+    weapon->GetTranslation(&out.point);
+    assert(!std::memcmp(&out, &saved, sizeof(out)));
+    const __m128 ext = _mm_setr_ps(3, 4, 5, 6);
+    std::memcpy(rigid + 0x20, &ext, 16);
+    assert(&boxHalfExtents(&wrapper).v == reinterpret_cast<__m128*>(rigid + 0x20));
+    auto dims = reinterpret_cast<S5620*>(&wrapper)->GetNiPoint3();
+    assert(dims.x == 3 * scale && dims.y == 4 * scale && dims.z == 5 * scale);
+#endif
 #endif
 }

@@ -4,6 +4,37 @@ from x64_startup_tasks import replace_region
 
 
 def port_proxy_velocity(source, path):
+    if path == 'src/bshavok/bhkcollisionobject_h_unit_o2_variant.cpp':
+        # 00C65EF0 uses the rigid body's +1B0 vector, not proxy +10.
+        source = replace_region(source, 'void __cdecl SetNiPoint3FromHkVector4(void*, hkVector4 const&);',
+                                '// @fnv 0x00c65ef0', '''NiPoint3& __cdecl SetNiPoint3FromHkVector4(NiPoint3&, const hkVector4&);
+extern __m128 DAT_01267e30;
+''')
+        return source.replace('SetNiPoint3FromHkVector4(a1, *r);',
+                              'SetNiPoint3FromHkVector4(*static_cast<NiPoint3*>(a1), *r);')
+    if path == 'src/fallout/ai/highprocess.cpp':
+        # A nullable wrapper (004AE750) and a vector at +20h (00891170).
+        # Keep the fastcall entry nullable; no call through a null this.
+        source = replace_region(source, 'struct S5620\n', '// If the +0x434 pointer', '''
+void* __cdecl hkVector4_getZero();
+// @fnv 0x008e5670
+static const hkVector4& __fastcall boxHalfExtents(const void* wrapper)
+{
+    auto* box = wrapper ? FnvHavok::borrowed<const unsigned char>(wrapper) : nullptr;
+    return box ? *reinterpret_cast<const hkVector4*>(box + 0x20)
+               : *static_cast<const hkVector4*>(hkVector4_getZero());
+}
+
+struct S5620 { NiPoint3 GetNiPoint3(); };
+// @fnv 0x008e5620
+NiPoint3 S5620::GetNiPoint3()
+{
+    NiPoint3 k;
+    return SetNiPoint3FromHkVector4(k, boxHalfExtents(this));
+}
+
+''')
+        return '#include "fnv_win32_havok_object.h"\n' + source
     if path == 'src/staging/blk_00440000_o2_od_oy_noo2_variant.cpp':
         return replace_region(source, 'struct Holder\n{\n    __m128 value;',
                               'class S00458900_Comparison\n', '#include "fnv_win32_havok_component.inl"\n\n')

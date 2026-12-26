@@ -40,6 +40,7 @@ def main():
     parser.add_argument('--object-build', type=Path, help='also check typed 00620B80 reads')
     parser.add_argument('--velocity-build', type=Path, help='check the generated velocity wrappers')
     parser.add_argument('--scale-build', type=Path, help='build containing 004587D0 and 00458B20')
+    parser.add_argument('--box-build', type=Path, help='check box half-extents and collision-object velocity')
     args = parser.parse_args()
     sources = args.build.resolve() / 'sources'
     query = (sources / 'src/havok/physics/utilities/charactercontrol/characterproxy/hkpcharacterproxy.cpp').read_text(encoding='latin1')
@@ -63,6 +64,18 @@ def main():
             body += source[first:source.index('\n}', first) + 2] + '\n'
     if args.velocity_build:
         body += velocity_methods(args.velocity_build, args.scale_build or args.velocity_build)
+    if args.box_build:
+        if not args.velocity_build:
+            parser.error('--box-build requires --velocity-build')
+        src = args.box_build / 'sources/src'
+        high = src / 'fallout/ai/highprocess.cpp'
+        collision = src / 'bshavok/bhkcollisionobject_h_unit_o2_variant.cpp'
+        point = Path(__file__).resolve().parents[1] / 'src/gamebryo2.2/corelibs/nimain/nipoint3.cpp'
+        body += '\n#define FNV_TEST_BOX\n#include "WeaponObject.h"\n'
+        body += next(line for line in point.read_text().splitlines() if line.startswith('const NiPoint3 NiPoint3::ZERO')) + '\n'
+        body += routine(high, 'static const hkVector4& __fastcall boxHalfExtents(')
+        body += routine(high, 'struct S5620 {', 'NiPoint3 S5620::GetNiPoint3()')
+        body += routine(collision, 'void* WeaponObject::GetTranslation(void* a1)')
     cl, env = find_msvc('x86')
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         out = Path(scratch)

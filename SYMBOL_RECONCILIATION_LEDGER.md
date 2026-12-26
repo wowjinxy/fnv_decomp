@@ -1292,3 +1292,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   F38070 initializes the scale from 010120E8 / 01017820, yielding
   0x40DFF8D6 like the generated HK2NI. Next: 008E5670 box half-extents
   and the separate 00C65EF0 rigid-body velocity conversion.
+
+### Win32: box dimensions and rigid-body velocity
+
+* 008E5620 uses 008E5670: nullable 004AE750, then box +20h or the
+  shared 00458B20 zero vector. Not TESFile::GetName. 00C65EF0 keeps
+  body +1B0 and its separate outer NiPoint3::ZERO fallback. Unit 58
+  preserved code bytes with corrected conversion and vector references.
+* Two units rebuilt. Strict 122628 -> 122624 (-4); no new names,
+  584 duplicates and 1431 depth-six blockers unchanged. LNK1120.
+  Added --box-build out/box1/x86 to the position test; /Od and /O2
+  distinguished the two zero fallbacks, vector offsets and output guard.
+* BSHavok rebuilt with all 14 objects. All 128 affected combinations
+  lose only the mismatched conversion name, no duplicates. Eight modules
+  5630 -> 5629; with Gamebryo 5523 -> 5522. Fourteen Gamebryo providers
+  alone still link cleanly. Next: typed zero-vector reads in units 61/63.
