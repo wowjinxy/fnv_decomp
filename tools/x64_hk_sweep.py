@@ -5,7 +5,43 @@ INTERVAL = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant.cpp'
 PHANTOM = 'src/havok/physics/dynamics/phantom/hkpphantom.cpp'
 
 
+def _searches(source, path):
+    def remove(start, end, replacement=''):
+        nonlocal source
+        a = source.index(start)
+        b = source.index(end, a)
+        if '// @fnv' in source[a:b]:
+            raise ValueError(f'{path}: unexpected mapped helper')
+        source = source[:a] + replacement + source[b:]
+
+    remove('struct S4ef0Axis :', 'struct S4ef0Handle;',
+           'struct S4ef0Axis : hkArrayBase<Entry> {};\n')
+    remove('void __fastcall ToggleBit(int index,void* storage)',
+           'struct Holder {' if path == SCALE else 'struct BatchSweepKey {')
+    remove('__declspec(noinline) void* SortArr15::LowerBoundEntry(', 'union PackedBatchBounds')
+    source = source.replace('    __declspec(noinline) void* LowerBoundEntry(void* begin, void* end, int thresh);\n', '')
+    source = source.replace('axis.LowerBoundEntry(', 'sweepLowerBound(')
+    source = source.replace('sa->LowerBoundEntry(', 'sweepLowerBoundRaw(')
+    if path == INTERVAL:
+        remove('__declspec(noinline) Entry* Axis154::LowerBoundEntry(', '}  // namespace fnv_00d154a0')
+        source = source.replace('    Entry* LowerBoundEntry(Entry*, Entry*, int);\n', '')
+        source = source.replace('    Endpoint* LowerBoundEntry(Endpoint* first, Endpoint* last, unsigned int value);\n', '')
+        source = source.replace('ax.LowerBoundEntry(', 'sweepLowerBound(')
+        source = source.replace('Entry* res=LowerBoundEntry(base+1', 'const Entry* res=sweepLowerBound(base+1')
+        source = source.replace('res=LowerBoundEntry(base+1', 'res=sweepLowerBound(base+1')
+    if (source.count('LowerBoundEntry(') != 1 or source.count('sweepLowerBoundRaw(') != 4 or
+            source.count('sweepLowerBound(') != (10 if path == INTERVAL else 4)):
+        raise ValueError(f'{path}: sweep search callers changed')
+    source = source.replace('struct S_00d19d90_Class {', '''static_assert(sizeof(Entry) == 4 && offsetof(Entry, key) == 0);
+static_assert(sizeof(Endpoint) == 4 && offsetof(Endpoint, value) == 0);
+struct S_00d19d90_Class {''')
+    return source.replace('Entry* __stdcall LowerBoundEntry(Entry* first, Entry* last, unsigned short key);',
+                          '#include "fnv_win32_hk_search.h"')
+
+
 def port_sweep(source, path):
+    if path in (INTERVAL, SCALE):
+        source = _searches(source, path)
     if path == SCALE:
         # Only the tail belongs to D11020. Keep the bit and search helpers.
         head, tail = source.split('extern "C" const float DAT_010cd5b0;')
@@ -75,6 +111,8 @@ def port_sweep(source, path):
     replace_range('namespace fnv_00d11650 {', 'extern "C" void _ReadWriteBarrier();', '0x00d11650')
     replace_range('// Havok axis sweep. Based on community near miss', 'struct SweepNodeX {', '0x00d14100')
     replace_range('struct FUN_00d11960_cls {', 'namespace fnv_00d1a040 {', '0x00d11960')
+    replace_range('// Binary-searches a sorted Entry range', 'namespace fnv_00d1a040 {',
+                  '0x00d10ea0', '#include "fnv_win32_hk_search.inl"\n\n')
     replace_range('struct FUN_00d11da0_cls;', 'struct S_00d138a0_Pair {', '0x00d11da0')
     replace_range('struct SweepNodeX {', 'struct CacheNode {', '0x00d14600')
     replace_range('struct Entry4 { unsigned short value;', '// Retained: using the shared ShiftAllObjects',

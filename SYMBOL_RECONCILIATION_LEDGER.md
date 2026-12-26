@@ -3119,3 +3119,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   initial capacity. Isolated Win32 only; still no game executable.
   Next: verify D14EF0 pair lookup and its caller/collector contract.
   Link log SHA256: 288da71458a7e8168e8aa65fa2cf8a1cc4101a21187c7ad6c8cc70505865de25.
+
+### 2026-12-26: Win32 Havok endpoint lower bound and shared bit operations
+
+* Four PC callers (D14EF0, D154A0, D159A0, D18400) search Y/Z
+  minima and maxima via D10EA0. Preserve its unsigned first word,
+  four-byte stride, upper sentinel and ret 0xC. Both local entry views
+  have layout checks. D10AD0 toggles and D10AF0 clears; both variants
+  now use the existing providers. COFF verified the shared references.
+* hksweepedit26a -> hksearch26b: five rebuilt of 3020 strict objects.
+  120519 -> 120518 missing names, 571 -> 567 duplicates; none added.
+  1431 startup stops unchanged (7180 visited). Still no executable.
+  Fresh and staged Win32 /Od and /O2 sweep tests passed empty, repeated,
+  unsigned and sentinel keys, including both sides of the search cutoff.
+  Lock and ragdoll checks passed. Next: D14EF0 pair output; the virtual
+  method itself is not yet connected. No in-game simulation.
+  Link log SHA256: ffd89d00e7f8fe7dae4f20b1e49819e85301f11b87a432988f5782cf54b0eb57.

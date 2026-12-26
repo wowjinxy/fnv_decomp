@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <fnv_native_havok_memory.h>
 #include <fnv_win32_hk_sweep.inl>
+#include <fnv_win32_hk_search.inl>
 #include "support.inl"
 #include "collision_traps.inl"
 
@@ -378,7 +379,23 @@ static void mutations(hkMemoryRouter& router) {
     router.setHeap(nullptr);
 }
 
+static void lowerBounds() {
+    struct Key { unsigned short value, id; };
+    Key entries[83]{};
+    for (int n : {0, 1, 16, 17, 18, 32, 81}) {
+        for (int i = 1; i <= n; ++i)
+            entries[i] = {static_cast<unsigned short>(0x7ffe + i / 3), static_cast<unsigned short>(i)};
+        entries[n+1] = {0xfffd, 0};
+        for (unsigned short key : {0, 1, 0x7ffe, 0x7fff, 0x8000, 0x8001, 0x8008, 0xfffc, 0xfffd}) {
+            auto* expected = entries + 1;
+            while (expected->value < key) ++expected;
+            assert(sweepLowerBound(entries + 1, entries + n, key) == expected);
+        }
+    }
+}
+
 int main() {
+    lowerBounds();
     hkMemoryRouter router;
     hkMemoryRouter::replaceInstance(&router);
     intervals(router);
