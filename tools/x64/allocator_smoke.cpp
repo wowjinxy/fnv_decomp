@@ -488,6 +488,73 @@ bool CheckMeshRelease(hkMemoryRouter& router)
     return true;
 }
 
+bool CheckMeshOrphans()
+{
+    struct Vertex {
+        Vertex* next;
+        Vertex* prev;
+        int padding[10];
+        float mark;
+        int guard;
+        int tail[6];
+    };
+    static_assert(sizeof(Vertex) == 80 && offsetof(Vertex, mark) == 0x30);
+    struct Face {
+        Face* next;
+        Face* prev;
+        Vertex* corners[3];
+    };
+    struct Attachment {
+        int calls = 0;
+        int remaining = -1;
+        int* items;
+        virtual void Release(unsigned flag) {
+            remaining = flag == 1 ? *items : -2;
+            ++calls;
+        }
+    } object;
+    FnvHavok::MeshList<80> pool{nullptr, 0, 0x80000000u, nullptr, 0};
+    auto* block = static_cast<unsigned char*>(FnvHavok::allocateMeshPool<80>(
+        &pool, pool.blocks, pool.count, pool.capacity));
+    Vertex* v[7];
+    pool.items = 7;
+    std::memcpy(block + 0xa04, &pool.items, 4);
+    for (int i = 0; i < 7; ++i) {
+        v[i] = new (block + 80 * i) Vertex{};
+        v[i]->mark = 99.0f;
+        v[i]->guard = i + 42;
+        if (i) {
+            v[i]->prev = v[i - 1];
+            v[i - 1]->next = v[i];
+        }
+    }
+    Vertex* head = v[0];
+    Face b{nullptr, nullptr, {v[3], v[5], v[3]}};
+    Face a{&b, nullptr, {v[1], v[3], v[4]}};
+    object.items = &pool.items;
+    auto* attachment = &object;
+    static int foreign;
+    foreign = 0;
+    auto prune = [&](Face* first) {
+        return FnvHavok::removeOrphanVertices(pool.blocks, pool.count, head, pool.items,
+            first, attachment, [] { ++foreign; });
+    };
+    CHECK(prune(&a) == 3 && pool.items == 4 && pool.count == 1);
+    CHECK(head == v[1] && !head->prev && head->next == v[3] && v[3]->prev == head);
+    CHECK(v[3]->next == v[4] && v[4]->next == v[5] && !v[5]->next);
+    CHECK(v[5]->mark == 1.0f && v[1]->mark == 1.0f && v[4]->guard == 46);
+    CHECK(!attachment && object.calls == 1 && object.remaining == 4);
+    FnvHavok::releaseMeshAttachment(attachment);
+    CHECK(object.calls == 1);
+    attachment = &object;
+    CHECK(!prune(&a) && attachment == &object && object.calls == 1);
+    CHECK(prune(nullptr) == 4 && !head && !pool.items && !pool.count);
+    CHECK(!attachment && object.calls == 2 && object.remaining == 0);
+    CHECK(!prune(nullptr) && !foreign);
+    pool.destroy();
+    return true;
+}
+
 bool CheckMeshReset()
 {
     struct Attachment {
@@ -671,6 +738,7 @@ bool CheckHavokMemory()
     CHECK(CheckMeshRelease<0x50>(main) && CheckMeshRelease<0x14>(main));
     CHECK(CheckMeshRelease<0x24>(main));
     CHECK(CheckMeshReset());
+    CHECK(CheckMeshOrphans());
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);

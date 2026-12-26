@@ -278,6 +278,53 @@ struct FUN_00e22f90_cls {
     return source
 
 
+def _orphans(source):
+    # E14A90 receives the mesh itself in all five callers. Keep the
+    # distinct surrounding mesh types and their own triangle head fields.
+    for addr, owner, vertices, faces in [
+            ('e14a90', 'E14a90Owner', 'm_verts', 'm_tris'),
+            ('e17f40', 'E17F40Hull', 'vertexList', 'faces'),
+            ('e1bd30', 'CutMesh', 'vertices', 'faces.head'),
+            ('e1ce10', 'S_e1ce10_Mesh', 'm_kVertices', 'm_uiTriangleCount.m_pFirstNode'),
+            ('e1de00', 'ThisCls', 'vertexList', 'm_2c'),
+            ('e21100', 'RebuildMesh', 'vertexList', 'facePool.head')]:
+        start = source.index('struct ' + owner + ' {')
+        stop = source.index('\n};', start)
+        entry = source.index('// @fnv 0x00' + addr, stop)
+        end = source.index('\n}', entry)
+        cls = source[start:stop]
+        if vertices == 'vertexList':
+            first = cls.index('\n')
+            after = cls.index('\n', cls.index('01c;' if owner == 'ThisCls' else 'unk1c;'))
+            cls = cls[:first] + '''
+    int prefix[2];
+    E14a90List vertexList;
+    int unk1c;''' + cls[after:]
+        if owner == 'ThisCls':
+            cls = _replace(cls, 'TriNode* m_2c;', 'TriNode* m_2c;\n    char pad30[0xe4 - 0x30];\n    Subobject* attachment;')
+        if owner == 'RebuildMesh':
+            cls = _replace(cls, 'int unke4;', 'Subobject* attachment;')
+
+        fields = ['blocks', 'numBlocks', 'm_pFirstNode', 'm_uiItemCount']
+        if owner == 'CutMesh':
+            fields = ['blocks', 'numBlocks', 'head', 'count']
+        if owner == 'S_e1ce10_Mesh':
+            fields[:2] = ['m_pThreadAllocator.m_kBlocks', 'm_pThreadAllocator.m_iBlockCount']
+        args = [vertices + '.' + field for field in fields] + [faces, 'attachment']
+        checks = [f'offsetof({owner}, {arg}) == {offset:#x}' for arg, offset in zip(args, [8, 12, 20, 24, 44, 228])]
+        guards = '\nstatic_assert(' + ' &&\n              '.join(checks) + ');'
+        call = 'FnvHavok::removeOrphanVertices(' + ', '.join(args) + ', reportForeignMeshItem);'
+        body = source[entry:end]
+        if owner == 'E14a90Owner':
+            body = body[:body.index('\n{')] + '\n{\n    return ' + call
+        else:
+            decl = next(line for line in cls.splitlines() if 'void hkgpMesh_removeOrphanVertices(' in line)
+            cls = _replace(cls, decl, '')
+            body = _replace(body, 'hkgpMesh_removeOrphanVertices();', call)
+        source = source[:start] + cls + '\n};' + guards + source[stop+3:entry] + body + source[end:]
+    return source
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -306,4 +353,4 @@ def port_mesh_arrays(source, path):
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
     source = _attachments(_mesh_reset(_mesh_cleanup(source)))
-    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_items(source)
+    return '#include "fnv_win32_mesh_reset.h"\n' + _orphans(_mesh_items(source))

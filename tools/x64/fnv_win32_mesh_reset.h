@@ -11,6 +11,58 @@ void releaseMeshAttachment(T*& object)
     object = nullptr;
 }
 
+// E14A90. These pools store 80-byte vertices and faces. The individual
+// operations describe different fields of those records; copy just the
+// links and mark so the callers do not have to alias each other's types.
+template<class T>
+T meshField(const void* record, unsigned offset)
+{
+    T value;
+    std::memcpy(&value, static_cast<const unsigned char*>(record) + offset, sizeof(value));
+    return value;
+}
+
+template<class T>
+void setMeshField(void* record, unsigned offset, T value)
+{
+    std::memcpy(static_cast<unsigned char*>(record) + offset, &value, sizeof(value));
+}
+
+template<class Block, class Vertex, class Attachment>
+int removeOrphanVertices(Block** blocks, int& numBlocks, Vertex*& head, int& items,
+                         const void* faces, Attachment*& attachment, void (*reportForeign)())
+{
+    static_assert(sizeof(Vertex*) == 4 && sizeof(float) == 4);
+    for (auto* v = head; v; v = meshField<Vertex*>(v, 0))
+        setMeshField(v, 0x30, 0.0f);
+    for (auto* face = faces; face; face = meshField<const void*>(face, 0)) {
+        for (unsigned offset = 8; offset <= 16; offset += 4)
+            setMeshField(meshField<Vertex*>(face, offset), 0x30, 1.0f);
+    }
+
+    int removed = 0;
+    for (auto* v = head; v;) {
+        auto* next = meshField<Vertex*>(v, 0);
+        if (meshField<float>(v, 0x30) == 0.0f) {
+            auto* prev = meshField<Vertex*>(v, 4);
+            if (next)
+                setMeshField(next, 4, prev);
+            if (prev)
+                setMeshField(prev, 0, next);
+            else
+                head = next;
+            --items;
+            if (!releaseMeshItem(blocks, numBlocks, v))
+                reportForeign();
+            ++removed;
+        }
+        v = next;
+    }
+    if (removed)
+        releaseMeshAttachment(attachment);
+    return removed;
+}
+
 // E157F0. Use fields rather than reinterpreting the constructor, destructor
 // and reset receivers as interchangeable classes.
 template<class Mesh, class Packet>

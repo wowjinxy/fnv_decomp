@@ -1525,3 +1525,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-9 names/mentions), none added; same 584 duplicates, 1431 unresolved
   depth-six stops (7180 visited). Still LNK1120. Next: E14A90 and five
   callers (E17F40, E1BD30, E1CE10, E1DE00, E21100).
+
+### Win32: remove orphan vertices
+
+* PC E14A90 and the five callers above use one mark, unlink and release
+  operation. Verified head/count, face head and attachment offsets in
+  each generated view; retained the direct entry and three subsequent
+  E114C0 calls. Only the former private E14a90List::remove helper is no
+  longer emitted. All five new references resolve inside unit 1893.
+* Win32 allocator suite passed: head, middle and tail removal, repeated
+  corners, neighbor preservation, unchanged second pass, last block
+  release, attachment timing, empty mesh and repeated release.
+* Strict meshitems1 -> meshorphan1 (3020 objects): 122416 -> 122411
+  (-5 names/mentions), none added, unchanged 584 duplicate names and
+  1431 depth-six unresolved stops (7180 visited). Still LNK1120.
+  Next: E12640 position reads in hull building and empty-space sampling.
