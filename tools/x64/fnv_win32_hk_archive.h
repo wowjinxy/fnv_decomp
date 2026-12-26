@@ -5,6 +5,8 @@ class hkIArchive : public hkReferencedObject
 {
 public:
     hkIArchive(hkStreamReader* reader, bool swap);
+    hkIArchive(const char* path, bool swap);
+    hkIArchive(const void* data, int size, bool swap);
     ~hkIArchive() override;
     static void operator delete(void* storage);
 

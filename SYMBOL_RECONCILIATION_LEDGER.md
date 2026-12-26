@@ -3374,3 +3374,27 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: DD91A0 constructs the memory-backed reader (E05B40) in borrowed
   mode; keep DD9160 file-factory ownership and tag reader separate.
   Link log SHA256: fcd9cf1b6f26ff1a322a2b9622d1e2395d78934691def3350757bbc9d0548901.
+
+### 2026-12-26: Win32 Havok memory reader and input stream owners
+
+* 010EA540 confirms the twelve slots of the 28-byte reader. E05B40
+  copies via easyAlloc in mode 0; E05BB0 frees only modes 0 and 1.
+  E05A80 uses CB1260 -> EC44D0 including its backward overlap path.
+  E05A10 seeks backwards from the end. E059A0 fails at size + 1,
+  not at size; E05AF0 and E05A80 set that sentinel on a nonzero
+  request that made no progress.
+* DCC6A0 and DD91A0 adopt the initial reader reference in mode 2.
+  DCC130 retains the supplied reader. DCC670 and DD9160 use slot
+  +0C on the shared file system. D48EC0/D48F00 pass the stream
+  to D48D30; D491B0/D491F0 use D48FC0. Checked constructor and
+  cleanup references in both rebuilt objects. Leave DCC6F0 alone:
+  that constructor uses a different 20-byte reader.
+* hkarchive26c -> hkmemread26a: 13 rebuilt Win32 objects, strict
+  120424 -> 120401 (-23 names, -29 mentions), no new names or
+  duplicate changes (567); 3020 inputs and identical 1431 startup
+  stops, 7180 visited. No EXE. Staged and fresh test_hk_archive
+  passed /Od and /O2 using the real allocator, file system and easy
+  helpers. test_hk_pack also passed both modes. Not a full world load.
+* Next: CC04D0 uses the file-system writer slot in C67430. Verify
+  the snapshot invocation independently of the input stream work.
+  Link log SHA256: 3cc5e4e27d55ab4a36bdc169c5a9bbd98f84d465eca06f0194b4908b435b83b3.

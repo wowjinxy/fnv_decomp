@@ -1,4 +1,6 @@
 #include "hkIArchive.h"
+#include "fnv_native_havok_base.h"
+#include "hkFileSystem.h"
 #include "hkMemoryRouter.h"
 #include "hkMemoryAllocator.h"
 #include <cstring>
@@ -8,6 +10,12 @@ hkIArchive::hkIArchive(hkStreamReader* reader, bool swap)
     : m_streamReader(reader), m_swapByteOrder(swap)
 {
     reader->addReference();
+}
+
+// @fnv 0x00dd9160
+hkIArchive::hkIArchive(const char* path, bool swap) : m_swapByteOrder(swap)
+{
+    m_streamReader = DAT_01268364->OpenReader(path);
 }
 
 // @fnv 0x00dd9110
