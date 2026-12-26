@@ -4,6 +4,16 @@ from x64_startup_tasks import replace_region
 
 
 def port_radio(source, path):
+    if path == 'src/fallout/ai/mobileobject.cpp':
+        source = replace_region(source, 'struct FUN_0083b9a0_shell\n', 'struct FUN_009edd80;',
+                                '#include "fnv_native_conversation.h"\n')
+        source = replace_region(source, '// pdb: class Conversation, size 0xc', 'struct FUN_00670b30\n')
+        source = replace_region(source, 'struct Mid83b9a0\n', 'namespace fnv_009344d0 {')
+        return source.replace('FUN_0083b9a0_shell*', 'Conversation*')
+    if path == 'src/fallout/interface/menus/companionwheelmenu.cpp':
+        # Preserve the local voice API, not its struct-vs-class return type.
+        source = source.replace('struct DialogueResponse\n{', 'class DialogueResponse\n{\npublic:')
+        return source.replace('itemB.GetCurrentItem()', 'itemB.GetActiveResponse()')
     if path == 'src/fallout/ai/highprocess.cpp':
         return replace_region(source, 'struct FUN_0083c4d0 : SL', 'struct FUN_008d72e0_Class',
                               '#include "fnv_native_dialogue_item_ctor.inl"\n')
@@ -47,10 +57,18 @@ def port_radio(source, path):
             start = source.index('// No shared Conversation header')
         source = source[:start] + '\n#include "fnv_native_conversation.h"\n' + source[end:]
     if path == 'src/fallout/audio/falloutradio.cpp':
+        source = replace_region(source, 'struct FUN_0083b9f0_node\n', 'namespace fnv_0083c470 {')
         source = replace_region(source, 'struct Holder00832160\n', 'struct FUN_00832490_shell\n')
         source = source.replace('void __cdecl FUN_008329a0(bool);', '').replace(
             'FUN_008329a0(0);', 'FalloutRadio::RefreshRadioReceivers(false);')
         source += '\n#include "fnv_native_radio_cleanup.inl"\n'
+    if path == 'src/fallout/interface/menus/mapmenu.cpp':
+        source = replace_region(source, 'struct FUN_0083b9a0_shell\n', 'struct FUN_007a19a0_shell')
+        source = source.replace('((FUN_0083b9a0_shell*)pVoiceNoteConvo)->', 'pVoiceNoteConvo->')
+    if path == 'src/fallout/audio/falloutradio_decl_variant.cpp':
+        source = source.replace('conversation->FUN_0083c820()', 'conversation->GetCurrentItem()')
+    if path == 'src/fallout/dialogue/conversation.cpp':
+        source += '\n#include "fnv_native_dialogue_navigation.inl"\n'
     return source
 
 

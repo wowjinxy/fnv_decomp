@@ -5,6 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
+from x64_sources import port_source
 
 
 def main():
@@ -13,6 +14,9 @@ def main():
     strings = (ROOT / 'src/bscore/bsstring.cpp').read_text(encoding='latin1')
     tile = (ROOT / 'src/bsmenu/tile3d.cpp').read_text(encoding='latin1')
     loader = (ROOT / 'src/fallout/misc/saveload/bgsloadgamebuffer.cpp').read_text(encoding='latin1')
+    path = 'src/fallout/dialogue/dialogueitem.cpp'
+    item = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+    conversation = (ROOT / 'src/fallout/dialogue/conversation.cpp').read_text(encoding='latin1')
     parts = [
         lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')],
         strings[strings.index('unsigned int __cdecl BSMAX'):strings.index('struct FUN_00403a00_class')],
@@ -24,6 +28,9 @@ def main():
         loader[loader.index('void BGSLoadGameBuffer::ReadTypedData(NiQuaternion*'):loader.index('struct FUN_00857bd0')],
         loader[loader.index('// @fnv 0x008646b0'):loader.index('void ReadFileIntoBuffer')],
         loader[loader.index('// @fnv 0x008649a0'):loader.index('namespace fnv_0043aaa0')],
+        item[item.index('// @fnv 0x0083c820'):item.index('// @fnv 0x005e3fa0')],
+        item[item.index('// @fnv 0x0083c7e0'):item.index('void __cdecl Deallocate')],
+        conversation[conversation.index('// @fnv 0x0083c7b0'):conversation.index('// Methods missing')],
     ]
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)

@@ -11,11 +11,14 @@ static void _fnv_call_845cc0(const char*) { assert(false); }
 #include "fnv_native_dialogue_item_cleanup.inl"
 #include "dialogue_test_inputs.inl"
 #include "dialogue_buffer_fixture.inl"
+#include "fnv_native_dialogue_navigation.inl"
+#include "fnv_native_conversation_cleanup.inl"
 
 // Only supply the surrounding objects, not the serialization or list methods.
 TESSaveLoadGame* g_TESSaveLoadGame;
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
+Conversation::Conversation(Character*, PlayerCharacter*, TESTopic*) : pCurrentItem(nullptr) {}
 
 static void roundTrip(unsigned n, unsigned m)
 {
@@ -83,4 +86,29 @@ int main()
     assert(item.pCurrentResponse == item.lResponses.GetNext());
     SelectResponse(&item, first);
     assert(item.pCurrentResponse == &item.lResponses);
+    assert(item.FUN_0083c7b0() && item.GetCurrentItem() == first);
+    auto* tail = item.lResponses.GetNext();
+    tail->m_item = nullptr;
+    assert(item.NextResponse() && !item.GetCurrentItem());
+    tail->m_item = second;
+    assert(item.GetCurrentItem() == second);
+    assert(!item.NextResponse() && !item.NextResponse());
+
+    Conversation conversation(nullptr, nullptr, nullptr);
+    assert(!conversation.Conversation_FirstItem() && !conversation.GetCurrentItem());
+    auto* a = new DialogueItem;
+    auto* b = new DialogueItem;
+    conversation.lDialogueItems.AddTail(a);
+    conversation.lDialogueItems.AddTail(b);
+    assert(conversation.Conversation_FirstItem() && conversation.GetCurrentItem() == a);
+    auto* next = conversation.lDialogueItems.GetNext();
+    next->m_item = nullptr;
+    assert(!conversation.Conversation_NextItem() && conversation.pCurrentItem == next);
+    next->m_item = b;
+    assert(conversation.GetCurrentItem() == b);
+    conversation.FUN_0083c8a0(&item);
+    assert(conversation.GetCurrentItem() == b);
+    conversation.FUN_0083c8a0(a);
+    assert(conversation.GetCurrentItem() == a && conversation.Conversation_NextItem());
+    assert(!conversation.Conversation_NextItem() && !conversation.Conversation_NextItem());
 }

@@ -1027,3 +1027,16 @@ in 1776 return with ret 8. /Od and /O2 rotation tests passed extended
 to in-place matrix multiply and consecutive 48-byte packet matrices.
 Strict retained-input link: 122765 -> 122763 (-2 names, -3 mentions),
 no other count changes, 595 duplicate names, still LNK1120.
+
+### Win32 conversation and response list navigation
+
+PC 0083B9A0 / 0083B9F0 check for an item, whereas 0083C7E0 advances
+on a non-null node even if its item is null. 0083C820 borrows the
+item and 0083C8A0 preserves the cursor on a miss. Connected the
+radio, mobile, companion and map callers without transferring ownership.
+Dialogue and radio tests passed /Od and /O2, including a shared read
+through a null-valued node and repeated end-of-list advances.
+Six rebuilt units on the same 3020-object strict input: 122763 ->
+122750 (-13 unresolved, -18 mentions), no additions, 595 duplicates
+and 1431 depth-six blockers unchanged. Still LNK1120. Next: verify
+the topic-info, topic and quest field reads on DialogueItem.
