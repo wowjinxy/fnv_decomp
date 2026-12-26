@@ -16,6 +16,27 @@ def port_child_input(s, path):
     if path != PROCESS:
         return s
 
+    # The two loops read the router's heap at +10 for 512-byte sectors
+    # and four-byte sector pointers. Separate numTim profiling stays intact.
+    for old, new in (
+        ('return Y1::GetMonitorStream().heap();', 'return ::hkMemoryRouter::getInstance().heap();'),
+        ('return Q0::GetMonitorStream().heap();', 'return ::hkMemoryRouter::getInstance().heap();'),
+        ('Y1::GetMonitorStream().heap().blockAlloc(SECTOR_SIZE)',
+         '::hkMemoryRouter::getInstance().heap().blockAlloc(SECTOR_SIZE)'),
+        ('Y1::GetMonitorStream().heap().blockFree(p, SECTOR_SIZE)',
+         '::hkMemoryRouter::getInstance().heap().blockFree(p, SECTOR_SIZE)'),
+        ('Q184::GrowArrayCapacity(alloc, this, newSize, sizeof(T));',
+         '::hkArrayUtil::_reserve(alloc, this, newSize, sizeof(T));'),
+        ('#include "../../../../../../../include/hkMemoryAllocator.h"',
+         '#include "hkMemoryRouter.h"\nstatic_assert(offsetof(hkMemoryRouter, m_heap) == 0x10);'),
+        ('inline int hkpAgent1nSector::getCapacity()',
+         'static_assert(hkpAgent1nSector::SECTOR_SIZE == 512 && sizeof(hkpAgent1nSector*) == 4);\n'
+         'inline int hkpAgent1nSector::getCapacity()'),
+    ):
+        if s.count(old) != 1:
+            raise ValueError(old)
+        s = s.replace(old, new)
+
     for helper, context, step, record, a, b, source, mgr, temp, ta, tb in (
         ('CreateAgentInputWithTemporaryBodies', 'GskAgentInput', 'm_pStepInfo',
          'MachineAgentInputLocalForm', 'm_pBodyA', 'm_pBodyB', 'm_pRayCastInput', 'm_pContactManager',

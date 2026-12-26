@@ -7,6 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_pair import MACHINE
+from x64_hk_transformed import PROCESS
 from x64_sources import prepare_selected_tree
 
 
@@ -16,7 +17,14 @@ def main():
     with TemporaryDirectory(prefix='hk-nntrack-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        prepare_selected_tree(ROOT, src, [MACHINE, array], 'x86')
+        prepare_selected_tree(ROOT, src, [MACHINE, array, PROCESS], 'x86')
+        p = (src / PROCESS).read_text(encoding='latin1')
+        sector = p[p.index('__forceinline void* __cdecl hkpAgent1nSector::operator new'):
+                   p.index('__forceinline FourByteState* hkpAgent1nSector::getBegin')]
+        sector += p[p.index('template <bool N> struct Q153'):p.index('template <typename T, typename Allocator = Q99>')]
+        sector += p[p.index('template <typename T> __forceinline int Q25<T>::getCapacity'):
+                    p.index('template <typename T> __forceinline void Q25<T>::_setSize')]
+        (temp / 'child_heap.inl').write_text(sector, encoding='latin1')
         s = (src / MACHINE).read_text(encoding='latin1')
         owner = (src / array).read_text(encoding='latin1')
         end = '}  // namespace fnv_00c909d0'

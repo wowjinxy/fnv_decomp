@@ -12,6 +12,9 @@
 #include <machine.inl>
 #include <fnv_win32_hk_agent_split.inl>
 #include <fnv_win32_hk_split_storage.inl>
+#include <FinishingFlag.h>
+#include <hkpAgent1nSector.h>
+#include <child_heap.inl>
 
 using Key = hkpLinkedCollidable::CollisionKeyEntry;
 struct Heap : bhkMemoryAllocator {
@@ -180,6 +183,31 @@ int main()
     hkMemoryRouter router;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    {
+        struct Sectors : Q25<hkpAgent1nSector*> {
+            explicit Sectors(hkpAgent1nSector** borrowed) : Q25(FinishingFlag{}) {
+                m_data = borrowed;
+                m_iElementCount = 1;
+                q136 = DONT_DEALLOCATE_FLAG | 1;
+            }
+            hkpAgent1nSector** data() { return m_data; }
+        };
+        static_assert(sizeof(Sectors) == 12);
+        auto sector = static_cast<hkpAgent1nSector*>(hkpAgent1nSector::operator new(512));
+        assert(sector && heap.sectors == 1);
+        hkpAgent1nSector* borrowed[] = {sector};
+        Sectors list(borrowed);
+        auto& allocator = Q99{}.get(&list);
+        assert(&allocator == &heap);
+        list.GrowArrayCapacity(allocator, 1);
+        assert(list.data() == borrowed);
+        list.GrowArrayCapacity(allocator, 2);
+        assert(list.getCapacity() >= 2 && list.data() != borrowed);
+        assert(list.data()[0] == sector && borrowed[0] == sector);
+        allocator.bufFree(list.data(), list.getCapacity() * sizeof(sector));
+        hkpAgent1nSector::operator delete(sector);
+        assert(!heap.sectors);
+    }
     checkSplitStorage(heap);
     dispatcher.ptr()->m_kAgent3FunctionTable[3].m_pAgent3DestroyFuncs = destroyed;
     for (auto& col : sides) {

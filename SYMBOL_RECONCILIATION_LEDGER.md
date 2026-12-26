@@ -4732,3 +4732,18 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: DA4AA0 and DA5B80 call C908C0 with four-byte array elements.
   Check Q184 allocator and monitor accesses before reconnecting.
   Link log SHA256: ed2996b32e0431fa2b3b9164697d588efceec56b1ef050d39a1b8550e0669c1a.
+
+### 2026-12-26: Win32 child-sector allocation
+
+* Ten C85750 calls in DA4AA0/DA5B80 read the heap at router+10 for
+  sector allocation, release and pointer-array growth. Four C908C0
+  calls use stride 4. Compiled helpers now make four router and two
+  reserve calls while preserving two distinct profiling references.
+* hkchild26a -> hksectorheap26a (1 unit, 3020 inputs): 119737 -> 119734
+  unresolved (-3, none added), unchanged 566 duplicates and 1431 startup
+  stops / 7180 reached. Gamebryo 0/0 and dynamics COFF checks passed.
+  /Od and /O2 processor and agent track tests passed, including 512-byte
+  sector allocation and release, borrowed slot reuse and heap growth.
+  No game image.
+* Next: verify both out-of-memory reads and the two byte-range copies.
+  Link log SHA256: 70a933f7cc7dc20fc50324ad029bc4e50edc472a089cf900d23c00b94489165c.
