@@ -29,6 +29,7 @@ public:
     hkpConvexShape(int iType, float fRadius);
     hkpConvexShape(FinishingFlag flag);
 
+    virtual bool isConvex() const { return true; } // PC slot 5: 0x00B606E0
     virtual int GetNumCollisionSpheres() const;
     virtual const hkSphere* GetCollisionSpheres(hkSphere* sphereBuffer) const;
     virtual void GetFirstVertex(hkVector4& v) const = 0;

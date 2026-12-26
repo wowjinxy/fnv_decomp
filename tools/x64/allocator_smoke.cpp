@@ -81,7 +81,6 @@ template<> hkEnum<hkpShapeType, hkUint32>::hkEnum() : m_kStorage(0) {}
 hkpShape::hkpShape(hkpShapeType type) : m_userData(0) { m_type = type; m_memSizeAndFlags = 0; }
 hkReal hkpShape::getMaximumProjection(const hkVector4&) const { throw std::logic_error("unexpected projection"); }
 const hkpShapeContainer* hkpShape::GetShapeContainer() const { throw std::logic_error("unexpected container"); }
-bool hkpShape::isConvex() const { throw std::logic_error("unexpected convex test"); }
 int hkpShape::CalcSizeForSpu(const PhysicsShape&, int) const { throw std::logic_error("unexpected SPU query"); }
 class Vector4Comparison {};
 Vector4Comparison hkpShape::CastRayBundle(const ShapeRayBundleCastInput&, ShapeRayCastOutputArray&,
@@ -589,6 +588,9 @@ bool CheckDispatcher()
         // A real Agent3 stream entry must select matching Agent2 callbacks
         // without clobbering the rest of this record or the following one.
         DispatchShape sphere(HK_SHAPE_SPHERE), capsule(HK_SHAPE_CAPSULE);
+        // The dispatch fixtures inherit the base implementation regardless
+        // of the type id used to select an agent.
+        CHECK(!sphere.isConvex() && !capsule.isConvex());
         hkpCdBody bodyA(&sphere, nullptr), bodyB(&capsule, nullptr);
         CollisionAgentContext context;
         context.m_dispatcher = &d;

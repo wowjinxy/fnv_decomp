@@ -94,7 +94,7 @@ public:
 
     virtual hkReal getMaximumProjection(const hkVector4& direction) const;
     virtual const hkpShapeContainer* GetShapeContainer() const;
-    virtual bool isConvex() const;
+    virtual bool isConvex() const { return false; } // PC slot 5: 0x0047C850
     virtual int CalcSizeForSpu(const PhysicsShape& input, int spuBufferSizeLeft) const;
     virtual void CalculateAabb(const hkTransform& localToWorld, hkReal tolerance, hkAabb& out) const = 0;
     virtual hkBool IntersectRayWithShape(const ShapeRayCastQuery& input, ShapeRayCastOutput& output) const = 0;

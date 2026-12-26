@@ -11,9 +11,12 @@ public:
     hkpSingleShapeContainer(hkpShape* child, int ref);
 
     virtual ~hkpSingleShapeContainer();
-    virtual hkpShapeKey GetFirstKey() const;
-    virtual hkpShapeKey GetNextShapeKey(hkpShapeKey oldKey) const;
-    virtual const hkpShape* GetShapeForKey(hkpShapeKey key, hkpShapeBuffer& buffer) const;
+    // PC table 0x010C6FD0: the container always has one key, even when
+    // the stored child is null. The lookup borrows it without using scratch.
+    virtual int GetNumChildShapes() const { return 1; }
+    virtual hkpShapeKey GetFirstKey() const { return 0; }
+    virtual hkpShapeKey GetNextShapeKey(hkpShapeKey) const { return ~hkpShapeKey(0); }
+    virtual const hkpShape* GetShapeForKey(hkpShapeKey, hkpShapeBuffer&) const { return m_childShape; }
 
     inline const hkpShape* getChild() const
     {

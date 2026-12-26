@@ -936,3 +936,24 @@ readbacks. The strict retained-input relink replacing only 0918 after the
 array checkpoint removed the getter and private descriptor (3 + 1 mentions):
 122870 -> 122868 unresolved, 595 duplicates unchanged, no other name or
 occurrence changes. Still LNK1120; not a clean build or gameplay test.
+
+### Win32 collision shapes: convexity and single-child access
+
+PC shape vtable slot 5 is false (0047C850) on the base and true (00B606E0)
+on hkpConvexShape. RTTI ancestry matched that distinction across 32 PC
+types and 34 preview plug-in types. No plug-in code or data is linked.
+All 18 affected units compiled. COFF comparison found 32 base and 16
+convex references across their tables (including repeated tables), all
+in slot 5; other entries are unchanged. Win32 allocator smoke including
+collision dispatch passed. Strict retained-input link: 122868 -> 122867
+unresolved (-18 mentions).
+
+PC single-container table 010C6FD0 slots 1/2/3/5 return one, key zero,
+the invalid key and the borrowed child at +4 respectively. Recompiled
+2152, 2172, 2207 and 2819; each table now overrides the count and the
+three getters resolve. Checked field offset and argument cleanup (ret 4
+and ret 8) in the Win32 output. The general container remains separate.
+Strict retained-input link: 122867 -> 122864 (-12 mentions); no other
+name or occurrence changes in either pass, duplicates 595, still LNK1120.
+Next: radio list ownership and shutdown; defer general container methods
+until their collection overrides have been checked.
