@@ -611,6 +611,31 @@ static void checkBuffers() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testBufferCompare() {
+    Heap heap;
+    hkMemoryRouter router;
+    router.setTemp(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        hkStringBuf buf;
+        static_assert(sizeof(buf) == 0x8c && sizeof(CompareBuf::R) == 1);
+        for (const char* left : {"", "A", "AZ", "\x7f", "\xff"}) {
+            std::strcpy(buf.m_string.m_data, left);
+            buf.m_string.m_iElementCount = std::strlen(left) + 1;
+            for (const char* right : {"", "A", "AZ", "\x80", "\xff"}) {
+                int order = std::strcmp(left, right);
+                assert(CompareBuf::StringBufCompare(&buf, nullptr, reinterpret_cast<unsigned>(right))
+                       == (order > 0) - (order < 0));
+                struct { CompareBuf::R result; unsigned char guard; } out = {false, 0xa5};
+                assert(CompareBuf::StringBufIsLessThan(&buf, nullptr, &out.result, reinterpret_cast<int>(right))
+                       == &out.result);
+                assert(out.result.value == (order < 0) && out.guard == 0xa5);
+            }
+        }
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void testOwnedStrings() {
     struct StringHeap : Heap {
         void blockFree(void* base, int bytes) override {
@@ -1202,6 +1227,7 @@ int main() {
     BinaryNamesTest::test();
     testStringMap();
     testOwnedStrings();
+    testBufferCompare();
     void* slots[5] = {};
     slots[4] = reinterpret_cast<void*>(&capture);
     void** table = slots;

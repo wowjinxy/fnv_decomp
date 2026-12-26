@@ -2731,3 +2731,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   -21 mentions), no additions, same 574 duplicates and 1431 startup
   blockers (7180 visited, 3020 objects). No executable or gameplay test.
   Link log SHA256: 38e91e7f33f3ae39dedb88fcfd618e495e9de1fd7be06a5f58c70c92a10a077d.
+
+### Win32 Havok case-sensitive string comparison (2026-12-26)
+
+* Matched the monitor, DDF070 collector, serialized class/resource,
+  debugger, singleton, trace and process factory comparisons to CB0FA0.
+  Preserved caller-side masks and null checks. D61680 returns the signed
+  comparison; D616C0 writes a single less-than byte to the hidden result.
+  Rebuilt 17 units. COFF shows 26 old calls replaced one for one by
+  calls to the existing const char* comparison, no other external changes.
+* Win32 /Od and /O2 text, packfile and ragdoll passed. The buffer
+  regression checks both return forms, 25 pairs including high bytes
+  and prefixes, the returned output address and its neighboring byte.
+* Strict hktagged26a -> hkcmp26a: 120817 -> 120810 (-7 names,
+  -22 mentions), no additions, same 574 duplicates and 1431 startup
+  blockers (7180 visited, 3020 objects). Still no executable. Review
+  remaining tagged cleanup sites by creator and heap, not name alone.
+  Link log SHA256: 002870cc12c830fb9c0bff42b1fffb3b86a736a1c5c48f6a83bae884e4b41f72.

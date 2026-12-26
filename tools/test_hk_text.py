@@ -143,6 +143,16 @@ def main():
         code += f'#include <{header}>\n'
     array = (sources / ARRAY).read_text(encoding='latin1')
     code += function(array, 'template <class T>\n__forceinline void hkArrayBase<T>::_setSize')
+    code += '#include <hkStringBuf.h>\n'
+    buf = (sources / 'src/staging/blk_00d60000_o2.cpp').read_text(encoding='latin1')
+    code += function(buf, 'template <typename T> __forceinline void hkArrayBase<T>::_setSize(')
+    code += function(buf, '__forceinline hkMemoryAllocator& hkContainerTempAllocator::get(').replace(
+        'static_cast<hkMemoryRouter*>(hkMemoryRouter_getInstance())->temp()', 'hkMemoryRouter::getInstance().temp()')
+    ctor = original[original.index('__forceinline hkStringBuf::hkStringBuf()'):original.index('namespace fnv_00e2f090 {')]
+    code += ctor.replace('ResourceTempAllocator(hkMemoryRouter_getInstance())', 'hkMemoryRouter::getInstance().temp()')
+    code += 'namespace CompareBuf {\n' + function(buf, '// @fnv 0x00d61680')
+    code += buf[buf.index('struct R\n'):buf.index('// @fnv 0x00d616c0')]
+    code += function(buf, '// @fnv 0x00d616c0') + '}\n'
     for addr in ('d46770', 'd468c0', 'd46b30', 'd46920'):
         code += function(array, '// @fnv 0x00' + addr)
     binary = (sources / BINARY).read_text(encoding='latin1')
