@@ -2144,3 +2144,22 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict hkcmp1 -> inicrt1: 122003 -> 122001 (-2 names, -3 mentions),
   no additions; same 575 duplicates and 1431 startup stops (7180
   visited). LNK1120. Next: D46D80 reflection ancestry checks.
+
+### Win32: hkClass ancestry and resource lookup
+
+* D46D80 walks the candidate's parents, comparing names, not class
+  addresses. Restored hkClass ownership, one-byte hkBool, name +0 and
+  parent +4. Observed both D46D40 reads, CB0FA0, D46D50 and ret 8 in
+  the rebuilt method. E055F0/E05030 check for a missing candidate
+  before forming the C++ reference, after both registry lookups.
+* test_hk_text.py --build out/hkerr1/x86 passed /Od and /O2 with the
+  production comparison, class methods and object lookup. The isolated
+  registry records lookup order and traps unrelated dispatch. Checked
+  self, different records with matching names, multiple levels, case
+  mismatch, absent candidate and no requested type. Pack and ragdoll
+  smoke tests passed both modes.
+* Strict inicrt1 -> hktype1 (1948/1951): 122001 -> 121998 (-3 names,
+  -6 mentions), no additions, same 575 duplicates and 1431 startup
+  stops (7180 visited). LNK1120 remains. Next: the resource destructor
+  at E04F80 also calls D46D80, but uses a global class at 01268748;
+  investigate that object's type and initialization independently.

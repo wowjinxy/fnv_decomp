@@ -11,7 +11,7 @@ from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
-from x64_hk_resources import PRIMARY, RESOURCE
+from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
 
 
 def main():
@@ -21,7 +21,8 @@ def main():
     cl, env = find_msvc('x86')
     methods = {
         STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140'),
-        REFLECTION: ('cb0fa0',),
+        REFLECTION: ('cb0fa0', 'd46d40', 'd46d50'),
+        OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660',),
         STREAM: ('cc0080', 'cc01c0'),
@@ -56,6 +57,8 @@ def main():
     event = function(simulation, '// @fnv 0x00d02e70')
     full = event[event.index('    if (count34'):event.index('    WriteTrace(')]
     original = (sources / PRIMARY).read_text(encoding='latin1')
+    obj = (sources / OBJECT).read_text(encoding='latin1')
+    code += obj[obj.index('namespace fnv_00e05030 {'):obj.index('}  // namespace fnv_00e05030')] + '}\n'
     variant = (sources / RESOURCE).read_text(encoding='latin1')
     assert 'S00e2e3f0_Obj' not in variant
     resources = original[original.index('struct S00e2e3f0_Pair'):original.index(

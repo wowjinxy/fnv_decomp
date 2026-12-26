@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cstdlib>
 #include <initializer_list>
 #include <xmmintrin.h>
 #include "hkStringPtr.h"
@@ -14,6 +15,7 @@
 #include "hkMemoryRouter.h"
 #include "hkArray.h"
 #include "hkResourceBase.h"
+#include <hkClass.h>
 #include <new>
 #include "hk_text_methods.inl"
 #include <intrin.h>
@@ -184,6 +186,51 @@ void hkMemoryResourceContainer::v18() { assert(false); }
 void hkMemoryResourceContainer::v1c() { assert(false); }
 void hkMemoryResourceContainer::v20() { assert(false); }
 hkMemoryResourceContainer* hkMemoryResourceContainer::getParent() throw() { return m_parent; }
+
+// No real registry is constructed by the loader. Trap any dispatch
+// except the recording fixture's +10 lookup below.
+namespace fnv_00e05030 {
+void Registry::unk0() { std::abort(); }
+void Registry::unk1() { std::abort(); }
+void Registry::unk2() { std::abort(); }
+void Registry::unk3() { std::abort(); }
+const hkClass* Registry::GetClassByName(const char*) { std::abort(); }
+}
+
+static void checkClassLookup() {
+    using namespace fnv_00e05030;
+    struct Lookup : Registry {
+        const hkClass* actual;
+        const hkClass* expected;
+        int calls = 0;
+        const hkClass* GetClassByName(const char* name) override {
+            assert(!std::strcmp(name, calls % 2 ? "Root" : "Leaf"));
+            return calls++ % 2 ? expected : actual;
+        }
+    } registry;
+    hkClass root{}, equal{}, middle{}, leaf{};
+    char a[] = "Root", b[] = "Root", c[] = "Middle", d[] = "Leaf";
+    root.m_name = a;
+    equal.m_name = b;
+    middle.m_name = c;
+    middle.m_parent = &equal;
+    leaf.m_name = d;
+    leaf.m_parent = &middle;
+    assert(root.hkClass_isSuperClass(root));
+    assert(root.hkClass_isSuperClass(equal));
+    assert(root.hkClass_isSuperClass(leaf));
+    assert(!leaf.hkClass_isSuperClass(root));
+    int payload = 42;
+    MyClass resource{0, 0, &payload, &leaf, &registry};
+    registry.actual = &leaf;
+    registry.expected = &root;
+    assert(resource.LookupByName(nullptr, false) == &payload && registry.calls == 0);
+    assert(resource.LookupByName("Root", false) == &payload);
+    b[0] = 'r';
+    assert(!resource.LookupByName("Root", true));
+    registry.actual = nullptr;
+    assert(!resource.LookupByName("Root", true) && registry.calls == 6);
+}
 
 static void checkResources(Reports& log) {
     using Pair = S00e2e3f0_Pair;
@@ -399,6 +446,7 @@ int main() {
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
     checkBuffers();
+    checkClassLookup();
     const char path[] = "x.a[2].b\"\xff";
     assert(hkString_strChr(path, '.') == path + 1);
     assert(hkString_strChr(path + 2, '.') == path + 6);
