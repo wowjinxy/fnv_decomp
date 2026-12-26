@@ -459,7 +459,69 @@ def _mesh_random(source, path):
             random.NextFloat4(delta.m128_f32);''')
 
 
+def _mesh_edge(source, path):
+    header = '#include "fnv_win32_mesh_edge.h"\n'
+    if path.startswith('src/staging/'):
+        start = source.index('struct PointerSlotArray\n{')
+        end = source.index('struct EdgeProcessor', start)
+        if source[start:end].count('DAT_0126ebe8') != 5:
+            raise ValueError('Review E195C0 empty edge binding')
+        return header + source[:start] + '''inline void registerEdge(EdgeNode* node, int tag)
+{
+    static_assert(offsetof(EdgeNode, edges) == 0x14);
+    const auto edge = FnvHavok::emptyMeshEdge();
+    node->edges[tag] = edge.triangle + edge.index;
+    if (edge.triangle)
+        reinterpret_cast<EdgeNode*>(edge.triangle)->edges[edge.index] =
+            reinterpret_cast<unsigned>(node) + tag;
+}
+''' + source[end:]
+
+    for address in ('ebf0', 'ebe8', 'ebec'):
+        source = _replace(source, 'extern unsigned int DAT_0126' + address + ';', '')
+    if path.endswith('_variant.cpp'):
+        start = source.index('    __forceinline static const S00e1c5e0_Edge& null()')
+        end = source.index('    __forceinline S00e1c5e0_Edge(', start)
+        return header + source[:start] + '''    __forceinline static S00e1c5e0_Edge null()
+    {
+        const auto e = FnvHavok::emptyMeshEdge();
+        return S00e1c5e0_Edge(reinterpret_cast<S00e1c5e0_Triangle*>(e.triangle), e.index);
+    }
+''' + source[end:]
+
+    start = source.index('    if ((DAT_0126ebf0 & 1u) == 0)')
+    end = source.index('\n}', start)
+    source = source[:start] + '''    const auto e = FnvHavok::emptyMeshEdge();
+    this->m_4c = e.triangle;
+    this->m_50 = e.index;''' + source[end:]
+    start = source.index('    static __forceinline const MeshLocation& none()')
+    end = source.index('    MeshLocation()', start)
+    source = source[:start] + '''    static __forceinline MeshLocation none() {
+        const auto e = FnvHavok::emptyMeshEdge();
+        return MeshLocation(e.triangle, e.index);
+    }
+''' + source[end:]
+    start = source.index('static __forceinline Pair nextBlank(')
+    end = source.index('\n', start)
+    source = source[:start] + '''static __forceinline Pair nextBlank() {
+    const auto e = FnvHavok::emptyMeshEdge();
+    Pair r;
+    r.a = e.triangle;
+    r.b = e.index;
+    return r;
+}''' + source[end:]
+    source = _replace(source, '''        unsigned state;
+        for (;;) {
+state=DAT_0126ebf0;selection.first=nextBlank(state);selection.second=nextBlank(state);''', '''        for (;;) {
+            selection.first=nextBlank(); selection.second=nextBlank();''')
+    return header + 'FnvHavok::MeshEdgeStorage FnvHavok::meshEdgeStorage{};\n' + source
+
+
 def port_mesh_arrays(source, path):
+    if path == 'src/staging/blk_00e00000_od_o2_nood_variant.cpp':
+        source = _mesh_edge(source, path)
+    if path == 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh_ehsc_noehsc_variant.cpp':
+        return _mesh_edge(source, path)
     if path in ('src/staging/blk_00d40000_o2.cpp',
                 'src/havok/common/internal/convexhull/hkgeometryutility_ehsc_noehsc_variant_rtm_variant.cpp',
                 'src/havok/common/internal/geometryprocessing/hkgeometryprocessing_gs_nogs_variant.cpp'):
@@ -494,5 +556,6 @@ def port_mesh_arrays(source, path):
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
     source = _attachments(_mesh_reset(_mesh_cleanup(source)))
+    source = _mesh_edge(source, path)
     source = _orphans(_mesh_items(source))
     return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_bounds(_mesh_positions(source), path)

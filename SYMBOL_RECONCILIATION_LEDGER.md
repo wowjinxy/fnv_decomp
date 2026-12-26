@@ -1584,3 +1584,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-2 names, -3 mentions), no additions, same 584 duplicates and 1431
   depth-six unresolved stops (7180 visited). Still LNK1120. Next:
   E22CA0 result initialization and E13660 distance queries.
+
+### Win32: share the empty mesh edge
+
+* E1C860, E19BAD and E22D31 initialize two words at 0126EBE8 and
+  0126EBEC, guarded by bit zero at 0126EBF0. Units 1893, 1894 and
+  2866 use one storage object instead of unrelated scalar declarations.
+  The two local accessors return values, avoiding placement construction
+  or reading an eight-byte object over a four-byte variable.
+* tools/test_mesh_bounds.py passed /Od and /O2: all three edge slots,
+  reciprocal connection, first-use flag preservation and reused storage.
+  Strict meshrandom1 -> meshedge1 (3020 objects): 122403 -> 122397
+  (-6 names, -8 mentions), no additions, 584 duplicates unchanged.
+  Same 1431 depth-six unresolved stops (7180 visited). Still LNK1120.
+  Next: E22CA0 calls at E132E6, E1359A, E13670 and E15090.

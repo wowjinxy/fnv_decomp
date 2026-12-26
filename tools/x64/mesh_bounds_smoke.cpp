@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
 #include "bounds_provider.inl"
 #include "random_provider.inl"
+#include "edge_provider.inl"
 
 int main()
 {
@@ -53,5 +54,21 @@ int main()
     random.NextFloat4(sample);
     if (sample[0] != 0.0f || random.m_i00 != 7)
         return 7;
+    auto& storage = FnvHavok::meshEdgeStorage;
+    storage = {{123, 2}, 4};
+    EdgeNode node, peer;
+    for (int i = 0; i != 3; ++i) {
+        node.edges[i] = 99;
+        registerEdge(&node, i);
+        if (node.edges[i] || storage.flags != 5)
+            return 8;
+    }
+    storage.empty = {reinterpret_cast<unsigned>(&peer), 1};
+    registerEdge(&node, 2);
+    MeshHit hit;
+    if (node.edges[2] != reinterpret_cast<unsigned>(&peer) + 1 ||
+        peer.edges[1] != reinterpret_cast<unsigned>(&node) + 2 || hit.m_type ||
+        hit.m_loc.m_tri != storage.empty.triangle || hit.m_loc.m_uiEdgeIndex != 1)
+        return 9;
     return 0;
 }
