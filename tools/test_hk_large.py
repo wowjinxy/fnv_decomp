@@ -28,9 +28,7 @@ def main():
             prepare_selected_tree(ROOT, src, [FREELIST, LARGE, STAGE, stats, BASE, THREAD, PAGES], 'x86')
         (scratch / 'methods.inl').write_text(list_methods(src), encoding='latin1')
         block = (src / LARGE).read_text(encoding='latin1')
-        # Exclude unrelated hkIArchive cleanup, not any allocator code.
         block = block[block.index('inline unsigned int hkLargeBlockAllocator::Chunk::'):]
-        block = block[:block.index('extern int DAT_0102e388')] + block[block.index('// @fnv 0x00dd8a90'):]
         for path, address in ((BASE, 'd60540'), (THREAD, 'd60500'), (STAGE, 'dd8d40'), (STAGE, 'dd8c20'),
                               (stats, 'dd8d70'), (FREELIST, 'dd8b60')):
             block += '\n' + function((src / path).read_text(encoding='latin1'), '// @fnv 0x00' + address)

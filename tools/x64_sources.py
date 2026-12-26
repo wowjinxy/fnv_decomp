@@ -69,6 +69,7 @@ from x64_hk_pages import port_pages
 from x64_hk_locks import port_locks
 from x64_hk_sweep import port_sweep
 from x64_hk_router_users import port_router_users
+from x64_hk_archive import port_archive
 from x64_hk_resources import port_hk_resources
 from x64_hk_classes import port_hk_classes
 from x64_hk_attributes import port_hk_attributes
@@ -1174,6 +1175,7 @@ def port_source(source, relative, arch='x64'):
         result = port_hk_classes(result, relative)
         result = port_win32_string_calls(result, relative)
         result = port_router_users(result, relative)
+        result = port_archive(result, relative)
     return result
 
 

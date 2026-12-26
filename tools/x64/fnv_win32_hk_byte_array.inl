@@ -4,7 +4,7 @@
 
 __forceinline hkMemoryAllocator& hkContainerHeapAllocator::get(const void*)
 {
-    return hkMemoryRouter::getInstance().heap();
+    return hkMemoryRouter::getInstancePtr()->heap();
 }
 
 template <class T>

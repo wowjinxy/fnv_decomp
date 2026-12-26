@@ -3349,3 +3349,28 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: remaining C908C0/C90940 users and DD8FE0 input archive
   owner, swap byte and reader slot. No claim of game startup.
   Link log SHA256: 4cf2b12ff731b0a69f26fc12c77ae1d5363c0d841ed8cf170c3c5c9bdbcabcfa.
+
+### 2026-12-26: Win32 Havok input archive and display geometry
+
+* DD9130/DD9110/DD91F0 retain the reader at +8, replace it add-first,
+  and release on destruction. DD9210 passes the unsigned size word
+  to the router heap. DD8FE0 reads before swapping 2/4/8-byte values;
+  DD90D0 is a raw byte read. DDABE0 sets swap off. Use the reader
+  status and read slots (+0C/+10), not invented per-caller classes.
+* DDACD0 appends 16-byte records. DDAC60 zeroes W; DDAC00 reads three
+  indices without changing material. DDAC80 takes a transform pointer.
+  CCE530 releases triangles then vertices, respecting borrowed buffers.
+  Changed the shared array heap lookup to the C85750 pointer getter;
+  checked the six affected objects for the corresponding relocation.
+* hkrouter26b -> hkarchive26c: 15 Win32 objects rebuilt. Router,
+  server, inspection and picking calls now use the shared methods.
+  Strict 120440 -> 120424 (-16 names, -18 mentions); none added,
+  same 567 duplicate names. 3020 inputs, 7180 visited and identical
+  1431 startup stops. No game EXE.
+* test_hk_archive (fresh and staged), test_hk_large, test_hk_sweep,
+  test_hk_text and test_hk_pack passed /Od and /O2. Real file reader,
+  self-replacement, EOF, byte order, geometry growth, borrowed storage
+  and size-word cleanup tested; not an end-to-end debugger session.
+* Next: DD91A0 constructs the memory-backed reader (E05B40) in borrowed
+  mode; keep DD9160 file-factory ownership and tag reader separate.
+  Link log SHA256: fcd9cf1b6f26ff1a322a2b9622d1e2395d78934691def3350757bbc9d0548901.
