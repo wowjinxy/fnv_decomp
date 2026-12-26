@@ -1,0 +1,237 @@
+"""Refresh the native Win32 Portboard from a verified incremental full link.
+
+Run after testing and pushing the measured revision. Dry run unless --write.
+This does not compile, advance x64, push changes or touch the legacy site.
+The operator must identify the tested revision and verified log together.
+The log does not in itself prove which sources produced the input objects.
+"""
+import argparse
+import gzip
+import hashlib
+import html
+import json
+import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from index_provider_families import index_log
+from link_x64 import summarize
+from x64_frontier import startup_frontier
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = 'https://github.com/wowjinxy/fnv_decomp'
+# Strict Win32 recipe: hash the complete response including options, libraries,
+# input names and order, ignoring only absolute object directories and EOLs.
+RECIPE = '6eb10e27bb9c5b76448eca6841670e14518bc943c4e0e36e4c7ed2f213aebab2'
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def git(*args, cwd=ROOT):
+    return subprocess.check_output(['git', *args], cwd=cwd, encoding='utf8').strip()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(',', ':'), ensure_ascii=True)
+
+
+def recipe(folder):
+    lines = (folder / 'link.rsp').read_text().splitlines()
+    paths = [Path(x[1:-1]) for x in lines if x.lower().endswith('.obj"')]
+    normalized = '\n'.join(Path(x[1:-1]).name if x.lower().endswith('.obj"') else x for x in lines)
+    require(digest(normalized.encode()) == RECIPE, 'strict Win32 link recipe changed; review before publishing')
+    units = json.loads((ROOT / 'build/units.json').read_bytes())['units']
+    tracked = set(git('ls-files', '-z').split('\0'))
+    sources = {}
+    stamp = (folder / 'link.log').stat().st_mtime_ns
+    for obj in paths:
+        require(obj.is_absolute() and obj.stat().st_mtime_ns <= stamp, 'missing or newer object')
+        with obj.open('rb') as stream:
+            header = stream.read(8)
+            require(header[:2] == b'\x4c\x01' or header == b'\x00\x00\xff\xff\x02\x00\x4c\x01',
+                    'non-Win32 object')
+        if re.match(r'^\d{4}-', obj.name):
+            source = units[int(obj.name[:4]) - 1]['source']
+            if (source in tracked and source.startswith(('src/', 'tools/', 'include/'))
+                    and re.fullmatch(r'[!-~]{1,512}', source) and not re.search(r'[:\\]', source)
+                    and not set(source.split('/')) & {'', '..', '.'}):
+                sources[obj.name] = source
+    return paths, sources
+
+
+def project(folder, expected_hash):
+    paths, sources = recipe(folder)
+    log = folder / 'link.log'
+    raw = log.read_bytes()
+    require(digest(raw) == expected_hash, 'link log is not the accepted measurement')
+    report = summarize(raw.decode('utf8', errors='replace'))
+    missing = report['unresolved']
+    dup = report['duplicate_definitions']
+    diagnostics = report['diagnostics']
+    require(set(diagnostics) == {'LNK2001', 'LNK2019', 'LNK2005', 'LNK1120'}
+            and diagnostics['LNK1120'] == 1 and not missing.keys() & dup.keys()
+            and raw.rstrip().endswith(f'LNK1120: {len(missing)} unresolved externals'.encode())
+            and not (folder / 'FalloutNV-x86.exe').exists(), 'not a complete blocked strict Win32 link')
+    hashes = {}
+    sites, extras = index_log(log, report, hashes, 'log')
+    require(hashes['log'] == expected_hash and not extras['unassigned'], 'unverified diagnostic sites')
+    frontier = startup_frontier(paths, '_WinMain@16', missing, 6)
+    stops = {s['symbol'] for s in frontier['stops']}
+    rows = []
+    for key, kind in [('unresolved', 'unresolved'), ('duplicate_definitions', 'duplicate')]:
+        for symbol, count in report[key].items():
+            references = sites[key][symbol]
+            require(len(references) == count and re.fullmatch(r'[!-~]{1,4096}', symbol)
+                    and not re.search(r'[/\\]|@gmail\.com|wowjinxy', symbol, re.I), 'non-public name or count mismatch')
+            files = {sources[x] for a, b, _, _ in references for x in (a, b) if x in sources}
+            rows.append([symbol, kind, count, symbol in stops, sorted(files)])
+    return sorted(rows)
+
+
+def totals(rows):
+    return dict(rows=len(rows), unresolved=sum(k == 'unresolved' for _, k, *_ in rows),
+                unresolved_occurrences=sum(n for _, k, n, *_ in rows if k == 'unresolved'),
+                duplicates=sum(k == 'duplicate' for _, k, *_ in rows),
+                duplicate_occurrences=sum(n for _, k, n, *_ in rows if k == 'duplicate'),
+                startup_unresolved=sum(s for _, k, _, s, _ in rows if k == 'unresolved'),
+                startup_duplicates=sum(s for _, k, _, s, _ in rows if k == 'duplicate'))
+
+
+def checked(site, target):
+    name = target['file']
+    require(re.fullmatch(r'native-x(?:86|64)-[0-9a-f]{16}\.bin', name), 'unexpected queue path')
+    data = (site / name).read_bytes()
+    require(digest(data) == target['sha256'] and len(data) == target['bytes'], 'queue checksum')
+    rows = json.loads(gzip.decompress(data))
+    require(all(target[k] == v for k, v in totals(rows).items()), 'queue counts')
+    return rows
+
+
+def single(text, regex, new):
+    result, replacements = re.subn(regex, lambda _: new, text)
+    require(replacements == 1, f'board template changed: {regex}')
+    return result
+
+
+def render(page, old, new, timestamp, commits, change):
+    # Do not rewrite a single previous row when updating the header and source links.
+    top, table = page.split('<tbody>\n<tr><td><a class="file"')
+    table = '<tr><td><a class="file"' + table
+    history, bottom = table.split('  </tbody></table></div><p>The first 16 measurements')
+    previous = old['commit']
+    sha = new['commit']
+    require(previous in history.splitlines()[-1] and sha not in history, 'history/metadata mismatch')
+    date = datetime.fromtimestamp(timestamp, timezone.utc)
+    stamp = date.strftime('%Y-%m-%d %H:%M:%S')
+    short = sha[:8]
+    for a, b in [(previous, sha), (previous[:8], short)]:
+        top = top.replace(a, b)
+        bottom = bottom.replace(a, b)
+    top = single(top, 'Win32 checkpoint · [^<]*', 'Win32 checkpoint · ' + date.strftime('%b %d, %Y · %H:%M UTC'))
+    top = single(top, r'\d+ commits ahead of main', f'{commits} commits ahead of main')
+    base = 'bd5ddd1a'
+    require(f'main at {base}' in top, 'need a new measured main baseline')
+    for label, key in [('Unique unresolved names', 'unresolved'),
+                       ('Unresolved diagnostic occurrences', 'unresolved_occurrences'),
+                       ('Unique unresolved names in the depth-six startup frontier', 'startup_unresolved')]:
+        top = single(top, f'<td>{label}</td><td>{old[key]:,}</td>', f'<td>{label}</td><td>{new[key]:,}</td>')
+    top = single(top, r'<td>Duplicate names / diagnostics</td><td>[^<]+',
+                 f'<td>Duplicate names / diagnostics</td><td>{new["duplicates"]:,} / {new["duplicate_occurrences"]:,}')
+    for label, value, drop in [('x86 unresolved names', f'{new["unresolved"]:,}', f'{122479-new["unresolved"]:,}'),
+                               ('Duplicates · x86 / x64', f'{new["duplicates"]:,} / 595', f'{584-new["duplicates"]:,} / 0')]:
+        top = single(top, f'<div>{label}</div><strong>.*?</b> vs main',
+                     f'<div>{label}</div><strong>{value}</strong><footer><b class="good">↓ {drop}</b> vs main')
+    require(new['startup_unresolved'] == 1431, 'update dashboard startup comparison before publishing')
+    summary = (f'Win32 removed {old["unresolved"]-new["unresolved"]:,} unresolved names and '
+               f'{old["duplicates"]-new["duplicates"]:,} duplicate names since {previous[:8]}. '
+               'No new diagnostic names appeared. The startup list is unchanged.')
+    top = single(top, r'<h2>What changed\?</h2>.*?<p><a class="link"',
+                 f'<h2>What changed?</h2><p>{summary}</p><h2>What was tested?</h2><p>{html.escape(change)}. '
+                 'The strict Win32 link used 3,020 objects, including reused inputs.</p>'
+                 '<h2>What remains?</h2><p>Neither build produces a game executable. '
+                 'The startup count is a dependency scan, not a launch test.</p><p><a class="link"')
+    n = len(history.splitlines())
+    top = single(top, f'{n} measured checkpoints', f'{n+1} measured checkpoints')
+    values = ''.join(f'<td>{new[k]:,}</td>' for k in
+                     ['unresolved', 'unresolved_occurrences', 'duplicates', 'duplicate_occurrences'])
+    row = (f'<tr><td><a class="file" href="{REPO}/commit/{sha}"><code>{short}</code></a><br>'
+           f'<time datetime="{stamp.replace(" ", "T")}Z">{stamp}</time></td>'
+           f'<td>Win32 working branch · {html.escape(change)}</td>{values}' + '<td>—</td>' * 4 + '</tr>\n')
+    bottom = single(bottom, r'(?:The latest \w+|Later measurements) used incremental compilation', 'Later measurements used incremental compilation')
+    return top + '<tbody>\n' + history + row + '  </tbody></table></div><p>The first 16 measurements' + bottom
+
+
+def refresh(args):
+    site = args.site.resolve()
+    sha = args.commit
+    require(re.fullmatch('[0-9a-f]{40}', sha), 'use complete measured Git SHA')
+    require(git('branch', '--show-current', cwd=site) == 'gh-pages' and not git('status', '--porcelain', cwd=site),
+            'need a clean, separate gh-pages checkout')
+    meta = json.loads((site / 'native-index.json').read_bytes())
+    old = meta['targets']['x86']
+    checked(site, meta['targets']['x64'])
+    prev = checked(site, old)
+    require(old['commit'] == meta['commit'] == meta['published_commit'], 'unexpected source metadata')
+    branch = meta['branch']
+    require(branch == 'fix/myptr-replace-1226', 'check source branch')
+    refs = {ref: key for key, ref in (l.split() for l in git('ls-remote', REPO + '.git',
+            'refs/heads/main', 'refs/heads/gh-pages', 'refs/heads/' + branch).splitlines())}
+    require(refs['refs/heads/main'] == 'bd5ddd1a557be3e9d2efb3a36f13afe004591324'
+            and refs['refs/heads/gh-pages'] == git('rev-parse', 'HEAD', cwd=site), 'review updated baseline')
+    tip = refs['refs/heads/' + branch]
+    git('merge-base', '--is-ancestor', old['commit'], sha)
+    git('merge-base', '--is-ancestor', sha, tip)
+    require(not git('diff', '--name-only', sha, '--', 'build', 'src', 'include', 'tools',
+                    ':(exclude)tools/refresh_native_board.py'), 'source changed since measured revision')
+    stamp = int(git('show', '-s', '--format=%ct', sha))
+    parent_stamp = int(git('show', '-s', '--format=%ct', sha + '^'))
+    require(parent_stamp <= (args.link / 'link.log').stat().st_mtime,
+            'log predates the previous checkpoint')
+    require(args.change.strip() and len(args.change) <= 240 and args.change.isprintable(),
+            'expected a single public summary line')
+    count = git('rev-list', '--count', refs['refs/heads/main'] + '..' + sha)
+    rows = project(args.link, args.sha256)
+
+    def names(data, startup=False):
+        return {(r[0], r[1]) for r in data if not startup or r[3]}
+
+    require(names(rows) <= names(prev) and names(rows, True) == names(prev, True),
+            'new diagnostics or changed startup; review before publishing')
+    payload = gzip.compress((compact(rows) + '\n').encode(), mtime=0)
+    fingerprint = digest(payload)
+    name = 'native-x86-' + fingerprint[:16] + '.bin'
+    spec = dict(commit=sha, **totals(rows))
+    meta.update(commit=sha, published_commit=sha)
+    meta['targets']['x86'] = dict(commit=sha, file=name, sha256=fingerprint, bytes=len(payload), **totals(rows))
+    js = (site / 'native.js').read_text(encoding='utf8')
+    js = single(js, "const commit='" + old['commit'] + "';", "const commit='" + sha + "';")
+    js = single(js, r'    x86:\{[^\n]*\},', '    x86:' + compact(spec) + ',')
+    page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count, args.change)
+    print(compact(meta['targets']['x86']))
+    if args.write:
+        require(not git('status', '--porcelain', cwd=site), 'site changed while validating')
+        if not (site / name).exists():
+            with (site / name).open('xb') as out:
+                out.write(payload)
+        checked(site, meta['targets']['x86'])
+        for path, text in [('native.js', js), ('index.html', page), ('native-index.json', compact(meta) + '\n')]:
+            (site / path).write_text(text, encoding='utf8', newline='\n')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('site', type=Path, help='clean gh-pages checkout')
+    parser.add_argument('link', type=Path, help='accepted strict Win32 folder with link.log and link.rsp')
+    parser.add_argument('--commit', required=True, help='verified source SHA, not an untested branch tip')
+    parser.add_argument('--sha256', required=True, help='verified link.log digest')
+    parser.add_argument('--change', required=True, help='public summary of the tested change')
+    parser.add_argument('--write', action='store_true', help='generate files in the site checkout for review')
+    refresh(parser.parse_args())
