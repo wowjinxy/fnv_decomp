@@ -2930,3 +2930,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: large-block server, including iterator/cleanup. Full allocator
   construction still blocked by the server and allocator virtual table.
   Link log SHA256: c435237909068515bcab23548d827970c206a7e7ddee5aaf74282568360c5d8b.
+
+### Win32 Havok large-block server (2026-12-26)
+
+* DD8D40 constructs 0xC4 bytes at owner +28h; +E8h is the server's
+  used counter. The owner's table begins at +ECh. DD7F10 is shared by
+  construction and DD7FC0 after page release. Removed duplicate reset
+  bodies from the six DC staging inputs. Confirmed all eight compiled
+  virtual slots against PC 010D7C34, including the non-deallocating
+  DD8DF0 entry for embedded storage. No imported server vtables.
+* DD8480 probes DD8180 before DD83C0 with a strict >256 byte remainder.
+  DD8010/DD80D0 use the same tree layout as free and garbage collection.
+  DD8A80 excludes 16 bytes; DD8A90 includes the header.
+* Strict hkfl26a -> hklg26c: 1780-1782 and 2845-2850 rebuilt; 3020 objects.
+  120630 -> 120606 unresolved (-24 names, -25 mentions), 572 -> 571
+  duplicates, no new names or increased mentions. Startup unchanged:
+  1431 names, 7180 visited. No game image. Both /Od and /O2 passed:
+  tools/test_hk_large.py and test_hk_free_lists.py (fresh and reused),
+  diagnostics, pack and ragdoll. Real free list + server over a recording
+  page provider: 32 bin indices, split/coalescing, retained page reuse,
+  critical allocations, release and embedded destruction. The outer
+  allocator still lacks its own table. Next: memory walk and statistics.
+  Link log SHA256: 00657234cce57682b0e3fe329dcd87ad2809d78edddbf4a9a8958e44969a76cd.
