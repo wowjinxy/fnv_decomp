@@ -1948,3 +1948,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   non-module units: 122176 -> 122164 unresolved, 578 -> 576 duplicates,
   no new names in either set. Same 1431 startup stops (7180 visited,
   3020 inputs); still LNK1120. Next: verify CC0280's writer chain.
+
+### Win32: Havok decimal output and bounded formatting
+
+* CC0280 formats %i into 0x2728 bytes and uses the same CC0080 writer
+  as CC01C0 and CC0410, not the private length-prefixed stream. Checked
+  PC calls from CEA030, DA30D0, CD0D00, D73430 and rebuilt COFF: +08
+  writer, +10 virtual write, ret 4 for the chainable methods. Scoped
+  the local mesh result enum to keep it distinct from hkResult.
+* Restored the global CB10D0 byte length and the signed CB0F50 return;
+  D61D00, CB0C70 and D62420 branch on negative. Both CB0F50 and CB0F60
+  use the legacy bounded CRT formatter corresponding to ECDDF1.
+* test_hk_text.py --build out/hktext3/x86 passed /Od and /O2 with a
+  recording vtable: signed limits, null/empty/embedded NUL, one write
+  per call, chaining, exact capacity, truncation and length-only queries.
+  Mesh bounds, mesh query and ragdoll pivot tests passed both modes.
+  Strict ragpivot2 -> hktext3 (five non-module units): 122164 -> 122158
+  unresolved (-25 mentions), no additions, 576 duplicates unchanged,
+  identical 1431 startup stops (7180 visited, 3020 inputs), LNK1120.
+  Next: DBDA20 version writer, its 16-byte DBC860 destination, and the
+  remaining CB0F60 callers with conflicting size and linkage declarations.
