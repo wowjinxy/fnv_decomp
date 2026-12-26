@@ -4568,3 +4568,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: CFA7D0 collision input copy and D93807 scratch cleanup.
   Full Win32 game does not link.
   Link log SHA256: 1baf8253e80f4602ff2589a278e4802771bf7cc26f8bde73aba3b409a8f5988a.
+
+### 2026-12-26: Win32 process collision input and spare sectors
+
+* CFA7D0 copies [0,18), [20,64), [68,6E) and [70,74) (hex) with a
+  second read of +04. Preserve each caller's pre-copy and leave the
+  spare pointer +64 alone. Checked six PC calls: D4CF94, CFA623,
+  D933BC, D02B6B, D031B1 and D0250E. Only the first five release
+  temporary 512-byte sectors via the thread heap, not an audio method.
+* hkcmd26a -> hkinput26a (5 units, 3020 inputs): 119776 -> 119768
+  unresolved (-8, none added), unchanged 567 duplicates, 1431 startup
+  stops / 7180 reached. Gamebryo 0/0. Dynamics object checks and /Od
+  and /O2 agent, island, system and queue tests passed. Compared every
+  byte of a 128-byte destination, checked distinct source and target
+  spare storage and verified the free sizes and null case.
+* Next: trace D02E70 and CFEDD0 across collision workers. No game image.
+  Link log SHA256: 78f8cf0ebbc2147138977619197f75cfb3feb812a2e6b7eb0518452fc03007ea.

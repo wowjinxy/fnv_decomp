@@ -786,6 +786,36 @@ static void checkCommandMachine(hkpWorld* world)
     }
 }
 
+static void checkProcessInput(hkMemoryRouter& router, bhkMemoryAllocator& original)
+{
+    JobTestHeap heap;
+    router.setHeap(&heap);
+    FnvProcessInput src, dst;
+    auto* source = reinterpret_cast<unsigned char*>(&src);
+    auto* result = reinterpret_cast<unsigned char*>(&dst);
+    for (int i = 0; i < 128; ++i) source[i] = static_cast<unsigned char>(i + 1);
+    std::memset(result, 0xcc, 128);
+    src.spare = heap.blockAlloc(512);
+    dst.spare = heap.blockAlloc(512);
+    void* spare = dst.spare;
+    assert(spare && src.spare && spare != src.spare);
+    unsigned char before[128];
+    std::memcpy(before, result, 128);
+    assert(dst.copyFields(src) == &dst && dst.spare == spare);
+    for (int i = 0; i < 128; ++i) {
+        bool copy = i < 0x18 || (i >= 0x20 && i < 0x64) ||
+                    (i >= 0x68 && i < 0x6e) || (i >= 0x70 && i < 0x74);
+        assert(result[i] == (copy ? source[i] : before[i]));
+    }
+    FnvProcessInput::releaseSpare(nullptr);
+    heap.expect(spare, 512);
+    FnvProcessInput::releaseSpare(dst.spare);
+    heap.expect(src.spare, 512);
+    FnvProcessInput::releaseSpare(src.spare);
+    assert(heap.next == 2);
+    router.setHeap(&original);
+}
+
 struct SectorHeap : JobTestHeap {
     int calls = 0, failAt = -1;
     void* allocated[18]{};
@@ -1228,6 +1258,7 @@ int main()
     hkMemoryRouter::replaceInstance(&router);
     checkModifiers(router);
     checkSectorResults(router, heap);
+    checkProcessInput(router, heap);
     checkJobGrowth(heap, 0, 0, 5);
     checkJobGrowth(heap, 1, 2, 5);
     checkJobGrowth(heap, 3, 3, 9);
