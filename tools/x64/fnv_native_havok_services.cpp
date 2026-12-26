@@ -7,6 +7,9 @@
 #include "hkError.h"
 #include "hkFileSystem.h"
 #include "hkStreamWriter.h"
+#if defined(_M_IX86) && !defined(FNV_HAVOK_SMOKE)
+#include "fnv_win32_hk_default_error.h"
+#endif
 
 #include <array>
 #include <cstdio>
@@ -24,7 +27,6 @@
 hkError* DAT_01268360 = nullptr;
 hkFileSystem* DAT_01268364 = nullptr;
 hkError* hkError::s_instance = nullptr;
-template<> hkSingleton<hkError>::hkSingleton() = default;
 template<> hkSingleton<hkFileSystem>::hkSingleton() = default;
 template<> hkError* hkSingleton<hkError>::s_instance = nullptr;
 template<> hkFileSystem* hkSingleton<hkFileSystem>::s_instance = nullptr;
@@ -32,6 +34,9 @@ template<> hkError& hkSingleton<hkError>::GetMonitorStream() { return *s_instanc
 template<> hkFileSystem& hkSingleton<hkFileSystem>::GetMonitorStream() { return *s_instance; }
 
 namespace {
+#if defined(_M_IX86) && !defined(FNV_HAVOK_SMOKE)
+using DefaultError = FnvHkDefaultError;
+#else
 // 0x00D2B4F0/D2B3E0: use the top section for id==-1, filter by id,
 // format with file and line only when both are supplied, and return 1
 // for assertions/errors. Do not hold the filter lock across a callback.
@@ -110,6 +115,7 @@ private:
     std::vector<int> sections_;
 };
 
+#endif
 using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;
 
 std::string NativePath(const char* name)

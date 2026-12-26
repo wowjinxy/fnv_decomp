@@ -21,6 +21,7 @@ from x64_hk_pack import BINARY, PACK, POINTER_MAP
 from x64_hk_layout import NATIVE, VERSION, PLATFORM
 from x64_hk_offset import OFFSET
 from x64_hk_ptr_lookup import TREE
+import x64_hk_tracer as trace_units
 from x64_hk_writers import MONITOR, MONITORS
 
 
@@ -226,9 +227,16 @@ def main():
     key_dtor = game_errors.split('// @fnv 0x00625bd0\n')[1].splitlines()[0]
     assert key_dtor == 'FnvHkErrorKeys::~FnvHkErrorKeys() = default;'
     code += key_dtor + '\n'
-    # Address-only sentinels for the two table stores. Never dispatch through
-    # these; neither definition is present in the strict game build.
-    code += 'char DAT_010ce5d4[4]; int DAT_0102e388;\n#include <fnv_win32_hk_error_filter.inl>\n'
+    code += '#include <fnv_win32_hk_error_filter.inl>\n'
+    for path, name in ((trace_units.LEAK, 'trace_slot'), (trace_units.ARRAY, 'calltree'),
+                       (trace_units.MODULE, 'symbols')):
+        assert f'#include "fnv_win32_hk_{name}.inl"' in (sources / path).read_text(encoding='latin1')
+    tracer = '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cstdio>\n'
+    tracer += '#include <fnv_win32_hk_symbols.inl>\n#include <fnv_win32_hk_trace_slot.inl>\n'
+    tracer += '#include <fnv_win32_hk_calltree.inl>\n'
+    tracer += (sources / trace_units.CAPTURE).read_text(encoding='latin1')
+    dump = (sources / trace_units.DUMP).read_text(encoding='latin1')
+    tracer += '\n' + dump[dump.index('static char DAT_01269a88;'):dump.index('struct dad340_quad')]
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]
@@ -287,12 +295,13 @@ def main():
         (work / 'hk_attribute_test.inl').write_text(lookup, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
         (work / 'hk_resource.inl').write_text(resources, encoding='latin1')
-        support = native_support(cl, env, work, sources, reflection=True)
+        (work / 'tracer.cpp').write_text(tracer, encoding='latin1')
+        support = native_support(cl, env, work, sources, reflection=True, diagnostics=True)
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + opt,
                             '/I' + tmp, '/I' + str(sources / 'include'),
-                            str(ROOT / 'tools/x64/hk_text_smoke.cpp'), '/Fe:' + str(exe),
+                            str(ROOT / 'tools/x64/hk_text_smoke.cpp'), 'tracer.cpp', '/Fe:' + str(exe),
                             '/Zc:sizedDealloc-', *support, '/link', '/OPT:REF'],
                            cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=15, check=True)

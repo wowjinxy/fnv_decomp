@@ -4,6 +4,10 @@
 #include "hkSingleton.h"
 
 class hkBool;
+class hkError;
+// hkDefaultError is constructed outside the services translation unit.
+// The empty singleton base owns no fields; publication is explicit.
+template<> inline hkSingleton<hkError>::hkSingleton() = default;
 
 // The retail hkError vtable has no concrete implementation of these six
 // operations. hkDefaultError / HavokError provide the actual handlers.

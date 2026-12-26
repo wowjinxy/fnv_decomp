@@ -433,6 +433,50 @@ static void checkResources(Reports& log) {
 }
 
 #include "hk_attribute_smoke.inl"
+#include <fnv_win32_hk_symbols.h>
+
+// Supply deterministic debug records, not machine-dependent PDB paths.
+static int __stdcall traceName(void* process, unsigned pc, unsigned* offset, FnvHkTrace::Symbol* out) {
+    assert(process && *offset == 0 && out->size == 24 && out->maxNameLength == 2024);
+    assert(pc != 4); // dump must stop before visiting the frame after WinMain
+    if (pc == 2)
+        return 0;
+    strcpy_s(out->name, pc == 3 ? "WinMain" : "Frame");
+    return 1;
+}
+
+static int __stdcall traceLine(void*, unsigned __int64 pc, unsigned*, FnvHkTrace::Line* out) {
+    assert(out->size == 24 && !out->fileName && !out->lineNumber);
+    out->fileName = "source";
+    out->lineNumber = static_cast<unsigned>(pc);
+    return 1;
+}
+
+static void checkSymbolOutput() {
+    using namespace FnvHkTrace;
+    Tracer* tracer = instance;
+    auto* table = tracer->functions;
+    assert(table->module && table->initialize && table->cleanup && table->symbol && table->line);
+    tracer->refresh();
+    auto original = *table;
+    table->symbol = traceName;
+    table->line = traceLine;
+    table->refresh = nullptr;
+    tracer->refresh();
+    Reports log;
+    unsigned pcs[] = {1, 2, 2, 3, 4};
+    tracer->dump(pcs, 5, Reports::record, &log);
+    assert(log.count == 4 && !strcmp(log.first, "source(1):'Frame'\n"));
+    assert(!strcmp(log.rows[2], "source(2):'(unknown)'\n") && !strcmp(log.rows[2], log.rows[3]));
+    *table = original;
+    unpublish(nullptr);
+    assert(!instance && tracer->m_referenceCount == 1 && table->module == original.module);
+    // Explicit destruction for the test process only; the PC lazy slot is static.
+    tracer->~Tracer();
+    assert(!table->module && table->state == 1 && !table->symbol && !table->cleanup);
+    assert(!table->line && !table->refresh && !table->getOptions && !table->setOptions);
+    assert(!table->walk && !table->functionTable && !table->moduleBase && !table->initialize);
+}
 
 static void checkDiagnostics() {
     bhkMemoryAllocator heap;
@@ -447,7 +491,8 @@ static void checkDiagnostics() {
     assert(!breaks && !log.count);
     DAT_01268360->enableAll();
     _hkErrorMessage("literal %s");
-    assert(breaks == 1 && log.count >= 2);
+    assert(breaks == 1 && log.count == 1);
+    assert(FnvHkTrace::instance && FnvHkTrace::instance->m_memSizeAndFlags == 0);
     assert(!std::strcmp(log.first, ".\\System\\Error\\hkError.cpp(40): [0x2636FE25] Error : literal %s\n"));
     hkReferencedObject object;
     object.m_memSizeAndFlags = 0xabcd;
@@ -1296,6 +1341,7 @@ int main() {
     assert(hkString_strCmp("aa\xff", "aa\x01") == 1);
     assert(hkString_strCmp("\x7f", "\x80") == -1);
     checkDiagnostics();
+    checkSymbolOutput();
     MatrixTest::check();
     QueueTest::check();
     HullTest::reportHullState(UINT_MAX, false);

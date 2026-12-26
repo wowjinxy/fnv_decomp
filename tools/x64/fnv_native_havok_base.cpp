@@ -102,6 +102,10 @@ void InitializeSingletons(State& state, Singleton* nodes, std::size_t count)
         // Names for hkError/hkFileSystem/hkStackTracer exist in the chain,
         // but their factories are null: hkError and hkFileSystem are installed
         // before this walk. Retail creates the tracer on the first assertion.
+        // The tracer has no factory but its lazy slot participates in
+        // reverse shutdown, including after a failed initialization.
+        if (!node.create && node.publish)
+            state.created[state.count++] = &node;
         if (node.create && !node.instance && !BuildSingleton(state, node))
             pending[countPending++] = &node;
     }

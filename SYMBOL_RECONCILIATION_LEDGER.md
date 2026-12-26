@@ -2850,3 +2850,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 objects). No EXE. Next: verify diagnostic message dispatch,
   callback signature, and stack tracing before unifying the two views.
   Link log SHA256: 4f50917c4f2b670c32ce5729e77ba04c4dcc5f29f52421cf81c4562926a1f3d5.
+
+### Win32 Havok diagnostic dispatch and stack traces (2026-12-26)
+
+* 010CE5D4 and 010D4DE4 now have compiler-built tables, verified via
+  COFF (9 and 3 slots). Production Win32 CreateDefaultError uses that
+  0x28-byte handler, not the alternate capture used by x64/standalone
+  base smoke. D2B3B0 still returns a single-byte hkBool via the hidden
+  result pointer and ret 8. Removed both table markers from text tests.
+* DA2BC0 constructs in zeroed storage (01269A90); slot 01269A84 is
+  published lazily and registered for reverse shutdown without startup
+  creation. DA2840 resolves Windows DbgHelp APIs (system directory only).
+  DA2B20 returns zero in the PC release; it does not walk the stack.
+  D5F0A0 still inserts the root with no frames; DA2D20 skips insertion.
+  DA2990 handles supplied frames and stops at WinMain.
+* Rebuilt 1742/1779/1810/1832/2838/2841 and services/base/boot. Initial
+  link exposed a missing singleton ctor; fixed by sharing the existing
+  specialization. Strict hkfilter26a -> hktrace26c 120718 -> 120677
+  (-41 unresolved, -44 mentions), 572 duplicates, no new names; startup
+  identical (1431 names, 7180 visited, 3020 objects). No executable.
+* /Od and /O2 tests: production service factory, sections/filter, no
+  spurious stack heading, real symbol API initialization and cleanup,
+  deterministic symbol/line callbacks for success, repeated missing
+  symbol and WinMain, shared call paths/limits. Pack and ragdoll passed.
+  Base-wide startup/shutdown is not proven. Next: leak allocator quit,
+  pointer-map storage and release (D5F640 is not the call tree itself).
+  Link log SHA256: d84a9237353ee4111770c377a1abd31d39e08294dc2b754235ebc5ba8396850b.

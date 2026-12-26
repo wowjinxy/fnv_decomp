@@ -4,6 +4,9 @@
 #include "fnv_native_havok_ref.h"
 #include "fnv_native_havok_types.h"
 #include "fnv_native_havok_trace.h"
+#if defined(_M_IX86)
+#include "fnv_win32_hk_tracer.h"
+#endif
 #include "hkVtableClassRegistry.h"
 #include "hkProcessFactory.h"
 
@@ -47,7 +50,11 @@ Singleton retailSingletons[] = {
     {"hkTypeInfoRegistry", CreateTypeInfoRegistry, nullptr, PublishTypeInfoRegistry}, // 0x00DB7A20
     {"hkDefaultClassNameRegistry", CreateDefaultClassNameRegistry, nullptr, PublishDefaultClassNameRegistry}, // 0x00DB79C0
     {"hkVtableClassRegistry", CreateVtableClassRegistry, nullptr, PublishVtableClassRegistry}, // 0x00DB7960
-    {"hkStackTracer", nullptr}, // lazy on assertion, not a startup factory
+#if defined(_M_IX86)
+    {"hkStackTracer", nullptr, nullptr, FnvHkTrace::unpublish},
+#else
+    {"hkStackTracer", nullptr},
+#endif
     {"hkTraceStream", CreateTraceStream, nullptr, PublishTraceStream}, // 0x00D87B90
     {"hkpUserShapePhantomTypeIdentifier", CreateUserShapePhantomTypeIdentifier, nullptr,
      PublishUserShapePhantomTypeIdentifier}, // 0x00D66730
