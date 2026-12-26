@@ -3836,3 +3836,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   seven freed. test_hk_entry.py passed the separate payload/lifecycle
   checks in both modes. Not a live world save or gameplay test.
   Link log SHA256: b5af1c1e0e64dcd044aebbc099596f123444bdc1273a404b594edec9a82463e1.
+
+### 2026-12-26: Win32 simple contact atoms
+
+* D92510 stores aligned bytes at +2 but allocates the D92440 bucket,
+  not the identity overload. D925B0 copies the 32-byte info region,
+  the live points, and the property words after the respective reserved
+  point counts. D92690 and D92740 share the atom type and one-byte
+  reallocation result. DCE180 uses that same allocator, bucket and
+  layout (assertions now on the shared 0x30 atom) and calls CB1260
+  using the existing unsigned-length declaration.
+* CFD9F0, D92FD0 and D93140 call C90940 with strides 2, 4 and 1,
+  respectively. These are array growth, not audio stream operations.
+* hkis26b -> hkat26b: rebuilt 2251, 2254, 2281, 2452 and 2836.
+  Strict 3020 inputs: 120150 -> 120141 (-9, none added). Duplicate
+  names 567 unchanged; 7180 visited, identical 1431 startup stops.
+  Gamebryo 14-provider standalone 0/0. Not a linked game.
+* test_hk_atom.py, test_hk_system.py and test_hk_entry.py passed
+  /Od and /O2. Verified bucket boundaries, untouched padding, per-point
+  streams after expansion/shrink, matching free sizes, and ownership.
+  Next: confirm CFDBE0 agent TIM invalidation and its collision input
+  at the end of DCE180 before connecting that remaining call.
+  Link log SHA256: ed9d856706c463953a2dd7a005ce417683a7a723e67f8f7f2d8d4fea7f214997.
