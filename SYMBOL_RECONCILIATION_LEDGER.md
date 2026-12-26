@@ -2023,3 +2023,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Only existing hkErrStream ctor/dtor gained a mention each.
   Next: CB1600 constructs D274C0 at buffer end minus 32; verify lifetime
   and the D27260/D27210 short-write path before connecting it.
+
+### Win32: Havok error streams and buffered writers
+
+* CB1600 embeds a 28-byte writer in a 32-byte tail. D274C0 borrows
+  the remaining area, reserving a NUL for text. Preserve allocation
+  flags; C903A0 adds (not removes) the balancing reference. CC0500
+  separately allocates the writer, not its buffer. D27460 owns its
+  aligned buffer via C85620/60. Use the PC's two parentless class
+  descriptors FBE250/FBEA70 and native virtual dispatch.
+* Removed a stale constructor reference exposed by the first relink.
+  PC CE61C0 and unit 1719 agree on 20 error streams, 95 text writes
+  and five name writes; CC9F60 has one allocated writer, five text
+  writes and destruction. No change to the matching VC9 sources.
+* test_hk_text.py --build out/hkbuf1/x86 now runs the hull messages
+  through production stream lifetime, allocation and writes. /Od and
+  /O2 passed, including 479-byte limit, spare bytes, both flag states,
+  short and repeated writes, seek, reference counts and sized frees.
+  Pack and ragdoll tests passed both modes.
+* Strict hkhull1 -> hkbuf2 (22 Win32 objects from hkbuf1): 122102 ->
+  122069 unresolved (-33 names, -87 mentions), none added. Same 576
+  duplicate names and 1431 startup stops (7180 visited, 3020 inputs).
+  LNK1120 remains. Next: CC05A0 tagged string insertion; the mapper
+  now requests hkOstream::WriteName along with units 1716 and 1950.

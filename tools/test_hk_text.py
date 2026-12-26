@@ -5,6 +5,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
+from link_x64 import compile_allocator, compile_global_new, compile_support
+from x64_hk_buffered import ALLOC, ROUTER, OSTREAM, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, STREAM, STRINGS
@@ -17,7 +19,9 @@ def main():
     sources = parser.parse_args().build.resolve() / 'sources'
     cl, env = find_msvc('x86')
     methods = {
-        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60'),
+        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280'),
+        ALLOC: ('c85620',),
+        ROUTER: ('c85660',),
         STREAM: ('cc0080', 'cc01c0'),
         MESH: ('cc0280',),
         PRINTF: ('cc0410',),
@@ -36,19 +40,31 @@ def main():
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
     hull = (sources / HULL).read_text(encoding='latin1')
     report = function(hull, 'static void reportHullState(')
+    for unit, header in ((OSTREAM, 'fnv_win32_hk_ostream.inl'), (WRITER, 'fnv_win32_hk_buffered.inl')):
+        include = f'#include "{header}"\n'
+        assert include in (sources / unit).read_text(encoding='latin1')
+        code += f'#include <{header}>\n'
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
+        support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
+                   compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
+                                   cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]
+        for part in ('memory', 'monitor', 'ref', 'services'):
+            support.append(compile_support(cl, env, work, 'fnv_native_havok_' + part,
+                                           (sources / 'include',), cxx=True, defines=('FNV_HAVOK_SMOKE',),
+                                           options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/O2', '/Gy')))
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + opt,
                             '/I' + tmp, '/I' + str(sources / 'include'),
-                            str(ROOT / 'tools/x64/hk_text_smoke.cpp'), '/Fe:' + str(exe)],
+                            str(ROOT / 'tools/x64/hk_text_smoke.cpp'), '/Fe:' + str(exe),
+                            '/Zc:sizedDealloc-', *support, '/link', '/OPT:REF'],
                            cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', opt, 'scalar, pointer, string dispatch and bounded formatting passed')
+            print('Win32', opt, 'formatting, hull diagnostics, buffered I/O and ownership passed')
 
 
 if __name__ == '__main__':

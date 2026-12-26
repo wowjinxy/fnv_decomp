@@ -1,0 +1,57 @@
+#include "fnv_win32_hk_buffered.h"
+#include "hkErrStream.h"
+#include "hkClass.h"
+#include "hkStatisticsCollector.h"
+#include <new>
+
+// @fnv 0x00cc00b0
+hkOstream::hkOstream(hkStreamWriter* destination) : m_writer(destination)
+{
+    if (destination)
+        destination->addReferenceLockUnchecked();
+}
+
+// @fnv 0x00cb1600
+// Three two-argument signatures name the same in-place error stream.
+// The PC reserves 32 bytes for the 28-byte writer. Placement preserves
+// the allocation flags: the extra reference protects nonzero flags.
+hkOstream::hkOstream(void* memory, int bytes) throw() : hkOstream(nullptr)
+{
+    const int capacity = bytes - 32;
+    m_writer = ::new (static_cast<char*>(memory) + capacity)
+        hkBufferedStreamWriter(memory, capacity, true);
+    m_writer->addReferenceLockUnchecked();
+}
+
+hkOstream::hkOstream(char* memory, int bytes) : hkOstream(static_cast<void*>(memory), bytes) {}
+hkErrStream::hkErrStream(void* memory, int bytes) throw() : hkOstream(memory, bytes) {}
+
+// @fnv 0x00cc0500
+hkOstream::hkOstream(char* memory, int bytes, hkBool string)
+    : m_writer(new hkBufferedStreamWriter(memory, bytes, string))
+{
+}
+
+// @fnv 0x00cc00e0
+hkOstream::~hkOstream() throw()
+{
+    if (m_writer)
+        m_writer->removeReferenceLockUnchecked();
+}
+
+hkErrStream::~hkErrStream() throw() = default;
+
+// @fnv 0x00cc04c0
+const hkClass* hkOstream::getClassType() const
+{
+    // FBE250, not the separate parented descriptor at 126EBA0.
+    static char name[] = "hkOstream";
+    static hkClass descriptor{name, nullptr, sizeof(hkOstream)};
+    return &descriptor;
+}
+
+// @fnv 0x00cc04a0
+void hkOstream::calcContentStatistics(hkStatisticsCollector* collector, const hkClass*) const
+{
+    collector->addChildObject("writer", m_writer, nullptr);
+}

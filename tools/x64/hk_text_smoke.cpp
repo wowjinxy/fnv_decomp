@@ -1,4 +1,5 @@
 #include <cassert>
+#include <initializer_list>
 #include <climits>
 #include <cstdarg>
 #include <cstdio>
@@ -6,6 +7,9 @@
 #include "fnv_win32_hk_text.h"
 #include "fnv_win32_hk_format.h"
 #include "hkErrStream.h"
+#include "fnv_win32_hk_pack.h"
+#include "fnv_native_havok_memory.h"
+#include "hkMemoryRouter.h"
 #include "hk_text_methods.inl"
 
 static int format(char* buf, int n, const char* fmt, ...) {
@@ -20,39 +24,19 @@ static int format(char* buf, int n, const char* fmt, ...) {
 static int calls;
 static const char* expected;
 static void* receiver;
-static char* message;
-static int length;
 static int __fastcall capture(void* self, void*, const void* buf, int count) {
     assert(self == receiver);
-    if (message) {
-        assert(count >= 0 && length + count < 480);
-        std::memcpy(message + length, buf, count);
-        length += count;
-        message[length] = 0;
-        ++calls;
-        return count;
-    }
     assert(count == static_cast<int>(std::strlen(expected)));
     assert(!std::memcmp(buf, expected, count));
     ++calls;
     return count;
 }
 
-// Supply the unresolved stream lifetime and error sink only in this test.
-static hkOstream* observed;
+// Only the diagnostic receiver is substituted in the hull path.
 static int reports;
-struct TestStream {
-    TestStream(char* dst, int size) {
-        assert(size == 512 && !message);
-        message = dst;
-        length = 0;
-    }
-    operator hkOstream&() const { return *observed; }
-    ~TestStream() { assert(message); message = nullptr; }
-};
 struct TestError {
     int message(int kind, int id, const char* text, const char* file, int line) {
-        assert(kind == 3 && text == ::message);
+        assert(kind == 3);
         assert(!std::strcmp(file, ".\\GeometryProcessing\\ConvexHull\\hkgpConvexHull.cpp"));
         assert(id == (reports ? 0x79f9d887 : 0x79f9d886));
         assert(line == (reports ? 334 : 328));
@@ -64,9 +48,101 @@ struct TestError {
 };
 static TestError sink;
 static TestError* DAT_01268360 = &sink;
-#define hkErrStream TestStream
 #include "hk_report.inl"
-#undef hkErrStream
+
+struct Heap : bhkMemoryAllocator {
+    int pending = 0;
+    void* blockAlloc(int bytes) override {
+        assert(!pending);
+        pending = bytes;
+        return bhkMemoryAllocator::blockAlloc(bytes);
+    }
+    void blockFree(void* raw, int bytes) override {
+        assert(pending == bytes && raw);
+        pending = 0;
+        bhkMemoryAllocator::blockFree(raw, bytes);
+    }
+};
+
+struct Sink : hkStreamWriter {
+    int allowance = 2, position = 0, flushes = 0;
+    char log[32] = {};
+    Sink() { m_memSizeAndFlags = sizeof(Sink); }
+    int write(const void* memory, int bytes) override {
+        const int n = allowance < bytes ? allowance : bytes;
+        assert(position + n <= sizeof(log));
+        std::memcpy(log + position, memory, n);
+        position += n;
+        allowance -= n;
+        return n;
+    }
+    void flush() override { ++flushes; }
+    int tell() const override { return position; }
+    hkResult seek(int offset, SeekWhence whence) override {
+        assert(whence == STREAM_SET && position == 7);
+        position = offset;
+        return HK_SUCCESS;
+    }
+};
+
+static void checkBuffers() {
+    Heap heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    alignas(16) char text[512];
+    for (int pattern : {0, 0xff}) {
+        std::memset(text, pattern, sizeof(text));
+        {
+            hkErrStream stream(text, sizeof(text));
+            auto* writer = stream.m_writer;
+            assert(static_cast<void*>(writer) == text + 480);
+            assert(writer->getReferenceCount() == (pattern ? 2 : 1));
+            assert(writer->m_memSizeAndFlags == (pattern ? 0xffff : 0));
+            assert(!std::strcmp(stream.getClassType()->m_name, "hkOstream"));
+            assert(stream.getClassType()->m_objectSize == 12);
+            assert(!std::strcmp(writer->getClassType()->m_name, "hkBufferedStreamWriter"));
+            assert(writer->getClassType()->m_objectSize == 28);
+            assert(writer->isOk() && writer->seekTellSupported());
+            char input[500];
+            std::memset(input, 'x', sizeof(input));
+            assert(writer->write(input, sizeof(input)) == 479);
+            assert(!writer->isOk() && writer->tell() == 479);
+            assert(!std::memcmp(input, text, 479) && !text[479]);
+            assert(writer->seek(19, hkStreamWriter::STREAM_END) == HK_SUCCESS && writer->tell() == 460);
+            assert(writer->seek(20, hkStreamWriter::STREAM_CUR) == HK_FAILURE && writer->tell() == 479);
+            assert(writer->seek(-1, hkStreamWriter::STREAM_SET) == HK_FAILURE && writer->tell() == 0);
+        }
+        short refs;
+        std::memcpy(&refs, text + 486, sizeof(refs));
+        assert(refs == 1 && !heap.pending);
+        for (int i = 508; i < 512; ++i)
+            assert(static_cast<unsigned char>(text[i]) == pattern);
+    }
+    {
+        hkOstream stream(text, 4, false);
+        assert(heap.pending == 28);
+        assert(stream.m_writer->write("abcd!", 5) == 4);
+        assert(!std::memcmp(text, "abcd", 4));
+    }
+    assert(!heap.pending);
+    Sink sink;
+    {
+        hkBufferedStreamWriter writer(&sink, 4);
+        assert(heap.pending == 84 && sink.getReferenceCount() == 2);
+        assert(!(reinterpret_cast<unsigned>(writer.m_buffer) & 63));
+        assert(writer.write("abcdef", 6) == 4 && writer.m_position == 4);
+        assert(sink.position == 2 && writer.tell() == 6);
+        sink.allowance = 20;
+        writer.flush();
+        assert(!writer.m_position && !std::memcmp(sink.log, "ababcd", 6));
+        assert(writer.write("Z", 1) == 1);
+        assert(writer.seek(0, hkStreamWriter::STREAM_SET) == HK_SUCCESS);
+        assert(sink.log[6] == 'Z' && writer.tell() == 0);
+    }
+    assert(sink.flushes == 2 && sink.getReferenceCount() == 1 && !heap.pending);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
 
 int main() {
     void* slots[5] = {};
@@ -114,10 +190,10 @@ int main() {
     expected = "err";
     auto* err = reinterpret_cast<hkErrStream*>(&object);
     assert(&err->operator<<("err") == err);
-    observed = out;
+    checkBuffers();
     reportHullState(UINT_MAX, false);
     reportHullState(0, true);
-    assert(!message && calls == 24 && reports == 2);
+    assert(calls == 18 && reports == 2);
     char buf[5] = "xxxx";
     assert(hkString_snprintf(buf, 3, "%i", 123) == 3);
     assert(!std::memcmp(buf, "123x", 4));
