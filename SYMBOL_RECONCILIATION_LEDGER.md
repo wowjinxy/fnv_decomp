@@ -4228,3 +4228,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   pool lifecycle. Game unlinked; next: D04990 and its D048E0
   fallback, keeping waiter words separate from active-job counts.
   Link log SHA256: 38566a492d6161870d6f4b35f97bb9e66c9c65b6d004d07d36c9e78ba878ac0c.
+
+### 2026-12-26: Win32 Havok job wait and notification
+
+* D04990 directly wakes an indexed waiter or falls through to D048E0.
+  Match ready work first, else search the eligible workers only when
+  work exists. D044F0 clears each unsigned pending word (+22) before
+  signalling once per waiter. The +00 active-job words are separate.
+  D043C0 forwards to D04390 ReleaseSemaphore, not wait. D043B0 jumps
+  to D04380 (one ECX receiver, infinite WaitForSingleObject). Verified
+  CPU pool, job queue, three world queries and DF7A60/DF9840 callers.
+* hkroute26a -> hkwake26a, rebuilt 1837/1839/1841/1842/2333/2786/
+  2807/2856, strict 3020 inputs: 120010 -> 119996 (-14, no additions).
+  Same 567 duplicates and 1431 startup stops, 7180 visited. Gamebryo
+  14 providers 0/0. Game does not link. No Bethesda library edits.
+* Win32 /Od and /O2 test_hk_constraint_owner.py checked direct,
+  preferred, general, idle and drain paths, high unsigned counts,
+  capacity failure and both wait paths with real Windows semaphores.
+  test_hk_system.py passed both modes. No in-game threading claim.
+  Next: split D05450 from unrelated particle SubObj; verify D05B50
+  nested setup assignment and D04400/D04420 lock ownership.
+  Link log SHA256: 16e7b5afe41c27ab840b548fa4846c0a29ad11e8cbf4f036da413c4803ae3970.

@@ -84,6 +84,7 @@ from x64_hk_union_find import port_union_find
 from x64_hk_island_split import port_island_split
 from x64_hk_constraint_owner import port_constraint_owner
 from x64_hk_runtime_storage import port_runtime_storage, port_memory_fill, port_memory_copy
+from x64_hk_job_wait import port_job_wait
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1210,6 +1211,7 @@ def port_source(source, relative, arch='x64'):
         result = port_constraint_info(result, relative)
         result = port_memory_fill(result, relative)
         result = port_memory_copy(result, relative)
+        result = port_job_wait(result, relative)
     return result
 
 

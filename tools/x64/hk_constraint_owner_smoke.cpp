@@ -303,6 +303,65 @@ static void checkPoolTable(bhkMemoryAllocator& heap)
     heap.blockFree(table, sizeof(PoolTable));
 }
 
+static void checkWakeups()
+{
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    PoolTable data{};
+    FUN_00d04370_cls sem[5]{};
+    for (int i = 0; i < 5; ++i) {
+        sem[i].m_hHandle = CreateSemaphoreA(nullptr, 0, 4, nullptr);
+        assert(sem[i].m_hHandle);
+        queue.semaphores[i] = &sem[i];
+    }
+    queue.semaphoreCount = 4;
+    queue.firstWorker = 1;
+    queue.workerLimit = 3;
+    queue.queueLimit = 9;
+    data.m_counts[0] = 9;
+    data.m_b21 = 0xab;
+    data.waiting[0] = 1;
+    data.waiting[1] = 2;
+    data.waiting[2] = 0x8001;
+    data.waiting[4] = 3;
+    auto check = [&](int chosen) {
+        for (int i = 0; i < 5; ++i)
+            assert(WaitForSingleObject(sem[i].m_hHandle, 0) == (i == chosen ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
+    };
+    queue.wakeOne(2, &data);
+    assert(data.waiting[2] == 0x8000);
+    check(2);
+    queue.wakeOne(4, &data);
+    check(-1);
+    data.m_entries[2].m_iNodeCount = 1;
+    queue.wakeOne(3, &data);
+    check(2);
+    data.waiting[2] = 0;
+    queue.wakeOne(8, &data);
+    check(1);
+    data.m_entries[2].m_iNodeCount = 0;
+    data.m_entries[9].m_iNodeCount = 1;
+    queue.wakePending(&data);
+    check(-1);
+    data.m_entries[8].m_iNodeCount = 1;
+    queue.wakePending(&data);
+    check(1);
+    queue.wakePending(&data);
+    check(-1);
+    data.waiting[3] = 2;
+    queue.wakeAll(&data);
+    assert(!data.waiting[0] && !data.waiting[3] && data.waiting[4] == 3);
+    assert(data.m_counts[0] == 9 && data.m_b21 == 0xab);
+    assert(hkSemaphore_acquire(&sem[0]) == WAIT_OBJECT_0);
+    assert(hkSemaphore_acquire_ForwardCall_00d043b0(&sem[3]) == WAIT_OBJECT_0);
+    check(3);
+    check(-1);
+    assert(hkSemaphoreBusyWait_release(&sem[4], 4));
+    assert(!hkSemaphoreBusyWait_release(&sem[4], 1));
+    for (auto& item : sem)
+        item.ForwardCall_00d04370();
+    queue.lock.close();
+}
+
 static void checkRoutes()
 {
     FnvJobQueueStorage queue{FnvHkLock(0)};
@@ -435,6 +494,7 @@ int main()
     checkPoolTable(heap);
     checkShutdown(router, heap);
     checkRoutes();
+    checkWakeups();
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

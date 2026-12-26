@@ -9,6 +9,7 @@ from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_union_find import OPS, SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT, JOBS, SEMAPHORE, MT_SYSTEM
+from x64_hk_job_wait import WAIT, FIND
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_hk_constraint_info import ATOM, DATA
 from x64_sources import prepare_selected_tree
@@ -21,7 +22,7 @@ def main():
         temp = Path(folder)
         src = temp / 'sources'
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
-        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM], 'x86')
+        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -51,6 +52,15 @@ def main():
         code += '#include <fnv_win32_hk_job_storage.h>\n#include <fnv_win32_hk_job_setup.inl>\n'
         code += '#include <fnv_win32_hk_job_shutdown.inl>\n'
         code += function(jobs, '// @fnv 0x00d04890')
+        semaphore = (src / SEMAPHORE).read_text(encoding='latin1')
+        code += function(semaphore, '// @fnv 0x00d04380')
+        code += function(semaphore, '// @fnv 0x00d04390')
+        code += function((src / WAIT).read_text(encoding='latin1'), '// @fnv 0x00d043b0')
+        code += function(jobs, '// @fnv 0x00d043c0')
+        assert 'fnv_win32_hk_job_wake.inl' in jobs
+        code += '#include <fnv_win32_hk_job_wake.inl>\n'
+        finder = (src / FIND).read_text(encoding='latin1')
+        assert finder.count('->wakeOne(') == 2 and finder.count('->wakeAll(') == 2
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
