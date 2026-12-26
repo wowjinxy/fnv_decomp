@@ -1731,3 +1731,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions. Same 1431 startup stops at depth six (7180 visited).
   Still LNK1120. Next: C7F4A0 finite check feeding C7F520 / C7F5B0,
   then E11E10 vertex normals and DEDF10.
+
+### Win32: Havok vector finite and unit-length tests
+
+* C7F4E0 / C7F500 read three / four coordinates via C7F4A0. Keep the
+  one-byte result buffer on the stack and the vector in ECX. COFF
+  confirms ret 4, and ret 8 for C7F520 / C7F5B0 with epsilon. Both
+  normalization paths subtract double 1.0 and use strict tolerance.
+* Twelve PC C7F520 calls (2 hull, 9 mesh, 1 clipping) and all twelve
+  rebuilt call sites pass through typed adapters. Fixed the undersized
+  ZPlane view without moving ZNode's index at +40 hex. CD4AF0 tests
+  three columns. CE4442, CE4601 and CE4668 reach CE2A00, which checks
+  the quaternion (all four lanes), then translation and scale (XYZ).
+* tools/test_vector_checks.py, test_mesh_query.py and test_aabb_index.py
+  passed Win32 /Od and /O2 including NaNs, infinities, epsilon boundaries,
+  adjacent result bytes and mapper transforms. Isolated tests, not gameplay.
+* Strict meshangle1 -> finite1: 10 rebuilt units, 3020 inputs, 122310 ->
+  122292 unresolved (-18 names, -19 mentions), no additions. Unchanged
+  581 duplicate names and 1431 depth-six startup stops (7180 visited).
+  LNK1120, no game image. Next: CB2110 -> CB2D70 -> CD4AF0 rotation
+  forwarding and the E11E10 vertex-normal callers.
