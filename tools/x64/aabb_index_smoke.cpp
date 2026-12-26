@@ -4,6 +4,7 @@
 #include "hkArray.h"
 #include "hkMemoryRouter.h"
 #include "hkMonitorStream.h"
+#include "fnv_win32_monitor_slot.h"
 #include "hkKdTreeCastCollector.h"
 #include "fnv_native_havok_memory.h"
 #include "fnv_native_allocator.h"

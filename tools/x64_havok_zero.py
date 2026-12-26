@@ -128,6 +128,10 @@ def port_havok_zero(source, path):
     if path.endswith('/blk_00dc0000_o2.cpp'):
         # DCD270 precedes the private SSE block for DD0FF0.
         return header + 'typedef __m128 LocalM128;\n' + source
+    if path.endswith('/blk_00cc0000_o2_rtm_variant.cpp'):
+        # The pivot reads the global vector before the first private
+        # SIMD typedef, which is inside namespace N (CD73E0).
+        return header + source
     if '} __m128, LocalM128;\n' in source:
         return source.replace('} __m128, LocalM128;\n', '} __m128, LocalM128;\n' + header, 1)
     return header + source

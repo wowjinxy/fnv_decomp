@@ -32,6 +32,7 @@ from x64_dict_arrays import port_dict_arrays
 from x64_mesh_arrays import port_mesh_arrays
 from x64_aabb_index import port_aabb_index
 from x64_kd_query import port_kd_query
+from x64_monitor_slot import port_monitor_slot
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1093,6 +1094,7 @@ def port_source(source, relative, arch='x64'):
     if arch == 'x86':
         result = port_aabb_index(result, relative)
         result = port_kd_query(result, relative)
+        result = port_monitor_slot(result, relative)
     return result
 
 

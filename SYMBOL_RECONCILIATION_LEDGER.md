@@ -1673,3 +1673,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, same 582 duplicate names and same 1431 unresolved
   startup stops at depth six (7180 visited). Still LNK1120.
   Next: reconcile verified monitor TLS index reads (0126835C).
+
+### Win32: shared Havok monitor slot
+
+* The existing native monitor owns the TLS index at PC 0126835C.
+  Reconciled scoped and typed references across 62 manifest units,
+  including the shape viewer and its unused helper copy. The three
+  private index wrappers read a DWORD at +0 and now use TlsGetValue
+  directly. Kept the independent router index separate. Fixed header
+  placement for the CC RTM variant so CD44E0 keeps its global SIMD zero.
+* Compared COFF code and relocations against meshkd4: 301 monitored
+  references before and after, now using the same index. Only units
+  2012/2333/2347 needed wrapper code changes. Win32 allocator smoke
+  passed main/worker slot isolation, detach and allocation checks.
+  AABB tests passed /Od and /O2. The final viewer edit was checked
+  by COFF and strict link, not a running debug viewer.
+* Strict meshkd4 -> monitorslot1 -> monitorslot2 (3020 objects):
+  122352 -> 122321 -> 122320 (-32 names, -74 mentions), none added,
+  identical 582 duplicate names and 1431 depth-six startup stops
+  (7180 visited). Still LNK1120. Next: E221E0 triangle collector,
+  DE9F10 point/triangle distance and its DE9E10 edge helper.

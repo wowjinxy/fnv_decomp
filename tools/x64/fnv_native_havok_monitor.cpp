@@ -6,6 +6,7 @@
 
 #include "hkMemoryRouter.h"
 #include "hkMonitorStream.h"
+#include "fnv_win32_monitor_slot.h"
 
 #include <new>
 #include <stdexcept>

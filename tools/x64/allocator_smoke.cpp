@@ -16,6 +16,7 @@
 #include "fnv_win32_mesh_reset.h"
 #endif
 #include "hkMonitorStream.h"
+#include "fnv_win32_monitor_slot.h"
 #include "fnv_native_havok_memory.h"
 #include "fnv_native_havok_system.h"
 #include "fnv_native_havok_services.h"
@@ -850,6 +851,7 @@ bool CheckHavokMemory()
     CHECK(hkBaseSystem_initThread(&main) == 0);
     auto* monitor = hkMonitorStream::getInstancePtr();
     CHECK(monitor && GetMemoryRouterC68() == &main && monitor->m_start.val() == nullptr);
+    CHECK(TlsGetValue(DAT_0126835c) == monitor);
     CHECK(hkBaseSystem_initThread(&main) == 0);
     CHECK(hkMonitorStream::getInstancePtr() == monitor);
     monitor->resize(256);
@@ -872,7 +874,7 @@ bool CheckHavokMemory()
         if (hkBaseSystem_initThread(&local) != 0)
             return;
         auto* other = hkMonitorStream::getInstancePtr();
-        const bool separate = other && other != monitor;
+        const bool separate = other && other != monitor && TlsGetValue(DAT_0126835c) == other;
         if (!separate) {
             hkBaseSystem_quitThread();
             return;
@@ -882,14 +884,16 @@ bool CheckHavokMemory()
         // Retail resize(0) destroys the current monitor stream, but does not
         // detach the thread's memory router.
         other->resize(0);
-        const bool released = !hkMonitorStream::getInstancePtr() && !FnvMemory::Size(buffer) &&
+        const bool released = !TlsGetValue(DAT_0126835c) && !hkMonitorStream::getInstancePtr() && !FnvMemory::Size(buffer) &&
                               hkMemoryRouter::getInstancePtr() == &local;
         hkBaseSystem_quitThread();
         workerPassed = released && !hkMemoryRouter::getInstancePtr();
     });
     monitorWorker.join();
     CHECK(workerPassed && hkMonitorStream::getInstancePtr() == monitor && GetMemoryRouterC68() == &main);
+    CHECK(TlsGetValue(DAT_0126835c) == monitor);
     CHECK(hkBaseSystem_quitThread() == 0 && !FnvMemory::Size(secondBuffer));
+    CHECK(!TlsGetValue(DAT_0126835c));
     CHECK(!hkMemoryRouter::getInstancePtr() && !hkMonitorStream::getInstancePtr());
     std::puts("Native Havok memory: typed router TLS, 16-byte alignment, reallocation, batch lifetime, and thread detach passed.");
     std::puts("Native Havok monitor: transactional attach, native record buffer resize/reset, thread isolation, and cleanup passed.");
