@@ -4290,3 +4290,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   short packet addJobQueueLocked requests distinct until payload
   extents are verified; two still use the original Win32 int ABI.
   Link log SHA256: b704881e59e4864a81579ad3710affa9f60a48d2af0eb9cf20cc83bda28148e6.
+
+### 2026-12-26: Havok worker number and job wait marker (Win32)
+
+* PC FBE810 / FDE270 own TLS index 012687C8. D054BE clears it,
+  D2CFC2 publishes the worker, D05840 reads the number for routing,
+  D95D51..D95D80 save, temporarily set 1, and restore. Keep this
+  separate from the monitor and memory router. Restored the PC
+  010CCD70 no-job marker; removed the misdeclared TLS imports.
+* hkjlock26a -> hkjthread26a, units 1837/1839/1841/1842/2347.
+  Strict 3020 inputs: 119967 -> 119960 (-7, no additions); unchanged
+  567 duplicates, 1431 startup stops / 7180 reached. Gamebryo 0/0.
+  Both Win32 optimization modes passed: constraint-owner including
+  two actual threads and preserved monitor, system, agent-track,
+  union-find. Still no game image. Next: D05840 and its four-argument
+  pop dispatcher; D04550 tail-jumps and must preserve jobOut.
+  Link log SHA256: 326c0a337023fe8267bd247006bc2102cd4debb5acdc05e6d30219c039f30ac5.

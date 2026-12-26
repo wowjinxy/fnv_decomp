@@ -355,6 +355,35 @@ static DWORD WINAPI probeJobLock(void* arg)
     return 1;
 }
 
+static DWORD WINAPI probeWorkerNumber(void*)
+{
+    assert(fnvJobThread() == nullptr);
+    fnvSetJobThread(reinterpret_cast<void*>(2));
+    void* previous = fnvJobThread();
+    assert(previous == reinterpret_cast<void*>(2));
+    fnvSetJobThread(reinterpret_cast<void*>(1));
+    assert(fnvJobThread() == reinterpret_cast<void*>(1));
+    fnvSetJobThread(previous);
+    assert(fnvJobThread() == previous);
+    return 0;
+}
+
+static void checkWorkerNumber()
+{
+    auto* monitor = &hkMonitorStream::getInstance();
+    assert(fnvJobThread() == nullptr);
+    fnvSetJobThread(reinterpret_cast<void*>(3));
+    HANDLE worker = CreateThread(nullptr, 0, probeWorkerNumber, nullptr, 0, nullptr);
+    assert(worker && WaitForSingleObject(worker, 3000) == WAIT_OBJECT_0);
+    DWORD result;
+    assert(GetExitCodeThread(worker, &result) && result == 0);
+    CloseHandle(worker);
+    assert(fnvJobThread() == reinterpret_cast<void*>(3));
+    assert(&hkMonitorStream::getInstance() == monitor);
+    fnvSetJobThread(nullptr);
+    assert(fnvJobThread() == nullptr);
+}
+
 static bool anotherThreadCanEnter(FnvJobQueueStorage& queue)
 {
     HANDLE thread = CreateThread(nullptr, 0, probeJobLock, &queue, 0, nullptr);
@@ -594,6 +623,7 @@ int main()
         assert(FnvConstraint::extraBytes[i] == ((i & 1) ? 80 : 0) + ((i & 2) ? 208 : 0) + ((i & 4) ? 80 : 0));
     hkMonitorStream::init();
     hkMonitorStream::getInstance().resize(512);
+    checkWorkerNumber();
     auto* world = reinterpret_cast<hkpWorld*>(worldData);
     Listener a, b;
     a.id = 1;

@@ -62,6 +62,7 @@ def main():
         code += '#include <fnv_win32_hk_job_wake.inl>\n'
         assert 'fnv_win32_hk_job_lock.inl' in jobs
         code += '#include <fnv_win32_hk_job_lock.inl>\n'
+        code += '#include <fnv_win32_hk_job_thread.inl>\n'
         code += function((src / base_system).read_text(encoding='latin1'), '// @fnv 0x00cbb960')
         code += function(jobs, '// @fnv 0x00d05450')
         setup = (src / WAIT).read_text(encoding='latin1')
