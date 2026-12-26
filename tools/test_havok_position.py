@@ -99,7 +99,7 @@ def main():
                             '/SUBSYSTEM:CONSOLE', '/INCREMENTAL:NO', '/OUT:' + image.name, test],
                            cwd=out, env=env, check=True)
             subprocess.run([image], cwd=out, check=True, timeout=15)
-            print('Win32', opt, 'proxy position, rotation and read order passed')
+            print('Win32', opt, 'proxy position, rotation, vector assignment and shape info passed')
 
 
 if __name__ == '__main__':

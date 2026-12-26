@@ -1338,3 +1338,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt BSHavok; 128 affected combinations each clear the hinge
   assignment without duplicates. Eight 5627 -> 5626; with Gamebryo
   5520 -> 5519. Standalone Gamebryo clean. Next: C84E20 and C9FB70.
+
+### Win32: shape construction info
+
+* C84E20 copies native +8 into the leading word, or zero. C9FB70
+  calls it, reloads the native pointer and writes +10 to output +4,
+  defaulting to 0.1f. Both allow a null receiver. Shared BSHavok code
+  retains ECX, one stack argument and ret 4. Nine compiled calls each.
+* 010C72BC is a read-only 3DCCCCCD with 24 scalar reads. Seven former
+  names now use one const float (23 external references; the helper
+  itself uses the compiler literal). Do not conflate 010C72C0.
+* 13 Win32 units. Strict 122595 -> 122573 (-22), none added; 584
+  duplicates, 1431 startup blockers unchanged. LNK1120. Position tests
+  /Od and /O2 verify null wrapper, absent native, live shape, and guards.
+  All 128 affected combinations clear only the old no-argument declaration,
+  no duplicates. Eight 5626 -> 5625; with Gamebryo 5519 -> 5518.
+  Standalone Gamebryo clean. Next: capsule factory CAB000 -> CAADE0.

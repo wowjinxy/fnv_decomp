@@ -25,6 +25,7 @@ from x64_proxy_velocity import port_proxy_velocity
 from x64_havok_zero import port_havok_zero
 from x64_havok_identity import port_havok_identity
 from x64_havok_assign import port_havok_assign
+from x64_shape_info import port_shape_info
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1052,6 +1053,7 @@ def port_source(source, relative, arch='x64'):
         result = port_havok_zero(result, relative)
         result = port_havok_identity(result, relative)
         result = port_havok_assign(result, relative)
+        result = port_shape_info(result, relative)
     # Use the tag from the defining header even when a list specialization
     # is instantiated before that header. MSVC encodes the first declaration.
     if 'class TES' in result:

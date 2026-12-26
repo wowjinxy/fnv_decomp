@@ -4,6 +4,7 @@
 #include "fnv_native_havok_rotate.inl"
 #include "fnv_win32_proxy_position.inl"
 #include "fnv_win32_havok_assign.h"
+#include "fnv_win32_shape_info.inl"
 #include "proxy_methods.inl"
 
 using namespace FnvCharacter;
@@ -31,6 +32,33 @@ static void __fastcall observe(PositionFields* controller)
 
 int main()
 {
+    {
+        struct Info {
+            unsigned int word;
+            float radius;
+            unsigned int untouched;
+        } out{42, -1.0f, 0x12345678};
+        FnvHavok::ObjectFields wrapper{};
+        FnvHavok::copyShapeInfo(nullptr, 0, &out);
+        assert(out.word == 0 && out.radius == -1.0f);
+        FnvHavok::copyConvexInfo(nullptr, 0, &out);
+        assert(out.word == 0 && out.radius == 0.1f);
+        out.word = 42;
+        out.radius = -1.0f;
+        FnvHavok::copyConvexInfo(&wrapper, 0, &out);
+        assert(out.word == 0 && out.radius == 0.1f);
+        unsigned char shape[0x14]{};
+        const unsigned int word = 0xfedcba98;
+        const float radius = 5.75f;
+        std::memcpy(shape + 8, &word, 4);
+        std::memcpy(shape + 0x10, &radius, 4);
+        wrapper.object = shape;
+        FnvHavok::copyShapeInfo(&wrapper, 0, &out);
+        assert(out.word == word && out.radius == 0.1f);
+        out.word = 0;
+        FnvHavok::copyConvexInfo(&wrapper, 0, &out);
+        assert(out.word == word && out.radius == radius && out.untouched == 0x12345678);
+    }
     {
         alignas(16) float source[] = {-3, 2.5f, -0.0f, 11};
         alignas(16) float output[] = {111, 0, 0, 0, 0, 222};
