@@ -177,6 +177,40 @@ def _mesh_reset(source):
     return source[:begin] + dtor.replace('audio allocator', 'Havok heap') + source[end:]
 
 
+def _attachments(source):
+    # Each recipient was checked against the ECX value at E114C0.
+    # The hull owner already has a concrete polymorphic builder at +E4.
+    start = source.index('struct Hull {')
+    end = source.index('// @fnv 0x00e13750', start)
+    source = source[:start] + _replace(source[start:end], ' __declspec(nothrow) void ReleaseSubobject();', '') + source[end:]
+    source = _replace(source, 'bool Hull::BuildHull() {\n ReleaseSubobject();',
+                      '''bool Hull::BuildHull() {
+ static_assert(offsetof(Hull, builder) == 0xe4 && sizeof(FUN_00d76ca0) == 20);
+ delete builder;
+ builder = nullptr;''')
+    for addr, owner, anchor, field in [
+            ('e11a90', 'S_00e11a90_Class', '    S_00e11a90_Node* head;', '    char pad18[0xe4 - 0x18];'),
+            ('e14a90', 'E14a90Owner', '    E14a90Node* m_tris;', '    char pad30[0xe4 - 0x30];'),
+            ('e1bd30', 'CutMesh', ', unke4, unke8,', '; Subobject* attachment; int unke8,'),
+            ('e1ce10', 'S_e1ce10_Mesh', 'int unke4;', 'Subobject* attachment;'),
+            ('e17f40', 'E17F40Hull', ',unke4,unke8,', '; Subobject* attachment; int unke8,')]:
+        start = source.index('struct ' + owner + ' {')
+        stop = source.index('\n};', start)
+        if 'pad' in field:
+            field = anchor + '\n' + field + '\n    Subobject* attachment;'
+        block = _replace(source[start:stop], anchor, field)
+        entry = source.index('// @fnv 0x00' + addr, stop)
+        end = source.index('\n}', entry)
+        declarations = block + source[stop:entry]
+        obsolete = next(line for line in declarations.splitlines() if 'void ReleaseSubobject()' in line)
+        declarations = _replace(declarations, obsolete, '')
+        body = _replace(source[entry:end], 'ReleaseSubobject();', 'FnvHavok::releaseMeshAttachment(attachment);')
+        source = source[:start] + declarations + body + source[end:]
+        stop = source.index('\n};', start) + 3
+        source = source[:stop] + f'\nstatic_assert(offsetof({owner}, attachment) == 0xe4);' + source[stop:]
+    return source
+
+
 def port_mesh_arrays(source, path):
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
@@ -204,4 +238,4 @@ def port_mesh_arrays(source, path):
         else:
             block = _arrays(block, addr)
         source = source[:start] + block + source[end:]
-    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_reset(_mesh_cleanup(source))
+    return '#include "fnv_win32_mesh_reset.h"\n' + _attachments(_mesh_reset(_mesh_cleanup(source)))

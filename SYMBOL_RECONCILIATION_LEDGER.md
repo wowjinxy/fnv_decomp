@@ -1498,3 +1498,14 @@ the topic-info, topic and quest field reads on DialogueItem.
   meshfree1 -> meshstate1: 122443 -> 122431 (-12 names, -13 mentions),
   none added, same 584 duplicates, same 1431 unresolved depth-six stops
   (7180 visited). Still LNK1120. Next: six E114C0 callers in unit 1893.
+
+### Win32: mesh attachments in geometry operations
+
+* Verified E114C0 calls from E11A90, E13750, E14A90, E17F40, E1BD30
+  and E1CE10. COFF checks: five calls pass the +E4 field to the tested
+  release method; the typed hull builder uses virtual delete (slot 0,
+  flag 1) before clearing +E4. No prior external definitions dropped.
+* Win32 allocator regression passed. Strict meshstate1 -> meshattach1
+  (3020 objects): 122431 -> 122425 (-6 names/mentions), none added,
+  same 584 duplicates, same 1431 depth-six stops (7180 visited).
+  Still LNK1120. Next: E22F90 pool release and E14A90 orphan removal.
