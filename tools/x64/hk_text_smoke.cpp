@@ -630,6 +630,15 @@ static void testOwnedStrings() {
         assert(heap.pending == 16 + size);
         hkString_strFree(reinterpret_cast<int>(copy));
         assert(!heap.pending);
+        const int length = static_cast<int>(size - 1);
+        for (int limit : {0, 1, length, length + 2}) {
+            const int used = limit < length ? limit : length;
+            char* clipped = hkString_strNdup(tag, limit, heap);
+            assert(clipped != tag && !std::memcmp(clipped, tag, used));
+            assert(clipped[used] == 0 && heap.pending == 16 + used + 1);
+            hkString_strFree(clipped, heap);
+            assert(!heap.pending);
+        }
     }
     hkMemoryRouter::easyFree(heap, nullptr);
     hkMemoryRouter::replaceInstance(nullptr);

@@ -2695,3 +2695,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   link. Next: reconcile the C declarations for CB1410 with the native
   heap-backed C++ implementation.
   Link log SHA256: fd93da7a2e72409ef45fc319bb53c82ec956f8ded02cc6e9570fea580e8dca2b.
+
+### Win32 Havok common string calls (2026-12-26)
+
+* Verified CB10D0 byte counts and CB1410 heap copies across serialization,
+  skeletons, debug streams and string buffers. The two actor variants
+  use the same string assignment at C7E64F. D61A50 passes a byte count
+  to CB1260, not a pointer. CB0AA0/CB0AD0 use the router heap; CB11B0
+  takes the caller's allocator. Shared the bounded copy and retained
+  the low-bit ownership tag in the assignment callers.
+* Rebuilt 25 units; checked COFF references and passed /Od and /O2
+  text, pack and ragdoll tests. Zero, short, exact and excess limits
+  produced independently owned, terminated data of the right allocation
+  size; all test allocations released. No in-game execution.
+* Strict hkvectors26b -> hkstrcalls26a: 120846 -> 120831 (-15 names,
+  -43 mentions), no additions, same 574 duplicates and 1431 startup
+  blockers (7180 visited). Still unresolved: three names for the
+  CB0B10 default slot and the RTM type-name copy at 2834.
+  Link log SHA256: 5d67543146e03bad83660b7c48cc7bbd40914de31008fba09788e238cdf8d136.

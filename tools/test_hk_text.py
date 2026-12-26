@@ -44,7 +44,7 @@ def main():
         OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660', 'c85690', 'c856c0'),
-        STREAM: ('cc0080', 'cc01c0', 'cb1160', 'cb1190'),
+        STREAM: ('cc0080', 'cc01c0', 'cb1160', 'cb1190', 'cb11b0'),
         MESH: ('cc0280',),
         PRINTF: ('cc0410',),
         POINTER: ('cc0120',),
