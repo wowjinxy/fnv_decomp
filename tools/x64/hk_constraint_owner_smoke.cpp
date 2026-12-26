@@ -316,7 +316,7 @@ static void checkJobSetup()
     for (int i = 5; i < 8; ++i)
         assert(raw[i] == 0x5a);
     assert(!setup.lists.data && !setup.lists.count && setup.lists.capacity == int(0x80000000u));
-    assert(hkDefaultPopJobFunc() == 0 && hkDefaultFinishJobFunc() == 1);
+    assert(hkDefaultPopJobFunc(nullptr, nullptr, nullptr, nullptr) == 0 && hkDefaultFinishJobFunc() == 1);
 
     int first[] = {11, 22, 33, 44};
     int second[] = {99, 100};
@@ -392,6 +392,83 @@ static bool anotherThreadCanEnter(FnvJobQueueStorage& queue)
     assert(GetExitCodeThread(thread, &result) && result <= 1);
     CloseHandle(thread);
     return result != 0;
+}
+
+static int __cdecl popTestJob(void* context, void* table, void* input, void* output)
+{
+    assert(static_cast<FnvJobQueueStorage*>(context)->table == table);
+    assert((reinterpret_cast<size_t>(input) & 15) == 0);
+    auto& item = *static_cast<S_00d056a0_Elem*>(input);
+    std::memcpy(output, input, sizeof(item));
+    return ++item.unk7c == 41 ? 1 : 0;
+}
+
+static DWORD WINAPI wakeJobFinder(void* context)
+{
+    auto& queue = *static_cast<FnvJobQueueStorage*>(context);
+    auto* table = queue.lockQueue(nullptr);
+    assert(table->waiting[2] == 1);
+    queue.wakeOne(2, table);
+    queue.unlockQueue(table);
+    return 0;
+}
+
+static void checkJobFinder()
+{
+    FnvJobQueueStorage queue{FnvHkLock(0)};
+    PoolTable data{};
+    queue.table = &data;
+    queue.pop = defaultPopDispatchFunc;
+    queue.handlers[1].pop = popTestJob;
+    queue.typeCount = 2;
+    queue.master = 2;
+    queue.workerSlots[0] = 1;
+    queue.semaphoreCount = 3;
+    FUN_00d04370_cls sem{CreateSemaphoreA(nullptr, 0, 2, nullptr)};
+    assert(sem.m_hHandle);
+    queue.semaphores[2] = &sem;
+    std::memset(queue.queryRules, 0xff, sizeof(queue.queryRules));
+    queue.queryRules[18] = 0;
+    queue.queryRules[19] = 1;
+    S_00d056a0_Elem item{}, out{};
+    item.unk00 = 0x100;
+    item.unk7c = 40;
+    auto& ring = data.m_entries[1];
+    ring = {&item, 1, 0, 0, 1};
+    fnvSetJobThread(reinterpret_cast<void*>(1));
+    auto find = [&](int wait) {
+        int result = queue.findJobInternal(-1, queue.lockQueue(nullptr), wait, &out);
+        assert(anotherThreadCanEnter(queue));
+        return result;
+    };
+    assert(find(1) == 0 && data.m_counts[1] == 1);
+    assert(out.unk7c == 40 && item.unk7c == 41 && ring.m_iNodeCount == 1);
+    assert(find(1) == 0 && data.m_counts[1] == 2);
+    assert(out.unk7c == 41 && item.unk7c == 41 && ring.m_iNodeCount == 0);
+    data.waiting[2] = 1;
+    assert(find(1) == 1 && data.waiting[2] == 0);
+    assert(WaitForSingleObject(sem.m_hHandle, 0) == WAIT_OBJECT_0);
+    fnvSetJobThread(nullptr);
+    assert(find(1) == 2);
+    data.m_i18 = 2;
+    assert(find(1) == 1);
+    auto& monitor = hkMonitorStream::getInstance();
+    auto* start = monitor.m_end.m_storage;
+    auto* locked = queue.lockQueue(nullptr);
+    HANDLE worker = CreateThread(nullptr, 0, wakeJobFinder, &queue, 0, nullptr);
+    assert(worker);
+    assert(queue.findJobInternal(-1, locked, 0, &out) == -1);
+    assert(WaitForSingleObject(worker, 3000) == WAIT_OBJECT_0);
+    CloseHandle(worker);
+    assert(!data.waiting[2] && monitor.m_end.m_storage == start + 24);
+    const char* names[2];
+    std::memcpy(&names[0], start, 4);
+    std::memcpy(&names[1], start + 12, 4);
+    assert(!std::strcmp(names[0], "TtNoJobAvailable") && !std::strcmp(names[1], "Et"));
+    data.m_counts[1] = 0x8000;
+    assert(find(1) == 2);
+    sem.ForwardCall_00d04370();
+    queue.lock.close();
 }
 
 static void checkWakeups()
@@ -624,6 +701,7 @@ int main()
     hkMonitorStream::init();
     hkMonitorStream::getInstance().resize(512);
     checkWorkerNumber();
+    checkJobFinder();
     auto* world = reinterpret_cast<hkpWorld*>(worldData);
     Listener a, b;
     a.id = 1;

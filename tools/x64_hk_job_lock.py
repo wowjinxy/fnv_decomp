@@ -1,6 +1,6 @@
 """Havok queue critical section ownership, Win32 only."""
 import re
-from x64_hk_job_wait import QUEUE, FIND, WAIT
+from x64_hk_job_wait import QUEUE, WAIT
 
 KD_BUILD = 'src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpukdtreebuildjob.cpp'
 INTEGRATE = 'src/havok/physics/dynamics/world/simulation/multithreaded/cpu/hkpcpuintegratejob.cpp'
@@ -8,7 +8,7 @@ SIMULATION = 'src/havok/physics/dynamics/world/simulation/multithreaded/hkpmulti
 
 
 def port_job_lock(s, path):
-    if path not in (QUEUE, FIND, WAIT, KD_BUILD, INTEGRATE, SIMULATION):
+    if path not in (QUEUE, WAIT, KD_BUILD, INTEGRATE, SIMULATION):
         return s
 
     def change(old, new, count=1):
@@ -57,9 +57,6 @@ def port_job_lock(s, path):
         change('hkJobQueue_addJobQueueLocked(output,', 'hkJobQueue_addJobQueueLocked(reinterpret_cast<int>(locked),')
         change('jobQueue->hkJobQueue_unlockQueue(output);', 'queue->unlockQueue(locked);')
         s += '#include "fnv_win32_hk_job_lock.inl"\n'
-    elif path == FIND:
-        change('    void hkJobQueue_unlockQueue(Refs* dynamicDataStorage);\n', '')
-        change('hkJobQueue_unlockQueue(data);', owner + 'unlockQueue(data);', 5)
     elif path == WAIT:
         remove('struct FnvCpu_FUN_00d04440_CpuScalar\n', '// 0x00d05de0', '0x00d04440')
     elif path == SIMULATION:

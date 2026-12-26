@@ -35,15 +35,19 @@ static_assert(offsetof(FnvJobSetup, enabled) == 4 && offsetof(FnvJobSetup, proce
 
 struct DispatchContext;
 struct DispatchNode;
-int __cdecl hkDefaultPopJobFunc();
+using FnvJobPop = int (__cdecl*)(void*, void*, void*, void*);
+int __cdecl hkDefaultPopJobFunc(void*, void*, void*, void*);
 int __cdecl hkDefaultFinishJobFunc();
-int __cdecl defaultPopDispatchFunc(void*, void*, void*);
+int __cdecl defaultPopDispatchFunc(void*, void*, void*, void*);
 int __cdecl Runtime_UpdateState_00d04570(DispatchContext*, int, DispatchNode*);
 
 struct FnvJobQueueStorage {
     FnvHkLock lock;
     PoolTable* table;
-    unsigned char dispatch[0x30 - 0x1c];
+    FnvJobPop pop;
+    void* finish;
+    int typeCount;
+    unsigned char dispatch[0x30 - 0x28];
     int queueBase;
     int queueLimit;
     struct Route {
@@ -64,11 +68,17 @@ struct FnvJobQueueStorage {
     int semaphoreCount;
     unsigned char queryRules[0xea - 0x90];
     signed char master;
-    unsigned char handlers[0x1a0 - 0xeb];
+    signed char workerSlots[5];
+    struct Handler {
+        int words[2];
+        FnvJobPop pop;
+        void* finish;
+    } handlers[11];
     struct Entry { int words[3]; };
     FnvJobBuffer<Entry> indexed;
     unsigned char trailing[0x14];
     int selectQueue(const void* job) const;
+    int findJobInternal(int newQueue, PoolTable* data, int waitStatus, void* output);
     void wakeOne(int index, PoolTable* data);
     void wakePending(PoolTable* data);
     void wakeAll(PoolTable* data);
@@ -90,5 +100,9 @@ static_assert(offsetof(FnvJobQueueStorage, firstWorker) == 0x4c && offsetof(FnvJ
 static_assert(offsetof(FnvJobQueueStorage, table) == 0x18 && offsetof(FnvJobQueueStorage, setup) == 0x58);
 static_assert(offsetof(FnvJobQueueStorage, ownsSemaphores) == 0x74);
 static_assert(offsetof(FnvJobQueueStorage, master) == 0xea);
+static_assert(offsetof(FnvJobQueueStorage, queryRules) == 0x90 && offsetof(FnvJobQueueStorage, defaultWorker) == 0x54);
+static_assert(offsetof(FnvJobQueueStorage, pop) == 0x1c && offsetof(FnvJobQueueStorage, typeCount) == 0x24);
+static_assert(offsetof(FnvJobQueueStorage, handlers) == 0xf0 && sizeof(FnvJobQueueStorage::Handler) == 16);
+static_assert(offsetof(FnvJobQueueStorage::Handler, pop) == 8);
 static_assert(offsetof(FnvJobQueueStorage, semaphores) == 0x78 && offsetof(FnvJobQueueStorage, semaphoreCount) == 0x8c);
 static_assert(offsetof(FnvJobQueueStorage, indexed) == 0x1a0 && sizeof(FnvJobQueueStorage) == 0x1c0);

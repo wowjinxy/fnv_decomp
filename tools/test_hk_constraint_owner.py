@@ -39,11 +39,11 @@ def main():
         code += function((src / STRING).read_text(encoding='latin1'), '// @fnv 0x00cb1280')
         code += function((src / STRING).read_text(encoding='latin1'), '// @fnv 0x00cb1260')
         jobs = (src / JOBS).read_text(encoding='latin1')
-        code += function(jobs, 'struct S_00d056a0_Elem\n{') + ';\n'
+        assert 'fnv_win32_hk_job_ring.h' in jobs
+        code += '#include <fnv_win32_hk_job_ring.h>\n'
         code += function(jobs, 'struct S_00d05020_Job\n{') + ';\n'
-        code += function(jobs, 'struct hkQueue128\n{') + ';\n'
         code += function(jobs, '// @fnv 0x00d056d0')
-        for name in ('Item', 'PoolTable', 'LunaCallbackItem'):
+        for name in ('Item', 'LunaCallbackItem'):
             code += function(jobs, 'struct ' + name + '\n{') + ';\n'
         assert 'fnv_win32_hk_job_setup.inl' in (src / MT_SYSTEM).read_text(encoding='latin1')
         assert 'fnv_win32_hk_job_shutdown.inl' in jobs
@@ -71,9 +71,9 @@ def main():
         code += function(setup, '// @fnv 0x00d043d0')
         code += function(setup, '// @fnv 0x00d043e0')
         finder = (src / FIND).read_text(encoding='latin1')
-        assert finder.count('->wakeOne(') == 2 and finder.count('->wakeAll(') == 2
-        assert finder.count('->unlockQueue(data)') == 5
-        assert finder.rindex('->unlockQueue(data)') < finder.rindex('hkSemaphore_acquire_ForwardCall_00d043b0(')
+        assert 'fnv_win32_hk_job_find.inl' in finder and jobs.count('->findJobInternal(') == 2
+        code += function(jobs, '// @fnv 0x00d04550')
+        code += '#include <fnv_win32_hk_job_find.inl>\n'
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')

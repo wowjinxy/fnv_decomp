@@ -4306,3 +4306,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   union-find. Still no game image. Next: D05840 and its four-argument
   pop dispatcher; D04550 tail-jumps and must preserve jobOut.
   Link log SHA256: 326c0a337023fe8267bd247006bc2102cd4debb5acdc05e6d30219c039f30ac5.
+
+### 2026-12-26: Win32 job search, pop dispatch and front requeue
+
+* D04FD5 and D05144 both hand the lock to D05840. Use the same
+  128-byte ring, queue and dynamic data as insertion and shutdown.
+  D05924 passes four arguments via +1c; D04550 tail-jumps through
+  +f8 + type*16 with the output pointer still on the stack. A result
+  of 1 requeues the modified aligned copy via D057F0 and D04990.
+  Preserve the signed active-count test, worker/master distinction,
+  lock handoff and the D05AC7 unlock before the D05B01 wait.
+* hkjthread26a -> hkjfind26a, 1839/1841/2134/2347/2352/2786/2807.
+  Strict 3020 inputs: 119960 -> 119957 (-3, no additions), unchanged
+  567 duplicates, 1431 startup stops / 7180 reached. Et has one fewer
+  mention but is still unresolved elsewhere. Gamebryo base 0/0.
+* /Od and /O2 passed: actual finder plus dispatcher, aligned callback
+  output vs modified requeue, one-entry wrap, all four return codes,
+  a second thread acquiring the lock to signal, both monitor markers,
+  system, union-find, agent-track. No game image. Next: trace queue
+  FinishInit and query-rule construction; verify short packet callers
+  separately before connecting them to full-size queue operations.
+  Link log SHA256: 00fd679fe7b4daf2242a44f087271c0d20f68d441e7ad27218fa6d0785bf6428.

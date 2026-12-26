@@ -39,6 +39,7 @@ int FUN_00d04370_cls::release(int count)
     elif path in (CPU, WORLD, WAIT):
         change('int __fastcall hkSemaphore_acquire(void*);', '', {CPU: 2, WORLD: 3, WAIT: 1}[path])
         if path == WAIT:
+            change('int __cdecl hkDefaultPopJobFunc()', 'int __cdecl hkDefaultPopJobFunc(void*, void*, void*, void*)')
             s = '#include "fnv_win32_hk_job_storage.h"\n' + s
             region('struct ArrayAllocator\n', '// @fnv 0x00d05dd0', ['0x00d05b50'],
                    '#include "fnv_win32_hk_job_assign.inl"')
@@ -103,28 +104,36 @@ int __cdecl hkSemaphoreBusyWait_release(FUN_00d04370_cls* semaphore, int count)
             change(f'    void {decl};\n', '')
             change(call, f'reinterpret_cast<FnvJobQueueStorage*>(this)->wakeOne({index}, reinterpret_cast<PoolTable*>({data}))')
         s += '\nstatic_assert(offsetof(PoolTable, waiting) == 0x22);\n#include "fnv_win32_hk_job_wake.inl"\n'
+        # Use one ring implementation and one dynamic table for both queue units.
+        for tag, addresses, body in (
+            ('S_00d056a0_Elem', [], '#include "fnv_win32_hk_job_ring.h"'),
+            ('hkQueue128', ['0x00d057f0', '0x00d057a0'], ''),
+            ('PoolTable', [], ''),
+        ):
+            start = 'struct ' + tag + '\n{'
+            a = s.index(start)
+            b = s.index('\n};', a) + 3
+            if re.findall(r'// @fnv (\w+)', s[a:b]) != addresses:
+                raise ValueError(f'{path}: recheck {tag}')
+            s = s[:a] + body + s[b:]
+        change('typedef int(__cdecl* DispatchHandler)(void*, void*, void*);', '')
+        change('int __cdecl defaultPopDispatchFunc(void* context, void* argument, void* item)',
+               'int __cdecl defaultPopDispatchFunc(void* context, void* argument, void* item, void* output)')
+        change('''    index *= 16;
+    return (*(DispatchHandler*)((char*)context + 0xf8 + index))(context, argument, item);''',
+               '    return static_cast<FnvJobQueueStorage*>(context)->handlers[index].pop(context, argument, item, output);')
+        for data, output, args, dest in (
+            ('Registry', 'int jobOut', 'index, phase.registry, waitStatus, jobOut',
+             'index, reinterpret_cast<PoolTable*>(phase.registry), waitStatus, reinterpret_cast<void*>(jobOut)'),
+            ('S_00d05020_DynamicData', 'S_00d05020_Job& jobOut', 'queueIndex, data, waitStatus, jobInOut',
+             'queueIndex, reinterpret_cast<PoolTable*>(data), waitStatus, &jobInOut'),
+        ):
+            change(f'    int hkJobQueue_findJobInternal(int queueIndexOfNewJob, {data}* data, int waitStatus, {output});\n', '')
+            change(f'hkJobQueue_findJobInternal({args})',
+                   f'reinterpret_cast<FnvJobQueueStorage*>(this)->findJobInternal({dest})')
     elif path == FIND:
-        s = '#include "fnv_win32_hk_job_storage.h"\n' + s
-        for name in ('hkDefaultPopJobFunc', 'hkDefaultFinishJobFunc', 'defaultPopDispatchFunc',
-                     'Runtime_UpdateState_00d04570'):
-            change(f'void {name}();\n', '')
-        change('void __cdecl GetProcessorCount(unsigned int* out);', '')
-        s, n = re.subn(r'^(?:void|int) (?:__cdecl )?hkSemaphoreBusyWait_release\([^;\n]+\);\n', '', s, flags=re.M)
-        if n != 6:
-            raise ValueError('recheck RTM semaphore declarations')
-        change('void __cdecl hkSemaphore_acquire_ForwardCall_00d043b0(int value);', '')
-        change('int* m_iSlotIds[5];', 'FUN_00d04370_cls* m_iSlotIds[5];')
-        change('(int)m_iSlotIds[', 'm_iSlotIds[', 2)
-        change('    void RemoveItemReference(int index, Refs* refs);', '')
-        change('    void ReleasePendingCounts(Refs* refs);', '')
-        owner = 'reinterpret_cast<FnvJobQueueStorage*>(this)->'
-        change('RemoveItemReference(cur, refs)', owner + 'wakeOne(cur, reinterpret_cast<PoolTable*>(refs))')
-        change('RemoveItemReference(queueIndexOfNewJob,data)', owner + 'wakeOne(queueIndexOfNewJob, reinterpret_cast<PoolTable*>(data))')
-        change('ReleasePendingCounts(data)', owner + 'wakeAll(reinterpret_cast<PoolTable*>(data))', 2)
-        change('Bucket20 buckets[1];', 'Bucket20 buckets[16];')
-        s += '''
-static_assert(offsetof(Host, m_iSlotIds) == 0x78 && offsetof(Host, bEA) == 0xea);
-static_assert(offsetof(Refs, pending) == 0x22 && offsetof(Refs, buckets) == 0x2c);
-static_assert(sizeof(Bucket20) == 20 && offsetof(Bucket20, m_uiItemCount) == 16);
-'''
+        # RTM variant contains only D05840 and private views of queue types.
+        if re.findall(r'// @fnv (\w+)', s) != ['0x00d05840']:
+            raise ValueError(f'{path}: recheck finder unit')
+        return '#include "fnv_win32_hk_job_find.inl"\n'
     return '#include "fnv_win32_hk_semaphore.h"\n' + s
