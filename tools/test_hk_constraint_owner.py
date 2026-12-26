@@ -22,7 +22,8 @@ def main():
         temp = Path(folder)
         src = temp / 'sources'
         units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS, ATOM, DATA, JOBS]
-        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND], 'x86')
+        base_system = 'src/havok/common/base/system/hkbasesystem.cpp'
+        prepare_selected_tree(ROOT, src, units + [SEMAPHORE, MT_SYSTEM, WAIT, FIND, base_system], 'x86')
         assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
@@ -59,6 +60,13 @@ def main():
         code += function(jobs, '// @fnv 0x00d043c0')
         assert 'fnv_win32_hk_job_wake.inl' in jobs
         code += '#include <fnv_win32_hk_job_wake.inl>\n'
+        code += function((src / base_system).read_text(encoding='latin1'), '// @fnv 0x00cbb960')
+        code += function(jobs, '// @fnv 0x00d05450')
+        setup = (src / WAIT).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_job_assign.inl' in setup
+        code += '#include <fnv_win32_hk_job_assign.inl>\n'
+        code += function(setup, '// @fnv 0x00d043d0')
+        code += function(setup, '// @fnv 0x00d043e0')
         finder = (src / FIND).read_text(encoding='latin1')
         assert finder.count('->wakeOne(') == 2 and finder.count('->wakeAll(') == 2
         reader = (src / READER).read_text(encoding='latin1')

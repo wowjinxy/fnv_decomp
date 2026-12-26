@@ -38,11 +38,49 @@ int FUN_00d04370_cls::release(int count)
 ''')
     elif path in (CPU, WORLD, WAIT):
         change('int __fastcall hkSemaphore_acquire(void*);', '', {CPU: 2, WORLD: 3, WAIT: 1}[path])
+        if path == WAIT:
+            s = '#include "fnv_win32_hk_job_storage.h"\n' + s
+            region('struct ArrayAllocator\n', '// @fnv 0x00d05dd0', ['0x00d05b50'],
+                   '#include "fnv_win32_hk_job_assign.inl"')
     elif path == QUERY:
         change('void __cdecl hkSemaphoreBusyWait_release(void* object, int value);', '')
         for member in ('member10', 'm_p10'):
             change(f'void* {member};', f'FUN_00d04370_cls* {member};')
     elif path == QUEUE:
+        region('void __cdecl GetProcessorCount(unsigned int* out);', '// InitHookTable',
+               ['0x00d05450'], '''void __cdecl GetProcessorCount(int* out);
+
+// @fnv 0x00d05450
+void FnvJobSetup::initialize()
+{
+    lists = {nullptr, 0, static_cast<int>(0x80000000u)};
+    rules = 1;
+    int count;
+    GetProcessorCount(&count);
+    processorCount = count;
+    enabled = 1;
+}
+''')
+        region('struct SrcCfg\n', 'struct PoolTable\n', [], '''struct SrcCfg
+{
+    FnvJobSetup setup;
+    int m_i18;
+};
+static_assert(offsetof(SrcCfg, m_i18) == 0x18);
+''')
+        region('void hkDefaultPopJobFunc();', 'struct FUN_00d05490 : FnvHkLock', [], '')
+        # The implicit SubObj constructor otherwise binds to a particle
+        # emitter in 2780. Initialize the setup before the indexed array.
+        change('    SubObj m_sub;', '''    struct Setup : FnvJobSetup {
+        Setup() noexcept { initialize(); }
+    } m_sub;''')
+        change('m_sub.UpdateState_00d05b50(pConfig);', 'm_sub.assign(pConfig->setup);')
+        change('    D05490Array m_aiIndexedValues;', '''    D05490Array m_aiIndexedValues;
+    unsigned char trailing[0x14];''')
+        s += '''
+static_assert(offsetof(FUN_00d05490, m_sub) == 0x58 && offsetof(FUN_00d05490, m_slots) == 0xf0);
+static_assert(offsetof(FUN_00d05490, m_aiIndexedValues) == 0x1a0 && sizeof(FUN_00d05490) == 0x1c0);
+'''
         region('void hkSemaphoreBusyWait_release(void*, int);', 'struct S_00d056a0_Elem\n', ['0x00d04990'])
         region('struct CallTarget\n', 'struct FUN_00d04450_cls\n', ['0x00d043c0'], '''// @fnv 0x00d043c0
 int __cdecl hkSemaphoreBusyWait_release(FUN_00d04370_cls* semaphore, int count)
@@ -67,6 +105,10 @@ int __cdecl hkSemaphoreBusyWait_release(FUN_00d04370_cls* semaphore, int count)
         s += '\nstatic_assert(offsetof(PoolTable, waiting) == 0x22);\n#include "fnv_win32_hk_job_wake.inl"\n'
     elif path == FIND:
         s = '#include "fnv_win32_hk_job_storage.h"\n' + s
+        for name in ('hkDefaultPopJobFunc', 'hkDefaultFinishJobFunc', 'defaultPopDispatchFunc',
+                     'Runtime_UpdateState_00d04570'):
+            change(f'void {name}();\n', '')
+        change('void __cdecl GetProcessorCount(unsigned int* out);', '')
         s, n = re.subn(r'^(?:void|int) (?:__cdecl )?hkSemaphoreBusyWait_release\([^;\n]+\);\n', '', s, flags=re.M)
         if n != 6:
             raise ValueError('recheck RTM semaphore declarations')

@@ -303,6 +303,49 @@ static void checkPoolTable(bhkMemoryAllocator& heap)
     heap.blockFree(table, sizeof(PoolTable));
 }
 
+static void checkJobSetup()
+{
+    FnvJobSetup setup;
+    std::memset(&setup, 0x5a, sizeof(setup));
+    setup.initialize();
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+    assert(setup.rules == 1 && setup.enabled == 1);
+    assert(setup.processorCount == (info.dwNumberOfProcessors < 4 ? info.dwNumberOfProcessors : 4));
+    const auto* raw = reinterpret_cast<const unsigned char*>(&setup);
+    for (int i = 5; i < 8; ++i)
+        assert(raw[i] == 0x5a);
+    assert(!setup.lists.data && !setup.lists.count && setup.lists.capacity == int(0x80000000u));
+    assert(hkDefaultPopJobFunc() == 0 && hkDefaultFinishJobFunc() == 1);
+
+    int first[] = {11, 22, 33, 44};
+    int second[] = {99, 100};
+    FnvJobBuffer<int> rows[] = {{first, 2, int(0x80000004u)}, {nullptr, 0, int(0x80000000u)},
+                                {second, 2, int(0x80000002u)}};
+    FnvJobSetup source{7, 0, 3, {rows, 2, int(0x80000003u)}};
+    assert(&setup.assign(source) == &setup);
+    assert(setup.rules == 7 && setup.enabled == 0 && setup.processorCount == 3 && raw[5] == 0x5a);
+    assert(setup.lists.data != rows && setup.lists.count == 2);
+    assert(setup.lists.data[1].capacity == int(0x80000000u));
+    auto* kept = setup.lists.data[0].data;
+    first[1] = 91;
+    assert(kept != first && kept[1] == 22);
+    source.lists.count = 3;
+    setup.assign(source);
+    assert(setup.lists.capacity == 4 && setup.lists.data[0].data == kept && kept[1] == 91);
+    assert(setup.lists.data[2].data != second && setup.lists.data[2].data[1] == 100);
+    rows[0].count = 4;
+    source.lists.count = 1;
+    setup.assign(source);
+    assert(setup.lists.count == 1 && setup.lists.data[0].count == 4);
+    assert(setup.lists.data[0].data[3] == 44 && !setup.lists.data[2].data);
+    setup.assign(setup);
+    assert(setup.lists.data[0].data[1] == 91);
+    source.clearLists();
+    assert(setup.lists.data[0].data[3] == 44 && first[1] == 91);
+    setup.clearLists();
+}
+
 static void checkWakeups()
 {
     FnvJobQueueStorage queue{FnvHkLock(0)};
@@ -495,6 +538,7 @@ int main()
     checkShutdown(router, heap);
     checkRoutes();
     checkWakeups();
+    checkJobSetup();
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);

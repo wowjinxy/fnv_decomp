@@ -23,10 +23,22 @@ template<class T> struct FnvJobBuffer {
 };
 
 struct FnvJobSetup {
-    int settings[3];
+    int rules;
+    unsigned char enabled;
+    int processorCount;
     FnvJobBuffer<FnvJobBuffer<int>> lists;
+    void initialize();
+    FnvJobSetup& assign(const FnvJobSetup& source);
     void clearLists();
 };
+static_assert(offsetof(FnvJobSetup, enabled) == 4 && offsetof(FnvJobSetup, processorCount) == 8);
+
+struct DispatchContext;
+struct DispatchNode;
+int __cdecl hkDefaultPopJobFunc();
+int __cdecl hkDefaultFinishJobFunc();
+int __cdecl defaultPopDispatchFunc(void*, void*, void*);
+int __cdecl Runtime_UpdateState_00d04570(DispatchContext*, int, DispatchNode*);
 
 struct FnvJobQueueStorage {
     FnvHkLock lock;

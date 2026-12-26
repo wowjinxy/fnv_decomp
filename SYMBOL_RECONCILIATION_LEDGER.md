@@ -4249,3 +4249,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: split D05450 from unrelated particle SubObj; verify D05B50
   nested setup assignment and D04400/D04420 lock ownership.
   Link log SHA256: 16e7b5afe41c27ab840b548fa4846c0a29ad11e8cbf4f036da413c4803ae3970.
+
+### 2026-12-26: Win32 Havok job setup and defaults
+
+* D05490 calls D05450 at +58 before setting up the indexed array.
+  The old ??0SubObj@@QAE@XZ request could resolve to unit 2780's
+  particle emitter. COFF confirms it is gone. Initialize via CBB960,
+  keeping the +4 byte distinct from padding. D0551F calls D05B50
+  (deep assignment): use C908C0 for outer growth and allocator slots
+  +0c/+10 for inner buffers. Preserve PC copy vs assignment behavior
+  for allocator-adjusted lengths. D043D0/E0 return 0/1; D04550/70
+  dispatch via +f8/+fc. Bind the four original providers by signature.
+* hkwake26a -> hksetup26b, 1839/1841/2786/2807. Strict 3020-input
+  link 119996 -> 119989 (-7 and one fewer shared router mention,
+  none added), same 567 duplicates, 1431 startup stops/7180 reached.
+  Gamebryo base 14 providers 0/0. No game image.
+* Win32 /Od and /O2 constraint-owner and agent-track tests passed:
+  processor cap and padding, callback results, independent nested
+  storage, reuse, growth, shrink, self-copy and teardown. Constructor
+  still needs the configuration rules and TLS slot. Next: lock transfer
+  to D05840 and D049D0 vs D04450 wait-policy and flag paths.
+  Link log SHA256: 663a7eeb8bf02e4917d49dd62989bc1c4df4f9535729d10be75e42a83fd58a80.
