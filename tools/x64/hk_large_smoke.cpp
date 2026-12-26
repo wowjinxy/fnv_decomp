@@ -11,20 +11,19 @@
 
 using Large = hkLargeBlockAllocator;
 
-struct Pages : MemoryProvider {
+struct Pages : hkSystemMemoryBlockServer {
     alignas(16) char page[8192];
     unsigned allocations = 0, releases = 0;
 
-    void v00() override { assert(false); }
     hkBool canExtend() override { return false; }
-    unsigned v08(unsigned n) override { assert(n <= sizeof page); return sizeof page; }
-    Large::Page* v0c(unsigned n, unsigned* actual) override {
+    unsigned GetBlockSize(unsigned n) override { assert(n <= sizeof page); return sizeof page; }
+    void* allocate(unsigned n, unsigned* actual) override {
         assert(allocations == releases && n == sizeof page);
         ++allocations;
         *actual = n;
         return ::new (page) Large::Page{};
     }
-    virtual void release(void* addr, unsigned bytes) {
+    void release(void* addr, unsigned bytes) override {
         assert(addr == page && bytes == sizeof page && releases < allocations);
         ++releases;
     }
@@ -72,7 +71,7 @@ __declspec(noinline) void exercise(hkFreeListAllocatorServer& server, Large& hea
 
 struct TwoPages final : Pages {
     alignas(16) char extra[8192];
-    Large::Page* v0c(unsigned n, unsigned* actual) override {
+    void* allocate(unsigned n, unsigned* actual) override {
         assert(n == sizeof page && allocations < 2);
         *actual = n;
         return ::new (allocations++ ? extra : page) Large::Page{};

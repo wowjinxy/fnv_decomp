@@ -26,8 +26,12 @@ def port_free_lists(source, path):
         cut('    FreeList* _newFreeList(', '    union\n')
         cut('    union\n    {\n        hkFreeListW* m_pFreeBlockLists', '    union { int unkA94;',
             '    FnvHkFreeLists pools;\n')
+        # CD0A60 places the next object at AB8h. The Xbox-only A9Ch
+        # field overlaps its vptr; D5FEB0 uses the cursor at A98h.
+        change('size 0xaa0, bases:', 'size 0xa9c (PC), bases:')
+        cut('    int m_incrementalFreeListIndex;', '};')
         return source + '''
-static_assert(sizeof(hkFreeListAllocator) == 0xaa0 && offsetof(hkFreeListAllocator, m_cs) == 4 &&
+static_assert(sizeof(hkFreeListAllocator) == 0xa9c && offsetof(hkFreeListAllocator, m_cs) == 4 &&
               offsetof(hkFreeListAllocator, m_server) == 0x28 && offsetof(hkFreeListAllocator, m_e8) == 0xe8 &&
               offsetof(hkFreeListAllocator, pools) == 0xec && offsetof(hkFreeListAllocator, m_a94) == 0xa94 &&
               offsetof(hkFreeListAllocator, m_iCur) == 0xa98);

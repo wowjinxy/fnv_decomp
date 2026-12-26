@@ -2970,3 +2970,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   separate from iterator validation. Next: reconcile the outer 24 slots,
   especially D5F970 passing a local size by reference to slot 3.
   Link log SHA256: 32de5f5c3950908a5c6e2c3e1940b20dbdce159a83461285d33e10f4458e5d72.
+
+### Win32 Havok free-list owner and page provider (2026-12-26)
+
+* CD0A60 embeds the 0x14 provider at +8, the 0xA9C allocator at +1C
+  and the next table at +AB8. The cursor is +A98 inside the allocator.
+  Reconciled the 24 allocator slots (010D1464), including inherited
+  4/5/8, and 11 page slots (010D14C8). D60540 restores 010CAD0C;
+  checked the emitted destructor writes the native base table. D88040
+  and simulation callers share one 32-bit state word (01269200).
+* hklgiter26b -> hkown26d, 23 rebuilt objects in 3020 strict inputs:
+  120602 -> 120588 (-14 names, -18 mentions), no additions, 571 duplicate
+  names unchanged. Startup unchanged: 1431 stops, 7180 visited. No EXE.
+  Additional header consumers 2846-48 compiled with identical external
+  references and unchanged named function bodies.
+* /Od and /O2: fresh and reused owner and large-server tests passed;
+  page rounding, hard limits, failed parent accounting, critical bypass,
+  batch allocation/free, soft limits, statistics, guards and teardown.
+  Free lists, text, packfile and ragdoll regression tests passed.
+  The owner test supplies the backing allocator, not the full system.
+  Next: CD06C0 parent binding and 012686CC publication/cleanup. The
+  D601DE walk caveat above still applies.
+  Link log SHA256: 5dfe287b90ecab7e09c762eb446f1f60ebc99b228d723b9db8bedcfe45b7d4af.
