@@ -10,6 +10,10 @@
 #include "fnv_win32_clamped_acos.h"
 #include "fnv_win32_mesh_planes.inl"
 #include "fnv_win32_mesh_transform.h"
+#include "fnv_win32_quaternion_matrix.h"
+#include "hkRotation.h"
+#include "hkQuaternion.h"
+#include "rotation_constructors.inl"
 struct Subobject { virtual void Release(unsigned) = 0; };
 struct MeshPlaneTriangle;
 #include "fnv_win32_mesh_transform.inl"
@@ -58,9 +62,33 @@ static void transforms() {
     assert(center.m128_f32[0] == -7 && center.m128_f32[1] == 3 && center.m128_f32[2] == 3);
     assert(std::fabs(v[2].position[0] + 1) < 1e-6f && std::fabs(v[1].position[1] - .25f) < 1e-6f);
     assert(v[0].position[2] == 0 && face.plane[3] == 0 && observer.calls == 1);
+    const float halfTurn[] = {0,0,1,0};
+    mesh.rotateQuaternion(halfTurn);
+    assert(std::fabs(v[2].position[0] - 1) < 1e-6f && std::fabs(v[1].position[1] + .25f) < 1e-6f);
+    assert(v[0].position[3] == 1);
 }
 
 int main() {
+    // No implicit normalization. The last lanes of columns 0 and 1
+    // repeat the Y and X values of column 2. Translation must survive.
+    alignas(16) float matrix[16] = {1,2,3,4, 0,0,0,0, 0,0,0,0, 11,12,13,14};
+    const float expected[16] = {-25,28,-10,4, -20,-19,20,22, 22,4,-9,0, 11,12,13,14};
+    FnvHavok::writeRotation(matrix, matrix);
+    assert(!std::memcmp(matrix, expected, sizeof(matrix)));
+    hkQuaternion input;
+    const float raw[] = {1,2,3,4};
+    std::memcpy(&input, raw, sizeof(raw));
+    hkRotation output;
+    output.set(input);
+    assert(!std::memcmp(&output, expected, 48));
+    std::memset(&output, 0, 48);
+    output.hkRotation_set(input);
+    assert(!std::memcmp(&output, expected, 48));
+    assert(!std::memcmp(&input, raw, sizeof(raw)));
+    const float cycle[4] = {.5f,.5f,.5f,.5f};
+    FnvHavok::writeRotation(matrix, cycle);
+    assert(matrix[1] == 1 && matrix[6] == 1 && matrix[8] == 1);
+    assert(matrix[3] == 0 && matrix[7] == 1 && !std::signbit(matrix[11]));
     transforms();
     using namespace FnvHavok;
     NormalMesh mesh{};

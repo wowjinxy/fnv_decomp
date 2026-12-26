@@ -9,6 +9,7 @@ from test_aabb_index import unit, function
 from test_vector_checks import release_image
 from x64_clamped_acos import OWNER as ANGLE
 from x64_mesh_normals import EDGES, MESH, VALUES
+from x64_quaternion_matrix import QUATERNION_MESH, ROTATION
 from x64_sources import prepare_selected_tree
 from x64_vector_checks import OWNER, VECTOR, NORMAL
 
@@ -20,6 +21,7 @@ def main():
     cl, env = find_msvc('x86')
     owner, mesh = unit(OWNER), unit(MESH)
     edges = unit(EDGES)
+    rotation = unit(ROTATION)
     checks = (owner[owner.index('// @fnv 0x00c7f4a0'):owner.index('extern int DAT_01267b70;', owner.index('// @fnv 0x00c7f500'))] +
               function(unit(VECTOR), '// @fnv 0x00c7f4e0') +
               function(unit(NORMAL), '// @fnv 0x00c7f520'))
@@ -29,6 +31,7 @@ def main():
                function(unit(VECTOR), '// @fnv 0x00c7f640') +
                function(edges, '// @fnv 0x00e11b40') +
                function(edges, '// @fnv 0x00e11ca0') +
+               function(unit(QUATERNION_MESH), '// @fnv 0x00e11ba0') +
                next(line for line in mesh.splitlines() if line.startswith('static __forceinline void setXYZ(')) + '\n' +
                next(line for line in mesh.splitlines() if 'float meshMaxExtent(' in line) + '\n' +
                mesh[mesh.index('struct BoundsMesh :'):mesh.index('// Computes min/max of the node vectors;')] +
@@ -41,6 +44,18 @@ def main():
             src = temp / 'sources'
             prepare_selected_tree(ROOT, src, [], 'x86')
         (temp / 'normals.inl').write_text(methods, encoding='latin1')
+        constructors = (
+            ('src/havok/common/visualize/shape/hkdisplaybox.cpp', 'hkRotation::hkRotation()'),
+            ('src/havok/animation/animation/motion/default/hkadefaultanimatedreferenceframe_gs_nogs_variant.cpp',
+             'hkQuaternion::hkQuaternion()'),
+        )
+        (temp / 'rotation_constructors.inl').write_text('\n'.join(
+            next(line for line in unit(path).splitlines() if signature + ' {}' in line)
+            for path, signature in constructors), encoding='latin1')
+        (temp / 'rotation.cpp').write_text(
+            '#include "fnv_win32_quaternion_matrix.h"\n#include "hkRotation.h"\n#include <xmmintrin.h>\n' +
+            function(rotation, 'struct FUN_00cd4d90_cls\n').rstrip() + ';\n' +
+            rotation[rotation.index('static const __m128 DAT_010c7180'):], encoding='latin1')
         (temp / 'checks.cpp').write_text(
             '#include <math.h>\n#include "fnv_win32_normalized.h"\n' + checks, encoding='latin1')
         (temp / 'angle.cpp').write_text(
@@ -50,7 +65,7 @@ def main():
             exe = temp / ('normals-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', opt,
                             '/I' + scratch, '/I' + str(src / 'include'), '/I' + str(ROOT / 'tools/x64'),
-                            'angle.cpp', 'checks.cpp', str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
+                            'angle.cpp', 'checks.cpp', 'rotation.cpp', str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
                             '/Fe:' + str(exe)], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=15)
             release_image(exe)

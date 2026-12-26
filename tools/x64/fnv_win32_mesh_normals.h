@@ -34,6 +34,7 @@ struct alignas(16) NormalMesh {
     void assignVertexNormals();
     void applyTransform(const SpawnedMatrix& matrix);
     void rotatePositions(const void* rotation);
+    void rotateQuaternion(const void* quaternion);
     void translatePositions(const void* translation);
     void scalePositions(const void* scale);
     void setVertexValue(int index, float value);

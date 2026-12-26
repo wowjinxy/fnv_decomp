@@ -1809,3 +1809,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7180 visited, 3020 inputs), LNK1120. Next: E11BA0 calls CB2D90
   before E11A90. Check the rotation conversion and remaining C7F640
   receivers at C6ECF7, E15087 and in E160F0 independently.
+
+### Win32: quaternion to rotation (CB2D90)
+
+* The PC conversion reads one 16-byte quaternion, writes three
+  16-byte columns and leaves translation alone. E11C7C then E11C88
+  convert into the identity transform before applying it to the mesh.
+  Reused the conversion in hkrotation.cpp, including its shuffle order;
+  checked all three compiled constants against 010C7180/010C8770/010C8780.
+  Column W lanes preserve column 2 Y, column 2 X and positive zero.
+* PC scan: 57 direct calls, 47 routines across 34 units. COFF comparison
+  accounted for 38 redirected calls including the second D558B0 build.
+  The two typed hkRotation methods now use the same conversion. The PC
+  count and compiled call count are not interchangeable.
+* Win32 /Od and /O2: test_mesh_normals.py (typed setters, overlapping
+  buffers, non-unit input, spare lanes, translation and mesh rotation),
+  test_vector_checks.py and test_mesh_query.py passed. No gameplay test.
+* Strict meshtransform1 -> quatmatrix1 (28 units) -> quatmatrix2 (2144):
+  122266 -> 122241 -> 122240 (-26 unresolved, -45 mentions). No added
+  names, same 581 duplicates, 1431 depth-six stops (7180 visited, 3020
+  inputs). Still LNK1120. Next: CB2E30 calls CB2450 with an axis pointer
+  and angle, not an integer axis index. CB2FC0 instead uses CB2830.
