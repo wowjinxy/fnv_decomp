@@ -1598,3 +1598,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-6 names, -8 mentions), no additions, 584 duplicates unchanged.
   Same 1431 depth-six unresolved stops (7180 visited). Still LNK1120.
   Next: E22CA0 calls at E132E6, E1359A, E13670 and E15090.
+
+### Win32: shared mesh hit initialization, location and distance
+
+* E22CA0 leaves packet +30 untouched; +40 is 7F7FFFEE, not FLT_MAX.
+  Rebuilt 1891 and 1893 retain all external definitions. Four MeshResult
+  constructions use that initializer. Classification and distance both
+  call E13210. All seven distance calls reach E13660: DEDC7E, E141CA,
+  E14284, E14551, E1480E, E16EE3, E16FA6. Output is packet zero;
+  only the byte flag is optional. Tree +40, normal flag +101.
+* tools/test_mesh_query.py passed Win32 /Od and /O2: untouched packet,
+  misses, opposite normals, direction vs squared distance, aligned input,
+  null flag and aliased output. Controlled closest-hit fixture only; not
+  actual tree traversal or error reporting. Strict meshedge1 -> meshquery1
+  (3020 objects): 122397 -> 122387 (-10 names/mentions), none added,
+  same 584 duplicates and 1431 unresolved stops at depth six (7180
+  visited). Still LNK1120. Next: D1DBB0, D9A4C0, D1BAD0 and the
+  collector at E221E0 (slot +4 of 010EADC8).

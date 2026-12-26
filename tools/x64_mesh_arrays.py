@@ -517,6 +517,114 @@ state=DAT_0126ebf0;selection.first=nextBlank(state);selection.second=nextBlank(s
     return header + 'FnvHavok::MeshEdgeStorage FnvHavok::meshEdgeStorage{};\n' + source
 
 
+def _mesh_query(source, path):
+    header = '#include "fnv_win32_mesh_query.h"\n'
+    if path.endswith('/hkgeometryprocessing_gs_nogs_variant.cpp'):
+        start = source.index('struct Owner : S_00e11530_Owner')
+        end = source.index('\n};', start) + 3
+        source = source[:start] + header + 'struct Owner : FUN_00e13660_cls {};' + source[end:]
+        source = _replace(source, '    Vec4& scratch = *(Vec4*)&scratchStorage;', '')
+        source = _replace(source, '    unsigned char flag;', '    bool flag;')
+        return _replace(source, 'mesh->ProcessAndReturnValue_00e13660(&cur, &scratch, &flag);',
+                        'mesh->squaredDistanceToPoint(curStorage, scratchStorage, &flag);')
+
+    # Move the existing E13660 entry below the typed result definition.
+    start = source.index('struct S_00e13660_Res {')
+    marker = source.index('// @fnv 0x00e13660', start)
+    body = source.index('\n{', marker)
+    end = source.index('\n}', body) + 2
+    distance = source[marker:body] + '''
+{
+    alignas(16) MeshResult local;
+    alignas(16) MeshPoint point;
+    std::memcpy(&point, reinterpret_cast<const void*>(a1), sizeof(point));
+    locate(&point, &local);
+    if (pbFlag) *pbFlag = local.m_kHitFlags.data != 0;
+    *out = local.m_dir.m_vComponents;
+    return local.m_fHitFraction;
+}
+'''
+    source = source[:start] + header + source[end:]
+    source = _replace(source, 'struct MeshPoint { unsigned int x, y, z, w; };', '')
+    start = source.index('// hkgpMesh: triangle tree at +0x40')
+    end = source.index('// Finds the mesh triangle closest', start)
+    source = source[:start] + '''
+static_assert(alignof(MeshResult) == 16 && offsetof(MeshResult, m_dir) == 0);
+static_assert(offsetof(MeshResult, m_kPoint) == 0x30 && offsetof(MeshResult, m_fHitFraction) == 0x40);
+static_assert(offsetof(MeshResult, m_kHitFlags) == 0x44 && offsetof(MeshResult, m_bHasHit) == 0x48);
+static_assert(sizeof(MeshHit) == 12 && offsetof(MeshHit, m_loc) == 4);
+
+MeshResult::MeshResult() : m_bHasHit(0, MeshLocation(0, 0)) {
+    const FUN_00e22ca0_cls init;
+    static_assert(sizeof(init) == 0x54 && offsetof(FUN_00e22ca0_cls, m_40) == 0x40);
+    static_assert(offsetof(FUN_00e22ca0_cls, m_44) == 0x44 && offsetof(FUN_00e22ca0_cls, m_48) == 0x48);
+    std::memcpy(&m_dir.m_vComponents, &init.m_00, 16);
+    std::memcpy(&m_vHitNormal.m_vComponents, &init.m_10, 16);
+    std::memcpy(&m_bary.m_vComponents, &init.m_20, 16);
+    // E22CA0 deliberately does not write m_kPoint.
+    m_fHitFraction = init.m_40;
+    m_kHitFlags.data = init.m_44;
+    m_bHasHit = MeshHit(init.m_48, MeshLocation(init.m_4c, init.m_50));
+}
+''' + distance + source[end:]
+    source = _replace(source, 'hkVector4_ProcessEntries_00d1dbb0(&m_iValueAt40, x, &q);',
+                      'hkVector4_ProcessEntries_00d1dbb0(tree, x, &q);')
+    # Copy the fourth packet as object representation, not uninitialized floats.
+    source = _replace(source, '        m_kPoint = o.m_kPoint;',
+                      '        std::memcpy(&m_kPoint.m_vComponents, &o.m_kPoint.m_vComponents, 16);')
+    start = source.index('struct Ex_Scratch {')
+    end = source.index('struct __declspec(align(16)) LocalVec', start)
+    source = source[:start] + source[end:]
+    source = _replace(source, '''struct Ex_Target {
+    void locate(LocalVec* x, Ex_Scratch* location);
+};''', '')
+    source = _replace(source, '''                Ex_Scratch obj;
+                obj.FUN_00e22ca0();
+                ((Ex_Target*)(*(volatile unsigned int*)&classifier))->locate(&a, &obj);
+                if ((int)obj.m_44 == (int)removeInside) {''', '''                MeshResult obj;
+                alignas(16) MeshPoint point;
+                std::memcpy(&point, &a.value, sizeof(point));
+                reinterpret_cast<hkgpMesh*>(classifier)->locate(&point, &obj);
+                if ((int)obj.m_kHitFlags.data == (int)removeInside) {''')
+
+    start = source.index('struct S_00e14160_Node {')
+    stop = source.index('    float hkgpMesh_evaluatePlanarSymmetry(', start)
+    source = source[:start] + '''using S_00e14160_Node = FnvHavok::MeshPositionNode;
+static __forceinline __m128 symmetryPosition(const S_00e14160_Node* node) {
+    __m128 p;
+    std::memcpy(&p, node->position, sizeof(p));
+    return p;
+}
+''' + source[source.index('struct S_00e14160_Tri {', start):source.index('struct S_00e14160 {', start)] + '''struct S_00e14160 : FUN_00e13660_cls {
+''' + source[stop:]
+    source = _replace(source, 'S_00e14160_Node* n = m_kNodeCollection; n; n = n->m_next',
+                      'S_00e14160_Node* n = head; n; n = n->next')
+    for node in ('n', 't->m_kPointA', 't->m_kPointB', 't->m_iThirdValue'):
+        source = _replace(source, node + '->m_pos.q()', 'symmetryPosition(' + node + ')')
+    source = _replace(source, '        hkVector4 out;\n        p.q()', '        __m128 out;\n        p.q()', 2)
+    source = _replace(source, 'ProcessAndReturnValue_00e13660(p, &out, 0)',
+                      'squaredDistanceToPoint(p.q(), out, nullptr)', 2)
+    for owner in ('CollideShape', 'CellMesh', 'S_00e16e50'):
+        start = source.index('struct ' + owner + ('\n' if owner == 'CollideShape' else ' '))
+        end = source.index('\n', source.index('ProcessAndReturnValue_00e13660(', start))
+        source = source[:start] + 'struct ' + owner + ' : FUN_00e13660_cls {' + source[end:]
+    source = _replace(source, '''    unsigned char flag = 0;
+    Float4Bits cv;''', '''    bool flag = false;
+    __m128 cv;''')
+    source = _replace(source, 'this->ProcessAndReturnValue_00e13660(point, (const __m128*)&cv, &flag)',
+                      '(double)squaredDistanceToPoint(*point, cv, &flag)')
+    source = _replace(source, '), *(__m128*)&cv), *projection);', '), cv), *projection);')
+    source = _replace(source, '''        CellVec closest;
+        float distance = ProcessAndReturnValue_00e13660(center, &closest, &inside);''',
+                      '''        __m128 closest;
+        float distance = squaredDistanceToPoint(center, closest, &inside);''')
+    source = _replace(source, '''    MeshPacketCallLocal_00e16e50 tmp0;
+    MeshPacketCallLocal_00e16e50 tmp = tmp0;''', '    __m128 tmp;')
+    source = _replace(source, 'sqrt(ProcessAndReturnValue_00e13660(point, &tmp, &flag))',
+                      'sqrt((double)squaredDistanceToPoint(*point, tmp, &flag))', 2)
+    return _replace(source, '_mm_mul_ps(b, *(__m128*)&tmp)', '_mm_mul_ps(b, tmp)')
+
+
 def port_mesh_arrays(source, path):
     if path == 'src/staging/blk_00e00000_od_o2_nood_variant.cpp':
         source = _mesh_edge(source, path)
@@ -528,7 +636,8 @@ def port_mesh_arrays(source, path):
         source = _mesh_random(source, path)
     if path in ('src/staging/blk_00e00000_od_o2_nood_variant.cpp',
                 'src/havok/common/internal/geometryprocessing/hkgeometryprocessing_gs_nogs_variant.cpp'):
-        return _mesh_bounds(source, path)
+        source = _mesh_bounds(source, path)
+        return source if path.startswith('src/staging/') else _mesh_query(source, path)
     if path != 'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp':
         return source
     pools = {
@@ -558,4 +667,5 @@ def port_mesh_arrays(source, path):
     source = _attachments(_mesh_reset(_mesh_cleanup(source)))
     source = _mesh_edge(source, path)
     source = _orphans(_mesh_items(source))
-    return '#include "fnv_win32_mesh_reset.h"\n' + _mesh_bounds(_mesh_positions(source), path)
+    source = _mesh_query(_mesh_bounds(_mesh_positions(source), path), path)
+    return '#include "fnv_win32_mesh_reset.h"\n' + source
