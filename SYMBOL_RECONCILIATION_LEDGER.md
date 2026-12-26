@@ -3325,3 +3325,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   or exhaustive floating-point equivalence claim.
 * Next: D14A60's remaining audio-named router and array growth calls.
   Link log SHA256: 2309bb71375a0de41a6b26ddeb37a26db4e00ec4ae5b76d855abd5936ca6bd2d.
+
+### 2026-12-26: Win32 Havok router callers, stack / temporary / heap
+
+* PC C85750 returns the thread-local pointer. Use getInstancePtr, not
+  the throwing reference getter. Checked 19 units including tag writers,
+  height field, world queues, mesh and staging variants. Keep stack top
+  at +0, temporary at +0C (even for DBEFC0/DBF1A0 local "heap"), heap
+  at +10. Do not change unrelated constructor signatures. C908C0 uses
+  explicit counts for strings and geometry; D14A60 calls C90940 for
+  two-byte IDs and eight-byte pairs.
+* hkcast26a -> hkrouter26b: all 98 router relocations retained under
+  the shared getter. Router-containing code bytes agree in 17 objects;
+  inspected the direct temporary reads/indirect call in 1958 and the
+  heap growth sites in 2091 separately. Strict 120454 -> 120440
+  (-14 names, -35 mentions), no additions, same 567 duplicates,
+  1431 startup stops and 7180 visited. No EXE.
+* Staged and regenerated Win32 /Od and /O2 sweeps passed, including
+  D61D00 growth from a 128-byte inline buffer via temp and D14A60
+  growth past 256 inline IDs via heap, plus cleanup. Pack and text
+  regressions passed on the initial router pass. Display geometry
+  reserve calls checked in COFF, not a runtime archive read.
+* Next: remaining C908C0/C90940 users and DD8FE0 input archive
+  owner, swap byte and reader slot. No claim of game startup.
+  Link log SHA256: 4cf2b12ff731b0a69f26fc12c77ae1d5363c0d841ed8cf170c3c5c9bdbcabcfa.

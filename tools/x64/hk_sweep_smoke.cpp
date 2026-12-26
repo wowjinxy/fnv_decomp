@@ -1031,6 +1031,38 @@ __declspec(noinline) static void castQueries(hkpBroadPhase& phase, hkMemoryRoute
     checkEndpoints(static_cast<hkp3AxisSweep&>(phase));
 }
 
+// D61D00 and D14A60 share the same TLS router but grow through different
+// allocators. Check the actual generated callers with borrowed initial storage.
+static void routerUsers(hkMemoryRouter& router) {
+    Heap heap, temp;
+    router.setHeap(&heap);
+    router.setTemp(&temp);
+    struct LocalBuffer : StringBuf { char text[128]; } buf;
+    static_assert(sizeof(StringBuf) == 12);
+    buf.hkStringBuf_ctor();
+    assert(buf.Begin() == buf.text && buf.GetCapacity() == 128);
+    buf.hkStringBuf_printf("%s:%d", "short", 7);
+    assert(!std::strcmp(buf.Begin(), "short:7") && !temp.used);
+    buf.hkStringBuf_printf("%0200d", 1);
+    assert(buf.Begin() != buf.text && buf.m_iReferenceCount == 201);
+    assert(buf.Begin()[0] == '0' && buf.Begin()[199] == '1' && !buf.Begin()[200]);
+    assert(temp.used == 1 && !heap.used);
+    temp.bufFree(buf.Begin(), buf.GetCapacity());
+
+    LocalVec active{};
+    active.m_00 = active.m_0c;
+    active.m_08 = int(0x80000100u);
+    auto* ids = reinterpret_cast<ShortVec*>(&active);
+    for (unsigned short i = 0; i < 256; ++i) PushShort(ids, i);
+    assert(!heap.used);
+    PushShort(ids, 256);
+    assert(heap.used == 1 && heap.requests[0] == 1024 && active.m_00[255].v == 255);
+    FreeLocalVec(active);
+    assert(heap.releases == 1 && temp.releases == 1);
+    router.setHeap(nullptr);
+    router.setTemp(nullptr);
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -1105,6 +1137,7 @@ int main() {
     lowerBounds();
     hkMemoryRouter router;
     hkMemoryRouter::replaceInstance(&router);
+    routerUsers(router);
     intervals(router);
     mutations(router);
     Heap heap;

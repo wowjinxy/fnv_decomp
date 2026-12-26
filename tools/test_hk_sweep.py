@@ -11,9 +11,11 @@ from test_vector_checks import release_image
 from x64_hk_locks import BROAD, CHECK, DISABLE, LOCK
 from x64_hk_sweep import RADIX16, RADIX32, SWEEP
 from x64_hk_stats import STATS
+from x64_hk_text import STRINGS
 from x64_sources import prepare_selected_tree
 
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
+STRING_BUF = 'src/havok/common/base/container/string/hkstringbuf.cpp'
 
 
 def main():
@@ -28,7 +30,7 @@ def main():
         else:
             src = temp / 'sources'
             prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP, RADIX16, RADIX32,
-                                              STATS + 'hkstatisticscollector.cpp'], 'x86')
+                                              STATS + 'hkstatisticscollector.cpp', STRINGS, STRING_BUF], 'x86')
 
         def read(unit):
             return (src / unit).read_text(encoding='latin1')
@@ -57,9 +59,14 @@ def main():
         # Include the real statistics slot too: no test-only virtual methods.
         impl += '#include <hkStatisticsCollector.h>\n'
         impl += sweep[sweep.index('typedef hkp3AxisSweep::Node SweepEdgeNode;'):
-                      sweep.index('BSAudio* __cdecl hkMemoryRouter_getInstance()', sweep.index('// @fnv 0x00d119e0'))]
+                      sweep.index('template <typename T>\nstatic void constructWithCopy', sweep.index('// @fnv 0x00d119e0'))]
         impl += function(read(STATS + 'hkstatisticscollector.cpp'), '// @fnv 0x00d06f80')
         impl += function(read('include/fnv_win32_hk_stat_base.inl'), '// @fnv 0x00d06fb0')
+        impl += '#include <Pair.h>\n#include <cstdio>\n#include <cstdarg>\n'
+        impl += sweep[sweep.index('struct U16 {'):sweep.index('#include <xmmintrin.h>', sweep.index('// @fnv 0x00d14a60'))]
+        impl += function(read(STRINGS), '// @fnv 0x00cb0f50')
+        buffer = read(STRING_BUF)
+        impl += buffer[buffer.index('class BufferOwner'):] + '\n'
         impl += next(line for line in read('include/fnv_win32_proxy_position.inl').splitlines()
                      if line.startswith('alignas(16) __m128 DAT_01267e30')) + '\n'
         for address in ('00c85690', '00c856c0'):
