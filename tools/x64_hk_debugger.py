@@ -91,6 +91,20 @@ def context_listeners(source):
         if '// @fnv ' in source[a:b]:
             raise ValueError('Review inspection boundaries at ' + start)
         source = source[:a] + replacement + source[b:]
+    # C90B80 initializes the 0xf0-byte slot in place. The same type must
+    # destroy each removed record and each remaining record during CD2690.
+    source = '#include "fnv_win32_hk_snapshot_config.h"\n' + source
+    for first, last, name in (
+        ('struct S_00cd2080_Element\n', 'struct S_00cd2080_Param;', 'S_00cd2080_Element'),
+        ('struct CD22Elem\n', 'struct CD22Array\n', 'CD22Elem'),
+        ('class ElementD269\n', 'class FUN_00cd2690 :', 'ElementD269'),
+    ):
+        a = source.index(first)
+        b = source.index(last, a)
+        assert '// @fnv ' not in source[a:b]
+        source = source[:a] + 'using ' + name + ' = SnapshotConfig;\n\n' + source[b:]
+    source = source.replace('pNewElem->FUN_00c90b80();', '::new (pNewElem) SnapshotConfig;')
+    source = source.replace('reinterpret_cast<hkpWorldCinfo*>(e)', 'e')
     marker = 'class FUN_00cd2690 :'
     source = source.replace(marker, '''#include "fnv_win32_hk_context_worlds.inl"
 

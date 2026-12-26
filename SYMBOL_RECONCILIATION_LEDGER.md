@@ -3622,3 +3622,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   the same references; clearing releases three. Checked +94 and border
   fallback. Next: C90B80 construction in the debugger configuration array.
   Link log SHA256: fe9dde1125f6de7e4c26573fadfbc2eb4d098ad52bbd1a4a72069441ebd6b6e5.
+
+### 2026-12-26: Win32 in-place debugger snapshot lifetime
+
+* CD22F0 constructs a C90B80 configuration in each F0-byte array slot.
+  Reuse the serializer's SnapshotConfig, including CD2080 / CD2690
+  destruction of the three held references. The serializer still owns
+  individually allocated blocks; array destruction does not free slots.
+* hkcc26a -> hksc26a: rebuilt 2463 and 2464; strict 3020 inputs,
+  120299 -> 120298 (-1, none added), unchanged 567 duplicates and 1431
+  startup stops (7180 visited). No EXE. Fresh test_hk_context and
+  test_hk_physics_data /Od and /O2 passed, including canary, allocation
+  size, defaults and reference counts. Next: C687B0's +F0 view and
+  C681C0 game-specific defaults, separate from C90B80.
+  Link log SHA256: 03a7c7e27862d94683f874882dd19f5c66097776eff65bb7f8e65643dc5012da.

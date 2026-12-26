@@ -29,6 +29,7 @@ def main():
         inc = src / 'include'
         context = (src / CONTEXT).read_text(encoding='latin1')
         assert 'fnv_win32_hk_context_worlds.inl' in context
+        assert '::new (pNewElem) SnapshotConfig;' in context
         methods = function(world, 'template <typename T>\n__forceinline void hkArrayUtil::constructWithCopy(')
         methods += function(context, 'template <typename T> __forceinline void hkArrayBase<T>::removeAt(')
         methods += function(world, 'template <typename T>\n__forceinline void hkArrayBase<T>::_pushBack(')
@@ -50,7 +51,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'world locks, registration, dispatch and owner changes passed')
+            print('Win32', mode, 'locks, dispatch, owner changes, inspection and configuration lifetime passed')
 
 
 if __name__ == '__main__':

@@ -25,6 +25,7 @@ class hkVisualDebugger;
 #include <fnv_win32_hk_inspection.inl>
 using LocalM128 = __m128;
 #include "world_copy.inl"
+#include <fnv_win32_hk_snapshot_config.h>
 
 using namespace FnvWorld;
 using Operation = void(*)(hkpWorld*, void*);
@@ -182,6 +183,16 @@ static void configCopy()
     dst.pad94[0] = 77;
     auto* token = new Snapshot;
     src.p7c.m_p = src.p84.m_p = src.p50.m_p = token;
+    alignas(16) unsigned char storage[sizeof(SnapshotConfig) + 16]{};
+    storage[4] = 37;
+    storage[sizeof(SnapshotConfig)] = 0x72;
+    auto* cfg = ::new (storage) SnapshotConfig;
+    assert(cfg->m_memSizeAndFlags == 37 && cfg->getReferenceCount() == 1);
+    assert(cfg->m_gravity.y == -9.8f && cfg->m_collisionFilter == nullptr);
+    FnvWorld::copyConfiguration(reinterpret_cast<hkpWorld*>(&src), cfg);
+    assert(token->getReferenceCount() == 4);
+    cfg->~SnapshotConfig();
+    assert(token->getReferenceCount() == 1 && storage[sizeof(SnapshotConfig)] == 0x72);
     auto copy = [&] {
         FnvWorld::copyConfiguration(reinterpret_cast<hkpWorld*>(&src), reinterpret_cast<hkpWorldCinfo*>(&dst));
     };
