@@ -47,6 +47,7 @@ from x64_hk_pack import port_hk_pack
 from x64_hk_layout import port_hk_layout
 from x64_hk_relocations import port_relocations
 from x64_hk_offset import port_hk_offset
+from x64_hk_ptr_lookup import port_hk_ptr_lookup
 from x64_hk_writers import port_hk_writers
 from x64_hk_hull_diagnostics import port_hk_hull_diagnostics
 from x64_hk_buffered import port_hk_buffered
@@ -1129,6 +1130,7 @@ def port_source(source, relative, arch='x64'):
         result = port_hk_layout(result, relative)
         result = port_relocations(result, relative)
         result = port_hk_offset(result, relative)
+        result = port_hk_ptr_lookup(result, relative)
         result = port_hk_writers(result, relative)
         result = port_hk_hull_diagnostics(result, relative)
         result = port_hk_buffered(result, relative)

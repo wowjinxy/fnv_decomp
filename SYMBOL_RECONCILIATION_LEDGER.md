@@ -2533,3 +2533,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). Next: verify E02CB0 cache hit/miss and the
   CB1980 pointer lookup. The full game remains unlinked.
   Link log SHA256: f69e5faa4927bfad950d1376d9b68bf9d6ebc863769931c401fd09b836bb548f.
+
+### Win32: platform and tree pointer-map reads
+
+* CB1980 calls CB18F0 and writes the paired value only for a live slot.
+  E02CB0 reads it at cache +0; D08940 reads it at manager +50, then
+  calls C85750 and requests insertion only on a miss. Neither key is
+  text. The activation method still needs the CB1870 insertion provider.
+* Three objects rebuilt. Text/activation, pack and ragdoll checks passed
+  /Od and /O2 (pack rerun after temporary executable cleanup hit WinError 5).
+  The lookup and activation test used a recording insertion sink: empty
+  map, zero value, wraparound collision, untouched miss output and exactly
+  one insert request. Cache creation on miss is not yet tested.
+  Strict hkoffset26a -> hkptrcache26a: 120991 -> 120987 (-4 names,
+  -4 mentions), no additions, same 575 duplicates and 1431 startup
+  blockers (7180 visited). Full link still fails. Next: check CB1870
+  growth before binding insertion and the E02CB0 deep-copy dependency.
+  Link log SHA256: 918dd7cc693b5c34db553a2519b33b9195f4cb3f489591a86a1fbc5997a369c9.

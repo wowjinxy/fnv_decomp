@@ -714,6 +714,50 @@ static __declspec(noinline) void countWithoutWriting(hkStreamWriter& stream) {
     assert(stream.seek(0, hkStreamWriter::STREAM_END) == HK_SUCCESS && stream.tell() == INT_MAX);
 }
 
+namespace TreeActivation {
+static int inserts;
+static FUN_00cb18f0_t* expected;
+static const char* keyToInsert;
+
+void Sink::hkMapBase_unsigned_long_unsigned_long_hkMapOperations_unsigned_long_insert(void* heap, int key, int value) {
+    assert(reinterpret_cast<void*>(this) == expected);
+    assert(heap == &hkMemoryRouter::getInstance().heap());
+    assert(key == reinterpret_cast<int>(keyToInsert) && value == 1);
+    ++inserts;
+}
+
+static void test() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    FUN_00d08940_shell owner{};
+    auto& map = owner.activated;
+    map.m_iPairCount = -1;
+    int out = 29;
+    assert(LookupBucketValue(&map, 0, 0, &out) == 1 && out == 29);
+    int words[16];
+    for (int& w : words) w = -1;
+    map = {reinterpret_cast<int>(words), 2, 7};
+    // Hash to slot seven and wrap to zero on the second key.
+    words[14] = 0x70;
+    words[15] = 0;
+    words[0] = 0xf0;
+    words[1] = 99;
+    assert(!LookupBucketValue(&map, 0, 0x70, &out) && !out);
+    assert(!LookupBucketValue(&map, 0, 0xf0, &out) && out == 99);
+    assert(LookupBucketValue(&map, 0, 0x170, &out) == 1 && out == 99);
+    expected = &map;
+    keyToInsert = reinterpret_cast<const char*>(0x170);
+    owner.hkpAabbTreeWorldManager_queueActivated(reinterpret_cast<const char*>(0x70));
+    owner.hkpAabbTreeWorldManager_queueActivated(reinterpret_cast<const char*>(0xf0));
+    assert(inserts == 0);
+    owner.hkpAabbTreeWorldManager_queueActivated(keyToInsert);
+    assert(inserts == 1);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+}
+
 namespace OffsetTest {
 struct Sink final : hkStreamWriter {
     int offset = 34;
@@ -1001,6 +1045,7 @@ int main() {
     testBinaryArrays();
     testWriterSections();
     OffsetTest::test();
+    TreeActivation::test();
     BinaryNamesTest::test();
     testStringMap();
     testOwnedStrings();

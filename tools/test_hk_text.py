@@ -20,6 +20,7 @@ from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 from x64_hk_pack import BINARY, PACK, POINTER_MAP
 from x64_hk_layout import NATIVE, VERSION, PLATFORM
 from x64_hk_offset import OFFSET
+from x64_hk_ptr_lookup import TREE
 
 
 def main():
@@ -162,6 +163,14 @@ def main():
     assert '#include "fnv_win32_hk_sections.inl"' in (sources / PACK).read_text(encoding='latin1')
     code += '#include <fnv_win32_hk_sections.inl>\n'
     code += function((sources / POINTER_MAP).read_text(encoding='latin1'), '// @fnv 0x00cb1930')
+    pointers = (sources / POINTER_MAP).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_ptr_lookup.h>\n'
+    code += function(pointers, '// @fnv 0x00cb18f0')
+    code += function(pointers, '// @fnv 0x00cb1980')
+    tree = (sources / TREE).read_text(encoding='latin1')
+    code += 'namespace TreeActivation {\n'
+    code += tree[tree.index('struct Sink {'):tree.index('// @fnv 0x00d08940')]
+    code += function(tree, '// @fnv 0x00d08940') + '}\n'
     code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb10b0')
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
