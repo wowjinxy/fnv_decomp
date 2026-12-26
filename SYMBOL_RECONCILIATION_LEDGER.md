@@ -2952,3 +2952,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   critical allocations, release and embedded destruction. The outer
   allocator still lacks its own table. Next: memory walk and statistics.
   Link log SHA256: 00657234cce57682b0e3fe329dcd87ad2809d78edddbf4a9a8958e44969a76cd.
+
+### Win32 Havok server walk and collection (2026-12-26)
+
+* D600C0 uses DD8B20/DD8B60: current chunk, page, footer. Step by
+  head & ~3, payload +16, in-use flag bit 1. DD8D70 uses DD8C20 page
+  totals, +C0h payload bytes and DD8350; leaves output +8 untouched.
+  D5FAC0 calls DD8790 on the same embedded server.
+* hklg26c -> hklgiter26b: 1780-1782 and 2845-2850, 3020 strict inputs,
+  120606 -> 120602 (-4 names/mentions), no additions. 571 duplicates,
+  1431 startup blockers unchanged (7180 visited). No executable.
+  /Od and /O2 passed fresh and reused large-server tests: empty and
+  two-page iteration, exact sizes, retained statistic, selective purge
+  and last-page release. Free lists, diagnostics, pack and ragdoll passed.
+* This does not exercise the entire owner walk: PC D601DE compares the
+  current sorted block pointer without a separate end check. Keep this
+  separate from iterator validation. Next: reconcile the outer 24 slots,
+  especially D5F970 passing a local size by reference to slot 3.
+  Link log SHA256: 32de5f5c3950908a5c6e2c3e1940b20dbdce159a83461285d33e10f4458e5d72.

@@ -3,6 +3,7 @@
 #include <new>
 #include <cstring>
 #include <intrin.h>
+#include <initializer_list>
 #include "hkFreeListAllocator.h"
 #include <fnv_win32_hk_freelist.inl>
 #include "methods.inl"
@@ -10,7 +11,7 @@
 
 using Large = hkLargeBlockAllocator;
 
-struct Pages final : MemoryProvider {
+struct Pages : MemoryProvider {
     alignas(16) char page[8192];
     unsigned allocations = 0, releases = 0;
 
@@ -69,7 +70,53 @@ __declspec(noinline) void exercise(hkFreeListAllocatorServer& server, Large& hea
     assert(!heap.used && !heap.footprint);
 }
 
+struct TwoPages final : Pages {
+    alignas(16) char extra[8192];
+    Large::Page* v0c(unsigned n, unsigned* actual) override {
+        assert(n == sizeof page && allocations < 2);
+        *actual = n;
+        return ::new (allocations++ ? extra : page) Large::Page{};
+    }
+    void release(void* addr, unsigned bytes) override {
+        assert(bytes == sizeof page && addr == (releases ? extra : page));
+        ++releases;
+    }
+};
+
+static void walkPages() {
+    TwoPages provider;
+    Large heap(&provider);
+    auto iter = heap.getIterator();
+    assert(!iter.current && !heap.AdvanceState(iter));
+    HkFLA_Stats stats{};
+    stats.f08 = 0x12345678;
+    heap.calculateStatistics(&stats);
+    assert(!stats.unk00 && !stats.f04 && !stats.f14);
+    void* first = heap.alloc_00dd84c0(6000);
+    void* second = heap.alloc_00dd84c0(7000);
+    assert(first && second && provider.allocations == 2);
+    heap.calculateStatistics(&stats);
+    assert(stats.unk00 == 16384 && stats.f04 == 13008 && stats.f08 == 0x12345678);
+    assert(stats.f0c == 16384 - 13008 && !stats.f10 && stats.f14 == 8144 - 6016);
+    iter = heap.getIterator();
+    for (void* payload : {first, second}) {
+        assert(iter.current + 1 == payload && (iter.current->head & 2));
+        assert(heap.AdvanceState(iter) && !(iter.current->head & 2));
+        assert(bool(heap.AdvanceState(iter)) == (payload == first));
+    }
+    assert(!iter.current && !heap.AdvanceState(iter));
+    heap.Free(first);
+    heap.PurgeAndSelectBlock();
+    assert(heap.pageBytes() == 8192 && provider.releases == 1);
+    iter = heap.getIterator();
+    assert(iter.current + 1 == second);
+    heap.Free(second);
+    heap.PurgeAndSelectBlock();
+    assert(!heap.pageBytes() && provider.releases == 2);
+}
+
 int main() {
+    walkPages();
     for (unsigned i = 0; i < 32; ++i) {
         assert(hkLargeBlockAllocator__bitToIndex(1u << i) == i);
         unsigned first = (2u + (i & 1)) << ((i >> 1) + 7);

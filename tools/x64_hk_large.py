@@ -1,5 +1,5 @@
 """Win32: join the large-block tree, free and top-chunk allocation paths."""
-from x64_hk_free_lists import FREE_ALLOC, HEADER, LARGE, STAGE
+from x64_hk_free_lists import FREE_ALLOC, FREELIST, HEADER, LARGE, STAGE
 
 
 def port_large(source, path):
@@ -33,6 +33,7 @@ protected:
         return source + '\nstatic_assert(sizeof(hkFreeListAllocatorServer) == 4);\n'
 
     if path == HEADER:
+        change('class HkFLA_Stats;\n')
         change('#include "hkFreeListAllocatorServer.h"', '#include "hkLargeBlockAllocator.h"')
         cut('    unsigned char m_server[0xC0];', '    FnvHkFreeLists pools;', '''    alignas(hkLargeBlockAllocator) unsigned char m_server[sizeof(hkLargeBlockAllocator)];
     hkLargeBlockAllocator& large() { return *reinterpret_cast<hkLargeBlockAllocator*>(m_server); }
@@ -40,7 +41,60 @@ protected:
         change('offsetof(hkFreeListAllocator, m_e8)', 'offsetof(hkFreeListAllocator, m_server) + offsetof(hkLargeBlockAllocator, used)')
         return source
 
+    if path == FREELIST:
+        cut('struct B60Link\n', '// @fnv 0x00dd7380', '''// @fnv 0x00dd8b60
+hkBool hkLargeBlockAllocator::AdvanceState(PageRange& range)
+{
+    if (!range.current)
+        return false;
+    range.current = reinterpret_cast<Chunk*>(reinterpret_cast<char*>(range.current) +
+                                             (range.current->head & ~3u));
+    if (range.current == range.footer)
+    {
+        Page* next = range.node->m_next;
+        if (next == &m_kPage)
+        {
+            range.current = nullptr;
+            return false;
+        }
+        range.node = next;
+        range.current = next->m_10;
+        range.footer = reinterpret_cast<Chunk*>(next->m_kRayEnd - sizeof(Chunk));
+    }
+    return true;
+}
+
+''')
+        return source
+
+    if path == STAGE[:-4] + '_rtm_variant.cpp':
+        cut('struct AllocatorStatisticsDD8D\n', '// @fnv 0x00dd8d70')
+        change('void __thiscall AllocatorStatisticsDD8D::hkLargeBlockAllocator_calculateStatistics(unsigned int* stats)',
+               'void hkLargeBlockAllocator::calculateStatistics(HkFLA_Stats* stats)')
+        change('''    stats[0] = ((FUN_00dd8c20_class*)this)->SumListValues();
+    stats[1] = (unsigned int)m_c0;
+    stats[3] = stats[0] - (unsigned int)m_c0;
+    stats[5] = (unsigned int)((hkLargeBlockAllocator*)this)->findLargestBlockSize();
+    stats[4] = 0;''', '''    stats->unk00 = pageBytes();
+    stats->f04 = used;
+    stats->f0c = stats->unk00 - used;
+    stats->f14 = findLargestBlockSize();
+    stats->f10 = 0;''')
+
     if path == FREE_ALLOC:
+        cut('struct FUN_00d5fac0_sub\n', '// Locks m_lock, compacts the free lists')
+        change('reinterpret_cast<FUN_00d5fac0_sub*>(m_server)->PurgeAndSelectBlock();',
+               'large().PurgeAndSelectBlock();')
+        cut('struct hkMemChunkW\n', '// Collects free-list nodes')
+        change('hkLargeBlockIteratorW iter = reinterpret_cast<hkLargeBlockAllocatorW*>(m_server)->getIterator();',
+               'auto iter = large().getIterator();')
+        change('iter.isValid(); reinterpret_cast<hkLargeBlockAllocatorW*>(m_server)->AdvanceState(iter)',
+               'iter.current; large().AdvanceState(iter)')
+        change('iter.GetChunkPayload()', 'iter.current + 1')
+        change('iter.GetLogicalSize(), iter.isInuse()', 'iter.current->head & ~3u, hkBool((iter.current->head & 2) != 0)')
+        cut('struct HkFLA_Stats\n', '// Gathers aggregate statistics')
+        change('reinterpret_cast<HkFLA_Sub*>(m_server)->hkLargeBlockAllocator_calculateStatistics(stats);',
+               'large().calculateStatistics(stats);')
         cut('struct Sub28\n', 'extern char g_vtbl60270', '#include <new>\n')
         change('reinterpret_cast<Sub28*>(m_server)->Init(server);',
                '::new (m_server) hkLargeBlockAllocator(reinterpret_cast<MemoryProvider*>(server));')
@@ -63,6 +117,16 @@ protected:
         return source
 
     if path == STAGE:
+        cut('struct FUN_00dd8c20_class\n', 'extern "C" void __cdecl hkpConstraintConstructionKit_computeConstraintInfo', '''// @fnv 0x00dd8c20
+unsigned hkLargeBlockAllocator::pageBytes() const
+{
+    unsigned total = 0;
+    for (const Page* page = m_kPage.m_next; page != &m_kPage; page = page->m_next)
+        total += page->unk0C;
+    return total;
+}
+
+''')
         cut('extern int DAT_010d7c34;', 'namespace fnv_00dd8db0', '''// @fnv 0x00dd8d40
 hkLargeBlockAllocator::hkLargeBlockAllocator(MemoryProvider* provider)
 {
@@ -75,6 +139,24 @@ hkLargeBlockAllocator::hkLargeBlockAllocator(MemoryProvider* provider)
         return source
 
     if path == 'include/hkLargeBlockAllocator.h':
+        change('class hkReferencedObject;', '''struct HkFLA_Stats
+{
+    unsigned unk00, f04, f08, f0c, f10, f14;
+};
+static_assert(sizeof(HkFLA_Stats) == 24);
+class hkReferencedObject;''')
+        cut('    struct PageRange\n', '    typedef void (__cdecl* BlockCallback)', '''    struct PageRange
+    {
+        Chunk* current;
+        Page* node;
+        Chunk* footer;
+    };
+    static_assert(sizeof(PageRange) == 12);
+    hkBool AdvanceState(PageRange&);
+    unsigned pageBytes() const;
+    void calculateStatistics(HkFLA_Stats*);
+
+''')
         cut('    virtual hkLargeBlockAllocator* vf00', '    void _init_00dd7f10', '''    explicit hkLargeBlockAllocator(MemoryProvider*);
     ~hkLargeBlockAllocator();
     hkLargeBlockAllocator* destroyServer(unsigned flags) override;
@@ -105,6 +187,9 @@ static_assert(sizeof(hkLargeBlockAllocator) == 0xc4 &&
 '''
     if path != LARGE:
         return source
+    change('r.key = 0;', 'r.current = nullptr;')
+    change('r.key = n->key;', 'r.current = n->m_10;')
+    change('r.size = n->size - 0x10;', 'r.footer = reinterpret_cast<Chunk*>(n->m_kRayEnd - sizeof(Chunk));')
 
     # The two size queries include a second, ignored argument. The returned
     # integer differs by exactly the header size, not by the caller's request.
