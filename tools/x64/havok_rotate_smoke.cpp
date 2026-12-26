@@ -3,6 +3,7 @@
 #include "fnv_native_havok_rotate.inl"
 
 inline hkRotation::hkRotation() {}
+inline hkMatrix3::hkMatrix3() {}
 
 static void check(const hkVector4& result)
 {
@@ -22,6 +23,21 @@ int main()
     input.v = _mm_setr_ps(2, -1, 3, -10);
     input.hkVector4_setRotatedDir(&r, &input);
     check(input);
+    hkMatrix3 matrix;
+    matrix.m_kColumn0.v = r.m_kColumn0.v;
+    matrix.m_kColumn1.v = r.m_kColumn1.v;
+    matrix.m_kColumn2.v = r.m_kColumn2.v;
+    input.v = _mm_setr_ps(2, -1, 3, 99);
+    input.hkVector4_setMul3(matrix, input);
+    check(input);
+    alignas(16) unsigned char packet[96] = {};
+    static_assert(sizeof(matrix) == 48);
+    std::memcpy(packet + 48, &matrix, sizeof matrix);
+    input.v = _mm_setr_ps(2, -1, 3, -99);
+    output.hkVector4_setMul3(packet, &input);
+    assert(_mm_movemask_ps(_mm_cmpeq_ps(output.v, _mm_setzero_ps())) == 15);
+    output.hkVector4_setMul3(packet + 48, &input);
+    check(output);
     // Adding Z before the two large values cancel loses the final unit.
     r.m_kColumn0.v = _mm_set1_ps(1e20f);
     r.m_kColumn1.v = _mm_set1_ps(-1e20f);

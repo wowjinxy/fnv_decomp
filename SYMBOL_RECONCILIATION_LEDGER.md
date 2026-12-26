@@ -1017,3 +1017,13 @@ name or occurrence changes, 595 duplicate names, still LNK1120.
   response constructor is one consolidation, not an implementation:
   its two callers now request the same unresolved name. Its string
   transformation and voice-path builder still need independent checks.
+
+### Win32 Havok matrix multiplication
+
+PC 00C7F750 is a separate entry from 00C7F700 but uses the same SIMD
+lane operations. Matched four solver packet calls in 2242 (00D9F6F0)
+and one each in 2418 (00D4D860) and 2425 (00CACF80). Both new methods
+in 1776 return with ret 8. /Od and /O2 rotation tests passed extended
+to in-place matrix multiply and consecutive 48-byte packet matrices.
+Strict retained-input link: 122765 -> 122763 (-2 names, -3 mentions),
+no other count changes, 595 duplicate names, still LNK1120.

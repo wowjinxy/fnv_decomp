@@ -149,7 +149,7 @@ def _port_monitor_analyzer_leaves(source):
 def port_havok_memory(source, path):
     if path == 'src/havok/common/base/math/vector/hkvector4.cpp':
         start = source.index('namespace fnv_00c7f700 {')
-        end = source.index('struct FUN_00c7f750_shell', start)
+        end = source.index('struct QueryScalar\n', start)
         source = source[:start] + '#include "fnv_native_havok_rotate.inl"\n' + source[end:]
     if path in _MONITOR_ANALYZER_VARIANTS:
         source = _port_monitor_analyzer_leaves(source)
