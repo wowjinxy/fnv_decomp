@@ -4584,3 +4584,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   spare storage and verified the free sizes and null case.
 * Next: trace D02E70 and CFEDD0 across collision workers. No game image.
   Link log SHA256: 78f8cf0ebbc2147138977619197f75cfb3feb812a2e6b7eb0518452fc03007ea.
+
+### 2026-12-26: Win32 time-of-impact events
+
+* D935BE, D93972 and D035B9 call D02E70 with the simulation's +100
+  lock, agent and contact output. Assert output time at +3030 and
+  event size 70 hex. Use hkError::message for the warning at capacity;
+  retain PC ordering (capacity test, locked reservation, unlocked fill).
+* hkinput26a -> hktoi26a (2 units, 3020 inputs): 119768 -> 119766
+  unresolved (-2, none added), unchanged 567 duplicates, 1431 startup
+  stops / 7180 reached. One remaining Logger mention in skeleton utils.
+  Gamebryo 0/0, compiled dispatch and /Od and /O2 system, queue, agent,
+  island and text tests passed. The isolated D02E70 test uses a real
+  Win32 critical section, observes diagnostics and trace calls, checks
+  the full queue and a successful append, including signed owner offsets,
+  property bytes and unchanged preceding events. No gameplay test.
+* Next: skeleton warning and CFEDD0 agent processing. Still unlinked.
+  Link log SHA256: 498a5d82d0af7a0a0f3be4e591bf5762e1f7cb6ac21ffb31e0f31462d08e6734.

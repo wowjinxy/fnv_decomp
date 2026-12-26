@@ -97,6 +97,7 @@ from x64_hk_dynamics import port_dynamics
 from x64_hk_sector import port_sector
 from x64_hk_commands import port_commands
 from x64_hk_process_input import port_process_input
+from x64_hk_toi import port_toi
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1236,6 +1237,7 @@ def port_source(source, relative, arch='x64'):
         result = port_sector(result, relative)
         result = port_commands(result, relative)
         result = port_process_input(result, relative)
+        result = port_toi(result, relative)
     return result
 
 

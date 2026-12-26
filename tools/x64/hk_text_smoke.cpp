@@ -86,7 +86,7 @@ void check() {
 namespace QueueTest {
 struct Receiver {
     int count = 0;
-    void Log(int level, unsigned code, const char* message, const char* path, int line) {
+    void message(int level, unsigned code, const char* message, const char* path, int line) {
         assert(level == 1 && code == 0xf0323454 && line == 1015);
         assert(!std::strcmp(path, ".\\World\\Simulation\\Multithreaded\\hkpMultithreadedSimulation.cpp"));
         assert(!std::strcmp(message, "Toi event queue full, consider using HK_COLLIDABLE_QUALITY_DEBRIS"
@@ -96,16 +96,55 @@ struct Receiver {
 };
 static Receiver receiver;
 static Receiver* DAT_01268360 = &receiver;
-static int continued;
-void probe(int count34, unsigned capacity38) {
-#include "hk_queue_full.inl"
-    ++continued;
+static int traces;
+static void WriteTrace(const char* name) {
+    assert(!std::strcmp(name, traces == 0 ? "TtAgentJob.addToi" : "Et"));
+    ++traces;
 }
+using CRITICAL_SECTION = void;
+extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
+extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
+extern "C" __declspec(dllimport) void __stdcall InitializeCriticalSection(void*);
+extern "C" __declspec(dllimport) void __stdcall DeleteCriticalSection(void*);
+#include <fnv_win32_hk_toi.h>
+#include "hk_queue_full.inl"
 void check() {
-    probe(3, 0xc0000003);
-    assert(receiver.count == 1 && !continued);
-    probe(2, 0xc0000003);
-    assert(receiver.count == 1 && continued == 1);
+    FnvToiSimulation sim{};
+    sim.count34 = 3;
+    sim.capacity38 = 0xc0000003;
+    sim.addToiEventWithCriticalSectionLock(nullptr, nullptr, nullptr);
+    assert(receiver.count == 1 && !traces && sim.count34 == 3);
+    alignas(16) char output[0x3080]{};
+    char table[0x1d00]{}, body[96]{};
+    ObjectLink owner{};
+    owner.subTable80 = table;
+    table[0x1c34 + 64] = 17;
+    EventMeta agent{};
+    agent.unk0c = 1;
+    agent.resource08 = 73;
+    agent.begin10 = body + 16;
+    agent.begin14 = body + 48;
+    agent.begin10[16] = -8;
+    agent.begin14[16] = 4;
+    Event events[3];
+    std::memset(events, 0xa5, sizeof events);
+    for (int i = 0; i < 0x70; ++i) output[0x3010 + i] = static_cast<char>(i);
+    sim.items30 = events;
+    sim.owner0c = &owner;
+    sim.count34 = 2;
+    alignas(4) char lock[24];
+    InitializeCriticalSection(lock);
+    sim.addToiEventWithCriticalSectionLock(output, &agent, lock);
+    DeleteCriticalSection(lock);
+    assert(receiver.count == 1 && traces == 2 && sim.count34 == 3);
+    const auto& e = events[2];
+    assert(e.kind == 17 && e.flags == 0xa5 && e.count14 == 73);
+    assert(e.ptr0c == body + 8 && e.ptr10 == body + 52);
+    assert(!std::memcmp(&e.x, output + 0x3030, 8));
+    assert(!std::memcmp(&e.mat50, output + 0x3010, 32));
+    assert(!std::memcmp(&e.u, output + 0x3050, 48));
+    for (int i = 0; i < 2 * sizeof(Event); ++i)
+        assert(reinterpret_cast<unsigned char*>(events)[i] == 0xa5);
 }
 }
 

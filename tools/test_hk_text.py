@@ -136,7 +136,7 @@ def main():
     lookup += function(search, '// @fnv 0x00e3e8e0')
     simulation = (sources / SIMULATION).read_text(encoding='latin1')
     event = function(simulation, '// @fnv 0x00d02e70')
-    full = event[event.index('    if (count34'):event.index('    WriteTrace(')]
+    full = simulation[simulation.index('struct ObjectLink\n'):simulation.index('// @fnv 0x00d02e70')] + event
     original = (sources / PRIMARY).read_text(encoding='latin1')
     obj = (sources / OBJECT).read_text(encoding='latin1')
     code += obj[obj.index('namespace fnv_00e05030 {'):obj.index('}  // namespace fnv_00e05030')] + '}\n'
