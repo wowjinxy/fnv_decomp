@@ -220,7 +220,9 @@ def main():
     for addr in ('d868a0', 'd86910', 'd86940', 'd86a90', 'd86980'):
         code += function(member, '// @fnv 0x00' + addr)
     code += '#include <fnv_win32_hk_native_copier.h>\n'
-    code += function((sources / DATA_OBJECT).read_text(encoding='latin1'), '// @fnv 0x00dba990')
+    data = (sources / DATA_OBJECT).read_text(encoding='latin1')
+    for addr in ('dba990', 'dbaa00', 'dbaa30'):
+        code += function(data, '// @fnv 0x00' + addr)
     for addr in ('d86bc0', 'dc1bf0'):
         code += function(member, '// @fnv 0x00' + addr)
     code += function((sources / STAT_UTIL).read_text(encoding='latin1'), '// @fnv 0x00cf61c0')

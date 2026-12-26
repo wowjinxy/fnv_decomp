@@ -140,9 +140,25 @@ static void checkEnumWrites() {
             ++reads;
             return static_cast<int>(0x89abcdefu);
         }
+        void v13() override { assert(false); }
+        void v14() override { assert(false); }
+        float v15(void* handle) override {
+            assert(handle == &reads);
+            return -1.125f;
+        }
+        __int64 written = 0;
+        void v16(void* handle, __int64 value) override {
+            assert(handle == &reads);
+            written = value;
+        }
     } reader;
     NativeObjectCopier copier{};
     S_00dba990 input{&reader, &reader.reads};
+    assert(input.asReal() == -1.125f && reader.reads == 0);
+    input.setInt(-123);
+    assert(reader.written == -123);
+    input.setInt(0x7fffffff);
+    assert(reader.written == 0x7fffffff && reader.reads == 0);
     M field{};
     field.m_type = M::TYPE_INT32;
     assert(copier.fillNativeEnumMember(nullptr, &field, nullptr, nullptr) == 1);

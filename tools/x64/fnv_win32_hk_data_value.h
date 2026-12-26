@@ -16,10 +16,16 @@ struct S_00dba990_Target {
     virtual void v10() = 0;
     virtual void v11() = 0;
     virtual int v12(void* arg) = 0;
+    virtual void v13() = 0;
+    virtual void v14() = 0;
+    virtual float v15(void* arg) = 0;
+    virtual void v16(void* arg, __int64 value) = 0;
 };
 struct S_00dba990 {
     S_00dba990_Target* m_pFlagTarget;
     void* m_arg;
-    int ForwardCall_00dba990();
+    int asInt() const;
+    float asReal() const;
+    void setInt(int value);
 };
 static_assert(sizeof(S_00dba990) == 8 && offsetof(S_00dba990, m_arg) == 4);

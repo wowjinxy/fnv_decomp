@@ -5,6 +5,8 @@ from x64_hk_text import REFLECTION
 MEMBERS = 'src/havok/common/base/reflection/hkclassmember.cpp'
 DATA_OBJECT = 'src/havok/common/serialize/data/hkdataobject.cpp'
 DATA_UTIL = 'src/havok/common/serialize/data/util/hkdataobjectutil.cpp'
+DATA_DICT = 'src/havok/common/serialize/data/dict/hkdataobjectdict.cpp'
+TAG_FILES = 'src/havok/common/serialize/tagfile/binary/hkbinarytagfile'
 STAT_UTIL = 'src/havok/common/base/debugutil/statisticscollector/util/hkstatisticscollectorutil.cpp'
 DATA_NATIVE = 'src/havok/common/serialize/data/native/hkdataobjectnative.cpp'
 
@@ -26,6 +28,24 @@ def port_hk_members(source, path):
     if path in (DATA_OBJECT, DATA_OBJECT.replace('.cpp', '_rtm_variant.cpp')):
         end = '// @fnv 0x00dba990' if path == DATA_OBJECT else 'struct InnerObj\n'
         span('struct S_00dba990_Target\n', end, '#include "fnv_win32_hk_data_value.h"\n')
+        span('struct FUN_00dbaa30_target\n', '// DispatchToObject:',
+             '''// @fnv 0x00dbaa30
+void S_00dba990::setInt(int value)
+{
+    m_pFlagTarget->v16(m_arg, static_cast<__int64>(value));
+}
+
+''' if path == DATA_OBJECT else '')
+    if path == DATA_OBJECT:
+        span('namespace fnv_00dbaa00 {', 'struct Inner2\n', '''#include "fnv_win32_hk_data_value.h"
+// @fnv 0x00dbaa00
+float S_00dba990::asReal() const
+{
+    return m_pFlagTarget->v15(m_arg);
+}
+
+''')
+        change('int S_00dba990::ForwardCall_00dba990()', 'int S_00dba990::asInt() const')
     if path == MEMBERS:
         span('int __cdecl FUN_00d86980();', '// @fnv 0x00d868b0', '''#include "fnv_win32_hk_native_copier.h"
 #include <cstring>
@@ -46,7 +66,7 @@ int NativeObjectCopier::fillNativeEnumMember(void* destination, const hkClassMem
     if (member->m_type != hkClassMember::TYPE_ENUM && member->m_type != hkClassMember::TYPE_FLAGS)
         return 1;
     if (member->m_enum)
-        member->setEnumValue(destination, value->ForwardCall_00dba990());
+        member->setEnumValue(destination, value->asInt());
     return 0;
 }
 
@@ -75,6 +95,35 @@ int NativeObjectCopier::fillNativeEnumMember(void* destination, const hkClassMem
         change('member->FUN_00d86980() / count', 'GetMemberSize(descriptor) / count')
         change('hkClassMember_UpdateState_00dc1bf0(output, member, &value, type)',
                'fillNativeEnumMember(output, descriptor, &value, type)')
+    if path in (DATA_DICT, DATA_UTIL, TAG_FILES + 'reader.cpp', TAG_FILES + 'writer.cpp'):
+        source = '#include "fnv_win32_hk_data_value.h"\n' + source
+        if path == DATA_DICT:
+            span('class AF70Variant\n', '    FUN_00dbab70* GetResult(',
+                 'class AF70Variant : public S_00dba990\n{\n  public:\n')
+        elif path == DATA_UTIL:
+            span('struct ValueQ\n', '    int QueryAndWriteResult() const throw();',
+                 'struct ValueQ : S_00dba990\n{\n')
+            change('struct S_00dc4fa0_Reader\n', 'struct S_00dc4fa0_Reader : S_00dba990\n')
+            change('    void ForwardCall_00dbaa30(int i) throw();\n', '')
+            change('dst.ForwardCall_00dbaa30(', 'dst.setInt(')
+        elif path.endswith('reader.cpp'):
+            span('struct ParamP\n', '    int QueryAndWriteResult();', 'struct ParamP : S_00dba990\n{\n')
+            change('    void ForwardCall_00dbaa30(int);\n', '')
+            change('value.ForwardCall_00dbaa30(scalar);', 'value.setInt(scalar);')
+            change('owner.hkDataObject_hkDataObject(value.object);',
+                   'owner.hkDataObject_hkDataObject(value.m_pFlagTarget);', 2)
+        else:
+            for node in ('S_00dbfef0_Node', 'HkNodeE980'):
+                change(f'struct {node}\n', f'struct {node} : S_00dba990\n')
+        for ret, old, new in (('int', 'ForwardCall_00dba990', 'asInt'),
+                              ('float', 'InvokeVirtualMethod_00dbaa00', 'asReal')):
+            if path in (DATA_DICT, DATA_UTIL):
+                change(f'    {ret} {old}() const throw();\n', '')
+            if path == DATA_UTIL:
+                change(f'    {ret} __thiscall {old}() throw();\n', '')
+            if path.endswith('writer.cpp'):
+                change(f'    {ret} {old}();\n', '', 2)
+            source = source.replace(old + '()', new + '()')
     if path == STAT_UTIL:
         span('struct TypeInfo\n', '// @fnv 0x00cf61c0', '#include "fnv_win32_hk_type_info.h"\n')
         change('TypeInfo* pInfo = hkClassMember_', 'const auto* pInfo = hkClassMember_')

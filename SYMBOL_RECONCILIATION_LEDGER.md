@@ -2659,3 +2659,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   unchanged (7180 visited). Full game still fails to link. Next:
   verify the remaining DBA990 readers separately from array indexing.
   Link log SHA256: 80baf742dc6a41dd50a9f1d0c72443507ab2f16263f7bd1b5f77c225e44dd819.
+
+### Win32 Havok data values (2026-12-26)
+
+* DBA990 and DBAA00 read the same object and handle via slots +30 and
+  +3C (hex); the second returns a real, not void. DBAA30 sign extends
+  its int before +40. Checked DCAF70, DC4FA0, DC5AB0, DC6720, DBE980,
+  DBFEF0. The PC switch at DC53B4 shares 2/4, 7/30 and 9/10, explaining
+  11 integer arms with eight PC call sites. Rebuilt objects use the
+  three verified slots and six float reads consume x87 results.
+* Seven units rebuilt. Both Win32 /Od and /O2 suites passed (text,
+  pack, ragdoll), including handle identity, negative float, signed
+  integer extension and unrelated-slot checks. Full serialization
+  remains untested. Next: value string and vector dispatch.
+* Strict hkenum26a -> hkvalue26a: 120890 -> 120878 (-12 names and
+  mentions), none added. Same 574 duplicates and 1431 startup blockers
+  (7180 visited). No runnable game yet.
+  Link log SHA256: 30744978d54d39a6a5b38588052cdd05ae8340a2fb33142e8798a93b4b6a0c7a.
