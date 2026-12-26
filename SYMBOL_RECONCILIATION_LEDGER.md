@@ -2417,3 +2417,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   1431 startup blockers (7180 visited). Ten C linkage mentions remain.
   Next: join the section maps and tag lookup. No game executable.
   Link log SHA256: 3a2fa7fd8a845663bd570bb701b4ed724a46365a9a0270fab9c892664a881f60.
+
+### Win32: cached string map, registry and relocation pool
+
+* D87410-D87860 use three parallel lanes (hash, borrowed key, value).
+  The TLS heap owns the table, not its keys. E02800 duplicates new pool
+  names, D47AA0 falls back to the class name, and D478E0 uses type info.
+  Preserve the distinct +8 and +C registry maps and the one-byte validity
+  output. The unrelated DC8080 container is unchanged.
+* Rebuilt 1960/2581/2831. Win32 text (including signed bytes, colliding
+  keys, growth before replacement, wrap-around removal, iteration, clear
+  and release), pack and ragdoll passed /Od and /O2. Strict hkstrdup1 ->
+  hkmap1: 121087 -> 121067 (-20 names, -25 mentions), no additions, same
+  575 duplicates and 1431 startup blockers (7180 visited). No executable.
+  Next: connect the section tag and class maps on the packfile writer.
+  Link log SHA256: 72ecf12f4c16c2ba2d01d861abe9a586dff2274a0afbf467fb2692161586eb52.

@@ -17,6 +17,7 @@ from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
 from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
+from x64_hk_string_map import FIRST, MAP
 
 
 def main():
@@ -135,6 +136,9 @@ def main():
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
         code += f'#include <{header}>\n'
+    assert '#include "fnv_win32_hk_string_map.inl"' in (sources / MAP).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_string_map.inl>\n'
+    code += function((sources / FIRST).read_text(encoding='latin1'), '// @fnv 0x00d87410')
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')

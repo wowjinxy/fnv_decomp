@@ -584,7 +584,62 @@ static void testOwnedStrings() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testStringMap() {
+    struct MapHeap : bhkMemoryAllocator {
+        int allocs = 0, frees = 0;
+        void* blockAlloc(int bytes) override {
+            assert(bytes == (allocs ? 384 : 192));
+            ++allocs;
+            return bhkMemoryAllocator::blockAlloc(bytes);
+        }
+        void blockFree(void* p, int bytes) override {
+            assert(bytes == (frees ? 384 : 192));
+            ++frees;
+            bhkMemoryAllocator::blockFree(p, bytes);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    FnvHkStringMap map;
+    map.operations = 0xdeadbeef;
+    map.init(0);
+    int result = 77;
+    assert(map.first() == 16 && map.get("", &result) == 1 && result == 77);
+    assert(map.remove("missing") == 1 && map.getOrDefault("", -2) == -2);
+    map.insert("\xff", 1);
+    map.insert("?", 2);
+    map.insert("O", 3);
+    assert(map.words[15] == 0x7fffffff && map.find("?") == 0 && map.find("O") == 1);
+    assert(!map.remove("\xff") && map.find("?") == 15 && map.find("O") == 0);
+    assert(map.getOrInsert("Aa", 4) == 4 && map.getOrInsert("Aa", 5) == 4);
+    map.insert("BB", 5); // same hash as Aa
+    for (const char* k : {"", "c", "d", "e"})
+        map.insert(k, -1);
+    assert(map.mask == 15 && map.count == 8);
+    char replacement[] = "Aa";
+    map.insert(replacement, 6);
+    assert(map.mask == 31 && map.count == 8 && map.keyAt(map.find("Aa")) == replacement);
+    assert(!map.get("Aa", &result) && result == 6);
+    map.removeAt(map.find("Aa"));
+    assert(map.getOrDefault("BB", 0) == 5);
+    int seen = 0;
+    char flag[] = {0, 42};
+    for (int i = map.first(); *map.valid(flag, i); i = map.next(i)) {
+        assert(map.find(map.keyAt(i)) == i);
+        ++seen;
+    }
+    assert(!flag[0] && flag[1] == 42 && seen == 7);
+    auto* before = map.words;
+    map.clear();
+    assert(map.words == before && map.count == 0 && map.first() == 32);
+    map.release();
+    assert(heap.allocs == 2 && heap.frees == 2 && map.operations == 0xdeadbeef);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testStringMap();
     testOwnedStrings();
     void* slots[5] = {};
     slots[4] = reinterpret_cast<void*>(&capture);

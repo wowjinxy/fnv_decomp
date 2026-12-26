@@ -1,11 +1,13 @@
 """Native Win32 packfile header: DBC860, DBDA20 and its string operations."""
 from x64_hk_text import STRINGS
+from x64_hk_string_map import port_string_map
 
 PACK = 'src/havok/common/serialize/packfile/hkpackfilewriter.cpp'
 BINARY = 'src/havok/common/serialize/packfile/binary/hkbinarypackfilewriter.cpp'
 
 
 def port_hk_pack(source, path):
+    source = port_string_map(source, path)
     if path not in (PACK, BINARY, STRINGS):
         return source
 
