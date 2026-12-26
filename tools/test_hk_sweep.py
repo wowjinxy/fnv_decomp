@@ -10,6 +10,7 @@ from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_locks import BROAD, CHECK, DISABLE, LOCK
 from x64_hk_sweep import RADIX16, RADIX32, SWEEP
+from x64_hk_stats import STATS
 from x64_sources import prepare_selected_tree
 
 ROUTER = 'src/havok/common/base/memory/router/hkmemoryrouter.cpp'
@@ -26,7 +27,8 @@ def main():
             src = opts.build.resolve() / 'sources'
         else:
             src = temp / 'sources'
-            prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP, RADIX16, RADIX32], 'x86')
+            prepare_selected_tree(ROOT, src, [BROAD, CHECK, DISABLE, LOCK, ROUTER, SWEEP, RADIX16, RADIX32,
+                                              STATS + 'hkstatisticscollector.cpp'], 'x86')
 
         def read(unit):
             return (src / unit).read_text(encoding='latin1')
@@ -37,6 +39,11 @@ def main():
         impl += next(line for line in world.read_text(encoding='latin1').splitlines()
                      if line.startswith('inline hkpBroadPhaseCastCollector::~')) + '\n'
         sweep = read(SWEEP)
+        impl += function(sweep, '// @fnv 0x00d19d10')
+        linear = ROOT / 'src/havok/physics/collide/query/multithreaded/collisionquery/cpu' / (
+            'hkpcpuworldlinearcastjob_ehsc_noehsc_variant_rtm_variant.cpp')
+        impl += next(line for line in linear.read_text(encoding='latin1').splitlines()
+                     if line.startswith('__forceinline hkpBroadPhase::AabbSweepInput::')) + '\n'
         impl += function(sweep, '// @fnv 0x00d19fa0')
         impl += function(sweep, '// @fnv 0x00d1a220')
         records = read(RADIX32)
@@ -47,30 +54,17 @@ def main():
         bounds = read('include/fnv_native_world_bounds.inl')
         impl += bounds[bounds.index('hkpCollidableBoundingVolumeData::hkpCollidableBoundingVolumeData()'):
                        bounds.index('inline hkpLinkedCollidable::hkpLinkedCollidable(')]
+        # Include the real statistics slot too: no test-only virtual methods.
+        impl += '#include <hkStatisticsCollector.h>\n'
         impl += sweep[sweep.index('typedef hkp3AxisSweep::Node SweepEdgeNode;'):
-                      sweep.index('extern "C" int __cdecl hkStatisticsCollector_getAllocatedSize')]
+                      sweep.index('BSAudio* __cdecl hkMemoryRouter_getInstance()', sweep.index('// @fnv 0x00d119e0'))]
+        impl += function(read(STATS + 'hkstatisticscollector.cpp'), '// @fnv 0x00d06f80')
+        impl += function(read('include/fnv_win32_hk_stat_base.inl'), '// @fnv 0x00d06fb0')
         impl += next(line for line in read('include/fnv_win32_proxy_position.inl').splitlines()
                      if line.startswith('alignas(16) __m128 DAT_01267e30')) + '\n'
         for address in ('00c85690', '00c856c0'):
             impl += function(read(ROUTER), '// @fnv 0x' + address)
         (temp / 'support.inl').write_text(impl, encoding='latin1')
-        # No other collision entry point should be reached by this test.
-        traps = []
-        tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
-                  'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
-                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
-                  'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults',
-                  'CalcAabbCache', 'UpdatePairs', 'RemoveObjectBatch', 'Defragment',
-                  'UpdateAabbs', 'UpdateAabbsUint32', 'ShiftAllObjects', 'ShiftBroadPhase'}
-        for line in read('include/hkp3AxisSweep.h').splitlines():
-            if not line.strip().startswith('virtual ') or '~' in line:
-                continue
-            _, result, call = line.strip().rstrip(';').split(' ', 2)
-            if call.split('(')[0] in tested:
-                continue
-            traps.append(f'{result} hkp3AxisSweep::{call} {{ std::abort(); }}')
-        assert len(traps) == 28 - len(tested) - 2  # addObject and CalcAabbCache overloads
-        (temp / 'collision_traps.inl').write_text('\n'.join(traps), encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')
@@ -82,7 +76,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'radix16/32, sweep lifecycle, mutations, merges, remaps, queries, caches and ownership passed')
+            print('Win32', mode, 'sweep lifecycle, mutations, merges, remaps, queries, caches, casts and ownership passed')
 
 
 if __name__ == '__main__':

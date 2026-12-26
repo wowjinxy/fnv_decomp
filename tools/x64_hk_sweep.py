@@ -57,7 +57,7 @@ def port_sweep(source, path):
             raise ValueError(path)
         return _retire_batch(source[:a] + source[b:], 'struct SweepDeltaPair {', '0x00d12b80')
     if path == RAY:
-        return _quantization(source)
+        return _quantization(_retire_batch(source, 'struct __declspec(align(16)) RayDirection {', '0x00d16300'))
     if path == SCALE:
         # This variant also carries unused inline copies of the query code.
         a = source.index('struct S4ef0Allocator {')
@@ -123,6 +123,8 @@ def port_sweep(source, path):
         replace_range('struct ObjPrefix {', '// @fnv 0x00d11000', '0x00d12040')
         replace_range('extern __m128 DAT_010c44d0;', 'void __cdecl ResizeAudioStream(void* mem,void* array,',
                       '0x00d10f00')
+        replace_range('namespace fnv_00d16c50 {', 'void __cdecl ResizeAudioStream(void* mem,void* array,',
+                      '0x00d16c50')
         replace_range('namespace fnv_00d159a0 {', '}  // namespace fnv_00d159a0', '0x00d159a0')
         source = source.replace('}  // namespace fnv_00d159a0\n', '')
         return _quantization(_retire_batch(source, 'extern float DAT_0104da48;', '0x00d18400'))

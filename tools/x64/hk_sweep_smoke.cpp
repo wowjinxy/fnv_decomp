@@ -8,7 +8,6 @@
 #include <fnv_win32_hk_sweep.inl>
 #include <fnv_win32_hk_search.inl>
 #include "support.inl"
-#include "collision_traps.inl"
 
 struct Heap final : bhkMemoryAllocator {
     int requests[12]{}, bytes[12]{}, freed[12]{};
@@ -916,6 +915,122 @@ __declspec(noinline) static void shiftObjects(hkpBroadPhase& phase) {
     checkEndpoints(s);
 }
 
+struct CastRecorder final : hkpBroadPhaseCastCollector {
+    const hkpBroadPhaseHandle* hits[24]{};
+    int indices[24]{}, count = 0;
+    float limit = 1.f;
+    float ReleaseCollector(const hkpBroadPhaseHandle* handle, int index) override {
+        assert(count < 24);
+        hits[count] = handle;
+        indices[count++] = index;
+        return limit;
+    }
+};
+
+__declspec(noinline) static void castQueries(hkpBroadPhase& phase, hkMemoryRouter& router) {
+    hkVector4 zero, scale;
+    zero.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(zero, zero, scale);
+    hkpBroadPhaseHandle h[6];
+    hkArray<BroadPhaseCastCollector> pairs;
+    phase.addObject(h, packedBox(90, 110), pairs);
+    phase.addObject(h + 1, packedBox(80, 120), pairs);
+    phase.addObject(h + 2, packedBox(150, 158), pairs);
+    phase.addObject(h + 3, packedBox(150, 160), pairs);
+    phase.addObject(h + 4, packedBox(200, 220), pairs);
+    phase.addObject(h + 5, packedBox(40, 60), pairs);
+    alignas(128) unsigned char arena[256]{};
+    router.stack().m_next = arena;
+    struct Endpoint { hkVector4 to; unsigned char padding[16]; } ends[2];
+    ends[0].to.m_vComponents = _mm_setr_ps(240, 50, 50, 0);
+    ends[1].to.m_vComponents = _mm_setr_ps(20, 50, 50, 0);
+    hkpBroadPhase::RayCastBatchInput rays;
+    rays.m_vFrom.m_vComponents = _mm_setr_ps(100, 50, 50, 0);
+    rays.m_pCastEndpoints = &ends[0].to;
+    CastRecorder all;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 5 && all.hits[0] == h && all.hits[1] == h + 1 && all.hits[4] == h + 4);
+    rays.m_iCastCount = 2;
+    rays.m_iEndpointStrideBytes = sizeof(Endpoint);
+    all.count = 0;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 8 && all.hits[7] == h + 5 && all.indices[7] == 1);
+    for (int i = 0; i < 4; ++i)
+        assert(all.hits[i] == h + i / 2 && all.indices[i] == i % 2);
+    CastRecorder separate[2];
+    separate[0].limit = .5f;
+    phase.RayCast(rays, separate, sizeof(CastRecorder));
+    assert(separate[0].count == 4 && separate[1].count == 3);
+    assert(separate[1].hits[2] == h + 5 && separate[1].indices[2] == 1);
+    assert(router.stack().m_next.val() == arena);
+
+    // X=150 is reached at exactly this fraction; only a strictly lower
+    // collector limit should suppress the pair. The origin overlaps h[0:2].
+    const float correction = static_cast<hkp3AxisSweep&>(phase).m_intToFloatFloorCorrection;
+    ends[0].to.m_vComponents = _mm_setr_ps(228, 50, 50, 0);
+    rays.m_iCastCount = 1;
+    all.limit = (150.f - (100.f - correction)) / 128.f;
+    all.count = 0;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 4);
+    all.limit = std::nextafter(all.limit, 0.f);
+    all.count = 0;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 2);
+
+    // Cast to an equal-distance pair: lowering the limit at the first
+    // hit must not suppress the second endpoint with that same key.
+    rays.m_vFrom.m_vComponents = _mm_setr_ps(130, 50, 50, 0);
+    ends[0].to.m_vComponents = _mm_setr_ps(258, 50, 50, 0);
+    all.count = 0;
+    all.limit = 0.f;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 2 && all.hits[0] != all.hits[1]);
+    assert((all.hits[0] == h + 2 || all.hits[0] == h + 3) &&
+           (all.hits[1] == h + 2 || all.hits[1] == h + 3));
+
+    hkpBroadPhase::AabbSweepInput box;
+    box.m_vFrom.m_vComponents = rays.m_vFrom.m_vComponents;
+    box.m_vTo.m_vComponents = _mm_setr_ps(146, 50, 50, 0);
+    box.m_vHalfExtents.m_vComponents = _mm_setr_ps(6, 2, 2, 0);
+    all.count = 0;
+    phase.CastSweptAabb(box, all);
+    assert(all.count == 2 && all.hits[0] != all.hits[1]);
+    all.count = 0;
+    all.limit = 1.f;
+    box.m_vFrom.m_vComponents = _mm_setr_ps(230, 50, 50, 0);
+    box.m_vTo.m_vComponents = _mm_setr_ps(50, 50, 50, 0);
+    phase.CastSweptAabb(box, all);
+    assert(all.count == 6 && all.hits[0] == h + 4 && all.hits[5] == h + 5);
+
+    alignas(16) unsigned char memory[256];
+    auto* cache = reinterpret_cast<hkpBroadPhaseAabbCache*>(memory);
+    hkAabb region;
+    region.m_kMinimumCorner.m_vComponents = _mm_setr_ps(205, 50, 50, 0);
+    region.m_kMaximumCorner.m_vComponents = _mm_setr_ps(210, 50, 50, 0);
+    phase.CalcAabbCache(region, cache);
+    box.m_pBroadPhaseAabbCache = cache;
+    all.count = 0;
+    phase.CastSweptAabb(box, all);
+    assert(all.count == 1 && all.hits[0] == h + 4);
+    rays.m_pBroadPhaseAabbCache = cache;
+    rays.m_vFrom.m_vComponents = _mm_setr_ps(65532, 50, 50, 0);
+    ends[0].to.m_vComponents = _mm_setr_ps(20, 50, 50, 0);
+    box.m_vFrom.m_vComponents = _mm_setr_ps(100, 50, 50, 0);
+    box.m_vTo.m_vComponents = _mm_setr_ps(70000, 50, 50, 0);
+    box.m_vHalfExtents.m_vComponents = _mm_setr_ps(65500, 1, 1, 0);
+    all.count = 0;
+    phase.CastSweptAabb(box, all);
+    assert(all.count == 1 && all.hits[0] == h + 4);
+    all.count = 0;
+    phase.RayCast(rays, &all, 0);
+    assert(all.count == 1 && all.hits[0] == h + 4);
+    assert(router.stack().m_next.val() == arena);
+    router.stack().m_next = nullptr;
+    checkEndpoints(static_cast<hkp3AxisSweep&>(phase));
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -935,6 +1050,9 @@ static void mutations(hkMemoryRouter& router) {
     lo.m_vComponents = _mm_setzero_ps();
     hi.m_vComponents = _mm_set1_ps(65532.f);
     auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    castQueries(*phase, router);
+    delete phase;
+    phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
     crossings(*phase, false);
     crossings(*phase, true);
     batchEdit(*phase);

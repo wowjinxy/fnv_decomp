@@ -3305,3 +3305,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: D16C50 swept box and D16300 ray slots; check collector ABI,
   cache source and the local DAT_010162c0 reference against PC.
   Link log SHA256: b4c1b31d1890e66722df32af1762dce4964c94274ce2f10ad4bbc2b406ec3ab1.
+
+### 2026-12-26: Win32 16-bit broad-phase ray batches and swept boxes
+
+* D16300/D16C50 now occupy the shared sweep slots +5C/+6C; COFF
+  confirms ret 0Ch/8. DF89B0 supplies a single endpoint at stride 16.
+  Use offset +40 for both corners, D19D10 axis ties, collector +4 and
+  010162C0 = 2.f to retire a cursor. Keep marker handles out of results.
+  The cached FFFC sentinel can equal the clip limit; preserve the cursor
+  on that marker rather than reading the following axis.
+* hkcross26c -> hkcast26a: rebuilt 2091-2095, 2130, 2323. Strict
+  120457 -> 120454 (two virtuals and the constant); no new names,
+  567 duplicates and 1431 startup stops unchanged (7180 visited).
+  No EXE. Staged and fresh /Od and /O2 sweep tests now link without
+  any test-only virtual definitions, including the statistics method.
+  Checked initial order, strided and shared collectors, reverse casts,
+  equal keys, exact vs next-lower hit limit, cache subset, upper bound
+  and stack restoration. Lock and ragdoll regressions passed. No gameplay
+  or exhaustive floating-point equivalence claim.
+* Next: D14A60's remaining audio-named router and array growth calls.
+  Link log SHA256: 2309bb71375a0de41a6b26ddeb37a26db4e00ec4ae5b76d855abd5936ca6bd2d.

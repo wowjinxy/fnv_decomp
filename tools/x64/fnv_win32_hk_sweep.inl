@@ -375,3 +375,4 @@ void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
 #include "fnv_win32_hk_batch_remove.inl"
 #include "fnv_win32_hk_defragment.inl"
 #include "fnv_win32_hk_crossings.inl"
+#include "fnv_win32_hk_cast.inl"
