@@ -93,6 +93,8 @@ def main():
         code += function(jobs, '// @fnv 0x00d04550')
         code += '#include <fnv_win32_hk_job_find.inl>\n'
         code += '#include <fnv_win32_hk_job_dispatch.inl>\n'
+        assert 'fnv_win32_hk_job_insert.inl' in jobs
+        code += '#include <fnv_win32_hk_job_insert.inl>\n'
         assert 'fnv_win32_hk_job_create.inl' in jobs
         assert 'fnv_win32_hk_mt.inl' in (src / MT_SYSTEM).read_text(encoding='latin1')
         code += '#include <fnv_win32_hk_job_create.inl>\n'

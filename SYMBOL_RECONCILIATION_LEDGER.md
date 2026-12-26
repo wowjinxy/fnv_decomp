@@ -4444,3 +4444,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   128 bytes but DF8570 uses 0x70-stride records: verify the surrounding
   storage and copy extent before changing those calls. No game image yet.
   Link log SHA256: 70e2454568e7d5bfda2f4ada9935e63c146eea8860f186dbca02b1ac6dc69736.
+
+### 2026-12-26: Win32 Havok job insertion and solver return
+
+* D04B00 selects the queue, inserts at front for priority zero or at
+  tail otherwise, then wakes a waiter. D04B50 takes the lock; D04B90
+  first copies the unsigned length at +4 into an aligned 128-byte slot.
+  Checked 25 PC call sites including both internal forwarding calls.
+  Preserve 0x60/0x70 distributed array strides, including overlapping
+  windows, without reading past the last record. Zero-fill unused tails
+  beyond producer storage, not unrelated stack bytes. D96181 uses the
+  updated motion header. D947E0 forwards D04E80 status to D01E50.
+* hkqueries26a -> hkadd26a (13 units, 3020 strict inputs): 119854 ->
+  119832 (-22, none added), unchanged 567 duplicates and 1431 startup
+  stops / 7180 reached. Standalone Gamebryo 0/0. /Od and /O2 passed
+  compact/whole-slot copies, front wrap, tail priority, worker routing,
+  wakeup, both packed strides, real CPU pool dispatch, system, agent
+  tracks and union-find. No full simulation or game image yet.
+* Next: D04A80 capacity on the default and registered queues, and the
+  vehicle/ray pre-submission calls. Keep the x64 checkpoint separate.
+  Link log SHA256: 858247960d18802ee967b7b50bdaa2e07c7eb2ab9c4d1b86bc10657edcc50762.

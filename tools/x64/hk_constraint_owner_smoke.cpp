@@ -869,8 +869,52 @@ static void checkQuerySplits()
     }
 }
 
+template<size_t Stride>
+static void checkJobArray()
+{
+    struct Record { unsigned char bytes[Stride]; } jobs[4]{};
+    for (int i = 0; i < 4; ++i)
+        std::memset(&jobs[i], 0x30 + i, Stride);
+    for (int i = 0; i < 4; ++i) {
+        auto slot = fnvJobWindow(jobs, i);
+        assert(!std::memcmp(&slot, &jobs[i], Stride));
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&slot);
+        for (size_t n = Stride; n < sizeof(slot); ++n)
+            assert(bytes[n] == (i == 3 ? 0 : 0x31 + i));
+    }
+}
+
+static void checkInsert(FnvJobQueueStorage* q)
+{
+    struct ShortJob { int header, size, payload[6]; } shortJob{12, int(0xffff0020u)};
+    shortJob.payload[5] = 0x12345678;
+    auto slot = fnvJobSlot(shortJob);
+    assert(slot.unk1c == 0x12345678 && !slot.unk20 && !slot.unk7c);
+    const int route = q->selectQueue(&slot);
+    assert(route == 1);
+    auto& ring = q->table->m_entries[route];
+    q->table->waiting[route] = 1;
+    slot.unk20 = 0x2222;
+    slot.unk7c = 0x7777;
+    q->addJobCopy(&slot, 1);
+    assert(!q->table->waiting[route]);
+    assert(WaitForSingleObject(q->semaphores[route]->m_hHandle, 0) == WAIT_OBJECT_0);
+    assert(WaitForSingleObject(q->semaphores[route]->m_hHandle, 0) == WAIT_TIMEOUT);
+    assert(ring.m_iNodeCount == 1 && ring.m_data[0].unk1c == 0x12345678);
+    assert(!ring.m_data[0].unk20 && !ring.m_data[0].unk7c);
+    q->addJob(slot, 0);
+    assert(ring.m_pFirstNode == 127 && ring.m_data[127].unk7c == 0x7777);
+    slot.unk04 = 128;
+    slot.unk7c = 0x3333;
+    q->addJobCopy(&slot, 2);
+    assert(ring.m_iNodeCount == 3 && ring.m_pTail == 2 && ring.m_data[1].unk7c == 0x3333);
+    ring.m_iNodeCount = ring.m_pFirstNode = ring.m_pTail = 0;
+}
+
 static void checkCpuQueue()
 {
+    checkJobArray<0x60>();
+    checkJobArray<0x70>();
     auto* router = FnvHavok::StartMemorySystem();
     assert(router && !hkBaseSystem_initThread(router));
     const int saved = FnvMemory::SetContext(7);
@@ -910,7 +954,8 @@ static void checkCpuQueue()
         S_00d056a0_Elem item{};
         item.unk00 = 0x102;
         item.unk7c = 17;
-        q->table->m_entries[q->queueBase + 1].enqueue(item);
+        checkInsert(q);
+        q->addJob(item, 1);
         runCount = finishCount = 0;
         system.pool->processAllJobs(q, 0);
         system.pool->waitForCompletion();

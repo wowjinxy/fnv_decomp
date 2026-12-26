@@ -3,6 +3,7 @@
 #include "hkMemoryRouter.h"
 
 struct PoolTable;
+struct S_00d056a0_Elem;
 struct FUN_00d04370_cls;
 
 // Plain storage: the owning path explicitly tears down the nested arrays.
@@ -86,6 +87,9 @@ struct FnvJobQueueStorage {
     void registerJobWithCpuThread(int type, unsigned char subtype, int threadId);
     void setHandler(int index, Handler handler);
     int selectQueue(const void* job) const;
+    void addJobLocked(PoolTable* data, const S_00d056a0_Elem& job, int priority);
+    void addJob(const S_00d056a0_Elem& job, int priority);
+    void addJobCopy(const void* job, int priority);
     void updateJobQueryRules();
     void releaseSemaphores();
     int findJobInternal(int newQueue, PoolTable* data, int waitStatus, void* output);
