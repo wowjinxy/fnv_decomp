@@ -1788,3 +1788,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 581 duplicates and 1431 depth-six startup stops (7180 visited,
   3020 inputs). LNK1120. Next: trace the E11CA0/E11A90 position
   transforms and E13FA0 caller. Clone, tree and hull work remains.
+
+### Win32: mesh transform, translation, rotation, scale and normalization
+
+* FBDDE0 initializes 01268370 from the four identity columns at
+  011B1C50. E11B40 retains the last column (W=1); E11CA0 replaces it.
+  Both call E11A90, now using the existing C7F640 implementation
+  (Y + X contributions, then Z + translation). E11B00 multiplies
+  all four lanes. Both changes refresh planes before E114C0 release.
+* E13FA0 uses the largest XYZ extent, not the smallest as labeled.
+  Verified in rebuilt objects: translate -> scale -> refresh -> optional
+  hull rebuild and PC stack cleanup (4/8/12 bytes as appropriate).
+  tools/test_mesh_normals.py now uses the project default language mode.
+  It, test_mesh_query.py and test_vector_checks.py passed /Od and /O2
+  including empty mesh, unequal extents, W handling and release order.
+  No attached-hull rebuild or in-game physics was exercised.
+* Strict normals1 -> meshtransform1 (1776, 1888, 1893, 1895, 2862,
+  2866): 122273 -> 122266 unresolved (-7 names, -9 mentions), none
+  added. Same 581 duplicates and same 1431 depth-six startup stops
+  (7180 visited, 3020 inputs), LNK1120. Next: E11BA0 calls CB2D90
+  before E11A90. Check the rotation conversion and remaining C7F640
+  receivers at C6ECF7, E15087 and in E160F0 independently.

@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cstdlib>
 #include <cmath>
 #include <cstring>
 #include <xmmintrin.h>
@@ -8,11 +9,59 @@
 #include "fnv_win32_havok_zero.h"
 #include "fnv_win32_clamped_acos.h"
 #include "fnv_win32_mesh_planes.inl"
+#include "fnv_win32_mesh_transform.h"
+struct Subobject { virtual void Release(unsigned) = 0; };
+struct MeshPlaneTriangle;
+#include "fnv_win32_mesh_transform.inl"
 #include "normals.inl"
 
 __m128 DAT_01267e30{};
 
+// No attached hull during normalize: an attempted rebuild is a failure.
+bool FnvHavok::rebuildMeshHull(void*) { std::abort(); }
+
+static void transforms() {
+    using namespace FnvHavok;
+    BoundsMesh mesh{};
+    __m128 center{}, scale{};
+    assert(mesh.hkgpMesh_normalize(&center, &scale, 2) == 1);
+    for (int i = 0; i < 4; ++i)
+        assert(center.m128_f32[i] == 0 && scale.m128_f32[i] == 1);
+    NormalVertex v[3]{};
+    v[0].next = v + 1;
+    v[1].next = v + 2;
+    v[0].position[3] = 80;
+    v[1].position[0] = 2;
+    v[2].position[1] = 8;
+    NormalFace face{};
+    for (int i = 0; i < 3; ++i) face.vertices[i] = v + i;
+    mesh.vertices = v;
+    mesh.faces = &face;
+    mesh.count = 3;
+    struct Observer : Subobject {
+        NormalMesh* mesh;
+        int calls = 0;
+        void Release(unsigned flags) override {
+            assert(flags == 1 && mesh->attachment == this && mesh->faces->plane[3] == -3);
+            ++calls;
+        }
+    } observer;
+    observer.mesh = &mesh;
+    mesh.attachment = &observer;
+    const float delta[] = {2, 3, 3, 9};
+    mesh.translatePositions(delta);
+    assert(observer.calls == 1 && !mesh.attachment && v[0].position[3] == 9);
+    const float rotate[] = {0,1,0,0, -1,0,0,0, 0,0,1,0};
+    mesh.rotatePositions(rotate);
+    assert(v[1].position[0] == -3 && v[1].position[1] == 4 && v[1].position[3] == 1);
+    assert(mesh.hkgpMesh_normalize(&center, &scale, 2) == 4);
+    assert(center.m128_f32[0] == -7 && center.m128_f32[1] == 3 && center.m128_f32[2] == 3);
+    assert(std::fabs(v[2].position[0] + 1) < 1e-6f && std::fabs(v[1].position[1] - .25f) < 1e-6f);
+    assert(v[0].position[2] == 0 && face.plane[3] == 0 && observer.calls == 1);
+}
+
 int main() {
+    transforms();
     using namespace FnvHavok;
     NormalMesh mesh{};
     mesh.assignVertexNormals();

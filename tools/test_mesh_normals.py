@@ -8,7 +8,7 @@ from build_x64 import ROOT, find_msvc
 from test_aabb_index import unit, function
 from test_vector_checks import release_image
 from x64_clamped_acos import OWNER as ANGLE
-from x64_mesh_normals import MESH, VALUES
+from x64_mesh_normals import EDGES, MESH, VALUES
 from x64_sources import prepare_selected_tree
 from x64_vector_checks import OWNER, VECTOR, NORMAL
 
@@ -19,12 +19,20 @@ def main():
     args = parser.parse_args()
     cl, env = find_msvc('x86')
     owner, mesh = unit(OWNER), unit(MESH)
+    edges = unit(EDGES)
     checks = (owner[owner.index('// @fnv 0x00c7f4a0'):owner.index('extern int DAT_01267b70;', owner.index('// @fnv 0x00c7f500'))] +
               function(unit(VECTOR), '// @fnv 0x00c7f4e0') +
               function(unit(NORMAL), '// @fnv 0x00c7f520'))
     methods = (next(line for line in mesh.splitlines() if line.startswith('inline __m128& hkVector4::q()')) + '\n' +
                mesh[mesh.index('static __forceinline float meshVectorSquaredLength'):mesh.index('struct ByteFlag {')] +
-               function(unit(VALUES), '// @fnv 0x00e11d80'))
+               function(unit(VALUES), '// @fnv 0x00e11d80') +
+               function(unit(VECTOR), '// @fnv 0x00c7f640') +
+               function(edges, '// @fnv 0x00e11b40') +
+               function(edges, '// @fnv 0x00e11ca0') +
+               next(line for line in mesh.splitlines() if line.startswith('static __forceinline void setXYZ(')) + '\n' +
+               next(line for line in mesh.splitlines() if 'float meshMaxExtent(' in line) + '\n' +
+               mesh[mesh.index('struct BoundsMesh :'):mesh.index('// Computes min/max of the node vectors;')] +
+               function(mesh, '// @fnv 0x00e13fa0'))
     with TemporaryDirectory(prefix='mesh-normals-') as scratch:
         temp = Path(scratch)
         if args.build:
@@ -40,13 +48,13 @@ def main():
             function(unit(ANGLE), '// @fnv 0x00c74a70'), encoding='latin1')
         for opt in ('/Od', '/O2'):
             exe = temp / ('normals-' + opt[1:] + '.exe')
-            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', opt,
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', opt,
                             '/I' + scratch, '/I' + str(src / 'include'), '/I' + str(ROOT / 'tools/x64'),
                             'angle.cpp', 'checks.cpp', str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
                             '/Fe:' + str(exe)], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=15)
             release_image(exe)
-            print('Win32', opt, 'mesh plane/normal fixture passed')
+            print('Win32', opt, 'mesh plane, normal and position transform fixture passed')
 
 
 if __name__ == '__main__':

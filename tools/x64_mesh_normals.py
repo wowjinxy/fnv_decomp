@@ -9,7 +9,8 @@ EDGES = 'src/staging/blk_00e00000_od_o2_nood_variant.cpp'
 
 
 def port_mesh_normals(source, path):
-    if path not in (MESH, OFFSET, DISTRIBUTION, VALUES, EDGES):
+    vector = 'src/havok/common/base/math/vector/hkvector4.cpp'
+    if path not in (MESH, OFFSET, DISTRIBUTION, VALUES, EDGES, vector):
         return source
 
     def sub(old, new, count=1):
@@ -22,6 +23,10 @@ def port_mesh_normals(source, path):
         a = source.index(start)
         sub(source[a:source.index(end, a)], new)
 
+    if path == vector:
+        block('struct __declspec(align(16)) SpawnedMatrix\n', '// Combines the vector\'s first three components',
+              '#include "fnv_win32_mesh_transform.h"\n')
+        return source
     source = '#include "fnv_win32_mesh_normals.h"\n' + source
     if path == DISTRIBUTION:
         block('struct __declspec(align(16)) Sdedf10_Mesh\n', '    Sdedf10_Mesh();',
@@ -37,6 +42,22 @@ void FnvHavok::NormalMesh::setVertexValue(int index, float value) {
 
 ''')
     elif path == EDGES:
+        block('struct VecQ\n', 'struct S00e00d70_Arg', '''#include "fnv_win32_mesh_transform.h"
+// @fnv 0x00e11b40
+void FnvHavok::NormalMesh::rotatePositions(const void* rotation) {
+    SpawnedMatrix matrix = identityTransform;
+    std::memcpy(&matrix, rotation, 3 * sizeof(__m128));
+    applyTransform(matrix);
+}
+
+// @fnv 0x00e11ca0
+void FnvHavok::NormalMesh::translatePositions(const void* translation) {
+    SpawnedMatrix matrix = identityTransform;
+    std::memcpy(&matrix.m_row3, translation, sizeof(__m128));
+    applyTransform(matrix);
+}
+
+''')
         sub('    void UpdateTriangleNormal(EdgeNode*);', '')
         sub('            UpdateTriangleNormal(edge);', '''            static_assert(offsetof(EdgeNode, vertices) == 8 && offsetof(EdgeNode, normal) == 0x20);
             static_assert(offsetof(Vertex, position) == 0x10);
@@ -105,22 +126,22 @@ void FnvHavok::NormalMesh::setVertexValue(int index, float value) {
         # the shared Win32 view; no pointer-to-integer conversion for flags.
         block('struct DataBlock_00e118e0\n', 'struct E12160Vertex {')
         block('struct __declspec(align(16)) S_Vec {', 'struct E11B00Vertex {')
-        sub('    void updateFaces();\n    static void updateStatistics();', '')
-        sub('    updateFaces();\n    updateStatistics();', '''    FnvHavok::refreshPlanes(this);
-    auto* attachment = FnvHavok::meshField<Subobject*>(this, 0xe4);
-    FnvHavok::releaseMeshAttachment(attachment);
-    FnvHavok::setMeshField(this, 0xe4, attachment);''')
-        sub('    void ResetNodeVectors();\n    void __thiscall ProcessEntries_00e11a90',
-            '    void __thiscall ProcessEntries_00e11a90')
-        sub('    ResetNodeVectors();\n    FnvHavok::releaseMeshAttachment(attachment);',
-            '    FnvHavok::refreshPlanes(this);\n    FnvHavok::releaseMeshAttachment(attachment);')
+        block('struct E11B00Vertex {', '__declspec(align(16)) struct S_00e12260_Vector4',
+              '#include "fnv_win32_mesh_transform.h"\n#include "fnv_win32_mesh_transform.inl"\n')
+        block('struct FUN_00c7f640_Obj {', '#ifndef _INCLUDED_MM2')
+        block('struct BoundsMesh {\n', '    __declspec(noinline) bool ValidateTriangleAndComputePlane',
+              'struct BoundsMesh : FnvHavok::NormalMesh {\n')
+        sub('    void UpdateFields_00e11ca0(__m128*);', '')
+        sub('    void ScaleMeshVerticesAndUpdateStatistics(__m128* p);', '')
+        sub('        UpdateFields_00e11ca0(trs);', '        translatePositions(trs);')
+        sub('        ScaleMeshVerticesAndUpdateStatistics(scl);', '        scalePositions(scl);')
         sub('    void UpdateTriangleNormal(S_00e13910_Triangle*);', '')
         sub('if (updatePlanes) UpdateTriangleNormal(cursor.m_pkTriangle);',
             'if (updatePlanes) FnvHavok::updateFace(this, cursor.m_pkTriangle);', 2)
         block('static __forceinline float scalarLength(__m128 v)', '// Computes min/max of the node vectors;',
               '''bool BoundsMesh::ValidateTriangleAndComputePlane(const __m128* a, const __m128* b,
         const __m128* c, __m128* out, bool check) {
-    static_assert(offsetof(BoundsMesh, badGeometry) == 0x100 && offsetof(BoundsMesh, edgeThreshold) == 0x104);
+    static_assert(sizeof(BoundsMesh) == sizeof(FnvHavok::NormalMesh));
     return FnvHavok::computePlane(this, a, b, c, out, check);
 }
 bool BoundsMesh::UpdateTriangleNormal(MeshPlaneTriangle* face) {
@@ -131,6 +152,26 @@ void BoundsMesh::ResetNodeVectors() {
 }
 ''')
         block('struct CheckVector {', 'struct S00e124d0_Obj {')
+        sub('fMinimumInputValue(', 'meshMaxExtent(', 3)
+        a = source.index('// Computes min/max of the node vectors;')
+        b = source.index('\n}', a)
+        body = source[a:b]
+        corrected = body.replace('smallest extent', 'largest extent')
+        for before, after in (
+            ('m_18', 'count'), ('m_e4', 'attachment'), ('m_14', 'vertices'),
+            ('BoundNode* node', 'auto* node'), ('node->m_next', 'node->next'),
+            ('vertices->m_vec', 'FnvHavok::meshField<__m128>(vertices->position, 0)'),
+            ('node->m_vec', 'FnvHavok::meshField<__m128>(node->position, 0)'),
+            ('BoundsCopy saved = *(BoundsCopy*)scl;', '__m128 saved = *scl;'),
+            ('*(__m128*)&saved', 'saved'), ('DAT_01011d78', '0.0f'), ('DAT_01012068', '1.0f'),
+            ('_mm_load_ss(&DAT_0102295c)', '_mm_set_ps1(-0.5f)'),
+            ('_mm_load_ss(&DAT_01012054)', '_mm_set_ps1(-1.0f)'),
+            ('DAT_010c7170', '_mm_set_ps1(1.0f)'),
+        ):
+            if before not in corrected:
+                raise ValueError(f'Review E13FA0: {before}')
+            corrected = corrected.replace(before, after)
+        sub(body, corrected)
         sub('    void ValidateTriangleAndComputePlane(float* a, float* b, float* c, HullPlane* out, char normalize);', '')
         sub('    ValidateTriangleAndComputePlane(pVertexA->pos, b->pos, pVertexC->pos, &t->m_20, true);',
             '    FnvHavok::computePlane(this, pVertexA->pos, b->pos, pVertexC->pos, &t->m_20, true);')

@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+struct SpawnedMatrix;
 
 // Shared Win32 hkgpMesh storage used by the distribution and offset paths.
 // Avoid imposing an intrinsic type on units with private SIMD declarations.
@@ -31,6 +32,10 @@ struct alignas(16) NormalMesh {
     float edgeSquared, crossLength, weld;
 
     void assignVertexNormals();
+    void applyTransform(const SpawnedMatrix& matrix);
+    void rotatePositions(const void* rotation);
+    void translatePositions(const void* translation);
+    void scalePositions(const void* scale);
     void setVertexValue(int index, float value);
     void updatePlanes();
     bool rebuildHull();
