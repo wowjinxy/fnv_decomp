@@ -4813,3 +4813,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   COFF checks and Gamebryo 0/0 passed. No game image.
 * Next: D2D890 stack scratch and D2D4F0 query signatures.
   Link log SHA256: 9712cb2a54029ce13d34de241581756f519bf5be7dd6263447eaa4a0c75f7ac0.
+
+### 2026-12-26: Win32 tree-agent query and shape access
+
+* D2D890 is a five-argument cdecl processor. Invert the pose, use the
+  thread stack for 4096 keys, query D2D4F0, ask body B for the container,
+  pass the hit range to DA4AA0 and restore the stack. Keep the four
+  monitor labels and the 16-byte agent advance. A negative query result
+  passes null; zero hits instead passes a terminated empty range.
+* D2D4B0 calls the shape's +10 virtual method. D2D4C0 is a different
+  collection lookup (kind 8 with flag 1, or kind 10). Preserve both
+  for D35770; use the container getter in the group filter. Retire
+  duplicate D2D460 and D2DA70 bodies from the query variant.
+* test_hk_bvtree.py passed /Od and /O2: actual generated query, sorter,
+  transform and processor, with test virtual shapes and a receiver at
+  DA4AA0. Checked cached containment, empty, one, repeated and unsigned
+  keys, over-capacity clamp, terminator, guard, timing records and stack
+  restoration. Agent-track and relative-transform regressions passed.
+* hkbroadpair26b -> hkbvagent26b (9 units, 3020 inputs): 119716 ->
+  119704 unresolved (-12), 565 -> 563 duplicate names (-2), none added.
+  Same 1431 startup stops / 7180 reached. Dynamics COFF checks and
+  Gamebryo 0/0 passed. No game image. Next: verify remaining DA4AA0
+  callers and both D35770 queries against their individual arguments.
+  Link log SHA256: 02ff249884ae03265278065d0ed03009c7c763a587c1d0f99bb733616fa9c65e.
