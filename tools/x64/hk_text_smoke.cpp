@@ -233,10 +233,12 @@ static void checkRootTypes() {
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
     unsigned links = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 146);
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 150);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
-        assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
+        assert(!type->m_defaults && !type->m_attributes);
+        if (type != &hkxAttributeClass)
+            assert(!type->m_declaredEnums.m_data && !type->m_declaredEnums.m_iElementCount);
         for (int i = 0; i < type->GetNumDeclaredMembers(); ++i) {
             const auto& member = type->m_declaredMembers.m_data[i];
             assert(member.m_name && *member.m_name);
@@ -250,7 +252,20 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 499 && links == 46);
+    assert(total == 511 && links == 52);
+    assert(hkxNodeClass.m_declaredMembers.m_data[3].m_class == &hkxNodeClass);
+    assert(hkxNodeClass.m_declaredMembers.m_data[4].m_class == &hkxNodeAnnotationDataClass);
+    assert(hkxNodeClass.m_parent == &g_0126e9f0 && g_0126e9f0.m_parent == &g_01268748);
+    assert(g_0126e9f0.m_declaredMembers.m_data[0].m_class == &hkxAttributeGroupClass);
+    assert(hkxAttributeGroupClass.m_declaredMembers.m_data[1].m_class == &hkxAttributeClass);
+    assert(hkxAttributeClass.m_declaredEnums.m_iElementCount == 1);
+    auto& hint = hkxAttributeClass.m_declaredEnums.m_data[0];
+    assert(!std::strcmp(hint.m_name, "Hint") && !hint.m_flags && !hint.m_attributes);
+    assert(hint.m_items.m_iElementCount == 6);
+    const int hints[] = {0, 1, 2, 4, 6, 8};
+    for (int i = 0; i < 6; ++i)
+        assert(hint.m_items.m_data[i].value == hints[i]);
+    assert(!std::strcmp(hint.m_items.m_data[4].name, "HINT_TRANSFORM_AND_SCALE"));
     assert(hkpSerializedSubTrack1nInfoClass.m_parent == &g_0126b528);
     assert(g_0126b528.m_declaredMembers.m_data[1].m_class == &hkpSerializedSubTrack1nInfoClass);
     const auto& bodyParent = g_0126c2a8.m_declaredMembers.m_data[3];

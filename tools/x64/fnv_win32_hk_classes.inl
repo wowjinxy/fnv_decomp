@@ -3,9 +3,17 @@
 #include "fnv_win32_hk_classes.h"
 #include "hkClass.h"
 #include "hkClassMember.h"
+#include "hkClassEnum.h"
 #include "hkReferencedObject.h"
 #include <cstddef>
 
+class hkClassEnumItem
+{
+  public:
+    int value;
+    const char* name;
+};
+static_assert(sizeof(hkClassEnumItem) == 8 && sizeof(hkClassEnum) == 20);
 static_assert(sizeof(hkClass) == 0x30 && offsetof(hkClass, m_declaredMembers) == 0x18);
 static_assert(offsetof(hkClass, m_numImplementedInterfaces) == 12);
 static_assert(sizeof(hkClassMember) == 0x18 && offsetof(hkClassMember, m_flags) == 0x10);
@@ -43,10 +51,11 @@ __declspec(noinline) hkClass makeBaseDescriptor() {
 }
 
 __declspec(noinline) hkClass makePlainDescriptor(char* name, hkClass* parent, int size, int interfaces,
-                                                hkClassMember* fields, int count, unsigned flags, int version) {
+                                                hkClassMember* fields, int count, unsigned flags, int version,
+                                                hkClassEnum* declared = nullptr) {
     hkClass type{};
     InitializeClass(&type, nullptr, name, parent, size, nullptr, interfaces,
-                    nullptr, 0, fields, count, nullptr, nullptr, flags, version);
+                    declared, declared ? 1 : 0, fields, count, nullptr, nullptr, flags, version);
     return type;
 }
 

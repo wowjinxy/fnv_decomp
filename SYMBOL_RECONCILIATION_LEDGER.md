@@ -2324,3 +2324,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   -6 mentions), none added; 575 duplicates, 1431 startup blockers and
   7180 visited unchanged. LNK1120 remains. Next: node descriptor graph
   depends on the hkxAttribute Hint enum; preserve the enum and all links.
+
+### Win32: node, holder, group and attribute descriptors
+
+* Connected the four PC pointer getters DFD7B0, DFDD20, DFDD80 and
+  E024F0. Verified all 150 descriptors and 511 fields, 52 class links
+  and 130 mapped getters. The 857 startup initializer positions are
+  unchanged. COFF values and name relocations for all six Hint entries
+  match 010E3618. No class defaults or field enum pointers invented.
+* Rebuilt 1681-82, 2856-59, 2862-65. Pack, text (including cyclic child
+  metadata and the holder chain), ragdoll passed /Od and /O2.
+  Strict hknode1 -> hknmeta1: 121353 -> 121338 (-15 names), none added.
+  575 duplicate names and 1431 startup blockers remain (7180 visited).
+  No executable. Next: inspect the remaining single-enum descriptors
+  and node selection / mesh user channel dependencies.

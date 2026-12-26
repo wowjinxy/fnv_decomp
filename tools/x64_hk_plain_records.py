@@ -1,4 +1,4 @@
-"""PC Havok reflection facts for D472A0 records without enums or defaults.
+"""PC Havok reflection facts for D472A0 records without defaults.
 
 Key: descriptor VA. Values: name, parent VA, object bytes, interfaces,
 flags, version, address getter VA (zero if not mapped here), members.
@@ -6,7 +6,33 @@ Members: name, type, subtype, fixed count, flags, byte offset, optional
 class VA. Class references are resolved to native symbols, not addresses.
 The enum and attribute pointers on these members are null.
 """
+ENUMS = {
+    0x0126c668: ('Hint', (
+        (0, 'HINT_NONE'), (1, 'HINT_IGNORE'), (2, 'HINT_TRANSFORM'),
+        (4, 'HINT_SCALE'), (6, 'HINT_TRANSFORM_AND_SCALE'), (8, 'HINT_FLIP'),
+    )),
+}
 RECORDS = {
+    0x0126c440: ('hkxNode', 0x0126e9f0, 72, 0, 0, 1, 0x00dfd7b0, (
+        ('name', 33, 0, 0, 0, 20),
+        ('object', 20, 25, 0, 0, 24, 0x01268748),
+        ('keyFrames', 22, 17, 0, 0, 28),
+        ('children', 22, 20, 0, 0, 40, 0x0126c440),
+        ('annotations', 22, 25, 0, 0, 52, 0x0126c410),
+        ('userProperties', 33, 0, 0, 0, 64),
+        ('selected', 1, 0, 0, 0, 68),
+    )),
+    0x0126e9f0: ('hkxAttributeHolder', 0x01268748, 20, 0, 0, 1, 0x00e024f0, (
+        ('attributeGroups', 22, 25, 0, 0, 8, 0x0126c638),
+    )),
+    0x0126c638: ('hkxAttributeGroup', 0, 16, 0, 0, 0, 0x00dfdd20, (
+        ('name', 33, 0, 0, 0, 0),
+        ('attributes', 22, 25, 0, 0, 4, 0x0126c668),
+    )),
+    0x0126c668: ('hkxAttribute', 0, 8, 0, 0, 0, 0x00dfdd80, (
+        ('name', 33, 0, 0, 0, 0),
+        ('value', 20, 25, 0, 0, 4, 0x01268748),
+    )),
     0x01268838: ('hkpEntitySmallArraySerializeOverrideType', 0x00000000, 8, 0, 0, 1, 0x00d1f110, (
         ('data', 20, 0, 0, 1024, 0),
         ('size', 6, 0, 0, 0, 4),

@@ -1,10 +1,14 @@
 """Generate complete Win32 hkClass objects for verified plain member tables."""
 import re
 
-from x64_hk_plain_records import RECORDS
+from x64_hk_plain_records import ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00dfd7b0: "Runtime_GetDAT0126c440Address",
+    0x00dfdd20: "Object_GetGlobalObjectAddress_00dfdd20",
+    0x00dfdd80: "Object_ComputeValue_00dfdd80",
+    0x00e024f0: "Runtime_GetDAT0126e9f0Address",
     0x00dfdb30: "Runtime_GetDAT0126c5f0Address",
     0x00e018d0: "Runtime_GetDAT0126e570Address",
     0x00e01a20: "Object_GetGlobalObjectAddress_00e01a20",
@@ -135,6 +139,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x126e9f0,
     0x126ea80,
     0x126b528, 0x126c2a8,
     0x12695bc, 0x126a628, 0x126ee50,
@@ -162,6 +167,8 @@ def port_getters(source, path):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')
+    if path.startswith('src/staging/blk_00e00000_o2'):
+        source = re.sub(r'\bDAT_0126e9f0\b', 'g_0126e9f0', source)
     if path == 'src/staging/blk_00e00000_o2.cpp':
         source = source.replace('extern GlobalObject hkxAnimatedVectorClass;', '')
         source = source.replace('namespace fnv_00e02530 {',
@@ -191,6 +198,16 @@ def definition(addr):
     stem = f'g_{addr:08x}'
     ref = SYMBOLS.get(parent, f'g_{parent:08x}') if parent else None
     lines = [f'static char {stem}_name[] = "{name}";']
+    extra = ''
+    if addr in ENUMS:
+        label, items = ENUMS[addr]
+        lines.append(f'static char {stem}_enumName[] = "{label}";')
+        lines.append(f'static hkClassEnumItem {stem}_items[] = {{')
+        lines.extend(f'    {{{value}, "{item}"}},' for value, item in items)
+        lines.append('};')
+        lines.append(f'static hkClassEnum {stem}_enum = '
+                     f'{{{stem}_enumName, {{{stem}_items, {len(items)}}}, nullptr, 0}};')
+        extra = f', &{stem}_enum'
     data = 'nullptr'
     if members:
         data = stem + '_members'
@@ -209,7 +226,7 @@ def definition(addr):
         lines.append('};')
     ptr = '&' + ref if ref else 'nullptr'
     lines.append(f'hkClass {SYMBOLS[addr]} = makePlainDescriptor({stem}_name, {ptr}, {size}, '
-                 f'{interfaces}, {data}, {len(members)}, {flags}, {version});')
+                 f'{interfaces}, {data}, {len(members)}, {flags}, {version}{extra});')
     return '\n'.join(lines)
 
 
@@ -227,7 +244,8 @@ def plain_records(source, *, header):
         stem = f'g_{addr:08x}'
         null = '(const char*)0'
         args = [stem + '_arg0', stem + '_arg1' if parent else null, size, 0, interfaces,
-                null, 0, stem + '_arg7' if members else null, len(members), null, null, flags, version]
+                stem + '_arg5' if addr in ENUMS else null, int(addr in ENUMS),
+                stem + '_arg7' if members else null, len(members), null, null, flags, version]
         start = source.index('GlobalObjectO2_00d472a0 ' + symbol + '(')
         end = source.index(');', start)
         text = source[source.index('(', start) + 1:end]
