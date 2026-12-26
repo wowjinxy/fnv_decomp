@@ -3418,3 +3418,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   on the existing lower declaration does not match the PC byte read;
   that inner call remains unresolved. CC0550 is a separate writer.
   Link log SHA256: 1023e5c6777de821869e65b591c7c42243c710e2659e1c86c531620dc4d069a7.
+
+### 2026-12-26: Win32 Havok snapshot ownership and root searches
+
+* D4C220/D4C250/D48370: 24-byte owner, release configuration then systems
+  then owned array and optionally the block (full size word). D4C2D0 reuses
+  the F0 configuration; 553540 releases +6C, +5C, +58. Contact and ordinary
+  systems remain distinct. World export and contact construction still open.
+* CC0D60 -> CC0D30 -> CC0BC0 -> CC0B50: one-byte hkBool results;
+  CC0850 passes a null previous object to D48080, not to D46D40. D48150
+  searches entry names instead of reflected types. D47770 retains first.
+* hksnap26b -> hkphys26b: 13 units rebuilt, 3020 strict inputs. 120395
+  -> 120381 (-14 net); 15 names removed, one reviewed spelling added.
+  At 01268B9C, the two DAT_01268b9c reads and one g_CC0D30DefaultRegistry
+  now request hkpPhysicsDataClass. Still unresolved: four bytes of old
+  initializer storage cannot supply a 48-byte descriptor. Same 567 duplicate
+  names, 7180 visited and identical 1431 startup stops. No EXE.
+* test_hk_physics_data passed /Od and /O2 with fresh and staged sources;
+  test_hk_text passed both modes with registered variants, fallback names,
+  duplicate searches and ownership. No end-to-end snapshot test yet.
+* Next: finish-loaded physics-data vtable, reflection dependencies including
+  hkpWorldObject and hkpPhantom, conversion listener and world export.
+  Link log SHA256: 372c1adf4004546519ea35e5b7a4e9ac4985abd9c11afa9b25813fbff0441db4.

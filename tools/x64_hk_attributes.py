@@ -152,6 +152,17 @@ hkReferencedObject* hkxAttributeHolder::findAttributeObjectByName(
         replace('struct E5C4Obj\n', 'extern "C" void _ReadWriteBarrier', '', ['e5c4d0'])
     if path == VARIANT:
         source = '#include "hkRefVariant.h"\n' + source
+        replace('struct FUN_00d47770\n', 'extern hkVtableClassRegistry* DAT_01269b10;', '''// @fnv 0x00d47770
+void hkRefVariant::FUN_00d47770(const void* object, const hkClass*) {
+    auto* incoming = static_cast<hkReferencedObject*>(const_cast<void*>(object));
+    if (incoming)
+        incoming->addReference();
+    if (m_pRetainedObject)
+        m_pRetainedObject->removeReference();
+    m_pRetainedObject = incoming;
+}
+
+''', ['d47770'])
         replace('struct ReferencedObjectHolder\n', 'extern int DAT_010cf9c8;', '''// @fnv 0x00d477a0
 const hkClass* hkRefVariant::hkRefVariant_getClass() const {
     return m_pRetainedObject ? DAT_01269b10->GetClassFromVirtualInstance(m_pRetainedObject) : nullptr;

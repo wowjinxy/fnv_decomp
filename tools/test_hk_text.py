@@ -21,6 +21,7 @@ from x64_hk_pack import BINARY, PACK, POINTER_MAP
 from x64_hk_layout import NATIVE, VERSION, PLATFORM
 from x64_hk_offset import OFFSET
 from x64_hk_ptr_lookup import TREE
+from x64_hk_snapshot import ROOT_CONTAINER
 import x64_hk_tracer as trace_units
 from x64_hk_writers import MONITOR, MONITORS
 
@@ -105,9 +106,11 @@ def main():
         lookup += include
     for unit, addr in ((GROUP_DTOR, 'dfd840'), (HOLDER_DTOR, 'e3eaa0'),
                        (HOLDER_DTOR, 'e3e950'), (ENTRY, 'e3f8e0'), (GROUP, 'e5cec0'),
-                       (VARIANT, 'd477a0'), (ENUM, 'e63e80'), (VECTOR, 'e5ca80'), (QUAT, 'e5cb40')):
+                       (VARIANT, 'd47770'), (VARIANT, 'd477a0'), (ENUM, 'e63e80'), (VECTOR, 'e5ca80'), (QUAT, 'e5cb40')):
         lookup += function((sources / unit).read_text(encoding='latin1'), '// @fnv 0x00' + addr)
     assert '#include "fnv_win32_hk_attribute_copy.inl"' in attributes
+    assert 'fnv_win32_hk_snapshot_root.inl' in (sources / ROOT_CONTAINER).read_text(encoding='latin1')
+    lookup += '#include "fnv_win32_hk_snapshot_root.inl"\n'
     lookup += '#include "fnv_win32_hk_attribute_copy.inl"\n'
     lookup += function(attributes, 'void hkxAttributeGroup::reportMissing(')
     lookup += function(attributes, '// @fnv 0x00e5cc00')

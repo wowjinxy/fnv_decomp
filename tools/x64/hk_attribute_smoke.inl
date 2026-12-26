@@ -101,6 +101,33 @@ static void checkAttributes(Reports& log) {
     hkVtableClassRegistry registry;
     assert(!DAT_01269b10);
     DAT_01269b10 = &registry;
+    {
+        hkReferencedObject a, b;
+        a.m_memSizeAndFlags = b.m_memSizeAndFlags = sizeof(a);
+        {
+            hkRootLevelContainerNamedVariant rows[3];
+            hkRootLevelContainer root;
+            root.m_namedVariants._useExternalArray(rows, 3);
+            root.m_namedVariants.m_iElementCount = 3;
+            rows[1].set("same", &a, nullptr);
+            rows[2].set("same", &b, nullptr);
+            rows[1].m_pClassName = "fallback";
+            rows[2].m_pClassName = "fallback";
+            rows[1].m_pReferencedResource.FUN_00d47770(&a, nullptr);
+            assert(root.findObjectByName("same", nullptr) == &a);
+            assert(root.findObjectByName("same", &a) == &b);
+            assert(!root.findObjectByName("same", &root));
+            assert(!root.findObjectByName("Same", nullptr));
+            assert(root.findObjectByType("fallback", &a) == &b);
+            assert(!root.findObjectByType("same", nullptr));
+            assert(!root.findObjectByType("fallback", &b));
+            assert(a.getReferenceCount() == 2 && b.getReferenceCount() == 2);
+            rows[2].m_pReferencedResource.FUN_00d47770(nullptr, nullptr);
+            assert(b.getReferenceCount() == 1);
+            root.m_namedVariants.m_iElementCount = 0; // rows own their destructors
+        }
+        assert(a.getReferenceCount() == 1 && b.getReferenceCount() == 1);
+    }
     struct Sample : hkReferencedObject {
         const void* values;
         unsigned spare[5]{};
