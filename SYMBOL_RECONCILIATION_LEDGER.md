@@ -3919,3 +3919,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Checked distinct array/sector tails, both owners and no live sectors.
   Next: check CB6060 split at CB6BE1/CB6BE8 vs CB6D0C (whole sector).
   Link log SHA256: 01293877e13dc7c5f3a3b968d26872bc5f61a62e6768ec8be8e6c2050c002c49.
+
+### 2026-12-26: Win32 Havok island agent redistribution
+
+* CB6060 uses group zero and original entity count at CB6799/CB679F.
+  CB6BE1/CB6BE8 move and compact in place, retrying a replaced slot;
+  CB6D0C redistributes detached sectors and releases each after copying.
+  PC chooses the second body only for first island index FFFF. CB7460
+  returns the used bytes for the final sector and 512 otherwise.
+* D9EC10 swaps all three array words at CB68ED and CB6C9D. The single
+  sector branch retains the source buffer. Reused C85750 stack/heap,
+  C908C0 reserve, C90940 growth and CB1280 unsigned-count memset in
+  the RTM split unit. No changes to the x64 split implementation.
+* hknnt26a -> hkspl26b, 2079/2333/2365/2366, strict 3020 inputs:
+  120111 -> 120110 (-1, five fewer mentions, no added names), same
+  567 duplicate names, 1431 startup stops (7180 visited). Standalone
+  Gamebryo 14 providers 0/0. No game executable.
+* test_hk_agent_track.py, test_hk_pair.py and test_hk_system.py passed
+  /Od and /O2. Empty, retained single-sector and three-sector split
+  fixtures checked both endpoint keys, order, occupancy and teardown.
+  This tests the redistribution helper, not the whole CB6060 routine.
+  Next: check D27F70/D28120/D281B0/D282C0 union-find group handling.
+  Link log SHA256: e42effd1699ab73c628ffda47628a69ea3b3a4cf7047311c1443c0f260ad617e.

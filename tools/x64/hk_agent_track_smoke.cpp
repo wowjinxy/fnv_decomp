@@ -10,6 +10,7 @@
 #include <hkpAgentNnTrack.h>
 #include <hkpConstraintOwner.h>
 #include <machine.inl>
+#include <fnv_win32_hk_agent_split.inl>
 
 using Key = hkpLinkedCollidable::CollisionKeyEntry;
 struct Heap : bhkMemoryAllocator {
@@ -66,6 +67,70 @@ static hkpAgentNnEntry* append(hkpAgentNnTrack& track, int id)
     return entry;
 }
 
+static void checkSplit(Heap& heap, bool sparse, int count, const char* stay, const char* move)
+{
+    Fixture<hkpSimulationIsland> islands[3];
+    Fixture<hkpEntity> bodies[3];
+    Key table[3][9]{};
+    for (int i = 0; i < 3; ++i) {
+        auto* island = islands[i].ptr();
+        island->storageIndex = i ? i : 0xffff;
+        island->bytesUsedInLastSector = 512;
+        island->sectors = {&island->inlineSector, 0, 0x80000001u};
+        auto* body = bodies[i].ptr();
+        body->m_simulationIsland = island;
+        auto& col = body->m_kCollidable;
+        static_assert(offsetof(hkpEntity, m_kCollidable) == 16);
+        col.m_ownerOffset = -16;
+        col.m_collisionEntries.m_data = reinterpret_cast<char*>(table[i]);
+        col.m_collisionEntries.m_iCapacityState = int(0x80000009u);
+    }
+    auto& src = *islands[1].ptr();
+    if (count == 3)
+        hkArrayUtil::_reserve(heap, &src.sectors, 2, sizeof(void*));
+    for (int id = 0; id < count; ++id) {
+        auto* entry = reinterpret_cast<hkpAgentNnEntry*>(hkAgentNnMachine_AllocateEntry(FnvAgent::trackOf(src)));
+        std::memset(entry, id, 128);
+        entry->m_iElementCount = 128;
+        int dest = (id == 0 || id == 3 || id == 8) ? 2 : 1;
+        for (int j = 0; j < 2; ++j) {
+            int side = (id & 1) == j ? 0 : dest;
+            auto* col = &bodies[side].ptr()->m_kCollidable;
+            entry->m_collidable[j] = col;
+            int index = col->m_collisionEntries.m_iElementCount++;
+            entry->m_agentIndexOnCollidable[j] = static_cast<unsigned short>(index);
+            table[side][index] = {reinterpret_cast<NarrowPhaseAgentEntry*>(entry),
+                                  &bodies[dest-side].ptr()->m_kCollidable};
+        }
+    }
+    auto* buffer = src.sectors.data;
+    SplitIslandAgents(src, sparse);
+    assert(islands[0].ptr()->sectors.count == 0);
+    if (!sparse) assert((src.sectors.data == buffer) == (count <= 4));
+    for (int i = 1; i <= 2; ++i) {
+        auto& island = *islands[i].ptr();
+        auto& list = island.sectors;
+        const char* expected = i == 1 ? stay : move;
+        unsigned n = unsigned(std::strlen(expected));
+        assert(list.count == (n + 3) / 4);
+        assert(island.bytesUsedInLastSector == (n % 4 ? n % 4 * 128 : 512));
+        for (unsigned j = 0; j < n; ++j) {
+            auto* p = reinterpret_cast<unsigned char*>(list.data[j / 4]) + j % 4 * 128;
+            const int id = expected[j] - '0';
+            assert(p[127] == id);
+            auto* entry = reinterpret_cast<hkpAgentNnEntry*>(p);
+            assert(table[0][id].m_pAgentEntry == reinterpret_cast<NarrowPhaseAgentEntry*>(entry));
+            assert(table[i][entry->m_agentIndexOnCollidable[1-(id&1)]].m_pAgentEntry == table[0][id].m_pAgentEntry);
+        }
+        auto* track = FnvAgent::trackOf(island);
+        while (list.count)
+            _hkAgentNnMachine_InternalDeallocateEntry(track, FnvAgent::last(*track));
+        if (!(list.capRaw & 0x80000000u))
+            heap.bufFree(list.data, (list.capRaw & 0x3fffffffu) * sizeof(void*));
+    }
+    assert(heap.sectors == 0);
+}
+
 int main()
 {
     Heap heap;
@@ -111,5 +176,9 @@ int main()
         assert(arr.getSize() == 0 && arr.getCapacity() == 4);
         heap.bufFree(arr.m_data, arr.getCapacity() * sizeof(Key));
     }
+    checkSplit(heap, false, 0, "", "");
+    checkSplit(heap, false, 3, "12", "0");
+    checkSplit(heap, false, 9, "124567", "038");
+    checkSplit(heap, true, 9, "712645", "083");
     hkMemoryRouter::replaceInstance(nullptr);
 }

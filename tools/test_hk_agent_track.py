@@ -25,16 +25,19 @@ def main():
         code += s[s.index('__forceinline hkAgent3::DestroyFunc'):s.index('__forceinline hkMemoryAllocator& hkContainerHeapAllocator')]
         assert 'fnv_win32_hk_agent_track.inl' in code
         (temp / 'machine.inl').write_text(code, encoding='latin1')
+        # Keep nested includes on the generated header tree, not tools/x64.
+        smoke = temp / 'hk_agent_track_smoke.cpp'
+        smoke.write_bytes((ROOT / 'tools/x64' / smoke.name).read_bytes())
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
-                            str(ROOT / 'tools/x64/hk_agent_track_smoke.cpp'), '/Fe:' + str(exe),
+                            str(smoke), '/Fe:' + str(exe),
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'agent sector transfer, compaction and destroy passed')
+            print('Win32', mode, 'agent transfer, compaction, destroy and sparse/dense split passed')
 
 
 if __name__ == '__main__':
