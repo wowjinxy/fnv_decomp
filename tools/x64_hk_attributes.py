@@ -6,6 +6,7 @@ from x64_hk_buffered import ATTRIBUTES
 GROUP = 'src/staging/blk_00e40000_o2.cpp'
 HOLDER_DTOR = 'src/havok/common/scenedata/attributes/hkxattributeholder.cpp'
 GROUP_DTOR = 'src/havok/common/scenedata/graph/hkxnodeclass.cpp'
+ENTRY = 'src/havok/common/scenedata/attributes/hkxattribute.cpp'
 VECTOR = 'src/staging/blk_00e40000_od_o2_gs_nood_nogs_noehsc_variant.cpp'
 QUAT = ATTRIBUTES.replace('.cpp', '_gs_ehsc_nogs_noehsc_variant.cpp')
 VARIANT = 'src/havok/common/base/types/hkrefvariant.cpp'
@@ -40,12 +41,19 @@ def port_hk_attributes(source, path):
             raise ValueError(f'Unexpected attribute routines in {path} at {start}')
         source = source[:i] + result + source[j:]
 
+    if path == 'include/hkxAttribute.h':
+        return source.replace('    enum Hint', '    hkxAttribute();\n    enum Hint')
+    if path == ENTRY:
+        if re.findall(r'// @fnv 0x00([a-f0-9]{6})', source) != ['e3f8e0']:
+            raise ValueError(f'Unexpected attribute constructor: {path}')
+        return SHARED + '// @fnv 0x00e3f8e0\nhkxAttribute::hkxAttribute() {\n}\n'
     if path == 'include/hkxAttributeGroup.h':
         return source.replace('class hkxAttribute;', '#include "hkxAttribute.h"').replace(
             'public:', 'public:\n#include "fnv_win32_hk_attribute_methods.inl"')
     if path == 'include/hkxAttributeHolder.h':
         return source.replace('class SceneAttribute;', '#include "hkxAttributeGroup.h"').replace(
             'hkArray<SceneAttribute>', '~hkxAttributeHolder() noexcept override;\n'
+            '    hkxAttributeHolder(const hkxAttributeHolder&);\n'
             '    const hkxAttributeGroup* findAttributeGroupByName(const char*) const;\n'
             '    hkReferencedObject* findAttributeObjectByName(const char*, const hkClass*) const;\n'
             '    hkRefVariant findAttributeVariantByName(const char*) const;\n'
@@ -59,6 +67,23 @@ def port_hk_attributes(source, path):
             cls, address = 'hkxAttributeGroup', 'dfd840'
         replace(begin, end, '#include "fnv_win32_hk_attribute_cleanup.inl"\n'
                 f'// @fnv 0x00{address}\n{cls}::~{cls}() noexcept {{\n}}\n\n', [address])
+    if path == HOLDER_DTOR:
+        replace('inline void* __cdecl operator new(', 'namespace fnv_00dfe360 {', '''#include <new>
+// @fnv 0x00e3e950
+hkxAttributeHolder::hkxAttributeHolder(const hkxAttributeHolder& other)
+    : hkReferencedObject(other) {
+    auto& heap = hkMemoryRouter::getInstance().heap();
+    const int count = other.m_attributeGroups.m_iElementCount;
+    if (count > 0)
+        hkArrayUtil::_reserve(heap, &m_attributeGroups, count, sizeof(hkxAttributeGroup));
+    for (int i = 0; i < count; ++i) {
+        auto* group = ::new(m_attributeGroups.m_data + i) hkxAttributeGroup;
+        *group = other.m_attributeGroups.m_data[i];
+    }
+    m_attributeGroups.m_iElementCount = count;
+}
+
+''', ['e3e950'])
     if path == SEARCH:
         replace('struct BE3E7E0Entry\n', 'void __cdecl SetEntity();', SHARED + '''
 namespace fnv_00cb0fe0 {
@@ -104,6 +129,15 @@ const hkClass* hkRefVariant::hkRefVariant_getClass() const {
 
 ''', ['d477a0'])
     if path == GROUP:
+        replace('// FUN_00e5cec0 - forwards', 'struct S_00e5cfb0_Object {', '''
+// FUN_00e5cec0 - insert by splicing without deletion.
+// @fnv 0x00e5cec0
+template<> void hkArrayBase<hkxAttribute>::_insertAt(hkMemoryAllocator& heap, int index,
+        const hkxAttribute* entries, int count) {
+    _spliceInto(heap, index, 0, entries, count);
+}
+
+''', ['e5cec0'])
         replace('struct GlobalObjectO2_00d472a0 { int x; };', 'struct FUN_00e459c0_class',
                 '#include "fnv_win32_hk_attribute_types.inl"\n',
                 ['e5c5b0', 'e5c5f0', 'e5c610', 'e5c650', 'e5c670'])
@@ -135,7 +169,8 @@ int HkAttributes::Enum::findValue(int key, const char** out) const {
             raise ValueError(f'Unexpected variant: {path}')
         return SHARED + (lanes(routine, 'Vector', 162) if path == VECTOR else lanes(routine, 'Quaternion', 179))
     if path == ATTRIBUTES:
-        replace('inline hkRefVariant::hkRefVariant(', 'template <typename T> __forceinline void hkDestructE5CD', '')
+        replace('__forceinline void* __cdecl operator new(', '#include "hkErrStream.h"',
+                '#include "fnv_win32_hk_attribute_copy.inl"\n', ['e5cdb0'])
         replace('struct __declspec(align(16)) HMat4', '// Default construction entry point',
                 SHARED + r'''#include "fnv_native_havok_base.h"
 #include "hkError.h"
@@ -149,6 +184,8 @@ void hkxAttributeGroup::reportMissing(const char* prefix, const char* name, int 
 }
 
 ''' + lanes('e5cc00', 'Matrix', 196, 16), ['e5cc00'])
+        source += '\n// End attribute unit\n'
+        replace('// Default construction entry point', '// End attribute unit', '', ['e5cce0'])
     if path.endswith('/hkphavoksnapshot_ehsc_noehsc_variant.cpp'):
         replace('__forceinline hkRefVariant::~hkRefVariant()', 'class hkRootLevelContainerNamedVariant', '')
     return source

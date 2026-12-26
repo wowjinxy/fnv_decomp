@@ -2293,3 +2293,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   none added. Identical 575 duplicate names and 1431 startup blockers
   (7180 visited, 3020 inputs). LNK1120 remains. Next: verify attribute
   copying and replacement (E3E950, E5CCE0), including aliasing.
+
+### Win32: attribute copies and overlapping array moves
+
+* E3E950 starts the holder with one reference and copies its groups into
+  fresh storage. E5CCE0 assigns the name, clears entries, then reads the
+  source size. Self-assignment thus clears the entries but keeps capacity.
+  E5CEC0 inserts via E5CDB0 with zero deletions. Moved tails have no
+  refcount traffic; inserted names are copied, objects retained.
+* Rebuilt 16 inputs. /Od and /O2 tests exercised holder copy, independent
+  names, shared variants, shifting left/right, buffer reuse, self-copy
+  and destruction. Pack and ragdoll also passed.
+* Strict hkatt4 -> hkcopy2: 121372 -> 121358 (-14 names, -15 mentions);
+  no additions. Same 575 duplicates, 1431 startup blockers, 7180 visited
+  and 3020 input objects. Game still blocked at LNK1120. Next: check
+  node ownership at DFD900 and E3ED80 before replacing the scalar delete.

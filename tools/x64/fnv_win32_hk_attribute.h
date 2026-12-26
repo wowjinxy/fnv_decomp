@@ -6,6 +6,11 @@
 #include <cstring>
 #include <cstddef>
 
+template<> void hkArrayBase<hkxAttribute>::_spliceInto(
+    hkMemoryAllocator&, int, int, const hkxAttribute*, int);
+template<> void hkArrayBase<hkxAttribute>::_insertAt(
+    hkMemoryAllocator&, int, const hkxAttribute*, int);
+
 static_assert(sizeof(hkRefVariant) == 4 && sizeof(hkxAttribute) == 8);
 static_assert(offsetof(hkxAttribute, m_value) == 4);
 static_assert(sizeof(hkxAttributeGroup) == 16 && offsetof(hkxAttributeGroup, m_attributes) == 4);

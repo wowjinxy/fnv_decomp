@@ -1,5 +1,6 @@
 // Member declarations for the native Win32 hkxAttributeGroup.
     ~hkxAttributeGroup() noexcept;
+    hkxAttributeGroup& operator=(const hkxAttributeGroup&);
     int findAttributeIndexByName(const char*) const;
     hkRefVariant findAttributeVariantByName(const char*) const;
     hkReferencedObject* findAttributeObjectByName(const char*, const hkClass*) const;

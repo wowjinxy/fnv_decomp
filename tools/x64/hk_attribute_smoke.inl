@@ -87,6 +87,33 @@ static void checkAttributes(Reports& log) {
     holder.m_attributeGroups.m_iElementCount = 2;
     holder.m_attributeGroups.m_iCapacityState = 0x80000002u;
     assert(holder.findAttributeGroupByName("bones") == &group);
+    {
+        hkxAttributeHolder copy(holder);
+        assert(copy.getReferenceCount() == 1 && sample.getReferenceCount() == 2);
+        auto& cloned = copy.m_attributeGroups.m_data[1];
+        assert(copy.findAttributeGroupByName("BONES") == &cloned && &cloned != &group);
+        assert(cloned.m_name.cString() != group.m_name.cString());
+        auto& rows = cloned.m_attributes;
+        assert(rows.m_iElementCount == 2 && rows.m_data != entries);
+        assert(rows.m_data[0].m_name.cString() != entries[0].m_name.cString());
+        assert(rows.m_data[1].m_name.cString() != key);
+        assert(cloned.findAttributeObjectByName(key, nullptr) == &sample);
+        auto& heap = hkMemoryRouter::getInstance().heap();
+        rows._insertAt(heap, 0, entries + 1, 1);
+        assert(rows.m_iElementCount == 3 && sample.getReferenceCount() == 2);
+        assert(rows.m_data[1].m_value.m_pRetainedObject == &sample);
+        rows._spliceInto(heap, 0, 1, nullptr, 0);
+        assert(rows.m_iElementCount == 2 && sample.getReferenceCount() == 2);
+        assert(rows.m_data[0].m_value.m_pRetainedObject == &sample);
+        auto* storage = rows.m_data;
+        cloned = group;
+        assert(rows.m_data == storage && sample.getReferenceCount() == 2);
+        cloned = cloned;
+        assert(!rows.m_iElementCount && rows.m_data == storage && sample.getReferenceCount() == 1);
+        cloned = group;
+        assert(rows.m_iElementCount == 2 && sample.getReferenceCount() == 2);
+    }
+    assert(sample.getReferenceCount() == 1 && group.m_attributes.m_data == entries);
     assert(!holder.findAttributeGroupByName(nullptr) && !holder.findAttributeGroupByName("missing"));
     assert(!holder.findAttributeObjectByName(nullptr, nullptr));
     assert(group.findAttributeIndexByName("SCALE") == 0 && group.findAttributeIndexByName("sc") == -1);
