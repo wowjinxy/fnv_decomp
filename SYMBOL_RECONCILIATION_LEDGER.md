@@ -4097,3 +4097,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: D21A30 and other callers still miss hkString_memSet despite
   a CB1280 provider with different linkage and count type.
   Link log SHA256: d798b4ed7ad3537e3e63d963942dec628df74715bf4c07866b0d2d100ba67ebe.
+
+### 2026-12-26: Win32 Havok memory fill
+
+* CB1280 jumps to EC61C0. Reuse hkString.cpp's unsigned-byte-count
+  provider. No caller here consumes EAX. Keep the shared prototype
+  separate from memCpy, notably for the socket and actor variants.
+  All 26 COFF references (including repeat monitor builds) retained
+  their containing code bytes and offsets, replacing 22 C and four
+  signed-int C++ references with the existing C++ definition.
+* hkmod26a -> hkfill26b, 20 rebuilt units incl. declarations. Strict
+  3020 inputs: 120047 -> 120045 (-2 names, 18 mentions, none added);
+  duplicates 567, startup 1431/7180 unchanged. Standalone Gamebryo
+  14-provider link 0/0. The game still does not link.
+* /Od and /O2 test_hk_constraint_owner.py now links the complete
+  hkpConstraintData unit. Checked unaligned fills, zero size,
+  truncation and both guards. Pack and text tests passed both modes.
+  Next: inspect CB1260 copy callers for overlap and return use
+  separately; do not assume the CB1270 move contract.
+  Link log SHA256: 254e1b311d2ff8d25a8635d57701ec7e4a27e73ebb9a9f7d3c92076098f3eee0.

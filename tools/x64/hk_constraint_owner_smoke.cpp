@@ -5,6 +5,7 @@
 #include <intrin.h>
 #include <fnv_win32_monitor_slot.h>
 #include <fnv_win32_hk_constraint_ops.h>
+#include <fnv_win32_hk_fill.h>
 #include <fnv_win32_hk_runtime_storage.h>
 #include <fnv_native_havok_memory.h>
 #include <hkMemoryRouter.h>
@@ -221,6 +222,15 @@ static void checkModifiers(hkMemoryRouter& router)
 
 int main()
 {
+    for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
+        for (unsigned n : {0u, 1u, 15u, 16u, 40u, 128u}) {
+            unsigned char bytes[130];
+            std::memset(bytes, 0x7a, sizeof(bytes));
+            hkString_memSet(bytes + 1, value, n);
+            for (unsigned i = 0; i < sizeof(bytes); ++i)
+                assert(bytes[i] == (i && i <= n ? static_cast<unsigned char>(value) : 0x7a));
+        }
+    }
     alignas(hkpWorld) unsigned char worldData[sizeof(hkpWorld)]{};
     alignas(hkpSimulationIsland) unsigned char islandData[sizeof(hkpSimulationIsland)]{};
     alignas(hkpConstraintInstance) unsigned char data[sizeof(hkpConstraintInstance)]{};

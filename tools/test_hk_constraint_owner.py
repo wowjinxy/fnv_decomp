@@ -34,6 +34,7 @@ def main():
         code += function(s, 'struct D00960Listener') + ';\n'
         code += function(s, '// @fnv 0x00d00960')
         code += function((src / STRING).read_text(encoding='latin1'), '// @fnv 0x00cb1270')
+        code += function((src / STRING).read_text(encoding='latin1'), '// @fnv 0x00cb1280')
         reader = (src / READER).read_text(encoding='latin1')
         code += 'class BufferedReaderSource;\n' + function(reader, 'class BufferedReaderBuffer\n{') + ';\n'
         code += function(reader, '// @fnv 0x00d2b900')
@@ -53,11 +54,6 @@ def main():
         code += function(atoms, 'class hkpIgnoreModifierConstraintAtom :') + ';\n'
         for marker in ('0x00d22030', '0x00d22090', '0x00d22120'):
             code += function(atoms, '// @fnv ' + marker)
-        data = (src / DATA).read_text(encoding='latin1')
-        # D21A30 addInstance is unrelated and requires the separate hkString_memSet provider.
-        data = data[:data.index('struct FUN_00d21a30_class')] + data[data.index('extern "C" void _ReadWriteBarrier'):]
-        schema = (src / DATA).with_name('schema.cpp')
-        schema.write_text(data, encoding='latin1')
         (temp / 'callbacks.inl').write_text(code, encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
@@ -65,7 +61,7 @@ def main():
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
                             str(ROOT / 'tools/x64/hk_constraint_owner_smoke.cpp'),
-                            str(schema), '/Fe:' + str(exe),
+                            str(src / DATA), '/Fe:' + str(exe),
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)

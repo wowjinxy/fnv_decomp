@@ -1,11 +1,44 @@
 """PC runtime byte storage and the three CB1270 memory moves."""
 
+import re
+
 from x64_hk_union_find import GROUPS, WORLD
 
 STRING = 'src/havok/common/base/container/string/hkstring.cpp'
 READER = 'src/havok/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp'
 CONSTRAINT = WORLD + 'util/hkpworldconstraintutil.cpp'
 HEADER = '#include "fnv_win32_hk_runtime_storage.h"\n'
+
+
+# PC CB1280 tail-calls EC61C0. The return register is unused at these
+# sites, including the duplicate monitor builds and actor array clears.
+_FILL_UNITS = {
+    'actor_o2_nood_variant.cpp', 'actor_o2_nood_variant_rtm_variant.cpp',
+    'hkmonitorstreamanalyzer.cpp', 'hkmonitorstreamanalyzer_ehsc_noehsc_full_variant.cpp',
+    'hkmonitorstreamanalyzer_ehsc_noehsc_variant.cpp', 'hkbsdsocket.cpp',
+    'hkdataobjectnative.cpp', 'hkdataobjectutil.cpp', 'hkserializeutil_gs_ehsc_nogs_noehsc_variant.cpp',
+    'hkpstorageextendedmeshshape_gs_ehsc_nogs_noehsc_variant.cpp', 'hkpconstraintdata.cpp',
+    'hkpcontinuoussimulation.cpp', 'hkpcontinuoussimulation_ehsc_noehsc_variant.cpp',
+    'hkpcontinuoussimulation_rtm_variant.cpp', 'hkpmultithreadedsimulation.cpp',
+    'hkpmultithreadedsimulation_rtm_variant.cpp', 'hkpworldoperationutil.cpp',
+    'hkpmoppcodegenerator.cpp', 'hkppoweredchainmapper.cpp',
+}
+_FILL_DECL = re.compile(
+    r'^(?:extern "C" )?void\*? (?:__cdecl )?hkString_memSet\(void\*(?: \w+)?, *'
+    r'int(?: \w+)?, *(?:unsigned )?int(?: \w+)?\)(?: throw\(\))?;\n', re.M)
+
+
+def port_memory_fill(s, path):
+    header = '#include "fnv_win32_hk_fill.h"\n'
+    if path == STRING:
+        return header + s
+    if not path.startswith(('src/havok/', 'src/fallout/ai/')) or path.rsplit('/', 1)[-1] not in _FILL_UNITS:
+        return s
+    s, removed = _FILL_DECL.subn('', s)
+    if not removed or any('hkString_memSet(' in line and not line.lstrip().startswith('hkString_memSet(')
+                          for line in s.splitlines()):
+        raise ValueError(f'{path}: recheck CB1280 declaration and result use')
+    return header + s
 
 
 def port_runtime_storage(s, path):
