@@ -36,6 +36,7 @@ from x64_monitor_slot import port_monitor_slot
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
+from x64_mesh_normals import port_mesh_normals
 from x64_startup_crt import port_crt
 from x64_animation_keys import port_keys
 from x64_startup_settings import port_settings
@@ -1101,6 +1102,7 @@ def port_source(source, relative, arch='x64'):
         result = port_triangle(result, relative)
         result = port_clamped_acos(result, relative)
         result = port_vector_checks(result, relative)
+        result = port_mesh_normals(result, relative)
     return result
 
 

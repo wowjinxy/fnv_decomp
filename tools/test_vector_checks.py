@@ -11,6 +11,19 @@ from x64_vector_checks import OWNER, VECTOR, NORMAL, QUAT, MATRIX, MAPPER, ROTAT
 from x64_sources import prepare_selected_tree
 
 
+def release_image(exe):
+    # Windows can retain the image briefly after a process exits.
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            exe.unlink()
+            return
+        except PermissionError as exc:
+            if exc.winerror != 32 or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path)
@@ -56,16 +69,7 @@ def main():
                             str(ROOT / 'tools/x64/vector_checks_smoke.cpp'), '/Fe:' + str(exe)],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=10)
-            # Windows can retain the image briefly after a process exits.
-            deadline = time.monotonic() + 5
-            while True:
-                try:
-                    exe.unlink()
-                    break
-                except PermissionError as exc:
-                    if exc.winerror != 32 or time.monotonic() >= deadline:
-                        raise
-                    time.sleep(0.1)
+            release_image(exe)
             print('Win32', opt, 'vector checks passed')
 
 

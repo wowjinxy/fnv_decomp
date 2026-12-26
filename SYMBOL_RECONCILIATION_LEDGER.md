@@ -1769,3 +1769,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   The latter is between E11A60 and E11D80; its current substitute
   writes an unrelated count and a fifth-index value. Review those
   adjacent methods together before enabling the offset path.
+
+### Win32: mesh planes, angle-weighted normals and offset fields
+
+* E11710 rejects squared edge lengths <= the threshold at +104 hex
+  and cross lengths strictly below +108. E11910 changes the plane only
+  on success; E11A60 first clears each old plane. E11E10 uses C74A70
+  for corner weights and C7F520 for XYZ checks. DEDF94 and E1C97C now
+  reach that same normal routine. The rebuilt E1C940 calls refresh,
+  normals, four E11D80 writes (+30..+3C), refresh and E13750 after
+  cloning. E11B00 refreshes before releasing the attachment at +E4.
+* Mesh normals, vector checks, mesh query, AABB index and mesh bounds
+  tests passed /Od and /O2. Coverage includes threshold equality,
+  sticky failure, unequal 90/45-degree weights, isolated vertices and
+  neighboring offset fields. Not a full offset/hull or in-game test.
+* Strict rotationcheck1 -> normals1 (1888, 1893, 1895, 2862, 2866):
+  122289 -> 122273 unresolved (-16 names, -17 mentions), no additions,
+  same 581 duplicates and 1431 depth-six startup stops (7180 visited,
+  3020 inputs). LNK1120. Next: trace the E11CA0/E11A90 position
+  transforms and E13FA0 caller. Clone, tree and hull work remains.
