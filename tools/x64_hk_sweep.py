@@ -70,7 +70,7 @@ def port_sweep(source, path):
         b = source.index('inline void hkpBroadPhase::lock()', a)
         if source[a:b].count('hkpBroadPhaseHandle* m_kPoint') != 2 or '@fnv' in source[a:b]:
             raise ValueError(path)
-        return source[:a] + '#include "fnv_win32_hk_pair.h"\n\n' + source[b:]
+        return source[:a] + '#include "fnv_win32_hk_broad_pair.h"\n\n' + source[b:]
     if path == 'include/hkp3AxisSweep.h':
         source = source.replace('    void collide1Axis(Node* pa, int numA, Node* pb, int numB, int markerHandlingForNodesB, BroadPhasePairArray& pairsOut);',
                                 '''    static void __cdecl collide1Axis(const hkp3AxisSweep*, const Node*, int,

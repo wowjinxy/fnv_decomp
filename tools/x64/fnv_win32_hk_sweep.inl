@@ -2,7 +2,7 @@
 #include "hkAabb.h"
 #include "fnv_win32_hk_quant.h"
 #include "hkpBroadPhaseHandle.h"
-#include "fnv_win32_hk_pair.h"
+#include "fnv_win32_hk_broad_pair.h"
 #include "fnv_win32_hk_sweep.h"
 #include "hkMemoryRouter.h"
 #include <cstring>

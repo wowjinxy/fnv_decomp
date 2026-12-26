@@ -5,9 +5,39 @@ from x64_hk_relative import TRANSFORM
 FLIP = PROCESS.replace('_rtm_variant.cpp', '.cpp')
 MATRIX = TRANSFORM.replace('hktransform.cpp', 'hkmatrix3.cpp')
 CHAIN = 'src/havok/physics/constraintsolver/constraint/chain/hkpchainbuildjacobian.cpp'
+AABB = 'src/havok/common/base/types/geometry/aabb/hkaabbutil.cpp'
+BOX = 'src/havok/common/internal/convexhull/hkgeometryutility_rtm_variant.cpp'
+TREE_AGENT = 'src/havok/physics/collide/agent3/bvtree3/hkpbvtreeagent3.cpp'
 
 
 def port_flip_input(s, path):
+    def replace(old, new):
+        nonlocal s
+        if s.count(old) != 1:
+            raise ValueError(f'{path}: recheck {old}')
+        s = s.replace(old, new)
+
+    if path == AABB:
+        replace('    void hkTransform_setInverse(const hkMotionStateq* t);', '')
+        replace('out->m_info.hkTransform_setInverse(motionState);', '''static_assert(offsetof(hkMotionStateq, m_kMotionTransform) == 0);
+    static_assert(offsetof(SweptTransformSamples, m_info) == 0x160);
+    static_assert(sizeof(hkTransformq) == 64 && offsetof(hkTransformq, m_vTranslation) == 48);
+    static_assert(alignof(hkTransformq) == 16);
+    reinterpret_cast<hkTransform&>(out->m_info.m_frame).SetConjugate(
+        reinterpret_cast<const hkTransform&>(motionState->m_kMotionTransform));''')
+        return s
+    if path == BOX:
+        replace('    void hkTransform_setInverse(const ObbXf* t) throw();', '')
+        replace('output.hkTransform_setInverse(&inverse);', '''static_assert(sizeof(ObbXf) == 64 && alignof(ObbXf) == 16 && offsetof(ObbXf, c3) == 48);
+    reinterpret_cast<hkTransform&>(output).SetConjugate(reinterpret_cast<const hkTransform&>(inverse));''')
+        replace('inverse.hkTransform_setInverse(&output);',
+                'reinterpret_cast<hkTransform&>(inverse).SetConjugate(reinterpret_cast<const hkTransform&>(output));')
+        return '#include "hkTransform.h"\ntypedef __m128 LocalM128;\n' + s
+    if path == TREE_AGENT:
+        replace('    void hkTransform_setInverse(void* t);', '')
+        replace('loc.hkTransform_setInverse(input + 0x20);', '''static_assert(sizeof(S00d2d890_Local) == 64 && alignof(S00d2d890_Local) == 16);
+    reinterpret_cast<hkTransform&>(loc).SetConjugate(*reinterpret_cast<const hkTransform*>(input + 0x20));''')
+        return '#include "hkTransform.h"\n' + s
     if path == CHAIN:
         start = s.index('#define HKM3_FROM_TRANSPOSED')
         end = s.index('#undef HKM3_FROM_TRANSPOSED', start) + len('#undef HKM3_FROM_TRANSPOSED')

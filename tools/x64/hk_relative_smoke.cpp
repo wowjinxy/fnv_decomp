@@ -35,6 +35,14 @@ static bool checkInputFlip() {
         if (((i>=8 && i<12) || (i>=20 && i<32) || (i>=96 && i<112)) && output[i]!=0x5a)
             return false;
     const auto& t = b.transform;
+    // The box query inverts the result again into a separate pose.
+    alignas(16) __m128 restored[5]{};
+    restored[4] = _mm_set1_ps(17);
+    reinterpret_cast<hkTransform*>(restored)->SetConjugate(t);
+    if (!near3(restored[0],0,1,0) || !near3(restored[1],-1,0,0) ||
+        !near3(restored[2],0,0,1) || !near3(restored[3],2,3,4) ||
+        _mm_movemask_ps(_mm_cmpeq_ps(restored[4], _mm_set1_ps(17))) != 15)
+        return false;
     return near3(t.m_kColumn0,0,-1,0) && near3(t.m_kColumn1,1,0,0) &&
            near3(t.m_kColumn2,0,0,1) && near3(t.m_vTranslation,-3,2,-4) &&
            !t.m_kColumn0.m128_f32[3] && !t.m_kColumn1.m128_f32[3] && !t.m_kColumn2.m128_f32[3];

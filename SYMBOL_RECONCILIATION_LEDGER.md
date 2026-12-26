@@ -4793,3 +4793,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   track, constraints and queue. The game does not link.
 * Next: check the other CB21E0 calls in AABB and box queries.
   Link log SHA256: 4953aac3b5f496956f0c3f5c878c79c7072cf157b1196db1b910cff3a85cecca.
+
+### 2026-12-26: Win32 box, swept motion and tree inverse; sweep build repair
+
+* CBECAB uses motion+0 and samples+160; D5CFE3 and D5D0AD invert in
+  opposite directions; D2D8F1 reads input+20. Four compiled calls now
+  use CB21E0. D7321E already used the shared method. The rigid transform
+  round trip and adjacent guard passed /Od and /O2.
+* The sweep test uncovered an independent stale-object problem. Restore
+  the two-handle class from before cae278c3 under its own header, separate
+  from the agent pair helpers. Preserve the world struct spelling: using
+  the class there changed DispatchPairs decoration. Fresh sweep, phantom
+  and world objects now have identical code bytes and external references
+  to their previous objects. Sweep lifecycle, query, cast, mutation and
+  ownership checks passed /Od and /O2.
+* hkflip26a -> hkboxinv26b -> hkbroadpair26b (3+3 units, 3020 inputs):
+  119719 -> 119716 unresolved (-3, none added); last two logs identical.
+  Same 565 duplicates and 1431 startup stops / 7180 reached. Dynamics
+  COFF checks and Gamebryo 0/0 passed. No game image.
+* Next: D2D890 stack scratch and D2D4F0 query signatures.
+  Link log SHA256: 9712cb2a54029ce13d34de241581756f519bf5be7dd6263447eaa4a0c75f7ac0.
