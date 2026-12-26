@@ -4747,3 +4747,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   No game image.
 * Next: verify both out-of-memory reads and the two byte-range copies.
   Link log SHA256: 70a933f7cc7dc20fc50324ad029bc4e50edc472a089cf900d23c00b94489165c.
+
+### 2026-12-26: Win32 sector moves and collision memory-state checks
+
+* DA587E/DA6BDE use D2CC70 for four-byte right shifts. Restore the
+  D2CAA0 forward path through the CRT (EC44D0); retain D2CB70 backward
+  and the equal-address no-op. DA4D90, DA5E9F and D0E0FD compare the
+  01269200 word with 1. Other nonzero values are not equivalent.
+* hksectorheap26a -> hkmove26b (5 units, 3020 inputs): 119734 -> 119727
+  unresolved (-7, none added), unchanged 566 duplicates and 1431 startup
+  stops / 7180 reached. Gamebryo 0/0; dynamics COFF checks passed.
+  /Od and /O2 passed 18785 move cases each, repeated sector insertion,
+  five state values, processor, allocator and constraint tests. Updated
+  the allocator test to use the current size method without the obsolete
+  archive declaration. No full-game image.
+* Next: verify D2EB50 feature cache layout at both contact flips.
+  Link log SHA256: b1c57973391cc6cb3a79c58a3fd9383c1a4cbac0d7ea75bbe39c3951351b7226.

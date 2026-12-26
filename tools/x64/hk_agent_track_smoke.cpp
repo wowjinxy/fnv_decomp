@@ -177,8 +177,28 @@ static void checkSplitStorage(Heap& heap)
     }
 }
 
+static void checkMoves()
+{
+    alignas(8) unsigned char actual[80], expected[80];
+    for (int src = 0; src <= 16; ++src)
+        for (int dst = 0; dst <= 16; ++dst)
+            for (unsigned n = 0; n <= 64; ++n) {
+                for (unsigned i = 0; i < sizeof(actual); ++i)
+                    actual[i] = expected[i] = static_cast<unsigned char>(i);
+                std::memmove(expected + dst, expected + src, n);
+                hkMemUtil_memMove(actual + dst, actual + src, n);
+                assert(std::memcmp(actual, expected, sizeof(actual)) == 0);
+            }
+    const int states[] = {1, 2, -1, 257, 0};
+    for (int state : states) {
+        hkSetOutOfMemoryState(state);
+        assert(hkSimulationOutOfMemory() == (state == 1));
+    }
+}
+
 int main()
 {
+    checkMoves();
     Heap heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
@@ -204,6 +224,12 @@ int main()
         list.GrowArrayCapacity(allocator, 2);
         assert(list.getCapacity() >= 2 && list.data() != borrowed);
         assert(list.data()[0] == sector && borrowed[0] == sector);
+        auto** inserted = list._expandAt(allocator, 0, 1);
+        assert(inserted == list.data() && inserted[1] == sector);
+        *inserted = nullptr;
+        inserted = list._expandAt(allocator, 0, 1);
+        assert(inserted == list.data() && !inserted[1] && inserted[2] == sector);
+        assert(borrowed[0] == sector);
         allocator.bufFree(list.data(), list.getCapacity() * sizeof(sector));
         hkpAgent1nSector::operator delete(sector);
         assert(!heap.sectors);

@@ -37,7 +37,7 @@ def main():
         # string-buffer routines attributed to their translation units.
         large = unit(LARGE)
         large = large[large.index('inline unsigned int hkLargeBlockAllocator::Chunk::'):]
-        large = large[:large.index('extern int DAT_0102e388')] + large[large.index('// @fnv 0x00dd8a90'):]
+        assert 'hkLargeBlockAllocator::getAllocatedSize(' in large
         owner = unit(FREE_ALLOC)
         owner = owner[:owner.index('struct FUN_00d61f30_shell')] + owner[owner.index('// @fnv 0x00d5f850'):]
         (work / 'owner.cpp').write_text(owner.replace('../../../../../../../include/', ''), encoding='latin1')
