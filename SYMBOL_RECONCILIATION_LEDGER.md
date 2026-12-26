@@ -4601,3 +4601,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   property bytes and unchanged preceding events. No gameplay test.
 * Next: skeleton warning and CFEDD0 agent processing. Still unlinked.
   Link log SHA256: 498a5d82d0af7a0a0f3be4e591bf5762e1f7cb6ac21ffb31e0f31462d08e6734.
+
+### 2026-12-26: Win32 skeleton binding warnings
+
+* CDD880 uses the real error stream and hkError warning slot for four
+  early exits. CDD9EB calls CC0280 with a bone index, CDDA50 calls
+  CC01C0 again with an untagged name. Preserved the original text
+  including "initiialized", warning IDs, file and line numbers.
+* hktoi26a -> hkbind26a (1 unit, 3020 inputs): 119766 -> 119759
+  unresolved (-7, none added), 567 duplicates, unchanged 1431 startup
+  stops / 7180 reached. Gamebryo 0/0 and dynamics object checks passed.
+  /Od and /O2 text tests exercised all four warnings with a test
+  receiver, tagged names, literal %s, incomplete mapping, success
+  and last-match behavior. No game image.
+* Next: CFEDD0 agent processor, verify all four argument slots across
+  the continuous and multithreaded calls before changing declarations.
+  Link log SHA256: 2e52f562c3ced9acaea6c0a62ce084fb2ba1b8c86ac0ebc50a4ab7a6379def63.

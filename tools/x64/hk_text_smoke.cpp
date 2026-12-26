@@ -83,6 +83,66 @@ void check() {
 }
 }
 
+#include <hkaSkeleton.h>
+namespace BindingTest {
+struct Receiver {
+    int count = 0;
+    int expectedLine;
+    unsigned expectedId;
+    const char* text;
+    void message(int type, unsigned id, const char* msg, const char* file, int line) {
+        assert(type == 1 && id == expectedId && line == expectedLine);
+        assert(!std::strcmp(file, ".\\Rig\\hkaSkeletonUtils.cpp") && !std::strcmp(text, msg));
+        ++count;
+    }
+};
+static Receiver receiver;
+static Receiver* DAT_01268360 = &receiver;
+#include "hk_binding.inl"
+static int __cdecl compare(unsigned a, unsigned b) {
+    assert(!(a & 1) && !(b & 1));
+    return std::strcmp(reinterpret_cast<const char*>(a), reinterpret_cast<const char*>(b));
+}
+void check() {
+    alignas(hkaSkeleton) unsigned char skeletonBytes[sizeof(hkaSkeleton)]{};
+    alignas(hkaBone) unsigned char bones[sizeof(hkaBone) * 3]{};
+    auto* skeleton = reinterpret_cast<hkaSkeleton*>(skeletonBytes);
+    auto* data = reinterpret_cast<hkaBone*>(bones);
+    skeleton->m_bones.m_data = data;
+    skeleton->m_bones.m_iElementCount = 3;
+    alignas(2) static const char arm[] = "Arm";
+    alignas(2) static const char leg[] = "Leg";
+    alignas(2) static const char missing[] = "Missing%s";
+    data[0].m_name.m_stringAndFlag = arm + 1;
+    data[2].m_name.m_stringAndFlag = arm;
+    unsigned names[8]{};
+    names[0] = reinterpret_cast<unsigned>(arm) | 1;
+    names[4] = reinterpret_cast<unsigned>(missing) | 1;
+    short indices[] = {-1, -1};
+    Src src{};
+    src.arr = names;
+    src.n = 2;
+    Dst dst{};
+    dst.out = indices;
+    auto warn = [&](int line, unsigned id, const char* text) {
+        receiver = {0, line, id, text};
+        assert(hkaSkeletonUtils_bindByName(skeleton, &src, compare, &dst) == 1);
+        assert(receiver.count == 1);
+    };
+    warn(439, 0x654e3435, "Binding is not initiialized");
+    dst.cnt = 2;
+    warn(446, 0x654e3437, "No track names present in animation");
+    src.f20 = 2;
+    warn(456, 0x654e3437, "No bone name for bone 1");
+    data[1].m_name.m_stringAndFlag = leg;
+    warn(478, 0x654e3438, "No match for track Missing%s");
+    assert(indices[0] == 2 && indices[1] == -1);
+    names[4] = reinterpret_cast<unsigned>(leg);
+    assert(!hkaSkeletonUtils_bindByName(skeleton, &src, compare, &dst));
+    assert(indices[0] == 2 && indices[1] == 1 && receiver.count == 1);
+}
+}
+
 namespace QueueTest {
 struct Receiver {
     int count = 0;
@@ -1562,6 +1622,7 @@ int main() {
     checkSymbolOutput();
     MatrixTest::check();
     QueueTest::check();
+    BindingTest::check();
     HullTest::reportHullState(UINT_MAX, false);
     HullTest::reportHullState(0, true);
     assert(calls == 18 && HullTest::reports == 2);

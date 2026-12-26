@@ -11,6 +11,7 @@ from build_x64 import ROOT, find_msvc
 from test_hk_relocation_support import native_support, relocations
 from x64_hk_buffered import ALLOC, ATTRIBUTES, ERROR, ROUTER, OSTREAM, SIMULATION, TRACK, WRITER
 from test_aabb_index import function, unit as native_unit
+from x64_hk_binding import SKELETON
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
@@ -137,6 +138,9 @@ def main():
     simulation = (sources / SIMULATION).read_text(encoding='latin1')
     event = function(simulation, '// @fnv 0x00d02e70')
     full = simulation[simulation.index('struct ObjectLink\n'):simulation.index('// @fnv 0x00d02e70')] + event
+    skeleton = (sources / SKELETON).read_text(encoding='latin1')
+    binding = skeleton[skeleton.index('struct Src\n'):skeleton.index('// @fnv 0x00cdd880')]
+    binding += function(skeleton, '// @fnv 0x00cdd880')
     original = (sources / PRIMARY).read_text(encoding='latin1')
     obj = (sources / OBJECT).read_text(encoding='latin1')
     code += obj[obj.index('namespace fnv_00e05030 {'):obj.index('}  // namespace fnv_00e05030')] + '}\n'
@@ -347,6 +351,7 @@ def main():
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
         (work / 'hk_attribute_test.inl').write_text(lookup, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
+        (work / 'hk_binding.inl').write_text(binding, encoding='latin1')
         (work / 'hk_resource.inl').write_text(resources, encoding='latin1')
         (work / 'tracer.cpp').write_text(tracer, encoding='latin1')
         support = native_support(cl, env, work, sources, reflection=True, diagnostics=True)
