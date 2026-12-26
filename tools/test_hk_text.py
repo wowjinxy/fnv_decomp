@@ -31,9 +31,15 @@ def main():
         if unit == SCALARS:
             code += text[text.index('struct CcScratch8 {'):text.index('// @fnv 0x00cc0230')]
         code += ''.join(function(text, '// @fnv 0x00' + addr) for addr in addresses)
+    stream = (sources / STREAM).read_text(encoding='latin1')
+    code += function(stream, '__declspec(nothrow) hkOstream& hkOstream::operator<<(')
+    code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
+    hull = (sources / HULL).read_text(encoding='latin1')
+    report = function(hull, 'static void reportHullState(')
     with TemporaryDirectory(prefix='hk-text-') as tmp:
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
+        (work / 'hk_report.inl').write_text(report, encoding='latin1')
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + opt,

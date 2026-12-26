@@ -5,6 +5,7 @@
 #include <cstring>
 #include "fnv_win32_hk_text.h"
 #include "fnv_win32_hk_format.h"
+#include "hkErrStream.h"
 #include "hk_text_methods.inl"
 
 static int format(char* buf, int n, const char* fmt, ...) {
@@ -19,13 +20,53 @@ static int format(char* buf, int n, const char* fmt, ...) {
 static int calls;
 static const char* expected;
 static void* receiver;
+static char* message;
+static int length;
 static int __fastcall capture(void* self, void*, const void* buf, int count) {
     assert(self == receiver);
+    if (message) {
+        assert(count >= 0 && length + count < 480);
+        std::memcpy(message + length, buf, count);
+        length += count;
+        message[length] = 0;
+        ++calls;
+        return count;
+    }
     assert(count == static_cast<int>(std::strlen(expected)));
     assert(!std::memcmp(buf, expected, count));
     ++calls;
     return count;
 }
+
+// Supply the unresolved stream lifetime and error sink only in this test.
+static hkOstream* observed;
+static int reports;
+struct TestStream {
+    TestStream(char* dst, int size) {
+        assert(size == 512 && !message);
+        message = dst;
+        length = 0;
+    }
+    operator hkOstream&() const { return *observed; }
+    ~TestStream() { assert(message); message = nullptr; }
+};
+struct TestError {
+    int message(int kind, int id, const char* text, const char* file, int line) {
+        assert(kind == 3 && text == ::message);
+        assert(!std::strcmp(file, ".\\GeometryProcessing\\ConvexHull\\hkgpConvexHull.cpp"));
+        assert(id == (reports ? 0x79f9d887 : 0x79f9d886));
+        assert(line == (reports ? 334 : 328));
+        assert(!std::strcmp(text, reports ? "No mass properties available (0)" :
+                                           "No index available (4294967295)"));
+        ++reports;
+        return 0;
+    }
+};
+static TestError sink;
+static TestError* DAT_01268360 = &sink;
+#define hkErrStream TestStream
+#include "hk_report.inl"
+#undef hkErrStream
 
 int main() {
     void* slots[5] = {};
@@ -70,6 +111,13 @@ int main() {
     expected = "18446744073709551615";
     assert(WriteOstreamUInt64(out, nullptr, ULLONG_MAX) == out);
     assert(calls == 17);
+    expected = "err";
+    auto* err = reinterpret_cast<hkErrStream*>(&object);
+    assert(&err->operator<<("err") == err);
+    observed = out;
+    reportHullState(UINT_MAX, false);
+    reportHullState(0, true);
+    assert(!message && calls == 24 && reports == 2);
     char buf[5] = "xxxx";
     assert(hkString_snprintf(buf, 3, "%i", 123) == 3);
     assert(!std::memcmp(buf, "123x", 4));

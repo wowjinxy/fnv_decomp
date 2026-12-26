@@ -2002,3 +2002,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   -17 mentions, no additions, 576 duplicates unchanged, same 1431 stops
   (7180 visited, 3020 inputs), LNK1120. Next: ten 1885 hull diagnostics
   with CC01C0 -> CC02D0 -> CC01C0 and type-specific data at +1B0.
+
+### Win32: hull diagnostics and text insertion
+
+* All 17 hkOstream and four hkErrStream manifest mappings for the char*
+  insertion target CC01C0. Return the original stream after writing;
+  the derived overload preserves its derived reference.
+* Replaced 10 local message-building sequences in 1885. PC and compiled
+  Win32 callers load +1B0 after the same two +1B4 mass and eight +1B5
+  index checks. Saved PC arguments belong to three calls, not one
+  variadic call. Verified COFF order: CB1600 constructor, text, unsigned,
+  text, error report, CC00E0 teardown. Preserved 79F9D887/334 and
+  79F9D886/328 diagnostics and the conditional debug break.
+* test_hk_text.py --build out/hkhull1/x86 passed /Od and /O2 including
+  both strings, U32_MAX, zero, chaining, IDs, path, lines and dispatch
+  counts with fixture-only sink/lifetime. Pack and ragdoll tests also
+  passed both modes. Strict hkwrites1 -> hkhull1: 15 non-module units,
+  122149 -> 122102 unresolved (-68 mentions), none added; 576 duplicate
+  names unchanged. Same 1431 startup stops (7180 visited, 3020 inputs),
+  LNK1120. Only existing hkErrStream ctor/dtor gained a mention each.
+  Next: CB1600 constructs D274C0 at buffer end minus 32; verify lifetime
+  and the D27260/D27210 short-write path before connecting it.
