@@ -1,11 +1,11 @@
 'use strict';
 const NativePortboard = (() => {
-  const commit='c04de3b4c9c8b6da9132857a3127b0672c9e1014';
-  const publishedCommit='01278fa10f2870558194a616219f65a8aaa5f451';
+  const commit='bd5ddd1a557be3e9d2efb3a36f13afe004591324';
+  const publishedCommit=commit;
   const repo='https://github.com/wowjinxy/fnv_decomp';
   const expected={
-    x86:{rows:123471,unresolved:122876,unresolved_occurrences:159140,duplicates:595,duplicate_occurrences:1094,startup_unresolved:1458,startup_duplicates:16},
-    x64:{rows:123555,unresolved:122960,unresolved_occurrences:159357,duplicates:595,duplicate_occurrences:1095,startup_unresolved:1459,startup_duplicates:16}
+    x86:{"commit":"bd5ddd1a557be3e9d2efb3a36f13afe004591324","rows":123063,"unresolved":122479,"unresolved_occurrences":158302,"duplicates":584,"duplicate_occurrences":1060,"startup_unresolved":1431,"startup_duplicates":16},
+    x64:{"commit":"e9636df5adcdb8de141bfeafe1528622df506a7b","rows":123549,"unresolved":122954,"unresolved_occurrences":159303,"duplicates":595,"duplicate_occurrences":1095,"startup_unresolved":1459,"startup_duplicates":16}
   };
   const count=n=>n.toLocaleString('en-US');
   const archival=hash=>/^#(?:overview|linker|libraries|audit|activity|tasks)(?:\?|$)/.test(hash);
@@ -94,7 +94,7 @@ const NativePortboard = (() => {
         detail.append(create('h3','Mapped diagnostic source participants'));
         if(!paths.length)detail.append(create('p','No publishable tracked source path in this diagnostic.'));
         for(const p of paths){
-          const link=create('a',p);link.className='file';link.href=repo+'/blob/'+commit+'/'+p.split('/').map(encodeURIComponent).join('/');
+          const link=create('a',p);link.className='file';link.href=repo+'/blob/'+expected[arch.value].commit+'/'+p.split('/').map(encodeURIComponent).join('/');
           link.target='_blank';link.rel='noopener noreferrer';
           const line=create('code');line.append(link);detail.append(line);
         }
@@ -113,14 +113,14 @@ const NativePortboard = (() => {
       try{
         let data=cache.get(selected);
         if(!data){
-          const response=await fetch('./native-index.json',{cache:'no-cache'});
+          const response=await fetch('./native-index.json?v='+publishedCommit,{cache:'no-cache'});
           if(!response.ok)throw Error('Current main index is not available yet.');
           data=await download(await response.json(),selected);
           cache.set(selected,data);
         }
         if(ticket!==generation)return;
         rows=data;query.disabled=group.disabled=false;
-        status.textContent=selected+' · '+count(data.length)+' exact diagnostic names from the accepted main checkpoint.';
+        status.textContent=selected+' · '+count(data.length)+' exact diagnostic names at '+expected[selected].commit.slice(0,8)+'.';
         search();
       }catch(e){
         if(ticket!==generation)return;
