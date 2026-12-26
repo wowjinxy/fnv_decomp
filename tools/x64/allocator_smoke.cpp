@@ -12,6 +12,7 @@
 #include "hkArray.h"
 #if defined(_M_IX86)
 #include "fnv_win32_dirty_list.h"
+#include "fnv_win32_dict_arrays.inl"
 #endif
 #include "hkMonitorStream.h"
 #include "fnv_native_havok_memory.h"
@@ -375,6 +376,79 @@ bool CheckScratch()
 bool CheckWorldTracks();
 bool CheckDispatcher();
 
+#if defined(_M_IX86)
+bool CheckDictionaryArrays(hkMemoryRouter& router)
+{
+    // Pool sizes may exceed the request. Observe the actual byte count
+    // entering the game allocator before any pool rounding.
+    struct ObserveHeap : bhkMemoryAllocator {
+        int bytes = 0;
+        int calls = 0;
+        void* blockAlloc(int size) override {
+            bytes = size;
+            ++calls;
+            return bhkMemoryAllocator::blockAlloc(size);
+        }
+    } heap;
+    struct Restore {
+        hkMemoryRouter& router;
+        hkMemoryAllocator* previous;
+        ~Restore() { router.setHeap(previous); }
+    } restore{router, &router.heap()};
+    router.setHeap(&heap);
+    fnv_00dc9b20::VecArrayImplementation reserve;
+    reserve.width = 3;
+    reserve.reserve_00dc9b20(2);
+    CHECK(reserve.values.getSize() == 0 && reserve.values.getCapacity() == 6);
+    reserve.reserve_00dc9b20(3);
+    CHECK(reserve.values.getCapacity() == 12);
+    heap.bufFree(reserve.values.m_data, 48);
+
+    float initial[] = {7, -8, 9, -10};
+    fnv_00dc9b60::VecArrayImplementation vectors;
+    vectors.width = 2;
+    vectors.values._useExternalArray(initial, 4);
+    vectors.values.m_iElementCount = 4;
+    const auto calls = heap.calls;
+    vectors.Resize(1);
+    CHECK(heap.calls == calls);
+    CHECK(vectors.values.getSize() == 2 && vectors.values.m_data == initial && initial[2] == 9);
+    vectors.Resize(5);
+    CHECK(vectors.values.getSize() == 10 && vectors.values.getCapacity() == 10);
+    CHECK(vectors.values[0] == 7 && vectors.values[1] == -8 && initial[2] == 9);
+    for (int i = 2; i < 10; ++i)
+        CHECK(vectors.values[i] == 0);
+    heap.bufFree(vectors.values.m_data, 40);
+
+    fnv_00dc9cd0::FUN_00dc9cd0_Class bytes;
+    bytes.BasicArrayImplementation_unsigned_char_1_reserve(37);
+    CHECK(bytes.values.getSize() == 0 && heap.bytes == 37 && bytes.values.getCapacity() == 37);
+    CHECK(FnvMemory::Size(bytes.values.m_data) >= 37);
+    heap.bufFree(bytes.values.m_data, 37);
+    fnv_00dc9d70::FUN_00dc9d70_Class wide;
+    wide.BasicArrayImplementation_int64_2_reserve(7);
+    CHECK(wide.values.getSize() == 0 && heap.bytes == 56 && wide.values.getCapacity() == 7);
+    CHECK(FnvMemory::Size(wide.values.m_data) >= 56);
+    heap.bufFree(wide.values.m_data, 56);
+
+    fnv_00dca4e0::FUN_00dca4e0_Class ints;
+    int signs[] = {-1, -2147483647, 0, 2147483647};
+    ints.AssignIntArray(signs, 4);
+    CHECK(ints.values.getSize() == 4);
+    for (int i = 0; i < 4; ++i)
+        CHECK(ints.values[i] == signs[i]);
+    heap.bufFree(ints.values.m_data, 32);
+
+    fnv_00dca5f0::DCA5F0Owner reals;
+    reals.AssignElements(initial, 4);
+    CHECK(!std::memcmp(initial, reals.values.m_data, sizeof(initial)));
+    reals.AssignElements(reals.values.m_data + 1, 3);
+    CHECK(reals.values.getSize() == 3 && !std::memcmp(initial + 1, reals.values.m_data, 12));
+    heap.bufFree(reals.values.m_data, 16);
+    return true;
+}
+#endif
+
 bool CheckHavokArrayGrowth(bhkMemoryAllocator& heap)
 {
     hkArrayBase<int> empty;
@@ -434,6 +508,7 @@ bool CheckHavokMemory()
     SetThreadLocalValue(&main);
     CHECK(GetMemoryRouterC68() == &main && &hkMemoryRouter::getInstance().heap() == &heap);
 #if defined(_M_IX86)
+    CHECK(CheckDictionaryArrays(main));
     for (unsigned bits = 0; bits < 256; ++bits) {
         auto flags = static_cast<unsigned char>(bits);
         FnvHavok::markActiveFlags(flags);

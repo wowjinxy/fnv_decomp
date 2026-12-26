@@ -1441,3 +1441,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate changes (584), same 1431 startup stops. Still LNK1120.
   Win32 allocator suite passed, including growth and deactivation checks.
   Next: data dictionary vector counts and element widths (unit 1939).
+
+### Win32: Havok data dictionary arrays
+
+* Rebuilt non-modular unit 1939. DC9B20/DC9B60 scale the count by vector
+  width. DC9CD0 and DC9D70 reserve one and eight bytes per element;
+  DCA4E0 widens signed integers to eight bytes. DCA5F0 moves four-byte
+  elements with overlap support (CB1260 jumps to EC44D0). The six entry
+  points retain their stack cleanup. DC9C20 grows by eight-byte entries
+  with reserveMore; its object factory remains unresolved.
+* Win32 allocator suite passed, including borrowed buffers, shrink then
+  zero-fill, exact requests before pool rounding, signed widening and
+  overlapping float copies. Strict growworld1 -> dictgrow1 (3020 objects):
+  122494 -> 122479 (-15 names, -15 mentions), none added, 584 duplicates
+  unchanged. Depth-six startup stops unchanged at 1431 (7180 visited).
+  Still LNK1120. Next: mesh pools and array growth (unit 1893).
