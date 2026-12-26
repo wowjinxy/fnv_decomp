@@ -6,6 +6,7 @@
 // PC bhkCharacterController has an hkpCharacterContext base at +3E0.
 // The matching bhkCharacterProxy declaration doesn't model its full size.
 namespace FnvCharacter {
+void freeController(void* p) noexcept;
 struct ControllerView {
     unsigned char prefix[0x3e0];
     hkpCharacterContext context;

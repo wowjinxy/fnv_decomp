@@ -3,6 +3,10 @@
 #include <windows.h>
 #undef CreateProcess
 #include <cassert>
+#pragma warning(push)
+#pragma warning(disable: 4458) // matched hkVector4 locals shadow vector components
+#include "hkpcharactercontext.cpp"
+#pragma warning(pop)
 #include "fnv_native_allocator.h"
 #include "MemoryManagerGlobals.h"
 #include "fnv_native_binary_stream.inl"
@@ -14,9 +18,61 @@
 #include "state_ref.inl"
 
 static int released;
-struct State final : hkReferencedObject {
-    ~State() override { ++released; }
+struct TestState final : hkReferencedObject {
+    ~TestState() override { ++released; }
 };
+
+struct ProbeState final : hkReferencedObject {
+    int changes = 0;
+    int updates = 0;
+    int entered = -1;
+    int left = -1;
+    int next = -1;
+    ProbeState* replacement = nullptr;
+    virtual int id() { return 2; }
+    virtual void enter(hkpCharacterContext&, int previous, const PhysicsDataBlock&, Vector4Data&) { entered = previous; }
+    virtual void leave(hkpCharacterContext&, int target, const PhysicsDataBlock&, Vector4Data&) { left = target; }
+    virtual void change(hkpCharacterContext*, const PhysicsDataBlock&, Vector4Data&) { ++changes; }
+    virtual void update(hkpCharacterContext* ctx, const PhysicsDataBlock& input, Vector4Data& output) {
+        ++updates;
+        assert(output.m_fVelocity.elements[0] == input.m_fVelocity.elements[0]);
+        if (replacement)
+            static_cast<hkpCharacterStateManager*>(ctx->unk0C)->registerState(replacement, ctx->unk10);
+        if (next >= 0)
+            ctx->unk10 = next;
+    }
+};
+
+static void checkUpdates()
+{
+    auto* manager = new hkpCharacterStateManager();
+    ProbeState a, b;
+    a.m_memSizeAndFlags = b.m_memSizeAndFlags = 0;
+    manager->registerState(&a, 1);
+    manager->registerState(&b, 2);
+    {
+        hkpCharacterContext context(manager, 1);
+        assert(context.unk08 == 0 && context.unk10 == 1 && context.unk14 == 1);
+        assert(context.unk18 && context.unk1C == 625 && context.unk20 == 20 && context.unk24 == 1);
+        assert(manager->getReferenceCount() == 2);
+        context.unk18 = 0; // isolate state dispatch from velocity filtering
+        PhysicsDataBlock input{};
+        input.m_fVelocity.v = _mm_set1_ps(5);
+        Vector4Data output{};
+        SetState(&context, nullptr, 2, input, output);
+        assert(a.left == 2 && b.entered == 1 && hkpCharacterContext_getState(&context) == 2);
+        hkpCharacterContext_UpdateFields_00ca96a0(&context, nullptr, input, output);
+        assert(b.updates == 1 && !b.changes && context.unk14 == 2);
+        b.replacement = &a;
+        hkpCharacterContext_UpdateFields_00ca96a0(&context, nullptr, input, output);
+        assert(b.updates == 2 && a.changes == 1 && !b.changes);
+        a.next = 1;
+        hkpCharacterContext_UpdateFields_00ca96a0(&context, nullptr, input, output);
+        assert(a.updates == 1 && a.changes == 1 && context.unk14 == 1);
+    }
+    assert(manager->getReferenceCount() == 1);
+    manager->removeReference();
+}
 
 struct TestHeap final : bhkMemoryAllocator {
     void* expected = nullptr;
@@ -40,19 +96,19 @@ int main()
     router.setHeap(&heap);
     SetThreadLocalValue(&router);
     {
-        State borrowed;
+        TestState borrowed;
         borrowed.m_memSizeAndFlags = 0;
         RefPtr ref;
         assert(!ref.p);
         ref = &borrowed;
         assert(borrowed.getReferenceCount() == 1);
-        auto* first = FnvHavok::Own(new State);
+        auto* first = FnvHavok::Own(new TestState);
         ref = first;
         assert(!released && first->getReferenceCount() == 2);
         first->removeReference();
         ref = first;
         assert(!released && first->getReferenceCount() == 1);
-        auto* second = FnvHavok::Own(new State);
+        auto* second = FnvHavok::Own(new TestState);
         ref = second;
         assert(released == 1 && second->getReferenceCount() == 2);
         ref = nullptr;
@@ -66,7 +122,7 @@ int main()
     assert(manager->getReferenceCount() == 1 && manager->getAllocatedSize() == 0x34);
     for (int i = 0; i < 11; ++i)
         assert(!manager->getState(i));
-    auto* shared = FnvHavok::Own(new State);
+    auto* shared = FnvHavok::Own(new TestState);
     manager->registerState(shared, 0);
     shared->removeReference();
     manager->registerState(shared, 0);
@@ -74,7 +130,7 @@ int main()
     manager->registerState(shared, 10);
     assert(manager->getState(10) == shared && shared->getReferenceCount() == 2);
     for (int i = 0; i < 10; ++i) {
-        auto* state = FnvHavok::Own(new State);
+        auto* state = FnvHavok::Own(new TestState);
         manager->registerState(state, i);
         state->removeReference();
         assert(manager->getState(i) == state && state->getReferenceCount() == 1);
@@ -82,5 +138,7 @@ int main()
     assert(shared->getReferenceCount() == 1 && released == 3);
     manager->removeReference();
     assert(released == 14 && heap.frees == 1);
+    heap.expected = nullptr;
+    checkUpdates();
     hkMemoryRouter::replaceInstance(nullptr);
 }

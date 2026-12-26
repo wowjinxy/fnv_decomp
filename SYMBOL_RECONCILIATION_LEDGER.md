@@ -1137,3 +1137,24 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict retained Win32 link 122725 -> 122718 (-7), no additions,
   584 duplicates unchanged, same 1431 depth-six blockers. LNK1120.
   Next: CA96A0 context update and remaining CA9600 state-ID reads.
+
+### Win32: context ID, state update and embedded lifetime
+
+* 00926490, 00928880, 005C0880, 00C6D120 and 00C70B60 read the state
+  ID through context +3E0, 00C711D0 via listener -30. CA96A0 looks up
+  the state twice if IDs still agree, not a reference time step. Five
+  rebuilt units, no caller instruction changes. 122718 -> 122714 (-4).
+* PC CA9580, CA95E0 and CA9810: retain and release the manager once,
+  return standalone context memory to the thread heap. Controller views
+  at C741E0 and C705C0 now use that base. Verified both secondary delete
+  adjustments (-3E0) and controller-specific aligned game deallocation.
+  MSVC reused 8 bytes of tail padding; reserve it explicitly to preserve
+  +410 listener, +480 surface field and +594 reference. Other controller
+  bases, full constructor and destructor still incomplete.
+* Rebuilt 33 Win32 entries. tools/test_havok_state_refs.py --build
+  <native-x86-build> passed /Od and /O2 with the generated context and
+  manager, checking defaults, transitions, changed-state early out and
+  same-slot replacement. Velocity filter and gameplay not exercised.
+  122714 -> 122708 (-6). Neither strict link added errors; same 584
+  duplicate names and final depth-six set of 1431. Still LNK1120.
+  Next: climbing and flying state dispatch and C6CBA0 pending state.

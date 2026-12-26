@@ -3,8 +3,95 @@
 from x64_startup_tasks import replace_region
 
 
+def port_context_lifetime(source, path):
+    if path == 'src/staging/blk_00c60000_od_o2_nood_variant.cpp':
+        source = replace_region(source, 'struct T741_B1\n', 'struct T741_B2a\n')
+        source = source.replace('T741_B1', 'hkpCharacterContext').replace('    int fa4;', '    hkpCharacterStateManager* fa4;')
+        source = source.replace('    virtual ~FUN_00c741e0();', '''    virtual ~FUN_00c741e0();
+    static void operator delete(void* p) noexcept { FnvCharacter::freeController(p); }''')
+        return '#include "fnv_win32_character_state.h"\n' + source.replace('// @fnv 0x00c741e0', '''
+static_assert(offsetof(T741_Src, fa4) == 0xa4 && offsetof(T741_Src, f09c) == 0x9c);
+static_assert(offsetof(FUN_00c741e0, unk0C) == 0x3ec && offsetof(FUN_00c741e0, f414) == 0x414);
+static_assert(offsetof(FUN_00c741e0, f480) == 0x480);
+// @fnv 0x00c741e0''')
+    if path == 'src/staging/blk_00c60000_o2.cpp':
+        source = replace_region(source, 'struct SecondaryBase\n{\n    virtual void secondaryMethod();', 'struct ListenerBase\n')
+        source = source.replace('DtorBase, SecondaryBase, ListenerBase', 'DtorBase, hkpCharacterContext, ListenerBase')
+        source = source.replace('    virtual void secondaryMethod();',
+                                '    static void operator delete(void* p) noexcept { FnvCharacter::freeController(p); }')
+        source = source.replace('// @fnv 0x00c705c0', '''
+static_assert(offsetof(FUN_00c705c0, unk0C) == 0x3ec && offsetof(FUN_00c705c0, ref594) == 0x594);
+// @fnv 0x00c705c0''')
+        return source + '''
+// 00C70C60: the controller is an aligned game allocation.
+void FnvCharacter::freeController(void* p) noexcept
+{
+    auto* bytes = static_cast<unsigned char*>(p);
+    _g_memoryManager.Deallocate(bytes - bytes[-1]);
+}
+'''
+    if path == 'include/hkpCharacterContext.h':
+        return source.replace('    hkpCharacterContext* Initialize(void* arg0, int arg1);', '''
+    // MSVC reuses implicit tail padding for the next base. The PC
+    // listener starts at +410, not inside this +3E0..+40F subobject.
+    unsigned char reserved28[8];
+    hkpCharacterContext(void* manager, int initialState);
+    static void operator delete(void* block) noexcept;''')
+    if path.endswith('/statemachine/hkpcharactercontext.cpp'):
+        source = replace_region(source, 'extern int DAT_0102e388;', '// @fnv 0x00ca9670', '''
+#include "hkMemoryRouter.h"
+#include <cstring>
+static_assert(sizeof(hkpCharacterContext) == 0x30 && alignof(hkpCharacterContext) == 16);
+
+// 00CA95E0: a live context always holds a reference to its manager.
+hkpCharacterContext::~hkpCharacterContext() noexcept
+{
+    static_cast<hkReferencedObject*>(unk0C)->removeReference();
+}
+
+// 00CA9810 is for a standalone context, NOT a controller allocation.
+void hkpCharacterContext::operator delete(void* block) noexcept
+{
+    unsigned short size;
+    std::memcpy(&size, static_cast<unsigned char*>(block) + sizeof(hkBaseObject), sizeof(size));
+    hkMemoryRouter::getInstance().heap().blockFree(block, size);
+}
+
+''')
+        source = replace_region(source, '// @fnv 0x00ca9580', '// @fnv 0x00ca9600', '''
+// 00CA9580: hkReferencedObject initializes the count, not the allocation size.
+hkpCharacterContext::hkpCharacterContext(void* manager, int initialState)
+    : unk08(0), unk0C(manager), unk10(initialState), unk14(initialState),
+      unk18(1), unk1C(625.0f), unk20(20.0f), unk24(1.0f)
+{
+    static_cast<hkReferencedObject*>(unk0C)->addReference();
+}
+
+''')
+        return replace_region(source, 'struct FnvCpu_FUN_00ca9810_CpuAllocator\n', 'inline hkSimdReal::hkSimdReal()')
+    return source
+
+
 def port_controller_reads(source, path):
+    source = port_context_lifetime(source, path)
     header = '#include "fnv_win32_character_state.h"\n'
+    if path.endswith('/statemachine/hkpcharactercontext.cpp'):
+        source = replace_region(source, 'struct StateManager\n', '// @fnv 0x00ca96a0')
+        return source.replace('static_cast<StateManager*>(context->unk0C)->GetReferenceTimeStep(context->unk10)',
+                              'reinterpret_cast<State*>(static_cast<hkpCharacterStateManager*>(context->unk0C)->getState(context->unk10))')
+    if path in ('src/fallout/ai/middlehighprocess.cpp', 'src/fallout_shared/tesscriptfunctions.cpp',
+                'src/staging/blk_00c60000_o2.cpp', 'src/staging/blk_00c60000_od_o2_nood_variant_rtm_variant.cpp'):
+        # 00CA9600 reads the ID, not the pointer returned by 00CBC510.
+        if path.endswith('/middlehighprocess.cpp'):
+            source = replace_region(source, 'struct RecordValue\n', 'struct RecordFlags\n')
+            source = source.replace('((RecordValue*)((char*)record + 0x3e0))->hkpCharacterContext_getState()',
+                                    'hkpCharacterContext_getState(&reinterpret_cast<FnvCharacter::ControllerView*>(record)->context)')
+        for parameter in ('void*', 'char*', 'char* pcState'):
+            source = source.replace('int __fastcall hkpCharacterContext_getState(' + parameter + ');', '')
+        for argument in ('(char*)&p->unk3e0', 'this_ptr + 0x3e0', '(char*)this + 0x3e0', 'm_acState', '&this->nearProxy'):
+            source = source.replace(f'hkpCharacterContext_getState({argument})',
+                                    f'hkpCharacterContext_getState(reinterpret_cast<hkpCharacterContext*>({argument}))')
+        return header + source
     if path == 'src/staging/blk_00920000_od.cpp':
         source = replace_region(source, 'struct FUN_00cbc510\n', 'namespace fnv_00935cc0 {', '''
 // PC 00933810 returns the current state without retaining it.
