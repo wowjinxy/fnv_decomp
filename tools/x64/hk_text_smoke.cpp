@@ -699,7 +699,101 @@ static void test() {
 }
 }
 
+static __declspec(noinline) void countWithoutWriting(hkStreamWriter& stream) {
+    assert(stream.isOk() && stream.seekTellSupported() && stream.tell() == 0);
+    assert(stream.write(nullptr, 12) == 12 && stream.tell() == 12);
+    assert(stream.seek(5, hkStreamWriter::STREAM_END) == HK_SUCCESS && stream.tell() == 7);
+    assert(stream.seek(-9, hkStreamWriter::STREAM_CUR) == HK_SUCCESS && stream.tell() == -2);
+    assert(stream.seek(0, hkStreamWriter::STREAM_END) == HK_SUCCESS && stream.tell() == 12);
+    assert(stream.seek(43, hkStreamWriter::STREAM_SET) == HK_SUCCESS && stream.tell() == 43);
+    assert(stream.seek(-4, hkStreamWriter::STREAM_END) == HK_SUCCESS && stream.tell() == 47);
+    assert(stream.write(nullptr, -1) == -1 && stream.tell() == 46);
+    stream.flush();
+    assert(stream.seek(INT_MAX, hkStreamWriter::STREAM_SET) == HK_SUCCESS);
+    assert(stream.write(nullptr, 1) == 1 && stream.tell() == INT_MIN);
+    assert(stream.seek(0, hkStreamWriter::STREAM_END) == HK_SUCCESS && stream.tell() == INT_MAX);
+}
+
+namespace OffsetTest {
+struct Sink final : hkStreamWriter {
+    int offset = 34;
+    hkBool isOk() const override { return false; }
+    int write(const void*, int length) override { offset += length; return length; }
+    int tell() const override { return offset; }
+};
+
+static hkClass type{}, converted{};
+static int source, copy;
+static int resolutions;
+static char* expectedLayout;
+
+struct Record {
+    void** table;
+    int calls;
+    int unused;
+    unsigned layout;
+    Sink* stream;
+    void* output;
+    bool twoPass;
+};
+
+static int __fastcall observe(Record* r, void*, void* data, void* klass,
+                              hkStreamWriter* stream, void* destination, void* reloc) {
+    assert(klass == &type && destination == (resolutions ? &converted : &type));
+    assert(stream->tell() == 34);
+    if (r->twoPass && !r->calls) {
+        assert(data == &copy && stream == r->stream && reloc != r->output);
+        auto* frame = static_cast<FnvHkRelocationFrame*>(reloc);
+        for (const auto& lane : frame->lanes)
+            assert(!lane.data && !lane.count && lane.capacity == 0x80000000u);
+        assert(!frame->pool);
+    } else {
+        assert(data == &source && reloc == r->output);
+        assert((stream != r->stream) == r->twoPass);
+    }
+    ++r->calls;
+    return stream->write(nullptr, 8);
+}
+
+static void test() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    void* table[4] = {nullptr, nullptr, nullptr, reinterpret_cast<void*>(&observe)};
+    E02A80Helper cache;
+    char ordinary[] = "hkClassMember", special[] = "hkClass";
+    for (int mode : {0, 1, 2}) {
+        resolutions = 0;
+        converted.m_name = mode == 2 ? special : ordinary;
+        FnvHkRelocationFrame frame;
+        fnvHkInitRelocations(&frame);
+        Sink sink;
+        Record rec{table, 0, 0, 0, &sink, &frame, mode == 2};
+        expectedLayout = reinterpret_cast<char*>(&rec.layout);
+        E02A80_cls writer{0, 0, reinterpret_cast<E02A80Iface*>(&rec), mode ? &cache : nullptr};
+        int result = writer.hkPlatformObjectWriter_writeObject(&sink, reinterpret_cast<int>(&source),
+            reinterpret_cast<E02A80Helper*>(&type), reinterpret_cast<int>(&frame));
+        assert(resolutions == mode && rec.calls == 1 + int(rec.twoPass));
+        assert(sink.offset == 42 && result == !rec.twoPass);
+        fnvHkReleaseRelocations(&frame);
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+}
+
+// Record cache calls for the isolated writer; E02CB0 is a separate dependency.
+E02A80Helper* E02A80Helper::Resolve(void* key, char* layout) {
+    using namespace OffsetTest;
+    assert(layout == expectedLayout);
+    assert(key == (resolutions ? static_cast<void*>(&source) : static_cast<void*>(&type)));
+    return resolutions++ ? reinterpret_cast<E02A80Helper*>(&copy) : reinterpret_cast<E02A80Helper*>(&converted);
+}
+
 static void testWriterSections() {
+    hkOffsetOnlyStreamWriter offset;
+    countWithoutWriting(offset);
+    assert(offset.m_eofOffset == INT_MAX);
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
@@ -906,6 +1000,7 @@ int main() {
     testHostHeader();
     testBinaryArrays();
     testWriterSections();
+    OffsetTest::test();
     BinaryNamesTest::test();
     testStringMap();
     testOwnedStrings();

@@ -2516,3 +2516,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). The full link still fails. Next: reconcile
   DBD8A0/DBD910 context lifetime and platform writer methods.
   Link log SHA256: 6b1df9026484d0afed0440ea0866b98e961e876b9b82d23de0398f0dd1626ffa.
+
+### Win32: Havok offset-only stream and platform writer
+
+* Recovered all six offset-only methods from 010EA388 and the PC code.
+  E02E90 subtracts end-relative offsets. The cursor wraps at 32 bits;
+  the high-water comparison is signed. E02A80 emits converted hkClass
+  data to the real sink with temporary relocations, releases those via
+  E028E0, then counts the original data from the original stream position
+  with the caller's relocations. Status belongs to the final stream.
+* Rebuilt both units. Pack, text and ragdoll tests passed /Od and /O2.
+  The focused E02A80 test supplies a recording cache and copier; no-cache,
+  ordinary and converted hkClass paths covered, not full serialization.
+  Strict hkbinmaps26a -> hkoffset26a: 120997 -> 120991 (-6 names,
+  -6 mentions), no additions, same 575 duplicates and 1431 startup
+  blockers (7180 visited). Next: verify E02CB0 cache hit/miss and the
+  CB1980 pointer lookup. The full game remains unlinked.
+  Link log SHA256: f69e5faa4927bfad950d1376d9b68bf9d6ebc863769931c401fd09b836bb548f.

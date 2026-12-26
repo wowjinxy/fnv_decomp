@@ -18,7 +18,8 @@ from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
 from x64_hk_pack import BINARY, PACK, POINTER_MAP
-from x64_hk_layout import NATIVE, VERSION
+from x64_hk_layout import NATIVE, VERSION, PLATFORM
+from x64_hk_offset import OFFSET
 
 
 def main():
@@ -139,6 +140,11 @@ def main():
         code += f'#include <{header}>\n'
     binary = (sources / BINARY).read_text(encoding='latin1')
     code += relocations(sources, binary)
+    assert '#include "fnv_win32_hk_offset_writer.inl"' in (sources / OFFSET).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_offset_writer.inl>\n'
+    platform = (sources / PLATFORM).read_text(encoding='latin1')
+    code += platform[platform.index('struct OffsetView\n'):platform.index('struct FUN_00e02d40_helper\n')]
+    code += platform[platform.index('struct E02A80LayoutView : OffsetView'):] + '\n'
     # Exercise the generated DBCEA0 set and DBC6F0 writer verbatim with
     # a recording stream and deterministic signature input, not the CRC graph.
     code += 'namespace BinaryNamesTest {\n'
