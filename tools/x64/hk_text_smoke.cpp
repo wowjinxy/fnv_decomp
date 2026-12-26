@@ -11,6 +11,7 @@
 #include "fnv_win32_hk_format.h"
 #include "hkErrStream.h"
 #include "fnv_win32_hk_pack.h"
+#include "fnv_win32_hk_dup.h"
 #include "fnv_native_havok_memory.h"
 #include "hkMemoryRouter.h"
 #include "hkArray.h"
@@ -559,7 +560,32 @@ static void checkBuffers() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testOwnedStrings() {
+    struct StringHeap : Heap {
+        void blockFree(void* base, int bytes) override {
+            assert(*static_cast<unsigned*>(base) == 0);
+            Heap::blockFree(base, bytes);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    for (const char* tag : {"", "__types__", "__classnames__", "\xff" "abc"}) {
+        char* copy = hkString_strDup_00cb1410(tag);
+        unsigned size = std::strlen(tag) + 1;
+        assert(copy != tag && !std::memcmp(copy, tag, size));
+        const auto* p = reinterpret_cast<unsigned*>(copy);
+        assert(p[-4] == reinterpret_cast<unsigned>(&heap) && p[-3] == size);
+        assert(heap.pending == 16 + size);
+        hkString_strFree(reinterpret_cast<int>(copy));
+        assert(!heap.pending);
+    }
+    hkMemoryRouter::easyFree(heap, nullptr);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testOwnedStrings();
     void* slots[5] = {};
     slots[4] = reinterpret_cast<void*>(&capture);
     void** table = slots;

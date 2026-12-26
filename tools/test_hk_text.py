@@ -25,7 +25,8 @@ def main():
     sources = parser.parse_args().build.resolve() / 'sources'
     cl, env = find_msvc('x86')
     methods = {
-        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140'),
+        STRINGS: ('cb10d0', 'cb0f50', 'cb0f60', 'cb1260', 'cb1280', 'cb1140',
+                  'cb1090', 'cb1410', 'cb13c0'),
         REFLECTION: ('cb0fa0', 'd46d40', 'd46d50', 'd46f70', 'd470d0', 'd470f0', 'd472a0',
                      'd46f00', 'd46f20', 'd46f80'),
         STATS: ('cf6170',),
@@ -37,8 +38,8 @@ def main():
         'src/staging/blk_00de0000_o2.cpp': ('dfb4f0', 'dfbc10', 'de8750'),
         OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
-        ROUTER: ('c85660',),
-        STREAM: ('cc0080', 'cc01c0'),
+        ROUTER: ('c85660', 'c85690', 'c856c0'),
+        STREAM: ('cc0080', 'cc01c0', 'cb1160', 'cb1190'),
         MESH: ('cc0280',),
         PRINTF: ('cc0410',),
         POINTER: ('cc0120',),

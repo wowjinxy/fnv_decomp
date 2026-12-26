@@ -27,6 +27,16 @@ def port_hk_pack(source, path):
         change('extern void __cdecl FUN_00ec61c0(void* dest, int value, unsigned int count);', '')
         change('FUN_00ec61c0(dest, value, count);', 'memset(dest, value, count);')
     elif path == PACK:
+        change('extern "C" char* __cdecl hkString_strDup_00cb1410(const char* str);',
+               '#include "fnv_win32_hk_dup.h"')
+        change('void __cdecl hkDeallocateDF6(hkMemoryAllocator& kAlloc, void* pvData) throw();', '')
+        change('hkDeallocateDF6(reinterpret_cast<hkMemoryAllocator&>((&hkMemoryRouter::getInstance())->heap()), pvObject);',
+               'hkMemoryRouter::easyFree(hkMemoryRouter::getInstance().heap(), pvObject);')
+        change('// Frees each object pointer stored in m_pendingObjects via the global memory router allocator.',
+               '// DBDF60 frees the owned section tag strings at +64; the map borrows its keys.')
+        change('    for (int i = 0; i < m_pendingObjects.m_iElementCount; i++)',
+               '''    static_assert(offsetof(FUN_00dbdf60, m_pendingObjects) == 0x64);
+    for (int i = 0; i < m_pendingObjects.m_iElementCount; i++)''')
         start = source.index('struct FUN_00dbdf30_s\n')
         source = source[:start] + source[source.index('// @fnv 0x00dbdf30', start):]
         change('hkPackfileWriter_setSectionForClass(int k, int sectionTag)',

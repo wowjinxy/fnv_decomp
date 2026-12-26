@@ -1,5 +1,6 @@
 """Win32 Havok buffered I/O. Keep the original matching units intact."""
 import re
+from x64_hk_text import STRINGS, STREAM
 
 WRITER = 'src/havok/common/base/system/io/writer/buffered/hkbufferedstreamwriter.cpp'
 OSTREAM = 'src/havok/common/base/system/io/ostream/hkostream.cpp'
@@ -109,7 +110,74 @@ void* __cdecl hkMemoryRouter::alignedAlloc(Allocator& heap, int bytes, int align
 }
 
 ''')
+    elif relative == STRINGS:
+        replace('extern "C" void __cdecl CallSwappedArgs(BSAudio*, int);',
+                'double __cdecl FUN_00ecdf2d', '''#include "fnv_win32_hk_dup.h"
+
+// @fnv 0x00cb13c0
+void __cdecl hkString_strFree(int text)
+{
+    // Existing Win32 dictionary callers pass one pointer-sized word.
+    hkString_strFree(reinterpret_cast<char*>(text), hkMemoryRouter::getInstance().heap());
+}
+
+''')
+        # CB1090 advances both pointers through the terminator. Avoid taking
+        # a pointer difference between the original and an unrelated block.
+        replace('// @fnv 0x00cb1090', '// Compares two byte buffers', '''// @fnv 0x00cb1090
+void __cdecl hkString_strCpy(char* dst, const char* src)
+{
+    char c;
+    do {
+        c = *src++;
+        *dst++ = c;
+    } while (c);
+}
+
+''')
+        replace('int __cdecl hkString_strDup(int a, int b);', 'struct Sink', '''// @fnv 0x00cb1410
+char* __cdecl hkString_strDup_00cb1410(const char* src)
+{
+    hkMemoryRouter scratch;
+    return hkString_strDup(src, hkMemoryRouter::getInstance().heap());
+}
+
+''')
+    elif relative == STREAM:
+        replace('char* __cdecl AllocateWithHeader(void* alloc, int size);',
+                'extern void* g_01268358;', '''#include "fnv_win32_hk_dup.h"
+
+// @fnv 0x00cb1160
+char* __cdecl hkString_strDup(const char* src, hkMemoryAllocator& heap)
+{
+    char* copy = static_cast<char*>(hkMemoryRouter::easyAlloc(heap, hkString_strLen(src) + 1));
+    hkString_strCpy(copy, src);
+    return copy;
+}
+
+''')
+        replace('int __cdecl hkMemoryRouter_easyFree(int, int);',
+                'int __cdecl hkString_strLen(const char* s);', '''// @fnv 0x00cb1190
+void __cdecl hkString_strFree(char* text, hkMemoryAllocator& heap)
+{
+    hkMemoryRouter::easyFree(heap, text);
+}
+
+''')
     elif relative == ROUTER:
+        replace('struct FUN_00c85690_Allocator', 'struct Child', '''#include "hkMemoryRouter.h"
+
+// @fnv 0x00c85690
+void* __cdecl hkMemoryRouter::easyAlloc(Allocator& heap, int bytes)
+{
+    static_assert(sizeof(void*) == 4 && sizeof(unsigned) == 4);
+    auto* header = static_cast<unsigned*>(heap.blockAlloc(static_cast<unsigned>(bytes) + 16u));
+    header[1] = bytes;
+    header[0] = reinterpret_cast<unsigned>(&heap);
+    return header + 4;
+}
+
+''')
         replace('class MemHeap', 'struct FNV_Dispatch', '''
 #include "hkMemoryRouter.h"
 
@@ -123,6 +191,19 @@ void __cdecl hkMemoryRouter::alignedFree(Allocator& heap, void* memory)
     unsigned size = header[-3] + 16;
     header[-4] = 0;
     heap.blockFree(raw, size);
+}
+
+''')
+        replace('struct FNV_Dispatch', 'struct TargetClass', '''// @fnv 0x00c856c0
+void __cdecl hkMemoryRouter::easyFree(Allocator& heap, void* memory)
+{
+    if (!memory)
+        return;
+    auto* header = static_cast<unsigned*>(memory) - 4;
+    const unsigned size = header[1] + 16u;
+    header[0] = 0;
+    // C856C0 dispatches through the caller's allocator, not the saved pointer.
+    heap.blockFree(header, size);
 }
 
 ''')

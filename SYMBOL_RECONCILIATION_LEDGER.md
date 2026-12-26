@@ -2403,3 +2403,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers (7180 visited) and no game image. Next: writer
   section tags and DBDEF0 forwarding to DBDD40.
   Link log SHA256: db6e918cc8e3f84594189a1cee5fe8fefef58c8833b9a197bddc9667de4a9e3f.
+
+### Win32: packfile section string allocation and release
+
+* CB1410 returns CB1160's duplicate using the TLS heap. CB1190 passes
+  that heap first to C856C0. C85690 stores heap and byte count in a
+  16-byte header. DBDF60 releases the section tag copies at writer+64.
+  Verified empty, high-byte and section strings, terminator, header,
+  cleared owner on release, supplied allocation size and null cleanup.
+* Rebuilt 1744/1747/1787/1949. Win32 text, pack and ragdoll /Od and
+  /O2 passed. Strict hkmetapack3 -> hkstrdup1: 121093 -> 121087
+  (-6 names, -8 mentions), no additions, same 575 duplicates and
+  1431 startup blockers (7180 visited). Ten C linkage mentions remain.
+  Next: join the section maps and tag lookup. No game executable.
+  Link log SHA256: 3a2fa7fd8a845663bd570bb701b4ed724a46365a9a0270fab9c892664a881f60.
