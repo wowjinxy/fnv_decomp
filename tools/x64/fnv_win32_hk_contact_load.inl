@@ -20,7 +20,7 @@ static_assert(offsetof(hkpEntity, m_motion) + offsetof(hkpMotion, m_type) == 0xe
 static_assert(offsetof(hkpEntity, m_contactListeners) + offsetof(hkpEntitySmallArraySerializeOverrideType, m_iElementCount) == 0x204);
 
 struct P5;
-void* __cdecl FindEntryValue(hkpLinkedCollidable*, hkpLinkedCollidable*);
+#include "fnv_win32_hk_pair.h"
 int __cdecl hkpSaveContactPointsUtil_deserializeCollisionEntry(
     ContactLoadInput*, hkpSerializedAgentNnEntry*, hkpEntity*, hkpEntity*, void*, P5*);
 
@@ -72,7 +72,7 @@ void loadContacts(ContactLoadInput* input, hkpPhysicsSystemWithContacts* system,
             b = saved->m_bodyB;
         }
         if (!a || !b || (!selector.accepts(a) && !selector.accepts(b))) continue;
-        auto* live = static_cast<P5*>(FindEntryValue(&a->m_kCollidable, &b->m_kCollidable));
+        auto* live = reinterpret_cast<P5*>(FindEntryValue(&a->m_kCollidable, &b->m_kCollidable));
         if (!live) continue;
         unsigned int endian;
         std::memcpy(&endian, saved->m_endianCheckBuffer, sizeof(endian));

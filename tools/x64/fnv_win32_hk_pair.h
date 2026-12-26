@@ -1,13 +1,12 @@
 #pragma once
-#include <cstddef>
 
-class hkpBroadPhaseHandle;
+class hkpAgentNnEntry;
+class hkpLinkedCollidable;
+class hkpSimulationIsland;
+class hkpCollisionDispatcher;
 
-// Pair element in the shared hkpBroadPhase interface, as used by hkpPhantom.
-// Not the ray-cast callback hkpBroadPhaseCastCollector.
-class BroadPhaseCastCollector {
-public:
-    hkpBroadPhaseHandle* m_kPointA;
-    hkpBroadPhaseHandle* m_kPointB;
-};
-static_assert(sizeof(BroadPhaseCastCollector) == 8 && offsetof(BroadPhaseCastCollector, m_kPointB) == 4);
+hkpAgentNnEntry* __cdecl FindEntryValue(const hkpLinkedCollidable*, const hkpLinkedCollidable*);
+hkpSimulationIsland* __cdecl PickIslandByValue(const void*, hkpSimulationIsland*, hkpSimulationIsland*);
+void __cdecl hkpWorldAgentUtil_removeAgent(hkpAgentNnEntry*);
+void __cdecl hkpWorldAgentUtil_removeAgentAndItsToiEvents(hkpAgentNnEntry*);
+void __cdecl hkAgentNnMachine_DestroyAgent(void*, hkpAgentNnEntry*, hkpCollisionDispatcher*, void*);

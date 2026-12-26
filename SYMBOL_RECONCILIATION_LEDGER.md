@@ -3876,3 +3876,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   both callback states; test_hk_system.py and test_hk_entry.py also
   passed /Od and /O2. These are isolated tests, not game startup.
   Link log SHA256: 2270902f2e066382ed674753bfdddeb35591b08ecfc58c2bd667b6eb7b4bae15.
+
+### 2026-12-26: Win32 linked collidables and island ownership
+
+* CFDD70 searches the shorter list, choosing the first on ties. Seven
+  PC sites (C9142E, D02858, D0363D, D10877, D87DCB, DCEAA6, E46E52)
+  plus the native world-shift copy of D10860 now share one typed lookup.
+  D081E0 returns the array at +50, also matching 2341's D081D0 read
+  at D0DF2A. CC0E20 checks the entire 512-byte sector, not the used
+  length; verified CC1106, DCE1C8 and CB3F48.
+* CC1160 removes pending events through simulation slot +28 before
+  CC10B0. Ordinary pair removal skips that step. CC10B0 preserves the
+  original contact manager across CFEA30 and calls slot +24 afterwards.
+* hkti26b -> hkpa26a, units 2079,2249,2333,2352,2359,2360,2365,2431,
+  2452,2807. Strict 3020 inputs: 120139 -> 120119 (-20, none added).
+  Same 567 duplicates and 1431 startup stops (7180 visited). Standalone
+  Gamebryo 14-provider link 0/0. No game executable.
+* test_hk_pair.py, test_hk_system.py and test_hk_tim.py passed /Od and
+  /O2. Checked ties, misses, sector boundaries, fixed bodies, island
+  flags, and removal order. The pair test observes destruction at CFEA30;
+  next connect CFE020 deallocation and test real compaction.
+  Link log SHA256: b6f4e4e5368dde52cd2259bf1e2c117e844912d18dfe095215791b7fa2d975c9.

@@ -11,8 +11,12 @@
 #include "hkpAgentNnEntry.h"
 
 void hkpWorldAgentUtil_addAgent(hkpCollidable*, hkpCollidable*, FnvWorld::ProcessInput*);
+#ifdef _M_IX86
+#include "fnv_win32_hk_pair.h"
+#else
 hkpAgentNnEntry* FindEntryValue(const hkpCollidable*, const hkpCollidable*);
 void hkpWorldAgentUtil_removeAgent(hkpAgentNnEntry*);
+#endif
 
 static_assert(sizeof(BroadPhaseCastCollector) == 2 * sizeof(void*));
 
@@ -85,7 +89,12 @@ struct EntityPair final : hkReferencedObject, PairListener
     }
     void Remove(BroadPhaseCastCollector& pair) override
     {
+#ifdef _M_IX86
+        auto* agent = FindEntryValue(static_cast<hkpLinkedCollidable*>(Owner(Handle(pair.m_kPointA))),
+                                     static_cast<hkpLinkedCollidable*>(Owner(Handle(pair.m_kPointB))));
+#else
         auto* agent = FindEntryValue(Owner(Handle(pair.m_kPointA)), Owner(Handle(pair.m_kPointB)));
+#endif
         if (agent) hkpWorldAgentUtil_removeAgent(agent);
     }
 };
