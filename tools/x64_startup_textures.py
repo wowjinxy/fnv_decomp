@@ -10,6 +10,12 @@ NIDX9 = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
 
 
 def port_textures(source, path):
+    if path == 'src/fallout_shared/settings/xgamesetting_ob1_variant.cpp':
+        # Replace the isolated matching helpers and their private RTTI import
+        # together. The native renderer owns the source texture descriptor.
+        start = source.index('inline bool IsKindOfC4BB(')
+        end = source.index('\n}', source.index('void* __cdecl BSUtilities_GetTextureName(', start)) + 2
+        return source[:start] + '#include "fnv_native_texture_name.inl"' + source[end:]
     if path == 'include/NiImageConverter.h':
         return source.replace('    virtual void vf03();',
                               '    virtual NiPixelData* ReadImage(const char*, NiPixelData*, unsigned);')

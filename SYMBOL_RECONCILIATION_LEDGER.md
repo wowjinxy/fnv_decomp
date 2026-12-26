@@ -920,3 +920,19 @@ x86 122872 -> 122870, x64 122956 -> 122954. No other diagnostic name or
 occurrence changes, 595 duplicate names per target, both still LNK1120.
 Neither class method was a u24 depth-six stop. This is a local strict
 relink using retained inputs, not a clean rebuild or game startup test.
+
+### Win32 shader viewer: source texture name
+
+The shade viewer already resolves (0142 to 1571). In recipe 0918, match
+the const char* (void*) call expected by 0127, 0129 and 0139. PC 0x00C4BB40
+queries virtual slot +8, walks the RTTI parent chain (+4) for NiSourceTexture
+(0x011F444C), and borrows the platform handle (+0x34) or returns null.
+Use the existing descriptor in 1519. The staging integer-return variant
+in 2760 remains separate pending caller review.
+
+The x86 renderer-targets smoke passed for direct and derived sources, a
+rendered texture, null, distinct filenames, reference counts and D3D9/9Ex
+readbacks. The strict retained-input relink replacing only 0918 after the
+array checkpoint removed the getter and private descriptor (3 + 1 mentions):
+122870 -> 122868 unresolved, 595 duplicates unchanged, no other name or
+occurrence changes. Still LNK1120; not a clean build or gameplay test.

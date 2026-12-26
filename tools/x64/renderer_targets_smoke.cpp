@@ -102,6 +102,7 @@ void NiImageConverter_ConvertFilenameToPlatformSpecific(char** path, char** plat
 #include "fnv_native_niobjectnet.inl"
 #include "fnv_native_nitexture.inl"
 #include "fnv_native_nisourcetexture.inl"
+#include "fnv_native_texture_name.inl"
 #include "fnv_native_dx9_source_textures.inl"
 #include "fnv_native_rendered_texture.inl"
 #pragma warning(pop)
@@ -169,6 +170,34 @@ int ReadClipperPixels(IDirect3DDevice9& device, IDirect3DTexture9& texture, Rele
         (right & 0xffffff) != (reversed ? 0u : 0xffffffu))
         return 45;
     return 0;
+}
+
+bool CheckTextureNames()
+{
+    struct DerivedSource : NiSourceTexture {
+        const NiRTTI* GetRTTI() const override
+        {
+            static const NiRTTI derived("DerivedSource", &NiSourceTexture::ms_RTTI);
+            return &derived;
+        }
+    };
+    NiSourceTexture source;
+    DerivedSource child;
+    NiRenderedTexture rendered;
+    if (BSUtilities_GetTextureName(nullptr) || BSUtilities_GetTextureName(&rendered))
+        return false;
+    for (NiSourceTexture* texture : {&source, static_cast<NiSourceTexture*>(&child)})
+    {
+        texture->m_kFilename.m_kHandle = NiGlobalStringTable::AddString("source.tga");
+        if (BSUtilities_GetTextureName(texture))
+            return false;
+        auto* platform = NiGlobalStringTable::AddString("platform.dds");
+        texture->m_kPlatformFilename.m_kHandle = platform;
+        const auto refs = StringRecord(platform)->refs;
+        if (BSUtilities_GetTextureName(texture) != platform || StringRecord(platform)->refs != refs)
+            return false;
+    }
+    return true;
 }
 
 bool CheckRenderedTextures(IDirect3DDevice9& device)
@@ -577,6 +606,12 @@ int CheckGroup(HWND window, bool ex, bool depth)
 
 int main()
 {
+#ifdef FNV64_TEXTURE_SMOKE
+    if (!CheckTextureNames())
+        return 81;
+    NiGlobalStringTable_FreeUnusedStrings();
+    std::puts("Source texture names: type chain, platform handle and borrowing passed");
+#endif
     std::printf("Native Windows %u-bit renderer target test\n", unsigned(sizeof(void*) * 8));
     HWND window = ::CreateWindowExW(0, L"STATIC", L"Native target group smoke", WS_OVERLAPPEDWINDOW,
                                    0, 0, 128, 128, nullptr, nullptr, ::GetModuleHandleW(nullptr), nullptr);
