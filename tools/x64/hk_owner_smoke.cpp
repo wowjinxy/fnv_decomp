@@ -4,6 +4,7 @@
 #include <intrin.h>
 #include <new>
 #include "hkFreeListAllocator.h"
+#include <fnv_win32_hk_frame.h>
 #include "hkMemoryRouter.h"
 #include "fnv_win32_hk_memory_state.h"
 #include "fnv_win32_hk_text.h"
@@ -107,8 +108,14 @@ int main() {
     } slot;
     std::memset(&slot, 0xcd, sizeof slot);
     auto* alloc = ::new (slot.bytes) hkFreeListAllocator(&pages);
+    FnvHkFreeListFrame frame;
+    assert(frame.info.m_stackSize == 0x32000 && frame.info.m_solverBufferSize == 0x600000);
+    assert(!hkPublishedFreeList);
+    frame.publish(*alloc);
+    assert(frame.allocator == alloc && hkPublishedFreeList == alloc && pages.owner == &backing);
     check(*alloc, *alloc);
     assert(router.m_stack.m_next.val() == scratch);
+    hkPublishedFreeList = nullptr;
     alloc->~hkFreeListAllocator();
     assert(backing.allocs == 1 && backing.frees == 1 && !pages.used);
     assert(slot.before == 0xcdcdcdcd && slot.after == 0xcdcdcdcd);

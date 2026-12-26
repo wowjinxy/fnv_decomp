@@ -2992,3 +2992,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: CD06C0 parent binding and 012686CC publication/cleanup. The
   D601DE walk caveat above still applies.
   Link log SHA256: 5dfe287b90ecab7e09c762eb446f1f60ebc99b228d723b9db8bedcfe45b7d4af.
+
+### Win32 Havok embedded frame and allocator publication (2026-12-26)
+
+* C68230 calls CD0A60 then CD06C0. Constructor uses CBBFA0 frame
+  defaults at +B00/+B04 and publishes +1C to 012686CC and +B08.
+  Both mapped code references to 012686CC are writes. CD09D0 clears
+  it before DeleteCriticalSection. CD06C0 writes the distinct backing
+  allocator at +4/+18. Verified compiled stores, order and ret 4.
+* hkown26d -> hkframe26a (1789/1790, 3020 strict inputs): 120588 ->
+  120586 (-2 names, -3 mentions), no additions. 571 duplicates and
+  1431 startup stops unchanged (7180 visited). No executable.
+  Fresh/reused test_hk_owner.py passed /Od and /O2 including the
+  native FrameInfo constructor and actual publication helper.
+* This is not startup execution. NiStream uses FnvHavok::StartMemorySystem
+  rather than the reconstructed system. Check the remaining thread cache,
+  solver and critical-section dependencies before switching that path.
+  Link log SHA256: cb801991b068515b9da35310525ee4bd88464f5216fec15994cfc03cc624abbd.

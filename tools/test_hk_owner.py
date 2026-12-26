@@ -9,7 +9,7 @@ from test_aabb_index import function
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_free_lists import FREELIST, FREE_ALLOC, LARGE, STAGE
-from x64_hk_owner import STATE
+from x64_hk_owner import STATE, SYSTEM
 from x64_hk_text import PRINTF, STREAM, STRINGS
 from x64_hk_pages import BASE, THREAD, PAGES
 from x64_sources import prepare_selected_tree
@@ -28,7 +28,7 @@ def main():
         else:
             src = work / 'sources'
             prepare_selected_tree(ROOT, src, [FREELIST, FREE_ALLOC, LARGE, STAGE, stats, BASE, THREAD, PAGES,
-                                              STATE, PRINTF, STREAM, STRINGS], 'x86')
+                                              STATE, SYSTEM, PRINTF, STREAM, STRINGS], 'x86')
 
         def unit(path):
             return (src / path).read_text(encoding='latin1')
@@ -45,7 +45,10 @@ def main():
                               (STAGE, 'dd70f0'), (STRINGS, 'cb0f50'), (STRINGS, 'cb10d0'),
                               (STREAM, 'cc0080')):
             large += '\n' + function(unit(path), '// @fnv 0x00' + address)
-        (work / 'large.inl').write_text('#include <fnv_win32_hk_pages.inl>\n' + large, encoding='latin1')
+        system = unit(SYSTEM)
+        publication = system[system.index('hkFreeListAllocator* hkPublishedFreeList ='):system.index('// @fnv 0x00cd06c0')]
+        (work / 'large.inl').write_text('#include <fnv_win32_hk_pages.inl>\n' + publication + large,
+                                       encoding='latin1')
         support = native_support(cl, env, work, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')

@@ -54,6 +54,29 @@ def port_free_owner(source, path):
         change(source[pos:source.index(end, pos)], new)
 
     if path in (SYSTEM, TEARDOWN):
+        cut('struct FUN_00cd06c0_t\n', 'extern int DAT_010cacd0;')
+        change('extern "C" unsigned int DAT_012686cc;', '#include "fnv_win32_hk_frame.h"')
+        cut('struct S_00cd0a60_sub0b00\n', 'struct S_00cd0a60_sub0b0c\n')
+        change('S_00cd0a60_sub0b00 m0b00;', 'FnvHkFreeListFrame m0b00;')
+        change('    int unk04;\n    S_00cd0a60_sub8 m08;',
+               '    hkMemoryAllocator* parent;\n    S_00cd0a60_sub8 m08;')
+        change('    FUN_00cd0a60();', '''    FUN_00cd0a60();
+    void setAllocator(hkMemoryAllocator*);''')
+        if path == SYSTEM:
+            change('unk04(0), m1c(&m08)', 'parent(nullptr), m1c(&m08)')
+            cut('// Initializes unk04 to 0, links m1c', '// @fnv 0x00cd0a60', '''hkFreeListAllocator* hkPublishedFreeList = nullptr;
+
+// @fnv 0x00cd06c0
+void FUN_00cd0a60::setAllocator(hkMemoryAllocator* backing)
+{
+    parent = backing;
+    m08.owner = backing;
+}
+
+''')
+            cut('    unsigned int r = (unsigned int)&m1c;', '\n}', '    m0b00.publish(m1c);')
+        else:
+            change('*(volatile int*)&DAT_012686cc = 0;', 'hkPublishedFreeList = nullptr;')
         cut('struct S_00cd0a60_sub8\n', 'struct S_00cd0a60_VtBase\n',
             '#include "../../../../../../../include/hkFreeListAllocator.h"\n')
         change('S_00cd0a60_sub1c m1c;', 'hkFreeListAllocator m1c;')
@@ -70,7 +93,8 @@ def port_free_owner(source, path):
 static_assert(offsetof(Pool_cd09d0, m_k1c) == 0x1c && offsetof(Pool_cd09d0, m_kAB8) == 0xab8);
 '''
         return source + '''
-static_assert(offsetof(FUN_00cd0a60, m08) == 8 && offsetof(FUN_00cd0a60, m1c) == 0x1c &&
+static_assert(offsetof(FUN_00cd0a60, parent) == 4 && offsetof(FUN_00cd0a60, m08) == 8 &&
+              offsetof(FUN_00cd0a60, m1c) == 0x1c && offsetof(FUN_00cd0a60, m0b0c) == 0xb0c &&
               offsetof(FUN_00cd0a60, vt) == 0xab8 && offsetof(FUN_00cd0a60, m0b00) == 0xb00);
 '''
 
