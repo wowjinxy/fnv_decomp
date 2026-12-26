@@ -33,6 +33,11 @@ def main():
 
         assert '#include "fnv_win32_hk_sweep.inl"' in read(SWEEP)
         impl = function(read(CHECK), '// @fnv 0x00cf6d30')
+        sweep = read(SWEEP)
+        impl += sweep[sweep.index('typedef hkp3AxisSweep::Node SweepEdgeNode;'):
+                      sweep.index('extern "C" int __cdecl hkStatisticsCollector_getAllocatedSize')]
+        impl += next(line for line in read('include/fnv_win32_proxy_position.inl').splitlines()
+                     if line.startswith('alignas(16) __m128 DAT_01267e30')) + '\n'
         for address in ('00c85690', '00c856c0'):
             impl += function(read(ROUTER), '// @fnv 0x' + address)
         (temp / 'support.inl').write_text(impl, encoding='latin1')
@@ -40,7 +45,8 @@ def main():
         traps = []
         tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
-                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject'}
+                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
+                  'addObject', 'RemoveBroadPhaseObject'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue
@@ -48,7 +54,7 @@ def main():
             if call.split('(')[0] in tested:
                 continue
             traps.append(f'{result} hkp3AxisSweep::{call} {{ std::abort(); }}')
-        assert len(traps) == 28 - len(tested)
+        assert len(traps) == 28 - len(tested) - 1  # two addObject overloads
         (temp / 'collision_traps.inl').write_text('\n'.join(traps), encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
@@ -61,7 +67,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep factory, bounds, markers, intervals, requery and ownership passed')
+            print('Win32', mode, 'sweep factory, bounds, markers, intervals, add/remove, growth, requery and ownership passed')
 
 
 if __name__ == '__main__':

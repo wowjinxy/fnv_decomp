@@ -282,23 +282,47 @@ void hkp3AxisSweep::setBitsBasedOnXInterval(int count, int x, const Node* query,
         if (!(axis0[cursor].m_uiFilterValue & 1)) flip(axis0[cursor].m_usIndex);
 }
 
-// @fnv 0x00d14100
-void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
-                                        hkArray<BroadPhaseCastCollector>& pairs) const {
-    const int count = nodeCount;
+enum class SweepAction { Query, Add, Remove };
+
+static int sweepMarkerIndex(const hkArrayBase<unsigned short>& list, unsigned short id) {
+    for (int i = 0; i < list.m_iElementCount; ++i)
+        if (list.m_data[i] == id) return i;
+    return -1; // PC assumes the marker already contains the object.
+}
+
+static void sweepPairs(const hkp3AxisSweep& sweep, const hkpBroadPhaseHandle* object,
+                       hkArray<BroadPhaseCastCollector>& pairs, SweepAction action) {
+    const int count = sweep.nodeCount;
     int bytes = ((count >> 5) + 8) * 4;
     auto* bits = static_cast<unsigned*>(hkMemoryRouter::getInstance().temp().bufAlloc(bytes));
     const int capacity = bytes / 4;
-    const auto& query = nodes[object->m_id];
-    setBitsBasedOnXInterval(count, axis0[query.m_usValue08].m_uiFilterValue, &query,
-                            static_cast<unsigned short>(object->m_id), bits);
-    const int words = (nodeCount >> 5) + 1;
+    const auto& query = sweep.nodes[object->m_id];
+    const auto id16 = static_cast<unsigned short>(object->m_id);
+    sweep.setBitsBasedOnXInterval(count, sweep.axis0[query.m_usValue08].m_uiFilterValue,
+                                 &query, id16, bits);
+    const int words = (sweep.nodeCount >> 5) + 1;
     for (int word = 0; word < words; ++word) {
         unsigned mask = bits[word];
         for (int id = word * 32; mask; ++id, mask >>= 1) {
             if (!(mask & 1)) continue;
-            const auto& other = nodes[id];
-            if (!sweepOverlapsYZ(query, other) || (other.unk0C & 1)) continue;
+            const auto& other = sweep.nodes[id];
+            if (!sweepOverlapsYZ(query, other)) continue;
+            if (other.unk0C & 1) {
+                if (action == SweepAction::Query) continue;
+                auto& list = reinterpret_cast<FnvSweepMarker*>(
+                    sweep.m_markerBase + (other.unk0C & ~1u))->overlaps;
+                if (action == SweepAction::Add) {
+                    auto& owner = hkMemoryRouter::getInstance();
+                    if (list.m_iElementCount == (list.m_iCapacityState & 0x3fffffff))
+                        hkArrayUtil::_reserveMore(owner.heap(), &list, sizeof(unsigned short));
+                    list.m_data[list.m_iElementCount++] = id16;
+                } else {
+                    const int pos = sweepMarkerIndex(list, id16);
+                    --list.m_iElementCount;
+                    if (pos != list.m_iElementCount) list.m_data[pos] = list.m_data[list.m_iElementCount];
+                }
+                continue;
+            }
             auto* candidate = reinterpret_cast<hkpBroadPhaseHandle*>(other.unk0C);
             auto& router = hkMemoryRouter::getInstance();
             if (pairs.m_iElementCount == (pairs.m_iCapacityState & 0x3fffffff))
@@ -312,3 +336,11 @@ void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
     auto& router = hkMemoryRouter::getInstance();
     if (capacity > 0) router.temp().bufFree(bits, (capacity & 0x3fffffff) * 4);
 }
+
+// @fnv 0x00d14100
+void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
+                                        hkArray<BroadPhaseCastCollector>& pairs) const {
+    sweepPairs(*this, object, pairs, SweepAction::Query);
+}
+
+#include "fnv_win32_hk_sweep_edit.inl"

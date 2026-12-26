@@ -3102,3 +3102,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   regressions passed. No in-game simulation or live insertion/removal
   test yet. Next: D11DA0 insertion and D11960 removal plus node repair.
   Link log SHA256: 19abc7c95ad0df156ca46bb590b8f0f9f0e4accd9243ca8d04d9648bf9194d43.
+
+### 2026-12-26: Win32 sweep insertion, removal and index repair
+
+* PC D114E0 quantizes both corners and forwards to D142B0. Confirmed
+  the compiled float and packed overloads, D14600 removal and D14100
+  requery occupy slots 4, 5, 7 and 18. D11DA0/D11960 shift endpoints;
+  D10B30/D10D10 relocate six signed word indices per node. Preserve
+  the handle payload, marker lists and tie ordering after moving a node.
+* hkinterval26a -> hksweepedit26a: rebuilt 2091/2092/2093/2130/2323,
+  3020 strict inputs, 120527 -> 120519 (-8 names, -8 mentions), none
+  added. Same 571 duplicate names and 1431 startup stops (7180 visited).
+  Fresh and staged test_hk_sweep.py passed /Od and /O2: both entry
+  points via hkpBroadPhase, pair order, marker updates, requery after
+  relocation, signed index boundary and 260 inserts/removals beyond
+  initial capacity. Isolated Win32 only; still no game executable.
+  Next: verify D14EF0 pair lookup and its caller/collector contract.
+  Link log SHA256: 288da71458a7e8168e8aa65fa2cf8a1cc4101a21187c7ad6c8cc70505865de25.

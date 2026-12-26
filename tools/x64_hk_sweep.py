@@ -19,6 +19,12 @@ def port_sweep(source, path):
             raise ValueError(path)
         return source[:a] + '#include "fnv_win32_hk_pair.h"\n\n' + source[b:]
     if path == 'include/hkp3AxisSweep.h':
+        source = source.replace('    struct Axis\n    {', '''    struct Node;
+    struct Axis
+    {
+        void insert(Node* nodes, unsigned id, unsigned short low, unsigned short high,
+                    unsigned short* lowIndex, unsigned short* highIndex);
+        void remove(int lowIndex, int highIndex);''')
         start = source.index('    void hkp3AxisSweep_setBitsBasedOnXInterval(')
         end = source.index('    void hkp3AxisSweep_updateNodesAfterDelete', start)
         if source[start:end].count('setBitsBasedOnXInterval') != 3:
@@ -26,7 +32,11 @@ def port_sweep(source, path):
         source = source[:start] + '''    void setBitsBasedOnXInterval(int count, int x, const Node* query,
                                  unsigned short index, unsigned* bits) const;
 ''' + source[end:]
-        return source.replace('    void reQuerySingleObject(int* object, EventList* pairs_out);\n', '')
+        retired = ('reQuerySingleObject(', 'hkp3AxisSweep_updateNodesAfterDelete(',
+                   'Hkp3axissweepGsEhscNogsNoehsc_ProcessEntries_00d10b30(',
+                   'addObject_00d142b0(', 'removeObject(unsigned int* object,')
+        return ''.join(line for line in source.splitlines(keepends=True)
+                       if not any(name in line for name in retired))
     if path not in (SWEEP, INTERVAL):
         return source
 
@@ -40,6 +50,10 @@ def port_sweep(source, path):
 
     if path == INTERVAL:
         replace_range('// Axis0 candidate-bitset sweep.', 'extern float DAT_011b3770[4];', '0x00d112c0')
+        replace_range('__declspec(align(16)) struct S00d10b30_Node', '__declspec(align(16)) struct BpRefBounds',
+                      '0x00d10b30')
+        replace_range('struct BpBoundNode {', 'int fnv_FloatToInt(float fValue);', '0x00d10d10')
+        replace_range('int fnv_FloatToInt(float fValue);', 'extern float DAT_011b3770[4];', '0x00d114e0')
         return source
     replace_range('struct SpawnedObject {', '// Writes the smallest of v[0]', '0x00d182a0',
                   '#include "fnv_win32_hk_sweep.inl"\n\n')
@@ -60,19 +74,10 @@ def port_sweep(source, path):
     replace_range('typedef hkArrayBase<char> d11Out;', 'struct SweepEndpoint {', '0x00d11fa0')
     replace_range('namespace fnv_00d11650 {', 'extern "C" void _ReadWriteBarrier();', '0x00d11650')
     replace_range('// Havok axis sweep. Based on community near miss', 'struct SweepNodeX {', '0x00d14100')
-    source = source.replace(
-        'hkp3AxisSweep_setBitsBasedOnXInterval(count,reinterpret_cast<SweepAxisX*>(m_kAxisEndPoints)[0].data[alloc->lowZ].value,alloc,base,index);',
-        '''static_assert(sizeof(SweepNodeX) == sizeof(Node) && offsetof(SweepNodeX, lowZ) == 8 &&
-               offsetof(SweepNodeX, highZ) == 10);
- setBitsBasedOnXInterval(count, axis0[nodes[base].m_usValue08].m_uiFilterValue,
-                         nodes + base, static_cast<unsigned short>(base), index);''')
-    source = source.replace(
-        'hkp3AxisSweep_setBitsBasedOnXInterval(nodeCount, mins.x, node, oldSize, bufData);',
-        '''static_assert(sizeof(Node16) == sizeof(Node) && offsetof(Node16, minX) == 8 &&
-                  offsetof(Node16, maxX) == 10);
-    setBitsBasedOnXInterval(nodeCount, mins.x, this->nodes + oldSize,
-                            static_cast<unsigned short>(oldSize), reinterpret_cast<unsigned*>(bufData));''')
-    if source.count('setBitsBasedOnXInterval(') != 2 or 'hkp3AxisSweep_setBitsBasedOnXInterval(' in source:
-        raise ValueError(path)
+    replace_range('struct FUN_00d11960_cls {', 'namespace fnv_00d1a040 {', '0x00d11960')
+    replace_range('struct FUN_00d11da0_cls;', 'struct S_00d138a0_Pair {', '0x00d11da0')
+    replace_range('struct SweepNodeX {', 'struct CacheNode {', '0x00d14600')
+    replace_range('struct Entry4 { unsigned short value;', '// Retained: using the shared ShiftAllObjects',
+                  '0x00d142b0')
     # The shared constructor uses the standard placement operator from <new>.
     return source.replace('inline void* operator new(size_t, void* p) { return p; }', '')

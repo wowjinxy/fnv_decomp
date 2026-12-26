@@ -266,10 +266,123 @@ static void intervals(hkMemoryRouter& router) {
     router.setHeap(nullptr);
 }
 
+static void checkEndpoints(const hkp3AxisSweep& s) {
+    for (int a = 0; a != 3; ++a) {
+        const auto& axis = s.m_kAxisEndPoints[a];
+        auto* data = reinterpret_cast<hkp3AxisSweep::EndPoint*>(axis.m_data);
+        assert(axis.m_iElementCount == 2 * (s.nodeCount - (a ? s.m_iMarkerCount : 0)));
+        for (int i = 0; i < axis.m_iElementCount; ++i) {
+            const auto& ep = data[i];
+            assert(ep.m_usIndex < s.nodeCount);
+            const auto& n = s.nodes[ep.m_usIndex];
+            const bool high = ep.m_uiFilterValue & 1;
+            const unsigned pos = a == 0 ? (high ? n.m_usValue0A : n.m_usValue08)
+                               : a == 1 ? (high ? n.m_usValue04 : n.m_usValue00)
+                                        : (high ? n.m_usValue06 : n.m_usValue02);
+            assert(i == pos);
+            if (!i || i == axis.m_iElementCount - 1) {
+                assert(ep.m_usIndex == 0 && ep.m_uiFilterValue == (i ? 0xfffd : 0));
+            } else {
+                assert(data[i-1].m_uiFilterValue <= ep.m_uiFilterValue);
+                if (data[i-1].m_uiFilterValue == ep.m_uiFilterValue)
+                    assert(data[i-1].m_usIndex < ep.m_usIndex);
+            }
+        }
+    }
+}
+
+static hkAabbUint32 packedBox(unsigned low, unsigned high) {
+    hkAabbUint32 box{};
+    for (int i = 0; i < 3; ++i) {
+        box.m_kMinimumCorner[i] = (i ? 10u : low) << 15;
+        box.m_kMaximumCorner[i] = (i ? 100u : high) << 15;
+    }
+    return box;
+}
+
+__declspec(noinline) static void edit(hkpBroadPhase& phase) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    auto& list = static_cast<FnvSweepMarker*>(s.unkD8)->overlaps;
+    hkVector4 bias, scale;
+    bias.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(bias, bias, scale);
+    hkAabb box;
+    box.m_kMinimumCorner.m_vComponents = _mm_setr_ps(100, 10, 10, 0);
+    box.m_kMaximumCorner.m_vComponents = _mm_setr_ps(50000, 100, 100, 0);
+    hkpBroadPhaseHandle a, b, c;
+    hkArray<BroadPhaseCastCollector> pairs;
+    phase.addObject(&a, box, pairs);
+    assert(a.m_id == 2 && !pairs.m_iElementCount);
+    assert(s.axis0[1].m_uiFilterValue == 100 && s.axis0[4].m_uiFilterValue == 50001);
+    checkEndpoints(s);
+    phase.addObject(&b, packedBox(101, 50000), pairs);
+    assert(b.m_id == 3 && pairs.m_iElementCount == 1);
+    assert(pairs.m_data[0].m_kPointA == &b && pairs.m_data[0].m_kPointB == &a);
+    phase.addObject(&c, box, pairs);
+    assert(c.m_id == 4 && pairs.m_iElementCount == 3 && list.m_iElementCount == 3);
+    for (int i = 0; i < 3; ++i) assert(list.m_data[i] == i + 2);
+    checkEndpoints(s);
+    pairs.m_iElementCount = 0;
+    phase.RemoveBroadPhaseObject(&a, pairs);
+    assert(pairs.m_iElementCount == 2 && pairs.m_data[0].m_kPointB == &b && pairs.m_data[1].m_kPointB == &c);
+    assert(a.m_id == 2 && c.m_id == 2 && b.m_id == 3);
+    assert(list.m_iElementCount == 2 && list.m_data[0] == 2 && list.m_data[1] == 3);
+    checkEndpoints(s);
+    pairs.m_iElementCount = 0;
+    phase.ReQuerySingleObject(&c, pairs);
+    assert(pairs.m_iElementCount == 1 && pairs.m_data[0].m_kPointB == &b);
+    phase.RemoveBroadPhaseObject(&b, pairs);
+    phase.RemoveBroadPhaseObject(&c, pairs);
+    assert(!list.m_iElementCount && s.nodeCount == 2);
+    checkEndpoints(s);
+}
+
+static void growth(hkpBroadPhase& phase) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    hkpBroadPhaseHandle handles[260];
+    hkArray<BroadPhaseCastCollector> pairs;
+    for (int i = 0; i < 260; ++i) {
+        phase.addObject(&handles[i], packedBox(2 + 8*i, 4 + 8*i), pairs);
+        assert(handles[i].m_id == i + 1 && !pairs.m_iElementCount);
+    }
+    assert(s.nodeCapacity >= 261 && s.m_axis0.m_iCapacityState >= 522);
+    checkEndpoints(s);
+    for (int i = 0; i < 260; ++i) {
+        phase.RemoveBroadPhaseObject(&handles[i], pairs);
+        assert(s.nodeCount == 260 - i && !pairs.m_iElementCount);
+        checkEndpoints(s);
+    }
+}
+
+static void mutations(hkMemoryRouter& router) {
+    bhkMemoryAllocator heap, temp;
+    router.setHeap(&heap);
+    router.setTemp(&temp);
+    hkVector4 lo, hi;
+    lo.m_vComponents = _mm_setzero_ps();
+    hi.m_vComponents = _mm_set1_ps(65532.f);
+    auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    edit(*phase);
+    delete phase;
+    phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
+    growth(*phase);
+    delete phase;
+    hkp3AxisSweep::Node nodes[] = {{2,3,4,5,0x8000,0x7fff,123}};
+    hkp3AxisSweep::Node cut{2,2,4,4,0x8000,0x8002,456};
+    relocateSweepNodes<false>(nodes, 1, &cut);
+    auto& n = nodes[0];
+    assert(n.m_usValue00 == 2 && n.m_usValue02 == 2 && n.m_usValue04 == 3 && n.m_usValue06 == 3);
+    assert(n.m_usValue08 == 0x8000 && n.m_usValue0A == 0x7ffd && n.unk0C == 123);
+    router.setTemp(nullptr);
+    router.setHeap(nullptr);
+}
+
 int main() {
     hkMemoryRouter router;
     hkMemoryRouter::replaceInstance(&router);
     intervals(router);
+    mutations(router);
     Heap heap;
     router.setHeap(&heap);
     hkVector4 bounds;
