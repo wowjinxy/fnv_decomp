@@ -210,6 +210,11 @@ def main():
     stats = (sources / (COLLECTOR + '.cpp')).read_text(encoding='latin1')
     code += stats[stats.index('union Swap16\n'):stats.index('using Obj = FnvHkStats::Collector;')]
     code += function(stats, '// @fnv 0x00ddf2a0')
+    from x64_hk_stats import STATS as STATS_DIR
+    stats_base = (sources / (STATS_DIR + 'hkstatisticscollector.cpp')).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_seen.h>\n#include <fnv_win32_hk_stat_size.h>\n'
+    for addr in ('d06f80', 'd06e60'):
+        code += function(stats_base, '// @fnv 0x00' + addr)
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

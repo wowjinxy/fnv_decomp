@@ -2770,3 +2770,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names (7180 visited, 3020 objects). Next: collector map ownership and
   lifetime at DDF170/DDF240/DDFB40; vtable 010D8040 remains unresolved.
   Link log SHA256: 147466488e726f1073792af3e7f3cadccbc595a7a866525b5a4627e226528c0a.
+
+### Win32 Havok allocation accounting and visited objects (2026-12-26)
+
+* Verified D06F80 against the PC allocator call at +2C and null fallback.
+  27 Win32 COFF calls retained (45 PC calls: 17 world arrays and three
+  convex-piece arrays each use one compiled wrapper). The byte count
+  is an integer, not an address. D06E60 retains all six padded labels.
+  D06D90/D06E10 and DDFAB0 use the class size read at D470D0.
+* DDF170/DDF240 initialize and release the +20 pointer map shared by
+  DDFA10/DDFAB0. Both walks check CB1930 and insert before descending.
+  Four layout assertions compiled. /Od and /O2 tests passed for size
+  fallback and heap dispatch, labels, map growth, repeat visits, release,
+  monitor tree, text, pack and ragdoll. No runtime game test.
+* Strict hkstats26b -> hksizes26a: 120790 -> 120768 (-22 unresolved,
+  -37 mentions), 572 duplicates unchanged, none added. 18 units rebuilt,
+  same 1431 startup names (7180 visited, 3020 objects). Next inspect
+  stream object begin/end calls and base lifetime; 010D8040 still open.
+  Link log SHA256: e282749599be9850d97d31c4224b5dcc4952fd19aa18fae4bedc7f226d9506e4.

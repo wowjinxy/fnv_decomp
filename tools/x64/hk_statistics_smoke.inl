@@ -1,6 +1,12 @@
 static void testStatisticsTree() {
     using namespace FnvHkStats;
     struct MonitorHeap : bhkMemoryAllocator {
+        int queries = 0;
+        int getAllocatedSize(const void* p, int bytes) override {
+            assert(p == this && bytes == 31);
+            ++queries;
+            return 48;
+        }
         int live = 0, nodes = 0, nodeFrees = 0;
         void* order[24]{};
         void* blockAlloc(int bytes) override {
@@ -12,6 +18,10 @@ static void testStatisticsTree() {
             return p;
         }
         void blockFree(void* p, int bytes) override {
+            if (!p) {
+                assert(bytes == 0);
+                return;
+            }
             assert(live > 0 && p);
             if (bytes == sizeof(Node)) {
                 assert(nodes > 0 && nodeFrees < 24);
@@ -25,6 +35,23 @@ static void testStatisticsTree() {
     hkMemoryRouter router;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    assert(hkStatisticsCollector_getAllocatedSize(nullptr, 31) == 31 && !heap.queries);
+    assert(hkStatisticsCollector_getAllocatedSize(&heap, 31) == 48 && heap.queries == 1);
+    const char* labels[] = {"Unknown", "Object ", "Normal ", "Alloc'd", "Array  ", "Other  ", "Unknown"};
+    for (int i = -1; i <= 5; ++i)
+        assert(!std::strcmp(hkStatisticsCollector_memoryTypeToCstring(i), labels[i + 1]));
+    Seen seen;
+    seen.init();
+    assert(seen.m_iPairCount == 7 && heap.live == 1);
+    for (int i = 1; i <= 20; ++i) {
+        assert(seen.remember(i * 128));
+        assert(!seen.remember(i * 128));
+    }
+    assert(seen.m_iPairCount > 7 && seen.m_iValueAfterStandIn == 20);
+    for (int i = 20; i; --i)
+        assert(!seen.remember(i * 128));
+    seen.finish();
+    assert(!heap.live);
     Collector c{};
     // Parent owns 8/16 bytes. Merge repeated children, use zero-size fallback,
     // keep unnamed records distinct and put the parent's own charge first.
