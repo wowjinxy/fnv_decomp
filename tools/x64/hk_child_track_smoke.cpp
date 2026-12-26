@@ -9,6 +9,9 @@
 #include <hkVector4.h>
 #include <fnv_win32_hk_child_time.h>
 #include <fnv_win32_hk_child_track.h>
+#include <fnv_win32_hk_child_filter.h>
+#include <fnv_win32_hk_move.h>
+#include <fnv_win32_hk_transformed.h>
 #include "child.inl"
 
 struct S_00da40e0_ContactMgr {};
@@ -175,6 +178,96 @@ static void exercise(Heap& heap) {
     assert(heap.freed==2 && !heap.array && s.guard==0xabcdef12);
 }
 
+// Exercise the two virtual filter slots independently of the decompiler's labels.
+using Body = S_00da40e0_CdBody;
+using Container = S_00da40e0_ShapeContainer;
+using Input = S_00da40e0_CollisionInput;
+using Bool = S_00da40e0_Bool;
+static bool paired;
+static Node leaf{}, transformed{};
+static Body left, right;
+static S_00da40e0_MotionState motion{};
+static const S_00da40e0_Shape* __fastcall lookup(const Container*, void*, unsigned key,
+                                                S_00da40e0_ShapeBuffer&) {
+    assert(key==17 || key==19);
+    return reinterpret_cast<const S_00da40e0_Shape*>(key==19 ? &transformed : &leaf);
+}
+static Bool __fastcall allowOne(void*, void*, const Input&, const Body& a, const Body& b,
+                                const Container&, unsigned key) {
+    assert(!paired && &a==&left && &b==&right);
+    record(key);
+    return key!=18;
+}
+static Bool __fastcall allowPair(void*, void*, const Input&, const Body& a, const Body& b,
+                                 const Container&, const Container&, unsigned first, unsigned second) {
+    assert(paired && &a==&left && &b==&right && first==17);
+    record(second);
+    return second!=18;
+}
+static void __cdecl accepted(S_00da40e0_Entry* entry, S_00da40e0_AgentData* payload,
+        const Body& a, const Body& b, const Input& in, S_00da40e0_ContactMgr* mgr,
+        S_00da40e0_ConstraintOwner& co) {
+    assert(mgr==&manager && &co==&owner && in.m_pCollisionDispatcher==&dispatcher);
+    bool reversed=entry->m_ucAgentType==13;
+    const Body& first=reversed ? b : a;
+    const Body& second=reversed ? a : b;
+    assert(paired ? first.m_parent==&left && first.m_uiCollisionShapeKey==17 : &first==&left);
+    assert(second.m_pCollisionShape==reinterpret_cast<const S_00da40e0_Shape*>(&leaf));
+    if (reversed) {
+        assert(second.m_parent->m_parent==&right && second.m_parent->m_uiCollisionShapeKey==19);
+        assert(second.m_pMotionState!=&motion);
+    } else {
+        assert(second.m_parent==&right && second.m_uiCollisionShapeKey==17);
+    }
+    assert(reinterpret_cast<char*>(payload)==reinterpret_cast<char*>(entry)+(reversed ? 32 : 16));
+    record(40+entry->m_ucAgentType);
+}
+void S_00da40e0_CollidableCollidableFilter::unk0() {}
+struct FilterFixture : Filter1n {
+    Bool IsCollisionEnabled(const Input& in, const Body& a, const Body& b, const Container& c,
+                            unsigned key) const override {
+        return allowOne(nullptr,nullptr,in,a,b,c,key);
+    }
+    Bool IsCollisionEnabled(const Input& in, const Body& a, const Body& b, const Container& l,
+                            const Container& r, unsigned first, unsigned second) const override {
+        return allowPair(nullptr,nullptr,in,a,b,l,r,first,second);
+    }
+};
+static void exerciseFilter(Heap& heap, bool both) {
+    heap.allocated=heap.freed=n=0;
+    paired=both;
+    left.m_pMotionState=right.m_pMotionState=&motion;
+    transformed.type=15;
+    transformed.next=&leaf;
+    FilterFixture filter;
+    Input input{&dispatcher,0,0,&filter};
+    void* slots[6]={nullptr,nullptr,nullptr,nullptr,nullptr,reinterpret_cast<void*>(lookup)};
+    void** tablePtr=slots;
+    auto* shape=reinterpret_cast<const Container*>(&tablePtr);
+    StreamHeader header{{&left,&right,both ? shape : nullptr,shape,&input,&manager,&owner},0};
+    BlockPoolArrayLocalForm track{nullptr,0,int(0x80000000u)};
+    hkAgent1nMachine_Create(&track);
+    auto& methods=dispatcher.m_kAgent3FunctionTable[0];
+    methods.m_pUpdateFilterFunc=accepted;
+    methods.m_pAgent3DestroyFuncs=release;
+    auto* p=reinterpret_cast<unsigned char*>(track.m_data[0])+16;
+    track.m_data[0]->unk00=160;
+    const unsigned char ops[]={2,4,13,1};
+    for (unsigned i=0;i<4;i++) {
+        auto* e=reinterpret_cast<S_00da40e0_Entry*>(p+48*i);
+        *e={ops[i],0,0,static_cast<unsigned char>(i==3 ? 16 : 48),{17,17+i}};
+    }
+    if (both) hkAgentNmMachine_UpdateShapeCollectionFilter(&track,&header);
+    else hkAgent1nMachine_UpdateShapeCollectionFilter(&track,&header);
+    assert(track.m_iElementCount==1 && track.m_data[0]->unk00==112);
+    p=reinterpret_cast<unsigned char*>(track.m_data[0])+16;
+    assert(p[0]==2 && p[48]==13 && p[96]==1);
+    hkAgent1nMachine_Destroy(&track,&dispatcher,&manager,owner);
+    const unsigned expected[]={17,42,18,4,19,53,100,2,13,101,200};
+    assert(n==11 && !std::memcmp(events,expected,sizeof(expected)));
+    assert(heap.freed==2 && !heap.array);
+}
+
 int main() {
     bhkMemoryAllocator base;
     hkMemoryRouter router;
@@ -184,6 +277,8 @@ int main() {
     Heap heap;
     router.setHeap(&heap);
     exercise(heap);
+    exerciseFilter(heap,false);
+    exerciseFilter(heap,true);
     router.setHeap(&base);
     assert(!hkBaseSystem_quitThread());
     return 0;

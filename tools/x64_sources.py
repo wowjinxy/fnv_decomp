@@ -112,6 +112,7 @@ from x64_hk_tree_callers import port_tree_callers
 from x64_hk_agent_entries import port_agent_entries
 from x64_hk_child_track import port_child_track
 from x64_hk_child_time import port_child_time
+from x64_hk_child_filter import port_child_filter
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1266,6 +1267,7 @@ def port_source(source, relative, arch='x64'):
         result = port_agent_entries(result, relative)
         result = port_child_track(result, relative)
         result = port_child_time(result, relative)
+        result = port_child_filter(result, relative)
     return result
 
 

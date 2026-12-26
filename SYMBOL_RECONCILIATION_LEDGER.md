@@ -4913,3 +4913,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   1431 startup stops / 7180 reached. No game image. Next: verify the
   collection-filter visitor and its child-record movement.
   Link log SHA256: fe2bbf53d14f1c7c566d4c7aa2628477501bf2f020e534573b66e7e52cbc540e.
+
+### 2026-12-26: Win32 Havok collection filter visitors
+
+* Six DA48E0 callers select DA3F90. D34DB0 instead calls DA4900
+  selecting DA40E0. Both supply a three-argument visitor to DA44D0.
+  COFF confirms distinct targets, filter vtables at +0C, slots +4/0,
+  and 12-byte caller cleanup. Keep transformed bodies alive through
+  dispatch. Use D2CC70 for the sector pointer shift at DA473F.
+* The first link exposed the staged DA4900 wrapper still requesting
+  the old walker signature; included that wrapper and its caller in
+  the final run. test_hk_child_track.py /Od and /O2 exercise both
+  filters, record compaction, reversal, transformed child lifetime,
+  destruction and release order. BV tree / list, dynamics and saved
+  IDs passed. Gamebryo base 0/0; no Bethesda library members touched.
+* hkchildtime26b -> hkchildvisit26b (9 units, 3020 strict inputs):
+  119663 -> 119657 unresolved (-6, none added), same 563 duplicates,
+  same 1431 startup stops / 7180 reached. No game image. Four other
+  units still request the const-source unsigned memMove spelling;
+  verify each against D2CC70 before consolidating.
+  Link log SHA256: 269de2145632d12b3b52c4787a55dfc9cf4858066cb0240e866f9d3ac25d624c.
