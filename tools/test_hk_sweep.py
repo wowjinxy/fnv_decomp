@@ -40,7 +40,7 @@ def main():
         traps = []
         tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
-                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping'}
+                  'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue
@@ -61,7 +61,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep factory, bounds, markers, endpoints and ownership passed')
+            print('Win32', mode, 'sweep factory, bounds, markers, intervals, requery and ownership passed')
 
 
 if __name__ == '__main__':

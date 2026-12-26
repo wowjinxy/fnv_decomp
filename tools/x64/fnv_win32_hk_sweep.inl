@@ -1,6 +1,7 @@
 #include "hkp3AxisSweep.h"
 #include "hkAabb.h"
 #include "hkpBroadPhaseHandle.h"
+#include "fnv_win32_hk_pair.h"
 #include "fnv_win32_hk_sweep.h"
 #include "hkMemoryRouter.h"
 #include <cstring>
@@ -226,6 +227,13 @@ void hkp3AxisSweep::GetAllAabbs(hkArray<hkAabb>& out) const {
     }
 }
 
+static bool sweepOverlapsYZ(const hkp3AxisSweep::Node& a, const hkp3AxisSweep::Node& b) {
+    using Node = hkp3AxisSweep::Node;
+    const auto minYZ = [](const Node& n) { return n.m_usValue00 | (unsigned(n.m_usValue02) << 16); };
+    const auto maxYZ = [](const Node& n) { return n.m_usValue04 | (unsigned(n.m_usValue06) << 16); };
+    return !(((maxYZ(b) - minYZ(a)) | (maxYZ(a) - minYZ(b))) & 0x80008000u);
+}
+
 // @fnv 0x00d11470
 bool hkp3AxisSweep::AreAabbsOverlapping(const hkpBroadPhaseHandle* first,
                                        const hkpBroadPhaseHandle* second) const {
@@ -238,7 +246,69 @@ bool hkp3AxisSweep::AreAabbsOverlapping(const hkpBroadPhaseHandle* first,
     if (xy & 0x8000) return false;
     // D11470 tests both sign bits after two packed 32-bit subtractions.
     // A pair of independent signed comparisons loses the low-half borrow.
-    const auto minYZ = [](const Node& n) { return n.m_usValue00 | (unsigned(n.m_usValue02) << 16); };
-    const auto maxYZ = [](const Node& n) { return n.m_usValue04 | (unsigned(n.m_usValue06) << 16); };
-    return !(((maxYZ(b) - minYZ(a)) | (maxYZ(a) - minYZ(b))) & 0x80008000u);
+    return sweepOverlapsYZ(a, b);
+}
+
+// @fnv 0x00d112c0
+void hkp3AxisSweep::setBitsBasedOnXInterval(int count, int x, const Node* query,
+                                           unsigned short index, unsigned* bits) const {
+    const unsigned begin = query->m_usValue08;
+    const unsigned end = query->m_usValue0A;
+    // The padded scratch area includes another 128 bits at an exact boundary.
+    std::memset(bits, 0, ((count >> 7) + 1) * 16);
+    const auto flip = [bits](unsigned id) { bits[id >> 5] ^= 1u << (id & 31); };
+    unsigned cursor = 1; // skip the root
+    if (m_iMarkerCount) {
+        const int bucket = x >> ((16 - unkD4) & 31);
+        if (bucket > 0) {
+            const auto& marker = static_cast<const FnvSweepMarker*>(unkD8)[bucket - 1];
+            flip(marker.node);
+            for (int i = 0; i < marker.overlaps.m_iElementCount; ++i) {
+                const auto id = marker.overlaps.m_data[i];
+                if (id != index) flip(id);
+            }
+            const auto& n = nodes[marker.node];
+            cursor = n.m_usValue08 + 1;
+            // Starts inside the marker interval will be encountered again.
+            for (unsigned i = cursor; i < n.m_usValue0A; ++i) {
+                const unsigned id = axis0[i].m_usIndex;
+                if (!(axis0[i].m_uiFilterValue & 1))
+                    bits[id >> 5] &= ~(1u << (id & 31));
+            }
+        }
+    }
+    for (; cursor < begin; ++cursor) flip(axis0[cursor].m_usIndex);
+    for (++cursor; cursor < end; ++cursor)
+        if (!(axis0[cursor].m_uiFilterValue & 1)) flip(axis0[cursor].m_usIndex);
+}
+
+// @fnv 0x00d14100
+void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
+                                        hkArray<BroadPhaseCastCollector>& pairs) const {
+    const int count = nodeCount;
+    int bytes = ((count >> 5) + 8) * 4;
+    auto* bits = static_cast<unsigned*>(hkMemoryRouter::getInstance().temp().bufAlloc(bytes));
+    const int capacity = bytes / 4;
+    const auto& query = nodes[object->m_id];
+    setBitsBasedOnXInterval(count, axis0[query.m_usValue08].m_uiFilterValue, &query,
+                            static_cast<unsigned short>(object->m_id), bits);
+    const int words = (nodeCount >> 5) + 1;
+    for (int word = 0; word < words; ++word) {
+        unsigned mask = bits[word];
+        for (int id = word * 32; mask; ++id, mask >>= 1) {
+            if (!(mask & 1)) continue;
+            const auto& other = nodes[id];
+            if (!sweepOverlapsYZ(query, other) || (other.unk0C & 1)) continue;
+            auto* candidate = reinterpret_cast<hkpBroadPhaseHandle*>(other.unk0C);
+            auto& router = hkMemoryRouter::getInstance();
+            if (pairs.m_iElementCount == (pairs.m_iCapacityState & 0x3fffffff))
+                hkArrayUtil::_reserveMore(router.heap(), &pairs, sizeof(BroadPhaseCastCollector));
+            if (pairs.m_data)
+                ::new (pairs.m_data + pairs.m_iElementCount) BroadPhaseCastCollector{
+                    const_cast<hkpBroadPhaseHandle*>(object), candidate};
+            ++pairs.m_iElementCount;
+        }
+    }
+    auto& router = hkMemoryRouter::getInstance();
+    if (capacity > 0) router.temp().bufFree(bits, (capacity & 0x3fffffff) * 4);
 }

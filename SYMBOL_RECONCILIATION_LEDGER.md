@@ -3086,3 +3086,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   No in-game simulation. Next check D119E0 statistics and the D14100
   re-query path before connecting any further virtuals.
   Link log SHA256: 1a0a3e0b6255b37077ec8062d7b88ad0e7bb1d7b5e7bae8b30e90d273ccf8521.
+
+### 2026-12-26: Win32 sweep interval and single-object requery
+
+* PC D1418B, D14478, D1469F all call D112C0. Verified three matching
+  COFF call relocations and D14100 at virtual slot 18. Node X indices
+  are +8/+A even in the remove view that calls them lowZ/highZ. The
+  shared eight-byte pair matches the existing phantom declaration.
+* hkbox26b -> hkinterval26a: 2091/2092/2093/2130/2323 rebuilt of 3020
+  strict inputs. 120531 -> 120527 (-4 names, -4 mentions), none added.
+  Same 571 duplicate names, 1431 startup stops (7180 visited). No EXE.
+  Fresh and staged test_hk_sweep.py /Od and /O2 passed 127/128-bit
+  padding, marker overlap and repeated IDs, order, append, separate
+  scratch/heap lifetimes and partial-word rounding. Lock and ragdoll
+  regressions passed. No in-game simulation or live insertion/removal
+  test yet. Next: D11DA0 insertion and D11960 removal plus node repair.
+  Link log SHA256: 19abc7c95ad0df156ca46bb590b8f0f9f0e4accd9243ca8d04d9648bf9194d43.

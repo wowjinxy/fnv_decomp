@@ -185,9 +185,91 @@ __declspec(noinline) static void boxes(hkpBroadPhase& phase) {
     }
 }
 
+// The fixture owns the output, including any storage grown by ReQuery.
+template<> hkArray<BroadPhaseCastCollector>::~hkArray() {
+    releaseSweepArray(*this, sizeof(BroadPhaseCastCollector));
+}
+
+struct Scratch final : bhkMemoryAllocator {
+    alignas(16) unsigned mask[16];
+    int allocations = 0, releases = 0;
+    void* bufAlloc(int& bytes) override {
+        assert(bytes == 48 && allocations == releases);
+        ++allocations;
+        bytes = 51; // partial words are not counted in the returned capacity
+        std::memset(mask, 0xff, sizeof mask);
+        return mask;
+    }
+    void bufFree(void* p, int bytes) override {
+        assert(p == mask && bytes == 48 && ++releases == allocations);
+        for (int i = 8; i < 16; ++i) assert(mask[i] == ~0u);
+    }
+};
+
+__declspec(noinline) static void requery(hkpBroadPhase& phase, hkpBroadPhaseHandle& handle,
+                                       hkArray<BroadPhaseCastCollector>& result) {
+    phase.ReQuerySingleObject(&handle, result);
+}
+
+static void intervals(hkMemoryRouter& router) {
+    Heap heap;
+    Scratch scratch;
+    router.setHeap(&heap);
+    router.setTemp(&scratch);
+    hkVector4 bounds;
+    bounds.m_vComponents = _mm_setzero_ps();
+    auto* s = static_cast<hkp3AxisSweep*>(hk3AxisSweep16CreateBroadPhase(bounds, bounds, 2));
+    hkpBroadPhaseHandle handles[128];
+    for (int i = 2; i != 128; ++i) {
+        handles[i].m_id = i;
+        ::new (s->nodes + i) hkp3AxisSweep::Node{2, 4, 5, 8, 0, 0, reinterpret_cast<unsigned>(&handles[i])};
+    }
+    s->nodeCount = 128;
+    auto* m = static_cast<FnvSweepMarker*>(s->unkD8);
+    unsigned short list[] = {2, 3, 4, 4, 5};
+    m->overlaps.m_data = list;
+    m->overlaps.m_iElementCount = 5;
+    using Ep = hkp3AxisSweep::EndPoint;
+    Ep endpoints[] = {{0,0}, {32768,1}, {32768,3}, {32768,6}, {32769,1}, {32771,5},
+                      {32772,2}, {32774,34}, {32775,3}, {32776,127}, {32777,2}, {65533,0}};
+    std::memcpy(s->axis0, endpoints, sizeof endpoints);
+    s->m_axis0.m_iElementCount = 12;
+    s->nodes[1].m_usValue0A = 4;
+    s->nodes[2].m_usValue08 = 6;
+    s->nodes[2].m_usValue0A = 10;
+    s->nodes[2].unk0C = 0; // pair A must be the argument, not this payload
+    s->nodes[6].m_usValue02 = 9; // outside Z
+    s->nodes[127].unk0C = 1; // marker, not an object
+    BroadPhaseCastCollector original[3] = {{handles, handles + 1}};
+    for (int capacity : {1, 3}) {
+        hkArray<BroadPhaseCastCollector> out(original, 1, capacity);
+        requery(*s, handles[2], out);
+        assert(scratch.mask[0] == ((1u << 3) | (1u << 6)));
+        assert(scratch.mask[1] == 4 && !scratch.mask[2] && scratch.mask[3] == 0x80000000u);
+        for (int i = 4; i < 8; ++i) assert(!scratch.mask[i]);
+        assert(out.m_iElementCount == 3 && (out.m_data == original) == (capacity == 3));
+        assert(out.m_data[0].m_kPointA == handles && out.m_data[0].m_kPointB == handles + 1);
+        assert(out.m_data[1].m_kPointA == handles + 2 && out.m_data[1].m_kPointB == handles + 3);
+        assert(out.m_data[2].m_kPointA == handles + 2 && out.m_data[2].m_kPointB == handles + 34);
+    }
+    // Bucket zero starts at endpoint one. Clear exactly one 16-byte block at 127.
+    alignas(16) unsigned mask[8];
+    std::memset(mask, 0xff, sizeof mask);
+    s->nodes[2].m_usValue0A = 9;
+    s->setBitsBasedOnXInterval(127, 10, &s->nodes[2], 2, mask);
+    assert(mask[0] == ((1u << 3) | (1u << 5) | (1u << 6)));
+    assert(mask[1] == 4 && !mask[2] && !mask[3] && mask[4] == ~0u);
+    delete s;
+    assert(scratch.allocations == 2 && scratch.releases == 2);
+    assert(heap.used == 8 && heap.releases == 8 && heap.requests[6] == 16 && heap.requests[7] == 32);
+    router.setTemp(nullptr);
+    router.setHeap(nullptr);
+}
+
 int main() {
     hkMemoryRouter router;
     hkMemoryRouter::replaceInstance(&router);
+    intervals(router);
     Heap heap;
     router.setHeap(&heap);
     hkVector4 bounds;
