@@ -4498,3 +4498,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: D01E50 remaining dynamics callbacks, especially D94C40. Check
   return propagation through D04E80 and keep full-width in/out slots.
   Link log SHA256: 879c0e0f30aa2a8ed9ed9680747ae054a556016cdf772a5738f2679fc8e0afe2.
+
+### 2026-12-26: Win32 Havok dynamics dispatch
+
+* D01E50 passes the +1C context, queue, and original in/out job to
+  14 distinct handlers. Connected the remaining 11 to D04E80. Retain
+  return status across D93380's scratch cleanup, and preserve D931A0's
+  null-queue return of 2 for the two short direct calls (D02BC1/D03211).
+  Checked all 16 compiled entries including 2 (default) and 13/15
+  (same agent job) with tools/check_hk_dynamics.py on the strict rsp.
+* hkmarkers26a -> hkdynamics26a (7 units, 3020 inputs) 119819 -> 119797
+  unresolved (-22, none added). Unchanged 567 duplicates, 1431 startup
+  stops / 7180 reached. Gamebryo 0/0. /Od and /O2 queue, CPU pool,
+  constraints, system, agent-track and union-find passed. Not a runtime
+  simulation of all cases: several downstream operations still unresolved.
+* Next: D96530/D965B0 variable-size agent sector allocation and release,
+  including both null-queue callers. No linked game image yet.
+  Link log SHA256: 77f7102f5fb62eeb03a8fe4a0459555531793794727ba6027763590f7f5e44a2.
