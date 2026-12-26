@@ -638,7 +638,51 @@ static void testStringMap() {
     hkMemoryRouter::replaceInstance(nullptr);
 }
 
+static void testWriterSections() {
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    FnvHkWriterSections w{};
+    w.tagIndices.init(0);
+    w.classes.init(0);
+    auto* base = &g_012691c8;
+    auto* derived = &g_01268748;
+    int original, resolved;
+    char scratch[] = "__data__";
+    assert(w.findSectionFor(&original, derived, scratch) == 0);
+    scratch[0] = '!';
+    assert(!std::strcmp(w.tags.data[0], fnvHkDataTag));
+    assert(w.tagIndices.keyAt(w.tagIndices.find(fnvHkDataTag)) == w.tags.data[0]);
+    assert(w.addSection(fnvHkDataTag) == 0 && w.tags.count == 1);
+    w.setSectionForClass(base, fnvHkTypesTag);
+    assert(w.findSectionFor(&original, derived, "unused") == 1);
+    w.setSectionForClass(derived, fnvHkClassNamesTag);
+    assert(w.findSectionFor(&original, derived, "unused") == 2);
+    int slots[4] = {-1, -1, -1, -1};
+    const int i = (reinterpret_cast<unsigned>(&original) >> 4) & 1;
+    slots[2 * i] = reinterpret_cast<int>(&original);
+    slots[2 * i + 1] = 0;
+    w.pointers = {slots, 1, 1};
+    w.addPendingWrite(&resolved, &g_0126cae8, &original, derived, "unused");
+    w.addPendingWrite(&original, derived, &resolved, base, "unused");
+    assert(w.pending.count == 2 && w.objectCount == 1 && w.classCount == 1);
+    auto* p = w.pending.data;
+    assert(p->object == &resolved && p->type == &g_0126cae8);
+    assert(p->original == &original && p->originalType == derived);
+    assert(p->section == 0 && p->offset == -1 && p[1].section == 1 && p[1].offset == -1);
+    assert(w.tags.count == 3 && w.tagIndices.count == 3);
+    for (int n = 0; n < w.tags.count; ++n)
+        hkMemoryRouter::easyFree(heap, w.tags.data[n]);
+    w.classes.release();
+    w.tagIndices.release();
+    heap.bufFree(w.tags.data, w.tags.capacity * sizeof(char*));
+    heap.bufFree(w.pending.data, w.pending.capacity * sizeof(FnvHkPendingWrite));
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testWriterSections();
     testStringMap();
     testOwnedStrings();
     void* slots[5] = {};

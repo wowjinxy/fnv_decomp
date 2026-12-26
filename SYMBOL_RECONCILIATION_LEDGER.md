@@ -2432,3 +2432,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   575 duplicates and 1431 startup blockers (7180 visited). No executable.
   Next: connect the section tag and class maps on the packfile writer.
   Link log SHA256: 72ecf12f4c16c2ba2d01d861abe9a586dff2274a0afbf467fb2692161586eb52.
+
+### Win32: packfile sections and pending writes
+
+* DBDD40, DBDEF0, DBDF30, DBDDC0 and DBDE40 share one prefix view.
+  The pointer table at +9c is distinct from the class-name map at +a8.
+  Section selection uses the original object, then its class and parents,
+  then the tag. The resolved class controls whether +94 or +98 advances.
+  DBC670 uses the three real section strings across the writer pair;
+  neither missing constructor dependencies nor table entries were stubbed.
+* Rebuilt 1744/1827/1947/1949/1953/2579/2581. Win32 /Od and /O2 text,
+  pack and ragdoll passed, including tag ownership, uniqueness, precedence,
+  pending record layout and counters. Strict hkmap1 -> hksec3: 121067 ->
+  121050 (-17 names, -20 mentions), no additions, same 575 duplicates
+  and 1431 startup blockers (7180 visited). Full game still blocked.
+  Next: C90940 growth of eight-byte pairs at DBD847, DBD2F1 and DBE4A2.
+  Link log SHA256: ba9875cbb23875ddb86b3740aea9198dc421c658a5658f661c181f6e97536245.

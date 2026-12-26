@@ -4,11 +4,21 @@ from x64_hk_string_map import port_string_map
 
 PACK = 'src/havok/common/serialize/packfile/hkpackfilewriter.cpp'
 BINARY = 'src/havok/common/serialize/packfile/binary/hkbinarypackfilewriter.cpp'
+POINTER_MAP = 'src/havok/unplaced/hkmap.cpp'
 
 
 def port_hk_pack(source, path):
     source = port_string_map(source, path)
-    if path not in (PACK, BINARY, STRINGS):
+    if path not in (PACK, BINARY, STRINGS, POINTER_MAP):
+        return source
+
+    def cut(start, end, replacement=''):
+        nonlocal source
+        begin = source.index(start)
+        source = source[:begin] + replacement + source[source.index(end, begin):]
+
+    if path == POINTER_MAP:
+        cut('struct FUN_00cb1930_t\n', '// @fnv 0x00cb1930', '#include "fnv_win32_hk_sections.h"\n')
         return source
 
     def change(old, new):
@@ -39,12 +49,32 @@ def port_hk_pack(source, path):
         change('    for (int i = 0; i < m_pendingObjects.m_iElementCount; i++)',
                '''    static_assert(offsetof(FUN_00dbdf60, m_pendingObjects) == 0x64);
     for (int i = 0; i < m_pendingObjects.m_iElementCount; i++)''')
-        start = source.index('struct FUN_00dbdf30_s\n')
-        source = source[:start] + source[source.index('// @fnv 0x00dbdf30', start):]
-        change('hkPackfileWriter_setSectionForClass(int k, int sectionTag)',
-               'hkPackfileWriter_setSectionForClass(const hkClass* k, int sectionTag)')
-        change('((const hkClass*)(void*)k)->getName()', 'k->getName()')
-        change('extern char DAT_0126cae8;', '')
+        cut('struct FUN_00dbdd40_s\n', 'struct DepthLimit\n', '#include "fnv_win32_hk_sections.inl"\n')
+        cut('extern "C" void __cdecl hkPackfileWriter_sectionTagToIndex(void);', 'struct DbFirst\n')
+        cut('template <int SIZE> __forceinline void memCpyOneAlignedXdbdd40', 'struct hkMapDF6\n',
+            'void __cdecl ResizeAudioStream(void* mem, void* array, int sizeElem);\n')
+        cut('struct S00dbddc0_Base\n', 'namespace fnv_00dbe680 {')
+        cut('struct hkStringMapDF6\n', 'struct SectionDF6\n', '''struct hkStringMapDF6 : FnvHkStringMap {
+    ~hkStringMapDF6() throw() { release(); }
+};
+''')
+        cut('struct hkStringMapE4D\n', 'struct hkPackfileSectionTableE4D\n', '''struct hkStringMapE4D : FnvHkStringMap {
+    explicit hkStringMapE4D(hkContainerHeapAllocator) { init(0); }
+};
+''')
+        change('reinterpret_cast<FUN_00dbdd40_s*>(this)->hkPackfileWriter_sectionTagToIndex(sectionTag)',
+               'reinterpret_cast<FnvHkWriterSections*>(this)->sectionTagToIndex(reinterpret_cast<const char*>(sectionTag))')
+        change('((FUN_00dbdd40_s*)this)->hkPackfileWriter_sectionTagToIndex((int)sectionTag)',
+               'reinterpret_cast<FnvHkWriterSections*>(this)->sectionTagToIndex(static_cast<const char*>(sectionTag))')
+        change('    void __thiscall hkPackfileWriter_addPendingWrite(void* pointer, void* klass, void* pointerIn, void* klassIn, void* sectionTag);', '')
+        change('hkPackfileWriter_addPendingWrite(pResolvedKey, pResolvedValue, pointerIn, klassIn, sectionTag);',
+               '''reinterpret_cast<FnvHkWriterSections*>(this)->addPendingWrite(
+                pResolvedKey, static_cast<const hkClass*>(pResolvedValue), pointerIn,
+                static_cast<const hkClass*>(klassIn), static_cast<const char*>(sectionTag));''')
+        change('extern void* DAT_011b7ae8;', '')
+        change('extern int DAT_011b7aec;', '')
+        change('addListener, DAT_011b7ae8);', 'addListener, fnvHkDataTag);')
+        change('addListener, (void*)DAT_011b7aec);', 'addListener, fnvHkTypesTag);')
         source = source.replace('&DAT_0126cae8', '&g_0126cae8')
         # DBE62F/46/5D register the enum, member and class, not enum item.
         for key, dest in zip('ABC', ('cab8', 'ca58', 'cae8')):
@@ -61,7 +91,19 @@ def port_hk_pack(source, path):
         source = source[:start] + source[source.index('extern int DAT_011b7a7c;', start):]
         start = source.index('struct FUN_00dbdf30_s\n')
         source = source[:start] + source[source.index('struct FUN_00dbc670\n', start):]
-        source = '#include "hkClass.h"\n' + source
+        source = '#include "hkClass.h"\n#include "fnv_win32_hk_sections.h"\n' + source
+        cut('struct FUN_00dbdd40_s\n', 'struct FUN_00dce8d0_class\n')
+        change('    void hkPackfileWriter_addSection(int);', '')
+        change('extern int DAT_011b7a7c;', '')
+        change('    hkPackfileWriter_addSection(DAT_011b7a7c);',
+               '    auto* sections = reinterpret_cast<FnvHkWriterSections*>(this);\n'
+               '    sections->addSection(fnvHkClassNamesTag);')
+        for suffix in ('cae8', 'ca58', 'cab8', 'ca88'):
+            change(f'((FUN_00dbdf30_s*)this)->hkPackfileWriter_setSectionForClass(&g_0126{suffix}, DAT_011b7aec);',
+                   f'sections->setSectionForClass(&g_0126{suffix}, fnvHkTypesTag);')
+        change('((FUN_00dbdd40_s*)this)->hkPackfileWriter_sectionTagToIndex(DAT_011b7aec)',
+               'reinterpret_cast<FnvHkWriterSections*>(this)->sectionTagToIndex(fnvHkTypesTag)')
+        source = source.replace('extern int DAT_011b7aec;', '')
         change('FUN_00d46d40_s* g = (FUN_00d46d40_s*)tbl[i];', 'auto* g = static_cast<hkClass*>(tbl[i]);')
         change('const char* name = g->FUN_00d46d40();', 'const char* name = g->getName();')
         change('extern int hkPackfileHeaderClass;', 'extern hkClass hkPackfileHeaderClass;')
