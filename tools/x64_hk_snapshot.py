@@ -42,21 +42,10 @@ static_assert(offsetof(hkpPhysicsData, m_systems) == 12);
         s = '#include "fnv_win32_hk_config_copy.h"\n' + s
         s = s.replace('    void hkpWorld_getCinfo(void*);\n', '')
         span('extern int DAT_010cf9a4;', 'int __cdecl CompareStringsCaseInsensitive(')
-        span('struct BigType\n', 'struct SmallType\n')
-        span('struct HostType\n', '// @fnv 0x00d4c2d0', '''static_assert(sizeof(SmallType) == 0x50);
-static_assert(offsetof(SmallType, m_ppData) == 0x44);
-''')
-        span('void HostType::hkpPhysicsData_populateFromWorld(', '    if (saveContactPoints', '''void hkpPhysicsData::populateFromWorld(hkpWorld* source, unsigned char saveContactPoints)
-{
-    auto* world = reinterpret_cast<ClientType*>(source);
-    FnvWorld::copyConfiguration(source, snapshotConfig());
-    auto* array = &m_systems;
-    world->hkpWorld_getWorldAsSystems(array);
-
-''')
-        s = s.replace('SmallType*(small);', 'hkpPhysicsSystem*(reinterpret_cast<hkpPhysicsSystem*>(small));')
-        s = s.replace('ResizeAudioStream(holder->m_pMemoryAllocator, array, 4);',
-                      'hkArrayUtil::_reserveMore(holder->heap(), array, sizeof(hkpPhysicsSystem*));')
+        span('namespace fnv_00d4c8e0 {', '// @fnv 0x00d4c2d0',
+             '#include "fnv_win32_hk_contacts.h"\n#include "fnv_win32_hk_collection.h"\n')
+        span('void HostType::hkpPhysicsData_populateFromWorld(', 'extern "C" void* __cdecl memcpy(',
+             '#include "fnv_win32_hk_populate.inl"\n')
         assert s.rstrip().endswith('}  // namespace fnv_00d4c250')
         s = s[:s.index('namespace fnv_00d4c250 {')]
     elif path == 'include/bhkWorld.h':

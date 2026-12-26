@@ -19,6 +19,9 @@ void hkpPhysicsSystem::operator delete(void* storage)
 }
 
 hkpPhysicsSystem::hkpPhysicsSystem() : m_userData(0), m_active(true) {}
+hkpPhysicsSystem::hkpPhysicsSystem(FinishingFlag f)
+    : hkReferencedObject(f), m_rigidBodies(f), m_constraints(f), m_actions(f),
+      m_phantoms(f), m_name(f) {}
 hkpPhysicsSystem::~hkpPhysicsSystem() throw() { removeAll(); }
 hkBool hkpPhysicsSystem::hasContacts() const throw() { return hkBool(false); }
 

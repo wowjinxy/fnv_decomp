@@ -20,13 +20,48 @@ def port_physics_system(s, path):
         s = s.replace('virtual BoolResult vfunc4() throw();', 'virtual hkBool hasContacts() const throw();')
     elif path == UTIL + 'serialize/hkpphysicsdata.cpp':
         s = s.replace('->vfunc4().val', '->hasContacts()')
-        s = '#include "fnv_win32_hk_collection.h"\n' + s
-        s = s.replace('world->hkpWorld_getWorldAsSystems(array);', 'FnvWorld::collectSystems(source, *array);')
     elif path == UTIL + 'dynamics/savecontactpoints/hkpphysicssystemwithcontacts.cpp':
-        s = s.replace('    virtual ~hkpPhysicsSystemWithContacts() throw();', '''    ~hkpPhysicsSystemWithContacts() throw() override;
-    hkpPhysicsSystem* clone() const throw() override { return nullptr; } // DCEB80
-    hkBool hasContacts() const throw() override { return hkBool(true); } // E3B490''')
-        s += '\nstatic_assert(sizeof(hkpPhysicsSystemWithContacts) == 0x50);\n'
+        span('// No shared contacts-system header', '// @fnv 0x00dcec70', 0)
+        s = '#include "fnv_win32_hk_contacts.h"\n' + s
+        s += '''
+hkpPhysicsSystemWithContacts::hkpPhysicsSystemWithContacts(FinishingFlag f)
+    : hkpPhysicsSystem(f), m_contacts(f) {}
+'''
+    elif path in (UTIL + 'dynamics/savecontactpoints/hkpsavecontactpointsutil.cpp',
+                  UTIL + 'dynamics/savecontactpoints/hkpsavecontactpointsutil_ehsc_noehsc_variant.cpp'):
+        s = '#include "fnv_win32_hk_contacts.h"\n' + s
+        span('struct S_00dcdd80_Listener\n', 'int __cdecl hkpSaveContactPointsUtil_serializeCollisionEntry(', 0)
+        s = s.replace('S_00dcdd80_Listener* sys', 'hkpPhysicsSystemWithContacts* sys')
+        s = s.replace('ProcessCollisionRecords(void* input, S_00dcda40_World* world,',
+                      'ProcessCollisionRecords(ContactSaveInput* input, hkpWorld* source,')
+        s = s.replace('    S_00dcda40_Arr mergedBlocks(world->first);', '''    static_assert(offsetof(S_00dcda40_World, first) == 0x28);
+    static_assert(offsetof(S_00dcda40_World, second) == 0x34);
+    static_assert(offsetof(S_00dcda40_World, unk78) == 0x78);
+    auto* world = reinterpret_cast<S_00dcda40_World*>(source);
+    S_00dcda40_Arr mergedBlocks(world->first);''')
+        for var in ('r', 'obj', 'agent'):
+            s = s.replace(f'sys->addContact({var});',
+                          f'sys->addContact(reinterpret_cast<hkpSerializedAgentNnEntry*>({var}));')
+            s = s.replace(f'{var}->FUN_00c905b0();',
+                          f'reinterpret_cast<hkReferencedObject*>({var})->removeReference();')
+    elif path == 'src/staging/blk_00da0000_o2.cpp':
+        span('extern int DAT_010cce28;', 'extern "C" void __cdecl FUN_00ec658f(', 1)
+    elif path == 'src/staging/blk_00da0000_od_o2_nood_variant.cpp':
+        span('namespace fnv_00db7c40 {', None, 1)
+    elif path == 'src/staging/blk_00de0000_o2.cpp':
+        span('extern int DAT_010cce28;', 'struct FUN_00cb0a70\n', 0)
+        span('// @fnv 0x00dff1f0', 'struct FUN_00dff340_Class', 1)
+    elif path == 'src/staging/blk_00de0000_od_o2_nood_variant.cpp':
+        span('extern int DAT_010cce28;', 'extern int DAT_010c8e94;', 1)
+    elif path == 'src/generated/aggregate_initializers_o2.cpp':
+        systems = ('Agg6 g_01269b58(', 'Agg6 g_0126d2e0(')
+        for label, callback in zip(systems, ('db7c20', 'dff1f0')):
+            a = s.index(label)
+            b = s.index('\n', a)
+            assert 'd_00' + callback in s[a:b]
+            replacement = ('#include "fnv_win32_hk_system_info.inl"' if label == systems[0]
+                           else 'Agg6 g_0126d2e0 = systemInfo<hkpPhysicsSystemWithContacts>("hkpPhysicsSystemWithContacts", getVtablehkpPhysicsSystemWithContacts());')
+            s = s[:a] + replacement + s[b:]
     elif path == WORLD + 'hkpphysicssystem.cpp':
         s = '#include "hkpAction.h"\n#include "hkpConstraintInstance.h"\n' + s
         span('struct DDCC60World\n', 'void __stdcall hkMemoryTrackStreamWriter_seekTellSupported', 3)

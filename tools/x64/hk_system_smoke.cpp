@@ -1,4 +1,5 @@
 #include <cassert>
+#include <initializer_list>
 #include <cstring>
 #include <fnv_native_havok_memory.h>
 #include <fnv_native_havok_services.h>
@@ -8,9 +9,15 @@
 #include <hkpPhysicsSystem.h>
 #include <system_arrays.inl>
 #include <fnv_win32_hk_system.inl>
-#include <system_contacts.inl>
+#include <fnv_win32_hk_contacts.h>
+#include <hkpPhysicsData.h>
+#include <fnv_win32_hk_config_copy.h>
 #include <fnv_win32_hk_collection.inl>
 #include <fnv_win32_hk_inspection.inl>
+#include <fnv_win32_hk_populate.inl>
+#include <original_aggregate_initializers_o2.h>
+#include <fnv_win32_hk_system_info.inl>
+#include <contact_info.inl>
 
 struct Heap : bhkMemoryAllocator {
     int systems = 0, contacts = 0;
@@ -149,12 +156,80 @@ static void duplicate(hkpPhysicsSystem* sys)
 
 #include "hk_collection_smoke.inl"
 
+// Observe the two external boundaries of D4C2D0. This does not exercise
+// the actual collision serializer or configure a running physics world.
+static int copied, collected;
+static Token* held;
+void FnvWorld::copyConfiguration(hkpWorld* source, hkpWorldCinfo* config)
+{
+    assert(source && config);
+    ++copied;
+}
+void __cdecl ProcessCollisionRecords(ContactSaveInput* input, hkpWorld* source,
+                                      hkpPhysicsSystemWithContacts* contacts)
+{
+    assert(source && input->flag == 0 && input->filter == 0);
+    assert(contacts->m_active && contacts->hasContacts() && !contacts->m_contacts.getSize());
+    assert(contacts->m_memSizeAndFlags == 0x50 && contacts->getReferenceCount() == 1);
+    contacts->addContact(nullptr);
+    contacts->addContact(reinterpret_cast<hkpSerializedAgentNnEntry*>(held));
+    assert(contacts->m_contacts.getSize() == 1 && held->getReferenceCount() == 2);
+    ++collected;
+}
+
+static void contactSnapshot()
+{
+    alignas(hkpWorld) unsigned char data[sizeof(hkpWorld)]{};
+    auto* source = reinterpret_cast<hkpWorld*>(data);
+    held = new Token(0);
+    {
+        hkpPhysicsData snapshot;
+        snapshot.populateFromWorld(source, 0);
+        auto* config = snapshot.m_worldCinfo;
+        assert(config && copied == 1 && collected == 0 && snapshot.m_systems.getSize() == 1);
+        snapshot.populateFromWorld(source, 1);
+        assert(snapshot.m_worldCinfo == config && copied == 2 && collected == 1);
+        assert(snapshot.m_systems.getSize() == 3 && !snapshot.m_systems[1]->hasContacts());
+        auto* last = snapshot.m_systems[2];
+        assert(last->hasContacts() && !last->m_active && last->getReferenceCount() == 1);
+    }
+    assert(held->getReferenceCount() == 1);
+    held->removeReference();
+}
+
+template<class T>
+static void registration(const Agg6& info, const char* name, bool contacts)
+{
+    assert(!strcmp(static_cast<const char*>(info.e[0]), name));
+    assert(info.e[4] == &typeid(T) && reinterpret_cast<size_t>(info.e[5]) == sizeof(T));
+    auto finish = reinterpret_cast<void(__cdecl*)(void*, int)>(info.e[1]);
+    auto clean = reinterpret_cast<void(__cdecl*)(void*)>(info.e[2]);
+    finish(nullptr, 1);
+    for (int flag : {0, 1}) {
+        alignas(16) unsigned char bytes[sizeof(T)];
+        memset(bytes, 0x5a, sizeof(bytes));
+        finish(bytes, flag);
+        auto* obj = reinterpret_cast<T*>(bytes);
+        assert(*reinterpret_cast<void**>(bytes) == info.e[3] && bool(obj->hasContacts()) == contacts);
+        for (size_t i = sizeof(void*); i < sizeof(bytes); ++i)
+            assert(bytes[i] == 0x5a);
+        // Reinitialize the raw fixture with valid non-owning array headers.
+        memset(bytes, 0, sizeof(bytes));
+        for (int i : {0x10, 0x1c, 0x28, 0x34, 0x4c})
+            if (i < sizeof(bytes)) bytes[i+3] = 0x80;
+        finish(bytes, flag);
+        clean(bytes);
+    }
+}
+
 int main()
 {
     hkMemoryRouter router;
     Heap heap;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
+    registration<hkpPhysicsSystem>(g_01269b58, "hkpPhysicsSystem", false);
+    registration<hkpPhysicsSystemWithContacts>(g_0126d2e0, "hkpPhysicsSystemWithContacts", true);
     auto* sys = new hkpPhysicsSystem;
     lifecycle(sys);
     duplicate(sys);
@@ -164,5 +239,6 @@ int main()
     withContacts->removeReference();
     assert(heap.systems == 2 && heap.contacts == 1);
     collection();
+    contactSnapshot();
     hkMemoryRouter::replaceInstance(nullptr);
 }

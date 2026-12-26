@@ -18,7 +18,14 @@ def main():
         temp = Path(folder)
         src = temp / 'sources'
         world = WORLD + 'hkpworld.cpp'
-        prepare_selected_tree(ROOT, src, [system, contact, world], 'x86')
+        owner = UTIL + 'serialize/hkpphysicsdataclass.cpp'
+        data = UTIL + 'serialize/hkpphysicsdata.cpp'
+        agg = 'src/generated/aggregate_initializers_o2.cpp'
+        prepare_selected_tree(ROOT, src, [system, contact, world, owner, data, agg], 'x86')
+        registration = (src / agg).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_system_info.inl' in registration
+        record, = (line for line in registration.splitlines() if line.startswith('Agg6 g_0126d2e0'))
+        (temp / 'contact_info.inl').write_text(record, encoding='latin1')
         s = (src / system).read_text(encoding='latin1')
         assert 'fnv_win32_hk_system.inl' in s
         # Take the actual per-unit array templates; drop unrelated terrain code.
@@ -29,15 +36,13 @@ def main():
         arrays += w[w.index('template <typename T>\n__forceinline void hkArrayUtil::constructWithCopy'):
                     w.index('inline Pair::Pair()')]
         (temp / 'system_arrays.inl').write_text(arrays, encoding='latin1')
-        c = (src / contact).read_text(encoding='latin1')
-        decl = c[c.index('class hkpPhysicsSystemWithContacts :'):c.index('// @fnv 0x00dcec70')]
-        (temp / 'system_contacts.inl').write_text('class hkpSerializedAgentNnEntry;\n' + decl, encoding='latin1')
+        assert 'fnv_win32_hk_populate.inl' in (src / data).read_text(encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):
             exe = temp / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Gy', '/' + mode,
                             '/I' + folder, '/I' + str(src / 'include'), '/Zc:sizedDealloc-',
-                            str(ROOT / 'tools/x64/hk_system_smoke.cpp'), str(src / contact),
+                            str(ROOT / 'tools/x64/hk_system_smoke.cpp'), str(src / contact), str(src / owner),
                             '/Fe:' + str(exe), *support, '/link', '/OPT:REF', 'advapi32.lib'],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)

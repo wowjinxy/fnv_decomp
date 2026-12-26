@@ -3697,3 +3697,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   remote branch, both queues and exact Pages blobs, then pushes gh-pages.
   Plain source pushes without accepted results never update the counts.
   Link log SHA256: 7c618c392fa0c8f7fd476cdf2faf6009cd1d6817b88b308215e29c48a39c41c5.
+
+### 2026-12-26: Win32 contact systems and load registration
+
+* D4C2D0 builds a real 50h contact system when requested, collects via
+  DCDA40 with both input fields zero, then deactivates and transfers it.
+  DCDC00 / DCDD80 / DCDA40 call DCEC70 before C905B0 on success; the
+  temporary entry is released in both cases. No retail system vptrs.
+* 01269B58 / 0126D2E0 use native type names, RTTI, sizes and callbacks.
+  DB7C20 / DFF1F0 install the table only (CB0A70 preserves the name).
+  DB7C40 / DFF220 probe without a thread allocator. DB7C00 / DFF1D0
+  destroy in place without deleting storage.
+* hkwc26b -> hkct26d: rebuilt 1672, 2331, 2450, 2452-53, 2461, 2838,
+  2843, 2856 and 2861. Strict 3020 inputs: 120253 -> 120233 (-20,
+  none added), 567 duplicate names and 1431 startup stops unchanged
+  (7180 visited). 14-provider Gamebryo link clean. No EXE.
+* test_hk_system.py and test_hk_physics_data.py passed /Od and /O2:
+  registration before heap setup, both flags, all non-vptr bytes,
+  cleanup, optional append and reference lifetime. Test observers replace
+  the config copy and record serializer only in the system smoke test.
+  Next: DCE930 entry initialization and DCD720 serialization, not yet
+  verified as a working save/load path.
+  Link log SHA256: cd92d47065ea90975bfa53873ee8b6a8a3dc27922f27ca3045ea41a16e3dc28e.
