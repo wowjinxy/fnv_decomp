@@ -3,6 +3,7 @@ import re
 
 from x64_hk_resources import OBJECT
 from x64_hk_text import REFLECTION
+from x64_hk_plain import plain_records, port_getters
 
 INIT = 'src/generated/global_object_initializers_o2.cpp'
 DECL = 'include/original_global_object_initializers_o2.h'
@@ -71,7 +72,9 @@ def simple_classes(source, path):
 
 
 def port_hk_classes(source, path):
+    source = port_getters(source, path)
     if path in (INIT, DECL):
+        source = plain_records(source, header=path == DECL)
         source = simple_classes(source, path)
     if path.endswith(('/hkpsimpleconstraintcontactmgr.cpp', '/hkpsimulationisland.cpp',
                       '/hkpdefaulttoiresourcemgr.cpp')) or path.startswith('src/staging/blk_00de0000_o2'):

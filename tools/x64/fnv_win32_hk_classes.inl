@@ -42,11 +42,15 @@ __declspec(noinline) hkClass makeBaseDescriptor() {
     return type;
 }
 
-__declspec(noinline) hkClass makeSimpleDescriptor(char* name, hkClass* parent, int size,
-                                                  int interfaces, int version) {
+__declspec(noinline) hkClass makePlainDescriptor(char* name, hkClass* parent, int size, int interfaces,
+                                                hkClassMember* fields, int count, unsigned flags, int version) {
     hkClass type{};
     InitializeClass(&type, nullptr, name, parent, size, nullptr, interfaces,
-                    nullptr, 0, nullptr, 0, nullptr, nullptr, 0, version);
+                    nullptr, 0, fields, count, nullptr, nullptr, flags, version);
     return type;
+}
+
+hkClass makeSimpleDescriptor(char* name, hkClass* parent, int size, int interfaces, int version) {
+    return makePlainDescriptor(name, parent, size, interfaces, nullptr, 0, 0, version);
 }
 }

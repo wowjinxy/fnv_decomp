@@ -1,0 +1,163 @@
+"""Generate complete Win32 hkClass objects for verified plain member tables."""
+import re
+
+from x64_hk_plain_records import RECORDS
+
+# Each mapped body is mov eax, <descriptor>; ret in the PC build.
+GETTERS = {
+    0x00d1f110: "Runtime_GetDAT01268838Address",
+    0x00d1f130: "Runtime_GetUnk01268868Address",
+    0x00d4be80: "Object_GetGlobalObjectAddress_00d4be80",
+    0x00d6ade0: "Object_GetGlobalObjectAddress_00d6ade0",
+    0x00da0610: "Runtime_GetUnk0126958cAddress",
+    0x00da0730: "Runtime_GetDAT0126967cAddress",
+    0x00de8750: "Runtime_GetDAT0126a378Address",
+    0x00de8770: "Runtime_GetUnk126a3a8Address",
+    0x00df64b0: "Runtime_GetDAT0126a478Address",
+    0x00dfb260: "Object_GetGlobalObjectAddress_00dfb260",
+    0x00dfb3c0: "Object_GetGlobalObjectAddress_00dfb3c0",
+    0x00dfb510: "Runtime_GetDAT0126ad30Address",
+    0x00dfb540: "Object_ComputeValue_00dfb540",
+    0x00dfb880: "Object_GetGlobalObjectAddress_00dfb880",
+    0x00dfb920: "Object_GetGlobalObjectAddress_00dfb920",
+    0x00dfb940: "Object_GetGlobalObjectAddress_00dfb940",
+    0x00dfba40: "Object_GetGlobalObjectAddress_00dfba40",
+    0x00dfbb20: "Object_GetGlobalObjectAddress_00dfbb20",
+    0x00dfbc10: "Runtime_GetGlobal0126B078Address",
+    0x00dfbc50: "Runtime_GetDAT0126b0a8Address",
+    0x00dfbe90: "Runtime_GetDAT0126b1f8Address",
+    0x00dfbed0: "Runtime_GetDAT0126b258Address",
+    0x00dfbf20: "Object_GetGlobalObjectAddress_00dfbf20",
+    0x00dfc030: "Runtime_GetDAT0126b330Address",
+    0x00dfc100: "Object_GetGlobalObjectAddress_00dfc100",
+    0x00dfc220: "Object_GetGlobalObjectAddress_00dfc220",
+    0x00dfc590: "Runtime_GetDAT0126b6a8Address",
+    0x00dfc5d0: "Runtime_GetDAT0126b708Address",
+    0x00dfc5f0: "Runtime_GetDAT0126b738Address",
+    0x00dfc660: "Object_GetGlobalObjectAddress_00dfc660",
+    0x00dfc760: "Object_GetGlobalObjectAddress_00dfc760",
+    0x00dfcd70: "Runtime_GetDAT0126be70Address",
+    0x00dfcdd0: "Runtime_GetDAT0126bed0Address",
+    0x00dfcec0: "Object_GetGlobalObjectAddress_00dfcec0",
+    0x00dfcef0: "Runtime_GetDAT0126bff0Address",
+    0x00dfd0c0: "Object_GetGlobalObjectAddress_00dfd0c0",
+    0x00dfd230: "Runtime_GetDAT0126c158Address",
+    0x00dfd2a0: "Object_GetGlobalObjectAddress_00dfd2a0",
+    0x00dfd2c0: "Object_GetGlobalObjectAddress_00dfd2c0",
+    0x00dfd540: "Object_GetGlobalObjectAddress_00dfd540",
+    0x00dfd560: "Object_GetGlobalObjectAddress_00dfd560",
+    0x00dfd5f0: "Runtime_EvaluateValue_00dfd5f0",
+    0x00dfd790: "Runtime_GetDAT0126c410Address",
+    0x00dfda40: "Object_GetGlobalObjectAddress_00dfda40",
+    0x00dfdaf0: "Runtime_GetDAT0126c578Address",
+    0x00dfde00: "Object_GetGlobalObjectAddress_00dfde00",
+    0x00dfde70: "Runtime_GetDAT0126c770Address",
+    0x00dfde90: "Runtime_GetDAT0126c7a0Address",
+    0x00dfdee0: "Object_GetGlobalObjectAddress_00dfdee0",
+    0x00dfdf40: "Object_GetGlobalObjectAddress_00dfdf40",
+    0x00dfe090: "Runtime_GetDAT0126c908Address",
+    0x00dfe0e0: "Object_GetGlobalObjectAddress_00dfe0e0",
+    0x00dfe140: "Object_GetGlobalObjectAddress_00dfe140",
+    0x00dfe1f0: "Runtime_GetDAT0126cb18Address",
+    0x00dfe460: "Object_GetGlobalObjectAddress_00dfe460",
+    0x00dfe4f0: "Runtime_GetUnk0126ccb0Address",
+    0x00dfe680: "Object_GetGlobalObjectAddress_00dfe680",
+    0x00dfec40: "Object_GetGlobalObjectAddress_00dfec40",
+    0x00dfec60: "Object_GetGlobalObjectAddress_00dfec60",
+    0x00dfecc0: "Object_GetGlobalObjectAddress_00dfecc0",
+    0x00dfed00: "Object_GetGlobalObjectAddress_00dfed00",
+    0x00dfedf0: "Runtime_EvaluateValue_00dfedf0",
+    0x00dfee90: "Runtime_GetDAT0126d0a0Address",
+    0x00dfeed0: "Runtime_EvaluateValue_00dfeed0",
+    0x00dfef10: "Runtime_GetDAT0126d130Address",
+    0x00dff0c0: "Object_GetGlobalObjectAddress_00dff0c0",
+    0x00dffc70: "Runtime_GetDAT0126d718Address",
+    0x00dfffd0: "Runtime_GetTarget00dfffd0Address",
+    0x00e00170: "Runtime_GetDAT0126da30Address",
+    0x00e00940: "Object_GetGlobalObjectAddress_00e00940",
+    0x00e00af0: "Runtime_GetDAT0126def8Address",
+    0x00e00da0: "Object_GetGlobalObjectAddress_00e00da0",
+    0x00e01520: "Object_GetGlobalObjectAddress_00e01520",
+    0x00e01560: "Object_GetGlobalObjectAddress_00e01560",
+    0x00e015a0: "Object_GetGlobalObjectAddress_00e015a0",
+    0x00e01690: "Runtime_GetDAT0126e498Address",
+    0x00e016d0: "Runtime_EvaluateValue_00e016d0",
+    0x00e017e0: "Object_GetGlobalObjectAddress_00e017e0",
+    0x00e02470: "Runtime_GetDAT0126e960Address",
+    0x00e024b0: "Runtime_GetTarget00e024b0Address",
+    0x00e02750: "Runtime_GetField0126eb58Address",
+}
+
+# These records still have address-based variable names in the shared map.
+_UNNAMED = {
+    0x1268910, 0x1268d94, 0x12697cc, 0x12697fc, 0x126991c, 0x126997c, 0x12699ac,
+    0x1269a54, 0x1269b84, 0x1269be4, 0x126c2d8, 0x126de68, 0x126e5b8, 0x126ee20,
+}
+SYMBOLS = {a: f'g_{a:08x}' if a in _UNNAMED else row[0] + 'Class' for a, row in RECORDS.items()}
+_EXTERNAL = re.compile(
+    r'(?m)^extern (?:\"C\" )?(?:const hkClass|int|char|unsigned char|void\*|CpuOpaque) ('
+    + '|'.join(SYMBOLS.values()) + r');')
+_GETTER = re.compile(r'(?m)^(extern "C" )?(?:void\*|int\*?|CpuOpaque\*|char\*) ((?:__cdecl )?(?:'
+                     + '|'.join(GETTERS.values()) + r')\((?:void)?\))')
+
+
+def port_getters(source, path):
+    if not (path.startswith('src/staging/blk_00') or
+            path.endswith(('/hkpmultisphereshape.cpp', '/hkpplaneshape.cpp'))):
+        return source
+    source, count = _EXTERNAL.subn(r'extern hkClass \1;', source)
+    source, calls = _GETTER.subn(r'\1hkClass* \2', source)
+    if count or calls:
+        for addr, row in RECORDS.items():
+            getter = row[6]
+            if getter and GETTERS[getter] in source:
+                value = '&' + SYMBOLS[addr]
+                source = source.replace('return reinterpret_cast<int>(' + value + ');',
+                                        'return ' + value + ';')
+        source = 'class hkClass;\n' + source
+    return source
+
+
+def definition(addr):
+    name, parent, size, interfaces, flags, version, _, members = RECORDS[addr]
+    stem = f'g_{addr:08x}'
+    ref = SYMBOLS.get(parent, f'g_{parent:08x}') if parent else None
+    lines = [f'static char {stem}_name[] = "{name}";']
+    data = 'nullptr'
+    if members:
+        data = stem + '_members'
+        for i, (label, *_) in enumerate(members):
+            lines.append(f'static char {stem}_field{i}[] = "{label}";')
+        lines.append(f'static hkClassMember {data}[] = {{')
+        for i, (_, kind, sub, count, mode, offset) in enumerate(members):
+            lines.append(f'    {{{stem}_field{i}, nullptr, nullptr, {kind}, {sub}, '
+                         f'{count}, {mode}, {offset}, nullptr}},')
+        lines.append('};')
+    ptr = '&' + ref if ref else 'nullptr'
+    lines.append(f'hkClass {SYMBOLS[addr]} = makePlainDescriptor({stem}_name, {ptr}, {size}, '
+                 f'{interfaces}, {data}, {len(members)}, {flags}, {version});')
+    return '\n'.join(lines)
+
+
+def plain_records(source, *, header):
+    # Check the complete argument list before substituting a typed initializer.
+    for addr, row in RECORDS.items():
+        _, parent, size, interfaces, flags, version, _, members = row
+        symbol = SYMBOLS[addr]
+        if header:
+            decl = 'extern GlobalObjectO2_00d472a0 ' + symbol + ';'
+            if source.count(decl) != 1:
+                raise ValueError('Review class declaration: ' + symbol)
+            source = source.replace(decl, f'extern hkClass {symbol};')
+            continue
+        stem = f'g_{addr:08x}'
+        null = '(const char*)0'
+        args = [stem + '_arg0', stem + '_arg1' if parent else null, size, 0, interfaces,
+                null, 0, stem + '_arg7' if members else null, len(members), null, null, flags, version]
+        start = source.index('GlobalObjectO2_00d472a0 ' + symbol + '(')
+        end = source.index(');', start)
+        text = source[source.index('(', start) + 1:end]
+        if [token.strip() for token in text.split(',')] != list(map(str, args)):
+            raise ValueError('Review reflection record: ' + symbol)
+        source = source[:start] + definition(addr) + source[end + 2:]
+    return source

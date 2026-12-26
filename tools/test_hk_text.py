@@ -14,6 +14,7 @@ from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
 from x64_hk_resources import OBJECT, PRIMARY, RESOURCE
 from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
+from x64_hk_plain import RECORDS, SYMBOLS
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
         'src/havok/physics/dynamics/world/hkpsimulationisland.cpp': ('d078d0',),
         ('src/havok/physics/internal/dynamics/world/simulation/continuous/'
          'toiresourcemgr/default/hkpdefaulttoiresourcemgr.cpp'): ('d9fc60',),
-        'src/staging/blk_00de0000_o2.cpp': ('dfb4f0',),
+        'src/staging/blk_00de0000_o2.cpp': ('dfb4f0', 'dfbc10', 'de8750'),
         OBJECT: ('d46d80',),
         ALLOC: ('c85620',),
         ROUTER: ('c85660',),
@@ -45,11 +46,21 @@ def main():
     assert '#include "fnv_win32_hk_classes.inl"' in init
     code = '#include <fnv_win32_hk_classes.inl>\n'
     records = [line for line in init.splitlines()
-               if re.match(r'(static char g_0126\w+_name\[\]|hkClass \w+ = make\w+Descriptor\()', line)]
+               if re.match(r'(static char g_0126\w+_name\[\]|hkClass \w+ = make\w+Descriptor\()', line)
+               and not any(line.startswith(f'static char g_{addr:08x}_name') for addr in RECORDS)
+               and 'makePlainDescriptor(' not in line]
     assert len(records) == 2 + 2 * len(SIMPLE) and 'g_01268748' in records[0]
     code += '\n'.join(records) + '\n'
     code += 'static const hkClass* const simpleTypes[] = {\n'
     code += ''.join('    &' + row.split()[1] + ',\n' for row in records if 'makeSimpleDescriptor(' in row)
+    code += '};\n'
+    code += ''.join(f'extern hkClass {s};\n' for s in SYMBOLS.values())
+    for addr, symbol in SYMBOLS.items():
+        start = init.index(f'static char g_{addr:08x}_name[]')
+        end = init.index(');', init.index(f'hkClass {symbol} = makePlainDescriptor(', start))
+        code += init[start:end + 2] + '\n'
+    code += 'static const hkClass* const fieldTypes[] = {\n'
+    code += ''.join('    &' + s + ',\n' for s in SYMBOLS.values())
     code += '};\n'
     for unit, addresses in methods.items():
         text = (sources / unit).read_text(encoding='latin1')

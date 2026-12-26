@@ -252,6 +252,27 @@ static void checkRootTypes() {
         assert(bool(type->GetLastNodeFlag()) == bool(type->m_parent || type->m_numImplementedInterfaces));
     }
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
+    unsigned total = 0;
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 96);
+    for (const auto* type : fieldTypes) {
+        assert(type->m_name && *type->m_name && type->m_objectSize > 0);
+        assert(!type->m_defaults && !type->m_attributes && !type->m_declaredEnums.m_data);
+        for (int i = 0; i < type->GetNumDeclaredMembers(); ++i) {
+            const auto& member = type->m_declaredMembers.m_data[i];
+            assert(member.m_name && *member.m_name);
+            assert(!member.m_class && !member.m_enum && !member.m_attributes);
+            assert(member.m_offset < type->m_objectSize);
+            assert(member.m_type < hkClassMember::TYPE_MAX && member.m_subtype < hkClassMember::TYPE_MAX);
+            ++total;
+        }
+    }
+    assert(total == 338);
+    assert(Runtime_GetGlobal0126B078Address() == &hkaBoneClass);
+    assert(Runtime_GetDAT0126a378Address() == &hkAabbClass);
+    assert(!std::strcmp(hkaBoneClass.m_declaredMembers.m_data[1].m_name, "lockTranslation"));
+    assert(hkAabbClass.m_declaredMembers.m_data[1].m_offset == 16);
+    assert(g_01268910.m_parent == &ref && g_01268910.m_objectSize == 16);
+    assert(g_01269b84.m_parent == &g_01268910 && ref.hkClass_isSuperClass(g_01269b84));
 
     hkClass empty{}, child{};
     empty.m_parent = &g_01268748;

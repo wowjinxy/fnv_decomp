@@ -2203,3 +2203,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   references), no additions, same 575 duplicates and 1431 stops (7180
   visited). LNK1120 remains. Next: records with plain member tables,
   excluding unverified class/enum pointers, defaults and attributes.
+
+### Win32: 96 Havok records, 338 member fields and 81 getters
+
+* x64_hk_plain_records.py holds the typed facts, not executable bytes.
+  Verified the 13 PC arguments per D472A0 call and 96 descriptor names.
+  Compared the compiled field names via COFF relocations and the other
+  20 bytes of each member against all 338 PC entries. The 857 startup
+  records in 1681 kept identical CRT slot ordering and symbol names.
+* Verified each of 81 PC mov eax, address / ret getters and each rebuilt
+  getter's one relocation to the matching hkClass. Checked all declarations
+  including alternate units. Rebuilt 23 Win32 units (1681/82, 2185/89
+  and 17 staging units). These are not changes to the modular probes.
+* test_hk_text.py --build out/hkerr1/x86 passed /Od and /O2 covering
+  96 initialized types, 338 members, shape ancestry, bone and AABB
+  address/field checks. Pack and ragdoll regressions passed both modes.
+* Strict hksimple1 -> hkplain1: 121933 -> 121625 (-308 names and
+  mentions). No added names; same 575 duplicates and 1431 startup
+  stops (7180 visited). LNK1120 remains. Total hktype1 -> hkplain1:
+  -373 unresolved, -377 mentions. Next: review remaining plain records
+  with packfile and mesh-material consumers separately.
