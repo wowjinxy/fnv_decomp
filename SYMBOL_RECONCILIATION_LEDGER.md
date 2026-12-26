@@ -4062,3 +4062,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   test_hk_entry.py also passed both modes. Next: CB74D0 statistics
   across the constraint owner and internal record.
   Link log SHA256: ec15d743167b7fe95e877e5c4e0edb38a7ba651808e1ad3a49a00eeca26dce71.
+
+### 2026-12-26: Win32 constraint owner totals
+
+* D92ED2, D279EB, D27C40 and CB69E4 all call CB74D0. Contact,
+  modifier, insertion and island transfer now share addConstraintInfo.
+  Null internal records skip all updates. The last maximum compares
+  against the truncated 16-bit schema count, not the 32-bit sum.
+* hkcia26a -> hkcst26a, units 2281/2362/2365/2366. Four COFF calls,
+  3020 strict inputs: 120056 -> 120054 (-2 names, three mentions,
+  none added); duplicates 567 and startup 1431/7180 unchanged.
+  Gamebryo 14-provider link 0/0. No full game image yet.
+* Owner totals, overflow, guard bytes, agent tracks, union-find and
+  physics-system tests passed /Od and /O2. Next: modifier chain,
+  distinguishing the 16-byte counters from 24-byte atom details.
+  Link log SHA256: 3d416cb818f0a5b18037bdb332ba838d9a9e736bbd037aff8d5d3efe90824da8.

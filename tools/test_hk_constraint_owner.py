@@ -7,7 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_aabb_index import function
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
-from x64_hk_union_find import SPLIT, WORLD
+from x64_hk_union_find import OPS, SPLIT, WORLD
 from x64_hk_runtime_storage import STRING, READER, CONSTRAINT
 from x64_hk_constraint_array import RESERVE, BACKWARD, GROUPS
 from x64_sources import prepare_selected_tree
@@ -19,8 +19,9 @@ def main():
     with TemporaryDirectory(prefix='hk-constraint-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        units = [callbacks, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS]
+        units = [callbacks, OPS, SPLIT, STRING, READER, CONSTRAINT, RESERVE, BACKWARD, GROUPS]
         prepare_selected_tree(ROOT, src, units, 'x86')
+        assert 'fnv_win32_hk_constraint_info.inl' in (src / OPS).read_text(encoding='latin1')
         assert 'fnv_win32_hk_constraint_owner.inl' in (src / SPLIT).read_text(encoding='latin1')
         owner = (src / 'include/fnv_win32_hk_constraint_owner.inl').read_text(encoding='latin1')
         s = (src / callbacks).read_text(encoding='latin1')
@@ -54,7 +55,7 @@ def main():
                             *support, '/link', '/OPT:REF', 'advapi32.lib'], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'constraint notifications, insertion, removal and overlapping moves passed')
+            print('Win32', mode, 'constraint totals, notifications, insertion, removal and overlapping moves passed')
 
 
 if __name__ == '__main__':

@@ -13,6 +13,7 @@
 using DWORD = unsigned long;
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 #include <callbacks.inl>
+#include <fnv_win32_hk_constraint_info.inl>
 
 static hkpConstraintInstance* expected;
 static int order;
@@ -110,6 +111,31 @@ static void checkRefill(int start, int count)
         assert(data[i] == before[i >= end - count && i < end ? start + i - (end - count) : i]);
 }
 
+static void checkTotals(hkpSimulationIsland* island, hkpConstraintInstance* c)
+{
+    const hkpConstraintInfo delta{80, 48, 3, 6};
+    island->addConstraintInfo(c, delta);
+    assert(!island->m_iMaxSchemaSize && !island->m_iSchemaByteSize);
+    assert(!island->m_iSolverResultCount && !island->m_iSolverElementTemporaryCount);
+    fnv_00d27ac0::ConstraintInternal record{};
+    c->m_internal = reinterpret_cast<ConstraintRuntimeInfo*>(&record);
+    record.priority = 0xab;
+    record.masterIndex = 0xcd;
+    island->addConstraintInfo(c, delta);
+    assert(island->m_iMaxSchemaSize == 80);
+    island->addConstraintInfo(c, delta);
+    assert(island->m_iMaxSchemaSize == 96 && record.unk14 == 96);
+    assert(record.unk16 == 6 && record.unk18 == 12);
+    island->addConstraintInfo(c, {0, 65500, 65535, 65535});
+    assert(record.unk14 == 60 && record.unk16 == 5 && record.unk18 == 11);
+    assert(island->m_iMaxSchemaSize == 65500 && island->m_iSchemaByteSize == 65596);
+    assert(island->m_iSolverResultCount == 65541 && island->m_iSolverElementTemporaryCount == 65547);
+    island->addConstraintInfo(c, delta);
+    assert(island->m_iMaxSchemaSize == 65500 && !island->unk1C);
+    assert(record.priority == 0xab && record.masterIndex == 0xcd);
+    c->m_internal = nullptr;
+}
+
 int main()
 {
     alignas(hkpWorld) unsigned char worldData[sizeof(hkpWorld)]{};
@@ -117,6 +143,7 @@ int main()
     alignas(hkpConstraintInstance) unsigned char data[sizeof(hkpConstraintInstance)]{};
     auto* island = reinterpret_cast<hkpSimulationIsland*>(islandData);
     expected = reinterpret_cast<hkpConstraintInstance*>(data);
+    checkTotals(island, expected);
     alignas(16) unsigned char internal[0x30]{};
     expected->m_internal = reinterpret_cast<ConstraintRuntimeInfo*>(internal);
     std::memset(internal, 0x20, sizeof(internal));
