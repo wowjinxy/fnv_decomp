@@ -59,6 +59,53 @@ _COPY_COUNTS = {
 }
 
 
+def _job_queue(s):
+    """D04A80, D04BD0, D04E80 and D05020 index the same 20-byte records."""
+    def take(first, last):
+        nonlocal s
+        a = s.index(first)
+        b = s.index(last, a)
+        definition = s[a:b]
+        if '// @fnv ' in definition:
+            raise ValueError(f'unexpected function in {first}')
+        s = s[:a] + s[b:]
+        return definition
+
+    entry = take('struct S_00d056a0_Elem\n', 'struct S_00d056a0\n')
+    job = take('struct S_00d05020_Job\n', 'struct S_00d05020_Queue\n')
+    queue = take('struct S_00d05020_Queue\n', 'struct S_00d05020_DynamicData\n')
+    take('struct hkQueue128\n', '// Grows the underlying element array')
+    take('struct Bucket\n', 'struct Registry\n')
+    # Keep the job argument type used by external methods. Copy the payload
+    # into the common slot, without treating either struct as the other.
+    queue = queue.replace('S_00d05020_Queue', 'hkQueue128').replace('S_00d05020_Job* m_data;', 'S_00d056a0_Elem* m_data;')
+    for index in ('m_pFirstNode', 'm_pTail++'):
+        queue = queue.replace(f'm_data[{index}] = element;',
+                              f'std::memcpy(&m_data[{index}], &element, sizeof(element));')
+    s = s.replace('struct Registry\n', entry + job + queue + '''static_assert(sizeof(hkQueue128) == 0x14);
+static_assert(offsetof(hkQueue128, m_iNodeCount) == 0x10);
+static_assert(sizeof(S_00d05020_Job) == 128);
+struct Registry
+''')
+    s = s.replace('((Bucket*)((char*)data + 0x2c))', 'data->buckets')
+    s = re.sub(r'\b(?:Bucket|S_00d05020_Queue)\b', 'hkQueue128', s)
+    for old, new in (('unk04', 'm_pRayCursor'), ('unk08', 'm_pFirstNode'),
+                     ('unk0C', 'm_pTail'), ('unk10', 'm_iNodeCount')):
+        for name in ('bucket', 'queue'):
+            s = s.replace(name + '->' + old, name + '->' + new)
+    for index in ('m_pFirstNode', 'm_pTail'):
+        s = s.replace(f'Item* destination = (Item*)(bucket->unk00 + bucket->{index} * 0x80)',
+                      f'auto* destination = &bucket->m_data[bucket->{index}]')
+        s = s.replace(f'*(Item*)((char*)queue->unk00 + (queue->{index} << 7)) = localJob;',
+                      f'std::memcpy(&queue->m_data[queue->{index}], &localJob, sizeof(localJob));')
+    s = s.replace('*destination = item.payload;', 'std::memcpy(destination, &item.payload, sizeof(item.payload));')
+    return '#include <cstring>\n' + s + '''
+static_assert(offsetof(Registry, buckets) == 0x2c);
+static_assert(offsetof(S_00d05020_DynamicData, m_kQueues) == 0x2c);
+static_assert(sizeof(Item) == 128);
+'''
+
+
 def port_memory_copy(s, path):
     header = '#include "fnv_win32_hk_copy.h"\n'
     if path == STRING:
@@ -77,6 +124,7 @@ def port_memory_copy(s, path):
                       'aiMinCapacity * sizeof(S_00d056a0_Elem)));')
         s = s.replace('hkDeallocateChunk<S_00d056a0_Elem>(m_data, m_pRayCursor);',
                       'hkMemoryRouter::getInstance().heap().blockFree(m_data, m_pRayCursor * sizeof(S_00d056a0_Elem));')
+        s = _job_queue(s)
     if path == 'src/staging/blk_00cc0000_o2.cpp':
         s = s.replace('void __cdecl AllocateFillBlock(void* dst, int value, unsigned int size);', '')
         s = s.replace('AllocateFillBlock(pose->m_pModelPose.m_data, *p, (unsigned int)(count * 3 * 16));',

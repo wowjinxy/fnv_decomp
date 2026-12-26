@@ -38,6 +38,7 @@ def main():
         code += function((src / STRING).read_text(encoding='latin1'), '// @fnv 0x00cb1260')
         jobs = (src / JOBS).read_text(encoding='latin1')
         code += function(jobs, 'struct S_00d056a0_Elem\n{') + ';\n'
+        code += function(jobs, 'struct S_00d05020_Job\n{') + ';\n'
         code += function(jobs, 'struct hkQueue128\n{') + ';\n'
         code += function(jobs, '// @fnv 0x00d056d0')
         reader = (src / READER).read_text(encoding='latin1')

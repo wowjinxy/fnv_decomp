@@ -4157,3 +4157,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: compare D056D0 queue receivers (Bucket and S_00d05020_Queue)
   to the five-word queue, including first allocation and full rings.
   Link log SHA256: a06269a8c43f18ed0638807b85a94ab21b84211200a505ce076da4d303a07da7.
+
+### 2026-12-26: Win32 job queue capacity receivers
+
+* PC D04A80, D04BD0, D04E80 and D05020 reach D056D0. The queue
+  array starts at +2c, stride 20, and each front/back copy moves
+  32 dwords. Preserve the external job argument type. Twelve COFF
+  capacity references (10 Bucket, two S_00d05020_Queue) now reach
+  the single in-object hkQueue128 provider. Leave other pools apart.
+* hkjob26a -> hkring26a, unit 1839. Strict link with 3020 inputs:
+  120030 -> 120028 (-2 names, none added); 567 duplicates unchanged,
+  1431 startup stops/7180 visited unchanged. Gamebryo 14-provider
+  link 0/0. The full game remains unlinked.
+* test_hk_constraint_owner.py /Od and /O2 checked queue ordering
+  on every insertion from either end, including initial capacity
+  eight and doubling at the ninth job, plus prior growth and owner
+  checks. Next: verify D057A0/D057F0 enqueue and D05490 initial
+  allocation separately before connecting further job pool callers.
+  Link log SHA256: a7b759259f4a941dae02b32c99e3c39f37f570b2c0512b96e186d8771f7e1816.

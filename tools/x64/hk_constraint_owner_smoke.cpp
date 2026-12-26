@@ -245,6 +245,26 @@ static void checkJobGrowth(bhkMemoryAllocator& heap, int start, int count, int m
     heap.blockFree(queue.m_data, queue.m_pRayCursor * 128);
 }
 
+static void checkEnqueue(bhkMemoryAllocator& heap, bool front)
+{
+    hkQueue128 queue{};
+    for (int i = 0; i < 9; ++i) {
+        S_00d05020_Job job;
+        std::memset(&job, i + 1, sizeof(job));
+        if (front) queue.enqueueInFront(job);
+        else queue.enqueue(job);
+        assert(queue.m_pRayCursor == (i < 8 ? 8 : 16));
+        assert(queue.m_iNodeCount == i + 1);
+        for (int j = 0; j <= i; ++j) {
+            int slot = (j + queue.m_pFirstNode) % queue.m_pRayCursor;
+            auto* bytes = reinterpret_cast<const unsigned char*>(&queue.m_data[slot]);
+            for (int k = 0; k < 128; ++k)
+                assert(bytes[k] == (front ? i - j + 1 : j + 1));
+        }
+    }
+    heap.blockFree(queue.m_data, 16 * 128);
+}
+
 int main()
 {
     for (int value : {-1, 0, 0x20, 0xcd, 0x1234}) {
@@ -280,6 +300,8 @@ int main()
     checkJobGrowth(heap, 1, 2, 5);
     checkJobGrowth(heap, 3, 3, 9);
     checkJobGrowth(heap, 2, 4, 8);
+    checkEnqueue(heap, false);
+    checkEnqueue(heap, true);
     checkInsert(heap);
     checkRemoval(false);
     checkRemoval(true);
