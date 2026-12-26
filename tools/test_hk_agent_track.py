@@ -7,6 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_hk_relocation_support import native_support
 from test_vector_checks import release_image
 from x64_hk_constraint_array import BACKWARD
+from x64_hk_feature_cache import TREE
 from x64_hk_owner import STATE
 from x64_hk_pair import MACHINE
 from x64_hk_transformed import PROCESS
@@ -19,7 +20,7 @@ def main():
     with TemporaryDirectory(prefix='hk-nntrack-') as folder:
         temp = Path(folder)
         src = temp / 'sources'
-        prepare_selected_tree(ROOT, src, [MACHINE, array, PROCESS, BACKWARD, STATE], 'x86')
+        prepare_selected_tree(ROOT, src, [MACHINE, array, PROCESS, BACKWARD, STATE, TREE], 'x86')
         p = (src / PROCESS).read_text(encoding='latin1')
         sector = p[p.index('__forceinline void* __cdecl hkpAgent1nSector::operator new'):
                    p.index('__forceinline FourByteState* hkpAgent1nSector::getBegin')]
@@ -32,7 +33,11 @@ def main():
         moves = back[:back.index('void __cdecl FUN_00ec61c0();')]
         state = (src / STATE).read_text(encoding='latin1') + '\n'
         assert p.count('::hkSimulationOutOfMemory()') == 2
-        (temp / 'child_heap.inl').write_text(moves + state + sector, encoding='latin1')
+        tree = (src / TREE).read_text(encoding='latin1')
+        start = tree.index('void FnvHkFeatureCache::flip()')
+        feature = '#include <fnv_win32_hk_feature_cache.h>\n' + tree[start:tree.index('\n}', start) + 2]
+        assert p.count('m_kGskCache.flip();') == 2
+        (temp / 'child_heap.inl').write_text(moves + state + sector + feature, encoding='latin1')
         s = (src / MACHINE).read_text(encoding='latin1')
         owner = (src / array).read_text(encoding='latin1')
         end = '}  // namespace fnv_00c909d0'

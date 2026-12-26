@@ -4763,3 +4763,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   archive declaration. No full-game image.
 * Next: verify D2EB50 feature cache layout at both contact flips.
   Link log SHA256: b1c57973391cc6cb3a79c58a3fd9383c1a4cbac0d7ea75bbe39c3951351b7226.
+
+### 2026-12-26: Win32 time-of-impact feature cache
+
+* DA5155 and DA63C5 both call D2EB50 at output+3040 after negating
+  xyz of the separating normal at +3020. Both compiled calls address
+  the same +30 cache within the +3010 record. Keep the 16-byte slot
+  aligned while sharing a four-index payload and the nibble exchange.
+* hkmove26b -> hkfeature26a (2 units, 3020 inputs): 119727 -> 119725
+  unresolved (-2, none added); 566 duplicates, 1431 startup stops /
+  7180 reached unchanged. Gamebryo 0/0 and dynamics COFF checks passed.
+  /Od and /O2 processor and track tests passed, including all 1536
+  count/packed-byte cases, guards and double flip. No game image.
+* Next: compare DA4920 and both transform inversion paths.
+  Link log SHA256: 491ccfbb6b8a9fd28a8d4b7b588112d8977d5ba484d88b009f3fccdce436d2d3.

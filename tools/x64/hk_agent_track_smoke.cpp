@@ -177,6 +177,33 @@ static void checkSplitStorage(Heap& heap)
     }
 }
 
+static void checkCacheFlip()
+{
+    struct alignas(16) Slot {
+        FnvHkFeatureCache cache;
+        unsigned guard;
+    };
+    static_assert(sizeof(Slot) == 16);
+    for (unsigned char a = 1; a <= 3; ++a)
+        for (unsigned char b = 1; a + b <= 4; ++b)
+            for (int packed = 0; packed < 256; ++packed) {
+                Slot slot = {{{1, 2, 3, 4}, a, b, static_cast<unsigned char>(packed), 0xfe}, 0xdeadbeef};
+                const Slot before = slot;
+                auto& cache = slot.cache;
+                cache.flip();
+                assert(cache.countA == b && cache.countB == a);
+                assert(cache.packedDimensions == (packed % 16 * 16 + packed / 16));
+                assert(cache.trailing == 0xfe && slot.guard == before.guard);
+                const int last = a + b - 1;
+                for (int i = 0; i < 4; ++i) {
+                    const bool reverse = (i == 0 || i == last || (a == 2 && b == 2));
+                    assert(cache.vertices[i] == before.cache.vertices[reverse ? last - i : i]);
+                }
+                cache.flip();
+                assert(std::memcmp(&slot, &before, sizeof(slot)) == 0);
+            }
+}
+
 static void checkMoves()
 {
     alignas(8) unsigned char actual[80], expected[80];
@@ -199,6 +226,7 @@ static void checkMoves()
 int main()
 {
     checkMoves();
+    checkCacheFlip();
     Heap heap;
     hkMemoryRouter router;
     router.setHeap(&heap);
