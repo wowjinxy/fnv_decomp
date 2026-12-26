@@ -55,7 +55,7 @@ def port_sweep(source, path):
         b = source.index('#include <xmmintrin.h>', a)
         if '@fnv' in source[a:b] or source[a:b].count('CacheOwner::calcAabbCacheInternal') != 1:
             raise ValueError(path)
-        return source[:a] + source[b:]
+        return _retire_batch(source[:a] + source[b:], 'struct SweepDeltaPair {', '0x00d12b80')
     if path == RAY:
         return _quantization(source)
     if path == SCALE:
@@ -120,6 +120,9 @@ def port_sweep(source, path):
         replace_range('struct S4ef0Allocator {', 'inline void* __cdecl operator new(size_t, void* storage)',
                       '0x00d14ef0')
         replace_range('namespace fnv_00d154a0 {', '// @fnv 0x00d11000', '0x00d154a0')
+        replace_range('struct ObjPrefix {', '// @fnv 0x00d11000', '0x00d12040')
+        replace_range('extern __m128 DAT_010c44d0;', 'void __cdecl ResizeAudioStream(void* mem,void* array,',
+                      '0x00d10f00')
         replace_range('namespace fnv_00d159a0 {', '}  // namespace fnv_00d159a0', '0x00d159a0')
         source = source.replace('}  // namespace fnv_00d159a0\n', '')
         return _quantization(_retire_batch(source, 'extern float DAT_0104da48;', '0x00d18400'))
@@ -162,6 +165,11 @@ def port_sweep(source, path):
     replace_range('struct CacheNode {', '#include <xmmintrin.h>', '0x00d15f10')
     replace_range('struct Entry4 { unsigned short value;', '// Retained: using the shared ShiftAllObjects',
                   '0x00d142b0')
+    replace_range('// Retained: using the shared ShiftAllObjects', 'extern "C" void _ReadBarrier();', '0x00d175f0')
+    replace_range('struct UnkRet {', '// @fnv 0x00d10ad0', '0x00d11bc0')
+    replace_range('struct PairEntry {', 'struct FnvNode {', '0x00d11c10')
+    replace_range('struct FnvNode {', 'namespace fnv_00d11d00 {', '0x00d11c60')
+    replace_range('namespace fnv_00d11d00 {', '#include "fnv_win32_hk_sweep.inl"', '0x00d11d00')
     replace_range('struct S_00d19d90_Class {', '// hkp3AxisSweep endpoint (Havok', '0x00d19d90')
     replace_range('// hkp3AxisSweep endpoint (Havok', '// Recursive quicksort partition', '0x00d19ef0')
     replace_range('struct SweepMerge {', '// The compiler emits the scalar deleting', '0x00d19e40')

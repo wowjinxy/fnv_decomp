@@ -80,15 +80,19 @@ void hkp3AxisSweep::addObject(hkpBroadPhaseHandle* object, const hkAabb& aabb,
     addObject(object, packed, pairs); // virtual slot 5
 }
 
-// @fnv 0x00d142b0
-void hkp3AxisSweep::addObject(hkpBroadPhaseHandle* object, const hkAabbUint32& box,
-                              hkArray<BroadPhaseCastCollector>& pairs) {
-    unsigned short lo[3], hi[3];
+static void unpackSweepBox(const hkAabbUint32& box, unsigned short* lo, unsigned short* hi) {
     for (int i = 0; i < 3; ++i) {
         lo[i] = static_cast<unsigned short>((box.m_kMinimumCorner[i] >> 15) & 0xfffe);
         const unsigned top = box.m_kMaximumCorner[i] >> 15;
         hi[i] = static_cast<unsigned short>((top == 0xffff ? top : top + 1) | 1);
     }
+}
+
+// @fnv 0x00d142b0
+void hkp3AxisSweep::addObject(hkpBroadPhaseHandle* object, const hkAabbUint32& box,
+                              hkArray<BroadPhaseCastCollector>& pairs) {
+    unsigned short lo[3], hi[3];
+    unpackSweepBox(box, lo, hi);
     const int id = nodeCount;
     auto& heap = hkMemoryRouter::getInstance().heap();
     if (id == (nodeCapacity & 0x3fffffff))

@@ -142,11 +142,6 @@ static void check(int count, int shift, bool round) {
     hkMemoryRouter::getInstance().setHeap(nullptr);
 }
 
-// Only this fixture owns the output array; exercise both storage policies.
-template<> hkArray<hkAabb>::~hkArray() {
-    releaseSweepArray(*this, sizeof(hkAabb));
-}
-
 __declspec(noinline) static void boxes(hkpBroadPhase& phase) {
     auto& s = static_cast<hkp3AxisSweep&>(phase);
     s.scale = _mm_setr_ps(2, 4, 8, 0);
@@ -188,11 +183,6 @@ __declspec(noinline) static void boxes(hkpBroadPhase& phase) {
         assert(!std::memcmp(out.m_data + 1, &box, sizeof box));
         assert(!std::memcmp(out.m_data + 2, &last, sizeof last));
     }
-}
-
-// The fixture owns the output, including any storage grown by ReQuery.
-template<> hkArray<BroadPhaseCastCollector>::~hkArray() {
-    releaseSweepArray(*this, sizeof(BroadPhaseCastCollector));
 }
 
 struct Scratch final : bhkMemoryAllocator {
@@ -770,6 +760,162 @@ __declspec(noinline) static void compact(hkpBroadPhase& phase, hkMemoryRouter& r
     checkEndpoints(s, 1);
 }
 
+__declspec(noinline) static void crossings(hkpBroadPhase& phase, bool packed) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    hkVector4 zero, scale;
+    zero.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(zero, zero, scale);
+    hkArray<BroadPhaseCastCollector> added, removed;
+    hkpBroadPhaseHandle h[3];
+    hkpBroadPhaseHandle* input[] = {h, h+1, h+2};
+    phase.UpdateAabbs(nullptr, nullptr, 0, added, removed);
+    phase.UpdateAabbsUint32(nullptr, nullptr, 0, added, removed);
+    auto box = [](int axis, int lo, int hi) {
+        auto b = packedBox(10, 100);
+        b.m_kMinimumCorner[axis] = lo << 15;
+        b.m_kMaximumCorner[axis] = hi << 15;
+        return b;
+    };
+    auto move = [&](int axis, int lo, int hi, int n = 1) {
+        hkAabb f[3];
+        hkAabbUint32 p[3];
+        for (int i = 0; i < n; ++i) {
+            p[i] = box(axis, lo + i*200, hi + i*200);
+            f[i].m_kMinimumCorner.m_vComponents = _mm_set1_ps(10);
+            f[i].m_kMaximumCorner.m_vComponents = _mm_set1_ps(100);
+            f[i].m_kMinimumCorner.m_vComponents.m128_f32[axis] = float(lo + i*200);
+            f[i].m_kMaximumCorner.m_vComponents.m128_f32[axis] = float(hi + i*200);
+        }
+        added.m_iElementCount = removed.m_iElementCount = 0;
+        if (packed) phase.UpdateAabbsUint32(input, p, n, added, removed);
+        else phase.UpdateAabbs(input, f, n, added, removed);
+        checkEndpoints(s);
+    };
+    auto expect = [&](const hkArray<BroadPhaseCastCollector>& out, int first, int second = 0) {
+        assert(out.m_iElementCount == (first ? (second ? 2 : 1) : 0));
+        for (int i = 0; i < out.m_iElementCount; ++i) {
+            assert(out.m_data[i].m_kPointA == h);
+            assert(out.m_data[i].m_kPointB == h + (i ? second : first));
+        }
+    };
+    for (int axis = 0; axis < 3; ++axis) {
+        for (int i = 0; i < 3; ++i)
+            phase.addObject(h+i, box(axis, 10 + 200*i, 100 + 200*i), added);
+        move(axis, 610, 700);
+        expect(added, 1, 2);
+        expect(removed, 1, 2);
+        move(axis, 10, 100);
+        expect(added, 2, 1);
+        expect(removed, 2, 1);
+        move(axis, 210, 300);
+        expect(added, 1);
+        expect(removed, 0);
+        move(axis, 210, 300);
+        expect(added, 0);
+        expect(removed, 0);
+        move(axis, 10, 100, 3);
+        expect(added, 0);
+        expect(removed, 1);
+        for (auto& handle : h) phase.RemoveBroadPhaseObject(&handle, removed);
+        checkEndpoints(s);
+        // Cross a separated box on the moving axis, once for each
+        // possible separation axis. Neither crossing can report a pair.
+        for (int other = 0; other < 3; ++other) {
+            if (other == axis) continue;
+            phase.addObject(h, box(axis, 10, 100), added);
+            auto far = box(axis, 210, 300);
+            far.m_kMinimumCorner[other] = 500u << 15;
+            far.m_kMaximumCorner[other] = 600u << 15;
+            phase.addObject(h + 1, far, added);
+            move(axis, 410, 500);
+            expect(added, 0);
+            expect(removed, 0);
+            phase.RemoveBroadPhaseObject(h + 1, removed);
+            phase.RemoveBroadPhaseObject(h, removed);
+        }
+    }
+    auto& list = static_cast<FnvSweepMarker*>(s.unkD8)->overlaps;
+    phase.addObject(h, packedBox(100, 200), added);
+    move(0, 100, 40000);
+    assert(list.m_iElementCount == 1 && list[0] == h->m_id);
+    expect(added, 0);
+    move(0, 39000, 40000);
+    assert(!list.m_iElementCount);
+    expect(removed, 0);
+    move(0, 100, 200);
+    assert(!list.m_iElementCount);
+    expect(added, 0);
+    expect(removed, 0);
+    phase.RemoveBroadPhaseObject(h, removed);
+}
+
+__declspec(noinline) static void shiftObjects(hkpBroadPhase& phase) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    hkVector4 zero, scale, distance;
+    zero.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(zero, zero, scale);
+    hkArray<BroadPhaseCastCollector> pairs;
+    hkpBroadPhaseHandle a, b;
+    phase.addObject(&a, packedBox(40, 50), pairs);
+    phase.addObject(&b, packedBox(10, 20), pairs);
+    distance.m_vComponents = _mm_setr_ps(-3.75f, 3.75f, -0.75f, 42);
+    phase.ShiftAllObjects(distance, distance, pairs);
+    const float expected[] = {-4, 2, 0, 42};
+    assert(!std::memcmp(&distance, expected, sizeof expected));
+    checkEndpoints(s);
+    assert(s.axis0[1].m_uiFilterValue == 6 && s.axis1[1].m_uiFilterValue == 12);
+    assert(s.axis2[1].m_uiFilterValue == 10 && !pairs.m_iElementCount);
+    distance.m_vComponents = _mm_setr_ps(-80, 0, 0, 0);
+    phase.ShiftAllObjects(distance, distance, pairs);
+    // D17722 reorders only at 0 and 0xfffd, not at 1. The clipped
+    // highs retain their original scan order, unlike an ordinary move.
+    const hkp3AxisSweep::EndPoint clipped[] = {{0,0},{0,1},{0,2},{1,2},{1,1},{0xfffd,0}};
+    assert(s.m_axis0.m_iElementCount == 6 && !std::memcmp(s.axis0, clipped, sizeof clipped));
+    assert(s.nodes[a.m_id].m_usValue08 == 1 && s.nodes[a.m_id].m_usValue0A == 4);
+    assert(s.nodes[b.m_id].m_usValue08 == 2 && s.nodes[b.m_id].m_usValue0A == 3);
+    assert(pairs.m_iElementCount == 1 && pairs[0].m_kPointA == &a && pairs[0].m_kPointB == &b);
+    phase.RemoveBroadPhaseObject(&b, pairs);
+    phase.RemoveBroadPhaseObject(&a, pairs);
+    checkEndpoints(s);
+    pairs.m_iElementCount = 0;
+    phase.addObject(&a, packedBox(65500, 65510), pairs);
+    phase.addObject(&b, packedBox(65470, 65480), pairs);
+    distance.m_vComponents = _mm_setr_ps(80, 0, 0, 0);
+    phase.ShiftAllObjects(distance, distance, pairs);
+    const hkp3AxisSweep::EndPoint top[] = {{0,0},{65532,2},{65532,1},{65533,1},{65533,2},{65533,0}};
+    assert(s.m_axis0.m_iElementCount == 6 && !std::memcmp(s.axis0, top, sizeof top));
+    assert(s.nodes[a.m_id].m_usValue08 == 2 && s.nodes[a.m_id].m_usValue0A == 3);
+    assert(s.nodes[b.m_id].m_usValue08 == 1 && s.nodes[b.m_id].m_usValue0A == 4);
+    assert(pairs.m_iElementCount == 1 && pairs[0].m_kPointA == &b && pairs[0].m_kPointB == &a);
+    phase.RemoveBroadPhaseObject(&a, pairs);
+    phase.RemoveBroadPhaseObject(&b, pairs);
+    checkEndpoints(s);
+
+    // Non-integral shift, aliased input/output. Low and high offsets
+    // use different scales, and W is negated twice in the returned shift.
+    scale.m_vComponents = _mm_setr_ps(2, 4, 8, 16);
+    phase.Set32BitOffsetAndScale(zero, zero, scale);
+    pairs.m_iElementCount = 0;
+    phase.addObject(&a, packedBox(10, 100), pairs);
+    distance.m_vComponents = _mm_setr_ps(3.75f, -3.75f, 0.f, -8.f);
+    phase.ShiftBroadPhase(distance, distance, pairs);
+    const float result[] = {4, -2, -0.f, -8};
+    const float low[] = {-4, 2, 0, 8};
+    assert(!std::memcmp(&distance, result, sizeof result));
+    assert(!std::memcmp(&s.offset, low, sizeof low) && !std::memcmp(&s.m_offsetLow32bit, low, sizeof low));
+    for (int i = 0; i < 4; ++i) {
+        const float inv = i == 3 ? 1.f : 1.f / scale.m_vComponents.m128_f32[i];
+        assert(std::fabs(s.m_offsetHigh.m128_f32[i] - (low[i] + 1.f)) < 1.e-6f);
+        assert(std::fabs(s.m_offsetHigh32bit.m128_f32[i] - (low[i] + inv)) < 1.e-6f);
+    }
+    assert(s.axis0[1].m_uiFilterValue == 6 && s.axis1[1].m_uiFilterValue == 12);
+    assert(s.axis2[1].m_uiFilterValue == 10 && !pairs.m_iElementCount);
+    phase.RemoveBroadPhaseObject(&a, pairs);
+    checkEndpoints(s);
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -789,6 +935,8 @@ static void mutations(hkMemoryRouter& router) {
     lo.m_vComponents = _mm_setzero_ps();
     hi.m_vComponents = _mm_set1_ps(65532.f);
     auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    crossings(*phase, false);
+    crossings(*phase, true);
     batchEdit(*phase);
     batchPairs(static_cast<hkp3AxisSweep&>(*phase));
     edit(*phase);
@@ -801,6 +949,7 @@ static void mutations(hkMemoryRouter& router) {
     checkEndpoints(static_cast<hkp3AxisSweep&>(*phase));
     batchEdit(*phase);
     batchGrowth(*phase, router);
+    shiftObjects(*phase);
     delete phase;
     phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
     growth(*phase);

@@ -3282,3 +3282,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   D11C60/D11D00 (X), D11BC0/D11C10 (Y/Z). Verify their marker handling
   and pair order separately before connecting the three callers.
   Link log SHA256: eaf98574c4f0767e43a65866755893dcf803d7e5809517645cc179c7d8df790f.
+
+### 2026-12-26: Win32 sweep crossings and world shifts
+
+* D12040/D12B80 and D175F0 share 36 crossing sites. Per axis expand
+  low then high, contract high then low. Equal keys reorder by ID
+  without events. X uses packed Y/Z subtraction and D11C60/D11D00
+  marker lists, Y and Z use 16-bit signs and D11BC0/D11C10 pairs.
+  Preserve moving handle first, including both events on a full crossing.
+  D10F00 calls slot 20 with a sign flip and updates both offset sets
+  using the applied displacement. COFF slots 10/11/20/21, ret 14h/0Ch
+  and marker/ordinary cleanup 0Ch/4 match PC.
+* hkdefrag26b -> hkcross26c: 2091-2095, 2130, 2323 rebuilt. Strict
+  120474 -> 120457 (-17 names, -19 mentions), no new names, unchanged
+  567 duplicates and 1431 startup stops (7180 visited). No EXE.
+  Staged and fresh /Od and /O2 sweep tests passed: both box types,
+  separated axes, marker crossings, shifts to either boundary and
+  aliased output. D17722 reorders only 0 and FFFD; 1 and FFFC retain
+  scan order. Use native array teardown, not fixture specializations.
+  Locks and ragdoll tests passed. No gameplay test. Large shifts that
+  push tagged markers to the boundary are outside the tested inputs.
+  Next: D16C50 swept box and D16300 ray slots; check collector ABI,
+  cache source and the local DAT_010162c0 reference against PC.
+  Link log SHA256: b4c1b31d1890e66722df32af1762dce4964c94274ce2f10ad4bbc2b406ec3ab1.
