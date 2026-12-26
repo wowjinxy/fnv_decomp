@@ -356,6 +356,59 @@ static void growth(hkpBroadPhase& phase) {
     }
 }
 
+struct QueryCollector final : hkpBroadPhaseCastCollector {
+    const hkpBroadPhaseHandle* results[132]{};
+    int count = 0;
+    float ReleaseCollector(const hkpBroadPhaseHandle* handle, int index) override {
+        assert(index == 0 && count < 132);
+        results[count++] = handle;
+        return count & 1 ? 0.f : -1.f;
+    }
+};
+
+__declspec(noinline) static void query(hkpBroadPhase& phase) {
+    auto& sweep = static_cast<hkp3AxisSweep&>(phase);
+    hkVector4 zero, scale;
+    zero.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(zero, zero, scale);
+    hkpBroadPhaseHandle objects[130];
+    auto check = [&](float x, float y, float z, float high, int first, int count) {
+        hkAabb box;
+        box.m_kMinimumCorner.m_vComponents = _mm_setr_ps(x, y, z, 1000);
+        box.m_kMaximumCorner.m_vComponents = _mm_setr_ps(high, y, z, -1000);
+        BroadPhaseCastCollector borrowed[] = {{objects, objects}};
+        hkArray<BroadPhaseCastCollector> pairs(borrowed, 1, 1);
+        phase.FindOverlappingPairs(box, pairs);
+        QueryCollector collector;
+        sweep.CollectAabbCastResults(box, &collector);
+        assert(collector.count == count && pairs.m_iElementCount == count + 1);
+        assert(pairs.m_data[0].m_kPointA == objects && pairs.m_data[0].m_kPointB == objects);
+        assert((pairs.m_data == borrowed) == (count == 0));
+        for (int i = 0; i < count; ++i) {
+            assert(!pairs.m_data[i + 1].m_kPointA);
+            assert(pairs.m_data[i + 1].m_kPointB == objects + first + i);
+            assert(collector.results[i] == objects + first + i);
+        }
+    };
+    check(-100, 50, 50, 80000, 0, 0);
+    hkArray<BroadPhaseCastCollector> pairs;
+    for (int i = 0; i < 130; ++i) {
+        const unsigned x = 32768 + 8*i;
+        phase.addObject(objects + i, packedBox(x, x + 4), pairs);
+    }
+    assert(!pairs.m_iElementCount);
+    check(-100, 50, 50, 80000, 0, 130);
+    check(32768, 10, 100, 32768, 0, 1);
+    check(32772, 100, 10, 32772, 0, 1);
+    check(32774, 10, 100, 32774, 0, 0);
+    check(32776, 20, 20, 32800, 1, 4);
+    check(32776, 102, 20, 32800, 0, 0);
+    check(32776, 20, 6, 32800, 0, 0);
+    for (int i = 129; i >= 0; --i) phase.RemoveBroadPhaseObject(objects + i, pairs);
+    check(0, 50, 50, 65532, 0, 0);
+}
+
 static void mutations(hkMemoryRouter& router) {
     bhkMemoryAllocator heap, temp;
     router.setHeap(&heap);
@@ -368,6 +421,10 @@ static void mutations(hkMemoryRouter& router) {
     delete phase;
     phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
     growth(*phase);
+    query(*phase);
+    delete phase;
+    phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 4);
+    query(*phase);
     delete phase;
     hkp3AxisSweep::Node nodes[] = {{2,3,4,5,0x8000,0x7fff,123}};
     hkp3AxisSweep::Node cut{2,2,4,4,0x8000,0x8002,456};

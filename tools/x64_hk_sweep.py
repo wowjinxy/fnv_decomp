@@ -2,7 +2,20 @@
 SWEEP = 'src/havok/physics/collide/broadphase/3axissweep/hkp3axissweep.cpp'
 SCALE = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
 INTERVAL = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant.cpp'
+RAY = SWEEP[:-4] + '_gs_nogs_variant.cpp'
 PHANTOM = 'src/havok/physics/dynamics/phantom/hkpphantom.cpp'
+
+
+def _quantization(source):
+    for suffix in ('70', '90'):
+        source = source.replace(f'extern float DAT_011b37{suffix}[4];\n', '')
+        source = source.replace(f'extern __m128 DAT_011b37{suffix};\n', '')
+    source = source.replace('_mm_load_ps(DAT_011b3790)', 'fnv_sweep::clip')
+    source = source.replace('const Vec33& bias=*(const Vec33*)DAT_011b3770;',
+                            'Vec33 bias; bias.data=fnv_sweep::bias;')
+    source = source.replace('DAT_011b3790', 'fnv_sweep::clip').replace('DAT_011b3770', 'fnv_sweep::bias')
+    source = source.replace('static const __m128 batchSweepBias={65536.0f,65536.0f,65536.0f,65536.0f};\n', '')
+    return '#include "fnv_win32_hk_quant.h"\n' + source.replace('batchSweepBias', 'fnv_sweep::bias')
 
 
 def _searches(source, path):
@@ -14,23 +27,16 @@ def _searches(source, path):
             raise ValueError(f'{path}: unexpected mapped helper')
         source = source[:a] + replacement + source[b:]
 
-    remove('struct S4ef0Axis :', 'struct S4ef0Handle;',
-           'struct S4ef0Axis : hkArrayBase<Entry> {};\n')
     remove('void __fastcall ToggleBit(int index,void* storage)',
            'struct Holder {' if path == SCALE else 'struct BatchSweepKey {')
     remove('__declspec(noinline) void* SortArr15::LowerBoundEntry(', 'union PackedBatchBounds')
     source = source.replace('    __declspec(noinline) void* LowerBoundEntry(void* begin, void* end, int thresh);\n', '')
-    source = source.replace('axis.LowerBoundEntry(', 'sweepLowerBound(')
     source = source.replace('sa->LowerBoundEntry(', 'sweepLowerBoundRaw(')
     if path == INTERVAL:
-        remove('__declspec(noinline) Entry* Axis154::LowerBoundEntry(', '}  // namespace fnv_00d154a0')
-        source = source.replace('    Entry* LowerBoundEntry(Entry*, Entry*, int);\n', '')
         source = source.replace('    Endpoint* LowerBoundEntry(Endpoint* first, Endpoint* last, unsigned int value);\n', '')
         source = source.replace('ax.LowerBoundEntry(', 'sweepLowerBound(')
-        source = source.replace('Entry* res=LowerBoundEntry(base+1', 'const Entry* res=sweepLowerBound(base+1')
-        source = source.replace('res=LowerBoundEntry(base+1', 'res=sweepLowerBound(base+1')
     if (source.count('LowerBoundEntry(') != 1 or source.count('sweepLowerBoundRaw(') != 4 or
-            source.count('sweepLowerBound(') != (10 if path == INTERVAL else 4)):
+            source.count('sweepLowerBound(') != (4 if path == INTERVAL else 0)):
         raise ValueError(f'{path}: sweep search callers changed')
     source = source.replace('struct S_00d19d90_Class {', '''static_assert(sizeof(Entry) == 4 && offsetof(Entry, key) == 0);
 static_assert(sizeof(Endpoint) == 4 && offsetof(Endpoint, value) == 0);
@@ -40,10 +46,15 @@ struct S_00d19d90_Class {''')
 
 
 def port_sweep(source, path):
-    if path in (INTERVAL, SCALE):
-        source = _searches(source, path)
+    if path == RAY:
+        return _quantization(source)
     if path == SCALE:
-        # Only the tail belongs to D11020. Keep the bit and search helpers.
+        # This variant also carries unused inline copies of the query code.
+        a = source.index('struct S4ef0Allocator {')
+        b = source.index('inline void* __cdecl operator new(size_t, void* storage)', a)
+        if '@fnv' in source[a:b]:
+            raise ValueError(path)
+        source = _quantization(_searches(source[:a] + source[b:], path))
         head, tail = source.split('extern "C" const float DAT_010cd5b0;')
         if tail.count('// @fnv ') != 1 or '// @fnv 0x00d11020' not in tail:
             raise ValueError(path)
@@ -90,7 +101,10 @@ def port_sweep(source, path):
                       '0x00d10b30')
         replace_range('struct BpBoundNode {', 'int fnv_FloatToInt(float fValue);', '0x00d10d10')
         replace_range('int fnv_FloatToInt(float fValue);', 'extern float DAT_011b3770[4];', '0x00d114e0')
-        return source
+        replace_range('struct S4ef0Allocator {', 'inline void* __cdecl operator new(size_t, void* storage)',
+                      '0x00d14ef0')
+        replace_range('namespace fnv_00d154a0 {', '// @fnv 0x00d11000', '0x00d154a0')
+        return _quantization(_searches(source, path))
     replace_range('struct SpawnedObject {', '// Writes the smallest of v[0]', '0x00d182a0',
                   '#include "fnv_win32_hk_sweep.inl"\n\n')
     replace_range('void __cdecl hkMemoryRouter_easyFree(void*, void*) throw();',

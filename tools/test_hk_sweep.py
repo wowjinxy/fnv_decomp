@@ -33,6 +33,9 @@ def main():
 
         assert '#include "fnv_win32_hk_sweep.inl"' in read(SWEEP)
         impl = function(read(CHECK), '// @fnv 0x00cf6d30')
+        world = ROOT / 'src/havok/physics/dynamics/world/util/aabbtree/hkpaabbtreeworldmanager.cpp'
+        impl += next(line for line in world.read_text(encoding='latin1').splitlines()
+                     if line.startswith('inline hkpBroadPhaseCastCollector::~')) + '\n'
         sweep = read(SWEEP)
         impl += sweep[sweep.index('typedef hkp3AxisSweep::Node SweepEdgeNode;'):
                       sweep.index('extern "C" int __cdecl hkStatisticsCollector_getAllocatedSize')]
@@ -46,7 +49,7 @@ def main():
         tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
                   'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
-                  'addObject', 'RemoveBroadPhaseObject'}
+                  'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue
@@ -67,7 +70,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'sweep factory, bounds, markers, intervals, add/remove, growth, requery and ownership passed')
+            print('Win32', mode, 'sweep lifecycle, intervals, mutations, pair/collector queries and ownership passed')
 
 
 if __name__ == '__main__':

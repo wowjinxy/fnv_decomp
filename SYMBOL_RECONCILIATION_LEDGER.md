@@ -3135,3 +3135,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Lock and ragdoll checks passed. Next: D14EF0 pair output; the virtual
   method itself is not yet connected. No in-game simulation.
   Link log SHA256: ffd89d00e7f8fe7dae4f20b1e49819e85301f11b87a432988f5782cf54b0eb57.
+
+### 2026-12-26: Win32 box query results and collector callbacks
+
+* D14EF0 returns pairs with a null first handle; D154A0 invokes slot
+  one with (handle, 0) and discards its float. Both scan by node ID,
+  seed from markers and perform four D10EA0 bounds searches. Verified
+  compiled sweep slots 17/29 against the PC table at 010CD5CC.
+  Both 16-byte constants at 011B3770 and 011B3790 match the compiled
+  data; eight PC readers including ray cast use those aligned vectors.
+* hksearch26b -> hkquery26b: rebuilt 2091-2094, 2130, 2323 of 3020.
+  120518 -> 120506 (-12 names, -13 mentions), none added. Same 567
+  duplicate names, 1431 startup stops (7180 visited). Still no EXE.
+  Fresh and staged Win32 sweep /Od and /O2 passed 130-object queries
+  with/without markers, empty and clipped ranges, signed boundary,
+  append/growth, axis separation, callback order and nonpositive
+  callback results. No game simulation. Next: D159A0 AABB cache layout.
+  Link log SHA256: 5d31ac7adf1c9624b1a65691f26c061fd9dc95bf22333338fb56eaae9aebb4f2.

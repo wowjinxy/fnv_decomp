@@ -1,11 +1,17 @@
 #include "hkp3AxisSweep.h"
 #include "hkAabb.h"
+#include "fnv_win32_hk_quant.h"
 #include "hkpBroadPhaseHandle.h"
 #include "fnv_win32_hk_pair.h"
 #include "fnv_win32_hk_sweep.h"
 #include "hkMemoryRouter.h"
 #include <cstring>
 #include <new>
+
+namespace fnv_sweep {
+const __m128 bias = {65536.f, 65536.f, 65536.f, 65536.f};
+const __m128 clip = {65532.f, 65532.f, 65532.f, 65532.f};
+}
 
 namespace {
 struct FnvSweepMarker {
@@ -64,8 +70,8 @@ hkp3AxisSweep::hkp3AxisSweep(const int* worldMin, const int* worldMax, int numMa
     for (int step = 0; step < 23; ++step) {
         const float mid = static_cast<float>((double(hi) + lo) * 0.5);
         __m128 v = _mm_mul_ps(_mm_add_ps(_mm_set1_ps(mid + 1.f), offset), scale);
-        v = _mm_max_ps(_mm_min_ps(v, _mm_set1_ps(65532.f)), _mm_setzero_ps());
-        v = _mm_add_ps(v, _mm_set1_ps(65536.f));
+        v = _mm_max_ps(_mm_min_ps(v, fnv_sweep::clip), _mm_setzero_ps());
+        v = _mm_add_ps(v, fnv_sweep::bias);
         unsigned bits;
         std::memcpy(&bits, &v, sizeof bits);
         if (static_cast<unsigned short>((bits >> 7) | 1) < 12) lo = mid;
@@ -249,25 +255,23 @@ bool hkp3AxisSweep::AreAabbsOverlapping(const hkpBroadPhaseHandle* first,
     return sweepOverlapsYZ(a, b);
 }
 
-// @fnv 0x00d112c0
-void hkp3AxisSweep::setBitsBasedOnXInterval(int count, int x, const Node* query,
-                                           unsigned short index, unsigned* bits) const {
-    const unsigned begin = query->m_usValue08;
-    const unsigned end = query->m_usValue0A;
+static unsigned seedSweepBits(const hkp3AxisSweep& sweep, int count, int x,
+                              int excluded, unsigned* bits) {
+    const auto* axis0 = sweep.axis0;
     // The padded scratch area includes another 128 bits at an exact boundary.
     std::memset(bits, 0, ((count >> 7) + 1) * 16);
     const auto flip = [bits](unsigned id) { bits[id >> 5] ^= 1u << (id & 31); };
     unsigned cursor = 1; // skip the root
-    if (m_iMarkerCount) {
-        const int bucket = x >> ((16 - unkD4) & 31);
+    if (sweep.m_iMarkerCount) {
+        const int bucket = x >> ((16 - sweep.unkD4) & 31);
         if (bucket > 0) {
-            const auto& marker = static_cast<const FnvSweepMarker*>(unkD8)[bucket - 1];
+            const auto& marker = static_cast<const FnvSweepMarker*>(sweep.unkD8)[bucket - 1];
             flip(marker.node);
             for (int i = 0; i < marker.overlaps.m_iElementCount; ++i) {
                 const auto id = marker.overlaps.m_data[i];
-                if (id != index) flip(id);
+                if (id != excluded) flip(id);
             }
-            const auto& n = nodes[marker.node];
+            const auto& n = sweep.nodes[marker.node];
             cursor = n.m_usValue08 + 1;
             // Starts inside the marker interval will be encountered again.
             for (unsigned i = cursor; i < n.m_usValue0A; ++i) {
@@ -277,6 +281,16 @@ void hkp3AxisSweep::setBitsBasedOnXInterval(int count, int x, const Node* query,
             }
         }
     }
+    return cursor;
+}
+
+// @fnv 0x00d112c0
+void hkp3AxisSweep::setBitsBasedOnXInterval(int count, int x, const Node* query,
+                                           unsigned short index, unsigned* bits) const {
+    const unsigned begin = query->m_usValue08;
+    const unsigned end = query->m_usValue0A;
+    unsigned cursor = seedSweepBits(*this, count, x, index, bits);
+    const auto flip = [bits](unsigned id) { bits[id >> 5] ^= 1u << (id & 31); };
     for (; cursor < begin; ++cursor) flip(axis0[cursor].m_usIndex);
     for (++cursor; cursor < end; ++cursor)
         if (!(axis0[cursor].m_uiFilterValue & 1)) flip(axis0[cursor].m_usIndex);
@@ -288,6 +302,17 @@ static int sweepMarkerIndex(const hkArrayBase<unsigned short>& list, unsigned sh
     for (int i = 0; i < list.m_iElementCount; ++i)
         if (list.m_data[i] == id) return i;
     return -1; // PC assumes the marker already contains the object.
+}
+
+static void appendSweepPair(hkArray<BroadPhaseCastCollector>& pairs,
+                            const hkpBroadPhaseHandle* first, hkpBroadPhaseHandle* second) {
+    auto& router = hkMemoryRouter::getInstance();
+    if (pairs.m_iElementCount == (pairs.m_iCapacityState & 0x3fffffff))
+        hkArrayUtil::_reserveMore(router.heap(), &pairs, sizeof(BroadPhaseCastCollector));
+    if (pairs.m_data)
+        ::new (pairs.m_data + pairs.m_iElementCount) BroadPhaseCastCollector{
+            const_cast<hkpBroadPhaseHandle*>(first), second};
+    ++pairs.m_iElementCount;
 }
 
 static void sweepPairs(const hkp3AxisSweep& sweep, const hkpBroadPhaseHandle* object,
@@ -323,14 +348,7 @@ static void sweepPairs(const hkp3AxisSweep& sweep, const hkpBroadPhaseHandle* ob
                 }
                 continue;
             }
-            auto* candidate = reinterpret_cast<hkpBroadPhaseHandle*>(other.unk0C);
-            auto& router = hkMemoryRouter::getInstance();
-            if (pairs.m_iElementCount == (pairs.m_iCapacityState & 0x3fffffff))
-                hkArrayUtil::_reserveMore(router.heap(), &pairs, sizeof(BroadPhaseCastCollector));
-            if (pairs.m_data)
-                ::new (pairs.m_data + pairs.m_iElementCount) BroadPhaseCastCollector{
-                    const_cast<hkpBroadPhaseHandle*>(object), candidate};
-            ++pairs.m_iElementCount;
+            appendSweepPair(pairs, object, reinterpret_cast<hkpBroadPhaseHandle*>(other.unk0C));
         }
     }
     auto& router = hkMemoryRouter::getInstance();
@@ -344,3 +362,4 @@ void hkp3AxisSweep::ReQuerySingleObject(const hkpBroadPhaseHandle* object,
 }
 
 #include "fnv_win32_hk_sweep_edit.inl"
+#include "fnv_win32_hk_query.inl"
