@@ -32,6 +32,22 @@ def port_contact_load(s, path):
     span('int __cdecl hkpSaveContactPointsUtil_deserializeCollisionEntry(Resolver*',
          '#include "fnv_win32_hk_track.inl"', 1, '#include "fnv_win32_hk_contact_load.inl"\n')
     span('struct Arg0\n', 'struct P5\n', 0)
+    span('struct S_00dcda40_Block\n', '#include "fnv_win32_hk_contact_load.inl"', 1)
+    restore = '#include "fnv_win32_hk_restore_entry.inl"'
+    assert s.count(restore) == 1
+    s = s.replace(restore, restore + '\n#include "fnv_win32_hk_contact_save.inl"')
+    span('// The memory router stores its heap allocator at offset 0x10.',
+         'void __cdecl hkBoxBoxAgent3_process(', 0)
+    span('namespace DceAccess {', 'struct ContactListDce\n', 0)
+    s = s.replace('#include "../../../../../../include/BSAudio.h"\n', '')
+    s = s.replace('BSAudio* __cdecl _FUN_00c85750();', '')
+    s = s.replace('DceAccess::hkMemoryRouter_getInstance()', 'hkMemoryRouter::getInstancePtr()')
+    for name in ('pSvc', 'rf'):
+        s = s.replace('BSAudio* ' + name + ' =', 'auto* ' + name + ' =')
+    s = s.replace('hkArrayUtil__reserve(&alloc, this, newcap, 1);',
+                  'hkArrayUtil::_reserve(alloc, this, newcap, 1);')
+    s = '\n'.join(line for line in s.split('\n') if 'void hkArrayUtil__reserve(' not in line
+                  and 'void __cdecl hkArrayUtil__reserve(' not in line)
     s = s.replace('NodeDce* entity', 'hkpEntity* entity')
     s = s.replace('(NodeDce*)pResolved', 'reinterpret_cast<hkpEntity*>(pResolved)')
     s = s.replace('Arg0* input, NodeDce* serializedEntryIn', 'ContactLoadInput* input, hkpSerializedAgentNnEntry* serializedEntryIn')

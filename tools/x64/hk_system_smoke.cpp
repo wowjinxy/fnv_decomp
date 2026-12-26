@@ -20,10 +20,11 @@
 #include <contact_info.inl>
 
 struct Heap : bhkMemoryAllocator {
-    int systems = 0, contacts = 0;
+    int systems = 0, contacts = 0, entries = 0;
     void blockFree(void* p, int bytes) override {
         if (bytes == 0x44) ++systems;
         if (bytes == 0x50) ++contacts;
+        if (bytes == 0x140) ++entries;
         bhkMemoryAllocator::blockFree(p, bytes);
     }
 };
@@ -157,45 +158,81 @@ static void duplicate(hkpPhysicsSystem* sys)
 #include "hk_collection_smoke.inl"
 #include "hk_contact_load_smoke.inl"
 
-// Observe the two external boundaries of D4C2D0. This does not exercise
-// the actual collision serializer or configure a running physics world.
+#include "fnv_win32_hk_collision_entry.h"
+
+// Only observe the configuration and single-record serializer boundaries.
+// The latter has its own decoder and payload tests in test_hk_entry.py.
 static int copied, collected;
-static Token* held;
+static unsigned char* expected[7];
+static void** inactiveSlot;
 void FnvWorld::copyConfiguration(hkpWorld* source, hkpWorldCinfo* config)
 {
     assert(source && config);
     ++copied;
 }
-void __cdecl ProcessCollisionRecords(ContactSaveInput* input, hkpWorld* source,
-                                      hkpPhysicsSystemWithContacts* contacts)
+int __cdecl hkpSaveContactPointsUtil_serializeCollisionEntry(
+    void* options, S_00dcdd80_Item* entry, int input, hkpSerializedAgentNnEntry* saved)
 {
-    assert(source && input->flag == 0 && !input->bodyId);
-    assert(contacts->m_active && contacts->hasContacts() && !contacts->m_contacts.getSize());
-    assert(contacts->m_memSizeAndFlags == 0x50 && contacts->getReferenceCount() == 1);
-    contacts->addContact(nullptr);
-    contacts->addContact(reinterpret_cast<hkpSerializedAgentNnEntry*>(held));
-    assert(contacts->m_contacts.getSize() == 1 && held->getReferenceCount() == 2);
-    ++collected;
+    auto* opt = static_cast<ContactSaveInput*>(options);
+    assert(!opt->flag && !opt->bodyId && input == 1234);
+    assert(collected < 7 && reinterpret_cast<unsigned char*>(entry) == expected[collected]);
+    assert(saved->m_memSizeAndFlags == 0x140 && saved->getReferenceCount() == 1);
+    if (!collected) *inactiveSlot = nullptr; // the island pointers must already be copied
+    saved->m_agentType = ++collected;
+    return collected == 2;
 }
+#include "fnv_win32_hk_contact_save.inl"
 
-static void contactSnapshot()
+static void contactSnapshot(Heap& heap)
 {
     alignas(hkpWorld) unsigned char data[sizeof(hkpWorld)]{};
     auto* source = reinterpret_cast<hkpWorld*>(data);
-    held = new Token(0);
+    source->m_collisionInput = reinterpret_cast<void*>(1234);
+    alignas(hkpSimulationIsland) unsigned char slots[2][sizeof(hkpSimulationIsland)]{};
+    auto* active = reinterpret_cast<hkpSimulationIsland*>(slots[0]);
+    auto* idle = reinterpret_cast<hkpSimulationIsland*>(slots[1]);
+    void* islands[] = {active, idle};
+    inactiveSlot = &islands[1];
+    alignas(16) unsigned char bytes[3][512]{};
+    hkpAgentNnSector* sectors[3];
+    for (int i = 0; i < 3; ++i)
+        sectors[i] = reinterpret_cast<hkpAgentNnSector*>(bytes[i]);
+    active->sectors.data = sectors;
+    active->sectors.count = 2;
+    active->bytesUsedInLastSector = 96;
+    idle->sectors.data = sectors + 2;
+    idle->sectors.count = 1;
+    idle->bytesUsedInLastSector = 64;
+    for (int i = 0; i < 4; ++i) expected[i] = bytes[0] + 128*i;
+    expected[4] = bytes[1];
+    expected[5] = bytes[1] + 32;
+    expected[6] = bytes[2];
+    for (int i = 0; i < 7; ++i) expected[i][3] = i < 4 ? 128 : (i == 4 ? 32 : 64);
+
+    int before = heap.entries;
     {
         hkpPhysicsData snapshot;
         snapshot.populateFromWorld(source, 0);
         auto* config = snapshot.m_worldCinfo;
-        assert(config && copied == 1 && collected == 0 && snapshot.m_systems.getSize() == 1);
+        assert(config && copied == 1 && !collected && snapshot.m_systems.getSize() == 1);
+        source->m_activeSimulationIslands.m_data = islands;
+        source->m_activeSimulationIslands.m_iElementCount = 1;
+        source->m_inactiveSimulationIslands.m_data = inactiveSlot;
+        source->m_inactiveSimulationIslands.m_iElementCount = 1;
         snapshot.populateFromWorld(source, 1);
-        assert(snapshot.m_worldCinfo == config && copied == 2 && collected == 1);
-        assert(snapshot.m_systems.getSize() == 3 && !snapshot.m_systems[1]->hasContacts());
-        auto* last = snapshot.m_systems[2];
+        assert(snapshot.m_worldCinfo == config && copied == 2 && collected == 7);
+        assert(snapshot.m_systems.getSize() == 4 && !snapshot.m_systems[1]->hasContacts());
+        auto* last = static_cast<hkpPhysicsSystemWithContacts*>(snapshot.m_systems[3]);
         assert(last->hasContacts() && !last->m_active && last->getReferenceCount() == 1);
+        assert(last->m_memSizeAndFlags == 0x50 && heap.entries == before + 1);
+        last->addContact(nullptr);
+        assert(last->m_contacts.getSize() == 6);
+        for (int i = 0; i < 6; ++i) {
+            auto* saved = last->m_contacts[i];
+            assert(saved->m_agentType == (i ? i + 2 : 1) && saved->getReferenceCount() == 1);
+        }
     }
-    assert(held->getReferenceCount() == 1);
-    held->removeReference();
+    assert(heap.entries == before + 7);
 }
 
 template<class T>
@@ -240,7 +277,7 @@ int main()
     withContacts->removeReference();
     assert(heap.systems == 2 && heap.contacts == 1);
     collection();
-    contactSnapshot();
+    contactSnapshot(heap);
     contactLoad();
     hkMemoryRouter::replaceInstance(nullptr);
 }

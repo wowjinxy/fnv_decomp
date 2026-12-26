@@ -3817,3 +3817,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   and queue dispatch, not a live physics simulation. Next: DCDA40 island
   arrays and DCE180 allocator/copy calls.
   Link log SHA256: 797f77c7b7bb1309211ab956744054c0c2d75b38d18b314993d8aa3865fa85ba.
+
+### 2026-12-26: Win32 contact sector traversal and heap ownership
+
+* DCDA40 takes a copy of active island pointers, then appends inactive
+  pointers with the CD1E20/CD1D80 end-insertion growth rule. Full sectors
+  span 512 bytes; only the last uses the occupied length. Each record's
+  byte at +3 advances the cursor. Release the temporary entry after DCD720,
+  with the system retaining only successful entries. DCE180 now uses
+  the actual heap and byte-stride reserve rather than an audio-shaped router.
+* hkld26b -> hkis26b, unit 2452. Strict 3020 inputs: 120152 -> 120150
+  (-2, none added), 567 duplicate names unchanged. Startup set unchanged
+  (1431 unresolved, 7180 visited). Standalone Gamebryo 14 providers 0/0.
+  No EXE. Next: D92510 contact atom allocation and DCE180 copies.
+* test_hk_system.py /Od and /O2 exercised the real save walk with a
+  serializer observer: changing the source pointers after traversal starts
+  does not lose the inactive island, six of seven records retained, all
+  seven freed. test_hk_entry.py passed the separate payload/lifecycle
+  checks in both modes. Not a live world save or gameplay test.
+  Link log SHA256: b5af1c1e0e64dcd044aebbc099596f123444bdc1273a404b594edec9a82463e1.

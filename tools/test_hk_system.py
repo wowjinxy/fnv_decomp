@@ -29,6 +29,7 @@ def main():
         prepare_selected_tree(ROOT, src, [system, contact, world, owner, data, agg, entry,
                                           save, machine, POINTER_MAP], 'x86')
         assert 'fnv_win32_hk_contact_load.inl' in (src / save).read_text(encoding='latin1')
+        assert 'fnv_win32_hk_contact_save.inl' in (src / save).read_text(encoding='latin1')
         assert 'hkpSaveContactPointsUtil_loadContactPoints(&opts' in (src / data).read_text(encoding='latin1')
         pointers = (src / POINTER_MAP).read_text(encoding='latin1')
         assert 'fnv_win32_hk_ptr_insert.inl' in pointers
@@ -61,7 +62,7 @@ def main():
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'physics system lifecycle, clone remapping and contact loading passed')
+            print('Win32', mode, 'physics system lifecycle, clone remapping, contact saving and loading passed')
 
 
 if __name__ == '__main__':
