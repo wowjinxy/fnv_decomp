@@ -5,6 +5,22 @@ from x64_hk_plain_records import ENUMS, RECORDS
 
 # Each mapped body is mov eax, <descriptor>; ret in the PC build.
 GETTERS = {
+    0x00e01ce0: "Object_GetGlobalObjectAddress_00e01ce0",
+    0x00e01e10: "Runtime_GetDAT0126e720Address",
+    0x00da0970: "Runtime_GetDAT0126979cAddress",
+    0x00da09e0: "Object_GetGlobalObjectAddress_00da09e0",
+    0x00da0a00: "Object_GetGlobalObjectAddress_00da0a00",
+    0x00da0a20: "Object_GetGlobalObjectAddress_00da0a20",
+    0x00da0a60: "Object_GetGlobalObjectAddress_00da0a60",
+    0x00da0aa0: "Object_ComputeValue_00da0aa0",
+    0x00df64c0: "Object_GetGlobalObjectAddress_00df64c0",
+    0x00dfb970: "Runtime_GetDAT0126aee0Address",
+    0x00dfe120: "Object_GetGlobalObjectAddress_00dfe120",
+    0x00e01650: "Runtime_GetDAT0126e450Address",
+    0x00e02130: "Runtime_GetUnk0126e840Address",
+    0x00e02270: "Runtime_GetGlobalAddress_00e02270",
+    0x00e02350: "Runtime_GetDAT0126e8d0Address",
+    0x00e02390: "Runtime_GetDAT0126e918Address",
     0x00dfd7b0: "Runtime_GetDAT0126c440Address",
     0x00dfdd20: "Object_GetGlobalObjectAddress_00dfdd20",
     0x00dfdd80: "Object_ComputeValue_00dfdd80",
@@ -139,6 +155,7 @@ GETTERS = {
 
 # These records still have address-based variable names in the shared map.
 _UNNAMED = {
+    0x0126979c, 0x0126982c, 0x0126985c, 0x0126988c, 0x0126994c, 0x0126a4a8,
     0x126e9f0,
     0x126ea80,
     0x126b528, 0x126c2a8,
@@ -167,8 +184,12 @@ def port_getters(source, path):
         return source
     if path.startswith('src/staging/blk_00dc0000_o2'):
         source = source.replace('DAT_01269be4', 'g_01269be4')
-    if path.startswith('src/staging/blk_00e00000_o2'):
-        source = re.sub(r'\bDAT_0126e9f0\b', 'g_0126e9f0', source)
+    if path.startswith(('src/staging/blk_00da0000_o2', 'src/staging/blk_00de0000_o2',
+                        'src/staging/blk_00e00000_o2')):
+        source = re.sub(r'\bDAT_(0126(?:979c|982c|985c|988c|994c|a4a8|e9f0))\b', r'g_\1', source)
+        source = source.replace('extern Data_0126e8d0 hkxLightClass;', 'extern hkClass hkxLightClass;')
+        source = source.replace('Data_0126e8d0* __cdecl Runtime_GetDAT0126e8d0Address(',
+                                'hkClass* __cdecl Runtime_GetDAT0126e8d0Address(')
     if path == 'src/staging/blk_00e00000_o2.cpp':
         source = source.replace('extern GlobalObject hkxAnimatedVectorClass;', '')
         source = source.replace('namespace fnv_00e02530 {',

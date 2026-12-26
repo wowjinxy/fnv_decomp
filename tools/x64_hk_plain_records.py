@@ -7,12 +7,189 @@ class VA. Class references are resolved to native symbols, not addresses.
 The enum and attribute pointers on these members are null.
 """
 ENUMS = {
+    0x0126979c: ('ResponseType', (
+        (0, 'RESPONSE_INVALID'),
+        (1, 'RESPONSE_SIMPLE_CONTACT'),
+        (2, 'RESPONSE_REPORTING'),
+        (3, 'RESPONSE_NONE'),
+        (4, 'RESPONSE_MAX_ID'),
+    )),
+    0x0126982c: ('HideInModeler', (
+        (0, 'NONE'),
+        (1, 'MAX'),
+        (2, 'MAYA'),
+    )),
+    0x0126985c: ('GizmoType', (
+        (0, 'POINT'),
+        (1, 'SPHERE'),
+        (2, 'PLANE'),
+        (3, 'ARROW'),
+    )),
+    0x0126988c: ('ModelerType', (
+        (0, 'DEFAULT'),
+        (1, 'LOCATOR'),
+    )),
+    0x012698ec: ('Semantics', (
+        (0, 'UNKNOWN'),
+        (1, 'DISTANCE'),
+        (2, 'ANGLE'),
+        (3, 'NORMAL'),
+        (4, 'POSITION'),
+    )),
+    0x0126994c: ('ArrayType', (
+        (0, 'NONE'),
+        (1, 'POINTSOUP'),
+        (2, 'ENTITIES'),
+    )),
+    0x0126a4a8: ('ForceCollideOntoPpuReasons', (
+        (1, 'FORCE_PPU_USER_REQUEST'),
+        (2, 'FORCE_PPU_SHAPE_REQUEST'),
+        (4, 'FORCE_PPU_MODIFIER_REQUEST'),
+    )),
+    0x0126aee0: ('MappingType', (
+        (0, 'HK_RAGDOLL_MAPPING'),
+        (1, 'HK_RETARGETING_MAPPING'),
+    )),
+    0x0126c9c8: ('FlagEnum', (
+        (1, 'CONTACT_IS_NEW'),
+        (2, 'CONTACT_USES_SOLVER_PATH2'),
+        (4, 'CONTACT_BREAKOFF_OBJECT_ID'),
+        (8, 'CONTACT_IS_DISABLED'),
+    )),
+    0x0126e450: ('VertexFloatDimensions', (
+        (0, 'FLOAT'),
+        (1, 'DISTANCE'),
+        (2, 'ANGLE'),
+    )),
+    0x0126e840: ('ShaderType', (
+        (0, 'EFFECT_TYPE_INVALID'),
+        (1, 'EFFECT_TYPE_UNKNOWN'),
+        (2, 'EFFECT_TYPE_HLSL_INLINE'),
+        (3, 'EFFECT_TYPE_CG_INLINE'),
+        (4, 'EFFECT_TYPE_HLSL_FILENAME'),
+        (5, 'EFFECT_TYPE_CG_FILENAME'),
+        (6, 'EFFECT_TYPE_MAX_ID'),
+    )),
+    0x0126e888: ('EffectType', (
+        (0, 'EFFECT_TYPE_INVALID'),
+        (1, 'EFFECT_TYPE_UNKNOWN'),
+        (2, 'EFFECT_TYPE_HLSL_FX_INLINE'),
+        (3, 'EFFECT_TYPE_CG_FX_INLINE'),
+        (4, 'EFFECT_TYPE_HLSL_FX_FILENAME'),
+        (5, 'EFFECT_TYPE_CG_FX_FILENAME'),
+        (6, 'EFFECT_TYPE_MAX_ID'),
+    )),
+    0x0126e8d0: ('LightType', (
+        (0, 'POINT_LIGHT'),
+        (1, 'DIRECTIONAL_LIGHT'),
+        (2, 'SPOT_LIGHT'),
+    )),
+    0x0126e918: ('IndexType', (
+        (0, 'INDEX_TYPE_INVALID'),
+        (1, 'INDEX_TYPE_TRI_LIST'),
+        (2, 'INDEX_TYPE_TRI_STRIP'),
+        (3, 'INDEX_TYPE_TRI_FAN'),
+        (4, 'INDEX_TYPE_MAX_ID'),
+    )),
     0x0126c668: ('Hint', (
         (0, 'HINT_NONE'), (1, 'HINT_IGNORE'), (2, 'HINT_TRANSFORM'),
         (4, 'HINT_SCALE'), (6, 'HINT_TRANSFORM_AND_SCALE'), (8, 'HINT_FLIP'),
     )),
 }
 RECORDS = {
+    0x0126e6d8: ('hkxNodeSelectionSet', 0x0126e9f0, 36, 0, 0, 0, 0x00e01ce0, (
+        ('selectedNodes', 22, 20, 0, 0, 20, 0x0126c440),
+        ('name', 33, 0, 0, 0, 32),
+    )),
+    0x0126e720: ('hkxMeshUserChannelInfo', 0x0126e9f0, 28, 0, 0, 0, 0x00e01e10, (
+        ('name', 33, 0, 0, 0, 20),
+        ('className', 33, 0, 0, 0, 24),
+    )),
+    0x0126979c: ('hkpMaterial', 0x00000000, 12, 0, 0, 0, 0x00da0970, (
+        ('responseType', 24, 3, 0, 0, 0),
+        ('friction', 11, 0, 0, 0, 4),
+        ('restitution', 11, 0, 0, 0, 8),
+    )),
+    0x0126982c: ('hkUiAttribute', 0x00000000, 20, 0, 0, 2, 0x00da09e0, (
+        ('visible', 1, 0, 0, 0, 0),
+        ('hideInModeler', 24, 3, 0, 0, 1),
+        ('label', 29, 0, 0, 0, 4),
+        ('group', 29, 0, 0, 0, 8),
+        ('hideBaseClassMembers', 29, 0, 0, 0, 12),
+        ('endGroup', 1, 0, 0, 0, 16),
+        ('endGroup2', 1, 0, 0, 0, 17),
+        ('advanced', 1, 0, 0, 0, 18),
+    )),
+    0x0126985c: ('hkGizmoAttribute', 0x00000000, 12, 0, 0, 0, 0x00da0a00, (
+        ('visible', 1, 0, 0, 0, 0),
+        ('label', 29, 0, 0, 0, 4),
+        ('type', 24, 3, 0, 0, 8),
+    )),
+    0x0126988c: ('hkModelerNodeTypeAttribute', 0x00000000, 1, 0, 0, 0, 0x00da0a20, (
+        ('type', 24, 3, 0, 0, 0),
+    )),
+    0x012698ec: ('hkSemanticsAttribute', 0x00000000, 1, 0, 0, 0, 0x00da0a60, (
+        ('type', 24, 3, 0, 0, 0),
+    )),
+    0x0126994c: ('hkArrayTypeAttribute', 0x00000000, 1, 0, 0, 0, 0x00da0aa0, (
+        ('type', 24, 3, 0, 0, 0),
+    )),
+    0x0126a4a8: ('hkpCollidable', 0x0126c2a8, 80, 0, 0, 0, 0x00df64c0, (
+        ('ownerOffset', 3, 0, 0, 1024, 16),
+        ('forceCollideOntoPpu', 4, 0, 0, 0, 17),
+        ('shapeSizeOnSpu', 6, 0, 0, 1024, 18),
+        ('broadPhaseHandle', 25, 0, 0, 0, 20, 0x0126bfc0),
+        ('boundingVolumeData', 25, 0, 0, 1024, 32, 0x0126a478),
+        ('allowedPenetrationDepth', 11, 0, 0, 0, 76),
+    )),
+    0x0126aee0: ('hkaSkeletonMapperData', 0x00000000, 112, 0, 0, 1, 0x00dfb970, (
+        ('skeletonA', 20, 25, 0, 0, 0, 0x0126af40),
+        ('skeletonB', 20, 25, 0, 0, 4, 0x0126af40),
+        ('simpleMappings', 22, 25, 0, 0, 8, 0x0126ae80),
+        ('chainMappings', 22, 25, 0, 0, 20, 0x0126aeb0),
+        ('unmappedBones', 22, 5, 0, 0, 32),
+        ('extractedMotionMapping', 16, 0, 0, 0, 48),
+        ('keepUnmappedLocal', 1, 0, 0, 0, 96),
+        ('mappingType', 24, 7, 0, 0, 100),
+    )),
+    0x0126c9c8: ('hkContactPointMaterial', 0x00000000, 8, 0, 0, 0, 0x00dfe120, (
+        ('userData', 30, 0, 0, 0, 0),
+        ('friction', 4, 0, 0, 0, 4),
+        ('restitution', 4, 0, 0, 0, 5),
+        ('maxImpulse', 4, 0, 0, 0, 6),
+        ('flags', 4, 0, 0, 0, 7),
+    )),
+    0x0126e450: ('hkxVertexFloatDataChannel', 0x01268748, 24, 0, 0, 1, 0x00e01650, (
+        ('perVertexFloats', 22, 11, 0, 0, 8),
+        ('dimensions', 24, 4, 0, 0, 20),
+    )),
+    0x0126e840: ('hkxMaterialShader', 0x01268748, 40, 0, 0, 1, 0x00e02130, (
+        ('name', 33, 0, 0, 0, 8),
+        ('type', 24, 4, 0, 0, 12),
+        ('vertexEntryName', 33, 0, 0, 0, 16),
+        ('geomEntryName', 33, 0, 0, 0, 20),
+        ('pixelEntryName', 33, 0, 0, 0, 24),
+        ('data', 22, 4, 0, 0, 28),
+    )),
+    0x0126e888: ('hkxMaterialEffect', 0x01268748, 28, 0, 0, 1, 0x00e02270, (
+        ('name', 33, 0, 0, 0, 8),
+        ('type', 24, 4, 0, 0, 12),
+        ('data', 22, 4, 0, 0, 16),
+    )),
+    0x0126e8d0: ('hkxLight', 0x01268748, 64, 0, 0, 1, 0x00e02350, (
+        ('type', 24, 3, 0, 0, 8),
+        ('position', 12, 0, 0, 0, 16),
+        ('direction', 12, 0, 0, 0, 32),
+        ('color', 8, 0, 0, 0, 48),
+        ('angle', 11, 0, 0, 0, 52),
+    )),
+    0x0126e918: ('hkxIndexBuffer', 0x01268748, 44, 0, 0, 1, 0x00e02390, (
+        ('indexType', 24, 3, 0, 0, 8),
+        ('indices16', 22, 6, 0, 0, 12),
+        ('indices32', 22, 8, 0, 0, 24),
+        ('vertexBaseOffset', 8, 0, 0, 0, 36),
+        ('length', 8, 0, 0, 0, 40),
+    )),
     0x0126c440: ('hkxNode', 0x0126e9f0, 72, 0, 0, 1, 0x00dfd7b0, (
         ('name', 33, 0, 0, 0, 20),
         ('object', 20, 25, 0, 0, 24, 0x01268748),

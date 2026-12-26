@@ -2338,3 +2338,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   575 duplicate names and 1431 startup blockers remain (7180 visited).
   No executable. Next: inspect the remaining single-enum descriptors
   and node selection / mesh user channel dependencies.
+
+### Win32: typed Havok scene, mapping and physics records
+
+* Added 16 verified records (14 with a single declared enumeration).
+  Checked the complete 166 records, 572 fields, 59 links, 146 mapped
+  getters and 62 values across 15 enum tables. Compiled objects retain
+  the 857 initializer positions and all 16 new getter relocations.
+  The HLSL filename entries in shader and effect data are distinct.
+* Rebuilt 1681-82, 2838-41, 2856-59 and 2862-66. /Od and /O2 text,
+  descriptor, ownership, ragdoll and pack tests passed. Strict hknmeta1
+  -> hkenum1: 121338 -> 121268 (-70), no additions. Same 575 duplicate
+  names and 1431 startup blockers (7180 visited). No game image.
+  Link log SHA256: 4a8eb0e76af3487e8119297c723bf4f1f250dcaad0f2a6e77874c04ff927bb18.
+* Hold 0126CA88 until the packfile writer is checked, 0126C860 until
+  verifying the statistics serializer, and 01268940 pending convex
+  statistics calls. Next: follow nested class links unlocked by these
+  records, preserving the explicit enum and default-data exclusions.

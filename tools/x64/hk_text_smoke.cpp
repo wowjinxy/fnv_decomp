@@ -233,12 +233,22 @@ static void checkRootTypes() {
     assert(inherited == 17 && interfaces == 5 && versioned == 1);
     unsigned total = 0;
     unsigned links = 0;
-    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 150);
+    unsigned enums = 0, items = 0;
+    static_assert(sizeof(fieldTypes) / sizeof(*fieldTypes) == 166);
     for (const auto* type : fieldTypes) {
         assert(type->m_name && *type->m_name && type->m_objectSize > 0);
         assert(!type->m_defaults && !type->m_attributes);
-        if (type != &hkxAttributeClass)
-            assert(!type->m_declaredEnums.m_data && !type->m_declaredEnums.m_iElementCount);
+        if (type->m_declaredEnums.m_data) {
+            assert(type->m_declaredEnums.m_iElementCount == 1);
+            ++enums;
+            const auto& e = type->m_declaredEnums.m_data[0];
+            assert(e.m_name && *e.m_name && !e.m_attributes && !e.m_flags);
+            assert(e.m_items.m_data && e.m_items.m_iElementCount > 0);
+            for (int i = 0; i < e.m_items.m_iElementCount; ++i) {
+                assert(e.m_items.m_data[i].name && *e.m_items.m_data[i].name);
+                ++items;
+            }
+        } else assert(!type->m_declaredEnums.m_iElementCount);
         for (int i = 0; i < type->GetNumDeclaredMembers(); ++i) {
             const auto& member = type->m_declaredMembers.m_data[i];
             assert(member.m_name && *member.m_name);
@@ -252,7 +262,13 @@ static void checkRootTypes() {
             ++total;
         }
     }
-    assert(total == 511 && links == 52);
+    assert(total == 572 && links == 59 && enums == 15 && items == 62);
+    assert(hkxNodeSelectionSetClass.m_declaredMembers.m_data[0].m_class == &hkxNodeClass);
+    assert(hkxMeshUserChannelInfoClass.m_parent == &g_0126e9f0);
+    assert(!std::strcmp(hkxMaterialShaderClass.m_declaredEnums.m_data->m_items.m_data[4].name,
+                        "EFFECT_TYPE_HLSL_FILENAME"));
+    assert(!std::strcmp(hkxMaterialEffectClass.m_declaredEnums.m_data->m_items.m_data[4].name,
+                        "EFFECT_TYPE_HLSL_FX_FILENAME"));
     assert(hkxNodeClass.m_declaredMembers.m_data[3].m_class == &hkxNodeClass);
     assert(hkxNodeClass.m_declaredMembers.m_data[4].m_class == &hkxNodeAnnotationDataClass);
     assert(hkxNodeClass.m_parent == &g_0126e9f0 && g_0126e9f0.m_parent == &g_01268748);
