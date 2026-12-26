@@ -1,4 +1,42 @@
 #include "fnv_win32_hk_job_trace.h"
+#include "fnv_win32_hk_job_insert.h"
+
+// @fnv 0x00d04d80
+void FnvJobQueueStorage::finishJob(const void* oldJob, int keepCount)
+{
+    recordJobMarker("TtfinishJob");
+    auto* data = lockQueue(nullptr);
+    alignas(16) LunaCallbackItem item;
+    if (finish(this, data, oldJob, &item) == 0)
+        addJobLocked(data, fnvJobSlot(item.payload), item.unk00);
+    if (!keepCount)
+        --data->m_counts[static_cast<const unsigned char*>(oldJob)[1]];
+    unlockQueue(data);
+    recordJobMarker("Et");
+}
+
+// @fnv 0x00d05020
+int FnvJobQueueStorage::finishAddAndGetNextJob(int oldType, int priority, void* slot, int waitStatus)
+{
+    recordJobMarker("TtGetNextJob");
+    auto* data = lockQueue(nullptr);
+    --data->m_counts[oldType];
+    const int index = selectQueue(slot);
+    auto& ring = data->m_entries[index];
+    S_00d056a0_Elem job;
+    std::memcpy(&job, slot, sizeof(job));
+    if (priority == 0)
+        ring.enqueueInFront(job);
+    else
+        ring.enqueue(job);
+    // The finder decides whether to wake another worker. A retry must
+    // neither decrement the old count again nor submit another copy.
+    int result = findJobInternal(index, data, waitStatus, slot);
+    while (result == -1)
+        result = findJobInternal(-1, lockQueue(nullptr), waitStatus, slot);
+    recordJobMarker("Et");
+    return result;
+}
 
 // @fnv 0x00d04e80
 int FnvJobQueueStorage::finishJobAndGetNextJob(const void* oldJob, void* output, int waitStatus)

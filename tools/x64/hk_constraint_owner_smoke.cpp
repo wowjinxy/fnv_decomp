@@ -588,6 +588,29 @@ static void checkJobDispatch()
     CloseHandle(finishing);
     finishing = nullptr;
     sem.ForwardCall_00d04370();
+    queue.semaphoreCount = 0;
+    S_00d056a0_Elem entries[4]{};
+    auto& ring = data.m_entries[1];
+    ring = {entries, 4, 0, 0, 0};
+    item.unk7c = 17;
+    data.m_counts[1] = 1;
+    queue.finishJob(&item, 1);
+    assert(data.m_counts[1] == 1 && ring.m_iNodeCount == 1 && entries[3].unk7c == 18);
+    item.unk7c = 19;
+    queue.finishJob(&item, 0);
+    assert(!data.m_counts[1] && ring.m_iNodeCount == 1 && finishCount == 5);
+    // Finish type 0, submit type 1. Front wins immediately; a tail
+    // submission returns the old head in the same full-width job slot.
+    for (int priority : {0, 1}) {
+        data.m_counts[0] = 1;
+        item.unk7c = 27;
+        assert(queue.finishAddAndGetNextJob(0, priority, &item, 1) == 0);
+        assert(item.unk7c == (priority ? 18 : 27));
+        assert(!data.m_counts[0] && data.m_counts[1] == 1);
+        assert(ring.m_iNodeCount == 1 && entries[ring.m_pFirstNode].unk7c == (priority ? 27 : 18));
+        assert(finishCount == 5);
+        data.m_counts[1] = 0;
+    }
     queue.lock.close();
 }
 
@@ -908,6 +931,13 @@ static void checkInsert(FnvJobQueueStorage* q)
     slot.unk7c = 0x3333;
     q->addJobCopy(&slot, 2);
     assert(ring.m_iNodeCount == 3 && ring.m_pTail == 2 && ring.m_data[1].unk7c == 0x3333);
+    // Route 1 serves type 0. Even a type 1 request must grow this ring
+    // and preserve its wrapped contents; other default queues stay put.
+    q->setQueueCapacityForJobType(1, 129);
+    assert(q->table->m_entries[q->queueBase].m_pRayCursor == 128);
+    assert(q->table->m_entries[q->queueBase + 1].m_pRayCursor == 256);
+    assert(ring.m_pRayCursor == 256 && !ring.m_pFirstNode && ring.m_pTail == 3);
+    assert(ring.m_data[0].unk7c == 0x7777 && ring.m_data[1].unk7c == 0 && ring.m_data[2].unk7c == 0x3333);
     ring.m_iNodeCount = ring.m_pFirstNode = ring.m_pTail = 0;
 }
 

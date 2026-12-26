@@ -4464,3 +4464,21 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: D04A80 capacity on the default and registered queues, and the
   vehicle/ray pre-submission calls. Keep the x64 checkpoint separate.
   Link log SHA256: 858247960d18802ee967b7b50bdaa2e07c7eb2ab9c4d1b86bc10657edcc50762.
+
+### 2026-12-26: Win32 Havok job completion and capacity
+
+* D04A80 reserves the default queue and every worker route, including
+  nonmatching types. D04D80 finishes via +20 and optionally retains the
+  count. D05020 submits once, then D05840 consumes the lock and chooses
+  whether to wake another worker. D96198 returns status; D9635C returns
+  zero. D01E50 dispatches 0/12 to D95CF0/D93BA0 with the original slot.
+  C92359/E432B6/E42D33 call existing one-instruction PC providers at
+  D05DE0/D05DB0/E5CEE0, not the actual collision/raycast computation.
+* hkadd26a -> hkfinish26a (14 units, 3020 inputs) strict 119832 -> 119822
+  unresolved (-10, no additions). Same 567 duplicate names, same 1431
+  startup stops and 7180 reached. Standalone Gamebryo 0/0. /Od and /O2
+  queue tests cover wrapped growth, both priorities, nonmatching worker,
+  finish counts and replacement slots; CPU pool, system, agent track and
+  union-find passed. No full simulation, startup or linked game image.
+* Next: verify remaining monitor TLS spellings and D01E50 dispatch cases.
+  Link log SHA256: 0b8792c5f79a9a29965a4e8255f36b82f607ace3a5d10bf6938dc2a394f5c819.

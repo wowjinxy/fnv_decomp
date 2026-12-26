@@ -90,6 +90,9 @@ struct FnvJobQueueStorage {
     void addJobLocked(PoolTable* data, const S_00d056a0_Elem& job, int priority);
     void addJob(const S_00d056a0_Elem& job, int priority);
     void addJobCopy(const void* job, int priority);
+    void setQueueCapacityForJobType(int type, int capacity);
+    void finishJob(const void* oldJob, int keepCount);
+    int finishAddAndGetNextJob(int oldType, int priority, void* slot, int waitStatus);
     void updateJobQueryRules();
     void releaseSemaphores();
     int findJobInternal(int newQueue, PoolTable* data, int waitStatus, void* output);

@@ -28,3 +28,7 @@ inline S_00d056a0_Elem fnvJobWindow(const T (&jobs)[N], size_t index)
 }
 
 int __cdecl hkCpuSolveConstraintsJob(void* thread, void* queue, void* job);
+int __cdecl hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob(void*, void*, void*) noexcept;
+namespace fnv_00d95cf0 {
+    int __cdecl integrateJob(void*, void*, void*);
+}

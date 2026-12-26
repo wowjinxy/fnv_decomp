@@ -6,6 +6,7 @@ from x64_hk_job_wait import QUEUE, WAIT, WORLD
 WORLD_DIR = 'src/havok/physics/dynamics/world/'
 KD = 'src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpukdtreebuildjob.cpp'
 INTEGRATE = WORLD_DIR + 'simulation/multithreaded/cpu/hkpcpuintegratejob.cpp'
+BROAD = INTEGRATE.replace('integratejob', 'broadphasejob')
 SPLIT = 'src/staging/blk_00d80000_o2.cpp'
 SIM = WORLD_DIR + 'simulation/multithreaded/hkpmultithreadedsimulation'
 VEHICLES = 'src/havok/physics/vehicle/manager/'
@@ -34,7 +35,7 @@ TREES = {
 
 
 def port_job_insert(s, path):
-    if path not in (QUEUE, WAIT, KD, INTEGRATE, SPLIT, WORLD) and path not in TREES and path not in SIZED:
+    if path not in (QUEUE, WAIT, KD, INTEGRATE, BROAD, SPLIT, WORLD) and path not in TREES and path not in SIZED:
         return s
 
     def change(old, new):
@@ -50,6 +51,63 @@ def port_job_insert(s, path):
         if re.findall(r'// @fnv (\w+)', s[a:b]) != ['0x00' + address]:
             raise ValueError(f'{path}: recheck job insertion range {address}')
         s = s[:a] + new + s[b:]
+
+    if path == QUEUE:
+        remove('// @fnv 0x00d04a80', 'struct Item\n', 'd04a80')
+        change('    void hkJobQueue_setQueueCapacityForJobType(int, int);\n', '')
+        remove('struct S_00d05020_JobQueue\n', 'namespace fnv_00df8570 {', 'd05020')
+        remove('static const char kTraceFinishJob[]', '#include "fnv_win32_hk_job_dispatch.inl"', 'd04d80')
+    elif path == SIM + '_rtm_variant.cpp':
+        for job_type in (0, 1):
+            change(f'jobQueue->hkJobQueue_setQueueCapacityForJobType({job_type}, count);',
+                   f'reinterpret_cast<FnvJobQueueStorage*>(jobQueue)->setQueueCapacityForJobType({job_type}, count);')
+    elif path == WAIT:
+        for name, target in [('integrateJob', 'fnv_00d95cf0::integrateJob'),
+                             ('hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob',
+                              'hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob')]:
+            change(f'int __cdecl {name}(int, void*, D01E50Node*);', '')
+            change(f'return {name}(node->payload, pContext, node);',
+                   f'return {target}(reinterpret_cast<void*>(node->payload), pContext, node);')
+    elif path == BROAD:
+        change('void* __cdecl hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob('
+               'S93ba0_Owner* tl, S93ba0_Output* jobQueue, S93ba0_Job* nextJobOut) throw()',
+               'int __cdecl hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob('
+               'void* thread, void* rawQueue, void* rawJob) noexcept')
+        change('S93ba0_Job* job = nextJobOut;',
+               'auto* job = static_cast<S93ba0_Job*>(rawJob);')
+        pos = s.index('{', s.index('int __cdecl hkpSingleThreadedJobsOnIsland_cpuBroadPhaseJob('))
+        s = (s[:pos+1] + '\n    auto* tl = static_cast<S93ba0_Owner*>(thread);'
+             '\n    auto* jobQueue = static_cast<FnvJobQueueStorage*>(rawQueue);'
+             '\n    static_assert(offsetof(S93ba0_Job, info) == 0x30);' + s[pos+1:])
+        change('return jobQueue->hkJobQueue_finishAddAndGetNextJob(0, 1, job, 0);',
+               'return jobQueue->finishAddAndGetNextJob(0, 1, rawJob, 0);')
+        change('return jobQueue->ProcessCallback(job, job, 0);',
+               'return jobQueue->finishJobAndGetNextJob(rawJob, rawJob, 0);')
+    elif path == INTEGRATE:
+        change('int __cdecl integrateJob(TaskOwner& tl, Queue& jobQueue, JobQueueEntry& nextJobOut)\n{',
+               'int __cdecl integrateJob(void* thread, void* rawQueue, void* rawJob)\n{'
+               '\n    auto& tl = *static_cast<TaskOwner*>(thread);'
+               '\n    auto& jobQueue = *static_cast<FnvJobQueueStorage*>(rawQueue);'
+               '\n    auto& nextJobOut = *static_cast<JobQueueEntry*>(rawJob);')
+        change('jobQueue.hkJobQueue_finishJob(&stopJob, 0);', 'jobQueue.finishJob(&stopJob, 0);')
+        # D96198 returns the status, D9635C deliberately returns zero.
+        for prefix in ('return ', 'int status = '):
+            change(prefix + 'jobQueue.hkJobQueue_finishAddAndGetNextJob(0, 0, nextJobOut, 0);',
+                   ('return ' if prefix == 'return ' else '') + 'jobQueue.finishAddAndGetNextJob(0, 0, rawJob, 0);')
+
+    # Three distinct PC entry points, all bare returns; use their existing
+    # providers. E5CEE0 is not the operation that actually casts the rays.
+    pre_submit = {
+        WORLD: ('job.nullsub_9();', 'nullsub_9'),
+        VEHICLES + 'linearcastbatchingmanager/hkpvehiclelinearcastbatchingmanager_ctx_variant.cpp':
+            ('((FUN_00d05db0_class*)&job)->nullsub_8();', 'nullsub_8'),
+        VEHICLES + 'raycastbatchingmanager/hkpvehicleraycastbatchingmanager.cpp':
+            ('job.ExecuteRayCastJob();', 'hkpShapeRayCastJob_setRunsOnSpuOrPpu'),
+    }
+    if path in pre_submit:
+        call, target = pre_submit[path]
+        change(call, f'::{target}();')
+        s = f'void __cdecl {target}();\n' + s
 
     if path == WORLD:
         call = 'jobQueue->AddObjectCopy(subJob, 1);'
