@@ -2481,3 +2481,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (7180 visited). This does not establish game startup or a
   complete save/load. Next: relocation cleanup E028E0 and E029D0.
   Link log SHA256: f34e6b6f27b5a40799789e213287e4a8596a551e556bb45b511ec86dd3329ac5.
+
+### Win32: Havok packfile relocation ownership
+
+* DBD870 initializes four empty lanes and a null pool. E029D0 releases
+  copied strings before clearing the table. E028E0 destroys that optional
+  pool then releases owned lanes in reverse order (8/8/16/8 byte strides),
+  clearing counts before callbacks. This is not an idempotent reset.
+  E2F1E6 releases only the table: its keys are borrowed. Keep 8-byte
+  in-memory finish records distinct from 12-byte serialized records.
+* Six objects rebuilt. Packfile, text/allocator and ragdoll checks passed
+  /Od and /O2, including an allocated header fixup, colliding pooled names,
+  release order, masked capacities and preservation of borrowed storage.
+  Strict hkhostrules26b -> hkrelocs26a: 121025 -> 121009 (-16 names,
+  -17 mentions), no additions, same 575 duplicates and 1431 startup
+  blockers (7180 visited). Next: borrowed class-name maps in DBCEA0 and
+  DBC960. Neither the full game nor end-to-end serialization is working yet.
+  Link log SHA256: 3441cb7763d63cd0a0d41f95917ecdfe8299cf427c7a89eb82710dc36a6766cc.

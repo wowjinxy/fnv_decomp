@@ -771,7 +771,77 @@ static void testHostHeader() {
     assert(hkNativePackfileUtils_validatePackfileHeader(nullptr, nullptr) == 1);
 }
 
+static void testRelocationCleanup() {
+    struct Guarded {
+        unsigned left;
+        FnvHkRelocationFrame frame;
+        unsigned right;
+    } storage{0x12345678, {}, 0xbaadf00d};
+    auto& frame = storage.frame;
+    struct CleanupHeap : bhkMemoryAllocator {
+        FnvHkRelocationFrame* frame;
+        void* expected[8];
+        int sizes[8];
+        int frees, arrayFrees;
+        void blockFree(void* p, int n) override {
+            assert(frees < 8 && expected[frees] == p && sizes[frees] == n);
+            ++frees;
+            bhkMemoryAllocator::blockFree(p, n);
+        }
+        void bufFree(void* p, int n) override {
+            assert(arrayFrees < 4);
+            auto& lane = frame->lanes[3-arrayFrees];
+            assert(lane.data == p && lane.count == 0);
+            ++arrayFrees;
+            bhkMemoryAllocator::bufFree(p, n);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    heap.frame = &frame;
+    heap.frees = heap.arrayFrees = 0;
+    std::memset(&frame, 0xcc, sizeof(frame));
+    fnvHkInitRelocations(&frame);
+    assert(!frame.pool);
+    for (const auto& lane : frame.lanes)
+        assert(!lane.data && !lane.count && lane.capacity == 0x80000000u);
+    unsigned borrowed[4] = {9};
+    frame.lanes[1] = {borrowed, 1, 0x80000001u};
+    fnvHkReleaseRelocations(&frame);
+    assert(!heap.frees && !heap.arrayFrees && borrowed[0] == 9);
+
+    fnvHkInitRelocations(&frame);
+    frame.pool = ::new (heap.blockAlloc(16)) FnvHkStringMap;
+    frame.pool->init(0);
+    // Aa and BB collide, so the two keys are visited in insertion order.
+    for (int i = 0; i < 2; ++i) {
+        char* s = hkString_strDup(i ? "BB" : "Aa", heap);
+        frame.pool->insert(s, 123);
+        heap.expected[i] = s - 16;
+        heap.sizes[i] = 19;
+    }
+    heap.expected[2] = frame.pool->words;
+    heap.sizes[2] = 192;
+    heap.expected[3] = frame.pool;
+    heap.sizes[3] = 16;
+    for (int i = 0; i < 4; ++i) {
+        int bytes = (i + 2) * (i == 1 ? 16 : 8);
+        void* p = heap.bufAlloc(bytes);
+        frame.lanes[i] = {p, 1, 0x40000000u | unsigned(i + 2)};
+        heap.expected[7-i] = p;
+        heap.sizes[7-i] = bytes;
+    }
+    fnvHkReleaseRelocations(&frame);
+    assert(heap.frees == 8 && heap.arrayFrees == 4);
+    for (const auto& lane : frame.lanes)
+        assert(!lane.count && !lane.data && lane.capacity == 0x80000000u);
+    assert(storage.left == 0x12345678 && storage.right == 0xbaadf00d);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 int main() {
+    testRelocationCleanup();
     testHostHeader();
     testBinaryArrays();
     testWriterSections();

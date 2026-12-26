@@ -3,16 +3,20 @@
 #include <cstring>
 #include "fnv_win32_hk_pack.h"
 #include "fnv_win32_hk_format.h"
+#include "fnv_win32_hk_dup.h"
+#include "fnv_native_havok_memory.h"
 #include "pack_methods.inl"
 
-// Use the generated metadata; observe only the sink and frame cleanup.
 static void* pending;
 static int observed;
-void Dbc860Frame::FUN_00e028e0() {
-    assert(this == pending);
-    pending = nullptr;
-    ++observed;
-}
+struct CaptureHeap : bhkMemoryAllocator {
+    void bufFree(void* p, int bytes) override {
+        assert(p == pending && bytes == 8);
+        pending = nullptr;
+        ++observed;
+        bhkMemoryAllocator::bufFree(p, bytes);
+    }
+};
 
 static unsigned char expected[64] = {
     0x57,0xe0,0xe0,0x57, 0x10,0xc0,0xc0,0x10, 1,2,3,4, 7,0,0,0,
@@ -31,10 +35,20 @@ static void __fastcall capture(void*, void*, int stream, void* header, hkClass* 
     std::memcpy(words, fixups, sizeof(words));
     for (int i = 0; i < 13; ++i)
         assert(words[i] == (i % 3 == 2 ? 0x80000000u : 0u));
-    pending = fixups;
+    // Make the sink produce one real local fixup. The generated release
+    // routine must return this exact buffer before saveFileHeader returns.
+    int bytes = 8;
+    pending = hkMemoryRouter::getInstance().heap().bufAlloc(bytes);
+    assert(pending && bytes == 8);
+    auto* frame = static_cast<Dbc860Frame*>(fixups);
+    frame->first = {reinterpret_cast<int>(pending), 1, 1};
 }
 
 int main() {
+    CaptureHeap heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
     const auto& section = hkPackfileSectionHeaderClass;
     assert(!std::strcmp(section.m_name, "hkPackfileSectionHeader") && section.m_objectSize == 48);
     assert(section.m_declaredMembers.m_iElementCount == 9);
@@ -64,4 +78,5 @@ int main() {
     assert(!std::strcmp(sentinel, "aabcdefhi"));
     hkPackfileWriter_getCurrentVersion(sentinel + 1, 5);
     assert(!std::strcmp(sentinel, "aHavokfhi"));
+    hkMemoryRouter::replaceInstance(nullptr);
 }

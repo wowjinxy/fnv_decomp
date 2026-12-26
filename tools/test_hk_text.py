@@ -6,7 +6,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
-from link_x64 import compile_allocator, compile_global_new, compile_support
+from test_hk_relocation_support import native_support, relocations
 from x64_hk_buffered import ALLOC, ATTRIBUTES, ERROR, ROUTER, OSTREAM, SIMULATION, TRACK, WRITER
 from test_aabb_index import function
 from test_vector_checks import release_image
@@ -17,7 +17,6 @@ from x64_hk_classes import INIT, STATS, ADDRESS, SIMPLE
 from x64_hk_plain import RECORDS, SYMBOLS, enum_tables
 from x64_hk_attributes import GROUP, VARIANT, HOLDER, QUAT, VECTOR, ENUM, SEARCH, NODE
 from x64_hk_attributes import HOLDER_DTOR, GROUP_DTOR, ENTRY
-from x64_hk_string_map import FIRST, MAP
 from x64_hk_pack import BINARY, PACK, POINTER_MAP
 from x64_hk_layout import NATIVE, VERSION
 
@@ -138,13 +137,11 @@ def main():
         include = f'#include "{header}"\n'
         assert include in (sources / unit).read_text(encoding='latin1')
         code += f'#include <{header}>\n'
-    assert '#include "fnv_win32_hk_string_map.inl"' in (sources / MAP).read_text(encoding='latin1')
-    code += '#include <fnv_win32_hk_string_map.inl>\n'
-    code += function((sources / FIRST).read_text(encoding='latin1'), '// @fnv 0x00d87410')
+    binary = (sources / BINARY).read_text(encoding='latin1')
+    code += relocations(sources, binary)
     assert '#include "fnv_win32_hk_sections.inl"' in (sources / PACK).read_text(encoding='latin1')
     code += '#include <fnv_win32_hk_sections.inl>\n'
     code += function((sources / POINTER_MAP).read_text(encoding='latin1'), '// @fnv 0x00cb1930')
-    binary = (sources / BINARY).read_text(encoding='latin1')
     code += function((sources / STRINGS).read_text(encoding='latin1'), '// @fnv 0x00cb10b0')
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
@@ -165,14 +162,7 @@ def main():
         (work / 'hk_attribute_test.inl').write_text(lookup, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
         (work / 'hk_resource.inl').write_text(resources, encoding='latin1')
-        support = [compile_allocator(cl, env, work, sources), compile_global_new(cl, env, work, sources),
-                   compile_support(cl, env, work, 'fnv_native_oei_io', (sources / 'include',),
-                                   cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-'))]
-        for part in ('memory', 'monitor', 'ref', 'services', 'compat', 'registry'):
-            support.append(compile_support(cl, env, work, 'fnv_native_havok_' + part,
-                                            (sources / 'include',), cxx=True,
-                                            defines=() if part == 'ref' else ('FNV_HAVOK_SMOKE',),
-                                           options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4100', '/O2', '/Gy')))
+        support = native_support(cl, env, work, sources, reflection=True)
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + opt,
