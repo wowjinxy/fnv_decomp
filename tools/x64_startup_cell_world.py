@@ -201,8 +201,14 @@ hkpCollisionAgent* Runtime_GetD107A0RTTIAddress() { return hkpNullAgent_getNullA
     void hkpRigidBody_updateCachedShapeInfo(const hkpShape*, hkVector4*) throw();
     void hkpRigidBody_enableDeactivation(bool) throw();''')
     if path == 'include/hkpEntity.h':
+        # D2B210 and D2B260 retain via C90510; the corresponding entity
+        # releases use C905B0. Both are inherited from hkReferencedObject.
+        source = replace_region(source, '    void RetainReference();\n    void removeReference();',
+                                '    void activate();')
         return source.replace('    hkpEntity(FinishingFlag flag);',
                               '    hkpEntity(FinishingFlag flag);\n    explicit hkpEntity(const hkpShape*);')
+    if path == 'src/havok/physics/dynamics/action/hkpunaryaction.cpp':
+        return source.replace('->RetainReference();', '->addReference();')
     if path.endswith('/entity/hkprigidbody_gs_ehsc_nogs_noehsc_variant.cpp'):
         source = replace_region(source, 'struct hkpRigidBodyCinfo;', 'void RigidBodyConstruction::hkpRigidBody_updateCachedShapeInfo',
                                 '#include "fnv_rigid_body_config.h"\n')
@@ -334,6 +340,22 @@ bhkSerializable::bhkSerializable() : pInfo(nullptr) {}
         source = source.replace('    ~FUN_00404eb0();\n};', '', 1)
         return '#include "AutoMemContext.h"\n' + source.replace('FUN_00404eb0 scope(', 'AutoMemContext scope(')
     if path == 'src/staging/blk_00c60000_o2.cpp':
+        # The native reference service owns the locking and last release.
+        source = replace_region(source, 'inline void hkReferencedObject::removeReference() const\n',
+                                'namespace fnv_00c705c0 {\nstruct HavokPointer')
+        # 00C6DA50 initializes this zero-filled state manager on demand.
+        # 00C6D340 releases it without clearing the slot.
+        source = replace_region(source, 'struct CallbackTarget\n{', 'struct ScopedThreadMode\n',
+                                'hkReferencedObject* DAT_01267bb8 = nullptr;\n')
+        source = replace_region(source, 'struct AddRefT\n{', 'extern int DAT_010c4944;')
+        source = source.replace('DAT_01267bb8->FUN_00c905b0();', 'DAT_01267bb8->removeReference();')
+        start = source.index('struct RefPtr\n{\n    CallbackTarget* p;')
+        end = source.index('struct __declspec(align(16)) C6E180Vec4', start)
+        state = source[start:end].replace('CallbackTarget*', 'hkReferencedObject*')
+        state = state.replace('((AddRefT*)mgr)->FUN_00c90510();', 'mgr->addReference();')
+        state = state.replace('((hkReferencedObject*)p)->FUN_00c905b0();', 'p->removeReference();')
+        state = state.replace('->FUN_00c905b0();', '->removeReference();')
+        source = source[:start] + state + source[end:]
         source = replace_region(source, 'struct FUN_005533f0_cls\n{', 'struct FUN_00c6c870_class')
         return replace_region(source, 'namespace fnv_00c69010 {', '#include <math.h>')
     if path == 'src/staging/blk_00c80000_od_o2_nood_variant.cpp':

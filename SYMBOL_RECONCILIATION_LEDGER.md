@@ -1089,3 +1089,23 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict retained link 122739 -> 122735 (-4 names, -11 mentions),
   no additions, 585 duplicate names and 1431 depth-six blockers
   unchanged. Still LNK1120. Next: Havok entity reference ownership.
+
+### Win32 Havok entity and character-state references
+
+* 2245, 2365, 2520, 2521, 2530: two retains (00C90510) and eight
+  releases (00C905B0) use inherited hkReferencedObject methods. The
+  corresponding object code stayed unchanged except for relocation
+  targets. Remove the separate forwarding definition from native 2774.
+* 00C6DA50 lazily assigns the zero-filled 01267BB8, registers seven
+  states and holds a reference. 00C6D340 releases without clearing.
+  RefPtr retains before release, including self-assignment. Its code
+  bytes stayed identical with typed targets. The state constructors,
+  registration and two external method tables still need work.
+* Win32 allocator smoke passed. tools/test_havok_state_refs.py --build
+  <native-x86-build> passed /Od and /O2 using generated RefPtr, the
+  allocator, router and native reference service. Covered unowned
+  storage, replacement, sole-owner reassignment, null and last release.
+  Not a live controller test. No extracted tools or assets linked.
+* Strict retained link 122735 -> 122730 (-5 names, -9 mentions),
+  duplicates 585 -> 584, no additions. Depth-six set unchanged (1431).
+  Still LNK1120. Next: inspect character-state registration at 00CBC460.
