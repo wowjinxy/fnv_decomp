@@ -4617,3 +4617,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: CFEDD0 agent processor, verify all four argument slots across
   the continuous and multithreaded calls before changing declarations.
   Link log SHA256: 2e52f562c3ced9acaea6c0a62ce084fb2ba1b8c86ac0ebc50a4ab7a6379def63.
+
+### 2026-12-26: Win32 Havok narrow-phase processor
+
+* The nine PC CFEDD0 calls pass entry, input, output and entry+8's
+  contact manager. The callee reads the manager from the entry. Kept
+  partial caller views and original addresses; one C call previously
+  linked despite declaring a different argument count from the body.
+* hkbind26a -> hkagent26a (8 units, 3020 inputs): 119759 -> 119754
+  unresolved (-5, none added), 567 duplicates, unchanged 1431 startup
+  stops / 7180 reached. Caller and processor code sections identical;
+  check_hk_dynamics.py checks nine calls and 16-byte caller cleanup.
+  Gamebryo 0/0; /Od and /O2 queue/constraint, agent track, union-find
+  and system tests passed. Not an end-to-end collision test or game image.
+* Next: transformed shapes CFE1D0, inverse transform CB22F0 and sweep
+  interpolation CF1510. Verify previous-body shape keys under optimization.
+  Link log SHA256: 77e238fbf946122149e3afdab852f4f8cc4610b6fe7daf03de97db854b2da1d2.

@@ -40,7 +40,8 @@ def code(obj, section):
 def check(response):
     inputs = [Path(row.strip('"')) for row in response.read_text().splitlines() if row.endswith('.obj"')]
     units = {}
-    for unit in {x[0] for x in CASES if x} | {2807, 2352}:
+    agent_calls = {2340: 3, 2341: 2, 2343: 1, 2344: 2, 2352: 1}
+    for unit in {x[0] for x in CASES if x} | {2807, 2081} | set(agent_calls):
         path, = [p for p in inputs if p.name.startswith(str(unit) + '-')]
         units[unit] = Object(path)
         assert units[unit].machine == I386
@@ -69,7 +70,19 @@ def check(response):
     post = units[2352]
     assert sum(s.name == '?hkCpuPostCollideJob@@YAHPAX00@Z'
                for i in range(1, len(post.sections)) for _, s in post.references(i)) == 2
-    print('Win32: all 16 dynamics entries, 14 providers and 2 direct post-collide calls verified')
+    # The C spelling by itself cannot distinguish three and four arguments.
+    processor = '_hkAgentNnMachine_ProcessAgent'
+    provider, = [s for s in units[2081].symbols if s and s.section > 0 and s.name == processor]
+    assert code(units[2081], provider.section)
+    for unit, count in agent_calls.items():
+        obj = units[unit]
+        calls = [(i, p) for i in range(1, len(obj.sections))
+                 for p, sym in obj.references(i) if sym.name == processor]
+        assert len(calls) == count, (unit, calls)
+        for i, p in calls:
+            body = code(obj, i)
+            assert body[p-1] == 0xe8 and body[p+4:p+7] == b'\x83\xc4\x10', (unit, i, p)
+    print('Win32: 16 dynamics entries, 14 providers, 2 post-collide and 9 four-word agent calls verified')
 
 
 if __name__ == '__main__':
