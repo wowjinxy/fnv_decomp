@@ -1897,3 +1897,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   depth-six stops (7180 visited, 3020 inputs), still LNK1120.
   Next: D6C080 reads rotation at +50 hex but its local Obj4 view
   ends at +60; establish 48-byte rotation storage before connecting.
+
+### Win32: solver, ray and GSK inverse callers
+
+* D6C080 now uses the shared 0x80 hkpVelocityAccumulator instead
+  of the 0x60 placeholder. Verified angular velocity +20, center +40,
+  columns +50/+60/+70 and both inverse calls. No direct E8 caller
+  found in the PC image; this is isolated arithmetic, not evidence
+  for the compiler-private calling convention at an external boundary.
+* Confirmed direct PC calls and COFF references: 8CFBC0 x2, D3C440,
+  D203F0, C711D0 x2 (positions), E4C730, DB4B50 and D6AEF0
+  (directions, including in-place). The movement output still has
+  a suspect float declaration, not addressed by this change.
+* test_havok_inverse.py --build out/inverse3/x86 passed /Od and /O2,
+  including distinct solver matrices and nonzero angular velocities.
+  Strict inverse2 -> inverse3 (8 non-module units): 122184 -> 122178
+  (-6 names, -8 mentions), no additions, 578 duplicates, 1431 stops
+  unchanged (7180 visited, 3020 inputs), LNK1120. Next: separate
+  opposite SetTransformedPosition definitions in 2060 and 2113.

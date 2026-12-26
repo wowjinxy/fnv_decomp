@@ -16,6 +16,22 @@ struct alignas(16) hkpHingeConstraintData {
     void SetLocalTransforms(const hkTransform&, const hkTransform&, const hkVector4&, const hkVector4&);
 };
 #include "hinge_body.inl"
+#include "solver_body.inl"
+static void checkSolver() {
+    using namespace fnv_00d6c080;
+    Obj4 a{}, b{};
+    a.m_scratch1.v = b.m_scratch2.v = _mm_setr_ps(1,0,0,0);
+    a.m_scratch2.v = b.m_scratch3.v = _mm_setr_ps(0,1,0,0);
+    a.m_scratch3.v = b.m_scratch1.v = _mm_setr_ps(0,0,1,0);
+    a.m_vAngularVelocity.v = _mm_setr_ps(0,0,2,11);
+    b.m_vAngularVelocity.v = _mm_setr_ps(0,3,0,12);
+    a.m_vCenterOfMass.v = _mm_setr_ps(1,1,1,0);
+    b.m_vCenterOfMass.v = _mm_setr_ps(4,0,0,0);
+    F4 first{4,2,0,17}, second{2,1,1,12}, out{};
+    Object_UpdateFields_00d6c080(&a, &second, &first, &b, 4, 2, &out);
+    // (2,1,-1) + 0.5 * ((0,2,0) x (0,0,3) - (1,0,0) x (0,0,2)).
+    assert(out.x == 5 && out.y == 2 && out.z == -1 && out.w == 5);
+}
 static void checkHinge() {
     hkpHingeConstraintData fixture;
     std::memset(&fixture, 0xed, sizeof(fixture));
@@ -55,6 +71,7 @@ int main()
 {
 #ifdef FNV_TEST_INVERSE_HINGE
     checkHinge();
+    checkSolver();
 #endif
     hkRotation r;
     r.m_kColumn0.v = _mm_setr_ps(1, 2, 3, 4);

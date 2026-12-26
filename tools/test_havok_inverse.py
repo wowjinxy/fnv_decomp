@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from test_aabb_index import function, unit
 from test_vector_checks import release_image
-from x64_havok_inverse import HINGE
+from x64_havok_inverse import HINGE, SOLVER
 
 
 def main():
@@ -25,6 +25,10 @@ def main():
     with TemporaryDirectory(prefix='inverse-') as tmp:
         work = Path(tmp)
         (work / 'hinge_body.inl').write_text(code, encoding='latin1')
+        solver = unit(SOLVER)
+        start = solver.index('#include "hkpVelocityAccumulator.h"\nnamespace fnv_00d6c080')
+        end = solver.index('F4 g_first;', start)
+        (work / 'solver_body.inl').write_text(solver[start:end] + '}\n', encoding='latin1')
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/' + mode,

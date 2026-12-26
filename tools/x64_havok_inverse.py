@@ -5,6 +5,14 @@ INNER = 'src/staging/blk_004a0000_o2_od_oy_noo2_variant.cpp'
 OUTER = 'src/staging/blk_004a0000_od.cpp'
 HINGE = 'src/havok/physics/dynamics/constraint/bilateral/hinge/hkphingeconstraintdata.cpp'
 CHAIN = 'src/havok/physics/utilities/constraint/chain/hkpconstraintchainutil.cpp'
+SOLVER = 'src/staging/blk_00d60000_o2_gs_nogs_variant_rtm_variant.cpp'
+ARROW = 'src/fallout/ai/arrowprojectile_o2_variant_od_oy_noo2_variant.cpp'
+SPHERE = 'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_gs_nogs_variant.cpp'
+TRIANGLE = 'src/havok/physics/collide/shape/convex/triangle/hkptriangleshape.cpp'
+RAY = 'src/staging/blk_00c60000_od_o2_nood_variant_rtm_variant.cpp'
+GSK = 'src/havok/common/internal/collide/gsk/hkgsk_rtm_variant.cpp'
+CONTINUOUS = 'src/havok/physics/internal/collide/gjk/continuous/hkpcontinuousgsk.cpp'
+MOVEMENT = 'src/staging/blk_00d60000_od_o2_nood_variant.cpp'
 
 
 def port_havok_inverse(source, path):
@@ -14,6 +22,62 @@ def port_havok_inverse(source, path):
             raise ValueError(f'Review inverse transform in {path}: {old}')
         source = source.replace(old, new)
 
+    if path == SOLVER:
+        # D6C080 reads the complete core matrix, not a single column.
+        ns = source.index('namespace fnv_00d6c080 {')
+        start = source.index('struct FUN_004b4ab0_Class\n', ns)
+        end = source.index('static LocalM128 cross4(', start)
+        source = source[:ns] + '#include "hkpVelocityAccumulator.h"\n' + source[ns:start] + '''
+using Obj4 = hkpVelocityAccumulator;
+static_assert(sizeof(Obj4) == 0x80 && sizeof(F4) == 16);
+static_assert(offsetof(Obj4, m_vAngularVelocity) == 0x20);
+static_assert(offsetof(Obj4, m_vCenterOfMass) == 0x40);
+static_assert(offsetof(Obj4, m_scratch1) == 0x50 && offsetof(Obj4, m_scratch3) == 0x70);
+
+''' + source[end:]
+        replace('struct F4\n{', 'struct alignas(16) F4\n{')
+        for number, obj in enumerate(('firstObject', 'secondObject'), 1):
+            replace(f'_mm_load_ps(&{obj}->u40.x)', f'{obj}->m_vCenterOfMass.m_vComponents')
+            replace(f'FUN_004b4ab0_Class r{number};', f'LocalM128 r{number};')
+            replace(f'r{number}.hkVector4_setRotatedInverseDir((int)&{obj}->u50, (int)&{obj}->u20);',
+                    f'FnvHavok::inverseDirection(&r{number}, &{obj}->m_scratch1, &{obj}->m_vAngularVelocity);')
+            replace(f'cross4(d{number}, r{number}.m)', f'cross4(d{number}, r{number})')
+    elif path == GSK:
+        replace('dirNeg.hkVector4_setRotatedInverseDir(input.m_kTransform.getRotation(), dirNeg);',
+                '''static_assert(sizeof(dirNeg) == 16 && sizeof(Rot) == 48);
+    FnvHavok::inverseDirection(&dirNeg, &input.m_kTransform.getRotation(), &dirNeg);''')
+    elif path == CONTINUOUS:
+        replace('((Vec4*)&out->unke0)->hkVector4_setRotatedInverseDir(*(const Rot*)out, *(const Vec4*)&a->unk50);',
+                '''static_assert(offsetof(S_00db4b50_Out, unke0) == 0xe0 && sizeof(*out) >= 0xf0);
+    static_assert(offsetof(S_00db4b50_A, unk50) == 0x50 && sizeof(*a) >= 0x60);
+    FnvHavok::inverseDirection(&out->unke0, out, &a->unk50);''')
+    elif path == MOVEMENT:
+        replace('workspace.position.hkVector4_setRotatedInverseDir(reinterpret_cast<const Rot&>(workspace.basis), workspace.position);',
+                '''static_assert(sizeof(workspace.position) == 16 && sizeof(workspace.basis) == 48);
+        FnvHavok::inverseDirection(&workspace.position, &workspace.basis, &workspace.position);''')
+    elif path == ARROW:
+        for i, v in enumerate(('va', 'vb')):
+            replace(f'oc.m{i}.hkVector4_setTransformedInversePos(&oe, &{v});',
+                    f'FnvHavok::inversePosition(&oc.m{i}, &oe, &{v});')
+        replace('    CSub m0;', '    static_assert(sizeof(CSub) == 16 && sizeof(EObj) == 64);\n    CSub m0;')
+    elif path == SPHERE:
+        replace('centerInB.hkVector4_setTransformedInversePos(b->m_pMotionState, posA);',
+                '''static_assert(offsetof(S_00d3c440_Body, m_pMotionState) == 8);
+    static_assert(offsetof(S_00d3c440_Transform, m_vTranslation) == 48 && sizeof(centerInB) == 16);
+    FnvHavok::inversePosition(&centerInB, b->m_pMotionState, posA);''')
+    elif path == TRIANGLE:
+        replace('localPosition.hkVector4_setTransformedInversePos(thisObjTransform, contactPointWs);',
+                '''static_assert(sizeof(localPosition) == 16);
+            FnvHavok::inversePosition(&localPosition, thisObjTransform, contactPointWs);''')
+    elif path == RAY:
+        replace('    RayVecC from, to;', '''    static_assert(sizeof(RayVecC) == 16 && sizeof(TransformC) == 64);
+    static_assert(offsetof(BodyC, worldTransform) == 0xf0);
+    RayVecC from, to;''')
+        for side in ('from', 'to'):
+            replace(f'input.{side}.hkVector4_setTransformedInversePos(&b->worldTransform, &ray{side.title()}.value);',
+                    f'FnvHavok::inversePosition(&input.{side}, &b->worldTransform, &ray{side.title()}.value);')
+    if path in (SOLVER, GSK, CONTINUOUS, MOVEMENT, ARROW, SPHERE, TRIANGLE, RAY):
+        return '#include "fnv_win32_inverse.h"\n#include <cstddef>\n' + source
     if path == HINGE:
         marker = '// @fnv 0x00cbe240'
         replace(marker, '''static_assert(offsetof(hkpHingeConstraintData, m_atoms) == 0x10);
