@@ -12,6 +12,7 @@
 #include "fnv_win32_mesh_transform.h"
 #include "fnv_win32_quaternion_matrix.h"
 #include "fnv_win32_axis_angle.h"
+#include "fnv_win32_quat_normalize.h"
 #include "hkRotation.h"
 #include "hkQuaternion.h"
 #include "rotation_constructors.inl"
@@ -102,7 +103,42 @@ static void axisAngleChecks() {
     assert(!std::memcmp(&axis, z, 16));
 }
 
+static void normalizedRotations() {
+    using namespace FnvHavok;
+    float zero[4]{};
+    normalizePacket(zero);
+    for (float value : zero) assert(value == 0);
+    hkVector4 q;
+    const float input[4] = {0,0,3,4};
+    std::memcpy(&q, input, 16);
+    q.hkQuaternion_normalize();
+    assert(std::fabs(q.m_vComponents.m128_f32[2] - .6f) < 1e-6f);
+    assert(std::fabs(q.m_vComponents.m128_f32[3] - .8f) < 1e-6f);
+    const float samples[][4] = {
+        {1,0,0,0}, {0,1,0,0}, {0,0,1,0}, {.5f,.5f,.5f,.5f},
+        {0,0,.70710678f,.70710678f}, {.8f,-.4f,.4f,.2f}
+    };
+    for (const auto& sample : samples) {
+        alignas(16) float m[16] = {};
+        writeRotation(m, sample);
+        float expected[12];
+        std::memcpy(expected, m, 48);
+        m[3] = 97; m[7] = 98; m[11] = 99;
+        for (int i=12; i<16; ++i) m[i] = float(i);
+        repairRotation(m);
+        for (int i=0; i<12; ++i) assert(std::fabs(m[i] - expected[i]) < 2e-6f);
+        for (int i=12; i<16; ++i) assert(m[i] == i);
+    }
+    hkRotation distorted;
+    float skew[12] = {1,2,0,0, -1,1,0,0, 0,0,1,0};
+    std::memcpy(&distorted, skew, 48);
+    distorted.Orthonormalize();
+    std::memcpy(skew, &distorted, 48);
+    assert(std::fabs(skew[0] - .28f) < 2e-6f && std::fabs(skew[1] - .96f) < 2e-6f);
+}
+
 int main() {
+    normalizedRotations();
     axisAngleChecks();
     // No implicit normalization. The last lanes of columns 0 and 1
     // repeat the Y and X values of column 2. Translation must survive.

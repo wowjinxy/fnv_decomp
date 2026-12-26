@@ -1851,3 +1851,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates and 1431 depth-six startup stops (7180 visited, 3020
   inputs), LNK1120. Next: CB2830 must use the actual CB2550 matrix
   conversion, not cb2550_clobber; verify 5611C0/5611E0 normalization.
+
+### Win32: quaternion normalization and rotation repair
+
+* 5611C0 -> 5611E0 uses all four lanes. Reuse 5612A0 (inverse
+  length, zero mask and reciprocal-square-root refinement), 561440
+  (dot product) and 561240 (broadcast). Removed five duplicate dot
+  definitions and one duplicate normalization in the native build.
+* CB2FC0 -> CB2830 uses the real CB2550 trace / largest diagonal
+  conversion, normalizes the result, then calls CB2D90. The C8BF50
+  hinge temporary now holds three contiguous SIMD columns. 6815C0
+  returns its receiver in the missile path. Checked the compiled
+  normalization and rotation provider calls, including dot4 ret 8.
+* test_mesh_normals.py, test_vector_checks.py and test_mesh_query.py
+  passed /Od and /O2: zero, W contribution, all three half-turn axes,
+  distorted input, and unchanged translation. Not gameplay tests.
+* BSHavok (14 objects): 128 affected combinations and the combined
+  Gamebryo probe exchange one private dependency for normalizeQuaternion
+  outside these modules, counts unchanged and no duplicates. Gamebryo
+  alone still links. Strict axisangle1 -> quatnorm1 -> quatnorm2
+  (26 + 1 units): 122220 -> 122195 unresolved, 581 -> 579 duplicates,
+  no additions, LNK1120. Same 1431 depth-six stops (7180 visited,
+  3020 inputs). Next: inverse position C7F690 versus inverse
+  direction 4B4AB0 -> 4B4AD0; do not conflate with C7F840.

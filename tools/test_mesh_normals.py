@@ -11,6 +11,7 @@ from x64_clamped_acos import OWNER as ANGLE
 from x64_mesh_normals import EDGES, MESH, VALUES
 from x64_quaternion_matrix import QUATERNION_MESH, ROTATION
 from x64_axis_angle import OWNER as AXIS
+from x64_quat_normalize import BASE, VECTOR as INVERSE, QUAT
 from x64_sources import prepare_selected_tree
 from x64_vector_checks import OWNER, VECTOR, NORMAL
 
@@ -58,11 +59,25 @@ def main():
             '#include <math.h>\n#include <xmmintrin.h>\n#include "fnv_win32_axis_angle.h"\n' +
             axis[axis.index('__declspec(align(16)) struct FUN_00cb2450_cls'):], encoding='latin1')
         (temp / 'rotation.cpp').write_text(
+            '#include "fnv_win32_quat_normalize.h"\n' +
             '#include "fnv_win32_axis_angle.h"\n' +
             '#include "fnv_win32_quaternion_matrix.h"\n#include "hkRotation.h"\n#include <xmmintrin.h>\n' +
+            function(rotation, '// @fnv 0x00cb2fc0') +
             function(rotation, '// @fnv 0x00cb2e30') +
             function(rotation, 'struct FUN_00cd4d90_cls\n').rstrip() + ';\n' +
             rotation[rotation.index('static const __m128 DAT_010c7180'):], encoding='latin1')
+        inverse = unit(INVERSE)
+        quaternion = unit(QUAT)
+        simd = unit('src/havok/common/internal/geometryprocessing/convexhull/hkgpconvexhull.cpp')
+        (temp / 'normalize.cpp').write_text(
+            '#define FNV64_HKVECTOR4_LENGTHINVERSE4\n#include "hkVector4.h"\n'
+            '#include <cstring>\n#include <math.h>\n#include "fnv_win32_quat_normalize.h"\n' +
+            '\n'.join(next(line for line in simd.splitlines() if sig in line)
+                      for sig in ('hkSimdReal::hkSimdReal(const __m128& x)', 'hkSimdReal::getQuad() const')) + '\n' +
+            function(unit(BASE), 'void hkVector4::hkQuaternion_normalize()') +
+            inverse[inverse.index('struct S00561240_Vector\n'):inverse.index('// @fnv 0x00561440')] +
+            function(inverse, '// @fnv 0x00561440') +
+            quaternion[quaternion.index('struct S00cb2550_V4\n'):], encoding='latin1')
         (temp / 'checks.cpp').write_text(
             '#include <math.h>\n#include "fnv_win32_normalized.h"\n' + checks, encoding='latin1')
         (temp / 'angle.cpp').write_text(
@@ -72,7 +87,7 @@ def main():
             exe = temp / ('normals-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', opt,
                             '/I' + scratch, '/I' + str(src / 'include'), '/I' + str(ROOT / 'tools/x64'),
-                            'angle.cpp', 'checks.cpp', 'rotation.cpp', 'axis.cpp',
+                            'angle.cpp', 'checks.cpp', 'rotation.cpp', 'axis.cpp', 'normalize.cpp',
                             str(ROOT / 'tools/x64/mesh_normals_smoke.cpp'),
                             '/Fe:' + str(exe)], cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, check=True, timeout=15)
