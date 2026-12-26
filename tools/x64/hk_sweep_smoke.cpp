@@ -14,7 +14,7 @@ struct Heap final : bhkMemoryAllocator {
     int requests[12]{}, bytes[12]{}, freed[12]{};
     void* blocks[12]{};
     int used = 0, releases = 0;
-    bool round = false;
+    bool round = false, checkBlockFive = true;
     int wholeRecordBytes[12]{};
     void* blockAlloc(int n) override {
         int i = used++;
@@ -38,7 +38,7 @@ struct Heap final : bhkMemoryAllocator {
         assert(n == (wholeRecordBytes[i] ? wholeRecordBytes[i] : bytes[i]));
         for (int j = 0; j < 16; ++j)
             assert(static_cast<unsigned char*>(p)[bytes[i] + j] == 0xa5);
-        if (i == 5) assert(*static_cast<unsigned*>(p) == 0);
+        if (checkBlockFive && i == 5) assert(*static_cast<unsigned*>(p) == 0);
         freed[releases++] = i;
         blocks[i] = nullptr;
         bhkMemoryAllocator::blockFree(p, n);
@@ -468,7 +468,7 @@ static void remapAxis() {
     Sweep::Node nodes[3], expected[3];
     std::memset(nodes, 0xac, sizeof nodes);
     std::memcpy(expected, nodes, sizeof nodes);
-    const int map[] = {0, -1, 2, -7, 1};
+    int map[] = {0, -1, 2, -7, 1};
     const Sweep::EndPoint want[] = {{0,0}, {10,1}, {16,2}, {21,1}, {25,2}, {0xfffd,0}};
     for (int i = 0; i < 6; ++i) {
         auto& n = expected[want[i].m_usIndex];
@@ -477,13 +477,13 @@ static void remapAxis() {
         if (A == 1) (high ? n.m_usValue04 : n.m_usValue00) = i;
         if (A == 2) (high ? n.m_usValue06 : n.m_usValue02) = i;
     }
-    axis.removeBatch<A>(nodes, map);
+    axis.removeBatch<A>(nodes, hkArrayBase<int>(map, 5, 5));
     assert(axis.m_iElementCount == 6 && unsigned(axis.m_iCapacityState) == 0x8000000a);
     assert(!std::memcmp(data, want, sizeof want) && !std::memcmp(nodes, expected, sizeof nodes));
     assert(data[10].m_uiFilterValue == 111 && data[10].m_usIndex == 222);
-    const int drop[] = {-1, -1, -1};
-    axis.removeBatch<A>(nodes, drop);
-    axis.removeBatch<A>(nodes, nullptr);
+    int drop[] = {-1, -1, -1};
+    axis.removeBatch<A>(nodes, hkArrayBase<int>(drop, 3, 3));
+    axis.removeBatch<A>(nodes, hkArrayBase<int>());
     assert(!axis.m_iElementCount && !std::memcmp(nodes, expected, sizeof nodes));
 }
 
@@ -617,6 +617,122 @@ static void batchPairs(hkp3AxisSweep& sweep) {
     assert(out.m_iElementCount == 4);
 }
 
+__declspec(noinline) static void batchEdit(hkpBroadPhase& phase) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    hkVector4 bias, scale;
+    bias.m_vComponents = _mm_setzero_ps();
+    scale.m_vComponents = _mm_set1_ps(32768.f);
+    phase.Set32BitOffsetAndScale(bias, bias, scale);
+    hkArray<BroadPhaseCastCollector> pairs;
+    hkArrayBase<hkpBroadPhaseHandle*> empty;
+    hkArrayBase<hkAabb> noBoxes;
+    phase.UpdatePairs(empty, noBoxes, pairs);
+    const int base = 1 + s.m_iMarkerCount;
+    assert(s.nodeCount == base && !pairs.m_iElementCount);
+    hkpBroadPhaseHandle handles[6];
+    phase.addObject(handles, packedBox(100, 200), pairs);
+    hkAabb boxes[5];
+    hkpBroadPhaseHandle* input[5];
+    for (int i = 0; i < 5; ++i) {
+        input[i] = handles + i + 1;
+        boxes[i].m_kMinimumCorner.m_vComponents = _mm_setr_ps(100, 10, 10, 0);
+        boxes[i].m_kMaximumCorner.m_vComponents = _mm_setr_ps(200, 100, 100, 0);
+    }
+    boxes[2].m_kMinimumCorner.m_vComponents.m128_f32[1] = 500;
+    boxes[2].m_kMaximumCorner.m_vComponents.m128_f32[1] = 600;
+    phase.UpdatePairs({input, 5, 5}, {boxes, 5, 5}, pairs);
+    checkEndpoints(s);
+    assert(s.nodeCount == base + 6 && pairs.m_iElementCount == 10);
+    auto expect = [&](int pos, int i, int j) {
+        assert(pairs.m_data[pos].m_kPointA == handles + i);
+        assert(pairs.m_data[pos].m_kPointB == handles + j);
+    };
+    int k = 0;
+    for (int i : {1,2,4,5})
+        for (int j : {1,2,4,5}) if (i < j) expect(k++, i, j);
+    for (int i : {1,2,4,5}) expect(k++, i, 0);
+    for (int i = 0; i < 6; ++i) assert(handles[i].m_id == base + i);
+    pairs.m_iElementCount = 0;
+    hkpBroadPhaseHandle* remove[] = {handles + 5, handles + 1};
+    phase.RemoveObjectBatch({remove, 2, 2}, pairs);
+    checkEndpoints(s);
+    assert(!handles[1].m_id && !handles[5].m_id && handles[4].m_id == base + 1);
+    assert(s.nodeCount == base + 4 && pairs.m_iElementCount == 7);
+    expect(0, 1, 5);
+    hkpBroadPhaseHandle* rest[] = {handles + 2, handles + 4, handles + 3, handles};
+    pairs.m_iElementCount = 0;
+    phase.RemoveObjectBatch({rest, 4, 4}, pairs);
+    assert(pairs.m_iElementCount == 3 && s.nodeCount == base);
+    for (auto& h : handles) assert(!h.m_id);
+    checkEndpoints(s);
+    if (s.m_iMarkerCount) {
+        auto& list = static_cast<FnvSweepMarker*>(s.unkD8)->overlaps;
+        for (int i = 0; i < 4; ++i) phase.addObject(handles + i, packedBox(100, 50000), pairs);
+        assert(list.m_iElementCount == 4);
+        hkpBroadPhaseHandle* drop[] = {handles, handles + 1};
+        phase.RemoveObjectBatch({drop, 2, 2}, pairs);
+        assert(list.m_iElementCount == 2 && list[0] == base + 1 && list[1] == base);
+        assert(handles[2].m_id == base + 1 && handles[3].m_id == base);
+        checkEndpoints(s);
+        phase.RemoveBroadPhaseObject(handles + 3, pairs);
+        phase.RemoveBroadPhaseObject(handles + 2, pairs);
+        assert(!list.m_iElementCount);
+    }
+}
+
+// Cross both initial capacities, with one overlap per adjacent pair.
+__declspec(noinline) static void batchGrowth(hkpBroadPhase& phase, hkMemoryRouter& router) {
+    auto& s = static_cast<hkp3AxisSweep&>(phase);
+    auto* original = &router.temp();
+    const int base = s.nodeCount;
+    constexpr int count = 260;
+    assert(s.nodeCapacity < base + count);
+    hkpBroadPhaseHandle handles[count];
+    hkpBroadPhaseHandle* input[count];
+    hkAabb boxes[count];
+    for (int i = 0; i < count; ++i) {
+        const float x = 100.f + 20.f * i;
+        boxes[i].m_kMinimumCorner.m_vComponents = _mm_setr_ps(x, 10, 10, 0);
+        boxes[i].m_kMaximumCorner.m_vComponents = _mm_setr_ps(x + 24, 100, 100, 0);
+        input[i] = &handles[i];
+    }
+    hkArray<BroadPhaseCastCollector> pairs;
+    Heap add;
+    add.round = true;
+    add.checkBlockFive = false;
+    router.setTemp(&add);
+    phase.UpdatePairs({input, count, count}, {boxes, count, count}, pairs);
+    router.setTemp(original);
+    const int addOrder[] = {4,7,6,10,9,8,5,3,2,1,0};
+    assert(add.used == 11 && add.releases == 11 && !std::memcmp(add.freed, addOrder, sizeof(addOrder)));
+    assert(s.nodeCount == base + count && pairs.m_iElementCount == count - 1);
+    for (int i = 0; i < count - 1; ++i) {
+        assert(pairs[i].m_kPointA == &handles[i] && pairs[i].m_kPointB == &handles[i+1]);
+    }
+    checkEndpoints(s);
+    for (int i = 0; i < count/2; ++i) {
+        input[i] = &handles[2*i];
+        input[count/2+i] = &handles[2*i+1];
+    }
+    Heap drop;
+    drop.round = true;
+    drop.checkBlockFive = false;
+    router.setTemp(&drop);
+    phase.RemoveObjectBatch({input, count/2, count/2}, pairs);
+    router.setTemp(original);
+    const int dropOrder[] = {2,1,7,6,5,4,3,0};
+    assert(drop.used == 8 && drop.releases == 8 && !std::memcmp(drop.freed, dropOrder, sizeof(dropOrder)));
+    assert(s.nodeCount == base + count/2 && pairs.m_iElementCount == 2*(count - 1));
+    for (int i = 0; i < count; i += 2) {
+        assert(!handles[i].m_id);
+        assert(s.nodes[handles[i+1].m_id].unk0C == reinterpret_cast<unsigned>(&handles[i+1]));
+    }
+    checkEndpoints(s);
+    phase.RemoveObjectBatch({input + count/2, count/2, count/2}, pairs);
+    assert(s.nodeCount == base && pairs.m_iElementCount == 2*(count - 1));
+    checkEndpoints(s);
+}
+
 static void mutations(hkMemoryRouter& router) {
     radix(router);
     for (bool grow : {false, true}) {
@@ -636,8 +752,13 @@ static void mutations(hkMemoryRouter& router) {
     lo.m_vComponents = _mm_setzero_ps();
     hi.m_vComponents = _mm_set1_ps(65532.f);
     auto* phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 2);
+    batchEdit(*phase);
     batchPairs(static_cast<hkp3AxisSweep&>(*phase));
     edit(*phase);
+    delete phase;
+    phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
+    batchEdit(*phase);
+    batchGrowth(*phase, router);
     delete phase;
     phase = hk3AxisSweep16CreateBroadPhase(lo, hi, 0);
     growth(*phase);

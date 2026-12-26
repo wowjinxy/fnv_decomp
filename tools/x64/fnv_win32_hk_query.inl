@@ -5,17 +5,15 @@ static_assert(offsetof(hkp3AxisSweep, offset) == 0x40 &&
               offsetof(hkp3AxisSweep, m_offsetHigh) == 0x50 &&
               offsetof(hkp3AxisSweep, scale) == 0x60);
 
-template<class Hit>
-static void querySweep(const hkp3AxisSweep& sweep, const hkAabb& box, Hit hit) {
-    const int count = sweep.nodeCount;
-    int bytes = ((count >> 5) + 8) * 4;
-    auto* bits = static_cast<unsigned*>(hkMemoryRouter::getInstance().temp().bufAlloc(bytes));
-    const int capacity = bytes / 4;
-
+static void quantizeSweepBox(const hkp3AxisSweep& sweep, const hkAabb& box, unsigned short* lo,
+                             unsigned short* hi, bool individual = false) {
     // D14F75: query the 16-bit sweep directly. This is not the separate
     // 32-bit addObject quantizer. Round before selecting the endpoint bit.
     const auto convert = [&](const hkVector4& point, __m128 offset, unsigned short* out, bool high) {
-        __m128 v = _mm_mul_ps(_mm_add_ps(offset, point.m_vComponents), sweep.scale);
+        // D1866B adds the offset to the point. D188B5 adds the combined
+        // bounds to the offset, in the same order as the box query.
+        __m128 v = individual ? _mm_add_ps(point.m_vComponents, offset) : _mm_add_ps(offset, point.m_vComponents);
+        v = _mm_mul_ps(v, sweep.scale);
         v = _mm_max_ps(_mm_min_ps(v, fnv_sweep::clip), _mm_setzero_ps());
         v = _mm_add_ps(v, fnv_sweep::bias);
         for (int i = 0; i < 3; ++i) {
@@ -23,9 +21,18 @@ static void querySweep(const hkp3AxisSweep& sweep, const hkAabb& box, Hit hit) {
             out[i] = static_cast<unsigned short>(high ? value | 1 : value & 0xfffe);
         }
     };
-    unsigned short lo[3], hi[3];
     convert(box.m_kMinimumCorner, sweep.offset, lo, false);
     convert(box.m_kMaximumCorner, sweep.m_offsetHigh, hi, true);
+}
+
+template<class Hit>
+static void querySweep(const hkp3AxisSweep& sweep, const hkAabb& box, Hit hit) {
+    const int count = sweep.nodeCount;
+    int bytes = ((count >> 5) + 8) * 4;
+    auto* bits = static_cast<unsigned*>(hkMemoryRouter::getInstance().temp().bufAlloc(bytes));
+    const int capacity = bytes / 4;
+    unsigned short lo[3], hi[3];
+    quantizeSweepBox(sweep, box, lo, hi);
 
     // Unlike a handle requery, the input has no node to exclude or skip.
     auto* ep = sweep.axis0 + seedSweepBits(sweep, count, lo[0], -1, bits);

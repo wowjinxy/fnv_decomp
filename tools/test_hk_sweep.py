@@ -59,7 +59,7 @@ def main():
                   'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents',
                   'getAabb', 'GetAllAabbs', 'AreAabbsOverlapping', 'ReQuerySingleObject',
                   'addObject', 'RemoveBroadPhaseObject', 'FindOverlappingPairs', 'CollectAabbCastResults',
-                  'CalcAabbCache'}
+                  'CalcAabbCache', 'UpdatePairs', 'RemoveObjectBatch'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue

@@ -3243,3 +3243,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   (0104DA48/0104E148 are +/-3.40282e38f), D193E0 allocator ownership
   and D11790 unsigned node fixup before exposing those virtuals.
   Link log SHA256: 6f8d8922e374bf110335c46145d2549f0d0501ffe0e232f0c6de8b7ff15d1684.
+
+### 2026-12-26: Win32 sweep batch insertion and removal
+
+* D18400 UpdatePairs (batch insertion) and D193E0 RemoveObjectBatch
+  now occupy offsets 18h and 20h in the compiled sweep table, ret 0Ch
+  and ret 8 like the PC. Query before merging the new endpoints; emit
+  internal pairs before external pairs. Removal accepts distinct live
+  handles, moves surviving tails into holes and remaps the three axes
+  and marker lists. Use D11790 with unsigned node ID in both callers.
+* hkpairs26a -> hkbatch26a: 2091-2095, 2130 and 2323 rebuilt; strict
+  120480 -> 120476 (-4 names, -6 mentions), no additions, unchanged
+  567 duplicates and 1431 startup stops (7180 visited). No EXE.
+  Staged and fresh /Od and /O2 sweep tests passed through both virtuals:
+  equal endpoints, separated Y, marker compaction, 260-object growth,
+  259 overlaps, alternating removals, rounded allocations, guards and
+  scratch free order. Locks and ragdoll tests passed both modes.
+  Next: compare D15FC0 defragmentation with the sweep virtual table
+  and check endpoint renumbering and scratch lifetimes.
+  Link log SHA256: 56824513c7c600b691b88b5b3f0ffbaa4897a7bf6223367454d0836f90455ea3.

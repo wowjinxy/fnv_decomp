@@ -13,7 +13,7 @@ static_assert(positions[0] == 8 && positions[1] == 10 && positions[2] == 0 &&
 // @fnv 0x00d1a040 (X), 0x00d1a0e0 (Y), 0x00d1a180 (Z)
 // The three bodies differ only in the offset pair used for node writes.
 template<int AxisIndex>
-void hkp3AxisSweep::Axis::removeBatch(Node* base, const int* remap) {
+void hkp3AxisSweep::Axis::removeBatch(Node* base, const hkArrayBase<int>& remap) {
     static_assert(AxisIndex >= 0 && AxisIndex < 3);
     auto* entries = reinterpret_cast<EndPoint*>(m_data);
     int kept = 0;
