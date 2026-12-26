@@ -1968,3 +1968,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   identical 1431 startup stops (7180 visited, 3020 inputs), LNK1120.
   Next: DBDA20 version writer, its 16-byte DBC860 destination, and the
   remaining CB0F60 callers with conflicting size and linkage declarations.
+
+### Win32: binary packfile version field
+
+* DBC860 passes a 16-byte field at +28h to DBDA20, or copies an override
+  from writer +0C with CB10B0. PC strings 010D6628/010D663C and the
+  CB0F60 arguments produce Havok-7.1.0-r1. The default leaves byte 15
+  at FF; the override pads or truncates like ECC7B0. Routed CB1260 and
+  CB1280 to the overlap-safe move and fill operations seen in the PC.
+* test_hk_pack.py --build out/hkpack1/x86 passed /Od and /O2: full
+  header bytes, empty/short/long overrides, initial fixup arrays, zero
+  count and overlapping moves. Recording sink and frame cleanup only;
+  no disk save. test_hk_text.py also passed both modes. COFF checked
+  all five header calls and CRT references. Strict hktext3 -> hkpack1
+  (7 non-module units): 122158 -> 122157 unresolved (-9 mentions),
+  no additions, 576 duplicates and the same 1431 startup stops (7180
+  visited, 3020 inputs), LNK1120. Next: remaining CB0F60 declarations
+  and the unsigned CC02D0 writer requested by convex hull diagnostics.
