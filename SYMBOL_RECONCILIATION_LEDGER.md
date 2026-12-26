@@ -2911,3 +2911,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   diagnostic, packfile and ragdoll tests. Free-list allocator startup
   remains untested; next: reconcile its embedded FreeList with hkFreeList.
   Link log SHA256: 3e761cac7aa848f6984142e04bef35dc3be273f73c1d5657aa581f73107211f7.
+
+### Win32 Havok embedded size classes (2026-12-26)
+
+* PC D60270, D60020, D5FC70: 41 slots from +240h, size 34h each.
+  DD7110 leaves +08h untouched, DD7650 calls DD74B0 directly, and
+  equal aligned sizes release the duplicate via DD7200 and rewind only
+  the most recent slot. 34 attempts register 20 unique classes. Shared
+  table +ECh, registered prefix +190h; server counter +E8h is separate
+  from both. Connected block/buffer requests, statistics, validation,
+  walks, collection and teardown to the same list implementation.
+* Rebuilt 1780/1781/1782/2845. Strict hksort26a -> hkfl26a 120649 ->
+  120630 (-19 names, -21 mentions), no new names; 572 duplicates and
+  1431 startup names unchanged (7180 visited, 3020 objects). No image.
+  /Od and /O2 passed with reused and fresh generated headers: all 41
+  mappings, slot guards, block reuse, validation, statistics, release
+  ordering via recording server. Diagnostics, pack and ragdoll passed.
+  Next: large-block server, including iterator/cleanup. Full allocator
+  construction still blocked by the server and allocator virtual table.
+  Link log SHA256: c435237909068515bcab23548d827970c206a7e7ddee5aaf74282568360c5d8b.
