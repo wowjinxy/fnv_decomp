@@ -86,6 +86,18 @@ static void testCollectorWalk() {
     reports = 0;
     auto* map = reinterpret_cast<void*>(stream->seen.m_uiStandInValue);
     auto* buffer = stream->m14.m_data;
+    const int cap = stream->m14.m_iCapacityState;
+    stream->beginWalk(0);
+    assert(stream->m14.m_iElementCount == 185 && stream->seen.remember(0x70));
+    stream->endWalk();
+    assert(stream->m14.m_iElementCount == 185 && stream->seen.remember(0x70));
+    stream->clearStream();
+    assert(!stream->m14.m_iElementCount && !stream->seen.m_iValueAfterStandIn);
+    assert(buffer == stream->m14.m_data && cap == stream->m14.m_iCapacityState);
+    assert(map == reinterpret_cast<void*>(stream->seen.m_uiStandInValue));
+    int visits = first.visits;
+    base->addReferencedObject("again", &first, 0);
+    assert(first.visits == visits + 1);
     base->m_memSizeAndFlags = 0x802c;
     base->m_clientData = 42;
     int mark = heap.count;
@@ -142,6 +154,29 @@ static void testStatisticsTree() {
     Seen seen;
     seen.init();
     assert(seen.m_iPairCount == 7 && heap.live == 1);
+    // All four keys hash to slot 7. Probe through zero and close the
+    // gap after removing both a middle slot and the head of the cluster.
+    const int keys[] = {0x70, 0xf0, 0x170, 0x1f0};
+    for (int i = 0; i < 4; ++i) {
+        assert(seen.insert(heap, keys[i], i + 10));
+        assert(seen.FindSlot(keys[i]) == ((7 + i) & 7));
+    }
+    assert(!seen.hkMapBase_unsigned_long_unsigned_long_hkMapOperations_unsigned_long_remove(keys[1]));
+    assert(seen.hkMapBase_unsigned_long_unsigned_long_hkMapOperations_unsigned_long_remove(keys[1]) == 1);
+    seen.RemoveEntry(7);
+    assert(seen.m_iValueAfterStandIn == 2 && seen.FindSlot(keys[2]) == 7 && seen.FindSlot(keys[3]) == 0);
+    assert(seen.valueAt(7) == 12 && seen.valueAt(0) == 13);
+    seen.clear();
+    assert(!seen.m_iValueAfterStandIn && seen.valueAt(7) == 12 && seen.valueAt(0) == 13);
+    int words[16]{};
+    FUN_00cb18f0_t borrowed{reinterpret_cast<int>(words), static_cast<int>(0x80000008u), 7};
+    borrowed.clear();
+    assert(borrowed.m_iValueAfterStandIn == 0x80000000u);
+    for (int i = 0; i < 8; ++i)
+        assert(words[2*i] == -1 && words[2*i+1] == 0);
+    borrowed.insert(heap, keys[0], 22);
+    borrowed.release(heap);
+    assert(words[14] == -1 && words[15] == 22 && heap.live == 1);
     for (int i = 1; i <= 20; ++i) {
         assert(seen.remember(i * 128));
         assert(!seen.remember(i * 128));

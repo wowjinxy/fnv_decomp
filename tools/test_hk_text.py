@@ -184,6 +184,7 @@ def main():
     code += function(pointers, '// @fnv 0x00cb1980')
     assert '#include "fnv_win32_hk_ptr_insert.inl"' in pointers
     code += '#include <fnv_win32_hk_ptr_insert.inl>\n'
+    code += function(pointers, '// @fnv 0x00cb1fb0')
     for path in MONITORS:
         monitor = (sources / path).read_text(encoding='latin1')
         if path == MONITOR + '.cpp':
@@ -219,6 +220,7 @@ def main():
     assert '#include "fnv_win32_hk_stat_stream.inl"' in stats
     code += '#include <fnv_win32_hk_stat_base.inl>\nusing hkArrayCharLocalForm = FnvHkStats::Commands;\n'
     code += function(stats, '// @fnv 0x00ddf370') + '#include <fnv_win32_hk_stat_stream.inl>\n'
+    code += '#include <fnv_win32_hk_stat_reset.inl>\n'
     code += function(binary, '// @fnv 0x00dbd720')
     code += binary[binary.index('namespace SectionTagsPrivate {'):binary.index('struct Dbc860Src;')]
     code += binary[binary.index('struct FUN_00dbd820_pair'):binary.index('extern void* hkMemoryRouter_getInstance();')]

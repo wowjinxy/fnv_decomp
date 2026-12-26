@@ -35,13 +35,41 @@ int FUN_00cb18f0_t::insert(hkMemoryAllocator& heap, int key, int value) {
     return fresh;
 }
 
-// CB1A90 calls CB1A60 even for borrowed storage. It does not reset
-// the pointer after returning the owned block to the allocator.
-void FUN_00cb18f0_t::release(hkMemoryAllocator& heap) {
+// @fnv 0x00cb19b0
+void FUN_00cb18f0_t::RemoveEntry(int slot) {
+    auto* words = reinterpret_cast<int*>(m_uiStandInValue);
+    const unsigned mask = m_iPairCount;
+    unsigned empty = slot;
+    --m_iValueAfterStandIn;
+    words[2 * empty] = -1;
+    unsigned first = (empty - 1) & mask;
+    while (words[2 * first] != -1)
+        first = (first - 1) & mask;
+    first = (first + 1) & mask;
+    for (unsigned i = (empty + 1) & mask; words[2 * i] != -1; i = (i + 1) & mask) {
+        unsigned hash = ((static_cast<unsigned>(words[2 * i]) >> 4) * 0x9e3779b1u) & mask;
+        if ((i >= first && hash > empty) || (i < empty && (hash > empty || hash <= i)) ||
+            (hash > empty && hash < first))
+            continue;
+        words[2 * empty] = words[2 * i];
+        words[2 * empty + 1] = words[2 * i + 1];
+        words[2 * i] = -1;
+        empty = i;
+    }
+}
+
+// @fnv 0x00cb1a60
+void FUN_00cb18f0_t::clear() {
     auto* words = reinterpret_cast<int*>(m_uiStandInValue);
     for (int i = 0; i <= m_iPairCount; ++i)
         words[2 * i] = -1;
     m_iValueAfterStandIn &= 0x80000000u;
+}
+
+// CB1A90 leaves the pointer untouched after returning owned storage.
+// @fnv 0x00cb1a90
+void FUN_00cb18f0_t::release(hkMemoryAllocator& heap) {
+    clear();
     if (!m_iValueAfterStandIn)
-        heap.blockFree(words, (m_iPairCount + 1) * 8);
+        heap.blockFree(reinterpret_cast<void*>(m_uiStandInValue), (m_iPairCount + 1) * 8);
 }

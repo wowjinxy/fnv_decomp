@@ -90,6 +90,9 @@ struct Collector : hkStatisticsCollector {
     void endObject() override;
     void startObject(const char*, const void*, int);
     void finishObject();
+    void clearStream();
+    void beginWalk(int);
+    void endWalk();
     bool room() const { return m14.getCapacity() > m14.m_iElementCount + 0x46; }
     void hkStreamStatisticsCollector_setDataByCopying(const void* buffer, int length, hkBool endianSwap);
     void makeTree(Nodes& roots, Names* strings);

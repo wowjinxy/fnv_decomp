@@ -2812,3 +2812,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: embedded collector at D63280/D63340 and resets at DDF030..50;
   reflected field enumeration in 1754 still needs its own treatment.
   Link log SHA256: 75285f1035258ddaecc0a508257fe6a98c513c2c2c5f98d70c77d7f29f907524.
+
+### Win32 Havok pointer-map removal and world statistics (2026-12-26)
+
+* CB19B0 takes a slot, not a key. CB1FB0 wraps it with key lookup and
+  a status result. CB1A60 clears keys and retains the storage bit; CB1A90
+  releases owned pairs only. Dictionary, packfile, display and two
+  simulation paths now use that layout. DCB4B0 writes the value at +4.
+* DDF030/40 clear only the seen map; DDF050 also resets stream length.
+  D63370 uses the collector at process +20 (complete viewer +28),
+  D63340 destroys that collector. This does not prove viewer startup:
+  D63280 still needs the real construction path and base initialization.
+* Rebuilt 15 units. /Od and /O2 passed wrapped-cluster removal, missing
+  key, borrowed release, stream retention and revisiting the same object,
+  plus pack and ragdoll checks. Strict hkwalk26b -> hkreset26b:
+  120754 -> 120744 (-10 names, -13 mentions), none added; 572 duplicate
+  names and 1431 startup names unchanged (7180 visited, 3020 objects).
+  No EXE. Next: default error and HavokError map clears at +8 and +14.
+  Link log SHA256: d09a06877cf20ffcc787551e6670e8170db01d1224b9b62f3ed9e31dd589dc22.
