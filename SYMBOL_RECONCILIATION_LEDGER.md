@@ -4698,3 +4698,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   exact threshold with and without contacts. Not a game startup test.
 * Next: predictive GSK interpolation calls at D420DE and D420FC.
   Link log SHA256: cab6dc355720240463dc925e1166f5fe6daff396801f9b055e680d3f07436d69.
+
+### 2026-12-26: Win32 predictive and continuous sweep callers
+
+* D42020, DA49B0, CFDE10 and D0E4B0 use CF1510 for a five-vector
+  sweep and four-vector output. DA49B0 only replaces the second body's
+  parent and motion; CFDE10 copies both keys. Confirmed the continuous
+  path writes at entity+F0 and reads at entity+130, including the local
+  center. All fourteen calls in the rebuilt objects pop twelve bytes.
+* hkprev26a -> hkswept26a (6 units, 3020 inputs): 119746 -> 119741
+  unresolved (-5, none added), unchanged 566 duplicates and 1431 startup
+  stops / 7180 reached. Gamebryo 0/0 and dynamics COFF checks passed.
+  /Od and /O2 agent track and processor tests passed, including the
+  DA49B0 partial write, local mass offset and repeat activation guard.
+  No game image.
+* Next: distinguish the other child-agent helpers from the two PC
+  pre-step functions before connecting the Q28/AgentTransform forms.
+  Link log SHA256: e5cf4cd414330ce8cfcb007f39cbd5f29b844bb9661b3a65069e08417364f211.

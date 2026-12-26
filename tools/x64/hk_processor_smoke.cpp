@@ -1,6 +1,11 @@
 #include "processor.inl"
 #include <cmath>
 #include <initializer_list>
+#include "Pair.h"
+struct Se4b0_Owner;
+struct Se4b0_Constraint;
+struct Se4b0_Instance;
+#include "previous.inl"
 
 namespace {
 int processCount, previousCount, cleanupCount, failure;
@@ -69,6 +74,34 @@ int exercise_processor()
     a[12] = a[20] = 1;
     b[12] = b[20] = 7;
     b[16] = 5;
+    alignas(16) unsigned char entity[sizeof(Se4b0_Body)]{};
+    auto body = reinterpret_cast<Se4b0_Body*>(entity);
+    body->storageIndex = 1;
+    unsigned char bits[] = {3,0,5};
+    Se4b0_States states{bits,3};
+    memcpy(entity + 0xf0, b, sizeof(b));
+    body->motionState.m_kSweptTransform.m_centerOfMassLocal.x = 1;
+    Se4b0_ensure(body, 0, states);
+    if (body->motionState.m_transform.position.x != 4 || bits[1] != 1) return 31;
+    Se4b0_ensure(body, 1, states);
+    if (body->motionState.m_transform.position.x != 4 || bits[0] != 3 || bits[2] != 5) return 32;
+
+    alignas(16) unsigned char records[2][16]{};
+    static_assert(sizeof(DaSub) == 12);
+    auto& left = *reinterpret_cast<DaSub*>(records[0]);
+    auto& right = *reinterpret_cast<DaSub*>(records[1]);
+    left.unk08 = a;
+    right.unk08 = b;
+    left.pair.b = 37;
+    DaShape step{};
+    DaSource source{&left,&right,nullptr,&step,&managerTag};
+    alignas(16) unsigned char scratch[0xa0]{}, result[0x60]{};
+    auto dest = reinterpret_cast<DaDest*>(scratch);
+    auto second = reinterpret_cast<DaNode*>(scratch+16);
+    second->unk04 = &ownerTag;
+    hkAgent1nMachine_initInputAtTime(dest, &source, result);
+    if (dest->pair.b != 37 || dest->unk0c != &left || second->unk0c != &right ||
+        second->unk04 != &ownerTag || *reinterpret_cast<float*>(result + 0x50) != 5) return 33;
     alignas(16) int shapes[2][32]{};
     bodyA = hkpCdBody(shapes[0], a);
     bodyB = hkpCdBody(shapes[1], b);
