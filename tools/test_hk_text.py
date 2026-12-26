@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from test_hk_relocation_support import native_support, relocations
 from x64_hk_buffered import ALLOC, ATTRIBUTES, ERROR, ROUTER, OSTREAM, SIMULATION, TRACK, WRITER
-from test_aabb_index import function
+from test_aabb_index import function, unit as native_unit
 from test_vector_checks import release_image
 from x64_hk_text import MESH, PRINTF, REFLECTION, STREAM, STRINGS
 from x64_hk_writers import HULL, POINTER, SCALARS
@@ -213,7 +213,7 @@ def main():
     pack = (sources / PACK).read_text(encoding='latin1')
     code += function(pack, '// @fnv 0x00dbdb10')
     code += pack[pack.index('struct PackPointerMap :'):pack.index('struct MapB8E150\n')]
-    from x64_hk_members import MEMBERS, STAT_UTIL, DATA_OBJECT
+    from x64_hk_members import MEMBERS, STAT_UTIL, DATA_OBJECT, DATA_UTIL
     member = (sources / MEMBERS).read_text(encoding='latin1')
     code += '#define FNV_DEFINE_HK_MEMBER_TYPES\n#include <fnv_win32_hk_type_info.h>\n'
     code += '#include <fnv_native_havok_base.h>\n#include <hkError.h>\n#include <intrin.h>\n'
@@ -221,6 +221,11 @@ def main():
         code += function(member, '// @fnv 0x00' + addr)
     code += '#include <fnv_win32_hk_native_copier.h>\n'
     data = (sources / DATA_OBJECT).read_text(encoding='latin1')
+    code += '#include <fnv_win32_hk_value.inl>\n'
+    util = (sources / DATA_UTIL).read_text(encoding='latin1')
+    code += '#define FNV_VEC4_SIMD\n#include <Vec4.h>\n#include <hkMatrix4.h>\ntypedef __m128 LocalM128;\n'
+    code += function(native_unit('src/staging/blk_00c60000_od_o2_nood_variant.cpp'), '// @fnv 0x00c6cd60')
+    code += util[util.index('class FUN_00c6cd00_cls\n'):util.index('struct DKlass\n')]
     for addr in ('dba990', 'dbaa00', 'dbaa30'):
         code += function(data, '// @fnv 0x00' + addr)
     for addr in ('d86bc0', 'dc1bf0'):

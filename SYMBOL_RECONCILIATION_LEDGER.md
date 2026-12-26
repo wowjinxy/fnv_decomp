@@ -2676,3 +2676,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), none added. Same 574 duplicates and 1431 startup blockers
   (7180 visited). No runnable game yet.
   Link log SHA256: 30744978d54d39a6a5b38588052cdd05ae8340a2fb33142e8798a93b4b6a0c7a.
+
+### Win32 Havok value dispatch and matrix copies (2026-12-26)
+
+* Matched ten DBA9A0 and eight DBA9C0 reads to handle-based slots
+  +38/+2C (hex). DBAA90 preserves both integer limbs, DBAAB0 writes
+  a real, DBAB10/DBAB30 forward vectors/strings. The rebuilt objects
+  carry all seven writes. DC0043 and DC007A use D60B00 and DBED30.
+* DC1D30/DC4A80 still use array indices, DC4FA0 member handles. All
+  three now call the four shared column copies in PC order: C6CD00,
+  C6CD30 twice, DC3710 and C6CD60. Checked all fifteen relocations.
+  Seven Win32 units compiled. /Od and /O2 text, pack and ragdoll passed,
+  including null vs empty strings, vector widths, a wide negative value,
+  exact 48/64-byte copies, self copies and adjacent sentinel bytes.
+* Strict hkvalue26a -> hkvectors26b: 120878 -> 120846 (-32 names and
+  mentions), none added, same 574 duplicates and 1431 startup blockers
+  (7180 visited). Full serialization not exercised; the game does not
+  link. Next: reconcile the C declarations for CB1410 with the native
+  heap-backed C++ implementation.
+  Link log SHA256: fd93da7a2e72409ef45fc319bb53c82ec956f8ded02cc6e9570fea580e8dca2b.

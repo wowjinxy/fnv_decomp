@@ -26,6 +26,14 @@ def port_hk_members(source, path):
         change('    int __thiscall GetTagValue() const;', '''    int __thiscall GetTagValue() const;
     void setEnumValue(void* destination, int value) const;''')
     if path in (DATA_OBJECT, DATA_OBJECT.replace('.cpp', '_rtm_variant.cpp')):
+        span('struct FUN_00dbaab0_cls\n', 'struct Inner\n')
+        span('struct AudioInterface\n', 'struct FUN_00dbab70_obj\n')
+        span('struct SpawnedDispatcher\n', 'struct FUN_00dbaad0_target\n')
+        if path == DATA_OBJECT:
+            span('namespace fnv_00dba9a0 {', 'namespace fnv_00dbaa00 {',
+                 '#include "fnv_win32_hk_data_value.h"\n#include "fnv_win32_hk_value.inl"\n')
+        else:
+            span('struct FUN_00dba9c0_target\n', 'struct Inner2\n')
         end = '// @fnv 0x00dba990' if path == DATA_OBJECT else 'struct InnerObj\n'
         span('struct S_00dba990_Target\n', end, '#include "fnv_win32_hk_data_value.h"\n')
         span('struct FUN_00dbaa30_target\n', '// DispatchToObject:',
@@ -98,21 +106,87 @@ int NativeObjectCopier::fillNativeEnumMember(void* destination, const hkClassMem
     if path in (DATA_DICT, DATA_UTIL, TAG_FILES + 'reader.cpp', TAG_FILES + 'writer.cpp'):
         source = '#include "fnv_win32_hk_data_value.h"\n' + source
         if path == DATA_DICT:
+            change('    int DispatchToInterface(int sz) const throw();\n', '')
+            change('    int hkDataObject_Value_asString() const throw();\n', '')
+            change('Set24(int idx, int v)', 'Set24(int idx, const float* v)')
+            change('Set2c(int idx, int v)', 'Set2c(int idx, const char* v)')
+            change('val.DispatchToInterface(', 'val.asVector(')
+            change('val.hkDataObject_Value_asString()', 'val.asString()')
             span('class AF70Variant\n', '    FUN_00dbab70* GetResult(',
                  'class AF70Variant : public S_00dba990\n{\n  public:\n')
         elif path == DATA_UTIL:
+            for decl in ('const float* DispatchToInterface(int n) const',
+                         'const char* hkDataObject_Value_asString() const',
+                         'void DispatchFloatToVtbl(float r)', 'void Apply_Thunk(const float* v, int n)',
+                         'void ForwardCall_00dbab30(const char* s)',
+                         'void* __thiscall DispatchToInterface(int count)',
+                         'const char* __thiscall hkDataObject_Value_asString()'):
+                change('    ' + decl + ' throw();\n', '')
+            change('dst.DispatchFloatToVtbl(src.InvokeVirtualMethod_00dbaa00());', 'dst.setReal(src.asReal());')
+            change('dst.Apply_Thunk(src.DispatchToInterface(n), n);', 'dst.setVector(src.asVector(n), n);')
+            change('dst.ForwardCall_00dbab30(src.hkDataObject_Value_asString());', 'dst.setString(src.asString());')
+            change('value->hkDataObject_Value_asString()', 'value->asString()', 4)
+            change('value->DispatchToInterface(', 'value->asVector(', 7)
+            change('*(LocalM128*)value->asVector(4)', '_mm_load_ps(value->asVector(4))', 2)
+            # DC1D30, DC4A80 and DC4FA0 call the same four aligned copies.
+            # Only the last uses a member handle instead of an array index.
+            first = source.index('__forceinline void Vec4::operator=')
+            columns = source[first:source.index('struct S_00dc4a80_Reader\n', first)]
+            change(columns, '')
+            span('struct Mat3a\n', 'struct DKlass\n', '''#include "hkMatrix4.h"
+hkMatrix4& __fastcall AssignMatrix(hkMatrix4*, void*, const hkMatrix4&);
+''' + columns + '#include "fnv_win32_hk_columns.inl"\n')
+            span('struct S_00dc4a80_M3\n', '__forceinline void constructStrings(')
+            span('struct S_00dc4fa0_M3\n', 'typedef hkArray<char*> StringArray;')
+            for tag, name, method, width, dest, copy in (
+                ('M3', 'Mat3a', 'CopyThreeVectors', 12, 'FUN_00c6cd00_cls', 'copyMatrix3'),
+                ('Rot', 'Mat3b', 'CopyFromFloatArray', 12, 'S48', 'copyRotationColumns'),
+                ('QsTr', None, 'CopyFromFloatArray', 12, 'S48', 'copyRotationColumns'),
+                ('M4', 'Mat4a', 'InitializeFields_00dc3710', 16, 'DC3710Transform', 'copyMatrix4'),
+                ('Tr', 'Mat4b', 'FUN_00c6cd60', 16, 'hkMatrix4', 'copyTransform')):
+                for code, reader in (('4a80', 'DispatchToVTableSlot8'), ('4fa0', 'asVector')):
+                    arg = f'value->{reader}({width})'
+                    change(f'((S_00dc{code}_{tag}*)address)->{method}({arg})', f'{copy}(address, {arg})')
+                if name:
+                    uses = 2 if name == 'Mat3b' else 1
+                    change(f'AllocElems<{name}>', f'AllocElems<{dest}>', uses)
+                    arg = f'srcArray->CreateResultPair(i).asVector<{width}>()'
+                    change(f'(({name}*)address->unk00)[i].{method}({arg})',
+                           f'{copy}(static_cast<{dest}*>(address->unk00) + i, {arg})', uses)
             span('struct ValueQ\n', '    int QueryAndWriteResult() const throw();',
                  'struct ValueQ : S_00dba990\n{\n')
             change('struct S_00dc4fa0_Reader\n', 'struct S_00dc4fa0_Reader : S_00dba990\n')
             change('    void ForwardCall_00dbaa30(int i) throw();\n', '')
             change('dst.ForwardCall_00dbaa30(', 'dst.setInt(')
         elif path.endswith('reader.cpp'):
+            for decl in ('ForwardCall_00dbaa90(int, int)', 'DispatchFloatToVtbl(float)',
+                         'Apply_Thunk(float*, int)', 'ForwardCall_00dbab30(const char*)'):
+                change('    void ' + decl + ';\n', '')
+            change('value.ForwardCall_00dbaa90((int)scalar, (int)(scalar >> 32));', 'value.setInt64(static_cast<__int64>(scalar));')
+            change('value.DispatchFloatToVtbl(scalar);', 'value.setReal(scalar);')
+            change('value.Apply_Thunk(values, count);', 'value.setVector(values, count);')
+            change('value.ForwardCall_00dbab30(Reader_readString(this));', 'value.setString(Reader_readString(this));')
             span('struct ParamP\n', '    int QueryAndWriteResult();', 'struct ParamP : S_00dba990\n{\n')
             change('    void ForwardCall_00dbaa30(int);\n', '')
             change('value.ForwardCall_00dbaa30(scalar);', 'value.setInt(scalar);')
             change('owner.hkDataObject_hkDataObject(value.object);',
                    'owner.hkDataObject_hkDataObject(value.m_pFlagTarget);', 2)
         else:
+            change('    int DispatchToInterface(int n);\n', '')
+            change('    int hkDataObject_Value_asString();\n', '', 2)
+            change('int p = node->DispatchToInterface(n);', 'const float* p = node->asVector(n);')
+            span('struct S_00dbfef0_Visitor\n', '    S_00dbfef0_Sub m_sub;', '''class hkOArchive;
+void __fastcall hkOArchive_WriteSwapped_Thunk_00d60b00(hkOArchive*, void*, const void*, int);
+static_assert(sizeof(DBED30Writer) == 0x1c && offsetof(DBED30Writer, m_pStringFunctions) == 0x10);
+struct S_00dbfef0_Visitor : DBED30Writer
+{
+    int unk1C;
+''')
+            change('    void WriteFloatArray(int p, int n);\n', '')
+            change('    void WriteString(int v);\n', '')
+            change('        WriteFloatArray(p, n);',
+                   '        hkOArchive_WriteSwapped_Thunk_00d60b00(reinterpret_cast<hkOArchive*>(this), nullptr, p, n);')
+            change('node->hkDataObject_Value_asString()', 'node->asString()', 2)
             for node in ('S_00dbfef0_Node', 'HkNodeE980'):
                 change(f'struct {node}\n', f'struct {node} : S_00dba990\n')
         for ret, old, new in (('int', 'ForwardCall_00dba990', 'asInt'),

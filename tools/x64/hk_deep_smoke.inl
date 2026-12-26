@@ -134,14 +134,23 @@ static void checkEnumWrites() {
         void v8() override { assert(false); }
         void v9() override { assert(false); }
         void v10() override { assert(false); }
-        void v11() override { assert(false); }
+        const char* text = nullptr;
+        const char* v11(void* handle) override {
+            assert(handle == &reads);
+            return text;
+        }
         int v12(void* handle) override {
             assert(handle == &reads);
             ++reads;
             return static_cast<int>(0x89abcdefu);
         }
         void v13() override { assert(false); }
-        void v14() override { assert(false); }
+        const float* data = nullptr;
+        int count = -1;
+        const float* v14(void* handle, int n) override {
+            assert(handle == &reads && n == count);
+            return data;
+        }
         float v15(void* handle) override {
             assert(handle == &reads);
             return -1.125f;
@@ -151,9 +160,38 @@ static void checkEnumWrites() {
             assert(handle == &reads);
             written = value;
         }
+        void v17(void* handle, const float* values, int n) override {
+            assert(handle == &reads);
+            count = n;
+            data = values;
+        }
+        void v18() override { assert(false); }
+        float real = 0;
+        void v19(void* handle, float value) override {
+            assert(handle == &reads);
+            real = value;
+        }
+        void v20(void* handle, const char* s) override {
+            assert(handle == &reads);
+            text = s;
+        }
     } reader;
     NativeObjectCopier copier{};
     S_00dba990 input{&reader, &reader.reads};
+    const char text[] = "hk", empty[] = "";
+    for (auto* s : {text, empty, static_cast<const char*>(nullptr)}) {
+        input.setString(s);
+        assert(reader.text == s && input.asString() == s);
+    }
+    alignas(16) float columns[16]{};
+    for (int width : {4, 8, 12, 16}) {
+        input.setVector(columns, width);
+        assert(reader.data == columns && reader.count == width && input.asVector(width) == columns);
+    }
+    input.setReal(-0.875f);
+    assert(reader.real == -0.875f);
+    input.setInt64(-0x123456789aLL);
+    assert(reader.written == -0x123456789aLL);
     assert(input.asReal() == -1.125f && reader.reads == 0);
     input.setInt(-123);
     assert(reader.written == -123);
@@ -183,7 +221,29 @@ static void checkEnumWrites() {
     }
 }
 
+template<class T>
+static void checkColumnCopy(void (*copy)(void*, const void*)) {
+    struct alignas(16) Guarded {
+        unsigned char left[16];
+        T item;
+        unsigned char right[16];
+    } target;
+    T source;
+    for (size_t i = 0; i < sizeof(source); ++i)
+        reinterpret_cast<unsigned char*>(&source)[i] = static_cast<unsigned char>(i + 1);
+    std::memset(&target, 0x5a, sizeof(target));
+    copy(&target.item, &source);
+    copy(&target.item, &target.item);
+    assert(std::memcmp(&source, &target.item, sizeof(source)) == 0);
+    for (int i = 0; i < 16; ++i)
+        assert(target.left[i] == 0x5a && target.right[i] == 0x5a);
+}
+
 static void checkMemberLayouts() {
+    checkColumnCopy<FUN_00c6cd00_cls>(copyMatrix3);
+    checkColumnCopy<S48>(copyRotationColumns);
+    checkColumnCopy<DC3710Transform>(copyMatrix4);
+    checkColumnCopy<hkMatrix4>(copyTransform);
     checkEnumWrites();
     struct Temp : bhkMemoryAllocator {
         int released = 0;
