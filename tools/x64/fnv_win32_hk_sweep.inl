@@ -129,3 +129,61 @@ hkp3AxisSweep::~hkp3AxisSweep() throw() {
         releaseSweepArray(m_kAxisEndPoints[a], sizeof(EndPoint));
     releaseSweepArray(m_kNodeCollection, sizeof(Node));
 }
+
+// PC vtable 010CD5CC. The historical name of slot 9 is misleading:
+// D11620 returns the node count excluding the root, not the type (slot 3).
+// @fnv 0x00d10ac0
+hkpBroadPhase::BroadPhaseType hkp3AxisSweep::getType() const {
+    return BROADPHASE_16BIT;
+}
+
+// @fnv 0x00d11620
+int hkp3AxisSweep::GetBroadphaseType() const { return nodeCount - 1; }
+
+// @fnv 0x00d10ff0
+void hkp3AxisSweep::ClearBroadPhase() {} // single ret in slot 13
+
+// @fnv 0x00d11630
+int hkp3AxisSweep::GetAabbCacheSize() const {
+    return 24 * (nodeCount - m_iMarkerCount) + 36;
+}
+
+// @fnv 0x00d1a2a0
+void hkp3AxisSweep::GetOffsetLowHigh32Bit(hkVector4& low, hkVector4& high) const {
+    low.m_vComponents = m_offsetLow32bit;
+    high.m_vComponents = m_offsetHigh32bit;
+}
+
+// @fnv 0x00d11020
+void hkp3AxisSweep::Set32BitOffsetAndScale(const hkVector4& low, const hkVector4& high,
+                                          const hkVector4& factors) {
+    __m128 lower, upper;
+    std::memcpy(&lower, m_aabb, sizeof lower);
+    m_offsetLow32bit = low.m_vComponents;
+    m_offsetHigh32bit = high.m_vComponents;
+    m_scale32bit = factors.m_vComponents;
+    std::memcpy(&upper, highBound, sizeof upper);
+    const __m128 span = _mm_sub_ps(upper, lower);
+    float xyz[4];
+    _mm_storeu_ps(xyz, span);
+    const __m128 inv = _mm_setr_ps(1.f / xyz[0], 1.f / xyz[1], 1.f / xyz[2], 0.f);
+    offset = low.m_vComponents;
+    m_offsetHigh = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(1.f / 65532.f), span), offset);
+    scale = _mm_mul_ps(inv, _mm_set1_ps(65532.f));
+    auto zeroW = [](__m128 v) {
+        return _mm_shuffle_ps(v, _mm_unpackhi_ps(v, _mm_setzero_ps()), 0xc4);
+    };
+    scale = zeroW(scale);
+    offset = zeroW(offset);
+    m_offsetHigh = zeroW(m_offsetHigh);
+}
+
+// @fnv 0x00d10e10
+void hkp3AxisSweep::GetWorldExtents(hkVector4& low, hkVector4& high) const {
+    low.m_vComponents = _mm_xor_ps(offset, _mm_set1_ps(-0.f));
+    const __m128 x = _mm_shuffle_ps(scale, _mm_unpackhi_ps(scale, _mm_set1_ps(1.f)), 0xc4);
+    const __m128 r = _mm_rcp_ps(x);
+    const __m128 refined = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, x), r));
+    high.m_vComponents = _mm_mul_ps(_mm_set1_ps(65532.f), refined);
+    high.m_vComponents = _mm_add_ps(low.m_vComponents, high.m_vComponents);
+}

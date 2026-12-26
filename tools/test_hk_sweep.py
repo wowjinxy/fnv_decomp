@@ -38,14 +38,16 @@ def main():
         (temp / 'support.inl').write_text(impl, encoding='latin1')
         # No other collision entry point should be reached by this test.
         traps = []
+        tested = {'getType', 'GetBroadphaseType', 'ClearBroadPhase', 'GetAabbCacheSize',
+                  'GetOffsetLowHigh32Bit', 'Set32BitOffsetAndScale', 'GetWorldExtents'}
         for line in read('include/hkp3AxisSweep.h').splitlines():
             if not line.strip().startswith('virtual ') or '~' in line:
                 continue
             _, result, call = line.strip().rstrip(';').split(' ', 2)
-            if result == 'BroadPhaseType':
-                result = 'hkp3AxisSweep::BroadPhaseType'
+            if call.split('(')[0] in tested:
+                continue
             traps.append(f'{result} hkp3AxisSweep::{call} {{ std::abort(); }}')
-        assert len(traps) == 28
+        assert len(traps) == 28 - len(tested)
         (temp / 'collision_traps.inl').write_text('\n'.join(traps), encoding='latin1')
         support = native_support(cl, env, temp, src, reflection=False)
         for mode in ('Od', 'O2'):

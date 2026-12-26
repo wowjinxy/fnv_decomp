@@ -3054,3 +3054,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   packfile, ragdoll and text checks passed. Collision methods not exercised.
   Next: distinct virtual type and count slots on the derived sweep.
   Link log SHA256: 283c3e263462a8d1ffa84174ca06aad04bf82bf7126e4a4c71b2a6dbc2df4665.
+
+### 2026-12-26: Win32 sweep virtual queries and quantization
+
+* Verified PC 010CD5CC vs rebuilt COFF dispatch: slots 3/9/13/16/22/24/28
+  are D10AC0/D11620/D10FF0/D10E10/D1A2A0/D11630/D11020. Slot 9 returns
+  count minus the root; only slot 3 returns the type. D10FF0 is a bare
+  return. Preserve all four input lanes at +70/+80/+90, mask W for the
+  narrow representation and refine the reciprocal for the output bounds.
+  Retained both bit and both search helpers from 2093.
+* hksweep26c -> hksweepvt26a, 2091 and 2093 of 3020 strict inputs rebuilt.
+  120544 -> 120534 (-10 names, -12 mentions), nothing added; all 571
+  duplicates and 1431 startup stops unchanged (7180 visited). No EXE.
+  test_hk_sweep.py /Od and /O2 with fresh and staged sources passed all
+  seven calls via hkpBroadPhase, plus the allocation and release cases.
+  Not a world simulation. Next: handle-to-node AABB, slots 15 and 19.
+  Link log SHA256: b5c747e5e701c5147019248d65501144843348d62cb170a816134dca41bfec95.

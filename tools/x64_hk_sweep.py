@@ -1,8 +1,15 @@
 """Native Win32 16-bit broad-phase lifecycle, shared with hkpWorld."""
 SWEEP = 'src/havok/physics/collide/broadphase/3axissweep/hkp3axissweep.cpp'
+SCALE = SWEEP[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
 
 
 def port_sweep(source, path):
+    if path == SCALE:
+        # Only the tail belongs to D11020. Keep the bit and search helpers.
+        head, tail = source.split('extern "C" const float DAT_010cd5b0;')
+        if tail.count('// @fnv ') != 1 or '// @fnv 0x00d11020' not in tail:
+            raise ValueError(path)
+        return head
     if path != SWEEP:
         return source
 
@@ -20,5 +27,13 @@ def port_sweep(source, path):
                   '// Returns 0.\n// @fnv 0x00d10ac0', '0x00d182e0')
     replace_range('namespace fnv_00d13bd0 {', '}  // namespace fnv_00d13bd0', '0x00d13bd0')
     source = source.replace('}  // namespace fnv_00d13bd0\n', '')
+    replace_range('// @fnv 0x00d11630', '// @fnv 0x00d19d70', '0x00d11630')
+    replace_range('// @fnv 0x00d11620', '// Reconstructed source for FUN_00d119c0', '0x00d11620')
+    replace_range('// Returns 0.\n// @fnv 0x00d10ac0', '// Empty function that does nothing', '0x00d10ac0')
+    replace_range('// Empty function that does nothing and returns immediately.\n// @fnv 0x00d10ff0',
+                  'template <typename T>\nstatic void constructWithCopy', '0x00d10ff0')
+    replace_range('extern __m128 DAT_010c44d0;', '// @fnv 0x00d10e80', '0x00d10e10')
+    replace_range('// Copies the two __m128 members m_v70', '// The compiler emits the scalar deleting',
+                  '0x00d1a2a0')
     # The shared constructor uses the standard placement operator from <new>.
     return source.replace('inline void* operator new(size_t, void* p) { return p; }', '')

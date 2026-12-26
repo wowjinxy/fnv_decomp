@@ -1,4 +1,5 @@
 #include <cassert>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
@@ -38,6 +39,32 @@ struct Heap final : bhkMemoryAllocator {
         bhkMemoryAllocator::blockFree(p, n);
     }
 };
+
+__declspec(noinline) static void slots(hkpBroadPhase& phase, int count) {
+    assert(phase.getType() == hkpBroadPhase::BROADPHASE_16BIT);
+    assert(phase.GetBroadphaseType() == count - 1);
+    assert(phase.GetAabbCacheSize() == 60);
+    phase.ClearBroadPhase();
+    assert(phase.GetBroadphaseType() == count - 1);
+    hkVector4 low, high, factors, a, b;
+    low.m_vComponents = _mm_setr_ps(123.f, 51.f, 9.f, 12.f);
+    high.m_vComponents = _mm_setr_ps(2.f, 3.f, 4.f, 5.f);
+    factors.m_vComponents = _mm_setr_ps(100.f, 101.f, 102.f, 103.f);
+    phase.Set32BitOffsetAndScale(low, high, factors);
+    phase.GetOffsetLowHigh32Bit(a, b);
+    assert(!std::memcmp(&a, &low, 16) && !std::memcmp(&b, &high, 16));
+    auto& sweep = static_cast<hkp3AxisSweep&>(phase);
+    assert(!std::memcmp(&sweep.m_scale32bit, &factors, 16));
+    assert(sweep.offset.m128_f32[3] == 0 && sweep.scale.m128_f32[3] == 0);
+    assert(sweep.m_offsetHigh.m128_f32[3] == 0);
+    assert(sweep.m_offsetHigh.m128_f32[0] == 123.f + 132.f / 65532.f);
+    phase.GetWorldExtents(a, b);
+    assert(a.m_vComponents.m128_f32[0] == -123 && a.m_vComponents.m128_f32[1] == -51);
+    assert(a.m_vComponents.m128_f32[2] == -9 && std::signbit(a.m_vComponents.m128_f32[3]));
+    const float wanted[] = {9, 75, 12, 65532};
+    for (int i = 0; i != 4; ++i)
+        assert(std::fabs(b.m_vComponents.m128_f32[i] - wanted[i]) < (i == 3 ? .01f : .0001f));
+}
 
 static void check(int count, int shift, bool round) {
     Heap heap;
@@ -98,6 +125,7 @@ static void check(int count, int shift, bool round) {
             list.m_iElementCount = 1;
         }
     }
+    slots(*s, power);
     delete s;
     assert(borrowed == 42 && heap.releases == heap.used);
     int pos = 0;
