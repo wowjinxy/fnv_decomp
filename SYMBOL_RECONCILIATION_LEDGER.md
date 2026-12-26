@@ -3542,3 +3542,19 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Next: verify process context virtual slots and the derived owner setter
   before connecting its incomplete constructor or destructor.
   Link log SHA256: 97670eee29df34bbbf3cdd822b582a564c26ecf9450f1a5b3462e7b9606a1a3c.
+
+### 2026-12-26: Win32 Havok physics context name
+
+* The derived process context table at 010CB2A4 has entries CD28E0,
+  CD2890 (type string), CD24D0 (owner change). CD2890 returns 010CB2C0,
+  the same "Physics" string stored at analyzer +20 by E0F800 and passed
+  to E0D980 by E0F340 with color FF404040. Verified one const definition
+  and four object references including both analyzer variants.
+* hkctx26a -> hkname26a: rebuilt 1796/1797/2464/2862/2864. Strict 3020
+  inputs, 120329 -> 120326 unresolved (-3 with none added), same 567
+  duplicates and same 1431 startup stops (7180 visited). No EXE.
+  test_hk_text passed /Od and /O2 including type string and identity.
+* Next: reconcile CD24D0, CD2530 and CD2260 against CD2080/CD22F0.
+  The owner setter receives the process subobject at +8, while the other
+  two use full context addresses. Keep the distinct receivers.
+  Link log SHA256: 1149bdb9693dc608b17dd8d3eefe3035efe47091ae7aaae170e775867006b86c.

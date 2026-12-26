@@ -4,7 +4,7 @@ import re
 from x64_hk_resources import OBJECT
 from x64_hk_text import REFLECTION
 from x64_hk_plain import plain_records, port_getters
-from x64_hk_debugger import CONTEXT, DEBUGGER, debugger_calls
+from x64_hk_debugger import CONTEXT, DEBUGGER, debugger_calls, physics_name
 
 INIT = 'src/generated/global_object_initializers_o2.cpp'
 DECL = 'include/original_global_object_initializers_o2.h'
@@ -73,6 +73,7 @@ def simple_classes(source, path):
 
 
 def port_hk_classes(source, path):
+    source = physics_name(source, path)
     source = port_getters(source, path)
     if path == 'src/staging/blk_00d40000_o2.cpp':
         a = source.index('struct D47180Cls\n')

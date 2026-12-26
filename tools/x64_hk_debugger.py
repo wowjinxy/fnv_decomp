@@ -5,6 +5,37 @@ DEBUGGER = 'src/havok/common/visualize/hkvisualdebugger.cpp'
 CONTEXT = 'src/havok/physics/utilities/visualdebugger/hkpphysicscontext.cpp'
 
 
+def physics_name(source, path):
+    # CD2890, both E0F800 variants and E0F340 all use the very same
+    # read-only string. E0F340 already declares the const global correctly.
+    if path == CONTEXT:
+        start = source.index('struct CD2890Class\n')
+        stop = source.index('struct EmptyArray', start)
+        return source[:start] + '''extern const char DAT_010cb2c0[] = "Physics";
+
+struct CD2890World
+{
+    virtual const char* getType() const;
+};
+
+// @fnv 0x00cd2890
+const char* CD2890World::getType() const
+{
+    return DAT_010cb2c0;
+}
+
+''' + source[stop:]
+    if '/monitorstreamanalyzer/hkmonitorstreamanalyzer' in path and 'namespace fnv_00e0f800 {' in source:
+        start = source.index('namespace fnv_00e0f800 {')
+        end = source.index('}  // namespace fnv_00e0f800', start)
+        block = source[start:end]
+        if block.count('extern char DAT_010cb2c0[];') != 1 or block.count('void* m20;') != 1:
+            raise ValueError('Review analyzer name field in ' + path)
+        block = block.replace('extern char DAT_010cb2c0[];', '').replace('void* m20;', 'const char* m20;')
+        return source[:start] + 'extern const char DAT_010cb2c0[];\n' + block + source[end:]
+    return source
+
+
 def debugger_calls(source, path):
     def change(old, new, n=1):
         nonlocal source

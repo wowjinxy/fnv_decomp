@@ -1391,6 +1391,8 @@ static void testMonitorRelease() {
 }
 
 static void testDebuggerTracking() {
+    CD2890World physics;
+    assert(physics.getType() == DAT_010cb2c0 && !strcmp(physics.getType(), "Physics"));
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
     router.setHeap(&heap);

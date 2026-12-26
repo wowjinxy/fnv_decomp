@@ -313,6 +313,7 @@ def main():
     # the network server and process registry. Keep production array cleanup.
     from x64_hk_debugger import CONTEXT, DEBUGGER
     context = (sources / CONTEXT).read_text(encoding='latin1')
+    code += context[context.index('extern const char DAT_010cb2c0[] ='):context.index('struct EmptyArray')]
     code += '#include <InplaceArray6.h>\n'
     code += function(context, 'static inline void clearMonitorArray(')
     code += 'struct MonitorPair { InplaceArray6 m_monitorStreamBegins, m_monitorStreamEnds; ~MonitorPair() throw(); };\n'
