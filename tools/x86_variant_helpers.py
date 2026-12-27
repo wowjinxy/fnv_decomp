@@ -40,6 +40,12 @@ ITERATORS = 'src/staging/blk_00660000_od'
 DISPATCH = 'extern "C" void __cdecl Object_DispatchIteratorRange_006603a0(void* a, void* b, void* c, void* d)\n'
 THROWING_DISPATCH = DISPATCH.rstrip() + ' noexcept(false)\n'
 COPY_RANGE = 'Elem6605* __cdecl CopyConstructRange('
+WORLD = 'src/staging/blk_00c80000_o2'
+WORLD_HELPERS = ('unsigned Apply(unsigned bits, char on)',
+                 'void C::bhkWorldObject_EnableCollision(',
+                 'void ControllerList::RemoveNode(')
+LAYER = '__declspec(noinline) bool C00624070::CFilter_QBipLayer()'
+SUB_DTOR = 'SubObject_c9ad60::~SubObject_c9ad60()'
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -48,6 +54,10 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # 00C80894 calls the list removal using MemoryManager at 011F6238.
+    # 00C85D20 always calls slot 49, even without an attached object.
+    WORLD + '_gs_nogs_rtm_variant.cpp': WORLD_HELPERS,
+    WORLD + '_rtm_variant.cpp': WORLD_HELPERS + (LAYER, SUB_DTOR),
     ITERATORS + '_decl_variant.cpp': (
         'ActorPackageData::ActorPackageData()',
         'BSSimpleList<int>* BSSimpleList_GetNext_Thunk(',
@@ -133,6 +143,8 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == WORLD + '.cpp':
+        text += CONTROLLER_LIFETIME
     if path == ITERATORS + '.cpp':
         text = connect_iterators(text)
     if path == POSE + '.cpp' or POSE_HELPERS[0] in COPIES.get(path, ()):
@@ -183,5 +195,36 @@ def connect_iterators(text):
     auto first = static_cast<Elem6605*>(CallWithFlag(&a));
     std6605::CopyConstructRange(first, last, static_cast<Elem6605*>(c),
                                *static_cast<Alloc6605*>(d), tag, CheckedTag6605{false});
+}
+'''
+
+
+# 006E5CC0 releases the old value before retaining a different controller.
+# 004EE840 -> 004EE920 detaches the tail before destroying each element;
+# 004EE360 -> 00401030 frees it through the same 011F6238 manager.
+CONTROLLER_LIFETIME = '''
+static_assert(sizeof(ControllerPtr)==4 && sizeof(ControllerList)==8);
+ControllerPtr& ControllerPtr::operator=(const ControllerPtr& other)
+{
+    if (m_pObject != other.m_pObject) {
+        if (m_pObject)
+            m_pObject->DecRefCount();
+        m_pObject = other.m_pObject;
+        if (m_pObject)
+            m_pObject->IncRefCount();
+    }
+    return *this;
+}
+
+ControllerList::~ControllerList()
+{
+    while (next) {
+        ControllerList* following = next->next;
+        next->next = nullptr;
+        next->~ControllerList();
+        _g_memoryManager.Deallocate(next);
+        next = following;
+    }
+    item = ControllerPtr(nullptr);
 }
 '''

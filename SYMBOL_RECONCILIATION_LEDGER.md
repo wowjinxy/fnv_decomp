@@ -9038,3 +9038,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 7203 sections. LNK1120. The superseded ztr probe produced
   the same log hash. Next: collision flags and controller-list ownership.
   Link log SHA256: 00fba715c7ce69d395bda4840f1fee2a7c5acf8f55e2d1f2cb847d093709111f.
+
+### 2026-12-27: Win32 world collision and controller list owners
+
+* 2781 owns the 00C85D20 inverse collision flag and slot 49 callback,
+  Apply and the 00C80570 controller removal using the 011F6238 manager.
+  2782 keeps the low-seven-bit layer check and subobject destructor;
+  all three units keep their distinct mapped entries. The retained
+  routines match in code and references after resolving string labels.
+* Connected 006E5CC0 assignment and 004EE840 list cleanup. The Win32
+  test_x86_world_owners harness passed /Od and /O2 with instrumented
+  references and free calls: head replacement, tail unlink, teardown
+  order, absent/null keys, collision updates with and without an object,
+  all 128 layers and forwarding the subobject field. The integer-typed
+  NiFree target remains unresolved; this does not test that allocator.
+* Strict ncmp27zts -> ncmp27ztu: 271 -> 266 duplicates (458 -> 450
+  reports), 117097 -> 117095 unresolved (149440 mentions), no additions.
+  Only ControllerPtr assignment and ControllerList destruction cleared.
+  Same 1383 startup names and 7203 sections. CRT and standalone Gamebryo
+  0/0 passed. LNK1120 remains. Next: remaining multi-owner variants.
+  Link log SHA256: a852054e277a15c7071c6a3cec73865328983689f45195dca4dde1431859ed0b.
