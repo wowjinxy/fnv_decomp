@@ -6650,3 +6650,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: separate the four navigation key reads from two-argument
   text identities at 00464F30 before connecting the startup name.
   Link log SHA256: 3a3db0235a9cf8673ad0032aef81a11745abadca19669b825e53135ce60ae300.
+
+### 2026-12-27: Win32 00464F30 text and navigation identities
+
+* PC returns the first argument, without dereferencing it. Separate
+  81 borrowed text/Boolean calls (including 004B4A75, 004633FF)
+  from four one-word key calls (006B7884/78DD/7B49/7B5C). Both
+  helpers emit the original 558BEC8B45085DC3. Keep the integer
+  provider; eleven calls with other signatures remain for review.
+* 006B77E0 selects 006B78B0 for interiors and 006B7850 otherwise.
+  Use TESObjectCELL* and TESWorldSpace*, not a script string and
+  void* overload. Checked world key zero, packed key at +0C,
+  interior pointer identity, both map miss levels and null text
+  with isolated services in test_x86_identity.py /Od and /O2.
+* 29 units rebuilt. Compared 5503 existing external function bodies:
+  no instruction changes; all 85 COFF calls retain +8/+4 cleanup,
+  and both outer navigation calls now target their implementations.
+  CRT ownership/callback checks passed. Gamebryo base 0/0.
+* Strict ncmp27un -> ncmp27uo: 118572 -> 118556 (-16), mentions
+  152363 -> 152329. No additions, same 526 duplicates. Startup
+  1391 -> 1390 (PrepareScriptMessage, depth 3), 7191 sections,
+  3020 inputs. Still LNK1120. Next: remaining ConvertFromUni call
+  shapes, especially animation arguments and mutable text.
+  Link log SHA256: 46db46dbdf9be26c2bc8ff21cf21963d964fabdba8aae9eed9455e1eedc5395f.
