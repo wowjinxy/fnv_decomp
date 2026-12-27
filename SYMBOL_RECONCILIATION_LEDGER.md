@@ -6887,3 +6887,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   names (7192 sections / 3020 inputs). Still LNK1120. Inspect 008DB810's
   private hide request separately; do not assume 009DB090 takes an actor.
   Link log SHA256: 28d8770b4a1507b1897d72e663feef1f2e7320f40b4f639d27b13e52694063bc.
+
+### 2026-12-27: Win32 movement request copying and destruction
+
+* 009DB090 passes its input request (not an actor) to 006E26A0,
+  006E5400 and 006E5640, allocating B0/B4/DC via NiMemObject. Copy
+  common fields nonvirtually from the source before the derived fields.
+  Type slot +10 matches the three PC tables at 0106D030/0106D300/
+  0106D32C: 0, 3 and 4. All three getters and the 00540720 actor-data
+  initializer match instruction bytes. Explicitly initialize the +5C
+  union in both constructors. 006E2620 destroys +94, +34, +0C, then
+  NiRefObject. Verified +10 adjustments on avoidance list refcounts.
+* Ten units compiled. test_x86_destination /Od and /O2: standard,
+  flee and hide type dispatch, derived copies and 256 flag combinations
+  pass. Uses a base copy spy, not a full world or save/load test.
+  CRT and Gamebryo (0/0) pass. No modular-library input changed.
+* Strict ncmp27vd -> ncmp27vf: 118219 -> 118189 (-30), mentions
+  151801 -> 151748. No additions. Same 526 duplicates, 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: verify the
+  remaining save routine 006E3230 and 008DB810 private hide construction.
+  Link log SHA256: bf594694bc4de375cda621031539b7d8eb9982f24ed69307f86f697303452eff.
