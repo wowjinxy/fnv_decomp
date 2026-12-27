@@ -6631,3 +6631,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7190 sections / 3020 inputs. Still LNK1120.
   Next: check the remaining 0101E2BC and 010181BC users individually.
   Link log SHA256: 8642ded431bb5284a0698fe4b5fc14df49bb9108fc2e405f1d37cfdaa672aa77.
+
+### 2026-12-27: Win32 fixed 0.1f and 0.05f consumers
+
+* Verified 30 PC FLD reads at 0101E2BC and eight at 010181BC,
+  including six impact volume variations. These are literals, not
+  settings. Scoped the substitutions to the 25 verified units.
+* All 3232 external function bodies retained their instruction bytes;
+  all 38 COFF loads point to matching float bytes. The 128 remaining
+  label changes were renumbered strings with identical content. CRT
+  checks and test_float_literals /Od and /O2 passed, including actual
+  BGSCameraShot::InitItem with isolated form and warning services.
+* Gamebryo base 0/0. All 255 combinations duplicate-free, no additions;
+  Bethesda 5601 -> 5599, with base 5494 -> 5492.
+* Strict ncmp27um -> ncmp27un: 118581 -> 118572 (-9), mentions
+  152391 -> 152363. No additions. Same 526 duplicates and 1391
+  startup names / 7190 sections / 3020 inputs. Still LNK1120.
+  Next: separate the four navigation key reads from two-argument
+  text identities at 00464F30 before connecting the startup name.
+  Link log SHA256: 3a3db0235a9cf8673ad0032aef81a11745abadca19669b825e53135ce60ae300.
