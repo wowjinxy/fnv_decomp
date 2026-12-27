@@ -8334,3 +8334,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: shader utility 00B6BBD0 and CreateSurf 00E68010;
   keep script and private-layout callers separate pending layout checks.
   Link log SHA256: de2d9bd0cf8241f9b69efa598dd3ddec7ae3fdf1f10971bc6bbd09941ecccb30.
+
+### 2026-12-27: Win32 texture reporting and shader format selection
+
+* PC 00B6BBD0 passes a 17-word copy to 00E7BD20; 00E68010 uses the
+  format at +14h. The two script reports guard renderer data (+24h)
+  before selecting its format (+14h). Checked both offsets in the build.
+  Rebuilt 146,1118,1321,1322,1350,2891. Only the two intended report
+  bodies changed in 1118; the other 1007 retained their code bytes.
+* Strict ncmp27yt -> ncmp27yu: 117268 -> 117260 (-8), 150208 -> 150200
+  mentions, no new names. Duplicates 525, startup 1383 unchanged (7202
+  sections / 3020 inputs); still LNK1120. CRT, Gamebryo 0/0, checkerboard
+  /Od and /O2 and shader smoke (23 factory slots) passed. All 255 Bethesda
+  combinations duplicate-free; vs mod27xz 127 sets unchanged and 128
+  shader sets replace the BGRA constant and selector with their real
+  external names. All eight: 5591 unresolved. Next: 00E7A9A0 format names.
+  Link log SHA256: c7c483ce9ed40b6a0210f80fea731de99ba8b56cf45ad2a91f93f7410f04c82a.

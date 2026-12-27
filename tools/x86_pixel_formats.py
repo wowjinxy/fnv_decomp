@@ -75,9 +75,54 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
     return '#include "NiDevImageConverter.h"\n#include <cstddef>\n' + text
 
 
+def script_texture_formats(text):
+    # PC 005B60C4/005C5CB2 guard the same renderer data as the format
+    # reads at 005B65EE/005C6215. Do not rewrite UserInterface's getter.
+    for decl in ('void* __fastcall FUN_0059bb30(void*);',
+                 'void* __fastcall FUN_007d6bb0(void*);',
+                 'int __cdecl FUN_00e7bd20(void*);',
+                 'struct TextureAccessor { unsigned int FUN_007d6bb0(); };',
+                 'extern unsigned int __cdecl FUN_00e7bd20(unsigned int);'):
+        text = edit(text, decl + '\n', '')
+    text = edit(text, 'FUN_0059bb30(node3)', 'static_cast<NiTexture*>(node3)->m_pkRendererData')
+    text = edit(text, 'pTileTexture->FUN_0059bb30()', 'pTileTexture->m_pkRendererData')
+    text = edit(text, 'FUN_00e7bd20(FUN_007d6bb0(FUN_0059bb30(Modelloader_GetReferencedThis(&arr19[i]))))',
+                'NiD3DTextureData::ConvertPixelFormatToD3DFormat(\n'
+                '                        static_cast<NiTexture*>(Modelloader_GetReferencedThis(&arr19[i]))->m_pkRendererData->m_kPixelFormat)')
+    text = edit(text, 'FUN_00e7bd20(reinterpret_cast<TextureAccessor*>(largest[i].operator NiTexture*()->FUN_0059bb30())->FUN_007d6bb0())',
+                'NiD3DTextureData::ConvertPixelFormatToD3DFormat(\n'
+                '                largest[i].operator NiTexture*()->m_pkRendererData->m_kPixelFormat)')
+    return edit(text, '#include "../../include/NiTexture.h"', '''#include "../../include/NiTexture.h"
+#include <d3d9.h>
+#include "NiPersistentSrcTextureRendererData.h"
+#define FNV_USE_SDK_D3DFORMAT
+#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"
+#undef FNV_USE_SDK_D3DFORMAT
+static_assert(offsetof(NiTexture, m_pkRendererData) == 0x24);
+static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
+
+
 def pixel_formats(text, path):
     text = texture_codec(text, path)
     renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+    if path == 'src/fallout_shared/tesscriptfunctions.cpp':
+        return script_texture_formats(text)
+    if path == renderer + 'niconsolepixelformat_pc_types.h':
+        # Some consumers include the global D3D9 SDK enum, while other
+        # units use the game's _D3DFORMAT and isolate SDK types by namespace.
+        text = edit(text, 'typedef _D3DFORMAT D3DFORMAT;',
+                    '#ifndef FNV_LOCAL_FORMAT_ALIAS\ntypedef _D3DFORMAT D3DFORMAT;\n#endif')
+        text = edit(text, 'static D3DFORMAT __cdecl', 'static _D3DFORMAT __cdecl')
+        text = edit(text, 'sizeof(D3DFORMAT)', 'sizeof(_D3DFORMAT)')
+        return edit(text, '#include "../../../../include/_D3DFORMAT.h"',
+                    '#ifndef FNV_USE_SDK_D3DFORMAT\n#include "../../../../include/_D3DFORMAT.h"\n#endif')
+    if path == 'src/bsshader/bsshaderutil.cpp':
+        text = edit(text, 'int FUN_00e7bd20(const NiPixelFormat*);\n', '')
+        text = edit(text, '#include "../../include/NiPixelFormat.h"', '''#include "../../include/NiPixelFormat.h"
+#define FNV_USE_SDK_D3DFORMAT
+#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"
+#undef FNV_USE_SDK_D3DFORMAT''')
+        return edit(text, 'FUN_00e7bd20(&format)', 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(format)')
     if path == renderer + 'nid3dshader_depth.h':
         text = block(text, 'enum D3DFORMAT\n', 'class NiPixelFormat;',
                      '#include "niconsolepixelformat_pc_types.h"\n')
@@ -112,6 +157,13 @@ def pixel_formats(text, path):
                         f'IsPalettizedFormat(&{name}, nullptr)', count)
         text = edit(text, 'kFormat.GetPalettized()', 'IsPalettizedFormat(&kFormat, nullptr)')
     if path == 'src/staging/blk_00e60000_o2.cpp':
+        text = ('#define FNV_LOCAL_FORMAT_ALIAS\n'
+                '#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"\n'
+                '#undef FNV_LOCAL_FORMAT_ALIAS\n') + text
+        text = edit(text, 'D3DFORMAT GetD3DFormat(const NiPixelFormat* kDesc);\n', '')
+        text = edit(text, 'D3DFORMAT eFormat = GetD3DFormat(&m_kPixelFormat);',
+                    '''static_assert(offsetof(NiDX9SourceTextureData, m_kPixelFormat) == 0x14);
+    D3DFORMAT eFormat = static_cast<D3DFORMAT>(NiD3DTextureData::ConvertPixelFormatToD3DFormat(m_kPixelFormat));''')
         # 00E7C1E0 copies 17 words before stamping the output's renderer
         # hint and extra data. Copy representations, not type-punned objects.
         for suffix in ('210', '2a0', '498', '4e0', '528', '570', '5b8',
