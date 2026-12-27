@@ -7523,3 +7523,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: shared raw cursor read at 008579E0 across 20 more units.
   Link log SHA256: 2212696b173814f327519d0176eee8be4f4fad7be2367896b335a285d89be1c3.
+
+### 2026-12-27: Win32 legacy typed read callers
+
+* Traced 49 ReadTypedData calls to PC 008579E0 in 23 functions. 48
+  load the singleton at 011DE45C; 0085EFC0 uses this. Preserved the
+  always-false attribute branch at 00480240. Book TESFile reads and
+  BGSLoadGameBuffer overloads remain separate. All 799 prior bodies
+  match across 20 units; only the 49 method and 13 global targets differ.
+* /Od and /O2 tests ran the AI and value readers over all 16 low flag
+  combinations, verifying destination bytes and cursor movement along
+  with the version and BSFile regressions. Not full save restoration.
+* Strict ncmp27wr -> ncmp27ws: 117787 -> 117781 (-6), 151223 -> 151198
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: distinguish remaining 008DF040 version checks from raw transfers
+  and verify queued buffer ownership.
+  Link log SHA256: f69df9e391e8c759459c95add9e6b96737576b5b80d4acf0fa7c2d1354685546.

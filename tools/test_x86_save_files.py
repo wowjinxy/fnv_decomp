@@ -25,6 +25,8 @@ def run():
         method(manager, 'void TESSaveLoadGame::ResetVersions('),
         method(manager, 'void TESSaveLoadGame::ResetCurrentVersion('),
         method(source(SHARED + 'tesform.cpp'), 'unsigned char TESSaveLoadGame::GetCurrentVersion()'),
+        method(source(SHARED + 'tesaiform.cpp'), 'void __thiscall FUN_0047f8c0_shell::TESAIForm_LoadGame('),
+        method(source(SHARED + 'tesvalueform_od_variant.cpp'), 'void TESValueForm::LoadGame_0048ea10('),
     ]
     arrays = manager[manager.index('namespace fnv_00861d10 {'):manager.index('}  // namespace fnv_00861d10')]
     code = r'''
@@ -37,7 +39,7 @@ def run():
 #include "fnv_native_allocator.h"
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_file_streams.inl"
-#include "TESSaveLoadGame.h"
+#include "fnv_native_legacy_stream.inl"
 #include "fnv_numeric_array.inl"
 static_assert(offsetof(TESSaveLoadGame, m_iSimulationFileSize) == 0x94);
 static_assert(offsetof(TESSaveLoadGame, m_cMajorVersion) == 0x74);
@@ -46,6 +48,15 @@ static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 ''' + lists + r'''
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
+TESSaveLoadGame* g_TESSaveLoadGame;
+struct FUN_0047f8c0_shell {
+    unsigned char bytes[12];
+    void TESAIForm_LoadGame(unsigned, unsigned);
+};
+struct TESValueForm {
+    unsigned prefix, iValue;
+    void LoadGame_0048ea10(unsigned, unsigned);
+};
 ''' + '\n'.join(operations) + '\n' + arrays + r'''
 // Observe the two optional statistics calls without needing the menu.
 unsigned statCount;
@@ -66,6 +77,23 @@ int (_sprintf_s)(char* dst, int size, const char* fmt, ...) {
 int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
+    g_TESSaveLoadGame = &manager;
+    for (unsigned flags = 0; flags < 16; ++flags) {
+        char data[] = {1,2,3,4,5,6,7,8,9,10};
+        manager.m_pBuffer = data;
+        FUN_0047f8c0_shell ai;
+        memset(&ai, 0xa5, sizeof(ai));
+        ai.TESAIForm_LoadGame(flags, ~flags);
+        const unsigned n = flags & 8 ? 5 : 0;
+        for (unsigned i = 0; i < sizeof(ai); ++i)
+            assert(ai.bytes[i] == ((i >= 4 && i < 4+n) ? data[i-4] : 0xa5));
+        assert(manager.m_pBuffer == data + n);
+        TESValueForm value{1234, 5678};
+        value.LoadGame_0048ea10(flags, ~flags);
+        assert(value.prefix == 1234);
+        assert(flags & 2 ? !memcmp(&value.iValue, data+n, 4) : value.iValue == 5678);
+        assert(manager.m_pBuffer == data + n + (flags & 2 ? 4 : 0));
+    }
     manager.m_bUseNumericIDArray = true;
     for (unsigned n = 0; n < 256; ++n) {
         manager.m_cMajorVersion = 0x42;

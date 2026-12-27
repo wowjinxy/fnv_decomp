@@ -214,7 +214,46 @@ void TESSaveLoadGame::ResetVersions()
     return edit(text, '((FUN_008df040_shell*)this)->FUN_008df040()', manager + 'GetCurrentVersion()')
 
 
+# 008579E0: legacy manager reads only. Do not change BGSLoadGameBuffer
+# methods with the same spelling, or the book's TESFile helper.
+RAW_READS = {
+    AI + 'modifierlist.cpp': 3,
+    'src/fallout/dialogue/conversation.cpp': 4,
+    **{'src/fallout/magic/' + name + '.cpp': count for name, count in (
+        ('frenzyeffect', 1), ('limbconditioneffect', 1), ('magichiteffect', 3),
+        ('magicshaderhiteffect', 2), ('reanimateeffect', 4), ('shieldeffect', 1),
+        ('summoncreatureeffect', 4), ('sundamageeffect', 1), ('valueandconditionseffect', 1))},
+    'src/fallout/misc/saveload/bgssaveloadgame.cpp': 1,
+    'src/fallout/misc/seendata.cpp': 4,
+    SHARED + 'bsanimgroupsequence.cpp': 6,
+    SHARED + 'tesaiform.cpp': 5,
+    SHARED + 'tesattributes.cpp': 1,
+    SHARED + 'tesobjectbook.cpp': 1,
+    SHARED + 'tesvalueform_od_variant.cpp': 1,
+    'src/staging/blk_00420000_od.cpp': 2,
+    'src/staging/blk_00840000_od.cpp': 2,
+}
+
+
+def raw_readers(text, path):
+    load = 'TESSaveLoadGame_LoadGameDataOLD('
+    if path == 'src/staging/blk_00840000_od.cpp':
+        # QueueBufferLoad 0085EFC0 uses this, not the singleton.
+        text = edit(text, '    ReadTypedData((void*)p, aiSize);', '    ' + load + '(void*)p, aiSize);')
+        text = edit(text, '((TESSaveLoadGame*)DAT_011de45c)->ReadTypedData(', 'g_TESSaveLoadGame->ReadTypedData(')
+    if path == 'src/fallout/misc/seendata.cpp':
+        text = edit(text, 'reinterpret_cast<TESSaveLoadGame*>(fnv_0087a3e0::DAT_011de45c)->ReadTypedData(',
+                    'g_TESSaveLoadGame->ReadTypedData(', 3)
+    pattern = r'(?m)^([ \t]*)(?:fnv_(?:0085f3d0|0048ea10|005152e0)::)?g_TESSaveLoadGame->ReadTypedData\('
+    text, hits = re.subn(pattern, r'\1::g_TESSaveLoadGame->' + load, text)
+    if hits != RAW_READS[path]:
+        raise ValueError(f'{path}: unexpected legacy raw read count {hits}')
+    return '#include "TESSaveLoadGameGlobals.h"\n' + text
+
+
 def port_form_stream(text, path):
+    if path in RAW_READS:
+        return raw_readers(text, path)
     if path == SHARED + 'tesscript.cpp':
         return block(text, 'struct FUN_00857ba0_class\n', 'struct LocalListStub\n', '''// @fnv 0x008586d0
 void TESSaveLoadGame::LoadBuffer(BSFile* file, void* buffer, unsigned size)
