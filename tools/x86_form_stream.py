@@ -697,8 +697,58 @@ def chunk_arrays(text, path):
     return header + text
 
 
+# Only units with verified calls to 00485990. Counts are declarations,
+# not calls: the provider also has older overloads in the same unit.
+CHUNK_WRITERS = {
+    'src/' + name + '.cpp' for name in (
+        'bgsencounterzone', 'bgsimpactdataset', 'effectsetting_decl_variant',
+        'staging/blk_00480000_od', 'staging/blk_005e0000_od',
+        'tesobjectarmo', 'tesobjecttree', 'tesregiondatasound',
+    )
+} | {
+    SHARED + name + '.cpp' for name in (
+        'bgsaddonnode', 'bgsdestructibleobjectform', 'bgsperk', 'bgsplaceablewater',
+        'bgsterminal', 'bgsvoicetype', 'containeritemextra', 'decaldata', 'extradatalist',
+        'magic/alchemyitem', 'magic/effectitem', 'magic/ingredientitem', 'magic/spellitem',
+        'packagedataescort', 'packagedatafollow', 'packagedatapatrol', 'packagedatauseweapon',
+        'packageschedule', 'packagetarget', 'ragdolldata', 'tesactorbasedata', 'tesammo',
+        'tescombatstyle', 'tesform', 'tesimagespace', 'tesimagespacemodifier',
+        'tesland_od_variant', 'tesmodeltextureswap', 'tesnpc', 'tesobject', 'tesobjectarma',
+        'tesobjectcell', 'tesreactionform', 'tesscript', 'tesskill', 'teswaterform',
+        'tesweather', 'tesworldspace',
+    )
+}
+
+
+def chunk_writer(text, path):
+    expected = {'tesform.cpp': 4, 'bgsperk.cpp': 2, 'tesscript.cpp': 2}.get(path.rsplit('/', 1)[-1], 1)
+    text, count = re.subn(
+        r'^(?:extern (?:"C" )?)?(?:void|unsigned int) (?:__cdecl )?AppendChunk\([^()\n]*\);\n',
+        '', text, flags=re.M)
+    if count != expected:
+        raise ValueError(f'{path}: expected {expected} old AppendChunk declarations, found {count}')
+    if path == SHARED + 'tesmodeltextureswap.cpp':
+        text = edit(text, 'unsigned int pdata = 0;', 'char* pdata = nullptr;')
+        text = edit(text, 'SerializeList(reinterpret_cast<char**>(&pdata),', 'SerializeList(&pdata,')
+    elif path == SHARED + 'tesobject.cpp':
+        text = edit(text, 'AppendChunk((char*)0x444e424f,', 'AppendChunk(0x444e424f,')
+    elif path == SHARED + 'tesform.cpp':
+        text = edit(text, 'AppendChunk(aeChunkID, apData, aiSize);',
+                    'AppendChunk(reinterpret_cast<unsigned>(aeChunkID), apData, reinterpret_cast<unsigned>(aiSize));')
+    elif path == 'src/staging/blk_00480000_od.cpp':
+        text = edit(text, 'AppendChunk((void*)aeChunkID,', 'AppendChunk(aeChunkID,')
+        text = edit(text, 'AppendChunk(aeChunkID, &aiData, 2);',
+                    'AppendChunk(reinterpret_cast<unsigned>(aeChunkID), &aiData, 2);')
+    elif path in (SHARED + 'magic/ingredientitem.cpp', SHARED + 'decaldata.cpp'):
+        tag = 'aeChunk' if path.endswith('/decaldata.cpp') else 'v9()'
+        text = edit(text, f'AppendChunk({tag},', f'AppendChunk(reinterpret_cast<unsigned>({tag}),')
+    return '#include "fnv_append_chunk.h"\n' + text
+
+
 def port_form_stream(text, path):
     text = chunk_arrays(text, path)
+    if path in CHUNK_WRITERS:
+        text = chunk_writer(text, path)
     if path == SHARED + 'package.cpp':
         text = edit(text, 'namespace fnv_006738b0 {',
                     '#include "fnv_idle_save.h"\nnamespace fnv_006738b0 {')

@@ -7826,3 +7826,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: audit _AppendChunk and the pointer-typed 00485990 callers.
   Link log SHA256: 4cf986f30f831125fa7c75eda7e0780e3e112bc781de7f3f71e83793e1b64191.
+
+### 2026-12-27: Win32 AppendChunk callers
+
+* 00485990 takes a 32-bit tag, borrowed bytes and byte count. All 92
+  formerly unresolved calls in 46 units now name the existing writer.
+  Checked PC calls and tags including 0058F131 (12-byte impact record),
+  0052F250's channel tag and the two scalar tag arguments. All 4886
+  previous bodies retained instruction bytes. No module input changes.
+* test_x86_idle_save /Od and /O2 passed up to its recording sink.
+  Not a runtime test of AppendChunk itself. Next: verify the production
+  six-byte header, XXXX boundary and shared buffer at 011C54CC/D0.
+* Strict ncmp27xl -> ncmp27xm: 117536 -> 117524 (-12), 150780 -> 150731
+  mentions. No additions; identical 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 6b9fd2732520bf803b04a0a180c70bde0472d0a99f1e85cf3ef4eb39a6eddf3a.
