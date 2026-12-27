@@ -112,16 +112,32 @@ static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
 
 def screenshot_formats(text):
     text = block(text, 'struct FUN_00878f20_shell', 'struct FUN_00879860_Class',
-                 '''#include "Ni2DBuffer.h"
+                 '''#include "NiDX9Renderer.h"
 #include "NiPixelData.h"
+#include <d3d9.h>
+#define FNV_USE_SDK_D3DFORMAT
 #include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"
+#undef FNV_USE_SDK_D3DFORMAT
 #include "fnv_backbuffer_format.inl"
 
 ''')
-    text = block(text, 'struct SSFormat\n', 'class SSRenderer\n', '')
-    text = block(text, 'class SSImage\n', 'class SSFile\n', '')
-    text = edit(text, 'virtual SSFormatSource* GetFormatSource();',
-                'virtual Ni2DBuffer* GetDefaultBackBuffer() const;')
+    # 004BC3F0 borrows the startup renderer; 004DC020 reads its device.
+    # Use the SDK surface types for the PC COM slots 48h/30h/34h/38h.
+    text = block(text, 'struct SSSurfaceDesc\n', 'class SSFile\n',
+                 'static_assert(offsetof(NiDX9Renderer, pD3DDevice) == 0x288);\n'
+                 'static_assert(D3DLOCK_NOSYSLOCK == 0x800 && D3DBACKBUFFER_TYPE_MONO == 0);\n\n')
+    text = edit(text, 'SSRenderer* Renderer_GetNIRenderer();', 'NiDX9Renderer* Renderer_GetNIRenderer();')
+    text = edit(text, 'SSRenderer* pkRendererVal', 'NiDX9Renderer* pkRendererVal')
+    text = edit(text, 'SSDevice* pkDevicePos = pkRendererVal->NiXenonRenderer_GetD3DDevice();',
+                'IDirect3DDevice9* pkDevicePos = pkRendererVal->pD3DDevice;')
+    text = edit(text, 'SSSurface* pkSurfaceInfo;', 'IDirect3DSurface9* pkSurfaceInfo;')
+    text = edit(text, 'GetBackBuffer(0, 0, 0, &pkSurfaceInfo)', 'GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pkSurfaceInfo)')
+    text = edit(text, 'SSSurfaceDesc kDescEntry;', 'D3DSURFACE_DESC kDescEntry;')
+    text = edit(text, 'SSLockedRect kRectValue;', 'D3DLOCKED_RECT kRectValue;')
+    text = edit(text, 'LockRect(&kRectValue, 0, 0x800)', 'LockRect(&kRectValue, nullptr, D3DLOCK_NOSYSLOCK)')
+    text = edit(text, 'unsigned char* pucSrc = kRectValue.pBits;',
+                'auto* pucSrc = static_cast<unsigned char*>(kRectValue.pBits);')
+    text = edit(text, 'kRectValue.m_cPitchAdjustment', 'kRectValue.Pitch')
     text = edit(text, 'int FUN_00e7bd20(SSFormat* kDesc);\n', '')
     text = edit(text, 'SSFormat kFormatRes;', 'NiPixelFormat kFormatRes;')
     # 008788CC copies all 17 words, even though the getter can return null.

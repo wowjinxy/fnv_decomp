@@ -8406,3 +8406,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs), CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: renderer and device getters at 004BC3F0 and 004DC020.
   Link log SHA256: 7fd613d1e9f443f621ea8e0a4a0d70675ac6cec16e6d15ed4bbe1a507ba4e659.
+
+### 2026-12-27: Win32 screenshot renderer and D3D9 calls
+
+* 004BC3F0 borrows 011C73B4; 911 provides the native NiDX9Renderer*
+  getter. 004DC020 reads +288h. Replaced screenshot-only views with
+  that renderer, IDirect3DDevice9 and IDirect3DSurface9. Matched all
+  nine indirect slots in 00878860. Discarded ncmp27yy: READONLY was
+  not the PC flag. Checked ncmp27yz includes NOSYSLOCK (800h) in the
+  compiled call plus guards for device offset, MONO and lock flags.
+  The two link logs are identical; only the final object is accepted.
+* Strict ncmp27yx -> ncmp27yz: 117184 -> 117182 (-2), 150120 -> 150118
+  mentions. No additions; 525 duplicates and 1383 startup unchanged
+  (7202 sections / 3020 inputs). CRT, Gamebryo 0/0 passed. Still
+  LNK1120; file output and preferences not tested end to end. Next:
+  verify 004DE490 / 008798E0 against the preferences collection.
+  Link log SHA256: a4e555f14f20c96c8eaf2f6f49f123382c42f9989b48e15fbc46008b2348c74e.
