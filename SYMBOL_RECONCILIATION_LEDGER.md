@@ -7263,3 +7263,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   0091DED0, 008BED50 and 0055D760. Do not conflate the actor-base
   class read in 005A10B0 with Actor::Actor_GetClass.
   Link log SHA256: 871c5ea3f5d8d1afed0e649b0801b332cf0755998a2b1fdc23aa3e83a2865818.
+
+### 2026-12-27: Win32 guard checks on live actors
+
+* PC 008ECF20, 0091DED0, 008BED50 and 0055D760 call 00884350
+  then 005F6E60. Preserve the class null check in the last routine.
+  Ingredient header was emitting IsGuard in 788/789/790; moved its
+  body to the manifest owner (789). Seven rebuilt units, 1217 prior
+  bodies, only those two extra copies removed. Retained instructions
+  and literals unchanged, three getter and four guard targets changed.
+* Win32 /Od and /O2 skill tests exercised the real IsGuard method
+  against all 256 flag bytes through the actor fixture. The compiled
+  owner still reads +54 and masks 2. No in-game test.
+* Strict ncmp27wa -> ncmp27wc: 117886 -> 117879 (-7), 151365 -> 151358
+  mentions. Duplicates 526 -> 525 (960 -> 958 mentions), no additions.
+  Same 1389 startup names, 7192 sections / 3020 inputs. CRT and
+  Gamebryo 0/0 passed; no modular inputs changed. Still LNK1120.
+  Next: NPC record +130 read 00502430 and paired 00601C70 writes.
+  Link log SHA256: 492e17b8003305db08de7bbeef9025fc9af638fa9165f739d2a308fb856303c5.

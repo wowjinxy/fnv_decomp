@@ -17,6 +17,7 @@ def run():
         method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue::IsSkill('),
         method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
         method(source(SHARED + 'tesclass.cpp'), 'void TESClass::SetClassSkillAtIndex('),
+        method(source(SHARED + 'magic/ingredientitem_h_unit.cpp'), 'bool TESClass::IsGuard('),
         method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
         method(formulas, 'float __cdecl AIFormulas::CalculateSkillValue('),
         method(formulas, 'void __cdecl GetSkillAttributeAndBase(ActorValue::Index skill,'),
@@ -30,6 +31,7 @@ def run():
 #include <cassert>
 #include <cmath>
 #include "ActorValue.h"
+#include "TESClassData.h"
 #include "fnv_actor_skills.h"
 using Index = ActorValue::Index;
 namespace FnvGame {
@@ -41,7 +43,8 @@ namespace FnvGame {
 }
 struct AIFormulas { static float CalculateSkillValue(float, float, float); };
 struct TESClass {
-    struct { Index m_aeTaggedSkills[4]; } data;
+    TESClassData data;
+    bool IsGuard();
     bool IsTagSkill(Index) const;
     void SetClassSkillAtIndex(int, Index);
     int changes = 0;
@@ -97,6 +100,11 @@ int main() {
     TESNPC npc{&klass};
     actor.data.m_pPlacedObject = &npc;
     assert(actor.Actor_GetClass() == &klass);
+    for (int flags = 0; flags < 256; ++flags) {
+        klass.data.m_ucClassFlags = static_cast<char>(flags);
+        assert(static_cast<TESClass*>(actor.Actor_GetClass())->IsGuard() == ((flags & 2) != 0));
+        assert(static_cast<unsigned char>(klass.data.m_ucClassFlags) == flags);
+    }
     for (int i = 0; i != 4; ++i) {
         auto* current = static_cast<TESClass*>(actor.Actor_GetClass());
         current->SetClassSkillAtIndex(i, skill);
@@ -136,7 +144,7 @@ int main() {
                 raise RuntimeError('Expected Win32 skill test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: skill modes, rounding, tag reads/writes, class and condition reads passed')
+            print(f'Win32 /{opt}: skill modes, rounding, tags, guard flags, class and condition reads passed')
 
 
 if __name__ == '__main__':

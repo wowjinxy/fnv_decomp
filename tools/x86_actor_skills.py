@@ -4,7 +4,39 @@ from x86_doors import AI, SHARED, block, edit
 HEADER = '#include "fnv_actor_skills.h"\n'
 
 
+def guard_queries(text, path):
+    # 00884350 reads the class of a *live actor*. Do not use this
+    # conversion for the 00502430 NPC record reads in script/door code.
+    prefix = '../../../include/' if path.startswith(AI) else '../../include/'
+    includes = f'#include "{prefix}TESClass.h"\n'
+    if path == AI + 'highprocess.cpp':
+        text = edit(text, 'struct ResponseActorType\n{\n    bool FUN_005f6e60();\n};\n', '')
+        text = edit(text, '((ResponseActorType*)apActor->Actor_GetClass())->FUN_005f6e60()',
+                    'static_cast<::TESClass*>(apActor->Actor_GetClass())->IsGuard()')
+    elif path == AI + 'middlehighprocess.cpp':
+        text = edit(text, 'struct ClassInfo\n{\n    bool Guard();\n};\n', '')
+        text = edit(text, '    ClassInfo* Class();\n', '')
+        text = edit(text, 'apActor->Class()->Guard()',
+                    'static_cast<::TESClass*>(reinterpret_cast<::Actor*>(apActor)->Actor_GetClass())->IsGuard()')
+    elif path == SHARED + 'package_rtti_variant.cpp':
+        includes += f'#include "{prefix}Actor.h"\n'
+        text = edit(text, 'struct Cls\n{\n    bool IsGuard();\n};\n', '')
+        text = edit(text, '    Cls* GetClass();\n', '')
+        text = edit(text, 'apCrime && GetClass()->IsGuard()',
+                    'apCrime && static_cast<::TESClass*>(reinterpret_cast<::Actor*>(this)->Actor_GetClass())->IsGuard()')
+    elif path == SHARED + 'tesobjectrefr.cpp':
+        text = edit(text, '    InitBase* Actor_GetClass();\n', '')
+        text = edit(text, 'InitBase* npc = actor103->Actor_GetClass();',
+                    'auto* actorClass = static_cast<::TESClass*>(reinterpret_cast<::Actor*>(actor103)->Actor_GetClass());')
+        text = edit(text, 'if (npc)\n                flag = npc->FUN_00440da0();',
+                    'if (actorClass)\n                flag = actorClass->IsGuard();')
+    else:
+        return text
+    return includes + text
+
+
 def port_actor_skills(text, path):
+    text = guard_queries(text, path)
     if path == AI + 'lowprocess.cpp':
         return edit(text, '((PC7d*)apActor)->GetClass()->IsGuard()',
                     'static_cast<::TESClass*>(apActor->Actor_GetClass())->IsGuard()')
