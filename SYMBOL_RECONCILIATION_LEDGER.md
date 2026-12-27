@@ -9018,3 +9018,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383 startup names and 7203 sections. Still LNK1120. Next: 2668 and
   2669 iterator wrappers and the separate histogram dependency chain.
   Link log SHA256: ac95059a0c8ff112661ccd930b5143e84c6c7bf886e8b43799b3c87cbb139bbf.
+
+### 2026-12-27: Win32 006603A0 iterator dispatch and actor package owners
+
+* Unit 2668 keeps the four mapped routines; 2669 keeps ActorCause's
+  distinct ClearActor unchanged. The dispatcher passes the two unwrapped
+  iterators to 006605D0 (88-byte stride) in the PC order, not 00660510
+  (28-byte stride). Keep noexcept(false) on both C-linkage
+  declarations: /EHsc /O2 terminated
+  the initial isolated test at the first deliberately thrown exception.
+* test_x86_iterator_range passed through 00660230 /Od and /O2 with
+  instrumented copy/destruction: all five throw points destroyed only
+  the completed prefix in ascending order and rethrew; full and empty
+  ranges passed. The production element constructor and cleanup remain
+  unresolved. The other 95 retained routines match. Gamebryo 0/0 and
+  CRT passed. Strict ncmp27ztq -> ncmp27zts: 275 -> 271 duplicates
+  (462 -> 458 reports), only _CopyConstructRange cleared (117097
+  unresolved, 149451 mentions). No additions; unchanged 1383 startup
+  names and 7203 sections. LNK1120. The superseded ztr probe produced
+  the same log hash. Next: collision flags and controller-list ownership.
+  Link log SHA256: 00fba715c7ce69d395bda4840f1fee2a7c5acf8f55e2d1f2cb847d093709111f.

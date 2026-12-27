@@ -36,6 +36,10 @@ STREAM_HELPERS = ('unsigned int FUN_00ce5360_This::ComputeValue_00ce5360(',
                   'extern "C" unsigned int __cdecl SaveUIntArray(')
 PIXEL = 'src/staging/blk_00e80000_o2'
 TRANSFORM = ('bool FUN_00e9e840_Class::ProcessAndTransformResult_00e9e840(',)
+ITERATORS = 'src/staging/blk_00660000_od'
+DISPATCH = 'extern "C" void __cdecl Object_DispatchIteratorRange_006603a0(void* a, void* b, void* c, void* d)\n'
+THROWING_DISPATCH = DISPATCH.rstrip() + ' noexcept(false)\n'
+COPY_RANGE = 'Elem6605* __cdecl CopyConstructRange('
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -44,6 +48,10 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    ITERATORS + '_decl_variant.cpp': (
+        'ActorPackageData::ActorPackageData()',
+        'BSSimpleList<int>* BSSimpleList_GetNext_Thunk(',
+        COPY_RANGE, DISPATCH),
     POSE + '_gs_nogs_rtm_variant.cpp': POSE_HELPERS,
     POSE + '_rtm_variant.cpp': POSE_HELPERS + QUAT_MUL,
     STREAM + '_gs_nogs_variant.cpp': STREAM_HELPERS,
@@ -125,6 +133,8 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == ITERATORS + '.cpp':
+        text = connect_iterators(text)
     if path == POSE + '.cpp' or POSE_HELPERS[0] in COPIES.get(path, ()):
         # 00A5B790 and the final 00CCC980 array cleanup use the same heap.
         from x86_doors import edit
@@ -152,3 +162,26 @@ def variant_helpers(text, path):
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
     return text
+
+
+def connect_iterators(text):
+    from x86_doors import edit
+    # The two dispatchers use different strides. Only 006603A0 calls
+    # 006605D0 (+0x58); leave the 0x1C path through 00660510 alone.
+    text = edit(text, 'extern "C" void __cdecl CopyConstructRange(void* a1, void* a2, void* a3, void* a4, bool a5, bool a6);', '')
+    old = definition(text, DISPATCH)
+    text = edit(text, old, '')
+    text = edit(text, 'struct NonscalarTag6605\n{\n};', 'struct NonscalarTag6605 { bool value; };')
+    text = edit(text, 'struct CheckedTag6605\n{\n};', 'struct CheckedTag6605 { bool value; };')
+    # /EHsc treats ordinary extern "C" calls as nonthrowing. The range
+    # routine explicitly destroys its constructed prefix and rethrows.
+    text = edit(text, DISPATCH.rstrip() + ';', THROWING_DISPATCH.rstrip() + ';')
+    return text + '\n' + THROWING_DISPATCH + '''{
+    static_assert(sizeof(Elem6605)==0x58);
+    NonscalarTag6605 tag{std_Move_cat_unsigned_char(&a, &c)};
+    auto last = static_cast<Elem6605*>(CallWithFlag(&b));
+    auto first = static_cast<Elem6605*>(CallWithFlag(&a));
+    std6605::CopyConstructRange(first, last, static_cast<Elem6605*>(c),
+                               *static_cast<Alloc6605*>(d), tag, CheckedTag6605{false});
+}
+'''
