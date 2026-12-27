@@ -9257,3 +9257,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   passed and standalone Gamebryo 0/0. Still LNK1120.
   Next: compare stack free and heap accessors in 259/2070/2539.
   Link log SHA256: 2548026434c27768459b813c0a83eac89a9611fce4c47951bc870ce4f691c59b.
+
+### 2026-12-27: Win32 collection and path array variant ownership
+
+* Removed six repeated definitions from 2070/2671. All 20 lost
+  externals (including RTTI, tables and scalar deleting destructors)
+  have byte- and relocation-identical owners in 259/1818/2016/862/891.
+  The 006ABFE0 deleting destructor is now emitted by 862. PC
+  006ABFC0/006B35F0 pass true to distinct typed clears. All 428
+  retained code bodies match after resolving string labels; 2070's
+  process signature already spells WorldOperationEntry as a struct.
+* Win32 test_pathing_los (3 cycles, 2049 handles, zero live), /Od
+  and /O2 test_x86_variant_helpers, CRT and Gamebryo 0/0 passed.
+* Strict ncmp27zuk -> ncmp27zul: 206 -> 201 duplicate names
+  (361 -> 355 reports), identical 117051 unresolved (149114
+  mentions), startup 1383/7203 unchanged. Still LNK1120.
+  Next: hkpShape::getType still duplicated in 1818 and 2483;
+  separately verify the router reference in 2539.
+  Link log SHA256: 71dbfc8be571109fd3bf774f36ed097503ff2aa192ba2f92e2f0c71edd8bd413.

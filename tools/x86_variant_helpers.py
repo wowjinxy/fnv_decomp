@@ -234,6 +234,21 @@ COPIES = {
         'ObjectValue::ObjectValue(void* value) : object(value)',
         '__declspec(noinline) DataClassResult* DataClassResult::SetField00(',
     ),
+    # These RTM copies match the stack and shape accessors emitted by
+    # actor, hkostream and hkpbvtreestreamagent, including relocations.
+    'src/havok/physics/collide/agent3/collectioncollection3/'
+    'hkpcollectioncollectionagent3_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': (
+        'void hkStackMemory::deallocateStack(void*p)',
+        'hkpShapeType hkpShape::getType()const',
+        'void hkpShape::getAabb(const hkTransform&localToWorld,hkReal tolerance,hkAabb&out)const',
+    ),
+    # PathBuilder and PathSmootherPOV own 006ABFC0 and 006B35F0.
+    # Placement delete already comes from <new>; keep the declarations.
+    'src/staging/blk_006a0000_od.cpp': (
+        'template <> BSSimpleArray<PathingLocation, 1024>::~BSSimpleArray()',
+        'template <> BSSimpleArray<PathSmootherPOVAvoidanceNode>::~BSSimpleArray()',
+        'void operator delete(void*, void*)\n{',
+    ),
     # 00C7E3B0 belongs to the non-RTM unit (typed array growth and
     # a 37-bucket bone map). Both TempArray destructors are identical.
     'src/fallout/ai/actor_o2_nood_variant_rtm_variant.cpp': (
