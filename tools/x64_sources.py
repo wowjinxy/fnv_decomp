@@ -161,6 +161,7 @@ from x86_actor_radius import port_actor_radius
 from x86_actor_flags import port_actor_flags
 from x86_actor_callbacks import port_actor_callbacks
 from x86_actor_skills import port_actor_skills
+from x86_npc_class import port_npc_class
 from x86_hk_pack_reserve import port_pack_reserve
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
@@ -1367,6 +1368,7 @@ def port_source(source, relative, arch='x64'):
         result = port_actor_flags(result, relative)
         result = port_actor_callbacks(result, relative)
         result = port_actor_skills(result, relative)
+        result = port_npc_class(result, relative)
         result = port_pack_reserve(result, relative)
         if relative in ('include/NiObjectNET.h', 'include/NiNode.h', 'include/NiCamera.h'):
             anchor = {'include/NiObjectNET.h': '    NiObjectNET();',

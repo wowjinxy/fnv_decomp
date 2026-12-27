@@ -13,9 +13,15 @@ from x86_doors import AI, SHARED
 def run():
     cl, env = find_msvc('x86')
     formulas = source(SHARED + 'aiformulas.cpp')
+    npc = source(SHARED + 'tesnpc.cpp')
+    conditions = source(SHARED + 'tesconditionfunctions.cpp')
     bodies = '\n'.join((
         method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue::IsSkill('),
-        method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
+        method(conditions, 'bool TESClass::IsTagSkill('),
+        method(npc, 'TESClass* TESNPC::GetClass('),
+        method(npc, 'void TESNPC::SetClass('),
+        method(conditions, 'bool __cdecl Script_GetIsClassConditionFunction(TESObjectREFR* apRefObject'),
+        method(conditions, 'bool __cdecl Script_IsGuardConditionFunction(TESObjectREFR* apRefObject'),
         method(source(SHARED + 'tesclass.cpp'), 'void TESClass::SetClassSkillAtIndex('),
         method(source(SHARED + 'magic/ingredientitem_h_unit.cpp'), 'bool TESClass::IsGuard('),
         method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
@@ -42,20 +48,43 @@ namespace FnvGame {
             Float323{42}, Float324{43}, Float1541{44}, Float325{45};
 }
 struct AIFormulas { static float CalculateSkillValue(float, float, float); };
-struct TESClass {
-    TESClassData data;
+struct TESForm {
+    int type = 0;
+    bool reference = true, actor = true;
+    int GetFormType() { return type; }
+    bool GetIsReference() { return reference; }
+    bool IsActor() { return actor; }
+};
+struct TESClass : TESForm {
+    TESClass() { type = 7; }
+    TESClassData data{};
     bool IsGuard();
     bool IsTagSkill(Index) const;
     void SetClassSkillAtIndex(int, Index);
     int changes = 0;
     void MarkAsModified(int mask) { assert(mask == 2); ++changes; }
 };
-struct TESNPC { TESClass* m_pClass; };
-struct TESForm {
-    bool reference = true, actor = true;
-    bool GetIsReference() { return reference; }
-    bool IsActor() { return actor; }
+struct TESNPC : TESForm {
+    explicit TESNPC(TESClass* value) : m_pClass(value) { type = 42; }
+    TESClass* m_pClass;
+    TESClass* observed = nullptr;
+    int changes = 0;
+    TESClass* GetClass();
+    void SetClass(TESClass*);
+    void MarkAsModified(unsigned int mask) {
+        assert(mask == 0x400);
+        observed = m_pClass;
+        ++changes;
+    }
 };
+struct TESObjectREFR {
+    TESForm* base;
+    TESForm* GetObjectReference() { return base; }
+};
+unsigned char FUN_0059f180_tls[0x269]{};
+bool tls_conditionEcho = false;
+void _DebugLog(const char*, double) { assert(false); }
+void Interface_PrintLine(const char*, double) { assert(false); }
 struct Actor : TESForm {
     struct { TESNPC* m_pPlacedObject; } data{};
     bool character = true;
@@ -98,6 +127,34 @@ int main() {
     assert(!actor.Actor_GetClass());
     TESClass klass{};
     TESNPC npc{&klass};
+    TESObjectREFR ref{&npc};
+    TESClass other{};
+    assert(!other.IsGuard());
+    double result = -1;
+    auto check = [&](TESObjectREFR* r, TESForm* requested, bool same, bool guard) {
+        assert(Script_GetIsClassConditionFunction(r, requested, nullptr, result) && result == (same ? 1.0 : 0.0));
+        assert(Script_IsGuardConditionFunction(r, nullptr, nullptr, result) && result == (guard ? 1.0 : 0.0));
+    };
+    klass.data.m_ucClassFlags = 2;
+    check(&ref, &klass, true, true);
+    check(&ref, &other, false, true);
+    check(&ref, &npc, false, true);
+    check(&ref, nullptr, false, true);
+    check(nullptr, &klass, false, false);
+    ref.base = &other;
+    check(&ref, &klass, false, false);
+    ref.base = &npc;
+    assert(npc.changes == 0);
+    npc.SetClass(nullptr);
+    check(&ref, &klass, false, false);
+    assert(!npc.GetClass() && npc.changes == 1);
+    npc.SetClass(&other);
+    assert(npc.observed == &other && npc.changes == 2);
+    check(&ref, &other, true, false);
+    npc.SetClass(&klass);
+    assert(npc.observed == &klass && npc.changes == 3);
+    npc.SetClass(&klass);
+    assert(npc.observed == &klass && npc.changes == 4);
     actor.data.m_pPlacedObject = &npc;
     assert(actor.Actor_GetClass() == &klass);
     for (int flags = 0; flags < 256; ++flags) {

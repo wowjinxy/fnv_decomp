@@ -1,0 +1,89 @@
+"""Win32 NPC class reads (00502430), distinct from the live Actor wrapper."""
+from x86_doors import AI, SHARED, block, edit
+
+
+def npc_methods(text):
+    text = edit(text, 'TESActorBase::GetClass()', 'TESNPC::GetClass()', 6)
+    anchor = '// Stores param at offset 0x130 of this and calls the virtual function at vtable offset 0x48 with 0x400.'
+    text = edit(text, anchor, '''static_assert(offsetof(TESNPC, m_pClass) == 0x130, "NPC class slot");
+// @fnv 0x00502430
+TESClass* TESNPC::GetClass()
+{
+    return m_pClass;
+}
+
+''' + anchor)
+    text = edit(text, '    ((void(__thiscall*)(void*, int)) * (int**)(*(int*)this + 0x48))(this, 0x400);',
+                '    MarkAsModified(0x400);')
+    # 00604BA0 receives a subobject. The default source is a local TESNPC;
+    # the destination in the template path is the enclosing NPC.
+    text = edit(text, '    int FUN_00502430();\n', '')
+    text = edit(text, '    void SetClass(int);\n', '')
+    text = edit(text, 'source9->SetClass(*DAT_011c3f2c->FUN_006130e0()->FUN_006815c0());',
+                'reinterpret_cast<TESNPC*>(source9)->SetClass(reinterpret_cast<TESClass*>('
+                '*DAT_011c3f2c->FUN_006130e0()->FUN_006815c0()));')
+    return edit(text, '''reinterpret_cast<CopyNpc*>(reinterpret_cast<char*>(this) - sizeof(CopyPrefix))
+                    ->SetClass(source9->FUN_00502430());''',
+                '''static_assert(sizeof(CopyPrefix) == 0x30, "NPC template adjustment");
+                reinterpret_cast<TESNPC*>(reinterpret_cast<char*>(this) - sizeof(CopyPrefix))
+                    ->SetClass(reinterpret_cast<TESNPC*>(source9)->GetClass());''')
+
+
+def conditions(text):
+    text = edit(text, 'extern bool __cdecl Script_GetIsClassConditionFunction(PlayerCharacter* reference, '
+                'void* arg1, void* arg2, double& result);', '')
+    text = edit(text, 'return Script_GetIsClassConditionFunction(g_thePlayer,',
+                'return fnv_0059f180::Script_GetIsClassConditionFunction(g_thePlayer,')
+    text = edit(text, '''if (_FNV_GetFormType(reinterpret_cast<void*>(reinterpret_cast<TESObject*>(apRefObject)->GetNext())) == 0x2a)
+            pnpc = reinterpret_cast<TESNPC*>(reinterpret_cast<TESObject*>(apRefObject)->GetNext());''',
+                '''if (apRefObject->GetObjectReference()->TESForm::GetFormType() == 0x2a)
+            pnpc = static_cast<TESNPC*>(apRefObject->GetObjectReference());''')
+    text = edit(text, 'if (_FNV_GetFormType(apParam1) == 7)\n            pclass =',
+                'if (static_cast<TESForm*>(apParam1)->GetFormType() == 7)\n            pclass =')
+    text = edit(text, 'pnpc->TESActorBase::GetClass() == pclass', 'pnpc->GetClass() == pclass')
+    text = block(text, 'struct ActorOps\n', 'extern __declspec(thread) bool tls_conditionEcho;', '')
+    return edit(text, '''TESForm* actorBase = 0;
+        if (((TESForm*)((TESObjectREFR*)apRefObject)->BGSSaveFormBuffer_GetForm())->FUN_00401170() == 42)
+            actorBase = ((TESObjectREFR*)apRefObject)->BGSSaveFormBuffer_GetForm();
+        if (actorBase)
+        {
+            if (((ActorOps*)actorBase)->FUN_00502430() &&
+                ((ClassOps*)((ActorOps*)actorBase)->FUN_00502430())->FUN_005f6e60())''',
+                '''TESNPC* actorBase = nullptr;
+        if (apRefObject->GetObjectReference()->TESForm::GetFormType() == 42)
+            actorBase = static_cast<TESNPC*>(apRefObject->GetObjectReference());
+        if (actorBase)
+        {
+            if (actorBase->GetClass() && actorBase->GetClass()->IsGuard())''')
+
+
+def port_npc_class(text, path):
+    if path == SHARED + 'tesnpc.cpp':
+        return npc_methods(text)
+    if path == SHARED + 'tesconditionfunctions.cpp':
+        return '#include "fnv_npc_class.h"\n' + conditions(text)
+    if path == SHARED + 'tesscriptfunctions.cpp':
+        text = edit(text, 'bool __cdecl Script_GetIsClassConditionFunction(PlayerCharacter*, void*, void*, double&);', '', 2)
+        text = edit(text, 'return Script_GetIsClassConditionFunction((PlayerCharacter*)thisObject,',
+                    'return fnv_0059f180::Script_GetIsClassConditionFunction(thisObject,')
+        return '#include "fnv_npc_class.h"\n' + edit(text, 'fnv_005c7a30::Script_GetIsClassConditionFunction(',
+                                                   'fnv_0059f180::Script_GetIsClassConditionFunction(')
+    if path == SHARED + 'doorlock.cpp':
+        return '#include "../../include/TESNPC.h"\n' + edit(
+            text, 'data.pClass = data.m_pActorBaseFormItem->GetClass();',
+            'data.pClass = static_cast<TESNPC*>(data.m_pActorBaseFormItem)->GetClass();')
+    if path == SHARED + 'tesscriptfunctions_rtti2_variant.cpp':
+        return edit(text, 'npc4->TESActorBase::GetClass()', 'npc4->GetClass()')
+    if path not in (AI + 'playercharacter.cpp', AI + 'playercharacter_rtti2_variant.cpp'):
+        return text
+    text = '#include "../../../include/Actor.h"\n#include "../../../include/TESNPC.h"\n' + text
+    base = 'static_cast<::TESNPC*>(reinterpret_cast<::Actor*>(this)->GetActorBase())'
+    if path == AI + 'playercharacter.cpp':
+        text = edit(text, 'BGSProjectile* p1;', '::TESNPC* p1;')
+        text = edit(text, 'p1 = (BGSProjectile*)((Projectile*)this)->GetProjectileBase();', f'p1 = {base};')
+        text = edit(text, 'name = ((TESActorBase*)p1)->GetClass();', 'name = p1->GetClass();')
+        text = edit(text, 'SaveFormOwner* owner = GetOwner();', f'::TESNPC* owner = {base};')
+        return edit(text, 'owner->Add(owned);', 'owner->SetClass(owned);')
+    text = edit(text, 'FormRecord* actorBase = FUN_004181e0();', f'::TESNPC* actorBase = {base};')
+    return edit(text, 'FormRecord* actorClass5 = actorBase->FUN_00502430();',
+                'FormRecord* actorClass5 = reinterpret_cast<FormRecord*>(actorBase->GetClass());')

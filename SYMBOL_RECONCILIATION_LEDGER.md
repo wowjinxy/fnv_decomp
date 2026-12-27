@@ -7281,3 +7281,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 0/0 passed; no modular inputs changed. Still LNK1120.
   Next: NPC record +130 read 00502430 and paired 00601C70 writes.
   Link log SHA256: 492e17b8003305db08de7bbeef9025fc9af638fa9165f739d2a308fb856303c5.
+
+### 2026-12-27: Win32 NPC class slot, scripts and player persistence
+
+* PC 00502430 returns the +130 pointer; new TESNPC getter matches all
+  20 bytes. No change to the unrelated MiddleHighProcess getter or
+  00884350. Aligned 14 NPC class reads, including both 00603BE0 copies,
+  the door NPC check and both reads at 005A10B0. Class condition callers
+  0059F730, 005C7730 and 005C7A30 target 0059F180 with TESObjectREFR.
+* Matched player save-size/save/load 00954D40/00955620/00956F70 to
+  004181E0 -> 007AF430, preserving version 2C checks. Template and
+  load writes call 00601C70 (store before virtual +48 with 400).
+  Generated +130 and template adjustment 30 checks active. Seven
+  units, 1787 retained bodies unchanged, 31 intended call relocations.
+* Isolated skill tests caught uninitialized flags in the second class
+  fixture under /O2; initialized the fixture, repeated /Od and /O2 twice.
+  Passed including class identity/type, null and repeated writes, flag
+  and change-order checks. Actor cache tests passed both modes. No
+  in-game save/load test.
+* Strict ncmp27wc -> ncmp27wd: 117879 -> 117867 (-12), 151358 -> 151340
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed; no modular
+  inputs changed. Still LNK1120. Next: remaining player class ID,
+  size and save/load helpers around the 2C branch.
+  Link log SHA256: 0c037d7e41e072f1b591feb940dfc91dbaf216fdede647061ef56fee0bc7dd66.
