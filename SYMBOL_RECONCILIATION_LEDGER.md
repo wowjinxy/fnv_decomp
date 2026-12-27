@@ -5105,3 +5105,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Startup unchanged 1431 / 7180 reached. No image. Next: E0EE00
   multiple-frame tree construction and E0E630 record parsing.
   Link log SHA256: c2b6af42f4c27584c50fdab0d3382fadb501a52890ba004bfc91a42e7a840f77.
+
+### 2026-12-27: Win32 monitor frame capture through text output
+
+* E0C320 initializes 36-byte frame metadata; E0CE00 captures into the
+  stream. E10630 and E0F5E0 share E0EE00 (independent 0x58 frame
+  roots under "/") and the E0E630 parser. Keep two 16-record local
+  stacks, name-only reuse at E0D100 and unsigned E0C5E0 differences.
+  PC tag F rechecks the cursor without advancing; preserved, not run.
+* COFF: seven node requests, both multi-frame callers, E0E470 TGA
+  dispatch, cdecl trees, capture ret 10h and both reports ret 8.
+  Od/O2 passed capture through text, capacity refusal, two threads,
+  18-deep spills and mismatch release, repeated names, timer wrap,
+  disabled channels, lists, object events, metrics and directories.
+  TGA output not exercised. Next: E0F800 / E0F710 analyzer lifecycle.
+* hkdetails27a -> hkframes27a (1796-8, 3020 inputs): 119590 ->
+  119580 unresolved (-10), 543 -> 536 duplicates (-7), none added.
+  Startup unchanged 1431 / 7180 reached. No game image. Dynamics and
+  Gamebryo 14 providers 0/0 passed. No Bethesda library member changed.
+  Link log SHA256: a01ef4839da823beb59fadba39b76831699e64dc351463709047902041ceffcb.

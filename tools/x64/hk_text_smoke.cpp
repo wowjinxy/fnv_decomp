@@ -709,6 +709,140 @@ static void checkDiagnostics() {
 
 #include "hk_deep_smoke.inl"
 
+static void checkFrames() {
+    using namespace FnvHkStats;
+    using Monitor::Record;
+    struct Tracked : bhkMemoryAllocator {
+        int outstanding=0,spills=0;
+        void* blockAlloc(int size) override {
+            outstanding+=size;
+            if (size==32*sizeof(Record)) ++spills;
+            return bhkMemoryAllocator::blockAlloc(size);
+        }
+        void blockFree(void* p,int size) override {
+            outstanding-=size;
+            assert(outstanding>=0);
+            bhkMemoryAllocator::blockFree(p,size);
+        }
+    } heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    router.setTemp(&heap);
+    router.setDebug(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        Analyzer analyzer;
+        Frames threads[2];
+        analyzer.threads.m_data=threads;
+        analyzer.threads.m_iElementCount=2;
+        analyzer.threads.m_iCapacityState=0x80000002u;
+        analyzer.cpus=2;
+        analyzer.spus=0;
+        analyzer.overview="Tick";
+        alignas(128) unsigned char scratch[128];
+        router.m_stack.m_next=scratch;
+        char stream[512]{};
+        analyzer.stream.m_data=stream;
+        analyzer.stream.m_iCapacityState=0x80000000u|sizeof(stream);
+        FrameInfo f;
+        assert(!std::strcmp(f.heading,"Unknown Heading") && f.xIndex==0 && f.yIndex==1 && f.xScale==1);
+        Record ticks[]={{"T:Tick",0xfffffffeu,3},{"E:Tick",4,11},{"T:Tick",5,7},{"E:",10,9}};
+        const char* start=reinterpret_cast<const char*>(ticks);
+        f.heading="Main";
+        f.xScale=0.5f;
+        f.yScale=2;
+        f.mode=1;
+        assert(analyzer.captureFrameDetails(start,start+sizeof(ticks),f));
+        assert(threads[0].getSize()==1 && threads[0].m_data[0].end==sizeof(ticks));
+        Node* root=makeStatisticsTreeForMultipleFrames(&analyzer,0,false);
+        assert(!std::strcmp(root->name,"/") && root->children.getSize()==1);
+        Node* frame=root->children.m_data[0];
+        assert(!frame->parent && frame->name==f.heading && frame->children.getSize()==2);
+        Node* tick=frame->children.m_data[0];
+        assert(tick->parent==frame && tick->values[0]==3 && tick->values[1]==16 && tick->time==6);
+        root->destroy(1);
+        root=makeStatisticsTreeForMultipleFrames(&analyzer,0,true);
+        frame=root->children.m_data[0];
+        tick=frame->children.m_data[0];
+        assert(frame->children.getSize()==1 && tick->values[0]==5.5f && tick->values[1]==20);
+        assert(tick->counts[1]==2 && tick->time==14);
+        root->destroy(1);
+        f.thread=1;
+        f.heading="Worker";
+        f.mode=0;
+        f.xIndex=7;
+        f.yIndex=8;
+        assert(analyzer.captureFrameDetails(start,start+sizeof(ticks),f));
+        assert(threads[1].m_data[0].begin==sizeof(ticks) && f.begin==0 && f.end==0);
+        root=makeStatisticsTreeForMultipleFrames(&analyzer,1,false);
+        tick=root->children.m_data[0]->children.m_data[0];
+        assert(tick->time==2147483647.0 && tick->values[7]==3 && tick->counts[7]==1 && tick->counts[0]==0);
+        root->destroy(1);
+        analyzer.stream.m_iCapacityState=0x80000000u|analyzer.stream.getSize();
+        assert(!analyzer.captureFrameDetails(start,start+12,f) && threads[1].getSize()==1);
+        {
+            hkArray<char> text;
+            hkOstream out(text);
+            analyzer.writeStatistics(reinterpret_cast<int>(&out),31);
+            std::string report(text.m_data,text.getSize());
+            assert(report.find("Main")!=std::string::npos && report.find("Worker")!=std::string::npos);
+            assert(report.find("Tick")!=std::string::npos && report.find("5.500000")!=std::string::npos);
+            assert(router.m_stack.m_next.val()==scratch);
+        }
+        for (auto& a : threads)
+            heap.bufFree(a.m_data,a.getCapacity()*sizeof(FrameInfo));
+        assert(heap.outstanding==0);
+    }
+    FrameInfo f;
+    auto parse=[&](const void* p,int size,bool reuse=false) {
+        const char* begin=static_cast<const char*>(p);
+        return Monitor::makeStatisticsTreeForSingleFrame(begin,begin+size,&f,"Root",reuse);
+    };
+    Record deep[19]{};
+    for (int i=0;i<18;++i) deep[i]={"T:deep",1,2};
+    deep[18]={"E:mismatch",3,4};
+    Node* root=parse(deep,sizeof(deep));
+    assert(heap.spills==2);
+    Node* leaf=root;
+    for (int i=0;i<18;++i) leaf=leaf->children.m_data[0];
+    assert(leaf->counts[0]==0);
+    root->destroy(1);
+    assert(!heap.outstanding);
+    struct Sections { Record list; const char* first; Record next, stop; };
+    Sections span{{"L:List",5,11},"S:First",{"S:Second",8,13},{"l:",14,22}};
+    root=parse(&span,sizeof(span));
+    Node* group=root->children.m_data[0];
+    assert(group->values[0]==9 && group->children.getSize()==2);
+    assert(group->children.m_data[0]->values[0]==3 && group->children.m_data[1]->values[0]==6);
+    root->destroy(1);
+    struct Mixed { const char* dir; const char* metric; float value; Record timer,stop; const char* up; };
+    Mixed mixed{"P:Dir","M:count",3,{"T:count",4,7},{"E:count",6,8},"p:"};
+    root=parse(&mixed,sizeof(mixed),true);
+    group=root->children.m_data[0];
+    assert(group->type==1 && group->children.getSize()==1);
+    assert(group->children.m_data[0]->type==2 && group->children.m_data[0]->values[0]==5);
+    root->destroy(1);
+    struct ObjectEvent {
+        unsigned marker;
+        const char* noop;
+        Record memory,object;
+        const char* label;
+        Record stop;
+    };
+    ObjectEvent object{9,"N",{"m:",0,0},{"O:",3,6},"Named",{"E:",8,13}};
+    root=parse(&object,sizeof(object));
+    assert(root->children.getSize()==1);
+    Node* named=root->children.m_data[0];
+    assert(named->name==object.label && named->values[0]==5 && named->values[1]==7);
+    root->destroy(1);
+    Record early[]={{"E:",2,4},{"T:invalid",3,5}};
+    root=parse(early,sizeof(early));
+    assert(!root->children.getSize());
+    root->destroy(1);
+    assert(!heap.outstanding);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkDetails() {
     using namespace FnvHkStats;
     bhkMemoryAllocator heap, temp, debug;
@@ -1793,6 +1927,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    checkFrames();
     checkDetails();
     checkByType();
     checkSummary();

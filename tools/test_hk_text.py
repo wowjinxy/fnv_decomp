@@ -216,14 +216,19 @@ def main():
         assert 'reportCaller()' not in writer
         assert writer.count('FnvHkStats::printByType(') == (2 if path == VARIANTS[0] else 0)
         assert ('fnv_win32_hk_by_type.inl' in writer) == (path == VARIANTS[0])
+        assert ('fnv_win32_hk_frames.inl' in writer) == (path == VARIANTS[0])
+        assert writer.count('makeStatisticsTreeForMultipleFrames(this, i, false)') == (2 if path == VARIANTS[0] else 0)
+        assert 'S00e0ee00_Root' not in writer and 'AccumNode' not in writer
         body = function(writer, '// @fnv 0x00e0eef0')
         assert body.count('::hkOstream_printf(static_cast<hkOstream*>(os),') == 10
         assert body.count('indent.clearAndFree();') == 1
         if path == VARIANTS[0]:
             assert '#include "fnv_win32_hk_summary.inl"' in writer
             code += '#include <fnv_win32_hk_summary.inl>\n'
-            code += writer[writer.index('struct S_Flag\n'):writer.index('void* __cdecl hkMonitorStreamAnalyzer_makeStatisticsTreeForMultipleFrames(')]
-            code += writer[writer.index('struct Array_e10630\n'):writer.index('struct FUN_00e10630_cls\n')]
+            code += writer[writer.index('struct S_Flag\n'):writer.index('#include "fnv_win32_hk_frames.inl"')]
+            code += '#include <fnv_win32_hk_frames.inl>\n'
+            code += writer[writer.index('struct Array_e10630\n'):writer.index('// @fnv 0x00e10630')]
+            code += function(writer, '// @fnv 0x00e10630')
             i = writer.index('namespace fnv_00e0fec0 {', writer.index('// @fnv 0x00e10630'))
             j = writer.index('}  // namespace fnv_00e0fec0', i)
             assert writer[i:j].count('::hkOstream_printf(stream,') == 28
