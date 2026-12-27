@@ -6,6 +6,7 @@
 #include "fnv_sphere_init.h"
 #include "fnv_door_point.h"
 #include "NiSphereBV.h"
+#include "NiMatrix3.h"
 
 // Test only: sentinel for the table address. The table remains a strict
 // link dependency. This fixture neither defines nor calls virtual methods.
@@ -103,6 +104,7 @@ struct TESObjectREFR {
     TestForm* BGSSaveFormBuffer_GetForm() { return base; }
     NiPoint3 angles;
     const NiPoint3& GetAngleOnReference() const { return angles; }
+    NiPoint3 GetDeltaForAngle(float);
     TESObjectREFR* GetRandomTeleportMarker();
     TeleportableReference* output = nullptr;
     void GetMapNameForLocation(BSStringT<char>&);
@@ -223,19 +225,38 @@ static TeleportableReference* ReferenceGetTeleportData(TESObjectREFR* door)
     ++allocations;
     return door->output;
 }
-static NiPoint3* ReferenceGetDoorOffset(TESObjectREFR*, NiPoint3* out, float angle)
-{
-    assert(angle == 3.1415927f);
-    out->x = 0; out->y = 1; out->z = -1;
-    return out;
-}
 using GetTeleportDataFn = decltype(&ReferenceGetTeleportData);
-using GetDoorOffsetFn = decltype(&ReferenceGetDoorOffset);
+struct TestRollMatrix {
+    float m_pEntry[3][3];
+    void MakeZRotation(float);
+};
 #include "door_pair.inl"
 
 static void CheckPair()
 {
     TESObjectREFR a, b, marker;
+    constexpr float pi = 3.1415927f;
+    static_assert(sizeof(TestRollMatrix) == sizeof(NiMatrix3));
+    for (int i = -512; i <= 512; ++i) {
+        const float angle = i * (pi / 128);
+        NiMatrix3 shared;
+        TestRollMatrix roll;
+        shared.MakeZRotation(angle);
+        roll.MakeZRotation(angle);
+        assert(!memcmp(&shared, &roll, sizeof(shared)));
+    }
+    a.angles = NiPoint3(4, 6, pi / 2);
+    auto direction = [&](float angle, float x, float y) {
+        NiPoint3 delta = a.GetDeltaForAngle(angle);
+        assert(std::abs(delta.x - x) < 1e-6f && std::abs(delta.y - y) < 1e-6f);
+        assert(delta.z == 0 && a.angles.z == pi / 2);
+    };
+    direction(0, 1, 0);
+    direction(pi / 2, 0, -1);
+    direction(pi, -1, 0);
+    direction(pi * 1.5f, 0, 1);
+    direction(-pi, -1, 0);
+    direction(2 * pi, 1, 0);
     TESObjectDOOR normal, automatic;
     automatic.automatic = true;
     a.base = &normal;
@@ -243,8 +264,8 @@ static void CheckPair()
     a.pos = NiPoint3(9, 8, 7);
     b.pos = NiPoint3(1, 2, 3);
     marker.pos = NiPoint3(-3, -2, -1);
-    a.angles = NiPoint3(4, 6, -1);
-    b.angles = NiPoint3(5, 7, 1);
+    a.angles = NiPoint3(4, 6, 0);
+    b.angles = NiPoint3(5, 7, pi / 2);
     marker.angles = NiPoint3(-0.0f, -6, 2);
     TeleportableReference x, y;
     x.flags = 0x57; y.flags = 0xa9;
@@ -271,14 +292,14 @@ static void CheckPair()
     link();
     assert(allocations == 4 && x.m_pLinkedDoorReference == &b && y.m_pLinkedDoorReference == &a);
     assert(!memcmp(&x.position, &marker.pos, 12) && !memcmp(&x.rotation, &marker.angles, 12));
-    assert(y.position.x == 9 && y.position.y == 13 && y.position.z == 2);
-    assert(y.rotation.x == 0 && y.rotation.y == 0 && y.rotation.z == 3.1415927f - 1);
+    assert(std::abs(y.position.x - 9) < 1e-5f && y.position.y == 3 && y.position.z == 7);
+    assert(y.rotation.x == 0 && y.rotation.y == 0 && y.rotation.z == pi);
     b.m_Extra.pHead = nullptr;
     a.m_Extra.pHead = &radio;
     link();
     assert(!memcmp(&y.position, &marker.pos, 12) && !memcmp(&y.rotation, &marker.angles, 12));
-    assert(x.position.x == 1 && x.position.y == 104 && x.position.z == -99);
-    assert(x.rotation.x == 0 && x.rotation.y == 0 && x.rotation.z == 3.1415927f + 1);
+    assert(x.position.x == -101 && std::abs(x.position.y - 2) < 1e-5f && x.position.z == 3);
+    assert(x.rotation.x == 0 && x.rotation.y == 0 && x.rotation.z == pi + pi / 2);
     assert(x.flags == 0x57 && y.flags == 0xa9);
     assert(radio.pNext == &tag && tag.pTeleportMarker == &marker);
     std::puts("Win32 paired doors: existing links, failed allocation, marker and offset paths passed.");

@@ -23,6 +23,22 @@ def record_include(depth=''):
 
 
 def reference(text):
+    text = edit(text, 'extern void FNV2062_matrixInit();\n', '')
+    text = block(text, 'extern void FNV2062_ThreeByThreeMatrix_FUN_004a0c90_target();',
+                 'namespace fnv_00572770 {', '''float __cdecl WrapAngle(float);
+
+// 00572500: rotate the positive Y axis by the wrapped reference heading.
+NiPoint3 TESObjectREFR::GetDeltaForAngle(float angle)
+{
+    const float yaw = WrapAngle(GetAngleOnReference().z + angle);
+    NiMatrix3 rotation;
+    rotation.MakeZRotation(yaw);
+    NiPoint3 delta = rotation * NiPoint3(0.0f, 1.0f, 0.0f);
+    delta.Unitize();
+    return delta;
+}
+
+''')
     text = block(text, 'namespace fnv_00569b20 {', 'namespace fnv_0056b1d0 {',
                  '// 00569B20: borrow the marker from this reference, not from its destination.\n'
                  'TESObjectREFR* TESObjectREFR::GetRandomTeleportMarker()\n'
@@ -54,9 +70,14 @@ def port_doors(text, path):
                     '    void GetMapNameForLocation(::BSStringT<char>&);\n'
                     '    TeleportableReference* GetTeleport();\n'
                     '    TESObjectREFR* GetRandomTeleportMarker();\n'
+                    '    NiPoint3 GetDeltaForAngle(float angle);\n'
                     '    const NiPoint3& GetLinkedDoorTeleportPosition();\n'
                     '    const NiPoint3& GetLinkedDoorTeleportRotation();\n'
                     '    void* GetSpace();')
+    elif path == 'include/Actor.h':
+        text = edit(text, '    void TESObjectREFR_GetDeltaForAngle(NiPoint3&, float);        // 0x00572500\n', '')
+    elif path == 'include/TESRecipe.h':
+        text = edit(text, '    NiPoint3* TESObjectREFR_GetDeltaForAngle(NiPoint3* point, float value);\n', '')
     elif path == 'include/ExtraDataList.h':
         text = edit(text, '    ExtraRadioData* GetExtraRadioData();',
                     '    TeleportableReference* GetTeleport();\n    TESObjectREFR* GetRandomTeleportMarker();')
@@ -129,6 +150,8 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
                      '// These nonvirtual helpers', record_include('../fallout_shared/') + '\n')
         text = edit(text, 'extern "C" void ReferenceGetDoorData();\n', '')
         text = edit(text, 'extern "C" void ReferenceGetDoorMarker();\n', '')
+        text = edit(text, 'extern "C" void ReferenceGetDoorOffset();\n', '')
+        text = edit(text, 'typedef NiPoint3* (__thiscall *GetDoorOffsetFn)(TESObjectREFR*, NiPoint3*, float);\n', '')
         text = edit(text, 'typedef TESObjectREFR* (__thiscall *GetDoorMarkerFn)(TESObjectREFR*);\n', '')
         text = edit(text, 'typedef void* (__thiscall *GetDoorDataFn)(TESObjectREFR*);\n', '')
         text = edit(text, 'extern "C" void ReferenceGetDoorRotation();\n', '')
@@ -147,10 +170,12 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
             text = edit(text, dest + 'FUN_006f4ed0(', dest + 'position = (', 2)
             text = edit(text, dest + 'SetVec(', dest + 'rotation = (', 2)
             offset = 'kOffset' + ('B' if side == 'A' else 'A')
-            text = edit(text, f'float {offset}[3];', f'NiPoint3 {offset};')
+            text = edit(text, f'float {offset}[3];\n                        '
+                        f'reinterpret_cast<GetDoorOffsetFn>(ReferenceGetDoorOffset)({door}, '
+                        f'reinterpret_cast<NiPoint3*>({offset}), fPi);',
+                        f'NiPoint3 {offset} = {door}->GetDeltaForAngle(fPi);')
             text = edit(text, f'(*reinterpret_cast<NiPoint3*>({offset}))', offset, 2)
             text = edit(text, f'*reinterpret_cast<NiPoint3*>({offset})', offset)
-            text = edit(text, f'reinterpret_cast<NiPoint3*>({offset})', '&' + offset)
         text = edit(text, 'reinterpret_cast<GetDoorRotationFn>(ReferenceGetDoorRotation)(pMarkerB)',
                     'pMarkerB->GetAngleOnReference()', 2)
         text = edit(text, 'NiPoint3Init(0.0f, 0.0f, ', 'NiPoint3(0.0f, 0.0f, ', 2)
@@ -306,6 +331,9 @@ def door_consumers(text, path):
 
 def door_record_users(text, path):
     if path == AI + 'highprocess.cpp':
+        text = edit(text, 'FollowVec prediction;\n                '
+                    'targetRef4->TESObjectREFR_GetDeltaForAngle(*(NiPoint3*)&prediction, predictionTime);',
+                    'FollowVec prediction = fnvDoorPoint<FollowVec>(targetRef4->GetDeltaForAngle(predictionTime));')
         # 008DDDF0 tests the *source* record only; do not substitute the
         # zero-fallback getter or cache the far side across other calls.
         text = edit(text, 'struct FleeHandle120;\n', '')

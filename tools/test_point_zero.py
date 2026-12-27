@@ -26,12 +26,23 @@ def run():
     ))
     native = ROOT / 'tools/x64'
     vectors = 'src/fallout/ai/combat/combatgroup_iso_variant.cpp'
+    # Compare the old inline roll code to the retained native provider.
+    roll = (ROOT / 'src/gamebryo2.2/corelibs/nianimation/nirollcontroller.cpp').read_text(encoding='latin1')
+    roll = roll[roll.index('#define ROLL_M3_ROW'):roll.index('#undef ROLL_M3_ROW') + len('#undef ROLL_M3_ROW')]
+    roll = roll.replace('NiMatrix3::MakeZRotation', 'TestRollMatrix::MakeZRotation')
     doors = '\n'.join((
         excerpt('src/fallout_shared/magic/effectitem.cpp', 'float __cdecl BSMAX_00404010(float fA, float fB)', '\n}'),
         excerpt('src/fallout_shared/extradatalist.cpp', 'TESObjectREFR* ExtraDataList::GetRandomTeleportMarker()', '\n}'),
         excerpt('src/fallout_shared/tesobjectrefr.cpp', 'TESObjectREFR* TESObjectREFR::GetRandomTeleportMarker()', '\n}'),
         excerpt(vectors, 'inline NiPoint3::NiPoint3(float', '\n{}'),
         excerpt(vectors, 'inline NiPoint3 NiPoint3::operator+(', '\n}'),
+        excerpt('tools/x64/fnv_asm_helpers.h', 'inline void fnv_SinCos(', '\n}'),
+        roll,
+        excerpt('src/fallout_shared/tesobjectweap.cpp', 'void __cdecl NiSinCos_004169a0(float fRadians', '\n}'),
+        excerpt('src/fallout_shared/tesnpc.cpp', 'void NiMatrix3::MakeZRotation(float fAngle)', '\n}'),
+        excerpt('src/fallout_shared/globalfunc.cpp', '#define M3_ROW_DOT_V(i)', '#undef M3_ROW_DOT_V'),
+        excerpt('src/fallout_shared/pathfinding/pathingrequestlos.cpp', 'float WrapAngle(float afAngle)', '\n}'),
+        excerpt('src/fallout_shared/tesobjectrefr.cpp', 'NiPoint3 TESObjectREFR::GetDeltaForAngle(', '\n}'),
         excerpt('src/staging/blk_00500000_od.cpp', 'void __cdecl TESObjectDOOR_LinkRandomTeleportDoors(', '\n}'),
     ))
     extra = (native / 'fnv_native_tes_extra_list.inl').read_text()

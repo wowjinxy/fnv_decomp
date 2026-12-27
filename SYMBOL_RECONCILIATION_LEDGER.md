@@ -5578,3 +5578,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers / 7180 sections. LNK1120, no image. Next: route
   00572500 through the validated direction calculation and test yaw.
   Link log SHA256: 1f562b754dd9655c732b8fc5da8f17e114e13e6cda62f2869eaf2efa81ce9bfd.
+
+### 2026-12-27: Win32 reference yaw and Gamebryo matrix providers
+
+* 00572500 is a TESObjectREFR direction query, not a TESRecipe data
+  read. Confirmed calls at 00519978, 00519A63 and 008E18E3: this in
+  ECX, angle pushed before the hidden output, three DWORD stores, EAX
+  returns that buffer and ret 8. Use heading + angle, WrapAngle, rotate
+  +Y and Unitize. The follow caller still scales the result by 250.
+* Keep 004A0C90 in tesnpc and 004B4500 in globalfunc. PC 00A485E0
+  inlines the same Z rotation rows. All four old matrix/point bodies
+  have the same 345 bytes and relocation at +332. test_point_zero
+  /Od and /O2 compared all 36 bytes for 1025 roll angles, checked
+  quarter turns, wrap and paired door placement using the native
+  direction routines. Allocation remains a fixture. Native trig is
+  not a bit-exact x87 claim. Mobile position passed both modes; LOS
+  passed 3 cycles, 2049 handles and no live objects. Base probe 0/0.
+* Strict ncmp27d -> e -> f (3020 objects; 6 then 1 replacements):
+  119190 -> 119186 (-4 names, -5 mentions), 532 -> 530 duplicates,
+  none added. Same 1413 startup blockers / 7180 sections. LNK1120.
+  Next: inspect 00565580 list iteration and 0056861F heading; they
+  share the +24h getter but not its type. Allocation remains open.
+  Link log SHA256: 45ccbe2d5cd19b1d8344088a33031fd7fa20a941fc5fed59c9527d73a45570b2.

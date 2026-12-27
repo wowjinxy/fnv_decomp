@@ -1306,6 +1306,24 @@ def port_source(source, relative, arch='x64'):
             if result.count(wrapper) != 1:
                 raise ValueError('Win32 primitive square root wrapper changed')
             result = result.replace(wrapper, 'float __cdecl NiSqrt_004579e0(float);')
+        elif relative in ('src/gamebryo2.2/corelibs/nicollision/niobbox.cpp',
+                          'src/gamebryo2.2/corelibs/nimain/nibound_h_unit.cpp',
+                          'src/staging/blk_00a80000_o2.cpp'):
+            # 004B4500: globalfunc.cpp owns the same row-dot-vector product.
+            product = ('#define M3_ROW_DOT_V(i) m_pEntry[i][0] * kV.x + m_pEntry[i][1] * kV.y + m_pEntry[i][2] * kV.z\n'
+                       'inline NiPoint3 NiMatrix3::operator*(const NiPoint3& kV) const\n{\n'
+                       '    return NiPoint3(M3_ROW_DOT_V(0), M3_ROW_DOT_V(1), M3_ROW_DOT_V(2));\n}\n'
+                       '#undef M3_ROW_DOT_V')
+            if result.count(product) != 1:
+                raise ValueError('Win32 matrix-vector inline copy changed')
+            result = result.replace(product, '')
+        elif relative == 'src/gamebryo2.2/corelibs/nianimation/nirollcontroller.cpp':
+            # 00A485E0 inlines the same signed rows as 004A0C90 in tesnpc.cpp.
+            first = result.index('#define ROLL_M3_ROW(')
+            last = result.index('#undef ROLL_M3_ROW', first) + len('#undef ROLL_M3_ROW')
+            if 'inline void NiMatrix3::MakeZRotation(float fAngle)' not in result[first:last]:
+                raise ValueError('Win32 roll rotation copy changed')
+            result = result[:first] + result[last:]
         elif relative == 'src/effectsetting.cpp':
             anchor = 'int __cdecl FUN_00ec6da0(const char*, const char*);'
             if result.count(anchor) != 1:
