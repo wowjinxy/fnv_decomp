@@ -4,6 +4,8 @@
 #include "fnv_scene_bounds.h"
 #include <cstddef>
 
+#include "fnv_property_ids.h"
+
 // Property and node fixture. The Win32 menu test covers the actual list
 // search and sparse node implementation; record the search order here.
 struct NiProperty { enum { SHADE = 3 }; };
@@ -134,6 +136,10 @@ static void CheckEmittance()
 
 int main()
 {
+    assert(NiMaterialProperty_GetType() == 2u);
+    assert(NiShadeProperty_GetType() == NiProperty::SHADE);
+    assert(NiStencilProperty_GetType() == 4);
+    assert(NiZBufferProperty_GetType() == 11);
     CheckEmittance();
     CheckMenuShade();
     auto& fallback = DAT_011f4288;

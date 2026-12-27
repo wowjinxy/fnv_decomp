@@ -5742,3 +5742,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   remains). No additions, same 530 duplicates, 1413 startup names /
   7180 sections. Gamebryo base 0/0. LNK1120. Next: typed property IDs.
   Link log SHA256: f5648733bc7526e8de1dfe721c2494279a282923e893dd4837d594c2847554f4.
+
+### 2026-12-27: Win32 property IDs and attached-property consumers
+
+* Match existing free providers 004AF350 (material 2), 00438220
+  (shade 3), 005D9660 (stencil 4) and 0043B290 (Z-buffer 11).
+  Correct scope and return types for material, shade and Z-buffer.
+  Eight reads use NiAVObject::GetProperty instead of private
+  declarations; preserve receiver evaluation and local return views.
+  Water removal and its stencil caller remain separate for ownership
+  review. No change to the 7-slot search range.
+* 17 ID calls in 12 sections incl. two already-correct references:
+  same bytes and relocation targets after mapping the audited names
+  and local strings. test_scene_bounds passed /Od and /O2 using all
+  four reconstructed definitions and their common declarations.
+* Strict ncmp27p -> q: 476/708/709/738/803/949/951/1118/2639 of 3020
+  replaced, outside the eight libraries. 119126 -> 119110 (-16 names,
+  -17 mentions); no additions, unchanged 530 duplicates and 1413
+  startup names / 7180 sections. Gamebryo base 0/0. LNK1120.
+  Next: material writes and revision increments.
+  Link log SHA256: 1a2a806b79fd89d217c1660c60f39d78a617c02e7b87c304fa8655474fad9212.

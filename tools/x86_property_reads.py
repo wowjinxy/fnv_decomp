@@ -38,7 +38,50 @@ def casino_shaders(text, caravan):
     return '#include "fnv_menu_shade.h"\n' + text
 
 
+def property_ids(text, path):
+    # The PC passes an integer in the argument slot, not an address.
+    # Preserve the local result view and the receiver's original evaluation.
+    def read(receiver, result, kind='Shade', count=1):
+        key = f'Ni{kind}Property_GetType()'
+        return edit(text, f'{receiver}->FUN_00a59d30({key})',
+                    f'reinterpret_cast<{result}*>(reinterpret_cast<::NiAVObject*>({receiver})->GetProperty(::{key}))',
+                    count)
+
+    if path == 'src/fallout/interface/menus/loadingmenu.cpp':
+        text = edit(text, 'unsigned int __cdecl NiShadeProperty_GetType();\n', '')
+        text = edit(text, 'fnv_007890e0::NiShadeProperty_GetType()', '::NiShadeProperty_GetType()', 4)
+    elif path == 'src/fallout_shared/distant terrain system/bgsdistantobjectblock.cpp':
+        text = edit(text, 'void* __cdecl NiShadeProperty_GetType();\n', '')
+        text = edit(text, 'int __cdecl NiShadeProperty_GetType();\n', '')
+        text = read('m_spNodeA.Modelloader_GetReferencedThis()', 'MmTexturing')
+        text = read('pkGeomA', 'GtShaderProp', count=2)
+    elif path == 'src/fallout_shared/distant terrain system/bgsdistanttreeblock.cpp':
+        text = edit(text, 'struct PropHelper\n{\n    void* GetProperty(unsigned int);\n};\n'
+                    'unsigned int __cdecl NiShadeProperty_GetType();\n', '')
+        text = edit(text, '((PropHelper*)((Flt*)', '((::NiAVObject*)((Flt*)')
+    elif path == 'src/fallout_shared/facegen/bsfacegenmanager.cpp':
+        text = edit(text, 'unsigned int NiMaterialProperty_GetType();\n', '')
+    elif path == 'src/fallout_shared/modelloader.cpp':
+        text = edit(text, 'unsigned int __cdecl NiZBufferProperty_GetType();\n', '')
+    elif path == 'src/fallout_shared/tesscriptfunctions.cpp':
+        text = edit(text, 'int __cdecl NiShadeProperty_GetType();\n', '')
+    elif path == 'src/fallout_shared/tempeffects/bstempeffectsimpledecal.cpp':
+        text = edit(text, 'void* __cdecl NiMaterialProperty_GetType();\n', '#include "NiAVObject.h"\n')
+        text = read('decalRef.Modelloader_GetReferencedThis()', 'DecalEffect', 'Material')
+    elif path == 'src/fallout_shared/tes.cpp':
+        text = edit(text, 'void* NiShadeProperty_GetType();\n', '')
+        text = read('obj', 'FUN_00441130_shell')
+        text = read('objVal', 'S_0045c8d0_Tgt')
+    elif path == 'src/staging/blk_004a0000_od.cpp':
+        text = edit(text, 'extern void* __cdecl NiShadeProperty_GetType();\n', '')
+        text = read('leaf', 'FNVForm')
+    else:
+        return text
+    return '#include "fnv_property_ids.h"\n' + text
+
+
 def port_property_reads(text, path):
+    text = property_ids(text, path)
     if path in ('src/fallout/interface/menus/caravanmenu.cpp', 'src/fallout/interface/menus/slotmachinemenu.cpp'):
         return casino_shaders(text, path.endswith('/caravanmenu.cpp'))
 

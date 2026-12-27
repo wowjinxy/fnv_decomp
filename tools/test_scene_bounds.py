@@ -20,6 +20,11 @@ def run():
     # Use the actual definitions and arithmetic of the reconstructed units.
     sphere = 'src/staging/blk_00ea0000_o2.cpp'
     bodies = [
+        excerpt('src/fallout_shared/bipedanim.cpp', 'unsigned int NiMaterialProperty_GetType()\n{', '\n}'),
+        excerpt('src/gamebryo2.2/corelibs/nimain/niavobject_od_variant.cpp',
+                'int __cdecl NiShadeProperty_GetType()\n{', '\n}'),
+        excerpt('src/fallout_shared/tesscriptfunctions.cpp', 'int __cdecl NiStencilProperty_GetType()\n{', '\n}'),
+        excerpt('src/staging/blk_00420000_od.cpp', 'int __cdecl NiZBufferProperty_GetType()\n{', '\n}'),
         # Native support headers are copied verbatim, not passed through port_source.
         (ROOT / 'tools/x64/fnv_menu_shade.h').read_text().split('#include "NiShadeProperty.h"', 1)[1],
         excerpt('tools/x64/fnv_scene_emittance.inl', '// 00569410:', '\n}'),
