@@ -5375,3 +5375,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   integer _NiPoint3_ZERO and Obj::InitFromParams removed. LNK1120,
   no game image. Next: remaining typed zero-point readers.
   Link log SHA256: b64cb649df7c337f79b9b4594ae47d4d27e798c44ee71f7bf9be098e5705670c.
+
+### 2026-12-27: Win32 const NiPoint3 readers
+
+* 34 units, 46 functions and 175 COFF references to 23 const spellings
+  of 011F426C now use the definition in 1478-nipoint3. Checked PC uses
+  including 006A92E0 (flee), 00E750E0 (local transform), 00BC39F0
+  (three points) and 00439090 -> 004390C0 (read-only xyz compare).
+  Preserve distinct mutable declarations and other record types.
+* All 6822 code sections retain their instruction bytes. Same external
+  definitions; compared relocation targets accounting for corrected point
+  references, generated names and literal contents. Three diagnostic
+  include paths changed build directories. Pathing LOS passed three
+  cycles, 2049 handles and zero live objects. Scene and point tests
+  passed /Od and /O2. Unchanged archives, standalone Gamebryo 0/0.
+* Strict nizero27a -> nizread27a: 3020 objects, 119325 -> 119302
+  (-23, 41 mentions), no additions, identical duplicate set (533) and
+  startup set (1414, 7180 sections). LNK1120, no game image. Next:
+  inspect non-const declarations independently before sharing storage.
+  Link log SHA256: 7932090030a200a3bfbc7e6072cae8ff3869598c99f2bbcb7789b9bee7f208df.
