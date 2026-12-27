@@ -7540,3 +7540,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: distinguish remaining 008DF040 version checks from raw transfers
   and verify queued buffer ownership.
   Link log SHA256: f69df9e391e8c759459c95add9e6b96737576b5b80d4acf0fa7c2d1354685546.
+
+### 2026-12-27: Win32 version reads in legacy save records
+
+* 184 reads across 29 units call 008DF040 on 011DE45C, verified per
+  containing PC function, including both LowProcess routines in 0368.
+  1962 retained bodies match; only those calls and 143 singleton targets
+  changed. Preserved the distinct 0055F5B0 check in 00926000.
+* test_x86_save_files /Od and /O2 checked the generated inactive sequence
+  size/save/load methods on all 256 versions. Below 113 the second offset
+  wins (24 bytes); at 113 and above there is one offset (20 bytes).
+  Both runs included BSFile, reset and raw flag regressions. Not playback.
+* Strict ncmp27ws -> ncmp27wt: 117781 -> 117759 (-22), 151198 -> 151146
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 0055F5B0 reads revert state +48, distinct from the loading flag.
+  Link log SHA256: 1b2bac4d68105175b40b4bc7f738c5d2486a1faf2c9db40078e49e0adc6d6002.

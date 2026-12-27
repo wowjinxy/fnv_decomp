@@ -13,6 +13,7 @@ from x86_doors import SHARED
 
 def run():
     manager = source(SHARED + 'tessaveloadgame.cpp')
+    sequence = source(SHARED + 'bsanimgroupsequence.cpp')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     operations = [
@@ -27,6 +28,10 @@ def run():
         method(source(SHARED + 'tesform.cpp'), 'unsigned char TESSaveLoadGame::GetCurrentVersion()'),
         method(source(SHARED + 'tesaiform.cpp'), 'void __thiscall FUN_0047f8c0_shell::TESAIForm_LoadGame('),
         method(source(SHARED + 'tesvalueform_od_variant.cpp'), 'void TESValueForm::LoadGame_0048ea10('),
+        method(sequence, 'unsigned short BSAnimGroupSequence_GetSequenceSaveSize('),
+        method(sequence, 'void BSAnimGroupSequence::SaveGameTES_004efb20('),
+        method(sequence, 'float BSAnimGroupSequence::GetScaledTime('),
+        method(sequence, 'void BSAnimGroupSequence::LoadGame_004efbc0('),
     ]
     arrays = manager[manager.index('namespace fnv_00861d10 {'):manager.index('}  // namespace fnv_00861d10')]
     code = r'''
@@ -34,6 +39,8 @@ def run():
 #define NOMINMAX
 #include <windows.h>
 #include <cassert>
+#include <cfloat>
+#include <cstdlib>
 #include <cstdio>
 #include "MemoryManagerGlobals.h"
 #include "fnv_native_allocator.h"
@@ -49,6 +56,17 @@ static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
 TESSaveLoadGame* g_TESSaveLoadGame;
+// Exercise serialization and the inactive-state return, not animation playback.
+const float DAT_01023850 = FLT_MAX;
+struct BSAnimGroupSequence {
+    float m_fSequenceOffset;
+    unsigned m_eAnimationState;
+    float m_fLastTime, m_fWeightAdjustedLastTime, m_fDestinationFrame, m_fStartTime, m_fEndTime;
+    void SaveGameTES_004efb20(float);
+    void LoadGame_004efbc0(float);
+    float GetScaledTime(float);
+    float ComputeScaledTime_00a30970(float, bool) { std::abort(); }
+};
 struct FUN_0047f8c0_shell {
     unsigned char bytes[12];
     void TESAIForm_LoadGame(unsigned, unsigned);
@@ -100,6 +118,27 @@ int main() {
         manager.m_cMinorVersion = static_cast<unsigned char>(n);
         manager.ResetCurrentVersion();
         assert(manager.GetCurrentVersion() == n && manager.m_cMajorVersion == 0x42);
+        BSAnimGroupSequence seq{3.25f, 0, 6.5f, 7.0f, 8.25f}, loaded{};
+        char record[26];
+        memset(record, 0xa5, sizeof(record));
+        manager.m_pBuffer = record + 1;
+        const unsigned size = n < 0x71 ? 24 : 20;
+        assert(BSAnimGroupSequence_GetSequenceSaveSize() == size);
+        seq.SaveGameTES_004efb20(4.0f);
+        assert(manager.m_pBuffer == record + size + 1);
+        assert(record[0] == char(0xa5) && record[1 + size] == char(0xa5));
+        if (n < 0x71) {
+            assert(!memcmp(record + 1, record + 9, 4));
+            float second = 10.0f;
+            memcpy(record + 9, &second, 4);
+        }
+        manager.m_pBuffer = record + 1;
+        loaded.LoadGame_004efbc0(4.0f);
+        assert(manager.m_pBuffer == record + 1 + size);
+        assert(loaded.m_fSequenceOffset == (n < 0x71 ? 6.0f : 3.25f));
+        assert(loaded.m_fLastTime == 6.5f && loaded.m_fWeightAdjustedLastTime == 7.0f);
+        assert(loaded.m_fDestinationFrame == 8.25f && !loaded.m_eAnimationState);
+        assert(loaded.m_fStartTime == -FLT_MAX && loaded.m_fEndTime == -FLT_MAX);
         manager.ResetVersions();
         assert(!manager.m_cMajorVersion && manager.m_cMinorVersion == 125);
         assert(manager.GetCurrentVersion() == n && manager.m_bUseNumericIDArray);

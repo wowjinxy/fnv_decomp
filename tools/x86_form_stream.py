@@ -251,7 +251,67 @@ def raw_readers(text, path):
     return '#include "TESSaveLoadGameGlobals.h"\n' + text
 
 
+# PC 008DF040 calls in the linked objects. The same spelling on a
+# different receiver is not proof of a global version check.
+VERSION_READS = {
+    'src/fallout/ai/backuppackage.cpp': 3,
+    'src/fallout/ai/dialoguepackage.cpp': 10,
+    'src/fallout/ai/lowprocess.cpp': 8,
+    'src/fallout/ai/middlehighprocess.cpp': 35,
+    'src/fallout/ai/middlelowprocess.cpp': 3,
+    'src/fallout/ai/trespasspackage.cpp': 3,
+    'src/fallout/dialogue/conversation.cpp': 3,
+    'src/fallout/magic/activeeffect.cpp': 16,
+    'src/fallout/magic/activeeffect_decl_variant.cpp': 1,
+    'src/fallout/magic/bounditemeffect.cpp': 11,
+    'src/fallout/magic/disintegratearmoreffect.cpp': 3,
+    'src/fallout/magic/magicballprojectile.cpp': 11,
+    'src/fallout/magic/magicboltprojectile.cpp': 7,
+    'src/fallout/magic/magicfogprojectile.cpp': 4,
+    'src/fallout/magic/magichiteffect.cpp': 3,
+    'src/fallout/magic/magicprojectile.cpp': 6,
+    'src/fallout/magic/magicshaderhiteffect.cpp': 3,
+    'src/fallout/magic/scripteffect.cpp': 5,
+    'src/fallout/magic/shieldeffect.cpp': 3,
+    'src/fallout/magic/sundamageeffect.cpp': 3,
+    'src/fallout/magic/telekinesiseffect.cpp': 3,
+    'src/fallout_shared/bsanimgroupsequence.cpp': 3,
+    'src/fallout_shared/package.cpp': 6,
+    'src/fallout_shared/sky/sky.cpp': 4,
+    'src/fallout_shared/tesactorbase.cpp': 6,
+    'src/fallout_shared/tesactorbasedata.cpp': 3,
+    'src/fallout_shared/tesobjectrefr.cpp': 12,
+    'src/fallout_shared/tesspelllist.cpp': 4,
+    'src/staging/blk_00840000_od.cpp': 2,
+}
+
+
+def version_readers(text, path):
+    glob = r'(?:(?:fnv_[0-9a-f]{8})?::)?(?:g_TESSaveLoadGame|DAT_011de45c|g_pkSaveManager_011de45c)'
+    view = r'DialogueSaveGameWriter|Buffer86|S00926350_SaveLoadGame|SaveState|SaveMgrExt'
+    receiver = rf'(?:\(\((?:{view})\*\){glob}\)|{glob})'
+    text, hits = re.subn(r'(?<![\w:])' + receiver + r'->FUN_008df040\(\)',
+                         '::g_TESSaveLoadGame->GetCurrentVersion()', text)
+    if hits != VERSION_READS[path]:
+        raise ValueError(f'{path}: unexpected global version count {hits}')
+    # 00809A00, 00809BD0 and 0047E6F0 also use the singleton for all
+    # non-version transfers. Do not import second pointers via using-directives.
+    if path in ('src/fallout/magic/bounditemeffect.cpp', SHARED + 'tesactorbasedata.cpp'):
+        text = edit(text, 'extern TESSaveLoadGame* g_TESSaveLoadGame;\n', '',
+                    2 if path.endswith('bounditemeffect.cpp') else 1)
+    if path == AI + 'middlehighprocess.cpp':
+        # 00926000 also reads 011DE45C but calls 0055F5B0, not GetLoading.
+        text = edit(text, 'extern ResetLoader* g_TESSaveLoadGame;\n', '')
+        text = edit(text, 'g_TESSaveLoadGame->IsLoading()',
+                    'reinterpret_cast<ResetLoader*>(::g_TESSaveLoadGame)->IsLoading()')
+    return text
+
+
 def port_form_stream(text, path):
+    if path in VERSION_READS:
+        text = version_readers(text, path)
+        if path not in RAW_READS:
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path in RAW_READS:
         return raw_readers(text, path)
     if path == SHARED + 'tesscript.cpp':
