@@ -7947,3 +7947,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 270b34ea2674f927513a2756a42a7be4271e7e31298060be4dfc3f9c62fb6a55.
+
+### 2026-12-27: Win32 archive reads and file origins
+
+* PC 00AFB9B8 calls NiFile::Seek directly after clearing both cache
+  counters; the two directory seeks remain virtual. Mapped 010A2480/84
+  to begin/current, including save and audio seeks. 00AFBAA5, 00AFBB6A
+  and 00AFF5AA use 00AA1570 (raw read, not write), cursor +1C, handle +24.
+  Checked the archive buffer +20 and true position +150.
+* test_x86_save_files passed /Od and /O2 (including short reads).
+  test_system_modules passed mounted BSA entry clipping, cache hit and
+  partial refill, name retention on/off. All 255 combinations duplicate-free.
+  Compared 128 groups containing BSSystem against the prior BSSystem
+  with all other libraries fixed: nine private names out, two NiFile
+  imports in, both supplied by native archive IO. Eight: 5598 -> 5591.
+* Strict ncmp27xu -> ncmp27xv: 117484 -> 117477 (-7), 150497 -> 150487
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: match TGA palette storage and conversion to its reader.
+  Link log SHA256: 4217bd20f59fc4eb0d9d466704c3a200a7efb1a119c4fad28fc34fa9f12abc5e.

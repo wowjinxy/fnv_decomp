@@ -346,6 +346,19 @@ int main() {
         assert(tell() == 17);
         file.m_iBufferSize = -1;
         assert(tell() == 3 + sizeof(expected));
+        // ArchiveFile's underlying seek is qualified, not a BSFile
+        // virtual seek. Raw reads likewise only advance the NiFile cursor.
+        const unsigned end = file.GetPosition();
+        file.NiFile::Seek(-3, FnvFileOrigin::Current);
+        assert(file.GetPosition() == end - 3 && file.m_uiFilePos == end - 3);
+        assert(file.m_uiBufferSize == end);
+        unsigned char tail[5] = {0, 0, 0, 0xfa, 0xfb};
+        assert(file.NiFile::FileRead(tail, 5) == 3);
+        assert(!memcmp(tail, reinterpret_cast<const char*>(expected) + sizeof(expected) - 3, 3));
+        assert(tail[3] == 0xfa && tail[4] == 0xfb && file.m_uiFilePos == end);
+        assert(file.GetPosition() == end - 3 && file.m_uiBufferSize == end);
+        file.Seek(3, FnvFileOrigin::Begin);
+        assert(file.GetPosition() == 3 && file.m_uiFilePos == 3 && file.m_uiBufferSize == 3);
     }
     BSFile partial(nullptr, true, 0, false);
     partial.m_pfnWrite = [](NiBinaryStream*, const void* data, unsigned n, unsigned* sizes, unsigned count) {

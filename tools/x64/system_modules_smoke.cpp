@@ -13,6 +13,8 @@
 #include "NiPointer.h"
 #undef FNV64_NIPOINTER_INLINE_BODIES
 #include "Archive.h"
+#include "ArchiveFile.h"
+#include "fnv_file_origin.h"
 #include "MemoryManager.h"
 #include "fnv_file_finder.h"
 #include "fnv_bsa_record.h"
@@ -75,6 +77,38 @@ static void readEntry(const char* name, const char* expected)
     CHECK(!memcmp(bytes, expected, sizeof(bytes)));
 }
 
+static void checkOffsetReads(Archive* owner, unsigned offset)
+{
+    ArchiveFile entry("shaders\\a.pso", owner, offset, 5u, 0);
+    CHECK(entry.IsGood() && owner->BSFile::Open(false, false));
+    CHECK(owner->BSFile::GetSize() == offset + 10);
+    owner->BSFile::Seek(0, SEEK_END);
+    const auto savedCapacity = owner->m_uiBufferAllocSize;
+    auto* savedBuffer = owner->m_pBuffer;
+    owner->m_uiBufferAllocSize = 0;
+    owner->m_uiBufferReadSize = owner->m_uiPos = 0;
+    char dest[] = "-----";
+    CHECK(entry.ReadAtOffset(dest + 1, 3, 1u) == 3 && !strcmp(dest, "-lph-"));
+    CHECK(owner->m_uiFilePos == offset + 4 && !owner->m_uiBufferReadSize);
+    CHECK(entry.ReadAtOffset(dest + 1, 3, 4u) == 1 && !strcmp(dest, "-aph-"));
+    CHECK(owner->m_uiFilePos == offset + 5);
+
+    char cache[8] = {};
+    owner->m_pBuffer = cache;
+    owner->m_uiBufferAllocSize = sizeof(cache);
+    CHECK(entry.ReadAtOffset(dest + 1, 2, 0u) == 2 && !strcmp(dest, "-alh-"));
+    CHECK(owner->m_uiBufferReadSize == 2 && !memcmp(cache, "al", 2));
+    dest[1] = dest[2] = '?';
+    CHECK(entry.ReadAtOffset(dest + 1, 2, 0u) == 2 && !strcmp(dest, "-alh-"));
+    CHECK(owner->m_uiFilePos == offset + 2);
+    CHECK(entry.ReadAtOffset(dest + 1, 3, 1u) == 3 && !strcmp(dest, "-lph-"));
+    CHECK(owner->m_uiFilePos == offset + 4 && owner->m_uiBufferSize == offset + 4);
+    CHECK(owner->m_uiBufferReadSize == 2 && !memcmp(cache, "ph", 2));
+    owner->m_pBuffer = savedBuffer;
+    owner->m_uiBufferAllocSize = savedCapacity;
+    owner->m_uiBufferReadSize = owner->m_uiPos = 0;
+}
+
 static void checkArchive(bool keep)
 {
     SetRetainStringAndOffsetTables(keep, keep, keep);
@@ -100,6 +134,7 @@ static void checkArchive(bool keep)
 
     auto& first = owner->pDirectories[0].m_pFiles[0];
     const unsigned offset = first.m_uiFileOffset;
+    checkOffsetReads(owner.operator->(), offset);
     first.m_uiFileOffset |= FnvStartup::BsaInvalidated;
     CHECK(!InvalidateFileInArchives("shaders\\a.pso"));
     CHECK(first.m_uiFileOffset == (offset | FnvStartup::BsaInvalidated));
@@ -144,7 +179,7 @@ static void package(unsigned count, unsigned lastSize, bool terminated)
 
 int main()
 {
-    // PC 0x00aa1570: return the bytes written, advancing NiFile's own cursor.
+    // Exercise native writes, then the 0x00AA1570 raw read and its cursor.
     {
         NiFile file;
         const unsigned char payload[] = {0, 0x84, 0xff, 0};

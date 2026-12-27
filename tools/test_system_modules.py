@@ -21,6 +21,8 @@ SHADER = 'src/bsshader/bsshadermanager.cpp'
 def fixture(sources):
     bodies = selected_bodies(sources, {
         ARCHIVE: ('unsigned int __cdecl LookupExtensionType(const char* apExt)',
+                  'inline void ArchiveFile::LockArchive(', 'inline void ArchiveFile::UnlockArchive(',
+                  '__forceinline void RenderCopyData(', 'unsigned int ArchiveFile::ReadAtOffset(',
                   'int __cdecl ArchiveManager_GetArchiveTypeFromFileName(const char* pcString)',
                   'bool Archive::InvalidateFile(', 'bool __cdecl InvalidateFileInArchives(',
                   'const char* __cdecl ArchiveManager_TrimFileName(const char* apFileName)',
@@ -29,6 +31,9 @@ def fixture(sources):
         FINDER: ('bool FileFinder::GetFileTime(', 'bool __cdecl FileFinder_GetFileTime_Thunk('),
         'src/bsshader/bsshader.cpp': ('void __cdecl BSShader::GetShaderPath(',),
     })
+    archive = (sources / ARCHIVE).read_text(encoding='latin1')
+    start = archive.index('struct ArchiveRead : Archive\n')
+    bodies = archive[start:archive.index('// @fnv 0x00afb7a0', start)] + bodies
     manager = (sources / SHADER).read_text(encoding='latin1')
     start = manager.index('\nstruct ChunkHeader\n')
     return bodies + manager[start:manager.index('\nclass CleanupRef : public NiRefObject', start)]
@@ -44,10 +49,12 @@ def run(out):
     sources = MODULE_BUILD / 'sources'
     (out / 'system_bodies.inl').write_text(fixture(sources), encoding='latin1')
     io = compile_archive_io(cl, env, out, sources)
-    # Real production provider, never added to the seven-library baseline.
+    # Real production provider, never added to the eight-library baseline.
     side = probe(cl, env, MODULE_BUILD, MODULES, extra_objects=[io])
     errors = set(side['unresolved']) | set(side['duplicate_definitions'])
     for prefix in ('?FindArchiveOwner@FnvStartup@@', '?OpenGameFile@FnvStartup@@',
+                   '?FileRead@NiFile@@', '?Seek@NiFile@@UAEXHH', '?FUN_00aa1570@',
+                   '?NiFile_GetBuffer@ArchiveRead', '?NiFile_Seek@ArchiveRead', '?DAT_010a2484',
                    '?GetFileLocation@FileFinder@@', '?GetFile@FileFinder@@', '_g_fileFinder',
                    '?GetFileTime@FileFinder@@', '?InvalidateFileInArchives@@', '?Read@BSFile@@'):
         if any(name.startswith(prefix) for name in errors):

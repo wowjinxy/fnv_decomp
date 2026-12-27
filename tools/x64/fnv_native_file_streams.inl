@@ -212,6 +212,8 @@ void NiFile::CloseNativeFile()
 
 bool NiFile::Flush() { return m_pFile ? (m_eMode == READ_ONLY || fflush(m_pFile) == 0) : m_bGood; }
 bool NiFile::Open(bool, bool) { return m_bGood; } // NiFile opens at construction; BSFile opens lazily.
+// 00AA1570: unbuffered read via the OEI read worker. 00AA1750 is
+// the separate buffered path. Neither is a write.
 unsigned NiFile::FileRead(void* out, unsigned bytes)
 {
     if (!m_pFile || m_eMode == WRITE_ONLY || !out || !bytes)
@@ -222,7 +224,6 @@ unsigned NiFile::FileRead(void* out, unsigned bytes)
         m_bGood = false;
     return read;
 }
-// @fnv 0x00aa1570: the file handle and byte position belong to NiFile, not NiLODData.
 unsigned NiFile::FileWrite(const void* data, unsigned bytes)
 {
     if (!m_pFile || m_eMode == READ_ONLY || !data || !bytes)

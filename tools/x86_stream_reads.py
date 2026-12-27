@@ -7,7 +7,44 @@ READS = '#include "fnv_ni_stream_reads.h"\n'
 ORIGIN = '#include "fnv_file_origin.h"\n'
 
 
+def archive_transfers(text):
+    text = edit(text, 'extern int DAT_010a2480;\n', '', 2)
+    text = edit(text, 'extern int DAT_010a2484;\n', '', 2)
+    text = edit(text, 'DAT_010a2480', 'FnvFileOrigin::Begin', 2)
+    text = edit(text, 'DAT_010a2484', 'FnvFileOrigin::Current', 2)
+    text = block(text, '// 0x00afb7a0: the three low-level NiFile calls', '    int GetCurrentPos()',
+                 '''static_assert(offsetof(NiFile, m_uiFilePos) == 0x1c && offsetof(NiFile, m_pBuffer) == 0x20);
+static_assert(offsetof(NiFile, m_pFile) == 0x24 && offsetof(BSFile, m_uiBufferSize) == 0x150);
+struct ArchiveRead : Archive
+{
+''')
+    # The two directory seeks remain virtual. AFB9B8 explicitly calls
+    # NiFile::Seek after clearing the archive's read size and position.
+    view = 'reinterpret_cast<ArchiveRead*>(GetArchive())->'
+    text = edit(text, view + 'NiFile_Seek(end, FnvFileOrigin::Current);',
+                'GetArchive()->NiFile::Seek(end, FnvFileOrigin::Current);')
+    text = edit(text, view + 'NiFile_GetBuffer()', 'GetArchive()->m_pBuffer', 3)
+    text = edit(text, view + 'FUN_00aa1570(', 'GetArchive()->NiFile::FileRead(', 2)
+    return ORIGIN + edit(text, '    FUN_00ec44d0(dest, source, size);',
+                         '    ::memmove(dest, source, size);')
+
+
 def port_stream_reads(text, path):
+    if path == 'src/bssystem/archive.cpp':
+        return archive_transfers(text)
+    if path == 'src/bssystem/bsfile_ob1_variant.cpp':
+        text = edit(text, '    unsigned int FUN_00aa1570(void* pBuffer, unsigned int uiBytes);\n', '')
+        return edit(text, 'uiRead = FUN_00aa1570(m_pBuffer, m_uiBufferAllocSize);',
+                    '''static_assert(offsetof(FileObject, unk1c) == offsetof(NiFile, m_uiFilePos));
+                static_assert(offsetof(FileObject, m_pFile) == offsetof(NiFile, m_pFile));
+                uiRead = reinterpret_cast<NiFile*>(this)->FileRead(m_pBuffer, m_uiBufferAllocSize);''')
+    if path == 'src/fallout/misc/saveload/bgssaveloadfile.cpp':
+        text = edit(text, 'extern int DAT_010a2484;\n', '')
+        return ORIGIN + edit(text, 'file->Seek(aiPosition, DAT_010a2484);',
+                             'file->Seek(aiPosition, FnvFileOrigin::Current);')
+    if path == 'src/staging/blk_00ae0000_od.cpp':
+        text = edit(text, 'extern int DAT_010a2484;\n', '')
+        return edit(text, 'originX = DAT_010a2484;', 'originX = FnvFileOrigin::Current;')
     if path == 'src/staging/blk_00a40000_o2.cpp':
         return block(text, 'struct FUN_00a57580_cls\n', 'struct FUN_00a59c60_target\n', READS + '''
 // @fnv 0x00a57580
