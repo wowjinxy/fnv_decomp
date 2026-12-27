@@ -7150,3 +7150,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   sets and zero duplicates vs ncmp27un. Still LNK1120. Next: remaining
   00406D70 flag reads in AI, menus and script commands.
   Link log SHA256: c0a528841e7efa5594817c4335b654be5c69b9f17709b0b76a84cfaa62bb878a.
+
+### 2026-12-27: Win32 actor value flags across AI, menus and scripts
+
+* Checked 00406D70 at PC callers by mask, parameter and call count.
+  31 relocations now go to the enum reader; the int,int helper has no
+  remaining consumers and is retired. 11 entries rebuilt. All retained
+  function bytes and string literals unchanged. Includes 0092CF30,
+  005BDF20 (paired checks), both StatsMenu 0x2000 filters and the
+  EffectItemList 0x200 test. /Od and /O2 actor tests passed single
+  bits, inverse masks and high-bit, table, mapping and cache cases.
+* Strict ncmp27vu -> ncmp27vv: 117951 -> 117938 (-13), 151465 -> 151446
+  mentions. No additions. Same 526 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 0066EE10 and 0066EE50 paired
+  checks/notifications at 16 actor and player sites (owner +A4).
+  Link log SHA256: fd2d560811f823d80839125463c31a7d1e81a5be703b976a07e784147434faef.

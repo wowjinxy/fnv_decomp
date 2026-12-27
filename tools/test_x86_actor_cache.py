@@ -30,7 +30,7 @@ def run():
     for sig in ('GlobalObject_0066ef90::GlobalObject_0066ef90()',
                 'GlobalObject_0066ef90::~GlobalObject_0066ef90()',
                 'void ClearActorValueSlots()\n{', 'bool __cdecl ActorValue::GetFlag(',
-                'bool __cdecl ActorValue_IsFlagSet(', 'ActorValueInfo* __cdecl ActorValue::GetActorValueInfo('):
+                'ActorValueInfo* __cdecl ActorValue::GetActorValueInfo('):
         methods += '\n' + method(av, sig)
     mapping = source('src/staging/blk_00920000_od.cpp')
     methods += '\n' + mapping[mapping.index('int gModifierListIndex[77];'):mapping.index('// @fnv 0x00937fd0')]
@@ -161,7 +161,13 @@ int main() {
         auto* slot = new ActorValueInfo{0x80000008u};
         g_011d61c8.values[i] = slot;
         assert(lookup(i) == slot);
-        assert(ActorValue_IsFlagSet(i, 0x18) && !ActorValue_IsFlagSet(i, 0x10));
+        auto index = static_cast<ActorValue::Index>(i);
+        assert(ActorValue::GetFlag(index, 0x18) && !ActorValue::GetFlag(index, 0x10));
+        for (unsigned bit = 0x80; bit <= 0x4000; bit <<= 1) {
+            slot->uFlags = bit;
+            assert(ActorValue::GetFlag(index, bit) && !ActorValue::GetFlag(index, ~bit));
+        }
+        slot->uFlags = 0x80000008u;
         assert(ActorValue::GetFlag(static_cast<ActorValue::Index>(i), 0x80000000u));
     }
     g_011d61c8.values[0]->uFlags |= 1;
