@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <limits>
 #include "NiColor.h"
+#include "fnv_color_values.inl"
 
 class NiProperty {
     unsigned char bytes[0x14];
@@ -17,7 +18,6 @@ static_assert(sizeof(NiProperty) == 0x18);
 #include "fnv_material_updates.inl"
 
 NiColor::NiColor() : r(0), g(0), b(0) {}
-NiColor::NiColor(float x, float y, float z) : r(x), g(y), b(z) {}
 NiMaterialProperty::NiMaterialProperty() = default;
 void NiMaterialProperty::LoadBinary(NiStream&) { assert(false); }
 
@@ -54,5 +54,11 @@ int main()
     const float read = m.GetAlpha();
     assert(!std::memcmp(&a, &read, 4) && m.GetShine() == s);
     check(6, 0, nullptr, 0);
+    const float black[] = {0, 0, 0};
+    const float white[] = {1, 1, 1};
+    m.SetEmittance(DAT_011f4998);
+    check(7, 0x28, black, 12);
+    m.SetEmittance(DAT_011a9b7c);
+    check(8, 0x28, white, 12);
     std::puts("Win32 material: RGB, shine, alpha, repeated writes, revision wrap and neighbors passed.");
 }

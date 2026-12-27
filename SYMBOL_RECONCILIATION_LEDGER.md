@@ -5784,3 +5784,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Scene bounds and both menu tests passed. Next: color storage, then
   correct the unrelated Material constructor binding in 131 and 949.
   Link log SHA256: 114d1dfb004155ce3088f2e6ca6ffe26780d282a68d523010dc64c942ae25e12.
+
+### 2026-12-27: Win32 static Gamebryo RGB defaults
+
+* PC 011A9B7C contains three 1.0f values. 011F4998 lies in zero-fill;
+  00F415D0 copies each of its three channels. Use the existing global
+  NiColor names, replacing five local three-argument constructor copies
+  with a single constexpr header definition. Rebuilt 1414 contains 12
+  bytes in .data (3F800000 three times), 12 in .bss, no CRT initializer.
+  Checked component fixups at 0/4/8 and the projectile address at 0.
+* Strict ncmp27r -> s: 20/3020 replaced, 119084 -> 119070 (-14 names,
+  -30 occurrences); same 530 duplicates. 1411 -> 1409 startup names /
+  7184 sections. Both NiColor globals removed from depth-six trace,
+  no additions. Still LNK1120. No executable or gameplay test.
+* Win32 material and menu tests passed both modes. 246 module entries
+  compiled; 128/255 sets improved, none gained names or duplicates,
+  eight 5606 -> 5601. Gamebryo base 0/0. Next: remaining staged RGB
+  comparison sites (00439090 negates 004390C0); material lifetime open.
+  Link log SHA256: a89ab518cc6143c27be95b0e40039252d6651ed6a456467245c19ee7d8721fde.

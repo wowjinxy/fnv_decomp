@@ -18,11 +18,14 @@ def run():
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-material-') as folder:
         out = Path(folder)
+        color = 'include/NiColor.h'
+        (out / 'NiColor.h').write_text(port_source((ROOT / color).read_text(encoding='latin1'),
+                                                  color, 'x86'), encoding='latin1')
         (out / 'material_fixture.h').write_text(fixture, encoding='latin1')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
-                            '/I' + str(ROOT / 'include'), '/I' + folder,
+                            '/I' + folder, '/I' + str(ROOT / 'include'),
                             str(ROOT / 'tools/x64/material_smoke.cpp'), '/Fe:' + str(image),
                             '/link', '/MACHINE:X86', '/INCREMENTAL:NO'], cwd=out, env=env, check=True)
             if not is_native_image(image, 'x86'):
