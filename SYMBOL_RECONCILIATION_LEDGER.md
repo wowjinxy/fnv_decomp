@@ -8577,3 +8577,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate names (750 reports), startup 1383 unresolved, 7203 sections.
   Next inspect 2665/2666 iterator helpers. No x64 claim.
   Link log SHA256: fff41c193d80930be3dd57bbc8e5f8d470be00e53f8cafcd37a9401bba82cd9c.
+
+### 2026-12-27: Win32 iterator and CTX variant ownership
+
+* 2665 keeps the 12 byte- and relocation-identical helpers, including
+  eight C-linkage definitions. 2666 keeps its 0065DC90 constructor and
+  explicit declarations. One other duplicate (GlobalObject_00869f00
+  Clear) still has multiple providers. No new implementation claimed
+  for the existing empty Init. All retained C symbols checked alongside
+  389 decorated routines. No decorated external lost across the pair.
+* tools/test_x86_iterator_owners.py passed /Od and /O2 across units,
+  testing argument order, category forwarding and zero flag with recorded
+  callees. No Bethesda module input changed. Gamebryo 0/0 and CRT passed.
+* Strict ncmp27zsi -> ncmp27zsj: 414 -> 403 duplicates (750 -> 738
+  reports), unchanged 117149 unresolved (149875 -> 149854 mentions),
+  no new names, startup unchanged 1383 and 7203 sections. LNK1120 on
+  3020 inputs. Next review MiddleHighProcess 371/373. No x64 measurement.
+  Link log SHA256: 082e84810f61be62eb7ca025b9e591725868351dc48c0b29fc4c94035c4011d8.
