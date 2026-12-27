@@ -6848,3 +6848,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs unchanged. Still LNK1120. Next: 0092AC10
   calls 00559450 with no argument, then 00674D70(true) on that package.
   Link log SHA256: c896bb38488c636634874a01da4240cee98e669c305eec83c24a64246efbab49.
+
+### 2026-12-27: Win32 actor stop and path failure reset
+
+* All 42 actor stops at 008B3AB0 now reach Actor::StopMoving and
+  pActorMover (+190) -> 009DD0A0. Preserve separate face animation and
+  ForceStopMoving calls. Checked 91 calls against PC targets including
+  seven 009DD150 clears, 17 Boolean 009DE490 writes, 24 empty 00483710
+  notifications, both mover stops and PathingLocation::SetUnused at
+  006D2C00. The empty notification matches all 11 bytes of the PC method.
+* 12 units rebuilt; 53 redirects, unchanged caller instructions and
+  all eight layout assertions present. test_x86_actor_stop /Od and /O2:
+  each ran 24576 cases twice (state, null and live handlers, virtual
+  slot +34, failure and pending flags, all destination flags). Isolates
+  the false branch only; no world or navmesh simulation. CRT/GB (0/0) pass.
+* Strict ncmp27va -> ncmp27vc: 118252 -> 118231 (-21), mentions
+  151849 -> 151817. No additions. Same 526 duplicates, 1389 startup
+  names, 7192 sections / 3020 inputs. LNK1120 remains. Next: other
+  006D2C00 consumers and the 009DAD00 mover initialization.
+  Link log SHA256: d15ce973c244baad33a0881ed7b5a4b1a3dcaee73104a8fd353137929ab44ab5.
