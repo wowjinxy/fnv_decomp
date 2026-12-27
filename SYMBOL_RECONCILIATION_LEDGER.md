@@ -7917,3 +7917,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: c32bff1fc1be690b6f8a30b72a21e05602a49c961fe967ee8d930f96fc977cba.
+
+### 2026-12-27: Win32 save and cell absolute/relative seeks
+
+* Matched six PC reads of 010A2480/84 to save metadata, header, writing
+  and cell diagnostics. Five absolute offsets and one relative skip of
+  20 bytes. Only four of 1577 routines changed; retained virtual slot
+  +0x14, all other references and literal bytes in those callers.
+* test_x86_save_files /Od and /O2 passed absolute 3, relative +20,
+  rewind and end checks on a file. Remaining current-origin callers
+  include DDS, archive, audio and NiFile; check their module probes too.
+* Strict ncmp27xs -> ncmp27xt: 117490 -> 117489 (-1), 150509 -> 150506
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 3a9eae525b2dc73bf96ab550dbee59f9b3190d13b9932fe89a6590fa58822e28.

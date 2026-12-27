@@ -771,6 +771,14 @@ def save_endian(text, path):
 
 
 def chunk_record(text, path):
+    if path in (SHARED + 'tesobjectcell.cpp', SHARED + 'tessaveloadgame.cpp'):
+        cell = path == SHARED + 'tesobjectcell.cpp'
+        text = edit(text, 'extern unsigned int DAT_010a2480;\n', '', 1 if cell else 3)
+        text = edit(text, 'DAT_010a2480', 'FnvFileOrigin::Begin', 1 if cell else 4)
+        if not cell:
+            text = edit(text, 'extern int DAT_010a2484;\n', '')
+            text = edit(text, '->Seek(20, DAT_010a2484);', '->Seek(20, FnvFileOrigin::Current);')
+        return '#include "fnv_file_origin.h"\n' + text
     if path == AI + 'playercharacter.cpp':
         text = edit(text, 'extern int xg_FileMode;', '#include "fnv_file_origin.h"')
         return edit(text, 'qpTd->SetPos(0, xg_FileMode);', 'qpTd->SetPos(0, FnvFileOrigin::End);')

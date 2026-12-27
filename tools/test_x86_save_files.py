@@ -58,6 +58,7 @@ def run():
 #include "fnv_native_file_streams.inl"
 #include "fnv_file_origin.h"
 static_assert(FnvFileOrigin::End == SEEK_END);
+static_assert(FnvFileOrigin::Begin == SEEK_SET && FnvFileOrigin::Current == SEEK_CUR);
 #include "fnv_native_legacy_stream.inl"
 #include "fnv_worldspace_access.inl"
 #include "fnv_terrain_root.inl"
@@ -282,6 +283,12 @@ int main() {
         assert(file.GetPosition() == 3 + sizeof(expected));
         assert(manager.ReadFile(&file, tag, 3) == 0 && file.GetPosition() == 3 + sizeof(expected));
         auto tell = [&]() { return BSFile_Tell(reinterpret_cast<char*>(&file)); };
+        file.Seek(3, FnvFileOrigin::Begin);
+        assert(tell() == 3);
+        file.Seek(20, FnvFileOrigin::Current);
+        assert(tell() == 23);
+        file.Seek(0, FnvFileOrigin::Begin);
+        assert(tell() == 0);
         file.Seek(3, FnvFileOrigin::End);
         assert(tell() == sizeof(expected));
         file.Seek(0, FnvFileOrigin::End);
