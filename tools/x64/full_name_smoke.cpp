@@ -16,7 +16,6 @@ void BaseFormComponent::Init() {}
 void BaseFormComponent::Free() {}
 void BaseFormComponent::CopyFromBase(BaseFormComponent*) {}
 bool BaseFormComponent::CompareWithBase(BaseFormComponent*) { return false; }
-int BSstrcmp(const char* a, const char* b) { return std::strcmp(a, b); }
 int BSstricmp(const char* a, const char* b) { return _stricmp(a, b); }
 #include "name_strings.inl"
 TESFullName::TESFullName() = default;
@@ -63,8 +62,26 @@ static void CheckCleanup()
     std::puts("Win32 normal destruction and failed construction each freed one name buffer.");
 }
 
+static void CheckCompare()
+{
+    // Distinct suffixes must be ignored after a NUL.
+    for (int offset = 0; offset < 4; ++offset) {
+        char a[] = "abcX\0a";
+        char b[] = "abcY\0b";
+        for (int x = 0; x < 256; ++x) {
+            for (int y = 0; y < 256; ++y) {
+                a[3] = static_cast<char>(x);
+                b[3] = static_cast<char>(y);
+                assert(BSstrcmp(a + offset, b + offset) == (x > y) - (x < y));
+            }
+        }
+    }
+    std::puts("Win32 BSstrcmp: 256 x 256 unsigned bytes, four offsets, NUL and exact sign passed.");
+}
+
 int main()
 {
+    CheckCompare();
     CheckCleanup();
     Named x, y;
     TESForm other;

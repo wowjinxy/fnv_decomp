@@ -1290,7 +1290,12 @@ def port_source(source, relative, arch='x64'):
         result = port_scene_bounds(result, relative)
         result = port_point_zero(result, relative)
         result = port_doors(result, relative)
-        if relative == 'src/fallout_shared/tesfullname.cpp':
+        if relative == 'src/effectsetting.cpp':
+            anchor = 'int __cdecl FUN_00ec6da0(const char*, const char*);'
+            if result.count(anchor) != 1:
+                raise ValueError('Win32 BSstrcmp dependency changed')
+            result = result.replace(anchor, '#include "fnv_string_compare.inl"')
+        elif relative == 'src/fallout_shared/tesfullname.cpp':
             begin = result.index('struct FUN_004870f0_shell : public TESFullName')
             end = result.index('// @fnv 0x00487050', begin)
             result = result[:begin] + '#include "fnv_full_name.inl"\n\n' + result[end:]

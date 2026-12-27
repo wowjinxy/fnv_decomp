@@ -5522,3 +5522,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers / 7180 sections. LNK1120, no image. Next: signed result of
   00EC6DA0 beneath BSstrcmp and the remaining AddTeleport ownership path.
   Link log SHA256: 14fd5c0a920548d43f18999d8d94967bcd75dea75d72ebd5cf1da70f91ab8c26.
+
+### 2026-12-27: Win32 signed comparison result under BSstrcmp
+
+* 00EC6DA0 compares unsigned bytes, stops at NUL and returns exactly
+  -1, 0 or 1. All ten references in seven objects match calls from
+  the mapped PC routines. The native implementation walks by byte,
+  not by aligned words like the PC CRT. No wider string layout changes.
+* test_full_name exercises the generated BSstrcmp wrapper and real
+  helper, all 65,536 byte pairs at four offsets, including NUL with
+  different suffixes, /Od and /O2. Unchanged archives, 14-provider
+  Gamebryo link 0/0. Strict nfull27b -> ncmp27a: 3020 objects, one
+  replacement, 119202 -> 119201 (-1, 7 mentions), no additions.
+  Same 533 duplicates, 1413 startup blockers / 7180 sections.
+  LNK1120, no image. Next: verify the type 2B door record lifetime.
+  Link log SHA256: 7e50be6a958991809b28262e56f7c7aa0fc8e830e3c9c696d2ca60f897a887e7.

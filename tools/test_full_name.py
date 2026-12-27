@@ -18,6 +18,7 @@ def run():
         excerpt(core, 'unsigned int __cdecl BSMAX(unsigned int auiFirst,', '\n}'),
         excerpt(font, 'inline unsigned int FontStringRuntimeLength(', 'return strlen(text); }'),
         excerpt(font, 'template <class T> __forceinline const T* BSStringT<T>::String() const', '\n}'),
+        excerpt('src/effectsetting.cpp', '#include "fnv_string_compare.inl"', '\n}'),
         excerpt('src/fallout_shared/bgsterminal.cpp', 'template <> int BSStringT<char>::StrCmp(', '\n}'),
     ]
     cl, env = find_msvc('x86')
