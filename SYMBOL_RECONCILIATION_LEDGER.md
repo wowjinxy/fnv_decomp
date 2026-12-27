@@ -7793,3 +7793,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: TESPackage_Save 006738B0 reads an idle collection, not a cell.
   Link log SHA256: b75001fb2eaea051384b7227b54334475d94c5b91eef3e3f1948c2cbb2010050.
+
+### 2026-12-27: Win32 idle collection serialization
+
+* 006738B0 reads the package's +34h pointer twice through 005F36F0.
+  005E7ED0 instead passes the embedded collection at +30h. Both use the
+  existing 004799F0 writer with ECX. Three rebuilt units: 186 existing
+  bodies unchanged, four references redirected. No module inputs changed.
+* test_x86_idle_save /Od and /O2 passed all byte-sized counts, alternating
+  nulls, full-width IDs and IDLF/IDLC/IDLT/IDLA order at the recording
+  sink. Not a file round trip. Next: 00485710 passes element count,
+  not bytes, to 00485750. Verify the typed and C-linkage callers.
+* Strict ncmp27xj -> ncmp27xk: 117545 -> 117542 (-3), 150797 -> 150794
+  mentions. No additions, same 525 duplicate names, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 25d979fc9f32719cbeb2ae2d7409cf0ba4b0d7034b3a8555bed5dde9b2665d8f.

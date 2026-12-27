@@ -656,6 +656,22 @@ def folded_save_headers(text, path):
 
 
 def port_form_stream(text, path):
+    if path == SHARED + 'package.cpp':
+        text = edit(text, 'namespace fnv_006738b0 {',
+                    '#include "fnv_idle_save.h"\nnamespace fnv_006738b0 {')
+        text = block(text, 'class FUN_004799f0_shell\n', 'class FUN_006802f0_shell\n', '')
+        text = edit(text, '''    if (reinterpret_cast<TES*>(this)->GetPrevPath())
+        reinterpret_cast<FUN_004799f0_shell*>(reinterpret_cast<TES*>(this)->GetPrevPath())->BGSIdleCollection_Save();''',
+                    '''    if (FnvIdle::Collection(reinterpret_cast<::TESPackage*>(this)))
+        ::BGSIdleCollection_Save(FnvIdle::Collection(reinterpret_cast<::TESPackage*>(this)));''')
+    if path == SHARED + 'bgsidlemarker.cpp':
+        text = block(text, 'struct FUN_004799f0_shell\n', 'struct FUN_005e7ed0_shell\n',
+                     '#include "fnv_idle_save.h"\nstatic_assert(sizeof(TESBoundObject) == 0x30);\n')
+        text = edit(text, '((FUN_004799f0_shell*)((char*)this + 0x30))->BGSIdleCollection_Save();',
+                    '::BGSIdleCollection_Save(reinterpret_cast<BGSIdleCollection*>('
+                    'reinterpret_cast<char*>(this) + sizeof(TESBoundObject)));')
+    if path == SHARED + 'bgsidlecollection.cpp':
+        text += '\n#include "fnv_idle_save.h"\n'
     if path in FOLDED_SAVE_HEADERS:
         text = folded_save_headers(text, path)
     if path == SHARED + 'tes.cpp':
