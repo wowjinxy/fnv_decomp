@@ -41,6 +41,7 @@ from x86_world_owners import world_owners
 from x86_geometry_owners import geometry_owners
 from x86_iterator_owners import iterator_owners
 from x86_process_owners import process_owners
+from x86_collision_accessors import collision_accessors
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1480,6 +1481,7 @@ def port_source(source, relative, arch='x64'):
         result = geometry_owners(result, relative)
         result = iterator_owners(result, relative)
         result = process_owners(result, relative)
+        result = collision_accessors(result, relative)
     return result
 
 

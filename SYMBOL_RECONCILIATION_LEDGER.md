@@ -8612,3 +8612,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), 1383 startup blockers, 7203 sections. Still LNK1120 with
   3020 inputs. 126 fewer duplicate names than ncmp27zsb. No x64 change.
   Link log SHA256: 5ff9a6f69f7bfeb76ccc5bf021839308c244814db7c22d02913671c2a8df9cb5.
+
+### 2026-12-27: Win32 hkpCdBody borrowed accessors
+
+* Shared hkpCdBody.h declarations, existing provider in 2068. Checked
+  the 47 copies in 30 units: shape pointer at +0, transform via motion
+  at +8. Match only the audited field reads. Rebuilt all 30. One external
+  provider per getter; all 116 shape and 81 transform calls retained.
+  2113 decorated code bodies and references matched after resolving
+  local string labels. No external added or lost across the group.
+* tools/test_x86_collision_accessors.py passed /Od and /O2: layout,
+  null shape, distinct parent and child transforms, no mutation. No
+  Bethesda library inputs changed. CRT and Gamebryo 0/0 passed.
+* Strict ncmp27zsk -> ncmp27zsl: 399 -> 397 duplicate names (734 -> 721
+  reports), no new names. Unresolved unchanged 117149 (149844 mentions),
+  1383 startup blockers and 7203 sections. Still LNK1120, 3020 inputs.
+  Next: hkVector4 setAddMul4; keep differing setMul4 overloads separate.
+  No x64 change inferred.
+  Link log SHA256: 43b9f63810f46efc0dd4e7ebb7d3790a68f567f5f9207d328187080ff26b95b5.
