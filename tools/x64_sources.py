@@ -114,6 +114,7 @@ from x64_hk_child_track import port_child_track
 from x64_hk_child_time import port_child_time
 from x64_hk_child_filter import port_child_filter
 from x64_hk_grow_refs import port_grow_refs
+from x64_hk_grow_ptrs import port_grow_ptrs
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1270,6 +1271,7 @@ def port_source(source, relative, arch='x64'):
         result = port_child_time(result, relative)
         result = port_child_filter(result, relative)
         result = port_grow_refs(result, relative)
+        result = port_grow_ptrs(result, relative)
     return result
 
 

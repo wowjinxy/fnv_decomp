@@ -4996,3 +4996,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   7180 reached. No game image. Next: isolate signed allocator-pointer
   growth requests from the void-pointer groups, beginning with 2393.
   Link log SHA256: 6f2a02e58260b2e4f2e280a8f7b079dd906f97a2b436c4e86ee7ef076b9d863d.
+
+### 2026-12-27: Win32 typed array-growth pointers
+
+* C90940 replaces 21 signed allocator-pointer calls plus six sibling
+  calls in eight object files. Checked PC growth branches and element
+  strides: monitor records 36/4/8/12, debug buffer 1 (router +14,
+  not heap +10), inspect 8, spring list 4, MOPP pairs 8, indices 4,
+  cached shapes 108, viewer pointers 4, registry 8, job pointers 4.
+  Keep both E08320 views' argument order. Do not count the uncalled
+  S00e0e4e0_push as E0D056; the node ctor owns that PC call.
+* Compared all 27 changed COFF calls: identical code bytes, call
+  offsets and other relocations. Native allocator smoke, dynamics and
+  standalone Gamebryo 0/0 passed. No Bethesda members changed.
+* hkraygrow27a -> hksigned27a (8 units, 3020 inputs): 119648 ->
+  119645 unresolved (-3, none added), same 563 duplicate names,
+  1431 startup stops / 7180 reached. No image. Next: E108B0 debug
+  buffer constructor and 3 monitor variants.
+  Link log SHA256: 14155cba33ac74640e36b949f369f4b61737cced3ac02613574e8c468244717d.
