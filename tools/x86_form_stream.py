@@ -596,7 +596,40 @@ def reaction_stream(text):
                 'static_cast<SaveLoadFormInfo*>(g_TESSaveLoadGame->GetLoadingFormHeader())', 2)
 
 
+# All of these 00857A10 sites push the address of a four-byte ID, even
+# where the original decompilation cast that address to an integer.
+NUMERIC_WRITES = {
+    AI + 'actorpackage.cpp': 1, AI + 'alarmpackage.cpp': 5, AI + 'lowprocess.cpp': 3,
+    'src/fallout/dialogue/dialogueitem.cpp': 4, 'src/fallout/dialogue/menutopic.cpp': 3,
+    'src/fallout/magic/activeeffect.cpp': 4, 'src/fallout/magic/associateditemeffect.cpp': 1,
+    'src/fallout/magic/magicshaderhiteffect.cpp': 3, 'src/fallout/magic/summoncreatureeffect.cpp': 1,
+    'src/fallout/magic/telekinesiseffect.cpp': 1, SHARED + 'packagelocation.cpp': 1,
+    SHARED + 'packagetarget.cpp': 1, SHARED + 'teleportdata.cpp': 1,
+    SHARED + 'tempeffects/bstempeffect.cpp': 1, SHARED + 'tessaveloadgame.cpp': 1,
+    SHARED + 'tesspelllist.cpp': 2,
+}
+
+
+def numeric_writers(text, path):
+    # 00858508 uses the calling instance. The rest read ECX from 011DE45C.
+    if path == SHARED + 'tessaveloadgame.cpp':
+        return edit(text, 'this->TESSaveLoadGame_SaveNumericID(reinterpret_cast<int>(&iglobalID2), 4)',
+                    'this->TESSaveLoadGame_SaveNumericID(static_cast<void*>(&iglobalID2), 4u)')
+    manager = (r'(?<![\w:])(?:fnv_(?:0090fa70|0083f3e0|00821e40)::)?'
+               r'(?:g_TESSaveLoadGame|DAT_011de45c|g_save|g_registrationManager)')
+    call = manager + r'->TESSaveLoadGame_SaveNumericID\('
+    arg = r'(?:(?:\((?:void\*|int)\))?(&\w+)|static_cast<void\*>\((&\w+)\)), 4u?\)'
+    text, hits = re.subn(call + arg, r'::g_TESSaveLoadGame->TESSaveLoadGame_SaveNumericID(static_cast<void*>(\1\2), 4u)', text)
+    if hits != NUMERIC_WRITES[path]:
+        raise ValueError(f'{path}: unexpected numeric ID writes: {hits}')
+    return text
+
+
 def port_form_stream(text, path):
+    if path in NUMERIC_WRITES:
+        text = numeric_writers(text, path)
+        if path == SHARED + 'teleportdata.cpp':
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path == SHARED + 'tesreactionform.cpp':
         text = reaction_stream(text)
     if path in SAVE_HEADERS:

@@ -7724,3 +7724,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 00857A10 ID writes. Check integer-typed source pointers and
   preserve the instance receiver at 00858508 rather than using the global.
   Link log SHA256: 571d62136d5468f53a2ab69937b75772a05603874608bc83df1adcbbefe70703.
+
+### 2026-12-27: Win32 numeric ID writers
+
+* PC 00857A10: 33 destination calls across 16 rebuilt units. Pass the
+  source address and unsigned size, not an integer data value. 00858508
+  reads the incoming instance saved at [ebp-20h]; other calls use the
+  global manager. Verified LowProcess directly at 0090FB86, 0090FBE5,
+  0090FC14, and shader effect writes at 008220E3 and 00822102.
+* 687 existing bodies retained their instruction bytes. Changed 33 call
+  and 22 manager references. test_x86_player_map and test_x86_save_files
+  passed /Od and /O2. No modular inputs changed.
+* Strict ncmp27xe -> ncmp27xf: 117569 -> 117563 (-6), 150869 -> 150851
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: GetHitSound on manager views shares 004FD3E0 with world-space
+  reads at 004A9050 and 009ACD00; preserve the two different globals.
+  Link log SHA256: 31a1da5e42c1d663392d8c4bc5a29c3bcfa3d650cbbd71f23660bd59c421d60f.
