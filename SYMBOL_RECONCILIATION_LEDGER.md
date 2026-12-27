@@ -5802,3 +5802,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   eight 5606 -> 5601. Gamebryo base 0/0. Next: remaining staged RGB
   comparison sites (00439090 negates 004390C0); material lifetime open.
   Link log SHA256: a89ab518cc6143c27be95b0e40039252d6651ed6a456467245c19ee7d8721fde.
+
+### 2026-12-27: Win32 lighting-pass RGB comparisons
+
+* 00BDB380, 00BDB4A0, 00BDE1D0, 00BDE9B0 and 00BDF790 use 16
+  calls to 00439090 (different), five to 004390C0 (ordered equal).
+  Preserve the inline equal path at 00BDEF40 and material external
+  color preference. 00BDB4A0 uses +F8 then +D4 ten times and +E0
+  once. The PC 0050DD50 setter identifies +E0 as specular, not
+  ambient. Replaced byte placeholders with whole RGB records; the
+  final naming pass left all 619 code sections and relocations intact.
+* test_material /Od and /O2: signed zero, unequal channels, infinity
+  and NaN checked for each component. Strict ncmp27s -> u: 2762 of
+  3020 replaced, outside the eight libraries. 119070 -> 119057 (-13
+  names and occurrences), no additions, same 530 duplicates and
+  1409 startup names / 7184 sections. Gamebryo base 0/0. LNK1120.
+  Next: light color writes at C8/D4/E0 and their +A8 revision.
+  Link log SHA256: 29de7748d544b877fc3fd2756ded93c440779285a8fbd54c7e2c5b311b3a7e6d.

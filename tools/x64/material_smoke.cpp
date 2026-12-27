@@ -5,8 +5,10 @@
 #include <cstring>
 #include <cstdio>
 #include <limits>
+#include <initializer_list>
 #include "NiColor.h"
 #include "fnv_color_values.inl"
+#include "fnv_shade_rgb.h"
 
 class NiProperty {
     unsigned char bytes[0x14];
@@ -21,8 +23,26 @@ NiColor::NiColor() : r(0), g(0), b(0) {}
 NiMaterialProperty::NiMaterialProperty() = default;
 void NiMaterialProperty::LoadBinary(NiStream&) { assert(false); }
 
+static void CheckComparison()
+{
+    using namespace FnvShadeRGB;
+    const NiColor zero(-0.0f, 0.0f, -0.0f);
+    assert(Equal(zero, DAT_011f4998) && !Different(zero, DAT_011f4998));
+    for (float NiColor::*component : {&NiColor::r, &NiColor::g, &NiColor::b})
+    {
+        NiColor a = zero;
+        a.*component = 0.25f;
+        assert(!Equal(a, zero) && Different(a, zero));
+        a.*component = std::numeric_limits<float>::infinity();
+        assert(Equal(a, a) && !Different(a, a));
+        a.*component = std::numeric_limits<float>::quiet_NaN();
+        assert(!Equal(a, a) && Different(a, a));
+    }
+}
+
 int main()
 {
+    CheckComparison();
     NiMaterialProperty m;
     unsigned char* bytes = reinterpret_cast<unsigned char*>(&m);
     std::memset(bytes + 0x18, 0x5a, 0x34);
@@ -60,5 +80,5 @@ int main()
     check(7, 0x28, black, 12);
     m.SetEmittance(DAT_011a9b7c);
     check(8, 0x28, white, 12);
-    std::puts("Win32 material: RGB, shine, alpha, repeated writes, revision wrap and neighbors passed.");
+    std::puts("Win32 material: RGB comparison, shine, alpha, repeated writes, revision wrap and neighbors passed.");
 }

@@ -1,9 +1,68 @@
 """Win32 NiColor startup storage and verified three-component references."""
 
-from x86_doors import edit
+import re
+
+from x86_doors import block, edit
+
+
+def shader_colors(text):
+    # All five staging declarations describe the RGB triplet. Do not
+    # change unrelated uses of 00439090 with different receiver types.
+    text = block(text, 'struct Key\n', 'struct AllocationManager\n', 'using Key = ::NiColor;\n')
+    text = edit(text, 'Key(*key).FUN_00439090(&DAT_011f4998)',
+                'FnvShadeRGB::Different(Key(*key), ::DAT_011f4998)')
+    text = block(text, 'struct SelectColor\n', 'extern bool DAT_011ad80d;\nstruct SelectMaterial',
+                 'using SelectColor = ::NiColor;\n')
+    text = edit(text, 'extern SelectColor DAT_011f4998;\n', '')
+    text = block(text, 'struct Vec91\n', 'extern bool DAT_011ad80d;\nstruct Color91',
+                 'using Vec91 = ::NiColor;\n')
+    text = block(text, 'struct Vec98\n', 'struct Data98\n', 'using Vec98 = ::NiColor;\n')
+    text = block(text, 'struct PColor\n', 'struct PAlpha\n', 'using PColor = ::NiColor;\n')
+    text = edit(text, 'struct AttributeTester\n{\n    bool FUN_00439090(const void* property);\n};\n', '')
+    text = block(text, '    AttributeTester primary;\n', 'struct DrawLight\n',
+                 '''    ::NiColor primary;
+    ::NiColor alternate;
+};
+static_assert(offsetof(LightProperties, primary) == 0xd4);
+static_assert(offsetof(LightProperties, alternate) == 0xe0);
+''')
+    text = edit(text, 'extern int DAT_011f4998;\n', '')
+    for name in ('primary', 'alternate'):
+        text = edit(text, f'properties->{name}.FUN_00439090(property)',
+                    f'FnvShadeRGB::Different(properties->{name}, *property)')
+    for name in ('Matches', 'MatchesAlternate'):
+        text = edit(text, f'bool {name}(const void* property)', f'bool {name}(const ::NiColor* property)')
+    text = edit(text, 'struct ExtraPassContext\n',
+                'static_assert(offsetof(DrawLight, properties) == 0xf8);\nstruct ExtraPassContext\n')
+    # 0050DD50 writes specular at E0; ambient starts at C8 (004BC280).
+    text = edit(text, '    PColor ambient;', '    PColor specular;')
+    text = edit(text, '((PSceneColors*)scene->colors)->ambient.', '((PSceneColors*)scene->colors)->specular.')
+    text = edit(text, 'blackAmbient', 'hasSpecular', 3)
+    text = edit(text, 'struct PRenderer\n',
+                '''static_assert(offsetof(PSceneColors, diffuse) == 0xd4 && offsetof(PSceneColors, specular) == 0xe0);
+static_assert(offsetof(PMaterial, color) == 0x28 && offsetof(PMaterial, alternate) == 0x34);
+struct PRenderer
+''')
+    for obj, field, count in [('mat', 'externalColor', 2), ('material', 'alternate', 1)]:
+        receiver = f'({obj}->{field} ? {obj}->{field} : &{obj}->color)'
+        text, n = re.subn(re.escape(receiver) + r'\s*->HasEqualComponents\(DAT_011f4998\)',
+                          f'FnvShadeRGB::Equal(*{receiver}, ::DAT_011f4998)', text)
+        if n != count:
+            raise ValueError('unexpected material color comparisons')
+    text = edit(text, 'color->GetColor().HasEqualComponents(DAT_011f4998)',
+                'FnvShadeRGB::Equal(color->GetColor(), ::DAT_011f4998)', 2)
+    text = edit(text, 'light->data->color.Equal(DAT_011f4998)',
+                'FnvShadeRGB::Equal(light->data->color, ::DAT_011f4998)')
+    for receiver, count in [('light->data->color', 2), ('((PSceneColors*)scene->colors)->specular', 1),
+                            ('((PSceneColors*)scene->colors)->diffuse', 1)]:
+        text = edit(text, receiver + '.FUN_00439090(DAT_011f4998)',
+                    f'FnvShadeRGB::Different({receiver}, ::DAT_011f4998)', count)
+    return '#include "fnv_shade_rgb.h"\n' + text
 
 
 def port_colors(text, path):
+    if path == 'src/staging/blk_00bc0000_o2.cpp':
+        return shader_colors(text)
     # One constexpr constructor for the native header and all former
     # inline copies, so both values exist before dynamic initialization.
     if path == 'include/NiColor.h':
