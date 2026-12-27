@@ -65,6 +65,9 @@ void NiNode::ProcessClone(CloningProcess& context)
             child->ProcessClone(context);
 }
 
+#if defined(_M_IX86)
+#include "fnv_scene_equal.inl"
+#else
 bool NiAVObject::IsEqual(NiObject* other) const
 {
     auto* object = dynamic_cast<NiAVObject*>(other);
@@ -80,6 +83,7 @@ bool NiAVObject::IsEqual(NiObject* other) const
                 return false;
     return true;
 }
+#endif
 
 #if defined(_M_IX86)
 // The PC getters borrow fields, not copies. World rotation starts at

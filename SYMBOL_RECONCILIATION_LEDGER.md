@@ -5883,3 +5883,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: verify NiDynamicEffect's parent comparison at
   00A5A260, especially its NET and local transform dependencies.
   Link log SHA256: ee5b521cd6d0869600295bf55bfd7abcceb52d940d1d5d4c9a307757dd6f5bc5.
+
+### 2026-12-27: Win32 scene object comparisons
+
+* PC 00A5C820 / 00A5A260 / 00A5E600: use the shared NET, AV and
+  node overrides. Compare selected extra data in order (including
+  index zero), controller lengths before values, local transforms,
+  ordered properties, collision links and child slots including holes.
+  Reconnected the 00A62140 parent calls and ten node callers. Camera
+  00A6FF20 retains its frustum, port and LOD checks (layout and compile
+  verified, not a runtime camera test).
+* Win32 menu tests passed /Od and /O2 with real nodes and controlled
+  leaf objects, including collision ownership in both directions.
+  Also passed the compiled NiObject suite. Fresh 14-provider base 0/0.
+  All 255 combinations duplicate-free, eight libraries 5601 -> 5601:
+  128 sets trade AV and the fade-node shell for NET and node calls.
+  Adding scene support provides both; 5430 -> 5429 with no additions.
+* Strict ncmp27zb -> ncmp27se, 49 objects replaced in 3020:
+  119014 -> 118990 (-24), no additions, 530 duplicates and 1409
+  startup names / 7184 sections unchanged. LNK1120. Next: distinguish
+  the BSP model plane from the ordered node's optional static bound.
+  Link log SHA256: 3766defbc14c141385d0f0b2ff490766de6b6952124520e7b799c56a52d3a94e.

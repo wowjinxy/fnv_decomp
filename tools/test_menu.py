@@ -87,6 +87,9 @@ def run(build, out, *, niobject=None):
     lookup = excerpt('src/gamebryo2.2/corelibs/nimain/niavobject.cpp',
                      'NiProperty* NiAVObject::GetProperty(unsigned int type)', '\n}')
     (out / 'menu_property_lookup.inl').write_text(lookup + '\n', encoding='latin1')
+    collision = excerpt('src/gamebryo2.2/corelibs/nimain/nicollisionobject.cpp',
+                        'bool NiCollisionObject::IsEqual(NiObject* pkObject) const', '\n}')
+    (out / 'menu_collision_equal.inl').write_text(collision + '\n', encoding='latin1')
     headers = niobject / 'sources' if niobject else sources
     if niobject:
         (out / 'ordered_stream_bodies.inl').write_text(selected_bodies(sources, {

@@ -488,6 +488,7 @@ enum NiProperty::Type NiProperty::GetType() const { return COUNT; }
 
 #ifndef FNV_TEST_COMPILED_NIOBJECT
 #include "ni_controller_smoke.inl"
+#include "scene_equal_smoke.inl"
 #endif
 #include "menu_property_lookup.inl"
 #include "fnv_scene_controllers.inl"
@@ -604,6 +605,9 @@ int main()
         checkPropertyLinks();
         const auto live = NiRefObject::ms_lObjectCount;
         checkAddonPhase();
+#ifndef FNV_TEST_COMPILED_NIOBJECT
+        checkSceneEquality();
+#endif
         assert(live == NiRefObject::ms_lObjectCount);
         assert(FnvTile::ReactionsBySource().empty() && !FnvTile::PendingCount());
         checkXML();
