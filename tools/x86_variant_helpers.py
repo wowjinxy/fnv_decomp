@@ -28,6 +28,14 @@ FACE_PLANE = ('Vertex* Face::ComputePlane()',)
 WELD = 'src/havok/physics/collide/util/welding/hkpmeshweldingutility'
 ORDER = '__declspec(noinline) ComparisonResult Object_CompareField08_00ddcda0('
 DIFFER = '__declspec(noinline) ComparisonResult __cdecl AreZDiffering('
+POSE = 'src/staging/blk_00cc0000_od_o2_nood_variant'
+POSE_HELPERS = ('__declspec(noinline) void IndexArray::Resize(',
+                '__declspec(noinline) void PoseQuaternion::setMul(')
+STREAM = 'src/staging/blk_00ce0000_o2'
+STREAM_HELPERS = ('unsigned int FUN_00ce5360_This::ComputeValue_00ce5360(',
+                  'extern "C" unsigned int __cdecl SaveUIntArray(')
+PIXEL = 'src/staging/blk_00e80000_o2'
+TRANSFORM = ('bool FUN_00e9e840_Class::ProcessAndTransformResult_00e9e840(',)
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -36,6 +44,16 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    POSE + '_gs_nogs_rtm_variant.cpp': POSE_HELPERS,
+    POSE + '_rtm_variant.cpp': POSE_HELPERS + QUAT_MUL,
+    STREAM + '_gs_nogs_variant.cpp': STREAM_HELPERS,
+    STREAM + '_gs_nogs_variant_rtm_variant.cpp': STREAM_HELPERS + (
+        '__forceinline void hkVector4::broadcast(',),
+    STREAM + '_rtm_variant.cpp': STREAM_HELPERS,
+    PIXEL + '_ehsc_noehsc_variant.cpp': TRANSFORM,
+    PIXEL + '_noehsc_variant.cpp': TRANSFORM,
+    PIXEL + '_rtm_variant.cpp': TRANSFORM + (
+        '__declspec(noinline) char PixelComponentReader093::GetEntryData(',),
     WELD + '_ehsc_noehsc_variant.cpp': (ORDER, DIFFER),
     WELD + '_rtm_variant.cpp': (ORDER, DIFFER),
     # Keep both 00E2D440 calls and the 00E2CFE0 helper together.
@@ -53,7 +71,6 @@ COPIES = {
     # arithmetic order, reading both arguments before storing the result.
     'src/staging/blk_00cc0000_o2.cpp': QUAT_MUL,
     'src/staging/blk_00cc0000_o2_rtm_variant.cpp': QUAT_MUL,
-    'src/staging/blk_00cc0000_od_o2_nood_variant_rtm_variant.cpp': QUAT_MUL,
     'src/staging/blk_00d60000_od_o2_nood_variant_rtm_variant.cpp': QUAT_MUL,
     # 00630ED0 in teswaterlistener handles lanes 0..3 and leaves invalid
     # indices alone. Several of these copies implement only lane zero.
@@ -65,8 +82,6 @@ COPIES = {
         ('__forceinline void hkVector4::broadcast(',),
     'src/havok/physics/utilities/visualdebugger/viewer/vehicle/hkpvehicleviewer_ehsc_noehsc_variant_rtm_variant.cpp':
         ('inline void hkVector4::broadcast(',),
-    'src/staging/blk_00ce0000_o2_gs_nogs_variant_rtm_variant.cpp':
-        ('__forceinline void hkVector4::broadcast(',),
     # Keep the direct column-zero view in hkpboxboxcollisiondetection.
     # The translation at +0x30 must also be reachable as column 3.
     'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp':
@@ -110,6 +125,14 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == POSE + '.cpp' or POSE_HELPERS[0] in COPIES.get(path, ()):
+        # 00A5B790 and the final 00CCC980 array cleanup use the same heap.
+        from x86_doors import edit
+        text = edit(text, 'void __cdecl FreeStorage(void*);', '')
+        text = edit(text, 'void* __cdecl NiMalloc(unsigned);', '')
+        text = edit(text, 'FreeStorage(', '_NiFree_00aa10f0(', 2)
+        text = edit(text, 'NiMalloc(', '_NiMalloc_00aa1070(')
+        text = '#include "fnv_native_allocator.h"\n' + text
     if path == WELD + '.cpp':
         # 00DDCDA0 loads left then right; FCOMPP tests ST(0) (right)
         # against ST(1) (left). Equality and unordered both return false.

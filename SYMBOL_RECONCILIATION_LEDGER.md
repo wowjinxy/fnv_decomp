@@ -8995,3 +8995,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 7203 sections. Still LNK1120. Next: connect the histogram
   to its actual sort, splice and reserve implementations.
   Link log SHA256: 0e20b82d8fcd0cf6cbf0605ff17ba5f9227688e13ca1c3dfeda627630ea97031.
+
+### 2026-12-27: Win32 pose, stream and pixel helper owners
+
+* 2797 owns the pose product and index resize; use Gamebryo's raw
+  00AA1070/00AA10F0 pair at 00A5B790 and final free at 00CCCEC2.
+  2800 owns 00CE5360 and 00CF0E90. 2896 retains the +24 dispatch
+  00E9E840 and pixel reader used by 00E8A609 (00E8A1F0).
+* The initial ztp probe exposed two overwritten variant rules. Its
+  superseded log digest was 09cd1bf8a6dba20d49b7b26a7e50db372487296803b8b7b9047d99fe0f82b9c1.
+  Combine both sets of signatures. test_x86_staging_owners now checks
+  all eight generated variants plus sparse/truncated arrays, allocation
+  balance, quaternion operand aliasing, stream endian flags 0/1/2,
+  virtual dispatch and all four pixel slots including type 19. Passed
+  /Od and /O2 alongside quaternion and welding regressions.
+* Rebuilt 11 units. All 906 retained C/C++ bodies match including
+  relocations after resolving compiler labels and the verified heap
+  target pair. Same external definitions and all mapped entries kept.
+  CRT and Gamebryo 0/0 passed. Strict ncmp27zto -> ncmp27ztq:
+  281 -> 275 duplicate names (476 -> 462 reports); only FreeStorage
+  cleared, 117098 unresolved (149464 mentions). No additions. Same
+  1383 startup names and 7203 sections. Still LNK1120. Next: 2668 and
+  2669 iterator wrappers and the separate histogram dependency chain.
+  Link log SHA256: ac95059a0c8ff112661ccd930b5143e84c6c7bf886e8b43799b3c87cbb139bbf.
