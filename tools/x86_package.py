@@ -214,8 +214,182 @@ def view_calls(s, path):
     return s
 
 
+# 009344A0: the receiver is a MobileObject, not a process. The destination
+# views used by this unit can differ even within the same enclosing function.
+# PC caller -> (old method, result view or None for TESPackage, receivers).
+# Only rewrite calls verified on the actor. In particular, a bare virtual
+# GetCurrentPackage() in a process routine can read a different slot.
+CURRENT = {
+    'src/fallout/ai/actor.cpp': {
+        '008b2170': ('FUN_009344a0', 'Pkg2170', {'other': 1}),
+        '00881d30': ('FUN_009344a0', 'Package89', {'this': 1}),
+        '00897de0': ('FUN_009344a0', None, {'this': 1}),
+        '008d2db0': ('FUN_009344a0', 'TargetInfo', {'this': 2}),
+        '008a9940': ('FUN_009344a0', 'ActorLoadPackageReceiver', {'this->': 1}),
+        '008a6650': ('FUN_009344a0', 'FleePackageView', {'((FleePackageActorView*)this)': 1}),
+        '008b19c0': ('FUN_009344a0', 'FUN_009edd80', {'this': 1}),
+        '00899cb0': ('FUN_009344a0', 'void', {'this': 1}),
+        '00883800': ('FUN_009344a0', 'TransitionPackage', {'this': 2}),
+        '008d2800': ('GetAssignedPackage', 'Pkg8d2800', {'this': 2}),
+        '008a2ed0': ('GetCurrentPackage', None, {'this': 1}),
+        '0089fb80': ('GetCurrentPackage', None, {'((fnv_0089fb80::Actor*)this)': 1}),
+        '008a6730': ('GetCurrentPackage', None, {'reinterpret_cast<ActorHelper*>(this)': 2}),
+        '008a6210': ('GetCurrentPackage', None, {'reinterpret_cast<ActorPkgHelper*>(this)': 1}),
+        '008a20d0': ('GetCurrentPackage', None, {'((ActorStub*)aTargetAngle)': 1}),
+        '008a6170': ('GetCurrentPackage', None, {'pThis': 1}),
+        '00893190': ('GetCurrentPackage', 'Package8931', {'this': 2}),
+        '008bc7f0': ('GetCurrentPackage', None, {'this': 1}),
+        '008d24f0': ('GetCurrentPackage', None, {'this': 4}),
+        '008a3ed0': ('Package', 'TargetPackage', {'this': 1}),
+        '008b1070': ('m_kProcessData', 'MatchPackage', {'second6': 1}),
+    },
+    'src/fallout/ai/character.cpp': {
+        '008bf7b0': ('FUN_009344a0', None, {'this': 2}),
+        '008d2a80': ('FUN_009344a0', 'AssignedPackageView', {'this': 2}),
+    },
+    'src/fallout/ai/combat/projectile.cpp': {
+        '009ab390': ('FUN_009344a0', 'PVPackage', {'pkActor': 1}),
+    },
+    'src/fallout/ai/highprocess.cpp': {
+        '008e8600': ('FUN_009344a0', None, {'fnv_008e8600::DAT_011dea3c': 2}),
+        '008dfa10': ('FUN_009344a0', None, {'p1cLocal57': 1}),
+        '00962620': ('FUN_009344a0', None, {'item': 2}),
+        '008ec460': ('FUN_009344a0', None, {'actorTmp': 2, 'actor': 2}),
+        '008f4020': ('FUN_009344a0', None, {'actor18': 1}),
+        '008da420': ('FUN_009344a0', None, {'((Actor*)g_thePlayer)': 2}),
+    },
+    'src/fallout/ai/highprocess_rtti_variant.cpp': {
+        '008db810': ('FUN_009344a0', None, {'apActor': 1}),
+    },
+    'src/fallout/ai/lowprocess.cpp': {
+        '0090ec70': ('FUN_009344a0', 'PkgForm', {'actor': 1}),
+        '0090e970': ('FUN_009344a0', None, {'targetActor': 1}),
+    },
+    'src/fallout/ai/middlehighprocess.cpp': {
+        '0091bc60': ('FUN_009344a0', 'RunningPackage', {'actor_': 6}),
+        '00919f60': ('FUN_009344a0', None, {'h': 1}),
+        '00917df0': ('GetCurrentPackage', None, {'apActor': 1}),
+        '0091fd90': ('GetProcessTarget', None, {'pkTarget': 1, 'apActor': 1}),
+    },
+    'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': {
+        '00917df0': ('GetCurrentPackage', None, {'apActor': 1}),
+    },
+    'src/fallout/ai/mobileobject.cpp': {
+        '009344d0': ('FUN_009344a0', 'Package', {'c': 1}),
+        '00935480': ('GetCurrentPackage', 'xPkg', {'this': 1}),
+    },
+    'src/fallout/ai/processlists.cpp': {
+        '00973590': ('FUN_009344a0', None, {'((::Actor*)actor)': 3}),
+        '00976680': ('FUN_009344a0', 'Obj', {'objB4': 3, 'item5': 2}),
+        '00971c30': ('FUN_009344a0', 'ZPack', {'actor': 1}),
+        '009719e0': ('GetCurrentPackage', None, {'pActor': 1}),
+        '009711e0': ('GetExtra', 'R9711', {'ref': 1}),
+        '0096f600': ('GetProcessTarget', 'SandboxTargetInfo',
+                     {'((ActorTargetSource*)bed1)': 4, '((ActorTargetSource*)ti6)': 3}),
+        '00972840': ('Package', 'PackageView', {'actor': 2}),
+    },
+    'src/fallout/ai/sandboxpackage.cpp': {
+        '009f5070': ('FUN_009344a0', None, {'actor': 1}),
+        '009f56b0': ('GetCurrentPackage', None, {'state.actor': 1}),
+        '009f4700': ('GetCurrentPackage', None, {'apActor': 2}),
+        '009f54d0': ('GetCurrentPackage', None, {'apActor': 1}),
+        '009f43c0': ('GetProcessTarget', 'SandboxTargetInfo', {'((ActorTargetSource*)apActor)': 1}),
+    },
+    'src/fallout/interface/menus/companionwheelmenu.cpp': {
+        '00756980': ('FUN_009344a0', None, {'player2': 5}),
+    },
+    'src/fallout/interface/menus/dialogmenu.cpp': {
+        '00761A20': ('GetCurrentPackage', None, {'apSpeaker': 1}),
+    },
+    'src/fallout/magic/magicballprojectile.cpp': {
+        '00933d20': ('GetCurrentPackage', None, {'first7': 1, 'second': 1}),
+    },
+    'src/fallout_shared/bgsdehydration.cpp': {
+        '005fa330': ('FUN_009344a0', None, {'pkActivator': 1, 'pkActorVal': 3}),
+    },
+    'src/fallout_shared/modelloader.cpp': {
+        '004419a0': ('GetCurrentPackage', 'MLPackage', {'pTaskActor': 1}),
+    },
+    'src/fallout_shared/package.cpp': {
+        '006784f0': ('GetCurrentPackage', 'PickPackage', {'actor': 1}),
+    },
+    'src/fallout_shared/package_rtti_variant.cpp': {
+        '008bed50': ('GetCurrentPackage', 'P', {'this': 4, 'locationX': 1}),
+    },
+    'src/fallout_shared/packagelist.cpp': {
+        '0067e780': ('GetCurrentPackage', None, {'apActor': 1}),
+        '0067ec40': ('GetCurrentPackage', None, {'actor': 1}),
+    },
+    'src/fallout_shared/tesconditionfunctions.cpp': {
+        '005a1770': ('FUN_009344a0', None, {'pActor': 1}),
+        '005a0b60': ('GetSub', 'Sub', {'sel': 2}),
+    },
+    'src/fallout_shared/tesnpc.cpp': {
+        '00606540': ('FUN_009344a0', None, {'actor': 1}),
+    },
+    'src/fallout_shared/tesobjectrefr.cpp': {
+        '00935f60': ('FUN_009344a0', 'DlgPackage', {'this': 2}),
+        '005710c0': ('FUN_009344a0', 'ModelEquipment', {'actor89': 1}),
+    },
+    'src/fallout_shared/tesobjectweap.cpp': {
+        '00523150': ('GetCurrentPackage', 'FirePackage', {'actor19': 1}),
+    },
+    'src/fallout_shared/tessaveloadgame.cpp': {
+        '008591b0': ('FUN_009344a0', None, {'actor': 1}),
+    },
+    'src/fallout_shared/tesscriptfunctions.cpp': {
+        '005c8740': ('GetAssignedPackage', 'Package', {'actor3': 1}),
+    },
+    'src/havok/unplaced/loadedareabound.cpp': {
+        '00972d30': ('FUN_009344a0', None, {'j': 1}),
+    },
+    'src/staging/blk_00880000_od.cpp': {
+        '008855f0': ('FUN_009344a0', 'TargetInfo', {'this': 1}),
+    },
+    'src/staging/blk_008a0000_od.cpp': {
+        '008bf500': ('GetCurrentPackage', 'CurPkg', {'this': 2}),
+    },
+    'src/staging/blk_00960000_od.cpp': {
+        '00967da0': ('FUN_009344a0', 'void', {'ref': 1}),
+    },
+}
+
+
+def current_package_calls(s, path):
+    if path not in CURRENT:
+        return s
+    if path == 'src/fallout/ai/actor.cpp':
+        s = edit(s, 'fnv_008bcc80::FUN_009344a0(this)',
+                 'static_cast<::MobileObject*>(this)->GetCurrentPackage()')
+        s += '\nstatic_assert(offsetof(::MobileObject, pCurrentProcess) == 0x68);\n'
+    elif path == 'src/fallout/ai/mobileobject.cpp':
+        # The PC dialogue check calls the same read-only, non-const method.
+        s = edit(s, 'TESPackage* package = GetCurrentPackage();',
+                 'TESPackage* package = const_cast<MobileObject*>(this)->GetCurrentPackage();')
+    elif path in ('src/fallout/interface/menus/dialogmenu.cpp',
+                  'src/fallout_shared/package_rtti_variant.cpp'):
+        s = '#include "MobileObject.h"\n' + s
+    for address, (method, view, receivers) in CURRENT[path].items():
+        # TESNPC has an earlier forward declaration with the same marker.
+        start = s.rindex('// @fnv 0x' + address)
+        end = s.index('\n}', start)
+        body = s[start:end]
+        for receiver, count in receivers.items():
+            prefix = '' if receiver == 'this' else receiver.removesuffix('->') + '->'
+            old = prefix + method + '()'
+            ptr = receiver.removesuffix('->')
+            call = f'reinterpret_cast<::MobileObject*>({ptr})->GetCurrentPackage()'
+            if view:
+                call = f'reinterpret_cast<{view}*>({call})'
+            body, found = re.subn(r'(?<![\w>.])' + re.escape(old), call, body)
+            if found != count:
+                raise ValueError(f'{path} {address}: expected {count} {old}, found {found}')
+        s = s[:start] + body + s[end:]
+    return s
+
+
 def port_package(s, path):
-    s = view_calls(s, path)
+    s = current_package_calls(view_calls(s, path), path)
     if path == 'src/fallout_shared/package.cpp':
         return s + '\n#include "fnv_x86_package.inl"\n'
     if path == 'src/fallout/ai/middlelowprocess.cpp':

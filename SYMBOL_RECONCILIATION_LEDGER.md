@@ -6723,3 +6723,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7191 sections / 3020 inputs. Still LNK1120. Next: compare
   the related current-package accessors and their underlying calls.
   Link log SHA256: f79dc62a66e197438ee2fdcd6cb922e7ae25f032a5f4f6a1ab10d61912155b96.
+
+### 2026-12-27: Win32 MobileObject current AI package
+
+* 009344A0: use the existing nonvirtual MobileObject method for 126
+  calls across 29 units. Preserve local result views and the separate
+  process methods. PC reads +0x68 or returns null, then calls +0x27C.
+  Verified the offset assertion in the generated actor unit. The two
+  mixed HighProcess callers retain 6 and 2 reads respectively.
+* All 5690 existing external bodies retained their instructions. Exactly
+  126 calls redirected; the five other changed relocation spellings are
+  the same private ValidLevel body (identical code, no relocations).
+  test_x86_package /Od and /O2 passed missing process, null and live
+  package, virtual dispatch, unchanged actor, dialogue, signed type and
+  table tests. CRT checks and standalone Gamebryo base (0/0) passed.
+* Strict ncmp27us -> ncmp27ut: 118453 -> 118398 (-55), mentions
+  152196 -> 152130, no additions. Same 526 duplicates, 1390 startup
+  names / 7191 sections / 3020 inputs. Still LNK1120. Next: check the
+  actor process readers separately from other +0x68 fields.
+  Link log SHA256: 4b58d30eba385c902468f9ce73445a10011c383f2285f01badbc04e745a12399.

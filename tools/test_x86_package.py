@@ -15,6 +15,13 @@ def run():
     source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     start = source.index('const char* B88B7F0Process::GetPackageTypeName()')
     reader = source[start:source.index('\n}', start) + 2]
+    start = source.index('struct _Proc9344a0\n{')
+    current = source[start:source.index('\n}', source.index('// @fnv 0x009344a0', start)) + 2]
+    mobile = 'src/fallout/ai/mobileobject.cpp'
+    source = port_source((ROOT / mobile).read_text(encoding='latin1'), mobile, 'x86')
+    start = source.index('bool MobileObject::IsCombatStateActive() const')
+    dialogue = source[start:source.index('\n}', start) + 2]
+    traps = '\n'.join(f'void _Proc9344a0::v{i:02}() {{ assert(false); }}' for i in range(159))
     with TemporaryDirectory(prefix='fnv-packages-') as tmp:
         cpp = Path(tmp) / 'package.cpp'
         cpp.write_text(r'''
@@ -39,10 +46,44 @@ struct B88B7F0Process {
     PackageProvider* m_pkPackage;
     const char* GetPackageTypeName();
 };
-''' + reader + r'''
+struct _Proc9344a0;
+struct MobileObject {
+    unsigned char prefix[0x68];
+    _Proc9344a0* process;
+    unsigned char suffix[0x1c];
+    TESPackage* GetCurrentPackage();
+    bool IsCombatStateActive() const;
+};
+''' + reader + '\n' + current + '\n' + traps + '\n' + dialogue + r'''
+
+// The private process view must dispatch through slot 159, never slot 139.
+static TESPackage* currentPackage;
+static unsigned calls;
+static _Proc9344a0* expected;
+TESPackage* _Proc9344a0::GetCurrentPackage() {
+    assert(this == expected);
+    ++calls;
+    return currentPackage;
+}
 
 int main() {
     TESPackage pkg;
+    _Proc9344a0 proc;
+    expected = &proc;
+    MobileObject actor;
+    std::memset(&actor, 0x5a, sizeof(actor));
+    actor.process = nullptr;
+    assert(!actor.GetCurrentPackage() && !actor.IsCombatStateActive() && calls == 0);
+    actor.process = &proc;
+    const MobileObject original = actor;
+    assert(!actor.GetCurrentPackage() && calls == 1);
+    currentPackage = &pkg;
+    assert(actor.GetCurrentPackage() == &pkg && calls == 2);
+    pkg.type = 28;
+    assert(actor.IsCombatStateActive() && calls == 3);
+    pkg.type = 27;
+    assert(!actor.IsCombatStateActive() && calls == 4);
+    assert(!std::memcmp(&actor, &original, sizeof(actor)));
     std::memset(&pkg, 0xa5, sizeof(pkg));
     for (int value = 0; value < 256; ++value) {
         pkg.type = static_cast<unsigned char>(value);
@@ -81,7 +122,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 package test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: signed package byte and name table passed')
+            print(f'Win32 /{opt}: current package, dialogue, signed byte and name table passed')
 
 
 if __name__ == '__main__':
