@@ -8083,3 +8083,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. No Bethesda
   module units affected. Still LNK1120.
   Link log SHA256: 6103cd4535569f8469e479dae59e892bf84a3ac99964ce29c44388397feac225.
+
+### 2026-12-27: Win32 image reader registration and compressed formats
+
+* 00A7B110 requests 0x180 from 011F6238 / 00AA3E40 for each of BMP,
+  TGA and DDS. Use their constructors in 1418, preserving all three null
+  branches and head insertions. Checked allocation sizes and guards in
+  code. Pending reader vtables still preclude testing actual registration.
+* 00A7B0B0 and 00A7AFF0 use the same node pool: 0043A010 and 00B71300
+  share 011C5F58. Matched BSCore 0021 allocator methods. Return each node
+  before slot-zero destruction, flag 1. Reader probe /Od and /O2 tested
+  LIFO, reusing a slot during destruction, null entries, final non-owning
+  sweep and repeated cleanup. Test payloads only, not actual reader files.
+* DXT1/3/5 at 011AA498/4E0/528 match PC data byte for byte, including
+  zero bits per pixel. 44 format references in 1322/1418/1422/1474 kept
+  the same offsets and instruction bytes. Re-ran DXT, packed colors and
+  checkerboards /Od and /O2 with the shared compressed formats.
+* Strict ncmp27yb -> ncmp27yd: 117427 -> 117413 (-14), 150416 -> 150393
+  mentions, no additions. Same 525 duplicates, 1384 startup names and
+  7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
+  Next: reader virtual methods, converter base and embedded NIF reader.
+  Link log SHA256: f644cc4355cce6c284889d5e215c0daab27d4de2306e1ea5be8be51fff76bade.

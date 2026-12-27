@@ -30,6 +30,8 @@ def operations():
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),
+        method(convert, 'static __forceinline void DestroyImageReader('),
+        '#include "fnv_image_reader_list.inl"',
         method(dds, 'NiPixelFormat __stdcall NormalizePixelFormat('),
         dds[dds.index('using ChannelInfo ='):dds.index('// Reads packed pixel data from stream')],
         method(settings, 'void __cdecl ReleasePendingTable()'),

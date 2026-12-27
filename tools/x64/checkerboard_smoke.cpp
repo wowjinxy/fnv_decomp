@@ -23,8 +23,54 @@ void NiStream::WriteFixedString(const NiFixedString&) { std::abort(); }
 void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned char, unsigned*) { std::abort(); }
 
 #include "NiDevImageConverter.h"
+#include "NiImageReader.h"
+#include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"
+
+// PC slot 0 is the scalar deleting destructor, called with flags=1.
+struct ReaderProbe {
+    FnvReaders::List* list;
+    FnvReaders::Node* slot;
+    unsigned remaining;
+    bool destroyed = false;
+    virtual void* Destroy(unsigned flags) {
+        assert(flags == 1 && !destroyed && list->m_kItemCount.m_uiCount == remaining);
+        assert(!list->m_pkHead || !list->m_pkHead->m_pkPrev);
+        assert(bool(list->m_pkTail) == bool(remaining));
+        void* recycled = list->m_kItemCount.Allocate();
+        assert(recycled == slot);
+        list->m_kItemCount.Deallocate(recycled);
+        destroyed = true;
+        return this;
+    }
+};
+
+static void CheckReaders()
+{
+    FnvReaders::List list{};
+    ReaderProbe probes[3];
+    for (unsigned i = 0; i != 3; ++i) {
+        auto& reader = probes[i];
+        reader.remaining = i;
+        reader.list = &list;
+        FnvReaders::Push(list, reinterpret_cast<NiImageReader*>(&reader));
+        reader.slot = list.m_pkHead;
+        assert(list.m_pkTail == probes[0].slot && !list.m_pkTail->m_pkNext);
+        assert(!i || probes[i-1].slot->m_pkPrev == reader.slot);
+    }
+    FnvReaders::Push(list, nullptr);
+    FnvReaders::Clear(list);
+    for (auto& reader : probes)
+        assert(reader.destroyed);
+    FnvReaders::Clear(list);
+    assert(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
+    // The final non-owning sweep never dispatches to a reader.
+    FnvReaders::Push(list, reinterpret_cast<NiImageReader*>(&probes[0]));
+    list.m_kItemCount.m_uiCount = 0;
+    FnvReaders::Clear(list);
+    assert(!list.m_pkHead && !list.m_pkTail);
+}
 
 static void CheckPackedColors()
 {
@@ -73,6 +119,7 @@ int main()
     using namespace FnvTexture;
     CheckPackedColors();
     CheckTextureCodec();
+    CheckReaders();
     using F = NiPixelFormat;
     const F* indexed[] = {&FnvPixel::Pal4, &FnvPixel::Pal4Alpha, &FnvPixel::Pal8, &FnvPixel::Pal8Alpha};
     for (unsigned i = 0; i < 4; ++i) {

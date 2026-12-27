@@ -1,4 +1,4 @@
-"""Win32 views of the Gamebryo pixel descriptors at 011AA180..011AA32B."""
+"""Win32 views of the Gamebryo palette, direct-color and DXT descriptors."""
 import re
 
 from x86_doors import block, edit
@@ -6,6 +6,7 @@ from x86_texture_codec import texture_codec
 
 MAIN = 'src/gamebryo2.2/corelibs/nimain/'
 USERS = {
+    'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer.cpp',
     'src/bsshader/bsshadermanager_nogf_variant.cpp',
     'src/fallout/misc/saveload/bgssaveloadheader.cpp',
     'src/fallout_shared/facegen/bsfacegenmanager.cpp',
@@ -25,6 +26,9 @@ NAMES = {
     'kBGRA32': 'Rgba32', 'kBGR888': 'Rgb24',
     'gNiPoint3StartupSrc': 'Rgba32', 'SOURCE_FORMAT_RGB': 'Rgba32',
     'kScreenshotPixelFormat': 'Rgb24',
+    'DAT_011aa498': 'Dxt1', 'DAT_011aa4e0': 'Dxt3', 'DAT_011aa528': 'Dxt5',
+    'kDXT1': 'Dxt1', 'kDXT3': 'Dxt3', 'kDXT5': 'Dxt5',
+    'g_kFmtDXT1_a78a50': 'Dxt1', 'g_kFmtDXT3_a78a50': 'Dxt3', 'g_kFmtDXT5_a78a50': 'Dxt5',
 }
 
 
@@ -75,5 +79,7 @@ def pixel_formats(text, path):
     for old, new in NAMES.items():
         if old in text:
             text = text.replace(f'extern const NiPixelFormat {old};\n', '')
+            if path == MAIN + 'niddsreader.cpp':
+                text = text.replace(f'extern NiPixelFormat {old};\n', '')
             text = re.sub(rf'\b{old}\b', 'FnvPixel::' + new, text)
     return ('#include "fnv_pixel_formats.h"\n' if path in USERS else '') + text

@@ -18,6 +18,7 @@ public:
                     '    unsigned char m_base[0x780 - sizeof(NiImageConverter)];\n'
                     '    PixelDataExpander m_kPixelDataExpander;')
     if path == MAIN + 'nidevimageconverter.cpp':
+        text = reader_list(text)
         text = edit(text, 'void __fastcall InitializeConverterCodec(void*) throw();', '')
         text = edit(text, 'InitializeConverterCodec(&self->m_kPixelDataExpander);',
                     '::new (&self->m_kPixelDataExpander) PixelDataExpander;')
@@ -30,9 +31,56 @@ static_assert(offsetof(NiDevImageConverter, m_kImageReaderList) == 0x990);
 '''
     if path == MAIN + 'nitexturecodec.cpp':
         return expand(text)
+    if path == MAIN + 'niddsreader.cpp':
+        # Construct where the real reader types are visible. All three PC
+        # calls request 0x180 even when the last used field ends earlier.
+        return text + '''
+namespace FnvReaders {
+template<class T> static NiImageReader* Create()
+{
+    static_assert(sizeof(T) <= 0x180);
+    void* memory = g_memoryManager.Game_DoHeapAlloc(0x180);
+    return memory ? ::new (memory) T : nullptr;
+}
+NiImageReader* CreateBmp() { return Create<NiBMPReader>(); }
+NiImageReader* CreateTga() { return Create<FUN_00a8d750>(); }
+NiImageReader* CreateDds() { return Create<FUN_00a8c190>(); }
+}
+'''
     if path == 'src/staging/blk_00a80000_o2.cpp':
         return decoders(text)
     return text
+
+
+def reader_list(text):
+    text = block(text, 'template <class T> struct PoolAllocatorBase',
+                 'void __fastcall FUN_00a76680', '''#include "fnv_image_reader_list.inl"
+
+extern int DAT_0109d9c4;
+''')
+    text = block(text, '    while (m_kImageReaderList.m_kItemCount.m_uiCount)',
+                 '    typedef void(__fastcall * InitCapsFn)(void*);',
+                 '    FnvReaders::Clear(m_kImageReaderList);\n')
+    text = block(text, 'struct NodePoolView\n', 'void __cdecl _delete(void*, unsigned int);', '''
+// 00A7B0B0
+void __thiscall NiDevImageConverter::PushImageReaderNode(NiImageReader* reader)
+{
+    FnvReaders::Push(m_kImageReaderList, reader);
+}
+
+''')
+    text = block(text, 'struct ReaderAllocator\n', 'void __fastcall InitializeConverterBase(', '''
+namespace FnvReaders {
+NiImageReader* CreateBmp();
+NiImageReader* CreateTga();
+NiImageReader* CreateDds();
+}
+''')
+    return block(text, '    self->m_kImageReaderList.AddHead(new (DAT_011f6238.',
+                 '    return self;', '''    FnvReaders::Push(self->m_kImageReaderList, FnvReaders::CreateBmp());
+    FnvReaders::Push(self->m_kImageReaderList, FnvReaders::CreateTga());
+    FnvReaders::Push(self->m_kImageReaderList, FnvReaders::CreateDds());
+''')
 
 
 def decoders(text):

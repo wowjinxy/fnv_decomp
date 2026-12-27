@@ -22,4 +22,10 @@ F Pal8{F::FORMAT_PAL, 8, index8, empty, empty, empty};
 F Pal8Alpha{F::FORMAT_PALALPHA, 8, index8, empty, empty, empty};
 F Rgba32{F::FORMAT_RGBA, 32, red, green, blue, alpha};
 F Rgb24{F::FORMAT_RGB, 24, red, green, blue, empty};
+
+// 011AA498/4E0/528: block size is selected by format, not a pixel stride.
+constexpr C compressed{F::COMP_COMPRESSED, F::REP_COMPRESSED, 0, true, 0};
+F Dxt1{F::FORMAT_DXT1, 0, compressed, empty, empty, empty};
+F Dxt3{F::FORMAT_DXT3, 0, compressed, empty, empty, empty};
+F Dxt5{F::FORMAT_DXT5, 0, compressed, empty, empty, empty};
 }

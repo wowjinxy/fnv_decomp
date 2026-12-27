@@ -9,10 +9,10 @@ static void CheckTextureCodec()
         assert(codec.table[i].first == (i & 15) * 17);
         assert(codec.table[i].second == (i >> 4) * 17);
     }
-    for (auto format : {F::FORMAT_DXT1, F::FORMAT_DXT3, F::FORMAT_DXT5}) {
-        F compressed = FnvPixel::Rgba32;
-        compressed.m_eFormat = format;
-        compressed.m_ucBitsPerPixel = format == F::FORMAT_DXT1 ? 4 : 8;
+    for (const F& compressed : {FnvPixel::Dxt1, FnvPixel::Dxt3, FnvPixel::Dxt5}) {
+        const auto format = compressed.m_eFormat;
+        assert(compressed.IsCompressed() && !compressed.m_ucBitsPerPixel);
+        assert(compressed.m_akComponents[0].m_eComponent == F::COMP_COMPRESSED);
         NiPixelData source(5, 6, compressed, 3, 2);
         // 5x6: full, right, bottom and corner blocks. Then 2x3 and 1x1.
         const unsigned bytes = format == F::FORMAT_DXT1 ? 8 : 16;
@@ -71,10 +71,7 @@ static void CheckTextureCodec()
     }
     // Reuse the same codec after DXT5: DXT1 must clear the alpha callback.
     {
-        F fmt = FnvPixel::Rgba32;
-        fmt.m_eFormat = F::FORMAT_DXT1;
-        fmt.m_ucBitsPerPixel = 4;
-        NiPixelData source(4, 4, fmt, 1, 1);
+        NiPixelData source(4, 4, FnvPixel::Dxt1, 1, 1);
         unsigned char* p = source.GetPixels(0, 0);
         p[0] = p[1] = 255;
         p[2] = p[3] = 0;
@@ -88,9 +85,7 @@ static void CheckTextureCodec()
         const unsigned char clear[] = {248,254,248,0};
         assert(!memcmp(image->GetPixels(0, 0) + 12, clear, sizeof(clear)));
         delete image;
-        fmt.m_eFormat = F::FORMAT_DXT5;
-        fmt.m_ucBitsPerPixel = 8;
-        NiPixelData alpha(4, 4, fmt, 1, 1);
+        NiPixelData alpha(4, 4, FnvPixel::Dxt5, 1, 1);
         p = alpha.GetPixels(0, 0);
         memset(p, 0, 16);
         p[0] = p[1] = 99;
