@@ -6614,3 +6614,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   -> 1391 (Setting g_011c5724) / 7190 sections / 3020 inputs.
   Still LNK1120. Next: verified fixed 0.2f reads at 0101DF44.
   Link log SHA256: cc855cb3799d5c756340a7108067e3fa7a1f6eb84f84e37266f2e4ba063b5f3b.
+
+### 2026-12-27: Win32 fixed float reads and Havok MOPP split parameters
+
+* PC read-only data 0101DF44 (0.2f), 0101E2BC (0.1f), 010181BC
+  (0.05f). Keep the first distinct from mutable fAnimationDefaultBlend,
+  even for callers named g_011c56fc_arg1. Verified the 14 direct
+  0.2f reads in ten units, including the SpeedTree leaf constructor.
+  00DD50F0 uses 0.1f by default, 0.2f in mode 0, 0.05f in mode 1.
+* All 2469 external function bodies kept their instruction bytes;
+  inspected the new constant targets in COFF. test_float_literals.py
+  passed /Od and /O2 (00CD8A10 defaults and MOPP modes -1 to 2).
+  CRT checks passed, Gamebryo base 0/0. No modular units affected.
+* Strict ncmp27uk -> ncmp27um: 118587 -> 118581 (-6), mentions
+  152403 -> 152391. No additions; identical 526 duplicates and 1391
+  startup names / 7190 sections / 3020 inputs. Still LNK1120.
+  Next: check the remaining 0101E2BC and 010181BC users individually.
+  Link log SHA256: 8642ded431bb5284a0698fe4b5fc14df49bb9108fc2e405f1d37cfdaa672aa77.
