@@ -164,6 +164,7 @@ from x86_actor_skills import port_actor_skills
 from x86_npc_class import port_npc_class
 from x86_form_stream import port_form_stream
 from x86_stream_reads import port_stream_reads
+from x86_system_file import system_file
 from x86_ni_stricmp import ni_stricmp
 from x86_tga_rows import tga_rows
 from x86_dds_formats import dds_formats
@@ -1381,6 +1382,7 @@ def port_source(source, relative, arch='x64'):
         result = port_npc_class(result, relative)
         result = port_form_stream(result, relative)
         result = port_stream_reads(result, relative)
+        result = system_file(result, relative)
         result = ni_stricmp(result, relative)
         result = tga_rows(result, relative)
         result = dds_formats(result, relative)

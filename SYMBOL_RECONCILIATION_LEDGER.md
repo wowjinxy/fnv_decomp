@@ -8440,3 +8440,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved with eight libraries. Still LNK1120. Next: connect the
   BSSystemFile constructor, open, write, seek and close; no BMP test yet.
   Link log SHA256: 8ff73a133728c5b8b3e91b1f4edd816dd55dde47b1558abffdcd65b5cd559af2.
+
+### 2026-12-27: Win32 BSSystemFile and screenshot writes
+
+* Rebuilt units 234,741,2691,2741,2745,2939,2967. PC 00B00900/950,
+  00AFEAC0 through 00AFF090 and four public wrappers use a 14h-byte
+  object. Preserve append retry, async refusal, DWORD transfer sizes,
+  64-bit offsets/count outputs and unconditional handle close.
+* tools/test_x86_system_file.py passed /Od and /O2, including actual
+  files, failed opens and seeks, append, sharing, async, truncation
+  and all 78 bytes written by the isolated 4x2 bitmap path. No renderer
+  or end-to-end game capture tested.
+* Strict ncmp27zsa -> ncmp27zsb: 117174 -> 117158 (-16), 150109 ->
+  150092 mentions. No additions; duplicates 525, startup 1383 unchanged
+  (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed. All 255
+  mod27zsb probes duplicate-free; 128 using BSSystem exchange four
+  imports for their actual outside providers, 127 unchanged; 5591 total.
+  Still LNK1120. Next: remove duplicate monitor variant definitions.
+  Link log SHA256: 3298207f52fc1c58b6619f9d0388d7adcd07eb12a9e5ec9e302820ca08b72528.
