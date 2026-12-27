@@ -23,6 +23,9 @@ def record_include(depth=''):
 
 
 def reference(text):
+    text = block(text, 'namespace fnv_00578870 {', '}  // namespace fnv_00578870',
+                 '#include "fnv_reference_map_name.inl"\n')
+    text = edit(text, '}  // namespace fnv_00578870', '')
     # The second declaration belongs to a private namespace.
     start = text.index('struct TeleportableReference\n{')
     text = text[:start] + record_include() + text[text.index('};', start) + 2:]
@@ -40,6 +43,7 @@ def reference(text):
 def port_doors(text, path):
     if path == 'include/TESObjectREFR.h':
         text = edit(text, '    ExtraRadioData* GetExtraRadioData();',
+                    '    void GetMapNameForLocation(::BSStringT<char>&);\n'
                     '    TeleportableReference* GetTeleport();\n'
                     '    const NiPoint3& GetLinkedDoorTeleportPosition();\n'
                     '    const NiPoint3& GetLinkedDoorTeleportRotation();\n'
@@ -47,6 +51,8 @@ def port_doors(text, path):
     elif path == 'include/ExtraDataList.h':
         text = edit(text, '    ExtraRadioData* GetExtraRadioData();', '    TeleportableReference* GetTeleport();')
     elif path == SHARED + RECORD:
+        text = edit(text, '    TESForm* GetTeleportDestinationForm(void);',
+                    '    void GetTeleportCellMapName(::BSStringT<char>&);\n    TESForm* GetTeleportDestinationForm(void);')
         text = edit(text, '    DoorCell* DoorTeleportData_GetTeleportCell(void);',
                     '    TESObjectCELL* GetTeleportCell();\n    void* GetTeleportSpace();')
         text += """
@@ -66,12 +72,16 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
     elif path == SHARED + 'tesobjectrefr.cpp':
         return reference(text)
     elif path == SHARED + 'teleportdata.cpp':
+        text = edit(text, record_include(), record_include() + '#include "TESObjectCELL.h"\n')
+        text = block(text, 'extern const char $SG4382[];', 'struct UnkArg\n',
+                     '#include "fnv_teleport_map_name.inl"\n\n')
         text = edit(text, 'DoorCell* TeleportableReference::DoorTeleportData_GetTeleportCell(void)',
                     'TESObjectCELL* TeleportableReference::GetTeleportCell()')
         text = edit(text, 'return (DoorCell*)m_pLinkedDoorReference->GetParentCell();',
                     'return m_pLinkedDoorReference->GetParentCell();')
-        text = edit(text, 'cell = DoorTeleportData_GetTeleportCell();',
-                    'cell = reinterpret_cast<DoorCell*>(GetTeleportCell());')
+        text = edit(text, '    DoorCell* cell;', '    TESObjectCELL* cell;')
+        text = edit(text, 'cell = DoorTeleportData_GetTeleportCell();', 'cell = GetTeleportCell();')
+        text = edit(text, 'cell = (DoorCell*)apDoorRef->GetParentCell();', 'cell = apDoorRef->GetParentCell();')
         text = block(text, 'struct Callee_575ca0\n', 'unsigned int __fastcall _FNV_GetFormID',
                      '// 0043A3F0\nvoid* TeleportableReference::GetTeleportSpace()\n'
                      '{\n    return m_pLinkedDoorReference ? m_pLinkedDoorReference->GetSpace() : nullptr;\n}\n\n')
@@ -139,7 +149,7 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
                     'ptargref->GetLinkedDoorTeleportPosition()')
     elif path in RADIO_LABELS:
         text = edit(text, 'GetExtraRadioData()', 'GetTeleport()', RADIO_LABELS[path])
-    return door_consumers(text, path)
+    return door_record_users(door_consumers(text, path), path)
 
 
 RADIO_LABELS = {
@@ -241,3 +251,66 @@ def door_consumers(text, path):
     else:
         return text
     return '#include "TESObjectREFR.h"\n#include "fnv_door_point.h"\n' + text
+
+
+def door_record_users(text, path):
+    if path == AI + 'highprocess.cpp':
+        # 008DDDF0 tests the *source* record only; do not substitute the
+        # zero-fallback getter or cache the far side across other calls.
+        text = edit(text, 'struct FleeHandle120;\n', '')
+        text = block(text, 'struct FleeHandle120 {', 'struct Request120;', '')
+        text = edit(text, 'FleeHandle120* handle32 = (FleeHandle120*)destination12->FUN_00568e50();',
+                    'auto* handle32 = destination12->GetTeleport();')
+        point = 'handle32->m_pLinkedDoorReference->GetTeleport()->position'
+        old = 'handle32->Modelloader_GetReferencedThis()->FUN_00568e50()->FUN_00717e50()'
+        text = edit(text, 'squared39 = (' + old + ' - (*(const V120*)((const MobileObject*)actor)->GetPos())).FUN_00457990();',
+                    '{\n                    const ::NiPoint3 delta = ' + point + ' - *static_cast<const ::MobileObject*>(actor)->GetPos();\n'
+                    '                    squared39 = delta.ComputeMagnitude();\n                }')
+        text = edit(text, 'Target120(' + old + ', destination12)',
+                    'Target120(fnvDoorPoint<V120>(' + point + '), destination12)')
+        text = edit(text, '!reference28->FUN_00568e50()', '!reference28->GetTeleport()')
+        return record_include('../../fallout_shared/') + '#include "fnv_door_point.h"\n' + text
+    if path == AI + 'processlists.cpp':
+        text = block(text, 'struct Z9715\n', 'struct Obj9715 : Mob9715', '')
+        text = edit(text, '    Z9715* FUN_00568e50();\n', '')
+        text = edit(text, 'Z9715* obj48 = nodeVal->FUN_00568e50();',
+                    'auto* obj48 = reinterpret_cast<::TESObjectREFR*>(nodeVal)->GetTeleport();')
+        text = edit(text, 'obj4c = obj48->Modelloader_GetReferencedThis();',
+                    'obj4c = reinterpret_cast<W9715*>(obj48->m_pLinkedDoorReference);')
+        return record_include('../../fallout_shared/') + text
+    if path == SHARED + 'pathfinding/pathbuilder.cpp':
+        text = block(text, 'struct RouteCell\n', 'struct RouteInfos\n', 'struct RoutePortal;\n')
+        text = edit(text, 'portalRes->FUN_00568e50()->FUN_00717e50()',
+                    'fnvDoorPoint<RoutePoint>(reinterpret_cast<::TESObjectREFR*>(portalRes)->GetTeleport()->position)', 2)
+        return record_include('../') + text
+    if path == SHARED + 'doorlock.cpp':
+        text = block(text, 'struct Position\n{\n    NiPoint3& FUN_00717e50();', 'struct Location\n', 'struct Door;\n')
+        return edit(text, 'doors.FUN_00877a30(i)->FUN_00568e50()->FUN_00717e50()',
+                    'reinterpret_cast<::TESObjectREFR*>(doors.FUN_00877a30(i))->GetTeleport()->position')
+    if path == SHARED + 'tesscriptfunctions.cpp':
+        text = edit(text, '    ExtraLock* FindExtraLock();\n', '')
+        text = edit(text, 'ExtraLock* pExtra = apRefObject->FindExtraLock();',
+                    'auto* pExtra = apRefObject->GetTeleport();')
+        text = edit(text, 'struct UnlockDoorAccess { void SetConnectedCellsPublic(TESObjectREFR*, bool); };\n', '')
+        text = edit(text, '    UnlockDoorAccess* FUN_00568e50();\n', '')
+        text = edit(text, 'UnlockDoorAccess* ptel = ((UnlockRefAccess*)apRefObject)->FUN_00568e50();',
+                    'auto* ptel = apRefObject->GetTeleport();')
+        text = edit(text, 'class S00568e50 { public: int FUN_00568e50();', 'class S00568e50 { public:')
+        text = edit(text, 'int aux3 = ((S00568e50*)refr6)->FUN_00568e50();', 'auto* aux3 = refr6->GetTeleport();')
+        text = edit(text, '((S59450*)aux3)->Modelloader_GetReferencedThis()', 'aux3->m_pLinkedDoorReference', 2)
+        return record_include() + text
+    if path == 'src/fallout/interface/menus/mapmenu.cpp':
+        text = block(text, 'struct DoorInfoView\n', 'struct MarkerRefView : TESObjectREFR', '')
+        text = edit(text, '    DoorInfoView* FUN_00568e50();\n', '')
+        text = edit(text, 'DoorInfoView* f = e->FUN_00568e50();', 'auto* f = e->GetTeleport();')
+        text = edit(text, 'f->SetString(locationName);', 'f->GetTeleportCellMapName(locationName);')
+        text = block(text, 'struct TargetPtr\n', 'struct HitList\n', 'struct SearchHit;\n')
+        text = block(text, 'struct RefHandle053\n', '    bool TESObjectREFR_GetInterior();',
+                     'struct Ref053 : TESObjectREFR\n{\n')
+        old = '->FUN_00568e50()->Modelloader_GetReferencedThis()'
+        hit = '*results.hits.BSSimpleArray_TeleportLink_1024_GetLast()'
+        text = edit(text, '(' + hit + ')' + old,
+                    'reinterpret_cast<Reference*>(reinterpret_cast<::TESObjectREFR*>(' + hit + ')->GetTeleport()->m_pLinkedDoorReference)')
+        text = edit(text, old, '->GetTeleport()->m_pLinkedDoorReference', 5)
+        return record_include('../../../fallout_shared/') + text
+    return text

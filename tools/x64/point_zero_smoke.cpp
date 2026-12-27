@@ -12,13 +12,23 @@ int DAT_010f1854 = 123;
 #include <mutex>
 
 // Test-only records. The generated wrappers, list walk and two-hop
-// lookup are production bodies. No game registry or virtual dispatch.
+// lookup are production bodies. No game registry; instrument world slot 78.
+template<class T> struct BSStringT {
+    const T* value = nullptr;
+    void Set(const T* text, int length) { assert(length == 0); value = text; }
+};
+struct TESFullName { const char* GetFullName() { return "Interior"; } };
+struct TESWorldSpace { void** table; };
+struct TESObjectCELL;
 struct TESObjectREFR;
 struct TeleportableReference {
     TESObjectREFR* m_pLinkedDoorReference = nullptr;
     NiPoint3 position, rotation;
     unsigned char flags = 0;
     void* GetTeleportSpace();
+    TESObjectCELL* GetTeleportCell();
+    void SetConnectedCellsPublic(TESObjectREFR*, bool);
+    void GetTeleportCellMapName(BSStringT<char>&);
 };
 struct BSExtraData {
     virtual ~BSExtraData() = default;
@@ -35,10 +45,19 @@ struct Radio : BSExtraData {
     RadioReferenceData data{};
     Radio() : BSExtraData(0x68) {}
 };
-struct Cell {
+static int writes;
+struct TESObjectCELL : TESFullName {
     void* world = nullptr;
     void* GetParentWorldSpace() { return world; }
+    bool IsInterior() { return !world; }
+    bool owned = false;
+    unsigned char cCellFlags = 0x25;
+    int order = 0;
+    bool GetOwner() { return owned; }
+    void MarkAsModified(int flag) { assert(flag == 2); order = ++writes; }
+    void SetTempPublic(bool);
 };
+using Cell = TESObjectCELL;
 struct BaseExtraList {
     BSExtraData* pHead = nullptr;
     BSExtraData* GetExtraData(unsigned char);
@@ -62,11 +81,65 @@ struct TESObjectREFR {
     const NiPoint3& GetLinkedDoorTeleportPosition();
     const NiPoint3& GetLinkedDoorTeleportRotation();
     void* GetSpace();
+    Cell* GetParentCell() { return pParentCell; }
+    TESWorldSpace* GetParentWorldSpace() {
+        return pParentCell ? static_cast<TESWorldSpace*>(pParentCell->world) : nullptr;
+    }
+    NiPoint3 pos;
+    const NiPoint3* GetPos() const { return &pos; }
+    void GetMapNameForLocation(BSStringT<char>&);
 };
 #include "point_zero_bodies.inl"
 #include "fnv_extra_teleport.inl"
 #include "fnv_linked_door.inl"
 #include "fnv_reference_space.inl"
+#include "fnv_reference_map_name.inl"
+#include "fnv_teleport_map_name.inl"
+
+static bool __fastcall WorldLabel(TESWorldSpace* world, void*, BSStringT<char>* out, NiPoint3 pos)
+{
+    assert(world->table[78] == reinterpret_cast<void*>(&WorldLabel));
+    assert(pos.x == 3 && pos.y == -7 && pos.z == 9);
+    out->Set("Exterior", 0);
+    return true;
+}
+
+static void CheckCells()
+{
+    TESObjectREFR origin, dest;
+    TeleportableReference data;
+    BSStringT<char> name;
+    data.GetTeleportCellMapName(name);
+    assert(!*name.value);
+    data.m_pLinkedDoorReference = &dest;
+    name.value = "old";
+    data.GetTeleportCellMapName(name);
+    assert(!*name.value);
+    Cell a, b;
+    origin.pParentCell = &a;
+    dest.pParentCell = &b;
+    data.GetTeleportCellMapName(name);
+    assert(!strcmp(name.value, "Interior"));
+    void* table[79]{};
+    table[78] = reinterpret_cast<void*>(&WorldLabel);
+    TESWorldSpace world{table};
+    b.world = &world;
+    dest.pos.x = 3; dest.pos.y = -7; dest.pos.z = 9;
+    data.GetTeleportCellMapName(name);
+    assert(!strcmp(name.value, "Exterior"));
+    a.owned = b.owned = true;
+    data.SetConnectedCellsPublic(nullptr, true);
+    assert(!writes);
+    data.SetConnectedCellsPublic(&origin, true);
+    assert(b.order == 1 && a.order == 2 && a.cCellFlags == 0x65 && b.cCellFlags == 0x65);
+    b.owned = false;
+    data.SetConnectedCellsPublic(&origin, false);
+    assert(writes == 3 && b.cCellFlags == 0x65 && a.cCellFlags == 0x25);
+    data.m_pLinkedDoorReference = nullptr;
+    data.SetConnectedCellsPublic(&origin, false);
+    assert(writes == 4);
+    std::puts("Win32 map labels, slot 78, owned-cell flags and notification order passed.");
+}
 
 static void CheckDoor()
 {
@@ -123,6 +196,7 @@ static void CheckDoor()
 int main()
 {
     CheckDoor();
+    CheckCells();
 
     struct Words { unsigned int x, y, z; };
     const auto words = FnvPoint::ZeroValue<Words>();

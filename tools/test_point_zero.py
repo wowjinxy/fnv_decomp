@@ -26,6 +26,9 @@ def run():
         excerpt('src/fallout_shared/extradatalist.cpp', 'RadioReferenceData* FUN_004182e0_shell::', '\n}'),
         excerpt('src/bssystem/console/bscontentpackage_console.cpp', 'TeleportableReference* TESObjectREFR::GetTeleport()', '\n}'),
         excerpt('src/fallout_shared/teleportdata.cpp', 'void* TeleportableReference::GetTeleportSpace()', '\n}'),
+        excerpt('src/fallout_shared/teleportdata.cpp', 'TESObjectCELL* TeleportableReference::GetTeleportCell()', '\n}'),
+        excerpt('src/fallout_shared/teleportdata.cpp', 'void TeleportableReference::SetConnectedCellsPublic(', '\n}'),
+        excerpt('tools/x64/fnv_native_tes_cell.inl', 'void TESObjectCELL::SetTempPublic(', '\n}'),
     ))
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-zero-') as temp:

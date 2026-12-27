@@ -5457,3 +5457,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers in 7180 sections. LNK1120, no game image. Next check
   the remaining departure-record consumers and AddTeleport separately.
   Link log SHA256: 8d1364712aeec1191126f8e8013da8f9b528d8b083332ca370406dbffceb8656.
+
+### 2026-12-27: Win32 departure records and map labels
+
+* 006C94C0 and 006D4F70 copy position at +4 of the departure record.
+  008DDDF0 follows the +0 reference and reads the destination record
+  twice; retained the original guard and the two distinct reads.
+  Shared the 00568E50 lookup for processes, map waypoints, low path,
+  lock and unlock. Only owner operations set access at 0043A210, first
+  the linked cell then the source, checking ownership separately.
+* 0079D410 -> 0043A2E0 -> 00578870: interior full name, exterior
+  position (slot +1F4) passed by value to world +138, or empty string
+  (01011584). Verified compiled slots, point copy and ret 4. The existing
+  TESFullName::GetFullName link dependency remains; the isolated test
+  supplies the cell name and instruments the world slot, not a UI render.
+* test_point_zero (including actual temporary public flag body) and
+  test_mobile_position passed /Od and /O2; pathing LOS three cycles
+  with zero live objects. 14-provider Gamebryo 0/0. No archive unit
+  changed; added nonvirtual declarations only. Strict ndooruse27d ->
+  ndoorread27b (8 replacements, 3020 objects): 119244 -> 119216
+  (-28 names and mentions), no additions; same 533 duplicates and
+  1414 startup blockers in 7180 sections. LNK1120, no image.
+  Next: verify full-name storage separately; 00568E70 AddTeleport
+  needs allocation, replacement ownership and change notifications.
+  Link log SHA256: 455c33588eb25e7abf8ea42033c8e07c6aef324f5b2e66a365c6d08fb0635aa7.
