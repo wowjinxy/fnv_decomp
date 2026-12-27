@@ -6100,3 +6100,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   / 7184 sections, 3020 inputs, base 0/0. Still LNK1120. Next: check
   remaining Gamebryo move calls against their original enclosing routines.
   Link log SHA256: d0ea9469504c5f3690514c81fd28ef06902ddc339347ae41c66e02f53cc34cae.
+
+### 2026-12-27: Win32 shader and vertex-buffer copies
+
+* 1228/1332/1340/1352/1360: 11 move relocations including SetEntryData
+  (PC 00E82314) and NiMemcpy (00E96203, 00E9643C, 00E965C3). Lock
+  stages from the out pointer to +40; unlock copies +40 to +48 for
+  +4C bytes, clears +48/+4C then releases the lock before the callback.
+* Six HLSL copies: four setters call 00EC65A6, while two diagnostics call
+  00404D80 and discard the destination it returns after calling 00EC65A6.
+  Caller instruction bytes and other targets preserved. /Od and /O2
+  passed strided, zero-count and release tests with real critical section
+  and instrumented unlock, including negative, zero and positive results.
+* Strict ncmp27sw -> sx -> sy: 153151 -> 153140 unresolved mentions.
+  Same 118907 unresolved names, 530 duplicate names, 1409 startup names
+  / 7184 sections, 3020 inputs. CRT checks passed, base 0/0. No EXE.
+  Next: trace remaining typed move callers in staging and Havok.
+  Link log SHA256: 7baf32db8e62f4bfcdb7ea4f9dce3927e95a97d29dde9e8a19b08ba39a211a8d.

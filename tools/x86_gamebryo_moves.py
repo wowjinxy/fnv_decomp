@@ -6,6 +6,11 @@ import re
 # File, enclosing function and call count. These calls all have pointer
 # operands and a byte count. Integer-address and indirect forms are separate.
 CALLS = {
+    'src/gamebryo2.2/corelibs/nianimation/nifloatsextradatapoint3controller.cpp': {'00e8c820': 1},
+    'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolevbmanager.cpp': {'00e8c090': 1, '00e8c0d0': 1, '00e8bff0': 1, '00e8c1e0': 1},
+    'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dpass.cpp': {'00e81ca0': 1},
+    'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dshaderconstantmap.cpp': {'00e81f10': 1, '00e83650': 1},
+    'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dshaderprogramcreatorhlsl.cpp': {'00e95f20': 1},
     'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer.cpp': {'00e78f80': 2, '00e771f0': 2, '00e783b0': 2, '00e78d50': 2, '00e6f4e0': 1},
     'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dshaderprogramcreatorobj.cpp': {'00e98370': 1},
     'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dvertexshader.cpp': {'00e89ba0': 1},
@@ -43,10 +48,31 @@ extern "C" unsigned char DAT_00ff0000;
     expected = CALLS.get(path)
     if not expected:
         return text
+    from x86_doors import edit
+    # Lock returns a Win32 address via the out parameter. Stage into
+    # +40 on lock; copy +40 to the hardware buffer at +48 before unlock.
+    if '00e8bff0' in expected:
+        text = edit(text, 'FUN_00ec44d0(Data(), out, length);',
+                    'FUN_00ec44d0(Data(), reinterpret_cast<const void*>(out), length);')
+    if '00e8c820' in expected:
+        text = edit(text, '    unsigned lockArg;', '    void* lockArg;')
+    # These helpers sit between @fnv markers, outside the preceding function.
+    if '00e81f10' in expected:  # SetEntryData inlined at 00E82314
+        text = edit(text, '_memmove(entry->m_pvDataSource, source, size);',
+                    '::memmove(entry->m_pvDataSource, source, size);')
+    if '00e95f20' in expected:  # NiMemcpy at 00E96203, 00E9643C and 00E965C3
+        text = edit(text, '_memmove(pvDest, pvSrc, ItemUpdateArray);',
+                    '::memmove(pvDest, pvSrc, ItemUpdateArray);')
+        # The four entry/target setters call 00EC65A6. The two diagnostic
+        # paths use 00404D80, which calls it and returns dst (discarded).
+        text = edit(text, 'int __cdecl strcpy_s(char*, size_t, const char*);', '')
+        text = edit(text, 'int __cdecl strcpy_s(char*, size_t, char*);', '')
+        text = edit(text, '            _strcpy_s(pcNew', '            ::strcpy_s(pcNew', 2)
+        text = edit(text, ' strcpy_s(pcNew', ' ::strcpy_s(pcNew', 2)
+        text = edit(text, ' strcpy_s(pcError', ' ::strcpy_s(pcError', 2)
     if path.endswith('/nidevimageconverter.cpp'):
         # PC 00A77D10 and 00A77BD0 call 00EC65A6 with 260-byte
         # destination buffers. Both discard the CRT errno_t result.
-        from x86_doors import edit
         text = edit(text, 'void strcpy_s(char* dst, size_t size, const char* src);', '')
         text = edit(text, 'int __cdecl _strcpy_s(char*, unsigned int, const char*);', '')
         text = edit(text, '    strcpy_s(acStandardFilename, 260,', '    ::strcpy_s(acStandardFilename, 260,')

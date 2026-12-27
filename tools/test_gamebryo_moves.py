@@ -1,4 +1,4 @@
-"""Exercise the Win32 image converter's two 24-bit paths with real overlapping storage."""
+"""Exercise Win32 image and vertex-buffer copies with the native CRT."""
 from pathlib import Path
 import subprocess
 import time
@@ -10,18 +10,59 @@ from test_scene_bounds import excerpt
 
 
 def run():
+    vb = 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolevbmanager.cpp'
     rgb = 'src/staging/blk_00a60000_o2.cpp'
     path = 'src/gamebryo2.2/corelibs/nimain/nidevimageconverter.cpp'
     code = '\n'.join((
         '#include <cassert>\n#include <string.h>',
+        '#include <windows.h>\n#include <stddef.h>',
+        excerpt(vb, 'void __stdcall CopyStridedElements(', '\n}'),
+        excerpt(vb, 'struct VTBL_00e8c0d0 ', 'bool CopyAndRelease(void* p);\n};'),
+        excerpt(vb, 'bool S_00e8c0d0::CopyAndRelease(', '\n}').replace(
+            'LeaveCriticalSection(m_cs);', 'LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_cs));'),
         excerpt(path, 'struct Format_a7a1f0\n', '\n};'),
         excerpt(path, 'void __cdecl NiDevImageConverter_ProcessEntries_00a7a1f0(', '\n}'),
         excerpt(rgb, 'struct FUN_00a77110_info\n', '\n};'),
         excerpt(rgb, 'void __cdecl NiDevImageConverter_ConvertRGBA32To24(', '\n}'),
         excerpt(rgb, 'namespace fnv_00a77460 {', '}  // namespace fnv_00a77460'),
         """
+static_assert(offsetof(S_00e8c0d0, m_cs) == 0x80 && sizeof(CRITICAL_SECTION) == 24);
+static S_00e8c0d0 state{};
+static int result;
+static int calls;
+static int __stdcall unlocked(void*)
+{
+    assert(!state.m_dst && !state.m_iElementCount);
+    assert(reinterpret_cast<CRITICAL_SECTION*>(state.m_cs)->RecursionCount == 0);
+    ++calls;
+    return result;
+}
+
 int main()
 {
+    char bytes[] = "abcdef";
+    char packed[] = "!---------!";
+    CopyStridedElements(packed + 1, bytes, 3, 2, 0);
+    assert(!strcmp(packed, "!---------!"));
+    CopyStridedElements(packed + 1, bytes, 3, 2, 3);
+    assert(!strcmp(packed, "!ab-cd-ef-!"));
+    auto cs = reinterpret_cast<CRITICAL_SECTION*>(state.m_cs);
+    InitializeCriticalSection(cs);
+    VTBL_00e8c0d0 table{};
+    table.fn = unlocked;
+    OBJ_00e8c0d0 buffer{&table};
+    for (result = -1; result <= 1; ++result) {
+        char out[] = "!------!";
+        EnterCriticalSection(cs);
+        state.m_src = bytes;
+        state.m_dst = out + 1;
+        state.m_iElementCount = 6;
+        assert(state.CopyAndRelease(&buffer) == (result >= 0));
+        assert(state.m_src == bytes && !strcmp(out, "!abcdef!"));
+    }
+    assert(calls == 3);
+    DeleteCriticalSection(cs);
+
     Format_a7a1f0 format{0xff, 0xff00};
     unsigned char pixels[] = {90, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 99};
     auto move = [&](int dst, int src) {
@@ -74,7 +115,7 @@ int main()
                     if attempt == 20:
                         raise
                     time.sleep(0.1)
-            print(f'Win32 /{opt}: overlapping moves, RGB/BGR, RGBA round trips and guards passed')
+            print(f'Win32 /{opt}: strides, release, overlap, RGB/BGR and RGBA guards passed')
 
 
 if __name__ == '__main__':
