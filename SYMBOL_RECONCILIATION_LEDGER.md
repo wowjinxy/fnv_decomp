@@ -6498,3 +6498,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections. Still LNK1120. Next: verify the base-form type getter and
   the bound-object declarations on this native branch.
   Link log SHA256: 40a6502d0a894ac881f1c330a437ee3555a9d6bd5ef1f29f8a18021d597e3105.
+
+### 2026-12-27: Win32 inherited form type and disabled reads
+
+* Adapt E404 (9629d2b6) to the x86 generator. 00401170 zero-extends
+  byte +4; both base type overloads match those instruction bytes.
+  00440DA0 tests flags +8 & 0x800. Removed hiding declarations, and
+  routed 28 additional verified member expressions to the base getters.
+  Leave private views and unrelated free functions alone. Checked the
+  unmapped LowProcess and cell placement call sites against PC code.
+* Rebuilt 55 units: 87 type calls, 42 disabled calls. No instruction
+  changes across 10973 external bodies, both local CellScripted and
+  IsFixedWorldReference calls or the renumbered cell physics lambda.
+  test_form_type /Od and /O2 passed mutable and const views, 256 type
+  bytes, isolated flag and neighboring bits, no writes. CRT passed.
+* Strict ncmp27uc -> ncmp27ud: 118761 -> 118753 (-8), 152658 -> 152598
+  mentions; no additions, same 526 duplicates. Startup 1407 -> 1404:
+  TESBoundObject/TESObject GetFormType and TESForm GetDisabled removed.
+  Same 7186 sections / 3020 inputs. Gamebryo 0/0. Still LNK1120.
+  Next: compare setting value addresses with the earlier Win32 branch,
+  especially the null fallback at 0045CF30.
+  Link log SHA256: 0ef1fd27bfde61e53514f5102a056711378608b8da3013481718e85dc6588dab.
