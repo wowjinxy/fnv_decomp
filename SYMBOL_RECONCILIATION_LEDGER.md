@@ -6929,3 +6929,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008DB810
   observe-combat hide request construction and its field setters.
   Link log SHA256: eb99ab235d92d7278e773a4a267ef9213e26cb368ab8c5ea680ee836a467af18.
+
+### 2026-12-27: Win32 actor lock data on path requests
+
+* 006E2B20 builds a temporary from Actor* via 00502670 and passes it
+  to 00502630 at request +5C. 006E29B0 takes an existing record
+  instead. The former was misdeclared as a 12-byte record's assignment
+  operator. Both old assignment callers and seven more actor updates
+  match PC calls in 006E29F0, 009DB090, 009DBDC0, 009DD2D0, 009DE8B0,
+  009DF3D0 and 009DF8C0. All seven rebuilt caller bodies retain their
+  instruction bytes, with updated relocations. The real record copy
+  and const accessor match all 50 and 17 bytes at 00502630 and 006C9900.
+* Six entries rebuilt. test_x86_actor_lock /Od and /O2 verified the
+  two getters, eight input combinations, self-assignment, adjacent
+  fields and trailing padding. Actor queries are fixtures; XActor
+  dependencies remain. Path save tests, CRT and Gamebryo (0/0) passed.
+  No modular-library input changed.
+* Strict ncmp27vh -> ncmp27vi: 118176 -> 118169 (-7), mentions
+  151728 -> 151721. No additions. Same 526 duplicate names, 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: 006E29F0
+  radius, door/swim/fly and heading writes for 008DB810 hide requests.
+  Link log SHA256: 9d7626a82a8310c500cfae480542b700412dd5926b52c67002798e0246fa5b0c.
