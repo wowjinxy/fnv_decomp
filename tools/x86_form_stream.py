@@ -625,7 +625,51 @@ def numeric_writers(text, path):
     return text
 
 
+# 004FD3E0 has identical instructions on TES and TESSaveLoadGame.
+# Only the calls using 011DE45C borrow the saving header.
+FOLDED_SAVE_HEADERS = {
+    AI + 'alarmpackage.cpp': 3, AI + 'baseprocess.cpp': 2,
+    AI + 'dialoguepackage.cpp': 1, AI + 'fleepackage.cpp': 2,
+    AI + 'middlelowprocess.cpp': 2, 'src/fallout/dialogue/conversation.cpp': 2,
+    SHARED + 'package.cpp': 2, SHARED + 'tesactorbase.cpp': 1,
+    SHARED + 'tesactorbasedata.cpp': 1, SHARED + 'tesspelllist.cpp': 1,
+}
+
+
+def folded_save_headers(text, path):
+    get = '::g_TESSaveLoadGame->GetSavingFormHeader()'
+    if path == AI + 'baseprocess.cpp':
+        text = edit(text, '((TESSaveLoadGameHelper*)g_TESSaveLoadGame)->GetHitSound()',
+                    'static_cast<SaveHeaderView*>(' + get + ')')
+    if path == AI + 'fleepackage.cpp':
+        text = edit(text, 'reinterpret_cast<TESSaveLoadGame*>(DAT_011de45c)->GetHitSound()', get)
+        text = edit(text, 'reinterpret_cast<SaveStream*>(DAT_011de45c)->GetHitSound()',
+                    'static_cast<SaveDebugRecord*>(' + get + ')')
+        text = '#include "TESSaveLoadGameGlobals.h"\n' + text
+    if path == SHARED + 'tesspelllist.cpp':
+        text = edit(text, 'reinterpret_cast<TES*>(g_TESSaveLoadGame)->GetHitSound()', get)
+    receiver = r'(?<![\w:])(?:fnv_(?:008d0900|005f18c0|0047e380)::)?(?:DAT_011de45c|g_TESSaveLoadGame)'
+    text = re.sub(receiver + r'->GetHitSound\(\)', get, text)
+    if text.count(get) != FOLDED_SAVE_HEADERS[path]:
+        raise ValueError(f'{path}: unexpected folded save header reads')
+    return text
+
+
 def port_form_stream(text, path):
+    if path in FOLDED_SAVE_HEADERS:
+        text = folded_save_headers(text, path)
+    if path == SHARED + 'tes.cpp':
+        text += '\n#include "fnv_worldspace_access.inl"\n'
+    if path in (SHARED + 'bgssceneinfo.cpp', 'src/staging/blk_009a0000_od.cpp'):
+        # 004A907A / 009ACD28: both read 011DEA10, not the save manager.
+        # Preserve SceneInfo's existing struct NiNode ABI before TES.h.
+        forward = ''
+        if path == SHARED + 'bgssceneinfo.cpp':
+            forward = 'struct NiNode;\n'
+            text = edit(text, forward, '')
+        text = edit(text, 'extern int g_TES;', forward + '#include "TES.h"\nextern TES* g_TES;')
+        text = edit(text, '(TESWorldSpace*)((TESSaveLoadGame*)g_TES)->GetHitSound()',
+                    'g_TES->GetParentWorldSpace()')
     if path in NUMERIC_WRITES:
         text = numeric_writers(text, path)
         if path == SHARED + 'teleportdata.cpp':

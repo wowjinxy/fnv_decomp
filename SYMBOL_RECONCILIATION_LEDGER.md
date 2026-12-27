@@ -7741,3 +7741,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: GetHitSound on manager views shares 004FD3E0 with world-space
   reads at 004A9050 and 009ACD00; preserve the two different globals.
   Link log SHA256: 31a1da5e42c1d663392d8c4bc5a29c3bcfa3d650cbbd71f23660bd59c421d60f.
+
+### 2026-12-27: Win32 separate TES world and saving-header reads
+
+* PC 004FD3E0: 19 calls load 011DE45C (saving header); scene budget
+  004A907A and distant explosion 009ACD28 load 011DEA10 (world).
+  TES::GetParentWorldSpace now reads pWorldSpace at +88h, matching
+  the 20 PC bytes. Leave the combat controller's +88h separate.
+* Rejected ncmp27xg: including TES.h first changed SceneInfo NiNode
+  names. Preserved its forward declaration; all 1161 existing bodies
+  and exports retained in 14 rebuilt units. test_x86_save_files passed
+  /Od and /O2 with distinct slots, cleared and live. No module changes.
+* Strict ncmp27xf -> ncmp27xh: 117563 -> 117559 (-4), 150851 -> 150830
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 0099A391 uses the controller's queued procedure. Verify combat
+  detection callers before removing the remaining TES::GetHitSound name.
+  Link log SHA256: 31a390db0546ecb3275a0017000a18e510c295d7a4649e6c9e84e53ea223d165.

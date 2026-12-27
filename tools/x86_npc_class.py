@@ -130,8 +130,10 @@ def player_versions(text, path):
         text = edit(text, 'DAT_011de45c->TESSaveLoadGame_UseSaveGameBlocks()', blocks, 2)
         text = edit(text, '((SaveLoadGame*)DAT_011de45c)->IsLoading()', blocks, 4)
         # Both 004FD3E0 calls also use this receiver (00954DDB, 0095558B).
+        text = edit(text, 'TESWorldSpace* p3;', 'void* p3;')
+        text = edit(text, 'TESWorldSpace* cls1;', 'void* cls1;')
         text = edit(text, '((TES*)DAT_011de45c)->GetHitSound()',
-                    '((TES*)::g_TESSaveLoadGame)->GetHitSound()', 2)
+                    '::g_TESSaveLoadGame->GetSavingFormHeader()', 2)
         return edit(text, 'extern TESSaveLoadGame* DAT_011de45c;', '')
     stream = 'reinterpret_cast<SaveStream*>(g_TESSaveLoadGame)->'
     text = edit(text, stream + 'FUN_008df040()', version, 25)

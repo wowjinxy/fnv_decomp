@@ -56,6 +56,7 @@ def run():
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_file_streams.inl"
 #include "fnv_native_legacy_stream.inl"
+#include "fnv_worldspace_access.inl"
 #include "fnv_numeric_array.inl"
 static_assert(offsetof(TESSaveLoadGame, m_iSimulationFileSize) == 0x94);
 static_assert(offsetof(TESSaveLoadGame, m_cMajorVersion) == 0x74);
@@ -65,6 +66,13 @@ static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
 TESSaveLoadGame* g_TESSaveLoadGame;
+// Isolated receiver fixture: no grids, renderer or loaded area. Only the
+// production accessors are under test, not startup or reference handling.
+template<> NiPointer<LoadedAreaBound>::NiPointer() : m_pObject(nullptr) {}
+template<> NiPointer<LoadedAreaBound>::~NiPointer() { assert(!m_pObject); }
+TES::TES(const char*, NiNode*, NiNode*, Sky*, NiNode*) : pWorldSpace(nullptr) {}
+TES::~TES() = default;
+bool TES::GetMapNameForLocation(BSStringT<char>*, NiPoint3, TESWorldSpace*) { std::abort(); }
 // Only exercise successful allocations.
 const char DAT_010804c8[] = __FILE__;
 const char DAT_01080750[] = "Could not create save buffer, out of memory.";
@@ -112,6 +120,12 @@ int main() {
     unsigned loading = 7, saving = 9;
     manager.m_pCurrentlySavingFormHeader = reinterpret_cast<unsigned>(&saving);
     manager.m_pCurrentlyLoadingFormHeader = reinterpret_cast<unsigned>(&loading);
+    TES world(nullptr, nullptr, nullptr, nullptr, nullptr);
+    assert(!world.GetParentWorldSpace());
+    alignas(16) unsigned char token[16] = {};
+    auto* space = reinterpret_cast<TESWorldSpace*>(token);
+    world.pWorldSpace = space;
+    assert(world.GetParentWorldSpace() == space);
     assert(manager.GetLoadingFormHeader() == &loading);
     assert(manager.GetSavingFormHeader() == &saving);
     manager.m_pCurrentlyLoadingFormHeader = 0;
@@ -119,6 +133,9 @@ int main() {
     assert(manager.m_pCurrentlySavingFormHeader == reinterpret_cast<unsigned>(&saving));
     manager.m_pCurrentlySavingFormHeader = 0;
     assert(!manager.GetSavingFormHeader());
+    assert(world.GetParentWorldSpace() == space);
+    world.pWorldSpace = nullptr;
+    assert(!world.GetParentWorldSpace());
     unsigned evaluations = 0;
     for (int i = 0; i != 1024; ++i) {
         ProgramFlow();
