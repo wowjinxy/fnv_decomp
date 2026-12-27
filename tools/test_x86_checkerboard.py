@@ -1,5 +1,6 @@
 """Test Win32 fallback textures without a renderer, using native pixel storage."""
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -9,6 +10,19 @@ from test_vector_checks import release_image
 from test_x86_actor_stop import method, source
 from x64_sources import prepare_selected_tree
 from x86_stream_reads import MAIN
+
+
+def format_cases():
+    # Independent of the renderer switch: test the whole PC enum plus gaps.
+    enum = (ROOT / 'include/_D3DFORMAT.h').read_text(encoding='ascii')
+    entries = {int(k, 0): name for name, k in
+               re.findall(r'(D3DFMT_\w+)\s*=\s*(0x[0-9a-fA-F]+|\d+)', enum)
+               if name not in ('D3DFMT_UNKNOWN', 'D3DFMT_FORCE_DWORD')}
+    if len(entries) != 59:
+        raise ValueError('Unexpected D3D9 enum for PC 00E7A9A0')
+    ids = set(range(119)) | set(entries) | {-1, 0x7fffffff, 0x36545844}
+    return 'static const struct { int id; const char* name; } formatCases[] = {\n' + ''.join(
+        f'    {{{i}, "{entries.get(i, "UNKNOWN")}"}},\n' for i in sorted(ids)) + '};'
 
 
 def operations():
@@ -25,6 +39,7 @@ def operations():
     nif = source(MAIN + 'ninifimagereader.cpp')
     creator = source('src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp')
     return '\n'.join([
+        format_cases(),
         storage[storage.index('#include "fnv_pixel_formats.inl"'):storage.index('// Normalizes each')],
         method(blocks, 'PixelDataExpander::PixelDataExpander()'),
         *(method(blocks, 'void PixelDataExpander::' + name + '(')

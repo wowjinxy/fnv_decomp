@@ -1,4 +1,5 @@
 #include "fnv_pixel_bump.inl"
+#include "fnv_d3d_format_name.inl"
 #include "fnv_pixel_packed.inl"
 #include "fnv_pixel_remap.inl"
 
@@ -129,6 +130,12 @@ static void CheckDirectConversions()
 
 static void CheckFormatQueries()
 {
+    for (const auto& expected : formatCases) {
+        const char* actual = FnvD3D::FormatName(expected.id);
+        assert(actual && !std::strcmp(actual, expected.name));
+        if (!std::strcmp(expected.name, "UNKNOWN"))
+            assert(actual == DAT_01015890);
+    }
     using namespace FnvPixel;
     F format = Rgba32;
     for (int i = 0; i <= F::FORMAT_MAX; ++i) {

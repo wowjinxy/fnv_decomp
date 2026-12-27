@@ -8350,3 +8350,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   shader sets replace the BGRA constant and selector with their real
   external names. All eight: 5591 unresolved. Next: 00E7A9A0 format names.
   Link log SHA256: c7c483ce9ed40b6a0210f80fea731de99ba8b56cf45ad2a91f93f7410f04c82a.
+
+### 2026-12-27: Win32 renderer format names and shared UNKNOWN
+
+* 00E7A9A0 returns borrowed text. Cross-checked 98 PC table slots,
+  ten FourCC branches and the default against the local enum. The native
+  switch references all 59 identifiers and the shared const array at
+  01015890. PC 005B6603, 005C622A and Recreate use the string as %s.
+  The alternate Create body is not in this native unit; no claim for it.
+* Rebuilt 599,628,988,1112,1118,1322,2767,2891. Existing external bodies
+  retained their bytes outside the replaced provider. Verified all three
+  FormatName calls, and the shared fallback in save/debris/script and
+  diagnostic users. /Od and /O2 exercised all enum values, gaps, invalid
+  values and fallback identity alongside image decode and dispatch.
+* Strict ncmp27yu -> ncmp27yv: 117260 -> 117195 (-65), 150200 -> 150132
+  mentions. No additions; 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed; still
+  LNK1120. Next: direct source and cube-map data passed to 00E7BD20.
+  Link log SHA256: fbd6e5338f3e4006b0dc7e343b072dafa00955d078d61f2a1077d89a51ccc9ad.

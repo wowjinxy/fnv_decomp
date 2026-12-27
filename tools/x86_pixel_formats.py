@@ -76,6 +76,14 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 
 def script_texture_formats(text):
+    text = '#include "fnv_d3d_format_name.h"\n' + text
+    text = edit(text, 'char* __cdecl NiXenonRenderer_GetD3DFormatString(int);\n', '')
+    text = edit(text, 'extern unsigned int __cdecl NiXenonRenderer_GetD3DFormatString(unsigned int);\n', '')
+    text = edit(text, 'char* t2620 = NiXenonRenderer_GetD3DFormatString(t18);',
+                'const char* t2620 = FnvD3D::FormatName(t18);')
+    text = edit(text, 'unsigned int uiBits=NiXenonRenderer_GetD3DFormatString(rawFormat);',
+                'const char* formatName = FnvD3D::FormatName(rawFormat);')
+    text = edit(text, 'count>>10,uiBits,largest[i]', 'count>>10,formatName,largest[i]')
     # PC 005B60C4/005C5CB2 guard the same renderer data as the format
     # reads at 005B65EE/005C6215. Do not rewrite UserInterface's getter.
     for decl in ('void* __fastcall FUN_0059bb30(void*);',
@@ -105,6 +113,11 @@ static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
 def pixel_formats(text, path):
     text = texture_codec(text, path)
     renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+    if path == 'src/fallout_shared/tesdatahandler.cpp':
+        return edit(text, 'xDAT_01015890', 'DAT_01015890', 2)
+    if path == 'src/staging/blk_00c20000_od.cpp':
+        text = edit(text, 'extern char DAT_01015890[];', 'extern const char DAT_01015890[];')
+        return edit(text, 'char* prefix = DAT_01202d58 + 8;', 'const char* prefix = DAT_01202d58 + 8;')
     if path == 'src/fallout_shared/tesscriptfunctions.cpp':
         return script_texture_formats(text)
     if path == renderer + 'niconsolepixelformat_pc_types.h':
@@ -131,6 +144,14 @@ def pixel_formats(text, path):
         return edit(text, 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(pixelFormat);',
                     'NiD3DTextureData::ConvertPixelFormatToD3DFormat(*pixelFormat);')
     if path == renderer + 'niconsolerenderer.cpp':
+        text = edit(text, ' static const char* NiXenonRenderer_GetD3DFormatString(_D3DFORMAT);\n', '')
+        start, end = '// @fnv 0x00e7a9a0', 'extern "C" void* g_011f4430;'
+        names = re.findall(r'return (DAT_\w+);', text[text.index(start):text.index(end, text.index(start))])
+        if len(set(names)) != 60 or names[-1] != 'DAT_01015890':
+            raise ValueError('Unexpected PC D3D format name table')
+        for name in names:
+            text = edit(text, f'extern const char {name}[];\n', '')
+        text = block(text, start, end, '#include "fnv_d3d_format_name.inl"\n\n')
         text = '#include "niconsolepixelformat_pc_types.h"\n' + text
         text = edit(text, 'int __cdecl FUN_00e7bd20(int kDesc);\n', '')
         text = edit(text, 'FUN_00e7bd20((int)p);', 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(*p);', 20)
@@ -157,6 +178,9 @@ def pixel_formats(text, path):
                         f'IsPalettizedFormat(&{name}, nullptr)', count)
         text = edit(text, 'kFormat.GetPalettized()', 'IsPalettizedFormat(&kFormat, nullptr)')
     if path == 'src/staging/blk_00e60000_o2.cpp':
+        text = '#include "fnv_d3d_format_name.h"\n' + text
+        text = edit(text, 'const char* NiXenonRenderer_GetD3DFormatString(int);\n', '')
+        text = edit(text, 'NiXenonRenderer_GetD3DFormatString(kDesc.Format)', 'FnvD3D::FormatName(kDesc.Format)')
         text = ('#define FNV_LOCAL_FORMAT_ALIAS\n'
                 '#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"\n'
                 '#undef FNV_LOCAL_FORMAT_ALIAS\n') + text
