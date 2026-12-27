@@ -4966,3 +4966,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup stops / 7180 reached unchanged. No game image. Next: verify
   the namespaced allocator-pointer calls in version patching (1970).
   Link log SHA256: 6ef22fea6de68df78b5749e51b5dbcf4a6922403f9b40c38322ee7aebab85736.
+
+### 2026-12-27: Win32 version patch arrays
+
+* PC calls DB7DA1, DB7F23, DB840B, DB849F, DB9996, DBA52E and DBE744
+  all use C90940. Six compiled calls (shared integer push) retain the
+  same instruction bytes and relocation positions. Verified all nine
+  renumbered diagnostic labels reference identical text. The DBE710
+  free list has state beyond the array prefix; assert only prefix
+  offsets and element size, not a 12-byte total object size.
+* Native Win32 allocator smoke, dynamics and Gamebryo 0/0 passed;
+  no Bethesda member changes. hkgrowref27a -> hkpatchgrow27a (unit
+  1970, 3020 strict inputs): 119653 -> 119649 unresolved (-4, none
+  added), same 563 duplicates and 1431 startup stops / 7180 reached.
+  No game image. The unsigned allocator pointer name remains in units
+  2124 and 2332. Verify both against C90940 before routing them.
+  Link log SHA256: c68fccab537005da4b67e431000563c8fe02911b885e7a80b42ed83bb8df108b.
