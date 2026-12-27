@@ -24,6 +24,7 @@ struct TCBPositionKey {
     A27760Data base;
     float tension, continuity, bias;
     A27760Point3 vectors[4];
+    void CalculateDVals(const A27760Point3&, const A27760Point3&, float, float);
 };
 static_assert(sizeof(A27760Data) == 16 && offsetof(A27760Data, m_kValue) == 4);
 static_assert(sizeof(BezierPositionKey) == 64 && offsetof(BezierPositionKey, second) == 28);

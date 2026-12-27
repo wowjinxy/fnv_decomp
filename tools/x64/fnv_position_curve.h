@@ -17,3 +17,4 @@ PositionCurve<TCBPositionKey> ComputeInterpolatedPosition;
 PositionCurve<TCBPositionKey> NiTCBPosKey_InterpolateD2;
 float __cdecl NiBezPosKey_ComputeMaxCurvature(const BezierPositionKey*, unsigned);
 float __cdecl NiTCBPosKey_ComputeMaxCurvature(const TCBPositionKey*, unsigned);
+void __cdecl NiTCBPosKey_FillDerivedVals(TCBPositionKey*, unsigned, unsigned char);

@@ -67,3 +67,58 @@ void __cdecl NiTCBPosKey_InterpolateD2(float t, const TCBPositionKey* k, const T
 {
     *out = FnvPosition::Second(t, k->vectors[2], k->vectors[3]);
 }
+
+
+// PC 00A2B1D0. This is a member of the complete 76-byte key; its last
+// two vectors are coefficients filled only after all tangents are known.
+namespace FnvPosition {
+inline Point Subtract(Point a, Point b)
+{
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+}
+
+// @fnv 0x00a2b1d0
+void TCBPositionKey::CalculateDVals(const A27760Point3& before, const A27760Point3& after,
+                                    float previousTime, float nextTime)
+{
+    using namespace FnvPosition;
+    const auto left = Subtract(base.m_kValue, before);
+    const auto right = Subtract(after, base.m_kValue);
+    const float half = (1.0f - tension) * 0.5f;
+    const float a = half * (1.0f + continuity);
+    const float b = half * (1.0f - continuity);
+    const float plus = 1.0f + bias, minus = 1.0f - bias;
+    const auto incoming = Add(Scale(left, b * plus), Scale(right, a * minus));
+    const auto outgoing = Add(Scale(left, a * plus), Scale(right, b * minus));
+    const float adjust = static_cast<float>(2.0 / (previousTime + nextTime));
+    vectors[0] = Scale(incoming, previousTime * adjust);
+    vectors[1] = Scale(outgoing, nextTime * adjust);
+}
+
+// @fnv 0x00a2b410
+void __cdecl NiTCBPosKey_FillDerivedVals(TCBPositionKey* keys, unsigned count, unsigned char)
+{
+    using namespace FnvPosition;
+    const unsigned last = count - 1;
+    if (count >= 2) {
+        const auto next = keys[1].base.m_kValue;
+        keys[0].CalculateDVals(Subtract(Scale(keys[0].base.m_kValue, 2), next), next, 1, 1);
+        for (unsigned i = 1; i < last; ++i) {
+            const auto& before = keys[i - 1].base;
+            const auto& after = keys[i + 1].base;
+            keys[i].CalculateDVals(before.m_kValue, after.m_kValue, keys[i].base.time - before.time,
+                                   after.time - keys[i].base.time);
+        }
+        const auto prev = keys[last - 1].base.m_kValue;
+        keys[last].CalculateDVals(prev, Subtract(Scale(keys[last].base.m_kValue, 2), prev), 1, 1);
+    }
+
+    for (unsigned i = 0; i < last; ++i) {
+        auto& v = keys[i].vectors;
+        const auto delta = Subtract(keys[i + 1].base.m_kValue, keys[i].base.m_kValue);
+        const auto incoming = keys[i + 1].vectors[0];
+        v[2] = Subtract(Scale(delta, 3), Add(Scale(v[1], 2), incoming));
+        v[3] = Subtract(Add(v[1], incoming), Scale(delta, 2));
+    }
+}

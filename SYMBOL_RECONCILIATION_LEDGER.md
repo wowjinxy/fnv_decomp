@@ -5978,3 +5978,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate names, 1409 startup names / 7184 sections. Base 0/0,
   no module changes. LNK1120. Next: 00A2B410 tangent preparation.
   Link log SHA256: 3cdfd3c6bf8825483eea3650dfecf3690cc903801e4fd252fa2505318d156d0c.
+
+### 2026-12-27: Win32 TCB position tangent preparation
+
+* PC 00A2B410 (slot 9) and 00A2B1D0 now use the full 76-byte key.
+  The fill callback takes the registry size byte but steps at fixed
+  stride. Endpoint neighbors are extrapolated with unit intervals;
+  interior keys use the actual time deltas. Only segments get cubic
+  coefficients. As on PC the caller must provide at least one key.
+* Checked one COFF registration and three member calls. Win32 /Od
+  and /O2 position and key tests passed, including singletons, uneven
+  times, nonzero T/C/B, endpoint values and derivatives, and untouched
+  final coefficients. CRT owner and registration checks passed.
+* Strict ncmp27sm -> ncmp27sn: six of 3020 inputs rebuilt; 118938 ->
+  118936 (-2), no new names. Unchanged 530 duplicates, 1409 startup
+  names / 7184 sections, Gamebryo base 0/0, no module changes. Still
+  LNK1120. Next: linear and step position callbacks, slots 7 and 11.
+  Link log SHA256: 020bfb8e6790bc5828484d7b423aadf8294051545129d86cd2471460b2209990.

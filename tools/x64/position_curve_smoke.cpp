@@ -51,12 +51,50 @@ void TestSlot(unsigned slot, Key* keys, A27760Point3& b, A27760Point3& c, A27760
     assert(maximum(keys, 3) == 0);
 }
 
+void TestTCBFill()
+{
+    auto fill = reinterpret_cast<decltype(&NiTCBPosKey_FillDerivedVals)>(
+        FnvKeys::registry.functions[FnvKeys::Fill][9]);
+    TCBPositionKey keys[3]{};
+    keys[0].vectors[0].x = 123;
+    fill(keys, 1, sizeof(keys[0]));
+    assert(keys[0].vectors[0].x == 123);
+    keys[1].base = {1, {2, -4, 8}};
+    keys[2].base = {4, {10, -4, 8}};
+    fill(keys, 2, sizeof(keys[0]));
+    A27760Point3 result{};
+    NiTCBPosKey_Interpolate(0.5f, keys, keys + 1, &result);
+    assert((result == A27760Point3{1, -2, 4}));
+    assert(keys[0].vectors[0] == keys[1].base.m_kValue);
+    assert(keys[1].vectors[1] == keys[1].base.m_kValue);
+
+    keys[2].vectors[2] = {90, 91, 92};
+    keys[2].vectors[3] = {93, 94, 95};
+    fill(keys, 3, sizeof(keys[0]));
+    assert(keys[1].vectors[0].x == 2.5f && keys[1].vectors[1].x == 7.5f);
+    assert(keys[2].vectors[0].x == 8 && keys[2].vectors[1].x == 8);
+    keys[1].tension = keys[1].continuity = keys[1].bias = 0.5f;
+    fill(keys, 3, sizeof(keys[0]));
+    assert(keys[1].vectors[0].x == 0.9375f && keys[1].vectors[1].x == 2.4375f);
+    for (unsigned i = 0; i < 2; ++i) {
+        NiTCBPosKey_Interpolate(1, keys + i, keys + i + 1, &result);
+        assert(result == keys[i + 1].base.m_kValue);
+        ComputeInterpolatedPosition(0, keys + i, keys + i + 1, &result);
+        assert(result == keys[i].vectors[1]);
+        ComputeInterpolatedPosition(1, keys + i, keys + i + 1, &result);
+        assert(result == keys[i + 1].vectors[0]);
+    }
+    assert((keys[2].vectors[2] == A27760Point3{90, 91, 92}));
+    assert((keys[2].vectors[3] == A27760Point3{93, 94, 95}));
+}
+
 int main()
 {
     RegisterPositionCurves();
+    TestTCBFill();
     BezierPositionKey bez[3]{};
     TCBPositionKey tcb[3]{};
     TestSlot(8, bez, bez[1].second, bez[1].derived[0], bez[1].derived[1]);
     TestSlot(9, tcb, tcb[1].vectors[1], tcb[1].vectors[2], tcb[1].vectors[3]);
-    puts("Win32 positions: eight callbacks, two strides, derivatives and 21-point curvature passed");
+    puts("Win32 positions: TCB fill, two strides, derivatives and 21-point curvature passed");
 }

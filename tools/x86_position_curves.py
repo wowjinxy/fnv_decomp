@@ -7,6 +7,8 @@ def port_position_curves(text, path):
         text = block(text, 'void __cdecl NiTCBPosKey_Interpolate();',
                      'void __cdecl NiTCBPosKey_FillDerivedVals();', '')
         text = edit(text, 'void __cdecl NiTCBPosKey_ComputeMaxCurvature();\n', '')
+        text = edit(text, 'void __cdecl NiTCBPosKey_FillDerivedVals();\n', '')
+        text = block(text, 'struct A2B1D0Vec {', 'struct ElemA2 {', '')
         text = block(text, 'void EvaluateCubicKey();', 'void NiBezPosKey_ComputeMaxCurvature();\n', '')
         text = edit(text, 'void NiBezPosKey_ComputeMaxCurvature();\n', '')
         text = block(text, 'class A27C80Point3 {', 'class A281E0Heap {',

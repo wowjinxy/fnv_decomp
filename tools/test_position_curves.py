@@ -14,7 +14,10 @@ def run():
     code = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     lines = ['void RegisterPositionCurves() {', '    unsigned idx = 9, iVar1 = 8;']
     for slot in ('iVar1', 'idx'):
-        for column in ('Interpolate', 'Derivative1', 'Derivative2', 'Curvature'):
+        columns = ['Interpolate', 'Derivative1', 'Derivative2', 'Curvature']
+        if slot == 'idx':
+            columns.append('Fill')
+        for column in columns:
             prefix = f'FnvKeys::registry.functions[FnvKeys::{column}][{slot}]'
             lines.append(next(line for line in code.splitlines() if line.strip().startswith(prefix)))
     lines.append('}')
