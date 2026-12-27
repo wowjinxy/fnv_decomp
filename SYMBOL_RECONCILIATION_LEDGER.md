@@ -9083,3 +9083,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: 2831-2834 pivot, transform and KD tree owners;
   preserve the hidden single-byte result buffer at 00D98CA0.
   Link log SHA256: 3174819e104c1185c6d9ccbf01dad4b3a5a8ca76251a05fc328db45e4cdf1007.
+
+### 2026-12-27: Win32 KD traversal, pivot and collision variant owners
+
+* Keep 2831's mapped pivot/transform and scalar KD traversal, with the
+  shared byte fill. PC 00D84C50 selects 0/1/2/6/7/8/9/12/13/14/15.
+  00D85040 uses +0x20 with strides 16 or 64 and translation at +0x30.
+  00D99F50 now uses the real four-argument declaration. The fifth push
+  is the hidden one-byte result destination (20 bytes caller cleanup).
+  MSVC warns C4190 about the mapped C-linkage symbol returning a C++
+  record; the only native caller is C++ and its Win32 ABI was checked.
+* test_x86_kd_tree /Od and /O2 ran both production routines with
+  fixture router and collector: null/empty inputs, hit followed by miss,
+  packed key, parallel miss, zero length, default/rounded stack reservation
+  and restoration before finish. No retail inputs required for tests.
+* 2048 keeps the mapped hull wrappers (00D339D0 and 00D33B90); 2049
+  keeps processCollision. 2138 owns the 12/8-byte adjustors; 2139
+  retains its ray job. All mapped definitions survived. Only the
+  multi-tree caller changed among retained routines after string resolution.
+  The shared Derived name still conflicts elsewhere. The 00DF9470
+  deleting destructor signature still needs separate work.
+* Strict ncmp27ztz -> ncmp27zua: 254 -> 244 duplicates (432 -> 415
+  reports), 117095 -> 117090 unresolved (149396 mentions); five
+  variant-only collector references gone, not five new definitions.
+  No additions, same 1383 startup names and 7203 sections. CRT passed,
+  Gamebryo 0/0. LNK1120. Next: 00D36930 must forward five arguments
+  to 00D34810, not call a no-argument placeholder.
+  Link log SHA256: de6dd44a04e33be429826acf181a7225694d02e8c4253a496a514e209c002cc2.

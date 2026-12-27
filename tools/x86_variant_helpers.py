@@ -53,6 +53,14 @@ EXTRA_METHODS = (
 QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 
 VIEWER = 'src/havok/physics/utilities/visualdebugger/viewer/'
+KD_BLOCK = 'src/staging/blk_00d80000_o2'
+PIVOT = 'BoolResult hkpConstraintPivotsUtil_constraintSupportsPivotGetSet('
+SET_TRANSFORM = 'void Object_ProcessEntries_00d85040('
+FILL = '__declspec(noinline) extern "C" void* __cdecl FUN_00ec61c0('
+KD_SHARED = (PIVOT, SET_TRANSFORM, FILL)
+RAY_CAST = ('extern "C" FNV_00d99f50_Result __cdecl hkKdTreeUtils_castRayIterative('
+            'const TreeData* tree, const RayVector& start, const RayVector& end, RayCollector* collector)')
+COLLIDE = 'src/havok/physics/collide/'
 FORMAT_BLOCK = 'src/staging/blk_00e60000_o2'
 FORMAT_HELPERS = (
     '__declspec(noinline) int __cdecl NiDX9SystemDesc_GetBPPFromFormat(int key)',
@@ -72,6 +80,20 @@ def viewer_owner(address):
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    KD_BLOCK + '_gs_nogs_rtm_variant.cpp': KD_SHARED,
+    KD_BLOCK + '_rtm_00d86300_variant.cpp': KD_SHARED + (RAY_CAST,),
+    KD_BLOCK + '_rtm_variant.cpp': KD_SHARED,
+    # 00D33F40 stays in the variant. The two wrappers in the base
+    # dispatch to 00D339D0 and 00D33B90 with the PC collector setup.
+    COLLIDE + 'agent/deprecated/convexlist/hkpconvexlistagent_rtm_variant.cpp': (
+        'extern "C" void __cdecl hkpConvexListAgent_ForwardCall_00d36930()',
+        'extern "C" void __cdecl hkpConvexListAgent_staticGetPenetrations(void* bodyA,',
+        'extern "C" void __cdecl hkpConvexListAgent_QueryClosestPointsAfterHullTest(int a1,',
+    ),
+    COLLIDE + 'query/multithreaded/raycastquery/cpu/hkpcpuworldraycastjob_gs_ehsc_nogs_noehsc_variant.cpp': (
+        'DF8930Object::DF8930Object()', 'NiObjectBase::NiObjectBase()',
+        'NiExtraDataBase::NiExtraDataBase()', 'Derived::Derived()',
+    ),
     VIEWER + 'dynamics/hkpsimulationislandviewer_gs_ehsc_nogs_noehsc_variant.cpp': viewer_owner('00d65210'),
     VIEWER + 'dynamics/hkpworldviewerbase_rtm_variant.cpp': viewer_owner('00ddcd60'),
     # The base owns the format lookup, tile thunk and helper's caller.
@@ -166,6 +188,8 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == KD_BLOCK + '.cpp' or PIVOT in COPIES.get(path, ()):
+        text = connect_kd_tree(text, path)
     if path == FORMAT_BLOCK + '.cpp' or FORMAT_HELPERS[0] in COPIES.get(path, ()):
         text = connect_format_lookup(text, path)
     if path == WORLD + '.cpp':
@@ -199,6 +223,26 @@ def variant_helpers(text, path):
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
     return text
+
+
+def connect_kd_tree(text, path):
+    from x86_doors import edit
+    # The fifth push at 00D99F50 is the hidden destination for a
+    # non-trivial one-byte result, not a separate scratch parameter.
+    old = ('extern "C" void __cdecl hkKdTreeUtils_castRayIterative(unsigned char* scratch, '
+           'const FNV_00d99f50_Entry* entry, void* context, void* left, void* right);')
+    if path != KD_BLOCK + '.cpp':
+        return edit(text, old, '')
+    if text.count(RAY_CAST + ' {') != 1:
+        raise ValueError('Unexpected KD traversal definition')
+    text = edit(text, old, 'struct TreeData; struct RayVector; struct RayCollector;\n'
+                'namespace RayTraversal { ' + RAY_CAST + '; }\n'
+                'static_assert(sizeof(FNV_00d99f50_Result) == 1, "KD ray result");')
+    return edit(text, '''unsigned char temporary;
+            hkKdTreeUtils_castRayIterative(&temporary, entry, start, end, collector);''',
+                '''unsigned char temporary = RayTraversal::hkKdTreeUtils_castRayIterative(
+                reinterpret_cast<const TreeData*>(entry), *static_cast<const RayVector*>(start),
+                *static_cast<const RayVector*>(end), static_cast<RayCollector*>(collector)).flag;''')
 
 
 def connect_format_lookup(text, path):
