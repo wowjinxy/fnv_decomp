@@ -4933,3 +4933,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   units still request the const-source unsigned memMove spelling;
   verify each against D2CC70 before consolidating.
   Link log SHA256: 269de2145632d12b3b52c4787a55dfc9cf4858066cb0240e866f9d3ac25d624c.
+
+### 2026-12-27: Win32 Havok overlapping splice moves
+
+* Ten PC D2CC70 call sites (eleven object calls with the E5C370
+  variant) shift tails in mutable arrays. Use the existing Win32
+  direction-aware mover and its shared byte-count declaration.
+  Before/after COFF comparison found identical caller section bytes,
+  relocation positions and all non-move targets for the eleven calls.
+* test_hk_agent_track.py /Od and /O2 includes 18785 memmove comparisons
+  per mode (same pointer, overlapping, unaligned, zero-length). Child
+  track and BV tree regressions passed in both modes. Saved-contact
+  and dynamics checks passed, Gamebryo 0/0, Bethesda unchanged.
+* hkchildvisit26b -> hksplice27a (10 units, 3020 strict inputs):
+  119657 -> 119654 unresolved (-3, none added), same 563 duplicates,
+  same 1431 startup stops / 7180 reached. No game image. Next: classify
+  remaining ResizeAudioStream uses against the PC array growth code.
+  Link log SHA256: 04b0692774fa0245c561023347a4716eb09f0dccdf17725fa9da27747ecb3056.
