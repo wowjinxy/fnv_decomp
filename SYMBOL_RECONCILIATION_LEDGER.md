@@ -7885,3 +7885,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 3f753d76d8099c538963f1113d9bb53f5d513c3f16bc4f36d109d3bb09ee5487.
+
+### 2026-12-27: Win32 form record creation
+
+* All 59 calls across 57 units match 004855A0. TESForm now owns
+  BeginFormRecord and dispatches slot 0xDC after initialization.
+  Matched 121 type strings against the PC table at 01187000, including
+  NONE. Both 004855A0 and TESFile::WriteForm at 00472E60 read the flags,
+  tag, ID (not a sound deallocation), and 00470BB0 version. Only the
+  in-memory TES4 path keeps unmasked flags. Verified the 0x270 disk header.
+* test_x86_form_record and test_x86_save_files passed /Od and /O2.
+  Observed slot dispatch on an isolated receiver, not game startup or a
+  complete save. Dropped an early metadata include so unrelated allocator
+  relocations stay unchanged. Next: file position and seek-origin calls.
+* Strict ncmp27xp -> ncmp27xr: 117503 -> 117495 (-8), 150581 -> 150516
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 70cfa727cc9ff0d6fd528fc44ae2c2cb01f07cd8e235b5e2274d2a99939fb57d.

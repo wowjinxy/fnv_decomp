@@ -17,6 +17,7 @@ def run():
     chunk = source('src/staging/blk_00400000_od.cpp')
     manager = source('src/bscore/memorymanager.cpp')
     types = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text()
+    version = source('src/unmapped/debugtexttexture.cpp')
     pointer = (ROOT / 'src/gamebryo2.2/corelibs/nimain/nismartpointer.h').read_text(encoding='latin1')
     code = r'''
 #include <cassert>
@@ -28,6 +29,8 @@ def run():
 #include "fnv_chunk_record.h"
 #include "FormRecordHeader.h"
 #include "TESForm.h"
+#include "fnv_form_record_start.h"
+#include "fnv_tes_metadata.h"
 static_assert(offsetof(TESForm, iFormFlags) == 8);
 '''
     code += '\n'.join([
@@ -41,9 +44,24 @@ static_assert(offsetof(TESForm, iFormFlags) == 8);
         next(line for line in types.splitlines() if line.startswith('bool TESForm::IsTemporary() const')),
         method(form, 'void __fastcall ConvertFormRecordEndian('),
         method(form, 'void TESForm::FinishFormRecord()'),
+        'namespace {\n' + types[types.index('constexpr char kFormNames'):types.index('int __cdecl FindFormEnumIndex')],
+        next(line for line in types.splitlines() if line.startswith('int TESForm::GetFormType()')),
+        next(line for line in types.splitlines() if line.startswith('unsigned TESForm::GetFormID() {')),
+        method(version, 'int __cdecl return15()'),
+        method(form, 'void TESForm::BeginFormRecord()'),
     ])
     code += r'''
 using Byte = unsigned char;
+static unsigned dispatches;
+static TESForm* receiver;
+static void __fastcall observe(TESForm* form, void*)
+{
+    assert(form == receiver && DAT_011c54d0 == 24);
+    const auto* header = static_cast<FormRecordHeader*>(DAT_011c54cc);
+    assert(header && header->iFormID == form->iFormID && header->m_usFormVersion == 15);
+    assert(!header->length && !header->m_uiVersionControlInfo && !header->m_usHeaderUnknown);
+    ++dispatches;
+}
 static Byte* at(unsigned offset) { return static_cast<Byte*>(DAT_011c54cc) + offset; }
 static void expect(unsigned offset, unsigned value, unsigned count)
 {
@@ -55,6 +73,35 @@ static void expect(unsigned offset, unsigned value, unsigned count)
 
 int main()
 {
+    // Isolated Win32 receiver. Only the final virtual notification is observed.
+    alignas(TESForm) Byte instance[sizeof(TESForm)]{};
+    decltype(&observe) slots[56]{};
+    slots[55] = observe;
+    auto* table = slots;
+    memcpy(instance, &table, sizeof table);
+    receiver = reinterpret_cast<TESForm*>(instance);
+    receiver->iFormFlags = 0x4000;
+    receiver->BeginFormRecord();
+    assert(!dispatches && !DAT_011c54cc && !DAT_011c54d0);
+    receiver->iFormFlags = 0xffffbfff;
+    receiver->iFormID = 0x8213579a;
+    for (unsigned i = 0; i < 121; ++i) {
+        receiver->cFormType = Byte(i);
+        receiver->BeginFormRecord();
+        assert(dispatches == i + 1);
+        auto* header = static_cast<FormRecordHeader*>(DAT_011c54cc);
+        assert(!memcmp(&header->form, kFormNames[i], 4));
+        assert(header->flags == (i == 1 ? 0xffffbfffu : 0x30032fe0u));
+        FormRecordHeader disk{};
+        FnvTES::StartRecord(disk, *receiver, false);
+        assert(disk.flags == 0x30032fe0u);
+        disk.flags = header->flags;
+        assert(!memcmp(&disk, header, sizeof disk));
+        receiver->FinishFormRecord();
+        assert(header->length == 0);
+        FnvMemory::Free(header);
+        DAT_011c54cc = nullptr;
+    }
     using namespace fnv_00485a70;
     FUN_00485a70_class owner;
     static Byte data[65536];
@@ -152,7 +199,7 @@ int main()
                 raise RuntimeError('Expected a Win32 record test')
             subprocess.run([image], cwd=out, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: expansion, XXXX, payload, temporary skip, length and byte orders passed')
+            print(f'Win32 /{opt}: 121 form tags, flags, begin/finish, expansion, XXXX and byte orders passed')
 
 
 if __name__ == '__main__':

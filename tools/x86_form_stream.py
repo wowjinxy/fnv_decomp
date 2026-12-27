@@ -771,6 +771,17 @@ def save_endian(text, path):
 
 
 def chunk_record(text, path):
+    if path == SHARED + 'tesfile.cpp':
+        text = block(text, 'namespace fnv_00472e60 {', 'int __fastcall BSFile_Tell(char*);',
+                     '''#include "fnv_form_record_start.h"
+namespace fnv_00472e60 {
+''')
+        return block(text, '    m_saveform.flags =\n        reinterpret_cast<TesfileOffset08View*>',
+                     '    m_pFile->Seek(0, fnv_00472e60::DAT_010a2488);',
+                     '''    static_assert(offsetof(TESFile, m_saveform) == 0x270);
+    FnvTES::StartRecord(m_saveform, *apForm, false);
+
+''')
     if path == 'src/staging/blk_00400000_od.cpp':
         text = block(text, 'struct FUN_004141e0_class\n', '// @fnv 0x004141e0',
                      '#include "fnv_chunk_record.h"\n')
@@ -812,10 +823,12 @@ void __fastcall ConvertFormRecordEndian(FormRecordHeader* record)
 
     # Begin, finish, append and expand all address 011C54CC/D0. Keep just
     # the global definitions, not the reconstruction's namespace shadows.
-    text = edit(text, '''extern void* DAT_011c54cc;
-extern int DAT_011c54d0;
-
-struct FormEnumEntry''', 'struct FormEnumEntry')
+    text = block(text, 'namespace fnv_004855a0 {', '// @fnv 0x004855a0',
+                 '#include "fnv_form_record_start.h"\n\n')
+    text = edit(text, 'void TesformOffset08View::BeginFormRecord()', 'void TESForm::BeginFormRecord()')
+    text = block(text, '    pForm->flags = GetFlags();', '    Unk_37();',
+                 '    FnvTES::StartRecord(*pForm, *this, true);\n')
+    text = edit(text, '}  // namespace fnv_004855a0\n', '')
     text = block(text, 'void* _Reallocate(void* buffer, unsigned int size);',
                  '// @fnv 0x00485990', '''#include <cstring>
 #include "fnv_chunk_record.h"
