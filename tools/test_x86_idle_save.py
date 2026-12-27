@@ -12,10 +12,14 @@ from x64_sources import prepare_selected_tree
 
 def run():
     collection = source('src/fallout_shared/bgsidlecollection.cpp')
+    form = source('src/fallout_shared/tesform.cpp')
     ids = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text()
     code = r'''
 #include <cassert>
 #include <malloc.h>
+#include <cstring>
+#include <cstdlib>
+#include "fnv_chunk_array.h"
 #include "fnv_idle_save.h"
 #include "TESIdleForm.h"
 #include "BGSIdleMarker.h"
@@ -30,13 +34,38 @@ void __cdecl _FUN_00485910(unsigned tag, float value) {
     assert(stage == 2 && tag == 0x544c4449 && value == 0.75f);
     ++stage;
 }
-void __cdecl _FUN_00485710(unsigned tag, unsigned* ids, unsigned count) {
-    assert(stage == 3 && tag == 0x414c4449 && count == expected);
-    for (unsigned i = 0; i < count; ++i)
-        assert(ids[i] == (i % 2 ? 0 : 0x81234567));
+static bool swapBytes;
+static unsigned swaps, allocations;
+static const void* original;
+bool TESForm_QEndianSwapOnSave() { return swapBytes; }
+void* FormHeap_Allocate(unsigned size) { ++allocations; return malloc(size); }
+void FormHeapFreeAndLog_00401030(void* p) { --allocations; free(p); }
+void* FUN_00401460(void* dst, void* src, unsigned size) {
+    original = src;
+    return memcpy(dst, src, size);
+}
+void BSEndian_00401080(void* slot, bool flag) {
+    assert(!flag);
+    ++swaps;
+    auto* word = static_cast<unsigned*>(slot);
+    *word = _byteswap_ulong(*word);
+}
+void AppendChunk(unsigned tag, const void* data, unsigned bytes) {
+    assert(stage == 3 && tag == 0x414c4449 && bytes == expected * 4);
+    assert(allocations == unsigned(swapBytes));
+    if (swapBytes) assert(original != data);
+    for (unsigned i = 0; i < expected; ++i) {
+        unsigned value = i % 2 ? 0 : 0x81234567;
+        if (swapBytes) assert(static_cast<const unsigned*>(original)[i] == value);
+        unsigned actual;
+        memcpy(&actual, static_cast<const char*>(data) + 4*i, 4);
+        assert(actual == (swapBytes && value ? 0x67452381u : value));
+    }
     ++stage;
 }
 ''' + next(line for line in ids.splitlines() if line.startswith('unsigned TESForm::GetFormID() {')) + '\n'
+    code += form[form.index('struct BoolBox\n'):form.index('namespace fnv_0069da40 {', form.index('struct BoolBox\n'))]
+    code += method(form, 'void __cdecl TESForm_AddChunkArray_00485710(') + '\n'
     code += method(collection, 'void __fastcall BGSIdleCollection_Save(') + r'''
 int main()
 {
@@ -58,10 +87,14 @@ int main()
     self->cIdleFlags = 0xa1;
     self->fTimerCheckForIdle = 0.75f;
     for (expected = 1; expected <= 255; ++expected) {
-        stage = 0;
         self->cIdleCount = static_cast<unsigned char>(expected);
-        BGSIdleCollection_Save(FnvIdle::Collection(owner));
-        assert(stage == 4 && self->pIdleArray == items);
+        for (int mode = 0; mode < 2; ++mode) {
+            swapBytes = mode != 0;
+            swaps = stage = 0;
+            BGSIdleCollection_Save(FnvIdle::Collection(owner));
+            assert(stage == 4 && self->pIdleArray == items);
+            assert(!allocations && swaps == (swapBytes ? expected : 0));
+        }
     }
 }
 '''

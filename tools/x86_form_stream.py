@@ -655,7 +655,50 @@ def folded_save_headers(text, path):
     return text
 
 
+CHUNK_ARRAYS = {
+    'src/bgsimpactdataset.cpp': 1,
+    'src/tesobjecttree.cpp': 2,
+    'src/staging/blk_00420000_od.cpp': 1,
+    SHARED + 'bgsdefaultobjectmanager.cpp': 1,
+    SHARED + 'bgsidlecollection.cpp': 1,
+    SHARED + 'extradatalist.cpp': 2,
+    SHARED + 'ragdolldata.cpp': 1,
+    SHARED + 'region system/tesregiondataimposter.cpp': 1,
+    SHARED + 'region system/tesregionpointlist.cpp': 1,
+    SHARED + 'tesnpc.cpp': 3,
+    SHARED + 'tesrace.cpp': 7,
+    SHARED + 'teswaterform.cpp': 1,
+    SHARED + 'tesweather.cpp': 3,
+    SHARED + 'tesworldspace.cpp': 2,
+}
+
+
+def chunk_arrays(text, path):
+    header = '#include "fnv_chunk_array.h"\n'
+    name = 'TESForm_AddChunkArray_00485710'
+    if path in CHUNK_ARRAYS:
+        old = '_FUN_00485710' if path == SHARED + 'bgsidlecollection.cpp' else name
+        decl = next(line for line in text.splitlines() if 'void ' in line and old + '(' in line)
+        text = edit(text, decl + '\n', '')
+        return header + edit(text, old + '(', '::' + name + '(', CHUNK_ARRAYS[path])
+    if path != SHARED + 'tesform.cpp':
+        return text
+    # The PC wrapper and worker have the same parameters. Only the worker
+    # multiplies by four before calling AppendChunk (00485990).
+    args = '(unsigned int aeChunkID, const void* apData, unsigned int aiCount)'
+    text = edit(text, '(void* aeChunkID, void* apData, void* arg2);', args + ';')
+    for fn in (name, 'TESForm_AddChunkArray32'):
+        text = edit(text, fn + '(void* aeChunkID, void* apData, void* aiCount)', fn + args)
+    text = edit(text, 'FUN_00401460(p4, apData, bytes7);',
+                'FUN_00401460(p4, const_cast<void*>(apData), bytes7);')
+    for data in ('apData', 'p4'):
+        text = edit(text, f'AppendChunk(aeChunkID, {data}, (void*)bytes7);',
+                    f'AppendChunk(aeChunkID, {data}, bytes7);')
+    return header + text
+
+
 def port_form_stream(text, path):
+    text = chunk_arrays(text, path)
     if path == SHARED + 'package.cpp':
         text = edit(text, 'namespace fnv_006738b0 {',
                     '#include "fnv_idle_save.h"\nnamespace fnv_006738b0 {')

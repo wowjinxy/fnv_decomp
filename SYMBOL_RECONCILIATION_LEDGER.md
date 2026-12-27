@@ -7808,3 +7808,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions, same 525 duplicate names, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 25d979fc9f32719cbeb2ae2d7409cf0ba4b0d7034b3a8555bed5dde9b2665d8f.
+
+### 2026-12-27: Win32 typed form array writer
+
+* 00485710 -> 00485750 -> 00485990 takes a tag, borrowed data and a
+  32-bit element count; only the worker scales by four. All 27 PC calls
+  and their tags checked in 14 callers. One shared declaration removes
+  six spellings, including ExtraSave and the C-linkage staging call.
+  All 2452 bodies including both providers retained instruction bytes.
+  The worker now calls the existing typed AppendChunk on both paths.
+* test_x86_idle_save passed /Od and /O2 with the production wrapper
+  and worker up to a recording AppendChunk boundary, 0-255 idle counts,
+  direct and endian-copy paths, source preserved and scratch released.
+  This does not exercise the full plugin file writer. No module changes.
+* Strict ncmp27xk -> ncmp27xl: 117542 -> 117536 (-6), 150794 -> 150780
+  mentions. No additions; same 525 duplicates, 1387 startup names, 7193
+  sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: audit _AppendChunk and the pointer-typed 00485990 callers.
+  Link log SHA256: 4cf986f30f831125fa7c75eda7e0780e3e112bc781de7f3f71e83793e1b64191.
