@@ -40,6 +40,31 @@ int main()
     A2BDE0BezRotKey r{}, s{};
     RegisterComparisons();
     auto* slots = FnvKeys::registry.functions[FnvKeys::Equal];
+    RegisterPositionComparisons();
+    auto bez = reinterpret_cast<decltype(&EqualBezierPosition)>(slots[8]);
+    auto tcb = reinterpret_cast<decltype(&EqualTCBPosition)>(slots[9]);
+    BezierPositionKey ba{}, bb{};
+    bb.derived[0].x = nan;
+    bb.derived[1].z = 9;
+    assert(bez(&ba, &bb));
+    bb.second.z = nan;
+    assert(!bez(&bb, &bb));
+    bb.second.z = 0;
+    bb.first.y = 1;
+    assert(!bez(&ba, &bb));
+    TCBPositionKey ta{}, tb{};
+    assert(tcb(&ta, &tb));
+    for (auto& vector : tb.vectors) {
+        vector.z = 1;
+        assert(!tcb(&ta, &tb));
+        vector.z = 0;
+    }
+    tb.bias = 1;
+    assert(!tcb(&ta, &tb));
+    tb.bias = 0;
+    tb.base.time = nan;
+    assert(!tcb(&tb, &tb));
+    puts("Win32 Bezier and TCB position callbacks passed");
     assert(slots[13] == slots[17] && slots[19] == slots[23]);
     assert(reinterpret_cast<decltype(&NiBezRotKey_Equal)>(slots[14])(&a, &b));
     b.intermediate[3] = 1;

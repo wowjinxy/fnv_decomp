@@ -28,7 +28,12 @@ def run():
         excerpt('src/gamebryo2.2/corelibs/nianimation/nifloatkey.cpp',
                 'struct FloatKeyPrefixView\n', 'pKey0Floats->_0c == pKey1Floats->_0c;\n}'),
         excerpt('src/gamebryo2.2/corelibs/nianimation/niposkey.cpp',
-                'struct A27760Point3\n', 'return pkA->m_kValue == pkB->m_kValue;\n}'),
+                'bool AreDataEqual(const A27760Data*', 'return pkA->m_kValue == pkB->m_kValue;\n}'),
+        excerpt(keys, 'bool __cdecl EqualBezierPosition(', '\n}'),
+        excerpt(keys, 'bool __cdecl EqualTCBPosition(', '\n}'),
+        'void RegisterPositionComparisons() {\n    int idx = 9, iVar1 = 8;\n' +
+        excerpt(keys, 'FnvKeys::registry.functions[FnvKeys::Equal][idx] =', ';') + '\n' +
+        excerpt(keys, 'FnvKeys::registry.functions[FnvKeys::Equal][iVar1] =', ';') + '\n}',
         excerpt(keys, 'bool __cdecl Object_AreDataEqual_Thunk(', '\n}'),
         excerpt('src/gamebryo2.2/corelibs/niconsolerenderer/niconsoledirect3dtexture.cpp',
                 'bool __cdecl CompareHelpers(', '\n}'),

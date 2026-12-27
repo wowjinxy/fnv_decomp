@@ -5943,3 +5943,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   / 7184 sections; LNK1120. No module sources changed, base 0/0.
   Next: 00A27BD0 / 00A2AE90 position comparison callbacks.
   Link log SHA256: 0e71a99a83979952aa3ed2917673ae380daf4cbbe8cf654f98e4a4da96f1f41b.
+
+### 2026-12-27: Win32 position equality, slots 8 and 9
+
+* PC 00A28680 and 00A2BB90 register 64- and 76-byte position
+  records. Their 00A28620 and 00A2BAA0 tables select 00A27BD0 and
+  00A2AE90. The latter was named as a light. Both compare the time
+  and XYZ prefix at 00A27760. Only the first 40 bytes participate
+  for Bezier; the TCB comparison includes all four trailing vectors.
+* test_equal_four /Od and /O2 checked both selection statements
+  and values, including unequal derived vectors and NaN. Verified
+  COFF registrations and CRT output owners. Not playback or rendering.
+  Strict ncmp27sj -> ncmp27sk: five objects in 3020, 118959 ->
+  118953 (-6), no additions. 530 duplicate names and 1409 startup
+  names / 7184 sections unchanged. Base 0/0, no module changes.
+  LNK1120. Next: position interpolation and derivative registrations
+  at 00A28620 / 00A2BAA0, separating the two key strides.
+  Link log SHA256: bc77a346c77dfe843dd38e7e7bac48d77ea4fa5bcc1f580408e78864dacc0e73.

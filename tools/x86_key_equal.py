@@ -18,9 +18,7 @@ def port_key_equal(text, path):
     if path == 'src/staging/blk_00a20000_o2.cpp':
         return HEADER + key_bodies(text)
     if path == 'src/gamebryo2.2/corelibs/nianimation/niposkey.cpp':
-        text = edit(text, '    int unk00;\n    A27760Point3 m_kValue;', '    float time;\n    A27760Point3 m_kValue;')
-        text = edit(text, 'bool AreFloatsEqual(const A27760Data* pkA, const A27760Data* pkB);',
-                    'static_assert(sizeof(A27760Data) == 16 && offsetof(A27760Data, m_kValue) == 4);')
+        text = block(text, 'struct A27760Point3\n', '// @fnv 0x00a27760', '')
         return HEADER + edit(text, 'AreFloatsEqual(pkA, pkB)', 'AreFloatsEqual(&pkA->time, &pkB->time)')
     if path == 'src/gamebryo2.2/corelibs/nianimation/nifloatkey.cpp':
         text = edit(text, '    int _00;\n    int _04;', '    FloatRecord_b5532 key;')
@@ -40,6 +38,31 @@ def port_key_equal(text, path):
 
 
 def key_bodies(text):
+    text = edit(text, 'void BezKeyEqual();\n', '')
+    text = edit(text, 'void __cdecl IsLightEqual();\n', '')
+    text = edit(text, '&BezKeyEqual)', '&EqualBezierPosition)')
+    text = edit(text, '&IsLightEqual)', '&EqualTCBPosition)')
+    text = block(text, 'struct A27BD0Point3 {', 'struct DynamicMemoryAllocator {', '''// @fnv 0x00a27bd0
+bool __cdecl EqualBezierPosition(const BezierPositionKey* a, const BezierPositionKey* b)
+{
+    return AreDataEqual(&a->base, &b->base) && a->first == b->first && a->second == b->second;
+}
+
+''')
+    text = block(text, '// Structural equality of two light-like objects:', '// FNV candidate v2: AllocateBezierKeys',
+                 '''// @fnv 0x00a2ae90
+bool __cdecl EqualTCBPosition(const TCBPositionKey* a, const TCBPositionKey* b)
+{
+    if (!AreDataEqual(&a->base, &b->base) || a->tension != b->tension ||
+        a->continuity != b->continuity || a->bias != b->bias)
+        return false;
+    for (unsigned i = 0; i < 4; ++i)
+        if (!(a->vectors[i] == b->vectors[i]))
+            return false;
+    return true;
+}
+
+''')
     text = block(text, 'struct Helper { unsigned int a; char b; };', '// @fnv 0x00a291a0', '')
     text = block(text, 'struct A2CC30_Shell {', '// @fnv 0x00a2cc30', '')
     text = edit(text, 'const Helper* key0, const Helper* key1', 'const BoolKeyA291* key0, const BoolKeyA291* key1')
