@@ -7129,3 +7129,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   No modular inputs changed. Still LNK1120. Next: typed 0066E920
   callers and remaining int,unsigned flag reads in player and scripts.
   Link log SHA256: 8cd0fa302b1578983754e0626071f02258ba7bd964471d95a5e9ad8bf1becfd9.
+
+### 2026-12-27: Win32 actor value lookup and fast modifier mapping
+
+* All 17 lookup calls in five units agree with PC 0066E920. Replaced
+  the void* provider with ActorValue::GetActorValueInfo(Index); all 43
+  bytes match after relocating 011D61C8. Actor reads +98, modifier
+  paths +44. Verified seven flag calls including the enum overloads
+  in 0093B0F0/0093B3A0 and the local actor view at 00880700.
+* 00937FD0 assigns dense indices to records with flag 1 and sentinel
+  77 otherwise. Matched all 24 references to 011E0618 (array), 011E074C
+  (initialized byte), 011E0750 (count), including 0093795C in save.
+  Win32 /Od and /O2 actor tests passed null, bounds, sparse, full,
+  repeated mapping and cleanup. 14 entries rebuilt; retained machine
+  code and literals unchanged, with verified target relocations.
+* Strict ncmp27vt -> ncmp27vu: 117962 -> 117951 (-11), 151481 -> 151465
+  mentions. No additions; 526 duplicates, 1389 startup names, 7192
+  sections / 3020 inputs unchanged. CRT and Gamebryo 0/0 passed;
+  255 Bethesda combinations and combined probe identical unresolved
+  sets and zero duplicates vs ncmp27un. Still LNK1120. Next: remaining
+  00406D70 flag reads in AI, menus and script commands.
+  Link log SHA256: c0a528841e7efa5594817c4335b654be5c69b9f17709b0b76a84cfaa62bb878a.

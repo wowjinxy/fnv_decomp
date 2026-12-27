@@ -30,8 +30,11 @@ def run():
     for sig in ('GlobalObject_0066ef90::GlobalObject_0066ef90()',
                 'GlobalObject_0066ef90::~GlobalObject_0066ef90()',
                 'void ClearActorValueSlots()\n{', 'bool __cdecl ActorValue::GetFlag(',
-                'bool __cdecl ActorValue_IsFlagSet(', 'void* __cdecl ActorValue_GetActorValueInfo('):
+                'bool __cdecl ActorValue_IsFlagSet(', 'ActorValueInfo* __cdecl ActorValue::GetActorValueInfo('):
         methods += '\n' + method(av, sig)
+    mapping = source('src/staging/blk_00920000_od.cpp')
+    methods += '\n' + mapping[mapping.index('int gModifierListIndex[77];'):mapping.index('// @fnv 0x00937fd0')]
+    methods += '\n' + method(mapping, 'void __cdecl FastModifierCollection_CheckInitializeMapping()')
     methods += '\n' + method(av, 'float ActorValue::ClampValue(')
     methods += '\n' + method(av, 'float ActorValueOwner::GetActorValueFloatByIndex(')
     for slot, field in [(5, 'Medicine'), (6, 'Survival')]:
@@ -83,6 +86,8 @@ def run():
 #include "fnv_actor_cache.h"
 #include "ActorValue.h"
 #include "fnv_actor_value_table.h"
+#include "fnv_actor_queries.h"
+#include "fnv_modifier_mapping.h"
 static unsigned released;
 class ActorValueInfo {
 public:
@@ -147,14 +152,33 @@ struct Actor : ActorValueOwner, CachedValuesOwner {
 ''' + '\n'.join(callbacks) + '\n' + methods + r'''
 int main() {
     for (auto* slot : g_011d61c8.values) assert(!slot);
-    assert(!ActorValue_GetActorValueInfo(-1) && !ActorValue_GetActorValueInfo(77));
+    auto lookup = [](int i) { return ActorValue::GetActorValueInfo(static_cast<ActorValue::Index>(i)); };
+    assert(!lookup(-1) && !lookup(77));
+    FastModifierCollection_CheckInitializeMapping();
+    assert(gFastModifierMappingReady && gFastModifierCount == 0);
+    for (int key : gModifierListIndex) assert(key == 77);
     for (int i = 0; i < 77; ++i) {
         auto* slot = new ActorValueInfo{0x80000008u};
         g_011d61c8.values[i] = slot;
-        assert(ActorValue_GetActorValueInfo(i) == slot);
+        assert(lookup(i) == slot);
         assert(ActorValue_IsFlagSet(i, 0x18) && !ActorValue_IsFlagSet(i, 0x10));
         assert(ActorValue::GetFlag(static_cast<ActorValue::Index>(i), 0x80000000u));
     }
+    g_011d61c8.values[0]->uFlags |= 1;
+    g_011d61c8.values[76]->uFlags |= 1;
+    FastModifierCollection_CheckInitializeMapping();
+    assert(gFastModifierCount == 0); // once per process, even if flags change
+    gFastModifierMappingReady = 0; // fresh fixture
+    FastModifierCollection_CheckInitializeMapping();
+    assert(gFastModifierCount == 2 && gModifierListIndex[0] == 0 && gModifierListIndex[76] == 1);
+    for (int i = 1; i < 76; ++i) {
+        assert(gModifierListIndex[i] == 77);
+        g_011d61c8.values[i]->uFlags |= 1;
+    }
+    gFastModifierMappingReady = 0;
+    FastModifierCollection_CheckInitializeMapping();
+    assert(gFastModifierCount == 77);
+    for (int i = 0; i < 77; ++i) assert(gModifierListIndex[i] == i);
     DAT_011d6154 = true;
     ClearActorValueSlots();
     assert(!DAT_011d6154 && released == 77);
