@@ -8925,3 +8925,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383 startup names and 7203 sections. LNK1120. Next: check string
   ownership and distinguish unrelated same-named local constructors.
   Link log SHA256: a93105546d809e06b060d5caaae6e3a677280ce39245dfe7c34e2d5d81c5af81.
+
+### 2026-12-27: Win32 spline and wavelet animation owners
+
+* Keep the spline search with readKnots (00E32F10 calls 00E32D90).
+  Keep aligned block sizing with 00E2FB30 (two calls to 00E2FA60)
+  and the existing SSE preload there. Three matching copies had no
+  callers in the two variant objects. All 99 retained C++ routines and
+  relocations match and all previously emitted mapped entries remain.
+* test_x86_animation_owners passed /Od and /O2 (768 byte-time inputs,
+  repeated knots, 48 block offsets/lengths including the last block,
+  preload bounds). Gamebryo 0/0 and CRT passed. Strict ncmp27ztk ->
+  ncmp27ztl: 289 -> 286 duplicate names (487 -> 484 reports), unchanged
+  117099 unresolved (149472 mentions), 1383 startup names and 7203
+  sections. Still LNK1120. Next: check the cubic matrix factor in
+  00C8CDF0 before consolidating the rigid body copies. Defer interleaved
+  frame lookup: the PC routine clamps and dispatches via a virtual slot.
+  Link log SHA256: f7f50d078ae02cd6d9531494e956468ab389efc2c569f7e9986df2d176cfaa9f.

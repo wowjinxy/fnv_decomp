@@ -14,6 +14,12 @@ COUNTERS = (
     '__declspec(noinline) void __cdecl CountTail(',
 )
 EXTRA = 'src/fallout_shared/extradataobjects_rtti_variant'
+ANIMATION = 'src/havok/animation/animation/animation/'
+SPLINE = ANIMATION + 'splinecompressed/hkasplinecompressedanimation'
+WAVELET = ANIMATION + 'waveletcompressed/hkawaveletcompressedanimation'
+KNOT_SPAN = '__declspec(noinline) int __cdecl FindKeyInterval('
+BLOCK_INFO = '__declspec(noinline) void HostE2FB::hkaWaveletCompressedAnimation_getBlockDataAndSize('
+PRELOAD = 'void __stdcall sse_preload_quad('
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -22,6 +28,10 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # readKnots (00E32F10) and getMaxSizeOfCombinedDataChunks
+    # (00E2FB30) use their base units' span and DMA helpers.
+    SPLINE + '_gs_ehsc_nogs_noehsc_variant.cpp': (KNOT_SPAN,),
+    WAVELET + '_rtm_variant.cpp': (BLOCK_INFO, PRELOAD),
     EXTRA + '.cpp': EXTRA_METHODS,
     EXTRA + '_decl_variant.cpp': EXTRA_METHODS,
     EXTRA + '_decl_variant2.cpp': EXTRA_METHODS + ('int LockExtraData::EnumToNumericValue(',),
