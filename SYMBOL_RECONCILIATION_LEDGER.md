@@ -5271,3 +5271,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   identical (533). Depth six unchanged (1417, 7180 sections).
   LNK1120, no game image. Next: private cell and geometry getter views.
   Link log SHA256: 35c939ef0824d9ae5ad7516786ca53cb8c43511ec1e561a8058f108e3476218c.
+
+### 2026-12-27: Win32 world-bound reads in combat, menus and cells
+
+* 0043D450 borrows the attached NiBound or the shared default. Retained
+  five typed NiNode caller references; 30 calls on local scene views now
+  share the native getter. 0087CE50 calls 0043D450 then 0084D030, used
+  by task, actor and visual code. Love Tester calls the existing game
+  buffer copy at 00796324 and 0079633C with five-byte destinations.
+* Rejected niread27a: the early header import prevented cell inline
+  NiPointer definitions. Guarded include order, rebuilt unit 1060, and
+  verified unchanged smart-pointer and reference-count call totals.
+  Scene /Od and /O2, buffer checks and standalone Gamebryo probe passed.
+  No base or Bethesda archive members changed. 17 replacement objects
+  in the 3020-object niget27a -> niread27b strict link: 119432 -> 119395
+  unresolved (-37, 43 mentions), none added; identical 533 duplicates
+  and depth-six set (1417 in 7180 sections). LNK1120, no executable.
+  Next: confirm remaining actor/decal receiver types before changing calls.
+  Link log SHA256: d1b3ff2ccde7a7958297769fc1d8267d881c68c03ac48bb44d60bbaa433a723f.

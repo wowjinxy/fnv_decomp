@@ -5,6 +5,9 @@
 #include "NiNode.h"
 #include "NiBound.h"
 #include "NiDefaultBound.h"
+#if defined(_M_IX86)
+#include "fnv_scene_bound_reads.h"
+#endif
 #include "NiUpdateData.h"
 #include "NiStringExtraData.h"
 #include "fnv_native_extradata.h"
@@ -741,11 +744,17 @@ static void CheckSceneBounds()
     const auto flags = av.m_uFlags;
     CHECK(&av.GetBoundingVolume() == &DAT_011f4288);
     CHECK(&view.NiAVObject_GetWorldBound() == &DAT_011f4288);
+    CHECK(receiver.NiAVObject_GetWorldBound() == &DAT_011f4288);
+    CHECK(FnvScene::WorldBound(&receiver) == &DAT_011f4288);
+    CHECK(FnvScene::WorldBound(&view) == &DAT_011f4288);
     CHECK(av.m_uFlags == flags && !av.m_kWorldBound);
     av.EnsureWorldBound();
     auto& attached = av.GetBoundingVolume();
     const auto& borrowed = view.NiAVObject_GetWorldBound();
     CHECK(&attached == &borrowed && &borrowed != &DAT_011f4288);
+    CHECK(receiver.NiAVObject_GetWorldBound() == &attached);
+    CHECK(FnvScene::WorldBound(&receiver) == &attached);
+    CHECK(FnvScene::WorldBound(&view) == &attached);
     CHECK(&attached.GetNavMeshData() == &borrowed.m_kCenter);
     CHECK(attached.FUN_006815c0() == &attached.m_kCenter);
     attached.GetNavMeshData().z = 2.5f;
@@ -753,6 +762,8 @@ static void CheckSceneBounds()
     for (float radius : {-1.25f, 0.0f, 41.25f}) {
         attached.m_fRadius = radius;
         CHECK(attached.GetRadius() == radius && borrowed.GetRadius() == radius);
+        CHECK(receiver.GetWorldBoundRadius() == radius);
+        CHECK(FnvScene::WorldBound(&receiver)->GetRadius() == radius);
         CHECK(attached.FUN_0084d030() == radius && borrowed.FUN_0084d030() == radius);
     }
     av.SetObjectBound(nullptr);

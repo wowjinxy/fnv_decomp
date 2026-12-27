@@ -105,6 +105,11 @@ float NiBound::GetRadius() { return m_fRadius; }
 float NiBound::GetRadius() const { return m_fRadius; }
 float NiBound::FUN_0084d030() { return m_fRadius; }
 float NiBound::FUN_0084d030() const { return m_fRadius; }
+
+NiBound* NiNode::NiAVObject_GetWorldBound() { return &GetBoundingVolume(); }
+
+// 0087CE50 directly calls 0043D450 followed by 0084D030.
+float NiAVObject::GetWorldBoundRadius() { return GetBoundingVolume().GetRadius(); }
 #endif
 
 // @fnv 0x00a5ad00

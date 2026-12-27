@@ -123,9 +123,98 @@ EDITS = {
 }
 
 
+# Direct nonvirtual uses of 0043D450 on scene nodes described by local
+# matching views. Keep each original receiver expression and multiplicity.
+FALLOUT = 'src/fallout/'
+MENUS = FALLOUT + 'interface/menus/'
+READS = {
+    FALLOUT + 'ai/combat/explosion_o2_variant_od_oy_noo2_variant.cpp': (
+        ('body->NiAVObject_GetWorldBound()', 'body', 7),  # 009B1810, center then six radii
+    ),
+    FALLOUT + 'interface/forenderedmenuracesex.cpp': (
+        ('qdqWL->NiAVObject_GetWorldBound()', 'qdqWL', 1),
+    ),
+    FALLOUT + 'interface/forenderedterminal.cpp': (
+        ('rootP->GetBound()', 'rootP', 1),
+    ),
+    MENUS + 'lovetestermenu.cpp': (
+        ('DAT_011da2c8->front->NiAVObject_GetWorldBound()', 'DAT_011da2c8->front', 1),
+    ),
+    MENUS + 'roulettemenu.cpp': (
+        ('(*(SceneHolder*)&g_011da8a0).Modelloader_GetReferencedThis()->NiAVObject_GetWorldBound()',
+         '(*(SceneHolder*)&g_011da8a0).Modelloader_GetReferencedThis()', 1),
+        ('((AVCalls*)local3)->NiAVObject_GetWorldBound()', 'local3', 1),
+    ),
+    MENUS + 'slotmachinemenu.cpp': (
+        ('((GObjW7*)(void*)&g_011da9fc)->Modelloader_GetReferencedThis()->NiAVObject_GetWorldBound()',
+         '((GObjW7*)(void*)&g_011da9fc)->Modelloader_GetReferencedThis()', 1),
+    ),
+    MENUS + 'vatsmenu.cpp': (
+        ('rayTarget->V1d0()->NiAVObject_GetWorldBound()', 'rayTarget->V1d0()', 1),
+        ('rayTarget2->V1d0()->NiAVObject_GetWorldBound()', 'rayTarget2->V1d0()', 1),
+    ),
+    'src/fallout_shared/tesscriptfunctions.cpp': (
+        ('pRef->Get3D()->NiAVObject_GetWorldBound()', 'pRef->Get3D()', 1),
+    ),
+    'src/fallout_shared/tesobjectcell.cpp': (
+        ('((FUN_0043d450_Owner*)apRef3D)->NiAVObject_GetWorldBound()', 'apRef3D', 3),
+        ('original9->NiAVObject_GetWorldBound()', 'original9', 1),
+        ('Get3D_00545cb0()->NiAVObject_GetWorldBound()', 'Get3D_00545cb0()', 1),
+    ),
+}
+
+EDITS.update({
+    MENUS + 'lockpickmenu.cpp': (
+        ('((TimeObj*)((NiNode*)((Glob*)&DAT_011da24c)->Modelloader_GetReferencedThis())->NiAVObject_GetWorldBound())->FUN_0084d030()',
+         '((NiNode*)((Glob*)&DAT_011da24c)->Modelloader_GetReferencedThis())->NiAVObject_GetWorldBound()->GetRadius()'),
+    ),
+    MENUS + 'caravanmenu.cpp': (
+        ('((SceneNode*)sceneRoot)->GetBound().Radius()', 'FnvScene::WorldBound(sceneRoot)->GetRadius()'),
+        ('MatchVector placement = selected->NiAVObject_GetWorldBound();',
+         'const auto placement = FnvScene::WorldBound(selected)->m_kCenter;', 2),
+        ('DAT_011d91e4.Modelloader_GetReferencedThis()->NiAVObject_GetWorldBound().FUN_0084d030()',
+         'FnvScene::WorldBound(DAT_011d91e4.Modelloader_GetReferencedThis())->GetRadius()'),
+        ('pos3 = *card4->NiAVObject_GetWorldBound()->Center();',
+         'const auto& center = FnvScene::WorldBound(card4)->m_kCenter;\n'
+         '            pos3.x = center.x; pos3.y = center.y; pos3.z = center.z;', 2),
+    ),
+    FALLOUT + 'misc/main.cpp': (
+        ('actor->Get3D()->NiAVObject_GetWorldBound()->FUN_0084d030()',
+         'FnvScene::WorldBound(actor->Get3D())->GetRadius()'),
+        ('ShadowBound bounds = *shadow4->ShadowSceneLight_GetShadowScene()->NiAVObject_GetWorldBound();',
+         'ShadowBound bounds;\n                            FnvScene::CopySceneBound(bounds, '
+         'FnvScene::WorldBound(shadow4->ShadowSceneLight_GetShadowScene()));'),
+    ),
+    'src/fallout_shared/modelloader.cpp': (
+        ('node2->NiAVObject_GetWorldBound().FUN_0084d030()', 'FnvScene::WorldBound(node2)->GetRadius()'),
+    ),
+    FALLOUT + 'misc/taskqueueinterface.cpp': (
+        ('return Head()->Tail();', 'return reinterpret_cast<::NiAVObject*>(this)->GetWorldBoundRadius();'),
+    ),
+    FALLOUT + 'ai/actor.cpp': (
+        ('Get3D()->NiAVObject_GetWorldBoundRadius()', 'reinterpret_cast<::NiAVObject*>(Get3D())->GetWorldBoundRadius()'),
+    ),
+    STAGE + 'blk_00920000_od.cpp': (
+        ('refB->vf1d0()->NiAVObject_GetWorldBoundRadius()', 'reinterpret_cast<::NiAVObject*>(refB->vf1d0())->GetWorldBoundRadius()'),
+    ),
+})
+
+for unit, reads in READS.items():
+    EDITS[unit] = tuple((before, f'FnvScene::WorldBound({receiver})', count)
+                        for before, receiver, count in reads)
+
+
 def port_scene_bounds(source, path):
     if path not in EDITS:
         return source
+    if path == MENUS + 'lovetestermenu.cpp':
+        # 00796324 / 0079633C call the game's 00406D30 wrapper, not
+        # the private CRT declaration that clashes with <string.h>.
+        source = source.replace('int __cdecl strcpy_s(char* aDst, size_t aSize, const char* aSrc);', '')
+        if source.count('strcpy_s(plat, 5, str_0101fd') != 2:
+            raise ValueError('Unexpected Love Tester platform text calls')
+        source = ('namespace FnvStartup { void CopyStringToBuffer(char*, unsigned int, const char*); }\n' +
+                  source.replace('strcpy_s(plat, 5, str_0101fd', '::FnvStartup::CopyStringToBuffer(plat, 5, str_0101fd'))
     if path == CORE + 'niconsolerenderer/niconsolerenderer.cpp':
         start = source.rindex('#ifdef __clang__', 0, source.index('extern "C++" char DAT_011f4288[16];'))
         end = source.index('#endif', start)
@@ -135,4 +224,14 @@ def port_scene_bounds(source, path):
         if source.count(before) != (expected[0] if expected else 1):
             raise ValueError(f'Unexpected scene bound call sites in {path}: {before}')
         source = source.replace(before, after)
-    return '#include "fnv_scene_bounds.h"\n' + source
+    header = 'fnv_scene_bounds.h'
+    if 'FnvScene::WorldBound(' in source or '->GetWorldBoundRadius()' in source:
+        header = 'fnv_scene_bound_reads.h'
+    if path == 'src/fallout_shared/tesobjectcell.cpp':
+        # Let this unit configure inline NiPointer bodies before importing
+        # NiAVObject transitively through the bound reader.
+        marker = '#include "../../include/NiAVObject.h"'
+        if source.count(marker) != 1 or '#define FNV64_NIPOINTER_INLINE_BODIES' not in source.partition(marker)[0]:
+            raise ValueError('Unexpected cell smart-pointer include order')
+        return source.replace(marker, marker + f'\n#include "{header}"', 1)
+    return f'#include "{header}"\n' + source
