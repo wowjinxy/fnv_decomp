@@ -1,4 +1,4 @@
-"""Typed Win32 routes to the three PC light color setters."""
+"""Typed Win32 routes to the PC light color and dimmer setters."""
 import re
 
 from x86_doors import block, edit
@@ -9,7 +9,17 @@ def port_light_colors(text, path):
         return edit(text, '    NiLight();', '''    NiLight();
     void SetAmbientColor(const NiColor& value);
     void SetDiffuseColor(const NiColor& value);
-    void SetSpecularColor(const NiColor& value);''')
+    void SetSpecularColor(const NiColor& value);
+    void SetDimmer(float value);''')
+    if path == 'include/NiPointLight.h':
+        # The inherited dimmer writes +C4, not the point attenuation fields.
+        for declaration in ('SetDimmer(float fDimmer)', 'NiLight_SetDimmer(float fDimmer)',
+                            'FUN_004bc2c0()'):
+            text = edit(text, f'    void {declaration};\n', '')
+        return text
+    if path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
+        return block(text, '#pragma optimize("", off)\n// Stores the dimmer',
+                     'struct BSTempEffect;', '')
     if path == 'src/gamebryo2.2/corelibs/nimain/nilight.cpp':
         return text + '\n#include "fnv_light_updates.inl"\n'
     if path == 'src/staging/blk_00c60000_o2.cpp':
@@ -36,6 +46,26 @@ def port_light_colors(text, path):
         return source
 
     header = '#include "fnv_light_rgb.h"\n'
+    # 0050DD20. Keep each caller's original smart pointer reads and fade math.
+    if path == 'src/staging/blk_00500000_od.cpp':
+        text = edit(text, 'void NiLight_SetDimmer(float fDimmer);', '')
+        return '#include "NiLight.h"\n' + edit(
+            text, 'p1.Modelloader_GetReferencedThis()->NiLight_SetDimmer(',
+            'reinterpret_cast<::NiLight*>(p1.Modelloader_GetReferencedThis())->SetDimmer(', 2)
+    if path == 'src/staging/blk_009a0000_od.cpp':
+        text = edit(text, 'm_kLight.Get()->SetFade(', 'reinterpret_cast<::NiLight*>(m_kLight.Get())->SetDimmer(')
+    if path in ('src/fallout/ai/combat/projectile.cpp', 'src/staging/blk_009a0000_od.cpp'):
+        return edit(text, '->NiLight_SetDimmer(', '->SetDimmer(')
+    if path in ('src/fallout/interface/fopipboymanager.cpp', 'src/fallout/magic/lighteffect.cpp',
+                'src/fallout/magic/magiclight.cpp', 'src/fallout_shared/sky/sun.cpp'):
+        text = edit(text, '->NiLight_SetDimmer(', '->SetDimmer(', 3 if path.endswith('fopipboymanager.cpp') else 1)
+    for suffix, receivers in (('/forenderedmenuracesex.cpp', ('light', 'PLIGHT')),
+                              ('/lovetestermenu.cpp', ('light52',)),
+                              ('/specialbookmenu.cpp', ('apTargetLight',))):
+        if path.endswith(suffix):
+            for receiver in receivers:
+                text = edit(text, f'{receiver}->NiLight_SetDimmer(',
+                            f'reinterpret_cast<::NiLight*>({receiver})->SetDimmer(')
     if path == 'src/fallout_shared/gridcell.cpp':
         # Preserve the order of the node / smart-pointer headers.
         text = block(text, 'struct C3\n', 'extern Setting g_011c75a4;', '#include "NiLight.h"\n\n')

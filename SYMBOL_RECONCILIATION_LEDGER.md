@@ -5836,3 +5836,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   246 built, all 255 unresolved sets unchanged vs mod27s, zero
   duplicates, eight together 5601. Next: 0050DD20 dimmer calls.
   Link log SHA256: 99b8e9e2e3d8934f8fd08657fbb1cf73a60834b94fe3bcb3d9341619c684780f.
+
+### 2026-12-27: Win32 NiLight dimmer
+
+* 0050DD20 stores the float at +C4, then calls 004BC2C0 with
+  unchanged this. All 16 calls across 11 caller units now resolve
+  to the base light method, including the 009B1320 fade call. No
+  change to caller-side clamping, pointer retrieval or revision rules.
+* test_material /Od and /O2 passed, including signed zero, negative,
+  above-one and repeated dimmer values with adjacent bytes unchanged.
+  Strict ncmp27x -> y: 13 objects replaced, 119036 -> 119028 (-8),
+  no additions, same 530 duplicates and same 1409 startup names /
+  7184 sections. Gamebryo base 0/0. LNK1120. Next: pair attenuation
+  reads and writes in 0050DE60 with their actual point-light fields.
+  Link log SHA256: aea2d9ea21870e2f69859d1001ff6c13734244664d9c90c2f0432705c6299fc1.

@@ -57,6 +57,14 @@ static void CheckLight()
     check(1, 0xe0, &DAT_011f4998);
     light.SetSpecularColor(light.m_kSpec);
     check(2, 0xe0, &DAT_011f4998);
+    unsigned revision = 2;
+    for (float dimmer : {-0.0f, -0.75f, 1.5f, 1.5f}) {
+        light.SetDimmer(dimmer);
+        ++revision;
+        std::memcpy(expected + 0xc4, &dimmer, 4);
+        std::memcpy(expected + 0xa8, &revision, 4);
+        assert(!std::memcmp(expected, bytes, sizeof(light)));
+    }
 }
 
 static void CheckComparison()
