@@ -8196,3 +8196,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: palette registration, renderer callbacks and ownership.
   Link log SHA256: e7a40e2a680e0300f65c4a93e01c3cc6d3dcf585cf5df89105f6f15408e08691.
+
+### 2026-12-27: Win32 NiPalette ownership, stream factory and indexed images
+
+* PC 0109F3FC: typed NiObject slots, one RTTI, 00A8B220 empty factory
+  registered under NiPalette. Empty creation and assignment do not notify
+  the renderer. Construction and loading call +150 (DX9 010EE4BC slot
+  84 -> 00A89AF0, ret 4). Checked slot and stack cleanup in objects.
+  Win32 list lock spans append/remove, not renderer callbacks.
+* 00A8AF6F reduces byte count to zero or one before comparing; preserve
+  this, not full-array equality. 00A7A75E jumps to 00A7A95E: 4- and
+  8-bit conversions share the copy/assign tail in PC code.
+* Rebuilt 911/1418/1422/1442/1452/1464/1472/1473/1681/2734. /Od and
+  /O2 tests passed for factory, list order, copy independence, assignment,
+  equality, indexed BMP (4 and 8 bpp), indexed TGA, reader teardown and
+  last reference release. The isolated test has no live renderer; NIF
+  palette round trip and device execution remain separate checks.
+* Strict ncmp27yi -> ncmp27yj: 117356 -> 117332 (-24), 150317 -> 150283
+  mentions, 525 duplicates unchanged. No new diagnostics. 1384 -> 1383
+  startup names (removed ?NiPalette_CreateObject@@YAXXZ, depth 4);
+  7202 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: verify the converter's packed and indexed color paths.
+  Link log SHA256: 4b3d4888202e689d59a2ac56367728d6011799eb3e5ed7123738bc07fd8301db.

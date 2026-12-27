@@ -1,5 +1,9 @@
 // Native object ownership and the factory chain starting at PC 0x00e73415.
 #include "NiDX9Renderer.h"
+#if defined(_M_IX86)
+// PC 010EE4BC slot 84 -> 00A89AF0 (ret 4). DX9 requires no palette data.
+void NiDX9Renderer::CreatePaletteData(NiPalette*) {}
+#endif
 #include "BSShaderStage.h"
 #include "NiColor.h"
 #include "NiColorA.h"

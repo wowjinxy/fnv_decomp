@@ -39,11 +39,8 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 using BmpColor = NiPalette::PaletteColorEntry;
 void* NiMalloc(unsigned);
 void NiFree(void*);
-// Not testing palette registration or renderer callbacks here. Fail if
-// any direct-color input attempts to create a palette.
-NiPalette::NiPalette(bool, unsigned, const PaletteColorEntry*) throw() { std::abort(); }
-NiPalette::~NiPalette() = default;
-void NiPalette::DeleteThis() { std::abort(); }
+#include "fnv_native_palette.inl"
+NiRenderer* NiRenderer::ms_pRenderer = nullptr; // isolated, no graphics device
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"

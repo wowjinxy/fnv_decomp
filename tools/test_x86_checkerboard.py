@@ -107,7 +107,7 @@ def run():
                 raise RuntimeError('Expected a Win32 checkerboard test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
+            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, indexed BMP/TGA, palettes, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
 
 
 if __name__ == '__main__':
