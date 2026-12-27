@@ -6344,3 +6344,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   All 3020 inputs retained; Gamebryo 0/0, Bethesda inputs unchanged.
   LNK1120 persists. This is not a complete physics or gameplay test.
   Link log SHA256: 1be2fcfe0e522478d1cff0af4fcef7cce698c4fc7bd9bd54f2128b7a304cbd89.
+
+### 2026-12-27: Win32 single definition for the face-area sort
+
+* D7B270 is mapped to 1881. Units 1882/1883/1884/1886 repeated its
+  identical sort and only called it recursively. Require that exact
+  function marker and call count before omitting each repeated body.
+  The one independent call in 1885 still resolves to the tested 1881
+  implementation. All 54 other public function bodies in the four
+  rebuilt objects match, including relocation targets after comparing
+  six renumbered string labels by contents. CRT ownership and callback
+  checks passed.
+* Strict ncmp27tt -> ncmp27tu: 529 -> 528 duplicate names, 966 -> 962
+  duplicate reports. Same 118854 unresolved names (153011 mentions),
+  1409 startup names / 7184 sections. No additions, all 3020 inputs.
+  Gamebryo 0/0; Bethesda inputs unchanged. Still LNK1120. Next: check
+  D78ea0Item reads D74E00 and D75050 against the original 1881 accessors.
+  Link log SHA256: 4244edfa7243e9fb8bb04b7b743d314c76290c4c795abc6d7c028c2fb3710247.
