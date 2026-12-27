@@ -5925,3 +5925,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   1409 startup names / 7184 sections. LNK1120. Next: remaining
   00A3D520 key-time callers (position, float, Boolean, color).
   Link log SHA256: 1ef8d1375e5794f3a5f9e9e503357def7c248e2598b293f8755f528f3f30dbcd.
+
+### 2026-12-27: Win32 animation key comparison registrations
+
+* Reuse 00A3D520 time equality. Distinguish the Boolean byte (+4)
+  from color RGBA (+4..10), and position and float record prefixes.
+  Verified direct jumps at 00A2CC30, 00A2A1A0, 00A2A7E0, 00A2D1D0,
+  00A2D680. The last takes 20-byte rotation records, not 36-byte
+  Bezier keys. Nine registration relocations now resolve to their
+  specific function types before callback erasure (011F3AE0).
+* test_equal_four /Od and /O2 exercised the actual nine registration
+  statements in isolation, including alpha, byte 1 vs 2, NaN and
+  the shorter key. CRT object checks: 10926 output owners, 6925
+  relocations, 21 handlers and NiFloatData. Not runtime CRT startup.
+* Strict ncmp27sh -> ncmp27sj: 5/3020 objects, 118975 -> 118959
+  (-16), no additions. Unchanged 530 duplicates, 1409 startup names
+  / 7184 sections; LNK1120. No module sources changed, base 0/0.
+  Next: 00A27BD0 / 00A2AE90 position comparison callbacks.
+  Link log SHA256: 0e71a99a83979952aa3ed2917673ae380daf4cbbe8cf654f98e4a4da96f1f41b.

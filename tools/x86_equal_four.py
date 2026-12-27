@@ -62,8 +62,9 @@ static_assert(sizeof(UHelper) == 36 && offsetof(UHelper, intermediate) == 0x14);
     text = edit(text, 'key0->unk14.Object_HasEqualFloatComponents(key1->unk14)',
                 'FnvScene::EqualFour(key0->intermediate, key1->intermediate)')
     text = edit(text, 'bool Object_ProcessAndReturnValue_00a28a80(UHelper* a, UHelper* b);\n', '')
-    text = edit(text, 'return Object_ProcessAndReturnValue_00a28a80(a, b);',
-                'return Object_ProcessAndReturnValue_00a28a80(&a->key, &b->key);')
+    # Slots 13 and 17 both have 20-byte records, not the 36-byte Bez key.
+    text = edit(text, 'Object_ForwardCall_00a2d680(UHelper* a, UHelper* b)',
+                'Object_ForwardCall_00a2d680(Obj_a28* a, Obj_a28* b)')
     text = block(text, 'struct A2BDE0Key {', '// Compares two rotation keys:', '''struct A2BDE0BezRotKey {
     Obj_a28 key;
     float m_fValueX, m_fValueY, m_fValueZ;

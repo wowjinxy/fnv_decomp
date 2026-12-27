@@ -1,8 +1,11 @@
 #include <cassert>
 #include <limits>
+#include <initializer_list>
 #include <cstdio>
 #include "fnv_equal_four.h"
 #include "fnv_invalid_rotation.h"
+#include "fnv_key_equal.h"
+#include "fnv_animation_keys.h"
 #include "NiSphere.h"
 
 // The menu tests exercise the real NiNode comparison. Here its verdict
@@ -20,6 +23,7 @@ struct NiQuaternionInterpolator {
     struct { void* m_pObject; } m_spQuaternionData;
 };
 #include "four_bodies.inl"
+FnvKeys::Registry FnvKeys::registry{};
 
 int main()
 {
@@ -34,16 +38,67 @@ int main()
 
     UHelper a{}, b{};
     A2BDE0BezRotKey r{}, s{};
+    RegisterComparisons();
+    auto* slots = FnvKeys::registry.functions[FnvKeys::Equal];
+    assert(slots[13] == slots[17] && slots[19] == slots[23]);
+    assert(reinterpret_cast<decltype(&NiBezRotKey_Equal)>(slots[14])(&a, &b));
+    b.intermediate[3] = 1;
+    assert(!reinterpret_cast<decltype(&NiBezRotKey_Equal)>(slots[14])(&a, &b));
+    Obj_a28 linear{}, step{};
+    auto compareLinear = reinterpret_cast<decltype(&Object_ForwardCall_00a2d680)>(slots[13]);
+    assert(compareLinear(&linear, &step));
+    step.quaternion[3] = 1;
+    assert(!compareLinear(&linear, &step));
+    b.intermediate[3] = 0;
+    assert(reinterpret_cast<decltype(&Object_ProcessAndReturnValue_00a28a80)>(slots[12])(&a.key, &b.key));
+    assert(reinterpret_cast<decltype(&BezRotKeyEqual)>(slots[15])(r, s));
+    ColorKeyA299 c{}, d{};
+    for (int slot : {18, 19, 23}) {
+        auto compare = reinterpret_cast<decltype(&CompareHelpers)>(slots[slot]);
+        assert(compare(&c, &d));
+        d.rgba[3] = nan;
+        assert(!compare(&d, &d));
+        d = {};
+        d.time = 2;
+        assert(!compare(&c, &d));
+        d = {};
+    }
+    BoolKeyA291 p{-0.f, 1}, q{0, 1};
+    auto boolean = reinterpret_cast<decltype(&NiBoolKey_Equal)>(slots[35]);
+    assert(boolean(&p, &q));
+    q.b = 2;
+    assert(!boolean(&p, &q));
+    q = {nan, 1};
+    assert(!boolean(&q, &q));
+    A27760Data pos{}, other{};
+    assert(Object_AreDataEqual_Thunk(&pos, &other));
+    other.m_kValue.z = 1;
+    assert(!Object_AreDataEqual_Thunk(&pos, &other));
+    other = {};
+    other.time = 1;
+    assert(!AreDataEqual(&pos, &other));
+    TimedAnimationKey f{}, g{};
+    assert(fnv_00a2d1d0::Runtime_AreRecordsEqual_Thunk(&f.key, &g.key));
+    g._0c = 1;
+    assert(!NiBezFloatKey_Equal(f, g) && AreRecordsEqual(&f.key, &g.key));
+    g._0c = 0;
+    g.key.m_04 = nan;
+    assert(!NiBezFloatKey_Equal(g, g));
+    A2C550Key t{}, u2{};
+    assert(Runtime_AreRecordsAndFloatFieldsEqual(t, u2));
+    u2.m_fData7 = 1;
+    assert(!Runtime_AreRecordsAndFloatFieldsEqual(t, u2));
+    puts("Win32 nine key registrations and float, position, color and Boolean comparisons passed");
     assert(NiBezRotKey_Equal(&a, &b) && BezRotKeyEqual(r, s));
     b.key.time = 1;
     assert(!NiBezRotKey_Equal(&a, &b));
     b.key.time = -0.0f;
     for (int i = 0; i < 4; ++i) {
         b.key.quaternion[i] = 1;
-        assert(!NiBezRotKey_Equal(&a, &b) && !Object_ForwardCall_00a2d680(&a, &b));
+        assert(!NiBezRotKey_Equal(&a, &b) && !Object_ForwardCall_00a2d680(&a.key, &b.key));
         b.key.quaternion[i] = -0.0f;
         b.intermediate[i] = nan;
-        assert(!NiBezRotKey_Equal(&b, &b) && Object_ForwardCall_00a2d680(&a, &b));
+        assert(!NiBezRotKey_Equal(&b, &b) && Object_ForwardCall_00a2d680(&a.key, &b.key));
         b.intermediate[i] = 0;
         s.m_kInQuat[i] = 1;
         assert(!BezRotKeyEqual(r, s));

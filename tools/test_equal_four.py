@@ -7,12 +7,33 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_scene_bounds import excerpt
+from x64_sources import port_source
 
 
 def run():
     keys = 'src/staging/blk_00a20000_o2.cpp'
     quat = 'src/gamebryo2.2/corelibs/nianimation/niquaternioninterpolator.cpp'
+    registry = 'src/generated/crt_callback_status_o2_variant.cpp'
+    source = port_source((ROOT / registry).read_text(encoding='latin1'), registry, 'x86')
+    slots = [s for s in source.splitlines() if 'registry.functions[FnvKeys::Equal]' in s]
+    if len(slots) != 9:
+        raise ValueError('review changed rotation, color or Boolean key registrations')
     bodies = [
+        excerpt(keys, 'int __cdecl AreFloatsEqual(const float* pfA,', '\n}'),
+        excerpt(keys, 'bool NiBoolKey_Equal(const BoolKeyA291*', '\n}'),
+        excerpt(keys, 'bool __cdecl NiBoolKey_Equal_ForwardCall_00a2cc30(', '\n}'),
+        excerpt(keys, 'bool AreRecordsEqual(FloatRecord_b5532*', '\n}'),
+        excerpt(keys, 'namespace fnv_00a2d1d0 {', '}  // namespace fnv_00a2d1d0'),
+        excerpt(keys, 'struct A2C550Key {', 'kA.m_fData7 == kB.m_fData7;\n}'),
+        excerpt('src/gamebryo2.2/corelibs/nianimation/nifloatkey.cpp',
+                'struct FloatKeyPrefixView\n', 'pKey0Floats->_0c == pKey1Floats->_0c;\n}'),
+        excerpt('src/gamebryo2.2/corelibs/nianimation/niposkey.cpp',
+                'struct A27760Point3\n', 'return pkA->m_kValue == pkB->m_kValue;\n}'),
+        excerpt(keys, 'bool __cdecl Object_AreDataEqual_Thunk(', '\n}'),
+        excerpt('src/gamebryo2.2/corelibs/niconsolerenderer/niconsoledirect3dtexture.cpp',
+                'bool __cdecl CompareHelpers(', '\n}'),
+        excerpt(keys, 'bool __cdecl Object_CompareHelpers_Thunk(', '\n}'),
+        'void RegisterComparisons() {\n' + '\n'.join(slots) + '\n}',
         excerpt(quat, 'NiQuaternion DAT_011f4208(', ');'),
         excerpt(quat, 'bool __fastcall IsQuaternionPose(', '\n}'),
         excerpt(keys, 'struct Obj_a28 {', 'return EqualRotationKey(*apObjA, *apObjB);\n}'),
