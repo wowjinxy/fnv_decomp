@@ -6168,3 +6168,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections, 3020 inputs. Gamebryo base 0/0. CRT checked.
   Still LNK1120. Next: remaining typed hkArray reserve users by stride.
   Link log SHA256: 9b3852fc591f69b5fb501b81fd093d258db18cc4feab0a195028ba15e1afc876.
+
+### 2026-12-27: Win32 typed Havok reserve callers
+
+* 21 units / 40 COFF calls: route the hkMemoryAllocator& overload
+  to the existing hkArrayUtil::_reserve. No pointer or integer overload
+  changes. Compared strides against the PC calls to 00C908C0 including
+  the 32-byte constraint splice at 00E5C3B2 and 224-byte wheel records.
+  Verified unchanged compiled caller bytes, other targets, string
+  payloads and external entry points.
+* Extended test_hk_mesh_growth.py with the vertex-buffer growth methods.
+  /Od and /O2 passed at 1, 2, 4, 16 and 224 bytes per element, including
+  borrowed storage, rounded capacity and requests above doubled capacity.
+  CRT checks passed. This does not exercise vehicles in gameplay.
+* Strict ncmp27td -> ncmp27te: 118899 -> 118898 (-1, none added);
+  153082 unresolved mentions (-21), same 530 duplicate names, 1409
+  startup names / 7184 sections, 3020 inputs, base 0/0. Still LNK1120.
+  Next: separate the remaining void-pointer reserve and grow callers.
+  Link log SHA256: 1030f27fddcc457f5b0de99a5a922bcb412684672b470b55f8ae1df6b1de61c6.

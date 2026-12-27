@@ -29,6 +29,27 @@ struct Heap : bhkMemoryAllocator {
     }
 };
 
+template<int Stride>
+static void checkVertexGrowth(Heap& heap) {
+    struct Item { unsigned char bytes[Stride]; };
+    Item input[3]{};
+    input[1].bytes[Stride-1] = 0x27;
+    hkArrayBase<Item> data(input, 2, 3);
+    const int allocated = heap.allocations, freed = heap.releases;
+    data.GrowArrayCapacity(heap, 3);
+    assert(data.m_data == input && heap.allocations == allocated);
+    data.GrowArrayCapacity(heap, 4);
+    assert(data.m_data != input && data.getSize() == 2 && data.getCapacity() == 6 + 4/Stride);
+    assert(data.m_data[1].bytes[Stride-1] == 0x27 && data.m_data[2].bytes[0] == 0x5a);
+    assert(heap.releases == freed);
+    const int old = data.getCapacity();
+    data._setSize(heap, 2 * old + 1);
+    assert(data.getSize() == 2 * old + 1 && data.getCapacity() == data.getSize() + 4/Stride);
+    assert(heap.oldBytes == old * Stride && data.m_data[1].bytes[Stride-1] == 0x27);
+    heap.bufFree(data.m_data, data.getCapacity() * Stride);
+    assert(heap.allocations == allocated + 2 && heap.releases == freed + 2);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -87,5 +108,10 @@ int main() {
     assert(pairs.GetLogicalSize() == 1 && pairs[0].m_key == 71 && first.m_key == 37);
     heap.bufFree(pairs.m_data, 16);
     assert(heap.allocations == 7 && heap.releases == 7);
+    checkVertexGrowth<1>(heap);
+    checkVertexGrowth<2>(heap);
+    checkVertexGrowth<4>(heap);
+    checkVertexGrowth<16>(heap);
+    checkVertexGrowth<224>(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }

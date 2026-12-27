@@ -3,6 +3,32 @@ from x64_hk_tracer import ARRAY
 from x86_doors import block, edit
 
 PHYSICS = 'src/havok/physics/'
+# Exact Win32 units and first arguments for the allocator-reference overload.
+# Repetitions are significant. Pointer and integer overloads in the same
+# translation units must not silently bind to the reference implementation.
+TYPED_RESERVE = {
+    'src/havok/animation/animation/animation/splinecompressed/hkasplinecompressedanimationctor_gs_ehsc_nogs_noehsc_variant.cpp': 'alloc',
+    'src/havok/common/scenedata/mesh/hkxvertexbuffer.cpp': 'alloc',
+    'src/havok/common/serialize/packfile/hkpackfiledata.cpp': 'kAlloc',
+    'src/havok/common/serialize/tagfile/binary/hkbinarytagfilereader.cpp': 'kAlloc',
+    'src/havok/common/serialize/tagfile/binary/hkbinarytagfilewriter.cpp': 'alloc heap',
+    'src/havok/common/serialize/version/hkversionpatchmanager.cpp': 'kAlloc',
+    'src/havok/common/visualize/process/hkinspectprocess_ehsc_noehsc_variant.cpp': 'heap',
+    'src/havok/common/visualize/shape/hkdisplaybox.cpp': 'alloc',
+    'src/havok/common/visualize/shape/hkdisplaybox_rtm_variant.cpp': 'alloc',
+    'src/havok/physics/collide/agent/heightfieldagent/hkpheightfieldagent.cpp': 'alloc',
+    'src/havok/physics/collide/shape/compound/collection/compressedmesh/hkpcompressedmeshshape.cpp': 'alloc',
+    'src/havok/physics/collide/shape/compound/collection/extendedmeshshape/hkpextendedmeshshape.cpp': 'alloc alloc',
+    'src/havok/physics/dynamics/world/util/kdtree/hkpkdtreeworldmanager.cpp': 'alloc',
+    'src/havok/physics/utilities/constraint/chain/hkpconstraintchainutil_gs_ehsc_nogs_noehsc_variant.cpp': 'a alloc',
+    'src/havok/physics/vehicle/hkpvehicledata_rtm_variant.cpp': 'alloc',
+    'src/havok/physics/vehicle/hkpvehicleinstance.cpp': 'kAlloc kAlloc',
+    'src/havok/physics/vehicle/hkpvehicleinstance_rtmfull_variant.cpp': 'kAlloc',
+    'src/havok/physics/vehicle/wheelcollide/linearcast/hkpvehiclelinearcastwheelcollide.cpp': 'alloc',
+    'src/staging/blk_00ce0000_od_o2_nood_variant.cpp': 'alloc',
+    'src/staging/blk_00d60000_o2.cpp': 'kAlloc',
+    'src/staging/blk_00d60000_o2_gs_nogs_variant.cpp': 'alloc',
+}
 EXTENDED = PHYSICS + 'collide/shape/compound/collection/storageextendedmesh/hkpstorageextendedmeshshape_gs_ehsc_nogs_noehsc_variant.cpp'
 STORAGE = PHYSICS + 'collide/shape/deprecated/storagemesh/hkpstoragemeshshape.cpp'
 COLLAPSE = PHYSICS + 'utilities/collide/shapeutils/collapsetransform/hkptransformcollapseutil_ehsc_noehsc_variant.cpp'
@@ -23,6 +49,13 @@ PUSH = {
 
 
 def port_mesh_growth(s, path):
+    if path in TYPED_RESERVE:
+        names = TYPED_RESERVE[path].split()
+        for name in sorted(set(names)):
+            s = edit(s, 'hkArrayUtil__reserve(' + name + ',', 'hkArrayUtil::_reserve(' + name + ',', names.count(name))
+        if path.endswith('/hkpvehicledata_rtm_variant.cpp'):
+            s = '#include "hkArray.h"\n' + s
+        return s
     more = 'void __cdecl ResizeAudioStream(void* mem, void* array, int sizeElem);'
     reserve = 'void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);'
     typed = 'void __cdecl hkArrayUtil__reserve(hkMemoryAllocator& mem, void* array, int numElem, int sizeElem)'

@@ -23,6 +23,9 @@ def main():
              + s[s.index('struct S00c70de0_ArrayLocalForm'):s.index('// Builds 18 vertices')]
              + s[s.index('static __forceinline hkMemoryAllocator* getMeshAllocator()'):s.index('struct ScriptProgram\n')])
     agent = unit(AGENT)
+    vertex = unit('src/havok/common/scenedata/mesh/hkxvertexbuffer.cpp')
+    types += vertex[vertex.index('template <typename T> __forceinline void hkArrayBase<T>::GrowArrayCapacity'):
+                    vertex.index('__forceinline hkMemoryAllocator& hkContainerHeapAllocator::get')]
     types += ('struct AgentS; struct CollisionAgent;\n'
               + agent[agent.index('struct CollisionAgentMapRecord\n'):agent.index('struct RefObjS\n')]
               + agent[agent.index('__forceinline hkMemoryRouter* getRouter()'):agent.index('class ShapeCollectionAgentA\n')])
