@@ -5618,3 +5618,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: distinguish live slot count and occupied count
   during add-on walks; verify controller phase updates separately.
   Link log SHA256: 229ef300dd50c0a35d7d561c59394cb0f4a19de9569d228eec2ccf5afd6aa793.
+
+### 2026-12-27: Win32 sparse add-on and sound traversal
+
+* 00577E20 (twice), 00578060, 00578170, 00578250, 00578300 and
+  00578400 reread 0043B480 and borrow the child via 0043B4A0. Only
+  the two add-on prechecks use 00453470. Confirmed all eight pairs
+  including the prior controller snapshot, both prechecks, and the
+  +A6/+A0/+A8 fields in the rebuilt object. Sound checks +30 bit
+  0x20000 per 00570EA0; the external playback call remains separate.
+* Win32 test_menu default and /O2 passed on a vacant array and a
+  single live child at index four. This tests traversal primitives,
+  not add-on rendering or sound output. Base link still 0/0.
+* Strict ncmp27g -> h: 1083 replaced among 3020, 119180 -> 119165
+  (-15 names), no additions, 530 duplicates and 1413 startup names
+  unchanged / 7180 sections. LNK1120. Next: 005784F0 phase chains.
+  Link log SHA256: e9b25eb78d204956cb7fda430a1645f0477fc9a5a392dc951e886b68b242a7c7.

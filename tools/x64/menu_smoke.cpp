@@ -508,9 +508,13 @@ static void checkPropertyLinks()
         assert(list.m_pkHead->m_pkNext == list.m_pkTail && list.m_pkTail->m_pkPrev == list.m_pkHead);
         assert(!list.m_pkHead->m_pkPrev && !list.m_pkTail->m_pkNext);
         NiPointer<NiNode> root(new NiNode(0)), branch(new NiNode(0));
+        assert(!FnvSceneSlots::Size(branch.m_pObject) && !FnvSceneSlots::Occupied(branch.m_pObject));
         root->AddObjectAt(2, branch.m_pObject);
         branch->AddObjectAt(4, node.m_pObject);
-        assert(branch->m_kChildren.m_usSize == 5 && branch->m_kChildren.m_usESize == 1);
+        assert(FnvSceneSlots::Size(branch.m_pObject) == 5);
+        assert(FnvSceneSlots::Occupied(branch.m_pObject) == 1);
+        assert(!FnvSceneSlots::At(branch.m_pObject, 0));
+        assert(FnvSceneSlots::At(branch.m_pObject, 4) == node.m_pObject);
         const auto refs = node->NiRefObject::GetRefCount();
         assert(!TESObjectREFR_HasTimeControllers(nullptr));
         assert(!TESObjectREFR_HasTimeControllers(root.m_pObject));

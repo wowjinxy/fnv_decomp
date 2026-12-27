@@ -22,7 +22,39 @@ def record_include(depth=''):
     return f'#include "{depth}{RECORD}"\n'
 
 
+def scene_slots(text):
+    # These local views still have distinct virtual methods. Convert only
+    # at the two verified NiNode child accesses, not the surrounding code.
+    node = 'reinterpret_cast<::NiNode*>(apNode)'
+    text = edit(text, '((FUN_00453470_shell*)apNode)->NiNode_GetChildCount()',
+                f'FnvSceneSlots::Occupied({node})', 2)
+    text = edit(text, 'struct FUN_00453470_shell\n{\n    int NiNode_GetChildCount();\n};\n', '', 2)
+    for receiver, count in (('apNode', 4), ('((StkNodeObj*)apNode)', 1), ('((_FakeNiNode*)apNode)', 1)):
+        text = edit(text, receiver + '->FUN_0043b480()', f'FnvSceneSlots::Size({node})', count)
+    for cls, var, receiver, index in (
+            ('NodeView', 'object', 'apNode', 'index'),
+            ('_FakeNiNode', 'child', 'apNode', 'i'),
+            ('StkNodeObj', 'child', '((StkNodeObj*)apNode)', 'i'),
+            ('TraversalNode', 'child', 'apNode', 'i'),
+            ('TraversalNode', 'child2', 'apNode', 'j')):
+        lhs = f'{cls}* {var} = '
+        text = edit(text, lhs + f'{receiver}->FUN_0043b4a0({index})',
+                    lhs + f'reinterpret_cast<{cls}*>(FnvSceneSlots::At({node}, {index}))')
+    text = edit(text, '((_FakeNiNode*)apNode)->FUN_0043b4a0(b)', 'FnvSceneSlots::At(apNode, b)')
+    text = edit(text, '    unsigned int FUN_0043b480();\n', '', 5)
+    for cls in ('NodeView', '_FakeNiNode', 'StkNodeObj', 'NiAVObject', 'TraversalNode'):
+        arg = 'unsigned int i' if cls in ('_FakeNiNode', 'StkNodeObj') else 'unsigned int'
+        text = edit(text, f'    {cls}* FUN_0043b4a0({arg});\n', '')
+    text = edit(text, 'struct _FakeNiNode\n{\n};\n', '')
+    text = block(text, 'struct FUN_00570ee0_class\n', 'char TESObjectREFR_RemoveSounds(', '')
+    text = edit(text, '((FUN_00570ee0_class*)apNode)->NiAVObject_GetHasMovingSound()',
+                '(apNode->m_uFlags & 0x20000u) != 0')
+    text = edit(text, '((FUN_00578250_class*)apNode)->GetNumChildren()', f'FnvSceneSlots::Size({node})')
+    return edit(text, '((FUN_00578250_class*)apNode)->GetAt(i)', f'FnvSceneSlots::At({node}, i)')
+
+
 def reference(text):
+    text = scene_slots(text)
     text = block(text, 'namespace fnv_00565580 {', 'namespace fnv_00569880 {',
                  '#include "fnv_scene_controllers.inl"\n\n')
     text = edit(text, '((TESRecipe*)this)->GetData()->field08', 'GetAngleOnReference().z')
