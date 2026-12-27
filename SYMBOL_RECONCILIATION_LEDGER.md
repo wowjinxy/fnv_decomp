@@ -7327,3 +7327,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 005F6ED0, 005F6F70 and 005F7050
   size, save and load operations for the class payload.
   Link log SHA256: 9077434ff1546e275919a9337d38d2061d7b7438269cec7a9fa41706e1011bcd.
+
+### 2026-12-27: Win32 player class legacy record
+
+* 005F6ED0, 005F6F70 and 005F7050 now operate on TESClass. Use the
+  28 bytes at +44h and the name and texture strings at +1Ch and +30h.
+  PC size counts full lengths; writing narrows each length to one byte.
+  Loading a zero length leaves that component alone.
+* Five units compiled. Of 675 original bodies, three detached providers
+  were replaced. Other bytes unchanged, only the three caller targets
+  redirected. Class record tests passed 30 cases per mode (/Od and /O2)
+  with real cursor and string code, including 255/256, wire bytes, cursor
+  position and sentinels. Class ID and actor skill regressions passed.
+  This does not establish a complete save/load cycle in game.
+* Strict ncmp27we -> ncmp27wf: 117862 -> 117858 (-4), 151331 -> 151322
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: verify the 0084E3A0 form ID
+  calls in the player writer separately from other +0Ch fields.
+  Link log SHA256: 6c8c795c473a20072be5ab93d856de53dc18cabede356d89b3ed217456eea9ac.

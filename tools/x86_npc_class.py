@@ -60,6 +60,27 @@ def conditions(text):
 
 
 def port_npc_class(text, path):
+    if path == 'include/TESClass.h':
+        return edit(text, '    bool IsGuard();', '''    unsigned short LegacyClassSize() const;
+    void SaveLegacyClass();
+    void LoadLegacyClass();
+    bool IsGuard();''')
+    if path == SHARED + 'tesclass.cpp':
+        return text + '''
+#include <cstddef>
+static_assert(sizeof(TESClass) == 0x60 && sizeof(TESClassData) == 0x1c);
+static_assert(offsetof(TESClass, data) == 0x44);
+static_assert(offsetof(TESClass, m_kName) == 0x1c);
+static_assert(offsetof(TESClass, FullNameComponent) == 0x30);
+#include "fnv_class_save.inl"
+'''
+    # Supersede the three detached views with the typed TESClass members.
+    if path == SHARED + 'tesobject.cpp':
+        return block(text, 'struct FNStub\n', 'struct FUN_0050ece0_class', '')
+    if path == 'src/staging/blk_005e0000_od.cpp':
+        text = block(text, 'struct FNStub\n', 'struct FUN_005e0950\n', '')
+        end = 'alternateName.SetFullName(szAlternateName);\n    }\n}'
+        return edit(block(text, 'struct SaveManager\n', end, ''), end, '')
     if path == SHARED + 'tesform.cpp':
         return '#include "fnv_form_lookup.h"\n' + text
     numeric = {
@@ -98,6 +119,8 @@ def port_npc_class(text, path):
     base = 'static_cast<::TESNPC*>(reinterpret_cast<::Actor*>(this)->GetActorBase())'
     if path == AI + 'playercharacter.cpp':
         text = '#include "fnv_form_lookup.h"\n' + text
+        text = edit(text, '((FUN_005f6ed0_shell*)name)->GetSizeWithFullNames()', 'name->LegacyClassSize()')
+        text = edit(text, 'LoadSavedPlayerClass(owned);', 'owned->LoadLegacyClass();')
         text = edit(text, 'TESForm* LookupFormByID(unsigned int formID);  // 0x4839c0', '')
         text = edit(text, 'LookupFormByID(', '::TESForm_GetFormByNumericID(', 17)
         text = edit(text, 'q = DAT_011c3f2c->GetTESClassByID(*(int*)::FnvGame::Value_011d0a9c.Int());',
@@ -110,6 +133,8 @@ def port_npc_class(text, path):
         text = edit(text, 'SaveFormOwner* owner = GetOwner();', f'::TESNPC* owner = {base};')
         return edit(text, 'owner->Add(owned);', 'owner->SetClass(owned);')
     text = '#include "../../../include/TESDataHandler.h"\n' + text
+    text = edit(text, 'actorClass5->TESClass_SaveGameTES();',
+                'reinterpret_cast<::TESClass*>(actorClass5)->SaveLegacyClass();')
     text = edit(text, 'reinterpret_cast<DataLookup*>(g_dataHandler)->GetTESClassByID(*::FnvGame::Value_011d0a9c.Int())',
                 'reinterpret_cast<FormRecord*>(reinterpret_cast<::TESDataHandler*>(g_dataHandler)->'
                 'GetClass(*::FnvGame::Value_011d0a9c.Int()))')
