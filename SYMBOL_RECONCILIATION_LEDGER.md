@@ -7367,3 +7367,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 0095813A and 009581C9 map
   clear and insertion during load.
   Link log SHA256: 8b6acdd61582cfefde2bd7b43648ca85afe6e997d08d0617c81610290eb3871f.
+
+### 2026-12-27: Win32 version 6F player map load
+
+* Reuse the same map on load. PC 0095813A / 009581C9 clear it and
+  consume each remapped unsigned ID and byte, ignoring ID zero. Check
+  +854h and +878h separately and keep the intervening tail untouched.
+  Checked 00438AF0 clear/delete and 0084D310 hash/equal/new/set slots,
+  count and byte assignment. 350 existing bodies retained byte-for-byte
+  with just two redirected calls in the rebuilt unit.
+* /Od and /O2 passed both generated loops with fixture ID streams,
+  including repeated keys, zero-ID alignment and clearing prior entries.
+  These tests do not implement or validate the missing ID remapper.
+* Strict ncmp27wg -> ncmp27wh: 117853 -> 117851 (-2), 151317 -> 151315
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: the 008DF040 version byte and
+  00484CE0 / 00484D00 raw transfers, separate from the ID remapper.
+  Link log SHA256: 84be3fffa28742614553bca7767eaf81990607550fadff7892bc01e4401a2f57.

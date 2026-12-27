@@ -74,7 +74,21 @@ def player_save_map(text, size_only):
     anchor = ('unsigned short This954::PlayerCharacter_GetSaveSize(int aiFlags)' if size_only
               else 'void PlayerSave::PlayerCharacter_SaveGame(unsigned int aiFlags)')
     text = edit(text, anchor, f'static_assert(offsetof({owner}, unk854) == 0x854);\n' + anchor)
-    if not size_only:
+    if size_only:
+        # The load view maps the whole 0x24-byte span to one opaque
+        # object. Only the first 16 bytes belong to the map.
+        text = block(text, 'class SaveSub854\n', 'class SaveSub878\n', '')
+        text = edit(text, '    SaveSub854 sub854;', '''    FnvPlayerSaveMap sub854;
+    unsigned char unknown864[0x14];''')
+        text = edit(text, 'sub854.Clear();', 'sub854.RemoveAll();')
+        text = edit(text, 'TESForm* form854;', 'unsigned int form854;')
+        text = edit(text, 'sub854.Add(form854, value854);', 'sub854.SetAt(form854, value854);')
+        anchor = 'void PlayerLoadStateQ::PlayerCharacter_LoadGame(unsigned int aiFlags, unsigned int aiCurrentFlags)'
+        text = edit(text, anchor, '''static_assert(offsetof(PlayerLoadStateQ, sub854) == 0x854);
+static_assert(offsetof(PlayerLoadStateQ, sub878) == 0x878);
+''' + anchor)
+        text = '#include "NiTMapStorage.inl"\n' + text
+    else:
         text = edit(text, 'unk854.GetNextEntry(', 'unk854.GetNext(')
         text = edit(text, '    unsigned int GetHavokWorldObjectCountInSceneGraph_0084e3a0();\n', '')
         # 00955620: the remaining 23 receivers are forms, including the

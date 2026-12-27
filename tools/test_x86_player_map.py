@@ -1,4 +1,4 @@
-"""Run the generated Win32 player map write loop with capture-only stream sinks."""
+"""Run both generated Win32 player map loops with identity ID stream fixtures."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -17,6 +17,8 @@ def run():
     loop = save[pos:save.index('\n        }', pos)]
     pos = size.index('group += unk854.')
     add = size[pos:size.index(';', pos) + 1]
+    pos = size.index('sub854.RemoveAll();')
+    read = size[pos:size.index('\n        }', pos)]
     code = r'''
 #include <cassert>
 #include <cstdlib>
@@ -40,6 +42,24 @@ void ForwardToSaveLoadGame(void* p, unsigned n) {
     used += n;
 }
 
+const unsigned char* input;
+void ReadData(void* p, unsigned n) {
+    assert((used == 0 && n == 2) || (used % 5 == 1 && n == 1));
+    std::memcpy(p, input + used, n);
+    used += n;
+}
+void ReadRef(void* p, unsigned n) {
+    assert(used % 5 == 2 && n == 4);
+    std::memcpy(p, input + used, n);
+    used += n;
+}
+template<unsigned N>
+void load(FnvPlayerSaveMap& sub854, const unsigned char (&record)[N]) {
+    used = 0;
+    input = record;
+    ''' + read + r'''
+    assert(used == N);
+}
 static void check(FnvPlayerSaveMap& unk854, const unsigned char* expected, unsigned length)
 {
     unsigned short group = 2;
@@ -62,7 +82,19 @@ int main()
                                       1, 0, 0, 0, 0, 3, 0, 0, 0, 255};
     check(map, expected, sizeof(expected));
     check(map, expected, sizeof(expected));
-    map.RemoveAll();
+    load(map, expected);
+    unsigned char value;
+    assert(map.m_kItemCount.m_uiCount == 3);
+    assert(map.GetAt(0x87654321, value) && value == 128);
+    assert(map.GetAt(1, value) && value == 0);
+    assert(map.GetAt(3, value) && value == 255);
+    const unsigned char repeated[] = {3, 0, 1, 0, 0, 0, 7,
+                                     0, 0, 0, 0, 12, 1, 0, 0, 0, 254};
+    load(map, repeated);
+    assert(map.m_kItemCount.m_uiCount == 1);
+    assert(!map.GetAt(0, value) && !map.GetAt(3, value));
+    assert(map.GetAt(1, value) && value == 254);
+    load(map, empty);
     check(map, empty, sizeof(empty));
 }
 '''
@@ -80,7 +112,7 @@ int main()
                 raise RuntimeError('Expected a Win32 player map test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: player map write order, width and size passed')
+            print(f'Win32 /{opt}: player map size, write, reload, zero ID and duplicate key passed')
 
 
 if __name__ == '__main__':
