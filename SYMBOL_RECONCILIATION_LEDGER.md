@@ -6361,3 +6361,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 0/0; Bethesda inputs unchanged. Still LNK1120. Next: check
   D78ea0Item reads D74E00 and D75050 against the original 1881 accessors.
   Link log SHA256: 4244edfa7243e9fb8bb04b7b743d314c76290c4c795abc6d7c028c2fb3710247.
+
+### 2026-12-27: Win32 convex hull state and list reads
+
+* PC D74E00 returns the implementation at +8. D74E10 reads signed
+  dimension at +1A8; D75050/D75060 read the vertex count/head at
+  +28/+24 and D75130/D75140 the face count/head at +40/+3C.
+  The rebuilt COFFs have 5/15/5/3/1/1 calls respectively in units
+  1881/1882/1885/1893/2444; 1883 no longer repeats both D78EA0 reads.
+  D7596D gets the head once before the coordinate branch. D77BE0
+  uses separate one-stack-argument node helpers for payload and next.
+* Rebuilt six Win32 inputs with fresh headers. Mesh growth /Od and
+  /O2 passed including empty and cached boxes, both coordinate paths,
+  unchanged links, negative dimension and separate vertex/face reads.
+  CRT owners and registrations passed. Strict ncmp27tu -> ncmp27tv:
+  118854 -> 118841 unresolved (-13, -14 mentions), 528 -> 526 duplicate
+  names, no additions. Same 1409 startup names / 7184 sections, 3020
+  link inputs. Gamebryo 0/0, Bethesda unchanged, still LNK1120.
+  Next: D752D0 forwards to D7A180, returning a cached centroid, not void.
+  Link log SHA256: fa3fd305715a8ab8fc7c9b156d776cdf1cd213e149449bc8fdb1f2c0acf4487f.

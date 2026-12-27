@@ -314,6 +314,57 @@ static void checkConvexOutput(Heap& heap) {
     heap.bufFree(faces.m_data, faces.getCapacity() * 16);
 }
 
+static void checkHullReads() {
+    using namespace FnvHavok;
+    HullStateView state{};
+    HullView hull{{}, &state};
+    int face[5]{}, next[5]{};
+    face[0] = reinterpret_cast<int>(next);
+    state.firstFace = face;
+    state.faceCount = 9;
+    state.dimension = -1;
+    state.vertexCount = 3;
+    assert(hull.implementation() == &state && hull.dimension() == -1);
+    assert(!hull.firstVertex() && hull.vertexCount() == 3);
+    assert(hull.firstFace() == face && hull.faceCount() == 9);
+    assert(Object_ReadPointedValue_00d75200(face) == face[0]);
+    assert(!Object_ReadPointedValue_00d75200(next));
+    state.dimension = 3;
+    assert(hull.dimension() == 3);
+
+    Impl impl{};
+    Self shape{0, 0, &impl};
+    PointNode a{}, b{};
+    a.next = &b;
+    a.source.getQuad() = _mm_setr_ps(7, 1, -4, 0);
+    b.source.getQuad() = _mm_setr_ps(-2, 9, 3, 0);
+    a.x = 1; a.y = -3; a.z = 6;
+    b.x = 4; b.y = 2; b.z = -2;
+    assert(Object_ReadPointedValue_00d75120(reinterpret_cast<int*>(&a)) == reinterpret_cast<int>(&b));
+    assert(!Object_ReadPointedValue_00d75120(reinterpret_cast<int*>(&b)));
+    assert(static_cast<void*>(Hkgpconvexhull_GetPayloadAddress(reinterpret_cast<PayloadOwner*>(&a))) == &a.source);
+    for (auto& box : impl.boxes) {
+        box.lo.getQuad() = _mm_set1_ps(1);
+        box.hi.getQuad() = _mm_set1_ps(-1);
+    }
+    impl.u24 = impl.u28 = 0;
+    auto empty = shape.ProcessEntries_00d75920(0, 1, 0);
+    assert(empty.lo.x == 1 && empty.hi.x == -1);
+    impl.u24 = reinterpret_cast<int>(&a);
+    impl.u28 = 2;
+    impl.scale.getQuad() = _mm_set1_ps(2);
+    impl.offset.getQuad() = _mm_set1_ps(10);
+    auto raw = shape.ProcessEntries_00d75920(0, 1, 0);
+    assert(raw.lo.x == -2 && raw.lo.y == 1 && raw.lo.z == -4);
+    assert(raw.hi.x == 7 && raw.hi.y == 9 && raw.hi.z == 3);
+    auto transformed = shape.ProcessEntries_00d75920(1, 1, 0);
+    assert(transformed.lo.x == 12 && transformed.lo.y == 4 && transformed.lo.z == 6);
+    assert(transformed.hi.x == 18 && transformed.hi.y == 14 && transformed.hi.z == 22);
+    assert(a.next == &b && !b.next && impl.u28 == 2);
+    a.source.x = -100;
+    assert(shape.ProcessEntries_00d75920(0, 1, 0).lo.x == -2);
+}
+
 static void checkHullGeometry(Heap& heap, Heap& temp) {
     using namespace GeometryTest;
     int triangle[] = {90, 91, 101, 102, 103};
@@ -671,6 +722,7 @@ int main() {
     checkHull(heap);
     checkHullStorage(heap, temp);
     checkHullGeometry(heap, temp);
+    checkHullReads();
     checkConvexOutput(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);

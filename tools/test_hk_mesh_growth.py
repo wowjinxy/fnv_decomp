@@ -46,6 +46,14 @@ def hull_geometry_sources(hull):
         return hull[i:hull.index(after, i)]
 
     return ('#include "fnv_win32_hk_sections.h"\n#include "fnv_win32_hk_ptr_insert.inl"\n'
+            + '#include "fnv_win32_hk_hull_view.h"\n#include "Vec4.h"\n'
+            + ''.join(line + '\n' for line in owner.splitlines() if 'FnvHavok::HullView::' in line)
+            + function(owner, 'struct PayloadOwner {') + ';\n'
+            + function(owner, '// @fnv 0x00d74ed0')
+            + function(owner, '// @fnv 0x00d75120')
+            + function(owner, '// @fnv 0x00d75200')
+            + section('__forceinline LocalM128& Vec4::getQuad()', 'using ::_mm_store_ss;')
+            + section('static __forceinline LocalM128 broadcast(float f)', 'using ::_mm_add_ps;')
             + owner[owner.index('#include "fnv_win32_hk_hull_faces.h"'):owner.index('// Releases each queued element')]
             + function(owner, '// @fnv 0x00d752c0')
             + function(unit(POINTER_MAP), '// @fnv 0x00cb1930')
