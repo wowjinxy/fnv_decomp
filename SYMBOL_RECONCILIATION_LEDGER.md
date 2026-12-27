@@ -6795,3 +6795,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7192 sections / 3020 inputs. Still LNK1120. Next: private
   data handler views in extra data, scripts, HUD and world shutdown.
   Link log SHA256: 4690278a587d17cd2c8a2925dab5a54ca73c555afcc9ef33c0c7817c81c4dd19.
+
+### 2026-12-27: Win32 remaining 00469860 data-handler views
+
+* All 64 calls now use TESDataHandler::FormIDExists. Matched counts
+  by PC caller: 63 use 011C3F2C, object placement uses its own handler.
+  The other +0x0C helpers called to supply some IDs are still separate.
+* Verified 00450770 uses the same handler on four reads then clears the
+  slot; preserved the destructor, clearing order, and byte temporary at
+  00426A30. All 13 files rebuilt. 4801 external bodies retained their
+  instructions. 23 method and 34 handler references changed; checked the
+  original address on each and retained unrelated class tags. Four old
+  global spellings lost some but not all mentions.
+* Strict ncmp27uw -> ncmp27uy: 118331 -> 118296 (-35), mentions
+  151940 -> 151897. No additions. Same 526 duplicates and 1389 startup
+  names / 7192 sections / 3020 inputs. CRT and Gamebryo standalone 0/0
+  passed. Still LNK1120. Next: 00671D10 package target vs script data,
+  00680020 target kind, then conditional package flag writes.
+  Link log SHA256: 5c66bb0c16369c51b4944a2589d6730f7a268d2a38209e5c10eb29f21960e123.

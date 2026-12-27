@@ -19,7 +19,101 @@ CALLS = {
 }
 
 
+# These PC callers load the handler at 011C3F2C and pass one ID to
+# 00469860. Keep their original argument expressions and branch polarity.
+ID_CHECKS = {
+    'src/fallout/ai/combat/projectile.cpp': {
+        '009b41b0': '((DataHandler*)DAT_011c3f2c)->FUN_00469860',
+    },
+    'src/fallout/interface/menus/hudmainmenu.cpp': {
+        '0077eac0': 'g_dataHandler->FormIDExists',
+    },
+    'src/fallout_shared/bgsprojectile.cpp': {
+        '004fd510': 'g_dataHandler->IsValid',
+    },
+    'src/fallout_shared/extradatalist.cpp': {
+        '00424960': 'DAT_011c3f2c->FUN_00469860',
+        '00426a30': 'DAT_011c3f2c->FUN_00469860',
+        '0042dae0': '(*(Manager42**)&DAT_011c3f2c)->FUN_00469860',
+        '00422c40': 'DAT_011c3f2c->FUN_00469860',
+    },
+    'src/fallout_shared/extradatalist_rtti2_variant.cpp': {
+        '004235e0': 'DAT_011c3f2c->FUN_00469860',
+        '00426020': 'DAT_011c3f2c->FUN_00469860',
+    },
+    'src/fallout_shared/extradatalist_rtti_variant.cpp': {
+        '00428150': 'DAT_011c3f2c->Check',
+    },
+    'src/fallout_shared/tesobjectcell.cpp': {
+        '00552bd0': 'DAT_011c3f2c->FUN_00469860',
+        '00585e00': 'DAT_011c3f2c->Test',
+    },
+    'src/fallout_shared/tesobjectrefr.cpp': {
+        '0084e730': 'g_dataHandler->FormIDExists',
+    },
+    'src/fallout_shared/tessaveloadgame.cpp': {
+        '00861820': 'g_pkList->FUN_00469860',
+    },
+    'src/fallout_shared/tesscriptfunctions.cpp': {
+        '005c05f0': 'g_dataHandler->FormIDExists',
+        '005ccf50': '((DataHandler5ccf50*)g_dataHandler)->FormIDExists',
+        '005cd0e0': '(*(ManagerCD**)&DAT_011c3f2c)->FUN_00469860',
+        '009bc8f0': '((HandlerAccess*)g_dataHandler)->FUN_00469860',
+        '005c09c0': 'FUN_005c09c0_ns::DAT_011c3f2c->FUN_00469860',
+    },
+    'src/staging/blk_00440000_od.cpp': {
+        '00459490': 'g_dataHandler->IsValidRefID',
+    },
+    'src/staging/blk_00840000_od.cpp': {
+        '00859120': 'DAT_011c3f2c->FUN_00469860',
+    },
+    'src/staging/blk_009a0000_od.cpp': {
+        '009beb00': 'g_dataHandler->CheckForm',
+    },
+}
+
+# The other consumers of these global declarations were checked separately.
+# In particular 00450770 still uses ShutdownDataHandler's own methods.
+HANDLER_VIEWS = {
+    'src/fallout/interface/menus/hudmainmenu.cpp': 'DataHandler',
+    'src/fallout_shared/bgsprojectile.cpp': 'ProjDataHandler',
+    'src/fallout_shared/tesscriptfunctions.cpp': 'DataHandler',
+    'src/staging/blk_00440000_od.cpp': 'DataHandlerStub',
+    'src/staging/blk_009a0000_od.cpp': 'PDataHandler',
+}
+
+
+def handler_checks(s, path):
+    if path not in ID_CHECKS:
+        return s
+    if path == 'src/fallout/ai/combat/projectile.cpp':
+        s = edit(s, 'if (!g_dataHandler->TESDataHandler_GetClearingData())',
+                 'if (!fnv_009bc470::g_dataHandler->TESDataHandler_GetClearingData())')
+    if path in HANDLER_VIEWS:
+        s = edit(s, f'extern {HANDLER_VIEWS[path]}* g_dataHandler;', 'extern TESDataHandler* g_dataHandler;')
+    if path == 'src/fallout_shared/tesobjectrefr.cpp':
+        s = edit(s, 'extern HandlerView* g_dataHandler;', 'extern TESDataHandler* g_dataHandler;')
+        s = edit(s, 'AddonView* geometry = g_dataHandler->FUN_004617e0(',
+                 'AddonView* geometry = reinterpret_cast<HandlerView*>(g_dataHandler)->FUN_004617e0(')
+    for address, method in ID_CHECKS[path].items():
+        start = s.index('// @fnv 0x' + address)
+        end = s.index('\n}', start)
+        count = 2 if address == '00861820' else 1
+        body = edit(s[start:end], method + '(', '::g_dataHandler->FormIDExists(', count)
+        if address == '00426a30':
+            # The save path stores AL in a byte, not a promoted int.
+            body = edit(body, '? ::g_dataHandler->FormIDExists(',
+                        '? (unsigned char)::g_dataHandler->FormIDExists(')
+        s = s[:start] + body + s[end:]
+    # Keep this unit's original class tags ahead of the handler's forward
+    # declarations; otherwise MSVC changes two unrelated decorated names.
+    tags = ('class BGSMusicType;\nclass BGSEncounterZone;\n'
+            if path == 'src/fallout_shared/tesscriptfunctions.cpp' else '')
+    return tags + '#include "TESDataHandler.h"\nextern TESDataHandler* g_dataHandler;\n' + s
+
+
 def form_identifiers(s, path):
+    s = handler_checks(s, path)
     # 0084E3A0 reads one unsigned word at +0xC. This is the form ID only
     # on forms. The TES grid's two loop bounds are dimensions instead.
     if path == 'src/fallout_shared/tes.cpp':
