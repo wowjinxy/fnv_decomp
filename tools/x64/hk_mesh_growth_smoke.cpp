@@ -266,6 +266,53 @@ static void checkViewer(Heap& heap, Heap& temp) {
     assert(temp.allocations == t + 3);
 }
 
+template<class T> static void checkExport(T value) {
+    HullTest::ExportArray<T> items;
+    T scratch[2]{};
+    items.init(scratch, 2);
+    items.AddBack(value);
+    items.reserve(3);
+    assert(items.data != scratch && items.size == 1 && items.data[0] == value);
+    assert(items.getCapacity() == 4 + 4/sizeof(T));
+    items.clearAndFree();
+}
+
+static void checkHullStorage(Heap& heap, Heap& temp) {
+    using namespace HullTest;
+    const int oldHeap = heap.allocations, oldTemp = temp.allocations;
+    {
+        BlendArray sum{nullptr, 0, int(0x80000000u)};
+        *sum.AllocatePair() = _mm_set1_ps(18);
+        assert(sum.count == 1 && temp.allocations == oldTemp + 1 && heap.allocations == oldHeap);
+        D78ea0Arr compound;
+        hkArrayUtil::_reserve(heap, &compound, 3, 16);
+        assert(compound.m_pRayCursor == 3 && heap.allocations == oldHeap + 1);
+        compound.clear();
+        assert(heap.releases == oldHeap + 1 && temp.releases == oldTemp);
+    }
+    assert(temp.releases == oldTemp + 1);
+    checkExport<unsigned char>(0xf7);
+    checkExport<unsigned short>(0xf70a);
+    checkExport<void*>(&heap);
+    PolygonArray<int> indices;
+    indices.AddBack(90);
+    indices.reserve(8);
+    assert(indices.data[0] == 90 && indices.capacity() == 9);
+    indices.release();
+    PlanePointArray points;
+    points.reserve(3);
+    HullTest::PlaneVector v;
+    v.set(1, 2, 3, 4);
+    for (int i = 0; i < 4; ++i)
+        points.append(v);
+    assert(points.getCapacity() == 6 && !std::memcmp(&v, points.m_data + 3, 16));
+    S00d76120_ArrLocalForm copy{nullptr, 0, int(0x80000000u)};
+    copy.expandBy(3)[0].m_vComponents = v.value;
+    auto extra = copy.expandBy2(1);
+    assert(extra == copy.m_data + 3 && copy.getCapacity() == 6 && !std::memcmp(&v, copy.m_data, 16));
+    heap.bufFree(copy.m_data, copy.getCapacity() * 16);
+}
+
 static void checkHull(Heap& heap) {
     using namespace HullTest;
     const int freed = heap.releases;
@@ -512,6 +559,7 @@ int main() {
     checkEdgesAndKnots(heap);
     checkPackArrays(heap, router);
     checkHull(heap);
+    checkHullStorage(heap, temp);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);

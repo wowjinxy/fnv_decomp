@@ -16,6 +16,7 @@ from x86_hk_geometry_arrays import MESH
 from x86_hk_viewer_arrays import BUILDER, JOB, VIEWER
 from x86_hk_edge_reserve import EDGES, HULL, KNOTS
 from x86_hk_pack_reserve import WRITER, STAGING
+from x86_hk_hull_buffers import COMPOUND
 
 
 def pack_sources():
@@ -39,7 +40,21 @@ def pack_sources():
 def edge_sources():
     edges, knots = map(unit, (EDGES, KNOTS))
     hull = unit(HULL)
-    return ('namespace HullTest {\ntypedef ::__m128 LocalM128;\n'
+    # The viewer has its own unrelated PlaneVector in a different unit.
+    return ('typedef ::__m128 LocalM128;\nnamespace HullBase {\n'
+            + hull[hull.index('class PlaneScalar {'):hull.index('struct PlaneArgument {')]
+            + '}\nnamespace HullTest {\nusing HullBase::PlaneScalar;\n'
+            + function(unit(COMPOUND), 'struct D78ea0Arr\n') + ';\n'
+            + hull[hull.index('struct BlendArray {'):hull.index('struct BlendSpan {')]
+            + hull[hull.index('template<class T> struct ExportArray {'):
+                   hull.index('template<class T,int N> struct ExportLocalArray')]
+            + hull[hull.index('template<class T> struct PolygonArray {'):
+                   hull.index('template<class T, int N> struct PolygonInplaceArray')]
+            + hull[hull.index('struct D76250VectorArrayLocalForm {'):hull.index('struct D76250Shape {')]
+            + hull[hull.index('struct S00d76120_ArrLocalForm {'):hull.index('struct S00d76120_cls {')]
+            + hull[hull.index('class PlaneVector: public ::PlaneVector'):hull.index('struct PlaneMatrix {',
+                   hull.index('class PlaneVector: public ::PlaneVector'))].replace('public ::PlaneVector', 'public HullBase::PlaneVector')
+            + hull[hull.index('struct PlanePointArray:'):hull.index('struct PlaneHull: ::PlaneHull')]
             + hull[hull.index('struct OffsetArray {'):hull.index('union OffsetWorkspace')]
             + hull[hull.index('struct S00d79ab0_TypeIsPod'):hull.index('struct S00d79ab0_RadialSort')]
             + 'struct S00d82ad0_Vtx;\n'

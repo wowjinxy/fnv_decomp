@@ -6301,3 +6301,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   checks passed; 14-provider Gamebryo 0/0. No Bethesda inputs changed.
   Still LNK1120. Next: PlanePointArray in 1885 and D76250 in 1882/1885.
   Link log SHA256: 596182474c497b737468b365791a6d1942cc4ddff5d864dd9d670375148d7c09.
+
+### 2026-12-27: Win32 compound, plane and hull output storage
+
+* D78CEA/D78DA4 and D78E63 use the temporary allocator at +0C. The
+  20-byte object at D78E02 and D78F53 compound vectors use +10 heap.
+  Connected 15 reserve, 12 reserveMore and 45 router calls in units
+  1882/1885. D77520/D77707 use 16-byte plane points. D7DF60 polygon
+  buffers use 4-byte items; D7E740 export storage uses 1/2/4 bytes.
+  D78420 sets ESI to 16 before D78462, D7EAFA sets EDI to 1 before
+  D7EB20. The two paths do not share their element width.
+* test_hk_mesh_growth.py passed /Od and /O2 with separate temp and heap
+  counters, borrowed export arrays, expansion, plane append and release.
+  Kept unrelated viewer and hull PlaneVector types in separate scopes in
+  this test. No claim of a complete convex-hull or in-game physics run.
+* Strict ncmp27tn -> ncmp27to: 118875 -> 118873 (-2, none added);
+  153032 unresolved mentions (-3), same 530 duplicates and same 1409
+  startup names / 7184 sections. CRT ownership and callbacks passed.
+  All 3020 inputs, Gamebryo 0/0, Bethesda inputs unchanged. LNK1120.
+  Next: 1885 geometry, projection, split and bevel (D76410, D77380,
+  D7D2A0 and D83F30); distinguish temporary arrays from heap buffers.
+  Link log SHA256: ccd43dcd8ccafdee21af79a82def3a2d15d7319bf4f1591ddf2f296e1a234419.
