@@ -3,6 +3,7 @@ from x86_curve_owners import definition
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
+from x86_havok_listeners import havok_listeners
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -308,6 +309,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = havok_listeners(text, path)
     if path in PLACEMENT_NEW:
         signature = PLACEMENT_NEW[path]
         body = definition(text, signature)

@@ -9309,3 +9309,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   7203 sections. Still LNK1120. Next: Havok vehicle router and
   constraint filter versus post-simulation listener ownership.
   Link log SHA256: 59ee41653fd90edeed19c3da91aee6f16458c4f2c29ba7387a440ed543881997.
+
+### 2026-12-27: Win32 collision filter, post-simulation and vehicle router
+
+* PC D87BF0 installs constraint listener at +40h (010CB1E4),
+  not the post-simulation base at 010CCF7C. Corrected all four
+  earlier filter interfaces (+8/C/10/14h). The constraint listener
+  destructor remains a visible dependency. 2354 owns the shared
+  post-simulation destructor; contact viewer teardown stays separate.
+* Matched 20 C85750 calls in nine vehicle routines to heap/stack
+  operations. Unit 2539 has 18 direct shared router relocations
+  plus one container getter call; 259 supplies the getter. No lost
+  mapped entries across eight units. /Od and /O2 isolated filter
+  layout and owned/borrowed vehicle teardown tests passed.
+* Strict ncmp27zun -> ncmp27zuo: 194 -> 192 duplicate names (341 ->
+  335 reports), 117051 -> 117050 unresolved (149106 mentions).
+  No additions. Same startup 1383/7203, CRT and Gamebryo 0/0 passed.
+  Still LNK1120. Next: constraint listener callbacks and viewer
+  helpers; do not conflate unrelated adjustment thunks.
+  Link log SHA256: 7195396d5690102028dc47de8ee0d7608577e50bbb6a2ce4211a190f342c146e.
