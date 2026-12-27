@@ -7054,3 +7054,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008BE940
   eye level, 008BE600 DPS, 008BE870 perception and 008BEA10 aggression.
   Link log SHA256: be5130c045bd92c5e70ca2c563e6608e17ecfd00605e577779e911c52059a617.
+
+### 2026-12-27: Eye level, weapon DPS, perception and aggression
+
+* PC 008BE600/670, 008BE870/8E0, 008BE940/9B0, 008BEA10/A80: fields
+  and fallback slots 10/28/2C/30, masks 8/100/200/400 (hex). The last
+  returns an integer. Checked PC call targets, compiled offsets and
+  stack cleanup. The camera uses eye level and hostility uses aggression;
+  the separate disposition virtual with arguments remains distinct.
+* Nine units built. 12 eye, 3 DPS, 1 perception and 3 aggression calls.
+  15 redirected, 4 already correctly named. All retained functions
+  kept the same instructions. /Od and /O2 isolated tests passed with
+  13 actor queries, including owner slot selection, null inner cache
+  and a large integer aggression sentinel. No in-game verification.
+* CRT checks and Gamebryo 0/0 passed. No modular inputs changed. Strict
+  ncmp27vo -> ncmp27vp: 117996 -> 117976 (-20), 151525 -> 151504
+  mentions. No additions. Same 526 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. Still LNK1120. Next: cache-owner slots
+  7, 10, 12 and 13 and their process setters.
+  Link log SHA256: bbf3448b73591e055d4df32d8e909e5c8c7a851431d6b8d2112f211f09d18870.

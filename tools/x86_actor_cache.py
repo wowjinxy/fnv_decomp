@@ -3,7 +3,7 @@ from x86_doors import AI, SHARED, block, edit
 
 
 # PC outer/inner routine, member, cache field, owner slot, validity bit.
-# The assistance query returns an integer through EAX, unlike the float queries.
+# Aggression and assistance return integers through EAX, unlike the float queries.
 QUERIES = (
     ('008be420', '008be490', 'GetForwardLength', 'forwardLength', 3, '0x8000'),
     ('008beae0', '008beb50', 'GetActorAssistance', 'assistance', 13, '0x800'),
@@ -11,28 +11,34 @@ QUERIES = (
     ('008bec80', '008becf0', 'GetSurvivalEffectivenessMultiplier', 'survival', 6, '0x80000000u'),
     ('008be6d0', '008be740', 'GetHealingRate', 'healingRate', 8, '0x40'),
     ('008be7a0', '008be810', 'GetEndurance', 'endurance', 9, '0x80'),
+    ('008be600', '008be670', 'Actor_GetWeaponDamagePerSecond', 'weaponDps', 4, '8'),
+    ('008be870', '008be8e0', 'Actor_GetPerceptionCondition', 'perceptionCondition', 10, '0x100'),
+    ('008be940', '008be9b0', 'Actor_GetEyeLevel', 'eyeLevel', 11, '0x200'),
+    ('008bea10', '008bea80', 'GetActorAggression', 'aggression', 12, '0x400'),
 )
 
 
 def query_methods():
     declarations, actors, processes = [], [], []
     for outer, inner, name, field, slot, mask in QUERIES:
-        kind, callback = ('int', 'Integer') if slot == 13 else ('float', 'Float')
+        kind, callback = ('int', 'Integer') if slot in (12, 13) else ('float', 'Float')
+        process_name = name.removeprefix('Actor_')
         value = f'owner->Get{callback}Value{slot}()'
-        declarations.append(f'    {kind} {name}();')
+        if name == process_name:  # Actor_ forms are already declared on Actor.
+            declarations.append(f'    {kind} {name}();')
         actors.append(f'''// @fnv 0x{outer}
 {kind} Actor::{name}()
 {{
     auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
     auto* owner = static_cast<CachedValuesOwner*>(this);
     if (process && process->HasCachedValues())
-        return process->{name}(owner);
+        return process->{process_name}(owner);
     return {value};
 }}
 
 ''')
         processes.append(f'''// @fnv 0x{inner}
-{kind} FnvProcessCache::{name}(CachedValuesOwner* owner) const
+{kind} FnvProcessCache::{process_name}(CachedValuesOwner* owner) const
 {{
     if (!values)
         return 0;
@@ -222,7 +228,42 @@ void FnvProcessCache::{setter}(float value)
                 'fnv_00648b00::GamePlayFormulas_GetHealingRate(reinterpret_cast<::Actor*>(this)->GetHealingRate(),')
 
 
+def actor_senses(text):
+    text = block(text, 'namespace fnv_008be600 {', '// @fnv 0x008be7a0', ACTORS[6] + PROCESSES[6])
+    text = block(text, 'struct S_008be870_Cached', 'struct ProcBase\n', ACTORS[7])
+    text = block(text, 'class FieldValues\n', 'class Iface;\nclass Proc', PROCESSES[7])
+    text = block(text, 'namespace fnv_008be940 {', 'struct FUN_008bf4e0_cls',
+                 ACTORS[8] + PROCESSES[8] + ACTORS[9] + PROCESSES[9])
+    actor = 'reinterpret_cast<::Actor*>(this)->'
+    text = edit(text, 'fnv_008acbe0::Actor_GetWeaponDamagePerSecond(this)',
+                actor + 'Actor_GetWeaponDamagePerSecond()')
+    for prefix in ('return ', 'abUseEyeLevel ? ', 'float q = '):
+        text = edit(text, prefix + 'Actor_GetEyeLevel()', prefix + actor + 'Actor_GetEyeLevel()')
+    text = edit(text, 'aOrigin->z += GetEyeHeight();', 'aOrigin->z += ' + actor + 'Actor_GetEyeLevel();')
+    text = edit(text, 'xpPlayer->GetCameraDist()', 'reinterpret_cast<::Actor*>(xpPlayer)->Actor_GetEyeLevel()')
+    text = edit(text, '((PlayerView*)_g_thePlayer)->Actor_GetEyeLevel()',
+                'reinterpret_cast<::Actor*>(_g_thePlayer)->Actor_GetEyeLevel()')
+    # Do not touch the disposition virtual that takes a target and an integer.
+    text = edit(text, 'bFollowerAggressive3 ? 1 : GetDisposition()',
+                'bFollowerAggressive3 ? 1 : ' + actor + 'GetActorAggression()')
+    for call in ('apActor->GetDisposition()', '((ActorShell*)apActor)->GetDispositionKind()'):
+        text = edit(text, call, 'reinterpret_cast<::Actor*>(apActor)->GetActorAggression()')
+    return text
+
+
 def port_actor_cache(text, relative):
+    if relative == AI + 'actor_magic.cpp':
+        return edit(text, 'abUseEyeLevel ? Actor_GetEyeLevel()',
+                    'abUseEyeLevel ? reinterpret_cast<::Actor*>(this)->Actor_GetEyeLevel()')
+    if relative == AI + 'combat/combatgroup.cpp':
+        return edit(text, '((AssessmentActor*)_g_thePlayer)->Actor_GetWeaponDamagePerSecond()',
+                    'reinterpret_cast<::Actor*>(_g_thePlayer)->Actor_GetWeaponDamagePerSecond()')
+    if relative in (SHARED + 'bgsdehydration.cpp', SHARED + 'package.cpp'):
+        receivers = ('actor', 'h') if relative.endswith('bgsdehydration.cpp') else ('unused',)
+        for receiver in receivers:
+            text = edit(text, receiver + '->Actor_GetEyeLevel()',
+                        f'reinterpret_cast<::Actor*>({receiver})->Actor_GetEyeLevel()')
+        return text
     if relative == 'src/fallout/interface/menus/hudmainmenu.cpp':
         text = edit(text, 'float __cdecl MaxBreath(int);', 'float __cdecl GamePlayFormulas_SwimBreathTime(int);')
         return edit(text, 'MaxBreath((int)breathPlayer->GetValue())',
@@ -243,6 +284,7 @@ def port_actor_cache(text, relative):
         text = actor(text)
         text = port_recovery(text)
         text = block(text, 'namespace fnv_008be420 {', 'namespace fnv_008be600 {', ACTORS[0])
+        text = actor_senses(text)
         text = edit(text, 'int iKindA = GetAlignmentKind();',
                     'int iKindA = reinterpret_cast<::Actor*>(this)->GetActorAssistance();')
     elif relative == AI + 'combat/combatstate.cpp':

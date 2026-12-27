@@ -25,6 +25,10 @@ def run():
     methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
     staging = source('src/staging/blk_008a0000_od.cpp')
     formulas = source(SHARED + 'gameplayformulas.cpp')
+    for name in ('GetWeaponDamagePerSecond', 'GetPerceptionCondition', 'GetEyeLevel', 'GetActorAggression'):
+        kind, prefix = ('int', '') if name == 'GetActorAggression' else ('float', 'Actor_')
+        methods += '\n' + method(actor, f'{kind} Actor::{prefix}{name}(')
+        methods += '\n' + method(actor, f'{kind} FnvProcessCache::{name}(')
     for signature in ('float Actor::GetFloatValue8(', 'float Actor::GetFloatValue9(',
                       'float Actor::GetHealingRate(', 'float Actor::GetEndurance(',
                       'float FnvProcessCache::GetHealingRate(', 'float FnvProcessCache::GetEndurance(',
@@ -80,6 +84,10 @@ struct Actor : ActorValueOwner, CachedValuesOwner {
     float GetFloatValue9() override;
     float GetHealingRate();
     float GetEndurance();
+    float Actor_GetWeaponDamagePerSecond();
+    float Actor_GetPerceptionCondition();
+    float Actor_GetEyeLevel();
+    int GetActorAggression();
     float GetPathingWidth();
     float GetPathingRadius();
     float GetForwardLength();
@@ -199,6 +207,34 @@ int main() {
     Float1093.value = 3;
     assert(GamePlayFormulas_GetHealingRate(900, false) == 0.25f);
     assert(GamePlayFormulas_GetHealingRate(900, true) == 1.25f);
+    values.weaponDps = 52.25f;
+    values.perceptionCondition = 0.5f;
+    values.eyeLevel = 77;
+    values.aggression = 123456789;
+    values.MarkValid(0x708);
+    expected = -1;
+    assert(actor.Actor_GetWeaponDamagePerSecond() == 52.25f);
+    assert(actor.Actor_GetPerceptionCondition() == 0.5f);
+    assert(actor.Actor_GetEyeLevel() == 77);
+    assert(actor.GetActorAggression() == 123456789);
+    fallback = 3;
+    process.MarkDirty(0x400);
+    expected = 12;
+    assert(actor.GetActorAggression() == 3);
+    assert(actor.Actor_GetEyeLevel() == 77);
+    process.MarkDirty(0x308);
+    expected = 4;
+    assert(actor.Actor_GetWeaponDamagePerSecond() == fallback);
+    expected = 10;
+    assert(actor.Actor_GetPerceptionCondition() == fallback);
+    expected = 11;
+    assert(actor.Actor_GetEyeLevel() == fallback);
+    assert(calls == 14);
+    process.values = nullptr;
+    assert(process.GetWeaponDamagePerSecond(nullptr) == 0);
+    assert(process.GetEyeLevel(nullptr) == 0);
+    assert(process.GetPerceptionCondition(nullptr) == 0);
+    assert(process.GetActorAggression(nullptr) == 0);
 }
 ''', encoding='ascii')
         for opt in ('Od', 'O2'):
@@ -211,7 +247,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 cache test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: cache flags, actor queries, breath, healing and fatigue passed')
+            print(f'Win32 /{opt}: cache flags, 13 actor queries, breath, healing and fatigue passed')
 
 
 if __name__ == '__main__':
