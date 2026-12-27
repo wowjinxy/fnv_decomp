@@ -7385,3 +7385,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: the 008DF040 version byte and
   00484CE0 / 00484D00 raw transfers, separate from the ID remapper.
   Link log SHA256: 84be3fffa28742614553bca7767eaf81990607550fadff7892bc01e4401a2f57.
+
+### 2026-12-27: Win32 player save version and block predicate
+
+* PC 008DF040 reads the unsigned byte at +80h. 00862110 checks the
+  singleton for [31,90), not a generic loading flag. Reuse the getters
+  for 25/25/40/4 version reads and 2/4/4/0 block checks across size,
+  save, load and init. Six 0085A520 writes use the same singleton and
+  raw transfer method 008579B0. Preserved 0047C850 as a distinct call.
+* Four units, 733 bodies with identical code bytes and relocation
+  positions before binding, including the moved block predicate. First
+  trial exposed two 004FD3E0 receivers still using a private declaration.
+  Rebuilt with those on the same slot. Tested all 256 versions with a
+  different receiver, class payload, map loops, ID and skill checks in
+  /Od and /O2. Not a full save or startup run.
+* Strict ncmp27wh -> ncmp27wj: 117851 -> 117842 (-9), 151315 -> 151284
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 00484CE0 / 00484D00 raw form
+  transfers; keep 00484D20 / 00484D40 ID remapping separate.
+  Link log SHA256: a0006c4f7eef89899391a32422d8bbb3f5ab294b9f7836d8ce4c7cbbe531c0d0.

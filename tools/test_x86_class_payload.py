@@ -6,9 +6,13 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+from x86_doors import SHARED
 
 
 def run():
+    version = method(source(SHARED + 'tesform.cpp'), 'unsigned char TESSaveLoadGame::GetCurrentVersion()')
+    blocks = method(source(SHARED + 'tessaveloadgame.cpp'), 'bool TESSaveLoadGame::TESSaveLoadGame_UseSaveGameBlocks()')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     strings = (ROOT / 'src/bscore/bsstring.cpp').read_text(encoding='latin1')
@@ -24,6 +28,7 @@ def run():
 TESSaveLoadGame* g_TESSaveLoadGame;
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
+''' + version + '\n' + blocks + r'''
 
 // The compiled game unit checks the offsets on the full multiple-inheritance class.
 struct TESClass {
@@ -73,6 +78,15 @@ int main()
 {
     TESSaveLoadGame stream;
     g_TESSaveLoadGame = &stream;
+    TESSaveLoadGame other;
+    for (unsigned v = 0; v < 256; ++v) {
+        stream.m_cCurrentVersion = static_cast<unsigned char>(v);
+        other.m_cCurrentVersion = v == 31 ? 0 : 31;
+        assert(stream.GetCurrentVersion() == v);
+        assert(other.GetCurrentVersion() == other.m_cCurrentVersion);
+        // PC 00862110 reads the singleton even if 'this' differs.
+        assert(other.TESSaveLoadGame_UseSaveGameBlocks() == (31 <= v && v < 90));
+    }
     for (unsigned n : {0, 1, 255, 256, 257, 65535})
         for (unsigned m : {0, 1, 255, 256, 257})
             check(n, m);
@@ -92,7 +106,7 @@ int main()
                 raise RuntimeError('Expected a Win32 class payload test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: 30 class payload cases passed')
+            print(f'Win32 /{opt}: 256 version values and 30 class payload cases passed')
 
 
 if __name__ == '__main__':

@@ -103,7 +103,49 @@ static_assert(offsetof(PlayerLoadStateQ, sub878) == 0x878);
     return '#include "fnv_player_save_map.h"\n' + text
 
 
+def player_versions(text, path):
+    if path == SHARED + 'tessaveloadgame.cpp':
+        text = block(text, 'struct FUN_008df040_cls\n', '// @fnv 0x00862110',
+                     'extern TESSaveLoadGame* g_TESSaveLoadGame;\n\n')
+        text = edit(text, 'bool FUN_00862110_cls::TESSaveLoadGame_UseSaveGameBlocks()',
+                    'bool TESSaveLoadGame::TESSaveLoadGame_UseSaveGameBlocks()')
+        # 0085A520 also used the private singleton declaration. All six
+        # transfers target the raw 008579B0 writer, not ID remapping.
+        text = edit(text, '((SaveStream85A520*)::DAT_011de45c)->TESSaveLoadGame_SaveGameDataOLD(',
+                    '::g_TESSaveLoadGame->TESSaveLoadGame_SaveGameDataOLD(', 6)
+        for test in ('>= 0x1f', '< 0x5a'):
+            text = edit(text, 'DAT_011de45c->FUN_008df040() ' + test,
+                        'g_TESSaveLoadGame->GetCurrentVersion() ' + test)
+        return text
+    text = edit(text, 'extern Save451* g_TESSaveLoadGame;', 'extern TESSaveLoadGame* g_TESSaveLoadGame;')
+    version = '::g_TESSaveLoadGame->GetCurrentVersion()'
+    blocks = '::g_TESSaveLoadGame->TESSaveLoadGame_UseSaveGameBlocks()'
+    if path == AI + 'playercharacter.cpp':
+        # Preserve the unrelated Save451 call and its method name.
+        text = edit(text, 'g_TESSaveLoadGame->FUN_0047c850()',
+                    'reinterpret_cast<Save451*>(g_TESSaveLoadGame)->FUN_0047c850()')
+        text = edit(text, 'reinterpret_cast<SaveVersion*>(g_TESSaveLoadGame)->FUN_008df040()', version, 4)
+        text = edit(text, 'DAT_011de45c->FUN_008df040()', version, 25)
+        text = edit(text, '((SaveLoadGame*)DAT_011de45c)->GetVersion()', version, 40)
+        text = edit(text, 'DAT_011de45c->TESSaveLoadGame_UseSaveGameBlocks()', blocks, 2)
+        text = edit(text, '((SaveLoadGame*)DAT_011de45c)->IsLoading()', blocks, 4)
+        # Both 004FD3E0 calls also use this receiver (00954DDB, 0095558B).
+        text = edit(text, '((TES*)DAT_011de45c)->GetHitSound()',
+                    '((TES*)::g_TESSaveLoadGame)->GetHitSound()', 2)
+        return edit(text, 'extern TESSaveLoadGame* DAT_011de45c;', '')
+    stream = 'reinterpret_cast<SaveStream*>(g_TESSaveLoadGame)->'
+    text = edit(text, stream + 'FUN_008df040()', version, 25)
+    return '#include "../../../include/TESSaveLoadGame.h"\n' + edit(
+        text, stream + 'TESSaveLoadGame_UseSaveGameBlocks()', blocks, 4)
+
+
 def port_npc_class(text, path):
+    if path in (SHARED + 'tessaveloadgame.cpp', AI + 'playercharacter.cpp', AI + 'playercharacter_rtti2_variant.cpp'):
+        text = player_versions(text, path)
+    if path == SHARED + 'tesform.cpp':
+        text = edit(text, 'unsigned char TESSaveLoadGame::GetCurrentVersion()',
+                    'static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);\n'
+                    'unsigned char TESSaveLoadGame::GetCurrentVersion()')
     if path == 'include/TESClass.h':
         return edit(text, '    bool IsGuard();', '''    unsigned short LegacyClassSize() const;
     void SaveLegacyClass();
