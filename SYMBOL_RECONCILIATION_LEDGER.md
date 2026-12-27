@@ -8858,3 +8858,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   variant dependencies. No new names. 1383 startup blockers, 7203
   sections; still LNK1120. Next: shared array and key helpers.
   Link log SHA256: 7b5ba7f48263c5f4c03bb8ecaf466b95f550b1494b69219dcde5e392085ee053.
+
+### 2026-12-27: Win32 TCB key tangents, integer data copy and bounded lookup
+
+* 00A2C890 passes a 28-byte stride. Use the same ScalarKeyA2 at
+  00A2C7A0 and 00A2C6A0. Restore three calls to the full calculation
+  with read-only PC double constants 0.5 and 2.0. Write ds/dd at +14/+18
+  (hex), not tension/continuity. Insert still zeros all three shape
+  values. test_x86_tcb_float on generated headers /Od and /O2 passed
+  endpoints, uneven spacing, nonzero shape parameters and input guards.
+* Connect 00C61430 to the existing NiIntegersExtraData copy at 00A99870
+  instead of six empty definitions. The rebuilt caller's only change is
+  the call target. Preserve the mapped 004DCDF0 bounded lookup. 16 units,
+  1126 C++ bodies retained, CRT and standalone Gamebryo 0/0 passed.
+* Strict ncmp27ztg -> ncmp27zth: 297 -> 294 duplicate names (519 -> 507
+  reports), 117101 -> 117099 missing names (149474 mentions), no new
+  errors. Same 1383 startup names and 7203 sections. LNK1120; no x64
+  retest. Next: inspect extra-data string and reference-array owners.
+  Link log SHA256: 3ac7d1cb96baec3700678e48255e52a7d8b7547d04416f33fb755e558381ebc2.
