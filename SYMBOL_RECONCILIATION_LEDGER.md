@@ -8122,3 +8122,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
   Next: reader virtual dispatch and the converter's embedded NIF reader.
   Link log SHA256: fbefd5de19a539a4b30b9e9202c6abff853d34d94eae7a87b1c9cad54ff28197.
+
+### 2026-12-27: Win32 Gamebryo TGA row dispatch
+
+* PC 00A8DCE0 installs eight converters at +170 for 00A8E120. Match the
+  PC header switch and both loops with one checked reader layout and
+  member pointers. All eight converters pop 8; 00A8D8E0 pops 12, keeps
+  unfinished runs at +174 and copies repeated pixels via CRT memmove.
+* Rebuilt 1418/2732. The header references the eight verified methods
+  in order. Checked actual header, packet decoder and converter methods
+  /Od and /O2: raw and RLE selectors, 4-bit odd width, index bias,
+  16-bit palette indices, grayscale, packed RGB, BGR, BGRA, sentinel
+  bytes and a repeated packet spanning rows followed by literal data.
+  Constructor/vtable and file-level dispatch are not tested here.
+* Strict ncmp27ye -> ncmp27yf: 117406 -> 117397 (-9), 150376 -> 150366
+  mentions (one fewer use of a still-unresolved memmove spelling).
+  No additions. Same 525 duplicates, 1384 startup names and 7197 sections
+  / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120. Next: reader
+  construction, virtual dispatch, TGA input and palette release.
+  Link log SHA256: f99dd1acb9e1a07c66a1caea2fee16de7e35d54938add3fd5e53ccdad2967fe9.

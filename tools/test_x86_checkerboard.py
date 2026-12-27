@@ -34,6 +34,13 @@ def operations():
         method(dds, 'bool __stdcall NiDDSReader_CanReadFile('),
         method(dds, 'bool __stdcall IsTgaExtension('),
         method(dds, 'bool __stdcall IsNotBmpExtension('),
+        method(dds, 'inline NiImageReader::NiImageReader()'),
+        method(dds, 'static __forceinline void ReadStreamBytes('),
+        method(dds, 'bool ClsReader::NiTGAReader_ReadHeader('),
+        *(method(dds, 'void ClsReader::' + name + '(')
+          for name in ('ByteIndices', 'Gray', 'PackedRgb', 'PaletteRgb', 'PaletteRgba', 'Bgr', 'Bgra')),
+        method(blocks, 'void ClsReader::PackedIndices('),
+        method(blocks, 'void ClsReader::Decode('),
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),

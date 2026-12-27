@@ -25,9 +25,15 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 #include "NiDevImageConverter.h"
 #include "NiImageReader.h"
 #include "fnv_ni_stricmp.h"
+#include <cstdio>
+#include "fnv_native_binary_stream.inl"
+#include "fnv_image_reader_lock.h"
+#include "fnv_file_origin.h"
+#include "fnv_tga_reader.h"
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"
+#include "tga_rows_smoke.inl"
 
 // PC slot 0 is the scalar deleting destructor, called with flags=1.
 struct ReaderProbe {
@@ -119,6 +125,7 @@ int main()
 {
     using namespace FnvTexture;
     CheckPackedColors();
+    CheckTgaRows();
     CheckTextureCodec();
     CheckReaders();
     assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));
