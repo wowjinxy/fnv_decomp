@@ -77,6 +77,82 @@ static_assert(offsetof(fnv_00856870::FUN_00856870, field7c) == 0x7c);
 '''
 
 
+def file_writes(text):
+    # 00857B50: use the shared void* overload. The typed overloads are
+    # separate methods; a pointer to an unsigned word must not select one.
+    text = block(text, 'struct FUN_00857b50_slg : TESSaveLoadGame\n', 'extern TESDataHandler* g_dataHandler;', '''// @fnv 0x00857b50
+unsigned TESSaveLoadGame::WriteFile(BSFile* file, void* data, unsigned size)
+{
+    if (GetLoading())
+    {
+        m_iSimulationFileSize += size;
+        return size;
+    }
+    unsigned written = file->NiBinaryStream_Write(static_cast<const char*>(data), size);
+    return written;
+}
+
+''')
+    text = block(text, 'struct FUN_008586a0_class\n{\n    void TESSaveLoadGame_WriteFile(int, int, int);',
+                 'struct FUN_00862370_class\n', '''// @fnv 0x008586a0
+void TESSaveLoadGame::SaveBuffer(BSFile* file, void* buffer, unsigned size)
+{
+    WriteFile(file, buffer, size);
+}
+
+''')
+    text = block(text, 'struct FUN_008586a0_class\n', 'struct FUN_00858600_class\n', '')
+    text = block(text, 'class FUN_008586a0_class\n{\n  public:\n    void TESSaveLoadGame_SaveBuffer',
+                 'extern TESDataHandler* g_dataHandler;', '')
+    text = block(text, 'class SaveLoadFormArrayAccess : public TESForm\n', 'class FUN_008558a0\n', '')
+    text = block(text, 'class FUN_008586a0_class\n', 'int(_sprintf_s)', '')
+    for table in ('m_pNumericIDArray', 'm_pWorldSpaceIDArray'):
+        text = edit(text, f'((SaveLoadFormArrayAccess*){table})->GetFormID()', f'{table}->m_uiSize')
+        text = edit(text, f'*((SaveLoadFormArrayAccess*){table})->GetAt(i)', f'{table}->m_pBase[i]')
+    for var, count in (('isize', 1), ('uiCount2', 1), ('iformID', 2)):
+        text = edit(text, '((FUN_008586a0_class*)this)->TESSaveLoadGame_WriteFile('
+                    f'reinterpret_cast<int>(apFile), reinterpret_cast<int>(&{var}), 4);',
+                    f'WriteFile(apFile, static_cast<void*>(&{var}), 4);', count)
+
+    manager = 'reinterpret_cast<::TESSaveLoadGame*>(this)->'
+    file = 'reinterpret_cast<::BSFile*>(apFile)'
+    # SaveFinalData, SaveGlobals and SaveGlobalData (00858570 / 00858480 / 00858030).
+    text = edit(text, '((FUN_008586a0_class*)this)->TESSaveLoadGame_WriteFile(apFile, &ptempBuffer, 4);',
+                f'{manager}WriteFile({file}, &ptempBuffer, 4);')
+    text = edit(text, '((FUN_008586a0_class*)this)->TESSaveLoadGame_SaveBuffer(apFile, ptempBuffer2, (int)ptempBuffer);',
+                f'{manager}SaveBuffer({file}, ptempBuffer2, (int)ptempBuffer);')
+    text = block(text, 'reinterpret_cast<fnv_anon_00858480::FUN_008586a0_class*>(this)->',
+                 'isize9);', 'SaveBuffer(apFile, ptempBuffer2, ')
+    for decl in ('void TESSaveLoadGame_WriteFile(void* a, void* b, int c);',
+                 'void TESSaveLoadGame_WriteFile(BufX* pBuf, void* p, unsigned int n);',
+                 'void __thiscall TESSaveLoadGame_WriteFile(int a, void* p, int n);',
+                 'void __thiscall TESSaveLoadGame_SaveBuffer(int apFile, int apBuffer, int aiSize);',
+                 'void Write(void*, const void*, unsigned int);'):
+        text = edit(text, '    ' + decl + '\n', '')
+    for var in ('v34', 'v38', 'v3c4', 'v405', 'v444', 'v48'):
+        text = edit(text, f'TESSaveLoadGame_SaveBuffer(apFile, {var}, w4);',
+                    f'{manager}SaveBuffer({file}, reinterpret_cast<void*>({var}), w4);')
+
+    # SavePluginList, SaveCreatedBaseObjects, SaveGlobalData and SaveHeader.
+    def direct(m):
+        arg = m[1]
+        ptr = f'const_cast<char*>({arg})' if arg in ('_c', '_h') else f'static_cast<void*>({arg})'
+        return f'{manager}WriteFile({file}, {ptr}, '
+    for name, count in (('TESSaveLoadGame_WriteFile', 19), ('Write', 20)):
+        text, hits = re.subn(r'\b' + name + r'\(apFile, (.*), (?=[^,;]*;)', direct, text)
+        if hits != count:
+            raise ValueError(f'Unexpected {name} calls: {hits}')
+    # SaveGame 00856CA0: writes 3 and 6 use the singleton at 011DE45C.
+    dest = 'reinterpret_cast<::BSFile*>(pForm)'
+    for who, target, count in (('this', manager, 7), ('g_TESSaveLoadGame', '::g_TESSaveLoadGame->', 2)):
+        text = edit(text, f'((::FUN_008586a0_class*){who})->TESSaveLoadGame_WriteFile((int)pForm, ',
+                    f'{target}WriteFile({dest}, ', count)
+    text = text.replace(f'WriteFile({dest}, (int)&', f'WriteFile({dest}, (void*)&')
+    text = edit(text, f'WriteFile({dest}, m_14, ', f'WriteFile({dest}, reinterpret_cast<void*>(m_14), ')
+    return edit(text, '((::FUN_008586a0_class*)this)->TESSaveLoadGame_SaveBuffer((int)pForm, (int)tempObj, soundVal);',
+                f'{manager}SaveBuffer({dest}, reinterpret_cast<void*>(tempObj), soundVal);')
+
+
 def port_form_stream(text, path):
     if path == 'include/NiTLargePrimitiveArray.h':
         return edit(text, '    virtual ~NiTLargePrimitiveArray();',
@@ -122,7 +198,7 @@ void TESForm::SaveNumericID(void* data, unsigned int size)
         text = edit(text, 'struct FUN_00857bd0\n',
                     'void* __cdecl __memcpy(void*, const void*, unsigned int);\nstruct FUN_00857bd0\n')
         # Both wrappers leave the form alone and use the global cursor.
-        return block(text, 'namespace fnv_00484ce0 {', 'struct FUN_008586a0_class', '''extern TESSaveLoadGame* g_TESSaveLoadGame;
+        text = block(text, 'namespace fnv_00484ce0 {', 'struct FUN_008586a0_class', '''extern TESSaveLoadGame* g_TESSaveLoadGame;
 
 // @fnv 0x00484ce0
 void TESForm::SaveGameDataOLD(void* data, unsigned int size)
@@ -137,6 +213,7 @@ void TESForm::LoadGameDataOLD(void* data, unsigned int size)
 }
 
 ''')
+        return file_writes(text)
     if path == AI + 'playercharacter.cpp':
         text = edit(text, '    void ReadRef(void* dst, unsigned int size);           // 0x484d40\n', '')
         text = edit(text, '    ReadRef(', '    reinterpret_cast<::TESForm*>(this)->LoadNumericID(', 25)

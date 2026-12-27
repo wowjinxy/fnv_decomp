@@ -1,0 +1,124 @@
+"""Win32 legacy save transfers through the native BSFile and Gamebryo callbacks."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from link_x64 import compile_allocator, compile_support, is_native_image
+from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+from x64_sources import prepare_selected_tree
+from x86_doors import SHARED
+
+
+def run():
+    manager = source(SHARED + 'tessaveloadgame.cpp')
+    lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
+    lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
+    operations = [
+        next(line for line in manager.splitlines() if line.startswith('bool TESSaveLoadGame::GetLoading()')),
+        method(source(SHARED + 'tesfile.cpp'), 'int BSFile::NiBinaryStream_Write('),
+        method(manager, 'unsigned TESSaveLoadGame::WriteFile('),
+        method(manager, 'void TESSaveLoadGame::SaveBuffer('),
+    ]
+    arrays = manager[manager.index('namespace fnv_00861d10 {'):manager.index('}  // namespace fnv_00861d10')]
+    code = r'''
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <cassert>
+#include <cstdio>
+#include "MemoryManagerGlobals.h"
+#include "fnv_native_allocator.h"
+#include "fnv_native_binary_stream.inl"
+#include "fnv_native_file_streams.inl"
+#include "TESSaveLoadGame.h"
+#include "fnv_numeric_array.inl"
+static_assert(offsetof(TESSaveLoadGame, m_iSimulationFileSize) == 0x94);
+''' + lists + r'''
+TESSaveLoadGame::TESSaveLoadGame() {}
+TESSaveLoadGame::~TESSaveLoadGame() {}
+''' + '\n'.join(operations) + '\n' + arrays + r'''
+// Observe the two optional statistics calls without needing the menu.
+unsigned statCount;
+void FUN_008558a0::SetExtraDataString(int bytes, const char* text) {
+    assert(statCount < 2 && bytes == (statCount ? 12 : 16));
+    assert(!strcmp(text, statCount ? "WorldSpace ID Array(2)" : "Numeric ID Array(3)"));
+    ++statCount;
+}
+int (_sprintf_s)(char* dst, int size, const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    int n = vsprintf_s(dst, size, fmt, args);
+    va_end(args);
+    return n;
+}
+}
+
+int main() {
+    using namespace fnv_00861d10;
+    SaveLoadNumericIDArrays manager;
+    FUN_008558a0 stats;
+    manager.m_pSaveLoadStats = &stats;
+    manager.m_iSimulationFileSize = 13;
+    NumericIdStorage forms(3, 1), worlds(2, 1);
+    manager.m_pNumericIDArray = &forms;
+    manager.m_pWorldSpaceIDArray = &worlds;
+    forms.SetAt(0, 0);
+    forms.SetAt(1, 0x01020304);
+    forms.SetAt(2, 0x00004567);
+    worlds.SetAt(0, 0);
+    worlds.SetAt(1, 0xff000003);
+    const unsigned expected[] = {3,0,0x01020304,0x4567,2,0,0xff000003};
+    char prefix[] = "abc";
+    {
+        BSFile file("record.bin", true, 0, false);
+        manager.SaveBuffer(&file, prefix, 3);
+        manager.TESSaveLoadGame_SaveNumericIDArrays(&file);
+        assert(file.GetPosition() == 3 + sizeof(expected));
+        assert(manager.m_iSimulationFileSize == 13 && statCount == 2);
+    }
+    {
+        FILE* in = fopen("record.bin", "rb");
+        unsigned char wire[4 + sizeof(expected)];
+        assert(in && fread(wire, 1, sizeof(wire), in) == sizeof(wire) - 1);
+        assert(!memcmp(wire, prefix, 3) && !memcmp(wire + 3, expected, sizeof(expected)));
+        fclose(in);
+    }
+    BSFile partial(nullptr, true, 0, false);
+    partial.m_pfnWrite = [](NiBinaryStream*, const void* data, unsigned n, unsigned* sizes, unsigned count) {
+        assert(n == 3 && !memcmp(data, "abc", 3) && count == 1 && *sizes == 1);
+        return 2u;
+    };
+    partial.m_uiAbsoluteCurrentPos = 47;
+    assert(manager.WriteFile(&partial, prefix, 3) == 2 && partial.GetPosition() == 49);
+    manager.SaveBuffer(&partial, prefix, 3);
+    assert(partial.GetPosition() == 51);
+}
+'''
+    cl, env = find_msvc('x86')
+    with TemporaryDirectory(prefix='fnv-save-files-') as tmp:
+        out = Path(tmp)
+        generated = out / 'generated'
+        prepare_selected_tree(ROOT, generated, [], 'x86')
+        includes = generated / 'include'
+        allocator = compile_allocator(cl, env, out, generated)
+        oei = compile_support(cl, env, out, 'fnv_native_oei_io', (includes,), cxx=True,
+                              options=('/std:c++17', '/Zc:sizedDealloc-'))
+        cpp = out / 'files.cpp'
+        cpp.write_text(code, encoding='ascii')
+        for opt in ('Od', 'O2'):
+            image = out / (opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + str(includes), '/Zc:sizedDealloc-', '/FI' + str(includes / 'fnv_x64.h'),
+                            str(allocator), str(oei), str(cpp), '/Fe:' + str(image),
+                            '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
+            if not is_native_image(image, 'x86'):
+                raise RuntimeError('Expected a Win32 file test')
+            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            release_image(image)
+            print(f'Win32 /{opt}: BSFile ID array bytes, statistics and short writes passed')
+
+
+if __name__ == '__main__':
+    run()

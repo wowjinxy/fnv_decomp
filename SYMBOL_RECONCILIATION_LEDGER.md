@@ -7475,3 +7475,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 00861D10 writes both ID arrays via 00857B50; check simulation
   mode and the file writer before replacing the detached declarations.
   Link log SHA256: bea9bd7b95a8bf1769c69c6eb4483e9664e4054b25d60e8118e54c7b244cabfe.
+
+### 2026-12-27: Win32 save file and buffer writes
+
+* Moved 00857B50 and 008586A0 to TESSaveLoadGame's existing untyped
+  WriteFile and SaveBuffer. Matched 54 writes in eight PC routines and
+  nine buffer forwards in four, retaining the two singleton reads in
+  SaveGame. 00861D10 now reads both arrays directly. 166 unchanged
+  bodies in unit 1110 apart from relocations; both moved methods and
+  the table writer checked separately. 0047C850 returns false on PC.
+* /Od and /O2 used BSFile in a temporary directory with the game
+  allocator. Confirmed file bytes, table statistics via test observer
+  and callback short-write result/position. Not a whole save game.
+* Strict ncmp27wo -> ncmp27wp: 117814 -> 117802 (-12), 151250 -> 151238
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 008586D0 thumbnail buffer and 00860E20 header file reads.
+  Link log SHA256: 92063998aa173468a3c6621b1aa7fb760ab090cef9f54ef79c776879959f6458.
