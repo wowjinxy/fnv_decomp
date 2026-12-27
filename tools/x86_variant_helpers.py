@@ -1,15 +1,27 @@
-"""Exclude repeated helpers from three narrow Win32 variant builds."""
+"""Exclude repeated helpers from narrow Win32 variant builds."""
 from x86_curve_owners import definition
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
+SIMULATION = 'src/havok/physics/dynamics/world/simulation/continuous/hkpcontinuoussimulation'
+SOLVER = (
+    '__declspec(noinline) __declspec(nothrow) void PartitionMotionPairs(',
+    '__declspec(noinline) __declspec(nothrow) void hkLs_toiActivateConstraintsLinkingActivatedEntities(',
+    '__declspec(noinline) __declspec(nothrow) BoolFlag hkLs_toiCheckFinalValidityOfCriticalConstraints(',
+)
 COUNTERS = (
     '__declspec(noinline) void __cdecl Analyze(',
     '__declspec(noinline) void __cdecl CountTail(',
 )
-# Base files own these helpers. Each variant still provides its own
-# single mapped function. No overload with a different signature moves.
+# Base files own these helpers. Each variant still provides all its
+# mapped functions. No overload with a different signature moves.
 COPIES = {
+    # All six references are in the base solver. Keep its memory-router
+    # and step views together, distinct from the mapped raw-pointer APIs.
+    SIMULATION + '_ehsc_noehsc_variant.cpp': SOLVER,
+    SIMULATION + '_rtm_variant.cpp': SOLVER + (
+        '__declspec(noinline) int __cdecl hkLs_localizedSolveToi(const EventQuery&',
+    ),
     TRACK + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': COUNTERS,
     TRACK + '_rtm_variant.cpp': COUNTERS + (
         '__declspec(noinline) void hkaTrackAnalysis_calcDynamicStatsQsTransform(',

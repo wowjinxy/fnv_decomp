@@ -8809,3 +8809,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), 1383 startup blockers and 7203 sections. LNK1120; no
   x64 retest. Next: compare continuous-simulation solver variants.
   Link log SHA256: de68eecf841f6bcd8989e6ddd95d36fe40f87a01b43047e47b2fd5d9068fc9b9.
+
+### 2026-12-27: Win32 continuous simulation overload owners
+
+* Across 3020 objects all six references to four repeated methods are in
+  2340, including the three final checks also seen in PC 0xD0F300.
+  Keep that unit's resource/allocator views; keep raw overloads separate.
+  All 41 mapped entries across 2340-42 and 501 retained C++ bodies
+  and relocations checked. No remaining calls to the variant routerHeap
+  or GrowArray(Heap&); both float getters have identical providers in 2012.
+* /Od and /O2 checked partition and activation, not full solver simulation.
+  CRT and independent Gamebryo 0/0 passed. Strict ncmp27ztd -> ncmp27zte:
+  309 -> 305 duplicates (534 -> 527 reports); 117135 -> 117134 missing
+  (149670 mentions) from an unused Heap overload dependency, not a new
+  implementation. No additions. 1383 startup blockers, 7203 sections,
+  LNK1120. Next: compare combat group variant ownership. Win32 only.
+  Link log SHA256: c27fab1e2ce0a86c7938ad475977de5bca96285309a5ca1d639ae5398e14fa79.

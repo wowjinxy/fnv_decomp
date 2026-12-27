@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
-from x86_variant_helpers import COPIES, TRACK, definition
+from x86_variant_helpers import COPIES, SIMULATION, SOLVER, TRACK, definition
 
 
 def run():
@@ -22,11 +22,53 @@ def run():
         for signature in COPIES[path + '_rtm_variant.cpp']:
             code += definition(text, signature) + '\n'
     code += r'''
+struct Node {
+    int m_usStorageIndex;
+    bool fixed;
+    bool isFixedOrKeyframed() { return fixed; }
+};
+struct Constraint {
+    Node* a;
+    Node* b;
+    Node* getEntityA() { return a; }
+    Node* getEntityB() { return b; }
+};
+struct SchemaRecord { Constraint* m_pHavokConstraint; };
+template<class T> struct List {
+    T data[4];
+    int GetLogicalSize() { return 4; }
+    T& operator[](int i) { assert(i >= 0 && i < 4); return data[i]; }
+};
+struct StateTable {
+    int slots[3];
+    int operator[](int i) { assert(i >= 0 && i < 3); return slots[i]; }
+};
+'''
+    simulation = source(SIMULATION + '.cpp')
+    for signature in SOLVER[:2]:
+        code += definition(simulation, signature) + '\n'
+    code += r'''
 int main() {
+    Node a{0, false}, b{1, true}, c{2, false};
+    Constraint pairs[] = {{&a,&a}, {&a,&c}, {&a,&b}, {&b,&a}};
+    List<SchemaRecord> records{};
+    for (int i = 0; i < 4; ++i) records[i].m_pHavokConstraint = pairs + i;
+    int cursor = 1;
+    PartitionMotionPairs(records, cursor, 3);
+    assert(cursor == 3 && records[0].m_pHavokConstraint == pairs);
+    assert(records[1].m_pHavokConstraint == pairs + 2);
+    assert(records[2].m_pHavokConstraint == pairs + 3);
+    StateTable state{{16, 15, 16}};
+    cursor = 1;
+    hkLs_toiActivateConstraintsLinkingActivatedEntities(records, cursor, state);
+    assert(cursor == 2 && records[1].m_pHavokConstraint == pairs + 1);
+    state.slots[1] = 16;
+    hkLs_toiActivateConstraintsLinkingActivatedEntities(records, cursor, state);
+    assert(cursor == 4);
     StatsB0 counts{};
     counts.m_1c = 11;
-    unsigned short a[] = {0xffff, 2}, b[] = {0xfffd, 0};
-    CountTail(a, b, 2, 2, &counts);
+    unsigned short maskT[] = {0xffff, 2}, maskF[] = {0xfffd, 0};
+    CountTail(maskT, maskF, 2, 2, &counts);
     assert(counts.m_1c == 17);
     StatisticsResult stats{};
     stats.field6 = stats.field10 = 42;
@@ -59,7 +101,7 @@ int main() {
                            cwd=tmp, env=env, check=True)
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: track and data helpers passed')
+            print(f'Win32 /{opt}: solver partition, activation, track and data helpers passed')
 
 
 if __name__ == '__main__':
