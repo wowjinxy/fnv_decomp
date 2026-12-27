@@ -5,11 +5,18 @@
 #if defined(_M_IX86)
 static_assert(offsetof(TESSaveLoadGame, m_pBuffer) == 0x14);
 static_assert(offsetof(TESSaveLoadGame, m_pCurrentlyLoadingFormHeader) == 0x84);
+static_assert(offsetof(TESSaveLoadGame, m_pCurrentlySavingFormHeader) == 0x88);
 
 // PC 004FD3C0. Borrowed; the next field is the separate write-side header.
 void* TESSaveLoadGame::GetLoadingFormHeader()
 {
     return reinterpret_cast<void*>(m_pCurrentlyLoadingFormHeader);
+}
+
+// PC 004FD3E0. Also borrowed; this slot is independent of the load path.
+void* TESSaveLoadGame::GetSavingFormHeader()
+{
+    return reinterpret_cast<void*>(m_pCurrentlySavingFormHeader);
 }
 #endif
 

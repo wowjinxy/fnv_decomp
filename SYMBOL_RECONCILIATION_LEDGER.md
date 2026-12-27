@@ -7690,3 +7690,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: check remaining typed header readers individually; actor,
   HighProcess and idle animation also use 011DE45C, unlike projectile code.
   Link log SHA256: 5dce0c3f7ab4cef02532f2dc34387f8f6cb8f6933235ad9cf6b2801ae6d31326.
+
+### 2026-12-27: Win32 typed header readers and quest save stream
+
+* 20 further PC calls to 004FD3C0 in ten units use 011DE45C; kept
+  other receivers separate. BaseProcess's 008D0BC0 entry was checked
+  directly at 008D0C10 and 008D0D04. Quest 0060DBA0/0060DD50 use the
+  same manager for 16 accesses but read the saving header at 004FD3E0.
+* Both borrowed getters match the original 20 bytes each. The 4491
+  existing bodies in 11 rebuilt units retained their instruction bytes.
+  test_x86_save_files passed /Od and /O2 with independent live and
+  cleared load/write slots. No Bethesda or Gamebryo module input changes.
+* Strict ncmp27xc -> ncmp27xd: 117611 -> 117596 (-15), 150923 -> 150906
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 16 more 004FD3E0 save-manager calls, including LowProcess
+  0090F9E1 and 0090FC9C. Do not combine world-space or audio receivers.
+  Link log SHA256: 9297faa49971e0f61b4a425803479266f73567785e647094fb71ad43e6c73456.

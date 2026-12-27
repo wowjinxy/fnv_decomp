@@ -501,7 +501,46 @@ def header_readers(text, path):
     return text
 
 
+# The same source files also access +84h on unrelated actors, projectiles
+# and sounds. Match the original save-manager expression, not the method.
+TYPED_HEADERS = {
+    AI + 'actor.cpp': ('DAT_011de45c', 'HdrS'),
+    AI + 'baseprocess.cpp': ('(*(Reader8d**)&DAT_011de45c)', 'Record8d'),
+    AI + 'highprocess.cpp': ('((TESSaveLoadGameApi*)DAT_011de45c)', None),
+    SHARED + 'animation.cpp': ('((IdleStream*)DAT_011de45c)', 'IdleLog'),
+    SHARED + 'extradatalist.cpp': ('DAT_011de45c', 'Header'),
+    SHARED + 'tempeffects/bstempeffectgeometrydecal.cpp': ('((DecalLoad688Runtime*)DAT_011de45c)', 'DecalLoad688Header'),
+    SHARED + 'tempeffects/bstempeffectparticle.cpp': ('reinterpret_cast<R01SaveReader*>(DAT_011de45c)', 'R01Diagnostic'),
+    SHARED + 'tesobjectcell.cpp': ('DAT_011de45c', 'Header'),
+    SHARED + 'tesobjectrefr.cpp': ('g_TESSaveLoadGame', 'LoadRecord'),
+    SHARED + 'tesquest.cpp': ('((StreamReader*)DAT_011de45c)', None),
+}
+
+
+def quest_save_stream(text):
+    # 0060DBA0 and 0060DD50 both query the writing header (004FD3E0).
+    text = block(text, 'struct SaveLoadGameStub\n', 'struct FormSaveSizeStub\n', '')
+    text = block(text, 'struct QuestSaveManager\n', 'struct QuestSaveItem\n', '')
+    header = 'static_cast<SaveFormInfo*>(::g_TESSaveLoadGame->GetSavingFormHeader())'
+    text = edit(text, 'g_TESSaveLoadGame->GetCurrentForm()', header)
+    manager = '((QuestSaveManager*)g_TESSaveLoadGame)->'
+    text = edit(text, manager + 'FUN_004fd3e0()', header)
+    text = edit(text, manager + 'FUN_00825c00()',
+                'reinterpret_cast<unsigned char*>(::g_TESSaveLoadGame->GetCurrentPosition())', 7)
+    return edit(text, manager, '::g_TESSaveLoadGame->', 6)
+
+
 def port_form_stream(text, path):
+    if path in TYPED_HEADERS:
+        receiver, record = TYPED_HEADERS[path]
+        getter = '::g_TESSaveLoadGame->GetLoadingFormHeader()'
+        if record:
+            getter = f'static_cast<{record}*>({getter})'
+        text = edit(text, receiver + '->BGSProjectile_GetExplosion()', getter, 2)
+        if path == SHARED + 'tesquest.cpp':
+            text = quest_save_stream(text)
+        if not any(path in readers for readers in (NUMERIC_READS, CURSOR_READS, REVERT_READS, VERSION_READS, RAW_READS)):
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path in HEADER_READS:
         text = header_readers(text, path)
     if path in NUMERIC_READS:
@@ -541,7 +580,8 @@ void TESSaveLoadGame::LoadBuffer(BSFile* file, void* buffer, unsigned size)
         return block(text, '// @fnv 0x00864240', '// @fnv 0x0061bd20', '#include "fnv_numeric_array.inl"\n\n')
     if path == 'include/TESSaveLoadGame.h':
         text = edit(text, '    void* BGSProjectile_GetExplosion();  // folded with BGSProjectile::GetExplosion',
-                    '    void* GetLoadingFormHeader();  // 004FD3C0')
+                    '    void* GetLoadingFormHeader();  // 004FD3C0\n'
+                    '    void* GetSavingFormHeader();  // 004FD3E0')
         text = block(text, '    void* TESSaveLoadGame_CreateBuffer(unsigned int);',
                      '  // 0x858700 = TESSaveLoadGame::DestroyBuffer', '    void DestroyBuffer(void*);')
         return edit(text, '    unsigned int GetNumericIDFromArray(unsigned int);',

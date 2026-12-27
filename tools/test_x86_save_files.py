@@ -113,10 +113,12 @@ int main() {
     manager.m_pCurrentlySavingFormHeader = reinterpret_cast<unsigned>(&saving);
     manager.m_pCurrentlyLoadingFormHeader = reinterpret_cast<unsigned>(&loading);
     assert(manager.GetLoadingFormHeader() == &loading);
+    assert(manager.GetSavingFormHeader() == &saving);
     manager.m_pCurrentlyLoadingFormHeader = 0;
     assert(!manager.GetLoadingFormHeader());
     assert(manager.m_pCurrentlySavingFormHeader == reinterpret_cast<unsigned>(&saving));
     manager.m_pCurrentlySavingFormHeader = 0;
+    assert(!manager.GetSavingFormHeader());
     unsigned evaluations = 0;
     for (int i = 0; i != 1024; ++i) {
         ProgramFlow();
