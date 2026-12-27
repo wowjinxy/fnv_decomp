@@ -6867,3 +6867,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. LNK1120 remains. Next: other
   006D2C00 consumers and the 009DAD00 mover initialization.
   Link log SHA256: d15ce973c244baad33a0881ed7b5a4b1a3dcaee73104a8fd353137929ab44ab5.
+
+### 2026-12-27: Win32 request destination and hide factory
+
+* 008DF000 calls 006D2C00 on Destination (+34); all seven calls in
+  five PC routines now use the base request. Both 006E5510/006E5640
+  constructors mark that location unused after initializing the threat
+  (+B0) and distance (+D8). The default is 128.0f (0101E704).
+  Remove the false BaseEmpty/SubB0 hierarchy; the real base and location
+  constructors already exist. Both compiled constructors install the
+  same table; its +8 slot now contains the 006E56F0 copy override,
+  matching PC table 0106D32C.
+* Seven units compiled with six layout checks active. test_x86_destination
+  /Od and /O2 passed 256 destination flags, repeated marking, default
+  distance and virtual copy with a base-call spy. No navigation service
+  or complete base copy tested. CRT and Gamebryo base (0/0) pass.
+* Strict ncmp27vc -> ncmp27vd: 118231 -> 118219 (-12), mentions
+  151817 -> 151801. No new names, same 526 duplicates and 1389 startup
+  names (7192 sections / 3020 inputs). Still LNK1120. Inspect 008DB810's
+  private hide request separately; do not assume 009DB090 takes an actor.
+  Link log SHA256: 28d8770b4a1507b1897d72e663feef1f2e7320f40b4f639d27b13e52694063bc.
