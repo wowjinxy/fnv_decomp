@@ -5904,3 +5904,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7184 sections unchanged. LNK1120. Next: distinguish
   the BSP model plane from the ordered node's optional static bound.
   Link log SHA256: 3766defbc14c141385d0f0b2ff490766de6b6952124520e7b799c56a52d3a94e.
+
+### 2026-12-27: Win32 plane, bound and rotation comparisons
+
+* PC 00A92660 and inverse 00A926B0 compare four floats, including
+  unordered rejection. 00A9ACB0 tests the BSP model plane after its
+  parent, 00BC2D20 only compares the bound for matching nonzero flags.
+  00A80710 compares the current geometry bound with the prior copy.
+  Rotation keys use time + four floats (00A28A80), with intermediate
+  +14 (00A28EA0) or two rotations at +20/+30 (00A2BDE0).
+* 00FB5530 passes 01015F5C four times to 00A6DB50 for 011F4208.
+  Path, blend and quaternion interpolators share this invalid quaternion
+  (four FF7FFFFF words), not the scene bound. Checked generated field
+  offsets and all eight COFF units for preserved external entries.
+* test_equal_four passed /Od and /O2 (controlled parent verdict and
+  pose fixture, actual comparison bodies); not an interpolation/render
+  test. No Bethesda or standalone provider units changed. Base 0/0.
+  Strict ncmp27se -> ncmp27sh: eight replacements in 3020, 118990 ->
+  118975 unresolved (-15), no additions. Unchanged 530 duplicates and
+  1409 startup names / 7184 sections. LNK1120. Next: remaining
+  00A3D520 key-time callers (position, float, Boolean, color).
+  Link log SHA256: 1ef8d1375e5794f3a5f9e9e503357def7c248e2598b293f8755f528f3f30dbcd.
