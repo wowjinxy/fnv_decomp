@@ -1,6 +1,7 @@
 """Exclude repeated helpers from narrow Win32 variant builds."""
 from x86_curve_owners import definition
 from x86_linear_cast import linear_cast
+from x86_tree_vectors import tree_vectors
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -264,6 +265,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = tree_vectors(text, path)
     if path in FLOAT_UNITS:
         text = '#include <stddef.h>\n' + connect_float_reader(text, path)
     text = linear_cast(text, path)

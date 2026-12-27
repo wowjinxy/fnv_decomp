@@ -9185,3 +9185,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 7203 sections. CRT passed and Gamebryo 0/0. Still LNK1120.
   Next: verify distinct ownership in 2749/2750 vs 2604/2608 and 2747.
   Link log SHA256: 6ad98289c9bf0b60641a0dfc9ae7fb8cba21a9ed53ee2af27a46be905add5e54.
+
+### 2026-12-27: Win32 SpeedTree vector lifetime and B2 owners
+
+* PC 00449FD0 and 00B31270 create a 4-byte iterator proxy and set the
+  three pointers at +12/16/20 to null. Use the port's ordinary global
+  new/delete (00401000/00401030) and preserve the two allocator slots.
+  00B37590/00B37660/00B377C0 use offsets 12,36,60,84,108; enforce
+  132 bytes. 00B397F0 destroys plain spline points, not the nested
+  float vectors of 00B1FE80/00B22650. Same stride, separate types.
+* 006578E0 and 00B1E640 grow by half with a minimum of one extra slot.
+  00B25E20/00B26570 transfer existing buffers and update proxy owners;
+  00B22FF0 deep-copies the appended row. Removed the empty staging
+  constructors/destructors; 2751 owns the native vector implementation.
+  Retain 2747's B35F00 and 2749's B357D0 and B39210 (identical COFF
+  plus references). B35F00's void result still needs separate review.
+* All 300 mapped symbols present in nine rebuilt units. Three spline
+  constructors changed only point-vector references; leaf/frond call
+  order retained. /Od and /O2 test_x86_tree_vectors: tracking allocator,
+  default spline, aliasing, growth, relocation, deep copy, forward frees
+  and six allocation failure paths. test_gamebryo_moves and checkerboard
+  passed both modes (existing palette C4291). Not gameplay tests.
+* Strict ncmp27zug -> ncmp27zuh: 221 -> 214 duplicate names (385 -> 369
+  reports), 117081 -> 117067 unresolved (149253 mentions), no additions.
+  Same 1383 startup names and 7203 sections. CRT passed, Gamebryo 0/0.
+  Still LNK1120. Next: inventory, roulette and viewer variant ownership.
+  Link log SHA256: 3fb9162fca0e50e46390d3e9971702e0fcf28e7827eedd12f21db2ea23221ef3.
