@@ -23,11 +23,15 @@
 #include <intrin.h>
 #include <fnv_native_havok_services.h>
 #include <hkError.h>
+#include <cmath>
+#include <fnv_win32_hk_hull_view.h>
+#include <hkgpMesh_IConvexOverlap.h>
 
 // Record the request instead of entering a debugger in the test process.
 static int breaks;
 #define __debugbreak() (++breaks)
 #include <fnv_win32_hk_error.inl>
+#include "hk_mass.inl"
 #undef __debugbreak
 
 static int format(char* buf, int n, const char* fmt, ...) {
@@ -644,6 +648,40 @@ static void checkSymbolOutput() {
     assert(!table->walk && !table->functionTable && !table->moduleBase && !table->initialize);
 }
 
+static void checkMassReads(Reports& log) {
+    alignas(16) FnvHavok::HullStateView state{};
+    FnvHavok::HullView hull{{}, &state};
+    hkgpMesh_IConvexOverlap mesh{};
+    mesh.pConvexHull = reinterpret_cast<hkgpConvexHull*>(&hull);
+    state.hasMass = 1;
+    state.diagnosticId = UINT_MAX;
+    state.volume = 8;
+    state.surfaceArea = 24;
+    state.centerOfMass[0] = -4;
+    state.centerOfMass[3] = 17;
+    log.count = 0;
+    const int before = breaks;
+    assert(mesh.volume_00e114b0() == 8 && hull.surfaceArea() == 24);
+    assert(hull.centerOfMass() == state.centerOfMass);
+    float score = hull.sphericity();
+    unsigned bits;
+    std::memcpy(&bits, &score, sizeof(bits));
+    assert(bits == 0x3f4e55c0 && !log.count && breaks == before);
+    state.hasMass = 0;
+    for (int i = 0; i < 3; ++i) {
+        log.count = 0;
+        if (i == 0) assert(hull.volume() == 8);
+        if (i == 1) assert(hull.surfaceArea() == 24);
+        if (i == 2) assert(hull.centerOfMass() == state.centerOfMass);
+        assert(log.count && breaks == before + i + 1);
+        assert(!std::strcmp(log.first, ".\\GeometryProcessing\\ConvexHull\\hkgpConvexHull.cpp(334): "
+            "[0x79F9D887] Error : No mass properties available (4294967295)\n"));
+    }
+    assert(!state.hasMass && state.centerOfMass[0] == -4 && state.centerOfMass[3] == 17);
+    assert(mesh.pConvexHull == reinterpret_cast<hkgpConvexHull*>(&hull));
+    log.count = 0;
+}
+
 static void checkDiagnostics() {
     bhkMemoryAllocator heap;
     hkMemoryRouter router;
@@ -699,6 +737,7 @@ static void checkDiagnostics() {
     DAT_01268360->message(0, -1, "check", "outer", 7);
     assert(!std::strcmp(log.rows[13], "outer(7): [0x00001234] Report : check\n"));
     DAT_01268360->endSection();
+    checkMassReads(log);
     checkAttributes(log);
     log.count = 0;
     checkResources(log);

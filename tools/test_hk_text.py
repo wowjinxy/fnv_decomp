@@ -98,6 +98,16 @@ def main():
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
     hull = (sources / HULL).read_text(encoding='latin1')
     report = function(hull, 'static void reportHullState(')
+    from x86_hk_mass import OWNER, MESH as HULL_MESH, WRAPPER
+    owner = (sources / OWNER).read_text(encoding='latin1')
+    mass = function(owner, 'static void reportHullState(')
+    assert mass == report
+    mass += function(owner, '// @fnv 0x00d752e0')
+    mass += function(owner, '// @fnv 0x00d75390')
+    mass += function(owner, '// @fnv 0x00d75600')
+    mass += function(owner, 'extern const double DAT_010d35e8 =')
+    for path, addr in ((HULL_MESH, 'e114a0'), (WRAPPER, 'e114b0')):
+        mass += function((sources / path).read_text(encoding='latin1'), '// @fnv 0x00' + addr)
     assert '#include "fnv_win32_hk_error.inl"' in (sources / ERROR).read_text(encoding='latin1')
     track = (sources / TRACK).read_text(encoding='latin1')
     code += track[track.index('struct TrackStatistics\n'):track.index('#include "fnv_win32_hk_track_report.inl"')]
@@ -385,6 +395,7 @@ def main():
         work = Path(tmp)
         (work / 'hk_text_methods.inl').write_text(code, encoding='latin1')
         (work / 'hk_report.inl').write_text(report, encoding='latin1')
+        (work / 'hk_mass.inl').write_text(mass, encoding='latin1')
         (work / 'hk_attribute_test.inl').write_text(lookup, encoding='latin1')
         (work / 'hk_queue_full.inl').write_text(full, encoding='latin1')
         (work / 'hk_binding.inl').write_text(binding, encoding='latin1')

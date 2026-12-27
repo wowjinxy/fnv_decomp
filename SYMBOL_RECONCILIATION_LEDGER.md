@@ -6401,3 +6401,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda unchanged. Still LNK1120. Next: D75600 and D752E0, including
   their diagnostics and the real return type of volume in inertia code.
   Link log SHA256: 0727b351da1e565674425842b99631cf3ab3e88491be5eb6b5cad385069f7df7.
+
+### 2026-12-27: Win32 hull mass properties, sphericity and mesh wrapper
+
+* D752E0 and D75390 return floats at impl+1A0/+1A4 (the Track and
+  sphericity double declarations were misleading). D75600 borrows
+  impl+150. Each checks +1B4 and reloads the implementation after
+  reporting ID +1B0. Same message slot +0C and PC breakpoint request.
+  D79850 instead reports missing indices, preserving ID and line 328.
+* D75440 keeps the two exact PC double constants and the float rounding
+  after pow. E114A0 reads mesh+E4. E114B0 receives ECX and tail-calls
+  D752E0; no direct callers identified, so its name remains provisional.
+  Checked COFF calls: 9 volume, 2 area, 3 center, 1 sphericity, 3 mesh
+  getters. Both constant byte sequences and field displacements match.
+* Rebuilt 12 inputs. test_hk_text passed /Od and /O2 with production
+  default error handler, recording debug-break requests, unsigned ID,
+  mass text and values, sphericity bits and the mesh wrapper. Mesh growth
+  and CRT checks passed. Strict ncmp27tw -> ncmp27ty: 118835 -> 118810
+  (-25), 152987 -> 152962 mentions. No additions, same 526 duplicates,
+  1409 startup names / 7184 sections, all 3020 inputs. Gamebryo 0/0.
+  Bethesda inputs unchanged. LNK1120 persists. Next: D74F10, D74FB0
+  and D75560 use private names for the same error service.
+  Link log SHA256: 87449fa2343ecfbf73122fbbcc94622c3b34074fdc20e11c175135274d041e8f.
