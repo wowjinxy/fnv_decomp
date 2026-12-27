@@ -7166,3 +7166,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 0066EE10 and 0066EE50 paired
   checks/notifications at 16 actor and player sites (owner +A4).
   Link log SHA256: fd2d560811f823d80839125463c31a7d1e81a5be703b976a07e784147434faef.
+
+### 2026-12-27: Win32 actor change notification and derivation callbacks
+
+* Verified 16 paired checks 0066EE10 / notifications 0066EE50 (+54)
+  across actor, character and player, preserving owner and nullable
+  source conversions (+A4). Both 0066ED60 (+4C) callers pass writable
+  float output. /Od and /O2 actor tests passed handler presence,
+  separate derived and modified callbacks, old value, negative delta,
+  source identity, null source and missing records.
+* Five entries rebuilt, 2400 retained function bodies compared, 34
+  intentional call changes with no instruction or literal differences.
+  Character's stale cache table also picked up eight Actor overrides
+  from previous batches. PC RTTI identifies 0108695C as Character;
+  slots 5-10 and 12-13 match Actor, Creature and PlayerCharacter.
+* Strict ncmp27vv -> ncmp27vw: 117938 -> 117914 (-24), 151446 -> 151411
+  mentions including those cache updates. No added names, same 526
+  duplicates and 1389 startup names, 7192 sections / 3020 inputs.
+  CRT and Gamebryo 0/0 pass; no modular inputs changed. Still LNK1120.
+  Next: derivation registrations at 00643A50/00643BD0, skill 00643C90.
+  Link log SHA256: 57f755237c3166ab5e3620732d92e8b26c752c5d4079332b7f4e489d1400ecfb.

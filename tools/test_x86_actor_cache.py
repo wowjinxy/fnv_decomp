@@ -27,6 +27,9 @@ def run():
     formulas = source(SHARED + 'gameplayformulas.cpp')
     skills = source('src/staging/blk_00640000_od.cpp')
     av = source(SHARED + 'actorvalue.cpp')
+    for sig in ('bool ActorValue::GetDerivedActorValue(', 'bool ActorValue::HasActorValueChangedCallback(',
+                'void ActorValue::NotifyActorValueChanged('):
+        methods += '\n' + method(av, sig)
     for sig in ('GlobalObject_0066ef90::GlobalObject_0066ef90()',
                 'GlobalObject_0066ef90::~GlobalObject_0066ef90()',
                 'void ClearActorValueSlots()\n{', 'bool __cdecl ActorValue::GetFlag(',
@@ -87,11 +90,14 @@ def run():
 #include "ActorValue.h"
 #include "fnv_actor_value_table.h"
 #include "fnv_actor_queries.h"
+#include "fnv_actor_callbacks.h"
 #include "fnv_modifier_mapping.h"
 static unsigned released;
 class ActorValueInfo {
 public:
     unsigned uFlags;
+    float (*m_pDerivedValueFunction)(ActorValueOwner*, ActorValue::Index);
+    void (*pModifiedCallback)(ActorValueOwner*, ActorValue::Index, float, float, ActorValueOwner*);
     ~ActorValueInfo() { ++released; }
 };
 bool DAT_011d6154;
@@ -108,7 +114,8 @@ namespace ActorValue {
     float ClampValue(Index, float);
     bool GetFlag(Index, unsigned);
 }
-struct ActorValueOwner {
+class ActorValueOwner {
+public:
     float GetActorValueFloatByIndex(ActorValue::Index);
     float stats[58]{};
     int integers[58]{};
@@ -194,6 +201,32 @@ int main() {
     g_011d61c8.values[37] = new ActorValueInfo{0x10};
     g_011d61c8.values[44] = new ActorValueInfo{0x10};
     Actor actor;
+    Actor source;
+    static unsigned notified;
+    static ActorValueOwner* recipient = &actor;
+    static ActorValueOwner* origin = &source;
+    auto skill = ActorValue::ActorValue__Index_MEDICINE;
+    float result = 42;
+    assert(!ActorValue::GetDerivedActorValue(&actor, skill, result) && result == 0);
+    assert(!ActorValue::HasActorValueChangedCallback(skill));
+    ActorValue::NotifyActorValueChanged(&actor, skill, 5, -3, &source);
+    lookup(37)->m_pDerivedValueFunction = [](ActorValueOwner* who, ActorValue::Index which) {
+        assert(who == recipient && which == 37);
+        return 7.25f;
+    };
+    assert(ActorValue::GetDerivedActorValue(&actor, skill, result) && result == 7.25f);
+    assert(!ActorValue::HasActorValueChangedCallback(skill));
+    lookup(37)->pModifiedCallback = [](ActorValueOwner* who, ActorValue::Index which, float before,
+                                       float change, ActorValueOwner* from) {
+        assert(who == recipient && which == 37 && before == 5 && change == -3);
+        assert(from == (notified ? nullptr : origin));
+        ++notified;
+    };
+    assert(ActorValue::HasActorValueChangedCallback(skill));
+    ActorValue::NotifyActorValueChanged(&actor, skill, 5, -3, &source);
+    ActorValue::NotifyActorValueChanged(&actor, skill, 5, -3, nullptr);
+    ActorValue::NotifyActorValueChanged(&actor, ActorValue::ActorValue__Index_VALUE_NONE, 5, -3, nullptr);
+    assert(notified == 2);
     FnvProcessCache process{};
     FnvCachedValues values{};
     values.width = 11.5f;
