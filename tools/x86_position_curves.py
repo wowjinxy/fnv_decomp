@@ -3,6 +3,24 @@ from x86_doors import block, edit
 
 
 def port_position_curves(text, path):
+    if path == 'src/gamebryo2.2/corelibs/nianimation/niposkey.cpp':
+        # 010241B0 is -FLT_MAX stored as a double. PC 00FB49F0
+        # initializes a distinct three-float default from NiPoint3::ZERO.
+        text = edit(text, 'fTime == DAT_010241b0', 'fTime == -FLT_MAX')
+        text = block(text, '// A NiPoint3 (key position value,', '// @fnv 0x00a276a0',
+                     'static const NiPoint3 defaultPosition = NiPoint3::ZERO;\n\n')
+        text = edit(text, 'NiPosKeyPoint3 __cdecl GetKeyPosAtTime(float time, PKey* keys, int type,',
+                    'NiPoint3 __cdecl GetKeyPosAtTime(float time, PositionKeyInterpolator* keys, NiAnimationKey::KeyType type,')
+        text = edit(text, 'return FUN_00a27490(time, keys, type, count, lastIndex, size);',
+                    'return PositionKeyInterpolator::InterpolatePosition(time, keys, type, count, lastIndex, size);')
+        text = edit(text, 'return DAT_011f365c;', 'return defaultPosition;')
+        return '#include "fnv_position_sample.h"\n#include <float.h>\n' + text
+    if path == 'src/gamebryo2.2/corelibs/nianimation/bsrotaccumtransfinterpolator.cpp':
+        text = edit(text, 'NiPoint3 __cdecl FUN_00a27490(float, void*, int, unsigned int, unsigned int&, unsigned char);',
+                    '#include "niposkey_decls.h"')
+        return edit(text, 'FUN_00a27490(time, keys, type, count, index, stride)',
+                    'PositionKeyInterpolator::InterpolatePosition(time, static_cast<PositionKeyInterpolator*>(keys), '
+                    'static_cast<NiAnimationKey::KeyType>(type), count, index, stride)')
     if path == 'src/staging/blk_00a20000_o2_noehsc_variant.cpp':
         text = edit(text, 'bool FindKeyIndex(float t, TCBKeyS* keys, unsigned int count, '
                     'unsigned int* idx, unsigned int stride);\n', '', 4)
@@ -86,7 +104,21 @@ def port_position_curves(text, path):
                      '        float keyTime;\n'
                      '        memcpy(&keyTime, reinterpret_cast<const char*>(pkKeys) + uiIndex * ucKeySize, sizeof(keyTime));\n'
                      '        if (keyTime < fTime)\n            continue;\n        if (!(keyTime > fTime))\n')
-        return '#include "fnv_position_curve.h"\n' + text
+        text = edit(text, 'NiPoint3 GetKeyPosAtTime(float t, TCBKeyS* keys, int type, unsigned int count, '
+                    'unsigned int stride);\n', '', 2)
+        text = edit(text, 'NiPoint3 GetKeyPosAtTime(float, InsertPositionKey*, int, unsigned int, unsigned int);\n', '')
+        for original, mode in (
+            ('fTime, old, 2, *uiNumKeys, sizeof(TCBKeyS)', 'BEZKEY'),
+            ('t, (TCBKeyS*)keys, 1, *pCount, sizeof(LinPosKey)', 'LINKEY'),
+            ('t, (TCBKeyS*)oldKeys, 3, *puiCount, sizeof(BezPosKey)', 'TCBKEY'),
+            ('time, old, 5, count, 16', 'STEPKEY'),
+        ):
+            time, keys, _, count, stride = original.split(', ')
+            keys = keys.removeprefix('(TCBKeyS*)')
+            text = edit(text, f'GetKeyPosAtTime({original})',
+                        f'GetKeyPosAtTime({time}, reinterpret_cast<PositionKeyInterpolator*>({keys}), '
+                        f'NiAnimationKey::{mode}, {count}, {stride})')
+        return '#include "fnv_position_sample.h"\n#include "fnv_position_curve.h"\n' + text
     if path == 'src/staging/blk_00a20000_od_o2_nood_variant.cpp':
         prefix, tail = text.split('struct Spl_a28060_Pt\n')
         if tail.count('// @fnv ') != 2 or not all(f'// @fnv 0x00{a}' in tail for a in ('a28060', 'a2b6d0')):

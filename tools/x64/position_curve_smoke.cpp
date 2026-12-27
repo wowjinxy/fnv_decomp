@@ -1,5 +1,7 @@
 #include "fnv_animation_keys.h"
 #include "fnv_position_curve.h"
+#include "fnv_position_sample.h"
+#include "niposkey_decls.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -49,6 +51,50 @@ void TestSlot(unsigned slot, Key* keys, A27760Point3& b, A27760Point3& c, A27760
     assert(fabsf(maximum(keys, 3) - 16.0f) < 0.0001f); // peak between samples
     b.y = std::numeric_limits<float>::quiet_NaN();
     assert(maximum(keys, 3) == 0);
+}
+
+void TestPositionSampling()
+{
+    using K = NiAnimationKey;
+    PositionKeyInterpolator keys[4]{};
+    for (unsigned i = 0; i < 4; ++i) {
+        keys[i].m_fTime = 2.0f * i + 1;
+        auto& p = keys[i].m_kPositionValue;
+        p.x = 4.0f * i;
+        p.y = -p.x;
+        p.z = 5;
+    }
+    static_assert(sizeof(keys[0]) == 16);
+    auto get = [&](float t, K::KeyType mode, unsigned count = 4) {
+        return GetKeyPosAtTime(t, count ? keys : nullptr, mode, count, sizeof(keys[0]));
+    };
+    const auto empty = get(1, K::LINKEY, 0);
+    assert(empty.x == 0 && empty.y == 0 && empty.z == 0);
+    assert(get(1, K::LINKEY, 1).z == 5);
+    assert(get(-1, K::LINKEY).x == 0 && get(8, K::LINKEY).x == 12);
+    assert(get(4, K::LINKEY).y == -6 && get(4, K::STEPKEY).x == 4);
+    assert(get(5, K::STEPKEY).x == 8 && get(7, K::STEPKEY).x == 12);
+    unsigned last = 0;
+    auto sample = [&](float t) {
+        return PositionKeyInterpolator::InterpolatePosition(t, keys, K::LINKEY, 4, last, sizeof(keys[0]));
+    };
+    assert(sample(6).x == 10 && last == 2);
+    assert(sample(-std::numeric_limits<float>::max()).x == 0 && last == 2);
+    assert(sample(2).x == 2 && last == 0);
+    assert(sample(5).x == 8 && last == 1);
+
+    BezierPositionKey bez[3]{};
+    TCBPositionKey tcb[3]{};
+    for (unsigned i = 0; i < 3; ++i)
+        bez[i].base = tcb[i].base = {2.0f * i, {4.0f * i, 0, 0}};
+    bez[1].second.x = 2;
+    bez[1].derived[0].x = 4;
+    bez[1].derived[1].x = 8;
+    NiTCBPosKey_FillDerivedVals(tcb, 3, sizeof(tcb[0]));
+    assert(GetKeyPosAtTime(3, reinterpret_cast<PositionKeyInterpolator*>(bez),
+                           K::BEZKEY, 3, sizeof(bez[0])).x == 7);
+    assert(GetKeyPosAtTime(3, reinterpret_cast<PositionKeyInterpolator*>(tcb),
+                           K::TCBKEY, 3, sizeof(tcb[0])).x == 6);
 }
 
 void TestKeySearch()
@@ -149,6 +195,7 @@ void TestTCBFill()
 int main()
 {
     RegisterPositionCurves();
+    TestPositionSampling();
     TestKeySearch();
     TestSimplePositions();
     TestTCBFill();

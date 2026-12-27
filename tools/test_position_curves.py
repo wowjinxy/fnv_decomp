@@ -13,6 +13,16 @@ from x64_sources import port_source
 def run():
     path = 'src/staging/blk_00a20000_o2.cpp'
     code = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+    animation = 'src/gamebryo2.2/corelibs/nianimation/'
+    sampler = animation + 'niposkey.cpp'
+    header = animation + 'niposkey_decls.h'
+    decls = port_source((ROOT / header).read_text(encoding='latin1'), header, 'x86')
+    sample = '\n'.join((
+        '#include "fnv_position_sample.h"', '#include "niposkey_decls.h"', '#include <float.h>',
+        excerpt(sampler, 'NiPoint3 PositionKeyInterpolator::InterpolatePosition(', '\n}'),
+        excerpt(sampler, 'static const NiPoint3 defaultPosition', ';'),
+        excerpt(sampler, 'NiPoint3 __cdecl GetKeyPosAtTime(', '\n}'),
+    ))
     point = 'src/gamebryo2.2/corelibs/nimain/nipoint3.cpp'
     lines = ['#include "NiPoint3.h"', '#include "NiAnimationKey.h"', '#include <string.h>',
              excerpt(path, 'bool NiAnimationKey::FindKeyIndex(', '\n}'),
@@ -39,13 +49,18 @@ def run():
     native = ROOT / 'tools/x64'
     with TemporaryDirectory(prefix='fnv-position-') as tmp:
         out = Path(tmp)
+        # Keep the generated registry view while resolving the project header
+        # through /I rather than the source tree's relative directory depth.
+        (out / 'niposkey_decls.h').write_text(
+            decls.replace('../../../../include/NiAnimationKey.h', 'NiAnimationKey.h'), encoding='latin1')
+        (out / 'sample.cpp').write_text(sample, encoding='latin1')
         (out / 'position_slots.inl').write_text('\n'.join(lines), encoding='ascii')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/W4', '/WX', '/' + opt,
                             # NiPoint3's anonymous coordinate union is an MSVC extension.
                             '/I' + tmp, '/I' + str(native), '/external:I' + str(ROOT / 'include'), '/external:W3',
-                            str(native / 'position_curve_smoke.cpp'),
+                            str(native / 'position_curve_smoke.cpp'), str(out / 'sample.cpp'),
                             '/Tp' + str(native / 'fnv_position_curve.inl'),
                             '/Tp' + str(native / 'fnv_position_curvature.inl'),
                             '/FI' + str(native / 'fnv_position_curve.h'), '/Fe:' + str(image),

@@ -6042,3 +6042,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo base 0/0. Still LNK1120. Next: 00A276A0 and the position
   interpolator's default value at 011F365C, distinct from NiPoint3::ZERO.
   Link log SHA256: caca5c3843291f22530afc322b55950863e0a129743b824bf1b0845964e99fc9.
+
+### 2026-12-27: Win32 position sampling and track defaults
+
+* PC 00A276A0 receives a hidden result pointer, the old keys, mode
+  and byte stride. Verified mode/stride 1/16, 2/64, 3/76 and 5/16 in
+  the rebuilt insertion callers; all clean up 24 bytes. Use 00A27490
+  for in-range samples and the controller call at 00A43BD9. Controller
+  code bytes unchanged; the position index is still a word at +30.
+  CRT 0100F684 -> 00FB49F0 copies NiPoint3::ZERO into 011F365C.
+  Confirmed the new object's .CRT$XCU initializer and all three loads.
+  010241B0 is exactly -FLT_MAX represented as a double.
+* Win32 /Od and /O2 sampling and key regressions passed: empty, single,
+  clamp, sentinel, forward and backward cached intervals, all four
+  interpolation modes. CRT owner and callback checks passed.
+* Strict ncmp27sq -> ncmp27sr: three of 3020 inputs rebuilt, 118924 ->
+  118919 (-5, six fewer mentions, none added), unchanged 530 duplicates
+  and 1409 startup names / 7184 sections. Base 0/0, still LNK1120.
+  Next: insertion registry and storage, preserving PC count cookies.
+  Link log SHA256: 2bca721d584191e1d0ac7e10c5ee37df2240cae3bfec503cbbf20d2b559f94b2.
