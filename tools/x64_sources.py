@@ -138,6 +138,8 @@ from x86_hk_splice import port_splice
 from x86_hk_viewer_arrays import port_viewer_arrays
 from x86_hk_edge_reserve import port_edge_reserve
 from x86_hk_hull_buffers import port_hull_buffers
+from x86_hk_hull_geometry import port_hull_geometry
+from x86_hk_hull_owners import port_hull_owners
 from x86_hk_pack_reserve import port_pack_reserve
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
@@ -1319,6 +1321,8 @@ def port_source(source, relative, arch='x64'):
         result = port_viewer_arrays(result, relative)
         result = port_edge_reserve(result, relative)
         result = port_hull_buffers(result, relative)
+        result = port_hull_geometry(result, relative)
+        result = port_hull_owners(result, relative)
         result = port_pack_reserve(result, relative)
         if relative in ('include/NiObjectNET.h', 'include/NiNode.h', 'include/NiCamera.h'):
             anchor = {'include/NiObjectNET.h': '    NiObjectNET();',

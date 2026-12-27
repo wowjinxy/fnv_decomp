@@ -9,6 +9,7 @@ from link_x64 import compile_allocator, compile_global_new, compile_support, is_
 from test_aabb_index import function, unit
 from test_vector_checks import release_image
 from x64_hk_tracer import ARRAY
+from x64_hk_pack import POINTER_MAP
 from x64_sources import prepare_selected_tree
 from x86_hk_mesh_growth import AGENT, CAPSULE, RADIX32, WELD
 from x86_hk_splice import ASSEMBLER, DEBUGGER, INSERT, SKELETON, SPLICE
@@ -17,6 +18,7 @@ from x86_hk_viewer_arrays import BUILDER, JOB, VIEWER
 from x86_hk_edge_reserve import EDGES, HULL, KNOTS
 from x86_hk_pack_reserve import WRITER, STAGING
 from x86_hk_hull_buffers import COMPOUND
+from x86_hk_hull_owners import OWNER
 
 
 def pack_sources():
@@ -35,6 +37,32 @@ def pack_sources():
             + stage[stage.index('template <typename T> inline void ConstructWithCopy(T* p, int n,'):
                     stage.index('// Marks entries referenced by filter->unk0c')]
             + function(stage, '// @fnv 0x00cde5e0'))
+
+
+def hull_geometry_sources(hull):
+    owner = unit(OWNER)
+    def section(first, after):
+        i = hull.index(first)
+        return hull[i:hull.index(after, i)]
+
+    return ('#include "fnv_win32_hk_sections.h"\n#include "fnv_win32_hk_ptr_insert.inl"\n'
+            + owner[owner.index('#include "fnv_win32_hk_hull_faces.h"'):owner.index('// Releases each queued element')]
+            + function(owner, '// @fnv 0x00d752c0')
+            + function(unit(POINTER_MAP), '// @fnv 0x00cb1930')
+            + function(hull, 'template<class Key> struct HullIndexMap') + ';\n'
+            + 'struct IndexVertex;\n'
+            + section('struct HullFace {', 'struct HullBool {')
+            + 'namespace GeometryTest {\n'
+            + section('template <class T> struct HullArrayBase', 'inline void PushEdge(')
+            + next(l for l in hull.splitlines() if l.startswith('inline hkMemoryRouter* Holder()')) + '\n'
+            + section('inline void PushEdge(', 'inline float Real(')
+            + section('template <typename T>\nstruct S_00d76410_ArrayLocalForm', 'using ::_mm_mul_ps;')
+            + section('static __forceinline hkVector4& nextOutput', 'template<class Key> struct HullIndexMap')
+            + section('struct S_00d76410_Hull {', '__forceinline void S_00d76410_Builder::generatePlanar(')
+            + section('struct S_00d77380_ArrayLocalForm', 'struct S_00d77380 {')
+            + section('struct S83_PlainElement', 'struct S83_Fmt {')
+            + '}\n'
+            + section('struct S00d81510_TypeIsPod', '__forceinline bool operator==(const S00d81510_Vertex&'))
 
 
 def edge_sources():
@@ -61,7 +89,7 @@ def edge_sources():
             + hull[hull.index('struct S00d82ad0_Tri {'):hull.index('struct S00d82ad0_E {')]
             + hull[hull.index('struct S00d82ad0_Edge {'):hull.index('struct S00d82ad0_Less {')]
             + hull[hull.index('struct S00d82ad0_VecArr {'):hull.index('struct S00d82ad0_Stream {')]
-            + '}\nstruct EdgeNode;\n'
+            + '}\n' + hull_geometry_sources(hull) + 'struct EdgeNode;\n'
             + edges[edges.index('template <class T> struct EdgeArray'):edges.index('struct PoolPage\n')]
             + knots[knots.index('template<class T> struct KnotArray'):knots.index('// src: HAVOK_LIB 0x00e556f0')])
 

@@ -6322,3 +6322,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 1885 geometry, projection, split and bevel (D76410, D77380,
   D7D2A0 and D83F30); distinguish temporary arrays from heap buffers.
   Link log SHA256: ccd43dcd8ccafdee21af79a82def3a2d15d7319bf4f1591ddf2f296e1a234419.
+
+### 2026-12-27: Win32 hull geometry, index maps and face helpers
+
+* Unit 1885: D76410/D77380/D7D2A0 scratch uses router +0C, persistent
+  planes use heap +10. D81510/D83F30 buffers keep their individual
+  element widths. Preserve the null checks before 64-byte construction
+  (D81996/D8216E/D82397). Bind index maps to the existing reserve,
+  insert, lookup and release routines; missing vertex returns -1.
+* D75B92/D75BA5/D75BBB/D78598 call D752C0 (triangle/index, ret 8).
+  D7D46E calls D7B270 with four stack words. The rebuilt 1885 calls
+  those helpers in 1881 instead of supplying copies. Other sort copies
+  remain in 1882/1883/1884/1886; check those variants next.
+* test_hk_mesh_growth.py passed /Od and /O2 with fresh headers, including
+  colliding map keys, rehash, output prefix, transformed vertices, null
+  placement, tied areas, three indices and allocator balance. Agent track
+  shrink/transfer and compaction tests also passed. CRT checks passed.
+* Strict ncmp27to -> ncmp27tt: 118873 -> 118854 unresolved (-19),
+  153032 -> 153011 mentions, 530 -> 529 duplicate names (-1, two fewer
+  reports). No new names. Same 1409 startup names / 7184 sections.
+  All 3020 inputs retained; Gamebryo 0/0, Bethesda inputs unchanged.
+  LNK1120 persists. This is not a complete physics or gameplay test.
+  Link log SHA256: 1be2fcfe0e522478d1cff0af4fcef7cce698c4fc7bd9bd54f2128b7a304cbd89.

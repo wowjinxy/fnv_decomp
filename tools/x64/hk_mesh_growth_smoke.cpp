@@ -30,7 +30,7 @@ struct Heap : bhkMemoryAllocator {
         return hkMemoryAllocator::bufRealloc(old, previous, bytes);
     }
     void blockFree(void* p, int bytes) override {
-        ++releases;
+        if (p) ++releases;
         bhkMemoryAllocator::blockFree(p, bytes);
     }
 };
@@ -275,6 +275,116 @@ template<class T> static void checkExport(T value) {
     assert(items.data != scratch && items.size == 1 && items.data[0] == value);
     assert(items.getCapacity() == 4 + 4/sizeof(T));
     items.clearAndFree();
+}
+
+static void checkConvexOutput(Heap& heap) {
+    using namespace GeometryTest;
+    S_00d76410_Vertex points[4]{};
+    for (int i = 0; i < 3; ++i) {
+        points[i].m_pObservedSource.m_vComponents = _mm_setr_ps(7, 8, float(i), 1);
+        points[i].m_uiX = i;
+        if (i < 2) points[i].m_next = points + i + 1;
+    }
+    S_00d76410_Triangle face{nullptr, 0, points + 2, points, points + 1};
+    S_00d76410_Hull hull{};
+    hull.m_iStridedVertexCount = 3;
+    hull.m_kVertices = points;
+    hull.m_iTriangleCount = 1;
+    hull.m_uiTriangleCount = &face;
+    hull.m_vScale.m_vComponents = _mm_set1_ps(2);
+    hull.m_offset.m_vComponents = _mm_set1_ps(10);
+    S_00d76410_Builder build{0, 0, &hull};
+    hkVector4 prefix;
+    prefix.m_vComponents = _mm_set1_ps(99);
+    S_00d76410_Geometry out{{&prefix,1,int(0x80000001u)},{nullptr,0,int(0x80000000u)}};
+    build.generateConvex(true, out);
+    auto& verts = out.m_kVertices;
+    auto& faces = out.m_uiTriangleCount;
+    assert(verts.GetLogicalSize() == 4 && faces.GetLogicalSize() == 1);
+    assert(!std::memcmp(verts.m_data, &prefix, 16));
+    assert(!std::memcmp(verts.m_data + 3, &points[2].m_pObservedSource, 16));
+    assert(faces.m_data[0].m_kPointA == 3 && faces.m_data[0].m_kPointB == 1);
+    assert(faces.m_data[0].m_iThirdValue == 2 && faces.m_data[0].m_iMaterialIndex == -1);
+    face.m_vertex2 = points + 3;
+    build.generateConvex(false, out);
+    assert(verts.GetLogicalSize() == 7 && faces.GetLogicalSize() == 2);
+    assert(verts.m_data[6].m_vComponents.m128_f32[0] == 14);
+    assert(faces.m_data[1].m_kPointA == 6 && faces.m_data[1].m_iThirdValue == -1);
+    heap.bufFree(verts.m_data, verts.getCapacity() * 16);
+    heap.bufFree(faces.m_data, faces.getCapacity() * 16);
+}
+
+static void checkHullGeometry(Heap& heap, Heap& temp) {
+    using namespace GeometryTest;
+    int triangle[] = {90, 91, 101, 102, 103};
+    for (int i = 0; i < 3; ++i)
+        assert(hkgpConvexHull_getVertex(triangle, i) == 101 + i);
+    HullFace records[5]{};
+    FaceArea areas[] = {{records, 1}, {records+1, 3}, {records+2, 2}, {records+3, 3}, {records+4, 0}};
+    hkAlgorithm_quickSortRecursive_struct_hkgpConvexHullImpl_SortedTriangle_class_hkAlgorithm_less_struct_hkgpConvexHullImpl_SortedTriangle(
+        areas, 0, 4, FaceLess{});
+    assert(areas[0].m_area == 3 && areas[1].m_area == 3 && areas[0].m_face != areas[1].m_face);
+    assert((areas[0].m_face == records+1 || areas[0].m_face == records+3) &&
+           (areas[1].m_face == records+1 || areas[1].m_face == records+3));
+    assert(areas[2].m_face == records+2 && areas[3].m_face == records && areas[4].m_face == records+4);
+    const int oldHeap = heap.allocations, oldTemp = temp.allocations;
+    HullFace face{};
+    HullIndexMap<HullFace> map;
+    assert(map.GetLogicalSize() == 0 && map.lookup(&face) == -1);
+    map.reserve(3);
+    // The low three bits of (key >> 4) match in the eight-slot map.
+    struct Bucket { HullFace value; char padding[128 - sizeof(HullFace)]; };
+    static_assert(sizeof(Bucket) == 128);
+    Bucket keys[2]{};
+    map.insert(&keys[0].value, 0);
+    map.insert(&keys[1].value, 9);
+    map.insert(&keys[0].value, 7);
+    assert(map.GetLogicalSize() == 2 && map.lookup(&keys[0].value) == 7);
+    assert(map.lookup(&keys[1].value) == 9 && map.lookup(&face) == -1);
+    map.reserve(12);
+    assert(map.lookup(&keys[0].value) == 7 && map.lookup(&keys[1].value) == 9);
+    map.release();
+    assert(heap.allocations == oldHeap + 3 && heap.allocations == heap.releases);
+    const int afterMap = heap.allocations;
+    HullArray<IndexEdge> stack;
+    HullArray<LocalM128> planes;
+    PushEdge(stack, IndexEdge(&face, 2));
+    assert(stack[0].m_face == &face && stack[0].m_ucOperationType == 2);
+    assert(temp.allocations == oldTemp + 1 && heap.allocations == afterMap);
+    const LocalM128 plane = _mm_setr_ps(1,2,3,4);
+    PushPlane(&planes, plane);
+    assert(heap.allocations == afterMap + 1 && temp.allocations == oldTemp + 1);
+    assert(!std::memcmp(&planes[0], &plane, 16));
+    heap.bufFree(planes.m_data, planes.m_capAndFlags * 16);
+    temp.bufFree(stack.m_data, stack.m_capAndFlags * 8);
+    S_00d76410_ArrayLocalForm<int> indices{nullptr, 0, int(0x80000000u)};
+    indices.expandBy(3)[2] = 91;
+    auto next = indices.expandBy(2);
+    assert(next == indices.m_data + 3 && indices.m_data[2] == 91);
+    heap.bufFree(indices.m_data, 4 * indices.getCapacity());
+    S_00d77380_ArrayLocalForm projection;
+    projection.SetSizeAndGrow(3);
+    projection.SetSizeAndGrow(4);
+    assert(projection.getCapacity() == 6 && projection.m_iElementCount == 4);
+    S83_Array<int> cuts;
+    cuts.AddBack(27);
+    cuts.reserve(10);
+    assert(cuts.m_data[0] == 27 && cuts.getCapacity() == 11);
+    static_assert(sizeof(S00d81510_Vertex) == 64);
+    S00d81510_construct<S00d81510_Vertex>(nullptr, 1, S00d81510_TypeIsClass{});
+    alignas(16) unsigned char raw[64];
+    std::memset(raw, 0xa5, sizeof raw);
+    auto slot = reinterpret_cast<S00d81510_Vertex*>(raw);
+    S00d81510_construct(slot, 1, S00d81510_TypeIsClass{});
+    for (int i = 0; i < 64; ++i)
+        assert(raw[i] == (i >= 0x2c && i < 0x30 ? 0 : i >= 0x34 && i < 0x38 ? 0xff : 0xa5));
+    slot->~S00d81510_Vertex();
+    S00d81510_Array<S00d81510_Vertex, S00d81510_TypeIsClass> vertices;
+    vertices.SetSizeAndGrow(3);
+    vertices[2].m_uiEdgeIndex = 51;
+    vertices.SetSizeAndGrow(4);
+    assert(vertices.getCapacity() == 6 && vertices[2].m_uiEdgeIndex == 51);
+    assert(vertices[3].m_uiEdgeIndex == -1 && vertices[3].m_2c == 0.0f);
 }
 
 static void checkHullStorage(Heap& heap, Heap& temp) {
@@ -560,6 +670,8 @@ int main() {
     checkPackArrays(heap, router);
     checkHull(heap);
     checkHullStorage(heap, temp);
+    checkHullGeometry(heap, temp);
+    checkConvexOutput(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);
