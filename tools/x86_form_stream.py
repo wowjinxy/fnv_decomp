@@ -530,7 +530,79 @@ def quest_save_stream(text):
     return edit(text, manager, '::g_TESSaveLoadGame->', 6)
 
 
+# 004FD3E0 is also used for TES world space and unrelated sound records.
+# Keep the cast at each diagnostic's original type, never at the manager.
+SAVE_HEADERS = {
+    AI + 'actor.cpp': ('FormObj',),
+    AI + 'alarmpackage.cpp': (None,),
+    AI + 'backuppackage.cpp': (None, None),
+    AI + 'dialoguepackage.cpp': ('DialogueSaveRecord',),
+    AI + 'highprocess.cpp': ('ChangeForm', 'SavedFormRecord'),
+    AI + 'lowprocess.cpp': (None, None),
+    AI + 'middlehighprocess.cpp': ('Record86', None),
+    'src/fallout/dialogue/menutopic.cpp': (None, None),
+    'src/fallout/magic/activeeffect.cpp': (None, None),
+    'src/fallout/magic/bounditemeffect.cpp': (None, None),
+    'src/fallout/magic/magicballprojectile.cpp': (None,),
+    SHARED + 'animation.cpp': ('MessageInfo', None, 'unsigned'),
+    SHARED + 'extradatalist.cpp': ('SaveRecQ',),
+    SHARED + 'extradatalist_rtti2_variant.cpp': ('FormIDEntry',),
+    SHARED + 'inventorychanges.cpp': ('FormIDEntry',),
+    SHARED + 'magic/effectsettingcollection.cpp': (None,),
+    SHARED + 'tempeffects/bstempeffectgeometrydecal.cpp': ('char', 'char'),
+    SHARED + 'tempeffects/bstempeffectparticle.cpp': (None, 'SGChangeRecord'),
+    SHARED + 'tes.cpp': ('SaveFormRecord', 'SaveFormRecord'),
+    SHARED + 'tesactorbase.cpp': (None,),
+    SHARED + 'tesobjectcell.cpp': (None,),
+    SHARED + 'tesobjectrefr.cpp': (None, None),
+    SHARED + 'tesreactionform.cpp': ('unsigned int', 'ObjC400'),
+    SHARED + 'tesscript.cpp': (None, None),
+    SHARED + 'tesspelllist.cpp': ('S0048d8f0_Record',),
+}
+
+
+def saving_headers(text, path):
+    manager = (r'(?:fnv_(?:0090fa70|0083f3e0|009ef6e0|00689cb0|0048c2e0)::)?'
+               r'(?:DAT_011de45c|g_TESSaveLoadGame|g_save|g_pSaveLoadGameStub|g_SaveLoadMgr)')
+    view = r'(?:Buffer86|DialogueSaveGameWriter|Stream_00499b90|fnv_0048c2e0::Global_011de45c)'
+    receiver = rf'(?<![\w:])(?:{manager}|\(\({view}\*\){manager}\)|reinterpret_cast<SaveStream\*>\({manager}\))'
+    types = iter(SAVE_HEADERS[path])
+
+    def cast_header(match):
+        record = next(types)
+        getter = '::g_TESSaveLoadGame->GetSavingFormHeader()'
+        if record == 'unsigned':
+            return f'reinterpret_cast<unsigned>({getter})'
+        return f'static_cast<{record}*>({getter})' if record else getter
+
+    text, hits = re.subn(receiver + r'->FUN_004fd3e0\(\)', cast_header, text)
+    if hits != len(SAVE_HEADERS[path]):
+        raise ValueError(f'{path}: unexpected saving header reads: {hits}')
+    return text
+
+
+def reaction_stream(text):
+    # 0048C640 uses raw reads for the reaction and remaps only the form ID.
+    text = block(text, 'struct SaveLoadGameStub\n', 'TESForm* LookupFormByID(unsigned int auiFormID);', '')
+    manager = 'g_TESSaveLoadGame->'
+    for old, new, count in (
+            ('ReadTypedData(', 'TESSaveLoadGame_LoadGameDataOLD(', 4),
+            ('ReadFormIdentifier(', 'LoadNumericID(', 1),
+            ('GetVersion()', 'GetCurrentVersion()', 3)):
+        text = edit(text, manager + old, manager + new, count)
+    text = edit(text, manager + 'GetBufferPosition()',
+                'reinterpret_cast<unsigned>(g_TESSaveLoadGame->GetCurrentPosition())', 2)
+    return edit(text, manager + 'GetCurrentFormInfo()',
+                'static_cast<SaveLoadFormInfo*>(g_TESSaveLoadGame->GetLoadingFormHeader())', 2)
+
+
 def port_form_stream(text, path):
+    if path == SHARED + 'tesreactionform.cpp':
+        text = reaction_stream(text)
+    if path in SAVE_HEADERS:
+        text = saving_headers(text, path)
+        if not any(path in readers for readers in (TYPED_HEADERS, NUMERIC_READS, CURSOR_READS, REVERT_READS, VERSION_READS, RAW_READS)):
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path in TYPED_HEADERS:
         receiver, record = TYPED_HEADERS[path]
         getter = '::g_TESSaveLoadGame->GetLoadingFormHeader()'

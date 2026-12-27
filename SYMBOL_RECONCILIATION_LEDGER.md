@@ -7707,3 +7707,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 16 more 004FD3E0 save-manager calls, including LowProcess
   0090F9E1 and 0090FC9C. Do not combine world-space or audio receivers.
   Link log SHA256: 9297faa49971e0f61b4a425803479266f73567785e647094fb71ad43e6c73456.
+
+### 2026-12-27: Win32 saving diagnostics and reaction records
+
+* 40 calls in 25 units use 004FD3E0 on 011DE45C. Keep TES world-space
+  and unrelated receivers untouched. Verified the two LowProcess entries
+  directly and compared each PC call count with rebuilt object references.
+* 0048C640: replaced the conflicting reaction stream view. All 14 calls
+  match PC order, including four raw transfers and one remapped ID.
+  All 5471 existing bodies retained their instruction bytes; 47 manager
+  references changed targets. test_x86_save_files and test_x86_player_map
+  passed /Od and /O2. No module inputs changed.
+* Strict ncmp27xd -> ncmp27xe: 117596 -> 117569 (-27), 150906 -> 150869
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 00857A10 ID writes. Check integer-typed source pointers and
+  preserve the instance receiver at 00858508 rather than using the global.
+  Link log SHA256: 571d62136d5468f53a2ab69937b75772a05603874608bc83df1adcbbefe70703.
