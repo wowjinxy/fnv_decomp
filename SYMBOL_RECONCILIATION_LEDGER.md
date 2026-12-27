@@ -6541,3 +6541,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero duplicates. 5601 unresolved, 5494 with Gamebryo.
   Next: verify remaining bDebugSaveBuffer aliases in save routines.
   Link log SHA256: 222f277d912396e1d37102d427027026d0ef275e040bbf8696ca8f35fa942b6b.
+
+### 2026-12-27: Win32 save buffer debug flag readers
+
+* Migrated 63 more bDebugSaveBuffer conditions in 21 files. Verified
+  all 66 compiled reads across 42 routines (including three previously
+  migrated reads) against PC 011DE4E8 -> 00408D60 -> byte [eax].
+  HighProcess 008FAA84 and 008FB22E test the returned byte, not the
+  pointer. No new or lost external functions among 5124 bodies. Only
+  BoundItemEffect::GetSaveSize changed instructions: direct byte load
+  like PC 00809AD2 instead of multiplying index zero.
+* Strict ncmp27ug -> ncmp27uh: 118709 -> 118644 (-65), 152530 ->
+  152463 mentions. No additions; no 011de4e8 names left unresolved.
+  Same 526 duplicates and 1402 startup names / 7188 sections / 3020
+  inputs. CRT owners and callbacks and test_settings /Od and /O2
+  passed. Gamebryo standalone 0/0;
+  no eight-library inputs changed. Full game still LNK1120.
+  Next: audit remaining bDisableAllGore and bTrueIronSights callers.
+  Link log SHA256: 2f4ecd96ca48ae29f13776b6880768389d52ad0dec605c0a3bf14b017f25ebc2.

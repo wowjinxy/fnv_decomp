@@ -85,3 +85,54 @@ def port_bool_settings(s, path):
     if calls != READS[path]:
         raise ValueError(f'{path}: expected {READS[path]} Boolean reads, found {calls}')
     return '#include "fnv_x86_bool_settings.h"\n' + s
+
+
+# Remaining PC bDebugSaveBuffer tests after the shared catalog migration.
+# Count conditions, not declarations; several units have multiple local views.
+SAVE_TESTS = {
+    'src/fallout/ai/actor.cpp': 3,
+    'src/fallout/ai/dialoguepackage.cpp': 3,
+    'src/fallout/ai/highprocess.cpp': 3,
+    'src/fallout/ai/lowprocess.cpp': 2,
+    'src/fallout/ai/middlehighprocess.cpp': 3,
+    'src/fallout/ai/playercharacter.cpp': 2,
+    'src/fallout/ai/playercharacter_rtti2_variant.cpp': 4,
+    'src/fallout/magic/bounditemeffect.cpp': 3,
+    'src/fallout/magic/magicballprojectile.cpp': 3,
+    'src/fallout_shared/animation.cpp': 6,
+    'src/fallout_shared/extradatalist.cpp': 1,
+    'src/fallout_shared/extradatalist_rtti2_variant.cpp': 2,
+    'src/fallout_shared/inventorychanges.cpp': 6,
+    'src/fallout_shared/tempeffects/bstempeffectgeometrydecal.cpp': 3,
+    'src/fallout_shared/tempeffects/bstempeffectparticle.cpp': 3,
+    'src/fallout_shared/tes.cpp': 3,
+    'src/fallout_shared/tesactorbasedata.cpp': 3,
+    'src/fallout_shared/tesobjectcell.cpp': 3,
+    'src/fallout_shared/tesreactionform.cpp': 1,
+    'src/fallout_shared/tesscript.cpp': 3,
+    'src/fallout_shared/tesspelllist.cpp': 3,
+}
+SAVE_DECL = re.compile(r'(?m)^[ \t]*extern (?:\"C\" )?(?:unsigned char|\w+) (?:DAT|g)_011de4e8;\n')
+SAVE_IF = re.compile(
+    r'(?m)^([ \t]*)if \('
+    r'(?:\*(?:\(unsigned char\*\))?(?:fnv_[0-9a-f]+::)?(?:DAT|g)_011de4e8\.(?:Bool|Get|FUN_00408d60)\(\)'
+    r'|g_011de4e8\.Bool\(\)\[0\] != 0'
+    r'|\*\(\(Detect_00499b90\*\)&DAT_011de4e8\)->FUN_00408d60\(\) != \'\\0\''
+    r'|\*\(\(fnv_0048c2e0::Global_011de4e8\*\)&fnv_0048c2e0::DAT_011de4e8\)->FUN_00408d60\(\) != 0'
+    r')\)$')
+
+
+def port_save_debug(s, path):
+    if path not in SAVE_TESTS:
+        return s
+    if path == 'src/fallout_shared/tesobjectcell.cpp':
+        s = edit(s, '    using fnv_00554b90::g_011de4e8;\n', '')
+    if path == 'src/fallout/ai/highprocess.cpp':
+        # SaveDebugFlag modeled the returned byte as const bool&. Both
+        # 008FAA84 and 008FB22E test [eax], never the address itself.
+        s = edit(s, 'if (DAT_011de4e8.FUN_00408d60())', 'if (*DAT_011de4e8.FUN_00408d60())', 2)
+    s, n = SAVE_IF.subn(r'\1if (*::g_011de4e8.Bool())', SAVE_DECL.sub('', s))
+    if n != SAVE_TESTS[path]:
+        raise ValueError(f'{path}: expected {SAVE_TESTS[path]} save debug reads, found {n}')
+    header = '#include "fnv_x86_bool_settings.h"\n'
+    return s if header in s else header + s
