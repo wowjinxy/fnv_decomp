@@ -6596,3 +6596,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   1402 -> 1392 (-10), no additions, 7190 sections / 3020 inputs.
   Still LNK1120. Next: fAnimationMult in timer and scene updates.
   Link log SHA256: e3adf0c474bb7315d797c632e65b079d01890b7059bbf93641730f351664d1aa.
+
+### 2026-12-27: Win32 animation time and blend settings
+
+* Checked PC 0044F440 -> Main, four keys and float defaults, and 16
+  reads via 00403E20. Auto-fire uses the same fAnimationMult as the
+  timer, aiming, face morph, weather and cell updates. Distinguish
+  the two blend times and the aim multiplier. Do not route constant
+  0101DF44 reads through the mutable default-blend setting.
+* Seven rebuilt units. All 951 caller bodies retained instruction bytes;
+  native settings owns the four values. CRT and test_settings /Od and
+  /O2 passed, including conflicting preferences, independent overrides
+  and start-cell selection. Base 0/0. All 255 combinations unchanged
+  and duplicate-free; 5601 unresolved, or 5494 with Gamebryo.
+* Strict ncmp27uj -> ncmp27uk: 118604 -> 118587 (-17), mentions
+  152422 -> 152403. No additions; same 526 duplicates. Startup 1392
+  -> 1391 (Setting g_011c5724) / 7190 sections / 3020 inputs.
+  Still LNK1120. Next: verified fixed 0.2f reads at 0101DF44.
+  Link log SHA256: cc855cb3799d5c756340a7108067e3fa7a1f6eb84f84e37266f2e4ba063b5f3b.

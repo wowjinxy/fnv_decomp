@@ -147,6 +147,7 @@ from x86_warning import port_warning
 from x86_form_reads import port_form_reads
 from x86_bool_settings import port_bool_settings, port_save_debug
 from x86_start_cell import port_start_cell
+from x86_animation_settings import port_animation_settings
 from x86_hk_pack_reserve import port_pack_reserve
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
@@ -1339,6 +1340,7 @@ def port_source(source, relative, arch='x64'):
         result = port_bool_settings(result, relative)
         result = port_save_debug(result, relative)
         result = port_start_cell(result, relative)
+        result = port_animation_settings(result, relative)
         result = port_pack_reserve(result, relative)
         if relative in ('include/NiObjectNET.h', 'include/NiNode.h', 'include/NiCamera.h'):
             anchor = {'include/NiObjectNET.h': '    NiObjectNET();',

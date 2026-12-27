@@ -399,6 +399,9 @@ int wmain(int argc, wchar_t** argv)
         !g_011debc4.GetString() || *g_011debc4.GetString() ||
         *g_011deed8.Bool())
         return 31;
+    if (*g_011c5724.Float() != 1.f || *g_011c56fc.Float() != .2f ||
+        *g_011c5740.Float() != 0.f || *g_011e0474.Float() != 3.f)
+        return 33;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
     if (main.GetPtr(unloadKey) != &g_011c3d40 || pref.GetPtr(unloadKey) || render.GetPtr(unloadKey) ||
         g_011c3d40.IsPrefSetting() || !CheckBoolValueAddress(g_011c3d40))
@@ -444,6 +447,11 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "sStartingCellX", "-012", ini) ||
         !::WritePrivateProfileStringA("General", "sStartingCellY", "29", ini) ||
         !::WritePrivateProfileStringA("General", "bAlwaysActive", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "fAnimationMult", "2.5", ini) ||
+        !::WritePrivateProfileStringA("General", "fAnimationMult", "5.5", prefs) ||
+        !::WritePrivateProfileStringA("General", "fAnimationDefaultBlend", "0.375", ini) ||
+        !::WritePrivateProfileStringA("Interface", "fMenuModeAnimBlend", "0.625", ini) ||
+        !::WritePrivateProfileStringA("Combat", "fAimChaseLookingMult", "1.25", ini) ||
         !::WritePrivateProfileStringA("General", "bDisableAllGore", "1", prefs) ||
         !::WritePrivateProfileStringA("GamePlay", "bTrueIronSights", "0", prefs) ||
 #endif
@@ -482,6 +490,10 @@ int wmain(int argc, wchar_t** argv)
         std::strcmp(g_011dee8c.GetString(), "-012") ||
         std::strcmp(g_011debc4.GetString(), "29") || !*g_011deed8.Bool())
         return 32;
+    if (*g_011c5724.Float() != 2.5f || *g_011c56fc.Float() != .375f ||
+        *g_011c5740.Float() != .625f || *g_011e0474.Float() != 1.25f)
+        return 34;
+    std::puts("Main: independent timer, blend, menu and aim settings passed.");
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL
     CheckStartCell();
