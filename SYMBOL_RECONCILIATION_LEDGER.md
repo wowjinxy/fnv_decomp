@@ -6830,3 +6830,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections / 3020 inputs. Still LNK1120. Next: split six 00826B90
   flag-4 calls from the 00674D70 flag-800 call in 00912150.
   Link log SHA256: efffacc0ae51aaebab99b0ef18da2e84729bed003cebd7ffced414db3dfc0a81.
+
+### 2026-12-27: Win32 AI package flag setters
+
+* PC 00826B40/00826B90 unconditionally write masks 2/4 at +1C.
+  00674D70 gates mask 800 on dynamic form ID. Correct six previously
+  linked calls to the wrong mask, keeping 00912150 on the gated path.
+  Use the existing 00826B90 declaration for the flag-4 definition.
+  Checked the order of all 59 calls to the three setters in 33 rebuilt
+  routines against PC instructions (25/26/8). 50 redirects, no caller
+  byte changes. No global name substitution or alias.
+* 18 Win32 units compiled. test_x86_package /Od and /O2 passed set
+  and clear, other-bit and neighboring-field checks across all form
+  ID high bytes. CRT ownership and callbacks, Gamebryo base (0/0) pass.
+* Strict ncmp27uz -> ncmp27va: 118294 -> 118252 (-42), mentions
+  151891 -> 151849. No added names; 526 duplicates, 1389 startup names,
+  7192 sections / 3020 inputs unchanged. Still LNK1120. Next: 0092AC10
+  calls 00559450 with no argument, then 00674D70(true) on that package.
+  Link log SHA256: c896bb38488c636634874a01da4240cee98e669c305eec83c24a64246efbab49.

@@ -510,9 +510,90 @@ def package_checks(s, path):
     return s
 
 
+# Ordered by the actual PC targets: 00826B40 (2), 00826B90 (4),
+# 00674D70 (0x800, dynamic forms only). Six calls to SetMustComplete
+# already link but target the wrong bit. Never redirect that name globally.
+_reach = 'SetMustReachLocation'
+_complete = 'SetMustComplete'
+_two = 'FUN_00826b40'
+_four = 'FUN_00826b90'
+_both = (_two, _four)
+_named = (_reach, _complete)
+FLAG_WRITES = {
+    'src/fallout/ai/actor.cpp': {
+        '008982c0': ('ppack', (None, _complete)),
+        '008a8060': ('resource', (None, _four)),
+        '008ad970': ('p', _named),
+        '008b2170': ('p', _both),
+        '009f0e00': ('this', (*_named, 'SetEnabled')),
+        '008b19c0': ('created2', _both),
+        '0087eac0': ('((FUN_00674d70_shell*)apPack)', (None, None, 'SetFlag800')),
+        '008d2db0': ('p', _both),
+    },
+    'src/fallout/ai/actor_magic.cpp': {
+        '008985d0': ('p', (None, _four)),
+        '008a75a0': ('pNewPkg3', (None, _complete)),
+    },
+    'src/fallout/ai/backuppackage.cpp': {'00897bd0': ('value', (None, _complete))},
+    'src/fallout/ai/character.cpp': {
+        '009694d0': ('A5', _both),
+        '008d2a80': ('location', _both),
+        '008bf7b0': ('pack', _both),
+    },
+    'src/fallout/ai/fleepackage.cpp': {'009f9250': ('this', (None, _complete))},
+    'src/fallout/ai/highprocess.cpp': {'008f7070': ('aCreated', (_two,))},
+    'src/fallout/ai/lowprocess.cpp': {
+        '00908cd0': ('pPackage', ('SetMustReach', 'SetMustDone')),
+    },
+    'src/fallout/ai/mobileobject.cpp': {
+        '00934fd0': ('((PackageMethods*)location)', _both),
+        '00935480': ('qxQHW', ('SetMustReach', _complete)),
+    },
+    'src/fallout/ai/playercharacter.cpp': {
+        '00953d80': ('package', _named),
+        '009ed0d0': ('this', (*_both, 'SetFlag800')),
+        '00969260': ('pkg', (None, _complete)),
+    },
+    'src/fallout/interface/interface.cpp': {'008a7760': ('menuContext', _both)},
+    'src/fallout/magic/reanimateeffect.cpp': {'008267b0': ('package', ('SetReach', 'SetComplete'))},
+    'src/fallout_shared/extradatalist.cpp': {
+        '0041cda0': ('pExtra->pTargetPackage', (None, None, 'SetTrespassEnabled')),
+    },
+    'src/fallout_shared/extradataobjects.cpp': {'00432900': ('pData', (None, None, 'SetFlag800'))},
+    'src/fallout_shared/package.cpp': {
+        '006709d0': ('this', (None, None, 'SetTrespassEnabled')),
+        '006708b0': ('((TESPackage*)this)', (None, None, 'SetTrespassEnabled')),
+    },
+    'src/fallout_shared/package_rtti_variant.cpp': {'008bed50': ('current', _named)},
+    'src/staging/blk_00880000_od.cpp': {'008984c0': ('packageLocation', (None, _complete))},
+    'src/staging/blk_008a0000_od.cpp': {'008bf500': ('pNewPkg', _named)},
+}
+
+
+def flag_writes(s, path):
+    if path == 'src/fallout_shared/packagelocation.cpp':
+        s = edit(s, '#define SetMustComplete SetMustComplete_fnv_00826b90\n', '')
+        return edit(s, 'void TESPackage::SetMustComplete(bool enabled)',
+                    'void TESPackage::FUN_00826b90(bool enabled)')
+    if path in FLAG_WRITES and 'TESPackage.h"' not in s:
+        s = '#include "TESPackage.h"\n' + s
+    for addr, (receiver, methods) in FLAG_WRITES.get(path, {}).items():
+        start = s.index('// @fnv 0x' + addr)
+        end = s.index('\n}', start)
+        body = s[start:end]
+        old = '' if receiver == 'this' else receiver + '->'
+        new = f'reinterpret_cast<::TESPackage*>({receiver})->'
+        for method, target in zip(methods, (_reach, _four, _complete)):
+            if method:
+                body = edit(body, old + method + '(', new + target + '(')
+        s = s[:start] + body + s[end:]
+    return s
+
+
 def port_package(s, path):
     s = package_checks(view_calls(s, path), path)
     s = current_package_calls(s, path)
+    s = flag_writes(s, path)
     if path == 'src/fallout_shared/package.cpp':
         return s + '\n#include "fnv_x86_package.inl"\n#include "fnv_x86_package_target.inl"\n'
     if path == 'src/fallout/ai/highprocess.cpp':

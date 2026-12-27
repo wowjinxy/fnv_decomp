@@ -26,6 +26,11 @@ def run():
     source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     start = source.index('void TESPackage::SetMustComplete(')
     setter = source[start:source.index('\n}', start) + 2]
+    path = 'src/fallout_shared/packagelocation.cpp'
+    source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+    for name in ('SetMustReachLocation', 'FUN_00826b90'):
+        start = source.index('void TESPackage::' + name + '(')
+        setter += '\n' + source[start:source.index('\n}', start) + 2]
     path = 'src/fallout_shared/packagetarget.cpp'
     source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     targets = []
@@ -76,6 +81,8 @@ struct TESPackage : TESForm {
     int GetPackType();
     bool IsMustComplete();
     void SetMustComplete(bool);
+    void SetMustReachLocation(bool);
+    void FUN_00826b90(bool);
     bool IsPackageBlockingGreeting();
 };
 #include "fnv_x86_package.inl"
@@ -184,6 +191,18 @@ int main() {
         for (unsigned low : {0u, 1u, 0xffffffu}) {
             pkg.iFormID = (high << 24) | low;
             assert(handler.FormIDExists(pkg.iFormID) == (high == 255));
+            for (unsigned initial : {0u, ~0u, 0xaaaaaaaau, 0x55555555u}) {
+                pkg.PackData = initial;
+                TESPackage expected = pkg;
+                for (bool enable : {true, false}) {
+                    pkg.SetMustReachLocation(enable);
+                    expected.PackData = (expected.PackData & ~2u) | (enable ? 2u : 0u);
+                    assert(!std::memcmp(&pkg, &expected, sizeof(pkg)));
+                    pkg.FUN_00826b90(enable);
+                    expected.PackData = (expected.PackData & ~4u) | (enable ? 4u : 0u);
+                    assert(!std::memcmp(&pkg, &expected, sizeof(pkg)));
+                }
+            }
             pkg.PackData = 0xaaaaf7ffu;
             const TESPackage before = pkg;
             pkg.SetMustComplete(true);
