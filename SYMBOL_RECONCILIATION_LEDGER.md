@@ -6013,3 +6013,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   module changes. LNK1120. Next: verify linear/step position insertion
   and shared key search before changing the ownership of key arrays.
   Link log SHA256: 085cbb1aeec95e52d1cf3fa0756657327e634f43b91d5acac49aad7fab0061b3.
+
+### 2026-12-27: Win32 Gamebryo animation insertion search
+
+* PC 00A3D5D0 reads only the first float of each key, using an unsigned
+  byte stride. Route 00A27080/282A0/2A620/2A940/2B850/2D260/2D4A0
+  through NiAnimationKey::FindKeyIndex. Verified all seven COFF calls
+  and stride immediates against PC, including 8 for 00A2A620 despite the
+  pointer label. No allocation or ownership changes in this step.
+* test_position_curves /Od and /O2 passed for 8/16/64/76-byte arrays,
+  empty input, interior/boundary indices, duplicate times and unordered
+  comparisons. Checked CRT owners and registration relocations.
+* Strict ncmp27so -> ncmp27sp: one of 3020 inputs rebuilt, 118928 ->
+  118926 (-2, three fewer mentions, no additions). Duplicate names 530,
+  startup 1409 names / 7184 sections unchanged. Base 0/0. LNK1120.
+  Next: 00A276A0 sampling and remaining search imports outside 2718.
+  Link log SHA256: 5f875370a2ac39a13eff2b7e3b405e0445f462c0f9f848d4bc2e9f4b5a9df172.

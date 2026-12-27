@@ -51,6 +51,35 @@ void TestSlot(unsigned slot, Key* keys, A27760Point3& b, A27760Point3& c, A27760
     assert(maximum(keys, 3) == 0);
 }
 
+void TestKeySearch()
+{
+    unsigned index = 99;
+    assert(NiAnimationKey::FindKeyIndex(0, nullptr, 0, index, 16) && index == 0);
+    const unsigned char strides[] = {8, 16, 64, 76};
+    const float times[] = {-3, 0, 0, 4};
+    for (auto stride : strides) {
+        alignas(float) unsigned char data[4 * 76];
+        memset(data, 0xff, sizeof(data));
+        for (unsigned i = 0; i < 4; ++i)
+            memcpy(data + i * stride, times + i, sizeof(float));
+        auto check = [&](float t, unsigned expected, bool insert) {
+            index = 99;
+            assert(NiAnimationKey::FindKeyIndex(t, reinterpret_cast<NiAnimationKey*>(data),
+                                                4, index, stride) == insert);
+            assert(index == expected);
+        };
+        check(-4, 0, true);
+        check(-3, 0, false);
+        check(-0.0f, 1, false);
+        check(2, 3, true);
+        check(4, 3, false);
+        check(5, 4, true);
+        check(std::numeric_limits<float>::quiet_NaN(), 0, false);
+        memset(data + stride, 0xff, sizeof(float));
+        check(2, 1, false);
+    }
+}
+
 void TestSimplePositions()
 {
     using namespace FnvKeys;
@@ -120,11 +149,12 @@ void TestTCBFill()
 int main()
 {
     RegisterPositionCurves();
+    TestKeySearch();
     TestSimplePositions();
     TestTCBFill();
     BezierPositionKey bez[3]{};
     TCBPositionKey tcb[3]{};
     TestSlot(8, bez, bez[1].second, bez[1].derived[0], bez[1].derived[1]);
     TestSlot(9, tcb, tcb[1].vectors[1], tcb[1].vectors[2], tcb[1].vectors[3]);
-    puts("Win32 positions: TCB fill, two strides, derivatives and 21-point curvature passed");
+    puts("Win32 keys: four search strides, five position modes, TCB fill and curvature passed");
 }

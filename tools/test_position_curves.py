@@ -14,7 +14,9 @@ def run():
     path = 'src/staging/blk_00a20000_o2.cpp'
     code = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     point = 'src/gamebryo2.2/corelibs/nimain/nipoint3.cpp'
-    lines = ['#include "NiPoint3.h"', excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';'),
+    lines = ['#include "NiPoint3.h"', '#include "NiAnimationKey.h"', '#include <string.h>',
+             excerpt(path, 'bool NiAnimationKey::FindKeyIndex(', '\n}'),
+             excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';'),
              excerpt('src/staging/blk_00a20000_o2_decl_variant.cpp',
                      'float __cdecl Object_ComputeValue_00a291e0()\n{', '\n}'),
              'void RegisterPositionCurves() {']

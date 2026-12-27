@@ -41,6 +41,30 @@ def port_position_curves(text, path):
         text = edit(text, 'void __cdecl Object_CopyData_00a2d4a0();\nvoid __cdecl Object_DoNothing();',
                     'void __cdecl Object_CopyData_00a2d4a0();')
         text = edit(text, 'void __cdecl Object_ComputeValue_00a291e0();\n', '')
+        # All seven callers start at a time float. Keep the PC stride
+        # explicit: 00A2A620 names a different type for its 8-byte keys.
+        text = edit(text, 'bool FindKeyIndex(float t, TCBKeyS* keys, unsigned int count, '
+                    'unsigned int* idx, unsigned int stride);\n', '', 4)
+        text = edit(text, 'bool FindKeyIndex(float, InsertPositionKey*, unsigned int, '
+                    'unsigned int*, unsigned int);\n', '')
+        for time, source, count, index, stride in (
+            ('fTime', 'old', '*uiNumKeys', 'idx', 'sizeof(TCBKeyS)'),
+            ('fTime', '(TCBKeyS*)pkOld', 'uiNumKeys', 'uiInsertIndex', '16'),
+            ('t', '(TCBKeyS*)keys', '*pCount', 'idx', 'sizeof(LinPosKey)'),
+            ('afTime', '(TCBKeyS*)data', '*pCount', 'idx', '8'),
+            ('t', 'old', '*puiCount', 'idx', '8'),
+            ('t', '(TCBKeyS*)oldKeys', '*puiCount', 'idx', 'sizeof(BezPosKey)'),
+            ('time', 'old', 'count', 'index', '16'),
+        ):
+            keys = source.removeprefix('(TCBKeyS*)')
+            text = edit(text, f'FindKeyIndex({time}, {source}, {count}, &{index}, {stride})',
+                        f'NiAnimationKey::FindKeyIndex({time}, reinterpret_cast<NiAnimationKey*>({keys}), '
+                        f'{count}, {index}, {stride})')
+        text = block(text, '        NiAnimationKey* pkKey = pkKeys->GetKeyPointerByIndex(uiIndex, ucKeySize);',
+                     '            bResult = false;',
+                     '        float keyTime;\n'
+                     '        memcpy(&keyTime, reinterpret_cast<const char*>(pkKeys) + uiIndex * ucKeySize, sizeof(keyTime));\n'
+                     '        if (keyTime < fTime)\n            continue;\n        if (!(keyTime > fTime))\n')
         return '#include "fnv_position_curve.h"\n' + text
     if path == 'src/staging/blk_00a20000_od_o2_nood_variant.cpp':
         prefix, tail = text.split('struct Spl_a28060_Pt\n')
