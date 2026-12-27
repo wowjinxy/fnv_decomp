@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_scene_bounds import excerpt
+from x64_startup_crt import numeric_storage
 
 
 def run():
@@ -14,6 +15,15 @@ def run():
     sphere = 'src/gamebryo2.2/corelibs/nicollision/nispherebv.cpp'
     source = excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';') + '\n'
     source += excerpt(sphere, 'NiSphereBV* __fastcall InitSphereFromParams(', '\n}')
+    crt = numeric_storage()
+    source += '\n' + crt[crt.index('double FUN_00ec6054('):crt.index('\n', crt.index('float sqrt_004019b0('))]
+    source += '\n' + '\n'.join((
+        excerpt('src/staging/blk_00440000_od.cpp', 'float __cdecl NiSqrt_004579e0(float value)', '\n}'),
+        excerpt('src/gamebryo2.2/corelibs/nimain/console/nipoint3.inl',
+                'float NiPoint3::ComputeMagnitude() const', '\n}'),
+        excerpt('src/gamebryo2.2/corelibs/niparticle/nipsysgravityfieldmodifier_od_variant.cpp',
+                'void NiPoint3::Unitize()', '\n}'),
+    ))
     native = ROOT / 'tools/x64'
     vectors = 'src/fallout/ai/combat/combatgroup_iso_variant.cpp'
     doors = '\n'.join((

@@ -1290,7 +1290,23 @@ def port_source(source, relative, arch='x64'):
         result = port_scene_bounds(result, relative)
         result = port_point_zero(result, relative)
         result = port_doors(result, relative)
-        if relative == 'src/effectsetting.cpp':
+        if relative == 'src/gamebryo2.2/corelibs/niparticle/nipsysgravityfieldmodifier_od_variant.cpp':
+            # The 004A0C10 body is the void NiPoint3 method, not the
+            # length-returning 00457910. Keep the existing arithmetic.
+            start = result.index('extern double DAT_01017cf8;\nstruct FUN_004a0c10_s')
+            end = result.index('    if (len > DAT_01017cf8)', start)
+            result = (result[:start] + '// 004A0C10; 01017CF8 is a widened single, not double 1e-6.\n'
+                      'void NiPoint3::Unitize()\n{\n'
+                      '    const float len = static_cast<const NiPoint3&>(*this).ComputeMagnitude();\n'
+                      '    if (len > static_cast<double>(1.0e-6f))' +
+                      result[end + len('    if (len > DAT_01017cf8)'):])
+        elif relative == 'src/fallout_shared/bgsprimitive_ob1_variant.cpp':
+            # blk_00440000_od.cpp already owns 004579E0 with this exact forwarding call.
+            wrapper = 'inline float NiSqrt_004579e0(float value) { return sqrt_004019b0(value); }'
+            if result.count(wrapper) != 1:
+                raise ValueError('Win32 primitive square root wrapper changed')
+            result = result.replace(wrapper, 'float __cdecl NiSqrt_004579e0(float);')
+        elif relative == 'src/effectsetting.cpp':
             anchor = 'int __cdecl FUN_00ec6da0(const char*, const char*);'
             if result.count(anchor) != 1:
                 raise ValueError('Win32 BSstrcmp dependency changed')

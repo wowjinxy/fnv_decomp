@@ -1,4 +1,6 @@
 #include <cassert>
+#include <cmath>
+#include <limits>
 #include <cstdio>
 #include <cstring>
 #include "fnv_sphere_init.h"
@@ -282,8 +284,30 @@ static void CheckPair()
     std::puts("Win32 paired doors: existing links, failed allocation, marker and offset paths passed.");
 }
 
+static void CheckUnitize()
+{
+    constexpr float epsilon = 1.0e-6f;
+    const float below = std::nextafter(epsilon, 0.0f);
+    const float above = std::nextafter(epsilon, 1.0f);
+    const float inputs[] = { -0.0f, below, epsilon, -epsilon, std::numeric_limits<float>::quiet_NaN() };
+    for (float value : inputs) {
+        NiPoint3 v(value, 0, 0);
+        v.Unitize();
+        assert(!memcmp(&v, &NiPoint3::ZERO, sizeof(v)));
+    }
+    struct Guarded { int before; NiPoint3 v; int after; } p{37, NiPoint3(0, -above, 0), 38};
+    p.v.Unitize();
+    assert(p.v.x == 0 && p.v.y < -0.999999f && p.v.z == 0);
+    p.v = NiPoint3(-3, 0, 4);
+    p.v.Unitize();
+    assert(p.v.x == -0.6f && p.v.y == 0 && p.v.z == 0.8f);
+    assert(p.before == 37 && p.after == 38);
+    std::puts("Win32 NiPoint3::Unitize: adjacent floats, cutoff, NaN, signed vector and guards passed.");
+}
+
 int main()
 {
+    CheckUnitize();
     CheckPair();
     CheckDoor();
     CheckCells();

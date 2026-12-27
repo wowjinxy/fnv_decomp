@@ -5559,3 +5559,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   link 0/0. LNK1120, no image. Next: 00572500 needs normalization at
   004A0C10 and Z rotation; 00568E70 allocation remains separate.
   Link log SHA256: cbdea5b997b262c1681484c7940badd3b740e7511b52fe7f36190ecf65ba70d3.
+
+### 2026-12-27: Win32 NiPoint3 normalization and square root
+
+* 004A0C10 is the void normalization routine. 23 calls in 14 objects,
+  including two in SetFromSphere inlined in PC 00EB3D90. Bind the
+  particle variant's body to NiPoint3 and call const ComputeMagnitude
+  (00457990). 01017CF8 is 3EB0C6F7A0000000; the compiled cutoff agrees.
+  Modern SSE arithmetic need not reproduce x87 intermediate precision.
+* 0671 and 2634 both emitted the same 24 bytes for 004579E0 with the
+  same 004019B0 relocation. Keep the standalone body in 2634.
+  test_point_zero /Od and /O2 used native square root through the
+  generated CRT wrappers: exact cutoff, adjacent floats, NaN, signs
+  and bounds passed. 14-provider probe 0/0; no archive changes.
+* Strict ncmp27c -> d: 3020 objects, 119191 -> 119190 (-1 name,
+  -14 Unitize mentions and one fewer reference to the unresolved
+  mutable threshold), 533 -> 532 duplicates, no new names. Same 1413
+  startup blockers / 7180 sections. LNK1120, no image. Next: route
+  00572500 through the validated direction calculation and test yaw.
+  Link log SHA256: 1f562b754dd9655c732b8fc5da8f17e114e13e6cda62f2869eaf2efa81ce9bfd.
