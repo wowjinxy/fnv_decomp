@@ -1290,6 +1290,18 @@ def port_source(source, relative, arch='x64'):
         result = port_scene_bounds(result, relative)
         result = port_point_zero(result, relative)
         result = port_doors(result, relative)
+        if relative == 'src/fallout_shared/tesfullname.cpp':
+            begin = result.index('struct FUN_004870f0_shell : public TESFullName')
+            end = result.index('// @fnv 0x00487050', begin)
+            result = result[:begin] + '#include "fnv_full_name.inl"\n\n' + result[end:]
+            result = result.replace('((TESFullNameSetter*)apName)->SetName((const char*)pChunkData);',
+                                    'apName->SetFullName(static_cast<const char*>(pChunkData));')
+            result = result.replace('((TESFullNameSetter*)apName)->SetName(0);',
+                                    'apName->SetFullName(static_cast<const char*>(nullptr));')
+        elif relative == 'src/fallout_shared/tesobjectrefr.cpp':
+            result = result.replace('((FullNameLengthView*)name)->GetModelLength()', 'name->GetFullNameLength()')
+        elif relative == 'src/fallout/interface/menus/containermenu.cpp':
+            result = result.replace('!pFullName->GetLength()', '!pFullName->GetFullNameLength()')
         # NiStream.h defines a struct. In units that only see forward
         # declarations MSVC otherwise encodes NiStream& as AAV, not AAU.
         # Do not edit private class definitions or other stream types.

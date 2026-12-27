@@ -5481,3 +5481,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify full-name storage separately; 00568E70 AddTeleport
   needs allocation, replacement ownership and change notifications.
   Link log SHA256: 455c33588eb25e7abf8ea42033c8e07c6aef324f5b2e66a365c6d08fb0635aa7.
+
+### 2026-12-27: Win32 TESFullName and component interface
+
+* PC 00408DA0 borrows the text at +4, else the empty literal at
+  01011584. 100 relocations in 38 strict objects, including 007D3470
+  and 00578870. Static 00482720 cross-casts TESForm to TESFullName
+  (15 calls in 7 objects); retained the free-function spelling too.
+  The two getters and 0048CEE0 matched PC instructions after masking
+  COFF relocations. Do not apply this to unrelated FNStub types.
+* Constructor 00402D00 installs 01011D54: 0048CE80 Set(null,0),
+  00483710 empty Free (not destruction), 004870F0 copy, 00487140
+  compare. Checked slot order, RTTI, call targets and stack cleanup.
+  00487050 uses the existing const setter. Length calls at 0075D0E3
+  and 0057964C use the component rather than a model.
+* test_full_name /Od and /O2: isolated polymorphic form and CRT
+  boundaries, real string storage and component bodies. Verified cross
+  casts, borrowed storage, independent copy, comparison, both empty,
+  init/free and 65536-byte length. test_point_zero passed both modes.
+  No archive unit changed; standalone Gamebryo 14 providers 0/0.
+* Strict ndoorread27b -> nfull27a (3 replacements, 3020 objects):
+  119216 -> 119204 (-12, 271 mentions), none added, same 533 duplicates.
+  Startup 1414 -> 1413 (only ?GetFullName@TESFullName@@QAEPADXZ at
+  depth 6; 7180 sections). LNK1120, no image. Remaining: destructor,
+  mutable setter callers, unrelated local FNStub declarations.
+  Link log SHA256: 4cfaef51e9edc6a974cfc94800b3a6962d1d363f9759de37d67922da3669ba08.
