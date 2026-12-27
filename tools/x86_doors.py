@@ -122,6 +122,21 @@ NiPoint3 TESObjectREFR::GetDeltaForAngle(float angle)
 
 
 def port_doors(text, path):
+    interface = 'src/fallout/interface/'
+    if path in (interface + 'fopipboymanager.cpp', interface + 'forenderedmenu.cpp',
+                interface + 'interfacemanager.cpp', interface + 'menus/mapmenu.cpp',
+                SHARED + 'extradataobjects.cpp'):
+        prefix = '__cdecl ' if path.endswith(('/interfacemanager.cpp', '/extradataobjects.cpp')) else ''
+        text = edit(text, f'unsigned int {prefix}NiShadeProperty_GetType();\n', '')
+        if path in (interface + 'fopipboymanager.cpp', interface + 'forenderedmenu.cpp'):
+            # NiGeometry also declares an unrelated signed overload.
+            text = edit(text, '->GetProperty(NiShadeProperty_GetType())',
+                        '->GetProperty(static_cast<unsigned>(NiShadeProperty_GetType()))', 2)
+        if path == interface + 'interfacemanager.cpp':
+            text = edit(text, 'int NiShadeProperty_GetType();\n', '')
+        text = '#include "fnv_shade_type.h"\n' + text
+    if path == 'src/gamebryo2.2/corelibs/nimain/niavobject_od_variant.cpp':
+        text = '#include "fnv_shade_type.h"\n' + text
     if path == SHARED + 'bgsdecalmanager.cpp':
         return block(text, 'struct Fake_FUN_004a2020\n', '#include "../../include/BGSTerrainManager.h"', '')
     if path == SHARED + 'bipedanim.cpp':

@@ -5674,3 +5674,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   separate unsigned NiShadeProperty_GetType and void* PropHelper
   references from differently typed overloads in the other callers.
   Link log SHA256: 2fd52169084fbb11e19fe846b67577b6739555ebd945cbf10d94d9182847cf36.
+
+### 2026-12-27: Win32 shade type identity
+
+* Share the declaration of the provider in 1400 with 424/426/440/480/728.
+  All 11 PC calls to 00438220 feed 00A59D30, sometimes after obtaining the
+  receiver. The getter in 1400 matches the original ten bytes exactly.
+  The first review (k) selected the signed NiGeometry overload four times;
+  discard it and keep unsigned overload selection in 424/426. Compared
+  all 11 caller sections in j and l: identical bytes, same relocation sites
+  and targets except for the intended getter names (compiler-generated
+  string labels compared by contents). No new UI runtime claim.
+* Strict ncmp27j -> l, six replacements among 3020: 119150 -> 119148
+  (-2 names, -6 mentions), none added. Same 530 duplicates and 1413
+  startup names / 7180 sections, base 0/0. No eight-library units touched.
+  LNK1120. Next: check the receiver types that still hide NiAVObject's
+  property lookup, including NiGeometry and the PropHelper variants.
+  Link log SHA256: f3a157f256a940139619828e11bd8fa0464c322f365df88e4c491b10fd7f53dd.
