@@ -5762,3 +5762,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7180 sections. Gamebryo base 0/0. LNK1120.
   Next: material writes and revision increments.
   Link log SHA256: 1a2a806b79fd89d217c1660c60f39d78a617c02e7b87c304fa8655474fad9212.
+
+### 2026-12-27: Win32 Gamebryo material writes and revision tracking
+
+* 31 alpha (0068C9F0), 13 emittance (004BC450) and three shine
+  (00654700) calls across the rebuilt objects match PC counts. Include
+  the decal's mislabeled shine call at 0068BF35. Face checks read +38
+  via 009A9350, decal fade reads +3C via 00598040. RGB writes at +28
+  do not change +34. All setters call 004BC480 with one stack word and
+  increment the unsigned +44 revision even for an identical value.
+* Strict ncmp27q -> r: 20/3020 replaced; 119110 -> 119084 (-26 names,
+  -27 occurrences), no additions, same 530 duplicates. 1413 -> 1411
+  startup names / 7182 sections: depth-four input emittance now defined;
+  input integer consolidated into the still-missing 011A9B7C NiColor.
+  Four of 26 names consolidate RGB spellings; 011F4998 also still open.
+  LNK1120. Not evidence of a running game.
+* 246 module entries rebuilt. Identical unresolved sets in all 255
+  probes, zero duplicates. Gamebryo base 0/0. Win32 test_material
+  (parent fixture, production setters and overlay declaration) passed
+  /Od and /O2: repeated writes, RGB, negative zero, wrap, neighbors.
+  Scene bounds and both menu tests passed. Next: color storage, then
+  correct the unrelated Material constructor binding in 131 and 949.
+  Link log SHA256: 114d1dfb004155ce3088f2e6ca6ffe26780d282a68d523010dc64c942ae25e12.
