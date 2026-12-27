@@ -22,6 +22,14 @@ CALLERS = {
 # this specific call. Other operations may still depend on its local type.
 VIEWS = {
     'src/fallout/ai/actor.cpp': {
+        '00886360': ('FUN_0041ca90', {'((ActorUpdateProcessView*)pCurrentProcess)->vfn_22c()': 1}),
+        '008a61b0': ('FUN_0041ca90', {'form': 1}),
+        '0089a760': ('FUN_0041ca90', {'package': 1}),
+        '008a3100': ('FUN_0041ca90', {'((ProcessView*)pCurrentProcess)->ActionState()': 1}),
+        '008a02d0': ('FUN_0041ca90', {'result': 1}),
+        '008a40e0': ('FUN_0041ca90', {'package': 1}),
+        '0089d900': ('FUN_0041ca90', {'((KillSupport::ResObj*)res98)': 1}),
+        '008a5580': ('FUN_0041ca90', {'form30': 1}),
         '00897de0': ('FUN_0041ca90', {'existingSlot1': 1}),
         '00881680': ('GetPackType', {'pRunOncePackage': 2, 'ppack': 1}),
         '00893340': ('GetPackType', {'ppack': 2}),
@@ -46,6 +54,7 @@ VIEWS = {
         '00893a40': ('FUN_0041ca90', {'package35': 2}),
     },
     'src/fallout/ai/highprocess.cpp': {
+        '00962620': ('TestC', {'((B9054Ref*)item->FUN_009344a0())': 1}),
         '008dd980': ('FUN_0041ca90', {'package2': 1}),
         '008dfa10': ('FUN_0041ca90', {'tmp1bcLocal0': 1}),
         '009001c0': ('Query', {'v8': 1}),
@@ -81,6 +90,7 @@ VIEWS = {
         '009e6900': ('GetPackType', {'pTarget->GetPkg()': 1}),
     },
     'src/fallout/ai/processlists.cpp': {
+        '009711e0': ('GetType', {'pExtraData': 1}),
         '0096d520': ('FUN_0041ca90', {'process': 2}),
         '00976680': ('FUN_0041ca90', {'objD4': 1, 'objC8': 1, 'pkgTmp8': 1, 'objD7': 1, 'objC2': 1, 'pkgTmp2': 1}),
         '0096dcb0': ('FUN_0041ca90', {'actor2->FUN_008d8520()->state()': 1}),
@@ -123,16 +133,73 @@ VIEWS = {
     'src/staging/blk_00980000_od.cpp': {
         '009839b0': ('FUN_0041ca90', {'action': 4, 'candidatePosition': 2}),
     },
+    'src/fallout/ai/lowprocess.cpp': {
+        '00907ab0': ('FUN_0041ca90', {'d': 1}),
+        '00911b00': ('get', {'((PkgShell*)pA_2)': 1, '((PkgShell*)pA8)': 2}),
+        '0090ec70': ('FUN_0041ca90', {'form4': 1}),
+    },
+    'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': {
+        '00915f10': ('FUN_0041ca90', {'pPackage': 1, 'GetCurrentPackage()': 1}),
+        '0091c810': ('FUN_0041ca90', {'pTargetPackageRes': 1}),
+    },
+}
+
+
+# Units with local views but no definition of the global TESPackage.
+EXTRA = {
+    'src/fallout/ai/combatcontroller.cpp': {
+        '00980ae0': ('GetPackType', {'reinterpret_cast<Package*>(apCurrentPackage)': 1}),
+    },
+    'src/fallout/ai/highprocess_rtti_variant.cpp': {
+        '008db810': ('FUN_0041ca90', {'current': 1}),
+    },
+    'src/fallout/ai/middlehighprocess_rtm_variant.cpp': {
+        '00922670': ('FUN_0041ca90', {'f': 1}),
+    },
+    'src/fallout/interface/interface.cpp': {
+        '008a7760': ('FUN_0041ca90', {'active': 1}),
+    },
+    'src/fallout/magic/commandeffect.cpp': {
+        '0080b8f0': ('FUN_0041ca90', {'reinterpret_cast<ResultRef*>(w3)': 1}),
+        '0080b850': ('get', {'pkPackage3': 1}),
+    },
+    'src/fallout_shared/extradatalist.cpp': {
+        '0041c930': ('FUN_0041ca90', {'apPack': 3}),
+    },
+    'src/fallout_shared/extradatalist_rtti2_variant.cpp': {
+        '004235e0': ('FUN_0041ca90', {'x->package': 1}),
+    },
+    'src/fallout_shared/package_rtti_variant.cpp': {
+        '008bed50': ('GetPackType', {'process->GetAssignedPackage()': 1, 'GetCurrentPackage()': 1}),
+    },
+    'src/fallout_shared/tesform.cpp': {
+        '0067acd0': ('GetType', {'this': 1}),
+    },
+    'src/fallout_shared/tesobjectweap.cpp': {
+        '00523150': ('GetPackType', {'process39->package()': 1}),
+    },
+    'src/havok/unplaced/loadedareabound.cpp': {
+        '00972d30': ('FUN_0041ca90', {'tmp26': 3}),
+    },
+    'src/staging/blk_00940000_od.cpp': {
+        '00954a70': ('Type', {'package': 3}),
+    },
 }
 
 
 def view_calls(s, path):
     owner = '::TESPackage'
+    if path in EXTRA:
+        s = '#include "TESPackage.h"\n' + s
+    if path == 'src/fallout/ai/actor.cpp':
+        # 008C0050 passes the package in ECX, not a stack argument.
+        s = edit(s, 'FUN_0041ca90(::FUN_008d8520(this)->vfn_27c())',
+                 'reinterpret_cast<::TESPackage*>(::FUN_008d8520(this)->vfn_27c())->GetPackType()')
     if path == 'src/fallout/ai/middlehighprocess.cpp':
         owner = '::shared_types::TESPackage'
         header = '#include "../../../include/TESPackage.h"'
         s = edit(s, header, header + '\n#include "fnv_x86_package_type.inl"')
-    for addr, (method, receivers) in VIEWS.get(path, {}).items():
+    for addr, (method, receivers) in VIEWS.get(path, EXTRA.get(path, {})).items():
         start = s.index('// @fnv 0x' + addr)
         end = s.index('\n}', start)
         body = s[start:end]

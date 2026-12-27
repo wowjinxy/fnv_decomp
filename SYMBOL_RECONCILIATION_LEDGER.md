@@ -6707,3 +6707,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7191 sections / 3020 inputs. Still LNK1120. Next: alternate
   process units 368/373, then remaining 0041CA90 package consumers.
   Link log SHA256: 8823bd2feafd090d65310410df82b3c771357bb878f32fcf144b2bc4f219572f.
+
+### 2026-12-27: Win32 remaining package-type reads and alternate units
+
+* 39 calls in 17 units, including 368 and 373. Reviewed PC ECX input
+  at 008C0050, unsigned switch ranges (008A40E0 and 00980AE0) and
+  the AL-only save in 004235E0. Only the package read changes.
+* All 3141 prior external bodies retained instruction bytes and
+  non-package targets. Across the strict response, 398 audited calls
+  use the global class and 41 the scoped class. No other audited
+  getter name remains. test_x86_package /Od and /O2, CRT checks and
+  standalone Gamebryo base (0/0) passed.
+* Strict ncmp27ur -> ncmp27us: 118482 -> 118453 (-29), mentions
+  152225 -> 152196, no additions, same 526 duplicates, 1390 startup
+  names / 7191 sections / 3020 inputs. Still LNK1120. Next: compare
+  the related current-package accessors and their underlying calls.
+  Link log SHA256: f79dc62a66e197438ee2fdcd6cb922e7ae25f032a5f4f6a1ab10d61912155b96.
