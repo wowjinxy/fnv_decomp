@@ -3,11 +3,15 @@
 
 def replace_converter(text, address, name, descriptor, replacement):
     # The staging file also holds unrelated functions. Verify each boundary.
-    start = text.index('struct ' + descriptor + '\n{')
+    if descriptor:
+        start = text.index('struct ' + descriptor + '\n{')
+    else:
+        # These three packers share the descriptor removed with 00A77590.
+        start = text.rindex('\n\n// ', 0, text.index('// @fnv 0x' + address)) + 2
     marker = text.index('// @fnv 0x' + address, start)
     end = text.index('\n}', marker) + 2
-    if (text[start:marker].count('};') != 1 or text[start:marker].count('// @fnv') or
-            name + '(' not in text[marker:end] or descriptor not in text[marker:end]):
+    if (text[start:marker].count('};') != int(bool(descriptor)) or text[start:marker].count('// @fnv') or
+            name + '(' not in text[marker:end] or (descriptor or 'PackedPixelChannelLayout') not in text[marker:end]):
         raise ValueError('Unexpected converter definition: ' + name)
     return text[:start] + replacement + text[end:]
 
@@ -15,6 +19,20 @@ def replace_converter(text, address, name, descriptor, replacement):
 def pixel_converters(text, path):
     if path != 'src/staging/blk_00a60000_o2.cpp':
         return text
+    for address, name, descriptor in (
+        ('00a76ea0', 'ConvertPixelsTo16Bit', 'PixelConvertFormat'),
+        ('00a76f80', 'ConvertRGBToFormat', None),
+        ('00a77040', 'ConvertRGBAToPacked', None),
+        ('00a771d0', 'Runtime_PackRgbaPixelsByFormat', None),
+        ('00a772b0', 'UnpackPixels', 'BitPackLayout'),
+        ('00a77330', 'ConvertPixelsToBytes', 'FnvPixelFormat'),
+        ('00a773d0', 'NiDevImageConverter_Convert16NoAlphaToRGBA32', 'NiPixelChannelsA773'),
+        ('00a77510', 'ConvertPixelsToRgb', 'NiPixelChannelsA77'),
+        ('00a77590', 'ConvertPixelFormat', 'PackedPixelChannelLayout'),
+        ('00a77630', 'ConvertPackedPixelsToRGBA', 'PixelChannels'),
+    ):
+        text = replace_converter(text, address, name, descriptor,
+                                 '#include "fnv_pixel_packed.inl"' if address == '00a772b0' else '')
     for address, kind, descriptor in (
         ('00a77740', 'BUMPLUMA32To16', 'A77740Format'),
         ('00a77800', 'BUMP16To32', 'S_00a77800_Layout'),

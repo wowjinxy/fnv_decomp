@@ -8252,3 +8252,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: packed color callbacks selected by ConvertMipLevel.
   Link log SHA256: c4df483a6456b9b2e211d82e434793512ba7f2a1d3de387ab49a6d3855ee49c6.
+
+### 2026-12-27: Win32 direct packed color callbacks
+
+* 00A76EA0/00A76F80/00A77040/00A771D0 use argument six to pack.
+  00A772B0/00A77330/00A773D0/00A77510/00A77590/00A77630 use argument
+  eight to unpack. Preserved the distinct RGB, stored-alpha and opaque
+  cases, x86 shift masking and byte truncation instead of rescaling.
+* Rebuilt 2728. Ten corrected definitions match 1422; all 183 other
+  external function bodies retained their bytes. Checkerboard /Od and
+  /O2 passed 4444, 5551, RGB, RGBA, 10:10:10:2, guards and zero sizes.
+* Strict ncmp27yo -> ncmp27yp: 117311 -> 117301 (-10), 150257 -> 150247
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: two byte-order callbacks and the 16-bit remapping pair.
+  Link log SHA256: 740c3915ec466c2b4322db1d8405a0e0259188b11d8bbfac03a26f36ef81debc.
