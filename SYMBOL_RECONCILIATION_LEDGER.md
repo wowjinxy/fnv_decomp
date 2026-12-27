@@ -8795,3 +8795,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   reports. Same 117135 missing names (149702 mentions), 1383 startup
   blockers and 7203 sections. LNK1120; no x64 retest. Next: track stats.
   Link log SHA256: 69312fa90c2c4229f08f50f4f9c8252954bc2420cb0a574a628acb042b441e34.
+
+### 2026-12-27: Win32 variant helpers in animation, serialization and perks
+
+* Retain track helpers in 1704, data methods in 1941 and entry point
+  routines in 2657. All 12 removed copies match their owners in source,
+  machine code and relocation targets. The four variants still supply
+  their distinct mapped bodies. Seven rebuilt units, 409 retained C++
+  routines unchanged; no external lost. test_x86_variant_helpers /Od
+  and /O2 passed; CRT and independent Gamebryo 0/0 passed.
+* Strict ncmp27ztc -> ncmp27ztd: 319 -> 309 duplicates, 546 -> 534
+  reports; no new diagnostics. Same 117135 missing names (149697
+  mentions), 1383 startup blockers and 7203 sections. LNK1120; no
+  x64 retest. Next: compare continuous-simulation solver variants.
+  Link log SHA256: de68eecf841f6bcd8989e6ddd95d36fe40f87a01b43047e47b2fd5d9068fc9b9.
