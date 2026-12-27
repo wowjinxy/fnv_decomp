@@ -314,6 +314,34 @@ static void checkConvexOutput(Heap& heap) {
     heap.bufFree(faces.m_data, faces.getCapacity() * 16);
 }
 
+static void checkCentroid() {
+    using namespace FnvHavok;
+    CentroidNode a{}, b{};
+    a.next = &b;
+    a.point = _mm_setr_ps(2, 7, -1, 18);
+    b.point = _mm_setr_ps(6, -3, -5, 22);
+    CentroidCache cache{};
+    cache.head = &a;
+    cache.count = 2;
+    HullView hull{{}, reinterpret_cast<HullStateView*>(&cache)};
+    const float invalid = 3.40282e38f;
+    assert(DAT_0104e138 == static_cast<double>(invalid));
+    cache.value = _mm_setr_ps(9, 8, 7, 0x1.fffffep127f);
+    const auto* result = static_cast<const __m128*>(hull.centroid());
+    assert(result == &cache.value && result->m128_f32[0] == 9);
+    cache.value.m128_f32[3] = invalid;
+    assert(hull.centroid() == result);
+    assert(result->m128_f32[0] == 4 && result->m128_f32[1] == 2);
+    assert(result->m128_f32[2] == -3 && result->m128_f32[3] == 0);
+    assert(a.next == &b && cache.head == &a && cache.count == 2);
+    cache.head = nullptr;
+    cache.count = 0;
+    assert(hull.centroid() == result && result->m128_f32[0] == 4);
+    cache.value.m128_f32[3] = invalid;
+    assert(hull.centroid() == result);
+    for (float v : result->m128_f32) assert(v == 0);
+}
+
 static void checkHullReads() {
     using namespace FnvHavok;
     HullStateView state{};
@@ -723,6 +751,7 @@ int main() {
     checkHullStorage(heap, temp);
     checkHullGeometry(heap, temp);
     checkHullReads();
+    checkCentroid();
     checkConvexOutput(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);

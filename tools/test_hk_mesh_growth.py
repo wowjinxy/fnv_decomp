@@ -47,7 +47,12 @@ def hull_geometry_sources(hull):
 
     return ('#include "fnv_win32_hk_sections.h"\n#include "fnv_win32_hk_ptr_insert.inl"\n'
             + '#include "fnv_win32_hk_hull_view.h"\n#include "Vec4.h"\n'
-            + ''.join(line + '\n' for line in owner.splitlines() if 'FnvHavok::HullView::' in line)
+            + '#include "fnv_win32_hk_centroid.h"\n'
+            + ''.join(line + '\n' for line in owner.splitlines() if 'FnvHavok::HullView::' in line and line.endswith('}'))
+            + function(owner, '// @fnv 0x00d752d0')
+            + next(l for l in (ROOT / 'tools/x64/fnv_win32_proxy_position.inl').read_text().splitlines()
+                   if l.startswith('alignas(16) __m128 DAT_01267e30 =')) + '\n'
+            + function(hull, 'extern const double DAT_0104e138 =')
             + function(owner, 'struct PayloadOwner {') + ';\n'
             + function(owner, '// @fnv 0x00d74ed0')
             + function(owner, '// @fnv 0x00d75120')

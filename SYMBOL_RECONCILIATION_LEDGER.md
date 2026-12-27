@@ -6380,3 +6380,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   link inputs. Gamebryo 0/0, Bethesda unchanged, still LNK1120.
   Next: D752D0 forwards to D7A180, returning a cached centroid, not void.
   Link log SHA256: fa3fd305715a8ab8fc7c9b156d776cdf1cd213e149449bc8fdb1f2c0acf4487f.
+
+### 2026-12-27: Win32 raw hull centroid and shared invalid marker
+
+* D752D0 loads the implementation and tail-calls D7A180. D7829B,
+  D787BE and E116FB consume the returned pointer. Now three COFF
+  calls reach one wrapper and the original cache computation. The
+  returned address is impl+70h, not the transformed centroid (+80h)
+  or center of mass (+150h). Preserve the separate conditional branch.
+* 0104E138: 21 PC text references, all qword loads or comparisons.
+  One read-only double (000000c0fdffef47, little endian) for both old
+  spellings, verified in the object. The two same-unit comparisons
+  use the compiler literal, with six external references elsewhere.
+* Mesh growth /Od and /O2 passed: distinguish max float from invalid
+  marker, recompute mean, clear W, reuse same address and cached value,
+  empty result, no list mutation. Rebuilt eleven inputs; CRT checks
+  passed. Strict ncmp27tv -> ncmp27tw: 118841 -> 118835 unresolved,
+  152997 -> 152987 mentions, same 526 duplicates and 1409 startup names
+  across 7184 sections. No additions. 3020 inputs, Gamebryo 0/0,
+  Bethesda unchanged. Still LNK1120. Next: D75600 and D752E0, including
+  their diagnostics and the real return type of volume in inertia code.
+  Link log SHA256: 0727b351da1e565674425842b99631cf3ab3e88491be5eb6b5cad385069f7df7.

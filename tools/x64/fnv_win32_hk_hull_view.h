@@ -23,6 +23,7 @@ struct HullView {
     __declspec(noinline) void* firstVertex() const;
     __declspec(noinline) int faceCount() const;
     __declspec(noinline) void* firstFace() const;
+    __declspec(noinline) const void* centroid() const;
 };
 static_assert(offsetof(HullView, state) == 8 && sizeof(HullView) == 12);
 static_assert(offsetof(HullStateView, firstVertex) == 0x24 && offsetof(HullStateView, vertexCount) == 0x28);
