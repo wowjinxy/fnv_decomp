@@ -47,13 +47,25 @@ struct B88B7F0Process {
     const char* GetPackageTypeName();
 };
 struct _Proc9344a0;
+using BaseProcess = _Proc9344a0;
 struct MobileObject {
     unsigned char prefix[0x68];
-    _Proc9344a0* process;
+    BaseProcess* pCurrentProcess;
     unsigned char suffix[0x1c];
     TESPackage* GetCurrentPackage();
     bool IsCombatStateActive() const;
+    BaseProcess* GetCurrentAIProcess() const;
+    BaseProcess* GetCurrentProcess();
+    BaseProcess* FUN_008d8520();
+    BaseProcess* FUN_008d8520() const;
 };
+struct Actor : MobileObject {
+    BaseProcess* GetProcess();
+    BaseProcess* GetCurrentProcess();
+    BaseProcess* GetCurrentProcess() const;
+    BaseProcess* FUN_008d8520();
+};
+#include "fnv_x86_actor_process.inl"
 ''' + reader + '\n' + current + '\n' + traps + '\n' + dialogue + r'''
 
 // The private process view must dispatch through slot 159, never slot 139.
@@ -66,16 +78,34 @@ TESPackage* _Proc9344a0::GetCurrentPackage() {
     return currentPackage;
 }
 
+static void checkProcess(Actor& actor, BaseProcess* value) {
+    MobileObject& mobile = actor;
+    const MobileObject& cm = actor;
+    const Actor& ca = actor;
+    const Actor before = actor;
+    assert(cm.GetCurrentAIProcess() == value);
+    assert(mobile.GetCurrentProcess() == value);
+    assert(mobile.FUN_008d8520() == value);
+    assert(cm.FUN_008d8520() == value);
+    assert(actor.GetProcess() == value);
+    assert(actor.GetCurrentProcess() == value);
+    assert(ca.GetCurrentProcess() == value);
+    assert(actor.FUN_008d8520() == value);
+    assert(!std::memcmp(&before, &actor, sizeof(actor)));
+}
+
 int main() {
     TESPackage pkg;
     _Proc9344a0 proc;
     expected = &proc;
-    MobileObject actor;
+    Actor actor;
     std::memset(&actor, 0x5a, sizeof(actor));
-    actor.process = nullptr;
+    actor.pCurrentProcess = nullptr;
+    checkProcess(actor, nullptr);
     assert(!actor.GetCurrentPackage() && !actor.IsCombatStateActive() && calls == 0);
-    actor.process = &proc;
-    const MobileObject original = actor;
+    actor.pCurrentProcess = &proc;
+    checkProcess(actor, &proc);
+    const Actor original = actor;
     assert(!actor.GetCurrentPackage() && calls == 1);
     currentPackage = &pkg;
     assert(actor.GetCurrentPackage() == &pkg && calls == 2);

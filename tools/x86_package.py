@@ -361,7 +361,7 @@ def current_package_calls(s, path):
     if path == 'src/fallout/ai/actor.cpp':
         s = edit(s, 'fnv_008bcc80::FUN_009344a0(this)',
                  'static_cast<::MobileObject*>(this)->GetCurrentPackage()')
-        s += '\nstatic_assert(offsetof(::MobileObject, pCurrentProcess) == 0x68);\n'
+        s += '\n#include "fnv_x86_actor_process.inl"\n'
     elif path == 'src/fallout/ai/mobileobject.cpp':
         # The PC dialogue check calls the same read-only, non-const method.
         s = edit(s, 'TESPackage* package = GetCurrentPackage();',

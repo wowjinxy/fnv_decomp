@@ -6742,3 +6742,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7191 sections / 3020 inputs. Still LNK1120. Next: check the
   actor process readers separately from other +0x68 fields.
   Link log SHA256: 4b58d30eba385c902468f9ce73445a10011c383f2285f01badbc04e745a12399.
+
+### 2026-12-27: Win32 actor process readers
+
+* 008D8520: only the eight existing Actor and MobileObject declarations
+  returning BaseProcess*. Both layouts assert +0x68. Each compiled read
+  matches the PC's 17 bytes, including null handling by simply returning
+  the field. All 877 existing external functions and relocations unchanged.
+* 718 compiled references. Reviewed alternate names in 006047C0 and
+  00606540, the local helper in 009344D0 (16 calls) and the process
+  check before removal in 00970D50. No texture or calendar changes.
+  test_x86_package /Od and /O2 includes both const and mutable calls
+  with null and live pointers. CRT checks and Gamebryo base 0/0 passed.
+* Strict ncmp27ut -> ncmp27uu: 118398 -> 118390 (-8), mentions
+  152130 -> 152013, no additions. Same 526 duplicates, startup 1390
+  -> 1389 (Actor::FUN_008d8520 at depth 3), 7192 sections / 3020 inputs.
+  Still LNK1120. Next: package greeting and completion checks.
+  Link log SHA256: 3f62154e2877166b97dccba4b2e3b4dd8b5667f4cef63c688ae0f09af1108923.
