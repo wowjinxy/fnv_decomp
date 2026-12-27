@@ -110,6 +110,34 @@ static_assert(offsetof(NiTexture, m_pkRendererData) == 0x24);
 static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
 
 
+def screenshot_formats(text):
+    text = block(text, 'struct FUN_00878f20_shell', 'struct FUN_00879860_Class',
+                 '''#include "Ni2DBuffer.h"
+#include "NiPixelData.h"
+#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"
+#include "fnv_backbuffer_format.inl"
+
+''')
+    text = block(text, 'struct SSFormat\n', 'class SSRenderer\n', '')
+    text = block(text, 'class SSImage\n', 'class SSFile\n', '')
+    text = edit(text, 'virtual SSFormatSource* GetFormatSource();',
+                'virtual Ni2DBuffer* GetDefaultBackBuffer() const;')
+    text = edit(text, 'int FUN_00e7bd20(SSFormat* kDesc);\n', '')
+    text = edit(text, 'SSFormat kFormatRes;', 'NiPixelFormat kFormatRes;')
+    # 008788CC copies all 17 words, even though the getter can return null.
+    text = edit(text, 'pkRendererVal->GetFormatSource()->DeallocateSound()',
+                '*FnvTexture::BackBufferFormat(pkRendererVal->GetDefaultBackBuffer())')
+    text = edit(text, 'FUN_00e7bd20(&kFormatRes)', 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(kFormatRes)')
+    text = edit(text, 'SSImage* pkImageNew = new SSImage(Renderer_GetScreenWidth(), Renderer_GetScreenHeight(), &kFormatRes, true, true);',
+                '''static_assert(sizeof(NiPixelData) == 0x74);
+    static_assert(offsetof(NiPixelData, m_puiWidth) == 0x54);
+    static_assert(offsetof(NiPixelData, m_uiPixelStride) == 0x64);
+    NiPixelData* pkImageNew = new NiPixelData(Renderer_GetScreenWidth(), Renderer_GetScreenHeight(), kFormatRes, 1, 1);''')
+    text = edit(text, 'pkImageNew->NiPixelData_GetWidth(0, 0)', 'pkImageNew->GetWidth(0)', 2)
+    text = edit(text, 'pkImageNew->DetailedActorPathHandler_GetCurrentNodeIndex()', 'pkImageNew->m_uiPixelStride', 2)
+    return edit(text, 'pkImageNew->NiPixelData_GetPixels(0, 0)', 'pkImageNew->GetPixels(0, 0)', 2)
+
+
 def direct_formats(text, cube):
     # The PC passes the format of the *persistent* renderer data. The
     # cached surface, source preferences and output have different layouts.
@@ -148,6 +176,8 @@ static_assert(offsetof({layout}, height) == offsetof(NiPersistentSrcTextureRende
 def pixel_formats(text, path):
     text = texture_codec(text, path)
     renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+    if path == 'src/staging/blk_00860000_od.cpp':
+        return screenshot_formats(text)
     if path == renderer + 'niconsolepersistentsrctexturerendererdata.cpp':
         return direct_formats(text, False)
     if path == 'src/staging/blk_00e80000_o2.cpp':

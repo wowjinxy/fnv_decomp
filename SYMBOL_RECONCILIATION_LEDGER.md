@@ -8386,3 +8386,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed, still
   LNK1120. Next: screenshot back-buffer query 00878F20.
   Link log SHA256: adf40caed669c2bcfa7903cba25c334c2b4919c8b4d25ad876e222c99b9475f8.
+
+### 2026-12-27: Win32 screenshot back-buffer format and pixel storage
+
+* 00878860 calls virtual +D4h, then 00878F20. This is not an audio
+  deallocation. Renderer data at buffer +10h may be absent; otherwise
+  0084E3A0 reads the format pointer at +0Ch. Kept the PC caller's
+  unconditional 17-word copy, then 00E7BD20. The 74h allocation calls
+  NiPixelData's 00A7C190 with one mip and one face; width, stride and
+  pixels match 0064DA80, 0070EC90 and 0064DAC0. Checked compiled slot,
+  allocation size and copy. Only SaveScreenshot changed among retained
+  external bodies in 2691. No claims about screenshot capture or writing.
+* Win32 renderer-target smoke now includes existing scene equality.
+  Missing renderer data, exact borrowed format and reference counts
+  passed on D3D9 and D3D9Ex with 2D and cube surfaces; target, depth,
+  index/vertex buffers, texture readback and device reset also passed.
+* Strict ncmp27yw -> ncmp27yx: 117193 -> 117184 (-9), 150130 -> 150120
+  mentions, no additions. Duplicates 525 and startup 1383 unchanged
+  (7202 sections / 3020 inputs), CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: renderer and device getters at 004BC3F0 and 004DC020.
+  Link log SHA256: 7fd613d1e9f443f621ea8e0a4a0d70675ac6cec16e6d15ed4bbe1a507ba4e659.

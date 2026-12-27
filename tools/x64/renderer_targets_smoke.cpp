@@ -44,6 +44,9 @@ NiColorA::NiColorA(float red, float green, float blue, float alpha) : r(red), g(
 #include "fnv_native_niobject.inl"
 #include "../../src/gamebryo2.2/corelibs/nimain/niviewerstrings.cpp"
 #include "fnv_native_ni_targets.inl"
+#if defined(_M_IX86)
+#include "fnv_backbuffer_format.inl"
+#endif
 #include "fnv_native_ni2dbuffer_ops.inl"
 #pragma warning(pop)
 
@@ -61,6 +64,14 @@ bool FnvStartup::CreateAdditionalDepthBuffer(NiDepthStencilBuffer&, const NiPixe
 #include "NiExtraData.h"
 #include "NiTimeController.h"
 #include "NiPersistentSrcTextureRendererData.h"
+#if defined(_M_IX86)
+#include <algorithm>
+#include "NiNode.h"
+#include "NiProperty.h"
+#include "NiCollisionObject.h"
+#include "NiTListItem.h"
+#include "fnv_scene_equal.inl"
+#endif
 #include "fnv_startup_scene.h"
 #include "../../src/gamebryo2.2/corelibs/nimain/nipixelformat.inl"
 #include <mutex>
@@ -209,6 +220,12 @@ bool CheckRenderedTextures(IDirect3DDevice9& device)
     const auto initialTexture = NiTexture::GetFirstTexture();
     const auto validSurface = [](Ni2DBuffer* buffer, unsigned width, unsigned height) {
         auto* data = static_cast<NiDX92DBufferData*>(buffer->m_spRendererData);
+#if defined(_M_IX86)
+        if (!data || !data->m_pkPixelFormat) return false;
+        const auto refs = data->GetRefCount();
+        if (FnvTexture::BackBufferFormat(buffer) != data->m_pkPixelFormat ||
+            data->GetRefCount() != refs) return false;
+#endif
         D3DSURFACE_DESC desc{};
         return data && data->m_pkBuffer == buffer && data->m_pkSurface &&
                SUCCEEDED(data->m_pkSurface->GetDesc(&desc)) && desc.Width == width && desc.Height == height &&
@@ -219,6 +236,10 @@ bool CheckRenderedTextures(IDirect3DDevice9& device)
         if (BindNativeTexture(device, &image, Ni2DBuffer::MULTISAMPLE_NONE, nullptr))
             return false;
         image.m_spRenderTargetBuffer = Ni2DBuffer::Create(8, 4);
+#if defined(_M_IX86)
+        if (!image.m_spRenderTargetBuffer.m_pObject ||
+            FnvTexture::BackBufferFormat(image.m_spRenderTargetBuffer.m_pObject)) return false;
+#endif
         if (!BindNativeTexture(device, &image, Ni2DBuffer::MULTISAMPLE_NONE, nullptr) ||
             !validSurface(image.m_spRenderTargetBuffer.m_pObject, 8, 4))
             return false;
