@@ -8748,3 +8748,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT, Gamebryo 0/0 passed. No Bethesda input change or x64 inference.
   Next: audit the test-only main and compiler probe definitions.
   Link log SHA256: 60f2b361217050b0b83a6abfa160b540e0f6684c169ff7310386485f2e927546.
+
+### 2026-12-27: Separate Win32 compiler test drivers
+
+* No inbound references to the five harness names across the strict
+  inputs. Keep original matching sources intact. Removing only the
+  callers let MSVC drop nine mapped static routines in a trial; reject
+  that result. Use ordinary linkage on those nine definitions. All
+  3333 retained decorated routines and their references match including
+  every previously emitted mapped routine. Only five driver names lost.
+  D6B510 needs the shared zero packet declared outside SimdC; verified
+  PC D6B8B3 load, compiled pose routine and 01267E30 relocation unchanged.
+* Strict ncmp27zsx -> ncmp27zsz: 333 -> 328 duplicate names (578 -> 569
+  reports), 117145 -> 117135 unresolved (149742 mentions). Ten retired
+  probe dependencies, not ten new implementations. No additions. Same
+  1383 startup blockers, 7203 sections; 3020 inputs, still LNK1120.
+  CRT and Gamebryo 0/0 passed. No Bethesda module input change. Next:
+  collision body accessors. No x64 inference.
+  Link log SHA256: b4d8ce305c65b60ecff4ed8ea93de6c6b1adceb7dc1006028e22e4b0eb5e7325.

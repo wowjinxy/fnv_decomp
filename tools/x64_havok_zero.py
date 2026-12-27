@@ -128,6 +128,10 @@ def port_havok_zero(source, path):
     if path.endswith('/blk_00dc0000_o2.cpp'):
         # DCD270 precedes the private SSE block for DD0FF0.
         return header + 'typedef __m128 LocalM128;\n' + source
+    if path.endswith('/blk_00d60000_od_o2_nood_variant_rtm_variant.cpp'):
+        # The first private typedef belongs to SimdC. D6B510 reads
+        # global storage via the CRT intrinsic view outside that namespace.
+        return header + source
     if path.endswith('/blk_00cc0000_o2_rtm_variant.cpp'):
         # The pivot reads the global vector before the first private
         # SIMD typedef, which is inside namespace N (CD73E0).
