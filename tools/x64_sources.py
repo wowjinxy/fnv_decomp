@@ -47,6 +47,7 @@ from x86_vector_mul import vector_mul
 from x86_staging_owners import staging_owners
 from x86_nitarray_owner import nitarray_owner
 from x86_matching_drivers import separate_drivers
+from x86_player_owners import player_owners
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1492,6 +1493,7 @@ def port_source(source, relative, arch='x64'):
         result = staging_owners(result, relative)
         result = nitarray_owner(result, relative)
         result = separate_drivers(result, relative)
+        result = player_owners(result, relative)
     return result
 
 

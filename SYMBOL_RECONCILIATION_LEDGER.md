@@ -8781,3 +8781,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   No x64 inference. Next: distinguish the generic Derived constructors
   by class layout and mapped thunks before assigning identities.
   Link log SHA256: 412b0d236d3d900a05856ef7856d2ce4d68e744583ce075271c1e050c314ea16.
+
+### 2026-12-27: Win32 PlayerCharacter method ownership
+
+* Keep combat group, modifier reset and action flags in 399 and ammo
+  count in 397. Three variants include only the private declarations.
+  PC 0x95ed80 adjusts this by 0x94, visits 77 floats at +0x244 and skips
+  zero; preserve that adjustment without the extra null branch in 397.
+  /Od and /O2 test_x86_player_owners passed both resets and group reads.
+* All 388 retained routines and relocations match the previous objects;
+  no mapped routine lost across six units. CRT and Gamebryo 0/0 passed.
+  Strict ncmp27ztb -> ncmp27ztc: 323 -> 319 duplicates, 559 -> 546
+  reports. Same 117135 missing names (149702 mentions), 1383 startup
+  blockers and 7203 sections. LNK1120; no x64 retest. Next: track stats.
+  Link log SHA256: 69312fa90c2c4229f08f50f4f9c8252954bc2420cb0a574a628acb042b441e34.
