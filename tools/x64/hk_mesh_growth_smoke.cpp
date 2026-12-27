@@ -266,6 +266,160 @@ static void checkViewer(Heap& heap, Heap& temp) {
     assert(temp.allocations == t + 3);
 }
 
+static void checkHull(Heap& heap) {
+    using namespace HullTest;
+    const int freed = heap.releases;
+    LocalM128 plane = _mm_setr_ps(1, 2, 3, 4);
+    OffsetArray planes;
+    planes.init();
+    planes.reserve(1);
+    planes.AddBack(plane);
+    planes.AddBack(plane);
+    assert(planes.size == 2 && !std::memcmp(&plane, planes.data + 1, 16));
+    planes.clearAndFree();
+    S00d79ab0_Array<hkVector4> vectors;
+    vectors.reserveExactly(3);
+    vectors.reserveExactly(4);
+    assert(vectors.getCapacity() == 4);
+    S00d79ab0_Array<void*> cells;
+    cells.AddBack(&plane);
+    assert(cells[0] == &plane && cells.GetLogicalSize() == 1);
+    S00d82ad0_VecArr verts;
+    verts.expandBy(3)[0].m_vComponents = plane;
+    auto next = verts.expandBy(1);
+    assert(verts.m_capFlags == 6 && next == verts.m_data + 3);
+    assert(!std::memcmp(&plane, verts.m_data, 16));
+    verts.destroy();
+    verts.destroy();
+    S00d82ad0_EdgeArr edges;
+    edges.reserve(3);
+    edges.reserve(4);
+    assert(edges.m_capFlags == 4);
+    for (int i = 0; i < 5; ++i)
+        edges.AllocatePair().m_uiEdgeIndex = i;
+    assert(edges.m_capFlags == 8 && edges.m_data[3].m_uiEdgeIndex == 3);
+    edges.destroy();
+    edges.destroy();
+    assert(heap.releases == freed + 8);
+}
+
+static void checkPackArrays(Heap& heap, hkMemoryRouter& router) {
+    int local[] = {11, 22, 33};
+    PackTest::ArrayBase<int> fixups{local, 2, int(0x80000003u)};
+    fixups.resize(4, -1);
+    assert(fixups.size == 4 && fixups.capacity == 7);
+    assert(fixups[1] == 22 && fixups[2] == -1 && fixups[3] == -1);
+    fixups.clear();
+    fixups.clear();
+    assert(!fixups.data && !fixups.size);
+    PackTest::S_00db8670_ArrayLocalForm<int> patch;
+    patch.SetSizeAndGrow(4, -1);
+    patch[1] = 3;
+    patch.SetSizeAndGrow(8, 77);
+    assert(patch[1] == 3 && patch[3] == -1 && patch[4] == 77 && patch[7] == 77);
+    short parents[2] = {3, 1};
+    hkArrayBase<short> bones(parents, 2, 2);
+    PackTest::Array_resize(bones, 3, short(-1));
+    assert(bones.getSize() == 3 && bones[0] == 3 && bones[2] == -1);
+    heap.bufFree(bones.m_data, bones.getCapacity() * sizeof(short));
+    struct Hit { unsigned words[28]; };
+    Hit first{};
+    first.words[27] = 91;
+    PackTest::PointArray<Hit> contacts{&first, 1, 0x80000001u};
+    contacts.append(first);
+    assert(contacts.count == 2 && contacts.data != &first);
+    assert(contacts.data[0].words[27] == 91 && contacts.data[1].words[27] == 91);
+    heap.bufFree(contacts.data, contacts.capacity * sizeof(Hit));
+    alignas(16) unsigned char scratch[128];
+    auto& stack = router.m_stack.m_next.m_storage;
+    auto previous = stack;
+    stack = scratch;
+    const unsigned short used[] = {1, 3, 0xffff, 3};
+    SomeFilter filter{};
+    filter.unk0c = used;
+    filter.unk10 = 4;
+    filter.unk1c = 6;
+    short found[4]{};
+    hkArray<short, MyArrayPolicy> result(found, 0, 4);
+    CollectUnusedIndices(&filter, result);
+    assert(stack == scratch && result.getSize() == 4 && result.m_data == found);
+    assert(found[0] == 0 && found[1] == 2 && found[2] == 4 && found[3] == 5);
+    stack = previous;
+}
+
+static void checkEdgesAndKnots(Heap& heap) {
+    struct Ref { void* node; int index; };
+    Ref refs[3]{};
+    refs[1].index = 71;
+    const int freed = heap.releases;
+    EdgeArray<Ref> edges;
+    edges.data = refs;
+    edges.size = 2;
+    edges.capacity = int(0x80000003u);
+    edges.grow();
+    assert(edges.data == refs);
+    edges.reserve(4);
+    assert(edges.getCapacity() == 6 && edges.data[1].index == 71);
+    assert(heap.releases == freed);
+    edges.size = 6;
+    edges.grow();
+    assert(edges.getCapacity() == 12 && edges.data[1].index == 71);
+    EdgeArray<float> scores;
+    scores.reserve(6);
+    assert(scores.getCapacity() == 7); // test allocator returns four extra bytes
+    scores.clear();
+    edges.clear();
+    edges.clear();
+    assert(!edges.data && !edges.getCapacity() && heap.releases == freed + 3);
+    struct Point { float x,y,z,w; };
+    Point local[3]{{1,2,3,4}};
+    KnotArray<Point> points{local, 1, int(0x80000003u)};
+    points.resize(4);
+    assert(points.capacity == 6 && points.size == 4 && points.data[0].w == 4);
+    float values[3]{1,2,3};
+    KnotArray<float> knots{values, 3, int(0x80000003u)};
+    knots.resize(2);
+    assert(knots.data == values && knots.size == 2);
+    knots.resize(9);
+    assert(knots.capacity == 10 && knots.size == 9 && knots.data[1] == 2);
+    assert(heap.releases == freed + 3);
+    heap.bufFree(points.data, points.capacity * sizeof(Point));
+    heap.bufFree(knots.data, knots.capacity * sizeof(float));
+}
+
+static void checkCapsule(Heap& heap) {
+    hkVector4 local[3];
+    local[0].m_vComponents = _mm_setr_ps(10, 20, 30, 40);
+    const int freed = heap.releases;
+    {
+        CapsuleVertices vertices;
+        auto& a = vertices.array;
+        a = {local, 1, int(0x80000003u)};
+        reserveArray(a, 3);
+        assert(a.m_data == local);
+        reserveArray(a, 4);
+        assert(a.m_data != local && a.m_iCapacityState == 4);
+        assert(!std::memcmp(a.m_data, local, 16) && heap.releases == freed);
+        for (int i = 1; i <= 4; ++i)
+            addBack(a, local[0]);
+        assert(a.m_iElementCount == 5 && a.m_iCapacityState == 8);
+        assert(heap.releases == freed + 1);
+        CapsuleArrayView<hkVector4> copy{local, 1, int(0x80000003u)};
+        assignArray(copy, a);
+        assert(copy.m_iCapacityState == 5 && copy.m_iElementCount == 5);
+        assert(!std::memcmp(copy.m_data, a.m_data, 80) && heap.releases == freed + 1);
+        auto* saved = copy.m_data;
+        assignArray(copy, a);
+        assert(saved == copy.m_data);
+        addBack(a, local[0]);
+        assignArray(copy, a);
+        assert(heap.releases == freed + 2 && copy.m_iCapacityState == 6);
+        assert(!std::memcmp(copy.m_data, a.m_data, 96));
+        releaseArray(copy, heap);
+    }
+    assert(heap.releases == freed + 4);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -354,6 +508,10 @@ int main() {
     testCallers(heap);
     checkGeometry(heap);
     checkViewer(heap, temp);
+    checkCapsule(heap);
+    checkEdgesAndKnots(heap);
+    checkPackArrays(heap, router);
+    checkHull(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);

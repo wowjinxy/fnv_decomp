@@ -5,6 +5,7 @@ from x86_hk_geometry_arrays import MESH, port_geometry_arrays
 from x86_doors import block, edit
 
 WELD = ARRAY[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
+CAPSULE = 'src/havok/common/geometryutilities/misc/hkgeometryutils_gs_nogs_variant_rtm_variant.cpp'
 
 PHYSICS = 'src/havok/physics/'
 # Exact Win32 units and first arguments for the allocator-reference overload.
@@ -52,7 +53,34 @@ PUSH = {
 }
 
 
+def port_capsule(s):
+    # DA16D0: exact initial vertex reserve, followed by normal full-array
+    # appends. Geometry uses blockAlloc; the two backing arrays use buffers.
+    s = edit(s, '#include "../../../../../include/hkThreadMemory.h"',
+             '#include "hkMemoryRouter.h"\n#include "hkArray.h"')
+    s = block(s, 'struct hkMemory\n', 'extern const float DAT_01016248;', '''
+static_assert(offsetof(hkMemoryRouter, m_heap) == 0x10);
+static_assert(sizeof(hkGeometry) == 24 && offsetof(hkGeometry, m_triangles) == 12);
+static_assert(sizeof(hkGeometry::Triangle) == 16 && sizeof(hkVector4) == 16);
+''')
+    s = edit(s, 'array, hkMemory& memory)', 'array, hkMemoryAllocator& memory)')
+    s = edit(s, 'memory.deallocate(', 'memory.bufFree(')
+    s = edit(s, 'hkThreadMemory* memory = getThreadMemory();',
+             'hkMemoryRouter& router = hkMemoryRouter::getInstance();', 2)
+    s = edit(s, 'hkArrayUtil__reserve(memory->m_pMemoryAllocator,', 'hkArrayUtil::_reserve(router.heap(),')
+    s = edit(s, 'FUN_00c90940(memory->m_pMemoryAllocator,', 'hkArrayUtil::_reserveMore(router.heap(),')
+    s = edit(s, 'hkMemory* memory = getThreadMemory()->m_pMemoryAllocator;',
+             'hkMemoryAllocator& memory = hkMemoryRouter::getInstance().heap();')
+    s = edit(s, 'memory->deallocate(', 'memory.bufFree(')
+    s = edit(s, 'memory->allocateChunk(&reqBytes)', 'memory.bufAlloc(reqBytes)')
+    s = edit(s, '*getThreadMemory()->m_pMemoryAllocator', 'hkMemoryRouter::getInstance().heap()')
+    return edit(s, 'getThreadMemory()->m_pMemoryAllocator->allocate(size)',
+                'hkMemoryRouter::getInstance().heap().blockAlloc(size)')
+
+
 def port_mesh_growth(s, path):
+    if path == CAPSULE:
+        return port_capsule(s)
     if path == MESH:
         return port_geometry_arrays(s)
     if path == WELD:

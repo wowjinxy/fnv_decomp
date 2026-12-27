@@ -6276,3 +6276,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections, 3020 inputs and Gamebryo 0/0 unchanged.
   Still LNK1120. Next: erased array calls in 1856, 1947, 2866, 2885.
   Link log SHA256: 706490d587c42c6755a311e63df2d43198011630eba27805ae0cfe7075d550a5.
+
+### 2026-12-27: Win32 capsule, edge, knot, packfile and hull arrays
+
+* DA1A25 reserves exactly the requested capsule vertices, and DA2190
+  allocates a 24-byte geometry block. DA21E6/DA21FF use the buffer slots
+  instead. E19621/E19655 and E55C62/E55CD3 use doubled capacity when
+  larger than the request, with item sizes 8/4 and 16/4 respectively.
+* DB8E13/DB8EB0 and DBC9FD/DBCB7A use the heap for patch indices and
+  deferred fixups. CDB46D/CDB57A/CDB630/CDB6C1/CCFF2B use 48/2/2/64/4
+  byte strides. CDE64B marks bytes, CDE6D3 appends shorts; CD3739 through
+  CD38C4 grow 4-byte items and 112-byte collision records separately.
+* ncmp27tm compiled five units (1856/1947/2793/2866/2885), removing
+  eleven untyped reserve references. The last four in 1885 (ncmp27tn)
+  cover D78720 planes, D79AB0 Voronoi vectors, D82AD0 edges and vertices.
+  Preserve exact 12-byte edge reservation versus doubled vertex capacity.
+* test_hk_mesh_growth.py /Od /O2 passed, including borrowed and owned
+  storage, growth at capacity, fill values, stack restoration, collision
+  tails, exact versus doubled reserves and balanced frees. These are
+  isolated array and caller checks, not complete physics or loading.
+* Strict ncmp27tl -> ncmp27tm -> ncmp27tn: 118879 -> 118876 -> 118875
+  (-4 names, none added); 153035 unresolved mentions (-11). Same 530
+  duplicates, 1409 startup names / 7184 sections and 3020 inputs. CRT
+  checks passed; 14-provider Gamebryo 0/0. No Bethesda inputs changed.
+  Still LNK1120. Next: PlanePointArray in 1885 and D76250 in 1882/1885.
+  Link log SHA256: 596182474c497b737468b365791a6d1942cc4ddff5d864dd9d670375148d7c09.

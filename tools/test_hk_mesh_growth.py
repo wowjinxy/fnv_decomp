@@ -10,10 +10,45 @@ from test_aabb_index import function, unit
 from test_vector_checks import release_image
 from x64_hk_tracer import ARRAY
 from x64_sources import prepare_selected_tree
-from x86_hk_mesh_growth import AGENT, RADIX32, WELD
+from x86_hk_mesh_growth import AGENT, CAPSULE, RADIX32, WELD
 from x86_hk_splice import ASSEMBLER, DEBUGGER, INSERT, SKELETON, SPLICE
 from x86_hk_geometry_arrays import MESH
 from x86_hk_viewer_arrays import BUILDER, JOB, VIEWER
+from x86_hk_edge_reserve import EDGES, HULL, KNOTS
+from x86_hk_pack_reserve import WRITER, STAGING
+
+
+def pack_sources():
+    writer, stage = map(unit, (WRITER, STAGING))
+    return ('namespace PackTest {\n'
+            + writer[writer.index('__forceinline hkMemoryRouter& S_GetRouter()'):
+                     writer.index('struct S_00db8670_MapBase64')]
+            + writer[writer.index('template <class T> struct ArrayBase\n'):
+                     writer.index('template <class T> struct LocalArray : ArrayBase')]
+            + writer[writer.index('template <class T> __forceinline void ArrayBase<T>::reserve'):
+                     writer.index('// Writes global and local fixup data')]
+            + stage[stage.index('template <class T>\nstatic __forceinline void Array_reserve('):
+                    stage.index('struct Skeleton { int u00,u04,u08; short* parents;')]
+            + 'struct Body;\n'
+            + function(stage, 'template<class T> struct PointArray {').rstrip() + ';\n}\n'
+            + stage[stage.index('template <typename T> inline void ConstructWithCopy(T* p, int n,'):
+                    stage.index('// Marks entries referenced by filter->unk0c')]
+            + function(stage, '// @fnv 0x00cde5e0'))
+
+
+def edge_sources():
+    edges, knots = map(unit, (EDGES, KNOTS))
+    hull = unit(HULL)
+    return ('namespace HullTest {\ntypedef ::__m128 LocalM128;\n'
+            + hull[hull.index('struct OffsetArray {'):hull.index('union OffsetWorkspace')]
+            + hull[hull.index('struct S00d79ab0_TypeIsPod'):hull.index('struct S00d79ab0_RadialSort')]
+            + 'struct S00d82ad0_Vtx;\n'
+            + hull[hull.index('struct S00d82ad0_Tri {'):hull.index('struct S00d82ad0_E {')]
+            + hull[hull.index('struct S00d82ad0_Edge {'):hull.index('struct S00d82ad0_Less {')]
+            + hull[hull.index('struct S00d82ad0_VecArr {'):hull.index('struct S00d82ad0_Stream {')]
+            + '}\nstruct EdgeNode;\n'
+            + edges[edges.index('template <class T> struct EdgeArray'):edges.index('struct PoolPage\n')]
+            + knots[knots.index('template<class T> struct KnotArray'):knots.index('// src: HAVOK_LIB 0x00e556f0')])
 
 
 def viewer_sources():
@@ -30,12 +65,17 @@ def viewer_sources():
 
 def geometry_sources():
     source = unit(MESH)
+    capsule = unit(CAPSULE)
 
     def section(first, after):
         a = source.index(first)
         return source[a:source.index(after, a)]
 
-    return (section('struct FUN_00e25ba0_Slot', 'namespace fnv_00e27450')
+    return (capsule[capsule.index('template <typename T> struct CapsuleArrayView'):
+                    capsule.index('__forceinline hkGeometry::hkGeometry()')]
+            + capsule[capsule.index('struct CapsuleVertices\n'):
+                      capsule.index('__forceinline void* hkGeometry::operator new')]
+            + section('struct FUN_00e25ba0_Slot', 'namespace fnv_00e27450')
             + section('struct FUN_00e22970_Item', 'struct FUN_00e229f0_cls')
             + section('namespace fnv_00e237b0 {', 'namespace fnv_00e23800')
             + section('struct S00e22640_Pair', '__forceinline int delayValue')
@@ -87,7 +127,8 @@ def main():
               + agent[agent.index('__forceinline hkMemoryRouter* getRouter()'):agent.index('class ShapeCollectionAgentA\n')])
     with TemporaryDirectory(prefix='hk-mesh-growth-') as folder:
         tmp = Path(folder)
-        (tmp / 'arrays.inl').write_text(types + splice_sources() + geometry_sources() + viewer_sources(),
+        (tmp / 'arrays.inl').write_text(types + splice_sources() + geometry_sources() + viewer_sources()
+                                       + edge_sources() + pack_sources(),
                                        encoding='latin1')
         if args.build:
             src = args.build.resolve() / 'sources'
