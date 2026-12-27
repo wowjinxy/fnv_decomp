@@ -6776,3 +6776,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7192 sections / 3020 inputs. Still LNK1120. Next: inspect
   package flag writes including the form-registration check at 00674D70.
   Link log SHA256: f3ab350d9281f56b6911320e6086cfb18136632c021909e71a282102e7f134c3.
+
+### 2026-12-27: Win32 form-ID threshold, save/load and grid reads
+
+* 00469860 corrects the previous interpretation: no registration lookup.
+  Unsigned id >= FF000000, AL result and ret 4. The existing name is
+  retained. 27 prior calls plus 14 redirected. The object-placement call
+  uses this; global reads use the 011C3F2C handler. The 0084E3A0 free
+  helper split into 11 TESForm reads and two GridArray dimensions in
+  0045C840. Two other form IDs no longer use pointer-typed getters.
+* All 11 units built. 3011 prior external bodies retained instruction
+  bytes, checked string literals and relocation targets. Actual package
+  setter and ID test passed /Od and /O2 across all 256 high bytes with
+  lows 0, 1 and FFFFFF, including FEFFFFFF/FF000000. CRT and standalone
+  Gamebryo (0/0) passed.
+* Strict ncmp27uv -> ncmp27uw: 118352 -> 118331 (-21), mentions
+  151972 -> 151940. No additions, same 526 duplicates and 1389 startup
+  names / 7192 sections / 3020 inputs. Still LNK1120. Next: private
+  data handler views in extra data, scripts, HUD and world shutdown.
+  Link log SHA256: 4690278a587d17cd2c8a2925dab5a54ca73c555afcc9ef33c0c7817c81c4dd19.

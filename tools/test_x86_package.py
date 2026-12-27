@@ -22,6 +22,13 @@ def run():
     source = port_source((ROOT / mobile).read_text(encoding='latin1'), mobile, 'x86')
     start = source.index('bool MobileObject::IsCombatStateActive() const')
     dialogue = source[start:source.index('\n}', start) + 2]
+    path = 'src/fallout_shared/package.cpp'
+    source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+    start = source.index('void TESPackage::SetMustComplete(')
+    setter = source[start:source.index('\n}', start) + 2]
+    form_source = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text(encoding='latin1')
+    start = form_source.index('unsigned TESForm::GetFormID() {')
+    form_id = form_source[start:form_source.index('\n', start)]
     traps = '\n'.join(f'void _Proc9344a0::v{i:02}() {{ assert(false); }}' for i in range(159))
     with TemporaryDirectory(prefix='fnv-packages-') as tmp:
         cpp = Path(tmp) / 'package.cpp'
@@ -29,19 +36,31 @@ def run():
 #include <cassert>
 #include <cstddef>
 #include <cstring>
+#include <initializer_list>
 #include "PTYPE.h"
 
 // Isolate the real nonvirtual method without a TESForm vtable or game startup.
-struct TESPackage {
-    unsigned char prefix[0x1c];
+struct TESDataHandler { bool FormIDExists(unsigned); };
+#include "fnv_x86_form_id.inl"
+static TESDataHandler handler;
+static TESDataHandler* g_dataHandler = &handler;
+struct TESForm {
+    unsigned char header[12];
+    unsigned iFormID;
+    unsigned char tail[12];
+    unsigned GetFormID();
+};
+''' + form_id + r'''
+struct TESPackage : TESForm {
     unsigned long PackData;
     unsigned char type, suffix[0x5f];
     int GetPackType();
     bool IsMustComplete();
+    void SetMustComplete(bool);
     bool IsPackageBlockingGreeting();
 };
 #include "fnv_x86_package.inl"
-''' + check_definitions() + r'''
+''' + check_definitions() + '\n' + setter + r'''
 // Isolate 0088B7F0's virtual package provider, retaining its actual reader.
 struct PackageProvider {
     TESPackage* package;
@@ -121,6 +140,21 @@ int main() {
     assert(!actor.IsCombatStateActive() && calls == 4);
     assert(!std::memcmp(&actor, &original, sizeof(actor)));
     std::memset(&pkg, 0xa5, sizeof(pkg));
+    for (unsigned high = 0; high < 256; ++high) {
+        for (unsigned low : {0u, 1u, 0xffffffu}) {
+            pkg.iFormID = (high << 24) | low;
+            assert(handler.FormIDExists(pkg.iFormID) == (high == 255));
+            pkg.PackData = 0xaaaaf7ffu;
+            const TESPackage before = pkg;
+            pkg.SetMustComplete(true);
+            assert(pkg.IsMustComplete() == (high == 255));
+            pkg.SetMustComplete(false);
+            assert(!std::memcmp(&pkg, &before, sizeof(pkg)));
+            pkg.PackData |= 0x800;
+            pkg.SetMustComplete(false);
+            assert(pkg.IsMustComplete() == (high != 255));
+        }
+    }
     for (int value = 0; value < 256; ++value) {
         pkg.type = static_cast<unsigned char>(value);
         const TESPackage before = pkg;
