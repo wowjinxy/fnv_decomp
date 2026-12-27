@@ -4,6 +4,24 @@
 #include "NiTListItem.h"
 #include "NiUpdateData.h"
 
+#if defined(_M_IX86)
+// PC 00A59C60 and 00A59C90: the downward slots differ (41 vs 42).
+// A child can be reparented during the pass. Read its parent afterwards.
+void NiAVObject::Update(NiUpdateData& data)
+{
+    UpdateDownwardPass(data, 0);
+    if (m_pkParent)
+        m_pkParent->UpdateUpwardPass();
+}
+
+void NiAVObject::UpdateSelected(NiUpdateData& data)
+{
+    UpdateSelectedDownwardPass(data, 0);
+    if (m_pkParent)
+        m_pkParent->UpdateUpwardPass();
+}
+#endif
+
 // PC 0x00a5d7c0, property slot 36. Fetch the next controller after Update.
 void NiProperty::Update(NiUpdateData& data)
 {

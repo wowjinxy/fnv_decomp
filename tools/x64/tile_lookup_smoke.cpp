@@ -730,6 +730,40 @@ void CheckSkyLifetime();
 void CheckCombatStorage();
 
 #if defined(_M_IX86)
+static void CheckScenePasses()
+{
+    struct Probe final : NiNode {
+        Probe() : NiNode(0) {}
+        NiNode* nextParent = nullptr;
+        NiUpdateData* input = nullptr;
+        unsigned normal = 0, selected = 0, upward = 0;
+        void UpdateDownwardPass(NiUpdateData& data, unsigned flags) override {
+            CHECK(&data == input && flags == 0);
+            ++normal;
+            m_pkParent = nextParent;
+        }
+        void UpdateSelectedDownwardPass(NiUpdateData& data, unsigned flags) override {
+            CHECK(&data == input && flags == 0);
+            ++selected;
+            m_pkParent = nextParent;
+        }
+        void UpdateUpwardPass() override { ++upward; }
+    };
+    Probe child, a, b;
+    NiUpdateData data;
+    child.input = &data;
+    child.nextParent = &a;
+    child.Update(data);
+    CHECK(child.normal == 1 && !child.selected && a.upward == 1);
+    child.nextParent = &b;
+    child.UpdateSelected(data);
+    CHECK(child.normal == 1 && child.selected == 1 && a.upward == 1 && b.upward == 1);
+    child.nextParent = nullptr;
+    child.Update(data);
+    child.UpdateSelected(data);
+    CHECK(child.normal == 2 && child.selected == 2 && a.upward == 1 && b.upward == 1);
+}
+
 static void CheckPostLink()
 {
     NiStream stream;
@@ -784,6 +818,8 @@ int main()
     NiGlobalStringTable__SDMInit();
     const auto before = NiRefObject::ms_lObjectCount;
 #if defined(_M_IX86)
+    CheckScenePasses();
+    CHECK(NiRefObject::ms_lObjectCount == before);
     CheckPostLink();
     CHECK(NiRefObject::ms_lObjectCount == before);
 #endif

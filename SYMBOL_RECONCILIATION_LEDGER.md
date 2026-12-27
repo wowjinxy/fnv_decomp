@@ -5179,3 +5179,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   and the scene override; the latter is supplied by fnv_native_scene_stream
   outside these archives. Next: NiAVObject startup update paths.
   Link log SHA256: 15c78eec8badc9200f402e9fd5c7199b899d9cf029f2a8cfca25920199bb8d94.
+
+### 2026-12-27: Win32 normal and selective scene updates
+
+* PC 00A59C60 calls downward slot 41 and 00A59C90 calls selected slot
+  42. Both pass zero flags, read the parent at +18 after the pass,
+  and call parent slot 63 when present. Native objects confirm A4/A8
+  then FC and ret 4. The 43 previously bound calls needed regular
+  traversal too. Kept the original matching recipes independent.
+* Rebuilt 64 game objects plus native scene support. COFF retained
+  all 163 typed call sites. Now 170 normal and four selected calls:
+  005602C8, 005642A2 and both builds of tree 0066A5D1 use selected.
+  Cell 0045383A and screen elements 0086E3BB use normal. The VC9
+  stand-ins for other receivers (e.g. NiAVObjV) remain separate.
+* Win32 scene /Od and /O2 passed normal vs selected dispatch, original
+  record, zero flags, changed parent, detachment and reference cleanup.
+  255 strict member combinations: no additions or duplicates. Eight-way
+  5619 -> 5616, with 14 base providers 5512 -> 5509; base alone 0/0.
+* nipost27a -> nigr27a, 3020 inputs: 119493 -> 119472 unresolved (-21),
+  no additions, duplicates identical (533). Depth six 1426 -> 1421,
+  no additions, 7180 sections. LNK1120, no game image. Next: NiNode
+  upward dispatch and NiAVObject material flags on the startup path.
+  Link log SHA256: 5848b174e85c53dfd3643510acf162920131f25ad7f7d2728ff7070f88798108.
