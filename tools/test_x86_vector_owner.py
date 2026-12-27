@@ -10,6 +10,7 @@ from test_x86_actor_stop import source
 from x86_vector_owner import OWNER, VECTOR
 from x86_curve_owners import definition
 from x64_quat_normalize import VECTOR as PACKET
+from x86_variant_helpers import MATRIX4
 
 
 HEADER = r'''
@@ -19,7 +20,30 @@ HEADER = r'''
 MAIN = r'''
 #include <cassert>
 static_assert(sizeof(hkVector4)==16);
+static_assert(sizeof(hkMatrix4)==64);
+void check_inverse() {
+    hkMatrix4 a;
+    a.m_col0.m_vComponents=_mm_setr_ps(2,0,0,0);
+    a.m_col1.m_vComponents=_mm_setr_ps(2,-1,0,0);
+    a.m_col2.m_vComponents=_mm_setr_ps(1,0,4,0);
+    a.m_col3.m_vComponents=_mm_setr_ps(3,2,1,1);
+    const hkMatrix4 original=a;
+    assert(a.UpdateState_00de8910(8.0f)==1);
+    assert(!memcmp(&a,&original,sizeof(a)));
+    assert(a.UpdateState_00de8910(7.99f)==0);
+    const hkMatrix4& inverse=a;
+    for (int r=0;r<4;++r) for (int c=0;c<4;++c) {
+        float sum=0;
+        for (int k=0;k<4;++k) sum+=original(r,k)*inverse(k,c);
+        assert(sum==(r==c ? 1.0f : 0.0f));
+    }
+    a.m_col1=a.m_col0;
+    const hkMatrix4 singular=a;
+    assert(a.UpdateState_00de8910(0.0f)==1);
+    assert(!memcmp(&a,&singular,sizeof(a)));
+}
 int main() {
+    check_inverse();
     hkVector4 x, y;
     x.m_vComponents=_mm_setr_ps(1,2,3,4);
     for (int lane=-1; lane<=4; ++lane) {
@@ -59,12 +83,15 @@ def run():
         work = Path(tmp)
         (work / 'owner.cpp').write_text(HEADER + '\n'.join([body.group(), *ops]))
         (work / 'packet.cpp').write_text(HEADER + broadcast)
-        (work / 'caller.cpp').write_text(HEADER + ctor + MAIN)
+        matrix = source(MATRIX4 + '_rtm_variant.cpp')
+        inverse = matrix[matrix.index('__declspec(noinline) void hkMatrix4::ProcessAndReturnValue_00de88a0('):]
+        (work / 'matrix.cpp').write_text('#include "hkMatrix4.h"\n' + inverse)
+        (work / 'caller.cpp').write_text(HEADER + '#include "hkMatrix4.h"\n#include <cstring>\n' + ctor + MAIN)
         for opt in ('Od', 'O2'):
             exe = work / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
                             '/I' + str(ROOT / 'include'), '/I' + str(ROOT / 'tools/x64'),
-                            'owner.cpp', 'packet.cpp', 'caller.cpp',
+                            'owner.cpp', 'packet.cpp', 'matrix.cpp', 'caller.cpp',
                             '/Fe' + str(exe)], cwd=work, env=env, check=True)
             assert is_native_image(exe, 'x86')
             subprocess.run([str(exe)], cwd=work, check=True, timeout=10)

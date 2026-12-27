@@ -9160,3 +9160,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   and 7203 sections. CRT passed and Gamebryo 0/0. Still LNK1120.
   Next: remaining flag variants, including 1757-1758 and 2741-2744.
   Link log SHA256: 2ffcf47f821c155318ff5ee5ef9e085f4b820bca8e1f96a372db68fe2e4aa499.
+
+### 2026-12-27: Win32 matrix, file, shader and stream variants
+
+* Retain the 1758 matrix inverse and its scaling helper: PC 00DE8A47
+  takes the reciprocal before testing abs(det) against epsilon, and
+  00DE88A0 broadcasts the low lane across all four columns. Keep the
+  affine caller in 1757. Matching helper bytes and relocations support
+  single ownership in 2741, 2764 and 2845 across the AE/C0/DC variants.
+* PC 00DCC5C0 passes the +8 stream to 00DCC3B0, not the int overload.
+  Remove the matching-only placeholder and synthetic caller in these
+  five units. Use the existing parser and CRT strtod (00ECDF2D passes
+  a null locale to 00ECDE0E). The other unsigned-int declaration in
+  1744 and other blocks referencing _stub_val remain separate.
+* /Od and /O2 vector, variant and read-float tests passed: inverse
+  product, singular and equal tolerance rejection without writes,
+  numeric and invalid tokens, whitespace spanning 64 bytes, 255-byte
+  boundary, stream position and return identity (test stream fixture).
+  752 retained COFF routines unchanged in bytes; only GetFloatValue
+  and readFloat changed call references. No mapped entry lost.
+* Strict ncmp27zue -> ncmp27zug (7 units from zuf and 5 from zug):
+  230 -> 221 duplicates (397 -> 385 reports), 117082 -> 117081
+  unresolved (149300 mentions), no additions. Identical 1383 startup
+  names and 7203 sections. CRT passed and Gamebryo 0/0. Still LNK1120.
+  Next: verify distinct ownership in 2749/2750 vs 2604/2608 and 2747.
+  Link log SHA256: 6ad98289c9bf0b60641a0dfc9ae7fb8cba21a9ed53ee2af27a46be905add5e54.

@@ -84,7 +84,33 @@ def viewer_owner(address):
 
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
+FILE_RELEASE = ('void __thiscall S_00ae9290_Class::UpdateState_00ae9290()',)
+MATRIX4 = 'src/havok/common/base/math/matrix/hkmatrix4_gs_ehsc_nogs_noehsc_variant'
+DC_BLOCK = 'src/staging/blk_00dc0000_o2'
+FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
+    '', '_decl_variant', '_gs_ehsc_nogs_noehsc_variant',
+    '_gs_ehsc_nogs_noehsc_variant_rtm_variant', '_rtm_variant',
+))
+
 COPIES = {
+    # Keep the inverse with its scale helper in the RTM owner. At 00DE8A47
+    # the PC computes the reciprocal before comparing abs(det) to epsilon.
+    MATRIX4 + '.cpp': (
+        '__declspec(noinline) void hkMatrix4::ProcessAndReturnValue_00de88a0(',
+        'int hkMatrix4::UpdateState_00de8910(',
+    ),
+    # The plain AE, C0 and DC units own these shared bodies. Leave the
+    # declarations and the variant-specific entry points in each variant.
+    'src/staging/blk_00ae0000_od_ob1_rtm_variant.cpp': FILE_RELEASE,
+    'src/staging/blk_00ae0000_od_ob1_variant.cpp': FILE_RELEASE + ('BSFileDelete::~BSFileDelete()',),
+    'src/staging/blk_00c00000_o2_rtm_variant.cpp': (
+        'void EffectBaseX::vBase()',
+        'void ShadowLightShader_PresetWaterFogPasses_2x()',
+    ),
+    DC_BLOCK + '_rtm_variant.cpp': (
+        'DD470Derived::DD470Derived()',
+        'void Owner::StructArrayImplementation_Object_asObject(',
+    ),
     # Keep the secondary-base adjustors and deleting destructors in
     # the mapped units. The flag variants own the jobs, not these helpers.
     QUERY + 'collector/kdtreecollector/hkpkdtreecollidableraycaster_gs_ehsc_nogs_noehsc_variant.cpp': (
@@ -215,7 +241,31 @@ COPIES = {
 }
 
 
+def connect_float_reader(text, path):
+    from x86_doors import edit
+    # 00DCC5C0 passes the stream at +8 to 00DCC3B0. The int overload
+    # and its dummy caller are compiler-matching scaffolding only.
+    start = text.index('struct stub_cls\n')
+    end = text.index('class FUN_00dcc5c0_cls\n', start)
+    fixture = text[start:end]
+    if any(fixture.count(s) != 1 for s in ('float stub_caller(', 'float readFloat(int reader)',
+                                          'extern "C" int stub_val(void);')):
+        raise ValueError('Recheck float reader support in ' + path)
+    decl = 'struct TokenReader;\n'
+    if path == FLOAT_UNITS[0]:
+        decl += 'static float readFloat(TokenReader* reader);\n'
+        # 00ECDF2D forwards text, end pointer and null locale to _strtod_l.
+        text = edit(text, 'double FUN_00ecdf2d(const char* s, char** end);', '#include <stdlib.h>')
+        text = edit(text, 'FUN_00ecdf2d((char*)buf.w, 0)', '::strtod((char*)buf.w, nullptr)')
+    text = edit(text, fixture, decl)
+    layout = definition(text, 'class FUN_00dcc5c0_cls\n') + ';'
+    typed = edit(layout, 'int m_08;', 'TokenReader* m_08;')
+    return edit(text, layout, typed + '\nstatic_assert(offsetof(FUN_00dcc5c0_cls, m_08) == 8);')
+
+
 def variant_helpers(text, path):
+    if path in FLOAT_UNITS:
+        text = '#include <stddef.h>\n' + connect_float_reader(text, path)
     text = linear_cast(text, path)
     if path == 'src/staging/blk_00d40000_o2.cpp':
         text = connect_enum_list(text)
