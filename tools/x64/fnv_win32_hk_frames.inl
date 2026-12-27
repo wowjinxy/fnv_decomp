@@ -18,6 +18,9 @@ struct Analyzer {
     hkArrayBase<char> stream;
     int cpus, spus;
     const char* overview;
+    Analyzer(int memorySize,int numThreads,int numSpus);
+    void resetNumThreads(int numThreads,int numSpus);
+    void reset();
     hkBool captureFrameDetails(const char* begin, const char* end, const FrameInfo& info);
     void writeStatistics(int out, int level);
     void drawThreadsToTga(void* input, int out);
@@ -29,6 +32,51 @@ static_assert(sizeof(FrameInfo)==36 && offsetof(FrameInfo,xIndex)==4 &&
 static_assert(sizeof(Frames)==12 && offsetof(Analyzer,stream)==12 &&
               offsetof(Analyzer,cpus)==24 && offsetof(Analyzer,spus)==28 &&
               offsetof(Analyzer,overview)==32 && sizeof(hkBool)==1);
+
+// PC 011BDD84 is also the running value used by getTimerLimits.
+float monitorFrameTime=16666.6f;
+
+// @fnv 0x00e0ccf0
+void Analyzer::reset() {
+    stream.m_iElementCount=0;
+    for (int i=0;i<threads.getSize();++i)
+        threads.m_data[i].m_iElementCount=0;
+}
+
+// @fnv 0x00e0f710
+void Analyzer::resetNumThreads(int numThreads,int numSpus) {
+    auto& heap=hkMemoryRouter::getInstance().heap();
+    int count=numThreads+numSpus;
+    if (threads.getCapacity()<count) {
+        int doubled=threads.getCapacity()*2;
+        hkArrayUtil::_reserve(heap,&threads,count<doubled?doubled:count,sizeof(Frames));
+    }
+    for (int i=count;i<threads.getSize();++i) {
+        Frames& f=threads.m_data[i];
+        auto& allocator=hkMemoryRouter::getInstance().heap();
+        f.m_iElementCount=0;
+        if (!(f.m_iCapacityState&0x80000000u))
+            allocator.bufFree(f.m_data,f.getCapacity()*sizeof(FrameInfo));
+        f.m_data=nullptr;
+        f.m_iCapacityState=0x80000000u;
+    }
+    for (int i=threads.getSize();i<count;++i)
+        ::new (threads.m_data+i) Frames;
+    threads.m_iElementCount=count;
+    cpus=numThreads;
+    spus=numSpus;
+    reset();
+}
+
+// @fnv 0x00e0f800
+Analyzer::Analyzer(int memorySize,int numThreads,int numSpus) {
+    monitorFrameTime=16666.6f;
+    auto& debug=hkMemoryRouter::getInstance().debug();
+    if (stream.getCapacity()<memorySize)
+        hkArrayUtil::_reserve(debug,&stream,memorySize,1);
+    overview="Physics";
+    resetNumThreads(numThreads,numSpus);
+}
 
 // @fnv 0x00e0c320
 FrameInfo::FrameInfo() : heading("Unknown Heading"), xIndex(0), yIndex(1), mode(0),

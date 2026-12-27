@@ -18,7 +18,15 @@ def port_frames(s, path):
     remove('struct Bins\n', 'e0c5e0')
     remove('struct S_e0ce00_Block\n', 'e0ce00')
     remove('class FUN_00e0c320_cls\n', 'e0c320')
+    remove('// FUN_00e0ccf0 - a member', 'e0ccf0')
     if path != VARIANTS[2]:
+        for addr in ('00e0f800', '00e0f710'):
+            ns = 'namespace fnv_' + addr
+            i = s.index(ns + ' {')
+            end = '}  // ' + ns
+            j = s.index(end, i) + len(end)
+            assert s[i:j].count('// @fnv ') == 1 and 'hkMonitorStreamAnalyzer_resetNumThreads' in s[i:j]
+            s = s[:i] + s[j:]
         # E0D100 was emitted twice, once via the synthetic CallCreate wrapper.
         i = s.index('namespace fnv_00e0d100 {')
         end = '}  // namespace fnv_00e0d100'
@@ -29,6 +37,9 @@ def port_frames(s, path):
         remove('struct S00e0ee00_ChildrenLocalForm\n' if primary else
                'typedef hkArray<E0C860Node*> S00e0ee00_Children;', 'e0ee00')
 
+    assert s.count('DAT_011bdd84') == 5
+    s = s.replace('extern float DAT_011bdd84;', 'namespace FnvHkStats { extern float monitorFrameTime; }')
+    s = s.replace('DAT_011bdd84', 'FnvHkStats::monitorFrameTime')
     i = s.index('void* __cdecl hkMonitorStreamAnalyzer_makeStatisticsTreeForMultipleFrames(')
     j = s.index('\n};', s.index('struct FUN_00e0d0a0_s\n', i)) + 3
     assert '// @fnv ' not in s[i:j]

@@ -5124,3 +5124,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Startup unchanged 1431 / 7180 reached. No game image. Dynamics and
   Gamebryo 14 providers 0/0 passed. No Bethesda library member changed.
   Link log SHA256: a01ef4839da823beb59fadba39b76831699e64dc351463709047902041ceffcb.
+
+### 2026-12-27: Win32 monitor constructor and reset
+
+* E0F800 reserves the stream on debug (+14), sets "Physics" and
+  restores the PC initial frame time (010EAA58 and 011BDD84 both
+  16666.6f). All three timer-limit variants use one writable value.
+  E0F710 uses heap (+10) for 12-byte thread arrays and owned 36-byte
+  frames. E0CCF0 resets counts without dropping capacity. COFF verifies
+  one provider and x86 stack cleanup 0Ch / 8 / 0 respectively.
+* Od/O2 tests exercised construction through capture and output with
+  separate allocators; reset, grow, shrink, borrowed frame preservation.
+  No in-game execution. TGA texture generation E0E0C0 remains separate.
+* hkframes27a -> hklife27a (1796-8, 3020 inputs): 119580 -> 119573
+  unresolved (-7), 536 -> 533 duplicates (-3), none added. Startup
+  unchanged 1431 / 7180 reached. Gamebryo 14 providers 0/0 and dynamics
+  passed. No Bethesda library members changed. No game image.
+  Next: check the outstanding NiObject::PostLinkObject signature and
+  NiAVObject update callers on the startup frontier.
+  Link log SHA256: 5fffd6ea640e05e3879e5499bdfaca9b3d4e2b6d1132129922ef85c7efa62048.

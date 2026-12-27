@@ -724,26 +724,23 @@ static void checkFrames() {
             assert(outstanding>=0);
             bhkMemoryAllocator::blockFree(p,size);
         }
-    } heap;
+    } heap, debugFrames;
     hkMemoryRouter router;
     router.setHeap(&heap);
     router.setTemp(&heap);
-    router.setDebug(&heap);
+    router.setDebug(&debugFrames);
     hkMemoryRouter::replaceInstance(&router);
     {
-        Analyzer analyzer;
-        Frames threads[2];
-        analyzer.threads.m_data=threads;
-        analyzer.threads.m_iElementCount=2;
-        analyzer.threads.m_iCapacityState=0x80000002u;
-        analyzer.cpus=2;
-        analyzer.spus=0;
+        monitorFrameTime=1;
+        Analyzer analyzer(512,2,0);
+        assert(monitorFrameTime==16666.6f && !std::strcmp(analyzer.overview,"Physics"));
+        assert(debugFrames.outstanding==analyzer.stream.getCapacity() && debugFrames.outstanding>=512);
+        assert(heap.outstanding==analyzer.threads.getCapacity()*sizeof(Frames));
+        Frames* threads=analyzer.threads.m_data;
         analyzer.overview="Tick";
         alignas(128) unsigned char scratch[128];
         router.m_stack.m_next=scratch;
-        char stream[512]{};
-        analyzer.stream.m_data=stream;
-        analyzer.stream.m_iCapacityState=0x80000000u|sizeof(stream);
+        char* stream=analyzer.stream.m_data;
         FrameInfo f;
         assert(!std::strcmp(f.heading,"Unknown Heading") && f.xIndex==0 && f.yIndex==1 && f.xScale==1);
         Record ticks[]={{"T:Tick",0xfffffffeu,3},{"E:Tick",4,11},{"T:Tick",5,7},{"E:",10,9}};
@@ -778,8 +775,10 @@ static void checkFrames() {
         tick=root->children.m_data[0]->children.m_data[0];
         assert(tick->time==2147483647.0 && tick->values[7]==3 && tick->counts[7]==1 && tick->counts[0]==0);
         root->destroy(1);
+        int savedCapacity=analyzer.stream.m_iCapacityState;
         analyzer.stream.m_iCapacityState=0x80000000u|analyzer.stream.getSize();
         assert(!analyzer.captureFrameDetails(start,start+12,f) && threads[1].getSize()==1);
+        analyzer.stream.m_iCapacityState=savedCapacity;
         {
             hkArray<char> text;
             hkOstream out(text);
@@ -789,9 +788,27 @@ static void checkFrames() {
             assert(report.find("Tick")!=std::string::npos && report.find("5.500000")!=std::string::npos);
             assert(router.m_stack.m_next.val()==scratch);
         }
-        for (auto& a : threads)
-            heap.bufFree(a.m_data,a.getCapacity()*sizeof(FrameInfo));
-        assert(heap.outstanding==0);
+        auto* first=threads[0].m_data;
+        int savedBytes=heap.outstanding;
+        int secondBytes=threads[1].getCapacity()*sizeof(FrameInfo);
+        analyzer.reset();
+        assert(!analyzer.stream.getSize() && !threads[0].getSize() && !threads[1].getSize());
+        assert(first==threads[0].m_data && heap.outstanding==savedBytes);
+        analyzer.resetNumThreads(1,0);
+        assert(heap.outstanding==savedBytes-secondBytes && threads[0].m_data==first);
+        analyzer.resetNumThreads(2,3);
+        assert(analyzer.threads.getSize()==5 && analyzer.cpus==2 && analyzer.spus==3);
+        assert(analyzer.threads.m_data[0].m_data==first && analyzer.stream.m_data==stream);
+        FrameInfo borrowed;
+        Frames& last=analyzer.threads.m_data[4];
+        assert(last.m_data==nullptr && !last.getSize() && last.m_iCapacityState==0x80000000u);
+        last.m_data=&borrowed;
+        last.m_iCapacityState=0x80000001u;
+        analyzer.resetNumThreads(0,0);
+        assert(!analyzer.threads.getSize() && !last.m_data && borrowed.xScale==1);
+        heap.bufFree(analyzer.threads.m_data,analyzer.threads.getCapacity()*sizeof(Frames));
+        debugFrames.bufFree(stream,analyzer.stream.getCapacity());
+        assert(!heap.outstanding && !debugFrames.outstanding);
     }
     FrameInfo f;
     auto parse=[&](const void* p,int size,bool reuse=false) {
