@@ -27,6 +27,11 @@ def run():
     formulas = source(SHARED + 'gameplayformulas.cpp')
     skills = source('src/staging/blk_00640000_od.cpp')
     av = source(SHARED + 'actorvalue.cpp')
+    for sig in ('GlobalObject_0066ef90::GlobalObject_0066ef90()',
+                'GlobalObject_0066ef90::~GlobalObject_0066ef90()',
+                'void ClearActorValueSlots()\n{', 'bool __cdecl ActorValue::GetFlag(',
+                'bool __cdecl ActorValue_IsFlagSet(', 'void* __cdecl ActorValue_GetActorValueInfo('):
+        methods += '\n' + method(av, sig)
     methods += '\n' + method(av, 'float ActorValue::ClampValue(')
     methods += '\n' + method(av, 'float ActorValueOwner::GetActorValueFloatByIndex(')
     for slot, field in [(5, 'Medicine'), (6, 'Survival')]:
@@ -77,6 +82,16 @@ def run():
 #include <cstring>
 #include "fnv_actor_cache.h"
 #include "ActorValue.h"
+#include "fnv_actor_value_table.h"
+static unsigned released;
+class ActorValueInfo {
+public:
+    unsigned uFlags;
+    ~ActorValueInfo() { ++released; }
+};
+bool DAT_011d6154;
+extern "C" void __cdecl ClearActorValueSlots();
+GlobalObject_0066ef90 g_011d61c8;
 namespace FnvGame {
     struct Setting { float value; float* Float() { return &value; } };
     Setting Float861, Float862, Float1092, Float1093, Float1659, Float1660;
@@ -86,10 +101,7 @@ float BSMIN(float a, float b) { return a < b ? a : b; }
 float BSMAX_00404010(float a, float b) { return a > b ? a : b; }
 namespace ActorValue {
     float ClampValue(Index, float);
-    bool GetFlag(Index index, unsigned mask) {
-        assert(index == 37 || index == 44);
-        return (mask & 0x10) != 0;
-    }
+    bool GetFlag(Index, unsigned);
 }
 struct ActorValueOwner {
     float GetActorValueFloatByIndex(ActorValue::Index);
@@ -134,6 +146,23 @@ struct Actor : ActorValueOwner, CachedValuesOwner {
 };
 ''' + '\n'.join(callbacks) + '\n' + methods + r'''
 int main() {
+    for (auto* slot : g_011d61c8.values) assert(!slot);
+    assert(!ActorValue_GetActorValueInfo(-1) && !ActorValue_GetActorValueInfo(77));
+    for (int i = 0; i < 77; ++i) {
+        auto* slot = new ActorValueInfo{0x80000008u};
+        g_011d61c8.values[i] = slot;
+        assert(ActorValue_GetActorValueInfo(i) == slot);
+        assert(ActorValue_IsFlagSet(i, 0x18) && !ActorValue_IsFlagSet(i, 0x10));
+        assert(ActorValue::GetFlag(static_cast<ActorValue::Index>(i), 0x80000000u));
+    }
+    DAT_011d6154 = true;
+    ClearActorValueSlots();
+    assert(!DAT_011d6154 && released == 77);
+    for (auto* slot : g_011d61c8.values) assert(!slot);
+    ClearActorValueSlots();
+    assert(released == 77);
+    g_011d61c8.values[37] = new ActorValueInfo{0x10};
+    g_011d61c8.values[44] = new ActorValueInfo{0x10};
     Actor actor;
     FnvProcessCache process{};
     FnvCachedValues values{};

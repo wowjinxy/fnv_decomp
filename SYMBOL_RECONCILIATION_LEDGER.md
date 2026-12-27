@@ -7106,3 +7106,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 pass, no modular
   inputs changed. Still LNK1120. Next: 00406D70 and table 011D61C8.
   Link log SHA256: 94d55362a33ac245db4fe0c2668e5b3a3a98c97892aa3dd545f790e002affedb.
+
+### 2026-12-27: Win32 actor value table lifetime and flag reads
+
+* F839B0 constructs 011D61C8 with 0066EF90 and registers FD72E0,
+  which reaches 0066EFD0 -> 0066F110. The CRT object had just four
+  bytes before its neighbor. Both units now share 77 pointers (308
+  bytes verified in COFF). Preserve virtual deletion at +10 before
+  clearing each slot and reset 011D6154 after the loop. The same byte
+  is checked and set by 0066F260; only three PC references found.
+* 00406D70 reads +44 without a bounds check. Retain the int,int
+  signature for existing users and use the enum implementation for
+  ClampValue and 0066EEA0. Verified callers including 009072D0/380
+  and both copies of 005FA180 and 00603BE0. Four units compiled,
+  retained bodies unchanged except intended relocations. Win32 /Od
+  and /O2 tests exercised all slots, high and combined masks, range
+  checks on 0066E920, repeated cleanup with counting fixture records,
+  and the existing actor queries. Not full registration or startup.
+* Strict ncmp27vs -> ncmp27vt: 117967 -> 117962 (-5), 151494 -> 151481
+  mentions. No added names, same 526 duplicates, 1389 startup names,
+  7192 sections / 3020 inputs. CRT checks and Gamebryo 0/0 passed.
+  No modular inputs changed. Still LNK1120. Next: typed 0066E920
+  callers and remaining int,unsigned flag reads in player and scripts.
+  Link log SHA256: 8cd0fa302b1578983754e0626071f02258ba7bd964471d95a5e9ad8bf1becfd9.
