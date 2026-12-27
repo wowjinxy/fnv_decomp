@@ -8909,3 +8909,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383 startup blockers and 7203 sections. LNK1120. Next: extra-data
   variants; handle BSMenu's distinct string implementation separately.
   Link log SHA256: 9c1a76b700b6fb4f3c6c8252d9b590676f64421bb8e391f859659f6805e94d8a.
+
+### 2026-12-27: Win32 extra-data helper ownership
+
+* Use ExtraDataObjects (0728) for TESObjectREFR array GetAt, lock
+  EnumToNumericValue and the three matching string copies from RTTI
+  variants. All seven removed bodies match their owner including
+  relocations. BSMenu's different Set overload implementation remains
+  a separate conflict pending the menu test and library comparison.
+* Four units rebuilt. All 412 retained C++ bodies and relocations match;
+  no mapped entries or external names lost. Variant helper and scene
+  array regressions passed /Od and /O2; CRT and Gamebryo 0/0 passed.
+  Strict ncmp27ztj -> ncmp27ztk: 291 -> 289 duplicate names (494 -> 487
+  reports), no additions. Same 117099 unresolved (149474 mentions),
+  1383 startup names and 7203 sections. LNK1120. Next: check string
+  ownership and distinguish unrelated same-named local constructors.
+  Link log SHA256: a93105546d809e06b060d5caaae6e3a677280ce39245dfe7c34e2d5d81c5af81.

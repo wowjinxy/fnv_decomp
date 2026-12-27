@@ -13,10 +13,18 @@ COUNTERS = (
     '__declspec(noinline) void __cdecl Analyze(',
     '__declspec(noinline) void __cdecl CountTail(',
 )
+EXTRA = 'src/fallout_shared/extradataobjects_rtti_variant'
+EXTRA_METHODS = (
+    'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
+    'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
+)
+QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
-QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 COPIES = {
+    EXTRA + '.cpp': EXTRA_METHODS,
+    EXTRA + '_decl_variant.cpp': EXTRA_METHODS,
+    EXTRA + '_decl_variant2.cpp': EXTRA_METHODS + ('int LockExtraData::EnumToNumericValue(',),
     # The interleaved animation provider uses the 00C66320 shuffle and
     # arithmetic order, reading both arguments before storing the result.
     'src/staging/blk_00cc0000_o2.cpp': QUAT_MUL,
