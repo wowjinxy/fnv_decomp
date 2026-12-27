@@ -167,6 +167,7 @@ from x86_stream_reads import port_stream_reads
 from x86_ni_stricmp import ni_stricmp
 from x86_tga_rows import tga_rows
 from x86_dds_formats import dds_formats
+from x86_image_readers import image_readers
 from x86_detection import port_detection
 from x86_program_flow import port_program_flow
 from x86_hk_pack_reserve import port_pack_reserve
@@ -1381,6 +1382,7 @@ def port_source(source, relative, arch='x64'):
         result = ni_stricmp(result, relative)
         result = tga_rows(result, relative)
         result = dds_formats(result, relative)
+        result = image_readers(result, relative)
         result = port_detection(result, relative)
         result = port_program_flow(result, relative)
         result = port_pack_reserve(result, relative)

@@ -8178,3 +8178,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names and 7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed.
   Still LNK1120. Next: reader vtables and allocation lifetimes.
   Link log SHA256: 3d598ae1cbe9b91c613c271a65da3a63ba58a159bb8457c580b6c74fdaeee1f0.
+
+### 2026-12-27: Win32 image reader dispatch and lifetime
+
+* PC 0109F3D0/0109F48C/0109F4B0/0109F4C4: deleting destructor,
+  extension, image and header slots; common reader lock at +80.
+  Verified slots in the generated objects. BMP stores width first,
+  DDS height first. Restored TGA buffer cleanup before lock destruction.
+* Rebuilt 1272/1418/1419/1422/2732/2734. Win32 /Od and /O2 passed
+  extension checks, direct-color 2x1 BMP, DDS and TGA header and pixel
+  reads through virtual dispatch, destination reuse and reader teardown.
+  Save/file/lock regressions passed. Not an indexed-image or render test.
+* Strict ncmp27yh -> ncmp27yi: 117366 -> 117356 (-10), 150329 -> 150317
+  mentions; no new names. Includes a consolidation: TGA now requests
+  the same unresolved NiPalette constructor as BMP (2 -> 3 mentions).
+  Unchanged 525 duplicates, 1384 startup names and 7197 sections /
+  3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: palette registration, renderer callbacks and ownership.
+  Link log SHA256: e7a40e2a680e0300f65c4a93e01c3cc6d3dcf585cf5df89105f6f15408e08691.

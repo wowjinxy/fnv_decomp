@@ -17,6 +17,7 @@ def operations():
     settings = source('src/staging/blk_00a60000_o2.cpp')
     convert = source(MAIN + 'nidevimageconverter.cpp')
     dds = source(MAIN + 'niddsreader.cpp')
+    bmp = source('src/staging/blk_00a80000_o2_noehsc_variant.cpp')
     blocks = source('src/staging/blk_00a80000_o2.cpp')
     codec = source(MAIN + 'nitexturecodec.cpp')
     system = source('src/gamebryo2.2/corelibs/nisystem/console/nisystem.cpp')
@@ -31,12 +32,18 @@ def operations():
         method(codec, 'NiPixelData* PixelDataExpander::ExpandPixelData('),
         method(system, 'int NiStricmp('),
         method(nif, 'char __stdcall IsNifExtension('),
-        method(dds, 'bool __stdcall NiDDSReader_CanReadFile('),
-        method(dds, 'bool __stdcall IsTgaExtension('),
-        method(dds, 'bool __stdcall IsNotBmpExtension('),
+        *(method(dds, 'bool ' + cls + '::CanReadFile(')
+          for cls in ('NiDDSReader', 'NiBMPReader', 'ClsReader')),
         method(dds, 'inline NiImageReader::NiImageReader()'),
+        method(dds, 'NiImageReader::~NiImageReader()'),
+        method(dds, 'void NiImageReader::operator delete('),
+        method(dds, 'NiDDSReader::NiDDSReader()'),
+        method(dds, 'NiBMPReader::NiBMPReader()'),
+        method(dds, 'ClsReader::ClsReader()'),
+        method(dds, 'ClsReader::~ClsReader()'),
+        dds[dds.index('namespace FnvReaders {'):],
         method(dds, 'static __forceinline void ReadStreamBytes('),
-        method(dds, 'bool ClsReader::NiTGAReader_ReadHeader('),
+        method(dds, 'bool ClsReader::ReadHeader('),
         *(method(dds, 'void ClsReader::' + name + '(')
           for name in ('ByteIndices', 'Gray', 'PackedRgb', 'PaletteRgb', 'PaletteRgba', 'Bgr', 'Bgra')),
         method(blocks, 'void ClsReader::PackedIndices('),
@@ -45,6 +52,9 @@ def operations():
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),
         method(convert, 'static __forceinline void DestroyImageReader('),
+        method(convert, 'static __forceinline bool IsExtensionSupported('),
+        method(convert, 'static __forceinline NiPixelData* ReadImageFile('),
+        method(convert, 'static __forceinline bool ReadImageHeader('),
         '#include "fnv_image_reader_list.inl"',
         '#include "fnv_dds_formats.h"',
         method(source(MAIN + 'nipixelformat.cpp'), 'NiPixelFormatMasks NiPixelFormatMasks::CreateFromMasks('),
@@ -55,6 +65,19 @@ def operations():
         method(dds, 'void __cdecl FnvDds::Read16('),
         method(source(MAIN + 'niddsreader_decl_variant.cpp'), 'void __cdecl FnvDds::Read24('),
         method(dds, 'void __cdecl FnvDds::Read32('),
+        method(source('src/staging/blk_00a40000_o2.cpp'), 'void __cdecl NiStreamLoadBinary_00a575b0('),
+        method(source(MAIN + 'nigpuprogramcache.cpp'), 'void __cdecl AdvancePosition(NiBinaryStream* apState,'),
+        method(blocks, 'void FnvTga::ReadPalette('),
+        method(dds, 'void ClsReader::ReadPixels('),
+        method(dds, 'NiPixelData* ClsReader::ReadImage('),
+        dds[dds.index('template <class T> inline unsigned int NiBinaryStreamLoad'):dds.index('namespace fnv_00a8cc40 {')],
+        method(dds, 'NiPixelData* NiDDSReader::ReadImage('),
+        *(line for line in blocks.splitlines() if line.startswith(('static inline unsigned int& StreamPosition(',
+                                                                  'static inline NiBinaryStream::ReadFunction& StreamReadFunction('))),
+        method(blocks, 'template<class T> inline void ReadValue('),
+        method(blocks, 'bool NiBMPReader::ReadHeader('),
+        method(bmp, 'inline void NiPixelData::SetPalette('),
+        method(bmp, 'NiPixelData* NiBMPReader::ReadImage('),
         method(settings, 'void __cdecl ReleasePendingTable()'),
         method(settings, 'void FnvTexture::ApplyFormat('),
         method(creator, 'NiPixelData* __cdecl CreateCheckerboardTexture('),
@@ -84,7 +107,7 @@ def run():
                 raise RuntimeError('Expected a Win32 checkerboard test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
+            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
 
 
 if __name__ == '__main__':

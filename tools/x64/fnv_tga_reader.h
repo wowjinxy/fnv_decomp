@@ -34,9 +34,11 @@ struct ClsReader : NiImageReader
     void Bgra(const unsigned char*, unsigned char*);
     void Decode(NiBinaryStream&, unsigned char*, unsigned);
     void ReadPixels(NiBinaryStream*);
-    NiPixelData* ReadImage(NiBinaryStream*, NiPixelData*);
-    bool NiTGAReader_ReadHeader(NiBinaryStream*, int*, int*, NiPixelFormat*, unsigned char*, int*);
-    bool Slot3(NiBinaryStream*, int*, int*, NiPixelFormat*, unsigned char*, int*);
+    ClsReader();
+    ~ClsReader() override;
+    bool CanReadFile(const char*) const override;
+    NiPixelData* ReadImage(NiBinaryStream*, NiPixelData*) override;
+    bool ReadHeader(NiBinaryStream&, unsigned&, unsigned&, NiPixelFormat&, bool&, unsigned&) override;
 };
 
 static_assert(sizeof(ClsReader::Converter) == 4 && sizeof(ClsReader) == 0x180);

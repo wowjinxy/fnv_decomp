@@ -1,18 +1,12 @@
 #include <initializer_list>
-// Exercise the production header and row methods directly. Reader vtable
-// wiring is a separate dependency: an unexpected virtual call must fail.
-void NiImageReader::vfn_0() { std::abort(); }
-void NiImageReader::vf01() { std::abort(); }
-void NiImageReader::vf02() { std::abort(); }
-void NiImageReader::vf03() { std::abort(); }
 
 struct TgaInput : NiBinaryStream {
-    unsigned char data[48] = {};
+    unsigned char data[256] = {};
     unsigned size = 18;
     TgaInput() {
         m_pfnRead = [](NiBinaryStream* stream, void* dst, unsigned n, unsigned* width, unsigned count) -> unsigned {
             TgaInput& input = *static_cast<TgaInput*>(stream);
-            assert(count == 1 && (*width == 1 || *width == 2));
+            assert(count == 1 && (*width == 1 || *width == 2 || *width == 4));
             assert(input.m_uiAbsoluteCurrentPos + n <= input.size);
             std::memcpy(dst, input.data + input.m_uiAbsoluteCurrentPos, n);
             return n;
@@ -37,10 +31,10 @@ static void CheckTgaRows()
         file.data[12] = width;
         file.data[14] = 2;
         file.data[16] = depth;
-        int w, h, faces;
-        unsigned char mip = 1;
+        unsigned w, h, faces;
+        bool mip = true;
         NiPixelFormat fmt;
-        if (!reader.NiTGAReader_ReadHeader(&file, &w, &h, &fmt, &mip, &faces))
+        if (!ReadImageHeader(&reader, &file, w, h, fmt, mip, faces))
             return false;
         assert(file.GetPosition() == 18 && w == width && h == 2 && !mip && faces == 1);
         assert(reader.run == 0 && !reader.repeat && reader.b118 == (kind > 8));
@@ -80,5 +74,5 @@ static void CheckTgaRows()
     reader.Decode(file, buffer, sizeof(buffer));
     assert(!reader.run && !reader.repeat && file.GetPosition() == file.size);
     row(buffer, {3,2,1,6,5,4});
-    ::DeleteCriticalSection(reinterpret_cast<FnvImageLock*>(reader.m_kReadCriticalSection));
+    reader.palette = nullptr; // this test alone borrows the stack palette
 }

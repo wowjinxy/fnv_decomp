@@ -29,7 +29,7 @@ def run():
              for owner, signature in [('NiImageReader', 'inline NiImageReader::NiImageReader()'),
                                       ('NiDDSReader', 'inline void NiDDSReader::Lock()'),
                                       ('NiDDSReader', 'inline void NiDDSReader::Unlock()'),
-                                      ('FUN_00a8e480', 'FUN_00a8e480::~FUN_00a8e480()')]]
+                                      ('NiImageReader', 'NiImageReader::~NiImageReader()')]]
     operations = [
         method(source('src/staging/blk_00a80000_o2.cpp'), 'void FnvTga::ReadPalette('),
         method(scalar, 'void __cdecl ReadStreamBool('),

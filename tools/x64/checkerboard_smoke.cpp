@@ -31,50 +31,67 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 #include "fnv_file_origin.h"
 #include "fnv_tga_reader.h"
 #include "NiDDSReader.h"
+#include "NiBMPReader.h"
+#include "fnv_tga_palette.h"
+#include "fnv_ni_stream_reads.h"
+#include "MemoryManagerGlobals.h"
+#include "MemoryManager.h"
+using BmpColor = NiPalette::PaletteColorEntry;
+void* NiMalloc(unsigned);
+void NiFree(void*);
+// Not testing palette registration or renderer callbacks here. Fail if
+// any direct-color input attempts to create a palette.
+NiPalette::NiPalette(bool, unsigned, const PaletteColorEntry*) throw() { std::abort(); }
+NiPalette::~NiPalette() = default;
+void NiPalette::DeleteThis() { std::abort(); }
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"
 #include "tga_rows_smoke.inl"
+#include "image_readers_smoke.inl"
 
 // PC slot 0 is the scalar deleting destructor, called with flags=1.
-struct ReaderProbe {
+struct ReaderProbe : NiBMPReader {
     FnvReaders::List* list;
     FnvReaders::Node* slot;
     unsigned remaining;
-    bool destroyed = false;
-    virtual void* Destroy(unsigned flags) {
-        assert(flags == 1 && !destroyed && list->m_kItemCount.m_uiCount == remaining);
+    bool* destroyed;
+    ~ReaderProbe() override {
+        assert(!*destroyed && list->m_kItemCount.m_uiCount == remaining);
         assert(!list->m_pkHead || !list->m_pkHead->m_pkPrev);
         assert(bool(list->m_pkTail) == bool(remaining));
         void* recycled = list->m_kItemCount.Allocate();
         assert(recycled == slot);
         list->m_kItemCount.Deallocate(recycled);
-        destroyed = true;
-        return this;
+        *destroyed = true;
     }
 };
 
 static void CheckReaders()
 {
     FnvReaders::List list{};
-    ReaderProbe probes[3];
+    ReaderProbe* probes[3];
+    bool destroyed[3]{};
     for (unsigned i = 0; i != 3; ++i) {
-        auto& reader = probes[i];
+        probes[i] = ::new(g_memoryManager.Game_DoHeapAlloc(sizeof(ReaderProbe))) ReaderProbe;
+        auto& reader = *probes[i];
+        reader.destroyed = &destroyed[i];
         reader.remaining = i;
         reader.list = &list;
-        FnvReaders::Push(list, reinterpret_cast<NiImageReader*>(&reader));
+        FnvReaders::Push(list, &reader);
         reader.slot = list.m_pkHead;
-        assert(list.m_pkTail == probes[0].slot && !list.m_pkTail->m_pkNext);
-        assert(!i || probes[i-1].slot->m_pkPrev == reader.slot);
+        assert(list.m_pkTail == probes[0]->slot && !list.m_pkTail->m_pkNext);
+        assert(!i || probes[i-1]->slot->m_pkPrev == reader.slot);
     }
     FnvReaders::Push(list, nullptr);
     FnvReaders::Clear(list);
-    for (auto& reader : probes)
-        assert(reader.destroyed);
+    for (bool released : destroyed)
+        assert(released);
     FnvReaders::Clear(list);
     assert(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
     // The final non-owning sweep never dispatches to a reader.
-    FnvReaders::Push(list, reinterpret_cast<NiImageReader*>(&probes[0]));
+    NiBMPReader borrowed;
+    FnvReaders::Push(list, &borrowed);
     list.m_kItemCount.m_uiCount = 0;
     FnvReaders::Clear(list);
     assert(!list.m_pkHead && !list.m_pkTail);
@@ -146,7 +163,6 @@ static void CheckPackedColors()
     assert(dds.NormalizePixelFormat(rgb565).m_ucBitsPerPixel == 24);
     assert(dds.NormalizePixelFormat(argb1555).m_ucBitsPerPixel == 32);
     assert(dds.NormalizePixelFormat(FnvPixel::Pal4).m_ucBitsPerPixel == 4);
-    ::DeleteCriticalSection(reinterpret_cast<FnvImageLock*>(dds.m_kReadCriticalSection));
     const ChannelInfo rgb(rgb565), rgba(argb1555);
     assert(!rgb.m_uiAlphaMask && rgb.m_ucAlphaSourceShift == 8);
     auto five = [](unsigned n) { return ((n & 31) << 3) | ((n & 31) >> 2); };
@@ -184,11 +200,12 @@ int main()
     CheckDdsConversion();
     CheckTextureCodec();
     CheckReaders();
+    CheckReaderDispatch();
     assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));
-    assert(NiDDSReader_CanReadFile(".Dds") && !NiDDSReader_CanReadFile(".dds1"));
-    assert(IsTgaExtension(".TARGA") && IsTgaExtension(".tGa") && !IsTgaExtension(""));
+    assert(NiDDSReader().CanReadFile(".Dds") && !NiDDSReader().CanReadFile(".dds1"));
+    assert(ClsReader().CanReadFile(".TARGA") && ClsReader().CanReadFile(".tGa") && !ClsReader().CanReadFile(""));
     // The reconstructed name is inverted; 00A8E3F0 returns true on equality.
-    assert(IsNotBmpExtension(".BMP") && !IsNotBmpExtension(".dds"));
+    assert(NiBMPReader().CanReadFile(".BMP") && !NiBMPReader().CanReadFile(".dds"));
     assert(NiStricmp("Key", "KEY") == 0 && NiStricmp("Key", "Key2") < 0);
     assert(NiStricmp("shaderB", "ShaderA") > 0);
     using F = NiPixelFormat;
