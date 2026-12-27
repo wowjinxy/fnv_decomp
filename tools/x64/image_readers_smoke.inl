@@ -10,6 +10,70 @@ struct ReaderInput : TgaInput {
     }
 };
 
+static void CheckIndexedRgb()
+{
+    using Layout = NiDevImageConverter::PixelFormatBitLayout;
+    Layout rgb(FnvPixel::Rgb24), bgr(rgb), invalid(rgb);
+    std::swap(bgr.m_uiRedMask, bgr.m_uiBlueMask);
+    invalid.m_uiGreenMask = 0;
+    BmpColor colors[256]{};
+    colors[1] = {1,2,3,4};
+    colors[15] = colors[255] = {9,8,7,6};
+    NiPalette palette(true, 256, colors);
+    const unsigned char packed[] = {0x1f,0xf1}, bytes[] = {1,255,255,1};
+    const unsigned char expected[] = {1,2,3,9,8,7,9,8,7,1,2,3};
+    using Convert = void __cdecl(unsigned, unsigned, unsigned, unsigned char*, const NiPalette*,
+                                const Layout&, const unsigned char*, const Layout&);
+    for (Convert* convert : {&Object_ConvertBGRPixels, &NiDevImageConverter_ProcessEntries_00a7a1f0}) {
+        const bool useDst = convert == &Object_ConvertBGRPixels;
+        unsigned char output[7] = {};
+        const unsigned char copy[] = {1,2,3,4,5,6};
+        const unsigned char swap[] = {3,2,1,6,5,4};
+        convert(2, 1, 6, output, nullptr, bgr, copy, rgb);
+        assert(!std::memcmp(output, useDst ? swap : copy, 6));
+        convert(2, 1, 6, output, nullptr, rgb, copy, bgr);
+        assert(!std::memcmp(output, useDst ? copy : swap, 6));
+        convert(2, 1, 6, output, nullptr, invalid, copy, invalid);
+        assert(!std::memcmp(output, useDst ? copy : swap, 6));
+        std::memcpy(output, copy, 6);
+        convert(2, 1, 6, output + 1, nullptr, rgb, output, rgb);
+        assert(output[0] == 1 && !std::memcmp(output + 1, copy, 6));
+    }
+    for (Convert* convert : {&Convert4BitPalettedTo24Bit, &Object_ProcessEntries_00a79e20}) {
+        auto* indices = convert == &Convert4BitPalettedTo24Bit ? packed : bytes;
+        for (const Layout* bits : {&rgb, &bgr, &invalid}) {
+            unsigned char out[14];
+            std::memset(out, 0xcc, sizeof(out));
+            convert(2, 2, 12, out + 1, &palette, *bits, indices, invalid);
+            assert(out[0] == 0xcc && out[13] == 0xcc);
+            for (unsigned i = 0; i < 12; ++i) {
+                unsigned index = bits == &bgr ? i / 3 * 3 + 2 - i % 3 : i;
+                assert(out[i + 1] == (bits == &invalid ? 0xcc : expected[index]));
+            }
+        }
+    }
+    const Layout rgba(FnvPixel::Rgba32);
+    const Layout bgra(NiPixelFormatMasks::CreateFromMasks(32, 0xff0000, 0xff00, 255, 0xff000000));
+    for (Convert* convert : {&ExpandPalettedImage, &NiPalette_ExpandFourBitPaletteIndices,
+                             &NiDevImageConverter_ConvertPAL8To32, &ConvertPalettizedToFormat}) {
+        const bool four = convert == &ExpandPalettedImage || convert == &NiPalette_ExpandFourBitPaletteIndices;
+        const bool alpha = convert == &ConvertPalettizedToFormat || convert == &NiPalette_ExpandFourBitPaletteIndices;
+        for (const Layout* bits : {&rgba, &bgra}) {
+            alignas(4) unsigned char out[24];
+            std::memset(out, 0xcc, sizeof(out));
+            convert(2, 2, 16, out + 4, &palette, *bits, four ? packed : bytes, invalid);
+            for (unsigned i = 0; i < 4; ++i) {
+                assert(out[i] == 0xcc && out[20 + i] == 0xcc);
+                const auto& color = colors[bytes[i]];
+                auto* pixel = out + 4 + i * 4;
+                assert(pixel[0] == (bits == &rgba ? color.r : color.b) && pixel[1] == color.g);
+                assert(pixel[2] == (bits == &rgba ? color.b : color.r));
+                assert(pixel[3] == (alpha ? color.a : 255));
+            }
+        }
+    }
+}
+
 static void CheckPalettes()
 {
     assert(!palettes.first && !palettes.last);
@@ -42,6 +106,7 @@ static void CheckPalettes()
 
 static void CheckReaderDispatch()
 {
+    CheckIndexedRgb();
     CheckPalettes();
     assert(!palettes.first && !palettes.last);
     FnvReaders::List readers{};

@@ -51,6 +51,13 @@ def operations():
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),
+        method(convert, 'void __cdecl Convert4BitPalettedTo24Bit('),
+        method(convert, 'void __cdecl Object_ProcessEntries_00a79e20('),
+        method(convert, 'void __cdecl Object_ConvertBGRPixels('),
+        method(convert, 'void __cdecl NiDevImageConverter_ProcessEntries_00a7a1f0('),
+        *(method(convert, 'void __cdecl ' + name + '(')
+          for name in ('ExpandPalettedImage', 'NiPalette_ExpandFourBitPaletteIndices',
+                       'NiDevImageConverter_ConvertPAL8To32', 'ConvertPalettizedToFormat')),
         method(convert, 'static __forceinline void DestroyImageReader('),
         method(convert, 'static __forceinline bool IsExtensionSupported('),
         method(convert, 'static __forceinline NiPixelData* ReadImageFile('),
@@ -107,7 +114,7 @@ def run():
                 raise RuntimeError('Expected a Win32 checkerboard test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, indexed BMP/TGA, palettes, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
+            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, indexed BMP/TGA, palettes, RGB(A) conversion, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
 
 
 if __name__ == '__main__':

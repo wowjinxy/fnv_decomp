@@ -8218,3 +8218,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   7202 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: verify the converter's packed and indexed color paths.
   Link log SHA256: 4b3d4888202e689d59a2ac56367728d6011799eb3e5ed7123738bc07fd8301db.
+
+### 2026-12-27: Win32 RGB and indexed pixel conversion
+
+* 00A7AE1E passes eight arguments and caller pops 0x20. Reconciled the
+  two 24-bit palette paths 00A78F70/00A79E20 and the remaining packed
+  32-bit paths 00A79310/00A798C0/00A79EF0 with that declaration.
+  Keep high nibble first, alpha from PALA and opaque alpha for PAL.
+  Direct RGB paths 00A7A160 and 00A7A1F0 read destination and source
+  masks respectively; both use 00EC44D0 on matching byte order.
+* Rebuilt 1422, checked unchanged ConvertMipLevel bytes and relocations,
+  eight references to the six corrected names. /Od and /O2 passed
+  palette indices 1/15/255, RGBA/BGRA, RGB/BGR, alpha, unsupported mask,
+  output sentinels and overlapping RGB copy. No live rendering tested.
+* Strict ncmp27yj -> ncmp27ym: 117332 -> 117326 (-6), 150283 -> 150277
+  mentions. No new diagnostics. Same 525 duplicates and 1383 startup
+  names (7202 sections, 3020 inputs); CRT and Gamebryo 0/0 passed.
+  Still LNK1120. Next: direct packed pixel and bump-map converters.
+  Link log SHA256: 59762c0bdc2d0d9e8fab5e865e6b427f3c1a96a30635821063717c039ae62892.
