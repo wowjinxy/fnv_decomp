@@ -6576,3 +6576,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   5601 unresolved in eight-way link, 5494 with 14 Gamebryo providers.
   Still LNK1120. Next: Main::SetActive and starting cell INI keys.
   Link log SHA256: f5da7cd713ae712fed4bc6d5b7b55acbcf81d6034f189fc05fb0ac037ea9f803.
+
+### 2026-12-27: Win32 activation and starting cell
+
+* 00871C97 checks the existing bAlwaysActive setting; 00876DD0 reads
+  22 strings, plus three LoadingMenu reads of the same sStartingCell.
+  Checked four 0045CFE0 constructors (Main INI, empty defaults), PC
+  identity 00464F30, decimal strtol wrapper 00ECA6D3, BSstricmp
+  00404DC0 and four double 2048 additions (01016968). Four rebuilt
+  units. Activation and menu bodies unchanged except for relocations.
+* test_settings /Od and /O2 with isolated world services passed INI
+  separation, forced cell, named exterior, mixed-case world lookup,
+  negative decimal grid and missing-cell fallback using the generated
+  Main_InitStartCell. Not a live world load. CRT passed. 255 library
+  combinations unchanged, zero duplicates, 5601 unresolved or 5494
+  with Gamebryo. Base 14 providers clean.
+* Strict ncmp27ui -> ncmp27uj: 118623 -> 118604 (-19), mentions
+  152442 -> 152422, no new names, same 526 duplicates. Startup
+  1402 -> 1392 (-10), no additions, 7190 sections / 3020 inputs.
+  Still LNK1120. Next: fAnimationMult in timer and scene updates.
+  Link log SHA256: e3adf0c474bb7315d797c632e65b079d01890b7059bbf93641730f351664d1aa.

@@ -180,6 +180,9 @@ FNV_SETTING(011dee78, Main, "sEssentialFileCacheList:General",
     "Data\\Music\\Base\\*, Data\\Music\\Dungeon\\*, Data\\Music\\Endgame\\*, Data\\Music\\Explore\\*, "
     "Data\\Music\\Public\\*, Data\\Music\\Special\\*, Data\\Music\\Tension\\*, Data\\Music\\TranquilityLane\\*")
 FNV_SETTING(011deed8, Main, "bAlwaysActive:General", 0)
+#if defined(_M_IX86)
+#include "fnv_x86_start_settings.inl"
+#endif
 // Main::InitTES reads these in index order before Plugins.txt.
 FNV_SETTING(011debf0, Main, "sTestFile1:General", "FalloutNV.esm")
 FNV_SETTING(011deb88, Main, "sTestFile2:General", "")

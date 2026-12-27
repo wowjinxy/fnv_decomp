@@ -21,6 +21,10 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #include "fnv_tes_metadata.h"
 #include "fnv_calendar.h"
 
+#ifdef FNV_TEST_START_CELL
+#include "start_cell_smoke.inl"
+#endif
+
 namespace {
 struct Override {
     const void* data;
@@ -385,6 +389,16 @@ int wmain(int argc, wchar_t** argv)
         pref.GetPtr("bDismemberOneLimb:Combat") || render.GetPtr("bDismemberOneLimb:Combat") ||
         g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || !g_011d898c.GetBoolValue())
         return 29;
+    if (main.GetPtr("sStartingCell:General") != &g_011ded5c ||
+        main.GetPtr("sStartingWorld:General") != &g_011deb48 ||
+        main.GetPtr("sStartingCellX:General") != &g_011dee8c ||
+        main.GetPtr("sStartingCellY:General") != &g_011debc4 ||
+        !g_011ded5c.GetString() || *g_011ded5c.GetString() ||
+        !g_011deb48.GetString() || *g_011deb48.GetString() ||
+        !g_011dee8c.GetString() || *g_011dee8c.GetString() ||
+        !g_011debc4.GetString() || *g_011debc4.GetString() ||
+        *g_011deed8.Bool())
+        return 31;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
     if (main.GetPtr(unloadKey) != &g_011c3d40 || pref.GetPtr(unloadKey) || render.GetPtr(unloadKey) ||
         g_011c3d40.IsPrefSetting() || !CheckBoolValueAddress(g_011c3d40))
@@ -424,6 +438,12 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "0", prefs) ||
         !::WritePrivateProfileStringA("Combat", "bDismemberOneLimb", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "sStartingCell", "TestCell", ini) ||
+        !::WritePrivateProfileStringA("General", "sStartingCell", "WrongCell", prefs) ||
+        !::WritePrivateProfileStringA("General", "sStartingWorld", "TestWorld", ini) ||
+        !::WritePrivateProfileStringA("General", "sStartingCellX", "-012", ini) ||
+        !::WritePrivateProfileStringA("General", "sStartingCellY", "29", ini) ||
+        !::WritePrivateProfileStringA("General", "bAlwaysActive", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bDisableAllGore", "1", prefs) ||
         !::WritePrivateProfileStringA("GamePlay", "bTrueIronSights", "0", prefs) ||
 #endif
@@ -457,6 +477,15 @@ int wmain(int argc, wchar_t** argv)
         return 27;
     if (!g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || g_011d898c.GetBoolValue())
         return 30;
+    if (std::strcmp(g_011ded5c.GetString(), "TestCell") ||
+        std::strcmp(g_011deb48.GetString(), "TestWorld") ||
+        std::strcmp(g_011dee8c.GetString(), "-012") ||
+        std::strcmp(g_011debc4.GetString(), "29") || !*g_011deed8.Bool())
+        return 32;
+    std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
+#ifdef FNV_TEST_START_CELL
+    CheckStartCell();
+#endif
     std::puts("Boolean settings: writable value, null reset and main-only bPreemptivelyUnloadCells passed.");
 #endif
     if (*g_011c3ec0.Float() != 7.25f || *g_011c3d0c.Float() != 4.5f || *g_011c3d78.Float() != 6.75f)
