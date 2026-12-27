@@ -8699,3 +8699,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   AABB and kd-tree tests /Od and /O2 passed. Next: viewer and world
   listener thunks. No x64 claim.
   Link log SHA256: 0d40faf72050f69eba9799552882c026228db1fc5bcc39517aae080bfd105360.
+
+### 2026-12-27: Win32 renderer, world and shape-viewer variants
+
+* Six units rebuilt. Keep 1322's five shared renderer methods, 2354's
+  raycaster and listener members, 2477's shape viewer members. Checked
+  663 retained decorated routines and references. Four mapped thunks
+  retain the PC ECX adjustments 14h, 20h, 20h, 28h and original targets.
+* Strict ncmp27zss -> ncmp27zst: 366 -> 352 duplicate names (621 -> 607
+  reports), still 117145 unresolved (149759 mentions), no additions.
+  Same 1383 startup blockers and 7203 sections. Still LNK1120 on 3020
+  inputs. CRT, Gamebryo 0/0, shadow effect, /Od and /O2 sweep passed.
+  No Bethesda library input changed. Next: NiTArray specializations;
+  x64 remains separately measured.
+  Link log SHA256: b9c19c64aa56faeec585dd0d730ef1e27fc04f222da72646b9792c38a629e43e.

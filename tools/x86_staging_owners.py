@@ -1,4 +1,4 @@
-"""Win32 method ownership for staging blocks and the contact viewer."""
+"""Win32 method ownership for staging blocks, viewers and renderer variants."""
 import hashlib
 
 from x86_curve_owners import definition
@@ -58,7 +58,38 @@ E0_FULL = (E0_METHODS, '9dfa57f1cd87ce1c7630eda30d564d2fe0e2b584d5c3cd387ec08884
 VIEW_BASE = (*VIEW_METHODS[:2], '__declspec(noinline) ' + VIEW_METHODS[2], *VIEW_METHODS[3:])
 C6_GROUP = (C6_SIGS, 'dd9acf2e0d26f34a401a9a7c6f753a93017bd62e2db8a8057a0e7f2c18a66bc1')
 DE_GROUP = (DE_SIGS, '0510dd1b02f4da691d6ba9d23cfdb3af979bfd4ef3f335395665ee36a37d914f')
+WORLD = (
+    'Own_00d0a200::Own_00d0a200(',
+    'void Own_00d0a200::key_fn(',
+    'Own_00d0a200* make_00d0a200(',
+    'D0A230Listener::D0A230Listener(',
+    'FUN_00d9a040::FUN_00d9a040(',
+)
+SHAPE = (
+    'D661E0Object::D661E0Object(',
+    'Own_00d66200::Own_00d66200(',
+    'void Own_00d66200::key_fn(',
+    'Own_00d66200* make_00d66200(',
+)
+CONSOLE = (
+    'bool IsExact(void* type,Shape* p)',
+    'void FUN_00e72df0::operator delete(',
+    'void FUN_00e7a610::operator delete(',
+    'void CallbackArray::SetAt(',
+    'void Renderer::NiXenonRenderer_InitToDefault(',
+)
+
+TREE_PATH = 'src/havok/physics/dynamics/world/util/aabbtree/hkpaabbtreeworldmanager'
+SHAPE_PATH = 'src/havok/physics/utilities/visualdebugger/viewer/collide/hkpshapedisplayviewer'
+CONSOLE_PATH = 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer'
+TREE_GROUP = (WORLD, '9eee02676f540695682a0cefff959e8058352cad3971c9c3b2f5d4d2cf932780')
+SHAPE_GROUP = (SHAPE, 'e471d75934016ce883bb6f0a92d80c77a5031f593607a3d681998d393dfc9676')
+
+# Keep the four mapped adjusting thunks in the non-variant units.
 OWNERS = {
+    TREE_PATH + '.cpp': TREE_GROUP,
+    SHAPE_PATH + '.cpp': SHAPE_GROUP,
+    CONSOLE_PATH + '.cpp': (CONSOLE, '21c924ae7ca21c5aa23794150d13b76c46818d0f10bdc04aad86feed3926d356'),
     C6 + '.cpp': C6_GROUP,
     DE + '.cpp': DE_GROUP,
     CC + '.cpp': (CC_METHODS, '9c0e1eadbaf15ecf75444493463f68797769977b758648ae0549aa7550bc8b34'),
@@ -66,6 +97,10 @@ OWNERS = {
     VIEW + '.cpp': (VIEW_BASE, '5d16f71c17e4ff64bd1c21fc56a5d3f318e739e651f9d38ccf1eb437e70234da'),
 }
 COPIES = {
+    TREE_PATH + '_rtm_variant.cpp': TREE_GROUP,
+    SHAPE_PATH + '_gs_ehsc_nogs_noehsc_variant.cpp': SHAPE_GROUP,
+    CONSOLE_PATH + '_rtm_variant.cpp': (
+        CONSOLE, '2541368708f520c7213b89994a2ae883ff53651d2817aac76fbc0d75c3b82901'),
     C6 + '_iso_variant.cpp': C6_GROUP,
     C6 + '_rtm_variant.cpp': C6_GROUP,
     DE + '_gs_ehsc_nogs_noehsc_variant.cpp': (
