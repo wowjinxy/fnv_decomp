@@ -6519,3 +6519,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: compare setting value addresses with the earlier Win32 branch,
   especially the null fallback at 0045CF30.
   Link log SHA256: 0ef1fd27bfde61e53514f5102a056711378608b8da3013481718e85dc6588dab.
+
+### 2026-12-27: Win32 Boolean settings and FaceGen texturing
+
+* Restore E403 (7fc7fb75) in the Win32 overlay. Correction to prior
+  note: 0045CF30 registers Main; 00408D60 returns +4 or resets the
+  writable fallback byte. Checked all 15 keys, defaults and collections
+  against PC constructors (12 Main, 2 Prefs, 1 Renderer). Replace 14
+  synthetic CRT owners. Keep other typed fallback views separate.
+* 26 compiled units. Verified 53 setting reads against PC callers;
+  both shader calls at 00605C47/00605CB1 consume AL from 00605D50.
+  Use one bool declaration; MSVC zero-extends the same byte.
+  test_settings /Od and /O2 passed writable storage, repeated null
+  reset, conflicting temporary INIs, collection identity, scoped save.
+  CRT owners/registrations passed. Gamebryo base 14 providers 0/0.
+* Strict ncmp27ud -> ncmp27ug: 118753 -> 118709 (-44), mentions
+  152598 -> 152530. No additions, identical 526 duplicate names.
+  Startup 1404 -> 1402 (Bool and bPreemptivelyUnloadCells), no
+  additions, 7188 sections / 3020 inputs. Still LNK1120.
+  Re-archived all 8 libraries: all 255 combinations unchanged,
+  zero duplicates. 5601 unresolved, 5494 with Gamebryo.
+  Next: verify remaining bDebugSaveBuffer aliases in save routines.
+  Link log SHA256: 222f277d912396e1d37102d427027026d0ef275e040bbf8696ca8f35fa942b6b.

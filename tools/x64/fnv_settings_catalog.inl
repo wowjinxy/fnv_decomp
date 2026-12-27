@@ -148,7 +148,11 @@ FNV_SETTING(011c7790, Prefs, "bTransparencyMultisampling:Display", 0)
 FNV_SETTING(011c779c, Renderer, "iTexMipMapSkip:Display", 0)
 FNV_SETTING(011c77b4, Prefs, "bFull Screen:Display", 1)
 FNV_SETTING(011c77cc, Main, "fInterfaceTintG:Interface", 0.9843000173568726f)
+#if defined(_M_IX86)
+#include "fnv_x86_bool_settings.inl"
+#else
 FNV_SETTING(011c7ac4, Prefs, "bUseWaterDisplacements:Water", 1)
+#endif
 FNV_SETTING(011c7b20, Main, "bUseWaterShader:Water", 1)
 FNV_SETTING(011c7b48, Main, "bUseWaterHiRes:Water", 0)
 FNV_SETTING(011c7b6c, Prefs, "bUseWaterReflections:Water", 1)

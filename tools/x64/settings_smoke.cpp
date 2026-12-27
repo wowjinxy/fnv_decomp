@@ -277,6 +277,28 @@ bool CheckValues()
            FnvGame::MatchAction("sUActnForward") == 0 && FnvGame::ReadValue(restore, *forward);
 }
 
+#if defined(_M_IX86)
+bool CheckBoolValueAddress(Setting& setting)
+{
+    bool* const value = Setting::GetBoolValueAddress(&setting);
+    if (value != &setting.uValue.b || value != setting.Bool() || *value || setting.GetBoolValue())
+        return false;
+    *value = true;
+    if (!setting.GetBoolValue())
+        return false;
+
+    // A missing setting has its own writable byte, cleared on every null lookup.
+    bool* const missing = Setting::GetBoolValueAddress(nullptr);
+    if (!missing || missing == value || *missing)
+        return false;
+    *missing = true;
+    if (Setting::GetBoolValueAddress(nullptr) != missing || *missing || !*value)
+        return false;
+    *setting.Bool() = false;
+    return !*value && !setting.GetBoolValue();
+}
+
+#endif
 bool CheckGameSettings()
 {
     struct Item { const char* key; Setting* object; float expected; };
@@ -352,6 +374,17 @@ int wmain(int argc, wchar_t** argv)
     auto& main = *SettingT<INISettingCollection>::GetCollection();
     auto& pref = *SettingT<INIPrefSettingCollection>::GetCollection();
     auto& render = FnvStartup::RendererSettings();
+#if defined(_M_IX86)
+    if (render.GetPtr("bUseWaterDisplacements:Water") != &g_011c7ac4 ||
+        pref.GetPtr("bUseWaterDisplacements:Water") ||
+        pref.GetPtr("bTrueIronSights:GamePlay") != &g_011d898c ||
+        pref.GetPtr("bDisableDynamicCrosshair:GamePlay") != &g_011d8a0c)
+        return 28;
+    constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
+    if (main.GetPtr(unloadKey) != &g_011c3d40 || pref.GetPtr(unloadKey) || render.GetPtr(unloadKey) ||
+        g_011c3d40.IsPrefSetting() || !CheckBoolValueAddress(g_011c3d40))
+        return 25;
+#endif
     if (!g_011cdd78.String() || std::strcmp(g_011cdd78.String(), "Characters\\_1stPerson\\Skeleton.NIF") ||
         main.GetPtr("sFirstPersonSkeleton") || pref.GetPtr("sFirstPersonSkeleton") ||
         render.GetPtr("sFirstPersonSkeleton") || g_011cdd78.IsPrefSetting())
@@ -382,6 +415,10 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("MESSAGES", "bBlockMessageBoxes", "1", ini) ||
         !::WritePrivateProfileStringA("Audio", "iRadioUpdateInterval", "120", ini) ||
         !::WritePrivateProfileStringA("General", "bDefaultCOCPlacement", "1", ini) ||
+#if defined(_M_IX86)
+        !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "0", prefs) ||
+#endif
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMilliseconds", "2", ini) ||
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMillisecondsLoadingQueuedPriority", "12", ini) ||
         !g_011d71a0.GetBoolValue() ||
@@ -401,8 +438,17 @@ int wmain(int argc, wchar_t** argv)
         return 3;
 
     main.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(ini);
+#if defined(_M_IX86)
+    if (!g_011c3d40.GetBoolValue())
+        return 26;
+#endif
     render.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(prefs);
     pref.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(prefs);
+#if defined(_M_IX86)
+    if (!*Setting::GetBoolValueAddress(&g_011c3d40))
+        return 27;
+    std::puts("Boolean settings: writable value, null reset and main-only bPreemptivelyUnloadCells passed.");
+#endif
     if (*g_011c3ec0.Float() != 7.25f || *g_011c3d0c.Float() != 4.5f || *g_011c3d78.Float() != 6.75f)
         return 22;
     if (*g_011cc2e8.Int() != 4)
@@ -433,6 +479,9 @@ int wmain(int argc, wchar_t** argv)
     *g_011c77b4.Bool() = true;
     *g_011c73dc.Int() = 1920;
     if (!FnvStartup::WritePreferences() ||
+#if defined(_M_IX86)
+        ::GetPrivateProfileIntA("General", "bPreemptivelyUnloadCells", 1, prefs) != 0 ||
+#endif
         ::GetPrivateProfileIntA("Display", "bFull Screen", 0, prefs) != 1 ||
         ::GetPrivateProfileIntA("Display", "iSize W", 0, prefs) != 1400)
         return 8;

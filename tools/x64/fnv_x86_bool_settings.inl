@@ -1,0 +1,17 @@
+// Win32 PC: 0045CF30 registers Main, 00709F00 Prefs. Water displacement
+// belongs to the renderer collection, not the preference collection.
+FNV_SETTING(011c3d40, Main, "bPreemptivelyUnloadCells:General", 0)
+FNV_SETTING(011c7b98, Main, "bUsePerWorldSpaceWaterNoise:Water", 1)
+FNV_SETTING(011cb4d4, Main, "bShowChallengeUpdates:GamePlay", 1)
+FNV_SETTING(011cb99c, Main, "bFaceGenTexturing:General", 1)
+FNV_SETTING(011d8680, Main, "bUseDistantTrees:TerrainManager", 1)
+FNV_SETTING(011d869c, Main, "bUseDistantObjectBlocks:TerrainManager", 1)
+FNV_SETTING(011d86ac, Main, "bUseNewTerrainSystem:TerrainManager", 1)
+FNV_SETTING(011d898c, Prefs, "bTrueIronSights:GamePlay", 1)
+FNV_SETTING(011d8a0c, Prefs, "bDisableDynamicCrosshair:GamePlay", 0)
+FNV_SETTING(011db620, Main, "bUseRenderedTerminals:RenderedTerminal", 1)
+FNV_SETTING(011de29c, Main, "bAllowScriptedAutosave:SaveGame", 1)
+FNV_SETTING(011de4e8, Main, "bDebugSaveBuffer:Debug", 0)
+FNV_SETTING(011df214, Main, "bTaskletActorHavokSync:General", 1)
+FNV_SETTING(011df7f8, Main, "bDisableAllGore:General", 0)
+FNV_SETTING(011c7ac4, Renderer, "bUseWaterDisplacements:Water", 1)
