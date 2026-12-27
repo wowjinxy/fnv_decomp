@@ -21,6 +21,8 @@ def run():
     pos = size.index('sub854.RemoveAll();')
     read = size[pos:size.index('\n        }', pos)]
     manager = source(SHARED + 'tessaveloadgame.cpp')
+    create = manager[manager.index('    a78 = new Array('):manager.index('    ourMemset(&unk98')]
+    destroy = manager[manager.index('    if (field78)'):manager.index('    if (field1c4)')]
     transfers = '\n'.join(method(manager, 'void TESForm::' + op + 'GameDataOLD(')
                           for op in ('Save', 'Load'))
     transfers += '\n' + method(source(SHARED + 'tesform.cpp'), 'bool TESForm::LoadNumericID(')
@@ -103,10 +105,16 @@ int main()
     assert(map.GetAt(1, value) && value == 254);
     form.load(map, empty);
     form.check(map, empty, sizeof(empty));
-    NumericIdStorage ids(100, 50);
-    stream.m_pNumericIDArray = &ids;
+    using Array = NumericIdStorage;
+    Array *a78, *a7c;
+''' + create + r'''
+    stream.m_pNumericIDArray = a78;
+    stream.m_pWorldSpaceIDArray = a7c;
+    Array& ids = *a78;
     stream.m_bUseNumericIDArray = true;
-    ids.SetAtGrow(0, 0);
+    assert(a78 != a7c && ids.m_uiMaxSize == 100 && ids.m_uiGrowBy == 50);
+    assert(ids.m_pBase[0] == 0 && a7c->m_pBase[0] == 0);
+    assert(a7c->m_uiMaxSize == 5 && a7c->m_uiGrowBy == 1 && a7c->m_uiSize == 1);
     assert(ids.m_uiSize == 1 && ids.m_uiESize == 0);
     map.SetAt(0x01000421, 127);
     map.SetAt(0xff000003, 99);
@@ -156,6 +164,19 @@ int main()
     assert(ids.m_uiMaxSize == 3 && ids.m_uiSize == 3 && ids.m_uiESize == 1);
     ids.SetSize(0);
     assert(!ids.m_pBase && !ids.m_uiSize && !ids.m_uiESize);
+    a7c->SetAtGrow(1, 0x1000033);
+    a7c->m_pBase[2] = 0x778899;
+    auto old = a7c->m_pBase;
+    a7c->ClearSaveIDs();
+    assert(a7c->m_pBase == old && a7c->m_uiMaxSize == 5);
+    assert(!a7c->m_uiSize && !a7c->m_uiESize && !old[0] && !old[1] && old[2] == 0x778899);
+    a7c->ClearSaveIDs();
+    a7c->SetAtGrow(0, 0);
+    a7c->SetAtGrow(1, 0xffffffff);
+    assert(a7c->m_uiSize == 2 && a7c->m_uiESize == 1 && a7c->m_pBase == old);
+    Array* field78 = stream.m_pNumericIDArray;
+    Array* field7c = stream.m_pWorldSpaceIDArray;
+''' + destroy + r'''
 }
 '''
     cl, env = find_msvc('x86')

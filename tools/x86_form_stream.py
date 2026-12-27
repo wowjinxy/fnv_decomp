@@ -47,7 +47,32 @@ def numeric_ids(text):
     return text
 
 
+def manager_tables(text):
+    # 00856380 and 00856870: only these two fields are large scalar arrays.
+    text = block(text, 'struct Array\n', 'struct Scope\n',
+                 'using Array = ::NiTLargePrimitiveArray<unsigned>;\n')
+    text = edit(text, 'extern FUN_00856380* DAT_011de45c;\n', '')
+    text = edit(text, '    DAT_011de45c = this;',
+                '    ::g_TESSaveLoadGame = reinterpret_cast<::TESSaveLoadGame*>(this);')
+    text = edit(text, '->FUN_00864240(0, 0);', '->SetAtGrow(0, 0);', 2)
+    text = edit(text, '    void ClearItems();\n', '')
+    for offset in ('78', '7c'):
+        text = edit(text, f'OwnedObject856870* field{offset};',
+                    f'::NiTLargePrimitiveArray<unsigned>* field{offset};')
+        text = edit(text, f'field{offset}->ClearItems();', f'field{offset}->ClearSaveIDs();')
+    return text + '''
+static_assert(offsetof(SaveManager::FUN_00856380, a78) == 0x78);
+static_assert(offsetof(SaveManager::FUN_00856380, a7c) == 0x7c);
+static_assert(offsetof(SaveManager::FUN_00856380, b81) == 0x81);
+static_assert(offsetof(fnv_00856870::FUN_00856870, field78) == 0x78);
+static_assert(offsetof(fnv_00856870::FUN_00856870, field7c) == 0x7c);
+'''
+
+
 def port_form_stream(text, path):
+    if path == 'include/NiTLargePrimitiveArray.h':
+        return edit(text, '    virtual ~NiTLargePrimitiveArray();',
+                    '    virtual ~NiTLargePrimitiveArray();\n    void ClearSaveIDs();')
     if path in ID_CALLERS:
         return form_id_callers(text, path)
     if path == 'src/fallout/misc/saveload/bgssavegamebuffer.cpp':
@@ -85,7 +110,7 @@ void TESForm::SaveNumericID(void* data, unsigned int size)
     bool LoadNumericID(void* data, unsigned int size);
     unsigned char cFormType;''')
     if path == SHARED + 'tessaveloadgame.cpp':
-        text = numeric_ids(text)
+        text = manager_tables(numeric_ids(text))
         text = edit(text, 'struct FUN_00857bd0\n',
                     'void* __cdecl __memcpy(void*, const void*, unsigned int);\nstruct FUN_00857bd0\n')
         # Both wrappers leave the form alone and use the global cursor.

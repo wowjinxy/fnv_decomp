@@ -7442,3 +7442,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: trace numeric array construction, ownership and initial zero slot
   in the save manager before replacing its detached views.
   Link log SHA256: a4c4d3518cce70224ef0d71dc864700bb3de97b59de6b78bdd8889b4604dea77.
+
+### 2026-12-27: Win32 save manager ID table lifetime
+
+* 00856380 publishes the manager at 011DE45C, then constructs separate
+  100/50 and 5/1 unsigned tables, seeding both with zero. 00856870 clears
+  each before virtual deletion. 00863DB0 matches all 80 PC bytes; this
+  is not the reference-releasing RemoveAll at 00A64250.
+* 188 prior function bodies preserved across two units. Five offsets
+  checked. Player map /Od and /O2 ran the generated table setup/teardown
+  snippets and verified capacity, untouched slack and reuse. Other save
+  manager dependencies remain; no complete manager or game startup test.
+* Strict ncmp27wm -> ncmp27wn: 117823 -> 117819 (-4), 151260 -> 151256
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 00861C60 / 00861CD0 world-space indices.
+  Link log SHA256: 798e67a7be3780f376088f2dba56adc3407a6daa2da9c2d2098dc3da4b427245.

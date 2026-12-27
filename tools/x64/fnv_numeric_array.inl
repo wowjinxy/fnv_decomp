@@ -21,6 +21,15 @@ template<> NumericIdStorage::NiTLargePrimitiveArray(unsigned capacity, unsigned 
 template<> NumericIdArray::~NiTLargeArray() { _NiFree_00aa10f0(m_pBase); }
 template<> NumericIdStorage::~NiTLargePrimitiveArray() {}
 
+// 00863DB0: clear scalar IDs, not the pointer releases at 00A64250.
+template<> void NumericIdStorage::ClearSaveIDs()
+{
+    for (unsigned i = 0; i < m_uiSize; ++i)
+        m_pBase[i] = 0;
+    m_uiSize = 0;
+    m_uiESize = 0;
+}
+
 // @fnv 0x00864280
 template<> void NumericIdArray::SetSize(unsigned capacity)
 {
