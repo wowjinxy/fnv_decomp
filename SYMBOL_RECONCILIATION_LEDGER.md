@@ -8942,3 +8942,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   00C8CDF0 before consolidating the rigid body copies. Defer interleaved
   frame lookup: the PC routine clamps and dispatches via a virtual slot.
   Link log SHA256: f7f50d078ae02cd6d9531494e956468ab389efc2c569f7e9986df2d176cfaa9f.
+
+### 2026-12-27: Win32 rigid body motion and clone scaling
+
+* Keep 2920's motion test (00C8CCE0: 1, 2, 3, 6) and scale helper
+  (00C8F2A0 calls 00C8CDF0). The PC multiplies twice before spilling
+  the factor: scale cubed on the 3x3 at +70, linear on all four +A0
+  lanes and +B0. Neither old copy had the second multiply. Preserve
+  the three matrix padding lanes. Both keyframe entries remain in 2921.
+* test_x86_rigid_owners passed /Od and /O2: 21 motion values, eight
+  factors against x87 with full record comparison. 135 other retained
+  routines and relocations match, same external set. Gamebryo 0/0 and
+  CRT passed. Strict ncmp27ztl -> ncmp27ztm: 286 -> 284 duplicates
+  (484 -> 482 reports), unchanged 117099 unresolved (149472 mentions),
+  1383 startup names and 7203 sections. Still LNK1120.
+* Next: 2875 owns both Hull::ProcessEntries plane calls to 00E2CFE0;
+  compare Face::ComputePlane variants for degenerate faces. Do not
+  consolidate the E6 staging context placeholders as implementations:
+  00E62AF0 calls 00E62AC0 and 00E7AED0 calls mapped 00E7ACB0 twice.
+  Link log SHA256: ccd471ddfb185965c36030d14ed38278f4e4918d13f1ac6dafebc46c9cf6c4fd.

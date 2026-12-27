@@ -20,6 +20,9 @@ WAVELET = ANIMATION + 'waveletcompressed/hkawaveletcompressedanimation'
 KNOT_SPAN = '__declspec(noinline) int __cdecl FindKeyInterval('
 BLOCK_INFO = '__declspec(noinline) void HostE2FB::hkaWaveletCompressedAnimation_getBlockDataAndSize('
 PRELOAD = 'void __stdcall sse_preload_quad('
+RIGID = 'src/unmapped/bhkrigidbody'
+SCALE = '__declspec(noinline) void ScaledBody::Scale('
+DYNAMIC = 'bool __cdecl bhkRigidBody_IsMotionTypeDynamic('
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -28,6 +31,7 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    RIGID + '_rtm_variant.cpp': (SCALE, DYNAMIC),
     # readKnots (00E32F10) and getMaxSizeOfCombinedDataChunks
     # (00E2FB30) use their base units' span and DMA helpers.
     SPLINE + '_gs_ehsc_nogs_noehsc_variant.cpp': (KNOT_SPAN,),
@@ -96,6 +100,15 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == RIGID + '.cpp':
+        # 00C8CDF0: two x87 multiplies before the float spill, so
+        # the 3x3 matrix uses scale cubed, not the squared intermediate.
+        old = definition(text, SCALE)
+        square = 'float s2 = afScale * afScale;'
+        if old.count(square) != 1 or old.count('*= s2;') != 3:
+            raise ValueError('Unexpected rigid body scale implementation')
+        new = old.replace(square, 'float cube = static_cast<float>(double(afScale) * afScale * afScale);')
+        text = text.replace(old, new.replace('*= s2;', '*= cube;'), 1)
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
     return text
