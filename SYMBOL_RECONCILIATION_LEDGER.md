@@ -8141,3 +8141,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120. Next: reader
   construction, virtual dispatch, TGA input and palette release.
   Link log SHA256: f99dd1acb9e1a07c66a1caea2fee16de7e35d54938add3fd5e53ccdad2967fe9.
+
+### 2026-12-27: Win32 floating-point pixel formats and DX9 templates
+
+* The compiled half and float descriptors (one, two and four channels)
+  match the six 68-byte PC records 011AA570 through 011AA6D8. Checked
+  five already-owned palette, RGB and DXT descriptors the same way.
+  00E6DFC0, 00A8C1E0, 00A786E0, 00A78910 and 00E7C1E0 reference the
+  corresponding records. No external definitions lost in five rebuilt
+  objects. Verified all 35 redirections: 23 keep the original instruction
+  bytes; the 12 in 00E7C1E0 shift by two bytes with its smaller prologue.
+  That routine now uses CRT memcpy for 0x44 bytes, then writes format
+  at +0xC and zero at +0x10 as before. No template is modified.
+* Win32 /Od and /O2 checked component layout and unused channels, TGA
+  rows, DXT, packed pixels, reader-list and checkerboard regressions.
+  Strict ncmp27yf -> ncmp27yg: 117397 -> 117374 (-23), 150366 -> 150337
+  mentions, none added. Same 525 duplicates, 1384 startup names and
+  7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
+  Next: DDS normalization, image reader dispatch and TGA ownership.
+  Link log SHA256: 42124c508344ad5328ec7048977f631ab4b9e8f14c03d6acebeebeeb3b6b4722.

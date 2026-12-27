@@ -27,6 +27,9 @@ NAMES = {
     'gNiPoint3StartupSrc': 'Rgba32', 'SOURCE_FORMAT_RGB': 'Rgba32',
     'kScreenshotPixelFormat': 'Rgb24',
     'DAT_011aa498': 'Dxt1', 'DAT_011aa4e0': 'Dxt3', 'DAT_011aa528': 'Dxt5',
+    'DAT_011aa570': 'Rgba32F', 'DAT_011aa5b8': 'Rgba16F',
+    'DAT_011aa600': 'R32F', 'DAT_011aa648': 'Rg16F',
+    'DAT_011aa690': 'Rg32F', 'DAT_011aa6d8': 'R16F',
     'kDXT1': 'Dxt1', 'kDXT3': 'Dxt3', 'kDXT5': 'Dxt5',
     'g_kFmtDXT1_a78a50': 'Dxt1', 'g_kFmtDXT3_a78a50': 'Dxt3', 'g_kFmtDXT5_a78a50': 'Dxt5',
 }
@@ -61,6 +64,20 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 def pixel_formats(text, path):
     text = texture_codec(text, path)
+    if path == 'src/staging/blk_00e60000_o2.cpp':
+        # 00E7C1E0 copies 17 words before stamping the output's renderer
+        # hint and extra data. Copy representations, not type-punned objects.
+        for suffix in ('210', '2a0', '498', '4e0', '528', '570', '5b8',
+                       '600', '648', '690', '6d8'):
+            old = 'DAT_011aa' + suffix
+            text = edit(text, f'extern const PixelTemplate {old};\n', '')
+            text = edit(text, f'pTemplate = &{old};', f'pTemplate = &FnvPixel::{NAMES[old]};',
+                        2 if suffix == '5b8' else 1)
+        text = edit(text, '    const PixelTemplate* pTemplate;', '''    static_assert(sizeof(PixelTemplate) == sizeof(NiPixelFormat) && sizeof(PixelTemplate) == 68);
+    static_assert(offsetof(PixelTemplate, field0c) == 12 && offsetof(PixelTemplate, field10) == 16);
+    const void* pTemplate;''')
+        text = edit(text, '    output = *pTemplate;', '    ::memcpy(&output, pTemplate, sizeof(output));')
+        return '#include "fnv_pixel_formats.h"\n#include <stddef.h>\n#include <string.h>\n' + text
     if path == MAIN + 'niddsreader.cpp':
         text = dds_bits(text)
     if path == 'include/NiPixelFormat.h':

@@ -82,6 +82,24 @@ static void CheckReaders()
 static void CheckPackedColors()
 {
     using F = NiPixelFormat;
+    const F* floating[] = {&FnvPixel::R16F, &FnvPixel::Rg16F, &FnvPixel::Rgba16F,
+                           &FnvPixel::R32F, &FnvPixel::Rg32F, &FnvPixel::Rgba32F};
+    for (unsigned i = 0; i < 6; ++i) {
+        const auto& f = *floating[i];
+        const unsigned channels = 1u << (i % 3);
+        const unsigned bits = i < 3 ? 16 : 32;
+        assert(f.m_ucBitsPerPixel == bits * channels);
+        assert(f.m_eFormat == (channels == 4 ? F::FORMAT_RGBA :
+                               channels == 2 ? F::FORMAT_TWO_CHANNEL : F::FORMAT_ONE_CHANNEL));
+        assert(f.m_uiRendererHint == 0xffffffffu && f.m_uiExtraData == 0);
+        for (unsigned c = 0; c < 4; ++c) {
+            const auto& channel = f.m_akComponents[c];
+            assert(channel.m_eComponent == (c < channels ? static_cast<F::Component>(c) : F::COMP_EMPTY));
+            assert(channel.m_eRepresentation == (c >= channels ? F::REP_UNKNOWN :
+                                                  bits == 16 ? F::REP_HALF : F::REP_FLOAT));
+            assert(channel.m_ucBits == (c < channels ? bits : 0) && channel.m_bSigned);
+        }
+    }
     F rgb565{F::FORMAT_RGB, 16, {F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
         {F::COMP_GREEN, F::REP_FIXED, 6, true, 0}, {F::COMP_RED, F::REP_FIXED, 5, true, 0},
         {F::COMP_EMPTY, F::REP_UNKNOWN, 0, true, 0}};
