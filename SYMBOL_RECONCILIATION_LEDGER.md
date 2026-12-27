@@ -6477,3 +6477,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 persists. Next: check whether earlier Win32 warning work
   survived in this native build; the two startup names reappear here.
   Link log SHA256: 5391945148074ee4db5e03454037f43415515cde5e6333e006431fc16b0e2874.
+
+### 2026-12-27: Win32 restore PC warning service from integration E371
+
+* Adapted 352c8929 from win32/gamebryo-integration-20261219 to the
+  native x86 generator. The matching tree, x64 and the separate no-arg
+  counter are untouched. PC 005B5E40 returns zero without reading inputs.
+  Verified 23 contexts at 011AC320 and all four local message strings.
+  Prior objects had 415 Warning and 113 FNV_Warning calls. Missing unit
+  maps checked directly: 008D0BA6 and 007D345B both call 005B5E40.
+  Seven numeric calls including both dialogue cases now pass context
+  separately. Existing external function bytes retained in all five units.
+* Default object has no debug output dependency. Also compiled the full
+  owner with /DFNV_TRACE_WARNINGS=1. test_warning_trace passed /Od and
+  /O2 with tracing off and on, literal percent text, truncation and saved
+  last error. CRT checks and 14-provider Gamebryo (0/0) passed.
+* Strict ncmp27ub -> ncmp27uc: 118770 -> 118761 (-9), 152838 -> 152658
+  mentions, no additions, same 526 duplicates and 3020 inputs. Startup
+  1409 -> 1407 (only FNV_Warning and Warning at depths 4 and 5), 7186
+  sections. Still LNK1120. Next: verify the base-form type getter and
+  the bound-object declarations on this native branch.
+  Link log SHA256: 40a6502d0a894ac881f1c330a437ee3555a9d6bd5ef1f29f8a18021d597e3105.
