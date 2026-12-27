@@ -8961,3 +8961,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   consolidate the E6 staging context placeholders as implementations:
   00E62AF0 calls 00E62AC0 and 00E7AED0 calls mapped 00E7ACB0 twice.
   Link log SHA256: ccd471ddfb185965c36030d14ed38278f4e4918d13f1ac6dafebc46c9cf6c4fd.
+
+### 2026-12-27: Win32 hull face plane owner
+
+* 2875 has both calls from 00E2D440 to 00E2CFE0. Retain its matching
+  cross product, reciprocal-square-root refinement, zero mask, and
+  distance at +40. No variant calls. test_x86_hull_plane passed /Od and
+  /O2 for both windings, repeated and collinear vertices, distance,
+  returned first vertex, unchanged edge pointers and flags.
+* 72 retained C++ bodies and both mapped C routines unchanged including
+  relocations. The two unused local dot3 helpers dropped with their sole
+  callers. Gamebryo 0/0 and CRT passed. Strict ncmp27ztm -> ncmp27ztn:
+  284 -> 283 duplicates (482 -> 480 reports), same 117099 unresolved
+  (149467 mentions), 1383 startup names and 7203 sections. LNK1120.
+* Next: welding 2217-2219. PC 00DDEB70 calls the descending comparison
+  00DDCDA0; 00DDED60 calls 00DDCE80 for a separate strict tolerance
+  comparison at +8 (0.001f). Check equality and unordered inputs.
+  Link log SHA256: b00eb3bf0b7a65d94576520446920e4c0f03e52dc402c1a6940a01de6713c0cb.

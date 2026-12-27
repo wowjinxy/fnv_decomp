@@ -23,6 +23,8 @@ PRELOAD = 'void __stdcall sse_preload_quad('
 RIGID = 'src/unmapped/bhkrigidbody'
 SCALE = '__declspec(noinline) void ScaledBody::Scale('
 DYNAMIC = 'bool __cdecl bhkRigidBody_IsMotionTypeDynamic('
+HULL = 'src/staging/blk_00e20000_od_o2_nood_variant'
+FACE_PLANE = ('Vertex* Face::ComputePlane()',)
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -31,6 +33,9 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # Keep both 00E2D440 calls and the 00E2CFE0 helper together.
+    HULL + '_gs_nogs_rtm_variant.cpp': FACE_PLANE,
+    HULL + '_rtm_variant.cpp': FACE_PLANE,
     RIGID + '_rtm_variant.cpp': (SCALE, DYNAMIC),
     # readKnots (00E32F10) and getMaxSizeOfCombinedDataChunks
     # (00E2FB30) use their base units' span and DMA helpers.
