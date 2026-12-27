@@ -8594,3 +8594,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   no new names, startup unchanged 1383 and 7203 sections. LNK1120 on
   3020 inputs. Next review MiddleHighProcess 371/373. No x64 measurement.
   Link log SHA256: 082e84810f61be62eb7ca025b9e591725868351dc48c0b29fc4c94035c4011d8.
+
+### 2026-12-27: Win32 MiddleHighProcess shared helpers
+
+* 371 owns the four source-, code- and relocation-identical methods:
+  package target, TryLock, queued item save and inventory state load.
+  373 retains 91B700 EvaluateOrderAcquireList. All 240 retained decorated
+  routines matched prior bytes and references; no decorated names lost.
+  Leave CheckforNewPackage, LoadSitSleepIdle, ProcessActivate and
+  ProcessEscortOneHour separate pending review of differing calls.
+* tools/test_x86_process_owners.py passed /Od and /O2 for null/valid
+  target, lock receiver and BOOL conversion (including 256) using a
+  recorded callback. No save/load runtime claim. No Bethesda module
+  input changed. Gamebryo 0/0 and CRT passed.
+* Strict ncmp27zsj -> ncmp27zsk: duplicates 403 -> 399 (738 -> 734
+  reports), no additions. Unresolved 117149 unchanged (149854 -> 149844
+  mentions), 1383 startup blockers, 7203 sections. Still LNK1120 with
+  3020 inputs. 126 fewer duplicate names than ncmp27zsb. No x64 change.
+  Link log SHA256: 5ff9a6f69f7bfeb76ccc5bf021839308c244814db7c22d02913671c2a8df9cb5.
