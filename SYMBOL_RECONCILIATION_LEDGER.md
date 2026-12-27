@@ -7422,3 +7422,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: numeric ID array growth and
   00857A10 / 00857AA0 stream operations.
   Link log SHA256: 517498636ec7bfadc8f8f0ef5917bea361a556e8fa3e01a77a69410243e703d6.
+
+### 2026-12-27: Win32 remapped save IDs and large scalar array
+
+* TESForm 00484D20 / 00484D40 now forward to 00857A10 / 00857AA0.
+  Keep generated IDs intact, map table entries through 00861B70 / 00861C00,
+  and distinguish whole-word saves from loads that copy partial tails and
+  report lost nonzero IDs. Preserve the PC index > size check. The unsigned
+  array now uses the Gamebryo allocator and effective element counts.
+* Rejected ncmp27wl: two old wrapper names still had consumers. Traced
+  those 19 calls in six additional files. Across 13 rebuilt units, 1143
+  retained external bodies have unchanged code bytes. The replacements
+  cover 35 reads, 34 writes and 11 location lookups. Player map, real ID
+  remapping, growth, lost IDs and stream boundary tests passed /Od and /O2
+  with fixture manager setup. Not an in-game save test.
+* Strict ncmp27wk -> ncmp27wm: 117835 -> 117823 (-12), 151276 -> 151260
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: trace numeric array construction, ownership and initial zero slot
+  in the save manager before replacing its detached views.
+  Link log SHA256: a4c4d3518cce70224ef0d71dc864700bb3de97b59de6b78bdd8889b4604dea77.
