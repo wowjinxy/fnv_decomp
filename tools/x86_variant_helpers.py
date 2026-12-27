@@ -51,9 +51,32 @@ EXTRA_METHODS = (
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
 )
 QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
+
+VIEWER = 'src/havok/physics/utilities/visualdebugger/viewer/'
+FORMAT_BLOCK = 'src/staging/blk_00e60000_o2'
+FORMAT_HELPERS = (
+    '__declspec(noinline) int __cdecl NiDX9SystemDesc_GetBPPFromFormat(int key)',
+    'int Owner::SelectFormatTileValue_Thunk(int iArg)',
+    'extern float __declspec(noinline) helper()',
+)
+
+
+def viewer_owner(address):
+    # The base unit owns the mapped secondary-base thunk. Only its
+    # factory should instantiate the corresponding static object.
+    return (f'Own_{address}::Own_{address}()',
+            f'void Own_{address}::key_fn()',
+            f'Own_{address}* make_{address}()')
+
+
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    VIEWER + 'dynamics/hkpsimulationislandviewer_gs_ehsc_nogs_noehsc_variant.cpp': viewer_owner('00d65210'),
+    VIEWER + 'dynamics/hkpworldviewerbase_rtm_variant.cpp': viewer_owner('00ddcd60'),
+    # The base owns the format lookup, tile thunk and helper's caller.
+    FORMAT_BLOCK + '_gs_ehsc_nogs_noehsc_variant.cpp': FORMAT_HELPERS,
+    FORMAT_BLOCK + '_gs_nogs_rtm_variant.cpp': FORMAT_HELPERS,
     # 00C80894 calls the list removal using MemoryManager at 011F6238.
     # 00C85D20 always calls slot 49, even without an attached object.
     WORLD + '_gs_nogs_rtm_variant.cpp': WORLD_HELPERS,
@@ -98,8 +121,8 @@ COPIES = {
         ('inline void hkVector4::broadcast(',),
     'src/havok/common/geometryutilities/misc/hkgeometryutils_gs_nogs_variant_rtm_variant.cpp':
         ('__forceinline void hkVector4::broadcast(',),
-    'src/havok/physics/utilities/visualdebugger/viewer/vehicle/hkpvehicleviewer_ehsc_noehsc_variant_rtm_variant.cpp':
-        ('inline void hkVector4::broadcast(',),
+    VIEWER + 'vehicle/hkpvehicleviewer_ehsc_noehsc_variant_rtm_variant.cpp':
+        ('inline void hkVector4::broadcast(',) + viewer_owner('00d63e00'),
     # Keep the direct column-zero view in hkpboxboxcollisiondetection.
     # The translation at +0x30 must also be reachable as column 3.
     'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp':
@@ -108,8 +131,8 @@ COPIES = {
         ('__forceinline const hkVector4& hkTransform::getColumn(',),
     'src/havok/physics/dynamics/motion/util/hkprigidmotionutil_rtm_variant.cpp':
         ('__forceinline const hkVector4& hkTransform::getColumn(',),
-    'src/staging/blk_00e60000_o2_rtm_variant.cpp':
-        ('__forceinline const hkVector4& hkTransform::getColumn(',),
+    FORMAT_BLOCK + '_rtm_variant.cpp':
+        ('__forceinline const hkVector4& hkTransform::getColumn(',) + FORMAT_HELPERS,
     # Keep the PC virtual +0x214 dispatch and controller +0x410 field
     # in middlehighprocess.cpp. The variant owns acquisition at 0091B700.
     'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': (
@@ -143,6 +166,8 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == FORMAT_BLOCK + '.cpp' or FORMAT_HELPERS[0] in COPIES.get(path, ()):
+        text = connect_format_lookup(text, path)
     if path == WORLD + '.cpp':
         text += CONTROLLER_LIFETIME
     if path == ITERATORS + '.cpp':
@@ -174,6 +199,22 @@ def variant_helpers(text, path):
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
     return text
+
+
+def connect_format_lookup(text, path):
+    from x86_doors import edit
+    # 00E7AF05 / 00E7AF49 and 00E7BA0E all call the mapped 00E7ACB0.
+    # The staging switch disagrees even for DXT1 and format 21.
+    name = 'NiDX9SystemDesc_GetBPPFromFormat'
+    qualified = '::fnv_00e7acb0::texture_format_entry::' + name
+    if path == FORMAT_BLOCK + '.cpp':
+        text = edit(text, definition(text, FORMAT_HELPERS[0]), '')
+        text = edit(text, name + '(item->m_key)', qualified + '(item->m_key)', 2)
+    if path != FORMAT_BLOCK + '_gs_ehsc_nogs_noehsc_variant.cpp':
+        text = edit(text, 'int __cdecl ' + name + '(int name) throw();', '')
+        text = edit(text, name + '(d.format)', qualified + '(d.format)')
+    return ('namespace fnv_00e7acb0 { namespace texture_format_entry { int __cdecl '
+            + name + '(int); } }\n' + text)
 
 
 def connect_iterators(text):

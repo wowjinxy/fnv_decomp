@@ -1,4 +1,5 @@
-"""Exercise the surviving Win32 track and data helpers in isolation."""
+"""Check variant ownership and exercise retained Win32 helpers in isolation."""
+import ast
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -6,14 +7,80 @@ from tempfile import TemporaryDirectory
 from build_x64 import find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
-from x86_variant_helpers import COPIES, SIMULATION, SOLVER, TRACK, definition
+from x86_variant_helpers import (COPIES, FORMAT_BLOCK, FORMAT_HELPERS, SIMULATION,
+                                 SOLVER, TRACK, VIEWER, definition, viewer_owner)
+
+
+def check_owners():
+    # A second expression resolving to an existing path silently drops
+    # the earlier rules. Compare the literal entry count to the live keys.
+    tree = ast.parse(Path(__file__).with_name('x86_variant_helpers.py').read_text(encoding='utf8'))
+    mapping, = (n.value for n in tree.body if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == 'COPIES' for t in n.targets))
+    assert len(mapping.keys) == len(COPIES), 'duplicate path in COPIES'
+    for base, address in (('dynamics/hkpsimulationislandviewer', '00d65210'),
+                          ('dynamics/hkpworldviewerbase', '00ddcd60'),
+                          ('vehicle/hkpvehicleviewer', '00d63e00')):
+        primary = source(VIEWER + base + '.cpp')
+        variant, = (path for path in COPIES if path.startswith(VIEWER + base + '_'))
+        secondary = source(variant)
+        for signature in viewer_owner(address):
+            definition(primary, signature)
+            assert signature not in secondary
+    variants = [p for p in COPIES if p.startswith(FORMAT_BLOCK + '_')]
+    assert len(variants) == 3
+    for path in variants:
+        secondary = source(path)
+        assert not any(signature in secondary for signature in FORMAT_HELPERS)
 
 
 def run():
+    check_owners()
+    formats = source(FORMAT_BLOCK + '.cpp')
     track = source(TRACK + '.cpp')
     data = 'src/havok/common/serialize/data/hkdataobject'
     obj = source(data + '.cpp')
-    code = '#include <cassert>\n'
+    code = '#include <cassert>\n#include <cstddef>\n'
+    code += 'namespace fnv_00e7acb0 { namespace texture_format_entry {\n'
+    code += definition(formats, 'int __cdecl NiDX9SystemDesc_GetBPPFromFormat(int aiFormat)') + '\n} }\n'
+    code += 'namespace format_test {\n'
+    code += formats[formats.index('struct Item\n{'):formats.index('struct PixelTemplate\n{')]
+    code += r'''
+int __cdecl MapCodeToIndex(int key) { return key; }
+void check() {
+    using fnv_00e7acb0::texture_format_entry::NiDX9SystemDesc_GetBPPFromFormat;
+    // Table selections at 00E7AD64, grouped by result in 00E7AD44.
+    const int expected[] = {
+        0,-1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+        24,32,32,16,16,16,16,8,8,16, 16,32,32,32,16,32,64,-1,-1,-1,
+        16,8,-1,-1,-1,-1,-1,-1,-1,-1, 8,16,8,-1,-1,-1,-1,-1,-1,-1,
+        16,16,32,32,32,-1,-1,32,-1,-1, 16,32,-1,16,-1,32,-1,32,-1,32,
+        16,16,32,32,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+        0,16,32,-1,-1,-1,-1,-1,-1,-1, 64,16,32,64,32,64,128,16
+    };
+    static_assert(sizeof(expected)/sizeof(int)==118);
+    for (int i=0;i<118;++i) assert(NiDX9SystemDesc_GetBPPFromFormat(i)==expected[i]);
+    assert(NiDX9SystemDesc_GetBPPFromFormat(-1)==-1);
+    assert(NiDX9SystemDesc_GetBPPFromFormat(118)==-1);
+    Item first{0x31545844,1,0}, second{21,0,1};
+    Node tail{nullptr,0,&second}, head{&tail,0,&first};
+    TexFormatList list{};
+    list.m_pFirstNode=&head;
+    assert(list.FindFormatValue(1,0)==first.m_key);
+    assert(list.FindFormatValue(1,32)==0);
+    assert(list.FindFormatValue(0,32)==21);
+}
+}
+'''
+    start = formats.index('namespace se695c0 {')
+    thunk = definition(formats, FORMAT_HELPERS[1])
+    code += formats[start:formats.index(thunk)] + thunk
+    code += r'''
+static_assert(offsetof(Owner, m_kBlock)==0x700);
+Block* received;
+int SelectFormatTileValue(int arg, Block* block) { received = block; return arg + 1; }
+}
+'''
     for text, names in ((track, ('StatsB0', 'StatisticsResult')),
                         (obj, ('ObjectValue', 'ValueHolder', 'FUN_00dba650_cls', 'DataClassResult'))):
         for name in names:
@@ -49,6 +116,9 @@ struct StateTable {
         code += definition(simulation, signature) + '\n'
     code += r'''
 int main() {
+    format_test::check();
+    se695c0::Owner owner{};
+    assert(owner.SelectFormatTileValue_Thunk(73)==74 && se695c0::received==&owner.m_kBlock);
     Node a{0, false}, b{1, true}, c{2, false};
     Constraint pairs[] = {{&a,&a}, {&a,&c}, {&a,&b}, {&b,&a}};
     List<SchemaRecord> records{};
@@ -99,9 +169,11 @@ int main() {
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
                             str(cpp), '/Fe:' + str(image), '/link', '/INCREMENTAL:NO', '/MACHINE:X86'],
                            cwd=tmp, env=env, check=True)
-            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
-            release_image(image)
-            print(f'Win32 /{opt}: solver partition, activation, track and data helpers passed')
+            try:
+                subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            finally:
+                release_image(image)
+            print(f'Win32 /{opt}: format, tile, solver, track and data helpers passed')
 
 
 if __name__ == '__main__':

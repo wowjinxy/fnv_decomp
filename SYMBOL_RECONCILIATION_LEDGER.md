@@ -9058,3 +9058,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Same 1383 startup names and 7203 sections. CRT and standalone Gamebryo
   0/0 passed. LNK1120 remains. Next: remaining multi-owner variants.
   Link log SHA256: a852054e277a15c7071c6a3cec73865328983689f45195dca4dde1431859ed0b.
+
+### 2026-12-27: Win32 Havok viewer and graphics helper owners
+
+* Island, world and vehicle viewer base units keep the constructors,
+  key methods and factories. Confirmed secondary-base adjustments of
+  40/8/44 against 00D65210, 00DDCD60 and 00D63E00. The forward targets
+  are unchanged; their unresolved implementations are not inferred here.
+* 00E7AF05, 00E7AF49 and 00E7BA0E call 00E7ACB0. Route both format
+  filters and display initialization to that entry, removing the wrong
+  partial global switch. Only those four objects referenced the global
+  symbol. Keep the tile and helper definitions once in 2891. The 552
+  retained code bodies matched after resolving string labels and the
+  three intentional call retargets. All previously defined mapped entries
+  remain. Win32 test_x86_variant_helpers /Od and /O2 passed, including
+  118 table cases, invalid formats, DXT1, both flags and the 00E695C0
+  +0x700 tile argument. Check the generator path count too: an earlier
+  viewer probe lost a rule to an overlapping file key (ztv SHA256
+  ef52665beaf4c424cb10480faea13efea369fa47d8d366297af161c2560782ae).
+* Strict ncmp27ztu -> ncmp27ztz (six ztx viewer objects plus four ztz
+  format objects): 266 -> 254 duplicates (450 -> 432 reports), unchanged
+  117095 unresolved (149428 mentions), unchanged 1383 startup names and
+  7203 sections. No additions. CRT and standalone Gamebryo 0/0 passed.
+  LNK1120 remains. Next: 2831-2834 pivot, transform and KD tree owners;
+  preserve the hidden single-byte result buffer at 00D98CA0.
+  Link log SHA256: 3174819e104c1185c6d9ccbf01dad4b3a5a8ca76251a05fc328db45e4cdf1007.
