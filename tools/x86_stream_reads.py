@@ -1,4 +1,6 @@
 """Win32 Gamebryo stream readers shared by the image and GPU cache code."""
+import re
+
 from x86_doors import block, edit
 
 CORE = 'src/gamebryo2.2/corelibs/'
@@ -57,10 +59,17 @@ struct ClsReader : NiImageReader''')
     unsigned char* palette;''')
     text = edit(text, 'w106, d16c);', 'w106, reinterpret_cast<int>(palette));')
     text = edit(text, 'm_pRayCursor', 'inputCapacity', 5)
+    # 0109F4B0 slots 2 and 3 are ReadImage and ReadHeader. The constructor
+    # at 00A8D750 also zeros five trailing bytes beyond the row decoder.
+    text = edit(text, '    int d174;\n', '    int d174;\n    unsigned char b178, b179, b17a, b17b, b17c;\n')
+    text = edit(text, '    unsigned char b178, b179, b17a, b17b;\n',
+                '    unsigned char b178, b179, b17a, b17b, b17c;\n')
     return edit(text, '// Reads pixel data from the stream into an image,', '''static_assert(offsetof(ClsReader, w106) == 0x106 && offsetof(ClsReader, b108) == 0x108);
 static_assert(offsetof(ClsReader, inputCapacity) == 0x160 && offsetof(ClsReader, m_buffer) == 0x164);
 static_assert(offsetof(ClsReader, paletteCapacity) == 0x168 && offsetof(ClsReader, palette) == 0x16c);
-static_assert(offsetof(ClsReader, m_fn170) == 0x170 && sizeof(ClsReader) == 0x178);
+static_assert(offsetof(ClsReader, m_fn170) == 0x170 && offsetof(ClsReader, b17c) == 0x17c);
+static_assert(sizeof(ClsReader) == sizeof(FUN_00a8d750) && sizeof(ClsReader) == 0x180);
+static_assert(offsetof(NiImageReader, m_kReadCriticalSection) == 0x80);
 
 void ClsReader::ReadPixels(NiBinaryStream* stream)
 {
@@ -68,6 +77,30 @@ void ClsReader::ReadPixels(NiBinaryStream* stream)
 }
 
 // Reads pixel data from the stream into an image,''')
+
+
+def reader_locks(text, bitmap=False):
+    slots = [('05c', 'Enter', 1 if bitmap else 4), ('100', 'Leave', 4 if bitmap else 11)]
+    if bitmap:
+        text = edit(text, '// @fnv 0x00a8e4b0',
+                    'static_assert(offsetof(BitmapReader, unk080) == 0x80);\n// @fnv 0x00a8e4b0')
+    else:
+        slots += [('054', 'Initialize', 1), ('058', 'Delete', 1)]
+        text = edit(text, '__declspec(dllimport) void __stdcall DeleteCriticalSection(void*);\n', '')
+        text = edit(text, 'DeleteCriticalSection((char*)this + 0x80);',
+                    '::DeleteCriticalSection(reinterpret_cast<FnvImageLock*>(m_kReadCriticalSection));')
+        text = edit(text, 'extern MemoryManager DAT_011f6238;', 'extern MemoryManager g_memoryManager;')
+        text = edit(text, 'DAT_011f6238.Deallocate(', 'g_memoryManager.Deallocate(', 2)
+    for suffix, name, calls in slots:
+        symbol = 'DAT_00fdf' + suffix
+        space = ' ' if bitmap else ''
+        text = edit(text, f'extern void{space}(__stdcall* {symbol})(void*);\n', '',
+                    1 if bitmap or calls == 1 else 4)
+        text, count = re.subn(symbol + r'\(([^()\n]+)\);',
+                              rf'::{name}CriticalSection(reinterpret_cast<FnvImageLock*>(\1));', text)
+        if count != calls or symbol in text:
+            raise ValueError(f'Unexpected {name}CriticalSection calls in image reader')
+    return '#include "fnv_image_reader_lock.h"\n' + text
 
 
 def port_stream_reads(text, path):
@@ -113,9 +146,9 @@ void __cdecl NiStreamLoadBinary_00a575b0(NiBinaryStream& stream, unsigned int& v
         return edit(text, 'NiStreamLoadBinary_00a575b0(pkFile, &uiVersion);',
                     'NiStreamLoadBinary_00a575b0(*pkFile, uiVersion);')
     if path == 'src/staging/blk_00a80000_o2.cpp':
-        return tga_palette(text)
+        return reader_locks(tga_palette(text), bitmap=True)
     if path == MAIN + 'niddsreader.cpp':
-        text = tga_reader(text)
+        text = reader_locks(tga_reader(text))
         text = edit(text, 'void __cdecl NiStreamLoadBinary_00a575b0(NiBinaryStream& kStream, unsigned int& uiValue);',
                     READS)
         text = edit(text, 'extern int DAT_010a2484;\n', '', 2)

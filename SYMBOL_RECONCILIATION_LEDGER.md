@@ -7982,3 +7982,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: map the image-reader locking calls to their Win32 imports.
   Link log SHA256: cff4124b8d56b245334abe7f5a18b12c800cc33bedc60c9a3b934c01d9d3d294.
+
+### 2026-12-27: Win32 image-reader lock imports
+
+* Confirmed PC import names at FDF054/58/5C/100 and +80 lock storage in
+  ten BMP, DDS and TGA routines. Use C-linkage stdcall imports. 00A8D850
+  releases palette and self via 011F6238. Table 0109F4B0 confirms that
+  00A8E120 and 00A8DCE0 share the object initialized by 00A8D750: both
+  reader views now include the five bytes at +178..17C beyond the fields
+  used for palette conversion. Checked +17C and 180h constructor size.
+* 1418/2732 retained all 176 compiled functions. Only 00A8E480's body
+  changed beyond relocations: MSVC omitted EH setup for the Windows
+  import, preserving the vptr store and +80 cleanup. test_x86_save_files
+  passed /Od and /O2 including recursive exclusion and release on a second
+  thread using the generated lock methods in isolated storage.
+* Strict ncmp27xw -> ncmp27xx: 117476 -> 117472 (-4), 150485 -> 150476
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: check image format globals against their PC initializers.
+  Link log SHA256: 32dbcfcbb865a7d6f62d2b69cd68af8ac5f8cba7ac28626235463422255fe837.

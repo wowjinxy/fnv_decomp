@@ -22,6 +22,14 @@ def run():
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     scalar = source('src/staging/blk_00a40000_o2.cpp')
     cache = source('src/gamebryo2.2/corelibs/nimain/nigpuprogramcache.cpp')
+    reader = source('src/gamebryo2.2/corelibs/nimain/niddsreader.cpp')
+    # Only instantiate lock storage. No image-reader vtable or format
+    # globals are required to exercise these four generated bodies.
+    locks = [method(reader, signature).replace(owner, 'ReaderLock')
+             for owner, signature in [('NiImageReader', 'inline NiImageReader::NiImageReader()'),
+                                      ('NiDDSReader', 'inline void NiDDSReader::Lock()'),
+                                      ('NiDDSReader', 'inline void NiDDSReader::Unlock()'),
+                                      ('FUN_00a8e480', 'FUN_00a8e480::~FUN_00a8e480()')]]
     operations = [
         method(source('src/staging/blk_00a80000_o2.cpp'), 'void FnvTga::ReadPalette('),
         method(scalar, 'void __cdecl ReadStreamBool('),
@@ -52,6 +60,8 @@ def run():
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include "fnv_image_reader_lock.h"
+#include <thread>
 #include <cassert>
 #include <cfloat>
 #include <cstdlib>
@@ -109,7 +119,17 @@ struct TESValueForm {
     unsigned prefix, iValue;
     void LoadGame_0048ea10(unsigned, unsigned);
 };
-''' + '\n'.join(operations) + '\n' + arrays + r'''
+struct ReaderLock {
+    unsigned char before[128];
+    alignas(CRITICAL_SECTION) unsigned char m_kReadCriticalSection[128];
+    ReaderLock();
+    ~ReaderLock();
+    void Lock();
+    void Unlock();
+};
+static_assert(offsetof(ReaderLock, m_kReadCriticalSection) == 0x80);
+static_assert(sizeof(FnvImageLock) == 24);
+''' + '\n'.join(locks + operations) + '\n' + arrays + r'''
 // Observe the two optional statistics calls without needing the menu.
 unsigned statCount;
 void FUN_008558a0::SetExtraDataString(int bytes, const char* text) {
@@ -201,6 +221,26 @@ static void CheckPalette()
 }
 
 int main() {
+    {
+        ReaderLock reader;
+        auto available = [&] {
+            bool got = false;
+            std::thread other([&] {
+                auto* cs = reinterpret_cast<CRITICAL_SECTION*>(reader.m_kReadCriticalSection);
+                got = TryEnterCriticalSection(cs) != 0;
+                if (got) LeaveCriticalSection(cs);
+            });
+            other.join();
+            return got;
+        };
+        reader.Lock();
+        reader.Lock();
+        assert(!available());
+        reader.Unlock();
+        assert(!available());
+        reader.Unlock();
+        assert(available());
+    }
     CheckPalette();
     CheckCacheReads();
     using namespace fnv_00861d10;
@@ -439,7 +479,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: ProgramFlow, save messages, buffers, revert, flags, versions, BSFile and short I/O passed')
+            print(f'Win32 /{opt}: image locks, palette, ProgramFlow, save messages, buffers, revert, flags, versions, BSFile and short I/O passed')
 
 
 if __name__ == '__main__':
