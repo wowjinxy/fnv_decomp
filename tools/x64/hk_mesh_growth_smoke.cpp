@@ -2,6 +2,8 @@
 #include <cstddef>
 #include <cstring>
 #include <xmmintrin.h>
+#include <intrin.h>
+#include <new>
 #include "hkMemoryRouter.h"
 #include "hkArray.h"
 #include "hkVector4.h"
@@ -13,8 +15,11 @@ static_assert(sizeof(MeshArray<int>) == 12 && sizeof(MeshTriangle) == 16);
 
 struct Heap : bhkMemoryAllocator {
     int allocations = 0, releases = 0, oldBytes = 0;
-    void* bufAlloc(int& bytes) override {
+    void* blockAlloc(int bytes) override {
         ++allocations;
+        return bhkMemoryAllocator::blockAlloc(bytes);
+    }
+    void* bufAlloc(int& bytes) override {
         bytes += 4;
         void* p = blockAlloc(bytes);
         std::memset(p, 0x5a, bytes);
@@ -155,6 +160,52 @@ static void testCallers(Heap& heap) {
     assert(ok && chain.count == 1 && storage[0] == 0);
 }
 
+static void checkGeometry(Heap& heap) {
+    using namespace fnv_00e237b0;
+    int a, b;
+    void* borrowed[] = {&a};
+    FUN_00e237b0_Owner owner{nullptr, {borrowed, 1, 0x80000001u}};
+    FUN_00e237b0_Input leaf{};
+    leaf.entry = &b;
+    const int before = heap.releases;
+    assert(owner.hkgpMeshInternals_SimpleCollector_addLeaf(&leaf) == 1.0);
+    assert(owner.list.size == 2 && owner.list.data != borrowed && heap.releases == before);
+    assert(owner.list.data[0] == &a && owner.list.data[1] == &b && borrowed[0] == &a);
+    heap.bufFree(owner.list.data, 4 * owner.list.capacityAndFlags);
+
+    FUN_00e25ba0_cls mesh{};
+    mesh.hkgpTriangulatorType_struct_hkgpTriangulatorBase_VertexBase_struct_hkgpTriangulatorBase_TriangleBase_struct_hkgpTriangulatorBase_DefaultEdgeData_struct_hkContainerHeapAllocator_struct_hkContainerHeapAllocator_1_createEdgeDataHashTable();
+    auto* t = mesh.m_pTable;
+    assert(t && t->m_uiItemCount == 0x407 && t->m_cap == 0x407 && !t->m_unk0C);
+    for (int i = 0; i < 0x407; ++i) {
+        auto& slot = t->m_pSlots[i];
+        assert(!slot.m_pData && !slot.m_unk04 && unsigned(slot.m_flags) == 0x80000000u);
+    }
+    const int freed = heap.releases;
+    heap.bufFree(t->m_pSlots, t->m_cap * 12);
+    heap.blockFree(t, 16);
+    assert(heap.releases == freed + 2);
+
+    FUN_00e22970_Item items[3]{};
+    items[2].m_data[11] = 909;
+    FUN_00e22970_Cls store{items, 1, int(0x80000001u)};
+    store.AppendItems(&heap, items + 1, 2);
+    assert(store.m_uiItemCount == 3 && store.m_pItems[2].m_data[11] == 909);
+    heap.bufFree(store.m_pItems, store.m_pRayCursor * 48);
+
+    S00e22640_Pair pairs[] = {{1,2},{3,4}};
+    S00e22640_Arr array{{nullptr,0,int(0x80000000u)}};
+    array.hkArrayBase_struct_hkgpMeshBase_Edge_append(&heap, pairs, 2);
+    assert(array.m_iElementCount == 2 && array.m_data[0].lo == 1 && array.m_data[1].hi == 4);
+    heap.bufFree(array.m_data, array.getCapacity() * 8);
+
+    S_e1ce10_ArrayLocalForm<S_e1ce10_ArrayLocalForm<int*>> buckets;
+    buckets.SetSizeAndGrow(0x2000);
+    buckets[8191].SetSizeAndGrow(2, &a);
+    buckets[8191].AddBack(&b);
+    assert(buckets[8191][1] == &a && buckets[8191][2] == &b);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -241,6 +292,7 @@ int main() {
     output.reset();
     assert(temp.allocations == 9 && temp.releases == 9);
     testCallers(heap);
+    checkGeometry(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);

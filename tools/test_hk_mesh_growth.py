@@ -12,6 +12,21 @@ from x64_hk_tracer import ARRAY
 from x64_sources import prepare_selected_tree
 from x86_hk_mesh_growth import AGENT, RADIX32, WELD
 from x86_hk_splice import ASSEMBLER, DEBUGGER, INSERT, SKELETON, SPLICE
+from x86_hk_geometry_arrays import MESH
+
+
+def geometry_sources():
+    source = unit(MESH)
+
+    def section(first, after):
+        a = source.index(first)
+        return source[a:source.index(after, a)]
+
+    return (section('struct FUN_00e25ba0_Slot', 'namespace fnv_00e27450')
+            + section('struct FUN_00e22970_Item', 'struct FUN_00e229f0_cls')
+            + section('namespace fnv_00e237b0 {', 'namespace fnv_00e23800')
+            + section('struct S00e22640_Pair', '__forceinline int delayValue')
+            + section('struct S_e1ce10_Pod', '// geometry input'))
 
 
 def splice_sources():
@@ -59,7 +74,7 @@ def main():
               + agent[agent.index('__forceinline hkMemoryRouter* getRouter()'):agent.index('class ShapeCollectionAgentA\n')])
     with TemporaryDirectory(prefix='hk-mesh-growth-') as folder:
         tmp = Path(folder)
-        (tmp / 'arrays.inl').write_text(types + splice_sources(), encoding='latin1')
+        (tmp / 'arrays.inl').write_text(types + splice_sources() + geometry_sources(), encoding='latin1')
         if args.build:
             src = args.build.resolve() / 'sources'
         else:

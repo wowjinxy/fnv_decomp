@@ -6241,3 +6241,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7184 sections, 3020 inputs, Gamebryo base 0/0. Still
   LNK1120. Next: mesh geometry (1893), CPU job temporary storage (2347).
   Link log SHA256: f4c0fd77849a2b1b9da5565b65c08cceb62d5760c09224bb1d31eefe7e738eae.
+
+### 2026-12-27: Win32 geometry-processing arrays and edge table
+
+* In 1893, E14D10, E1CE10 and E211xx use the heap at router +10h.
+  E22640 and E22970 take an allocator from the caller (8/48-byte items).
+  E237B0 appends pointers. E25BA0 allocates a 16-byte block and reserves
+  1031 12-byte slots. Nine reserve and six reserveMore relocations now
+  reach the typed API. Kept native weld and geometry arrays separate.
+* test_hk_mesh_growth.py /Od and /O2 passed real pair/item appends,
+  borrowed collector growth, all 1031 slot initializers and a nested
+  8192-bucket allocation. Counted both direct and buffer allocations
+  at block level; all releases balanced. No full triangulation claim.
+* Strict ncmp27tj -> ncmp27tk: 118886 -> 118883 (-3, no additions),
+  153055 unresolved mentions (-6). Unchanged 530 duplicates, 1409 startup
+  names / 7184 sections, 3020 inputs. CRT passed, Gamebryo 0/0, LNK1120.
+  Next: separate viewer and CPU job allocator calls.
+  Link log SHA256: 7c618e32de4685a14d19c478433f9b75da773bfe427f35ea09ffb68a8d681233.

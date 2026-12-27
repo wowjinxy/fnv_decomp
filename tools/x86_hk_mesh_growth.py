@@ -1,6 +1,7 @@
 """Use the native Win32 hkArrayUtil providers for verified mesh/shape calls."""
 from x64_hk_tracer import ARRAY
 from x64_hk_sweep import RADIX32
+from x86_hk_geometry_arrays import MESH, port_geometry_arrays
 from x86_doors import block, edit
 
 WELD = ARRAY[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
@@ -52,6 +53,8 @@ PUSH = {
 
 
 def port_mesh_growth(s, path):
+    if path == MESH:
+        return port_geometry_arrays(s)
     if path == WELD:
         # This matching variant has just the weld worker, not the copied
         # audio/trace declarations from the neighbouring array helpers.
