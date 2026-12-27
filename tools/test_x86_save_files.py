@@ -21,6 +21,7 @@ def run():
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     operations = [
+        method(source(SHARED + 'tesfile.cpp'), 'int __fastcall BSFile_Tell(char* _this)'),
         next(line for line in manager.splitlines() if line.startswith('bool TESSaveLoadGame::GetLoading()')),
         method(source(SHARED + 'tesfile.cpp'), 'int BSFile::NiBinaryStream_Write('),
         method(manager, 'unsigned TESSaveLoadGame::WriteFile('),
@@ -55,6 +56,8 @@ def run():
 #include "fnv_native_allocator.h"
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_file_streams.inl"
+#include "fnv_file_origin.h"
+static_assert(FnvFileOrigin::End == SEEK_END);
 #include "fnv_native_legacy_stream.inl"
 #include "fnv_worldspace_access.inl"
 #include "fnv_terrain_root.inl"
@@ -278,6 +281,17 @@ int main() {
         assert(buffer[0] == 0xa5 && buffer[sizeof(expected) + 1] == 0xa5);
         assert(file.GetPosition() == 3 + sizeof(expected));
         assert(manager.ReadFile(&file, tag, 3) == 0 && file.GetPosition() == 3 + sizeof(expected));
+        auto tell = [&]() { return BSFile_Tell(reinterpret_cast<char*>(&file)); };
+        file.Seek(3, FnvFileOrigin::End);
+        assert(tell() == sizeof(expected));
+        file.Seek(0, FnvFileOrigin::End);
+        assert(tell() == 3 + sizeof(expected));
+        file.m_iBufferSize = 0;
+        assert(tell() == 0);
+        file.m_iBufferSize = 17;
+        assert(tell() == 17);
+        file.m_iBufferSize = -1;
+        assert(tell() == 3 + sizeof(expected));
     }
     BSFile partial(nullptr, true, 0, false);
     partial.m_pfnWrite = [](NiBinaryStream*, const void* data, unsigned n, unsigned* sizes, unsigned count) {

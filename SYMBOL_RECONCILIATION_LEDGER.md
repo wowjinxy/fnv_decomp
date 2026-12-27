@@ -7902,3 +7902,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 70cfa727cc9ff0d6fd528fc44ae2c2cb01f07cd8e235b5e2274d2a99939fb57d.
+
+### 2026-12-27: Win32 end-relative file positioning
+
+* Checked 010A2488 (.rdata 2) in the PC seek implementation and seven
+  callers: form and group writers, player export, line writer and audio
+  operation. Only these seven of 1218 compiled routines changed. Group
+  and form starts both use 004720A0: +0x38 unless -1, then +0x150.
+  The old group call always read +0x150. No changes to the seek backend.
+* test_x86_save_files /Od and /O2 passed with actual file end, end minus
+  three and position override 0/17/-1. test_x86_form_record also passed.
+  Next: compare 010A2480/84 seek origins and remaining TESFile writes.
+* Strict ncmp27xr -> ncmp27xs: 117495 -> 117490 (-5), 150516 -> 150509
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: c32bff1fc1be690b6f8a30b72a21e05602a49c961fe967ee8d930f96fc977cba.

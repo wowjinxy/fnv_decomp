@@ -771,15 +771,33 @@ def save_endian(text, path):
 
 
 def chunk_record(text, path):
+    if path == AI + 'playercharacter.cpp':
+        text = edit(text, 'extern int xg_FileMode;', '#include "fnv_file_origin.h"')
+        return edit(text, 'qpTd->SetPos(0, xg_FileMode);', 'qpTd->SetPos(0, FnvFileOrigin::End);')
+    if path in ('src/staging/blk_00700000_od.cpp', 'src/staging/blk_00ae0000_od.cpp'):
+        text = edit(text, 'extern int DAT_010a2488;', '#include "fnv_file_origin.h"')
+        return edit(text, 'DAT_010a2488', 'FnvFileOrigin::End')
     if path == SHARED + 'tesfile.cpp':
-        text = block(text, 'namespace fnv_00472e60 {', 'int __fastcall BSFile_Tell(char*);',
+        text = block(text, 'namespace fnv_00472e60 {', '// @fnv 0x00472e60',
                      '''#include "fnv_form_record_start.h"
-namespace fnv_00472e60 {
+#include "fnv_file_origin.h"
+static_assert(offsetof(BSFile, m_iBufferSize) == 0x38);
+static_assert(offsetof(BSFile, m_uiBufferSize) == 0x150);
+
 ''')
+        text = edit(text, '    using namespace fnv_00472e60;\n', '')
+        text = edit(text, 'extern int DAT_010a2488;\n', '', 2)
+        text = edit(text, 'extern unsigned int g_dat010a2488;\n', '')
+        text = edit(text, 'm_pFile->Seek(0, DAT_010a2488);', 'm_pFile->Seek(0, FnvFileOrigin::End);', 2)
+        text = edit(text, 'm_pFile->Seek(0, g_dat010a2488);', 'm_pFile->Seek(0, FnvFileOrigin::End);')
+        text = edit(text, 'tmp->m_18 = m_pFile->GetFilePosition();',
+                    'tmp->m_18 = BSFile_Tell(reinterpret_cast<char*>(m_pFile));')
+        text = edit(text, 'fnv_00472e60::BSFile_Tell(', 'BSFile_Tell(')
         return block(text, '    m_saveform.flags =\n        reinterpret_cast<TesfileOffset08View*>',
-                     '    m_pFile->Seek(0, fnv_00472e60::DAT_010a2488);',
+                     '    m_saveformoffset =',
                      '''    static_assert(offsetof(TESFile, m_saveform) == 0x270);
     FnvTES::StartRecord(m_saveform, *apForm, false);
+    m_pFile->Seek(0, FnvFileOrigin::End);
 
 ''')
     if path == 'src/staging/blk_00400000_od.cpp':
