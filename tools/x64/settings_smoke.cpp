@@ -380,6 +380,11 @@ int wmain(int argc, wchar_t** argv)
         pref.GetPtr("bTrueIronSights:GamePlay") != &g_011d898c ||
         pref.GetPtr("bDisableDynamicCrosshair:GamePlay") != &g_011d8a0c)
         return 28;
+    if (main.GetPtr("bDismemberOneLimb:Combat") != &g_011df858 ||
+        main.GetPtr("bDisableAllGore:General") != &g_011df7f8 ||
+        pref.GetPtr("bDismemberOneLimb:Combat") || render.GetPtr("bDismemberOneLimb:Combat") ||
+        g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || !g_011d898c.GetBoolValue())
+        return 29;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
     if (main.GetPtr(unloadKey) != &g_011c3d40 || pref.GetPtr(unloadKey) || render.GetPtr(unloadKey) ||
         g_011c3d40.IsPrefSetting() || !CheckBoolValueAddress(g_011c3d40))
@@ -418,6 +423,9 @@ int wmain(int argc, wchar_t** argv)
 #if defined(_M_IX86)
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "0", prefs) ||
+        !::WritePrivateProfileStringA("Combat", "bDismemberOneLimb", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "bDisableAllGore", "1", prefs) ||
+        !::WritePrivateProfileStringA("GamePlay", "bTrueIronSights", "0", prefs) ||
 #endif
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMilliseconds", "2", ini) ||
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMillisecondsLoadingQueuedPriority", "12", ini) ||
@@ -447,6 +455,8 @@ int wmain(int argc, wchar_t** argv)
 #if defined(_M_IX86)
     if (!*Setting::GetBoolValueAddress(&g_011c3d40))
         return 27;
+    if (!g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || g_011d898c.GetBoolValue())
+        return 30;
     std::puts("Boolean settings: writable value, null reset and main-only bPreemptivelyUnloadCells passed.");
 #endif
     if (*g_011c3ec0.Float() != 7.25f || *g_011c3d0c.Float() != 4.5f || *g_011c3d78.Float() != 6.75f)

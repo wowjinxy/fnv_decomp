@@ -9,32 +9,50 @@ CATALOG = Path(__file__).with_name('x64') / 'fnv_x86_bool_settings.inl'
 KEYS = re.findall(r'(?m)^FNV_SETTING\(([0-9a-f]{8}),', CATALOG.read_text(encoding='ascii'))
 READS = {
     'src/fallout/ai/alarmpackage.cpp': 6,
+    'src/fallout/ai/actor.cpp': 5,
     'src/fallout/ai/backuppackage.cpp': 3,
     'src/fallout/ai/baseprocess.cpp': 3,
     'src/fallout/ai/fleepackage.cpp': 3,
     'src/fallout/ai/lowprocess.cpp': 1,
     'src/fallout/dialogue/menutopic.cpp': 3,
+    'src/fallout/interface/interface.cpp': 1,
     'src/fallout/interface/menus/hudmainmenu.cpp': 2,
     'src/fallout/interface/menus/racesexmenu.cpp': 1,
     'src/fallout/magic/activeeffect.cpp': 3,
+    'src/fallout/magic/magichiteffect.cpp': 1,
     'src/fallout/misc/taskqueueinterface.cpp': 1,
     'src/fallout_shared/distant terrain system/bgsterrainmanager.cpp': 4,
     'src/fallout_shared/magic/effectsettingcollection.cpp': 1,
     'src/fallout_shared/tes.cpp': 2,
     'src/fallout_shared/tesactorbase.cpp': 3,
+    'src/fallout_shared/teschallenge.cpp': 2,
     'src/fallout_shared/tesconditionfunctions.cpp': 1,
+    'src/fallout_shared/tescreature.cpp': 3,
     'src/fallout_shared/tesobjectrefr.cpp': 3,
+    'src/fallout_shared/tesrace.cpp': 3,
     'src/fallout_shared/tesreactionform.cpp': 2,
     'src/fallout_shared/tesscriptfunctions.cpp': 1,
     'src/fallout_shared/teswater.cpp': 3,
     'src/staging/blk_004e0000_od.cpp': 2,
     'src/staging/blk_005e0000_od.cpp': 3,
     'src/staging/blk_00600000_od.cpp': 1,
+    'src/staging/blk_00880000_od.cpp': 1,
 }
 SETTING = r'((?:g|DAT)_(' + '|'.join(KEYS) + '))'
 DECL = re.compile(r'(?m)^(?:extern )?GlobalObject_(?:0045cf30|00709f00) ' + SETTING + r';\n')
 READ = re.compile(r'(?<=\*)(?:fnv_[0-9a-f]{8}::)?' + SETTING +
-                  r'\.(?:Bool|FUN_00408d60|GetLifeStateControlFlag)\(\)')
+                  r'\.(?:Bool|FUN_00408d60|Call_00408d60|GetLifeStateControlFlag)\(\)')
+
+# These private views share the 00408D60 read, not the rest of their types.
+PRIVATE = {
+    'src/fallout/ai/actor.cpp': ('Preferences DAT_011d898c', 'MSetting DAT_011df7f8',
+                                 'LimbBoolSetting DAT_011df7f8', 'SettingView g_011df7f8',
+                                 'R8Setting DAT_011df7f8'),
+    'src/fallout/interface/interface.cpp': ('DatHolder DAT_011db620',),
+    'src/fallout/magic/magichiteffect.cpp': ('Setting DAT_011df7f8',),
+    'src/fallout_shared/tesrace.cpp': ('Setting DAT_011cb99c', 'Setting g_011cb99c'),
+    'src/staging/blk_00880000_od.cpp': ('BoolSetting DAT_011df7f8',),
+}
 
 
 def port_bool_settings(s, path):
@@ -53,6 +71,8 @@ def port_bool_settings(s, path):
                      '    unsigned char GetBoolValue();', 'struct FUN_00454b30_class', '')
     if path == 'src/fallout_shared/teswater_work.h':
         return edit(s, 'extern Setting DAT_011c9670, DAT_011c3d40;', 'extern Setting DAT_011c9670;')
+    if path == 'src/fallout_shared/teschallenge_decls.h':
+        return edit(s, 'extern SettingT<INISettingCollection> DAT_011cb4d4;\n', '')
     if path == 'src/bsshader/shadowscenenode_od_variant_ctxr_variant.cpp':
         return edit(s, 'bool General_bFaceGenTexturing_Get();', '#include "fnv_x86_face_texturing.h"')
     if path not in READS:
@@ -69,6 +89,15 @@ def port_bool_settings(s, path):
         s = edit(s, 'return g_011cb99c.Bool()[0];', 'return *g_011cb99c.Bool();')
     # Only the audited stand-ins, not unrelated uses of those class names.
     names = {m[1] for m in DECL.finditer(s)}
+    for decl in PRIVATE.get(path, ()):
+        s = edit(s, 'extern ' + decl + ';\n', '')
+        names.add(decl.split()[-1])
+    if path == 'src/fallout_shared/teschallenge.cpp':
+        names.add('DAT_011cb4d4')
+    if path == 'src/fallout_shared/tescreature.cpp':
+        # 008B4D67 tests the general flag; 008B4FFC and 008B5166 use Combat.
+        s = edit(s, 'extern GlobalObject_0045cf30 g_011df7f8, g_011df858;\n', '')
+        names.update(('g_011df7f8', 'g_011df858'))
     if path.endswith('/teswater.cpp'):
         names.update(('DAT_011c3d40', 'DAT_011c7ac4'))
     s = DECL.sub('', s)

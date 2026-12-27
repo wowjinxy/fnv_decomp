@@ -6559,3 +6559,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   no eight-library inputs changed. Full game still LNK1120.
   Next: audit remaining bDisableAllGore and bTrueIronSights callers.
   Link log SHA256: 2f4ecd96ca48ae29f13776b6880768389d52ad0dec605c0a3bf14b017f25ebc2.
+
+### 2026-12-27: Win32 Boolean settings in actor and interface code
+
+* 16 PC reads at 00408D60 across seven callers' units; 008B4D67
+  reads bDisableAllGore while 008B4FFC and 008B5166 check the distinct
+  bDismemberOneLimb:Combat (Main, false). 00614469 copies the FaceGen
+  setting byte to +D4. All 1292 external caller bodies kept their
+  instruction bytes. One native owner for 011DF858 replaces the CRT
+  placeholder. Nine units compiled. test_settings /Od and /O2 passed
+  independent flags and preferences. CRT ownership and callbacks passed.
+* Strict ncmp27uh -> ncmp27ui: 118644 -> 118623 (-21), mentions
+  152463 -> 152442; no additions, identical 526 duplicate names.
+  Same 1402 startup names / 7188 sections / 3020 inputs. Gamebryo
+  standalone 0/0. All 255 library combinations unchanged and duplicate-free,
+  5601 unresolved in eight-way link, 5494 with 14 Gamebryo providers.
+  Still LNK1120. Next: Main::SetActive and starting cell INI keys.
+  Link log SHA256: f5da7cd713ae712fed4bc6d5b7b55acbcf81d6034f189fc05fb0ac037ea9f803.
