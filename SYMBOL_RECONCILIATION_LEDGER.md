@@ -6029,3 +6029,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 1409 names / 7184 sections unchanged. Base 0/0. LNK1120.
   Next: 00A276A0 sampling and remaining search imports outside 2718.
   Link log SHA256: 5f875370a2ac39a13eff2b7e3b405e0445f462c0f9f848d4bc2e9f4b5a9df172.
+
+### 2026-12-27: Win32 Boolean, color, rotation and float key searches
+
+* Eight more PC calls to 00A3D5D0, in unit 2722. Eight size assertions
+  survived source generation. COFF strides match all eight immediates;
+  same external definitions, only the eight search references changed.
+  Test /Od and /O2 now exercises all seven key strides. CRT checks passed.
+* Strict ncmp27sp -> ncmp27sq: one of 3020 inputs rebuilt, 118926 ->
+  118924 (-2, no additions). Both prior free-function imports are gone.
+  530 duplicate names, 1409 startup names / 7184 sections unchanged.
+  Gamebryo base 0/0. Still LNK1120. Next: 00A276A0 and the position
+  interpolator's default value at 011F365C, distinct from NiPoint3::ZERO.
+  Link log SHA256: caca5c3843291f22530afc322b55950863e0a129743b824bf1b0845964e99fc9.

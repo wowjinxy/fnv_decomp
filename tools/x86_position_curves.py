@@ -1,8 +1,29 @@
-"""Use the two verified Win32 position layouts for sampling and curvature."""
+"""Win32 position callbacks and the common animation key insertion search."""
 from x86_doors import block, edit
 
 
 def port_position_curves(text, path):
+    if path == 'src/staging/blk_00a20000_o2_noehsc_variant.cpp':
+        text = edit(text, 'bool FindKeyIndex(float t, TCBKeyS* keys, unsigned int count, '
+                    'unsigned int* idx, unsigned int stride);\n', '', 4)
+        text = edit(text, 'bool FindKeyIndex(float, ScalarKeyA2*, unsigned int, '
+                    'unsigned int*, unsigned int);\n', '')
+        for address, time, source, count, index, stride, size in (
+            ('a2ccd0', 'fTime', 'pkOldKeys', 'uiNumKeys', 'uiIndex', 'sizeof(BoolKeyS)', 8),
+            ('a28f50', 'fTime', 'pkOld', 'uiNumKeys', 'uiInsertAt', 'sizeof(TCBRotKeyS)', 36),
+            ('a2a390', 'fTime', 'pkOld', 'uiNumKeys', 'uiIndex', 'sizeof(TimedRotationKey)', 20),
+            ('a2ac30', 'fTime', 'pkKeys', '*puiNumKeys', 'uiIndex', 'sizeof(ColorKey)', 20),
+            ('a2c1b0', 'fTime', 'oldKeys', '*uiNumKeys', 'index', '64', 64),
+            ('a2c890', 'time', 'old', '*count', 'index', '28', 28),
+            ('a2d000', 't', 'keys', '*pCount', 'idx', 'sizeof(QuatKey)', 20),
+            ('a2d6c0', 'fTime', 'pkOld', 'uiNumKeys', 'uiInsert', 'sizeof(A2D6C0RotKey)', 20),
+        ):
+            original = source if address == 'a2c890' else '(TCBKeyS*)' + source
+            text = edit(text, f'    if (FindKeyIndex({time}, {original}, {count}, &{index}, {stride}))',
+                        f'    static_assert(sizeof(*{source}) == {size}, "PC 00{address} key stride");\n'
+                        f'    if (NiAnimationKey::FindKeyIndex({time}, reinterpret_cast<NiAnimationKey*>({source}), '
+                        f'{count}, {index}, {stride}))')
+        return '#include "../../include/NiAnimationKey.h"\n' + text
     if path == 'src/staging/blk_00a20000_o2.cpp':
         text = block(text, 'void __cdecl NiTCBPosKey_Interpolate();',
                      'void __cdecl NiTCBPosKey_FillDerivedVals();', '')

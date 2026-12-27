@@ -55,7 +55,7 @@ void TestKeySearch()
 {
     unsigned index = 99;
     assert(NiAnimationKey::FindKeyIndex(0, nullptr, 0, index, 16) && index == 0);
-    const unsigned char strides[] = {8, 16, 64, 76};
+    const unsigned char strides[] = {8, 16, 20, 28, 36, 64, 76};
     const float times[] = {-3, 0, 0, 4};
     for (auto stride : strides) {
         alignas(float) unsigned char data[4 * 76];
@@ -156,5 +156,5 @@ int main()
     TCBPositionKey tcb[3]{};
     TestSlot(8, bez, bez[1].second, bez[1].derived[0], bez[1].derived[1]);
     TestSlot(9, tcb, tcb[1].vectors[1], tcb[1].vectors[2], tcb[1].vectors[3]);
-    puts("Win32 keys: four search strides, five position modes, TCB fill and curvature passed");
+    puts("Win32 keys: seven search strides, five position modes, TCB fill and curvature passed");
 }
