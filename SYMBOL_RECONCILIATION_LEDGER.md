@@ -8713,3 +8713,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   No Bethesda library input changed. Next: NiTArray specializations;
   x64 remains separately measured.
   Link log SHA256: b9c19c64aa56faeec585dd0d730ef1e27fc04f222da72646b9792c38a629e43e.
+
+### 2026-12-27: Win32 Gamebryo array header ownership
+
+* Unit 1532 owns the mapped scene array specializations, revision method
+  and the unit reference. Both variants retain general templates. The
+  collector and NiNode now declare the exact Add and SetAtGrow types.
+  The prior implicit bodies matched the mapped definitions and calls.
+* Five units, 166 retained decorated functions identical. InsertObjectArrayAt
+  retains all ten call/data targets; the compiler adds two exception-state
+  stores around a live NiPointer and adjusts three branches. No claim of
+  identical exception unwinding. The PC inlines the size and store operations.
+  /Od and /O2 cross-unit growth and material/light tests passed. No lost
+  external definitions, unchanged CRT and Gamebryo 0/0, no Bethesda input.
+* Strict ncmp27zst -> ncmp27zsu: 352 -> 345 duplicate names (607 -> 592
+  reports), unchanged 117145 unresolved (149759 mentions), no additions.
+  1383 startup blockers, 7203 sections; 3020 inputs, still LNK1120.
+  Next: inertia-tensor variants, retaining their distinct mesh helper.
+  No x64 result inferred.
+  Link log SHA256: c4c28e1153113d653daab8bfff993273398934dfced4313bb9bd9cb6288bc6d2.
