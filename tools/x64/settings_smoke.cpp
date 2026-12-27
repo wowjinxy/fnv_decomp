@@ -403,6 +403,12 @@ int wmain(int argc, wchar_t** argv)
         *g_011c5740.Float() != 0.f || *g_011e0474.Float() != 3.f)
         return 33;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
+    constexpr auto baseKey = "sScreenShotBaseName:Display";
+    constexpr auto indexKey = "iScreenShotIndex:Display";
+    if (main.GetPtr(baseKey) != &g_011df0f8 || pref.GetPtr(baseKey) ||
+        pref.GetPtr(indexKey) != &g_011df124 || main.GetPtr(indexKey) ||
+        std::strcmp(g_011df0f8.GetString(), "ScreenShot") || *g_011df124.Int() != 0)
+        return 34;
     if (main.GetPtr(unloadKey) != &g_011c3d40 || pref.GetPtr(unloadKey) || render.GetPtr(unloadKey) ||
         g_011c3d40.IsPrefSetting() || !CheckBoolValueAddress(g_011c3d40))
         return 25;
@@ -439,6 +445,10 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "bDefaultCOCPlacement", "1", ini) ||
 #if defined(_M_IX86)
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
+        !::WritePrivateProfileStringA("Display", "sScreenShotBaseName", "Capture", ini) ||
+        !::WritePrivateProfileStringA("Display", "sScreenShotBaseName", "Wrong", prefs) ||
+        !::WritePrivateProfileStringA("Display", "iScreenShotIndex", "91", ini) ||
+        !::WritePrivateProfileStringA("Display", "iScreenShotIndex", "12", prefs) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "0", prefs) ||
         !::WritePrivateProfileStringA("Combat", "bDismemberOneLimb", "1", ini) ||
         !::WritePrivateProfileStringA("General", "sStartingCell", "TestCell", ini) ||
@@ -529,8 +539,15 @@ int wmain(int argc, wchar_t** argv)
 
     *g_011c77b4.Bool() = true;
     *g_011c73dc.Int() = 1920;
+#if defined(_M_IX86)
+    if (std::strcmp(g_011df0f8.GetString(), "Capture") || *g_011df124.Int() != 12)
+        return 35;
+    ++*g_011df124.Int();
+#endif
     if (!FnvStartup::WritePreferences() ||
 #if defined(_M_IX86)
+        ::GetPrivateProfileIntA("Display", "iScreenShotIndex", 0, prefs) != 13 ||
+        ::GetPrivateProfileIntA("Display", "iScreenShotIndex", 0, ini) != 91 ||
         ::GetPrivateProfileIntA("General", "bPreemptivelyUnloadCells", 1, prefs) != 0 ||
 #endif
         ::GetPrivateProfileIntA("Display", "bFull Screen", 0, prefs) != 1 ||

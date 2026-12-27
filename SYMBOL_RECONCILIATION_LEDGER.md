@@ -8422,3 +8422,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120; file output and preferences not tested end to end. Next:
   verify 004DE490 / 008798E0 against the preferences collection.
   Link log SHA256: a4e555f14f20c96c8eaf2f6f49f123382c42f9989b48e15fbc46008b2348c74e.
+
+### 2026-12-27: Win32 screenshot settings and preference save
+
+* 00FA3B50 registers ScreenShot in Main via 0045CFE0 / 0044F560;
+  00FA3B80 registers index 0 in Prefs via 00719C00 / 004DE490.
+  Rebuilt 75,1679,1680,2691, replacing both synthetic registrations.
+  The automatic-name branch increments the index and calls the native
+  preference save, not a menu operation. PC 008798E0 opens the current
+  preferences path for writing and calls slots 20h and 1Ch.
+* /Od and /O2 settings tests with separate temporary INIs checked
+  defaults, conflicting values, index 12 -> 13 and unchanged Main 91.
+  Strict ncmp27yz -> ncmp27zsa: 117182 -> 117174 (-8), 150118 -> 150109
+  mentions. No additions, duplicates 525 and startup 1383 unchanged
+  (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed. mod27zsa
+  vs mod27yu: all 255 unresolved sets identical, zero duplicates, 5591
+  unresolved with eight libraries. Still LNK1120. Next: connect the
+  BSSystemFile constructor, open, write, seek and close; no BMP test yet.
+  Link log SHA256: 8ff73a133728c5b8b3e91b1f4edd816dd55dde47b1558abffdcd65b5cd559af2.

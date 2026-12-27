@@ -111,6 +111,15 @@ static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
 
 
 def screenshot_formats(text):
+    # Only auto-named captures increment the preferences index. 008798E0
+    # opens the current file for writing, writes all preferences and closes.
+    text = block(text, 'struct TgtOps\n', 'struct FUN_0087d340_Class\n',
+                 '#include "fnv_setting_globals.h"\n#include "fnv_startup_settings.h"\n\n')
+    text = block(text, 'struct SSMenuState\n', 'SSRenderer* Renderer_GetNIRenderer();', '')
+    text = edit(text, 'SSMenuState* FUN_004de490();\n', '')
+    text = edit(text, 'DAT_011df0f8.FUN_00403df0()', 'g_011df0f8.GetString()')
+    text = edit(text, 'DAT_011df124.Setting_Int()', 'g_011df124.Int()', 3)
+    text = edit(text, 'FUN_004de490()->OpenAtPosition();', 'FnvStartup::WritePreferences();')
     text = block(text, 'struct FUN_00878f20_shell', 'struct FUN_00879860_Class',
                  '''#include "NiDX9Renderer.h"
 #include "NiPixelData.h"
@@ -191,6 +200,10 @@ static_assert(offsetof({layout}, height) == offsetof(NiPersistentSrcTextureRende
 
 def pixel_formats(text, path):
     text = texture_codec(text, path)
+    if path == 'src/generated/global_object_initializers.cpp':
+        return edit(text, 'GlobalObject_00719c00 g_011df124(g_011df124_arg0, 0);\n', '')
+    if path == 'src/generated/global_object_initializers2.cpp':
+        return edit(text, 'GlobalObject2_0045cfe0 g_011df0f8(g_011df0f8_arg0, g_011df0f8_arg1);\n', '')
     renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
     if path == 'src/staging/blk_00860000_od.cpp':
         return screenshot_formats(text)
