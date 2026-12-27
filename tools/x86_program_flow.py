@@ -10,6 +10,7 @@ CALLS = {
     'src/bsmenu/font.cpp': 1,
     'src/bsmenu/menu.cpp': 1,
     'src/fallout/ai/actor.cpp': 4,
+    'src/fallout/ai/alarmpackage.cpp': 2,
     'src/fallout/ai/backuppackage.cpp': 2,
     'src/fallout/ai/baseprocess.cpp': 2,
     'src/fallout/ai/combat/projectile.cpp': 5,
@@ -18,9 +19,11 @@ CALLS = {
     'src/fallout/ai/lowprocess.cpp': 4,
     'src/fallout/ai/middlehighprocess.cpp': 4,
     'src/fallout/ai/playercharacter.cpp': 8,
+    'src/fallout/ai/playercharacter_rtti2_variant.cpp': 4,
     'src/fallout/dialogue/conversation.cpp': 2,
     'src/fallout/dialogue/menutopic.cpp': 2,
     'src/fallout/interface/interface.cpp': 1,
+    'src/fallout/interface/fovatseffectmanager_od_variant.cpp': 1,
     'src/fallout/interface/menus/hackingmenu.cpp': 1,
     'src/fallout/interface/menus/hudmainmenu.cpp': 1,
     'src/fallout/interface/menus/hudmainmenu_ctx_variant.cpp': 1,
@@ -28,7 +31,7 @@ CALLS = {
     'src/fallout/interface/menus/repairservicesmenu.cpp': 1,
     'src/fallout/interface/menus/vatsmenu.cpp': 2,
     'src/fallout/magic/bounditemeffect.cpp': 4,
-    'src/fallout/magic/magicballprojectile.cpp': 2,
+    'src/fallout/magic/magicballprojectile.cpp': 4,
     'src/fallout/misc/main.cpp': 20,
     'src/fallout_shared/animation.cpp': 6,
     'src/fallout_shared/bgsdecalmanager.cpp': 1,
@@ -51,7 +54,7 @@ CALLS = {
     'src/fallout_shared/tessaveloadgame.cpp': 2,
     'src/fallout_shared/tesscript.cpp': 4,
     'src/fallout_shared/tesscriptfunctions.cpp': 4,
-    'src/fallout_shared/tesspelllist.cpp': 2,
+    'src/fallout_shared/tesspelllist.cpp': 4,
     'src/staging/blk_00540000_od.cpp': 2,
     'src/staging/blk_00ec0000_od.cpp': 1,
 }
@@ -59,6 +62,38 @@ CALLS = {
 DECLARATION = re.compile(
     r'(?m)^(?:extern (?:"C" )?)?(?:void|int) (?:__cdecl )?ProgramFlow\([^()\n]*\);\n'
 )
+
+
+OTHER_NAMES = {
+    'src/fallout/ai/alarmpackage.cpp': ('DebugPrint', 2),  # 009EBCA0
+    'src/fallout/ai/playercharacter_rtti2_variant.cpp': ('SaveLog', 4),  # 00955620
+    'src/fallout/interface/fovatseffectmanager_od_variant.cpp': ('VDebugPrint', 1),  # 0080049F
+    'src/fallout/magic/magicballprojectile.cpp': ('SaveLog', 2),  # 008CE3B0
+    'src/fallout_shared/tesspelllist.cpp': ('SaveSizeDebugPrint', 2),  # 0048D8F0
+}
+
+FORMATS = {
+    '01012cb0': 'SizeWithForm', '01012c78': 'Size',
+    '010153a0': 'WriteWithForm', '0101536c': 'Write',
+}
+
+
+def save_messages(text, path):
+    if path == 'src/fallout_shared/tessaveloadgame.cpp':
+        return '#include "fnv_save_messages.inl"\n' + text
+    if path == 'src/fallout/magic/magicballprojectile.cpp':
+        text = edit(text, 'UNK_0101536c, UNK_010153a0, UNK_01015318', 'UNK_01015318')
+    # Every selected occurrence pushes the array address just before
+    # 0040FBE0. Some matching units declare a single character, others
+    # an array. Do not rewrite any other arguments or drop their calls.
+    symbol = r'(?:DAT|str|UNK)_(' + '|'.join(FORMATS) + ')'
+    text = re.sub(r'(?m)^[ \t]*extern (?:"C" )?(?:const )?char ' + symbol + r'(?:\[\])?;\n', '', text)
+    first = (r'ProgramFlow\((?:reinterpret_cast<const char\*>\(|\(const char\*\))?&?'
+             r'(?:(?:PlayerSaveStrings|fnv_0048c2e0)::)?' + symbol + r'\)?(?=,| /\*)')
+    text = re.sub(first, lambda m: 'ProgramFlow(::SaveMessages::' + FORMATS[m[1]], text)
+    if re.search(symbol, text):
+        raise ValueError(f'Unexpected save message use in {path}')
+    return text
 
 
 def port_program_flow(text, path):
@@ -79,6 +114,9 @@ def port_program_flow(text, path):
                     'static void __cdecl ConstructByteRange(int, int, Tag540) {}')
         text = edit(text, 'ProgramFlow(m0 + b,', 'DestroyByteRange(m0 + b,')
         return edit(text, 'ProgramFlow(m0 + m4,', 'ConstructByteRange(m0 + m4,')
+    if path in OTHER_NAMES:
+        old, count = OTHER_NAMES[path]
+        text = edit(text, old + '(', 'ProgramFlow(', count + 1)
     text, decls = DECLARATION.subn('', text)
     if path == 'src/fallout/interface/interface.cpp':
         # Both signatures really do return without examining arguments.
@@ -86,9 +124,7 @@ def port_program_flow(text, path):
                     'void __cdecl ProgramFlow() {}\nvoid __cdecl ProgramFlow(const char*, ...) {}')
     for prefix in ('KillSupport', 'fnv_0090fa70', 'fnv_00689cb0', 'fnv_0048c2e0'):
         text = text.replace(prefix + '::ProgramFlow(', '::ProgramFlow(')
-    if path == 'src/fallout/magic/magicballprojectile.cpp':
-        for label in ('UNK_010153a0', 'UNK_0101536c'):
-            text = edit(text, f'ProgramFlow(&{label},', f'ProgramFlow(reinterpret_cast<const char*>(&{label}),')
+    text = save_messages(text, path)
     calls = len(re.findall(r'\bProgramFlow\(', text))
     if path == 'src/fallout/interface/interface.cpp':
         calls -= 2

@@ -7619,3 +7619,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: verify the four save message formats and the
   DebugPrint and SaveLog callers in alarm package and player saves.
   Link log SHA256: 16f541082433cb025b410e48ff8426638c1cb698aa5b1e4889b021bb289c95f5.
+
+### 2026-12-27: Win32 save message arrays and diagnostic callers
+
+* 42 PC references push 01012CB0, 01012C78, 010153A0 or 0101536C
+  directly before 0040FBE0. The save manager now owns four read-only
+  arrays (82/49/79/46 bytes including NUL), checked against the PC data.
+  Eleven calls labeled DebugPrint, SaveLog, VDebugPrint or SaveSizeDebugPrint
+  target that same PC routine, including 0080049F in VATS.
+* 19 units, 2769 existing bodies byte-identical, only those 53 references
+  changed. No module inputs changed. test_x86_save_files /Od and /O2
+  exercised both format variants and repeated the allocator/file tests.
+* Strict ncmp27wx -> ncmp27wy: 117683 -> 117651 (-32), 151042 -> 151001
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 01015318 is a distinct save block warning; verify its calls to
+  005B5E40 instead of treating it as ProgramFlow.
+  Link log SHA256: 29b3e989e634a9127404e17df863cfe45f6d1ea1d8be0c6dcba14a2475c227b0.

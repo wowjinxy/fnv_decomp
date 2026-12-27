@@ -116,6 +116,16 @@ int main() {
         ProgramFlow("save %s %u", "entry", ++evaluations);
     }
     assert(evaluations == 1024);
+    assert(strlen(SaveMessages::SizeWithForm) == 81 && strlen(SaveMessages::Size) == 48);
+    assert(strlen(SaveMessages::WriteWithForm) == 78 && strlen(SaveMessages::Write) == 45);
+    for (auto message : {SaveMessages::SizeWithForm, SaveMessages::WriteWithForm}) {
+        assert(strstr(message, "for form %08X %s with flags %08X"));
+        ProgramFlow(message, 3, 10u, "test", 4u, 10, "test.cpp");
+    }
+    for (auto message : {SaveMessages::Size, SaveMessages::Write}) {
+        assert(!strstr(message, "for form"));
+        ProgramFlow(message, 3, 10, "test.cpp");
+    }
     {
         AutoMemContext outer(23);
         for (unsigned size : {1u, 37u, 65536u}) {
@@ -248,7 +258,7 @@ int main() {
         cpp = out / 'files.cpp'
         cpp.write_text(code, encoding='ascii')
         provider = out / 'flow.cpp'
-        provider.write_text('#include "fnv_program_flow.h"\n' + flow + '\n', encoding='ascii')
+        provider.write_text('#include "fnv_save_messages.inl"\n' + flow + '\n', encoding='ascii')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
@@ -259,7 +269,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: temporary buffers, revert state, flags, versions, BSFile tables and short I/O passed')
+            print(f'Win32 /{opt}: ProgramFlow, save messages, buffers, revert, flags, versions, BSFile and short I/O passed')
 
 
 if __name__ == '__main__':
