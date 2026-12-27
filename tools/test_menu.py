@@ -11,6 +11,7 @@ from build_niobject import BUILD as OBJECT_BUILD, PROVIDERS
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_audio_core import selected_bodies
+from test_scene_bounds import excerpt
 from test_tile_lookup import UNITS as SCENE_UNITS
 
 
@@ -83,6 +84,9 @@ def run(build, out, *, niobject=None):
         '\n'.join(declarations) + '\n' + ctx + aspect + '\n' + selected_bodies(sources, PARTS) + '\n' + strings[start:end] + '\n',
         encoding='latin1')
     image = out / 'menu.exe'
+    lookup = excerpt('src/gamebryo2.2/corelibs/nimain/niavobject.cpp',
+                     'NiProperty* NiAVObject::GetProperty(unsigned int type)', '\n}')
+    (out / 'menu_property_lookup.inl').write_text(lookup + '\n', encoding='latin1')
     headers = niobject / 'sources' if niobject else sources
     if niobject:
         (out / 'ordered_stream_bodies.inl').write_text(selected_bodies(sources, {

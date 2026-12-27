@@ -55,6 +55,13 @@ def scene_slots(text):
 
 def reference(text):
     text = scene_slots(text)
+    text = block(text, '// Recursively applies a value to every time controller on an object,',
+                 '// Sound setup for a reference,', '')
+    for view, arg in (('Node', 'scene.Modelloader_GetReferencedThis()->AsNode()'),
+                      ('TraversalNode', 'pAddedNode')):
+        text = edit(text, f'void TESObjectREFR_RandomizeAddons({view}*, float);\n', '')
+        text = edit(text, f'TESObjectREFR_RandomizeAddons({arg}, phase)',
+                    f'::TESObjectREFR_RandomizeAddons(reinterpret_cast<::NiAVObject*>({arg}), phase)')
     text = block(text, 'namespace fnv_00565580 {', 'namespace fnv_00569880 {',
                  '#include "fnv_scene_controllers.inl"\n\n')
     text = edit(text, '((TESRecipe*)this)->GetData()->field08', 'GetAngleOnReference().z')

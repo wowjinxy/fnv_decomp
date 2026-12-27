@@ -5634,3 +5634,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-15 names), no additions, 530 duplicates and 1413 startup names
   unchanged / 7180 sections. LNK1120. Next: 005784F0 phase chains.
   Link log SHA256: e9b25eb78d204956cb7fda430a1645f0477fc9a5a392dc951e886b68b242a7c7.
+
+### 2026-12-27: Win32 add-on controller phases
+
+* 0056B8B7, 00577FA7 and recursive 005785CC call 005784F0. Each
+  object receives the supplied phase, not another random draw. Check
+  the first property 5 via NiAVObject::GetProperty then visit all child
+  slots. Verified +0C head, +30 next and +10 float write in the PC
+  helpers and compiled code, plus all three caller relocations.
+* test_menu default and /O2 passed using the actual property getter
+  and the controller fixture: two-link chains, negative and >1 phases,
+  sparse children, duplicate properties, untouched frequency, reference
+  counts and cleanup. Not an in-game animation test. Base link 0/0.
+* Strict ncmp27h -> i: 1083 replaced among 3020, 119165 -> 119157
+  (-8), no additions, same 530 duplicates and 1413 startup names /
+  7180 sections. LNK1120 remains. Next: 00569410 shade lookup,
+  check flag index 29 and the recursive child fallback independently.
+  Link log SHA256: 3fc7e2fa5bc0740ca894579ba1a0a4c11b6e4efb064a3cd93b2ab253199d1318.

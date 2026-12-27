@@ -486,7 +486,47 @@ NiProperty::~NiProperty() = default;
 const NiRTTI* NiProperty::GetRTTI() const { return nullptr; }
 enum NiProperty::Type NiProperty::GetType() const { return COUNT; }
 
+#ifndef FNV_TEST_COMPILED_NIOBJECT
+#include "ni_controller_smoke.inl"
+#endif
+#include "menu_property_lookup.inl"
 #include "fnv_scene_controllers.inl"
+
+static void checkAddonPhase()
+{
+    struct Texture final : NiProperty {
+        enum NiProperty::Type GetType() const override { return TEXTURING; }
+    };
+    ControllerTrace trace;
+    NiPointer<NiNode> root(new NiNode(0)), child(new NiNode(0));
+    root->AddObjectAt(3, child.m_pObject);
+    NiPointer<NiProperty> older(new Texture), newer(new Texture);
+    child->AttachProperty(static_cast<NiObject*>(older.m_pObject));
+    child->AttachProperty(static_cast<NiObject*>(newer.m_pObject));
+    auto add = [&](NiObjectNET& owner) {
+        auto* head = new TracedTimeController(trace, 'H');
+        head->IncRefCount(); // released by the owner
+        owner.m_spControllers = head;
+        head->m_spNext = new TracedTimeController(trace, 'T');
+        head->m_fFrequency = 7.0f;
+        head->m_fPhase = head->m_spNext->m_fPhase = 0.5f;
+        return head;
+    };
+    auto* own = add(*root.m_pObject);
+    auto* nested = add(*child.m_pObject);
+    auto* skipped = add(*older.m_pObject);
+    auto* selected = add(*newer.m_pObject);
+    assert(child->GetProperty(5) == newer.m_pObject);
+    for (float phase : { -1.25f, 9.75f }) {
+        TESObjectREFR_RandomizeAddons(root.m_pObject, phase);
+        for (auto* c : { own, nested, selected }) {
+            assert(c->m_fPhase == phase && c->m_spNext->m_fPhase == phase);
+            assert(c->m_fFrequency == 7.0f && c->GetRefCount() == 1);
+            assert(c->m_spNext->GetRefCount() == 1);
+        }
+        assert(skipped->m_fPhase == 0.5f && skipped->m_spNext->m_fPhase == 0.5f);
+    }
+}
 
 static void checkPropertyLinks()
 {
@@ -559,6 +599,9 @@ int main()
         checkIndexedTraits();
         checkNumericActions();
         checkPropertyLinks();
+        const auto live = NiRefObject::ms_lObjectCount;
+        checkAddonPhase();
+        assert(live == NiRefObject::ms_lObjectCount);
         assert(FnvTile::ReactionsBySource().empty() && !FnvTile::PendingCount());
         checkXML();
         NiGlobalStringTable_FreeUnusedStrings();

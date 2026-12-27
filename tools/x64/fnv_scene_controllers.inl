@@ -2,6 +2,7 @@
 #include "NiNode.h"
 #include "NiProperty.h"
 #include "NiTListItem.h"
+#include "NiTimeController.h"
 
 // 00565580: query controller *presence*, independent of update flags.
 // 00430830 on an AV object returns the property list, not a rotation.
@@ -43,4 +44,27 @@ bool __cdecl TESObjectREFR_HasTimeControllers(NiAVObject* object)
                 return true;
     }
     return false;
+}
+
+// 005784F0 receives the phase from the caller. Only the first attached
+// texturing property participates; neither chain changes ownership.
+static_assert(offsetof(NiTimeController, m_fPhase) == 0x10);
+static_assert(offsetof(NiTimeController, m_spNext) == 0x30);
+static_assert(NiProperty::TEXTURING == 5);
+
+static void __cdecl TESObjectREFR_RandomizeAddons(NiAVObject* object, float phase)
+{
+    if (!object)
+        return;
+    const auto setPhase = [phase](NiObjectNET* owner) {
+        for (auto* c = owner->m_spControllers; c; c = c->m_spNext.m_pObject)
+            c->m_fPhase = phase;
+    };
+    setPhase(object);
+    if (auto* property = object->GetProperty(NiProperty::TEXTURING))
+        setPhase(property);
+    if (auto* node = object->IsSceneNode()) {
+        for (unsigned i = 0; i < FnvSceneSlots::Size(node); ++i)
+            TESObjectREFR_RandomizeAddons(FnvSceneSlots::At(node, i), phase);
+    }
 }
