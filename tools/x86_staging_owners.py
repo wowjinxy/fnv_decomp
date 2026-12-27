@@ -85,8 +85,34 @@ CONSOLE_PATH = 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolerenderer'
 TREE_GROUP = (WORLD, '9eee02676f540695682a0cefff959e8058352cad3971c9c3b2f5d4d2cf932780')
 SHAPE_GROUP = (SHAPE, 'e471d75934016ce883bb6f0a92d80c77a5031f593607a3d681998d393dfc9676')
 
+PROJECTION = ('void S00cec3d0_Base::InternalInertiaTensorComputer_compProjectionIntegrals(',)
+TENSOR = (
+    '__declspec(noinline) void __cdecl hkpInertiaTensorComputer_computeBoxVolumeMassProperties(',
+    '__declspec(noinline) void __cdecl Hkpinertiatensorcomputer_ComputePointsAabbCenterAndExtent(',
+    '__declspec(noinline) __int64 __cdecl hkpInertiaTensorComputer_computeBoxVolumeMassProperties(',
+    '__declspec(noinline) void Solver::InternalInertiaTensorComputer_computeInertialTensorInternal(',
+    '__declspec(noinline) void Solver::ProcessEntries_00ced390(',
+)
+E2_METHODS = (
+    'float delta_hkConvertEndianF32(',
+    'void Runtime_ClearCellBitPair(',
+    'void Mesh::ForwardCall_00e3d200(',
+    'int S_00e3f280_Class::GetEntryValue(',
+    'int FanBuilder::AllocateTriangleFan(',
+    'hkpTyremarksInfo::~hkpTyremarksInfo(',
+)
+
+INERTIA = 'src/havok/physics/utilities/dynamics/inertia/hkpinertiatensorcomputer'
+SOLVER = INERTIA + '_gs_ehsc_nogs_noehsc_variant'
+E2 = 'src/staging/blk_00e20000_o2'
+PROJECTION_GROUP = (PROJECTION, '905589f93091b9906ad50d724bdd202ef548cc99729170e1ec9bc9143e894717')
+TENSOR_GROUP = (TENSOR, '0e5ac9d6a338204e3a83ec4d268e04d56b5024b95a786e3ec710c39185666975')
+
 # Keep the four mapped adjusting thunks in the non-variant units.
 OWNERS = {
+    INERTIA + '.cpp': PROJECTION_GROUP,
+    SOLVER + '.cpp': TENSOR_GROUP,
+    E2 + '.cpp': (E2_METHODS, '257eb81b9d5573d43438345ef7a1619925f3b6ad6ad730d2100ab5059d49d29e'),
     TREE_PATH + '.cpp': TREE_GROUP,
     SHAPE_PATH + '.cpp': SHAPE_GROUP,
     CONSOLE_PATH + '.cpp': (CONSOLE, '21c924ae7ca21c5aa23794150d13b76c46818d0f10bdc04aad86feed3926d356'),
@@ -97,6 +123,10 @@ OWNERS = {
     VIEW + '.cpp': (VIEW_BASE, '5d16f71c17e4ff64bd1c21fc56a5d3f318e739e651f9d38ccf1eb437e70234da'),
 }
 COPIES = {
+    INERTIA + '_ehsc_noehsc_variant_rtm_variant.cpp': PROJECTION_GROUP,
+    SOLVER + '_rtm_variant.cpp': TENSOR_GROUP,
+    E2 + '_rtm_variant.cpp': (
+        E2_METHODS, '4cf703422787554fd91623b3a5af8deaf130f49b0dc703910b82699447ab90d3'),
     TREE_PATH + '_rtm_variant.cpp': TREE_GROUP,
     SHAPE_PATH + '_gs_ehsc_nogs_noehsc_variant.cpp': SHAPE_GROUP,
     CONSOLE_PATH + '_rtm_variant.cpp': (
@@ -142,17 +172,26 @@ def contact_arrow(text, owner):
     return text.replace(body, '', 1)
 
 
-def staging_owners(text, path):
-    spec = OWNERS.get(path) or COPIES.get(path)
-    if not spec:
-        return text
+def reviewed(text, path, spec, remove):
     signatures, digest = spec
     bodies = [definition(text, sig) for sig in signatures]
     if hashlib.sha256('\n'.join(bodies).encode()).hexdigest() != digest:
         raise ValueError('Review staging/viewer method ownership: ' + path)
-    if path in COPIES:
+    if remove:
         for body in bodies:
             text = text.replace(body, '\n' * body.count('\n'), 1)
+    return text
+
+
+def staging_owners(text, path):
+    spec = OWNERS.get(path) or COPIES.get(path)
+    if not spec:
+        return text
+    text = reviewed(text, path, spec, path in COPIES)
+    if path.startswith(SOLVER):
+        # The base owns CEC3D0. Keep the unrelated Integrals159 mesh
+        # overload in the RTM unit even though it has a similar name.
+        text = reviewed(text, path, PROJECTION_GROUP, True)
     if path.startswith(VIEW):
         text = contact_arrow(text, path in COPIES)
     return text

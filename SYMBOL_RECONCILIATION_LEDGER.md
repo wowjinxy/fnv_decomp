@@ -8732,3 +8732,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: inertia-tensor variants, retaining their distinct mesh helper.
   No x64 result inferred.
   Link log SHA256: c4c28e1153113d653daab8bfff993273398934dfced4313bb9bd9cb6288bc6d2.
+
+### 2026-12-27: Win32 inertia and E2 ownership
+
+* 2444 owns projection, 2447 owns solver and two box overloads, 2448
+  keeps the distinct mesh integrals. 2868 owns E2 methods including
+  E3A360: remove wheel references then let hkArray clear and free
+  once, using masked capacity, preserving borrowed memory. Verified
+  the PC sequence and test_x86_wheel_release at /Od and /O2.
+* Six units, 493 retained decorated methods compared. Final projection
+  copy in 2446 matched 2444's emitted method. No mapped entry lost.
+  Strict ncmp27zsu -> ncmp27zsx: 345 -> 333 duplicate names (592 -> 578
+  reports), unchanged 117145 unresolved (149753 mentions). No additions.
+  1383 startup blockers, 7203 sections; 3020 inputs, still LNK1120.
+  CRT, Gamebryo 0/0 passed. No Bethesda input change or x64 inference.
+  Next: audit the test-only main and compiler probe definitions.
+  Link log SHA256: 60f2b361217050b0b83a6abfa160b540e0f6684c169ff7310386485f2e927546.
