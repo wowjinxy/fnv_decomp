@@ -50,20 +50,11 @@ def port_position_curves(text, path):
         text = block(text, 'struct A2B1D0Vec {', 'struct ElemA2 {', '')
         text = block(text, 'void EvaluateCubicKey();', 'void NiBezPosKey_ComputeMaxCurvature();\n', '')
         text = edit(text, 'void NiBezPosKey_ComputeMaxCurvature();\n', '')
-        text = block(text, 'class A27C80Point3 {', 'class A281E0Heap {',
-                     '#include "fnv_position_curve.inl"\n\n')
+        text = block(text, 'class A27C80Point3 {', 'class A281E0Heap {', '')
         text = block(text, 'struct S_00a2af70_V {', '    inline LocalVector3 LocalVector3::operator*(double', '')
         text = block(text, '// Scales amount by DAT_01034208,', 'struct NiStreamImpl {', '')
-        # 00A27EE0 shares the same two read-only multipliers as the
-        # derivative callbacks. Don't switch its constant to a C import
-        # when removing the earlier C++ declarations.
-        text = edit(text, 'double tcb = DAT_01011590;', 'double tcb = 2.0;')
-        text = edit(text, 'double scale = DAT_01021928;', 'double scale = 3.0;')
         text = block(text, 'extern "C" int _NiPoint3_ZERO;',
                      'extern "C" void __cdecl NiEulerRotKey_LoadBinary', '#include "fnv_point_zero.h"\n')
-        text = block(text, '    *(unsigned int*)&cur->in.x = (unsigned int)_NiPoint3_ZERO;',
-                     '    if (idx != 0 && idx != *uiNumKeys)',
-                     '    FnvPoint::CopyZero(&cur->in);\n    FnvPoint::CopyZero(&cur->out);\n')
         text = block(text, 'class A2A890Point3 {', 'struct VertexRecord {', '')
         text = block(text, 'struct KeyVec {', 'namespace fnv_00a2d690 {', '')
         text = block(text, 'struct Key415 {', 'struct FNVAnim;', '')
@@ -77,8 +68,7 @@ def port_position_curves(text, path):
         text = block(text, 'namespace fnv_00a2d5b0 {', 'void __cdecl Object_CopyData_00a2d4a0();',
                      'float __cdecl Object_ComputeValue_00a291e0();\n'
                      'void __cdecl Object_DoNothing();\nnamespace fnv_00a2d5b0 {\n')
-        text = edit(text, 'void __cdecl Object_CopyData_00a2d4a0();\nvoid __cdecl Object_DoNothing();',
-                    'void __cdecl Object_CopyData_00a2d4a0();')
+        text = edit(text, 'void __cdecl Object_CopyData_00a2d4a0();\nvoid __cdecl Object_DoNothing();', '')
         text = edit(text, 'void __cdecl Object_ComputeValue_00a291e0();\n', '')
         # All seven callers start at a time float. Keep the PC stride
         # explicit: 00A2A620 names a different type for its 8-byte keys.
@@ -87,13 +77,9 @@ def port_position_curves(text, path):
         text = edit(text, 'bool FindKeyIndex(float, InsertPositionKey*, unsigned int, '
                     'unsigned int*, unsigned int);\n', '')
         for time, source, count, index, stride in (
-            ('fTime', 'old', '*uiNumKeys', 'idx', 'sizeof(TCBKeyS)'),
             ('fTime', '(TCBKeyS*)pkOld', 'uiNumKeys', 'uiInsertIndex', '16'),
-            ('t', '(TCBKeyS*)keys', '*pCount', 'idx', 'sizeof(LinPosKey)'),
             ('afTime', '(TCBKeyS*)data', '*pCount', 'idx', '8'),
             ('t', 'old', '*puiCount', 'idx', '8'),
-            ('t', '(TCBKeyS*)oldKeys', '*puiCount', 'idx', 'sizeof(BezPosKey)'),
-            ('time', 'old', 'count', 'index', '16'),
         ):
             keys = source.removeprefix('(TCBKeyS*)')
             text = edit(text, f'FindKeyIndex({time}, {source}, {count}, &{index}, {stride})',
@@ -106,18 +92,17 @@ def port_position_curves(text, path):
                      '        if (keyTime < fTime)\n            continue;\n        if (!(keyTime > fTime))\n')
         text = edit(text, 'NiPoint3 GetKeyPosAtTime(float t, TCBKeyS* keys, int type, unsigned int count, '
                     'unsigned int stride);\n', '', 2)
-        text = edit(text, 'NiPoint3 GetKeyPosAtTime(float, InsertPositionKey*, int, unsigned int, unsigned int);\n', '')
-        for original, mode in (
-            ('fTime, old, 2, *uiNumKeys, sizeof(TCBKeyS)', 'BEZKEY'),
-            ('t, (TCBKeyS*)keys, 1, *pCount, sizeof(LinPosKey)', 'LINKEY'),
-            ('t, (TCBKeyS*)oldKeys, 3, *puiCount, sizeof(BezPosKey)', 'TCBKEY'),
-            ('time, old, 5, count, 16', 'STEPKEY'),
-        ):
-            time, keys, _, count, stride = original.split(', ')
-            keys = keys.removeprefix('(TCBKeyS*)')
-            text = edit(text, f'GetKeyPosAtTime({original})',
-                        f'GetKeyPosAtTime({time}, reinterpret_cast<PositionKeyInterpolator*>({keys}), '
-                        f'NiAnimationKey::{mode}, {count}, {stride})')
+        text = block(text, 'struct TCBKeyS {', 'extern "C" unsigned char DAT_011f367d;',
+                     'struct TCBKeyS;\n#include "fnv_position_curve.inl"\n#include "fnv_position_insert.inl"\n')
+        text = block(text, '// Linear position key: time + position', 'struct FUN_00a6e330_StandIn {', '')
+        text = block(text, 'struct BezPosKey {', '// Scans the keys for the first whose time', '')
+        text = block(text, '// For each key after the first, computes two NiPoint3', 'struct Elem00a2dd70 {', '')
+        text = edit(text, 'void __cdecl InsertBezPosKey();\n', '')
+        text = edit(text, 'void __cdecl InsertLinPosKey();\n', '')
+        text = edit(text, '&InsertBezPosKey)', '&NiTCBPosKey_Insert)')
+        text = edit(text, '&InsertLinPosKey)', '&NiLinPosKey_Insert)')
+        text = edit(text, '&Object_CopyData_00a2d4a0)', '&NiStepPosKey_Insert)')
+        text = edit(text, '&ComputeTCBKeyTangents)', '&NiBezPosKey_FillDerivedVals)')
         return '#include "fnv_position_sample.h"\n#include "fnv_position_curve.h"\n' + text
     if path == 'src/staging/blk_00a20000_od_o2_nood_variant.cpp':
         prefix, tail = text.split('struct Spl_a28060_Pt\n')

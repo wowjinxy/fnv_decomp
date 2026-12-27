@@ -6061,3 +6061,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   and 1409 startup names / 7184 sections. Base 0/0, still LNK1120.
   Next: insertion registry and storage, preserving PC count cookies.
   Link log SHA256: 2bca721d584191e1d0ac7e10c5ee37df2240cae3bfec503cbbf20d2b559f94b2.
+
+### 2026-12-27: Win32 position insertion and Bezier subdivision
+
+* 00A2A940, 00A2D4A0, 00A282A0, 00A2B850: typed registry inserts
+  share key search, a DWORD allocation count, prefix and suffix moves,
+  and sampling from the original array. Increment count, free the old
+  block and publish the replacement before the two cubic fills. TCB
+  zeros T/C/B; Bezier splits tangents using 00A420E0 on each axis.
+  00A27EE0 is the 64-byte Bezier fill, not the 76-byte TCB fill.
+* Checked COFF order for four instantiations. Both /Od and /O2 passed
+  with the native allocator and real sampler, tangents and scalar split:
+  empty, append, prepend, interior, unchanged duplicate, count/size and
+  curve samples on either side of the Bezier split. Key tests and CRT
+  checks passed. Not a playback test or an allocation-failure test.
+* Strict ncmp27sr -> ncmp27ss: 2718 rebuilt among 3020 objects, 118919 ->
+  118914 (-5, none added); same 530 duplicate names, 1409 startup names
+  / 7184 sections, base 0/0. Still LNK1120. Next: key-array copy and
+  deletion callbacks, and the remaining CRT move imports.
+  Link log SHA256: e0a0980b4eca52c921f02d7119e6898c38f182efc4f1f544bd6d69c0839b2f0d.

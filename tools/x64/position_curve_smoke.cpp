@@ -1,6 +1,7 @@
 #include "fnv_animation_keys.h"
 #include "fnv_position_curve.h"
 #include "fnv_position_sample.h"
+#include "fnv_native_allocator.h"
 #include "niposkey_decls.h"
 #include <cassert>
 #include <cmath>
@@ -51,6 +52,75 @@ void TestSlot(unsigned slot, Key* keys, A27760Point3& b, A27760Point3& c, A27760
     assert(fabsf(maximum(keys, 3) - 16.0f) < 0.0001f); // peak between samples
     b.y = std::numeric_limits<float>::quiet_NaN();
     assert(maximum(keys, 3) == 0);
+}
+
+template<class Key>
+void TestInsert(unsigned mode)
+{
+    using Insert = bool (__cdecl*)(float, Key*&, unsigned&);
+    auto insert = reinterpret_cast<Insert>(FnvKeys::registry.functions[FnvKeys::Insert][6 + mode]);
+    unsigned count = 0;
+    Key* keys = nullptr;
+    auto header = [&] { return reinterpret_cast<unsigned*>(keys) - 1; };
+    auto point = [&](unsigned i) -> A27760Data& {
+        if constexpr (sizeof(Key) == 16)
+            return keys[i];
+        else
+            return keys[i].base;
+    };
+    auto add = [&](float time) {
+        auto* old = keys;
+        const auto n = count;
+        assert(insert(time, keys, count));
+        assert(keys && keys != old && count == n + 1 && *header() == count);
+        assert(FnvMemory::Size(header()) >= 4 + count * sizeof(Key));
+    };
+    auto sample = [&](float time) {
+        return GetKeyPosAtTime(time, reinterpret_cast<PositionKeyInterpolator*>(keys),
+                               static_cast<NiAnimationKey::KeyType>(mode), count, sizeof(Key));
+    };
+    add(0);
+    assert(point(0).m_kValue == A27760Point3{});
+    point(0).m_kValue = {2, -2, 4};
+    add(4);
+    assert(point(1).m_kValue == point(0).m_kValue);
+    point(1).m_kValue = {10, 6, -4};
+    if constexpr (sizeof(Key) > 16) {
+        if constexpr (sizeof(Key) == 64) {
+            keys[0].second = {4, -4, -8};
+            keys[1].first = {12, 4, 8};
+        }
+        using Fill = void (__cdecl*)(Key*, unsigned, unsigned char);
+        auto fill = reinterpret_cast<Fill>(FnvKeys::registry.functions[FnvKeys::Fill][6 + mode]);
+        fill(keys, count, sizeof(Key));
+    }
+
+    const auto before = sample(1);
+    const auto first = sample(0.5f);
+    const auto second = sample(2.5f);
+    add(1);
+    assert(point(0).time == 0 && point(1).time == 1 && point(2).time == 4);
+    assert((point(1).m_kValue == A27760Point3{before.x, before.y, before.z}));
+    assert((point(2).m_kValue == A27760Point3{10, 6, -4}));
+    if constexpr (sizeof(Key) == 64) {
+        const auto near = [](NiPoint3 a, NiPoint3 b) {
+            return fabsf(a.x - b.x) < 1e-5f && fabsf(a.y - b.y) < 1e-5f && fabsf(a.z - b.z) < 1e-5f;
+        };
+        assert(near(sample(0.5f), first) && near(sample(2.5f), second));
+    }
+    if constexpr (sizeof(Key) == 76) {
+        assert(keys[1].tension == 0 && keys[1].continuity == 0 && keys[1].bias == 0);
+        assert(keys[1].vectors[0].x == 2 && keys[1].vectors[1].x == 6);
+    }
+    auto* stable = keys;
+    unsigned char snapshot[3 * sizeof(Key)];
+    memcpy(snapshot, keys, sizeof(snapshot));
+    assert(!insert(1, keys, count) && keys == stable && count == 3 && *header() == 3);
+    assert(!memcmp(snapshot, keys, sizeof(snapshot)));
+    add(-1);
+    assert(point(0).time == -1 && point(0).m_kValue == point(1).m_kValue);
+    assert(point(3).time == 4);
+    g_memoryManager.Deallocate(header());
 }
 
 void TestPositionSampling()
@@ -195,6 +265,10 @@ void TestTCBFill()
 int main()
 {
     RegisterPositionCurves();
+    TestInsert<A27760Data>(NiAnimationKey::LINKEY);
+    TestInsert<A27760Data>(NiAnimationKey::STEPKEY);
+    TestInsert<BezierPositionKey>(NiAnimationKey::BEZKEY);
+    TestInsert<TCBPositionKey>(NiAnimationKey::TCBKEY);
     TestPositionSampling();
     TestKeySearch();
     TestSimplePositions();
@@ -203,5 +277,5 @@ int main()
     TCBPositionKey tcb[3]{};
     TestSlot(8, bez, bez[1].second, bez[1].derived[0], bez[1].derived[1]);
     TestSlot(9, tcb, tcb[1].vectors[1], tcb[1].vectors[2], tcb[1].vectors[3]);
-    puts("Win32 keys: seven search strides, five position modes, TCB fill and curvature passed");
+    puts("Win32 keys: search, position sampling, four allocator-backed insertions and curvature passed");
 }
