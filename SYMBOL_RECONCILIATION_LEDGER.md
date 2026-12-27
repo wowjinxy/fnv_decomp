@@ -7653,3 +7653,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: distinguish save cursor reads at 00825C00 from other +14h
   getters and verify 00857AA0 numeric ID loads against the existing stream.
   Link log SHA256: c74da9a1554850bfb7e4b8818872005f34fa62a8245a1ff2964fbe3a2b875d5f.
+
+### 2026-12-27: Win32 save cursor reads
+
+* Matched 77 PC calls to 00825C00 on the manager at 011DE45C across
+  13 units. Read m_pBuffer at +14h via GetCurrentPosition; preserve
+  the callers' typed pointer views and Win32 record-length subtraction.
+  Other receivers sharing the same offset are not save cursors.
+* All 2608 existing bodies retained their instruction bytes. Only the
+  77 call and 63 manager relocations changed targets. test_x86_save_files
+  passed /Od and /O2 including repeated reads, advance and cleanup.
+  No modular inputs changed.
+* Strict ncmp27wz -> ncmp27xa: 117642 -> 117636 (-6), 150986 -> 150970
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 00857AA0 numeric ID reads separately from raw transfers.
+  Link log SHA256: 072b32291c5b32bfc9dfde93a6bcc80e3e0e353d1d5f1f3df6b0aa2a3b04b7ab.

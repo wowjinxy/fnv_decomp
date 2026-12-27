@@ -387,7 +387,44 @@ void TESSaveLoadGame::DestroyBuffer(void* apBuffer)
     return edit(text, 'FUN_00858700(', manager + 'DestroyBuffer(', 8)
 
 
+CURSOR_READS = {
+    AI + 'actor.cpp': 2, AI + 'backuppackage.cpp': 8, AI + 'highprocess.cpp': 8,
+    AI + 'lowprocess.cpp': 5, AI + 'middlehighprocess.cpp': 8, AI + 'middlelowprocess.cpp': 7,
+    'src/fallout/dialogue/menutopic.cpp': 5, 'src/fallout/magic/activeeffect.cpp': 9,
+    'src/fallout/magic/bounditemeffect.cpp': 5, SHARED + 'package.cpp': 9,
+    SHARED + 'tesactorbase.cpp': 2, SHARED + 'tesactorbasedata.cpp': 2, SHARED + 'tesobjectrefr.cpp': 7,
+}
+
+
+def cursor_readers(text, path):
+    # 00825C00 is also used for unrelated +14h fields. Only these calls
+    # load ECX from 011DE45C. Keep 32-bit offset arithmetic in the callers.
+    glob = r'(?:(?:fnv_(?:0090fa70|0083f3e0|005f1b30))?::)?(?:DAT_011de45c|g_TESSaveLoadGame|g_SaveLoadMgr)'
+    view = r'\(\((?:Buffer86|TESSaveLoadGameApi)\*\)DAT_011de45c\)'
+    receiver = rf'(?<![\w:])(?:{glob}|{view})'
+    getter = '::g_TESSaveLoadGame->GetCurrentPosition()'
+
+    def position(m):
+        if m[1]:
+            return f'reinterpret_cast<unsigned short*>({getter})'
+        if path == AI + 'highprocess.cpp' and m[2] == 'DAT_011de45c':
+            return f'reinterpret_cast<unsigned char*>({getter})'
+        if path in (AI + 'backuppackage.cpp', 'src/fallout/dialogue/menutopic.cpp'):
+            return getter
+        if path == 'src/fallout/magic/activeeffect.cpp' and m[2] != 'g_TESSaveLoadGame':
+            return getter
+        return f'reinterpret_cast<unsigned>({getter})'
+
+    text, hits = re.subn(rf'(?:\((unsigned short)\*\)|\(char\*\))?({receiver})->FUN_00825c00\(\)',
+                         position, text)
+    if hits != CURSOR_READS[path]:
+        raise ValueError(f'{path}: unexpected save cursor reads: {hits}')
+    return '#include "TESSaveLoadGameGlobals.h"\n' + text
+
+
 def port_form_stream(text, path):
+    if path in CURSOR_READS:
+        text = cursor_readers(text, path)
     if path in REVERT_READS:
         text = revert_readers(text, path)
         if path not in VERSION_READS:

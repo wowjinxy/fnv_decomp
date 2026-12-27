@@ -133,10 +133,14 @@ int main() {
             assert(base && manager.m_pBuffer == base && FnvMemory::Size(base) >= size);
             assert(FnvMemory::Context() == 23);
             memset(base, 0x59, size);
+            char* initial = manager.GetCurrentPosition();
+            assert(initial == base && manager.GetCurrentPosition() == initial);
             char value = 0;
             manager.TESSaveLoadGame_LoadGameDataOLD(&value, 1);
             assert(value == 0x59 && manager.m_pBuffer == static_cast<char*>(base) + 1);
+            assert(manager.GetCurrentPosition() == initial + 1);
             manager.DestroyBuffer(base);
+            assert(manager.GetCurrentPosition() == nullptr);
             assert(!manager.m_pBuffer && !FnvMemory::Size(base) && FnvMemory::Context() == 23);
         }
     }
