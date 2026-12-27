@@ -6,6 +6,9 @@ import re
 # File, enclosing function and call count. These calls all have pointer
 # operands and a byte count. Integer-address and indirect forms are separate.
 CALLS = {
+    'src/staging/blk_009e0000_o2.cpp': {'009fc890': 1, '009f9e50': 1},
+    'src/staging/blk_00ba0000_o2.cpp': {'00ba1ac0': 2, '00bb1f60': 1, '00bb2760': 1},
+    'src/staging/blk_00c40000_od_ob1_variant.cpp': {'00c42960': 1, '00c5a0f0': 1},
     'src/gamebryo2.2/corelibs/nianimation/nifloatsextradatapoint3controller.cpp': {'00e8c820': 1},
     'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolevbmanager.cpp': {'00e8c090': 1, '00e8c0d0': 1, '00e8bff0': 1, '00e8c1e0': 1},
     'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dpass.cpp': {'00e81ca0': 1},

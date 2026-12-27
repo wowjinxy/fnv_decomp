@@ -3,7 +3,9 @@
 Run after testing and pushing the measured revision. Dry run unless --write
 or --publish. The latter also commits and pushes the checked Pages files.
 This does not compile, advance x64 or touch the legacy site.
-The operator must identify the tested revision and verified log together.
+After pushing a tested commit that appends its accepted log hash, run
+python tools/refresh_native_board.py SITE DELTA --from-git --publish
+in the checkpoint job. Omit --publish to validate without writing.
 The log does not in itself prove which sources produced the input objects.
 """
 import argparse
@@ -243,7 +245,37 @@ def publish(site, baseline, meta, files):
     print('Verified GitHub gh-pages:', page, '(public deployment is separate)')
 
 
+def ledger_digest(previous, current):
+    # Never take the last hash from an unchanged ledger: it would give an
+    # untested commit its parent's results. Only accept one new Win32 entry.
+    require(current.startswith(previous + '\n'), 'expected an appended checkpoint')
+    entry = current[len(previous):].strip()
+    require(entry.startswith('### ') and 'Win32' in entry.splitlines()[0]
+            and len(re.findall(r'^### ', entry, re.M)) == 1,
+            'expected one new Win32 ledger entry')
+    matches = re.findall(r'^ +Link log SHA256: ([0-9a-f]{64})\.$', entry, re.M)
+    require(len(matches) == 1 and entry.endswith(matches[0] + '.')
+            and matches[0] not in previous, 'expected one fresh final link digest')
+    return matches[0]
+
+
+def from_git(args):
+    sha = git('rev-parse', 'HEAD')
+    require(not git('status', '--porcelain'), 'source checkout is not clean')
+    require(len(git('rev-list', '--parents', '-1', sha).split()) == 2,
+            'use explicit measurement for a merge or root commit')
+    ledger = ':SYMBOL_RECONCILIATION_LEDGER.md'
+    expected = ledger_digest(git('show', sha + '^' + ledger), git('show', sha + ledger))
+    require(digest((args.link / 'link.log').read_bytes()) == expected,
+            'link.log does not match the new checkpoint')
+    args.commit, args.sha256 = sha, expected
+    if args.change is None:
+        args.change = git('show', '-s', '--format=%s', sha)
+
+
 def refresh(args):
+    if args.from_git:
+        from_git(args)
     site = args.site.resolve()
     sha = args.commit
     require(re.fullmatch('[0-9a-f]{40}', sha), 'use complete measured Git SHA')
@@ -261,7 +293,7 @@ def refresh(args):
     require(refs['refs/heads/main'] == 'bd5ddd1a557be3e9d2efb3a36f13afe004591324'
             and refs['refs/heads/gh-pages'] == git('rev-parse', 'HEAD', cwd=site), 'review updated baseline')
     tip = refs['refs/heads/' + branch]
-    if args.publish:
+    if args.publish or args.from_git:
         require(sha == tip == git('rev-parse', 'HEAD'), 'publish only a verified, pushed branch tip')
         require(not git('status', '--porcelain'), 'source checkout is not clean')
         if sha == old['commit']:
@@ -310,9 +342,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path, help='clean gh-pages checkout')
     parser.add_argument('link', type=Path, help='accepted strict Win32 folder with link.log and link.rsp')
-    parser.add_argument('--commit', required=True, help='verified source SHA, not an untested branch tip')
-    parser.add_argument('--sha256', required=True, help='verified link.log digest')
-    parser.add_argument('--change', required=True, help='public summary of the tested change')
+    parser.add_argument('--from-git', action='store_true', help='read pushed HEAD, new ledger hash and commit subject')
+    parser.add_argument('--commit', help='verified source SHA, not an untested branch tip')
+    parser.add_argument('--sha256', help='verified link.log digest')
+    parser.add_argument('--change', help='public summary of the tested change')
     parser.add_argument('--reviewed-startup-removal', action='append', default=[], metavar='SYMBOL',
                         help='exact previously unresolved startup name now gone from the full link; repeat as needed')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
@@ -320,4 +353,10 @@ if __name__ == '__main__':
     output = parser.add_mutually_exclusive_group()
     output.add_argument('--write', action='store_true', help='generate files in the site checkout for review')
     output.add_argument('--publish', action='store_true', help='generate, check and push gh-pages after a verified link')
-    refresh(parser.parse_args())
+    args = parser.parse_args()
+    if args.from_git:
+        if args.commit is not None or args.sha256 is not None:
+            parser.error('--from-git cannot override revision or log hash')
+    elif not (args.commit and args.sha256 and args.change):
+        parser.error('provide --from-git or --commit, --sha256 and --change')
+    refresh(args)

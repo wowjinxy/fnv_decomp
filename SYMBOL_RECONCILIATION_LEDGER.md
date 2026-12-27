@@ -6117,3 +6117,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   / 7184 sections, 3020 inputs. CRT checks passed, base 0/0. No EXE.
   Next: trace remaining typed move callers in staging and Havok.
   Link log SHA256: 7baf32db8e62f4bfcdb7ea4f9dce3927e95a97d29dde9e8a19b08ba39a211a8d.
+
+### 2026-12-27: Win32 wide names and shader data
+
+* Eight moves in 2714/2760/2771. PC 009FC96A and 009F9F11 take twice
+  the character count. 00BA1AC0 uses two different resolutions in bytes
+  (x2 and x256), 00BB222D and 00BB28DA copy 300h each, 00C42A29 takes
+  four bytes per element, and 00C5A747 copies 30h from 010C2D10.
+  Checked identical caller instructions and other relocations. Only new
+  import is CRT memmove. /Od and /O2 vertex and image tests passed,
+  as did CRT output and callback checks. Not a shader rendering test.
+* Strict ncmp27sy -> ncmp27sz: 118907 -> 118904 (-3, none added);
+  153133 unresolved mentions; same 530 duplicate names, 1409 startup
+  names / 7184 sections, 3020 inputs and Gamebryo 0/0. Still LNK1120.
+* After a tested push: python tools/refresh_native_board.py SITE DELTA
+  --from-git --publish uses the new Win32 ledger digest and Git subject.
+  No automatic publication from unmeasured commits. Next: 00C908C0
+  array storage and the SpeedTree copies at 00B288F0 and 00B044A0.
+  Link log SHA256: 054012ed72638f87282751b348e3ffc61736c05f5acf52171524acce26fbaa6b.
