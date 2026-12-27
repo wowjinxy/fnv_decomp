@@ -8477,3 +8477,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 inputs. Still LNK1120. Next: review duplicate variant constructors
   in the E40000 staging family. No x64 claim.
   Link log SHA256: e96604ed27335333732fc454768584d8ca282fdc7c5f8c59e4da4e05926bbee9.
+
+### 2026-12-27: Win32 curve and vector variant ownership
+
+* Keep 2880's common definitions and all five variants' distinct code.
+  Removed 65 repeated bodies with identical Win32 code and relocation
+  targets. Checked all 664 retained decorated routines against their
+  previous code and references, resolving compiler-local string labels.
+  No decorated external lost. One redundant se49e00 ObjectArray PushBack
+  instantiation stopped requesting the Allocator spelling; the same
+  machine code in 2880 still needs the hkMemoryAllocator spelling.
+  This is name consolidation, not an implemented allocator.
+* tools/test_x86_curve_owners.py passed /Od and /O2 across translation
+  units. No Bethesda library input changed. Gamebryo 0/0 and CRT passed.
+* Strict ncmp27zsc -> ncmp27zsd: duplicates 509 -> 485 (-24; 929 -> 864
+  diagnostics), unresolved 117157 -> 117156 (-1; 150063 -> 150045
+  mentions), none added. Same 1383 startup blockers and 7202 sections.
+  Still LNK1120 on 3020 inputs. Review four remaining 2880/2885 pairs
+  separately against PC routines. No x64 result inferred.
+  Link log SHA256: fdc7fd1900fe71839760566876f8c6ab30c9b8d569128b1055f4e3ca9c941588.
