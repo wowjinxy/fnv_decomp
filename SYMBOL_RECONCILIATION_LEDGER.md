@@ -5356,3 +5356,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   in 7180 sections. LNK1120, no game image. Next: private translation
   readers and the NiPoint3 zero-vector storage at 011F426C.
   Link log SHA256: 3b526a538454a1569f2a130c542d9c3c1d3f19a71730b6c6f985d87268dfd6b5.
+
+### 2026-12-27: Win32 zero vector and sphere initialization
+
+* 011F426C/70/74 are the three words of the existing NiPoint3::ZERO.
+  Keep the point address at 0086D381, and copy all three words in the
+  inventory, cell, scene, particle and collision records. Ten rebuilt
+  units. PC EA7746, E9C81D, E9DB80 and E9DC7D use EAB8A0: ECX result,
+  ret 8, table/center/radius at +0/+4/+16. Two local names for the
+  010F1854 table consolidated; the real table is still unresolved.
+* Win32 test_point_zero, test_scene_bounds and test_havok_position
+  passed /Od and /O2. Guard bytes, signed zero, nonzero centers and
+  returned storage tested with a test-only table marker. No archive
+  changes. Standalone Gamebryo 14 providers: 0 unresolved, 0 duplicates.
+* Strict nixform27a -> nizero27a (3020 objects) 119339 -> 119325
+  (-14, 27 mentions), no additions or increased counts, identical 533
+  duplicates. Depth-six 1417 -> 1414 in 7180 sections: zeroPoint,
+  integer _NiPoint3_ZERO and Obj::InitFromParams removed. LNK1120,
+  no game image. Next: remaining typed zero-point readers.
+  Link log SHA256: b64cb649df7c337f79b9b4594ae47d4d27e798c44ee71f7bf9be098e5705670c.
