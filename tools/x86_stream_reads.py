@@ -2,6 +2,7 @@
 import re
 
 from x86_doors import block, edit
+from x86_pixel_formats import pixel_formats
 
 CORE = 'src/gamebryo2.2/corelibs/'
 MAIN = CORE + 'nimain/'
@@ -55,8 +56,8 @@ NiPixelData* __cdecl FnvTexture::DefaultTexture(void*, unsigned type)
             raise ValueError('Check default pixel data dispatch')
         return CHECKER + text
     if path == MAIN + 'console/nipoint3_console.cpp':
-        text = edit(text, 'NiPoint3StartupTable gNiPoint3StartupDst = gNiPoint3StartupSrc;',
-                    '#include "fnv_checkerboard_storage.inl"')
+        text = block(text, '// Compiler-emitted startup initializer:', '// Normalizes each',
+                     '#include "fnv_pixel_formats.inl"\n#include "fnv_checkerboard_storage.inl"\n\n')
         return ('#define FNV64_NIPOINTER_INLINE_BODIES\n#include "NiPointer.h"\n'
                 '#undef FNV64_NIPOINTER_INLINE_BODIES\n' + text)
     if path == MAIN + 'nimainsdm.cpp':
@@ -187,6 +188,7 @@ def reader_locks(text, bitmap=False):
 
 
 def port_stream_reads(text, path):
+    text = pixel_formats(text, path)
     text = checkerboard(text, path)
     if path == 'src/bssystem/archive.cpp':
         return archive_transfers(text)

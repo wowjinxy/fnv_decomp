@@ -8023,3 +8023,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections / 3020 inputs. No additions; same 525 duplicate names. CRT and
   Gamebryo 0/0 passed. Still LNK1120. Next: the six image format globals.
   Link log SHA256: 115fadbef0454542030588ef754a272da5d2d24d9febd91842813ee7b21200cc.
+
+### 2026-12-27: Win32 Gamebryo palette and direct-color descriptors
+
+* Six initialized 68-byte NiPixelFormat records at 011AA180..011AA32B,
+  0x48 stride, byte-checked against PC .data. All 81 references across
+  13 objects retained their mapped formats. 532 of 533 function bodies
+  kept instruction bytes; InitializeFormat now copies 17 words like
+  00A62110. A8C120 shares the RGB24 return on two branches; both legacy
+  conversion bodies compile identically. No new CRT initializer.
+* Fresh test_x86_checkerboard passed /Od and /O2, including index depths,
+  palette alpha, channel masks and format copy. 255 Bethesda probes have
+  zero duplicates; 127 unchanged, 128 replace two BSShader data names.
+  Combined stays 5591; adding the actual 1386 object resolves both new
+  spellings. Standalone Gamebryo 0/0. CRT ownership checks passed.
+* Strict ncmp27xy -> ncmp27xz: 117460 -> 117440 (-20), 150464 -> 150432
+  mentions, 1385 -> 1384 startup (FaceGen RGBA32), 7197 sections / 3020
+  inputs. No additions, same 525 duplicates. Still LNK1120. Next: DDS
+  packed channel layout; private pixel constructor views stay separate.
+  Link log SHA256: 42bae7e1d4a956fab6f31df4dfc6cab3ceb64b308ae22e7f621e2ba8354f9dc4.

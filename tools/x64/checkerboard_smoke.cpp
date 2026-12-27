@@ -41,9 +41,30 @@ struct Observed : NiPixelData
 int main()
 {
     using namespace FnvTexture;
+    using F = NiPixelFormat;
+    const F* indexed[] = {&FnvPixel::Pal4, &FnvPixel::Pal4Alpha, &FnvPixel::Pal8, &FnvPixel::Pal8Alpha};
+    for (unsigned i = 0; i < 4; ++i) {
+        const F& fmt = *indexed[i];
+        assert(fmt.m_eFormat == (i & 1 ? F::FORMAT_PALALPHA : F::FORMAT_PAL));
+        assert(fmt.m_ucBitsPerPixel == (i < 2 ? 4 : 8));
+        assert(fmt.m_akComponents[0].m_eComponent == F::COMP_INDEX);
+        assert(fmt.m_akComponents[0].m_eRepresentation == F::REP_INDEX);
+        assert(fmt.m_akComponents[0].m_ucBits == fmt.m_ucBitsPerPixel);
+        for (unsigned n = 1; n < 4; ++n)
+            assert(fmt.m_akComponents[n].m_eComponent == F::COMP_EMPTY);
+    }
+    const F& rgb = FnvPixel::Rgb24;
+    const F& rgba = FnvPixel::Rgba32;
+    assert(rgb.m_eFormat == F::FORMAT_RGB && rgb.m_ucBitsPerPixel == 24);
+    assert(rgba.m_eFormat == F::FORMAT_RGBA && rgba.m_ucBitsPerPixel == 32);
+    for (int i = 0; i < 4; ++i) {
+        assert(rgba.GetMask(i) == (255u << (8*i)));
+        assert(rgb.GetMask(i) == (i == 3 ? 0 : rgba.GetMask(i)));
+    }
     const unsigned baseline = NiRefObject::ms_lObjectCount;
     assert(activeFormat.m_ucBitsPerPixel == 8 && handler == DefaultTexture);
     InitializeFormat();
+    assert(!memcmp(&activeFormat, &rgba, sizeof(rgba)));
     assert(activeFormat.m_ucBitsPerPixel == 32);
     handler = nullptr;
     assert(!Dispatch(nullptr, 2, 1) && !handler);

@@ -17,7 +17,7 @@ def operations():
     settings = source('src/staging/blk_00a60000_o2.cpp')
     creator = source('src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp')
     return '\n'.join([
-        storage[storage.index('struct NiPoint3StartupTable'):storage.index('// Normalizes each')],
+        storage[storage.index('#include "fnv_pixel_formats.inl"'):storage.index('// Normalizes each')],
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(settings, 'void __cdecl ReleasePendingTable()'),
         method(settings, 'void FnvTexture::ApplyFormat('),
