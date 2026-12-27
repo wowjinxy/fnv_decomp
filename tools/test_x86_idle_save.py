@@ -12,6 +12,7 @@ from x64_sources import prepare_selected_tree
 
 def run():
     collection = source('src/fallout_shared/bgsidlecollection.cpp')
+    endian = source('src/fallout_shared/tesdescription.cpp')
     form = source('src/fallout_shared/tesform.cpp')
     ids = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text()
     code = r'''
@@ -20,6 +21,7 @@ def run():
 #include <cstring>
 #include <cstdlib>
 #include "fnv_chunk_array.h"
+#include "fnv_save_endian.h"
 #include "fnv_idle_save.h"
 #include "TESIdleForm.h"
 #include "BGSIdleMarker.h"
@@ -37,7 +39,6 @@ void __cdecl _FUN_00485910(unsigned tag, float value) {
 static bool swapBytes;
 static unsigned swaps, allocations;
 static const void* original;
-bool TESForm_QEndianSwapOnSave() { return swapBytes; }
 void* FormHeap_Allocate(unsigned size) { ++allocations; return malloc(size); }
 void FormHeapFreeAndLog_00401030(void* p) { --allocations; free(p); }
 void* FUN_00401460(void* dst, void* src, unsigned size) {
@@ -64,6 +65,8 @@ void AppendChunk(unsigned tag, const void* data, unsigned bytes) {
     ++stage;
 }
 ''' + next(line for line in ids.splitlines() if line.startswith('unsigned TESForm::GetFormID() {')) + '\n'
+    code += next(line for line in endian.splitlines() if line.startswith('unsigned char DAT_011c54ba =')) + '\n'
+    code += method(endian, 'unsigned char TESForm_QEndianSwapOnSave()') + '\n'
     code += form[form.index('struct BoolBox\n'):form.index('namespace fnv_0069da40 {', form.index('struct BoolBox\n'))]
     code += method(form, 'void __cdecl TESForm_AddChunkArray_00485710(') + '\n'
     code += method(collection, 'void __fastcall BGSIdleCollection_Save(') + r'''
@@ -76,6 +79,12 @@ int main()
     auto* self = static_cast<BGSIdleCollection*>(reinterpret_cast<BGSIdleMarker*>(marker));
     assert(reinterpret_cast<unsigned char*>(self) == marker + 0x30);
     assert(!FnvIdle::Collection(owner));
+    assert(!TESForm_QEndianSwapOnSave());
+    for (unsigned n = 0; n <= 255; ++n) {
+        DAT_011c54ba = static_cast<unsigned char>(n);
+        assert(TESForm_QEndianSwapOnSave() == n);
+    }
+    DAT_011c54ba = 0;
     owner->pIdleCollection = reinterpret_cast<unsigned long>(self);
     assert(FnvIdle::Collection(owner) == self);
     BGSIdleCollection_Save(self);
@@ -90,6 +99,7 @@ int main()
         self->cIdleCount = static_cast<unsigned char>(expected);
         for (int mode = 0; mode < 2; ++mode) {
             swapBytes = mode != 0;
+            DAT_011c54ba = static_cast<unsigned char>(mode);
             swaps = stage = 0;
             BGSIdleCollection_Save(FnvIdle::Collection(owner));
             assert(stage == 4 && self->pIdleArray == items);

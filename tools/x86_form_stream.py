@@ -745,7 +745,33 @@ def chunk_writer(text, path):
     return '#include "fnv_append_chunk.h"\n' + text
 
 
+def save_endian(text, path):
+    # Exact no-argument declarations bound to PC 00401500, including
+    # the private copies inside ExtraSave and the package namespaces.
+    if not path.endswith('.cpp') or not any(
+            n in text for n in ('TESForm_QEndianSwapOnSave(', '_FUN_00401500(', 'Cb_00401500(')):
+        return text
+    text, count = re.subn(
+        r'^[ \t]*(?:extern (?:"C" )?)?(?:unsigned char|bool|int) (?:__cdecl )?'
+        r'(?:TESForm_QEndianSwapOnSave|_FUN_00401500|Cb_00401500)\((?:void)?\);\n',
+        '', text, flags=re.M)
+    if not count:
+        raise ValueError(f'Unexpected save endian declaration in {path}')
+    if path == SHARED + 'tesdescription.cpp':
+        text = edit(text, 'extern "C" unsigned char DAT_011c54ba;\n', '', 2)
+        text = 'unsigned char DAT_011c54ba = 0;\n' + text
+    if path == SHARED + 'tesskill.cpp':
+        text = edit(text, 'fnv_00617fc0::TESForm_QEndianSwapOnSave()', 'TESForm_QEndianSwapOnSave()', 2)
+    if path == SHARED + 'tesform.cpp':
+        # 00485A82 stores AL before testing, without normalizing the byte.
+        text = edit(text, 'bool bendian = false;\n    bendian = _FUN_00401500();',
+                    'unsigned char bendian = 0;\n    bendian = TESForm_QEndianSwapOnSave();')
+    text = re.sub(r'\b(?:_FUN_00401500|Cb_00401500)\(\)', 'TESForm_QEndianSwapOnSave()', text)
+    return '#include "fnv_save_endian.h"\n' + text
+
+
 def port_form_stream(text, path):
+    text = save_endian(text, path)
     text = chunk_arrays(text, path)
     if path in CHUNK_WRITERS:
         text = chunk_writer(text, path)

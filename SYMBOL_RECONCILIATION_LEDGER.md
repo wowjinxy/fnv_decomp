@@ -7841,3 +7841,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; identical 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 6b9fd2732520bf803b04a0a180c70bde0472d0a99f1e85cf3ef4eb39a6eddf3a.
+
+### 2026-12-27: Win32 save byte-order getter
+
+* 00401500 returns the byte at 011C54BA in AL, not a normalized bool.
+  One zero-initialized owner; 260 redirected reads and 14 existing calls.
+  Compared 6020 existing bodies across 90 units: unchanged instruction
+  bytes. The impact serializer uses one local swap rather than the PC's
+  two; this verifies the getter, not the entire serializer.
+* test_x86_idle_save /Od and /O2 passed all 256 byte values and idle
+  serialization up to the recording sink. Next: test the actual writer.
+* Strict ncmp27xm -> ncmp27xn: 117524 -> 117508 (-16), 150731 -> 150648
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 94008123659ac0a56cb357d655a867701149594245c9ce9da933d1c57c8d1594.
