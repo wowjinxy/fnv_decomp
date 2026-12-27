@@ -6759,3 +6759,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   -> 1389 (Actor::FUN_008d8520 at depth 3), 7192 sections / 3020 inputs.
   Still LNK1120. Next: package greeting and completion checks.
   Link log SHA256: 3f62154e2877166b97dccba4b2e3b4dd8b5667f4cef63c688ae0f09af1108923.
+
+### 2026-12-27: Win32 package greeting and completion checks
+
+* Redirect 32 greeting and 34 completion calls to TESPackage methods.
+  Reuse both existing package.cpp definitions for the scoped declaration
+  in MiddleHighProcess. Both compiled dispatch tables agree with the PC
+  0067865C mapping: types 18..36 except 26 and 30. Both completion reads
+  match all 33 bytes at 00674D40. Guard PackData offset +1C.
+* All 14 units built; 4089 prior external bodies unchanged, no other
+  relocation changes. test_x86_package /Od and /O2 passed all 256 type
+  bytes, 32 one-hot flags and their complements. CRT checks passed and
+  Gamebryo standalone base retained 0 unresolved / 0 duplicates.
+* Strict ncmp27uu -> ncmp27uv: 118390 -> 118352 (-38), mentions
+  152013 -> 151972. No additions. Same 526 duplicates, 1389 startup
+  names / 7192 sections / 3020 inputs. Still LNK1120. Next: inspect
+  package flag writes including the form-registration check at 00674D70.
+  Link log SHA256: f3ab350d9281f56b6911320e6086cfb18136632c021909e71a282102e7f134c3.

@@ -7,6 +7,7 @@ from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_vector_checks import release_image
 from x64_sources import port_source
+from x86_package import check_definitions
 
 
 def run():
@@ -32,10 +33,15 @@ def run():
 
 // Isolate the real nonvirtual method without a TESForm vtable or game startup.
 struct TESPackage {
-    unsigned char prefix[0x20], type, suffix[0x5f];
+    unsigned char prefix[0x1c];
+    unsigned long PackData;
+    unsigned char type, suffix[0x5f];
     int GetPackType();
+    bool IsMustComplete();
+    bool IsPackageBlockingGreeting();
 };
 #include "fnv_x86_package.inl"
+''' + check_definitions() + r'''
 // Isolate 0088B7F0's virtual package provider, retaining its actual reader.
 struct PackageProvider {
     TESPackage* package;
@@ -119,7 +125,16 @@ int main() {
         pkg.type = static_cast<unsigned char>(value);
         const TESPackage before = pkg;
         assert(pkg.GetPackType() == (value < 128 ? value : value - 256));
+        // PC 0067865C maps the two holes to the false branch.
+        assert(pkg.IsPackageBlockingGreeting() ==
+               (value >= 18 && value <= 36 && value != 26 && value != 30));
         assert(!std::memcmp(&before, &pkg, sizeof(pkg)));
+    }
+    for (int bit = 0; bit < 32; ++bit) {
+        pkg.PackData = 1UL << bit;
+        assert(pkg.IsMustComplete() == (bit == 11));
+        pkg.PackData = ~pkg.PackData;
+        assert(pkg.IsMustComplete() == (bit != 11));
     }
     assert(pkg.GetPackType() == PTYPE_NONE);
     B88B7F0Process process{};
@@ -152,7 +167,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 package test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: current package, dialogue, signed byte and name table passed')
+            print(f'Win32 /{opt}: process, package, dialogue, greeting, flags, type and names passed')
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 """Win32 AI package type reads. Keep private views separate from TESPackage."""
 import re
+from pathlib import Path
 
 from x86_doors import edit
 
@@ -388,8 +389,130 @@ def current_package_calls(s, path):
     return s
 
 
+# 00678610 and 00674D40: retain the private package producer, but read
+# the returned object with TESPackage's type switch and PackData flag.
+GREETING = {
+    'src/fallout/ai/actor.cpp': {
+        '00882b90': {'m_pkProcess->GetCurrentPackage()': 1},
+        '00886360': {'((ActorUpdateProcessView*)pCurrentProcess)->vfn_22c()': 1},
+        '00881510': {'((Obj*)result)': 1},
+        '00893190': {'GetCurrentPackage()': 1},
+        '008a6a40': {'package': 1},
+        '00883240': {'process->Package()': 1},
+        '008d24f0': {'((ProcessVtbl*)GetProcess())->v27c()': 1},
+        '008ac680': {'ppack': 1},
+        '008d2db0': {'FUN_009344a0()': 1},
+        '008d2800': {'GetAssignedPackage()': 1},
+        '00881680': {'ppack': 1},
+    },
+    'src/fallout/ai/character.cpp': {
+        '008d2a80': {'FUN_009344a0()': 1},
+        '008bf7b0': {'((TargetBF*)FUN_009344a0())': 1},
+    },
+    'src/fallout/ai/highprocess.cpp': {
+        '00901990': {'this->GetCurrentPackage()': 1},
+        '008dfa10': {'((MobileObject*)p1cLocal57)->GetCurrentPackage()': 1},
+        '008eeec0': {'this->GetCurrentPackage()': 1, 'after7e': 3},
+        '008f4020': {'this->GetCurrentPackage()': 1},
+    },
+    'src/fallout/ai/lowprocess.cpp': {
+        '0090ec70': {'form4': 1},
+        '00911b00': {'((PkgShell*)pA_2)': 1, '((PkgShell*)pA8)': 1},
+        '0090e970': {'package2': 1},
+    },
+    'src/fallout/ai/middlehighprocess.cpp': {
+        '00916df0': {'((P114Package*)((MobileObject*)f)->GetCurrentPackage())': 1},
+        '00916880': {'reinterpret_cast<PackageCalls*>(runningPackage)': 1},
+        '0091bc60': {'GetInfo()': 1},
+        '00919f60': {'((PackageProcedureAccess*)p)': 1},
+    },
+    'src/fallout/interface/menus/companionwheelmenu.cpp': {
+        '00756980': {'player2->FUN_009344a0()': 1},
+    },
+    'src/fallout_shared/package_rtti_variant.cpp': {
+        '008bed50': {'package2': 1, 'GetCurrentPackage()': 1},
+    },
+    'src/staging/blk_008a0000_od.cpp': {
+        '008bf500': {'GetCurrentPackage()': 1},
+    },
+}
+
+
+USE_ITEM = {'0091c810': {'pTargetPackageRes': 1, 'm_pReference->FUN_008d8520()->FUN_vt27c()': 1}}
+COMPLETE = {
+    'src/fallout/ai/actor.cpp': {'00883800': {'package2': 1}},
+    'src/fallout/ai/highprocess.cpp': {
+        '008dfa10': {'tmp1bcLocal0': 1},
+        '008e0f80': {'packageTmp': 4},
+        '008f2610': {'targetPackage': 1, '((const BaseProcess*)target->FUN_008d8520())->GetOneTimePackage()': 1},
+        '008f4020': {'this->GetCurrentPackage()': 1},
+    },
+    'src/fallout/ai/middlehighprocess.cpp': {
+        '00916df0': {'l': 1, '((P114Package*)static_cast<const BaseProcess*>(other2->GetCurrentAIProcess())->GetOneTimePackage())': 1},
+        '0091d3c0': {'pPackage': 1},
+        '0091bc60': {'GetInfo()': 1},
+        '00919f60': {'((PackageProcedureAccess*)p)': 1,
+                     '((PackageProcedureAccess*)(shared_types::TESPackage*)GetCurrentPackage())': 1},
+        '00918ee0': {'pPkg': 1},
+        '0091ae00': {'((PkgB*)pB)': 2},
+        **USE_ITEM,
+    },
+    'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': USE_ITEM,
+    'src/fallout/ai/middlelowprocess.cpp': {'0092d050': {'GetAssignedPackage()': 1}},
+    'src/fallout/ai/processlists.cpp': {
+        '0096f600': {'((FUN_00674d40_shell*)((ActorTargetSource*)bed1)->GetProcessTarget())': 1,
+                     '((FUN_00674d40_shell*)((ActorTargetSource*)ti6)->GetProcessTarget())': 1},
+        '00976680': {'objD4': 1, 'objC8': 1, 'objB4->FUN_009344a0()': 1,
+                     'objD7': 1, 'objC2': 1, 'item5->FUN_009344a0()': 1},
+    },
+    'src/fallout_shared/extradatalist.cpp': {'0041c930': {'apPack': 1}},
+    'src/fallout_shared/package.cpp': {'006780e0': {'this': 1}},
+    'src/fallout_shared/tesscriptfunctions.cpp': {'005cc7c0': {'pPackage': 1}},
+}
+
+
+def check_definitions():
+    original = Path(__file__).resolve().parents[1] / 'src/fallout_shared/package.cpp'
+    source = original.read_text(encoding='latin1')
+    methods = []
+    for name in ('IsMustComplete', 'IsPackageBlockingGreeting'):
+        start = source.index('bool TESPackage::' + name + '()')
+        methods.append(source[start:source.index('\n}', start) + 2])
+    return '\n'.join(methods)
+
+
+def package_checks(s, path):
+    if path in ('src/fallout/ai/character.cpp', 'src/staging/blk_008a0000_od.cpp'):
+        s = '#include "TESPackage.h"\n' + s
+    scoped = path == 'src/fallout/ai/middlehighprocess.cpp'
+    owner = '::shared_types::TESPackage' if scoped else '::TESPackage'
+    if scoped:
+        # This unit includes TESPackage.h in its own namespace. Reuse the
+        # two real definitions rather than depending on a global class here.
+        s = edit(s, '#include "fnv_x86_package_type.inl"',
+                 '#include "fnv_x86_package_type.inl"\n' + check_definitions())
+    for table, old, name in [(GREETING, 'FUN_00678610', 'IsPackageBlockingGreeting'),
+                             (COMPLETE, 'FUN_00674d40', 'IsMustComplete')]:
+        for address, receivers in table.get(path, {}).items():
+            start = s.index('// @fnv 0x' + address)
+            end = s.index('\n}', start)
+            body = s[start:end]
+            method = {'008d2800': 'IsActive', '00881680': 'IsPackageBlockingGreeting',
+                      '0092d050': 'FlagD'}.get(address, old)
+            for ptr, count in receivers.items():
+                prefix = '' if ptr == 'this' else re.escape(ptr) + r'\s*->'
+                pattern = r'(?<![\w>.])' + prefix + re.escape(method + '()')
+                read = f'reinterpret_cast<{owner}*>({ptr})->{name}()'
+                body, found = re.subn(pattern, read, body)
+                if found != count:
+                    raise ValueError(f'{path} {address} {ptr}: expected {count} {method}, found {found}')
+            s = s[:start] + body + s[end:]
+    return s
+
+
 def port_package(s, path):
-    s = current_package_calls(view_calls(s, path), path)
+    s = package_checks(view_calls(s, path), path)
+    s = current_package_calls(s, path)
     if path == 'src/fallout_shared/package.cpp':
         return s + '\n#include "fnv_x86_package.inl"\n'
     if path == 'src/fallout/ai/middlelowprocess.cpp':
