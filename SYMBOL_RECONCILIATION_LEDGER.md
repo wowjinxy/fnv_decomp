@@ -8978,3 +8978,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   00DDCDA0; 00DDED60 calls 00DDCE80 for a separate strict tolerance
   comparison at +8 (0.001f). Check equality and unordered inputs.
   Link log SHA256: b00eb3bf0b7a65d94576520446920e4c0f03e52dc402c1a6940a01de6713c0cb.
+
+### 2026-12-27: Win32 mesh welding histogram comparisons
+
+* Correction to the previous lead: 00DDCDA0 is ascending. The x87
+  comparison is right vs left; AH & 41h rejects less, equal and unordered.
+  The 00DDEB70 sort passes (item,pivot) then (pivot,item). Keep 2217's
+  independent 00DDCE80 test: absolute delta strictly below 0.001f means
+  same. 2218 and 2219 have no callers of either helper.
+* test_x86_welding passed /Od and /O2: 81 pairs per mode including
+  adjacent floats, NaN and infinities, plus 64 record sorts. Only
+  comparator operand order changed among the surviving bodies; 119
+  others unchanged, same external set. CRT and Gamebryo 0/0 passed.
+  Strict ncmp27ztn -> ncmp27zto: 283 -> 281 duplicates (480 -> 476
+  reports), unchanged 117099 unresolved (149467 mentions), 1383 startup
+  names and 7203 sections. Still LNK1120. Next: connect the histogram
+  to its actual sort, splice and reserve implementations.
+  Link log SHA256: 0e20b82d8fcd0cf6cbf0605ff17ba5f9227688e13ca1c3dfeda627630ea97031.

@@ -25,6 +25,9 @@ SCALE = '__declspec(noinline) void ScaledBody::Scale('
 DYNAMIC = 'bool __cdecl bhkRigidBody_IsMotionTypeDynamic('
 HULL = 'src/staging/blk_00e20000_od_o2_nood_variant'
 FACE_PLANE = ('Vertex* Face::ComputePlane()',)
+WELD = 'src/havok/physics/collide/util/welding/hkpmeshweldingutility'
+ORDER = '__declspec(noinline) ComparisonResult Object_CompareField08_00ddcda0('
+DIFFER = '__declspec(noinline) ComparisonResult __cdecl AreZDiffering('
 EXTRA_METHODS = (
     'template <> TESObjectREFR*& NiTArray<TESObjectREFR*, NiTNewInterface<TESObjectREFR*> >::GetAt(',
     'template <> bool BSStringT<char>::Set(const BSStringT<char>&',
@@ -33,6 +36,8 @@ QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    WELD + '_ehsc_noehsc_variant.cpp': (ORDER, DIFFER),
+    WELD + '_rtm_variant.cpp': (ORDER, DIFFER),
     # Keep both 00E2D440 calls and the 00E2CFE0 helper together.
     HULL + '_gs_nogs_rtm_variant.cpp': FACE_PLANE,
     HULL + '_rtm_variant.cpp': FACE_PLANE,
@@ -105,6 +110,13 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    if path == WELD + '.cpp':
+        # 00DDCDA0 loads left then right; FCOMPP tests ST(0) (right)
+        # against ST(1) (left). Equality and unordered both return false.
+        old = definition(text, ORDER)
+        if old.count('left.key > right.key') != 1:
+            raise ValueError('Unexpected histogram comparator')
+        text = text.replace(old, old.replace('left.key > right.key', 'left.key < right.key'), 1)
     if path == RIGID + '.cpp':
         # 00C8CDF0: two x87 multiplies before the float spill, so
         # the 3x3 matrix uses scale cubed, not the squared intermediate.
