@@ -8630,3 +8630,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: hkVector4 setAddMul4; keep differing setMul4 overloads separate.
   No x64 change inferred.
   Link log SHA256: 43b9f63810f46efc0dd4e7ebb7d3790a68f567f5f9207d328187080ff26b95b5.
+
+### 2026-12-27: Win32 hkVector4 three-vector setAddMul4
+
+* 772 supplies the existing out-of-line three-vector method. Matched
+  11 definitions by code, references and lane operations, rebuilt all
+  11, retained all 14 calls. No change to scalar overloads. Checked 960
+  retained decorated routines and their references. No external lost.
+* tools/test_x86_vector_owner.py passed /Od and /O2 with separate
+  output and output aliasing each input in turn. No Bethesda module
+  input changed. Gamebryo 0/0 and CRT checks passed.
+* Strict ncmp27zsl -> ncmp27zsm: 397 -> 396 duplicate names (721 -> 711
+  reports), no additions. Same 117149 unresolved (149844 mentions),
+  1383 startup blockers and 7203 sections. Still LNK1120, 3020 inputs.
+  Next: check broadcast lane selection and differing scalar multiply
+  implementations. x64 remains a separate measurement.
+  Link log SHA256: 98b04c62115c3d561d181dd5dd4e2979aade0b0d75b9acbfed74290efd073d3e.
