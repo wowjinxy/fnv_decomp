@@ -25,6 +25,7 @@ struct FnvProcessCache
 
     bool HasCachedValues() const;
     void MarkDirty(unsigned mask);
+    float GetRadius(CachedValuesOwner* owner) const;
     float GetWidth(CachedValuesOwner* owner) const;
     float GetParalysis(CachedValuesOwner* owner) const;
 };

@@ -22,6 +22,8 @@ def run():
     ))
     methods += '\n' + method(ref, 'float FnvProcessCache::GetParalysis(')
     methods += '\n' + method(ref, 'bool __fastcall Actor_IsParalyzed(::Actor*')
+    methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
+    methods += '\n' + method(source('src/staging/blk_008a0000_od.cpp'), 'float FnvProcessCache::GetRadius(')
     callbacks = []
     for slot in range(17):
         kind = 'int' if slot in (12, 13) else 'bool' if slot == 16 else 'float'
@@ -39,6 +41,7 @@ static float fallback;
 struct Actor : CachedValuesOwner {
     FnvProcessCache* pCurrentProcess = nullptr;
     float GetPathingWidth();
+    float GetPathingRadius();
 };
 ''' + '\n'.join(callbacks) + '\n' + methods + r'''
 int main() {
@@ -46,6 +49,7 @@ int main() {
     FnvProcessCache process{};
     FnvCachedValues values{};
     values.width = 11.5f;
+    values.radius = 3.5f;
     values.paralysis = 0.25f;
     const auto original = values;
     for (int stage = 0; stage < 3; ++stage) {
@@ -54,10 +58,14 @@ int main() {
         assert(process.HasCachedValues() == (stage == 2));
         process.MarkDirty(~0u);
         if (!process.values) {
+            assert(process.GetRadius(nullptr) == 0);
             assert(process.GetWidth(nullptr) == 0);
             assert(process.GetParalysis(nullptr) == 0);
         }
         calls = 0;
+        expected = 0;
+        fallback = 8.25f;
+        assert(actor.GetPathingRadius() == fallback);
         expected = 1;
         fallback = 27.0f;
         assert(actor.GetPathingWidth() == fallback);
@@ -66,7 +74,7 @@ int main() {
             fallback = static_cast<float>(v);
             assert(Actor_IsParalyzed(&actor) == (v > 0));
         }
-        assert(calls == 4);
+        assert(calls == 5);
     }
     expected = -1;
     for (unsigned mask = 1; mask; mask <<= 1) {
@@ -81,7 +89,12 @@ int main() {
     process.MarkDirty(0x3000);
     assert(values.IsDirty(0x1000) && values.IsDirty(0x2000));
     assert(actor.GetPathingWidth() == 11.5f && Actor_IsParalyzed(&actor));
-    assert(calls == 4);
+    assert(actor.GetPathingRadius() == 3.5f && calls == 5);
+    process.MarkDirty(1);
+    expected = 0;
+    fallback = 9.5f;
+    assert(actor.GetPathingRadius() == fallback && calls == 6);
+    assert(actor.GetPathingWidth() == 11.5f && calls == 6);
     assert(!memcmp(&values, &original, offsetof(FnvCachedValues, valid)));
 }
 ''', encoding='ascii')
@@ -95,7 +108,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 cache test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: cache flags, width and paralysis fallbacks passed')
+            print(f'Win32 /{opt}: cache flags, radius, width and paralysis fallbacks passed')
 
 
 if __name__ == '__main__':

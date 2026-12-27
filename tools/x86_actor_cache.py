@@ -130,8 +130,19 @@ def port_actor_cache(text, relative):
     if relative == AI + 'actor.cpp':
         text = actor(text)
     elif relative == AI + 'combat/combatstate.cpp':
-        text = edit(text, '(*(CombatLOS**)((char*)this + 0x68))->BaseProcess_HasCachedValues()',
-                    '(*reinterpret_cast<FnvProcessCache**>((char*)this + 0x68))->HasCachedValues()')
+        text = block(text, 'class CombatLocations\n', 'class GlobalObject_0044f440', '')
+        text = block(text, '// If los is set and its check passes, calls los->FUN_008be220',
+                     '// @fnv 0x0064bf90', '''// @fnv 0x008be1b0
+float Actor::GetPathingRadius()
+{
+    auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
+    auto* owner = static_cast<CachedValuesOwner*>(this);
+    if (process && process->HasCachedValues())
+        return process->GetRadius(owner);
+    return owner->GetFloatValue0();
+}
+
+''')
     elif relative == SHARED + 'tesobjectrefr.cpp':
         # The former local TESObjectREFR subclass placed the callback at
         # +68 (process), not the actual CachedValuesOwner subobject at +A8.
@@ -160,7 +171,17 @@ float FnvProcessCache::GetParalysis(CachedValuesOwner* owner) const
         text = calls(text, 'FnvProcessCache', 'BaseProcess_HasCachedValues', 'HasCachedValues',
                      {'(*(FUN_00884920_holder**)((char*)this + 0x68))': 1, 'unk68': 1})
         text = calls(text, 'FnvProcessCache', 'Probe', 'HasCachedValues', {'m_68': 1})
-        text = calls(text, 'FnvCachedValues', 'CachedValues_IsDirty', 'IsDirty', {'m_2c': 2})
+        text = block(text, 'struct FUN_008be220_vt', 'class Fun008be490Inner',
+                     '''// @fnv 0x008be220
+float FnvProcessCache::GetRadius(CachedValuesOwner* owner) const
+{
+    if (!values)
+        return 0.0f;
+    return values->IsDirty(1) ? owner->GetFloatValue0() : values->radius;
+}
+
+''')
+        text = calls(text, 'FnvCachedValues', 'CachedValues_IsDirty', 'IsDirty', {'m_2c': 1})
         for name, receiver, mask in [('Check', 'm_pInner', '0x8000'),
                                      ('IsFlagSet', 'm_pUserData', '0x800'),
                                      ('IsSomething', 'm_pInner', '16')]:

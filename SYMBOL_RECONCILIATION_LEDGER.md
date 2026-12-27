@@ -6996,3 +6996,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names (7192 sections / 3020 inputs). Still LNK1120. Next: 008BE1B0
   and the remaining actor value wrappers with incorrect return types.
   Link log SHA256: 7c083c6f4500d7bc9f39ebf86677159281d5d2394c4bd9f475389633e28cf080.
+
+### 2026-12-27: Actor radius, Win32
+
+* PC 008BE1B0 gets radius, not a void CombatState callback. 008BE220
+  checks bit 1, reads cache+0 or calls owner slot 0; owner is actor+A8,
+  process is actor+68. Kept the request's separate radius getter.
+* Eleven rebuilt units: 46 call relocations in 23 functions point to the
+  shared Actor method. PC call counts agree per caller. All surviving
+  function bodies retained their instructions. Checked cache+2C pointer
+  read on the process, field 0, slot 0 and callee pop 4 on the inner call.
+* Cache, observer, destination, path save and actor stop checks passed
+  /Od and /O2. CRT checks and Gamebryo 0/0 passed. No modular inputs
+  changed. These fixtures do not demonstrate navigation in-game.
+* Strict ncmp27vl -> ncmp27vm: 118039 -> 118023 (-16), 151572 -> 151552
+  mentions. No additions. Same 526 duplicate names and 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008BE420
+  forward length and 008BEAE0 integer owner query versus float siblings.
+  Link log SHA256: 1402ba092995d0e1b62f2d9d8f0fe16e2a6166dae36f51b4c04252c318d14052.
