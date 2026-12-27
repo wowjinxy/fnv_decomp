@@ -8512,3 +8512,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names. Startup unchanged 1383, 7202 sections. Still LNK1120 on 3020
   inputs. Next: vehicle variants 2539 and 2544. No x64 measurement.
   Link log SHA256: 12c42d8b82c80cc6343fcf7ab5e3c525803ea6505f3ba24f2772c3e92e60ee7b.
+
+### 2026-12-27: Win32 vehicle ownership
+
+* Keep 2539's 23 mapped vehicle methods. Preserve 2544 E387E0, wheel
+  initialization and UpdateVehicleComponents. PC E39030 invokes E38E60
+  then E385E0. E38A30 calls C85750/C908C0 twice, E39400 releases the
+  second array before the first. The four disappearing references were
+  variant-only spellings, not four newly implemented dependencies.
+* Both files compiled. Matched all 121 retained decorated routines'
+  bytes/references. Seven inline/template helpers that stopped emitting
+  were only used by superseded code in this pair. No new link errors.
+  tools/test_x86_vehicle_owners.py passed /Od and /O2 for both layouts
+  and all borrowed/owned combinations with a recording allocator.
+  No vehicle simulation claim. No Bethesda module input changed.
+* Strict ncmp27zse -> ncmp27zsf: duplicates 481 -> 458 (-23; 860 -> 837
+  diagnostics), unresolved 117156 -> 117152 (-4; 150045 -> 150013
+  mentions). Startup unchanged 1383, 7202 sections; Gamebryo 0/0, CRT
+  passed. Still LNK1120, 3020 inputs. Next: C40000 variants. x86 only.
+  Link log SHA256: 6479b328a2e025485e780760b748d76c7fee4c574800ebf36caf1d71928b3a0f.
