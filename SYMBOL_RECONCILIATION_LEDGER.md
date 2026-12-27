@@ -5707,3 +5707,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 530 duplicates and 1413 startup names / 7180 sections. LNK1120.
   Next: PropHelper readers, keeping distinct return types separate.
   Link log SHA256: 6d862ab575f22954c342d00bd40845683898037a49b7405f435b29202fb11d99.
+
+### 2026-12-27: Win32 private property readers
+
+* Matched 20 PC calls to 00A59D30 in 17 routines. Use the shared
+  NiAVObject search in tiles, grass, shader manager, actor, sky and
+  menu opacity. Retain the discarded result at 00B5537A, the owning
+  material temporary at 00B57C97 and all sky RTTI checks. Rejected
+  n (early include changed NiPointer emission). In o all 17 caller
+  sections match m in bytes and other relocation targets after local
+  string comparison. The unrelated C++ symbol changes are gone.
+* 246 Win32 entries rebuilt, 192 of 255 combinations improved, no
+  additions or duplicates. Eight alone 5612 -> 5606. Gamebryo base
+  0/0. test_menu default and /O2 passed including list lookup, sparse
+  children, properties and controller cleanup. Not a rendering test.
+* Strict ncmp27m -> o: 89/91/97/131/206/254/2663/2665/2680 of 3020
+  replaced. 119146 -> 119139 (-7 names, -13 mentions); no additions,
+  same 530 duplicates, 1413 startup names / 7180 sections. LNK1120.
+  Next: signed 8..12 shader checks and repeated reads in 457 and 496.
+  Link log SHA256: 804bb135b16cdb2f61e740502e46f31ba51e1ec698611dfd49cffd2ddf629e1c.
