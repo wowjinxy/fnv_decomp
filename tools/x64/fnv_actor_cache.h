@@ -8,9 +8,15 @@ struct FnvCachedValues
 {
     float radius;
     float width;
-    unsigned char other08[0x1c - 8];
+    unsigned char other08[4];
+    float forwardLength;
+    unsigned char other10[4];
+    float medicine;
+    float survival;
     float paralysis;
-    unsigned char other20[0x44 - 0x20];
+    unsigned char other20[0x34 - 0x20];
+    int assistance;
+    unsigned char other38[0x44 - 0x38];
     unsigned valid;
 
     bool IsDirty(unsigned mask) const;
@@ -28,10 +34,18 @@ struct FnvProcessCache
     float GetRadius(CachedValuesOwner* owner) const;
     float GetWidth(CachedValuesOwner* owner) const;
     float GetParalysis(CachedValuesOwner* owner) const;
+    float GetForwardLength(CachedValuesOwner* owner) const;
+    int GetActorAssistance(CachedValuesOwner* owner) const;
+    float GetMedicineEffectivenessMultiplier(CachedValuesOwner* owner) const;
+    float GetSurvivalEffectivenessMultiplier(CachedValuesOwner* owner) const;
 };
 
 static_assert(offsetof(FnvProcessCache, values) == 0x2c);
 static_assert(offsetof(FnvCachedValues, width) == 4);
+static_assert(offsetof(FnvCachedValues, forwardLength) == 0xc);
+static_assert(offsetof(FnvCachedValues, medicine) == 0x14);
+static_assert(offsetof(FnvCachedValues, survival) == 0x18);
+static_assert(offsetof(FnvCachedValues, assistance) == 0x34);
 static_assert(offsetof(FnvCachedValues, paralysis) == 0x1c);
 static_assert(offsetof(FnvCachedValues, valid) == 0x44);
 static_assert(sizeof(FnvCachedValues) == 0x48);

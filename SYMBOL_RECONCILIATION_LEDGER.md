@@ -7014,3 +7014,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008BE420
   forward length and 008BEAE0 integer owner query versus float siblings.
   Link log SHA256: 1402ba092995d0e1b62f2d9d8f0fe16e2a6166dae36f51b4c04252c318d14052.
+
+### 2026-12-27: Win32 forward length, assistance and effect multipliers
+
+* PC outer/inner, validity, field/owner slot (hex): 008BE420/490 8000
+  +0C, 008BEAE0/B50 800 +34 (integer), 008BEBB0/C20 10 +14 and
+  008BEC80/CF0 80000000 +18. The menu at 00406620 uses a double
+  conversion of magnitude in its product before storing a float.
+* Seven units compiled. Nine direct calls in six PC callers, same
+  count per rebuilt caller, no other instruction changes in retained
+  functions. Verified owner +A8, process +68, masks, returns and stack
+  cleanup. /Od and /O2 cache test passed with seven queries including
+  integer -120000001 and independent medicine and survival flags. CRT
+  and Gamebryo 0/0 passed. No modular input changes or game launch.
+* Strict ncmp27vm -> ncmp27vn: 118023 -> 118011 (-12), 151552 -> 151540
+  mentions. No additions. Same 526 duplicate names, 1389 startup names,
+  7192 sections / 3020 inputs. Still LNK1120. Next: 008BE600 through
+  008BEA80, especially the 008BE940 eye level and 008BE7A0 fatigue
+  callers with camera and breath labels.
+  Link log SHA256: e91162113a50f3d56b9b88e0534ba0d8d454fbc3682f2e8b72df3fbe9a87ce62.

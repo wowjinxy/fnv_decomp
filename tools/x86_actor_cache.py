@@ -2,6 +2,48 @@
 from x86_doors import AI, SHARED, block, edit
 
 
+# PC outer/inner routine, member, cache field, owner slot, validity bit.
+# The assistance query returns an integer through EAX, unlike the float queries.
+QUERIES = (
+    ('008be420', '008be490', 'GetForwardLength', 'forwardLength', 3, '0x8000'),
+    ('008beae0', '008beb50', 'GetActorAssistance', 'assistance', 13, '0x800'),
+    ('008bebb0', '008bec20', 'GetMedicineEffectivenessMultiplier', 'medicine', 5, '0x10'),
+    ('008bec80', '008becf0', 'GetSurvivalEffectivenessMultiplier', 'survival', 6, '0x80000000u'),
+)
+
+
+def query_methods():
+    declarations, actors, processes = [], [], []
+    for outer, inner, name, field, slot, mask in QUERIES:
+        kind, callback = ('int', 'Integer') if slot == 13 else ('float', 'Float')
+        value = f'owner->Get{callback}Value{slot}()'
+        declarations.append(f'    {kind} {name}();')
+        actors.append(f'''// @fnv 0x{outer}
+{kind} Actor::{name}()
+{{
+    auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
+    auto* owner = static_cast<CachedValuesOwner*>(this);
+    if (process && process->HasCachedValues())
+        return process->{name}(owner);
+    return {value};
+}}
+
+''')
+        processes.append(f'''// @fnv 0x{inner}
+{kind} FnvProcessCache::{name}(CachedValuesOwner* owner) const
+{{
+    if (!values)
+        return 0;
+    return values->IsDirty({mask}) ? {value} : values->{field};
+}}
+
+''')
+    return '\n'.join(declarations), actors, processes
+
+
+DECLARATIONS, ACTORS, PROCESSES = query_methods()
+
+
 def calls(text, view, old, new, sites):
     # Longer receiver expressions first: los and pThis->los are distinct.
     for receiver, count in sorted(sites.items(), key=lambda pair: -len(pair[0])):
@@ -127,9 +169,16 @@ float FnvProcessCache::GetWidth(CachedValuesOwner* owner) const
 
 
 def port_actor_cache(text, relative):
+    if relative == 'include/Actor.h':
+        return edit(text, '    float GetPathingWidth();', '    float GetPathingWidth();\n' + DECLARATIONS)
     if relative == AI + 'actor.cpp':
         text = actor(text)
+        text = block(text, 'namespace fnv_008be420 {', 'namespace fnv_008be600 {', ACTORS[0])
+        text = edit(text, 'int iKindA = GetAlignmentKind();',
+                    'int iKindA = reinterpret_cast<::Actor*>(this)->GetActorAssistance();')
     elif relative == AI + 'combat/combatstate.cpp':
+        text = edit(text, 'pActorOld->Actor_GetForwardLength()',
+                    'reinterpret_cast<::Actor*>(pActorOld)->GetForwardLength()')
         text = block(text, 'class CombatLocations\n', 'class GlobalObject_0044f440', '')
         text = block(text, '// If los is set and its check passes, calls los->FUN_008be220',
                      '// @fnv 0x0064bf90', '''// @fnv 0x008be1b0
@@ -168,9 +217,7 @@ float FnvProcessCache::GetParalysis(CachedValuesOwner* owner) const
 
 ''')
     elif relative == 'src/staging/blk_008a0000_od.cpp':
-        text = calls(text, 'FnvProcessCache', 'BaseProcess_HasCachedValues', 'HasCachedValues',
-                     {'(*(FUN_00884920_holder**)((char*)this + 0x68))': 1, 'unk68': 1})
-        text = calls(text, 'FnvProcessCache', 'Probe', 'HasCachedValues', {'m_68': 1})
+        text = block(text, 'struct FUN_00884920_holder', 'struct FUN_008a88b0_ListBase', ACTORS[1])
         text = block(text, 'struct FUN_008be220_vt', 'class Fun008be490Inner',
                      '''// @fnv 0x008be220
 float FnvProcessCache::GetRadius(CachedValuesOwner* owner) const
@@ -181,12 +228,30 @@ float FnvProcessCache::GetRadius(CachedValuesOwner* owner) const
 }
 
 ''')
-        text = calls(text, 'FnvCachedValues', 'CachedValues_IsDirty', 'IsDirty', {'m_2c': 1})
-        for name, receiver, mask in [('Check', 'm_pInner', '0x8000'),
-                                     ('IsFlagSet', 'm_pUserData', '0x800'),
-                                     ('IsSomething', 'm_pInner', '16')]:
-            text = edit(text, f'{receiver}->{name}({mask})',
-                        f'reinterpret_cast<FnvCachedValues*>({receiver})->IsDirty({mask})')
+        text = block(text, 'class Fun008be490Inner', 'struct PkgData\n',
+                     ''.join(PROCESSES) + ACTORS[2] + ACTORS[3])
+    elif relative == AI + 'combat/combatutilities.cpp':
+        text = edit(text, '// The shared Actor header does not yet declare this entry point.\n'
+                    'extern "C" void Actor_GetForwardLength();\n', '')
+        for receiver in ('r1', 'r2'):
+            text = edit(text, 'reinterpret_cast<float (__thiscall*)(Actor*)>(Actor_GetForwardLength)'
+                        f'({receiver})', f'{receiver}->GetForwardLength()')
+        return text
+    elif relative == AI + 'movement/detailedactorpathhandler.cpp':
+        return edit(text, 'apActor->Actor_GetForwardLength()',
+                    'reinterpret_cast<::Actor*>(apActor)->GetForwardLength()')
+    elif relative == 'src/fallout/magic/magiccaster.cpp':
+        for old, new in [('AttachSubObject', 'GetMedicineEffectivenessMultiplier'),
+                         ('Actor_GetSurvivalEffectivenessMultiplier', 'GetSurvivalEffectivenessMultiplier')]:
+            text = edit(text, f'casterActorSlot25->{old}()',
+                        f'reinterpret_cast<::Actor*>(casterActorSlot25)->{new}()')
+        return text
+    elif relative == SHARED + 'magic/effectitemlist.cpp':
+        for address, _, name, *_ in QUERIES[2:]:
+            # 00406620 multiplies by a qword conversion of the integer magnitude.
+            text = edit(text, f'kAMagnitude * _g_thePlayer->_ref_{address}()',
+                        f'static_cast<double>(kAMagnitude) * reinterpret_cast<::Actor*>(_g_thePlayer)->{name}()')
+        return '#include "../../../include/Actor.h"\n' + text
     else:
         return text
     return '#include "fnv_actor_cache.h"\n' + text

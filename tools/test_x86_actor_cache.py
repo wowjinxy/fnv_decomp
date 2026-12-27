@@ -23,7 +23,14 @@ def run():
     methods += '\n' + method(ref, 'float FnvProcessCache::GetParalysis(')
     methods += '\n' + method(ref, 'bool __fastcall Actor_IsParalyzed(::Actor*')
     methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
-    methods += '\n' + method(source('src/staging/blk_008a0000_od.cpp'), 'float FnvProcessCache::GetRadius(')
+    staging = source('src/staging/blk_008a0000_od.cpp')
+    methods += '\n' + method(staging, 'float FnvProcessCache::GetRadius(')
+    for kind, name, unit in [('float', 'GetForwardLength', actor),
+                             ('int', 'GetActorAssistance', staging),
+                             ('float', 'GetMedicineEffectivenessMultiplier', staging),
+                             ('float', 'GetSurvivalEffectivenessMultiplier', staging)]:
+        methods += '\n' + method(unit, f'{kind} Actor::{name}(')
+        methods += '\n' + method(staging, f'{kind} FnvProcessCache::{name}(')
     callbacks = []
     for slot in range(17):
         kind = 'int' if slot in (12, 13) else 'bool' if slot == 16 else 'float'
@@ -42,6 +49,10 @@ struct Actor : CachedValuesOwner {
     FnvProcessCache* pCurrentProcess = nullptr;
     float GetPathingWidth();
     float GetPathingRadius();
+    float GetForwardLength();
+    int GetActorAssistance();
+    float GetMedicineEffectivenessMultiplier();
+    float GetSurvivalEffectivenessMultiplier();
 };
 ''' + '\n'.join(callbacks) + '\n' + methods + r'''
 int main() {
@@ -50,6 +61,10 @@ int main() {
     FnvCachedValues values{};
     values.width = 11.5f;
     values.radius = 3.5f;
+    values.forwardLength = 4.25f;
+    values.assistance = -120000001;
+    values.medicine = 0.625f;
+    values.survival = 2.125f;
     values.paralysis = 0.25f;
     const auto original = values;
     for (int stage = 0; stage < 3; ++stage) {
@@ -96,6 +111,29 @@ int main() {
     assert(actor.GetPathingRadius() == fallback && calls == 6);
     assert(actor.GetPathingWidth() == 11.5f && calls == 6);
     assert(!memcmp(&values, &original, offsetof(FnvCachedValues, valid)));
+    expected = -1;
+    assert(actor.GetForwardLength() == 4.25f);
+    assert(actor.GetActorAssistance() == -120000001);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 0.625f);
+    assert(actor.GetSurvivalEffectivenessMultiplier() == 2.125f);
+    fallback = -11;
+    process.MarkDirty(0x80000000u);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 0.625f);
+    expected = 6;
+    assert(actor.GetSurvivalEffectivenessMultiplier() == fallback);
+    process.MarkDirty(0x10);
+    expected = 5;
+    assert(actor.GetMedicineEffectivenessMultiplier() == fallback);
+    process.MarkDirty(0x8000);
+    expected = 3;
+    assert(actor.GetForwardLength() == fallback);
+    process.MarkDirty(0x800);
+    expected = 13;
+    assert(actor.GetActorAssistance() == -11 && calls == 10);
+    process.values = nullptr;
+    assert(process.GetForwardLength(nullptr) == 0 && process.GetActorAssistance(nullptr) == 0);
+    assert(process.GetMedicineEffectivenessMultiplier(nullptr) == 0);
+    assert(process.GetSurvivalEffectivenessMultiplier(nullptr) == 0);
 }
 ''', encoding='ascii')
         for opt in ('Od', 'O2'):
@@ -108,7 +146,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 cache test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: cache flags, radius, width and paralysis fallbacks passed')
+            print(f'Win32 /{opt}: cache flags and seven actor query fallbacks passed')
 
 
 if __name__ == '__main__':
