@@ -5030,3 +5030,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 1431 startup stops / 7180 reached. No image. Next: review
   remaining analyzer output calls against CC0410.
   Link log SHA256: e40d792b01c832fb3d2233800b496458f79a44b599f36f8d391a6761715b2c0f.
+
+### 2026-12-27: Win32 Havok monitor aggregation and thread reports
+
+* E0FEC0: both compiled report variants now call E0D000, E0D880,
+  E0C8E0 and E0D0A0 three times each and E0D640 once, checked via
+  COFF. Keep one provider of the shared summary routines in 1796.
+  Replaced the 4-byte ext_init/merge/show/free paths with 88-byte
+  nodes. The emitted stack array-base destructor does not free again.
+* Verified PC child matching (CB0FA0 through E0CB80, no fallback),
+  eight float/ushort pairs, options, partial traversal, PC format
+  strings, CC01A0 one-byte write, CC01C0 text and CC0410 format calls.
+  E0D880 assumes successful node allocation just like the original.
+* Win32 Od/O2 text tests: duplicate names with distinct storage,
+  nested matches, count wrap, source preservation, zero/scaled
+  columns, padding, partial trees and CPU/SPU averages. Dynamics
+  passed; 14 Gamebryo providers 0/0; no Bethesda members touched.
+* hkindent27b -> hksummary27e (three analyzer variants, 3020 inputs):
+  unresolved 119644 -> 119626 (-18), duplicates 563 -> 553 (-10),
+  no additions. Unchanged startup 1431 / 7180 reached. No image.
+  This supersedes intermediate hksummary27c; do not add its delta.
+  Next: E0D280 and its reduction/merge helpers. The complete E0FEC0
+  report is not runnable yet; these tests exercise its components.
+  Link log SHA256: 7265ef233705b4b6abac844c0c2e9b00f5b05c3165bb1d736003b41da89304d5.

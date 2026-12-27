@@ -211,7 +211,13 @@ def main():
         assert body.count('::hkOstream_printf(static_cast<hkOstream*>(os),') == 10
         assert body.count('indent.clearAndFree();') == 1
         if path == VARIANTS[0]:
+            assert '#include "fnv_win32_hk_summary.inl"' in writer
+            code += '#include <fnv_win32_hk_summary.inl>\n'
             code += writer[writer.index('struct DumpFrame\n'):writer.index('// @fnv 0x00e0eef0')] + body
+        else:
+            assert 'fnv_win32_hk_summary.inl' not in writer
+        assert 'struct PrintStream' not in writer
+        assert writer.count('FnvHkStats::showFrame(') == int(path != VARIANTS[-1])
     for path in MONITORS:
         monitor = (sources / path).read_text(encoding='latin1')
         if path == MONITOR + '.cpp':

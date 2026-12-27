@@ -116,6 +116,7 @@ from x64_hk_child_filter import port_child_filter
 from x64_hk_grow_refs import port_grow_refs
 from x64_hk_grow_ptrs import port_grow_ptrs
 from x64_hk_indent import port_indent
+from x64_hk_summary import port_summary
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1274,6 +1275,7 @@ def port_source(source, relative, arch='x64'):
         result = port_grow_refs(result, relative)
         result = port_grow_ptrs(result, relative)
         result = port_indent(result, relative)
+        result = port_summary(result, relative)
     return result
 
 

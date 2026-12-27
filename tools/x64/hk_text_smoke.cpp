@@ -7,6 +7,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include "fnv_win32_hk_text.h"
 #include "fnv_win32_hk_format.h"
 #include "hkErrStream.h"
@@ -707,6 +708,64 @@ static void checkDiagnostics() {
 }
 
 #include "hk_deep_smoke.inl"
+
+static void checkSummary() {
+    using namespace FnvHkStats;
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    Node root(nullptr, "Root", 1), group(&root, "Group", 1), leaf(&group, "Nested", 1);
+    group.values[0]=1; group.values[1]=3; group.values[2]=4; group.values[3]=8;
+    for (int i=0;i<4;++i) group.counts[i]=i+1;
+    SummaryOptions opt{0,16,4,2,false,&group,'+','-',true};
+    auto run = [&](int cpus, int spus) {
+        hkArray<char> output;
+        hkOstream stream(output);
+        showFrame(&root, cpus, spus, &stream, &opt);
+        return std::string(output.m_data,output.getSize());
+    };
+    auto all = run(2,2);
+    assert(opt.width==22 && all.find("Timer Name\tThread 0\tThread 1\tSpu 0\tSpu 1\tAverage Cpu\tAverage Spu\n\nGroup (10) ")==0);
+    assert(all.find("\t2.000  (3)\t6.000  (7)\n    Nested (0) ")!=std::string::npos);
+    opt.partial=true;
+    opt.tabs=false;
+    assert(run(1,0)=="Timer Name\n\n" && opt.width==12);
+    root.flags=1;
+    assert(run(1,0)=="Timer Name\n\n++Group (1)      1.000  (1)\n" && opt.width==17);
+    group.flags=1;
+    auto open=run(1,0);
+    assert(opt.width==22 && open.find("+-Group (1) ")!=std::string::npos && open.find("Nested (0)")!=std::string::npos);
+    char duplicateName[]="Group";
+    Node duplicate(&root, duplicateName, 3), separate(&root,"Nested",2);
+    Node total(nullptr,"Sum",1);
+    duplicate.values[0]=3;
+    duplicate.counts[0]=1;
+    group.counts[7]=65535;
+    duplicate.counts[7]=2;
+    duplicate.values[7]=5;
+    sumChildren(&total,&root);
+    assert(total.children.getSize()==2 && total.children.m_data[1]->type==2);
+    auto* merged=total.children.m_data[0];
+    assert(merged->parent==&total && merged->type==1 && merged->name==group.name);
+    assert(merged->children.getSize()==1 && merged->children.m_data[0]!=total.children.m_data[1]);
+    assert(merged->values[0]==4 && merged->counts[0]==2 && merged->values[7]==5 && merged->counts[7]==1);
+    auto tree = [&](float scale) {
+        hkArray<char> output;
+        hkOstream stream(output);
+        writeTree(&stream,&total,0,scale);
+        return std::string(output.m_data,output.getSize());
+    };
+    auto values=tree(0.5f);
+    assert(values.find("Group ( 2.0)")==0 && values.find("\t\t\t       4.000: ")!=std::string::npos);
+    assert(values.find("      10.000\n\tNested")!=std::string::npos && values.find("       0.000\nNested")!=std::string::npos);
+    assert(tree(1).find("Group (4)")==0);
+    total.clearChildren();
+    assert(!total.children.getSize() && root.children.getSize()==3 && group.counts[7]==65535);
+    releaseBuffer(group.children);
+    releaseBuffer(root.children);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
 
 static void checkMonitorIndent() {
     struct DebugHeap : bhkMemoryAllocator {
@@ -1597,6 +1656,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    checkSummary();
     checkMonitorIndent();
     testMonitorRelease();
     testDebuggerTracking();
