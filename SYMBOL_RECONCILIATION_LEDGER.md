@@ -6813,3 +6813,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   passed. Still LNK1120. Next: 00671D10 package target vs script data,
   00680020 target kind, then conditional package flag writes.
   Link log SHA256: 5c66bb0c16369c51b4944a2589d6730f7a268d2a38209e5c10eb29f21960e123.
+
+### 2026-12-27: Win32 AI package target getter
+
+* 00671D10: return the borrowed target at +30. The PC and rebuilt
+  getter match for all 17 bytes. Checked both 16-byte target views,
+  including offsets for kind, union, value and radius. Keep script
+  data separate. 76 existing direct calls plus 26 HighProcess reads
+  match PC counts, including the mixed pair in 009026C0.
+* Both Win32 units compiled with all 533 prior external bodies unchanged,
+  only 26 calls redirected. test_x86_package /Od and /O2 exercised null
+  and live targets, all 256 kind bytes and the three real union readers.
+  CRT and Gamebryo base (0/0) passed.
+* Strict ncmp27uy -> ncmp27uz: 118296 -> 118294 (-2), mentions
+  151897 -> 151891. Same 526 duplicates, 1389 startup names, 7192
+  sections / 3020 inputs. Still LNK1120. Next: split six 00826B90
+  flag-4 calls from the 00674D70 flag-800 call in 00912150.
+  Link log SHA256: efffacc0ae51aaebab99b0ef18da2e84729bed003cebd7ffced414db3dfc0a81.

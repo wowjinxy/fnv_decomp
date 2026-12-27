@@ -514,7 +514,16 @@ def port_package(s, path):
     s = package_checks(view_calls(s, path), path)
     s = current_package_calls(s, path)
     if path == 'src/fallout_shared/package.cpp':
-        return s + '\n#include "fnv_x86_package.inl"\n'
+        return s + '\n#include "fnv_x86_package.inl"\n#include "fnv_x86_package_target.inl"\n'
+    if path == 'src/fallout/ai/highprocess.cpp':
+        # Only these callers use TESPackage's nonvirtual target pointer.
+        for addr, count in [('008e7c70', 1), ('008e0f80', 3), ('008e8600', 4),
+                            ('008f2610', 2), ('009026c0', 1), ('008f9320', 2),
+                            ('008e5e90', 3), ('008f7070', 4), ('008dddf0', 6)]:
+            start = s.index('// @fnv 0x' + addr)
+            end = s.index('\n}', start)
+            body = edit(s[start:end], 'FUN_00671d10()', 'GetTarget()', count)
+            s = s[:start] + body + s[end:]
     if path == 'src/fallout/ai/middlelowprocess.cpp':
         s = edit(s, 'extern int DAT_0119bcb0[];\n', '')
         s = edit(s, 'const char* ConvertFromUni(int a, int b);\n', '')

@@ -26,6 +26,14 @@ def run():
     source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
     start = source.index('void TESPackage::SetMustComplete(')
     setter = source[start:source.index('\n}', start) + 2]
+    path = 'src/fallout_shared/packagetarget.cpp'
+    source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+    targets = []
+    for method in ('PackageTargetRecord', 'GetTargetKind', 'GetReferenceTarget',
+                   'GetTargetForm', 'GetTargetObjectType'):
+        start = source.index('PackageTargetRecord::' + method + '()')
+        start = source.rindex('\n', 0, start) + 1
+        targets.append(source[start:source.index('\n}', start) + 2])
     form_source = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text(encoding='latin1')
     start = form_source.index('unsigned TESForm::GetFormID() {')
     form_id = form_source[start:form_source.index('\n', start)]
@@ -37,6 +45,8 @@ def run():
 #include <cstddef>
 #include <cstring>
 #include <initializer_list>
+#include <new>
+#include "PackageTargetRecord.h"
 #include "PTYPE.h"
 
 // Isolate the real nonvirtual method without a TESForm vtable or game startup.
@@ -53,13 +63,24 @@ struct TESForm {
 ''' + form_id + r'''
 struct TESPackage : TESForm {
     unsigned long PackData;
-    unsigned char type, suffix[0x5f];
+    unsigned char type, gap[15];
+    struct TargetData {
+        unsigned char targetType, pad[3];
+        TESForm* target;
+        unsigned long count;
+        float unk0C;
+    };
+    TargetData* pPackTarg;
+    unsigned char suffix[0x4c];
+    PackageTargetRecord* GetTarget();
     int GetPackType();
     bool IsMustComplete();
     void SetMustComplete(bool);
     bool IsPackageBlockingGreeting();
 };
 #include "fnv_x86_package.inl"
+#include "fnv_x86_package_target.inl"
+''' + '\n'.join(targets) + r'''
 ''' + check_definitions() + '\n' + setter + r'''
 // Isolate 0088B7F0's virtual package provider, retaining its actual reader.
 struct PackageProvider {
@@ -140,6 +161,25 @@ int main() {
     assert(!actor.IsCombatStateActive() && calls == 4);
     assert(!std::memcmp(&actor, &original, sizeof(actor)));
     std::memset(&pkg, 0xa5, sizeof(pkg));
+    pkg.pPackTarg = nullptr;
+    assert(!pkg.GetTarget());
+    alignas(PackageTargetRecord) unsigned char storage[sizeof(PackageTargetRecord)];
+    auto* target = new (storage) PackageTargetRecord;
+    assert(target->GetTargetKind() == 2 && !target->GetTargetObjectType());
+    pkg.pPackTarg = reinterpret_cast<TESPackage::TargetData*>(target);
+    assert(pkg.GetTarget() == target);
+    auto* ref = reinterpret_cast<TESObjectREFR*>(&pkg);
+    for (int kind = 0; kind < 256; ++kind) {
+        target->eTargType = static_cast<unsigned char>(kind);
+        if (kind == 0) target->m_pWorldReferenceInfo = ref;
+        else if (kind == 1) target->pObject = &pkg;
+        else target->eObjType = PACKAGE_OBJECT_TYPE_POTYPE_DOOR;
+        assert(pkg.GetTarget()->GetTargetKind() == kind);
+        assert(target->GetReferenceTarget() == (kind == 0 ? ref : nullptr));
+        assert(target->GetTargetForm() == (kind == 1 ? &pkg : nullptr));
+        assert(target->GetTargetObjectType() == (kind == 2 ? 6 : 0));
+    }
+    pkg.pPackTarg = nullptr;
     for (unsigned high = 0; high < 256; ++high) {
         for (unsigned low : {0u, 1u, 0xffffffu}) {
             pkg.iFormID = (high << 24) | low;
