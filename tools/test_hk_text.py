@@ -98,7 +98,7 @@ def main():
     code += function(stream, 'hkErrStream& hkErrStream::operator<<(')
     hull = (sources / HULL).read_text(encoding='latin1')
     report = function(hull, 'static void reportHullState(')
-    from x86_hk_mass import OWNER, HULL as PLANE_HULL, MINIMUM_OWNER, MESH as HULL_MESH, WRAPPER
+    from x86_hk_mass import OWNER, HULL as PLANE_HULL, LIMITS_OWNER, MESH as HULL_MESH, WRAPPER
     owner = (sources / OWNER).read_text(encoding='latin1')
     mass = function(owner, 'static void reportHullState(')
     assert mass == report
@@ -106,8 +106,12 @@ def main():
         mass += function(owner, '// @fnv 0x00' + addr)
     mass += function(owner, 'static inline hkVector4* ExpandHullVectors(')
     mass += function(owner, '// @fnv 0x00d76250')
-    limits = (sources / MINIMUM_OWNER).read_text(encoding='latin1')
+    limits = (sources / LIMITS_OWNER).read_text(encoding='latin1')
     minimum, = (line for line in limits.splitlines() if line.startswith('extern const float DAT_0104e148 ='))
+    maximum, = (line for line in limits.splitlines() if line.startswith('extern const float DAT_0104da48 ='))
+    mass += maximum + '\n'
+    scan = (sources / 'src/staging/blk_00e40000_o2.cpp').read_text(encoding='latin1')
+    mass += function(scan, '// @fnv 0x00e405c0')
     planes = (sources / PLANE_HULL).read_text(encoding='latin1')
     mass += minimum + '\n' + planes[planes.index('class PlaneScalar {'):planes.index('// @fnv 0x00d75880')]
     mass += function(planes, '// @fnv 0x00d75880')

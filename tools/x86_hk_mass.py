@@ -5,14 +5,22 @@ from x86_hk_hull_view import HEADER, HULL, INERTIA, MESH, OWNER
 
 WRAPPER = 'src/staging/blk_00e00000_o2.cpp'
 OVERLAP = 'include/hkgpMesh_IConvexOverlap.h'
-MINIMUM_OWNER = 'src/staging/blk_00d80000_o2.cpp'
+LIMITS_OWNER = 'src/staging/blk_00d80000_o2.cpp'
 
 
-def port_minimum(s, path):
+def port_limits(s, path):
+    if not path.endswith('.cpp'):
+        return s
+    if 'DAT_0104e148' in s:
+        s = minimum(s, path)
+    if 'DAT_0104da48' in s:
+        s = maximum(s, path)
+    return s
+
+
+def minimum(s, path):
     # PC 0104E148: EE FF 7F FF, finite, NOT -FLT_MAX. All 69 direct
     # references load a single float. Two externs were namespace-local.
-    if not path.endswith('.cpp') or 'DAT_0104e148' not in s:
-        return s
     for decl in (
             'extern float DAT_0104e148;',
             'extern const float DAT_0104e148;             // -FLT_MAX',
@@ -23,9 +31,37 @@ def port_minimum(s, path):
         s = s.replace(decl + '\n', '\n')
     for prefix in ('extern float DAT_0104da48, ', 'extern const float DAT_010d4080, DAT_010cd644, '):
         s = s.replace(prefix + 'DAT_0104e148, ', prefix)
-    if path == MINIMUM_OWNER:
+    if path == LIMITS_OWNER:
         return 'extern const float DAT_0104e148 = -0x1.ffffdcp+127f;\n' + s
     return 'extern const float DAT_0104e148;\n' + s
+
+
+def maximum(s, path):
+    # PC 0104DA48: EE FF 7F 7F. 207 mapped float loads plus FC02C5.
+    # The E405C0 minimum scan spells this with an extra underscore.
+    for decl in (
+            'extern "C" float DAT_0104da48;',
+            'extern "C" const float DAT_0104da48;',
+            'extern float DAT_0104da48;   // HK_REAL_MAX',
+            'extern float DAT_0104da48;',
+            'extern float _DAT_0104da48;',
+            'extern const float DAT_0104da48;',
+            'extern hkReal DAT_0104da48;',
+            'static const float DAT_0104da48 = 3.40282e+38f;',
+            '__declspec(selectany) extern const float DAT_0104da48 = 3.402820018375656e38f;',
+            '__declspec(selectany) extern const float DAT_0104da48 = 3.402820018375656e+38f;',
+            '__declspec(selectany) extern const float DAT_0104da48 = 3.402820018375656e+38F;'):
+        s = s.replace(decl + '\n', '\n')
+    for tail in ('DAT_01016248;', 'DAT_01011d78;'):
+        s = s.replace('extern float DAT_0104da48, ' + tail, 'extern float ' + tail)
+    s = s.replace('extern const float DAT_0104da48, DAT_010c6090;', 'extern const float DAT_010c6090;')
+    s = s.replace('extern const float DAT_010d4080, DAT_010cd644, DAT_0104da48;',
+                  'extern const float DAT_010d4080, DAT_010cd644;')
+    if path == 'src/staging/blk_00e40000_o2.cpp':
+        s = edit(s, 'fStack_4 = _DAT_0104da48;', 'fStack_4 = DAT_0104da48;')
+    if path == LIMITS_OWNER:
+        return 'extern const float DAT_0104da48 = 0x1.ffffdcp+127f;\n' + s
+    return 'extern const float DAT_0104da48;\n' + s
 
 
 def plane_owner(s):

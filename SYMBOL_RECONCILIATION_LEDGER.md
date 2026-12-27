@@ -6459,3 +6459,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections and 3020 inputs unchanged. Gamebryo 0/0. LNK1120 persists.
   Next: audit the separate positive bound at 0104DA48 before sharing.
   Link log SHA256: 67d34a7366ff63fe0c3b891c8259d62233533f5e22d5a7085b65bf5911a92980.
+
+### 2026-12-27: Win32 Havok upper bound and minimum scan
+
+* 0104DA48 is read-only 7F7FFFEE, not FLT_MAX. 162 fld and 46 movss
+  loads including the unmapped FC02C5 initializer. E405C0 directly loads
+  this address despite the extra underscore. Use one const definition in
+  unit 2831 for all 130 affected inputs; keep other grouped values intact.
+* 81 COFF importers, one owner (EE FF 7F 7F). All 13264 external code
+  bodies retained their bytes and relocation offsets; verified renumbered
+  string text and anonymous namespaces separately. Win32 /Od and /O2
+  minimum scan tested empty and 1-8 elements. Mesh, system lifecycle,
+  clone remapping, contact save/load and CRT checks passed.
+* Strict ncmp27ua -> ncmp27ub reduced 118785 -> 118770 (-15),
+  152917 -> 152838 mentions. No new names; identical 526 duplicates,
+  1409 startup names / 7184 sections and 3020 inputs. Gamebryo 0/0.
+  LNK1120 persists. Next: check whether earlier Win32 warning work
+  survived in this native build; the two startup names reappear here.
+  Link log SHA256: 5391945148074ee4db5e03454037f43415515cde5e6333e006431fc16b0e2874.

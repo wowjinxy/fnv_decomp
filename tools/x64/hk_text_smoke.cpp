@@ -649,6 +649,21 @@ static void checkSymbolOutput() {
     assert(!table->walk && !table->functionTable && !table->moduleBase && !table->initialize);
 }
 
+static void checkFiniteBound() {
+    int range[2] = {0, 0};
+    float limit = FindMinFloat(range);
+    unsigned bits;
+    std::memcpy(&bits, &limit, sizeof(bits));
+    assert(bits == 0x7f7fffee && limit == DAT_0104da48 && limit == -DAT_0104e148);
+    float samples[] = {8, 6, -1, 5, -2, 3, -7, 9};
+    const float expected[] = {8, 6, -1, -1, -2, -2, -7, -7};
+    range[0] = reinterpret_cast<int>(samples);
+    for (int n = 1; n <= 8; ++n) {
+        range[1] = n;
+        assert(FindMinFloat(range) == expected[n - 1]);
+    }
+}
+
 static void checkMassReads(Reports& log) {
     alignas(16) FnvHavok::HullStateView state{};
     FnvHavok::HullView hull{{}, &state};
@@ -779,6 +794,7 @@ static void checkDiagnostics() {
     DAT_01268360->message(0, -1, "check", "outer", 7);
     assert(!std::strcmp(log.rows[13], "outer(7): [0x00001234] Report : check\n"));
     DAT_01268360->endSection();
+    checkFiniteBound();
     checkMassReads(log);
     checkAttributes(log);
     log.count = 0;

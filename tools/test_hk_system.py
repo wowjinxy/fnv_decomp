@@ -45,7 +45,8 @@ def main():
         assert 'fnv_win32_hk_system.inl' in s
         # Take the actual per-unit array templates; drop unrelated terrain code.
         arrays = s[s.index('inline void memMoveD062('):s.index('void __stdcall hkMemoryTrackStreamWriter')]
-        arrays += s[s.rindex('inline void memCpy4_d061('):s.index('extern float DAT_0104da48;')]
+        begin = s.rindex('inline void memCpy4_d061(')
+        arrays += s[begin:s.index('extern __m128 DAT_011b1bd0;', begin)]
         w = (src / world).read_text(encoding='latin1')
         assert 'fnv_win32_hk_collection.inl' in w
         arrays += w[w.index('template <typename T>\n__forceinline void hkArrayUtil::constructWithCopy'):
