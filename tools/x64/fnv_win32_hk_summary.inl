@@ -3,6 +3,60 @@
 #include <new>
 
 namespace FnvHkStats {
+// @fnv 0x00e0c690
+// E0D1E0 supplies the destination in EDI, not a global owner.
+static bool findChildWithHint(Node* owner, const char* name, int& hint) {
+    if (hint < owner->children.getSize() &&
+        !hkString_strCmp(owner->children.m_data[hint]->name, name))
+        return true;
+    for (int i = 0; i < owner->children.getSize(); ++i) {
+        if (!hkString_strCmp(owner->children.m_data[i]->name, name)) {
+            hint = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+// @fnv 0x00e0c700
+static void reduceTree(Node* node, int dest, float smoothing) {
+    node->values[dest] *= smoothing;
+    node->counts[dest] = 0;
+    for (int i = 0; i < node->children.getSize(); ++i)
+        reduceTree(node->children.m_data[i], dest, smoothing);
+}
+
+// @fnv 0x00e0d180
+static void mergeChildren(Node* main, const Node* sub, int dest, int source, float smoothing) {
+    if (dest > 6)
+        dest = 6;
+    int hint = 0;
+    const double weight = 1.0 - smoothing;
+    for (int i = 0; i < sub->children.getSize(); ++i) {
+        const Node* child = sub->children.m_data[i];
+        Node* dst = nullptr;
+        if (findChildWithHint(main, child->name, hint)) {
+            dst = main->children.m_data[hint];
+        } else {
+            void* mem = hkMemoryRouter::getInstance().heap().blockAlloc(sizeof(Node));
+            if (mem)
+                dst = ::new (mem) Node(main, child->name, child->type);
+        }
+        dst->values[dest] = float(child->values[source] * weight + dst->values[dest]);
+        dst->counts[dest] = child->counts[source];
+        mergeChildren(dst, child, dest, source, smoothing);
+        if (hint < sub->children.getSize() - 1)
+            ++hint;
+    }
+}
+
+// @fnv 0x00e0d280
+void __cdecl mergeTrees(Node* main, const Node* sub, int dest, int source, float smoothing) {
+    // Only the second pass clamps the destination, not reduction.
+    reduceTree(main, dest, smoothing);
+    mergeChildren(main, sub, dest, source, smoothing);
+}
+
 // @fnv 0x00e0d880
 void __cdecl sumChildren(Node* sum, const Node* tree) {
     for (int i = 0; i < tree->children.getSize(); ++i) {

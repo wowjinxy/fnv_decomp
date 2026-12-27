@@ -8,6 +8,9 @@ def port_summary(s, path):
     if path not in VARIANTS:
         return s
     for start, address, check in (
+            ('// @fnv 0x00e0c700', 'e0c700', 'reduceMainTree(node->children[i]'),
+            ('struct S00e0d180_Node;', 'e0d180', 'mergeSubTree(dst, src, lvl,'),
+            ('extern "C" void __cdecl reduceMainTree', 'e0d280', 'mergeSubTree(mainTree, subTree,'),
             ('struct Node_e0c8e0\n', 'e0c8e0', 'node->counts[7]'),
             ('struct SubObject\n', 'cc01a0', 'unk08->invoke(&value, 1);'),
             ('// @fnv 0x00e0c860', 'e0c860', 'node->m_children.GetLogicalSize()'),
@@ -17,8 +20,21 @@ def port_summary(s, path):
         if check not in s[i:j] or s[i:j].count('// @fnv ') != 1:
             raise ValueError(f'{path}: check {address}')
         s = s[:i] + s[j:]
+    # Only E0D180 calls the hint lookup. Its artificial wrapper has no
+    # caller and invents a global for the owner passed in EDI.
+    i = s.index('struct S00e0c690_entry')
+    j = s.index('\n}', s.index('unsigned char __cdecl S00e0c690_Wrap', i)) + 2
+    assert s[i:j].count('// @fnv ') == 1 and s.count('S00e0c690_Wrap') == 1
+    assert '// @fnv 0x00e0c690' in s[i:j] and 'g_00e0c690_owner' in s[i:j]
+    s = s[:i] + s[j:]
     if path == VARIANTS[-1]:
         return s
+    merge = 'hkMonitorStreamAnalyzer_mergeTreesForCombinedThreadSummary'
+    assert s.count(merge) == 2
+    i = s.index('void __cdecl ' + merge + '(')
+    s = s[:i] + s[s.index(';', i) + 1:]
+    s = s.replace(merge + '(arr.m_data', 'FnvHkStats::mergeTrees(arr.m_data')
+    assert merge not in s
     placement = 'inline void* operator new(size_t, void* p)\n{\n    return p;\n}'
     assert s.count(placement) == 1
     s = s.replace(placement, '')  # <new> provides placement construction.

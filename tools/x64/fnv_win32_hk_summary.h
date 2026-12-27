@@ -15,6 +15,7 @@ static_assert(sizeof(SummaryOptions)==28 && offsetof(SummaryOptions, partial)==1
 static_assert(offsetof(Node, values)==0 && offsetof(Node, counts)==32 &&
               offsetof(Node, children)==48 && offsetof(Node, name)==76);
 void __cdecl showFrame(Node*, int, int, hkOstream*, SummaryOptions*);
+void __cdecl mergeTrees(Node*, const Node*, int, int, float);
 void __cdecl sumChildren(Node* sum, const Node* tree);
 void __cdecl writeTree(hkOstream* stream, const Node* node, int depth, float factor);
 }

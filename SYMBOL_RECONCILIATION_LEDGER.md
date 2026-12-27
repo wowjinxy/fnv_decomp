@@ -5053,3 +5053,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: E0D280 and its reduction/merge helpers. The complete E0FEC0
   report is not runnable yet; these tests exercise its components.
   Link log SHA256: 7265ef233705b4b6abac844c0c2e9b00f5b05c3165bb1d736003b41da89304d5.
+
+### 2026-12-27: Win32 Havok thread tree merging
+
+* E10348 -> E0D280 -> E0C700/E0D180. Only the merge phase
+  clamps destination > 6 to 6. Preserve reduction of the requested
+  column first. E0D1E0 supplies the parent in EDI to E0C690, not
+  a global. No PC or source caller of the synthetic two-arg wrapper.
+  Use one implementation and the heap-backed E0D000 node ctor.
+* Both report variants have one COFF reference each to mergeTrees.
+  Od/O2: duplicate-name hint selection, absent nodes, nested children,
+  separate source/destination, smoothing, column 7 and release passed.
+  Dynamics and 14-provider Gamebryo 0/0 passed. No Bethesda changes.
+* hksummary27e -> hkmerge27a (3 analyzer units, 3020 inputs):
+  119626 -> 119622 unresolved (-4), 553 -> 549 duplicate names (-4).
+  No additions. Startup unchanged 1431 / 7180 reached. No image.
+  Next: verify E0FC50 per-type report and E0BFE0 row writer.
+  Link log SHA256: db17e5f8f30ee9eb8e9ce766e5ce1f5a728997b293c5ea855fc42ca31396189a.

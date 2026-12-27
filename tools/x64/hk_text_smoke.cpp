@@ -762,6 +762,33 @@ static void checkSummary() {
     assert(tree(1).find("Group (4)")==0);
     total.clearChildren();
     assert(!total.children.getSize() && root.children.getSize()==3 && group.counts[7]==65535);
+    // Hint 1 must choose the second "Group", not the first. The
+    // unmatched Nested node is appended, never borrowed from root.
+    Node target(nullptr,"Target",1);
+    auto child = [&](const char* name) {
+        return ::new (heap.blockAlloc(sizeof(Node))) Node(&target, name, 1);
+    };
+    auto* first=child("Group");
+    auto* second=child("Group");
+    auto* absent=child("Other");
+    first->values[3]=10; second->values[3]=20;
+    absent->values[3]=8; absent->counts[3]=2;
+    target.values[3]=4; target.counts[3]=5;
+    leaf.values[0]=6; leaf.counts[0]=5;
+    mergeTrees(&target,&root,3,0,0.25f);
+    assert(target.values[3]==1 && !target.counts[3] && target.children.getSize()==4);
+    assert(first->values[3]==3.25f && second->values[3]==7.25f);
+    assert(first->counts[3]==1 && second->counts[3]==1 && !second->children.getSize());
+    assert(absent->values[3]==2 && !absent->counts[3]);
+    auto* nested=first->children.m_data[0];
+    assert(nested!=&leaf && nested->parent==first && nested->values[3]==4.5f && nested->counts[3]==5);
+    assert(target.children.m_data[3]!=&separate && target.children.m_data[3]->type==2);
+    first->values[7]=8; first->counts[7]=22; first->values[6]=10;
+    mergeTrees(&target,&root,7,1,0.5f);
+    assert(first->values[7]==4 && first->counts[7]==0 && first->values[6]==11.5f && first->counts[6]==2);
+    assert(first->values[3]==3.25f && target.children.getSize()==4);
+    target.clearChildren();
+    assert(root.children.getSize()==3 && group.children.m_data[0]==&leaf);
     releaseBuffer(group.children);
     releaseBuffer(root.children);
     hkMemoryRouter::replaceInstance(nullptr);
