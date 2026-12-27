@@ -46,6 +46,7 @@ NiRenderer* NiRenderer::ms_pRenderer = nullptr; // isolated, no graphics device
 #include "texture_codec_smoke.inl"
 #include "tga_rows_smoke.inl"
 #include "image_readers_smoke.inl"
+#include "pixel_converters_smoke.inl"
 
 // PC slot 0 is the scalar deleting destructor, called with flags=1.
 struct ReaderProbe : NiBMPReader {
@@ -198,6 +199,7 @@ int main()
     CheckTextureCodec();
     CheckReaders();
     CheckReaderDispatch();
+    CheckBumpConversions();
     assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));
     assert(NiDDSReader().CanReadFile(".Dds") && !NiDDSReader().CanReadFile(".dds1"));
     assert(ClsReader().CanReadFile(".TARGA") && ClsReader().CanReadFile(".tGa") && !ClsReader().CanReadFile(""));

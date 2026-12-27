@@ -23,6 +23,24 @@ F Pal8Alpha{F::FORMAT_PALALPHA, 8, index8, empty, empty, empty};
 F Rgba32{F::FORMAT_RGBA, 32, red, green, blue, alpha};
 F Rgb24{F::FORMAT_RGB, 24, red, green, blue, empty};
 
+// 011AA330, 011AA3C0 and 011AA9F0, least significant component first.
+constexpr C red4{F::COMP_RED, F::REP_FIXED, 4, true, 0};
+constexpr C green4{F::COMP_GREEN, F::REP_FIXED, 4, true, 0};
+constexpr C blue4{F::COMP_BLUE, F::REP_FIXED, 4, true, 0};
+constexpr C alpha4{F::COMP_ALPHA, F::REP_FIXED, 4, true, 0};
+F Rgba4444{F::FORMAT_RGBA, 16, red4, green4, blue4, alpha4};
+F Bgra5551{F::FORMAT_RGBA, 16, C{F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
+           C{F::COMP_GREEN, F::REP_FIXED, 5, true, 0}, C{F::COMP_RED, F::REP_FIXED, 5, true, 0},
+           C{F::COMP_ALPHA, F::REP_FIXED, 1, true, 0}};
+F Bgra4444{F::FORMAT_RGBA, 16, blue4, green4, red4, alpha4};
+
+// 011AA408 and 011AA450: signed offsets, unsigned luma and padding.
+constexpr C offsetU{F::COMP_OFFSET_U, F::REP_FIXED, 8, true, 0};
+constexpr C offsetV{F::COMP_OFFSET_V, F::REP_FIXED, 8, true, 0};
+F Bump16{F::FORMAT_BUMP, 16, offsetU, offsetV, empty, empty};
+F BumpLuma32{F::FORMAT_BUMPLUMA, 32, offsetU, offsetV,
+             C{F::COMP_LUMA, F::REP_FIXED, 8, false, 0}, C{F::COMP_PADDING, F::REP_UNKNOWN, 8, false, 0}};
+
 // 011AA498/4E0/528: block size is selected by format, not a pixel stride.
 constexpr C compressed{F::COMP_COMPRESSED, F::REP_COMPRESSED, 0, true, 0};
 F Dxt1{F::FORMAT_DXT1, 0, compressed, empty, empty, empty};

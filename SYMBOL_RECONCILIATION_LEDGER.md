@@ -8236,3 +8236,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   names (7202 sections, 3020 inputs); CRT and Gamebryo 0/0 passed.
   Still LNK1120. Next: direct packed pixel and bump-map converters.
   Link log SHA256: 59762c0bdc2d0d9e8fab5e865e6b427f3c1a96a30635821063717c039ae62892.
+
+### 2026-12-27: Win32 bump conversion and packed format records
+
+* Matched 00A776B0/00A77740/00A77800/00A77880 to the eight-argument
+  conversion callbacks. BUMP16 uses U/V and opaque alpha. BUMPLUMA32
+  uses U/V and luma as alpha, skipping its padding byte. Neither writes blue.
+* Rebuilt 1322/1386/1422/1474/2728/2891. Compared all 68 bytes of each
+  compiled descriptor with 011AA330/3C0/9F0/408/450. The old kBGRA5551
+  label refers to low-red RGBA4444. Kept the legacy loader selections.
+  Retained caller code bytes. Checkerboard /Od and /O2 passed 2x2
+  conversions, zero dimensions, padding, absent channels and sentinels.
+* Strict ncmp27ym -> ncmp27yo: 117326 -> 117311 (-15), 150277 -> 150257
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: packed color callbacks selected by ConvertMipLevel.
+  Link log SHA256: c4df483a6456b9b2e211d82e434793512ba7f2a1d3de387ab49a6d3855ee49c6.

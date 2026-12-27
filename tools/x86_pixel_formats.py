@@ -26,6 +26,12 @@ NAMES = {
     'kBGRA32': 'Rgba32', 'kBGR888': 'Rgb24',
     'gNiPoint3StartupSrc': 'Rgba32', 'SOURCE_FORMAT_RGB': 'Rgba32',
     'kScreenshotPixelFormat': 'Rgb24',
+    # Bind by the PC component records, not the old reconstructed labels.
+    'kBGRA5551': 'Rgba4444',
+    'kRGBA5551': 'Bgra5551', 'DAT_011aa3c0': 'Bgra5551',
+    'kRGBA4444': 'Bgra4444', 'DAT_011aa9f0': 'Bgra4444',
+    'g_kFmtRGBA16_a78a50': 'Bgra4444',
+    'DAT_011aa408': 'Bump16', 'kBUMP16': 'Bump16', 'kBUMPLUMA32': 'BumpLuma32',
     'DAT_011aa498': 'Dxt1', 'DAT_011aa4e0': 'Dxt3', 'DAT_011aa528': 'Dxt5',
     'DAT_011aa570': 'Rgba32F', 'DAT_011aa5b8': 'Rgba16F',
     'DAT_011aa600': 'R32F', 'DAT_011aa648': 'Rg16F',
@@ -68,7 +74,7 @@ def pixel_formats(text, path):
         # 00E7C1E0 copies 17 words before stamping the output's renderer
         # hint and extra data. Copy representations, not type-punned objects.
         for suffix in ('210', '2a0', '498', '4e0', '528', '570', '5b8',
-                       '600', '648', '690', '6d8'):
+                       '600', '648', '690', '6d8', '408', '9f0'):
             old = 'DAT_011aa' + suffix
             text = edit(text, f'extern const PixelTemplate {old};\n', '')
             text = edit(text, f'pTemplate = &{old};', f'pTemplate = &FnvPixel::{NAMES[old]};',
