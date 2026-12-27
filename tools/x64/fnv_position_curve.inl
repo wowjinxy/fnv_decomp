@@ -122,3 +122,42 @@ void __cdecl NiTCBPosKey_FillDerivedVals(TCBPositionKey* keys, unsigned count, u
         v[3] = Subtract(Add(v[1], incoming), Scale(delta, 2));
     }
 }
+
+// PC 00A27AA0 registers the same zero vector for value and both
+// derivatives. Linear and step reuse it for the second derivative.
+#include "fnv_point_zero.h"
+
+// @fnv 0x00a27470
+void __cdecl ZeroPosition(float, const A27760Data*, const A27760Data*, A27760Point3* out)
+{
+    FnvPoint::CopyZero(out);
+}
+
+// @fnv 0x00a2a7f0
+void __cdecl NiLinPosKey_Interpolate(float t, const A27760Data* a, const A27760Data* b,
+                                    A27760Point3* out)
+{
+    using namespace FnvPosition;
+    *out = Add(Scale(b->m_kValue, t), Scale(a->m_kValue, 1.0f - t));
+}
+
+// @fnv 0x00a2a890
+void __cdecl NiLinPosKey_InterpolateD1(float, const A27760Data* a, const A27760Data* b,
+                                      A27760Point3* out)
+{
+    *out = FnvPosition::Subtract(b->m_kValue, a->m_kValue);
+}
+
+// @fnv 0x00a2d3f0
+void __cdecl SelectKeyVec(float t, const A27760Data* a, const A27760Data* b, A27760Point3* out)
+{
+    *out = (t < 1.0f ? a : b)->m_kValue;
+}
+
+// @fnv 0x00a2d420
+void __cdecl NiStepPosKey_InterpolateD1(float, const A27760Data* a, const A27760Data* b,
+                                       A27760Point3* out)
+{
+    // The PC routine subtracts in the opposite order to linear D1.
+    *out = FnvPosition::Subtract(a->m_kValue, b->m_kValue);
+}

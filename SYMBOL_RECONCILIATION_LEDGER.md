@@ -5995,3 +5995,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections, Gamebryo base 0/0, no module changes. Still
   LNK1120. Next: linear and step position callbacks, slots 7 and 11.
   Link log SHA256: 020bfb8e6790bc5828484d7b423aadf8294051545129d86cd2471460b2209990.
+
+### 2026-12-27: Win32 base, linear and step position callbacks
+
+* PC 00A27AA0, 00A2AA50, 00A2D5B0: five slots read NiPoint3::ZERO
+  via 00A27470. Bezier insertion (00A282A0) copies that vector twice.
+  Linear and step D1 subtract in opposite orders (00A2A890/00A2D420).
+  Step chooses the second key at 1 or unordered; linear uses both
+  weighted operands. Reuse the PC float-zero and empty callbacks,
+  00A291E0/00A29680 (also verified for the Boolean registration).
+* Checked COFF registrations, CRT ownership and handler relocations.
+  Win32 /Od and /O2 position, key and zero-vector regressions passed:
+  boundary, NaN, extrapolation, derivative signs and output guards.
+* Strict ncmp27sn -> ncmp27so: two of 3020 inputs rebuilt, 118936 ->
+  118928 (-8, 11 fewer mentions, no additions). Unchanged 530 duplicate
+  names, 1409 startup names / 7184 sections. Gamebryo base 0/0, no
+  module changes. LNK1120. Next: verify linear/step position insertion
+  and shared key search before changing the ownership of key arrays.
+  Link log SHA256: 085cbb1aeec95e52d1cf3fa0756657327e634f43b91d5acac49aad7fab0061b3.

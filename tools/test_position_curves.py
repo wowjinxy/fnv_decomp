@@ -6,20 +6,32 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
+from test_scene_bounds import excerpt
 from x64_sources import port_source
 
 
 def run():
     path = 'src/staging/blk_00a20000_o2.cpp'
     code = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
-    lines = ['void RegisterPositionCurves() {', '    unsigned idx = 9, iVar1 = 8;']
-    for slot in ('iVar1', 'idx'):
+    point = 'src/gamebryo2.2/corelibs/nimain/nipoint3.cpp'
+    lines = ['#include "NiPoint3.h"', excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';'),
+             excerpt('src/staging/blk_00a20000_o2_decl_variant.cpp',
+                     'float __cdecl Object_ComputeValue_00a291e0()\n{', '\n}'),
+             'void RegisterPositionCurves() {']
+    # Several registrations use the same temporary variable name.
+    # Scope the actual index calculation and writes to the PC routine.
+    for address, mode in [('a27aa0', 0), ('a2aa50', 1), ('a28620', 2), ('a2baa0', 3), ('a2d5b0', 5)]:
+        body = code.split('// @fnv 0x00' + address)[1].split('\n}')[0]
+        args = body.split('(int ')[1].split(',')[0], body.split(', int ')[1].split(')')[0]
+        lines.append(f'    {{ int {args[0]} = 1, {args[1]} = {mode};')
         columns = ['Interpolate', 'Derivative1', 'Derivative2', 'Curvature']
-        if slot == 'idx':
+        if mode == 3:
             columns.append('Fill')
+        lines.extend(line for line in body.splitlines() if line.strip().startswith(('int iVar1 =', 'unsigned int idx =')))
         for column in columns:
-            prefix = f'FnvKeys::registry.functions[FnvKeys::{column}][{slot}]'
-            lines.append(next(line for line in code.splitlines() if line.strip().startswith(prefix)))
+            prefix = f'FnvKeys::registry.functions[FnvKeys::{column}]'
+            lines.append(next(line for line in body.splitlines() if line.strip().startswith(prefix)))
+        lines.append('    }')
     lines.append('}')
     cl, env = find_msvc('x86')
     native = ROOT / 'tools/x64'
@@ -29,7 +41,9 @@ def run():
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/W4', '/WX', '/' + opt,
-                            '/I' + tmp, '/I' + str(native), str(native / 'position_curve_smoke.cpp'),
+                            # NiPoint3's anonymous coordinate union is an MSVC extension.
+                            '/I' + tmp, '/I' + str(native), '/external:I' + str(ROOT / 'include'), '/external:W3',
+                            str(native / 'position_curve_smoke.cpp'),
                             '/Tp' + str(native / 'fnv_position_curve.inl'),
                             '/Tp' + str(native / 'fnv_position_curvature.inl'),
                             '/FI' + str(native / 'fnv_position_curve.h'), '/Fe:' + str(image),

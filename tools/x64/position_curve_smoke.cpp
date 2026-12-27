@@ -51,6 +51,35 @@ void TestSlot(unsigned slot, Key* keys, A27760Point3& b, A27760Point3& c, A27760
     assert(maximum(keys, 3) == 0);
 }
 
+void TestSimplePositions()
+{
+    using namespace FnvKeys;
+    const A27760Data keys[] = {{3, {2, 4, -6}}, {8, {6, -4, 2}}};
+    struct { unsigned left; A27760Point3 v; unsigned right; } result{123, {}, 456};
+    auto sample = [&](Operation op, unsigned slot, float t) {
+        auto f = reinterpret_cast<PositionCurve<A27760Data>*>(registry.functions[op][slot]);
+        result.v = {41, 42, 43};
+        f(t, keys, keys + 1, &result.v);
+        assert(result.left == 123 && result.right == 456);
+        return result.v;
+    };
+    unsigned slots[] = {6, 7, 11};
+    for (unsigned slot : slots) {
+        auto maximum = reinterpret_cast<float (__cdecl*)()>(registry.functions[Curvature][slot]);
+        assert(maximum() == 0);
+        assert(sample(Derivative2, slot, 1) == A27760Point3{});
+    }
+    assert(sample(Interpolate, 6, 1) == A27760Point3{});
+    assert(sample(Derivative1, 6, 0) == A27760Point3{});
+    assert((sample(Interpolate, 7, 0.25f) == A27760Point3{3, 2, -4}));
+    assert((sample(Interpolate, 7, 2) == A27760Point3{10, -12, 10}));
+    assert((sample(Derivative1, 7, 0) == A27760Point3{4, -8, 8}));
+    assert((sample(Derivative1, 11, 0) == A27760Point3{-4, 8, -8}));
+    assert(sample(Interpolate, 11, nextafterf(1, 0)) == keys[0].m_kValue);
+    assert(sample(Interpolate, 11, 1) == keys[1].m_kValue);
+    assert(sample(Interpolate, 11, std::numeric_limits<float>::quiet_NaN()) == keys[1].m_kValue);
+}
+
 void TestTCBFill()
 {
     auto fill = reinterpret_cast<decltype(&NiTCBPosKey_FillDerivedVals)>(
@@ -91,6 +120,7 @@ void TestTCBFill()
 int main()
 {
     RegisterPositionCurves();
+    TestSimplePositions();
     TestTCBFill();
     BezierPositionKey bez[3]{};
     TCBPositionKey tcb[3]{};

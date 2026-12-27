@@ -20,6 +20,27 @@ def port_position_curves(text, path):
         # when removing the earlier C++ declarations.
         text = edit(text, 'double tcb = DAT_01011590;', 'double tcb = 2.0;')
         text = edit(text, 'double scale = DAT_01021928;', 'double scale = 3.0;')
+        text = block(text, 'extern "C" int _NiPoint3_ZERO;',
+                     'extern "C" void __cdecl NiEulerRotKey_LoadBinary', '#include "fnv_point_zero.h"\n')
+        text = block(text, '    *(unsigned int*)&cur->in.x = (unsigned int)_NiPoint3_ZERO;',
+                     '    if (idx != 0 && idx != *uiNumKeys)',
+                     '    FnvPoint::CopyZero(&cur->in);\n    FnvPoint::CopyZero(&cur->out);\n')
+        text = block(text, 'class A2A890Point3 {', 'struct VertexRecord {', '')
+        text = block(text, 'struct KeyVec {', 'namespace fnv_00a2d690 {', '')
+        text = block(text, 'struct Key415 {', 'struct FNVAnim;', '')
+        text = block(text, 'struct S_00a2a7f0_V3 {', 'struct ElemA2 {', '')
+        text = block(text, 'struct NiKeyA {', '// Stores six function pointers and a null', '')
+        for name in ('NiKeyA::', 'NiKeyB::', 'NiKeyC::'):
+            text = edit(text, '&' + name + 'Runtime_UpdateState_00a27470', '&ZeroPosition')
+        text = edit(text, '&Runtime_UpdateState_00a27470', '&ZeroPosition', 2)
+        # Use the existing global float-return and empty callbacks
+        # (PC 00A291E0 and 00A29680) instead of namespace-local imports.
+        text = block(text, 'namespace fnv_00a2d5b0 {', 'void __cdecl Object_CopyData_00a2d4a0();',
+                     'float __cdecl Object_ComputeValue_00a291e0();\n'
+                     'void __cdecl Object_DoNothing();\nnamespace fnv_00a2d5b0 {\n')
+        text = edit(text, 'void __cdecl Object_CopyData_00a2d4a0();\nvoid __cdecl Object_DoNothing();',
+                    'void __cdecl Object_CopyData_00a2d4a0();')
+        text = edit(text, 'void __cdecl Object_ComputeValue_00a291e0();\n', '')
         return '#include "fnv_position_curve.h"\n' + text
     if path == 'src/staging/blk_00a20000_od_o2_nood_variant.cpp':
         prefix, tail = text.split('struct Spl_a28060_Pt\n')

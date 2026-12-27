@@ -10,6 +10,11 @@ template<class Key>
 using PositionCurve = void __cdecl(float, const Key*, const Key*, A27760Point3*);
 
 PositionCurve<BezierPositionKey> EvaluateCubicKey;
+PositionCurve<A27760Data> ZeroPosition;
+PositionCurve<A27760Data> NiLinPosKey_Interpolate;
+PositionCurve<A27760Data> NiLinPosKey_InterpolateD1;
+PositionCurve<A27760Data> SelectKeyVec;
+PositionCurve<A27760Data> NiStepPosKey_InterpolateD1;
 PositionCurve<BezierPositionKey> NiBezPosKey_InterpolateD1;
 PositionCurve<BezierPositionKey> NiBezPosKey_InterpolateD2;
 PositionCurve<TCBPositionKey> NiTCBPosKey_Interpolate;
