@@ -1,5 +1,6 @@
 """Exclude repeated helpers from narrow Win32 variant builds."""
 from x86_curve_owners import definition
+from x86_linear_cast import linear_cast
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -80,6 +81,11 @@ def viewer_owner(address):
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    'src/staging/blk_00d20000_o2_rtm_variant.cpp': (
+        'int Object_Dispatch_Thunk(Target* pkTarget, int iArg0, int iArg1)',
+        '__declspec(noinline) void Object_InitializeAgentFunctionTable_00d3dbe0(void* storage)',
+        '__declspec(noinline) void __cdecl hkpListAgent_initAgentFuncInverse(CollisionAgentFunctionTable* f)',
+    ),
     KD_BLOCK + '_gs_nogs_rtm_variant.cpp': KD_SHARED,
     KD_BLOCK + '_rtm_00d86300_variant.cpp': KD_SHARED + (RAY_CAST,),
     KD_BLOCK + '_rtm_variant.cpp': KD_SHARED,
@@ -188,6 +194,7 @@ COPIES = {
 
 
 def variant_helpers(text, path):
+    text = linear_cast(text, path)
     if path == KD_BLOCK + '.cpp' or PIVOT in COPIES.get(path, ()):
         text = connect_kd_tree(text, path)
     if path == FORMAT_BLOCK + '.cpp' or FORMAT_HELPERS[0] in COPIES.get(path, ()):

@@ -9110,3 +9110,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 0/0. LNK1120. Next: 00D36930 must forward five arguments
   to 00D34810, not call a no-argument placeholder.
   Link log SHA256: de6dd44a04e33be429826acf181a7225694d02e8c4253a496a514e209c002cc2.
+
+### 2026-12-27: Win32 symmetric linear cast and agent tables
+
+* 00D36960 calls 00D36930; the PC tail-jumps to 00D34810. The native
+  wrapper now forwards five words and cleans up 20 bytes. 00D33D5D and
+  inverse table entries at 00D36BC8/00D4433B select that same target.
+  The direct slot at 00D36C30 and 00D44375, and both paths in the inverse,
+  now use 2020's 00D43B90. Keep 2810's dispatch at slot +0x30 and its
+  table writers; 2812 retains both distinct mapped entries.
+* Initial zub probe (SHA256 2f6796634d9123b1611f130169f9880870999e83dac7d0911580a520471d4d84)
+  changed the context tag used by child timing and a list virtual.
+  Keep the full struct with the direct users. Final COFF comparison:
+  same external definitions, 654 of 655 retained bodies unchanged,
+  only intended cast references changed after resolving string labels.
+* test_x86_linear_cast /Od and /O2 passed: both table slots and flags,
+  original 112-byte input unchanged, sign flip on all lanes of the copy,
+  swapped bodies and optional start collector. The downstream call was
+  instrumented, not a full collision dispatcher test. The inverse mask
+  and collector vtable still require independent definitions. The variant
+  helper regression passed both modes.
+* Strict ncmp27zua -> ncmp27zuc: 244 -> 241 duplicates (415 -> 412
+  reports), 117090 -> 117084 unresolved (149380 mentions). No additions,
+  same 1383 startup names and 7203 sections, CRT passed and standalone
+  Gamebryo 0/0. LNK1120. Next: 00D349B0 and sign-mask owners, plus
+  remaining same-source variants.
+  Link log SHA256: a3ce22d012c2f0212f5b3b3629074661def7eb0c77c1bf2e0e6820775093dd62.
