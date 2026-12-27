@@ -8893,3 +8893,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: distinguish quaternion multiplication variants and menu string
   ownership before consolidation. Win32 only.
   Link log SHA256: b1a341691bbadfddd44412ee3154ea5cdd62a3259edabc9737c45a58fedac27e.
+
+### 2026-12-27: Win32 Havok quaternion multiplication
+
+* Retain 1692's PC 00C66320 order: a cross b plus the two scaled
+  imaginary components, w product minus the three-component dot.
+  Both arguments read before the store. Removed the four conflicting
+  staging copies. test_x86_quaternion_product passed 147 products per
+  mode including left/right overlap and noncommuting inputs, /Od and /O2.
+* All 1420 retained C++ routines and relocations match; no previously
+  emitted mapped name lost. Unmapped inline Dot3Quad no longer emitted,
+  zero remaining references across 3020 objects. CRT and Gamebryo 0/0
+  passed. Strict ncmp27zti -> ncmp27ztj: 292 -> 291 duplicate names
+  (498 -> 494 reports), same 117099 missing names, 149474 mentions,
+  1383 startup blockers and 7203 sections. LNK1120. Next: extra-data
+  variants; handle BSMenu's distinct string implementation separately.
+  Link log SHA256: 9c1a76b700b6fb4f3c6c8252d9b590676f64421bb8e391f859659f6805e94d8a.

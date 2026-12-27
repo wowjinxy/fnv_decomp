@@ -15,7 +15,14 @@ COUNTERS = (
 )
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
+QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 COPIES = {
+    # The interleaved animation provider uses the 00C66320 shuffle and
+    # arithmetic order, reading both arguments before storing the result.
+    'src/staging/blk_00cc0000_o2.cpp': QUAT_MUL,
+    'src/staging/blk_00cc0000_o2_rtm_variant.cpp': QUAT_MUL,
+    'src/staging/blk_00cc0000_od_o2_nood_variant_rtm_variant.cpp': QUAT_MUL,
+    'src/staging/blk_00d60000_od_o2_nood_variant_rtm_variant.cpp': QUAT_MUL,
     # 00630ED0 in teswaterlistener handles lanes 0..3 and leaves invalid
     # indices alone. Several of these copies implement only lane zero.
     'src/havok/animation/animation/motion/default/hkadefaultanimatedreferenceframe_gs_ehsc_nogs_noehsc_variant.cpp':
