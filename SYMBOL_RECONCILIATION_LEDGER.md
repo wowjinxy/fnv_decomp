@@ -7636,3 +7636,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 01015318 is a distinct save block warning; verify its calls to
   005B5E40 instead of treating it as ProgramFlow.
   Link log SHA256: 29b3e989e634a9127404e17df863cfe45f6d1ea1d8be0c6dcba14a2475c227b0.
+
+### 2026-12-27: Win32 oversized save block warnings
+
+* Ten PC calls pass the 83-byte 01015318 message to 005B5E40 along
+  with the source file and line. Verified all ten triples. Three other
+  HighProcess calls (008D9942, 008F7AC1, 008F7D62) pass one string
+  without consuming a result; use the shared header there as well.
+* Ten units, 1133 existing bodies unchanged, compiled string verified
+  through the NUL byte. test_warning_trace passed /Od and /O2 with
+  trace off and on: silent by default, optional literal message with
+  percent placeholders intact. No module inputs changed.
+* Strict ncmp27wy -> ncmp27wz: 117651 -> 117642 (-9), 151001 -> 150986
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: distinguish save cursor reads at 00825C00 from other +14h
+  getters and verify 00857AA0 numeric ID loads against the existing stream.
+  Link log SHA256: c74da9a1554850bfb7e4b8818872005f34fa62a8245a1ff2964fbe3a2b875d5f.

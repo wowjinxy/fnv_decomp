@@ -10,4 +10,5 @@ extern const char SizeWithForm[];
 extern const char Size[];
 extern const char WriteWithForm[];
 extern const char Write[];
+extern const char OversizedBlock[];
 }

@@ -17,6 +17,7 @@ static void CaptureWarning(const char* text)
 #define OutputDebugStringA CaptureWarning
 #include "fnv_warning.inl"
 #undef OutputDebugStringA
+#include "fnv_save_messages.inl"
 
 static void Check(const char* expected)
 {
@@ -33,6 +34,8 @@ static void Check(const char* expected)
 int main()
 {
     SetLastError(ERROR_BUSY);
+    assert(Warning(SaveMessages::OversizedBlock, "test.cpp", 301) == 0);
+    Check("[FNV warning] SAVELOAD: Save Game Block in file %s on line %i is greater than maximum short size\n");
     assert(Warning(6, "failure") == 0);
     Check("[FNV warning DIALOGUE:6] failure\n");
     assert(Warning(6, "hello %s", "actor") == 0);

@@ -78,11 +78,37 @@ FORMATS = {
 }
 
 
+def oversized_block(text, path):
+    # Each call pushes a source line, a file and then the same warning
+    # string. Leave the other 005B5E40 call shapes in these units alone.
+    if path == 'src/fallout/magic/magicballprojectile.cpp':
+        text = edit(text, 'UNK_01015318, UNK_01085d58;', 'UNK_01085d58;')
+    else:
+        text, decls = re.subn(r'(?m)^[ \t]*extern (?:"C" )?(?:const )?char (?:DAT|UNK|str)_01015318(?:\[\])?;\n',
+                              '', text)
+        if decls != 1:
+            raise ValueError(f'Unexpected save block format declaration in {path}')
+    text, calls = re.subn(r'\b(?:Warning_005b5e40|FNV_Warning|Warn3|Warning)\('
+                          r'(?:reinterpret_cast<const char\*>\(PlayerSaveStrings::|&)?(?:DAT|UNK|str)_01015318\)?,',
+                          '::Warning(::SaveMessages::OversizedBlock,', text)
+    if calls != (2 if path.endswith('/playercharacter_rtti2_variant.cpp') else 1) or '01015318' in text:
+        raise ValueError(f'Unexpected save block warning in {path}')
+    if path == 'src/fallout_shared/animation.cpp':
+        text = edit(text, 'OversizedBlock, (unsigned int)&UNK_0101d930,', 'OversizedBlock, &UNK_0101d930,')
+    if path == 'src/fallout/ai/highprocess.cpp':
+        # 008D9942, 008F7AC1 and 008F7D62 also call 005B5E40 with text.
+        text = edit(text, 'void __cdecl FNV_Warning(const char*);\n', '')
+        text = edit(text, 'void Warning(const char* message);\n', '')
+    return '#include "FnvWarning.h"\n' + text
+
+
 def save_messages(text, path):
     if path == 'src/fallout_shared/tessaveloadgame.cpp':
         return '#include "fnv_save_messages.inl"\n' + text
     if path == 'src/fallout/magic/magicballprojectile.cpp':
         text = edit(text, 'UNK_0101536c, UNK_010153a0, UNK_01015318', 'UNK_01015318')
+    if '01015318' in text:
+        text = oversized_block(text, path)
     # Every selected occurrence pushes the array address just before
     # 0040FBE0. Some matching units declare a single character, others
     # an array. Do not rewrite any other arguments or drop their calls.
