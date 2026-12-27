@@ -248,6 +248,60 @@ for unit, reads in READS.items():
     EDITS[unit] = tuple((before, f'FnvScene::WorldBound({receiver})', count)
                         for before, receiver, count in reads)
 
+SHARED = 'src/fallout_shared/'
+EDITS[SHARED + 'tesobjectcell.cpp'] += (
+    ('ref = pos->vfn_1d0()->NiAVObject_GetWorldBound()->FUN_006815c0();',
+     'FnvScene::CopyCenter(ref, FnvScene::WorldCenter(pos->vfn_1d0()));'),
+)
+EDITS.update({
+    FALLOUT + 'ai/playercharacter_o2_variant_od_oy_noo2_variant.cpp': (
+        # 009608DC follows the 1D0 virtual call; this Get3D is 0043D450.
+        ('NiPoint3 tgt = *(*reinterpret_cast<VObj**>(reinterpret_cast<char*>(this) + 0x638))->vGet1D0()->Get3D()->GetPos();',
+         'NiPoint3 tgt = FnvScene::WorldCenter((*reinterpret_cast<VObj**>(reinterpret_cast<char*>(this) + 0x638))->vGet1D0());'),
+    ),
+    FALLOUT + 'magic/magicmodelhiteffect.cpp': (
+        ('vecPosition = node->NiAVObject_GetWorldBound()->FUN_006815c0();',
+         'FnvScene::CopyCenter(vecPosition, FnvScene::WorldCenter(node));'),
+    ),
+    SHARED + 'tesconditionfunctions.cpp': (
+        ('kPos = p3D->NiAVObject_GetWorldBound()->FUN_006815c0();',
+         'FnvScene::CopyCenter(kPos, FnvScene::WorldCenter(p3D));'),
+    ),
+    SHARED + 'tesobjectrefr.cpp': (
+        ('*scene.Modelloader_GetReferencedThis()->NiAVObject_GetWorldBound()->FUN_006815c0()',
+         'FnvScene::WorldCenter(scene.Modelloader_GetReferencedThis())'),
+        ('Plane577 bound = node->NiAVObject_GetWorldBound();', 'auto bound = FnvScene::Snapshot(node);'),
+        ('bound.FUN_006815c0()', 'bound.center', 3),
+        ('bound.FUN_0084d030()', 'bound.radius', 2),
+        ('i = ba->bound().point();', 'FnvScene::CopyCenter(i, FnvScene::WorldCenter(ba));'),
+    ),
+    SHARED + 'testerrainlodmanager.cpp': (
+        ('unsigned int kBounds[sizeof(NiBound) / sizeof(unsigned int)];\n'
+         '            memcpy(kBounds, &pCell->NiAVObject_GetWorldBound(), sizeof(NiBound));',
+         'auto kBounds = FnvScene::Snapshot(pCell);'),
+        ('*reinterpret_cast<NiBound*>(kBounds)->FUN_006815c0()', 'kBounds.center'),
+        ('reinterpret_cast<const NiBound*>(kBounds)->FUN_0084d030()', 'kBounds.radius'),
+    ),
+    STAGE + 'blk_00460000_od.cpp': (
+        ('    DPoint();', '    DPoint();\n    explicit DPoint(const ::NiPoint3& p) : x(p.x), y(p.y), z(p.z) {}'),
+        ('DBound newTransform;\n                newTransform = ((DNode*)root)->Bound();',
+         'auto newTransform = FnvScene::Snapshot((DNode*)root);'),
+        ('newTransform.Radius()', 'newTransform.radius'),
+        ('newTransform.Center()', 'DPoint(newTransform.center)'),
+    ),
+    STAGE + 'blk_00880000_od.cpp': (
+        ('Bound bound = node2->NiAVObject_GetWorldBound();', 'auto bound = FnvScene::Snapshot(node2);'),
+        ('bound.FUN_0084d030()', 'bound.radius'),
+        ('bound.FUN_006815c0()', 'bound.center'),
+    ),
+    STAGE + 'blk_00940000_od.cpp': (
+        ('Node97* a;', 'NiBound* a;'),
+        ('a = b->NiAVObject_GetWorldBound();', 'a = FnvScene::WorldBound(b);'),
+        ('a->FUN_006815c0()', 'static_cast<void*>(&a->m_kCenter)'),
+        ('a->FUN_0084d030()', 'a->GetRadius()'),
+    ),
+})
+
 
 def port_scene_bounds(source, path):
     if path not in EDITS:

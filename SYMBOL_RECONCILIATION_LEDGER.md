@@ -5306,3 +5306,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   in 7180 sections. LNK1120, no executable. Next: reference, terrain,
   magic and other remaining 0043D450 data consumers.
   Link log SHA256: 9b3d3575dae15c166f715ca3cf35a9e88ce8fe638c22db173c3a00233fca5271.
+
+### 2026-12-27: Win32 reference, magic and terrain sphere reads
+
+* 009608DC, 0081D020, 005A2738, 00558108, 0056B9DB and 0057C081 use
+  center coordinates, including the mouse spring's misleading Get3D.
+  00577594, 0057D81E, 00476550, 0088FFF2 copy four words; 0095E101
+  instead borrows center and radius. Checked nine COFF files for
+  original smart pointer, subtraction and default constructor calls.
+  Used the scene helpers tested at /Od and /O2. Base 14-provider
+  probe clean; no archive members altered. Remaining mapped unresolved
+  0043D450 call: BSFadeNodeCuller 00BC2B58.
+* niaim27a -> niref27a (3020 objects): 119369 -> 119346 unresolved
+  (-23, 24 mentions), no new names or increases. Same 533 duplicates
+  and 1417 depth-six names in 7180 sections. LNK1120, no executable.
+  Link log SHA256: 084d325fb09b3df242ac9170dc2e79d9cf4e5bd59f5a9edd08866c556db6eb1a.
