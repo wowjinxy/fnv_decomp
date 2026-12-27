@@ -11,6 +11,24 @@ from test_vector_checks import release_image
 from x64_hk_tracer import ARRAY
 from x64_sources import prepare_selected_tree
 from x86_hk_mesh_growth import AGENT, RADIX32, WELD
+from x86_hk_splice import ASSEMBLER, DEBUGGER, INSERT, SKELETON, SPLICE
+
+
+def splice_sources():
+    impl = unit(SPLICE)
+    asm = unit(ASSEMBLER)
+    debug = unit(DEBUGGER)
+    insert = unit(INSERT)
+    mem = unit('src/havok/common/base/memory/util/hkmemutil.cpp')
+    return ('#include "hkaSkeleton.h"\n#include "fnv_win32_hk_splice.h"\n'
+            + mem[mem.index('void __cdecl CopyMemoryBackward'):mem.index('void __cdecl FUN_00ec61c0')]
+            + insert[insert.index('// @fnv 0x00cd1e20'):insert.index('struct SpawnedSub\n')]
+            + impl[impl.index('template struct HkSpliceArray<short>'):impl.index('struct FUN_00cdea80_cls')]
+            + impl[impl.index('struct CE6Array {'):impl.index('struct CE6Hull {')]
+            + asm[asm.index('template <class T> __forceinline void constructCopy('):asm.index('struct P154PairArray')]
+            + debug[debug.index('struct ItemCD17'):debug.index('// @fnv 0x00cd1710')]
+            + function(debug, '// @fnv 0x00cd1710')
+            + function(unit(SKELETON), '// @fnv 0x00cde3d0'))
 
 
 def main():
@@ -41,7 +59,7 @@ def main():
               + agent[agent.index('__forceinline hkMemoryRouter* getRouter()'):agent.index('class ShapeCollectionAgentA\n')])
     with TemporaryDirectory(prefix='hk-mesh-growth-') as folder:
         tmp = Path(folder)
-        (tmp / 'arrays.inl').write_text(types, encoding='latin1')
+        (tmp / 'arrays.inl').write_text(types + splice_sources(), encoding='latin1')
         if args.build:
             src = args.build.resolve() / 'sources'
         else:
@@ -60,7 +78,7 @@ def main():
             assert is_native_image(image, 'x86')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=15)
             release_image(image)
-            print('Win32 /' + opt, 'convex vectors, mesh welding, agents, vertex and tag arrays passed')
+            print('Win32 /' + opt, 'mesh, agents, vertex/tag growth, splices and skeleton walk passed')
 
 
 if __name__ == '__main__':

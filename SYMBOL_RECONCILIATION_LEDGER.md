@@ -6222,3 +6222,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections, 3020 inputs. Gamebryo base 0/0. Still LNK1120.
   Next: verify the remaining erased heap users in 1893 and 2793.
   Link log SHA256: 7b55ef7b6ff687183a979a562da225886f3952f2472af9d724ccc3cb15c97d43.
+
+### 2026-12-27: Win32 array splices, bone chains and convex display buffers
+
+* CD1D80/CD1E20 and CDE880/CDE920 splice 4- and 2-byte entries.
+  CDE940 inserts one. Rebuilt objects use C908C0 and D2CC70 with the
+  PC's 14h/10h/0Ch stack cleanup. Connected CD1710 and E084F0 to range
+  insertion, not search. CDE435 passes the current short, not a second
+  uninitialized local. CDFD7F uses blockAlloc, CCE600 uses two arrays
+  on the same heap with bufFree. No retail dependencies introduced.
+* test_hk_mesh_growth.py /Od /O2: both overlap directions, borrowed
+  buffers and growth, visual debugger entries, assembler merge, convex
+  buffers, limit/root/negative parent and balanced heap checks passed.
+  These are isolated callers, not an animation or physics scene. CRT
+  ownership / callbacks passed. No Bethesda library inputs changed.
+* Strict ncmp27th -> ncmp27tj: 118895 -> 118886 (-9, none added);
+  153061 unresolved mentions (-10), same 530 duplicate names, 1409
+  startup names / 7184 sections, 3020 inputs, Gamebryo base 0/0. Still
+  LNK1120. Next: mesh geometry (1893), CPU job temporary storage (2347).
+  Link log SHA256: f4c0fd77849a2b1b9da5565b65c08cceb62d5760c09224bb1d31eefe7e738eae.

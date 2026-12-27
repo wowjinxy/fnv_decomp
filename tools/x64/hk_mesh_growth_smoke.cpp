@@ -4,6 +4,7 @@
 #include <xmmintrin.h>
 #include "hkMemoryRouter.h"
 #include "hkArray.h"
+#include "hkVector4.h"
 #include "fnv_native_havok_memory.h"
 #include "arrays.inl"
 
@@ -96,6 +97,64 @@ static void checkWeld(bool preserveOrder) {
     faces.reset();
 }
 
+template<class T>
+static void testSplice(Heap& heap) {
+    T initial[] = {3,4,5,6,7,8,9,10,11};
+    T more[] = {31,32,33,34,35};
+    HkSpliceArray<T> a{initial, 6, 0x80000008u};
+    const int old = heap.allocations;
+    a.insertRange(heap, 1, more, 2);
+    assert(a.data == initial && a.count == 8 && a.data[1] == 31 && a.data[7] == 8);
+    assert(initial[8] == 11 && heap.allocations == old);
+    a.splice(heap, 2, 3, more + 2, 1);
+    assert(a.count == 6 && a.data[2] == 33 && a.data[3] == 6 && a.data[5] == 8);
+    a.splice(heap, 1, 1, more, 5);
+    assert(a.data != initial && a.count == 10 && a.capacity == 16 + 4 / sizeof(T));
+    assert(a.data[5] == 35 && a.data[6] == 33 && a.data[9] == 8 && initial[8] == 11);
+    heap.bufFree(a.data, a.capacity * sizeof(T));
+}
+
+static void testCallers(Heap& heap) {
+    testSplice<int>(heap);
+    testSplice<short>(heap);
+    int one[] = {8,9}, two[] = {12,13};
+    ItemCD17 items[] = {{ {}, one, 2 }, { {}, two, 2 }};
+    EntryCD17 entries[] = {{0,items}, {0,nullptr}, {0,items+1}};
+    FUN_00cd1710_C debugger{};
+    debugger.m_pEntries = entries;
+    debugger.m_iNumEntries = 3;
+    SinkCD17 sink{{nullptr,0,0x80000000u}};
+    debugger.hkVisualDebugger_getCurrentProcesses(&sink);
+    assert(sink.count == 4 && sink.data[0] == 8 && sink.data[3] == 13);
+    heap.bufFree(sink.data, sink.capacity * 4);
+    P154Array merged;
+    merged.append(one[1]);
+    merged.insert(two, 0, 2);
+    assert(merged.count == 3 && merged.data[0] == 12 && merged.data[2] == 9);
+    merged.clear();
+    CE6Array vertices;
+    vertices.resize(7);
+    assert(vertices.size == 7 && vertices.capacity == 7 && sizeof(*vertices.data) == 16);
+    vertices.resize(8);
+    assert(vertices.capacity == 14 && heap.oldBytes == 112);
+
+    alignas(hkaSkeleton) unsigned char bytes[sizeof(hkaSkeleton)]{};
+    auto* skeleton = reinterpret_cast<hkaSkeleton*>(bytes);
+    short parents[] = {-1, 0, 1, 2, -1};
+    skeleton->m_parentIndices.m_data = parents;
+    short storage[6] = {};
+    ScanObj chain{{storage,0,0x80000006u}};
+    unsigned char ok = 0;
+    assert(WalkChainUntilLimit(&ok, skeleton, 1, 3, &chain) == &ok && ok);
+    assert(chain.count == 3 && storage[0] == 1 && storage[1] == 2 && storage[2] == 3);
+    chain.count = 0;
+    WalkChainUntilLimit(&ok, skeleton, -1, 4, &chain);
+    assert(!ok && chain.count == 2 && storage[0] == -1 && storage[1] == 4);
+    chain.count = 0;
+    WalkChainUntilLimit(&ok, skeleton, 0, 0, &chain);
+    assert(ok && chain.count == 1 && storage[0] == 0);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -181,6 +240,7 @@ int main() {
     indices.reset();
     output.reset();
     assert(temp.allocations == 9 && temp.releases == 9);
+    testCallers(heap);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);
