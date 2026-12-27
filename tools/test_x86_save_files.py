@@ -57,6 +57,7 @@ def run():
 #include "fnv_native_file_streams.inl"
 #include "fnv_native_legacy_stream.inl"
 #include "fnv_worldspace_access.inl"
+#include "fnv_terrain_root.inl"
 #include "fnv_numeric_array.inl"
 static_assert(offsetof(TESSaveLoadGame, m_iSimulationFileSize) == 0x94);
 static_assert(offsetof(TESSaveLoadGame, m_cMajorVersion) == 0x74);
@@ -125,6 +126,19 @@ int main() {
     alignas(16) unsigned char token[16] = {};
     auto* space = reinterpret_cast<TESWorldSpace*>(token);
     world.pWorldSpace = space;
+    world.pInteriorCell = reinterpret_cast<TESObjectCELL*>(token + 4);
+    world.pSky = reinterpret_cast<Sky*>(token + 8);
+    assert(world.GetInteriorCell() == reinterpret_cast<TESObjectCELL*>(token + 4));
+    assert(world.GetSky() == reinterpret_cast<Sky*>(token + 8));
+    world.pInteriorCell = nullptr;
+    world.pSky = nullptr;
+    assert(!world.GetSky() && !world.GetInteriorCell());
+    alignas(16) unsigned char terrain[sizeof(BGSTerrainManager)]{};
+    auto* lod = reinterpret_cast<BGSTerrainManager*>(terrain);
+    terrain[8] = 1;
+    assert(!lod->GetHasLOD());
+    lod->pRootNode = reinterpret_cast<BGSTerrainNode*>(token);
+    assert(lod->GetHasLOD());
     assert(world.GetParentWorldSpace() == space);
     assert(manager.GetLoadingFormHeader() == &loading);
     assert(manager.GetSavingFormHeader() == &saving);

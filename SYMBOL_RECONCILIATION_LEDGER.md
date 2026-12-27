@@ -7776,3 +7776,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. Still LNK1120. Next: distinguish the TES
   interior (+34h) and sky (+68h) reads before changing other receivers.
   Link log SHA256: 4714c26623ea3cab40c4db26e3aa8f063533b03291f35babb24c240d44daa236.
+
+### 2026-12-27: Win32 TES cell, sky and terrain root
+
+* TES::GetInteriorCell and GetSky match PC 005F36F0 and 008D8520 (17
+  bytes each); confirmed the existing callers, redirected 4 more cell
+  and 9 sky reads. Do not bind package +34h or actor +68h to TES.
+* 00878701 / 00454A8C test the terrain root at +4, not the LOD scene
+  nodes. LeaveInterior's world, terrain, update and morph calls match
+  0045447C-004544AD and 00454A7E-00454A8C. All 2447 existing bodies
+  retained their instruction bytes across nine units; 22 call targets
+  changed. test_x86_save_files /Od and /O2 passed including independent
+  sky/interior and terrain root fixtures. No module input changes.
+* Strict ncmp27xi -> ncmp27xj: 117553 -> 117545 (-8), 150816 -> 150797
+  mentions. No additions. Same 525 duplicate names, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: TESPackage_Save 006738B0 reads an idle collection, not a cell.
+  Link log SHA256: b75001fb2eaea051384b7227b54334475d94c5b91eef3e3f1948c2cbb2010050.

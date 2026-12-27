@@ -119,14 +119,16 @@ float SceneGraph::GetFarDistance()
 #if defined(_M_IX86)
     // 008786E4 / 008786F3: the second world read feeds the terrain query.
     const bool noTerrain = !g_TES || !g_TES->GetParentWorldSpace() ||
-        g_TES->GetParentWorldSpace()->GetWorldTerrainManager()->FUN_00454b70();
+        g_TES->GetParentWorldSpace()->GetWorldTerrainManager()->GetHasLOD();
+    auto* interior = g_TES ? g_TES->GetInteriorCell() : nullptr;
+    auto* sky = interior ? g_TES->GetSky() : nullptr;
 #else
     auto* world = g_TES ? g_TES->GetHitSound() : nullptr;
     auto* terrain = world ? world->GetWorldTerrainManager() : nullptr;
     const bool noTerrain = !terrain || terrain->FUN_00454b70();
-#endif
     auto* interior = g_TES ? g_TES->GetPrevPath() : nullptr;
     auto* sky = interior ? g_TES->GetLogDate() : nullptr;
+#endif
     if (!sky || sky->Sky_GetMode() != 1)
         return noTerrain ? farExterior : BSSceneGraph::GetFarDistance();
     const float maxIndoor = noTerrain ? farExterior : *g_0120312c.Float();

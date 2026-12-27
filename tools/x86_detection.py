@@ -12,6 +12,31 @@ WORLD_READS = {
 
 
 def port_detection(text, path):
+    if path == SHARED + 'distant terrain system/bgsterrainmanager.cpp':
+        return text + '\n#include "fnv_terrain_root.inl"\n'
+    if path == SHARED + 'tes.cpp':
+        text = edit(text, 'namespace fnv_00454450 {',
+                    '#include "BGSTerrainManager.h"\nnamespace fnv_00454450 {')
+        # TES::LeaveInterior, both the first world lookup and 00454A7E.
+        text = edit(text, 'ReloadWorld* world = FUN_004fd3e0();',
+                    'auto* world = reinterpret_cast<::TES*>(this)->GetParentWorldSpace();')
+        text = edit(text, 'world->FUN_00586170()->Update_006fca90(apPos, 15);',
+                    'world->GetWorldTerrainManager()->Update_006fca90(*reinterpret_cast<const ::NiPoint3*>(apPos), 15);')
+        text = edit(text, 'world->FUN_00586170()->FUN_006fcdb0(apPos);',
+                    'world->GetWorldTerrainManager()->UpdateMorphParameters(apPos);')
+        return edit(text, 'FUN_004fd3e0()->FUN_00586170()->FUN_00454b70()',
+                    'reinterpret_cast<::TES*>(this)->GetParentWorldSpace()->GetWorldTerrainManager()->GetHasLOD()')
+    # Only the sites reading the TES singleton (011DEA10).
+    if path in (AI + 'playercharacter.cpp', 'src/fallout/audio/falloutaudio.cpp'):
+        text = edit(text, 'g_TES->GetLogDate()', 'g_TES->GetSky()')
+    if path == SHARED + 'tesconditionfunctions.cpp':
+        text = edit(text, '((TES*)g_TES)->GetLogDate()', '((TES*)g_TES)->GetSky()', 2)
+    if path == SHARED + 'tesscriptfunctions.cpp':
+        text = edit(text, 'reinterpret_cast<TES*>(g_TES)->GetLogDate()',
+                    'reinterpret_cast<TES*>(g_TES)->GetSky()', 4)
+    if path in (SHARED + 'tesdatahandler.cpp', SHARED + 'teslight.cpp'):
+        text = edit(text, 'g_TES->GetPrevPath()', 'g_TES->GetInteriorCell()',
+                    2 if path.endswith('/teslight.cpp') else 1)
     if path in WORLD_READS:
         return edit(text, 'g_TES->GetHitSound()', 'g_TES->GetParentWorldSpace()', WORLD_READS[path])
     if path == SHARED + 'tessaveloadgame.cpp':
