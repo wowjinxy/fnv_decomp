@@ -7872,3 +7872,16 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: c253583968107014cf007599bc5d8fb2c8798fd62c01eed6c5dc1a7972d6d7dc.
+
+### 2026-12-27: Win32 finish form records on TESForm
+
+* Matched all 59 calls in 57 units to PC 00485680. Moved the Holder
+  implementation to TESForm; identical body bytes and relocations.
+  00470650 swaps five dwords then two shorts, not seven identical fields.
+* test_x86_form_record /Od and /O2 passed using the production temporary
+  flag test on a field-only receiver, payload length excluding 24 bytes,
+  seven fields, adjacent chunk safety and inverse conversion. Next: begin.
+* Strict ncmp27xo -> ncmp27xp: 117504 -> 117503 (-1), 150640 -> 150581
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 3f753d76d8099c538963f1113d9bb53f5d513c3f16bc4f36d109d3bb09ee5487.

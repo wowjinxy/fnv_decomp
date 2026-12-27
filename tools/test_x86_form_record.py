@@ -16,6 +16,7 @@ def run():
     skill = source('src/fallout_shared/tesskill.cpp')
     chunk = source('src/staging/blk_00400000_od.cpp')
     manager = source('src/bscore/memorymanager.cpp')
+    types = (ROOT / 'tools/x64/fnv_native_tes_form_types.inl').read_text()
     pointer = (ROOT / 'src/gamebryo2.2/corelibs/nimain/nismartpointer.h').read_text(encoding='latin1')
     code = r'''
 #include <cassert>
@@ -25,6 +26,9 @@ def run():
 #include "fnv_save_endian.h"
 #include "fnv_append_chunk.h"
 #include "fnv_chunk_record.h"
+#include "FormRecordHeader.h"
+#include "TESForm.h"
+static_assert(offsetof(TESForm, iFormFlags) == 8);
 '''
     code += '\n'.join([
         next(line for line in endian.splitlines() if line.startswith('unsigned char DAT_011c54ba =')),
@@ -34,6 +38,9 @@ def run():
         method(skill, 'void __cdecl TESForm_AddChunk_00485910(unsigned int a,'),
         method(chunk, 'void __thiscall FUN_004141e0_class::CHUNK_Endian()'),
         form[form.index('\nvoid* DAT_011c54cc;'):form.index('class FUN_00484a10_cls')],
+        next(line for line in types.splitlines() if line.startswith('bool TESForm::IsTemporary() const')),
+        method(form, 'void __fastcall ConvertFormRecordEndian('),
+        method(form, 'void TESForm::FinishFormRecord()'),
     ])
     code += r'''
 using Byte = unsigned char;
@@ -98,6 +105,28 @@ int main()
         assert(*at(30) == data[0] && *at(normal - 1) == 0xfe);
         assert(!memcmp(at(normal + 6), data, 65535));
         assert(!memcmp(at(extended + 16), data, 65536));
+        // Field-only receiver fixture: no virtual calls or game startup.
+        alignas(TESForm) Byte storage[sizeof(TESForm)]{};
+        auto* form = reinterpret_cast<TESForm*>(storage);
+        FormRecordHeader prefix{0x11223344, 99, 0x01234567, 0x89abcdef,
+                                0x012389ab, 0x4567, 0xcdef};
+        memcpy(at(0), &prefix, sizeof prefix);
+        form->iFormFlags = 0x4000;
+        form->FinishFormRecord();
+        assert(!memcmp(at(0), &prefix, sizeof prefix));
+        form->iFormFlags = 0x8000;
+        form->FinishFormRecord();
+        expect(0, prefix.form, 4);
+        expect(4, DAT_011c54d0 - 24, 4);
+        expect(8, prefix.flags, 4);
+        expect(12, prefix.iFormID, 4);
+        expect(16, prefix.m_uiVersionControlInfo, 4);
+        expect(20, prefix.m_usFormVersion, 2);
+        expect(22, prefix.m_usHeaderUnknown, 2);
+        expect(24, 0x12345678, 4);
+        if (mode) ConvertFormRecordEndian(static_cast<FormRecordHeader*>(DAT_011c54cc));
+        prefix.length = DAT_011c54d0 - 24;
+        assert(!memcmp(at(0), &prefix, sizeof prefix));
         FnvMemory::Free(DAT_011c54cc);
         DAT_011c54cc = nullptr;
     }
@@ -123,7 +152,7 @@ int main()
                 raise RuntimeError('Expected a Win32 record test')
             subprocess.run([image], cwd=out, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: odd offsets, expansion, XXXX, payload and both byte orders passed')
+            print(f'Win32 /{opt}: expansion, XXXX, payload, temporary skip, length and byte orders passed')
 
 
 if __name__ == '__main__':

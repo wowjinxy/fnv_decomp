@@ -785,6 +785,31 @@ def chunk_record(text, path):
     if path != SHARED + 'tesform.cpp':
         return text
 
+    # 00485680 belongs to the form itself: test +8 bit 14, then finalize
+    # the shared record. 00470650 swaps five words and two halfwords.
+    text = block(text, 'struct Holder : public TESForm\n', '// @fnv 0x00485680', '')
+    text = edit(text, 'void Holder::FinishFormRecord()', 'void TESForm::FinishFormRecord()')
+    text = edit(text, 'pForm->length = DAT_011c54d0 - 0x18;',
+                'pForm->length = DAT_011c54d0 - sizeof(FormRecordHeader);')
+    text = block(text, 'void __fastcall ConvertFormRecordEndian(FormRecordHeader* record)\n',
+                 '// Looks up aiSearchID', '''#include <cstdlib>
+#include <cstddef>
+static_assert(sizeof(FormRecordHeader) == 0x18 && offsetof(FormRecordHeader, length) == 4);
+static_assert(offsetof(FormRecordHeader, m_usFormVersion) == 20 &&
+              offsetof(FormRecordHeader, m_usHeaderUnknown) == 22);
+void __fastcall ConvertFormRecordEndian(FormRecordHeader* record)
+{
+    record->form = _byteswap_ulong(record->form);
+    record->length = _byteswap_ulong(record->length);
+    record->flags = _byteswap_ulong(record->flags);
+    record->iFormID = _byteswap_ulong(record->iFormID);
+    record->m_uiVersionControlInfo = _byteswap_ulong(record->m_uiVersionControlInfo);
+    record->m_usFormVersion = _byteswap_ushort(record->m_usFormVersion);
+    record->m_usHeaderUnknown = _byteswap_ushort(record->m_usHeaderUnknown);
+}
+
+''')
+
     # Begin, finish, append and expand all address 011C54CC/D0. Keep just
     # the global definitions, not the reconstruction's namespace shadows.
     text = edit(text, '''extern void* DAT_011c54cc;
