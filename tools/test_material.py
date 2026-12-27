@@ -32,6 +32,19 @@ def run():
         body = rev[start:rev.index('\n}', start) + 2]
         (out / 'NiLight.h').write_text('#pragma once\nstruct NiLight : NiDynamicEffect {\n'
                                       + methods + fields + '\n' + body + '\n', encoding='latin1')
+        path = 'include/NiPointLight.h'
+        point = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+        declarations = [line for line in point.splitlines()
+                        if 'Attenuation' in line and line.startswith('    ')]
+        path = 'src/fallout_shared/teslight.cpp'
+        source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+        definitions = []
+        for kind in ('Constant', 'Linear', 'Quadratic'):
+            start = source.index(f'void NiPointLight::Set{kind}Attenuation(')
+            definitions.append(source[start:source.index('\n}', start) + 2])
+        (out / 'point_fixture.h').write_text('\n'.join([
+            'struct NiPointLight : NiLight {', *declarations, '};', *definitions, ''
+        ]), encoding='latin1')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,

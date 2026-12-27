@@ -4,7 +4,49 @@ import re
 from x86_doors import block, edit
 
 
+# 0050DE60 and 0050C350: same three floats in stream and clone order.
+ATTENUATION = (('Constant', '0050c630', 'Projectile_GetSpreadLooking'),
+               ('Linear', '0050c660', 'Sky_GetCurrentWeatherPct'),
+               ('Quadratic', '0050c690', 'TESObjectWEAP_GetSpeed'))
+
+
+def point_light(text, path):
+    if path == 'include/NiPointLight.h':
+        text = edit(text, 'alignas(float) unsigned char storage[3 * sizeof(float)];',
+                    'float m_afAttenuation[3];')
+        text += '\nstatic_assert(offsetof(NiPointLight, m_afAttenuation) == 0xf0);\nstatic_assert(sizeof(NiPointLight) == 0xfc);\n'
+        for i, (name, addr, _) in enumerate(ATTENUATION):
+            text = edit(text, f'void FUN_{addr}(float value);',
+                        f'float Get{name}Attenuation() const {{ return m_afAttenuation[{i}]; }}')
+    elif path == 'src/gamebryo2.2/corelibs/nimain/nipointlight.cpp':
+        text = edit(text, 'reinterpret_cast<float*>(clone->storage)', 'clone->m_afAttenuation', 6)
+        text = edit(text, 'reinterpret_cast<float*>(storage)', 'm_afAttenuation', 12)
+    elif path == 'src/fallout_shared/teslight.cpp':
+        for i, suffix in enumerate(('', ' + 4', ' + 8')):
+            text = edit(text, f'*reinterpret_cast<float*>(storage{suffix})', f'm_afAttenuation[{i}]')
+    elif path == 'src/fallout/interface/fopipboymanager.cpp':
+        for name, addr, _ in ATTENUATION:
+            text = edit(text, f'->FUN_{addr}(', f'->Set{name}Attenuation(', 2)
+    elif path in ('src/fallout/interface/forenderedmenuracesex.cpp', 'src/staging/blk_00500000_od.cpp'):
+        staged = path.startswith('src/staging/')
+        receiver, arg = ('s', 'v') if staged else ('light', 'f')
+        light = f'reinterpret_cast<::NiPointLight*>({receiver})'
+        for name, addr, old in ATTENUATION:
+            text = edit(text, f'    void FUN_{addr}(float {arg});\n', '')
+            text = edit(text, f'{receiver}->FUN_{addr}(', f'{light}->Set{name}Attenuation(')
+            if staged:
+                text = edit(text, f'    float {old}();\n', '')
+                text = edit(text, f's->{old}()', f'{light}->Get{name}Attenuation()')
+        if staged:
+            text = edit(text, '    float TESCombatStyle_GetDodgeDuringAttackMult();\n', '')
+            text = edit(text, 'p1.Modelloader_GetReferencedThis()->TESCombatStyle_GetDodgeDuringAttackMult()',
+                        'reinterpret_cast<::NiLight*>(p1.Modelloader_GetReferencedThis())->m_fDimmer')
+        text = '#include "NiPointLight.h"\n' + text
+    return text
+
+
 def port_light_colors(text, path):
+    text = point_light(text, path)
     if path == 'include/NiLight.h':
         return edit(text, '    NiLight();', '''    NiLight();
     void SetAmbientColor(const NiColor& value);
@@ -48,8 +90,8 @@ def port_light_colors(text, path):
     header = '#include "fnv_light_rgb.h"\n'
     # 0050DD20. Keep each caller's original smart pointer reads and fade math.
     if path == 'src/staging/blk_00500000_od.cpp':
-        text = edit(text, 'void NiLight_SetDimmer(float fDimmer);', '')
-        return '#include "NiLight.h"\n' + edit(
+        text = edit(text, '    void NiLight_SetDimmer(float fDimmer);\n', '')
+        return edit(
             text, 'p1.Modelloader_GetReferencedThis()->NiLight_SetDimmer(',
             'reinterpret_cast<::NiLight*>(p1.Modelloader_GetReferencedThis())->SetDimmer(', 2)
     if path == 'src/staging/blk_009a0000_od.cpp':

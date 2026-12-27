@@ -34,6 +34,34 @@ struct NiDynamicEffect {
 #include "NiLight.h"
 #include "fnv_light_rgb.h"
 #include "fnv_light_updates.inl"
+#include "point_fixture.h"
+
+static void CheckAttenuation()
+{
+    static_assert(sizeof(NiPointLight) == 0xfc);
+    NiPointLight point;
+    auto bytes = reinterpret_cast<unsigned char*>(&point);
+    std::memset(bytes, 0x5a, sizeof(point));
+    point.revID = 0;
+    unsigned char expected[sizeof(point)];
+    std::memcpy(expected, bytes, sizeof(point));
+    auto check = [&](unsigned offset, float value, unsigned rev) {
+        std::memcpy(expected + offset, &value, 4);
+        std::memcpy(expected + 0xa8, &rev, 4);
+        assert(!std::memcmp(expected, bytes, sizeof(point)));
+    };
+    point.SetConstantAttenuation(2.5f);
+    check(0xf0, 2.5f, 1);
+    point.SetLinearAttenuation(-0.75f);
+    check(0xf4, -0.75f, 2);
+    point.SetQuadraticAttenuation(0.125f);
+    check(0xf8, 0.125f, 3);
+    point.SetLinearAttenuation(-0.75f);
+    assert(point.GetConstantAttenuation() == 2.5f);
+    assert(point.GetLinearAttenuation() == -0.75f);
+    assert(point.GetQuadraticAttenuation() == 0.125f);
+    check(0xf4, -0.75f, 4);
+}
 
 static void CheckLight()
 {
@@ -87,6 +115,7 @@ static void CheckComparison()
 int main()
 {
     CheckLight();
+    CheckAttenuation();
     CheckComparison();
     NiMaterialProperty m;
     unsigned char* bytes = reinterpret_cast<unsigned char*>(&m);

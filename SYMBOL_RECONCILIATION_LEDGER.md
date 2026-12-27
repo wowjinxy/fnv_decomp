@@ -5850,3 +5850,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7184 sections. Gamebryo base 0/0. LNK1120. Next: pair attenuation
   reads and writes in 0050DE60 with their actual point-light fields.
   Link log SHA256: aea2d9ea21870e2f69859d1001ff6c13734244664d9c90c2f0432705c6299fc1.
+
+### 2026-12-27: Win32 point attenuation
+
+* 0050DE60 reads F0/F4/F8 via 004E4600/006447D0/004E4620, then
+  writes the same three floats via 0050C630/60/90. 00644A50 reads
+  C4 on a separate path. No projectile, weather, weapon or combat
+  getter change elsewhere. Win32 emitted 5 constant, 8 linear and
+  8 quadratic writes as in the PC code, each setter calling 004BC2C0.
+  Named storage preserves the PC clone, stream and viewer order;
+  the 12 point and 31 spot symbol sections compared byte-identical.
+* test_material /Od and /O2 passed per-field reads, writes, repeated
+  revision change and neighboring bytes. ncmp27y -> za: 15 objects
+  in 3020, 119028 -> 119015 (-13); no additions, unchanged 530
+  duplicates and 1409 startup names / 7184 sections. LNK1120. Base
+  0/0. mod27za: 246 built, 255 sets unchanged vs mod27w, zero
+  duplicates, all eight 5601. Next: 00A7D730 parent comparison.
+  Link log SHA256: 1541cd705182b4e98401668614b739c0c26b682bce0a125df9ed9305dd1b022a.
