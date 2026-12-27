@@ -76,6 +76,13 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 def pixel_formats(text, path):
     text = texture_codec(text, path)
+    if path == 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat.cpp':
+        # 00E7BD20 passes 0, 9 and 3 to the same 00A62190 as the DDS
+        # loader. Select the existing const int overload, not the enum copy.
+        for component, count in (('RED', 17), ('LUMA', 2), ('ALPHA', 1)):
+            text = edit(text, f'kDesc.GetMask(COMP_{component})',
+                        f'kDesc.GetMask(static_cast<int>(COMP_{component}))', count)
+        return text
     if path == MAIN + 'nidevimageconverter.cpp':
         # PC 00A77920/40/60. Use the same power-of-two predicate as
         # width, and the existing const range check for DXT1 through DXT5.

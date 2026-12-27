@@ -145,6 +145,17 @@ static void CheckFormatQueries()
     assert(PixelBits(Alpha8).m_uiAlphaMask == 255 && PixelBits(Luma8).m_uiAlphaMask == 0);
     assert(PixelBits(Bgra32).m_uiAlphaMask == 0xff000000u && PixelBits(Bgrx32).m_uiAlphaMask == 0);
     assert(PixelBits(Argb32).m_uiAlphaMask == 255 && PixelBits(Argb32).m_uiRedMask == 0xff00);
+    const auto d3d = &NiD3DTextureData::ConvertPixelFormatToD3DFormat;
+    assert(d3d(Bgr565) == D3DFMT_R5G6B5 && d3d(Bgra5551) == D3DFMT_A1R5G5B5);
+    assert(d3d(Bgra4444) == D3DFMT_A4R4G4B4 && d3d(Rgba4444) == D3DFMT_UNKNOWN);
+    assert(d3d(Bgrx32) == D3DFMT_X8R8G8B8 && d3d(Bgra32) == D3DFMT_A8R8G8B8);
+    assert(d3d(Rgba32) == D3DFMT_A8B8G8R8 && d3d(Rgb24) == D3DFMT_R8G8B8);
+    assert(d3d(Alpha8) == D3DFMT_A8 && d3d(Luma8) == D3DFMT_L8);
+    assert(d3d(Bump16) == D3DFMT_V8U8 && d3d(BumpLuma32) == D3DFMT_X8L8V8U8);
+    const F lumAlpha{F::FORMAT_RGBA, 8, C{F::COMP_LUMA, F::REP_FIXED, 4, true, 0}, alpha4, empty, empty};
+    assert(d3d(lumAlpha) == D3DFMT_A4L4);
+    format.m_uiRendererHint = D3DFMT_DXT3;
+    assert(d3d(format) == D3DFMT_DXT3);
     const unsigned char rgb565[] = {0,248, 0xe0,7, 31,0, 255,255};
     CheckPixels(UnpackPixels, Rgb24, Bgr565, rgb565,
         {248,0,0, 0,252,0, 0,0,248, 248,252,248});

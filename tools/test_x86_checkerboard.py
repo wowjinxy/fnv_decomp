@@ -16,6 +16,7 @@ def operations():
     texture = source(MAIN + 'nitexture.cpp')
     settings = source('src/staging/blk_00a60000_o2.cpp')
     convert = source(MAIN + 'nidevimageconverter.cpp')
+    renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
     dds = source(MAIN + 'niddsreader.cpp')
     bmp = source('src/staging/blk_00a80000_o2_noehsc_variant.cpp')
     blocks = source('src/staging/blk_00a80000_o2.cpp')
@@ -49,6 +50,9 @@ def operations():
         method(blocks, 'void ClsReader::PackedIndices('),
         method(blocks, 'void ClsReader::Decode('),
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
+        source(renderer + 'niconsolepixelformat_pc_types.h').replace('../../../../include/', ''),
+        method(source(renderer + 'niconsolepixelformat.cpp'),
+               'D3DFORMAT __cdecl NiD3DTextureData::ConvertPixelFormatToD3DFormat('),
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'int __fastcall IsPalettizedFormat(const NiPixelFormat* format,'),
         method(convert, 'static inline bool IsPowerOf2('),

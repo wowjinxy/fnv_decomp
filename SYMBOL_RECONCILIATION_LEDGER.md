@@ -8300,3 +8300,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: renderer 00E7BD20 and its mask overload at 00A62190.
   Link log SHA256: f272cdd16a6f70356a16800b9d5882585a2e8a54a153afd850dbc343c877b21f.
+
+### 2026-12-27: Win32 D3D format mask queries
+
+* 00E7BD20 invokes 00A62190 twenty times (17 red, 2 luma, 1 alpha)
+  and 00A77980 three times. Unit 1321 now selects the const int overload.
+  Code bytes matched; only those twenty mask relocations changed.
+* Checkerboard /Od and /O2 exercised the renderer selector with 14
+  cases including hint priority, unsupported format and A4L4. This tests
+  D3D format selection, not creation of a texture or a rendered frame.
+* Strict ncmp27yr -> ncmp27ys: 117275 -> 117274 (-1), 150215 -> 150214
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: 00E7BD20 callers, starting with depth and shader code;
+  00E6DFC0 has 39 PC calls vs 20 in source, check independently.
+  Link log SHA256: c6432aca2c651dca2e517273b2740700cfd97b7a77c41cd7ee5c80c5b7338378.
