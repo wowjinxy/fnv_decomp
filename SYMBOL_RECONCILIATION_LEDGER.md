@@ -7593,3 +7593,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify the save diagnostics and 0040FBE0 separately. Queued
   buffers at 0085EF80 do not publish the temporary cursor.
   Link log SHA256: 2cf5530017b7db3923b2a2a7df0075718769501e8a73ca9ffdda1312bae53826.
+
+### 2026-12-27: Win32 retail ProgramFlow and folded operations
+
+* PC 0040FBE0 returns immediately (55 8B EC 5D C3). Checked 130
+  previously unresolved calls in their containing PC routines, including
+  the lock at 0040FC6D reached through 00A5A040, the two spell-list
+  messages and both overloads in the startup trace. No caller consumes
+  a result. Keep fixed-width path and byte operations distinct from
+  text varargs: 006D5490 passes single floats, 00540860 a trivial tag.
+* 48 objects (47 in ncmp27ww, spell list in ncmp27wx) retained all
+  9919 external function bodies byte-for-byte. 117 message calls,
+  39 no-argument calls (32 already bound), four path and two byte-range
+  calls. Six emitted implementations match the five PC bytes. Checked
+  relocation changes separately from compiler-generated names and paths.
+* test_x86_save_files /Od and /O2 compiled the real overloads separately,
+  exercised 1024 rounds with side effects and ran save regressions. All
+  255 Bethesda combinations remained duplicate-free. Only groups with
+  BSMenu changed, replacing three imports with two provided by interface
+  unit 433 outside the modules. Eight: 5599 -> 5598; with Gamebryo:
+  5492 -> 5491. Standalone Gamebryo 0/0, CRT passed.
+* Strict ncmp27wv -> ncmp27wx: 117724 -> 117683 (-41), 151107 -> 151042
+  mentions. No additions, same 525 duplicates. Six-hop startup 1389 ->
+  1387 (message and game reset, depth four), 7193 sections / 3020 inputs.
+  Still LNK1120. Next: verify the four save message formats and the
+  DebugPrint and SaveLog callers in alarm package and player saves.
+  Link log SHA256: 16f541082433cb025b410e48ff8426638c1cb698aa5b1e4889b021bb289c95f5.

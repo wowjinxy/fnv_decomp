@@ -13,6 +13,10 @@ from x86_doors import SHARED
 
 def run():
     manager = source(SHARED + 'tessaveloadgame.cpp')
+    interface = source('src/fallout/interface/interface.cpp')
+    flow = '\n'.join(line for line in interface.splitlines() if line.startswith('void __cdecl ProgramFlow('))
+    if flow.count('{}') != 2:
+        raise ValueError('Expected the two PC ProgramFlow signatures')
     sequence = source(SHARED + 'bsanimgroupsequence.cpp')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
@@ -61,10 +65,10 @@ static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
 TESSaveLoadGame* g_TESSaveLoadGame;
-// Only exercise successful allocations. Trap unexpected error reporting.
+// Only exercise successful allocations.
 const char DAT_010804c8[] = __FILE__;
 const char DAT_01080750[] = "Could not create save buffer, out of memory.";
-extern "C" void __cdecl ProgramFlow(const char*) { std::abort(); }
+#include "fnv_program_flow.h"
 // Exercise serialization and the inactive-state return, not animation playback.
 const float DAT_01023850 = FLT_MAX;
 struct BSAnimGroupSequence {
@@ -105,6 +109,13 @@ int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
     g_TESSaveLoadGame = &manager;
+    unsigned evaluations = 0;
+    for (int i = 0; i != 1024; ++i) {
+        ProgramFlow();
+        ProgramFlow(nullptr);
+        ProgramFlow("save %s %u", "entry", ++evaluations);
+    }
+    assert(evaluations == 1024);
     {
         AutoMemContext outer(23);
         for (unsigned size : {1u, 37u, 65536u}) {
@@ -236,11 +247,13 @@ int main() {
                               options=('/std:c++17', '/Zc:sizedDealloc-'))
         cpp = out / 'files.cpp'
         cpp.write_text(code, encoding='ascii')
+        provider = out / 'flow.cpp'
+        provider.write_text('#include "fnv_program_flow.h"\n' + flow + '\n', encoding='ascii')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
                             '/I' + str(includes), '/Zc:sizedDealloc-', '/FI' + str(includes / 'fnv_x64.h'),
-                            str(allocator), str(operators), str(oei), str(cpp), '/Fe:' + str(image),
+                            str(allocator), str(operators), str(oei), str(cpp), str(provider), '/Fe:' + str(image),
                             '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
             if not is_native_image(image, 'x86'):
                 raise RuntimeError('Expected a Win32 file test')
