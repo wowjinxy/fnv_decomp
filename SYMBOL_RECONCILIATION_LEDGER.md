@@ -6673,3 +6673,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 inputs. Still LNK1120. Next: remaining ConvertFromUni call
   shapes, especially animation arguments and mutable text.
   Link log SHA256: 46db46dbdf9be26c2bc8ff21cf21963d964fabdba8aae9eed9455e1eedc5395f.
+
+### 2026-12-27: Win32 signed TESPackage type and package names
+
+* PC 0041CA90 reads a signed byte at +20. Verified the 18-byte getter
+  and 251 calls (174 canonical, 71 address-named and six MiddleLowProcess).
+  Keep the field unsigned for other reads. No remap of PTYPE_NONE (-1).
+* Verified all 41 entries at 0119BCB0 against the linked input object,
+  including shared Find pointer at indices 0 and 17, padded warnings
+  and slot 40. Three package name reads now use borrowed text, not
+  integer arguments. ActorPackage's separate virtual call is unchanged.
+* All 613 prior external bodies in five rebuilt units retained instruction
+  bytes; only the intended call/data targets changed. test_x86_package
+  /Od and /O2 passed all 256 bytes and table tests. CRT passed; base 0/0.
+* Strict ncmp27uo -> ncmp27up: 118556 -> 118550 (-6), mentions
+  152329 -> 152296. No additions, same 526 duplicates and 1390
+  startup names / 7191 sections / 3020 inputs. Still LNK1120.
+  Next: distinguish other private package views at 0041CA90.
+  Link log SHA256: 0d763e6004b8c06b13c5fcf9ce28c8569959b8a103e1857a5cc3215d12143aa3.
