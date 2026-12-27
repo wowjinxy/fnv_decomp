@@ -1,0 +1,120 @@
+"""Native Win32 skill calculation with fixture actor state and settings."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from link_x64 import is_native_image
+from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+from x86_doors import AI, SHARED
+
+
+def run():
+    cl, env = find_msvc('x86')
+    formulas = source(SHARED + 'aiformulas.cpp')
+    bodies = '\n'.join((
+        method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue_IsSkill('),
+        method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
+        method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
+        method(formulas, 'float __cdecl AIFormulas::CalculateSkillValue('),
+        method(formulas, 'float AiFormulas_AVDeriveBodyPartCondition('),
+        method(formulas, 'float __cdecl callback4C('),
+        method(formulas, 'float __cdecl AiFormulas_AVDeriveSkill(ActorValueOwner* apActor,'),
+    ))
+    with TemporaryDirectory(prefix='fnv-skills-') as tmp:
+        cpp = Path(tmp) / 'skills.cpp'
+        cpp.write_text(r'''
+#include <cassert>
+#include <cmath>
+#include "ActorValue.h"
+#include "fnv_actor_skills.h"
+using Index = ActorValue::Index;
+namespace FnvGame {
+    struct Setting { float f; float* Float() { return &f; } };
+    Setting Float310{100}, Float326{2}, Float314{0.5f}, Float327{10};
+}
+struct AIFormulas { static float CalculateSkillValue(float, float, float); };
+struct TESClass {
+    struct { Index m_aeTaggedSkills[4]; } data;
+    bool IsTagSkill(Index) const;
+};
+struct TESNPC { TESClass* m_pClass; };
+struct TESForm {
+    bool reference = true, actor = true;
+    bool GetIsReference() { return reference; }
+    bool IsActor() { return actor; }
+};
+struct Actor : TESForm {
+    struct { TESNPC* m_pPlacedObject; } data{};
+    bool character = true;
+    bool IsCharacter() { return character; }
+    void* Actor_GetClass();
+};
+class ActorValueOwner {
+public:
+    TESForm* form = nullptr;
+    TESForm* GetActorValueOwnerForm() { return form; }
+    float GetActorValueFloatByIndex(Index i) { return i == 11 ? 5 : 6.25f; }
+    float GetBaseActorValueFloat(Index i) { return i == 11 ? 8 : 5; }
+    float GetDamageActorValue(Index) { return -1; }
+};
+float ActorValue::ClampValue(Index, float v) { return v; }
+void GetSkillAttributeAndBase(int i, int* attribute, float* base) {
+    assert(i >= 32 && i < 46);
+    *attribute = 9;
+    *base = 2;
+}
+''' + bodies + r'''
+int main() {
+    ActorValueOwner owner;
+    auto skill = ActorValue::ActorValue__Index_MEDICINE;
+    assert(AiFormulas_AVDeriveBodyPartCondition(nullptr, skill) == 100);
+    FnvGame::Float310.f = 17;
+    assert(AiFormulas_AVDeriveBodyPartCondition(&owner, skill) == 17);
+    assert(!AiFormulas_AVDeriveSkill(&owner, 31, true));
+    assert(!AiFormulas_AVDeriveSkill(&owner, 46, false));
+    for (int i = 32; i < 46; ++i) {
+        assert(callback4C(&owner, static_cast<Index>(i)) == 17);
+        assert(AiFormulas_AVDeriveSkill(&owner, i, true) == 14);
+    }
+    Actor actor;
+    owner.form = &actor;
+    assert(!actor.Actor_GetClass());
+    TESClass klass{};
+    TESNPC npc{&klass};
+    actor.data.m_pPlacedObject = &npc;
+    assert(actor.Actor_GetClass() == &klass);
+    assert(callback4C(&owner, skill) == 17);
+    for (auto& tag : klass.data.m_aeTaggedSkills) {
+        tag = skill;
+        assert(callback4C(&owner, skill) == 27);
+        assert(AiFormulas_AVDeriveSkill(&owner, skill, true) == 24);
+        tag = static_cast<Index>(0);
+    }
+    klass.data.m_aeTaggedSkills[0] = skill;
+    actor.character = false;
+    assert(!actor.Actor_GetClass() && callback4C(&owner, skill) == 17);
+    actor.character = true;
+    actor.actor = false;
+    assert(callback4C(&owner, skill) == 17);
+    actor.actor = true;
+    actor.reference = false;
+    assert(callback4C(&owner, skill) == 17);
+}
+''', encoding='ascii')
+        for opt in ('Od', 'O2'):
+            image = cpp.with_name(opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
+                            str(cpp), '/Fe:' + str(image), '/link', '/INCREMENTAL:NO', '/MACHINE:X86'],
+                           cwd=tmp, env=env, check=True)
+            if not is_native_image(image, 'x86'):
+                raise RuntimeError('Expected Win32 skill test')
+            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            release_image(image)
+            print(f'Win32 /{opt}: skill modes, rounding, tags, class and condition reads passed')
+
+
+if __name__ == '__main__':
+    run()

@@ -7186,3 +7186,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT and Gamebryo 0/0 pass; no modular inputs changed. Still LNK1120.
   Next: derivation registrations at 00643A50/00643BD0, skill 00643C90.
   Link log SHA256: 57f755237c3166ab5e3620732d92e8b26c752c5d4079332b7f4e489d1400ecfb.
+
+### 2026-12-27: Win32 skill, class and body part providers
+
+* PC registration 0066F260 has 13 skill callbacks (00643BD0), seven
+  body-part reads (00643A50), six condition handlers (008B9240).
+  Preserved all three bodies including condition strings and callees.
+  0093AD60 passes true, 007DFB00 passes false then true, all with
+  owner +A4. 00643C90 now uses enum clamp reads, 00643C20 and const
+  005A5F40. Actor class getter PC 00884350 and caller 008ECF20 agree;
+  checked slot 218 and reads +20 / +130 in rebuilt object.
+* Five units rebuilt. Actor and skill tests /Od and /O2 passed with
+  fixture state, attribute inputs and settings; covered rounding,
+  32..45 and excluded neighbors, both derivation modes, all four tag
+  positions and absent/non-character cases. Not a gameplay test.
+* Strict ncmp27vw -> ncmp27vx: 117914 -> 117903 (-11), 151411 -> 151398
+  mentions. No additions, same 526 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed; no modular
+  inputs changed. Still LNK1120. Next: 00643BF0 primary attributes
+  and base settings, indexed 32..45 from 0119B144 / 0119B17C.
+  Link log SHA256: 798a4dd4f2627755eba482f9a2dd8a1441b7de8d6cf83c9ce5db85e4eb8ed121.
