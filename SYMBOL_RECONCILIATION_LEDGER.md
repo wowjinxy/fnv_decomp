@@ -5506,3 +5506,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   depth 6; 7180 sections). LNK1120, no image. Remaining: destructor,
   mutable setter callers, unrelated local FNStub declarations.
   Link log SHA256: 4cfaef51e9edc6a974cfc94800b3a6962d1d363f9759de37d67922da3669ba08.
+
+### 2026-12-27: Win32 full-name destruction and cell load
+
+* 47 objects, 90 destructor references (43 destructors and 47 exception
+  cleanup calls). All 34 directly mapped sites reach 00591300, which
+  destroys the +4 BSStringT at 004037D0. Default destruction emits
+  the MSVC table write and one member destructor call; not a byte match.
+  00555740 passes the stack buffer at cell +18 to const setter 00489100.
+* test_full_name /Od and /O2 counted one array release on scope exit
+  and one on throwing construction. No release from the Free slot.
+  Isolated harness only. Unchanged archives, 14-provider probe 0/0.
+  Strict nfull27a -> nfull27b: 3020 objects, 119204 -> 119202 (-2,
+  48 mentions), no new names, identical 533 duplicates, 1413 startup
+  blockers / 7180 sections. LNK1120, no image. Next: signed result of
+  00EC6DA0 beneath BSstrcmp and the remaining AddTeleport ownership path.
+  Link log SHA256: 14fd5c0a920548d43f18999d8d94967bcd75dea75d72ebd5cf1da70f91ab8c26.

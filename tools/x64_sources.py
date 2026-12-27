@@ -1302,6 +1302,10 @@ def port_source(source, relative, arch='x64'):
             result = result.replace('((FullNameLengthView*)name)->GetModelLength()', 'name->GetFullNameLength()')
         elif relative == 'src/fallout/interface/menus/containermenu.cpp':
             result = result.replace('!pFullName->GetLength()', '!pFullName->GetFullNameLength()')
+        elif relative == 'src/fallout_shared/tesobjectcell.cpp':
+            # 00555740 passes a 260-byte local to 00489100, the const setter.
+            result = result.replace('((TESFullName*)((char*)this + 0x18))->SetFullName(pfullname);',
+                                    '((TESFullName*)((char*)this + 0x18))->SetFullName(static_cast<const char*>(pfullname));')
         # NiStream.h defines a struct. In units that only see forward
         # declarations MSVC otherwise encodes NiStream& as AAV, not AAU.
         # Do not edit private class definitions or other stream types.

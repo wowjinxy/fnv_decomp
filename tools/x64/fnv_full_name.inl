@@ -2,6 +2,10 @@
 static_assert(sizeof(TESFullName) == 0xC && offsetof(TESFullName, m_kName) == 4);
 static_assert(sizeof(BSStringT<char>) == 8 && offsetof(BSStringT<char>, pString) == 0);
 
+// 00591300 calls 004037D0 on the member at +4. Let C++ perform that
+// destruction once, including on constructor unwind; Free is a different slot.
+TESFullName::~TESFullName() = default;
+
 // 00408DA0 and 00482720 return borrowed storage. Keep the historical
 // char* ABI; the fallback at 01011584 is read-only, not an owned buffer.
 char* TESFullName::GetFullName()

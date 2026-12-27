@@ -2,6 +2,8 @@
 #include <climits>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <new>
 #include <string>
 #include "TESFullName.h"
 
@@ -18,11 +20,52 @@ int BSstrcmp(const char* a, const char* b) { return std::strcmp(a, b); }
 int BSstricmp(const char* a, const char* b) { return _stricmp(a, b); }
 #include "name_strings.inl"
 TESFullName::TESFullName() = default;
-TESFullName::~TESFullName() = default;
 #include "fnv_full_name.inl"
+
+// Observe only the test's array allocations. The string owns its buffer.
+static unsigned allocated, released;
+void* operator new[](size_t bytes)
+{
+    if (void* p = std::malloc(bytes ? bytes : 1)) {
+        ++allocated;
+        return p;
+    }
+    throw std::bad_alloc();
+}
+void operator delete[](void* p) noexcept
+{
+    if (p) ++released;
+    std::free(p);
+}
+void operator delete[](void* p, size_t) noexcept { ::operator delete[](p); }
+
+struct ThrowingName : Named {
+    ThrowingName() {
+        m_kName.Set("unwind", 0);
+        throw 42;
+    }
+};
+
+static void CheckCleanup()
+{
+    const auto before = allocated;
+    const auto freed = released;
+    {
+        Named name;
+        name.m_kName.Set("owned", 0);
+        name.Free();
+        assert(released == freed);
+    }
+    assert(allocated == before + 1 && released == freed + 1);
+    try { ThrowingName name; assert(false); }
+    catch (int code) { assert(code == 42); }
+    assert(allocated == before + 2 && released == freed + 2);
+    std::puts("Win32 normal destruction and failed construction each freed one name buffer.");
+}
 
 int main()
 {
+    CheckCleanup();
     Named x, y;
     TESForm other;
     BaseFormComponent wrong;
