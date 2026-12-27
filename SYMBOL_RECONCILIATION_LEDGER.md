@@ -7206,3 +7206,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 00643BF0 primary attributes
   and base settings, indexed 32..45 from 0119B144 / 0119B17C.
   Link log SHA256: 798a4dd4f2627755eba482f9a2dd8a1441b7de8d6cf83c9ce5db85e4eb8ed121.
+
+### 2026-12-27: Win32 skill attributes and base settings
+
+* PC 00643BF0 indexes 0119B144 and 0119B17C by 32..45. The actual
+  arrays start at 0119B1C4 / 0119B1FC; use slot skill minus 32. Matched
+  all 14 attributes, setting addresses and names to fnv_game_floats,
+  including zero defaults 1539/1540/1541. COFF table has all 14
+  pointers in order. 00643C90 and both 00603BE0 copies use the enum
+  signature. Both NPC copies check 0047F060 and const 005A5F40.
+* Five entries rebuilt, retained instructions unchanged. /Od and /O2
+  skill tests passed with distinct fixture settings for each skill,
+  live Medicine value change, bounds, modes, tag and condition cases.
+* Strict ncmp27vx -> ncmp27vy: 117903 -> 117900 (-3), 151398 -> 151393
+  mentions. No additions, same 526 duplicates, 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 0047F060 and 005A5F40 remaining
+  enum and menu callers, including both 0047F020 training copies.
+  Link log SHA256: ad3854a12f183a6633fc9afb3fc7e871e40521840f774c26c717817193bcfe69.

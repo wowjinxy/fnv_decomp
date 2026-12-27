@@ -18,6 +18,7 @@ def run():
         method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
         method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
         method(formulas, 'float __cdecl AIFormulas::CalculateSkillValue('),
+        method(formulas, 'void __cdecl GetSkillAttributeAndBase(ActorValue::Index skill,'),
         method(formulas, 'float AiFormulas_AVDeriveBodyPartCondition('),
         method(formulas, 'float __cdecl callback4C('),
         method(formulas, 'float __cdecl AiFormulas_AVDeriveSkill(ActorValueOwner* apActor,'),
@@ -33,6 +34,9 @@ using Index = ActorValue::Index;
 namespace FnvGame {
     struct Setting { float f; float* Float() { return &f; } };
     Setting Float310{100}, Float326{2}, Float314{0.5f}, Float327{10};
+    Setting Float315{32}, Float1539{33}, Float1540{34}, Float316{35}, Float317{36},
+            Float318{37}, Float319{38}, Float320{39}, Float321{40}, Float322{41},
+            Float323{42}, Float324{43}, Float1541{44}, Float325{45};
 }
 struct AIFormulas { static float CalculateSkillValue(float, float, float); };
 struct TESClass {
@@ -60,11 +64,6 @@ public:
     float GetDamageActorValue(Index) { return -1; }
 };
 float ActorValue::ClampValue(Index, float v) { return v; }
-void GetSkillAttributeAndBase(int i, int* attribute, float* base) {
-    assert(i >= 32 && i < 46);
-    *attribute = 9;
-    *base = 2;
-}
 ''' + bodies + r'''
 int main() {
     ActorValueOwner owner;
@@ -75,9 +74,16 @@ int main() {
     assert(!AiFormulas_AVDeriveSkill(&owner, 31, true));
     assert(!AiFormulas_AVDeriveSkill(&owner, 46, false));
     for (int i = 32; i < 46; ++i) {
-        assert(callback4C(&owner, static_cast<Index>(i)) == 17);
-        assert(AiFormulas_AVDeriveSkill(&owner, i, true) == 14);
+        const int expected[] = {8,7,6,6,6,9,5,9,9,10,10,8,7,7};
+        int attribute = -1;
+        float base = -1;
+        GetSkillAttributeAndBase(static_cast<Index>(i), &attribute, &base);
+        assert(attribute == expected[i - 32] && base == i);
+        assert(callback4C(&owner, static_cast<Index>(i)) == i + 15);
+        assert(AiFormulas_AVDeriveSkill(&owner, i, true) == i + 12);
     }
+    FnvGame::Float318.f = 2;
+    assert(callback4C(&owner, skill) == 17);
     Actor actor;
     owner.form = &actor;
     assert(!actor.Actor_GetClass());

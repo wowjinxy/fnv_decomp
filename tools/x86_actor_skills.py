@@ -5,6 +5,11 @@ HEADER = '#include "fnv_actor_skills.h"\n'
 
 
 def port_actor_skills(text, path):
+    if path == SHARED + 'tesnpc.cpp':
+        text = edit(text, 'void GetSkillAttributeAndBase(ActorValue::Index, int*, float*);', '')
+        text = edit(text, 'ActorValue::IsSkill(', '::ActorValue_IsSkill(', 2)
+        return HEADER + edit(text, 'm_pClass->IsTagSkill(',
+                             'static_cast<const TESClass*>(m_pClass)->IsTagSkill(', 2)
     if path == SHARED + 'actorvalue.cpp':
         return HEADER + text
     if path == AI + 'actor_magic.cpp':
@@ -36,6 +41,26 @@ void* Actor::Actor_GetClass()
         return edit(text, 'void __cdecl Actor_ConditionModifiedCallback(ActorValueOwner* apActor, int aiWhich,',
                     'void __cdecl Actor::UpdateActorConditionValue(ActorValueOwner* apActor, ActorValue::Index aiWhich,')
     if path == SHARED + 'aiformulas.cpp':
+        text = edit(text, 'extern int DAT_0119b144[];', '')
+        text = edit(text, 'extern SettingT_GameSettingCollection_* DAT_0119b17c[];', '')
+        text = edit(text, 'void __cdecl GetSkillAttributeAndBase(int aiSkill, int* aiPrimaryAttribute, float* afBase);', '')
+        text = block(text, 'void __cdecl GetSkillAttributeAndBase(int aiSkill,', '\n}', '''void __cdecl GetSkillAttributeAndBase(ActorValue::Index skill, int* attribute, float* base)
+{
+    // PC indexes from 0119B144 / 0119B17C with skill IDs 32..45.
+    // The first actual entries are at 0119B1C4 / 0119B1FC.
+    using namespace FnvGame;
+    static constexpr int attributes[] = {8, 7, 6, 6, 6, 9, 5, 9, 9, 10, 10, 8, 7, 7};
+    static decltype(&Float315) const settings[] = {
+        &Float315, &Float1539, &Float1540, &Float316, &Float317, &Float318, &Float319,
+        &Float320, &Float321, &Float322, &Float323, &Float324, &Float1541, &Float325
+    };
+    static_assert(sizeof(attributes) / sizeof(*attributes) == ActorValue::ActorValue__Index_SKILL_COUNT);
+    static_assert(sizeof(settings) / sizeof(*settings) == ActorValue::ActorValue__Index_SKILL_COUNT);
+    const int slot = skill - ActorValue::ActorValue__Index_SKILL_START;
+    *attribute = attributes[slot];
+    *base = *settings[slot]->Float();''')
+        text = edit(text, 'GetSkillAttributeAndBase(aiWhich,',
+                    'GetSkillAttributeAndBase(static_cast<ActorValue::Index>(aiWhich),')
         text = HEADER + edit(text, 'float AiFormulas_AVDeriveBodyPartCondition()',
                              'float AiFormulas_AVDeriveBodyPartCondition(ActorValueOwner*, ActorValue::Index)')
         text = edit(text, 'float __cdecl callback4C(void* arg2, int arg3)',
