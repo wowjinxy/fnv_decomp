@@ -5600,3 +5600,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: inspect 00565580 list iteration and 0056861F heading; they
   share the +24h getter but not its type. Allocation remains open.
   Link log SHA256: 45ccbe2d5cd19b1d8344088a33031fd7fa20a941fc5fed59c9527d73a45570b2.
+
+### 2026-12-27: Win32 scene controller presence and reference angles
+
+* PC 004A849F and 0054920C both call 00565580. Check the object's
+  controller, then attached properties even if updates are disabled,
+  then IsSceneNode (+0C) and the snapshot of child slots (+A6).
+  00430830 yields a property list here, but the reference angles in
+  0056861F; neither use is TESRecipe data. Checked the compiled loads,
+  recursion, method slot and caller relocations in 679/1060/1083.
+* Rebuilt eight Win32 libraries (246 entries); 255 combinations with
+  no duplicates, 5615 unresolved in the eight alone. Gamebryo base 0/0.
+  test_menu passed default and /O2: real sparse nodes, null list entry,
+  controller presence tokens only, and stable reference counts.
+* Strict ncmp27f -> g, 3020 objects: 119186 -> 119180 (-6), no additions,
+  unchanged 530 duplicates and 1413 startup blockers / 7180 sections.
+  LNK1120 remains. Next: distinguish live slot count and occupied count
+  during add-on walks; verify controller phase updates separately.
+  Link log SHA256: 229ef300dd50c0a35d7d561c59394cb0f4a19de9569d228eec2ccf5afd6aa793.

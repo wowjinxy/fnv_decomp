@@ -486,6 +486,8 @@ NiProperty::~NiProperty() = default;
 const NiRTTI* NiProperty::GetRTTI() const { return nullptr; }
 enum NiProperty::Type NiProperty::GetType() const { return COUNT; }
 
+#include "fnv_scene_controllers.inl"
+
 static void checkPropertyLinks()
 {
     struct Shade final : NiProperty {
@@ -505,6 +507,33 @@ static void checkPropertyLinks()
         assert(list.m_pkTail->m_element.m_pObject == first.m_pObject);
         assert(list.m_pkHead->m_pkNext == list.m_pkTail && list.m_pkTail->m_pkPrev == list.m_pkHead);
         assert(!list.m_pkHead->m_pkPrev && !list.m_pkTail->m_pkNext);
+        NiPointer<NiNode> root(new NiNode(0)), branch(new NiNode(0));
+        root->AddObjectAt(2, branch.m_pObject);
+        branch->AddObjectAt(4, node.m_pObject);
+        assert(branch->m_kChildren.m_usSize == 5 && branch->m_kChildren.m_usESize == 1);
+        const auto refs = node->NiRefObject::GetRefCount();
+        assert(!TESObjectREFR_HasTimeControllers(nullptr));
+        assert(!TESObjectREFR_HasTimeControllers(root.m_pObject));
+        // A presence-only token. No actual controller is updated or owned.
+        unsigned token = 0;
+        auto* present = reinterpret_cast<NiTimeController*>(&token);
+        root->m_spControllers = present;
+        assert(TESObjectREFR_HasTimeControllers(root.m_pObject));
+        root->m_spControllers = nullptr;
+        node->m_spControllers = present;
+        assert(TESObjectREFR_HasTimeControllers(root.m_pObject));
+        node->m_spControllers = nullptr;
+        node->m_uFlags &= ~0x40000u;
+        first->m_spControllers = present;
+        auto* head = list.m_pkHead;
+        auto* saved = head->m_element.m_pObject;
+        head->m_element.m_pObject = nullptr;
+        assert(TESObjectREFR_HasTimeControllers(root.m_pObject));
+        assert(list.m_pkHead == head && head->m_pkNext == list.m_pkTail);
+        head->m_element.m_pObject = saved;
+        first->m_spControllers = nullptr;
+        assert(!TESObjectREFR_HasTimeControllers(root.m_pObject));
+        assert(node->NiRefObject::GetRefCount() == refs);
         assert(first->GetRefCount() == 2 && second->GetRefCount() == 2);
     }
     assert(first->GetRefCount() == 1 && second->GetRefCount() == 1 && invalid->GetRefCount() == 1);

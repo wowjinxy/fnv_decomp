@@ -23,6 +23,9 @@ def record_include(depth=''):
 
 
 def reference(text):
+    text = block(text, 'namespace fnv_00565580 {', 'namespace fnv_00569880 {',
+                 '#include "fnv_scene_controllers.inl"\n\n')
+    text = edit(text, '((TESRecipe*)this)->GetData()->field08', 'GetAngleOnReference().z')
     text = edit(text, 'extern void FNV2062_matrixInit();\n', '')
     text = block(text, 'extern void FNV2062_ThreeByThreeMatrix_FUN_004a0c90_target();',
                  'namespace fnv_00572770 {', '''float __cdecl WrapAngle(float);
@@ -65,6 +68,16 @@ NiPoint3 TESObjectREFR::GetDeltaForAngle(float angle)
 
 
 def port_doors(text, path):
+    if path == SHARED + 'bgssceneinfo.cpp':
+        text = edit(text, 'bool __cdecl TESObjectREFR_HasTimeControllers(StatObject*);\n', '')
+        text = edit(text, 'TESObjectREFR_HasTimeControllers(ap3D)',
+                    '::TESObjectREFR_HasTimeControllers(reinterpret_cast<::NiAVObject*>(ap3D))')
+        text = '#include "fnv_scene_controllers.h"\n' + text
+    elif path == SHARED + 'tesobjectcell.cpp':
+        text = edit(text, '    bool __cdecl TESObjectREFR_HasTimeControllers(void*);\n', '')
+        text = edit(text, 'TESObjectREFR_HasTimeControllers(apRef->v1d0())',
+                    '::TESObjectREFR_HasTimeControllers(reinterpret_cast<::NiAVObject*>(apRef->v1d0()))')
+        text = '#include "fnv_scene_controllers.h"\n' + text
     if path == 'include/TESObjectREFR.h':
         text = edit(text, '    ExtraRadioData* GetExtraRadioData();',
                     '    void GetMapNameForLocation(::BSStringT<char>&);\n'
