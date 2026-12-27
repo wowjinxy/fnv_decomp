@@ -7,38 +7,112 @@
 // link dependency. This fixture neither defines nor calls virtual methods.
 int DAT_010f1854 = 123;
 
-// Explicit test records for the two extra-data lookups. Exercise the
-// generated getter body, without bringing in the game object registry.
-struct DTDH {
-    NiPoint3 position;
-    const NiPoint3& GetPosition() { return position; }
+#include <mutex>
+
+// Test-only records. The generated wrappers, list walk and two-hop
+// lookup are production bodies. No game registry or virtual dispatch.
+struct TESObjectREFR;
+struct TeleportableReference {
+    TESObjectREFR* m_pLinkedDoorReference = nullptr;
+    NiPoint3 position, rotation;
+    unsigned char flags = 0;
+    void* GetTeleportSpace();
 };
-struct Fn568fa0;
-struct Flt : DTDH {
-    Fn568fa0* destination = nullptr;
-    operator Fn568fa0*() const { return destination; }
+struct BSExtraData {
+    virtual ~BSExtraData() = default;
+    unsigned char cEtype;
+    BSExtraData* pNext = nullptr;
+    explicit BSExtraData(unsigned char id) : cEtype(id) {}
 };
-struct Fn568fa0 {
-    Flt* data = nullptr;
-    Flt* GetExtraRadioData() { return data; }
-    const NiPoint3& TESObjectREFR_GetLinkedDoorTeleportPosition();
+struct ExtraTeleport : BSExtraData {
+    TeleportableReference* data;
+    explicit ExtraTeleport(TeleportableReference*);
+};
+struct RadioReferenceData { int channels[4]; };
+struct Radio : BSExtraData {
+    RadioReferenceData data{};
+    Radio() : BSExtraData(0x68) {}
+};
+struct Cell {
+    void* world = nullptr;
+    void* GetParentWorldSpace() { return world; }
+};
+struct BaseExtraList {
+    BSExtraData* pHead = nullptr;
+    BSExtraData* GetExtraData(unsigned char);
+    BSExtraData* GetExtraData(unsigned char) const;
+};
+struct ExtraDataList : BaseExtraList {
+    BSExtraData* GetExtraData(unsigned char);
+    Cell* persistent = nullptr;
+    Cell* GetPersistentCell() const { return persistent; }
+    TeleportableReference* GetTeleport();
+};
+struct FUN_004182e0_shell : ExtraDataList {
+    RadioReferenceData* ExtraDataList_GetRadioData();
+};
+struct TESObjectREFR {
+    unsigned char prefix[0x40];
+    Cell* pParentCell = nullptr;
+    FUN_004182e0_shell m_Extra;
+    ExtraDataList* GetExtraData();
+    TeleportableReference* GetTeleport();
+    const NiPoint3& GetLinkedDoorTeleportPosition();
+    const NiPoint3& GetLinkedDoorTeleportRotation();
+    void* GetSpace();
 };
 #include "point_zero_bodies.inl"
+#include "fnv_extra_teleport.inl"
+#include "fnv_linked_door.inl"
+#include "fnv_reference_space.inl"
+
+static void CheckDoor()
+{
+    TESObjectREFR door, other;
+    TeleportableReference link, target;
+    Radio radio;
+    ExtraTeleport a(nullptr), b(&target);
+    auto missing = [&] {
+        assert(&door.GetLinkedDoorTeleportPosition() == &NiPoint3::ZERO);
+        assert(&door.GetLinkedDoorTeleportRotation() == &NiPoint3::ZERO);
+    };
+    missing();
+    door.m_Extra.pHead = &radio;
+    assert(door.m_Extra.ExtraDataList_GetRadioData() == &radio.data);
+    assert(!door.GetTeleport());
+    radio.pNext = &a;
+    missing();
+    a.data = &link;
+    assert(!link.GetTeleportSpace());
+    missing();
+    link.m_pLinkedDoorReference = &other;
+    missing();
+    other.m_Extra.pHead = &b;
+    link.position.x = 12;
+    target.position.x = 17;
+    target.rotation.x = -23;
+    assert(&door.GetLinkedDoorTeleportPosition() == &target.position);
+    assert(&door.GetLinkedDoorTeleportRotation() == &target.rotation);
+    assert(door.GetTeleport() == &link && door.GetTeleport()->position.x == 12);
+    assert(radio.pNext == &a && a.data == &link && b.data == &target);
+    Cell interior, exterior;
+    int world = 0;
+    exterior.world = &world;
+    assert(!link.GetTeleportSpace());
+    other.m_Extra.persistent = &interior;
+    assert(!link.GetTeleportSpace());
+    other.m_Extra.persistent = &exterior;
+    assert(link.GetTeleportSpace() == &world);
+    other.pParentCell = &interior;
+    assert(link.GetTeleportSpace() == &interior);
+    other.pParentCell = &exterior;
+    assert(link.GetTeleportSpace() == &world);
+    std::puts("Win32 radio/teleport chain, position, rotation, missing records and space passed.");
+}
 
 int main()
 {
-    Fn568fa0 door, other;
-    Flt link, target;
-    auto read = [&]() { return &door.TESObjectREFR_GetLinkedDoorTeleportPosition(); };
-    assert(read() == &NiPoint3::ZERO);
-    door.data = &link;
-    assert(read() == &NiPoint3::ZERO);
-    link.destination = &other;
-    assert(read() == &NiPoint3::ZERO);
-    other.data = &target;
-    target.position.x = 17.0f;
-    assert(read() == &target.position && read()->x == 17.0f);
-    std::puts("Win32 linked-door position: shared fallback and borrowed target passed.");
+    CheckDoor();
 
     struct Words { unsigned int x, y, z; };
     const auto words = FnvPoint::ZeroValue<Words>();

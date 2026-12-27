@@ -14,8 +14,19 @@ def run():
     sphere = 'src/gamebryo2.2/corelibs/nicollision/nispherebv.cpp'
     source = excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';') + '\n'
     source += excerpt(sphere, 'NiSphereBV* __fastcall InitSphereFromParams(', '\n}')
-    source += '\n' + excerpt('src/fallout_shared/tesobjectrefr.cpp',
-                             'NiPoint3 const& Fn568fa0::TESObjectREFR_GetLinkedDoorTeleportPosition()', '\n}')
+    native = ROOT / 'tools/x64'
+    extra = (native / 'fnv_native_tes_extra_list.inl').read_text()
+    reference = (native / 'fnv_native_tes_reference_cell.inl').read_text()
+    source += '\n' + '\n'.join((
+        extra[extra.index('std::recursive_mutex& NativeExtraListLock'):extra.index('void SetPresent')],
+        extra[extra.index('BSExtraData* FindExtra'):extra.index('struct CellEditorIDExtra')],
+        extra[extra.index('BSExtraData* BaseExtraList::GetExtraData'):extra.index('ExtraActorCause::~ExtraActorCause')],
+        next(line for line in reference.splitlines() if line.startswith('ExtraDataList* TESObjectREFR::GetExtraData()')),
+        excerpt('src/fallout_shared/extradataobjects.cpp', 'ExtraTeleport::ExtraTeleport(TeleportableReference* p)', '\n}'),
+        excerpt('src/fallout_shared/extradatalist.cpp', 'RadioReferenceData* FUN_004182e0_shell::', '\n}'),
+        excerpt('src/bssystem/console/bscontentpackage_console.cpp', 'TeleportableReference* TESObjectREFR::GetTeleport()', '\n}'),
+        excerpt('src/fallout_shared/teleportdata.cpp', 'void* TeleportableReference::GetTeleportSpace()', '\n}'),
+    ))
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-zero-') as temp:
         out = Path(temp)

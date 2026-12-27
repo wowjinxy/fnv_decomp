@@ -5412,3 +5412,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   1414 startup names in 7180 sections. LNK1120, no image. Next: trace
   the remaining mixed-type zero point users and door rotation consumers.
   Link log SHA256: 5279390b1b0dd29702771716aeeb06ae55b457e144fc4c3c52b85023100f4816.
+
+### 2026-12-27: Win32 door teleport data and linked-door getters
+
+* PC 00568E50 -> 005D43C0 (+44) -> 00418460 (type 2B, pointer
+  at +C). Distinct from 004182E0 (type 68, inline data at +C).
+  Reused the 32-byte teleport record. 00568FA0 and 00569000 borrow
+  position +4 and rotation +10 from the linked door, with ZERO as the
+  missing-data fallback. 00575CA0 chooses cell/world or the persistent
+  world only. Preserved all 11 teleport reads in 006F36D0.
+* 14 Win32 objects, including 0368 (not the omitted 0369 LowProcess
+  variant). Verified call targets, type byte, offsets and ret conventions.
+  test_point_zero /Od and /O2 used isolated records with production lookup
+  bodies for both extra types, missing links, target identity and spaces.
+  Mobile tests /Od and /O2 passed; pathing LOS passed three cycles.
+* Rebuilt BSSystem; 255 Bethesda combinations duplicate-free. Only
+  BSSystem groups changed one dependency from GetExtraRadioData to
+  GetTeleport on ExtraDataList, provided by 0722 in the full link.
+  Same 5615 eight-library and 5508 with Gamebryo. Standalone 14 providers
+  0/0. Strict nizcopy27a -> ndoor27b (3020 objects): 119284 -> 119262
+  (-22, 30 mentions), no additions, identical 533 duplicates and 1414
+  startup blockers in 7180 sections. LNK1120, no image. Next: remaining
+  position consumers, including two misgrouped calls in 0091F6C0.
+  AddTeleport allocation and setter still need separate work.
+  Link log SHA256: 5e7f797f0d143c6ad2d13ea58e26f6712a74c15a18feab5397a0a79142c95783.
