@@ -6,10 +6,40 @@
 // Test only: sentinel for the table address. The table remains a strict
 // link dependency. This fixture neither defines nor calls virtual methods.
 int DAT_010f1854 = 123;
+
+// Explicit test records for the two extra-data lookups. Exercise the
+// generated getter body, without bringing in the game object registry.
+struct DTDH {
+    NiPoint3 position;
+    const NiPoint3& GetPosition() { return position; }
+};
+struct Fn568fa0;
+struct Flt : DTDH {
+    Fn568fa0* destination = nullptr;
+    operator Fn568fa0*() const { return destination; }
+};
+struct Fn568fa0 {
+    Flt* data = nullptr;
+    Flt* GetExtraRadioData() { return data; }
+    const NiPoint3& TESObjectREFR_GetLinkedDoorTeleportPosition();
+};
 #include "point_zero_bodies.inl"
 
 int main()
 {
+    Fn568fa0 door, other;
+    Flt link, target;
+    auto read = [&]() { return &door.TESObjectREFR_GetLinkedDoorTeleportPosition(); };
+    assert(read() == &NiPoint3::ZERO);
+    door.data = &link;
+    assert(read() == &NiPoint3::ZERO);
+    link.destination = &other;
+    assert(read() == &NiPoint3::ZERO);
+    other.data = &target;
+    target.position.x = 17.0f;
+    assert(read() == &target.position && read()->x == 17.0f);
+    std::puts("Win32 linked-door position: shared fallback and borrowed target passed.");
+
     struct Words { unsigned int x, y, z; };
     const auto words = FnvPoint::ZeroValue<Words>();
     assert((words.x | words.y | words.z) == 0);

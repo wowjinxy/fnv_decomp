@@ -137,6 +137,46 @@ CONST_READS = {
 # Mixed local types or mutability: replace only the expressions traced to
 # the const point. In particular leave the two spectator record types alone.
 SCOPED_READS = {
+    'src/fallout/ai/combat/combatprocedureattackmelee.cpp': (
+        ('extern NiPoint3 kPt3Zero;', ''),
+        (' = kPt3Zero;', ' = ::NiPoint3::ZERO;', 2),
+        ('extern NiPoint3 _NiPoint3_ZERO;', ''),
+        ('*(const NiPoint3*)&_NiPoint3_ZERO;', '::NiPoint3::ZERO;'),
+    ),
+    'src/fallout/ai/combat/combatstate.cpp': (
+        ('extern NiPoint3 _NiPoint3_ZERO;', ''),
+        ('point8(_NiPoint3_ZERO)', 'point8(::NiPoint3::ZERO)'),
+        ('extern NiPoint3 g_zeroPt3;', ''),
+        ('p84(g_zeroPt3)', 'p84(::NiPoint3::ZERO)'),
+    ),
+    'src/fallout/ai/combat/explosion_o2_variant_od_oy_noo2_variant.cpp': (
+        ('extern NiPoint3 g_zeroVec;', ''),
+        ('HasEqualComponents(&g_zeroVec)', 'HasEqualComponents(&::NiPoint3::ZERO)'),
+    ),
+    'src/fallout/ai/movement/actormover.cpp': (
+        ('extern NiPoint3 _NiPoint3_ZERO;', ''),
+        (', &_NiPoint3_ZERO, sizeof(NiPoint3)', ', &::NiPoint3::ZERO, sizeof(NiPoint3)', 2),
+    ),
+    'src/fallout/misc/main.cpp': (
+        ('extern NiPoint3 DAT_011f426c;', ''),
+        ('ShadowSceneNode_SetLightingOffset(DAT_011f426c)', 'ShadowSceneNode_SetLightingOffset(::NiPoint3::ZERO)'),
+    ),
+    'src/fallout_shared/sky/sun.cpp': (
+        ('extern NiPoint3 _NiPoint3_ZERO;', '', 2),
+        (' = _NiPoint3_ZERO;', ' = ::NiPoint3::ZERO;', 9),
+    ),
+    'src/fallout_shared/tessaveloadgame.cpp': (
+        ('extern NiPoint3 DAT_011f426c;', '', 2),
+        ('GetEditorPosition() : DAT_011f426c;', 'GetEditorPosition() : ::NiPoint3::ZERO;', 2),
+    ),
+    'src/fallout_shared/tesscriptfunctions.cpp': (
+        ('extern NiPoint3 DAT_011f426c;', ''),
+        ('NiPoint3 origin=DAT_011f426c;', 'NiPoint3 origin=::NiPoint3::ZERO;'),
+    ),
+    COLLISION + 'nicollisiontraversals.cpp': (
+        ('extern NiPoint3 DAT_011f426c;', ''),
+        ('result->normal = DAT_011f426c;', 'result->normal = ::NiPoint3::ZERO;'),
+    ),
     'src/fallout/ai/actor.cpp': (
         ('extern const NiPoint3 NiPoint3_ZERO;', '', 2),
         ('FUN_00439090(NiPoint3_ZERO)', 'FUN_00439090(::NiPoint3::ZERO)'),
@@ -159,7 +199,34 @@ SCOPED_READS = {
 }
 
 
+def reference_reads(source):
+    # 00569000 returns void*, unlike the const reference from 00568FA0.
+    # Keep that and the velocity/knockdown inputs out of this group.
+    for address, name, reads in (
+        ('00568fa0', '_NiPoint3_ZERO', 1),
+        ('0056fb10', '_NiPoint3_ZERO', 1),
+        ('0056fba0', '_NiPoint3_ZERO', 1),
+        ('00569670', 'NiPoint3_ZERO', 1),
+        ('00572b60', 'NiPoint3_ZERO', 1),
+        ('00577450', 'DAT_011f426c', 2),
+    ):
+        start = f'namespace fnv_{address} {{'
+        end = f'}}  // namespace fnv_{address}'
+        prefix, opening, rest = source.partition(start)
+        body, closing, suffix = rest.partition(end)
+        decl = f'extern {"::" if address == "00577450" else ""}NiPoint3 {name};'
+        if not opening or not closing or start in suffix or body.count(decl) != 1:
+            raise ValueError(f'Unexpected reference scope at {address}')
+        body, count = re.subn(rf'\b{name}\b', '::NiPoint3::ZERO', body.replace(decl, ''))
+        if count != reads:
+            raise ValueError(f'Unexpected reference reads at {address}')
+        source = prefix + opening + body + closing + suffix
+    return source
+
+
 def port_point_zero(source, path):
+    if path == 'src/fallout_shared/tesobjectrefr.cpp':
+        return reference_reads(source)
     if path not in EDITS and path not in CONST_READS and path not in SCOPED_READS:
         return source
     for before, after, *count in EDITS.get(path, ()) + SCOPED_READS.get(path, ()):

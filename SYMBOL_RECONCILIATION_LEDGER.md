@@ -5394,3 +5394,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup set (1414, 7180 sections). LNK1120, no game image. Next:
   inspect non-const declarations independently before sharing storage.
   Link log SHA256: 7932090030a200a3bfbc7e6072cae8ff3869598c99f2bbcb7789b9bee7f208df.
+
+### 2026-12-27: Win32 zero-point copies and linked door position
+
+* Ten units, 19 functions, 79 relocations. PC sun normals and position
+  (00640810, 00641830), save position fallbacks (008591B0, 0085A520),
+  combat, lighting, collision and six scoped TESObjectREFR reads use
+  NiPoint3::ZERO. Door position 00568FA0 borrows the fallback; leave
+  00569000's void* and unverified physics inputs separate.
+* 2595 code sections identical after relocation target normalization;
+  2990 external definitions retained. Isolated Win32 door body tested
+  with data records for three missing-link branches and a live target
+  (address identity). Point, scene and mobile tests passed /Od and /O2.
+  No archive changes. Standalone Gamebryo still links 14 providers 0/0.
+* Strict nizread27a -> nizcopy27a, 3020 objects: 119302 -> 119284
+  (-18, 19 mentions); no additions or duplicate changes (533). Same
+  1414 startup names in 7180 sections. LNK1120, no image. Next: trace
+  the remaining mixed-type zero point users and door rotation consumers.
+  Link log SHA256: 5279390b1b0dd29702771716aeeb06ae55b457e144fc4c3c52b85023100f4816.

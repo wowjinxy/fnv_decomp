@@ -14,6 +14,8 @@ def run():
     sphere = 'src/gamebryo2.2/corelibs/nicollision/nispherebv.cpp'
     source = excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';') + '\n'
     source += excerpt(sphere, 'NiSphereBV* __fastcall InitSphereFromParams(', '\n}')
+    source += '\n' + excerpt('src/fallout_shared/tesobjectrefr.cpp',
+                             'NiPoint3 const& Fn568fa0::TESObjectREFR_GetLinkedDoorTeleportPosition()', '\n}')
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-zero-') as temp:
         out = Path(temp)
