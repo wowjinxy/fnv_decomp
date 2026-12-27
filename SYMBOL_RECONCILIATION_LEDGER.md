@@ -6441,3 +6441,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda inputs unchanged. LNK1120 persists. Next: verify D75880's
   starting value and all users before sharing the DAT_0104e148 constant.
   Link log SHA256: 0958c24e3fa2cf501545f99845a6a5481ba9286d63524514dee8fd193a117eaa.
+
+### 2026-12-27: Win32 finite lower bound and hull plane distance
+
+* PC 0104E148 is FF7FFFEE, not -FLT_MAX. All 69 direct references
+  are float loads (31 fld, 38 movss). Use one external const definition
+  in unit 2831, including the previously private names in fnv_00dea810
+  and ClosestPointUtilities. Leave the other values in grouped declarations
+  alone. Checked sole COFF owner and bytes, 27 importing objects and
+  5064 unchanged external function bodies across 42 recompiled units.
+  Two old __real@ff7fffee relocations now target the named constant.
+* test_hk_text /Od and /O2: actual D75880 returned the exact finite bits
+  on zero planes and the greater signed distance on two planes, ignoring
+  point.w. Mesh growth and CRT checks passed. Strict ncmp27tz -> ncmp27ua
+  cleared exactly three names (118788 -> 118785), 152939 -> 152917
+  mentions. No additions; 526 duplicates, 1409 startup names / 7184
+  sections and 3020 inputs unchanged. Gamebryo 0/0. LNK1120 persists.
+  Next: audit the separate positive bound at 0104DA48 before sharing.
+  Link log SHA256: 67d34a7366ff63fe0c3b891c8259d62233533f5e22d5a7085b65bf5911a92980.

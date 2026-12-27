@@ -699,6 +699,16 @@ static void checkMassReads(Reports& log) {
     hkMemoryRouter::getInstance().heap().bufFree(out.m_data, out.getCapacity() * sizeof(hkVector4));
     state.planeCount = -1;
     assert(hull.planeCount() == -1);
+    auto* distances = reinterpret_cast<PlaneHull*>(&hull);
+    state.planeCount = 0;
+    const float empty = distances->hkgpConvexHull_maximumDistanceToPlanes(nullptr);
+    std::memcpy(&bits, &empty, sizeof(bits));
+    assert(bits == 0xff7fffee);
+    const PlaneVector point{_mm_set_ps(99, 1, 2, 3)};
+    state.planeCount = 2;
+    // xyz dot plus plane.w, independent of point.w.
+    assert(distances->hkgpConvexHull_maximumDistanceToPlanes(&point) == 49);
+    assert(!log.count && breaks == before + 2);
     for (int i = 0; i < 4; ++i) {
         log.count = 0;
         if (i == 0) assert(hull.volume() == 8);

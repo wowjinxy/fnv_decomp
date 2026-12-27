@@ -5,6 +5,27 @@ from x86_hk_hull_view import HEADER, HULL, INERTIA, MESH, OWNER
 
 WRAPPER = 'src/staging/blk_00e00000_o2.cpp'
 OVERLAP = 'include/hkgpMesh_IConvexOverlap.h'
+MINIMUM_OWNER = 'src/staging/blk_00d80000_o2.cpp'
+
+
+def port_minimum(s, path):
+    # PC 0104E148: EE FF 7F FF, finite, NOT -FLT_MAX. All 69 direct
+    # references load a single float. Two externs were namespace-local.
+    if not path.endswith('.cpp') or 'DAT_0104e148' not in s:
+        return s
+    for decl in (
+            'extern float DAT_0104e148;',
+            'extern const float DAT_0104e148;             // -FLT_MAX',
+            'extern const float DAT_0104e148;',
+            'static const float DAT_0104e148 = -3.40282e+38f;',
+            '__declspec(selectany) extern const float DAT_0104e148 = -3.40282e+38f;',
+            '__declspec(selectany) extern const float DAT_0104e148 = -3.402820018375656e38f;'):
+        s = s.replace(decl + '\n', '\n')
+    for prefix in ('extern float DAT_0104da48, ', 'extern const float DAT_010d4080, DAT_010cd644, '):
+        s = s.replace(prefix + 'DAT_0104e148, ', prefix)
+    if path == MINIMUM_OWNER:
+        return 'extern const float DAT_0104e148 = -0x1.ffffdcp+127f;\n' + s
+    return 'extern const float DAT_0104e148;\n' + s
 
 
 def plane_owner(s):
