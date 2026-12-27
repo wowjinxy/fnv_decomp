@@ -7346,3 +7346,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: verify the 0084E3A0 form ID
   calls in the player writer separately from other +0Ch fields.
   Link log SHA256: 6c8c795c473a20072be5ab93d856de53dc18cabede356d89b3ed217456eea9ac.
+
+### 2026-12-27: Win32 player save form IDs and version 6F map
+
+* 00955620 has 24 calls to 0084E3A0. Route 23 pointer reads to
+  TESForm::GetFormID. The other receiver and the count in 00954D40
+  are the map embedded at +854h. 009383D3 calls 0096A280, RTTI at
+  the 0108B474 table confirms NiTMap<unsigned int, unsigned char>.
+  Use its count at +0Ch, not the old local count at +0.
+* Both units compiled, 353 bodies retained. Checked caller relocations:
+  23 real form reads, two count loads and the shared Gamebryo iterators.
+  First position matches all 75 PC bytes. Next has the same 60
+  instructions accounting for two swapped stack slots. /Od and /O2
+  passed class ID checks and the generated map writer with captured
+  stream calls: empty, colliding, updated, repeated and cleared entries.
+  Does not exercise form-ID remapping inside the stream.
+* Strict ncmp27wf -> ncmp27wg: 117858 -> 117853 (-5), 151322 -> 151317
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 0095813A and 009581C9 map
+  clear and insertion during load.
+  Link log SHA256: 8b6acdd61582cfefde2bd7b43648ca85afe6e997d08d0617c81610290eb3871f.

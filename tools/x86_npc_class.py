@@ -59,6 +59,36 @@ def conditions(text):
             if (actorBase->GetClass() && actorBase->GetClass()->IsGuard())''')
 
 
+def player_save_map(text, size_only):
+    # 009383D3 constructs the map at +854h. The 0108B474 RTTI is
+    # NiTMap<unsigned int, unsigned char>, not the form or Havok getter.
+    old = 'FUN_0084e3a0_shell' if size_only else 'SaveMap'
+    text = block(text, 'struct ' + old + '\n', 'struct ' + (
+        'FUN_00609c70_shell' if size_only else 'SaveSubobject') + '\n', '')
+    text = edit(text, f'    {old} unk854;\n' + '''    unsigned int unk858;
+    unsigned int unk85c;
+    unsigned int unk860;''', '    FnvPlayerSaveMap unk854;')
+    text = edit(text, 'unk854.GetHavokWorldObjectCountInSceneGraph_0084e3a0()',
+                'unk854.m_kItemCount.m_uiCount')
+    owner = 'This954' if size_only else 'PlayerSave'
+    anchor = ('unsigned short This954::PlayerCharacter_GetSaveSize(int aiFlags)' if size_only
+              else 'void PlayerSave::PlayerCharacter_SaveGame(unsigned int aiFlags)')
+    text = edit(text, anchor, f'static_assert(offsetof({owner}, unk854) == 0x854);\n' + anchor)
+    if not size_only:
+        text = edit(text, 'unk854.GetNextEntry(', 'unk854.GetNext(')
+        text = edit(text, '    unsigned int GetHavokWorldObjectCountInSceneGraph_0084e3a0();\n', '')
+        # 00955620: the remaining 23 receivers are forms, including the
+        # two raw list IDs. Do not change the map or other +0Ch getters.
+        for name in ('(*entries2->FUN_006815c0())', 'unk208', 'g_011e0784', 'reinterpret_cast<FormRecord*>(spell)',
+                     'unk760', 'unk6f0', 'unk73c', '((FormRecord*)unk758)', 'unk7ac', 'unk638', 'g_011e078c',
+                     'unk604', 'world', 'item63', 'unk760->FUN_0059bb30()', 'item73', 'unk6b8', 'topic',
+                     'questForm', 'objectiveQuest', 'actorClass5', 'unk740'):
+            receiver = {'reinterpret_cast<FormRecord*>(spell)': 'spell', '((FormRecord*)unk758)': 'unk758'}.get(name, name)
+            text = edit(text, name + '->GetHavokWorldObjectCountInSceneGraph_0084e3a0()',
+                        f'reinterpret_cast<::TESForm*>({receiver})->GetFormID()', 2 if name.startswith('(*') else 1)
+    return '#include "fnv_player_save_map.h"\n' + text
+
+
 def port_npc_class(text, path):
     if path == 'include/TESClass.h':
         return edit(text, '    bool IsGuard();', '''    unsigned short LegacyClassSize() const;
@@ -115,6 +145,7 @@ static_assert(offsetof(TESClass, FullNameComponent) == 0x30);
         return edit(text, 'npc4->TESActorBase::GetClass()', 'npc4->GetClass()')
     if path not in (AI + 'playercharacter.cpp', AI + 'playercharacter_rtti2_variant.cpp'):
         return text
+    text = player_save_map(text, path == AI + 'playercharacter.cpp')
     text = '#include "../../../include/Actor.h"\n#include "../../../include/TESNPC.h"\n' + text
     base = 'static_cast<::TESNPC*>(reinterpret_cast<::Actor*>(this)->GetActorBase())'
     if path == AI + 'playercharacter.cpp':
