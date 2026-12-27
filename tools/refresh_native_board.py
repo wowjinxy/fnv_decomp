@@ -122,12 +122,16 @@ def single(text, regex, new):
     return result
 
 
-def check_delta(prev, rows, renames):
+def check_delta(prev, rows, renames, startup_removals=()):
     def names(data, startup=False):
         return {(r[0], r[1]) for r in data if not startup or r[3]}
 
     before, after = names(prev), names(rows)
-    require(names(rows, True) == names(prev, True), 'changed startup; review before publishing')
+    reviewed = {(symbol, 'unresolved') for symbol in startup_removals}
+    require(len(reviewed) == len(startup_removals) and
+            reviewed <= (names(prev, True) - after) and
+            names(rows, True) == names(prev, True) - reviewed,
+            'unreviewed startup delta or blocker still unresolved; review before publishing')
     expected = set()
     retired = set()
     for old, new in renames:
@@ -174,12 +178,23 @@ def render(page, old, new, timestamp, commits, change, renamed=0):
                                ('Duplicates · x86 / x64', f'{new["duplicates"]:,} / 595', f'{584-new["duplicates"]:,} / 0')]:
         top = single(top, f'<div>{label}</div><strong>.*?</b> vs main',
                      f'<div>{label}</div><strong>{value}</strong><footer><b class="good">↓ {drop}</b> vs main')
-    require(new['startup_unresolved'] == 1431, 'update dashboard startup comparison before publishing')
+    startup = new['startup_unresolved']
+    # The pinned bd5ddd1a main checkpoint had 1,431 unresolved startup names.
+    require(startup <= old['startup_unresolved'] <= 1431, 'unexpected startup baseline')
+    delta = 1431 - startup
+    relative = f'{delta:,} fewer' if delta else 'unchanged'
+    top = single(top, rf'<div>Win32 startup blockers</div><strong>{old["startup_unresolved"]:,}</strong>'
+                 r'<footer>Depth six · [^<]+ vs main</footer>',
+                 f'<div>Win32 startup blockers</div><strong>{startup:,}</strong>'
+                 f'<footer>Depth six · {relative} vs main</footer>')
+    removed = old['startup_unresolved'] - startup
+    startup_detail = (f'Startup blockers decreased by {removed:,}.' if removed
+                      else 'The startup list is unchanged.')
     detail = (f'New spellings for existing unresolved dependencies: {renamed}.'
               if renamed else 'No new diagnostic names appeared.')
     summary = (f'Win32 has {old["unresolved"]-new["unresolved"]:,} fewer unresolved names and '
                f'{old["duplicates"]-new["duplicates"]:,} fewer duplicate names since {previous[:8]}. '
-               f'{detail} The startup list is unchanged.')
+               f'{detail} {startup_detail}')
     top = single(top, r'<h2>What changed\?</h2>.*?<p><a class="link"',
                  f'<h2>What changed?</h2><p>{summary}</p><h2>What was tested?</h2><p>{html.escape(change)}. '
                  'The strict Win32 link used 3,020 objects, including reused inputs.</p>'
@@ -265,7 +280,7 @@ def refresh(args):
     count = git('rev-list', '--count', refs['refs/heads/main'] + '..' + sha)
     rows = project(args.link, args.sha256)
 
-    renamed = check_delta(prev, rows, args.reviewed_rename)
+    renamed = check_delta(prev, rows, args.reviewed_rename, args.reviewed_startup_removal)
     payload = gzip.compress((compact(rows) + '\n').encode(), mtime=0)
     fingerprint = digest(payload)
     name = 'native-x86-' + fingerprint[:16] + '.bin'
@@ -298,6 +313,8 @@ if __name__ == '__main__':
     parser.add_argument('--commit', required=True, help='verified source SHA, not an untested branch tip')
     parser.add_argument('--sha256', required=True, help='verified link.log digest')
     parser.add_argument('--change', required=True, help='public summary of the tested change')
+    parser.add_argument('--reviewed-startup-removal', action='append', default=[], metavar='SYMBOL',
+                        help='exact previously unresolved startup name now gone from the full link; repeat as needed')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                         help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
     output = parser.add_mutually_exclusive_group()

@@ -5,6 +5,7 @@
 #include "NiShadeProperty.h"
 #include "NiTimeController.h"
 #include "NiRTTI.h"
+#include "fnv_native_extradata.h"
 #include "fnv_native_stream_bytes.h"
 #include <algorithm>
 #include <cstdint>
@@ -182,6 +183,37 @@ void NiObjectNET::LinkObject(NiStream& stream)
         m_spControllers = controller;
     }
 }
+
+#if defined(_M_IX86)
+// PC 00A5C6A0, slot 27. Old streams use the extra array field for the
+// head and the name field for the next link until post-link conversion.
+void NiObjectNET::PostLinkObject(NiStream& stream)
+{
+    NiObject::PostLinkObject(stream);
+    if (stream.m_uiNifFileVersion < 0x0500000b && m_ppkExtra) {
+        auto* extra = reinterpret_cast<NiExtraData*>(m_ppkExtra);
+        m_ppkExtra = nullptr;
+        while (extra) {
+            auto* next = reinterpret_cast<NiExtraData*>(extra->m_kName.m_kHandle);
+            extra->m_kName.m_kHandle = nullptr; // borrowed link, not an interned string
+            AddExtraData(extra);
+            extra = next;
+        }
+    }
+
+    // Match the exact descriptor registered by the factory. Deleting an
+    // entry compacts the array; the PC starts the scan over at index zero.
+    for (unsigned short i = 0; i < m_usExtraDataSize;) {
+        const auto* extra = m_ppkExtra[i];
+        if (extra && extra->GetRTTI() == NiVertWeightsExtraDataRTTI()) {
+            RemoveExtraDataAt(i);
+            i = 0;
+        } else {
+            ++i;
+        }
+    }
+}
+#endif
 
 bool NiObjectNET::SetExtraDataSize(unsigned short capacity)
 {

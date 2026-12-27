@@ -1282,6 +1282,16 @@ def port_source(source, relative, arch='x64'):
         result = port_by_type(result, relative)
         result = port_details(result, relative)
         result = port_frames(result, relative)
+        # NiStream.h defines a struct. In units that only see forward
+        # declarations MSVC otherwise encodes NiStream& as AAV, not AAU.
+        # Do not edit private class definitions or other stream types.
+        if 'class NiStream;' in result:
+            result = re.sub(r'(?m)^class NiStream;', 'struct NiStream;', result)
+        if relative == 'include/NiObjectNET.h':
+            anchor = '    void SaveBinary(NiStream&) override;'
+            if result.count(anchor) != 1:
+                raise ValueError('missing NiObjectNET stream declarations')
+            result = result.replace(anchor, anchor + '\n    void PostLinkObject(NiStream&) override;')
     return result
 
 

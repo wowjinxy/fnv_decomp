@@ -5,6 +5,7 @@
 #include "NiNode.h"
 #include "NiUpdateData.h"
 #include "NiStringExtraData.h"
+#include "fnv_native_extradata.h"
 #include "TileText.h"
 #include "fnv_menu_visibility.h"
 #include "fnv_cell_scene.h"
@@ -728,6 +729,34 @@ void CheckShutdown(NiFixedString& key)
 void CheckSkyLifetime();
 void CheckCombatStorage();
 
+#if defined(_M_IX86)
+static void CheckPostLink()
+{
+    NiStream stream;
+    for (unsigned version : {0x0500000au, 0x0500000bu, 0x14020007u}) {
+        stream.m_uiNifFileVersion = version;
+        NiPointer<NiNode> node(new NiNode(0));
+        NiPointer<NiExtraData> first(static_cast<NiExtraData*>(NiVertWeightsExtraData_CreateObject()));
+        NiPointer<NiExtraData> last(static_cast<NiExtraData*>(NiVertWeightsExtraData_CreateObject()));
+        NiPointer<NiExtraData> keep(new NiStringExtraData);
+        if (version < 0x0500000b) {
+            node->m_ppkExtra = reinterpret_cast<NiExtraData**>(first.m_pObject);
+            first->m_kName.m_kHandle = reinterpret_cast<char*>(keep.m_pObject);
+            keep->m_kName.m_kHandle = reinterpret_cast<char*>(last.m_pObject);
+        } else {
+            CHECK(node->AddExtraData(first) && node->AddExtraData(keep) && node->AddExtraData(last));
+            CHECK(first->GetRefCount() == 2 && last->GetRefCount() == 2);
+        }
+        NiObject* object = node.m_pObject;
+        object->PostLinkObject(stream);
+        CHECK(node->m_usExtraDataSize == 1 && node->m_ppkExtra[0] == keep.m_pObject);
+        CHECK(keep->m_kName.m_kHandle && node->GetExtraData(keep->m_kName) == keep.m_pObject);
+        CHECK(first->GetRefCount() == 1 && last->GetRefCount() == 1 && keep->GetRefCount() == 2);
+        CHECK(node->RemoveExtraDataAt(0) && keep->GetRefCount() == 1);
+    }
+}
+#endif
+
 int main()
 {
     CHECK(FnvMemory::Initialize());
@@ -754,6 +783,10 @@ int main()
     std::puts("Menu visibility: loading state, independent entries and ID bounds passed.");
     NiGlobalStringTable__SDMInit();
     const auto before = NiRefObject::ms_lObjectCount;
+#if defined(_M_IX86)
+    CheckPostLink();
+    CHECK(NiRefObject::ms_lObjectCount == before);
+#endif
     CheckCombatStorage();
     CHECK(NiRefObject::ms_lObjectCount == before);
     CheckSkyLifetime();

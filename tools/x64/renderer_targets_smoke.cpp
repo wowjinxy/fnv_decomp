@@ -71,6 +71,9 @@ bool FnvStartup::CreateAdditionalDepthBuffer(NiDepthStencilBuffer&, const NiPixe
 bool DAT_011a9594 = false;
 void NiObjectNET::LoadBinary(NiStream&) { std::abort(); }
 void NiObjectNET::LinkObject(NiStream&) { std::abort(); }
+#if defined(_M_IX86)
+void NiObjectNET::PostLinkObject(NiStream&) { std::abort(); }
+#endif
 void NiObjectNET::ProcessClone(CloningProcess&) { std::abort(); }
 void NiTexture::LoadBinary(NiStream&) { std::abort(); }
 void NiSourceTexture::LoadBinary(NiStream&) { std::abort(); }

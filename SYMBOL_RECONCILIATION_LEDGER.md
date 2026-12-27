@@ -5143,3 +5143,39 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: check the outstanding NiObject::PostLinkObject signature and
   NiAVObject update callers on the startup frontier.
   Link log SHA256: 5fffd6ea640e05e3879e5499bdfaca9b3d4e2b6d1132129922ef85c7efa62048.
+
+### 2026-12-27: Win32 NiStream signatures and scene post-link
+
+* hklife27a -> nistream27a: normalize standalone forward declarations
+  to match struct NiStream in native Win32 inputs. Rebuilt 75 objects;
+  instruction bytes unchanged. 60 missing names reach compiled providers,
+  20 redundant spellings collapse into existing unresolved dependencies.
+  Another 32 change spelling only (identical counts and affected files).
+  Link log SHA256: a4a1d27de449e8f9508f031256b776c7595d9b3cc5beb07a6c5ea25ee5069fc5.
+* nipost27a: PC scene graph slot 27 is 00A5C6A0, not the empty
+  NiObject hook 00A89AF0. Restore the NiObjectNET override, replace
+  legacy borrowed links with counted entries, and drop the exact
+  NiVertWeightsExtraData type (RTTI 011F5B78, initializer 00FB6010).
+  Rebuilt 148 game objects + 5 support objects referencing the base.
+  59 vtable entries across 51 types changed to NiObjectNET; base
+  and string extra data retain NiObject. No diagnostic set/count change
+  versus nistream27a. Old NIF parsing below 0500000B remains unsupported;
+  the test supplies the legacy chain at post-link, not an old file.
+* Win32 /Od and /O2 scene/Tile, ownership, sky and combat passed; zero
+  net live objects. /Od sky fixture needed the same NiRefObject increment
+  used by watershader.cpp. Renderer-only probe still aborts on unsupported
+  NIF calls; D3D9/9Ex target, texture and buffer checks passed. Blend
+  stream checks passed on the tag change. No game launch or scene render.
+* Strict link, 3020 inputs including reused objects, LNK1120: 119573 ->
+  119493 unresolved, 533 duplicate names unchanged, 1431 -> 1426 startup
+  unresolved (7180 sections, depth 6), 16 startup duplicates unchanged.
+  Four NiNode stream methods and NiObject post-link left the trace and
+  full unresolved set. Board requires exact reviewed removals, not just
+  demotions out of the trace. Five negative publishing checks passed.
+* Re-archived the actual strict inputs for both endpoints (excludes
+  declaration-only shader companion). 255 BS combinations duplicate-free,
+  eight-way 5623 -> 5619. With 14 base providers 5516 -> 5512, no
+  duplicates. Base alone 0/0. Other probes see corrected stream tags
+  and the scene override; the latter is supplied by fnv_native_scene_stream
+  outside these archives. Next: NiAVObject startup update paths.
+  Link log SHA256: 15c78eec8badc9200f402e9fd5c7199b899d9cf029f2a8cfca25920199bb8d94.

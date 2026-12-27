@@ -400,3 +400,6 @@ NiObject* NiStringsExtraData_CreateObject() { return new NiStringsExtraData; }
 NiObject* NiSwitchStringExtraData_CreateObject() { return new SwitchStrings; }
 NiObject* NiVectorExtraData_CreateObject() { return new VectorData; }
 NiObject* NiVertWeightsExtraData_CreateObject() { return new VertWeights; }
+#if defined(_M_IX86)
+const NiRTTI* NiVertWeightsExtraDataRTTI() { return &kVertWeights; }
+#endif

@@ -36,6 +36,9 @@ struct Component final : SkyObject
 
 // Only the dependencies under observation are replaced in this test binary.
 NiColor::NiColor() : r(0), g(0), b(0) {}
+// As in watershader.cpp, both directions use NiRefObject. /Od retains
+// the increment branch even for a default-constructed NiPointer.
+void NiTexture::IncRefCount() { NiRefObject::IncRefCount(); }
 void NiTexture::DecRefCount() { NiRefObject::DecRefCount(); }
 Sky::Sky() : pAtmosphere(nullptr), pStars(nullptr), pSun(nullptr), pClouds(nullptr),
              pMasser(nullptr), pSecunda(nullptr), pPrecip(nullptr), pSkySoundList(new FnvSky::Sounds) {}
