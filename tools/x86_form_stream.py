@@ -153,7 +153,44 @@ void TESSaveLoadGame::SaveBuffer(BSFile* file, void* buffer, unsigned size)
                 f'{manager}SaveBuffer({dest}, reinterpret_cast<void*>(tempObj), soundVal);')
 
 
+def file_reads(text):
+    manager = 'reinterpret_cast<::TESSaveLoadGame*>(this)->'
+    # 00860390 owns the cursor but asks the singleton for the version.
+    i = text.index('namespace SaveThumbnail {')
+    j = text.index('namespace fnv_008607e0 {', i)
+    thumb = block(text[i:j], 'struct Game\n', 'void FUN_00406d30', '')
+    for decl in ('ReadFromStream_Thunk(File*, void*, unsigned int)',
+                 'TESSaveLoadGame_LoadGameDataOLD(void*, unsigned int)', 'FUN_00857bd0(unsigned int)'):
+        thumb = edit(thumb, f'    void {decl};\n', '')
+    thumb = edit(thumb, 'ReadFromStream_Thunk(apFile, buffer5, aiSize);',
+                 manager + 'LoadBuffer(reinterpret_cast<::BSFile*>(apFile), buffer5, aiSize);')
+    thumb = edit(thumb, 'TESSaveLoadGame_LoadGameDataOLD(', manager + 'TESSaveLoadGame_LoadGameDataOLD(', 13)
+    thumb = edit(thumb, 'FUN_00857bd0(', manager + 'AdvanceBuffer(', 4)
+    thumb = edit(thumb, 'DAT_011de45c->FUN_008df040()', '::g_TESSaveLoadGame->GetCurrentVersion()', 7)
+    text = text[:i] + thumb + text[j:]
+
+    # 00860E20. Do not change NiBinaryStream virtual seek dispatch.
+    text = edit(text, '    unsigned int ReadFromStream(NiBinaryStream*, void*, unsigned int);\n', '')
+    text = edit(text, 'reinterpret_cast<SaveLoadManager*>(::g_TESSaveLoadGame)->FUN_008df040()',
+                '::g_TESSaveLoadGame->GetCurrentVersion()', 2)
+    text = edit(text, 'struct SaveLoadManager\n{\n    unsigned char FUN_008df040();',
+                'struct SaveLoadManager\n{')
+    for field, hits in (('header', 2), ('&majorVersion', 1), ('&minorVersion', 1),
+                        ('identifier', 1), ('&identifierTail', 1), ('&result', 1)):
+        text = edit(text, f'ReadFromStream(apFile, {field}, ',
+                    manager + f'ReadFile(static_cast<::BSFile*>(apFile), static_cast<void*>({field}), ', hits)
+    return text
+
+
 def port_form_stream(text, path):
+    if path == SHARED + 'tesscript.cpp':
+        return block(text, 'struct FUN_00857ba0_class\n', 'struct LocalListStub\n', '''// @fnv 0x008586d0
+void TESSaveLoadGame::LoadBuffer(BSFile* file, void* buffer, unsigned size)
+{
+    ReadFile(file, buffer, size);
+}
+
+''')
     if path == 'include/NiTLargePrimitiveArray.h':
         return edit(text, '    virtual ~NiTLargePrimitiveArray();',
                     '    virtual ~NiTLargePrimitiveArray();\n    void ClearSaveIDs();')
@@ -213,7 +250,7 @@ void TESForm::LoadGameDataOLD(void* data, unsigned int size)
 }
 
 ''')
-        return file_writes(text)
+        return file_reads(file_writes(text))
     if path == AI + 'playercharacter.cpp':
         text = edit(text, '    void ReadRef(void* dst, unsigned int size);           // 0x484d40\n', '')
         text = edit(text, '    ReadRef(', '    reinterpret_cast<::TESForm*>(this)->LoadNumericID(', 25)

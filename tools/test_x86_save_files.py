@@ -20,6 +20,8 @@ def run():
         method(source(SHARED + 'tesfile.cpp'), 'int BSFile::NiBinaryStream_Write('),
         method(manager, 'unsigned TESSaveLoadGame::WriteFile('),
         method(manager, 'void TESSaveLoadGame::SaveBuffer('),
+        method(source('src/staging/blk_00840000_od.cpp'), 'unsigned int TESSaveLoadGame::ReadFile('),
+        method(source(SHARED + 'tesscript.cpp'), 'void TESSaveLoadGame::LoadBuffer('),
     ]
     arrays = manager[manager.index('namespace fnv_00861d10 {'):manager.index('}  // namespace fnv_00861d10')]
     code = r'''
@@ -85,6 +87,18 @@ int main() {
         assert(!memcmp(wire, prefix, 3) && !memcmp(wire + 3, expected, sizeof(expected)));
         fclose(in);
     }
+    {
+        BSFile file("record.bin", false, 0, false);
+        unsigned char buffer[sizeof(expected) + 2];
+        char tag[3];
+        assert(manager.ReadFile(&file, tag, 3) == 3 && !memcmp(tag, prefix, 3));
+        memset(buffer, 0xa5, sizeof(buffer));
+        manager.LoadBuffer(&file, buffer + 1, sizeof(expected) + 1);
+        assert(!memcmp(buffer + 1, expected, sizeof(expected)));
+        assert(buffer[0] == 0xa5 && buffer[sizeof(expected) + 1] == 0xa5);
+        assert(file.GetPosition() == 3 + sizeof(expected));
+        assert(manager.ReadFile(&file, tag, 3) == 0 && file.GetPosition() == 3 + sizeof(expected));
+    }
     BSFile partial(nullptr, true, 0, false);
     partial.m_pfnWrite = [](NiBinaryStream*, const void* data, unsigned n, unsigned* sizes, unsigned count) {
         assert(n == 3 && !memcmp(data, "abc", 3) && count == 1 && *sizes == 1);
@@ -117,7 +131,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: BSFile ID array bytes, statistics and short writes passed')
+            print(f'Win32 /{opt}: BSFile ID array bytes, statistics, short transfers and EOF passed')
 
 
 if __name__ == '__main__':

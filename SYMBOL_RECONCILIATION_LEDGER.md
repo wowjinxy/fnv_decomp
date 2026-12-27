@@ -7492,3 +7492,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: 008586D0 thumbnail buffer and 00860E20 header file reads.
   Link log SHA256: 92063998aa173468a3c6621b1aa7fb760ab090cef9f54ef79c776879959f6458.
+
+### 2026-12-27: Win32 save header and thumbnail input
+
+* 00860E20 uses the shared ReadFile for seven calls. Replaced an empty
+  private reader and its thunk with 008586D0 LoadBuffer -> 00857BA0.
+  00860390 uses the current receiver for 13 raw reads and four advances,
+  and 011DE45C for seven version checks; the header uses two more.
+  All 255 retained bodies match in both rebuilt objects except targets.
+* test_x86_save_files passed /Od and /O2 with the rebuilt headers,
+  including BSFile short transfers, EOF, untouched adjacent bytes and
+  the table bytes read back from disk. Not a complete thumbnail decode.
+* Strict ncmp27wp -> ncmp27wq: 117802 -> 117795 (-7), 151238 -> 151231
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: reset version fields at 008620F0 and 00856850.
+  Link log SHA256: 31a4ebe7de0040a0af3bfd7df6e5efff6ad678bc4d4aa3802b95c6ee92c0cb93.
