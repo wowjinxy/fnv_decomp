@@ -30,6 +30,7 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 #include "fnv_image_reader_lock.h"
 #include "fnv_file_origin.h"
 #include "fnv_tga_reader.h"
+#include "NiDDSReader.h"
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"
@@ -79,6 +80,40 @@ static void CheckReaders()
     assert(!list.m_pkHead && !list.m_pkTail);
 }
 
+static void CheckDdsConversion()
+{
+    auto check = [](FnvDds::Convert* convert, const NiPixelFormat& source, const NiPixelFormat& destination,
+                    std::initializer_list<unsigned char> bytes, std::initializer_list<unsigned char> expected) {
+        TgaInput stream;
+        stream.size = static_cast<unsigned>(bytes.size());
+        std::memcpy(stream.data, bytes.begin(), bytes.size());
+        NiPixelData data(4, 2, destination, 2, 6);
+        const unsigned total = data.m_puiOffsetInBytes[2] * 6;
+        std::memset(data.m_pucPixels, 0xcc, total);
+        convert(&stream, &data, source, destination, 1, 4, 0);
+        assert(stream.GetPosition() == bytes.size());
+        const unsigned offset = data.m_puiOffsetInBytes[2] * 4 + data.m_puiOffsetInBytes[1];
+        assert(data.GetSizeInBytes(1) == expected.size());
+        assert(!std::memcmp(data.m_pucPixels + offset, expected.begin(), expected.size()));
+        for (unsigned i = 0; i < total; ++i)
+            if (i < offset || i >= offset + expected.size())
+                assert(data.m_pucPixels[i] == 0xcc);
+    };
+    auto masks = &NiPixelFormatMasks::CreateFromMasks;
+    check(FnvDds::Read16, masks(16, 0xf800, 0x7e0, 31, 0), FnvPixel::Rgb24,
+          {0,248,224,7}, {255,0,0,0,255,0});
+    check(FnvDds::Read24, masks(24, 0xff0000, 0xff00, 255, 0), FnvPixel::Rgb24,
+          {1,2,3,4,5,6}, {3,2,1,6,5,4});
+    check(FnvDds::Read32, masks(32, 0xff0000, 0xff00, 255, 0), FnvPixel::Rgba32,
+          {1,2,3,0,4,5,6,99}, {3,2,1,255,6,5,4,255});
+    check(FnvDds::Read32, masks(32, 0xff0000, 0xff00, 255, 0xff000000), FnvPixel::Rgba32,
+          {1,2,3,0,4,5,6,99}, {3,2,1,0,6,5,4,99});
+    NiPixelFormat alphaFirst = FnvPixel::Rgba32;
+    std::swap(alphaFirst.m_akComponents[0], alphaFirst.m_akComponents[3]);
+    check(FnvDds::Read32, alphaFirst, FnvPixel::Rgba32,
+          {0,2,3,1,99,5,6,4}, {1,2,3,0,4,5,6,99});
+}
+
 static void CheckPackedColors()
 {
     using F = NiPixelFormat;
@@ -107,9 +142,11 @@ static void CheckPackedColors()
     argb1555.m_eFormat = F::FORMAT_RGBA;
     argb1555.m_akComponents[1].m_ucBits = 5;
     argb1555.m_akComponents[3] = {F::COMP_ALPHA, F::REP_FIXED, 1, true, 0};
-    assert(NormalizePixelFormat(rgb565).m_ucBitsPerPixel == 24);
-    assert(NormalizePixelFormat(argb1555).m_ucBitsPerPixel == 32);
-    assert(NormalizePixelFormat(FnvPixel::Pal4).m_ucBitsPerPixel == 4);
+    NiDDSReader dds;
+    assert(dds.NormalizePixelFormat(rgb565).m_ucBitsPerPixel == 24);
+    assert(dds.NormalizePixelFormat(argb1555).m_ucBitsPerPixel == 32);
+    assert(dds.NormalizePixelFormat(FnvPixel::Pal4).m_ucBitsPerPixel == 4);
+    ::DeleteCriticalSection(reinterpret_cast<FnvImageLock*>(dds.m_kReadCriticalSection));
     const ChannelInfo rgb(rgb565), rgba(argb1555);
     assert(!rgb.m_uiAlphaMask && rgb.m_ucAlphaSourceShift == 8);
     auto five = [](unsigned n) { return ((n & 31) << 3) | ((n & 31) >> 2); };
@@ -144,6 +181,7 @@ int main()
     using namespace FnvTexture;
     CheckPackedColors();
     CheckTgaRows();
+    CheckDdsConversion();
     CheckTextureCodec();
     CheckReaders();
     assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));

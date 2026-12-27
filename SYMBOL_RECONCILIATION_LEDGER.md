@@ -8160,3 +8160,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
   Next: DDS normalization, image reader dispatch and TGA ownership.
   Link log SHA256: 42124c508344ad5328ec7048977f631ab4b9e8f14c03d6acebeebeeb3b6b4722.
+
+### 2026-12-27: Win32 DDS header and channel conversion
+
+* 00A8C1E0 uses 00A7CD20 (depth byte) then 00A8C120 on the reader
+  (ret 0x48). 00A8D0D0 passes 0x9C bytes to each of 00A8C7A0,
+  00A8C6E0 and 00A8CC40 including the trailing flag. Updated Win32
+  definitions and callers, preserved all three argument cleanups.
+  Use the shared 00A779B0 mask layout and 00A765C0 comparison.
+  The alpha check at 00A8C8AF tests component width, not bit offset.
+* 1418/1419/1474 rebuilt. /Od and /O2 checked masks and conversion
+  of 16-, 24- and 32-bit pixels, missing alpha, alpha at either end,
+  selected mip and face, untouched neighbors and existing regressions.
+  This tests converters directly, not virtual image-reader dispatch.
+* Strict ncmp27yg -> ncmp27yh: 117374 -> 117366 (-8), 150337 -> 150329
+  mentions, no new diagnostics. Unchanged 525 duplicates, 1384 startup
+  names and 7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed.
+  Still LNK1120. Next: reader vtables and allocation lifetimes.
+  Link log SHA256: 3d598ae1cbe9b91c613c271a65da3a63ba58a159bb8457c580b6c74fdaeee1f0.
