@@ -25,6 +25,11 @@ def run():
     methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
     staging = source('src/staging/blk_008a0000_od.cpp')
     formulas = source(SHARED + 'gameplayformulas.cpp')
+    for kind, slot, field in [('float', 7, 'Paralysis'), ('float', 10, 'PerceptionCondition'),
+                              ('int', 12, 'Aggression'), ('int', 13, 'Assistance')]:
+        callback = 'Float' if kind == 'float' else 'Integer'
+        methods += '\n' + method(actor, f'{kind} Actor::Get{callback}Value{slot}(')
+        methods += '\n' + method(actor, f'void FnvProcessCache::Set{field}(')
     for name in ('GetWeaponDamagePerSecond', 'GetPerceptionCondition', 'GetEyeLevel', 'GetActorAggression'):
         kind, prefix = ('int', '') if name == 'GetActorAggression' else ('float', 'Actor_')
         methods += '\n' + method(actor, f'{kind} Actor::{prefix}{name}(')
@@ -69,10 +74,17 @@ namespace FnvGame {
     Setting Float861, Float862, Float1092, Float1093, Float1659, Float1660;
 }
 struct ActorValueOwner {
-    float stats[16]{};
+    float stats[58]{};
+    int integers[58]{};
     unsigned reads = 0;
+    virtual int GetActorValue(ActorValue::Index index) {
+        ++reads;
+        assert(index == 0 || index == 57);
+        return integers[index];
+    }
     virtual float GetCurrentActorValue(ActorValue::Index index) {
         ++reads;
+        assert(index == 15 || index == 25 || index == 47);
         return stats[index];
     }
 };
@@ -82,6 +94,10 @@ struct Actor : ActorValueOwner, CachedValuesOwner {
     FnvProcessCache* pCurrentProcess = nullptr;
     float GetFloatValue8() override;
     float GetFloatValue9() override;
+    float GetFloatValue7() override;
+    float GetFloatValue10() override;
+    int GetIntegerValue12() override;
+    int GetIntegerValue13() override;
     float GetHealingRate();
     float GetEndurance();
     float Actor_GetWeaponDamagePerSecond();
@@ -125,12 +141,18 @@ int main() {
         expected = 1;
         fallback = 27.0f;
         assert(actor.GetPathingWidth() == fallback);
-        expected = 7;
+        actor.reads = 0;
         for (int v = -1; v <= 1; ++v) {
-            fallback = static_cast<float>(v);
+            process.MarkDirty(0x20);
+            actor.stats[47] = static_cast<float>(v);
             assert(Actor_IsParalyzed(&actor) == (v > 0));
         }
-        assert(calls == 5);
+        assert(calls == 2 && actor.reads == 3);
+        if (stage == 2) {
+            assert(values.valid == 0x20 && values.paralysis == 1);
+            assert(Actor_IsParalyzed(&actor) && actor.reads == 3);
+            values.paralysis = original.paralysis;
+        }
     }
     expected = -1;
     for (unsigned mask = 1; mask; mask <<= 1) {
@@ -145,12 +167,12 @@ int main() {
     process.MarkDirty(0x3000);
     assert(values.IsDirty(0x1000) && values.IsDirty(0x2000));
     assert(actor.GetPathingWidth() == 11.5f && Actor_IsParalyzed(&actor));
-    assert(actor.GetPathingRadius() == 3.5f && calls == 5);
+    assert(actor.GetPathingRadius() == 3.5f && calls == 2);
     process.MarkDirty(1);
     expected = 0;
     fallback = 9.5f;
-    assert(actor.GetPathingRadius() == fallback && calls == 6);
-    assert(actor.GetPathingWidth() == 11.5f && calls == 6);
+    assert(actor.GetPathingRadius() == fallback && calls == 3);
+    assert(actor.GetPathingWidth() == 11.5f && calls == 3);
     assert(!memcmp(&values, &original, offsetof(FnvCachedValues, valid)));
     expected = -1;
     assert(actor.GetForwardLength() == 4.25f);
@@ -169,8 +191,12 @@ int main() {
     expected = 3;
     assert(actor.GetForwardLength() == fallback);
     process.MarkDirty(0x800);
-    expected = 13;
-    assert(actor.GetActorAssistance() == -11 && calls == 10);
+    actor.integers[57] = -120000003;
+    const auto beforeAssistance = values.valid;
+    assert(actor.GetActorAssistance() == -120000003 && calls == 6);
+    assert(values.valid == (beforeAssistance | 0x800));
+    assert(actor.GetActorAssistance() == -120000003 && actor.reads == 4);
+    actor.reads = 0;
     process.values = nullptr;
     assert(process.GetForwardLength(nullptr) == 0 && process.GetActorAssistance(nullptr) == 0);
     assert(process.GetMedicineEffectivenessMultiplier(nullptr) == 0);
@@ -219,17 +245,23 @@ int main() {
     assert(actor.GetActorAggression() == 123456789);
     fallback = 3;
     process.MarkDirty(0x400);
-    expected = 12;
-    assert(actor.GetActorAggression() == 3);
+    actor.integers[0] = 123456787;
+    const auto beforeAggression = values.valid;
+    assert(actor.GetActorAggression() == 123456787);
+    assert(values.valid == (beforeAggression | 0x400));
+    assert(actor.GetActorAggression() == 123456787 && actor.reads == 6);
     assert(actor.Actor_GetEyeLevel() == 77);
     process.MarkDirty(0x308);
     expected = 4;
     assert(actor.Actor_GetWeaponDamagePerSecond() == fallback);
-    expected = 10;
-    assert(actor.Actor_GetPerceptionCondition() == fallback);
+    actor.stats[25] = 0.375f;
+    const auto beforePerception = values.valid;
+    assert(actor.Actor_GetPerceptionCondition() == 0.375f);
+    assert(values.valid == (beforePerception | 0x100));
+    assert(actor.Actor_GetPerceptionCondition() == 0.375f && actor.reads == 7);
     expected = 11;
     assert(actor.Actor_GetEyeLevel() == fallback);
-    assert(calls == 14);
+    assert(calls == 8);
     process.values = nullptr;
     assert(process.GetWeaponDamagePerSecond(nullptr) == 0);
     assert(process.GetEyeLevel(nullptr) == 0);

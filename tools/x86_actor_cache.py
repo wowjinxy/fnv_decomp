@@ -176,20 +176,15 @@ float FnvProcessCache::GetWidth(CachedValuesOwner* owner) const
     })
 
 
-def port_recovery(text):
-    # The PC vtables point at different routines, but both push 15, not
-    # 7. The endurance callback at 008B9EA0 invalidates only bit 0x80.
-    for index, begin, end, calculate, store in [
-        (4, 'struct H008b9e70', 'struct Dummy008ba270', '008b9e10', '008b9e70'),
-        (5, 'namespace fnv_008b9ff0 {', 'namespace fnv_008ba2f0 {', '008b9ff0', '008ba050'),
-    ]:
-        _, _, getter, field, slot, mask = QUERIES[index]
-        setter = 'Set' + getter[3:]
-        text = block(text, begin, end, f'''// @fnv 0x{calculate}
-float Actor::GetFloatValue{slot}()
+def refill(slot, index, field, mask, calculate, store):
+    kind, callback, query = ('int', 'Integer', 'GetActorValue') if slot in (12, 13) else (
+        'float', 'Float', 'GetCurrentActorValue')
+    setter = 'Set' + field[0].upper() + field[1:]
+    return f'''// @fnv 0x{calculate}
+{kind} Actor::Get{callback}Value{slot}()
 {{
-    const float value = static_cast<ActorValueOwner*>(this)->GetCurrentActorValue(
-        static_cast<ActorValue::Index>(15));
+    const {kind} value = static_cast<ActorValueOwner*>(this)->{query}(
+        static_cast<ActorValue::Index>({index}));
     auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
     if (process && process->HasCachedValues())
         process->{setter}(value);
@@ -197,7 +192,7 @@ float Actor::GetFloatValue{slot}()
 }}
 
 // @fnv 0x{store}
-void FnvProcessCache::{setter}(float value)
+void FnvProcessCache::{setter}({kind} value)
 {{
     if (values)
     {{
@@ -206,7 +201,27 @@ void FnvProcessCache::{setter}(float value)
     }}
 }}
 
-''')
+'''
+
+
+def port_recovery(text):
+    # The PC vtables point at different routines, but both push 15, not
+    # 7. The endurance callback at 008B9EA0 invalidates only bit 0x80.
+    for index, begin, end, calculate, store in [
+        (4, 'struct H008b9e70', 'struct Dummy008ba270', '008b9e10', '008b9e70'),
+        (5, 'namespace fnv_008b9ff0 {', 'namespace fnv_008ba2f0 {', '008b9ff0', '008ba050'),
+    ]:
+        _, _, _, field, slot, mask = QUERIES[index]
+        text = block(text, begin, end, refill(slot, 15, field, mask, calculate, store))
+    text = block(text, 'namespace fnv_008b9d20 {', '// @fnv 0x008b9ff0',
+                 refill(7, 47, 'paralysis', '0x20', '008b9d20', '008b9d80'))
+    text = block(text, 'namespace fnv_008b9790 {', 'namespace fnv_008b9c80 {',
+                 refill(10, 25, 'perceptionCondition', '0x100', '008b9790', '008b97f0'))
+    text = block(text, 'namespace fnv_008b97f0 {', 'namespace fnv_008b9be0 {', '')
+    text = block(text, 'namespace fnv_008bbe20 {', 'struct FUN_008bc700_shell',
+                 refill(12, 0, 'aggression', '0x400', '008bbe20', '008bbe70'))
+    text = block(text, 'struct Aux008bbf00', 'extern double _gModifierZero;',
+                 refill(13, 57, 'assistance', '0x800', '008bbeb0', '008bbf00'))
     text = block(text, 'namespace fnv_008be7a0 {', 'namespace fnv_008be940 {',
                  ACTORS[5] + PROCESSES[5])
     text = block(text, 'struct FUN_008be6d0_Target', 'struct S_008be870_Cached', ACTORS[4])
@@ -279,7 +294,9 @@ def port_actor_cache(text, relative):
         return edit(text, '(float)aiEndurance *', 'static_cast<double>(aiEndurance) *')
     if relative == 'include/Actor.h':
         return edit(text, '    float GetPathingWidth();', '    float GetPathingWidth();\n' + DECLARATIONS +
-                    '\n    float GetFloatValue8() override;\n    float GetFloatValue9() override;')
+                    '\n    float GetFloatValue7() override;\n    float GetFloatValue8() override;'
+                    '\n    float GetFloatValue9() override;\n    float GetFloatValue10() override;'
+                    '\n    int GetIntegerValue12() override;\n    int GetIntegerValue13() override;')
     if relative == AI + 'actor.cpp':
         text = actor(text)
         text = port_recovery(text)

@@ -43,6 +43,10 @@ struct FnvProcessCache
     float GetEndurance(CachedValuesOwner* owner) const;
     void SetHealingRate(float value);
     void SetEndurance(float value);
+    void SetParalysis(float value);
+    void SetPerceptionCondition(float value);
+    void SetAggression(int value);
+    void SetAssistance(int value);
     float GetWeaponDamagePerSecond(CachedValuesOwner* owner) const;
     float GetPerceptionCondition(CachedValuesOwner* owner) const;
     float GetEyeLevel(CachedValuesOwner* owner) const;

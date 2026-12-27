@@ -7073,3 +7073,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. Still LNK1120. Next: cache-owner slots
   7, 10, 12 and 13 and their process setters.
   Link log SHA256: bbf3448b73591e055d4df32d8e909e5c8c7a851431d6b8d2112f211f09d18870.
+
+### 2026-12-27: Win32 actor cache refills
+
+* Bound four more real owner overrides and setters. 008B9D20 / 008B9790
+  ask ActorValueOwner slot +C for 47 / 25. 008BBE20 / 008BBEB0 ask
+  slot +8 for 0 / 57 as integers. Rebuilt code confirms owner -4,
+  process -40, setter destinations and masks. No other body changes.
+* Three files compiled. /Od and /O2 cache tests exercise real refill
+  bodies with fixture actor values, exact integer sentinels and distinct
+  flags. Repeated queries reuse each stored value. CRT and Gamebryo
+  0/0 passed. No modular inputs changed.
+* Strict ncmp27vp -> ncmp27vq: 117976 -> 117972 (-4), 151504 -> 151500
+  mentions. No additions. Same 526 duplicate names, 1389 startup names,
+  7192 sections / 3020 inputs. Still LNK1120. Next: owners 5 and 6
+  call 00649530 / 00649580 for Medicine and Survival.
+  Link log SHA256: 799a5730537cabe6da73c40054058bbcd7824090ebc53a845c5a20d4c3e6b210.
