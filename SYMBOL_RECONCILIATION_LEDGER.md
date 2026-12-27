@@ -8285,3 +8285,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: 00A77920/40/60 and target format selection records.
   Link log SHA256: 6a1bcef6b3a07d9661829ea5163d94a17d8cbe5e88715a582f81667442f98ddc.
+
+### 2026-12-27: Win32 target formats and selection predicates
+
+* 00A77920/40/60: reconciled one height test, six palette tests and
+  six DXT tests with existing predicates. Checked PC call counts in
+  00A77E40/00A786E0/00A78910/00A78A50/00A7A280/00A7AE60.
+* Rebuilt 133/1322/1386/1422/1474/2891. Matched the seven 68-byte
+  records at 011AA768/8D0/960/AC8/B10/B58/D98. Retained separate
+  5551 storage despite matching bytes. Checkerboard /Od and /O2 passed
+  format ranges, power-of-two boundaries, padding, masks and 565 decoding.
+* Strict ncmp27yq -> ncmp27yr: 117296 -> 117275 (-21), 150242 -> 150215
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: renderer 00E7BD20 and its mask overload at 00A62190.
+  Link log SHA256: f272cdd16a6f70356a16800b9d5882585a2e8a54a153afd850dbc343c877b21f.

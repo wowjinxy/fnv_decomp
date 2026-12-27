@@ -36,6 +36,12 @@ NAMES = {
     'DAT_011aa570': 'Rgba32F', 'DAT_011aa5b8': 'Rgba16F',
     'DAT_011aa600': 'R32F', 'DAT_011aa648': 'Rg16F',
     'DAT_011aa690': 'Rg32F', 'DAT_011aa6d8': 'R16F',
+    'DAT_011aa768': 'Alpha8', 'DAT_011aa8d0': 'Bgr565',
+    'DAT_011aa960': 'RendererBgra5551', 'DAT_011aaac8': 'Bgra32',
+    'DAT_011aab58': 'Bgrx32', 'DAT_011aad98': 'Luma8',
+    'kRGB565': 'Bgr565', 'kRGBA32': 'Bgra32',
+    'g_kFmtRGBA128_a78a50': 'Rgba32F', 'g_kFmtRGBA64_a78a50': 'Rgba16F',
+    'g_kFmtRGB16_a78a50': 'Bgr565', 'g_kFmtDefault_a78a50': 'Argb32',
     'kDXT1': 'Dxt1', 'kDXT3': 'Dxt3', 'kDXT5': 'Dxt5',
     'g_kFmtDXT1_a78a50': 'Dxt1', 'g_kFmtDXT3_a78a50': 'Dxt3', 'g_kFmtDXT5_a78a50': 'Dxt5',
 }
@@ -70,11 +76,24 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 def pixel_formats(text, path):
     text = texture_codec(text, path)
+    if path == MAIN + 'nidevimageconverter.cpp':
+        # PC 00A77920/40/60. Use the same power-of-two predicate as
+        # width, and the existing const range check for DXT1 through DXT5.
+        text = edit(text, 'NiIsPowerOf2(pkSrc->GetHeight())', 'IsPowerOf2(pkSrc->GetHeight())')
+        text = edit(text, '.IsField4InRange()', '.IsCompressed()', 6)
+        # Keep the fastcall entry and its integer result; the first argument
+        # is the pixel format in ECX and the unused EDX carries no state.
+        text = 'int __fastcall IsPalettizedFormat(const NiPixelFormat*, void*);\n' + text
+        for name, count in (('kDest', 2), ('kDesiredFmt', 2), ('kDestFmt', 1)):
+            text = edit(text, f'const_cast<NiPixelFormat&>({name}).GetPalettized()',
+                        f'IsPalettizedFormat(&{name}, nullptr)', count)
+        text = edit(text, 'kFormat.GetPalettized()', 'IsPalettizedFormat(&kFormat, nullptr)')
     if path == 'src/staging/blk_00e60000_o2.cpp':
         # 00E7C1E0 copies 17 words before stamping the output's renderer
         # hint and extra data. Copy representations, not type-punned objects.
         for suffix in ('210', '2a0', '498', '4e0', '528', '570', '5b8',
-                       '600', '648', '690', '6d8', '408', '9f0'):
+                       '600', '648', '690', '6d8', '408', '9f0',
+                       '768', '8d0', '960', 'ac8', 'b58', 'd98'):
             old = 'DAT_011aa' + suffix
             text = edit(text, f'extern const PixelTemplate {old};\n', '')
             text = edit(text, f'pTemplate = &{old};', f'pTemplate = &FnvPixel::{NAMES[old]};',

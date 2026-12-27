@@ -50,6 +50,8 @@ def operations():
         method(blocks, 'void ClsReader::Decode('),
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(convert, 'static inline unsigned char FindComponentBits('),
+        method(convert, 'int __fastcall IsPalettizedFormat(const NiPixelFormat* format,'),
+        method(convert, 'static inline bool IsPowerOf2('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),
         method(convert, 'void __cdecl Convert4BitPalettedTo24Bit('),
         method(convert, 'void __cdecl Object_ProcessEntries_00a79e20('),

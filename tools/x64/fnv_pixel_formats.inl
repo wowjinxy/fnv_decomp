@@ -63,4 +63,17 @@ F R32F{F::FORMAT_ONE_CHANNEL, 32, red32, empty, empty, empty};
 F Rg16F{F::FORMAT_TWO_CHANNEL, 32, red16, green16, empty, empty};
 F Rg32F{F::FORMAT_TWO_CHANNEL, 64, red32, green32, empty, empty};
 F R16F{F::FORMAT_ONE_CHANNEL, 16, red16, empty, empty, empty};
+
+// 011AA768/8D0/960/AC8/B10/B58/D98. The renderer's 5551 record is
+// byte-identical to 011AA3C0 but has a distinct address in the PC image.
+F Alpha8{F::FORMAT_ONE_CHANNEL, 8, alpha, empty, empty, empty};
+F Bgr565{F::FORMAT_RGB, 16, C{F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
+         C{F::COMP_GREEN, F::REP_FIXED, 6, true, 0}, C{F::COMP_RED, F::REP_FIXED, 5, true, 0}, empty};
+F RendererBgra5551{F::FORMAT_RGBA, 16, C{F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
+                  C{F::COMP_GREEN, F::REP_FIXED, 5, true, 0}, C{F::COMP_RED, F::REP_FIXED, 5, true, 0},
+                  C{F::COMP_ALPHA, F::REP_FIXED, 1, true, 0}};
+F Bgra32{F::FORMAT_RGBA, 32, blue, green, red, alpha};
+F Argb32{F::FORMAT_RGBA, 32, alpha, red, green, blue};
+F Bgrx32{F::FORMAT_RGB, 32, blue, green, red, C{F::COMP_PADDING, F::REP_UNKNOWN, 8, true, 0}};
+F Luma8{F::FORMAT_ONE_CHANNEL, 8, C{F::COMP_LUMA, F::REP_FIXED, 8, true, 0}, empty, empty, empty};
 }

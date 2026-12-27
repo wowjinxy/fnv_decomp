@@ -126,3 +126,26 @@ static void CheckDirectConversions()
     ConvertRgbToRgba(1, 1, 0, untouched, nullptr, rgbaBits, pixels + 1, format);
     assert(!memcmp(untouched, pixels + 1, 3) && untouched[3] == 255);
 }
+
+static void CheckFormatQueries()
+{
+    using namespace FnvPixel;
+    F format = Rgba32;
+    for (int i = 0; i <= F::FORMAT_MAX; ++i) {
+        format.m_eFormat = static_cast<F::Format>(i);
+        assert(IsPalettizedFormat(&format, nullptr) == (i == 2 || i == 3));
+        assert(format.IsCompressed() == (i >= 4 && i <= 6));
+    }
+    assert(!IsPowerOf2(0) && !IsPowerOf2(3) && !IsPowerOf2(0xffffffffu));
+    for (unsigned bit = 1; bit; bit <<= 1) {
+        assert(IsPowerOf2(bit));
+        if (bit > 1) assert(!IsPowerOf2(bit + 1));
+    }
+    assert(&RendererBgra5551 != &Bgra5551 && !std::memcmp(&RendererBgra5551, &Bgra5551, sizeof(F)));
+    assert(PixelBits(Alpha8).m_uiAlphaMask == 255 && PixelBits(Luma8).m_uiAlphaMask == 0);
+    assert(PixelBits(Bgra32).m_uiAlphaMask == 0xff000000u && PixelBits(Bgrx32).m_uiAlphaMask == 0);
+    assert(PixelBits(Argb32).m_uiAlphaMask == 255 && PixelBits(Argb32).m_uiRedMask == 0xff00);
+    const unsigned char rgb565[] = {0,248, 0xe0,7, 31,0, 255,255};
+    CheckPixels(UnpackPixels, Rgb24, Bgr565, rgb565,
+        {248,0,0, 0,252,0, 0,0,248, 248,252,248});
+}

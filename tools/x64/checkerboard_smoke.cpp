@@ -202,6 +202,7 @@ int main()
     CheckBumpConversions();
     CheckPackedConversions();
     CheckDirectConversions();
+    CheckFormatQueries();
     assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));
     assert(NiDDSReader().CanReadFile(".Dds") && !NiDDSReader().CanReadFile(".dds1"));
     assert(ClsReader().CanReadFile(".TARGA") && ClsReader().CanReadFile(".tGa") && !ClsReader().CanReadFile(""));
