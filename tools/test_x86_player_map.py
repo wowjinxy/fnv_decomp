@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_vector_checks import release_image
-from test_x86_actor_stop import source
-from x86_doors import AI
+from test_x86_actor_stop import method, source
+from x86_doors import AI, SHARED
 
 
 def run():
@@ -19,70 +19,78 @@ def run():
     add = size[pos:size.index(';', pos) + 1]
     pos = size.index('sub854.RemoveAll();')
     read = size[pos:size.index('\n        }', pos)]
+    manager = source(SHARED + 'tessaveloadgame.cpp')
+    transfers = '\n'.join(method(manager, 'void TESForm::' + op + 'GameDataOLD(')
+                          for op in ('Save', 'Load'))
+    lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
+    lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     code = r'''
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include "fnv_player_save_map.h"
 #include "NiTMapStorage.inl"
+#include "fnv_native_legacy_stream.inl"
+''' + lists + r'''
+TESSaveLoadGame* g_TESSaveLoadGame;
+TESSaveLoadGame::TESSaveLoadGame() {}
+TESSaveLoadGame::~TESSaveLoadGame() {}
+struct TESForm {
+    void SaveGameDataOLD(void*, unsigned);
+    void LoadGameDataOLD(void*, unsigned);
+    template<unsigned N> void load(FnvPlayerSaveMap&, const unsigned char (&)[N]);
+    void check(FnvPlayerSaveMap&, const unsigned char*, unsigned);
+};
+''' + transfers + r'''
 
 void* _NiMalloc_00aa1070(unsigned n) { return std::malloc(n); }
 void _NiFree_00aa10f0(void* p) { std::free(p); }
 
 unsigned char bytes[32];
-unsigned used;
-void TESForm_SaveGameDataOLD(void* p, unsigned n) {
-    assert((used == 0 && n == 2) || (used % 5 == 1 && n == 1));
-    std::memcpy(bytes + used, p, n);
-    used += n;
-}
+char* begin;
 void ForwardToSaveLoadGame(void* p, unsigned n) {
-    assert(used % 5 == 2 && n == 4);
-    std::memcpy(bytes + used, p, n);
-    used += n;
+    assert((g_TESSaveLoadGame->m_pBuffer - begin) % 5 == 2 && n == 4);
+    g_TESSaveLoadGame->TESSaveLoadGame_SaveGameDataOLD(p, n);
 }
 
-const unsigned char* input;
-void ReadData(void* p, unsigned n) {
-    assert((used == 0 && n == 2) || (used % 5 == 1 && n == 1));
-    std::memcpy(p, input + used, n);
-    used += n;
-}
 void ReadRef(void* p, unsigned n) {
-    assert(used % 5 == 2 && n == 4);
-    std::memcpy(p, input + used, n);
-    used += n;
+    assert((g_TESSaveLoadGame->m_pBuffer - begin) % 5 == 2 && n == 4);
+    g_TESSaveLoadGame->TESSaveLoadGame_LoadGameDataOLD(p, n);
 }
 template<unsigned N>
-void load(FnvPlayerSaveMap& sub854, const unsigned char (&record)[N]) {
-    used = 0;
-    input = record;
+void TESForm::load(FnvPlayerSaveMap& sub854, const unsigned char (&record)[N]) {
+    char input[N];
+    std::memcpy(input, record, N);
+    begin = g_TESSaveLoadGame->m_pBuffer = input;
     ''' + read + r'''
-    assert(used == N);
+    assert(g_TESSaveLoadGame->m_pBuffer == input + N);
 }
-static void check(FnvPlayerSaveMap& unk854, const unsigned char* expected, unsigned length)
+void TESForm::check(FnvPlayerSaveMap& unk854, const unsigned char* expected, unsigned length)
 {
     unsigned short group = 2;
-    used = 0;
+    begin = g_TESSaveLoadGame->m_pBuffer = reinterpret_cast<char*>(bytes);
     std::memset(bytes, 0x5a, sizeof(bytes));
     ''' + add + '\n    ' + loop + r'''
-    assert(group == length && used == length && bytes[length] == 0x5a);
+    assert(group == length && g_TESSaveLoadGame->m_pBuffer == begin + length && bytes[length] == 0x5a);
     assert(std::memcmp(bytes, expected, length) == 0);
 }
 int main()
 {
+    TESSaveLoadGame stream;
+    g_TESSaveLoadGame = &stream;
+    TESForm form;
     FnvPlayerSaveMap map(4);
     const unsigned char empty[] = {0, 0};
-    check(map, empty, sizeof(empty));
+    form.check(map, empty, sizeof(empty));
     map.SetAt(3, 255);
     map.SetAt(1, 1);
     map.SetAt(0x87654321, 128);
     map.SetAt(1, 0);
     const unsigned char expected[] = {3, 0, 0x21, 0x43, 0x65, 0x87, 128,
                                       1, 0, 0, 0, 0, 3, 0, 0, 0, 255};
-    check(map, expected, sizeof(expected));
-    check(map, expected, sizeof(expected));
-    load(map, expected);
+    form.check(map, expected, sizeof(expected));
+    form.check(map, expected, sizeof(expected));
+    form.load(map, expected);
     unsigned char value;
     assert(map.m_kItemCount.m_uiCount == 3);
     assert(map.GetAt(0x87654321, value) && value == 128);
@@ -90,12 +98,12 @@ int main()
     assert(map.GetAt(3, value) && value == 255);
     const unsigned char repeated[] = {3, 0, 1, 0, 0, 0, 7,
                                      0, 0, 0, 0, 12, 1, 0, 0, 0, 254};
-    load(map, repeated);
+    form.load(map, repeated);
     assert(map.m_kItemCount.m_uiCount == 1);
     assert(!map.GetAt(0, value) && !map.GetAt(3, value));
     assert(map.GetAt(1, value) && value == 254);
-    load(map, empty);
-    check(map, empty, sizeof(empty));
+    form.load(map, empty);
+    form.check(map, empty, sizeof(empty));
 }
 '''
     cl, env = find_msvc('x86')

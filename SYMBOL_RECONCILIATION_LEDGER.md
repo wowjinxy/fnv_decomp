@@ -7405,3 +7405,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 00484CE0 / 00484D00 raw form
   transfers; keep 00484D20 / 00484D40 ID remapping separate.
   Link log SHA256: a0006c4f7eef89899391a32422d8bbb3f5ab294b9f7836d8ce4c7cbbe531c0d0.
+
+### 2026-12-27: Win32 TESForm raw stream transfers
+
+* 00484CE0 / 00484D00 forward to 008579B0 / 008579E0 using 011DE45C.
+  Replaced detached owners with TESForm methods. The PC and generated
+  player routines agree on the order of 70 writes, 73 reads, six direct
+  transfers each way and 25 ID calls each way. Left ID remapping separate.
+* Three units, 534 bodies with code and relocation positions preserved
+  including both moved wrappers. Map loops now use the real raw wrappers
+  and cursor, with test-only identity ID streams. Map, class ID, version
+  and class record tests passed /Od and /O2. Not an in-game save test.
+* Strict ncmp27wj -> ncmp27wk: 117842 -> 117835 (-7), 151284 -> 151276
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: numeric ID array growth and
+  00857A10 / 00857AA0 stream operations.
+  Link log SHA256: 517498636ec7bfadc8f8f0ef5917bea361a556e8fa3e01a77a69410243e703d6.
