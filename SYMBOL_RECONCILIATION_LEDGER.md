@@ -8646,3 +8646,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: check broadcast lane selection and differing scalar multiply
   implementations. x64 remains a separate measurement.
   Link log SHA256: 98b04c62115c3d561d181dd5dd4e2979aade0b0d75b9acbfed74290efd073d3e.
+
+### 2026-12-27: Win32 vector multiplication and broadcast
+
+* 772 owns scalar setMul4 and indexed setBroadcast. Use 1092's real
+  lane-zero helper (00561240) via a shared packet declaration. The
+  vector product in 258 and 772 matches the existing header method;
+  use that inline definition in both, including 772's rotated direction.
+* 30 units rebuilt. Compared 2212 retained routines and references,
+  no lost externals. Kept 66 vector products, 42 scalar products,
+  36 indexed broadcasts and four distinct float calls in these bodies.
+  Verified all lanes, invalid indices, mixed scalar lanes and aliases
+  in test_x86_vector_owner plus test_mesh_normals, /Od and /O2.
+* Strict ncmp27zsm -> ncmp27zso: 396 -> 393 duplicate names (711 -> 675
+  reports), 117149 -> 117148 unresolved (149843 mentions), no additions.
+  Same 1383 startup blockers and 7203 sections. CRT and Gamebryo 0/0
+  passed. No Bethesda module source affected. Still LNK1120 on 3020
+  inputs. Next: CC/E0 variants and contact viewer. No x64 inference.
+  Link log SHA256: 3ae24e68b8c54b37e5e17dcf0c804b9dfe33994fcf5117bcd9d967cc09f3bc61.

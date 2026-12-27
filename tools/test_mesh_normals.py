@@ -75,7 +75,7 @@ def main():
             '\n'.join(next(line for line in simd.splitlines() if sig in line)
                       for sig in ('hkSimdReal::hkSimdReal(const __m128& x)', 'hkSimdReal::getQuad() const')) + '\n' +
             function(unit(BASE), 'void hkVector4::hkQuaternion_normalize()') +
-            inverse[inverse.index('struct S00561240_Vector\n'):inverse.index('// @fnv 0x00561440')] +
+            inverse[inverse.index('#include "fnv_win32_scalar_packet.h"'):inverse.index('// @fnv 0x00561440')] +
             function(inverse, '// @fnv 0x00561440') +
             quaternion[quaternion.index('struct S00cb2550_V4\n'):], encoding='latin1')
         (temp / 'checks.cpp').write_text(
