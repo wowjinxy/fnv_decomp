@@ -1,9 +1,4 @@
-// Win32 0041CA90: MOVSX, not MOVZX. Keep other field readers unchanged.
-static_assert(sizeof(TESPackage) == 0x80 && offsetof(TESPackage, type) == 0x20);
-int TESPackage::GetPackType()
-{
-    return static_cast<signed char>(type);
-}
+#include "fnv_x86_package_type.inl"
 
 // 0119BCB0: the spelling, spaces and shared pointer at 0 and 17 are
 // intentional. Slot 40 is not the signed -1 sentinel.

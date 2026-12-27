@@ -6691,3 +6691,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7191 sections / 3020 inputs. Still LNK1120.
   Next: distinguish other private package views at 0041CA90.
   Link log SHA256: 0d763e6004b8c06b13c5fcf9ce28c8569959b8a103e1857a5cc3215d12143aa3.
+
+### 2026-12-27: Win32 AI private package views
+
+* 149 more 0041CA90 calls in 15 units use the checked signed getter.
+  MiddleHighProcess includes TESPackage inside shared_types; compile
+  the same implementation there with its own size and offset guards.
+  Its 41 reads use that scoped class; the other 108 use ::TESPackage.
+* All 4390 existing external bodies kept instruction bytes and all
+  non-package targets. Scoped getter matches PC bytes. The actor name
+  reader (0088B7F0) now passes both null paths and 41 live name slots
+  in isolated test_x86_package /Od and /O2. CRT passed; base 0/0.
+* Strict ncmp27up -> ncmp27ur: 118550 -> 118482 (-68), mentions
+  152296 -> 152225. No additions; same 526 duplicates, 1390 startup
+  names / 7191 sections / 3020 inputs. Still LNK1120. Next: alternate
+  process units 368/373, then remaining 0041CA90 package consumers.
+  Link log SHA256: 8823bd2feafd090d65310410df82b3c771357bb878f32fcf144b2bc4f219572f.
