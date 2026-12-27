@@ -131,6 +131,7 @@ from x86_light_colors import port_light_colors
 from x86_scene_equal import port_scene_equal
 from x86_equal_four import port_four
 from x86_key_equal import port_key_equal
+from x86_position_curves import port_position_curves
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1304,6 +1305,7 @@ def port_source(source, relative, arch='x64'):
         result = port_scene_equal(result, relative)
         result = port_four(result, relative)
         result = port_key_equal(result, relative)
+        result = port_position_curves(result, relative)
         if relative in ('include/NiObjectNET.h', 'include/NiNode.h', 'include/NiCamera.h'):
             anchor = {'include/NiObjectNET.h': '    NiObjectNET();',
                       'include/NiNode.h': '    NiNode(unsigned short arraySize);',

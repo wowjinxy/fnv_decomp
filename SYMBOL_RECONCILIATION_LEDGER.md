@@ -5960,3 +5960,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: position interpolation and derivative registrations
   at 00A28620 / 00A2BAA0, separating the two key strides.
   Link log SHA256: bc77a346c77dfe843dd38e7e7bac48d77ea4fa5bcc1f580408e78864dacc0e73.
+
+### 2026-12-27: Win32 cubic position callbacks and sampled curvature
+
+* PC slots 8 and 9 (00A28620 / 00A2BAA0): four cdecl arguments,
+  current key coefficients at +1C/+28/+34 or +28/+34/+40. The six
+  value/D1/D2 routines read no second key. Verified scalar constants
+  01011590, 01021928, 01034208 = 2, 3, 6. Curvature 00A28060 /
+  00A2B6D0 uses 011A7ED4 = 20 and 00FB49D0 reciprocal, both endpoints.
+* Win32 COFF: eight registrations and four direct derivatives resolved.
+  test_position_curves /Od and /O2 passed with separate providers,
+  including stationary, nonfinite and between-sample maxima. Key
+  regressions and CRT owner and registration checks also passed.
+  This tests callbacks, not in-game animation or bit-exact x87 output.
+* Strict ncmp27sk -> ncmp27sm: two of 3020 inputs rebuilt; 118953 ->
+  118938 (-15), no new names or increased mentions. Unchanged 530
+  duplicate names, 1409 startup names / 7184 sections. Base 0/0,
+  no module changes. LNK1120. Next: 00A2B410 tangent preparation.
+  Link log SHA256: 3cdfd3c6bf8825483eea3650dfecf3690cc903801e4fd252fa2505318d156d0c.
