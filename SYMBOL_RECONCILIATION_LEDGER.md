@@ -8551,3 +8551,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   Its existing empty body and other empty methods are not validated
   implementations. LNK1120 on 3020 inputs. Next: hkpWorld variants.
   Link log SHA256: d314cc5613c9e16ff2062a03566ce84cc09b2b527a47c89348526d0877a30974.
+
+### 2026-12-27: Win32 Havok world and geometry variants
+
+* 2333 retains the four mapped adjustment thunks, AABB defaults and
+  C954E0 using the PC phantom dispatch offsets 10h/18h, not 18h/20h.
+  2335 retains its separate code. Same 145/5 exact manifest names as
+  before, 1025 retained decorated bodies matched after resolving string,
+  anonymous namespace and two paired lambda labels. Three superseded
+  references (two array destructors and a phantom setter) disappeared.
+  ncmp27zsg -> ncmp27zsh: 438 -> 424 duplicates, 117152 -> 117149
+  unresolved. Intermediate log digest:
+  dcb47fbc116f5539388a6145bae39f505dfbedd152eaf57ed80c6d8ca5eb8a5a.
+* 1870 retains ten shared geometry helpers. Both D5BB10 local bodies
+  remain distinct; all 98 retained decorated routines matched. No lost
+  externals in the geometry pair. ncmp27zsh -> ncmp27zsi: 424 -> 414
+  duplicates, same unresolved set. Neither step added names.
+* tools/test_x86_world_geometry.py, test_hk_pending.py and test_hk_system.py
+  passed /Od and /O2 (plane W, threshold, AABB forwarding, requeue,
+  system lifecycle, clone remapping and contact roundtrip). Not a full
+  phantom simulation. Gamebryo 0/0 and CRT passed both times. No Bethesda
+  module changes. Board validation now accepts only individually reviewed
+  startup duplicate removals; test_native_board_delta.py passed.
+* Strict 3020 inputs, LNK1120: 117149 unresolved (149875 mentions), 414
+  duplicate names (750 reports), startup 1383 unresolved, 7203 sections.
+  Next inspect 2665/2666 iterator helpers. No x64 claim.
+  Link log SHA256: fff41c193d80930be3dd57bbc8e5f8d470be00e53f8cafcd37a9401bba82cd9c.

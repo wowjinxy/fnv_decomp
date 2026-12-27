@@ -37,6 +37,8 @@ from x86_monitor_owners import monitor_owners
 from x86_curve_owners import curve_owners
 from x86_vehicle_owners import vehicle_owners
 from x86_scene_owners import scene_owners
+from x86_world_owners import world_owners
+from x86_geometry_owners import geometry_owners
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1472,6 +1474,8 @@ def port_source(source, relative, arch='x64'):
         result = curve_owners(result, relative)
         result = vehicle_owners(result, relative)
         result = scene_owners(result, relative)
+        result = world_owners(result, relative)
+        result = geometry_owners(result, relative)
     return result
 
 
