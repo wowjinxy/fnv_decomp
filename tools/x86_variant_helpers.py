@@ -56,6 +56,10 @@ EXTRA_METHODS = (
 QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 
 VIEWER = 'src/havok/physics/utilities/visualdebugger/viewer/'
+WELD_VIEWER = VIEWER + 'collide/hkpweldingviewer_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
+# Rotation begins at the transform address, translation at row 3 (+30h).
+TRANSFORM_VIEWS = ('const hkVector4&hkTransform::getTranslation()const',
+                   'const hkRotation&hkTransform::getRotation()const')
 KD_BLOCK = 'src/staging/blk_00d80000_o2'
 PIVOT = 'BoolResult hkpConstraintPivotsUtil_constraintSupportsPivotGetSet('
 SET_TRANSFORM = 'void Object_ProcessEntries_00d85040('
@@ -204,7 +208,15 @@ COPIES = {
     # Keep the direct column-zero view in hkpboxboxcollisiondetection.
     # The translation at +0x30 must also be reachable as column 3.
     'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp':
-        ('const hkVector4&hkTransform::getColumn(',),
+        ('const hkVector4&hkTransform::getColumn(',) + TRANSFORM_VIEWS,
+    WELD_VIEWER: TRANSFORM_VIEWS + (
+        'hkpShapeType hkpShape::getType()const',
+        'const hkTransform&hkMotionState::getTransform()const',
+        'const hkTransform&hkpMotion::getTransform()const',
+        # The two helper hops (+E0h and +10h) reach the same transform
+        # as the direct rigid-body view at +F0h (PC 00D6286A).
+        'inline const hkTransform&hkpRigidBody::getTransform()const',
+    ),
     'src/havok/physics/constraintsolver/constraint/contact/hkpsimplecontactconstraintinfo_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp':
         ('__forceinline const hkVector4& hkTransform::getColumn(',),
     'src/havok/physics/dynamics/motion/util/hkprigidmotionutil_rtm_variant.cpp':
@@ -289,6 +301,10 @@ def connect_float_reader(text, path):
 def variant_helpers(text, path):
     text = game_variants(text, path)
     text = tree_vectors(text, path)
+    if path == WELD_VIEWER:
+        from x86_doors import edit
+        text = edit(text, '};const hkTransform&hkMotionState::getTransform()const',
+                    '};\nconst hkTransform&hkMotionState::getTransform()const')
     if path == 'src/fallout/ai/actor_o2_nood_variant.cpp':
         from x86_doors import edit
         # Map storage is Gamebryo-owned. Skeleton arrays grow via the

@@ -13,6 +13,9 @@ def run():
     water = source('src/fallout_shared/havok/teswaterlistener_o2_variant_od_oy_noo2_variant.cpp')
     box = source('src/havok/physics/collide/boxbox/hkpboxboxcollisiondetection_rtm_variant.cpp')
     frame = source('src/havok/common/base/types/geometry/localframe/hklocalframe.cpp')
+    ragdoll = source('src/havok/animation/ragdoll/instance/hkaragdollinstance_gs_ehsc_nogs_noehsc_variant.cpp')
+    tree = source('src/havok/physics/collide/agent/compoundagent/bvtreestream/'
+                  'hkpbvtreestreamagent_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp')
     code = r'''
 #include "hkVector4.h"
 #include "hkTransform.h"
@@ -22,6 +25,8 @@ def run():
         definition(frame, '__forceinline hkTransform::hkTransform()'),
         definition(water, 'void hkVector4::broadcast('),
         definition(box, '__forceinline const hkVector4& hkTransform::getColumn('),
+        definition(ragdoll, '__forceinline const hkVector4& hkTransform::getTranslation() const'),
+        definition(tree, '__forceinline const hkRotation&hkTransform::getRotation()const'),
     )) + r'''
 int main() {
     const unsigned bits[4] = {0x80000000u, 0x7fc01234u, 0x3f800000u, 0x7f800000u};
@@ -30,6 +35,10 @@ int main() {
     transform.m_kColumn1 = _mm_set1_ps(2);
     transform.m_kColumn2 = _mm_set1_ps(3);
     transform.m_vTranslation = _mm_set1_ps(4);
+    const hkTransform& view = transform;
+    assert((const void*)&view.getRotation() == (const void*)&view.getColumn(0));
+    assert(&view.getTranslation() == &view.getColumn(3));
+    assert(_mm_cvtss_f32(view.getTranslation().m_vComponents) == 4);
     for (int i = -1; i <= 4; ++i) {
         hkVector4 v;
         std::memcpy(&v.m_vComponents, bits, sizeof(bits));

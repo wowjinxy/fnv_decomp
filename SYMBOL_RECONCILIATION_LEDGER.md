@@ -9275,3 +9275,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: hkpShape::getType still duplicated in 1818 and 2483;
   separately verify the router reference in 2539.
   Link log SHA256: 71dbfc8be571109fd3bf774f36ed097503ff2aa192ba2f92e2f0c71edd8bd413.
+
+### 2026-12-27: Win32 Havok transforms and shape type
+
+* Removed eight duplicate bodies from sphere-box and welding-viewer
+  variants (2037/2483). 00D6286A uses the rigid transform at +F0h
+  (the former chain added E0h then 10h), and 00D628A1 reads +30h.
+  Rotation and translation borrow rows zero and three. All four
+  mapped routines retained; 112 common code bodies unchanged after
+  resolving string labels. The remaining shape type read is at +0Ch.
+* /Od and /O2 test_x86_vector_lanes now checks borrowed addresses
+  and translation value. test_x86_variant_helpers passed both modes.
+  Strict ncmp27zul -> ncmp27zum: 201 -> 195 duplicate names (355 ->
+  347 reports); no added names, identical 117051 unresolved and
+  149114 mentions. Startup 1383/7203 unchanged. CRT and 14-provider
+  Gamebryo (0/0) passed. Still LNK1120, no gameplay test.
+  Next: vehicle router access (2539) and shared placement new.
+  Link log SHA256: 5a8e6a55c0aa3879c9a2e90e200f889e09e349b2ac4ce179e15cf96c8f93934f.
