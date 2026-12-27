@@ -6258,3 +6258,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections, 3020 inputs. CRT passed, Gamebryo 0/0, LNK1120.
   Next: separate viewer and CPU job allocator calls.
   Link log SHA256: 7c618e32de4685a14d19c478433f9b75da773bfe427f35ea09ffb68a8d681233.
+
+### 2026-12-27: Win32 CPU probe and convex radius array allocators
+
+* D951CE/D95211 reserve normal and high priority 8-byte probes from
+  router +0Ch. Heap policy uses +10h. Kept the legacy stack and map
+  paths separate. DE3248/DE33FA/DE3BD6 reserve 16-byte planes; output
+  append sites use 4-byte pointers. All ten viewer router relocations
+  in 2474 now reach the shared router; D68B58 retains the volatile +10h
+  load followed by a 3fffffffh mask before clearing the count.
+* test_hk_mesh_growth.py /Od /O2 passed with separate temp and heap
+  counters, borrowed plane growth, shape pointers and two ordered
+  remove callbacks with no repeat or buffer replacement. Display sink
+  exists only in this isolated test. CRT checks passed.
+* Strict ncmp27tk -> ncmp27tl: 118883 -> 118879 (-4, none added);
+  153046 unresolved mentions (-9); 530 duplicate names, 1409 startup
+  names / 7184 sections, 3020 inputs and Gamebryo 0/0 unchanged.
+  Still LNK1120. Next: erased array calls in 1856, 1947, 2866, 2885.
+  Link log SHA256: 706490d587c42c6755a311e63df2d43198011630eba27805ae0cfe7075d550a5.

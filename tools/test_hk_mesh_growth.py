@@ -13,6 +13,19 @@ from x64_sources import prepare_selected_tree
 from x86_hk_mesh_growth import AGENT, RADIX32, WELD
 from x86_hk_splice import ASSEMBLER, DEBUGGER, INSERT, SKELETON, SPLICE
 from x86_hk_geometry_arrays import MESH
+from x86_hk_viewer_arrays import BUILDER, JOB, VIEWER
+
+
+def viewer_sources():
+    builder, job, viewer = map(unit, (BUILDER, JOB, VIEWER))
+    return ('struct OutputShape;\n'
+            + builder[builder.index('struct OutputArray\n'):builder.index('extern bool* FUN_00ceb8d0')]
+            + job[job.index('struct HeapPolicy {'):job.index('template<class T> class StackArray')]
+            + 'struct InternalConstraint;\n'
+            + job[job.index('struct __declspec(align(8)) ProbeEntry {'):
+                  job.index('struct __declspec(align(16)) ProbeCallback')]
+            + next(l for l in viewer.splitlines() if l.startswith('void* hkpConvexRadiusViewer_m_tag;'))
+            + '\n' + viewer[viewer.rindex('struct VObj\n'):])
 
 
 def geometry_sources():
@@ -74,7 +87,8 @@ def main():
               + agent[agent.index('__forceinline hkMemoryRouter* getRouter()'):agent.index('class ShapeCollectionAgentA\n')])
     with TemporaryDirectory(prefix='hk-mesh-growth-') as folder:
         tmp = Path(folder)
-        (tmp / 'arrays.inl').write_text(types + splice_sources() + geometry_sources(), encoding='latin1')
+        (tmp / 'arrays.inl').write_text(types + splice_sources() + geometry_sources() + viewer_sources(),
+                                       encoding='latin1')
         if args.build:
             src = args.build.resolve() / 'sources'
         else:

@@ -206,6 +206,66 @@ static void checkGeometry(Heap& heap) {
     assert(buckets[8191][1] == &a && buckets[8191][2] == &b);
 }
 
+// Test display sink for the external virtual calls, never linked into the port.
+static void* removed[2];
+static int observed;
+void VObj::v00() { assert(false); }
+void VObj::v01() { assert(false); }
+void VObj::v02() { assert(false); }
+void VObj::v03() { assert(false); }
+void VObj::v04() { assert(false); }
+void VObj::v05(void* object, void* tag, int flag) {
+    assert(observed < 2 && tag == hkpConvexRadiusViewer_m_tag && !flag);
+    removed[observed++] = object;
+}
+
+static void checkViewer(Heap& heap, Heap& temp) {
+    int h = heap.allocations, t = temp.allocations;
+    TaskArray<ProbeEntry, TempPolicy> normal, high;
+    normal.reserve(2);
+    high.reserve(3);
+    normal.pushBackUnchecked({nullptr, 37, 99});
+    normal.reserve(5);
+    assert(normal[0].firstIndex == 37 && normal[0].secondIndex == 99);
+    assert(temp.oldBytes == 16 && temp.allocations == t + 3 && heap.allocations == h);
+    high.closeArray();
+    normal.closeArray();
+    normal.closeArray();
+    assert(temp.releases == t + 3);
+
+    PlaneVector local[2]{};
+    local[0].quad = _mm_setr_ps(1,2,3,4);
+    hkArrayBase<PlaneVector> planes(local, 1, 2);
+    PlaneArray_reserve(planes, 3);
+    assert(planes.getCapacity() == 4 && planes.m_data != local);
+    assert(planes.m_data[0].m128_f32[3] == 4 && heap.releases == h);
+    PlaneArray_release(planes);
+    int count = 7;
+    PlaneVector* data = allocatePlaneItems(heap, count);
+    assert(count == 7 && data);
+    heap.bufFree(data, count * 16);
+    OutputArray shapes{nullptr,0,0x80000000u};
+    shapes.append(nullptr);
+    assert(shapes.m_iElementCount == 1 && shapes.m_data && !shapes.m_data[0]);
+    heap.bufFree(shapes.m_data, shapes.m_iCapacityState * 4);
+
+    VObj display;
+    hkpConvexRadiusViewer_m_tag = &display;
+    void* buffer[] = {&normal, &high};
+    SpawnItem item{0, {buffer, 2, 0x80000002u}};
+    SpawnItem* items[] = {&item};
+    FUN_00d68b20_cls viewer{};
+    viewer.m_18 = &display;
+    viewer.m_30 = items;
+    viewer.hkpConvexRadiusViewer_removeAllGeometries(0);
+    assert(!item.arr.size && item.arr.data == buffer && item.arr.m_iCapacity == 0x80000002u);
+    viewer.hkpConvexRadiusViewer_removeAllGeometries(0);
+    assert(observed == 2 && removed[0] == &normal && removed[1] == &high);
+    hkpConvexRadiusViewer_m_tag = nullptr;
+    assert(heap.allocations == h + 3 && heap.allocations == heap.releases);
+    assert(temp.allocations == t + 3);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -293,6 +353,7 @@ int main() {
     assert(temp.allocations == 9 && temp.releases == 9);
     testCallers(heap);
     checkGeometry(heap);
+    checkViewer(heap, temp);
     assert(heap.allocations > 19 && heap.allocations == heap.releases);
     router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);
