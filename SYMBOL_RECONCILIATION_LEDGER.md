@@ -5537,3 +5537,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Same 533 duplicates, 1413 startup blockers / 7180 sections.
   LNK1120, no image. Next: verify the type 2B door record lifetime.
   Link log SHA256: 7e50be6a958991809b28262e56f7c7aa0fc8e830e3c9c696d2ca60f897a887e7.
+
+### 2026-12-27: Win32 random teleport pairs and marker reads
+
+* 00519810 checks existing type 2B records at 00519891/A1 before
+  attempting either allocation. Preserve separate allocation calls.
+  00537E90, 006F4ED0 and 0043A280 store the linked reference and two
+  12-byte points at +0/+4/+10h. Use the shared record and the +24h
+  angle reference from 00430830 for the four rotation reads.
+* 0051992D, 00519A18 and 0055BAC6 -> 00569B20 -> 0041E220:
+  borrow type 3B's marker pointer, not type 2B's teleport data.
+  Generated assertions check 10h size and +Ch member offset.
+* test_point_zero /Od and /O2: paired links, marker on either side,
+  no overwrite of existing links, failure of second allocation,
+  automatic and regular distances, unchanged flags and list links.
+  Uses real generated pair and marker routines with isolated allocation,
+  direction, form and setting fixtures; no in-game activation claim.
+* Strict ncmp27a -> b -> c: 3020 objects, 119201 -> 119195 -> 119191
+  (-10 names and mentions), none added. Same 533 duplicates, 1413
+  startup blockers / 7180 sections. No archive changes, 14-provider
+  link 0/0. LNK1120, no image. Next: 00572500 needs normalization at
+  004A0C10 and Z rotation; 00568E70 allocation remains separate.
+  Link log SHA256: cbdea5b997b262c1681484c7940badd3b740e7511b52fe7f36190ecf65ba70d3.

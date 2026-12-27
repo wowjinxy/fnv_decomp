@@ -15,6 +15,15 @@ def run():
     source = excerpt(point, 'const NiPoint3 NiPoint3::ZERO', ';') + '\n'
     source += excerpt(sphere, 'NiSphereBV* __fastcall InitSphereFromParams(', '\n}')
     native = ROOT / 'tools/x64'
+    vectors = 'src/fallout/ai/combat/combatgroup_iso_variant.cpp'
+    doors = '\n'.join((
+        excerpt('src/fallout_shared/magic/effectitem.cpp', 'float __cdecl BSMAX_00404010(float fA, float fB)', '\n}'),
+        excerpt('src/fallout_shared/extradatalist.cpp', 'TESObjectREFR* ExtraDataList::GetRandomTeleportMarker()', '\n}'),
+        excerpt('src/fallout_shared/tesobjectrefr.cpp', 'TESObjectREFR* TESObjectREFR::GetRandomTeleportMarker()', '\n}'),
+        excerpt(vectors, 'inline NiPoint3::NiPoint3(float', '\n{}'),
+        excerpt(vectors, 'inline NiPoint3 NiPoint3::operator+(', '\n}'),
+        excerpt('src/staging/blk_00500000_od.cpp', 'void __cdecl TESObjectDOOR_LinkRandomTeleportDoors(', '\n}'),
+    ))
     extra = (native / 'fnv_native_tes_extra_list.inl').read_text()
     reference = (native / 'fnv_native_tes_reference_cell.inl').read_text()
     source += '\n' + '\n'.join((
@@ -34,6 +43,7 @@ def run():
     with TemporaryDirectory(prefix='fnv-zero-') as temp:
         out = Path(temp)
         (out / 'point_zero_bodies.inl').write_text(source, encoding='latin1')
+        (out / 'door_pair.inl').write_text(doors, encoding='latin1')
         for mode in ('Od', 'O2'):
             exe = out / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,

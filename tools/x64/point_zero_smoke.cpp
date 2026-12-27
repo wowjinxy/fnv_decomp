@@ -40,6 +40,10 @@ struct ExtraTeleport : BSExtraData {
     TeleportableReference* data;
     explicit ExtraTeleport(TeleportableReference*);
 };
+struct ExtraRandomTeleportMarker : BSExtraData {
+    TESObjectREFR* pTeleportMarker = nullptr;
+    ExtraRandomTeleportMarker() : BSExtraData(0x3B) {}
+};
 struct RadioReferenceData { int channels[4]; };
 struct Radio : BSExtraData {
     RadioReferenceData data{};
@@ -67,10 +71,16 @@ struct ExtraDataList : BaseExtraList {
     BSExtraData* GetExtraData(unsigned char);
     Cell* persistent = nullptr;
     Cell* GetPersistentCell() const { return persistent; }
+    TESObjectREFR* GetRandomTeleportMarker();
     TeleportableReference* GetTeleport();
 };
 struct FUN_004182e0_shell : ExtraDataList {
     RadioReferenceData* ExtraDataList_GetRadioData();
+};
+struct TestForm { virtual ~TestForm() = default; };
+struct TESObjectDOOR : TestForm {
+    bool automatic = false;
+    bool IsAutomaticDoor() const { return automatic; }
 };
 struct TESObjectREFR {
     unsigned char prefix[0x40];
@@ -87,6 +97,12 @@ struct TESObjectREFR {
     }
     NiPoint3 pos;
     const NiPoint3* GetPos() const { return &pos; }
+    TestForm* base = nullptr;
+    TestForm* BGSSaveFormBuffer_GetForm() { return base; }
+    NiPoint3 angles;
+    const NiPoint3& GetAngleOnReference() const { return angles; }
+    TESObjectREFR* GetRandomTeleportMarker();
+    TeleportableReference* output = nullptr;
     void GetMapNameForLocation(BSStringT<char>&);
 };
 #include "point_zero_bodies.inl"
@@ -193,8 +209,82 @@ static void CheckDoor()
     std::puts("Win32 radio/teleport chain, position, rotation, missing records and space passed.");
 }
 
+// Supply only the unresolved collaborators for 00519810 in this fixture.
+// Plain C++ hooks test the generated control flow, not the hook ABI.
+namespace FnvGame {
+struct Setting { float v; float* Float() { return &v; } };
+Setting Float34{5}, Float35{2};
+}
+static int allocations;
+static TeleportableReference* ReferenceGetTeleportData(TESObjectREFR* door)
+{
+    ++allocations;
+    return door->output;
+}
+static NiPoint3* ReferenceGetDoorOffset(TESObjectREFR*, NiPoint3* out, float angle)
+{
+    assert(angle == 3.1415927f);
+    out->x = 0; out->y = 1; out->z = -1;
+    return out;
+}
+using GetTeleportDataFn = decltype(&ReferenceGetTeleportData);
+using GetDoorOffsetFn = decltype(&ReferenceGetDoorOffset);
+#include "door_pair.inl"
+
+static void CheckPair()
+{
+    TESObjectREFR a, b, marker;
+    TESObjectDOOR normal, automatic;
+    automatic.automatic = true;
+    a.base = &normal;
+    b.base = &automatic;
+    a.pos = NiPoint3(9, 8, 7);
+    b.pos = NiPoint3(1, 2, 3);
+    marker.pos = NiPoint3(-3, -2, -1);
+    a.angles = NiPoint3(4, 6, -1);
+    b.angles = NiPoint3(5, 7, 1);
+    marker.angles = NiPoint3(-0.0f, -6, 2);
+    TeleportableReference x, y;
+    x.flags = 0x57; y.flags = 0xa9;
+    ExtraTeleport attached(&x);
+    auto link = [&] { TESObjectDOOR_LinkRandomTeleportDoors(&a, &b); };
+    a.m_Extra.pHead = &attached;
+    link();
+    a.m_Extra.pHead = nullptr;
+    b.m_Extra.pHead = &attached;
+    link();
+    assert(allocations == 0);
+    b.m_Extra.pHead = nullptr;
+    a.output = &x;
+    link();
+    assert(allocations == 2 && !x.m_pLinkedDoorReference);
+    b.output = &y;
+    ExtraRandomTeleportMarker tag;
+    Radio radio;
+    radio.pNext = &tag;
+    b.m_Extra.pHead = &radio;
+    assert(!b.GetRandomTeleportMarker());
+    tag.pTeleportMarker = &marker;
+    assert(b.GetRandomTeleportMarker() == &marker && !b.GetTeleport());
+    link();
+    assert(allocations == 4 && x.m_pLinkedDoorReference == &b && y.m_pLinkedDoorReference == &a);
+    assert(!memcmp(&x.position, &marker.pos, 12) && !memcmp(&x.rotation, &marker.angles, 12));
+    assert(y.position.x == 9 && y.position.y == 13 && y.position.z == 2);
+    assert(y.rotation.x == 0 && y.rotation.y == 0 && y.rotation.z == 3.1415927f - 1);
+    b.m_Extra.pHead = nullptr;
+    a.m_Extra.pHead = &radio;
+    link();
+    assert(!memcmp(&y.position, &marker.pos, 12) && !memcmp(&y.rotation, &marker.angles, 12));
+    assert(x.position.x == 1 && x.position.y == 104 && x.position.z == -99);
+    assert(x.rotation.x == 0 && x.rotation.y == 0 && x.rotation.z == 3.1415927f + 1);
+    assert(x.flags == 0x57 && y.flags == 0xa9);
+    assert(radio.pNext == &tag && tag.pTeleportMarker == &marker);
+    std::puts("Win32 paired doors: existing links, failed allocation, marker and offset paths passed.");
+}
+
 int main()
 {
+    CheckPair();
     CheckDoor();
     CheckCells();
 

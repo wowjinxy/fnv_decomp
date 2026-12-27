@@ -23,6 +23,14 @@ def record_include(depth=''):
 
 
 def reference(text):
+    text = block(text, 'namespace fnv_00569b20 {', 'namespace fnv_0056b1d0 {',
+                 '// 00569B20: borrow the marker from this reference, not from its destination.\n'
+                 'TESObjectREFR* TESObjectREFR::GetRandomTeleportMarker()\n'
+                 '{\n    return GetExtraData()->GetRandomTeleportMarker();\n}\n\n')
+    text = edit(text, '    RemapRef* TESObjectREFR_GetRandomTeleportMarker();\n', '')
+    text = edit(text, 'RemapRef* ownerPos = TESObjectREFR_GetRandomTeleportMarker();',
+                'auto* ownerPos = reinterpret_cast<RemapRef*>(\n'
+                '                    reinterpret_cast<::TESObjectREFR*>(this)->GetRandomTeleportMarker());')
     text = block(text, 'namespace fnv_00578870 {', '}  // namespace fnv_00578870',
                  '#include "fnv_reference_map_name.inl"\n')
     text = edit(text, '}  // namespace fnv_00578870', '')
@@ -45,11 +53,13 @@ def port_doors(text, path):
         text = edit(text, '    ExtraRadioData* GetExtraRadioData();',
                     '    void GetMapNameForLocation(::BSStringT<char>&);\n'
                     '    TeleportableReference* GetTeleport();\n'
+                    '    TESObjectREFR* GetRandomTeleportMarker();\n'
                     '    const NiPoint3& GetLinkedDoorTeleportPosition();\n'
                     '    const NiPoint3& GetLinkedDoorTeleportRotation();\n'
                     '    void* GetSpace();')
     elif path == 'include/ExtraDataList.h':
-        text = edit(text, '    ExtraRadioData* GetExtraRadioData();', '    TeleportableReference* GetTeleport();')
+        text = edit(text, '    ExtraRadioData* GetExtraRadioData();',
+                    '    TeleportableReference* GetTeleport();\n    TESObjectREFR* GetRandomTeleportMarker();')
     elif path == SHARED + RECORD:
         text = edit(text, '    TESForm* GetTeleportDestinationForm(void);',
                     '    void GetTeleportCellMapName(::BSStringT<char>&);\n    TESForm* GetTeleportDestinationForm(void);')
@@ -67,6 +77,14 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
         text = edit(text, 'ExtraRadioData* TESObjectREFR::GetExtraRadioData()', 'TeleportableReference* TESObjectREFR::GetTeleport()')
         text = edit(text, 'return GetExtraData()->GetExtraRadioData();', 'return GetExtraData()->GetTeleport();')
     elif path == SHARED + 'extradatalist.cpp':
+        text = block(text, 'struct FUN_0041e220_StandIn : BaseExtraList', 'struct FUN_0041eff0\n',
+                     '#include "ExtraRandomTeleportMarker.h"\n'
+                     'static_assert(sizeof(ExtraRandomTeleportMarker) == 0x10);\n'
+                     'static_assert(offsetof(ExtraRandomTeleportMarker, pTeleportMarker) == 0xC);\n'
+                     '// 0041E220: type 3B stores the reference directly, unlike type 2B.\n'
+                     'TESObjectREFR* ExtraDataList::GetRandomTeleportMarker()\n'
+                     '{\n    auto* extra = static_cast<ExtraRandomTeleportMarker*>(BaseExtraList::GetExtraData(0x3B));\n'
+                     '    return extra ? extra->pTeleportMarker : nullptr;\n}\n\n')
         text = block(text, 'struct FUN_00418460_shell : public ExtraDataList', 'struct MapMarkerData;',
                      '#include "ExtraTeleport.h"\n#include "fnv_extra_teleport.inl"\n\n')
     elif path == SHARED + 'tesobjectrefr.cpp':
@@ -103,6 +121,39 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
         text = edit(text, '*reinterpret_cast<NiPoint3*>(\n'
                     '                    reinterpret_cast<QuestDialogueInfo*>(a00->GetExtraRadioData())->GetInfoArray())',
                     'a00->GetTeleport()->position')
+    elif path == 'src/staging/blk_00500000_od.cpp':
+        # 00519810 checks both existing links before it attempts either
+        # allocation. ReferenceGetTeleportData is actually AddTeleport,
+        # not the read-only 00568E50 used for the two checks.
+        text = block(text, 'class NiPoint3Init : public NiPoint3',
+                     '// These nonvirtual helpers', record_include('../fallout_shared/') + '\n')
+        text = edit(text, 'extern "C" void ReferenceGetDoorData();\n', '')
+        text = edit(text, 'extern "C" void ReferenceGetDoorMarker();\n', '')
+        text = edit(text, 'typedef TESObjectREFR* (__thiscall *GetDoorMarkerFn)(TESObjectREFR*);\n', '')
+        text = edit(text, 'typedef void* (__thiscall *GetDoorDataFn)(TESObjectREFR*);\n', '')
+        text = edit(text, 'extern "C" void ReferenceGetDoorRotation();\n', '')
+        text = block(text, 'typedef const NiPoint3& (__thiscall *GetDoorRotationFn)',
+                     'float __cdecl BSMAX_00404010(', '\n')
+        for side, door in [('A', 'apDoor2'), ('B', 'apDoor1')]:
+            text = edit(text, f'reinterpret_cast<GetDoorDataFn>(ReferenceGetDoorData)({door})',
+                        door + '->GetTeleport()')
+            text = edit(text, f'reinterpret_cast<GetDoorMarkerFn>(ReferenceGetDoorMarker)({door})',
+                        door + '->GetRandomTeleportMarker()')
+            text = edit(text, f'reinterpret_cast<GetDoorRotationFn>(ReferenceGetDoorRotation)({door})',
+                        door + '->GetAngleOnReference()')
+            dest = 'pTeleportData' + side + '->'
+            # 00537E90, 006F4ED0, 0043A280 write +0, +4, +10h respectively.
+            text = edit(text, dest + f'FUN_00537e90({door});', dest + f'm_pLinkedDoorReference = {door};')
+            text = edit(text, dest + 'FUN_006f4ed0(', dest + 'position = (', 2)
+            text = edit(text, dest + 'SetVec(', dest + 'rotation = (', 2)
+            offset = 'kOffset' + ('B' if side == 'A' else 'A')
+            text = edit(text, f'float {offset}[3];', f'NiPoint3 {offset};')
+            text = edit(text, f'(*reinterpret_cast<NiPoint3*>({offset}))', offset, 2)
+            text = edit(text, f'*reinterpret_cast<NiPoint3*>({offset})', offset)
+            text = edit(text, f'reinterpret_cast<NiPoint3*>({offset})', '&' + offset)
+        text = edit(text, 'reinterpret_cast<GetDoorRotationFn>(ReferenceGetDoorRotation)(pMarkerB)',
+                    'pMarkerB->GetAngleOnReference()', 2)
+        text = edit(text, 'NiPoint3Init(0.0f, 0.0f, ', 'NiPoint3(0.0f, 0.0f, ', 2)
     elif path == 'src/staging/blk_00980000_od.cpp':
         text = edit(text, 'ExtraRadioData* radioData = pRef->GetExtraRadioData();', 'auto* teleport = pRef->GetTeleport();')
         text = edit(text, '!radioData || !reinterpret_cast<GO*>(radioData)->operator unsigned int()',
