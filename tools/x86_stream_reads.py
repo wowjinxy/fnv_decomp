@@ -7,6 +7,89 @@ CORE = 'src/gamebryo2.2/corelibs/'
 MAIN = CORE + 'nimain/'
 READS = '#include "fnv_ni_stream_reads.h"\n'
 ORIGIN = '#include "fnv_file_origin.h"\n'
+CHECKER = '#include "fnv_checkerboard.h"\n'
+
+
+def checkerboard(text, path):
+    if path == MAIN + 'nitexture.cpp':
+        text = block(text, '// Lazy-initialised dispatch', '    unsigned int mode = 1;', '''
+// The PC initializes 011A9600 to 00A62690 and reinstalls it on a null slot.
+FnvTexture::Handler FnvTexture::handler = FnvTexture::DefaultTexture;
+
+// @fnv 0x00a62a10
+NiPixelData* __cdecl FnvTexture::Dispatch(void* source, unsigned type, int)
+{
+    if (!(type & 0x80000000u))
+        return nullptr;
+    if (!handler)
+        handler = DefaultTexture;
+    return handler(source, type);
+}
+
+// @fnv 0x00a62690
+NiPixelData* __cdecl FnvTexture::DefaultTexture(void*, unsigned type)
+{
+    unsigned index = type & 0x7fffffffu;
+    if (index >= 10)
+        return nullptr;
+''')
+        text = edit(text, 'if (!DAT_011f4514[index].value)', 'if (!Cached(index))')
+        text = edit(text, 'case (int)0x8000000', 'case 0x8000000', 8)
+        text = edit(text, 'TextureColor', 'CheckerColor', 19)
+        text = edit(text, 'DAT_011f4514[index].FUN_00a5f860(CreateCheckerboardTexture(&firstColor, &secondColor, DAT_011f4600, mode));',
+                    'Store(index, CreateCheckerboardTexture(firstColor, secondColor, activeFormat, mode));')
+        return CHECKER + edit(text, 'return DAT_011f4514[index].value;', 'return Cached(index);')
+    if path in (CORE + 'niconsolerenderer/niconsolepersistentsrctexturerendererdata.cpp',
+                'src/staging/blk_00e80000_o2.cpp'):
+        # 00E68EF0 and 00E8ABF0 use private views of the borrowed result.
+        if path.startswith(CORE):
+            view = 'FnvResource'
+            decl = 'FnvResource* __cdecl DispatchIfHighBitSet(FnvSource*, unsigned, int);'
+        else:
+            view = 'TextureSurface'
+            decl = 'extern TextureSurface* __cdecl DispatchIfHighBitSet(TextureInput*, unsigned int, int);'
+        text = edit(text, decl, '')
+        text, count = re.subn(r'DispatchIfHighBitSet\(((?:input|source), 0x8000000[4-9], 1)\)',
+                              rf'reinterpret_cast<{view}*>(FnvTexture::Dispatch(\1))', text)
+        if count != 9 or 'DispatchIfHighBitSet' in text:
+            raise ValueError('Check default pixel data dispatch')
+        return CHECKER + text
+    if path == MAIN + 'console/nipoint3_console.cpp':
+        text = edit(text, 'NiPoint3StartupTable gNiPoint3StartupDst = gNiPoint3StartupSrc;',
+                    '#include "fnv_checkerboard_storage.inl"')
+        return ('#define FNV64_NIPOINTER_INLINE_BODIES\n#include "NiPointer.h"\n'
+                '#undef FNV64_NIPOINTER_INLINE_BODIES\n' + text)
+    if path == MAIN + 'nimainsdm.cpp':
+        text = edit(text, 'void __cdecl FUN_00a62110();', '')
+        return CHECKER + edit(text, 'FUN_00a62110();', 'FnvTexture::InitializeFormat();')
+    if path == 'src/staging/blk_00a60000_o2.cpp':
+        return CHECKER + block(text, '// ReleasePendingTable - release', 'struct FUN_00a66960_cls', '''
+// @fnv 0x00a62280
+void __cdecl ReleasePendingTable()
+{
+    for (unsigned i = 0; i != 10; ++i)
+        FnvTexture::Store(i, nullptr);
+}
+
+// @fnv 0x00a622d0
+void FnvTexture::ApplyFormat(const NiPixelFormat& format)
+{
+    activeFormat = format;
+    ReleasePendingTable();
+}
+
+''')
+    if path == 'src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp':
+        text = block(text, '// ReleasePendingTable - release', 'extern MemoryManager _g_memory', '')
+        return CHECKER + block(text, 'struct CheckerColor\n', '// Creates a 32x32 NiPixelData', '')
+    if path == CORE + 'niconsolerenderer/niconsolerenderer.cpp':
+        text = edit(text, 'struct FmtObj { int unk00; int unk04; int unk08; int unk0c; int unk10; };', '')
+        text = edit(text, 'void ApplySettings(FmtObj*);', '')
+        text = edit(text, 'FmtObj* m_apk', 'NiPixelFormat* m_apk', 2)
+        text = edit(text, '*(const NiPixelFormat*)m_apkFormat[i]', '*m_apkFormat[i]')
+        text = edit(text, 'ApplySettings(m_apkFormat[0]);', 'FnvTexture::ApplyFormat(*m_apkFormat[0]);')
+        return CHECKER + edit(text, 'm_apkFormat[0]->unk10;', 'm_apkFormat[0]->m_uiExtraData;')
+    return text
 
 
 def archive_transfers(text):
@@ -104,6 +187,7 @@ def reader_locks(text, bitmap=False):
 
 
 def port_stream_reads(text, path):
+    text = checkerboard(text, path)
     if path == 'src/bssystem/archive.cpp':
         return archive_transfers(text)
     if path == 'src/bssystem/bsfile_ob1_variant.cpp':

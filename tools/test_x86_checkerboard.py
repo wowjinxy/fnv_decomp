@@ -1,0 +1,55 @@
+"""Test Win32 fallback textures without a renderer, using native pixel storage."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from link_x64 import compile_allocator, compile_global_new, is_native_image
+from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+from x64_sources import prepare_selected_tree
+from x86_stream_reads import MAIN
+
+
+def operations():
+    storage = source(MAIN + 'console/nipoint3_console.cpp')
+    texture = source(MAIN + 'nitexture.cpp')
+    settings = source('src/staging/blk_00a60000_o2.cpp')
+    creator = source('src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp')
+    return '\n'.join([
+        storage[storage.index('struct NiPoint3StartupTable'):storage.index('// Normalizes each')],
+        method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
+        method(settings, 'void __cdecl ReleasePendingTable()'),
+        method(settings, 'void FnvTexture::ApplyFormat('),
+        method(creator, 'NiPixelData* __cdecl CreateCheckerboardTexture('),
+        texture[texture.index('FnvTexture::Handler FnvTexture::handler'):texture.index('extern "C" void __cdecl FUN_00a5c0e0')],
+    ])
+
+
+def run():
+    cl, env = find_msvc('x86')
+    with TemporaryDirectory(prefix='checkerboard-') as tmp:
+        out = Path(tmp)
+        generated = out / 'generated'
+        prepare_selected_tree(ROOT, generated, [], 'x86')
+        allocator = compile_allocator(cl, env, out, generated)
+        operators = compile_global_new(cl, env, out, generated)
+        (out / 'checkerboard_bodies.inl').write_text(operations(), encoding='ascii')
+        inc = generated / 'include'
+        for opt in ('Od', 'O2'):
+            image = out / (opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + str(out), '/I' + str(inc), '/Zc:sizedDealloc-', '/Gy',
+                            '/FI' + str(inc / 'fnv_x64.h'), allocator, operators,
+                            ROOT / 'tools/x64/checkerboard_smoke.cpp', '/Fe:' + str(image),
+                            '/link', '/OPT:REF', '/INCREMENTAL:NO', '/MACHINE:X86'],
+                           cwd=tmp, env=env, check=True)
+            if not is_native_image(image, 'x86'):
+                raise RuntimeError('Expected a Win32 checkerboard test')
+            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            release_image(image)
+            print(f'Win32 /{opt}: checkerboard pixels, dispatch, format and release passed')
+
+
+if __name__ == '__main__':
+    run()

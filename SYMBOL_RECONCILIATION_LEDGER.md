@@ -8001,3 +8001,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: check image format globals against their PC initializers.
   Link log SHA256: 32dbcfcbb865a7d6f62d2b69cd68af8ac5f8cba7ac28626235463422255fe837.
+
+### 2026-12-27: Win32 Gamebryo fallback textures
+
+* FB5820/FB5860 initialize ten smart pointers then the active pixel
+  format. The rebuilt CRT table preserves that order. 00A62110 copies
+  all 68 bytes of the 011AA2A0 descriptor into 011F4600 at SDM startup.
+  Source data verified byte-for-byte. 00A622D0 replaces it before
+  clearing slots 0..9; 00A62280 releases without overwriting the format.
+* 011A9600 starts at 00A62690. 00A62A10 gates on the high bit; the handler
+  masks only the slot index. Connected both users to the same dispatch,
+  preserving all 18 compiled calls and all instruction bytes in 1318,
+  1322, 1452 and 2896. 00A62330 receives two colors, format and face
+  count. 00A5F860 retains via NiPointer; lookup returns a borrowed pointer.
+* test_x86_checkerboard /Od and /O2: 30,720 pixels per run across all
+  ten variants, cache hits, bounds, six-face data, external retention,
+  callback order and final object count passed. Native allocator and
+  pixel storage. CPU test, not presentation or a startup run.
+* Strict ncmp27xx -> ncmp27xy: 117472 -> 117460 (-12), 150476 -> 150464
+  mentions, startup 1387 -> 1385 (format init, pending table), 7197
+  sections / 3020 inputs. No additions; same 525 duplicate names. CRT and
+  Gamebryo 0/0 passed. Still LNK1120. Next: the six image format globals.
+  Link log SHA256: 115fadbef0454542030588ef754a272da5d2d24d9febd91842813ee7b21200cc.
