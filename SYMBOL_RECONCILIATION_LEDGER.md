@@ -8685,3 +8685,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120, 3020 inputs, same 1383 startup blockers, 7203 sections.
   Next: C6 ragdoll and DE shape-display variants. Win32 only.
   Link log SHA256: a821fd0d5cc8bc8c495733ae1a414f6a6e02b325df607c9d5e7b814c46e0e8ef.
+
+### 2026-12-27: Win32 ragdoll, quaternion and display copies
+
+* Keep the C6 conversion, bone limit and quaternion methods in 2777
+  and four DE methods in 2856. Identical emitted bodies and targets,
+  including both C data getters (011B9490 and 0126A4A8). Rebuilt seven
+  units; 1423 retained decorated routines matched, no lost names.
+* Strict ncmp27zsr -> ncmp27zss: 374 -> 366 duplicate names (641 -> 621
+  reports), unchanged 117145 unresolved names (149777 mentions).
+  Same 1383 startup blockers, 7203 sections. No additions. LNK1120,
+  3020 inputs. Gamebryo 0/0 and CRT passed; no Bethesda input changed.
+  AABB and kd-tree tests /Od and /O2 passed. Next: viewer and world
+  listener thunks. No x64 claim.
+  Link log SHA256: 0d40faf72050f69eba9799552882c026228db1fc5bcc39517aae080bfd105360.

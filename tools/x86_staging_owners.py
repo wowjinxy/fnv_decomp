@@ -1,12 +1,27 @@
-"""Win32 method ownership for two staging blocks and the contact viewer."""
+"""Win32 method ownership for staging blocks and the contact viewer."""
 import hashlib
 
 from x86_curve_owners import definition
 
 
 CC = 'src/staging/blk_00cc0000_o2'
+C6 = 'src/staging/blk_00c60000_od_o2_nood_variant'
+DE = 'src/staging/blk_00de0000_o2'
 E0 = 'src/staging/blk_00e00000_o2'
 VIEW = 'src/havok/physics/utilities/visualdebugger/viewer/collide/hkpcontactpointviewer'
+
+C6_SIGS = (
+    'DST* __cdecl HK2NI_00c74d50(',
+    '__declspec(noinline) void P064Quaternion::setMul(',
+    '__declspec(noinline) void P064Quaternion::setMulInverse(',
+    '__declspec(noinline) float P064Controller::bhkRagdollController_LimitBoneRot(',
+)
+DE_SIGS = (
+    'extern "C" hkClass* __cdecl Object_GetGlobalObjectAddress_00df64c0(',
+    'void __thiscall S_00dfc110_vt::m0(',
+    'extern "C" __m128 __cdecl Object_GetDAT_011b9490_00df2740(',
+    '__declspec(noinline) void S00de0fe0_Arr::hkpShapeDisplayBuilder_hkpShapeDisplayBuilderEnvironment_',
+)
 
 CC_METHODS = (
     'G9410::~G9410(',
@@ -41,12 +56,22 @@ E0_FULL = (E0_METHODS, '9dfa57f1cd87ce1c7630eda30d564d2fe0e2b584d5c3cd387ec08884
 # DE2950 and DE2980 in the base viewer preserve the original listener
 # adjustment and null case. Keep the RTM-only displayArrow routine.
 VIEW_BASE = (*VIEW_METHODS[:2], '__declspec(noinline) ' + VIEW_METHODS[2], *VIEW_METHODS[3:])
+C6_GROUP = (C6_SIGS, 'dd9acf2e0d26f34a401a9a7c6f753a93017bd62e2db8a8057a0e7f2c18a66bc1')
+DE_GROUP = (DE_SIGS, '0510dd1b02f4da691d6ba9d23cfdb3af979bfd4ef3f335395665ee36a37d914f')
 OWNERS = {
+    C6 + '.cpp': C6_GROUP,
+    DE + '.cpp': DE_GROUP,
     CC + '.cpp': (CC_METHODS, '9c0e1eadbaf15ecf75444493463f68797769977b758648ae0549aa7550bc8b34'),
     E0 + '.cpp': E0_FULL,
     VIEW + '.cpp': (VIEW_BASE, '5d16f71c17e4ff64bd1c21fc56a5d3f318e739e651f9d38ccf1eb437e70234da'),
 }
 COPIES = {
+    C6 + '_iso_variant.cpp': C6_GROUP,
+    C6 + '_rtm_variant.cpp': C6_GROUP,
+    DE + '_gs_ehsc_nogs_noehsc_variant.cpp': (
+        DE_SIGS, '4a1230184f382c95a66549b7a1433b0961fb6f16acaa410b1cd2da829807925c'),
+    DE + '_gs_nogs_variant.cpp': DE_GROUP,
+    DE + '_gs_nogs_variant_rtm_variant.cpp': DE_GROUP,
     CC + '_decl_variant.cpp': ((CC_METHODS[1], CC_METHODS[4]),
                               'c938b1a9de7e65788df72514f182a7c4bd0b638b8a2c81df41aa071f3aaaf843'),
     CC + '_gs_nogs_variant.cpp': CC_COPY,
