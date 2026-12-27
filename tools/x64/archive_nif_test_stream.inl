@@ -23,10 +23,13 @@ NiUpdateData::NiUpdateData() : fTime(0), pad1(0), pad2(0), pad3(0), pad4(0), pad
 #define UNTESTED_SCENE(method) method { std::abort(); }
 UNTESTED_SCENE(NiObject* NiAVObject::MakeClone(CloningProcess&))
 UNTESTED_SCENE(void NiObjectNET::ProcessClone(CloningProcess&))
+#if !defined(_M_IX86)
 UNTESTED_SCENE(void NiAVObject::SetMaterialNeedsUpdate(bool))
 UNTESTED_SCENE(void NiAVObject::SetDefaultMaterialNeedsUpdateFlag(bool))
-UNTESTED_SCENE(void NiAVObject::SetSelectiveUpdateFlags(bool&, bool, bool&))
 UNTESTED_SCENE(void NiAVObject::UpdateEffectsDownward(NiDynamicEffectState*))
+UNTESTED_SCENE(void NiNode::UpdateUpwardPass())
+#endif
+UNTESTED_SCENE(void NiAVObject::SetSelectiveUpdateFlags(bool&, bool, bool&))
 UNTESTED_SCENE(void NiAVObject::PreAttachUpdate(NiNode*, NiUpdateData&))
 UNTESTED_SCENE(void NiAVObject::PreAttachUpdateProperties(NiNode*))
 UNTESTED_SCENE(void NiAVObject::FinalizeAttachUpdate(NiNode*))
@@ -36,6 +39,5 @@ UNTESTED_SCENE(void NiNode::UpdateDownwardPass(NiUpdateData&, unsigned))
 UNTESTED_SCENE(void NiNode::UpdateSelectedDownwardPass(NiUpdateData&, unsigned))
 UNTESTED_SCENE(void NiNode::UpdatePropertiesDownwardPass(NiPropertyState*))
 UNTESTED_SCENE(void NiNode::UpdateTransformAndBounds(NiUpdateData&))
-UNTESTED_SCENE(void NiNode::UpdateUpwardPass())
 #undef UNTESTED_SCENE
 

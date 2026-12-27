@@ -762,6 +762,32 @@ static void CheckScenePasses()
     child.Update(data);
     child.UpdateSelected(data);
     CHECK(child.normal == 2 && child.selected == 2 && a.upward == 1 && b.upward == 1);
+
+    struct BoundProbe final : NiNode {
+        BoundProbe() : NiNode(0) {}
+        NiNode* nextParent = nullptr;
+        unsigned calls = 0;
+        void UpdateWorldBound() override {
+            ++calls;
+            m_pkParent = nextParent;
+        }
+    } bounds;
+    bounds.m_pkParent = &a;
+    bounds.nextParent = &b;
+    bounds.UpdateUpwardPass();
+    CHECK(bounds.calls == 1 && a.upward == 2 && b.upward == 1);
+    bounds.nextParent = nullptr;
+    bounds.UpdateUpwardPass();
+    bounds.UpdateUpwardPass();
+    CHECK(bounds.calls == 3 && a.upward == 2 && b.upward == 2);
+    unsigned char snapshot[sizeof(bounds)];
+    std::memcpy(snapshot, &bounds, sizeof(bounds));
+    for (bool value : {true, false}) {
+        bounds.SetMaterialNeedsUpdate(value);
+        bounds.SetDefaultMaterialNeedsUpdateFlag(value);
+        bounds.UpdateEffectsDownward(nullptr);
+        CHECK(!std::memcmp(snapshot, &bounds, sizeof(bounds)));
+    }
 }
 
 static void CheckPostLink()

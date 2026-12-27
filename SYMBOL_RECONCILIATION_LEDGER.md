@@ -5201,3 +5201,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions, 7180 sections. LNK1120, no game image. Next: NiNode
   upward dispatch and NiAVObject material flags on the startup path.
   Link log SHA256: 5848b174e85c53dfd3643510acf162920131f25ad7f7d2728ff7070f88798108.
+
+### 2026-12-27: Win32 upward scene bounds and base material/effect slots
+
+* PC 00A5DB30 snapshots the parent at +18 before dispatching bounds
+  (+BC), then uses the saved parent for +FC. BSMultiBoundNode C3A5E0
+  enters this routine directly before its own bounds dispatch. PC
+  NiAVObject, NiNode, NiGeometry and NiTriShape tables point slots
+  37, 38 and 45 at 00A89AF0 (ret 4); all three base bodies match.
+* Removed four Win32 test substitutes. Scene /Od and /O2 passed parent
+  capture across reparenting, state preservation and lifetime checks.
+  Rebuilt native scene support only; archive inputs unchanged.
+* nigr27a -> niup27a, 3020 inputs: 119472 -> 119468 unresolved (-4,
+  88 mentions), none added, duplicates identical (533). Depth six
+  1421 -> 1417, none added, 7180 sections. LNK1120, no game image.
+  Next: check property propagation and downward scene passes.
+  Link log SHA256: 35bac024c1ceb9dd7c8797bc98a0111ce1d64b2da6e24627b8004df7b6f3a40e.

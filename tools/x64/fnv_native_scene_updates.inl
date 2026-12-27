@@ -20,6 +20,21 @@ void NiAVObject::UpdateSelected(NiUpdateData& data)
     if (m_pkParent)
         m_pkParent->UpdateUpwardPass();
 }
+
+// 00A5DB30: unlike the entry passes, snapshot the parent BEFORE bounds.
+void NiNode::UpdateUpwardPass()
+{
+    NiNode* parent = m_pkParent;
+    UpdateWorldBound();
+    if (parent)
+        parent->UpdateUpwardPass();
+}
+
+// PC NiAVObject 0109B00C and NiNode 0109B5AC slots 37, 38, 45
+// all target 00A89AF0 (ret 4), also on NiGeometry and NiTriShape.
+void NiAVObject::SetMaterialNeedsUpdate(bool) {}
+void NiAVObject::SetDefaultMaterialNeedsUpdateFlag(bool) {}
+void NiAVObject::UpdateEffectsDownward(NiDynamicEffectState*) {}
 #endif
 
 // PC 0x00a5d7c0, property slot 36. Fetch the next controller after Update.
