@@ -6976,3 +6976,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: 009F8570
   threat enumeration, array construction and 008BE280 cache helpers.
   Link log SHA256: 3bcf7944450375b0db94beac9cc1ba645f497c1e271ee667a5e5e127a712a78f.
+
+### 2026-12-27: Win32 process cache, pathing width and paralysis
+
+* Verified PC targets for the cache calls in units 254/316/1083/2695.
+  00884920 tests process+2C; 00884940 forwards to 00884970 to clear
+  validity bits at +44, 008848C0 sets them and 00884E90 tests for
+  no overlap. The four apparent drowning probes invalidate speeds.
+* 008BE280/2F0 width: mask 2, field and owner slot +04. 008BE4F0/5A0
+  paralysis: mask 20, field and slot +1C, compare to zero (01012060).
+  Confirmed both rebuilt outer methods use process +68 and owner +A8;
+  the previous generated paralysis fallback used +68 for both.
+* All four files built. 95 redirected flag calls in otherwise byte-stable
+  callers. test_x86_actor_cache and test_x86_request_origin passed /Od
+  and /O2, including all 32 bits and isolated virtual owner fallbacks.
+  CRT checks and Gamebryo base 0/0 passed. No modular inputs changed.
+* Strict ncmp27vk -> ncmp27vl: 118124 -> 118039 (-85), 151658 -> 151572
+  mentions. No additions. Unchanged 526 duplicate names and 1389 startup
+  names (7192 sections / 3020 inputs). Still LNK1120. Next: 008BE1B0
+  and the remaining actor value wrappers with incorrect return types.
+  Link log SHA256: 7c083c6f4500d7bc9f39ebf86677159281d5d2394c4bd9f475389633e28cf080.
