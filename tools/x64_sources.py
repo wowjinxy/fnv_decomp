@@ -163,6 +163,7 @@ from x86_actor_callbacks import port_actor_callbacks
 from x86_actor_skills import port_actor_skills
 from x86_npc_class import port_npc_class
 from x86_form_stream import port_form_stream
+from x86_stream_reads import port_stream_reads
 from x86_detection import port_detection
 from x86_program_flow import port_program_flow
 from x86_hk_pack_reserve import port_pack_reserve
@@ -1373,6 +1374,7 @@ def port_source(source, relative, arch='x64'):
         result = port_actor_skills(result, relative)
         result = port_npc_class(result, relative)
         result = port_form_stream(result, relative)
+        result = port_stream_reads(result, relative)
         result = port_detection(result, relative)
         result = port_program_flow(result, relative)
         result = port_pack_reserve(result, relative)

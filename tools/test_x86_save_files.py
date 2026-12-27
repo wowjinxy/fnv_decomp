@@ -20,7 +20,12 @@ def run():
     sequence = source(SHARED + 'bsanimgroupsequence.cpp')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     lists = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
+    scalar = source('src/staging/blk_00a40000_o2.cpp')
+    cache = source('src/gamebryo2.2/corelibs/nimain/nigpuprogramcache.cpp')
     operations = [
+        method(scalar, 'void __cdecl ReadStreamBool('),
+        method(scalar, 'void __cdecl NiStreamLoadBinary_00a575b0('),
+        method(cache, 'void __cdecl AdvancePosition(NiBinaryStream* apState,'),
         method(source(SHARED + 'tesfile.cpp'), 'int __fastcall BSFile_Tell(char* _this)'),
         next(line for line in manager.splitlines() if line.startswith('bool TESSaveLoadGame::GetLoading()')),
         method(source(SHARED + 'tesfile.cpp'), 'int BSFile::NiBinaryStream_Write('),
@@ -57,6 +62,7 @@ def run():
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_file_streams.inl"
 #include "fnv_file_origin.h"
+#include "fnv_ni_stream_reads.h"
 static_assert(FnvFileOrigin::End == SEEK_END);
 static_assert(FnvFileOrigin::Begin == SEEK_SET && FnvFileOrigin::Current == SEEK_CUR);
 #include "fnv_native_legacy_stream.inl"
@@ -118,7 +124,41 @@ int (_sprintf_s)(char* dst, int size, const char* fmt, ...) {
 }
 }
 
+static unsigned step;
+static unsigned __cdecl ReadCache(NiBinaryStream* self, void* dst, unsigned bytes,
+                                  unsigned* width, unsigned count)
+{
+    const unsigned sizes[] = {0, 5, 1, 4, 4};
+    const unsigned offsets[] = {0, 0, 5, 6, 10};
+    assert(step < 5 && count == 1 && bytes == sizes[step]);
+    assert(*width == (step >= 3 ? 4 : 1) && self->GetPosition() == offsets[step]);
+    const unsigned got = step == 4 ? 2 : bytes;
+    if (got) memset(dst, step == 2 ? 1 : 0x5a, got);
+    ++step;
+    return got;
+}
+
+static void CheckCacheReads()
+{
+    NiBinaryStream stream;
+    stream.m_pfnRead = ReadCache;
+    char signature[6]{};
+    AdvancePosition(&stream, signature, 0);
+    AdvancePosition(&stream, signature, 5);
+    assert(!strcmp(signature, "ZZZZZ"));
+    bool flag = false;
+    ReadStreamBool(stream, flag);
+    assert(flag);
+    unsigned version = 0;
+    NiStreamLoadBinary_00a575b0(stream, version);
+    assert(version == 0x5a5a5a5a);
+    version = 0x12340000;
+    NiStreamLoadBinary_00a575b0(stream, version);
+    assert(version == 0x12345a5a && stream.GetPosition() == 12 && step == 5);
+}
+
 int main() {
+    CheckCacheReads();
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
     g_TESSaveLoadGame = &manager;
@@ -289,6 +329,13 @@ int main() {
         assert(tell() == 23);
         file.Seek(0, FnvFileOrigin::Begin);
         assert(tell() == 0);
+        NiBinaryStream& input = file;
+        input.Seek(3, FnvFileOrigin::Current);
+        unsigned first = 0;
+        NiStreamLoadBinary_00a575b0(input, first);
+        assert(first == expected[0] && input.GetPosition() == 7 && tell() == 7);
+        input.Seek(12, FnvFileOrigin::Current);
+        assert(tell() == 19);
         file.Seek(3, FnvFileOrigin::End);
         assert(tell() == sizeof(expected));
         file.Seek(0, FnvFileOrigin::End);

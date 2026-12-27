@@ -7931,3 +7931,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 3a9eae525b2dc73bf96ab550dbee59f9b3190d13b9932fe89a6590fa58822e28.
+
+### 2026-12-27: Win32 Gamebryo texture and GPU cache reads
+
+* Matched seven DDS reads and one cache version to 00A575B0. Cache
+  signature and flag use 00A8D8B0 and 00A57580 respectively; four palette
+  transfers use the same byte reader. All call +8 with a single width and
+  advance +4 by actual bytes. Preserved the zero-size byte callback.
+  Seven relative seeks across DDS/TGA/BMP and NiFile use 010A2484 = 1.
+* test_x86_save_files /Od and /O2 passed width, zero, partial and real
+  file reads and file-backed relative seeks. The NiBinaryStream helper
+  forwards file receivers to slot +0x14; no claim for other streams or
+  complete image decoding. Next: archive relative reads and palette owner.
+* Strict ncmp27xt -> ncmp27xu: 117489 -> 117484 (-5), 150506 -> 150497
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: 270b34ea2674f927513a2756a42a7be4271e7e31298060be4dfc3f9c62fb6a55.
