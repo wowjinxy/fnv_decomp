@@ -22,7 +22,36 @@ void NiStream::ReadLinkID() { std::abort(); }
 void NiStream::WriteFixedString(const NiFixedString&) { std::abort(); }
 void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned char, unsigned*) { std::abort(); }
 
+#include "NiDevImageConverter.h"
 #include "checkerboard_bodies.inl"
+
+static void CheckPackedColors()
+{
+    using F = NiPixelFormat;
+    F rgb565{F::FORMAT_RGB, 16, {F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
+        {F::COMP_GREEN, F::REP_FIXED, 6, true, 0}, {F::COMP_RED, F::REP_FIXED, 5, true, 0},
+        {F::COMP_EMPTY, F::REP_UNKNOWN, 0, true, 0}};
+    F argb1555 = rgb565;
+    argb1555.m_eFormat = F::FORMAT_RGBA;
+    argb1555.m_akComponents[1].m_ucBits = 5;
+    argb1555.m_akComponents[3] = {F::COMP_ALPHA, F::REP_FIXED, 1, true, 0};
+    assert(NormalizePixelFormat(rgb565).m_ucBitsPerPixel == 24);
+    assert(NormalizePixelFormat(argb1555).m_ucBitsPerPixel == 32);
+    assert(NormalizePixelFormat(FnvPixel::Pal4).m_ucBitsPerPixel == 4);
+    const ChannelInfo rgb(rgb565), rgba(argb1555);
+    assert(!rgb.m_uiAlphaMask && rgb.m_ucAlphaSourceShift == 8);
+    auto five = [](unsigned n) { return ((n & 31) << 3) | ((n & 31) >> 2); };
+    for (unsigned p = 0; p < 65536; ++p) {
+        const unsigned g = (p >> 5) & 63;
+        assert(Expand<0>(p, rgb) == five(p >> 11));
+        assert(Expand<1>(p, rgb) == ((g << 2) | (g >> 4)));
+        assert(Expand<2>(p, rgb) == five(p));
+        assert(Expand<0>(p, rgba) == five(p >> 10));
+        assert(Expand<1>(p, rgba) == five(p >> 5));
+        assert(Expand<2>(p, rgba) == five(p));
+        assert(Expand<3>(p, rgba) == ((p & 0x8000) ? 255 : 0));
+    }
+}
 
 static unsigned released;
 struct Observed : NiPixelData
@@ -41,6 +70,7 @@ struct Observed : NiPixelData
 int main()
 {
     using namespace FnvTexture;
+    CheckPackedColors();
     using F = NiPixelFormat;
     const F* indexed[] = {&FnvPixel::Pal4, &FnvPixel::Pal4Alpha, &FnvPixel::Pal8, &FnvPixel::Pal8Alpha};
     for (unsigned i = 0; i < 4; ++i) {

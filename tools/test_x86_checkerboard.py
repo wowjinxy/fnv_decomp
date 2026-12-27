@@ -15,10 +15,16 @@ def operations():
     storage = source(MAIN + 'console/nipoint3_console.cpp')
     texture = source(MAIN + 'nitexture.cpp')
     settings = source('src/staging/blk_00a60000_o2.cpp')
+    convert = source(MAIN + 'nidevimageconverter.cpp')
+    dds = source(MAIN + 'niddsreader.cpp')
     creator = source('src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp')
     return '\n'.join([
         storage[storage.index('#include "fnv_pixel_formats.inl"'):storage.index('// Normalizes each')],
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
+        method(convert, 'static inline unsigned char FindComponentBits('),
+        method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),
+        method(dds, 'NiPixelFormat __stdcall NormalizePixelFormat('),
+        dds[dds.index('using ChannelInfo ='):dds.index('// Reads packed pixel data from stream')],
         method(settings, 'void __cdecl ReleasePendingTable()'),
         method(settings, 'void FnvTexture::ApplyFormat('),
         method(creator, 'NiPixelData* __cdecl CreateCheckerboardTexture('),

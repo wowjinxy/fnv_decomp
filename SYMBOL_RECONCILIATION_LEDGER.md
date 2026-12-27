@@ -8042,3 +8042,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs. No additions, same 525 duplicates. Still LNK1120. Next: DDS
   packed channel layout; private pixel constructor views stay separate.
   Link log SHA256: 42bae7e1d4a956fab6f31df4dfc6cab3ceb64b308ae22e7f621e2ba8354f9dc4.
+
+### 2026-12-27: Win32 DDS channel layout
+
+* 00A8C15D calls the const GetMask(int) at 00A62190; 00A8CCA6 calls
+  NiDevImageConverter::PixelFormatBitLayout (00A779B0). Its four pairs
+  of calls to 00A62190 and 00A62230 populate 4 masks and 8 shift bytes.
+  Replaced the private access and layout types. Checks enforce size 24
+  and shift offsets 16/20. All seven channel expansion calls retained.
+  The 814-byte reader differs only in local stack placement and call
+  relocations; the 38 other retained external bodies kept all bytes.
+* test_x86_checkerboard /Od and /O2 passed all 65536 RGB565 inputs and
+  all 65536 ARGB1555 inputs, missing alpha, normalization and existing
+  fallback texture checks. Not a file-loading or GPU test.
+* Strict ncmp27xz -> ncmp27ya: 117440 -> 117437 (-3), 150432 -> 150429
+  mentions. No additions, same 525 duplicates and 1384 startup names;
+  7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: NiPixelData construction in the texture codec.
+  Link log SHA256: dcfda1d8d19daae186a42a766a4659c70a3981a6cbe777b1bd2c014b97c3dc50.

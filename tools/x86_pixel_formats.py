@@ -1,7 +1,7 @@
 """Win32 views of the Gamebryo pixel descriptors at 011AA180..011AA32B."""
 import re
 
-from x86_doors import edit
+from x86_doors import block, edit
 
 MAIN = 'src/gamebryo2.2/corelibs/nimain/'
 USERS = {
@@ -27,7 +27,36 @@ NAMES = {
 }
 
 
+def dds_bits(text):
+    # 00A8C15D -> 00A62190, 00A8CCA6 -> 00A779B0. The PC reader uses
+    # NiDevImageConverter's layout directly, not a separate FormatAccess.
+    text = block(text, 'struct NiPixelFormatMaskView : NiPixelFormat',
+                 '// Returns a canonical NiPixelFormat', '')
+    text = edit(text, 'static_cast<NiPixelFormatMaskView&>(aFormat).GetMask(3)',
+                'static_cast<const NiPixelFormat&>(aFormat).GetMask(3)')
+    text = block(text, 'struct FormatAccess\n', '    unsigned int acc = 0;', '''
+using ChannelInfo = NiDevImageConverter::PixelFormatBitLayout;
+static_assert(sizeof(ChannelInfo) == 24);
+static_assert(offsetof(ChannelInfo, m_ucRedDestinationShift) == 16);
+static_assert(offsetof(ChannelInfo, m_ucRedSourceShift) == 20);
+
+template <int C> static inline unsigned char Expand(unsigned int raw, const ChannelInfo& ci)
+{
+    static_assert(C >= 0 && C < 4);
+    const unsigned char bits = C == 0 ? ci.m_ucRedSourceShift : C == 1 ? ci.m_ucGreenSourceShift :
+                               C == 2 ? ci.m_ucBlueSourceShift : ci.m_ucAlphaSourceShift;
+    const unsigned char shift = C == 0 ? ci.m_ucRedDestinationShift : C == 1 ? ci.m_ucGreenDestinationShift :
+                                C == 2 ? ci.m_ucBlueDestinationShift : ci.m_ucAlphaDestinationShift;
+    const unsigned mask = C == 0 ? ci.m_uiRedMask : C == 1 ? ci.m_uiGreenMask :
+                          C == 2 ? ci.m_uiBlueMask : ci.m_uiAlphaMask;
+    unsigned int v = (raw & mask) >> shift;
+''')
+    return '#include "NiDevImageConverter.h"\n#include <cstddef>\n' + text
+
+
 def pixel_formats(text, path):
+    if path == MAIN + 'niddsreader.cpp':
+        text = dds_bits(text)
     if path == 'include/NiPixelFormat.h':
         return edit(text, '    NiPixelFormat() throw();', '''    NiPixelFormat() throw();
     constexpr NiPixelFormat(Format fmt, unsigned char bpp, NiComponentSpec c0,
