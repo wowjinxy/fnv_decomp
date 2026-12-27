@@ -347,6 +347,46 @@ bool TESSaveLoadGame::GetRevertBefore()
     return text
 
 
+def temporary_buffers(text):
+    # The cursor at +14h advances during I/O; free the original argument.
+    # 0085EF80 queued buffers instead carry a length prefix and map ownership.
+    text = block(text, 'namespace fnv_00858700 {', 'extern "C" void __cdecl FUN_00ecbf20', '''// @fnv 0x00858700
+static_assert(offsetof(TESSaveLoadGame, m_pBuffer) == 0x14);
+void TESSaveLoadGame::DestroyBuffer(void* apBuffer)
+{
+    ::operator delete(apBuffer);
+    m_pBuffer = nullptr;
+}
+
+''')
+    text = block(text, 'struct SaveMemory\n', '// Allocates size bytes with operator new', '')
+    text = edit(text, 'void* SaveMemory::TESSaveLoadGame_CreateBuffer(unsigned int aiSize)',
+                'void* TESSaveLoadGame::CreateBuffer(unsigned int aiSize)')
+    text = edit(text, '    buffer = operator new(aiSize);\n    if (!buffer)',
+                '    m_pBuffer = static_cast<char*>(::operator new(aiSize));\n    if (!m_pBuffer)')
+    text = edit(text, '    ProgramFlow(DAT_01080750);\n    return buffer;',
+                '    ProgramFlow(DAT_01080750);\n    return m_pBuffer;')
+    manager = 'reinterpret_cast<::TESSaveLoadGame*>(this)->'
+    text = block(text, 'struct FUN_00858600_class\n', 'struct FUN_009755b0_class\n', '')
+    text = edit(text, '((FUN_00858600_class*)this)->TESSaveLoadGame_CreateBuffer(ptempBuffer)',
+                manager + 'CreateBuffer(reinterpret_cast<unsigned>(ptempBuffer))')
+    text = edit(text, '((FUN_00858700_class*)this)->FUN_00858700(ptempBuffer2)', manager + 'DestroyBuffer(ptempBuffer2)')
+    text = edit(text, '((SLGStub*)this)->FUN_00858700(ptempbuffer)', manager + 'DestroyBuffer(ptempbuffer)')
+    text = edit(text, 'this->TESSaveLoadGame_CreateBuffer(isize9)', 'CreateBuffer(isize9)')
+    text = edit(text, 'this->FUN_00858700(ptempBuffer2)', 'DestroyBuffer(ptempBuffer2)')
+    for decl, count in (('void* TESSaveLoadGame_CreateBuffer(unsigned int);', 2),
+                        ('void* TESSaveLoadGame_CreateBuffer(int);', 1),
+                        ('void FUN_00858700(void*);', 3),
+                        ('int __thiscall TESSaveLoadGame_CreateBuffer(int aiSize);', 1),
+                        ('void __thiscall FUN_00858700(int apBuffer);', 1)):
+        text = edit(text, '    ' + decl + '\n', '', count)
+    for var in ('v34', 'v38', 'v3c4', 'v405', 'v444', 'v48'):
+        text = edit(text, f'    int {var};', f'    void* {var};')
+        text = edit(text, f', reinterpret_cast<void*>({var}), w4);', f', {var}, w4);')
+    text = edit(text, 'TESSaveLoadGame_CreateBuffer(', manager + 'CreateBuffer(', 9)
+    return edit(text, 'FUN_00858700(', manager + 'DestroyBuffer(', 8)
+
+
 def port_form_stream(text, path):
     if path in REVERT_READS:
         text = revert_readers(text, path)
@@ -378,6 +418,8 @@ void TESSaveLoadGame::LoadBuffer(BSFile* file, void* buffer, unsigned size)
     if path == 'src/gamebryo2.2/corelibs/nimain/nitlargearray.inl':
         return block(text, '// @fnv 0x00864240', '// @fnv 0x0061bd20', '#include "fnv_numeric_array.inl"\n\n')
     if path == 'include/TESSaveLoadGame.h':
+        text = block(text, '    void* TESSaveLoadGame_CreateBuffer(unsigned int);',
+                     '  // 0x858700 = TESSaveLoadGame::DestroyBuffer', '    void DestroyBuffer(void*);')
         return edit(text, '    unsigned int GetNumericIDFromArray(unsigned int);',
                     '''    unsigned int GetNumericIDFromArray(unsigned int);
     unsigned int AddNumericIDToArray(unsigned int);
@@ -425,7 +467,7 @@ void TESForm::LoadGameDataOLD(void* data, unsigned int size)
 }
 
 ''')
-        return reset_versions(file_reads(file_writes(text)))
+        return temporary_buffers(reset_versions(file_reads(file_writes(text))))
     if path == AI + 'playercharacter.cpp':
         text = edit(text, '    void ReadRef(void* dst, unsigned int size);           // 0x484d40\n', '')
         text = edit(text, '    ReadRef(', '    reinterpret_cast<::TESForm*>(this)->LoadNumericID(', 25)

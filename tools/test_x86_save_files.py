@@ -4,7 +4,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
-from link_x64 import compile_allocator, compile_support, is_native_image
+from link_x64 import compile_allocator, compile_global_new, compile_support, is_native_image
 from test_vector_checks import release_image
 from test_x86_actor_stop import method, source
 from x64_sources import prepare_selected_tree
@@ -21,6 +21,8 @@ def run():
         method(source(SHARED + 'tesfile.cpp'), 'int BSFile::NiBinaryStream_Write('),
         method(manager, 'unsigned TESSaveLoadGame::WriteFile('),
         method(manager, 'void TESSaveLoadGame::SaveBuffer('),
+        method(manager, 'void* TESSaveLoadGame::CreateBuffer('),
+        method(manager, 'void TESSaveLoadGame::DestroyBuffer('),
         method(source('src/staging/blk_00840000_od.cpp'), 'unsigned int TESSaveLoadGame::ReadFile('),
         method(source(SHARED + 'tesscript.cpp'), 'void TESSaveLoadGame::LoadBuffer('),
         method(manager, 'void TESSaveLoadGame::ResetVersions('),
@@ -44,6 +46,8 @@ def run():
 #include <cstdlib>
 #include <cstdio>
 #include "MemoryManagerGlobals.h"
+#include "MEM_CONTEXT.h"
+#include "AutoMemContext.h"
 #include "fnv_native_allocator.h"
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_file_streams.inl"
@@ -57,6 +61,10 @@ static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
 TESSaveLoadGame* g_TESSaveLoadGame;
+// Only exercise successful allocations. Trap unexpected error reporting.
+const char DAT_010804c8[] = __FILE__;
+const char DAT_01080750[] = "Could not create save buffer, out of memory.";
+extern "C" void __cdecl ProgramFlow(const char*) { std::abort(); }
 // Exercise serialization and the inactive-state return, not animation playback.
 const float DAT_01023850 = FLT_MAX;
 struct BSAnimGroupSequence {
@@ -97,6 +105,20 @@ int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
     g_TESSaveLoadGame = &manager;
+    {
+        AutoMemContext outer(23);
+        for (unsigned size : {1u, 37u, 65536u}) {
+            void* base = manager.CreateBuffer(size);
+            assert(base && manager.m_pBuffer == base && FnvMemory::Size(base) >= size);
+            assert(FnvMemory::Context() == 23);
+            memset(base, 0x59, size);
+            char value = 0;
+            manager.TESSaveLoadGame_LoadGameDataOLD(&value, 1);
+            assert(value == 0x59 && manager.m_pBuffer == static_cast<char*>(base) + 1);
+            manager.DestroyBuffer(base);
+            assert(!manager.m_pBuffer && !FnvMemory::Size(base) && FnvMemory::Context() == 23);
+        }
+    }
     for (unsigned bits : {0u, 1u, 0x100u, 0x80000000u, 0xffffffffu}) {
         memcpy(&manager.m_iRevertState, &bits, 4);
         assert(manager.GetRevertBefore() == (bits == 0));
@@ -209,6 +231,7 @@ int main() {
         prepare_selected_tree(ROOT, generated, [], 'x86')
         includes = generated / 'include'
         allocator = compile_allocator(cl, env, out, generated)
+        operators = compile_global_new(cl, env, out, generated)
         oei = compile_support(cl, env, out, 'fnv_native_oei_io', (includes,), cxx=True,
                               options=('/std:c++17', '/Zc:sizedDealloc-'))
         cpp = out / 'files.cpp'
@@ -217,13 +240,13 @@ int main() {
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
                             '/I' + str(includes), '/Zc:sizedDealloc-', '/FI' + str(includes / 'fnv_x64.h'),
-                            str(allocator), str(oei), str(cpp), '/Fe:' + str(image),
+                            str(allocator), str(operators), str(oei), str(cpp), '/Fe:' + str(image),
                             '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
             if not is_native_image(image, 'x86'):
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: revert state, AI and value flags, sequence versions, BSFile tables and short I/O passed')
+            print(f'Win32 /{opt}: temporary buffers, revert state, flags, versions, BSFile tables and short I/O passed')
 
 
 if __name__ == '__main__':

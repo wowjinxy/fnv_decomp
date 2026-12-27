@@ -7574,3 +7574,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify ownership at 00858600 and 00858700 separately from
   the size-prefixed queued buffers at 0085EF80.
   Link log SHA256: 7f2ed25009fa02fcc0422777f88e055c179fe32a92facc5146a414893e9cf590.
+
+### 2026-12-27: Win32 temporary save buffer lifetime
+
+* 00858600 and 00858700 now belong to TESSaveLoadGame. Seven PC
+  routines use 11 allocations and 11 releases, not necessarily paired
+  in each routine. All 167 other bodies retained their bytes, changing
+  only these 22 call targets. The two moved bodies also retained their
+  bytes, with the release now calling the native unsized delete for
+  00401030. The PC create routine uses different stack-local positions.
+* test_x86_save_files /Od and /O2 with native global operators checked
+  1, 37 and 65536 bytes, previous context restoration and release of
+  the original block after a real cursor read. The harness traps error
+  reporting; allocation failure and full saves were not tested.
+* Strict ncmp27wu -> ncmp27wv: 117736 -> 117724 (-12), 151119 -> 151107
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: verify the save diagnostics and 0040FBE0 separately. Queued
+  buffers at 0085EF80 do not publish the temporary cursor.
+  Link log SHA256: 2cf5530017b7db3923b2a2a7df0075718769501e8a73ca9ffdda1312bae53826.
