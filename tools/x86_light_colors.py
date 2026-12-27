@@ -1,4 +1,4 @@
-"""Typed Win32 routes to the PC light color and dimmer setters."""
+"""Win32 light colors, dimmer, point attenuation and comparisons."""
 import re
 
 from x86_doors import block, edit
@@ -12,6 +12,10 @@ ATTENUATION = (('Constant', '0050c630', 'Projectile_GetSpreadLooking'),
 
 def point_light(text, path):
     if path == 'include/NiPointLight.h':
+        # Keep the virtual const override; the extra non-const overload
+        # hid the actual call to NiLight::IsEqual at 00A7D730.
+        text = edit(text, '    bool IsEqual(NiObject* object);\n', '')
+        text = edit(text, '    bool IsEqual_00a7d730(NiObject* object);\n', '')
         text = edit(text, 'alignas(float) unsigned char storage[3 * sizeof(float)];',
                     'float m_afAttenuation[3];')
         text += '\nstatic_assert(offsetof(NiPointLight, m_afAttenuation) == 0xf0);\nstatic_assert(sizeof(NiPointLight) == 0xfc);\n'
@@ -19,8 +23,23 @@ def point_light(text, path):
             text = edit(text, f'void FUN_{addr}(float value);',
                         f'float Get{name}Attenuation() const {{ return m_afAttenuation[{i}]; }}')
     elif path == 'src/gamebryo2.2/corelibs/nimain/nipointlight.cpp':
+        text = block(text, 'bool NiPointLight::IsEqual_00a7d730(',
+                     'extern const char* const g_011f5ec4_arg1;', '''bool NiPointLight::IsEqual(NiObject* object) const
+{
+    if (!NiLight::IsEqual(object))
+        return false;
+    const NiPointLight* other = static_cast<const NiPointLight*>(object);
+    return m_afAttenuation[0] == other->m_afAttenuation[0] &&
+           m_afAttenuation[1] == other->m_afAttenuation[1] &&
+           m_afAttenuation[2] == other->m_afAttenuation[2];
+}
+
+''')
         text = edit(text, 'reinterpret_cast<float*>(clone->storage)', 'clone->m_afAttenuation', 6)
         text = edit(text, 'reinterpret_cast<float*>(storage)', 'm_afAttenuation', 12)
+    elif path == 'src/gamebryo2.2/corelibs/nimain/nispotlight.cpp':
+        text = edit(text, '((NiPointLight*)this)->IsEqual_00a7d730(pObject)',
+                    'NiPointLight::IsEqual(pObject)')
     elif path == 'src/fallout_shared/teslight.cpp':
         for i, suffix in enumerate(('', ' + 4', ' + 8')):
             text = edit(text, f'*reinterpret_cast<float*>(storage{suffix})', f'm_afAttenuation[{i}]')
@@ -63,6 +82,13 @@ def port_light_colors(text, path):
         return block(text, '#pragma optimize("", off)\n// Stores the dimmer',
                      'struct BSTempEffect;', '')
     if path == 'src/gamebryo2.2/corelibs/nimain/nilight.cpp':
+        # 00A72160 invokes 00439090 three times, not a vector method.
+        text = edit(text, 'bool NiLight::IsEqual(NiObject* pObject) const',
+                    '#include "fnv_shade_rgb.h"\nbool NiLight::IsEqual(NiObject* pObject) const')
+        for field in ('m_kAmb', 'm_kDiff', 'm_kSpec'):
+            text = edit(text, f'reinterpret_cast<NiPoint3&>(const_cast<NiColor&>({field})).operator!='
+                        f'(reinterpret_cast<const NiPoint3&>(light->{field}))',
+                        f'FnvShadeRGB::Different({field}, light->{field})')
         return text + '\n#include "fnv_light_updates.inl"\n'
     if path == 'src/staging/blk_00c60000_o2.cpp':
         # 00C6FF7C: pass the address of white to slot +D4, not a setter.

@@ -5867,3 +5867,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   0/0. mod27za: 246 built, 255 sets unchanged vs mod27w, zero
   duplicates, all eight 5601. Next: 00A7D730 parent comparison.
   Link log SHA256: 1541cd705182b4e98401668614b739c0c26b682bce0a125df9ed9305dd1b022a.
+
+### 2026-12-27: Win32 point and spot light comparisons
+
+* Direct calls in 00A94C80 -> 00A7D730 -> 00A72160 -> 00A68D80
+  match rebuilt objects. Removed the hiding non-const overload.
+  Preserved spot +108/+110/+10C order, point +F0/+F4/+F8 and
+  the base dimmer and three 00439090 RGB comparisons.
+* test_material /Od and /O2 used the three production comparisons
+  with a controlled parent verdict. Checked individual floats, NaN,
+  signed zero, ignored revision and direction, and parent rejection.
+  ncmp27za -> zb: 15 objects in 3020, 119015 -> 119014 (-1),
+  only the non-const point IsEqual removed. 530 duplicates and 1409
+  startup names / 7184 sections unchanged. Gamebryo base 0/0.
+  LNK1120. Next: verify NiDynamicEffect's parent comparison at
+  00A5A260, especially its NET and local transform dependencies.
+  Link log SHA256: ee5b521cd6d0869600295bf55bfd7abcceb52d940d1d5d4c9a307757dd6f5bc5.

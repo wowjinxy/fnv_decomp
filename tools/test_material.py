@@ -25,6 +25,7 @@ def run():
         path = 'include/NiLight.h'
         light = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
         methods = light[light.index('    void SetAmbientColor'):light.index('    virtual ~NiLight')]
+        methods += '    bool IsEqual(NiObject*) const;\n'
         fields = light[light.index('    float m_fDimmer;'):]
         path = 'src/gamebryo2.2/corelibs/nimain/nitarray.inl'
         rev = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
@@ -42,8 +43,15 @@ def run():
         for kind in ('Constant', 'Linear', 'Quadratic'):
             start = source.index(f'void NiPointLight::Set{kind}Attenuation(')
             definitions.append(source[start:source.index('\n}', start) + 2])
+        for name in ('NiLight', 'NiPointLight', 'NiSpotLight'):
+            path = f'src/gamebryo2.2/corelibs/nimain/{name.lower()}.cpp'
+            source = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+            start = source.index(f'bool {name}::IsEqual(')
+            definitions.append(source[start:source.index('\n}', start) + 2])
         (out / 'point_fixture.h').write_text('\n'.join([
-            'struct NiPointLight : NiLight {', *declarations, '};', *definitions, ''
+            'struct NiPointLight : NiLight {', *declarations, 'bool IsEqual(NiObject*) const;', '};',
+            'struct NiSpotLight : NiPointLight { float direction[3], m_f0108, m_f010c, m_f0110;',
+            'bool IsEqual(NiObject*) const; };', *definitions, ''
         ]), encoding='latin1')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')

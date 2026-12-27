@@ -23,18 +23,44 @@ NiColor::NiColor() : r(0), g(0), b(0) {}
 NiMaterialProperty::NiMaterialProperty() = default;
 void NiMaterialProperty::LoadBinary(NiStream&) { assert(false); }
 
-// Only the parent footprint is a test fixture. Use the actual native
-// color setters, field declarations and IncRevisionID body.
-struct NiDynamicEffect {
+// Isolate the light comparisons from the parent scene graph. The parent
+// verdict is controllable; the three light comparisons are production code.
+struct NiObject {
     unsigned char prefix[0xa8];
+};
+struct NiDynamicEffect : NiObject {
     unsigned long revID;
     unsigned char rest[0x18];
     void IncRevisionID();
+    bool IsEqual(NiObject* other) const { return other && prefix[0] == other->prefix[0]; }
 };
 #include "NiLight.h"
 #include "fnv_light_rgb.h"
 #include "fnv_light_updates.inl"
 #include "point_fixture.h"
+
+static void CheckLightEquality()
+{
+    static_assert(sizeof(NiSpotLight) == 0x114);
+    NiSpotLight a{}, b{};
+    assert(a.IsEqual(&b));
+    ++b.prefix[0];
+    assert(!a.IsEqual(&b));
+    --b.prefix[0];
+    ++b.revID;
+    b.direction[2] = -1;
+    assert(a.IsEqual(&b));
+    for (float* field : {&b.m_fDimmer, &b.m_kAmb.r, &b.m_kDiff.g, &b.m_kSpec.b,
+                         &b.m_afAttenuation[0], &b.m_afAttenuation[1], &b.m_afAttenuation[2],
+                         &b.m_f0108, &b.m_f0110, &b.m_f010c}) {
+        *field = 1.0f;
+        assert(!a.IsEqual(&b));
+        *field = std::numeric_limits<float>::quiet_NaN();
+        assert(!b.IsEqual(&b));
+        *field = -0.0f;
+        assert(a.IsEqual(&b));
+    }
+}
 
 static void CheckAttenuation()
 {
@@ -116,6 +142,7 @@ int main()
 {
     CheckLight();
     CheckAttenuation();
+    CheckLightEquality();
     CheckComparison();
     NiMaterialProperty m;
     unsigned char* bytes = reinterpret_cast<unsigned char*>(&m);
