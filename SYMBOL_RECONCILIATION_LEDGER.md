@@ -7556,3 +7556,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: 0055F5B0 reads revert state +48, distinct from the loading flag.
   Link log SHA256: 1b2bac4d68105175b40b4bc7f738c5d2486a1faf2c9db40078e49e0adc6d6002.
+
+### 2026-12-27: Win32 save revert state and actor access
+
+* Verified 16 calls to 0055F5B0 separately from 0047C850 (loading)
+  and 008DF040 (version). The revert test uses the full word at +48h
+  on 011DE45C, returning a bool in AL. Actor initialization at 008AA4C0,
+  not its short 008D3380 wrapper, accounts for four of the version reads.
+  Across 12 objects, 5027 retained bodies match; changes are to relocation
+  targets for the singleton, 16 revert, 5 loading and 4 version calls.
+* Win32 /Od and /O2 save tests checked zero, 1, 100h, 80000000h and
+  FFFFFFFFh with unchanged state, plus AI, value, version and BSFile
+  regressions. This is not an in-game load.
+* Strict ncmp27wt -> ncmp27wu: 117759 -> 117736 (-23), 151146 -> 151119
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: verify ownership at 00858600 and 00858700 separately from
+  the size-prefixed queued buffers at 0085EF80.
+  Link log SHA256: 7f2ed25009fa02fcc0422777f88e055c179fe32a92facc5146a414893e9cf590.

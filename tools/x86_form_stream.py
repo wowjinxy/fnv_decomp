@@ -299,15 +299,59 @@ def version_readers(text, path):
     if path in ('src/fallout/magic/bounditemeffect.cpp', SHARED + 'tesactorbasedata.cpp'):
         text = edit(text, 'extern TESSaveLoadGame* g_TESSaveLoadGame;\n', '',
                     2 if path.endswith('bounditemeffect.cpp') else 1)
+    return text
+
+
+REVERT_READS = {
+    AI + 'actor.cpp': 2, AI + 'character.cpp': 1, AI + 'highprocess.cpp': 1,
+    AI + 'lowprocess.cpp': 2, AI + 'middlehighprocess.cpp': 1, AI + 'mobileobject.cpp': 1,
+    AI + 'playercharacter.cpp': 1, 'src/fallout/magic/magicballprojectile.cpp': 1,
+    'src/fallout/magic/nighteyeeffect.cpp': 1, SHARED + 'extradatalist.cpp': 1,
+    SHARED + 'tesobjectcell.cpp': 1, SHARED + 'tesobjectrefr.cpp': 3,
+}
+
+
+def revert_readers(text, path):
+    if path == AI + 'actor.cpp':
+        # The local 0089FB80 prototype also supplied the singleton to
+        # 008AA4C0 (actor, not its 008D3380 character wrapper).
+        text = edit(text, 'extern fnv_0089fb80::TESSaveLoadGameApi* g_TESSaveLoadGame;\n', '')
+        text = edit(text, '::fnv_008a2ed0::g_TESSaveLoadGame->GetLoading()', '::g_TESSaveLoadGame->GetLoading()')
+        text = edit(text, '((FUN_008df040_shell*)::g_TESSaveLoadGame)->FUN_008df040()',
+                    '::g_TESSaveLoadGame->GetCurrentVersion()', 4)
+        for view in ('TESSaveLoadGameApi', 'BipedLoadingView'):
+            text = edit(text, f'(({view}*)::g_TESSaveLoadGame)->FUN_0047c850()', '::g_TESSaveLoadGame->GetLoading()')
+        text = edit(text, 'reinterpret_cast<ReferenceItemCountEntry*>(g_TESSaveLoadGame)->FUN_0047c850()',
+                    '::g_TESSaveLoadGame->GetLoading()')
+    if path == SHARED + 'tesobjectrefr.cpp':
+        text = block(text, 'struct FUN_0055f5b0_Class\n', 'struct Rec5604\n', '''// @fnv 0x0055f5b0
+static_assert(offsetof(TESSaveLoadGame, m_iRevertState) == 0x48);
+bool TESSaveLoadGame::GetRevertBefore()
+{
+    return m_iRevertState == 0 || m_iRevertState == 0;
+}
+
+''')
+    if path == AI + 'highprocess.cpp':
+        text = block(text, 'class TESSaveLoadGameApi\n', 'struct ResetProcessBase\n', '')
     if path == AI + 'middlehighprocess.cpp':
-        # 00926000 also reads 011DE45C but calls 0055F5B0, not GetLoading.
-        text = edit(text, 'extern ResetLoader* g_TESSaveLoadGame;\n', '')
-        text = edit(text, 'g_TESSaveLoadGame->IsLoading()',
-                    'reinterpret_cast<ResetLoader*>(::g_TESSaveLoadGame)->IsLoading()')
+        # 00926000 uses 0055F5B0, not the loading query at 0047C850.
+        text = block(text, 'struct ResetLoader\n', 'void ClearEffects(void*, Actor*);', '')
+        return edit(text, 'g_TESSaveLoadGame->IsLoading()', '::g_TESSaveLoadGame->GetRevertBefore()')
+    receiver = (r'(?:(?:fnv_00825950::)?g_TESSaveLoadGame|g_pLoadRefSaveLoadGame|'
+                r'DAT_011de45c|reinterpret_cast<TESSaveLoadGame\*>\(DAT_011de45c\))')
+    text, hits = re.subn(r'(?<![\w:])' + receiver + r'->TESSaveLoadGame_GetRevertBefore\(\)',
+                         '::g_TESSaveLoadGame->GetRevertBefore()', text)
+    if hits != REVERT_READS[path]:
+        raise ValueError(f'{path}: unexpected revert state reads: {hits}')
     return text
 
 
 def port_form_stream(text, path):
+    if path in REVERT_READS:
+        text = revert_readers(text, path)
+        if path not in VERSION_READS:
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path in VERSION_READS:
         text = version_readers(text, path)
         if path not in RAW_READS:

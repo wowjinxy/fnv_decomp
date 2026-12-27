@@ -25,6 +25,7 @@ def run():
         method(source(SHARED + 'tesscript.cpp'), 'void TESSaveLoadGame::LoadBuffer('),
         method(manager, 'void TESSaveLoadGame::ResetVersions('),
         method(manager, 'void TESSaveLoadGame::ResetCurrentVersion('),
+        method(source(SHARED + 'tesobjectrefr.cpp'), 'bool TESSaveLoadGame::GetRevertBefore('),
         method(source(SHARED + 'tesform.cpp'), 'unsigned char TESSaveLoadGame::GetCurrentVersion()'),
         method(source(SHARED + 'tesaiform.cpp'), 'void __thiscall FUN_0047f8c0_shell::TESAIForm_LoadGame('),
         method(source(SHARED + 'tesvalueform_od_variant.cpp'), 'void TESValueForm::LoadGame_0048ea10('),
@@ -96,6 +97,12 @@ int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
     g_TESSaveLoadGame = &manager;
+    for (unsigned bits : {0u, 1u, 0x100u, 0x80000000u, 0xffffffffu}) {
+        memcpy(&manager.m_iRevertState, &bits, 4);
+        assert(manager.GetRevertBefore() == (bits == 0));
+        assert(!memcmp(&manager.m_iRevertState, &bits, 4));
+        assert(!manager.GetLoading());
+    }
     for (unsigned flags = 0; flags < 16; ++flags) {
         char data[] = {1,2,3,4,5,6,7,8,9,10};
         manager.m_pBuffer = data;
@@ -216,7 +223,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: version resets, BSFile ID array bytes, statistics, short transfers and EOF passed')
+            print(f'Win32 /{opt}: revert state, AI and value flags, sequence versions, BSFile tables and short I/O passed')
 
 
 if __name__ == '__main__':
