@@ -14,6 +14,8 @@ GROWTH = {
 
 
 def port_grow_refs(s, path):
+    if path in (RAY, ISLAND):
+        return collection_growth(s, path)
     if path == 'src/havok/common/serialize/version/hkversionpatchmanager.cpp':
         return patch_growth(s)
     if path not in GROWTH:
@@ -33,6 +35,36 @@ def port_grow_refs(s, path):
             ::hkArrayUtil::_reserveMore({allocator}, this, sizeof({elem}));
         }}''')
     return s if 'include/hkArray.h"' in s else '#include "hkArray.h"\n' + s
+
+
+RAY = 'src/havok/physics/collide/query/collector/raycollector/hkpallrayhitcollector.cpp'
+ISLAND = 'src/havok/physics/dynamics/world/hkpsimulationisland.cpp'
+
+
+def collection_growth(s, path):
+    def change(old, new=''):
+        nonlocal s
+        if s.count(old) != 1:
+            raise ValueError(f'{path}: recheck {old}')
+        s = s.replace(old, new)
+
+    change('void __cdecl ResizeAudioStream(hkMemoryAllocator* mem, void* array, unsigned int sizeElem);')
+    if path == RAY:
+        change('ResizeAudioStream(reinterpret_cast<hkMemoryAllocator*>(pHolder->m_heap), pList, sizeof(SpawnedEntry));',
+               '''static_assert(offsetof(FUN_00c85520_cls, m_kNode)==0x10 && sizeof(SpawnedEntry)==0x60);
+        static_assert(offsetof(EntryListNode, m_uCount)==4 && offsetof(EntryListNode, m_uCapFlags)==8);
+        ::hkArrayUtil::_reserveMore(*pHolder->m_heap, pList, sizeof(SpawnedEntry));''')
+        return '#include "hkArray.h"\n' + s
+    change('void __cdecl ResizeAudioStream(void* mem, void* array, unsigned int sizeElem);')
+    change('ResizeAudioStream(reinterpret_cast<hkMemoryAllocator*>(pHolder->m_heap), pItems, 4);',
+           '''static_assert(offsetof(FUN_00d07470_cls, m_kNode)==0x38 && sizeof(void*)==4);
+        static_assert(offsetof(PointerList, m_uCount)==4 && offsetof(PointerList, m_uCapFlags)==8);
+        ::hkArrayUtil::_reserveMore(*pHolder->m_heap, pItems, sizeof(void*));''')
+    change('ResizeAudioStream(holder->m_heap, list, 4);',
+           '''static_assert(offsetof(FUN_00d07420_cls, m_kNode)==0x48);
+        static_assert(offsetof(ItemList, m_uiItemCount)==4 && offsetof(ItemList, m_capFlags)==8);
+        ::hkArrayUtil::_reserveMore(*holder->m_heap, list, sizeof(void*));''')
+    return s
 
 
 def patch_growth(s):

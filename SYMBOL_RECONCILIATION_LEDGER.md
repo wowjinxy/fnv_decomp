@@ -4982,3 +4982,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   No game image. The unsigned allocator pointer name remains in units
   2124 and 2332. Verify both against C90940 before routing them.
   Link log SHA256: c68fccab537005da4b67e431000563c8fe02911b885e7a80b42ed83bb8df108b.
+
+### 2026-12-27: Win32 ray hits and simulation island growth
+
+* C85548, D07491 and D07454 call C90940 using the router heap.
+  Guard 96-byte ray hits at +10 and pointer lists at +38 and +48
+  (hex). All three compiled calls preserve the complete caller byte
+  sequences, call offsets and unrelated relocations.
+* Win32 native allocator, island connectivity /Od and /O2, dynamics
+  and Gamebryo 0/0 passed. No Bethesda member changes. hkpatchgrow27a
+  -> hkraygrow27a (2 units, 3020 inputs): 119649 -> 119648 unresolved
+  (-1, none added), same 563 duplicates and 1431 startup stops /
+  7180 reached. No game image. Next: isolate signed allocator-pointer
+  growth requests from the void-pointer groups, beginning with 2393.
+  Link log SHA256: 6f2a02e58260b2e4f2e280a8f7b079dd906f97a2b436c4e86ee7ef076b9d863d.
