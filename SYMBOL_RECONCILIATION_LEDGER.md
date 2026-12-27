@@ -5237,3 +5237,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   identical (533). Depth six identical (1417, 7180 sections). LNK1120,
   no game image. Next: verify remaining 011F4288 views by receiver.
   Link log SHA256: f17a1d225c737b70793c76c30c4c5d75349653f4046bdcc6ebd91275ac44aa9f.
+
+### 2026-12-27: Win32 shared world-bound fallback across 15 objects
+
+* Verified PC 0043D450 and inlined loads of the address 011F4288 (not
+  an indirect pointer) when the scene object's +20 is empty. Fixed the
+  extra LineColorA (E70C1A) and distance (C6D6B0) views as well. Preserve
+  pointer identity for renderer/shader passes including E71220, E712EB,
+  E71347, BD4BBD and C0440B. Copy four words for local value records;
+  B641EA only needs center.z. Matching VC9 and x64 recipes unchanged.
+* All 15 rebuilt Win32 objects reference the class NiBound global, no
+  legacy fallbacks. Outside the Bethesda and independent base archives.
+  python tools/test_scene_bounds.py /Od and /O2 passed shared and local
+  pointer identity, nonzero/live fallback, distance clamp, ray and null
+  owner checks. nibnd27a -> nidef27a: 3020 objects, 119457 -> 119440
+  unresolved (-17, 18 mentions), no additions, 533 duplicates unchanged.
+  Depth six unchanged (1417 in 7180 sections). LNK1120, no game image.
+  Next: NiAVObject bound getter and NiBound center/radius consumers.
+  Link log SHA256: c67aed85b0f2e9b25162e2ff2a1db6036ffece86057b970b55ae1bec42ae8b07.

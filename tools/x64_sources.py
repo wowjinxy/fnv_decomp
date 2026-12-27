@@ -121,6 +121,7 @@ from x64_hk_by_type import port_by_type
 from x64_hk_details import port_details
 from x64_hk_frames import port_frames
 from x86_scene_passes import port_scene_passes
+from x86_scene_bounds import port_scene_bounds
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1284,6 +1285,7 @@ def port_source(source, relative, arch='x64'):
         result = port_details(result, relative)
         result = port_frames(result, relative)
         result = port_scene_passes(result, relative)
+        result = port_scene_bounds(result, relative)
         # NiStream.h defines a struct. In units that only see forward
         # declarations MSVC otherwise encodes NiStream& as AAV, not AAU.
         # Do not edit private class definitions or other stream types.
