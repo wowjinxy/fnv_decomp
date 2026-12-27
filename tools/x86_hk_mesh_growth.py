@@ -49,6 +49,26 @@ PUSH = {
 
 
 def port_mesh_growth(s, path):
+    if path == 'src/havok/common/internal/geometryprocessing/convexhull/hkgpconvexhull.cpp':
+        # Only the erased T-array helper, not the private vector overload.
+        return edit(s, 'hkArrayUtil__reserve(static_cast<void*>(&alloc), this, newSize, sizeof(T))',
+                    'hkArrayUtil::_reserve(alloc, this, newSize, sizeof(T))')
+    if path == 'src/havok/common/visualize/serialize/hkobjectserialize.cpp':
+        # D6424B: preserve the volatile heap read and masked-capacity branch.
+        s = edit(s, 'hkArrayUtil__reserve(pAllocator, pArray,',
+                 'hkArrayUtil::_reserve(*static_cast<hkMemoryAllocator*>(pAllocator), pArray,')
+        return edit(s, 'hkArrayUtil__reserve(&alloc, &a, newCap, sizeof(T))',
+                    'hkArrayUtil::_reserve(alloc, &a, newCap, sizeof(T))')
+    if path == 'src/staging/blk_00cc0000_o2_rtm_variant.cpp':  # CC933B
+        return edit(s, 'hkArrayUtil__reserve(&allocator, this, n < doubled ? doubled : n, sizeof(Cc9VectorPair))',
+                    'hkArrayUtil::_reserve(allocator, this, n < doubled ? doubled : n, sizeof(Cc9VectorPair))')
+    if path == 'src/staging/blk_00d20000_o2.cpp':  # D3674F
+        return edit(s, 'hkArrayUtil__reserve(mgr, r18, maxSize(0, sz), 0x10)',
+                    'hkArrayUtil::_reserve(*static_cast<hkMemoryAllocator*>(mgr), r18, maxSize(0, sz), 0x10)')
+    if path == 'src/havok/common/serialize/tagfile/binary/hkbinarytagfilereader.cpp':
+        # DC6D5F: 16-byte items. DC61A2 and DC62CB: byte and float buffers.
+        s = edit(s, 'hkArrayUtil__reserve(ctx, &entry.s.m_items,', 'hkArrayUtil::_reserve(*ctx, &entry.s.m_items,')
+        s = edit(s, 'hkArrayUtil__reserve(a, this, count >= grown', 'hkArrayUtil::_reserve(*a, this, count >= grown')
     if path in TYPED_RESERVE:
         names = TYPED_RESERVE[path].split()
         for name in sorted(set(names)):

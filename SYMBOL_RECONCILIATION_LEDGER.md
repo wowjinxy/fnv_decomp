@@ -6186,3 +6186,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup names / 7184 sections, 3020 inputs, base 0/0. Still LNK1120.
   Next: separate the remaining void-pointer reserve and grow callers.
   Link log SHA256: 1030f27fddcc457f5b0de99a5a922bcb412684672b470b55f8ae1df6b1de61c6.
+
+### 2026-12-27: Win32 erased reserve calls with recovered heap types
+
+* Units 1881/1956/1990/2796/2810 now use the reference API on 11
+  compiled calls. Only the erased reserve relocation changed. Preserved
+  both masked capacity < 0 branches (including PC 00D3674F); these are
+  not expected to execute. No guessed allocator type for the other 11
+  units requesting this symbol.
+* test_hk_mesh_growth.py now covers byte and float TagArray growth:
+  live elements preserved, unused third element not copied, no release
+  of borrowed storage. /Od and /O2 passed, 19 allocations and 19 frees.
+  CRT checks passed. Not a complete tag reader test.
+* Strict ncmp27te -> ncmp27tf: 153082 -> 153077 unresolved mentions;
+  same 118898 unresolved names, 530 duplicate names, 1409 startup names
+  / 7184 sections, 3020 inputs, Gamebryo 0/0. No game executable.
+  Next: follow array owners in 1743 (weld) and 1893 (mesh) back to
+  the heap router; check 2793's template users individually.
+  Link log SHA256: 18c334c32ea217e2b841130e3709a3f084e9ec108e957bf76a9c2f635fc263a2.

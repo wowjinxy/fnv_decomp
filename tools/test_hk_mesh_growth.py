@@ -24,6 +24,10 @@ def main():
              + s[s.index('static __forceinline hkMemoryAllocator* getMeshAllocator()'):s.index('struct ScriptProgram\n')])
     agent = unit(AGENT)
     vertex = unit('src/havok/common/scenedata/mesh/hkxvertexbuffer.cpp')
+    reader = unit('src/havok/common/serialize/tagfile/binary/hkbinarytagfilereader.cpp')
+    types += ('hkMemoryRouter* getTagRouter();\n'
+              + reader[reader.index('template <class T> struct TagArray\n'):
+                       reader.index('template <class T> struct TagLocalArray')])
     types += vertex[vertex.index('template <typename T> __forceinline void hkArrayBase<T>::GrowArrayCapacity'):
                     vertex.index('__forceinline hkMemoryAllocator& hkContainerHeapAllocator::get')]
     types += ('struct AgentS; struct CollisionAgent;\n'
@@ -50,7 +54,7 @@ def main():
             assert is_native_image(image, 'x86')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=15)
             release_image(image)
-            print('Win32 /' + opt, 'convex vectors, mesh indices, triangles and collision agents passed')
+            print('Win32 /' + opt, 'convex vectors, mesh, agents, vertex and tag arrays passed')
 
 
 if __name__ == '__main__':

@@ -50,6 +50,26 @@ static void checkVertexGrowth(Heap& heap) {
     assert(heap.allocations == allocated + 2 && heap.releases == freed + 2);
 }
 
+template<class T>
+static void checkTagGrowth(Heap& heap) {
+    T local[] = {T(12), T(63), T(47)};
+    TagArray<T> values;
+    values.data = local;
+    values.size = 2;
+    values.capacity = int(0x80000003u);
+    const int freed = heap.releases;
+    values.reserve(&heap, 3);
+    assert(values.data == local);
+    values.reserve(&heap, 5);
+    assert(values.data != local && values.size == 2);
+    assert(values.capacity == 6 + int(4 / sizeof(T)));
+    assert(values.data[0] == T(12) && values.data[1] == T(63));
+    assert(reinterpret_cast<unsigned char*>(values.data + 2)[0] == 0x5a);
+    assert(heap.releases == freed && local[2] == T(47));
+    values.release(&heap);
+    assert(heap.releases == freed + 1 && !values.size);
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -113,5 +133,8 @@ int main() {
     checkVertexGrowth<4>(heap);
     checkVertexGrowth<16>(heap);
     checkVertexGrowth<224>(heap);
+    checkTagGrowth<char>(heap);
+    checkTagGrowth<float>(heap);
+    assert(heap.allocations == 19 && heap.releases == 19);
     hkMemoryRouter::replaceInstance(nullptr);
 }
