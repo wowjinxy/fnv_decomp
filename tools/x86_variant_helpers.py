@@ -82,6 +82,10 @@ KD_SHARED = (PIVOT, SET_TRANSFORM, FILL)
 RAY_CAST = ('extern "C" FNV_00d99f50_Result __cdecl hkKdTreeUtils_castRayIterative('
             'const TreeData* tree, const RayVector& start, const RayVector& end, RayCollector* collector)')
 COLLIDE = 'src/havok/physics/collide/'
+BV_AGENT = COLLIDE + 'agent/compoundagent/bvtree/hkpbvtreeagent'
+BOX_AGENT = COLLIDE + 'agent/convexagent/boxbox/hkpboxboxagent'
+BV_CLOSEST = ('extern "C" void __stdcall hkpBvTreeAgent_getClosestPoints(',)
+BOX_CLOSEST = ('extern "C" void __stdcall hkpBoxBoxAgent_getClosestPoints(',)
 QUERY = COLLIDE + 'query/'
 PROXY = 'src/staging/blk_00ca0000_o2'
 PROXY_INIT = ('SubObject04::SubObject04()',)
@@ -113,6 +117,13 @@ FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
 ))
 
 COPIES = {
+    # D315D0 and D406A0 both pop 16 bytes but forward to different
+    # cdecl targets (D31110 and D40470). Each .cpp owns its own wrapper.
+    BV_AGENT + '_ehsc_noehsc_variant.cpp': BV_CLOSEST,
+    BV_AGENT + '_gs_ehsc_nogs_noehsc_variant.cpp': BV_CLOSEST,
+    BV_AGENT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': BV_CLOSEST,
+    BOX_AGENT + '_gs_ehsc_nogs_noehsc_variant.cpp': BOX_CLOSEST,
+    BOX_AGENT + '_gs_nogs_variant.cpp': BOX_CLOSEST,
     # Keep the inverse with its scale helper in the RTM owner. At 00DE8A47
     # the PC computes the reciprocal before comparing abs(det) to epsilon.
     MATRIX4 + '.cpp': (

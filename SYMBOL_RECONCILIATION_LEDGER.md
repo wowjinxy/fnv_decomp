@@ -9343,3 +9343,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT and Gamebryo 0/0 passed. Still LNK1120. Next: keep the two
   different static closest-point targets behind D315D0/D406A0.
   Link log SHA256: 69dc3ac9e274d08b5e816ad930225b87e9609a3a7fb72bfb87af9a64859d063f.
+
+### 2026-12-27: Win32 closest-point variant wrappers
+
+* D315D0 and D406A0 each pop 16 bytes and dispatch to different
+  cdecl targets (D31110 and D40470). Removed five redundant
+  variants, retaining 2009 and 2021 and the actual static target
+  in 2023. All 258 retained compiled bodies and all eight mapped
+  symbols in the five rebuilt variants preserved.
+* /Od and /O2 test_x86_variant_helpers passed distinct wrapper
+  dispatch and argument order against test callbacks (not physics).
+  Strict ncmp27zup -> ncmp27zuq: 190 -> 188 duplicate names,
+  328 -> 323 reports. Unchanged 117050 unresolved, startup
+  1383/7203, no additions. CRT and Gamebryo 0/0 passed.
+  Still LNK1120. Next: NiFixedString read, copy and assignment.
+  Link log SHA256: daecd7f1651c2f91b23619e398c44a36c8eb88d397f368cef9107d962f96482e.

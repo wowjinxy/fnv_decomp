@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from build_x64 import find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
-from x86_variant_helpers import (COPIES, FORMAT_BLOCK, FORMAT_HELPERS, FOUR_WORDS,
+from x86_variant_helpers import (BOX_AGENT, BOX_CLOSEST, BV_AGENT, BV_CLOSEST,
+                                 COPIES, FORMAT_BLOCK, FORMAT_HELPERS, FOUR_WORDS,
                                  PAIR_SORT, PAIR_SORT_BODY, SIMULATION,
                                  SOLVER, TRACK, VIEWER, definition, viewer_owner)
 
@@ -122,9 +123,29 @@ struct StateTable {
     for cls in ('struct FUN_00d73400_cls\n', 'class FUN_00d73410 '):
         code += definition(reset, cls) + ';\n'
     code += definition(reset, 'void FUN_00d73400_cls::UpdateFields_00d73400()') + '\n'
-    code += reset[reset.index('FUN_00d73410::FUN_00d73410()'):reset.index('\nstruct Node\n', reset.index('FUN_00d73410::FUN_00d73410()'))]
+    start = reset.index('FUN_00d73410::FUN_00d73410()')
+    code += reset[start:reset.index('\n}', start) + 2] + '\n'
+    code += r'''
+int args[4], calls;
+void record(int tag, void* a, void* b, void* c, void* d) {
+    assert(a==args && b==args+1 && c==args+2 && d==args+3);
+    calls = calls*10 + tag;
+}
+extern "C" void __cdecl hkpBvTreeAgent_staticGetClosestPoints(void* a, void* b, void* c, void* d) {
+    record(1,a,b,c,d);
+}
+extern "C" void __cdecl hkpBoxBoxAgent_staticGetClosestPoints(void* a, void* b, void* c, void* d) {
+    record(2,a,b,c,d);
+}
+'''
+    for base, (signature,) in ((BV_AGENT, BV_CLOSEST), (BOX_AGENT, BOX_CLOSEST)):
+        code += definition(source(base + '.cpp'), signature) + '\n'
     code += r'''
 int main() {
+    using Wrapper = void (__stdcall *)(void*, void*, void*, void*);
+    Wrapper volatile targets[] = {hkpBvTreeAgent_getClosestPoints, hkpBoxBoxAgent_getClosestPoints};
+    for (auto fn : targets) fn(args,args+1,args+2,args+3);
+    assert(calls==12);
     SortPair entries[] = {{7,8},{2,1},{0xffffffffu,5},{2,0},{2,0},{0,2},{3,4}};
     Object_ProcessEntries_00d36520(entries,1,5,0);
     SortPair expected[] = {{7,8},{0,2},{2,0},{2,0},{2,1},{0xffffffffu,5},{3,4}};
@@ -193,7 +214,7 @@ int main() {
                 subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             finally:
                 release_image(image)
-            print(f'Win32 /{opt}: format, tile, solver, track and data helpers passed')
+            print(f'Win32 /{opt}: closest-point dispatch, sort, reset, format, tile, solver, track and data passed')
 
 
 if __name__ == '__main__':
