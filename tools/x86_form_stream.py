@@ -182,6 +182,38 @@ def file_reads(text):
     return text
 
 
+def reset_versions(text):
+    text = block(text, '// @fnv 0x00856850\n', 'struct ArgItem_00863840\n', '''// @fnv 0x00856850
+void TESSaveLoadGame::ResetCurrentVersion()
+{
+    m_cCurrentVersion = m_cMinorVersion;
+}
+
+''')
+    text = block(text, 'struct FUN_008620f0\n', 'struct FUN_008634e0\n', '''// @fnv 0x008620f0
+void TESSaveLoadGame::ResetVersions()
+{
+    m_cMajorVersion = 0;
+    m_cMinorVersion = 0x7d;
+}
+
+''')
+    manager = 'reinterpret_cast<::TESSaveLoadGame*>(this)->'
+    text = edit(text, 'void __fastcall CopyByteToOffset80(char*);\n', '', 2)
+    for decl in ('void FUN_008620f0();', 'void CopyByteToOffset80();', 'void Init();', 'void Reset();'):
+        text = edit(text, '    ' + decl + '\n', '')
+    for call in ('FUN_008620f0();', 'Init();', '((FUN_008620f0*)this)->Init();', '((::FUN_008620f0*)this)->Init();'):
+        text = edit(text, '    ' + call, '    ' + manager + 'ResetVersions();')
+    for call, count in (('Reset();', 1), ('CopyByteToOffset80();', 1), ('CopyByteToOffset80((char*)this);', 2),
+                        ('::CopyByteToOffset80((char*)this);', 1), ('CopyByteToOffset80(reinterpret_cast<char*>(this));', 1)):
+        text = edit(text, '    ' + call, '    ' + manager + 'ResetCurrentVersion();', count)
+    text = edit(text, 'struct FUN_008df040_shell\n{\n    unsigned char FUN_008df040(void);\n};\n', '')
+    text = edit(text, 'struct FUN_008df040_shell\n{\n    char FUN_008df040();\n};\n', '')
+    text = edit(text, '((FUN_008df040_shell*)g_TESSaveLoadGame)->FUN_008df040()',
+                '::g_TESSaveLoadGame->GetCurrentVersion()')
+    return edit(text, '((FUN_008df040_shell*)this)->FUN_008df040()', manager + 'GetCurrentVersion()')
+
+
 def port_form_stream(text, path):
     if path == SHARED + 'tesscript.cpp':
         return block(text, 'struct FUN_00857ba0_class\n', 'struct LocalListStub\n', '''// @fnv 0x008586d0
@@ -250,7 +282,7 @@ void TESForm::LoadGameDataOLD(void* data, unsigned int size)
 }
 
 ''')
-        return file_reads(file_writes(text))
+        return reset_versions(file_reads(file_writes(text)))
     if path == AI + 'playercharacter.cpp':
         text = edit(text, '    void ReadRef(void* dst, unsigned int size);           // 0x484d40\n', '')
         text = edit(text, '    ReadRef(', '    reinterpret_cast<::TESForm*>(this)->LoadNumericID(', 25)

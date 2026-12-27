@@ -22,6 +22,9 @@ def run():
         method(manager, 'void TESSaveLoadGame::SaveBuffer('),
         method(source('src/staging/blk_00840000_od.cpp'), 'unsigned int TESSaveLoadGame::ReadFile('),
         method(source(SHARED + 'tesscript.cpp'), 'void TESSaveLoadGame::LoadBuffer('),
+        method(manager, 'void TESSaveLoadGame::ResetVersions('),
+        method(manager, 'void TESSaveLoadGame::ResetCurrentVersion('),
+        method(source(SHARED + 'tesform.cpp'), 'unsigned char TESSaveLoadGame::GetCurrentVersion()'),
     ]
     arrays = manager[manager.index('namespace fnv_00861d10 {'):manager.index('}  // namespace fnv_00861d10')]
     code = r'''
@@ -37,6 +40,9 @@ def run():
 #include "TESSaveLoadGame.h"
 #include "fnv_numeric_array.inl"
 static_assert(offsetof(TESSaveLoadGame, m_iSimulationFileSize) == 0x94);
+static_assert(offsetof(TESSaveLoadGame, m_cMajorVersion) == 0x74);
+static_assert(offsetof(TESSaveLoadGame, m_cMinorVersion) == 0x75);
+static_assert(offsetof(TESSaveLoadGame, m_cCurrentVersion) == 0x80);
 ''' + lists + r'''
 TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
@@ -60,6 +66,18 @@ int (_sprintf_s)(char* dst, int size, const char* fmt, ...) {
 int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
+    manager.m_bUseNumericIDArray = true;
+    for (unsigned n = 0; n < 256; ++n) {
+        manager.m_cMajorVersion = 0x42;
+        manager.m_cMinorVersion = static_cast<unsigned char>(n);
+        manager.ResetCurrentVersion();
+        assert(manager.GetCurrentVersion() == n && manager.m_cMajorVersion == 0x42);
+        manager.ResetVersions();
+        assert(!manager.m_cMajorVersion && manager.m_cMinorVersion == 125);
+        assert(manager.GetCurrentVersion() == n && manager.m_bUseNumericIDArray);
+    }
+    manager.ResetCurrentVersion();
+    assert(manager.GetCurrentVersion() == 125);
     FUN_008558a0 stats;
     manager.m_pSaveLoadStats = &stats;
     manager.m_iSimulationFileSize = 13;
@@ -131,7 +149,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 file test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: BSFile ID array bytes, statistics, short transfers and EOF passed')
+            print(f'Win32 /{opt}: version resets, BSFile ID array bytes, statistics, short transfers and EOF passed')
 
 
 if __name__ == '__main__':

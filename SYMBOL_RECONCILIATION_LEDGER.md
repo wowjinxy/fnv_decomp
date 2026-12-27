@@ -7508,3 +7508,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: reset version fields at 008620F0 and 00856850.
   Link log SHA256: 31a4ebe7de0040a0af3bfd7df6e5efff6ad678bc4d4aa3802b95c6ee92c0cb93.
+
+### 2026-12-27: Win32 save version initialization and reset
+
+* 008620F0 sets the major and minor fields (0, 125); 00856850 copies
+  the minor byte into the current version. Exact PC matches (25 and 26
+  bytes). Six copy and four initialization calls in six routines; the
+  remaining 167 bodies in unit 1110 retained code bytes. SaveGame reads
+  the version from this, Interface_GetSaveSize from 011DE45C.
+* test_x86_save_files /Od and /O2 passed 256 version cases, adjacent
+  flag preservation and the BSFile regression, using generated headers.
+* Strict ncmp27wq -> ncmp27wr: 117795 -> 117787 (-8), 151231 -> 151223
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: shared raw cursor read at 008579E0 across 20 more units.
+  Link log SHA256: 2212696b173814f327519d0176eee8be4f4fad7be2367896b335a285d89be1c3.
