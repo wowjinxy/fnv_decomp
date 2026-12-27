@@ -770,11 +770,59 @@ def save_endian(text, path):
     return '#include "fnv_save_endian.h"\n' + text
 
 
+def chunk_record(text, path):
+    if path == 'src/staging/blk_00400000_od.cpp':
+        text = block(text, 'struct FUN_004141e0_class\n', '// @fnv 0x004141e0',
+                     '#include "fnv_chunk_record.h"\n')
+        return edit(text, '''    BSEndian((unsigned char*)this, EndianSizeTag<0>());
+    BSEndian((unsigned char*)this + 4, EndianSizeTag<10>());''',
+                    '''    chunk = _byteswap_ulong(chunk);
+    length = _byteswap_ushort(length);''')
+    if path == SHARED + 'tesskill.cpp':
+        return '#include <cstdlib>\n' + edit(text, '''        BSEndian(&aiValue, EndianSizeTag<3>());
+    AppendChunk(a, &aiValue, 4);''', '''        aiValue = static_cast<int>(_byteswap_ulong(static_cast<unsigned>(aiValue)));
+    AppendChunk(a, &aiValue, 4);''')
+    if path != SHARED + 'tesform.cpp':
+        return text
+
+    # Begin, finish, append and expand all address 011C54CC/D0. Keep just
+    # the global definitions, not the reconstruction's namespace shadows.
+    text = edit(text, '''extern void* DAT_011c54cc;
+extern int DAT_011c54d0;
+
+struct FormEnumEntry''', 'struct FormEnumEntry')
+    text = block(text, 'void* _Reallocate(void* buffer, unsigned int size);',
+                 '// @fnv 0x00485990', '''#include <cstring>
+#include "fnv_chunk_record.h"
+void* __cdecl Reallocate(void*, unsigned int);
+void __cdecl TESForm_AddChunk_00485910(unsigned int, int);
+
+''')
+    text = block(text, 'namespace fnv_00485a70 {', 'struct FUN_00485a70_class\n',
+                 '''namespace fnv_00485a70 {
+struct CHUNK : public ::FUN_004141e0_class {};
+static_assert(sizeof(CHUNK) == 6 && alignof(CHUNK) == 1);
+
+''')
+    text = block(text, 'void* __cdecl _Reallocate(void* buffer, unsigned int size);',
+                 '// @fnv 0x00485a70', '')
+    text = edit(text, '_Reallocate(DAT_011c54cc, DAT_011c54d0)',
+                '::Reallocate(DAT_011c54cc, DAT_011c54d0)', 2)
+    # XXXX is emitted before computing the offset, and carries the raw
+    # 32-bit size, not a numeric conversion to the float overload.
+    text = edit(text, '_FUN_00485910(0x58585858, size);',
+                '::TESForm_AddChunk_00485910(0x58585858, static_cast<int>(size));')
+    text = edit(text, '__memcpy(chunkData, newChunk, 6);', '::memmove(chunkData, newChunk, 6);')
+    return edit(text, '__memcpy(dataDestination, data, size);',
+                'if (size)\n                        ::memmove(dataDestination, data, size);')
+
+
 def port_form_stream(text, path):
     text = save_endian(text, path)
     text = chunk_arrays(text, path)
     if path in CHUNK_WRITERS:
         text = chunk_writer(text, path)
+    text = chunk_record(text, path)
     if path == SHARED + 'package.cpp':
         text = edit(text, 'namespace fnv_006738b0 {',
                     '#include "fnv_idle_save.h"\nnamespace fnv_006738b0 {')

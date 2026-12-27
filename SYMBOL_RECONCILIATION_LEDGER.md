@@ -7855,3 +7855,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No additions; same 525 duplicates, 1387 startup names,
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Link log SHA256: 94008123659ac0a56cb357d655a867701149594245c9ce9da933d1c57c8d1594.
+
+### 2026-12-27: Win32 form chunk writer and expansion
+
+* 004855A0/5680/5990/5A70 now address one buffer and size, 011C54CC/D0.
+  Removed two private data copies, retained all function exports. Both
+  growth calls use Reallocate (0042F5D0). Packed 004141E0 header is six
+  bytes, alignment one. Over 65535, 00485910 writes the raw 32-bit size
+  under XXXX before taking the following header offset.
+* test_x86_form_record /Od and /O2 passed with native allocation and
+  production append, expand and endian methods, odd offsets, empty and
+  overflow rejection, 65535/65536 boundary and both byte orders. Started
+  with a prepared 24-byte prefix, not a live form. Idle regression passed.
+  Next: enclosing form header conversion and final record length.
+* Strict ncmp27xn -> ncmp27xo: 117508 -> 117504 (-4), 150648 -> 150640
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Link log SHA256: c253583968107014cf007599bc5d8fb2c8798fd62c01eed6c5dc1a7972d6d7dc.
