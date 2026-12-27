@@ -6950,3 +6950,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: 006E29F0
   radius, door/swim/fly and heading writes for 008DB810 hide requests.
   Link log SHA256: 9d7626a82a8310c500cfae480542b700412dd5926b52c67002798e0246fa5b0c.
+
+### 2026-12-27: Win32 request origins and the combat observer
+
+* 0069EF80 reads radius +68, not the +6C field called GetActorRadius.
+  Both getters match all 17 PC bytes; verified 42 mutable and four
+  const calls across 12 units. Checked 45 movement calls in 12 PC
+  routines against the rebuilt targets/order. 006E29F0 uses the double
+  promotion of 0.6f (010290B8), virtual offsets 21C/28/2BC, door +
+  swim/fly bytes 98/9D/9E, heading +90 and enable byte A0. Kept the
+  unrelated folded Caravan writer separate. Float stores use SSE, not
+  identical instructions. The three flag setters match PC bytes.
+* 008DB810 builds a DC-byte hide request. 009F8300 copies the event
+  center from +94. Store the threat at B0, distance + 128 at D8 and
+  64 at +74. 009F8570 returns a raw pointer, not an integer mode;
+  006D61E0 assigns the owning smart pointer. 008BB630 forwards the
+  mover's Boolean result; both normal exits destroy the request.
+* Nine units compiled. test_x86_request_origin /Od and /O2: 64 flag,
+  creature, actor-base and accept/reject combinations. Uses isolated
+  actor queries, array and mover fixtures. Save, destination and lock
+  tests passed in both modes, CRT and Gamebryo 0/0 passed. No modular
+  input changed. Not an in-game path or physics test.
+* Strict ncmp27vi -> ncmp27vk: 118169 -> 118124 (-45), mentions
+  151721 -> 151658. No additions. Same 526 duplicate names, 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: 009F8570
+  threat enumeration, array construction and 008BE280 cache helpers.
+  Link log SHA256: 3bcf7944450375b0db94beac9cc1ba645f497c1e271ee667a5e5e127a712a78f.
