@@ -24,6 +24,7 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 
 #include "NiDevImageConverter.h"
 #include "checkerboard_bodies.inl"
+#include "texture_codec_smoke.inl"
 
 static void CheckPackedColors()
 {
@@ -71,6 +72,7 @@ int main()
 {
     using namespace FnvTexture;
     CheckPackedColors();
+    CheckTextureCodec();
     using F = NiPixelFormat;
     const F* indexed[] = {&FnvPixel::Pal4, &FnvPixel::Pal4Alpha, &FnvPixel::Pal8, &FnvPixel::Pal8Alpha};
     for (unsigned i = 0; i < 4; ++i) {

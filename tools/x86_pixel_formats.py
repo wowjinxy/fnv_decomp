@@ -2,6 +2,7 @@
 import re
 
 from x86_doors import block, edit
+from x86_texture_codec import texture_codec
 
 MAIN = 'src/gamebryo2.2/corelibs/nimain/'
 USERS = {
@@ -55,6 +56,7 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 
 def pixel_formats(text, path):
+    text = texture_codec(text, path)
     if path == MAIN + 'niddsreader.cpp':
         text = dds_bits(text)
     if path == 'include/NiPixelFormat.h':

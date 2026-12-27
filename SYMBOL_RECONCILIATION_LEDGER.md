@@ -8060,3 +8060,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: NiPixelData construction in the texture codec.
   Link log SHA256: dcfda1d8d19daae186a42a766a4659c70a3981a6cbe777b1bd2c014b97c3dc50.
+
+### 2026-12-27: Win32 Gamebryo DXT texture expansion
+
+* Reunited the codec in 1422/1537/2732. 00A7B11B and 00A7A2C8 use
+  converter+780; 00A8BD20 initializes two callbacks, cursor, stride
+  and a 256-pair nibble table (15.0 and 255.0). Preserved the list at
+  +990, previously displaced by native padding removal. Guarded 0x210
+  size and offsets; rechecked the seven converter routines and rebuilt
+  1418 and the aligned FaceGen stack user 2664 as well.
+* 00A8BE70 selects DXT1/3/5, allocates via NiMemObject and 00A7C190,
+  borrows source and returns unretained RGBA32. Kept 00A8BAB0 midpoint
+  RGB under zero alpha, PC endpoint masks, alpha at byte 3 before
+  00A8B8C0, and all three partial block calls to 00A8BDF0.
+* test_x86_checkerboard /Od and /O2 passed DXT1/3/5, two faces,
+  5x6/2x3/1x1 mips, all edge shapes, equal endpoints, both alpha
+  interpolations, selector boundaries, reuse and unsupported input.
+  Native pixel storage, not a render. FaceGen constructor and teardown
+  remain separate. Next: check image reader list and registration calls.
+* Strict ncmp27ya -> ncmp27yb: 117437 -> 117427 (-10), 150429 -> 150416
+  mentions. No additions, same 525 duplicates and 1384 startup names;
+  7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. No Bethesda
+  module units affected. Still LNK1120.
+  Link log SHA256: 6103cd4535569f8469e479dae59e892bf84a3ac99964ce29c44388397feac225.
