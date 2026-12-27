@@ -1,5 +1,7 @@
 """Bind the PC conversion callbacks to NiDevImageConverter's shared layout."""
 
+from x86_doors import block, edit
+
 
 def replace_converter(text, address, name, descriptor, replacement):
     # The staging file also holds unrelated functions. Verify each boundary.
@@ -17,8 +19,16 @@ def replace_converter(text, address, name, descriptor, replacement):
 
 
 def pixel_converters(text, path):
+    if path == 'src/gamebryo2.2/corelibs/nimain/niimageconverter.cpp':
+        start = text.index('struct Fmt\n{')
+        end = text.index('void __cdecl BuildFullPath(void);', start)
+        if text[start:end].count('// @fnv') != 2 or '00a76d70' not in text[start:end] or '00a76e90' not in text[start:end]:
+            raise ValueError('Unexpected 16-bit converter pair')
+        return text[:start] + '#include "fnv_pixel_remap.inl"\n\n' + text[end:]
     if path != 'src/staging/blk_00a60000_o2.cpp':
         return text
+    text = replace_converter(text, '00a77110', 'NiDevImageConverter_ConvertRGBA32To24',
+                             'FUN_00a77110_info', '')
     for address, name, descriptor in (
         ('00a76ea0', 'ConvertPixelsTo16Bit', 'PixelConvertFormat'),
         ('00a76f80', 'ConvertRGBToFormat', None),
@@ -33,6 +43,10 @@ def pixel_converters(text, path):
     ):
         text = replace_converter(text, address, name, descriptor,
                                  '#include "fnv_pixel_packed.inl"' if address == '00a772b0' else '')
+    text = block(text, '// Convert a 16-bit-per-pixel surface into 32-bit RGBA.',
+                 'namespace fnv_00a77460 {', '')
+    text = block(text, 'namespace fnv_00a77460 {', '}  // namespace fnv_00a77460', '')
+    text = edit(text, '}  // namespace fnv_00a77460', '')
     for address, kind, descriptor in (
         ('00a77740', 'BUMPLUMA32To16', 'A77740Format'),
         ('00a77800', 'BUMP16To32', 'S_00a77800_Layout'),

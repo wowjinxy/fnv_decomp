@@ -1,5 +1,6 @@
 #include "fnv_pixel_bump.inl"
 #include "fnv_pixel_packed.inl"
+#include "fnv_pixel_remap.inl"
 
 using PixelBits = NiDevImageConverter::PixelFormatBitLayout;
 using ConvertPixelsFn = void __cdecl(unsigned, unsigned, unsigned, unsigned char*,
@@ -74,4 +75,54 @@ static void CheckPackedConversions()
         C{F::COMP_ALPHA, F::REP_FIXED, 2, true, 0}};
     CheckPixels(ConvertPixelFormat, Rgba32, wide, rgba,
         {0,0,0,0, 0,0,0,64, 0,0,0,128, 0,0,0,192});
+}
+
+static void CheckDirectConversions()
+{
+    const unsigned char data[] = {15,0, 0,15, 0,240, 255,255};
+    CheckPixels(NiDevImageConverter_ConvertRGBA16ToBGRA16, FnvPixel::Bgra5551, FnvPixel::Rgba4444,
+                data, {0,120, 30,0, 0,128, 0xde,0xfb});
+    const unsigned char reverse[] = {0,0x7c, 31,0, 0,128, 255,255};
+    CheckPixels(NiPalette_NiDevImageConverter_ConvertRGBA16ToBGRA16_Thunk, FnvPixel::Rgba4444,
+                FnvPixel::Bgra5551, reverse, {15,0, 0,15, 0,128, 255,0x8f});
+
+    PixelBits format(FnvPixel::Rgb24), rgbaBits(FnvPixel::Rgba32);
+    unsigned char pixels[] = {90, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 99};
+    auto move = [&](int dst, int src) {
+        NiDevImageConverter_ProcessEntries_00a7a1f0(1, 2, 0, pixels + dst, nullptr, format, pixels + src, format);
+    };
+    move(3, 1);
+    const unsigned char forward[] = {90, 1, 2, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 99};
+    assert(!memcmp(pixels, forward, sizeof(pixels)));
+    move(1, 3);
+    format.m_uiRedMask = 0xff0000;
+    move(7, 1);
+    const unsigned char swapped[] = {90, 1, 2, 3, 4, 5, 6, 3, 2, 1, 6, 5, 4, 99};
+    assert(!memcmp(pixels, swapped, sizeof(pixels)));
+    format.m_uiGreenMask = 0;
+    move(1, 7);
+    assert(!memcmp(pixels, swapped, sizeof(pixels)));
+
+    const unsigned masks[] = {0xffu, 0xff0000u};
+    for (unsigned red : masks) {
+        PixelBits info(FnvPixel::Rgb24);
+        info.m_uiRedMask = red;
+        unsigned char rgba[10] = {90};
+        rgba[9] = 99;
+        ConvertRgbToRgba(1, 2, 0, rgba + 1, nullptr, rgbaBits, pixels + 1, info);
+        assert(rgba[0] == 90 && rgba[9] == 99 && rgba[4] == 255 && rgba[8] == 255);
+        assert(rgba[1] == (red == 0xff ? 1 : 3) && rgba[7] == (red == 0xff ? 6 : 4));
+        unsigned char rgb[8] = {90, 0, 0, 0, 0, 0, 0, 99};
+        NiDevImageConverter_ConvertRGBA32To24(1, 2, 0, rgb + 1, nullptr, info, rgba + 1, rgbaBits);
+        assert(rgb[0] == 90 && rgb[7] == 99 && !memcmp(rgb + 1, pixels + 1, 6));
+    }
+    unsigned char untouched[4] = {8,9,10,11};
+    ConvertRgbToRgba(1, 1, 0, untouched, nullptr, rgbaBits, pixels + 1, format);
+    assert(untouched[0] == 8 && untouched[3] == 11);
+    format.m_uiGreenMask = 0xff00;
+    format.m_uiRedMask = 0;
+    NiDevImageConverter_ConvertRGBA32To24(1, 1, 0, untouched, nullptr, format, pixels + 1, rgbaBits);
+    assert(untouched[0] == 8 && untouched[1] == 9 && untouched[2] == 10);
+    ConvertRgbToRgba(1, 1, 0, untouched, nullptr, rgbaBits, pixels + 1, format);
+    assert(!memcmp(untouched, pixels + 1, 3) && untouched[3] == 255);
 }

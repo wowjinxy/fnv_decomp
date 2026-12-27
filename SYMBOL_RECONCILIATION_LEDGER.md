@@ -8267,3 +8267,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
   LNK1120. Next: two byte-order callbacks and the 16-bit remapping pair.
   Link log SHA256: 740c3915ec466c2b4322db1d8405a0e0259188b11d8bbfac03a26f36ef81debc.
+
+### 2026-12-27: Win32 RGB byte order and 16-bit channel remapping
+
+* 00A77110 reads destination masks and 00A77460 reads source masks.
+  Only the latter treats unknown red masks as straight copy when green
+  matches. 00A76E90 jumps to 00A76D70, which shifts each component
+  through a byte. Replaced the private layout and stray forward declaration.
+* Rebuilt 1442 and 2728. Four corrected entry points match 1422; all
+  222 unrelated external code bodies retained their bytes. None of the 54
+  distinct direct ConvertMipLevel references appear in the missing/duplicate
+  lists. Fresh test_gamebryo_moves.py /Od and /O2 passed overlap, swaps,
+  invalid masks, round-trip and 4444/5551 truncation (FBDE/8FFF), plus
+  reader/allocator regressions. No live rendering or gameplay tested.
+* Strict ncmp27yp -> ncmp27yq: 117301 -> 117296 (-5), 150247 -> 150242
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: 00A77920/40/60 and target format selection records.
+  Link log SHA256: 6a1bcef6b3a07d9661829ea5163d94a17d8cbe5e88715a582f81667442f98ddc.

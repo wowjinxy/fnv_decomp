@@ -124,3 +124,37 @@ void __cdecl ConvertPackedPixelsToRGBA(unsigned w, unsigned h, unsigned, unsigne
 {
     UnpackColorRows<unsigned, OutputAlpha::Opaque>(w, h, dst, src, bits);
 }
+
+// @fnv 0x00a77110
+void __cdecl NiDevImageConverter_ConvertRGBA32To24(unsigned w, unsigned h, unsigned,
+    unsigned char* dst, const NiPalette*, const PackedBits& d, const unsigned char* src, const PackedBits&)
+{
+    const bool swap = d.m_uiRedMask == 0xff0000;
+    if (d.m_uiGreenMask != 0xff00 || (!swap && d.m_uiRedMask != 0xff))
+        return;
+    for (unsigned y = 0; y < h; ++y)
+        for (unsigned x = 0; x < w; ++x) {
+            *dst++ = src[swap ? 2 : 0];
+            *dst++ = src[1];
+            *dst++ = src[swap ? 0 : 2];
+            src += 4;
+        }
+}
+
+// @fnv 0x00a77460
+void __cdecl ConvertRgbToRgba(unsigned w, unsigned h, unsigned,
+    unsigned char* dst, const NiPalette*, const PackedBits&, const unsigned char* src, const PackedBits& s)
+{
+    if (s.m_uiGreenMask != 0xff00)
+        return;
+    // Unlike the reverse converter, every other red mask takes the copy path.
+    const bool swap = s.m_uiRedMask == 0xff0000;
+    for (unsigned y = 0; y < h; ++y)
+        for (unsigned x = 0; x < w; ++x) {
+            *dst++ = src[swap ? 2 : 0];
+            *dst++ = src[1];
+            *dst++ = src[swap ? 0 : 2];
+            *dst++ = 255;
+            src += 3;
+        }
+}

@@ -13,8 +13,6 @@ def run():
     leaf = 'src/speedtree/leafgeometry_ob1_variant.cpp'
     tree = 'src/speedtree/speedtreert_ob1_variant.cpp'
     vb = 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolevbmanager.cpp'
-    rgb = 'src/staging/blk_00a60000_o2.cpp'
-    path = 'src/gamebryo2.2/corelibs/nimain/nidevimageconverter.cpp'
     code = '\n'.join((
         '#include <cassert>\n#include <string.h>',
         '#include <windows.h>\n#include <stddef.h>',
@@ -31,11 +29,6 @@ def run():
         excerpt(vb, 'struct VTBL_00e8c0d0 ', 'bool CopyAndRelease(void* p);\n};'),
         excerpt(vb, 'bool S_00e8c0d0::CopyAndRelease(', '\n}').replace(
             'LeaveCriticalSection(m_cs);', 'LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_cs));'),
-        excerpt(path, 'struct Format_a7a1f0\n', '\n};'),
-        excerpt(path, 'void __cdecl NiDevImageConverter_ProcessEntries_00a7a1f0(', '\n}'),
-        excerpt(rgb, 'struct FUN_00a77110_info\n', '\n};'),
-        excerpt(rgb, 'void __cdecl NiDevImageConverter_ConvertRGBA32To24(', '\n}'),
-        excerpt(rgb, 'namespace fnv_00a77460 {', '}  // namespace fnv_00a77460'),
         """
 // Only the bounds read is under test. The fixture owns no backing resource.
 BVecQ::~BVecQ() = default;
@@ -92,36 +85,6 @@ int main()
     assert(calls == 3);
     DeleteCriticalSection(cs);
 
-    Format_a7a1f0 format{0xff, 0xff00};
-    unsigned char pixels[] = {90, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 99};
-    auto move = [&](int dst, int src) {
-        NiDevImageConverter_ProcessEntries_00a7a1f0(1, 2, 0, pixels + dst, 0, 0, pixels + src, &format);
-    };
-    move(3, 1);
-    const unsigned char forward[] = {90, 1, 2, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 99};
-    assert(!memcmp(pixels, forward, sizeof(pixels)));
-    move(1, 3);
-    format.unk00 = 0xff0000;
-    move(7, 1);
-    const unsigned char swapped[] = {90, 1, 2, 3, 4, 5, 6, 3, 2, 1, 6, 5, 4, 99};
-    assert(!memcmp(pixels, swapped, sizeof(pixels)));
-    format.unk04 = 0;
-    move(1, 7);
-    assert(!memcmp(pixels, swapped, sizeof(pixels)));
-
-    const unsigned masks[] = {0xffu, 0xff0000u};
-    for (unsigned red : masks) {
-        unsigned mask[] = {red, 0xff00};
-        FUN_00a77110_info info{red, 0xff00};
-        unsigned char rgba[10] = {90};
-        rgba[9] = 99;
-        fnv_00a77460::ConvertRgbToRgba(1, 2, 0, rgba + 1, 0, 0, pixels + 1, mask);
-        assert(rgba[0] == 90 && rgba[9] == 99 && rgba[4] == 255 && rgba[8] == 255);
-        assert(rgba[1] == (red == 0xff ? 1 : 3) && rgba[7] == (red == 0xff ? 6 : 4));
-        unsigned char rgb[8] = {90, 0, 0, 0, 0, 0, 0, 99};
-        NiDevImageConverter_ConvertRGBA32To24(1, 2, 0, rgb + 1, 0, &info, rgba + 1);
-        assert(rgb[0] == 90 && rgb[7] == 99 && !memcmp(rgb + 1, pixels + 1, 6));
-    }
 }
 """))
     cl, env = find_msvc('x86')
@@ -144,7 +107,11 @@ int main()
                     if attempt == 20:
                         raise
                     time.sleep(0.1)
-            print(f'Win32 /{opt}: leaf rows, bounds, strides, release, overlap and RGB/RGBA guards passed')
+            print(f'Win32 /{opt}: leaf rows, bounds, strides and release passed')
+
+    # Exercise the RGB copies with the actual format records and shared bit layout.
+    import test_x86_checkerboard
+    test_x86_checkerboard.run()
 
 
 if __name__ == '__main__':
