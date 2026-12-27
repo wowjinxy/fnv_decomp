@@ -5217,3 +5217,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   1421 -> 1417, none added, 7180 sections. LNK1120, no game image.
   Next: check property propagation and downward scene passes.
   Link log SHA256: 35bac024c1ceb9dd7c8797bc98a0111ce1d64b2da6e24627b8004df7b6f3a40e.
+
+### 2026-12-27: Win32 scene bounds and switch-node fallback
+
+* PC 00A7F3F0 tests squared containment, then adjusts center only
+  above 011AB3C0 (1e-6f). 00A5E2D0 seeds from the first nonzero
+  child then merges the rest; no eligible child leaves it untouched.
+  Win32 uses NiBound and NiNode rather than duplicate Sphere / Node2
+  recipes. Kept matching source and x64 behavior separate.
+* PC switch 00A93FED and transfer 00C5FA6D call the base directly.
+  Four switch paths load the same 011F4288 bound, including +C radius.
+  COFF retains morph, particle, LOD, node, and staged merge references
+  with the typed method, including both calls from 00C39D50.
+* Rebuilt eight units plus scene support, outside the base archives.
+  Scene /Od and /O2 passed both containment directions, self-merge,
+  below/at/above cutoff, sparse children, flag gate, no valid children,
+  merged xyz/radius and cleanup. niup27a -> nibnd27a (3020 objects):
+  119468 -> 119457 unresolved (-11; 16 mentions), none added, duplicates
+  identical (533). Depth six identical (1417, 7180 sections). LNK1120,
+  no game image. Next: verify remaining 011F4288 views by receiver.
+  Link log SHA256: f17a1d225c737b70793c76c30c4c5d75349653f4046bdcc6ebd91275ac44aa9f.

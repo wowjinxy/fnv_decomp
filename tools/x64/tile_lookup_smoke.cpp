@@ -3,6 +3,7 @@
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "NiStream.h"
 #include "NiNode.h"
+#include "NiBound.h"
 #include "NiUpdateData.h"
 #include "NiStringExtraData.h"
 #include "fnv_native_extradata.h"
@@ -730,6 +731,52 @@ void CheckSkyLifetime();
 void CheckCombatStorage();
 
 #if defined(_M_IX86)
+static void CheckSceneBounds()
+{
+    auto set = [](NiBound& s, float x, float y, float z, float r) {
+        s.m_kCenter.x = x; s.m_kCenter.y = y; s.m_kCenter.z = z; s.m_fRadius = r;
+    };
+    NiBound a, b;
+    set(a, 0, 0, 0, 5);
+    set(b, 3, 0, 0, 2);
+    a.Merge(&b);
+    CHECK(a.m_fRadius == 5 && a.m_kCenter.x == 0);
+    b.Merge(&a);
+    CHECK(b.m_fRadius == 5 && b.m_kCenter.x == 0);
+    b.Merge(&b);
+    CHECK(b.m_fRadius == 5 && b.m_kCenter.x == 0);
+    for (float d : {0.5e-6f, 1.0e-6f, 2.0e-6f}) {
+        set(a, 0, 0, 0, 1);
+        set(b, d, 0, 0, 1);
+        a.Merge(&b);
+        CHECK(a.m_kCenter.x == (d > 1.0e-6f ? d * 0.5f : 0.0f));
+        CHECK(a.m_fRadius > 1 && b.m_fRadius == 1 && b.m_kCenter.x == d);
+    }
+    NiNode parent(4);
+    parent.EnsureWorldBound();
+    auto& result = *reinterpret_cast<NiBound*>(parent.m_kWorldBound);
+    set(result, 10, 11, 12, 13);
+    auto attach = [&](unsigned index) -> NiBound& {
+        auto* node = new NiNode(0);
+        node->EnsureWorldBound();
+        parent.AddObjectAt(index, node);
+        return *reinterpret_cast<NiBound*>(node->m_kWorldBound);
+    };
+    set(attach(1), 100, 100, 100, 0);
+    parent.UpdateWorldBound();
+    CHECK(result.m_fRadius == 13);
+    set(attach(2), 1, 2, 3, 1);
+    set(attach(3), 1, 5, 7, 2);
+    parent.m_uFlags |= 0x2000u;
+    parent.UpdateWorldBound();
+    CHECK(result.m_fRadius == 13);
+    parent.m_uFlags &= ~0x2000u;
+    parent.UpdateWorldBound();
+    CHECK(result.m_fRadius == 4 && result.m_kCenter.x == 1);
+    CHECK(std::fabs(result.m_kCenter.y - 3.8f) < 1e-6f);
+    CHECK(std::fabs(result.m_kCenter.z - 5.4f) < 1e-6f);
+}
+
 static void CheckScenePasses()
 {
     struct Probe final : NiNode {
@@ -845,6 +892,7 @@ int main()
     const auto before = NiRefObject::ms_lObjectCount;
 #if defined(_M_IX86)
     CheckScenePasses();
+    CheckSceneBounds();
     CHECK(NiRefObject::ms_lObjectCount == before);
     CheckPostLink();
     CHECK(NiRefObject::ms_lObjectCount == before);

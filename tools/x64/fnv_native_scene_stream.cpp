@@ -219,10 +219,64 @@ void NiAVObject::ApplyTransform(const NiMatrix3& rotation, const NiPoint3& trans
     }
 }
 
+#if defined(_M_IX86)
+// PC 00A7F3F0. Test containment before the square root. For nearly
+// coincident centers only the radius changes (011AB3C0 = 1e-6f).
+void NiBound::Merge(const NiBound* other)
+{
+    static_assert(sizeof(NiBound) == 16 && offsetof(NiBound, m_fRadius) == 12);
+    const auto& b = other->m_kCenter;
+    const float x = m_kCenter.x - b.x, y = m_kCenter.y - b.y, z = m_kCenter.z - b.z;
+    const float squared = x*x + y*y + z*z;
+    const float delta = other->m_fRadius - m_fRadius;
+    const float differenceSquared = delta * delta;
+    if (delta >= 0.0f) {
+        if (differenceSquared >= squared) {
+            m_kCenter = b;
+            m_fRadius = other->m_fRadius;
+            return;
+        }
+    } else if (!(differenceSquared < squared)) {
+        return;
+    }
+    const float distance = std::sqrt(squared);
+    if (distance > 1.0e-6f) {
+        const float t = (distance - delta) / (distance + distance);
+        m_kCenter.x = b.x + x*t;
+        m_kCenter.y = b.y + y*t;
+        m_kCenter.z = b.z + z*t;
+    }
+    m_fRadius = (distance + other->m_fRadius + m_fRadius) * 0.5f;
+}
+#endif
+
 void NiNode::UpdateWorldBound()
 {
     if ((m_uFlags & 0x82000U) != 0x80000U)
         return;
+#if defined(_M_IX86)
+    // PC 00A5E2D0: seed from the first nonzero child, preserving the
+    // previous bound if there are none. Only the first needs allocation.
+    const unsigned count = m_kChildren.m_usSize;
+    NiBound* result = nullptr;
+    for (unsigned i = 0; i < count; ++i) {
+        const auto* child = m_kChildren.m_pBase[i].m_pObject;
+        auto* from = child ? reinterpret_cast<const NiBound*>(child->m_kWorldBound) : nullptr;
+        if (!from || from->m_fRadius == 0.0f)
+            continue;
+        if (!result) {
+            EnsureWorldBound();
+            result = reinterpret_cast<NiBound*>(m_kWorldBound);
+            from = reinterpret_cast<const NiBound*>(child->m_kWorldBound);
+            if (!from)
+                from = &DAT_011f4288;
+            result->m_kCenter = from->m_kCenter;
+            result->m_fRadius = from->m_fRadius;
+        } else {
+            result->Merge(from);
+        }
+    }
+#else
     bool found = false;
     for (unsigned i = 0; i < m_kChildren.m_usSize; ++i) {
         const auto* child = GetChildAt(i);
@@ -255,6 +309,7 @@ void NiNode::UpdateWorldBound()
         center.z += z * fraction;
         bound.m_fRadius = radius;
     }
+#endif
 }
 
 unsigned NiNode::GetNumChildren() { return m_kChildren.m_usSize; }

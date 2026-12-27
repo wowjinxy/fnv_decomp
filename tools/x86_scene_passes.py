@@ -65,6 +65,51 @@ def update_calls(address, body):
 
 
 def port_scene_passes(source, path):
+    # PC A7F3F0 and A5E2D0 are supplied by the native scene object.
+    # Keep the original matching-only Sphere and Node2 views out of that build.
+    if path == 'src/gamebryo2.2/corelibs/nimain/console/nibound_console.cpp':
+        start = source.index('struct NiPt3\n')
+        assert '// @fnv 0x00a7f3f0' in source[start:] and source[start:].count('// @fnv ') == 1
+        return source[:start]
+    if path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
+        start = source.index('namespace e2 {')
+        end = source.index('struct S_00a5eb20_Obj', start)
+        return source[:start] + source[end:]
+    if path in ('src/gamebryo2.2/corelibs/nianimation/nigeommorphercontroller.cpp',
+                'src/staging/blk_00c20000_od_ob1_variant.cpp', 'src/staging/blk_00c40000_od.cpp'):
+        return source.replace('NiBound_Merge(', 'Merge(')
+    if path == 'src/gamebryo2.2/corelibs/nimain/niswitchnode.cpp':
+        # 00A93FBA shares the empty bound; 00A93FED tail-calls the base directly.
+        # All four paths copy the same xyz/radius record. A940E7,
+        # A941DF and A942BE also load the address of the bound itself.
+        source = source.replace('extern NiBound g_default_011f4288;', '#include "NiDefaultBound.h"')
+        source = source.replace('extern FNV_Color4 DAT_011f4288;', '').replace(
+            'extern unsigned char DAT_011f4288;', '')
+        for begin, end, child in (
+                ('NiBound* src = p != 0', 'dst->m_fRadius = radius;', 'p'),
+                ('FNV_Color4* color = raw->', 'out->fourth = alpha;', 'raw->m_kWorldBound'),
+                ('SwitchValX* src =', 'dst->m_0c = fValue;', 'child->m_kWorldBound'),
+                ('const FNV_Color4* pkBound =', 'pkDest->fourth = fFourth;', 'pkChild->m_kWorldBound')):
+            start = source.index(begin)
+            stop = source.index(end, start) + len(end)
+            source = (source[:start] +
+                      f'CopySwitchBound(m_kWorldBound, {child});' + source[stop:])
+        source = source.replace('#include "NiDefaultBound.h"', '''#include "NiDefaultBound.h"
+static void CopySwitchBound(void* destination, const void* child)
+{
+    auto& out = *static_cast<NiBound*>(destination);
+    const auto& in = child ? *static_cast<const NiBound*>(child) : DAT_011f4288;
+    out.m_kCenter = in.m_kCenter;
+    out.m_fRadius = in.m_fRadius;
+}''')
+        return source.replace('    void UpdateWorldBoundFromChildren();\n', '').replace(
+            '    UpdateWorldBoundFromChildren();', '    NiNode::UpdateWorldBound();')
+    if path in ('src/staging/blk_00c40000_od_ob1_variant.cpp',
+                'src/staging/blk_00c40000_od_ob1_variant_rtm_variant.cpp'):
+        # 00C5FA6D uses the constructor receiver, not its source node.
+        source = source.replace('    void UpdateWorldBoundFromChildren();\n', '')
+        return source.replace('    UpdateWorldBoundFromChildren();',
+                              '    reinterpret_cast<::NiNode*>(this)->NiNode::UpdateWorldBound();')
     if path == 'include/NiAVObject.h':
         return source.replace('    void Update(const NiUpdateData& data);',
                               '    void UpdateSelected(NiUpdateData& data);').replace(
