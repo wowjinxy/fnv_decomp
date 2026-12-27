@@ -139,7 +139,7 @@ static_assert(offsetof(TeleportableReference, cFlags) == 28);
                     'ptargref->GetLinkedDoorTeleportPosition()')
     elif path in RADIO_LABELS:
         text = edit(text, 'GetExtraRadioData()', 'GetTeleport()', RADIO_LABELS[path])
-    return text
+    return door_consumers(text, path)
 
 
 RADIO_LABELS = {
@@ -147,3 +147,97 @@ RADIO_LABELS = {
     SHARED + 'bgsloadedreferencecollection.cpp': 1,
     SHARED + 'bgsopencloseform.cpp': 1,
 }
+
+
+def high_process(text):
+    get = '((Actor*)pTarget)->GetLinkedDoorTeleportPosition()'
+    old = 'reinterpret_cast<const FUN_006815c0*>(((Actor*)pTarget)->TESObjectREFR_GetLinkedDoorTeleportPosition())'
+    text = edit(text, old + '->SubtractIntoVector(*reinterpret_cast<const FUN_006815c0*>(static_cast<const Actor*>(apActor)->GetPos()))',
+                get + ' - *static_cast<const Actor*>(apActor)->GetPos()', 2)
+    for name in ('difference', 'difference2'):
+        text = edit(text, 'FUN_006815c0 ' + name + ' = ' + get, 'const ::NiPoint3 ' + name + ' = ' + get)
+        text = edit(text, name + '.FUN_00457990()', name + '.ComputeMagnitude()')
+    text = edit(text, 'FUN_006815c0 kPosition;', '::NiPoint3 kPosition;')
+    text = edit(text, '*reinterpret_cast<const FUN_006815c0*>(static_cast<const Actor*>(((Actor*)pTarget))->GetPos())',
+                '*static_cast<const Actor*>(((Actor*)pTarget))->GetPos()')
+    text = edit(text, '*' + old, get)
+    text = edit(text, 'reinterpret_cast<const NiPoint3&>(kPosition), ((Actor*)pTarget)', 'kPosition, ((Actor*)pTarget)')
+    text = edit(text, '    NiPoint3* TESObjectREFR_GetLinkedDoorTeleportPosition();\n', '')
+    text = edit(text, '((TESObjectREFREx*)this->pTarget)->FUN_00568e50()', 'this->pTarget->GetTeleport()', 2)
+    old = '((TESObjectREFREx*)this->pTarget)->TESObjectREFR_GetLinkedDoorTeleportPosition()'
+    text = edit(text, '*' + old, 'this->pTarget->GetLinkedDoorTeleportPosition()')
+    # 008B3690 forwards a borrowed position. Keep the private pointer ABI.
+    text = edit(text, old, 'const_cast<::NiPoint3*>(&this->pTarget->GetLinkedDoorTeleportPosition())')
+    return edit(text, '*pTarget->TESObjectREFR_GetLinkedDoorTeleportPosition()',
+                'pTarget->GetLinkedDoorTeleportPosition()', 2)
+
+
+def middle_process(text, variant):
+    text = edit(text, '    const NiPoint3& TESObjectREFR_GetLinkedDoorTeleportPosition();\n', '')
+    text = edit(text, '    ActPoint* TESObjectREFR_GetLinkedDoorTeleportPosition();\n', '')
+    ref = 'reinterpret_cast<::TESObjectREFR*>(pTarget)'
+    text = edit(text, 'pTarget->FUN_00568e50()', ref + '->GetTeleport()', 2)
+    read = 'fnvDoorPoint<ActPoint>(' + ref + '->GetLinkedDoorTeleportPosition())'
+    old = 'pTarget->TESObjectREFR_GetLinkedDoorTeleportPosition()'
+    text = edit(text, '*' + old, read)
+    text = edit(text, old + '->SubtractIntoVector', read + '.SubtractIntoVector')
+    if variant:
+        return text
+    text = edit(text, '((ActivationReference*)pTarget)->FUN_00568e50()', ref + '->GetTeleport()', 2)
+    text = edit(text, '((ActivationReference*)pTarget)->TESObjectREFR_GetLinkedDoorTeleportPosition()',
+                ref + '->GetLinkedDoorTeleportPosition()', 2)
+    # 0091F6C0: Position precedes the no-argument getter. The result is
+    # the subtraction receiver; only the subtraction has an output buffer.
+    text = edit(text, '    NiPoint3* TESObjectREFR_GetLinkedDoorTeleportPosition(void*, const NiPoint3*);\n'
+                '    NiPoint3* Relative(int, int);\n', '')
+    text = edit(text, 'typedef bool(__thiscall* TransferShort)(Proc*, Actor*, NiPoint3);\n', '')
+    text = edit(text, 'int interacting = component40->FUN_00568e50();',
+                'auto* door = reinterpret_cast<::TESObjectREFR*>(component40);\n        auto* interacting = door->GetTeleport();')
+    text = edit(text, 'int nextState = component40->FUN_00568e50();', 'auto* nextState = door->GetTeleport();')
+    text = block(text, 'PointStorage local;\n            component40->TESObjectREFR_GetLinkedDoorTeleportPosition',
+                 ' <= DAT_0102e430)',
+                 'const auto* actorPos = ((ActorAdapter*)apActor)->Position();\n'
+                 '            const ::NiPoint3 local = door->GetLinkedDoorTeleportPosition() - *actorPos;\n'
+                 '            if (local.ComputeMagnitude()')
+    # 0091F8D8: slot 824 takes both cell and world after the by-value point.
+    return block(text, 'if (!((TransferShort)vtable[0x824 / 4])(', '\n                        return;',
+                 'const int world = component40->TESObjectREFR_GetWorldSpace();\n'
+                 '                    const int cell = component40->FUN_008d6f30();\n'
+                 '                    const auto& dest = door->GetLinkedDoorTeleportPosition();\n'
+                 '                    if (!((Transfer)vtable[0x824 / 4])(this, apActor, dest, cell, world))')
+
+
+def path_builder(text):
+    text = block(text, 'struct S00568fa0\n', 'struct Mid\n', '')
+    text = edit(text, '((S006dd460*)((char*)this + 4))->FUN_006dd460((*(S00568fa0**)((char*)this + 0x38))->TESObjectREFR_GetLinkedDoorTeleportPosition());',
+                'auto* door = reinterpret_cast<::TESObjectREFR*>(aiValue);\n'
+                '    auto* location = reinterpret_cast<::PathingLocation*>((char*)this + 4);\n'
+                '    location->SetLocationSimple(const_cast<::NiPoint3*>(&door->GetLinkedDoorTeleportPosition()));')
+    text = edit(text, '    RoutePoint& TESObjectREFR_GetLinkedDoorTeleportPosition();\n', '')
+    return edit(text, 'portalRes->TESObjectREFR_GetLinkedDoorTeleportPosition()',
+                'fnvDoorPoint<RoutePoint>(reinterpret_cast<::TESObjectREFR*>(portalRes)->GetLinkedDoorTeleportPosition())', 2)
+
+
+def door_consumers(text, path):
+    middle = AI + 'middlehighprocess.cpp'
+    variant = AI + 'middlehighprocess_gs_nogs_rtm_variant.cpp'
+    if path == AI + 'highprocess.cpp':
+        return high_process(text)
+    if path in (middle, variant):
+        text = middle_process(text, path == variant)
+    elif path == SHARED + 'pathfinding/pathbuilder.cpp':
+        text = path_builder(text)
+    elif path == SHARED + 'tesscriptfunctions.cpp':
+        text = edit(text, 'class S00568fa0 { public: int TESObjectREFR_GetLinkedDoorTeleportPosition(); };\n', '')
+        return edit(text, '*(NiPoint3*)((S00568fa0*)aBId.m_10.GetAt(aD1x).m_00)->TESObjectREFR_GetLinkedDoorTeleportPosition()',
+                    'reinterpret_cast<::TESObjectREFR*>(aBId.m_10.GetAt(aD1x).m_00)->GetLinkedDoorTeleportPosition()')
+    elif path == 'src/staging/blk_006c0000_od.cpp':
+        text = block(text, 'struct PathDoorView\n', 'struct DoorStep\n',
+                     '#include "fnv_door_point.h"\nstruct PathDoorView;\n')
+        for door in ('dataB.doors.GetFirst()->door', 'dataB.doors.GetElementAddress16(i + 1).door'):
+            text = edit(text, '*' + door + '->TESObjectREFR_GetLinkedDoorTeleportPosition()',
+                        'fnvDoorPoint<PodPoint3>(reinterpret_cast<::TESObjectREFR*>(' + door + ')->GetLinkedDoorTeleportPosition())')
+        return text
+    else:
+        return text
+    return '#include "TESObjectREFR.h"\n#include "fnv_door_point.h"\n' + text

@@ -1,6 +1,8 @@
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 #include "fnv_sphere_init.h"
+#include "fnv_door_point.h"
 #include "NiSphereBV.h"
 
 // Test only: sentinel for the table address. The table remains a strict
@@ -90,7 +92,15 @@ static void CheckDoor()
     other.m_Extra.pHead = &b;
     link.position.x = 12;
     target.position.x = 17;
+    target.position.y = -0.0f;
+    target.position.z = -73.25f;
     target.rotation.x = -23;
+    struct RoutePoint { float x, y, z; };
+    const auto saved = fnvDoorPoint<RoutePoint>(door.GetLinkedDoorTeleportPosition());
+    assert(memcmp(&saved, &target.position, sizeof(saved)) == 0);
+    target.position.x = 99;
+    assert(saved.x == 17 && door.GetLinkedDoorTeleportPosition().x == 99);
+    target.position.x = 17;
     assert(&door.GetLinkedDoorTeleportPosition() == &target.position);
     assert(&door.GetLinkedDoorTeleportRotation() == &target.rotation);
     assert(door.GetTeleport() == &link && door.GetTeleport()->position.x == 12);

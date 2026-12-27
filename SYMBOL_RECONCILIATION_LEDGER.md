@@ -5436,3 +5436,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   position consumers, including two misgrouped calls in 0091F6C0.
   AddTeleport allocation and setter still need separate work.
   Link log SHA256: 5e7f797f0d143c6ad2d13ea58e26f6712a74c15a18feab5397a0a79142c95783.
+
+### 2026-12-27: Win32 linked-door destination consumers
+
+* Verified the other 19 PC calls to 00568FA0 in ten routines: HighProcess
+  7, MiddleHighProcess 6, PathBuilder 3, script 1 and staged path 2.
+  With the prior four sites this accounts for 23 direct retail reads.
+  Six generated objects including the alternate activation unit now
+  have 21 direct relocations to the borrowed point getter (19 + 2).
+* 0091F6C0 subtracts the actor position with 00439EF0 then measures
+  with 00457990. The other branch passes actor, 12-byte point by value,
+  cell and world through slot +824. Checked compiled argument setup.
+  006CC560 calls the existing SetLocationSimple. Kept private point
+  layouts separate; checked the three staged map memset calls did not
+  change linkage. Win32 point/door and mobile tests /Od and /O2 passed;
+  pathing LOS passed 3 cycles, 2049 handles, zero live objects.
+* No Bethesda or Gamebryo archive members changed. Standalone 14 providers
+  still 0/0. Strict ndoor27b -> ndooruse27d, 3020 objects, 119262 -> 119244
+  (-18, 22 mentions), none added, identical 533 duplicates and 1414
+  startup blockers in 7180 sections. LNK1120, no game image. Next check
+  the remaining departure-record consumers and AddTeleport separately.
+  Link log SHA256: 8d1364712aeec1191126f8e8013da8f9b528d8b083332ca370406dbffceb8656.
