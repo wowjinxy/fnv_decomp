@@ -5819,3 +5819,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   1409 startup names / 7184 sections. Gamebryo base 0/0. LNK1120.
   Next: light color writes at C8/D4/E0 and their +A8 revision.
   Link log SHA256: 29de7748d544b877fc3fd2756ded93c440779285a8fbd54c7e2c5b311b3a7e6d.
+
+### 2026-12-27: Win32 NiLight color writes
+
+* 004BC280/004BC2E0/0050DD50 write three floats at +C8/+D4/+E0
+  respectively, then 004BC2C0 increments the revision at +A8.
+  All 12 ambient, 19 diffuse and 14 specular calls agree by unit
+  between the PC instructions and rebuilt direct call relocations.
+  Separate 00C6FF7C white argument remains a virtual call. Retained
+  node and string header order; no reference count call changes.
+* test_material and menu /Od and /O2 passed, including repeated
+  specular, revision wrap, and byte comparison outside each write.
+  Strict ncmp27u -> x: 17 replacements in 3020, 119057 -> 119036
+  (-21), no additions, unchanged 530 duplicates and 1409 startup
+  blockers / 7184 sections. LNK1120. Gamebryo base 0/0. mod27w:
+  246 built, all 255 unresolved sets unchanged vs mod27s, zero
+  duplicates, eight together 5601. Next: 0050DD20 dimmer calls.
+  Link log SHA256: 99b8e9e2e3d8934f8fd08657fbb1cf73a60834b94fe3bcb3d9341619c684780f.

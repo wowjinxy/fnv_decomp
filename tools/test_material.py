@@ -1,4 +1,4 @@
-"""Isolated Win32 material setter/reader checks using the native overlay header."""
+"""Isolated Win32 material and light checks using native overlay headers."""
 from pathlib import Path
 import subprocess
 import time
@@ -22,6 +22,16 @@ def run():
         (out / 'NiColor.h').write_text(port_source((ROOT / color).read_text(encoding='latin1'),
                                                   color, 'x86'), encoding='latin1')
         (out / 'material_fixture.h').write_text(fixture, encoding='latin1')
+        path = 'include/NiLight.h'
+        light = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+        methods = light[light.index('    void SetAmbientColor'):light.index('    virtual ~NiLight')]
+        fields = light[light.index('    float m_fDimmer;'):]
+        path = 'src/gamebryo2.2/corelibs/nimain/nitarray.inl'
+        rev = port_source((ROOT / path).read_text(encoding='latin1'), path, 'x86')
+        start = rev.index('void NiDynamicEffect::IncRevisionID()')
+        body = rev[start:rev.index('\n}', start) + 2]
+        (out / 'NiLight.h').write_text('#pragma once\nstruct NiLight : NiDynamicEffect {\n'
+                                      + methods + fields + '\n' + body + '\n', encoding='latin1')
         for opt in ('Od', 'O2'):
             image = out / (opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,

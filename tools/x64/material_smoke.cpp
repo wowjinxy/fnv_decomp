@@ -23,6 +23,42 @@ NiColor::NiColor() : r(0), g(0), b(0) {}
 NiMaterialProperty::NiMaterialProperty() = default;
 void NiMaterialProperty::LoadBinary(NiStream&) { assert(false); }
 
+// Only the parent footprint is a test fixture. Use the actual native
+// color setters, field declarations and IncRevisionID body.
+struct NiDynamicEffect {
+    unsigned char prefix[0xa8];
+    unsigned long revID;
+    unsigned char rest[0x18];
+    void IncRevisionID();
+};
+#include "NiLight.h"
+#include "fnv_light_rgb.h"
+#include "fnv_light_updates.inl"
+
+static void CheckLight()
+{
+    NiLight light;
+    auto bytes = reinterpret_cast<unsigned char*>(&light);
+    std::memset(bytes, 0x5a, sizeof(light));
+    light.revID = 0xfffffffeu;
+    unsigned char expected[sizeof(light)];
+    std::memcpy(expected, bytes, sizeof(light));
+    const struct Triple { float x, y, z; } point = {1.25f, -0.0f, -3.0f};
+    auto check = [&](unsigned revision, unsigned offset, const void* value) {
+        std::memcpy(expected + offset, value, 12);
+        std::memcpy(expected + 0xa8, &revision, 4);
+        assert(!std::memcmp(expected, bytes, sizeof(light)));
+    };
+    light.SetAmbientColor(DAT_011a9b7c);
+    check(0xffffffff, 0xc8, &DAT_011a9b7c);
+    light.SetDiffuseColor(FnvLightRGB(point));
+    check(0, 0xd4, &point);
+    light.SetSpecularColor(DAT_011f4998);
+    check(1, 0xe0, &DAT_011f4998);
+    light.SetSpecularColor(light.m_kSpec);
+    check(2, 0xe0, &DAT_011f4998);
+}
+
 static void CheckComparison()
 {
     using namespace FnvShadeRGB;
@@ -42,6 +78,7 @@ static void CheckComparison()
 
 int main()
 {
+    CheckLight();
     CheckComparison();
     NiMaterialProperty m;
     unsigned char* bytes = reinterpret_cast<unsigned char*>(&m);
@@ -80,5 +117,5 @@ int main()
     check(7, 0x28, black, 12);
     m.SetEmittance(DAT_011a9b7c);
     check(8, 0x28, white, 12);
-    std::puts("Win32 material: RGB comparison, shine, alpha, repeated writes, revision wrap and neighbors passed.");
+    std::puts("Win32 material and light: RGB comparison, color writes, shine, alpha, repeated writes, revision wrap and neighbors passed.");
 }

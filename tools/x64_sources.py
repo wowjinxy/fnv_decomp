@@ -127,6 +127,7 @@ from x86_doors import port_doors
 from x86_property_reads import port_property_reads
 from x86_material import port_material
 from x86_colors import port_colors
+from x86_light_colors import port_light_colors
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1296,6 +1297,7 @@ def port_source(source, relative, arch='x64'):
         result = port_property_reads(result, relative)
         result = port_material(result, relative)
         result = port_colors(result, relative)
+        result = port_light_colors(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/niparticle/nipsysgravityfieldmodifier_od_variant.cpp':
             # The 004A0C10 body is the void NiPoint3 method, not the
             # length-returning 00457910. Keep the existing arithmetic.
