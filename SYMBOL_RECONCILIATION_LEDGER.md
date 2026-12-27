@@ -8766,3 +8766,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT and Gamebryo 0/0 passed. No Bethesda module input change. Next:
   collision body accessors. No x64 inference.
   Link log SHA256: b4d8ce305c65b60ecff4ed8ea93de6c6b1adceb7dc1006028e22e4b0eb5e7325.
+
+### 2026-12-27: Win32 collision body fields and root traversal
+
+* Rebuilt 18 files, including 2074's remaining setter. Keep the
+  hkpShapeV overload separate. All 1551 retained routines and their
+  references match, no external lost. 121 calls to the five methods.
+  /Od and /O2 checked key/shape updates, unchanged motion and parent,
+  root walk and self-root. CRT and Gamebryo 0/0 passed. No Bethesda
+  library input change.
+* Strict ncmp27zsz -> ncmp27ztb: 328 -> 323 duplicate names (569 -> 559
+  reports), unchanged 117135 unresolved (149742 mentions), no additions.
+  Still 1383 startup blockers and 7203 sections. LNK1120, 3020 inputs.
+  No x64 inference. Next: distinguish the generic Derived constructors
+  by class layout and mapped thunks before assigning identities.
+  Link log SHA256: 412b0d236d3d900a05856ef7856d2ce4d68e744583ce075271c1e050c314ea16.
