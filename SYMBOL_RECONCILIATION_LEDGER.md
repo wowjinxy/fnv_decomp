@@ -8876,3 +8876,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   errors. Same 1383 startup names and 7203 sections. LNK1120; no x64
   retest. Next: inspect extra-data string and reference-array owners.
   Link log SHA256: 3ac7d1cb96baec3700678e48255e52a7d8b7547d04416f33fb755e558381ebc2.
+
+### 2026-12-27: Win32 Havok vector broadcast and transform columns
+
+* 772 owns broadcast: PC 00630ED0 branches on 0..3 with shuffles
+  00/55/AA/FF and skips the write otherwise. All five redundant
+  definitions removed. Use 2089's direct getColumn on the common
+  hkTransform layout, including translation at +30 (hex).
+  test_x86_vector_lanes /Od and /O2 passed negative/invalid lanes,
+  signed zero, NaN payload, infinity, and all four column addresses.
+* 11 units rebuilt, 792 retained C++ bodies and relocations unchanged.
+  No external or previously emitted mapped entry lost. Strict ncmp27zth
+  -> ncmp27zti: 294 -> 292 duplicate names (507 -> 498 reports), no
+  additions. Same 117099 unresolved (149474 mentions), 1383 startup
+  names and 7203 sections. Gamebryo 0/0 and CRT passed. Still LNK1120.
+  Next: distinguish quaternion multiplication variants and menu string
+  ownership before consolidation. Win32 only.
+  Link log SHA256: b1a341691bbadfddd44412ee3154ea5cdd62a3259edabc9737c45a58fedac27e.

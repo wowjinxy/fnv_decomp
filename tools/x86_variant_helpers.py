@@ -16,6 +16,28 @@ COUNTERS = (
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # 00630ED0 in teswaterlistener handles lanes 0..3 and leaves invalid
+    # indices alone. Several of these copies implement only lane zero.
+    'src/havok/animation/animation/motion/default/hkadefaultanimatedreferenceframe_gs_ehsc_nogs_noehsc_variant.cpp':
+        ('inline void hkVector4::broadcast(',),
+    'src/havok/animation/ragdoll/utils/hkaragdollutils.cpp':
+        ('inline void hkVector4::broadcast(',),
+    'src/havok/common/geometryutilities/misc/hkgeometryutils_gs_nogs_variant_rtm_variant.cpp':
+        ('__forceinline void hkVector4::broadcast(',),
+    'src/havok/physics/utilities/visualdebugger/viewer/vehicle/hkpvehicleviewer_ehsc_noehsc_variant_rtm_variant.cpp':
+        ('inline void hkVector4::broadcast(',),
+    'src/staging/blk_00ce0000_o2_gs_nogs_variant_rtm_variant.cpp':
+        ('__forceinline void hkVector4::broadcast(',),
+    # Keep the direct column-zero view in hkpboxboxcollisiondetection.
+    # The translation at +0x30 must also be reachable as column 3.
+    'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp':
+        ('const hkVector4&hkTransform::getColumn(',),
+    'src/havok/physics/constraintsolver/constraint/contact/hkpsimplecontactconstraintinfo_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp':
+        ('__forceinline const hkVector4& hkTransform::getColumn(',),
+    'src/havok/physics/dynamics/motion/util/hkprigidmotionutil_rtm_variant.cpp':
+        ('__forceinline const hkVector4& hkTransform::getColumn(',),
+    'src/staging/blk_00e60000_o2_rtm_variant.cpp':
+        ('__forceinline const hkVector4& hkTransform::getColumn(',),
     # Keep the PC virtual +0x214 dispatch and controller +0x410 field
     # in middlehighprocess.cpp. The variant owns acquisition at 0091B700.
     'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': (
