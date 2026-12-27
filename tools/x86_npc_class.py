@@ -1,4 +1,6 @@
 """Win32 NPC class reads (00502430), distinct from the live Actor wrapper."""
+import re
+
 from x86_doors import AI, SHARED, block, edit
 
 
@@ -58,6 +60,22 @@ def conditions(text):
 
 
 def port_npc_class(text, path):
+    if path == SHARED + 'tesform.cpp':
+        return '#include "fnv_form_lookup.h"\n' + text
+    numeric = {
+        AI + 'alarmpackage.cpp': ('__cdecl ', '', 2),
+        AI + 'middlelowprocess.cpp': ('', '', 1),
+        SHARED + 'packagedatadialogue.cpp': ('__cdecl ', ' formID', 1),
+        SHARED + 'tesdatahandler.cpp': ('', '', 1),
+        SHARED + 'tesobjectacti.cpp': ('', ' formID', 5),
+    }
+    if path in numeric:
+        convention, param, count = numeric[path]
+        text = edit(text, f'TESForm* {convention}_GetFormByNumericID(unsigned int{param});', '')
+        text, changed = re.subn(r'\b_GetFormByNumericID\(', '::TESForm_GetFormByNumericID(', text)
+        if changed != count:
+            raise ValueError(f'{path}: expected {count} numeric form reads, found {changed}')
+        return '#include "fnv_form_lookup.h"\n' + text
     if path == SHARED + 'tesnpc.cpp':
         return npc_methods(text)
     if path == SHARED + 'tesconditionfunctions.cpp':
@@ -79,11 +97,22 @@ def port_npc_class(text, path):
     text = '#include "../../../include/Actor.h"\n#include "../../../include/TESNPC.h"\n' + text
     base = 'static_cast<::TESNPC*>(reinterpret_cast<::Actor*>(this)->GetActorBase())'
     if path == AI + 'playercharacter.cpp':
+        text = '#include "fnv_form_lookup.h"\n' + text
+        text = edit(text, 'TESForm* LookupFormByID(unsigned int formID);  // 0x4839c0', '')
+        text = edit(text, 'LookupFormByID(', '::TESForm_GetFormByNumericID(', 17)
+        text = edit(text, 'q = DAT_011c3f2c->GetTESClassByID(*(int*)::FnvGame::Value_011d0a9c.Int());',
+                    'q = reinterpret_cast<::TESDataHandler*>(DAT_011c3f2c)->GetClass(*::FnvGame::Value_011d0a9c.Int());')
+        text = edit(text, 'TESForm* current5 = ((SaveFormTable*)DAT_011c3f2c)->Find(*::FnvGame::Value_011d0a9c.Int());',
+                    'TESClass* current5 = reinterpret_cast<::TESDataHandler*>(DAT_011c3f2c)->GetClass(*::FnvGame::Value_011d0a9c.Int());')
         text = edit(text, 'BGSProjectile* p1;', '::TESNPC* p1;')
         text = edit(text, 'p1 = (BGSProjectile*)((Projectile*)this)->GetProjectileBase();', f'p1 = {base};')
         text = edit(text, 'name = ((TESActorBase*)p1)->GetClass();', 'name = p1->GetClass();')
         text = edit(text, 'SaveFormOwner* owner = GetOwner();', f'::TESNPC* owner = {base};')
         return edit(text, 'owner->Add(owned);', 'owner->SetClass(owned);')
+    text = '#include "../../../include/TESDataHandler.h"\n' + text
+    text = edit(text, 'reinterpret_cast<DataLookup*>(g_dataHandler)->GetTESClassByID(*::FnvGame::Value_011d0a9c.Int())',
+                'reinterpret_cast<FormRecord*>(reinterpret_cast<::TESDataHandler*>(g_dataHandler)->'
+                'GetClass(*::FnvGame::Value_011d0a9c.Int()))')
     text = edit(text, 'FormRecord* actorBase = FUN_004181e0();', f'::TESNPC* actorBase = {base};')
     return edit(text, 'FormRecord* actorClass5 = actorBase->FUN_00502430();',
                 'FormRecord* actorClass5 = reinterpret_cast<FormRecord*>(actorBase->GetClass());')

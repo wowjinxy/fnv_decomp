@@ -104,6 +104,10 @@ def port_game_values(source, path):
                                 'std::snprintf(msgtext, sizeof msgtext, "%s %s",')
         source = source.replace('(int)::FnvGame::Value_011d2628.String()', '::FnvGame::Value_011d2628.String()')
         source = '#include <cstdio>\n' + source
+    # A generic Get() can also return int*, e.g. iPlayerCustomClass
+    # at 009586AE. Resolve these before the text-only accessors.
+    source = re.sub(r'::FnvGame::Value_([0-9a-f]{8})\.Get\(\)',
+                    lambda m: m[0][:-5] + ('Int()' if KEYS[m[1]].startswith('i') else 'String()'), source)
     source = re.sub(VALUE + r'\.(?:GetMenuTitle|GetStr|Get|FUN_00403df0|IsContentAvailable|IsDLCAvailable)\(1?\)',
                     r'\1.String()', source)
     source = re.sub(VALUE + r'\.(?:GetSetting|GetCount|pointer)\(\)', r'\1.Int()', source)

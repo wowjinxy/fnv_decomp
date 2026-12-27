@@ -7305,3 +7305,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: remaining player class ID,
   size and save/load helpers around the 2C branch.
   Link log SHA256: 0c037d7e41e072f1b591feb940dfc91dbaf216fdede647061ef56fee0bc7dd66.
+
+### 2026-12-27: Win32 player custom class IDs and numeric form reads
+
+* PC save-size, save and load (00955514, 00956D6F, 009586AE) each
+  access 011D0A9C via 0043D4D0, read a dword, then call 004615A0.
+  Generic Get() had become String() even for iPlayerCustomClass.
+  Select by catalog type. Checked the catalog against the supplied PC
+  image (350 integers, 1317 strings, 285 indexed strings). All three
+  call the existing TESDataHandler class lookup now. Routed 17 load
+  and 10 additional verified 004839C0 reads to the numeric registry.
+* Eight Win32 units, 1118 bodies retained. One load changed movsx byte
+  to mov dword. All 1659 instructions checked by position including
+  branch targets, 355 relocations still in order. /Od and /O2 tests
+  exercised all three generated ID reads plus native lookup bodies
+  against a fixture map, including absent, wrong-type and same-low-byte
+  cases (141379 / 141635). Not an end-to-end save test.
+* Strict ncmp27wd -> ncmp27we: 117867 -> 117862 (-5), 151340 -> 151331
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 005F6ED0, 005F6F70 and 005F7050
+  size, save and load operations for the class payload.
+  Link log SHA256: 9077434ff1546e275919a9337d38d2061d7b7438269cec7a9fa41706e1011bcd.
