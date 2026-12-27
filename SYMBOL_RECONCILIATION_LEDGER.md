@@ -4950,3 +4950,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 1431 startup stops / 7180 reached. No game image. Next: classify
   remaining ResizeAudioStream uses against the PC array growth code.
   Link log SHA256: 04b0692774fa0245c561023347a4716eb09f0dccdf17725fa9da27747ecb3056.
+
+### 2026-12-27: Win32 C90940 allocator reference callers
+
+* Verified E31D50, DBF450, DDBAE0 and E5BA30 against PC growth calls.
+  Preserve DBF52C's temporary allocator (+0C vs heap +10), 4/24/8/4
+  byte strides, and layout checks on each array. Five compiled calls
+  use hkArrayUtil::_reserveMore with unchanged caller bytes, relocation
+  positions and other targets.
+* Native Win32 allocator smoke passed (including borrowed array growth,
+  scratch and 16384 threaded allocations), union find /Od and /O2,
+  dynamics and standalone Gamebryo 0/0 passed. No Bethesda members.
+* hksplice27a -> hkgrowref27a (4 units, 3020 strict inputs): 119654 ->
+  119653 unresolved (-1, none added), 563 duplicate names and 1431
+  startup stops / 7180 reached unchanged. No game image. Next: verify
+  the namespaced allocator-pointer calls in version patching (1970).
+  Link log SHA256: 6ef22fea6de68df78b5749e51b5dbcf4a6922403f9b40c38322ee7aebab85736.
