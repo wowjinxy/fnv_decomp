@@ -25,6 +25,7 @@
 #include <hkError.h>
 #include <cmath>
 #include <fnv_win32_hk_hull_view.h>
+#include <hkVector4.h>
 #include <hkgpMesh_IConvexOverlap.h>
 
 // Record the request instead of entering a debugger in the test process.
@@ -667,13 +668,44 @@ static void checkMassReads(Reports& log) {
     unsigned bits;
     std::memcpy(&bits, &score, sizeof(bits));
     assert(bits == 0x3f4e55c0 && !log.count && breaks == before);
+    alignas(16) hkVector4 planes[2];
+    planes[0].m_vComponents = _mm_set_ps(1,2,3,4);
+    planes[1].m_vComponents = _mm_set_ps(5,6,7,8);
+    state.planes = reinterpret_cast<const unsigned char*>(planes);
+    state.vertexCount = 7;
+    state.planeCount = 2;
+    for (int i = 0; i < 2; ++i) {
+        log.count = 0;
+        if (i == 0) assert(hull.planeCount() == 2);
+        if (i == 1) assert(hull.plane(1) == planes + 1);
+        assert(log.count && breaks == before + i + 1);
+        assert(!std::strcmp(log.first, ".\\GeometryProcessing\\ConvexHull\\hkgpConvexHull.cpp(328): "
+            "[0x79F9D886] Error : No index available (4294967295)\n"));
+    }
+    log.count = 0;
+    state.hasIndices = 1;
+    state.worldInertia[2][3] = -12;
+    assert(hull.worldInertia() == state.worldInertia);
+    assert(static_cast<const float(*)[4]>(hull.worldInertia())[2][3] == -12);
     state.hasMass = 0;
-    for (int i = 0; i < 3; ++i) {
+    alignas(16) hkVector4 prefix[1];
+    prefix[0].m_vComponents = _mm_set1_ps(23);
+    hkArrayBase<hkVector4> out(prefix, 1, 1);
+    hull.appendPlanes(out);
+    assert(out.m_iElementCount == 3 && out.m_data != prefix);
+    assert(!std::memcmp(out.m_data, prefix, sizeof(prefix)));
+    assert(!std::memcmp(out.m_data + 1, planes, sizeof(planes)));
+    assert(!log.count && breaks == before + 2);
+    hkMemoryRouter::getInstance().heap().bufFree(out.m_data, out.getCapacity() * sizeof(hkVector4));
+    state.planeCount = -1;
+    assert(hull.planeCount() == -1);
+    for (int i = 0; i < 4; ++i) {
         log.count = 0;
         if (i == 0) assert(hull.volume() == 8);
         if (i == 1) assert(hull.surfaceArea() == 24);
         if (i == 2) assert(hull.centerOfMass() == state.centerOfMass);
-        assert(log.count && breaks == before + i + 1);
+        if (i == 3) assert(hull.worldInertia() == state.worldInertia);
+        assert(log.count && breaks == before + i + 3);
         assert(!std::strcmp(log.first, ".\\GeometryProcessing\\ConvexHull\\hkgpConvexHull.cpp(334): "
             "[0x79F9D887] Error : No mass properties available (4294967295)\n"));
     }

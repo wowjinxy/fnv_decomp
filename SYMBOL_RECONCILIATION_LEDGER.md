@@ -6423,3 +6423,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda inputs unchanged. LNK1120 persists. Next: D74F10, D74FB0
   and D75560 use private names for the same error service.
   Link log SHA256: 87449fa2343ecfbf73122fbbcc94622c3b34074fdc20e11c175135274d041e8f.
+
+### 2026-12-27: Win32 indexed hull planes and world inertia
+
+* D74F10 reads the count at impl+58 and D74FB0 borrows impl+54 data
+  at stride 16 (ret 4). Both check +1B5, not +1B4. D75560 checks
+  +1B4 and returns the three inertia rows at +170. Confirmed 11 count,
+  4 plane and 1 inertia calls across the same six PC and COFF callers.
+* D76250 appends planes, not vertices. D76320 still walks vertices;
+  both use the router heap and 16-byte reserve. Win32 test_hk_text /Od
+  and /O2 exercised two planes vs seven vertices, borrowed-prefix growth,
+  signed count, row addresses, independent flags and both error paths.
+  Mesh growth and CRT registration checks passed.
+* Recompiled 12 inputs. Strict ncmp27ty -> ncmp27tz: 118810 -> 118788
+  (-22), 152962 -> 152939 mentions, none added. Same 526 duplicates,
+  1409 startup names / 7184 sections, all 3020 inputs. Gamebryo 0/0.
+  Bethesda inputs unchanged. LNK1120 persists. Next: verify D75880's
+  starting value and all users before sharing the DAT_0104e148 constant.
+  Link log SHA256: 0958c24e3fa2cf501545f99845a6a5481ba9286d63524514dee8fd193a117eaa.

@@ -1,10 +1,55 @@
-"""Bind the Win32 hull's mass reads to their PC receivers and return types."""
+"""Bind the Win32 hull's indexed plane and mass reads to their PC receivers."""
 from x64_hk_hull_diagnostics import REPORT
 from x86_doors import block, edit
 from x86_hk_hull_view import HEADER, HULL, INERTIA, MESH, OWNER
 
 WRAPPER = 'src/staging/blk_00e00000_o2.cpp'
 OVERLAP = 'include/hkgpMesh_IConvexOverlap.h'
+
+
+def plane_owner(s):
+    s = block(s, 'namespace fnv_00d74f10 {', '// @fnv 0x00d75600', '''
+// @fnv 0x00d74f10
+int FnvHavok::HullView::planeCount() const {
+    if (!state->hasIndices) reportHullState(state->diagnosticId, false);
+    return state->planeCount;
+}
+
+// @fnv 0x00d74fb0
+const void* FnvHavok::HullView::plane(unsigned index) const {
+    if (!state->hasIndices) reportHullState(state->diagnosticId, false);
+    return state->planes + (index << 4);
+}
+
+// @fnv 0x00d75560
+const void* FnvHavok::HullView::worldInertia() const {
+    if (!state->hasMass) reportHullState(state->diagnosticId, true);
+    return state->worldInertia;
+}
+
+''')
+    # D76250 appends planes, unlike the linked vertex traversal in D76320.
+    s = edit(s, 'hkMemoryAllocator& alloc = getHavokMonitorStream().heap();',
+             'hkMemoryAllocator& alloc = hkMemoryRouter::getInstance().heap();', 2)
+    s = edit(s, 'hkArrayUtil__reserve(&alloc, &array, newSize, sizeof(hkVector4));',
+             'hkArrayUtil::_reserve(alloc, &array, newSize, sizeof(hkVector4));')
+    s = block(s, 'struct D76250Shape {', 'struct FUN_00d81510_cls {', '''// @fnv 0x00d76250
+void FnvHavok::HullView::appendPlanes(hkArrayBase<hkVector4>& out) const {
+    hkVector4* dst = ExpandHullVectors(out, planeCount());
+    const int count = planeCount();
+    for (int i = 0; i < count; ++i)
+        dst[i] = *static_cast<const hkVector4*>(plane(i));
+}
+
+''')
+    s = edit(s, '    int hkgpConvexHull_getNumPlanes();\n', '', 2)
+    s = edit(s, '    const hkVec4& hkgpConvexHull_getPlane(int);\n', '')
+    s = edit(s, 'operandB->hkgpConvexHull_getNumPlanes()', 'FnvHavok::hullView(operandB)->planeCount()', 2)
+    s = edit(s, 'for(int i=0;i<source->hkgpConvexHull_getNumPlanes();++i) {',
+             'int i=0;\n    if (i < FnvHavok::hullView(source)->planeCount()) do {')
+    s = edit(s, '&source->hkgpConvexHull_getPlane(i)', 'static_cast<const hkVec4*>(FnvHavok::hullView(source)->plane(i))')
+    return edit(s, 'if(second) delete second;\n    }\n    return best;',
+                'if(second) delete second;\n    } while (++i < FnvHavok::hullView(source)->planeCount());\n    return best;')
 
 
 def mass_owner(s):
@@ -59,7 +104,7 @@ extern const double DAT_010d35e0 = 0x1.3580ap+2;
     for arg, name, count in (('best', 'best', 1), ('((S00d78b90_Node2*)node)', 'node', 1),
                              ('second', 'second', 2)):
         s = edit(s, arg + '->hkgpConvexHull_getVolume()', f'FnvHavok::hullView({name})->volume()', count)
-    return s
+    return plane_owner(s)
 
 
 def mesh(s):
@@ -80,10 +125,24 @@ def port_mass(s, path):
     if path == OWNER:
         return mass_owner(s)
     if path == HULL:
+        s = edit(s, '    int hkgpConvexHull_getNumPlanes();\n', '', 2)
+        s = edit(s, '    OffsetVector* hkgpConvexHull_getPlane(int);\n', '')
+        s = edit(s, '    const PlaneVector& hkgpConvexHull_getPlane(int index);\n', '')
+        s = edit(s, 'for(int i=0;i<owner->hkgpConvexHull_getNumPlanes();++i) {',
+                 'int i=0;\n        if (i < FnvHavok::hullView(owner)->planeCount()) do {')
+        s = edit(s, 'array.AddBack((LocalM128&)plane);\n        }',
+                 'array.AddBack((LocalM128&)plane);\n        } while (++i < FnvHavok::hullView(owner)->planeCount());')
+        s = edit(s, 'owner->hkgpConvexHull_getNumPlanes()', 'FnvHavok::hullView(owner)->planeCount()')
+        s = edit(s, 'owner->hkgpConvexHull_getPlane(i)', 'static_cast<const OffsetVector*>(FnvHavok::hullView(owner)->plane(i))')
+        s = edit(s, 'hkgpConvexHull_getNumPlanes()', 'FnvHavok::hullView(this)->planeCount()', 2)
+        s = edit(s, 'hkgpConvexHull_getPlane(i)', '*static_cast<const PlaneVector*>(FnvHavok::hullView(this)->plane(i))')
         s = edit(s, '    OffsetVector* hkgpConvexHull_getCenterOfMass();\n', '')
         return edit(s, 'owner->hkgpConvexHull_getCenterOfMass()',
                     'static_cast<const OffsetVector*>(FnvHavok::hullView(owner)->centerOfMass())')
     if path == INERTIA:
+        s = edit(s, '    LocalM128* hkgpConvexHull_getWorldInertia();\n', '')
+        s = edit(s, 'LocalM128* rows = track.hkgpConvexHull_getWorldInertia();',
+                 'const LocalM128* rows = static_cast<const LocalM128*>(FnvHavok::hullView(&track)->worldInertia());')
         s = edit(s, '    float hkgpConvexHull_getSurfaceArea();\n    double hkgpConvexHull_getVolume();\n'
                  '    LocalM128* hkgpConvexHull_getCenterOfMass();\n', '')
         s = edit(s, 'track.hkgpConvexHull_getSurfaceArea()', 'FnvHavok::hullView(&track)->surfaceArea()')

@@ -102,6 +102,10 @@ def main():
     owner = (sources / OWNER).read_text(encoding='latin1')
     mass = function(owner, 'static void reportHullState(')
     assert mass == report
+    for addr in ('d74f10', 'd74fb0', 'd75560'):
+        mass += function(owner, '// @fnv 0x00' + addr)
+    mass += function(owner, 'static inline hkVector4* ExpandHullVectors(')
+    mass += function(owner, '// @fnv 0x00d76250')
     mass += function(owner, '// @fnv 0x00d752e0')
     mass += function(owner, '// @fnv 0x00d75390')
     mass += function(owner, '// @fnv 0x00d75600')
