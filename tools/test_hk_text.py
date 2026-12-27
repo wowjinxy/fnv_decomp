@@ -203,10 +203,19 @@ def main():
     code += '#include <fnv_win32_hk_ptr_insert.inl>\n'
     code += function(pointers, '// @fnv 0x00cb1fb0')
     from x64_hk_indent import ARRAY as INDENT_PROVIDER, VARIANTS
+    from x64_hk_by_type import COMPARE, BORDER
+    code += '#include <fnv_win32_hk_by_type.inl>\n'
+    code += function(native_unit(COMPARE), '// @fnv 0x00e10740')
+    border = native_unit(BORDER)
+    assert 'fnvHkSortPointers(m_deferred,' in border
+    code += function(border, '// @fnv 0x00d0b5d0')
     code += '#include <fnv_win32_hk_monitor_indent.h>\n'
     code += function(native_unit(INDENT_PROVIDER), '// @fnv 0x00e108b0')
     for path in VARIANTS:
         writer = native_unit(path)
+        assert 'reportCaller()' not in writer
+        assert writer.count('FnvHkStats::printByType(') == (0 if path == VARIANTS[-1] else 2)
+        assert ('fnv_win32_hk_by_type.inl' in writer) == (path == VARIANTS[0])
         body = function(writer, '// @fnv 0x00e0eef0')
         assert body.count('::hkOstream_printf(static_cast<hkOstream*>(os),') == 10
         assert body.count('indent.clearAndFree();') == 1

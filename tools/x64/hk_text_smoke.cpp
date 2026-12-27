@@ -709,6 +709,71 @@ static void checkDiagnostics() {
 
 #include "hk_deep_smoke.inl"
 
+static void checkByType() {
+    using namespace FnvHkStats;
+    struct Counts : bhkMemoryAllocator {
+        int outstanding=0, totals=0, temps=0, rows=0;
+        void* blockAlloc(int size) override {
+            outstanding+=size;
+            if (size==112) ++totals;
+            if (size==12) ++temps;
+            if (size==88) ++rows;
+            return bhkMemoryAllocator::blockAlloc(size);
+        }
+        void blockFree(void* p,int size) override {
+            outstanding-=size;
+            assert(outstanding>=0);
+            bhkMemoryAllocator::blockFree(p,size);
+        }
+    } heap, debug, temp;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    router.setDebug(&debug);
+    router.setTemp(&temp);
+    hkMemoryRouter::replaceInstance(&router);
+    {
+        Node root(nullptr,"Root",1);
+        char otherName[]="Aa";
+        Node first(&root,"Aa",1), second(&root,otherName,1), lower(&root,"BB",1);
+        root.values[1]=16; root.counts[1]=5;
+        first.values[1]=3; first.counts[1]=1; first.counts[7]=65535;
+        second.values[1]=5; second.counts[1]=2; second.counts[7]=2;
+        lower.values[1]=4; lower.counts[1]=9;
+        auto report=[&](float threshold) {
+            hkArray<char> out;
+            hkOstream os(out);
+            printByType(&os,&root,threshold);
+            return std::string(out.m_data,out.getSize());
+        };
+        auto text=report(0.25f);
+        assert(debug.totals==3 && debug.rows==3 && temp.temps==1);
+        assert(!debug.outstanding && !temp.outstanding);
+        auto rootRow=text.find("Root (5) 100.0%");
+        auto childRow=text.find("\t\tAa (3) ");
+        auto parentRow=text.find("\t\tRoot (10) ");
+        auto total=text.find("\nAa (3) 50.0%");
+        assert(rootRow<childRow && childRow<parentRow && parentRow<total && total!=std::string::npos);
+        assert(text.find("       8.000:        0.000: ",total)!=std::string::npos);
+        assert(text.find("BB (9) 25.0%")==std::string::npos);
+        assert(report(0).find("BB (9) 25.0%")!=std::string::npos);
+        assert(report(1).find("Root")==std::string::npos);
+        assert(root.children.getSize()==3 && first.counts[7]==65535 && second.name==otherName);
+        releaseBuffer(root.children);
+        assert(!debug.outstanding && !temp.outstanding);
+    }
+    assert(!heap.outstanding);
+    ByType a,b,c,d;
+    ByType* items[]={&a,&b,&c,&d};
+    fnvHkSortPointers(items,0,3,lessBySize);
+    assert(items[0]==&c && items[1]==&d && items[2]==&a && items[3]==&b);
+    struct Entity { unsigned char padding[0xd4]; unsigned key; };
+    Entity high{{},0x80000000u}, low{{},1}, last{{},0xffffffffu};
+    Entity* entities[]={&last,&low,&high};
+    fnvHkSortPointers(entities,0,2,CompareByOffsetD4);
+    assert(entities[0]==&low && entities[1]==&high && entities[2]==&last);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkSummary() {
     using namespace FnvHkStats;
     bhkMemoryAllocator heap;
@@ -1683,6 +1748,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    checkByType();
     checkSummary();
     checkMonitorIndent();
     testMonitorRelease();

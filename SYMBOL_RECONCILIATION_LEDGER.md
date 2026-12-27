@@ -5070,3 +5070,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions. Startup unchanged 1431 / 7180 reached. No image.
   Next: verify E0FC50 per-type report and E0BFE0 row writer.
   Link log SHA256: db17e5f8f30ee9eb8e9ce766e5ce1f5a728997b293c5ea855fc42ca31396189a.
+
+### 2026-12-27: Win32 Havok per-type reports
+
+* E10396 / E10507 -> E0FC50: two calls in each full analyzer object.
+  One native implementation replaces both sets of report declarations
+  and the artificial reportCaller. E0F880 uses FnvHkStringMap, borrowed
+  names, 0x70 debug totals, 0x58 rows; temporary pointer storage.
+  E0BFE0 prints parent/total/children; E10930 releases even filtered rows.
+* E10760 keeps middle-pivot tie order. Use separate E10740 float +4
+  and D0B5D0 unsigned +D4 comparisons for report and D0B630 entities.
+* Win32 Od/O2 tests passed: hash collision, duplicate names, unsigned
+  count wrap, percentages, strict cutoff, allocator balance, sort ties
+  and high-bit IDs. COFF checked both sorts and both report callers.
+  Dynamics and standalone Gamebryo 14 providers 0/0 passed. No
+  Bethesda library members changed. E0FEC0 outer writer still open.
+* hkmerge27a -> hktype27a (1796-8, 2328, 2862; 3020 link inputs):
+  119622 -> 119594 unresolved (-28), 549 -> 545 duplicates (-4),
+  none added. Startup unchanged 1431 / 7180 reached. No image.
+  Link log SHA256: 73f1b3c479a21911a7405b6d8def3f599fd10e950eb7c5695f7b34dae8c586a1.
