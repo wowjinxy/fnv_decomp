@@ -53,6 +53,21 @@ def scene_slots(text):
     return edit(text, '((FUN_00578250_class*)apNode)->GetAt(i)', f'FnvSceneSlots::At({node}, i)')
 
 
+def scene_emittance(text):
+    text = block(text, 'struct PropHelper\n', 'struct XExtraList;',
+                 '#include "fnv_scene_controllers.inl"\n#include "fnv_scene_emittance.inl"\n\n')
+    text = edit(text, 'bool __cdecl FindEmittanceProperty(void*);\n', '')
+    text = edit(text, 'bemits = FindEmittanceProperty(((void*(__fastcall*)(void*))',
+                'bemits = ::FindEmittanceProperty(((::NiAVObject*(__fastcall*)(void*))')
+    text = edit(text, 'struct ChildHelper\n{\n    void NiAVObject_DetachParent();\n};\n', '')
+    text = edit(text, '((NiObjectNET*)node)->GetNumChildren()',
+                'FnvSceneSlots::Size(static_cast<::NiNode*>(node))')
+    text = edit(text, 'void* child = ((NiNode*)node)->GetAt(i);',
+                'auto* child = FnvSceneSlots::At(static_cast<::NiNode*>(node), i);')
+    # 0050F5A0 is only the parent store, before the +F8 virtual call.
+    return edit(text, '((ChildHelper*)child)->NiAVObject_DetachParent();', 'child->m_pkParent = nullptr;')
+
+
 def reference(text):
     text = scene_slots(text)
     text = block(text, '// Recursively applies a value to every time controller on an object,',
@@ -62,8 +77,8 @@ def reference(text):
         text = edit(text, f'void TESObjectREFR_RandomizeAddons({view}*, float);\n', '')
         text = edit(text, f'TESObjectREFR_RandomizeAddons({arg}, phase)',
                     f'::TESObjectREFR_RandomizeAddons(reinterpret_cast<::NiAVObject*>({arg}), phase)')
-    text = block(text, 'namespace fnv_00565580 {', 'namespace fnv_00569880 {',
-                 '#include "fnv_scene_controllers.inl"\n\n')
+    text = block(text, 'namespace fnv_00565580 {', 'namespace fnv_00569880 {', '')
+    text = scene_emittance(text)
     text = edit(text, '((TESRecipe*)this)->GetData()->field08', 'GetAngleOnReference().z')
     text = edit(text, 'extern void FNV2062_matrixInit();\n', '')
     text = block(text, 'extern void FNV2062_ThreeByThreeMatrix_FUN_004a0c90_target();',
@@ -107,6 +122,24 @@ NiPoint3 TESObjectREFR::GetDeltaForAngle(float angle)
 
 
 def port_doors(text, path):
+    if path == SHARED + 'bgsdecalmanager.cpp':
+        return block(text, 'struct Fake_FUN_004a2020\n', '#include "../../include/BGSTerrainManager.h"', '')
+    if path == SHARED + 'bipedanim.cpp':
+        return edit(text, 'apLightingProperty->FUN_004a2020(10)',
+                    'apLightingProperty->BSShaderProperty::GetFlag(10)')
+    if path == 'src/bsshader/bsshaderproperty.cpp':
+        return text + '\n#include "fnv_shader_flag.inl"\n'
+    if path in ('src/bsshader/bsshaderlightingproperty.cpp', 'src/bsshader/bsshaderpplightingproperty.cpp'):
+        text = edit(text, 'struct Fake_FUN_004a2020\n{\n    bool GetFlag(unsigned int) const;\n};\n', '')
+        if path.endswith('/bsshaderlightingproperty.cpp'):
+            return block(text, '    bool GetFlag(unsigned int index) const\n',
+                         '    BSShaderProperty__RenderPassArray* BuildRenderPassList(', '')
+        text = edit(text, 'return ((Fake_FUN_004a2020*)this)->GetFlag(n);',
+                    'return reinterpret_cast<::BSShaderProperty*>(this)->GetFlag(n);')
+        return block(text, '__pragma(comment(\n    linker,\n    "/alternatename:?FUN_004a2020@BSPPL_b68880',
+                     '    FUN_00bb4540* BSShaderPPLightingProperty_ClarifyShader(',
+                     'struct BSPPL_b68880\n{\n    bool FUN_004a2020(int index)\n    {\n'
+                     '        return reinterpret_cast<::BSShaderProperty*>(this)->GetFlag(index);\n    }\n')
     if path == SHARED + 'bgssceneinfo.cpp':
         text = edit(text, 'bool __cdecl TESObjectREFR_HasTimeControllers(StatObject*);\n', '')
         text = edit(text, 'TESObjectREFR_HasTimeControllers(ap3D)',

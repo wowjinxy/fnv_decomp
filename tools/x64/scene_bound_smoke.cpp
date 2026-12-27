@@ -2,6 +2,30 @@
 #include <cmath>
 #include <cstdio>
 #include "fnv_scene_bounds.h"
+#include <cstddef>
+
+// Property and node fixture. The Win32 menu test covers the actual list
+// search and sparse node implementation; record the search order here.
+struct NiProperty { enum { SHADE = 3 }; };
+struct BSShaderProperty : NiProperty {
+    unsigned char prefix[32];
+    unsigned long ulFlags[2];
+    bool GetFlag(unsigned);
+};
+#include "fnv_shader_flag.inl"
+struct NiNode;
+struct NiAVObject {
+    NiNode* node = nullptr;
+    NiProperty* property = nullptr;
+    unsigned reads = 0;
+    NiNode* IsSceneNode() { return node; }
+    NiProperty* GetProperty(unsigned type) { assert(type == 3); ++reads; return property; }
+};
+struct NiNode { NiAVObject* children[3]; };
+namespace FnvSceneSlots {
+unsigned Size(NiNode*) { return 3; }
+NiAVObject* At(NiNode* node, unsigned i) { assert(i < 3); return node->children[i]; }
+}
 #include "scene_bound_bodies.inl"
 
 static_assert(offsetof(FUN_0043d450_Owner, worldBound) == 0x20);
@@ -48,8 +72,33 @@ static void CheckFadeCuller()
     fixtureTarget = nullptr;
 }
 
+static void CheckEmittance()
+{
+    BSShaderProperty shader{};
+    for (unsigned bit = 0; bit < 64; ++bit) {
+        shader.ulFlags[bit / 32] = 1u << (bit % 32);
+        for (unsigned test = 0; test < 64; ++test)
+            assert(shader.GetFlag(test) == (bit == test));
+        shader.ulFlags[bit / 32] = 0;
+    }
+    NiAVObject match{nullptr, &shader}, later{};
+    NiNode children{{nullptr, &match, &later}};
+    NiAVObject root{&children};
+    assert(!FindEmittanceProperty(nullptr));
+    shader.ulFlags[1] = 1u << 29;
+    assert(!FindEmittanceProperty(&root));
+    assert(match.reads == 1 && later.reads == 1);
+    shader.ulFlags[0] = 1u << 29;
+    assert(FindEmittanceProperty(&root));
+    assert(match.reads == 2 && later.reads == 1);
+    root.property = &shader;
+    assert(FindEmittanceProperty(&root));
+    assert(match.reads == 2 && root.reads == 3);
+}
+
 int main()
 {
+    CheckEmittance();
     auto& fallback = DAT_011f4288;
     fallback.m_kCenter.x = 1;
     fallback.m_kCenter.y = 2;

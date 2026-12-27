@@ -5651,3 +5651,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   7180 sections. LNK1120 remains. Next: 00569410 shade lookup,
   check flag index 29 and the recursive child fallback independently.
   Link log SHA256: 3fc7e2fa5bc0740ca894579ba1a0a4c11b6e4efb064a3cd93b2ab253199d1318.
+
+### 2026-12-27: Win32 shader flag, emittance and decal walks
+
+* 004A2020 reads +20h DWORDs by index, not a pass-array operation.
+  Moved the native definition from the decal stand-in to BSShaderProperty
+  in 142; retired the BSPPL redirect. PC lighting sites in B6F5C0,
+  B67BE0 and B68880 have 11/6/9 calls (the first retains 13 source
+  checks in our object). Shadow B9F533 uses index 12 and biped 4AF38A
+  uses 10. No claim of byte-identical shader selection.
+* 00569528 preserves both +1D0 calls, then 00569410 queries attached
+  type 3 and flag 29, with a sparse child snapshot on failure. Decals
+  at 0056A8D0 reread size, clear +18 per 0050F5A0 then dispatch +F8.
+  Verified these fields/slots, reader +20, ret 4 and COFF references.
+* test_scene_bounds /Od and /O2: 64x64 flags, sparse recursion and
+  first hit in a fixture. test_menu passed both modes. All 246 module
+  entries rebuilt; 128 of 255 combinations lost exactly three names,
+  none added, no duplicates; eight alone 5615 -> 5612. Base link 0/0.
+* Strict ncmp27i -> j: 129/139/142/629/694/1083 replaced among 3020,
+  119157 -> 119150 (-7 names, -9 mentions), no additions. Same 530
+  duplicates, 1413 startup names / 7180 sections. LNK1120. Next:
+  separate unsigned NiShadeProperty_GetType and void* PropHelper
+  references from differently typed overloads in the other callers.
+  Link log SHA256: 2fd52169084fbb11e19fe846b67577b6739555ebd945cbf10d94d9182847cf36.

@@ -20,6 +20,7 @@ def run():
     # Use the actual definitions and arithmetic of the reconstructed units.
     sphere = 'src/staging/blk_00ea0000_o2.cpp'
     bodies = [
+        excerpt('tools/x64/fnv_scene_emittance.inl', '// 00569410:', '\n}'),
         excerpt('src/gamebryo2.2/corelibs/nimain/nibound.cpp',
                 'NiBound::NiBound() = default;', 'NiBound DAT_011f4288;'),
         excerpt('src/fallout/ai/combat/combatthreatmap.cpp',
