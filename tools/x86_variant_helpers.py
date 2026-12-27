@@ -62,6 +62,10 @@ KD_SHARED = (PIVOT, SET_TRANSFORM, FILL)
 RAY_CAST = ('extern "C" FNV_00d99f50_Result __cdecl hkKdTreeUtils_castRayIterative('
             'const TreeData* tree, const RayVector& start, const RayVector& end, RayCollector* collector)')
 COLLIDE = 'src/havok/physics/collide/'
+QUERY = COLLIDE + 'query/'
+PROXY = 'src/staging/blk_00ca0000_o2'
+PROXY_INIT = ('SubObject04::SubObject04()',)
+PROXY_HELPERS = PROXY_INIT + ('AryType::AryType()', 'void* CAC980_Twin_class::TwinGet()')
 FORMAT_BLOCK = 'src/staging/blk_00e60000_o2'
 FORMAT_HELPERS = (
     '__declspec(noinline) int __cdecl NiDX9SystemDesc_GetBPPFromFormat(int key)',
@@ -81,6 +85,24 @@ def viewer_owner(address):
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # Keep the secondary-base adjustors and deleting destructors in
+    # the mapped units. The flag variants own the jobs, not these helpers.
+    QUERY + 'collector/kdtreecollector/hkpkdtreecollidableraycaster_gs_ehsc_nogs_noehsc_variant.cpp': (
+        'void* D979A0Make(void* pvMem)', 'FUN_00d98360::FUN_00d98360()',
+    ),
+    QUERY + 'multithreaded/collisionquery/cpu/hkpcpuworldgetclosestpointsjob_gs_ehsc_nogs_noehsc_variant.cpp': (
+        'DF6DC0Object::DF6DC0Object()', 'FUN_00df6dd0::~FUN_00df6dd0()',
+    ),
+    VIEWER + 'collide/hkpbroadphaseviewer_ehsc_noehsc_variant.cpp': (
+        'D6AD80Object::D6AD80Object()', 'D6AD90Object::D6AD90Object()',
+    ),
+    PROXY + '_gs_ehsc_nogs_noehsc_variant.cpp': PROXY_INIT,
+    PROXY + '_iso_variant.cpp': PROXY_HELPERS,
+    PROXY + '_rtm_variant.cpp': PROXY_HELPERS,
+    'src/staging/blk_00d40000_o2_rtm_variant.cpp': (
+        'void Owner::hkpConstraintConstructionKit_constrainToAngularDof(int axis)',
+        'int D46E50Helper::SumListValues()',
+    ),
     'src/staging/blk_00d20000_o2_rtm_variant.cpp': (
         'int Object_Dispatch_Thunk(Target* pkTarget, int iArg0, int iArg1)',
         '__declspec(noinline) void Object_InitializeAgentFunctionTable_00d3dbe0(void* storage)',
@@ -195,6 +217,8 @@ COPIES = {
 
 def variant_helpers(text, path):
     text = linear_cast(text, path)
+    if path == 'src/staging/blk_00d40000_o2.cpp':
+        text = connect_enum_list(text)
     if path == KD_BLOCK + '.cpp' or PIVOT in COPIES.get(path, ()):
         text = connect_kd_tree(text, path)
     if path == FORMAT_BLOCK + '.cpp' or FORMAT_HELPERS[0] in COPIES.get(path, ()):
@@ -230,6 +254,41 @@ def variant_helpers(text, path):
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
     return text
+
+
+def connect_enum_list(text):
+    from x86_doors import edit
+    # 00D46E50 and 00D46E90 both call 00D46E30, which never adds
+    # the field at +0. Preserve the mapped names with a single layout.
+    node = definition(text, 'struct D46E50Node\n{') + ';'
+    helper = definition(text, 'struct D46E50Helper\n{') + ';'
+    count = definition(text, 'int D46E50Helper::SumListValues()')
+    for block in (node, helper, count):
+        text = edit(text, block, '')
+    text = edit(text, 'class hkEntryListD46E\n{\n  public:\n    int SumListValues() const;\n'
+                '    hkNamedEntryD46E* hkClass_getEnum(int enumIndex);',
+                '''struct D46E50Node : hkListNodeD46E {
+    int hkClass_getEnum(int enumIndex);
+};
+class hkEntryListD46E : public D46E50Node
+{
+  public:''')
+    text = edit(text, 'hkNamedEntryD46E* pkEntry = hkClass_getEnum(i);',
+                'auto* pkEntry = reinterpret_cast<hkNamedEntryD46E*>(hkClass_getEnum(i));')
+    old = definition(text, 'int D46E50Node::hkClass_getEnum(int enumIndex)')
+    return edit(text, old, '''static_assert(sizeof(hkListNodeD46E)==24 &&
+              offsetof(hkListNodeD46E, m_next)==4 && offsetof(hkListNodeD46E, m_10)==16 &&
+              offsetof(hkListNodeD46E, m_iElementCount)==20, "enum chain");
+int D46E50Node::hkClass_getEnum(int enumIndex)
+{
+    int d = enumIndex - SumListValues();
+    for (const hkListNodeD46E* node = this; node; node = node->m_next) {
+        d += node->m_iElementCount;
+        if (d >= 0)
+            return node->m_10 + d * 20;
+    }
+    return m_10;
+}''')
 
 
 def connect_kd_tree(text, path):

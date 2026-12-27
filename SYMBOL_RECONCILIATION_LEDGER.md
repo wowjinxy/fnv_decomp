@@ -9136,3 +9136,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 0/0. LNK1120. Next: 00D349B0 and sign-mask owners, plus
   remaining same-source variants.
   Link log SHA256: a3ce22d012c2f0212f5b3b3629074661def7eb0c77c1bf2e0e6820775093dd62.
+
+### 2026-12-27: Win32 query, viewer, proxy and enum list owners
+
+* Retain the mapped constructors' support in 2117, 2129, 2465 and
+  2786. Checked matching COFF bytes and relocations before removing the
+  extra definitions. 00DF6DC0, 00D6AD80 and 00D6AD90 adjust by 8, 8
+  and 40 respectively. All three deleting destructors stayed in the
+  base objects. 2818 retains angular DOF; its separate array growth
+  dependency is not inferred from the misleading audio label.
+* PC 00D46E50 and 00D46E90 use 00D46E30 (next +4, count +20).
+  Remove the helper that also added the first word. Keep all three
+  mapped names with one node layout. test_x86_enum_list /Od and /O2:
+  nonzero first word, empty lists, multi-level chain with empty middle
+  node, 20-byte stride, negative-index fallback and inherited-first
+  name matching. The string comparator was supplied by the fixture.
+* 1355 of 1357 retained routines unchanged including references after
+  resolving string labels. Only getEnum and FindByName changed;
+  all mapped definitions remain. Generator ownership checks passed.
+* Strict ncmp27zuc -> ncmp27zue (2818 rebuilt on ncmp27zud):
+  241 -> 230 duplicates (412 -> 397 reports), 117084 -> 117082
+  unresolved (149353 mentions). No additions. Same 1383 startup names
+  and 7203 sections. CRT passed and Gamebryo 0/0. Still LNK1120.
+  Next: remaining flag variants, including 1757-1758 and 2741-2744.
+  Link log SHA256: 2ffcf47f821c155318ff5ee5ef9e085f4b820bca8e1f96a372db68fe2e4aa499.
