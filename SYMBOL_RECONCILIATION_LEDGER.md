@@ -5691,3 +5691,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: check the receiver types that still hide NiAVObject's
   property lookup, including NiGeometry and the PropHelper variants.
   Link log SHA256: f3a157f256a940139619828e11bd8fa0464c322f365df88e4c491b10fd7f53dd.
+
+### 2026-12-27: Win32 geometry property reads
+
+* Verified 21 calls to 00A59D30 in the PC Pip-Boy, rendered and loading
+  menus, sphere, terrain, clouds, stars, LOD water and biped shader paths.
+  Select the inherited list lookup, not either hidden geometry overload.
+  Compared all 11 COFF caller sections with l: equal instruction bytes,
+  relocation sites and other targets (local strings by contents).
+* Win32 test_menu passed default and /O2 with the actual list lookup:
+  first matching shade, null head, absent material and unchanged ownership.
+  Base link 0/0. No change to the eight library inputs.
+* Strict ncmp27l -> m: 424/426/476/669/696/712/920/928/1139 replaced
+  among 3020, 119148 -> 119146 (-2 names, -10 mentions), no additions,
+  same 530 duplicates and 1413 startup names / 7180 sections. LNK1120.
+  Next: PropHelper readers, keeping distinct return types separate.
+  Link log SHA256: 6d862ab575f22954c342d00bd40845683898037a49b7405f435b29202fb11d99.

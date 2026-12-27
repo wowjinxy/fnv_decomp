@@ -547,6 +547,8 @@ static void checkPropertyLinks()
         assert(list.m_pkTail->m_element.m_pObject == first.m_pObject);
         assert(list.m_pkHead->m_pkNext == list.m_pkTail && list.m_pkTail->m_pkPrev == list.m_pkHead);
         assert(!list.m_pkHead->m_pkPrev && !list.m_pkTail->m_pkNext);
+        assert(node->NiAVObject::GetProperty(NiProperty::SHADE) == second.m_pObject);
+        assert(!node->NiAVObject::GetProperty(NiProperty::MATERIAL));
         NiPointer<NiNode> root(new NiNode(0)), branch(new NiNode(0));
         assert(!FnvSceneSlots::Size(branch.m_pObject) && !FnvSceneSlots::Occupied(branch.m_pObject));
         root->AddObjectAt(2, branch.m_pObject);
@@ -572,6 +574,7 @@ static void checkPropertyLinks()
         auto* head = list.m_pkHead;
         auto* saved = head->m_element.m_pObject;
         head->m_element.m_pObject = nullptr;
+        assert(node->NiAVObject::GetProperty(NiProperty::SHADE) == first.m_pObject);
         assert(TESObjectREFR_HasTimeControllers(root.m_pObject));
         assert(list.m_pkHead == head && head->m_pkNext == list.m_pkTail);
         head->m_element.m_pObject = saved;
