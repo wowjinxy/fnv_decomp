@@ -30,6 +30,9 @@ struct GroupPrefix {
     StrategyTimer select, validate;
     unsigned lastStrategy;
     float lastChosen;
+#if defined(_M_IX86)
+    CombatTarget* GetCombatTarget(int index);
+#endif
     void ResetAssignments()
     {
         for (unsigned i = 0; i < members.iSize; ++i)

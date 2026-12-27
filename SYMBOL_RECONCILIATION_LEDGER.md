@@ -8825,3 +8825,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   implementation. No additions. 1383 startup blockers, 7203 sections,
   LNK1120. Next: compare combat group variant ownership. Win32 only.
   Link log SHA256: c27fab1e2ce0a86c7938ad475977de5bca96285309a5ca1d639ae5398e14fa79.
+
+### 2026-12-27: Win32 combat target access, detection and search
+
+* Replace the void/empty local declarations with GetAtPointer(int)
+  (2707, 0096A330, buffer +4, stride 104), GetAt(int) (296, 0096A2B0)
+  and GroupPrefix::GetCombatTarget (295, 009871C0, array +8). Preserve
+  the member dereference at 00968630 and the separate two-argument removal.
+  Use 295's 009865D0 actor lookup and 2708's 009839B0 dialogue method.
+  All 38 calls checked against PC targets. Retain 295's detection and
+  search; NiPoint3 construction already matches 006815C0. Use &location
+  for its other identity read. The existing native FindMember migration
+  predates this change. No edits to the original matching manifest.
+* Strict ncmp27zte -> ncmp27ztf: 305 -> 301 duplicates (527 -> 523
+  reports), 117134 -> 117108 unresolved (149574 mentions), none added.
+  Unchanged 1383 startup names and 7203 sections. CRT, independent
+  Gamebryo 0/0, test_point_zero and test_x86_combat_targets (generated
+  x86 source tree argument, two groups x 1024 entries, /Od and /O2)
+  passed. No gameplay claim; LNK1120. Next: MiddleHighProcess variants.
+  Link log SHA256: 97adc26145e8d53fa8d2648feecc7981afb4b208fd9e24988efedf3b749eba1e.
