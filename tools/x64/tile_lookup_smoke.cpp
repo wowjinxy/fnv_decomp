@@ -747,6 +747,7 @@ static void CheckSceneBounds()
     CHECK(receiver.NiAVObject_GetWorldBound() == &DAT_011f4288);
     CHECK(FnvScene::WorldBound(&receiver) == &DAT_011f4288);
     CHECK(FnvScene::WorldBound(&view) == &DAT_011f4288);
+    CHECK(&FnvScene::WorldCenter(&receiver) == &DAT_011f4288.m_kCenter);
     CHECK(av.m_uFlags == flags && !av.m_kWorldBound);
     av.EnsureWorldBound();
     auto& attached = av.GetBoundingVolume();
@@ -766,7 +767,23 @@ static void CheckSceneBounds()
         CHECK(FnvScene::WorldBound(&receiver)->GetRadius() == radius);
         CHECK(attached.FUN_0084d030() == radius && borrowed.FUN_0084d030() == radius);
     }
+    struct PointView { float x, y, z; };
+    struct Position { PointView center; unsigned guard; } position = {{}, 0xabcdef01u};
+    attached.m_kCenter.x = -4.0f;
+    attached.m_kCenter.y = 7.0f;
+    const auto& center = FnvScene::WorldCenter(&receiver);
+    CHECK(&center == &attached.m_kCenter);
+    const auto actor = FnvScene::Snapshot(&receiver);
+    const auto decal = FnvScene::Snapshot<PointView>(&receiver);
+    FnvScene::CopyCenter(position.center, center);
+    FnvScene::CopyCenter(attached.m_kCenter, position.center);
+    attached.m_kCenter.z = 18.0f;
+    attached.m_fRadius = 0.0f;
+    CHECK(center.z == 18.0f && receiver.GetWorldBoundRadius() == 0.0f);
+    CHECK(position.guard == 0xabcdef01u && position.center.z == 2.5f);
     av.SetObjectBound(nullptr);
+    CHECK(actor.center.x == -4.0f && actor.center.y == 7.0f && actor.center.z == 2.5f && actor.radius == 41.25f);
+    CHECK(decal.center.x == -4.0f && decal.center.y == 7.0f && decal.center.z == 2.5f && decal.radius == 41.25f);
     CHECK(&av.GetBoundingVolume() == &DAT_011f4288);
 
     auto set = [](NiBound& s, float x, float y, float z, float r) {

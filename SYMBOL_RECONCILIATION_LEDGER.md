@@ -5289,3 +5289,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   and depth-six set (1417 in 7180 sections). LNK1120, no executable.
   Next: confirm remaining actor/decal receiver types before changing calls.
   Link log SHA256: d1b3ff2ccde7a7958297769fc1d8267d881c68c03ac48bb44d60bbaa433a723f.
+
+### 2026-12-27: Win32 actor, player and decal bounds
+
+* PC 008B5C75, 008B6758, 008BCFA2 and 00964499 copy the whole sphere;
+  008BDCC5 uses only xyz. Matched both AddDecal copies (004A13A1,
+  004A14FB) in the generator's renamed DecalAdd helper. Player head
+  fallback uses 32; auto-aim's zero-radius spread uses 16. Verified all
+  seven 00965620 reads in COFF, retaining two const and three mutable
+  vector subtraction calls, plus the void-pointer call at 0095486C.
+* Scene /Od and /O2 passed borrowed vs copied center, neighbor guard,
+  actor and decal snapshot lifetime after detach, and cleanup checks.
+  Four units rebuilt, no archive members changed. niread27b -> niaim27a
+  (3020 objects) 119395 -> 119369 unresolved (-26, 27 mentions), none
+  added or increased. Same 533 duplicates, 1417 depth-six unresolved
+  in 7180 sections. LNK1120, no executable. Next: reference, terrain,
+  magic and other remaining 0043D450 data consumers.
+  Link log SHA256: 9b3d3575dae15c166f715ca3cf35a9e88ce8fe638c22db173c3a00233fca5271.

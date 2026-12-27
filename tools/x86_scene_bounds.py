@@ -193,6 +193,51 @@ EDITS.update({
     ),
     FALLOUT + 'ai/actor.cpp': (
         ('Get3D()->NiAVObject_GetWorldBoundRadius()', 'reinterpret_cast<::NiAVObject*>(Get3D())->GetWorldBoundRadius()'),
+        ('SelBound sphere = actor->GetSceneNode()->NiAVObject_GetWorldBound();',
+         'SelBound sphere;\n                FnvScene::CopySceneBound(sphere, FnvScene::WorldBound(actor->GetSceneNode()));'),
+        ('BoundView bound = node->NiAVObject_GetWorldBound();', 'auto bound = FnvScene::Snapshot(node);'),
+        ('bound.FUN_006815c0()).FUN_00457990() - bound.FUN_0084d030() * 1.25',
+         'bound.center).FUN_00457990() - bound.radius * 1.25'),
+        ('::Bound boundary = GetNode()->Call_0043d450();', 'auto boundary = FnvScene::Snapshot(GetNode());'),
+        ('reinterpret_cast< ::NiPoint3&>(boundary.FUN_006815c0())', 'boundary.center'),
+        ('LimbForceBound kTmpBound = *((LimbForceBoundView*)pRoot)->NiAVObject_GetWorldBound();',
+         'auto kTmpBound = FnvScene::Snapshot(pRoot);'),
+        ('*kTmpBound.FUN_006815c0()', 'kTmpBound.center'),
+    ),
+    FALLOUT + 'ai/actor_o2_variant_od_oy_noo2_variant.cpp': (
+        ('namespace fnv_008bdbd0 {\nstruct xP3\n{\n    xP3();',
+         'namespace fnv_008bdbd0 {\nstruct xP3\n{\n    xP3();\n'
+         '    explicit xP3(const ::NiPoint3& p) : x(p.x), y(p.y), z(p.z) {}'),
+        ('xP3 TPOS = *apTarget->FUN_1d0()->NiAVObject_GetWorldBound()->FUN_006815c0();',
+         'xP3 TPOS(FnvScene::WorldCenter(apTarget->FUN_1d0()));'),
+    ),
+    FALLOUT + 'ai/playercharacter.cpp': (
+        ('positionScope4 = nodeScope3->NiAVObject_GetWorldBound()->FUN_006815c0();',
+         'FnvScene::CopyCenter(positionScope4, FnvScene::WorldCenter(nodeScope3));'),
+        ('X->NiAVObject_GetWorldBound()->FUN_006815c0()', 'static_cast<void*>(FnvScene::WorldBound(X)->FUN_006815c0())'),
+        ('PlayerCharacter_GetAutoAimActor()->GetRoot()->NiAVObject_GetWorldBound()->FUN_006815c0()',
+         'FnvScene::WorldCenter(PlayerCharacter_GetAutoAimActor()->GetRoot())', 2),
+        ('PlayerCharacter_Get3D_00950bb0(false)->NiAVObject_GetWorldBound()->FUN_006815c0()',
+         'FnvScene::WorldCenter(PlayerCharacter_Get3D_00950bb0(false))', 2),
+        ('target4->NiAVObject_GetWorldBound()->FUN_0084d030()', 'FnvScene::WorldBound(target4)->GetRadius()', 2),
+        ('target4->NiAVObject_GetWorldBound()->FUN_006815c0()', 'FnvScene::WorldCenter(target4)'),
+        ('xBound boundHead;', 'FnvScene::BoundSnapshot<NiPoint3> boundHead;'),
+        ('boundHead = qQMZREG->GetBoundingVolume();', 'boundHead = FnvScene::Snapshot(qQMZREG);'),
+        ('boundHead.SetGridPosition(qxWmVch->GetWorldTranslate());',
+         'FnvScene::CopyCenter(boundHead.center, qxWmVch->GetWorldTranslate());'),
+        ('boundHead.SetRadius(32.0f);', 'boundHead.radius = 32.0f;'),
+        ('qpqRa = boundHead.GetNavMeshData();', 'FnvScene::CopyCenter(qpqRa, boundHead.center);'),
+        ('boundHead.GetRadius()', 'boundHead.radius'),
+    ),
+    'src/fallout_shared/bgsdecalmanager.cpp': (
+        ('DecalBound kBound = *arDecalData->pTarget->NiAVObject_GetWorldBound();',
+         'auto kBound = FnvScene::Snapshot<DecalPoint>(arDecalData->pTarget);'),
+        ('DecalBound kHolderBoundCur = *arDecalData->pHolder->Get3D()->NiAVObject_GetWorldBound();',
+         'auto kHolderBoundCur = FnvScene::Snapshot<DecalPoint>(arDecalData->pHolder->Get3D());'),
+        ('kBound.FUN_006815c0()->SubtractIntoVector(kEyeOut)', 'kBound.center.SubtractIntoVector(kEyeOut)'),
+        ('kHolderBoundCur.FUN_006815c0()->SubtractIntoVector(kViewerNew)', 'kHolderBoundCur.center.SubtractIntoVector(kViewerNew)'),
+        ('kBound.FUN_0084d030()', 'kBound.radius'),
+        ('kHolderBoundCur.FUN_0084d030()', 'kHolderBoundCur.radius'),
     ),
     STAGE + 'blk_00920000_od.cpp': (
         ('refB->vf1d0()->NiAVObject_GetWorldBoundRadius()', 'reinterpret_cast<::NiAVObject*>(refB->vf1d0())->GetWorldBoundRadius()'),
@@ -225,7 +270,8 @@ def port_scene_bounds(source, path):
             raise ValueError(f'Unexpected scene bound call sites in {path}: {before}')
         source = source.replace(before, after)
     header = 'fnv_scene_bounds.h'
-    if 'FnvScene::WorldBound(' in source or '->GetWorldBoundRadius()' in source:
+    if any(token in source for token in ('FnvScene::WorldBound(', 'FnvScene::Snapshot',
+                                         'FnvScene::WorldCenter(', '->GetWorldBoundRadius()')):
         header = 'fnv_scene_bound_reads.h'
     if path == 'src/fallout_shared/tesobjectcell.cpp':
         # Let this unit configure inline NiPointer bodies before importing
