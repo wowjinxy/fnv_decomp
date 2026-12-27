@@ -8,6 +8,7 @@ from link_x64 import is_native_image
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import OWNER, VARIANTS, copies, definition, VECTORS, KNOTS
+from x86_curve_owners import MATH, RTM_MATH, UPDATE, UPDATE_COPY
 
 
 def declarations(text):
@@ -25,18 +26,34 @@ def run():
         for signature in copies(path):
             assert '\n' + signature not in variant, signature
     assert 'KnotVector::UpdateState_00e532b0(' in variant
-    assert 'int __cdecl Factorial(int n)' in variant
+    assert all('\n' + sig not in variant for sig in RTM_MATH)
+    assert UPDATE_COPY not in owner
+    assert 'namespace fnv_00e53130 {' in owner
     global_code = owner.split('namespace fnv_00e57620 {')[0]
     helpers = VECTORS[1:] + KNOTS[3:]
     bodies = '\n'.join(definition(global_code if 'KnotVector::' in sig else owner, sig)
                        for sig in helpers)
+    bodies += '\n' + definition(owner.partition('namespace fnv_00e53130 {')[0], MATH[0])
+    bodies += '\n' + '\n'.join(definition(owner, sig) for sig in MATH[1:])
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-curves-') as tmp:
         work = Path(tmp)
         (work / 'owner.cpp').write_text(declarations(owner) + '\n' + bodies, encoding='ascii')
-        (work / 'caller.cpp').write_text(declarations(variant) + r'''
+        (work / 'caller.cpp').write_text(declarations(variant) + '\n' + definition(variant, UPDATE) + r'''
 #include <cassert>
+int __cdecl Factorial(int);
+int __cdecl GetRunLength(int, int, float**);
+int __cdecl hkaNURBS_MinIndex(float**, int);
 int main() {
+    assert(Factorial(-1) == 1 && Factorial(0) == 1 && Factorial(10) == 3628800);
+    assert(Factorial(12) == 479001600);
+    float knots[] = {9,8,8,8,7,6,5,4,4,3};
+    float* p = knots;
+    assert(GetRunLength(2,9,&p)==3 && GetRunLength(1,2,&p)==2);
+    assert(GetRunLength(0,0,&p)==1 && GetRunLength(9,9,&p)==1);
+    assert(hkaNURBS_MinIndex(nullptr,0)==-1);
+    const int expected[] = {0,1,1,1,4,5,6,7,7,9};
+    for (int i=0; i<10; ++i) assert(hkaNURBS_MinIndex(&p,i+1)==expected[i]);
     Vec4f vector(1,2,3,4);
     const Vec4f& view = vector;
     for (int i = 0; i < 4; ++i) {
@@ -45,6 +62,9 @@ int main() {
         assert(view[i] == i*2);
     }
     KnotVector a(1,2,3,4), b(5,6,7,8), c;
+    KnotVector diff = a.UpdateState_00e532b0(b);
+    assert(diff.x==-4 && diff.y==-4 && diff.z==-4 && diff.w==-4);
+    assert(a.x==1 && b.w==8);
     assert(&c.FUN_00e53180(a) == &c);
     assert(&c.ComputeValue_00e531a0(b) == &c);
     assert(c.x == 6 && c.y == 8 && c.z == 10 && c.w == 12);

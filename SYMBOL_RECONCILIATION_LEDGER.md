@@ -8496,3 +8496,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120 on 3020 inputs. Review four remaining 2880/2885 pairs
   separately against PC routines. No x64 result inferred.
   Link log SHA256: fdc7fd1900fe71839760566876f8c6ab30c9b8d569128b1055f4e3ca9c941588.
+
+### 2026-12-27: Win32 curve math owners
+
+* 2880 supplies E53090 factorial, E547D0 two-sided knot count and
+  E54930 first-minimum scan (four comparisons per loop plus tail).
+  2885 supplies E532B0 copy/subtract via E531D0. Separate namespaced
+  helpers preserved. Checked PC instructions, both rebuilt objects,
+  all 521 retained decorated code bodies and references. No lost names.
+* tools/test_x86_curve_owners.py passed /Od and /O2 including the scalar
+  boundaries, tie handling and non-mutating vector subtraction. No
+  Bethesda module changed. Gamebryo 0/0, CRT checks passed.
+* Strict ncmp27zsd -> ncmp27zse: duplicates 485 -> 481 (-4; 864 -> 860
+  diagnostics), unchanged unresolved 117156 (150045 mentions), no new
+  names. Startup unchanged 1383, 7202 sections. Still LNK1120 on 3020
+  inputs. Next: vehicle variants 2539 and 2544. No x64 measurement.
+  Link log SHA256: 12c42d8b82c80cc6343fcf7ab5e3c525803ea6505f3ba24f2772c3e92e60ee7b.

@@ -1,4 +1,4 @@
-"""Bind only the identical Win32 E40000 variant copies to the base unit."""
+"""Assign the shared Win32 E40000 routines to their mapped units."""
 import hashlib
 
 
@@ -83,6 +83,23 @@ PINS = {
 }
 
 
+# The PC factorial table, two-way knot scan and four-at-a-time minimum
+# loop are mapped to 2880. The vector subtraction copy belongs to 2885.
+# Both already declare the other unit's functions before using them.
+MATH = (
+    'int __cdecl Factorial(int count)\n{',
+    'int __cdecl GetRunLength(int lo, int hi, float** arr)\n{',
+    'int __cdecl hkaNURBS_MinIndex(float **arr, int len)\n{',
+)
+RTM_MATH = (
+    '__declspec(noinline) int __cdecl Factorial(int n) {',
+    '__declspec(noinline) int GetRunLength(int index, int last, float** samples)\n{',
+    '__declspec(nothrow) __declspec(noinline) int __cdecl hkaNURBS_MinIndex(float** arr,int len) {',
+)
+UPDATE = 'KnotVector KnotVector::UpdateState_00e532b0(const KnotVector& other) const'
+UPDATE_COPY = '__declspec(noinline) KnotVector KnotVector::UpdateState_00e532b0(const KnotVector& v) const'
+
+
 def curve_owners(text, path):
     if path != OWNER and path not in VARIANTS:
         return text
@@ -101,5 +118,17 @@ def curve_owners(text, path):
         raise ValueError(f'{path}: recheck E40000 ownership')
     if path != OWNER:
         for body in bodies:
+            text = text.replace(body, '\n' * body.count('\n'), 1)
+    if path == OWNER:
+        # Leave the separate fnv_00e53130::Factorial and namespace-local
+        # knot implementation alone.
+        definition(text.partition('namespace fnv_00e53130 {')[0], MATH[0])
+        for sig in MATH[1:]:
+            definition(text, sig)
+        text = text.replace(definition(global_part, UPDATE_COPY), '', 1)
+    elif path == VARIANTS[4]:
+        definition(text, UPDATE)
+        for sig in RTM_MATH:
+            body = definition(text, sig)
             text = text.replace(body, '\n' * body.count('\n'), 1)
     return text
