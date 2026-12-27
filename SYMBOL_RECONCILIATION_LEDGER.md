@@ -7224,3 +7224,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: 0047F060 and 005A5F40 remaining
   enum and menu callers, including both 0047F020 training copies.
   Link log SHA256: ad3854a12f183a6633fc9afb3fc7e871e40521840f774c26c717817193bcfe69.
+
+### 2026-12-27: Win32 skill classification and player tag checks
+
+* Moved the 0047F060 implementation to ActorValue::IsSkill(Index).
+  Signed [32,46) check, 22 calls in the checked objects, including the
+  two source copies each of 0047F020 and 00603BE0. PC 00753B10,
+  00753EA0, 007543C0, 00785AA0, 005A5E90, 005D9670 pass the index
+  by value, load 011DEA3C, call 00884350 then const 005A5F40. Kept
+  each existing global reference; this does not resolve player storage.
+* Eight units, 1615 old COFF bodies including the renamed predicate.
+  Unchanged instructions and literals; five predicate, six class and
+  six tag call relocations changed. /Od and /O2 skills and actor cache
+  tests passed including indexes -1..77 and all four tag slots.
+* Strict ncmp27vy -> ncmp27vz: 117900 -> 117892 (-8), 151393 -> 151372
+  mentions. No additions, same 526 duplicates, 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: verify remaining PC7d::GetClass
+  callers in LowProcess and CharGenMenu, including class skill writes.
+  Link log SHA256: 6b2efe4b33d0fc033d2d2459470e460a495a180c1e9ac08a7c46e6cf84ad46de.

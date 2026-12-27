@@ -14,7 +14,7 @@ def run():
     cl, env = find_msvc('x86')
     formulas = source(SHARED + 'aiformulas.cpp')
     bodies = '\n'.join((
-        method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue_IsSkill('),
+        method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue::IsSkill('),
         method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
         method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
         method(formulas, 'float __cdecl AIFormulas::CalculateSkillValue('),
@@ -66,6 +66,8 @@ public:
 float ActorValue::ClampValue(Index, float v) { return v; }
 ''' + bodies + r'''
 int main() {
+    for (int i = -1; i <= 77; ++i)
+        assert(ActorValue::IsSkill(static_cast<Index>(i)) == (i >= 32 && i < 46));
     ActorValueOwner owner;
     auto skill = ActorValue::ActorValue__Index_MEDICINE;
     assert(AiFormulas_AVDeriveBodyPartCondition(nullptr, skill) == 100);

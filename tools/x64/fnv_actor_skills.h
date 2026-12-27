@@ -2,9 +2,9 @@
 class ActorValueOwner;
 namespace ActorValue {
     enum Index;
+    bool __cdecl IsSkill(Index);
     float __cdecl ClampValue(Index, float);
 }
-bool __cdecl ActorValue_IsSkill(int);
 void __cdecl GetSkillAttributeAndBase(ActorValue::Index, int*, float*);
 float __cdecl AiFormulas_AVDeriveSkill(ActorValueOwner*, int, bool);
 float __cdecl AiFormulas_AVDeriveBodyPartCondition(ActorValueOwner*, ActorValue::Index);

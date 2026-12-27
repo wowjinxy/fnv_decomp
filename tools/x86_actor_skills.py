@@ -5,15 +5,46 @@ HEADER = '#include "fnv_actor_skills.h"\n'
 
 
 def port_actor_skills(text, path):
+    if path == SHARED + 'tesaiform.cpp':
+        return HEADER + edit(text, 'bool __cdecl ActorValue_IsSkill(int index)',
+                             'bool __cdecl ActorValue::IsSkill(ActorValue::Index index)')
+    # At each of these six sites the PC pushes an index, calls 00884350
+    # on the player, then calls the read-only TESClass check at 005A5F40.
+    menus = 'src/fallout/interface/menus/'
+    tag_sites = {
+        menus + 'chargenmenu.cpp': (
+            ('g_thePlayer', 'GetClass()->IsTagSkill(aeIndex)', 'aeIndex'),
+            ('g_thePlayer', 'GetClass()->IsTagSkill(skill)', 'skill'),
+            ('g_skMgr_11dea3c', 'Actor_GetClass()->FUN_005a5f40(pItemData)',
+             'static_cast<ActorValue::Index>(reinterpret_cast<int>(pItemData))')),
+        menus + 'levelupmenu.cpp': (
+            ('g_11dea3c', 'fn_884350()->fn_5a5f40(avTmp)', 'static_cast<ActorValue::Index>(avTmp)'),),
+        SHARED + 'tesconditionfunctions.cpp': (
+            ('reinterpret_cast<PC7d*>(g_thePlayer)', 'GetClass()->IsTagSkill(skill)', 'skill'),),
+        SHARED + 'tesscriptfunctions.cpp': (
+            ('_g_thePlayer', 'GetClass()->IsTagSkill(skill)', 'skill'),),
+    }
+    if path in tag_sites:
+        if path == SHARED + 'tesscriptfunctions.cpp':
+            text = edit(text, 'extern bool __cdecl ActorValueIsSkill(ActorValue::Index);', '')
+            text = edit(text, 'ActorValueIsSkill(skill)', 'ActorValue::IsSkill(skill)')
+        for receiver, call, arg in tag_sites[path]:
+            player = 'g_thePlayer' if receiver.startswith('reinterpret_cast') else receiver
+            text = edit(text, f'{receiver}->{call}',
+                        f'static_cast<const ::TESClass*>(reinterpret_cast<::Actor*>({player})->'
+                        f'Actor_GetClass())->IsTagSkill({arg})')
+        if path.startswith(menus):
+            text = '#include "../../../../include/Actor.h"\n#include "../../../../include/TESClass.h"\n' + text
+        return HEADER + text
     if path == SHARED + 'tesnpc.cpp':
         text = edit(text, 'void GetSkillAttributeAndBase(ActorValue::Index, int*, float*);', '')
-        text = edit(text, 'ActorValue::IsSkill(', '::ActorValue_IsSkill(', 2)
         return HEADER + edit(text, 'm_pClass->IsTagSkill(',
                              'static_cast<const TESClass*>(m_pClass)->IsTagSkill(', 2)
     if path == SHARED + 'actorvalue.cpp':
         return HEADER + text
     if path == AI + 'actor_magic.cpp':
-        text = edit(text, 'fnv_0093ad60::ActorValue_IsSkill(aiWhich)', '::ActorValue_IsSkill(aiWhich)')
+        text = edit(text, 'fnv_0093ad60::ActorValue_IsSkill(aiWhich)',
+                    'ActorValue::IsSkill(static_cast<ActorValue::Index>(aiWhich))')
         text = edit(text, 'fnv_0093ad60::AiFormulas_AVDeriveSkill(', '::AiFormulas_AVDeriveSkill(')
         return HEADER + edit(text, 'fnv_0093ad60::FUN_0066f190(aiWhich, fResult)',
                              'ActorValue::ClampValue(static_cast<ActorValue::Index>(aiWhich), fResult)')
@@ -41,6 +72,9 @@ void* Actor::Actor_GetClass()
         return edit(text, 'void __cdecl Actor_ConditionModifiedCallback(ActorValueOwner* apActor, int aiWhich,',
                     'void __cdecl Actor::UpdateActorConditionValue(ActorValueOwner* apActor, ActorValue::Index aiWhich,')
     if path == SHARED + 'aiformulas.cpp':
+        text = edit(text, 'bool __cdecl ActorValue_IsSkill(int);', '')
+        text = edit(text, 'ActorValue_IsSkill(aiWhich)',
+                    'ActorValue::IsSkill(static_cast<ActorValue::Index>(aiWhich))')
         text = edit(text, 'extern int DAT_0119b144[];', '')
         text = edit(text, 'extern SettingT_GameSettingCollection_* DAT_0119b17c[];', '')
         text = edit(text, 'void __cdecl GetSkillAttributeAndBase(int aiSkill, int* aiPrimaryAttribute, float* afBase);', '')
