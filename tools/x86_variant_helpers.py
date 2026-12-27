@@ -16,6 +16,14 @@ COUNTERS = (
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 COPIES = {
+    # Keep the PC virtual +0x214 dispatch and controller +0x410 field
+    # in middlehighprocess.cpp. The variant owns acquisition at 0091B700.
+    'src/fallout/ai/middlehighprocess_gs_nogs_rtm_variant.cpp': (
+        'bool PackageProcessView::MiddleHighProcess_CheckforNewPackage(',
+        'void MiddleHighProcessExt::MiddleHighProcess_LoadSitSleepIdle(',
+        'bool ActProcess::MiddleHighProcess_ProcessActivate(',
+        'bool UseProcess::MiddleHighProcess_ProcessEscortOneHour(',
+    ),
     # All six references are in the base solver. Keep its memory-router
     # and step views together, distinct from the mapped raw-pointer APIs.
     SIMULATION + '_ehsc_noehsc_variant.cpp': SOLVER,

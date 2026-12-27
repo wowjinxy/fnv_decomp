@@ -8844,3 +8844,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   x86 source tree argument, two groups x 1024 entries, /Od and /O2)
   passed. No gameplay claim; LNK1120. Next: MiddleHighProcess variants.
   Link log SHA256: 97adc26145e8d53fa8d2648feecc7981afb4b208fd9e24988efedf3b749eba1e.
+
+### 2026-12-27: Win32 middle-high actor processing
+
+* Retain 371: PC 00917E44 and 00917E88 dispatch through +214;
+  00928764 and 009287A1 select +410 rather than +4C4 before 00629670.
+  Retained all 179 mapped entries including 373's 0091B700 and its
+  inventory operation deleting destructor. All 231 retained C++ bodies
+  and references match. The TESCreature type descriptor has 13 other
+  providers. test_x86_package /Od and /O2, CRT and Gamebryo 0/0 passed.
+* Strict ncmp27ztf -> ncmp27ztg: 301 -> 297 duplicate names, 523 -> 519
+  reports. 117108 -> 117101 unresolved (149483 mentions) from superseded
+  variant dependencies. No new names. 1383 startup blockers, 7203
+  sections; still LNK1120. Next: shared array and key helpers.
+  Link log SHA256: 7b5ba7f48263c5f4c03bb8ecaf466b95f550b1494b69219dcde5e392085ee053.
