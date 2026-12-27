@@ -8664,3 +8664,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   passed. No Bethesda module source affected. Still LNK1120 on 3020
   inputs. Next: CC/E0 variants and contact viewer. No x64 inference.
   Link log SHA256: 3ae24e68b8c54b37e5e17dcf0c804b9dfe33994fcf5117bcd9d967cc09f3bc61.
+
+### 2026-12-27: Win32 contact viewer, CC and E0 variants
+
+* 2793 retains the real hkReferencedObject allocation for the 0x28
+  clone. Variant-only local RTTI and its destructor dependency drop
+  out; this is not a new destructor. 2862 owns the identical E0 copies.
+  2467 retains the adjusted listener callbacks. Route its arrow call
+  to 2468's DE2AA0 implementation rather than its local single segment.
+  PC confirms all three draws, threshold and two newly defined floats
+  (3f59999a, 3e199998). The full arrow's instructions are retained;
+  only those two data references changed to equal literal values.
+* Nine units, 1706 other matching decorated bodies and both C entries
+  checked. No previously emitted mapped routine lost. Contact arrow
+  and pose-copy tests passed /Od and /O2. Windows briefly held the
+  optimized pose image after exit; rerun returned 0 and cleanup succeeded.
+  Gamebryo 0/0, CRT checks passed; no Bethesda library input changed.
+* Strict ncmp27zso -> ncmp27zsr: 393 -> 374 duplicate names (675 -> 641
+  reports); 117148 -> 117145 unresolved (149797 mentions). No additions.
+  Still LNK1120, 3020 inputs, same 1383 startup blockers, 7203 sections.
+  Next: C6 ragdoll and DE shape-display variants. Win32 only.
+  Link log SHA256: a821fd0d5cc8bc8c495733ae1a414f6a6e02b325df607c9d5e7b814c46e0e8ef.
