@@ -9211,3 +9211,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Same 1383 startup names and 7203 sections. CRT passed, Gamebryo 0/0.
   Still LNK1120. Next: inventory, roulette and viewer variant ownership.
   Link log SHA256: 3fb9162fca0e50e46390d3e9971702e0fcf28e7827eedd12f21db2ea23221ef3.
+
+### 2026-12-27: Win32 inventory, roulette and TES context variants
+
+* Retain 493's 007B9020 destructor: PC 007B9093/E5 and 007B911E
+  dispatch through +14 on the returned model, not Setting::Name.
+  Keep 775's inventory bodies. 004CD9C0 has eight 00401000 calls
+  alternating 12/32 bytes. Verified these sizes and global new in COFF.
+* Replace FNStub's unconditional null result with the 00408DA0 +4
+  pointer and non-null empty fallback. PC 00454B50 uses +E0 and
+  both 00459D20 paths use +18. Rejected ncmp27zui (introduced one
+  missing name) until 00511840 and 00511860 were verified at +30.
+  Rejected probe SHA256: 26eaaa18c92df6f438ed20ebd72dd62f54cc47e6e8013acd7c285dd1c843af3c.
+* 324 previously emitted mapped entries retained (14 original
+  spellings already absent in 951); only the 8 allocations and
+  5 text calls retargeted, with mapped instruction bytes intact.
+  /Od and /O2 test_x86_game_variants: real name getters, grid
+  boundaries and roulette selection with fixture data. No live
+  inventory, model or save-game test.
+* Strict ncmp27zuh -> ncmp27zuj (6 from zui plus 1052): 214 -> 208
+  duplicates (369 -> 363 reports); 117067 -> 117056 unresolved
+  (149141 mentions). No additions. Same 1383 startup names, 7203
+  sections, CRT passed, Gamebryo 0/0. Still LNK1120.
+  Next: 259 and 260 skeletal map and ragdoll builder ownership.
+  Link log SHA256: eaefba69f6941835dbd21845b9d36408fd783a256098ccdc9d518b1bd63432d6.
