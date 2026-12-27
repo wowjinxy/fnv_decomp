@@ -8458,3 +8458,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   imports for their actual outside providers, 127 unchanged; 5591 total.
   Still LNK1120. Next: remove duplicate monitor variant definitions.
   Link log SHA256: 3298207f52fc1c58b6619f9d0388d7adcd07eb12a9e5ec9e302820ca08b72528.
+
+### 2026-12-27: Win32 monitor analyzer variant ownership
+
+* 1796 owns the common tree, statistics and TGA routines. Retained
+  1797's hkArrayBase timer overload and external E0DA00 sample helper;
+  retained 1798 E0DAF0 and E0E0C0 texture code. The superseded timer
+  and TGA copies used alternate allocator declarations for the same
+  PC router and reserve calls. Rebuilt all three units. No external
+  C++ name lost; retained decorated code bytes and relocation targets
+  match the corresponding prior objects. No whole unit omitted.
+* tools/test_x86_monitor_owners.py passed /Od and /O2, including tree
+  descent, sibling traversal, collapse, expansion and null selection.
+  No Bethesda module input changed. Gamebryo 0/0 and CRT checks passed.
+* Strict ncmp27zsb -> ncmp27zsc: duplicates 525 -> 509 (-16; 958 -> 929
+  diagnostics), unresolved 117158 -> 117157 (-1; 150092 -> 150063
+  mentions). No additions. Startup unchanged at 1383, 7202 sections,
+  3020 inputs. Still LNK1120. Next: review duplicate variant constructors
+  in the E40000 staging family. No x64 claim.
+  Link log SHA256: e96604ed27335333732fc454768584d8ca282fdc7c5f8c59e4da4e05926bbee9.

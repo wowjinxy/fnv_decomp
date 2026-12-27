@@ -33,6 +33,7 @@ from x64_mesh_arrays import port_mesh_arrays
 from x64_aabb_index import port_aabb_index
 from x64_kd_query import port_kd_query
 from x64_monitor_slot import port_monitor_slot
+from x86_monitor_owners import monitor_owners
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1464,6 +1465,7 @@ def port_source(source, relative, arch='x64'):
             if result.count(anchor) != 1:
                 raise ValueError('missing NiObjectNET stream declarations')
             result = result.replace(anchor, anchor + '\n    void PostLinkObject(NiStream&) override;')
+        result = monitor_owners(result, relative)
     return result
 
 
