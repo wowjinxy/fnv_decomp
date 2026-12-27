@@ -202,6 +202,16 @@ def main():
     assert '#include "fnv_win32_hk_ptr_insert.inl"' in pointers
     code += '#include <fnv_win32_hk_ptr_insert.inl>\n'
     code += function(pointers, '// @fnv 0x00cb1fb0')
+    from x64_hk_indent import ARRAY as INDENT_PROVIDER, VARIANTS
+    code += '#include <fnv_win32_hk_monitor_indent.h>\n'
+    code += function(native_unit(INDENT_PROVIDER), '// @fnv 0x00e108b0')
+    for path in VARIANTS:
+        writer = native_unit(path)
+        body = function(writer, '// @fnv 0x00e0eef0')
+        assert body.count('::hkOstream_printf(static_cast<hkOstream*>(os),') == 10
+        assert body.count('indent.clearAndFree();') == 1
+        if path == VARIANTS[0]:
+            code += writer[writer.index('struct DumpFrame\n'):writer.index('// @fnv 0x00e0eef0')] + body
     for path in MONITORS:
         monitor = (sources / path).read_text(encoding='latin1')
         if path == MONITOR + '.cpp':

@@ -708,6 +708,63 @@ static void checkDiagnostics() {
 
 #include "hk_deep_smoke.inl"
 
+static void checkMonitorIndent() {
+    struct DebugHeap : bhkMemoryAllocator {
+        int allocations=0, growth=0, releases=0;
+        void* bufAlloc(int& bytes) override {
+            ++allocations;
+            return bhkMemoryAllocator::bufAlloc(bytes);
+        }
+        void* bufRealloc(void* p, int before, int& bytes) override {
+            assert(before==64 && bytes==128);
+            ++growth;
+            return bhkMemoryAllocator::bufRealloc(p,before,bytes);
+        }
+        void bufFree(void* p, int bytes) override {
+            assert(bytes==64 || bytes==128);
+            ++releases;
+            bhkMemoryAllocator::bufFree(p,bytes);
+        }
+    } debug;
+    bhkMemoryAllocator heap;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    router.setDebug(&debug);
+    hkMemoryRouter::replaceInstance(&router);
+    FUN_00e108b0 initial;
+    assert(initial.data && !initial.data[0] && initial.size==1 && initial.capacity==64);
+    initial.clearAndFree();
+    assert(debug.allocations==1 && debug.releases==1 && !debug.growth);
+    for (bool early : {false,true}) {
+        struct Timer { const char* tag; unsigned a,b; };
+        static_assert(sizeof(Timer)==12);
+        Timer commands[66]{};
+        for (int i=0;i<66;++i) commands[i]={i<33 ? "T x" : "E x",1,2};
+        if (early) commands[33].tag="?";
+        DumpFrame frame{};
+        frame.heading="test";
+        frame.end=sizeof(commands);
+        DumpFrames frames{&frame,1,1};
+        DumpState state{&frames,1,1,reinterpret_cast<char*>(commands),sizeof(commands),sizeof(commands),1,0};
+        int before=debug.releases;
+        hkArray<char> result;
+        {
+            hkOstream out(result);
+            state.hkMonitorStreamAnalyzer_writeRawStatistics(&out);
+        }
+        assert(debug.releases>before && debug.allocations==debug.releases);
+        assert(debug.growth==(early ? 2 : 1));
+        assert(result.getSize()>0 && std::strstr(result.m_data,"StatisticsDumpInfo("));
+        char spaces[65];
+        std::memset(spaces,' ',64);
+        spaces[64]=0;
+        const char* deepest=std::strstr(result.m_data,spaces);
+        assert(deepest && !std::strncmp(deepest+64,"TimerBegin(",11));
+        assert((std::strstr(result.m_data,"\nTimerEnd(")==nullptr)==early);
+    }
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkArrayWriter() {
     struct WriterHeap : bhkMemoryAllocator {
         int headers = 0, writers = 0, buffers = 0;
@@ -1540,6 +1597,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    checkMonitorIndent();
     testMonitorRelease();
     testDebuggerTracking();
     testSnapshotFileWriter();

@@ -39,10 +39,7 @@ def port_grow_ptrs(s, path):
               'sizeof(S_e0ce00_Block)==36 && offsetof(S_e0ce00_Array, m_iCapacityState)==8')
         route('holder->m_heap, &arr, 4', '*holder->m_heap', '&arr', '4',
               'sizeof(*arr.m_data)==4 && offsetof(Array_e10630, m_iCapacityState)==8')
-        # E0F04B / E0F083 / E0F145 / E0F17D: debug allocator, not heap.
-        debug = 'debugHeap(r)' if path == MONITOR+'.cpp' else 'monitorDebugHeap(r)'
-        first = '&debugHeap(r)' if path == MONITOR+'.cpp' else '(hkMemoryAllocator*)(&monitorDebugHeap(r))'
-        route(first+', this, 1', debug, 'this', '1', 'offsetof(FUN_00e108b0, capacity)==8 && sizeof(*data)==1')
+        # E0F04B and peers now use the shared monitor indent buffer.
         route('r->heap(), this, 8', 'r->heap()', 'this', '8',
               'offsetof(S_e0d980_Arr, cap)==8 && sizeof(S_e0d980_Item)==8')
         route('&heap, this, 12', 'heap', 'this', '12',

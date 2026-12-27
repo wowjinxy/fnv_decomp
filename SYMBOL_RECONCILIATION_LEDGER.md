@@ -5014,3 +5014,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   1431 startup stops / 7180 reached. No image. Next: E108B0 debug
   buffer constructor and 3 monitor variants.
   Link log SHA256: 14155cba33ac74640e36b949f369f4b61737cced3ac02613574e8c468244717d.
+
+### 2026-12-27: Win32 Havok statistics indentation
+
+* E0EF06 calls E108B0, a 12-byte buffer on the debug allocator.
+  Reserve 64 bytes, append NUL, and release owned storage at the
+  common E0F2B0 exit. All three generated E0EEF0 writers now use
+  the same constructor and each has ten typed CC0410 print calls.
+* Od/O2 Win32 text tests passed: real writer with 33 nested timers,
+  64 -> 128 byte growth, matched ends and early unknown-tag cleanup.
+  Dynamics checks passed, standalone Gamebryo 0/0. No Bethesda
+  library members changed.
+* hksigned27a -> hkindent27b (4 units, 3020 inputs): 119645 ->
+  119644 unresolved (-1 constructor, none added), same 563 duplicate
+  names, 1431 startup stops / 7180 reached. No image. Next: review
+  remaining analyzer output calls against CC0410.
+  Link log SHA256: e40d792b01c832fb3d2233800b496458f79a44b599f36f8d391a6761715b2c0f.
