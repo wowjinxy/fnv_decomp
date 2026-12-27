@@ -29,6 +29,47 @@ struct ArchiveRead : Archive
                          '    ::memmove(dest, source, size);')
 
 
+def tga_palette(text):
+    # 00A8E120 calls 00A8DA50 on the same reader. Keep the conversion
+    # loops in their original unit; pass the real fields, not a second
+    # object layout padded out to resemble the reader.
+    text = block(text, 'struct S_00a8d8b0;\n', '    if (outputCapacity < pixelCount)', READS + '''
+#include "fnv_native_allocator.h"
+#include "fnv_tga_palette.h"
+// @fnv 0x00a8da50
+void FnvTga::ReadPalette(NiBinaryStream* stream, unsigned short pixelCount,
+                         unsigned char bitsPerPixel, unsigned& inputCapacity,
+                         unsigned char*& inputBuffer, unsigned& outputCapacity,
+                         unsigned char*& outputBuffer)
+{
+''')
+    # 00AA3E40/00AA4060, not the Gamebryo allocator for input storage.
+    # The count is a 16-bit field, so multiplying it by four fits.
+    text = edit(text, 'outputBuffer = new PixelRow4[outputCapacity];',
+                'outputBuffer = static_cast<unsigned char*>(g_memoryManager.Game_DoHeapAlloc(outputCapacity * 4));')
+    return edit(text, 'NiFree(inputBuffer);', '_NiFree_00aa10f0(inputBuffer);')
+
+
+def tga_reader(text):
+    text = edit(text, 'struct ClsReader : NiImageReader', '''#include "fnv_tga_palette.h"
+struct ClsReader : NiImageReader''')
+    text = edit(text, '    int d168;\n    int d16c;', '''    unsigned paletteCapacity;
+    unsigned char* palette;''')
+    text = edit(text, 'w106, d16c);', 'w106, reinterpret_cast<int>(palette));')
+    text = edit(text, 'm_pRayCursor', 'inputCapacity', 5)
+    return edit(text, '// Reads pixel data from the stream into an image,', '''static_assert(offsetof(ClsReader, w106) == 0x106 && offsetof(ClsReader, b108) == 0x108);
+static_assert(offsetof(ClsReader, inputCapacity) == 0x160 && offsetof(ClsReader, m_buffer) == 0x164);
+static_assert(offsetof(ClsReader, paletteCapacity) == 0x168 && offsetof(ClsReader, palette) == 0x16c);
+static_assert(offsetof(ClsReader, m_fn170) == 0x170 && sizeof(ClsReader) == 0x178);
+
+void ClsReader::ReadPixels(NiBinaryStream* stream)
+{
+    FnvTga::ReadPalette(stream, w106, b108, inputCapacity, m_buffer, paletteCapacity, palette);
+}
+
+// Reads pixel data from the stream into an image,''')
+
+
 def port_stream_reads(text, path):
     if path == 'src/bssystem/archive.cpp':
         return archive_transfers(text)
@@ -72,12 +113,9 @@ void __cdecl NiStreamLoadBinary_00a575b0(NiBinaryStream& stream, unsigned int& v
         return edit(text, 'NiStreamLoadBinary_00a575b0(pkFile, &uiVersion);',
                     'NiStreamLoadBinary_00a575b0(*pkFile, uiVersion);')
     if path == 'src/staging/blk_00a80000_o2.cpp':
-        text = edit(text, 'void __cdecl AdvancePosition(S_00a8d8b0*, void*, unsigned int);', READS)
-        # Keep the converter's reconstructed external name. Only its four
-        # transfers at 00A8DB18/DB6D/DBEE/DC55 need the typed stream.
-        return edit(text, 'AdvancePosition(stream, in, pixelCount',
-                    'AdvancePosition(reinterpret_cast<NiBinaryStream*>(stream), in, pixelCount', 4)
+        return tga_palette(text)
     if path == MAIN + 'niddsreader.cpp':
+        text = tga_reader(text)
         text = edit(text, 'void __cdecl NiStreamLoadBinary_00a575b0(NiBinaryStream& kStream, unsigned int& uiValue);',
                     READS)
         text = edit(text, 'extern int DAT_010a2484;\n', '', 2)

@@ -23,6 +23,7 @@ def run():
     scalar = source('src/staging/blk_00a40000_o2.cpp')
     cache = source('src/gamebryo2.2/corelibs/nimain/nigpuprogramcache.cpp')
     operations = [
+        method(source('src/staging/blk_00a80000_o2.cpp'), 'void FnvTga::ReadPalette('),
         method(scalar, 'void __cdecl ReadStreamBool('),
         method(scalar, 'void __cdecl NiStreamLoadBinary_00a575b0('),
         method(cache, 'void __cdecl AdvancePosition(NiBinaryStream* apState,'),
@@ -63,6 +64,7 @@ def run():
 #include "fnv_native_file_streams.inl"
 #include "fnv_file_origin.h"
 #include "fnv_ni_stream_reads.h"
+#include "fnv_tga_palette.h"
 static_assert(FnvFileOrigin::End == SEEK_END);
 static_assert(FnvFileOrigin::Begin == SEEK_SET && FnvFileOrigin::Current == SEEK_CUR);
 #include "fnv_native_legacy_stream.inl"
@@ -157,7 +159,49 @@ static void CheckCacheReads()
     assert(version == 0x12345a5a && stream.GetPosition() == 12 && step == 5);
 }
 
+static unsigned paletteBytes;
+static unsigned __cdecl PaletteInput(NiBinaryStream*, void* dst, unsigned bytes,
+                                     unsigned* width, unsigned count)
+{
+    const unsigned char source[] = {0x1f, 0xfc, 0x80, 0xfe, 0x23, 0x45, 0x67, 0x89};
+    assert(bytes == paletteBytes && bytes <= sizeof(source) && count == 1 && *width == 1);
+    memcpy(dst, source, bytes);
+    return bytes;
+}
+
+static void CheckPalette()
+{
+    NiBinaryStream stream;
+    stream.m_pfnRead = PaletteInput;
+    unsigned inSize = 0, colors = 0;
+    unsigned char *in = nullptr, *out = nullptr;
+    auto read = [&](unsigned short n, unsigned char depth, unsigned bytes) {
+        const auto before = stream.GetPosition();
+        paletteBytes = bytes;
+        FnvTga::ReadPalette(&stream, n, depth, inSize, in, colors, out);
+        assert(stream.GetPosition() == before + bytes);
+    };
+    read(1, 8, 1);
+    assert(colors == 1 && inSize == 4 && !memcmp(out, "\x1f\x1f\x1f\xff", 4));
+    read(2, 24, 6);
+    assert(colors == 2 && inSize == 8 && !memcmp(out, "\x80\xfc\x1f\xff\x45\x23\xfe\xff", 8));
+    auto* input = in;
+    auto* output = out;
+    read(2, 32, 8);
+    assert(!memcmp(out, "\x80\xfc\x1f\xfe\x67\x45\x23\x89", 8));
+    for (unsigned depth : {15u, 16u}) {
+        read(1, static_cast<unsigned char>(depth), 2);
+        assert(!memcmp(out, "\xf8\x00\xf8\xff\x67\x45\x23\x89", 8));
+    }
+    read(1, 12, 0); // No conversion for an unsupported palette depth.
+    assert(!memcmp(out, "\xf8\x00\xf8\xff", 4));
+    assert(in == input && out == output && colors == 2 && inSize == 8);
+    _NiFree_00aa10f0(in);
+    g_memoryManager.Deallocate(out);
+}
+
 int main() {
+    CheckPalette();
     CheckCacheReads();
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;

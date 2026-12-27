@@ -7966,3 +7966,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: match TGA palette storage and conversion to its reader.
   Link log SHA256: 4217bd20f59fc4eb0d9d466704c3a200a7efb1a119c4fad28fc34fa9f12abc5e.
+
+### 2026-12-27: Win32 Gamebryo TGA palette reads
+
+* 00A8E120 calls 00A8DA50 on its own reader. Assert count/depth at
+  +106/108, input capacity/buffer +160/164, palette capacity/buffer
+  +168/16C, row function +170. The converter uses references to those
+  fields, not a second padded class. Output uses 00AA4060/00AA3E40;
+  input uses 00AA10F0/00AA1070. All four 00A8D8B0 reads retained.
+* Rebuilt 1418/2732. test_x86_save_files /Od and /O2 passed the real
+  converter with grayscale, 15/16-bit packed colors, BGR, BGRA, unsupported
+  depth, growth, reuse and adjacent output checks. Not full image loading.
+* Strict ncmp27xv -> ncmp27xw: 117477 -> 117476 (-1), 150487 -> 150485
+  mentions. No additions; same 525 duplicates, 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: map the image-reader locking calls to their Win32 imports.
+  Link log SHA256: cff4124b8d56b245334abe7f5a18b12c800cc33bedc60c9a3b934c01d9d3d294.
