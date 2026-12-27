@@ -4,6 +4,10 @@
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include "BSFadeNode.h"
 #include "NiBound.h"
+#include "NiDefaultBound.h"
+#if defined(_M_IX86)
+#include "fnv_scene_bounds.h"
+#endif
 #include "NiCollisionObject.h"
 #include "NiExtraData.h"
 #include "NiProperty.h"
@@ -77,7 +81,31 @@ bool NiAVObject::IsEqual(NiObject* other) const
     return true;
 }
 
-extern NiBound DAT_011f4288; // Shared empty world bound; viewing does not attach one.
+#if defined(_M_IX86)
+// PC 0043D450: borrow the record at +20, without allocating or attaching.
+// The const GetBoundingVolume overload also exists in the accumulator.
+static_assert(offsetof(NiAVObject, m_kWorldBound) == 0x20);
+NiBound& NiAVObject::GetBoundingVolume()
+{
+    return *FnvScene::BoundOrDefault(reinterpret_cast<NiBound*>(m_kWorldBound));
+}
+
+const NiBound& NiAVObject::NiAVObject_GetWorldBound() const
+{
+    return *FnvScene::BoundOrDefault(reinterpret_cast<NiBound*>(m_kWorldBound));
+}
+
+// PC 006815C0 returns this: the center is the first member, not a
+// pointer slot. Keep these typed methods distinct from other receivers.
+NiPoint3& NiBound::GetNavMeshData() { return m_kCenter; }
+NiPoint3* NiBound::FUN_006815c0() { return &m_kCenter; }
+
+// PC 0084D030 returns the single float at +0C in ST(0).
+float NiBound::GetRadius() { return m_fRadius; }
+float NiBound::GetRadius() const { return m_fRadius; }
+float NiBound::FUN_0084d030() { return m_fRadius; }
+float NiBound::FUN_0084d030() const { return m_fRadius; }
+#endif
 
 // @fnv 0x00a5ad00
 // pdb: NiAVObject::GetViewerStrings | NiAVObject.obj | retail, string-set bridge, high

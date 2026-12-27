@@ -5255,3 +5255,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Depth six unchanged (1417 in 7180 sections). LNK1120, no game image.
   Next: NiAVObject bound getter and NiBound center/radius consumers.
   Link log SHA256: c67aed85b0f2e9b25162e2ff2a1db6036ffece86057b970b55ae1bec42ae8b07.
+
+### 2026-12-27: Win32 scene bound, center and radius accessors
+
+* Matched all 68 COFF caller references across 25 units to their
+  address records and enclosing PC functions: 26 at 0043D450, 10 at
+  006815C0 and 32 at 0084D030. Other receiver classes remain separate.
+  Native Win32 scene support reads +20 or the address of 011F4288;
+  center returns ECX in EAX; radius uses fld [ecx+0C]. No allocations.
+* Scene /Od and /O2 passed real NiNode with absent/attached/detached
+  bounds, exact reference identity, live center, positive/negative/zero
+  radius and cleanup. Only the scene support object changed; archive
+  members unchanged. nidef27a -> niget27a: 3020 objects, 119440 ->
+  119432 unresolved (-8, 37 mentions), no new names, duplicates
+  identical (533). Depth six unchanged (1417, 7180 sections).
+  LNK1120, no game image. Next: private cell and geometry getter views.
+  Link log SHA256: 35c939ef0824d9ae5ad7516786ca53cb8c43511ec1e561a8058f108e3476218c.
