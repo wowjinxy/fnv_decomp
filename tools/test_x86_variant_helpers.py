@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from build_x64 import find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
-from x86_variant_helpers import (COPIES, FORMAT_BLOCK, FORMAT_HELPERS, SIMULATION,
+from x86_variant_helpers import (COPIES, FORMAT_BLOCK, FORMAT_HELPERS, FOUR_WORDS,
+                                 PAIR_SORT, PAIR_SORT_BODY, SIMULATION,
                                  SOLVER, TRACK, VIEWER, definition, viewer_owner)
 
 
@@ -114,8 +115,27 @@ struct StateTable {
     simulation = source(SIMULATION + '.cpp')
     for signature in SOLVER[:2]:
         code += definition(simulation, signature) + '\n'
+    sort = source(PAIR_SORT + '.cpp')
+    code += definition(sort, 'struct SortPair\n') + ';\n'
+    code += definition(sort, PAIR_SORT_BODY) + '\n'
+    reset = source(FOUR_WORDS + '.cpp')
+    for cls in ('struct FUN_00d73400_cls\n', 'class FUN_00d73410 '):
+        code += definition(reset, cls) + ';\n'
+    code += definition(reset, 'void FUN_00d73400_cls::UpdateFields_00d73400()') + '\n'
+    code += reset[reset.index('FUN_00d73410::FUN_00d73410()'):reset.index('\nstruct Node\n', reset.index('FUN_00d73410::FUN_00d73410()'))]
     code += r'''
 int main() {
+    SortPair entries[] = {{7,8},{2,1},{0xffffffffu,5},{2,0},{2,0},{0,2},{3,4}};
+    Object_ProcessEntries_00d36520(entries,1,5,0);
+    SortPair expected[] = {{7,8},{0,2},{2,0},{2,0},{2,1},{0xffffffffu,5},{3,4}};
+    for(int i=0;i<7;++i)
+        assert(entries[i].key==expected[i].key && entries[i].val==expected[i].val);
+    FUN_00d73410 initialized;
+    assert(!(initialized.fields.unk00 | initialized.fields.unk04 |
+             initialized.fields.unk08 | initialized.fields.unk0C));
+    struct Guard { int a; FUN_00d73400_cls fields; int b; } g{7,{1,2,3,4},9};
+    g.fields.UpdateFields_00d73400();
+    assert(g.a==7 && g.b==9 && !(g.fields.unk00|g.fields.unk04|g.fields.unk08|g.fields.unk0C));
     format_test::check();
     se695c0::Owner owner{};
     assert(owner.SelectFormatTileValue_Thunk(73)==74 && se695c0::received==&owner.m_kBlock);

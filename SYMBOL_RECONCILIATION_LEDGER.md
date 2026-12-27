@@ -9328,3 +9328,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: constraint listener callbacks and viewer
   helpers; do not conflate unrelated adjustment thunks.
   Link log SHA256: 7195396d5690102028dc47de8ee0d7608577e50bbb6a2ce4211a190f342c146e.
+
+### 2026-12-27: Win32 shape pair sort and four-word reset
+
+* 2814 owns D36520; three alternate sort copies had identical code
+  and recursive targets. D73410 now initializes its four-word member
+  then calls D73400 on that member, as in the PC routine, without
+  the unrelated Z0 cast. Removed all five Z0 copies.
+* All 403 retained compiled bodies matched except that constructor;
+  no mapped symbols lost. test_x86_variant_helpers in /Od and /O2
+  verified subrange sorting, ties, unsigned order and reset bounds.
+* Strict ncmp27zuo -> ncmp27zup: 192 -> 190 duplicate names (335 ->
+  328 reports), unchanged 117050 unresolved, startup 1383/7203.
+  CRT and Gamebryo 0/0 passed. Still LNK1120. Next: keep the two
+  different static closest-point targets behind D315D0/D406A0.
+  Link log SHA256: 69dc3ac9e274d08b5e816ad930225b87e9609a3a7fb72bfb87af9a64859d063f.

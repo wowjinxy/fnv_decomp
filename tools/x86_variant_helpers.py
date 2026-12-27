@@ -57,6 +57,10 @@ EXTRA_METHODS = (
 QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 
 VIEWER = 'src/havok/physics/utilities/visualdebugger/viewer/'
+PAIR_SORT = 'src/staging/blk_00d20000_od_o2_nood_variant'
+PAIR_SORT_BODY = 'extern "C" void Object_ProcessEntries_00d36520('
+FOUR_WORDS = 'src/staging/blk_00d60000_o2'
+ZERO_BODY = '__declspec(noinline) void Z0::UpdateFields_00d73400()'
 # The ordinary, non-allocating placement overload belongs to <new>.
 # Pin these definitions, not the tagged placement or class allocators.
 PLACEMENT_NEW = {
@@ -310,6 +314,13 @@ def connect_float_reader(text, path):
 
 def variant_helpers(text, path):
     text = havok_listeners(text, path)
+    if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
+                PAIR_SORT + '_iso_variant.cpp', PAIR_SORT + '_rtm_variant.cpp'):
+        text = text.replace(definition(text, PAIR_SORT_BODY), '', 1)
+    if path in (FOUR_WORDS + suffix for suffix in (
+            '.cpp', '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
+            '_gs_nogs_variant.cpp', '_gs_nogs_variant_rtm_variant.cpp', '_rtm_variant.cpp')):
+        text = connect_zero_words(text, path)
     if path in PLACEMENT_NEW:
         signature = PLACEMENT_NEW[path]
         body = definition(text, signature)
@@ -373,6 +384,28 @@ def variant_helpers(text, path):
         text = text.replace(old, new.replace('*= s2;', '*= cube;'), 1)
     for signature in COPIES.get(path, ()):
         text = text.replace(definition(text, signature), '', 1)
+    return text
+
+
+def connect_zero_words(text, path):
+    from x86_doors import edit
+    text = edit(text, definition(text, ZERO_BODY), '')
+    text = edit(text, definition(text, 'struct Z0\n') + ';', '')
+    if path == FOUR_WORDS + '.cpp':
+        # D73410 writes four zero words then calls D73400 on the
+        # same storage. Both steps matter; do not cast to a local Z0.
+        old = definition(text, 'class FUN_00d73410\n') + ';'
+        text = edit(text, old, '''class FUN_00d73410 {
+  public:
+    FUN_00d73400_cls fields;
+    FUN_00d73410();
+};
+static_assert(sizeof(FUN_00d73410) == 16);''')
+        old = definition(text, 'FUN_00d73410::FUN_00d73410()')
+        text = edit(text, old, '''FUN_00d73410::FUN_00d73410() : fields{}
+{
+    fields.UpdateFields_00d73400();
+}''')
     return text
 
 
