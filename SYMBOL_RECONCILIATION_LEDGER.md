@@ -6907,3 +6907,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   names, 7192 sections / 3020 inputs. Still LNK1120. Next: verify the
   remaining save routine 006E3230 and 008DB810 private hide construction.
   Link log SHA256: bf594694bc4de375cda621031539b7d8eb9982f24ed69307f86f697303452eff.
+
+### 2026-12-27: Win32 request and avoidance record saves
+
+* 006E3230 keeps the two virtual location saves, 24 delimited writes and
+  variable-length count. 006A1400 -> 006A1490 borrows buffer + index*36.
+  006DC890 stores the low byte but checks the entire type for 1 before
+  writing the second point. 008D73B0 saves this prefix before its form
+  fields. 006E4FD0 uses the base save and two embedded arrays at E4/F4
+  (key stride 4; target stride 12). 006E51A0 uses the base load. The
+  remaining covered-move load helpers are separate unresolved work.
+* 12 Win32 entries rebuilt, including five writer units. Verified COFF
+  call counts (24/5/11 fixed write sites). test_x86_path_save.py SOURCES
+  passed /Od and /O2: null, empty, 4, 63/64 and 16383/16384 nodes, type
+  257 vs 1, cover keys, points, output bytes and simulated sizes. Real
+  buffer writer/allocator; fixture manager, marker locations, no disk
+  save. DAT_011de134 is still unresolved. Destination regression, CRT
+  and Gamebryo (0/0) passed. No modular-library input changed.
+* Strict ncmp27vf -> ncmp27vh: 118189 -> 118176 (-13), mentions
+  151748 -> 151728. No additions. Same 526 duplicate names, 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008DB810
+  observe-combat hide request construction and its field setters.
+  Link log SHA256: eb99ab235d92d7278e773a4a267ef9213e26cb368ab8c5ea680ee836a467af18.
