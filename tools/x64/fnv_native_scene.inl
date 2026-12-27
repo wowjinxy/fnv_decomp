@@ -116,9 +116,15 @@ float SceneGraph::GetFarDistance()
     if (menuSceneGraph)
         return BSSceneGraph::GetFarDistance();
     constexpr float farExterior = 353840.0f; // PC 0x010c26d8
+#if defined(_M_IX86)
+    // 008786E4 / 008786F3: the second world read feeds the terrain query.
+    const bool noTerrain = !g_TES || !g_TES->GetParentWorldSpace() ||
+        g_TES->GetParentWorldSpace()->GetWorldTerrainManager()->FUN_00454b70();
+#else
     auto* world = g_TES ? g_TES->GetHitSound() : nullptr;
     auto* terrain = world ? world->GetWorldTerrainManager() : nullptr;
     const bool noTerrain = !terrain || terrain->FUN_00454b70();
+#endif
     auto* interior = g_TES ? g_TES->GetPrevPath() : nullptr;
     auto* sky = interior ? g_TES->GetLogDate() : nullptr;
     if (!sky || sky->Sky_GetMode() != 1)

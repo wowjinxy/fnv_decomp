@@ -7758,3 +7758,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 0099A391 uses the controller's queued procedure. Verify combat
   detection callers before removing the remaining TES::GetHitSound name.
   Link log SHA256: 31a390db0546ecb3275a0017000a18e510c295d7a4649e6c9e84e53ea223d165.
+
+### 2026-12-27: Win32 world and combat detection receivers
+
+* At 004FD3E0 the receiver matters. Ten TES calls now use the current
+  world getter; SceneGraph also reads it twice (008786E4/F3) before
+  the terrain query. CombatState 0099A391 instead reads the controller's
+  queued procedure at +88h. Both group variants use actor slot +428h,
+  target +C0h and state +9Ch. Verified two actor arguments, ret 8,
+  type slot +34h and the +10h cover state test (0099A3E0) in Win32 code.
+* Ten units rebuilt. test_x86_detection passed /Od and /O2 on isolated
+  records, including non-current targets, signed counts, current vs queued,
+  three procedure types and all eight states. Save/file regression passed
+  both modes. No module inputs changed. CRT checks and Gamebryo 0/0 passed.
+* Strict ncmp27xh -> ncmp27xi: 117559 -> 117553 (-6), 150830 -> 150816
+  mentions. No additions; identical 525 duplicate and 1387 startup names,
+  7193 sections / 3020 inputs. Still LNK1120. Next: distinguish the TES
+  interior (+34h) and sky (+68h) reads before changing other receivers.
+  Link log SHA256: 4714c26623ea3cab40c4db26e3aa8f063533b03291f35babb24c240d44daa236.
