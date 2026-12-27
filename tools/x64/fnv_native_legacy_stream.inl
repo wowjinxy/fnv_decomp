@@ -4,6 +4,13 @@
 
 #if defined(_M_IX86)
 static_assert(offsetof(TESSaveLoadGame, m_pBuffer) == 0x14);
+static_assert(offsetof(TESSaveLoadGame, m_pCurrentlyLoadingFormHeader) == 0x84);
+
+// PC 004FD3C0. Borrowed; the next field is the separate write-side header.
+void* TESSaveLoadGame::GetLoadingFormHeader()
+{
+    return reinterpret_cast<void*>(m_pCurrentlyLoadingFormHeader);
+}
 #endif
 
 // 00825C00 and 00857BD0. This is a byte cursor, not a 32-bit integer.

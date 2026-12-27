@@ -422,7 +422,92 @@ def cursor_readers(text, path):
     return '#include "TESSaveLoadGameGlobals.h"\n' + text
 
 
+# These PC calls pass a four-byte ID destination to 00857AA0. In particular
+# 008C6320, 00829850 and 004977E0 use AL to distinguish a lost ID from zero.
+NUMERIC_READS = {
+    AI + 'actor.cpp': 2, AI + 'actorpackage.cpp': 1, AI + 'highprocess.cpp': 9,
+    AI + 'middlehighprocess.cpp': 6, 'src/fallout/dialogue/dialogueitem.cpp': 4,
+    **{'src/fallout/magic/' + name + '.cpp': count for name, count in (
+        ('activeeffect', 3), ('activeeffect_decl_variant', 1), ('associateditemeffect', 1),
+        ('magicshaderhiteffect', 3), ('summoncreatureeffect', 1), ('telekinesiseffect', 1))},
+    SHARED + 'animation.cpp': 1, SHARED + 'extradatalist.cpp': 22,
+    SHARED + 'inventorychanges.cpp': 1, SHARED + 'packagelocation.cpp': 1,
+    SHARED + 'packagetarget.cpp': 1, SHARED + 'tempeffects/bstempeffect.cpp': 1,
+    SHARED + 'tesactorbasedata.cpp': 1, SHARED + 'tesscript.cpp': 1,
+    SHARED + 'tesspelllist.cpp': 1, 'src/staging/blk_00420000_od.cpp': 1,
+}
+
+
+def numeric_readers(text, path):
+    # The global declarations here would hide the real manager. 004972A0
+    # reads five fields then skips a sequence; it never sets the version.
+    if path == SHARED + 'animation.cpp':
+        text = block(text, 'struct SaveLoadStub\n', 'unsigned short BSAnimGroupSequence_GetSequenceSaveSize();', '')
+        text = edit(text, 'g_TESSaveLoadGame->Read(', '::g_TESSaveLoadGame->TESSaveLoadGame_LoadGameDataOLD(', 5)
+        text = edit(text, 'g_TESSaveLoadGame->SetVersion(', '::g_TESSaveLoadGame->AdvanceBuffer(')
+    if path == SHARED + 'inventorychanges.cpp':
+        # 0049A1C0: the folded +84h getter returns the loading record.
+        text = block(text, 'struct Load90\n', 'TESForm* TESForm_GetFormByNumericID(unsigned int);', '')
+        begin = text.index('TESForm* TESForm_GetFormByNumericID(unsigned int);\nvoid FNV_Warning(')
+        end = text.index('namespace fnv_004be5a0 {', begin)
+        part = text[begin:end]
+        part = edit(part, 'g_TESSaveLoadGame->FUN_008df040()', '::g_TESSaveLoadGame->GetCurrentVersion()', 6)
+        part = edit(part, 'g_TESSaveLoadGame->FUN_00857bd0(', '::g_TESSaveLoadGame->AdvanceBuffer(', 2)
+        part = edit(part, 'g_TESSaveLoadGame->FUN_00825c00()',
+                    'reinterpret_cast<unsigned>(::g_TESSaveLoadGame->GetCurrentPosition())', 2)
+        text = text[:begin] + part + text[end:]
+    # Drop the local void-member casts; the manager returns bool directly.
+    load = '::g_TESSaveLoadGame->LoadNumericID('
+    if path == AI + 'actorpackage.cpp':
+        return block(text, '    // The legacy caller consumes AL from LoadNumericID',
+                     '    Clear();', '    bool bRead = ' + load + '&auiFormId, 4);\n')
+    if path == 'src/fallout/magic/summoncreatureeffect.cpp':
+        return block(text, '    typedef void (__thiscall TESSaveLoadGame::*LoadNumericID)',
+                     '    pSummonedCreature =', '    bforcedToZero = ' + load + '&id, 4);\n')
+    manager = r'(?:fnv_00822130::)?(?:DAT_011de45c|g_TESSaveLoadGame|g_saveLoad_011de45c)'
+    view = rf'\(\((?:IdleStream|TESSaveLoadGameApi|ScriptSaveReader)\*\){manager}\)'
+    pattern = rf'(?<![\w:])(?:{manager}|{view})->FUN_00857aa0\('
+    text, hits = re.subn(pattern, load, text)
+    if hits != NUMERIC_READS[path]:
+        raise ValueError(f'{path}: unexpected numeric ID reads: {hits}')
+    return text
+
+
+# 004FD3C0 reads +84h. Only these receivers load the manager at 011DE45C.
+HEADER_READS = {
+    AI + 'backuppackage.cpp': 2, AI + 'dialoguepackage.cpp': 2,
+    AI + 'middlehighprocess.cpp': 2, AI + 'middlelowprocess.cpp': 2,
+    'src/fallout/dialogue/conversation.cpp': 2, 'src/fallout/magic/activeeffect.cpp': 2,
+    'src/fallout/magic/bounditemeffect.cpp': 2, SHARED + 'inventorychanges.cpp': 4,
+    SHARED + 'package.cpp': 4, SHARED + 'tesactorbase.cpp': 2,
+    SHARED + 'tesactorbasedata.cpp': 2, SHARED + 'tesscript.cpp': 3, SHARED + 'tesspelllist.cpp': 2,
+}
+
+
+def header_readers(text, path):
+    receiver = (r'(?<![\w:])(?:(?:fnv_005f1b30::)?g_TESSaveLoadGame|(?:::)?DAT_011de45c'
+                r'|\(\(ScriptSaveReader\*\)g_TESSaveLoadGame\))')
+    getter = '::g_TESSaveLoadGame->GetLoadingFormHeader()'
+    if path == SHARED + 'inventorychanges.cpp':
+        text = edit(text, 'Record90* record = g_TESSaveLoadGame->BGSProjectile_GetExplosion();',
+                    'Record90* record = static_cast<Record90*>(' + getter + ');', 2)
+        getter = 'static_cast<FUN_004fd3c0_info*>(' + getter + ')'
+    if path == SHARED + 'tesscript.cpp':
+        text = edit(text, '((ScriptSaveReader*)g_TESSaveLoadGame)->BGSProjectile_GetExplosion()',
+                    'static_cast<SavedFormHeader*>(' + getter + ')', 2)
+    text = re.sub(receiver + r'->BGSProjectile_GetExplosion\(\)', getter, text)
+    if text.count('::g_TESSaveLoadGame->GetLoadingFormHeader()') != HEADER_READS[path]:
+        raise ValueError(f'{path}: unexpected loading form header reads')
+    return text
+
+
 def port_form_stream(text, path):
+    if path in HEADER_READS:
+        text = header_readers(text, path)
+    if path in NUMERIC_READS:
+        text = numeric_readers(text, path)
+        if not any(path in readers for readers in (CURSOR_READS, REVERT_READS, VERSION_READS, RAW_READS)):
+            text = '#include "TESSaveLoadGameGlobals.h"\n' + text
     if path in CURSOR_READS:
         text = cursor_readers(text, path)
     if path in REVERT_READS:
@@ -455,6 +540,8 @@ void TESSaveLoadGame::LoadBuffer(BSFile* file, void* buffer, unsigned size)
     if path == 'src/gamebryo2.2/corelibs/nimain/nitlargearray.inl':
         return block(text, '// @fnv 0x00864240', '// @fnv 0x0061bd20', '#include "fnv_numeric_array.inl"\n\n')
     if path == 'include/TESSaveLoadGame.h':
+        text = edit(text, '    void* BGSProjectile_GetExplosion();  // folded with BGSProjectile::GetExplosion',
+                    '    void* GetLoadingFormHeader();  // 004FD3C0')
         text = block(text, '    void* TESSaveLoadGame_CreateBuffer(unsigned int);',
                      '  // 0x858700 = TESSaveLoadGame::DestroyBuffer', '    void DestroyBuffer(void*);')
         return edit(text, '    unsigned int GetNumericIDFromArray(unsigned int);',

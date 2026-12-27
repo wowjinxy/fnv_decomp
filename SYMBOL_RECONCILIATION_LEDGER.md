@@ -7669,3 +7669,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: 00857AA0 numeric ID reads separately from raw transfers.
   Link log SHA256: 072b32291c5b32bfc9dfde93a6bcc80e3e0e353d1d5f1f3df6b0aa2a3b04b7ab.
+
+### 2026-12-27: Win32 remapped numeric IDs and loading form headers
+
+* ncmp27xb: 63 calls to 00857AA0 in 21 units use the manager from
+  011DE45C. Preserve AL (nonzero ID lost) in actor packages, summoned
+  creatures and idle animation. Also verified all 37 manager accesses
+  in 004972A0 and 0049A1C0, including the sequence skip at 00857BD0.
+  No instruction byte changes in 3325 existing bodies. Cleared 22 names
+  but moved one header reference onto an existing unresolved getter.
+* ncmp27xc: 31 PC reads at 004FD3C0 with that same manager. Borrow the
+  loading header at +84h, not the saving header at +88h. The Win32
+  implementation matched all 20 bytes. Fourteen rebuilt units, 963
+  existing bodies unchanged, three further names gone. No module inputs
+  changed. test_x86_player_map and test_x86_save_files passed /Od and /O2,
+  including remap loss and distinct null/non-null header slots.
+* Strict ncmp27xa -> ncmp27xc: 117636 -> 117611 (-25), 150970 -> 150923
+  mentions. No additions, same 525 duplicates and 1387 startup names,
+  7193 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: check remaining typed header readers individually; actor,
+  HighProcess and idle animation also use 011DE45C, unlike projectile code.
+  Link log SHA256: 5dce0c3f7ab4cef02532f2dc34387f8f6cb8f6933235ad9cf6b2801ae6d31326.

@@ -109,6 +109,14 @@ int main() {
     using namespace fnv_00861d10;
     SaveLoadNumericIDArrays manager;
     g_TESSaveLoadGame = &manager;
+    unsigned loading = 7, saving = 9;
+    manager.m_pCurrentlySavingFormHeader = reinterpret_cast<unsigned>(&saving);
+    manager.m_pCurrentlyLoadingFormHeader = reinterpret_cast<unsigned>(&loading);
+    assert(manager.GetLoadingFormHeader() == &loading);
+    manager.m_pCurrentlyLoadingFormHeader = 0;
+    assert(!manager.GetLoadingFormHeader());
+    assert(manager.m_pCurrentlySavingFormHeader == reinterpret_cast<unsigned>(&saving));
+    manager.m_pCurrentlySavingFormHeader = 0;
     unsigned evaluations = 0;
     for (int i = 0; i != 1024; ++i) {
         ProgramFlow();
