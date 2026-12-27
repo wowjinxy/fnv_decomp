@@ -7,6 +7,23 @@ STAGE = 'src/staging/'
 # Do not apply an address-wide alias: some clients take a pointer, others
 # read only a center component, and the saved renderer records are values.
 EDITS = {
+    'src/bsshader/bsfadenodeculler.cpp': (
+        # 00BC2B58: the target is a partial AVObject view. The plane loop
+        # borrows its sphere on every iteration; no ownership transfer.
+        ('struct SpawnedBound\n{\n    float m_fVectorY;\n    float m_fVectorZ;\n'
+         '    float m_fScalarPart;\n    float m_fBoundRadius;\n};\n\n', ''),
+        ('    int unk20;\n    int unk24;\n    int unk28;\n    int unk2C;',
+         '    NiBound* worldBound;\n    int unk24;\n    int unk28;\n    int unk2C;'),
+        ('    SpawnedBound* GetBoundingVolume();\n};',
+         '};\nstatic_assert(offsetof(SpawnedObject, worldBound) == 0x20);\n'
+         'static_assert(offsetof(SpawnedObject, m_uiObjectFlags) == 0x30);'),
+        ('SpawnedBound* pBound = pTarget->GetBoundingVolume();',
+         'const auto* pBound = FnvScene::BoundOrDefault(pTarget->worldBound);'),
+        ('pBound->m_fVectorY', 'pBound->m_kCenter.x'),
+        ('pBound->m_fVectorZ', 'pBound->m_kCenter.y'),
+        ('pBound->m_fScalarPart', 'pBound->m_kCenter.z'),
+        ('pBound->m_fBoundRadius', 'pBound->m_fRadius'),
+    ),
     'src/fallout/ai/combat/combatthreatmap.cpp': (  # 0043D450
         ('struct NiBound;\nextern NiBound DAT_011f4288;', ''),
         ('struct FUN_0043d450_Owner\n{',

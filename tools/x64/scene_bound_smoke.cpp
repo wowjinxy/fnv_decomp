@@ -8,6 +8,45 @@ static_assert(offsetof(FUN_0043d450_Owner, worldBound) == 0x20);
 static_assert(offsetof(BC6D6B0Tracker, m_fHitDistance) == 0x5fc);
 static_assert(offsetof(BC6D6B0AVObject, m_pkWorldBound) == 0x20);
 static_assert(offsetof(BoundedObject, bound) == 0x20);
+static_assert(offsetof(FUN_00bc2b30_cls, m_kPlaneArray) == 0x2c);
+static_assert(sizeof(SpawnedPlane) == 16);
+
+// Isolated input fixture. Only GetTarget (slot +10) is expected.
+static SpawnedObject* fixtureTarget;
+void SpawnedSource::v00() { assert(false); }
+void SpawnedSource::v04() { assert(false); }
+void SpawnedSource::v08() { assert(false); }
+void SpawnedSource::v0c() { assert(false); }
+SpawnedObject* SpawnedSource::GetTarget() { return fixtureTarget; }
+
+static void CheckFadeCuller()
+{
+    FUN_00bc2b30_cls culler{};
+    SpawnedObject target{};
+    target.m_uiObjectFlags = 0x80000004u;
+    SpawnedSource source;
+    culler.BSFadeNodeCuller_Process_00bc2b30(&source);
+    fixtureTarget = &target;
+    // Fallback center (1,2,3), radius 2. Test each plane separately.
+    for (auto& plane : culler.m_kPlaneArray) {
+        plane = {2, 3, 4, 22};
+        culler.BSFadeNodeCuller_Process_00bc2b30(&source);
+        assert(target.m_uiObjectFlags == 0x80101004u);
+        plane.m_fD = 21.75f;
+        culler.BSFadeNodeCuller_Process_00bc2b30(&source);
+        assert(target.m_uiObjectFlags == 0x80001004u && !target.worldBound);
+    }
+    NiBound local;
+    local.m_kCenter = DAT_011f4288.m_kCenter;
+    local.m_fRadius = 1.5f;
+    target.worldBound = &local;
+    culler.BSFadeNodeCuller_Process_00bc2b30(&source);
+    assert(target.m_uiObjectFlags == 0x80101004u && target.worldBound == &local);
+    local.m_kCenter.y = 3;
+    culler.BSFadeNodeCuller_Process_00bc2b30(&source);
+    assert(target.m_uiObjectFlags == 0x80001004u && target.worldBound == &local);
+    fixtureTarget = nullptr;
+}
 
 int main()
 {
@@ -16,6 +55,7 @@ int main()
     fallback.m_kCenter.y = 2;
     fallback.m_kCenter.z = 3;
     fallback.m_fRadius = 2;
+    CheckFadeCuller();
     FUN_0043d450_Owner owner{};
     assert(owner.NiAVObject_GetWorldBound() == &fallback);
     NiBound local;

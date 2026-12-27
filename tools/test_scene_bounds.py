@@ -1,4 +1,4 @@
-"""Exercise the Win32 getter and two scene-bound consumers in isolation."""
+"""Exercise the Win32 getter and scene-bound consumers in isolation."""
 from pathlib import Path
 import subprocess
 import time
@@ -28,6 +28,8 @@ def run():
                 'm_fHitDistance = fDist > 0.0f ? fDist : 0.0f;\n}'),
         excerpt(sphere, 'class FloatMatrix3;\n\nclass LocalVector3\n', '\n};'),
         excerpt(sphere, 'struct SphereBound\n', 'return projection * projection >= distance * directionSquared;\n}'),
+        excerpt('src/bsshader/bsfadenodeculler.cpp', 'struct SpawnedObject\n',
+                'pTarget->m_uiObjectFlags = uFlags;\n}'),
     ]
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='scene-bounds-') as temp:

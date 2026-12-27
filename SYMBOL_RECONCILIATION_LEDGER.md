@@ -5321,3 +5321,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-23, 24 mentions), no new names or increases. Same 533 duplicates
   and 1417 depth-six names in 7180 sections. LNK1120, no executable.
   Link log SHA256: 084d325fb09b3df242ac9170dc2e79d9cf4e5bd59f5a9edd08866c556db6eb1a.
+
+### 2026-12-27: Win32 BSFadeNodeCuller scene lookup
+
+* PC 00BC2B58: read the target's +20 bound or shared 011F4288 before
+  testing each of six planes. Compiled target getter slot +10, flags
+  +30 and both masks verified. Win32 test_scene_bounds.py /Od and /O2
+  passed no target, shared vs local bound, all six equal/inside cases,
+  live center change and unrelated bits. Test-only source fixture.
+* Re-archived eight modules from strict response members before and
+  after replacing unit 117. All 255 combinations duplicate-free; every
+  BSShader combination lost exactly the one expected name, no other
+  changes. Eight-way 5616 -> 5615, plus 14 base providers 5509 -> 5508.
+  Gamebryo base standalone clean. niref27a -> nicull27a (3020 objects):
+  119346 -> 119345 unresolved, only SpawnedObject::GetBoundingVolume
+  removed. No remaining mapped 0043D450 unresolved entries. Identical
+  533 duplicates and 1417 depth-six names in 7180 sections. LNK1120,
+  no game image. Next: verified NiAVObject world and local accessors.
+  Link log SHA256: 4b81a4580bb4057761b0f10d281b6523199c3d900a55cd1a8096ee93e22420d2.
