@@ -56,6 +56,15 @@ EXTRA_METHODS = (
 QUAT_MUL = ('__declspec(noinline) void hkQuaternion::setMul(',)
 
 VIEWER = 'src/havok/physics/utilities/visualdebugger/viewer/'
+# The ordinary, non-allocating placement overload belongs to <new>.
+# Pin these definitions, not the tagged placement or class allocators.
+PLACEMENT_NEW = {
+    'src/gamebryo2.2/corelibs/nianimation/nicontrollersequence.cpp': 'void* __cdecl operator new(size_t, void* p)',
+    'src/gamebryo2.2/corelibs/nimain/nifogproperty.cpp': 'void* __cdecl operator new(size_t, void* p)',
+    'src/staging/blk_00c20000_o2.cpp': 'void* operator new(size_t, void* memory)',
+    **{'src/staging/blk_00e40000_o2_' + suffix + '.cpp': 'void* operator new(size_t, void* p)'
+       for suffix in ('gs_nogs_variant', 'gs_nogs_variant_rtm_variant', 'rtm_variant')},
+}
 WELD_VIEWER = VIEWER + 'collide/hkpweldingviewer_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
 # Rotation begins at the transform address, translation at row 3 (+30h).
 TRANSFORM_VIEWS = ('const hkVector4&hkTransform::getTranslation()const',
@@ -299,6 +308,13 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path in PLACEMENT_NEW:
+        signature = PLACEMENT_NEW[path]
+        body = definition(text, signature)
+        param = signature.split()[-1].rstrip(')')
+        if body[len(signature):].split() != ['{', 'return', param + ';', '}']:
+            raise ValueError('Unexpected placement new body in ' + path)
+        text = '#include <new>\n' + text.replace(body, '', 1)
     text = game_variants(text, path)
     text = tree_vectors(text, path)
     if path == WELD_VIEWER:

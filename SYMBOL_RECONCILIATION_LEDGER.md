@@ -9292,3 +9292,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo (0/0) passed. Still LNK1120, no gameplay test.
   Next: vehicle router access (2539) and shared placement new.
   Link log SHA256: 5a8e6a55c0aa3879c9a2e90e200f889e09e349b2ac4ce179e15cf96c8f93934f.
+
+### 2026-12-27: Win32 ordinary placement new
+
+* Six native units use <new> instead of defining the standard
+  non-allocating overload. Kept the class and tagged overloads.
+  All 375 common compiled bodies unchanged after resolving string
+  labels, including both emitted CRT placement overloads. No lost
+  mapped entry points (one original spelling absent in 1210).
+* test_x86_placement in /Od and /O2 exercised generated ordinary
+  array initialization and tagged PushBack with guarded storage.
+  Variant helpers passed both modes. CRT and Gamebryo 0/0 passed.
+* Strict ncmp27zum -> ncmp27zun: 195 -> 194 duplicates (347 ->
+  341 reports), including one startup duplicate removed. Same
+  117051 unresolved, 149114 mentions, 1383 startup unresolved,
+  7203 sections. Still LNK1120. Next: Havok vehicle router and
+  constraint filter versus post-simulation listener ownership.
+  Link log SHA256: 59ee41653fd90edeed19c3da91aee6f16458c4f2c29ba7387a440ed543881997.
