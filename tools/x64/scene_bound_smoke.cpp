@@ -7,6 +7,10 @@
 // Property and node fixture. The Win32 menu test covers the actual list
 // search and sparse node implementation; record the search order here.
 struct NiProperty { enum { SHADE = 3 }; };
+struct NiShadeProperty : NiProperty {
+    unsigned char prefix[28];
+    int iShaderPropertyType;
+};
 struct BSShaderProperty : NiProperty {
     unsigned char prefix[32];
     unsigned long ulFlags[2];
@@ -19,7 +23,16 @@ struct NiAVObject {
     NiProperty* property = nullptr;
     unsigned reads = 0;
     NiNode* IsSceneNode() { return node; }
-    NiProperty* GetProperty(unsigned type) { assert(type == 3); ++reads; return property; }
+    NiProperty** sequence = nullptr;
+    NiProperty* GetProperty(unsigned type)
+    {
+        assert(type == 3);
+        ++reads;
+        if (!sequence)
+            return property;
+        assert(reads <= 4);
+        return sequence[reads - 1];
+    }
 };
 struct NiNode { NiAVObject* children[3]; };
 namespace FnvSceneSlots {
@@ -72,6 +85,29 @@ static void CheckFadeCuller()
     fixtureTarget = nullptr;
 }
 
+static void CheckMenuShade()
+{
+    NiShadeProperty first{}, lower{}, upper{}, result{};
+    NiProperty* answers[] = {nullptr, &lower, &upper, &result};
+    NiAVObject obj{};
+    obj.sequence = answers;
+    assert(!FnvMenuShade(&obj) && obj.reads == 1);
+    answers[0] = &first;
+    lower.iShaderPropertyType = -1;
+    obj.reads = 0;
+    assert(!FnvMenuShade(&obj) && obj.reads == 2);
+    lower.iShaderPropertyType = 7;
+    obj.reads = 0;
+    assert(!FnvMenuShade(&obj) && obj.reads == 2);
+    lower.iShaderPropertyType = 8;
+    upper.iShaderPropertyType = 13;
+    obj.reads = 0;
+    assert(!FnvMenuShade(&obj) && obj.reads == 3);
+    upper.iShaderPropertyType = 12;
+    obj.reads = 0;
+    assert(FnvMenuShade(&obj) == &result && obj.reads == 4);
+}
+
 static void CheckEmittance()
 {
     BSShaderProperty shader{};
@@ -99,6 +135,7 @@ static void CheckEmittance()
 int main()
 {
     CheckEmittance();
+    CheckMenuShade();
     auto& fallback = DAT_011f4288;
     fallback.m_kCenter.x = 1;
     fallback.m_kCenter.y = 2;

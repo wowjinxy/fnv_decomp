@@ -1,9 +1,47 @@
 """Win32 native callers of the attached-property search at 00A59D30."""
 
+import re
+
 from x86_doors import edit
 
 
+def casino_shaders(text, caravan):
+    # Every lookup is observable (virtual GetType on each list entry).
+    # Match only complete, audited expressions; do not rewrite unrelated
+    # Type() calls or remove any of the four property reads.
+    if caravan:
+        groups = [
+            ('pCardNode', 'FUN_00a59d30', 'Property', 8),
+            ('object5', 'GetProperty', 'ShaderProperty', 2),
+            ('node', 'GetProperty', 'Shader', 2),
+            ('i', 'FUN_00a59d30', 'CardShader', 1),
+            ('objFoundX', 'FUN_00a59d30', 'CardShader', 1),
+            ('reinterpret_cast<R74Node*>(sel)', 'FUN_00a59d30', 'R74SelectableV', 1),
+        ]
+    else:
+        groups = [('node9', 'FUN_00a59d30', 'ReelProperty', 8),
+                  ('node', 'GetProperty', 'fnv_007c4d70::ReelProperty', 6)]
+    for receiver, method, result, count in groups:
+        read = re.escape(f'{receiver}->{method}(3)')
+        query = read + r'->' + ('FUN_00441110' if caravan or receiver == 'node9' else 'Type') + r'\(\)'
+        condition = query + r'\s*>=\s*8\s*&&\s*' + query + r'\s*<=\s*12'
+        valid = r'\(' + condition + r'\)'
+        if receiver == 'node9':
+            valid = r'\(' + valid + r'\s*\?\s*1\s*:\s*0\)'
+        empty = read + r'\s*==\s*0' if receiver.startswith('reinterpret_cast') else '!' + read
+        pattern = (r'\(' + empty + r'\s*\?\s*(?:0|false)\s*:\s*' + valid +
+                   r'\)\s*\?\s*' + read + r'\s*:\s*0\b')
+        arg = 'sel' if receiver.startswith('reinterpret_cast') else receiver
+        text, matched = re.subn(pattern, f'reinterpret_cast<{result}*>(FnvMenuShade({arg}))', text)
+        if matched != count:
+            raise ValueError(f'{receiver}: expected {count} menu shader checks, got {matched}')
+    return '#include "fnv_menu_shade.h"\n' + text
+
+
 def port_property_reads(text, path):
+    if path in ('src/fallout/interface/menus/caravanmenu.cpp', 'src/fallout/interface/menus/slotmachinemenu.cpp'):
+        return casino_shaders(text, path.endswith('/caravanmenu.cpp'))
+
     opaque = 'struct PropHelper\n{\n    void* GetProperty(unsigned int);\n};\n'
     if path == 'src/bsmenu/tile.cpp':
         text = edit(text, 'struct PropHelper { void* GetProperty(unsigned int); };\n', '')

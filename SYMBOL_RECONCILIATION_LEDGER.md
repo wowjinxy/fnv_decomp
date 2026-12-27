@@ -5726,3 +5726,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   same 530 duplicates, 1413 startup names / 7180 sections. LNK1120.
   Next: signed 8..12 shader checks and repeated reads in 457 and 496.
   Link log SHA256: 804bb135b16cdb2f61e740502e46f31ba51e1ec698611dfd49cffd2ddf629e1c.
+
+### 2026-12-27: Win32 Caravan and Slot Machine shader selection
+
+* Matched 29 checks at 0073D850, 0074D190, 0074D730, 0074DF90,
+  0074E220, 0074E6D0, 007C40B0 and 007C4D70. Preserve all four
+  00A59D30 lookups on success, the two signed 00441110 reads at
+  +1C, and the final borrowed result. The objects call the shared
+  helper 15 and 14 times; its comparisons accept 8 through 12.
+* test_scene_bounds passed /Od and /O2 with distinct successive
+  pointers and 1/2/3/4 reads for early exits and success. No in-game
+  rendering claim. Neither unit belongs to the eight libraries.
+* Strict ncmp27o -> p: replaced 457 and 496 of 3020. 119139 ->
+  119126 (-13 names, -14 mentions; another ShaderProperty user
+  remains). No additions, same 530 duplicates, 1413 startup names /
+  7180 sections. Gamebryo base 0/0. LNK1120. Next: typed property IDs.
+  Link log SHA256: f5648733bc7526e8de1dfe721c2494279a282923e893dd4837d594c2847554f4.
