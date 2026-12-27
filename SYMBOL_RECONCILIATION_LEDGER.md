@@ -7458,3 +7458,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
   Next: 00861C60 / 00861CD0 world-space indices.
   Link log SHA256: 798e67a7be3780f376088f2dba56adc3407a6daa2da9c2d2098dc3da4b427245.
+
+### 2026-12-27: Win32 world-space ID table
+
+* 00861C60 / 00861CD0 read the second large scalar array (+7C).
+  Store whole IDs even in the FF range. Use unsigned short indices for
+  both record formats. Preserve the PC greater-than guard and truncation.
+  Matched two calls in 0085A520 and two in 008627B0. Across two rebuilt
+  units the other 216 bodies retained their code bytes.
+* Player map /Od and /O2 passed repeated IDs, independent storage,
+  growth from five to six, equality with spare storage, rejection above
+  size, index 65535 and truncation at 65536. Not an in-game save test.
+* Strict ncmp27wn -> ncmp27wo: 117819 -> 117814 (-5), 151256 -> 151250
+  mentions. No additions, same 525 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. Still LNK1120.
+  Next: 00861D10 writes both ID arrays via 00857B50; check simulation
+  mode and the file writer before replacing the detached declarations.
+  Link log SHA256: bea9bd7b95a8bf1769c69c6eb4483e9664e4054b25d60e8118e54c7b244cabfe.

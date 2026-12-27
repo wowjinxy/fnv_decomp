@@ -164,8 +164,14 @@ int main()
     assert(ids.m_uiMaxSize == 3 && ids.m_uiSize == 3 && ids.m_uiESize == 1);
     ids.SetSize(0);
     assert(!ids.m_pBase && !ids.m_uiSize && !ids.m_uiESize);
-    a7c->SetAtGrow(1, 0x1000033);
+    assert(stream.AddWorldSpaceIDToArray(0) == 0);
+    assert(stream.AddWorldSpaceIDToArray(0xff000003) == 1);
+    assert(stream.AddWorldSpaceIDToArray(0xff000003) == 1);
+    assert(stream.GetWorldSpaceIDFromArray(1) == 0xff000003);
+    assert(stream.GetWorldSpaceIDFromArray(0xffff) == 0);
     a7c->m_pBase[2] = 0x778899;
+    assert(stream.GetWorldSpaceIDFromArray(2) == 0x778899);
+    assert(stream.GetWorldSpaceIDFromArray(3) == 0);
     auto old = a7c->m_pBase;
     a7c->ClearSaveIDs();
     assert(a7c->m_pBase == old && a7c->m_uiMaxSize == 5);
@@ -174,6 +180,17 @@ int main()
     a7c->SetAtGrow(0, 0);
     a7c->SetAtGrow(1, 0xffffffff);
     assert(a7c->m_uiSize == 2 && a7c->m_uiESize == 1 && a7c->m_pBase == old);
+    for (unsigned i = 2; i <= 5; ++i)
+        assert(stream.AddWorldSpaceIDToArray(1000 + i) == i);
+    assert(a7c->m_uiMaxSize == 6 && a7c->m_uiESize == 5);
+    assert(stream.GetWorldSpaceIDFromArray(5) == 1005);
+    assert(stream.GetWorldSpaceIDFromArray(1) == 0xffffffff && !ids.m_uiSize);
+    a7c->SetSize(65537);
+    a7c->SetAt(65535, 0x12345678);
+    assert(stream.GetWorldSpaceIDFromArray(65535) == 0x12345678);
+    assert(stream.AddWorldSpaceIDToArray(0x12345678) == 65535);
+    assert(stream.AddWorldSpaceIDToArray(0x12345679) == 0);
+    assert(a7c->m_uiSize == 65537 && a7c->m_pBase[65536] == 0x12345679);
     Array* field78 = stream.m_pNumericIDArray;
     Array* field7c = stream.m_pWorldSpaceIDArray;
 ''' + destroy + r'''
@@ -197,7 +214,7 @@ int main()
                 raise RuntimeError('Expected a Win32 player map test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: player map, numeric ID table, growth, loss flag and stream boundaries passed')
+            print(f'Win32 /{opt}: player map, numeric and world-space tables, growth, loss and boundaries passed')
 
 
 if __name__ == '__main__':

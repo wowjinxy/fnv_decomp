@@ -6,6 +6,7 @@
 #include "NiTMallocInterface.h"
 
 static_assert(offsetof(TESSaveLoadGame, m_pNumericIDArray) == 0x78);
+static_assert(offsetof(TESSaveLoadGame, m_pWorldSpaceIDArray) == 0x7c);
 static_assert(offsetof(TESSaveLoadGame, m_bUseNumericIDArray) == 0x81);
 extern TESDataHandler* g_dataHandler;
 
@@ -28,6 +29,23 @@ unsigned TESSaveLoadGame::GetNumericIDFromArray(unsigned index)
     if (index > m_pNumericIDArray->m_uiSize)
         return 0;
     return m_pNumericIDArray->m_pBase[index];
+}
+
+// 00861C60 / 00861CD0: world-space IDs have no generated-ID bypass.
+unsigned short TESSaveLoadGame::AddWorldSpaceIDToArray(unsigned id)
+{
+    const unsigned count = m_pWorldSpaceIDArray->m_uiSize;
+    for (unsigned i = 0; i < count; ++i)
+        if (m_pWorldSpaceIDArray->m_pBase[i] == id)
+            return static_cast<unsigned short>(i);
+    return static_cast<unsigned short>(m_pWorldSpaceIDArray->Add(static_cast<const unsigned&>(id)));
+}
+
+unsigned TESSaveLoadGame::GetWorldSpaceIDFromArray(unsigned short index)
+{
+    if (index > m_pWorldSpaceIDArray->m_uiSize)
+        return 0;
+    return m_pWorldSpaceIDArray->m_pBase[index];
 }
 
 // 00574900

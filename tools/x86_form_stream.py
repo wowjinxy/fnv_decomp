@@ -33,12 +33,20 @@ def form_id_callers(text, path):
 
 
 def numeric_ids(text):
+    # World-space records carry a 16-bit index into the other array.
+    text = block(text, 'struct Collection_00861c60\n', 'extern "C" char DAT_01081cf0[];', '')
+    text = edit(text, '    unsigned int GetArrayValueChecked(unsigned short);\n', '')
+    text = edit(text, 'GetArrayValueChecked(cell.world)',
+                'reinterpret_cast<::TESSaveLoadGame*>(this)->GetWorldSpaceIDFromArray(cell.world)', 2)
+    text = edit(text, '    unsigned short ProcessEntries_00861c60(unsigned int);\n', '')
+    text = edit(text, 'ProcessEntries_00861c60(',
+                'reinterpret_cast<::TESSaveLoadGame*>(this)->AddWorldSpaceIDToArray(', 2)
     # Replace the disconnected storage views in the Win32 port only.
     for begin, end in (
             ('struct S00863d90\n', 'extern "C" __declspec(dllimport) void __stdcall Sleep'),
             ('extern int DAT_01081ef0;', 'namespace fnv_008637a0 {'),
             ('struct FUN_00857aa0 : FUN_00857bd0', 'namespace fnv_00858570 {'),
-            ('struct FUN_00861c00\n', 'namespace fnv_00861cd0 {'),
+            ('struct FUN_00861c00\n', 'void __cdecl memset(void*, int, size_t);'),
             ('class C857A10Buffer\n', 'namespace ChangeValidation {'),
             ('struct NumericArray\n', 'struct FUN_004fd380_shell')):
         text = block(text, begin, end, '')
