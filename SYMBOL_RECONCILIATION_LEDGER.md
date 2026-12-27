@@ -7033,3 +7033,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   008BEA80, especially the 008BE940 eye level and 008BE7A0 fatigue
   callers with camera and breath labels.
   Link log SHA256: e91162113a50f3d56b9b88e0534ba0d8d454fbc3682f2e8b72df3fbe9a87ce62.
+
+### 2026-12-27: Win32 cached endurance, healing, fatigue and breath
+
+* PC 008BE6D0/740 and 008BE7A0/810 use separate cache fields +20/+24
+  and bits 40/80. Four PC vtables agree on slots 8/9. Both 008B9E10
+  and 008B9FF0 push 15 (HealRate per 0066F260) to actor-value slot +C,
+  even though 008B9EA0 registered for 7 (Endurance) clears 80. Keep
+  this PC behavior. Rebuilt owner callbacks access -4 and -40 and
+  setters 008B9E70/008BA050 store and validate only their own value.
+* Rebuilt 0087F660, 00888B50 and 0077E4F0 call GetEndurance, ftol2_sse
+  and 00648A10 in sequence. 0088B5A0 passes float to 00648050 instead.
+  Restored wider intermediates and 01012640 = 3600.0 for 00648B00.
+  Isolated cache/formula tests passed /Od and /O2 with different
+  stats, independent invalidation, fractional values, sleeping and
+  a breath rounding boundary. Fixture settings, not an in-game test.
+* Four units compiled. CRT and Gamebryo 0/0 passed. No modular inputs
+  changed. Strict ncmp27vn -> ncmp27vo: 118011 -> 117996 (-15), 151540
+  -> 151525 mentions. No additions, same 526 duplicates, 1389 startup
+  names, 7192 sections / 3020 inputs. Still LNK1120. Next: 008BE940
+  eye level, 008BE600 DPS, 008BE870 perception and 008BEA10 aggression.
+  Link log SHA256: be5130c045bd92c5e70ca2c563e6608e17ecfd00605e577779e911c52059a617.

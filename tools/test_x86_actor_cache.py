@@ -24,6 +24,22 @@ def run():
     methods += '\n' + method(ref, 'bool __fastcall Actor_IsParalyzed(::Actor*')
     methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
     staging = source('src/staging/blk_008a0000_od.cpp')
+    formulas = source(SHARED + 'gameplayformulas.cpp')
+    for signature in ('float Actor::GetFloatValue8(', 'float Actor::GetFloatValue9(',
+                      'float Actor::GetHealingRate(', 'float Actor::GetEndurance(',
+                      'float FnvProcessCache::GetHealingRate(', 'float FnvProcessCache::GetEndurance(',
+                      'void FnvProcessCache::SetHealingRate(', 'void FnvProcessCache::SetEndurance('):
+        methods += '\n' + method(actor, signature)
+    methods += '\n' + method(formulas, 'float __cdecl GamePlayFormulas_SwimBreathTime(')
+    methods += '\n' + method(formulas, 'float __cdecl GamePlayFormulas_CalcFatigueReturn(')
+    methods += '\n' + method(formulas, 'constexpr double secondsPerHour')
+    for unit, lhs in [(actor, 'float f = GamePlayFormulas_SwimBreathTime('),
+                      (actor, 'float qBLsiu = GamePlayFormulas_SwimBreathTime('),
+                      (source('src/fallout/interface/menus/hudmainmenu.cpp'),
+                       'float aMaximum = GamePlayFormulas_SwimBreathTime(')]:
+        assert unit.count(lhs) == 1
+        expression = unit[unit.index(lhs):].split(';', 1)[0]
+        assert 'static_cast<int>(' in expression and '->GetEndurance()' in expression
     methods += '\n' + method(staging, 'float FnvProcessCache::GetRadius(')
     for kind, name, unit in [('float', 'GetForwardLength', actor),
                              ('int', 'GetActorAssistance', staging),
@@ -43,10 +59,27 @@ def run():
 #include <cassert>
 #include <cstring>
 #include "fnv_actor_cache.h"
+#include "ActorValue.h"
+namespace FnvGame {
+    struct Setting { float value; float* Float() { return &value; } };
+    Setting Float861, Float862, Float1092, Float1093, Float1659, Float1660;
+}
+struct ActorValueOwner {
+    float stats[16]{};
+    unsigned reads = 0;
+    virtual float GetCurrentActorValue(ActorValue::Index index) {
+        ++reads;
+        return stats[index];
+    }
+};
 static int expected = -1, calls;
 static float fallback;
-struct Actor : CachedValuesOwner {
+struct Actor : ActorValueOwner, CachedValuesOwner {
     FnvProcessCache* pCurrentProcess = nullptr;
+    float GetFloatValue8() override;
+    float GetFloatValue9() override;
+    float GetHealingRate();
+    float GetEndurance();
     float GetPathingWidth();
     float GetPathingRadius();
     float GetForwardLength();
@@ -134,6 +167,38 @@ int main() {
     assert(process.GetForwardLength(nullptr) == 0 && process.GetActorAssistance(nullptr) == 0);
     assert(process.GetMedicineEffectivenessMultiplier(nullptr) == 0);
     assert(process.GetSurvivalEffectivenessMultiplier(nullptr) == 0);
+    actor.stats[ActorValue::ActorValue__Index_ENDURANCE] = 9.0f;
+    actor.stats[ActorValue::ActorValue__Index_HEALING_RATE] = 6.75f;
+    actor.pCurrentProcess = nullptr;
+    assert(actor.GetEndurance() == 6.75f && actor.reads == 1);
+    actor.pCurrentProcess = &process;
+    assert(actor.GetHealingRate() == 6.75f && actor.reads == 2);
+    assert(process.GetEndurance(nullptr) == 0 && process.GetHealingRate(nullptr) == 0);
+    process.SetEndurance(1);
+    process.SetHealingRate(2);
+    process.values = &values;
+    values.valid = 0x80000000u;
+    assert(actor.GetEndurance() == 6.75f && values.valid == 0x80000080u);
+    actor.stats[15] = -4.875f;
+    assert(actor.GetHealingRate() == -4.875f && values.valid == 0x800000c0u);
+    assert(actor.GetEndurance() == 6.75f && actor.reads == 4);
+    process.MarkDirty(0x80);
+    actor.stats[15] = -2.75f;
+    assert(actor.GetEndurance() == -2.75f && actor.GetHealingRate() == -4.875f);
+    assert(actor.reads == 5 && values.valid == 0x800000c0u);
+    using namespace FnvGame;
+    Float861.value = 10;
+    Float862.value = 0.5f;
+    assert(GamePlayFormulas_SwimBreathTime(static_cast<int>(actor.GetEndurance())) == 9);
+    Float861.value = Float862.value = 0.1f;
+    assert(GamePlayFormulas_SwimBreathTime(6) == 0.7f);
+    Float1659.value = 2;
+    Float1660.value = 0.25f;
+    assert(GamePlayFormulas_CalcFatigueReturn(6.75f) == 18.875f);
+    Float1092.value = 1800;
+    Float1093.value = 3;
+    assert(GamePlayFormulas_GetHealingRate(900, false) == 0.25f);
+    assert(GamePlayFormulas_GetHealingRate(900, true) == 1.25f);
 }
 ''', encoding='ascii')
         for opt in ('Od', 'O2'):
@@ -146,7 +211,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 cache test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: cache flags and seven actor query fallbacks passed')
+            print(f'Win32 /{opt}: cache flags, actor queries, breath, healing and fatigue passed')
 
 
 if __name__ == '__main__':

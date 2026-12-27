@@ -9,6 +9,8 @@ QUERIES = (
     ('008beae0', '008beb50', 'GetActorAssistance', 'assistance', 13, '0x800'),
     ('008bebb0', '008bec20', 'GetMedicineEffectivenessMultiplier', 'medicine', 5, '0x10'),
     ('008bec80', '008becf0', 'GetSurvivalEffectivenessMultiplier', 'survival', 6, '0x80000000u'),
+    ('008be6d0', '008be740', 'GetHealingRate', 'healingRate', 8, '0x40'),
+    ('008be7a0', '008be810', 'GetEndurance', 'endurance', 9, '0x80'),
 )
 
 
@@ -168,11 +170,78 @@ float FnvProcessCache::GetWidth(CachedValuesOwner* owner) const
     })
 
 
+def port_recovery(text):
+    # The PC vtables point at different routines, but both push 15, not
+    # 7. The endurance callback at 008B9EA0 invalidates only bit 0x80.
+    for index, begin, end, calculate, store in [
+        (4, 'struct H008b9e70', 'struct Dummy008ba270', '008b9e10', '008b9e70'),
+        (5, 'namespace fnv_008b9ff0 {', 'namespace fnv_008ba2f0 {', '008b9ff0', '008ba050'),
+    ]:
+        _, _, getter, field, slot, mask = QUERIES[index]
+        setter = 'Set' + getter[3:]
+        text = block(text, begin, end, f'''// @fnv 0x{calculate}
+float Actor::GetFloatValue{slot}()
+{{
+    const float value = static_cast<ActorValueOwner*>(this)->GetCurrentActorValue(
+        static_cast<ActorValue::Index>(15));
+    auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
+    if (process && process->HasCachedValues())
+        process->{setter}(value);
+    return value;
+}}
+
+// @fnv 0x{store}
+void FnvProcessCache::{setter}(float value)
+{{
+    if (values)
+    {{
+        values->{field} = value;
+        values->MarkValid({mask});
+    }}
+}}
+
+''')
+    text = block(text, 'namespace fnv_008be7a0 {', 'namespace fnv_008be940 {',
+                 ACTORS[5] + PROCESSES[5])
+    text = block(text, 'struct FUN_008be6d0_Target', 'struct S_008be870_Cached', ACTORS[4])
+    text = block(text, 'namespace dist8be {', 'class CharacterBase\n', PROCESSES[4])
+    text = block(text, 'void __fastcall Actor_GetFatigueReturnRate(void* pThis);',
+                 'struct FUN_0087f660_proc', 'float __cdecl GamePlayFormulas_SwimBreathTime(int);\n\n')
+    text = edit(text, '    Actor_GetFatigueReturnRate(this);\n'
+                '    float f = GamePlayFormulas_SwimBreathTime(FUN_00ec62c0());',
+                '    float f = GamePlayFormulas_SwimBreathTime(static_cast<int>('
+                'reinterpret_cast<::Actor*>(this)->GetEndurance()));')
+    text = edit(text, 'float __cdecl xGetSpeedMult(int aiValue);\n', '')
+    text = edit(text, 'xGetSpeedMult((int)GetSize())',
+                'GamePlayFormulas_SwimBreathTime(static_cast<int>(reinterpret_cast<::Actor*>(this)->GetEndurance()))')
+    text = edit(text, 'GamePlayFormulas_CalcFatigueReturn(Actor_GetFatigueReturnRate())',
+                'GamePlayFormulas_CalcFatigueReturn(reinterpret_cast<::Actor*>(this)->GetEndurance())')
+    text = edit(text, 'float __cdecl GamePlayFormulas_GetHealingRate(float, bool);',
+                'namespace fnv_00648b00 { float __cdecl GamePlayFormulas_GetHealingRate(float, bool); }')
+    return edit(text, 'GamePlayFormulas_GetHealingRate(this->Actor_GetHealingRate(),',
+                'fnv_00648b00::GamePlayFormulas_GetHealingRate(reinterpret_cast<::Actor*>(this)->GetHealingRate(),')
+
+
 def port_actor_cache(text, relative):
+    if relative == 'src/fallout/interface/menus/hudmainmenu.cpp':
+        text = edit(text, 'float __cdecl MaxBreath(int);', 'float __cdecl GamePlayFormulas_SwimBreathTime(int);')
+        return edit(text, 'MaxBreath((int)breathPlayer->GetValue())',
+                    'GamePlayFormulas_SwimBreathTime(static_cast<int>(reinterpret_cast<::Actor*>(breathPlayer)->GetEndurance()))')
+    if relative == SHARED + 'gameplayformulas.cpp':
+        # PC 01012640 = 3600.0, 01020758 = 10.0. Preserve intermediate
+        # precision until the explicit float stores in each routine.
+        text = edit(text, 'extern double _DAT_01012640;', 'constexpr double secondsPerHour = 3600.0;')
+        text = edit(text, ' / _DAT_01012640', ' / secondsPerHour', 2)
+        text = edit(text, 'result * (*::FnvGame::Float1093.Float())',
+                    'static_cast<double>(result) * (*::FnvGame::Float1093.Float())')
+        text = edit(text, '(fValue * 10.0f)', '(fValue * 10.0)')
+        return edit(text, '(float)aiEndurance *', 'static_cast<double>(aiEndurance) *')
     if relative == 'include/Actor.h':
-        return edit(text, '    float GetPathingWidth();', '    float GetPathingWidth();\n' + DECLARATIONS)
+        return edit(text, '    float GetPathingWidth();', '    float GetPathingWidth();\n' + DECLARATIONS +
+                    '\n    float GetFloatValue8() override;\n    float GetFloatValue9() override;')
     if relative == AI + 'actor.cpp':
         text = actor(text)
+        text = port_recovery(text)
         text = block(text, 'namespace fnv_008be420 {', 'namespace fnv_008be600 {', ACTORS[0])
         text = edit(text, 'int iKindA = GetAlignmentKind();',
                     'int iKindA = reinterpret_cast<::Actor*>(this)->GetActorAssistance();')
@@ -229,7 +298,7 @@ float FnvProcessCache::GetRadius(CachedValuesOwner* owner) const
 
 ''')
         text = block(text, 'class Fun008be490Inner', 'struct PkgData\n',
-                     ''.join(PROCESSES) + ACTORS[2] + ACTORS[3])
+                     ''.join(PROCESSES[:4]) + ACTORS[2] + ACTORS[3])
     elif relative == AI + 'combat/combatutilities.cpp':
         text = edit(text, '// The shared Actor header does not yet declare this entry point.\n'
                     'extern "C" void Actor_GetForwardLength();\n', '')
@@ -247,7 +316,7 @@ float FnvProcessCache::GetRadius(CachedValuesOwner* owner) const
                         f'reinterpret_cast<::Actor*>(casterActorSlot25)->{new}()')
         return text
     elif relative == SHARED + 'magic/effectitemlist.cpp':
-        for address, _, name, *_ in QUERIES[2:]:
+        for address, _, name, *_ in QUERIES[2:4]:
             # 00406620 multiplies by a qword conversion of the integer magnitude.
             text = edit(text, f'kAMagnitude * _g_thePlayer->_ref_{address}()',
                         f'static_cast<double>(kAMagnitude) * reinterpret_cast<::Actor*>(_g_thePlayer)->{name}()')
