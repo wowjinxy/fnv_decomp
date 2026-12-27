@@ -152,6 +152,8 @@ static void CheckFormatQueries()
     assert(d3d(Rgba32) == D3DFMT_A8B8G8R8 && d3d(Rgb24) == D3DFMT_R8G8B8);
     assert(d3d(Alpha8) == D3DFMT_A8 && d3d(Luma8) == D3DFMT_L8);
     assert(d3d(Bump16) == D3DFMT_V8U8 && d3d(BumpLuma32) == D3DFMT_X8L8V8U8);
+    assert(d3d(BumpLuma16) == D3DFMT_L6V5U5 && d3d(Bgrx5551) == D3DFMT_X1R5G5B5);
+    assert(d3d(Intensity8) == D3DFMT_L8 && Intensity8.m_akComponents[0].m_eComponent == F::COMP_INTENSITY);
     const F lumAlpha{F::FORMAT_RGBA, 8, C{F::COMP_LUMA, F::REP_FIXED, 4, true, 0}, alpha4, empty, empty};
     assert(d3d(lumAlpha) == D3DFMT_A4L4);
     format.m_uiRendererHint = D3DFMT_DXT3;

@@ -76,4 +76,14 @@ F Bgra32{F::FORMAT_RGBA, 32, blue, green, red, alpha};
 F Argb32{F::FORMAT_RGBA, 32, alpha, red, green, blue};
 F Bgrx32{F::FORMAT_RGB, 32, blue, green, red, C{F::COMP_PADDING, F::REP_UNKNOWN, 8, true, 0}};
 F Luma8{F::FORMAT_ONE_CHANNEL, 8, C{F::COMP_LUMA, F::REP_FIXED, 8, true, 0}, empty, empty, empty};
+
+// 011AA720/888/D08: intensity is not luma; the final empty component
+// in the 16-bit bump record has its signed flag cleared.
+F Intensity8{F::FORMAT_ONE_CHANNEL, 8, C{F::COMP_INTENSITY, F::REP_FIXED, 8, true, 0}, empty, empty, empty};
+F Bgrx5551{F::FORMAT_RGB, 16, C{F::COMP_BLUE, F::REP_FIXED, 5, true, 0},
+           C{F::COMP_GREEN, F::REP_FIXED, 5, true, 0}, C{F::COMP_RED, F::REP_FIXED, 5, true, 0},
+           C{F::COMP_PADDING, F::REP_UNKNOWN, 1, true, 0}};
+F BumpLuma16{F::FORMAT_BUMPLUMA, 16, C{F::COMP_OFFSET_U, F::REP_FIXED, 5, true, 0},
+             C{F::COMP_OFFSET_V, F::REP_FIXED, 5, true, 0}, C{F::COMP_LUMA, F::REP_FIXED, 6, false, 0},
+             C{F::COMP_EMPTY, F::REP_UNKNOWN, 0, false, 0}};
 }

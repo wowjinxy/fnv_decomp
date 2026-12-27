@@ -39,6 +39,7 @@ NAMES = {
     'DAT_011aa768': 'Alpha8', 'DAT_011aa8d0': 'Bgr565',
     'DAT_011aa960': 'RendererBgra5551', 'DAT_011aaac8': 'Bgra32',
     'DAT_011aab58': 'Bgrx32', 'DAT_011aad98': 'Luma8',
+    'DAT_011aa720': 'Intensity8', 'DAT_011aa888': 'Bgrx5551', 'DAT_011aad08': 'BumpLuma16',
     'kRGB565': 'Bgr565', 'kRGBA32': 'Bgra32',
     'g_kFmtRGBA128_a78a50': 'Rgba32F', 'g_kFmtRGBA64_a78a50': 'Rgba16F',
     'g_kFmtRGB16_a78a50': 'Bgr565', 'g_kFmtDefault_a78a50': 'Argb32',
@@ -76,6 +77,21 @@ template <int C> static inline unsigned char Expand(unsigned int raw, const Chan
 
 def pixel_formats(text, path):
     text = texture_codec(text, path)
+    renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+    if path == renderer + 'nid3dshader_depth.h':
+        text = block(text, 'enum D3DFORMAT\n', 'class NiPixelFormat;',
+                     '#include "niconsolepixelformat_pc_types.h"\n')
+        return block(text, 'class NiD3DTextureData\n', 'NiPixelFormat* CreatePixelFormat(', '')
+    if path == renderer + 'nid3dshader.cpp':
+        return edit(text, 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(pixelFormat);',
+                    'NiD3DTextureData::ConvertPixelFormatToD3DFormat(*pixelFormat);')
+    if path == renderer + 'niconsolerenderer.cpp':
+        text = '#include "niconsolepixelformat_pc_types.h"\n' + text
+        text = edit(text, 'int __cdecl FUN_00e7bd20(int kDesc);\n', '')
+        text = edit(text, 'FUN_00e7bd20((int)p);', 'NiD3DTextureData::ConvertPixelFormatToD3DFormat(*p);', 20)
+        # 00E6EE00 forwards the first argument as the format address.
+        text = edit(text, 'FUN_00e7bd20(iFormat);',
+                    'NiD3DTextureData::ConvertPixelFormatToD3DFormat(*reinterpret_cast<const NiPixelFormat*>(iFormat));')
     if path == 'src/gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat.cpp':
         # 00E7BD20 passes 0, 9 and 3 to the same 00A62190 as the DDS
         # loader. Select the existing const int overload, not the enum copy.
@@ -100,7 +116,7 @@ def pixel_formats(text, path):
         # hint and extra data. Copy representations, not type-punned objects.
         for suffix in ('210', '2a0', '498', '4e0', '528', '570', '5b8',
                        '600', '648', '690', '6d8', '408', '9f0',
-                       '768', '8d0', '960', 'ac8', 'b58', 'd98'):
+                       '768', '8d0', '960', 'ac8', 'b58', 'd98', 'd08'):
             old = 'DAT_011aa' + suffix
             text = edit(text, f'extern const PixelTemplate {old};\n', '')
             text = edit(text, f'pTemplate = &{old};', f'pTemplate = &FnvPixel::{NAMES[old]};',

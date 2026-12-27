@@ -8315,3 +8315,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: 00E7BD20 callers, starting with depth and shader code;
   00E6DFC0 has 39 PC calls vs 20 in source, check independently.
   Link log SHA256: c6432aca2c651dca2e517273b2740700cfd97b7a77c41cd7ee5c80c5b7338378.
+
+### 2026-12-27: Win32 renderer format table and depth buffer selection
+
+* The 00E6DFC0 jump table at 00E6E5D4 iterates 0..21, skips 6/7,
+  and shares slot 2 with the unreachable 22. Nineteen allocations
+  branch to distinct null/non-null copies of the format call and
+  the last converges before calling (39 PC sites, 20 source calls).
+  Did not add calls, change the null policy or change device dispatch.
+* 00E6EE00 forwards its first argument. 00E7D9D0 already checks the
+  format pointer. Both now use 00E7BD20's actual declaration, as do the
+  20 table selections. Rebuilt 1322,1350,1386,2891; retained code bytes
+  and relocation offsets. Verified all 68 bytes of 011AA720/888/D08
+  and exercised intensity, 555 padding and L6V5U5 in /Od and /O2.
+* Strict ncmp27ys -> ncmp27yt: 117274 -> 117268 (-6), 150214 -> 150208
+  mentions. No additions, 525 duplicates and 1383 startup names unchanged
+  (7202 sections / 3020 inputs); CRT and Gamebryo 0/0 passed. Still
+  LNK1120. Next: shader utility 00B6BBD0 and CreateSurf 00E68010;
+  keep script and private-layout callers separate pending layout checks.
+  Link log SHA256: de2d9bd0cf8241f9b69efa598dd3ddec7ae3fdf1f10971bc6bbd09941ecccb30.
