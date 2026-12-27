@@ -9235,3 +9235,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections, CRT passed, Gamebryo 0/0. Still LNK1120.
   Next: 259 and 260 skeletal map and ragdoll builder ownership.
   Link log SHA256: eaefba69f6941835dbd21845b9d36408fd783a256098ccdc9d518b1bd63432d6.
+
+### 2026-12-27: Win32 skeleton builder and temporary array owners
+
+* 259 owns 00C7E3B0 and the byte-identical TempArray destructor.
+  Removed only the competing bodies in 260; all 14 mapped entries
+  across both units retained with identical instruction bytes.
+  PC allocates 37 buckets at 00C7E408 and uses AA1070/AA10F0.
+  Local array reserves now call hkArrayUtil::_reserve (C908C0)
+  through the Havok router heap. Six reserve relocations and
+  two map allocation/release targets changed in retained code.
+* /Od and /O2 test_x86_skeleton_arrays: extracted production map,
+  local array and reserve bodies with instrumented allocation,
+  8/2/48-byte strides, borrowed parent indices, lifetime and
+  cleanup. test_x86_variant_helpers passed both modes. Recursive
+  bone collection still needs reconciliation; no in-game test.
+* Strict ncmp27zuj -> ncmp27zuk: 208 -> 206 duplicate names
+  (363 -> 361 reports), 117056 -> 117051 unresolved (149121
+  mentions). Four obsolete dependencies dropped, one reserve
+  connected. No additions. Startup 1383/7203 unchanged. CRT
+  passed and standalone Gamebryo 0/0. Still LNK1120.
+  Next: compare stack free and heap accessors in 259/2070/2539.
+  Link log SHA256: 2548026434c27768459b813c0a83eac89a9611fce4c47951bc870ce4f691c59b.

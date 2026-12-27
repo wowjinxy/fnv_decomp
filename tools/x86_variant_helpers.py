@@ -234,6 +234,12 @@ COPIES = {
         'ObjectValue::ObjectValue(void* value) : object(value)',
         '__declspec(noinline) DataClassResult* DataClassResult::SetField00(',
     ),
+    # 00C7E3B0 belongs to the non-RTM unit (typed array growth and
+    # a 37-bucket bone map). Both TempArray destructors are identical.
+    'src/fallout/ai/actor_o2_nood_variant_rtm_variant.cpp': (
+        'TempArray::~TempArray()',
+        'void AnimationOwner::bhkRagdollController_CreateSGSkeleton()',
+    ),
     'src/staging/blk_005e0000_od_ctx_variant.cpp': (
         'FUN_005eee10::~FUN_005eee10()',
         'void BGSEntryPointFunction_MultiplyValueFunction(',
@@ -268,6 +274,17 @@ def connect_float_reader(text, path):
 def variant_helpers(text, path):
     text = game_variants(text, path)
     text = tree_vectors(text, path)
+    if path == 'src/fallout/ai/actor_o2_nood_variant.cpp':
+        from x86_doors import edit
+        # Map storage is Gamebryo-owned. Skeleton arrays grow via the
+        # router heap at 00C908C0, not the other local reserve overloads.
+        text = edit(text, 'void* __cdecl NiMalloc(unsigned int size);', '')
+        text = edit(text, 'void __cdecl NiFree(void* p);', '')
+        text = edit(text, 'NiMalloc(uiSize)', '_NiMalloc_00aa1070(uiSize)')
+        text = edit(text, 'NiFree(m_ppkHashTable)', '_NiFree_00aa10f0(m_ppkHashTable)')
+        text = edit(text, 'int __cdecl hkArrayUtil__reserve(hkMemoryAllocator* mem, void* array, int numElem, int sizeElem);', '')
+        text = edit(text, 'hkArrayUtil__reserve(alloc, this,', '::hkArrayUtil::_reserve(*alloc, this,', 2)
+        text = '#include "fnv_native_allocator.h"\n' + text
     if path in FLOAT_UNITS:
         text = '#include <stddef.h>\n' + connect_float_reader(text, path)
     text = linear_cast(text, path)
