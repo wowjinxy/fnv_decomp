@@ -47,6 +47,8 @@ struct FnvProcessCache
     void SetPerceptionCondition(float value);
     void SetAggression(int value);
     void SetAssistance(int value);
+    void SetMedicine(float value);
+    void SetSurvival(float value);
     float GetWeaponDamagePerSecond(CachedValuesOwner* owner) const;
     float GetPerceptionCondition(CachedValuesOwner* owner) const;
     float GetEyeLevel(CachedValuesOwner* owner) const;

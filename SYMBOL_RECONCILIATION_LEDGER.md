@@ -7089,3 +7089,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   7192 sections / 3020 inputs. Still LNK1120. Next: owners 5 and 6
   call 00649530 / 00649580 for Medicine and Survival.
   Link log SHA256: 799a5730537cabe6da73c40054058bbcd7824090ebc53a845c5a20d4c3e6b210.
+
+### 2026-12-27: Skill effectiveness owner slots and formulas
+
+* PC 008B9B70/BE0 and 008B9C10/C80 supply slots 5/6. 00649530/580
+  both use 0066EF50 (clamped enum overload) with Medicine 37 / Survival
+  44. Verified 01017A40 = 100.0, normalized float store, base and
+  multiplier setting pairs, separate +14/+18 stores and masks 10 and
+  80000000. PC default pairs are both 1.0 and 0.5.
+* Three files compiled. /Od and /O2 tests used actual clamped reader,
+  clamp, formulas, callbacks and setters with fixture settings, flags
+  and min/max helpers. Tested -5 / 125, 25 / 50, separate invalidation
+  and cache hits. ActorValue::GetFlag still unresolved in real build.
+* Strict ncmp27vq -> ncmp27vs: 117972 -> 117967 (-5), 151500 -> 151494
+  mentions. No additions, same 526 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 pass, no modular
+  inputs changed. Still LNK1120. Next: 00406D70 and table 011D61C8.
+  Link log SHA256: 94d55362a33ac245db4fe0c2668e5b3a3a98c97892aa3dd545f790e002affedb.

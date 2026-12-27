@@ -176,15 +176,17 @@ float FnvProcessCache::GetWidth(CachedValuesOwner* owner) const
     })
 
 
-def refill(slot, index, field, mask, calculate, store):
+def refill(slot, index, field, mask, calculate, store, formula=None):
     kind, callback, query = ('int', 'Integer', 'GetActorValue') if slot in (12, 13) else (
         'float', 'Float', 'GetCurrentActorValue')
     setter = 'Set' + field[0].upper() + field[1:]
+    owner = 'static_cast<ActorValueOwner*>(this)'
+    read = (f'{formula}({owner})' if formula else
+            f'{owner}->{query}(\n        static_cast<ActorValue::Index>({index}))')
     return f'''// @fnv 0x{calculate}
 {kind} Actor::Get{callback}Value{slot}()
 {{
-    const {kind} value = static_cast<ActorValueOwner*>(this)->{query}(
-        static_cast<ActorValue::Index>({index}));
+    const {kind} value = {read};
     auto* process = reinterpret_cast<FnvProcessCache*>(pCurrentProcess);
     if (process && process->HasCachedValues())
         process->{setter}(value);
@@ -205,6 +207,13 @@ void FnvProcessCache::{setter}({kind} value)
 
 
 def port_recovery(text):
+    text = block(text, 'namespace fnv_008b9b70 {', 'namespace fnv_008be0a0 {',
+                 'float __cdecl CalculateMagicMedicine(ActorValueOwner*);\n' +
+                 refill(5, None, 'medicine', '0x10', '008b9b70', '008b9be0', 'CalculateMagicMedicine'))
+    text = block(text, 'class B9C10Controller\n', 'struct S_008b9cc0_Object',
+                 'float __cdecl CalculateMagicSurvival(ActorValueOwner*);\n' +
+                 refill(6, None, 'survival', '0x80000000u', '008b9c10', '008b9c80', 'CalculateMagicSurvival'))
+    text = block(text, 'namespace fnv_008b9c80 {', 'struct H008b9e70', '')
     # The PC vtables point at different routines, but both push 15, not
     # 7. The endurance callback at 008B9EA0 invalidates only bit 0x80.
     for index, begin, end, calculate, store in [
@@ -215,9 +224,9 @@ def port_recovery(text):
         text = block(text, begin, end, refill(slot, 15, field, mask, calculate, store))
     text = block(text, 'namespace fnv_008b9d20 {', '// @fnv 0x008b9ff0',
                  refill(7, 47, 'paralysis', '0x20', '008b9d20', '008b9d80'))
-    text = block(text, 'namespace fnv_008b9790 {', 'namespace fnv_008b9c80 {',
+    text = block(text, 'namespace fnv_008b9790 {', '// @fnv 0x008b9e10',
                  refill(10, 25, 'perceptionCondition', '0x100', '008b9790', '008b97f0'))
-    text = block(text, 'namespace fnv_008b97f0 {', 'namespace fnv_008b9be0 {', '')
+    text = block(text, 'namespace fnv_008b97f0 {', 'namespace fnv_008ba2b0 {', '')
     text = block(text, 'namespace fnv_008bbe20 {', 'struct FUN_008bc700_shell',
                  refill(12, 0, 'aggression', '0x400', '008bbe20', '008bbe70'))
     text = block(text, 'struct Aux008bbf00', 'extern double _gModifierZero;',
@@ -267,6 +276,29 @@ def actor_senses(text):
 
 
 def port_actor_cache(text, relative):
+    if relative == 'src/staging/blk_00640000_od.cpp':
+        # 00649530 and 00649580 both use the clamped enum overload at
+        # 0066EF50, then round the normalized skill to float before scaling.
+        return block(text, 'extern double g_d100;\n\n\n// Computes carry weight from actor value 37',
+                     'struct S_0064dac0', '''// @fnv 0x00649530
+float __cdecl CalculateMagicMedicine(ActorValueOwner* owner)
+{
+    const float skill = static_cast<float>(owner->GetActorValueFloatByIndex(
+        static_cast<ActorValue::Index>(37)) / 100.0);
+    return static_cast<float>(*::FnvGame::Float1753.Float() +
+        static_cast<double>(skill) * *::FnvGame::Float1216.Float());
+}
+
+// @fnv 0x00649580
+float __cdecl CalculateMagicSurvival(ActorValueOwner* owner)
+{
+    const float skill = static_cast<float>(owner->GetActorValueFloatByIndex(
+        static_cast<ActorValue::Index>(44)) / 100.0);
+    return static_cast<float>(*::FnvGame::Float1754.Float() +
+        static_cast<double>(skill) * *::FnvGame::Float1217.Float());
+}
+
+''')
     if relative == AI + 'actor_magic.cpp':
         return edit(text, 'abUseEyeLevel ? Actor_GetEyeLevel()',
                     'abUseEyeLevel ? reinterpret_cast<::Actor*>(this)->Actor_GetEyeLevel()')
@@ -294,6 +326,7 @@ def port_actor_cache(text, relative):
         return edit(text, '(float)aiEndurance *', 'static_cast<double>(aiEndurance) *')
     if relative == 'include/Actor.h':
         return edit(text, '    float GetPathingWidth();', '    float GetPathingWidth();\n' + DECLARATIONS +
+                    '\n    float GetFloatValue5() override;\n    float GetFloatValue6() override;'
                     '\n    float GetFloatValue7() override;\n    float GetFloatValue8() override;'
                     '\n    float GetFloatValue9() override;\n    float GetFloatValue10() override;'
                     '\n    int GetIntegerValue12() override;\n    int GetIntegerValue13() override;')

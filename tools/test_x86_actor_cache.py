@@ -25,6 +25,14 @@ def run():
     methods += '\n' + method(source(AI + 'combat/combatstate.cpp'), 'float Actor::GetPathingRadius(')
     staging = source('src/staging/blk_008a0000_od.cpp')
     formulas = source(SHARED + 'gameplayformulas.cpp')
+    skills = source('src/staging/blk_00640000_od.cpp')
+    av = source(SHARED + 'actorvalue.cpp')
+    methods += '\n' + method(av, 'float ActorValue::ClampValue(')
+    methods += '\n' + method(av, 'float ActorValueOwner::GetActorValueFloatByIndex(')
+    for slot, field in [(5, 'Medicine'), (6, 'Survival')]:
+        methods += '\n' + method(skills, f'float __cdecl CalculateMagic{field}(')
+        methods += '\n' + method(actor, f'void FnvProcessCache::Set{field}(')
+        methods += '\n' + method(actor, f'float Actor::GetFloatValue{slot}(')
     for kind, slot, field in [('float', 7, 'Paralysis'), ('float', 10, 'PerceptionCondition'),
                               ('int', 12, 'Aggression'), ('int', 13, 'Assistance')]:
         callback = 'Float' if kind == 'float' else 'Integer'
@@ -72,8 +80,19 @@ def run():
 namespace FnvGame {
     struct Setting { float value; float* Float() { return &value; } };
     Setting Float861, Float862, Float1092, Float1093, Float1659, Float1660;
+    Setting Float1753, Float1216, Float1754, Float1217;
+}
+float BSMIN(float a, float b) { return a < b ? a : b; }
+float BSMAX_00404010(float a, float b) { return a > b ? a : b; }
+namespace ActorValue {
+    float ClampValue(Index, float);
+    bool GetFlag(Index index, unsigned mask) {
+        assert(index == 37 || index == 44);
+        return (mask & 0x10) != 0;
+    }
 }
 struct ActorValueOwner {
+    float GetActorValueFloatByIndex(ActorValue::Index);
     float stats[58]{};
     int integers[58]{};
     unsigned reads = 0;
@@ -84,7 +103,7 @@ struct ActorValueOwner {
     }
     virtual float GetCurrentActorValue(ActorValue::Index index) {
         ++reads;
-        assert(index == 15 || index == 25 || index == 47);
+        assert(index == 15 || index == 25 || index == 47 || index == 37 || index == 44);
         return stats[index];
     }
 };
@@ -95,6 +114,8 @@ struct Actor : ActorValueOwner, CachedValuesOwner {
     float GetFloatValue8() override;
     float GetFloatValue9() override;
     float GetFloatValue7() override;
+    float GetFloatValue5() override;
+    float GetFloatValue6() override;
     float GetFloatValue10() override;
     int GetIntegerValue12() override;
     int GetIntegerValue13() override;
@@ -182,20 +203,31 @@ int main() {
     fallback = -11;
     process.MarkDirty(0x80000000u);
     assert(actor.GetMedicineEffectivenessMultiplier() == 0.625f);
-    expected = 6;
-    assert(actor.GetSurvivalEffectivenessMultiplier() == fallback);
+    using namespace FnvGame;
+    Float1753.value = 1; Float1216.value = 0.5f;
+    Float1754.value = 2; Float1217.value = 0.75f;
+    actor.stats[44] = 125;
+    actor.stats[37] = -5;
+    assert(actor.GetSurvivalEffectivenessMultiplier() == 2.75f);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 0.625f);
     process.MarkDirty(0x10);
-    expected = 5;
-    assert(actor.GetMedicineEffectivenessMultiplier() == fallback);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 1 && actor.reads == 5);
+    actor.stats[44] = 50;
+    actor.stats[37] = 25;
+    assert(actor.GetSurvivalEffectivenessMultiplier() == 2.75f);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 1 && actor.reads == 5);
+    process.MarkDirty(0x80000010u);
+    assert(actor.GetMedicineEffectivenessMultiplier() == 1.125f);
+    assert(actor.GetSurvivalEffectivenessMultiplier() == 2.375f && actor.reads == 7);
     process.MarkDirty(0x8000);
     expected = 3;
     assert(actor.GetForwardLength() == fallback);
     process.MarkDirty(0x800);
     actor.integers[57] = -120000003;
     const auto beforeAssistance = values.valid;
-    assert(actor.GetActorAssistance() == -120000003 && calls == 6);
+    assert(actor.GetActorAssistance() == -120000003 && calls == 4);
     assert(values.valid == (beforeAssistance | 0x800));
-    assert(actor.GetActorAssistance() == -120000003 && actor.reads == 4);
+    assert(actor.GetActorAssistance() == -120000003 && actor.reads == 8);
     actor.reads = 0;
     process.values = nullptr;
     assert(process.GetForwardLength(nullptr) == 0 && process.GetActorAssistance(nullptr) == 0);
@@ -220,7 +252,6 @@ int main() {
     actor.stats[15] = -2.75f;
     assert(actor.GetEndurance() == -2.75f && actor.GetHealingRate() == -4.875f);
     assert(actor.reads == 5 && values.valid == 0x800000c0u);
-    using namespace FnvGame;
     Float861.value = 10;
     Float862.value = 0.5f;
     assert(GamePlayFormulas_SwimBreathTime(static_cast<int>(actor.GetEndurance())) == 9);
@@ -261,7 +292,7 @@ int main() {
     assert(actor.Actor_GetPerceptionCondition() == 0.375f && actor.reads == 7);
     expected = 11;
     assert(actor.Actor_GetEyeLevel() == fallback);
-    assert(calls == 8);
+    assert(calls == 6);
     process.values = nullptr;
     assert(process.GetWeaponDamagePerSecond(nullptr) == 0);
     assert(process.GetEyeLevel(nullptr) == 0);
