@@ -6,11 +6,11 @@ from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
 from link_x64 import compile_allocator, compile_global_new, compile_support, is_native_image
-from test_aabb_index import unit
+from test_aabb_index import function, unit
 from test_vector_checks import release_image
 from x64_hk_tracer import ARRAY
 from x64_sources import prepare_selected_tree
-from x86_hk_mesh_growth import AGENT
+from x86_hk_mesh_growth import AGENT, RADIX32, WELD
 
 
 def main():
@@ -21,7 +21,13 @@ def main():
     s = unit(ARRAY)
     types = (s[s.index('struct __declspec(align(16)) ArrayVectorLocal_00c70de0'):s.index('int __cdecl CreateFromSource(')]
              + s[s.index('struct S00c70de0_ArrayLocalForm'):s.index('// Builds 18 vertices')]
-             + s[s.index('static __forceinline hkMemoryAllocator* getMeshAllocator()'):s.index('struct ScriptProgram\n')])
+             + s[s.index('#include "fnv_win32_hk_weld.h"'):])
+    records = unit(RADIX32)
+    types += unit(WELD) + function(records, '// @fnv 0x00db0060')
+    types += records[records.index('struct RadixRecord'):records.index('// Sorts RadixRecord')]
+    types += function(records, '// @fnv 0x00da0010')
+    types += records[records.index('template <class T> __forceinline T* hkMemoryAllocator::_bufAlloc'):
+                     records.index('struct MaskArg')]
     agent = unit(AGENT)
     vertex = unit('src/havok/common/scenedata/mesh/hkxvertexbuffer.cpp')
     reader = unit('src/havok/common/serialize/tagfile/binary/hkbinarytagfilereader.cpp')
@@ -54,7 +60,7 @@ def main():
             assert is_native_image(image, 'x86')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=15)
             release_image(image)
-            print('Win32 /' + opt, 'convex vectors, mesh, agents, vertex and tag arrays passed')
+            print('Win32 /' + opt, 'convex vectors, mesh welding, agents, vertex and tag arrays passed')
 
 
 if __name__ == '__main__':

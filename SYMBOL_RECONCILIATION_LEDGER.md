@@ -6204,3 +6204,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: follow array owners in 1743 (weld) and 1893 (mesh) back to
   the heap router; check 2793's template users individually.
   Link log SHA256: 18c334c32ea217e2b841130e3709a3f084e9ec108e957bf76a9c2f635fc263a2.
+
+### 2026-12-27: Win32 weld vertices, sweep records and triangle remaps
+
+* DA1318 passes the mesh's first array, output vertices, index map and
+  tolerance to DA0F10. Share the array types, heap at router+10h, four
+  extra sort records and DB0060 / DB06C0 two-quad layout across units
+  1742/1743/2838. The old audio name was a 16-byte vertex append.
+  Outer weld, bounds setter and sort object code bytes stayed identical;
+  the inner worker is tested for behavior, not instruction identity.
+* test_hk_mesh_growth.py /Od and /O2: empty and singleton arrays, exact
+  and just-outside thresholds, fourth component ignored but retained,
+  both ordering modes, triangle collapse and material, balanced heap and
+  temp frees. test_hk_sweep.py passed both modes. CRT checks passed.
+* Strict ncmp27tf -> ncmp27th: 118898 -> 118895 (-3, no added names);
+  153071 unresolved mentions (-6); same 530 duplicates, 1409 startup
+  names / 7184 sections, 3020 inputs. Gamebryo base 0/0. Still LNK1120.
+  Next: verify the remaining erased heap users in 1893 and 2793.
+  Link log SHA256: 7b55ef7b6ff687183a979a562da225886f3952f2472af9d724ccc3cb15c97d43.

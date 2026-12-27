@@ -1,6 +1,9 @@
 """Use the native Win32 hkArrayUtil providers for verified mesh/shape calls."""
 from x64_hk_tracer import ARRAY
+from x64_hk_sweep import RADIX32
 from x86_doors import block, edit
+
+WELD = ARRAY[:-4] + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp'
 
 PHYSICS = 'src/havok/physics/'
 # Exact Win32 units and first arguments for the allocator-reference overload.
@@ -49,6 +52,27 @@ PUSH = {
 
 
 def port_mesh_growth(s, path):
+    if path == WELD:
+        # This matching variant has just the weld worker, not the copied
+        # audio/trace declarations from the neighbouring array helpers.
+        if [l for l in s.splitlines() if l.startswith('// @fnv ')] != ['// @fnv 0x00da0f10']:
+            raise ValueError(path)
+        return '#include "fnv_win32_hk_weld.inl"\n'
+    if path == RADIX32:
+        # DB0060 and DB06C0 use the same two-quad record. Do not read the
+        # fourth coordinate of either bound, or write the last output word.
+        s = block(s, 'struct FUN_00db0060_class\n', '// @fnv 0x00db0060',
+                  '#include "fnv_win32_hk_weld_record.h"\n')
+        s = edit(s, 'FUN_00db0060_class::hk1AxisSweep_AabbInt_set(int*',
+                 'S06c0_Rec::hk1AxisSweep_AabbInt_set(const int*')
+        a, b = s.index('// @fnv 0x00db0060'), s.index('struct DB7570Pair')
+        part = s[a:b]
+        for i, field in enumerate(('first.x', 'first.y', 'first.z', 'first.w',
+                                   'second.x', 'second.y', 'second.z')):
+            part = edit(part, f'unk{i*4:02X} =', field + ' =')
+        s = s[:a] + part + s[b:]
+        return block(s, 'struct S06c0_Quad\n', 'static_assert(sizeof(RadixRecord)',
+                     '#include "fnv_win32_hk_weld_record.h"\n')
     if path == 'src/havok/common/internal/geometryprocessing/convexhull/hkgpconvexhull.cpp':
         # Only the erased T-array helper, not the private vector overload.
         return edit(s, 'hkArrayUtil__reserve(static_cast<void*>(&alloc), this, newSize, sizeof(T))',
@@ -97,7 +121,14 @@ def port_mesh_growth(s, path):
                  '    return &hkMemoryRouter::getInstance().heap();')
         s = edit(s, 'hkArrayUtil__reserve(&a, this,', 'hkArrayUtil::_reserve(a, this,')
         s = edit(s, 'ResizeAudioStream(&a,', 'hkArrayUtil::_reserveMore(a,', 2)
-        s = edit(s, 'hkArrayUtil__reserve(a, this,', 'hkArrayUtil::_reserve(*a, this,')
+        s = block(s, 'static __forceinline hkMemoryAllocator* getMeshAllocator()',
+                  'struct ScriptProgram\n', '#include "fnv_win32_hk_weld.h"\n')
+        s = edit(s, 'void __cdecl hkMemoryRouter_getInstance_ProcessEntries_00da0f10('
+                 'ScriptProgram*, MeshArray<MeshVertex>*, MeshArray<int>*, float);',
+                 'static_assert(offsetof(ScriptProgram, vertices) == 0 && offsetof(ScriptProgram, triangles) == 12);')
+        s = edit(s, 'hkMemoryRouter_getInstance_ProcessEntries_00da0f10(mesh,',
+                 'hkWeldVertices(&mesh->vertices,')
+        s = edit(s, '{0, 0, 0x80000000};', '{0, 0, int(0x80000000u)};', 3)
         s = edit(s, 'ResizeAudioStream(a, &compact,', 'hkArrayUtil::_reserveMore(*a, &compact,')
     elif path in (EXTENDED, STORAGE, COLLAPSE, INERTIA):
         # D4A2B0, D4B480, D738F0/D739F0, D671B0/D67340. Keep the

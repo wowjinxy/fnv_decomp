@@ -70,6 +70,32 @@ static void checkTagGrowth(Heap& heap) {
     assert(heap.releases == freed + 1 && !values.size);
 }
 
+static void checkWeld(bool preserveOrder) {
+    MeshVertex points[5];
+    points[0].quad = _mm_setr_ps(3, 0, 0, 11);
+    points[1].quad = _mm_setr_ps(-2, 0, 0, 12);
+    points[2].quad = _mm_setr_ps(-1, 0, 0, 13); // exactly at tolerance
+    points[3].quad = _mm_setr_ps(-2, 0, 1.001f, 14);
+    points[4].quad = _mm_setr_ps(3, 0, 0, 15); // ignore w for distance
+    MeshTriangle triangles[] = {{1,2,3,19}, {1,3,4,29}, {0,1,4,39}};
+    ScriptProgram mesh{{points,5,int(0x80000005u)}, {triangles,3,int(0x80000003u)}};
+    MeshArray<int> vertices{nullptr,0,int(0x80000000u)}, faces = vertices;
+    hkMemoryAllocator_ProcessEntries_00da12b0(&mesh, 1.f, preserveOrder, &vertices, &faces);
+    assert(vertices.size == 5 && faces.size == 3);
+    assert(mesh.vertices.data == points && mesh.vertices.size == 3);
+    assert(mesh.triangles.data == triangles && mesh.triangles.size == 1);
+    int a = preserveOrder ? 0 : 2, b = preserveOrder ? 1 : 0, c = preserveOrder ? 2 : 1;
+    assert(vertices[0] == a && vertices[1] == b && vertices[2] == b);
+    assert(vertices[3] == c && vertices[4] == a);
+    assert(points[a].quad.m128_f32[3] == 11 && points[b].quad.m128_f32[3] == 12);
+    assert(points[c].quad.m128_f32[3] == 14);
+    assert(faces[0] == -1 && faces[1] == 0 && faces[2] == -1);
+    assert(triangles[0].a == b && triangles[0].b == c && triangles[0].c == a);
+    assert(triangles[0].material == 29);
+    vertices.reset();
+    faces.reset();
+}
+
 int main() {
     Heap heap;
     hkMemoryRouter router;
@@ -136,5 +162,26 @@ int main() {
     checkTagGrowth<char>(heap);
     checkTagGrowth<float>(heap);
     assert(heap.allocations == 19 && heap.releases == 19);
+    Heap temp;
+    router.setTemp(&temp);
+    checkWeld(false);
+    checkWeld(true);
+    assert(temp.allocations == 6 && temp.releases == 6);
+    MeshVertex point;
+    point.quad = _mm_setr_ps(1, 2, 3, 4);
+    MeshArray<MeshVertex> input{&point,0,int(0x80000001u)};
+    MeshArray<MeshVertex> output{nullptr,0,int(0x80000000u)};
+    MeshArray<int> indices{nullptr,0,int(0x80000000u)};
+    hkWeldVertices(&input, &output, &indices, 0);
+    assert(!output.size && !indices.size && !output.data && !indices.data);
+    input.size = 1;
+    hkWeldVertices(&input, &output, &indices, 0);
+    assert(output.size == 1 && !std::memcmp(&output[0], &point, sizeof point));
+    assert(indices.size == 1 && indices[0] == 0);
+    indices.reset();
+    output.reset();
+    assert(temp.allocations == 9 && temp.releases == 9);
+    assert(heap.allocations > 19 && heap.allocations == heap.releases);
+    router.setTemp(nullptr);
     hkMemoryRouter::replaceInstance(nullptr);
 }
