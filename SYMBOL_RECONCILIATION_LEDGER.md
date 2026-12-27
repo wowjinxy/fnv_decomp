@@ -8368,3 +8368,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed; still
   LNK1120. Next: direct source and cube-map data passed to 00E7BD20.
   Link log SHA256: fbd6e5338f3e4006b0dc7e343b072dafa00955d078d61f2a1077d89a51ccc9ad.
+
+### 2026-12-27: Win32 persistent texture and cube-map format selection
+
+* 00E68F81 and 00E8AC6D take persistent data from source +38h. Both
+  pass the 68-byte format at +14h by address to 00E7BD20. Kept the
+  unconditional selection at 00E690CD distinct from the +6Ch fallback
+  guard at 00E8AD63. Compiled both sets of layout checks. No changes
+  to cached surfaces, preferences, data ownership or output hints.
+* 1318 kept all code bytes; 2896 recomputes the same +14h address in
+  the cube caller (one extra add, stack locals reassigned). Matched the
+  branch destinations by instruction index. Both kept all external
+  definitions. The selector passed the previous /Od and /O2 checks;
+  device-backed texture creation has not been exercised here.
+* Strict ncmp27yv -> ncmp27yw: 117195 -> 117193 (-2); 150132 -> 150130
+  mentions, no additions; 525 duplicates, 1383 startup names unchanged
+  (7202 sections / 3020 inputs). CRT and Gamebryo 0/0 passed, still
+  LNK1120. Next: screenshot back-buffer query 00878F20.
+  Link log SHA256: adf40caed669c2bcfa7903cba25c334c2b4919c8b4d25ad876e222c99b9475f8.

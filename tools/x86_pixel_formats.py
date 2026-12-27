@@ -110,9 +110,48 @@ static_assert(offsetof(NiTexture, m_pkRendererData) == 0x24);
 static_assert(offsetof(NiTexture::RendererData, m_kPixelFormat) == 0x14);''')
 
 
+def direct_formats(text, cube):
+    # The PC passes the format of the *persistent* renderer data. The
+    # cached surface, source preferences and output have different layouts.
+    if cube:
+        text = ('#define FNV_LOCAL_FORMAT_ALIAS\n'
+                '#include "../gamebryo2.2/corelibs/niconsolerenderer/niconsolepixelformat_pc_types.h"\n'
+                '#undef FNV_LOCAL_FORMAT_ALIAS\n'
+                '#include "NiPersistentSrcTextureRendererData.h"\n') + text
+        text = edit(text, 'extern int __cdecl FUN_00e7bd20(TextureDescription*);\n', '')
+        # 00E8AD63: only when the fallback flag is clear.
+        call = 'FUN_00e7bd20(description)'
+        owner, member, layout, field, record = 'TextureInput', 'direct', 'DirectResource', 'description', 'directResource'
+    else:
+        text = edit(text, '#include "../../../../include/NiPixelFormat.h"', '''#include "../../../../include/NiPixelFormat.h"
+#define FNV_USE_SDK_D3DFORMAT
+#include "niconsolepixelformat_pc_types.h"
+#undef FNV_USE_SDK_D3DFORMAT
+#include "NiPersistentSrcTextureRendererData.h"''')
+        text = edit(text, 'int __cdecl FUN_00e7bd20(const SourcePixelFormat*);\n', '')
+        # 00E690CD: still queries the existing format after dispatching fallback.
+        call = 'FUN_00e7bd20(&reinterpret_cast<ExistingFields*>(existing)->format)'
+        owner, member, layout, field, record = 'SourceFields', 'existing', 'ExistingFields', 'format', 'existing'
+    checks = f'''static_assert(offsetof({owner}, {member}) == 0x38);
+static_assert(offsetof({layout}, {field}) == 0x14);
+static_assert(sizeof({layout}::{field}) == sizeof(NiPixelFormat));
+static_assert(offsetof(NiPersistentSrcTextureRendererData, m_kPixelFormat) == 0x14);
+static_assert(offsetof({layout}, width) == offsetof(NiPersistentSrcTextureRendererData, m_puiWidth));
+static_assert(offsetof({layout}, height) == offsetof(NiPersistentSrcTextureRendererData, m_puiHeight));'''
+    line = next(line for line in text.splitlines() if call in line)
+    indent = line[:len(line) - len(line.lstrip())]
+    selector = ('NiD3DTextureData::ConvertPixelFormatToD3DFormat(\n' + indent +
+                f'    reinterpret_cast<const NiPersistentSrcTextureRendererData*>({record})->m_kPixelFormat)')
+    return edit(text, line, ''.join(indent + c + '\n' for c in checks.splitlines()) + line.replace(call, selector))
+
+
 def pixel_formats(text, path):
     text = texture_codec(text, path)
     renderer = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+    if path == renderer + 'niconsolepersistentsrctexturerendererdata.cpp':
+        return direct_formats(text, False)
+    if path == 'src/staging/blk_00e80000_o2.cpp':
+        return direct_formats(text, True)
     if path == 'src/fallout_shared/tesdatahandler.cpp':
         return edit(text, 'xDAT_01015890', 'DAT_01015890', 2)
     if path == 'src/staging/blk_00c20000_od.cpp':
