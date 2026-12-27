@@ -5089,3 +5089,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   119622 -> 119594 unresolved (-28), 549 -> 545 duplicates (-4),
   none added. Startup unchanged 1431 / 7180 reached. No image.
   Link log SHA256: 73f1b3c479a21911a7405b6d8def3f599fd10e950eb7c5695f7b34dae8c586a1.
+
+### 2026-12-27: Win32 Havok timer details
+
+* E10630 now calls one seven-argument E0FEC0 writer. Share the typed
+  timer tree, stream formatter, router, array growth and cleanup paths.
+  COFF confirms 28 formatter references (the PC thread/SPU captions
+  share a final call at E105BD), two per-type calls and one merge.
+* MSVC Win32 Od/O2 passed: header, missing-key fallback, ASCII chart,
+  individual and combined CPU/SPU reports, stack restoration and
+  input preservation. Dynamics and standalone Gamebryo (14 providers,
+  0 unresolved / 0 duplicate) passed. No Bethesda library members changed.
+* hktype27a -> hkdetails27a (1796-8; 3020 link inputs): 119594 ->
+  119590 unresolved (-4), 545 -> 543 duplicates (-2), none added.
+  Startup unchanged 1431 / 7180 reached. No image. Next: E0EE00
+  multiple-frame tree construction and E0E630 record parsing.
+  Link log SHA256: c2b6af42f4c27584c50fdab0d3382fadb501a52890ba004bfc91a42e7a840f77.

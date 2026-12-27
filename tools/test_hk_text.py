@@ -214,7 +214,7 @@ def main():
     for path in VARIANTS:
         writer = native_unit(path)
         assert 'reportCaller()' not in writer
-        assert writer.count('FnvHkStats::printByType(') == (0 if path == VARIANTS[-1] else 2)
+        assert writer.count('FnvHkStats::printByType(') == (2 if path == VARIANTS[0] else 0)
         assert ('fnv_win32_hk_by_type.inl' in writer) == (path == VARIANTS[0])
         body = function(writer, '// @fnv 0x00e0eef0')
         assert body.count('::hkOstream_printf(static_cast<hkOstream*>(os),') == 10
@@ -222,11 +222,17 @@ def main():
         if path == VARIANTS[0]:
             assert '#include "fnv_win32_hk_summary.inl"' in writer
             code += '#include <fnv_win32_hk_summary.inl>\n'
+            code += writer[writer.index('struct S_Flag\n'):writer.index('void* __cdecl hkMonitorStreamAnalyzer_makeStatisticsTreeForMultipleFrames(')]
+            code += writer[writer.index('struct Array_e10630\n'):writer.index('struct FUN_00e10630_cls\n')]
+            i = writer.index('namespace fnv_00e0fec0 {', writer.index('// @fnv 0x00e10630'))
+            j = writer.index('}  // namespace fnv_00e0fec0', i)
+            assert writer[i:j].count('::hkOstream_printf(stream,') == 28
+            code += writer[i:j] + '}\n'
             code += writer[writer.index('struct DumpFrame\n'):writer.index('// @fnv 0x00e0eef0')] + body
         else:
             assert 'fnv_win32_hk_summary.inl' not in writer
         assert 'struct PrintStream' not in writer
-        assert writer.count('FnvHkStats::showFrame(') == int(path != VARIANTS[-1])
+        assert writer.count('FnvHkStats::showFrame(') == int(path == VARIANTS[0])
     for path in MONITORS:
         monitor = (sources / path).read_text(encoding='latin1')
         if path == MONITOR + '.cpp':

@@ -709,6 +709,51 @@ static void checkDiagnostics() {
 
 #include "hk_deep_smoke.inl"
 
+static void checkDetails() {
+    using namespace FnvHkStats;
+    bhkMemoryAllocator heap, temp, debug;
+    hkMemoryRouter router;
+    router.setHeap(&heap);
+    router.setTemp(&temp);
+    router.setDebug(&debug);
+    alignas(128) unsigned char scratch[256]{};
+    scratch[128]=0x5a;
+    router.m_stack.m_next=scratch;
+    hkMemoryRouter::replaceInstance(&router);
+    Node cpu(nullptr,"CPU",1),spu(nullptr,"SPU",1),first(&cpu,"FrameA",1),other(&spu,"FrameB",1);
+    Node task(&first,"Tick",1),parallel(&other,"Tick",1);
+    task.values[0]=2; task.counts[0]=1; parallel.values[0]=4; parallel.counts[0]=3;
+    Node* data[]={&cpu,&spu};
+    Array_e10630 roots{data,1,0x80000002u};
+    auto run=[&](int flags,bool combine,const char* key) {
+        hkArray<char> text;
+        hkOstream out(text);
+        fnv_00e0fec0::hkMonitorStreamAnalyzer_writeStatisticsDetails(
+            reinterpret_cast<int>(&out), &roots, 1, roots.m_iElementCount-1, flags, reinterpret_cast<int>(key), combine);
+        assert(router.m_stack.m_next.val()==scratch && scratch[128]==0x5a);
+        return std::string(text.m_data,text.getSize());
+    };
+    assert(run(0,true,"Tick")=="Havok version: Havok-7.1.0-r1\n");
+    auto one=run(31,true,"Missing");
+    assert(one.find("Total Times")!=std::string::npos && one.find("Ascii Art all frames overview")!=std::string::npos);
+    assert(one.find("2.000000")!=std::string::npos && one.find('#')!=std::string::npos);
+    assert(one.find("Summary Frame:0 Thread:0")!=std::string::npos);
+    assert(one.find("Details Frame-0 Thread:0")!=std::string::npos && one.find("FrameA")!=std::string::npos);
+    roots.m_iElementCount=2;
+    auto both=run(28,true,"Tick");
+    assert(both.find("Summary Frame:0 ******")!=std::string::npos);
+    assert(both.find("Thread 0")!=std::string::npos && both.find("Spu 0")!=std::string::npos);
+    assert(both.find("Tick (4)")!=std::string::npos && both.find("Details Frame-0 Spu:0")!=std::string::npos);
+    auto split=run(4,false,"Tick");
+    assert(split.find("Summary Frame:0 Thread:1")!=std::string::npos);
+    assert(task.values[0]==2 && parallel.values[0]==4 && first.children.m_data[0]==&task);
+    releaseBuffer(first.children);
+    releaseBuffer(other.children);
+    releaseBuffer(cpu.children);
+    releaseBuffer(spu.children);
+    hkMemoryRouter::replaceInstance(nullptr);
+}
+
 static void checkByType() {
     using namespace FnvHkStats;
     struct Counts : bhkMemoryAllocator {
@@ -1748,6 +1793,7 @@ static void testDebuggerTracking() {
 }
 
 int main() {
+    checkDetails();
     checkByType();
     checkSummary();
     checkMonitorIndent();
