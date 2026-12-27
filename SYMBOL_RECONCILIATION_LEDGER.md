@@ -6153,3 +6153,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   names / 7184 sections unchanged; 3020 inputs, Gamebryo base 0/0. No EXE.
   Next: SpeedTree bounds, leaf vectors and remaining erased reserve calls.
   Link log SHA256: 7e0d48f90adba5b2f1c894836d6add035b0101eeef2b4de51cde4b39ae32853c.
+
+### 2026-12-27: Win32 SpeedTree bounds, instance, wind and leaf copies
+
+* Both units (2608, 2623) match 11 direct PC calls to 00EC44D0.
+  00B0483F and 00B04866 share CopyV in the rebuilt object, for 10
+  changed relocations. B2935F was labeled leafwind::memcpy but also
+  calls the overlap-aware move. Preserved all six compiled caller
+  bodies, other relocation targets and exports. /Od and /O2 move
+  tests passed for 12-byte reads from 24-byte bounds and untouched
+  fourth components of leaf matrix rows. No wind rendering claimed.
+* Strict ncmp27tb -> ncmp27td: 118902 -> 118899 (-3, no new names).
+  153103 unresolved mentions, same 530 duplicate names, 1409 startup
+  names / 7184 sections, 3020 inputs. Gamebryo base 0/0. CRT checked.
+  Still LNK1120. Next: remaining typed hkArray reserve users by stride.
+  Link log SHA256: 9b3852fc591f69b5fb501b81fd093d258db18cc4feab0a195028ba15e1afc876.
