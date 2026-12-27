@@ -133,6 +133,7 @@ from x86_equal_four import port_four
 from x86_key_equal import port_key_equal
 from x86_position_curves import port_position_curves
 from x86_gamebryo_moves import port_gamebryo_moves
+from x86_hk_mesh_growth import port_mesh_growth
 from x64_hk_constraint_array import port_constraint_array
 from x64_hk_constraint_info import port_constraint_info
 from x64_hk_resources import port_hk_resources
@@ -1308,6 +1309,7 @@ def port_source(source, relative, arch='x64'):
         result = port_key_equal(result, relative)
         result = port_position_curves(result, relative)
         result = port_gamebryo_moves(result, relative)
+        result = port_mesh_growth(result, relative)
         if relative in ('include/NiObjectNET.h', 'include/NiNode.h', 'include/NiCamera.h'):
             anchor = {'include/NiObjectNET.h': '    NiObjectNET();',
                       'include/NiNode.h': '    NiNode(unsigned short arraySize);',

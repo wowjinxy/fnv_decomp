@@ -1,0 +1,87 @@
+"""Use the native Win32 hkArrayUtil providers for verified mesh/shape calls."""
+from x64_hk_tracer import ARRAY
+from x86_doors import block, edit
+
+PHYSICS = 'src/havok/physics/'
+EXTENDED = PHYSICS + 'collide/shape/compound/collection/storageextendedmesh/hkpstorageextendedmeshshape_gs_ehsc_nogs_noehsc_variant.cpp'
+STORAGE = PHYSICS + 'collide/shape/deprecated/storagemesh/hkpstoragemeshshape.cpp'
+COLLAPSE = PHYSICS + 'utilities/collide/shapeutils/collapsetransform/hkptransformcollapseutil_ehsc_noehsc_variant.cpp'
+INERTIA = PHYSICS + 'utilities/visualdebugger/viewer/dynamics/hkprigidbodyinertiaviewer.cpp'
+AGENT = PHYSICS + 'collide/agent/compoundagent/shapecollection/hkpshapecollectionagent.cpp'
+LIST = PHYSICS + 'collide/shape/compound/collection/list/hkplistshape.cpp'
+RAGDOLL = 'src/havok/animation/ragdoll/penetration/hkadetectragdollpenetration.cpp'
+PHANTOM = PHYSICS + 'dynamics/phantom/'
+CACHE = PHANTOM + 'hkpcachingshapephantom.cpp'
+PUSH = {
+    RAGDOLL,  # D1FD1C
+    PHANTOM + 'hkpaabbphantom.cpp',  # CF2B83
+    CACHE,  # D4CF5B
+    PHANTOM + 'hkpphantom.cpp',  # D07DC1 / D07E01
+    PHYSICS + 'utilities/dynamics/inertia/hkpinertiatensorcomputer_ehsc_noehsc_variant_gs_nogs_rtm_variant.cpp',  # CEF9C8
+    PHYSICS + 'utilities/weapons/hkpprojectilegun.cpp',  # E44F8D
+}
+
+
+def port_mesh_growth(s, path):
+    more = 'void __cdecl ResizeAudioStream(void* mem, void* array, int sizeElem);'
+    reserve = 'void __cdecl hkArrayUtil__reserve(void* mem, void* array, int numElem, int sizeElem);'
+    typed = 'void __cdecl hkArrayUtil__reserve(hkMemoryAllocator& mem, void* array, int numElem, int sizeElem)'
+    if path == ARRAY:
+        # The native memory unit owns C908C0 and C90940. Both of the
+        # old typed bodies were unreferenced; mesh users had void* imports.
+        a = s.index('struct SpawnedArray\n')
+        b = s.index('#include "fnv_win32_hk_calltree.inl"', a)
+        if [line for line in s[a:b].splitlines() if line.startswith('// @fnv ')] != [
+                '// @fnv 0x00c908c0', '// @fnv 0x00c90940']:
+            raise ValueError('Review hkArrayUtil owners')
+        s = s[:a] + '#include "hkMemoryRouter.h"\n' + s[b:]
+        s = block(s, 'struct Holder\n', 'extern "C" void _ReadWriteBarrier', '')
+        # C70DE0 and DA12B0 both read the heap at router+10h.
+        s = block(s, 'struct S00c70de0_Router\n', 'int __cdecl CreateFromSource(',
+                  'static_assert(offsetof(hkMemoryRouter, m_heap) == 0x10);\n')
+        s = edit(s, 'S00c70de0_getInstance()->heap()', 'hkMemoryRouter::getInstance().heap()', 4)
+        s = edit(s, '    Holder* holder = hkMemoryRouter_getInstance();\n    return (hkMemoryAllocator*)holder->unk10;',
+                 '    return &hkMemoryRouter::getInstance().heap();')
+        s = edit(s, 'hkArrayUtil__reserve(&a, this,', 'hkArrayUtil::_reserve(a, this,')
+        s = edit(s, 'ResizeAudioStream(&a,', 'hkArrayUtil::_reserveMore(a,', 2)
+        s = edit(s, 'hkArrayUtil__reserve(a, this,', 'hkArrayUtil::_reserve(*a, this,')
+        s = edit(s, 'ResizeAudioStream(a, &compact,', 'hkArrayUtil::_reserveMore(*a, &compact,')
+    elif path in (EXTENDED, STORAGE, COLLAPSE, INERTIA):
+        # D4A2B0, D4B480, D738F0/D739F0, D671B0/D67340. Keep the
+        # caller's exact size, stride and choice of allocator.
+        s = edit(s, 'void hkArrayUtil__reserve(void*, void*, int, int);' if path in (EXTENDED, COLLAPSE)
+                 else reserve, '')
+        s = edit(s, 'void ResizeAudioStream(void*, void*, int);' if path == EXTENDED else more, '')
+        s = edit(s, 'hkArrayUtil__reserve(&', 'hkArrayUtil::_reserve(')
+        if path == EXTENDED:
+            s = edit(s, 'ResizeAudioStream(manager.m_heap,', 'hkArrayUtil::_reserveMore(*manager.m_heap,', 3)
+        else:
+            s = edit(s, 'ResizeAudioStream(&', 'hkArrayUtil::_reserveMore(', 2 if path == COLLAPSE else 1)
+            if path == STORAGE:
+                s = edit(s, 'ResizeAudioStream(router.m_heap,', 'hkArrayUtil::_reserveMore(*router.m_heap,')
+    elif path in PUSH:
+        if path == RAGDOLL:
+            s = edit(s, '__declspec(nothrow) ' + typed + ';', '')
+            s = edit(s, 'hkArrayUtil__reserve(alloc, this,', 'hkArrayUtil::_reserve(alloc, this,')
+            more = '__declspec(nothrow) ' + more
+        elif path == CACHE:
+            more = 'void ResizeAudioStream(void* mem, void* array, int sizeElem) throw();'
+        s = edit(s, more, '')
+        s = edit(s, 'ResizeAudioStream(&alloc, this, sizeof(T));', 'hkArrayUtil::_reserveMore(alloc, this, sizeof(T));')
+    elif path == LIST:  # CF5502, CF5697
+        s = edit(s, typed + ' throw();', '')
+        s = edit(s, reserve, '')
+        s = edit(s, 'hkArrayUtil__reserve(kAlloc, this,', 'hkArrayUtil::_reserve(kAlloc, this,')
+        s = edit(s, 'hkArrayUtil__reserve(&heap, &children,', 'hkArrayUtil::_reserve(heap, &children,')
+    elif path == AGENT:  # D44177 and D43FEA, both 8-byte records
+        s = edit(s, reserve.replace('__cdecl ', ''), '#include "hkArray.h"')
+        s = edit(s, more, '')
+        s = edit(s, 'hkArrayUtil__reserve(alloc, this, newSize,',
+                 'hkArrayUtil::_reserve(*static_cast<hkMemoryAllocator*>(alloc), this, newSize,')
+        s = edit(s, 'ResizeAudioStream(&a, this, sizeof(KeyAgentPairA));',
+                 'hkArrayUtil::_reserveMore(a, this, sizeof(KeyAgentPairA));')
+    else:
+        return s
+    if 'ResizeAudioStream' in s or 'hkArrayUtil__reserve' in s:
+        raise ValueError('Review remaining Havok array calls in ' + path)
+    return s

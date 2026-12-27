@@ -6135,3 +6135,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   No automatic publication from unmeasured commits. Next: 00C908C0
   array storage and the SpeedTree copies at 00B288F0 and 00B044A0.
   Link log SHA256: 054012ed72638f87282751b348e3ffc61736c05f5acf52171524acce26fbaa6b.
+
+### 2026-12-27: Win32 Havok mesh, shape and agent array growth
+
+* 13 units now call hkArrayUtil::_reserve (00C908C0) and _reserveMore
+  (00C90940), preserving each heap, element stride and growth predicate.
+  42 compiled call relocations switched. Both MakeConvex and weldVertices
+  use the thread router's heap at +10h, not a debug allocator. Retired the
+  unreferenced local SpawnedArray and AudioStream growth bodies in 1742;
+  the shared native implementation already handles both. No generic alias.
+* test_hk_mesh_growth.py /Od and /O2 passed on the native allocator:
+  18 -> 36 vectors, spare capacity, untouched borrowed storage, indices,
+  triangles, 4 inline collision records moving to heap and pair removal.
+  Seven allocations and releases. Mesh query and CRT checks also passed.
+* Strict ncmp27sz -> ta -> tb: 118904 -> 118902 -> 118902. 25 fewer
+  unresolved mentions, no added names. 530 duplicate names, 1409 startup
+  names / 7184 sections unchanged; 3020 inputs, Gamebryo base 0/0. No EXE.
+  Next: SpeedTree bounds, leaf vectors and remaining erased reserve calls.
+  Link log SHA256: 7e0d48f90adba5b2f1c894836d6add035b0101eeef2b4de51cde4b39ae32853c.
