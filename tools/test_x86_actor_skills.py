@@ -16,6 +16,7 @@ def run():
     bodies = '\n'.join((
         method(source(SHARED + 'tesaiform.cpp'), 'bool __cdecl ActorValue::IsSkill('),
         method(source(SHARED + 'tesconditionfunctions.cpp'), 'bool TESClass::IsTagSkill('),
+        method(source(SHARED + 'tesclass.cpp'), 'void TESClass::SetClassSkillAtIndex('),
         method(source(AI + 'actor.cpp'), 'void* Actor::Actor_GetClass('),
         method(formulas, 'float __cdecl AIFormulas::CalculateSkillValue('),
         method(formulas, 'void __cdecl GetSkillAttributeAndBase(ActorValue::Index skill,'),
@@ -42,6 +43,9 @@ struct AIFormulas { static float CalculateSkillValue(float, float, float); };
 struct TESClass {
     struct { Index m_aeTaggedSkills[4]; } data;
     bool IsTagSkill(Index) const;
+    void SetClassSkillAtIndex(int, Index);
+    int changes = 0;
+    void MarkAsModified(int mask) { assert(mask == 2); ++changes; }
 };
 struct TESNPC { TESClass* m_pClass; };
 struct TESForm {
@@ -93,6 +97,17 @@ int main() {
     TESNPC npc{&klass};
     actor.data.m_pPlacedObject = &npc;
     assert(actor.Actor_GetClass() == &klass);
+    for (int i = 0; i != 4; ++i) {
+        auto* current = static_cast<TESClass*>(actor.Actor_GetClass());
+        current->SetClassSkillAtIndex(i, skill);
+        for (int j = 0; j != 4; ++j)
+            assert((klass.data.m_aeTaggedSkills[j] == skill) == (i == j));
+        current->SetClassSkillAtIndex(i, static_cast<Index>(46));
+        assert(klass.IsTagSkill(skill) && klass.changes == 2*i + 1);
+        current->SetClassSkillAtIndex(i, ActorValue::ActorValue__Index_VALUE_NONE);
+        assert(!klass.IsTagSkill(skill) && klass.changes == 2*i + 2);
+        assert(klass.data.m_aeTaggedSkills[i] == ActorValue::ActorValue__Index_VALUE_NONE);
+    }
     assert(callback4C(&owner, skill) == 17);
     for (auto& tag : klass.data.m_aeTaggedSkills) {
         tag = skill;
@@ -121,7 +136,7 @@ int main() {
                 raise RuntimeError('Expected Win32 skill test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: skill modes, rounding, tags, class and condition reads passed')
+            print(f'Win32 /{opt}: skill modes, rounding, tag reads/writes, class and condition reads passed')
 
 
 if __name__ == '__main__':

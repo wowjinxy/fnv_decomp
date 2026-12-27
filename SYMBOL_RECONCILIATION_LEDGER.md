@@ -7243,3 +7243,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   inputs changed. Still LNK1120. Next: verify remaining PC7d::GetClass
   callers in LowProcess and CharGenMenu, including class skill writes.
   Link log SHA256: 6b2efe4b33d0fc033d2d2459470e460a495a180c1e9ac08a7c46e6cf84ad46de.
+
+### 2026-12-27: Win32 actor class reads and tagged skill writes
+
+* PC 0090D240 uses the supplied Actor for 00884350 then 005F6E60
+  (guard bit 2 at +54). 00754530, 007537B0 and 005D95D0 call
+  00884350 and 005F6E80. Menu close retains the unused class read
+  before 005D9660 (returns 4) and passes slot and -1 to the setter,
+  not the class getter. Left the shared constant's graphics uses alone.
+* Three Win32 entries: 1173 COFF functions, no instruction or literal
+  changes, five class getter and two setter call targets corrected.
+  Checked setter writes +44 + 4*slot, marks change 2 via slot +48,
+  returns with 8 bytes popped. /Od and /O2 extracted-method tests
+  cover each slot, untouched neighbors, rejected 46, and clearing.
+* Strict ncmp27vz -> ncmp27wa: 117892 -> 117886 (-6), 151372 -> 151365
+  mentions. No additions, same 526 duplicates and 1389 startup names,
+  7192 sections / 3020 inputs. CRT and Gamebryo 0/0 passed, no modular
+  inputs changed. Still LNK1120. Next: 005F6E60 callers at 008ECF20,
+  0091DED0, 008BED50 and 0055D760. Do not conflate the actor-base
+  class read in 005A10B0 with Actor::Actor_GetClass.
+  Link log SHA256: 871c5ea3f5d8d1afed0e649b0801b332cf0755998a2b1fdc23aa3e83a2865818.

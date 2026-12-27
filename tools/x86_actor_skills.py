@@ -5,6 +5,9 @@ HEADER = '#include "fnv_actor_skills.h"\n'
 
 
 def port_actor_skills(text, path):
+    if path == AI + 'lowprocess.cpp':
+        return edit(text, '((PC7d*)apActor)->GetClass()->IsGuard()',
+                    'static_cast<::TESClass*>(apActor->Actor_GetClass())->IsGuard()')
     if path == SHARED + 'tesaiform.cpp':
         return HEADER + edit(text, 'bool __cdecl ActorValue_IsSkill(int index)',
                              'bool __cdecl ActorValue::IsSkill(ActorValue::Index index)')
@@ -25,7 +28,26 @@ def port_actor_skills(text, path):
             ('_g_thePlayer', 'GetClass()->IsTagSkill(skill)', 'skill'),),
     }
     if path in tag_sites:
+        if path == menus + 'chargenmenu.cpp':
+            text = '#include "../../../../include/ActorValue.h"\n' + text
+            text = block(text, 'struct Proxy_884350\n', 'extern int DAT_011dea3c;', '')
+            text = edit(text, 'g_thePlayer->GetClass()->SetClassSkillAtIndex(',
+                        'static_cast<::TESClass*>(reinterpret_cast<::Actor*>(g_thePlayer)->'
+                        'Actor_GetClass())->SetClassSkillAtIndex(')
+            # 00753800 discards the getter result before testing the four-slot
+            # limit. The index and -1 are arguments of 005F6E80, not 00884350.
+            text = edit(text, '((Proxy_884350*)DAT_011dea3c)->Actor_GetClass()',
+                        'reinterpret_cast<::Actor*>(DAT_011dea3c)->Actor_GetClass()')
+            text = edit(text, '((Proxy_5f6e80*)((Proxy_884350b*)DAT_011dea3c)->'
+                        'Actor_GetClass(i, -1))->FUN_005f6e80();',
+                        'static_cast<::TESClass*>(reinterpret_cast<::Actor*>(DAT_011dea3c)->'
+                        'Actor_GetClass())->SetClassSkillAtIndex(i, ActorValue::ActorValue__Index_VALUE_NONE);')
         if path == SHARED + 'tesscriptfunctions.cpp':
+            text = block(text, 'class TagSkillClassAccess\n', 'extern void* DAT_011dea3c;', '')
+            text = edit(text, '((TagSkillPlayerAccess*)DAT_011dea3c)->Actor_GetClass()->'
+                        'FUN_005f6e80(itagindex, eskill);',
+                        'static_cast<::TESClass*>(static_cast<::Actor*>(DAT_011dea3c)->'
+                        'Actor_GetClass())->SetClassSkillAtIndex(itagindex, eskill);')
             text = edit(text, 'extern bool __cdecl ActorValueIsSkill(ActorValue::Index);', '')
             text = edit(text, 'ActorValueIsSkill(skill)', 'ActorValue::IsSkill(skill)')
         for receiver, call, arg in tag_sites[path]:
