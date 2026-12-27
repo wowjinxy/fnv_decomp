@@ -6080,3 +6080,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   / 7184 sections, base 0/0. Still LNK1120. Next: key-array copy and
   deletion callbacks, and the remaining CRT move imports.
   Link log SHA256: e0a0980b4eca52c921f02d7119e6898c38f182efc4f1f544bd6d69c0839b2f0d.
+
+### 2026-12-27: Win32 Gamebryo buffer moves and image masks
+
+* 59 direct calls in 36 routines (17 units) use the overlap-safe CRT
+  move. PC 00EC44D0 has a backward path at 00EC4694. Restricted to
+  verified pointer operands and byte counts; no alias or reinterpretation
+  of integer-address variants. Both 260-byte filename copies target
+  00EC65A6; use the CRT strcpy_s declaration. Compared compiled bodies
+  and relocation targets before the mask changes.
+* PC 00A7903D, 00A7A16F, 00A7A1FF, 00A77126 and 00A77471 compare
+  against the immediate red mask 0x00FF0000, not either DAT symbol.
+  Both units needed correction to remove the last references. /Od and
+  /O2 passed overlapping moves in both directions, BGR swapping, invalid
+  green mask, RGB/RGBA round trips in both orders and boundary guards.
+  CRT output ownership and registration checks passed; no render claimed.
+* Strict ncmp27ss -> su -> sv -> sw: 118914 -> 118909 -> 118909 ->
+  118907 (-7, none added), same 530 duplicate names, 1409 startup names
+  / 7184 sections, 3020 inputs, base 0/0. Still LNK1120. Next: check
+  remaining Gamebryo move calls against their original enclosing routines.
+  Link log SHA256: d0ea9469504c5f3690514c81fd28ef06902ddc339347ae41c66e02f53cc34cae.
