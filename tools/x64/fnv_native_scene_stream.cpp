@@ -82,6 +82,25 @@ bool NiAVObject::IsEqual(NiObject* other) const
 }
 
 #if defined(_M_IX86)
+// The PC getters borrow fields, not copies. World rotation starts at
+// the beginning of the transform, which some callers use in full.
+static_assert(offsetof(NiAVObject, m_kLocal) + offsetof(NiTransform, m_Rotate) == 0x34);
+static_assert(offsetof(NiAVObject, m_kWorld) == 0x68);
+static_assert(offsetof(NiAVObject, m_kWorld) + offsetof(NiTransform, m_Translate) == 0x8c);
+// 006A9540
+NiMatrix3& NiAVObject::NiAVObject_GetRotate_006a9540() { return m_kLocal.m_Rotate; }
+const NiMatrix3& NiAVObject::GetRotate() const { return m_kLocal.m_Rotate; }
+const NiMatrix3& NiAVObject::GetLocalRotateStub() { return m_kLocal.m_Rotate; }
+// 00461130
+const NiTransform& NiAVObject::NiAVObject_GetWorldRotate() const { return m_kWorld; }
+// 0045BB80
+const NiPoint3& NiAVObject::NiAVObject_GetWorldTranslate() { return m_kWorld.m_Translate; }
+// 004F00E0 copies only xyz, without recomputing the scene or changing flags.
+void NiAVObject::NiAVObject_SetWorldTranslate(void* value)
+{
+    m_kWorld.m_Translate = *static_cast<const NiPoint3*>(value);
+}
+
 // PC 0043D450: borrow the record at +20, without allocating or attaching.
 // The const GetBoundingVolume overload also exists in the accumulator.
 static_assert(offsetof(NiAVObject, m_kWorldBound) == 0x20);

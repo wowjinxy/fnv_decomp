@@ -735,6 +735,32 @@ void CheckSkyLifetime();
 void CheckCombatStorage();
 
 #if defined(_M_IX86)
+static void CheckSceneTransforms()
+{
+    NiNode receiver(0);
+    NiAVObject& av = receiver;
+    const NiAVObject& view = av;
+    const auto flags = av.m_uFlags;
+    av.m_kLocal.m_Translate.x = -31.0f;
+    av.m_kWorld.m_fScale = 3.5f;
+    av.m_kWorld.m_Rotate.m_pEntry[2][2] = 12.0f;
+    auto& rotation = av.NiAVObject_GetRotate_006a9540();
+    CHECK(&rotation == &av.m_kLocal.m_Rotate);
+    CHECK(&rotation == &view.GetRotate() && &rotation == &av.GetLocalRotateStub());
+    rotation.m_pEntry[2][2] = -4.0f;
+    const auto& world = view.NiAVObject_GetWorldRotate();
+    const auto& translation = av.NiAVObject_GetWorldTranslate();
+    CHECK(&world == &av.m_kWorld && &translation == &world.m_Translate);
+    NiPoint3 next;
+    next.x = 1.25f; next.y = -7.0f; next.z = 19.5f;
+    av.NiAVObject_SetWorldTranslate(&next);
+    next.z = 0.0f;
+    CHECK(translation.x == 1.25f && translation.y == -7.0f && translation.z == 19.5f);
+    CHECK(av.m_kLocal.m_Translate.x == -31.0f && view.GetRotate().m_pEntry[2][2] == -4.0f);
+    CHECK(world.m_Rotate.m_pEntry[2][2] == 12.0f && world.m_fScale == 3.5f);
+    CHECK(av.m_uFlags == flags);
+}
+
 static void CheckSceneBounds()
 {
     NiNode receiver(0);
@@ -946,6 +972,7 @@ int main()
 #if defined(_M_IX86)
     CheckScenePasses();
     CheckSceneBounds();
+    CheckSceneTransforms();
     CHECK(NiRefObject::ms_lObjectCount == before);
     CheckPostLink();
     CHECK(NiRefObject::ms_lObjectCount == before);

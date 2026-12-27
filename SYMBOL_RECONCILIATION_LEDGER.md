@@ -5339,3 +5339,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   533 duplicates and 1417 depth-six names in 7180 sections. LNK1120,
   no game image. Next: verified NiAVObject world and local accessors.
   Link log SHA256: 4b81a4580bb4057761b0f10d281b6523199c3d900a55cd1a8096ee93e22420d2.
+
+### 2026-12-27: Win32 NiAVObject transform accessors
+
+* 52 typed COFF references: 25 world translation (0045BB80), 14 world
+  transform (00461130), 12 local matrix (006A9540) and one VATS light
+  xyz write (004F00E0). Checked enclosing PC calls including the other
+  views in 00874C10 and 00524DB0, which stay separate. All six public
+  additions match the queued methods; no lost definitions. Getter LEAs
+  at +8C, +68 and +34. Setter writes 12 bytes at +8C then ret 4.
+* Win32 scene /Od and /O2 verified live references, independent world
+  and local values, source-independent xyz copy, preserved scale, matrix
+  and flags, cleanup. Scene support only; no archive changes. Strict
+  nicull27a -> nixform27a (3020 objects) 119345 -> 119339 (-6, 26
+  mentions), no additions. Same 533 duplicates, 1417 depth-six names
+  in 7180 sections. LNK1120, no game image. Next: private translation
+  readers and the NiPoint3 zero-vector storage at 011F426C.
+  Link log SHA256: 3b526a538454a1569f2a130c542d9c3c1d3f19a71730b6c6f985d87268dfd6b5.
