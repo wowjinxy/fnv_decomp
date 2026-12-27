@@ -19,6 +19,8 @@ def operations():
     dds = source(MAIN + 'niddsreader.cpp')
     blocks = source('src/staging/blk_00a80000_o2.cpp')
     codec = source(MAIN + 'nitexturecodec.cpp')
+    system = source('src/gamebryo2.2/corelibs/nisystem/console/nisystem.cpp')
+    nif = source(MAIN + 'ninifimagereader.cpp')
     creator = source('src/staging/blk_00a60000_o2_ehsc_noehsc_variant.cpp')
     return '\n'.join([
         storage[storage.index('#include "fnv_pixel_formats.inl"'):storage.index('// Normalizes each')],
@@ -27,6 +29,11 @@ def operations():
           for name in ('DecodeToOutput', 'DecodeAlphaBlock', 'DecodeBlockColors',
                        'DecodePaletteBlock', 'CopyGeneratedRows')),
         method(codec, 'NiPixelData* PixelDataExpander::ExpandPixelData('),
+        method(system, 'int NiStricmp('),
+        method(nif, 'char __stdcall IsNifExtension('),
+        method(dds, 'bool __stdcall NiDDSReader_CanReadFile('),
+        method(dds, 'bool __stdcall IsTgaExtension('),
+        method(dds, 'bool __stdcall IsNotBmpExtension('),
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
         method(convert, 'static inline unsigned char FindComponentBits('),
         method(convert, 'NiDevImageConverter::PixelFormatBitLayout::PixelFormatBitLayout('),

@@ -24,6 +24,7 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 
 #include "NiDevImageConverter.h"
 #include "NiImageReader.h"
+#include "fnv_ni_stricmp.h"
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
 #include "texture_codec_smoke.inl"
@@ -120,6 +121,13 @@ int main()
     CheckPackedColors();
     CheckTextureCodec();
     CheckReaders();
+    assert(IsNifExtension(".NiF") && !IsNifExtension("file.nif"));
+    assert(NiDDSReader_CanReadFile(".Dds") && !NiDDSReader_CanReadFile(".dds1"));
+    assert(IsTgaExtension(".TARGA") && IsTgaExtension(".tGa") && !IsTgaExtension(""));
+    // The reconstructed name is inverted; 00A8E3F0 returns true on equality.
+    assert(IsNotBmpExtension(".BMP") && !IsNotBmpExtension(".dds"));
+    assert(NiStricmp("Key", "KEY") == 0 && NiStricmp("Key", "Key2") < 0);
+    assert(NiStricmp("shaderB", "ShaderA") > 0);
     using F = NiPixelFormat;
     const F* indexed[] = {&FnvPixel::Pal4, &FnvPixel::Pal4Alpha, &FnvPixel::Pal8, &FnvPixel::Pal8Alpha};
     for (unsigned i = 0; i < 4; ++i) {

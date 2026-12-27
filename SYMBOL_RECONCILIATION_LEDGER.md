@@ -8104,3 +8104,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
   Next: reader virtual methods, converter base and embedded NIF reader.
   Link log SHA256: f644cc4355cce6c284889d5e215c0daab27d4de2306e1ea5be8be51fff76bade.
+
+### 2026-12-27: Win32 NiSystem string comparison
+
+* PC 00AA1360 forwards to 00EC68E4 (_stricmp). Use the existing C++
+  NiStricmp provider across 15 caller units. 29 redirected calls plus
+  one already canonical, all 30 preserved. Checked the three inline
+  helpers against their enclosing routines and the remaining call sites
+  directly. Seven old spellings no longer needed.
+* 16 rebuilt objects, same external definitions, 983/984 external code
+  bodies unchanged. 00E82640 drops an integer temporary in both loops;
+  it still compares the handle at +0xC with the original name, pops both
+  arguments and tests for equality. Checked NIF, BMP, TGA and DDS suffix
+  comparisons with production code /Od and /O2, plus reader and DXT tests.
+* Strict ncmp27yd -> ncmp27ye: 117413 -> 117406 (-7), 150393 -> 150376
+  mentions, no additions. Same 525 duplicate names, 1384 startup names,
+  7197 sections / 3020 inputs. CRT and Gamebryo 0/0 passed. LNK1120.
+  Next: reader virtual dispatch and the converter's embedded NIF reader.
+  Link log SHA256: fbefd5de19a539a4b30b9e9202c6abff853d34d94eae7a87b1c9cad54ff28197.
