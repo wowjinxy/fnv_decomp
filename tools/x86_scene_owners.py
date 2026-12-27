@@ -1,0 +1,78 @@
+"""C40000 native Win32 owners; keep every variant's mapped entry points."""
+import hashlib
+
+from x86_curve_owners import definition
+
+
+BASE = 'src/staging/blk_00c40000_od'
+OWNER = BASE + '.cpp'
+EHS = BASE + '_ehs_ob1_noehsc_variant.cpp'
+OB1 = BASE + '_ob1_variant.cpp'
+HELPERS = BASE + '_ob1_variant_helpers_variant.cpp'
+RTM = BASE + '_ob1_variant_rtm_variant.cpp'
+VARIANTS = (EHS, OB1, HELPERS, RTM)
+
+# These include pre-existing empty reconstructions. Keep one definition;
+# do not confuse them with the differently cased mapped BSRangeNode methods.
+COMMON = (
+    'FUN_00a744a0::FUN_00a744a0(',
+    'void FUN_00c452a0_class::BSRangeNode_LinkObject(',
+    'void __thiscall FUN_00c452f0_cls::BSRangeNode_SaveBinary(',
+    'void __thiscall FUN_00c3a250_Obj::FUN_00c3a250(',
+    'bool __cdecl Runtime_ProcessEntries_00c5e010(',
+    'void __stdcall S_00c4ed70_Object::vfn_0018(',
+    'FUN_00c5fd30* Owner30::CreateMorphData(',
+) + tuple(f'void S_00c4ed70_Object::vfn_{slot:04x}(' for slot in range(0, 24, 4))
+POSITION = 'NiPSysPositionModifier::NiPSysPositionModifier('
+INIT = 'S_00c46530_Class* __thiscall S_00c46530_Class::FUN_00c46530('
+DTOR = 'FUN_00c504e0::~FUN_00c504e0('
+CAMERA = 'void Owner::BSSceneGraph_SetCameraScene('
+TRANSFORM = 'FUN_00c5f680::FUN_00c5f680('
+REMOVE = 'void FUN_00c5bef0_class::RemoveRange('
+ADD = 'unsigned int NiTArray<NiPointer<NiRefObject>, NiTNewInterface<NiPointer<NiRefObject> > >::Add('
+
+
+def redundant(path):
+    if path == EHS:
+        return COMMON + (POSITION, INIT.replace('thiscall ', 'thiscall\n'))
+    if path == OB1:
+        return COMMON + ('inline ' + REMOVE, 'template <> inline ' + ADD)
+    if path in (HELPERS, RTM):
+        return COMMON + (POSITION, DTOR, CAMERA, 'inline ' + REMOVE) + (
+            (TRANSFORM,) if path == RTM else ())
+    return ()
+
+
+def audited(text, path):
+    signatures = redundant(path)
+    if path == OWNER:
+        signatures = COMMON + (REMOVE, ADD)
+    if path == OB1:
+        signatures += (POSITION, INIT, DTOR, CAMERA, TRANSFORM)
+    return [definition(text, sig) for sig in signatures]
+
+
+PINS = {
+    OWNER: '5a1ccb1a9a0cc3234024d948afb2bcda3f2865b2761df3e3a8c5cd8079ec9efc',
+    EHS: '7976cc03ef462d620dc59a1cee4e3f08ae2dfe485ab7984366880835311a0be1',
+    OB1: '4aa1962bfd4291c27c0dd65e4c519ed247264204ee257fa542205690d6e34675',
+    HELPERS: 'b62ed2c6a308cda8ec6d5c4989a16c9b8d2d7fa58b1a3ee8b29cafa52fa19afd',
+    RTM: 'f55be2e6f7dcd56a2bb5bba1acd95d6a9dffdd645f53f50494229baf1107a3e7',
+}
+
+
+def scene_owners(text, path):
+    if path not in PINS:
+        return text
+    bodies = audited(text, path)
+    normalized = '\n'.join(' '.join(v.split()) for v in bodies)
+    if hashlib.sha256(normalized.encode()).hexdigest() != PINS[path]:
+        raise ValueError(f'Recheck C40000 ownership: {path}')
+    # C5FE30 allocates 0x1c bytes in the PC build (not the variants' 0x24).
+    # C5BA50 uses 2769's C5BEF0; C45830 uses 2769's C45E00 specialization.
+    for sig, body in zip(redundant(path), bodies):
+        declaration = ''
+        if sig.endswith(ADD):
+            declaration = body.split('{', 1)[0].strip().replace('inline ', '', 1) + ';'
+        text = text.replace(body, declaration + '\n' * body.count('\n'), 1)
+    return text

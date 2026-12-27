@@ -8531,3 +8531,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions). Startup unchanged 1383, 7202 sections; Gamebryo 0/0, CRT
   passed. Still LNK1120, 3020 inputs. Next: C40000 variants. x86 only.
   Link log SHA256: 6479b328a2e025485e780760b748d76c7fee4c574800ebf36caf1d71928b3a0f.
+
+### 2026-12-27: Win32 C40000 scene owners
+
+* 2769 owns common helpers including C5FE30 (PC allocates 28 bytes,
+  not 36). C45830 and C5BA50 now reach the existing Add and RemoveRange
+  implementations, not address arithmetic or recursive padding. 2771
+  retains the modifier constructor and C5F680 transfer. Kept unrelated
+  C5A9D0 and portal child layout differences for separate review.
+* Five units rebuilt. 1288 retained decorated routines matched prior
+  bytes and references. 2773's local GetAt was used via GetChild in its
+  redundant transfer; 2771 uses NiTArray. tools/test_x86_scene_owners.py
+  passed /Od and /O2 (growth, 28 valid removal intervals, recording
+  callees). No Bethesda module input changed. Gamebryo 0/0 and CRT passed.
+* Strict ncmp27zsf -> ncmp27zsg: duplicates 458 -> 438 (-20; 837 -> 774
+  diagnostics), unresolved 117152 unchanged (150013 -> 149923 mentions),
+  no added names. Startup 1383 unresolved unchanged, duplicates 16 -> 15;
+  7202 -> 7203 sections reaches NiPSysPositionModifier ctor at depth 5.
+  Its existing empty body and other empty methods are not validated
+  implementations. LNK1120 on 3020 inputs. Next: hkpWorld variants.
+  Link log SHA256: d314cc5613c9e16ff2062a03566ce84cc09b2b527a47c89348526d0877a30974.
