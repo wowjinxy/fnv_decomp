@@ -10649,3 +10649,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 checks passed: high and low flag combinations, zero or four legacy bytes, both reference masks, recording buffered challenge/flags order, light and value form regression. No game save tested. COFF verified stack cleanup, calls and unrelated code preservation. No modular members. CRT and Gamebryo 0/0 passed.
 * Strict Win32: 116057 -> 116043 unresolved, 146823 -> 146579 mentions (232 from the two TESForm names); 29 -> 28 reports on one duplicate name, no new diagnostic names and identical 1388 startup blockers. Next: paired caravan model receivers.
   Link log SHA256: 910453940490cf192db33c46d2cce14171dc0fbc7f711363f78ad25e82268dea.
+
+### 2026-12-28: Win32 placeable water and caravan model cleanup
+
+* 4FCBF0 adjusts -30h to 4FC240; 4FC270 destroys TESModel, then TESBoundObject. Their own missing implementations remain visible. Remove the competing explosion-local shell. 59BF40 and 59BF70 both subtract 3Ch but select distinct TESCaravanMoney and TESCaravanCard destructors via 59AF90 and 59A4C0. COFF confirmed the PC receiver offsets, unconditional typed destruction and global operator delete only on bit zero. Deck deletion 59B910 shares that free path, not the destructor.
+* /Od and /O2 recording tests: three receivers, exact owner, cleanup order and low/high flags, plus the existing water factory regression. Not in-game object destruction. Five units outside archives. CRT and Gamebryo 0/0 passed.
+* Strict Win32: 116043 -> 116028 unresolved (146564 mentions), 28 -> 26 duplicate reports on one remaining constructor, zero new names and identical 1388 startup blockers. Next: pathing avoid-node array entries.
+  Link log SHA256: edf2afd0fbb89b302148f71e438bfa199b1b4828dc0a85401f7c5d377115c0bb.
