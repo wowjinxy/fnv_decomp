@@ -40,6 +40,17 @@ ANIMATION = CORE + 'nianimation/'
 
 
 def interlocked_owners(text, path):
+    if path == 'src/bssystem/archive.cpp':
+        # 00AFD230 first clears the word. Keep the PC's guarded +158
+        # subobject retain, not an unconditional increment on the archive.
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(int);', '')
+        return edit(text, 'DAT_00fdf1c0(v + 4);', '_InterlockedIncrement(reinterpret_cast<volatile long*>(v + 4));')
+    if path == 'src/bsshader/bsshaderpplightingproperty.cpp':
+        text = block(text, '// @fnv 0x00b67260', 'struct NewObj\n{', '')
+        # The landscape setter 00B68660 still uses SmartPtr_00b67200.
+        return block(text, 'struct Container_00b67200\n{',
+                     'void __cdecl __Dummy_00b6fef0(void*, unsigned int);',
+                     '#include "fnv_win32_lighting_textures.inl"\n\n')
     if path == 'src/fallout_shared/bgsprimitive_ob1_variant.cpp':
         # 00F2EC28 -> 0045CEC0 -> 00401970 releases the member at +104.
         # The constructor's increment is not the destructor's operation.
