@@ -51,7 +51,47 @@ COPIES = {
 }
 
 
+# Compiler-equivalent local helpers (including base ctors/dtors). The
+# emitted vtable references and their targets agree with the owner.
+HELPERS = (
+    # Owner: niquattransform_h_unit.cpp
+    ('src/gamebryo2.2/corelibs/nianimation/nilookatinterpolator.cpp',
+     'inline bool NiQuatTransform::IsInvalid()',
+     '7322f8c89fe9bc76d285babecbd30d71a61cf1d12e9b1c9dc1eb046796a87bc2'),
+    # Owner: bgsprimitive.cpp
+    ('src/gamebryo2.2/corelibs/nimain/nigeometrydata.cpp',
+     '__declspec(noinline) inline bool NiColorA::operator!=(',
+     'e10967c790f9a54fb5f8834bd5022f9e262b38359e375aa2786e16d0c589b4af'),
+    # Owner: bsstrippsysdata.cpp
+    ('src/gamebryo2.2/corelibs/niparticle/nipsysdata_o2_variant.cpp',
+     'NiPSysData::NiPSysData() throw()',
+     '73c41c43e310d47251df592d4cc3fcc262bdeb964a12e933c6ce48244618bac5'),
+    # Owner: niskinpartition_decl_variant.cpp
+    ('src/gamebryo2.2/corelibs/nimain/niskinpartition_noehsc_variant.cpp',
+     'S_00a82050_Base::~S_00a82050_Base()',
+     '889829ee2e9aa29ae325b7c800236b8b57e5f4569fc01c60b71ef4ac71e050d7'),
+    # Owner: blk_00420000_od.cpp
+    ('src/staging/blk_00420000_od_rtti_variant.cpp',
+     'NavMeshArr::~NavMeshArr()',
+     '5b93debc0995503298ffdf68faacca29c2ab3efaab451adfcb19feb08ef2c924'),
+    # Owner: blk_00420000_od.cpp
+    ('src/staging/blk_00420000_od_rtti_variant.cpp',
+     'NiSpawnBase::NiSpawnBase()',
+     'b6e02e1250b13c5d98950e684f8bf919937ef117c924f6a2dfefd4ae9e150c05'),
+    # Owner: blk_006e0000_od.cpp
+    ('src/staging/blk_006e0000_od_iso_variant.cpp',
+     'FUN_006f4640::~FUN_006f4640()',
+     '9efd0c774a2a20cce7768f67daefcb0b9bb713622c31d99f434b405e379cc03d'),
+)
+
+
 def mapped_copies(text, path):
+    for variant, signature, digest in HELPERS:
+        if variant == path:
+            body = definition(text, signature)
+            if sha256(body.encode()).hexdigest() != digest:
+                raise ValueError(f'Changed local helper: {path}: {signature}')
+            text = edit(text, body, '')
     if path in COPIES:
         signature, digest = COPIES[path]
         body = definition(text, signature)

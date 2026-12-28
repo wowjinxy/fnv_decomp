@@ -9520,3 +9520,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT checks and standalone Gamebryo passed. Continue with duplicate
   compiler helpers; full game still does not link.
   Link log SHA256: 94826c0606bc53ae186fe018c3c3995260ed2deeaa6d7e1e612adaaa8aaed119.
+
+### 2026-12-27: Win32 transform, particle and local lifetime helpers
+
+* Six units, seven extra bodies: IsInvalid, colour inequality, particle
+  initialization, skin partition base destruction, spawn base, nav array
+  and 6F4640 cleanup. Compared code, relocation targets and vtable
+  entries. All 191 retained routines match; even the additional compiler
+  destructor bodies removed have identical providers. No mapped loss.
+* Transform sentinels and colour operators passed isolated /Od and /O2
+  checks. Strict Win32: 165 -> 159 duplicate names (296 -> 289 reports);
+  NiScreenTexture still supplies another colour inequality. Unresolved
+  117040 and startup unresolved 1383 unchanged. CRT and standalone
+  Gamebryo passed. No modular members changed; full link still blocked.
+  Check remaining colour copies and their BSMenu users separately.
+  Link log SHA256: dd41311d6e38c972883db24a60da76c59bac523e46767336b5413732c5acfe3a.
