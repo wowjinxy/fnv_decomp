@@ -369,6 +369,28 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path == 'src/bsshader/imagespaceshaderhdr_h_unit.cpp':
+        from x86_doors import edit
+        # HDRDownSample4: 010B4114[0] adjusts this by -6C and jumps
+        # to 010B4138[0]. The VC9 driver instead targets a void method
+        # on a separate type, losing both the deleting flags and result.
+        text = edit(text, '''struct FUN_00b90ca0_BaseB
+{
+    virtual void unk00();
+};''', '''struct FUN_00b90ca0_BaseB
+{
+    virtual ~FUN_00b90ca0_BaseB();
+};''')
+        start = text.index('// Adjustor thunk:', text.index('FUN_00b90ca0::~FUN_00b90ca0()'))
+        end = text.index('namespace fnv_00b90e60 {', start)
+        driver = text[start:end]
+        if driver.count('// @fnv ') != 1 or '// @fnv 0x00b90cd0' not in driver:
+            raise ValueError('Recheck HDR downsample secondary destructor')
+        text = edit(text, driver, '''// 00B90CD0 is emitted by the secondary virtual destructor.
+static_assert(sizeof(FUN_00b90ca0_BaseA) == 0x6c);
+static_assert(sizeof(FUN_00b90ca0) == 0xd0);
+
+''')
     if path == 'src/staging/blk_00ca0000_o2.cpp':
         from x86_doors import edit
         text = edit(text, '''struct SStringPtr

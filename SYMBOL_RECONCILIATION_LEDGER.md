@@ -10007,3 +10007,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1978 outside archives. All 66 retained routine bodies unchanged; only the deleting destructor relocation changed. test_x86_hk_handler /Od and /O2 passed both virtual deletions, plain destruction, release order and full 0x8050 size with instrumented surroundings. CRT and Gamebryo passed.
 * Strict link: 116,659 -> 116,652 unresolved (147,672 mentions), 137 -> 135 duplicate reports, 65 distinct duplicates, 1,391 startup unresolved, no additions. Next: separate the two remaining ThunkDerived shader owners.
   Link log SHA256: 690b98e56b4596bd3e54dc85d5a836600e4669d1d24b9281b6fcd8749adea7a9.
+
+### 2026-12-27: Win32 HDR downsample secondary deletion
+
+* PC 010B4114[0] adjusts by -6Ch at 00B90CD0 then jumps to 010B4138[0] (00B90CA0). Give the secondary base a virtual destructor instead of a void slot and remove the unrelated ThunkDerived driver. Both native vtables now reach the deleting destructor with the correct adjustment, flags and D0h sized NiMemObject delete. 97 retained code bodies unchanged. Base cleanup itself is still unresolved; this does not complete the shader vtables or address the separate blur object.
+* test_x86_hdr_downsample passed /Od and /O2 for both deleting slots and non-deleting destruction with instrumented bases and allocator. Rebuilt 174 and BSShader: 255 combinations duplicate-free with no added names. Eight libraries 5,571 -> 5,567 unresolved; with Gamebryo 5,464 -> 5,460. Standalone Gamebryo and CRT checks passed.
+* Strict link: 116,652 -> 116,648 unresolved (147,668 mentions), 65 -> 64 distinct duplicates (135 -> 134 reports), 1,391 startup unresolved. No additions. Next: redundant secondary adjustor drivers emitted by multiple compiler variants.
+  Link log SHA256: abccf4c120199a8ade4c2a0a3a0ae8d6c3f0f38dd631d0c20c102c0191f02b48.
