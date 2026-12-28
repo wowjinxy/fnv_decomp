@@ -10601,3 +10601,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Recording /Od and /O2 tests: both references and bases released in order, correct size and owner, flags 0..3 and boundary intact. CRT and standalone Gamebryo 0/0 passed, no archive members changed.
 * Strict Win32: 116135 -> 116132 unresolved (146900 mentions), 2 -> 1 duplicate names (38 -> 37 reports), AdjDerived retired from duplicates, zero additions, identical 1388 startup blockers. Only Derived still collides across 38 units. Next: verified blur variants and mesh entries. No game image yet.
   Link log SHA256: 749b4b072a197a452daa7730fd1ff39db87f5aec0d16549db2944fca6bcf2aa9.
+
+### 2026-12-28: Win32 storage mesh container destruction
+
+* D4BDF0 -> D4BE00 subtracts 10h; D4B400 releases child references in order, followed by the child pointer buffer, D4BD60 ushort and 56-byte record arrays, and the shape collection base. Shared inherited layout checks +34h, +40h, +60h and size at +4. Kept the D4B400 virtual destructor and secondary entry in the final COFF and verified the new base destructor is virtual.
+* Recording heap /Od and /O2 cover all 32 flag/ownership combinations, exact byte counts and callback order. No archive members changed. CRT and Gamebryo 0/0 passed. Strict Win32: 116132 -> 116128 unresolved, 146896 mentions, 37 -> 36 duplicate reports, same single duplicate name and 1388 startup blockers. No new names. Next: phantom viewer world callbacks. No functional game executable yet.
+  Link log SHA256: 10922cc88f68f3a7104a81521977488a2425c17dc56f257fb059510564e7b2d6.
