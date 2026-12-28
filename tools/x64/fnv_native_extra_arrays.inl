@@ -7,6 +7,7 @@
 #include "NiStringsExtraData.h"
 #include "fnv_native_allocator.h"
 #if defined(_M_IX86)
+#include "fnv_win32_switch_strings.h"
 #include "NiViewerStrings.h"
 #include "NiAVObject.h"
 #endif
@@ -26,7 +27,11 @@ const NiRTTI kColor("NiColorExtraData", &kExtra);
 const NiRTTI kIntegers("NiIntegersExtraData", &kExtra);
 #endif
 const NiRTTI kStrings("NiStringsExtraData", &kExtra);
+#if defined(_M_IX86)
+const NiRTTI kSwitchStrings("NiSwitchStringExtraData", &kExtra); // 00FB62A0
+#else
 const NiRTTI kSwitchStrings("NiSwitchStringExtraData", &kStrings);
+#endif
 const NiRTTI kVector("NiVectorExtraData", &kExtra);
 const NiRTTI kVertWeights("NiVertWeightsExtraData", &kExtra);
 
@@ -177,7 +182,11 @@ void NiStream::ReadStreamString(char*& text)
 {
     unsigned size;
     ReadStreamValue(*this, size);
+#if defined(_M_IX86)
+    if (static_cast<int>(size) <= 0) { // 00A64CE0: signed length
+#else
     if (!size) {
+#endif
         text = nullptr;
         return;
     }
@@ -196,19 +205,18 @@ void NiStream::WriteStreamString(const char* text)
     WriteExtraArray(*this, text, static_cast<unsigned>(size));
 }
 
-NiStringsExtraData::~NiStringsExtraData() { FreeStrings(); }
-void NiStringsExtraData::FreeStrings()
+namespace {
+void FreeExtraStrings(char**& values, unsigned& count)
 {
-    for (unsigned i = 0; i < m_uiSize; ++i)
-        FnvMemory::Free(m_ppcValue[i]);
-    FnvMemory::Free(m_ppcValue);
-    m_uiSize = 0;
-    m_ppcValue = nullptr;
+    for (unsigned i = 0; i < count; ++i)
+        FnvMemory::Free(values[i]);
+    FnvMemory::Free(values);
+    count = 0;
+    values = nullptr;
 }
 
-namespace {
-template<class Fill>
-void SetExtraStrings(NiStringsExtraData& object, unsigned count, Fill fill)
+template<class T, class Fill>
+void SetExtraStrings(T& object, unsigned count, Fill fill)
 {
     auto** data = AllocateExtra<char*>(count);
     unsigned initialized = 0;
@@ -225,50 +233,49 @@ void SetExtraStrings(NiStringsExtraData& object, unsigned count, Fill fill)
     object.m_ppcValue = data;
     object.m_uiSize = count;
 }
-}
 
-const NiRTTI* NiStringsExtraData::GetRTTI() const { return &kStrings; }
-void NiStringsExtraData::LoadBinary(NiStream& stream)
+template<class T>
+void LoadExtraStrings(T& object, NiStream& stream)
 {
-    NiExtraData::LoadBinary(stream);
+    object.NiExtraData::LoadBinary(stream);
     unsigned count;
     ReadStreamValue(stream, count);
     CheckStreamCount(stream, count, sizeof(unsigned), 0x100000);
-    SetExtraStrings(*this, count, [&](unsigned) {
+    SetExtraStrings(object, count, [&](unsigned) {
         char* item = nullptr;
         stream.ReadStreamString(item);
         return item;
     });
 }
 
-void NiStringsExtraData::SaveBinary(NiStream& stream)
+template<class T>
+void SaveExtraStrings(T& object, NiStream& stream)
 {
-    NiExtraData::SaveBinary(stream);
-    WriteStreamValue(stream, m_uiSize);
-    for (unsigned i = 0; i < m_uiSize; ++i)
-        stream.WriteStreamString(m_ppcValue[i]);
+    object.NiExtraData::SaveBinary(stream);
+    WriteStreamValue(stream, object.m_uiSize);
+    for (unsigned i = 0; i < object.m_uiSize; ++i)
+        stream.WriteStreamString(object.m_ppcValue[i]);
 }
 
-bool NiStringsExtraData::IsEqual(NiObject* other) const
+template<class T>
+bool EqualExtraStrings(const T& lhs, const T& rhs)
 {
-    if (!other || other->GetRTTI() != GetRTTI())
+    if (lhs.m_uiSize != rhs.m_uiSize)
         return false;
-    const auto& rhs = *static_cast<NiStringsExtraData*>(other);
-    if (m_uiSize != rhs.m_uiSize)
-        return false;
-    for (unsigned i = 0; i < m_uiSize; ++i) {
-        const char* a = m_ppcValue[i];
+    for (unsigned i = 0; i < lhs.m_uiSize; ++i) {
+        const char* a = lhs.m_ppcValue[i];
         const char* b = rhs.m_ppcValue[i];
         if (a != b && (!a || !b || std::strcmp(a, b)))
             return false;
     }
     return true;
 }
-void NiStringsExtraData::CopyMembers(NiStringsExtraData* dest, void*)
+
+template<class T>
+void CopyExtraStrings(T& dest, char* const* values, unsigned count)
 {
-    dest->SetName(m_kName);
-    SetExtraStrings(*dest, m_uiSize, [&](unsigned i) -> char* {
-        const auto* text = m_ppcValue[i];
+    SetExtraStrings(dest, count, [&](unsigned i) -> char* {
+        const auto* text = values[i];
         if (!text)
             return nullptr;
         const auto bytes = static_cast<unsigned>(std::strlen(text) + 1);
@@ -276,6 +283,23 @@ void NiStringsExtraData::CopyMembers(NiStringsExtraData* dest, void*)
         std::memcpy(copy, text, bytes);
         return copy;
     });
+}
+}
+
+NiStringsExtraData::~NiStringsExtraData() { FreeStrings(); }
+void NiStringsExtraData::FreeStrings() { FreeExtraStrings(m_ppcValue, m_uiSize); }
+const NiRTTI* NiStringsExtraData::GetRTTI() const { return &kStrings; }
+void NiStringsExtraData::LoadBinary(NiStream& stream) { LoadExtraStrings(*this, stream); }
+void NiStringsExtraData::SaveBinary(NiStream& stream) { SaveExtraStrings(*this, stream); }
+bool NiStringsExtraData::IsEqual(NiObject* other) const
+{
+    return other && other->GetRTTI() == GetRTTI() &&
+        EqualExtraStrings(*this, *static_cast<NiStringsExtraData*>(other));
+}
+void NiStringsExtraData::CopyMembers(NiStringsExtraData* dest, void*)
+{
+    dest->SetName(m_kName);
+    CopyExtraStrings(*dest, m_ppcValue, m_uiSize);
 }
 NiObject* NiStringsExtraData::MakeClone(CloningProcess& cloning) { return CreateClone_00a94990(&cloning); }
 NiStringsExtraData* NiStringsExtraData::CreateClone_00a94990(void* cloning)
@@ -289,6 +313,51 @@ void NiStringsExtraData::GetViewerStrings(NiViewerStringsArray* strings)
     ViewExtraArray(*this, strings, "m_ppcValue[i]");
 }
 
+#if defined(_M_IX86)
+NiSwitchStringExtraData::~NiSwitchStringExtraData() { FreeStrings(); }
+void NiSwitchStringExtraData::FreeStrings() { FreeExtraStrings(m_ppcValue, m_uiSize); }
+const NiRTTI* NiSwitchStringExtraData::GetRTTI() const { return &kSwitchStrings; }
+void NiSwitchStringExtraData::LoadBinary(NiStream& stream)
+{
+    LoadExtraStrings(*this, stream);
+    ReadStreamValue(stream, m_iIndex);
+}
+void NiSwitchStringExtraData::SaveBinary(NiStream& stream)
+{
+    SaveExtraStrings(*this, stream);
+    WriteStreamValue(stream, m_iIndex);
+}
+bool NiSwitchStringExtraData::IsEqual(NiObject* other) const
+{
+    auto* rhs = SameType<NiSwitchStringExtraData>(other, kSwitchStrings);
+    return rhs && m_iIndex == rhs->m_iIndex && m_uiSize == rhs->m_uiSize &&
+        (m_ppcValue == rhs->m_ppcValue ||
+         (m_ppcValue && rhs->m_ppcValue && EqualExtraStrings(*this, *rhs)));
+}
+NiObject* NiSwitchStringExtraData::MakeClone(CloningProcess& cloning)
+{
+    auto copy = std::make_unique<NiSwitchStringExtraData>();
+    CopyMembers_00a7b330(copy.get(), &cloning);
+    // 00A937A0: normalize only when cloning, never during a round trip.
+    if (m_ppcValue && m_uiSize) {
+        if (m_iIndex >= 0 && m_iIndex < static_cast<int>(m_uiSize))
+            copy->m_iIndex = m_iIndex;
+        CopyExtraStrings(*copy, m_ppcValue, m_uiSize);
+    }
+    return copy.release();
+}
+void NiSwitchStringExtraData::GetViewerStrings(NiViewerStringsArray* strings)
+{
+    ViewExtraName(strings, m_kName);
+    AppendNativeViewerTitle(strings, kSwitchStrings);
+    AppendViewerString(*strings, NiGetViewerString_00a7d510("m_uiSize", m_uiSize));
+    for (unsigned i = 0; i < m_uiSize; ++i)
+        AppendViewerString(*strings, NiGetViewerString_00a7d5e0("m_ppcValue[i]", m_ppcValue[i]));
+    AppendViewerString(*strings, NiGetViewerString_00a7d4d0("m_iIndex", m_iIndex));
+}
+namespace {
+using SwitchStrings = NiSwitchStringExtraData;
+#else
 namespace {
 class SwitchStrings final : public NiStringsExtraData {
     unsigned selected = UINT_MAX;
@@ -317,6 +386,7 @@ public:
     }
 };
 
+#endif
 // 00a92110 and 00a894f0 read three components before 5.0.0.14.
 void ReadFour(NiStream& stream, float (&values)[4])
 {

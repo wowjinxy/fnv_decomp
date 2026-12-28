@@ -35,7 +35,6 @@ EXTRA = {
     MAIN + 'niintegerextradata.cpp': ('result, reinterpret_cast<void*>(argument)',
                                       'result, reinterpret_cast<CloningProcess*>(argument)'),
     MAIN + 'niintegersextradata_o2_variant.cpp': ('pDest, pCloning', 'pDest, static_cast<CloningProcess*>(pCloning)'),
-    MAIN + 'niswitchstringextradata.cpp': ('pDest, kCloning', 'pDest, static_cast<CloningProcess*>(kCloning)'),
 }
 
 

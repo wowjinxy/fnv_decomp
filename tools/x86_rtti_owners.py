@@ -44,6 +44,7 @@ OWNERS = {
         ('011f5b78', 'NiVertWeightsExtraData', 'NiExtraData', None),
         ('011f5d00', 'Ni2DBuffer', 'NiObject', None),
         ('011f5e84', 'NiVectorExtraData', 'NiExtraData', 'NiVectorExtraData_ms_RTTI'),
+        ('011f5eac', 'NiSwitchStringExtraData', 'NiExtraData', 'NiSwitchStringExtraData_ms_RTTI'),
         ('011f5ebc', 'NiStringsExtraData', 'NiExtraData', 'NiStringsExtraData_ms_RTTI'),
         ('011f5f24', 'NiIntegersExtraData', 'NiExtraData', None),
         ('011f5f2c', 'NiIntegerExtraData', 'NiExtraData', None),
@@ -79,6 +80,18 @@ def viewer_type(text, cls, old):
 
 
 def consumers(text, path):
+    if path == MAIN + 'niswitchstringextradata.cpp':
+        # Keep the unrelated 00A918E0 destructor between switch routines.
+        text = block(text, 'extern NiRTTI NiSwitchStringExtraData_ms_RTTI;',
+                     'void __cdecl ReleaseObjectArray(void*);', '')
+        head, marker, tail = text.partition('// NiExtraData viewer strings are not yet declared by the shared header.')
+        addresses = [line.split()[2] for line in tail.splitlines() if line.startswith('// @fnv ')]
+        if not marker or addresses != ['0x00a93a60', '0x00a93680', '0x00a937a0',
+                                        '0x00a939d0', '0x00a938d0', '0x00a93930']:
+            raise ValueError('Review NiSwitchStringExtraData ownership')
+        if not tail.rstrip().endswith('NiBinaryStreamLoad(kStream.m_pkIstr, &m_uiIndex, 1);\n}'):
+            raise ValueError('Unexpected code after NiSwitchStringExtraData::LoadBinary')
+        return head
     if path == MAIN + 'niintegersextradata_o2_variant.cpp':
         # 00A99940 returns 011F5F24, the descriptor itself, not the
         # address of a string variable. The native virtual is its owner.

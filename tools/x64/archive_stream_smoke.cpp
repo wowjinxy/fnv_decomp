@@ -55,6 +55,8 @@
 #include "archive_nif_test_stream.inl"
 #if defined(_M_IX86)
 #include "fnv_win32_bswarray.h"
+#include "fnv_win32_switch_strings.h"
+#include "archive_clone_map_test.h"
 #include "fnv_native_tes_array.inl"
 #endif
 
@@ -66,8 +68,8 @@ void ClearArchiveTables();
 void NiStream__SDMInit();
 void NiStream__SDMShutdown();
 NiObject* NiNode_CreateObject();
-// The payload clones do not look up scene pointers. Keep the same map
-// prefix as the scene clone context; a map access would fail this test.
+// Only clones whose PC implementations register a copy get a destination
+// map. The separate processed map must remain unused by these payloads.
 class CloningProcess {
 public:
     void* clones = nullptr;
@@ -312,10 +314,24 @@ bool CheckExtraData(NiStream& stream, NiBinaryStream& input, const char* name, c
         CHECK(output.bytes == payload);
         if (checkClone) {
             CloningProcess context;
+#if defined(_M_IX86)
+            CloneTestTable destinations;
+            auto* sw = dynamic_cast<NiSwitchStringExtraData*>(object.m_pObject);
+            if (sw)
+                context.clones = &destinations;
+#endif
             NiPointer<NiObject> copy(object->MakeClone(context));
             CHECK(copy.m_pObject && copy.m_pObject != object.m_pObject);
             CHECK(copy->IsEqual(object.m_pObject) && object->IsEqual(copy.m_pObject));
             // A deep copy must survive mutation and destruction of the source.
+#if defined(_M_IX86)
+            if (sw) {
+                CHECK(destinations.assigned == 1 && destinations.entries[0].m_key == sw);
+                CHECK(destinations.entries[0].m_val == copy.m_pObject);
+                sw->m_ppcValue[0][0] = '#';
+                CHECK(!sw->IsEqual(copy.m_pObject));
+            }
+#endif
             if (auto* raw = dynamic_cast<NiBinaryExtraData*>(object.m_pObject))
                 raw->m_pData[0] ^= 1;
             if (auto* numbers = dynamic_cast<NiIntegersExtraData*>(object.m_pObject))
@@ -352,6 +368,74 @@ bool CheckExtraViewer(NiObject& object, const char* const (&expected)[N])
         _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
     }
     return match;
+}
+
+bool CheckSwitchStrings(NiStream& stream)
+{
+    {
+        const Bytes empty{255,255,255,255, 0,0,0,0, 0,0,0,0};
+        NifTestStream input(empty);
+        NiPointer<NiObject> original(NiSwitchStringExtraData_CreateObject());
+        stream.m_pkIstr = &input;
+        original->LoadBinary(stream);
+        stream.m_pkIstr = nullptr;
+        CloneTestTable table;
+        CloningProcess cloning{&table, nullptr};
+        NiPointer<NiObject> owner(original->MakeClone(cloning));
+        auto* copy = dynamic_cast<NiSwitchStringExtraData*>(owner.m_pObject);
+        CHECK(copy && !copy->m_uiSize && !copy->m_ppcValue && copy->m_iIndex == -1);
+        CHECK(!copy->IsEqual(original.m_pObject));
+        const Bytes negative{255,255,255,255, 1,0,0,0, 'X'};
+        NifTestStream strings(negative);
+        stream.m_pkIstr = &strings;
+        char* text = nullptr;
+        stream.ReadStreamString(text);
+        CHECK(!text && strings.GetPosition() == 4);
+        stream.ReadStreamString(text);
+        CHECK(text && !std::strcmp(text, "X") && strings.GetPosition() == negative.size());
+        _NiFree_00aa10f0(text);
+        stream.m_pkIstr = nullptr;
+    }
+    for (int index : {-2, -1, 0, 1, 2}) {
+        Bytes data{0,0,0,0, 2,0,0,0, 2,0,0,0,'A','B', 0,0,0,0};
+        Put32(data, static_cast<unsigned>(index));
+        NifTestStream input(data);
+        NiPointer<NiObject> original(NiSwitchStringExtraData_CreateObject());
+        auto* sw = dynamic_cast<NiSwitchStringExtraData*>(original.m_pObject);
+        CHECK(sw && !sw->m_ppcValue && !sw->m_uiSize && sw->m_iIndex == -1);
+        CHECK(!std::strcmp(sw->GetRTTI()->m_pkBaseRTTI->m_pcName, "NiExtraData"));
+        stream.m_pkIstr = &input;
+        sw->LoadBinary(stream);
+        stream.m_pkIstr = nullptr;
+        CHECK(sw->m_iIndex == index && sw->m_uiSize == 2 && !sw->m_ppcValue[1]);
+        NifTestOutput out;
+        stream.m_pkOstr = &out;
+        sw->SaveBinary(stream);
+        stream.m_pkOstr = nullptr;
+        CHECK(out.bytes == data);
+        CloneTestTable table;
+        CloningProcess cloning{&table, nullptr};
+        NiPointer<NiObject> owner(sw->MakeClone(cloning));
+        auto* copy = dynamic_cast<NiSwitchStringExtraData*>(owner.m_pObject);
+        CHECK(copy && table.assigned == 1 && table.entries[0].m_val == copy);
+        CHECK(copy->m_iIndex == ((index >= 0 && index < 2) ? index : -1));
+        CHECK(copy->m_kName.m_kHandle == sw->m_kName.m_kHandle);
+        CHECK(copy->m_ppcValue != sw->m_ppcValue && copy->m_ppcValue[0] != sw->m_ppcValue[0]);
+        CHECK(!copy->m_ppcValue[1] && !std::strcmp(copy->m_ppcValue[0], "AB"));
+        CHECK(copy->IsEqual(sw) == (index == copy->m_iIndex));
+        if (index == -2) {
+            const char* const lines[] = {
+                "--- NiExtraData ---", "m_pcName = Name", "--- NiSwitchStringExtraData ---",
+                "m_uiSize = 2", "m_ppcValue[i] = AB", "m_ppcValue[i] = NULL", "m_iIndex = -2"
+            };
+            CHECK(CheckExtraViewer(*sw, lines));
+        }
+        sw->m_iIndex = copy->m_iIndex;
+        sw->SetName(NiFixedString("Different"));
+        CHECK(sw->IsEqual(copy));
+    }
+    std::puts("Switch strings: signed selections, name, viewer, nullable entries and independent copies passed.");
+    return true;
 }
 
 bool CheckWeightArray()
@@ -437,6 +521,7 @@ bool SyntheticExtraData()
 #if defined(_M_IX86)
     const auto beforeWeights = NiRefObject::ms_lObjectCount;
     CHECK(CheckWeightArray());
+    CHECK(CheckSwitchStrings(stream));
     CHECK(beforeWeights == NiRefObject::ms_lObjectCount);
 #endif
     struct Case {

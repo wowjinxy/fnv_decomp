@@ -11082,3 +11082,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 20 Win32 units and native extra-data support. Checked object relocations; test_x86_clone_map.py /Od and /O2 passed with instrumented collision, replacement, counts, self and borrowed targets. Archive stream smoke (18 payloads), CRT checks and 53 descriptor chains passed. Rebuilt NiObject.lib: Gamebryo 14 still links; 8+14 unchanged at 5,421 unresolved and no duplicates.
 * Strict Win32 3,020 inputs: 115,215 -> 115,201 unresolved (-14, none added), 145,580 -> 145,554 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: NiSwitchStringExtraData parent, signed index and deep clone with real registration.
   Link log SHA256: bf96f6dde322367782fa91c3c04f017a8d7fe55d9077afe756c48e0b99af9a49.
+
+### 2026-12-28: Win32 switch-string type, selection and nullable clones
+
+* PC 00FB62A0 constructs 011F5EAC with parent 011F4A80 (NiExtraData), not NiStringsExtraData. Retained the unrelated 00A918E0 body and relocations. Native Win32 factory now owns the 0x18 object and its viewer. 00A93930/9D0 preserve the signed selection; 00A938D0 -> 00A937A0 registers the copy, retains its name, copies nullable strings and normalizes invalid selection to -1 only on cloning. 00A64CE0 treats non-positive string lengths as null. Existing stream bounds retained.
+* Two Win32 units and native extra-data support rebuilt. Archive smoke passed: 18 round trips, name and independent storage, empty list, selections -2 through 2, nullable entries, negative length followed by valid length, mutation, truncated reads, viewer and lifetime. Verified 54 unique native descriptor chains, CRT checks and Gamebryo 14.
+* Strict Win32 3,020 inputs: 115,201 -> 115,193 unresolved (-8, none added), 145,554 -> 145,540 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: checked interlocked calls in animation and the portal constructor unwind path.
+  Link log SHA256: 7bd30d65c4ab31f5e3f82df3f60193ded0e38062a190e495d2dcf8c6805bb1c7.
