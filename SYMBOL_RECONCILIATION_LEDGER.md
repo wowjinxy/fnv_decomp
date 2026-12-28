@@ -11103,3 +11103,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 0139 and 0214. All surviving shader methods unchanged after resolving local labels. test_x86_lighting_textures.py /Od and /O2 passed on the production routines with callback instrumentation. Rebuilt BSShader (106) and BSSystem (23). Compared both sides of all 255 Bethesda combinations: no additions or duplicates. Eight libraries 5,528 -> 5,521 and 8+14 5,421 -> 5,414 (-7 each). Gamebryo standalone still links. 54 RTTI links and CRT checks passed.
 * Strict Win32 3,020 inputs: 115,176 -> 115,171 unresolved (-5, none added), 145,521 -> 145,514 mentions. Two remaining import spellings have additional callers outside these libraries. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: 00A5FE30 / 00A5FF10 string and parent ownership, grass task and Havok counters.
   Link log SHA256: 0373f280602b1c05608f2b604f5b1871a0f5ce90e6c029a1dcfa1a091b305ba5.
+
+### 2026-12-28: Win32 animation, source texture, grass and shape retain paths
+
+* PC 00A30160 retains +4 in each 0x30-byte element. 00A5FE30 and 00A5FF10 keep separate string (-8) and parent (+4, parent stored at +3C) reference counts. 00A5D4E0, 00B66850 and 00B669F0 decrement the global live count. 00B61980 calls 00B60280 on the grass task (+8); 00B60750 retains its returned object (+4), not a free. Checked 00CA47A0 pair replacement, 00CBA110 name decrement and 00CAC4B0 shape retain (+C then +4).
+* Rebuilt four non-library files. Eleven methods changed after resolving local labels; no other code changes or external entry losses. test_x86_task_counts.py /Od and /O2 passed on extracted methods with instrumented storage: array stride, adjacent words, grass getter guard/null/live, task retain and pair self/release/replacement. Verified 54 RTTI links, CRT checks and Gamebryo 14.
+* Strict Win32 3,020 inputs: 115,171 -> 115,166 unresolved (-5, none added), 145,514 -> 145,503 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: remaining 00FDF1C0/4 users in controller sequence, D3D, shader and particle units.
+  Link log SHA256: 2db8857fafed94b3f6470340766ede7ce7f072618d214deb2913b58335929132.

@@ -39,6 +39,65 @@ def atomic(text, operand, increment=False, count=1):
 ANIMATION = CORE + 'nianimation/'
 
 
+def texture_and_task_counts(text, path):
+    if path == ANIMATION + 'nimultitargettransformcontroller_noehsc_variant.cpp':
+        # 00A30160: retain each blend interpolator in the new array.
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(void*);',
+                    'static_assert(sizeof(FUN_00a409b0_class) == 0x30);')
+        text = edit(text, '        void(__stdcall * fn)(void*) = DAT_00fdf1c0;\n', '')
+        return edit(text, 'fn((char*)m_pkBlendInterpolators + 4 + i * 0x30);',
+                    '_InterlockedIncrement(reinterpret_cast<volatile long*>(\n'
+                    '                reinterpret_cast<char*>(m_pkBlendInterpolators) + 4 + i * sizeof(FUN_00a409b0_class)));')
+    if path == STAGE + '00a40000_o2.cpp':
+        # 00A5D4E0 decrements the live object count. 00A5FE30 and
+        # 00A5FF10 distinguish the string header from the parent object.
+        text = edit(text, 'extern char DAT_011f4400;', '')
+        text = edit(text, 'FnvWin32InterlockedDecrement((long volatile*)&DAT_011f4400);',
+                    '_InterlockedDecrement(reinterpret_cast<volatile long*>(&::NiRefObject::ms_lObjectCount));')
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(void*);', '')
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c4)(void*);', '')
+        text = edit(text, '        void(__stdcall * release)(void*) = DAT_00fdf1c4;\n', '')
+        text = atomic(text, 'value - 8', increment=True)
+        for arg in ('*fixed', 'value'):
+            text = edit(text, f'release({arg} - 8);',
+                        f'_InterlockedDecrement(reinterpret_cast<volatile long*>({arg} - 8));')
+        text = block(text, 'typedef long(__stdcall* RefCounter)(volatile long*);', 'struct RefCounted\n{', '')
+        text = edit(text, '    RefCounter release = DAT_00fdf1c4;',
+                    '    static_assert(offsetof(Texture, m_pParent) == 0x3c);')
+        text = edit(text, 'release((volatile long*)((char*)previous + 4))',
+                    '_InterlockedDecrement((volatile long*)((char*)previous + 4))')
+        text = edit(text, 'release((volatile long*)(value - 8));',
+                    '_InterlockedDecrement((volatile long*)(value - 8));')
+        return edit(text, 'DAT_00fdf1c0((volatile long*)((char*)parent + 4));',
+                    '_InterlockedIncrement((volatile long*)((char*)parent + 4));')
+    if path == STAGE + '00b60000_o2.cpp':
+        # 00B66850 and 00B669F0. The B61Loaded task is instead retained
+        # via 00B60280 at +8. Its GetObject result uses +4 (00B60750).
+        text = edit(text, 'extern long volatile DAT_011f4400;', '')
+        text = edit(text, 'extern volatile long DAT_011f4400;', '')
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c4)(void*);', '')
+        text = edit(text, 'DAT_00fdf1c4((void*)&DAT_011f4400);', 'FnvWin32InterlockedDecrement(&DAT_011f4400);')
+        text = edit(text, '&DAT_011f4400)', 'reinterpret_cast<volatile long*>(&::NiRefObject::ms_lObjectCount))', 2)
+        text = block(text, '//   call dword ptr [0x00fdf1c0]', 'struct FUN_00b60750_owner',
+                     '//   call InterlockedIncrement on the returned object at +4.\n')
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(void*);',
+                    'static_assert(offsetof(FUN_00b60750_owner, unk250) == 0x250);\n'
+                    'static_assert(offsetof(FUN_00b60750_owner, unk258) == 0x258);')
+        text = edit(text, 'DAT_00fdf1c0((void*)&m_ref);',
+                    'static_assert(offsetof(FnvB60280Ref, m_ref) == 8);\n        _InterlockedIncrement(&m_ref);')
+        return atomic(text, '(char*)block + 4', increment=True)
+    if path == STAGE + '00ca0000_o2.cpp':
+        # 00CA47A0 reference pair; 00CBA110 name storage; 00CAC4B0
+        # attaches the proxy's shape, not the world object itself.
+        text = edit(text, 'extern int(__stdcall* DAT_00fdf1c4)(void*);', '', 2)
+        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(void*);', '')
+        text = atomic(text, '(char*)p + 4')
+        text = atomic(text, '(char*)m_iWordAt00 + 4', increment=True)
+        text = atomic(text, '(char*)p - 8')
+        return atomic(text, '&pkHolder->m_pkShape->m_iRefCount', increment=True)
+    return text
+
+
 def interlocked_owners(text, path):
     if path == 'src/bssystem/archive.cpp':
         # 00AFD230 first clears the word. Keep the PC's guarded +158
@@ -133,6 +192,7 @@ def interlocked_owners(text, path):
 
 
 def native_refcounts(text, path):
+    text = texture_and_task_counts(text, path)
     text = interlocked_owners(text, path)
     text = native_heap(text, path)
     # KERNEL32 entries 00FDF1C0/4. A string's count is two words before
