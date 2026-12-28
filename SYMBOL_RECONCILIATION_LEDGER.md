@@ -10548,3 +10548,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 /Od and /O2 isolated tests passed for missing allocation, reuse, size truncation, untouched backing storage, light and pass release, seven-slot order and repeat cleanup. All four units built. BSShader rebuilt (106 objects); all 255 Bethesda combinations duplicate-free and no additions. Eight libraries 5559 -> 5548 unresolved; with Gamebryo 5452 -> 5441. Standalone Gamebryo (14 providers) 0/0.
 * Strict link: 116260 -> 116236 unresolved, 7 -> 6 duplicate names, 52 -> 51 reports, 1388 startup blockers unchanged. No additions. CRT checks and runtime initializer passed. No game executable or rendering claim. Next: CRT exit ownership and residual compiler-generated entries.
   Link log SHA256: 02cb49b8dac0699094f468512355a7212c30fa459a849fa7b082448bf25a2820.
+
+### 2026-12-28: Win32 CRT quick-return owner
+
+* PC ECCF00 calls ECCD99(0,1,1), skips the on-exit table and returns instead of terminating. The PC terminator range is empty. The native /MT build already provides _c_exit via libucrt.lib(exit.obj); use process.h instead of the legacy duplicate body and its unresolved private doexit. The unrelated ECE2F0 body and references were unchanged. The staging object is outside the modular archives.
+* The first combined shutdown harness faulted during repeated termination. Separate /Od and /O2 child processes for _c_exit and _cexit returned after zero and one registered callbacks respectively, then exited via ExitProcess. CRT ownership/initializer and 14-provider Gamebryo checks passed (0/0).
+* Strict 3020-object link: 116236 -> 116235 unresolved, 6 -> 5 duplicates, 51 -> 50 duplicate reports. Only _doexit and the duplicate __c_exit disappeared; 1388 startup blockers unchanged. Game remains unlinked. Next: actor base and creature construction, string helpers and remaining adjustment entries.
+  Link log SHA256: f157375c84c3a41358275d8f6bc6311c0e9802bcf4bb57c6f1f9abcf4d5bfb0c.

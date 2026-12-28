@@ -399,6 +399,19 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path == 'src/staging/blk_00ec0000_o2.cpp':
+        from x86_doors import edit
+        # ECCF00 calls the old CRT's private doexit(0, quick=1, return=1).
+        # /MT already provides the matching public entry in libucrt(exit.obj).
+        return edit(text, '''extern "C" void __cdecl doexit(int code, int quick, int retcaller);
+
+// @fnv 0x00eccf00
+// src: COMMUNITY 0x00eccf00
+extern "C" void __cdecl _c_exit(void)
+{
+    doexit(0, 1, 1);
+}''', '''// PC 00ECCF00: _c_exit is owned by the selected static runtime.
+#include <process.h>''')
     if path == 'src/bsshader/mtrenderingsystem_o2_variant.cpp':
         from x86_doors import edit
         # 00BA3587: [esp+D8h] is the +C0h slot of the culler at esp+18h.
