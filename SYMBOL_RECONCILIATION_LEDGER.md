@@ -10084,3 +10084,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt both non-archive units. Verified slot targets and Win32 argument cleanup. test_x86_box_shape passed /Od and /O2 with both units' value operations, including all eight sign choices, signed zero, packed IDs, out-of-order/empty indices, buffer guards, radius and unmodified weld data. This does not instantiate the abstract box. CRT and independent Gamebryo passed.
 * Strict link: 51 -> 50 duplicates (109 -> 108 reports), 116,629 -> 116,619 unresolved (147,582 mentions), 1,390 startup unchanged. No additions. Next: LAND initializer ownership.
   Link log SHA256: 14cfe54b1b6e7eb67b5a18ba2ac01229938a92573c026c7a418898a0bd87ce2f.
+
+### 2026-12-28: Win32 LAND static buffers
+
+* Keep the mapped 00533420 initializer in 1023 and retire only the unmapped copy from 1024. Share the PC zero-fill guard 011C9EFC and count 011C9F00 between 533120/533260 and the initializer. Give the same owner to the quadrant offsets, four position arrays and five buffers; 53E001 reads the shared index list and 53727A copies 2312 bytes from the same UVs. 533CD3 calls 452DC0 (NiPoint2); 533B5F uses ordinary allocation, not its class allocator.
+* Both non-archive units rebuilt. No previously emitted mapping lost. The five affected owner bodies retain code bytes with updated relocations; six array allocation and release sites each, including the loop. test_x86_land_buffers passed /Od and /O2 over two ownership cycles, nine allocation sizes and release order, 1536 indices, color/normal/flag tables, UV tiling and all four grids. Isolated from texture and setting setup. The separate native LAND factory does not run this renderer initialization. CRT checks and standalone Gamebryo passed.
+* Strict link: 50 -> 49 duplicates (108 -> 107 reports), 116,619 -> 116,591 unresolved (147,517 mentions), 1,390 startup unchanged. No additions. Next: spline and morph copy owners.
+  Link log SHA256: 3b1f8dc154101888c759fb847eaaed7445c4b387d7eff93b681d52bcf603aa57.
