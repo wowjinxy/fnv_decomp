@@ -10824,3 +10824,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * One object outside the libraries. Retained mapped dispatch and verified shared allocator relocations. test_x86_builder_arrays /Od and /O2 passed nested 8/9 element spans, restore order, zero-size growth, borrowed-to-owned transfer, reallocation and heap balance. Sphere and shape-builder tests passed both modes. CRT checks and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,548 -> 115,546 unresolved (-2, none added), 146,078 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains. Next: DDFCD0, DDFBC0 and DE10E0 for the separate original-format user shape registry.
   Link log SHA256: bf6becfb0442767e313eb23fe58153e2f65b31e60e6327b54312b926d5285f9c.
+
+### 2026-12-28: Win32 user shape display registry
+
+* DDFCD0 constructs the native 14h object. Table 010D80A4: DE10E0, inherited C90350/C90360. DDFBC0 preserves the first registration for a key and uses C90940 to grow the array of 8-byte callback/type pairs. Keep separate from the native std::function boot registry. DE10E0 skips borrowed buffers, frees capacity times eight for owned storage, and releases outer storage only when bit zero is set.
+* Three objects outside the 22 libraries. No mapped definitions lost; checked both registry table relocations. test_x86_shape_registry /Od and /O2 passed first-key retention, ordering, heap growth, borrowed storage, virtual deletion and both explicit release flags. Builder, array, sphere, convex and island-viewer tests passed both modes. CRT checks and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,546 -> 115,544 unresolved (-2, none added), 146,076 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: check box DE1F50 and capsule D58510 against display ownership.
+  Link log SHA256: d4be74e0459f6f0bb3c84654dd78ae39354c3957d6f5a88d445e5bd5c96646b2.
