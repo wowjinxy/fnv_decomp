@@ -11012,3 +11012,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 17 units compiled outside the 22 archives. Retained caller bytes unchanged, 24 retargeted calls, no additional compiler-string differences. Water/FaceGen, vertex counts, skin bones and partition ownership passed /Od and /O2 including null mesh, null geometry, borrowed skin and changed target. CRT and Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,402 -> 115,394 unresolved (-8, none added), 145,826 -> 145,818 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: verify shader loader keys and the decal's eight-argument A84980 call separately.
   Link log SHA256: 21e42e33f223218b985918e955de5fdc73f22a624f3f8bb9b3a7518933774886.
+
+### 2026-12-28: Win32 shader stream registration names
+
+* Checked all 18 unresolved name arguments at 00B4F1A0 against PC registration pushes and matching A7B610 initializer names. Kept NoFaderShaderProperty and BSFadeNode literals. C5EED0 registers BSTextureData, not BSShaderAccumulator. One array per key, also serving fourteen generated descriptor consumers. No loader or factory substitution. All 98 shader manager routines retain bytes and relocation targets after resolving local string labels; all 18 new external arrays have the checked bytes.
+* /Od and /O2 native NiStream registry test: all 20 keys, two names sharing one callback, independent unregister and shutdown. Factory identities instrumented only for the test; production factory signatures remain separate work. CRT and standalone Gamebryo 14 passed.
+* BSShader 106 members rebuilt; all 255 Bethesda combinations duplicate-free, 128 using BSShader lost exactly the keys, others unchanged. Eight libraries 5,546 -> 5,528, with Gamebryo 5,439 -> 5,421.
+* Strict Win32 3,020 inputs: 115,394 -> 115,376 unresolved (-18, none added), 145,818 -> 145,786 mentions. Zero duplicates. Startup 1,355 -> 1,337 (-18, exactly the same keys). Still LNK1120. Next: distinguish generated descriptor shells from native NiRTTI owners and verify their inheritance.
+  Link log SHA256: cf7607ab142227563d73d1ce7f96ada004f3a68907f429ff8b5d9f6661ac898f.
