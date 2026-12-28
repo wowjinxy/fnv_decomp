@@ -100,6 +100,31 @@ def game_variants(text, path):
         text = edit(text, '(AnimIdle*)animation.operator unsigned int()',
                     'reinterpret_cast<AnimIdle*>(accumulator.m_pObject)', 2)
         return edit(text, '    animation.operator=(0);', '    accumulator = nullptr;')
+    if path == 'src/fallout_shared/bgsaddonnode_o2_variant.cpp':
+        # 004F8B00 also emits the -30 adjustor. Only that constructor
+        # initializes the index, assigns type 58 and calls ResetFormData.
+        return edit(text, '''// Emit the vtables and the secondary-base deleting-destructor thunk at 0x004f93a0.
+// The TESModelTextureSwap base starts at +0x30 in BGSAddonNode.
+BGSAddonNode::BGSAddonNode()
+{}''', '// 004F93A0 is emitted with the full constructor in bgsaddonnode.cpp.')
+    if path == 'src/fallout_shared/bgsragdoll_o2_variant.cpp':
+        # Keep the independent comparison in this variant. 005ED680
+        # supplies type 63, reset and the identical -18 adjustor.
+        return edit(text, '''// Constructing the shared class emits its TESModel destructor adjustment thunk.
+// @fnv 0x005effb0 (compiler-generated destructor thunk)
+BGSRagdoll::BGSRagdoll()
+{}''', '// 005EFFB0 is emitted with the full constructor in bgsragdoll.cpp.')
+    if path == TES + 'key_o2_variant.cpp':
+        return edit(text, '''// Constructing TESKey emits its deleting-destructor adjustor thunk for the
+// TESModelTextureSwap subobject at offset 0x3c.
+// @fnv 0x0050a760
+TESKey::TESKey()
+{}''', '// 0050A760 (-3C) is emitted by 0050A5A0 in blk_00500000_od.cpp.')
+    if path == 'src/fallout_shared/pathfinding/navmesh_loadsave_o2_variant.cpp':
+        return edit(text, '''// Emit the NiRefObject-base deleting-destructor adjustment thunk at 0x00692940
+// from the shared NavMesh inheritance layout (NiRefObject is at +0x1C).
+NavMesh::NavMesh()
+{}''', '// 00692940 (-1C) is emitted by 0068EB80 in bgsdefaultobjectmanager.cpp.')
     if path == TES + 'objectacti_o2_variant.cpp':
         # TESFurniture already emits the 00511940 (-0x3C) deleting-dtor
         # adjustor with 005104F0. This emission-only ctor omits the ACTI

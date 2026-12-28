@@ -9965,3 +9965,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1732/1764 outside the archives. All 60 retained ragdoll functions including the caller are unchanged; only the no-scale body changed in 1764. test_x86_vector_lanes /Od and /O2 passed translation bits, unit scale and observed rotation arguments (not the quaternion math). CRT and Gamebryo passed.
 * Strict link: 116,687 -> 116,686 unresolved (148,070 mentions), 76 -> 75 duplicate names (161 -> 160 reports), nothing added. Same 1,391 startup unresolved. Next: compare secondary-base adjustments for BGSAddonNode and BGSRagdoll.
   Link log SHA256: e04c751e50812638055874dd82c14368ae85fe7e8ace9ca08a5d1f952caa2726.
+
+### 2026-12-27: Win32 form constructors and secondary destructor adjustments
+
+* Keep the constructors with form type and initialization, remove four empty emission-only constructors from Win32 variants. BGSAddonNode 004F8B00, BGSRagdoll 005ED680, NavMesh 0068EB80 and TESKey 0050A5A0 already provide the identical secondary destructor adjustments (-30/-18/-1C/-3C hex) required by their vtables.
+* Rebuilt 616/617, 676/677, 633/835, 2645/1019; no archive members. Pairwise external definition sets unchanged. test_x86_form_adjustors verified all four vtable references, adjustment instructions, destructor relocations, type setters and separate ragdoll comparison. All 170 retained code bodies unchanged. CRT and Gamebryo passed.
+* Strict link: 75 -> 71 duplicate names (160 -> 156 reports). Same 116,686 unresolved (148,070 -> 147,727 mentions) and 1,391 startup unresolved. No additions. Next: distinguish unrelated adjusted-thunk helper types by actual receiver and target; do not coalesce unrelated constructors.
+  Link log SHA256: 34a6ea909ed27d05196966327ec9db537500fda28dbcd10a2ae3a484cfe08604.
