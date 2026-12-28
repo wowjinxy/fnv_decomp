@@ -10997,3 +10997,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Skin tests passed /Od and /O2 (null, full unsigned count, borrowed array, write/clear, neighbors and refs), as did vertex counts and water geometry. CRT ownership, registrations, runtime and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,417 -> 115,407 unresolved (-10, none added), 145,845 -> 145,833 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: verify the skin partition read and the 004ADDC0 assignment separately from skeletal parent access.
   Link log SHA256: f8636590ab3193a8bca4bd8c208b7fec84a85589b9f4421840424a40b555bec5.
+
+### 2026-12-28: Win32 skin partition handles
+
+* Verified six 0043B230 reads of the +0C smart pointer and five 004ADDC0 writes using 0066B0D0 across biped, decal, face and clone code. Removed the unused DummyThis wrapper and its unrelated dependency. Ordinary scene controllers and the +10 skeletal root are separate.
+* All 15 units compiled outside the 22 archives. Retained caller bytes agree, with precisely 11 retargeted calls after resolving compiler strings. Setter matches the PC wrapper apart from the relocated call and a NOP; it calls the existing NiPointer<NiObject> assignment. The read directly fetches the same pointer without the PC getter helper.
+* /Od and /O2 exercised null and same-pointer assignment, release and zero-count deletion while the old value remains visible, retain after publishing, repeated clear and untouched neighbors. Borrowed bone tests, CRT ownership, registrations, runtime and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,407 -> 115,402 unresolved (-5, none added), 145,833 -> 145,826 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: check decal and face geometry receivers at 0043FAD0; distinguish the face model wrapper at 006072C0.
+  Link log SHA256: 976e27f05adeab05c34d0283eafe675185e82fc5f6f3f6cc8dee7c13e619a655.

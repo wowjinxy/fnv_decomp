@@ -2,7 +2,7 @@
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_skin_bones import ACTOR, BIPED, FACE, SKIN
+from x86_skin_bones import ACTOR, BIPED, DECAL, FACE, FACE_MODEL, SKIN
 
 
 def run():
@@ -12,6 +12,18 @@ def run():
         assert text.count('->GetBones()') == count
         assert text.count('->SetBone(') == writes
     skin = source(SKIN)
+    for path, reads, writes in [(BIPED, 2, 1), (DECAL, 0, 2), (FACE, 2, 1), (FACE_MODEL, 2, 1)]:
+        text = source(path)
+        assert text.count('->GetSkinPartition()') == reads
+        assert text.count('->SetSkinPartition(') == writes
+    pointer = source(SKIN.replace('.cpp', '_decls.h'))
+    check('skin_partition', '\n'.join([
+        PARTITION,
+        definition(pointer, 'template <class T> __forceinline NiPointer<T>& NiPointer<T>::operator='),
+        definition(skin, 'NiSkinPartition* NiSkinInstance::GetSkinPartition()'),
+        definition(skin, 'void NiSkinInstance::SetSkinPartition('),
+        REPLACE,
+    ]))
     check('skin_bones', '\n'.join([
         LAYOUT,
         definition(skin, 'NiSkinData* NiSkinInstance::GetSkinData()'),
@@ -65,6 +77,59 @@ int main() {
     assert(bones[0] == &first && !bones[1] && bones[2] == &last);
     assert(skin.partition == &first && skin.root == &last && skin.GetBones() == bones);
     assert(first.refs == 7 && last.refs == 8 && data.refs == 9);
+}
+'''
+
+PARTITION = r'''
+#include <cassert>
+#include <cstddef>
+struct NiObject {
+    unsigned table, m_uiRefCount;
+    void DeleteThis();
+};
+template<class T> struct NiPointer {
+    T* m_pObject;
+    NiPointer& operator=(T*);
+};
+struct NiSkinPartition : NiObject {};
+struct NiSkinInstance : NiObject {
+    NiObject* data;
+    NiPointer<NiObject> m_pkSkinMeshPartition;
+    NiObject* parent;
+    NiSkinPartition* GetSkinPartition();
+    void SetSkinPartition(NiSkinPartition*);
+};
+static_assert(offsetof(NiSkinInstance, m_pkSkinMeshPartition) == 12);
+static NiSkinInstance skin{};
+static unsigned sequence;
+static void record(volatile long* refs, unsigned event) {
+    assert(refs == (volatile long*)&skin.GetSkinPartition()->m_uiRefCount);
+    sequence = sequence * 10 + event;
+}
+long FnvWin32InterlockedIncrement(volatile long* refs) { record(refs, 1); return ++*refs; }
+long FnvWin32InterlockedDecrement(volatile long* refs) { record(refs, 2); return --*refs; }
+void NiObject::DeleteThis() {
+    assert(this == skin.GetSkinPartition() && !m_uiRefCount);
+    sequence = sequence * 10 + 3;
+}
+'''
+
+REPLACE = r'''
+int main() {
+    NiSkinPartition old{}, next{};
+    NiObject other{};
+    skin.data = skin.parent = &other;
+    next.m_uiRefCount = 8;
+    assert(!skin.GetSkinPartition());
+    skin.SetSkinPartition(&old);
+    skin.SetSkinPartition(&old);
+    assert(skin.GetSkinPartition() == &old && old.m_uiRefCount == 1 && sequence == 1);
+    skin.SetSkinPartition(&next);
+    assert(sequence == 1231 && !old.m_uiRefCount && next.m_uiRefCount == 9);
+    skin.SetSkinPartition(nullptr);
+    skin.SetSkinPartition(nullptr);
+    assert(sequence == 12312 && next.m_uiRefCount == 8 && !skin.GetSkinPartition());
+    assert(skin.data == &other && skin.parent == &other);
 }
 '''
 
