@@ -10137,3 +10137,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   unchanged. No additions. Still cannot link. Next: spline sentinel
   ownership, node size and allocator return value.
   Link log SHA256: 1d5ef00f737b116ae83740911a160672b410104d8371934c09d80e4c8411b496.
+
+### 2026-12-28: Win32 spline sentinel ownership
+
+* B3B770 runs B3B9F0 (4-byte back pointer) then B3B810. Its unwind
+  record 11731A8 -> F26430 -> B39460 frees the back pointer. B3B880
+  allocates one node via B3B9D0 -> B3B540, not 49 nodes. Both helpers
+  return storage, not void. PC node stride 30h, color/nil +2C/+2D,
+  tree head/count +18/+1C. A single InitNode owns sentinel setup.
+* Two non-modular units rebuilt. Of 40 original mappings, 36 retained
+  their symbols, four have corrected native signatures/owners (the four
+  allocator and owner routines above); checked their emitted call chain.
+  test_x86_spline_tree.py /Od and /O2 passed exact allocation sizes,
+  both failure paths, self-links, untouched value bytes and overflow.
+  CRT checks passed; independent Gamebryo 14 still 0/0.
+* Strict 3,020-object link: 116,570 -> 116,563 unresolved (147,458
+  mentions), 37 -> 36 duplicates (94 reports), 1,390 startup stops
+  unchanged. No additions. Full game still unlinked. Next: branch
+  entry construction and the Havok-backed tree node allocation.
+  Link log SHA256: 7810b5e8d7343449919a1dd35642ec186200115a3972e4d30f832c3d35fd1565.
