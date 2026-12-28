@@ -10376,3 +10376,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT and independent Gamebryo 14 (0/0) passed. Full link blocked. Next:
   distinguish adjustment thunk scaffolds from shared implementations.
   Link log SHA256: 95b6574e76e9f2d43c2b3f3b0a0512cf902b18a08fbe4eacf78c2c1177ce7353.
+
+### 2026-12-28: Win32 tree-manager deleting entries and outer Release
+
+* PC D0ADA0 and D0ADB0 subtract 14h/18h from ECX then jump to D0ADC0
+  (entity and phantom listener tables 010CD25C and 010CD244). Kept
+  D0A4F0 teardown, heap slot +8 and the unsigned allocation size at +4.
+  009FDD10/20 subtract the same offsets from a stack pointer but forward
+  to the stdcall outer Release at 009FD430 instead. No shared constructor.
+* Verified all four compiled entry targets and stack cleanup. Two units
+  rebuilt outside archives. Removed the matching-only g_thunk initializer,
+  retaining all original registration checks. test_x86_release_entries
+  /Od and /O2 passed flags 0..3, unsigned size, teardown before free,
+  both returned base pointers and outer Release results with observers.
+* Strict zys -> zyt: duplicates 20 -> 19 (74 -> 71 reports), unresolved
+  116422 -> 116410. No new names. Startup unchanged 1390. CRT and
+  standalone Gamebryo 14 0/0 passed. No full EXE. Next: remaining
+  Derived families and snapshot viewer lifecycle.
+  Link log SHA256: b932db1998f154f163a4e69e54e016b852873a5d310136ebd90f68a94adc113b.
