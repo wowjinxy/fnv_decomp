@@ -31,6 +31,18 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path == 'src/fallout_shared/havok/teswaterlistener_o2_variant_od_oy_noo2_variant.cpp':
+        # Read-only 16-byte SIMD literal at 010C71E0, not a scalar pointer.
+        return edit(text, 'extern const __m128 DAT_010c71e0;',
+                    'extern const __m128 DAT_010c71e0 = {-0.5f, -0.5f, -0.5f, -0.5f};')
+    if path in ('src/havok/animation/animation/rig/hkaskeletonutils_gs_ehsc_nogs_noehsc_variant.cpp',
+                'src/havok/animation/ragdoll/instance/hkaragdollinstance_gs_ehsc_nogs_noehsc_variant.cpp'):
+        # 00630BB0 is the vector overload; keep quaternion and inverse paths.
+        text = edit(text, definition(text, '__forceinline void hkVector4::SetRotatedDirection(const hkVector4&'), '')
+        ragdoll = '/ragdoll/' in path
+        if ragdoll:
+            text = edit(text, 'extern __declspec(align(16)) const float DAT_010c71e0;', '')
+        return edit(text, 'extern __m128 DAT_010c71e0;', 'extern const __m128 DAT_010c71e0;', 5 if ragdoll else 1)
     if path == 'src/gamebryo2.2/corelibs/nimain/nioldscreenspace.cpp':
         # 0096AE90 (1232) updates the occupancy only on null transitions.
         return edit(text, definition(text, 'inline void StrArr::SetAt(unsigned int uiIndex, char*&'), '')

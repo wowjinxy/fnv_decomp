@@ -9930,3 +9930,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1512/1514/2657/2734, no archive members. Only sound processing and a partition deletion relocation changed among 324 retained functions. test_x86_bone_subset /Od and /O2 passed unsigned order, multiplicity, empty and missing entries, trailing fields and a recorded free. CRT and Gamebryo passed.
 * Strict 3,020 objects: 116,697 -> 116,695 unresolved (148,103 mentions), 83 -> 82 duplicate names (170 -> 168 reports). No additions; same 1,391 startup unresolved. Next: forward rotation in skeleton and ragdoll, keeping inverse and quaternion overloads distinct.
   Link log SHA256: 046e43279e6b364afb9598a3eb7e3a8db68b3b2b5e4759529d8d78c279622162.
+
+### 2026-12-27: Win32 Havok forward rotation and SIMD literal
+
+* One hkVector4 forward rotation owner at 00630BB0. The skeleton multiply and ragdoll pose calls retain the vector overload, separate from quaternion and inverse rotation. 010C71E0 is four read-only -0.5f lanes, verified in the rebuilt .rdata and PC. Other mutable, scoped and non-vector declarations remain to be checked.
+* Rebuilt 772/1730/1732, none in the archives. All 118 retained routines have unchanged instruction bytes; only mutable-to-const vector relocations differ. test_x86_forward_rotation /Od and /O2 passed identity, nontrivial rotation including W and output aliases of either input. CRT and independent Gamebryo passed.
+* Strict link: 116,695 -> 116,694 unresolved (148,080 mentions), 82 -> 81 duplicate names (168 -> 166 reports), no additions. Same 1,391 startup unresolved. Next: other Havok matrix and transform conflicts, then verify adjustment-helper ownership without conflating unrelated class layouts.
+  Link log SHA256: dd7ca68b64845659a7619043371c3c711b1014f5345676095687936fdb129550.
