@@ -36,10 +36,15 @@ def run():
 
 
 FIXTURE = r'''
-struct MessageHandler { void BSCoreMessage_DisableContextMessages(unsigned); };
+struct MessageHandler {
+    static MessageHandler* pHandler;
+    void BSCoreMessage_DisableContextMessages(unsigned);
+};
+MessageHandler* MessageHandler::pHandler;
+MessageHandler installed;
+MessageHandler* g_coreMessage;
 struct FUN_00aa4c10_class { unsigned char CheckWarningDisabled(int); };
-unsigned DAT_01202d74, DAT_011f6388;
-void MessageHandler_InitSDM() { DAT_01202d74 = 0x1234; }
+void MessageHandler_InitSDM() { MessageHandler::pHandler = &installed; }
 void MessageHandler_InstallMessageBoxHook() { DAT_01202d70 = 1; }
 void MessageHandler_RemoveMessageBoxHook() { DAT_01202d70 = 0; }
 int Confirm(const char* text, const char* caption, unsigned flags) {
@@ -66,7 +71,7 @@ int main()
     }
     for (unsigned i = 0; i < 24; ++i) assert(reader.CheckWarningDisabled(i) == 0xe0 + i);
     MessageHandler_Init(3, 5, 7, 9, Confirm);
-    assert(DAT_011f6388 == 0x1234 && DAT_01202d5c == Confirm);
+    assert(g_coreMessage == &installed && DAT_01202d5c == Confirm);
     for (unsigned i = 0; i < 24; ++i) {
         assert(!reader.CheckWarningDisabled(i));
         FnvWarnings::SetDisabled(i, 1);
