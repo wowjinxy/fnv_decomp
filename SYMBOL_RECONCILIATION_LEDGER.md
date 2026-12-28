@@ -11020,3 +11020,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * BSShader 106 members rebuilt; all 255 Bethesda combinations duplicate-free, 128 using BSShader lost exactly the keys, others unchanged. Eight libraries 5,546 -> 5,528, with Gamebryo 5,439 -> 5,421.
 * Strict Win32 3,020 inputs: 115,394 -> 115,376 unresolved (-18, none added), 145,818 -> 145,786 mentions. Zero duplicates. Startup 1,355 -> 1,337 (-18, exactly the same keys). Still LNK1120. Next: distinguish generated descriptor shells from native NiRTTI owners and verify their inheritance.
   Link log SHA256: cf7607ab142227563d73d1ce7f96ada004f3a68907f429ff8b5d9f6661ac898f.
+
+### 2026-12-28: Win32 Gamebryo descriptor ownership
+
+* PC 00A7B610 initializes name and parent, not two strings. Checked 466 CRT calls across three units. Of 55 overlaps with typed providers, 45 had matching names and parents and no remaining GlobalObject callers. Assign those to their native definitions in the Win32 overlay, including the generated headers. No matching-source or x64 edits.
+* Rebuilt all four affected Win32 units. The 45 obsolete initializer bodies and their destinations were the only losses; 2,916 retained code records matched with relocations. test_x86_rtti_owners.py on the strict response verifies one registered native provider and the correct parent per record. Shader registry /Od and /O2 passed. All 88 eliminated mentions were the expected name/base arguments (seven still referenced by other objects).
+* Strict Win32 3,020 inputs: 115,376 -> 115,295 unresolved (-81, none added), 145,786 -> 145,698 mentions. Zero duplicates, unchanged 1,337 startup blockers. CRT ownership, registrations, 4,001 numeric outputs and standalone Gamebryo 14 passed. No changed archive members. Still LNK1120.
+* Next: migrate seven live GlobalObject consumers separately. Review BSWArray, NiSwitchStringExtraData and NiDX9ImplicitBufferData before consolidating: their native parent differs from the PC initializer.
+  Link log SHA256: 5df084e5ac13e39397c9ca302eb0f096cd0ddf183eaf140f13f3e0936db86040.

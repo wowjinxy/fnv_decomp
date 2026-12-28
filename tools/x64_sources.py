@@ -53,6 +53,7 @@ from x86_vertex_counts import vertex_counts
 from x86_skin_bones import skin_bones
 from x86_face_geometry import face_geometry
 from x86_shader_loaders import shader_loaders
+from x86_rtti_owners import rtti_owners
 from x86_combat_targets import group_accessors
 from x86_native_keys import native_keys
 from x64_triangle import port_triangle
@@ -1506,6 +1507,7 @@ def port_source(source, relative, arch='x64'):
         result = skin_bones(result, relative)
         result = face_geometry(result, relative)
         result = shader_loaders(result, relative)
+        result = rtti_owners(result, relative)
         result = group_accessors(result, relative)
         result = native_keys(result, relative)
     return result
