@@ -24,6 +24,7 @@ def port_loading(source, path):
     unsigned BackgroundCount();
 #if defined(_M_IX86)
     bool DrainingPriority() const;
+    void RequestWorkerExit();
 #endif
     void ParallelFor(unsigned, void (*)(void*, unsigned), void*);
     void StartParallelWorker();

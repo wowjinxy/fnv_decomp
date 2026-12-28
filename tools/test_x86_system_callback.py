@@ -9,7 +9,6 @@ def run():
     check('system_callback', '\n'.join([
         FIXTURE,
         method(source(CACHE), 'void BSFileCache::ForcePauseAndWaitForIdle()'),
-        method(text, 'void FUN_00877d30_Class::BSTaskManager_int64_SetThreadExiting()'),
         method(text, 'static void InitializeMainAudio('),
         method(text, 'void __cdecl RunModeSwitch('),
         TEST,
@@ -52,17 +51,11 @@ void FalloutAudioMedia_Startup() { logCalls += 'S'; }
 bool renderer;
 bool NiXenonRenderer_GetRenderer() { logCalls += 'r'; return renderer; }
 void BGSMoviePlayer_Destroy() { logCalls += 'D'; }
-struct FUN_00877d30_Class {
-    unsigned char bytes[0x42];
-    void BSTaskManager_int64_SetThreadExiting();
-    void IOManager_Pause() { logCalls += 'p'; }
-    void IOManager_Resume() { assert(bytes[64] == 1); logCalls += 'R'; }
-} manager;
-auto* DAT_01202d98 = &manager;
-struct World {
-    void CallMemberFunction() { assert(!manager.bytes[64]); logCalls += 'w'; }
-} world;
-auto* DAT_011c3b3c = &world;
+namespace FnvStartup {
+    void PauseWorldLoading() { logCalls += 'p'; }
+    void RequestWorldLoadingExit() { logCalls += 'w'; }
+    void ResumeWorldLoading() { logCalls += 'R'; }
+}
 enum FILE_CACHE_STATE {
     FILE_CACHING_DISABLED, FILE_CACHING_IN_PROGRESS, FILE_CACHING_PAUSED,
     FILE_CACHING_FORCE_PAUSED, FILE_CACHING_FINISHED
@@ -129,11 +122,8 @@ int main()
         cache.eFileCacheState = FILE_CACHING_IN_PROGRESS;
         cache.bInPauseLoop = false;
         polls = 0;
-        manager.bytes[64] = 0;
-        manager.bytes[63] = 23; manager.bytes[65] = 76;
         RunModeSwitch(2);
         assert(logCalls == (present ? "rrDpwRciicsCMqAuxTp" : "rDpwRciicsCMqAuxTp"));
-        assert(manager.bytes[63] == 23 && manager.bytes[65] == 76);
         logCalls.clear();
     }
 }

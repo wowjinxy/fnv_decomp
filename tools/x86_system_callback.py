@@ -35,23 +35,32 @@ def system_callback(text, path):
                     '    void ForcePauseForStartup();\n    void ForcePauseAndWaitForIdle();')
     if path == CACHE:
         return '#include <cstddef>\n' + cache_pause(text)
+    if path == 'src/fallout_shared/modelloader.cpp':
+        # Both PC exits now belong to the native worker owner (see below).
+        text = block(text, 'struct FUN_00442630Class\n{\n    char m_auiShapeKeys',
+                     '// @fnv 0x00446a40', '')
+        return block(text, 'namespace fnv_00449030 {', 'namespace fnv_004490e0 {', '')
     if path != UNIT:
         return text
     # 00483710 saves and restores ECX without inspecting the renderer.
     text = edit(text, 'void __fastcall RendererNoOp(NiRenderer* renderer);\n', '')
     text = edit(text, 'RendererNoOp(NiXenonRenderer_GetRenderer());',
                 '(void)NiXenonRenderer_GetRenderer(); // 00483710 is empty.')
-    text = edit(text, '    void __thiscall BSTaskManager_int64_SetThreadExiting();\n', '')
-    text = edit(text, 'DAT_01202d98->BSTaskManager_int64_SetThreadExiting();',
-                'reinterpret_cast<FUN_00877d30_Class*>(DAT_01202d98)->BSTaskManager_int64_SetThreadExiting();')
-    text = edit(text, 'FNV_869F30_Service* __cdecl BSAudio_QInstance();\n', '')
-    text = edit(text, 'FNV_869F30_Service* __cdecl FUN_00b00a00();\n', '')
+    text = block(text, 'struct FUN_00877d30_Class\n', 'namespace fnv_00877d80 {', '')
+    text = block(text, 'struct FNV_869F30_Manager\n', 'void __cdecl FalloutAudioMedia_Shutdown();', '')
+    text = edit(text, '''        if (DAT_01202d98)
+        {
+            DAT_01202d98->IOManager_Pause();
+        }''', '        FnvStartup::PauseWorldLoading();', 2)
+    text = edit(text, '''        DAT_011c3b3c->CallMemberFunction();
+        DAT_01202d98->BSTaskManager_int64_SetThreadExiting();
+        DAT_01202d98->IOManager_Resume();''', '''        FnvStartup::RequestWorldLoadingExit();
+        FnvStartup::ResumeWorldLoading();''')
     text = edit(text, 'BSAudio_QInstance()->method2();', 'BSAudio_QInstance()->vfn_08();')
     # PC tasklet vtable 010A4880[2] is 00B01F50, not the native slot 2.
     text = edit(text, 'FUN_00b00a00()->method2();', 'GetTaskletManager().ShutdownThreads();')
     # 00AFF100 returns the same Win32 cache used for the initial file list.
-    text = block(text, 'struct FNV_869F30_Service\n', 'void __cdecl FalloutAudioMedia_Shutdown();', '')
-    text = '#include "BSFileCache.h"\n' + text
+    text = '#include "fnv_world_loading.h"\n#include "BSFileCache.h"\n' + text
     text = edit(text, 'FUN_00aff100()->BSFileCache_ForcePauseAndWaitForIdle();',
                 'BSFileCache::GetRandomGenerator().ForcePauseAndWaitForIdle();')
     text = edit(text, 'FUN_00aff100()->method2();', 'BSFileCache::GetRandomGenerator().vf02();')

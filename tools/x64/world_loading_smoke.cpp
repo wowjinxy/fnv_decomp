@@ -287,6 +287,30 @@ bool RunGrid(IOManager& io)
     return true;
 }
 
+#if defined(_M_IX86)
+bool RunWorkerExit(IOManager& io)
+{
+    NiPointer<Job> file(new Job(2)), clone(new Job(2)), late(new Job(1));
+    PauseWorldLoading();
+    CHECK(io.AddTask(file.m_pObject));
+    QueueBackgroundClone(clone.m_pObject, [](QueuedFile* task) {
+        ++static_cast<Job*>(task)->clones;
+        return true;
+    });
+    CHECK(io.Outstanding() == 2);
+    RequestWorldLoadingExit();
+    RequestWorldLoadingExit();
+    ResumeWorldLoading();
+    CHECK(!io.AddTask(late.m_pObject));
+    LoadAllQueuedPriorities();
+    CHECK(!io.DrainingPriority() && io.Outstanding() == 2);
+    CHECK(!file->runs && !clone->clones);
+    CHECK(!file->BSTask_int64_GetTaskCanceled() && !clone->BSTask_int64_GetTaskCanceled());
+    PauseWorldLoading();
+    return true; // StopWorldLoadingServices owns cancellation and join.
+}
+#endif
+
 bool RunParallel()
 {
     std::atomic<unsigned> errors{0};
@@ -336,6 +360,9 @@ bool CheckWorldLoading(const char* archivePath)
             CHECK(RunJobs(*DAT_01202d98, archivePath));
             CHECK(RunGrid(*DAT_01202d98));
             CHECK(RunParallel());
+#if defined(_M_IX86)
+            CHECK(RunWorkerExit(*DAT_01202d98));
+#endif
         }
         CHECK(!DAT_01202d98 && !g_modelLoader && !live);
     }

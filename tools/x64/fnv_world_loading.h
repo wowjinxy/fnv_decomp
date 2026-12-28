@@ -15,6 +15,9 @@ bool UpdateWorldLoading();
 void CancelWorldFiles();
 void PauseWorldLoading();
 void ResumeWorldLoading();
+#if defined(_M_IX86)
+void RequestWorldLoadingExit();
+#endif
 
 using WorkItem = void (*)(void* data, unsigned index);
 void ParallelFor(unsigned count, WorkItem, void* data);

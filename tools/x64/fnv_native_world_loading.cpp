@@ -161,10 +161,14 @@ struct IOManager::State {
         try { threads[1] = std::thread(&State::Run, this, 1); }
         catch (...) { Close(); throw; }
     }
-    void Close()
+    void RequestExit()
     {
         { Guard lock(mutex); closing = true; }
         changed.notify_all();
+    }
+    void Close()
+    {
+        RequestExit();
         for (auto& thread : threads)
             if (thread.joinable())
                 thread.join();
@@ -229,6 +233,13 @@ bool IOManager::DrainingPriority() const
 {
     Guard lock(state->mutex);
     return state->drain != normal;
+}
+void IOManager::RequestWorkerExit()
+{
+    // 00449030 -> 00442630 (clone), then 00877D30 (I/O). In this port
+    // both workers are paused under the same lock and share the stop bit.
+    // Leave pending references and the join to TES teardown.
+    state->RequestExit();
 }
 #endif
 IOManager::~IOManager()
@@ -467,7 +478,7 @@ void IOManager::LoadQueuedPriority(int priority)
     unsigned total;
     {
         Guard lock(state->mutex);
-        if (state->drain != normal || state->pauses)
+        if (state->drain != normal || state->pauses || state->closing)
             return;
         total = state->Count(priority);
         state->drain = priority;
@@ -478,6 +489,8 @@ void IOManager::LoadQueuedPriority(int priority)
     {
         UpdateQueue();
         Lock lock(state->mutex);
+        if (state->closing)
+            return; // Queued work cannot finish once both workers exit.
         unsigned left = state->Count(priority);
         if (!left && !state->fault)
             break;
@@ -490,7 +503,7 @@ void IOManager::LoadQueuedPriority(int priority)
         }
         state->changed.wait_for(lock, std::chrono::milliseconds(5), [&] {
             return !state->finished.empty() || !state->failed.empty() || !state->post.empty() ||
-                   state->fault || !state->Count(priority);
+                   state->closing || state->fault || !state->Count(priority);
         });
     }
     if (m_progressFn && total)
@@ -539,6 +552,12 @@ bool UpdateWorldLoading() { return !DAT_01202d98 || DAT_01202d98->UpdateQueue();
 void CancelWorldFiles() { if (g_modelLoader) g_modelLoader->CancelAllFiles_00448420(); }
 void PauseWorldLoading() { if (DAT_01202d98) DAT_01202d98->Pause(); }
 void ResumeWorldLoading() { if (DAT_01202d98) DAT_01202d98->IOManager_Resume(); }
+#if defined(_M_IX86)
+void RequestWorldLoadingExit()
+{
+    DAT_01202d98->RequestWorkerExit();
+}
+#endif
 void ParallelFor(unsigned n, WorkItem fn, void* data)
 {
     if (DAT_01202d98)
