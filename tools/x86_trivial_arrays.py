@@ -11,6 +11,17 @@ SIMPLE = 'src/unmapped/bssimplearray.cpp'
 
 
 def trivial_arrays(text, path):
+    if path == 'src/bsshader/shadowscenelight.cpp':
+        # The 00479110/40 owner also emits the deleting destructor.
+        # Keep the separate inlined kProcessedNodes release at 00B9F2B7.
+        ctor = 'template <class T, unsigned int Growth> inline BSSimpleArray<T, Growth>::BSSimpleArray()'
+        text = edit(text, ctor, '''template <> BSSimpleArray<NiNode*>::BSSimpleArray();
+template <> BSSimpleArray<NiNode*>::~BSSimpleArray();
+''' + ctor)
+        return edit(text, definition(text, 'template <> inline BSSimpleArray<NiNode*>::~BSSimpleArray()'), '')
+    if path == 'src/staging/blk_00460000_od.cpp':
+        return edit(text, '// @fnv 0x00479110', '''#include "fnv_win32_node_array.inl"
+// @fnv 0x00479110''')
     if path == SIMPLE:
         # All 58 global Clear relocations have matching 8454F0 calls.
         # 72BA80 merely iterates trivial elements. 6A8500 calls slot 2

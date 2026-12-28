@@ -9885,3 +9885,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Three units rebuilt. test_x86_shader_maps.py /Od and /O2 passed both destruction paths, collision chains, count and single free using recording policies. CRT, 14-provider Gamebryo and all 255 Bethesda combinations passed duplicate checks. Rebuilt all 106 BSShader members into the archive. Eight-library unresolved 5,591 -> 5,588; with Gamebryo 5,484 -> 5,481. In 32 smaller combinations without BSMenu/BSMain the two deallocator spellings become the proper void* import (defined by NiMemObject).
 * Strict link 116,730 -> 116,723 unresolved (148,252 mentions), 95 -> 93 duplicate names, 184 -> 182 reports. No new diagnostics or changes to the 1,383 unresolved startup names. Next: startup NiNode* arrays and camera ownership.
   Link log SHA256: aeaf0ac99e2c38d5c8ba657434d30f2868069174e665deddacb0d32dd63c0fdc.
+
+### 2026-12-27: Win32 startup NiNode pointer array
+
+* Keep the mapped 00479110/40 owner, 0101A8E8 slots and 00475B20 reads. 006B3EB0 raises capacity to size and does not initialize pointer values; 008454F0 clears storage optionally without releasing pointees. Preserve the explicit shadow cleanup. The shared array uses verified 00401000, 00401030 and 0042F5D0 heap calls.
+* Both units rebuilt; all 265 retained functions unchanged. Win32 test_x86_node_array.py /Od and /O2 passed recording heap tests. All 255 combinations duplicate-free; the 128 with BSShader now import the actual ctor/dtor rather than 3 allocator slots. Both are defined in 2635 outside the libraries. Eight libraries 5,588 -> 5,587; with Gamebryo 5,481 -> 5,480. CRT and Gamebryo passed.
+* Strict link: 116,723 -> 116,716 unresolved (148,242 mentions), 93 -> 91 duplicate names, 182 -> 180 reports. No new full-game names. Startup duplicate ctor/dtor cleared; same 1,383 unresolved startup names. Next: distinguish NiCamera setup from plane clamping and retain one scene-property refresh.
+  Link log SHA256: 543d3c8d86ca5e7832f0bac67903b94c6b39ecb2dd1271ad54bedc37462d55ce.
