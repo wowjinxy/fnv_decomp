@@ -45,6 +45,7 @@ from x86_auto_calc import auto_calc
 from x86_armor_record import armor_record
 from x86_model_cleanup import model_cleanup
 from x86_trap_delete import trap_delete
+from x86_shape_display import display as shape_display
 from x86_avoid_array import avoid_array
 from x86_actor_queue import actor_queue
 from x86_listener_delete import listener_delete
@@ -582,6 +583,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = armor_record(text, path)
     text = model_cleanup(text, path)
     text = trap_delete(text, path)
+    text = shape_display(text, path)
     text = avoid_array(text, path)
     text = actor_queue(text, path)
     text = listener_delete(text, path)

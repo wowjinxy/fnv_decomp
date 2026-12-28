@@ -10768,3 +10768,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_bright and test_x86_blur_entries passed /Od and /O2, including flags 0..3 and all 10 new effect entries. CRT and standalone Gamebryo 14 passed 0/0. Five board tests passed. The publisher now expects LNK2005 only when duplicates exist, checking occurrence counts as well as the fatal summary and hash.
 * Strict Win32 3,020 inputs: 115,696 -> 115,665 unresolved (-31, none added); 146,204 mentions. Still 0 duplicate names and reports. Same 1,388 startup blockers. LNK1120 remains. Next: shape viewer ownership and dependent calls.
   Link log SHA256: 96d3f711140e9bb26bd0378a9c723e6bf77a541007f4ce78ed10428a0d7aeac2.
+
+### 2026-12-28: Win32 Havok shape display ownership
+
+* D66160 and D65640 both find the world using D655E0 with the complete viewer. D66180 reads the first property 1134 through C6D840 or returns the entity's +10h field address. D661D0 and D65750 use the same 01268FE0 process tag as registration. Listener +14h and +20h are 12-byte pointer maps, not audio channels. The final user drops both keys; otherwise update the count through CB1870.
+* test_x86_shape_display passed /Od and /O2 using production property, proxy and map operations with observed display calls and a non-growing heap boundary. Missing world, missing/repeated property, map retention and final removal, and swap-with-last all passed. All 70 previous code entries retained; only the five targeted functions changed. No archive inputs changed. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,665 -> 115,654 unresolved (-11, none added), 146,193 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: shape viewer world removal and buffer ownership; no rendering tested.
+  Link log SHA256: c6e87f09750e5eabb8aa5580443989ab52a013b9808b9decd343a4de457a2759.
