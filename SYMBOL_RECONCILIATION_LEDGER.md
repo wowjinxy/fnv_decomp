@@ -10740,3 +10740,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_model_cleanup passed /Od and /O2 for the shared model behavior; not a full weapon/tree runtime test. Tree ClearData and other downstream dependencies remain unresolved. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,770 -> 115,762 unresolved (-8, none added); 146,304 mentions. One duplicate name, 5 -> 3 reports. Same 1,388 startup blockers. Still LNK1120. Next: trap listener adjustments.
   Link log SHA256: acf9a7c2a0779c947707870a3c0b8d26464850dce509ea2cdcf5f55c351f8e37.
+
+### 2026-12-28: Win32 trap listener ownership
+
+* 62E3A0/-1Ch and 62E3B0/-8 target 62D870; 62E3C0/-14h targets 62D6C0. All three compiled adjustments and flags verified. 62D8A0 restores all three tables before clearing triggers, then runs 62D760 (phantom and entity list) and 620110 (zone list). 554650 restores the entity table, not the ASCII string decoded from its bytes. Preserve distinct +4 and interior-link +8 next reads.
+* test_x86_trap_delete /Od and /O2 exercised all three entries, ordered trigger/reference/zone cleanup, actual NiRefObject decrement, detached tails, flags 0..3 and bounds. Instrumented free and zone/trigger payload destructors; no in-game claim. Leaf implementations and table data still outstanding. Four non-archive units. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,762 -> 115,740 unresolved (-22, none added); 146,282 mentions. One duplicate name, 3 -> 2 reports. Same 1,388 startup blockers. Still LNK1120. Next: shape display viewer and shader deletion.
+  Link log SHA256: 565e790d1595286c94959b3492153f0f379cbe916de17feef159ee506480b569.
