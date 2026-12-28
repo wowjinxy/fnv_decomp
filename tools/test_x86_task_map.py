@@ -27,10 +27,12 @@ def run():
         method(source(DISPOSE), 'void* FnvTaskMap::Worker::Dispose('),
         TEST,
     ])
-    check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h'))
+    check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h',
+                             'include/LockFreeMap.h', 'include/InterfacedClass.h', 'include/NiPointer.h'))
 
 
 TEST = r'''
+#include "fnv_win32_task_map_lookup.inl"
 using namespace FnvTaskMap;
 static int dropped, depth, scans, allocated;
 AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
@@ -84,6 +86,22 @@ static Node* add(unsigned key, unsigned next)
     node->value.Assign(new Job);
     return node;
 }
+template<class K, class V> void typed(Jobs& jobs, Ptr& result)
+{
+    using M = LockFreeMap<K*, NiPointer<V>>;
+    auto& map = reinterpret_cast<M&>(jobs);
+    auto& slot = reinterpret_cast<NiPointer<V>&>(result);
+    auto* worker = static_cast<Worker*>(map.M::AllocateInterface(1));
+    assert(worker->map == &jobs && worker->hpPrevious == jobs.hazards + 5);
+    worker->Dispose(1);
+    jobs.locked = true;
+    assert(map.M::GetAt(reinterpret_cast<K*>(7), slot));
+    assert(!jobs.lock.m_uiRecursionCount);
+    auto* task = result.p;
+    jobs.locked = false;
+    assert(map.M::GetAtAlt(reinterpret_cast<K*>(7), slot));
+    assert(result.p == task && task->BackgroundTask == 2);
+}
 int main()
 {
     TreeMapNode* treeSlots[6]{};
@@ -118,6 +136,11 @@ int main()
     assert(!m.GetAt(1, result) && result.p == old);
     assert(!m.GetAt(10, result) && result.p == old);
     assert(m.GetAt(7, result) && result.p == b->value.p);
+    typed<TESObjectREFR, QueuedReference>(m, result);
+    typed<AnimIdle, QueuedAnimIdle>(m, result);
+    typed<Animation, QueuedReplacementKFList>(m, result);
+    typed<TESObjectREFR, QueuedHelmet>(m, result);
+    m.locked = true;
     assert(!hazards[0] && !hazards[1] && !hazards[2] && dropped == 1);
     auto* temp = new Job;
     temp->mark = a; // dropping the previous output marks this node during assignment
@@ -125,7 +148,7 @@ int main()
     assert(!m.GetAt(4, result) && result.p == a->value.p && dropped == 2);
     assert(result.p->BackgroundTask == 2 && !m.lock.m_uiRecursionCount);
     auto* worker = static_cast<Worker*>(entries[0].value);
-    assert(allocated == 3 && manager.claimed == 1 && worker->hpCurrent == hazards+1);
+    assert(allocated == 7 && manager.claimed == 1 && worker->hpCurrent == hazards+1);
     hazards[5] = a;
     m.locked = false;
     assert(m.GetAtAlt(7, result) && result.p == b->value.p);

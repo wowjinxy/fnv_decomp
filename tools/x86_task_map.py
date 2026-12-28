@@ -189,6 +189,7 @@ void* FnvTaskMap::Worker::Dispose(unsigned flags)
 
 ''')
     elif path == INTERFACE:
+        text += '\n#include "fnv_win32_task_map_lookup.inl"\n'
         text = block(text, 'struct FUN_0044bd60_Class\n', 'struct CF_0081c630\n', '''// @fnv 0x0044bd60
 bool FnvTaskMap::Map::Lookup(unsigned key, Ptr& out)
 {
