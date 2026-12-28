@@ -8,13 +8,12 @@ from x86_thread_interface import MANAGER as TLS, LOADER, STRUCTURES
 from x86_curve_owners import definition
 
 
-def run():
+def queue_support(header):
     owner, model, flow = map(source, (OWNER, LOADER, 'src/fallout/interface/interface.cpp'))
-    paths, worker = map(source, (MANAGER, WORKER))
     filename = source(STRUCTURES)
-    shared = '\n'.join([
+    return '\n'.join([
         '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cassert>',
-        '#include "fnv_win32_obstacle_queue.h"\n#include "MEM_CONTEXT.h"\n#include "AutoMemContext.h"',
+        f'#include "{header}"\n#include "MEM_CONTEXT.h"\n#include "AutoMemContext.h"',
         filename[filename.index('extern "C" const char kThreadSafeStructuresSourceFile'):],
         bodies(),
         owner[owner.index('typedef long(__stdcall* InterlockedCompareExchange_t)'):owner.index('struct ObjB4037')],
@@ -23,6 +22,13 @@ def run():
         method(source(EXTRA), 'void RecursiveSpinLock::Lock('),
         method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
         method(source(TLS), 'void _TlsFree(unsigned long param_1)'),
+    ])
+
+
+def run():
+    paths, worker, model = map(source, (MANAGER, WORKER, LOADER))
+    shared = '\n'.join([
+        queue_support('fnv_win32_obstacle_queue.h'),
         method(paths, 'void FnvObstacleQueue::Queue::Push('),
         method(paths, 'bool FnvObstacleQueue::Queue::Pop('),
         paths[paths.index('struct FUN_006c1c70_shell'):paths.index('// Havok listener access: GetLocal', paths.index('struct FUN_006c1c70_shell'))],

@@ -1,7 +1,6 @@
 """Win32 PC I/O queue: connect priority, pop, worker and retired-node scan."""
 from x86_doors import block, edit
 from x86_queue_reset import priority_clear, destroy_entries, queue_reset
-from x86_thread_interface import MANAGER
 from x86_task_reference import DEQUEUE, LOOKUP, TASKS, VARIANT
 
 POP = 'src/fallout_shared/tessaveloadgame_ob1_variant.cpp'
@@ -78,12 +77,6 @@ void FnvTaskQueue::Worker::Scan()
 
 
 def task_queue(text, path):
-    if path == MANAGER:
-        # 0044DFC0: this is the other enqueue specialization. Its next
-        # and empty value occupy two words. No I/O destructor is needed.
-        text = edit(text, '    HandlerRegistration();',
-                    '    HandlerRegistration() : pNext(nullptr), kValue{} {}')
-        return text
     if path == DEQUEUE:
         text = priority_clear(dequeue(text))
     elif path == POP:
