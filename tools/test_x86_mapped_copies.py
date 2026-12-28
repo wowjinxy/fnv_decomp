@@ -17,12 +17,31 @@ def run():
 #include <cassert>
 #include <float.h>
 #include <limits>
+#include <cstdio>
+#include <cstring>
 #include "NiQuatTransform.h"
+#include "NiColor.h"
 #include "NiColorA.h"
 
 // Test fixture; only the comparison operators are under test here.
 NiColorA::NiColorA(float r, float g, float b, float a): r(r),g(g),b(b),a(a) {}
+NiColor::NiColor(float r, float g, float b): r(r),g(g),b(b) {}
+static char storage[64];
+static unsigned requested;
+void* _NiMalloc_00aa1070(unsigned size) {
+    assert(size<sizeof(storage));
+    requested=size;
+    memset(storage,'!',sizeof(storage));
+    return storage;
+}
 '''
+    system = source('src/gamebryo2.2/corelibs/nisystem/console/nisystem.inl')
+    text += definition(system, 'int __cdecl NiSprintf(') + '\n'
+    colors = source('src/gamebryo2.2/corelibs/nimain/nicolor.cpp')
+    for cls in ('NiColor', 'NiColorA'):
+        text += definition(colors, 'char* ' + cls + '::GetViewerString(') + '\n'
+    debug = source('src/bsmenu/debugtext_ob1_variant.cpp')
+    text += definition(debug, 'static bool SamePrintColor(') + '\n'
     for name in ('NiQuatTransform::NiQuatTransform()', 'bool NiQuatTransform::IsInvalid('):
         text += definition(transform, name) + '\n'
     for op in ('==', '!='):
@@ -38,12 +57,17 @@ int main() {
         assert(t.IsInvalid()==(i!=0 && i!=4 && i!=7));
     }
     NiColorA a(1,2,3,4);
+    NiColor rgb(1,2,3);
+    assert(rgb.GetViewerString("rgb")==storage && requested==37 && storage[37]=='!');
+    assert(!strcmp(storage,"rgb = (1.000,2.000,3.000)"));
+    assert(a.GetViewerString("rgba")==storage && requested==40 && storage[40]=='!');
+    assert(!strcmp(storage,"rgba = (1.000,2.000,3.000,4.000)"));
     for(int i=0;i<4;++i) {
         NiColorA b=a;
-        assert(a==b && !(a!=b));
+        assert(a==b && !(a!=b) && SamePrintColor(a,b));
         float* fields[]={&b.r,&b.g,&b.b,&b.a};
         *fields[i]=0;
-        assert(a!=b && !(a==b));
+        assert(a!=b && !(a==b) && !SamePrintColor(a,b));
         *fields[i]=std::numeric_limits<float>::quiet_NaN();
         assert(b!=b);
     }

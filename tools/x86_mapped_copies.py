@@ -86,6 +86,29 @@ HELPERS = (
 
 
 def mapped_copies(text, path):
+    if path == 'src/bsmenu/debugtext_ob1_variant.cpp':
+        # Keep the local component comparison without exporting a second
+        # 4A4CC0 or making the menu library depend on BGSPrimitive.
+        text = edit(text, '''inline bool NiColorA::operator==(const NiColorA& rhs) const {
+    return r == rhs.r && g == rhs.g && b == rhs.b && a == rhs.a;
+}''', '''static bool SamePrintColor(const NiColorA& lhs, const NiColorA& rhs) {
+    return lhs.r == rhs.r && lhs.g == rhs.g && lhs.b == rhs.b && lhs.a == rhs.a;
+}''')
+        return edit(text, 'slots[slotX].color==pending[i]->source->color',
+                    'SamePrintColor(slots[slotX].color, pending[i]->source->color)')
+    if path == 'src/gamebryo2.2/corelibs/nimain/niscreentexture.cpp':
+        # A95660 calls 4A4C90, which negates 4A4CC0.
+        return edit(text, '''__declspec(noinline) bool NiColorA::operator!=(const NiColorA& other) const
+{
+    return !(r == other.r && g == other.g && b == other.b && a == other.a);
+}''', '')
+    if path == 'src/staging/blk_00c60000_od_ob1_variant.cpp':
+        # All three calls in C60B20 actually target A69720.
+        text = edit(text, 'extern const char str_0109c360[];', '')
+        return edit(text, definition(text, 'inline char* NiColorA::GetViewerString('), '')
+    if path == 'src/gamebryo2.2/corelibs/nimain/nicolor.cpp':
+        # A696C0 and A69720 allocate prefix length + 34 / 36 via AA1070.
+        return edit(text, '_NiMalloc(', '_NiMalloc_00aa1070(', 4)
     for variant, signature, digest in HELPERS:
         if variant == path:
             body = definition(text, signature)

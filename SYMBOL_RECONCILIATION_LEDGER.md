@@ -9535,3 +9535,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo passed. No modular members changed; full link still blocked.
   Check remaining colour copies and their BSMenu users separately.
   Link log SHA256: dd41311d6e38c972883db24a60da76c59bac523e46767336b5413732c5acfe3a.
+
+### 2026-12-27: Win32 NiColorA operators and viewer strings
+
+* A95660 calls 4A4C90, which negates 4A4CC0. Retain those operators
+  in BGSPrimitive; queued debug prints compare the four fields locally.
+  C60B20 makes three calls to A69720. Use the mapped colour formatter,
+  including the verified 109C360 text, AA1070 allocation and A305B0.
+  RGB and RGBA request prefix length plus 34 and 36 respectively.
+* Four objects rebuilt. No mapped loss; NiStream struct/class spelling
+  on SaveBinary remains pre-existing. Both optimization modes passed
+  RGBA comparisons, exact RGB/RGBA text, sizes and guard bytes. Rebuilt
+  BSMenu; all 255 combinations had identical unresolved sets and no
+  duplicates. Combined 5484/0. CRT and independent Gamebryo passed.
+* Strict Win32: 159 -> 156 duplicates (289 -> 286 reports); 117040 ->
+  117039 unresolved; no additions. Startup unresolved unchanged at 1383.
+  Full link blocked. Next check Tile sound handle ownership.
+  Link log SHA256: 23ede609b2a6f50301ab8adc16caa94028a2935f2b85cacbf9985f746a1bba17.
