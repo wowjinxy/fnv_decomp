@@ -159,9 +159,6 @@ COPIES = {
     QUERY + 'collector/kdtreecollector/hkpkdtreecollidableraycaster_gs_ehsc_nogs_noehsc_variant.cpp': (
         'void* D979A0Make(void* pvMem)', 'FUN_00d98360::FUN_00d98360()',
     ),
-    QUERY + 'multithreaded/collisionquery/cpu/hkpcpuworldgetclosestpointsjob_gs_ehsc_nogs_noehsc_variant.cpp': (
-        'DF6DC0Object::DF6DC0Object()', 'FUN_00df6dd0::~FUN_00df6dd0()',
-    ),
     VIEWER + 'collide/hkpbroadphaseviewer_ehsc_noehsc_variant.cpp': (
         'D6AD80Object::D6AD80Object()', 'D6AD90Object::D6AD90Object()',
     ),

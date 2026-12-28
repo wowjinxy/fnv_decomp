@@ -9757,3 +9757,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT and 14-provider Gamebryo passed. No modular archive members changed.
   Full link still fails. Next inspect the colliding adjustment-thunk classes.
   Link log SHA256: 82d4e858d1c7f1829d97091a24404d3060feb33fd6bc3cc14302fbcf38a8beb4.
+
+### 2026-12-27: Win32 Havok closest-point collector destructor slots
+
+* DF6DB0 and DF6DC0 adjust this by -4 and -8 and jump to the DF6DD0
+  deleting destructor. Replaced two unrelated void thunk models and the
+  synthetic destructor model with the three existing virtual slots on
+  hkCpuWorldGetClosestPointsCollector. The matching source is unchanged.
+* Rebuilt 2129/2130: 66 retained routines unchanged. Checked actual COFF
+  slot offsets, rel32 targets, weak external fallback to scalar deletion,
+  three base destructors in reverse order and global delete. The collector
+  and router fixture passed /Od and /O2. No modular archive members changed.
+* Strict Win32 vs 6c1c97a8: 113 -> 111 duplicate names (223 -> 217 reports),
+  116932 -> 116923 unresolved. Only matching-only references disappeared;
+  no additions, startup unresolved unchanged at 1383, CRT and 14-provider
+  Gamebryo passed. Full game still fails. Next: D65200 and D65210 for
+  the island viewer, distinct from the three form-class adjustments.
+  Link log SHA256: 7cb41cc163d65afbf14dfa180103babeb585d5c80d6933eb1e7634289624be69.
