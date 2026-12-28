@@ -10581,3 +10581,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * D0B1C0/D0B1D0 adjust by 8/12 into D0B1E0 (deleting destructor, not constructor). D9EE10 adjusts by 8 into D9EE20; both paths use the real D0B0D0 destructor, embedded at +14h or standalone. E60C20 adjusts by 14h into E60C30. Verified the COFF calls and the unsigned size field at +4. The existing three-array helper retained its code.
 * /Od and /O2 tests with a recording heap check reverse buffer release, borrowed storage, exact byte sizes, flags 0..3 and original receiver. CRT and standalone Gamebryo checks passed (0/0), no affected library members. Strict link: 116174 -> 116159 unresolved (146931 mentions), 44 -> 40 reports, same two duplicate names, no additions and identical 1388 startup blockers. Not an in-game test. Next: NPC save size and aggregate destruction.
   Link log SHA256: 506f361c00e8c85a920f9acdf327782c6992562ee5986492819833fbc2ebb1e9.
+
+### 2026-12-28: Win32 NPC secondary save, load and size adapters
+
+* The PC spell and AI views at +7C and +90 each delegate to 608DA0, 608E00 and 608E80. Include the 60C480 load entry missing from the map. Keep previous TESModel handling. These direct adapters do not change inherited virtual slots. Actual compiled calls target TESActorBase and TESForm and pop the expected 4 or 8 bytes.
+* /Od and /O2 with recording stream/base: verify flags and current flags, short size wrapping, receiver and transfer order, 14 bytes at +114h only when flags include 200h, adjacent offsets untouched. Not an in-game save test.
+* Strict Win32: 116159 -> 116142 unresolved (146912 mentions), 40 -> 39 duplicate reports for the same 2 names, no additions, identical 1388 startup blockers. No archive members changed. CRT and Gamebryo (0/0) passed. Next: media and image-space destruction.
+  Link log SHA256: 24859b2d6ee4b51654f5aa3c766f05200477c1cc005bb44db106ec40de265b4d.

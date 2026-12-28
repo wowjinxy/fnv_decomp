@@ -33,6 +33,7 @@ from x86_actor_construction import actor_construction
 from x86_string_owners import string_owners
 from x86_filter_entries import filter_entries
 from x86_callback_entries import callback_entries
+from x86_npc_entries import npc_entries
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -447,6 +448,7 @@ static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
     text = placeable_water(text, path)
     text = pair_map(text, path)
     text = model_deletion(text, path)
+    text = npc_entries(text, path)
     text = statistics_process(text, path)
     text = inventory_display(text, path)
     text = say_command(text, path)
