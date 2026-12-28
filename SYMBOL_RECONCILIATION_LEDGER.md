@@ -9857,3 +9857,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five units rebuilt; no retained function differences in these objects; none are archive members. Win32 variant helpers passed /Od and /O2. CRT and 14-provider Gamebryo passed.
 * Strict link: 107 -> 102 duplicate names, 198 -> 193 reports. Unresolved unchanged at 116,730 (148,269 mentions), same 1,383 unresolved startup names. Next: pair and vector ownership in Havok.
   Link log SHA256: 20874bb179acffb13730d8e542b1eff7bf572834f43aeaa1f3df06e0ef017a8d.
+
+### 2026-12-27: Win32 Havok pair, scalar and vector ownership
+
+* 00D873B0 stores the two words in order; 005DBF20 loads the scalar with cleared upper lanes. Keep hkdataobjectnative and the mapped script unit respectively. At 00D54E40 the assignment copies all four lanes. The first trial removing an actor inline definition only moved the conflict to projectile. Retain the common header definition and remove the competing staging body instead.
+* Three Win32 objects rebuilt, all 1,846 retained functions unchanged; all three removed bodies have exact code and relocation matches in the remaining owners. Variant helper tests /Od and /O2, CRT and 14-provider Gamebryo passed; no affected archive members.
+* Strict link: 102 -> 99 duplicate names, 193 -> 190 reports. Same 116,730 unresolved (148,269 mentions) and 1,383 unresolved startup names. No new names. Full game still unlinked. Next: NiTPointerListBase and NiTPointerMap staging ownership.
+  Link log SHA256: a0e8ab09a0d905ce70fde4e65d22c683621ef41a876df14f0c25529d20e865f4.

@@ -124,6 +124,10 @@ FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
 ))
 
 COPIES = {
+    # Both Pair(int,int) copies store the low and high words in order.
+    # Keep the mapped 00D873B0 owner in hkdataobjectnative.
+    'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp': (
+        'inline Pair::Pair(int aa, int bb)',),
     # The primary STAT constructor emits the identical -30 deleting
     # adjustment at 0051B6D0 as well as both vtables. Keep that owner.
     'src/fallout_shared/tesobjectstat_o2_variant.cpp': ('TESObjectSTAT::TESObjectSTAT()',),
@@ -338,6 +342,24 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path == 'src/staging/blk_00d40000_o2.cpp':
+        # Use the shared hkVector4.h four-lane assignment like the actor
+        # and projectile callers. A second out-of-line body conflicts with it.
+        from x86_doors import edit
+        text = edit(text, '''// This unit supplies the original out-of-line vector assignment at 0x00d54e40.
+#define FNV64_HKVECTOR4_OWN_ASSIGN
+''', '')
+        text = edit(text, '''// @fnv 0x00d54e40
+void hkVector4::operator=(const hkVector4& vector)
+{
+    m_vComponents = vector.m_vComponents;
+}''', '// 00D54E40: shared hkVector4.h assignment.')
+    if path == 'src/havok/physics/constraintsolver/solve/hkpsolver_gs_nogs_ctx_variant.cpp':
+        # Keep the scalar constructor in the 005DBF20 unit. The solver
+        # still owns the HkQuad overload, broadcast and scalar conversion.
+        from x86_doors import edit
+        text = edit(text, 'FUN_005dbf20(hkReal x){m_vValue=_mm_load_ss(&x);}',
+                    'FUN_005dbf20(hkReal x);')
     text = point_storage(text, path)
     text = trivial_arrays(text, path)
     text = island_viewer(text, path)
