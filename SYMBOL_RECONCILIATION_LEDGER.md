@@ -10467,3 +10467,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   No full EXE. Screen globals, class new and filter/body helpers remain.
   Next: generic adjusting entries and BS string ownership.
   Link log SHA256: 326cd5ec5f4d536efc4f06380a306d750952aed9f2c4118a45faa3428c41f1a1.
+
+### 2026-12-28: Win32 BSStringT menu consumers and mapped owners
+
+* Retain 00404820 append (StatsMenu), 00408A80 null-aware comparison
+  (BGSTerminal), and 00438470 copy (ExtraDataObjects). The tile shortcut
+  remeasured text and skipped empty self-release. The PC copies Length()+1
+  bytes when nonempty. Four local 004037F0 views use strlen and BSMAX;
+  the append and first font copy reach memcpy through the native CRT.
+* Rebuilt 78, 80, 97, 501, 686 and 728. No previously emitted mapped
+  entries lost. Five changed retained routines differ in relocation
+  targets only. Verified five BSMenu calls to the three owners above.
+  test_x86_menu_strings /Od and /O2: null ordering, case, spare capacity,
+  growth, embedded NUL, empty self-copy, 65537 length. CRT and standalone
+  Gamebryo 14 passed. BSMenu mod27zyz: all 255 combinations duplicate-free;
+  128 with menu drop eleven local imports and now import the three real
+  owners from outside the eight libraries. Eight 5559, combined 5452.
+* Strict zyy -> zyz: duplicates 14 -> 11 (59 -> 56 reports), unresolved
+  116331 -> 116319 (147119 mentions). No additions, startup unchanged at
+  1388. No full EXE. Next: ragdoll construction and culling state.
+  Link log SHA256: fb1b25c0109591f196d9174d3af7d7b9f2e7c7c2c19c2a52b9edbb8cf5e9af1e.
