@@ -3,6 +3,17 @@ from x86_curve_owners import definition
 from x86_doors import edit
 
 TES = 'src/fallout_shared/tes'
+# These matching-only layouts emitted a second adjusted entry without
+# implementing the deleting destructor. The real class already supplies it.
+FORM_ADJUSTORS = {
+    'bgsexplosion': '004fb9f0',
+    'bgsheadpart': '005e7a80',
+    'bgsprojectile': '004fe250',
+    'teshair': '005fe030',
+    'tesobjectdoor': '00519cb0',
+    'tesammo': '00503bb0',
+    'bgstextureset': '00593230',
+}
 ACTIVATOR = 'src/fallout_shared/tesobjectacti.cpp'
 INVENTORY = 'src/fallout_shared/inventorychanges'
 ROULETTE = 'src/fallout/interface/menus/roulettemenu'
@@ -31,6 +42,24 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path.startswith('src/fallout_shared/') and path.endswith('_o2_variant.cpp'):
+        stem = path[len('src/fallout_shared/'):-len('_o2_variant.cpp')]
+        if stem in FORM_ADJUSTORS:
+            address = FORM_ADJUSTORS[stem]
+            anchor = text.index('// @fnv 0x' + address)
+            first = text.index('\n', text.rindex('#include ', 0, anchor)) + 1
+            # The texture unit has two unrelated shader routines after the driver.
+            if stem == 'bgstextureset':
+                first = text.index('// FUN_00593230 : sub ecx,0x30')
+            name = 'ThunkDerived' if stem in ('tesammo', 'bgstextureset') else 'Derived'
+            ctor = name + '::' + name + '()\n{}'
+            last = text.index(ctor, anchor) + len(ctor)
+            if stem == 'tesammo':
+                last = text.index('ThunkDerived g_thunkDerived;', last) + len('ThunkDerived g_thunkDerived;')
+            block = text[first:last]
+            if block.count('// @fnv ') != 1 or '#include' in block:
+                raise ValueError('unexpected secondary adjustor block: ' + path)
+            return edit(text, block, '// ' + address + ' emitted with the full form in ' + stem + '.cpp.\n')
     if path == 'src/havok/common/base/math/qstransform/hkqstransform.cpp':
         # 00CE5070 takes translation at +30 after converting the rotation
         # at +00. 010C7170 is four 3F800000 words, not mutable state.

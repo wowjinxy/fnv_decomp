@@ -9979,3 +9979,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2786/2880-2885 outside archives. Only the initializer changed among 1,276 retained code bodies. The new typed forwarder uses +14h, calls the existing assignment and returns with ret 4. test_x86_tagged_slot passed /Od and /O2 using a counting test heap: borrowed/owned, self-assignment, null, return and neighbors. CRT and Gamebryo passed.
 * Strict link: 116,686 -> 116,683 unresolved (147,714 mentions), 156 -> 150 duplicate reports; 71 distinct duplicate names and 1,391 startup unresolved unchanged. No additions. Next: other ThunkDerived receivers (174,689,960,1978,2758) are unrelated and require independent evidence.
   Link log SHA256: c25dd179916fa73f8a3ba74b6930dbeb6323067daa96d3cb8c7886ab030097b7.
+
+### 2026-12-27: Win32 secondary form deletion through real vtables
+
+* PC 004FB9F0/005E7A80/004FE250/00593230/00503BB0/005FE030/00519CB0 adjust to the deleting destructor for BGSExplosion, BGSHeadPart, BGSProjectile, BGSTextureSet, TESAmmo, TESHair and TESObjectDOOR. Their full owners emit the correct this adjustment, flags argument, return pointer and secondary vtable slot (+10, except +00 for BSTextureSet). Retire only the synthetic classes, including the TESAmmo emission global, from the native variants. Existing real dependencies such as BGSExplosion destruction stay visible.
+* Rebuilt 642/643,644/645,672/673,687/689,959/960,1007/1008,1076/1078 outside archives. All 165 retained routines unchanged, including both texture calls and door startup helpers. test_x86_form_adjustors passed all 11 classes. CRT and Gamebryo passed.
+* Strict link: 116,683 -> 116,663 unresolved (147,694 mentions), 150 -> 143 duplicate reports. No additions. 71 distinct duplicates and 1,391 startup unresolved unchanged. Next: shared Havok transforms and collision variants.
+  Link log SHA256: 6ccca7f325b0d4f0ba839f97d05173cd642a26fc01b371e7f400d3c5e9183e08.
