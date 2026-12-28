@@ -11278,3 +11278,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven compiler recipes passed; 0499 repeats 0498 and remains outside the normal 3,020-input link. All 568 compared functions in the six linked objects kept their instructions and all unrelated relocations. Win32 /Od and /O2 tests: zeroed initial state, both paths including unchanged trailing bytes, independent flags, all fields and repeated reset. Verified CRT ownership/registration/runtime, RTTI and standalone 14-provider Gamebryo. No modular library inputs changed.
 * Strict Win32: 114,796 -> 114,730 unresolved (-66), 145,088 -> 144,984 mentions; no additions, zero duplicates. Startup 1,333 -> 1,302 (-31, no exposures): 30 MediaClear names and pause byte 011DD312. Still LNK1120. Next: correct the 011DD3D8 critical section owner before routing 00830470/490 and MediaClose. No audio playback claimed.
   Link log SHA256: 631ae7f308520494479fc1243a935e9f9425d0cd14121f58b9686264ec547e86.
+
+### 2026-12-28: Win32 startup — media access and shutdown
+
+* Replace the 011DD3D8 four-byte placeholder at its existing CRT position (00F9E0C0/00FD89D0) with the SDK-sized lock. Verified 00830470/490 forward to Enter/LeaveCriticalSection. Route all ten PC 008304A0 calls to enter, clear and leave; retain the separate direct clear. No change to per-worker command locks.
+* Ten Win32 units rebuilt. Checked all 10 guarded closes, producer 15/20 enter/leave sites (including both 00830680 variants) and worker 4/4 against PC targets. /Od and /O2 SDK size/alignment, recursion, other-thread exclusion and release, pause/menu flags and both paths passed. Win32 AI worker smoke including 64 track commands, two workers and idle shutdown passed. CRT, RTTI and standalone Gamebryo passed; no modular inputs changed.
+* Strict Win32 3,020 inputs: 114,730 -> 114,721 unresolved (-9), 144,984 -> 144,972 mentions. Startup 1,302 -> 1,299 (-3); no additions, zero duplicates. Still LNK1120. Next: NiCollisionSDM startup table storage and stream unregister; verify dispatch signatures separately.
+  Link log SHA256: 112274920dd6a02af8348ff7ab23ad781035934896f1ccb6880da26e4ca9087e.

@@ -70,6 +70,7 @@ from x86_task_map_remove import task_map_remove
 from x86_task_map_iterator import task_map_iterator
 from x86_precision_timer import precision_timer
 from x86_media_state import media_state
+from x86_media_access import media_access
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1538,6 +1539,7 @@ def port_source(source, relative, arch='x64'):
         result = task_map_iterator(result, relative)
         result = precision_timer(result, relative)
         result = media_state(result, relative)
+        result = media_access(result, relative)
     return result
 
 

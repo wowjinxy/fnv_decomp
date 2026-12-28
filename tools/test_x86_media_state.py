@@ -1,23 +1,51 @@
 """Win32: exercise the actual MediaClear with the native storage and PC copy helper."""
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
-from x86_media_state import COPY, START
+from x86_media_state import COPY, START, MEDIA
+from x86_media_access import GLOBALS
 
 
 def run():
     threads = source('tools/x64/fnv_native_media_threads.cpp')
     selector = next(line for line in threads.splitlines() if line.startswith('int DAT_011dd36c ='))
     copy = source('src/fallout/misc/taskqueueinterface.cpp')
+    audio = source(MEDIA)
+    owner = next(line for line in source(GLOBALS).splitlines() if line == 'FnvMedia::Access g_011dd3d8;')
     check('media_clear', '\n'.join([
+        '#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <thread>',
         '#include <cassert>\n#include <cstring>\n#include "fnv_win32_media_state.inl"',
+        '#include "fnv_win32_media_access.inl"', owner,
         selector, COPY,
         method(copy, 'void TaskQueueInterface::CopyStringToBuffer('),
         method(source(START), 'void __cdecl FalloutAudioMedia_MediaClear()'),
+        method(audio, 'void FnvMedia::Close()'),
+        method(audio, 'void __cdecl FalloutAudioMedia_MediaMenuPause()'),
+        method(audio, 'void FalloutAudioMedia_MediaMenuUnPause()'),
+        method(audio, 'void FalloutAudioMedia_MediaPause()'),
+        method(audio, 'void ResetThreadFlags()'),
         TEST,
     ]))
 
 
 TEST = r'''
+static_assert(sizeof(g_011dd3d8) == sizeof(CRITICAL_SECTION));
+static_assert(alignof(FnvMedia::Access) == alignof(CRITICAL_SECTION));
+
+// A different thread probes the actual critical section, not a timing guess.
+bool available()
+{
+    bool result = false;
+    std::thread other([&] {
+        auto* lock = reinterpret_cast<CRITICAL_SECTION*>(g_011dd3d8.storage);
+        if (TryEnterCriticalSection(lock)) {
+            result = true;
+            LeaveCriticalSection(lock);
+        }
+    });
+    other.join();
+    return result;
+}
+
 int main()
 {
     float* volumes[] = {&DAT_011dd300, &DAT_011dd304, &DAT_011dd308, &DAT_011dd30c,
@@ -46,6 +74,23 @@ int main()
         assert(!DAT_011dd310 && !DAT_011dd311 && !DAT_011dd36c);
         assert(DAT_011dd312 == 0xa5 && DAT_011dd313 == 0x5a);
     }
+    assert(available());
+    FalloutAudioMedia_MediaAccessEnter();
+    assert(!available());
+    FalloutAudioMedia_MediaMenuPause();
+    DAT_011dd310 = 0x18;
+    DAT_011dd311 = 0x21;
+    FalloutAudioMedia_MediaPause();
+    assert(DAT_011dd310 == 0x1c && DAT_011dd311 == 0x25);
+    ResetThreadFlags();
+    assert(DAT_011dd310 == 0x18 && DAT_011dd311 == 0x21);
+    FnvMedia::Close();
+    assert(!DAT_011dd310 && !DAT_011dd311 && DAT_011dd312 == 1);
+    assert(!available());
+    FalloutAudioMedia_MediaAccessLeave();
+    assert(available());
+    FalloutAudioMedia_MediaMenuUnPause();
+    assert(!DAT_011dd312 && DAT_011dd313 == 0x5a && available());
 }
 '''
 
