@@ -5,6 +5,10 @@ from x86_doors import edit
 MOVER = 'src/fallout/ai/movement/actormover.cpp'
 SHADER = 'src/gamebryo2.2/corelibs/nimain/nishader.cpp'
 GRASS = 'src/bsshader/tallgrassgroup.cpp'
+SMART = 'src/gamebryo2.2/corelibs/nimain/nismartpointer.h'
+COPY = 'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(const NiPointer& kSrc)'
+REF_ASSIGN = 'NiPointer<NiRefObject>& NiPointer<NiRefObject>::operator=(const NiPointer<NiRefObject>&'
+PIXEL = 'NiPointer<NiD3DPixelShader>::~NiPointer()'
 
 
 def pointer_lifetime(text, path):
@@ -13,6 +17,7 @@ def pointer_lifetime(text, path):
         # Don't enable any of the other operators in their local type views.
         for signature, flag in (
                 ('template <class T> inline NiPointer<T>::~NiPointer()', 'DTOR'),
+                (COPY, 'COPY'),
                 ('template <class T> inline NiPointer<T>& NiPointer<T>::operator=(T* pkNew)', 'ASSIGN')):
             body = definition(text, signature)
             text = edit(text, body, '#endif\n#if defined(FNV64_NIPOINTER_INLINE_BODIES) || defined(FNV_X86_POINTER_' +
@@ -29,6 +34,30 @@ def pointer_lifetime(text, path):
     elif path == 'src/gamebryo2.2/corelibs/nimain/nigeometry.cpp':
         text = edit(text, 'template <> NiPointer<NiAVObject>& NiPointer<NiAVObject>::operator=(NiAVObject*);',
                     'extern template NiPointer<NiAVObject>& NiPointer<NiAVObject>::operator=(NiAVObject*);')
+    elif path == SMART:
+        # The generic methods above these two entries already implement
+        # the atomic count at +4 and virtual DeleteThis on the last release.
+        for signature in (PIXEL, 'NiPointer<NiGPUProgram>& NiPointer<NiGPUProgram>::operator=(NiGPUProgram* object)'):
+            body = definition(text, 'template <> ' + signature)
+            text = edit(text, body, 'template ' + signature + ';')
+    elif path in ('src/bsshader/geometrydecalshader.cpp', 'src/staging/blk_00c60000_o2.cpp'):
+        text = edit(text, 'template <> ' + PIXEL + ';', 'extern template ' + PIXEL + ';')
+    elif path == 'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dpass.cpp':
+        # Pool resets clear the reference. B66F20, the destructor, doesn't.
+        marker = 'template <class T> inline NiPointer<T>::~NiPointer() { ReleasePassReference(*this); }'
+        text = edit(text, marker, 'extern template ' + PIXEL + ';\n' + marker)
+    elif path == 'src/staging/blk_00c40000_od.cpp':
+        # C46270 reloads the source after releasing the previous object.
+        body = definition(text, 'template <>\n' + REF_ASSIGN)
+        text = '#define FNV_X86_POINTER_COPY\n' + edit(text, body, 'template ' + REF_ASSIGN + ');')
+    elif path == 'src/gamebryo2.2/corelibs/nimain/niswitchnode.cpp':
+        body = definition(text, 'template <> __declspec(nothrow) inline ' + REF_ASSIGN)
+        text = edit(text, body, 'extern template ' + REF_ASSIGN + ');')
+    elif path == 'src/bsshader/shadowscenenode.cpp':
+        # The local forwarding overload snapshots the source pointer before
+        # releasing. Use the shared copy implementation for NiRefObject.
+        body = definition(text, 'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(const NiPointer<T>& kSrc)')
+        text = edit(text, body, 'extern template ' + REF_ASSIGN + ');\n' + body)
     elif path == MOVER:
         # 0045CEC0: null test then 00401970; no clearing store in the destructor.
         body = definition(text, 'template <> NiPointer<NiNode>::~NiPointer()')

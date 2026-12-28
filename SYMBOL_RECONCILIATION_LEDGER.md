@@ -9404,3 +9404,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   (149101 mentions), startup 1383 unresolved unchanged, 7205 sections.
   No additions; LNK1120 remains. Next: pixel shader and GPU ownership.
   Link log SHA256: 76a00f4f4f9e4085b3541e03c50c4c48df93a14d7b0054f843fef34a1ee72778.
+
+### 2026-12-27: Win32 shader and reference-object lifetime
+
+* PC B66F20 drops one reference without a store. Pool resets still
+  clear the slot. A5F860 snapshots the raw argument; C46270 reloads
+  the source slot after the old object's release. Mapped 1516 and
+  2769 instantiate these operations. Audit of all 3020 original
+  objects: 10 pixel destructors, 3 GPU raw assignments and 11
+  reference-object copy assignments. Keep the mapped functions;
+  remove the incompatible partial forms in 1340 and 194.
+* Rebuilt 153/194/1340/1516/1530/2769/2774. All previously present
+  mapped entry points retained. Three pass helpers had identical
+  instructions, private passRenderer and passDevice labels moved
+  between anonymous namespaces but retained BSS offsets 4 and 8.
+  Verified GPU Dec/Inc helpers use +4, zero-count virtual slot +4.
+  test_x86_pointer_lifetime /Od /O2 passed last release, null,
+  same pointer and source mutation on release.
+* BSShader mod27zuw with BSCore mod27zuv and BSMenu mod27zur:
+  all 255 no duplicates and no missing-set differences. Combined
+  5484/0; standalone Gamebryo 0/0 and CRT gates passed. Strict
+  ncmp27zuv -> zuw 183 -> 180 duplicates (317 -> 313 reports),
+  no additions. 117048 unresolved, 1383 startup, unchanged. Still
+  LNK1120. Next: scene child array SetAt at 00C1D7E0.
+  Link log SHA256: d7461cc1aa603532587244df2f67dc28ed4a046502fac6c439be111970870349.
