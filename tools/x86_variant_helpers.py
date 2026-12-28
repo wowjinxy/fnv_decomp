@@ -19,6 +19,7 @@ from x86_island_viewer import island_viewer, viewer_bases
 from x86_form_secondary import form_secondary
 from x86_av_flags import av_flags
 from x86_shader_maps import shader_maps
+from x86_scene_calls import scene_calls
 from x86_trivial_arrays import trivial_arrays
 
 
@@ -387,6 +388,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = form_secondary(text, path)
     text = av_flags(text, path)
     text = shader_maps(text, path)
+    text = scene_calls(text, path)
     text = face_control(text, path)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)

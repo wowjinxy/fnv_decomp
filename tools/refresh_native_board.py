@@ -124,16 +124,21 @@ def single(text, regex, new):
     return result
 
 
-def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=()):
+def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=(), startup_exposed=()):
     def names(data, startup=False):
         return {(r[0], r[1]) for r in data if not startup or r[3]}
 
     before, after = names(prev), names(rows)
     reviewed = {(symbol, 'unresolved') for symbol in startup_removals}
     reviewed.update((symbol, 'duplicate') for symbol in startup_duplicates)
+    # Resolving an ambiguous provider can make deeper calls reachable. Only
+    # accept named, already outstanding errors, never new link dependencies.
+    exposed = {(symbol, 'unresolved') for symbol in startup_exposed}
+    previous, current = names(prev, True), names(rows, True)
+    require(len(exposed) == len(startup_exposed) and exposed <= before and
+            current - previous == exposed, 'unreviewed startup exposure')
     require(len(reviewed) == len(startup_removals) + len(startup_duplicates) and
-            reviewed <= (names(prev, True) - after) and
-            names(rows, True) == names(prev, True) - reviewed,
+            reviewed <= (previous - after) and previous - current == reviewed,
             'unreviewed startup delta or blocker still unresolved; review before publishing')
     expected = set()
     retired = set()
@@ -153,7 +158,7 @@ def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=())
     return len(expected)
 
 
-def render(page, old, new, timestamp, commits, change, renamed=0):
+def render(page, old, new, timestamp, commits, change, renamed=0, exposed=0):
     # Do not rewrite a single previous row when updating the header and source links.
     top, table = page.split('<tbody>\n<tr><td><a class="file"')
     table = '<tr><td><a class="file"' + table
@@ -183,16 +188,20 @@ def render(page, old, new, timestamp, commits, change, renamed=0):
                      f'<div>{label}</div><strong>{value}</strong><footer><b class="good">↓ {drop}</b> vs main')
     startup = new['startup_unresolved']
     # The pinned bd5ddd1a main checkpoint had 1,431 unresolved startup names.
-    require(startup <= old['startup_unresolved'] <= 1431, 'unexpected startup baseline')
+    require(startup <= old['startup_unresolved'] + exposed, 'unexpected startup baseline')
     delta = 1431 - startup
-    relative = f'{delta:,} fewer' if delta else 'unchanged'
+    relative = f'{-delta:,} more' if delta < 0 else f'{delta:,} fewer' if delta else 'unchanged'
     top = single(top, rf'<div>Win32 startup blockers</div><strong>{old["startup_unresolved"]:,}</strong>'
                  r'<footer>Depth six · [^<]+ vs main</footer>',
                  f'<div>Win32 startup blockers</div><strong>{startup:,}</strong>'
                  f'<footer>Depth six · {relative} vs main</footer>')
-    removed = old['startup_unresolved'] - startup
-    startup_detail = (f'Startup blockers decreased by {removed:,}.' if removed
-                      else 'The unresolved startup list is unchanged.')
+    removed = old['startup_unresolved'] + exposed - startup
+    if exposed:
+        startup_detail = (f'The startup scan now reaches {exposed:,} existing unresolved names '
+                          f'after resolving duplicate definitions. Startup names cleared: {removed:,}.')
+    else:
+        startup_detail = (f'Startup blockers decreased by {removed:,}.' if removed
+                          else 'The unresolved startup list is unchanged.')
     if old['startup_duplicates'] != new['startup_duplicates']:
         startup_detail += (f' Startup duplicate names: {old["startup_duplicates"]:,} '
                            f'to {new["startup_duplicates"]:,}.')
@@ -317,7 +326,7 @@ def refresh(args):
     rows = project(args.link, args.sha256)
 
     renamed = check_delta(prev, rows, args.reviewed_rename, args.reviewed_startup_removal,
-                          args.reviewed_startup_duplicate)
+                          args.reviewed_startup_duplicate, args.reviewed_startup_exposure)
     payload = gzip.compress((compact(rows) + '\n').encode(), mtime=0)
     fingerprint = digest(payload)
     name = 'native-x86-' + fingerprint[:16] + '.bin'
@@ -327,7 +336,8 @@ def refresh(args):
     js = (site / 'native.js').read_text(encoding='utf8')
     js = single(js, "const commit='" + old['commit'] + "';", "const commit='" + sha + "';")
     js = single(js, r'    x86:\{[^\n]*\},', '    x86:' + compact(spec) + ',')
-    page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count, args.change, renamed)
+    page = render((site / 'index.html').read_text(encoding='utf8'), old, spec, stamp, count,
+                  args.change, renamed, len(args.reviewed_startup_exposure))
     print(compact(meta['targets']['x86']))
     if args.write or args.publish:
         require(not git('status', '--porcelain', cwd=site), 'site changed while validating')
@@ -355,6 +365,8 @@ if __name__ == '__main__':
                         help='exact previously unresolved startup name now gone from the full link; repeat as needed')
     parser.add_argument('--reviewed-startup-duplicate', action='append', default=[], metavar='SYMBOL',
                         help='exact startup duplicate now gone from the full link; repeat as needed')
+    parser.add_argument('--reviewed-startup-exposure', action='append', default=[], metavar='SYMBOL',
+                        help='existing unresolved name newly reached by startup; repeat for each verified site')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                         help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
     output = parser.add_mutually_exclusive_group()
