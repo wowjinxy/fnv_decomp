@@ -9993,3 +9993,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1772/1773,1891/1892,1971/1972,2014-2016,2043/2044 outside archives. All 228 retained functions unchanged. test_x86_hk_variant_owners /Od and /O2 passed warp lanes, 81 sphere samples, strict penetration vs contact, callback arguments and bounded TLS trace. CRT and Gamebryo passed.
 * Strict link: 71 -> 66 duplicate names (143 -> 138 reports), 116,663 unresolved (147,688 mentions), zero additions and same 1,391 startup unresolved. Next: repair capsule-triangle callback table ownership and signatures.
   Link log SHA256: f6524f933b29fe27d587ae43f9665c77a14b687811c7c160d710594e73fc1465.
+
+### 2026-12-27: Win32 capsule/triangle callback tables
+
+* Assign 00D3AB60 to the native unit containing the complete capsule agent; 00D3AB90 uses its own symmetric functions. Follow PC direct targets D398C0/D3A8C0/D3A280/DAF8E0 and flipped D39980/D3B1A0/D3B220/D3AC80. Both registrations still install (3,5) then (5,3). Keep callbacks typed when writing the 18-byte record.
+* Rebuilt 2026-2028 outside archives. test_x86_capsule_tables checked the eight mapped COFF references, unique definitions and both dispatchers, plus /Od and /O2 runtime layout, order and guards with fixture callbacks. This does not exercise the physics callbacks. CRT and Gamebryo passed.
+* Strict link: 66 -> 65 duplicate names (138 -> 137 reports), 116,663 -> 116,659 unresolved (147,679 mentions), nothing added and 1,391 startup unresolved unchanged. The reversed paths still have inner dependencies, including collector tables. Next: address the remaining secondary shader and process-handler adjustments.
+  Link log SHA256: a787cd930e89307009e89b69e254ac3695bb9fb0a62f2fd45c0890516f7d1c35.
