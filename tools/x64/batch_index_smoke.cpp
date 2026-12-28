@@ -48,6 +48,7 @@ static void BSShaderManager_SetAccumulator(NiRefObject* p) {
 struct TaskThreadManager {};
 struct Class0xa4 {};
 struct TaskArg1 { void FUN_00c477f0(Class0xa4*) { assert(false); } };
+static TaskArg1 immediateFrustum;
 struct SubObjMt { void FUN_00c47770() { assert(false); } };
 struct Memory { void Deallocate(SubObjMt*) { assert(false); } } g_memoryManager;
 struct MTRenderingSystem_Helper {
@@ -71,12 +72,14 @@ struct BSCullingProcess : BSShaderAccumulatorView {
         m_acRendererDataA.m_pObject = texture = p;
     }
     void SetCullMode(unsigned mode) { unk90 = mode; }
-    void SetCompoundFrustum(TaskArg1* p) { assert(!p); }
 };
 struct CullingProcessScope {
     BSCullingProcess cull;
     BSCullingProcess& Get() { return cull; }
-    ~CullingProcessScope() { cull.m_acRendererDataA.m_pObject->DecRefCount(); }
+    ~CullingProcessScope() {
+        assert(cull.unkC0 == (cull.unk90 == 102 ? reinterpret_cast<int>(&immediateFrustum) : 0));
+        cull.m_acRendererDataA.m_pObject->DecRefCount();
+    }
 };
 void BSShaderUtil_AccumulateScene(void*, void*, BSShaderAccumulatorView*);
 static void AddB(NiRefObject* cam, NiRefObject* obj, BSCullingProcess* cull) {
@@ -95,7 +98,8 @@ int main()
     static_assert(sizeof(TaskItem) == sizeof(TaskRecordMt), "producer/consumer stride");
     AccumTaskReceiver owner{};
     auto submit = [&](unsigned stage, unsigned slot) {
-        MTRenderingSystem_AddAccumTask(&owner, nullptr, &camera, nullptr, &scene, nullptr,
+        auto* frustum = !DAT_011f94b4 && stage == 2 ? &immediateFrustum : nullptr;
+        MTRenderingSystem_AddAccumTask(&owner, nullptr, &camera, frustum, &scene, nullptr,
             nullptr, &accumulator, stage + 100, stage, reinterpret_cast<void*>(slot));
     };
 

@@ -10511,3 +10511,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   116319 -> 116303 unresolved, 147099 mentions. No additions, startup
   unchanged at 1388. No full EXE. Next: secondary debug-display entries.
   Link log SHA256: b725e706fc71140072f5d645bca02832c088d35588356f3ae7e77af45bad040e.
+
+### 2026-12-28: Win32 compound-frustum storage
+
+* 00BA3587 writes [esp+D8h] with the culler at esp+18h. Preserve the
+  immediate +C0h store and guard the next +C4h field. Main retains the
+  out-of-line 00874460 body and both calls (008740BA/008740DE).
+* Rebuilt units 185 and 577. COFF confirmed the +C0h write before scene
+  accumulation. Only the producer changed among the retained bodies.
+  Batch-index regression /Od and /O2: immediate non-null and null frustum,
+  23 worker stages, five scene submissions, balanced references. CPU only.
+  BSShader mod27zzc: all 255 combinations unchanged, no duplicates;
+  eight 5559, combined 5452. CRT and standalone Gamebryo 14 passed.
+* Strict zzb -> zzc: 10 -> 9 duplicate names (55 -> 54 reports).
+  Same 116303 missing names, 147099 mentions and 1388 startup blockers.
+  No full EXE. Next: debug-display secondary pointer adjustments.
+  Link log SHA256: d17bf2977efcda6c44be38943ebd75faa958835eb81841b1a90c59a1b69c365a.

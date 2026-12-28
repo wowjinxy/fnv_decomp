@@ -396,6 +396,17 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path == 'src/bsshader/mtrenderingsystem_o2_variant.cpp':
+        from x86_doors import edit
+        # 00BA3587: [esp+D8h] is the +C0h slot of the culler at esp+18h.
+        # Only Main::DrawWorld_DrawScene needs the 00874460 member here.
+        text = edit(text, '''inline void BSCullingProcess::SetCompoundFrustum(TaskArg1* frustum)
+{
+    unkC0 = reinterpret_cast<int>(frustum);
+}''', '''static_assert(offsetof(BSCullingProcess, unkC0) == 0xc0);
+static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
+        text = edit(text, 'culling.SetCompoundFrustum(reinterpret_cast<::TaskArg1*>(a2));',
+                    'culling.unkC0 = reinterpret_cast<int>(a2);')
     text = ragdoll(text, path)
     text = menu_strings(text, path)
     text = all_contacts(text, path)
