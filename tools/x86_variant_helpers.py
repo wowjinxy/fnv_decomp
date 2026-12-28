@@ -366,6 +366,42 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path == 'src/staging/blk_00ca0000_o2.cpp':
+        from x86_doors import edit
+        text = edit(text, '''struct SStringPtr
+{
+    unsigned tagged;
+    void* UpdateState_00cb0c10(const char* s);
+};''', '#include "fnv_win32_tagged_slot.h"')
+    if path.startswith('src/staging/blk_00e40000_o2') and path.endswith('.cpp'):
+        from x86_doors import edit
+        # 00E4AF50 adds 14h to this and jumps to 00CB0C10 (ret 4).
+        # The second field is a tagged string slot, not a second vtable.
+        first = text.index('// add ecx,0x14; jmp FUN_00cb0c10')
+        last = text.index('extern int DAT_010ec1fc;', first)
+        slot = '''#include "fnv_win32_tagged_slot.h"
+struct S_00e4af60_class {
+    void* unk00;
+    short unk04;
+    short unk06;
+    void* unk08;
+    int unk0c;
+    int unk10;
+    SStringPtr name;
+    S_00e4af60_class* InitializeFields_00e4af60();
+    void* ForwardCall_00e4af50(const char* text);
+};
+static_assert(offsetof(S_00e4af60_class, name) == 0x14);
+'''
+        if path == 'src/staging/blk_00e40000_o2.cpp':
+            slot += '''// @fnv 0x00e4af50
+void* S_00e4af60_class::ForwardCall_00e4af50(const char* text)
+{
+    return name.UpdateState_00cb0c10(text);
+}
+'''
+            text = edit(text, 'this->unk14.FUN_00cb0a60();', 'FnvHkTagged::construct(&name.tagged);')
+        text = text[:first] + slot + text[last:]
     if path in ('src/havok/common/base/types/hkrefvariant.cpp', 'src/staging/blk_00da0000_o2.cpp'):
         from x86_doors import edit
         # These unrelated VC9 register-allocation drivers aren't game entry points.

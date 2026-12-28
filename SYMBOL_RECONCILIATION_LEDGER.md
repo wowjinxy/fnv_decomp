@@ -9972,3 +9972,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 616/617, 676/677, 633/835, 2645/1019; no archive members. Pairwise external definition sets unchanged. test_x86_form_adjustors verified all four vtable references, adjustment instructions, destructor relocations, type setters and separate ragdoll comparison. All 170 retained code bodies unchanged. CRT and Gamebryo passed.
 * Strict link: 75 -> 71 duplicate names (160 -> 156 reports). Same 116,686 unresolved (148,070 -> 147,727 mentions) and 1,391 startup unresolved. No additions. Next: distinguish unrelated adjusted-thunk helper types by actual receiver and target; do not coalesce unrelated constructors.
   Link log SHA256: 34a6ea909ed27d05196966327ec9db537500fda28dbcd10a2ae3a484cfe08604.
+
+### 2026-12-27: Win32 tagged string member at +14, not secondary dispatch
+
+* 00E4AF50 adds 14h then jumps to 00CB0C10. Target consumes one text pointer, assigns using 00CB0B10 with length -1, returns the slot and pops four bytes. 00E4AF60 constructs the same slot via 00CB0A60. Replace the native generator's zero-argument virtual fiction with a field and use the existing tagged string owner. Original matching source and map unchanged.
+* Rebuilt 2786/2880-2885 outside archives. Only the initializer changed among 1,276 retained code bodies. The new typed forwarder uses +14h, calls the existing assignment and returns with ret 4. test_x86_tagged_slot passed /Od and /O2 using a counting test heap: borrowed/owned, self-assignment, null, return and neighbors. CRT and Gamebryo passed.
+* Strict link: 116,686 -> 116,683 unresolved (147,714 mentions), 156 -> 150 duplicate reports; 71 distinct duplicate names and 1,391 startup unresolved unchanged. No additions. Next: other ThunkDerived receivers (174,689,960,1978,2758) are unrelated and require independent evidence.
+  Link log SHA256: c25dd179916fa73f8a3ba74b6930dbeb6323067daa96d3cb8c7886ab030097b7.
