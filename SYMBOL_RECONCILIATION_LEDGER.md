@@ -11412,3 +11412,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four non-archive units: verified all previous external definitions retained; only registration, calculation, menu gate and reset references/bodies changed after string-label normalization. /Od and /O2 clock tests used the actual timer methods with controlled menu and calendar inputs: null/disabled manager, game/menu modes, high unsigned tick, invalid modes, four-slot ordering, null reset. Standalone Gamebryo, CRT and RTTI passed.
 * Strict 3,020-input Win32 link: 114,467 -> 114,459 unresolved, 144,642 -> 144,628 mentions, startup 1,182 -> 1,180. None added; zero duplicates. Still LNK1120. Next: verify the clock readers on the radio and main-loop paths.
   Link log SHA256: 01eefd79b04e5a0a59957a037d8ac1e5eb39ae1689190580f50ee11fb98caff3.
+
+### 2026-12-28: Win32 startup — radio synchronization and interval
+
+* 00832AD0 uses the unsigned 00825C00 tick three times. 00832C40 and 00832C80 modify the same 011DD438 pending bits; transfer into 011DD43C, clear pending before dispatch and clear the active word after the second refresh. Preserve 011DD424 (including the separate reset to 1 at 00836F0A), 011DD435 (cleared at 005743F3), and 011DD440's lazy AMLRadio sound lookup. The player read at 008D6F30 is pParentCell (+40), followed by 00425FD0 (cell +24 bit zero), not a LowProcess target.
+* Radio object retained all external definitions. Three compiled clock calls, active offset guard, shared pending storage. /Od and /O2 radio tests with recording services passed threshold/wrap, pause, interior latch, force, lazy lookup, pending writes during dispatch and both callbacks. System callback and shader clock regressions passed both modes. No library inputs changed. CRT/RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 114,459 -> 114,452 unresolved, 144,628 -> 144,618 mentions, startup 1,180 -> 1,173. No additions or duplicates. GetTimeStamp left startup only; ms_uiRadioSyncFlags cleared outside startup. Still LNK1120. Next: the activation and message box timer pair.
+  Link log SHA256: acecd0edac1c4281cf2e2dd8b114d237a8e7234e4c4e7ae56aa39756c228e2ab.
