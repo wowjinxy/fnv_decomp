@@ -57,6 +57,7 @@ from x86_display_cylinder import display_cylinder
 from x86_atomic_exchange import atomic_exchange
 from x86_compare_swap import compare_swap
 from x86_scene_lock import scene_lock
+from x86_scene_state import scene_state
 from x86_display_capsule import display_capsule
 from x86_avoid_array import avoid_array
 from x86_actor_queue import actor_queue
@@ -634,6 +635,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = atomic_exchange(text, path)
     text = compare_swap(text, path)
     text = scene_lock(text, path)
+    text = scene_state(text, path)
     text = display_capsule(text, path)
     if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
                 PAIR_SORT + '_iso_variant.cpp', PAIR_SORT + '_rtm_variant.cpp'):

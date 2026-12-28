@@ -10881,3 +10881,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt four Win32 objects outside the archive sets. Verified five acquisitions/paired releases against one definition; no PC-mapped entry point lost. /Od and /O2 passed 2,000 nested increments on two threads, depth/owner checks, atomic exchange and scene calls. CRT and standalone Gamebryo (14 providers) passed, 0/0.
 * Strict Win32 3,020 inputs: 115,502 -> 115,496 unresolved (-6, none added), 146,018 -> 146,009 mentions. Zero duplicates, 1,385 -> 1,383 startup blockers (-2, none added). Still LNK1120. Next: state creation, parent traversal and teardown.
   Link log SHA256: 8e6d301cad5b496ec5ed5dded121d81995822d614ab9bcf5ee092a89d462f0a2.
+
+### 2026-12-28: Win32 Gamebryo scene property state lifetime
+
+* Replaced three misattributed Win32 entry points: geometry CopyMemberData (A89AB0) is NiPropertyState construction, A89960 resets only slots 0..5, and A89890 is its forward-release/clear and reverse cleanup. No consumers remain of the superseded symbols. Retained the original six unresolved default references. A805F8 tears down the +9C property state, with +B8 checked.
+* Connected A5A040 and recursive A5E3A0 through the actual parent and A5A110 controller check. A5A170 preserves the no-property path and uses A89810 for a requested copy. Verified the real AA3E40 allocation calls for the state, A56E6E task block and A63B09 array.
+* Six objects outside all 22 archives. /Od and /O2 passed seven-slot construction/copy, unchanged references, guards and reentrant release order on observable test properties; nested lock, atomic and scene tests passed. CRT and standalone Gamebryo (14 providers) passed 0/0.
+* Strict Win32 3,020 inputs: 115,496 -> 115,483 unresolved (-13, none added), 146,009 -> 145,989 mentions. Zero duplicates, 1,383 -> 1,378 startup blockers (-5, none added). Still LNK1120. Next: reconcile the six defaults at init/reset/shutdown, keeping culling separate from RTTI.
+  Link log SHA256: 6ba4e1088204f52c957ab62c2450e0687c29a2bb62137ac651cddb899a412fe8.
