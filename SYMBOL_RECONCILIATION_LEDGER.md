@@ -11152,3 +11152,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 5 non-library units and checked object references across getter, pop, retire, scan and drain. Win32 /Od and /O2 task_queue exercised real TLS, spin lock and worker with fixture callbacks and observable storage: empty output release, stale tail, two successful pops, final reference, fourth-slot hazard retention, subsequent drain and context restoration. Atomic exchange, refcount_calls, task_reference and task_parents passed in both modes. CRT, 54 RTTI chains and Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,144 -> 115,134 unresolved (-10, none added), 145,469 -> 145,458 mentions. Zero duplicates, unchanged 1,333 startup. Still LNK1120. Next: 00C3F750 / 00C41610 alternate TLS registration and 00C42180 initialization; separate raw-pointer and task queue operations.
   Link log SHA256: 45c3b23b8b10623e0fa19d974962df8835244eb9f3b1c7bde783299a9e31f6c5.
+
+### 2026-12-28: Win32 sound handles and sound list ownership
+
+* 00798B3E/00798C50 call 0076B7A0. Replace the false map-menu HandlerRegistration (next at +C, not the queue's +0) with BSSimpleList<BSSoundHandle>. Its deleting path detaches each link before 0076B8A0 clears that node and destroys its embedded handle.
+* 0075B0D0, 0076B930 and 0082D7C0 use the unsigned-ID constructor 0057BD10, not the default 0041A250. Use the existing 00418900 assignment; preserve padding bytes +5..7 and the container's +100 member. Both /Od and /O2 list and mapped-copy tests pass. Unrelated compiled methods unchanged.
+* Strict Win32 3,020 inputs: 115,134 -> 115,125 unresolved (-9, none added), 145,458 -> 145,445 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and 14-provider Gamebryo checks pass. Outside the modular archives. Still LNK1120. Next: task queue reset and manager disposal.
+  Link log SHA256: 97b0ee1af1629b0bdeaefed5670f7cbdb733e7b14c3db16f25d711cfd7078f0c.
