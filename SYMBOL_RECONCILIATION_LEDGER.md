@@ -11320,3 +11320,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * One Win32 unit rebuilt, 204 measured bodies retained, only those three changed. /Od and /O2 isolated callback tests with recording services cover all six callback addresses, instance switch, renderer presence/absence, modes, service order and adjacent bytes. CRT, RTTI and standalone Gamebryo passed. No modular inputs changed.
 * Strict 3,020-input Win32 link: 114,678 -> 114,673 unresolved (-5), 144,927 -> 144,921 mentions. Startup 1,265 -> 1,260 (-5); neither set gained names, zero duplicates. GetSingleton remains in the full game; the movie IsEnabled dropped only there. Still LNK1120. Next: unify AFF100 and B01130 on the file cache without replacing the separate nonwaiting pause. Defer the 0126FA68 sphere until both method tables (010F1854 and 010F16F4) and FC7680/FDE3C0 lifetime can be preserved.
   Link log SHA256: c8d31002ea61b0f6d390048aa3ad67107295c2142ede495f686b4288138c22e7.
+
+### 2026-12-28: Win32 startup — file cache shutdown
+
+* PC 00869F30 calls 00AFF100 twice, first for 00B01130 and then for virtual slot +08. Use the existing BSWin32FileCache singleton for both. Move the poll from the private B01130Task view onto BSFileCache, checking size, thread (+60), state (+5C) and idle (+47). The nonblocking startup pause stays distinct.
+* Ten Win32 objects rebuilt; only the renamed wait routine and RunModeSwitch changed code. test_x86_system_callback.py passed /Od and /O2: five states with/without thread and idle flag, 10 ms polls, second cache lookup and service order. Rebuilt all 23 BSSystem archive members from the active link inputs. All 255 combinations duplicate-free, unchanged unresolved sets and counts (8 libraries 5,473; 8+14 5,366). Gamebryo 14, CRT and 54 RTTI checks passed.
+* Strict Win32 3,020 inputs: 114,673 -> 114,671 unresolved, 144,921 -> 144,919 mentions, six-step startup 1,260 -> 1,258. No additions or duplicates. Still LNK1120. Next: mode 2 native clone and I/O worker exit without borrowing incompatible PC object layouts.
+  Link log SHA256: 6be38fa3ff138abad204f2d5cb53b6fa80e7221a1881b6d776d0de3c8199df24.
