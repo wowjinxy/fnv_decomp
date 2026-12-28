@@ -10981,3 +10981,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Only 694 rebuilt (outside the 22 archives). All 83 other compiled bodies unchanged, and no external references to the old shell. Win32 /Od and /O2 exercised the setter and existing assignment with recorded release/retain order, outgoing and incoming slot visibility, null, self-assignment, repeated clear, reference balance, independent model changes and stencil regression. CRT and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,419 -> 115,418 unresolved (-1, none added), 145,858 -> 145,855 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: distinguish the NiGeometryData virtual vertex-count slot from the +8 nonvirtual read.
   Link log SHA256: 370b03163db01b12a2920ed7a302bca2dccfaea3aef667e122c47dd1e6cc748e.
+
+### 2026-12-28: Win32 stored vs active geometry vertex counts
+
+* PC 004A8AE0 and 00A669E0 read the unsigned word at +8. Preserve four direct base calls in the primitives and morph units, and use the shared virtual slot 36 for ordinary triangle data. The particle and dynamic strip tables use 00A923A0 (+50), and the dynamic triangle shape uses 00A81710 (+58). Replaced the unused GeomView declaration with the real base member and added the concrete overrides with Win32 offset guards.
+* All 26 units compiled. Verified all 11 affected COFF table entries (three ordinary, six particle, one dynamic strip, one dynamic shape) and the four direct calls. Vertex counts, water geometry, scene state and stencil lifetime passed /Od and /O2. CRT ownership, registrations, runtime and standalone Gamebryo 14 passed.
+* Rebuilt BSShader (106 members). All 255 library sets duplicate-free before and after; the 128 containing BSShader lose only the vertex count name. Eight libraries 5,547 -> 5,546 unresolved, with Gamebryo 5,440 -> 5,439.
+* Strict Win32 3,020 inputs: 115,418 -> 115,417 unresolved (-1, none added), 145,855 -> 145,845 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: distinguish the 004ADDA0 bone setter from the skin data read.
+  Link log SHA256: 86f20c6b6900eb4a6f09ced97b88181ca7f06d5103f82ce2db6a257a1675d6a3.
