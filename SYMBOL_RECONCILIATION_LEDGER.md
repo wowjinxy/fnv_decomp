@@ -9584,3 +9584,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   117039 and startup unresolved 1383 unchanged. Full game not linked.
   Next: reconcile the Havok point collector and linear cast job variants.
   Link log SHA256: cfab3b45514126c2e04a2874dc5bdec9d9f0bfae6a64dd4e874b04a7029f0f61.
+
+### 2026-12-27: Win32 Havok point collector and linear cast ownership
+
+* Retain the initialized base in the closest-points job (reset loads
+  7F7FFFEE, not FLT_MAX). Keep the DF71B0/DF71D0 models in the mapped
+  linear cast unit and route sized delete through the actual memory
+  router and heap blockFree. The alternate job still owns DF7340.
+* Ten units rebuilt; all mapped routines retained. Only the sized free
+  changed among retained bodies/relocations. Both /Od and /O2 exercised
+  reset, empty/borrowed buffers and the 0x90-byte virtual release at a
+  test allocator boundary. No Bethesda archive members affected.
+* Strict Win32: 152 -> 147 duplicate names (282 -> 274 reports),
+  117039 -> 117038 unresolved, no additions; startup unresolved stays
+  1383. CRT and standalone Gamebryo passed. Game still does not link.
+  Next: audit colliding adjustment helper classes in Havok viewers.
+  Link log SHA256: df2e69be8de100b5571524c57db19b3da465ec5787ac8dc4bb3b15f4fd8bac5c.
