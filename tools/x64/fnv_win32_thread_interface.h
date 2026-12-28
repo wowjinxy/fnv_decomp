@@ -22,6 +22,8 @@ struct Manager {
     void DestroyTaskEntries();
     void DestroyReferenceEntries();
     void* DisposeReference(unsigned flags);
+    void DestroyMapEntries();
+    void* DisposeMap(unsigned flags);
     void DestroyObstacleEntries();
     void* DisposeObstacle(unsigned int flags);
 };

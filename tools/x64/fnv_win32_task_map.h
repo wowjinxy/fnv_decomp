@@ -47,6 +47,7 @@ struct Map : MapPrefix {
     bool Lookup(unsigned key, Ptr& out);
     bool LookupUnlocked(unsigned key, Ptr& out);
     void DeleteNode(Node* node);
+    void RemoveAll(bool destroying);
 };
 struct Worker : FnvMapWorkerStorage<Map, Node> {
     using FnvMapWorkerStorage<Map, Node>::FnvMapWorkerStorage;

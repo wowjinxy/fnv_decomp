@@ -2,6 +2,7 @@
 from x86_doors import block
 from x86_reference_reset import INTERFACE
 from x86_thread_interface import LOADER, MANAGER
+from x86_task_map_reset import INCLUDE, destructors, reset
 
 ALLOCATE = 'src/staging/blk_00900000_od.cpp'
 DISPOSE = 'src/staging/blk_00520000_od.cpp'
@@ -176,7 +177,7 @@ TreeMapWorker* FUN_00665e30_Class::LockFreeMap_TESObjectREFR_BSTreeNode_Allocate
     if path == LOADER:
         text = 'extern "C" const char kThreadSafeStructuresSourceFile[];\n' + lookup(text)
     elif path == MANAGER:
-        text = manager(text)
+        text = INCLUDE + destructors(manager(text))
     elif path == DISPOSE:
         text = block(text, 'struct FUN_005293c0_Class\n', 'extern GameTimerRecord g_timeGlobal;', '''// @fnv 0x005293c0
 void* FnvTaskMap::Worker::Dispose(unsigned flags)
@@ -188,6 +189,7 @@ void* FnvTaskMap::Worker::Dispose(unsigned flags)
 }
 
 ''')
+        text = INCLUDE + reset(text)
     elif path == INTERFACE:
         text += '\n#include "fnv_win32_task_map_lookup.inl"\n'
         text = block(text, 'struct FUN_0044bd60_Class\n', 'struct CF_0081c630\n', '''// @fnv 0x0044bd60

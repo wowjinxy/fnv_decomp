@@ -3,11 +3,14 @@ from test_x86_actor_stop import method, source
 from test_x86_obstacle_queue import queue_support
 from test_x86_pair_map import check
 from x86_task_map import LOADER, MANAGER, INTERFACE, ALLOCATE, DISPOSE, TREE
+from x86_task_map_reset import INCLUDE
+from x86_reference_reset import LIBRARY
 
 
 def run():
     model, workers, interface, files = map(source, (LOADER, MANAGER, INTERFACE, 'tools/x64/fnv_native_queued_files.cpp'))
     tree = source(TREE)
+    library, reset = map(source, (LIBRARY, DISPOSE))
     start = tree.index('struct FUN_00665e30_Class;')
     code = '\n'.join([
         queue_support('fnv_win32_task_map.h'),
@@ -25,6 +28,12 @@ def run():
         method(workers, 'void FnvTaskMap::Map::DeleteNode('),
         method(workers, 'void FnvTaskMap::Worker::Drain('),
         method(source(DISPOSE), 'void* FnvTaskMap::Worker::Dispose('),
+        INCLUDE,
+        method(workers, 'unsigned int __cdecl _TlsAlloc()'),
+        library[library.index('#include "fnv_win32_task_map_keys.inl"'):library.index('template<>\n// @fnv 0x0044B750')],
+        method(reset, 'void FnvThreadInterface::Manager::DestroyMapEntries('),
+        method(reset, 'void* FnvThreadInterface::Manager::DisposeMap('),
+        method(reset, 'void FnvTaskMap::Map::RemoveAll('),
         TEST,
     ])
     check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h',
@@ -43,8 +52,9 @@ AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int 
                        R"(d:\_fallout3\platforms\common\code\bsmain\ThreadSafeStructures.h)"));
         ++allocated;
     } else {
-        assert(file == kThreadSafeStructuresSourceFile && line == 0x362);
-        ++scans;
+        assert(file == kThreadSafeStructuresSourceFile);
+        if (line == 0x362) ++scans;
+        else assert(line == 20 || line == 0x42c);
     }
     ++depth;
 }
@@ -162,6 +172,27 @@ int main()
     result.Assign(nullptr);
     assert(scans == 2 && dropped == 4 && m.deleted == 11 && !depth);
     assert(TlsFree(slot));
+    m.manager = reinterpret_cast<FnvThreadInterface::Manager*>(new ReferenceTaskMap::Manager(2));
+    auto* lastWorker = static_cast<Worker*>(m.AllocateWorker(1));
+    m.manager->entries[1].value = lastWorker;
+    m.retireLimit = 8;
+    lastWorker->Retire(add(9, 0));
+    buckets[1] = reinterpret_cast<unsigned>(add(1, reinterpret_cast<unsigned>(add(4, 0)) | 1)) | 1;
+    buckets[2] = reinterpret_cast<unsigned>(add(2, 0));
+    m.count = 3;
+    m.RemoveAll(false);
+    assert(m.manager && m.manager->capacity == 2 && !m.manager->claimed);
+    assert(!buckets[1] && !buckets[2] && !m.count && !m.lock.m_uiRecursionCount);
+    assert(m.hazards == hazards && m.buckets == buckets && scans == 3 && dropped == 8);
+    assert(m.deleted == 27 && !depth);
+    buckets[1] = reinterpret_cast<unsigned>(add(7, 0));
+    assert(m.GetAtAlt(7, result));
+    m.RemoveAll(true);
+    assert(!m.manager && m.deleted == 34 && result.p->BackgroundTask == 1);
+    m.RemoveAll(true);
+    assert(!m.lock.m_uiRecursionCount && m.deleted == 34 && !depth);
+    result.Assign(nullptr);
+    assert(dropped == 9);
 }
 '''
 
