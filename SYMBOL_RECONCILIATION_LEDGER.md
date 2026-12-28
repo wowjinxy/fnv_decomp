@@ -9986,3 +9986,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 642/643,644/645,672/673,687/689,959/960,1007/1008,1076/1078 outside archives. All 165 retained routines unchanged, including both texture calls and door startup helpers. test_x86_form_adjustors passed all 11 classes. CRT and Gamebryo passed.
 * Strict link: 116,683 -> 116,663 unresolved (147,694 mentions), 150 -> 143 duplicate reports. No additions. 71 distinct duplicates and 1,391 startup unresolved unchanged. Next: shared Havok transforms and collision variants.
   Link log SHA256: 6ccca7f325b0d4f0ba839f97d05173cd642a26fc01b371e7f400d3c5e9183e08.
+
+### 2026-12-27: Win32 Havok sweep, geometry, version and collision owners
+
+* Keep mapped 00CF20D0, 00DE9650, 00D3F6A0 (identical COFF instructions and targets), 00DC1230 (PC uses router+10 for both heap calls) and 00D2DD50 (mapped stream agent virtual passes all four arguments to 00D31110, ret 16). No object imports either extra stdcall wrapper. Keep the other variant methods.
+* Rebuilt 1772/1773,1891/1892,1971/1972,2014-2016,2043/2044 outside archives. All 228 retained functions unchanged. test_x86_hk_variant_owners /Od and /O2 passed warp lanes, 81 sphere samples, strict penetration vs contact, callback arguments and bounded TLS trace. CRT and Gamebryo passed.
+* Strict link: 71 -> 66 duplicate names (143 -> 138 reports), 116,663 unresolved (147,688 mentions), zero additions and same 1,391 startup unresolved. Next: repair capsule-triangle callback table ownership and signatures.
+  Link log SHA256: f6524f933b29fe27d587ae43f9665c77a14b687811c7c160d710594e73fc1465.
