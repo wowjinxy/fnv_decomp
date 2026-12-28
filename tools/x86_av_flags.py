@@ -46,4 +46,23 @@ def av_flags(text, path):
         if old not in text[start:end]:
             raise ValueError('Review NiAVObject flag call at ' + address)
         text = edit(text, old, f'    reinterpret_cast<::FUN_0043b370_cls*>(this)->NiAVObject_SetBit({args});')
+    if path == 'src/fallout_shared/tesobjectcell.cpp':
+        # The receiver at 546780 is an AV object, including non-node leaves.
+        # 5467E0 runs even when disabling; 63F790 writes NiBound +0C.
+        from x86_curve_owners import definition
+        start = text.index('struct FUN_00546780_shell : public NiAVObject')
+        body = definition(text, 'void FUN_00546780_shell::NiAVObject_SetAlwaysDraw(')
+        block = text[start:text.index(body) + len(body)]
+        import hashlib
+        if hashlib.sha256(' '.join(block.split()).encode()).hexdigest() != (
+                '8033ce6c223f026ff0532f2906a259f370fa53074408f94080942ff299ac3f08'):
+            raise ValueError('Review 546780 bound writer')
+        text = edit(text, block, '''// @fnv 0x00546780
+void NiAVObject::NiAVObject_SetAlwaysDraw(bool abVal)
+{
+    reinterpret_cast<::FUN_0043b370_cls*>(this)->NiAVObject_SetBit(abVal, 0x800);
+    EnsureWorldBound();
+    if (abVal)
+        reinterpret_cast<NiBound*>(m_kWorldBound)->SetRadius(1.0f);
+}''')
     return '#include "fnv_win32_av_flags.h"\n' + text

@@ -37,6 +37,11 @@
 #include <vector>
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_nirefobject.inl"
+#if defined(_M_IX86)
+#include "NiRTTI.h"
+#include "fnv_win32_av_flags.h"
+#include "scene_draw_bodies.inl"
+#endif
 #include "archive_nif_test_stream.inl"
 
 // File access is not part of an in-memory graph test.
@@ -761,6 +766,48 @@ static void CheckSceneTransforms()
     CHECK(av.m_uFlags == flags);
 }
 
+static void CheckAlwaysDraw()
+{
+    struct Redirect final : NiNode {
+        Redirect() : NiNode(0) {}
+        unsigned installs = 0;
+        const NiRTTI* GetRTTI() const override {
+            static const NiRTTI derived("Redirect", &NiNode::ms_kRTTI);
+            return &derived;
+        }
+        void SetObjectBound(NiBound* incoming) override {
+            CHECK(incoming != nullptr);
+            auto* other = ::new (FnvMemory::Allocate(sizeof(NiBound))) NiBound;
+            other->m_kCenter.x = other->m_kCenter.y = other->m_kCenter.z = 7.0f;
+            other->m_fRadius = 8.0f;
+            FnvMemory::Free(incoming);
+            ++installs;
+            NiNode::SetObjectBound(other);
+        }
+    } node;
+    node.m_uFlags |= 0x800;
+    auto old = node.m_uFlags;
+    node.NiAVObject_SetAlwaysDraw(false);
+    CHECK(node.installs == 1 && node.m_uFlags == ((old & ~0x800u) | 0x80000u));
+    auto& bound = node.GetBoundingVolume();
+    CHECK(!bound.m_kCenter.x && !bound.m_kCenter.y && !bound.m_kCenter.z && !bound.m_fRadius);
+    bound.m_kCenter.y = 19;
+    NiPointer<NiNode> child(new NiNode(0)), leaf(new NiNode(0));
+    node.AddObjectAt(2, child);
+    child->AddObjectAt(0, leaf);
+    auto before = leaf->GetRefCount();
+    BSUtilities_SetAlwaysDraw(nullptr);
+    BSUtilities_SetAlwaysDraw(&node);
+    CHECK(node.installs == 1 && &node.GetBoundingVolume() == &bound && bound.m_kCenter.y == 19);
+    CHECK(leaf->GetRefCount() == before);
+    for (auto* n : {static_cast<NiNode*>(&node), child.m_pObject, leaf.m_pObject}) {
+        CHECK((n->m_uFlags & 0x2800) == 0x2800 && n->GetBoundingVolume().m_fRadius == 1.0f);
+    }
+    bound.m_fRadius = 11;
+    node.NiAVObject_SetAlwaysDraw(false);
+    CHECK(node.installs == 1 && (node.m_uFlags & 0x2800) == 0x2000 && bound.m_fRadius == 11);
+}
+
 static void CheckSceneBounds()
 {
     NiNode receiver(0);
@@ -972,6 +1019,7 @@ int main()
 #if defined(_M_IX86)
     CheckScenePasses();
     CheckSceneBounds();
+    CheckAlwaysDraw();
     CheckSceneTransforms();
     CHECK(NiRefObject::ms_lObjectCount == before);
     CheckPostLink();

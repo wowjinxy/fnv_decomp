@@ -31,6 +31,8 @@ void NiAVObject::NiAVObject_SetTranslate_004bc1f0(float x, float y, float z)
     m_kLocal.m_Translate.y = y;
     m_kLocal.m_Translate.z = z;
 }
+#if !defined(_M_IX86)
+// The native x86 owner is NiAVObject in TESObjectCELL (00546780).
 void NiNode::NiAVObject_SetAlwaysDraw(bool enabled)
 {
     FnvStartup::SetSceneBits(m_uFlags, 0x800, enabled);
@@ -38,3 +40,4 @@ void NiNode::NiAVObject_SetAlwaysDraw(bool enabled)
     if (enabled && m_kWorldBound)
         reinterpret_cast<NiBound*>(m_kWorldBound)->m_fBoundRadius = 1.0f;
 }
+#endif

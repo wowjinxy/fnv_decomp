@@ -2,6 +2,7 @@
 import hashlib
 
 from x86_curve_owners import definition
+from x86_doors import edit
 
 
 BASE = 'src/staging/blk_00c40000_od'
@@ -62,6 +63,27 @@ PINS = {
 
 
 def scene_owners(text, path):
+    if path == 'include/NiAVObject.h':
+        return edit(text, '    void EnsureWorldBound();',
+                    '    void EnsureWorldBound();\n    void NiAVObject_SetAlwaysDraw(bool enabled);')
+    if path == 'include/NiNode.h':
+        return edit(text, '    void NiAVObject_SetAlwaysDraw(bool enabled);', '')
+    if path == 'src/fallout/misc/main.cpp':
+        # 875960 clears, 87678D restores, 86DA7E sets. These three callers
+        # see only partial views of AV objects, unlike the typed LOD nodes.
+        for obj, arg in (('aliasSlot0', '0'), ('f', 'eb'),
+                         ('DAT_011deda4.Modelloader_GetReferencedThis()', '1')):
+            text = edit(text, f'{obj}->NiAVObject_SetAlwaysDraw({arg});',
+                        f'reinterpret_cast<::NiAVObject*>({obj})->NiAVObject_SetAlwaysDraw({arg});')
+        return text
+    if path == 'src/staging/blk_006e0000_od.cpp':
+        text = edit(text, 'void __cdecl NiAVObject_SetAlwaysDraw();', '')
+        return edit(text, '''reinterpret_cast<void (__thiscall*)(NiNode*, bool)>(&NiAVObject_SetAlwaysDraw)((NiNode*)spLODRoot, true);
+                reinterpret_cast<void (__thiscall*)(NiNode*, bool)>(&NiAVObject_SetAlwaysDraw)(
+                    reinterpret_cast<NiNode* (__thiscall*)(NiNode*)>(&NiAVObject_GetParent)((NiNode*)spLODRoot), true);''',
+                    '''((NiNode*)spLODRoot)->NiAVObject_SetAlwaysDraw(true);
+                reinterpret_cast<NiNode* (__thiscall*)(NiNode*)>(&NiAVObject_GetParent)(
+                    (NiNode*)spLODRoot)->NiAVObject_SetAlwaysDraw(true);''')
     if path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
         return first_empty(text)
     if path not in PINS:
@@ -80,7 +102,39 @@ def scene_owners(text, path):
     if path in (OB1, HELPERS, RTM):
         text = occlusion_planes(text, path)
         text = portal_graph(text, path)
+        text = draw_flags(text, path)
     return text
+
+
+def draw_flags(text, path):
+    # The variants' private receiver writes arithmetic padding to +30.
+    # The PC visits every child slot, but only after an RTTI parent walk.
+    end = (definition(text, 'void __cdecl BSUtilities_SetAlwaysDraw(') if path == OB1 else
+           'void __cdecl BSUtilities_SetAlwaysDraw(FUN_00546780_shell* apObject);')
+    block = text[text.index('struct FUN_00546780_shell'):text.index(end) + len(end)]
+    expected = ('8c045acde31643cb1e239bd7a8e8cadc018e6d2c6f177f6d3f707ab9053d52cd' if path == OB1 else
+                '5646d5f05ab34b1f121ffd31f413ac27cb278fbe47f038a8707baded2db2e474')
+    if hashlib.sha256(' '.join(block.split()).encode()).hexdigest() != expected:
+        raise ValueError('Review C4B220 traversal: ' + path)
+    if path != OB1:
+        return edit(text, block, '')
+    text = edit(text, '    void NiAVObject_SetAlwaysDraw(bool value);', '')
+    return edit(text, block, '''// @fnv 0x00c4b220
+void __cdecl BSUtilities_SetAlwaysDraw(NiAVObject* object)
+{
+    if (!object)
+        return;
+    object->NiAVObject_SetAlwaysDraw(true);
+    object->m_uFlags |= 0x2000;
+    for (const NiRTTI* type = object->GetRTTI(); type; type = type->m_pkBaseRTTI) {
+        if (type != &NiNode::ms_kRTTI)
+            continue;
+        auto& children = static_cast<NiNode*>(object)->m_kChildren;
+        for (unsigned int i = 0; i < children.m_usSize; ++i)
+            BSUtilities_SetAlwaysDraw(children.m_pBase[i].m_pObject);
+        break;
+    }
+}''')
 
 
 def portal_graph(text, path):

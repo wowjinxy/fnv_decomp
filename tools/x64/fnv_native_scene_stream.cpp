@@ -195,6 +195,14 @@ void NiAVObject::EnsureWorldBound()
     if (m_kWorldBound)
         return;
     auto* bytes = FnvMemory::Allocate(sizeof(NiBound));
+#if defined(_M_IX86)
+    // 005467E0 dispatches +78 first, then initializes the bound selected
+    // by the receiver, not necessarily the allocation passed to it.
+    SetObjectBound(bytes ? ::new (bytes) NiBound : nullptr);
+    auto* bound = reinterpret_cast<NiBound*>(m_kWorldBound);
+    bound->m_kCenter.x = bound->m_kCenter.y = bound->m_kCenter.z = 0.0f;
+    bound->m_fRadius = 0.0f;
+#else
     if (!bytes)
         throw std::bad_alloc();
     // Establish an empty bound before publishing it to the scene node.
@@ -202,6 +210,7 @@ void NiAVObject::EnsureWorldBound()
     bound->m_kCenter.x = bound->m_kCenter.y = bound->m_kCenter.z = 0.0f;
     bound->m_fRadius = 0;
     SetObjectBound(bound);
+#endif
 }
 
 namespace {
