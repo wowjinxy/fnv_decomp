@@ -10628,3 +10628,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 island and contact runtime checks passed: real viewer/world base, heap, context ownership, two world listener lists, deletion through all four interfaces, one sized free per allocation. Rendering not exercised. No archive member changed.
 * Strict Win32: 116091 -> 116081 unresolved (146848 mentions), 34 -> 32 duplicate reports on the same name, no additions, unchanged 1388 startup blockers. CRT passed and standalone Gamebryo 0/0. Next: reader COM forwarding.
   Link log SHA256: f04ab58cd4f4870ad4b5c5ad192d129a1ed5eb2907da235a66f1d5123d1bfeaf.
+
+### 2026-12-28: Win32 media reader COM forwarding
+
+* 831E20 and 831FB0 install the tables at +0Ch/+10h. 831FE0/831FF0/832000 adjust the first stack argument, not ECX. Delegate to 831EB0/831F10/831EE0 with HRESULT/ULONG results and the existing audio unknown interface at root+4 (726070). Verified all six compiled stdcall entries pop 12/4/4 bytes as appropriate; 111 retained functions unchanged. The reader construction and table definitions are separate remaining work.
+* /Od and /O2 recording endpoint: 64 iterations per mode with identity, valid/unknown/null-output queries and unsigned reference results. Not a media playback test. Outside modular archives. CRT and standalone Gamebryo 0/0 passed.
+* Strict Win32: 116081 -> 116071 unresolved (146838 mentions), 32 -> 31 duplicate reports on one remaining generic constructor, identical 1388 startup blockers, zero additions. No game image yet. Next: alchemy and ingredient flag access.
+  Link log SHA256: c2673378c4e99ef4e6fdf7eca5c4899739b439b62ce6a65ec6d787bed9d55bf1.
