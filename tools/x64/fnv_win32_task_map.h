@@ -18,6 +18,18 @@ struct Node {
     ~Node() { if (value.p) FnvTaskReference::Release(value.p); }
 };
 
+// PC 0044CC10 / 004499C0. The key outlives the node removed by Take.
+struct Iterator {
+    virtual ~Iterator() = default;
+    unsigned index = 0;
+    unsigned key = 0;
+    unsigned char flags = 0;
+    bool Started() const { return (flags & 1) != 0; }
+    bool Finished() const { return (flags & 2) != 0; }
+};
+static_assert(sizeof(Iterator) == 16 && offsetof(Iterator, index) == 4);
+static_assert(offsetof(Iterator, key) == 8 && offsetof(Iterator, flags) == 12);
+
 struct MapPrefix {
     virtual ~MapPrefix() = default;
     virtual void* CreateInterface(unsigned index) = 0;
@@ -31,7 +43,7 @@ struct MapPrefix {
     virtual unsigned Bucket(unsigned key) = 0;
     virtual void DeleteKey(unsigned key) = 0;
     virtual unsigned CopyKey(unsigned key) = 0;
-    virtual void Slot12() = 0;
+    virtual void CopyKeyDirect(unsigned key, unsigned& out) = 0;
     virtual bool AtLeast(unsigned candidate, unsigned key) const = 0;
     virtual bool Equal(unsigned candidate, unsigned key) const = 0;
     virtual void IncrementCount() = 0;
@@ -50,6 +62,7 @@ struct Map : MapPrefix {
     bool Lookup(unsigned key, Ptr& out);
     bool LookupUnlocked(unsigned key, Ptr& out);
     bool RemoveKey(unsigned key);
+    bool Take(Iterator& it, unsigned& key, Ptr& task, bool switchBuckets);
     bool RemoveValue(unsigned index, const Ptr& task);
     bool Insert(unsigned key, const Ptr& task, bool replace);
     bool InsertAtBucket(unsigned index, unsigned key, const Ptr& task, bool replace);
@@ -64,6 +77,8 @@ struct Worker : FnvMapWorkerStorage<Map, Node> {
     bool Insert(unsigned key, const Ptr& task, bool replace);
     bool InsertAtBucket(unsigned index, unsigned key, const Ptr& task, bool replace);
     bool Find(unsigned index, unsigned key);
+    bool First(unsigned index, unsigned& key, Ptr& task);
+    bool Next(unsigned index, unsigned& key, Ptr& task);
     bool Mark();
     bool Unlink();
     bool RemoveKey(unsigned key);

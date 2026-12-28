@@ -35,6 +35,9 @@ def run():
         method(model, 'bool FnvTaskMap::Map::RemoveValue('),
         method(model, 'bool FnvTaskMap::Worker::RemoveValue('),
         method(model, 'bool FnvTaskMap::Worker::FindValue('),
+        method(workers, 'bool FnvTaskMap::Worker::First('),
+        method(workers, 'bool FnvTaskMap::Worker::Next('),
+        method(interface, 'bool FnvTaskMap::Map::Take('),
         method(model, 'bool FnvTaskMap::Worker::GetAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::Find('),
         method(model, 'void FnvTaskMap::Worker::Clear('),
@@ -61,6 +64,7 @@ def run():
 
 
 TEST = r'''
+#include <initializer_list>
 using namespace FnvTaskMap;
 static int dropped, depth, scans, allocated;
 AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
@@ -134,7 +138,7 @@ struct Jobs final : Map {
     }
     void IncrementCount() override { assert(lock.m_uiRecursionCount == 1); ++count; }
     void DecrementCount() override { assert(lock.m_uiRecursionCount == 1 && count); --count; }
-    void Slot12() override { assert(false); }
+    void CopyKeyDirect(unsigned key, unsigned& out) override { out = key; }
 };
 static Node* add(unsigned key, unsigned next)
 {
@@ -163,6 +167,45 @@ template<class K, class V> void typed(Jobs& jobs, Ptr& result)
     assert(!map.M::RemoveAt(reinterpret_cast<K*>(10)));
     assert(!jobs.lock.m_uiRecursionCount && !jobs.copies && task->BackgroundTask == 2);
     jobs.locked = false;
+}
+static void iteration()
+{
+    ReferenceTaskMap map(1, 5, 1);
+    auto& core = reinterpret_cast<Map&>(map);
+    Ptr out{};
+    const int initial = dropped;
+    for (unsigned key : {11u, 1u, 6u, 14u}) {
+        Ptr temp{new Job};
+        assert(core.Insert(key, temp, false));
+    }
+    Iterator it;
+    it.flags = 0x80;
+    unsigned key = 42;
+    assert(!core.Take(it, key, out, false) && key == 42 && !out.p);
+    assert(it.Started() && !it.Finished() && it.index == 1 && !it.key);
+    for (unsigned expected : {1u, 6u, 11u, 14u}) {
+        assert(core.Take(it, key, out, true) && key == expected && it.key == key);
+        assert(it.index == expected % 5 && out.p && out.p->BackgroundTask == 1);
+        assert(!core.lock.m_uiRecursionCount && !core.hazards[0] && !core.hazards[1] && !core.hazards[2]);
+    }
+    assert(!core.Take(it, key, out, true) && it.index == 5 && it.flags == 0x83);
+    assert(!core.Take(it, key, out, true) && it.index == 5 && key == 14 && out.p);
+    assert(!core.count && dropped == initial+3);
+    out.Assign(nullptr);
+    assert(dropped == initial+4);
+
+    assert(core.Insert(2, Ptr{new Job}, false) && core.Insert(7, Ptr{new Job}, false));
+    auto* w = FnvThreadInterface::Get<Worker>(&core);
+    assert(w->First(2, key, out) && key == 2);
+    assert(w->Next(2, key, out) && key == 7 && out.p->BackgroundTask == 2);
+    assert(!w->Next(2, key, out) && key == 7 && out.p);
+    out.Assign(nullptr);
+    auto* marker = new Job;
+    marker->mark = Worker::Decode(Worker::Decode(core.buckets[2])->next);
+    out.Assign(marker);
+    key = 2;
+    assert(!w->Next(2, key, out) && key == 7 && !out.p && dropped == initial+6);
+    assert(!core.hazards[0] && !core.hazards[1] && !core.hazards[2]);
 }
 template<class K, class V> void concrete()
 {
@@ -338,6 +381,8 @@ int main()
         assert(first->BackgroundTask == 1 && second->BackgroundTask == 2);
     }
     assert(dropped == 25 && !depth);
+    iteration();
+    assert(dropped == 32 && !depth);
 }
 '''
 

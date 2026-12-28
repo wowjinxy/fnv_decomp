@@ -11249,3 +11249,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six non-library units rebuilt; common bodies and relocations unchanged. No unresolved queued-task LockFreeMap members remain in the full link. Real constructors, destructors and all four specializations passed /Od and /O2 including null values, multiple buckets, marked predecessors, by-key vs by-value counts, first match and helmet assignment. Reference queues/reset, CRT ownership, callbacks, initialization, RTTI and Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 114,869 -> 114,839 unresolved (-30, none added), 145,179 -> 145,140 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: task-map iterator first and next, distinct from its remove-on-success wrapper.
   Link log SHA256: 52993f8569da9e131ddd4dc1357dc2db243da7ed90c56323ca854899aa661d21.
+
+### 2026-12-28: Win32 model-loader task iteration
+
+* PC 00448CC0 -> 0044B8D0 calls worker First (0044E550) or Next (0044E680), then removes the selected key under the original lock. Next distinguishes an erased key (current is the lower bound) from a present one (use next). The returned task lives across removal and dispatch. Checked rebuilt key copy +30h, loader dispatch +20h and 12/16-byte stack cleanup.
+* Five non-library units rebuilt. Common bodies and relocations unchanged except the intended loader caller. /Od and /O2 tests passed with real map iteration, both previous-key cases, bucket switching and exhaustion, marked-during-assignment retry, and task lifetimes. CRT, RTTI and standalone Gamebryo (14 providers) passed.
+* Strict Win32 3,020 inputs: 114,839 -> 114,808 unresolved (-31, none added), 145,140 -> 145,109 mentions. Zero duplicates, unchanged 1,333 startup blockers. Still LNK1120. Next: PC precision-timer state, reset and expiry for the time-limited loader.
+  Link log SHA256: 8f2e64258bed0922e8653a752f5122fc0e400ee4ccdc5bf113bef100b7af2d4d.
