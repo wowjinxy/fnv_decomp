@@ -1,6 +1,9 @@
 // Exercise the exact AMD64 archive, BSFile, FileFinder and zlib objects
 // that the strict game link uses, including the production AMD64 engine heap.
 #define FNV64_NIPOINTER_INLINE_BODIES
+#if defined(_M_IX86)
+#define FNV64_NITARRAY_INLINE_BODIES
+#endif
 #include "NiStream.h"
 #include "BSStream.h"
 #include "fnv_animation_keys.h"
@@ -50,6 +53,10 @@
 
 #include "fnv_native_nirefobject.inl" // Same refcount implementation, without the unrelated task queue.
 #include "archive_nif_test_stream.inl"
+#if defined(_M_IX86)
+#include "fnv_win32_bswarray.h"
+#include "fnv_native_tes_array.inl"
+#endif
 
 void ArchiveManager_Init(bool, const char*, const char*, unsigned);
 void ArchiveManager_SetInvalidation(bool, const char*);
@@ -333,6 +340,82 @@ void PostProcessFirst(NiStream& stream, NiObject*) { stream.m_uiLastError = stre
 void PostProcessSecond(NiStream& stream, NiObject*) { stream.m_uiLastError = stream.m_uiLastError * 10 + 2; }
 void PostProcessThird(NiStream& stream, NiObject*) { stream.m_uiLastError = stream.m_uiLastError * 10 + 3; }
 
+#if defined(_M_IX86)
+template<size_t N>
+bool CheckExtraViewer(NiObject& object, const char* const (&expected)[N])
+{
+    NiViewerStringsArray lines;
+    object.GetViewerStrings(&lines);
+    bool match = lines.m_usSize == N;
+    for (unsigned i = 0; i < lines.m_usSize; ++i) {
+        match = match && lines.m_pBase[i] && !std::strcmp(lines.m_pBase[i], expected[i]);
+        _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+    }
+    return match;
+}
+
+bool CheckWeightArray()
+{
+    BSWArray::InitSDM();
+    struct Shutdown { ~Shutdown() { BSWArray::KillSDM(); } } shutdown;
+    auto factory = FnvNif::FindFactory("BSWArray");
+    CHECK(factory != nullptr);
+    NiPointer<NiObject> loaded(factory());
+    auto* raw = dynamic_cast<BSWArray*>(loaded.m_pObject);
+    CHECK(raw && !raw->m_kName.m_kHandle && !raw->m_piValue && !raw->m_uiSize);
+    CHECK(!std::strcmp(raw->GetRTTI()->m_pkBaseRTTI->m_pcName, "NiIntegersExtraData"));
+
+    // The first word is a NaN in float storage. The second distinguishes
+    // signed zeros. Equality is by word, not by float value or record name.
+    int words[] = {0x7fc00001, 0};
+    NiPointer<NiObject> owner(new BSWArray(2, words));
+    auto* data = static_cast<BSWArray*>(owner.m_pObject);
+    CHECK(data->m_piValue != words && !std::strcmp(data->m_kName.m_kHandle, "BSW"));
+    words[0] = -1;
+    CHECK(data->m_piValue[0] == 0x7fc00001);
+    const char* const expected[] = {
+        "--- NiExtraData ---", "m_pcName = BSW", "--- NiIntegersExtraData ---",
+        "m_uiSize = 2", "m_piValue[i] = 2143289345", "m_piValue[i] = 0",
+        "--- BSWArray ---", "m_uiSize = 2"
+    };
+    CHECK(CheckExtraViewer(*data, expected));
+    CloningProcess context;
+    CHECK(data->MakeClone(context) == data && data->GetRefCount() == 1);
+    NiStream stream;
+    stream.m_uiNifFileVersion = 0x14020007;
+    CHECK(!data->RegisterStreamables(stream));
+    CHECK(stream.GetLinkIDFromObject(data) == 0 && data->RegisterStreamables(stream));
+    CHECK(stream.m_kObjects.m_uiSize == 1 && stream.m_kFixedStrings.m_uiSize == 1);
+    const Bytes bytes{255,255,255,255, 2,0,0,0, 1,0,192,127, 0,0,0,0};
+    NifTestStream input(bytes);
+    stream.m_pkIstr = &input;
+    raw->LoadBinary(stream);
+    stream.m_pkIstr = nullptr;
+    CHECK(raw->IsEqual(data) && data->IsEqual(raw) && !data->IsEqual(nullptr));
+    raw->m_piValue[1] = INT_MIN;
+    CHECK(!raw->IsEqual(data));
+    raw->m_piValue[1] = 0;
+    NifTestOutput output;
+    stream.m_pkOstr = &output;
+    raw->SaveBinary(stream);
+    stream.m_pkOstr = nullptr;
+    CHECK(output.bytes == bytes);
+
+    NiPointer<NiObject> root(NiNode_CreateObject());
+    auto* node = root->IsSceneNode();
+    CHECK(!BSWArray::Find(nullptr) && !BSWArray::Find(node));
+    NiPointer<NiObject> wrong(NiIntegersExtraData_CreateObject());
+    static_cast<NiExtraData*>(wrong.m_pObject)->SetName(data->m_kName);
+    CHECK(node->AddExtraData(static_cast<NiExtraData*>(wrong.m_pObject)));
+    CHECK(!BSWArray::Find(node) && node->RemoveExtraDataAt(0));
+    CHECK(node->AddExtraData(data));
+    const auto refs = data->GetRefCount();
+    CHECK(BSWArray::Find(node) == data && refs == data->GetRefCount());
+    std::puts("BSWArray: shared clone, word equality, name, lookup, registration and viewer passed.");
+    return true;
+}
+#endif
+
 bool SyntheticExtraData()
 {
     NiStream__SDMInit();
@@ -351,6 +434,11 @@ bool SyntheticExtraData()
     CHECK(stream.m_kFixedStrings.m_uiSize == 2);
 
     FnvNif::RegisterBSExtraData();
+#if defined(_M_IX86)
+    const auto beforeWeights = NiRefObject::ms_lObjectCount;
+    CHECK(CheckWeightArray());
+    CHECK(beforeWeights == NiRefObject::ms_lObjectCount);
+#endif
     struct Case {
         const char* name;
         FnvNif::Factory factory;

@@ -3,6 +3,9 @@
 #include <array>
 #include <vector>
 #include <memory>
+#if defined(_M_IX86)
+#include "fnv_win32_bswarray.h"
+#endif
 
 namespace {
 using FnvStartup::ReadStreamBytes;
@@ -18,7 +21,12 @@ void CheckStreamCount(NiStream& stream, unsigned count, unsigned width, unsigned
 
 const NiRTTI kBound("BSBound", &kExtra);
 const NiRTTI kFloats("NiFloatsExtraData", &kExtra);
+#if defined(_M_IX86)
+const NiRTTI kIntegers("NiIntegersExtraData", &kExtra);
+const NiRTTI kWeights("BSWArray", &kIntegers); // 00FBC8E0
+#else
 const NiRTTI kWeights("BSWArray", &kFloats);
+#endif
 const NiRTTI kFurniture("BSFurnitureMarker", &kExtra);
 const NiRTTI kPlacement("BSDecalPlacementVectorExtraData", &kInt);
 
@@ -54,7 +62,8 @@ public:
     }
 };
 
-// 00c61450 / 00c614c0 use the NiFloatsExtraData wire format.
+#if !defined(_M_IX86)
+// Preserve the separate x64 representation until its layout is verified.
 class WeightData final : public NiExtraData {
 public:
     std::vector<float> data;
@@ -81,6 +90,7 @@ public:
         return NiExtraData::IsEqual(other) && data == static_cast<WeightData*>(other)->data;
     }
 };
+#endif
 
 // 00c545d0 and 00c54660. PC consumes two marker bytes but writes the
 // first one twice. Old negative headings are converted into milliradians.
@@ -195,7 +205,16 @@ namespace FnvNif {
 NiObject* CreateBoundData() { return new BoundData; }
 NiObject* CreatePlacementData() { return new PlacementData; }
 NiObject* CreateFurnitureData() { return new FurnitureData; }
+#if defined(_M_IX86)
+NiObject* CreateWeightData()
+{
+    auto* object = new BSWArray;
+    object->SetName(NiFixedString()); // 00C61510: 011F49E0 is the empty name.
+    return object;
+}
+#else
 NiObject* CreateWeightData() { return new WeightData; }
+#endif
 
 void RegisterBSExtraData()
 {

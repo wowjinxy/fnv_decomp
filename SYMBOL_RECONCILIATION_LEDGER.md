@@ -11060,3 +11060,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_bound_viewers.py /Od and /O2: five shape fixtures using production viewers, append, point, matrix, float and title formatting, an initial empty slot and tracked heap. Verified exact lines, order and release. All 52 CRT descriptor chains, numeric CRT, callbacks and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,265 -> 115,245 unresolved (-20, none added), 145,659 -> 145,634 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify extra-data parent identity against the PC and concrete data classes before changing it.
   Link log SHA256: 9477e580df29764185ce426b7bd3a4a1c1d565e2092457058be24c814374d210.
+
+### 2026-12-28: Win32 BSWArray ownership, search and stream identity
+
+* 00FBC8E0 registers 012043A4 under NiIntegersExtraData (011F5F24). Verified 010C357C slots +48 through +60, 00C612B0/00C61330, 00C61510, 00C61630 and BSMain 00C5D4E0/00C5D520 against the PC. One BSW key for init, lookup and shutdown. The factory clears the default name before loading. Word equality and shared clone, not a float vector copy. Preserve the standalone CopyMembers path and the separate decal wrapper.
+* Rebuilt five units and native extra data. No library members affected. BSMain instructions unchanged except for the two typed call targets. The new array replaces unreferenced alternate shells; no other native production methods lost. The startup entries removed are _BSWArray_InitSDM, ?DAT_012043a0@@3PAVNiFixedString@@A, ?MemoryManager_Deallocate@SpawnHeap_cls@@QAEXPAX@Z and _DAT_00fdf1c4 (key shutdown now uses NiFixedString destruction).
+* Win32 archive-stream smoke passed with production allocator and loaders: 18 round trips, shared clone/refcount, NaN payload and signed zero, empty factory key, registration inversion, viewer output and scene lookup (including wrong type). All 53 descriptor chains, numeric CRT, callback checks and standalone Gamebryo 14 passed. No x64 measurement.
+* Strict Win32 3,020 inputs: 115,245 -> 115,221 unresolved (-24, none added), 145,634 -> 145,602 mentions. Zero duplicates, startup 1,337 -> 1,333 (-4, none added). Still LNK1120. Next: NiSwitchStringExtraData inheritance, signed selection and deep copy.
+  Link log SHA256: 63f68d78d5592fd4308aa4722dd6b35180480ca58aa724d51392db693b6fbc0d.

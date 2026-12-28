@@ -21,6 +21,7 @@ OWNERS = {
         ('012031e8', 'BSBound', 'NiExtraData', None),
         ('01204380', 'BSNiNode', 'NiNode', None),
         ('01204398', 'BSMultiBoundCapsule', 'BSMultiBoundShape', None),
+        ('012043a4', 'BSWArray', 'NiIntegersExtraData', None),
         ('012043d4', 'BSDecalPlacementVectorExtraData', 'NiIntegerExtraData', None),
         ('012043dc', 'BSReference', 'NiObject', None),
         ('012043e4', 'BSNodeReferences', 'NiObject', None),
@@ -78,6 +79,11 @@ def viewer_type(text, cls, old):
 
 
 def consumers(text, path):
+    if path == MAIN + 'niintegersextradata_o2_variant.cpp':
+        # 00A99940 returns 011F5F24, the descriptor itself, not the
+        # address of a string variable. The native virtual is its owner.
+        return block(text, 'extern char const* const g_012043a4_arg1;',
+                     'extern "C" void __cdecl NiFreeAlias(void* p);', '')
     if path.startswith('include/BSMultiBound') or path.startswith('src/fallout_shared/'):
         text = bound_viewers(text, path)
     # Several recovered "string" arguments are actually addresses of the

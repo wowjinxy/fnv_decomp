@@ -6,6 +6,10 @@
 #include "NiIntegersExtraData.h"
 #include "NiStringsExtraData.h"
 #include "fnv_native_allocator.h"
+#if defined(_M_IX86)
+#include "NiViewerStrings.h"
+#include "NiAVObject.h"
+#endif
 #include <algorithm>
 #include <cstring>
 #include <climits>
@@ -18,7 +22,9 @@ void AppendNativeViewerText(NiViewerStringsArray*, const char*, const char*);
 namespace {
 const NiRTTI kBinary("NiBinaryExtraData", &kExtra);
 const NiRTTI kColor("NiColorExtraData", &kExtra);
+#if !defined(_M_IX86)
 const NiRTTI kIntegers("NiIntegersExtraData", &kExtra);
+#endif
 const NiRTTI kStrings("NiStringsExtraData", &kExtra);
 const NiRTTI kSwitchStrings("NiSwitchStringExtraData", &kStrings);
 const NiRTTI kVector("NiVectorExtraData", &kExtra);
@@ -40,11 +46,11 @@ T* AllocateExtra(unsigned count)
 }
 
 template<class T>
-void ReadExtraArray(NiStream& stream, T*& data, unsigned& size)
+void ReadExtraArray(NiStream& stream, T*& data, unsigned& size, unsigned limit = 0x10000000u / sizeof(T))
 {
     unsigned count;
     ReadStreamValue(stream, count);
-    CheckStreamCount(stream, count, sizeof(T), 0x10000000u / sizeof(T));
+    CheckStreamCount(stream, count, sizeof(T), limit);
     std::unique_ptr<T, decltype(&FnvMemory::Free)> next(AllocateExtra<T>(count), FnvMemory::Free);
     ReadStreamBytes(stream, next.get(), static_cast<unsigned>(count * sizeof(T)), sizeof(T));
     FnvMemory::Free(data);
@@ -157,9 +163,13 @@ void NiIntegersExtraData::SaveBinary(NiStream& stream)
     NiExtraData::SaveBinary(stream);
     WriteExtraArray(stream, m_piValue, m_uiSize);
 }
-bool NiIntegersExtraData::IsEqual(NiObject* other) const { return EqualArrays(*this, other, &NiIntegersExtraData::m_piValue); }
 NiObject* NiIntegersExtraData::MakeClone(CloningProcess&) { return CloneArray(*this, &NiIntegersExtraData::m_piValue); }
+#if defined(_M_IX86)
+#include "fnv_win32_bswarray.inl"
+#else
+bool NiIntegersExtraData::IsEqual(NiObject* other) const { return EqualArrays(*this, other, &NiIntegersExtraData::m_piValue); }
 void NiIntegersExtraData::GetViewerStrings(NiViewerStringsArray* strings) { ViewExtraArray(*this, strings, "m_piValue[i]"); }
+#endif
 
 // Strings here are length-prefixed bytes (00a64ce0 / 00a64160), not
 // references into the file's NiFixedString table. A zero length loads null.
