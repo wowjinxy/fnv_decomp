@@ -20,7 +20,7 @@ def bodies():
     ])
 
 
-def check(name, code, headers=()):
+def check(name, code, headers=(), *, native_allocator=False):
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='hk-pair-') as folder:
         work = Path(folder)
@@ -28,11 +28,18 @@ def check(name, code, headers=()):
         for header in headers:
             (work / Path(header).name).write_text(source(header), encoding='latin1')
         cpp.write_text(code, encoding='ascii')
+        extra = []
+        if native_allocator:
+            from link_x64 import compile_allocator
+            from x64_sources import prepare_selected_tree
+            generated = work / 'generated'
+            prepare_selected_tree(ROOT, generated, [], 'x86')
+            extra = ['/Zc:sizedDealloc-', compile_allocator(cl, env, work, generated)]
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
                             '/I' + str(work), '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
-                            cpp.name, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
+                            *extra, cpp.name, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
             release_image(exe)
             print('Win32', mode, name, 'passed')

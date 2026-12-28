@@ -8,7 +8,7 @@ from x86_reference_reset import LIBRARY
 from x86_curve_owners import definition
 
 
-def run():
+def implementation():
     model, workers, interface, files = map(source, (LOADER, MANAGER, INTERFACE, 'tools/x64/fnv_native_queued_files.cpp'))
     tree = source(TREE)
     library, reset = map(source, (LIBRARY, DISPOSE))
@@ -57,10 +57,14 @@ def run():
         '#include "fnv_win32_task_map_lookup.inl"',
         workers[workers.index('// @fnv 0x0044d8f0'):workers.index('// @fnv 0x0044dd40')],
         library[library.index('template<>\n// @fnv 0x0044B750'):library.index('template<>\n// @fnv 0x0044C040')],
-        TEST,
     ])
-    check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h',
-                             'include/LockFreeMap.h', 'include/InterfacedClass.h', 'include/NiPointer.h'))
+    return code, ('include/BSTask.h', 'include/RecursiveSpinLock.h',
+                  'include/LockFreeMap.h', 'include/InterfacedClass.h', 'include/NiPointer.h')
+
+
+def run():
+    code, headers = implementation()
+    check('task_map', code + '\n' + TEST, headers)
 
 
 TEST = r'''

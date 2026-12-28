@@ -22,6 +22,9 @@ def port_loading(source, path):
     void AddClone(QueuedFile*, bool (*)(QueuedFile*));
     unsigned Outstanding();
     unsigned BackgroundCount();
+#if defined(_M_IX86)
+    bool DrainingPriority() const;
+#endif
     void ParallelFor(unsigned, void (*)(void*, unsigned), void*);
     void StartParallelWorker();
     void (*m_progressFn)(float) = nullptr;

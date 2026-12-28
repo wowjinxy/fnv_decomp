@@ -11,7 +11,6 @@ def run():
         next(s for s in counter.splitlines() if s.startswith('float DAT_011ac39c =')),
         method(model, 'void FnvPrecision::Timer::Reset('),
         method(model, 'bool FnvPrecision::Timer::Expired()'),
-        method(model, 'bool __fastcall IsNotStateSix('),
     ])
     check('timer_qpc', '\n'.join([
         shared, 'using FNVInt64 = __int64;',
@@ -45,12 +44,7 @@ static unsigned __int64 counter;
 unsigned __int64 BSPrecisionTimer_GetTimer() { return counter; }
 int main()
 {
-    int state[27]{};
     assert(DAT_011ac39c == 1.0f); // no CRT initializer in this isolated fixture
-    state[26] = 6;
-    assert(!IsNotStateSix(reinterpret_cast<int>(state)));
-    state[26] = 7;
-    assert(IsNotStateSix(reinterpret_cast<int>(state)));
     FnvPrecision::Timer timer{};
     assert(!timer.start && !timer.duration && !timer.Expired());
     DAT_011ac39c = 10000;

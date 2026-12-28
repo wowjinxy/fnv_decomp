@@ -52,7 +52,22 @@ struct ModelLoader::Cache {
     struct Release { void operator()(KFModel* p) const { p->DecRefCount(); } };
     std::mutex lock;
     std::unordered_map<std::string, std::unique_ptr<KFModel, Release>> models;
+#if defined(_M_IX86)
+    std::shared_ptr<Secondary> secondary;
+#endif
 };
+
+#if defined(_M_IX86)
+// Construct only on first use. The cache owns this storage, while the
+// loader unit supplies the concrete types and their matching deleter.
+ModelLoader::Secondary& ModelLoader::SecondaryTasks(Secondary* (*create)(), void (*destroy)(Secondary*))
+{
+    std::lock_guard<std::mutex> guard(cache->lock);
+    if (!cache->secondary)
+        cache->secondary.reset(create(), destroy);
+    return *cache->secondary;
+}
+#endif
 
 ModelLoader::ModelLoader() : cache(new Cache) {}
 ModelLoader::~ModelLoader() { delete cache; }

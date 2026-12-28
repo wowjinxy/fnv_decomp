@@ -38,6 +38,9 @@ struct Job : QueuedFileEntry {
     std::vector<int>* order = nullptr;
     unsigned runs = 0, finishes = 0, posts = 0, clones = 0, size = 0;
     bool fail = false, wantPost = false, wantClone = false;
+#if defined(_M_IX86)
+    bool finishedDuringDrain = false;
+#endif
     char header[32]{};
     void Run() override
     {
@@ -55,6 +58,9 @@ struct Job : QueuedFileEntry {
     void Finish() override
     {
         ++finishes;
+#if defined(_M_IX86)
+        finishedDuringDrain = DAT_01202d98->DrainingPriority();
+#endif
         QueuedFile::Finish();
         if (wantPost)
             AddToPostProcessQueue();
@@ -108,6 +114,9 @@ bool RunJobs(IOManager& io, const char* archivePath)
     CHECK(order == std::vector<int>({2, 3, 1}));
     CHECK(high->clones == 1 && high->posts == 1 && low->posts == 1);
     CHECK(high->finishes == 1 && low->finishes == 1 && mid->finishes == 1);
+#if defined(_M_IX86)
+    CHECK(!high->finishedDuringDrain && !low->finishedDuringDrain && !mid->finishedDuringDrain);
+#endif
     CHECK(!io.Outstanding());
 
     NiPointer<Job> first(new Job(2)), second(new Job(2)), read(new Job(2));
@@ -135,6 +144,9 @@ bool RunJobs(IOManager& io, const char* archivePath)
     ResumeWorldLoading();
     io.LoadQueuedPriority(2);
     CHECK(read->runs == 1 && read->finishes == 1);
+#if defined(_M_IX86)
+    CHECK(read->finishedDuringDrain && !io.DrainingPriority());
+#endif
     CHECK(second->GetChildCountFinished() == 1 && first->GetChildCountFinished() == 0);
     CHECK(!read->spParent.m_pObject && !read->pAdditionalParents);
     if (archivePath)

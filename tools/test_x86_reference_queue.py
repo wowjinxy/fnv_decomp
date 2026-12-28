@@ -7,11 +7,8 @@ from x86_curve_owners import definition
 from x86_reference_reset import INCLUDES, INTERFACE, LIBRARY, SLOTS
 
 
-def run():
-    model, worker, files = map(source, (LOADER, MANAGER, 'tools/x64/fnv_native_queued_files.cpp'))
-    shared = '\n'.join([
-        queue_support('fnv_win32_reference_queue.h'),
-        files[files.index('template<class T> BSTask<T>::BSTask()'):files.index('template class BSTask<__int64>;')],
+def queue_methods(model, worker):
+    return '\n'.join([
         method(model, 'void FnvReferenceQueue::Queue::Push('),
         method(model, 'void FnvReferenceQueue::Priority::Push('),
         method(model, 'bool FnvReferenceQueue::Queue::Pop('),
@@ -23,14 +20,12 @@ def run():
         method(worker, 'void* FnvReferenceQueue::Worker::Dispose('),
         method(worker, 'void FnvReferenceQueue::Worker::Scan()'),
     ])
-    headers = ('include/BSTask.h', 'include/RecursiveSpinLock.h')
-    check('reference_queue', shared + '\n' + TEST, headers)
+
+
+def queue_storage(worker):
     interface, library = map(source, (INTERFACE, LIBRARY))
-    check('reference_reset', '\n'.join([
-        shared, INCLUDES,
-        definition(model, 'InterfacedClass::InterfacedClass()'),
-        method(interface, 'InterfacedClass::~InterfacedClass()'),
-        method(worker, 'unsigned int __cdecl _TlsAlloc()'),
+    return '\n'.join([
+        INCLUDES,
         method(source(SLOTS), 'void FnvThreadInterface::Manager::DestroyReferenceEntries()'),
         method(worker, 'void* FnvThreadInterface::Manager::DisposeReference('),
         library[library.index('template<> LockFreeQueue<NiPointer<QueuedReference> >::Manager::ThreadInterfaceEntry'):],
@@ -40,6 +35,24 @@ def run():
         method(worker, 'template<> AttachQueue::~LockFreeQueue()'),
         'template<> ' + method(library, 'LockFreeQueue<NiPointer<QueuedReference> >::LockFreeQueue('),
         method(interface, 'template<> AttachQueue::LockFreeQueue('),
+    ])
+
+
+def run():
+    model, worker, files = map(source, (LOADER, MANAGER, 'tools/x64/fnv_native_queued_files.cpp'))
+    shared = '\n'.join([
+        queue_support('fnv_win32_reference_queue.h'),
+        files[files.index('template<class T> BSTask<T>::BSTask()'):files.index('template class BSTask<__int64>;')],
+        queue_methods(model, worker),
+    ])
+    headers = ('include/BSTask.h', 'include/RecursiveSpinLock.h')
+    check('reference_queue', shared + '\n' + TEST, headers)
+    check('reference_reset', '\n'.join([
+        shared, INCLUDES,
+        definition(model, 'InterfacedClass::InterfacedClass()'),
+        method(source(INTERFACE), 'InterfacedClass::~InterfacedClass()'),
+        method(worker, 'unsigned int __cdecl _TlsAlloc()'),
+        queue_storage(worker),
         'static int drops;',
         TEST[TEST.index('struct Job final'):TEST.index('struct Jobs final')],
         RESET,

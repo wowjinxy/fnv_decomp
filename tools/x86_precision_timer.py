@@ -29,7 +29,7 @@ struct ScrapHeapEntry
 ''')
         return HEADER + edit(text, 'divided by DAT_01017b70', 'divided by 1000 (01017B70)')
     if path == LOADER:
-        text = block(text, '// Sets both 64-bit elements of the given array to zero and returns the array pointer.',
+        text = block(text, '// @fnv 0x00448de0',
                      'namespace fnv_00448f50 {', '''// @fnv 0x00448e30
 void FnvPrecision::Timer::Reset(float milliseconds)
 {
@@ -46,7 +46,7 @@ bool FnvPrecision::Timer::Expired() const
 ''')
         text = block(text, 'struct GlobalObject_00448e00\n', 'struct QueuedTask_00448cc0\n', '')
         text = block(text, '    GlobalObject_00448e00 kTimer;', '    {\n        FnvTaskMap::Iterator it;', '''    FnvPrecision::Timer kTimer{}; // 00448E00
-    kTimer.Reset(IsNotStateSix((int)DAT_01202d98) ? 100000.0f : 5.0f); // 01017130 / 0101712C
+    kTimer.Reset(DAT_01202d98->DrainingPriority() ? 100000.0f : 5.0f); // 00448DE0, 01017130 / 0101712C
 ''')
         return HEADER + edit(text, '!BSPrecisionTimer_Check(&kTimer.iStart)', '!kTimer.Expired()')
     if path not in (FEEDBACK, POSE, RESET, UPDATE, INITIALIZE):

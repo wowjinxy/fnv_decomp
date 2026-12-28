@@ -38,6 +38,10 @@ private:
 class ModelLoader
 {
 public:
+#if defined(_M_IX86)
+    struct Secondary;
+    Secondary& SecondaryTasks(Secondary* (*create)(), void (*destroy)(Secondary*));
+#endif
     ModelLoader();
     ~ModelLoader();
     ModelLoader(const ModelLoader&) = delete;

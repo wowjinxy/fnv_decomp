@@ -11263,3 +11263,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven non-library units rebuilt, including actor and penetration timer layout assertions. Verified both /Od and /O2 with actual startup and QPC, exact and negative deadlines, wrap and truncation. Task-map regression passed both modes, including 12 traced runs after intermittent 10s launch timeouts; one Windows sharing violation during temporary image cleanup did not recur on the timer rerun. CRT, RTTI, Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 114,808 -> 114,798 unresolved (-10, none added), 145,109 -> 145,090 mentions. Zero duplicates, unchanged 1,333 startup blockers. Still LNK1120. Next: secondary queue callback at 00446E40.
   Link log SHA256: 2fd993b675c7a9cb440bb9f3c1fbea43a270ade2113a96626dd063a65beb20c6.
+
+### 2026-12-28: Win32 secondary loader callback
+
+* Connect 00446E40 to the 00448C10 attachment drain and 00448CC0 reference pass. Reload the loader between unconditional calls. Dispatch slots +14 and +20 without holding the cache or map lock. Use the native IOManager drain state (00448DE0) for the 5/100000 ms budgets.
+* Native ModelLoader is a cache pointer, not the matching executable's inline layout. Its cache owns the lazy reference map (10, 5039, 12) and attachment queue (10, 8), with explicit 32-byte native allocation for both locks. The standalone loader does not acquire game queue dependencies.
+* Win32 /Od and /O2 tested actual map, queue, allocator, loader switching, timeout/resume, final references and memory context. World loading/animation smoke confirmed normal, draining and restored priority, loose-file reads, cancellation and parallel recovery. Verified allocator call targets, CRT owners/registration/runtime, RTTI and standalone 14-provider Gamebryo link.
+* Strict Win32 3,020 inputs: 114,798 -> 114,796 unresolved (-2, none added), 145,090 -> 145,088 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: check the 00440710 producer and 004404C0 attachment task layout, node ownership and postprocess slot. Callback registration is separate.
+  Link log SHA256: 38fabf25bf5affd723ac90ddbdc88f18b1d01754aab3621256682de407d60cb2.

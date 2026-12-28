@@ -224,6 +224,13 @@ struct IOManager::State {
 };
 
 IOManager::IOManager() : state(new State) {}
+#if defined(_M_IX86)
+bool IOManager::DrainingPriority() const
+{
+    Guard lock(state->mutex);
+    return state->drain != normal;
+}
+#endif
 IOManager::~IOManager()
 {
     state->Close();

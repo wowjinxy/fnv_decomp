@@ -92,13 +92,32 @@ bool FnvTaskMap::Map::Take(Iterator& it, unsigned& key, Ptr& task, bool switchBu
     part = text[start:text.index('}  // namespace fnv_00448cc0', start)]
     revised = block(part, 'struct FUN_004499c0\n', 'struct QueuedTask_00448cc0\n', '')
     revised = block(revised, 'struct Queue_00448cc0\n', 'struct ModelLoaderStand_00448cc0\n', '')
-    revised = edit(revised, 'Queue_00448cc0* m_pPrimaryTaskProcessor;', 'FnvTaskMap::Map* m_pPrimaryTaskProcessor;')
+    revised = block(revised, 'struct ModelLoaderStand_00448cc0\n', '// Initializes a timer,', '')
+    revised = edit(revised, 'bool ModelLoaderStand_00448cc0::ProcessQueuedTasks()',
+                   'bool ProcessQueuedTasks(ModelLoader* loader)')
     revised = block(revised, '        FUN_0044cc10 kTaskList;', '\n    }\n}', '''        FnvTaskMap::Iterator it;
+        auto& tasks = ModelLoader::Secondary::Get(loader).Tasks();
         while (!it.Finished() && !BSPrecisionTimer_Check(&kTimer.iStart)) {
             unsigned key = 0;
             FnvReferenceQueue::Local task;
-            if (m_pPrimaryTaskProcessor->Take(it, key, task, true))
+            if (tasks.Take(it, key, task, true))
                 reinterpret_cast<QueuedTask_00448cc0*>(task.p)->Run(); // slot +20h, not BSTask::Run
         }
         return it.Finished();''')
-    return edit(text, part, revised)
+    text = edit(text, part, revised)
+    text = edit(text, 'namespace fnv_00448c10 {', '''#include "fnv_win32_secondary_tasks.inl"
+namespace fnv_00448c10 {''')
+    text = edit(text, 'bool __fastcall ReleaseAllObjects(char* self)', 'bool __fastcall ReleaseAllObjects(ModelLoader* self)')
+    text = edit(text, 'auto& q = *reinterpret_cast<FnvReferenceQueue::Queue**>(self + 0x1c);',
+                'auto* q = &ModelLoader::Secondary::Get(self).Queue();')
+    # Both calls are unconditional. Reload the global after draining the
+    # attachment queue; a task callback can replace the loader.
+    return block(text, 'struct Loader_S\n{\n    unsigned char ReleaseAllObjects();', 'struct S_0044dbc0\n', '''// @fnv 0x00446e40
+char ModelLoader_UpdateSecondaryQueueCallback()
+{
+    bool drained = fnv_00448c10::ReleaseAllObjects(g_modelLoader);
+    bool processed = fnv_00448cc0::ProcessQueuedTasks(g_modelLoader);
+    return drained && processed;
+}
+
+''')
