@@ -10782,3 +10782,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 test_x86_viewer_worlds and test_x86_shape_display passed /Od and /O2, including a callback clearing the table slot, borrowed/owned ID lists, island order, absent world and two registered worlds. Listener, heap and display boundaries instrumented. COFF: both objects request the four real listener methods. The seven replaced local entries had no outside callers. Neither object is in the modular probes. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,654 -> 115,636 unresolved (-18, none added), 146,173 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: shape viewer construction, deletion and table ownership.
   Link log SHA256: e3a3485ea01e4c57066d5d9d757c95b0f8c20a7bb2acb74647e8b05a4180537e.
+
+### 2026-12-28: Win32 native shape viewer factory and storage
+
+* D65910 / D657D0: real 74h derived instance, five native tables, CB1FE0 at +3C/48/54, option byte and fixed PC colors (FBF380 / FBF350). D66080 destroys worlds in reverse, releases the maps and world storage before base destruction. Four compiler adjusting entries subtract 8/20h/28h/2Ch and share one owner. D65AD0 now uses D655E0, C6D840, CB1930/CB1870 and C90940. D64650 retains the distinct unguarded fixed-island visit.
+* Both objects compiled. Verified the five COFF tables and secondary adjustments. Fresh test_x86_island_viewer /Od and /O2 exercised native registration, option selection, real listener arrays on two empty worlds, reverse world/map release and all five delete interfaces, instrumenting display events and heap frees. test_x86_viewer_worlds and test_x86_shape_display passed both modes. CRT and standalone Gamebryo 14 passed 0/0. Neither object in the libraries.
+* Strict Win32 3,020 inputs: 115,636 -> 115,592 unresolved (-44, none added), 146,128 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains; no in-game render. Next: geometry error stream, property removal and simulation time readers.
+  Link log SHA256: e21f24d1dd632bb22dc1afad6e9643f77c0446442cd746312d401c4ed12f962c.

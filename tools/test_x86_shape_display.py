@@ -17,7 +17,7 @@ def run():
         method(ptr, 'int FUN_00cb18f0_t::FindSlot'),
         method(ptr, 'int __thiscall FUN_00cb18f0_t::hkMapBase_unsigned_long_unsigned_long_hkMapOperations_unsigned_long_remove'),
         part('struct S_00c6d840_Pair', 'struct FUN_00d653e0_cls'),
-        part('struct FUN_00d655e0_Item', 'struct Allocator\n'),
+        part('struct FUN_00d655e0_Item', '#include "fnv_win32_shape_viewer.inl"'),
         part('struct D66180PropertyValue', 'struct SpawnSub\n'),
         method(text, 'inline void memCpy4_d65f'),
         method(text, 'static inline bool HasProperty('),

@@ -21,6 +21,18 @@ int hkProcess::GetOperationType() { assert(false); return -1; }
 void hkpSimulationIslandViewer::postSimulationCallback(hkpWorld*) { assert(false); }
 void hkpContactPointViewer::postSimulationCallback(hkpWorld*) { assert(false); }
 void hkpConstraintViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+// This fixture starts empty worlds. Display and entity events must not run.
+void hkpEntityListener::EntityAddedCallback(hkpEntity*) { assert(false); }
+void hkpEntityListener::EntityRemovedCallback(hkpEntity*) { assert(false); }
+void hkpEntityListener::EntityShapeSetCallback(hkpEntity*) { assert(false); }
+void hkpEntityListener::entitySetMotionTypeCallback(hkpEntity*) { assert(false); }
+void hkpEntityListener::EntityDeletionCallback(hkpEntity*) { assert(false); }
+void hkpShapeDisplayViewer::EntityAddedCallback(hkpEntity*) { assert(false); }
+void hkpShapeDisplayViewer::EntityRemovedCallback(hkpEntity*) { assert(false); }
+void hkpShapeDisplayViewer::EntityRemovalCallback(hkpEntity*) { assert(false); }
+void hkpShapeDisplayViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+void hkpShapeDisplayViewer::synchronizeTransforms(hkpWorld*) { assert(false); }
+void hkpShapeDisplayViewer::synchronizeDisplay(int, hkpWorld*) { assert(false); }
 
 struct TestContact : hkpContactPointViewer {
     explicit TestContact(void* contexts) : hkpContactPointViewer(contexts, nullptr) {}
@@ -32,10 +44,12 @@ using namespace FnvPhysics;
 struct WorldFixture {
     alignas(16) unsigned char storage[sizeof(hkpWorld)]{};
     hkArray<void*>* list;
+    hkArray<void*>* entities;
     WorldFixture() {
         list = ::new (storage + offsetof(hkpWorld, m_worldPostSimulationListeners)) hkArray<void*>;
+        entities = ::new (storage + offsetof(hkpWorld, m_entityListeners)) hkArray<void*>;
     }
-    ~WorldFixture() { list->~hkArray(); }
+    ~WorldFixture() { entities->~hkArray(); list->~hkArray(); }
     hkpWorld* get() { return reinterpret_cast<hkpWorld*>(storage); }
 };
 
@@ -60,6 +74,9 @@ struct ContextFixture : hkReferencedObject {
 static_assert(offsetof(ContextFixture, observers) == 0x84);
 
 struct Heap : bhkMemoryAllocator {
+    void* shape = nullptr;
+    void* expected[5]{};
+    int released = 0;
     void* toi = nullptr;
     void* constraint = nullptr;
     void* array = nullptr;
@@ -69,6 +86,15 @@ struct Heap : bhkMemoryAllocator {
     void* contact = nullptr;
     int contactFrees = 0;
     void blockFree(void* p, int bytes) override {
+        if (shape && p) {
+            if (p == shape) {
+                assert(bytes == 0x74 && released == 5);
+                shape = nullptr;
+            } else if (released < 5 && p == expected[released]) {
+                assert(bytes == (released < 2 ? 16 : 64));
+                ++released;
+            }
+        }
         if (p && p == constraint) {
             assert(bytes == 0x38 && !array);
             constraint = nullptr;
@@ -290,6 +316,61 @@ static void checkConstraints(Heap& heap) {
     DAT_01269cd0 = nullptr;
 }
 
+static const char* __fastcall optionsType(void*) { return "ShapeDisplayViewerOptions"; }
+static void checkShapes(Heap& heap) {
+    hkProcessFactory factory;
+    DAT_01269cd0 = &factory;
+    factory.RegisterProcess("First", hkpSimulationIslandViewer_create);
+    hkpShapeDisplayViewer_registerViewer();
+    assert(DAT_01268fe0 == 1);
+    for (int slot = 0; slot < 5; ++slot) {
+        WorldFixture first, second;
+        ContextFixture ctx(ContextFixture::physics), options(optionsType);
+        ctx.worlds.pushBack(first.get());
+        hkProcessContext* entries[]{ctx.entry(), options.entry()};
+        hkProcessFactory::Contexts contexts(entries, slot ? 2 : 1, 2);
+        auto* proc = factory.CreateProcess("Shapes", contexts);
+        assert(proc && proc->GetOperationType() == 1);
+        auto* viewer = static_cast<hkpShapeDisplayViewer*>(proc);
+        auto* observer = static_cast<WorldObserver*>(viewer);
+        auto* entity = static_cast<hkpEntityListener*>(viewer);
+        auto* post = static_cast<hkpWorldPostSimulationListener*>(viewer);
+        assert((char*)proc == (char*)viewer + 8 && (char*)observer == (char*)viewer + 0x20);
+        assert((char*)entity == (char*)viewer + 0x28 && (char*)post == (char*)viewer + 0x2c);
+        assert(ctx.getReferenceCount() == 2 && ctx.observers[0] == observer);
+        assert(viewer->getAllocatedSize() == 0x74 && viewer->getReferenceCount() == 1);
+        assert(viewer->enabled == (slot == 0) && !viewer->rememberShapes && !viewer->instanceGeometry);
+        assert(viewer->time == -1 && viewer->build && viewer->show && viewer->color && !viewer->overrideColor);
+        assert(viewer->fixedColor == 0xff787878 && viewer->movingColor == 0xfff0f0f0);
+        assert(viewer->worlds.getSize() == 0 && !first.entities->getSize());
+        proc->init();
+        observer->WorldAddedCallback(second.get());
+        assert(viewer->worlds.getSize() == 2);
+        assert((*first.entities)[0] == entity && (*second.entities)[0] == entity);
+        assert((*first.list)[0] == post && (*second.list)[0] == post);
+        heap.shape = viewer;
+        heap.released = 0;
+        heap.expected[0] = viewer->worlds[1];
+        heap.expected[1] = viewer->worlds[0];
+        int i = 2;
+        for (auto* map : {&viewer->seen, &viewer->users, &viewer->geometry}) {
+            assert(map->m_iPairCount == 7 && map->m_iValueAfterStandIn == 0);
+            heap.expected[i++] = reinterpret_cast<void*>(map->m_uiStandInValue);
+        }
+        switch (slot) {
+        case 0: delete viewer; break;
+        case 1: delete proc; break;
+        case 2: delete observer; break;
+        case 3: delete entity; break;
+        case 4: delete post; break;
+        }
+        assert(!heap.shape && !ctx.observers.getSize() && ctx.getReferenceCount() == 1);
+        assert(!(*first.entities)[0] && !(*second.entities)[0]);
+        assert(!(*first.list)[0] && !(*second.list)[0]);
+    }
+    DAT_01269cd0 = nullptr;
+}
+
 int main() {
     hkMemoryRouter router;
     Heap heap;
@@ -299,5 +380,6 @@ int main() {
     checkContacts(heap);
     checkToi(heap);
     checkConstraints(heap);
+    checkShapes(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }

@@ -12,6 +12,27 @@ from x64_hk_debugger import WORLD, CONTEXT
 from x64_sources import prepare_selected_tree
 from x86_havok_listeners import DTOR, FILTER, TREE
 from x86_island_viewer import SOURCES, POST, CLIP, CONTACT, TOI, CONSTRAINT
+from x86_shape_display import SHAPE
+
+
+def shape_methods(tree):
+    text = (tree / SHAPE).read_text(encoding='latin1')
+
+    def part(a, b):
+        start = text.index(a)
+        return text[start:text.index(b, start + len(a))]
+
+    return '\n'.join([
+        '#include <fnv_win32_hk_ptr_insert.inl>',
+        '#include <fnv_win32_hk_world_listeners.inl>',
+        '#include <fnv_win32_shape_viewer.inl>',
+        part('using FnvPhysics::ViewerWorlds;', 'struct S_00c6d840_Pair'),
+        part('struct FUN_00d655e0_Item', '#include "fnv_win32_shape_viewer.inl"'),
+        part('struct Adjustor {', '// @fnv 0x00d661d0'),
+        part('struct FUN_00d66160_cls', 'struct D66180PropertyValue'),
+        part('namespace fnv_00d65750 {', '// Remove a displayed entity'),
+        part('static_assert(offsetof(fnv_00d65750::Shell,', 'void hkpShapeDisplayViewer::EntityRemovedCallback'),
+    ])
 
 
 def run():
@@ -19,7 +40,7 @@ def run():
     with TemporaryDirectory(prefix='viewer-') as folder:
         temp = Path(folder)
         tree = temp / 'sources'
-        prepare_selected_tree(ROOT, tree, [*SOURCES, TOI, CONSTRAINT], 'x86')
+        prepare_selected_tree(ROOT, tree, [*SOURCES, TOI, CONSTRAINT, SHAPE], 'x86')
         inc = tree / 'include'
         assert '::postSimulationCallback(hkpWorld* raw)' in (tree / POST).read_text()
         assert 'hkClipEdgeAgainstPlanes(' in (tree / CLIP).read_text()
@@ -45,6 +66,7 @@ def run():
         methods += toi[toi.index('class S00d68670_hkBool {'):]
         assert '#include "fnv_win32_constraint_viewer.inl"' in (tree / CONSTRAINT).read_text()
         methods += '\n#include <fnv_win32_constraint_viewer.inl>\n'
+        methods += shape_methods(tree)
         (temp / 'methods.inl').write_text(methods, encoding='latin1')
         support = native_support(cl, env, temp, tree, reflection=False)
         support.append(compile_support(cl, env, temp, 'fnv_native_havok_process', (inc,), cxx=True,

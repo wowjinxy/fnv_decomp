@@ -119,6 +119,9 @@ static_assert(offsetof(AudioParam, m_i08) == 8 && offsetof(AudioParam, m_i10) ==
 
 
 def display(text, path):
+    from x86_shape_owner import added, owner
+    if path == SHAPE[:-4] + '_gs_ehsc_nogs_noehsc_variant.cpp':
+        return added(text)
     if path == RADIUS:
         return radius_worlds(text)
     if path != SHAPE:
@@ -148,4 +151,4 @@ static_assert(offsetof(FUN_00d655e0_class, items30) == 0x30);
     text = block(text, 'struct FUN_00d655e0_Q :', '// @fnv 0x00d65640', CHECKS)
     text = edit(text, 'FUN_00d655e0_Q*', 'FUN_00d655e0_class*', 2)
     text = block(text, '        int iCount = self->m_buffer.LookupHashEntry', '    }\n\n    int i = pItems->find', RELEASE)
-    return shape_worlds(text)
+    return owner(shape_worlds(text))
