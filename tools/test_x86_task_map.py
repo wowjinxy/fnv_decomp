@@ -1,4 +1,4 @@
-"""Exercise the two PC task map lookups and reclamation with real TLS and CAS."""
+"""Exercise PC task map lookups, insertion and reclamation with real TLS and CAS."""
 from test_x86_actor_stop import method, source
 from test_x86_obstacle_queue import queue_support
 from test_x86_pair_map import check
@@ -20,6 +20,11 @@ def run():
         method(interface, 'bool FnvTaskMap::Map::Lookup('),
         method(workers, 'bool FnvTaskMap::Map::LookupUnlocked('),
         method(interface, 'bool FnvTaskMap::Worker::Get('),
+        method(model, 'FnvTaskMap::Node::Node('),
+        method(reset, 'bool FnvTaskMap::Map::Insert('),
+        method(source(ALLOCATE), 'bool FnvTaskMap::Map::InsertAtBucket('),
+        method(interface, 'bool FnvTaskMap::Worker::Insert('),
+        method(workers, 'bool FnvTaskMap::Worker::InsertAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::GetAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::Find('),
         method(model, 'void FnvTaskMap::Worker::Clear('),
@@ -54,7 +59,7 @@ AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int 
     } else {
         assert(file == kThreadSafeStructuresSourceFile);
         if (line == 0x362) ++scans;
-        else assert(line == 20 || line == 0x42c);
+        else assert(line == 20 || line == 0x42c || line == 0x187);
     }
     ++depth;
 }
@@ -87,13 +92,27 @@ struct Jobs final : Map {
     void Slot05() override { assert(false); }
     void Slot06() override { assert(false); }
     void Slot07() override { assert(false); }
-    void Slot11() override { assert(false); }
+    Node* competitor = nullptr;
+    unsigned copies = 0;
+    unsigned CopyKey(unsigned k) override {
+        assert(lock.m_uiRecursionCount == 1);
+        ++copies;
+        if (competitor) {
+            assert(!buckets[k % numBuckets]);
+            buckets[k % numBuckets] = reinterpret_cast<unsigned>(competitor);
+            ++count;
+            competitor = nullptr;
+        }
+        return k;
+    }
+    void IncrementCount() override { assert(lock.m_uiRecursionCount == 1); ++count; }
+    void DecrementCount() override { assert(false); }
     void Slot12() override { assert(false); }
 };
 static Node* add(unsigned key, unsigned next)
 {
-    Node* node = new Node{key, {Ptr{nullptr}}, next};
-    node->value.Assign(new Job);
+    Node* node = new Node(key, Ptr{new Job});
+    node->next = next;
     return node;
 }
 template<class K, class V> void typed(Jobs& jobs, Ptr& result)
@@ -111,6 +130,11 @@ template<class K, class V> void typed(Jobs& jobs, Ptr& result)
     jobs.locked = false;
     assert(map.M::GetAtAlt(reinterpret_cast<K*>(7), slot));
     assert(result.p == task && task->BackgroundTask == 2);
+    jobs.locked = true;
+    assert(!map.M::SetAtAlt(reinterpret_cast<K*>(7), slot, false));
+    assert(map.M::SetAt(1, reinterpret_cast<K*>(7), slot, true));
+    assert(!jobs.lock.m_uiRecursionCount && !jobs.copies && task->BackgroundTask == 2);
+    jobs.locked = false;
 }
 int main()
 {
@@ -193,6 +217,28 @@ int main()
     assert(!m.lock.m_uiRecursionCount && m.deleted == 34 && !depth);
     result.Assign(nullptr);
     assert(dropped == 9);
+
+    m.manager = reinterpret_cast<FnvThreadInterface::Manager*>(new ReferenceTaskMap::Manager(2));
+    m.locked = true;
+    result.Assign(new Job);
+    m.competitor = add(7, 0);
+    assert(!m.Insert(7, result, false));
+    assert(!m.competitor && m.count == 1 && m.copies == 1 && result.p->BackgroundTask == 1);
+    assert(m.Insert(7, result, true) && dropped == 10 && result.p->BackgroundTask == 2);
+    assert(m.Insert(4, result, false) && m.Insert(10, result, false));
+    assert(m.InsertAtBucket(0, 1, result, false)); // explicit bucket, not hash(1)
+    m.competitor = add(5, 0);
+    assert(m.Insert(2, result, false)); // retries with a new successor and the same retained node
+    assert(m.count == 6 && m.copies == 5 && result.p->BackgroundTask == 6);
+    auto* head = Worker::Decode(buckets[1]);
+    assert(head->key == 4 && Worker::Decode(head->next)->key == 7);
+    assert(Worker::Decode(Worker::Decode(head->next)->next)->key == 10);
+    assert(Worker::Decode(buckets[0])->key == 1 && Worker::Decode(buckets[2])->key == 2);
+    assert(Worker::Decode(Worker::Decode(buckets[2])->next)->key == 5);
+    assert(!hazards[0] && !hazards[1] && !hazards[2] && !m.lock.m_uiRecursionCount && !depth);
+    result.Assign(nullptr);
+    m.RemoveAll(true);
+    assert(m.deleted == 63 && dropped == 12 && !m.count && !depth);
 }
 '''
 

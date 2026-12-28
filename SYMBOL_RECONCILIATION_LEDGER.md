@@ -11228,3 +11228,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 00528E40 preserves the missing-manager early return, +20 lock, full 00529300/330 worker cleanup, release of each owned value before key deletion and the optional 006C73B0 reset with original capacity. /Od and /O2 passed reset/reuse, final-slot retired node, tagged bucket/link, surviving output and second cleanup, plus key and queue regressions. Test uses a lookup fixture, not full game startup.
 * Strict Win32 3,020 inputs: 114,936 -> 114,910 unresolved (-26, none added), 145,239 -> 145,233 mentions. The four destructor vtables add twenty references to existing SetAt/SetAtAlt/RemoveAt/Remove/RemoveAlt blockers. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and the 14-provider base passed. Still LNK1120. Next: verify 00528B60 -> 0044C000 -> 0044D070 and the 009063B0 direct bucket path.
   Link log SHA256: 225a4789019ee4b3fcaa071cda23f5efa193c943a0e0973c7cc98353929bf917.
+
+### 2026-12-28: Win32 task-map insertion and replacement
+
+* PC 009063B0 and 00528B60 lock the map before acquiring the worker. 0044C000 computes the bucket for the latter only. 0044D070 copies the key, retains the task (0044DF40), reuses the unpublished node after a lost CAS and releases it if another insertion won. Increment only on publication.
+* Both SetAt slots are present for all four pointer-key task maps. Five non-library units rebuilt; all common object bodies and relocations matched. /Od and /O2 passed explicit bucket, sorted insertion, retries against same and different keys, replace/refusal, counts, TLS, reference queue/reset, key and atomic tests.
+* Strict Win32 3,020 inputs: 114,910 -> 114,886 unresolved (-24, none added), 145,233 -> 145,200 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT ownership, callbacks, initialization, RTTI and standalone Gamebryo (14 providers) passed. Still LNK1120. Next: distinguish removal by key from removal by task.
+  Link log SHA256: da729692a8815702f762d1d83e0e9cabfe26840a2f7080cd45a002397efe2e86.

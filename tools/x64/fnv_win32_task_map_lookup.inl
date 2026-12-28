@@ -24,6 +24,18 @@ class QueuedHelmet;
         return reinterpret_cast<FnvTaskMap::Map*>(this)->Lookup(                 \
             reinterpret_cast<unsigned>(key), reinterpret_cast<FnvTaskMap::Ptr&>(out)); \
     }                                                                           \
+    template<> bool LockFreeMap<Key, NiPointer<Value>>::SetAt(                  \
+        unsigned index, Key key, const NiPointer<Value>& value, bool replace) {  \
+        return reinterpret_cast<FnvTaskMap::Map*>(this)->InsertAtBucket(         \
+            index, reinterpret_cast<unsigned>(key),                             \
+            reinterpret_cast<const FnvTaskMap::Ptr&>(value), replace);           \
+    }                                                                           \
+    template<> bool LockFreeMap<Key, NiPointer<Value>>::SetAtAlt(               \
+        Key key, const NiPointer<Value>& value, bool replace) {                  \
+        return reinterpret_cast<FnvTaskMap::Map*>(this)->Insert(                 \
+            reinterpret_cast<unsigned>(key),                                    \
+            reinterpret_cast<const FnvTaskMap::Ptr&>(value), replace);           \
+    }                                                                           \
     template<> bool LockFreeMap<Key, NiPointer<Value>>::GetAtAlt(               \
         Key key, NiPointer<Value>& out) {                                        \
         return reinterpret_cast<FnvTaskMap::Map*>(this)->LookupUnlocked(         \

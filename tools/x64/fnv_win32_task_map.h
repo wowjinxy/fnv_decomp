@@ -14,6 +14,7 @@ struct Node {
         Node* retiredNext;
     };
     volatile unsigned next;
+    Node(unsigned key, const Ptr& task);
     ~Node() { if (value.p) FnvTaskReference::Release(value.p); }
 };
 
@@ -29,10 +30,12 @@ struct MapPrefix {
     virtual bool GetAtAlt(unsigned key, Ptr& out) = 0;
     virtual unsigned Bucket(unsigned key) = 0;
     virtual void DeleteKey(unsigned key) = 0;
-    virtual void Slot11() = 0;
+    virtual unsigned CopyKey(unsigned key) = 0;
     virtual void Slot12() = 0;
     virtual bool AtLeast(unsigned candidate, unsigned key) const = 0;
     virtual bool Equal(unsigned candidate, unsigned key) const = 0;
+    virtual void IncrementCount() = 0;
+    virtual void DecrementCount() = 0;
 
     Node** hazards;
     unsigned numBuckets;
@@ -46,6 +49,8 @@ struct Map : MapPrefix {
     void* AllocateWorker(unsigned index);
     bool Lookup(unsigned key, Ptr& out);
     bool LookupUnlocked(unsigned key, Ptr& out);
+    bool Insert(unsigned key, const Ptr& task, bool replace);
+    bool InsertAtBucket(unsigned index, unsigned key, const Ptr& task, bool replace);
     void DeleteNode(Node* node);
     void RemoveAll(bool destroying);
 };
@@ -54,6 +59,8 @@ struct Worker : FnvMapWorkerStorage<Map, Node> {
     static Node* Decode(unsigned link) { return reinterpret_cast<Node*>(link & ~1u); }
     bool Get(unsigned key, Ptr& out);
     bool GetAtBucket(unsigned index, unsigned key, Ptr& out);
+    bool Insert(unsigned key, const Ptr& task, bool replace);
+    bool InsertAtBucket(unsigned index, unsigned key, const Ptr& task, bool replace);
     bool Find(unsigned index, unsigned key);
     void Clear();
     void Retire(Node* node);
