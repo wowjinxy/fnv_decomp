@@ -21,6 +21,12 @@ WATER = 'src/fallout_shared/bgsautowater.cpp'
 SKY = 'src/fallout/misc/main.cpp'
 STENCIL_HEADER = '#include "fnv_win32_stencil.h"\n'
 VERTEX_COUNT = NI + 'niavobject_od_variant.cpp'
+MODEL_LOADER = 'src/fallout_shared/modelloader.cpp'
+MODEL_READS = {
+    'src/fallout_shared/bipedanim.cpp': 4,
+    'src/fallout_shared/facegen/bsfacegenmorph.cpp': 2,
+    'src/fallout_shared/globalfunc.cpp': 2,
+}
 GEOMETRY_DATA = '#include "NiGeometry.h"\n#include "NiGeometryData.h"\n'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
@@ -103,6 +109,22 @@ static_assert(offsetof(NodeObj, geometry) == 0x30);
 
 
 def scene_defaults(text, path):
+    if path in MODEL_READS:
+        return edit(text, '->NiGeometry_GetModelData()', '->GetModelData()', MODEL_READS[path])
+    if path == MODEL_LOADER:
+        # Both call 559450. These aren't BSStringT conversions. GetModelData
+        # is already emitted by NiTimeController and Font at the same +B8.
+        text = block(text, 'namespace fnv_0043fad0 {', 'extern ProcessLists g_011d5a44;', '''#include "NiGeometry.h"
+static_assert(offsetof(NiGeometry, m_spSkinInstance) == 0xbc);
+// @fnv 0x0043fad0
+NiSkinInstance* NiGeometry::GetSkinInstance()
+{
+    return m_spSkinInstance.m_pObject;
+}
+
+''')
+        return block(text, 'namespace fnv_005495f0 {', '// @fnv 0x00559450',
+                     '// 005495F0: NiGeometry::GetModelData, shared inline implementation.\n')
     if path == VERTEX_COUNT:
         text = block(text, 'struct Flt\n', '// @fnv 0x00456650', GEOMETRY_DATA + '''
 static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);

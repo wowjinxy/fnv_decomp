@@ -2,18 +2,24 @@
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_scene_defaults import STENCIL_CTOR, VERTEX_COUNT, WATER
+from x86_scene_defaults import MODEL_LOADER, MODEL_READS, STENCIL_CTOR, VERTEX_COUNT, WATER
 
 
 def run():
     water = source(WATER)
     assert water.count('->Model()') == 4 and water.count('->Geometry()') == 5
     assert water.count('->SetName(') == water.count('->NiAVObject_AttachProperty(') == 2
+    for path, count in MODEL_READS.items():
+        text = source(path)
+        assert '->NiGeometry_GetModelData()' not in text and text.count('->GetModelData()') >= count
+    controller = source('src/gamebryo2.2/corelibs/nimain/nitimecontroller.h')
     check('water_geometry', '\n'.join([
         LAYOUT,
         definition(water, 'struct NodeObj') + ';',
         definition(source(VERTEX_COUNT), 'unsigned short NiGeometry::GetVertexCount()'),
         definition(source(STENCIL_CTOR), 'NiPoint3* NiGeometry::GetVertices()'),
+        definition(source(MODEL_LOADER), 'NiSkinInstance* NiGeometry::GetSkinInstance()'),
+        definition(controller, 'inline NiGeometryData* NiGeometry::GetModelData() {'),
         TEST,
     ]))
 
@@ -30,8 +36,12 @@ struct NiGeometryData {
     NiPoint3* m_pkVertex;
 };
 struct NiAVObject { unsigned words[46]; };
+struct NiSkinInstance { unsigned refs; };
 struct NiGeometry : NiAVObject {
     struct { NiGeometryData* m_pObject; } m_spModelData;
+    struct { NiSkinInstance* m_pObject; } m_spSkinInstance;
+    NiSkinInstance* GetSkinInstance();
+    NiGeometryData* GetModelData();
     unsigned short GetVertexCount();
     NiPoint3* GetVertices();
 };
@@ -43,8 +53,12 @@ int main() {
     static_assert(offsetof(NiGeometryData, m_usVertices) == 8);
     static_assert(offsetof(NiGeometryData, m_pkVertex) == 0x20);
     static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);
+    static_assert(offsetof(NiGeometry, m_spSkinInstance) == 0xbc);
     NiAVObject model{};
     NiGeometry mesh{};
+    assert(!mesh.GetSkinInstance() && !mesh.GetModelData());
+    NiSkinInstance skin{73};
+    mesh.m_spSkinInstance.m_pObject = &skin;
     NiGeometryData data{};
     NiPoint3 points[2]{};
     alignas(NodeObj) unsigned char storage[sizeof(NodeObj)];
@@ -54,6 +68,7 @@ int main() {
     node->model = &model;
     node->geometry = &mesh;
     mesh.m_spModelData.m_pObject = &data;
+    assert(mesh.GetModelData() == &data && mesh.GetSkinInstance() == &skin);
     data.count = 42;
     data.id = 0x1234;
     assert(!node->Geometry()->GetVertexCount() && !mesh.GetVertices());
@@ -69,6 +84,9 @@ int main() {
     next.m_usVertices = 1;
     next.m_pkVertex = points+1;
     mesh.m_spModelData.m_pObject = &next;
+    assert(mesh.GetModelData() == &next && mesh.GetSkinInstance() == &skin);
+    mesh.m_spSkinInstance.m_pObject = nullptr;
+    assert(!mesh.GetSkinInstance() && skin.refs == 73 && mesh.GetModelData() == &next);
     assert(mesh.GetVertexCount() == 1 && mesh.GetVertices() == points+1);
 }
 '''

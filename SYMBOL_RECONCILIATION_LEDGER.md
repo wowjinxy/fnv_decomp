@@ -10967,3 +10967,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Three objects outside the 22 archives. The water caller retained its bytes, and both renamed getters have no remaining external use under their old shell names. /Od and /O2 checked distinct handles, null fields, count 65535, re-reading replacement geometry data, untouched storage and ownership, stencil and scene lifecycle. CRT and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,429 -> 115,421 unresolved (-8, none added), 145,882 -> 145,869 mentions. Zero duplicates; unchanged 1,355 startup blockers. Still LNK1120. Next: the remaining geometry/model-data readers and their ownership.
   Link log SHA256: 83a3919f2fdf22d41fad490b39a4d6545685c33ad8172ff719d290b9e0d4be71.
+
+### 2026-12-28: Win32 geometry model and skin handles
+
+* Verified 43FAD0 and 5495F0 call 559450 on adjacent +BC and +B8 fields, respectively. ModelLoader now exposes the typed NiGeometry::GetSkinInstance rather than a BSStringT cast. Eight model reads across biped, face morph and normal code use the existing GetModelData, already emitted identically by Font and NiTimeController. No COFF users of either retired free function were found.
+* Checked all 21 skin and eight corrected model callers against PC, including mixed functions with pre-existing canonical model calls. Four rebuilt units outside the 22 archives. The modified callers retained all instruction bytes; the getter is a single pointer read with no other dependencies. /Od and /O2 checked null, distinct pointers, model replacement, clearing the skin slot without getter side effects, stencil, atomic and fixed-string regressions. CRT and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,421 -> 115,419 unresolved (-2, none added), 145,869 -> 145,858 mentions. Zero duplicates; unchanged 1,355 startup blockers. Still LNK1120. Next: verify skin assignment and the separate NiGeometryData virtual count against PC.
+  Link log SHA256: 03a851c7c538e1e7a22551448ff9a0897154ac9d4f0776c92d73c3fef93c3701.
