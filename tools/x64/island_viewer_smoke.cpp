@@ -20,6 +20,7 @@ static void hkToiContactPointViewer_displayArrow(Handler* handler, hkVector4* fr
 int hkProcess::GetOperationType() { assert(false); return -1; }
 void hkpSimulationIslandViewer::postSimulationCallback(hkpWorld*) { assert(false); }
 void hkpContactPointViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+void hkpConstraintViewer::postSimulationCallback(hkpWorld*) { assert(false); }
 
 struct TestContact : hkpContactPointViewer {
     explicit TestContact(void* contexts) : hkpContactPointViewer(contexts, nullptr) {}
@@ -60,12 +61,18 @@ static_assert(offsetof(ContextFixture, observers) == 0x84);
 
 struct Heap : bhkMemoryAllocator {
     void* toi = nullptr;
+    void* constraint = nullptr;
+    void* array = nullptr;
     void* owner = nullptr;
     void* blocks[2]{};
     int releases = 0;
     void* contact = nullptr;
     int contactFrees = 0;
     void blockFree(void* p, int bytes) override {
+        if (p && p == constraint) {
+            assert(bytes == 0x38 && !array);
+            constraint = nullptr;
+        }
         if (p && p == toi) {
             assert(bytes == 0x2c);
             toi = nullptr;
@@ -82,6 +89,10 @@ struct Heap : bhkMemoryAllocator {
         bhkMemoryAllocator::blockFree(p, bytes);
     }
     void bufFree(void* p, int bytes) override {
+        if (p && p == array) {
+            assert(bytes == 16 && constraint);
+            array = nullptr;
+        }
         if (p && (p == blocks[0] || p == blocks[1])) {
             assert(releases < 2 && blocks[releases] == p && bytes == 128);
             blocks[releases++] = nullptr;
@@ -229,6 +240,56 @@ static void checkToi(Heap& heap) {
     DAT_01269cd0 = nullptr;
 }
 
+static void checkConstraints(Heap& heap) {
+    hkProcessFactory factory;
+    DAT_01269cd0 = &factory;
+    factory.RegisterProcess("Other", hkpSimulationIslandViewer_create);
+    hkpConstraintViewer_registerViewer();
+    for (int slot = 0; slot < 4; ++slot) {
+        ContextFixture ctx(ContextFixture::physics);
+        WorldFixture a, b;
+        ctx.worlds.pushBack(a.get());
+        hkProcessContext* entry = ctx.entry();
+        hkProcessFactory::Contexts contexts(&entry, 1, 1);
+        auto* process = factory.CreateProcess("Constraints", contexts);
+        assert(process && process->GetOperationType() == 1);
+        auto* viewer = static_cast<hkpConstraintViewer*>(process);
+        WorldObserver* observer = viewer;
+        hkpWorldPostSimulationListener* post = viewer;
+        assert((char*)process == (char*)viewer + 8 && (char*)observer == (char*)viewer + 0x20);
+        assert((char*)post == (char*)viewer + 0x28 && ctx.observers[0] == observer);
+        assert(a.list->getSize() == 1 && (*a.list)[0] == post);
+        process->init();
+        assert(a.list->getSize() == 1);
+        observer->WorldAddedCallback(b.get());
+        assert((*b.list)[0] == post);
+        observer->WorldRemovedCallback(b.get());
+        assert(!(*b.list)[0]);
+        heap.constraint = viewer;
+        void* borrowed[4]{};
+        auto& array = viewer->m_constraints;
+        assert(!array.m_data && !array.getSize() && array.m_iCapacityState == int(0x80000000));
+        int bytes = 16;
+        if (slot & 1) {
+            array.m_data = borrowed;
+            array.m_iCapacityState = int(0x80000004);
+        } else {
+            heap.array = heap.bufAlloc(bytes);
+            array.m_data = static_cast<void**>(heap.array);
+            array.m_iCapacityState = 0x40000004;
+        }
+        switch (slot) {
+        case 0: delete viewer; break;
+        case 1: delete process; break;
+        case 2: delete observer; break;
+        case 3: delete post; break;
+        }
+        assert(!heap.constraint && !heap.array && !(*a.list)[0]);
+        assert(ctx.getReferenceCount() == 1 && !ctx.observers.getSize());
+    }
+    DAT_01269cd0 = nullptr;
+}
+
 int main() {
     hkMemoryRouter router;
     Heap heap;
@@ -237,5 +298,6 @@ int main() {
     check(heap);
     checkContacts(heap);
     checkToi(heap);
+    checkConstraints(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }

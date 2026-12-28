@@ -11,7 +11,7 @@ from test_vector_checks import release_image
 from x64_hk_debugger import WORLD, CONTEXT
 from x64_sources import prepare_selected_tree
 from x86_havok_listeners import DTOR, FILTER, TREE
-from x86_island_viewer import SOURCES, POST, CLIP, CONTACT, TOI
+from x86_island_viewer import SOURCES, POST, CLIP, CONTACT, TOI, CONSTRAINT
 
 
 def run():
@@ -19,7 +19,7 @@ def run():
     with TemporaryDirectory(prefix='viewer-') as folder:
         temp = Path(folder)
         tree = temp / 'sources'
-        prepare_selected_tree(ROOT, tree, [*SOURCES, TOI], 'x86')
+        prepare_selected_tree(ROOT, tree, [*SOURCES, TOI, CONSTRAINT], 'x86')
         inc = tree / 'include'
         assert '::postSimulationCallback(hkpWorld* raw)' in (tree / POST).read_text()
         assert 'hkClipEdgeAgainstPlanes(' in (tree / CLIP).read_text()
@@ -43,6 +43,8 @@ def run():
         toi = (tree / TOI).read_text()
         methods += '#include <fnv_win32_toi_viewer.inl>\n'
         methods += toi[toi.index('class S00d68670_hkBool {'):]
+        assert '#include "fnv_win32_constraint_viewer.inl"' in (tree / CONSTRAINT).read_text()
+        methods += '\n#include <fnv_win32_constraint_viewer.inl>\n'
         (temp / 'methods.inl').write_text(methods, encoding='latin1')
         support = native_support(cl, env, temp, tree, reflection=False)
         support.append(compile_support(cl, env, temp, 'fnv_native_havok_process', (inc,), cxx=True,

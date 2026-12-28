@@ -11,6 +11,31 @@ CLIP = WORLD[:-4] + '_rtm_variant.cpp'
 CONTACT = ROOT + 'collide/hkpcontactpointviewer.cpp'
 CONTACT_VARIANT = CONTACT[:-4] + '_rtmfull_variant.cpp'
 TOI = ROOT + 'collide/hkptoicontactpointviewer.cpp'
+CONSTRAINT = ROOT + 'dynamics/hkpconstraintviewer.cpp'
+
+
+def constraint_viewer(text):
+    from x86_doors import block
+    if sha256(text.encode()).hexdigest() != '3113204eb47ea836a52ee1f2f86ff830cc6efc10a4b754e258762f46ed151682':
+        raise ValueError('Review changed constraint viewer methods')
+    text = block(text, 'class D698B0Listener\n', 'struct S_00d69a20_Base',
+                 '#include "fnv_win32_constraint_viewer.inl"\n')
+    text = block(text, 'struct SpawnedTarget\n', '// FUN_00d69a40 (', '')
+    text = block(text, 'typedef unsigned long unsigned32;', '#pragma pack(push, 8)', '')
+    text = block(text, 'struct ConstraintListener\n', '// Iterates active and inactive simulation islands', '''
+static_assert(offsetof(World, m_kActiveSimulationIslands) == 0x28);
+static_assert(offsetof(World, m_kInactiveSimulationIslands) == 0x34);
+static_assert(offsetof(Island, m_kActorEntries) == 0x48);
+static_assert(offsetof(Entity, m_eSmallArraySerializeOverrideType) == 0xac);
+static_assert(sizeof(ConstraintInternal) == 0x30);
+''')
+    text = edit(text, 'void ConstraintViewer::hkpConstraintViewer_postSimulationCallback(World* world)\n{',
+                'void hkpConstraintViewer::postSimulationCallback(hkpWorld* raw)\n{\n    auto* world = reinterpret_cast<World*>(raw);')
+    text = edit(text, 'entity, m_ucOperationType);', 'entity, m_displayHandler);', 2)
+    text = block(text, 'struct Viewer : ConstraintViewer\n', '// Records a Ttdraw trace', '}\n')
+    text = edit(text, 'void ConstraintDrawDetail::Viewer::hkpConstraintViewer_draw(',
+                'void hkpConstraintViewer::hkpConstraintViewer_draw(')
+    return edit(text, '    Viewer* owner = this;', '    auto* owner = this;')
 
 
 def toi_viewer(text):
@@ -44,6 +69,8 @@ SOURCES = {
 
 
 def viewer_bases(text, path):
+    if path == CONSTRAINT:
+        return constraint_viewer(text)
     if path == TOI:
         return toi_viewer(text)
     # D690D0 and D63CB0 both end with a jump to DDCC60.

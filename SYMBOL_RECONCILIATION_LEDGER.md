@@ -10726,3 +10726,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * COFF: +8/+20h/+28h deleting adjustments, contact callback first and deleting entry fourth. Preserved D66BF0 and retained display code. Fresh test_x86_island_viewer /Od and /O2 passed with real factory, heap, two worlds, four deletion interfaces and event gating at the draw boundary (no renderer). CRT and standalone Gamebryo 14 passed 0/0. Unit outside archives.
 * Strict 3,020-input link: 115,827 -> 115,799 unresolved (-28, none added), 146,341 mentions. One duplicate name, 7 -> 6 reports. Same 1,388 startup blockers. Still LNK1120. Next: constraint viewer.
   Link log SHA256: 979b36cee9b44421f56eeed0b9458e25654a13b0f9afdb9de61effbb50784734.
+
+### 2026-12-28: Win32 constraint viewer
+
+* D698B0 subscribes during construction, not init. D69200/30 use C93920/C918E0; D69920 detaches +28h, releases its optional array and enters DDCC60. Keep the native process tag 0126901C. Both D69730 traversals use +18h display handler, call D69260 on the complete owner and stride the constraint records by 30h. Renderer dependencies remain open.
+* test_x86_island_viewer /Od and /O2: real registration, construction, observer changes, owned and borrowed arrays, all four release paths. No rendering/simulation claim. COFF: +8/+20h/+28h adjustments and two calls to the same draw implementation. Non-archive unit. CRT checks and Gamebryo 14 0/0 passed.
+* Strict Win32 3,020 inputs: 115,799 -> 115,770 unresolved (-29, none added); 146,312 mentions. One duplicate name, 6 -> 5 reports. Same 1,388 startup stops. Still LNK1120. Next: typed weapon/tree deletion.
+  Link log SHA256: fa129a10d85983f9629c478023317f1bd43a18d49216a7f63aa191667359beb9.
