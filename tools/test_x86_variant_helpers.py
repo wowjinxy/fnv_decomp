@@ -10,7 +10,7 @@ from test_x86_actor_stop import source
 from x86_variant_helpers import (BOX_AGENT, BOX_CLOSEST, BV_AGENT, BV_CLOSEST,
                                  COPIES, FORMAT_BLOCK, FORMAT_HELPERS, FOUR_WORDS,
                                  PAIR_SORT, PAIR_SORT_BODY, SIMULATION,
-                                 SOLVER, TRACK, VIEWER, definition, viewer_owner)
+                                 SOLVER, TRACK, VIEWER, definition)
 
 
 def check_owners():
@@ -20,15 +20,21 @@ def check_owners():
     mapping, = (n.value for n in tree.body if isinstance(n, ast.Assign)
                 and any(isinstance(t, ast.Name) and t.id == 'COPIES' for t in n.targets))
     assert len(mapping.keys) == len(COPIES), 'duplicate path in COPIES'
-    for base, address in (('dynamics/hkpsimulationislandviewer', '00d65210'),
-                          ('dynamics/hkpworldviewerbase', '00ddcd60'),
-                          ('vehicle/hkpvehicleviewer', '00d63e00')):
-        primary = source(VIEWER + base + '.cpp')
-        variant, = (path for path in COPIES if path.startswith(VIEWER + base + '_'))
-        secondary = source(variant)
-        for signature in viewer_owner(address):
-            definition(primary, signature)
-            assert signature not in secondary
+    vehicle = VIEWER + 'vehicle/hkpvehicleviewer'
+    primary = source(vehicle + '.cpp')
+    variant, = (path for path in COPIES if path.startswith(vehicle + '_'))
+    secondary = source(variant)
+    for address in ('00d63dd0', '00d63de0', '00d63df0', '00d63e00'):
+        signature = f'void* Secondary_{address}::Destroy(unsigned flags)'
+        definition(primary, signature)
+        assert signature not in secondary
+    for name, variant, owner in (
+            ('hkpsimulationislandviewer', 'gs_ehsc_nogs_noehsc', 'island_viewer'),
+            ('hkpworldviewerbase', 'rtm', 'world_viewer')):
+        base = VIEWER + 'dynamics/' + name
+        include = f'#include "fnv_win32_{owner}.inl"'
+        assert source(base + '.cpp').count(include) == 1
+        assert include not in source(base + '_' + variant + '_variant.cpp')
     variants = [p for p in COPIES if p.startswith(FORMAT_BLOCK + '_')]
     assert len(variants) == 3
     for path in variants:

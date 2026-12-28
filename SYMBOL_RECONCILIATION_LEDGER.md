@@ -9774,3 +9774,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo passed. Full game still fails. Next: D65200 and D65210 for
   the island viewer, distinct from the three form-class adjustments.
   Link log SHA256: 7cb41cc163d65afbf14dfa180103babeb585d5c80d6933eb1e7634289624be69.
+
+### 2026-12-27: Win32 physics viewers and form secondary entries
+
+* DDCCB0/DDCC60 retain the first Physics context and detach before release.
+  The island viewer registers at D651C0 and uses native secondary slots at
+  +08/+20/+28; its post-simulation drawing stays in 2507. Moved DE2950
+  and DE2980 to the contact viewer. Initial link exposed two remaining
+  matching-only destructor consumers; connected D690D0 and D63CB0 to
+  DDCC60. Eighteen rebuilt entries: -53 unresolved and -4 LNK2005 reports.
+* Units 627/657/790 share no constructor. 4F9CB0 and 4FC1A0 adjust by
+  -3C/-44 and pass flags to 4F9480/4FC170, which now use the actual
+  destructor bodies. 40A120 adjusts by -30 and returns 409A50's inverse
+  bit test. Verified COFF targets and stack cleanup across the six units.
+* /Od and /O2: variant helpers, context lifecycle, process selection,
+  two-viewer detachment and sized block release, all 256 ingredient bytes
+  and deletion-flag forwarding passed. No rendering or live form deletion
+  claimed. No changed members in the modular archives. CRT checks and
+  standalone 14-provider Gamebryo passed.
+* Strict Win32 vs 8d0fec4f: 111 -> 110 duplicate names (217 -> 211
+  reports); 116923 -> 116859 unresolved (148740 mentions), no additions.
+  Startup unresolved unchanged at 1383. Still fails to link. Next: group
+  unrelated Derived receivers by PC target and check each secondary offset.
+  Link log SHA256: 5ebff2200c3c5cbfc8fbab6533d1fbe3a7ec2ff57cc1abef857a5ff9822eff92.

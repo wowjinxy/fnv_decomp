@@ -1,0 +1,125 @@
+#include <cassert>
+#include <cstring>
+#include <fnv_native_havok_memory.h>
+#include <fnv_win32_hk_byte_array.inl>
+#include <fnv_win32_island_viewer.h>
+#include <fnv_win32_hk_context_view.h>
+#include <fnv_win32_world_viewer.inl>
+#include <fnv_win32_island_viewer.inl>
+#include "methods.inl"
+
+// Test boundaries only: neither rendering nor a complete simulation is started.
+int hkProcess::GetOperationType() { assert(false); return -1; }
+void hkpSimulationIslandViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+
+using namespace FnvPhysics;
+struct WorldFixture {
+    alignas(16) unsigned char storage[sizeof(hkpWorld)]{};
+    hkArray<void*>* list;
+    WorldFixture() {
+        list = ::new (storage + offsetof(hkpWorld, m_worldPostSimulationListeners)) hkArray<void*>;
+    }
+    ~WorldFixture() { list->~hkArray(); }
+    hkpWorld* get() { return reinterpret_cast<hkpWorld*>(storage); }
+};
+
+struct ContextFixture : hkReferencedObject {
+    ProcessView process{};
+    DeletionView deletion{};
+    void* listeners[4]{};
+    hkArray<hkpWorld*> worlds;
+    char configs[12]{};
+    hkArray<WorldObserver*> observers;
+    static const char* __fastcall physics(void*) { return "Physics"; }
+    static const char* __fastcall other(void*) { return "Other"; }
+    using Query = const char* (__fastcall*)(void*);
+    Query slot[2]{};
+    ContextFixture(Query get) {
+        slot[1] = get;
+        process.table = slot;
+        m_memSizeAndFlags = sizeof(*this);
+    }
+    hkProcessContext* entry() { return reinterpret_cast<hkProcessContext*>(&process); }
+};
+static_assert(offsetof(ContextFixture, observers) == 0x84);
+
+struct Heap : bhkMemoryAllocator {
+    void* owner = nullptr;
+    void* blocks[2]{};
+    int releases = 0;
+    void blockFree(void* p, int bytes) override {
+        if (p && p == owner) {
+            assert(bytes == 0x48 && releases == 2);
+            owner = nullptr;
+        }
+        bhkMemoryAllocator::blockFree(p, bytes);
+    }
+    void bufFree(void* p, int bytes) override {
+        if (p && (p == blocks[0] || p == blocks[1])) {
+            assert(releases < 2 && blocks[releases] == p && bytes == 128);
+            blocks[releases++] = nullptr;
+        }
+        bhkMemoryAllocator::bufFree(p, bytes);
+    }
+};
+
+static void check(Heap& heap) {
+    hkProcessFactory factory;
+    DAT_01269cd0 = &factory;
+    factory.RegisterProcess("Other", hkpSimulationIslandViewer_create);
+    hkpSimulationIslandViewer_registerViewer();
+    assert(DAT_01268fdc == 1);
+    ContextFixture other(ContextFixture::other), physics(ContextFixture::physics), second(ContextFixture::physics);
+    WorldFixture world, later;
+    physics.worlds.pushBack(world.get());
+    hkProcessContext* entries[] = {other.entry(), physics.entry(), second.entry()};
+    hkProcessFactory::Contexts contexts(entries, 1, 3);
+    auto* none = factory.CreateProcess(1, contexts);
+    assert(none && other.getReferenceCount() == 1 && !other.observers.getSize());
+    delete none;
+    contexts.m_iElementCount = 3;
+    hkProcess* process = factory.CreateProcess("Simulation Islands", contexts);
+    auto* viewer = static_cast<hkpSimulationIslandViewer*>(process);
+    assert(viewer && process->GetOperationType() == 1);
+    assert(viewer->m_04 && viewer->m_05 && viewer->m_memSizeAndFlags == 0x48);
+    assert(physics.getReferenceCount() == 2 && second.getReferenceCount() == 1);
+    auto* observer = static_cast<WorldObserver*>(viewer);
+    auto* listener = static_cast<hkpWorldPostSimulationListener*>(viewer);
+    assert(physics.observers.getSize() == 1 && physics.observers[0] == observer);
+    assert(world.list->getSize() == 1 && (*world.list)[0] == listener);
+    observer->WorldAddedCallback(later.get());
+    assert(later.list->getSize() == 1 && (*later.list)[0] == listener);
+    observer->WorldRemovedCallback(later.get());
+    assert(later.list->getSize() == 1 && !(*later.list)[0]);
+    auto* remaining = static_cast<hkpSimulationIslandViewer*>(factory.CreateProcess(1, contexts));
+    assert(physics.observers.getSize() == 2 && physics.getReferenceCount() == 3);
+    assert(world.list->getSize() == 2);
+    unsigned char byte, *commands = &byte;
+    int count = 20;
+    process->CollectProcessCommands(commands, count);
+    assert(!commands && !count);
+    process->m_outStream = 0;
+    assert(!process->isActive());
+    heap.owner = viewer;
+    heap.blocks[0] = viewer->m_contA.m_pData = static_cast<Elem*>(heap.blockAlloc(128));
+    heap.blocks[1] = viewer->m_contB.m_pData = static_cast<Elem*>(heap.blockAlloc(128));
+    viewer->m_contA.m_iCapacity = 1;
+    viewer->m_contB.m_iCapacity = 0x40000001;
+    delete listener;
+    assert(!heap.owner && heap.releases == 2);
+    assert(physics.observers.getSize() == 1 && physics.observers[0] == remaining);
+    assert(!(*world.list)[0] && (*world.list)[1] == static_cast<hkpWorldPostSimulationListener*>(remaining));
+    assert(physics.getReferenceCount() == 2);
+    delete static_cast<WorldObserver*>(remaining);
+    assert(!physics.observers.getSize() && !(*world.list)[1] && physics.getReferenceCount() == 1);
+    DAT_01269cd0 = nullptr;
+}
+
+int main() {
+    hkMemoryRouter router;
+    Heap heap;
+    router.setHeap(&heap);
+    hkMemoryRouter::replaceInstance(&router);
+    check(heap);
+    hkMemoryRouter::replaceInstance(nullptr);
+}

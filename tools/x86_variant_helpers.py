@@ -15,6 +15,8 @@ from x86_viewer_deletion import viewer_deletion
 from x86_listbox_base import listbox_base
 from x86_point_storage import point_storage
 from x86_face_control import face_control
+from x86_island_viewer import island_viewer, viewer_bases
+from x86_form_secondary import form_secondary
 from x86_trivial_arrays import trivial_arrays
 
 
@@ -110,14 +112,6 @@ FORMAT_HELPERS = (
 )
 
 
-def viewer_owner(address):
-    # The base unit owns the mapped secondary-base thunk. Only its
-    # factory should instantiate the corresponding static object.
-    return (f'Own_{address}::Own_{address}()',
-            f'void Own_{address}::key_fn()',
-            f'Own_{address}* make_{address}()')
-
-
 # Base files own these helpers. Each variant still provides all its
 # mapped functions. No overload with a different signature moves.
 FILE_RELEASE = ('void __thiscall S_00ae9290_Class::UpdateState_00ae9290()',)
@@ -188,8 +182,6 @@ COPIES = {
         'DF8930Object::DF8930Object()', 'NiObjectBase::NiObjectBase()',
         'NiExtraDataBase::NiExtraDataBase()', 'Derived::Derived()',
     ),
-    VIEWER + 'dynamics/hkpsimulationislandviewer_gs_ehsc_nogs_noehsc_variant.cpp': viewer_owner('00d65210'),
-    VIEWER + 'dynamics/hkpworldviewerbase_rtm_variant.cpp': viewer_owner('00ddcd60'),
     # The base owns the format lookup, tile thunk and helper's caller.
     FORMAT_BLOCK + '_gs_ehsc_nogs_noehsc_variant.cpp': FORMAT_HELPERS,
     FORMAT_BLOCK + '_gs_nogs_rtm_variant.cpp': FORMAT_HELPERS,
@@ -335,6 +327,8 @@ def connect_float_reader(text, path):
 def variant_helpers(text, path):
     text = point_storage(text, path)
     text = trivial_arrays(text, path)
+    text = island_viewer(text, path)
+    text = form_secondary(text, path)
     text = face_control(text, path)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)
@@ -346,6 +340,7 @@ def variant_helpers(text, path):
     text = pointer_lifetime(text, path)
     text = fixed_string(text, path)
     text = havok_listeners(text, path)
+    text = viewer_bases(text, path)
     if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
                 PAIR_SORT + '_iso_variant.cpp', PAIR_SORT + '_rtm_variant.cpp'):
         text = text.replace(definition(text, PAIR_SORT_BODY), '', 1)
