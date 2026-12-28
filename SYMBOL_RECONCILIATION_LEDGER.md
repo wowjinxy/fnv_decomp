@@ -10300,3 +10300,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 14 independent link passed (0/0). Still no game EXE. Next:
   track the remaining four-float hkVector4 constructor ownership.
   Link log SHA256: 132b0c4e30e4b2ff281779dcd0cdcfa567c6f872718d619f205fd1601e88345c.
+
+### 2026-12-28: Win32 four-component Havok constructor
+
+* D739F0 box collapse passes three extents and a zero fourth lane at D741DF.
+  Keep unit 2433 as the constructor owner. Remove the copies in 2498 and
+  the pulley visualizer (2884), keeping the six calls and 201 other bodies
+  unchanged. No affected members of the 22 archives.
+* test_x86_havok_helpers.py /Od and /O2 passed all six box permutations,
+  including the signed-zero and fourth-lane checks.
+* Strict zyo -> zyp: duplicate names 28 -> 27 (82 -> 81 reports). Missing
+  names 116447, mentions 147262 and startup 1390 unchanged. No additions.
+  CRT checks and Gamebryo 14 standalone link (0/0) pass. Full link still
+  blocked. Next: verify the placeable-water setters and their owners.
+  Link log SHA256: 4a52306aab7718b52de0a3708184f0c8138d3169f6de83d1512c35ba9120e775.

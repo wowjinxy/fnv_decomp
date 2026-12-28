@@ -10,9 +10,24 @@ SCAN = 'src/havok/common/internal/misc/hksystemtime_gs_nogs_rtm_variant.cpp'
 LIST = 'src/havok/common/internal/misc/hksystemtime_rtm_variant.cpp'
 RAY = 'src/staging/blk_00e20000_o2_rtm_variant.cpp'
 RAY_HEADER = '#include "fnv_win32_ray_similarity.h"\n'
+COLLAPSE = ('src/havok/physics/utilities/collide/shapeutils/collapsetransform/'
+            'hkptransformcollapseutil_ehsc_noehsc_variant.cpp')
+PULLEY = ('src/havok/physics/utilities/visualdebugger/viewer/dynamics/constraint/drawer/'
+          'hkppulleydrawer_rtm_variant.cpp')
+CURVE_VARIANT = 'src/staging/blk_00e40000_o2_gs_nogs_variant_rtm_variant.cpp'
+VECTOR_CTOR = 'hkVector4::hkVector4(float x, float y, float z, float w)'
 
 
 def havok_helpers(text, path):
+    # D739F0 packs mapped box extents into x/y/z with +0 in w. DE6550
+    # also constructs four lanes. The E40000 variant has no caller.
+    if path == COLLAPSE:
+        return edit(text, '__forceinline ' + VECTOR_CTOR,
+                    'static_assert(sizeof(hkVector4) == 16 && alignof(hkVector4) == 16);\n' + VECTOR_CTOR)
+    if path == PULLEY:
+        return edit(text, 'inline ' + VECTOR_CTOR + '\n{\n    m_vComponents = _mm_setr_ps(x, y, z, w);\n}\n', '')
+    if path == CURVE_VARIANT:
+        return edit(text, '__declspec(noinline) hkVector4::hkVector4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}\n', '')
     if path == SHAPE:
         # C6EB00 calls the out-of-line C6EAD0 routine, not a local clone.
         text = block(text, '__declspec(noinline) void* __cdecl GetValidatedPointer(',

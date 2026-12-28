@@ -2,9 +2,34 @@
 from test_x86_actor_stop import source, method
 from test_x86_pair_map import check
 from x86_havok_helpers import CAST, LIST, RAY, SCAN, SHAPE, SOCKET, STRING
+from x86_havok_helpers import COLLAPSE, CURVE_VARIANT, PULLEY, VECTOR_CTOR
 
 
 def run():
+    collapse = source(COLLAPSE)
+    for other in (CURVE_VARIANT, PULLEY):
+        assert 'hkVector4::hkVector4(float' not in source(other)
+    constructor = next(line for line in collapse.splitlines() if line.startswith(VECTOR_CTOR))
+    check('vector_lanes', r'''
+#include <cassert>
+#include <cstring>
+#include "hkVector4.h"
+''' + constructor + r'''
+int main() {
+    static_assert(sizeof(hkVector4)==16 && alignof(hkVector4)==16);
+    const float extents[]={9.25f, 6.5f, 2.0f};
+    for (int i=0; i<3; ++i)
+        for (int j=0; j<3; ++j) {
+            if (j==i) continue;
+            hkVector4 v(extents[i],extents[j],extents[3-i-j],0.f);
+            const float expected[]={extents[i],extents[j],extents[3-i-j],0.f};
+            assert(!std::memcmp(&v, expected, sizeof(v)));
+        }
+    const float values[]={-0.f,-2.f,3.f,4.f};
+    hkVector4 v(values[0],values[1],values[2],values[3]);
+    assert(!std::memcmp(&v, values, sizeof(v)));
+}
+''')
     shape, provider = source(SHAPE), source(CAST)
     assert 'void* __cdecl GetValidatedPointer(void*);' in shape
     assert 'GetValidatedPointer(shape)' in shape
