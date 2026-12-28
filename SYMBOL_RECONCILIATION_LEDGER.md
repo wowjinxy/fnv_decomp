@@ -10829,5 +10829,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 
 * DDFCD0 constructs the native 14h object. Table 010D80A4: DE10E0, inherited C90350/C90360. DDFBC0 preserves the first registration for a key and uses C90940 to grow the array of 8-byte callback/type pairs. Keep separate from the native std::function boot registry. DE10E0 skips borrowed buffers, frees capacity times eight for owned storage, and releases outer storage only when bit zero is set.
 * Three objects outside the 22 libraries. No mapped definitions lost; checked both registry table relocations. test_x86_shape_registry /Od and /O2 passed first-key retention, ordering, heap growth, borrowed storage, virtual deletion and both explicit release flags. Builder, array, sphere, convex and island-viewer tests passed both modes. CRT checks and standalone Gamebryo 14 passed 0/0.
-* Strict Win32 3,020 inputs: 115,546 -> 115,544 unresolved (-2, none added), 146,076 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: check box DE1F50 and capsule D58510 against display ownership.
+* Strict Win32 3,020 inputs: 115,546 -> 115,544 unresolved (-2, none added), 146,076 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: check box DE1F50 and cylinder D58510 against display ownership.
   Link log SHA256: d4be74e0459f6f0bb3c84654dd78ae39354c3957d6f5a88d445e5bd5c96646b2.
+
+### 2026-12-28: Win32 Havok display box and both shape builders
+
+* The PC calls at DE02A6 and DE392A use DE1F50, a 70h display with type 2 and half extents at +60h. RTTI at table 010D8100 identifies hkDisplayBox despite the cylinder filename. DE2050 writes twelve edges; DE2190 allocates geometry through the current router and emits eight vertices and twelve triangles. Both use C7F640, with the 4th component from the transform, not from the half extents.
+* Five objects outside the 22 libraries. No mapped definition lost. Verified factory calls, five table slots and both transform targets. test_x86_display_box /Od and /O2 passed a nonidentity transform, wire order, buffer reuse, corner order, triangle winding, material and sized release. Sphere, convex, builder, array, registry and island-viewer tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,544 -> 115,538 unresolved (-6, none added), 146,070 mentions. Zero duplicates. Same 1,388 startup blockers. Still LNK1120. Next: D58510 cylinder (010D0F84, type 9) versus D22DC0 capsule (010CE2CC, type 8); the two 90h displays have different mesh slots.
+  Link log SHA256: e603baf21f1c4c694c14f59acad5592056a36afb658a7b9e8750cf9471518f39.
