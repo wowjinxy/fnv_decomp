@@ -4,9 +4,35 @@ from x86_doors import block, edit
 MANAGER = 'src/staging/blk_00440000_od.cpp'
 LOADER = 'src/fallout_shared/modelloader.cpp'
 HEADER = '#include "fnv_win32_thread_interface.h"\n'
+STRUCTURES = 'src/bsmain/threadsafestructures_h_unit.cpp'
+CONTEXT_USERS = {
+    MANAGER, 'src/fallout_shared/speedtree/bstreemanager.cpp',
+    'src/staging/blk_00520000_od.cpp', 'src/staging/blk_006c0000_od.cpp',
+    'src/unmapped/threadsafestructures.cpp',
+}
+
+
+def contexts(text, path):
+    # PC 010173F8 is a read-only character array passed to AutoMemContext.
+    # Use BSMain's existing C linkage, including inside fnv_006c6e60.
+    if path == STRUCTURES:
+        return text + r'''
+extern "C" const char kThreadSafeStructuresSourceFile[] =
+    R"(d:\_fallout3\platforms\common\code\bsmain\ThreadSafeStructures.inl)";
+'''
+    if path in CONTEXT_USERS:
+        if path == 'src/unmapped/threadsafestructures.cpp':
+            text = edit(text, '_kThreadSafeStructuresSourceFile', 'kThreadSafeStructuresSourceFile', 11)
+            count = 2
+        else:
+            count = 1
+        text = edit(text, 'extern const char kThreadSafeStructuresSourceFile[];\n', '', count)
+        return 'extern "C" const char kThreadSafeStructuresSourceFile[];\n' + text
+    return text
 
 
 def thread_interface(text, path):
+    text = contexts(text, path)
     if path == MANAGER:
         text = block(text, 'void __cdecl TlsGetValue_(unsigned int a)', 'struct S_0044dbc0', '''void* __cdecl TlsGetValue_(unsigned int index)
 {

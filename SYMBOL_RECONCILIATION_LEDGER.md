@@ -11166,3 +11166,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 0044DFC0 owns the separate enqueue node's zero next and zero payload, independent of the retired I/O-node type. Seven non-archive objects recompiled. /Od and /O2 passed queue reuse, teardown, stale/retired nodes, external task ownership, context and lock restoration, parent/task references, guarded disposal, TLS registration and atomic exchange.
 * Strict Win32 3,020 inputs: 115,125 -> 115,116 unresolved (-9, none added), 145,445 -> 145,431 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and 14-provider Gamebryo checks pass. Still LNK1120. Next: ThreadSafeStructures source-name ownership and remaining map/queue callers.
   Link log SHA256: 6325f11c1ed8a9c5c8b358d0226851a7c671f4669030be216d31a26d00ba025d.
+
+### 2026-12-28: Win32 BSMain thread-safe structure diagnostic ownership
+
+* 010173F8 is the same source filename for 21 generated references across six objects. BSMain owns the existing extern-C array; remove namespace, C++ linkage and underscore spellings. All 67 bytes including NUL matched the PC; all 645 checked compiled bodies and relocations were unchanged apart from this binding.
+* Queue and TLS /Od and /O2 tests passed. Rebuilt ten-member BSMain. All 255 combinations and eight plus fourteen had no additions or duplicates. Eight: 5,520 -> 5,519. Eight plus Gamebryo: 5,413 -> 5,412. The 14-provider base links clean.
+* Strict Win32 3,020 inputs: 115,116 -> 115,112 unresolved (-4, none added), 145,431 -> 145,425 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT and RTTI passed. Still LNK1120. Next: obstacle manager queue push, pop and hazard cleanup.
+  Link log SHA256: 9aacff1dc4baf8200da84e2557fc21f46e4607d483a07d0068fefb1580f2e71f.
