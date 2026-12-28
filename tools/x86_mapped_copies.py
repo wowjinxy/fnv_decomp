@@ -248,6 +248,26 @@ def remove_adjustor_copy(text, address, digest):
 
 
 def mapped_copies(text, path):
+    if path == 'src/staging/blk_009a0000_od.cpp':
+        # Both rotation (009B88E0) and impact (009B8ADA) call 004FD420.
+        text = edit(text, '''bool BGSProjectile::GetFlag(unsigned int flag) const
+{
+    return false;
+}''', '')
+    if path == 'src/fallout_shared/bgsprojectile.cpp':
+        # 004EA950 returns this+60h. All five calls here address the
+        # projectile's properties, not the data handler's list of races.
+        text = edit(text, '''reinterpret_cast<ProjectileProperties*>(reinterpret_cast<TESDataHandler*>(this)->GetTESRaceList())
+        ->InitializeDefaults();''', 'Data.InitializeDefaults();')
+        text = edit(text, 'return (*(int*)((TESDataHandler*)this)->GetTESRaceList() & aeFlag) ? true : false;',
+                    '''static_assert(offsetof(BGSProjectile, Data) == 0x60 && sizeof(Data) == 0x54);
+    static_assert(offsetof(ProjectileProperties, iFlags) == 0 && sizeof(Data.iFlags) == 4);
+    return (Data.iFlags & aeFlag) != 0;''')
+        text = edit(text, '__memcpy(((TESDataHandler*)this)->GetTESRaceList(), ((TESDataHandler*)pcopy)->GetTESRaceList(), 0x54);',
+                    '__memcpy(&Data, &pcopy->Data, sizeof(Data));')
+        text = edit(text, '''_memcmp(reinterpret_cast<const void*>(reinterpret_cast<char*>(this) + 0x60),
+                reinterpret_cast<TESDataHandler*>(pcomp)->GetTESRaceList(), 0x54)''',
+                    '_memcmp(&Data, &pcomp->Data, sizeof(Data))')
     for variant, address, digest in ADJUSTOR_COPIES:
         if path == variant:
             text = remove_adjustor_copy(text, address, digest)

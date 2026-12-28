@@ -10021,3 +10021,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2146, 2335, 2357, 2478, 2481, 2675, 2820, 2824, 2827 and 2857 outside the archives. No mapped entry lost. All 282 retained routines unchanged. CRT ownership, callback relocations, runtime initialization and standalone Gamebryo passed.
 * Strict link: 134 -> 123 duplicate reports, 147,668 -> 147,636 unresolved mentions. Same 64 distinct duplicate names, 116,648 unresolved names and 1,391 startup blockers. No added names. Next: 004FD420 projectile test vs constant false in staging.
   Link log SHA256: d63dbb4cbdd502b206931d8b21e99c6ff3ebd14545f5141d3bb28f52d47122f7.
+
+### 2026-12-27: Win32 projectile property flags
+
+* Both 009B88E0 (rotation, 800h) and 009B8ADA (impact, 10h) use 004FD420, which masks the first 32 bits at 004EA950's this+60h. Remove the staging constant-false definition. Reset, test, copy and compare now use BGSProjectile::Data instead of five calls through an unrelated race-list declaration. Check flag offset, data offset and 54h data size in the native object.
+* Rebuilt 672 and 2710 outside archives. Only the four expected owner routines changed; all four compiled flag calls preserved. test_x86_projectile_flags passed /Od and /O2 (32 bits, combined masks, rotation/explosion and no object changes). Eleven form constructor/adjustor checks, CRT and Gamebryo passed.
+* Strict link: 64 -> 63 distinct duplicate names, 123 -> 122 reports. Identical 116,648 unresolved and 1,391 startup names. Next: Gamebryo point and matrix operators duplicated across shader, menu and game units.
+  Link log SHA256: 1a3d2a228b3187f256aeaa31a7e6450148390cf572584d38867ba0e597869336.
