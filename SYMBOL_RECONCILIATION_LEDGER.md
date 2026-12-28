@@ -10120,3 +10120,20 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1501, 1514, 1939 and 2732 outside archives. Two default and 161 named constructor references in the emitted map initializer. Verified all seven remaining compiled generic Pair default bodies byte-identical, with no handle access. test_x86_fixed_string passed /Od and /O2 including the two arrays, native string ownership and purge, and dictionary words. CRT and standalone Gamebryo passed.
 * Strict link: 40 -> 39 duplicates (98 -> 97 reports), 116,573 unresolved unchanged (147,472 mentions), 1,390 startup unchanged. No additions. Next: verify the remaining library string operations and private adjustor constructors.
   Link log SHA256: d0da90ca9ec200a3f137d45f9229dfea69cd59616e98947d1c1d0528541b82ee.
+
+### 2026-12-28: Win32 SpeedTree flare range and record storage
+
+* Kept B14E90 in branch.cpp: PC ECADB8 uses the CRT random recurrence,
+  masked to 15 bits, and 1029790 contains 32767.0. All five flare calls
+  and both B42DF0 allocation calls survive with unchanged caller code.
+  B41CFC and B42300 use eight-byte records. The PC throw metadata at
+  1140EF8 identifies std::bad_alloc; no retail throw objects are needed.
+* Four Win32 units rebuilt; all 66 mapped entries retained. Test
+  test_x86_branch_storage.py passed /Od and /O2 (256 RNG steps, reversed
+  and equal ranges, zero, small and overflow counts). No modular members.
+  CRT initializer checks passed, independent Gamebryo 14 stayed 0/0.
+* Strict 3,020-object link: 116,573 -> 116,570 unresolved (147,468
+  mentions), 39 -> 37 duplicate names (95 reports), 1,390 startup stops
+  unchanged. No additions. Still cannot link. Next: spline sentinel
+  ownership, node size and allocator return value.
+  Link log SHA256: 1d5ef00f737b116ae83740911a160672b410104d8371934c09d80e4c8411b496.
