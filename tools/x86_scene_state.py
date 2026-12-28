@@ -1,6 +1,7 @@
 """Win32 property state: seven owned slots, six reset defaults, one parent walk."""
 from x86_doors import block, edit
 from x86_scene_lock import AV, GEOMETRY, NI
+from x86_scene_defaults import HEADER
 
 NODE = NI + 'ninode.cpp'
 MORPH = 'src/gamebryo2.2/corelibs/nianimation/nigeommorpherupdatetask.cpp'
@@ -38,30 +39,18 @@ void NiPropertyState::NiPropertyState_dtor()
     }
 }'''
 
-# Keep the six still-unresolved default slots under their original declarations.
-# A89960 takes each pointer by value before it releases the previous property.
-RESET = r'''static void AssignDefault(NiProperty*& slot, WorkerProperty* value)
-{
-    NiProperty* incoming = reinterpret_cast<NiProperty*>(value);
-    NiProperty* old = slot;
-    if (old == incoming)
-        return;
-    if (old && !FnvWin32InterlockedDecrement((volatile long*)&old->m_uiRefCount))
-        old->DeleteThis();
-    slot = incoming;
-    if (incoming)
-        FnvWin32InterlockedIncrement((volatile long*)&incoming->m_uiRefCount);
-}
-
+RESET = r'''struct WorkerProperty;
+extern WorkerProperty* DAT_011f4a64;
+extern WorkerProperty* DAT_011f49ac;
 // @fnv 0x00a89960
 void __fastcall ResetSceneProperties(NiPropertyState& state)
 {
-    AssignDefault(state.m_aspProps[0], DAT_011f4410);
-    AssignDefault(state.m_aspProps[1], DAT_011f5d28);
-    AssignDefault(state.m_aspProps[2], DAT_011f4a64);
-    AssignDefault(state.m_aspProps[3], DAT_011f5ae8);
-    AssignDefault(state.m_aspProps[4], DAT_011f4a14);
-    AssignDefault(state.m_aspProps[5], DAT_011f49ac);
+    fnv_scene::Assign(state.m_aspProps[0], fnv_scene::alpha.value);
+    fnv_scene::Assign(state.m_aspProps[1], fnv_scene::culling.value);
+    fnv_scene::Assign(state.m_aspProps[2], reinterpret_cast<NiProperty*>(DAT_011f4a64));
+    fnv_scene::Assign(state.m_aspProps[3], fnv_scene::shade.value);
+    fnv_scene::Assign(state.m_aspProps[4], fnv_scene::stencil.value);
+    fnv_scene::Assign(state.m_aspProps[5], reinterpret_cast<NiProperty*>(DAT_011f49ac));
 }
 '''
 
@@ -89,8 +78,8 @@ def scene_state(text, path):
                     'g_memoryManager.Allocate(sizeof(NiPropertyState))')
         text = edit(text, '((FUN_00a5e3a0_Helper*)pAlloc)->FUN_00a89ab0()', '::new (pAlloc) NiPropertyState')
         text = edit(text, '((MemoryManager*)&DAT_011f6238)->Deallocate(p);', 'g_memoryManager.Deallocate(p);')
-        text = block(text, 'struct WorkerPointer\n', 'extern WorkerProperty* DAT_011f4410;', '')
-        text = block(text, 'struct WorkerProperties\n', '}  // namespace fnv_00a89960', RESET)
+        text = block(text, 'namespace fnv_00a89960 {', '}  // namespace fnv_00a89960',
+                     HEADER + 'namespace fnv_00a89960 {\n' + RESET)
         text = block(text, 'struct A170Heap\n', '}  // namespace fnv_00a5a170', '')
         text = edit(text, 'fnv_00a5a170::DAT_011f6238.Game_DoHeapAlloc(0x1c)',
                     'g_memoryManager.Allocate(sizeof(NiPropertyState))')

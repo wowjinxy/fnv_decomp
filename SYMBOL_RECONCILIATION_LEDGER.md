@@ -10889,3 +10889,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six objects outside all 22 archives. /Od and /O2 passed seven-slot construction/copy, unchanged references, guards and reentrant release order on observable test properties; nested lock, atomic and scene tests passed. CRT and standalone Gamebryo (14 providers) passed 0/0.
 * Strict Win32 3,020 inputs: 115,496 -> 115,483 unresolved (-13, none added), 146,009 -> 145,989 mentions. Zero duplicates, 1,383 -> 1,378 startup blockers (-5, none added). Still LNK1120. Next: reconcile the six defaults at init/reset/shutdown, keeping culling separate from RTTI.
   Link log SHA256: 6ba4e1088204f52c957ab62c2450e0687c29a2bb62137ac651cddb899a412fe8.
+
+### 2026-12-28: Win32 alpha, culling, shade and stencil defaults
+
+* Verified PC init, A89960 reset, SDM shutdown and CRT fallback releases (FDAE70/FDB0D0/FDB090/FDB000). One 4-byte reference owner per slot. Culling writes 011F5D28, not a member of RTTI 011F5D20; its separate RTTI getter still needs a definition of that storage.
+* Rebuilt five objects outside all 22 archives. COFF confirms a single owner for each default with matching init, shutdown, reset and exit uses. No lost mapped entry points. /Od and /O2 passed identical/replaced values, release-before-store, double shutdown, retained scene properties, exit cleanup, nested locks and scene calls. CRT checks and standalone Gamebryo (14 providers) passed, 0/0.
+* Strict Win32 3,020 inputs: 115,483 -> 115,474 unresolved (-9, none added), 145,989 -> 145,980 mentions. Zero duplicates, 1,378 -> 1,373 startup blockers (-5, none added; culling RTTI left this trace only). Still LNK1120. Next: material and texturing defaults, including their renderer consumers.
+  Link log SHA256: 443957a6e12eabf9a1e05eb41170d82f47bb9b2f163a6c19247e72d414a6561b.

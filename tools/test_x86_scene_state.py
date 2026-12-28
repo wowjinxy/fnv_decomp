@@ -2,6 +2,7 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_scene_state import AV, NODE, GEOMETRY, COPY, TEARDOWN, MORPH, STRINGS
+from x86_scene_defaults import ALPHA, CULLING, SHADE, STENCIL, owner
 
 
 def run():
@@ -13,9 +14,16 @@ def run():
     assert 'NiPropertyState m_sub9c;' in source(TEARDOWN)
     assert 'return g_memoryManager.Allocate(uiSize);' in source(MORPH)
     assert 'return ::g_memoryManager.Allocate(uiSize);' in source(STRINGS)
-    reset = av[av.index('struct WorkerProperty\n'):av.index('}  // namespace fnv_00a89960')]
+    reset = av[av.index('struct WorkerProperty;'):av.index('}  // namespace fnv_00a89960')]
+    defaults = []
+    for path, name in ((ALPHA, 'alpha'), (CULLING, 'culling'), (SHADE, 'shade'), (STENCIL, 'stencil')):
+        text = source(path)
+        assert owner(name) in text and text.count(f'fnv_scene::{name}.Set(') == 2
+        assert 'g_011f5d20.cullingProperty' not in text
+        defaults.append(owner(name))
     check('scene_state', '\n'.join((
         FIXTURE,
+        *defaults,
         'namespace fnv_00a89960 {',
         reset,
         DEFAULTS,
@@ -54,19 +62,25 @@ static_assert(offsetof(NiProperty, m_uiRefCount) == 4);
 '''
 
 DEFAULTS = r'''
-WorkerProperty *DAT_011f4410, *DAT_011f5d28, *DAT_011f4a64;
-WorkerProperty *DAT_011f5ae8, *DAT_011f4a14, *DAT_011f49ac;
+WorkerProperty *DAT_011f4a64, *DAT_011f49ac;
 '''
 
 TEST = r'''
 int main() {
     using namespace fnv_00a89960;
-    WorkerProperty** defaults[] = {&DAT_011f4410, &DAT_011f5d28, &DAT_011f4a64,
-                                    &DAT_011f5ae8, &DAT_011f4a14, &DAT_011f49ac};
+    using namespace fnv_scene;
+    DefaultProperty* defaults[] = {&alpha, &culling, nullptr, &shade, &stencil, nullptr};
     NiProperty props[8];
     for (int i=0; i<8; ++i) props[i].id = i;
-    for (int i=0; i<6; ++i)
-        *defaults[i] = reinterpret_cast<WorkerProperty*>(&props[i]);
+    for (int i=0; i<6; ++i) {
+        if (!defaults[i]) continue;
+        assert(!defaults[i]->value);
+        defaults[i]->Set(&props[i]);
+        defaults[i]->Set(&props[i]);
+        assert(props[i].m_uiRefCount == 1);
+    }
+    DAT_011f4a64 = reinterpret_cast<WorkerProperty*>(&props[2]);
+    DAT_011f49ac = reinterpret_cast<WorkerProperty*>(&props[5]);
     struct Guarded {
         unsigned before;
         alignas(NiPropertyState) unsigned char bytes[sizeof(NiPropertyState)];
@@ -78,10 +92,16 @@ int main() {
     state.m_aspProps[6] = &props[6];
     props[6].m_uiRefCount = 1;
     ResetSceneProperties(state);
+    for (auto slot : defaults) {
+        if (!slot) continue;
+        assert(slot->value->m_uiRefCount == 2);
+        slot->Set(nullptr);
+        slot->Set(nullptr);
+    }
     for (int i=0; i<7; ++i)
         assert(state.m_aspProps[i] == &props[i] && props[i].m_uiRefCount == 1);
 
-    for (auto p : defaults) *p = nullptr;
+    DAT_011f4a64 = DAT_011f49ac = nullptr;
     NiPropertyState other;
     assert(CopyScreenPropertyState(&other, nullptr, state) == &other);
     for (int i=0; i<7; ++i)
@@ -100,6 +120,17 @@ int main() {
     assert(calls == 8);
     for (int i=0; i<8; ++i) assert(order[i] == i && !props[i].m_uiRefCount);
     assert(g.before == 0xa5a5a5a5 && g.after == g.before);
+    NiProperty old, fresh;
+    old.id = 8;
+    fresh.id = 9;
+    {
+        DefaultProperty remaining;
+        old.watch = fresh.watch = &remaining.value;
+        remaining.Set(&old);
+        remaining.Set(&fresh);
+        assert(calls == 9 && order[8] == 8 && fresh.m_uiRefCount == 1);
+    }
+    assert(calls == 10 && order[9] == 9 && fresh.m_uiRefCount == 0);
 }
 '''
 
