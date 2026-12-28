@@ -10284,3 +10284,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   No new names. CRT and Gamebryo 14 (0/0) passed. No Win32 EXE yet.
   Next: remaining repeated constructor drivers with verified vtable owners.
   Link log SHA256: f27eeb8415b382b05532a7013c77d390d33384682e78ec5898f3dc3a28aaca76.
+
+### 2026-12-28: Win32 shape, string and ray helper owners
+
+* C6EB00 uses the out-of-line C6EAD0 shape validator. DA30D0 and D623A0
+  reach hkStringBuf::operator= (D61C10). E2A010 and E29CD0 share E29920
+  with six aligned quads and two scalar thresholds. Preserve FNV_Vec4's
+  source name in the common header so the scan entry retains its ABI.
+* All five calls present in MSVC x86 objects. Seven TUs rebuilt outside the
+  22 archives. test_x86_havok_helpers.py /Od and /O2 covered the single
+  wrapper level, shape tags, null, terminator and capacity growth, angle,
+  both squared distances, non-finite comparison and ignored fourth lane.
+* Strict zym -> zyo: duplicate names 31 -> 28 (85 -> 82 reports), missing
+  116448 -> 116447, startup 1390 unchanged. No new diagnostics. CRT and
+  Gamebryo 14 independent link passed (0/0). Still no game EXE. Next:
+  track the remaining four-float hkVector4 constructor ownership.
+  Link log SHA256: 132b0c4e30e4b2ff281779dcd0cdcfa567c6f872718d619f205fd1601e88345c.
