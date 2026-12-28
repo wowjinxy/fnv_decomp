@@ -83,6 +83,7 @@ from x86_loaded_references import loaded_references
 from x86_tree_manager import tree_manager
 from x86_terrain_roots import terrain_roots
 from x86_menu_roots import menu_roots
+from x86_splatter import splatter
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1564,6 +1565,7 @@ def port_source(source, relative, arch='x64'):
         result = tree_manager(result, relative)
         result = terrain_roots(result, relative)
         result = menu_roots(result, relative)
+        result = splatter(result, relative)
     return result
 
 
