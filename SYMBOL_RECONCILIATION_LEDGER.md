@@ -10356,3 +10356,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   standalone Gamebryo 14 (0/0) pass. Game not linked. Next: remove the
   condition-code full-name placeholder after verifying the placed form.
   Link log SHA256: 11ecef700f4ce77ec314624bc46eca6f7fc3842336e31bac1b9d7e09c416a416.
+
+### 2026-12-28: Win32 reference display name vs editor ID
+
+* PC 0055D520 reads the form pointer via 00891170 (+20) then calls
+  00482720. 0055D480 is the editor ID path, with a different virtual call
+  and leveled base fallback. Preserved that body under its own name.
+  Matched 15 existing GetFullName calls to the PC display getter, plus
+  barter at 7302ED, detection, ignore-crime and player save-size at
+  9554BC. All 21 now use the typed reference method. No TESFile cast.
+* Rebuilt 15 units: 302 and 303 produced identical linkable COFF, keeping
+  302 as in the baseline. test_full_name /Od and /O2 passed for borrowed
+  names, wrong type and missing form. Rebuilt BSMenu: all 255 combinations
+  duplicate-free. The 128 containing it replace exactly the old shell
+  reference with the real TESObjectREFR method outside these archives.
+  Eight alone 5567, with Gamebryo 5460 unchanged.
+* Strict zyr -> zys: duplicate names 21 -> 20 (75 -> 74 reports);
+  unresolved 116424 -> 116422, no additions, startup 1390 unchanged.
+  CRT and independent Gamebryo 14 (0/0) passed. Full link blocked. Next:
+  distinguish adjustment thunk scaffolds from shared implementations.
+  Link log SHA256: 95b6574e76e9f2d43c2b3f3b0a0512cf902b18a08fbe4eacf78c2c1177ce7353.

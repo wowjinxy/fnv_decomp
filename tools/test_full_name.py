@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
 from test_scene_bounds import excerpt
+from test_x86_actor_stop import method, source
+from x86_reference_name import REF
 
 
 def run():
@@ -25,6 +27,8 @@ def run():
     with TemporaryDirectory(prefix='fnv-name-') as temp:
         out = Path(temp)
         (out / 'name_strings.inl').write_text('\n'.join(parts), encoding='latin1')
+        placed = method(source(REF), 'const char* TESObjectREFR::GetFullName()')
+        (out / 'placed_name.inl').write_text(placed, encoding='latin1')
         for mode in ('Od', 'O2'):
             exe = out / ('name_' + mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/GR', '/std:c++17', '/' + mode,

@@ -18,6 +18,7 @@ from x86_constraint_filter import constraint_filter
 from x86_havok_helpers import havok_helpers
 from x86_placeable_water import placeable_water
 from x86_base_calls import base_calls
+from x86_reference_name import reference_name
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -387,6 +388,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = reference_name(text, path)
     text = base_calls(text, path)
     text = placeable_water(text, path)
     text = pair_map(text, path)

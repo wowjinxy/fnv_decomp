@@ -21,6 +21,12 @@ int BSstricmp(const char* a, const char* b) { return _stricmp(a, b); }
 TESFullName::TESFullName() = default;
 #include "fnv_full_name.inl"
 
+struct TESObjectREFR {
+    struct { TESForm* m_pPlacedObject; } data;
+    const char* GetFullName();
+};
+#include "placed_name.inl"
+
 // Observe only the test's array allocations. The string owns its buffer.
 static unsigned allocated, released;
 void* operator new[](size_t bytes)
@@ -93,6 +99,12 @@ int main()
     auto* data = x.m_kName.pString;
     assert(data == x.GetFullName() && data == TESFullName::GetFullName(&x));
     assert(data == TESFullName_GetFullName(&x));
+    TESObjectREFR placed{{&x}};
+    assert(placed.GetFullName() == data);
+    placed.data.m_pPlacedObject = &other;
+    assert(!*placed.GetFullName());
+    placed.data.m_pPlacedObject = nullptr;
+    assert(!*placed.GetFullName());
     assert(dst->CompareWithBase(&x));
     dst->CopyFromBase(&x);
     assert(y.GetFullName() != data && !dst->CompareWithBase(&x));
