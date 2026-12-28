@@ -9600,3 +9600,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383. CRT and standalone Gamebryo passed. Game still does not link.
   Next: audit colliding adjustment helper classes in Havok viewers.
   Link log SHA256: df2e69be8de100b5571524c57db19b3da465ec5787ac8dc4bb3b15f4fd8bac5c.
+
+### 2026-12-27: Win32 variant bodies and explosion hit reads
+
+* 21 rebuilt inputs: retain 17 matching definitions, drop both null
+  explosion getter placeholders in favor of the existing first-word
+  read. 458B50 calls 559450; 9AFC30 uses +8, 9AFC50/70 use +14 and
+  hasHit compares the signed count with zero. No mapped entry lost or
+  retained routine changed in bytes/relocations. Excluded TESObjectSTAT:
+  removing its O2 constructor also drops that unit's 51B6D0 thunk.
+* 669FD0 body matches across both tree objects but the exception paths
+  differ. The mapped unit retains sized deletes (F00230/42/54 pass
+  F8/C4/C4); only the two unsized dependencies disappear. E4E3C0
+  retains heap +10, slot +8 and size 90 in its primary unit.
+* /Od and /O2 explosion and wheel tests passed. LOS passed three cycles
+  with 2049 handles and no live objects. No modular members changed.
+  Standalone Gamebryo and CRT checks passed. Strict full Win32:
+  147 -> 129 duplicates (274 -> 253 reports), 117038 -> 117036
+  unresolved, no additions; startup unresolved unchanged at 1383.
+  No runnable link. Next: reconcile the remaining variant thunks.
+  Link log SHA256: 0978aac1c94401cb20580114d645e9011ff626d2922f30c8a32b8695ce2e0f28.

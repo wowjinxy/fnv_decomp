@@ -8,6 +8,91 @@ from x86_doors import edit
 # Pin the variant body so an independently changed implementation must
 # be reviewed. Each corresponding mapped owner stays in the native build.
 COPIES = {
+    # Both null-return placeholders conflict with fnv_native_obstacles.inl.
+    # 9AFC30 reads a buffer at +8; 9AFC50/70 read a count at +14.
+    # 458B50 forwards to 559450, which returns the first word in both cases.
+    'src/fallout/ai/combat/explosion.cpp': (
+        'NavMesh* NavMeshPtr::AnimatingText_GetFullText()\n',
+        '71eb1b1bd7baf3ff3994bc61870e018611b40140094220468244d7649933044c'),
+    'src/fallout/ai/combat/explosion_o2_nood_variant.cpp': (
+        'NavMesh* NavMeshPtr::AnimatingText_GetFullText()\n',
+        '71eb1b1bd7baf3ff3994bc61870e018611b40140094220468244d7649933044c'),
+    # retained in listbox.cpp
+    'src/fallout/interface/listbox_ob1_variant.cpp': (
+        'void Helper_007228f0::Call()\n',
+        'e362456aa8be8b85b46f71b063237c6e8a94042842dfadd71db3731f02ca8b69'),
+    # 0x007a1930 retained in mapmenu.cpp
+    'src/fallout/interface/menus/mapmenu_ctx_variant.cpp': (
+        'template <> void ListBox<TESQuest*>::ClearSelection(bool notify)\n',
+        'd679aee6efe6cb2255e71990992c2d19e3e63f6e916e95795b5b408315e6c4bd'),
+    # 0x007a1930 retained in mapmenu.cpp
+    'src/fallout/interface/menus/mapmenu_decl_variant.cpp': (
+        'template <> void ListBox<TESQuest*>::ClearSelection(bool notify)\n',
+        'd679aee6efe6cb2255e71990992c2d19e3e63f6e916e95795b5b408315e6c4bd'),
+    # retained in bgsdistanttreeblock.cpp
+    'src/fallout_shared/distant terrain system/bgsdistanttreeblock_o2_nood_variant.cpp': (
+        'void Callee::FUN_0045cec0()\n',
+        'b342acfb7abf3598353680293d77efad42dd3c8bc0152d45b5dd07cb650510c5'),
+    # retained in effectitemlist.cpp
+    'src/fallout_shared/magic/effectitemlist_ctxr_variant.cpp': (
+        'ActorPathHandler::PATH_HANDLER_RESULT CallNoPathUpdate(ActorPathHandler* pHandler, float fSeconds)\n',
+        '730845ac4f589c68abfba092c63e29f5fcd7da9178b5d071a66cd7fa88012fb1'),
+    # 0x00669fd0 retained in bstreemodel.cpp
+    'src/fallout_shared/speedtree/bstreemodel_o2_nood_nogf_variant.cpp': (
+        'Tree* Model::CreateTree(float afScale)\n',
+        '2d35a74a432627feabbd3ced63545196204b08b2d792bfb2d5e2bb4c577e17cf'),
+    # retained in tesmodel.cpp
+    'src/fallout_shared/tesmodel_decl_variant.cpp': (
+        'void FUN_008c1be0_shell::bhkTTNode_TESObjectREFR_GetFlags(int param_1)\n',
+        'dc79ba6d8c26e6eca24f0be7e5a8e4131e85bdc4cacd00825a72b5d6b06f6e5c'),
+    # retained in bsmultitargettreadtransfcontroller.cpp
+    'src/gamebryo2.2/corelibs/nianimation/bsmultitargettreadtransfcontroller_ehsc_noehsc_variant.cpp': (
+        'void Holder::AssignInterpolatorRef(unsigned int idx, SmartPtr<RefObj>& out) throw()\n',
+        '37eb065b54a61c6ed08bddf24f0fa4440a86c735587a6ae57ed2e6e1186030e0'),
+    # retained in nigpuprogramcache.cpp
+    'src/gamebryo2.2/corelibs/nimain/nigpuprogramcache_rtm_variant.cpp': (
+        '__declspec(noinline) void OwnerMap::GetNextEntry(MapItem*& pos, NiFixedString& key, NiObjPtr& val)\n',
+        '2722c4b3d3e623c538910a07e2651f25a7b5747187a698d32c23c9bf3386137a'),
+    # retained in hkadeltacompressedanimation.cpp
+    'src/havok/animation/animation/animation/deltacompressed/hkadeltacompressedanimation_gs_ehsc_nogs_noehsc_variant.cpp': (
+        'void dq_call2(void)\n',
+        '806656fae5f21f52a5612e5c0f03f3a248b27849451df6d1bb82eb911dc7a07b'),
+    # retained in hkainterleaveduncompressedanimation.cpp
+    'src/havok/animation/animation/animation/interleaved/hkainterleaveduncompressedanimation_rtm_variant.cpp': (
+        '__declspec(noinline) void S00e3fb60_Anim::hkaAnimation_getFrameAndDelta(float time, int& frameOut, float& deltaOut) const\n',
+        '0e56ecd08981719a8ab8084324d7c811802e189892bf63cfa2edb8f70ae73740'),
+    # retained in hkmemorysystem.cpp
+    'src/havok/common/base/memory/system/hkmemorysystem_od_oy_noo2_variant.cpp': (
+        'void MyCls::SetVirtualTable_00cbbfe0()\n',
+        '332191b9ecb70b9227a10f884d6085dfa84e0b65d78d7e6263fb5af027384093'),
+    # retained in hkserializeutil.cpp
+    'src/havok/common/serialize/util/hkserializeutil_ehsc_noehsc_variant.cpp': (
+        'void __cdecl S00d48680_Entry(S00d48680_Obj* obj, S00d48680_Arr* arr)\n',
+        '4c3b37238ea8bbe8ac6de4a446c6267ebc67bdfe12e115564fc91b6331ff03d3'),
+    # retained in hkpcpukdtreeraycastjob.cpp
+    'src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpukdtreeraycastjob_gs_ehsc_nogs_noehsc_variant.cpp': (
+        'FUN_00e4e3c0::FUN_00e4e3c0()\n',
+        '956465477e48ec2fa1e0d80844ce7f19d814efc8b87b27e6766c7fcd595cc081'),
+    # retained in hkpcpukdtreeraycastjob.cpp
+    'src/havok/physics/collide/query/multithreaded/raycastquery/cpu/hkpcpukdtreeraycastjob_rtm_variant.cpp': (
+        'FUN_00e4e3c0::FUN_00e4e3c0()\n',
+        '956465477e48ec2fa1e0d80844ce7f19d814efc8b87b27e6766c7fcd595cc081'),
+    # retained in hkptoicountviewer.cpp
+    'src/havok/physics/utilities/visualdebugger/viewer/collide/hkptoicountviewer_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': (
+        'D681E0Object::D681E0Object()\n',
+        'f872184cfdb7168a9d5d16e44b5363f419580727b7969a420b5dc268503b4ffa'),
+    # retained in hkptyremarksinfo_gs_ehsc_nogs_noehsc_variant.cpp
+    'src/havok/physics/vehicle/tyremarks/hkptyremarksinfo_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': (
+        '__declspec(noinline) hkpTyremark* __thiscall hkpTyremarksWheel::ComputeIndex(int index)\n',
+        '810736f2b9e2434a8dfbc7f1b041750f68b2b8ec5a6b2efd3890d28f133cd901'),
+    # retained in blk_008c0000_od.cpp
+    'src/staging/blk_008c0000_od_rtti_variant.cpp': (
+        'void __thiscall FUN_008d5020_class::CharacterProgression_AllocateData()\n',
+        'ab875fe30f078b120fa0bcca1e3bce1ca9218374603156ef304949a386509dd7'),
+    # retained in blk_00dc0000_od_o2_nood_variant.cpp
+    'src/staging/blk_00dc0000_od_o2_nood_variant_rtm_variant.cpp': (
+        '__declspec(noinline) int __cdecl hkVector4_ProcessEntries_00dd6510(const LocalM128* normal, VecArr_00dd6c10* vectors, int first, int second,\n',
+        'e87382d45eb8f0144f214da4e39b317ec44f0e61bb91121a28c7622a72354ecb'),
     # 0x00c7d480 owned by actor_o2_variant.cpp
     'src/fallout/ai/actor_o2_variant_gs_nogs_variant.cpp': (
         'void FUN_00c7d480_cls::UpdateFields_00c7d480(',
