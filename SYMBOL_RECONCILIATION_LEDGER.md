@@ -10614,3 +10614,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 test the generated factory, callbacks and teardown with recording endpoints: absent context, two worlds, empty and populated arrays, exact event order and process deletion. Not a rendering test. No archive members changed; CRT checks and standalone Gamebryo (0/0) passed.
 * Strict Win32: 116128 -> 116100 unresolved (146867 mentions), 36 -> 35 duplicate reports on one generic constructor name, no additions, same 1388 startup blockers. No executable yet. Next: AABB tree removal listener entries.
   Link log SHA256: 38d16fb4467380cb011eee9973c21ad29238fdd84c5b92b1d88658b689b41d8a.
+
+### 2026-12-28: Win32 AABB tree removal listeners
+
+* D089C0/D089D0 adjust by -14h; D089E0 by -18h. Preserve the world object argument into D08570, including pending-list swap removal. D083E0 reads a signed owner displacement at +10h then CD2A00 (+88h); the four callers consume AX, including D09BBD/D09C02 in the alternate incremental build. D08C70 uses the existing D9A4D0 owner for the 20-byte stride.
+* /Od and /O2 tested the generated callbacks and node lookup with a recording tree: disabled, swap/pop, FFFF sentinel, nonzero high word, two listener offsets. Actual D9C7D0 deletion, remaining manager vtable reconstruction and full runtime integration still pending. Neither unit is in the modular archives.
+* Strict Win32: 116100 -> 116091 unresolved (146858 mentions), 35 -> 34 reports for one duplicate name, zero additions, 1388 identical startup blockers. CRT and standalone Gamebryo (0/0) passed. Next: contact point viewer deletion.
+  Link log SHA256: 50678513e6adcd88488a9868caef6944d43b9b3c2fddf2e4a61bd1011f54de10.
