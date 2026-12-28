@@ -12,7 +12,7 @@ def run():
     files = source('tools/x64/fnv_native_queued_files.cpp')
     flow = source('src/fallout/interface/interface.cpp')
     check('task_queue', '\n'.join([
-        '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cassert>',
+        '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cassert>\n#include <new>',
         '#include "fnv_win32_task_queue.h"\n#include "fnv_native_allocator.h"',
         bodies(),
         owner[owner.index('typedef long(__stdcall* InterlockedCompareExchange_t)'):owner.index('struct ObjB4037')],
@@ -25,6 +25,9 @@ def run():
         method(fetch, 'bool FnvTaskQueue::Worker::TryDequeue('),
         method(retire, 'void FnvTaskQueue::Worker::Retire('),
         method(drain, 'void FnvTaskQueue::Worker::Drain('),
+        method(drain, 'void FnvThreadInterface::Manager::DestroyTaskEntries()'),
+        method(scan, 'void FnvThreadInterface::Manager::Initialize('),
+        method(scan, 'void FnvTaskQueue::Queue::RemoveAll('),
         scan[scan.index('namespace fnv_00c42b80 {'):scan.index('void FnvStartup::DestroySceneExtraData')],
         TEST,
     ]), ('include/BSTask.h', 'include/RecursiveSpinLock.h'))
@@ -33,17 +36,32 @@ def run():
 TEST = r'''
 using namespace FnvTaskQueue;
 static int context = 9, freed, snapshots, dropped;
+static bool resetting;
+static int live;
 static Node* expected[4];
 namespace FnvMemory {
 int SetContext(int n) noexcept { int old = context; context = n; return old; }
 static Node* buffer[4];
 void* Allocate(size_t n, size_t align) noexcept {
+    if (resetting) {
+        assert(context == 6 && !align);
+        ++live;
+        void* p = malloc(n);
+        memset(p, 0xab, n);
+        return p;
+    }
     assert(context == 6 && !align && n == sizeof(buffer));
     ++snapshots;
     return buffer;
 }
 void Free(void* p) noexcept {
     assert(context == 6);
+    if (resetting) {
+        assert(p && live > 0);
+        --live;
+        free(p);
+        return;
+    }
     if (p != buffer) {
         assert(freed < 4 && p == expected[freed++]);
         assert(!static_cast<Node*>(p)->retiredNext);
@@ -58,7 +76,6 @@ struct Job final : FnvTaskReference::Task {
 struct Jobs final : Queue {
     Worker worker{};
     int calls = 0, pops = 0;
-    void Reserved0() override { assert(false); }
     void Reserved2() override { assert(false); }
     void* CreateInterface(unsigned i) override {
         assert(i == 0 && lock.m_uiRecursionCount == 1);
@@ -117,6 +134,45 @@ int main() {
     q.worker.Drain();
     assert(freed == 2 && snapshots == 2 && context == 9 && !q.worker.retiredCount);
     assert(TlsFree(slot));
+    // Reset a priority queue with a retired node and two live task slots.
+    // All buffers start dirty to expose partial sentinel or TLS initialization.
+    resetting = true;
+    using FnvMemory::Allocate;
+    using FnvThreadInterface::Manager;
+    context = 6;
+    q.manager = new (Allocate(sizeof(Manager))) Manager;
+    q.manager->Initialize(2);
+    auto* w = new (Allocate(sizeof(Worker))) Worker{};
+    w->queue = &q;
+    w->retired = new (Allocate(sizeof(Node))) Node{nullptr, {Ptr{nullptr}}};
+    w->retired->retiredNext = nullptr;
+    w->retiredCount = 1;
+    q.manager->entries[1].value = w;
+    assert(TlsSetValue(q.manager->tlsIndex, w));
+    q.head = new (Allocate(sizeof(Node))) Node{nullptr, {Ptr{nullptr}}};
+    q.tail = new (Allocate(sizeof(Node))) Node{nullptr, {Ptr{nullptr}}};
+    q.head->next = q.tail;
+    q.head->value.Assign(new Job);
+    q.tail->value.Assign(new Job);
+    out.Assign(q.tail->value.p);
+    p.size = q.words18[0] = 2;
+    q.words18[1] = 0x1234;
+    context = 9;
+    p.Clear();
+    assert(!p.size && !q.words18[0] && q.words18[1] == 0x1234);
+    assert(context == 9 && !q.lock.m_uiRecursionCount && live == 3 && dropped == 4);
+    assert(q.head && q.head == q.tail && !q.head->next && !q.head->value.p);
+    assert(q.manager->capacity == 2 && !q.manager->claimed && !TlsGetValue(q.manager->tlsIndex));
+    for (unsigned i = 0; i < 2; ++i)
+        assert(!q.manager->entries[i].threadId && !q.manager->entries[i].value);
+    assert(out.p->BackgroundTask == 1);
+    out.Assign(nullptr);
+    assert(dropped == 5);
+    p.Clear();
+    assert(context == 9 && live == 3 && dropped == 5);
+    q.RemoveAll(true);
+    assert(!q.manager && !q.head && !live && context == 9 && !q.lock.m_uiOwningThreadID);
+    assert(q.hazards == hazards && q.retireLimit == 2);
 }
 '''
 

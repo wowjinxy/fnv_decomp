@@ -28,7 +28,7 @@ struct Node {
 };
 struct Worker;
 struct QueueCore {
-    virtual void Reserved0() = 0;
+    virtual ~QueueCore() = default;
     virtual void* CreateInterface(unsigned int index) = 0;
     virtual void Reserved2() = 0;
     virtual void dec() = 0;
@@ -45,6 +45,7 @@ struct Queue : QueueCore {
     RecursiveSpinLock lock;
 
     bool Pop(Ptr* output);
+    void RemoveAll(bool destroying);
 };
 struct Worker {
     Queue* queue;
@@ -60,6 +61,7 @@ struct Worker {
 };
 static_assert(sizeof(Ptr) == 4 && sizeof(Node) == 8 && offsetof(Node, value) == 4);
 static_assert(sizeof(QueueCore) == 0x20);
+static_assert(sizeof(Queue) == 0x40 && offsetof(Queue, words18) == 0x18);
 static_assert(offsetof(Queue, head) == 4 && offsetof(Queue, tail) == 8);
 static_assert(offsetof(Queue, retireLimit) == 0xc && offsetof(Queue, hazards) == 0x10);
 static_assert(offsetof(Queue, manager) == 0x14 && offsetof(Queue, lock) == 0x20);

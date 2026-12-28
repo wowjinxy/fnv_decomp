@@ -32,7 +32,9 @@ def run():
 void* events[12];
 unsigned used;
 namespace FnvMemory { void Free(void* ptr) { events[used++] = ptr; } }
-void DAT_0fdf050(void* slot) { events[used++] = slot; }
+#include "fnv_win32_thread_interface.h"
+static void ObserveTlsFree(unsigned long slot) { events[used++] = reinterpret_cast<void*>(slot); }
+#define TlsFree ObserveTlsFree
 namespace FnvTaskQueue {
 struct Worker { void Drain() { events[used++] = this; } };
 }
@@ -41,7 +43,7 @@ struct FUN_00c42b40_cls {
 };
 ''',
         through(save, 'struct FUN_00c3e3f0_cls', 'FUN_00c3e3f0_cls* FUN_00c3e3f0_cls::'),
-        through(heap, 'struct S_00c422d0_Entry {', 'void __thiscall S_00c422d0_Foo::DestroyEntries()'),
+        method(heap, 'void FnvThreadInterface::Manager::DestroyTaskEntries()'),
         through(array, 'inline int S00c420d0_One()', 'void S00c420d0_cls::ProcessEntries_00c420d0()'),
         method(array, 'static inline void FreeShapeArray(void* memory)'),
     ])
@@ -98,9 +100,9 @@ int main() {
     obj.FUN_00c3e3f0(1);
     assert(used==3 && events[1]==&obj && events[2]==&obj);
     FnvTaskQueue::Worker data;
-    S_00c422d0_Entry items[]{{}, {17,&data}};
-    S_00c422d0_Foo foo{2,33,items};
-    foo.DestroyEntries();
+    FnvThreadInterface::Entry items[]{{}, {17,&data}};
+    FnvThreadInterface::Manager foo{2,33,items,0};
+    foo.DestroyTaskEntries();
     assert(used==7 && events[3]==&data && events[4]==&data && events[5]==items && events[6]==(void*)33);
     S00c420d0_Item value;
     S00c420d0_Pair pairs[]{{29,&value},{}};

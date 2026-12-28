@@ -12,7 +12,6 @@ def run():
     guard = text[text.index('struct C41Guard\n'):text.index('struct C41Node;')]
     slot = text[text.index('struct C41ObjectSlot\n'):text.index('struct C41Node\n')]
     scene = text[text.index('struct NodeRef\n'):text.index('// Exe 0x00c46a40:')]
-    queue = text[text.index('struct QueueRefObj\n'):text.index('struct HandlerRegistration\n')]
     process = source(ASSIGN)
     assign = process[process.index('struct ObjA;'):process.index('struct DH\n')]
     loader = source(LOADER)
@@ -20,10 +19,10 @@ def run():
     check('task_reference', r'''
 #include <cassert>
 #include <initializer_list>
-#include "fnv_win32_task_reference.h"
+#include "fnv_win32_task_queue.h"
 ''' + task + r'''
 struct C41Object;
-''' + guard + slot + scene + queue + assign + fastcall + r'''
+''' + guard + slot + scene + assign + fastcall + r'''
 static C41ObjectSlot current{};
 static int destroyed, finalScene;
 struct C41Object final : FnvTaskReference::Task {
@@ -67,13 +66,14 @@ int main() {
         owner.AssignTaskReference(nullptr);
         owner.AssignTaskReference(nullptr);
         assert(a->BackgroundTask == 1 && !owner.p);
-        auto* peer = reinterpret_cast<QueueRefObj*>(a);
-        QueueRefPtr queued(peer);
-        queued = peer;
+        FnvTaskQueue::Ptr queued{};
+        queued.Assign(a);
+        queued.Assign(a);
         assert(a->BackgroundTask == 2);
-        queued = nullptr;
-        queued = peer;
+        queued.Assign(nullptr);
+        queued.Assign(a);
         assert(a->BackgroundTask == 2);
+        queued.Assign(nullptr);
     }
     assert(a->BackgroundTask == 1 && !destroyed);
     {

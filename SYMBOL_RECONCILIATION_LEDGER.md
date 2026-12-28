@@ -11159,3 +11159,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 0075B0D0, 0076B930 and 0082D7C0 use the unsigned-ID constructor 0057BD10, not the default 0041A250. Use the existing 00418900 assignment; preserve padding bytes +5..7 and the container's +100 member. Both /Od and /O2 list and mapped-copy tests pass. Unrelated compiled methods unchanged.
 * Strict Win32 3,020 inputs: 115,134 -> 115,125 unresolved (-9, none added), 145,458 -> 145,445 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and 14-provider Gamebryo checks pass. Outside the modular archives. Still LNK1120. Next: task queue reset and manager disposal.
   Link log SHA256: 97b0ee1af1629b0bdeaefed5670f7cbdb733e7b14c3db16f25d711cfd7078f0c.
+
+### 2026-12-28: Win32 I/O priority reset and TLS disposal
+
+* 00C3EA10 clears the total and calls 00C41330(false) per queue. 00C40AA0 passes true and frees the hazard table. Drain retired nodes before freeing workers, entry storage and TLS (00C422D0); drop each live queue reference under the recursive lock. Only reset allocates a new sentinel and reinitializes the previous capacity via 00C42180. Imports 00FDF048/50 are TlsAlloc/TlsFree, also used by 00C420D0.
+* 0044DFC0 owns the separate enqueue node's zero next and zero payload, independent of the retired I/O-node type. Seven non-archive objects recompiled. /Od and /O2 passed queue reuse, teardown, stale/retired nodes, external task ownership, context and lock restoration, parent/task references, guarded disposal, TLS registration and atomic exchange.
+* Strict Win32 3,020 inputs: 115,125 -> 115,116 unresolved (-9, none added), 145,445 -> 145,431 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and 14-provider Gamebryo checks pass. Still LNK1120. Next: ThreadSafeStructures source-name ownership and remaining map/queue callers.
+  Link log SHA256: 6325f11c1ed8a9c5c8b358d0226851a7c671f4669030be216d31a26d00ba025d.

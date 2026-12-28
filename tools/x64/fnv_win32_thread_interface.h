@@ -18,6 +18,8 @@ struct Manager {
 
     void* Get(Owner* owner);
     void* Add(Owner* owner);
+    void Initialize(unsigned int count);
+    void DestroyTaskEntries();
 };
 struct Owner {
     virtual void Reserved() = 0;
