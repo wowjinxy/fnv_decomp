@@ -49,6 +49,7 @@ from x86_shape_display import display as shape_display
 from x86_viewer_motion import viewer_motion
 from x86_shape_builder import shape_builder
 from x86_display_convex import display_convex
+from x86_display_sphere import display_sphere
 from x86_avoid_array import avoid_array
 from x86_actor_queue import actor_queue
 from x86_listener_delete import listener_delete
@@ -617,6 +618,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = viewer_motion(text, path)
     text = shape_builder(text, path)
     text = display_convex(text, path)
+    text = display_sphere(text, path)
     if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
                 PAIR_SORT + '_iso_variant.cpp', PAIR_SORT + '_rtm_variant.cpp'):
         text = text.replace(definition(text, PAIR_SORT_BODY), '', 1)
