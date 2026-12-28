@@ -10754,3 +10754,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_blur_entries /Od and /O2 passed including rendered, absent and unbacked textures, reference and base order, array bookkeeping and sized free at instrumented boundaries. COFF: all 28 retained BSShader bodies unchanged. Rebuilt 106-member BSShader: all 255 combinations same sets, no duplicates; eight 5,547, combined 5,440. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,740 -> 115,732 unresolved (-8, none added); 146,273 mentions. One duplicate name, 2 -> 1 report. Same 1,388 startup blockers. Still LNK1120. Next: bright-pass blur variant ownership.
   Link log SHA256: 95c5fc238a746ffbb511154e3d36ee0a6d9f4d4d4e11c5e0a7814c3719044248.
+
+### 2026-12-28: Win32 full-game duplicate definitions reach zero
+
+* B8E2C0..B8EE10: all seven bright-pass variants now own their constructors, reload methods and MSVC deleting entries. C04570 initializes +C4/+C8; C03A20 releases C8, C4, +6C then +0. Verified all seven D0h sized deletes, seven -6Ch effect adjustments, unchanged reload bodies and 527 retained staging routines. Only the shape viewer still has the old generic constructor spelling; it is no longer a collision.
+* test_x86_bright and test_x86_blur_entries passed /Od and /O2 (all tap counts, primary/secondary release, live references, base order and sized delete; renderer and allocator boundaries instrumented). Two non-archive units. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 distinct objects, unchanged linker options: 115,732 -> 115,696 unresolved (-36, none added), 146,235 mentions; 1 -> 0 duplicate names and reports. Same 1,388 startup blockers. Still LNK1120, no game image. Not an x64 result. Next: shape viewer and remaining unresolved dependencies.
+  Link log SHA256: 7d2c80d2a06476cc20e014006cb2ace32d8e90dcdae3f0f653a9e12676fc515e.

@@ -1,4 +1,5 @@
 """Win32 radial blur: use the C03A20 instance destructor and AA1460 sized free."""
+from hashlib import sha256
 from x86_doors import block, edit
 
 BLUR = 'src/staging/blk_00b80000_o2.cpp'
@@ -90,7 +91,43 @@ void* FnvFogSecondary::destroy(unsigned flags)
 '''
 
 
+BRIGHT = 'src/imagespaceshaderblur'
+BRIGHT_LAYOUT = '''
+    // C04570 initializes both slots. C03A20 drops C8 then C4
+    // before the effect (+6C) and shader (+0) bases.
+    NiPointer<NiRefObject> vertexRef;
+    NiPointer<NiRefObject> pixelRef;
+    unsigned char tailCC[4];
+'''
+BRIGHT_OWNER = '''#define FNV_X86_POINTER_DTOR
+#include "NiPointer.h"
+#include "NiRefObject.h"
+#include "imagespaceshaderblur.h"
+static_assert(sizeof(BSShader) == 0x6c && sizeof(ImageSpaceEffect) == 0x58);
+static_assert(offsetof(ImageSpaceEffectShader, pTextures) == 0x94);
+static_assert(offsetof(ImageSpaceEffectShader, vertexRef) == 0xc4);
+static_assert(offsetof(ImageSpaceEffectShader, pixelRef) == 0xc8);
+static_assert(sizeof(ImageSpaceEffectShader) == 0xd0);
+
+// B8E2C0 is the 3-tap constructor. The other six constructors and all
+// seven reload methods live in the header. MSVC supplies their D0h
+// deleting destructors and -6Ch effect entries, B8E420 through B8EE10.
+ImageSpaceBlurShader::ImageSpaceBlurShader() {
+    pTextures.SetSize(3);
+}
+'''
+
+
 def blur_entries(text, path):
+    if path == BRIGHT + '_blur_reload_support.h':
+        return edit(text, '    ImageSpaceEffectShader();', '    ImageSpaceEffectShader();' + BRIGHT_LAYOUT)
+    if path == BRIGHT + '.h':
+        return edit(text, 'class ImageSpaceBlurShader : public ImageSpaceEffectShader\n{\n  public:',
+                    'class ImageSpaceBlurShader : public ImageSpaceEffectShader\n{\n  public:\n    ImageSpaceBlurShader();')
+    if path == BRIGHT + '_h_unit.cpp':
+        if sha256(text.encode()).hexdigest() != 'ea045d698dab7cd72bec7a80faaf8ab26c0abf18aabe63430a1ce508bbf04219':
+            raise ValueError('Recheck B8E420..B8EC70 deletion models')
+        return BRIGHT_OWNER
     if path == TEXTURE:
         return block(text, 'struct TextureOwnerB63D\n', '// @fnv 0x00b63d10',
                      '#include "fnv_win32_fog.h"\n')
@@ -99,6 +136,12 @@ def blur_entries(text, path):
         return edit(text, end, end + '\n' + DESTROY)
     if path != BLUR:
         return text
+    text = block(text, 'namespace fnv_00b8e2c0 {', 'namespace fnv_00b8ee20 {',
+                 '// B8E2C0: ImageSpaceBlurShader constructor.\n')
+    text = block(text, 'extern int DAT_010b1fb0;', 'extern "C" void* fnv_zlib_memset(',
+                 '// B8EDE0: ImageSpaceShaderVariant3 deleting destructor.\n')
+    text = block(text, 'namespace fnv_00b8ee10 {', 'namespace fnv_00b8ef90 {',
+                 '// B8EE10: ImageSpaceShaderVariant3 secondary adjustment.\n')
     text = block(text, 'struct FUN_00b8d4d0_Class\n', 'void FUN_00c03a20();',
                  '''struct FUN_00b8d580_Class {
     FUN_00b8d580_Class* FUN_00b8d580(unsigned flags);
