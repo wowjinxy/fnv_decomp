@@ -9,6 +9,27 @@ CHILDREN = 'src/staging/blk_00c20000_od_ob1_variant.cpp'
 LOOKUP = 'src/staging/blk_00c20000_od.cpp'
 LOADER = 'src/fallout_shared/modelloader.cpp'
 LOADER_VARIANT = 'src/fallout_shared/modelloader_ob1_variant.cpp'
+NOTIFY = 'src/bsmain/queuedfiles.cpp'
+
+
+def parent_notification(text):
+    # 00C3C930: the first five virtual slots and the 0x18-byte prefix
+    # belong to BSTask. The parent callback is slot nine, not a destructor.
+    text = block(text, 'struct ObjectC3\n{', '    virtual void v5();',
+                 'struct ObjectC3 : FnvTaskReference::Task\n{\n')
+    text = block(text, '    int unk4;\n    long refs;\n    int state;', '    PointerC3 parent;',
+                 '    int context;\n')
+    text = edit(text, 'return state >= 4;', 'return eState >= BS_TASK_STATE_FINISHED;')
+    text = edit(text, '    void BSTask_int64_DecRefCount();\n', '')
+    text = edit(text, 'FnvWin32InterlockedIncrement(&refs);', 'FnvTaskReference::Retain(this);')
+    text = edit(text, 'value->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(value);')
+    text = edit(text, '        BSTask_int64_DecRefCount();', '        FnvTaskReference::Release(this);')
+    return edit(text, 'inline PointerC3& PointerC3::operator=', '''static_assert(sizeof(ObjectC3) == 0x28);
+static_assert(offsetof(ObjectC3, parent) == 0x1c);
+static_assert(offsetof(ObjectC3, children) == 0x20);
+static_assert(offsetof(ObjectC3, parents) == 0x24);
+static_assert(offsetof(ArrayC3, finished) == 0x10);
+inline PointerC3& PointerC3::operator=''')
 
 
 def loader_references(text, path):
@@ -68,6 +89,8 @@ def queued_references(text, path):
 
 
 def task_references(text, path):
+    if path == NOTIFY:
+        return '#include "fnv_win32_task_reference.h"\n' + parent_notification(text)
     if path in (LOADER, LOADER_VARIANT, LOOKUP):
         return '#include "fnv_win32_task_reference.h"\n' + loader_references(text, path)
     if path in (ASSIGN, DEQUEUE, CHILDREN):

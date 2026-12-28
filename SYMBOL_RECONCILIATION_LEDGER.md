@@ -11131,3 +11131,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt three non-archive inputs. COFF comparison retaining relocation targets and resolving strings/local namespace IDs: all 833 prior code bodies retained, changes limited to eight targeted routines. Expanded Win32 task_reference /Od and /O2 passed including null and non-null fastcall holders; 54 RTTI chains, CRT and Gamebryo 14 clean.
 * Strict Win32 3,020 inputs: 115,157 -> 115,149 unresolved (-8, none added), 145,484 -> 145,475 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: BSMain QueuedFiles 00C3C930. Do not substitute a generic release in the 00C3E490 variant: PC calls the full 00C3EA60 dequeue with an output argument; the reconstructed helper omits it.
   Link log SHA256: 3a39ba0a500b55f39233f17c5f46d63be4b22403569e45fe67a3dfffc8e0b525.
+
+### 2026-12-28: Win32 BSMain queued-file parent notification
+
+* 00C3C930 holds the completed child while notifying its primary and additional parents. Use the shared task prefix and release the primary and the temporary child hold through 0044DD60. Checked +1C/+20/+24 fields, size 0x28, finished count +10, and both compiled callback displacements +24 (slot 9). COFF preserved all existing entry points.
+* task_parents and task_reference /Od and /O2 passed pending child, primary-first ordering, additional list cleanup, balanced references and no repeat notifications. Verified 54 RTTI chains, CRT and independent Gamebryo 14. Rebuilt BSMain (10 members). Compared all 255 combinations: 128 with BSMain drop only the expected name, 127 unchanged, zero duplicates. Eight 5,521 -> 5,520, eight + Gamebryo 5,414 -> 5,413.
+* Strict Win32 3,020 inputs: 115,149 -> 115,148 unresolved (-1, none added), 145,475 -> 145,474 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: resolve the 00449F80 / 0044D5C0 thread-interface return and the output forwarded through 00C3E490 to 00C3EA60 before replacing the short queue variant.
+  Link log SHA256: 45120872ff1ed41c3b49ab1c4523c80f9787fa61fd135ec41a1510d26f6f4f53.
