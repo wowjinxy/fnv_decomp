@@ -9937,3 +9937,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 772/1730/1732, none in the archives. All 118 retained routines have unchanged instruction bytes; only mutable-to-const vector relocations differ. test_x86_forward_rotation /Od and /O2 passed identity, nontrivial rotation including W and output aliases of either input. CRT and independent Gamebryo passed.
 * Strict link: 116,695 -> 116,694 unresolved (148,080 mentions), 82 -> 81 duplicate names (168 -> 166 reports), no additions. Same 1,391 startup unresolved. Next: other Havok matrix and transform conflicts, then verify adjustment-helper ownership without conflating unrelated class layouts.
   Link log SHA256: dd7ca68b64845659a7619043371c3c711b1014f5345676095687936fdb129550.
+
+### 2026-12-27: Win32 Havok matrix products, addition and transpose
+
+* Separate 00CD5610 (transpose right first) from 00CD5530 (direct columns). Both chain builders and the 6x6 block product use the latter: PC 00DD0956/0A43, 00DD0E54/0F41, 00E294A7/4BC. Retain 1755's 00CD5140 four-lane column adds and 00CD4B60 swaps, distinct from transpose-copy zeroing W.
+* 1755/1760/2225/2291 rebuilt, no archive members. No mapped routines lost, one chain caller code change and two product relocation changes among 225 retained functions. test_x86_matrix_products /Od and /O2 passed asymmetric products against scalar results, aliases, both transpose variants and all twelve add lanes. CRT and Gamebryo passed.
+* Strict link: 116,694 -> 116,693 unresolved (148,077 mentions), 81 -> 78 duplicate names (166 -> 163 reports), no new names. Same 1,391 startup unresolved. Next: check the separate atoms declarations in 2220 and ownership of TargetCaller before redirecting anything.
+  Link log SHA256: 54b21a0e0310a87c531713dd69c5215e0889058bd1be74d50f6bd55894341af8.

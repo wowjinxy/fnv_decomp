@@ -21,6 +21,7 @@ from x86_av_flags import av_flags
 from x86_shader_maps import shader_maps
 from x86_scene_calls import scene_calls
 from x86_bone_subset import bone_subset
+from x86_matrix_products import matrix_products
 from x86_trivial_arrays import trivial_arrays
 
 
@@ -391,6 +392,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = shader_maps(text, path)
     text = scene_calls(text, path)
     text = bone_subset(text, path)
+    text = matrix_products(text, path)
     text = face_control(text, path)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)
