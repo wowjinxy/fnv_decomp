@@ -10938,3 +10938,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1452 outside the 22 archives. All four mapped bodies retained, including the 1,551-byte initializer; only its three intended targets changed after normalizing string labels. /Od and /O2 exercised two register/find/create/unregister cycles with native registry methods and an instrumented stand-in property, not an asset load. Fixed strings, scene state, CRT and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,450 -> 115,448 unresolved (-2, none added), 145,918 -> 145,916 mentions. Zero duplicates; 1,360 -> 1,358 startup blockers (-2, none added). Still LNK1120. Next: NiProperty parent construction and teardown; do not invent a base GetType.
   Link log SHA256: 9838f14050891198dddddbffe079cad8738295ac5f701cd98f8bc3b8ba222eaa.
+
+### 2026-12-28: Win32 manual property and sequence initialization
+
+* PC A5C200 initializes NiObjectNET. The manual culling, dither, fog, shade, stencil, vertex-color, specular and sequence-helper sites install concrete tables separately. Corrected those 16 parent calls and six AA13E0 allocations; kept real C++ base construction distinct. Existing concrete table symbols are still link dependencies, not pointers to the original game.
+* Eight objects outside the 22 archives. Normalizing anonymous labels confirmed identical instruction bytes and exactly those 22 target changes. /Od and /O2 exercised four factory bodies with the native parent initializer and instrumented layouts, including null allocations, canaries, culling bit preservation, shade defaults, and stencil mask. Scene, texture-loader, array ownership, CRT and standalone Gamebryo 14 checks passed.
+* Strict Win32 3,020 inputs: 115,448 -> 115,447 unresolved (-1, none added), 145,916 -> 145,908 mentions. Zero duplicates; 1,358 -> 1,357 startup blockers (-1, none added). Still LNK1120. Next: the distinct 439260/4392C0 property base lifecycle and virtual type contracts.
+  Link log SHA256: 125ba1eee6833d1c81d3e42be6727292bf4f40a97b7680db46c2c85bae6e58a1.

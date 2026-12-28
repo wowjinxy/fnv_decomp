@@ -9,6 +9,11 @@ STENCIL = NI + 'nistencilproperty_o2_variant.cpp'
 MATERIAL = NI + 'nimaterialproperty.cpp'
 TEXTURE = NI + 'nitexturingproperty.cpp'
 SDM = NI + 'nimainsdm.cpp'
+DITHER = NI + 'niditherproperty.cpp'
+FOG = NI + 'nifogproperty.cpp'
+SEQUENCE = NI + 'nitexture.cpp'
+VERTEX = NI + 'nivertexcolorproperty.cpp'
+SPECULAR = 'src/staging/blk_00a80000_o2.cpp'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
@@ -24,7 +29,48 @@ def owner(name):
     return HEADER + 'namespace fnv_scene { DefaultProperty ' + name + '; }\n\n'
 
 
+def init_parent(text, path):
+    # These hand-built objects call A5C200, then install the concrete
+    # table themselves. A5C200 initializes NiObjectNET, not NiProperty
+    # (439260). Leave implicit base initialization in C++ ctors alone.
+    sites = {
+        CULLING: ('p',), DITHER: ('property', 'copy'), FOG: ('property',),
+        SHADE: ('node', 'replacement'), SEQUENCE: ('p',), SPECULAR: ('p',),
+    }
+    for var in sites.get(path, ()):
+        text = edit(text, f'{var}->NiProperty::NiProperty();',
+                    f'{var}->NiObjectNET::NiObjectNET();')
+    if path == VERTEX:
+        text = edit(text, 'p->NiProperty::NiProperty();', 'p->NiObjectNET::NiObjectNET();', 2)
+    if path == SEQUENCE:
+        text = edit(text, 'NiProperty* p = (NiProperty*)NiRefObject::operator new(0x18);',
+                    'NiObjectNET* p = static_cast<NiObjectNET*>(NiMemObject::operator new(0x18));')
+        text = edit(text, 'Allocates a 0x18-byte NiProperty, runs its constructor,',
+                    'Allocates the 0x18-byte sequence helper, initializes NiObjectNET,')
+    if path in (CULLING, SHADE):
+        var = 'pProperty' if path == CULLING else 'pkObject'
+        text = edit(text, f'::new ({var}) NiProperty();', f'::new ({var}) NiObjectNET();')
+    if path == STENCIL:
+        for var in ('p', 'pkObject', 'obj'):
+            text = edit(text, f'::new ({var}) NiProperty;', f'::new ({var}) NiObjectNET;')
+    if path == CULLING:
+        text = edit(text, 'extern "C" void __fastcall FUN_00a5c200(void*);\n', '')
+        text = edit(text, 'FUN_00a5c200(allocated);', 'allocated->NiObjectNET::NiObjectNET();')
+    # AA13E0, not a command dispatcher. Limit the conversion to the
+    # checked allocation sizes; other uses of that spelling are unrelated.
+    allocations = {
+        CULLING: ('sizeof(NiCullingProperty)',),
+        SHADE: ('32',), VERTEX: ('0x1c',),
+        FOG: ('0x2c', 'sizeof(NiFogProperty)', 'sizeof(NiFogProperty)'),
+    }
+    for size in set(allocations.get(path, ())):
+        text = edit(text, f'Object_DispatchCommandFour({size})',
+                    f'NiMemObject::operator new({size})', allocations[path].count(size))
+    return text
+
+
 def scene_defaults(text, path):
+    text = init_parent(text, path)
     if path == ALPHA:
         text = block(text, 'struct RefObj\n', '// @fnv 0x00a5cf60', owner('alpha'))
         text = block(text, '    if (DAT_011f4410)\n    {', '\n}', '    fnv_scene::alpha.Set(nullptr);')
