@@ -162,6 +162,10 @@ void TESForm::LoadGameLegacy(unsigned flags, unsigned) {
 
 
 def form_secondary(text, path):
+    if path == ROOT + 'tesvalueform.cpp':
+        if sha256(text.encode()).hexdigest() != '9542858e7ac211fbdb941d6e287cd9d71928a48baccf7aa60079399a3043517b':
+            raise ValueError('Review value-form secondary entries')
+        return '#include "fnv_win32_value_entries.inl"\n'
     text = light_record(text, path)
     if path in CREATURE_UNITS:
         return creature_entries(text, path)

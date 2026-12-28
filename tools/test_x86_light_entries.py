@@ -1,4 +1,4 @@
-"""Win32 light record: exercise the secondary entries and legacy serialization."""
+"""Win32 light and value records: secondary entries and legacy serialization."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -14,7 +14,7 @@ def run():
     with TemporaryDirectory(prefix='light-record-') as folder:
         temp = Path(folder)
         tree = temp / 'sources'
-        paths = ['src/fallout_shared/teslight_o2_variant.cpp']
+        paths = ['src/fallout_shared/teslight_o2_variant.cpp', 'src/fallout_shared/tesvalueform.cpp']
         prepare_selected_tree(ROOT, tree, paths, 'x86')
         light = unit('src/fallout_shared/teslight.cpp')
         form = unit('src/fallout_shared/tesform.cpp')
@@ -22,17 +22,20 @@ def run():
         source = r'''
 #include <cassert>
 #include <cstring>
+#include <type_traits>
 #include "fnv_win32_light_entries.h"
+#include "fnv_win32_value_entries.h"
 #include "fnv_win32_form_flags.h"
 static unsigned char* expected;
-static unsigned record[2], pos;
+static unsigned record[3], pos;
 static bool reference;
 static void put(void* data, unsigned n) {
-    assert(pos < 2 && n == 4);
+    assert(pos < 3 && (n == 4 || (n == 1 && data == expected + 0xc1)));
+    record[pos] = 0;
     memcpy(&record[pos++], data, n);
 }
 static void get(void* data, unsigned n) {
-    assert(pos < 2 && n == 4);
+    assert(pos < 3 && (n == 4 || (n == 1 && data == expected + 0xc1)));
     memcpy(data, &record[pos++], n);
 }
 void TESForm::SaveGameDataOLD(void* p, unsigned n) {
@@ -62,25 +65,32 @@ void* LightRecordAccess::DestroyIfFlagged(unsigned flags) {
         source += function(light, 'void LightRecordAccess::MarkChanged')
         source += function(light, 'void LightRecordAccess::MarkUnchanged')
         source += r'''
-int main() {
+template<class Entry, unsigned Offset> void check() {
+    constexpr bool book = std::is_same_v<Entry, BookValueEntry>;
+    constexpr bool baseOnly = std::is_same_v<Entry, FormOnlyEntry78>;
     alignas(16) unsigned char obj[512], want[512];
     expected = obj;
-    auto* entry = reinterpret_cast<LightValueEntry*>(obj + 0x8c);
-    assert(reinterpret_cast<LightModelEntry*>(obj + 0x3c)->Destroy(0x12345678) == obj);
-    for (unsigned i = 0; i < 8; ++i) {
+    auto* entry = reinterpret_cast<Entry*>(obj + Offset);
+    if constexpr (std::is_same_v<Entry, LightValueEntry>)
+        assert(reinterpret_cast<LightModelEntry*>(obj + 0x3c)->Destroy(0x12345678) == obj);
+    for (unsigned i = 0; i < 16; ++i) {
         reference = (i & 4) != 0;
-        const unsigned flags = 0x80000000 | (i & 3);
+        const unsigned flags = 0x80000000 | (i & 3) | ((i & 8) << 2);
+        const bool hasValue = !baseOnly && (flags & 2);
+        const bool hasBookByte = book && (flags & 0x20);
         const unsigned saved = 0xa53fc184, value = 0x13579bdf, initial = ~saved;
         memset(obj, 0xcc, sizeof obj);
         memcpy(obj + 8, &saved, 4);
-        memcpy(obj + 0x90, &value, 4);
-        const unsigned count = (flags & 1) + ((flags >> 1) & 1);
-        assert(entry->SaveSize(flags) == 4 * count);
+        memcpy(obj + Offset + 4, &value, 4);
+        obj[0xc1] = 0x7b;
+        const unsigned count = (flags & 1) + hasValue + hasBookByte;
+        if constexpr (!book) assert(entry->SaveSize(flags) == 4 * count);
         pos = 0;
         entry->Save(flags);
         assert(pos == count);
         if (flags & 1) assert(record[0] == saved);
-        if (flags & 2) assert(record[count - 1] == value);
+        if (hasValue) assert(record[flags & 1] == value);
+        if (hasBookByte) assert(record[count - 1] == 0x7b);
         memset(obj, 0x53, sizeof obj);
         memcpy(obj + 8, &initial, 4);
         memcpy(want, obj, sizeof obj);
@@ -88,11 +98,22 @@ int main() {
             const unsigned merged = initial ^ (reference ? 0x00912860u : 0x40000c20u);
             memcpy(want + 8, &merged, 4);
         }
-        if (flags & 2) memcpy(want + 0x90, &value, 4);
+        if (hasValue) memcpy(want + Offset + 4, &value, 4);
+        if (hasBookByte) want[0xc1] = 0x7b;
         pos = 0;
         entry->Load(flags, ~flags);
         assert(pos == count && !memcmp(obj, want, sizeof obj));
     }
+}
+int main() {
+    check<LightValueEntry, 0x8c>();
+    check<MiscValueEntry, 0x74>();
+    check<AmmoValueEntry, 0x78>();
+    check<ArmorValueEntry, 0x58>();
+    check<BookValueEntry, 0x84>();
+    check<ItemModValueEntry, 0x7c>();
+    check<WeaponValueEntry, 0x84>();
+    check<FormOnlyEntry78, 0x78>();
 }
 '''
         cpp = temp / 'check.cpp'
@@ -106,7 +127,7 @@ int main() {
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'light save, load, masks and receiver adjustments passed')
+            print('Win32', mode, 'light and value save, load, masks and receiver adjustments passed')
 
 
 if __name__ == '__main__':

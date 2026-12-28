@@ -9836,3 +9836,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four Win32 units rebuilt; test_x86_light_entries.py /Od and /O2 exercised all four combinations, both simulated RTTI outcomes, receiver adjustments, record order, and surrounding bytes using in-memory data, not game saves. CRT ownership, registrations, runtime and 14-provider Gamebryo passed; no changed members of the 22 archives.
 * Strict 3,020-object link: 116,813 -> 116,792 unresolved (148,429 mentions), 207 -> 205 duplicate reports, 110 distinct duplicates. No additions, same 1,383 unresolved startup names. Not runnable. Next: separate the remaining value-form secondary entries.
   Link log SHA256: db5a5a5732e11d5139ca3fec877df99009034415497dc0f09b65faa29ca72584.
+
+### 2026-12-27: Win32 value component record dispatch
+
+* Replaced the synthetic constructor/vtable scaffolding in tesvalueform.cpp with 20 typed entries. Verified PC receiver deltas and branch targets separately: +58, +74, +78, +7C and +84 use 00484BF0/C20/C50 then 0048E9B0/9E0/A10. Book adds one byte at +C1 under 0x20. 0059BF50/60/80 forward only to base operations, unlike the +78 ammo group.
+* All 20 external entries present. Win32 test_x86_light_entries.py /Od and /O2 passed eight receiver groups x 16 cases, in-memory only. Checked 22 archive memberships (unaffected); Gamebryo 14-provider link and CRT checks passed.
+* Strict link: 116,792 -> 116,731 unresolved (148,368 mentions), 205 -> 199 reports, 110 -> 108 duplicate names (ThunkPrimaryBase and ThunkSecondaryBase constructors cleared). No additions or changes in the 1,383 startup unresolved names. Full game remains unlinked. Next: prioritize remaining distinct duplicate providers.
+  Link log SHA256: 7ccf20e4008858c3f09295ca34776ed2419881e25857b8b717dda027cba5ec3a.
