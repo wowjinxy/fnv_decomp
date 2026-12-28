@@ -6,6 +6,41 @@ VARIANT = 'src/staging/blk_00c40000_od_ob1_variant.cpp'
 ASSIGN = 'src/fallout/ai/middlehighprocess.cpp'
 DEQUEUE = 'src/fallout_shared/tessaveloadgame.cpp'
 CHILDREN = 'src/staging/blk_00c20000_od_ob1_variant.cpp'
+LOOKUP = 'src/staging/blk_00c20000_od.cpp'
+LOADER = 'src/fallout_shared/modelloader.cpp'
+LOADER_VARIANT = 'src/fallout_shared/modelloader_ob1_variant.cpp'
+
+
+def loader_references(text, path):
+    if path == LOOKUP:
+        # C3FE80 and C3F090 use the same release before replacing a slot.
+        text = edit(text, 'void __fastcall BSTask_int64_DecRefCount(void*);\n', '', 2)
+        for ptr in ('*ppOut', 'Dir3->ptr'):
+            text = edit(text, f'BSTask_int64_DecRefCount({ptr});', f'FnvTaskReference::Release({ptr});')
+        return text
+    if path == LOADER_VARIANT:
+        # C3FB50 and C3FCE0 release the two temporary holders at C3FC20/C3FDD2.
+        text = edit(text, '    void BSTask_int64_DecRefCount();\n', '', 2)
+        for ptr in ('value', 'item.object'):
+            text = edit(text, f'{ptr}->BSTask_int64_DecRefCount();', f'FnvTaskReference::Release({ptr});')
+        return text
+    # Preserve both existing fastcall entry points, including the nullable
+    # holder at 0044CBF0. The inner release accepts a non-null task only.
+    text = edit(text, 'void __fastcall BSTask_int64_DecRefCount(void* pThis);\n', '')
+    text = edit(text, 'BSTask_int64_DecRefCount(*apObject);', 'FnvTaskReference::Release(*apObject);')
+    text = block(text, 'namespace fnv_0044dd60 {', '// @fnv 0x0044dd60',
+                 'namespace fnv_0044dd60 {\nstruct VirtualDeletable;\n\n')
+    text = block(text, '    int count = FinishScriptRunLock((char*)apObject + 8);',
+                 '}  // namespace fnv_0044dd60', '    FnvTaskReference::Release(apObject);\n}\n')
+    # Only the queued-helmet assignment (0092C820), not the other NP views.
+    text = edit(text, 'struct QH_0092c820\n{\n    void BSTask_int64_DecRefCount();\n'
+                '    void Model_IncManualRefCount();\n};\n\n// @fnv 0x0092c820', '// @fnv 0x0092c820')
+    for old, new in (('BSTask_int64_DecRefCount', 'Release'), ('Model_IncManualRefCount', 'Retain')):
+        text = edit(text, f'reinterpret_cast<QH_0092c820*>(p)->{old}();', f'FnvTaskReference::{new}(p);')
+        # 0044AC40 keeps the queued task alive across removal and virtual cancellation.
+        text = edit(text, f'apTask->{old}();', f'FnvTaskReference::{new}(apTask);')
+    return edit(text, '    void Model_IncManualRefCount();\n    void BSTask_int64_DecRefCount();\n};\n\n'
+                'struct TaskProcessor', '};\n\nstruct TaskProcessor')
 
 
 def queued_references(text, path):
@@ -33,6 +68,8 @@ def queued_references(text, path):
 
 
 def task_references(text, path):
+    if path in (LOADER, LOADER_VARIANT, LOOKUP):
+        return '#include "fnv_win32_task_reference.h"\n' + loader_references(text, path)
     if path in (ASSIGN, DEQUEUE, CHILDREN):
         return '#include "fnv_win32_task_reference.h"\n' + queued_references(text, path)
     if path not in (TASKS, VARIANT):

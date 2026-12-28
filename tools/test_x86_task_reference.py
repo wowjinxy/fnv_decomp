@@ -1,7 +1,7 @@
 """Check the task slot and guard, and the neighboring +4 scene reference."""
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
-from x86_task_reference import ASSIGN, VARIANT
+from x86_task_reference import ASSIGN, LOADER, VARIANT
 
 
 def run():
@@ -14,13 +14,15 @@ def run():
     queue = text[text.index('struct QueueRefObj\n'):text.index('struct HandlerRegistration\n')]
     process = source(ASSIGN)
     assign = process[process.index('struct ObjA;'):process.index('struct DH\n')]
+    loader = source(LOADER)
+    fastcall = loader[loader.index('// @fnv 0x0044cbf0'):loader.index('// @fnv 0x0044faa0')]
     check('task_reference', r'''
 #include <cassert>
 #include <initializer_list>
 #include "fnv_win32_task_reference.h"
 ''' + task + r'''
 struct C41Object;
-''' + guard + slot + scene + queue + assign + r'''
+''' + guard + slot + scene + queue + assign + fastcall + r'''
 static C41ObjectSlot current{};
 static int destroyed, finalScene;
 struct C41Object final : FnvTaskReference::Task {
@@ -46,6 +48,15 @@ int main() {
     { C41Guard empty(nullptr); }
     current = a;
     assert(a->BackgroundTask == 1);
+    void* held = nullptr;
+    BSTask_int64_DecRefCount_ReleaseTaskReference(&held);
+    held = a;
+    FnvTaskReference::Retain(a);
+    BSTask_int64_DecRefCount_ReleaseTaskReference(&held);
+    assert(held == a && a->BackgroundTask == 1);
+    FnvTaskReference::Retain(a);
+    fnv_0044dd60::BSTask_int64_DecRefCount(reinterpret_cast<fnv_0044dd60::VirtualDeletable*>(a));
+    assert(a->BackgroundTask == 1 && !destroyed);
     {
         FUN_006f74f0_cls owner{};
         auto* view = reinterpret_cast<ObjA*>(a);

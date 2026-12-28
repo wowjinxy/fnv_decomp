@@ -11124,3 +11124,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four Win32 inputs rebuilt, no emitted routine lost. Extended /Od and /O2 task_reference to cover real queue and process assignments, self-assignment, repeated clear, guard and final destruction. Both passed. CRT and 54 RTTI checks passed; Gamebryo 14 still links cleanly. No library member affected.
 * Strict Win32 3,020 inputs: 115,162 -> 115,157 unresolved (-5, none added), 145,493 -> 145,484 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: trace remaining fastcall task release declarations and distinguish the clone-reserver destructor.
   Link log SHA256: 621ec403eae48311d77edaa2ecd778b0ce78546b1131d23b2735b7fae246d1c5.
+
+### 2026-12-28: Win32 model loader assignment, cancellation and task-map lookup
+
+* PC 0044CBF0 checks the held pointer and calls 0044DD60 without clearing it. Keep both fastcall entry points. 0092C820 releases the prior queued pointer before retaining the next one; 0044AC40 holds the queued task through manager removal and virtual cancellation. 00C3FB50, 00C3FCE0, 00C3FE80 and 00C3F090 use the same task release. No global NP or model operation changed.
+* Rebuilt three non-archive inputs. COFF comparison retaining relocation targets and resolving strings/local namespace IDs: all 833 prior code bodies retained, changes limited to eight targeted routines. Expanded Win32 task_reference /Od and /O2 passed including null and non-null fastcall holders; 54 RTTI chains, CRT and Gamebryo 14 clean.
+* Strict Win32 3,020 inputs: 115,157 -> 115,149 unresolved (-8, none added), 145,484 -> 145,475 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: BSMain QueuedFiles 00C3C930. Do not substitute a generic release in the 00C3E490 variant: PC calls the full 00C3EA60 dequeue with an output argument; the reconstructed helper omits it.
+  Link log SHA256: 3a39ba0a500b55f39233f17c5f46d63be4b22403569e45fe67a3dfffc8e0b525.
