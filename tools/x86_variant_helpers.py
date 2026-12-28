@@ -366,6 +366,20 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    if path in ('src/havok/common/base/types/hkrefvariant.cpp', 'src/staging/blk_00da0000_o2.cpp'):
+        from x86_doors import edit
+        # These unrelated VC9 register-allocation drivers aren't game entry points.
+        # The real 00D48620 caller still needs the private 00D48560 implementation.
+        text = edit(text, definition(text, 'int stub_caller(void)'), '')
+        if path.endswith('/hkrefvariant.cpp'):
+            start = text.index('extern "C" int stub_a(void);')
+            end = text.index('// If enable is set,', start)
+            text = text[:start] + 'static_assert(sizeof(SetBlk) == 8 && offsetof(SetBlk, f06) == 6);\n' + text[end:]
+        else:
+            # 00DB0DB0 has no other local caller. Emit the table lookup itself.
+            # S00db0aa0_Entry still needs its own stub_val declaration.
+            sig = '__declspec(noinline) int* Runtime_GetMaskedValue_00db0db0('
+            text = edit(text, 'static ' + sig, sig)
     if path == 'src/staging/blk_00d40000_o2.cpp':
         # Use the shared hkVector4.h four-lane assignment like the actor
         # and projectile callers. A second out-of-line body conflicts with it.

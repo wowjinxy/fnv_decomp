@@ -9951,3 +9951,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2220/2221; neither in the archives. All 215 retained routines have unchanged instructions, only two matrix call relocations changed. test_x86_matrix_products /Od and /O2 passed including the transform frame with a sentinel translation. CRT and independent Gamebryo passed.
 * Strict link: 116,693 -> 116,690 unresolved (148,074 mentions), 78 -> 77 duplicate names (163 -> 162 reports), no new names. Two alternate product imports resolved and a synthetic FetchNode dependency retired. Same 1,391 startup unresolved. Next: verify remaining reconstruction driver collisions and matrix/transform owners.
   Link log SHA256: bd3d71c944c809de645fa01e544b3e04671a73beb450a8214b720b5f1b9c0cf9.
+
+### 2026-12-27: Win32 VC9 emission drivers in the tagfile and masked-table units
+
+* Remove only the two int stub_caller(void) drivers in the native overlay. The real 00D48620 still forwards (second argument, zero, first argument) to the private 00D48560 body. Check the eight-byte block and its +6 word, and give the 00DB0DB0 table lookup external linkage. Keep the separate S00db0aa0_Entry input.
+* Rebuilt 1850/2838; neither is an archive member. Both drivers gone; all 218 retained routines have unchanged instructions and relocation targets. test_x86_private_drivers passed /Od and /O2 (disabled/enabled dispatch, arguments, mask boundaries). CRT and Gamebryo passed.
+* Strict link: 116,690 -> 116,687 unresolved (148,071 mentions), 77 -> 76 duplicate names (162 -> 161 reports), nothing added. The three retired requests are synthetic inputs, not new game implementations. Same 1,391 startup unresolved. Next: compare no-scale transform construction in the ragdoll and math units.
+  Link log SHA256: 987f0997b098f50494e5ab68b21b4283c473a57e1a0778623a134051103fa1dc.
