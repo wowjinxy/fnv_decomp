@@ -1,5 +1,5 @@
 """Use the existing native NiRTTI objects instead of a second CRT initializer."""
-from x86_doors import edit
+from x86_doors import block, edit
 
 # 00A7B610 writes (name, parent), not two strings. These records already
 # have a typed owner in the Win32 link. Keep cases with mismatched parents
@@ -11,6 +11,7 @@ OWNERS = {
         ('01202818', 'BSMultiBoundOBB', 'BSMultiBoundAABB', 'BSMultiBoundOBB_ms_RTTI'),
         ('01202820', 'BSMultiBoundAABB', 'BSMultiBoundShape', None),
         ('01202de0', 'BSXFlags', 'NiIntegerExtraData', None),
+        ('01202df8', 'BSTempNodeManager', 'NiNode', None),
         ('01202e00', 'BSTempNode', 'NiNode', None),
         ('01202e74', 'BSMultiBoundNode', 'BSNiNode', None),
         ('012030c0', 'BSMultiBoundShape', 'NiObject', None),
@@ -25,14 +26,18 @@ OWNERS = {
         ('012043e4', 'BSNodeReferences', 'NiObject', None),
     ),
     'global_object_initializers_o2': (
+        ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
+        ('011f4280', 'NiAVObject', 'NiObjectNET', None),
         ('011f4418', 'NiObject', None, None),
         ('011f4428', 'NiNode', 'NiAVObject', None),
+        ('011f444c', 'NiSourceTexture', 'NiTexture', None),
         ('011f450c', 'NiTexture', 'NiObjectNET', None),
         ('011f4758', 'NiRenderer', 'NiObject', None),
         ('011f4a18', 'NiCamera', 'NiAVObject', None),
         ('011f4a38', 'NiStringExtraData', 'NiExtraData', None),
         ('011f4a80', 'NiExtraData', 'NiObject', None),
         ('011f4a90', 'NiPixelData', 'NiObject', 'NiPixelData_ms_RTTI'),
+        ('011f4ab8', 'NiBinaryExtraData', 'NiExtraData', None),
         ('011f5b60', 'NiFloatsExtraData', 'NiExtraData', 'NiFloatsExtraData_ms_RTTI'),
         ('011f5b68', 'NiColorExtraData', 'NiExtraData', 'NiColorExtraData_ms_RTTI'),
         ('011f5b78', 'NiVertWeightsExtraData', 'NiExtraData', None),
@@ -41,11 +46,13 @@ OWNERS = {
         ('011f5ebc', 'NiStringsExtraData', 'NiExtraData', 'NiStringsExtraData_ms_RTTI'),
         ('011f5f24', 'NiIntegersExtraData', 'NiExtraData', None),
         ('011f5f2c', 'NiIntegerExtraData', 'NiExtraData', None),
+        ('011f5f40', 'NiFloatExtraData', 'NiExtraData', 'NiFloatExtraData_ms_RTTI'),
         ('011f5f5c', 'NiBooleanExtraData', 'NiExtraData', None),
         ('011f603c', 'NiDepthStencilBuffer', 'Ni2DBuffer', 'NiDepthStencilBuffer_ms_RTTI'),
         ('011f9140', 'BSFadeNode', 'NiNode', None),
         ('01201f74', 'BSClearZNode', 'NiNode', 'BSClearZNode_ms_RTTI'),
         ('0126f0f0', 'NiDX9Renderer', 'NiRenderer', None),
+        ('0126f59c', 'NiDX92DBufferData', None, None),
         ('0126f5ac', 'NiDX9DepthStencilBufferData', 'NiDX92DBufferData', None),
         ('0126f5b4', 'NiDX9ImplicitDepthStencilBufferData', 'NiDX9DepthStencilBufferData', None),
         ('0126f9a4', 'NiD3DShaderProgram', 'NiGPUProgram', None),
@@ -56,6 +63,52 @@ OWNERS = {
         ('01270910', 'NiGPUProgram', None, None),
     ),
 }
+
+
+MAIN = 'src/gamebryo2.2/corelibs/nimain/'
+TRACK = 'src/gamebryo2.2/corelibs/nianimation/nifloatdata.cpp'
+TITLE = 'NiViewerStrings_NiGetViewerString_Title'
+
+
+def viewer_type(text, cls, old):
+    # PC reads the name of the declaring class, even on a subclass.
+    text = edit(text, 'char* __cdecl _FUN_00a7d330(GlobalObjectO2_00a7b610* object);', '')
+    text = edit(text, old, f'{TITLE}(self->{cls}::GetRTTI()->m_pcName)')
+    return '#include "NiRTTI.h"\n#include "NiViewerStrings.h"\n' + text
+
+
+def consumers(text, path):
+    # The five recovered alternate getters have no consumers. Their real
+    # virtual implementations already return the descriptors listed above.
+    if path == 'src/fallout_shared/tes.cpp':  # 00450620
+        return block(text, 'struct GlobalObject_00a7b610\n',
+                     'extern "C" void __cdecl FUN_00c44e20(BSTempNodeManager*);', '')
+    if path == 'src/fallout_shared/tesimagespacemodifier.cpp':  # 0052CF80
+        return block(text, 'struct GlobalObjectO2_00a7b610;', 'extern NiRTTI NiColorData_ms_RTTI;', '')
+    if path == 'src/fallout_shared/tesland_od_variant.cpp':  # 00539FC0
+        return block(text, 'struct GlobalObjectO2_00a7b610;', 'void __cdecl operator delete(void* p, size_t size);', '')
+    if path == 'src/staging/blk_00e60000_o2.cpp':  # 00E7CD30
+        return block(text, 'class GlobalObjectO2_00a7b610;', 'class FUN_00e7a5e0_Object\n', '')
+    if path == TRACK:  # 00A3D050
+        text = block(text, 'struct GlobalObjectO2_00a7b610\n', 'void __stdcall AppendCameraPathEntries(', '')
+        return viewer_type(text, 'NiFloatData', '_FUN_00a7d330(NiFloatData_ms_RTTI)')
+    if path == MAIN + 'nifloatextradata.cpp':  # 00A9A420 and 00A9A520
+        text = block(text, 'struct GlobalObjectO2_00a7b610\n', 'extern void* DAT_010a0ec4;', '')
+        return viewer_type(text, 'NiFloatExtraData',
+                           '_FUN_00a7d330(reinterpret_cast<GlobalObjectO2_00a7b610*>('
+                           '*reinterpret_cast<unsigned int*>(&NiFloatExtraData_ms_RTTI)))')
+    if path == 'src/staging/blk_00a60000_o2.cpp':  # 00A60770
+        text = block(text, 'class GlobalObjectO2_00a7b610;', 'char* __cdecl NiGetViewerString_00a7d5e0(', '')
+        text = edit(text, '*(char**)&g_011f444c', 'NiSourceTexture::ms_RTTI.m_pcName')
+        return '#include "NiRTTI.h"\n#include "NiViewerStrings.h"\n' + text
+    if path == MAIN + 'nistream.cpp':  # 00A63D10: compare descriptor identity, not names.
+        text = block(text, 'struct Link\n', 'struct Item\n', '')
+        text = edit(text, 'virtual Link* Query();', 'virtual const NiRTTI* Query();')
+        text = edit(text, 'Link* value = item->Query();', 'const NiRTTI* value = item->Query();')
+        text = edit(text, '(Link*)&g_011f4280', '&FnvStartup::NiAVObjectRTTI')
+        text = edit(text, 'value = value->unk04;', 'value = value->m_pkBaseRTTI;')
+        return '#include "NiRTTI.h"\nnamespace FnvStartup { extern const NiRTTI NiAVObjectRTTI; }\n' + text
+    return text
 
 
 def rtti_owners(text, path):
@@ -71,4 +124,4 @@ def rtti_owners(text, path):
             else:
                 base = f'g_{key}_arg1' if parent else '(const char*)0'
                 text = edit(text, f'{decl}(g_{key}_arg0, {base});', '')
-    return text
+    return consumers(text, path)

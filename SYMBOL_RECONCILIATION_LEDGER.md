@@ -11028,3 +11028,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict Win32 3,020 inputs: 115,376 -> 115,295 unresolved (-81, none added), 145,786 -> 145,698 mentions. Zero duplicates, unchanged 1,337 startup blockers. CRT ownership, registrations, 4,001 numeric outputs and standalone Gamebryo 14 passed. No changed archive members. Still LNK1120.
 * Next: migrate seven live GlobalObject consumers separately. Review BSWArray, NiSwitchStringExtraData and NiDX9ImplicitBufferData before consolidating: their native parent differs from the PC initializer.
   Link log SHA256: 5df084e5ac13e39397c9ca302eb0f096cd0ddf183eaf140f13f3e0936db86040.
+
+### 2026-12-28: Win32 Gamebryo stream and viewer descriptor users
+
+* Verified nine PC sites for seven remaining typed owners. The getters at 00450620, 0052CF80, 00539FC0, 00A9A420 and 00E7CD30 return the descriptors already supplied by the five native virtual methods. Retired the five uncalled alternate getter bodies and seven extra CRT initializers only in the Win32 overlay.
+* 00A3D050 and 00A9A520 use the declaring class getter, then read the name (no virtual dispatch). 00A60770 reads NiSourceTexture::ms_RTTI.m_pcName. All three now call the const title formatter. 00A63D10 follows real NiRTTI parents and compares to FnvStartup::NiAVObjectRTTI. The latter two bodies retained instruction bytes with changed targets. Checked all twelve rebuilt objects after normalizing private scope labels. None belong to the current 22 archives.
+* Verified 52 unique CRT descriptors with parent links. test_x86_stream_types.py passed /Od and /O2 for the old version boundary, direct/derived matches, nulls, excluded state and unrelated same-name descriptor. Callback instrumented; not a NIF load.
+* Strict Win32 3,020 inputs: 115,295 -> 115,278 unresolved (-17, none added), 145,698 -> 145,677 mentions. Zero duplicates, unchanged 1,337 startup blockers. CRT ownership, registrations, numeric runtime and standalone Gamebryo 14 passed. Still LNK1120. Next: check orphaned descriptor arguments and the three conflicting parent chains.
+  Link log SHA256: 3bbed8ad897533c22819eebb02aec98520fe3943cf8195aea2865bf0090f3092.
