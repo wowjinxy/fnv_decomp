@@ -6,6 +6,7 @@ from x86_game_variants import game_variants
 from x86_havok_listeners import havok_listeners
 from x86_fixed_string import fixed_string
 from x86_pointer_lifetime import pointer_lifetime
+from x86_bound_owners import bound_owners
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -326,6 +327,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = bound_owners(text, path)
     text = pointer_lifetime(text, path)
     text = fixed_string(text, path)
     text = havok_listeners(text, path)

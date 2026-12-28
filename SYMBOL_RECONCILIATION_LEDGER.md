@@ -9446,3 +9446,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup unresolved, 7205 sections, still LNK1120. Next: NiBound
   center/radius (004A51D0) and assignment (004A5250).
   Link log SHA256: 910d18eeb39083d4959a7970154e7da6daaf0b193765640f0fb45ecddc526bf6.
+
+### 2026-12-27: Win32 bounding sphere ownership
+
+* Keep unit 669's 004A51D0 and 004A5250. PC assignment calls the
+  setter and returns this. BC1821 preserves the bolt center and writes
+  2048 (01018BFC) at geometry data +1C via shape +B8. BB4EEC copies
+  four raw words before light sorting, including the fallback case.
+* Rebuilt 110/669/1405/1433/1459/1496/1589 in ncmp27zuy, 2760 in
+  ncmp27zuyb. No mapped entries lost. Only bolt and light sorting
+  changed among retained functions. Verified compiled offsets, 12+4
+  byte copies and radius constant. test_x86_bound_owners /Od and /O2
+  passed setter, self-assignment, aliasing, signed zero, bolt and
+  neighboring word checks; not a bit-exact x87 NaN claim.
+* BSShader mod27zuy, BSCore mod27zuv, BSMenu mod27zur: 255 unchanged
+  missing sets, zero duplicates. With ni27se 5484/0. Standalone
+  Gamebryo and CRT checks passed. Strict ncmp27zux -> zuy 179 -> 177
+  duplicate names (312 -> 310 reports); 117048 unresolved, 1383
+  startup unresolved unchanged, no additions. LNK1120 remains.
+  Next: NiControllerManager wrappers and sequence activation.
+  Link log SHA256: b1c08c460892d031112a6c512a81012679d44e6d2d58a4eb9671998e392de886.
