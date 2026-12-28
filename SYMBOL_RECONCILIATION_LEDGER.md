@@ -10817,3 +10817,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four objects outside the libraries. No mapped definition lost; retained E0AFE0 math unchanged. test_x86_display_sphere /Od and /O2: three radii including zero, native rotation, construction, virtual dispatch, subdivision and array resize with an instrumented heap; each produced 312 vertex slots and 320 triangles, indices in range, all radii within tolerance, no live allocations after deletion. Convex and shape builder regressions passed both modes; CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,554 -> 115,548 unresolved (-6, none added), 146,081 mentions. Zero duplicate names or reports, same 1,388 startup blockers. Still LNK1120. No in-game rendering test. Next: connect the shape builder stack, array growth and allocator boundaries.
   Link log SHA256: b36aad13f30ae2b17a60130355a6870f2bd6c27110326cd07e7583e4a304c479.
+
+### 2026-12-28: Win32 shape builder array and stack allocation
+
+* DDFD10: use the shared router for the allocator at +10 and the stack next pointer at +0. Temporary point storage rounds to 128 bytes; DE0953 restores the previous pointer before the backing-array release check. C908C0 reserves element capacity and C90940 grows the append path. DDFCD0 still references a different router declaration.
+* One object outside the libraries. Retained mapped dispatch and verified shared allocator relocations. test_x86_builder_arrays /Od and /O2 passed nested 8/9 element spans, restore order, zero-size growth, borrowed-to-owned transfer, reallocation and heap balance. Sphere and shape-builder tests passed both modes. CRT checks and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,548 -> 115,546 unresolved (-2, none added), 146,078 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains. Next: DDFCD0, DDFBC0 and DE10E0 for the separate original-format user shape registry.
+  Link log SHA256: bf6becfb0442767e313eb23fe58153e2f65b31e60e6327b54312b926d5285f9c.
