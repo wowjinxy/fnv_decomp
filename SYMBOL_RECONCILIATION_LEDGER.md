@@ -11299,3 +11299,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Eight units rebuilt. Init instructions unchanged, 11 callback relocations corrected; eight adapters each call their specific previously compiled target. /Od and /O2 exercised the dispatcher, half-space/sphere and both union paths with test shapes: strict miss vs touching at t=1, reversed order and velocity, empty group, later-child hit indices, and no write on miss passed. CRT, RTTI and standalone Gamebryo passed; no modular inputs changed.
 * Strict Win32 3,020 inputs: 114,701 -> 114,692 unresolved (-9), 144,950 -> 144,941 mentions. Startup 1,283 -> 1,275 (-8); no additions, zero duplicates. Still LNK1120. Next: check the triangle and pair-find return paths, including the normal outputs on the swapped path.
   Link log SHA256: 4235f9c9778935e0399f5e5f3b831d854bacf4adf925c092b33e32ed9340e5e7.
+
+### 2026-12-28: Win32 startup — collision contact dispatch
+
+* E9EB2F/E9EBBF call E9C950, pop ten words and check AL. Give both recursive handlers the same typed Boolean contact signature. Forward shape/velocity pairs and swap output normals on fallback. Nine E98FF0 relocations corrected (union-other/union-union, half-space vs sphere, box and half-space). Other handlers and all unrelated object code retained.
+* PC E9D439 and E9D448 branch over normal writes when disabled but E9D49C still multiplies the radius by the caller's second normal. Preserve this behavior; regression seeds distinct normal vectors and verifies both orders. Eight units rebuilt. /Od and /O2 contact, pair and table tests passed (hit/miss, time, point, swapped normals, union results, dispatch, stream and shutdown). CRT, RTTI and standalone Gamebryo passed; no modular inputs changed.
+* Strict Win32 3,020 inputs: 114,692 -> 114,685 unresolved (-7), 144,941 -> 144,934 mentions. Startup 1,275 -> 1,270 (-5); no additions, zero duplicates. Still LNK1120. Next: E9CA10 and E9CA50 Boolean triangle dispatch and their two recursive calls.
+  Link log SHA256: bc3f73915ddce1b26f68eb552fd6874f3425e817de5e1265ed272e7853432d34.

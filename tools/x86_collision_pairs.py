@@ -64,6 +64,8 @@ def collision_pairs(text, path):
         text = edit(text, 'bool __cdecl NiBoundingVolume_TestIntersect(float, void*, void*, void*, void*);\n', '')
     if path in (STAGING + suffix + '.cpp' for suffix in (
             '', '_rtm_variant', '_noehsc_variant', '_ehsc_noehsc_variant')):
+        if path != DISPATCH:
+            text = HEADER + text
         text = edit(text, '(float, void*, unsigned int, void*, unsigned int);',
                     '(float, void*, void*, void*, void*);')
         text = edit(text, 'bool __cdecl NiBoundingVolume_TestIntersect(float fTime, void* kBV0, '

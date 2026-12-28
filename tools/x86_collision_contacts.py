@@ -1,0 +1,69 @@
+"""Win32 E9C950 contact dispatch and the corresponding E98FF0 table entries."""
+import re
+from x86_collision_pairs import DISPATCH, HALF, OWNER, STAGING
+from x86_doors import edit
+
+
+SLOTS = (
+    ((24, 25, 26, 27, 29), 'NiUnionBV_UnionOtherFindIntersect', 'FindUnionOther'),
+    ((28,), 'NiUnionBV_UnionUnionFindIntersect', 'FindUnionUnion'),
+    ((30,), 'NiHalfSpaceBV_HalfSpaceSphereFindIntersect', 'FindHalfSphere'),
+    ((31,), 'NiHalfSpaceBV_HalfSpaceBoxFindIntersect', 'FindHalfBox'),
+    ((35,), 'IntersectPlanes', 'FindHalfHalf'),
+)
+
+ARGUMENTS = ('float fTime, void* {a}, void* {v}, void* {b}, void* {w}, '
+             'float* fIntrTime, void* kIntrPt, bool bCalcNormals, void* kNormal0, void* kNormal1')
+
+
+def replace_once(text, pattern, replacement):
+    text, count = re.subn(pattern, replacement, text, flags=re.MULTILINE)
+    if count != 1:
+        raise ValueError(f'Expected one contact pattern {pattern!r}, got {count}')
+    return text
+
+
+def collision_contacts(text, path):
+    if path == OWNER:
+        for indices, name, entry in SLOTS:
+            text = edit(text, f'void __cdecl {name}();\n', '')
+            for index in indices:
+                text = edit(text, f'b[{index}] = {name};',
+                            f'b[{index}] = reinterpret_cast<PFN>(FnvCollision::{entry});')
+        return text
+    if path == HALF:
+        return text + '\n#include "fnv_win32_collision_contacts.inl"\n'
+    if path not in (STAGING + suffix + '.cpp' for suffix in (
+            '', '_rtm_variant', '_noehsc_variant', '_ehsc_noehsc_variant')):
+        return text
+
+    text = replace_once(text, r'^typedef int\s*\(__cdecl\s*\*\s*FUN_00e9c950_handler\)\([^;]+\);',
+                        'using FUN_00e9c950_handler = FnvCollision::Contact*;')
+    text = replace_once(text, r'^bool __cdecl DispatchPairHandler\([^;()]+\);\n', '')
+    text = replace_once(text, r'^extern "C" bool __cdecl E9C950_probe\([^;()]+\);\n', '')
+    args = ARGUMENTS.format(a='first', b='second', v='kVel0', w='kVel1')
+    text = replace_once(text, r'^int DispatchPairHandler\([^()]+\)',
+                        f'bool __cdecl DispatchPairHandler({args})')
+    if path == DISPATCH:
+        text = edit(text, '    int iFirstKey = kBV0->Slot3() * 3;',
+                    '    auto* kBV0 = static_cast<FUN_00e9c950_cls_key*>(first);\n'
+                    '    auto* kBV1 = static_cast<FUN_00e9c950_cls_key*>(second);\n'
+                    '    int iFirstKey = kBV0->Slot3() * 3;')
+        text = edit(text, 'E9C950_probe', 'DispatchPairHandler', 2)
+
+    # Both recursive union entries call E9C950 with actual item pointers.
+    # Keep their local array views while accepting the exact callback type.
+    for _, name, entry in SLOTS[:2]:
+        both = entry == 'FindUnionUnion'
+        first = 'E9EB60_Item' if both else 'FNVItemHolder'
+        args = ARGUMENTS.format(a='lhs', b='rhs' if both else 'kABV1', v='kV0', w='kV1')
+        signature = f'bool __cdecl FnvCollision::{entry}({args})'
+        pattern = rf'^bool __cdecl {name}\([^()]+\)'
+        if path != DISPATCH:
+            text = replace_once(text, pattern + r';\n', '')
+            continue
+        body = signature + '\n{\n    auto* kABV0 = static_cast<' + first + '*>(lhs);'
+        if both:
+            body += '\n    auto* kABV1 = static_cast<E9EB60_Item*>(rhs);'
+        text = replace_once(text, pattern + r'\n\{', body)
+    return text

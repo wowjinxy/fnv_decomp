@@ -13,6 +13,12 @@ namespace FnvCollision
     bool __cdecl HalfHalf(float, void*, void*, void*, void*);
     bool __cdecl UnionOther(float, void*, void*, void*, void*);
     bool __cdecl UnionUnion(float, void*, void*, void*, void*);
+
+    // E9C950 forwards both normal outputs, even when not requested.
+    using Contact = bool __cdecl(float, void*, void*, void*, void*, float*, void*, bool, void*, void*);
+    Contact FindHalfSphere, FindHalfBox, FindHalfHalf;
+    Contact FindUnionOther, FindUnionUnion;
 }
 
 bool __cdecl NiBoundingVolume_TestIntersect(float, void*, void*, void*, void*);
+FnvCollision::Contact DispatchPairHandler;
