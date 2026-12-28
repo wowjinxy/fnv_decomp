@@ -11,6 +11,13 @@
 // Test boundaries only: neither rendering nor a complete simulation is started.
 int hkProcess::GetOperationType() { assert(false); return -1; }
 void hkpSimulationIslandViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+void hkpContactPointViewer::postSimulationCallback(hkpWorld*) { assert(false); }
+
+struct TestContact : hkpContactPointViewer {
+    explicit TestContact(void* contexts) : hkpContactPointViewer(contexts, nullptr) {}
+    void vf03() override { assert(false); }
+};
+static_assert(sizeof(TestContact) == 0x34);
 
 using namespace FnvPhysics;
 struct WorldFixture {
@@ -47,7 +54,14 @@ struct Heap : bhkMemoryAllocator {
     void* owner = nullptr;
     void* blocks[2]{};
     int releases = 0;
+    void* contact = nullptr;
+    int contactFrees = 0;
     void blockFree(void* p, int bytes) override {
+        if (p && p == contact) {
+            assert(bytes == sizeof(TestContact));
+            ++contactFrees;
+            contact = nullptr;
+        }
         if (p && p == owner) {
             assert(bytes == 0x48 && releases == 2);
             owner = nullptr;
@@ -115,11 +129,43 @@ static void check(Heap& heap) {
     DAT_01269cd0 = nullptr;
 }
 
+static void checkContacts(Heap& heap) {
+    for (int slot = 0; slot < 4; ++slot) {
+        ContextFixture ctx(ContextFixture::physics);
+        WorldFixture a, b;
+        ctx.worlds.pushBack(a.get());
+        ctx.worlds.pushBack(b.get());
+        hkProcessContext* entry = ctx.entry();
+        hkProcessFactory::Contexts contexts(&entry, 1, 1);
+        auto* viewer = new TestContact(&contexts);
+        heap.contact = viewer;
+        hkProcess* process = viewer;
+        WorldObserver* observer = viewer;
+        hkpWorldPostSimulationListener* post = viewer;
+        assert((char*)process == (char*)viewer + 8);
+        assert((char*)observer == (char*)viewer + 0x20);
+        assert((char*)post == (char*)viewer + 0x28);
+        process->init();
+        assert(ctx.getReferenceCount() == 2 && ctx.observers[0] == observer);
+        assert((*a.list)[0] == post && (*b.list)[0] == post);
+        switch (slot) {
+        case 0: delete static_cast<hkpContactPointViewer*>(viewer); break;
+        case 1: delete process; break;
+        case 2: delete observer; break;
+        case 3: delete post; break;
+        }
+        assert(!heap.contact && heap.contactFrees == slot + 1);
+        assert(!(*a.list)[0] && !(*b.list)[0]);
+        assert(!ctx.observers.getSize() && ctx.getReferenceCount() == 1);
+    }
+}
+
 int main() {
     hkMemoryRouter router;
     Heap heap;
     router.setHeap(&heap);
     hkMemoryRouter::replaceInstance(&router);
     check(heap);
+    checkContacts(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }

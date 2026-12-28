@@ -11,7 +11,7 @@ from test_vector_checks import release_image
 from x64_hk_debugger import WORLD, CONTEXT
 from x64_sources import prepare_selected_tree
 from x86_havok_listeners import DTOR, FILTER, TREE
-from x86_island_viewer import SOURCES, POST, CLIP
+from x86_island_viewer import SOURCES, POST, CLIP, CONTACT
 
 
 def run():
@@ -37,6 +37,9 @@ def run():
         methods += function((inc / 'fnv_native_world_border.inl').read_text(),
                             'void hkpWorld::hkpWorld_addWorldPostSimulationListener(')
         methods += worlds[worlds.index('namespace FnvPhysics {'):worlds.index('// @fnv 0x00cd2530')] + '}\n'
+        contact = (tree / CONTACT).read_text()
+        methods += '#include "hkpContactPointViewer.h"\n'
+        methods += contact[contact.index('#include "fnv_win32_contact_callbacks.inl"'):contact.index('extern "C"')]
         (temp / 'methods.inl').write_text(methods, encoding='latin1')
         support = native_support(cl, env, temp, tree, reflection=False)
         support.append(compile_support(cl, env, temp, 'fnv_native_havok_process', (inc,), cxx=True,

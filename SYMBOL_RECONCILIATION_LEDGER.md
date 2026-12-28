@@ -10621,3 +10621,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 tested the generated callbacks and node lookup with a recording tree: disabled, swap/pop, FFFF sentinel, nonzero high word, two listener offsets. Actual D9C7D0 deletion, remaining manager vtable reconstruction and full runtime integration still pending. Neither unit is in the modular archives.
 * Strict Win32: 116100 -> 116091 unresolved (146858 mentions), 35 -> 34 reports for one duplicate name, zero additions, 1388 identical startup blockers. CRT and standalone Gamebryo (0/0) passed. Next: contact point viewer deletion.
   Link log SHA256: 50678513e6adcd88488a9868caef6944d43b9b3c2fddf2e4a61bd1011f54de10.
+
+### 2026-12-28: Win32 contact viewer deleting entries
+
+* The actual contact viewer (2467) emits the four deleting entries: D68910 and the -8/-20h/-28h secondary adjustors at D68830/D68900/DE3040. PC and COFF agree on the virtual slots, destructor and conditional viewer heap free (size word at +4). Superseded the unrelated no-argument staging shells in 2823/2856; no external users of those shells. All 1244 retained routines across the three units have unchanged instructions and normalized relocations.
+* /Od and /O2 island and contact runtime checks passed: real viewer/world base, heap, context ownership, two world listener lists, deletion through all four interfaces, one sized free per allocation. Rendering not exercised. No archive member changed.
+* Strict Win32: 116091 -> 116081 unresolved (146848 mentions), 34 -> 32 duplicate reports on the same name, no additions, unchanged 1388 startup blockers. CRT passed and standalone Gamebryo 0/0. Next: reader COM forwarding.
+  Link log SHA256: f04ab58cd4f4870ad4b5c5ad192d129a1ed5eb2907da235a66f1d5123d1bfeaf.

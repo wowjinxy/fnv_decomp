@@ -39,6 +39,7 @@ from x86_blur_entries import blur_entries
 from x86_mesh_secondary import mesh_secondary
 from x86_phantom_world import phantom_world
 from x86_aabb_removal import aabb_removal
+from x86_contact_deletion import contact_deletion
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -564,6 +565,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = point_storage(text, path)
     text = trivial_arrays(text, path)
     text = island_viewer(text, path)
+    text = contact_deletion(text, path)
     text = form_secondary(text, path)
     text = av_flags(text, path)
     text = shader_maps(text, path)
