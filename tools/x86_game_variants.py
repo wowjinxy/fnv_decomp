@@ -31,6 +31,29 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path == 'src/bsshader/bsshaderpplightingproperty.cpp':
+        # 00B67380 clears array entries. Its local release-only body
+        # cannot serve non-null assignments in other translation units.
+        return edit(text, 'inline GO& GO::operator=(void* value) { if (m_pObject != value) { '
+                    'if (m_pObject) static_cast<NiRefObject*>(m_pObject)->DecRefCount(); '
+                    'm_pObject = value; } return *this; }', '')
+    if path == 'src/bsmenu/tileimage.cpp':
+        # 0066B0D0 is shared by one-slot intrusive owners, not only textures.
+        # 00401970 releases the old object before 0040F6E0 retains the new one.
+        body = definition(text, 'inline GO& GO::operator=(void* pObject)')
+        shared = edit(body, 'inline GO&', 'GO&')
+        shared = edit(shared, '((NiTexture*)m_pObject)', 'static_cast<NiRefObject*>(m_pObject)', 2)
+        return edit(text, body, 'static_assert(sizeof(GO) == sizeof(void*));\n' + shared)
+    if path == 'src/fallout/interface/menus/caravanmenu.cpp':
+        # 00740F30: only the local accumulator is owning. Preserve the
+        # borrowed camera read and the unrelated GO integer conversions.
+        text = edit(text, definition(text, 'GO& GO::operator=(void* value)'), '')
+        text = edit(text, '    GO animation((int)_FUN_004b7210()->RaceSexMenu_GetProjectorFile());',
+                    '    NiPointer<NiRefObject> accumulator(reinterpret_cast<NiRefObject*>(\n'
+                    '        _FUN_004b7210()->RaceSexMenu_GetProjectorFile()));')
+        text = edit(text, '(AnimIdle*)animation.operator unsigned int()',
+                    'reinterpret_cast<AnimIdle*>(accumulator.m_pObject)', 2)
+        return edit(text, '    animation.operator=(0);', '    accumulator = nullptr;')
     if path == TES + 'objectacti_o2_variant.cpp':
         # TESFurniture already emits the 00511940 (-0x3C) deleting-dtor
         # adjustor with 005104F0. This emission-only ctor omits the ACTI

@@ -9907,3 +9907,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 988/1001/1053/1060/1083; none in the eight libraries or Gamebryo probe. All 481 retained data-handler routines keep their code; only two base getter calls and two source-path diagnostics differ after anonymous-label normalization. Win32 test_x86_reference_visibility /Od and /O2 passed eight base/presence/own-flag combinations. CRT and Gamebryo passed.
 * Strict 3,020 objects: 116,699 -> 116,698 unresolved (148,106 mentions), 89 -> 87 duplicate names, 178 -> 176 reports. No additions, same 1,391 startup unresolved, both startup duplicates eliminated. Next: GO assignment in TileImage vs CaravanMenu and other shared call sites.
   Link log SHA256: 98c36f2794398081918cf410f188c6fc2f13519c0950e829e1b84501f2a7bc4d.
+
+### 2026-12-27: Win32 shared intrusive assignment, Caravan accumulator
+
+* Of 114 original GO assignments in 84 routines across 53 objects, 82 routines matched exact 0066B0D0 call counts; SlotMachineMenu has the two matching global writes at 007C096A/76 plus a separate reel path. The shader array releases inline at 00B673FF and clears after the virtual delete. Use 99's full release/store/retain owner with NiRefObject, not 139's release-only helper or 457's zero store. Caravan 00740F30 takes and drops a temporary accumulator reference (00633C90, 0066B0D0, 0045CEC0).
+* Only the assignment and Caravan draw changed among 209 retained routines. test_x86_go_assignment.py /Od and /O2 passed against NiRefObject and NiMemObject libraries. CRT and independent Gamebryo passed. Rebuilt BSMenu and BSShader: 255 combinations duplicate-free; 64 shader-without-menu subsets now import the shared assignment. Eight libraries and combined sets unchanged (5,571 and 5,464 unresolved).
+* Strict 3,020 objects: 87 -> 86 duplicate names (176 -> 175 reports), no additions. Same 116,698 unresolved and 148,106 mentions. Last depth-six startup duplicate cleared; 1,391 unresolved remain there. Not a runnable game. Next: flag masks, string-array append and sorted bone subsets.
+  Link log SHA256: 1fdf5463bda21cef123a2ec1e6b9d78b122c10507349d5ff8088e6df65aa1aa1.
