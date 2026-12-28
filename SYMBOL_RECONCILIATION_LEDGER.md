@@ -11110,3 +11110,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt four non-library files. Eleven methods changed after resolving local labels; no other code changes or external entry losses. test_x86_task_counts.py /Od and /O2 passed on extracted methods with instrumented storage: array stride, adjacent words, grass getter guard/null/live, task retain and pair self/release/replacement. Verified 54 RTTI links, CRT checks and Gamebryo 14.
 * Strict Win32 3,020 inputs: 115,171 -> 115,166 unresolved (-5, none added), 145,514 -> 145,503 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: remaining 00FDF1C0/4 users in controller sequence, D3D, shader and particle units.
   Link log SHA256: 2db8857fafed94b3f6470340766ede7ce7f072618d214deb2913b58335929132.
+
+### 2026-12-28: Win32 task-map lifetimes and separate scene releases
+
+* PC 00C40910, 00C41050, 00C42560, 00C41AC0, 00C41F40 and 00C41FE0 use the BSTask<__int64> counter at +8. The 0044DD60 release calls the slot-zero deleting destructor only at zero. Bind these specific views; leave other ObjA aliases outside this change. At 00C46A40 the scene pointer at +AC instead owns a +4 count with a slot-one final release.
+* Recompiled both C40000 variants outside the 22 libraries. COFF inspection: the new retain/release helpers agree byte for byte across both objects; only the old C41RefObject inline decrement body retired. Win32 /Od and /O2 task_reference and refcount_calls passed guard, self-assignment, final release order, null and adjacent-word checks. Verified CRT, 54 RTTI chains and the independent 14-provider Gamebryo link.
+* Strict Win32 3,020 inputs: 115,166 -> 115,162 unresolved (-4, none added), 145,503 -> 145,493 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: check the remaining task release callers against 0044DD60 and distinguish them from scene releases.
+  Link log SHA256: d97d4eb2e66d167c3cd8b3c7437e762f312c9fc6cc47fdccd4a85850919367ac.
