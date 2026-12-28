@@ -203,7 +203,54 @@ HELPERS = (
 )
 
 
+# VC9 used a small driver to make the compiler emit each adjustor.
+# The corresponding non-variant owns it. Match the *whole* layout,
+# virtual slots and constructor, not just the repeated class name.
+ADJUSTOR_COPIES = (
+    ('src/havok/physics/collide/shape/compound/collection/hkpshapecollection_gs_ehsc_nogs_noehsc_variant.cpp',
+     '00cf57d0', 'a1aaa8ede19845c62f27ecae6f33e61b38a98a266f4481da2b1fff1fb0eef311'),
+    ('src/havok/physics/dynamics/world/hkpworld_rtm_variant.cpp',
+     '00c98330', '89ed468be1ed7409242c2c3f3f7933347195845a5a5a561bbb49279455bf392e'),
+    ('src/havok/physics/utilities/visualdebugger/viewer/collide/hkpshapedisplayviewer_gs_ehsc_nogs_noehsc_variant.cpp',
+     '00d661f0', 'a77b0cad7dcfdd8fd6ba4f5d695ca5d89c209b24dc9a2401bced2949599b1daa'),
+    ('src/staging/blk_006e0000_od_iso_variant.cpp',
+     '006e3f10', 'a71e8b0f76ac65f3d946c466a9736eb1757eb1f4c99536fd07519d5a2615e32c'),
+    ('src/staging/blk_00d40000_o2_rtm_variant.cpp',
+     '00d57110', 'dd7f0a1c98610aa67c42ec36bf8f69bdd2bb1cbac0f954e2784dcda132e5ab26'),
+    ('src/staging/blk_00d60000_o2_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
+     '00d68830', 'a264ab83e42a36daeed33a9b7e41cf0b837b36e42254f224b5b0f36e75331580'),
+    ('src/staging/blk_00d60000_o2_rtm_variant.cpp',
+     '00d68830', 'a264ab83e42a36daeed33a9b7e41cf0b837b36e42254f224b5b0f36e75331580'),
+    ('src/staging/blk_00de0000_o2_gs_ehsc_nogs_noehsc_variant.cpp',
+     '00de3040', '9cfda1dbec8126f5cb57c37c90e0d83791d29c6fa9f817b827b69f5993935c2f'),
+    ('src/havok/physics/utilities/visualdebugger/viewer/collide/hkptoicountviewer_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
+     '00d68200', 'e6bc5a34882c0a2098827a3c6c1b81e0b43bc4a29d482f29b10c76d113f4508c'),
+    ('src/staging/blk_00de0000_o2_gs_ehsc_nogs_noehsc_variant.cpp',
+     '00dff450', 'e87f4d73c3674f5188ead24dee2e0983f4cf4cd0e0c43149b05c8538cbd5939d'),
+    ('src/havok/physics/dynamics/world/util/aabbtree/hkpaabbtreeworldmanager_rtm_variant.cpp',
+     '00d089c0', 'a0ea2955591b2b8036f65f13d5fbb8e5a91e13ea51cef7e1b84ff580858ba499'),
+)
+
+
+def remove_adjustor_copy(text, address, digest):
+    if address == '00dff450':
+        first, last = 'struct AdjPrim {', 'static AdjDerived g_adjThunk;'
+    elif address == '00d68200':
+        first, last = 'struct AdjPrimaryBase\n', definition(text, 'AdjDerived::AdjDerived()')
+    else:
+        first, last = 'struct PrimaryBase\n', definition(text, 'Derived::Derived()')
+    end = text.index(last) + len(last)
+    start = text.rindex(first, 0, end)
+    block = text[start:end]
+    if sha256(block.encode()).hexdigest() != digest:
+        raise ValueError('Changed secondary adjustor driver at ' + address)
+    return edit(text, block, '')
+
+
 def mapped_copies(text, path):
+    for variant, address, digest in ADJUSTOR_COPIES:
+        if path == variant:
+            text = remove_adjustor_copy(text, address, digest)
     if path == 'src/fallout_shared/bgsentrypointfunction_ctx_variant.cpp':
         # The case-insensitive local header also defines 5E6C30. The
         # loader only needs the declarations. Use the real component

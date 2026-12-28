@@ -10014,3 +10014,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_hdr_downsample passed /Od and /O2 for both deleting slots and non-deleting destruction with instrumented bases and allocator. Rebuilt 174 and BSShader: 255 combinations duplicate-free with no added names. Eight libraries 5,571 -> 5,567 unresolved; with Gamebryo 5,464 -> 5,460. Standalone Gamebryo and CRT checks passed.
 * Strict link: 116,652 -> 116,648 unresolved (147,668 mentions), 65 -> 64 distinct duplicates (135 -> 134 reports), 1,391 startup unresolved. No additions. Next: redundant secondary adjustor drivers emitted by multiple compiler variants.
   Link log SHA256: abccf4c120199a8ade4c2a0a3a0ae8d6c3f0f38dd631d0c20c102c0191f02b48.
+
+### 2026-12-27: Win32 secondary adjustor copies in compiler variants
+
+* Matched eleven redundant emission blocks against their non-variant owners, including base fields, constructors, virtual targets, emitted instructions and relocations. Pin the complete reviewed blocks for Win32 only. The DE staging variant also repeated an internal static whose only use was constructing the driver; its owner remains intact.
+* Rebuilt 2146, 2335, 2357, 2478, 2481, 2675, 2820, 2824, 2827 and 2857 outside the archives. No mapped entry lost. All 282 retained routines unchanged. CRT ownership, callback relocations, runtime initialization and standalone Gamebryo passed.
+* Strict link: 134 -> 123 duplicate reports, 147,668 -> 147,636 unresolved mentions. Same 64 distinct duplicate names, 116,648 unresolved names and 1,391 startup blockers. No added names. Next: 004FD420 projectile test vs constant false in staging.
+  Link log SHA256: d63dbb4cbdd502b206931d8b21e99c6ff3ebd14545f5141d3bb28f52d47122f7.
