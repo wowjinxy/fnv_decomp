@@ -11306,3 +11306,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * PC E9D439 and E9D448 branch over normal writes when disabled but E9D49C still multiplies the radius by the caller's second normal. Preserve this behavior; regression seeds distinct normal vectors and verifies both orders. Eight units rebuilt. /Od and /O2 contact, pair and table tests passed (hit/miss, time, point, swapped normals, union results, dispatch, stream and shutdown). CRT, RTTI and standalone Gamebryo passed; no modular inputs changed.
 * Strict Win32 3,020 inputs: 114,692 -> 114,685 unresolved (-7), 144,941 -> 144,934 mentions. Startup 1,275 -> 1,270 (-5); no additions, zero duplicates. Still LNK1120. Next: E9CA10 and E9CA50 Boolean triangle dispatch and their two recursive calls.
   Link log SHA256: bc3f73915ddce1b26f68eb552fd6874f3425e817de5e1265ed272e7853432d34.
+
+### 2026-12-28: Win32 startup — triangle callbacks
+
+* E9EAB0 and E9EC69 call E9CA10 and E9CA50, restore 28 and 48 stack bytes respectively, and test AL. Restore Boolean results for both paths, typed velocity/vertex pointers, and contact outputs. Bind the two union, two box and half-space test entries from E98FF0. Leave other slots for separate dependency checks.
+* Rebuilt eight Win32 units. Five relocations changed in the otherwise identical initializer. Verified the box and half-space targets, recursive union calls and two dispatch table reads. /Od and /O2 exercised both production dispatchers and both union loops, using leaf fixtures to test argument order, zero/one/multiple children, first hit and miss result preservation. CRT, RTTI and standalone Gamebryo passed; no modular inputs changed.
+* Strict 3,020-input Win32 link: 114,685 -> 114,678 unresolved (-7), 144,934 -> 144,927 mentions. Startup 1,270 -> 1,265 (-5); no additions, zero duplicates. Still LNK1120. Six batches since 12f5fba6: -68 startup and -118 unresolved. Next: verify the sphere conversion object at 0126FA68, including its real CRT lifetime, before replacing any of its five unresolved field names.
+  Link log SHA256: c5a2f702769b79a4185cd5a3969a1bbb9c548b7f6a88056b55d0d8009ecfbd3c.

@@ -74,6 +74,7 @@ from x86_media_access import media_access
 from x86_collision_tables import collision_tables
 from x86_collision_pairs import collision_pairs
 from x86_collision_contacts import collision_contacts
+from x86_collision_triangles import collision_triangles
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1546,6 +1547,7 @@ def port_source(source, relative, arch='x64'):
         result = collision_tables(result, relative)
         result = collision_pairs(result, relative)
         result = collision_contacts(result, relative)
+        result = collision_triangles(result, relative)
     return result
 
 
