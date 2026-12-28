@@ -16,7 +16,7 @@ struct Core {
     virtual void* CreateInterface(unsigned int index) = 0;
     virtual void OnPush() = 0;
     virtual void OnPop() = 0;
-    virtual unsigned int Count() = 0;
+    virtual unsigned int Count() const = 0;
     Node* volatile head;
     Node* volatile tail;
     unsigned int retireLimit;
@@ -28,6 +28,7 @@ struct Queue : Core {
     RecursiveSpinLock lock;
     void Push(void* const& body);
     bool Pop(void** out);
+    void RemoveAll(bool destroying);
 };
 struct Worker {
     Queue* queue;

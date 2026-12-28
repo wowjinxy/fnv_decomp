@@ -1,5 +1,6 @@
 """Win32 navigation obstacle queues, not the owning I/O task specialization."""
 from x86_doors import block, edit
+from x86_obstacle_reset import managers, reset, reset_calls
 
 MANAGER = 'src/fallout_shared/pathfinding/navmeshobstaclemanager.cpp'
 DEACTIVATE = 'src/fallout_shared/pathfinding/navmeshobstaclemanager_nogf_variant.cpp'
@@ -162,7 +163,7 @@ void FnvThreadInterface::Manager::DestroyObstacleEntries()
 
 def obstacle_queue(text, path):
     if path == MANAGER:
-        text = manager(text)
+        text = reset_calls(manager(text))
     elif path == DEACTIVATE:
         text = block(text, 'struct S006c4ad0_Queue\n', 'struct S006c4ad0_Body\n', '')
         text = block(text, '    S006c4ad0_Queue queueA0;', '    S006c4ad0_Map mapE0;',
@@ -177,7 +178,7 @@ def obstacle_queue(text, path):
         queue.Pop(&borrowed);
         auto* body = static_cast<S006c4ad0_Body*>(borrowed);''')
     elif path == WORKER:
-        text = worker(text)
+        text = reset(worker(text))
     elif path == SCAN:
         text = block(text, 'void* CopyMemoryBlock(void* dst, const void* src, unsigned int size);',
                      'void __cdecl SetMode664(', '''// @fnv 0x006c7610
@@ -211,5 +212,5 @@ void FnvObstacleQueue::Worker::Scan()
 
 ''')
     else:
-        return text
+        return managers(text, path)
     return HEADER + text

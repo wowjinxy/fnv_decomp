@@ -21,6 +21,7 @@ struct Manager {
     void Initialize(unsigned int count);
     void DestroyTaskEntries();
     void DestroyObstacleEntries();
+    void* DisposeObstacle(unsigned int flags);
 };
 struct Owner {
     virtual void Reserved() = 0;

@@ -11180,3 +11180,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 006C7560/7610 retire and scan detached nodes, with the +4 link only after clearing the borrowed pointer. 006C74A0 drains workers before returning their TLS index. /Od and /O2 passed separate add/remove paths, TLS reuse, stale tails, hazard retention, final disposal, atomic exchange and I/O regressions. Compared all eleven rebuilt non-archive objects.
 * Strict Win32 3,020 inputs: 115,112 -> 115,095 unresolved (-17, none added), 145,425 -> 145,405 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT and RTTI passed; standalone 14-provider Gamebryo remains clean. Still LNK1120. Next: wire 006C71A0 and confirm obstacle reset ownership.
   Link log SHA256: 05452f3c4d29acd1bebf1c2f0e6a763737f53fb02df10f46b19f2ebcd90d617f.
+
+### 2026-12-28: Win32 rigid-body queue construction and reset
+
+* 006C033F/0355 construct +60/+A0 queues with (7,8). Verified both constructor relocations, manager +14, count +18, lock +20 and five PC vtable targets at 0106C674. Implement the BSMain queue specializations and empty pair constructors, use the existing 006C73B0 manager and share its declaration. 006C65B0 allocates a 20-byte worker with hazard slots 2i and 2i+1.
+* 006C0BE3/0BF3 reset each queue, 006C6680 tears down. Invoke 006C71A0 to drain workers and free manager storage before node disposal. Tested actual BSMain constructors and methods /Od and /O2, last worker pair, eighth-node scan, reset vs teardown, reuse and independent TLS, plus existing task queue and TLS checks.
+* Thirteen objects rebuilt, 255 library combinations plus eight with Gamebryo unchanged and duplicate-free (5,519 / 5,412). Strict Win32 3,020 inputs: 115,095 -> 115,077 unresolved (-18, none added), 145,405 -> 145,385 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT, RTTI and standalone Gamebryo passed. Still LNK1120. Next: owning queued-reference operations 00449240/00449280.
+  Link log SHA256: 9a6ec629fbc97f1f58fcb7b4f5920748d062dd0a351f5a847049394323b2528d.

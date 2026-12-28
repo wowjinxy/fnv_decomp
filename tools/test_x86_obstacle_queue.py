@@ -5,13 +5,14 @@ from test_x86_thread_interface import bodies
 from x86_atomic_exchange import OWNER, EXTRA
 from x86_obstacle_queue import MANAGER, WORKER, SCAN
 from x86_thread_interface import MANAGER as TLS, LOADER, STRUCTURES
+from x86_curve_owners import definition
 
 
 def run():
     owner, model, flow = map(source, (OWNER, LOADER, 'src/fallout/interface/interface.cpp'))
     paths, worker = map(source, (MANAGER, WORKER))
     filename = source(STRUCTURES)
-    check('obstacle_queue', '\n'.join([
+    shared = '\n'.join([
         '#define WIN32_LEAN_AND_MEAN\n#define NOMINMAX\n#include <windows.h>\n#include <cassert>',
         '#include "fnv_win32_obstacle_queue.h"\n#include "MEM_CONTEXT.h"\n#include "AutoMemContext.h"',
         filename[filename.index('extern "C" const char kThreadSafeStructuresSourceFile'):],
@@ -31,8 +32,23 @@ def run():
         method(worker, 'void* FnvObstacleQueue::Worker::Dispose('),
         method(worker, 'void FnvThreadInterface::Manager::DestroyObstacleEntries()'),
         method(source(SCAN), 'void FnvObstacleQueue::Worker::Scan()'),
-        TEST,
-    ]), ('include/RecursiveSpinLock.h',))
+    ])
+    headers = ('include/RecursiveSpinLock.h',)
+    check('obstacle_queue', shared + '\n' + TEST, headers)
+    library = source('src/bsmain/threadsafestructures.inl')
+    check('obstacle_reset', shared + '\n' + '\n'.join([
+        '#include "fnv_win32_interface_manager.h"\n#include "LockFreeQueue.h"\nclass bhkRigidBody;',
+        definition(model, 'InterfacedClass::InterfacedClass()'),
+        method(source('src/unmapped/threadsafestructures.cpp'), 'InterfacedClass::~InterfacedClass()'),
+        method(source(TLS), 'unsigned int __cdecl _TlsAlloc()'),
+        worker[worker.index('using RigidQueue ='):worker.index('// @fnv 0x006d32c0')],
+        'template<> ' + method(library, 'ThreadInterfaceManager<LockFreeQueue<bhkRigidBody*>::QueueDeleteManagerTag>::ThreadInterfaceManager('),
+        method(worker, 'void* FnvThreadInterface::Manager::DisposeObstacle('),
+        method(worker, 'void FnvObstacleQueue::Queue::RemoveAll('),
+        method(worker, 'template<> RigidQueue::~LockFreeQueue()'),
+        'template<> ' + method(library, 'LockFreeQueue<bhkRigidBody*>::LockFreeQueue('),
+        RESET,
+    ]), headers + ('include/LockFreeQueue.h', 'include/InterfacedClass.h', 'include/LockFreeQueue_LockFreeQueueNode.h'))
 
 
 TEST = r'''
@@ -56,7 +72,7 @@ struct TestQueue final : Queue {
     }
     void OnPush() override { assert(lock.m_uiRecursionCount == 1); ++words18[0]; }
     void OnPop() override { assert(lock.m_uiRecursionCount == 1); --words18[0]; }
-    unsigned Count() override { return words18[0]; }
+    unsigned Count() const override { return words18[0]; }
     TestQueue() {
         words18[0] = 0;
         head = tail = new Node{};
@@ -108,6 +124,66 @@ int main()
         assert(!depth && pushes == 3);
     }
     assert(scans == 3 && !depth && a == 7 && b == 21);
+}
+'''
+
+
+RESET = r'''
+static int depth, scans, managers, workers;
+AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
+{
+    assert(n == 6 && track);
+    if (line == 0x95) {
+        assert(!strcmp(file, R"(..\BSMain\ThreadSafeStructures.h)"));
+        ++workers;
+    } else {
+        assert(file == kThreadSafeStructuresSourceFile);
+        if (line == 20) ++managers;
+        else if (line == 0xd0) ++scans;
+        else assert(line == 0xfd || line == 0x115 || line == 0x76);
+    }
+    ++depth;
+}
+AutoMemContext::~AutoMemContext() { assert(depth > 0); --depth; }
+struct RealPaths {
+    unsigned char prefix[0x60];
+    RigidQueue add{7,8}, remove{7,8};
+};
+static_assert(offsetof(RealPaths, add)==0x60 && offsetof(RealPaths, remove)==0xa0);
+int main()
+{
+    int a = 1, b = 2;
+    {
+        RealPaths paths;
+        auto& add = reinterpret_cast<FnvObstacleQueue::Queue&>(paths.add);
+        auto& remove = reinterpret_cast<FnvObstacleQueue::Queue&>(paths.remove);
+        assert(managers == 2 && !workers && add.manager->capacity == 7 && add.retireLimit == 8);
+        auto* last = static_cast<FnvObstacleQueue::Worker*>(paths.add.AllocateInterface(6));
+        assert(last->queue == &add && last->hp0 == add.hazards+12 && last->hp1 == add.hazards+13);
+        assert(!last->retiredCount && !last->retired);
+        delete last;
+        for (int i = 0; i < 8; ++i)
+            add.Push(&a);
+        remove.Push(&b);
+        assert(paths.add.GetCount()==8 && paths.remove.GetCount()==1 && workers==3);
+        void* out;
+        for (int i = 0; i < 8; ++i)
+            assert(add.Pop(&out) && out == &a);
+        assert(scans==1 && !paths.add.GetCount());
+        auto* slots = add.hazards;
+        auto* peer = TlsGetValue(remove.manager->tlsIndex);
+        add.Push(&a);
+        add.RemoveAll(false);
+        assert(!add.Count() && add.hazards == slots && add.head == add.tail && !add.head->body);
+        assert(add.manager->capacity == 7 && !add.manager->claimed && managers == 3);
+        assert(!TlsGetValue(add.manager->tlsIndex) && peer && peer==TlsGetValue(remove.manager->tlsIndex));
+        assert(remove.Pop(&out) && out == &b && !remove.Count());
+        add.Push(&a);
+        assert(workers == 4 && add.Pop(&out) && out == &a);
+        add.RemoveAll(false);
+        assert(!add.lock.m_uiRecursionCount && managers == 4 && !depth);
+    }
+    assert(a == 1 && b == 2 && managers == 4 && !depth && scans == 3);
 }
 '''
 
