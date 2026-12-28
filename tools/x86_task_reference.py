@@ -3,9 +3,38 @@ from x86_doors import block, edit
 
 TASKS = 'src/staging/blk_00c40000_od.cpp'
 VARIANT = 'src/staging/blk_00c40000_od_ob1_variant.cpp'
+ASSIGN = 'src/fallout/ai/middlehighprocess.cpp'
+DEQUEUE = 'src/fallout_shared/tessaveloadgame.cpp'
+CHILDREN = 'src/staging/blk_00c20000_od_ob1_variant.cpp'
+
+
+def queued_references(text, path):
+    if path == ASSIGN:
+        # 006F74F0 calls 0044DD60 and 0092C870. The neighboring clone
+        # reserver uses the same increment but a *different* destructor.
+        text = block(text, 'struct ObjA\n{', 'struct FUN_006f74f0_cls\n', 'struct ObjA;\n')
+        text = edit(text, 'p->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(p);')
+        prefix = 'FnvTaskReference::Release(p);\n        p = pObject;\n        if (p)\n            '
+        return edit(text, prefix + 'p->Model_IncManualRefCount();', prefix + 'FnvTaskReference::Retain(p);')
+    if path == DEQUEUE:
+        # All three output-replacement paths in 00C3EA60.
+        text = edit(text, '    void BSTask_int64_DecRefCount();\n', '')
+        return edit(text, 'output->p->BSTask_int64_DecRefCount();',
+                    'FnvTaskReference::Release(output->p);', 3)
+    # C3F960, C3D5E0, C3D980, C3F360, C3FFB0 and C3F4C0 via C3FE80.
+    text = edit(text, 'void __fastcall BSTask_int64_DecRefCount(void*);\n', '', 2)
+    text = edit(text, 'struct ObjA\n{\n    void BSTask_int64_DecRefCount();\n};\n', '')
+    text = edit(text, '    void BSTask_int64_DecRefCount();\n', '')
+    text = edit(text, 'm_pObject->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(m_pObject);')
+    text = edit(text, '((ObjA*)(*tmp))->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(*tmp);')
+    for ptr, count in (('*pItem.ptr', 1), ('ptr', 3), ('*out', 1)):
+        text = edit(text, f'BSTask_int64_DecRefCount({ptr});', f'FnvTaskReference::Release({ptr});', count)
+    return text
 
 
 def task_references(text, path):
+    if path in (ASSIGN, DEQUEUE, CHILDREN):
+        return '#include "fnv_win32_task_reference.h"\n' + queued_references(text, path)
     if path not in (TASKS, VARIANT):
         return text
     if path == TASKS:
@@ -34,6 +63,16 @@ def task_references(text, path):
         # C41F40 and C41FE0: pool and scratch references.
         text = edit(text, 'm_pObject->BSTask_int64_DecRefCount();',
                     'FnvTaskReference::Release(m_pObject);', 2)
+        # C41330 queue, C40680 via C41AC0/C41F40, C42B80 retired link.
+        text = edit(text, 'm_p->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(m_p);', 2)
+        text = edit(text, 'object->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(object);')
+        text = edit(text, '(*object)->BSTask_int64_DecRefCount();', 'FnvTaskReference::Release(*object);')
+        text = edit(text, '((C42Object*)m_00)->BSTask_int64_DecRefCount();',
+                    'FnvTaskReference::Release(m_00);')
+        text = edit(text, 'struct C42Object\n{\n    void BSTask_int64_DecRefCount();\n};\n', '')
+        for counter in ('refCount', 'count'):
+            field = f'    volatile long {counter};\n'
+            text = edit(text, field + '    void BSTask_int64_DecRefCount();\n', field)
         # C46A40 is NOT a task. Its scene reference uses +4 and virtual slot 1.
         text = edit(text, 'struct NodeRef\n{\n    virtual void v0();',
                     'struct NodeRef\n{\n    long refs;\n    virtual void v0();')

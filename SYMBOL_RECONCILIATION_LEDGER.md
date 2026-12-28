@@ -11117,3 +11117,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Recompiled both C40000 variants outside the 22 libraries. COFF inspection: the new retain/release helpers agree byte for byte across both objects; only the old C41RefObject inline decrement body retired. Win32 /Od and /O2 task_reference and refcount_calls passed guard, self-assignment, final release order, null and adjacent-word checks. Verified CRT, 54 RTTI chains and the independent 14-provider Gamebryo link.
 * Strict Win32 3,020 inputs: 115,166 -> 115,162 unresolved (-4, none added), 145,503 -> 145,493 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: check the remaining task release callers against 0044DD60 and distinguish them from scene releases.
   Link log SHA256: d97d4eb2e66d167c3cd8b3c7437e762f312c9fc6cc47fdccd4a85850919367ac.
+
+### 2026-12-28: Win32 queue output, queued children and retired map references
+
+* 006F74F0 and all three 00C3EA60 paths, 00C3D5E0 and 00C3F960 release via 0044DD60. 0092C870 increments at +8, but the adjacent 0092C8B0 clone-reserver assignment calls a distinct 004B0EF0 release; keep its type separate. Followed queue removal, child clear, retired references and map lookups through the PC helpers including C3FE80 and C41AC0/C41F40. Other callers still request the unqualified fastcall name.
+* Four Win32 inputs rebuilt, no emitted routine lost. Extended /Od and /O2 task_reference to cover real queue and process assignments, self-assignment, repeated clear, guard and final destruction. Both passed. CRT and 54 RTTI checks passed; Gamebryo 14 still links cleanly. No library member affected.
+* Strict Win32 3,020 inputs: 115,162 -> 115,157 unresolved (-5, none added), 145,493 -> 145,484 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: trace remaining fastcall task release declarations and distinguish the clone-reserver destructor.
+  Link log SHA256: 621ec403eae48311d77edaa2ecd778b0ce78546b1131d23b2735b7fae246d1c5.
