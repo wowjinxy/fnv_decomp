@@ -63,6 +63,16 @@ PINS = {
 
 
 def scene_owners(text, path):
+    if path == 'src/gamebryo2.2/corelibs/nimain/niavobject.cpp':
+        return text + '''
+// @fnv 0x00440460: the reference overload writes only the local translation.
+void NiAVObject::NiAVObject_SetTranslate(const NiPoint3& position)
+{
+    static_assert(offsetof(NiAVObject, m_kLocal) + offsetof(NiTransform, m_Translate) == 0x58 &&
+                  sizeof(NiPoint3) == 12, "Win32 local translation");
+    m_kLocal.m_Translate = position;
+}
+'''
     if path == 'include/NiAVObject.h':
         return edit(text, '    void EnsureWorldBound();',
                     '    void EnsureWorldBound();\n    void NiAVObject_SetAlwaysDraw(bool enabled);')

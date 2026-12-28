@@ -11391,3 +11391,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 004DEF90 -> 004DFFA0 releases the active prefix of the child array, preserving its buffer, capacity and growth policy and zeroing +A6/+A8. It does not write parent pointers as 00572160 does. Seven Win32 objects compiled; checked constructor references and slot offsets. test_x86_splatter.py /Od and /O2 passed sparse/shared children, two independent groups, disabled cleanup and repeated shutdown. CRT, 54 RTTI descriptors and standalone Gamebryo 14 passed; no Bethesda archive members changed.
 * Strict Win32 3,020 inputs: 114,514 -> 114,481 unresolved, 144,721 -> 144,683 mentions, six-step startup 1,214 -> 1,191 (7,345 sections). No additions or duplicates. NiSortAdjustNode(int) left startup only; six other callers remain. Still LNK1120. Next: 00440460 translation by const reference.
   Link log SHA256: 93accf3b57abec2d6300c7a7127426bdd00c262da3f97bd8d33e887ffab3b4a9.
+
+### 2026-12-28: Win32 startup — NiAVObject local translation
+
+* PC 00440460 copies exactly the three words of a const NiPoint3 reference to local translation +58, returning with ret 4. Matched all 40 relocations from 32 named caller ranges in 23 strict objects to the same number of direct PC calls per range, including 00877260 and both screen-effect initializers. Leave unrelated point layouts and camera-specific declarations separate.
+* The rebuilt NiAVObject adds just this external method. Inspected the three stores, offsets and stack cleanup (register allocation differs). test_x86_translate.py passed /Od and /O2: byte preservation outside +58..+63, self-copy, signed zero, subnormal and NaN payload. CRT and 54 RTTI checks passed; standalone Gamebryo 14 remains clean. No Bethesda archive members changed.
+* Strict Win32 3,020 inputs: 114,481 -> 114,480 unresolved, 144,683 -> 144,660 mentions, six-step startup 1,191 -> 1,190 (7,346 sections). No additions or duplicates. Still LNK1120. Next: verify the search-path factory registration and shader timer callback.
+  Link log SHA256: 49da678ec51dc5a617eb6c7d7f811cfccbc7c9c5447b3ca8767668e9ea001659.
