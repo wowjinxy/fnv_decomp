@@ -5,6 +5,22 @@ from refresh_native_board import check_delta
 
 
 class StartupReview(unittest.TestCase):
+    def test_single_retired_caller(self):
+        old = [['audio', 'unresolved', 2, True, ['startup', 'other']]]
+        new = [['audio', 'unresolved', 1, False, ['other']]]
+        pair = ('audio', 'startup')
+        self.assertEqual(check_delta(old, new, [], startup_departures=[pair]), 0)
+        for review in ([], [pair, pair], [('audio', 'other')], [('unknown', 'startup')]):
+            with self.assertRaises(ValueError):
+                check_delta(old, new, [], startup_departures=review)
+        for bad in (old, [], [['audio', 'unresolved', 2, False, ['other']]],
+                    [['audio', 'unresolved', 1, False, ['another']]],
+                    [['audio', 'duplicate', 1, False, ['other']]]):
+            with self.assertRaises(ValueError):
+                check_delta(old, bad, [], startup_departures=[pair])
+        with self.assertRaises(ValueError):
+            check_delta(old, new, [], ['audio'], startup_departures=[pair])
+
     def test_newly_reachable(self):
         old = [['ctor', 'duplicate', 1, True], ['lock', 'unresolved', 4, False]]
         new = [['lock', 'unresolved', 4, True]]

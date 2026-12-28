@@ -130,7 +130,8 @@ def single(text, regex, new):
     return result
 
 
-def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=(), startup_exposed=()):
+def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=(), startup_exposed=(),
+                startup_departures=()):
     def names(data, startup=False):
         return {(r[0], r[1]) for r in data if not startup or r[3]}
 
@@ -143,8 +144,22 @@ def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=(),
     previous, current = names(prev, True), names(rows, True)
     require(len(exposed) == len(startup_exposed) and exposed <= before and
             current - previous == exposed, 'unreviewed startup exposure')
+    # A corrected caller can drop out of the startup trace while unrelated
+    # users still need the name. Require the exact retired file and one fewer
+    # diagnostic; never classify this case as a full-link removal.
+    departed = set()
+    for symbol, source in startup_departures:
+        key = (symbol, 'unresolved')
+        require(key not in departed and key in previous - current and key in after,
+                'expected a distinct startup-only departure')
+        old = next(r for r in prev if tuple(r[:2]) == key)
+        new = next(r for r in rows if tuple(r[:2]) == key)
+        require(old[2] == new[2] + 1 and new[2] > 0 and source in old[4]
+                and set(new[4]) == set(old[4]) - {source},
+                'unexpected remaining mentions or source files')
+        departed.add(key)
     require(len(reviewed) == len(startup_removals) + len(startup_duplicates) and
-            reviewed <= (previous - after) and previous - current == reviewed,
+            reviewed <= (previous - after) and previous - current == reviewed | departed,
             'unreviewed startup delta or blocker still unresolved; review before publishing')
     expected = set()
     retired = set()
@@ -332,7 +347,8 @@ def refresh(args):
     rows = project(args.link, args.sha256)
 
     renamed = check_delta(prev, rows, args.reviewed_rename, args.reviewed_startup_removal,
-                          args.reviewed_startup_duplicate, args.reviewed_startup_exposure)
+                          args.reviewed_startup_duplicate, args.reviewed_startup_exposure,
+                          args.reviewed_startup_departure)
     payload = gzip.compress((compact(rows) + '\n').encode(), mtime=0)
     fingerprint = digest(payload)
     name = 'native-x86-' + fingerprint[:16] + '.bin'
@@ -373,6 +389,8 @@ if __name__ == '__main__':
                         help='exact startup duplicate now gone from the full link; repeat as needed')
     parser.add_argument('--reviewed-startup-exposure', action='append', default=[], metavar='SYMBOL',
                         help='existing unresolved name newly reached by startup; repeat for each verified site')
+    parser.add_argument('--reviewed-startup-departure', nargs=2, action='append', default=[],
+                        metavar=('SYMBOL', 'SOURCE'), help='one retired startup caller; still unresolved elsewhere')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                         help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
     output = parser.add_mutually_exclusive_group()
