@@ -137,6 +137,33 @@ void* CardModelEntry::destroy(unsigned flags) {
 
 
 def model_cleanup(text, path):
+    # 525C00 and 51D760 lead to the scalar deleting destructors which
+    # MSVC emits for the existing 51DB00 and 51B9D0 owners. Both take
+    # a flags word and use 401030, not the no-argument virtual models.
+    if path == ROOT + 'tesobjectweap_o2_variant.cpp':
+        if sha256(text.encode()).hexdigest() != 'aa2b910b1a12841c9e032cfff2d8e4d2c6b65566ca8de2e604c494d2e196dad2':
+            raise ValueError('Check weapon model adjustment')
+        return block(text, '// sub ecx, 0x3c ; jmp target', '#include <math.h>',
+                     '// 525C00: TESModelTextureSwap +3C, supplied with 51DAD0 by tesobjectweap.cpp.\n')
+    if path == 'src/tesobjecttree_o2_variant.cpp':
+        if sha256(text.encode()).hexdigest() != '130fb5afdfaa2bf8f166bf2abd3f77cfc0f9f20dbe5fadcb480dfcf7d803ba78':
+            raise ValueError('Check tree model adjustment')
+        return '''#include "TESObjectTREE.h"
+// 51D760: model +30h -> 51B900, emitted by tesobjecttree.cpp.
+static_assert(offsetof(TESObjectTREE, SeedArray) == 0x5c);
+static_assert(sizeof(TESBoundTreeObject) == 0x30);
+'''
+    if path == ROOT + 'tesobjectweap.cpp':
+        return block(text, 'void __cdecl _Deallocate(void*);\nstruct FUN_0051dad0_This {',
+                     'struct FUN_004fb7a0_obj {',
+                     '// 51DAD0 is generated with the virtual destructor at 51DB00.\n')
+    if path == 'src/tesobjecttree.cpp':
+        text = block(text, 'struct S_0051b900\n', '#include "../include/TESIcon.h"',
+                     '// 51B900 is generated with the virtual destructor at 51B9D0.\n')
+        return edit(text, '// Destructor: calls ClearData, then the NiTPrimitiveArray<unsigned int> member and base sub-objects are destroyed.',
+                    '''static_assert(sizeof(TreeBase) == 0x30 && sizeof(TreeModel) == 0x18);
+static_assert(offsetof(FUN_0051b9d0, seeds) == 0x5c);
+// Destructor: calls ClearData, then the NiTPrimitiveArray<unsigned int> member and base sub-objects are destroyed.''')
     # No derived resources to clear. Default on the first declaration so
     # the shared class definition owns the compiler-generated destructor.
     for form in ('TESGrass', 'TESFurniture'):

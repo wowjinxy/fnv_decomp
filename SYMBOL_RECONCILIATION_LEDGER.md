@@ -10733,3 +10733,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_island_viewer /Od and /O2: real registration, construction, observer changes, owned and borrowed arrays, all four release paths. No rendering/simulation claim. COFF: +8/+20h/+28h adjustments and two calls to the same draw implementation. Non-archive unit. CRT checks and Gamebryo 14 0/0 passed.
 * Strict Win32 3,020 inputs: 115,799 -> 115,770 unresolved (-29, none added); 146,312 mentions. One duplicate name, 6 -> 5 reports. Same 1,388 startup stops. Still LNK1120. Next: typed weapon/tree deletion.
   Link log SHA256: fa129a10d85983f9629c478023317f1bd43a18d49216a7f63aa191667359beb9.
+
+### 2026-12-28: Win32 weapon and tree deleting entries
+
+* Use the existing MSVC deleting destructors with the real weapon and tree owners. 525C00 (-3Ch) and 51D760 (-30h) match their model adjustments; both 44-byte primaries match 51DAD0 and 51B900 modulo calls to 51DB00/51B9D0 and conditional 401030. Verified destructor order and offsets. All 139 retained bodies unchanged across four non-archive units.
+* test_x86_model_cleanup passed /Od and /O2 for the shared model behavior; not a full weapon/tree runtime test. Tree ClearData and other downstream dependencies remain unresolved. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,770 -> 115,762 unresolved (-8, none added); 146,304 mentions. One duplicate name, 5 -> 3 reports. Same 1,388 startup blockers. Still LNK1120. Next: trap listener adjustments.
+  Link log SHA256: acf9a7c2a0779c947707870a3c0b8d26464850dce509ea2cdcf5f55c351f8e37.
