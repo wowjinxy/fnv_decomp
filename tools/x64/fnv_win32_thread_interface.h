@@ -20,6 +20,7 @@ struct Manager {
     void* Add(Owner* owner);
     void Initialize(unsigned int count);
     void DestroyTaskEntries();
+    void DestroyObstacleEntries();
 };
 struct Owner {
     virtual void Reserved() = 0;

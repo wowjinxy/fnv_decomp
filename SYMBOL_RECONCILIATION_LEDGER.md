@@ -11173,3 +11173,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Queue and TLS /Od and /O2 tests passed. Rebuilt ten-member BSMain. All 255 combinations and eight plus fourteen had no additions or duplicates. Eight: 5,520 -> 5,519. Eight plus Gamebryo: 5,413 -> 5,412. The 14-provider base links clean.
 * Strict Win32 3,020 inputs: 115,116 -> 115,112 unresolved (-4, none added), 145,431 -> 145,425 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT and RTTI passed. Still LNK1120. Next: obstacle manager queue push, pop and hazard cleanup.
   Link log SHA256: 9aacff1dc4baf8200da84e2557fc21f46e4607d483a07d0068fefb1580f2e71f.
+
+### 2026-12-28: Win32 navigation obstacle queues
+
+* 006C1C70/90 push borrowed rigid body pointers at +60/+A0 via 006C5FF0, including the formerly empty wrapper. 006C4B54 pops the latter via 006C6030. The argument belongs to the worker after 00449F80. Queue lock +20, manager +14, and next map +E0 checked; push/pop use 004491C0. Keep the I/O task-specific releases out of these queues.
+* 006C7560/7610 retire and scan detached nodes, with the +4 link only after clearing the borrowed pointer. 006C74A0 drains workers before returning their TLS index. /Od and /O2 passed separate add/remove paths, TLS reuse, stale tails, hazard retention, final disposal, atomic exchange and I/O regressions. Compared all eleven rebuilt non-archive objects.
+* Strict Win32 3,020 inputs: 115,112 -> 115,095 unresolved (-17, none added), 145,425 -> 145,405 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT and RTTI passed; standalone 14-provider Gamebryo remains clean. Still LNK1120. Next: wire 006C71A0 and confirm obstacle reset ownership.
+  Link log SHA256: 05452f3c4d29acd1bebf1c2f0e6a763737f53fb02df10f46b19f2ebcd90d617f.

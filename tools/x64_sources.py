@@ -62,6 +62,7 @@ from x86_task_reference import task_references
 from x86_thread_interface import thread_interface
 from x86_task_queue import task_queue
 from x86_sound_list import sound_list
+from x86_obstacle_queue import obstacle_queue
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1522,6 +1523,7 @@ def port_source(source, relative, arch='x64'):
         result = thread_interface(result, relative)
         result = task_queue(result, relative)
         result = sound_list(result, relative)
+        result = obstacle_queue(result, relative)
     return result
 
 
