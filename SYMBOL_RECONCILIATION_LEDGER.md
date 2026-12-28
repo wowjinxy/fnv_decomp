@@ -10684,3 +10684,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 5 non-archive objects, 236 retained path manager functions identical after local namespace normalization. Checked seven primary and two secondary slots and both delete paths. test_x86_actor_queue.py passed /Od and /O2 for missing/exhausted pool, FIFO, reuse, reference balance, contention, drain, secondary delete and PC early stop on busy cleanup. Pool global 011D77F0 remains a separate unresolved dependency; these are isolated tests, not in-game pathfinding.
 * 3,020-input strict link: 115,948 -> 115,926 unresolved (146,472 mentions); 1 duplicate name, 17 -> 16 reports, 1,388 startup blockers. No new names. CRT and Gamebryo 14 (0/0) passed. Next: Havok listener entries.
   Link log SHA256: 3c190cdfe3138d52d2c506e1ee56c7db93e4f683d42d0b94c71c55326b830be7.
+
+### 2026-12-28: Win32 controller listener and context delete
+
+* 008D1550 (-410h) and 009C6A20 (-3E0h) forward to 008D1130. 008D1160 now calls the existing qualified 00C705C0 destructor, not a missing member with the same numeric label. 0087E9B0 forwards to 00553380 (ourMemalignFree); 00C70C60 retains its own inlined release. Verified context, listener and ref594 offsets, conditional delete, returned pointer and actual COFF destinations. Four non-archive objects, retained 00C70C60 changed only its destructor reference.
+* test_x86_listener_delete.py /Od and /O2 covered both offsets, six flags, all 16 alignment corrections and destructor-before-free with an observed destructor and heap. Not a live physics test; the existing controller destructor still has dependencies.
+* Strict Win32: 115,926 -> 115,919 unresolved, 146,464 mentions. 1 duplicate name, 16 -> 14 reports; unchanged 1,388 startup blockers. No new names. CRT and Gamebryo 14 (0/0) passed. Next: collision filters and query collectors.
+  Link log SHA256: 704a9c29bb3a50dce4da989243a4265b20904d7cfc6c28d8ffe6bc26493299f5.
