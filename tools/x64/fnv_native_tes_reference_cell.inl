@@ -63,10 +63,12 @@ NiPoint3* TESObjectREFR::GetPos() const { return const_cast<NiPoint3*>(&data.Loc
 NiPoint3* TESObjectREFR::GetPos() { return static_cast<const TESObjectREFR&>(*this).GetPos(); }
 const NiPoint3& TESObjectREFR::GetAngleOnReference() const { return data.Angle; }
 
-bool TESObjectREFR::MustBeVisibleDistant() // 0x00564e60
+bool TESObjectREFR::GetVisibleDistant() // 0x00564e60
 {
+    if (iFormFlags & 0x8000)
+        return true;
     const auto* base = GetObjectReference();
-    return (iFormFlags & 0x8000) || (base && (base->iFormFlags & 0x8000));
+    return base && (base->iFormFlags & 0x8000);
 }
 
 void TESObjectREFR::SetParentCell(TESObjectCELL* cell) // 0x00575bb0

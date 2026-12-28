@@ -207,6 +207,8 @@ class NativeCellSceneRoot;''')
         return source.replace('formData[0x24 - sizeof(TESForm) - sizeof(TESFullName)] & 0x80',
                               'cCellFlags & 0x80')
     if path == 'include/TESObjectREFR.h':
+        source = source.replace('    bool MustBeVisibleDistant();',
+                                '    bool MustBeVisibleDistant();\n    bool GetVisibleDistant();')
         return source.replace('    TESObjectCELL* GetParentCell();', '''    void InitializeComponent() override;
     bool LoadForm(TESFile*) override;
     bool SetEditorID_AtRuntime(const char*) override;

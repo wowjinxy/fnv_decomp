@@ -261,7 +261,7 @@ void TESObjectCELL::AddReference(TESObjectREFR* ref, bool onTop) // 0x00548230
         if (references.IsInList(ref))
             return;
         references.AddHead(ref);
-        if (ref->MustBeVisibleDistant() && !static_cast<const TESForm&>(*ref).GetDisabled())
+        if (ref->GetVisibleDistant() && !static_cast<const TESForm&>(*ref).GetDisabled())
             ++queuedReferenceCount;
         if (persistent)
             ref->GetExtraData()->SetPersistentCell(this);
@@ -288,7 +288,7 @@ void TESObjectCELL::RemoveReference(TESObjectREFR* ref) // 0x0054ca90
         if (!references.IsInList(ref))
             return;
         references.Remove(ref);
-        if (queuedReferenceCount && ref->MustBeVisibleDistant())
+        if (queuedReferenceCount && ref->GetVisibleDistant())
             --queuedReferenceCount;
     }
     const bool loading = g_dataHandler && g_dataHandler->bSaveLoad;

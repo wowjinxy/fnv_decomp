@@ -31,6 +31,18 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path == TES + 'objectacti_o2_variant.cpp':
+        # TESFurniture already emits the 00511940 (-0x3C) deleting-dtor
+        # adjustor with 005104F0. This emission-only ctor omits the ACTI
+        # type, reset and initialization calls and is not a second owner.
+        return edit(text, '''// Constructing the shared class emits its model-component destructor thunk.
+TESObjectACTI::TESObjectACTI()
+{}''', '// 00511940 is emitted by the full constructor in tesfurniture.cpp.')
+    if path == TES + 'datahandler.cpp':
+        # 00460BCD and 00469B98 target 00564E00, which checks only
+        # the placed base, not the reference's own distant flag.
+        text = edit(text, 'TESObject* __fastcall GetReferenceBaseObject(TESObjectREFR*);\n', '')
+        return edit(text, 'GetReferenceBaseObject(this)', 'GetObjectReference()', 2)
     if path == ACTIVATOR:
         # Both 00511840 and the changed-name path at 00511860 call
         # 00408DA0 on the component at +30, not on the enclosing form.

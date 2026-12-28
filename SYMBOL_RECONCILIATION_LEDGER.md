@@ -9899,3 +9899,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_scene_calls and test_x86_variant_helpers passed /Od and /O2. CRT and independent Gamebryo passed. Rebuilt BSMenu: all 255 combinations duplicate-free, replacing private helpers with one NiAVObject import in the 128 menu sets. Eight libraries 5,587 -> 5,571; with Gamebryo 5,480 -> 5,464.
 * Strict 3,020 objects: 116,716 -> 116,699 unresolved (148,212 mentions), 91 -> 89 duplicate names, 180 -> 178 reports. No new full-game names. Startup 5 -> 3 duplicates, 1,383 -> 1,391 unresolved: cleared NiFrustum::Init but exposed seven existing state/lock/heap failures at depth five in 1398 and two depth-six spinlock calls in 722. Board publication now checks reviewed exposures against prior unresolved names; four board checks passed. Next: activator construction vs adjustor thunk, and distinguish distant visibility tests.
   Link log SHA256: 58d8c39fa537128db6d442ad652a4901ee17f0df6f9de59f36d66f0f73f268bf.
+
+### 2026-12-27: Win32 ACTI construction and two distinct distant flags
+
+* Retain 1001's 005104F0 (ACTI type 0x15, reset, initialization flag) instead of the empty emission-only 1053 constructor. Every external definition in 1053 is already in 1001, including byte- and relocation-identical 00511940 sub ecx, 3Ch / jmp deleting destructor.
+* 00460BCD and 00469B98 use base-only 00564E00 via the +20 getter and base +08 flag. Cell add/remove (00548253/0054CAA7) use 00564E60, which also accepts the reference's own 8000h bit. Split the native methods without changing layout. Checked generated x64 call selection only; no x64 link measured.
+* Rebuilt 988/1001/1053/1060/1083; none in the eight libraries or Gamebryo probe. All 481 retained data-handler routines keep their code; only two base getter calls and two source-path diagnostics differ after anonymous-label normalization. Win32 test_x86_reference_visibility /Od and /O2 passed eight base/presence/own-flag combinations. CRT and Gamebryo passed.
+* Strict 3,020 objects: 116,699 -> 116,698 unresolved (148,106 mentions), 89 -> 87 duplicate names, 178 -> 176 reports. No additions, same 1,391 startup unresolved, both startup duplicates eliminated. Next: GO assignment in TileImage vs CaravanMenu and other shared call sites.
+  Link log SHA256: 98c36f2794398081918cf410f188c6fc2f13519c0950e829e1b84501f2a7bc4d.
