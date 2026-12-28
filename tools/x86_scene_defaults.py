@@ -18,6 +18,8 @@ PROPERTY_CTOR = 'src/staging/blk_00420000_od.cpp'
 PROPERTY_DTOR = 'src/fallout_shared/multiboundmarkerdata.cpp'
 STENCIL_CTOR = 'src/staging/blk_00480000_od.cpp'
 WATER = 'src/fallout_shared/bgsautowater.cpp'
+SKY = 'src/fallout/misc/main.cpp'
+STENCIL_HEADER = '#include "fnv_win32_stencil.h"\n'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
@@ -89,21 +91,28 @@ def scene_defaults(text, path):
     property->NiObjectNET::~NiObjectNET();
 }''', 'NiProperty::~NiProperty() = default;')
     if path == STENCIL_CTOR:
-        text = block(text, 'class FUN_00439260\n', 'class FUN_0049ec80 : public FUN_00439260',
-                     '#include "NiProperty.h"\n')
-        text = edit(text, 'class FUN_0049ec80 : public FUN_00439260', 'class FUN_0049ec80 : public NiProperty')
-        # Four setters already have inherited, unsigned-short owners. The
-        # other two operate on the same word, not an NiAlphaProperty object.
-        text = block(text, '    FUN_0049ec80();\n', '\n};', '    FUN_0049ec80();')
+        text = block(text, 'class FUN_00439260\n', '// @fnv 0x0049ec80', STENCIL_HEADER)
         text = edit(text, '    NiAlphaProperty_SetAlphaBlending(0);\n    NiStencilProperty_SetStencilFunction(4);',
-                    '    m_usFlags &= ~1u;\n    NiStencilProperty_SetStencilFunction(4);')
-        text = edit(text, '    FUN_0049ede0(3);', '    SetField_00439360(3, 0x380, 7);')
-        return edit(text, '// @fnv 0x0049ec80', '''static_assert(offsetof(FUN_0049ec80, m_usFlags) == 0x18);
-static_assert(offsetof(FUN_0049ec80, m_uiCount) == 0x1c);
-static_assert(offsetof(FUN_0049ec80, m_iIndex) == 0x20);
-static_assert(sizeof(FUN_0049ec80) == 0x24);
-// @fnv 0x0049ec80''')
+                    '    SetEnabled(false);\n    NiStencilProperty_SetStencilFunction(4);')
+        return edit(text, '    FUN_0049ede0(3);', '    SetPassAction(3);')
+    if path == SKY:
+        # 877845 constructs a stencil, not an alpha property. 50F9A0
+        # stores a full word at +1C, not the byte at +1A.
+        text = edit(text, 'namespace fnv_00877730 {', STENCIL_HEADER + 'namespace fnv_00877730 {')
+        text = block(text, 'struct FUN_0049ec80_Property : NiRefObject\n', 'struct HostV\n', '')
+        return edit(text, '''        NiAlphaProperty* obj = new NiAlphaProperty;
+        ((NiAlphaProperty*)obj)->NiAlphaProperty_SetAlphaBlending(true);
+        obj->FUN_0049ede0(2);
+        obj->FUN_0050f9a0(0xff);''', '''        auto* obj = new ::FUN_0049ec80;
+        obj->SetEnabled(true);
+        obj->SetPassAction(2);
+        obj->SetReference(0xff);''')
     if path == WATER:
+        # 49E6B3 uses the same constructor, then changes only the draw mode.
+        text = edit(text, '#include "../../include/NiStencilProperty.h"\n',
+                    '#include "../../include/NiStencilProperty.h"\n' + STENCIL_HEADER)
+        text = edit(text, 'NiStencilProperty* minY;', 'FUN_0049ec80* minY;')
+        text = edit(text, 'new NiStencilProperty;', 'new FUN_0049ec80;')
         # 49ED40 invokes 49ED70, then AA1460 only for a deleting call.
         text = edit(text, 'extern void __cdecl __Dummy_00b6fef0(void*, unsigned int);',
                     'static_assert(sizeof(NiStencilProperty) == 0x24);')

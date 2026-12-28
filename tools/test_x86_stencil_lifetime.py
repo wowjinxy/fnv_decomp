@@ -1,8 +1,9 @@
 """Win32 439260/4392C0 and the 49EC80/49ED40 stencil lifecycle."""
+from build_x64 import ROOT
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_scene_defaults import PROPERTY_CTOR, PROPERTY_DTOR, STENCIL_CTOR, WATER
+from x86_scene_defaults import PROPERTY_CTOR, PROPERTY_DTOR, STENCIL_CTOR, WATER, SKY, STENCIL_HEADER
 
 
 def run():
@@ -12,6 +13,13 @@ def run():
     drop = 'NiProperty::~NiProperty() = default;'
     assert base in ctor and drop in dtor
     assert 'NiPropertyBase' not in ctor and 'FUN_00439260' not in stencil
+    sky = source(SKY)
+    assert all(STENCIL_HEADER in unit for unit in (sky, water, stencil))
+    header = (ROOT / 'tools/x64/fnv_win32_stencil.h').read_text()
+    assert 'new ::FUN_0049ec80;' in sky and 'new FUN_0049ec80;' in water
+    assert 'minY->NiStencilProperty_SetDrawMode( 3);' in ' '.join(water.split())
+    settings = sky[sky.index('        obj->SetEnabled(true);', sky.index('new ::FUN_0049ec80;')):]
+    settings = settings[:settings.index('        DAT_011deb34.')]
     check('stencil_lifetime', '\n'.join([
         LAYOUT, base, drop,
         definition(dtor, 'void* NiProperty::DestroyAndFree('),
@@ -20,8 +28,9 @@ def run():
         definition(fail, 'void NiObjectNET::NiStencilProperty_SetStencilFailAction('),
         definition(water, 'void NiObjectNET::NiStencilProperty_SetStencilPassZFailAction('),
         definition(water, 'void NiObjectNET::NiStencilProperty_SetDrawMode('),
-        definition(stencil, 'class FUN_0049ec80 : public NiProperty') + ';',
+        definition(header, 'class FUN_0049ec80 : public NiProperty') + ';',
         definition(stencil, 'FUN_0049ec80::FUN_0049ec80()'),
+        'void skySettings(FUN_0049ec80* obj) {', settings, '}',
         definition(water, 'void NiStencilProperty::Destroy()'),
         definition(water, 'void* NiStencilProperty::DestroyAndFree('),
         TEST,
@@ -74,6 +83,13 @@ int main() {
     auto* init = ::new (bytes+8) FUN_0049ec80;
     assert(init->table == &DAT_0101e07c && init->m_usFlags==0x4180);
     assert(!init->m_uiCount && init->m_iIndex==-1);
+    init->NiStencilProperty_SetDrawMode(3);
+    assert(init->m_usFlags==0x4d80 && !init->m_uiCount && init->m_iIndex==-1);
+    init->~FUN_0049ec80();
+    init = ::new (bytes+8) FUN_0049ec80;
+    init->m_uiCount = 0x12345678;
+    skySettings(init);
+    assert(init->m_usFlags==0x4101 && init->m_uiCount==0xff && init->m_iIndex==-1);
     assert(bytes[8+0x1a]==0x5b && bytes[8+0x1b]==0x5b);
     init->~FUN_0049ec80();
     for (unsigned flags=0; flags<4; ++flags) {
@@ -86,7 +102,7 @@ int main() {
         assert(st->DestroyAndFree(flags)==st);
         assert(released==((flags&1)?0x24:0) && created==dropped);
     }
-    assert(created == 9 && dropped == 9);
+    assert(created == 10 && dropped == 10);
     for (int i=0;i<8;++i) assert(bytes[i]==0x5b && bytes[i+0x2c]==0x5b);
 }
 '''

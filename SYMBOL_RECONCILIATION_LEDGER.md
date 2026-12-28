@@ -10953,3 +10953,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four distinct objects outside all 22 archives. The intermediate link removed five names and two startup stops (SHA256 1097f7f6a18358956768434df87cd0f434477b73215c420a577957b2e27db0ad); the stencil pass removed eight further names. /Od and /O2 tests observed 0x4180, zero reference, full mask, untouched neighboring bytes, nine balanced base lifetimes and exact 24/36-byte releases under flags 0..3 with a recording allocator. Factory, scene, loader, CRT and standalone Gamebryo 14 checks passed.
 * Strict Win32 3,020 inputs: 115,447 -> 115,434 unresolved (-13, none added), 145,908 -> 145,887 mentions. Zero duplicates; 1,357 -> 1,355 startup blockers (-2, none added). Still LNK1120. Next: verify the stencil constructor callers, explicit table slots, and remaining property type overrides.
   Link log SHA256: ad78b041dc0f9207be30f4601da5a61fd729ceda1ca541dbd84bba908d2ee2f6.
+
+### 2026-12-28: Win32 stencil callers for sky and automatic water
+
+* Both 877845 and 49E6B3 invoke 49EC80. Shared the mapped stencil layout and constructor. The sky path enables bit zero, selects pass action 2 and writes 0xFF into the 32-bit reference at +1C (50F9A0), not the alpha threshold. Water sets draw mode 3. The constructor still installs the original unresolved concrete table symbol; no retail data is supplied.
+* Three objects outside the 22 archives. Neither sky nor water caller changed instruction bytes or lost attachment calls. /Od and /O2 checked actual flag methods, sky 0x4101 and water 0x4d80, full-width reference replacement, mask and neighboring-byte preservation, teardown, scene and factory checks. CRT and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,434 -> 115,429 unresolved (-5, none added), 145,887 -> 145,882 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: auto-water's 4A8A90 scene read and two 439410 property attachments.
+  Link log SHA256: cfdfa28ab8a02adf252690d3fc4f4a368897443744ec64e4d5e50eaed012c0f7.
