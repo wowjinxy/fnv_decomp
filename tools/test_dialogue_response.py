@@ -36,6 +36,11 @@ def main():
     ]
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
+        # The native legacy stream uses the Win32 form-header accessors.
+        save_header = 'include/TESSaveLoadGame.h'
+        (temp / 'TESSaveLoadGame.h').write_text(
+            port_source((ROOT / save_header).read_text(encoding='latin1'), save_header, 'x86'),
+            encoding='latin1')
         header = 'include/DialogueItem.h'
         (temp / 'DialogueItem.h').write_text(
             port_radio((ROOT / header).read_text(encoding='latin1'), header), encoding='latin1')

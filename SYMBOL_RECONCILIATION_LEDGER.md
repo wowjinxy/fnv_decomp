@@ -10174,3 +10174,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   three symbol sets had zero additions. Still no executable. Next:
   compare the paired script and inventory implementations.
   Link log SHA256: 77d8629edaf59daa7e658ed13f9c6da72286558f17d40cb06bbcbac5cb3266f0.
+
+### 2026-12-28: Win32 script Say command
+
+* Both companion wheel units emitted identical 1,590-byte Say bodies
+  with different targets. Kept the mapped one. PC 5C8D75 reads actor
+  life state +108 via 4F8960 after GetEssential, comparing against 6.
+  Neither knock state nor animation action. Three 57AD20 calls now use
+  the reference spelling (the underlying reference setter still missing).
+* Rebuilt both units (all 31 mappings retained, neither in modular set).
+  Verified the compiled read, branch, all three calls and remaining call
+  targets. test_x86_say_command.py passed 56 combinations /Od and /O2.
+  Dialogue response smoke used the unported TESSaveLoadGame.h and failed
+  to compile; supplying the native header restored both modes. No in-game
+  dialogue claim. CRT checks and independent Gamebryo 14 (0/0) passed.
+* Strict 3,020-object link: 34 -> 33 duplicates (91 reports), 116,563
+  -> 116,560 unresolved (147,426 mentions), 1,390 startup stops unchanged.
+  No additions. Still cannot link. Next: inventory display variant.
+  Link log SHA256: d20452265f3977c9a7697ff153d02c8fb839367af02a2883ba117359a0023c57.
