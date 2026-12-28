@@ -10077,3 +10077,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven non-archive units and scene support rebuilt. Scanned 3,020 objects: 12 call relocations, one base-method owner, no old draw names. The utility now takes NiAVObject* and the two native names replace private-shell mappings. Compiled 5467E0 reloads +20 after the +78 call. Win32 scene tests passed redirected storage, null slots, derived RTTI, flag/radius preservation, references and cleanup. /Od and /O2 flag and portal tests passed. CRT and independent Gamebryo passed.
 * Strict link: 52 -> 51 duplicates (110 -> 109 reports), 116,635 -> 116,629 unresolved (147,593 mentions), 1,391 -> 1,390 startup (ResourceObject draw alias). No additions. Next: box center and corner outputs.
   Link log SHA256: b792f7d9b8c3a8a4e8f4c269309169d7cc4d79ac30a11bdaaa872b078a7f6b29.
+
+### 2026-12-28: Win32 Havok box centre and collision outputs
+
+* Verified the seven 010C70B4 slots +2C through +44 against the PC calls and emitted COFF table. Keep C9DCB0 (ZeroResult) in 2156 for GetCentre, and C9DCD0 in 2157 as the typed GetVerticesFromIds. C9DC40 and C9E120 use the same four sign bits. The 128-byte corner array matches 010C7030, including W = 1 for sphere radii. C9E1E0 returns 2 without modifying contacts. The three earlier pure slots and the constructor table reference still need independent work.
+* Rebuilt both non-archive units. Verified slot targets and Win32 argument cleanup. test_x86_box_shape passed /Od and /O2 with both units' value operations, including all eight sign choices, signed zero, packed IDs, out-of-order/empty indices, buffer guards, radius and unmodified weld data. This does not instantiate the abstract box. CRT and independent Gamebryo passed.
+* Strict link: 51 -> 50 duplicates (109 -> 108 reports), 116,629 -> 116,619 unresolved (147,582 mentions), 1,390 startup unchanged. No additions. Next: LAND initializer ownership.
+  Link log SHA256: 14cfe54b1b6e7eb67b5a18ba2ac01229938a92573c026c7a418898a0bd87ce2f.
