@@ -79,6 +79,7 @@ from x86_system_callback import system_callback
 from x86_file_cache import file_cache
 from x86_warning_context import warning_context
 from x86_message_owner import message_owner
+from x86_loaded_references import loaded_references
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1556,6 +1557,7 @@ def port_source(source, relative, arch='x64'):
         result = file_cache(result, relative)
         result = warning_context(result, relative)
         result = message_owner(result, relative)
+        result = loaded_references(result, relative)
     return result
 
 

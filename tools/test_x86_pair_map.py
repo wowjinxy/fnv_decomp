@@ -20,7 +20,7 @@ def bodies():
     ])
 
 
-def check(name, code, headers=(), *, native_allocator=False):
+def check(name, code, headers=(), *, native_allocator=False, companions=()):
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='hk-pair-') as folder:
         work = Path(folder)
@@ -28,6 +28,11 @@ def check(name, code, headers=(), *, native_allocator=False):
         for header in headers:
             (work / Path(header).name).write_text(source(header), encoding='latin1')
         cpp.write_text(code, encoding='ascii')
+        sources = [cpp.name]
+        for i, body in enumerate(companions):
+            unit = work / f'{name}_{i}.cpp'
+            unit.write_text(body, encoding='ascii')
+            sources.append(unit.name)
         extra = []
         if native_allocator:
             from link_x64 import compile_allocator
@@ -39,7 +44,7 @@ def check(name, code, headers=(), *, native_allocator=False):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
                             '/I' + str(work), '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
-                            *extra, cpp.name, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
+                            *extra, *sources, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
             release_image(exe)
             print('Win32', mode, name, 'passed')
