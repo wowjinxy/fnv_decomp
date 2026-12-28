@@ -10106,3 +10106,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 20 non-archive units. Verified single compiled owners across 3,020 inputs including 28 transform constructor references and three quaternion calls. /Od and /O2 test_x86_mapped_copies and test_x86_transform_owners passed sentinel, quaternion signs, post-cleanup stride (observed cleanup call), borrowed/owned splice growth and overlapping shifts. No live physics or animation claim. CRT and independent Gamebryo passed.
 * Strict link: 47 -> 42 -> 41 duplicate names (105 -> 100 -> 99 reports), 116,586 -> 116,574 -> 116,573 unresolved (147,474 mentions), 1,390 startup unchanged. No additions. Next: inspect shared constructor shells and related aliases for actual owners.
   Link log SHA256: 255013cc362107e7a412bc1e454f955adcb4be93e65c19ec536c352fbbdc1b5f.
+
+### 2026-12-28: Win32 combat positions and teleport entries
+
+* 006D510A and 006DBD59 construct 16-byte entries; share their concrete door and point declaration with the 006D5320 owner in 728. PC 009A9A20 instead constructs 64 records of stride 18h followed by a 600h clear. Use distinct combat storage. Both compiled constructors call the point constructor at +4 (PC 6815C0), not an unrelated private class.
+* Rebuilt 321, 716, 728 and 2672 outside archives, preserving all previously emitted mappings and both door call sites. test_x86_position_entries passed /Od and /O2 for array bounds, untouched entry bytes, point offset, and clearing all 64 combat records. CRT and standalone Gamebryo passed.
+* Strict link: 41 -> 40 duplicates (99 -> 98 reports), 116,573 unresolved unchanged (147,473 mentions), 1,390 startup unchanged. No additions. Next: distinguish the A9BDF0 map entry from unrelated Pair construction.
+  Link log SHA256: 6051096631a2a3e0d4951cab2ddb85977282b1e7ef436f9210f7515e3e95770e.
