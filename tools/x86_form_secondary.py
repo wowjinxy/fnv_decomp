@@ -34,7 +34,45 @@ bool IngredientMagicEntry::InverseFlagOne() {
 }
 
 
+ACTOR_ENTRIES = {
+    ROOT + 'tesaiform_o2_variant.cpp': (
+        '90fbe226b86651c29196bfba3c20bf9e0a66240c84bc4363ef59875d39bde0f0',
+        'ActorAIEntry', 0x90, ('005fbf90', '005fc000', '005fbfc0')),
+    ROOT + 'tesspelllist_o2_variant.cpp': (
+        'c8bdbeca57953b8943bb64447bd04af96e277c0f4325418c820d42f5ffc31b68',
+        'ActorSpellEntry', 0x7c, ('005fbfe0', '005fbf70', '005fc020')),
+}
+
+
+def actor_methods(owner, offset, addresses):
+    size, save, load = addresses
+    return f'''#include "TESActorBase.h"
+#include "fnv_win32_form_secondary.h"
+
+static TESActorBase* actor({owner}* part) {{
+    return reinterpret_cast<TESActorBase*>(reinterpret_cast<unsigned char*>(part) - 0x{offset:x});
+}}
+// @fnv 0x{size}
+unsigned short {owner}::SaveSize(unsigned flags) {{
+    return actor(this)->GetSaveSize_005f16f0(flags);
+}}
+// @fnv 0x{save}
+void {owner}::Save(unsigned flags) {{
+    actor(this)->SaveGame_005f18c0(flags);
+}}
+// @fnv 0x{load}
+void {owner}::Load(unsigned flags, unsigned current) {{
+    actor(this)->LoadGame_005f1b30(flags, current);
+}}
+'''
+
+
 def form_secondary(text, path):
+    if path in ACTOR_ENTRIES:
+        digest, *recipe = ACTOR_ENTRIES[path]
+        if sha256(text.encode()).hexdigest() != digest:
+            raise ValueError('Review changed actor entry: ' + path)
+        return actor_methods(*recipe)
     if path in ENTRIES:
         digest, body = ENTRIES[path]
         if sha256(text.encode()).hexdigest() != digest:

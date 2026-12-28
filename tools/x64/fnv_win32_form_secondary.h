@@ -10,3 +10,14 @@ struct MovableStaticModelEntry {
 struct IngredientMagicEntry {
     bool InverseFlagOne();
 };
+
+struct ActorSpellEntry {
+    unsigned short SaveSize(unsigned);
+    void Save(unsigned);
+    void Load(unsigned, unsigned);
+};
+struct ActorAIEntry {
+    unsigned short SaveSize(unsigned);
+    void Save(unsigned);
+    void Load(unsigned, unsigned);
+};

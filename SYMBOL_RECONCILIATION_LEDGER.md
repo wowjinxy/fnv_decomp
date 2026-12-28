@@ -9797,3 +9797,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   Startup unresolved unchanged at 1383. Still fails to link. Next: group
   unrelated Derived receivers by PC target and check each secondary offset.
   Link log SHA256: 5ebff2200c3c5cbfc8fbab6533d1fbe3a7ec2ff57cc1abef857a5ff9822eff92.
+
+### 2026-12-27: Win32 actor spell-list and AI save entry points
+
+* PC 5FBF70/5FBFE0/5FC020 subtract 7C; 5FBF90/5FBFC0/5FC000
+  subtract 90. Use the existing actor save-size, save and load methods
+  (5F16F0, 5F18C0 and 5F1B30) rather than unrelated void declarations.
+  Verified offsets and ret 4/4/8 in COFF. /Od and /O2 dispatch fixtures
+  checked full receiver, 16-bit size, flags and load order; not a save roundtrip.
+* Strict Win32 vs 22421a8b: 211 -> 208 duplicate reports, still 110 names;
+  116859 -> 116841 unresolved (148722 mentions). No added names or startup
+  changes (1383 unresolved). No modular members affected. CRT and standalone
+  Gamebryo passed. Game still fails to link. Next: creature load paths
+  5FBF80 and 5FC010 use the same offsets but a different load target.
+  Link log SHA256: e38307ab21d6808ad86e2b075b64de379848d51d794a0cb33ed4aa2c1b678899.

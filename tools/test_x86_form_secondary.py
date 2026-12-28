@@ -7,7 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_aabb_index import function, unit
 from test_vector_checks import release_image
 from x64_sources import prepare_selected_tree
-from x86_form_secondary import ENTRIES, INGREDIENT
+from x86_form_secondary import ACTOR_ENTRIES, ENTRIES, INGREDIENT
 
 
 def run():
@@ -15,16 +15,40 @@ def run():
     with TemporaryDirectory(prefix='form-secondary-') as folder:
         temp = Path(folder)
         tree = temp / 'sources'
-        prepare_selected_tree(ROOT, tree, ENTRIES, 'x86')
+        paths = [*ENTRIES, *ACTOR_ENTRIES]
+        prepare_selected_tree(ROOT, tree, paths, 'x86')
         ingredient = unit(INGREDIENT)
         source = r'''
 #include <cassert>
 #include "BGSConstructibleObject.h"
+#include "TESActorBase.h"
 #include "fnv_win32_movable_destroy.h"
 #include "fnv_win32_ingredient_flag.h"
 #include "fnv_win32_form_secondary.h"
 static void* expected;
 static unsigned seen;
+static unsigned second;
+unsigned short TESActorBase::GetSaveSize_005f16f0(unsigned flags) {
+    assert(this == expected && flags == 0x80000001u);
+    return 0xfedc;
+}
+void TESActorBase::SaveGame_005f18c0(unsigned flags) {
+    assert(this == expected);
+    seen = flags;
+}
+void TESActorBase::LoadGame_005f1b30(unsigned flags, unsigned current) {
+    assert(this == expected);
+    seen = flags;
+    second = current;
+}
+template<class T> void actorCheck(T* part) {
+    seen = second = 0;
+    assert(part->SaveSize(0x80000001u) == 0xfedc);
+    part->Save(0x12480001);
+    assert(seen == 0x12480001);
+    part->Load(0x76543210, 0xfedcba98);
+    assert(seen == 0x76543210 && second == 0xfedcba98);
+}
 // Record deletion requests without constructing or destroying a live game form.
 void* BGSConstructibleObject::Destroy(unsigned flags) {
     assert(this == expected);
@@ -43,6 +67,8 @@ void* Unk004fc170::DestroyIfFlagged(unsigned flags) {
 int main() {
     alignas(16) unsigned char bytes[256]{};
     expected = bytes;
+    actorCheck(reinterpret_cast<ActorSpellEntry*>(bytes+0x7c));
+    actorCheck(reinterpret_cast<ActorAIEntry*>(bytes+0x90));
     for (unsigned flags = 0; flags < 4; ++flags) {
         seen = ~0u;
         assert(reinterpret_cast<ConstructibleModelEntry*>(bytes+0x3c)->Destroy(flags) == expected);
@@ -63,7 +89,7 @@ int main() {
             exe = temp / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Gy', '/' + mode,
                             '/I' + str(tree / 'include'), '/FI' + str(tree / 'include/fnv_x64.h'),
-                            str(cpp), *(str(tree / path) for path in ENTRIES),
+                            str(cpp), *(str(tree / path) for path in paths),
                             '/Fe:' + str(exe), '/link', '/OPT:REF', '/INCREMENTAL:NO', '/MACHINE:X86'],
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
