@@ -10594,3 +10594,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 9FDD50 -> 9FDDD0 (-8). Connect 9FD3C0 to the actual embedded destructor 9FA1F0. Free the +14h field through 401030, tear down +34h through 9F9C60/9F9C20, then +4 through 9FCE80, releasing the owner through 401030 only on bit 0. Verified FDF45C is CoTaskMemFree. Standalone 9F9CB0 frees its own record after releasing media data. No changes to unrelated package behavior or unverified global storage.
 * Recording /Od and /O2 tests check release order, module-count branch, conditional owner release, COM slot, null and cleared records. The compiled member destruction uses a zero delete flag. Strict Win32 link: 116142 -> 116135 unresolved (146903 mentions); 39 -> 38 reports, 2 duplicate names. Same 1388 startup blockers, no additions. CRT and Gamebryo passed, no affected archive members. Next: shader cleanup; full link still blocked.
   Link log SHA256: 8589262c566058ef669043d2662d426137cb92efbbc05b52acd62d7d55577d52.
+
+### 2026-12-28: Win32 radial blur secondary destruction
+
+* B8FBD0 -> B8FBA0 adjusts by 6Ch. Pass this to the existing instance destructor at C03A20 and use the native NiMemObject 208-byte deallocator AA1460 on bit 0. Verified COFF references, header offsets and unchanged other retained methods. Primary/secondary base dependencies still require work.
+* Recording /Od and /O2 tests: both references and bases released in order, correct size and owner, flags 0..3 and boundary intact. CRT and standalone Gamebryo 0/0 passed, no archive members changed.
+* Strict Win32: 116135 -> 116132 unresolved (146900 mentions), 2 -> 1 duplicate names (38 -> 37 reports), AdjDerived retired from duplicates, zero additions, identical 1388 startup blockers. Only Derived still collides across 38 units. Next: verified blur variants and mesh entries. No game image yet.
+  Link log SHA256: 749b4b072a197a452daa7730fd1ff39db87f5aec0d16549db2944fca6bcf2aa9.
