@@ -11089,3 +11089,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two Win32 units and native extra-data support rebuilt. Archive smoke passed: 18 round trips, name and independent storage, empty list, selections -2 through 2, nullable entries, negative length followed by valid length, mutation, truncated reads, viewer and lifetime. Verified 54 unique native descriptor chains, CRT checks and Gamebryo 14.
 * Strict Win32 3,020 inputs: 115,201 -> 115,193 unresolved (-8, none added), 145,554 -> 145,540 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: checked interlocked calls in animation and the portal constructor unwind path.
   Link log SHA256: 7bd30d65c4ab31f5e3f82df3f60193ded0e38062a190e495d2dcf8c6805bb1c7.
+
+### 2026-12-28: Win32 portal unwind, animation and renderer reference counts
+
+* 00C4F8E0 initializes +104; exception cleanup 00F2EC28 -> 0045CEC0 -> 00401970 decrements +4 and calls slot 1 only at zero. 0066B0D0 skips self-assignment, releases before storing, then retains. Replace the private increment-on-release placeholder with NiRefObject. Checked 00A57F20, 00A3C340, 00A53280, 00A41610, 00AE9290 object (+4) and string (-8) operations. Movie 00EC1A00 signals handle +34, increments +30, sets +3C.
+* Eight renderer calls at 00E7D1B0/D4E0/D620/DBC0, 00E88B00/9840/EAD0 and 00E98910 share the NiRefObject count 011F4400. Preserve 00E74A40 object counts and the 00E88B00 COM release and +74 reload after +F8 cleanup. Rebuilt nine non-library files. After resolving compiler string labels, only the expected methods changed. test_x86_release_order.py and test_x86_refcount_calls.py passed /Od and /O2 including exceptions, last release, callback mutation, signal order and adjacent storage. Verified 54 RTTI links, CRT checks and Gamebryo 14.
+* Strict Win32 3,020 inputs: 115,193 -> 115,176 unresolved (-17, none added), 145,540 -> 145,521 mentions. Zero duplicates, 1,333 startup unchanged. Still LNK1120. Next: BSShader array replacements and BSSystem archive retain.
+  Link log SHA256: b98fba3fbf9189d32c2c40f7c30ad5215cda0669283bcf2d932bd6f345bd66ea.

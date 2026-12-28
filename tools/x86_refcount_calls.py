@@ -36,7 +36,93 @@ def atomic(text, operand, increment=False, count=1):
                 f'_Interlocked{target}(reinterpret_cast<volatile long*>({operand}))', count)
 
 
+ANIMATION = CORE + 'nianimation/'
+
+
+def interlocked_owners(text, path):
+    if path == 'src/fallout_shared/bgsprimitive_ob1_variant.cpp':
+        # 00F2EC28 -> 0045CEC0 -> 00401970 releases the member at +104.
+        # The constructor's increment is not the destructor's operation.
+        text = edit(text, 'extern int(__stdcall* DAT_00fdf1c0)(long*);', '')
+        text = block(text, 'struct RefObject\n{', 'static __forceinline void Dead2()', '')
+        text = edit(text, '    RefObject* object;', '    NiRefObject* object;')
+        text = edit(text, 'NodePointer(RefObject* p = 0)', 'NodePointer(NiRefObject* p = 0)')
+        text = edit(text, '    NodePointer& FUN_0066b0d0(RefObject*);', '''    // 0066B0D0 releases while the old object is still visible.
+    NodePointer& operator=(NiRefObject* next)
+    {
+        if (object != next) {
+            if (object)
+                object->DecRefCount();
+            object = next;
+            if (object)
+                object->IncRefCount();
+        }
+        return *this;
+    }''')
+        text = edit(text, '    node.FUN_0066b0d0(0);', '    node = nullptr;')
+        return edit(text, 'extern void* DAT_0101e82c;',
+                    'static_assert(offsetof(FUN_00c4f8e0, node) == 0x104 && sizeof(NodePointer) == 4);')
+    if path == ANIMATION + 'nibsplinetransforminterpolator.cpp':
+        text = edit(text, 'extern long(__stdcall* g_pfnInterlockedIncrement)(long volatile* value);', '')
+        text = edit(text, '    long(__stdcall * pfnInterlockedIncrement)(long volatile*) = g_pfnInterlockedIncrement;\n', '')
+        return edit(text, 'pfnInterlockedIncrement((long volatile*)', '_InterlockedIncrement((long volatile*)', 2)
+    if path == ANIMATION + 'nifloatinterpolator.cpp':
+        text = edit(text, 'extern void(__stdcall* FUN_00fdf1c0)(int);', '')
+        return edit(text, 'FUN_00fdf1c0(arg + 4);',
+                    '_InterlockedIncrement(reinterpret_cast<volatile long*>(arg + 4));')
+    if path == ANIMATION + 'nipoint3interpcontroller.cpp':
+        text = edit(text, 'extern void(__stdcall* FUN_00fdf1c0)(void*);', '')
+        return edit(text, 'FUN_00fdf1c0((void*)((unsigned char*)pkBoolData + 4));',
+                    '_InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(pkBoolData) + 4));')
+    if path == ANIMATION + 'nimorphdata.cpp':
+        text = edit(text, 'extern void* DAT_00fdf1c4;', '')
+        text = edit(text, 'typedef int(__stdcall* ReleaseFn_b9415)(int p);', '')
+        text = edit(text, '    ReleaseFn_b9415 pfnRelease = (ReleaseFn_b9415)DAT_00fdf1c4;\n', '')
+        text = edit(text, 'pfnRelease((int)&pRefItem->m_uiRefCount)',
+                    '_InterlockedDecrement(reinterpret_cast<volatile long*>(&pRefItem->m_uiRefCount))')
+        return edit(text, 'pfnRelease((int)self->m_kName.m_kHandle - 8);',
+                    '_InterlockedDecrement(reinterpret_cast<volatile long*>(self->m_kName.m_kHandle - 8));')
+    if path == STAGE + '00ae0000_od.cpp':
+        text = edit(text, 'extern int(__stdcall* FUN_00fdf1c4)(char*);', '')
+        return edit(text, 'FUN_00fdf1c4(p + 4)', '_InterlockedDecrement(reinterpret_cast<volatile long*>(p + 4))')
+    if path == STAGE + '00ec0000_od_ob1_variant.cpp':
+        text = edit(text, 'extern "C" __declspec(dllimport) void __stdcall FUN_00fdf1c0(void*);', '')
+        text = edit(text, 'struct MovieSemaphore\n{\n    int unk00;', 'struct MovieSemaphore\n{\n    long signals;')
+        return edit(text, 'FUN_00fdf1c0(semaphore);', '_InterlockedIncrement(&semaphore->signals);')
+    if path == STAGE + '00e60000_o2.cpp':
+        # 00E7D1B0, 00E7DBC0, 00E7D4E0 and 00E7D620 all push 011F4400.
+        text = edit(text, 'extern void*(__stdcall* DAT_00fdf1c4)(void*);', '')
+        text = edit(text, 'extern long(__stdcall* DAT_00fdf1c0)(void*);', '')
+        text = edit(text, 'extern long volatile DAT_011f4400;', '', 2)
+        text = edit(text, 'extern volatile long DAT_011f4400;', '', 2)
+        text = edit(text, 'DAT_00fdf1c4((void*)&DAT_011f4400);', 'FnvWin32InterlockedDecrement(&DAT_011f4400);')
+        text = edit(text, '&DAT_011f4400)', 'reinterpret_cast<volatile long*>(&::NiRefObject::ms_lObjectCount))', 4)
+        text = atomic(text, '&m_lRefCount', increment=True)
+        return atomic(text, '&m_lRefCount')
+    if path == STAGE + '00e80000_o2.cpp':
+        # 00E88B00 reads +74 again after the +F8 cleanup. The +10F8
+        # object has a separate stdcall release through vtable slot 2.
+        text = edit(text, 'extern int DAT_00fdf1c4;', '')
+        text = edit(text, 'typedef int (__stdcall *S_00e88b00_AllocFn)(void*);', '')
+        text = edit(text, '    S_00e88b00_AllocFn fn = (S_00e88b00_AllocFn)DAT_00fdf1c4;', '''    static_assert(offsetof(FUN_00e88b00_Class, unk74) == 0x74);
+    static_assert(offsetof(FUN_00e88b00_Class, unkf8) == 0xf8);
+    static_assert(offsetof(FUN_00e88b00_Class, unk100) + offsetof(S_00e88b00_Range, unk10f0) == 0x10f0);
+    static_assert(offsetof(FUN_00e88b00_Class, unk10f8) == 0x10f8);''')
+        for p, count in (('p', 2), ('q', 1)):
+            text = edit(text, f'fn((void*)((char*){p} + 4))',
+                        f'_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>({p}) + 4))',
+                        count)
+        text = edit(text, 'extern int DAT_011f4400;', '')
+        text = edit(text, 'extern volatile long DAT_011f4400;', '', 3)
+        text = edit(text, 'extern long DAT_011f4400[];   // global live object counter', '')
+        text = edit(text, 'fn((void*)&DAT_011f4400);', 'FnvWin32InterlockedDecrement(&DAT_011f4400);')
+        text = edit(text, '&DAT_011f4400[0]', '&DAT_011f4400')
+        return edit(text, '&DAT_011f4400)', 'reinterpret_cast<volatile long*>(&::NiRefObject::ms_lObjectCount))', 4)
+    return text
+
+
 def native_refcounts(text, path):
+    text = interlocked_owners(text, path)
     text = native_heap(text, path)
     # KERNEL32 entries 00FDF1C0/4. A string's count is two words before
     # its bytes. NiRefObject instead uses +4 and dispatches on zero.
