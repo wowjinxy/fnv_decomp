@@ -9829,3 +9829,10 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo passed. Full link still fails. Next: TESLight +8C size/save
   entries, checking the actual destinations before assigning names.
   Link log SHA256: d3144c07aad43595ae353f4fd9f66eb491b4cb4cc4908c2750f05b0ffe2a3b75.
+
+### 2026-12-27: Win32 light record secondary entries and legacy form flags
+
+* PC 0050E680/90/A0/B0 use -8C for size/load/save and -3C for deleting destruction. Keep both load arguments. Replace the synthetic secondary classes, not their required operations. Use the same save manager for value reads and writes. Base 00484C20/50 saves four bytes under bit 0 and merges only the reference/non-reference mask selected by RTTI; the value at +90 is independent under bit 1.
+* Four Win32 units rebuilt; test_x86_light_entries.py /Od and /O2 exercised all four combinations, both simulated RTTI outcomes, receiver adjustments, record order, and surrounding bytes using in-memory data, not game saves. CRT ownership, registrations, runtime and 14-provider Gamebryo passed; no changed members of the 22 archives.
+* Strict 3,020-object link: 116,813 -> 116,792 unresolved (148,429 mentions), 207 -> 205 duplicate reports, 110 distinct duplicates. No additions, same 1,383 unresolved startup names. Not runnable. Next: separate the remaining value-form secondary entries.
+  Link log SHA256: db5a5a5732e11d5139ca3fec877df99009034415497dc0f09b65faa29ca72584.

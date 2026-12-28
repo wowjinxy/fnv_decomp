@@ -117,7 +117,52 @@ void TESCreature::SaveGameLegacy(unsigned flags) {
 }''' + text[end:]
 
 
+def light_record(text, path):
+    if path == ROOT + 'teslight_o2_variant.cpp':
+        if sha256(text.encode()).hexdigest() != '6cd100ab1ebf79a43b34bc7d4de6d029ab2298896929442d4092aba901a6d111':
+            raise ValueError('Review light secondary entries')
+        return '#include "fnv_win32_light_entries.inl"\n'
+    if path == ROOT + 'teslight.cpp':
+        start = text.index('struct LightRecordAccess : TESObjectLIGH\n')
+        text = (text[:start] + '#include "fnv_win32_light_entries.h"\n#include "fnv_win32_form_flags.h"'
+                + text[text.index('\n};', start) + 3:])
+        text = edit(text, 'reinterpret_cast<FormRecordAccess*>(this)->GetRecordSaveSize(aiFlags)',
+                    'reinterpret_cast<FUN_00484bf0_shell*>(this)->GetFlaggedDataSize(aiFlags)')
+        text = edit(text, 'reinterpret_cast<FormRecordAccess*>(this)->BeginRecordSave(aiFlags)',
+                    'TESForm::SaveGameLegacy(aiFlags)')
+        text = edit(text, 'reinterpret_cast<FormRecordAccess*>(this)->LoadRecordArguments(aiFlags, aiCurrentFlags)',
+                    'TESForm::LoadGameLegacy(aiFlags, aiCurrentFlags)')
+        return edit(text, '        _Deallocate(this);', '        ::operator delete(this);')
+    if path == ROOT + 'tesvalueform_od_variant.cpp':
+        return edit(text, 'fnv_0048e9e0::g_TESSaveLoadGame->', '::g_TESSaveLoadGame->')
+    if path == ROOT + 'tesform.cpp':
+        text = edit(text, '''struct FUN_00484bf0_shell
+{
+    unsigned short __thiscall GetFlaggedDataSize(unsigned int aiFlags);
+};''', '#include "fnv_win32_form_flags.h"')
+        start = text.index('struct PC7d\n')
+        end = text.index('\n}', text.index('void PC7d::TESForm_SaveGame(', start)) + 2
+        text = text[:start] + '''// @fnv 0x00484c20
+static_assert(offsetof(TESForm, iFormFlags) == 8);
+void TESForm::SaveGameLegacy(unsigned flags) {
+    if (flags & 1) SaveGameDataOLD(&iFormFlags, 4);
+}''' + text[end:]
+        start = text.index('namespace form_load_legacy {')
+        end = text.index('\n}\n\n}', start) + 5
+        return text[:start] + '''#include "TESObjectREFR.h"
+// @fnv 0x00484c50
+void TESForm::LoadGameLegacy(unsigned flags, unsigned) {
+    if (flags & 1) {
+        unsigned incoming;
+        LoadGameDataOLD(&incoming, 4);
+        iFormFlags = mergeLegacyFormFlags(iFormFlags, incoming, dynamic_cast<TESObjectREFR*>(this) != nullptr);
+    }
+}''' + text[end:]
+    return text
+
+
 def form_secondary(text, path):
+    text = light_record(text, path)
     if path in CREATURE_UNITS:
         return creature_entries(text, path)
     if path in ACTOR_ENTRIES:
