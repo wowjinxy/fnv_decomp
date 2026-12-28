@@ -10445,3 +10445,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   116380 -> 116369, no additions. Startup unchanged at 1390. No full EXE.
   Next: collider construction, generic adjusting entries and BS strings.
   Link log SHA256: d7bac16661f9b795c32580e07c55ca85e56e1d2365b7eb9bec9a20da749b0afd.
+
+### 2026-12-28: Win32 all-contact collector and decal lifetime
+
+* Replace the borrowed table in C72250 with the production collector (PC
+  table 0104DA28: 621140, CAB970, 621120, CABA90). Both character proxy
+  units use its real lifetime. Eight inline 70h hits grow on the ninth;
+  reset keeps capacity, destruction frees owned storage. CABAD0 sorts by
+  normal.w through 9B2ED0, keeping both shape paths with each record.
+* 622C80 and 6268B0 put the reference after the 3A0h collector. Verified
+  622BC0 -> 622C50 cleanup order, then 87E9B0 -> 553380 pointer-taking
+  aligned free and its existing MemoryManager target in object 2650.
+  Rejected zyx: four introduced ctor/dtor names. Matched shared 633C90,
+  45CEC0 and 66B0D0 operations without conflating 4/12/16-byte records.
+* 17 non-archive units. COFF checked method slots and sized release.
+  test_x86_all_contacts and test_x86_collector_owners passed /Od and /O2.
+  CRT ownership 10926, callback relocations 6925, runtime initializers
+  4001 passed; standalone Gamebryo 14 linked 0/0.
+* Strict zyw -> zyy: duplicates 15 -> 14 (60 -> 59 reports), unresolved
+  116369 -> 116331 (147131 mentions), startup 1390 -> 1388. No additions.
+  No full EXE. Screen globals, class new and filter/body helpers remain.
+  Next: generic adjusting entries and BS string ownership.
+  Link log SHA256: 326cd5ec5f4d536efc4f06380a306d750952aed9f2c4118a45faa3428c41f1a1.
