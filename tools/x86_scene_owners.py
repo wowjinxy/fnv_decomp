@@ -75,4 +75,28 @@ def scene_owners(text, path):
         if sig.endswith(ADD):
             declaration = body.split('{', 1)[0].strip().replace('inline ', '', 1) + ';'
         text = text.replace(body, declaration + '\n' * body.count('\n'), 1)
+    if path in (OB1, HELPERS, RTM):
+        text = occlusion_planes(text, path)
     return text
+
+
+def occlusion_planes(text, path):
+    from x86_doors import edit
+    # C47E11 calls 0045C620: six 10h NiPlane constructions and mask 3Fh.
+    # Reuse NiFrustumPlanes, not the local triangle-plane constructor.
+    local = definition(text, 'struct FUN_0045c620') + ';'
+    if ' '.join(local.split()) != (
+            'struct FUN_0045c620 { FUN_00a699d0 planes[6]; int unk60; FUN_0045c620() '
+            '{ unk60 = 0x3f; } __forceinline void ClearPlane(int bit) { unk60 &= ~(1 << bit); } };'):
+        raise ValueError('Recheck C47D20 command plane layout: ' + path)
+    text = edit(text, local, '''static_assert(sizeof(NiPlane) == 0x10 && sizeof(NiFrustumPlanes) == 0x64);
+static_assert(offsetof(NiFrustumPlanes, m_uiActivePlanes) == 0x60);''')
+    text = edit(text, 'FUN_0045c620* data;', 'NiFrustumPlanes* data;')
+    text = edit(text, 'FUN_0045c620& operator[](int i)', 'NiFrustumPlanes& operator[](int i)')
+    if path == OB1:
+        text = edit(text, 'FUN_0045c620 record2_2;', 'NiFrustumPlanes record2_2;')
+        text = edit(text, '.ClearPlane(kA114_2);', '.m_uiActivePlanes &= ~(1u << kA114_2);', 2)
+        # C51BCD..C51C51 store three xyz rows with stride 12, matching
+        # 007133B0 in InterfaceManager, including row order.
+        text = edit(text, definition(text, 'inline void NiMatrix3::SetRow(unsigned int row,'), '')
+    return '#include "NiFrustumPlanes.h"\n' + text

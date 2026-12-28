@@ -10049,3 +10049,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2596, 2604, 2608, 2620, 2622, 2623 and 2754 outside archives. No mapped entry lost; nine expected changes among 4,215 retained bodies. Verified seven bounds calls through Dist and the other typed callers. test_x86_tree_distance /Od and /O2 passed selected bit patterns, including zero separation, 3-4-5, signed and mixed inputs and intact guide data. Native SSE and retail x87 intermediate rounding may differ; not a proof for every input. CRT checks and Gamebryo passed.
 * Strict link: 57 -> 56 duplicate names (116 -> 115 reports), 116,648 -> 116,643 unresolved (147,631 mentions), unchanged 1,391 startup. No additions. Next: reconcile camera read at 00B2BD55 with the vector writers and CRT initialization.
   Link log SHA256: 6fb06f9a1558557e7e6ef5c5c5b407777b75d9384ca23ea873fb6ecb522a485e.
+
+### 2026-12-27: Win32 occlusion records and scene rotation
+
+* C47E11 calls 0045C620: six 10h planes via 00A69940 and mask 3Fh at +60. Use the existing NiFrustumPlanes for command records across the three C4 variants instead of a second constructor using a different plane type. Preserve the other consumers of the mapped constructor in the camera unit. C51BCD..C51C51 and the three calls at 712F68..712FA0 build the same rotation; route through the 007133B0 row writer.
+* Rebuilt 2771-2773 outside archives. Among 919 retained bodies only occlusion changed. The scene constructor still calls SetRow three times. test_x86_inline_geometry verifies all eight owners and passed /Od and /O2 for six plane bits, neighboring records and row order. CRT and Gamebryo passed, including a clean rerun after temporary image cleanup initially failed.
+* Strict link: 56 -> 54 distinct duplicates (115 -> 113 reports), 116,643 -> 116,642 unresolved (147,630 mentions), 1,391 startup unchanged. No additions. Next: reconcile 00546780 flags and radius with the base scene interface, keeping allocation behavior under review.
+  Link log SHA256: 50b397b240fbb4366bb25ae747550fc722b566c176608220b03ae9d66b8510cb.

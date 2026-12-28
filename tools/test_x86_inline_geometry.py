@@ -20,6 +20,8 @@ def check_owners(response):
         '?MakeXRotation@NiMatrix3@@QAEXM@Z': 'tesobjectweap',
         '?CrossProduct@NiPoint3@@QBE?AV1@ABV1@@Z': 'nipoint3_h_unit',
         '?ProcessAndReturnValue_0053d280@NiPoint3@@QBE?AV1@M@Z': 'tesland',
+        '?SetRow@NiMatrix3@@QAEXIMMM@Z': 'interfacemanager',
+        '??0FUN_0045c620@@QAE@XZ': 'nicamera_od_variant',
     }
     owners = {name: [] for name in expected}
     for line in response.read_text().splitlines():
@@ -38,7 +40,7 @@ def check_owners(response):
                 owners[symbol.name].append(path.stem.partition('-')[2])
     for name, owner in expected.items():
         assert owners[name] == [owner], (name, owners[name])
-    print('Win32: all six geometry methods have one mapped owner')
+    print('Win32: all', len(expected), 'geometry methods have one mapped owner')
 
 
 def source():
@@ -58,6 +60,7 @@ def source():
 #include "NiPlane.h"
 #include "NiSphere.h"
 #include "NiMatrix3.h"
+#include "NiFrustumPlanes.h"
 const NiPoint3 NiPoint3::ZERO{};
 '''
     code += definition(decal, '__forceinline NiPoint3::NiPoint3(float px,') + '\n'
@@ -77,6 +80,14 @@ const NiPoint3 NiPoint3::ZERO{};
     code += function(unit('src/gamebryo2.2/corelibs/nimain/niplane.cpp'), 'NiPlane::NiPlane()')
     code += function(unit('src/fallout_shared/globalfunc.cpp'), 'float NiPlane::Distance(')
     code += function(unit('src/fallout/interface/interfacemanager.cpp'), 'NiPoint2 NiPoint2::operator*(')
+    code += function(unit('src/fallout/interface/interfacemanager.cpp'), 'void NiMatrix3::SetRow(')
+    scene = unit('src/staging/blk_00c40000_od_ob1_variant.cpp')
+    assert 'NiFrustumPlanes record2_2;' in scene
+    code += 'void clearTest(NiFrustumPlanes* records, int recordCount, int kA114_2) {\n'
+    for index in (2, 3):
+        start = scene.index(f'records[recordCount + {index}].m_uiActivePlanes')
+        code += scene[start:scene.index(';', start)+1] + '\n'
+    code += '}\n'
     for op in ('+', '-'):
         code += function(shader, 'inline NiPoint2 NiPoint2::operator' + op + '(')
     code += function(menu, 'static void FloatingTextXRotation(')
@@ -94,6 +105,21 @@ def run():
     cl, env = find_msvc('x86')
     code = source() + r'''
 int main() {
+    static_assert(sizeof(NiFrustumPlanes) == 0x64);
+    for (int i = 0; i < 6; ++i) {
+        NiFrustumPlanes planes[5];
+        clearTest(planes, 0, i);
+        for (int j = 0; j < 5; ++j) {
+            unsigned mask = j == 2 || j == 3 ? (63u & ~(1u << i)) : 63u;
+            assert(planes[j].m_uiActivePlanes == mask);
+            for (const auto& p : planes[j].m_akCullingPlanes)
+                assert(p.m_kNormal == 0 && p.y == 0 && p.z == 0 && p.m_fConstant == 0);
+        }
+    }
+    NiMatrix3 rot;
+    rot.SetRow(0,0,0,1); rot.SetRow(1,1,0,0); rot.SetRow(2,0,1,0);
+    const float rows[3][3] = {{0,0,1},{1,0,0},{0,1,0}};
+    assert(!memcmp(rot.m_pEntry, rows, sizeof rows));
     NiPoint2 a, b;
     a.x = 4; a.y = -7; b.x = -2; b.y = 1;
     NiPlane plane;
