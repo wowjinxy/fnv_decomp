@@ -11256,3 +11256,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five non-library units rebuilt. Common bodies and relocations unchanged except the intended loader caller. /Od and /O2 tests passed with real map iteration, both previous-key cases, bucket switching and exhaustion, marked-during-assignment retry, and task lifetimes. CRT, RTTI and standalone Gamebryo (14 providers) passed.
 * Strict Win32 3,020 inputs: 114,839 -> 114,808 unresolved (-31, none added), 145,140 -> 145,109 mentions. Zero duplicates, unchanged 1,333 startup blockers. Still LNK1120. Next: PC precision-timer state, reset and expiry for the time-limited loader.
   Link log SHA256: 8f2e64258bed0922e8653a752f5122fc0e400ee4ccdc5bf113bef100b7af2d4d.
+
+### 2026-12-28: Win32 precision timer
+
+* PC 0100FA20 -> 00FB66C0 -> 00AA4D50 initializes the 011AC39C ticks/ms scale (initially 1.0). Confirmed the compiled CRT initializer and both Windows imports, including corrected C linkage for 00AA4D80. Shared the 64-bit counter, signed elapsed comparisons and unrounded float-product conversion across loader and ragdoll paths. PC 00448CC0 selects 5 ms only for state six, otherwise 100000 ms.
+* Seven non-library units rebuilt, including actor and penetration timer layout assertions. Verified both /Od and /O2 with actual startup and QPC, exact and negative deadlines, wrap and truncation. Task-map regression passed both modes, including 12 traced runs after intermittent 10s launch timeouts; one Windows sharing violation during temporary image cleanup did not recur on the timer rerun. CRT, RTTI, Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 114,808 -> 114,798 unresolved (-10, none added), 145,109 -> 145,090 mentions. Zero duplicates, unchanged 1,333 startup blockers. Still LNK1120. Next: secondary queue callback at 00446E40.
+  Link log SHA256: 2fd993b675c7a9cb440bb9f3c1fbea43a270ade2113a96626dd063a65beb20c6.
