@@ -11138,3 +11138,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * task_parents and task_reference /Od and /O2 passed pending child, primary-first ordering, additional list cleanup, balanced references and no repeat notifications. Verified 54 RTTI chains, CRT and independent Gamebryo 14. Rebuilt BSMain (10 members). Compared all 255 combinations: 128 with BSMain drop only the expected name, 127 unchanged, zero duplicates. Eight 5,521 -> 5,520, eight + Gamebryo 5,414 -> 5,413.
 * Strict Win32 3,020 inputs: 115,149 -> 115,148 unresolved (-1, none added), 145,475 -> 145,474 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: resolve the 00449F80 / 0044D5C0 thread-interface return and the output forwarded through 00C3E490 to 00C3EA60 before replacing the short queue variant.
   Link log SHA256: 45120872ff1ed41c3b49ab1c4523c80f9787fa61fd135ec41a1510d26f6f4f53.
+
+### 2026-12-28: Win32 per-thread interface manager
+
+* PC 00449F80 uses ECX and a plain return: manager at owner+14; subsequent operations, not this accessor, consume stack arguments. 0044D5C0 returns the cached pointer from 0044D5B0 or registers through 0044E3A0. Restore the four-byte atomic claim at +C, unsigned capacity check without rollback, owner slot 1, paired thread/value records and original 0044E340 TLS publication.
+* Checked all strict input objects for old wrapper users. Both rebuilt non-library units retained their method counts with only four corrected signatures and bodies. Win32 thread_interface /Od and /O2 passed real TLS hit, two threads, exhausted/full, null callback and 255 -> 256. task_reference, task_parents, CRT, 54 RTTI links and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,148 -> 115,144 unresolved (-4, none added), 145,474 -> 145,469 mentions. Zero duplicates; 1,333 startup blockers unchanged. Still LNK1120. Next: connect 00C3E490's output to 00C3EA60 and route the other typed queue and map callers individually.
+  Link log SHA256: 4736950ea2417bc6879bea879f72c75c508ae1fbf41a1afa3d8149f3e15ac6d4.
