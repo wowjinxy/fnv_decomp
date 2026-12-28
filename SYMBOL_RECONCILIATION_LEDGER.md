@@ -10428,3 +10428,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   116382 -> 116380. No new names. Startup identical 1390. CRT and base
   Gamebryo 14 0/0 passed. No full EXE. Next: collector and string owners.
   Link log SHA256: ff5c161d966361f55f480d1a1207d53cc687b1b5eab2c0f4b0d0a259962fe5c9.
+
+### 2026-12-28: Win32 temporary Havok strings and diagnostic output
+
+* Environment E3F520 and dispatcher CFC1D0 both release via router
+  C85750 + 0C and bufFree +10h with masked capacity unless borrowed.
+  D62190 uses the same 8Ch layout. One destructor, inline storage at +C.
+  Preserve D619D0/D61B80 copy allocation vs D61DF0 geometric growth,
+  D623D0 join through first null, D61480 unbounded search, and CC05F0
+  output (writer +8, slot +10h, length without terminator).
+* Three non-archive objects retained all mapped functions. COFF verified
+  writer slot; /Od and /O2 test_x86_inline_string passed with production
+  reserve, rounding allocator and stream observers, including replacement,
+  127/128 boundary and exact release sizes. CRT and Gamebryo 14 0/0 passed.
+* Strict zyv -> zyw: duplicates 16 -> 15 (61 -> 60 reports), unresolved
+  116380 -> 116369, no additions. Startup unchanged at 1390. No full EXE.
+  Next: collider construction, generic adjusting entries and BS strings.
+  Link log SHA256: d7bac16661f9b795c32580e07c55ca85e56e1d2365b7eb9bec9a20da749b0afd.

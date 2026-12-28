@@ -22,6 +22,7 @@ from x86_reference_name import reference_name
 from x86_release_entries import release_entries
 from x86_shape_entries import shape_entries
 from x86_grid_owners import grid_owners
+from x86_inline_string import inline_string
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -391,6 +392,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = inline_string(text, path)
     text = grid_owners(text, path)
     text = shape_entries(text, path)
     text = release_entries(text, path)
