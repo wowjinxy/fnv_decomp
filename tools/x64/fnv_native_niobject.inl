@@ -135,6 +135,31 @@ using ProcessedMap = NiTPointerMap<const NiObject*, bool>;
 struct CloneMapPrefix { void* clones; ProcessedMap* processed; };
 }
 
+#if defined(_M_IX86)
+void NiObject::CopyMemberData(NiObject* destination, CloningProcess& cloning)
+{
+    // 00A5D450 -> 00B57EA0. Record the mapping before copying derived
+    // fields. A shared property can register itself as the destination.
+    using CloneMap = NiTPointerMap<NiObject*, NiObject*>;
+    static_assert(sizeof(CloneMap) == 16 && sizeof(CloneMap::EntryType) == 12);
+    CloneMap* clones;
+    std::memcpy(&clones, &cloning, sizeof(clones));
+    const auto bucket = clones->KeyToHashIndex(this);
+    for (auto* item = clones->m_ppkHashTable[bucket]; item; item = item->m_pkNext)
+        if (clones->IsKeysEqual(this, item->m_key))
+        {
+            item->m_val = destination;
+            return;
+        }
+
+    auto* item = clones->NewItem();
+    clones->SetValue(item, this, destination);
+    item->m_pkNext = clones->m_ppkHashTable[bucket];
+    clones->m_ppkHashTable[bucket] = item;
+    ++clones->m_kItemCount.m_uiCount;
+}
+#endif
+
 void NiObject::ProcessClone(CloningProcess& cloning)
 {
     // 0x00a5d320: update the existing key or allocate from the map's own pool.

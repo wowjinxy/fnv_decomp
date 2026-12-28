@@ -47,6 +47,16 @@ NiExtraData::~NiExtraData() = default;
 const NiRTTI* NiExtraData::GetRTTI() const { return &kExtra; }
 void NiExtraData::SetName(const NiFixedString& name) { FnvNif::AssignFixedString(m_kName, name); }
 
+#if defined(_M_IX86)
+// 00A7B330 registers the destination before retaining the name handle.
+void NiExtraData::CopyMembers_00a7b330(void* destination, CloningProcess* cloning)
+{
+    auto* copy = static_cast<NiExtraData*>(destination);
+    NiObject::CopyMemberData(copy, *cloning);
+    copy->SetName(m_kName);
+}
+#endif
+
 void NiExtraData::LoadBinary(NiStream& stream)
 {
     NiObject::LoadBinary(stream);
