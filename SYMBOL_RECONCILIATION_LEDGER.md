@@ -9485,3 +9485,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Combined still 5484/0. Full link remains blocked. Continue with shared
   definition ownership; verify text key helpers separately.
   Link log SHA256: 50400a853eb7e2eb162299f3e114a44694336735ddfc2821b091566c9ab70a15.
+
+### 2026-12-27: Win32 mapped variant ownership
+
+* Retained the address-map owners of eight routines across Actor,
+  BGSTextureSet, NiQuaternion, Havok data, collision, MOPP and staging.
+  Ten extra definitions had matching bodies, code and relocation targets.
+  The generator verifies each removed body. No retained function changed
+  instructions or relocation targets and no mapped entry was lost.
+* Rejected the broader trial: TESObjectSTAT also emits a mapped destructor
+  adjustor in its alternate unit; tree construction has different exception
+  deallocators. Keep both until those paths are independently verified.
+  Lockpick and cell reference lifetimes require separate testing.
+* Strict Win32: 175 -> 167 duplicate names (308 -> 298 reports). The
+  117041 unresolved and 1383 startup unresolved sets stayed identical.
+  No module members changed. CRT checks and the independent 14-provider
+  Gamebryo link passed. Full game still unlinked.
+  Link log SHA256: 6882ee8beebcf327bc4ccd60f9148270823dc2bc146b2015f56f3478c57988ce.

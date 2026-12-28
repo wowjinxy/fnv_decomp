@@ -8,6 +8,7 @@ from x86_fixed_string import fixed_string
 from x86_pointer_lifetime import pointer_lifetime
 from x86_bound_owners import bound_owners
 from x86_sequence_calls import sequence_calls
+from x86_mapped_copies import mapped_copies
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -328,6 +329,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = mapped_copies(text, path)
     text = sequence_calls(text, path)
     text = bound_owners(text, path)
     text = pointer_lifetime(text, path)
