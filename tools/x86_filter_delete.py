@@ -11,6 +11,7 @@ UTIL = 'src/havok/physics/utilities/'
 DISABLED = UTIL + 'deprecated/disableentity/hkpdisableentitycollisionfilter.cpp'
 CONSTRAINED = UTIL + 'collide/filter/constrainedsystem/hkpconstrainedsystemfilter.cpp'
 STAGING = 'src/staging/blk_00e40000_o2.cpp'
+BORDER = 'src/havok/physics/dynamics/world/broadphaseborder/hkpbroadphaseborder.cpp'
 HEADER = '#include "fnv_win32_filter_delete.h"\n'
 ROUTER = '''#include "hkMemoryRouter.h"
 namespace FnvFilter {
@@ -56,6 +57,8 @@ FnvFilter::{owner}* FnvFilter::{owner}::destroy(unsigned flags)
 
 
 def filter_delete(text, path):
+    if path == BORDER:
+        return border_delete(text)
     if path == DISABLED:
         text = edit(text, '    void* DeleteInstance(unsigned char flags);\n', '')
         text = block(text, 'void* __cdecl hkMemoryRouter_getInstance(void);',
@@ -101,6 +104,45 @@ def filter_delete(text, path):
                               entries('Null', [('C98310', 20), ('C98320', 8), ('C98330', 12), ('C98340', 16)]),
                               '#include <math.h>')
     return text
+
+
+def border_delete(text):
+    text = block(text, 'class BSAudio;\nnamespace fnv_00d0bb20 {', 'extern int DAT_010cd3c4;',
+                 HEADER + 'namespace fnv_00d0bb20 {\n')
+    text = edit(text, '    int m_vptr00;\n    int unk04;',
+                '    int m_vptr00;\n    unsigned short size;\n    short references;')
+    text = edit(text, '    void Destroy();\n};\n\nstatic inline void ResetBaseVptrs',
+                '    void Destroy();\n    FUN_00d0bb20_cls* destroy(unsigned flags);\n};\n\nstatic inline void ResetBaseVptrs')
+    text = block(text, 'static inline void ResetBaseVptrs', '// @fnv 0x00d0bb20', '''static_assert(offsetof(FUN_00d0bb20_cls, size) == 4);
+static_assert(offsetof(FUN_00d0bb20_cls, m_entries) == 0x18);
+static_assert(offsetof(FUN_00d0bb20_cls, m_pData) == 0x38);
+static_assert(offsetof(FUN_00d0bb20_cls, m_uCapBits) == 0x40);
+
+''')
+    text = block(text, '    hkMemoryRouter* pAudioHolder =', '    m_vptr10 = (int)&DAT_010ccf7c;', '''    auto& heap = hkMemoryRouter_getInstance().heap();
+    m_iArrayLength = 0;
+    if (!(m_uCapBits & 0x80000000u))
+        heap.bufFree(m_pData, (m_uCapBits & 0x3fffffffu) * 4);
+    m_pData = nullptr;
+    m_uCapBits = 0x80000000u;
+''')
+    return replace_models(text, '// hkpBroadPhaseBorder (the RTTI name',
+                          '51ac5dd94aa21a691778b285c9ae6246d68414e79fc51eefae2e56ccb7ac66fe', '''
+// D0BBF0 calls D0BB20 even if storage is retained.
+namespace fnv_00d0bb20 {
+FUN_00d0bb20_cls* FUN_00d0bb20_cls::destroy(unsigned flags)
+{
+    Destroy();
+    if (flags & 1)
+        hkMemoryRouter_getInstance().heap().blockFree(this, size);
+    return this;
+}
+}
+// D0BBC0 / D0BBD0 / D0BBE0
+template struct FnvFilter::Entry<fnv_00d0bb20::FUN_00d0bb20_cls, 8>;
+template struct FnvFilter::Entry<fnv_00d0bb20::FUN_00d0bb20_cls, 12>;
+template struct FnvFilter::Entry<fnv_00d0bb20::FUN_00d0bb20_cls, 16>;
+''')
 
 
 def listener_bodies(text):

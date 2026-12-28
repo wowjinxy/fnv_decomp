@@ -10712,3 +10712,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 7 non-archive units. COFF: no retained-body differences outside the entity callback target and E46900. test_x86_filter_listener and test_x86_filter_delete passed /Od and /O2 with instrumented dependencies (including absent listener, repeat entity, reference, borrowed/owned capacity, release order, flags 0..3). CRT and independent Gamebryo 14 checks passed (0/0).
 * 3,020 inputs: strict Win32 115,875 -> 115,841 unresolved (-34, none added); 146,383 mentions, one duplicate name, 10 -> 8 LNK2005, same 1,388 startup stops. Still LNK1120. Next: broad-phase border.
   Link log SHA256: b0fa6e72eca80eb305b23e1d37bdfc0d03d91699a110608c67f56b94becaa766.
+
+### 2026-12-28: Win32 broad-phase border
+
+* D0BBC0/D0BBD0/D0BBE0 -> D0BBF0 -> D0BB20, not an empty destructor. Drop each non-null reference before clearing its slot, then return owned buffer storage via C85750 heap bufFree and conditionally blockFree the owner. Preserve six entries at +18h, array at +38h and unsigned size at +4. Original table globals still need providers.
+* test_x86_border_delete /Od and /O2 passed: all three entries, sparse reference order, capacity flags, flags 0..3, reset and allocation order. COFF retained code unchanged outside D0BB20. Non-archive object; CRT and independent Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 115,841 -> 115,827 unresolved (-14, none new), 146,369 mentions. One duplicate name, 8 -> 7 reports. Same 1,388 startup blockers. Still LNK1120. Next: viewer entries.
+  Link log SHA256: 3ef2bc8e6722a42cdb1d761530a9f39f9c034fb6b8cb0630736ffde8e0a3d0ed.
