@@ -31,6 +31,7 @@ from x86_nav_indices import nav_indices
 from x86_render_lists import render_lists
 from x86_actor_construction import actor_construction
 from x86_string_owners import string_owners
+from x86_filter_entries import filter_entries
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -431,6 +432,7 @@ static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
     text = render_lists(text, path)
     text = actor_construction(text, path)
     text = string_owners(text, path)
+    text = filter_entries(text, path)
     text = menu_strings(text, path)
     text = all_contacts(text, path)
     text = contact_refs(text, path)

@@ -10569,3 +10569,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3020-input Win32 link: 4 -> 2 duplicate names (49 -> 47 reports), 116203 -> 116199 unresolved (146971 mentions), no additions; identical 1388 startup blockers. CRT ownership, callback and initialization checks passed. Rebuilt BSMenu; all 255 library combinations duplicate-free, eight-library unresolved 5547 and combined 5440, both down one. Gamebryo base 0/0.
 * Win32 /Od and /O2 tests: production assignment handles inline and heap overlap, clipping and clearing. Parser construction, copy and destruction pass at 0/15/16 and longer lengths with isolated CRT boundaries. Parser CRT helper names still need separate validation; no executable yet. Next: distinguish real adjusting entries behind generic Derived/AdjDerived constructors.
   Link log SHA256: 6f148756a092f453cd9992dd09ca9ddacc79b23ab97a832beaad9f796d7db2ff.
+
+### 2026-12-28: Win32 Havok filter destruction through four interfaces
+
+* Replaced eight synthetic vtable emitters at C66630/40/50/60, CBFC00 and DFF440/50/60 with typed secondary entries to DFF470. The rebuilt objects subtract 8/12/16/20 as applicable, keep the original low flag bit and route sized frees to the current heap. Removed the fabricated g_adjThunk initializer. The 24-byte prefix is not a fixed allocation size.
+* /Od and /O2 recording-heap tests exercised all eight methods with flags 0..3, including a size above 0x7fff. No other retained routines changed except the shared free path. No affected library members. Strict Win32 3020 objects: 116199 -> 116174 unresolved (146946 mentions); 2 duplicate names, reports 47 -> 44. No new names, same 1388 startup blockers. CRT and standalone Gamebryo (0/0) passed. Next: collision callback secondary listeners; no working game link yet.
+  Link log SHA256: efbe4b59d84a60198484fe9a72cbf78b7d4882824a794ebb7b803270b8906321.
