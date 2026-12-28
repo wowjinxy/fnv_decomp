@@ -3,6 +3,7 @@ from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD
 from x86_compare_swap import SIGNATURE as SWAP_DECL, RESUME
+from x86_scene_lock import AV, GEOMETRY, CLONE, HEADER, STORAGE, LOCK, UNLOCK
 
 
 def run():
@@ -14,6 +15,11 @@ def run():
     for text, count in ((model, 13), (source(RESUME), 5)):
         assert text.count(SWAP_DECL) == 1
         assert text.count('::CompareAndSwapEx(reinterpret_cast<volatile long*>(') == count
+    for path, count in ((AV, 2), (GEOMETRY, 2), (CLONE, 1)):
+        text = source(path)
+        assert HEADER in text and text.count(STORAGE) == int(path == AV)
+        assert text.count(LOCK) == text.count(UNLOCK) == count
+        assert 'DAT_011f42a0' not in text and 'DAT_011f42a4' not in text
     flow = source('src/fallout/interface/interface.cpp')
     sleep = source('src/unmapped/sleep.cpp')
     check('atomic_exchange', '\n'.join([
@@ -24,7 +30,8 @@ def run():
         sleep[sleep.index('extern "C" __declspec(dllimport) void __stdcall Sleep('):],
         'extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();',
         method(source(THREAD), 'unsigned int __cdecl gm_GetCurrentThreadId()'),
-        extra[extra.index('struct FUN_0040fbf0_shell :'):extra.index('namespace fnv_0040fe20')],
+        extra[extra.index(HEADER):extra.index('namespace fnv_0040fe20')],
+        STORAGE,
         method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
         model[model.index('struct FUN_00449190_cls'):model.index('// Exe 0x004491c0:')],
         callers[TRY],
@@ -54,7 +61,9 @@ int main() {
     assert(task.BSTask_int64_SwitchState(5, -3) && task.state == -3);
     assert(task.prefix[2] == 42 && task.after == 85);
 
-    FUN_0040fbf0_shell lock;
+    auto& lock = g_scenePropertyLock;
+    assert(lock.m_uiOwningThreadID == 0 && lock.m_uiRecursionCount == 0);
+    assert(reinterpret_cast<unsigned int>(&lock) % 32 == 0);
     const auto id = GetCurrentThreadId();
     assert(gm_GetCurrentThreadId()==id);
     lock.BSSpinLock_Lock(nullptr);
@@ -64,6 +73,22 @@ int main() {
     assert(lock.m_uiOwningThreadID == id && lock.m_uiRecursionCount == 1);
     lock.Unlock();
     assert(lock.m_uiOwningThreadID == 0 && lock.m_uiRecursionCount == 0);
+
+    int protectedTotal = 0;
+    auto nested = [&] {
+        for (int i=0; i<1000; ++i) {
+            g_scenePropertyLock.BSSpinLock_Lock(nullptr);
+            g_scenePropertyLock.BSSpinLock_Lock(nullptr);
+            ++protectedTotal;
+            g_scenePropertyLock.Unlock();
+            assert(lock.m_uiOwningThreadID == GetCurrentThreadId() && lock.m_uiRecursionCount == 1);
+            g_scenePropertyLock.Unlock();
+        }
+    };
+    std::thread contender(nested);
+    nested();
+    contender.join();
+    assert(protectedTotal == 2000 && !lock.m_uiOwningThreadID && !lock.m_uiRecursionCount);
 
     FUN_0078d200_cls attempt{};
     assert(attempt.BSSpinLock_TryLock() && attempt.m_uiItemCount == 1);

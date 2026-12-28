@@ -10874,3 +10874,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Both objects rebuilt outside the library sets. All 936 code entries retained identical bytes and references after resolving static strings and the intended swap calls. /Od and /O2 exercised production 00449190 at +0xC, failed/successful transitions, high bits, neighboring words, lock recursion and two-thread contention. CRT and standalone Gamebryo (14 providers) passed, 0/0.
 * Strict Win32 3,020 inputs: 115,510 -> 115,502 unresolved (-8, none added), 146,027 -> 146,018 mentions. Zero duplicates; the 1,385 startup blockers are unchanged. Still LNK1120. Next: verify the scene property lock, allocation and parent traversal.
   Link log SHA256: 537f3c1ee97955991fbdb39b42b4b4c96e3086b981a596d7b1cf46813c800917.
+
+### 2026-12-28: Win32 scene property lock (011F42A0)
+
+* Matched 00A5A040, 00A5A170, 00A5ABE0, 00A80820 and 00A80A10 to one 0040FBF0 lock and its inline releases. The +0 owner and +4 depth are initialized together (00FB5640). Use the existing lock implementation and aligned type across all five, leaving the separate font reconstruction for review.
+* Rebuilt four Win32 objects outside the archive sets. Verified five acquisitions/paired releases against one definition; no PC-mapped entry point lost. /Od and /O2 passed 2,000 nested increments on two threads, depth/owner checks, atomic exchange and scene calls. CRT and standalone Gamebryo (14 providers) passed, 0/0.
+* Strict Win32 3,020 inputs: 115,502 -> 115,496 unresolved (-6, none added), 146,018 -> 146,009 mentions. Zero duplicates, 1,385 -> 1,383 startup blockers (-2, none added). Still LNK1120. Next: state creation, parent traversal and teardown.
+  Link log SHA256: 8e6d301cad5b496ec5ed5dded121d81995822d614ab9bcf5ee092a89d462f0a2.
