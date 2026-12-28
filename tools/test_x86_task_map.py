@@ -1,0 +1,147 @@
+"""Exercise the two PC task map lookups and reclamation with real TLS and CAS."""
+from test_x86_actor_stop import method, source
+from test_x86_obstacle_queue import queue_support
+from test_x86_pair_map import check
+from x86_task_map import LOADER, MANAGER, INTERFACE, ALLOCATE, DISPOSE, TREE
+
+
+def run():
+    model, workers, interface, files = map(source, (LOADER, MANAGER, INTERFACE, 'tools/x64/fnv_native_queued_files.cpp'))
+    tree = source(TREE)
+    start = tree.index('struct FUN_00665e30_Class;')
+    code = '\n'.join([
+        queue_support('fnv_win32_task_map.h'),
+        files[files.index('template<class T> BSTask<T>::BSTask()'):files.index('template class BSTask<__int64>;')],
+        method(source(ALLOCATE), 'void* FnvTaskMap::Map::AllocateWorker('),
+        tree[start:tree.index('void* __cdecl operator new(size_t);', start)],
+        method(interface, 'bool FnvTaskMap::Map::Lookup('),
+        method(workers, 'bool FnvTaskMap::Map::LookupUnlocked('),
+        method(interface, 'bool FnvTaskMap::Worker::Get('),
+        method(model, 'bool FnvTaskMap::Worker::GetAtBucket('),
+        method(model, 'bool FnvTaskMap::Worker::Find('),
+        method(model, 'void FnvTaskMap::Worker::Clear('),
+        method(model, 'void FnvTaskMap::Worker::Retire('),
+        method(model, 'void FnvTaskMap::Worker::Scan('),
+        method(workers, 'void FnvTaskMap::Map::DeleteNode('),
+        method(workers, 'void FnvTaskMap::Worker::Drain('),
+        method(source(DISPOSE), 'void* FnvTaskMap::Worker::Dispose('),
+        TEST,
+    ])
+    check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h'))
+
+
+TEST = r'''
+using namespace FnvTaskMap;
+static int dropped, depth, scans, allocated;
+AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
+{
+    assert(n == 6 && track);
+    if (line == 0x18e) {
+        assert(!strcmp(file, allocated == 0 ? R"(..\BSMain\ThreadSafeStructures.h)" :
+                       R"(d:\_fallout3\platforms\common\code\bsmain\ThreadSafeStructures.h)"));
+        ++allocated;
+    } else {
+        assert(file == kThreadSafeStructuresSourceFile && line == 0x362);
+        ++scans;
+    }
+    ++depth;
+}
+AutoMemContext::~AutoMemContext() { assert(depth > 0); --depth; }
+struct Job final : FnvTaskReference::Task {
+    Node* mark = nullptr;
+    ~Job() override {
+        assert(!BackgroundTask);
+        if (mark) mark->next |= 1;
+        ++dropped;
+    }
+    void Run() override { assert(false); }
+    void Finish() override { assert(false); }
+};
+struct Jobs final : Map {
+    unsigned deleted = 0;
+    bool locked = false;
+    void* CreateInterface(unsigned i) override { return AllocateWorker(i); }
+    bool GetAt(unsigned k, Ptr& o) override { return Lookup(k, o); }
+    bool GetAtAlt(unsigned k, Ptr& o) override { return LookupUnlocked(k, o); }
+    unsigned Bucket(unsigned k) override {
+        assert(lock.m_uiRecursionCount == unsigned(locked));
+        return k % numBuckets;
+    }
+    void DeleteKey(unsigned k) override { deleted += k; }
+    bool AtLeast(unsigned a, unsigned b) const override { return a >= b; }
+    bool Equal(unsigned a, unsigned b) const override { return a == b; }
+    void Slot03() override { assert(false); }
+    void Slot04() override { assert(false); }
+    void Slot05() override { assert(false); }
+    void Slot06() override { assert(false); }
+    void Slot07() override { assert(false); }
+    void Slot11() override { assert(false); }
+    void Slot12() override { assert(false); }
+};
+static Node* add(unsigned key, unsigned next)
+{
+    Node* node = new Node{key, {Ptr{nullptr}}, next};
+    node->value.Assign(new Job);
+    return node;
+}
+int main()
+{
+    TreeMapNode* treeSlots[6]{};
+    FUN_00665e30_Class tree{0, treeSlots};
+    auto* tw = tree.LockFreeMap_TESObjectREFR_BSTreeNode_AllocateInterface(1);
+    assert(tw->map == &tree && tw->hpNext == treeSlots+3 && tw->hpPrevious == treeSlots+5);
+    assert(!tw->current && !tw->next && !tw->previous && !tw->retired && !tw->retiredCount);
+    delete tw;
+    auto slot = TlsAlloc();
+    assert(slot != TLS_OUT_OF_INDEXES);
+    FnvThreadInterface::Entry entries[2]{};
+    FnvThreadInterface::Manager manager{2, slot, entries, 0};
+    Node* hazards[6]{};
+    unsigned buckets[3]{};
+    Jobs m;
+    m.manager = &manager;
+    m.numBuckets = 3;
+    m.hazards = hazards;
+    m.buckets = buckets;
+    m.retireLimit = 1;
+    auto* last = static_cast<Worker*>(m.AllocateWorker(1));
+    assert(last->hpNext == hazards+3 && last->hpPrevious == hazards+5 && !last->retired);
+    last->Dispose(1);
+    Ptr result{};
+    result.Assign(new Job);
+    auto* old = static_cast<Job*>(result.p);
+    assert(!m.GetAtAlt(1, result) && result.p == old);
+    auto* b = add(7, 0);
+    auto* a = add(4, reinterpret_cast<unsigned>(b));
+    buckets[1] = reinterpret_cast<unsigned>(a);
+    m.locked = true;
+    assert(!m.GetAt(1, result) && result.p == old);
+    assert(!m.GetAt(10, result) && result.p == old);
+    assert(m.GetAt(7, result) && result.p == b->value.p);
+    assert(!hazards[0] && !hazards[1] && !hazards[2] && dropped == 1);
+    auto* temp = new Job;
+    temp->mark = a; // dropping the previous output marks this node during assignment
+    result.Assign(temp);
+    assert(!m.GetAt(4, result) && result.p == a->value.p && dropped == 2);
+    assert(result.p->BackgroundTask == 2 && !m.lock.m_uiRecursionCount);
+    auto* worker = static_cast<Worker*>(entries[0].value);
+    assert(allocated == 3 && manager.claimed == 1 && worker->hpCurrent == hazards+1);
+    hazards[5] = a;
+    m.locked = false;
+    assert(m.GetAtAlt(7, result) && result.p == b->value.p);
+    assert(scans == 1 && worker->retired == a && !m.deleted && dropped == 3);
+    assert(buckets[1] == reinterpret_cast<unsigned>(b));
+    hazards[5] = nullptr;
+    b->next = 1;
+    assert(!m.GetAtAlt(7, result) && result.p && result.p->BackgroundTask == 1);
+    assert(!buckets[1] && !hazards[0] && !hazards[1] && !hazards[2]);
+    worker->Dispose(1);
+    result.Assign(nullptr);
+    assert(scans == 2 && dropped == 4 && m.deleted == 11 && !depth);
+    assert(TlsFree(slot));
+}
+'''
+
+
+if __name__ == '__main__':
+    run()

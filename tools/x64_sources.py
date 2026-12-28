@@ -64,6 +64,7 @@ from x86_task_queue import task_queue
 from x86_sound_list import sound_list
 from x86_obstacle_queue import obstacle_queue
 from x86_reference_queue import reference_queue
+from x86_task_map import task_map
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1526,6 +1527,7 @@ def port_source(source, relative, arch='x64'):
         result = sound_list(result, relative)
         result = obstacle_queue(result, relative)
         result = reference_queue(result, relative)
+        result = task_map(result, relative)
     return result
 
 
