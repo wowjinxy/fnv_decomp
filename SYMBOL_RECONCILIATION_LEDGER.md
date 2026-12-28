@@ -11370,3 +11370,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Nine Win32 objects compiled. Inspected the loader field reads, singleton references and both cache-clear callers. test_x86_tree_manager.py /Od and /O2 passed collision, sharing, recreation, reference release order and cancel boundary cases with isolated dependencies. CRT ownership, startup registration, 54 RTTI descriptors and standalone Gamebryo 14 passed; no Bethesda archive members changed.
 * Strict Win32 3,020 inputs: 114,579 -> 114,536 unresolved, 144,801 -> 144,748 mentions, six-step startup 1,224 -> 1,222 (7,340 sections), zero duplicates and no additions; still LNK1120. Next inspect terrain LOD releases and scene graph shutdown.
   Link log SHA256: a656c1d119278ef615c31824b51dd445c14e6b6e152564fdbfd7e0204fabc3d1.
+
+### 2026-12-28: Win32 startup — terrain LOD roots
+
+* Reconnect the 011D86BC / 011D86A8 / 011D8690 CRT slots to 0086E630, 006FC490, 006FCB47 update and 0086BEB0 shutdown. PC 004EA9A0/C0/E0 use the borrowed pointer getter, not a string. Use the actual 0xAC NiNode constructor, Gamebryo sized delete and virtual NiAVObject attach slot +DC twice. Independent reconstructed caller views still require individual review.
+* Five Win32 objects compiled; object inspection confirmed both attachment slots, each getter target and release order. test_x86_terrain_roots.py passed /Od and /O2 with null parent, paired allocation, no repeat allocation, distinct and shared references, and repeated cleanup. CRT, 54 RTTI owners and standalone Gamebryo 14 passed. No Bethesda archive members changed.
+* Strict Win32 3,020 inputs: 114,536 -> 114,524 unresolved, 144,748 -> 144,733 mentions, six-step startup 1,222 -> 1,218 (7,340 sections), zero duplicates and no additions. Still LNK1120. Next: reconnect 004DC560/590 to the corresponding regular and 3D menu owners.
+  Link log SHA256: 399c068b43aaf6f11db242ddd5ae8bfdfd60f4be04ce4f349b10fa5b987d9ff4.
