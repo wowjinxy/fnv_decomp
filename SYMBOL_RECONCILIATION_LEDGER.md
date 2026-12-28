@@ -9914,3 +9914,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Only the assignment and Caravan draw changed among 209 retained routines. test_x86_go_assignment.py /Od and /O2 passed against NiRefObject and NiMemObject libraries. CRT and independent Gamebryo passed. Rebuilt BSMenu and BSShader: 255 combinations duplicate-free; 64 shader-without-menu subsets now import the shared assignment. Eight libraries and combined sets unchanged (5,571 and 5,464 unresolved).
 * Strict 3,020 objects: 87 -> 86 duplicate names (176 -> 175 reports), no additions. Same 116,698 unresolved and 148,106 mentions. Last depth-six startup duplicate cleared; 1,391 unresolved remain there. Not a runnable game. Next: flag masks, string-array append and sorted bone subsets.
   Link log SHA256: 1fdf5463bda21cef123a2ec1e6b9d78b122c10507349d5ff8088e6df65aa1aa1.
+
+### 2026-12-27: Win32 magic byte flags, array append and occupancy
+
+* Keep 0040E210's unsigned byte at +40 and normalized int result. Two former zero-return copies removed. 008C2E30 forwards mask 4, 004094A0 adjusts by -24 and tests mask 1. Win32 generated callers use one shared declaration.
+* Keep 915's 00C4C8D0 append and 1232's matching 0096AE90 occupancy writes. Unit 1275 supplies SetAtGrow. Growth via 00C4C920 is still a separate missing name; the test records its argument without pretending to implement production resizing.
+* Ten units rebuilt, no affected archive members. test_x86_flag_array /Od and /O2 passed all 256 flag bytes against all 256 masks with and without high bits, null/spare/full append and overwrite transitions. CRT and Gamebryo passed.
+* Strict link: 116,698 -> 116,697 unresolved (148,104 mentions), 86 -> 83 duplicate names (175 -> 170 reports), no additions. Same 1,391 startup unresolved. Next: preserving the larger bone record's cleanup around 00A82190, then hkVector4 forward rotation.
+  Link log SHA256: c1c8f64ca21ec3db68117e16c4e48b2e13cac6c8b8f14bc6337f46ca809d233e.

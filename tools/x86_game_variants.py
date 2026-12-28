@@ -31,6 +31,25 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path == 'src/gamebryo2.2/corelibs/nimain/nioldscreenspace.cpp':
+        # 0096AE90 (1232) updates the occupancy only on null transitions.
+        return edit(text, definition(text, 'inline void StrArr::SetAt(unsigned int uiIndex, char*&'), '')
+    if path == 'src/fallout_shared/magic/magicformulas_packet.h':
+        return edit(text, definition(text, 'class FlaggedData\n') + ';',
+                    '#include "fnv_win32_magic_flags.h"')
+    if path == 'src/fallout_shared/magic/enchantmentitem.cpp':
+        return '#include "fnv_win32_magic_flags.h"\n' + edit(
+            text, definition(text, 'struct FlaggedData\n') + ';', '')
+    if path in ('src/staging/blk_008c0000_od.cpp', 'src/staging/blk_008c0000_od_rtti_variant.cpp'):
+        text = edit(text, definition(text, 'struct FlaggedData\n') + ';', '')
+        text = edit(text, definition(text, 'int FlaggedData::ContainsAnyFlag(unsigned int)'), '')
+        if path.endswith('_od.cpp'):
+            return '#include "fnv_win32_magic_flags.h"\n' + text
+        return text
+    if path in ('src/fallout_shared/speedtree/bstreenode_o2_variant.cpp',
+                'src/staging/blk_00c80000_o2.cpp'):
+        # Use XGameSetting's 00C4C8D0, keeping the independent SetAtGrow.
+        return edit(text, definition(text, 'inline unsigned int StrArr::Add(char*&'), '')
     if path == 'src/bsshader/bsshaderpplightingproperty.cpp':
         # 00B67380 clears array entries. Its local release-only body
         # cannot serve non-null assignments in other translation units.
