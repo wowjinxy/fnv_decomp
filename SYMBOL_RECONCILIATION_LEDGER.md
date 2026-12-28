@@ -10924,3 +10924,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two objects outside the 22 archives. No lost mapped entries, initialization and lookup bytes unchanged. Win32 /Od and /O2 exercised the native string table and actual map operations through two init/purge cycles, repeated assignment, all IDs, mixed case, failed search preserving ID, double clear and a borrowed copy retained through shutdown. Scene, CRT and standalone Gamebryo 14 checks passed.
 * Strict Win32 3,020 inputs: 115,462 -> 115,451 unresolved (-11, none added), 145,967 -> 145,956 mentions. Zero duplicates, 1,371 -> 1,361 startup blockers (-10, none added). Still LNK1120. Next: the 0040FBF0 lock caller and provider mismatch.
   Link log SHA256: a4624ec4ee2c840538cfd1b40e4d02731d9e1b1828146c294b2dfbeacbbfd0b3.
+
+### 2026-12-28: Win32 recursive lock acquisition
+
+* Matched 102 calls across 37 objects to 0040FBF0, including eight secondary or variant sites. Made ExtraDataList's existing implementation the shared RecursiveSpinLock::Lock(const char*) provider. Removed the variant's redundant inline method. Retyped the one 011F42A0 scene lock and its five calls; native allocator storage and locking remain separate.
+* Five objects outside the 22 archives. The provider retained identical instruction bytes and relocations. Retained scene callers have the same instruction bytes, now referencing the typed lock and method. No code changes in the allocator variant. /Od and /O2 checked independent locks, recursion, two-thread contention, compare/exchange, list removal, scene state and texture names. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,451 -> 115,450 unresolved (-1, none added), 145,956 -> 145,918 mentions. Zero duplicates; 1,361 -> 1,360 startup blockers (-1, none added). Still LNK1120. Next: NiMain texturing-property startup and factory registration.
+  Link log SHA256: d8507d0580cd26f87cee3ca80a0eb70a217031ddee2966ed6d47e4b9fa11aed5.

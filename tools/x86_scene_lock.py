@@ -1,5 +1,6 @@
-"""Use the same Win32 property lock in traversal, geometry and cloning."""
-from x86_atomic_exchange import EXTRA
+"""Share Win32 lock acquisition, keeping the scene and pool locks distinct."""
+from x86_atomic_exchange import EXTRA, POOL_LOCK
+from x86_curve_owners import definition
 from x86_doors import edit, block
 
 NI = 'src/gamebryo2.2/corelibs/nimain/'
@@ -7,8 +8,8 @@ AV = NI + 'niavobject.cpp'
 GEOMETRY = NI + 'nigeometry.cpp'
 CLONE = 'src/staging/blk_00a40000_o2.cpp'
 HEADER = '#include "fnv_win32_scene_lock.h"\n'
-STORAGE = 'FUN_0040fbf0_shell g_scenePropertyLock;'
-LOCK = 'g_scenePropertyLock.BSSpinLock_Lock(nullptr);'
+STORAGE = 'RecursiveSpinLock g_scenePropertyLock;'
+LOCK = 'g_scenePropertyLock.Lock(nullptr);'
 UNLOCK = 'g_scenePropertyLock.Unlock();'
 
 
@@ -18,7 +19,14 @@ def scene_lock(text, path):
 {
     void BSSpinLock_Lock(char*);
 };''', HEADER.rstrip())
-        return text
+        # 40FBF0 is the same acquisition routine for all lock instances.
+        return edit(text, 'void FUN_0040fbf0_shell::BSSpinLock_Lock(char* apName)',
+                    'void RecursiveSpinLock::Lock(const char* apName)')
+    if path == POOL_LOCK:
+        # The C5C160 variant carried its own inline copy. Keep its distinct
+        # allocator pool storage, not a second definition of the method.
+        text = edit(text, 'unsigned int __cdecl FUN_0040fc90();\n', '')
+        return edit(text, definition(text, 'inline void RecursiveSpinLock::Lock('), '')
     if path == AV:
         # FB5640 initializes both words to zero, as does RecursiveSpinLock.
         text = edit(text, '''struct FUN_0040fbf0_shell

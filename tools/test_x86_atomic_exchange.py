@@ -1,7 +1,7 @@
 """Win32 43B460 and its real 4491C0, 40FBF0 and 78D200 callers."""
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
-from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD
+from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD, POOL_LOCK
 from x86_compare_swap import SIGNATURE as SWAP_DECL, RESUME
 from x86_scene_lock import AV, GEOMETRY, CLONE, HEADER, STORAGE, LOCK, UNLOCK
 
@@ -12,6 +12,11 @@ def run():
     for text in callers.values():
         assert text.count(SIGNATURE + ';') == 1
     model, extra = callers[MODEL], callers[EXTRA]
+    assert extra.count('void RecursiveSpinLock::Lock(const char* apName)') == 1
+    assert 'RecursiveSpinLock::Lock(' not in callers[POOL_LOCK]
+    # The native pool serializes returns internally; it doesn't use the scene lock.
+    assert 'g_scenePropertyLock' not in callers[POOL_LOCK]
+    assert 'NiTPointerAllocator<unsigned int>*>(&this->m_kItemCount)->Deallocate(pkNode);' in callers[POOL_LOCK]
     for text, count in ((model, 13), (source(RESUME), 5)):
         assert text.count(SWAP_DECL) == 1
         assert text.count('::CompareAndSwapEx(reinterpret_cast<volatile long*>(') == count
@@ -66,8 +71,13 @@ int main() {
     assert(reinterpret_cast<unsigned int>(&lock) % 32 == 0);
     const auto id = GetCurrentThreadId();
     assert(gm_GetCurrentThreadId()==id);
-    lock.BSSpinLock_Lock(nullptr);
-    lock.BSSpinLock_Lock(nullptr);
+    lock.Lock(nullptr);
+    lock.Lock("nested");
+    RecursiveSpinLock separate;
+    separate.Lock("pool");
+    assert(separate.m_uiOwningThreadID == id && separate.m_uiRecursionCount == 1);
+    separate.Unlock();
+    assert(!separate.m_uiOwningThreadID && !separate.m_uiRecursionCount);
     assert(lock.m_uiOwningThreadID == id && lock.m_uiRecursionCount == 2);
     lock.Unlock();
     assert(lock.m_uiOwningThreadID == id && lock.m_uiRecursionCount == 1);
@@ -77,8 +87,8 @@ int main() {
     int protectedTotal = 0;
     auto nested = [&] {
         for (int i=0; i<1000; ++i) {
-            g_scenePropertyLock.BSSpinLock_Lock(nullptr);
-            g_scenePropertyLock.BSSpinLock_Lock(nullptr);
+            g_scenePropertyLock.Lock(nullptr);
+            g_scenePropertyLock.Lock(nullptr);
             ++protectedTotal;
             g_scenePropertyLock.Unlock();
             assert(lock.m_uiOwningThreadID == GetCurrentThreadId() && lock.m_uiRecursionCount == 1);
