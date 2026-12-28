@@ -9358,3 +9358,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383/7203, no additions. CRT and Gamebryo 0/0 passed.
   Still LNK1120. Next: NiFixedString read, copy and assignment.
   Link log SHA256: daecd7f1651c2f91b23619e398c44a36c8eb88d397f368cef9107d962f96482e.
+
+### 2026-12-27: Win32 fixed-string ownership and reference counts
+
+* PC 43B1B0 returns the borrowed handle via 43B1D0. 48AF40
+  increments before copying; 48AF70 and A2E750 use 0109B220.
+  Assignment acquires before releasing and skips identical handles.
+  The menu uses the same operations without a full-game dependency.
+* First seven-unit probe resolved two helpers but exposed further
+  inline owners: ncmp27zur SHA256 f31aa35ffaac27c153dc36b1e6f299a6afced156920f0ebda1c2278ed546a6af.
+  Rebuilt 20 additional users and seven stream objects. Full-game
+  scan now finds one getter (803), copy (1042), assignment (1428).
+  No mapped entries lost. Native stream smoke targets retain the
+  inline copy. /Od and /O2 test_x86_fixed_string passed borrow,
+  empty, duplicate text, self-assignment, replacement and purge.
+* BSMenu rearchived as mod27zur against mod27zsb, all 255 library
+  combinations duplicate-free with identical missing sets; eight
+  plus the 14 ni27se providers stayed 5484/0. CRT and standalone
+  Gamebryo passed. Strict ncmp27zuq -> zur -> zus: 188 -> 185
+  duplicates (323 -> 319 reports), 117050 -> 117048 unresolved,
+  149101 mentions, no additions. Startup unresolved unchanged at
+  1383 (7203 -> 7205 sections). Still LNK1120. Next: NiPointer
+  lifetime and remaining empty-string data aliases.
+  Link log SHA256: 4e0614bb5522d162ecf0993d325f82cfb4bc284e4663949680f23fb030a715ed.

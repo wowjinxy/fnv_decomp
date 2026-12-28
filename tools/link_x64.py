@@ -402,9 +402,13 @@ def compile_native_sdm(cl, env, out, sources):
             for name in ('fnv_native_sdm', 'fnv_native_oei_io')]
 
 
-def compile_native_nistream(cl, env, out, sources):
+def compile_native_nistream(cl, env, out, sources, *, game=False):
     includes = sources / 'include'
+    # The full Win32 game owns the out-of-line fixed-string copy at
+    # 0048AF40. Standalone stream tests still need the header implementation.
+    external_copy = game and env['VSCMD_ARG_TGT_ARCH'] == 'x86'
     return [compile_support(cl, env, out, name, (includes,), cxx=True,
+                            defines=('FNV_X86_EXTERNAL_FIXED_COPY',) if external_copy else (),
                             options=('/std:c++17', '/FI' + str(ROOT / 'tools/x64/fnv_x64.h'),
                                      '/Zc:sizedDealloc-', '/O2', '/wd4099', '/wd4201'))
             for name in ('fnv_native_nistream', 'fnv_native_nistream_strings', 'fnv_native_extradata',
@@ -988,7 +992,7 @@ def main():
                       if (path / 'include/fnv_native_havok_memory.h').is_file()), [])
         sdm = next((compile_native_sdm(cl, env, out, path) for path in archive_sources
                     if (path / 'include/fnv_native_sdm.h').is_file()), [])
-        nistream = next((compile_native_nistream(cl, env, out, path) for path in archive_sources
+        nistream = next((compile_native_nistream(cl, env, out, path, game=True) for path in archive_sources
                          if (path / 'include/fnv_native_nistream.h').is_file()), [])
         loading = next((compile_native_loading(cl, env, out, path) for path in archive_sources
                         if (path / 'include/fnv_world_loading.h').is_file()), [])
