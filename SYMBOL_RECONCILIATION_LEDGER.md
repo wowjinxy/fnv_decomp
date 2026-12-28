@@ -9843,3 +9843,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 20 external entries present. Win32 test_x86_light_entries.py /Od and /O2 passed eight receiver groups x 16 cases, in-memory only. Checked 22 archive memberships (unaffected); Gamebryo 14-provider link and CRT checks passed.
 * Strict link: 116,792 -> 116,731 unresolved (148,368 mentions), 205 -> 199 reports, 110 -> 108 duplicate names (ThunkPrimaryBase and ThunkSecondaryBase constructors cleared). No additions or changes in the 1,383 startup unresolved names. Full game remains unlinked. Next: prioritize remaining distinct duplicate providers.
   Link log SHA256: 7ccf20e4008858c3f09295ca34776ed2419881e25857b8b717dda027cba5ec3a.
+
+### 2026-12-27: Win32 Gamebryo flag setter ownership
+
+* Matched 16 direct PC calls (addresses in x86_av_flags.py) to 0043B370, which sets or clears the supplied mask in the +30 scene flags. Connect to the existing implementation, removing three empty definitions including the namespaced rigid setter. Preserve inverted shadow polarity. This does not reclassify unrelated task methods.
+* Rebuilt 14 units. All 16 call relocations retargeted with unchanged caller instructions; test_x86_av_flags.py /Od and /O2 passed all masks, inverted shadow and adjacent bytes. No changed members among 22 archives. Gamebryo and CRT checks passed.
+* Strict link 116,731 -> 116,730 unresolved (148,359 mentions), 199 -> 198 reports, 108 -> 107 duplicate names. No additions, same 1,383 startup unresolved names. Next: verify static-object destructor adjustment ownership and identical math helpers.
+  Link log SHA256: 851d218f70c367e657682e1240fe0b86e3f7e518f03f41fc6e997e4ddfd04aa7.

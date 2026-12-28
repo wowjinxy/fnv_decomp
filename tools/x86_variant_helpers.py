@@ -17,6 +17,7 @@ from x86_point_storage import point_storage
 from x86_face_control import face_control
 from x86_island_viewer import island_viewer, viewer_bases
 from x86_form_secondary import form_secondary
+from x86_av_flags import av_flags
 from x86_trivial_arrays import trivial_arrays
 
 
@@ -329,6 +330,7 @@ def variant_helpers(text, path):
     text = trivial_arrays(text, path)
     text = island_viewer(text, path)
     text = form_secondary(text, path)
+    text = av_flags(text, path)
     text = face_control(text, path)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)

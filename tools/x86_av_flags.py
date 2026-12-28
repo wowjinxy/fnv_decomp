@@ -1,0 +1,49 @@
+"""Direct calls to the Win32 NiAVObject flag writer at 0043B370."""
+from x86_doors import edit
+
+OWNER = 'src/fallout/misc/taskqueueinterface.cpp'
+WATER = 'src/fallout_shared/bgsautowater.cpp'
+REFR = 'src/fallout_shared/tesobjectrefr.cpp'
+PLAYER = 'src/staging/blk_00920000_od.cpp'
+
+# Indexed by caller, not just by the reconstructed TaskQueueInterface spelling.
+CALLS = {
+    OWNER: [('00450f90', 'abCritical, 1')],
+    'src/fallout_shared/animation.cpp': [('004902f0', 'bUpdate, 2')],
+    WATER: [('0049ee80', 'enabled, 0x8000')],
+    'src/fallout_shared/sky/moon.cpp': [('00635fe0', 'bDisplay, 0x20')],
+    'src/fallout_shared/tesobjectcell.cpp': [('00546780', 'abVal, 0x800'),
+                                            ('005526d0', 'enabled, 0x400000')],
+    REFR: [('00576640', 'bUpdate, 4'), ('00576660', 'bRigid, 0x10')],
+    'src/gamebryo2.2/corelibs/nimain/niscreenelements.cpp': [('005467c0', 'abTF, 0x2000')],
+    'src/staging/blk_00420000_od.cpp': [('0043b350', 'bOverride, 0x80')],
+    'src/staging/blk_00460000_od.cpp': [('00476b00', 'enabled, 0x4000')],
+    'src/staging/blk_004e0000_od.cpp': [('004f2620', 'abRelevant, 0x10000000')],
+    'src/staging/blk_00540000_od.cpp': [('005468b0', 'enabled, 0x200000')],
+    'src/staging/blk_00860000_od.cpp': [('0087e100', 'abShadow == 0, 0x800000')],
+    'src/staging/blk_008c0000_od.cpp': [('008d6f10', 'enabled, 0x100000')],
+    PLAYER: [('00938160', 'enabled, 0x8000000')],
+}
+
+
+def av_flags(text, path):
+    if path not in CALLS:
+        return text
+    if path == OWNER:
+        text = edit(text, '''struct FUN_0043b370_cls
+{
+    char pad[0x30];
+    unsigned int flags;
+    void NiAVObject_SetBit(bool set, unsigned int m);
+};''', '')
+    if path in (WATER, PLAYER, REFR):
+        text = edit(text, 'void TaskQueueInterface::SetTaskFlagDWord(bool, unsigned int)\n{}', '')
+    for address, args in CALLS[path]:
+        prefix = 'reinterpret_cast<TaskQueueInterface*>(this)->' if address == '00546780' else ''
+        old = f'    {prefix}SetTaskFlagDWord({args});'
+        start = text.index('// @fnv 0x' + address)
+        end = text.index('\n}', start)
+        if old not in text[start:end]:
+            raise ValueError('Review NiAVObject flag call at ' + address)
+        text = edit(text, old, f'    reinterpret_cast<::FUN_0043b370_cls*>(this)->NiAVObject_SetBit({args});')
+    return '#include "fnv_win32_av_flags.h"\n' + text
