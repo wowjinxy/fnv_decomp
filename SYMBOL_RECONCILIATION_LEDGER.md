@@ -9878,3 +9878,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All three units rebuilt without changes to the 448 retained functions. test_x86_pointer_removal.py /Od and /O2 covered query order, collision chain, stored null, missed key and empty bucket with recording policies. Variant helpers, CRT and standalone Gamebryo passed. No affected archive members.
 * Strict link 96 -> 95 duplicate names, 187 -> 184 reports. Same 116,730 unresolved (148,267 mentions) and same 1,383 unresolved startup names. No additions. Next: 00B63D60 uses 00B601A0 then 00AA10F0. Verify BSShader vs staging ownership and rebuild affected archives before accepting.
   Link log SHA256: e15ecb2fc9bbac2476cc74d4feb34ef9cb79785794d93d490b92139269b23a9b.
+
+### 2026-12-27: Win32 shader bucket cleanup and room-map ownership
+
+* PC 00B601A0 unlinks each head before virtual clear/delete (+10/+18 hex), resetting count last. Added typed operations for room, cached grass, owner, shader-buffer and cached-geometry maps. Retained BSShader's room destructors (00B63D60/80): both clear; base frees buckets via 00AA10F0. 00B603E0, 00B60400, 00B7FBE0 and tile string load 00BB7B60 use the same pointer deallocator.
+* Three units rebuilt. test_x86_shader_maps.py /Od and /O2 passed both destruction paths, collision chains, count and single free using recording policies. CRT, 14-provider Gamebryo and all 255 Bethesda combinations passed duplicate checks. Rebuilt all 106 BSShader members into the archive. Eight-library unresolved 5,591 -> 5,588; with Gamebryo 5,484 -> 5,481. In 32 smaller combinations without BSMenu/BSMain the two deallocator spellings become the proper void* import (defined by NiMemObject).
+* Strict link 116,730 -> 116,723 unresolved (148,252 mentions), 95 -> 93 duplicate names, 184 -> 182 reports. No new diagnostics or changes to the 1,383 unresolved startup names. Next: startup NiNode* arrays and camera ownership.
+  Link log SHA256: aeaf0ac99e2c38d5c8ba657434d30f2868069174e665deddacb0d32dd63c0fdc.
