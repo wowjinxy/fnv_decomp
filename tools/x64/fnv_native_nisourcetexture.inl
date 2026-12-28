@@ -4,6 +4,11 @@
 #include "NiPersistentSrcTextureRendererData.h"
 #include "NiPixelData.h"
 #include "NiRTTI.h"
+#if defined(_M_IX86)
+#include "NiViewerStrings.h"
+#include <cstddef>
+static_assert(offsetof(NiSourceTexture, m_kPlatformFilename) == 0x34);
+#endif
 #include "fnv_native_stream_bytes.h"
 #include <memory>
 #include <utility>
@@ -215,4 +220,8 @@ void NiSourceTexture::GetViewerStrings(NiViewerStringsArray* strings)
 {
     NiTexture::GetViewerStrings(strings);
     AppendNativeViewerTitle(strings, ms_RTTI);
+#if defined(_M_IX86)
+    // 00A60770: platform filename, not the source filename at +0x30.
+    AppendViewerString(*strings, NiGetViewerString_00a7d5e0("File:", m_kPlatformFilename.m_kHandle));
+#endif
 }

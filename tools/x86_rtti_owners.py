@@ -125,10 +125,13 @@ def consumers(text, path):
         return viewer_type(text, 'NiFloatExtraData',
                            '_FUN_00a7d330(reinterpret_cast<GlobalObjectO2_00a7b610*>('
                            '*reinterpret_cast<unsigned int*>(&NiFloatExtraData_ms_RTTI)))')
+    # Native virtuals now supply the complete title + State and title +
+    # File: sequences. Neither untyped alternate viewer has a caller.
+    if path == MAIN + 'nitexture.cpp':  # 00A62A40
+        return block(text, 'struct ActorCombatGroup;\ntemplate <class T, class A> struct ViewerFieldArray',
+                     'struct TexInfo\n', '')
     if path == 'src/staging/blk_00a60000_o2.cpp':  # 00A60770
-        text = block(text, 'class GlobalObjectO2_00a7b610;', 'char* __cdecl NiGetViewerString_00a7d5e0(', '')
-        text = edit(text, '*(char**)&g_011f444c', 'NiSourceTexture::ms_RTTI.m_pcName')
-        return '#include "NiRTTI.h"\n#include "NiViewerStrings.h"\n' + text
+        return block(text, 'class GlobalObjectO2_00a7b610;', 'namespace A61F {', '')
     if path == MAIN + 'nistream.cpp':  # 00A63D10: compare descriptor identity, not names.
         text = block(text, 'struct Link\n', 'struct Item\n', '')
         text = edit(text, 'virtual Link* Query();', 'virtual const NiRTTI* Query();')

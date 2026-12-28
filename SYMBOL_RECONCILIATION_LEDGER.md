@@ -11044,3 +11044,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_extra_viewers.py passed /Od and /O2 with real formatters, instrumented heap/array and synthetic derived receiver. Verified ordering, null/named and negative values, growth and ownership. All 52 NiRTTI registrations, numeric CRT, callbacks and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,278 -> 115,271 unresolved (-7, none added), 145,677 -> 145,667 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify texture state and source filename in the actual native viewer paths before consolidating the separate recovered array views.
   Link log SHA256: f6927c0004daa4cb4b4278acb760ed60dd6c8f22b92be067debe1e8c99593f7f.
+
+### 2026-12-28: Win32 native texture viewer fields
+
+* PC 00A62A40 appends State as an integer from unsigned byte +5B on the +24 renderer data, zero if absent. 00A60770 appends File: from +34 (platform name, not source). Restored both fields in the Win32 native virtuals using the existing title, formatter and array code. Static layout checks active; disassembly confirms +24, +58 plus 3 and +34.
+* Neither recovered alternate viewer had callers. Retired both from the overlay along with the old ActorCombatGroup array view and its local StrArr append copy. Three objects rebuilt; only two retained methods changed after private-label normalization. No archive members affected.
+* test_x86_texture_viewers.py and texture loader /Od and /O2 passed. Production viewer methods, formatting and append code on isolated fixtures: all 256 states, no renderer, distinct platform/source names, null filename, order, array growth, release. Not a rendering test. Verified all 52 native type registrations, numeric CRT, callbacks and Gamebryo 14.
+* Strict Win32 3,020 inputs: 115,271 -> 115,265 unresolved (-6, none added), 145,667 -> 145,659 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify multibound shape and box descriptors and viewer fields.
+  Link log SHA256: 81baeafca1072f55377918be4d125c34dd88cda52a4f6deb9f62472ad439866f.

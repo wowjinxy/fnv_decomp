@@ -1,5 +1,11 @@
 #include "NiPersistentSrcTextureRendererData.h"
 #include "NiRTTI.h"
+#if defined(_M_IX86)
+#include "NiViewerStrings.h"
+#include <cstddef>
+static_assert(offsetof(NiTexture, m_pkRendererData) == 0x24);
+static_assert(offsetof(NiTexture::RendererData, DegradePriorityRange) + 3 == 0x5b);
+#endif
 #include <mutex>
 #include <utility>
 
@@ -64,6 +70,11 @@ void NiTexture::GetViewerStrings(NiViewerStringsArray* strings)
 {
     NiObjectNET::GetViewerStrings(strings);
     AppendNativeViewerTitle(strings, ms_RTTI);
+#if defined(_M_IX86)
+    // 00A62A40: read the unsigned state byte, or zero before upload.
+    const int state = m_pkRendererData ? m_pkRendererData->DegradePriorityRange[3] : 0;
+    AppendViewerString(*strings, NiGetViewerString_00a7d4d0("State", state));
+#endif
 }
 void NiTexture::SetRendererData(RendererData* data)
 {
