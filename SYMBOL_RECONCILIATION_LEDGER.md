@@ -9650,3 +9650,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Their PC subtracts are 5C/08/28/28, all jumping to different deleting
   destructors; do not merge their synthetic AdjOwner classes.
   Link log SHA256: ad96d10cd4fe23fa104cbb3c642f2a55d4055fafdd3e7a1846dbdc417cf02dae.
+
+### 2026-12-27: Win32 Havok context and viewer deletion
+
+* Four units, 18 secondary-base entries: CD28A0..CD28F0 -> CD2900,
+  D69190..D691C0 -> D691D0, D6A1B0..D6A1E0 -> D6A1F0, D678F0..D67920
+  -> D67930. Native Secondary_<address>::Destroy replaces the matching
+  project's synthetic names (matching sources and manifest untouched).
+  Each PC subtraction and destination was checked against the rebuilt
+  object including ret 4. D67930's native direct and virtual paths call
+  the same destructor and class release. No other mapped entry dropped.
+* Explicit and virtual releases use the heap after teardown, reading
+  the two size bytes at +4. /Od and /O2 tested 18 offsets x four flags,
+  callback order, returned address and updated unsigned size at isolated
+  boundaries, not live viewer destruction. No modular archive changes.
+* Strict Win32: 124 -> 121 duplicate names (247 -> 234 reports),
+  117036 -> 116981 unresolved including synthetic helper dependencies,
+  no additions. Identical 1383 startup unresolved. CRT and standalone
+  Gamebryo pass. Full game not linked. Next: D63DD0 vehicle viewer.
+  Link log SHA256: bc70fadf93766668ebb8c3296b9c2c51180075601da4a60d1a7bb505631f8bbe.

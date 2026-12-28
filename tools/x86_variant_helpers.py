@@ -11,6 +11,7 @@ from x86_sequence_calls import sequence_calls
 from x86_mapped_copies import mapped_copies
 from x86_reference_guards import reference_guards
 from x86_collector_owners import collector_owners
+from x86_viewer_deletion import viewer_deletion
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -331,6 +332,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = viewer_deletion(text, path)
     text = collector_owners(text, path)
     text = reference_guards(text, path)
     text = mapped_copies(text, path)
