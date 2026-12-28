@@ -10974,3 +10974,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Checked all 21 skin and eight corrected model callers against PC, including mixed functions with pre-existing canonical model calls. Four rebuilt units outside the 22 archives. The modified callers retained all instruction bytes; the getter is a single pointer read with no other dependencies. /Od and /O2 checked null, distinct pointers, model replacement, clearing the skin slot without getter side effects, stencil, atomic and fixed-string regressions. CRT and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,421 -> 115,419 unresolved (-2, none added), 145,869 -> 145,858 mentions. Zero duplicates; unchanged 1,355 startup blockers. Still LNK1120. Next: verify skin assignment and the separate NiGeometryData virtual count against PC.
   Link log SHA256: 03a851c7c538e1e7a22551448ff9a0897154ac9d4f0776c92d73c3fef93c3701.
+
+### 2026-12-28: Win32 geometry skin assignment
+
+* PC 4ADDE0 passes +BC to 66B0D0. The latter skips self-assignment, releases the old pointer before storing the replacement, then retains the new pointer. Confirmed six calls from biped attachment, hair, eye and geometry decal code. Use the typed NiPointer<NiSkinInstance> assignment already emitted by NiBoneLODController, not the old NiNode shell.
+* Only 694 rebuilt (outside the 22 archives). All 83 other compiled bodies unchanged, and no external references to the old shell. Win32 /Od and /O2 exercised the setter and existing assignment with recorded release/retain order, outgoing and incoming slot visibility, null, self-assignment, repeated clear, reference balance, independent model changes and stencil regression. CRT and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,419 -> 115,418 unresolved (-1, none added), 145,858 -> 145,855 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: distinguish the NiGeometryData virtual vertex-count slot from the +8 nonvirtual read.
+  Link log SHA256: 370b03163db01b12a2920ed7a302bca2dccfaea3aef667e122c47dd1e6cc748e.

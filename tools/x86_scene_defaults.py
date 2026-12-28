@@ -22,8 +22,9 @@ SKY = 'src/fallout/misc/main.cpp'
 STENCIL_HEADER = '#include "fnv_win32_stencil.h"\n'
 VERTEX_COUNT = NI + 'niavobject_od_variant.cpp'
 MODEL_LOADER = 'src/fallout_shared/modelloader.cpp'
+BIPED = 'src/fallout_shared/bipedanim.cpp'
 MODEL_READS = {
-    'src/fallout_shared/bipedanim.cpp': 4,
+    BIPED: 4,
     'src/fallout_shared/facegen/bsfacegenmorph.cpp': 2,
     'src/fallout_shared/globalfunc.cpp': 2,
 }
@@ -110,6 +111,18 @@ static_assert(offsetof(NodeObj, geometry) == 0x30);
 
 def scene_defaults(text, path):
     if path in MODEL_READS:
+        if path == BIPED:
+            # 4ADDE0 invokes 66B0D0 on the +BC smart pointer. This is
+            # assignment, unlike the borrowed read at 43FAD0.
+            text = block(text, 'struct FUN_004adde0_shell\n', '// @fnv 0x004adde0',
+                         'static_assert(offsetof(NiGeometry, m_spSkinInstance) == 0xbc);\n')
+            text = edit(text, '''void FUN_004adde0_shell::NiGeometry_SetSkinInstance(NiNode* pSkinInstance)
+{
+    m_ptr = pSkinInstance;
+}''', '''void NiGeometry::SetSkinInstance(NiSkinInstance* pSkinInstance)
+{
+    m_spSkinInstance = pSkinInstance;
+}''')
         return edit(text, '->NiGeometry_GetModelData()', '->GetModelData()', MODEL_READS[path])
     if path == MODEL_LOADER:
         # Both call 559450. These aren't BSStringT conversions. GetModelData
