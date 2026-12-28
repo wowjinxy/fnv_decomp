@@ -22,7 +22,57 @@ def spline_layout(text, name, members):
     return edit(text, body, typed + '\n' + '\n'.join(checks))
 
 
+DISTANCE_HEADER = '#include "fnv_win32_tree_distance.h"\n'
+TREE_RT = 'src/speedtree/speedtreert.cpp'
+SHADOW = 'src/speedtree/projectedshadow_ob1_variant.cpp'
+MATCHER = 'src/staging/blk_00b40000_od_ob1_variant.cpp'
+BRANCH = 'src/speedtree/branch.cpp'
+TREE_VARIANT = 'src/speedtree/speedtreert_ob1_variant.cpp'
+
+
+def distance(text, path):
+    if path == TREE_RT:
+        text = edit(text, definition(text, 'struct V3cdd0\n') + ';', '')
+        old = definition(text, 'float V3cdd0::CVec3_Distance(')
+        # The PC stores the squared sum to a float before SAR and ADD.
+        # In particular coincident points do NOT return exactly zero.
+        text = edit(text, old, '''float V3cdd0::CVec3_Distance(const V3cdd0* cVec)
+{
+    const float dx = cVec->x - x, dy = cVec->y - y, dz = cVec->z - z;
+    const float squared = dz * dz + (dy * dy + dx * dx);
+    const int bits = __builtin_bit_cast(int, squared);
+    return __builtin_bit_cast(float, (bits >> 1) + 0x1fc00000);
+}''')
+    elif path in (LEAF, SHADOW):
+        prefix = 'inline ' if path == LEAF else ''
+        text = edit(text, definition(text, prefix + 'float LocalVec3::CVec3_Distance('), '')
+        if path == LEAF:
+            text = edit(text, 'center.CVec3_Distance(', 'TreePointDistance(center, ', 8)
+        else:
+            for name in ('lowerAA', 'lowerB6'):
+                text = edit(text, name + '.CVec3_Distance(', 'TreePointDistance(' + name + ', ')
+    elif path == BRANCH:
+        text = edit(text, 'pCurrent->sub.CVec3_Distance(&m_pActionSuccessor->sub)',
+                    'TreePointDistance(pCurrent->sub, m_pActionSuccessor->sub)')
+    elif path == FROND:
+        text = edit(text, 'aA1.CVec3_Distance(b111)', 'TreePointDistance(aA1, b111)', 2)
+        text = edit(text, 'point21.CVec3_Distance(priorVal)', 'TreePointDistance(point21, priorVal)')
+        # B18C98 reads only the FrondPoint base, not the guide rotation.
+        text = edit(text, definition(text, '    inline float CVec3_Distance(const FrondPoint& cVec) const'), '')
+        text = edit(text, 'guide->m_kPoints[i].CVec3_Distance(guide->m_kPoints[i + 1])',
+                    'TreePointDistance<FrondPoint, FrondPoint>(guide->m_kPoints[i], guide->m_kPoints[i + 1])')
+    elif path == MATCHER:
+        text = edit(text, '(*i)->GetPosition().CVec3_Distance((*j2)->GetPosition())',
+                    'TreePointDistance((*i)->GetPosition(), (*j2)->GetPosition())')
+    elif path == TREE_VARIANT:
+        text = edit(text, 'return CVec3_Distance(v);', 'return TreePointDistance(*this, v);')
+    else:
+        return text
+    return DISTANCE_HEADER + text
+
+
 def tree_vectors(text, path):
+    text = distance(text, path)
     if path == OWNER:
         # The modern STL layout is not the VC9 proxy plus two allocator slots.
         if text.count('FUN_00b31270::FUN_00b31270() = default;') != 1 or text.count('@fnv') != 1:

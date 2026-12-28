@@ -10042,3 +10042,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2771/2900 outside archives. All 960 retained bodies byte-identical with only the expected triangle call relocation changed. test_x86_inline_geometry verified all six owners and passed /Od and /O2 for zero, tiny, threshold, signed, non-unit vectors and polygon mean with isolated sqrt. CRT and standalone Gamebryo passed.
 * Strict link: 59 -> 57 distinct duplicates (118 -> 116 reports). Same 116,648 unresolved, 147,636 mentions and 1,391 startup blockers. Next: inspect remaining row writes and vector math variants for different receiver layouts.
   Link log SHA256: 711293c63d76c35b025e3a3c281750ceb4dbda046f7ae19e8a7124302552f8c4.
+
+### 2026-12-27: Win32 SpeedTree distance owner
+
+* PC 00B04D40 computes squared XYZ deltas, stores a float, shifts its bits arithmetically and adds 1FC00000h. Use the mapped SpeedTreeRT owner through field-based adapters with XYZ checks, not type punning or exact sqrt. Checked PC calls for leaf extents, shadow UVs, volume, frond guides, matching, and tree bounds. Do not conflate the separate camera globals with any point type.
+* Rebuilt 2596, 2604, 2608, 2620, 2622, 2623 and 2754 outside archives. No mapped entry lost; nine expected changes among 4,215 retained bodies. Verified seven bounds calls through Dist and the other typed callers. test_x86_tree_distance /Od and /O2 passed selected bit patterns, including zero separation, 3-4-5, signed and mixed inputs and intact guide data. Native SSE and retail x87 intermediate rounding may differ; not a proof for every input. CRT checks and Gamebryo passed.
+* Strict link: 57 -> 56 duplicate names (116 -> 115 reports), 116,648 -> 116,643 unresolved (147,631 mentions), unchanged 1,391 startup. No additions. Next: reconcile camera read at 00B2BD55 with the vector writers and CRT initialization.
+  Link log SHA256: 6fb06f9a1558557e7e6ef5c5c5b407777b75d9384ca23ea873fb6ecb522a485e.
