@@ -20,6 +20,8 @@ STENCIL_CTOR = 'src/staging/blk_00480000_od.cpp'
 WATER = 'src/fallout_shared/bgsautowater.cpp'
 SKY = 'src/fallout/misc/main.cpp'
 STENCIL_HEADER = '#include "fnv_win32_stencil.h"\n'
+VERTEX_COUNT = NI + 'niavobject_od_variant.cpp'
+GEOMETRY_DATA = '#include "NiGeometry.h"\n#include "NiGeometryData.h"\n'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
@@ -75,7 +77,44 @@ def init_parent(text, path):
     return text
 
 
+def water_geometry(text):
+    # 56C7F0 and 4A8A90 borrow different scene handles via 559450.
+    # Keep the existing owner and destructor; neither read takes a reference.
+    text = block(text, 'struct AVObj\n', '#include "TESWaterForm.h"', '''#include "NiGeometry.h"
+struct NodeObj
+{
+    ~NodeObj();
+    NiAVObject* Model() const { return model; }
+    NiGeometry* Geometry() const { return geometry; }
+    int FUN_0049e3e0(unsigned int);
+    unsigned char prefix[0x2c];
+    NiAVObject* model;
+    NiGeometry* geometry;
+};
+static_assert(offsetof(NodeObj, model) == 0x2c);
+static_assert(offsetof(NodeObj, geometry) == 0x30);
+''')
+    text = edit(text, 'AVObj* bufA;', 'NiGeometry* bufA;')
+    text = edit(text, '->GetModel_0056c7f0()', '->Model()', 4)
+    text = edit(text, '->NiTimeController_GetNext()', '->Geometry()', 5)
+    text = edit(text, '->AssignFixedString(', '->SetName(', 2)
+    text = edit(text, '->FUN_0049ec60()', '->GetVertices()')
+    return edit(text, '->NiGeometry_GetVertexCount()', '->GetVertexCount()')
+
+
 def scene_defaults(text, path):
+    if path == VERTEX_COUNT:
+        text = block(text, 'struct Flt\n', '// @fnv 0x00456650', GEOMETRY_DATA + '''
+static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);
+static_assert(offsetof(NiGeometryData, m_usVertices) == 8);
+''')
+        return edit(text, '''unsigned short FUN_00456650_shell::NiGeometry_GetVertexCount() const
+{
+    return ((TESActorBaseData*)((const Flt*)((const char*)this + 0xb8))->operator unsigned int())->GetFatigue();
+}''', '''unsigned short NiGeometry::GetVertexCount()
+{
+    return m_spModelData.m_pObject->m_usVertices;
+}''')
     if path == PROPERTY_CTOR:
         # 439260 calls A5C200 and installs NiProperty's own method table.
         text = block(text, 'struct NiPropertyBase\n', '// @fnv 0x00439260',
@@ -91,6 +130,16 @@ def scene_defaults(text, path):
     property->NiObjectNET::~NiObjectNET();
 }''', 'NiProperty::~NiProperty() = default;')
     if path == STENCIL_CTOR:
+        text = block(text, 'struct FUN_0049ec60\n', 'extern int DAT_010159d4;', GEOMETRY_DATA + '''
+static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);
+static_assert(offsetof(NiGeometryData, m_pkVertex) == 0x20);
+// @fnv 0x0049ec60
+NiPoint3* NiGeometry::GetVertices()
+{
+    return m_spModelData.m_pObject->m_pkVertex;
+}
+
+''')
         text = block(text, 'class FUN_00439260\n', '// @fnv 0x0049ec80', STENCIL_HEADER)
         text = edit(text, '    NiAlphaProperty_SetAlphaBlending(0);\n    NiStencilProperty_SetStencilFunction(4);',
                     '    SetEnabled(false);\n    NiStencilProperty_SetStencilFunction(4);')
@@ -108,6 +157,7 @@ def scene_defaults(text, path):
         obj->SetPassAction(2);
         obj->SetReference(0xff);''')
     if path == WATER:
+        text = water_geometry(text)
         # 49E6B3 uses the same constructor, then changes only the draw mode.
         text = edit(text, '#include "../../include/NiStencilProperty.h"\n',
                     '#include "../../include/NiStencilProperty.h"\n' + STENCIL_HEADER)

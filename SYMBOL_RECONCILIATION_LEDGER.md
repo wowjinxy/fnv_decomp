@@ -10960,3 +10960,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Three objects outside the 22 archives. Neither sky nor water caller changed instruction bytes or lost attachment calls. /Od and /O2 checked actual flag methods, sky 0x4101 and water 0x4d80, full-width reference replacement, mask and neighboring-byte preservation, teardown, scene and factory checks. CRT and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,434 -> 115,429 unresolved (-5, none added), 145,887 -> 145,882 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: auto-water's 4A8A90 scene read and two 439410 property attachments.
   Link log SHA256: cfdfa28ab8a02adf252690d3fc4f4a368897443744ec64e4d5e50eaed012c0f7.
+
+### 2026-12-28: Win32 water geometry and FaceGen vertex access
+
+* The four 56C7F0 and five 4A8A90 reads in 49E410 borrow +2C model and +30 geometry. Connect two A5B950 names and two 439410 attachments through shared scene methods. Keep the separate owner destructor unresolved. 456650 and 49EC60 load model data at +B8, then read the unsigned short at +8 or vertex pointer at +20. Removed the local fatigue and next-object interpretations. Verified ten corresponding COFF calls in 659CE0/65A970/6624C0/663050/4B3E60 against PC targets.
+* Three objects outside the 22 archives. The water caller retained its bytes, and both renamed getters have no remaining external use under their old shell names. /Od and /O2 checked distinct handles, null fields, count 65535, re-reading replacement geometry data, untouched storage and ownership, stencil and scene lifecycle. CRT and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,429 -> 115,421 unresolved (-8, none added), 145,882 -> 145,869 mentions. Zero duplicates; unchanged 1,355 startup blockers. Still LNK1120. Next: the remaining geometry/model-data readers and their ownership.
+  Link log SHA256: 83a3919f2fdf22d41fad490b39a4d6545685c33ad8172ff719d290b9e0d4be71.
