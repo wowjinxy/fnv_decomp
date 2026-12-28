@@ -5,6 +5,7 @@ from test_x86_pair_map import check
 from x86_task_map import LOADER, MANAGER, INTERFACE, ALLOCATE, DISPOSE, TREE
 from x86_task_map_reset import INCLUDE
 from x86_reference_reset import LIBRARY
+from x86_curve_owners import definition
 
 
 def run():
@@ -14,6 +15,7 @@ def run():
     start = tree.index('struct FUN_00665e30_Class;')
     code = '\n'.join([
         queue_support('fnv_win32_task_map.h'),
+        '#include "fnv_win32_reference_queue.h"',
         files[files.index('template<class T> BSTask<T>::BSTask()'):files.index('template class BSTask<__int64>;')],
         method(source(ALLOCATE), 'void* FnvTaskMap::Map::AllocateWorker('),
         tree[start:tree.index('void* __cdecl operator new(size_t);', start)],
@@ -30,6 +32,9 @@ def run():
         method(model, 'bool FnvTaskMap::Worker::Mark('),
         method(model, 'bool FnvTaskMap::Worker::Unlink('),
         method(model, 'bool FnvTaskMap::Worker::RemoveKeyAtBucket('),
+        method(model, 'bool FnvTaskMap::Map::RemoveValue('),
+        method(model, 'bool FnvTaskMap::Worker::RemoveValue('),
+        method(model, 'bool FnvTaskMap::Worker::FindValue('),
         method(model, 'bool FnvTaskMap::Worker::GetAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::Find('),
         method(model, 'void FnvTaskMap::Worker::Clear('),
@@ -44,6 +49,11 @@ def run():
         method(reset, 'void FnvThreadInterface::Manager::DestroyMapEntries('),
         method(reset, 'void* FnvThreadInterface::Manager::DisposeMap('),
         method(reset, 'void FnvTaskMap::Map::RemoveAll('),
+        definition(model, 'InterfacedClass::InterfacedClass()'),
+        method(interface, 'InterfacedClass::~InterfacedClass()'),
+        '#include "fnv_win32_task_map_lookup.inl"',
+        workers[workers.index('// @fnv 0x0044d8f0'):workers.index('// @fnv 0x0044dd40')],
+        library[library.index('template<>\n// @fnv 0x0044B750'):library.index('template<>\n// @fnv 0x0044C040')],
         TEST,
     ])
     check('task_map', code, ('include/BSTask.h', 'include/RecursiveSpinLock.h',
@@ -51,7 +61,6 @@ def run():
 
 
 TEST = r'''
-#include "fnv_win32_task_map_lookup.inl"
 using namespace FnvTaskMap;
 static int dropped, depth, scans, allocated;
 AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
@@ -64,7 +73,7 @@ AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int 
     } else {
         assert(file == kThreadSafeStructuresSourceFile);
         if (line == 0x362) ++scans;
-        else assert(line == 20 || line == 0x42c || line == 0x187);
+        else assert(line == 20 || line == 0x42c || line == 0x187 || line == 912);
     }
     ++depth;
 }
@@ -154,6 +163,40 @@ template<class K, class V> void typed(Jobs& jobs, Ptr& result)
     assert(!map.M::RemoveAt(reinterpret_cast<K*>(10)));
     assert(!jobs.lock.m_uiRecursionCount && !jobs.copies && task->BackgroundTask == 2);
     jobs.locked = false;
+}
+template<class K, class V> void concrete()
+{
+    using M = LockFreeMap<K*, NiPointer<V>>;
+    M map(2, 3, 1);
+    const int baseline = dropped;
+    Ptr task{}, other{}, empty{};
+    task.Assign(new Job);
+    other.Assign(new Job);
+    auto& value = reinterpret_cast<NiPointer<V>&>(task);
+    auto& different = reinterpret_cast<NiPointer<V>&>(other);
+    auto& nullValue = reinterpret_cast<NiPointer<V>&>(empty);
+    auto key = [](unsigned k) { return reinterpret_cast<K*>(k); };
+    assert(map.SetAtAlt(key(4), different, false));
+    assert(map.SetAtAlt(key(7), value, false));
+    assert(map.SetAtAlt(key(8), value, false));
+    assert(map.GetCount() == 3 && task.p->BackgroundTask == 3);
+    assert(!map.Remove(0, value) && !map.RemoveAlt(nullValue));
+    assert(map.RemoveAlt(value) && !map.kLock.m_uiRecursionCount);
+    assert(!map.GetAt(key(7), different) && map.GetAtAlt(key(8), value));
+    assert(task.p->BackgroundTask == 2 && other.p->BackgroundTask == 2);
+    assert(map.Remove(2, value) && !map.RemoveAlt(value) && task.p->BackgroundTask == 1);
+    assert(map.GetCount() == 3); // PC 009066D0 does not update this field
+    assert(map.RemoveAt(key(4)) && map.GetCount() == 2 && other.p->BackgroundTask == 1);
+    assert(map.SetAtAlt(key(2), nullValue, false) && map.RemoveAlt(nullValue));
+    assert(map.SetAtAlt(key(3), different, false) && map.SetAtAlt(key(6), value, false));
+    other.Assign(nullptr);
+    auto& core = reinterpret_cast<Map&>(map);
+    Worker::Decode(core.buckets[0])->next |= 1;
+    assert(map.RemoveAlt(value) && !core.buckets[0] && dropped == baseline+1);
+    assert(!core.hazards[0] && !core.hazards[1] && !core.hazards[2]);
+    assert(task.p->BackgroundTask == 1 && !map.kLock.m_uiRecursionCount && !depth);
+    task.Assign(nullptr);
+    assert(dropped == baseline+2);
 }
 int main()
 {
@@ -278,6 +321,23 @@ int main()
     assert(Worker::Decode(buckets[1])->key == 4 && !Worker::Decode(buckets[1])->next);
     m.RemoveAll(true);
     assert(dropped == 15 && m.deleted == 84 && !m.count && !depth);
+    concrete<TESObjectREFR, QueuedReference>();
+    concrete<AnimIdle, QueuedAnimIdle>();
+    concrete<Animation, QueuedReplacementKFList>();
+    concrete<TESObjectREFR, QueuedHelmet>();
+    {
+        Job* first = new Job;
+        Job* second = new Job;
+        NiPointer<QueuedHelmet> a(reinterpret_cast<QueuedHelmet*>(first));
+        NiPointer<QueuedHelmet> b(reinterpret_cast<QueuedHelmet*>(second));
+        NiPointer<QueuedHelmet> out(nullptr);
+        out = a;
+        out = a;
+        assert(first->BackgroundTask == 2);
+        a = b;
+        assert(first->BackgroundTask == 1 && second->BackgroundTask == 2);
+    }
+    assert(dropped == 25 && !depth);
 }
 '''
 

@@ -11242,3 +11242,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four non-library objects rebuilt. Only ProcessIteration changed among retained bodies: checked worker lookup, key call, unlock and ret 16. Earlier iteration helpers remain unresolved. Win32 /Od and /O2 tests passed for key methods, missing and repeated removal, head/middle/tail, changed successor and changed predecessor, and cleanup.
 * Strict Win32 3,020 inputs: 114,886 -> 114,869 unresolved (-17, none added), 145,200 -> 145,179 mentions. Zero duplicates; unchanged 1,333 startup blockers. CRT ownership, callbacks, initialization, RTTI and standalone Gamebryo (14 providers) passed. Still LNK1120. Next: by-value removal with distinct PC count behavior.
   Link log SHA256: c4e01403119502559a1edfcd722cea9558626090e2cd141c370df6edf8d9f8d2.
+
+### 2026-12-28: Win32 task-value search and removal, four complete map vtables
+
+* PC 00906820 retains the observed task before checking the predecessor, compares pointers (004B0460), and drops that reference after advancing hazards. 009066D0 marks and unlinks without the key path's count update. 0044BDB0 locks across virtual bucket calls with separate owning copies; 00906320 unlocks before dropping the argument. Checked all four +18h dispatches and ret 4/8. BipedAnim at 004ABD30 uses 00528CB0, 0092C820, 0044CBF0 for its helmet pointer.
+* Six non-library units rebuilt; common bodies and relocations unchanged. No unresolved queued-task LockFreeMap members remain in the full link. Real constructors, destructors and all four specializations passed /Od and /O2 including null values, multiple buckets, marked predecessors, by-key vs by-value counts, first match and helmet assignment. Reference queues/reset, CRT ownership, callbacks, initialization, RTTI and Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 114,869 -> 114,839 unresolved (-30, none added), 145,179 -> 145,140 mentions. Zero duplicates and unchanged 1,333 startup blockers. Still LNK1120. Next: task-map iterator first and next, distinct from its remove-on-success wrapper.
+  Link log SHA256: 52993f8569da9e131ddd4dc1357dc2db243da7ed90c56323ca854899aa661d21.

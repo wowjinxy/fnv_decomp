@@ -50,6 +50,7 @@ struct Map : MapPrefix {
     bool Lookup(unsigned key, Ptr& out);
     bool LookupUnlocked(unsigned key, Ptr& out);
     bool RemoveKey(unsigned key);
+    bool RemoveValue(unsigned index, const Ptr& task);
     bool Insert(unsigned key, const Ptr& task, bool replace);
     bool InsertAtBucket(unsigned index, unsigned key, const Ptr& task, bool replace);
     void DeleteNode(Node* node);
@@ -67,6 +68,8 @@ struct Worker : FnvMapWorkerStorage<Map, Node> {
     bool Unlink();
     bool RemoveKey(unsigned key);
     bool RemoveKeyAtBucket(unsigned index, unsigned key);
+    bool FindValue(unsigned index, const Ptr& task);
+    bool RemoveValue(unsigned index, const Ptr& task);
     void Clear();
     void Retire(Node* node);
     void Scan();
