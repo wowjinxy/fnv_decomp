@@ -10208,3 +10208,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions. Still cannot link. Next: review the remaining generic
   constructor conflicts, separating actual classes from adjustor helpers.
   Link log SHA256: ba6e6dd38cbd364829f0d78b03a6139f998555e0b26f3b33560336fee3521a53.
+
+### 2026-12-28: Win32 Havok statistics-process destructor dispatch
+
+* PC 10D7E48 and 10D7E28 tables put DDC840 and DDC830 at slot zero;
+  the latter subtracts 8 and jumps to the former. Use hkReferencedObject
+  and hkProcess, not the unrelated AdjustDerived (also used by alchemy).
+  The tag and step override the secondary slots. Checked both COFF tables,
+  -8 thunk, secondary stream offsets, post-dtor size and router calls.
+* One non-modular unit rebuilt; four old helper mappings replaced by
+  class methods. test_x86_statistics_process.py passed /Od and /O2:
+  primary/secondary deletion and teardown only, masked capacities,
+  borrowed buffers, unsigned size and order. Test supplies surrounding
+  services; actual statistics transmission and constructor wiring are
+  not verified. CRT and standalone Gamebryo 14 (0/0) passed.
+* Strict 3,020-object link: 32 -> 31 duplicates (89 reports), 116,557
+  -> 116,549 unresolved (147,371 mentions), 1,390 startup stops unchanged.
+  No additions. No executable yet. Next: other real secondary-base
+  dispatch targets among the 52 Derived constructor owners.
+  Link log SHA256: e38d213d5ef58c029d8cfc956e4a49060cd4bad221f7d26e602550db28997c5b.
