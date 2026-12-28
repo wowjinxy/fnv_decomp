@@ -13,6 +13,8 @@ CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
 SHADER = RENDERER + 'nid3dshaderfactory.cpp'
 CONSOLE = RENDERER + 'niconsolerenderer.cpp'
+GLOBALS = 'src/generated/global_object_initializers_o2.cpp'
+RTTI = '#include "NiRTTI.h"\nextern const NiRTTI g_cullingPropertyRTTI;\n'
 HEADER = '#include "fnv_win32_scene_defaults.h"\n'
 
 
@@ -27,10 +29,24 @@ def scene_defaults(text, path):
         text = block(text, '    if (DAT_011f4410 != (RefObj*)pAlphaProperty)', '\n}',
                      '    fnv_scene::alpha.Set(reinterpret_cast<NiAlphaProperty*>(pAlphaProperty));')
     elif path == CULLING:
+        text = block(text, 'struct GlobalObjectO2_00a7b610;\n', '// @fnv 0x00a8f520',
+                     RTTI + 'static_assert(sizeof(NiRTTI) == 8);\n\n')
+        text = edit(text, 'GlobalObjectO2_00a7b610* __cdecl NiCullingProperty_GetRTTI()',
+                    'const NiRTTI* __cdecl NiCullingProperty_GetRTTI()')
+        text = edit(text, 'return &g_011f5d20;', 'return &g_cullingPropertyRTTI;')
+        text = edit(text, 'extern const char* g_pcA8F690Name;\n', '')
+        text = edit(text, 'NiViewerStrings_NiGetViewerString_Title(g_pcA8F690Name)',
+                    'NiViewerStrings_NiGetViewerString_Title(g_cullingPropertyRTTI.m_pcName)')
         text = block(text, '__forceinline void DecCullingPropertyRef(', '// @fnv 0x00a8f5b0', owner('culling'))
         text = edit(text, 'g_011f5d20.cullingProperty = fresh;', 'fnv_scene::culling.Set(fresh);')
         text = edit(text, 'extern NiCullingProperty* DAT_011f5d28;\n', '')
         text = block(text, '    if (DAT_011f5d28 != 0)', '\n}', '    fnv_scene::culling.Set(nullptr);')
+    elif path == GLOBALS:
+        # Keep FB6130 in its original initialization order. A7B610 writes
+        # two pointers; the generic generated holder only has four bytes.
+        text = '#include "NiProperty.h"\n' + RTTI + text
+        text = edit(text, 'GlobalObjectO2_00a7b610 g_011f5d20(g_011f5d20_arg0, g_011f5d20_arg1);',
+                    'const NiRTTI g_cullingPropertyRTTI("NiCullingProperty", &NiProperty::ms_RTTI);')
     elif path == SHADE:
         text = block(text, 'inline void ReleaseProperty(NiShadeProperty* property)', '// @fnv 0x00a81520', owner('shade'))
         text = edit(text, 'DAT_011f5ae8.set(replacement);', 'fnv_scene::shade.Set(replacement);')

@@ -2,7 +2,8 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_scene_state import AV, NODE, GEOMETRY, COPY, TEARDOWN, MORPH, STRINGS
-from x86_scene_defaults import ALPHA, CULLING, SHADE, STENCIL, MATERIAL, TEXTURE, CACHE, SHUTDOWN, SHADER, CONSOLE, owner
+from x86_scene_defaults import (ALPHA, CULLING, SHADE, STENCIL, MATERIAL, TEXTURE,
+                                CACHE, SHUTDOWN, SHADER, CONSOLE, GLOBALS, RTTI, owner)
 
 
 def run():
@@ -27,8 +28,17 @@ def run():
     assert 'UpdateShaderMaterialCache(fnv_scene::material.value)' in source(SHADER)
     assert 'reinterpret_cast<::Property*>(fnv_scene::texture.value)' in source(CONSOLE)
     cache = source(CACHE)
+    culling = source(CULLING)
+    globals_cpp = source(GLOBALS)
+    assert 'g_011f5d20(' not in globals_cpp and 'g_pcA8F690Name' not in culling
+    assert 'NiViewerStrings_NiGetViewerString_Title(g_cullingPropertyRTTI.m_pcName)' in culling
+    desc = next(s for s in globals_cpp.splitlines() if s.startswith('const NiRTTI g_cullingPropertyRTTI('))
     check('scene_state', '\n'.join((
         FIXTURE,
+        '#include "fnv_native_nirtti.inl"',
+        'const NiRTTI NiProperty::ms_RTTI("NiProperty", nullptr);',
+        RTTI, desc,
+        method(culling, 'const NiRTTI* __cdecl NiCullingProperty_GetRTTI()'),
         *defaults,
         'namespace fnv_00a89960 {',
         reset,
@@ -44,6 +54,7 @@ def run():
 FIXTURE = r'''
 #include "fnv_x64.h"
 #include "NiPropertyState.h"
+#include "NiRTTI.h"
 #include <cassert>
 #include <cstring>
 #include <new>
@@ -52,6 +63,7 @@ static_assert(sizeof(NiPropertyState) == 0x1c);
 // Observe the real routines through the first two property slots only.
 int order[16], calls;
 struct NiProperty {
+    static const NiRTTI ms_RTTI;
     virtual void unused() { assert(false); }
     virtual void DeleteThis() {
         assert(m_uiRefCount == 0 && calls < 16);
@@ -82,6 +94,9 @@ struct NiMemObject {
 
 TEST = r'''
 int main() {
+    auto* type = NiCullingProperty_GetRTTI();
+    assert(type == &g_cullingPropertyRTTI && type->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+    assert(!strcmp(type->m_pcName, "NiCullingProperty"));
     using namespace fnv_00a89960;
     using namespace fnv_scene;
     DefaultProperty* defaults[] = {&alpha, &culling, &material, &shade, &stencil, &texture};

@@ -10903,3 +10903,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Eleven Win32 objects outside the 22 archives. No lost mapped functions. Renderer/slot reads retain their instruction bytes. 2728 anonymous labels normalized to verify only shutdown changed. /Od and /O2 tested six defaults, cache null/match/mismatch/repeat release with observed size, scene and lock checks. Standalone Gamebryo 14 passed 0/0; CRT checks passed.
 * Strict Win32 3,020 inputs: 115,474 -> 115,467 unresolved (-7, none added), 145,980 -> 145,972 mentions. Zero duplicates; 1,373 -> 1,371 startup blockers (-2, none added). Still LNK1120. Next: E750E0 and the A59F50 property-slot assignment calls.
   Link log SHA256: 678e6c0f1dd675d30240fd07d284f2b743136569eb14e2b623a71b3c9275de24.
+
+### 2026-12-28: Win32 NiCullingProperty type descriptor
+
+* The board rejected an intermediate measurement because 011F5D20 was no longer reached from WinMain but still missing in A8F520. Reconciled FB6130, A7B610, A8F520 and A8F690: one two-pointer NiRTTI (name NiCullingProperty at 0109F1FC, parent NiProperty::ms_RTTI at 011F4420). No use of the generic four-byte holder. The default at +8 stays separate.
+* Two objects outside the archives. All 856 initializer positions retained, only index 141 changed identity; all other initializer code and resolved relocations match after normalizing local labels. Getter and viewer now use the same record. /Od and /O2 verified the actual NiRTTI constructor and getter with a test parent and exercised the six property slots. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,467 -> 115,463 unresolved (-4, none added), 145,972 -> 145,968 mentions. Zero duplicates. Same 1,371 startup blockers. Still LNK1120. Next: A59F50 slot assignment in five E750E0 calls.
+  Link log SHA256: 3313ccb84904bb3f2b500372eda60fcb593621bd86313fa536d84a63b6dfc98a.
