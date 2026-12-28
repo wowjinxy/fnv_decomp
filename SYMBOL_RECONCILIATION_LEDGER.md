@@ -10575,3 +10575,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Replaced eight synthetic vtable emitters at C66630/40/50/60, CBFC00 and DFF440/50/60 with typed secondary entries to DFF470. The rebuilt objects subtract 8/12/16/20 as applicable, keep the original low flag bit and route sized frees to the current heap. Removed the fabricated g_adjThunk initializer. The 24-byte prefix is not a fixed allocation size.
 * /Od and /O2 recording-heap tests exercised all eight methods with flags 0..3, including a size above 0x7fff. No other retained routines changed except the shared free path. No affected library members. Strict Win32 3020 objects: 116199 -> 116174 unresolved (146946 mentions); 2 duplicate names, reports 47 -> 44. No new names, same 1388 startup blockers. CRT and standalone Gamebryo (0/0) passed. Next: collision callback secondary listeners; no working game link yet.
   Link log SHA256: efbe4b59d84a60198484fe9a72cbf78b7d4882824a794ebb7b803270b8906321.
+
+### 2026-12-28: Win32 end-of-step and convex piece secondary entries
+
+* D0B1C0/D0B1D0 adjust by 8/12 into D0B1E0 (deleting destructor, not constructor). D9EE10 adjusts by 8 into D9EE20; both paths use the real D0B0D0 destructor, embedded at +14h or standalone. E60C20 adjusts by 14h into E60C30. Verified the COFF calls and the unsigned size field at +4. The existing three-array helper retained its code.
+* /Od and /O2 tests with a recording heap check reverse buffer release, borrowed storage, exact byte sizes, flags 0..3 and original receiver. CRT and standalone Gamebryo checks passed (0/0), no affected library members. Strict link: 116174 -> 116159 unresolved (146931 mentions), 44 -> 40 reports, same two duplicate names, no additions and identical 1388 startup blockers. Not an in-game test. Next: NPC save size and aggregate destruction.
+  Link log SHA256: 506f361c00e8c85a920f9acdf327782c6992562ee5986492819833fbc2ebb1e9.
