@@ -294,6 +294,23 @@ def remove_adjustor_copy(text, address, digest):
 
 
 def inline_geometry(text, path):
+    if path == 'src/staging/blk_00c40000_od_ob1_variant.cpp':
+        # Both C4CE6A (polygon mean) and 53D242 (unit cross) call
+        # 0053D280 in TESLand: multiply by the reciprocal, not divide per axis.
+        return edit(text, '''inline NiPoint3 NiPoint3::ProcessAndReturnValue_0053d280(float scale) const
+{
+    float inverse = 1.0f / scale;
+    return NiPoint3(x * inverse, y * inverse, z * inverse);
+}''', '')
+    if path == 'src/staging/blk_00ea0000_o2.cpp':
+        # EB1E06..EB1E94 uses the unnormalized normal for both the dot
+        # and the length term. CrossProduct at 0053D1A0 is UnitCross.
+        text = edit(text, '''inline NiPoint3 NiPoint3::CrossProduct(const NiPoint3& pt) const
+{
+    return NiPoint3(y * pt.z - pt.y * z, z * pt.x - x * pt.z, x * pt.y - pt.x * y);
+}''', '')
+        return edit(text, 'NiPoint3 kN(kTri.m_kPoint1.CrossProduct(kTri.m_kPoint2));',
+                    'NiPoint3 kN(kTri.m_kPoint1.Cross(kTri.m_kPoint2));')
     if path == 'src/bsmenu/debugtext_ob1_variant.cpp':
         # A10770 and A10C00 inline X rotation before matrix multiply.
         # Keep the public 00524AC0 in TESObjectWEAP with its 004169A0 call.

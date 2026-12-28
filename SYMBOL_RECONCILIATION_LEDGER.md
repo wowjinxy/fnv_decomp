@@ -10035,3 +10035,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 18 Win32 units. First four exposed more LNK2005 occurrences; the all-object check then caught a previous early return in the primitive variant. Final scan of 3,020 objects verifies exactly one mapped definition each. No mapped routines lost. 1,701 retained routines, only four changed. test_x86_inline_geometry /Od and /O2 passed UV interpolation, plane distance, cross product and rotation. BSMenu and BSShader rebuilt, all 255 combinations duplicate-free with unchanged missing names. Eight plus Gamebryo still 5,460 missing; Gamebryo alone clean. CRT checks passed.
 * Strict link: 63 -> 59 distinct duplicates (122 -> 118 reports). Same 116,648 unresolved names and 1,391 startup blockers. Next: 00EB1D20 triangle distance uses an ordinary cross, but shares a spelling with the normalized variant; verify the math before reconnecting.
   Link log SHA256: 40d5f49978c2867b59bd064339de997f261cd9a8e57cad5b0c316ee5c79b0981.
+
+### 2026-12-27: Win32 triangle normal and polygon mean
+
+* 00EB1D20 takes the normal's dot and magnitude without normalizing the cross first. Use ordinary Cross there. Leave CrossProduct to 0053D1A0, which calls 00457990 and scales only above 01017CF8. Both 0053D242 and 00C4CE6A call TESLand's 0053D280 reciprocal multiply. Remove the alternate scale body from staging.
+* Rebuilt 2771/2900 outside archives. All 960 retained bodies byte-identical with only the expected triangle call relocation changed. test_x86_inline_geometry verified all six owners and passed /Od and /O2 for zero, tiny, threshold, signed, non-unit vectors and polygon mean with isolated sqrt. CRT and standalone Gamebryo passed.
+* Strict link: 59 -> 57 distinct duplicates (118 -> 116 reports). Same 116,648 unresolved, 147,636 mentions and 1,391 startup blockers. Next: inspect remaining row writes and vector math variants for different receiver layouts.
+  Link log SHA256: 711293c63d76c35b025e3a3c281750ceb4dbda046f7ae19e8a7124302552f8c4.

@@ -18,6 +18,8 @@ def check_owners(response):
         '?Cross@NiPoint3@@QBE?AV1@ABV1@@Z': 'bstempeffectsimpledecal',
         '??DNiPoint2@@QBE?AV0@M@Z': 'interfacemanager',
         '?MakeXRotation@NiMatrix3@@QAEXM@Z': 'tesobjectweap',
+        '?CrossProduct@NiPoint3@@QBE?AV1@ABV1@@Z': 'nipoint3_h_unit',
+        '?ProcessAndReturnValue_0053d280@NiPoint3@@QBE?AV1@M@Z': 'tesland',
     }
     owners = {name: [] for name in expected}
     for line in response.read_text().splitlines():
@@ -36,7 +38,7 @@ def check_owners(response):
                 owners[symbol.name].append(path.stem.partition('-')[2])
     for name, owner in expected.items():
         assert owners[name] == [owner], (name, owners[name])
-    print('Win32: all four geometry methods have one mapped owner')
+    print('Win32: all six geometry methods have one mapped owner')
 
 
 def source():
@@ -60,6 +62,18 @@ const NiPoint3 NiPoint3::ZERO{};
 '''
     code += definition(decal, '__forceinline NiPoint3::NiPoint3(float px,') + '\n'
     code += function(decal, 'NiPoint3 NiPoint3::Cross(')
+    triangle = unit('src/staging/blk_00ea0000_o2.cpp')
+    assert 'NiPoint3 kN(kTri.m_kPoint1.Cross(kTri.m_kPoint2));' in triangle
+    assert 'NiPoint3::CrossProduct(' not in triangle
+    points = unit('src/gamebryo2.2/corelibs/nimain/console/nipoint3.inl')
+    # Isolate the two cross products from the CRT sqrt wrapper. The PC
+    # threshold is a float widened to double at 01017CF8.
+    code += 'const double DAT_01017cf8 = 1.0e-6f;\n'
+    code += 'float NiSqrt_004579e0(float x) { return sqrtf(x); }\n'
+    code += function(points, 'float NiPoint3::ComputeMagnitude() const')
+    code += function(unit('src/fallout_shared/tesland.cpp'),
+                     'NiPoint3 NiPoint3::ProcessAndReturnValue_0053d280(')
+    code += function(points, 'NiPoint3 NiPoint3::CrossProduct(')
     code += function(unit('src/gamebryo2.2/corelibs/nimain/niplane.cpp'), 'NiPlane::NiPlane()')
     code += function(unit('src/fallout_shared/globalfunc.cpp'), 'float NiPlane::Distance(')
     code += function(unit('src/fallout/interface/interfacemanager.cpp'), 'NiPoint2 NiPoint2::operator*(')
@@ -99,6 +113,18 @@ int main() {
     }
     auto c = NiPoint3(1,2,3).Cross(NiPoint3(4,5,6));
     assert(c.x == -3 && c.y == 6 && c.z == -3);
+    NiPoint3 axis(1,0,0);
+    const float heights[] = {0.0f, 0.5e-6f, 1.0e-6f, 2.0e-6f, 12.0f, -12.0f};
+    for (float h : heights) {
+        const NiPoint3 edge(0,h,0);
+        auto raw = axis.Cross(edge);
+        auto normalized = axis.CrossProduct(edge);
+        assert(raw.x == 0 && raw.y == 0 && raw.z == h);
+        assert(normalized.x == 0 && normalized.y == 0);
+        assert(normalized.z == (fabsf(h) <= DAT_01017cf8 ? 0.f : (h < 0 ? -1.f : 1.f)));
+    }
+    auto mean = NiPoint3(-6,0,9).ProcessAndReturnValue_0053d280(3);
+    assert(mean.x == -2 && mean.y == 0 && mean.z == 3);
 }
 '''
     with TemporaryDirectory(prefix='inline-geometry-') as folder:
