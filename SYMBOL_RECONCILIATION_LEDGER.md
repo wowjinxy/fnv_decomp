@@ -10852,3 +10852,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Nine objects, no archive changes. Retained all caller instruction bytes. test_x86_atomic_exchange /Od and /O2 passed negative values, CAS success/failure, neighboring words, recursive release, a contending TryLock and 10,000 increments on two threads using the native interlocked import. The test still supplied the thread ID through the OS. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,529 -> 115,523 unresolved (-6, none added), 146,049 mentions. Zero duplicates. Startup 1,388 -> 1,386 (-2, none added). Still LNK1120. Next: restore 40FC90 thread ID and its background-thread callers.
   Link log SHA256: 7c168fe046d138ff16f41400a3d547018a9c3475a3a1e058706b2040d141c079.
+
+### 2026-12-28: Win32 current thread ID
+
+* 40FC90 calls the FDF1D0 GetCurrentThreadId import with no parameters and returns EAX. Replaced the unused GarbageCollector::QueryCurrentThread(bool) guess with gm_GetCurrentThreadId. 446F52 and 446FD2 use that same routine in the pause and resume paths, not a namespace-private function.
+* Two objects outside the archives. Verified all 16 references including three inlined lock helpers, the 11-byte wrapper with its import relocation, and preserved caller instructions. test_x86_atomic_exchange now uses the production thread wrapper. /Od and /O2 passed the two live thread IDs, repeat lock ownership, contention and interlocked operations. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,523 -> 115,521 unresolved (-2, none added), 146,039 mentions. Zero duplicates. Startup 1,386 -> 1,385 (-1, none added). Still LNK1120. Next: capsule display construction and native stream dispatch.
+  Link log SHA256: c6077931c29fd87d1b29f1a6f23b1dd8552f5d3dcf915bcd861bfdfd0fbcc602.

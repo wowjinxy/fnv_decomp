@@ -7,6 +7,8 @@ MODEL = 'src/fallout_shared/modelloader.cpp'
 TASK_LOCK = 'src/staging/blk_00c20000_od_ob1_variant.cpp'
 POOL_LOCK = 'src/staging/blk_00c40000_od_ob1_variant.cpp'
 TRY = 'src/unmapped/rtlfile_od_oy_noo2_variant.cpp'
+THREAD = 'src/fallout/misc/garbagecollector.cpp'
+RESUME = 'src/staging/blk_00440000_od.cpp'
 
 SIGNATURE = 'int __cdecl BSAtomicCompareExchange(long volatile* address, long compare, long value)'
 WORD = 'int __cdecl BSAtomicCompareExchange(long volatile*, long, long);'
@@ -28,6 +30,18 @@ DECLS = {
 
 
 def atomic_exchange(text, path):
+    if path == THREAD:
+        # 40FC90 returns the unsigned ID from the FDF1D0 import, no arguments.
+        return '#include "original_threads.h"\n' + edit(text, '''void GarbageCollector::QueryCurrentThread(bool)
+{
+    GetCurrentThreadId();
+}''', '''unsigned int __cdecl gm_GetCurrentThreadId()
+{
+    return GetCurrentThreadId();
+}''')
+    if path == RESUME:
+        return edit(text, 'namespace fnv_00446fc0 {\nunsigned int __cdecl gm_GetCurrentThreadId();',
+                    'namespace fnv_00446fc0 {')
     if path == OWNER:
         # 43B46F imports InterlockedCompareExchange(address, value, compare).
         # Its EAX is consumed by both 40FC3F and 4491DA, not a void result.

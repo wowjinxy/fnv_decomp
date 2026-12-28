@@ -1,7 +1,7 @@
 """Win32 43B460 and its real 4491C0, 40FBF0 and 78D200 callers."""
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
-from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS
+from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD
 
 
 def run():
@@ -18,10 +18,8 @@ def run():
         owner[owner.index('typedef long(__stdcall* InterlockedCompareExchange_t)'):owner.index('struct ObjB4037')],
         next(s for s in flow.splitlines() if s == 'void __cdecl ProgramFlow() {}'),
         sleep[sleep.index('extern "C" __declspec(dllimport) void __stdcall Sleep('):],
-        # 0040FC90 calls [00FDF1D0] directly; provide the same OS lookup in the
-        # isolated test without resolving the game's independent thread shim.
         'extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();',
-        'unsigned int __cdecl gm_GetCurrentThreadId() { return GetCurrentThreadId(); }',
+        method(source(THREAD), 'unsigned int __cdecl gm_GetCurrentThreadId()'),
         extra[extra.index('struct FUN_0040fbf0_shell :'):extra.index('namespace fnv_0040fe20')],
         method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
         callers[TRY],
@@ -41,6 +39,7 @@ int main() {
 
     FUN_0040fbf0_shell lock;
     const auto id = GetCurrentThreadId();
+    assert(gm_GetCurrentThreadId()==id);
     lock.BSSpinLock_Lock(nullptr);
     lock.BSSpinLock_Lock(nullptr);
     assert(lock.m_uiOwningThreadID == id && lock.m_uiRecursionCount == 2);
@@ -51,7 +50,10 @@ int main() {
 
     FUN_0078d200_cls attempt{};
     assert(attempt.BSSpinLock_TryLock() && attempt.m_uiItemCount == 1);
-    std::thread other([&] { assert(!attempt.BSSpinLock_TryLock()); });
+    std::thread other([&] {
+        assert(gm_GetCurrentThreadId()==GetCurrentThreadId() && gm_GetCurrentThreadId()!=id);
+        assert(!attempt.BSSpinLock_TryLock());
+    });
     other.join();
     assert(attempt.m_pOwnerObject == id && attempt.m_uiItemCount == 1);
     assert(attempt.BSSpinLock_TryLock() && attempt.m_uiItemCount == 2);
