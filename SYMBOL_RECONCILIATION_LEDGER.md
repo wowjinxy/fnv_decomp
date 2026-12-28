@@ -10691,3 +10691,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_listener_delete.py /Od and /O2 covered both offsets, six flags, all 16 alignment corrections and destructor-before-free with an observed destructor and heap. Not a live physics test; the existing controller destructor still has dependencies.
 * Strict Win32: 115,926 -> 115,919 unresolved, 146,464 mentions. 1 duplicate name, 16 -> 14 reports; unchanged 1,388 startup blockers. No new names. CRT and Gamebryo 14 (0/0) passed. Next: collision filters and query collectors.
   Link log SHA256: 704a9c29bb3a50dce4da989243a4265b20904d7cfc6c28d8ffe6bc26493299f5.
+
+### 2026-12-28: Win32 linear and ray cast deletion entries
+
+* DF7190/A0/B0 and DF8940/50/30 adjust +4/+8/+C back to DF71D0 and DF9470 respectively. Both PC primaries destroy the four interfaces and free the complete allocation through C85750 heap slot +8 iff bit zero is set. The generated destruction views now have virtual destructors in those slots, not unmatched method models. Retain the direct DF9470 entry; DF8960 uses the same router, not the same size. Cast callbacks remain separate.
+* COFF: six adjustors with the expected offsets, primary sizes 90h/80h. test_x86_collector_owners passed /Od and /O2 through all eight interface pointers and direct ray flags 0..3. Neither unit is in the tested archives. CRT ownership, runtime initialization, standalone Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 115,919 -> 115,901 unresolved (-18, none added); 146,446 mentions. 1 duplicate name (Derived constructor), 14 -> 12 LNK2005. Startup unchanged at 1,388. Still fails LNK1120. Next: group and null filter entries.
+  Link log SHA256: 14f589f5f9a54e31a58ae088e262132075a684e0f0a7bdcb47069adc09b295c8.

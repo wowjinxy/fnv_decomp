@@ -59,6 +59,7 @@ from x86_sequence_calls import sequence_calls
 from x86_mapped_copies import mapped_copies
 from x86_reference_guards import reference_guards
 from x86_collector_owners import collector_owners
+from x86_cast_delete import cast_delete
 from x86_viewer_deletion import viewer_deletion
 from x86_listbox_base import listbox_base
 from x86_point_storage import point_storage
@@ -593,6 +594,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)
     text = collector_owners(text, path)
+    text = cast_delete(text, path)
     text = reference_guards(text, path)
     text = mapped_copies(text, path)
     text = sequence_calls(text, path)
