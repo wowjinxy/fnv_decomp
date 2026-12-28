@@ -56,6 +56,7 @@ from x86_shader_loaders import shader_loaders
 from x86_rtti_owners import rtti_owners
 from x86_combat_targets import group_accessors
 from x86_native_keys import native_keys
+from x86_refcount_calls import native_refcounts
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1510,6 +1511,7 @@ def port_source(source, relative, arch='x64'):
         result = rtti_owners(result, relative)
         result = group_accessors(result, relative)
         result = native_keys(result, relative)
+        result = native_refcounts(result, relative)
     return result
 
 
