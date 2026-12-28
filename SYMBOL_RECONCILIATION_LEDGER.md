@@ -10845,3 +10845,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four objects outside the 22 libraries; no mapped definitions lost. Verified the five slots and both caller relocations. test_x86_display_cylinder /Od and /O2 passed three axis orientations, one through three height segments, radius, cap centers, directed edge pairing, triangle bounds and sized release. Box, convex, sphere, shape builder, collision accessor and island viewer tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,538 -> 115,529 unresolved (-9, none added), 146,059 mentions. Zero duplicates. Same 1,388 startup blockers. Still LNK1120. Next: capsule DDFFFD -> D22DC0, D22D70 -> DA16D0 including the transform and output pointer.
   Link log SHA256: 2bb69a1e19e116a0e316aef58c1dbea45ebc50909d39696134937622b758a44a.
+
+### 2026-12-28: Win32 compare/exchange and two lock notifications
+
+* 43B460 is cdecl (address, expected, desired) and returns the previous value from the FDF1BC import. Replaced the unreferenced void mapping with the int-returning provider. All 26 calls from eight objects now agree; 40FC6D and 4491E3 also call 40FBE0 ProgramFlow without a buffer argument. The new provider's 23 bytes match PC apart from the import relocation.
+* Nine objects, no archive changes. Retained all caller instruction bytes. test_x86_atomic_exchange /Od and /O2 passed negative values, CAS success/failure, neighboring words, recursive release, a contending TryLock and 10,000 increments on two threads using the native interlocked import. The test still supplied the thread ID through the OS. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,529 -> 115,523 unresolved (-6, none added), 146,049 mentions. Zero duplicates. Startup 1,388 -> 1,386 (-2, none added). Still LNK1120. Next: restore 40FC90 thread ID and its background-thread callers.
+  Link log SHA256: 7c168fe046d138ff16f41400a3d547018a9c3475a3a1e058706b2040d141c079.
