@@ -11405,3 +11405,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five units rebuilt. Checked object targets and retired only the four synthetic owners. Settings smoke /Od and /O2 passed: main versus prefs, both flags and independent local/distant bias overrides. BSMain rearchived; 255 combinations unchanged, no duplicates; eight modules 5,451, with 14 providers 5,344. Standalone Gamebryo, CRT and RTTI passed.
 * Strict 3,020-input Win32 link: 114,480 -> 114,467 unresolved, 144,660 -> 144,642 mentions, startup 1,190 -> 1,182. None added; zero duplicates. The two old generic getters still have non-startup callers. Still LNK1120. Next: the timer callback and menu-mode gate.
   Link log SHA256: 42ebcb8f99ece1fe5c06fc90f79b4c546b900afbbac788c82423332664c88a09.
+
+### 2026-12-28: Win32 startup — shader timer registration and menu gate
+
+* 0086BF70 registers 0086A480 through 0086BFF0 as float (__cdecl *)(int). Share 011F91F0 with the null reset at 00B542D0 and all four samples at 0086F330. Read GameTimerRecord at +0C/+14 (0084D030/00825C00); unsigned milliseconds / 1000.0, calendar hour times 60.0 twice. 00702360 tests the manager's first byte (009373F0) and +0C != 1 (007023A0), not debug visibility.
+* Four non-archive units: verified all previous external definitions retained; only registration, calculation, menu gate and reset references/bodies changed after string-label normalization. /Od and /O2 clock tests used the actual timer methods with controlled menu and calendar inputs: null/disabled manager, game/menu modes, high unsigned tick, invalid modes, four-slot ordering, null reset. Standalone Gamebryo, CRT and RTTI passed.
+* Strict 3,020-input Win32 link: 114,467 -> 114,459 unresolved, 144,642 -> 144,628 mentions, startup 1,182 -> 1,180. None added; zero duplicates. Still LNK1120. Next: verify the clock readers on the radio and main-loop paths.
+  Link log SHA256: 01eefd79b04e5a0a59957a037d8ac1e5eb39ae1689190580f50ee11fb98caff3.

@@ -1,8 +1,72 @@
 """PC 0086BF70: shader manager startup reads Main INI settings, not process flags."""
 from x86_doors import block, edit
 
+CLOCK = '#include "fnv_win32_shader_clock.h"\n'
+
+
+def shader_clock(text, path):
+    if path == 'src/fallout/misc/main.cpp':
+        text = edit(text, 'void __cdecl BSShaderManager_CalculateTime();\n'
+                    'void __cdecl BSShaderManager_SetTimerFunc(void(__cdecl*)());\n', '')
+        text = edit(text, 'extern float(__cdecl* DAT_011f91f0)(int);\nextern float DAT_011f940c[4];',
+                    'float DAT_011f940c[4];')
+    elif path == 'src/staging/blk_00b40000_o2.cpp':
+        text = edit(text, 'extern int DAT_011f91f0;\n', '')
+        text = edit(text, 'DAT_011f91f0 = 0;', 'DAT_011f91f0 = nullptr;')
+    elif path == 'src/staging/blk_00860000_od.cpp':
+        text = edit(text, 'extern float(__cdecl* DAT_011f91f0)(int);', 'ShaderClock DAT_011f91f0;')
+        text = edit(text, 'void BSShaderManager_SetTimerFunc(float(__cdecl* fn)(int))',
+                    'void BSShaderManager_SetTimerFunc(ShaderClock fn)')
+        text = block(text, 'struct FUN_0086a480_holder\n', 'bool Interface_IsInMenuMode();', '''
+#include "GameTimerRecordGlobals.h"
+#include <cstddef>
+static_assert(offsetof(GameTimerRecord, fDelta) == 0x0C);
+static_assert(offsetof(GameTimerRecord, iLastTime) == 0x14);
+
+''')
+        text = block(text, 'float BSShaderManager_CalculateTime(int aiMode)',
+                     'extern int DAT_011f638c;', '''float BSShaderManager_CalculateTime(int aiMode)
+{
+    switch (aiMode)
+    {
+    case 0:
+        // 01012638 is a double. The game rounds only after both multiplies.
+        return static_cast<float>(::FnvTime::Hour() * 60.0 * 60.0);
+    case 1:
+        return Interface_IsInMenuMode() ? 0.0f : ::g_timeGlobal.fDelta;
+    case 2:
+        // 00825C00 reads an unsigned tick count. Zero extend before scaling.
+        return Interface_IsInMenuMode() ? 0.0f : static_cast<float>(::g_timeGlobal.GetTime() / 1000.0);
+    case 3:
+        return ::g_timeGlobal.fDelta;
+    default:
+        return 0.0f;
+    }
+}
+
+''')
+    elif path == 'src/fallout/interface/interface.cpp':
+        text = block(text, '// pdb: class Modifier, size 0x8 (here 0x1), 2 members\nclass Modifier\n',
+                     '// @fnv 0x00702360', '''// 009373F0 reads the first byte; 007023A0 tests the mode, not debug text.
+static_assert(offsetof(InterfaceManager, bStateFlag0) == 0);
+static_assert(offsetof(InterfaceManager, uiCurrentMode) == 0x0C);
+''')
+        return '#include <cstddef>\n' + block(text, 'bool Interface_IsInMenuMode()\n{',
+                                               '// @fnv 0x007023a0', '''bool Interface_IsInMenuMode()
+{
+    if (InterfaceManager_GetSingleton() && InterfaceManager_GetSingleton()->bStateFlag0)
+        return InterfaceManager_GetSingleton()->IsInMenuMode();
+    return false;
+}
+
+''')
+    else:
+        return text
+    return CLOCK + text
+
 
 def shader_init(text, path):
+    text = shader_clock(text, path)
     if path == 'src/generated/global_object_initializers.cpp':
         # The native catalog now constructs each Setting once in BSMain.
         for key, arg in (('011ded68', '0'), ('011deea8', '1'),
