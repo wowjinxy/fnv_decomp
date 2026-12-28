@@ -9635,3 +9635,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved sets. No game link. Next: 5E6EE0's context include aliases
   prevent a declaration-only build; keep 5E6C30 in its header unit.
   Link log SHA256: 61ecff6d56ed306eff71a2b5a587610deb3090cc280aca0585f910df08d7af82.
+
+### 2026-12-27: Win32 activation choice loader
+
+* 5E6EE0 now includes declarations only and uses the shared component
+  header without the broken relative alias. Retain 5E6C30 in the header
+  unit. Its +5C word store and +8 calls to 484AB0 and 484490 agree with
+  the PC; MSVC adds a NOP before the epilogue. Loader bytes and
+  relocations unchanged. No archive members affected.
+* Strict Win32: 125 -> 124 duplicate names (248 -> 247 reports).
+  No additions. Unresolved 117036 and startup unresolved 1383 sets
+  unchanged. Standalone Gamebryo and CRT checks pass; no game link.
+  Next: disambiguate viewer adjustors CD28B0, D691A0, D6A1C0, D67920.
+  Their PC subtracts are 5C/08/28/28, all jumping to different deleting
+  destructors; do not merge their synthetic AdjOwner classes.
+  Link log SHA256: ad96d10cd4fe23fa104cbb3c642f2a55d4055fafdd3e7a1846dbdc417cf02dae.

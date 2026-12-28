@@ -187,6 +187,13 @@ HELPERS = (
 
 
 def mapped_copies(text, path):
+    if path == 'src/fallout_shared/bgsentrypointfunction_ctx_variant.cpp':
+        # The case-insensitive local header also defines 5E6C30. The
+        # loader only needs the declarations. Use the real component
+        # header directly (the local forwarding header includes it).
+        text = edit(text, '#include "BGSEntryPointFunction.h"',
+                    '#include "bgsentrypointfunction_decls.h"')
+        return edit(text, '#pragma include_alias("BaseFormComponent.h", "../fallout_shared/BaseFormComponent.h")', '')
     if path == 'src/fallout/ai/baseprocess.h':
         # baseprocess.cpp already owns 8D0540. Keep the other packet methods.
         return edit(text, '''static const int kCalculateMoveModeValue1 = 257;
