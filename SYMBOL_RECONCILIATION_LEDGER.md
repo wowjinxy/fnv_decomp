@@ -11235,3 +11235,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Both SetAt slots are present for all four pointer-key task maps. Five non-library units rebuilt; all common object bodies and relocations matched. /Od and /O2 passed explicit bucket, sorted insertion, retries against same and different keys, replace/refusal, counts, TLS, reference queue/reset, key and atomic tests.
 * Strict Win32 3,020 inputs: 114,910 -> 114,886 unresolved (-24, none added), 145,233 -> 145,200 mentions. Zero duplicates and unchanged 1,333 startup blockers. CRT ownership, callbacks, initialization, RTTI and standalone Gamebryo (14 providers) passed. Still LNK1120. Next: distinguish removal by key from removal by task.
   Link log SHA256: da729692a8815702f762d1d83e0e9cabfe26840a2f7080cd45a002397efe2e86.
+
+### 2026-12-28: Win32 task-map key removal
+
+* PC 009062E0 locks for the public call; the 0044B9E8 iterator tail already holds the lock and calls worker 00528BB0 directly. Bucket consumes one key; the second push supplies 00528CE0. Use the real worker, replacing a NiObject slot cast. Mark before unlink, retry lost marks, finish a lost predecessor update via Find, decrement once.
+* Four non-library objects rebuilt. Only ProcessIteration changed among retained bodies: checked worker lookup, key call, unlock and ret 16. Earlier iteration helpers remain unresolved. Win32 /Od and /O2 tests passed for key methods, missing and repeated removal, head/middle/tail, changed successor and changed predecessor, and cleanup.
+* Strict Win32 3,020 inputs: 114,886 -> 114,869 unresolved (-17, none added), 145,200 -> 145,179 mentions. Zero duplicates; unchanged 1,333 startup blockers. CRT ownership, callbacks, initialization, RTTI and standalone Gamebryo (14 providers) passed. Still LNK1120. Next: by-value removal with distinct PC count behavior.
+  Link log SHA256: c4e01403119502559a1edfcd722cea9558626090e2cd141c370df6edf8d9f8d2.

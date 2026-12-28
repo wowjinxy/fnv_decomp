@@ -36,6 +36,10 @@ class QueuedHelmet;
             reinterpret_cast<unsigned>(key),                                    \
             reinterpret_cast<const FnvTaskMap::Ptr&>(value), replace);           \
     }                                                                           \
+    template<> bool LockFreeMap<Key, NiPointer<Value>>::RemoveAt(Key key) {     \
+        return reinterpret_cast<FnvTaskMap::Map*>(this)->RemoveKey(              \
+            reinterpret_cast<unsigned>(key));                                   \
+    }                                                                           \
     template<> bool LockFreeMap<Key, NiPointer<Value>>::GetAtAlt(               \
         Key key, NiPointer<Value>& out) {                                        \
         return reinterpret_cast<FnvTaskMap::Map*>(this)->LookupUnlocked(         \

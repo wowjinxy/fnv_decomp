@@ -25,6 +25,11 @@ def run():
         method(source(ALLOCATE), 'bool FnvTaskMap::Map::InsertAtBucket('),
         method(interface, 'bool FnvTaskMap::Worker::Insert('),
         method(workers, 'bool FnvTaskMap::Worker::InsertAtBucket('),
+        method(source(ALLOCATE), 'bool FnvTaskMap::Map::RemoveKey('),
+        method(reset, 'bool FnvTaskMap::Worker::RemoveKey('),
+        method(model, 'bool FnvTaskMap::Worker::Mark('),
+        method(model, 'bool FnvTaskMap::Worker::Unlink('),
+        method(model, 'bool FnvTaskMap::Worker::RemoveKeyAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::GetAtBucket('),
         method(model, 'bool FnvTaskMap::Worker::Find('),
         method(model, 'void FnvTaskMap::Worker::Clear('),
@@ -86,7 +91,20 @@ struct Jobs final : Map {
     }
     void DeleteKey(unsigned k) override { deleted += k; }
     bool AtLeast(unsigned a, unsigned b) const override { return a >= b; }
-    bool Equal(unsigned a, unsigned b) const override { return a == b; }
+    mutable Node* changed = nullptr;
+    mutable Node* predecessor = nullptr;
+    bool Equal(unsigned a, unsigned b) const override {
+        if (changed) {
+            changed->next = reinterpret_cast<unsigned>(predecessor);
+            changed = nullptr;
+            predecessor = nullptr;
+        } else if (predecessor) {
+            predecessor->next = buckets[b % numBuckets];
+            buckets[b % numBuckets] = reinterpret_cast<unsigned>(predecessor);
+            predecessor = nullptr;
+        }
+        return a == b;
+    }
     void Slot03() override { assert(false); }
     void Slot04() override { assert(false); }
     void Slot05() override { assert(false); }
@@ -106,7 +124,7 @@ struct Jobs final : Map {
         return k;
     }
     void IncrementCount() override { assert(lock.m_uiRecursionCount == 1); ++count; }
-    void DecrementCount() override { assert(false); }
+    void DecrementCount() override { assert(lock.m_uiRecursionCount == 1 && count); --count; }
     void Slot12() override { assert(false); }
 };
 static Node* add(unsigned key, unsigned next)
@@ -133,6 +151,7 @@ template<class K, class V> void typed(Jobs& jobs, Ptr& result)
     jobs.locked = true;
     assert(!map.M::SetAtAlt(reinterpret_cast<K*>(7), slot, false));
     assert(map.M::SetAt(1, reinterpret_cast<K*>(7), slot, true));
+    assert(!map.M::RemoveAt(reinterpret_cast<K*>(10)));
     assert(!jobs.lock.m_uiRecursionCount && !jobs.copies && task->BackgroundTask == 2);
     jobs.locked = false;
 }
@@ -236,9 +255,29 @@ int main()
     assert(Worker::Decode(buckets[0])->key == 1 && Worker::Decode(buckets[2])->key == 2);
     assert(Worker::Decode(Worker::Decode(buckets[2])->next)->key == 5);
     assert(!hazards[0] && !hazards[1] && !hazards[2] && !m.lock.m_uiRecursionCount && !depth);
+    assert(m.RemoveKey(7) && m.count == 5 && result.p->BackgroundTask == 5);
+    assert(!m.RemoveKey(7) && m.count == 5 && result.p->BackgroundTask == 5);
+    assert(Worker::Decode(head->next)->key == 10);
+    assert(m.RemoveKey(10) && !head->next && m.count == 4);
+    assert(m.RemoveKey(4) && !buckets[1] && m.count == 3);
+    assert(!hazards[0] && !hazards[1] && !hazards[2] && !m.lock.m_uiRecursionCount);
     result.Assign(nullptr);
     m.RemoveAll(true);
     assert(m.deleted == 63 && dropped == 12 && !m.count && !depth);
+
+    m.manager = reinterpret_cast<FnvThreadInterface::Manager*>(new ReferenceTaskMap::Manager(2));
+    m.changed = add(7, 0);
+    buckets[1] = reinterpret_cast<unsigned>(m.changed);
+    m.predecessor = add(10, 0);
+    m.count = 2;
+    assert(m.RemoveKey(7) && m.count == 1 && dropped == 13);
+    assert(Worker::Decode(buckets[1])->key == 10);
+    m.predecessor = add(4, 0);
+    ++m.count;
+    assert(m.RemoveKey(10) && m.count == 1 && dropped == 14);
+    assert(Worker::Decode(buckets[1])->key == 4 && !Worker::Decode(buckets[1])->next);
+    m.RemoveAll(true);
+    assert(dropped == 15 && m.deleted == 84 && !m.count && !depth);
 }
 '''
 

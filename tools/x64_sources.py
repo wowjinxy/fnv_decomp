@@ -66,6 +66,7 @@ from x86_obstacle_queue import obstacle_queue
 from x86_reference_queue import reference_queue
 from x86_task_map import task_map
 from x86_task_map_insert import task_map_insert
+from x86_task_map_remove import task_map_remove
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1530,6 +1531,7 @@ def port_source(source, relative, arch='x64'):
         result = reference_queue(result, relative)
         result = task_map(result, relative)
         result = task_map_insert(result, relative)
+        result = task_map_remove(result, relative)
     return result
 
 
