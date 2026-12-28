@@ -9850,3 +9850,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 14 units. All 16 call relocations retargeted with unchanged caller instructions; test_x86_av_flags.py /Od and /O2 passed all masks, inverted shadow and adjacent bytes. No changed members among 22 archives. Gamebryo and CRT checks passed.
 * Strict link 116,731 -> 116,730 unresolved (148,359 mentions), 199 -> 198 reports, 108 -> 107 duplicate names. No additions, same 1,383 startup unresolved names. Next: verify static-object destructor adjustment ownership and identical math helpers.
   Link log SHA256: 851d218f70c367e657682e1240fe0b86e3f7e518f03f41fc6e997e4ddfd04aa7.
+
+### 2026-12-27: Win32 static object and repeated helper ownership
+
+* 0051B6D0 subtracts 30 hex and jumps to the deleting destructor. Primary TESObjectSTAT emitted all 39 external definitions of its variant with matching section bytes and relocation targets, including both destructor entries. Keep BSStringT<char> destruction in bsstring, NiPoint3 inequality in NiTransformInterpolator, swept access in the BV stream agent and Tile::IsSpecial in tilemenu. Each matched retained code and relocations.
+* Five units rebuilt; no retained function differences in these objects; none are archive members. Win32 variant helpers passed /Od and /O2. CRT and 14-provider Gamebryo passed.
+* Strict link: 107 -> 102 duplicate names, 198 -> 193 reports. Unresolved unchanged at 116,730 (148,269 mentions), same 1,383 unresolved startup names. Next: pair and vector ownership in Havok.
+  Link log SHA256: 20874bb179acffb13730d8e542b1eff7bf572834f43aeaa1f3df06e0ef017a8d.

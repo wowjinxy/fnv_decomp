@@ -124,6 +124,18 @@ FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
 ))
 
 COPIES = {
+    # The primary STAT constructor emits the identical -30 deleting
+    # adjustment at 0051B6D0 as well as both vtables. Keep that owner.
+    'src/fallout_shared/tesobjectstat_o2_variant.cpp': ('TESObjectSTAT::TESObjectSTAT()',),
+    # Identical Win32 code and relocations; owners are BSCore bsstring,
+    # NiTransformInterpolator, bvtreestreamagent and BSMenu tilemenu.
+    'src/fallout_shared/tesobjectacti.cpp': ('template <> BSStringT<char>::~BSStringT()',),
+    'src/gamebryo2.2/corelibs/nimain/nioldscreenspace.cpp': (
+        'inline bool NiPoint3::operator!=(const NiPoint3& point)',),
+    'src/havok/physics/collide/agent/convexagent/gjk/'
+    'hkppredgskfagent_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp': (
+        'const hkSweptTransform&hkMotionState::getSweptTransform()const',),
+    'src/staging/blk_00700000_od.cpp': ('bool Tile::IsSpecial()',),
     # D315D0 and D406A0 both pop 16 bytes but forward to different
     # cdecl targets (D31110 and D40470). Each .cpp owns its own wrapper.
     BV_AGENT + '_ehsc_noehsc_variant.cpp': BV_CLOSEST,
