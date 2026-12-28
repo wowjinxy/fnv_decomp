@@ -11377,3 +11377,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five Win32 objects compiled; object inspection confirmed both attachment slots, each getter target and release order. test_x86_terrain_roots.py passed /Od and /O2 with null parent, paired allocation, no repeat allocation, distinct and shared references, and repeated cleanup. CRT, 54 RTTI owners and standalone Gamebryo 14 passed. No Bethesda archive members changed.
 * Strict Win32 3,020 inputs: 114,536 -> 114,524 unresolved, 144,748 -> 144,733 mentions, six-step startup 1,222 -> 1,218 (7,340 sections), zero duplicates and no additions. Still LNK1120. Next: reconnect 004DC560/590 to the corresponding regular and 3D menu owners.
   Link log SHA256: 399c068b43aaf6f11db242ddd5ae8bfdfd60f4be04ce4f349b10fa5b987d9ff4.
+
+### 2026-12-28: Win32 startup — menu scene roots
+
+* Restore 00FA2380/00FA23A0 and 00FD8E10/20 as distinct typed CRT slots at 011DEE84 and 011DECA4. PC 004DC5C0/650 create Menu and 3DMenu respectively. 005BAC60/70 return borrowed graphs to the console commands. 004DC560/590 read the pointers then call an empty 00483710; only the following assignment to null releases each graph. Use the same functions for main shutdown and renderer recreation. The separate 0070A130 interface constructor still needs its 00712E90 argument split verified and wired.
+* Six Win32 objects compiled. Inspected both pairs of getter/cleanup relocations, the startup and device reset callers and absence of a third owner. test_x86_menu_roots.py /Od and /O2 passed three cycles, a retained graph, shared-graph release and repeated shutdown. CRT registration, 54 RTTI descriptors and standalone Gamebryo 14 passed; no Bethesda archive members changed.
+* Strict Win32 3,020 inputs: 114,524 -> 114,514 unresolved, 144,733 -> 144,721 mentions, six-step startup 1,218 -> 1,214 (7,344 sections), no additions or duplicates. Date::~Date leaves startup but is still unresolved elsewhere. Still LNK1120. Next check screen splatter cleanup and the NiNode child-array operation.
+  Link log SHA256: 6f984bdc780c9e447e0a397f540fccf1e1ee8d53f4c5935ce1085ba63213fff3.
