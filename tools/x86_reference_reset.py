@@ -39,7 +39,21 @@ template<> {tag}::ThreadInterfaceEntry::ThreadInterfaceEntry()
 
 template<> {body.replace("LockFreeQueue<bhkRigidBody*>", "LockFreeQueue<NiPointer<" + kind + "> >")}
 '''
-    return '#include "fnv_win32_reference_queue.h"\nclass AttachDistant3DTask;\n' + edit(text, old, ctor) + extra
+    text = '#include "fnv_win32_reference_queue.h"\nclass AttachDistant3DTask;\n' + edit(text, old, ctor) + extra
+    # PC 0044B750/BA10/BBE0/BE80 initialize every bucket via 0044DEE0
+    # and all four managers via 006C73B0. No string map specialization.
+    refs = ''
+    for kind in ('ReferenceTaskMap', 'IdleTaskMap', 'ReplacementTaskMap', 'HelmetTaskMap'):
+        refs += f'''
+template<> template<>
+{kind}::ThreadSafePointer<{kind}::ThreadSafeHashTableNode>::ThreadSafePointer()
+    : pPointer(nullptr) {{}}
+template<> {kind}::Manager::ThreadInterfaceEntry::ThreadInterfaceEntry()
+    : uiThreadID(0), pInterface(nullptr) {{}}
+template<> {body.replace(manager, kind + "::Manager::ThreadInterfaceManager(")}
+'''
+    return edit(text, 'template<>\n// @fnv 0x0044B750',
+                '#include "fnv_win32_task_map_keys.inl"\n' + refs + '\ntemplate<>\n// @fnv 0x0044B750')
 
 
 def methods(kind):
