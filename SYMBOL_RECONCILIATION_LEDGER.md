@@ -10000,3 +10000,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2026-2028 outside archives. test_x86_capsule_tables checked the eight mapped COFF references, unique definitions and both dispatchers, plus /Od and /O2 runtime layout, order and guards with fixture callbacks. This does not exercise the physics callbacks. CRT and Gamebryo passed.
 * Strict link: 66 -> 65 duplicate names (138 -> 137 reports), 116,663 -> 116,659 unresolved (147,679 mentions), nothing added and 1,391 startup unresolved unchanged. The reversed paths still have inner dependencies, including collector tables. Next: address the remaining secondary shader and process-handler adjustments.
   Link log SHA256: a787cd930e89307009e89b69e254ac3695bb9fb0a62f2fd45c0890516f7d1c35.
+
+### 2026-12-27: Win32 server process handler deletion
+
+* PC primary slot 010D1598 leads to 00D61260. Interfaces at +8/+C use 00D61230/00D61220 to subtract the corresponding offset before jumping to that entry. The compiled handler already emits both adjustments and real 00D610E0 cleanup. Give it its own blockFree path using the whole unsigned word at +4 after destruction, not the generic operator delete. Retire two unrelated synthetic class hierarchies and the partial destroy view.
+* Rebuilt 1978 outside archives. All 66 retained routine bodies unchanged; only the deleting destructor relocation changed. test_x86_hk_handler /Od and /O2 passed both virtual deletions, plain destruction, release order and full 0x8050 size with instrumented surroundings. CRT and Gamebryo passed.
+* Strict link: 116,659 -> 116,652 unresolved (147,672 mentions), 137 -> 135 duplicate reports, 65 distinct duplicates, 1,391 startup unresolved, no additions. Next: separate the two remaining ThunkDerived shader owners.
+  Link log SHA256: 690b98e56b4596bd3e54dc85d5a836600e4669d1d24b9281b6fcd8749adea7a9.
