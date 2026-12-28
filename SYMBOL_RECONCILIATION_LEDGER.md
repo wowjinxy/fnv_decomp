@@ -9922,3 +9922,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Ten units rebuilt, no affected archive members. test_x86_flag_array /Od and /O2 passed all 256 flag bytes against all 256 masks with and without high bits, null/spare/full append and overwrite transitions. CRT and Gamebryo passed.
 * Strict link: 116,698 -> 116,697 unresolved (148,104 mentions), 86 -> 83 duplicate names (175 -> 170 reports), no additions. Same 1,391 startup unresolved. Next: preserving the larger bone record's cleanup around 00A82190, then hkVector4 forward rotation.
   Link log SHA256: c1c8f64ca21ec3db68117e16c4e48b2e13cac6c8b8f14bc6337f46ca809d233e.
+
+### 2026-12-27: Win32 sorted bone subsets and worn-item cleanup
+
+* 00A82190 reads an unsigned short array at +0 and count at +8. Use 1512's implementation in all three units, with 2734 owning its 16-byte partition record and trailing fields. Avoid sharing the deleting destructor with a sound event's unrelated local Holder.
+* 005F31C4 queries worn armor (part 2), 0044DDC0 reads +8 and 005F3418 calls 004459E0 to destroy the returned InventoryStackRecord, not a partition. The actual Actor getter remains unresolved. This is not proof of sound playback.
+* Rebuilt 1512/1514/2657/2734, no archive members. Only sound processing and a partition deletion relocation changed among 324 retained functions. test_x86_bone_subset /Od and /O2 passed unsigned order, multiplicity, empty and missing entries, trailing fields and a recorded free. CRT and Gamebryo passed.
+* Strict 3,020 objects: 116,697 -> 116,695 unresolved (148,103 mentions), 83 -> 82 duplicate names (170 -> 168 reports). No additions; same 1,391 startup unresolved. Next: forward rotation in skeleton and ragdoll, keeping inverse and quaternion overloads distinct.
+  Link log SHA256: 046e43279e6b364afb9598a3eb7e3a8db68b3b2b5e4759529d8d78c279622162.
