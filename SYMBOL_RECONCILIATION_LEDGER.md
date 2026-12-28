@@ -10411,3 +10411,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   standalone Gamebryo 14 0/0 passed. No full EXE. Remaining: 40 Derived
   conflicts, string methods, other constructors and CRT ownership.
   Link log SHA256: 0596aa986e3fdd3ae9beb44adfa6a9dc4cbf1d687cc9297c408f4c563bc2ffe8.
+
+### 2026-12-28: Win32 grid, world location and package cleanup owners
+
+* 6E1020 sets the grid array table and zeroes data, count and capacity
+  (6B3EB0 with both arguments zero). The 6E0E80 caller alone clears +10h.
+  Removed two empty constructor copies. DAT_0106CEF8 remains a dependency.
+* 9A96F0 calls the native 5653D0 persistence check before 527A00; both
+  teleport-local predicates previously always returned false. 527900
+  now resolves the form at +C and reaches TESWorldSpace 5875A0. Removed
+  empty staging Clear in favor of actor package 8C5EF0. COFF checked.
+* Seven units outside archives. test_x86_grid_owners /Od and /O2 passed
+  grid bounds, direct and exterior cell paths, negative X, short circuit,
+  reference count, save deletion and repeat Clear with observers.
+* Strict zyu -> zyv: duplicates 19 -> 16 (65 -> 61 reports), unresolved
+  116382 -> 116380. No new names. Startup identical 1390. CRT and base
+  Gamebryo 14 0/0 passed. No full EXE. Next: collector and string owners.
+  Link log SHA256: ff5c161d966361f55f480d1a1207d53cc687b1b5eab2c0f4b0d0a259962fe5c9.
