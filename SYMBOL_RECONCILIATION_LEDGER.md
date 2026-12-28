@@ -10337,3 +10337,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   changes (1390). CRT and Gamebryo 14 standalone 0/0 passed. Full game
   still blocked. Next: investigate unrelated types sharing generic names.
   Link log SHA256: 6067f1e761b1a71281eaa26e61c3639f64540731b21a325a034ec9b0de824e31.
+
+### 2026-12-28: Win32 missile, spell and actor load base methods
+
+* PC 009BAB70 calls 009C58E0 before clearing +150. 0094C890 forwards
+  spell, target and the load flag to 008157A0 (disease transfer).
+  0082D110 calls the actor overload 00805670, not 008066D0. Checked
+  field offsets and virtual calls including +308, +40 and +DC.
+* Removed three empty caller definitions only. Six Win32 units outside
+  the archives; all 1,093 retained bodies and references unchanged,
+  including one call at each edge. No lost mapped definitions.
+* test_x86_base_calls /Od and /O2 passed with production spell and
+  effect methods and isolated dependencies, including version 29/2A,
+  remapping, two hit callbacks and the load flag. Missile test observes
+  call order and impact reset; it does not execute full projectile cleanup.
+* Strict zyq -> zyr: duplicates 24 -> 21 (78 -> 75 reports). Missing
+  116424 (147232 mentions), startup 1390, unchanged sets. CRT and
+  standalone Gamebryo 14 (0/0) pass. Game not linked. Next: remove the
+  condition-code full-name placeholder after verifying the placed form.
+  Link log SHA256: 11ecef700f4ce77ec314624bc46eca6f7fc3842336e31bac1b9d7e09c416a416.
