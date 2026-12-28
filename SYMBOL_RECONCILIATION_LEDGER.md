@@ -9864,3 +9864,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Three Win32 objects rebuilt, all 1,846 retained functions unchanged; all three removed bodies have exact code and relocation matches in the remaining owners. Variant helper tests /Od and /O2, CRT and 14-provider Gamebryo passed; no affected archive members.
 * Strict link: 102 -> 99 duplicate names, 193 -> 190 reports. Same 116,730 unresolved (148,269 mentions) and 1,383 unresolved startup names. No new names. Full game still unlinked. Next: NiTPointerListBase and NiTPointerMap staging ownership.
   Link log SHA256: a0e8ab09a0d905ce70fde4e65d22c683621ef41a876df14f0c25529d20e865f4.
+
+### 2026-12-27: Win32 Gamebryo map destruction and list removals
+
+* Keep NiNode* -> unsigned map destruction in NiBoneLODController and char* head/position removal in NiTPointerListBase. Both map bodies and RemovePos match byte and relocation comparisons. The retained RemoveHead stores the next pointer locally. Both DeleteItem bodies clear the payload slot before the same pool deallocator (no receiver state used).
+* Rebuilt both staging units, all 564 retained functions unchanged. No affected archive members. test_x86_pointer_removal.py /Od and /O2 passed middle, head, tail and final-node removal, changed cursor, links, count and intact payloads using recording pools. This does not prove that the separate tail pool is integrated. CRT and Gamebryo passed.
+* Strict link 99 -> 96 duplicate names, 190 -> 187 reports. Same 116,730 unresolved (148,267 mentions) and 1,383 startup unresolved. No new names. Next: NiTMapBase lookup and ownership; verify deallocator targets before merging different room-map destructors.
+  Link log SHA256: 86fdb32e86fd7cb2d3818b63d39813a234d21155a8d11e989067ab2efbd9ca21.

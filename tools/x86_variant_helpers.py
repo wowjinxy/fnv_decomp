@@ -124,6 +124,14 @@ FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
 ))
 
 COPIES = {
+    # NiBoneLODController owns the NiNode* -> unsigned destructor.
+    # The char* list operations belong to nitpointerlistbase_h_unit.
+    # Preserve all other map specializations and the shader consumers.
+    'src/staging/blk_00a40000_o2.cpp': ('template <> NodePointerMap::~NiTPointerMap()',),
+    'src/staging/blk_00b60000_o2.cpp': (
+        'template <class Allocator, class T> inline T NiTPointerListBase<Allocator, T>::RemoveHead()',
+        'template <class Allocator, class T> inline T NiTPointerListBase<Allocator, T>::RemovePos(void*& kPos)',
+    ),
     # Both Pair(int,int) copies store the low and high words in order.
     # Keep the mapped 00D873B0 owner in hkdataobjectnative.
     'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh.cpp': (
