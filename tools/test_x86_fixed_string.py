@@ -9,6 +9,7 @@ from test_x86_actor_stop import source
 from x86_curve_owners import definition
 from x86_fixed_string import ASSIGN, COPY, GET, MAIN
 from x86_pair_owners import DICT, SHADERS, SKIN, STAGING
+from x86_scene_defaults import MAP_NAMES, TEXTURE, SHUTDOWN
 from x64_sources import port_source
 
 
@@ -37,6 +38,21 @@ void _NiFree_00aa10f0(void* p) { --live; free(p); }
         text += definition(swap, COPY) + '\n'
         text += definition(swap, 'int NiFixedString::IsNotEmpty() const') + '\n'
         text += definition(native(MAIN + 'nifixedstring.inl'), ASSIGN) + '\n'
+        # Run the actual map name assignments, lookup and clear loop without
+        # constructing the renderer or the separately tested default property.
+        maps, shutdown = source(TEXTURE), source(SHUTDOWN)
+        assert maps.count(MAP_NAMES) == 1 and 'DAT_011f49b0' not in shutdown
+        text += '#include <cstring>\n'
+        text += definition(source('src/gamebryo2.2/corelibs/nisystem/console/nisystem.cpp'), 'int NiStricmp(') + '\n'
+        text += definition(shutdown, 'inline void NiFixedString::Clear()') + '\n'
+        text += 'struct NiTexturingProperty { static NiFixedString ms_kTextureMapNames[10]; static void InitNames(); };\n'
+        text += MAP_NAMES + '\n'
+        init = definition(maps, 'void NiTexturingProperty::InitializePoint3()')
+        text += 'void NiTexturingProperty::InitNames() {\n' + init[init.index('    ms_kTextureMapNames[0]'):] + '\n'
+        clear = definition(shutdown, 'void NiTexturingProperty__SDMShutdown()')
+        text += 'void ClearNames() {\n' + clear[clear.index('    for (auto& name'):] + '\n'
+        text += definition(maps, 'inline bool MapNameEqual(') + '\n'
+        text += definition(maps, 'bool FindTextureMapIndexByName(') + '\n'
         shader = source(SHADERS)
         assert 'Pair::Pair()' not in source(STAGING)
         assert 'Pair::Pair()' not in source(SKIN)
@@ -51,6 +67,35 @@ void _NiFree_00aa10f0(void* p) { --live; free(p); }
         text += definition(source(DICT), 'struct InfoX') + ';\n'
         text += r'''
 int main() {
+    const char* expected[] = {"Base", "Dark", "Detail", "Gloss", "Glow", "Bump",
+                              "Normal", "Parallax", "Decal", "Shader"};
+    auto& names = NiTexturingProperty::ms_kTextureMapNames;
+    static_assert(sizeof(names) == 40);
+    for (int round = 0; round < 2; ++round) {
+        NiTexturingProperty::InitNames();
+        NiTexturingProperty::InitNames();
+        assert(live == 10);
+        for (unsigned i = 0; i < 10; ++i) {
+            assert(!strcmp(names[i].m_kHandle, expected[i]));
+            assert(StringRecord(names[i].m_kHandle)->refs == 1);
+            unsigned id = 99;
+            assert(FindTextureMapIndexByName(&names[i], &id) && id == i);
+        }
+        {
+            NiFixedString mixed("pArAlLaX"), missing("NotAMap"), kept(names[0]);
+            unsigned id = 99;
+            assert(FindTextureMapIndexByName(&mixed, &id) && id == 7);
+            assert(!FindTextureMapIndexByName(&missing, &id) && id == 7);
+            ClearNames();
+            ClearNames();
+            for (auto& name : names) assert(!name.m_kHandle);
+            NiGlobalStringTable_FreeUnusedStrings();
+            assert(live == 3 && StringRecord(kept.m_kHandle)->refs == 1);
+            assert(!strcmp(kept.m_kHandle, "Base"));
+        }
+        NiGlobalStringTable_FreeUnusedStrings();
+        assert(!live);
+    }
     {
         InfoX info;
         assert(!info.m_08.a && !info.m_08.b);
@@ -103,7 +148,7 @@ int main() {
                 subprocess.run([image], cwd=tmp, env=env, check=True, timeout=20)
             finally:
                 release_image(image)
-            print(f'Win32 /{opt}: shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
+            print(f'Win32 /{opt}: texture names, shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
 
 
 if __name__ == '__main__':

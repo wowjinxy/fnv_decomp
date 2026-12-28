@@ -10917,3 +10917,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two non-library objects. RenderInput instruction bytes and all five call offsets unchanged. /Od and /O2 tested null, type 8 rejection, type 6, repeated assignment, replacement and final release, including the six-default and RTTI checks. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,463 -> 115,462 unresolved (-1, none added), 145,968 -> 145,967 mentions. Zero duplicates and the same 1,371 startup blockers. Still LNK1120. Next: the renderer state allocation and remaining texture-map name storage.
   Link log SHA256: 67c059afaf312f84968bafb092489aa1a2ff96ba14654e8b5e0b244731269121.
+
+### 2026-12-28: Win32 texture map names
+
+* Matched all ten 011F49B0..011F49D4 fixed strings in A6B410 and A6A6F0 to the 4-byte stride and ten entries in A69D80. Defined the declared NiTexturingProperty array once, shared by init, lookup and ascending shutdown.
+* Two objects outside the 22 archives. No lost mapped entries, initialization and lookup bytes unchanged. Win32 /Od and /O2 exercised the native string table and actual map operations through two init/purge cycles, repeated assignment, all IDs, mixed case, failed search preserving ID, double clear and a borrowed copy retained through shutdown. Scene, CRT and standalone Gamebryo 14 checks passed.
+* Strict Win32 3,020 inputs: 115,462 -> 115,451 unresolved (-11, none added), 145,967 -> 145,956 mentions. Zero duplicates, 1,371 -> 1,361 startup blockers (-10, none added). Still LNK1120. Next: the 0040FBF0 lock caller and provider mismatch.
+  Link log SHA256: a4624ec4ee2c840538cfd1b40e4d02731d9e1b1828146c294b2dfbeacbbfd0b3.

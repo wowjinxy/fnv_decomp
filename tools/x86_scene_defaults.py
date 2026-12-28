@@ -16,6 +16,7 @@ CONSOLE = RENDERER + 'niconsolerenderer.cpp'
 GLOBALS = 'src/generated/global_object_initializers_o2.cpp'
 RTTI = '#include "NiRTTI.h"\nextern const NiRTTI g_cullingPropertyRTTI;\n'
 HEADER = '#include "fnv_win32_scene_defaults.h"\n'
+MAP_NAMES = 'NiFixedString NiTexturingProperty::ms_kTextureMapNames[10];'
 
 
 def owner(name):
@@ -63,13 +64,20 @@ def scene_defaults(text, path):
                      '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
         text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
     elif path == TEXTURE:
-        text = edit(text, '// @fnv 0x00a6b410', owner('texture') + '// @fnv 0x00a6b410')
+        # 011F49B0..011F49D4: A69D80 indexes the same ten handles that
+        # A6B410 initializes and A6A6F0 clears in increasing address order.
+        text = edit(text, '// @fnv 0x00a6b410', owner('texture') + MAP_NAMES +
+                    '\nstatic_assert(sizeof(NiTexturingProperty::ms_kTextureMapNames) == 0x28);\n\n// @fnv 0x00a6b410')
         text = edit(text, 'ms_pDefaultProperty = ::new (TEXTURING_PROPERTY_ALLOCATION) NiTexturingProperty;',
                     'fnv_scene::texture.Set(::new (TEXTURING_PROPERTY_ALLOCATION) NiTexturingProperty);')
     elif path == SHUTDOWN:
         text = edit(text, 'extern NiRefObject* DAT_011f49ac;\n', '#include "NiProperty.h"\n' + HEADER)
         text = block(text, '    if (DAT_011f49ac)\n', '    DAT_011f49b0.Clear();',
                      '    fnv_scene::texture.Set(nullptr);\n')
+        slots = [f'DAT_{0x011f49b0 + 4*i:08x}' for i in range(10)]
+        text = edit(text, ''.join(f'extern NiFixedString {slot};\n' for slot in slots), '')
+        text = edit(text, ''.join(f'    {slot}.Clear();\n' for slot in slots),
+                    '    for (auto& name : NiTexturingProperty::ms_kTextureMapNames)\n        name.Clear();\n')
     elif path == CONSOLE:
         text = edit(text, 'namespace fnv_00e750e0 {', '#include "NiProperty.h"\n' + HEADER + 'namespace fnv_00e750e0 {')
         text = edit(text, 'extern Property* lastProperty;\n', '')
