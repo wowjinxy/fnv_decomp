@@ -10534,3 +10534,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * C99590/C99CE0 now update the shared display's locked array, removing by last-element substitution. Win32 /Od and /O2 isolated tests cover both adjustments, flags, returned addresses, registration, lock scope, list growth request and removal. The debug behavior forwarder sees the shared struct hkQsTransform declaration and retained identical code. Neither changed unit is in the modular archives.
 * Strict 3,020-object link: 116303 -> 116267 unresolved (consolidations included), 9 -> 8 duplicate names, 54 -> 53 duplicate reports, 1388 startup stops unchanged. No added names. CRT ownership, startup registrations, CRT runtime and 14-provider Gamebryo link (0/0) passed. Still no game executable. Next inspect the unsigned short array destructor and remaining shared synthetic constructors.
   Link log SHA256: 814efbbac34cc925a9a136276cbb6335d5f15d6db1a9d832d894ff54edfae136.
+
+### 2026-12-28: Win32 navigation index array ownership
+
+* PC 0069D800 and 0069DD50 construct arrays of 16-byte entries. Dropped the empty staging constructor and destructor. 006917D0 now initializes storage with 0106ABE4 semantics, 00691800 in NavMesh remains the sole destructor calling Clear(true). The signed ragdoll constructor keeps 010472E4, with the same zero-length field initialization.
+* 00691870/006DB090/006918A0 use two-byte strides and return the actual resized pointer. 005EEE80 -> 005EF6A0 resizes complete buffers or moves only the preserved range via 005EFDD0 semantics. Win32 /Od and /O2 tests passed for array lifetime, moved reallocations, partial shrink, retained capacity, explicit clear before destruction and separate signed storage. All five units compiled; none are members of the eight archives.
+* Strict 3,020-object link: 116267 -> 116260 unresolved, 8 -> 7 duplicate names, 53 -> 52 reports; 1388 startup blockers unchanged. No added names. CRT checks, runtime initializer and 14-provider Gamebryo base passed (0/0). Game still unlinked. Next check shader constant storage and CRT exit ownership.
+  Link log SHA256: cf16ac6967b3933c96b331e455dec3415abc74be99fec6f0fe936df2d0c37278.
