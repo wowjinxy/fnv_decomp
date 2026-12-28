@@ -10698,3 +10698,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * COFF: six adjustors with the expected offsets, primary sizes 90h/80h. test_x86_collector_owners passed /Od and /O2 through all eight interface pointers and direct ray flags 0..3. Neither unit is in the tested archives. CRT ownership, runtime initialization, standalone Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 115,919 -> 115,901 unresolved (-18, none added); 146,446 mentions. 1 duplicate name (Derived constructor), 14 -> 12 LNK2005. Startup unchanged at 1,388. Still fails LNK1120. Next: group and null filter entries.
   Link log SHA256: 14f589f5f9a54e31a58ae088e262132075a684e0f0a7bdcb47069adc09b295c8.
+
+### 2026-12-28: Win32 group and null collision filter entries
+
+* E00C00/10/20/30 and C98310/20/30/40 adjust different interfaces into E00C40 and C982E0. Call the respective E48A80/CFA860 resets, then C85750 heap blockFree on flag bit zero using the unsigned word at +4. Both resets reach +14h, beyond the old 20-byte null-filter view. Shared 18h prefix checks preserve refcount and allocation size. Kept unrelated C98240 separate. Vtable data still requires providers.
+* test_x86_filter_delete: /Od and /O2 exercised all eight interior adjustments and flags 0..3, checking writes, owner, unsigned size, canaries and release order. COFF: both sets of four entries call their own primary, no changed retained bodies across 4 units. None in tested libraries. CRT checks and independent Gamebryo 14 (0/0) passed.
+* Strict 3,020-input link: 115,901 -> 115,875 unresolved (-26, none new); 146,419 mentions; 1 duplicate name, 12 -> 10 LNK2005. Startup unchanged at 1,388. Still fails LNK1120. Next: listener-bearing filters at DFF930 and DFFB00.
+  Link log SHA256: 68cb41539ae841679c643c9f3e4539025459a2023ae0b1592b085158f62fc6dc.
