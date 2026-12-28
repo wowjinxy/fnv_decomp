@@ -3,6 +3,7 @@ from x86_curve_owners import definition
 from x86_box_shape import box_shape
 from x86_land_buffers import land_buffers
 from x86_spline_copies import spline_copies
+from x86_transform_owners import transform_owners
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -372,6 +373,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = transform_owners(text, path)
     text = spline_copies(text, path)
     text = land_buffers(text, path)
     text = box_shape(text, path)
