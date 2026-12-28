@@ -10670,3 +10670,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 18 objects rebuilt outside archive membership, retained COFF code and relocations unchanged. Verified actual receiver offsets, destructor calls to the expected bases, global delete, and seven model paths with test_x86_model_cleanup.py /Od and /O2. Two of the parent destructor targets still lack definitions (TESModel/TESBoundObject), as does TESObjectACTI.
 * Strict Win32 link: 116,002 -> 115,980 unresolved (146,513 mentions), 1 duplicate name (24 -> 20 reports), 1,388 startup blockers. No new names anywhere. CRT ownership and runtime initialization passed; 14-provider Gamebryo 0/0. Next: leveled forms, misc items and flora.
   Link log SHA256: 24436ad0fdb6e8db2d3183ddca2b14d70a6d6a4f137f806885f785c134041498.
+
+### 2026-12-28: Win32 flora, leveled forms and misc secondary deletion
+
+* 01026A10/01026A4C slot 4: 00508DB0 (-48h model) and 00508DF0 (-0Ch activator) reach 00508DC0. PC 00508510 has no work after +0C TESObjectACTI; TESProduceForm is a four-slot component with trivial destruction here. Removed the variant-only g_thunk initializer. 01028608/01028828 slot 4: 0050ADE0 and 0050B3F0 (-4Ch) reach distinct character/creature destructors. 0102B808 slot 4: 0051B130 (-3Ch) reaches TESObjectMISC. Replaced the item-mod file's duplicate layout shell with the real misc destructor, called by five other units.
+* 12 objects outside archive membership; retained functions have identical bytes and references. Checked compiled owner offsets, parent calls and ordinary conditional delete. test_x86_model_cleanup.py passed /Od and /O2 (12 model/activator paths). Parent methods are still separate link dependencies.
+* Strict Win32: 115,980 -> 115,948 unresolved (146,495 mentions); 1 duplicate name, 20 -> 17 reports; 1,388 startup blockers. No new names. CRT and 14-provider Gamebryo 0/0 passed. Next: queue and Havok listener destruction.
+  Link log SHA256: 54692ac4c1e12542872c35997b3a185717100e2f4bda40efefe33c3bb6924f88.

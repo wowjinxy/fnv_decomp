@@ -18,3 +18,8 @@ struct StaticModelEntry { void* destroy(unsigned flags); };
 struct GrassModelEntry { void* destroy(unsigned flags); };
 struct FurnitureModelEntry { void* destroy(unsigned flags); };
 struct AnimModelEntry { void* destroy(unsigned flags); };
+struct FloraModelEntry { void* destroy(unsigned flags); };
+struct FloraActivatorEntry { void* destroy(unsigned flags); };
+struct LevCharacterModelEntry { void* destroy(unsigned flags); };
+struct LevCreatureModelEntry { void* destroy(unsigned flags); };
+struct MiscModelEntry { void* destroy(unsigned flags); };

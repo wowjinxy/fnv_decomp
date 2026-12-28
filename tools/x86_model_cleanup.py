@@ -10,6 +10,9 @@ COLLECTION = ROOT + 'bgsstaticcollection.cpp'
 GRASS = ROOT + 'tesgrass.cpp'
 FURNITURE = ROOT + 'tesfurniture.cpp'
 ANIO = ROOT + 'tesobjectanio.cpp'
+FLORA = ROOT + 'tesflora.cpp'
+LEV = ROOT + 'teslevcharacter.cpp'
+MISC = ROOT + 'tesobjectmisc.cpp'
 
 WATER_DTOR = '''// @fnv 0x004fc270
 // Destroy TESModel (+30h), then TESBoundObject. Data is trivial.
@@ -18,6 +21,48 @@ BGSPlaceableWater::~BGSPlaceableWater() = default;
 '''
 
 MODEL_ENTRIES = {
+    LEV: ('c1ecda8029803debc0716fb49a3e5c0fc1e120ed1c1e0e61f162111c701f8ceb',
+          '''#include "TESLevCharacter.h"
+#include "TESLevCreature.h"
+#include "fnv_win32_model_cleanup.h"
+static_assert(offsetof(TESLevCharacter, pTemplate)==0x6c);
+static_assert(offsetof(TESLevCreature, pTemplate)==0x6c);
+// 01028608[4] -> 0050ADE0 -> 0050A820 and 01028828[4] -> 0050B3F0
+// -> 0050AEA0. Equal offsets, but only the character has an animated base.
+void* LevCharacterModelEntry::destroy(unsigned flags) {
+    auto* model = reinterpret_cast<TESModelTextureSwap*>(this);
+    return destroyFormModelOwner(static_cast<TESLevCharacter*>(model), flags);
+}
+void* LevCreatureModelEntry::destroy(unsigned flags) {
+    auto* model = reinterpret_cast<TESModelTextureSwap*>(this);
+    return destroyFormModelOwner(static_cast<TESLevCreature*>(model), flags);
+}
+'''),
+    FLORA: ('c5cbe4a2ef096acd97fdecab86c9074bff48695ec6803465a48d95553a223422',
+            '''#include "TESFlora.h"
+#include "fnv_win32_model_cleanup.h"
+static_assert(sizeof(TESProduceForm)==0xc && sizeof(TESFlora)==0x9c);
+// 01026A10[4] -> 00508DB0 and 01026A4C[4] -> 00508DF0.
+// Both reach 00508DC0. 00508510 destroys the activator at +0C, not +00.
+void* FloraModelEntry::destroy(unsigned flags) {
+    auto* model = reinterpret_cast<TESModelTextureSwap*>(this);
+    return destroyFormModelOwner(static_cast<TESFlora*>(model), flags);
+}
+void* FloraActivatorEntry::destroy(unsigned flags) {
+    auto* activator = reinterpret_cast<TESObjectACTI*>(this);
+    return destroyFormModelOwner(static_cast<TESFlora*>(activator), flags);
+}
+'''),
+    MISC: ('b102575ce275599625322e73c34ebcb00967cd270d91c6a345c58d46087d2aaf',
+           '''#include "TESObjectMISC.h"
+#include "fnv_win32_model_cleanup.h"
+static_assert(offsetof(TESObjectMISC, pLoopingSound)==0xa8);
+// 0102B808[4] -> 0051B130 -> 0051A810
+void* MiscModelEntry::destroy(unsigned flags) {
+    auto* model = reinterpret_cast<TESModelTextureSwap*>(this);
+    return destroyFormModelOwner(static_cast<TESObjectMISC*>(model), flags);
+}
+'''),
     FURNITURE: ('7a1188c9d66fe7698b8effbbd5a48efa644f5f58209685ff2be28a3071ed3fbb',
                 '''#include "TESFurniture.h"
 #include "fnv_win32_model_cleanup.h"
@@ -104,6 +149,24 @@ def model_cleanup(text, path):
             return body
     if path == EXPLOSION:
         return block(text, 'struct BaseDtor_b4673\n', '#include <string.h>\nstruct FUN_005e78f0_t', '')
+    if path == FLORA:
+        return block(text, 'void __cdecl Deallocate(void*);\nstruct FUN_00508510_shell', 'struct S_005085b0_Sec;', '')
+    if path == 'include/TESProduceForm.h':
+        # No virtual destructor in this four-slot component. 00508510
+        # has no trailing release after destroying TESObjectACTI.
+        return edit(text, '    ~TESProduceForm();', '    ~TESProduceForm() = default;')
+    if path == LEV:
+        return block(text, 'void __cdecl _Deallocate(void*);', 'struct FUN_005e78f0_t', '')
+    if path == 'src/staging/blk_00500000_od.cpp':
+        text = block(text, 'class FormPart508\n', 'struct Item;\n', '')
+        return block(text, 'struct FUN_0050a850_Primary\n', 'class B0B8F0Form\n', '')
+    if path == MISC:
+        return block(text, 'void _Deallocate(void*);\nstruct CallHelper', 'struct S_00477f20\n',
+                     '// 0051A840: empty 00483710 then components in reverse order.\n'
+                     'TESObjectMISC::~TESObjectMISC() = default;\n\n')
+    if path == ROOT + 'tesobjectimod.cpp':
+        end = 'FUN_0051a840::~FUN_0051a840()\n{\n    FUN_00483710();\n}\n'
+        return edit(block(text, 'struct FUN_0051a840 : TESBoundObject,', end, ''), end, '')
     if path == FURNITURE:
         return block(text, 'void operator delete(void*);', 'struct S_00487010\n',
                      '// 00508EE0: empty 00483710, then TESObjectACTI.\n\n')

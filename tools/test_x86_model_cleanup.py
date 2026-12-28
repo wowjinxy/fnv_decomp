@@ -2,12 +2,13 @@
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_model_cleanup import WATER, CARAVAN, WATER_DTOR, COLLECTION, FURNITURE, GRASS, ANIO
+from x86_model_cleanup import FLORA, MISC, LEV
 
 
 def run():
     assert WATER_DTOR in source(WATER)
     methods = []
-    for path in (WATER, CARAVAN, COLLECTION, FURNITURE, GRASS, ANIO):
+    for path in (WATER, CARAVAN, COLLECTION, FURNITURE, GRASS, ANIO, FLORA, MISC, LEV):
         body = source(path[:-4] + '_o2_variant.cpp')
         methods.append(body[body.index('static_assert'):])
     check('model_cleanup', r'''
@@ -18,6 +19,7 @@ def run():
 #include "fnv_win32_model_cleanup.h"
 
 static void* expected;
+static unsigned rootOffset;
 static int order, frees;
 void __cdecl operator delete(void* p) noexcept {
     if (p == expected) {
@@ -27,7 +29,7 @@ void __cdecl operator delete(void* p) noexcept {
     free(p);
 }
 struct TESBoundObject {
-    virtual ~TESBoundObject() { assert(this == expected); order = 10*order + 1; }
+    virtual ~TESBoundObject() { assert((char*)this == (char*)expected + rootOffset); order = 10*order + 1; }
     char rest[44];
 };
 struct TESFullName { virtual ~TESFullName() {} char pad[8]; };
@@ -45,6 +47,20 @@ struct TESObjectACTI : TESBoundAnimObject, TESFullName, TESModelTextureSwap { ch
 struct TESFurniture : TESObjectACTI { int m_iMarkerCount; };
 struct TESGrass : TESBoundObject, TESModel { char extra[20], Data[32]; };
 struct TESObjectANIO : TESForm, TESModelTextureSwap { char extra[28]; void* pIdleAnim; };
+struct TESProduceForm { virtual void Init() {} char pad[8]; };
+struct TESFlora : TESProduceForm, TESObjectACTI {};
+struct TESObjectMISC : TESBoundObject, TESFullName, TESModelTextureSwap {
+    char pad[0xa8-0x40]; void* pLoopingSound;
+};
+struct TESLeveledList { virtual void Init() {} char pad[24]; };
+struct TESLevCharacter : TESBoundAnimObject, TESLeveledList, TESModelTextureSwap {
+    char pad[28]; void* pTemplate;
+    ~TESLevCharacter() override { order = 5; }
+};
+struct TESLevCreature : TESBoundObject, TESLeveledList, TESModelTextureSwap {
+    char pad[28]; void* pTemplate;
+    ~TESLevCreature() override { order = 6; }
+};
 struct BGSPlaceableWater : TESBoundObject, TESModel {
     ~BGSPlaceableWater() override;
 };
@@ -73,6 +89,13 @@ void exercise(unsigned offset, int sequence) {
     }
 }
 int main() {
+    rootOffset = 12;
+    exercise<TESFlora,TESModelTextureSwap,FloraModelEntry>(0x48,21);
+    exercise<TESFlora,TESObjectACTI,FloraActivatorEntry>(0x0c,21);
+    rootOffset = 0;
+    exercise<TESObjectMISC,TESModelTextureSwap,MiscModelEntry>(0x3c,21);
+    exercise<TESLevCharacter,TESModelTextureSwap,LevCharacterModelEntry>(0x4c,521);
+    exercise<TESLevCreature,TESModelTextureSwap,LevCreatureModelEntry>(0x4c,621);
     exercise<BGSStaticCollection,TESModelTextureSwap,StaticModelEntry>(0x30,21);
     exercise<TESFurniture,TESModelTextureSwap,FurnitureModelEntry>(0x3c,21);
     exercise<TESGrass,TESModel,GrassModelEntry>(0x30,21);
