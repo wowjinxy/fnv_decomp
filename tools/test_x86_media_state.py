@@ -1,0 +1,53 @@
+"""Win32: exercise the actual MediaClear with the native storage and PC copy helper."""
+from test_x86_actor_stop import method, source
+from test_x86_pair_map import check
+from x86_media_state import COPY, START
+
+
+def run():
+    threads = source('tools/x64/fnv_native_media_threads.cpp')
+    selector = next(line for line in threads.splitlines() if line.startswith('int DAT_011dd36c ='))
+    copy = source('src/fallout/misc/taskqueueinterface.cpp')
+    check('media_clear', '\n'.join([
+        '#include <cassert>\n#include <cstring>\n#include "fnv_win32_media_state.inl"',
+        selector, COPY,
+        method(copy, 'void TaskQueueInterface::CopyStringToBuffer('),
+        method(source(START), 'void __cdecl FalloutAudioMedia_MediaClear()'),
+        TEST,
+    ]))
+
+
+TEST = r'''
+int main()
+{
+    float* volumes[] = {&DAT_011dd300, &DAT_011dd304, &DAT_011dd308, &DAT_011dd30c,
+                        &DAT_011dd338, &DAT_011dd33c, &DAT_011dd340, &DAT_011dd344};
+    unsigned long* ids[] = {&DAT_011dd314, &DAT_011dd318, &DAT_011dd31c, &DAT_011dd320, &DAT_011dd324,
+                            &DAT_011dd328, &DAT_011dd32c, &DAT_011dd330, &DAT_011dd334,
+                            &DAT_011dd348, &DAT_011dd34c, &DAT_011dd350, &DAT_011dd354, &DAT_011dd358,
+                            &DAT_011dd35c, &DAT_011dd360, &DAT_011dd364, &DAT_011dd368};
+    assert(!*DAT_011dd0f0 && !*DAT_011dd1f8 && !DAT_011dd310 && !DAT_011dd311);
+    assert(!DAT_011dd312 && !DAT_011dd313 && !DAT_011dd36c);
+    for (auto p : volumes) { assert(!*p); *p = 1.0f; }
+    for (auto p : ids) { assert(!*p); *p = 0xffffffff; }
+    memset(DAT_011dd0f0, 'A', 260);
+    memset(DAT_011dd1f8, 'B', 260);
+    DAT_011dd36c = 1;
+    DAT_011dd310 = DAT_011dd311 = 0x7f;
+    DAT_011dd312 = 0xa5;
+    DAT_011dd313 = 0x5a;
+    for (int n = 0; n < 2; ++n) {
+        FalloutAudioMedia_MediaClear();
+        assert(!strcmp(DAT_011dd0f0, "NONE") && !strcmp(DAT_011dd1f8, "NONE"));
+        for (int i = 5; i < 260; ++i)
+            assert(DAT_011dd0f0[i] == 'A' && DAT_011dd1f8[i] == 'B');
+        for (auto p : volumes) assert(*p == 0.0f);
+        for (auto p : ids) assert(!*p);
+        assert(!DAT_011dd310 && !DAT_011dd311 && !DAT_011dd36c);
+        assert(DAT_011dd312 == 0xa5 && DAT_011dd313 == 0x5a);
+    }
+}
+'''
+
+if __name__ == '__main__':
+    run()
