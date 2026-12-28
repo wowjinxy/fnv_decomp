@@ -10056,3 +10056,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 2771-2773 outside archives. Among 919 retained bodies only occlusion changed. The scene constructor still calls SetRow three times. test_x86_inline_geometry verifies all eight owners and passed /Od and /O2 for six plane bits, neighboring records and row order. CRT and Gamebryo passed, including a clean rerun after temporary image cleanup initially failed.
 * Strict link: 56 -> 54 distinct duplicates (115 -> 113 reports), 116,643 -> 116,642 unresolved (147,630 mentions), 1,391 startup unchanged. No additions. Next: reconcile 00546780 flags and radius with the base scene interface, keeping allocation behavior under review.
   Link log SHA256: 50b397b240fbb4366bb25ae747550fc722b566c176608220b03ae9d66b8510cb.
+
+### 2026-12-27: Win32 portal graph constructor and child attachment
+
+* C5A9D0 constructs the array at +3C; C5B5F0 reads its slots at +40 and size at +46, retaining each examined child and calling A5EB20 for a new one. Only 2771 has these two mappings. Drop the alternate unmapped reconstructions and their private types from 2772 and 2773; assert the mapped array, size, base and tail offsets.
+* Rebuilt three non-archive units, kept 137/137 mapped functions and verified 879 unchanged common code bodies. test_x86_inline_geometry passed /Od and /O2, including a separate all-object scan for ten single owners. CRT and standalone Gamebryo passed.
+* Strict link: 54 -> 52 distinct duplicates (113 -> 110 reports), 116,642 -> 116,638 unresolved (147,604 mentions), 1,391 startup unchanged. No additions. The four retired names were requests from the unused variant reconstructions. The retained child insertion still needs the PC A5EB20 ownership and effective-size behavior; the existing local helper uses shallow assignment.
+  Link log SHA256: a5cd8c53821373380dc3d344852d96370cb50d4c3e012e9bae4f786e5fa3753a.

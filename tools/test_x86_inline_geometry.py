@@ -22,6 +22,9 @@ def check_owners(response):
         '?ProcessAndReturnValue_0053d280@NiPoint3@@QBE?AV1@M@Z': 'tesland',
         '?SetRow@NiMatrix3@@QAEXIMMM@Z': 'interfacemanager',
         '??0FUN_0045c620@@QAE@XZ': 'nicamera_od_variant',
+        '??0FUN_00c5a9d0@reconstruct_c5a9d0@@QAE@XZ': 'blk_00c40000_od_ob1_variant',
+        '?BSPortalGraph_AttachQAlwaysRenderChild@Owner_c5b5f0@fnv5b5f0@@QAEXPAVNiRefObject@@@Z':
+            'blk_00c40000_od_ob1_variant',
     }
     owners = {name: [] for name in expected}
     for line in response.read_text().splitlines():
@@ -82,6 +85,10 @@ const NiPoint3 NiPoint3::ZERO{};
     code += function(unit('src/fallout/interface/interfacemanager.cpp'), 'NiPoint2 NiPoint2::operator*(')
     code += function(unit('src/fallout/interface/interfacemanager.cpp'), 'void NiMatrix3::SetRow(')
     scene = unit('src/staging/blk_00c40000_od_ob1_variant.cpp')
+    for suffix in ('helpers', 'rtm'):
+        variant = unit(f'src/staging/blk_00c40000_od_ob1_variant_{suffix}_variant.cpp')
+        assert 'namespace reconstruct_c5a9d0' not in variant
+        assert 'namespace fnv5b5f0' not in variant
     assert 'NiFrustumPlanes record2_2;' in scene
     code += 'void clearTest(NiFrustumPlanes* records, int recordCount, int kA114_2) {\n'
     for index in (2, 3):

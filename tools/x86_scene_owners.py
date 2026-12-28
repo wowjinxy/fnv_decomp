@@ -77,6 +77,38 @@ def scene_owners(text, path):
         text = text.replace(body, declaration + '\n' * body.count('\n'), 1)
     if path in (OB1, HELPERS, RTM):
         text = occlusion_planes(text, path)
+        text = portal_graph(text, path)
+    return text
+
+
+def portal_graph(text, path):
+    # Only OB1 owns C5A9D0 and C5B5F0. The other two variants reconstruct
+    # private Array/RefObj types, not overloads called by other game code.
+    # HELPERS also specializes NiPointer between two fnv5b5f0 blocks.
+    ctor = definition(text, 'namespace reconstruct_c5a9d0')
+    end = definition(text, 'namespace fnv5b5f0 {')
+    attach = text[text.index('namespace fnv5b5f0'):text.index(end) + len(end)]
+    expected = {
+        OB1: ('33f2c100a990895a3fa97a56a30163375efe7cfaf593095c8a29f80ae25a14fa',
+              '56105ee78eaceb6619e40816b01411b3f899f8565b2e2e52b0e3e568e37b24a9'),
+        HELPERS: ('f25bdfb12c23cb11f07fc39d1c5829d4e555c3a522617a3642874e717937de64',
+                  '7a7479f27e8b379a50625473825fe49008e64a0e3d2391fdc2eaa3f8d4cf8be4'),
+        RTM: ('f25bdfb12c23cb11f07fc39d1c5829d4e555c3a522617a3642874e717937de64',
+              '1167c8045f8eefbf4e2f8706a99f4e8d3c042a6aaae936889f7973bba37369eb'),
+    }
+    for block, digest in zip((ctor, attach), expected[path]):
+        if hashlib.sha256(' '.join(block.split()).encode()).hexdigest() != digest:
+            raise ValueError('Review portal graph implementation: ' + path)
+        if path != OB1:
+            text = text.replace(block, '\n' * block.count('\n'), 1)
+    if path == OB1:
+        text += '''
+static_assert(offsetof(reconstruct_c5a9d0::FUN_00c5a9d0, field_3c) == 0x3c);
+static_assert(offsetof(reconstruct_c5a9d0::FUN_00c5a9d0, field_68) == 0x68);
+static_assert(offsetof(fnv5b5f0::Owner_c5b5f0, m_kArray) == 0x3c);
+static_assert(offsetof(fnv5b5f0::LocalObjectArrayForB5F0, m_pBase) == 4);
+static_assert(offsetof(fnv5b5f0::LocalObjectArrayForB5F0, m_usSize) == 10);
+'''
     return text
 
 
