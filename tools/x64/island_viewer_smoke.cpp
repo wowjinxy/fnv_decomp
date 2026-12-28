@@ -6,6 +6,14 @@
 #include <fnv_win32_hk_context_view.h>
 #include <fnv_win32_world_viewer.inl>
 #include <fnv_win32_island_viewer.inl>
+struct Handler;
+static int arrows;
+static void hkToiContactPointViewer_displayArrow(Handler* handler, hkVector4* from, hkVector4* dir,
+                                                int color, int id, int tag) {
+    assert((int)handler == 31 && color == int(0xffff0000u) && tag == 1);
+    assert(from + 1 == dir && id != 0);
+    ++arrows;
+}
 #include "methods.inl"
 
 // Test boundaries only: neither rendering nor a complete simulation is started.
@@ -51,12 +59,17 @@ struct ContextFixture : hkReferencedObject {
 static_assert(offsetof(ContextFixture, observers) == 0x84);
 
 struct Heap : bhkMemoryAllocator {
+    void* toi = nullptr;
     void* owner = nullptr;
     void* blocks[2]{};
     int releases = 0;
     void* contact = nullptr;
     int contactFrees = 0;
     void blockFree(void* p, int bytes) override {
+        if (p && p == toi) {
+            assert(bytes == 0x2c);
+            toi = nullptr;
+        }
         if (p && p == contact) {
             assert(bytes == sizeof(TestContact));
             ++contactFrees;
@@ -160,6 +173,62 @@ static void checkContacts(Heap& heap) {
     }
 }
 
+static void checkToi(Heap& heap) {
+    hkProcessFactory factory;
+    DAT_01269cd0 = &factory;
+    factory.RegisterProcess("Other", hkpSimulationIslandViewer_create);
+    hkpToiContactPointViewer_registerViewer();
+    for (int slot = 0; slot < 4; ++slot) {
+        ContextFixture ctx(ContextFixture::physics);
+        WorldFixture a, b;
+        auto contacts = [](WorldFixture& w) {
+            return ::new (w.storage + offsetof(hkpWorld, m_contactListeners)) hkArray<void*>;
+        };
+        auto* first = contacts(a);
+        auto* second = contacts(b);
+        ctx.worlds.pushBack(a.get());
+        ctx.worlds.pushBack(b.get());
+        hkProcessContext* entry = ctx.entry();
+        hkProcessFactory::Contexts contexts(&entry, 1, 1);
+        auto* process = factory.CreateProcess("Contact Points (TOI)", contexts);
+        assert(process && process->GetOperationType() == 1);
+        auto* viewer = static_cast<hkpToiContactPointViewer*>(process);
+        WorldObserver* observer = viewer;
+        hkpContactListener* listener = viewer;
+        assert((char*)process == (char*)viewer + 8 && (char*)observer == (char*)viewer + 0x20);
+        assert((char*)listener == (char*)viewer + 0x28);
+        heap.toi = viewer;
+        assert(ctx.observers[0] == observer && ctx.getReferenceCount() == 2);
+        assert(!first->getSize() && !second->getSize());
+        process->init();
+        assert((*first)[0] == listener && (*second)[0] == listener);
+        process->m_displayHandler = 31;
+        S00d68670_Entity entity{};
+        S00d68670_ContactPoint point{};
+        S00d68670_ContactPointEvent event{};
+        event.m_apEntities[0] = &entity;
+        event.m_vContactPoint = &point;
+        arrows = 0;
+        for (int kind : {-1, 0, 1}) {
+            event.m_type = kind;
+            listener->contact0(&event);
+        }
+        assert(arrows == 2);
+        switch (slot) {
+        case 0: delete viewer; break;
+        case 1: delete process; break;
+        case 2: delete observer; break;
+        case 3: delete listener; break;
+        }
+        assert(!heap.toi && ctx.getReferenceCount() == 1 && !ctx.observers.getSize());
+        assert(first->getSize() == 1 && !(*first)[0]);
+        assert(second->getSize() == 1 && !(*second)[0]);
+        first->~hkArray();
+        second->~hkArray();
+    }
+    DAT_01269cd0 = nullptr;
+}
+
 int main() {
     hkMemoryRouter router;
     Heap heap;
@@ -167,5 +236,6 @@ int main() {
     hkMemoryRouter::replaceInstance(&router);
     check(heap);
     checkContacts(heap);
+    checkToi(heap);
     hkMemoryRouter::replaceInstance(nullptr);
 }

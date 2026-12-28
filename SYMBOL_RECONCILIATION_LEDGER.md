@@ -10719,3 +10719,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_border_delete /Od and /O2 passed: all three entries, sparse reference order, capacity flags, flags 0..3, reset and allocation order. COFF retained code unchanged outside D0BB20. Non-archive object; CRT and independent Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 115,841 -> 115,827 unresolved (-14, none new), 146,369 mentions. One duplicate name, 8 -> 7 reports. Same 1,388 startup blockers. Still LNK1120. Next: viewer entries.
   Link log SHA256: 3ef2bc8e6722a42cdb1d761530a9f39f9c034fb6b8cb0630736ffde8e0a3d0ed.
+
+### 2026-12-28: Win32 time-of-impact contact viewer
+
+* Replace disconnected D68260..D68740 models with the native factory, world viewer and contact listener. D68310 init attaches the +28h contact subobject through C93A20 semantics; D68350 removes it like C91A20 before DDCC60. The +20h observer is separate. D68670 handles event types <=0 with the +18h display handler. D686F0 registers Contact Points (TOI), tag 01269004.
+* COFF: +8/+20h/+28h deleting adjustments, contact callback first and deleting entry fourth. Preserved D66BF0 and retained display code. Fresh test_x86_island_viewer /Od and /O2 passed with real factory, heap, two worlds, four deletion interfaces and event gating at the draw boundary (no renderer). CRT and standalone Gamebryo 14 passed 0/0. Unit outside archives.
+* Strict 3,020-input link: 115,827 -> 115,799 unresolved (-28, none added), 146,341 mentions. One duplicate name, 7 -> 6 reports. Same 1,388 startup blockers. Still LNK1120. Next: constraint viewer.
+  Link log SHA256: 979b36cee9b44421f56eeed0b9458e25654a13b0f9afdb9de61effbb50784734.

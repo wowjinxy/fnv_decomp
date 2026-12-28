@@ -10,6 +10,29 @@ WORLD = ROOT + 'dynamics/hkpworldviewerbase.cpp'
 CLIP = WORLD[:-4] + '_rtm_variant.cpp'
 CONTACT = ROOT + 'collide/hkpcontactpointviewer.cpp'
 CONTACT_VARIANT = CONTACT[:-4] + '_rtmfull_variant.cpp'
+TOI = ROOT + 'collide/hkptoicontactpointviewer.cpp'
+
+
+def toi_viewer(text):
+    if sha256(text.encode()).hexdigest() != 'd307017a89a6a7a15f6ab5666e297f33df235971ea336217823b6c5c49977fb2':
+        raise ValueError('Review changed TOI viewer methods')
+    # Keep D66BF0 and the arrow implementation. The compiler provides
+    # __m128 with the native world headers; only the local alias is needed.
+    text = (text[:text.index('extern int currentState;')]
+            + text[text.index('struct SpawnedChild {'):text.index('struct Target {')]
+            + '#include "fnv_win32_toi_viewer.inl"\n#include <math.h>\nusing LocalM128 = __m128;\n'
+            + text[text.index('extern "C" __declspec(dllimport) void* __stdcall TlsGetValue'):])
+    text = text[:text.index('// The unit keeps its own __m128')] + text[text.index('struct Handler {'):]
+    text = text[:text.index('struct S00d68670_WorldViewerBase {')] + '''
+// D68670: contact event, not the GPContact for slot four.
+static_assert(offsetof(S00d68670_ContactPointEvent, m_type) == 0x10);
+static_assert(offsetof(S00d68670_ContactPointEvent, m_vContactPoint) == 0x14);
+void hkpToiContactPointViewer::contact0(void* raw)
+{
+    const auto& event = *static_cast<const S00d68670_ContactPointEvent*>(raw);
+    auto* m_pDisplayHandler = reinterpret_cast<Handler*>(m_displayHandler);
+''' + text[text.index('    if (event.isToi())'):]
+    return text
 SOURCES = {
     ISLAND: 'd13f5db284471acdb63369f0f28663aa5b84707b98398d95bfaa0e5800fd0889',
     POST: '5415e2c40906fef9bb8972b34388416df7e65d4ef47476d1eeadb4347e1f30f2',
@@ -21,6 +44,8 @@ SOURCES = {
 
 
 def viewer_bases(text, path):
+    if path == TOI:
+        return toi_viewer(text)
     # D690D0 and D63CB0 both end with a jump to DDCC60.
     if path == ROOT + 'collide/hkpconvexradiusviewer.cpp':
         text = text[:text.index('struct S_B0\n')] + '''#include "hkpWorldViewerBase.h"
