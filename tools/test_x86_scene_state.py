@@ -26,7 +26,8 @@ def run():
         assert 'g_011f5d20.cullingProperty' not in text
         defaults.append(owner(name))
     assert 'UpdateShaderMaterialCache(fnv_scene::material.value)' in source(SHADER)
-    assert 'reinterpret_cast<::Property*>(fnv_scene::texture.value)' in source(CONSOLE)
+    assert 'properties->SetSlot(fnv_scene::texture.value)' in source(CONSOLE)
+    assert source(CONSOLE).count('properties->SetSlot(') == 5
     cache = source(CACHE)
     culling = source(CULLING)
     globals_cpp = source(GLOBALS)
@@ -40,6 +41,7 @@ def run():
         RTTI, desc,
         method(culling, 'const NiRTTI* __cdecl NiCullingProperty_GetRTTI()'),
         *defaults,
+        method(av, 'void NiPropertyState::SetSlot('),
         'namespace fnv_00a89960 {',
         reset,
         '}',
@@ -48,7 +50,7 @@ def run():
         method(copy, 'NiPropertyState* __fastcall CopyScreenPropertyState('),
         method(node, 'void NiPropertyState::NiPropertyState_dtor()'),
         TEST,
-    )))
+    )), headers=('include/NiPropertyState.h',))
 
 
 FIXTURE = r'''
@@ -72,6 +74,8 @@ struct NiProperty {
         if (restore) *restore = replacement;
     }
     unsigned m_uiRefCount = 0;
+    int type = 0, reads = 0;
+    virtual int GetType() { ++reads; return type; }
     int id = -1;
     NiProperty **watch = nullptr, **restore = nullptr;
     NiProperty* replacement = nullptr;
@@ -171,6 +175,25 @@ int main() {
     cache.ReleaseGlobalSlot();
     assert(cache.m_00 == &mat && releases == 2);
     material.Set(nullptr);
+    NiPropertyState slots;
+    NiProperty first, second, ignored;
+    first.type = second.type = 6;
+    ignored.type = 8;
+    first.id = 11;
+    second.id = 12;
+    first.watch = second.watch = &slots.m_aspProps[6];
+    slots.SetSlot(nullptr);
+    slots.SetSlot(&ignored);
+    assert(ignored.reads == 1 && ignored.m_uiRefCount == 0);
+    slots.SetSlot(&first);
+    slots.SetSlot(&first);
+    assert(first.reads == 4 && first.m_uiRefCount == 1);
+    slots.SetSlot(&second);
+    assert(second.reads == 2 && second.m_uiRefCount == 1);
+    assert(first.m_uiRefCount == 0 && order[calls-1] == 11);
+    for (unsigned i=0; i<6; ++i) assert(!slots.m_aspProps[i]);
+    slots.NiPropertyState_dtor();
+    assert(second.m_uiRefCount == 0 && order[calls-1] == 12);
 }
 '''
 

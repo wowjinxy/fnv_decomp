@@ -58,6 +58,8 @@ NiPropertyState* __fastcall CopyScreenPropertyState(NiPropertyState*, void*, con
 
 
 def scene_state(text, path):
+    if path == 'include/NiPropertyState.h':
+        return edit(text, 'void SetSlot(Property* property);', 'void SetSlot(NiProperty* property);')
     if path == MORPH:
         text = block(text, 'class FUN_00a5e3a0_Helper\n', 'NiGeomMorpherUpdateTask* __cdecl NiGeomMorpherUpdateTask_ConstructObject', '')
         return '#include "MemoryManager.h"\n' + edit(text,
@@ -67,6 +69,17 @@ def scene_state(text, path):
         return edit(text, '((FUN_00a5e3a0_Helper*)&DAT_011f6238)->Game_DoHeapAlloc(uiSize)',
                     '::g_memoryManager.Allocate(uiSize)')
     if path == AV:
+        # A59F50 tests signed type <= 7, then queries the virtual slot again.
+        # Preserve that PC boundary even though the state has seven words.
+        text = block(text, 'struct Param\n', '// Returns whether any attached property has a controller.',
+                     HEADER + '''// @fnv 0x00a59f50
+void NiPropertyState::SetSlot(NiProperty* property)
+{
+    if (property && static_cast<int>(property->GetType()) <= 7)
+        fnv_scene::Assign(m_aspProps[property->GetType()], property);
+}
+
+''')
         text = block(text, 'struct FUN_00a5e3a0_Helper\n', '// @fnv 0x00a5a040', PROTOS)
         text = edit(text, 'reinterpret_cast<FUN_00a5e3a0_Helper*>(m_pkParent) != 0', 'm_pkParent != nullptr')
         text = edit(text, 'reinterpret_cast<FUN_00a5e3a0_Helper*>(m_pkParent)->NiNode_UpdatePropertiesUpward(ps);',
@@ -76,7 +89,7 @@ def scene_state(text, path):
         text = edit(text, '((FUN_00a5e3a0_Helper*)pAlloc)->FUN_00a89ab0()', '::new (pAlloc) NiPropertyState')
         text = edit(text, '((MemoryManager*)&DAT_011f6238)->Deallocate(p);', 'g_memoryManager.Deallocate(p);')
         text = block(text, 'namespace fnv_00a89960 {', '}  // namespace fnv_00a89960',
-                     HEADER + 'namespace fnv_00a89960 {\n' + RESET)
+                     'namespace fnv_00a89960 {\n' + RESET)
         text = block(text, 'struct A170Heap\n', '}  // namespace fnv_00a5a170', '')
         text = edit(text, 'fnv_00a5a170::DAT_011f6238.Game_DoHeapAlloc(0x1c)',
                     'g_memoryManager.Allocate(sizeof(NiPropertyState))')

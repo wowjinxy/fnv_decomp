@@ -10910,3 +10910,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two objects outside the archives. All 856 initializer positions retained, only index 141 changed identity; all other initializer code and resolved relocations match after normalizing local labels. Getter and viewer now use the same record. /Od and /O2 verified the actual NiRTTI constructor and getter with a test parent and exercised the six property slots. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,467 -> 115,463 unresolved (-4, none added), 145,972 -> 145,968 mentions. Zero duplicates. Same 1,371 startup blockers. Still LNK1120. Next: A59F50 slot assignment in five E750E0 calls.
   Link log SHA256: 3313ccb84904bb3f2b500372eda60fcb593621bd86313fa536d84a63b6dfc98a.
+
+### 2026-12-28: Win32 renderer property assignment
+
+* Verified five E750E0 calls at E7517A/E751B7/E751E5/E751F6/E75282 to A59F50. Replaced the unrelated Owner/GO slot view with NiPropertyState::SetSlot(NiProperty*). Retained the signed comparison against 7, two +8C type queries and 66B0D0 release/store/retain order. As on PC, type 7 passes the comparison despite the seven-word array; no behavior change or claim that this index occurs.
+* Two non-library objects. RenderInput instruction bytes and all five call offsets unchanged. /Od and /O2 tested null, type 8 rejection, type 6, repeated assignment, replacement and final release, including the six-default and RTTI checks. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,463 -> 115,462 unresolved (-1, none added), 145,968 -> 145,967 mentions. Zero duplicates and the same 1,371 startup blockers. Still LNK1120. Next: the renderer state allocation and remaining texture-map name storage.
+  Link log SHA256: 67c059afaf312f84968bafb092489aa1a2ff96ba14654e8b5e0b244731269121.

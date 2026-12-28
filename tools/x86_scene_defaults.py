@@ -73,8 +73,13 @@ def scene_defaults(text, path):
     elif path == CONSOLE:
         text = edit(text, 'namespace fnv_00e750e0 {', '#include "NiProperty.h"\n' + HEADER + 'namespace fnv_00e750e0 {')
         text = edit(text, 'extern Property* lastProperty;\n', '')
+        for name in ('p1', 'p2'):
+            text = edit(text, f'properties->SetSlot((::Property*){name});', f'properties->SetSlot({name});')
+        for name in ('p3', 'input->property'):
+            text = edit(text, f'properties->SetSlot((::Property*){name});',
+                        f'properties->SetSlot(reinterpret_cast<NiProperty*>({name}));')
         text = edit(text, 'properties->SetSlot((::Property*)lastProperty);',
-                    'properties->SetSlot(reinterpret_cast<::Property*>(fnv_scene::texture.value));')
+                    'properties->SetSlot(fnv_scene::texture.value);')
     elif path == SHADER:
         text = edit(text, 'extern void* DAT_011f4a64;\n', '#include "NiProperty.h"\n' + HEADER)
         text = edit(text, 'UpdateShaderMaterialCache(DAT_011f4a64);',
