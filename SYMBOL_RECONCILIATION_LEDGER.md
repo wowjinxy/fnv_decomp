@@ -10796,3 +10796,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven objects, outside modular archives. Only four retained COFF routines changed; no lost mapped definitions. test_x86_viewer_motion /Od and /O2: real shape synchronization at world and override times, alternate key, quarter-turn with local offset, bounds, first matching property, full pair, absence and stable ordering. Shape display, viewer worlds, island viewer passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,592 -> 115,579 unresolved (-13, none added), 146,115 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains. Next: shape builder environment and display-geometry ownership.
   Link log SHA256: ae59c1c3e63b11c5c106d6c5723dbf3221d82bef3ab4a1a4e7cf7c4531ed371d.
+
+### 2026-12-28: Win32 shape builder dispatch and native table
+
+* D65AD0, D66530, D642C0, DE0FE0 each call DDFB70 / DDFB80 / DE0F90 in the PC image. Use both detail defaults (8,8), not the DE0FE0 reconstruction that only zeroed count. Replace the borrowed 010D8094 with the actual DE10B0 deleting interface and inherited C90350/C90360. DE0F90 resets +10 and output count before dispatching DDFD10 with a 16-byte-aligned identity.
+* Seven files, outside modular archives. COFF retained all mapped definitions, including 111 unchanged bodies in the shape dispatch unit. Checked all four calls, native table and dispatch relocations. test_x86_shape_builder /Od and /O2 passed default/custom settings, count, capacity, buffer, transform, stack lifetime and one sized release with the shape and heap boundaries instrumented. Phantom, island, shape and motion tests passed both modes; CRT checks and 14-provider Gamebryo 0/0 passed.
+* Strict Win32 3,020 inputs: 115,579 -> 115,566 unresolved (-13, none added), 146,102 mentions. No duplicate names or reports; identical 1,388 startup blockers. LNK1120 remains. Next: DDFC30 raw geometry and DE1D20 convex ownership; no gameplay or rendering claim.
+  Link log SHA256: 397cc658b21b357a24a1d050a6121e453287b3c9910600fc6d0366377fbd61ed.
