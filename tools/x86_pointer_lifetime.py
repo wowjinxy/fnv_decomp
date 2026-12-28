@@ -9,6 +9,8 @@ SMART = 'src/gamebryo2.2/corelibs/nimain/nismartpointer.h'
 COPY = 'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(const NiPointer& kSrc)'
 REF_ASSIGN = 'NiPointer<NiRefObject>& NiPointer<NiRefObject>::operator=(const NiPointer<NiRefObject>&'
 PIXEL = 'NiPointer<NiD3DPixelShader>::~NiPointer()'
+CHILD_SET = ('template <> void NiTArray<NiPointer<NiAVObject>, NiTNewInterface<NiPointer<NiAVObject> > >'
+             '::SetAt(unsigned int uiIndex, const NiPointer<NiAVObject>& element)')
 
 
 def pointer_lifetime(text, path):
@@ -34,6 +36,12 @@ def pointer_lifetime(text, path):
     elif path == 'src/gamebryo2.2/corelibs/nimain/nigeometry.cpp':
         text = edit(text, 'template <> NiPointer<NiAVObject>& NiPointer<NiAVObject>::operator=(NiAVObject*);',
                     'extern template NiPointer<NiAVObject>& NiPointer<NiAVObject>::operator=(NiAVObject*);')
+    elif path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
+        # C1D7E0 uses a function-local null smart pointer. As in nitarray.inl,
+        # let the mapped specialization handle holes and update the two counts.
+        body = definition(text, 'template <class T, class TAlloc>\n'
+                          '__declspec(nothrow) __declspec(noinline) void NiTArray<T, TAlloc>::SetAt(')
+        text = edit(text, body, CHILD_SET + ';')
     elif path == SMART:
         # The generic methods above these two entries already implement
         # the atomic count at +4 and virtual DeleteThis on the last release.

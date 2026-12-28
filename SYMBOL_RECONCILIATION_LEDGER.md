@@ -9428,3 +9428,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions. 117048 unresolved, 1383 startup, unchanged. Still
   LNK1120. Next: scene child array SetAt at 00C1D7E0.
   Link log SHA256: d7461cc1aa603532587244df2f67dc28ed4a046502fac6c439be111970870349.
+
+### 2026-12-27: Win32 scene child SetAt
+
+* PC C1D7E0 initializes the function-local null pointer, updates
+  size (+A) and occupancy (+C) separately and then assigns the
+  reference, including a reload after release. Unit 1459 now uses
+  the mapped 2764 specialization as 1532 already does. All 94
+  retained routines unchanged, no mapped definitions lost. The
+  incidental local copy operator remains available in 1530, 1624,
+  2764 and native scene stream.
+* test_x86_pointer_lifetime /Od /O2 passed sparse growth, alias,
+  replacement, repeated removal, slot references and prior checks.
+  No Bethesda library input changed. Standalone Gamebryo and CRT
+  passed. Strict ncmp27zuw -> zux 180 -> 179 duplicate names
+  (313 -> 312 reports), no additions. 117048 unresolved, 1383
+  startup unresolved, 7205 sections, still LNK1120. Next: NiBound
+  center/radius (004A51D0) and assignment (004A5250).
+  Link log SHA256: 910d18eeb39083d4959a7970154e7da6daaf0b193765640f0fb45ecddc526bf6.

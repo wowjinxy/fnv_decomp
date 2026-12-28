@@ -7,7 +7,53 @@ from build_x64 import ROOT, find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import definition
-from x86_pointer_lifetime import GRASS, MOVER, SHADER, SMART
+from x86_pointer_lifetime import CHILD_SET, GRASS, MOVER, SHADER, SMART
+
+
+def child_test():
+    stage = source('src/staging/blk_00c00000_o2.cpp')
+    first = stage.index('template <class T> inline NiPointer<T>::NiPointer()')
+    last = definition(stage, 'template <class T> inline bool operator!=(const NiPointer<T>& left,')
+    return r'''
+#include <cassert>
+#include "NiPointer.h"
+#include "NiTArray.h"
+struct NiAVObject {
+    unsigned refs = 0;
+    void IncRefCount() { ++refs; }
+    void DecRefCount() { assert(refs); --refs; }
+};
+''' + stage[first:stage.index(last, first)] + last + '\n' + definition(stage, CHILD_SET) + r'''
+using Child = NiPointer<NiAVObject>;
+using Children = NiTArray<Child, NiTNewInterface<Child>>;
+template<class T, class A> NiTArray<T,A>::NiTArray(unsigned n, unsigned grow)
+    : m_pBase(nullptr), m_usMaxSize(n), m_usSize(0), m_usESize(0), m_usGrowBy(grow) {}
+template<class T, class A> NiTArray<T,A>::~NiTArray() {}
+static_assert(sizeof(Children)==16 && offsetof(Children, m_usSize)==10 &&
+              offsetof(Children, m_usESize)==12 && sizeof(Child)==4);
+int main() {
+    NiAVObject a, b;
+    {
+        Child slots[6], first(&a), second(&b), empty;
+        Children c(6, 2);
+        c.m_pBase = slots;
+        c.SetAt(3, first);
+        assert(c.m_usSize==4 && c.m_usESize==1 && a.refs==2);
+        c.SetAt(5, empty);
+        assert(c.m_usSize==6 && c.m_usESize==1 && !slots[4].m_pObject);
+        c.SetAt(1, second);
+        c.SetAt(1, slots[1]);
+        assert(c.m_usESize==2 && b.refs==2);
+        c.SetAt(3, second);
+        assert(c.m_usESize==2 && a.refs==1 && b.refs==3);
+        c.SetAt(1, empty);
+        c.SetAt(1, empty);
+        assert(c.m_usESize==1 && c.m_usSize==6 && b.refs==2);
+        assert(c.m_usMaxSize==6 && c.m_usGrowBy==2 && slots[3].m_pObject==&b);
+    }
+    assert(!a.refs && !b.refs);
+}
+'''
 
 
 def shader_test():
@@ -57,6 +103,9 @@ def run():
     with TemporaryDirectory(prefix='fnv-pointer-') as tmp:
         out = Path(tmp)
         (out / 'NiPointer.h').write_text(source('include/NiPointer.h'), encoding='latin1')
+        (out / 'NiTArray.h').write_text(source('include/NiTArray.h'), encoding='latin1')
+        child = out / 'child.cpp'
+        child.write_text(child_test(), encoding='ascii')
         text = r'''
 void CheckGPU();
 #include <cassert>
@@ -147,6 +196,15 @@ int main() {
             finally:
                 release_image(image)
             print(f'Win32 /{opt}: scene and shader ownership, copy reload and cleanup passed')
+            image = out / ('child-' + opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt, str(child),
+                            '/Fe:' + str(image), '/link', '/INCREMENTAL:NO', '/MACHINE:X86'],
+                           cwd=tmp, env=env, check=True)
+            try:
+                subprocess.run([image], cwd=tmp, env=env, check=True, timeout=20)
+            finally:
+                release_image(image)
+            print(f'Win32 /{opt}: sparse children, aliases, replacement and removal passed')
 
 
 if __name__ == '__main__':
