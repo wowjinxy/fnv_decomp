@@ -10192,3 +10192,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   -> 116,560 unresolved (147,426 mentions), 1,390 startup stops unchanged.
   No additions. Still cannot link. Next: inventory display variant.
   Link log SHA256: d20452265f3977c9a7697ff153d02c8fb839367af02a2883ba117359a0023c57.
+
+### 2026-12-28: Win32 inventory display ownership
+
+* PC 780FF0 reads the +E8 hotkey wheel twice (701740) and performs
+  seven integer writes via 700320, including a widened AL at 7811C5.
+  Kept the complete menu type and preserved the variant gamepad handler.
+  Both non-modular files compiled; all 31 mapped entries retained. The
+  1,932-byte display code is unchanged apart from seven relocation targets.
+* test_x86_inventory_display.py passed /Od and /O2 (actual tile integer
+  conversion and wheel getter, observed trait boundary, not a UI launch).
+  CRT and standalone Gamebryo 14 checks passed (0/0).
+* Strict 3,020-object link: 33 -> 32 duplicates (90 reports), 116,560
+  -> 116,557 unresolved (147,379 mentions); 1,390 startup stops unchanged.
+  No additions. Still cannot link. Next: review the remaining generic
+  constructor conflicts, separating actual classes from adjustor helpers.
+  Link log SHA256: ba6e6dd38cbd364829f0d78b03a6139f998555e0b26f3b33560336fee3521a53.

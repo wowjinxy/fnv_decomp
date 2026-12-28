@@ -10,6 +10,7 @@ from x86_branch_storage import branch_storage
 from x86_spline_tree import spline_tree
 from x86_tree_entries import tree_entries
 from x86_say_command import say_command
+from x86_inventory_display import inventory_display
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -379,6 +380,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = inventory_display(text, path)
     text = say_command(text, path)
     text = tree_entries(text, path)
     text = spline_tree(text, path)
