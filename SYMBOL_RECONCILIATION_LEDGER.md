@@ -10775,3 +10775,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_shape_display passed /Od and /O2 using production property, proxy and map operations with observed display calls and a non-growing heap boundary. Missing world, missing/repeated property, map retention and final removal, and swap-with-last all passed. All 70 previous code entries retained; only the five targeted functions changed. No archive inputs changed. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,665 -> 115,654 unresolved (-11, none added), 146,193 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: shape viewer world removal and buffer ownership; no rendering tested.
   Link log SHA256: c6e87f09750e5eabb8aa5580443989ab52a013b9808b9decd343a4de457a2759.
+
+### 2026-12-28: Win32 shape and convex-radius world listeners
+
+* D65970 / D68E60 register +28h and +2Ch, append one 16-byte world record and walk active, inactive and fixed islands. Both +20h context callbacks forward the actual world; init starts on the +8 process. D65FC0 / D69010 detach both listeners, call the respective display cleanup, reload the record, release only owned ID arrays and swap the last entry into the hole. The shape and radius display calls still have different tags and third arguments. D68AA0 and D68C00 now use D68A70 on the complete viewer.
+* Win32 test_x86_viewer_worlds and test_x86_shape_display passed /Od and /O2, including a callback clearing the table slot, borrowed/owned ID lists, island order, absent world and two registered worlds. Listener, heap and display boundaries instrumented. COFF: both objects request the four real listener methods. The seven replaced local entries had no outside callers. Neither object is in the modular probes. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,654 -> 115,636 unresolved (-18, none added), 146,173 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. Still LNK1120. Next: shape viewer construction, deletion and table ownership.
+  Link log SHA256: e3a3485ea01e4c57066d5d9d757c95b0f8c20a7bb2acb74647e8b05a4180537e.

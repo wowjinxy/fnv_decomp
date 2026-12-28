@@ -2,6 +2,96 @@
 from x86_doors import block, edit
 
 SHAPE = 'src/havok/physics/utilities/visualdebugger/viewer/collide/hkpshapedisplayviewer.cpp'
+RADIUS = SHAPE.replace('shapedisplay', 'convexradius')
+
+WORLD = '''
+#include "fnv_win32_viewer_worlds.h"
+using FnvPhysics::ViewerWorlds;
+'''
+
+
+def shape_worlds(text):
+    text = block(text, 'struct FUN_00d65970_stub\n', 'struct S_00c6d840_Pair', WORLD + '''
+static void removeShapeWorld(void*, int);
+struct FUN_00d65f70_class { void ProcessEntries_00d65f70(); };
+// @fnv 0x00d65f70
+void FUN_00d65f70_class::ProcessEntries_00d65f70() {
+    reinterpret_cast<ViewerWorlds*>(reinterpret_cast<char*>(this) - 8)->init();
+}
+
+''')
+    text = block(text, 'struct Target\n', '// @fnv 0x00d661d0', '''
+struct Adjustor { void ForwardCall_00d65fb0(hkpWorld*); };
+// @fnv 0x00d65fb0
+void Adjustor::ForwardCall_00d65fb0(hkpWorld* world) {
+    reinterpret_cast<ViewerWorlds*>(reinterpret_cast<char*>(this) - 0x20)->add(world);
+}
+
+''')
+    text = edit(text, '    void hkpShapeDisplayViewer_removeWorld(int i);\n    void FUN_00ddcc60();',
+                '    void FUN_00ddcc60();')
+    text = edit(text, '        hkpShapeDisplayViewer_removeWorld(i);', '        removeShapeWorld(this, i);')
+    text = block(text, 'struct OwnerObject\n', 'struct FUN_00d66160_cls\n', '')
+    text = edit(text, 'OwnerObject* pOwner = (OwnerObject*)((char*)this - 0x20);',
+                'auto* pOwner = reinterpret_cast<char*>(this) - 0x20;')
+    text = edit(text, 'pOwner->hkpShapeDisplayViewer_removeWorld(result);', 'removeShapeWorld(pOwner, result);')
+    text = block(text, 'template <class T, class Allocator> __forceinline hkArray<T, Allocator>::~hkArray()',
+                 'extern "C" void _ReadWriteBarrier(void);', '')
+    if not text.rstrip().endswith('vfn1(e->items.m_data[j]);\n    }\n}'):
+        raise ValueError('Review the end of D65970 before replacing it')
+    return text[:text.index('struct S_00d65970_Item;')] + '''
+static_assert(offsetof(fnv_00d65750::Shell, m_pTable) == 0x30);
+static_assert(offsetof(fnv_00d65750::Shell, m_pListener) == 0x18);
+// @fnv 0x00d65fc0
+static void removeShapeWorld(void* viewer, int index) {
+    static_cast<ViewerWorlds*>(viewer)->remove(index, [viewer](int i) {
+        static_cast<fnv_00d65750::Shell*>(viewer)->hkpShapeDisplayViewer_removeAllGeometries(i);
+    });
+}
+'''
+
+def radius_worlds(text):
+    text = block(text, 'struct D68FC0World\n', '// @fnv 0x00d69180', WORLD + '''
+static void removeRadiusWorld(void*, int);
+struct D68FC0Listener { void ProcessEntries_00d68fc0(); };
+// @fnv 0x00d68fc0
+void D68FC0Listener::ProcessEntries_00d68fc0() {
+    reinterpret_cast<ViewerWorlds*>(reinterpret_cast<char*>(this) - 8)->init();
+}
+struct Outer { void HkpConvexRadiusViewer_addWorld_Thunk(hkpWorld*); };
+// @fnv 0x00d69000
+void Outer::HkpConvexRadiusViewer_addWorld_Thunk(hkpWorld* world) {
+    reinterpret_cast<ViewerWorlds*>(reinterpret_cast<char*>(this) - 0x20)->add(world);
+}
+struct Sub { void UpdateFields_00d69160(int); };
+// @fnv 0x00d69160
+void Sub::UpdateFields_00d69160(int value) {
+    auto* viewer = reinterpret_cast<char*>(this) - 0x20;
+    int result = reinterpret_cast<FUN_00d68a70_class*>(viewer)->FindKeyIndex(value);
+    if (result >= 0) removeRadiusWorld(viewer, result);
+}
+
+''')
+    text = block(text, 'struct SubObj\n', 'static void* DAT_01269018;', '')
+    text = block(text, 'inline hkMemoryAllocator& getMemory_d65f()', 'extern "C" void _ReadWriteBarrier(void);', '')
+    text = block(text, 'struct FUN_00d68aa0_owner\n', 'extern void* hkpConvexRadiusViewer_m_tag;', '')
+    text = edit(text, '((FUN_00d68aa0_owner*)((char*)this - 0x28))->FindKeyIndex(entity->m_08);',
+                'reinterpret_cast<FUN_00d68a70_class*>((char*)this - 0x28)->FindKeyIndex(int(entity->m_08));')
+    text = edit(text, '    int FindKeyIndex(int key) throw();\n', '')
+    text = edit(text, 'int idx = FindKeyIndex(entity->unk08);',
+                'int idx = reinterpret_cast<FUN_00d68a70_class*>(this)->FindKeyIndex(entity->unk08);')
+    return edit(text, '''static_assert(offsetof(Phantom_d65f, m_kNodeCollection) == 0x30);
+static void removeRadiusWorld(void* viewer, int i) {
+    static_cast<Phantom_d65f*>(viewer)->hkpConvexRadiusViewer_removeWorld(i);
+}''', '''static_assert(offsetof(FUN_00d68b20_cls, m_30) == 0x30);
+static_assert(offsetof(FUN_00d68b20_cls, m_18) == 0x18);
+// @fnv 0x00d69010
+static void removeRadiusWorld(void* viewer, int index) {
+    static_cast<ViewerWorlds*>(viewer)->remove(index, [viewer](int i) {
+        static_cast<FUN_00d68b20_cls*>(viewer)->hkpConvexRadiusViewer_removeAllGeometries(i);
+    });
+}''')
+
 
 MAPS = '''
     FUN_00cb18f0_t geometry;
@@ -29,6 +119,8 @@ static_assert(offsetof(AudioParam, m_i08) == 8 && offsetof(AudioParam, m_i10) ==
 
 
 def display(text, path):
+    if path == RADIUS:
+        return radius_worlds(text)
     if path != SHAPE:
         return text
     text = '#include "fnv_win32_hk_sections.h"\n' + text
@@ -56,4 +148,4 @@ static_assert(offsetof(FUN_00d655e0_class, items30) == 0x30);
     text = block(text, 'struct FUN_00d655e0_Q :', '// @fnv 0x00d65640', CHECKS)
     text = edit(text, 'FUN_00d655e0_Q*', 'FUN_00d655e0_class*', 2)
     text = block(text, '        int iCount = self->m_buffer.LookupHashEntry', '    }\n\n    int i = pItems->find', RELEASE)
-    return text
+    return shape_worlds(text)

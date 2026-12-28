@@ -22,7 +22,7 @@ def run():
         method(text, 'inline void memCpy4_d65f'),
         method(text, 'static inline bool HasProperty('),
         method(text, 'static int _getProxyShape('),
-        part('struct AudioVoiceHost\n', 'struct S_00d65970_Item;'),
+        part('struct AudioVoiceHost\n', 'static_assert(offsetof(fnv_00d65750::Shell,'),
         method(text, 'int __cdecl Hkpshapedisplayviewer_GetD661D0Value()')
     ])
     check('display', PREFIX + code + TEST)
