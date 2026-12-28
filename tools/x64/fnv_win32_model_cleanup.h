@@ -14,3 +14,7 @@ void* destroyFormModelOwner(T* form, unsigned flags) {
 struct WaterModelEntry { void* destroy(unsigned flags); };
 struct CardModelEntry { void* destroy(unsigned flags); };
 struct MoneyModelEntry { void* destroy(unsigned flags); };
+struct StaticModelEntry { void* destroy(unsigned flags); };
+struct GrassModelEntry { void* destroy(unsigned flags); };
+struct FurnitureModelEntry { void* destroy(unsigned flags); };
+struct AnimModelEntry { void* destroy(unsigned flags); };

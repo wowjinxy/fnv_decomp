@@ -1,13 +1,13 @@
 """Check model deletion receiver, selected destructor, free order and flags."""
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
-from x86_model_cleanup import WATER, CARAVAN, WATER_DTOR
+from x86_model_cleanup import WATER, CARAVAN, WATER_DTOR, COLLECTION, FURNITURE, GRASS, ANIO
 
 
 def run():
     assert WATER_DTOR in source(WATER)
     methods = []
-    for path in (WATER, CARAVAN):
+    for path in (WATER, CARAVAN, COLLECTION, FURNITURE, GRASS, ANIO):
         body = source(path[:-4] + '_o2_variant.cpp')
         methods.append(body[body.index('static_assert'):])
     check('model_cleanup', r'''
@@ -35,6 +35,16 @@ struct TESModel {
     virtual ~TESModel() { order = 10*order + 2; }
 };
 struct TESModelTextureSwap : TESModel {};
+struct TESForm {
+    virtual ~TESForm() { assert(this == expected); order = 10*order + 1; }
+    char rest[20];
+};
+struct BGSStaticCollection : TESBoundObject, TESModelTextureSwap { char extra[28]; };
+struct TESBoundAnimObject : TESBoundObject {};
+struct TESObjectACTI : TESBoundAnimObject, TESFullName, TESModelTextureSwap { char rest[80]; };
+struct TESFurniture : TESObjectACTI { int m_iMarkerCount; };
+struct TESGrass : TESBoundObject, TESModel { char extra[20], Data[32]; };
+struct TESObjectANIO : TESForm, TESModelTextureSwap { char extra[28]; void* pIdleAnim; };
 struct BGSPlaceableWater : TESBoundObject, TESModel {
     ~BGSPlaceableWater() override;
 };
@@ -63,6 +73,10 @@ void exercise(unsigned offset, int sequence) {
     }
 }
 int main() {
+    exercise<BGSStaticCollection,TESModelTextureSwap,StaticModelEntry>(0x30,21);
+    exercise<TESFurniture,TESModelTextureSwap,FurnitureModelEntry>(0x3c,21);
+    exercise<TESGrass,TESModel,GrassModelEntry>(0x30,21);
+    exercise<TESObjectANIO,TESModelTextureSwap,AnimModelEntry>(0x18,21);
     exercise<BGSPlaceableWater,TESModel,WaterModelEntry>(0x30,21);
     exercise<TESCaravanCard,TESModelTextureSwap,CardModelEntry>(0x3c,321);
     exercise<TESCaravanMoney,TESModelTextureSwap,MoneyModelEntry>(0x3c,421);
