@@ -10244,3 +10244,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup stops unchanged, no additions. Still unlinked. Next: review
   remaining Derived owners independently, particularly Havok filters.
   Link log SHA256: be63b45195003328f9a0cec253cb54f806e35daa046950b6899530c1de288cce.
+
+### 2026-12-28: Win32 Havok collision pair map ownership
+
+* PC CB1BC0/CB1C60/CB1CB0/CB1D20/CB1E00/CB1E40/CB1E70/CB2000/CB2030 use
+  one 12-byte map of 16-byte entries. Share the insert owner's declaration,
+  keep the count/borrow bit separate from the slot mask, and use the actual
+  allocator slots for resize and release. Prerequisite for pair-filter deletion.
+* MSVC x86 rebuilt 1742/2579/2786 outside the 22 archives. All nine methods
+  present, 700 retained routines unchanged. test_x86_pair_map.py passed /Od
+  and /O2 for collisions wrapping slot seven, erase/reinsert, resize,
+  64-bit keys/values, borrowed/owned/empty buffers and invalidated keys.
+* Strict full Win32 link zyi -> zyj: 116543 -> 116537 unresolved (-6, no
+  additions); duplicates unchanged at 31 (87 reports), startup unchanged at
+  1390. CRT checks passed, independent Gamebryo 14 remains 0/0. No game EXE.
+  Next: verify all four adjusted entries into the pair-filter destructor.
+  Link log SHA256: b95d46846e8ef0bbd26eb23d25d64c639a754a39abfe2132248e6136a9adfd1f.
