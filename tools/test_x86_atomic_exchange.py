@@ -2,6 +2,7 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD
+from x86_compare_swap import SIGNATURE as SWAP_DECL, RESUME
 
 
 def run():
@@ -10,6 +11,9 @@ def run():
     for text in callers.values():
         assert text.count(SIGNATURE + ';') == 1
     model, extra = callers[MODEL], callers[EXTRA]
+    for text, count in ((model, 13), (source(RESUME), 5)):
+        assert text.count(SWAP_DECL) == 1
+        assert text.count('::CompareAndSwapEx(reinterpret_cast<volatile long*>(') == count
     flow = source('src/fallout/interface/interface.cpp')
     sleep = source('src/unmapped/sleep.cpp')
     check('atomic_exchange', '\n'.join([
@@ -22,6 +26,7 @@ def run():
         method(source(THREAD), 'unsigned int __cdecl gm_GetCurrentThreadId()'),
         extra[extra.index('struct FUN_0040fbf0_shell :'):extra.index('namespace fnv_0040fe20')],
         method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
+        model[model.index('struct FUN_00449190_cls'):model.index('// Exe 0x004491c0:')],
         callers[TRY],
         TEST,
     ]))
@@ -36,6 +41,18 @@ int main() {
     assert(!CompareAndSwapEx(&data.word, -51, 18) && data.word == 17);
     assert(CompareAndSwapEx(&data.word, -51, 17) && data.word == -51);
     assert(data.left == 42 && data.right == 85);
+
+    // Exercise 449190's state offset and argument order, including high/tag bits.
+    struct Task : FUN_00449190_cls { long prefix[3]; long state, after; };
+    static_assert(offsetof(Task, state) == 0x0c);
+    Task task{};
+    task.prefix[2] = 42;
+    task.after = 85;
+    task.state = -3;
+    assert(!task.BSTask_int64_SwitchState(3, 5) && task.state == -3);
+    assert(task.BSTask_int64_SwitchState(-3, 5) && task.state == 5);
+    assert(task.BSTask_int64_SwitchState(5, -3) && task.state == -3);
+    assert(task.prefix[2] == 42 && task.after == 85);
 
     FUN_0040fbf0_shell lock;
     const auto id = GetCurrentThreadId();

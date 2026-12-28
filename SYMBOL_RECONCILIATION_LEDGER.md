@@ -10867,3 +10867,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six objects outside the archives. Verified allocation and table relocations. test_x86_display_capsule /Od and /O2 exercised production DA16D0, 6x1 and controlled 8x3 stream input, nonidentity transform, coincident endpoints, radii, directed edge pairs, temporary storage and deletion. Tree, box, convex, sphere, cylinder, builder and island tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,521 -> 115,510 unresolved (-11, none added), 146,027 mentions. Zero duplicates. Same 1,385 startup blockers. Still LNK1120. Next: verify CompareAndSwapEx at 4491C0 and the remaining Gamebryo property-state startup path.
   Link log SHA256: 188e7b6e7e4bda702035e84003c82112bc765f7440d1465f99859a5326fd5aac.
+
+### 2026-12-28: Win32 task and queue compare-and-swap (004491C0)
+
+* Confirmed 20 calls in 13 PC routines. All use (address, desired, expected) and return success, unlike 0043B460, which returns the previous word. Bound the 18 mismatched calls in the two Win32 units to the existing implementation, preserving tagged pointer bits and the two already-correct calls.
+* Both objects rebuilt outside the library sets. All 936 code entries retained identical bytes and references after resolving static strings and the intended swap calls. /Od and /O2 exercised production 00449190 at +0xC, failed/successful transitions, high bits, neighboring words, lock recursion and two-thread contention. CRT and standalone Gamebryo (14 providers) passed, 0/0.
+* Strict Win32 3,020 inputs: 115,510 -> 115,502 unresolved (-8, none added), 146,027 -> 146,018 mentions. Zero duplicates; the 1,385 startup blockers are unchanged. Still LNK1120. Next: verify the scene property lock, allocation and parent traversal.
+  Link log SHA256: 537f3c1ee97955991fbdb39b42b4b4c96e3086b981a596d7b1cf46813c800917.
