@@ -9708,3 +9708,34 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved. Full game still fails. Next: 65F9E0 must return the
   pointer consumed at AB116B, despite a void declaration at 65F6C0.
   Link log SHA256: 2c0e30052fe5db30361f183b4170742e1cb3ef7b2696238f865c945080c9cbd9.
+
+### 2026-12-27: Win32 point allocation and simple-array lifetime
+
+* 65F380 stores the six-byte vector at +C/+10/+14 with allocator at +8.
+  65F580 and 65F6C0 are value-returning members, not void. AB116B and
+  65F6CD consume the sole 65F9E0 implementation. Use C++ linkage so
+  /EHsc preserves bad_alloc. A C-linkage optimized test failed; both
+  /Od and /O2 now catch the correct exceptions, including length_error
+  at 65F640. Checked zero, max, overflow, stride and direct null return
+  at an isolated heap boundary. 658C10, 65E310, 65E5E0, 65E670, 65E3A0
+  also call 401000. The native headers resolve 659490's memset and
+  supply 64E430's standard bad_alloc. Intermediate point link SHA256
+  9d70a4d2828da0938531783612c46630c7b43cd276a53ba3d0938c8f82e06d0a.
+* 6442E0, 72CE90 and 905910 restore different tables, then call
+  8454F0(true). Native slots follow 104F3E8, 1070660 and 1088450,
+  with 16/4/4-byte strides. The 6443D0 deleting entry is explicit
+  instead of an empty synthetic destructor. All four replaced mapped
+  symbols across these changes have typed native replacements.
+* Trial SHA256 770e197fd597377cc3efd7cde859f65969ed296cc6b385c425fc776e1954b501
+  exposed 39 additional objects requiring global Clear. All 58 calls
+  in 56 mapped PC routines matched 8454F0. The simple-array unit now
+  provides both names using the same trivial-element cleanup with
+  virtual buffer release. Both optimization modes exercised all four
+  slots, generated entries, null/reused buffers, flags and release order.
+* Strict Win32 vs 193f088c: 116 -> 114 duplicate names (227 -> 224
+  reports), 116963 -> 116944 unresolved, no additions. Global Clear
+  leaves startup duplicates; 1383 unresolved startup names unchanged.
+  CRT and 14-provider Gamebryo pass. No modular archive members changed.
+  Full link still fails. Next: verify 0xAADE20 matrix and string layout
+  against its competing arithmetic constructor before consolidation.
+  Link log SHA256: 220a2828d4cca3ed36f6c62cd9f5253378ab6847b5cbae46b0761e1c10fddf6c.
