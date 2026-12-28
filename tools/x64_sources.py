@@ -50,6 +50,7 @@ from x86_matching_drivers import separate_drivers
 from x86_player_owners import player_owners
 from x86_variant_helpers import variant_helpers
 from x86_vertex_counts import vertex_counts
+from x86_skin_bones import skin_bones
 from x86_combat_targets import group_accessors
 from x86_native_keys import native_keys
 from x64_triangle import port_triangle
@@ -1500,6 +1501,7 @@ def port_source(source, relative, arch='x64'):
         result = player_owners(result, relative)
         result = variant_helpers(result, relative)
         result = vertex_counts(result, relative)
+        result = skin_bones(result, relative)
         result = group_accessors(result, relative)
         result = native_keys(result, relative)
     return result

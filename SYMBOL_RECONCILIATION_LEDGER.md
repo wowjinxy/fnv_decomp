@@ -10989,3 +10989,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt BSShader (106 members). All 255 library sets duplicate-free before and after; the 128 containing BSShader lose only the vertex count name. Eight libraries 5,547 -> 5,546 unresolved, with Gamebryo 5,440 -> 5,439.
 * Strict Win32 3,020 inputs: 115,418 -> 115,417 unresolved (-1, none added), 145,855 -> 145,845 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: distinguish the 004ADDA0 bone setter from the skin data read.
   Link log SHA256: 86f20c6b6900eb4a6f09ced97b88181ca7f06d5103f82ce2db6a257a1675d6a3.
+
+### 2026-12-28: Win32 skin data, bone counts and borrowed slots
+
+* Traced 008B6E80, 004AD4A0, 004ADE40 and 00606820. Their shared 005585E0 getter reads the NiPointer at +08 without holding a reference. 008041A0 reads the count at +44. 00825C00 returns the array at +14 and 004ADDA0 writes one indexed pointer, not the skin data. Preserved the different ordering in face generation. Use NiAVObject** through loading, both clone paths and the readers instead of scene-local or process/time casts.
+* All 15 Win32 units compiled; none belongs to the 22 archives. Compared retained function bytes and resolved relocation targets including compiler strings: only the four intended callers changed targets. Setter, count and array access match PC bytes. The skin data getter performs the equivalent +08 load without a separate 00559450 call.
+* Skin tests passed /Od and /O2 (null, full unsigned count, borrowed array, write/clear, neighbors and refs), as did vertex counts and water geometry. CRT ownership, registrations, runtime and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,417 -> 115,407 unresolved (-10, none added), 145,845 -> 145,833 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: verify the skin partition read and the 004ADDC0 assignment separately from skeletal parent access.
+  Link log SHA256: f8636590ab3193a8bca4bd8c208b7fec84a85589b9f4421840424a40b555bec5.
