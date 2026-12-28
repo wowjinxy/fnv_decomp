@@ -42,6 +42,7 @@ from x86_aabb_removal import aabb_removal
 from x86_contact_deletion import contact_deletion
 from x86_reader_com import reader_com
 from x86_auto_calc import auto_calc
+from x86_armor_record import armor_record
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -571,6 +572,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = reader_com(text, path)
     text = form_secondary(text, path)
     text = auto_calc(text, path)
+    text = armor_record(text, path)
     text = av_flags(text, path)
     text = shader_maps(text, path)
     text = scene_calls(text, path)

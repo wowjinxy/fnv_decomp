@@ -10642,3 +10642,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 12 units, including unchanged shared-header consumers. /Od and /O2: 256 starting bytes, repeated writes, adjacent bytes, masks, plus form secondary and creature save/load regressions passed. No modular members. CRT and Gamebryo (0/0) passed.
 * Strict Win32: 116071 -> 116057 unresolved (146823 mentions); 31 -> 29 reports on one duplicate name; 1388 identical startup blockers; no additions. Next: ARMA and shared legacy form save flags.
   Link log SHA256: 502cb6dc7e41aa028fc338b2d6b8d7a241ce169a24d32cb63330a0e065820f28.
+
+### 2026-12-28: Win32 armor add-on and base form records
+
+* TESObjectARMA RTTI 0110B72C: +58h size/save/load forward to 5A7770, 59ADB0 and 616640. Unlike ARMO at the same offset, no TESValueForm bytes. Respect 484BF0's ushort result under TESForm::GetSaveSize and restore 484D60 TESForm::SaveGame on the shared class. 5F5780 calls that buffered path before writing +6C and +70. The packed buffer mask provider remains an independent dependency.
+* /Od and /O2 checks passed: high and low flag combinations, zero or four legacy bytes, both reference masks, recording buffered challenge/flags order, light and value form regression. No game save tested. COFF verified stack cleanup, calls and unrelated code preservation. No modular members. CRT and Gamebryo 0/0 passed.
+* Strict Win32: 116057 -> 116043 unresolved, 146823 -> 146579 mentions (232 from the two TESForm names); 29 -> 28 reports on one duplicate name, no new diagnostic names and identical 1388 startup blockers. Next: paired caravan model receivers.
+  Link log SHA256: 910453940490cf192db33c46d2cce14171dc0fbc7f711363f78ad25e82268dea.
