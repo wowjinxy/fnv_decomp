@@ -10028,3 +10028,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 672 and 2710 outside archives. Only the four expected owner routines changed; all four compiled flag calls preserved. test_x86_projectile_flags passed /Od and /O2 (32 bits, combined masks, rotation/explosion and no object changes). Eleven form constructor/adjustor checks, CRT and Gamebryo passed.
 * Strict link: 64 -> 63 distinct duplicate names, 123 -> 122 reports. Identical 116,648 unresolved and 1,391 startup names. Next: Gamebryo point and matrix operators duplicated across shader, menu and game units.
   Link log SHA256: 1a3d2a228b3187f256aeaa31a7e6450148390cf572584d38867ba0e597869336.
+
+### 2026-12-27: Win32 point, plane and matrix ownership
+
+* Keep PC 004A4F40 (two-component scale), 004B6160 (normal dot minus constant), 004B3800 (ordinary cross product) and 00524AC0 (X rotation) in their mapped units. C55E10 and 68D4AD both call the same ordinary cross. B791F0 and B9EA4F calculate inline; floating text also builds its matrices locally. Keep that math in the libraries, without emitting conflicting public methods. The normalized 0053D1A0 is not interchangeable.
+* Rebuilt 18 Win32 units. First four exposed more LNK2005 occurrences; the all-object check then caught a previous early return in the primitive variant. Final scan of 3,020 objects verifies exactly one mapped definition each. No mapped routines lost. 1,701 retained routines, only four changed. test_x86_inline_geometry /Od and /O2 passed UV interpolation, plane distance, cross product and rotation. BSMenu and BSShader rebuilt, all 255 combinations duplicate-free with unchanged missing names. Eight plus Gamebryo still 5,460 missing; Gamebryo alone clean. CRT checks passed.
+* Strict link: 63 -> 59 distinct duplicates (122 -> 118 reports). Same 116,648 unresolved names and 1,391 startup blockers. Next: 00EB1D20 triangle distance uses an ordinary cross, but shares a spelling with the normalized variant; verify the math before reconnecting.
+  Link log SHA256: 40d5f49978c2867b59bd064339de997f261cd9a8e57cad5b0c316ee5c79b0981.

@@ -155,6 +155,52 @@ COPIES = {
 # Pinned local copies. These include compiler-equivalent helpers and
 # matching-only arithmetic bodies whose mapped owners match the PC calls.
 HELPERS = (
+    # Keep one external owner per geometry operation: 004B6160 (globalfunc),
+    # 004B3800 (simple decal), 004A4F40 (interface manager), 00524AC0
+    # (weapon). The extra inline copies conflict with these strong symbols
+    # when compiled without inlining, including in isolated staging units.
+    ('src/fallout_shared/bgsprimitive_ob1_variant.cpp',
+     'inline float NiPlane::Distance(const NiPoint3& kPoint) const',
+     '0ccc235645592b251beee5e3f5dfc0e0a4920dfc08fb768313338d728eb03eb1'),
+    ('src/gamebryo2.2/corelibs/nicollision/nicapsulebv.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nicollision/nicollisiontraversals.cpp',
+     'inline NiPoint2 NiPoint2::operator*(float f) const',
+     'c6ca242d423cd3b3bfc30d4fdf5e278de41ab1aa925611ec4b6d4637d08cf414'),
+    ('src/gamebryo2.2/corelibs/nicollision/nicollisionutils.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nicollision/nihalfspacebv.cpp',
+     'inline float NiPlane::Distance(const NiPoint3& kPoint) const',
+     '7f8c4be8e89998baf683bae621e72be11e1dffc058f3c3b395722f83a8f23f39'),
+    ('src/gamebryo2.2/corelibs/nicollision/niobbleaf.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nicollision/niobbox.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nimain/console/nitrishapedata_console.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nimain/console/nitristripsdata_console.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
+    ('src/gamebryo2.2/corelibs/nimain/nirenderer.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     '87d094698e741b8ff001e012a55f73732cdd0a7f134be99b34d547037523d1db'),
+    ('src/gamebryo2.2/corelibs/niparticle/nipsysplanarcollider.cpp',
+     'inline float NiPlane::Distance(const NiPoint3& kPoint) const',
+     'ef904ca7a0856ddb479f78323d067acbae7396cb38f03a43927b5a5a2c1a938c'),
+    ('src/staging/blk_00b80000_o2.cpp',
+     'inline float NiPlane::Distance(const NiPoint3& kPoint) const',
+     '7730b2d28b90fba7f4f5db22d20f7dea4df2cf778918e158e11ec17e84f9188b'),
+    ('src/staging/blk_00c40000_od_ob1_variant_helpers_variant.cpp',
+     'inline void NiMatrix3::MakeXRotation(float fAngle)',
+     '00886ffd9a3de4697f9fa89ff52043dfe2a168c2beceab94d724648d8aa85770'),
+    ('src/staging/blk_00ea0000_o2.cpp',
+     'inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const',
+     'f851d9309ee6d8bdb898c9d28b469b4217abbf3334e8866e0bc652b0c8d8e1d9'),
     # ABA4F0 calls ABC260 (owned by blk_00aa0000_od). Both ABC260
     # and AC03A0 call the throwing AC0B00 in bsfacegenmodel_ob1_variant,
     # not the arithmetic-only global helper. Leave fnv_00ad10e0 alone.
@@ -247,7 +293,60 @@ def remove_adjustor_copy(text, address, digest):
     return edit(text, block, '')
 
 
+def inline_geometry(text, path):
+    if path == 'src/bsmenu/debugtext_ob1_variant.cpp':
+        # A10770 and A10C00 inline X rotation before matrix multiply.
+        # Keep the public 00524AC0 in TESObjectWEAP with its 004169A0 call.
+        old = definition(text, '__forceinline void NiMatrix3::MakeXRotation(float fAngle)')
+        text = edit(text, old, '''static void FloatingTextXRotation(NiMatrix3& matrix, float angle)
+{
+    float s, c;
+    fnv_SinCos(angle, s, c);
+    auto& m = matrix.m_pEntry;
+    m[0][0] = 1; m[0][1] = 0;  m[0][2] = 0;
+    m[1][0] = 0; m[1][1] = c;  m[1][2] = s;
+    m[2][0] = 0; m[2][1] = -s; m[2][2] = c;
+}''')
+        text = edit(text, 'i.MakeXRotation(', 'FloatingTextXRotation(i, ', 2)
+        return edit(text, 'mx1.MakeXRotation(', 'FloatingTextXRotation(mx1, ', 2)
+    # Both C55E10 and 68D4AD call the 004B3800 definition in the decal unit.
+    if path == 'src/fallout/audio/impactmixer_ob1_variant.cpp':
+        return edit(text, '''inline NiPoint3 NiPoint3::Cross(const NiPoint3& pt) const
+{
+    const NiPoint3* self = this;
+    return NiPoint3(self->y * pt.z - self->z * pt.y, self->z * pt.x - self->x * pt.z,
+                    self->x * pt.y - self->y * pt.x);
+}''', '')
+    # B791F0 scales a local delta in place. The exported 004A4F40
+    # multiplication belongs to InterfaceManager, outside BSShader.
+    if path == 'src/bsshader/shadowlightshader.cpp':
+        text = edit(text, '''inline NiPoint2 NiPoint2::operator*(float s) const
+{
+    NiPoint2 r = *this;
+    r.x *= s;
+    r.y *= s;
+    return r;
+}''', '')
+        return edit(text, 'NiPoint2 uv = (DAT_011f962c - DAT_011f9634) * ratio + DAT_011f9634;',
+                    '''NiPoint2 delta = DAT_011f962c - DAT_011f9634;
+        delta.x *= ratio;
+        delta.y *= ratio;
+        NiPoint2 uv = delta + DAT_011f9634;''')
+    if path == 'src/bsshader/shadowscenelight.cpp':
+        # B9EA4F keeps a separate subtraction for the containment test.
+        # Don't alias a sphere as a point or replace the radius check.
+        text = edit(text, '''inline float NiPlane::Distance(const NiPoint3& kPoint) const
+{
+    return m_kNormal * kPoint.x + kPoint.y * y + kPoint.z * z - m_fConstant;
+}''', '')
+        return edit(text, 'const float& d = plane.Distance(reinterpret_cast<const NiPoint3&>(bound));',
+                    '''const float d = plane.m_kNormal * bound.m_kCenter +
+                                bound.y * plane.y + bound.z * plane.z - plane.m_fConstant;''')
+    return text
+
+
 def mapped_copies(text, path):
+    text = inline_geometry(text, path)
     if path == 'src/staging/blk_009a0000_od.cpp':
         # Both rotation (009B88E0) and impact (009B8ADA) call 004FD420.
         text = edit(text, '''bool BGSProjectile::GetFlag(unsigned int flag) const
@@ -302,7 +401,8 @@ unsigned int BaseProcess::GetAttackChance(Actor* argument0, float argument1, flo
     if path in ('src/fallout_shared/bgsprimitive_ob1_variant.cpp',
                 'src/gamebryo2.2/corelibs/nianimation/nitexturetransformcontroller.cpp'):
         # These callers can use 452DC0 directly, unlike standalone BSMenu.
-        return edit(text, definition(text, 'inline NiPoint2::NiPoint2('), '')
+        # The primitive variant also carries the 004B6160 copy in HELPERS.
+        text = edit(text, definition(text, 'inline NiPoint2::NiPoint2('), '')
     if path == 'src/bsmenu/font.cpp':
         # A19D4B / A19D7C index the eight fonts without a call to 5BD5C0.
         text = edit(text, 'inline Font* FontManager::GetFont(int index) { return pFont[index]; }',
