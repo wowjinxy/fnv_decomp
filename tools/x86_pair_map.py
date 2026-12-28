@@ -9,6 +9,13 @@ HEADER = '#include "fnv_win32_pair_map.h"\n'
 
 
 def pair_map(text, path):
+    if path == PAIR:
+        first = 'extern hkMemoryRouter* hkMemoryRouter_getInstance();'
+        last = 'typedef float hkReal;'
+        section = text[text.index(first):text.index(last)]
+        if section.count('// @fnv ') != 15:
+            raise ValueError('Recheck pair filter ownership before the solver code')
+        return block(text, first, last, '#include "fnv_win32_pair_filter.inl"\n\n')
     if path == INSERT:
         text = edit(text, 'typedef unsigned __int64 CB1BC0Key;', HEADER)
         return block(text, 'struct CB1BC0Pair\n', '// Grows the table if needed', '')

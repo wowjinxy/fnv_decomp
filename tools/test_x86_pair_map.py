@@ -20,16 +20,18 @@ def bodies():
     ])
 
 
-def check(name, code):
+def check(name, code, headers=()):
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='hk-pair-') as folder:
         work = Path(folder)
         cpp = work / (name + '.cpp')
+        for header in headers:
+            (work / Path(header).name).write_text(source(header), encoding='latin1')
         cpp.write_text(code, encoding='ascii')
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
-                            '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
+                            '/I' + str(work), '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
                             cpp.name, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
             release_image(exe)

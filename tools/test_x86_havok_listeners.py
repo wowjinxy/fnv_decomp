@@ -8,6 +8,7 @@ from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import definition
 from x86_havok_listeners import DTOR, FILTER, TREE, VEHICLE, VIEWERS
+from x86_constraint_filter import LISTENER, HEADER
 
 
 def run():
@@ -18,15 +19,11 @@ def run():
     vehicle = source(VEHICLE)
     for alias in ('GetMemoryRouterE39', '_D1A0E0GetMemoryRouter', 'hkMemoryRouter_getInstance'):
         assert alias not in vehicle
+    assert HEADER in filt and 'hkpConstraintCollisionFilter::~hkpConstraintCollisionFilter()' in filt
     code = r'''
 #include <cassert>
-#include "hkReferencedObject.h"
-#include "hkpCollidableCollidableFilter.h"
-#include "hkpShapeCollectionFilter.h"
-#include "hkpRayShapeCollectionFilter.h"
-#include "hkpRayCollidableFilter.h"
-#include "hkpConstraintListener.h"
-''' + filt[filt.index('class FUN_00def160 :'):filt.index('// @fnv 0x00d87bf0')]
+#include "fnv_win32_constraint_filter.h"
+'''
     code += r'''
 namespace probe {
 int releases;
@@ -61,7 +58,7 @@ void check() {
 }
 int main() {
     // Check compile-time base adjustments only; never read an object.
-    auto* p = reinterpret_cast<FUN_00d87bf0*>(0x10000);
+    auto* p = reinterpret_cast<hkpConstraintCollisionFilter*>(0x10000);
     assert((unsigned)static_cast<hkpCollidableCollidableFilter*>(p)==0x10008);
     assert((unsigned)static_cast<hkpShapeCollectionFilter*>(p)==0x1000c);
     assert((unsigned)static_cast<hkpRayShapeCollectionFilter*>(p)==0x10010);
@@ -73,10 +70,12 @@ int main() {
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='fnv-filter-') as tmp:
         cpp = Path(tmp) / 'filter.cpp'
+        (Path(tmp) / 'hkpConstraintListener.h').write_text(source(LISTENER), encoding='ascii')
         cpp.write_text(code, encoding='ascii')
         for opt in ('Od', 'O2'):
             image = cpp.with_name(opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + tmp, '/I' + str(ROOT / 'tools/x64'),
                             '/I' + str(ROOT / 'include'), str(cpp), '/Fe:' + str(image),
                             '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
             try:

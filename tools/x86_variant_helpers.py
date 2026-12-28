@@ -14,6 +14,7 @@ from x86_inventory_display import inventory_display
 from x86_statistics_process import statistics_process
 from x86_model_deletion import model_deletion
 from x86_pair_map import pair_map
+from x86_constraint_filter import constraint_filter
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -510,6 +511,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = pointer_lifetime(text, path)
     text = fixed_string(text, path)
     text = havok_listeners(text, path)
+    text = constraint_filter(text, path)
     text = viewer_bases(text, path)
     if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',
                 PAIR_SORT + '_iso_variant.cpp', PAIR_SORT + '_rtm_variant.cpp'):

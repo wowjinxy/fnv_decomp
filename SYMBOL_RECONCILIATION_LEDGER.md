@@ -10260,3 +10260,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   1390. CRT checks passed, independent Gamebryo 14 remains 0/0. No game EXE.
   Next: verify all four adjusted entries into the pair-filter destructor.
   Link log SHA256: b95d46846e8ef0bbd26eb23d25d64c639a754a39abfe2132248e6136a9adfd1f.
+
+### 2026-12-28: Win32 pair and constraint filter deletion and events
+
+* DEF350/DEF160 and D87C50/D87BF0: one 0x40 pair filter, 0x44 with
+  constraint listener. MSVC emitted adjustments -8/-C/-10/-14 and -40
+  for the listener, the two actual deleting destructors and shared sized
+  heap release using the whole word at +4. Child release precedes map free.
+  Preserve signed address expansion, pair counts, child veto and owner offsets.
+* 010CB1E4 maps six default listener slots to A89AF0 (ret 4); use the actual
+  event arguments. D87F00/60 use D87C20 or queue operation 35. CF7690
+  copies all 20 bytes, retains both references; CF81F0 dispatches then
+  releases filter and constraint. The hkpWorld queue entry still needs its
+  own definition. This is not an end-to-end physics or world queue test.
+* Rebuilt 19 x86 units outside the 22 archives. Initial pair-only probe
+  identified a second implicit parent destructor in 2249; resolved with the
+  shared class. Inspected actual adjustments, reference calls and free order.
+  test_x86_pair_filter.py, test_x86_constraint_filter.py and the updated
+  test_x86_havok_listeners.py passed /Od and /O2, including isolated event
+  dispatch with recording boundaries and all nine adjusted deletion paths.
+* Strict zyj -> zym: 116537 -> 116448 unresolved (-89), 147264 mentions,
+  87 -> 85 duplicate reports (31 distinct unchanged), 1390 startup unchanged.
+  No new names. CRT and Gamebryo 14 (0/0) passed. No Win32 EXE yet.
+  Next: remaining repeated constructor drivers with verified vtable owners.
+  Link log SHA256: f27eeb8415b382b05532a7013c77d390d33384682e78ec5898f3dc3a28aaca76.
