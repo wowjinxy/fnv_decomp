@@ -12,6 +12,7 @@ from x86_mapped_copies import mapped_copies
 from x86_reference_guards import reference_guards
 from x86_collector_owners import collector_owners
 from x86_viewer_deletion import viewer_deletion
+from x86_listbox_base import listbox_base
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -237,7 +238,7 @@ COPIES = {
     'src/havok/common/geometryutilities/misc/hkgeometryutils_gs_nogs_variant_rtm_variant.cpp':
         ('__forceinline void hkVector4::broadcast(',),
     VIEWER + 'vehicle/hkpvehicleviewer_ehsc_noehsc_variant_rtm_variant.cpp':
-        ('inline void hkVector4::broadcast(',) + viewer_owner('00d63e00'),
+        ('inline void hkVector4::broadcast(',),
     # Keep the direct column-zero view in hkpboxboxcollisiondetection.
     # The translation at +0x30 must also be reachable as column 3.
     'src/havok/physics/collide/agent/convexagent/spherebox/hkpsphereboxagent_rtm_variant.cpp':
@@ -332,6 +333,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = listbox_base(text, path)
     text = viewer_deletion(text, path)
     text = collector_owners(text, path)
     text = reference_guards(text, path)

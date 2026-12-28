@@ -10,12 +10,15 @@ CONTEXT = ROOT + 'hkpphysicscontext.cpp'
 RADIUS = ROOT + 'viewer/collide/hkpconvexradiusviewer.cpp'
 CENTRE = ROOT + 'viewer/dynamics/hkprigidbodycentreofmassviewer.cpp'
 INERTIA = ROOT + 'viewer/dynamics/hkprigidbodyinertiaviewer.cpp'
+VEHICLE = ROOT + 'viewer/vehicle/hkpvehicleviewer.cpp'
+STEP = VEHICLE[:-4] + '_ehsc_noehsc_variant_rtm_variant.cpp'
 
 # The PC entries each subtract a fixed secondary-base offset then jump
 # to the same scalar deleting destructor for the whole object. The old
 # matching-only classes have no consumers outside these files. The
 # addresses run consecutively in steps of 0x10, not in base-class order.
 ENTRIES = {
+    VEHICLE: (0xd63dd0, (0x20, 8, 0x28, 0x2c), 'fnv_00d63e10::FUN_00d63e10_cls', 'Destroy'),
     CONTEXT: (0xcd28a0, (0x58, 0x5c, 0x60, 0x64, 8, 0x68),
               'fnv_00cd2900::FUN_00cd2900_owner', 'DestroyIfFlagged'),
     RADIUS: (0xd69190, (0x20, 8, 0x28, 0x2c), 'FUN_00d691d0_Class', 'Destroy'),
@@ -25,6 +28,10 @@ ENTRIES = {
 
 # Pin only the helper groups. Fail closed if any matching code changes.
 GROUPS = {
+    VEHICLE: ('// VC9 adjustor thunk', 'template <class T>\ninline int indexOf',
+              '33d4baf9d0f0fab4f439b93eee2454bd8f1194eba90af106d327106756d0e3e8'),
+    STEP: ('// VC9 adjustor thunk', '// Inline definitions stay',
+           '3b428b38943a6c28fe6df50649af2259d8d3a935a4282bcfa07aaa44e758cacd'),
     CONTEXT: ('struct PrimaryBase\n', 'struct FUN_00cd1eb0_StandIn',
               '84836450070ea53ce8e71a2b545e97af5221c0bd820f13df93c51d56bbdb570c'),
     RADIUS: ('struct D69190Primary', 'namespace fnv_00d68c00 {',
@@ -37,15 +44,17 @@ GROUPS = {
 
 
 def viewer_deletion(text, path):
-    if path not in ENTRIES:
+    if path not in GROUPS:
         return text
-    base, offsets, owner, method = ENTRIES[path]
     start, stop, digest = GROUPS[path]
     first = text.index(start)
     end = text.index(stop, first)
     if sha256(text[first:end].encode()).hexdigest() != digest:
         raise ValueError('Review changed secondary bases: ' + path)
     text = text[:first] + text[end:]
+    if path == STEP:
+        return text
+    base, offsets, owner, method = ENTRIES[path]
     if path == INERTIA:
         tail = text[text.index('struct D67910Primary'):]
         if sha256(tail.encode()).hexdigest() != '51e6efbb7f73144d97ef9355e42eb1699ea5a63b8e472c705127950ffd21cf62':
@@ -53,7 +62,13 @@ def viewer_deletion(text, path):
         text = text[:-len(tail)]
     # Move the release after the actual destructor's class definition, so
     # the explicit nonvirtual call does not recurse through a deleting slot.
-    if path == CONTEXT:
+    if path == VEHICLE:
+        text = edit(text, 'namespace fnv_00d63e10 {\nhkMemoryRouter* __cdecl hkMemoryRouter_getInstance() throw();',
+                    'namespace fnv_00d63e10 {')
+        text = edit(text, '    void FUN_00d63cb0();', '')
+        text = edit(text, '    FUN_00d63cb0();',
+                    '    reinterpret_cast<::FUN_00d63cb0*>(this)->FUN_00d63cb0::~FUN_00d63cb0();')
+    elif path == CONTEXT:
         body = definition(text, 'void* FUN_00cd2900_owner::DestroyIfFlagged(')
         text = edit(text, body, '')
         text = edit(text, '    void FUN_00cd2690();', '')
@@ -113,7 +128,8 @@ void* FUN_00d67930::Destroy(unsigned flags)
     # allocator as the explicit entry. Read the two storage bytes after
     # teardown without accessing a member of an object whose lifetime ended.
     if path != INERTIA:
-        dtor = {CONTEXT: 'virtual ~FUN_00cd2690() throw();',
+        dtor = {VEHICLE: 'virtual ~FUN_00d63cb0() throw();',
+                CONTEXT: 'virtual ~FUN_00cd2690() throw();',
                 RADIUS: 'virtual ~FUN_00d690d0() throw();',
                 CENTRE: 'virtual ~FUN_00d6a0a0();'}[path]
         text = edit(text, dtor, dtor + '''
@@ -121,7 +137,10 @@ void* FUN_00d67930::Destroy(unsigned flags)
     {
         ReleaseViewerStorage(storage);
     }''')
-        call = {CONTEXT: 'hkMemoryRouter::getInstance().heap().blockFree(this, unk04);',
+        call = {VEHICLE: '''hkMemoryRouter* pHolder = hkMemoryRouter_getInstance();
+        hkMemoryAllocator* pAllocator = reinterpret_cast<hkMemoryAllocator*>(pHolder->m_heap);
+        pAllocator->blockFree(this, m_uSize);''',
+                CONTEXT: 'hkMemoryRouter::getInstance().heap().blockFree(this, unk04);',
                 RADIUS: 'hkMemoryRouter& holder = hkMemoryRouter::getInstance();\n        holder.heap().blockFree(this, allocationSize);',
                 CENTRE: '::hkMemoryRouter_getInstance().heap().blockFree(this, unk04);'}[path]
         text = edit(text, call, 'ReleaseViewerStorage(this);')
@@ -138,7 +157,7 @@ static void ReleaseViewerStorage(void* storage) noexcept
     {heap}.blockFree(storage, bytes[4] | (bytes[5] << 8));
 }}
 '''
-    size = {CONTEXT: 'unk04', RADIUS: 'allocationSize', CENTRE: 'unk04',
+    size = {VEHICLE: 'm_uSize', CONTEXT: 'unk04', RADIUS: 'allocationSize', CENTRE: 'unk04',
             INERTIA: 'm_usMemSizeAndFlags'}[path]
     text += f'''
 static_assert(offsetof({owner}, {size}) == 4);

@@ -9669,3 +9669,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions. Identical 1383 startup unresolved. CRT and standalone
   Gamebryo pass. Full game not linked. Next: D63DD0 vehicle viewer.
   Link log SHA256: bc70fadf93766668ebb8c3296b9c2c51180075601da4a60d1a7bb505631f8bbe.
+
+### 2026-12-27: Win32 vehicle viewer and ItemChange list ownership
+
+* D63DD0..D63E00 secondary entries subtract 20/08/28/2C hex and
+  forward to D63E10 with ret 4. Checked all four PC offsets, compiled
+  targets and preserved the vehicle step code in the alternate unit.
+  /Od and /O2 isolated tests pass for 22 viewer entries x four flags.
+* Removing the unrelated Parent fixture exposed a hidden reference in
+  730810. Its base now invokes the mapped 7240C0 initializer before SL
+  construction at +4. All 174 listbox mappings remain; the only changed
+  retained routine has identical code with a different constructor target.
+  Both optimization modes verified table order, fields and registration
+  with isolated boundaries; actual table data still needs resolution.
+* Strict Win32: 121 -> 120 duplicates (234 -> 231 reports),
+  116981 -> 116969 unresolved, no new names. Same 1383 startup unresolved.
+  No modular members affected. CRT and standalone Gamebryo pass. No game
+  link yet. Next: KD tree and world snapshot ThunkOwner collision.
+  Link log SHA256: 89b1779aa192b21c384c2bc7d1132e82b7e0481e3cc0c4ad310dbdc8370b0567.

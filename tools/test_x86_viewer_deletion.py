@@ -7,7 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import definition
-from x86_viewer_deletion import CONTEXT, RADIUS, CENTRE, INERTIA
+from x86_viewer_deletion import CONTEXT, RADIUS, CENTRE, INERTIA, VEHICLE, STEP
 
 
 # Observe calls at the teardown and allocator boundaries. The four
@@ -42,6 +42,7 @@ namespace fnv_00d6a0a0 {
 struct FUN_00d6a0a0 { ~FUN_00d6a0a0() { cleanup(this,3); } };
 }
 struct Viewer_d672 { void hkpRigidBodyInertiaViewer_dtor() { cleanup(this,4); } };
+struct FUN_00d63cb0 { ~FUN_00d63cb0() { cleanup(this,5); } };
 '''
 
 CASES = (
@@ -53,10 +54,13 @@ CASES = (
      'void* fnv_00d6a1f0::Owner::DestroyOwner('),
     (INERTIA, '00d678f0', (44,32,8,40), 'fnv_00d67930', 'FUN_00d67930',
      'void* FUN_00d67930::Destroy('),
+    (VEHICLE, '00d63dd0', (32,8,40,44), 'fnv_00d63e10', 'FUN_00d63e10_cls',
+     'FUN_00d63e10_cls* FUN_00d63e10_cls::Destroy('),
 )
 
 
 def run():
+    assert 'Parent::Parent()' not in source(STEP)
     text = HARNESS
     main = 'int main() {\n'
     for i, (path, addr, offsets, ns, name, method) in enumerate(CASES, 1):
