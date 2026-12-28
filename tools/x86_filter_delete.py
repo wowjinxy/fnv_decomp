@@ -7,6 +7,10 @@ GROUP = FILTER + 'group/hkpgroupfilter.cpp'
 CLASS = FILTER + 'group/hkpgroupfilterclass.cpp'
 NULL = FILTER + 'null/hkpnullcollisionfilter.cpp'
 WORLD = 'src/havok/physics/dynamics/world/hkpworld.cpp'
+UTIL = 'src/havok/physics/utilities/'
+DISABLED = UTIL + 'deprecated/disableentity/hkpdisableentitycollisionfilter.cpp'
+CONSTRAINED = UTIL + 'collide/filter/constrainedsystem/hkpconstrainedsystemfilter.cpp'
+STAGING = 'src/staging/blk_00e40000_o2.cpp'
 HEADER = '#include "fnv_win32_filter_delete.h"\n'
 ROUTER = '''#include "hkMemoryRouter.h"
 namespace FnvFilter {
@@ -52,6 +56,30 @@ FnvFilter::{owner}* FnvFilter::{owner}::destroy(unsigned flags)
 
 
 def filter_delete(text, path):
+    if path == DISABLED:
+        text = edit(text, '    void* DeleteInstance(unsigned char flags);\n', '')
+        text = block(text, 'void* __cdecl hkMemoryRouter_getInstance(void);',
+                     '// Empty function that takes an unsigned int argument',
+                     HEADER + ROUTER + 'static_assert(offsetof(hkpDisableEntityCollisionFilter, m_disabledEntities) == 0x34);\n'
+                     + primary('Disabled', 'destruct', 'DFF930'))
+        # E46880 enters with the listener subobject and passes that
+        # pointer, not the enclosing filter, to C9C670.
+        text = edit(text, 'entity->removeEntityListener(this);',
+                    'entity->removeEntityListener_00c9c670(static_cast<hkpEntityListener*>(this));')
+        return replace_models(text, '// sub ecx,8; jmp target  ==  MSVC adjustor thunk:',
+                              'df91e0cbfeb81575100b3fcf3e7f27e8bf16a943fe679f28122362e6d77975f2',
+                              entries('Disabled', [('DFF960', 8), ('DFF970', 12), ('DFF980', 16),
+                                                   ('DFF990', 48), ('DFF9A0', 20)]))
+    if path == CONSTRAINED:
+        text = block(text, 'struct FnvCpu_FUN_00dffb00_CpuAllocator\n',
+                     '// Keep the original inline owner calculation',
+                     HEADER + ROUTER + primary('Constrained', 'destruct', 'DFFB00'))
+        return replace_models(text, '// Adjustor thunk for FUN_00dffb30',
+                              'b03a904dcb5de8e295706fd513b3c37a7ac72b0ba31b4e72347b3b44a0b923d5',
+                              entries('Constrained', [('DFFB30', 8), ('DFFB40', 12), ('DFFB50', 16),
+                                                      ('DFFB60', 48), ('DFFB70', 20)]))
+    if path == STAGING:
+        return listener_bodies(text)
     if path == GROUP:
         text = block(text, 'struct FUN_00e48a80_struct\n', '// Local extension: the shared group header',
                      HEADER + '// E48A80\nvoid FnvFilter::Group::InitGroupFilterPointers()\n' + RESET)
@@ -73,3 +101,52 @@ def filter_delete(text, path):
                               entries('Null', [('C98310', 20), ('C98320', 8), ('C98330', 12), ('C98340', 16)]),
                               '#include <math.h>')
     return text
+
+
+def listener_bodies(text):
+    text = block(text, 'struct FUN_00c905b0_class {', 'extern int DAT_010e7874;',
+                 '#include "hkReferencedObject.h"\n')
+    text = block(text, 'struct FUN_00e46b80_class {', 'struct FUN_00e46e80 {', '''
+// E46B80: release the attached reference with the derived tables
+// still active, then restore the listener and filter interfaces.
+void FnvFilter::Constrained::destruct()
+{
+    primary = &DAT_010e7874;
+    collidable = &DAT_010e7868;
+    collection = &DAT_010e7854;
+    rayCollection = &DAT_010e7848;
+    ray = &DAT_010e783c;
+    listener = &DAT_010e781c;
+    if (reference)
+        reference->removeReference();
+    listener = &DAT_010cb1e4;
+    ray = &DAT_010c3b8c;
+    rayCollection = &DAT_010c3bac;
+    collection = &DAT_010c3b98;
+    collidable = &DAT_010c3b80;
+    primary = &DAT_0102e388;
+}
+
+''')
+    text = block(text, 'struct AllocationHeap {', 'struct CBase0 {', HEADER + ROUTER + '''
+static_assert(sizeof(hkArrayBase<hkpEntity*>) == 12);
+static_assert(offsetof(hkpEntity, m_extendedListeners) == 0x214);
+''')
+    text = edit(text, 'm_kActorEntries.m_data[i]->removeEntityListener(this);',
+                'm_kActorEntries.m_data[i]->removeEntityListener_00c9c670(static_cast<hkpEntityListener*>(this));')
+    return edit(text, '    HkArray_ClearAndRelease(m_kActorEntries);\n}', '''    auto& heap = FnvFilter::hkMemoryRouter_getInstance()->heap();
+    const unsigned cap = m_kActorEntries.m_iCapacityState;
+    m_kActorEntries.m_iElementCount = 0;
+    if (!(cap & 0x80000000u))
+        heap.bufFree(m_kActorEntries.m_data, (cap & 0x3fffffffu) * 4);
+    m_kActorEntries.m_data = nullptr;
+    m_kActorEntries.m_iCapacityState = 0x80000000u;
+}
+
+static_assert(sizeof(FUN_00e46900) == 0x40);
+static_assert(offsetof(FUN_00e46900, m_kActorEntries) == 0x34);
+void FnvFilter::Disabled::destruct()
+{
+    auto* owner = reinterpret_cast<FUN_00e46900*>(this);
+    owner->FUN_00e46900::~FUN_00e46900();
+}''')

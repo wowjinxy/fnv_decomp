@@ -10705,3 +10705,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_filter_delete: /Od and /O2 exercised all eight interior adjustments and flags 0..3, checking writes, owner, unsigned size, canaries and release order. COFF: both sets of four entries call their own primary, no changed retained bodies across 4 units. None in tested libraries. CRT checks and independent Gamebryo 14 (0/0) passed.
 * Strict 3,020-input link: 115,901 -> 115,875 unresolved (-26, none new); 146,419 mentions; 1 duplicate name, 12 -> 10 LNK2005. Startup unchanged at 1,388. Still fails LNK1120. Next: listener-bearing filters at DFF930 and DFFB00.
   Link log SHA256: 68cb41539ae841679c643c9f3e4539025459a2023ae0b1592b085158f62fc6dc.
+
+### 2026-12-28: Win32 collision filter listener deletion
+
+* DFF960..9A0 -> DFF930 -> E46900 and DFFB30..70 -> DFFB00 -> E46B80. Preserve the +30h listener distinct from the four filter interfaces, the +34h array vs reference, and blockFree(size word +4) after cleanup. E46880 and E46900 pass the listener to C9C670. E46900 tests membership before removal, clears the array, and uses bufFree on owned storage. E46B80 calls the native hkReferencedObject::removeReference before restoring base tables. Table data remains unresolved.
+* Rebuilt 7 non-archive units. COFF: no retained-body differences outside the entity callback target and E46900. test_x86_filter_listener and test_x86_filter_delete passed /Od and /O2 with instrumented dependencies (including absent listener, repeat entity, reference, borrowed/owned capacity, release order, flags 0..3). CRT and independent Gamebryo 14 checks passed (0/0).
+* 3,020 inputs: strict Win32 115,875 -> 115,841 unresolved (-34, none added); 146,383 mentions, one duplicate name, 10 -> 8 LNK2005, same 1,388 startup stops. Still LNK1120. Next: broad-phase border.
+  Link log SHA256: b0fa6e72eca80eb305b23e1d37bdfc0d03d91699a110608c67f56b94becaa766.

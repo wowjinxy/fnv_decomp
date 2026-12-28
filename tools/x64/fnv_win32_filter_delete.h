@@ -4,6 +4,7 @@
 // Prefix shared by E48A80 and CFA860. Other fields of the live filters
 // are outside this destruction view; in particular this is NOT the size
 // to pass to the heap.
+class hkReferencedObject;
 namespace FnvFilter {
 struct Prefix {
     int* primary;
@@ -25,6 +26,22 @@ struct Group : Prefix {
 struct Null : Prefix {
     void destruct();
     Null* destroy(unsigned flags);
+};
+
+struct ListenerPrefix : Prefix {
+    unsigned int padding[6];
+    int* listener;
+};
+static_assert(offsetof(ListenerPrefix, listener) == 0x30);
+struct Constrained : ListenerPrefix {
+    hkReferencedObject* reference;
+    void destruct();
+    Constrained* destroy(unsigned flags);
+};
+static_assert(offsetof(Constrained, reference) == 0x34);
+struct Disabled : ListenerPrefix {
+    void destruct();
+    Disabled* destroy(unsigned flags);
 };
 
 // Each secondary entry is called with the corresponding interior address.
