@@ -1,7 +1,7 @@
 """Run radial-blur destruction against recording pointer, base and heap boundaries."""
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
-from x86_blur_entries import BLUR, SHADER, TEXTURE
+from x86_blur_entries import BLUR, SHADER, TEXTURE, FILTERS
 
 
 def run():
@@ -12,6 +12,17 @@ def run():
     texture = source(TEXTURE)
     fog = b[b.index('struct FUN_00b8d580_Class {'):b.index('void FUN_00c03a20();', b.index('struct FUN_00b8d580_Class {'))]
     fog += b[b.index('// B8D4D0 restores'):b.index('struct Header6c\n')]
+    filters = ''
+    tests = ''
+    for addr, shader, effect in FILTERS:
+        i = b.index(f'namespace filter_{addr:08x} {{')
+        filters += f'int DAT_{shader:08x}, DAT_{effect:08x};\n' + b[i:b.index('\n}\n}', i) + 5]
+        tests += f'''
+        step = 0;
+        new (base) FUN_00c03a20_cls{{}};
+        assert(reinterpret_cast<filter_{addr:08x}::EffectEntry*>(base+0x6c)->destroy(flags)==base);
+        assert(step==4+(flags&1) && memory[0xd0]==42);
+'''
     check('blur_entries', r'''
 #include <cassert>
 #include <cstddef>
@@ -33,7 +44,7 @@ struct NiMemObject {
         assert(p == base && size == 0xd0 && step++ == 4);
     }
 };
-''' + base + owner + entry + FOG_TEST + texture[texture.index('struct RenderedGetterB63D\n'):] + fog + r'''
+''' + base + owner + entry + filters + FOG_TEST + texture[texture.index('struct RenderedGetterB63D\n'):] + fog + r'''
 void ReturnManagerB63D::BSTextureManager_ReturnRenderedTexture(unsigned id) {
     assert(id == 53 && ++returned == 1 && !step);
 }
@@ -68,6 +79,7 @@ int main() {
         assert(!slots[2] && !tex->effective && tex->size==3 && tex->capacity==3);
         assert(returned == (flags & 1) && disposed == 2 * !!flags);
         assert(step == 4 + (flags & 1) && memory[0xd0]==42);
+''' + tests + r'''
     }
 }
 ''')

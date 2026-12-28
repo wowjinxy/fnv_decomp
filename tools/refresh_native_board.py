@@ -79,7 +79,13 @@ def project(folder, expected_hash):
     missing = report['unresolved']
     dup = report['duplicate_definitions']
     diagnostics = report['diagnostics']
-    require(set(diagnostics) == {'LNK2001', 'LNK2019', 'LNK2005', 'LNK1120'}
+    # No duplicate definitions means LINK omits LNK2005 entirely.
+    expected = {'LNK2001', 'LNK2019', 'LNK1120'}
+    if dup:
+        expected.add('LNK2005')
+    require(set(diagnostics) == expected
+            and diagnostics.get('LNK2005', 0) == sum(dup.values())
+            and diagnostics['LNK2001'] + diagnostics['LNK2019'] == sum(missing.values())
             and diagnostics['LNK1120'] == 1 and not missing.keys() & dup.keys()
             and raw.rstrip().endswith(f'LNK1120: {len(missing)} unresolved externals'.encode())
             and not (folder / 'FalloutNV-x86.exe').exists(), 'not a complete blocked strict Win32 link')

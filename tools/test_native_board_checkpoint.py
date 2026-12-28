@@ -9,6 +9,24 @@ import refresh_native_board as board
 
 
 class Checkpoint(unittest.TestCase):
+    def test_duplicate_free_link(self):
+        prefix = (b'a.obj : error LNK2001: unresolved external symbol _foo\n'
+                  b'b.obj : error LNK2019: unresolved external symbol _bar referenced in function _main\n')
+        duplicate = b'c.obj : error LNK2005: _baz already defined in a.obj\n'
+        final = b'FalloutNV-x86.exe : fatal error LNK1120: 2 unresolved externals\n'
+        with TemporaryDirectory() as tmp, patch.object(board, 'recipe', return_value=([], {})), \
+                patch.object(board, 'startup_frontier', return_value={'stops': []}):
+            def read(data):
+                (Path(tmp) / 'link.log').write_bytes(data)
+                return board.totals(board.project(Path(tmp), board.digest(data)))
+            self.assertEqual(read(prefix + final)['duplicates'], 0)
+            self.assertEqual(read(prefix + duplicate + final)['duplicate_occurrences'], 1)
+            for invalid in (prefix, prefix + duplicate, prefix + final + final,
+                            prefix + b'c.obj : error LNK2005: unknown\n' + final,
+                            prefix + final.replace(b'2 unresolved', b'1 unresolved')):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    read(invalid)
+
     previous = '### Earlier Win32\n  Link log SHA256: ' + 'a' * 64 + '.'
     log = b'test link'
     entry = '\n\n### Next Win32\n  Link log SHA256: ' + board.digest(log) + '.'

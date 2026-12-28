@@ -118,6 +118,55 @@ ImageSpaceBlurShader::ImageSpaceBlurShader() {
 '''
 
 
+# Primary, shader table, effect table. Each following +30h entry
+# subtracts 6Ch. Keep the original declarations (including C linkage).
+FILTERS = (
+    (0xb8d6c0, 0x10b06c0, 0x10b06a0), (0xb8d810, 0x10b0860, 0x10b083c),
+    (0xb8d950, 0x10b0a00, 0x10b09dc), (0xb8daa0, 0x10b0b98, 0x10b0b78),
+    (0xb8dbf0, 0x10b0d40, 0x10b0d1c), (0xb8dd40, 0x10b0ec0, 0x10b0e9c),
+    (0xb8de90, 0x10b1040, 0x10b101c), (0xb8dfe0, 0x10b11c0, 0x10b119c),
+    (0xb8e130, 0x10b1340, 0x10b1320), (0xb8e280, 0x10b14c0, 0x10b14a0),
+)
+
+
+def filter_entries(text):
+    begin = text.index('namespace fnv_00b8d6f0 {')
+    end = text.index('// B8EE10:', begin)
+    if sha256(text[begin:end].encode()).hexdigest() != 'ad2268af7ec550da09c5a74dc1dbec1ab830d955830257bb23b4a7d7ab9e9507':
+        raise ValueError('Review blur effect adjustment models')
+    text = text[:begin] + text[end:]
+    originals = []
+    for address, shader, effect in FILTERS:
+        start = text.index(f'struct FUN_{address:08x}_')
+        stop = text.index('\n}\n', start) + 3
+        originals.append(text[start:stop])
+        text = text[:start] + f'''
+void DestroyImageSpaceShader_C03A20(void*);
+namespace filter_{address:08x} {{
+struct ShaderEntry {{ void* destroy(unsigned); }};
+struct EffectEntry {{ void* destroy(unsigned); }};
+// @fnv 0x{address:08x}
+void* ShaderEntry::destroy(unsigned flags) {{
+    auto* bytes = reinterpret_cast<unsigned char*>(this);
+    *reinterpret_cast<int**>(bytes) = &DAT_{shader:08x};
+    *reinterpret_cast<int**>(bytes + 0x6c) = &DAT_{effect:08x};
+    DestroyImageSpaceShader_C03A20(this);
+    if (flags & 1)
+        NiMemObject::operator delete(this, 0xd0);
+    return this;
+}}
+// @fnv 0x{address+0x30:08x}
+void* EffectEntry::destroy(unsigned flags) {{
+    auto* owner = reinterpret_cast<unsigned char*>(this) - 0x6c;
+    return reinterpret_cast<ShaderEntry*>(owner)->destroy(flags);
+}}
+}}
+''' + text[stop:]
+    if sha256(''.join(originals).encode()).hexdigest() != '3baf3c565a91bd6a4c7a54899640e5d2de72bd579bdab5aae9b359f86957565a':
+        raise ValueError('Review blur deleting entries')
+    return text
+
+
 def blur_entries(text, path):
     if path == BRIGHT + '_blur_reload_support.h':
         return edit(text, '    ImageSpaceEffectShader();', '    ImageSpaceEffectShader();' + BRIGHT_LAYOUT)
@@ -163,5 +212,5 @@ struct FUN_00b8fba0_class
     if (aiFlags & 1)
         NiMemObject::operator delete(this, 0xd0);''')
     return '#include "NiMemObject.h"\n' + block(
-        text, '// FUN_00b8fbd0 : 8-byte MSVC adjustor thunk.',
+        filter_entries(text), '// FUN_00b8fbd0 : 8-byte MSVC adjustor thunk.',
         'struct S_Base1\n{\n    virtual void FUN_00b8fd30();', ENTRY)

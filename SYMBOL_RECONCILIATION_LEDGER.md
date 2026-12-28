@@ -10761,3 +10761,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_bright and test_x86_blur_entries passed /Od and /O2 (all tap counts, primary/secondary release, live references, base order and sized delete; renderer and allocator boundaries instrumented). Two non-archive units. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 distinct objects, unchanged linker options: 115,732 -> 115,696 unresolved (-36, none added), 146,235 mentions; 1 -> 0 duplicate names and reports. Same 1,388 startup blockers. Still LNK1120, no game image. Not an x64 result. Next: shape viewer and remaining unresolved dependencies.
   Link log SHA256: 7d2c80d2a06476cc20e014006cb2ace32d8e90dcdae3f0f653a9e12676fc515e.
+
+### 2026-12-28: Win32 additional shader cleanup and zero-duplicate reporting
+
+* B8D6C0..B8E2B0: 10 PC primaries and 10 secondary entries. Verified both table relocations per owner, -6Ch adjustment, common C03A20 cleanup and conditional D0h AA1460 heap free. Preserved 477 other bodies. No archive inputs changed.
+* test_x86_bright and test_x86_blur_entries passed /Od and /O2, including flags 0..3 and all 10 new effect entries. CRT and standalone Gamebryo 14 passed 0/0. Five board tests passed. The publisher now expects LNK2005 only when duplicates exist, checking occurrence counts as well as the fatal summary and hash.
+* Strict Win32 3,020 inputs: 115,696 -> 115,665 unresolved (-31, none added); 146,204 mentions. Still 0 duplicate names and reports. Same 1,388 startup blockers. LNK1120 remains. Next: shape viewer ownership and dependent calls.
+  Link log SHA256: 96d3f711140e9bb26bd0378a9c723e6bf77a541007f4ce78ed10428a0d7aeac2.
