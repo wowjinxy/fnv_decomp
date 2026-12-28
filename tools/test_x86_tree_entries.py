@@ -3,11 +3,12 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from build_x64 import find_msvc
+from build_x64 import ROOT, find_msvc
 from test_aabb_index import unit
 from test_vector_checks import release_image
 from x86_curve_owners import definition
 from x86_tree_entries import BRANCH, DISPLAY, RTM, STAGE
+from x86_display_capsule import CTOR
 
 
 def run():
@@ -20,11 +21,12 @@ def run():
 #include <cstring>
 #include <new>
 #include <xmmintrin.h>
+#include "fnv_win32_capsule_layout.h"
 alignas(16) unsigned char storage[176];
 int calls;
-struct hkMemoryRouter {
-    static hkMemoryRouter& getInstance() { static hkMemoryRouter r; return r; }
-    hkMemoryRouter& heap() { return *this; }
+struct TestRouter {
+    static TestRouter& getInstance() { static TestRouter r; return r; }
+    TestRouter& heap() { return *this; }
     void* blockAlloc(int bytes) {
         assert(bytes==144 && !calls);
         ++calls;
@@ -32,8 +34,12 @@ struct hkMemoryRouter {
     }
 };
 '''
-    code += definition(display, 'struct FUN_00d22dc0\n') + ';\n'
-    code += definition(display, 'void* FUN_00d22dc0::operator new(') + '\n'
+    assert 'FnvPhysics::createCapsule(&a, &b, out.unk04, 6, 1)' in display
+    assert 'FnvPhysics::capsuleMesh(sub)' in display
+    # Check the allocation write in isolation; test_x86_display_capsule checks
+    # the actual layout, constructor, dispatch, and sized deletion together.
+    allocation = definition(unit(CTOR), 'void* FUN_00d22dc0::operator new(')
+    code += allocation.replace('hkMemoryRouter::getInstance()', 'TestRouter::getInstance()') + '\n'
     # Only the constructors used below: omit unrelated transform operations.
     code += branch[branch.index('struct BranchPoint\n'):branch.index('    void Normalize_00b12790(')] + '};\n'
     start = branch.index('struct CRotTransform //')
@@ -70,6 +76,7 @@ int main() {
         for mode in ('Od', 'O2'):
             exe = work / (mode + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
+                            '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
                             'entry.cpp', '/Fe:' + str(exe)], cwd=work, env=env, check=True)
             subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
             release_image(exe)

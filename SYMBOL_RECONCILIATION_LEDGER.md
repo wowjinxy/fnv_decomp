@@ -10859,3 +10859,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two objects outside the archives. Verified all 16 references including three inlined lock helpers, the 11-byte wrapper with its import relocation, and preserved caller instructions. test_x86_atomic_exchange now uses the production thread wrapper. /Od and /O2 passed the two live thread IDs, repeat lock ownership, contention and interlocked operations. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,523 -> 115,521 unresolved (-2, none added), 146,039 mentions. Zero duplicates. Startup 1,386 -> 1,385 (-1, none added). Still LNK1120. Next: capsule display construction and native stream dispatch.
   Link log SHA256: c6077931c29fd87d1b29f1a6f23b1dd8552f5d3dcf915bcd861bfdfd0fbcc602.
+
+### 2026-12-28: Win32 Havok capsule and the five transformed display packets
+
+* DDFFFD, CAB1B0 and DDAF7C use D22DC0 (90h type 8; 010CE2CC). Retain the sized heap allocation and the reference slots. D22D70 is virtual, not the nonvirtual guess: DA16D0 receives height (+88) then sides (+84), transform at +10 and hkGeometry*& at +8. D22DB0 returns immediately. Verified the unit Z constant at 010C71A0. CAB1B0 keeps its mesh callback and thread context.
+* Verified all five stream relocations for DDAE27/DDAECE/DDAF7C/DDB015/DDB058: construct the display, publish, then copy four 16-byte vectors at +10 per DDAE2C/C6CD60. Retained the PC endpoint order for each caller.
+* Six objects outside the archives. Verified allocation and table relocations. test_x86_display_capsule /Od and /O2 exercised production DA16D0, 6x1 and controlled 8x3 stream input, nonidentity transform, coincident endpoints, radii, directed edge pairs, temporary storage and deletion. Tree, box, convex, sphere, cylinder, builder and island tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,521 -> 115,510 unresolved (-11, none added), 146,027 mentions. Zero duplicates. Same 1,385 startup blockers. Still LNK1120. Next: verify CompareAndSwapEx at 4491C0 and the remaining Gamebryo property-state startup path.
+  Link log SHA256: 188e7b6e7e4bda702035e84003c82112bc765f7440d1465f99859a5326fd5aac.
