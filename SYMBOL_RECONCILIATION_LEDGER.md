@@ -10635,3 +10635,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 recording endpoint: 64 iterations per mode with identity, valid/unknown/null-output queries and unsigned reference results. Not a media playback test. Outside modular archives. CRT and standalone Gamebryo 0/0 passed.
 * Strict Win32: 116081 -> 116071 unresolved (146838 mentions), 32 -> 31 duplicate reports on one remaining generic constructor, identical 1388 startup blockers, zero additions. No game image yet. Next: alchemy and ingredient flag access.
   Link log SHA256: c2673378c4e99ef4e6fdf7eca5c4899739b439b62ce6a65ec6d787bed9d55bf1.
+
+### 2026-12-28: Win32 MagicItem automatic calculation flags
+
+* 403A40/403A50/40A110 each subtract 30h. Preserve 4029F0 -> 402A20 and 409A70 -> 409AA0 (inverted mask 1, distinct BC/A0 bytes). 4029B0 reads through 4029D0. PC verification also covers 403671, 402AA1, 402AEF and nine calls in MagicCaster and ValueModifierEffect. The 403A60 model destructor still needs separate work.
+* Rebuilt 12 units, including unchanged shared-header consumers. /Od and /O2: 256 starting bytes, repeated writes, adjacent bytes, masks, plus form secondary and creature save/load regressions passed. No modular members. CRT and Gamebryo (0/0) passed.
+* Strict Win32: 116071 -> 116057 unresolved (146823 mentions); 31 -> 29 reports on one duplicate name; 1388 identical startup blockers; no additions. Next: ARMA and shared legacy form save flags.
+  Link log SHA256: 502cb6dc7e41aa028fc338b2d6b8d7a241ce169a24d32cb63330a0e065820f28.

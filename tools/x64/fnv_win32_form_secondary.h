@@ -9,6 +9,7 @@ struct MovableStaticModelEntry {
 };
 struct IngredientMagicEntry {
     bool InverseFlagOne();
+    void setAutoCalc(bool value);
 };
 
 struct ActorSpellEntry {
