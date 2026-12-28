@@ -10838,3 +10838,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five objects outside the 22 libraries. No mapped definition lost. Verified factory calls, five table slots and both transform targets. test_x86_display_box /Od and /O2 passed a nonidentity transform, wire order, buffer reuse, corner order, triangle winding, material and sized release. Sphere, convex, builder, array, registry and island-viewer tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,544 -> 115,538 unresolved (-6, none added), 146,070 mentions. Zero duplicates. Same 1,388 startup blockers. Still LNK1120. Next: D58510 cylinder (010D0F84, type 9) versus D22DC0 capsule (010CE2CC, type 8); the two 90h displays have different mesh slots.
   Link log SHA256: e603baf21f1c4c694c14f59acad5592056a36afb658a7b9e8750cf9471518f39.
+
+### 2026-12-28: Win32 Havok cylinder constructors and closed solid geometry
+
+* PC DE388D and DE006C call D58510 with distinct endpoint/radius inputs. Table 010D0F84 is hkDisplayCylinder, type 9, 90h, two endpoints at +60/+70, radius +80 and integer subdivisions +84/+88. It uses D58500 (ret 8) and D58590, not the capsule mesh. Shared the real heap, C908C0 array reserve and CB2450 axis rotation. Checked the three basis vectors and splatted -0.5 directly against the PC constants.
+* Four objects outside the 22 libraries; no mapped definitions lost. Verified the five slots and both caller relocations. test_x86_display_cylinder /Od and /O2 passed three axis orientations, one through three height segments, radius, cap centers, directed edge pairing, triangle bounds and sized release. Box, convex, sphere, shape builder, collision accessor and island viewer tests passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,538 -> 115,529 unresolved (-9, none added), 146,059 mentions. Zero duplicates. Same 1,388 startup blockers. Still LNK1120. Next: capsule DDFFFD -> D22DC0, D22D70 -> DA16D0 including the transform and output pointer.
+  Link log SHA256: 2bb69a1e19e116a0e316aef58c1dbea45ebc50909d39696134937622b758a44a.
