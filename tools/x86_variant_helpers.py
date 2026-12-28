@@ -5,6 +5,7 @@ from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
 from x86_havok_listeners import havok_listeners
 from x86_fixed_string import fixed_string
+from x86_pointer_lifetime import pointer_lifetime
 
 
 TRACK = 'src/havok/animation/animation/animation/util/hkatrackanalysis'
@@ -325,6 +326,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = pointer_lifetime(text, path)
     text = fixed_string(text, path)
     text = havok_listeners(text, path)
     if path in (PAIR_SORT + '_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp',

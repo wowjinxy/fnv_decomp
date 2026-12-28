@@ -9381,3 +9381,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   1383 (7203 -> 7205 sections). Still LNK1120. Next: NiPointer
   lifetime and remaining empty-string data aliases.
   Link log SHA256: 4e0614bb5522d162ecf0993d325f82cfb4bc284e4663949680f23fb030a715ed.
+
+### 2026-12-27: Win32 NiNode destruction and NiAVObject assignment
+
+* PC 0045CEC0 null-checks then calls 00401970. PC 0066B0D0 checks
+  identity, releases the old reference, stores the new pointer and
+  calls 0040F6E0 if non-null. All 3020 inputs inspected: 14 destructor
+  and 7 raw assignment emitters before this change. Mapped 387/1499
+  now explicitly instantiate the corresponding shared template members.
+  Preserve external mover pathing destructors. Update 29/1433 and
+  particle users 1469/1577 to match. Unit 205 now clears only, as at
+  00BD8FEA..00BD9062, without supplying an incomplete assignment.
+* Seven objects rebuilt; no previously present mapped entries lost.
+  Resolved relocation targets including string literals checked; only
+  the grass destructor changed among retained routines. Four clears
+  before Reset, offsets 0,4,12,8. test_x86_pointer_lifetime /Od /O2
+  passed null, identity, release-before-store and acquire-after-store.
+* Rebuilt BSCore/BSShader in mod27zuv, BSMenu mod27zur, others mod27zsb:
+  255 combinations unchanged, no duplicates. With ni27se: 5484/0.
+  Standalone Gamebryo 0/0. CRT checks passed. Strict ncmp27zus -> zuv:
+  185 -> 183 duplicate names (319 -> 317 reports); 117048 unresolved
+  (149101 mentions), startup 1383 unresolved unchanged, 7205 sections.
+  No additions; LNK1120 remains. Next: pixel shader and GPU ownership.
+  Link log SHA256: 76a00f4f4f9e4085b3541e03c50c4c48df93a14d7b0054f843fef34a1ee72778.
