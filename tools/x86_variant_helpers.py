@@ -25,6 +25,7 @@ from x86_grid_owners import grid_owners
 from x86_inline_string import inline_string
 from x86_all_contacts import all_contacts
 from x86_menu_strings import menu_strings
+from x86_ragdoll import ragdoll
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -395,6 +396,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = ragdoll(text, path)
     text = menu_strings(text, path)
     text = all_contacts(text, path)
     text = contact_refs(text, path)

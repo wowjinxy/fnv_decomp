@@ -10487,3 +10487,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   116331 -> 116319 (147119 mentions). No additions, startup unchanged at
   1388. No full EXE. Next: ragdoll construction and culling state.
   Link log SHA256: fb1b25c0109591f196d9174d3af7d7b9f2e7c7c2c19c2a52b9edbb8cf5e9af1e.
+
+### 2026-12-28: Win32 ragdoll extra-data lifetime and copy
+
+* 0041D490, 0041D5B0 and 0041547D construct one 14h record (004D9330):
+  count byte, pointer at 4 and rotation at 8. Copy, creation and load
+  allocate 1Ch transforms (0055A400 initializes two points). Retained
+  004D9800 -> 004DA340 / 004DA010 / 004D9BD0(false) and rebuild on failure.
+  00439090 negates ordered XYZ equality, then 004D9780 compares bone bytes.
+* PC table 01015C48 and COFF: deleting destructor then comparison override.
+  Mapped shell entries replaced by the actual class methods, including
+  00432CE0 -> 00432D10 -> 00432DA0 -> 004D9380. Verified both flags-based
+  deleting helpers, base cleanup and three ctor consumers. Original chunk
+  size arithmetic and reinitialization on an empty walk remain as in PC;
+  invalid inputs and scene/save runtime are not tested.
+* Final rebuild: 9 affected units plus 5 Havok pivot units with distinct
+  headers; no changed pivot code or referenced string contents.
+  test_x86_ragdoll and test_ragdoll_pivots /Od and /O2 passed including
+  deep copy, virtual comparison and release via base. BSCore mod27zzb:
+  255 combinations duplicate-free with identical missing sets, eight
+  5559, combined 5452. CRT and standalone Gamebryo 14 passed.
+* Strict zyz -> zzb: 11 -> 10 duplicate names (56 -> 55 reports),
+  116319 -> 116303 unresolved, 147099 mentions. No additions, startup
+  unchanged at 1388. No full EXE. Next: secondary debug-display entries.
+  Link log SHA256: b725e706fc71140072f5d645bca02832c088d35588356f3ae7e77af45bad040e.
