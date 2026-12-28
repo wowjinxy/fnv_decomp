@@ -10789,3 +10789,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Both objects compiled. Verified the five COFF tables and secondary adjustments. Fresh test_x86_island_viewer /Od and /O2 exercised native registration, option selection, real listener arrays on two empty worlds, reverse world/map release and all five delete interfaces, instrumenting display events and heap frees. test_x86_viewer_worlds and test_x86_shape_display passed both modes. CRT and standalone Gamebryo 14 passed 0/0. Neither object in the libraries.
 * Strict Win32 3,020 inputs: 115,636 -> 115,592 unresolved (-44, none added), 146,128 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains; no in-game render. Next: geometry error stream, property removal and simulation time readers.
   Link log SHA256: e21f24d1dd632bb22dc1afad6e9643f77c0446442cd746312d401c4ed12f962c.
+
+### 2026-12-28: Win32 shape and radius motion, removal and diagnostics
+
+* D653F0 and D68970 use C91020 (+08 then +14, not PSI) and C86490 (body +E0; sweep +50) with the existing CF22D0 interpolation and CB2D90 rotation. D65AD0 now removes the selected property via CD2A50, releases by C905B0 and reports invalid geometry via the in-place CB1600/CC01C0/CC00E0 stream. Checked both diagnostic strings against PC 10D196C / 10D1B18 and verified COFF stream calls.
+* Seven objects, outside modular archives. Only four retained COFF routines changed; no lost mapped definitions. test_x86_viewer_motion /Od and /O2: real shape synchronization at world and override times, alternate key, quarter-turn with local offset, bounds, first matching property, full pair, absence and stable ordering. Shape display, viewer worlds, island viewer passed both modes. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,592 -> 115,579 unresolved (-13, none added), 146,115 mentions. Zero duplicate names or reports. Same 1,388 startup blockers. LNK1120 remains. Next: shape builder environment and display-geometry ownership.
+  Link log SHA256: ae59c1c3e63b11c5c106d6c5723dbf3221d82bef3ab4a1a4e7cf7c4531ed371d.
