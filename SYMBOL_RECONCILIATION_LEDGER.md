@@ -10747,3 +10747,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_trap_delete /Od and /O2 exercised all three entries, ordered trigger/reference/zone cleanup, actual NiRefObject decrement, detached tails, flags 0..3 and bounds. Instrumented free and zone/trigger payload destructors; no in-game claim. Leaf implementations and table data still outstanding. Four non-archive units. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,762 -> 115,740 unresolved (-22, none added); 146,282 mentions. One duplicate name, 3 -> 2 reports. Same 1,388 startup blockers. Still LNK1120. Next: shape display viewer and shader deletion.
   Link log SHA256: 565e790d1595286c94959b3492153f0f379cbe916de17feef159ee506480b569.
+
+### 2026-12-28: Win32 volumetric fog texture return
+
+* B8D430 subtracts 6Ch before B8D580, not a generic texture delete. B8D4D0 restores both tables, calls the BSShader B63D10 provider, destroys and frees the third texture wrapper, updates the array as BA3AA0 and enters C03A20. AA1460 gets the complete D0h owner only when bit zero is set.
+* test_x86_blur_entries /Od and /O2 passed including rendered, absent and unbacked textures, reference and base order, array bookkeeping and sized free at instrumented boundaries. COFF: all 28 retained BSShader bodies unchanged. Rebuilt 106-member BSShader: all 255 combinations same sets, no duplicates; eight 5,547, combined 5,440. CRT and standalone Gamebryo 14 passed 0/0.
+* Strict Win32 3,020 inputs: 115,740 -> 115,732 unresolved (-8, none added); 146,273 mentions. One duplicate name, 2 -> 1 report. Same 1,388 startup blockers. Still LNK1120. Next: bright-pass blur variant ownership.
+  Link log SHA256: 95c5fc238a746ffbb511154e3d36ee0a6d9f4d4d4e11c5e0a7814c3719044248.
