@@ -10607,3 +10607,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * D4BDF0 -> D4BE00 subtracts 10h; D4B400 releases child references in order, followed by the child pointer buffer, D4BD60 ushort and 56-byte record arrays, and the shape collection base. Shared inherited layout checks +34h, +40h, +60h and size at +4. Kept the D4B400 virtual destructor and secondary entry in the final COFF and verified the new base destructor is virtual.
 * Recording heap /Od and /O2 cover all 32 flag/ownership combinations, exact byte counts and callback order. No archive members changed. CRT and Gamebryo 0/0 passed. Strict Win32: 116132 -> 116128 unresolved, 146896 mentions, 37 -> 36 duplicate reports, same single duplicate name and 1388 startup blockers. No new names. Next: phantom viewer world callbacks. No functional game executable yet.
   Link log SHA256: 10922cc88f68f3a7104a81521977488a2425c17dc56f257fb059510564e7b2d6.
+
+### 2026-12-28: Win32 phantom viewer listener lifetime
+
+* D66770 returns the process at +8 of the 3Ch viewer. Restore D66430/D66490 and world iteration (D66330) via context +6Ch. D662C0 and D66250 register/remove +28h then +2Ch before enumerating existing phantoms. COFF checks confirm the four deleting entries adjust by 8/20h/28h/2Ch; preserve the +0Ch view for D667B0. D66B06 and both D66699/D666AC reads now reference the existing process registry slot 01268FF0, not separate namespaced data. The first trial accidentally redefined that slot; this link has no extra owner.
+* /Od and /O2 test the generated factory, callbacks and teardown with recording endpoints: absent context, two worlds, empty and populated arrays, exact event order and process deletion. Not a rendering test. No archive members changed; CRT checks and standalone Gamebryo (0/0) passed.
+* Strict Win32: 116128 -> 116100 unresolved (146867 mentions), 36 -> 35 duplicate reports on one generic constructor name, no additions, same 1388 startup blockers. No executable yet. Next: AABB tree removal listener entries.
+  Link log SHA256: 38d16fb4467380cb011eee9973c21ad29238fdd84c5b92b1d88658b689b41d8a.
