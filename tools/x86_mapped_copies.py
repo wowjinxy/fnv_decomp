@@ -8,6 +8,22 @@ from x86_doors import edit
 # Pin the variant body so an independently changed implementation must
 # be reviewed. Each corresponding mapped owner stays in the native build.
 COPIES = {
+    # retained in hkgpmesh.cpp
+    'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh_ehsc_noehsc_variant.cpp': (
+        'FUN_00e21e30::FUN_00e21e30()',
+        'ef82e0e22b1b75eff5ba39312dba1dbb86e10c2829bb9fd017c3c09077dc8ca4'),
+    # retained in hkgpmesh.cpp
+    'src/havok/common/internal/geometryprocessing/mesh/hkgpmesh_ehsc_noehsc_variant_rtm_variant.cpp': (
+        'FUN_00e21e30::FUN_00e21e30()',
+        'ef82e0e22b1b75eff5ba39312dba1dbb86e10c2829bb9fd017c3c09077dc8ca4'),
+    # retained in hkpcontinuousgsk_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp
+    'src/havok/physics/internal/collide/gjk/continuous/hkpcontinuousgsk_gs_nogs_variant_rtm_variant.cpp': (
+        '__forceinline int hkVector4::getInt24W() const',
+        'e232311107f767deacd6c1d988327b62ddff2eb411335c2210e030ab5e4d2fe2'),
+    # retained in blk_00b00000_od.cpp
+    'src/staging/blk_00b00000_od_ob1_variant.cpp': (
+        'inline Mat3 Mat3::Multiply(const Mat3& rhs) const',
+        'fae1ce97d59fee9b60e1fc30a4bffda7d8295778018f88a8d88c0b33347a085a'),
     # Both null-return placeholders conflict with fnv_native_obstacles.inl.
     # 9AFC30 reads a buffer at +8; 9AFC50/70 read a count at +14.
     # 458B50 forwards to 559450, which returns the first word in both cases.
@@ -171,6 +187,16 @@ HELPERS = (
 
 
 def mapped_copies(text, path):
+    if path == 'src/fallout/ai/baseprocess.h':
+        # baseprocess.cpp already owns 8D0540. Keep the other packet methods.
+        return edit(text, '''static const int kCalculateMoveModeValue1 = 257;
+
+// @fnv 0x008d0540
+unsigned int BaseProcess::GetAttackChance(Actor* argument0, float argument1, float argument2, float argument3, bool argument4,
+                                 bool argument5) const
+{
+    return kCalculateMoveModeValue1;
+}''', '')
     if path == 'src/bsmenu/tiletext.cpp':
         text = edit(text, definition(text, 'inline Font* FontManager::GetFont('), '')
         return edit(text, 'data ? data->GetFont(entry) : 0', 'data ? data->pFont[entry] : 0')

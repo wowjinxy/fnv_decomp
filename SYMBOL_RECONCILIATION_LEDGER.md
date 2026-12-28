@@ -9620,3 +9620,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved, no additions; startup unresolved unchanged at 1383.
   No runnable link. Next: reconcile the remaining variant thunks.
   Link log SHA256: 0978aac1c94401cb20580114d645e9011ff626d2922f30c8a32b8695ce2e0f28.
+
+### 2026-12-27: Win32 attack chance, triangle shape, vector and matrix
+
+* Retain the mapped 8D0540 and B12940 definitions. Keep getInt24W
+  in the GSK variant owning the non-inline copy. Both triangle shape
+  variant constructors match the main mesh unit; its E21E30 destructor
+  keeps the 8-byte heap release. Router lookup is still unresolved.
+* Five rebuilt inputs; no mapped entry lost or retained instructions
+  or relocations changed. Mesh plane, normal and position transforms
+  passed /Od and /O2. CRT checks and standalone Gamebryo pass. No
+  affected archive members. Strict Win32: 129 -> 125 duplicate names
+  (253 -> 248 reports). Identical 117036 unresolved and 1383 startup
+  unresolved sets. No game link. Next: 5E6EE0's context include aliases
+  prevent a declaration-only build; keep 5E6C30 in its header unit.
+  Link log SHA256: 61ecff6d56ed306eff71a2b5a587610deb3090cc280aca0585f910df08d7af82.
