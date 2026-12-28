@@ -6,6 +6,27 @@ from x86_doors import edit
 def matrix_products(text, path):
     root = 'src/havok/'
     header = '#include "fnv_win32_matrix_columns.h"'
+    atoms = root + 'physics/constraintsolver/constraint/atom/hkpbuildjacobianfromatoms'
+    if path in (atoms + '.cpp', atoms + '_gs_ehsc_nogs_noehsc_variant.cpp'):
+        # These two source-only drivers existed to force emission of
+        # different static functions. Give the mapped routines linkage.
+        first = path == atoms + '.cpp'
+        owner = ('Object_WriteAxisRecordsAndCacheAngles' if first else
+                 'hkSimpleContactConstraintDataBuildJacobian_CopyMemory_00d6ecb0')
+        text = edit(text, 'static __declspec(noinline) void ' + owner + '(',
+                    '__declspec(noinline) void ' + owner + '(')
+        start = text.index('FnvPacket* volatile sourcePacket;' if first else 'extern "C" FnvNode* FetchNode();')
+        driver = definition(text, 'void TargetCaller()')
+        end = text.index(driver, start) + len(driver)
+        text = text[:start] + text[end:]
+        if not first:
+            return text
+        # 00D6DD9D and 00D70C3C consume the first three aligned columns.
+        text = edit(text, 'extern "C" void __cdecl hkMatrix3_MultiplyMatrixColumns(Basis*, const Basis*, const Basis*);',
+                    header + '\nstatic_assert(sizeof(Basis) == 48);')
+        text = edit(text, 'void __cdecl hkMatrix3_MultiplyMatrixColumns(hkRot* out, const hkTransF* t, const hkRot* m);',
+                    'static_assert(sizeof(hkRot) == 48 && offsetof(hkTransF, m_vTranslation) == 48);')
+        return edit(text, 'hkMatrix3_MultiplyMatrixColumns(', 'FnvMultiplyColumns(', 2)
     if path == root + 'common/base/math/matrix/hkmatrix3.cpp':
         text = edit(text, 'extern "C" void hkMatrix3_MultiplyMatrixColumns(void*, const void*, const void*);',
                     header)

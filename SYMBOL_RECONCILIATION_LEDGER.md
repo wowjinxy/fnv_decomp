@@ -9944,3 +9944,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 1755/1760/2225/2291 rebuilt, no archive members. No mapped routines lost, one chain caller code change and two product relocation changes among 225 retained functions. test_x86_matrix_products /Od and /O2 passed asymmetric products against scalar results, aliases, both transpose variants and all twelve add lanes. CRT and Gamebryo passed.
 * Strict link: 116,694 -> 116,693 unresolved (148,077 mentions), 81 -> 78 duplicate names (166 -> 163 reports), no new names. Same 1,391 startup unresolved. Next: check the separate atoms declarations in 2220 and ownership of TargetCaller before redirecting anything.
   Link log SHA256: 54b21a0e0310a87c531713dd69c5215e0889058bd1be74d50f6bd55894341af8.
+
+### 2026-12-27: Win32 Havok constraint atom bodies and direct columns
+
+* 00D6DD9D and 00D70C3C both call 00CD5530 on the first three aligned columns. Replace two alternate declarations with the direct product, guarding basis size and translation offset. Remove the two emission-only TargetCaller drivers and private inputs; no other object referenced them. Keep 00D6DD60 and 00D6ECB0 externally emitted with their mapped signatures.
+* Rebuilt 2220/2221; neither in the archives. All 215 retained routines have unchanged instructions, only two matrix call relocations changed. test_x86_matrix_products /Od and /O2 passed including the transform frame with a sentinel translation. CRT and independent Gamebryo passed.
+* Strict link: 116,693 -> 116,690 unresolved (148,074 mentions), 78 -> 77 duplicate names (163 -> 162 reports), no new names. Two alternate product imports resolved and a synthetic FetchNode dependency retired. Same 1,391 startup unresolved. Next: verify remaining reconstruction driver collisions and matrix/transform owners.
+  Link log SHA256: bd3d71c944c809de645fa01e544b3e04671a73beb450a8214b720b5f1b9c0cf9.

@@ -11,6 +11,12 @@ from test_vector_checks import release_image
 def run(tree):
     cl, env = find_msvc('x86')
     impl = unit('src/havok/common/base/math/matrix/hkmatrix3.cpp')
+    atoms = 'src/havok/physics/constraintsolver/constraint/atom/hkpbuildjacobianfromatoms'
+    axis = unit(atoms + '.cpp')
+    contact = unit(atoms + '_gs_ehsc_nogs_noehsc_variant.cpp')
+    assert 'TargetCaller(' not in axis + contact
+    assert 'FnvMultiplyColumns(&transformed, context->unk3c, &record->basis)' in axis
+    assert 'FnvMultiplyColumns(&target, in.m_kBodyBLocalFrame, &a->m_kMotorAxes)' in axis
     code = r'''
 #include <cassert>
 #include "hkMatrix3.h"
@@ -44,6 +50,12 @@ int main() {
     other._setMul(a,b);
     verify(direct,a,b,false);
     verify(other,a,b,true);
+    struct Frame { hkMatrix3 rotation; hkVector4 translation; };
+    Frame frame{a, {}};
+    frame.translation.m_vComponents = _mm_set1_ps(777);
+    FnvMultiplyColumns(&direct, &frame, &b);
+    verify(direct,a,b,false);
+    assert(frame.translation.m_f[3] == 777);
     assert(direct.m_kColumn0.m_f[0]!=other.m_kColumn0.m_f[0]);
     hkMatrix3 left(a), right(b);
     FnvMultiplyColumns(&left,&left,&b);
