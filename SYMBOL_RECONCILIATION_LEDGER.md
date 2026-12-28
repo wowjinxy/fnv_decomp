@@ -10656,3 +10656,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 recording tests: three receivers, exact owner, cleanup order and low/high flags, plus the existing water factory regression. Not in-game object destruction. Five units outside archives. CRT and Gamebryo 0/0 passed.
 * Strict Win32: 116043 -> 116028 unresolved (146564 mentions), 28 -> 26 duplicate reports on one remaining constructor, zero new names and identical 1388 startup blockers. Next: pathing avoid-node array entries.
   Link log SHA256: edf2afd0fbb89b302148f71e438bfa199b1b4828dc0a85401f7c5d377115c0bb.
+
+### 2026-12-28: Win32 pathing avoidance array lifetime
+
+* 006E3850/3880/38B0 and 006E3960/39D0/3A50 now use real array and ref-counted base tables. 006E3F10/20 are both compiler-generated NiRefObject deleting entries (-0x10), not virtual void overrides of an unrelated Derived. 006E3A80/3AB0/3C60 use the storage base. Buffer slots at 0106D218, 0106D204, 0106D1E4 agree: 36-byte elements, ordinary heap, not the 24-byte NiMemObject delete. Removed obsolete hand-written table pointers and unreferenced lifetime representations. No change to reference source or x64.
+* Rebuilt 15 objects outside the Bethesda archive set. Retained machine code unchanged, with only PathingRequest::LoadGame changing references. Checked primary/secondary table sizes, both adjustors, sized delete and Clear -> NiRefObject -> storage destruction. test_x86_avoid_array.py passed /Od and /O2 for both secondary entries, flags 0..3, reuse, resize and exact release order. Nonzero element construction and SetSize still need separate work.
+* Strict 3,020-object link: 116,028 -> 116,002 unresolved (146,531 mentions), 1 duplicate name (26 -> 24 LNK2005), unchanged 1,388 startup blockers. No additions to any set. CRT ownership, runtime initialization and 14-provider Gamebryo (0/0) passed. Next: remaining typed secondary entries.
+  Link log SHA256: dc7bab0e0c58ea32eca6d7147c2272bb38eb9df2e749bfb3fa2561ae3f896ad9.
