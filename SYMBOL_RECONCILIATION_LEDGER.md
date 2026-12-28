@@ -10113,3 +10113,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 321, 716, 728 and 2672 outside archives, preserving all previously emitted mappings and both door call sites. test_x86_position_entries passed /Od and /O2 for array bounds, untouched entry bytes, point offset, and clearing all 64 combat records. CRT and standalone Gamebryo passed.
 * Strict link: 41 -> 40 duplicates (99 -> 98 reports), 116,573 unresolved unchanged (147,473 mentions), 1,390 startup unchanged. No additions. Next: distinguish the A9BDF0 map entry from unrelated Pair construction.
   Link log SHA256: 6051096631a2a3e0d4951cab2ddb85977282b1e7ef436f9210f7515e3e95770e.
+
+### 2026-12-28: Win32 constant-map entry and plain pairs
+
+* A9C2E7/A9F56F push A9BDF0 to construct arrays of 136 and 25 eight-byte shader constants. Use the nested ShaderConstantMapEntry constructor in 1501; the old unit 2732 mapping to generic Pair performed handle work on unrelated records. Keep its two-word lookups. A839E5/A839E9 reset skin partition indices; DC9F20 zeros both +8 and +C in a 24-byte dictionary record. Do that locally.
+* Rebuilt 1501, 1514, 1939 and 2732 outside archives. Two default and 161 named constructor references in the emitted map initializer. Verified all seven remaining compiled generic Pair default bodies byte-identical, with no handle access. test_x86_fixed_string passed /Od and /O2 including the two arrays, native string ownership and purge, and dictionary words. CRT and standalone Gamebryo passed.
+* Strict link: 40 -> 39 duplicates (98 -> 97 reports), 116,573 unresolved unchanged (147,472 mentions), 1,390 startup unchanged. No additions. Next: verify the remaining library string operations and private adjustor constructors.
+  Link log SHA256: d0da90ca9ec200a3f137d45f9229dfea69cd59616e98947d1c1d0528541b82ee.

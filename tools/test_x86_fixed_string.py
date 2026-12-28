@@ -8,6 +8,7 @@ from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import definition
 from x86_fixed_string import ASSIGN, COPY, GET, MAIN
+from x86_pair_owners import DICT, SHADERS, SKIN, STAGING
 from x64_sources import port_source
 
 
@@ -36,8 +37,36 @@ void _NiFree_00aa10f0(void* p) { --live; free(p); }
         text += definition(swap, COPY) + '\n'
         text += definition(swap, 'int NiFixedString::IsNotEmpty() const') + '\n'
         text += definition(native(MAIN + 'nifixedstring.inl'), ASSIGN) + '\n'
+        shader = source(SHADERS)
+        assert 'Pair::Pair()' not in source(STAGING)
+        assert 'Pair::Pair()' not in source(SKIN)
+        assert 'ms_uiShaderConstantMapEntryCount = 136;' in shader
+        assert 'ms_uiConstantMapEntryCount = 25;' in shader
+        # Keep the real nested entry fields and fixed-string implementation;
+        # no renderer or class-specific array allocator needed for stack arrays.
+        header = native('include/NiShaderConstantMap.h')
+        text += 'struct NiShaderConstantMap {\n' + definition(header, '    class ShaderConstantMapEntry') + ';\n};\n'
+        text += definition(shader, 'NiShaderConstantMap::ShaderConstantMapEntry::ShaderConstantMapEntry()') + '\n'
+        text += definition(shader, 'inline NiShaderConstantMap::ShaderConstantMapEntry::~ShaderConstantMapEntry()') + '\n'
+        text += definition(source(DICT), 'struct InfoX') + ';\n'
         text += r'''
 int main() {
+    {
+        InfoX info;
+        assert(!info.m_08.a && !info.m_08.b);
+        info.m_08.b=7;
+        InfoX other(info);
+        assert(!other.m_08.a && other.m_08.b==7);
+        NiShaderConstantMap::ShaderConstantMapEntry shader[136], constants[25];
+        for (auto& e : shader) assert(e.m_uiConstantID==0 && !e.m_kConstantName.IsNotEmpty());
+        for (auto& e : constants) assert(e.m_uiConstantID==0 && !e.m_kConstantName.IsNotEmpty());
+        assert(!live);
+        shader[135].m_kConstantName="projection";
+        constants[24].m_kConstantName="projection";
+        assert(live==1 && StringRecord(shader[135].m_kConstantName.m_kHandle)->refs==2);
+    }
+    NiGlobalStringTable_FreeUnusedStrings();
+    assert(!live);
     {
         NiFixedString empty;
         NiFixedString copy(empty);
@@ -74,7 +103,7 @@ int main() {
                 subprocess.run([image], cwd=tmp, env=env, check=True, timeout=20)
             finally:
                 release_image(image)
-            print(f'Win32 /{opt}: fixed string copy, borrow, self-assignment and purge passed')
+            print(f'Win32 /{opt}: shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
 
 
 if __name__ == '__main__':
