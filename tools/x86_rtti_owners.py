@@ -78,6 +78,8 @@ def viewer_type(text, cls, old):
 
 
 def consumers(text, path):
+    if path.startswith('include/BSMultiBound') or path.startswith('src/fallout_shared/'):
+        text = bound_viewers(text, path)
     # Several recovered "string" arguments are actually addresses of the
     # parent descriptor. The virtual getters already return those addresses.
     if path == 'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dshaderinterface.cpp':
@@ -139,6 +141,36 @@ def consumers(text, path):
         text = edit(text, '(Link*)&g_011f4280', '&FnvStartup::NiAVObjectRTTI')
         text = edit(text, 'value = value->unk04;', 'value = value->m_pkBaseRTTI;')
         return '#include "NiRTTI.h"\nnamespace FnvStartup { extern const NiRTTI NiAVObjectRTTI; }\n' + text
+    return text
+
+
+def bound_viewers(text, path):
+    for suffix in ('Shape', 'AABB', 'OBB', 'Sphere', 'Capsule'):
+        if path == f'include/BSMultiBound{suffix}.h':
+            decl = '    void GetViewerStrings(NiViewerStringsArray*) override;\n'
+            if suffix == 'Shape':
+                decl += '    const NiRTTI* GetRTTI() const override;\n'
+            return edit(text, 'public:\n', 'public:\n' + decl)
+    if path == 'src/fallout_shared/bgsprimitive.cpp':
+        text = block(text, 'extern int BSMultiBoundOBB_ms_RTTI;', '// @fnv 0x00c365e0', '')
+        text = block(text, 'extern char const* const g_01202820_arg1;', '// Returns the logical negation of color equality.', '')
+        text = block(text, 'extern char const* const g_01202818_arg1;\n\nstruct FUN_004a7020_shell', '// @fnv 0x004a7130', '')
+        text = block(text, 'extern "C" void* g_01203108;', 'namespace fnv_004a7c20 {', '')
+        text = block(text, 'struct FUN_00c4fab0_shell\n{\n    void __thiscall AppendCameraPathEntries', 'struct FUN_00c4fa10_shell\n', '')
+        text = block(text, 'namespace fnv_00c38220 {', 'namespace fnv_00c4f620 {', '')
+        return block(text, 'struct NodeArgB9733\n', 'struct Point2_construct_shell\n', '')
+    if path == 'src/fallout_shared/bgsprimitive_ob1_variant.cpp':
+        return block(text, 'extern int BSMultiBoundOBB_ms_RTTI;', '// Previous geometry reconstruction', '')
+    if path == 'src/fallout_shared/tesleveledlist.cpp':
+        return block(text, 'extern "C" void* g_01204398;', '// Keep the scalar-deletion entry', '')
+    if path == 'src/fallout_shared/tesleveledlist_ob1_variant.cpp':
+        # FormatToBuffer and both CreateDebugString overloads have external
+        # callers. Keep them even after retiring the unrelated modifier view.
+        # With no local call MSVC otherwise drops all three inline bodies.
+        text = edit(text, 'inline char* NiPoint3::FormatToBuffer(', 'char* NiPoint3::FormatToBuffer(')
+        text = edit(text, 'inline char* CreateDebugString(', 'char* CreateDebugString(', 2)
+        tail = '    apStrings->Add(CreateDebugString(str_01015a9c, GetAttributeStrength()));\n}'
+        return edit(block(text, 'class NiBaseModifier\n', tail, ''), tail, '')
     return text
 
 

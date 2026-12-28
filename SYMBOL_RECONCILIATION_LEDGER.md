@@ -11052,3 +11052,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_texture_viewers.py and texture loader /Od and /O2 passed. Production viewer methods, formatting and append code on isolated fixtures: all 256 states, no renderer, distinct platform/source names, null filename, order, array growth, release. Not a rendering test. Verified all 52 native type registrations, numeric CRT, callbacks and Gamebryo 14.
 * Strict Win32 3,020 inputs: 115,271 -> 115,265 unresolved (-6, none added), 145,667 -> 145,659 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify multibound shape and box descriptors and viewer fields.
   Link log SHA256: 81baeafca1072f55377918be4d125c34dd88cda52a4f6deb9f62472ad439866f.
+
+### 2026-12-28: Win32 multibound virtual type and viewer ownership
+
+* Matched PC shape/AABB/OBB/sphere/capsule vtables 010C2324, 0101E8E4, 0101E9A4, 0101EA8C, 010C34AC. Slot +08 returns the concrete descriptor. +60 selects 00C4FAB0 / 00C38220 / 00C36580 / 00C4FE30 / 00C61120. PC 0096A610 calls 00470000 at the current size. Shape forwards to NiObject; OBB adds its title and axis after AABB. Real append replaces a placeholder array-growth call.
+* Rebuilt six Win32 objects. Verified all five tables and unchanged other slots; class layout assertions compiled. Replaced the detached getters and viewer reconstructions; retained the externally used point formatter and two CreateDebugString bodies with matching code and literals even without a local caller. No archive members affected.
+* test_x86_bound_viewers.py /Od and /O2: five shape fixtures using production viewers, append, point, matrix, float and title formatting, an initial empty slot and tracked heap. Verified exact lines, order and release. All 52 CRT descriptor chains, numeric CRT, callbacks and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,265 -> 115,245 unresolved (-20, none added), 145,659 -> 145,634 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify extra-data parent identity against the PC and concrete data classes before changing it.
+  Link log SHA256: 9477e580df29764185ce426b7bd3a4a1c1d565e2092457058be24c814374d210.

@@ -60,6 +60,9 @@ const NiRTTI* BSMultiBoundAABB::GetRTTI() const { return &cellBoxType; }
 const NiRTTI* BSMultiBoundOBB::GetRTTI() const { return &cellOrientedBoxType; }
 const NiRTTI* BSMultiBoundSphere::GetRTTI() const { return &cellSphereType; }
 const NiRTTI* BSMultiBoundCapsule::GetRTTI() const { return &cellCapsuleType; }
+#if defined(_M_IX86)
+#include "fnv_win32_bound_viewers.inl"
+#endif
 bool BSMultiBoundSphere::BSMultiBoundSphere_QPointWithin(NiPoint3* p)
 {
     if (!p)
