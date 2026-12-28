@@ -9958,3 +9958,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 1850/2838; neither is an archive member. Both drivers gone; all 218 retained routines have unchanged instructions and relocation targets. test_x86_private_drivers passed /Od and /O2 (disabled/enabled dispatch, arguments, mask boundaries). CRT and Gamebryo passed.
 * Strict link: 116,690 -> 116,687 unresolved (148,071 mentions), 77 -> 76 duplicate names (162 -> 161 reports), nothing added. The three retired requests are synthetic inputs, not new game implementations. Same 1,391 startup unresolved. Next: compare no-scale transform construction in the ragdoll and math units.
   Link log SHA256: 987f0997b098f50494e5ab68b21b4283c473a57e1a0778623a134051103fa1dc.
+
+### 2026-12-27: Win32 ragdoll no-scale transform
+
+* 00CE1760 passes body+F0 to 00CE5070. Keep the math unit's implementation: call 00CB26E0 into +10, copy translation from +30, store four ones from 010C7170 into +20. Keep the unresolved quaternion conversion visible.
+* Rebuilt 1732/1764 outside the archives. All 60 retained ragdoll functions including the caller are unchanged; only the no-scale body changed in 1764. test_x86_vector_lanes /Od and /O2 passed translation bits, unit scale and observed rotation arguments (not the quaternion math). CRT and Gamebryo passed.
+* Strict link: 116,687 -> 116,686 unresolved (148,070 mentions), 76 -> 75 duplicate names (161 -> 160 reports), nothing added. Same 1,391 startup unresolved. Next: compare secondary-base adjustments for BGSAddonNode and BGSRagdoll.
+  Link log SHA256: e04c751e50812638055874dd82c14368ae85fe7e8ace9ca08a5d1f952caa2726.

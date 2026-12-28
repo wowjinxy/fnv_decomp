@@ -16,12 +16,29 @@ def run():
     ragdoll = source('src/havok/animation/ragdoll/instance/hkaragdollinstance_gs_ehsc_nogs_noehsc_variant.cpp')
     tree = source('src/havok/physics/collide/agent/compoundagent/bvtreestream/'
                   'hkpbvtreestreamagent_gs_ehsc_nogs_noehsc_variant_rtm_variant.cpp')
+    qs = source('src/havok/common/base/math/qstransform/hkqstransform.cpp')
+    assert 'hkQsTransform::setFromTransformNoScale(' not in ragdoll
+    assert 'poseOut[i].setFromTransformNoScale(' in ragdoll
     code = r'''
 #include "hkVector4.h"
 #include "hkTransform.h"
+#include "hkRotation.h"
+#include "hkQsTransform.h"
 #include <cassert>
 #include <cstring>
+// Observe the still-unresolved quaternion conversion boundary, not its math.
+static const void* input;
+static hkQuaternion* output;
+void hkQuaternion::FUN_00cb26e0(const hkRotation& r) {
+    assert(!input && !output);
+    input = &r;
+    output = this;
+    m_vec = 12345;
+}
 ''' + '\n'.join((
+        *(line for line in ragdoll.splitlines() if line.startswith(
+            ('__forceinline hkQuaternion::hkQuaternion()', '__forceinline hkQsTransform::hkQsTransform()'))),
+        definition(qs, 'void hkQsTransform::setFromTransformNoScale('),
         definition(frame, '__forceinline hkTransform::hkTransform()'),
         definition(water, 'void hkVector4::broadcast('),
         definition(box, '__forceinline const hkVector4& hkTransform::getColumn('),
@@ -53,6 +70,12 @@ int main() {
         assert((const char*)&v == (const char*)&transform + 16*i);
         assert(_mm_cvtss_f32(v.m_vComponents) == i+1);
     }
+    std::memcpy(&transform.m_vTranslation, bits, sizeof(bits));
+    hkQsTransform pose;
+    pose.setFromTransformNoScale(transform);
+    assert(input == &transform && output == &pose.m_rotation && pose.m_rotation.m_vec == 12345);
+    assert(!std::memcmp(&pose.m_vTranslation, bits, sizeof(bits)));
+    for (float lane : pose.m_vScale.m_f) assert(lane == 1.0f);
 }
 '''
     cl, env = find_msvc('x86')
@@ -66,7 +89,7 @@ int main() {
                            cwd=tmp, env=env, check=True)
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: broadcast and all four columns passed')
+            print(f'Win32 /{opt}: broadcast, all four columns and no-scale forwarding passed')
 
 
 if __name__ == '__main__':

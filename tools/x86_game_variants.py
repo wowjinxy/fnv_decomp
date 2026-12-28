@@ -31,6 +31,18 @@ static_assert(offsetof(TESStringComponentView, text) == 4);'''
 
 
 def game_variants(text, path):
+    if path == 'src/havok/common/base/math/qstransform/hkqstransform.cpp':
+        # 00CE5070 takes translation at +30 after converting the rotation
+        # at +00. 010C7170 is four 3F800000 words, not mutable state.
+        start = text.index('struct S_00ce5070_Vector4\n')
+        end = text.index('extern const S_00ce5070_Vector4 DAT_010c7170;', start)
+        text = text[:start] + text[end:]
+        text = edit(text, 'extern const S_00ce5070_Vector4 DAT_010c7170;', '')
+        text = edit(text, 'void hkQsTransform::setFromTransformNoScale(',
+                    'static_assert(offsetof(hkTransform, m_vTranslation) == 48);\n'
+                    'void hkQsTransform::setFromTransformNoScale(')
+        return edit(text, 'm_vScale.m_vComponents = DAT_010c7170.m_vComponents;',
+                    'm_vScale.m_vComponents = _mm_set1_ps(1.0f);')
     if path == 'src/fallout_shared/havok/teswaterlistener_o2_variant_od_oy_noo2_variant.cpp':
         # Read-only 16-byte SIMD literal at 010C71E0, not a scalar pointer.
         return edit(text, 'extern const __m128 DAT_010c71e0;',
@@ -41,6 +53,9 @@ def game_variants(text, path):
         text = edit(text, definition(text, '__forceinline void hkVector4::SetRotatedDirection(const hkVector4&'), '')
         ragdoll = '/ragdoll/' in path
         if ragdoll:
+            # 00CE1760 passes body+F0 to 00CE5070 before applying bone scales.
+            sig = '__declspec(noinline) void hkQsTransform::setFromTransformNoScale('
+            text = edit(text, '// src: COMMUNITY 0x00ce5070\n' + definition(text, sig), '')
             text = edit(text, 'extern __declspec(align(16)) const float DAT_010c71e0;', '')
         return edit(text, 'extern __m128 DAT_010c71e0;', 'extern const __m128 DAT_010c71e0;', 5 if ragdoll else 1)
     if path == 'src/gamebryo2.2/corelibs/nimain/nioldscreenspace.cpp':
