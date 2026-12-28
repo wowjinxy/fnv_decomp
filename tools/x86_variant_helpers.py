@@ -34,6 +34,7 @@ from x86_string_owners import string_owners
 from x86_filter_entries import filter_entries
 from x86_callback_entries import callback_entries
 from x86_npc_entries import npc_entries
+from x86_media_entries import media_entries
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -443,6 +444,7 @@ static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
     text = grid_owners(text, path)
     text = shape_entries(text, path)
     text = release_entries(text, path)
+    text = media_entries(text, path)
     text = reference_name(text, path)
     text = base_calls(text, path)
     text = placeable_water(text, path)

@@ -10588,3 +10588,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 with recording stream/base: verify flags and current flags, short size wrapping, receiver and transfer order, 14 bytes at +114h only when flags include 200h, adjacent offsets untouched. Not an in-game save test.
 * Strict Win32: 116159 -> 116142 unresolved (146912 mentions), 40 -> 39 duplicate reports for the same 2 names, no additions, identical 1388 startup blockers. No archive members changed. CRT and Gamebryo (0/0) passed. Next: media and image-space destruction.
   Link log SHA256: 24859b2d6ee4b51654f5aa3c766f05200477c1cc005bb44db106ec40de265b4d.
+
+### 2026-12-28: Win32 aggregate media destruction
+
+* 9FDD50 -> 9FDDD0 (-8). Connect 9FD3C0 to the actual embedded destructor 9FA1F0. Free the +14h field through 401030, tear down +34h through 9F9C60/9F9C20, then +4 through 9FCE80, releasing the owner through 401030 only on bit 0. Verified FDF45C is CoTaskMemFree. Standalone 9F9CB0 frees its own record after releasing media data. No changes to unrelated package behavior or unverified global storage.
+* Recording /Od and /O2 tests check release order, module-count branch, conditional owner release, COM slot, null and cleared records. The compiled member destruction uses a zero delete flag. Strict Win32 link: 116142 -> 116135 unresolved (146903 mentions); 39 -> 38 reports, 2 duplicate names. Same 1388 startup blockers, no additions. CRT and Gamebryo passed, no affected archive members. Next: shader cleanup; full link still blocked.
+  Link log SHA256: 8589262c566058ef669043d2662d426137cb92efbbc05b52acd62d7d55577d52.
