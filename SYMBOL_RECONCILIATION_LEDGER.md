@@ -10527,3 +10527,10 @@ the topic-info, topic and quest field reads on DialogueItem.
   Same 116303 missing names, 147099 mentions and 1388 startup blockers.
   No full EXE. Next: debug-display secondary pointer adjustments.
   Link log SHA256: d17bf2977efcda6c44be38943ebd75faa958835eb81841b1a90c59a1b69c365a.
+
+### 2026-12-28: Win32 debug display process and handler ownership
+
+* PC DDCB90/DDCAF0 creates 0x24 bytes, returns the +8 process and registers the +0x20 handler. DDCBF0/DDCC00 adjust to DDCC10, detach first, then free the complete object with the unsigned size at +4 iff flag bit zero is set. The unrelated tree shader owns the remaining SpawnedObject constructor. Use the existing native process registry and one zero-filled 01269CDC process tag; the 012681E0 display singleton and original table symbols remain unresolved, not synthesized.
+* C99590/C99CE0 now update the shared display's locked array, removing by last-element substitution. Win32 /Od and /O2 isolated tests cover both adjustments, flags, returned addresses, registration, lock scope, list growth request and removal. The debug behavior forwarder sees the shared struct hkQsTransform declaration and retained identical code. Neither changed unit is in the modular archives.
+* Strict 3,020-object link: 116303 -> 116267 unresolved (consolidations included), 9 -> 8 duplicate names, 54 -> 53 duplicate reports, 1388 startup stops unchanged. No added names. CRT ownership, startup registrations, CRT runtime and 14-provider Gamebryo link (0/0) passed. Still no game executable. Next inspect the unsigned short array destructor and remaining shared synthetic constructors.
+  Link log SHA256: 814efbbac34cc925a9a136276cbb6335d5f15d6db1a9d832d894ff54edfae136.

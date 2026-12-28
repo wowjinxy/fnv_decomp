@@ -26,6 +26,7 @@ from x86_inline_string import inline_string
 from x86_all_contacts import all_contacts
 from x86_menu_strings import menu_strings
 from x86_ragdoll import ragdoll
+from x86_debug_display import debug_display
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -408,6 +409,7 @@ static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
         text = edit(text, 'culling.SetCompoundFrustum(reinterpret_cast<::TaskArg1*>(a2));',
                     'culling.unkC0 = reinterpret_cast<int>(a2);')
     text = ragdoll(text, path)
+    text = debug_display(text, path)
     text = menu_strings(text, path)
     text = all_contacts(text, path)
     text = contact_refs(text, path)
