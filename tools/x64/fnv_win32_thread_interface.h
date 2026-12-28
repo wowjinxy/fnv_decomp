@@ -20,6 +20,8 @@ struct Manager {
     void* Add(Owner* owner);
     void Initialize(unsigned int count);
     void DestroyTaskEntries();
+    void DestroyReferenceEntries();
+    void* DisposeReference(unsigned flags);
     void DestroyObstacleEntries();
     void* DisposeObstacle(unsigned int flags);
 };

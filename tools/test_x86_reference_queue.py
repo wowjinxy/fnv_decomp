@@ -3,6 +3,8 @@ from test_x86_actor_stop import source, method
 from test_x86_obstacle_queue import queue_support
 from test_x86_pair_map import check
 from x86_thread_interface import MANAGER, LOADER
+from x86_curve_owners import definition
+from x86_reference_reset import INCLUDES, INTERFACE, LIBRARY, SLOTS
 
 
 def run():
@@ -21,7 +23,28 @@ def run():
         method(worker, 'void* FnvReferenceQueue::Worker::Dispose('),
         method(worker, 'void FnvReferenceQueue::Worker::Scan()'),
     ])
-    check('reference_queue', shared + '\n' + TEST, ('include/BSTask.h', 'include/RecursiveSpinLock.h'))
+    headers = ('include/BSTask.h', 'include/RecursiveSpinLock.h')
+    check('reference_queue', shared + '\n' + TEST, headers)
+    interface, library = map(source, (INTERFACE, LIBRARY))
+    check('reference_reset', '\n'.join([
+        shared, INCLUDES,
+        definition(model, 'InterfacedClass::InterfacedClass()'),
+        method(interface, 'InterfacedClass::~InterfacedClass()'),
+        method(worker, 'unsigned int __cdecl _TlsAlloc()'),
+        method(source(SLOTS), 'void FnvThreadInterface::Manager::DestroyReferenceEntries()'),
+        method(worker, 'void* FnvThreadInterface::Manager::DisposeReference('),
+        library[library.index('template<> LockFreeQueue<NiPointer<QueuedReference> >::Manager::ThreadInterfaceEntry'):],
+        interface[interface.index('static_assert(sizeof(CloneQueue)'):interface.index('void* __cdecl FUN_00401460(void*, const void*, unsigned int);')],
+        method(worker, 'void FnvReferenceQueue::Queue::RemoveAll('),
+        method(worker, 'template<> CloneQueue::~LockFreeQueue()'),
+        method(worker, 'template<> AttachQueue::~LockFreeQueue()'),
+        'template<> ' + method(library, 'LockFreeQueue<NiPointer<QueuedReference> >::LockFreeQueue('),
+        method(interface, 'template<> AttachQueue::LockFreeQueue('),
+        'static int drops;',
+        TEST[TEST.index('struct Job final'):TEST.index('struct Jobs final')],
+        RESET,
+    ]), headers + ('include/LockFreeQueue.h', 'include/InterfacedClass.h',
+                   'include/LockFreeQueue_LockFreeQueueNode.h', 'include/NiPointer.h'))
 
 
 TEST = r'''
@@ -112,6 +135,60 @@ int main()
     assert(!q.lock.m_uiRecursionCount && manager.claimed == 1);
     delete q.head;
     assert(TlsFree(slot));
+}
+'''
+
+
+RESET = r'''
+using namespace FnvReferenceQueue;
+static int depth, scans, managers;
+AutoMemContext::AutoMemContext(MEM_CONTEXT n, bool track, const char* file, int line)
+{
+    assert(n == 6 && track);
+    if (line == 0x95)
+        assert(!strcmp(file, R"(d:\_fallout3\platforms\common\code\bsmain\ThreadSafeStructures.h)"));
+    else {
+        assert(file == kThreadSafeStructuresSourceFile);
+        if (line == 20) ++managers;
+        else if (line == 0xd0) ++scans;
+        else assert(line == 0xfd || line == 0x115 || line == 0x76);
+    }
+    ++depth;
+}
+AutoMemContext::~AutoMemContext() { assert(depth > 0); --depth; }
+int main()
+{
+    {
+        CloneQueue a(10, 8);
+        AttachQueue b(10, 8);
+        auto& clone = reinterpret_cast<Queue&>(a);
+        auto& attach = reinterpret_cast<Queue&>(b);
+        assert(managers == 2 && clone.manager != attach.manager);
+        assert(clone.manager->capacity == 10 && attach.retireLimit == 8);
+        auto* last = static_cast<Worker*>(b.AllocateInterface(9));
+        assert(last->queue == &attach && last->hp0 == attach.hazards+18 && last->hp1 == attach.hazards+19);
+        attach.manager->entries[9].value = last;
+        last->Retire(new Node);
+        auto* same = new Job;
+        attach.Push(Local(same));
+        for (int i = 0; i < 9; ++i)
+            clone.Push(Local(same));
+        assert(same->BackgroundTask == 10 && a.GetCount() == 9 && b.GetCount() == 1);
+        Local result;
+        for (int i = 0; i < 8; ++i)
+            assert(clone.Pop(result) && result.p == same);
+        assert(scans == 1 && same->BackgroundTask == 3);
+        auto* peer = TlsGetValue(attach.manager->tlsIndex);
+        auto** slots = clone.hazards;
+        clone.RemoveAll(false);
+        assert(!clone.Count() && !clone.lock.m_uiRecursionCount && !clone.manager->claimed);
+        assert(clone.head == clone.tail && !clone.head->value.p && clone.hazards == slots);
+        assert(same->BackgroundTask == 2 && managers == 3 && peer == TlsGetValue(attach.manager->tlsIndex));
+        clone.Push(Local(new Job));
+        assert(attach.Pop(result) && result.p == same && same->BackgroundTask == 1);
+        assert(!attach.Pop(result) && !result.p && drops == 1 && !depth);
+    }
+    assert(scans == 3 && drops == 2 && !depth);
 }
 '''
 

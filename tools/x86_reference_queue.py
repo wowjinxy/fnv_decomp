@@ -1,6 +1,7 @@
 """Win32: owning task queues reached through 00449210/40/80."""
 from x86_doors import block, edit
 from x86_thread_interface import LOADER, MANAGER
+from x86_reference_reset import LIBRARY, INTERFACE, SLOTS, constructors, cleanup, interface, slots
 
 IO = 'src/unmapped/iomanager.cpp'
 HEADER = '#include "fnv_win32_reference_queue.h"\n'
@@ -211,8 +212,19 @@ void FnvReferenceQueue::Worker::Scan()
 def reference_queue(text, path):
     if path == LOADER:
         text = loader(text)
+        text = block(text, 'struct Cls4b500\n', 'struct Cls4c760\n', '')
+        text = edit(text, 'm_1c = new Cls4b500(10, 8);', 'm_1c = new LockFreeQueue<NiPointer<AttachDistant3DTask> >(10, 8);')
+        text = block(text, 'class C4422C0Object\n', '// @fnv 0x004422c0', '')
+        text = edit(text, 'delete (C4422C0Object*)pCloneReferencesQueue;',
+                    'delete reinterpret_cast<LockFreeQueue<NiPointer<QueuedReference> >*>(pCloneReferencesQueue);')
     elif path == MANAGER:
-        text = worker(text)
+        return cleanup(worker(text))
+    elif path == INTERFACE:
+        return interface(text)
+    elif path == SLOTS:
+        return slots(text)
+    elif path == LIBRARY:
+        return constructors(text)
     elif path == IO:
         text = block(text, 'struct QHeadPtr\n', 'struct FUN_0043d6b0_shell\n', '')
         text = edit(text, '    QHeadPtr head(apTask);', '    FnvReferenceQueue::Local head(apTask);')

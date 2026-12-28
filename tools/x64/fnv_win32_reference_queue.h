@@ -41,6 +41,7 @@ struct Queue : Core {
     RecursiveSpinLock lock;
     void Push(const Ptr& task);
     bool Pop(Ptr& output);
+    void RemoveAll(bool destroying);
 };
 struct Priority {
     virtual ~Priority() = default;
