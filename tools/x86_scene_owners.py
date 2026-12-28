@@ -62,6 +62,8 @@ PINS = {
 
 
 def scene_owners(text, path):
+    if path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
+        return first_empty(text)
     if path not in PINS:
         return text
     bodies = audited(text, path)
@@ -102,14 +104,58 @@ def portal_graph(text, path):
         if path != OB1:
             text = text.replace(block, '\n' * block.count('\n'), 1)
     if path == OB1:
+        text = attach_child(text, attach)
         text += '''
 static_assert(offsetof(reconstruct_c5a9d0::FUN_00c5a9d0, field_3c) == 0x3c);
 static_assert(offsetof(reconstruct_c5a9d0::FUN_00c5a9d0, field_68) == 0x68);
 static_assert(offsetof(fnv5b5f0::Owner_c5b5f0, m_kArray) == 0x3c);
-static_assert(offsetof(fnv5b5f0::LocalObjectArrayForB5F0, m_pBase) == 4);
-static_assert(offsetof(fnv5b5f0::LocalObjectArrayForB5F0, m_usSize) == 10);
+static_assert(offsetof(fnv5b5f0::Children, m_pBase) == 4);
+static_assert(offsetof(fnv5b5f0::Children, m_usSize) == 10);
+static_assert(offsetof(fnv5b5f0::Children, m_usESize) == 12);
 '''
     return text
+
+
+def first_empty(text):
+    # A5EB20 increments the live count, not the high-water mark, for a
+    # hole. Appending uses the same resize and write as Add/SetAtGrow.
+    body = definition(text, 'unsigned int S_00a5eb20_Arr::')
+    block = text[text.index('struct S_00a5eb20_Obj'):text.index(body) + len(body)]
+    if hashlib.sha256(' '.join(block.split()).encode()).hexdigest() != (
+            'a643fe827373a353774b3e9ddbc37d404873702bb6b7fe0063dfe99526b5cfdc'):
+        raise ValueError('Recheck NiNode A5EB20')
+    return text.replace(block, '''// @fnv 0x00a5eb20
+template<> unsigned int NiTArray<NiPointer<NiAVObject>, NiTNewInterface<NiPointer<NiAVObject>>>::AddFirstEmpty(
+    const NiPointer<NiAVObject>& element)
+{
+    if (!element.m_pObject)
+        return ~0u;
+    for (unsigned int i = 0; i < m_usSize; ++i) {
+        if (!m_pBase[i].m_pObject) {
+            m_pBase[i] = element;
+            ++m_usESize;
+            return i;
+        }
+    }
+    return Add(element);
+}''', 1)
+
+
+def attach_child(text, block):
+    # C5B5F0 holds a reference while inspecting each slot. Use the array
+    # constructed at C5AB11; don't shallow-copy the temporary into a hole.
+    start = block.index('struct Owner_c5b5f0')
+    body = block[start:].replace('LocalObjectArrayForB5F0 m_kArray;', 'Children m_kArray;')
+    body = body.replace('RefPtr spEntry = m_kArray[i];', 'Child spEntry = m_kArray.m_pBase[i];')
+    body = body.replace('spEntry && spEntry == pkChild', 'spEntry.m_pObject && spEntry.m_pObject == pkChild')
+    body = body.replace('RefPtr spNew = pkChild;', 'Child spNew(static_cast<NiAVObject*>(pkChild));')
+    body = body.replace('NiTArray_NiPointer_NiAVObject_NiTNewInterface_NiPointer_NiAVObject_AddFirstEmpty',
+                        'AddFirstEmpty')
+    return text.replace(block, '''#include "fnv_win32_portal_children.h"
+namespace fnv5b5f0 {
+using Child = NiPointer<NiAVObject>;
+using Children = NiTObjectArray<Child>;
+''' + body, 1)
 
 
 def occlusion_planes(text, path):
