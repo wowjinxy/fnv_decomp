@@ -78,6 +78,34 @@ def viewer_type(text, cls, old):
 
 
 def consumers(text, path):
+    # Several recovered "string" arguments are actually addresses of the
+    # parent descriptor. The virtual getters already return those addresses.
+    if path == 'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dshaderinterface.cpp':
+        return block(text, 'extern const char* const g_011f603c_arg1;',
+                     'extern const char* const g_0126f75c_arg1;', '')  # Ni2DBuffer
+    if path == MAIN + 'niavobject.cpp':
+        return block(text, 'extern char const* const g_011f4428_arg1;',
+                     'extern const void* DAT_011f9140;', '')  # NiAVObject
+    if path == MAIN + 'nirenderer.cpp':
+        text = block(text, 'extern char const* const g_0126f0f0_arg1;',
+                     'void __stdcall AppendCameraPathEntries(', '')
+        text = edit(text, 'char* __cdecl _FUN_00a7d330(const char*);',
+                    '#include "NiRTTI.h"\n#include "NiViewerStrings.h"')
+        return edit(text, '_FUN_00a7d330(g_0126f0f0_arg1)', TITLE + '(NiRenderer::ms_RTTI.m_pcName)')
+    if path == MAIN + 'niextradata.cpp':  # 00A7B580
+        text = block(text, 'extern const char* const g_01270908_arg1;',
+                     '// @fnv 0x00a7b580', '#include "NiRTTI.h"\n#include "NiViewerStrings.h"\n')
+        text = edit(text, TITLE + '(g_01270908_arg1)', TITLE + '(self->NiExtraData::GetRTTI()->m_pcName)')
+        return edit(text, 'NiGetViewerString_00a7d5e0(DAT_01097790,', 'NiGetViewerString_00a7d5e0("m_pcName",')
+    if path == MAIN + 'niintegerextradata.cpp':  # 00A99C60, 00A99D70
+        text = block(text, 'extern char const* const g_01202de0_arg1;', 'extern int DAT_010a0d24;', '')
+        text = block(text, '// NiExtraData has no shared declaration', '// Appends the base viewer strings',
+                     '#include "NiRTTI.h"\n#include "NiViewerStrings.h"\n'
+                     'void __fastcall GetExtraDataViewerStrings(NiExtraData*, void*, StrArr*);\n\n')
+        text = block(text, '    typedef void (__thiscall* GetBaseViewerStrings)', '    unsigned int index = apViewerStrings->m_usSize;',
+                     '    GetExtraDataViewerStrings(data, nullptr, apViewerStrings);\n'
+                     f'    char* pString = {TITLE}(data->NiIntegerExtraData::GetRTTI()->m_pcName);\n\n')
+        return text
     # The five recovered alternate getters have no consumers. Their real
     # virtual implementations already return the descriptors listed above.
     if path == 'src/fallout_shared/tes.cpp':  # 00450620

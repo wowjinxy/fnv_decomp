@@ -11036,3 +11036,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Verified 52 unique CRT descriptors with parent links. test_x86_stream_types.py passed /Od and /O2 for the old version boundary, direct/derived matches, nulls, excluded state and unrelated same-name descriptor. Callback instrumented; not a NIF load.
 * Strict Win32 3,020 inputs: 115,295 -> 115,278 unresolved (-17, none added), 145,698 -> 145,677 mentions. Zero duplicates, unchanged 1,337 startup blockers. CRT ownership, registrations, numeric runtime and standalone Gamebryo 14 passed. Still LNK1120. Next: check orphaned descriptor arguments and the three conflicting parent chains.
   Link log SHA256: 3bbed8ad897533c22819eebb02aec98520fe3943cf8195aea2865bf0090f3092.
+
+### 2026-12-28: Win32 extra data and renderer viewer types
+
+* PC 00A8F1B0, 00A5A420, 00A99C60 and 00A62B50 return the descriptor addresses of Ni2DBuffer, NiAVObject, NiIntegerExtraData and NiRenderer. The four unreferenced alternate getters misidentified parent descriptors as string-pointer storage. Keep their existing native virtual implementations.
+* Reconnected 00A7B580, 00A99D70 and 00A63260 to the native titles. Confirmed PC 01097790 is the m_pcName field label. Integer data calls the existing base viewer with the same receiver and StrArr, no cast. All five Win32 objects rebuilt with only those four getter removals and three viewer changes. No archive members affected.
+* test_x86_extra_viewers.py passed /Od and /O2 with real formatters, instrumented heap/array and synthetic derived receiver. Verified ordering, null/named and negative values, growth and ownership. All 52 NiRTTI registrations, numeric CRT, callbacks and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,278 -> 115,271 unresolved (-7, none added), 145,677 -> 145,667 mentions. Zero duplicates and unchanged 1,337 startup blockers. Still LNK1120. Next: verify texture state and source filename in the actual native viewer paths before consolidating the separate recovered array views.
+  Link log SHA256: f6927c0004daa4cb4b4278acb760ed60dd6c8f22b92be067debe1e8c99593f7f.
