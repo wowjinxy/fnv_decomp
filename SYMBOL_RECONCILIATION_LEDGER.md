@@ -9871,3 +9871,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt both staging units, all 564 retained functions unchanged. No affected archive members. test_x86_pointer_removal.py /Od and /O2 passed middle, head, tail and final-node removal, changed cursor, links, count and intact payloads using recording pools. This does not prove that the separate tail pool is integrated. CRT and Gamebryo passed.
 * Strict link 99 -> 96 duplicate names, 190 -> 187 reports. Same 116,730 unresolved (148,267 mentions) and 1,383 startup unresolved. No new names. Next: NiTMapBase lookup and ownership; verify deallocator targets before merging different room-map destructors.
   Link log SHA256: 86fdb32e86fd7cb2d3818b63d39813a234d21155a8d11e989067ab2efbd9ca21.
+
+### 2026-12-27: Win32 clone-map lookup
+
+* Retain the NiControllerManager specialization. 00A53C30 hashes the query, passes query then stored key to slot +8 and writes output only on match. Inline comparisons in 00A54440, 00A2F420 and 00D53A80 use the same order. NiTimeController had it reversed.
+* All three units rebuilt without changes to the 448 retained functions. test_x86_pointer_removal.py /Od and /O2 covered query order, collision chain, stored null, missed key and empty bucket with recording policies. Variant helpers, CRT and standalone Gamebryo passed. No affected archive members.
+* Strict link 96 -> 95 duplicate names, 187 -> 184 reports. Same 116,730 unresolved (148,267 mentions) and same 1,383 unresolved startup names. No additions. Next: 00B63D60 uses 00B601A0 then 00AA10F0. Verify BSShader vs staging ownership and rebuild affected archives before accepting.
+  Link log SHA256: e15ecb2fc9bbac2476cc74d4feb34ef9cb79785794d93d490b92139269b23a9b.

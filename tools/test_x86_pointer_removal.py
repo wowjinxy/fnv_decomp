@@ -1,4 +1,4 @@
-"""Exercise Win32 char* removal using the retained list bodies and a recording pool."""
+"""Exercise Win32 char* removal and clone-map lookup with recording policies."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -40,7 +40,43 @@ template<> void NiTPointerAllocator<unsigned>::Deallocate(void* p) {
     for method in ('RemoveHead', 'RemovePos'):
         source += function(main, 'template<class Allocator, class T> T NiTPointerListBase<Allocator,T>::' + method + '(')
     source += r'''
+#include "NiTMapItem.h"
+class NiObject {};
+template<class A, class K, class V> struct NiTMapBase {
+    using EntryType = NiTMapItem<K, V>;
+    EntryType** m_ppkHashTable;
+    K query;
+    mutable unsigned comparisons;
+    unsigned KeyToHashIndex(K key) const { assert(query == key); return 1; }
+    bool IsKeysEqual(K key, K stored) const {
+        assert(key == query);
+        ++comparisons;
+        return key == stored;
+    }
+    bool GetAt(K, V&) const;
+};
+'''
+    owner = unit('src/gamebryo2.2/corelibs/nianimation/nicontrollermanager.cpp')
+    source += 'template <>\n' + function(owner, 'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt(')
+    source += r'''
+void checkCloneLookup() {
+    using Map = NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>;
+    NiObject key, other, missing, clone;
+    Map::EntryType end{nullptr, &key, &clone}, first{&end, &other, nullptr};
+    Map::EntryType* buckets[] = {nullptr, &first};
+    Map map{buckets, &key, 0};
+    NiObject* out = nullptr;
+    assert(map.GetAt(&key, out) && out == &clone && map.comparisons == 2);
+    map.query = &missing;
+    assert(!map.GetAt(&missing, out) && out == &clone && map.comparisons == 4);
+    map.query = &other;
+    assert(map.GetAt(&other, out) && !out && map.comparisons == 5);
+    buckets[1] = nullptr;
+    out = &clone;
+    assert(!map.GetAt(&other, out) && out == &clone && map.comparisons == 5);
+}
 int main() {
+    checkCloneLookup();
     static_assert(sizeof(List) == 12 && sizeof(Node) == 12);
     char payload[] = "abcd";
     Node d{nullptr, nullptr, payload+3}, c{&d, nullptr, payload+2};
@@ -82,7 +118,7 @@ int main() {
                            cwd=temp, env=env, check=True)
             subprocess.run([exe], cwd=temp, env=env, timeout=15, check=True)
             release_image(exe)
-            print('Win32', mode, 'middle, head, tail and last removal passed')
+            print('Win32', mode, 'list removal and clone-map collision, order and miss passed')
 
 
 if __name__ == '__main__':

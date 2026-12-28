@@ -124,6 +124,18 @@ FLOAT_UNITS = tuple(DC_BLOCK + suffix + '.cpp' for suffix in (
 ))
 
 COPIES = {
+    # 00A53C30 and the inlined paths in 00A54440, 00A2F420 and
+    # 00D53A80 call IsKeysEqual(query, stored). Keep NiControllerManager's
+    # specialization, not NiTimeController's reversed argument order.
+    'src/gamebryo2.2/corelibs/nianimation/nibonelodcontroller.cpp': (
+        'template <>\n__declspec(noinline) bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt(',
+    ),
+    'src/gamebryo2.2/corelibs/nimain/nitimecontroller.cpp': (
+        'template <class TPARENT, class TKEY, class TVAL> bool NiTMapBase<TPARENT, TKEY, TVAL>::GetAt(',
+    ),
+    'src/staging/blk_00d40000_o2.cpp': (
+        'template <class A, class K, class V>\ninline bool NiTMapBase<A, K, V>::GetAt(',
+    ),
     # NiBoneLODController owns the NiNode* -> unsigned destructor.
     # The char* list operations belong to nitpointerlistbase_h_unit.
     # Preserve all other map specializations and the shader consumers.
