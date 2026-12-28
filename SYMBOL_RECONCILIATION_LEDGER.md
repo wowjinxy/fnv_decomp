@@ -10562,3 +10562,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All five units built with Win32 sizes and offsets checked. COFF shows both callers using global new with 1C8 and 1C0, testing the returned pointer and pushing true on all four paths. Isolated /Od and /O2 constructor tests checked type, flag forwarding, inherited fields and sentinels at a recording Actor boundary; not a live actor test. No modular archive members changed.
 * Strict 3020-object link: 116235 -> 116203 unresolved, 5 -> 4 duplicate names, 50 -> 49 reports, 1388 startup blockers unchanged. No new names. CRT and standalone Gamebryo (14 providers, 0/0) passed. Game not linked. Next: two string conflicts and the Derived / AdjDerived synthetic constructors.
   Link log SHA256: 256496054106dc02817d44daa962c420273aa8f7bcc2ab11336632f297abe1c0.
+
+### 2026-12-28: Win32 legacy string constructor and assignment
+
+* Keep the complete atlas assignment at 0044A7F0 and parser C-string constructor at 0044A4C0. Remove only the redundant model-loader specialization and staging reconstruction in the native overlay. Verify 28-byte layouts in the parser, atlas and both tree views. The model loader retains both other methods. All six changed atlas routines previously read the 010173F0 npos value, now compiled as -1.
+* Strict 3020-input Win32 link: 4 -> 2 duplicate names (49 -> 47 reports), 116203 -> 116199 unresolved (146971 mentions), no additions; identical 1388 startup blockers. CRT ownership, callback and initialization checks passed. Rebuilt BSMenu; all 255 library combinations duplicate-free, eight-library unresolved 5547 and combined 5440, both down one. Gamebryo base 0/0.
+* Win32 /Od and /O2 tests: production assignment handles inline and heap overlap, clipping and clearing. Parser construction, copy and destruction pass at 0/15/16 and longer lengths with isolated CRT boundaries. Parser CRT helper names still need separate validation; no executable yet. Next: distinguish real adjusting entries behind generic Derived/AdjDerived constructors.
+  Link log SHA256: 6f148756a092f453cd9992dd09ca9ddacc79b23ab97a832beaad9f796d7db2ff.
