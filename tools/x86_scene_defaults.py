@@ -14,6 +14,10 @@ FOG = NI + 'nifogproperty.cpp'
 SEQUENCE = NI + 'nitexture.cpp'
 VERTEX = NI + 'nivertexcolorproperty.cpp'
 SPECULAR = 'src/staging/blk_00a80000_o2.cpp'
+PROPERTY_CTOR = 'src/staging/blk_00420000_od.cpp'
+PROPERTY_DTOR = 'src/fallout_shared/multiboundmarkerdata.cpp'
+STENCIL_CTOR = 'src/staging/blk_00480000_od.cpp'
+WATER = 'src/fallout_shared/bgsautowater.cpp'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
@@ -70,6 +74,43 @@ def init_parent(text, path):
 
 
 def scene_defaults(text, path):
+    if path == PROPERTY_CTOR:
+        # 439260 calls A5C200 and installs NiProperty's own method table.
+        text = block(text, 'struct NiPropertyBase\n', '// @fnv 0x00439260',
+                     '#include "NiProperty.h"\nstatic_assert(sizeof(NiProperty) == 0x18);\n\n')
+        return edit(text, 'FUN_00439260::FUN_00439260()\n{}', 'NiProperty::NiProperty() = default;')
+    if path == PROPERTY_DTOR:
+        # 439290 calls 4392C0 before conditionally freeing the 0x18 bytes.
+        # Let C++ destroy NiObjectNET exactly once, including on unwind.
+        text = edit(text, 'void __fastcall DestroyNiProperty(NiProperty* property);\n', '')
+        text = edit(text, '    DestroyNiProperty(this);', '    this->NiProperty::~NiProperty();')
+        return edit(text, '''void __fastcall DestroyNiProperty(NiProperty* property)
+{
+    property->NiObjectNET::~NiObjectNET();
+}''', 'NiProperty::~NiProperty() = default;')
+    if path == STENCIL_CTOR:
+        text = block(text, 'class FUN_00439260\n', 'class FUN_0049ec80 : public FUN_00439260',
+                     '#include "NiProperty.h"\n')
+        text = edit(text, 'class FUN_0049ec80 : public FUN_00439260', 'class FUN_0049ec80 : public NiProperty')
+        # Four setters already have inherited, unsigned-short owners. The
+        # other two operate on the same word, not an NiAlphaProperty object.
+        text = block(text, '    FUN_0049ec80();\n', '\n};', '    FUN_0049ec80();')
+        text = edit(text, '    NiAlphaProperty_SetAlphaBlending(0);\n    NiStencilProperty_SetStencilFunction(4);',
+                    '    m_usFlags &= ~1u;\n    NiStencilProperty_SetStencilFunction(4);')
+        text = edit(text, '    FUN_0049ede0(3);', '    SetField_00439360(3, 0x380, 7);')
+        return edit(text, '// @fnv 0x0049ec80', '''static_assert(offsetof(FUN_0049ec80, m_usFlags) == 0x18);
+static_assert(offsetof(FUN_0049ec80, m_uiCount) == 0x1c);
+static_assert(offsetof(FUN_0049ec80, m_iIndex) == 0x20);
+static_assert(sizeof(FUN_0049ec80) == 0x24);
+// @fnv 0x0049ec80''')
+    if path == WATER:
+        # 49ED40 invokes 49ED70, then AA1460 only for a deleting call.
+        text = edit(text, 'extern void __cdecl __Dummy_00b6fef0(void*, unsigned int);',
+                    'static_assert(sizeof(NiStencilProperty) == 0x24);')
+        text = edit(text, 'this->NiStencilProperty::~NiStencilProperty();', 'this->NiStencilProperty::Destroy();')
+        text = edit(text, '__Dummy_00b6fef0(this, 0x24);',
+                    'NiMemObject::operator delete(this, sizeof(NiStencilProperty));')
+        return edit(text, '    DestroyBase();', '    this->NiProperty::~NiProperty();')
     text = init_parent(text, path)
     if path == ALPHA:
         text = block(text, 'struct RefObj\n', '// @fnv 0x00a5cf60', owner('alpha'))
