@@ -10314,3 +10314,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT checks and Gamebryo 14 standalone link (0/0) pass. Full link still
   blocked. Next: verify the placeable-water setters and their owners.
   Link log SHA256: 4a52306aab7718b52de0a3708184f0c8138d3169f6de83d1512c35ba9120e775.
+
+### 2026-12-28: Win32 placeable water, flag ownership and factories
+
+* PC 00580130 and 00580330 create separate 0x50 objects, cached at +180
+  and +184. Both pass this to 00589F50, writing the water form at +4C.
+  Not a sound setter. Removed three empty duplicate bodies in the water
+  unit only; acoustic-space object code unchanged. 00624700 addresses
+  inline +48 data. 004019F0 initializes via 00843170 (two dwords), not
+  the distinct partial-width 004FC790 file reset. The void initializer's
+  callers do not consume a result.
+* Moved 18 native definitions from local shells to the typed class.
+  Their instruction bytes and relocation positions match their prior
+  bodies; all flag writes reach 004FC990 logic. Both factory bodies keep
+  their instruction sequences with corrected call targets. Matching
+  sources and retail mappings unchanged. Rebuilt 14 non-archive units.
+* /Od and /O2 test_x86_placeable_water exercised the actual factory,
+  reset and flag code with isolated notification and editor ID observers.
+  Separate caches, untouched neighbor, owner, flags and inverted fog passed.
+* Strict zyp -> zyq: duplicates 27 -> 24 (81 -> 78 reports), unresolved
+  116447 -> 116424 (147262 -> 147232 mentions), no new names or startup
+  changes (1390). CRT and Gamebryo 14 standalone 0/0 passed. Full game
+  still blocked. Next: investigate unrelated types sharing generic names.
+  Link log SHA256: 6067f1e761b1a71281eaa26e61c3639f64540731b21a325a034ec9b0de824e31.

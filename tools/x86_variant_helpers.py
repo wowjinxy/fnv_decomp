@@ -16,6 +16,7 @@ from x86_model_deletion import model_deletion
 from x86_pair_map import pair_map
 from x86_constraint_filter import constraint_filter
 from x86_havok_helpers import havok_helpers
+from x86_placeable_water import placeable_water
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -385,6 +386,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = placeable_water(text, path)
     text = pair_map(text, path)
     text = model_deletion(text, path)
     text = statistics_process(text, path)
