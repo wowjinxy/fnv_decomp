@@ -9739,3 +9739,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Full link still fails. Next: verify 0xAADE20 matrix and string layout
   against its competing arithmetic constructor before consolidation.
   Link log SHA256: 220a2828d4cca3ed36f6c62cd9f5253378ab6847b5cbae46b0761e1c10fddf6c.
+
+### 2026-12-27: Win32 face-control matrix constructor and reader
+
+* Replaced the arithmetic AADE20 copy and conflicting host STL specializations
+  with a single 60-byte owner. Reused 449FD0, checked PC row/column offsets
+  +18/+1C, inline string at +20 and 6593E0 release order. The Win32 generator
+  remaps the destructor and both AADDE0/AADF50 resize symbols to this type;
+  the AAAC10 reader's instructions are unchanged apart from relocations.
+* Rebuilt 807, 2665, 2666 and 2737. Checked the by-value ret 40h convention.
+  test_x86_face_control.py passed /Od and /O2 including a stream fixture,
+  failed copies, heap and inline labels, capacity growth and suffix cleanup.
+  This covers end insertion and suffix erase used by resize, not arbitrary
+  middle insertion or the rest of FaceGen.
+* Strict Win32 vs 4d0a2500: 114 -> 113 duplicates (224 -> 223 reports),
+  116944 -> 116932 unresolved with no new names. 1383 startup names unchanged.
+  CRT and 14-provider Gamebryo passed. No modular archive members changed.
+  Full link still fails. Next inspect the colliding adjustment-thunk classes.
+  Link log SHA256: 82d4e858d1c7f1829d97091a24404d3060feb33fd6bc3cc14302fbcf38a8beb4.

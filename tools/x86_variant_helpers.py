@@ -14,6 +14,7 @@ from x86_collector_owners import collector_owners
 from x86_viewer_deletion import viewer_deletion
 from x86_listbox_base import listbox_base
 from x86_point_storage import point_storage
+from x86_face_control import face_control
 from x86_trivial_arrays import trivial_arrays
 
 
@@ -337,6 +338,7 @@ def connect_float_reader(text, path):
 def variant_helpers(text, path):
     text = point_storage(text, path)
     text = trivial_arrays(text, path)
+    text = face_control(text, path)
     text = listbox_base(text, path)
     text = viewer_deletion(text, path)
     text = collector_owners(text, path)
