@@ -33,9 +33,9 @@ void* events[12];
 unsigned used;
 namespace FnvMemory { void Free(void* ptr) { events[used++] = ptr; } }
 void DAT_0fdf050(void* slot) { events[used++] = slot; }
-struct FUN_00c42b60_class {
-    void ProcessEntries_00c42b60() { events[used++] = this; }
-};
+namespace FnvTaskQueue {
+struct Worker { void Drain() { events[used++] = this; } };
+}
 struct FUN_00c42b40_cls {
     void StepUntilStateIsZero() { events[used++] = this; }
 };
@@ -97,7 +97,7 @@ int main() {
     assert(used==1 && events[0]==&obj);
     obj.FUN_00c3e3f0(1);
     assert(used==3 && events[1]==&obj && events[2]==&obj);
-    FUN_00c42b60_class data;
+    FnvTaskQueue::Worker data;
     S_00c422d0_Entry items[]{{}, {17,&data}};
     S_00c422d0_Foo foo{2,33,items};
     foo.DestroyEntries();
