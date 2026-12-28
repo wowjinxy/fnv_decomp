@@ -9502,3 +9502,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   No module members changed. CRT checks and the independent 14-provider
   Gamebryo link passed. Full game still unlinked.
   Link log SHA256: 6882ee8beebcf327bc4ccd60f9148270823dc2bc146b2015f56f3478c57988ce.
+
+### 2026-12-27: Win32 reference guard collisions
+
+* 552526 and 78E858 retain through 633C90; both release via 45CEC0.
+  Use NiPointer on the cell queue boundary and lockpick accumulator.
+  Assignment at 78E8D5 clears before popping cull mode. The shape,
+  request-list and input-stream helpers now have distinct class names.
+  The cell queue method itself is still unresolved.
+* Five units rebuilt; no mapped entry lost. Checked object calls,
+  path-string and lambda differences and unchanged local helper bodies.
+  Isolated /Od and /O2 tests exercised null and live references,
+  both camera paths, queue lock and cull-mode release order. No render.
+* Strict Win32: 167 -> 165 duplicate names (298 -> 296 reports),
+  117041 -> 117040 unresolved (Guard::FUN_0066b0d0), no additions.
+  Startup unresolved stayed at 1383. No modular members affected.
+  CRT checks and standalone Gamebryo passed. Continue with duplicate
+  compiler helpers; full game still does not link.
+  Link log SHA256: 94826c0606bc53ae186fe018c3c3995260ed2deeaa6d7e1e612adaaa8aaed119.
