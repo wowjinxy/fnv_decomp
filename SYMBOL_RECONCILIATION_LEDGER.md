@@ -10555,3 +10555,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * The first combined shutdown harness faulted during repeated termination. Separate /Od and /O2 child processes for _c_exit and _cexit returned after zero and one registered callbacks respectively, then exited via ExitProcess. CRT ownership/initializer and 14-provider Gamebryo checks passed (0/0).
 * Strict 3020-object link: 116236 -> 116235 unresolved, 6 -> 5 duplicates, 51 -> 50 duplicate reports. Only _doexit and the duplicate __c_exit disappeared; 1388 startup blockers unchanged. Game remains unlinked. Next: actor base and creature construction, string helpers and remaining adjustment entries.
   Link log SHA256: f157375c84c3a41358275d8f6bc6311c0e9802bcf4bb57c6f1f9abcf4d5bfb0c.
+
+### 2026-12-28: Win32 actor construction and data-handler placement
+
+* PC 4698A0 and 46DDB0 allocate 1C8/1C0 bytes via 401000, then call 8D1D30/8D43A0. Those are the true-argument cases of 8D1F40/8D4500. Reuse the native Character(bool), Creature(bool) and Actor(bool), replacing empty and partial base declarations and both one-byte shells. 87D4A0 keeps all base and member constructors and ConstructorInitialize. The per-type initializations preserve the PC order, armor defaults and untouched padding.
+* All five units built with Win32 sizes and offsets checked. COFF shows both callers using global new with 1C8 and 1C0, testing the returned pointer and pushing true on all four paths. Isolated /Od and /O2 constructor tests checked type, flag forwarding, inherited fields and sentinels at a recording Actor boundary; not a live actor test. No modular archive members changed.
+* Strict 3020-object link: 116235 -> 116203 unresolved, 5 -> 4 duplicate names, 50 -> 49 reports, 1388 startup blockers unchanged. No new names. CRT and standalone Gamebryo (14 providers, 0/0) passed. Game not linked. Next: two string conflicts and the Derived / AdjDerived synthetic constructors.
+  Link log SHA256: 256496054106dc02817d44daa962c420273aa8f7bcc2ab11336632f297abe1c0.
