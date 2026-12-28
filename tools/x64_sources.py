@@ -72,6 +72,7 @@ from x86_precision_timer import precision_timer
 from x86_media_state import media_state
 from x86_media_access import media_access
 from x86_collision_tables import collision_tables
+from x86_collision_pairs import collision_pairs
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1542,6 +1543,7 @@ def port_source(source, relative, arch='x64'):
         result = media_state(result, relative)
         result = media_access(result, relative)
         result = collision_tables(result, relative)
+        result = collision_pairs(result, relative)
     return result
 
 
