@@ -10227,3 +10227,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions. No executable yet. Next: other real secondary-base
   dispatch targets among the 52 Derived constructor owners.
   Link log SHA256: e38d213d5ef58c029d8cfc956e4a49060cd4bad221f7d26e602550db28997c5b.
+
+### 2026-12-28: Win32 model-side deletion for TESNPC and TESObjectIMOD
+
+* PC 6013C0 and 519E70 install model tables 104A1A4 and 102B570.
+  Slot 4 subtracts DC or 3C from ECX then jumps to 601370 or 519E40.
+  Both destroy first, release on flag bit 0 and return the pointer.
+  Replaced the two unrelated Derived drivers with base layout checks.
+* Rebuilt variants 1047 and 1080; all remaining NPC code unchanged.
+  test_x86_model_deletion.py on the strict link.rsp verified the real
+  units' slot, adjustment bytes, MSVC weak fallback and destructor /
+  delete relocations. COFF check, not in-game destruction. Neither unit
+  in the modular set. CRT checks and independent Gamebryo 14 passed (0/0).
+* Strict 3,020-object link: 116,549 -> 116,543 unresolved (147,365
+  mentions), 31 duplicate names unchanged but 89 -> 87 reports, 1,390
+  startup stops unchanged, no additions. Still unlinked. Next: review
+  remaining Derived owners independently, particularly Havok filters.
+  Link log SHA256: be63b45195003328f9a0cec253cb54f806e35daa046950b6899530c1de288cce.
