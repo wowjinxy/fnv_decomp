@@ -9552,3 +9552,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   117039 unresolved; no additions. Startup unresolved unchanged at 1383.
   Full link blocked. Next check Tile sound handle ownership.
   Link log SHA256: 23ede609b2a6f50301ab8adc16caa94028a2935f2b85cacbf9985f746a1bba17.
+
+### 2026-12-27: Win32 menu sound handle lifetime
+
+* A0B110 conditionally plays the value returned by AD7550. AD8830 does
+  not retain its address. Use that result directly, keeping 41A250
+  construction and 418900 assignment with their mapped owners. Rejected
+  the alternate inline trial that lost the mapped ListBox assignment.
+* Of 324 retained functions in Tile only playback changed. Both /Od and
+  /O2 passed default, assignment/padding, menu gate, empty/null name,
+  invalid ID, flags 121h and one non-looping playback with a test audio
+  endpoint. No live audio/game test. All 255 combinations duplicate-free,
+  BSMenu sets unchanged, combined 5484/0. CRT and Gamebryo passed.
+* Strict Win32: 156 -> 154 duplicate names (286 -> 284 reports), same
+  117039 unresolved, 1383 startup unresolved. Full game still blocked.
+  Check FontManager and glyph point users next.
+  Link log SHA256: 7c4f6a24ba4f3ef3dc7b68eab4c3997cfb726412f80871e2cdfae67d27bed80b.

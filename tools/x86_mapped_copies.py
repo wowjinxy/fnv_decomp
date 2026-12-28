@@ -86,6 +86,20 @@ HELPERS = (
 
 
 def mapped_copies(text, path):
+    if path == 'src/bsmenu/tile_ob1_variant.cpp':
+        # A0B110 copies the three fields of the AD7550 result into a
+        # throwaway local for Play(false). AD8830 never keeps its address.
+        # The mapped ctor and assignment stay in ExtraDataList and ListBox.
+        text = edit(text, definition(text, 'inline BSSoundHandle::BSSoundHandle()'),
+                    '''static_assert(sizeof(BSSoundHandle) == 12);
+static_assert(offsetof(BSSoundHandle, iSoundID) == 0);
+static_assert(offsetof(BSSoundHandle, bAssumeSuccess) == 4);
+static_assert(offsetof(BSSoundHandle, eState) == 8);''')
+        text = edit(text, definition(text, 'inline BSSoundHandle& BSSoundHandle::operator=('), '')
+        text = edit(text, '    BSSoundHandle soundHand;\n', '')
+        return edit(text, '''soundHand = static_cast<TileAudio*>(GetAudio())->GetSoundHandleByEditorID(strSoundName, 0x121);
+        soundHand.Play(false);''',
+                    'static_cast<TileAudio*>(GetAudio())->GetSoundHandleByEditorID(strSoundName, 0x121).Play(false);')
     if path == 'src/bsmenu/debugtext_ob1_variant.cpp':
         # Keep the local component comparison without exporting a second
         # 4A4CC0 or making the menu library depend on BGSPrimitive.
