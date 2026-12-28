@@ -152,9 +152,26 @@ COPIES = {
 }
 
 
-# Compiler-equivalent local helpers (including base ctors/dtors). The
-# emitted vtable references and their targets agree with the owner.
+# Pinned local copies. These include compiler-equivalent helpers and
+# matching-only arithmetic bodies whose mapped owners match the PC calls.
 HELPERS = (
+    # ABA4F0 calls ABC260 (owned by blk_00aa0000_od). Both ABC260
+    # and AC03A0 call the throwing AC0B00 in bsfacegenmodel_ob1_variant,
+    # not the arithmetic-only global helper. Leave fnv_00ad10e0 alone.
+    ('src/staging/blk_00aa0000_od_ob1_variant.cpp',
+     'inline bool FUN_00abc260_cls::AllocateZeroedElementStorage(unsigned int count)\n',
+     'ea86559c796fe4527d3668f7c677ea54ea472a82ea1bedddd8bcae5550c9f996'),
+    ('src/staging/blk_00ac0000_od_ob1_variant.cpp',
+     'inline void Object_Length_error_Thunk()\n',
+     '18dfb27a5f278223f173658a5488c02e38d74520e88c23e7508a78a474f54698'),
+    # The /Ob1 copies are arithmetic padding for matching. The /Od unit
+    # owns the locked saturating increment and filebuf close/reset.
+    ('src/staging/blk_00ac0000_od_ob1_variant.cpp',
+     'inline void FUN_00ace790_class::IncrementCounter()\n',
+     '6747c3879b149091b4cb1c7317b078b75515e7288ea01a94473bcdf5e0fd9d98'),
+    ('src/staging/blk_00ac0000_od_ob1_variant.cpp',
+     'inline void* __thiscall S_00acfb90_Class::UpdateState_00acfb90()\n',
+     '78d3d3b6385841456c380462fdbf7f2b641f8632db7a8d8fae6232a931564653'),
     # Owner: niquattransform_h_unit.cpp
     ('src/gamebryo2.2/corelibs/nianimation/nilookatinterpolator.cpp',
      'inline bool NiQuatTransform::IsInvalid()',
@@ -276,6 +293,11 @@ static_assert(offsetof(BSSoundHandle, eState) == 8);''')
     if path == 'src/gamebryo2.2/corelibs/nimain/nicolor.cpp':
         # A696C0 and A69720 allocate prefix length + 34 / 36 via AA1070.
         return edit(text, '_NiMalloc(', '_NiMalloc_00aa1070(', 4)
+    if path == 'src/staging/blk_00aa0000_od.cpp':
+        # The sole reference is ABC260's call to AC0B00. Use the C++
+        # declaration from the owning unit, not a separate C import.
+        return edit(text, 'extern "C" void __cdecl Object_Length_error_Thunk(void);',
+                    'void __cdecl Object_Length_error_Thunk();')
     for variant, signature, digest in HELPERS:
         if variant == path:
             body = definition(text, signature)

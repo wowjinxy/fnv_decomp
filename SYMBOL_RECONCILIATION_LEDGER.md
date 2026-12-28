@@ -9687,3 +9687,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   No modular members affected. CRT and standalone Gamebryo pass. No game
   link yet. Next: KD tree and world snapshot ThunkOwner collision.
   Link log SHA256: 89b1779aa192b21c384c2bc7d1132e82b7e0481e3cc0c4ad310dbdc8370b0567.
+
+### 2026-12-27: Win32 locale, file buffer and vector helpers
+
+* AC /Ob1 emitted arithmetic-only copies of ACE790 and ACFB90.
+  AD0630 and ACC970 call the mapped /Od owners: increment at +4 with
+  the unsigned maximum preserved; flush and close at +4C, then init
+  with (0,2) even on error. Intermediate strict link: 118 duplicates,
+  116969 unresolved. SHA256 4c7fd3f581afe4ef333ce12b226d43d08d915357b1f067a5afff565481e9ee09.
+* ABA4F0 calls ABC260. ABC260 and AC03A0 both call AC0B00 (throw
+  "vector<T> too long"). Remove the unmapped copies and correct
+  ABC260's C import to the mapped C++ declaration. No mapped losses
+  in the three rebuilt objects. Retained code unchanged except the
+  intended import relocation. No affected modular library members.
+* /Od and /O2 isolated harness: saturation, all eight file / flush /
+  close combinations and empty, normal, overflow word allocations.
+  Host exception boundary, not end-to-end CRT. Gamebryo and CRT
+  checks pass. Strict Win32: 120 -> 116 duplicates (231 -> 227 reports),
+  116969 -> 116963 unresolved, none added. Identical 1383 startup
+  unresolved. Full game still fails. Next: 65F9E0 must return the
+  pointer consumed at AB116B, despite a void declaration at 65F6C0.
+  Link log SHA256: 2c0e30052fe5db30361f183b4170742e1cb3ef7b2696238f865c945080c9cbd9.
