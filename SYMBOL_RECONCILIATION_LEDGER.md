@@ -9466,3 +9466,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup unresolved unchanged, no additions. LNK1120 remains.
   Next: NiControllerManager wrappers and sequence activation.
   Link log SHA256: b1c08c460892d031112a6c512a81012679d44e6d2d58a4eb9671998e392de886.
+
+### 2026-12-27: Win32 sequence activation and playing-list ownership
+
+* NiControllerManager.inl owns the two mapped manager methods. Tile3D uses
+  the three PC +8C stops and direct A34F20 start, as distinct from the
+  manager API. Root animation, manager and crossfade use the same start.
+  Reconnected chain, key and attachment checks. State changes use E7EC00
+  on owner +44 and A311E0 for capacity with the Ni allocator pair.
+* Five objects rebuilt; retained mapped entries. Focused /Od and /O2
+  tests passed for forwarding, activation, sync rejection, timing,
+  uniqueness, capacity and releases (stop slot and key match probed).
+  Strict Win32: 117048 -> 117041 unresolved, 177 -> 175 duplicate
+  names (310 -> 308 reports), no additions, 1383 startup unresolved
+  unchanged. CRT checks and 14-provider standalone Gamebryo passed.
+* Rebuilt BSMenu. All 255 combinations duplicate-free; 128 with BSMenu
+  trade Activate for StartSequence, which is provided outside the slice.
+  Combined still 5484/0. Full link remains blocked. Continue with shared
+  definition ownership; verify text key helpers separately.
+  Link log SHA256: 50400a853eb7e2eb162299f3e114a44694336735ddfc2821b091566c9ab70a15.
