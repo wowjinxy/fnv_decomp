@@ -10156,3 +10156,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   unchanged. No additions. Full game still unlinked. Next: branch
   entry construction and the Havok-backed tree node allocation.
   Link log SHA256: 7810b5e8d7343449919a1dd35642ec186200115a3972e4d30f832c3d35fd1565.
+
+### 2026-12-28: Win32 branch entry and Havok display allocation
+
+* B11434 iterates 48h-byte entries; B130A0 zeros both vectors before
+  B12AF0 fills the +1C identity. Moved the sole constructor to its
+  complete branch type; the 18h-byte staging shell was too small.
+  CAB2A8 reads the heap at router +10, allocates 90h via slot +4, stamps
+  the size word at +4. Kept one allocator on the actual display path.
+* Four non-modular units rebuilt. Both caller bodies unchanged, verified
+  router, heap, virtual target and word write in the object. The focused
+  test_x86_tree_entries.py /Od and /O2 checks the two-entry stride,
+  untouched scalars and size stamp with an instrumented heap boundary.
+  CRT tests and standalone Gamebryo 14 (0/0) passed.
+* Strict 3,020-object link: 36 -> 34 duplicate names (92 reports).
+  116,563 unresolved (147,457 mentions) and 1,390 startup names; all
+  three symbol sets had zero additions. Still no executable. Next:
+  compare the paired script and inventory implementations.
+  Link log SHA256: 77d8629edaf59daa7e658ed13f9c6da72286558f17d40cb06bbcbac5cb3266f0.

@@ -8,6 +8,7 @@ from x86_position_entries import position_entries
 from x86_pair_owners import pair_owners
 from x86_branch_storage import branch_storage
 from x86_spline_tree import spline_tree
+from x86_tree_entries import tree_entries
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -377,6 +378,7 @@ def connect_float_reader(text, path):
 
 
 def variant_helpers(text, path):
+    text = tree_entries(text, path)
     text = spline_tree(text, path)
     text = branch_storage(text, path)
     text = pair_owners(text, path)
