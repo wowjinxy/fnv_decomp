@@ -11398,3 +11398,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * The rebuilt NiAVObject adds just this external method. Inspected the three stores, offsets and stack cleanup (register allocation differs). test_x86_translate.py passed /Od and /O2: byte preservation outside +58..+63, self-copy, signed zero, subnormal and NaN payload. CRT and 54 RTTI checks passed; standalone Gamebryo 14 remains clean. No Bethesda archive members changed.
 * Strict Win32 3,020 inputs: 114,481 -> 114,480 unresolved, 144,683 -> 144,660 mentions, six-step startup 1,191 -> 1,190 (7,346 sections). No additions or duplicates. Still LNK1120. Next: verify the search-path factory registration and shader timer callback.
   Link log SHA256: 49da678ec51dc5a617eb6c7d7f811cfccbc7c9c5447b3ca8767668e9ea001659.
+
+### 2026-12-28: Win32 startup — shader settings and callback storage
+
+* PC 0086BF70 uses 00408D60 and 00450410 on four Main INI settings. FA2AF0, FA2B80, FA2BB0 and FA2BE0 establish their keys and defaults (off, on, -0.25, -0.75). Move those four synthetic registrations to the Win32 catalog. Use ProgramFlow (0040FBE0), 0086C000's bool setter and the shared error slot (005C5A50/60); keep the two tree biases distinct from each other and from the mutable INI inputs.
+* Five units rebuilt. Checked object targets and retired only the four synthetic owners. Settings smoke /Od and /O2 passed: main versus prefs, both flags and independent local/distant bias overrides. BSMain rearchived; 255 combinations unchanged, no duplicates; eight modules 5,451, with 14 providers 5,344. Standalone Gamebryo, CRT and RTTI passed.
+* Strict 3,020-input Win32 link: 114,480 -> 114,467 unresolved, 144,660 -> 144,642 mentions, startup 1,190 -> 1,182. None added; zero duplicates. The two old generic getters still have non-startup callers. Still LNK1120. Next: the timer callback and menu-mode gate.
+  Link log SHA256: 42ebcb8f99ece1fe5c06fc90f79b4c546b900afbbac788c82423332664c88a09.

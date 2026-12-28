@@ -403,6 +403,13 @@ int wmain(int argc, wchar_t** argv)
         *g_011c5740.Float() != 0.f || *g_011e0474.Float() != 3.f)
         return 33;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
+    if (main.GetPtr("bUseHardDriveCache:General") != &g_011ded68 ||
+        main.GetPtr("bDisplayLODLand:LOD") != &g_011deea8 ||
+        main.GetPtr("fLocalTreeMipMapLODBias:SpeedTree") != &g_011dec18 ||
+        main.GetPtr("fLODTreeMipMapLODBias:SpeedTree") != &g_011deb70 ||
+        *g_011ded68.Bool() || !*g_011deea8.Bool() ||
+        *g_011dec18.Float() != -.25f || *g_011deb70.Float() != -.75f)
+        return 71;
     constexpr auto baseKey = "sScreenShotBaseName:Display";
     constexpr auto indexKey = "iScreenShotIndex:Display";
     if (main.GetPtr(baseKey) != &g_011df0f8 || pref.GetPtr(baseKey) ||
@@ -457,6 +464,11 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "sStartingCellX", "-012", ini) ||
         !::WritePrivateProfileStringA("General", "sStartingCellY", "29", ini) ||
         !::WritePrivateProfileStringA("General", "bAlwaysActive", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "1", ini) ||
+        !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "0", prefs) ||
+        !::WritePrivateProfileStringA("LOD", "bDisplayLODLand", "0", ini) ||
+        !::WritePrivateProfileStringA("SpeedTree", "fLocalTreeMipMapLODBias", "0.5", ini) ||
+        !::WritePrivateProfileStringA("SpeedTree", "fLODTreeMipMapLODBias", "-1.5", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationMult", "2.5", ini) ||
         !::WritePrivateProfileStringA("General", "fAnimationMult", "5.5", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationDefaultBlend", "0.375", ini) ||
@@ -504,6 +516,10 @@ int wmain(int argc, wchar_t** argv)
         *g_011c5740.Float() != .625f || *g_011e0474.Float() != 1.25f)
         return 34;
     std::puts("Main: independent timer, blend, menu and aim settings passed.");
+    if (!*g_011ded68.Bool() || *g_011deea8.Bool() ||
+        *g_011dec18.Float() != .5f || *g_011deb70.Float() != -.75f)
+        return 72;
+    std::puts("Main: shader cache, landscape LOD and independent tree LOD biases passed.");
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL
     CheckStartCell();
