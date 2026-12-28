@@ -2,6 +2,7 @@
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
+from x86_face_geometry import DECAL, FACE, MODEL
 from x86_scene_defaults import BIPED, MODEL_LOADER, MODEL_READS, STENCIL_CTOR, VERTEX_COUNT, WATER
 
 
@@ -13,6 +14,12 @@ def run():
         text = source(path)
         assert '->NiGeometry_GetModelData()' not in text and text.count('->GetModelData()') >= count
     controller = source('src/gamebryo2.2/corelibs/nimain/nitimecontroller.h')
+    face, decal = source(FACE), source(DECAL)
+    assert face.count('extra->GetModel()') == 3
+    assert face.count('extra->GetModel()->GetSkinInstance()') == 2
+    assert face.count('reinterpret_cast<NiTriBasedGeom*>(aNode5)->GetSkinInstance()') == 5
+    assert decal.count('->GetSkinInstance()') >= 3
+    assert '->NiGeometry_GetSkinInstance()' not in face + decal
     assignment = source('src/gamebryo2.2/corelibs/nianimation/nibonelodcontroller.cpp')
     check('water_geometry', '\n'.join([
         LAYOUT,
@@ -20,6 +27,7 @@ def run():
         definition(source(VERTEX_COUNT), 'unsigned short NiGeometry::GetVertexCount()'),
         definition(source(STENCIL_CTOR), 'NiPoint3* NiGeometry::GetVertices()'),
         definition(source(MODEL_LOADER), 'NiSkinInstance* NiGeometry::GetSkinInstance()'),
+        definition(source(MODEL), 'NiSkinInstance* BSFaceGenModel::GetSkinInstance()'),
         definition(assignment, 'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(T* p)'),
         definition(source(BIPED), 'void NiGeometry::SetSkinInstance('),
         definition(controller, 'inline NiGeometryData* NiGeometry::GetModelData() {'),
@@ -63,11 +71,35 @@ struct NiGeometry : NiAVObject {
     unsigned short GetVertexCount();
     NiPoint3* GetVertices();
 };
+struct NiTriBasedGeom : NiGeometry {};
+struct FaceGenGeometryModel {
+    unsigned padding[4];
+    NiPointer<NiTriBasedGeom> m_pRenderedNodeEntry;
+};
+struct BSFaceGenModel {
+    unsigned padding[2];
+    FaceGenGeometryModel* pMeshData;
+    NiSkinInstance* GetSkinInstance();
+};
 '''
 
 
 TEST = r'''
 int main() {
+    BSFaceGenModel face{};
+    FaceGenGeometryModel input{};
+    NiTriBasedGeom tri{};
+    NiSkinInstance held{};
+    held.refs = 42;
+    assert(!face.GetSkinInstance());
+    face.pMeshData = &input;
+    assert(!face.GetSkinInstance());
+    input.m_pRenderedNodeEntry.m_pObject = &tri;
+    assert(!face.GetSkinInstance());
+    tri.m_spSkinInstance.m_pObject = &held;
+    assert(face.GetSkinInstance() == &held && held.refs == 42);
+    input.m_pRenderedNodeEntry.m_pObject = nullptr;
+    assert(!face.GetSkinInstance() && held.refs == 42);
     static_assert(offsetof(NiGeometryData, m_usVertices) == 8);
     static_assert(offsetof(NiGeometryData, m_pkVertex) == 0x20);
     static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);

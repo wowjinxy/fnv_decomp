@@ -11005,3 +11005,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 exercised null and same-pointer assignment, release and zero-count deletion while the old value remains visible, retain after publishing, repeated clear and untouched neighbors. Borrowed bone tests, CRT ownership, registrations, runtime and standalone Gamebryo 14 passed.
 * Strict Win32 3,020 inputs: 115,407 -> 115,402 unresolved (-5, none added), 145,833 -> 145,826 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: check decal and face geometry receivers at 0043FAD0; distinguish the face model wrapper at 006072C0.
   Link log SHA256: 976e27f05adeab05c34d0283eafe675185e82fc5f6f3f6cc8dee7c13e619a655.
+
+### 2026-12-28: Win32 FaceGen and decal geometry reads
+
+* PC 006072C0 checks the model's +08 mesh pointer then the +10 rendered geometry handle, returning the borrowed 0043FAD0 skin or null. Implemented it on BSFaceGenModel beside the complete mesh definition. Preserved all three +94 virtual reads and the two wrapper calls at 00606D7A/00606D9F. Verified the eight direct skin calls and fourteen model-data calls across head loading and three decal functions, not the distinct partition-builder argument problem.
+* 17 units compiled outside the 22 archives. Retained caller bytes unchanged, 24 retargeted calls, no additional compiler-string differences. Water/FaceGen, vertex counts, skin bones and partition ownership passed /Od and /O2 including null mesh, null geometry, borrowed skin and changed target. CRT and Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,402 -> 115,394 unresolved (-8, none added), 145,826 -> 145,818 mentions. Zero duplicates and unchanged 1,355 startup blockers. Still LNK1120. Next: verify shader loader keys and the decal's eight-argument A84980 call separately.
+  Link log SHA256: 21e42e33f223218b985918e955de5fdc73f22a624f3f8bb9b3a7518933774886.
