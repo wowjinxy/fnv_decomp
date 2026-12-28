@@ -10931,3 +10931,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five objects outside the 22 archives. The provider retained identical instruction bytes and relocations. Retained scene callers have the same instruction bytes, now referencing the typed lock and method. No code changes in the allocator variant. /Od and /O2 checked independent locks, recursion, two-thread contention, compare/exchange, list removal, scene state and texture names. CRT and standalone Gamebryo 14 passed 0/0.
 * Strict Win32 3,020 inputs: 115,451 -> 115,450 unresolved (-1, none added), 145,956 -> 145,918 mentions. Zero duplicates; 1,361 -> 1,360 startup blockers (-1, none added). Still LNK1120. Next: NiMain texturing-property startup and factory registration.
   Link log SHA256: d8507d0580cd26f87cee3ca80a0eb70a217031ddee2966ed6d47e4b9fa11aed5.
+
+### 2026-12-28: Win32 NiMain texture default and loader registration
+
+* A8A0F1 passes the A6AD40 factory and NiTexturingProperty key to A64900; A8A4EB unregisters that same key. Invoke A6B410 via its declared static method. Register the existing derived factory through a typed NiObject* callback, not a void-returning declaration. Both allocation paths check for null before A6AA40; the nine SetAt calls already reach 0096AE90.
+* Rebuilt 1452 outside the 22 archives. All four mapped bodies retained, including the 1,551-byte initializer; only its three intended targets changed after normalizing string labels. /Od and /O2 exercised two register/find/create/unregister cycles with native registry methods and an instrumented stand-in property, not an asset load. Fixed strings, scene state, CRT and standalone Gamebryo 14 passed.
+* Strict Win32 3,020 inputs: 115,450 -> 115,448 unresolved (-2, none added), 145,918 -> 145,916 mentions. Zero duplicates; 1,360 -> 1,358 startup blockers (-2, none added). Still LNK1120. Next: NiProperty parent construction and teardown; do not invent a base GetType.
+  Link log SHA256: 9838f14050891198dddddbffe079cad8738295ac5f701cd98f8bc3b8ba222eaa.

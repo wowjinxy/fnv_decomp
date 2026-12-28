@@ -8,6 +8,7 @@ SHADE = NI + 'nishadeproperty.cpp'
 STENCIL = NI + 'nistencilproperty_o2_variant.cpp'
 MATERIAL = NI + 'nimaterialproperty.cpp'
 TEXTURE = NI + 'nitexturingproperty.cpp'
+SDM = NI + 'nimainsdm.cpp'
 SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
 CACHE = 'src/staging/blk_00e80000_o2.cpp'
 RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
@@ -63,6 +64,18 @@ def scene_defaults(text, path):
         text = block(text, '    NiRefObject* pFadeNode = (NiRefObject*)(pMemory ?', '\n}',
                      '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
         text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
+    elif path == SDM:
+        # A8A0F1 registers A6AD40, not a void callback. Retain its mapped
+        # derived return type and perform the base conversion in the adapter.
+        text = edit(text, 'void __cdecl FUN_00a6b410();', '#include "NiTexturingProperty.h"')
+        text = edit(text, '        FUN_00a6b410();', '        NiTexturingProperty::InitializePoint3();')
+        text = edit(text, 'void __cdecl CreateTexturingProperty();', '''NiTexturingProperty* __cdecl CreateTexturingProperty();
+static NiObject* __cdecl LoadTexturingProperty()
+{
+    return CreateTexturingProperty();
+}''')
+        text = edit(text, 'FUN_00a64900("NiTexturingProperty", CreateTexturingProperty);',
+                    'NiStream::RegisterObjectLoader("NiTexturingProperty", LoadTexturingProperty);')
     elif path == TEXTURE:
         # 011F49B0..011F49D4: A69D80 indexes the same ten handles that
         # A6B410 initializes and A6A6F0 clears in increasing address order.
