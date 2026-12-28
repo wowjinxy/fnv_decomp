@@ -10394,3 +10394,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   standalone Gamebryo 14 0/0 passed. No full EXE. Next: remaining
   Derived families and snapshot viewer lifecycle.
   Link log SHA256: b932db1998f154f163a4e69e54e016b852873a5d310136ebd90f68a94adc113b.
+
+### 2026-12-28: Win32 shape deleting entries and mesh child ownership
+
+* PC CF57D0, CF5820, D4AD50, D57110 and E01040 adjust by 10h;
+  D5E840 by 14h. Four typed MSVC deleting entries checked in COFF;
+  collection and mesh have explicit secondary views. Preserve bit zero
+  for blockFree with the unsigned size at +4. No placeholder Derived.
+* Mesh D56E00 traverses 40h records. D56800 releases child references
+  at +14h before freeing owned storage; storage shape clear and D4B380
+  use that same method. test_x86_shape_entries and test_x86_box_shape
+  passed /Od and /O2 including nulls, borrowed arrays, order, unsigned
+  sizes and flags 0..3 with test observers. Seven units outside archives.
+* Strict zyt -> zyu: duplicates 19 -> 19 (71 -> 65 reports); unresolved
+  116410 -> 116382, no additions. Startup unchanged at 1390. CRT and
+  standalone Gamebryo 14 0/0 passed. No full EXE. Remaining: 40 Derived
+  conflicts, string methods, other constructors and CRT ownership.
+  Link log SHA256: 0596aa986e3fdd3ae9beb44adfa6a9dc4cbf1d687cc9297c408f4c563bc2ffe8.
