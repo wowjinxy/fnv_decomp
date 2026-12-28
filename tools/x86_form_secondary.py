@@ -67,7 +67,59 @@ void {owner}::Load(unsigned flags, unsigned current) {{
 '''
 
 
+CREATURE = ROOT + 'tescreature'
+CREATURE_UNITS = {
+    CREATURE + '.cpp': 'a8e159c2b5fc4ff053584d4a0d39590028a638be316081b09c5690322d70908b',
+    CREATURE + '_o2_variant.cpp': '8ea6e5a4922f3ef17ff380f64e377e6fa71ea3aa1a030f4641662e7aa4ae2db8',
+    CREATURE + '_rtti2_variant.cpp': '08f2486d48cf8f258698ce0b8c4d207e41adec5f3adb30716832e8bf46363cd6',
+}
+
+
+def creature_entries(text, path):
+    if sha256(text.encode()).hexdigest() != CREATURE_UNITS[path]:
+        raise ValueError('Review changed creature receivers: ' + path)
+    if path.endswith('_o2_variant.cpp'):
+        return '#include "fnv_win32_creature_entries.inl"\n'
+    if path.endswith('_rtti2_variant.cpp'):
+        # The PC's combat-style branch uses an identically zero mask.
+        return text[:text.index('namespace fnv_005fb270 {')] + '''
+#include "fnv_win32_creature_entries.h"
+// @fnv 0x005fb270
+void TESCreature::LoadGameLegacy(unsigned flags, unsigned current) {
+    TESActorBase::LoadGame_005f1b30(flags, current);
+    if (flags & 0x200) {
+        TESForm::LoadGameDataOLD(&m_ucField00, 1);
+        TESForm::LoadGameDataOLD(&m_ucField01, 1);
+        TESForm::LoadGameDataOLD(&m_ucField02, 1);
+    }
+}
+'''
+    text = (text[:text.index('void __cdecl Deallocate(void*);')]
+            + '#include "fnv_win32_creature_entries.h"\nnamespace p07 {\n'
+            + text[text.index('// @fnv 0x005f75b0'):])
+    text = edit(text, '((DtorStandIn*)this)->FUN_0083dec0();',
+                'reinterpret_cast<TESCreature*>(this)->TESCreature::~TESCreature();')
+    text = edit(text, '        Deallocate(this);', '        ::operator delete(this);')
+    text = (text[:text.index('struct FUN_005f16f0_shell\n')]
+            + text[text.index('// @fnv 0x005fb180'):])
+    text = edit(text, 'isize += GetSaveSize_005f16f0(aiFlags);',
+                'isize += reinterpret_cast<TESActorBase*>(this)->GetSaveSize_005f16f0(aiFlags);')
+    start = text.index('struct FUN_00608e00_shell\n')
+    end = text.index('\n}', text.index('void TESCreature::SaveGameLegacy(')) + 2
+    return text[:start] + '''// @fnv 0x005fb1e0
+void TESCreature::SaveGameLegacy(unsigned flags) {
+    TESActorBase::SaveGame_005f18c0(flags);
+    if (flags & 0x200) {
+        TESForm::SaveGameDataOLD(&m_ucField00, 1);
+        TESForm::SaveGameDataOLD(&m_ucField01, 1);
+        TESForm::SaveGameDataOLD(&m_ucField02, 1);
+    }
+}''' + text[end:]
+
+
 def form_secondary(text, path):
+    if path in CREATURE_UNITS:
+        return creature_entries(text, path)
     if path in ACTOR_ENTRIES:
         digest, *recipe = ACTOR_ENTRIES[path]
         if sha256(text.encode()).hexdigest() != digest:

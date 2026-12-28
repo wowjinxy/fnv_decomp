@@ -9811,3 +9811,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo passed. Game still fails to link. Next: creature load paths
   5FBF80 and 5FC010 use the same offsets but a different load target.
   Link log SHA256: e38307ab21d6808ad86e2b075b64de379848d51d794a0cb33ed4aa2c1b678899.
+
+### 2026-12-27: Win32 creature secondary entries and legacy record
+
+* The PC spell and AI subobjects at +7C/+90 go to creature methods
+  5FB180/5FB1E0/5FB270, not the actor versions. Call the verified base
+  methods first, then size/save/load three single bytes at +12D..+12F
+  for mask 200h. The PC combat-style branch has a zero mask. 5FBFF0
+  adjusts by -DC to 5F75B0, which calls 5F7900, not 83DEC0.
+* Checked all seven COFF entries, return widths and underlying calls.
+  /Od and /O2 passed dispatch and byte-order round trips with and
+  without the flag, preserving adjacent bytes. Test boundaries record
+  actor/base I/O and destruction requests; not an in-game save test.
+* Strict Win32 vs a62fbc3e: 208 -> 207 duplicate reports, 110 names;
+  116841 -> 116813 unresolved (148691 mentions), none added, startup
+  still 1383 unresolved. No modular members changed. CRT and standalone
+  Gamebryo passed. Full link still fails. Next: TESLight +8C size/save
+  entries, checking the actual destinations before assigning names.
+  Link log SHA256: d3144c07aad43595ae353f4fd9f66eb491b4cb4cc4908c2750f05b0ffe2a3b75.
