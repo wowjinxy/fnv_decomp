@@ -6,6 +6,13 @@ ALPHA = NI + 'nialphaproperty.cpp'
 CULLING = NI + 'nicullingproperty.cpp'
 SHADE = NI + 'nishadeproperty.cpp'
 STENCIL = NI + 'nistencilproperty_o2_variant.cpp'
+MATERIAL = NI + 'nimaterialproperty.cpp'
+TEXTURE = NI + 'nitexturingproperty.cpp'
+SHUTDOWN = 'src/staging/blk_00a60000_o2.cpp'
+CACHE = 'src/staging/blk_00e80000_o2.cpp'
+RENDERER = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
+SHADER = RENDERER + 'nid3dshaderfactory.cpp'
+CONSOLE = RENDERER + 'niconsolerenderer.cpp'
 HEADER = '#include "fnv_win32_scene_defaults.h"\n'
 
 
@@ -33,4 +40,40 @@ def scene_defaults(text, path):
         text = edit(text, 'extern NiObject* DAT_011f4a14;\n', owner('stencil'))
         text = block(text, '    if (DAT_011f4a14)', '\n}', '    fnv_scene::stencil.Set(nullptr);')
         text = block(text, '    if ((NiStencilProperty*)DAT_011f4a14 != obj)', '\n}', '    fnv_scene::stencil.Set(obj);')
+    elif path == MATERIAL:
+        text = block(text, 'extern void* DAT_011f4a64;\n\nstruct Holder', '// @fnv 0x00a75a40', '')
+        text = edit(text, 'extern void* DAT_011f4a64;\n', owner('material'))
+        text = block(text, '    NiRefObject* pFadeNode = (NiRefObject*)(pMemory ?', '\n}',
+                     '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
+        text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
+    elif path == TEXTURE:
+        text = edit(text, '// @fnv 0x00a6b410', owner('texture') + '// @fnv 0x00a6b410')
+        text = edit(text, 'ms_pDefaultProperty = ::new (TEXTURING_PROPERTY_ALLOCATION) NiTexturingProperty;',
+                    'fnv_scene::texture.Set(::new (TEXTURING_PROPERTY_ALLOCATION) NiTexturingProperty);')
+    elif path == SHUTDOWN:
+        text = edit(text, 'extern NiRefObject* DAT_011f49ac;\n', '#include "NiProperty.h"\n' + HEADER)
+        text = block(text, '    if (DAT_011f49ac)\n', '    DAT_011f49b0.Clear();',
+                     '    fnv_scene::texture.Set(nullptr);\n')
+    elif path == CONSOLE:
+        text = edit(text, 'namespace fnv_00e750e0 {', '#include "NiProperty.h"\n' + HEADER + 'namespace fnv_00e750e0 {')
+        text = edit(text, 'extern Property* lastProperty;\n', '')
+        text = edit(text, 'properties->SetSlot((::Property*)lastProperty);',
+                    'properties->SetSlot(reinterpret_cast<::Property*>(fnv_scene::texture.value));')
+    elif path == SHADER:
+        text = edit(text, 'extern void* DAT_011f4a64;\n', '#include "NiProperty.h"\n' + HEADER)
+        text = edit(text, 'UpdateShaderMaterialCache(DAT_011f4a64);',
+                    'UpdateShaderMaterialCache(fnv_scene::material.value);')
+        text = edit(text, '// @fnv 0x00e940d0', '''static_assert(sizeof(ShaderMaterialCache) == 0x48);
+static_assert(offsetof(ShaderMaterialSource, cache) == 0x48);
+// @fnv 0x00e940d0''')
+    elif path == CACHE:
+        text = block(text, 'struct FUN_00e940a0_Global {', 'struct FUN_00e940a0_Class {',
+                     '#include "NiMaterialProperty.h"\n' + HEADER +
+                     'static_assert(offsetof(NiMaterialProperty, m_pvRendererData) == 0x48);\n')
+        text = edit(text, '    if (DAT_011f4a64 != 0) {\n        void* p = DAT_011f4a64->unk_48;',
+                    '''    auto* material = static_cast<NiMaterialProperty*>(fnv_scene::material.value);
+    if (material) {
+        void* p = reinterpret_cast<void*>(material->m_pvRendererData);''')
+        text = edit(text, 'DAT_011f4a64->unk_48 = 0;', 'material->m_pvRendererData = 0;')
+        text = edit(text, 'operator delete(p, 0x48);', 'NiMemObject::operator delete(p, 0x48);')
     return text

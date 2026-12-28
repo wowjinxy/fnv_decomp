@@ -39,18 +39,15 @@ void NiPropertyState::NiPropertyState_dtor()
     }
 }'''
 
-RESET = r'''struct WorkerProperty;
-extern WorkerProperty* DAT_011f4a64;
-extern WorkerProperty* DAT_011f49ac;
-// @fnv 0x00a89960
+RESET = r'''// @fnv 0x00a89960
 void __fastcall ResetSceneProperties(NiPropertyState& state)
 {
     fnv_scene::Assign(state.m_aspProps[0], fnv_scene::alpha.value);
     fnv_scene::Assign(state.m_aspProps[1], fnv_scene::culling.value);
-    fnv_scene::Assign(state.m_aspProps[2], reinterpret_cast<NiProperty*>(DAT_011f4a64));
+    fnv_scene::Assign(state.m_aspProps[2], fnv_scene::material.value);
     fnv_scene::Assign(state.m_aspProps[3], fnv_scene::shade.value);
     fnv_scene::Assign(state.m_aspProps[4], fnv_scene::stencil.value);
-    fnv_scene::Assign(state.m_aspProps[5], reinterpret_cast<NiProperty*>(DAT_011f49ac));
+    fnv_scene::Assign(state.m_aspProps[5], fnv_scene::texture.value);
 }
 '''
 

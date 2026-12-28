@@ -2,7 +2,7 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_scene_state import AV, NODE, GEOMETRY, COPY, TEARDOWN, MORPH, STRINGS
-from x86_scene_defaults import ALPHA, CULLING, SHADE, STENCIL, owner
+from x86_scene_defaults import ALPHA, CULLING, SHADE, STENCIL, MATERIAL, TEXTURE, CACHE, SHUTDOWN, SHADER, CONSOLE, owner
 
 
 def run():
@@ -14,20 +14,26 @@ def run():
     assert 'NiPropertyState m_sub9c;' in source(TEARDOWN)
     assert 'return g_memoryManager.Allocate(uiSize);' in source(MORPH)
     assert 'return ::g_memoryManager.Allocate(uiSize);' in source(STRINGS)
-    reset = av[av.index('struct WorkerProperty;'):av.index('}  // namespace fnv_00a89960')]
+    reset = method(av, 'void __fastcall ResetSceneProperties(')
     defaults = []
-    for path, name in ((ALPHA, 'alpha'), (CULLING, 'culling'), (SHADE, 'shade'), (STENCIL, 'stencil')):
+    for path, name in ((ALPHA, 'alpha'), (CULLING, 'culling'), (SHADE, 'shade'), (STENCIL, 'stencil'),
+                       (MATERIAL, 'material'), (TEXTURE, 'texture')):
         text = source(path)
+        if path == TEXTURE:
+            text += source(SHUTDOWN)
         assert owner(name) in text and text.count(f'fnv_scene::{name}.Set(') == 2
         assert 'g_011f5d20.cullingProperty' not in text
         defaults.append(owner(name))
+    assert 'UpdateShaderMaterialCache(fnv_scene::material.value)' in source(SHADER)
+    assert 'reinterpret_cast<::Property*>(fnv_scene::texture.value)' in source(CONSOLE)
+    cache = source(CACHE)
     check('scene_state', '\n'.join((
         FIXTURE,
         *defaults,
         'namespace fnv_00a89960 {',
         reset,
-        DEFAULTS,
         '}',
+        cache[cache.index('struct FUN_00e940a0_Class {'):cache.index('struct FUN_00e94150_Node {')],
         method(geometry, 'NiPropertyState::NiPropertyState() throw()'),
         method(copy, 'NiPropertyState* __fastcall CopyScreenPropertyState('),
         method(node, 'void NiPropertyState::NiPropertyState_dtor()'),
@@ -59,28 +65,34 @@ struct NiProperty {
     NiProperty* replacement = nullptr;
 };
 static_assert(offsetof(NiProperty, m_uiRefCount) == 4);
-'''
 
-DEFAULTS = r'''
-WorkerProperty *DAT_011f4a64, *DAT_011f49ac;
+struct NiMaterialProperty : NiProperty {
+    int m_pvRendererData = 0;
+};
+static NiMaterialProperty* observed;
+static unsigned char buffer[0x48];
+static int releases;
+struct NiMemObject {
+    static void operator delete(void* p, size_t n) {
+        assert(n == 0x48 && p == buffer && !observed->m_pvRendererData);
+        ++releases;
+    }
+};
 '''
 
 TEST = r'''
 int main() {
     using namespace fnv_00a89960;
     using namespace fnv_scene;
-    DefaultProperty* defaults[] = {&alpha, &culling, nullptr, &shade, &stencil, nullptr};
+    DefaultProperty* defaults[] = {&alpha, &culling, &material, &shade, &stencil, &texture};
     NiProperty props[8];
     for (int i=0; i<8; ++i) props[i].id = i;
     for (int i=0; i<6; ++i) {
-        if (!defaults[i]) continue;
         assert(!defaults[i]->value);
         defaults[i]->Set(&props[i]);
         defaults[i]->Set(&props[i]);
         assert(props[i].m_uiRefCount == 1);
     }
-    DAT_011f4a64 = reinterpret_cast<WorkerProperty*>(&props[2]);
-    DAT_011f49ac = reinterpret_cast<WorkerProperty*>(&props[5]);
     struct Guarded {
         unsigned before;
         alignas(NiPropertyState) unsigned char bytes[sizeof(NiPropertyState)];
@@ -93,7 +105,6 @@ int main() {
     props[6].m_uiRefCount = 1;
     ResetSceneProperties(state);
     for (auto slot : defaults) {
-        if (!slot) continue;
         assert(slot->value->m_uiRefCount == 2);
         slot->Set(nullptr);
         slot->Set(nullptr);
@@ -101,7 +112,6 @@ int main() {
     for (int i=0; i<7; ++i)
         assert(state.m_aspProps[i] == &props[i] && props[i].m_uiRefCount == 1);
 
-    DAT_011f4a64 = DAT_011f49ac = nullptr;
     NiPropertyState other;
     assert(CopyScreenPropertyState(&other, nullptr, state) == &other);
     for (int i=0; i<7; ++i)
@@ -131,6 +141,21 @@ int main() {
         assert(calls == 9 && order[8] == 8 && fresh.m_uiRefCount == 1);
     }
     assert(calls == 10 && order[9] == 9 && fresh.m_uiRefCount == 0);
+    NiMaterialProperty mat;
+    observed = &mat;
+    FUN_00e940a0_Class cache{buffer};
+    cache.ReleaseGlobalSlot();
+    assert(cache.m_00 == buffer && !releases);
+    material.Set(&mat);
+    mat.m_pvRendererData = reinterpret_cast<int>(buffer);
+    cache.ReleaseGlobalSlot();
+    cache.ReleaseGlobalSlot();
+    assert(!cache.m_00 && releases == 1);
+    cache.m_00 = &mat;
+    mat.m_pvRendererData = reinterpret_cast<int>(buffer);
+    cache.ReleaseGlobalSlot();
+    assert(cache.m_00 == &mat && releases == 2);
+    material.Set(nullptr);
 }
 '''
 

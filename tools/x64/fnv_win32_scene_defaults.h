@@ -34,6 +34,8 @@ static_assert(sizeof(DefaultProperty) == 4);
 
 extern DefaultProperty alpha;    // 011F4410
 extern DefaultProperty culling;  // 011F5D28, not part of the RTTI at 011F5D20
+extern DefaultProperty material; // 011F4A64
 extern DefaultProperty shade;    // 011F5AE8
 extern DefaultProperty stencil;  // 011F4A14
+extern DefaultProperty texture;  // 011F49AC
 }

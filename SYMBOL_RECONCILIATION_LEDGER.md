@@ -10896,3 +10896,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt five objects outside all 22 archives. COFF confirms a single owner for each default with matching init, shutdown, reset and exit uses. No lost mapped entry points. /Od and /O2 passed identical/replaced values, release-before-store, double shutdown, retained scene properties, exit cleanup, nested locks and scene calls. CRT checks and standalone Gamebryo (14 providers) passed, 0/0.
 * Strict Win32 3,020 inputs: 115,483 -> 115,474 unresolved (-9, none added), 145,989 -> 145,980 mentions. Zero duplicates, 1,378 -> 1,373 startup blockers (-5, none added; culling RTTI left this trace only). Still LNK1120. Next: material and texturing defaults, including their renderer consumers.
   Link log SHA256: 443957a6e12eabf9a1e05eb41170d82f47bb9b2f163a6c19247e72d414a6561b.
+
+### 2026-12-28: Win32 material and texturing default owners
+
+* Completed the six shared property references: 011F4A64 across A759E0/A75A40/A89960/E94130/E940A0/FDB030, 011F49AC across A6B410/A6A6F0/A89960/E75276/FDAFB0. Matched the E940D0 NiMemObject allocation with E940A0 sized release (AA1460). Preserved +48 cache slot, clearing the material before release, and clearing only a matching current cache.
+* Eleven Win32 objects outside the 22 archives. No lost mapped functions. Renderer/slot reads retain their instruction bytes. 2728 anonymous labels normalized to verify only shutdown changed. /Od and /O2 tested six defaults, cache null/match/mismatch/repeat release with observed size, scene and lock checks. Standalone Gamebryo 14 passed 0/0; CRT checks passed.
+* Strict Win32 3,020 inputs: 115,474 -> 115,467 unresolved (-7, none added), 145,980 -> 145,972 mentions. Zero duplicates; 1,373 -> 1,371 startup blockers (-2, none added). Still LNK1120. Next: E750E0 and the A59F50 property-slot assignment calls.
+  Link log SHA256: 678e6c0f1dd675d30240fd07d284f2b743136569eb14e2b623a71b3c9275de24.
