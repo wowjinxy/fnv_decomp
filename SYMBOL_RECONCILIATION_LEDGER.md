@@ -10677,3 +10677,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 12 objects outside archive membership; retained functions have identical bytes and references. Checked compiled owner offsets, parent calls and ordinary conditional delete. test_x86_model_cleanup.py passed /Od and /O2 (12 model/activator paths). Parent methods are still separate link dependencies.
 * Strict Win32: 115,980 -> 115,948 unresolved (146,495 mentions); 1 duplicate name, 20 -> 17 reports; 1,388 startup blockers. No new names. CRT and 14-provider Gamebryo 0/0 passed. Next: queue and Havok listener destruction.
   Link log SHA256: 54692ac4c1e12542872c35997b3a185717100e2f4bda40efefe33c3bb6924f88.
+
+### 2026-12-28: Win32 actor pathing message queue
+
+* Verified PC tables 01088158/0108814C and 010883F8. Reused the 008DF900 constructor's real 00905B90 (-14h) secondary entry and 008DF980 NiMemObject sized delete (1Ch). 008DF9B0 destroys NiRefObject before 009055C0 repeatedly tries the nonwaiting pop. 00905930 uses ordinary delete. Path manager now owns 00905580, four lock wrappers, linked enqueue/removal and the 8-byte actor message lifetime. 006ECD60/006ECC70 use a separate pool lock; 00905B00 copy construction and 00905AE0 element destruction occur outside it. Left the unrelated WaitableObject representation alone.
+* 5 non-archive objects, 236 retained path manager functions identical after local namespace normalization. Checked seven primary and two secondary slots and both delete paths. test_x86_actor_queue.py passed /Od and /O2 for missing/exhausted pool, FIFO, reuse, reference balance, contention, drain, secondary delete and PC early stop on busy cleanup. Pool global 011D77F0 remains a separate unresolved dependency; these are isolated tests, not in-game pathfinding.
+* 3,020-input strict link: 115,948 -> 115,926 unresolved (146,472 mentions); 1 duplicate name, 17 -> 16 reports, 1,388 startup blockers. No new names. CRT and Gamebryo 14 (0/0) passed. Next: Havok listener entries.
+  Link log SHA256: 3c190cdfe3138d52d2c506e1ee56c7db93e4f683d42d0b94c71c55326b830be7.

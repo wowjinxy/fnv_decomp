@@ -45,6 +45,7 @@ from x86_auto_calc import auto_calc
 from x86_armor_record import armor_record
 from x86_model_cleanup import model_cleanup
 from x86_avoid_array import avoid_array
+from x86_actor_queue import actor_queue
 from x86_contact_refs import contact_refs
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
@@ -577,6 +578,7 @@ void hkVector4::operator=(const hkVector4& vector)
     text = armor_record(text, path)
     text = model_cleanup(text, path)
     text = avoid_array(text, path)
+    text = actor_queue(text, path)
     text = av_flags(text, path)
     text = shader_maps(text, path)
     text = scene_calls(text, path)
