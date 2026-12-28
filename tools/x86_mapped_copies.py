@@ -86,6 +86,41 @@ HELPERS = (
 
 
 def mapped_copies(text, path):
+    if path == 'src/bsmenu/tiletext.cpp':
+        text = edit(text, definition(text, 'inline Font* FontManager::GetFont('), '')
+        return edit(text, 'data ? data->GetFont(entry) : 0', 'data ? data->pFont[entry] : 0')
+    if path == 'src/bsmenu/tileimage.cpp':
+        text = edit(text, definition(text, 'inline NiPoint2::NiPoint2('), '')
+        for i in range(4):
+            dest = f'extraBuffer_tjnslw[{i}]'
+            u, v = i // 2, i % 2
+            text = edit(text, f'{dest} = NiPoint2({u}.0f, {v}.0f);',
+                        f'{dest}.x = {u}.0f; {dest}.y = {v}.0f;')
+        return text
+    if path in ('src/fallout_shared/bgsprimitive_ob1_variant.cpp',
+                'src/gamebryo2.2/corelibs/nianimation/nitexturetransformcontroller.cpp'):
+        # These callers can use 452DC0 directly, unlike standalone BSMenu.
+        return edit(text, definition(text, 'inline NiPoint2::NiPoint2('), '')
+    if path == 'src/bsmenu/font.cpp':
+        # A19D4B / A19D7C index the eight fonts without a call to 5BD5C0.
+        text = edit(text, 'inline Font* FontManager::GetFont(int index) { return pFont[index]; }',
+                    'static_assert(offsetof(FontManager, pFont) == 0 && sizeof(FontManager::pFont) == 32);')
+        text = edit(text, 'FontMgrInstance()->GetFont(pItem->m_iType)',
+                    'FontMgrInstance()->pFont[pItem->m_iType]', 2)
+        # A142D0, A14650 and A1A800 store consecutive pairs. Evaluate
+        # both coordinates before writing, including scaled UVs.
+        text = edit(text, 'inline NiPoint2::NiPoint2(float fX, float fY) { x = fX; y = fY; }',
+                    '''static_assert(sizeof(NiPoint2) == 8 && offsetof(NiPoint2, y) == 4);
+static void SetFontUV(NiPoint2& point, float u, float v)
+{
+    point.x = u;
+    point.y = v;
+}''')
+        for array, copies in (('pUVsA', 1), ('texCoords2', 1), ('pkUVs5', 2)):
+            for i in range(4):
+                dest = f'{array}[{i}]'
+                text = edit(text, dest + ' = NiPoint2(', 'SetFontUV(' + dest + ', ', copies)
+        return text
     if path == 'src/bsmenu/tile_ob1_variant.cpp':
         # A0B110 copies the three fields of the AD7550 result into a
         # throwaway local for Play(false). AD8830 never keeps its address.

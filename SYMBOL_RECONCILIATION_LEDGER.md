@@ -9568,3 +9568,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   117039 unresolved, 1383 startup unresolved. Full game still blocked.
   Check FontManager and glyph point users next.
   Link log SHA256: 7c4f6a24ba4f3ef3dc7b68eab4c3997cfb726412f80871e2cdfae67d27bed80b.
+
+### 2026-12-27: Win32 menu font indexing and glyph coordinates
+
+* 5BD5C0 and 452DC0 remain mapped in units 1118 and 1663. The first
+  font-only attempt exposed additional providers. Audited all 3020 inputs
+  and rebuilt 80, 99, 107, 671 and 1272. No mapped loss; the two
+  non-menu callers retain all four point constructions. Menu reads font
+  slots directly and writes UV pairs as in the PC routines.
+* /Od and /O2 exercised the generated eight-slot selection, null manager,
+  glyph order, icon corners, tile and scaled image writes. Rebuilt BSMenu:
+  all 255 combinations duplicate-free, no changes in affected dependency
+  sets. Combined remains 5484/0. CRT and standalone Gamebryo checks passed.
+* Strict Win32: 154 -> 152 duplicates (284 -> 282 reports); unresolved
+  117039 and startup unresolved 1383 unchanged. Full game not linked.
+  Next: reconcile the Havok point collector and linear cast job variants.
+  Link log SHA256: cfab3b45514126c2e04a2874dc5bdec9d9f0bfae6a64dd4e874b04a7029f0f61.
