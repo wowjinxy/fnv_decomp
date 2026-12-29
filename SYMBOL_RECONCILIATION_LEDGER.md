@@ -11785,3 +11785,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * One input outside the eight archives rebuilt; only the worker gate changed in the object. /Od and /O2 isolated tests exercised the generated suspend and resume methods with all 16 menu, worker, started and already-suspended combinations, priority-before-wait and repeated calls. No background thread or gameplay was started. RTTI, CRT ownership/initialization and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,612 -> 113,611 unresolved, 143,549 -> 143,548 mentions, six-step startup 927 -> 926. No additions or duplicates; still LNK1120. Next: device reset 00872570, starting with the menu background and the shader query list.
   Link log SHA256: d76812d6bb2df885352aa1c640fce3b45a543ba359ce9fe3b923c44ddd664cc1.
+
+### 2026-12-28: Win32 device reset - menu background
+
+* PC 00872570 calls 00877430 before reset. Return Main's menu target, zero the blend before disabling it and clear 011DEA29 even without a target. Use one flag for idle, render, swap and cleanup. Retired the diagnostic abort for this phase.
+* 007123A0/F0 fetch effect 15 via 004EBBC0; 007123D0 writes +0x60, 00712420 only writes +0x5C when enabled. The arguments pushed before 004E3270 belong to the setters. Verified all six 00711EA0 calls and five push/remove calls in PC and rebuilt objects.
+* Rebuilt three inputs outside the eight archives. /Od and /O2 image-space tests passed with real lookup, setter and reset bodies, fixture target return, empty and repeated release, enabled/disabled effects and neighboring slots. No GPU reset or game startup run. RTTI, CRT ownership/initialization and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,611 -> 113,591 unresolved, 143,548 -> 143,527 mentions, six-step startup 926 -> 925. No additions or duplicates; still LNK1120. Next: canopy invalidation and shader queries in the same callback.
+  Link log SHA256: 78c89361f64a4a0c9373121ca7529f9f407a2aad86f79d7030d69228001600df.

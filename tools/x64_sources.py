@@ -117,6 +117,7 @@ from x86_book_cameras import book_cameras
 from x86_manager_slots import manager_slots
 from x86_impact_history import impact_history
 from x86_nav_render import nav_render
+from x86_menu_background import menu_background
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1637,6 +1638,7 @@ def port_source(source, relative, arch='x64'):
         result = manager_slots(result, relative)
         result = impact_history(result, relative)
         result = nav_render(result, relative)
+        result = menu_background(result, relative)
     return result
 
 

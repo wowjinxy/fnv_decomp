@@ -23,7 +23,6 @@ TESWaterSystem* CreateWorldWater() { std::abort(); }
 void ShutdownWorld(TES&) { std::abort(); }
 void ClearAllDeviceOcclusionQueries() { std::abort(); }
 void InvalidateCanopyShadowMasksForDeviceReset() { std::abort(); }
-void ReleaseMenuBackgroundForDeviceReset() { std::abort(); }
 void ReinitializeWaterForDeviceReset() { std::abort(); }
 }
 

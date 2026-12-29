@@ -10,6 +10,7 @@ from link_x64 import is_native_image
 from test_x86_actor_stop import method, source
 from test_vector_checks import release_image
 from x64_sources import prepare_selected_tree
+from x86_menu_background import INTERFACE, MAIN
 
 
 UNIT = 'src/bsshader/imagespaceeffect.cpp'
@@ -38,6 +39,17 @@ def check(out):
         method(water, 'ImageSpaceEffect* ImageSpaceManager::GetEffect_004ebbc0('),
         method(script, 'void ImageSpaceManager::SetMotionBlurConst(float value)'),
         'static void ApplyStartupMotionBlur(float value) {', init[init.index('    auto* manager = '):],
+    ]), encoding='ascii')
+    main, interface = source(MAIN), source(INTERFACE)
+    (out / 'menu_background_bodies.inl').write_text('\n'.join([
+        next(l for l in main.splitlines() if l.startswith('bool DAT_011dea29 = ')),
+        method(interface, 'void FnvMenuBackgroundPrefix::SetBlend('),
+        method(interface, 'void FnvMenuBackgroundPrefix::SetEnabled('),
+        method(interface, 'void ImageSpaceManager::SetMenuBGBlendEnabled('),
+        method(interface, 'void ImageSpaceManager::SetMenuBGBlendValue('),
+        'namespace FnvStartup {',
+        method(main, 'void ReleaseMenuBackgroundForDeviceReset()\n{'),
+        '}',
     ]), encoding='ascii')
     for opt in ('Od', 'O2'):
         execute(out, sources, cl, env, native, opt)

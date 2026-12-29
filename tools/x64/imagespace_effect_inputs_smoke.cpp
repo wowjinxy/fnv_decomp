@@ -27,6 +27,7 @@ bool ImageSpaceEffect::UpdateParams(ImageSpaceEffectParam*) { std::abort(); }
 void ImageSpaceEffect::Render(NiObject*, GraphicsRenderer*, ImageSpaceEffectParam*, bool) { std::abort(); }
 
 #include "motion_blur_smoke.inl"
+#include "menu_background_smoke.inl"
 
 // Opaque argument identities passed to the recording callbacks; never dereferenced.
 static unsigned ids[6];
@@ -186,6 +187,8 @@ int main()
     CheckBind();
     CheckGraph();
     CheckMotionBlur();
+    CheckMenuBackground();
+    std::puts("Win32: menu target release, effect slot, conditional blend and active flag passed");
     std::puts("Win32: motion blur effect selection, dirty flag and neighboring fields passed");
     std::puts("Win32: typed texture bindings, 2/3/4 input blocks, child filters, counts and pass order passed");
 }
