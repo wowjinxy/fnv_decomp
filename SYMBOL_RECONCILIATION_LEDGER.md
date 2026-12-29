@@ -12518,3 +12518,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify the manager singleton and construction/destruction before
   connecting 00AD9060. No playback or game startup claimed.
   Link log SHA256: ca549e6a07ae097489dda8f59bcfb4648af50c61f62cbf021333cb47c84c01a1.
+
+### 2026-12-29: Win32 startup - sound handle stop and release
+
+* PC 00AD88F0 -> 00ADB610 and 00AD8D10 -> 00ADBF50 both post to
+  00ADB1A0. Moved the two private views to the manager's unsigned-ID
+  methods. Verified opcodes 4 and 26h, two zero words, null object,
+  zero vector, false and true respectively in AL, and ret 4.
+* Both /Od and /O2 ran the handle methods through the real queue with
+  a fixture manager lookup. Checked invalid handles, a high-bit ID,
+  stopped state, release invalidation, FIFO and disabled audio. Fades,
+  sound lists, Audio/Core, Audio/Main, layout negatives, CRT, RTTI and
+  independent Gamebryo link passed. No claim of device playback.
+* Rebuilt BSAudio: 128 of 255 combinations improved, none added names
+  or duplicates. Eight libraries 5,255 -> 5,251; combined 5,148 -> 5,144.
+  Strict 3,020 inputs: 112,965 -> 112,961 unresolved, 142,664 -> 142,660
+  mentions, 810 -> 808 startup. No additions, zero duplicates, LNK1120.
+  Next: the PC singleton at 011F6EF0 has four maps and five locks,
+  constructed by 00AD90E0 and cleaned up by 00AD93F0. Do not route the
+  getter to the empty class in the reconstructed 00AD9060.
+  Link log SHA256: acd82cd142d73058e81cfb1879bf347e84503e65b781807556ef4ffa52f02c72.

@@ -9,13 +9,16 @@ from link_x64 import compile_allocator
 from test_audio_core import selected_bodies
 from test_vector_checks import release_image
 from x64_sources import prepare_selected_tree
-from x86_audio_fade import MANAGER
+from x86_audio_fade import HANDLES, MANAGER
 
 
 PARTS = {
     'src/bsaudio/bsaudiomanager.cpp': ('SoundMessageRecord* BSAudioManager::AudioMessageStack_Pop(',),
     MANAGER: ('bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
-              'bool BSAudioManager::BSAudioManager_Play('),
+              'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
+              'bool BSAudioManager::BSAudioManager_Release('),
+    HANDLES: ('bool BSSoundHandle::Stop(',),
+    'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release(',),
     'src/bscore/bsmap_h_unit.cpp': ('bool BSUIntPointerMap::GetAt(',),
 }
 
@@ -25,6 +28,7 @@ PREFIX = r'''
 #define FNV64_NIPOINTER_INLINE_BODIES
 #include <windows.h>
 #include <cassert>
+#include <initializer_list>
 #include "audio_sound_map.h"
 #include "bs_pooled_pointer_list.h"
 #include "AutoMemContext.h"
@@ -54,6 +58,12 @@ void NiObjectGarbage_Add(NiRefObject*) { assert(false); }
 #include "fnv_audio_message_stack.inl"
 
 static CritSecA* activeLock;
+// Supply only the singleton lookup; exercise both actual handle methods.
+static BSAudioManager* current;
+static int lookups;
+BSAudioManager& BSAudioManager::GetRandomGenerator() { ++lookups; return *current; }
+BSSoundHandle::BSSoundHandle() : iSoundID(~0u), bAssumeSuccess(true), eState(ASSUMED_STATE_PLAYING) {}
+BSSoundHandle::~BSSoundHandle() = default;
 static SoundMessageRecord* watched;
 static NiAVObject *oldObject, *incoming;
 void NiRefObject::DecRef()
@@ -148,6 +158,26 @@ int main()
         delete play;
     }
     assert(next.refs == 1 && next.acquired == next.released);
+    current = &manager;
+    BSSoundHandle handle;
+    assert(!handle.Stop() && !handle.Release() && !lookups);
+    assert(handle.eState == BSSoundHandle::ASSUMED_STATE_PLAYING);
+    const unsigned id = 0x80000042;
+    handle.iSoundID = id;
+    assert(!handle.Stop() && handle.iSoundID == id);
+    assert(handle.eState == BSSoundHandle::ASSUMED_STATE_STOPPED);
+    assert(handle.Release() && handle.iSoundID == ~0u && lookups == 2);
+    assert(!handle.Release() && lookups == 2 && a.Empty());
+    for (unsigned type : {4u, 0x26u}) {
+        auto* msg = b.PopFront();
+        assert(msg && msg->type == type && unsigned(msg->id) == id);
+        assert(!msg->argument1 && !msg->argument2 && !msg->sceneObject);
+        assert(!msg->vector[0] && !msg->vector[1] && !msg->vector[2]);
+        delete msg;
+    }
+    audio.bInitialized = false;
+    handle.iSoundID = id;
+    assert(!handle.Stop() && handle.Release() && handle.iSoundID == ~0u && b.Empty());
     assert(FnvMemory::Context() == 53);
     FnvMemory::SetContext(saved);
 }

@@ -58,6 +58,22 @@ bool BSAudioManager::BSAudioManager_Play(unsigned id, bool loop)
     return true;
 }
 
+// @fnv 0x00adb610
+bool BSAudioManager::BSAudioManager_Stop(unsigned id)
+{
+    BSAudioManager_ComposeMessage(4, id, 0, 0, NiPointer<NiAVObject>(), NiPoint3::ZERO);
+    return false; // PC returns zero even when the message was posted.
+}
+
+'''
+
+RELEASE = '''// @fnv 0x00adbf50
+bool BSAudioManager::BSAudioManager_Release(unsigned id)
+{
+    BSAudioManager_ComposeMessage(0x26, id, 0, 0, NiPointer<NiAVObject>(), NiPoint3::ZERO);
+    return true;
+}
+
 '''
 
 
@@ -67,5 +83,6 @@ def audio_queue(text, path):
                     '#include "fnv_audio_message.h"\n#include "../src/bscore/bs_pooled_pointer_list_base.h"')
         return edit(text, '    unsigned char Messages[24];', '    BSPooledPointerList<SoundMessageRecord> Messages[2];')
     if path == MANAGER:
-        return block(text, 'namespace fnv_00adb1a0 {', 'namespace fnv_00adb610 {', QUEUE)
+        text = block(text, 'namespace fnv_00adb1a0 {', 'namespace fnv_00adb690 {', QUEUE)
+        return block(text, 'namespace fnv_00adbf50 {', 'namespace fnv_00adbfd0 {', RELEASE)
     return text
