@@ -13269,3 +13269,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: audit the inventory temporary reference and the actual 00461CF0
   exterior file search; keep optimized-file and worker paths distinct.
   Link log SHA256: e16c9e7a787007a9159ad694a775c7d83cd872c8640765da612db9d7ac20bb4f.
+
+### 2026-12-29: Win32 startup - class and race list sorting
+
+* 0046FB50 counts both lists via 005AE380. Use typed counts rather
+  than the unowned fastcall GetSimpleListSize, and keep 00726C60
+  pointer-reference swaps distinct from a clear. Both 33-byte setters
+  match the PC routine. The three 70-byte counts match after relocating
+  GetItem (006815C0) and GetNext (00726070). No other instantiations.
+* 00966A50 reads the player's notes at +5E4, not a race list.
+  00726C40 and 0091B580 share the pointer operations only. Keep the
+  high-process numeric comparison separate from the two name sorts.
+  All eleven compiled calls retained; all four callers retained their
+  instruction bytes. No existing object exports lost.
+* /Od and /O2: test_x86_sort_lists exercises the generated list header,
+  methods and sort with isolated names, holes, null writes, case ties,
+  repeat sorting and a note behind an empty head. VATS and startup file
+  tests passed too. Five Win32 objects and 36-member BSCore rebuilt.
+  All 255 combinations duplicate-free; affected unresolved sets identical;
+  eight libraries 5,141, combined 5,034; Gamebryo 0/0. CRT and RTTI pass.
+* Strict 3,020 inputs: 112,290 -> 112,285 unresolved (141,798 -> 141,791
+  mentions), startup 747 -> 744, no additions or duplicates. LNK1120.
+  Next: distinguish the simple-list item and next reads in CompileFiles
+  from the two real TESObjectList head reads.
+  Link log SHA256: b7cdfd238698da1aac4bca5138f078f1b54e155fde833fbbf28e38b819032093.
