@@ -132,6 +132,7 @@ from x86_camera_stream import camera_stream
 from x86_camera_clone import camera_clone
 from x86_screen_camera import screen_camera
 from x86_screen_texture import screen_texture
+from x86_dither_property import dither_property
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1667,6 +1668,7 @@ def port_source(source, relative, arch='x64'):
         result = camera_clone(result, relative)
         result = screen_camera(result, relative)
         result = screen_texture(result, relative)
+        result = dither_property(result, relative)
     return result
 
 

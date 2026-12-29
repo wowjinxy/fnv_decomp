@@ -12019,3 +12019,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions; startup 876 -> 875 (factory only); zero additions or duplicates.
   LNK1120 remains. Next: review the other NiMainSDM startup factories.
   Link log SHA256: 9b41af0f5ff72c35b7c81ff3bb1664637d39e32a36c60866ffe8b20c0ef758fc.
+
+### 2026-12-29: Win32 startup - restore the NiDitherProperty factory
+
+* PC table 010A0F6C: 00DC9BC0 returns type 8 (not an eighth searchable
+  slot). 00A9A640 initializes flags at +18 to zero. 00A95190 masks legacy
+  flags to bit zero and reads a full word starting at 0A000102. Save and
+  clone preserve the full word; 00A9A5B0 and 00A9A670 inspect bit zero.
+* The clone calls the shared NiObjectNET copy path (00A5D7A0 -> 00A5C290);
+  that existing unresolved parent is not bypassed. The similar symbol on
+  NiPropertyCtorStub in alpha startup is not the dither factory.
+* Three objects rebuilt, verified type slot +8C and separate inherited and
+  overridden entries. Isolated version boundary, clone, viewer, equality,
+  scene state and stencil lifetime passed /Od and /O2. CRT, 57 native
+  descriptors, standalone Gamebryo (14) passed; Bethesda members unchanged.
+* Strict 3,020 inputs: 113,318 -> 113,312 unresolved, 143,162 -> 143,155
+  mentions, startup 875 -> 874, zero duplicates, no added names. LNK1120
+  remains. Next: verify alpha startup, default and factory separately.
+  Link log SHA256: 5b2fe5c68de282d487e7d59c98d26c05e21b07eaee3e0259d5be6532bc5dea01.
