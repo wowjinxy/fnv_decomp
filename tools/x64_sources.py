@@ -127,6 +127,7 @@ from x86_pass_tree import pass_tree
 from x86_pass_dispatch import pass_dispatch
 from x86_particle_loaders import particle_loaders
 from x86_scene_basis import scene_basis
+from x86_camera_aim import camera_aim
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1657,6 +1658,7 @@ def port_source(source, relative, arch='x64'):
         result = pass_dispatch(result, relative)
         result = particle_loaders(result, relative)
         result = scene_basis(result, relative)
+        result = camera_aim(result, relative)
     return result
 
 

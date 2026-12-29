@@ -11921,3 +11921,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 881 -> 879 startup. No additions or duplicates. Still LNK1120.
   Next: verify the camera orientation math and parent transform at A701B0.
   Link log SHA256: cf47fadd34c351f41aed183e4f158263e3f8b33809088c17a6111e9f89d809e2.
+
+### 2026-12-29: Win32 startup - Gamebryo camera orientation
+
+* PC 004DEC89 / 004E0699 (screen effects), 004E9877 (water) and 00B9E5B1
+  (shadow) call 00A701B0. Replaced the private CamLook/CamPoint/CamMatrix
+  path with NiCamera::SetLookAt. Verified one compiled owner and all four
+  caller relocations, 004A0C10 normalization, double unit cross at 0053D1A0,
+  parent transpose-times at 00A588A0, slots B8/BC in order and ret 8.
+* 01017CF8 is read-only double(float(1e-6)) in the PC comparisons, not
+  an arbitrary writable global. Preserve strict tests and matrix <=, mesh
+  <, and the separate squared distance threshold double(float(1e-10)).
+* Tested generated Win32 math at Od/O2 with coincident targets, parallel and
+  tiny up vectors, threshold, orientation, rotated parent, unchanged adjacent
+  fields, and update order. Scene basis, frustum and splatter tests passed.
+  The trial rename in BSShader traded names in 128/255 combinations, so
+  keep that library's original call. None of the 12 final units are in the
+  eight modules; the 255 clean combinations at the prior checkpoint apply.
+  Standalone 14-member Gamebryo, CRT and RTTI checks passed.
+* Strict 3,020 inputs: 113,368 -> 113,358 unresolved, 143,235 -> 143,218
+  mentions, 879 -> 878 startup, no additions and zero duplicates. Still
+  LNK1120. Next: check remaining startup camera and renderer dependencies.
+  Link log SHA256: 2ee2c878b80989e74cbdd3f2622f22b2590ea97b9e02036b439c02263b7c1a81.
