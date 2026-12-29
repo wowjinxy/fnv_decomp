@@ -26,7 +26,8 @@ using AudioCallback = void (*)();
 void GetSoundPathAndFlags() {}
 namespace SoundPlaybackManager { void ResolveSoundName() {} }
 void FindDialogueFile() {}
-void ApplySoundFormToGameSound() {}
+class BSSoundHandle;
+unsigned __cdecl ApplySoundFormToGameSound(BSSoundHandle*, void*, unsigned*) { return 0; }
 void FalloutRadio_RadioSynchPaused() {}
 namespace FalloutRadio { void RadioSynchUnPaused() {} }
 void GetSoundLoopPoints() {}

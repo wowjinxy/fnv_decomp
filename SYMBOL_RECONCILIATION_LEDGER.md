@@ -13337,3 +13337,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: keep the inventory and exterior file search under
   review; no game startup claimed.
   Link log SHA256: 0792ab0a38b48996b9662c51f6da0376ea367bbd0c68c58021df16f2e47f524c.
+
+### 2026-12-29: Win32 startup - master-file sound settings
+
+* 0086CE81 pushes 0082D400, installed in the +2C callback field by
+  0086CF00. Match its cdecl handle/context/modifier signature, not
+  void(). 0082D680 reads sound +4C, separate from the grass getter.
+* 27 calls to 004E75D0 and five to 005E39B0 checked across eight PC
+  functions: 0082D7C0, 0082D280, 004EEF00, 00553BB0, 005E2D20,
+  0082D740, 0082D150 and 0082D400. Copy +44..+67 into the returned
+  value (ret 4), not the trailing variance byte. Use the existing
+  flag mask implementation; preserve 10, 200, 400 priority.
+* Three units rebuilt; no dropped exports, unchanged bootstrap bytes,
+  only the settings callback target changed in InitializeMainAudio.
+  No archive contains the changed objects. CRT, RTTI, Gamebryo 0/0.
+  /Od and /O2 tests passed: system callback, audio precache, sound
+  settings with controlled handle writes (bounds, pitch, timing,
+  attenuation, modifier and playback flags). No device playback claimed.
+* Strict 3,020 inputs: 112,282 -> 112,278 unresolved, 141,783 ->
+  141,774 mentions; startup 742 -> 741, no additions, zero duplicates.
+  LNK1120. Next: name and ID callbacks (0082D280/0082D150); verify
+  00511840 and handler lookups first. 005E3630 is a separate random
+  filename callback, not the 00461CF0 exterior file search.
+  Link log SHA256: 3f09c44684168d2c5b878bf17b0c6c4ea6e62231300d6696fd029ed9a53e2659.
