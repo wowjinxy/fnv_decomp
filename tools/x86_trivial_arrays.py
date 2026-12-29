@@ -23,6 +23,7 @@ template <> BSSimpleArray<NiNode*>::~BSSimpleArray();
         return edit(text, '// @fnv 0x00479110', '''#include "fnv_win32_node_array.inl"
 // @fnv 0x00479110''')
     if path == SIMPLE:
+        text = '#include "fnv_win32_reference_arrays.inl"\n' + text
         # All 58 global Clear relocations have matching 8454F0 calls.
         # 72BA80 merely iterates trivial elements. 6A8500 calls slot 2
         # on the current table (which can differ between array types).

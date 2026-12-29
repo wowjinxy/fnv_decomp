@@ -13070,3 +13070,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 774 -> 772 startup (reference list IsInList and Remove).
   No additions or duplicates. LNK1120 remains. Next: cell scene teardown.
   Link log SHA256: bf565588d7b20641c2ea6cfc642d677176161b99a0898c601083e4414c0a1c76.
+
+### 2026-12-29: Win32 word and navigation mesh array reads
+
+* The seven BSSimpleArray<...,1024> accessors for unsigned and
+  NavMeshInfo* retain the four-byte slot address, not the stored value.
+  GetSize reads +8, not capacity. Verified 98 direct call relocations
+  across 38 routines in 27 objects. For the two LowProcess entries the
+  PC ranges are 0090AD40 and 00912B00 in the alternate unit records.
+* Unit 2923 kept all prior externals. The size reads match 0044DDC0;
+  direct slot addresses match 00877A30 and both signed forwarders match
+  006A7AD0 except the relocated calls to those slot bodies. /Od and /O2
+  passed the borrowed arrays, nav indices and array lifetime tests.
+* Strict 3,020 inputs: 112,477 -> 112,470 unresolved, 142,049 -> 142,013
+  mentions. Startup 772 -> 770: signed unsigned-word GetAt and mesh
+  pointer GetSize. No additions or duplicates. Still LNK1120.
+  CRT and RTTI passed. Outside archives: 255 duplicate-free combinations,
+  eight libraries 5,145, with Gamebryo 5,038; Gamebryo alone clean.
+  Next: continue the startup cell and scene teardown checks.
+  Link log SHA256: 2bf98f193a9930972430f778c735859de2fbd94234e1123faac8a64972c4adfc.
