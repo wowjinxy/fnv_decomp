@@ -42,14 +42,17 @@ struct TESDataHandler {
     void SetSaveLoadGameState(int);
 };
 extern TESDataHandler* g_dataHandler;
-extern void* g_TES;
+struct GridCellArray { void AttachAllLand3D(); };
+struct TES { GridCellArray* pGridCellA; };
+extern TES* g_TES;
 namespace FnvStartup { void SetWorldSpace(void*, TESWorldSpace*); }
 #include "start_cell_test.inl"
 
 namespace {
 SLDataHandler handler;
 SLTES tes;
-SLSky sky;
+GridCellArray grid;
+TES worldGrid{&grid};
 TESObjectCELL interior{{"Forced"}}, exterior{{"Outside"}}, duplicate{{"Forced"}};
 TestCellMap firstMap, secondMap;
 TESWorldSpace firstWorld{{"Other"}, &firstMap}, selectedWorld{{"tEsTwOrLd"}, &secondMap};
@@ -60,7 +63,7 @@ TESWorldSpace* assigned;
 }
 
 TESDataHandler* g_dataHandler = &nativeHandler;
-void* g_TES = &tes;
+TES* g_TES = &worldGrid;
 SLDataHandler* g_pSLDataHandler = &handler;
 SLTES* g_pSLTES = &tes;
 unsigned BSStringLength(const char* s) { return std::strlen(s); }
@@ -86,12 +89,11 @@ TESObjectCELL* TESDataHandler::GetCellAtGridPosition(int x, int y, TESWorldSpace
     return &exterior;
 }
 void TESDataHandler::SetSaveLoadGameState(int value) { assert(value == -1); ++finish; }
-void SLSky::AttachAllLand3D() { ++attached; }
-void FnvStartup::SetWorldSpace(void* owner, TESWorldSpace* world) { assert(owner == &tes); assigned = world; }
+void GridCellArray::AttachAllLand3D() { assert(this == &grid); ++attached; }
+void FnvStartup::SetWorldSpace(void* owner, TESWorldSpace* world) { assert(owner == &worldGrid); assigned = world; }
 void SLTES::SetPosition(SLPoint3*) { ++setPosition; }
 void SLTES::SetInteriorCell(SLCell* cell, SLPoint3*) { assert(cell == reinterpret_cast<SLCell*>(&interior)); ++setInterior; }
 void SLTES::LoadArea(SLPoint3*, bool full) { assert(full); ++loadArea; }
-SLSky* SLTES::GetSky() { return &sky; }
 
 static void CheckStartCell()
 {

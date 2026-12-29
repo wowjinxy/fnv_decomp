@@ -20,14 +20,24 @@ void CellMopp::Remove()
     spRigidBodyA.RemoveAll();
 }
 
-bool CellMopp::QCreated() { return spRigidBodyA.GetSize() != 0; }
+// PC 9938B0 reads +0xC (effective count), not +0xA (slot count).
+static unsigned CellBodyCount(const NiTObjectArray<CellBodyPtr>& bodies)
+{
+#if defined(_M_IX86)
+    return bodies.GetEffectiveSize();
+#else
+    return bodies.GetSize();
+#endif
+}
+
+bool CellMopp::QCreated() { return CellBodyCount(spRigidBodyA) != 0; }
 
 // 00621ef0 -> 00621480. Slot 37 on a rigid body returns its hkpWorld,
 // not a form ID. Only the first slot determines attachment.
 bhkWorld* GetBhkWorldOwner(void* world);
 bhkWorld* CellMopp::AttachedWorld()
 {
-    auto* body = spRigidBodyA.GetSize() ? spRigidBodyA.GetAt(0).m_pObject : nullptr;
+    auto* body = CellBodyCount(spRigidBodyA) ? spRigidBodyA.GetAt(0).m_pObject : nullptr;
     return body ? GetBhkWorldOwner(body->v37()) : nullptr;
 }
 
@@ -36,7 +46,7 @@ void CellMopp::Kill()
     if (!AttachedWorld())
         return;
     // 005380d0 dispatches slot 40 on the body, not the world.
-    for (unsigned i = 0; i < spRigidBodyA.GetSize(); ++i)
+    for (unsigned i = 0; i < CellBodyCount(spRigidBodyA); ++i)
         if (auto* body = spRigidBodyA.GetAt(i).m_pObject)
             body->vf40();
 }

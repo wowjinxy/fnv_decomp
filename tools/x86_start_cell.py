@@ -46,6 +46,11 @@ static_assert(offsetof(TESDataHandler, listWorldSpaces) == 0x10);
 
 
 def start_world(s):
+    # 87724F calls 44DDC0 (+8, grid), not the sky accessor.
+    s = block(s, 'struct SLSky\n', 'struct SLTES\n', '')
+    s = edit(s, '    SLSky* GetSky();\n', '')
+    s = edit(s, 'struct SLPoint3\n', 'static_assert(offsetof(TES, pGridCellA) == 8);\nstruct SLPoint3\n')
+    s = edit(s, 'g_pSLTES->GetSky()->AttachAllLand3D();', '::g_TES->pGridCellA->AttachAllLand3D();')
     # Keep the as-yet unconnected file search and scene transitions on
     # their original imports. They are not grid lookups or position stores.
     s = block(s, 'struct SLWorldSpace;\n', 'struct SLDataHandler\n', '''\

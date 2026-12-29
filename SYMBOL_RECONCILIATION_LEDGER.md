@@ -13157,3 +13157,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   dependencies before wiring that fallback. 00461CF0 file search and
   cell transitions remain separate from the loaded-cell lookup.
   Link log SHA256: c6ccfa3fa9e5d6b3fbc94d05e8883f13944583e582a4cad159dd7b9f8fb411f0.
+
+### 2026-12-29: Win32 startup grid, collision placement and camera world changes
+
+* 0087724F uses TES +8, the grid array. 004BA7D0, 0054C012 and
+  00552A03 call TESObjectCELL::SetupMopp (005535F0). Preserve the signed
+  cell centers, four positions, fixed X rotation and false result at
+  00622590. 00553781 detaches without erasing the body array. 009938B0
+  reads the effective count. Compiled slots 55/56 consume aligned Havok
+  packets; slot 39 accepts a world including null.
+* 0094A327, 0094C38C and 0095EE4C reach CameraCaster::Add (00621370).
+  The first link exposed an obsolete C68E30Owner import here. Both
+  camera and mesh now use 00C68E30 on the shared world. The +7C array
+  stores collidable/color pairs and deallocates with eight-byte stride.
+* Eleven units; settings/start cell and test_x86_cell_placement passed
+  /Od and /O2. Tested grid order, one-time attach, negative coordinates,
+  effective count, repeat placement, detach, array growth, null entity
+  and camera removal. Isolated virtual calls, allocator, terrain and
+  normalization boundaries; no live world or executable claimed.
+* 3,020 strict inputs, 112,427 -> 112,410 unresolved, 141,965 -> 141,943
+  mentions, no new full-link names, zero duplicates. Startup 755 -> 754:
+  two sky imports gone; existing TESObjectLAND::Attach3D now reachable.
+  LNK1120 remains. CRT, RTTI, standalone Gamebryo and all 255 combinations
+  passed. No changed archive members; 5,141 / 5,034 combined.
+  Next: 005374F0 needs a real terrain node array; do not reinterpret
+  FnvTES::LandSurface vertices as node pointers. Grid initialization and
+  water refresh remain separate candidates.
+  Link log SHA256: 4d3ff22e589909291b026b086e9c0b301f8675fe3ace40570a20bf7f276ba3d4.
