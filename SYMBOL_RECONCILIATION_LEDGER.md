@@ -11778,3 +11778,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt four inputs outside the eight archives. Object inspection confirmed both parent offsets and both virtual calls, allocation size and map order. /Od and /O2 tests used the native allocator and a test-only constructor/scene fixture to check separate, shared and parentless objects, map references, singleton visibility and repeated shutdown. CRT, runtime initialization, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,644 -> 113,612 unresolved, 143,583 -> 143,549 mentions, six-step startup 931 -> 927. No additions, zero duplicates; still LNK1120. Next: 0078CFC0 loading thread started flag.
   Link log SHA256: 2afdbd5eea1700c3f4331c77436c8880cd0efaae6b1049f930354e1b8ff0817b.
+
+### 2026-12-28: Win32 startup — loading-screen worker gate
+
+* PC 0078CFDB calls 008905F0 for the byte at +0x2C set in BSThread::Initialize (00AA64A7). Read the shared thread-started field instead of the decal label only in LoadingMenu::UpdateLoadingScreenThread. Retain both pointer checks, the +0x48 suspend flag, priority 1 and the +0x3C semaphore wait.
+* One input outside the eight archives rebuilt; only the worker gate changed in the object. /Od and /O2 isolated tests exercised the generated suspend and resume methods with all 16 menu, worker, started and already-suspended combinations, priority-before-wait and repeated calls. No background thread or gameplay was started. RTTI, CRT ownership/initialization and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,612 -> 113,611 unresolved, 143,549 -> 143,548 mentions, six-step startup 927 -> 926. No additions or duplicates; still LNK1120. Next: device reset 00872570, starting with the menu background and the shader query list.
+  Link log SHA256: d76812d6bb2df885352aa1c640fce3b45a543ba359ce9fe3b923c44ddd664cc1.

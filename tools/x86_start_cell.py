@@ -14,6 +14,15 @@ def port_start_cell(s, path):
             s = edit(s, f'GlobalObject2_0045cfe0 g_{key}(g_{key}_arg0, g_{key}_arg1);\n', '')
         return s
     if path == 'src/fallout/interface/menus/loadingmenu.cpp':
+        # 0078CFDB calls 008905F0: read the byte set by BSThread::Initialize
+        # at 00AA64A7, not the unrelated decal accessor with the same layout.
+        s = edit(s, 'reinterpret_cast<LoadingMenuThread*>(DAT_011da0c4)->', 'DAT_011da0c4->', 5)
+        s = edit(s, 'DAT_011da0c4->TESAnimGroup_GetDecal()', 'DAT_011da0c4->m_bThreadStarted')
+        s = edit(s, 'void LoadingMenu::UpdateLoadingScreenThread()\n', '''static_assert(offsetof(BSThread, m_bThreadStarted) == 0x2c);
+static_assert(offsetof(LoadingMenuThread, m_bFirstThreadFlag) == 0x48);
+static_assert(offsetof(LoadingMenuThread, m_kSecondSemaphore) == 0x3c);
+void LoadingMenu::UpdateLoadingScreenThread()
+''')
         # 0078887C, 00789702, 0078D4EB read the first character via 00403DF0.
         s = edit(s, 'extern SettingT_GameSettingCollection_ g_011ded5c;\n', '')
         s = edit(s, 'reinterpret_cast<SettingT_GameSettingCollection_*>(&g_011ded5c)->String()',
