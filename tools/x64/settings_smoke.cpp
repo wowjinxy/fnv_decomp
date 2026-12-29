@@ -568,6 +568,15 @@ int wmain(int argc, wchar_t** argv)
         pref.GetPtr("bDismemberOneLimb:Combat") || render.GetPtr("bDismemberOneLimb:Combat") ||
         g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || !g_011d898c.GetBoolValue())
         return 29;
+    if (main.GetPtr("sMasterMismatchWarning:GeneralWarnings") != &g_011c4024 ||
+        main.GetPtr("sGeneralMasterMismatchWarning:GeneralWarnings") != &g_011c4048 ||
+        pref.GetPtr("sMasterMismatchWarning:GeneralWarnings") ||
+        render.GetPtr("sGeneralMasterMismatchWarning:GeneralWarnings") ||
+        !g_011c4024.String() || !g_011c4048.String() ||
+        !std::strstr(g_011c4024.String(), "\"%s\"") ||
+        std::strchr(g_011c4048.String(), '%') ||
+        !std::strstr(g_011c4048.String(), "information.\r\n"))
+        return 93;
     if (main.GetPtr("sStartingCell:General") != &g_011ded5c ||
         main.GetPtr("sStartingWorld:General") != &g_011deb48 ||
         main.GetPtr("sStartingCellX:General") != &g_011dee8c ||

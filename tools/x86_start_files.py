@@ -3,6 +3,12 @@ from x86_doors import edit
 
 
 def port_start_files(s, path):
+    # 00463409 and 004635A9 read two live main-INI settings via 00403DF0.
+    # Remove the old four-byte stand-ins when moving their registration.
+    if path == 'src/generated/global_object_initializers2.cpp':
+        for key in ('011c4024', '011c4048'):
+            s = edit(s, f'GlobalObject2_0045cfe0 g_{key}(g_{key}_arg0, g_{key}_arg1);\n', '')
+        return s
     if path == 'src/fallout_shared/tesfile.cpp':
         # 4738D9 / 473912 call 43B2B0 (decrement, then increment).
         s = edit(s, 'unsigned int __cdecl SetWarningState(bool);',
@@ -12,6 +18,10 @@ def port_start_files(s, path):
         return edit(s, 'SetWarningState(', 'MessageHandler_IncDisableWarningCount(', 2)
     if path != 'src/fallout_shared/tesdatahandler.cpp':
         return s
+    s = '#include "fnv_setting_globals.h"\n' + s
+    for key in ('011c4024', '011c4048'):
+        s = edit(s, f'extern StartMenu g_{key};\n', '')
+        s = edit(s, f'static_cast<const StartMenu&>(g_{key}).GetMenuTitle()', f'::g_{key}.String()')
     # 463932 calls the shared +10 read on a TESFile, not on Main.
     s = edit(s, 'bool __fastcall IsFileVersionTooHigh(TESFile*);', '''\
 static_assert(offsetof(TESFile, m_pFile) == 0x10);

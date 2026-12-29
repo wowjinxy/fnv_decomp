@@ -3,6 +3,13 @@ FNV_SETTING(011ded5c, Main, "sStartingCell:General", "")
 FNV_SETTING(011deb48, Main, "sStartingWorld:General", "")
 FNV_SETTING(011dee8c, Main, "sStartingCellX:General", "")
 FNV_SETTING(011debc4, Main, "sStartingCellY:General", "")
+// TESDataHandler::CompileFiles, 00F38F30 and 00F38F60. Only the first
+// warning takes a filename; the summary ends in a PC line break.
+FNV_SETTING(011c4024, Main, "sMasterMismatchWarning:GeneralWarnings",
+    "One of the files that \"%s\" is dependent on has changed since the last save.")
+FNV_SETTING(011c4048, Main, "sGeneralMasterMismatchWarning:GeneralWarnings",
+    "One or more plugins could not find the correct versions of the master files they depend on. "
+    "Errors may occur during load or game play. Check the \"Warnings.txt\" file for more information.\r\n")
 // Main float registrations (0044F440); both timing and animation use 011C5724.
 FNV_SETTING(011c5724, Main, "fAnimationMult:General", 1.0f)
 FNV_SETTING(011c56fc, Main, "fAnimationDefaultBlend:General", 0.2f)

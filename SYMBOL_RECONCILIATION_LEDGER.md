@@ -13454,3 +13454,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   141,711 mentions), startup 737 -> 736; none added, zero duplicates.
   Still LNK1120. Next: the two master mismatch warning settings.
   Link log SHA256: 4c8bb9c58ada5dd5ddd9e011613a63efee2130f118485ee4c439ba029f0e551a.
+
+### 2026-12-29: Win32 startup - master mismatch warning settings
+
+* 00463409 and 004635A9 call 00403DF0 on 011C4024 and 011C4048
+  before Warning. Both are main-INI settings (00F38F30 / 00F38F60
+  call 0045CFE0). Retire the four-byte placeholders and the two
+  StartMenu declarations. Both names and defaults including the
+  line break matched the PC bytes in the settings object. CompileFiles
+  retained its instruction bytes and filename argument.
+* Win32 settings, startup files and 43 list loops passed /Od and /O2.
+  Rebuilt BSMain (10 members); all 255 combinations duplicate-free,
+  affected unresolved sets unchanged. Eight 5,141, combined 5,034,
+  Gamebryo 0/0. CRT/RTTI checks passed.
+* Strict 3,020 inputs: 112,238 -> 112,232 unresolved (141,711 ->
+  141,704 mentions); no additions, zero duplicates. Startup 736 ->
+  733: two missing settings removed plus GetMenuTitle departing
+  the startup trace (9 -> 8 full-link mentions, NOT resolved globally).
+  LNK1120. Next: 0061BA10 and 0061A5A0, quest and player topic lists.
+  Link log SHA256: 2853885906fb8bd4ab75f593fb0b06364fd44167cedee8e58f21a991ef288c32.
