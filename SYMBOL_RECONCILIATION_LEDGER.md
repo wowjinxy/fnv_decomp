@@ -13431,3 +13431,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 still prevents startup. Next: check the temporary references
   used by inventory script dispatch against the startup trace.
   Link log SHA256: 5188951f77f22ce0368f02fcd6297932d4c0e2e28bc69168f292766d5891826b.
+
+### 2026-12-29: Win32 startup - separate the folded +34 setters
+
+* 00463113 clears TES::pInteriorCell even for DLC-only loads. 00453FDB
+  sets the cell, 0045457B clears it. All three callers retained their
+  instruction bytes. The TES and acoustic-space +34 setters both match
+  008D7DC0; noon (+38) matches 0040E500. No global address alias.
+* 0058B680, 0058B6C0, 0058B730 route child removal through the camera
+  class, using GetCameraPathAt and the TESForm array. Relink previous
+  siblings before removal; preserve unsigned wrap and compaction even
+  on a miss. 0058A450 uses the clearing flag (004226E0, +61D); the
+  parent getter matches 00671D10 and is separate from the previous path.
+* 00409360 / 00409400 are slots 12/13 of the secondary MagicItem table,
+  verified in the rebuilt object. The comparison returns true on
+  difference or failed cast. Copy charge, cost, type and the flag byte.
+* /Od and /O2: field owners, camera removal/destruction (native allocator
+  and array removal, controlled services), enchantment secondary dispatch,
+  compile lists, cell eviction and VATS state passed. Six units, no
+  Bethesda archive members changed. Gamebryo 0/0 and CRT/RTTI passed.
+* Strict 3,020 inputs: 112,263 -> 112,238 unresolved (141,747 ->
+  141,711 mentions), startup 737 -> 736; none added, zero duplicates.
+  Still LNK1120. Next: the two master mismatch warning settings.
+  Link log SHA256: 4c8bb9c58ada5dd5ddd9e011613a63efee2130f118485ee4c439ba029f0e551a.
