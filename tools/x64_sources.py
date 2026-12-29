@@ -103,6 +103,7 @@ from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
 from x86_shader_sdm import shader_sdm
 from x86_frame_state import frame_state
+from x86_parallel_update import parallel_update
 from x86_ui_queries import ui_queries
 from x86_search_path import search_path
 from x86_main_sdm import main_sdm
@@ -1621,6 +1622,7 @@ def port_source(source, relative, arch='x64'):
         result = main_sdm(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
+        result = parallel_update(result, relative)
     return result
 
 
