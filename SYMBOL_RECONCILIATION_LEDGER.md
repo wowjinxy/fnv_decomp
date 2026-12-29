@@ -11596,3 +11596,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Two Win32 callers rebuilt outside the library sets. Object check retained ten tile lookups per routine, five writes per state and five HideMenus root accesses. test_x86_menu_visibility passed /Od and /O2 for 192 cases with an isolated registry, including missing manager, missing tiles, reload and pause. CRT ownership, callbacks, initializer runtime, native RTTI and Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 113,990 -> 113,986 unresolved, 144,006 -> 143,993 mentions, six-step startup 1,033 -> 1,031. No additions, zero duplicates; still LNK1120. Next: trace the close-container call before connecting the whole branch; check tile registry ownership.
   Link log SHA256: c5f22fe96dfd84dc0c6c494c514b79e7655a8938fa4c978fdd28cb0eb13c19bf.
+
+### 2026-12-28: Win32 startup — interface state checks before menu creation
+
+* PC 007053F0 checks the 004B7210 singleton for null, reads its first byte via 009373F0, then calls 007CB7D0(false, false). Verified 60 such checks against the supplied PC routines (00703180 keeps a local receiver). Use bStateFlag0, not a keyboard modifier; direct seven private singleton spellings to the existing owner. Preserve the original gates and unimplemented StartMenu::Create edge.
+* Rebuilt Interface outside the modular libraries. Checked all 60 byte reads including the C-linkage Interface_GetFullHelp and retained the other call targets after normalizing the singleton and local string labels. Win32 test_x86_interface_checks passed /Od and /O2 on rerun (first run hit a temporary image cleanup lock), 1,024 manager, readiness and neighbor cases. Native RTTI, CRT ownership, callbacks, initializers and Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 113,986 -> 113,919 unresolved, 143,993 -> 143,926 mentions, six-step startup 1,031 -> 1,030. No additions, zero duplicates, still LNK1120. Next: examine the dependencies of the existing 007CB7D0 initializer and 0075B750 container close before connecting them.
+  Link log SHA256: ba1637577b45569f3abf2304f67fbfb95267f4c4d4d79ff3bd1d447e7182c936.
