@@ -11943,3 +11943,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 879 -> 878 startup, no additions and zero duplicates. Still
   LNK1120. Next: check remaining startup camera and renderer dependencies.
   Link log SHA256: 2ee2c878b80989e74cbdd3f2622f22b2590ea97b9e02036b439c02263b7c1a81.
+
+### 2026-12-29: Win32 startup - register NiCamera and read its NIF record
+
+* 00A89DFF passes 00A71430 and "NiCamera" to 00A64900. Verified the
+  rebuilt callback registration, 0x114 allocation, null branch, NiMemObject
+  allocator and NiCamera constructor (PC 00AA13E0 / 00A712F0).
+* At 00A71450, 00A645B0 reads one link, not ResetStreamState. The following
+  00A64670 calls read one to three arrays. Use the native stream readers.
+  00A90000 forwards to LoadBinary; 00A91F00 calls LinkObject, not another load.
+* Win32 Od/O2 camera_stream exercises the production reader and link queues
+  with isolated base/input services: 11 version cases, preserved prior links,
+  exact consumption, reference balance and truncated records. Camera aim and
+  frustum tests, 54 RTTI descriptors, CRT checks and standalone Gamebryo passed.
+  All three units are outside the eight Bethesda libraries.
+* Strict 3,020 inputs: 113,358 -> 113,355 unresolved, 143,218 -> 143,212
+  mentions, 878 -> 877 startup. No additions or duplicates; still LNK1120.
+  Next: remove the private camera clone allocation and recover its copy path.
+  The separate screen-space factory and owning arrays are not yet ported.
+  Link log SHA256: 122d743605dbcd2029e39bdbd73936bff20a0591031e0f1f8245bf0ccf5c05e4.
