@@ -41,11 +41,14 @@ def lod_fade(text, path):
         for key in ('011c7740', '011c7568', '011c7598'):
             text = edit(text, f'extern Setting DAT_{key};\n', '')
             text = edit(text, f'DAT_{key}.Float()', f'::g_{key}.Float()', 2)
-        for suffix in ('44', '48', '4c', '50'):
+        for suffix in ('44', '48', '4c', '50', '6c', '70', '74', '78'):
             text = edit(text, f'extern float DAT_011f94{suffix};\n', '')
         text = edit(text, 'extern float DAT_011f9454, DAT_011f9458;\n', '')
     elif path == 'src/bsshader/bsshaderpplightingproperty.cpp':
+        text = edit(text, 'extern float DAT_011f946c, DAT_011f9470;\n', '')
+        # Keep the skinned path's regular LOD2 test at 00BB434C intact.
         text = edit(text, 'float DAT_011f9454, DAT_011f9458;',
+                    'float DAT_011f946c, DAT_011f9470;\nfloat DAT_011f9474, DAT_011f9478;\n'
                     'float DAT_011f9444, DAT_011f9448;\nfloat DAT_011f944c, DAT_011f9450;\n'
                     'float DAT_011f9454, DAT_011f9458;')
     elif path == 'src/bsshader/shadowscenelight.cpp':

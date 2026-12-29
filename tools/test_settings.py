@@ -27,6 +27,8 @@ def display_fixture(main):
     renderer = ported('src/fallout_shared/renderer.cpp')
     start = renderer.index('    DAT_011f9444 = ')
     fades = renderer[start:renderer.index('    DAT_011f945c = ', start)]
+    start = renderer.index('    DAT_011f946c = ')
+    decals = renderer[start:renderer.index('    DAT_011f9488 = ', start)]
     menu = ported('src/fallout/interface/menus/startmenu.cpp')
     sliders = [method(menu, 'void __cdecl SettingsMenu_' + name + 'Fade(StartMenu::UserOption* apOption)')
                for name in ('Light', 'Shadow', 'Specularity')]
@@ -43,7 +45,8 @@ def display_fixture(main):
         'struct InventoryStackRecord { static float RoundToNearestStep(float, float); };',
         method(ported('src/fallout_shared/inventorychanges.cpp'), 'float InventoryStackRecord::RoundToNearestStep('),
         'float DAT_011f9444, DAT_011f9448, DAT_011f944c, DAT_011f9450, DAT_011f9454, DAT_011f9458;',
-        'void setup() {', fades, '}', *sliders, '}',
+        'float DAT_011f946c, DAT_011f9470, DAT_011f9474, DAT_011f9478;',
+        'void setup() {', fades, decals, '}', *sliders, '}',
     ])
 
 

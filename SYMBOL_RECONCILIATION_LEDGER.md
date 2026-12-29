@@ -11462,3 +11462,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six inputs rebuilt. All three slider bodies, culling and renderer initialization retain instruction bytes; checked the changed relocations against the PC calls/stores. test_settings /Od and /O2 ran extracted production setup, rounding and slider methods against the real catalog with test-only menu fields: independent defaults, changes, reads and INI overrides passed. CRT, RTTI and standalone Gamebryo passed. BSMain/BSShader rebuilt, 255 duplicate-free combinations with no additions; eight-library 5,425 -> 5,421 and combined 5,318 -> 5,314.
 * Strict Win32 3,020 inputs: 114,365 -> 114,317 unresolved, 144,488 -> 144,438 mentions, six-step startup 1,131 -> 1,124. No additions, zero duplicates, still LNK1120. Next: share renderer decal distances and image-space dimmers with their verified consumers.
   Link log SHA256: d2eecd34a697c45400f2747e59ccfa527582f82617f5c34b730c1cce672fe876.
+
+### 2026-12-28: Win32 startup — regular and skinned decal distances
+
+* PC 004DBDDA..004DBE1C loads the four absolute LOD distances. Use BSShader storage for all four rather than private renderer externs. Preserve the regular LOD2 comparison inside the skinned path at 00BB434C; the next checks use the skinned pair.
+* Recompiled 139, 192, 498 and 911. Checked the four renderer references, shader definitions and decal reads in 2760 and 2764. Settings /Od and /O2 passed with distinct custom inputs as well as the defaults. CRT, RTTI and standalone Gamebryo passed. BSShader rebuilt; 255 combinations duplicate-free, eight libraries 5,421 -> 5,419, combined 5,314 -> 5,312.
+* Strict Win32 3,020 inputs: 114,317 -> 114,309 unresolved, 144,438 -> 144,426 mentions, six-step startup 1,124 -> 1,120. No additions, zero duplicates, still LNK1120. Next: renderer dimmers and their image-space writers.
+  Link log SHA256: 19429041a08a01acd60d960576f71c28b9ece22e9d4d23f45edab88839519fd1.

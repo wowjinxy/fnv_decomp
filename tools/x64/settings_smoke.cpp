@@ -28,6 +28,20 @@ static bool CheckFadeControls()
 {
     using namespace FadeTest;
     setup();
+    if (DAT_011f946c != 1000 || DAT_011f9470 != 1500 || DAT_011f9474 != 500 || DAT_011f9478 != 800)
+        return false;
+    // Defaults coincide with light and specular distances. Distinguish every input.
+    *g_011c72cc.Float() = 151;
+    *g_011c7428.Float() = 351;
+    *g_011c72fc.Float() = 91;
+    *g_011c7344.Float() = 191;
+    setup();
+    *g_011c72cc.Float() = 1000;
+    *g_011c7428.Float() = 1500;
+    *g_011c72fc.Float() = 500;
+    *g_011c7344.Float() = 800;
+    if (DAT_011f946c != 151 || DAT_011f9470 != 351 || DAT_011f9474 != 91 || DAT_011f9478 != 191)
+        return false;
     if (DAT_011f9444 != 1000 || DAT_011f9448 != 1500 || DAT_011f944c != 200 ||
         DAT_011f9450 != 400 || DAT_011f9454 != 500 || DAT_011f9458 != 800)
         return false;
@@ -491,7 +505,7 @@ int wmain(int argc, wchar_t** argv)
         return 75;
     if (!CheckFadeControls())
         return 78;
-    std::puts("Display: independent light, shadow and specular fade controls passed.");
+    std::puts("Display: independent light, shadow, specular and decal distances passed.");
 #endif
     constexpr auto baseKey = "sScreenShotBaseName:Display";
     constexpr auto indexKey = "iScreenShotIndex:Display";
