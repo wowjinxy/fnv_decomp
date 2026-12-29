@@ -11560,3 +11560,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Reconciled the two brightness setters with sky and the two multiplier writes with shadow lighting / SpeedTree, preserving the initialized 011ADBCC and 011ADBD0 floats. Win32 settings /Od and /O2 passed defaults, distinct INI values, switching back from HDR, conflicting preference, display and start-cell probes. Both BSMain and BSShader rebuilt; all 255 combinations duplicate-free without additions. Combined including Gamebryo 5,249 -> 5,244 unresolved. CRT, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 114,073 -> 114,035 unresolved, 144,122 -> 144,080 mentions and six-step startup 1,055 -> 1,043. No additions, zero duplicates, still LNK1120. Next: the motion blur manager lookup, effect selection and parameter write at the end of 0086C010.
   Link log SHA256: 5d96475f6b8ebcc141461148309dbdb186d894042c6a08490cd34c319e91f5e4.
+
+### 2026-12-28: Win32 startup — effect 12 motion blur
+
+* PC 0086C0A9, 005B9F33: 004E3270 takes no arguments; 004EBBC0 uses the pointer array at manager +8 and consumes index 12, then 005B9F80 consumes fMotionBlur. Shared 011F91AC with BSShaderManager startup. The setter marks +5 and writes +58, also in 00B8D31D. The command itself returns success. Rebuilt four units; checked getter, argument consumption, slot offsets and stores in the compiled functions.
+* Win32 /Od and /O2 isolated tests passed with actual NiTPrimitiveArray slots, negative, zero, positive and repeated values on both paths. Unchanged neighbors and pass graph checked. The manager test uses fixture construction, not real startup. Rebuilt BSShader; all 255 combinations duplicate-free without additions. Combined with Gamebryo 5,244 -> 5,243. Standalone Gamebryo, CRT and RTTI passed.
+* Strict Win32 3,020 inputs: 114,035 -> 114,028 unresolved, 144,080 -> 144,066 mentions, six-step startup 1,043 -> 1,039. No additions, zero duplicates, still LNK1120. Manager construction remains open. Terminal 007FFE00 needs regular model release, not the native KF cache or a new queue request.
+  Link log SHA256: 7b786eb994c6a86661a13755159942401aac27f525ae4a0e26bffe017452b47c.
