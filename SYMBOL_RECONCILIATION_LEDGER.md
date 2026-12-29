@@ -11770,3 +11770,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt five inputs. The mixer, shutdown and two global init/exit helpers are the only retained method bodies with changed code or references. Win32 /Od and /O2 tests using the native allocator passed collisions, replacement, expiry at the exact limit and after wrap, overflow cleanup and repeated shutdown. CRT ownership/registrations, RTTI, runtime initializers and all 14 Gamebryo providers passed. None of the five inputs belongs to the eight Bethesda archives.
 * Strict Win32 3,020 inputs: 113,663 -> 113,644 unresolved, 143,605 -> 143,583 mentions, six-step startup 933 -> 931. No additions, zero duplicates; still LNK1120. Next: NavMeshRender singleton and frame update (011D6E2C / 006A61B0).
   Link log SHA256: c9944f047bcc8538b8abcd43a728f6261858d287535f43fe937bdf14428f0517.
+
+### 2026-12-28: Win32 startup — navigation display lifetime and update
+
+* PC 006A2920 publishes a 0x214-byte object at 011D6E2C. Frame 0086ECE7 uses 00552BA0 then 006A61B0; both held objects detach via parent +0x18 and virtual slot +0xE8 before either reference is cleared. 006A29A0 deletes through 006A29F0 / 006A3580 before clearing the singleton. The PC's shader constructor 006A2A20 remains unresolved; no substitute in production.
+* RTTI at 0106B52C and 0106B54C identifies NavMesh* and TESObjectCELL* maps with smart NiNode values. Preserve 37 buckets, nullable game allocations for entries and owner, the 17 interleaved material/material/shape releases and reverse member destruction. Keep the by-value POV map and obstacle setup independent.
+* Rebuilt four inputs outside the eight archives. Object inspection confirmed both parent offsets and both virtual calls, allocation size and map order. /Od and /O2 tests used the native allocator and a test-only constructor/scene fixture to check separate, shared and parentless objects, map references, singleton visibility and repeated shutdown. CRT, runtime initialization, RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,644 -> 113,612 unresolved, 143,583 -> 143,549 mentions, six-step startup 931 -> 927. No additions, zero duplicates; still LNK1120. Next: 0078CFC0 loading thread started flag.
+  Link log SHA256: 2afdbd5eea1700c3f4331c77436c8880cd0efaae6b1049f930354e1b8ff0817b.
