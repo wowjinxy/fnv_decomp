@@ -11721,3 +11721,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Five Win32 files rebuilt. All six affected routines retained their instruction bytes apart from referenced names, including refresh, click and initialization. All six typed array views, nine page groups, 22+18 buffer releases, repeated clears and the existing array tests passed /Od and /O2. CRT, RTTI and standalone 14-provider Gamebryo passed; no Bethesda library members changed.
 * Strict Win32 3,020 inputs: 113,732 -> 113,715 unresolved, 143,687 -> 143,669 mentions, six-step startup 954 -> 946. Seven names cleared outright; the old Menu-returning FindMenuById left startup via SPECIALBookMenu::Close but remains unresolved elsewhere. No additions, zero duplicates; still LNK1120. Next: confirm current-menu storage writers, button destruction and model release.
   Link log SHA256: 660d71cf7c0d13343df8ca62831e492b49439052a091ee8d588ad889f73ff707.
+
+### 2026-12-28: Win32 startup — current Vigor Tester and SPECIAL book instances
+
+* 007915F0 and 007C5FC0 are the PC writers of 011DA2C8 and 011DAA38. Both read the InterfaceManager +9C tile root, check the owner class before casting, attach the tile, publish the borrowed menu and then validate eight entries at +28. 007037E0 handles missing controls. SPECIALBookMenu is distinct from BookMenu; it owns its camera factory and 007CACD0 page refresh, which reads the current page before each display/button callback.
+* Six Win32 units rebuilt, no modular members. Checked both factories' COFF calls and each slot's owner. /Od and /O2 isolated factory tests covered both IDs, eight failure positions, success, cleanup and page changes during refresh. Menu array regressions, CRT, RTTI and standalone 14-provider Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,715 -> 113,692 unresolved, 143,669 -> 143,637 mentions, six-step startup 946 -> 944. No additions, zero duplicates; still LNK1120. Next: the independently owned cameras at 011DA2F4 and 011DAA9C, plus remaining button cleanup and model loader calls.
+  Link log SHA256: fe7329a692153beabf558963815dfc1989a3510ca8870f4aa4b5a0f3dc16dcbe.
