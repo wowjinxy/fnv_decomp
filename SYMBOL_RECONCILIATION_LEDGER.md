@@ -11707,3 +11707,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Ten entries rebuilt. /Od and /O2 parallel_update and frame_state passed: null manager, accepted/rejected tasks, four queue counters, timeout, real semaphore retry, active-state guards and cleanup. CRT, native RTTI and the standalone 14-provider Gamebryo checks passed. No eight-library member changed. Not a test of live game workers.
 * Strict Win32 3,020 inputs: 113,761 -> 113,740 unresolved, 143,731 -> 143,702 mentions, six-step startup 961 -> 956. No additions, zero duplicates, still LNK1120. Next: review the close-menu calls under 00703610. Keep the scratch logs bounded; earlier link response files still reference objects from many different build directories.
   Link log SHA256: 18345b5ff7d20d5496ce457cc6b717972e6033f534580dbbffba0ada0cd88f09.
+
+### 2026-12-28: Win32 startup — shared menu root-tile registry
+
+* PC 00FB3E60 / 00FDA800 own the 011F3508 primitive array. 0071E400 reserves 84 slots, 00A1E130 checks capacity before SetAt (00A1E680), and 00A09030 checks IDs 1001..1084 and logical size. The slots borrow tiles. Registration, unregister on menu destruction and verified lookup callers now share that state, including all five HideMenus reads. Separate from the 3D scene roots and XML arrays.
+* Seven Win32 units rebuilt. Both /Od and /O2 passed 84-slot visibility, spare capacity, sparse writes, repeated reserve/clear, 192 hide/fade cases and scene-root regressions. CRT ownership, initializer execution, RTTI and standalone 14-provider Gamebryo passed. BSMenu re-archived; all 255 Bethesda combinations duplicate-free without new names. Eight libraries 5,339 -> 5,335; with Gamebryo 5,232 -> 5,228.
+* Strict Win32 3,020 inputs: 113,740 -> 113,732 unresolved, 143,702 -> 143,687 mentions, six-step startup 956 -> 954. No additions, zero duplicates; still LNK1120. Next: verify menu-specific class IDs and close-path array access.
+  Link log SHA256: c67fdc7d1d7c53fa32d75f5eafd02686dec516324819b83b44466d0d9b0aede5.
