@@ -163,6 +163,21 @@ def process_phases(text, path):
     if path == FRAME:
         text = edit(text, '#include "../../../include/ProcessLists.h"\n', OWNER)
         text = edit(text, '    void FUN_008d0600(float, int);\n', '')
-        return edit(text, 'DAT_011e0e80.FUN_008d0600(0.0f, 0);',
+        text = edit(text, 'DAT_011e0e80.FUN_008d0600(0.0f, 0);',
                     '::g_processLists.AfterMovement_008D0600(0.0f, 0);')
+        # 86E9EB..86EABB uses the same lock and process owner as the workers.
+        # Leave the later ShadowLock (011F1180) and private calls distinct.
+        text = edit(text, 'extern Service DAT_011f11a0;\nextern Service DAT_011e0e80;',
+                    'static_assert(offsetof(ProcessLists, kUpdateLock) == 0x10320);')
+        text = edit(text, '    void BSSpinLock_Lock(int);\n    void ProcessLists_RunActorScripts();',
+                    '    void ProcessLists_RunActorScripts();')
+        text = edit(text, '    void FUN_0096e9b0();\n    void BSSpinLock_Unlock();',
+                    '    void FUN_0096e9b0();')
+        text = edit(text, 'DAT_011f11a0.BSSpinLock_Lock(0);', '::g_processLists.kUpdateLock.Lock(0);')
+        text = edit(text, 'DAT_011f11a0.BSSpinLock_Unlock();', '::g_processLists.kUpdateLock.Unlock();')
+        for name, count in (('ProcessLists_RunActorScripts', 1), ('FUN_009777a0', 2),
+                            ('ProcessLists_ChangeProcessLevelTempList', 2), ('FUN_0096e9b0', 2)):
+            text = edit(text, f'DAT_011e0e80.{name}();',
+                        f'reinterpret_cast<Service*>(&::g_processLists)->{name}();', count)
+        return text
     return text

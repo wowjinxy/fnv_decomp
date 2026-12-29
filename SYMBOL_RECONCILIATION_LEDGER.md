@@ -12822,3 +12822,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   C5B8D0 and 010231D0); all three resolved in this batch. LNK1120
   remains. Next: check further direct frame-loop blockers.
   Link log SHA256: 215916fba43de27fb51ff7ba7b4d2e0f61b7e4e441562a6d4b3a6787f287d472.
+
+### 2026-12-29: Win32 startup - use the AI process lock during frame updates
+
+* 86E9EB and 86EAB6 use 011F11A0 = g_processLists + 10320 on
+  either side of eight receiver sites at 011E0E80. 40FBF0 locks;
+  40FBA0 calls empty 40FBE0 then releases one depth, clearing the
+  owner only at zero. Preserve 011F1180 separately. The unresolved
+  script, movement and temporary-list calls keep their own names.
+* Main_OnIdle retains 2,277 bytes, only the two lock addends changed
+  in the instruction stream. The seven private owner references and
+  two lock targets changed as intended; eight relabeled strings
+  retained their bytes. No main.obj member in the eight archives.
+* Frame lock test /Od and /O2 passed 32 flag combinations with
+  nested ownership. Process phases, magic clock, CRT, RTTI and
+  14 independent Gamebryo providers passed. Strict 3,020 inputs:
+  112,750 -> 112,746 unresolved, 142,381 -> 142,377 mentions;
+  startup 783 -> 779. No new names or duplicates. LNK1120 remains.
+  Next: verify the palette purge and its cache dependencies.
+  Link log SHA256: 8bc3e36d911dc7d1f269ede523986124a42d07f32650be5f012bd10954f8dc4b.

@@ -1,10 +1,67 @@
 """Exercise the generated actor loops without running the AI threads or game."""
 from test_x86_actor_stop import method, source
+from test_x86_atomic_exchange import lock_support
 from test_x86_pair_map import check
+from x86_atomic_exchange import OWNER, EXTRA
 from x86_process_phases import ACTOR, CALENDAR, FORM, FRAME, MAGIC, PROCESSES, WORKERS
 
 
+def frame_lock():
+    frame = source(FRAME)
+    assert 'DAT_011f11a0' not in frame
+    assert 'DAT_011f1180.BSSpinLock_Lock(0);' in frame
+    assert 'DAT_011f1180.BSSpinLock_Unlock();' in frame
+    start = frame.index('    ::g_processLists.kUpdateLock.Lock(0);')
+    end = frame.index('    MemoryLevelManager_GetSingleton()->MemoryLevelManager_CheckMemoryLevel(true);', start)
+    check('frame_process_lock', lock_support(source(OWNER), source(EXTRA)) + r'''
+namespace FnvFrame { bool MenuMode, InPauseFade, ConsoleVisible; }
+struct Setting { int value; int* Int() { return &value; } } g_011c3ea4;
+struct FrameProcesses {
+    char prefix[0x10320];
+    RecursiveSpinLock kUpdateLock;
+    void AfterMovement_008D0600(float, int);
+} g_processLists;
+static unsigned calls;
+static void record(void* receiver, int id) {
+    assert(receiver == &g_processLists);
+    assert(g_processLists.kUpdateLock.m_uiRecursionCount == 2);
+    calls = calls * 10 + id;
+}
+void FrameProcesses::AfterMovement_008D0600(float time, int flag) {
+    assert(time == 0 && flag == 0);
+    record(this,3);
+}
+struct Service {
+    void ProcessLists_RunActorScripts() { record(this,1); }
+    void FUN_009777a0() { record(this,2); }
+    void ProcessLists_ChangeProcessLevelTempList() { record(this,4); }
+    void FUN_0096e9b0() { record(this,5); }
+};
+static void runFrame(bool paused) {
+''' + frame[start:end] + r'''
+}
+int main() {
+    auto& lock = g_processLists.kUpdateLock;
+    for (int flags = 0; flags < 32; ++flags) {
+        calls = 0;
+        g_011c3ea4.value = flags & 1;
+        FnvFrame::MenuMode = flags & 2;
+        FnvFrame::InPauseFade = flags & 4;
+        FnvFrame::ConsoleVisible = flags & 8;
+        lock.Lock(0);
+        runFrame(flags & 16);
+        assert(lock.m_uiRecursionCount == 1 && lock.m_uiOwningThreadID != 0);
+        lock.Unlock();
+        assert(!lock.m_uiOwningThreadID && !lock.m_uiRecursionCount);
+        bool stop = (flags & 24) || (flags & 6) == 2;
+        assert(calls == (stop ? 1u : (flags & 1 ? 12345u : 1245u)));
+    }
+}
+''')
+
+
 def run():
+    frame_lock()
     s = source(PROCESSES)
     workers = source(WORKERS)
     for call in ('RunActorUpdates()', 'ProcessLists_RunActorMagicUpdates()',
