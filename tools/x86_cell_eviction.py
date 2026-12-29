@@ -5,6 +5,7 @@ WORLD = 'src/fallout_shared/tes.cpp'
 PLAYER = 'src/fallout/ai/playercharacter.cpp'
 RESET = 'src/fallout/misc/main.cpp'
 HANDLER = 'src/fallout_shared/tesdatahandler.cpp'
+LOADER = 'src/fallout_shared/modelloader.cpp'
 SCRIPT = 'src/fallout_shared/tesscriptfunctions.cpp'
 SHUTDOWN = 'src/staging/blk_00440000_od.cpp'
 WATER = 'src/fallout_shared/teswater.cpp'
@@ -32,7 +33,10 @@ def cell_eviction(text, path):
     ::g_TES->iCurrentGridX = 0x7fffffff;
     ::g_TES->iCurrentGridY = 0x7fffffff;''')
     if path == HANDLER:
-        return edit(text, 'xDAT_011dea10->TES_ClearAllCells(0, 0);', '::g_TES->TES_ClearAllCells(0, 0);')
+        return unload(edit(text, 'xDAT_011dea10->TES_ClearAllCells(0, 0);', '::g_TES->TES_ClearAllCells(0, 0);'))
+    if path == LOADER:
+        # 44ADA0 and C3E759 write the same byte in the zero-filled image tail.
+        return edit(text, 'extern unsigned char DAT_01202df0;', 'unsigned char DAT_01202df0;')
     if path == SHUTDOWN:
         # 450824 uses the object being destroyed, not the published global.
         return edit(text, '    TES_ClearAllCells(0, 0);',
@@ -46,6 +50,37 @@ def cell_eviction(text, path):
         text = edit(prefix, 'extern int g_TES;', 'extern ::TES* g_TES;', 4) + 'namespace fnv_005cf860 {' + tail
         return edit(text, 'DAT_011dea10->TES_ClearAllCells(1, 0);', '::g_TES->TES_ClearAllCells(1, 0);')
     return text
+
+
+def unload(text):
+    # PC 462290. Leave unrelated teardown calls on their original imports.
+    start = text.index('struct DeletionObject\n{')
+    end = text.index('\n}', text.index('void TESDataHandler::UnloadCell(', start))
+    body = text[start:end]
+    body = block(body, 'struct DeletionSaveState\n', 'struct DeletionGameState\n', '')
+    body = block(body, 'struct DeletionDataHandler\n', 'struct DeletionQueueMethods\n', '')
+    for decl in ('bool FUN_00440d80()', 'void SetState(bool)', 'bool GetLowestProcessMiddleLow()',
+                 'bool FUN_00425fd0()', 'ReferenceOwner* TESObjectCELL_GetLand()', 'ReferenceManager* FUN_0054ddd0()'):
+        body = edit(body, '    ' + decl + ';\n', '')
+    body = edit(body, 'void __cdecl BSTaskThread_SetPauseSleepEnabled(bool);', '''\
+void __cdecl BSTaskThread_SetPauseSleepEnabled(unsigned char);
+static_assert(offsetof(TESForm, iFormFlags) == 8);
+static_assert(offsetof(TESObjectCELL, cCellFlags) == 0x24);
+static_assert(offsetof(TESObjectCELL, cCellState) == 0x26);
+static_assert(offsetof(TESDataHandler, bClearingData) == 0x61d);
+static_assert(offsetof(BGSSaveLoadGame, iGlobalFlags) == 0x244);''')
+    body = edit(body, '!apCell || apCell->FUN_00440d80()', '!cell || static_cast<const TESForm&>(*cell).IsDeleted()')
+    # Both checks are live; loading can change during cleanup.
+    body = edit(body, 'DAT_011ddf38->BGSSaveLoadGame_GetSaveGameLoading()',
+                'g_BGSSaveLoadGame->GetSaveGameLoading()', 2)
+    body = edit(body, 'DAT_011ddf38->FUN_004623f0(', 'g_BGSSaveLoadGame->SetThreadAllowChanges(', 2)
+    body = edit(body, 'apCell->SetState(true);', 'cell->cCellState = 1;')
+    body = edit(body, 'apCell->GetLowestProcessMiddleLow()', 'cell->GetLowestProcessMiddleLow()')
+    body = edit(body, 'reinterpret_cast<DeletionDataHandler*>(g_dataHandler)->', 'g_dataHandler->')
+    body = edit(body, 'apCell->FUN_00425fd0()', 'cell->IsInterior()', 2)
+    body = edit(body, 'apCell->TESObjectCELL_GetLand()', 'reinterpret_cast<ReferenceOwner*>(cell->GetLandscape())')
+    body = edit(body, 'apCell->FUN_0054ddd0()', 'reinterpret_cast<ReferenceManager*>(cell->GetParentWorldSpace())')
+    return text[:start] + body + text[end:]
 
 
 def world(text):

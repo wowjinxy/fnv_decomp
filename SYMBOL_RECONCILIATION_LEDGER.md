@@ -12953,3 +12953,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,193 mentions, startup 795 -> 791, no additions, zero duplicates.
   LNK1120 remains. Next: verify the cell-unload save/load guards.
   Link log SHA256: d4b6505b75133fdf718f95b780f7b6d351e8005190e42ff5faab96ed7d9d16a7.
+
+### 2026-12-29: Win32 startup - unload guards and task sleep
+
+* PC 462290 skips null/deleted forms and tests the loading bit twice.
+  Preserve both reads and the inverted TLS bit at 4623F0. 44ADA0 and
+  C3E759 share the zero-initialized 01202DF0 byte. Check the form flags,
+  cell flags/state, clearing byte and save flags at compile time.
+  4512A0 is a byte store. Use typed interior, extra-data 9, landscape
+  and parent-world lookups; leave the remaining teardown imports real.
+  The native landscape/world members are not retail byte offsets.
+* Two Win32 units, no archive members. All 1,167 text bodies retained,
+  only UnloadCell changed instruction bytes. /Od and /O2 cell_unload
+  passed null and deleted skips, 64 flag combinations, early vs late
+  loading checks, thread isolation and order with controlled teardown.
+  cell_eviction and idle_save passed in both modes. CRT, RTTI and
+  independent Gamebryo passed. These are not a game startup test.
+* Strict 3,020 inputs: 112,587 -> 112,575 unresolved, 142,193 ->
+  142,180 mentions, startup 791 -> 780. Zero additions, no duplicates;
+  LNK1120 remains. Next: verify 94DF60 and the process-level change,
+  keeping cell queue counters distinct from the native offset field.
+  Link log SHA256: a87897ed1373d9db4196be5e5de38554da3427dc88502aedf1e34449d15cc461.
