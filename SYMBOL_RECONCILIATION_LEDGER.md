@@ -11999,3 +11999,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, six-step startup 877 -> 876 (factory only); zero duplicates or
   additions. Still LNK1120. Next: verify further native stream factories.
   Link log SHA256: 035a0c7ea2fa62be11d2ee07d736eee26b1eb241523fcecc36621b93e837c281.
+
+### 2026-12-29: Win32 startup - NiScreenTexture loader and rectangle ownership
+
+* Replace the raw PC vtable store with the 00A958B0 factory, real ctor,
+  typed RTTI 011F5EE0 and native destructor. PC 00A95590 purges via +FC
+  before decrementing the property, freeing the rectangle array and
+  destroying the base. The 0x20 object stores capacity at +0C, used count
+  at +10. 00A95760 copies 28-byte rectangles and flags, shares the
+  property, and does not copy renderer buffer data.
+* The reader/writer transfer six 16-bit coordinates and four color floats
+  followed by one queued property ID. Preserve 00A95660's all-coordinates-
+  differ condition. Checked compiled +FC/+54/+5C/+30 virtual calls, all
+  six rebuilt units, and the isolated 92-byte NIF round trip, truncation,
+  clone, equality and release in /Od and /O2. Screen camera and camera
+  stream tests passed; CRT, 56 RTTI owners and Gamebryo (14) clean. The
+  affected objects are outside the eight Bethesda libraries.
+* Strict 3,020 inputs: 113,325 -> 113,318 unresolved, 143,174 -> 143,162
+  mentions; startup 876 -> 875 (factory only); zero additions or duplicates.
+  LNK1120 remains. Next: review the other NiMainSDM startup factories.
+  Link log SHA256: 9b41af0f5ff72c35b7c81ff3bb1664637d39e32a36c60866ffe8b20c0ef758fc.
