@@ -1,9 +1,30 @@
 """Use a native Win32 alpha vtable for both stream creation and SDM startup."""
 from x86_doors import block, edit
 from x86_scene_defaults import ALPHA, SDM
+from x86_manager_slots import FACE
 
 
 def alpha_property(text, path):
+    if path == 'include/BSFaceGenManager.h':
+        return edit(text, 'FaceGenAlphaProperty', 'NiAlphaProperty', 2)
+    if path == FACE:
+        text = block(text, 'class FaceGenAlphaProperty\n', 'namespace fnv_00650ea0 {',
+                     '#include "NiAlphaProperty.h"\n\n')
+        text = edit(text, 'new FaceGenAlphaProperty;', 'new NiAlphaProperty;')
+        text = edit(text, 'm_spAlpha->NiAlphaProperty_SetTestMode(4);', 'm_spAlpha->SetTestMode(4);')
+        text = block(text, 'struct NPX\n', 'namespace fnv_00655320 {', '''// @fnv 0x00655270
+// The temporary pointer on the null-manager path is empty. This read
+// borrows the manager's property; neither caller acquires a reference here.
+NiAlphaProperty* __cdecl BSFaceGenManager_GetHairTeethAlphaProperty()
+{
+    return DAT_011d59e8 ? DAT_011d59e8->m_spAlpha.m_pObject : nullptr;
+}
+
+''')
+        return edit(text, 'NiObject* __cdecl BSFaceGenManager_GetHairTeethAlphaProperty();', '')
+    if path == 'src/fallout_shared/speedtree/bstreenode.cpp':
+        text = block(text, 'struct FUN_0094db80_shell\n', '// Looks up the node for a type;', '')
+        return edit(text, '((FUN_0094db80_shell*)property)->', 'static_cast<NiAlphaProperty*>(property)->')
     if path == 'include/NiAlphaProperty.h':
         text = edit(text, '    virtual void LoadBinary(NiStream& kStream);', '''    const NiRTTI* GetRTTI() const override;
     enum NiProperty::Type GetType() const override;

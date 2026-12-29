@@ -468,6 +468,26 @@ void checkAlphaFlags()
 void checkAlphaLifetime()
 {
     const auto live = NiRefObject::ms_lObjectCount;
+    {
+        using namespace FaceAlphaProbe;
+        assert(!BSFaceGenManager_GetHairTeethAlphaProperty());
+        Manager owner;
+        DAT_011d59e8 = &owner;
+        assert(!BSFaceGenManager_GetHairTeethAlphaProperty());
+        Initialize(owner.m_spAlpha);
+        auto* hair = BSFaceGenManager_GetHairTeethAlphaProperty();
+        assert(hair == owner.m_spAlpha.m_pObject && hair->m_uiRefCount == 1);
+        assert(hair->m_uFlags == 0x12ec && hair->m_ucAlphaTestRef == 100);
+        for (unsigned i = 0; i < 256; ++i) {
+            hair->m_uFlags = 0xe3ff;
+            hair->SetTestMode(i & 7);
+            hair->NiAlphaProperty_SetTestRef(static_cast<unsigned char>(i));
+            assert(hair->m_uFlags == (0xe3ff | ((i & 7) << 10)) && hair->m_ucAlphaTestRef == i);
+        }
+        DAT_011d59e8 = nullptr;
+        assert(!BSFaceGenManager_GetHairTeethAlphaProperty() && hair->m_uiRefCount == 1);
+    }
+    assert(NiRefObject::ms_lObjectCount == live);
     NiAlphaProperty__SDMInit();
     auto* global = fnv_scene::alpha.value;
     assert(global && global->GetType() == NiProperty::ALPHA && global->m_uiRefCount == 1);

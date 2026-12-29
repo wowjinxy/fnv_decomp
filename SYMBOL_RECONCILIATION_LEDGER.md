@@ -12080,3 +12080,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, six-step startup 874 -> 871. No additions or duplicates.
   LNK1120 remains. Next: verify FaceGen's separate alpha declarations.
   Link log SHA256: 3f2840570531d6011af74010c38205a25c7330a7e454af8122b190c94a413a89.
+
+### 2026-12-29: Win32 startup - FaceGen hair and teeth alpha ownership
+
+* 00650EA0 uses 004391C0 on a 1C allocation then assigns the reference
+  at +1198. Use the shared NiAlphaProperty, its real owning pointer and
+  004393C0/004393E0/0094DB80 for test enable, mode 4 and threshold 100.
+  Getter 00655270 borrows without a count change; both 0065572C/00654CF2
+  match. The typed hair overload delegates to the 00439410 attach routine;
+  unrelated FG547Node operations still need independent reconciliation.
+  Rechecked the 0066BDB0 and 0066BE30 tree reads and the 006698F0 and
+  0068BE90 setter calls. All six additional constructor consumers use
+  NiPointer<NiAlphaProperty> and the same underlying property header.
+* Rebuilt 738, 934 and 1396, checked the getter, assignment, fields and
+  calls. Menu default and /O2 passed with actual alpha methods, observed
+  FaceGen slot, null cases, 12EC flags, all thresholds and final release.
+  Tree and stencil /Od and /O2 passed. CRT and Gamebryo (14) passed.
+  No Bethesda archive member changed.
+* Strict 3,020 inputs: 113,288 -> 113,275 unresolved, 143,115 -> 143,092
+  mentions; six-step startup 871 -> 863. No additions or duplicates.
+  LNK1120 remains. Next: check the main startup resource alpha calls.
+  Link log SHA256: 0879e15e2a4b595ea4b56a41c82b0916182fef54c980b73ab65099dc2a9beeda.

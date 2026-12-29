@@ -100,7 +100,11 @@ def run(build, out, *, niobject=None):
     headers = niobject / 'sources' if niobject else sources
     if niobject:
         from x86_net_copy import NET
-        from x86_scene_defaults import ALPHA
+        from x86_manager_slots import FACE
+        from x86_scene_defaults import ALPHA, WATER
+        face = source(FACE)
+        alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
+                          face.index('    pbasepixeldata = new NiPixelData(')]
         # These two units are not members of BSMenu or NiObject. Extract
         # only the native clone and startup bodies, as for ordered nodes.
         (out / 'menu_alpha_bodies.inl').write_text(
@@ -109,9 +113,17 @@ def run(build, out, *, niobject=None):
             + '\n' + '\n'.join(method(source(path), name) for path, name in (
                 (NET, 'void __fastcall AssignFixedString('),
                 (NET, 'void NiObjectNET::CopyMemberData('),
+                (NET, 'void NiObjectNET::NiAlphaProperty_SetTestMode('),
+                (WATER, 'void NiObjectNET::SetField_00439360('),
                 (ALPHA, 'void NiAlphaProperty__SDMInit('),
                 (ALPHA, 'void NiAlphaProperty__SDMShutdown('),
-                (ALPHA, 'NiObject* __cdecl CreateNiAlphaProperty('))),
+                (ALPHA, 'NiObject* __cdecl CreateNiAlphaProperty(')))
+            + '\nnamespace FaceAlphaProbe {\n'
+            + 'struct Manager { NiPointer<NiAlphaProperty> m_spAlpha; };\n'
+            + 'static Manager* DAT_011d59e8;\n'
+            + 'void Initialize(NiPointer<NiAlphaProperty>& m_spAlpha) {\n' + alpha_init + '}\n'
+            + method(face, 'NiAlphaProperty* __cdecl BSFaceGenManager_GetHairTeethAlphaProperty(')
+            + '\n}\n',
             encoding='latin1')
         (out / 'ordered_stream_bodies.inl').write_text(selected_bodies(sources, {
             'src/bsshader/bsorderednode.cpp': [

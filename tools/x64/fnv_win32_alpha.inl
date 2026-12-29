@@ -18,6 +18,18 @@ NiAlphaProperty::~NiAlphaProperty() = default;
 const NiRTTI* NiAlphaProperty::GetRTTI() const { return &alphaRTTI; }
 enum NiProperty::Type NiAlphaProperty::GetType() const { return ALPHA; }
 
+// 004393E0 -> 00439360. The PC masks the old word, not the incoming mode.
+void NiAlphaProperty::SetTestMode(unsigned short mode)
+{
+    NiObjectNET::NiAlphaProperty_SetTestMode(mode);
+}
+
+// @fnv 0x0094db80
+void NiAlphaProperty::NiAlphaProperty_SetTestRef(unsigned char threshold)
+{
+    m_ucAlphaTestRef = threshold;
+}
+
 // @fnv 0x00a5ce30
 NiObject* NiAlphaProperty::MakeClone(CloningProcess& process)
 {
