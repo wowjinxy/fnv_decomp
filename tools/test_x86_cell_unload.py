@@ -14,6 +14,7 @@ def run():
         return one((ROOT / ('tools/x64/fnv_native_tes_' + name + '.inl')).read_text(), signature)
     check('cell_unload', '\n'.join([
         SETUP,
+        method(source('src/fallout/ai/combat/projectile.cpp'), 'bool PlayerCharacter::IsSleepingOrResting()'),
         one(loader, 'unsigned char DAT_01202df0;'),
         method(loader, 'void BSTaskThread_SetPauseSleepEnabled(unsigned char value)'),
         native('form_types', 'bool TESForm::IsDeleted() const'),
@@ -67,7 +68,11 @@ struct DeletionObject {
     void SetByteAt54(bool value) { assert(!value && DAT_01202df0 == 1); events += 'B'; }
 };
 struct ReferenceManager { void TESWorldSpace_UnLoadCell(DeletionObject*) { events += 'W'; } } world;
-struct DeletionGameState { bool FUN_0094df60() { return !level; } } state, *DAT_011dea3c = &state;
+struct PlayerCharacter {
+    unsigned char pad[0x654];
+    int hours;
+    bool IsSleepingOrResting();
+} player, *_g_thePlayer = &player;
 struct DeletionQueueMethods {
     void ProcessLists_RemoveTempEffectsForCell(DeletionObject*) { events += 'E'; }
 } DAT_011e0e80;
@@ -97,6 +102,7 @@ int main() {
         bool before = i & 1, allow = i & 2;
         after = i & 4;
         level = i & 8;
+        player.hours = level ? (i & 1 ? -1 : 0) : 1;
         cell.interior = i & 16;
         data.bClearingData = i & 32;
         save.iGlobalFlags = before ? 6 : 4;

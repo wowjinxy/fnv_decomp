@@ -12974,3 +12974,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: verify 94DF60 and the process-level change,
   keeping cell queue counters distinct from the native offset field.
   Link log SHA256: a87897ed1373d9db4196be5e5de38554da3427dc88502aedf1e34449d15cc461.
+
+### 2026-12-29: Win32 startup - cell reference process changes
+
+* PC 454571/46235C/54BC1E/552CE3 use 54AF40. The unload flag inverts
+  94DF60 (signed hours at player +654). 9604F0 takes no flag; pass
+  the native reference list and flag separately to 96E150 (ret 8).
+  Keep the cell reference lock across iteration and the process update
+  lock only around removal and process deletion. The manager 011E0E80
+  remains unresolved; use the same player slot as reset and placement.
+* Virtual +FC is the mobile test. +260 returns the restart decision
+  (931880 on MobileObject, 8860D0 on Actor/Character/Creature/player).
+  Use the Win32 Boolean return, not the old void Unk_98 declaration.
+  45CD60 compiled to the same 17 bytes; all 26 uses in 17 routines
+  have matching PC calls, including 90B0FB/907925 in the two LowProcess
+  routines missing from the unit's function map. 931E80 deletes via
+  the process's virtual destructor before clearing the pointer.
+* Four units rebuilt, none in the Bethesda archives. /Od and /O2:
+  cell_process (real locks, controlled objects, contention, recursive
+  release, deleted/disabled, player skip and invalidated successor),
+  cell_unload including real sleep predicate, cell_eviction, actor
+  phases and atomic exchange passed. CRT, RTTI, Gamebryo passed.
+* Strict 3,020 inputs: 112,575 -> 112,555 unresolved; 142,180 ->
+  142,152 mentions; startup 780 -> 777. No additions or duplicates.
+  LNK1120 remains. Next: match both cell effect lists and handoff
+  to the garbage collector at 9740A0 without masking its queue needs.
+  Link log SHA256: 24e13c86e453f866144e465012490dc6c5fdcd35251916443de5c8f586aa5951.
