@@ -12362,3 +12362,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,806 mentions, six-step startup 828 -> 827, no added names or
   duplicates; still LNK1120. Next: VATS storage and action points.
   Link log SHA256: 6ea5c4e25bd777b9f4a2fcfde91713db8f50218c4bc90588cb072c429f7b5161.
+
+### 2026-12-29: Win32 startup - shared VATS lifetime and action points
+
+* The 008C3C40 phase calls 0088B660 for action points before health
+  and fatigue. Checked player slot 360, both +148 process calls,
+  weapon +8, perk 27, value-owner A4 slot 1 and action points 12.
+  The setting is the existing 011D5FF4 owner (0066DDA0).
+* 009C6A30/009C6B30 construct and destroy one 48h-byte 011F2250 in
+  the CRT owner. Retired the four-byte storage and missile integer.
+  Shot index 011F21B8 is independent. 00450770 resets this object
+  without destroying it. 009CA410 frees the command and its hit data
+  before removing each list node. Verified constructor, teardown and
+  17 object files referencing the shared symbol in COFF.
+* 23 Win32 units compiled; /Od and /O2 passed command release order,
+  camera/effects, repeated reset, AP rate/perk/weapon and mode gating,
+  phases, clock, health, fatigue and caster light. CRT, RTTI and all
+  14 standalone providers passed. Rebuilt BSCore; all 255 combinations
+  unchanged and duplicate-free. Eight modules 5,263; combined 5,156.
+* Strict 3,020 inputs: 113,043 -> 113,014 unresolved, 142,806 ->
+  142,767 mentions, six-step startup 827 -> 826. No new missing or
+  duplicate names. Still LNK1120; no in-game claim. Next: remaining
+  VATS activation calls, then unresolved actor startup helpers.
+  Link log SHA256: c9161a47b71178b8b8fffeef030f2b8950f3284129e9939fc9e65414cc313d02.

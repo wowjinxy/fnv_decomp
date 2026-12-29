@@ -146,6 +146,7 @@ from x86_atomic_counts import atomic_counts
 from x86_process_phases import process_phases
 from x86_actor_restore import actor_restore
 from x86_magic_light import magic_light
+from x86_vats_state import vats_state
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1695,6 +1696,7 @@ def port_source(source, relative, arch='x64'):
         result = process_phases(result, relative)
         result = actor_restore(result, relative)
         result = magic_light(result, relative)
+        result = vats_state(result, relative)
     return result
 
 
