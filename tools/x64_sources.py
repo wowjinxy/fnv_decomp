@@ -129,6 +129,7 @@ from x86_particle_loaders import particle_loaders
 from x86_scene_basis import scene_basis
 from x86_camera_aim import camera_aim
 from x86_camera_stream import camera_stream
+from x86_camera_clone import camera_clone
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1661,6 +1662,7 @@ def port_source(source, relative, arch='x64'):
         result = scene_basis(result, relative)
         result = camera_aim(result, relative)
         result = camera_stream(result, relative)
+        result = camera_clone(result, relative)
     return result
 
 

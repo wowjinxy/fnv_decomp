@@ -11962,3 +11962,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: remove the private camera clone allocation and recover its copy path.
   The separate screen-space factory and owning arrays are not yet ported.
   Link log SHA256: 122d743605dbcd2029e39bdbd73936bff20a0591031e0f1f8245bf0ccf5c05e4.
+
+### 2026-12-29: Win32 startup prerequisites - camera clone dispatch
+
+* PC 00A713E0 and 00A91E90 have separate clone overrides at +48. Both
+  now use the actual 00A70F60 camera member copy via the canonical context
+  class and AV parent at 00A5AC90. The screen path still needs its native
+  constructor, owned arrays and factory. No borrowed tables added.
+* Rebuilt four units. All six camera-related vtables retain clone/load/link
+  slots; base clone and member copy return with 4 and 8 bytes of arguments.
+  Isolated production copy with observed parent preserves world rotation
+  and scale, copies translation and frustum padding. Clone, aim and stream
+  tests passed /Od and /O2. CRT, RTTI and standalone Gamebryo (14) passed.
+* Strict 3,020 inputs: 113,355 -> 113,349 unresolved, 143,212 -> 143,203
+  mentions, startup unchanged at 877, zero duplicates and no additions.
+  LNK1120 remains. Next: screen-space camera factory and ownership.
+  Link log SHA256: 7abdef8d2dc64896e31ca88f4b120f64a2372af5296b38da4bf18e51c0ce0529.
