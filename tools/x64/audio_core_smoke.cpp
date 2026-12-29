@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <initializer_list>
 #include "bsrandom_decls.h"
+#include "fnv_native_pointer_pool.inl"
 
 using CritSecA = CRITICAL_SECTION;
 #include "audio_core_bodies.inl"

@@ -45,6 +45,7 @@ def build_objects(cl, env, out, jobs):
     prepare_selected_tree(ROOT, sources, groups, 'x86')
     for layout in ('src/bsaudio/audio_sound_map.h', 'src/bsmenu/menu_storage.h',
                    'src/bscore/bs_string_map.h', 'src/bscore/bs_pooled_pointer_list.h',
+                   'src/bscore/bs_pooled_pointer_list_base.h',
                    'src/bssystemutilities/console/bsawardssystemutility_console_decls.h'):
         if (sources / layout).read_bytes() != (ROOT / layout).read_bytes():
             raise ValueError(f'Generated {layout} differs from source; check layout assertions')

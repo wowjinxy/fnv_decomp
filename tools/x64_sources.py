@@ -153,6 +153,7 @@ from x86_projectile_list import projectile_list
 from x86_actor_fade import actor_fade
 from x86_player_reset import player_reset
 from x86_audio_fade import audio_fade
+from x86_audio_queue import audio_queue
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1252,6 +1253,7 @@ def port_source(source, relative, arch='x64'):
                         'src/bsaudio/audio_sound_map.h', 'src/bsmenu/menu_storage.h',
                         'src/bscore/bs_string_map.h', 'include/NiUIntMap.inl', 'include/NiTMapStorage.inl',
                         'src/bscore/bs_pooled_pointer_list.h',
+                        'src/bscore/bs_pooled_pointer_list_base.h',
                         'src/bssystemutilities/console/bsawardssystemutility_console_decls.h',
                         'src/fallout/misc/saveload/bgssaveloadfile_types_BGSSaveLoadFile.h'):
         source = LAYOUT_STATIC_ASSERT.sub(replace_layout_check, source)
@@ -1709,6 +1711,7 @@ def port_source(source, relative, arch='x64'):
         result = actor_fade(result, relative)
         result = player_reset(result, relative)
         result = audio_fade(result, relative)
+        result = audio_queue(result, relative)
     return result
 
 

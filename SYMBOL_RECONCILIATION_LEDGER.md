@@ -12494,3 +12494,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 812 -> 811 startup, no added names or duplicates. Still
   LNK1120. Next: audio manager ownership and message queue lifetime.
   Link log SHA256: b246bf14744f9bbfe3f7dc2e4fb6d77254bb7a1ac18119ff282ab1ae6a12978b.
+
+### 2026-12-29: Win32 startup - audio message production and play
+
+* Moved 00ADB1A0 and 00ADB3E0 to BSAudioManager. Followed the PC
+  initialized byte (+5), context 11, message lock (+AC), free stack
+  (+24), and append to the active +0C list using the index at +04.
+  Preserved the second owning copy, equality fast path and old reference
+  release before storing and acquiring the incoming scene object. Play
+  checks the existing state map, then posts optional 2Dh before 1.
+* Isolated placement new from list storage: including it everywhere
+  changed unrelated CRT and operator references. Both shared list
+  headers now survive generation unchanged. All 13 units compiled; the
+  retained named method bodies and normalized references matched.
+* /Od and /O2 passed the new pool/queue test (disabled, bounded empty,
+  reuse, playing and collision, list switch, fields, reference order,
+  context and lock), fades, sound lists and player reset. Audio/core and
+  audio/main, negative layouts, CRT, RTTI and Gamebryo base passed.
+* Rebuilt BSAudio: 128 of 255 combinations improved, no additions or
+  duplicates. Eight libraries 5,261 -> 5,255; combined 5,154 -> 5,148.
+  Strict 3,020 inputs: 112,970 -> 112,965 unresolved, 142,672 -> 142,664
+  mentions, 811 -> 810 startup, no additions or duplicates. Still LNK1120.
+  Next: verify the manager singleton and construction/destruction before
+  connecting 00AD9060. No playback or game startup claimed.
+  Link log SHA256: ca549e6a07ae097489dda8f59bcfb4648af50c61f62cbf021333cb47c84c01a1.
