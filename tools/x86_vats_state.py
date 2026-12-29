@@ -126,6 +126,12 @@ void FnvReleaseVATSCamera(BGSCameraShot* shot)
 
 
 def vats_state(text, path):
+    if path == 'src/fallout_shared/bgsdehydration.cpp':
+        text = block(text, '// No shared VATS.h yet;', 'bool QueueUIMessage(', HEADER)
+        text = block(text, 'struct AAMusic\n', 'struct AASound\n', '')
+        text = edit(text, 'DAT_011f2250.Reset(0, 0);', 'DAT_011f2250.QuitVATSPlayback(false, false);')
+        return edit(text, '((AAMusic*)&DAT_011f2250)->QuitVATSPlayback(0, 0);',
+                    'DAT_011f2250.QuitVATSPlayback(false, false);', 3)
     if path == 'include/VATSCommand.h':
         return edit(text, '    ~VATSCommand();', '    ~VATSCommand();\n    void* ScalarDtor(unsigned flags);')
     if path == AI + 'combat/hitdata.cpp':

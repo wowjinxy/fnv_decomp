@@ -12385,3 +12385,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate names. Still LNK1120; no in-game claim. Next: remaining
   VATS activation calls, then unresolved actor startup helpers.
   Link log SHA256: c9161a47b71178b8b8fffeef030f2b8950f3284129e9939fc9e65414cc313d02.
+
+### 2026-12-29: Win32 startup - process list script initialization
+
+* 00970D50 initializes scripts before the deleted/placed/health checks.
+  Checked the Actor reads against the PC calls (005D43C0 +44h address,
+  007AF430 +20h pointer, 00440D80 bit 20h at +8). 005AC190 now uses the
+  real reference and extra list; 00418830 reads locals at +10h on type
+  0D. Both VATS activation bodies retain their instruction bytes, with
+  four calls now using 011F2250 and 009C8950 instead of private views.
+* Following the real action-list path exposed five already missing names.
+  Resolved all five: 0096A2D0 zeroes both manager fields; 005E2850
+  tests runner +14h; 00500940 returns the header at +18h (separated
+  list and load-screen receivers); both warning paths use 0103D498.
+  00593490 initializes tops at +504h/+708h; default expression cleanup
+  matches 00483710. Both runners use the same expression storage.
+* Ten Win32 units compiled. /Od and /O2 passed actor fields, absent and
+  existing script locals, runner reuse, nested execution, bad line,
+  stack initialization, VATS, process phases, clock, health and fatigue.
+  CRT/RTTI and standalone Gamebryo (14 providers) passed. No affected
+  archive members among the eight Bethesda modules.
+* Strict 3,020 inputs: 113,014 -> 112,996 unresolved; 142,767 ->
+  142,707 mentions; six-step startup 826 -> 822. No added names, no
+  duplicates. Still LNK1120. Next: actor life state and package setup.
+  Link log SHA256: 2b518f9c32c79267ffa1b3891468650f0511b48874aec131821e847821e9a47b.
