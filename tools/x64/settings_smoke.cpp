@@ -443,6 +443,10 @@ int wmain(int argc, wchar_t** argv)
         !*g_011c75a4.Bool() || !*g_011c7154.Bool() || !*g_011c7544.Bool() || !*g_011c712c.Bool() ||
         !*g_011c7180.Bool() || !*g_011c7368.Bool() || *g_011c7380.Bool() || !*g_011c7550.Bool())
         return 73;
+    if (main.GetPtr("bDo30VFog:Display") != &g_011f94d4 ||
+        main.GetPtr("bImageSpaceEffects:Display") != &g_011f94e0 ||
+        !*g_011f94d4.Bool() || !*g_011f94e0.Bool())
+        return 76;
 #ifdef FNV_TEST_START_CELL
     if (!CheckDisplayPasses())
         return 75;
@@ -504,6 +508,8 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "0", prefs) ||
         !::WritePrivateProfileStringA("Display", "bDoTexturePass", "0", ini) ||
+        !::WritePrivateProfileStringA("Display", "bDo30VFog", "0", prefs) ||
+        !::WritePrivateProfileStringA("Display", "bImageSpaceEffects", "0", ini) ||
         !::WritePrivateProfileStringA("Display", "bDoStaticAndArchShadows", "1", ini) ||
         !::WritePrivateProfileStringA("Display", "bDoAmbientPass", "0", prefs) ||
         !::WritePrivateProfileStringA("LOD", "bDisplayLODLand", "0", ini) ||
@@ -562,6 +568,8 @@ int wmain(int argc, wchar_t** argv)
     std::puts("Main: shader cache, landscape LOD and independent tree LOD biases passed.");
     if (*g_011c7180.Bool() || !*g_011c7380.Bool() || !*g_011c7154.Bool() || !*g_011c712c.Bool())
         return 74;
+    if (!*g_011f94d4.Bool() || *g_011f94e0.Bool())
+        return 77;
     std::puts("Main: shader passes, shadows, menu background and Display overrides passed.");
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL
