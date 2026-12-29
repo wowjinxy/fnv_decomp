@@ -2,11 +2,17 @@
 from build_x64 import ROOT
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
-from x86_accumulator import MANAGER, MAIN
+from x86_accumulator import MANAGER, MAIN, STAGING
 
 
 def run():
     manager = source(MANAGER)
+    first = manager.index('        ::FnvAccumulator::shadows = new ')
+    init = manager[first:manager.index('\n    }\n    DAT_011f9168 = 0;', first)]
+    release = manager.index('    for (unsigned int i = 0; i < DAT_011f916c; i++)')
+    shutdown = manager[release:manager.index('\n}', release)]
+    storage = manager[manager.index('NiPointer<BSShaderAccumulator>* FnvAccumulator::shadows'):
+                      manager.index('extern "C" {\nBSShaderAccumulator* DAT_011f95ec')]
     cleanup = (ROOT / 'tools/x64/fnv_win32_query_cleanup.inl').read_text()
     check('accumulator', '\n'.join([r'''
 #include <cassert>
@@ -14,6 +20,11 @@ def run():
 #include <cstring>
 #include "fnv_x64.h"
 #include "fnv_native_nirefobject.inl"
+#define FNV_X86_POINTER_DEFAULT
+#define FNV_X86_POINTER_DTOR
+#include "NiPointer.h"
+#include "fnv_win32_shader_options.h"
+#include <initializer_list>
 #include "fnv_win32_accumulator.h"
 #include "fnv_native_allocator.h"
 #include "fnv_render_cleanup.h"
@@ -22,10 +33,27 @@ def run():
 #include "NiTPointerList.h"
 
 class ReferenceVolume;
+unsigned DAT_011f9168, DAT_011f916c;
+namespace BSShaderManager { enum Mode { BRCM_NORMAL = 99 }; }
+static unsigned created, released;
 class BSShaderAccumulator final : public NiRefObject {
 public:
+    BSShaderAccumulator() = default;
+    // Only stand in for the still-unlinked constructor. Exercise the generated
+    // array allocation, assignment, borrowing, reset and teardown below.
+    BSShaderAccumulator(BSShaderManager::Mode mode, unsigned batches, unsigned passes) {
+        assert(mode == 99 && batches == 1 && passes == 759);
+        number = ++created;
+    }
+    unsigned number = 0;
     unsigned drops = 0;
     void DeleteThis() override {
+        if (number) {
+            assert(!GetRefCount() && number == ++released);
+            assert(FnvAccumulator::shadows[number - 1].m_pObject == this);
+            delete this;
+            return;
+        }
         assert(!GetRefCount() && FnvAccumulator::Get() == this);
         ++drops;
     }
@@ -40,6 +68,11 @@ public:
     NiTPointerList<ReferenceVolume*> ReferenceVolumeList{};
 };
 ''',
+        storage,
+        method(source(STAGING + 'blk_00b40000_o2.cpp'),
+               'void __cdecl BSShaderManager_ResetNextAvailableShadowMapAccumulator()'),
+        'void initializeShadows() {', init, '}',
+        'void releaseShadows() {', shutdown, '}',
         method(manager, 'extern "C" {\nBSShaderAccumulator* DAT_011f95ec'),
         method(manager, 'BSShaderAccumulator* FnvAccumulator::Get()'),
         method(manager, 'void __cdecl BSShaderManager_SetAccumulator('),
@@ -88,6 +121,24 @@ struct Probe final : IDirect3DQuery9 {
 
 int main() {
     assert(FnvMemory::Initialize());
+    for (unsigned n : {0u, 1u, 32u}) {
+        created = released = 0;
+        DAT_011f916c = n;
+        initializeShadows();
+        assert(created == n);
+        for (int pass = 0; pass < 2; ++pass) {
+            BSShaderManager_ResetNextAvailableShadowMapAccumulator();
+            for (unsigned i = 0; i < n; ++i) {
+                auto* a = FnvAccumulator::NextShadow();
+                assert(a->number == i+1 && a->GetRefCount() == 1);
+                FnvAccumulator::shadows[i] = a;
+                assert(a->GetRefCount() == 1 && !released);
+            }
+            assert(DAT_011f9168 == n);
+        }
+        releaseShadows();
+        assert(released == n && !NiRefObject::ms_lObjectCount);
+    }
     FnvStartup::ClearAllDeviceOcclusionQueries();
     BSShaderAccumulator old, a;
     BSShaderManager_SetAccumulator(&old);
@@ -124,7 +175,8 @@ int main() {
     BSShaderManager_SetAccumulator(nullptr);
     assert(a.drops == 1 && !FnvAccumulator::Get());
 }
-''']), native_allocator=True, companions=('#include "fnv_native_global_new.cpp"',))
+''']), headers=('include/NiPointer.h',), native_allocator=True,
+          companions=('#include "fnv_native_global_new.cpp"',))
 
 
 if __name__ == '__main__':

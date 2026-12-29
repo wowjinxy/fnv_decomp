@@ -13,10 +13,55 @@ HEADER = '#include "fnv_win32_accumulator.h"\n'
 
 def accumulator(text, path):
     if path == 'include/BSShaderAccumulator.h':
+        # Every PC allocation of the 0x280-byte class goes to 00AA13E0;
+        # let NiMemObject supply both allocation and sized unwind delete.
+        text = block(text, '    static void* __cdecl operator new(size_t uiSize);',
+                     '    void ClearActivePasses();', '')
         return edit(text, '    BSOcclusionQuery** ppOcclusionQuery;', '    RenderQuery** ppOcclusionQuery;')
     if path == MANAGER:
+        text = '#define FNV_X86_POINTER_DEFAULT\n' + text
+        text = edit(text, 'extern bool DAT_011f91c6;\n', '', 2)
+        text = edit(text, 'extern NiFixedString* DAT_011f94bc;\n', '', 2)
+        text = edit(text, 'extern NP* DAT_011f9170;\n', '')
+        text = edit(text, 'DAT_011f9170[i] = static_cast<CleanupRef*>(0);',
+                    '::FnvAccumulator::shadows[i] = nullptr;')
+        text = edit(text, 'delete[] DAT_011f9170;', 'delete[] ::FnvAccumulator::shadows;')
+        text = block(text, 'struct AccumulatorInit : NiRefObject\n', 'extern "C" void* __cdecl memset(', '')
+        text = block(text, 'struct InitMemory\n', 'struct TextureManagerInit\n', '')
+        text = edit(text, 'reinterpret_cast<InitMemory*>(&_g_memoryManager)->Deallocate(p);',
+                    '_g_memoryManager.Deallocate(p);', 2)
+        text = edit(text, 'accumulators = new AccumPointerInit[DAT_011f916c];',
+                    '::FnvAccumulator::shadows = new NiPointer<BSShaderAccumulator>[DAT_011f916c];')
+        text = edit(text, 'accumulators[index] = new AccumulatorInit(99, 1, 759);',
+                    '::FnvAccumulator::shadows[index] = new BSShaderAccumulator(BSShaderManager::BRCM_NORMAL, 1, 759);')
         text = block(text, 'extern "C" NiTexture* DAT_011f95ec;', 'struct PropHelper\n', '''
 #include "BSShaderAccumulator.h"
+
+static_assert(sizeof(BSShaderAccumulator) == 0x280);
+static_assert(sizeof(NiPointer<BSShaderAccumulator>) == 4);
+NiPointer<BSShaderAccumulator>* FnvAccumulator::shadows = nullptr;
+bool DAT_011f91c6 = false;
+NiFixedString* DAT_011f94bc = nullptr;
+
+// Keep this unit's existing NiTexture and NiShader operators independent.
+template <> inline NiPointer<BSShaderAccumulator>&
+NiPointer<BSShaderAccumulator>::operator=(BSShaderAccumulator* value)
+{
+    if (m_pObject != value) {
+        if (m_pObject)
+            m_pObject->DecRefCount();
+        m_pObject = value;
+        if (value)
+            value->IncRefCount();
+    }
+    return *this;
+}
+
+// @fnv 0x00b540f0
+BSShaderAccumulator* FnvAccumulator::NextShadow()
+{
+    return shadows[DAT_011f9168++].m_pObject;
+}
 
 extern "C" {
 BSShaderAccumulator* DAT_011f95ec = nullptr;
@@ -44,9 +89,18 @@ void __cdecl BSShaderManager_SetAccumulator(NiRefObject* value)
         text = edit(text, 'extern NP DAT_011f95ec;\n', '')
         text = edit(text, 'DAT_011f95ec = static_cast<CleanupRef*>(0);', '::BSShaderManager_SetAccumulator(nullptr);')
     elif path == STAGING + 'blk_00b40000_o2.cpp':
+        text = edit(text, 'extern bool DAT_011f91c6;\n', '')
+        text = block(text, 'extern int* DAT_011f9170;\n', 'struct FUN_00b58110_Class\n', '')
         text = block(text, 'extern int DAT_011f95ec;', 'struct FUN_00b54620_This', '')
         text = edit(text, 'reinterpret_cast<NiPointer<NiRefObject>&>(DAT_011f95ec) = 0;',
                     '::BSShaderManager_SetAccumulator(nullptr);')
+    elif path == SHADER + 'shadowscenelight.cpp':
+        text = edit(text, 'extern BSShaderAccumulator* __cdecl PopNextInt();\n', '')
+        text = edit(text, 'PopNextInt()', '::FnvAccumulator::NextShadow()')
+    elif path == SHADER + 'distantlodshaderproperty.cpp':
+        text = edit(text, 'extern unsigned char DAT_011f91c6;\n', '')
+    elif path == STAGING + 'blk_00b60000_o2.cpp':
+        text = edit(text, 'extern void* DAT_011f94bc;\n', '')
     elif path == CLEANUP:
         # This Win32 unit ends with the query routine, after pass splitting.
         start = text.index('struct QueryStub\n')
