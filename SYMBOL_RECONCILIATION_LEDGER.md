@@ -13184,3 +13184,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   FnvTES::LandSurface vertices as node pointers. Grid initialization and
   water refresh remain separate candidates.
   Link log SHA256: 4d3ff22e589909291b026b086e9c0b301f8675fe3ace40570a20bf7f276ba3d4.
+
+### 2026-12-29: Win32 startup exterior grid reload and water listener
+
+* 00877244 and 004526BB reach 004515A0 with full and partial reloads.
+  Keep the interior/save guards, world assignment, FloatToInt rounding
+  before the signed cell shift, and prior grid center. 004512C0 and
+  00455490 use distinct guards. Pass terrain mask 15 to the update,
+  not to the player position getter at virtual offset +1F4.
+* 00457BE0 distinguishes an occupied slot from a non-null cell. Use
+  the real bed/chair list at TES +94; 00972D30 removes matching items
+  and clears nodes, not references. Keep outstanding process, script
+  and service dependencies visible in LINK.
+* 004516A2 and 00452D66 share 0062F460 and the factory's 0062F3D0
+  listener. Store converted heights at x + y * side, preserve the raw
+  maximum and signed origin, and only disable when the PC does.
+  Object inspection verified both paths, the four movement interior
+  checks and the terrain call. Retain PC behavior, not a second owner.
+* Eight Win32 units. test_x86_start_grid, start-cell settings, cell
+  eviction and background reference tests passed /Od and /O2. Covered
+  full/partial and nested reloads, rounding, model slots, missing cells,
+  dry and mixed water grids at isolated service boundaries.
+* Strict 3,020 inputs: unresolved 112,410 -> 112,340 (82 fewer mentions),
+  zero additions or duplicates, startup 754 -> 753 (SLTES::LoadArea).
+  Includes retired placeholder imports. CRT, RTTI, standalone Gamebryo
+  and all 255 Bethesda combinations passed; no changed archive inputs,
+  combined counts unchanged at 5,141 / 5,034. LNK1120, no game startup.
+  Next: 00461CF0 exterior editor-ID lookup; distinguish optimized world
+  scans and regular file traversal, retaining worker file ownership.
+  Link log SHA256: e72b018473ec779503267bf8f06b4cfd3dfe575d29a167a8aba37abb3b91fe54.

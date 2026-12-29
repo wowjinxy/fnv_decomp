@@ -95,6 +95,19 @@ namespace {
 TESWaterListener* exterior;
 FOIslandActivationListener* activation;
 
+#if defined(_M_IX86)
+} // namespace
+
+// @fnv 0x0062f3d0
+TESWaterListener* TESWaterListener::GetExteriorListener()
+{
+    if (!exterior)
+        exterior = new TESWaterListener;
+    return exterior;
+}
+
+namespace {
+#endif
 void InstallListeners(bhkWorld& wrapper, TESObjectCELL* cell)
 {
     auto& world = *static_cast<hkpWorld*>(wrapper.phkObject);
@@ -111,10 +124,15 @@ void InstallListeners(bhkWorld& wrapper, TESObjectCELL* cell)
     wrapper.pTrapListener = trap;
     if (!cell)
     {
+#if defined(_M_IX86)
+        auto* water = TESWaterListener::GetExteriorListener();
+#else
         if (!exterior)
             exterior = new TESWaterListener;
-        entity(exterior);
-        wrapper.pWaterListener = exterior;
+        auto* water = exterior;
+#endif
+        entity(water);
+        wrapper.pWaterListener = water;
     }
     auto* space = new BGSAcousticSpaceListener;
     entity(space);

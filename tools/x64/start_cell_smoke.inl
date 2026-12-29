@@ -43,7 +43,11 @@ struct TESDataHandler {
 };
 extern TESDataHandler* g_dataHandler;
 struct GridCellArray { void AttachAllLand3D(); };
-struct TES { GridCellArray* pGridCellA; };
+struct NiPoint3 {
+    float x, y, z;
+    NiPoint3(float x, float y, float z) : x(x), y(y), z(z) {}
+};
+struct TES { GridCellArray* pGridCellA; void TES_InitGridCells(const NiPoint3*, bool); };
 extern TES* g_TES;
 namespace FnvStartup { void SetWorldSpace(void*, TESWorldSpace*); }
 #include "start_cell_test.inl"
@@ -93,7 +97,10 @@ void GridCellArray::AttachAllLand3D() { assert(this == &grid); ++attached; }
 void FnvStartup::SetWorldSpace(void* owner, TESWorldSpace* world) { assert(owner == &worldGrid); assigned = world; }
 void SLTES::SetPosition(SLPoint3*) { ++setPosition; }
 void SLTES::SetInteriorCell(SLCell* cell, SLPoint3*) { assert(cell == reinterpret_cast<SLCell*>(&interior)); ++setInterior; }
-void SLTES::LoadArea(SLPoint3*, bool full) { assert(full); ++loadArea; }
+void TES::TES_InitGridCells(const NiPoint3* pos, bool full) {
+    assert(this == &worldGrid && full && pos->x == -47104 && pos->y == 120832 && !pos->z);
+    ++loadArea;
+}
 
 static void CheckStartCell()
 {
