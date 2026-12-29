@@ -77,6 +77,62 @@ int main() {
     assert(gated.reads == 1 && ActorValue::queries == 5);
 }
 ''')
+    sleep = method(source('src/fallout_shared/tesobjectrefr.cpp'), 'bool Actor::Actor_IsSleeping()')
+    healing = method(formulas, 'float __cdecl GamePlayFormulas_GetHealingRate(')
+    check('restore_health', r'''
+#include "ActorValue.h"
+#include "SIT_SLEEP_STATE.h"
+#include <cassert>
+namespace FnvGame {
+struct Setting {
+    float number;
+    float* Float() { return &number; }
+};
+Setting Float1092{3600.0f}, Float1093{3.0f};
+}
+namespace fnv_00648b00 {
+constexpr double secondsPerHour = 3600.0;
+''' + healing + r'''
+}
+struct Actor {
+    SIT_SLEEP_STATE cCurrentSitSleepState{};
+    bool player = false;
+    float applied = 0;
+    unsigned calls = 0;
+    bool Actor_IsSleeping();
+    void RestoreHealth(float);
+    float GetHealingRate() { return 7200.0f; }
+    bool IsPlayerRef() { return player; }
+    void RestoreActorValue(int id, float amount) {
+        assert(id == 16);
+        ++calls;
+        applied = amount;
+    }
+};
+Actor owner;
+Actor* _g_thePlayer = &owner;
+unsigned bonuses;
+void ApplyPerkModifiers(int id, Actor* actor, float* bonus) {
+    assert(id == 12 && actor == &owner && *bonus == 0.0f);
+    ++bonuses;
+    *bonus = 4.0f;
+}
+''' + sleep + '\n' + method(actor, 'void Actor::RestoreHealth(') + r'''
+int main() {
+    Actor a;
+    for (int state = 0; state <= 10; ++state) {
+        a.cCurrentSitSleepState = static_cast<SIT_SLEEP_STATE>(state);
+        a.player = false;
+        a.RestoreHealth(0.5f);
+        assert(a.applied == (state == 9 ? 3.5f : 1.0f) && bonuses == state);
+        a.player = true;
+        a.RestoreHealth(0.5f);
+        assert(a.applied == (state == 9 ? 5.5f : 3.0f) && bonuses == state + 1);
+    }
+    a.RestoreHealth(0.0f);
+    assert(a.calls == 23 && bonuses == 12 && a.applied == 0.0f);
+}
+''')
 
 
 if __name__ == '__main__':

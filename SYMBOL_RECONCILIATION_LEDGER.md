@@ -12327,3 +12327,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,831 mentions, six-step startup 830 -> 829, no added names or
   duplicates, still LNK1120. Next: the health, AP and caster callees.
   Link log SHA256: dfc4d991aec9064c3bbe0b4158e423c6043b031a3a7ae26502836ad9539d135d.
+
+### 2026-12-29: Win32 startup - player and NPC health regeneration
+
+* 0088B510 reads sleep state 9 (+1AC) before healing rate, scales the
+  result by elapsed time and adds the player-only perk bonus (entry 12)
+  from the same 011DEA3C slot used at 008935FD and 008938FF. The two
+  QueueAttack comparisons now use the actual player pointer. Its code
+  bytes and all 43 relocation offsets were preserved.
+* Confirmed the rebuilt sleep comparison, player test slot 360, health
+  index 16 and ret 4. Both /Od and /O2 passed health tests (11 states,
+  player and NPC, zero elapsed), fatigue, actor cache, stop, target
+  lookup, phases and clock. Neither unit belongs to the eight libraries;
+  CRT, RTTI and standalone Gamebryo passed.
+* Strict 3,020 inputs: 113,062 -> 113,057 unresolved, 142,831 ->
+  142,822 mentions, six-step startup 829 -> 828, no added names or
+  duplicates; still LNK1120. Next: 00818B10 caster light, and 0088B660
+  action points after the undersized VATS global is reconciled.
+  Link log SHA256: 55052a648ee7f9eb167cbb17a89fa520ad29dd52d9421e0587c8094c42fcc864.
