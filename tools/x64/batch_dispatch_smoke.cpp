@@ -177,11 +177,13 @@ static void CheckMap()
     assert(!FnvMemory::Size(buckets));
 }
 
+static int geometryArg;
+
 BB63F90PassArray* BB63F90Geometry::CreateRenderPasses(
-    int arg, unsigned flags, unsigned* count, void* mode, BSShaderAccumulator* accum, bool first)
+    void* arg, unsigned flags, unsigned* count, int mode, BSShaderAccumulator* accum, bool first)
 {
-    assert(arg == 42 && flags == 0x6000002f && *count == 0 && first);
-    assert(mode == reinterpret_cast<void*>(23) && accum == &accumulator);
+    assert(arg == &geometryArg && flags == 0x6000002f && *count == 0 && first);
+    assert(mode == 23 && accum == &accumulator);
     return passes;
 }
 
@@ -204,10 +206,10 @@ static void CheckSubmission()
     list.m_ppkPasses = items;
     BB63F90Geometry source{};
     source.passes = nullptr;
-    assert(AccumulateRenderPasses(&accumulator, 42, 0, &source));
+    assert(AccumulateRenderPasses(&accumulator, &geometryArg, nullptr, &source, &shader));
     assert(!group.ItemUpdateArray);
     source.passes = &list;
-    assert(AccumulateRenderPasses(&accumulator, 42, 0, &source));
+    assert(AccumulateRenderPasses(&accumulator, &geometryArg, nullptr, &source, &shader));
     assert(!left.RenderPassMap.m_kItemCount.m_uiCount && right.RenderPassMap.m_kItemCount.m_uiCount == 1);
     assert(right.kActivePassIndexList.m_item == 0x231 && group.ItemUpdateArray == 1);
     assert(static_cast<BatchPassNode*>(group.kPassLists[0].pHead)->m_element == &pass);

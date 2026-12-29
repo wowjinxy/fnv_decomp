@@ -85,9 +85,9 @@ def fixture(sources):
         )}),
         part(SUBMIT, 'struct BB63F90PassArray\n', 'class BB63F90Geometry'),
         'struct BB63F90Geometry { BB63F90PassArray* passes;',
-        part(SUBMIT, '    virtual BB63F90PassArray* CreateRenderPasses(', 'static __forceinline void* BatchCamera('),
+        part(SUBMIT, '    virtual BB63F90PassArray* CreateRenderPasses(', 'static __forceinline int BatchRenderMode('),
         selected_bodies(sources, {SUBMIT: (
-            'static __forceinline void* BatchCamera(', 'bool __cdecl AccumulateRenderPasses(',
+            'static __forceinline int BatchRenderMode(', 'bool __cdecl AccumulateRenderPasses(',
         )}),
     ))
 

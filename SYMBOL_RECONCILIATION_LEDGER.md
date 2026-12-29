@@ -11816,3 +11816,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 255 library combinations duplicate-free. Eight libraries 5,331 -> 5,317; with Gamebryo 5,224 -> 5,210. The 128 subsets containing BSShader now import the typed BSShaderAccumulator constructor instead of AccumulatorInit. Same verified PC target as the existing full-link blocker, not a new implementation. No other new imports.
 * Strict Win32 3,020 inputs: 113,569 -> 113,549 unresolved, 143,500 -> 143,471 mentions, six-step startup 920 -> 909. No additions, zero duplicates; still LNK1120. Next: separate register and finish callbacks at 011F9F80/011F9F40.
   Link log SHA256: b0c61755afea5989d42fbf8107aa273e03579faeb617aea3351153664c294e0d.
+
+### 2026-12-29: Win32 startup - shader registration and finish tables
+
+* PC 00B57420 clears two 16-entry tables. Bind 011F9F80/3C as five-pointer cdecl Boolean registration callbacks (00B63F10), 011F9F40/38 as one-pointer finish callbacks. Preserve independent slot-zero fallback at 00B4F450, pre-only mode zero at 00B66520, and explicit empty finish 00A29680 in mode 13. Forward the actual Boolean result at 00B64490 and keep the full 011F91D8 pass mask and +19C render mode.
+* Six Win32 objects rebuilt. Od/O2 callback tests exercised all modes, filtering, pointer order, return propagation, interface list allocation and finish sequencing with isolated downstream calls; batch submission, accumulator lifetime, RTTI, CRT and standalone Gamebryo passed. No GPU frame or startup claimed.
+* All 255 library combinations duplicate-free. Eight libraries 5,317 -> 5,305; with Gamebryo 5,210 -> 5,198. In all 128 BSShader subsets seven previously untyped imports now use the real signatures supplied by full-game staging unit 2756.
+* Strict 3,020 inputs: 113,549 -> 113,527 unresolved, 143,471 -> 143,445 mentions, no additions, zero duplicates, LNK1120. Startup 909 -> 908: removed 15 and exposed 14 existing full-link dependencies through real callback relocations (pass tree, alpha sorting, pass groups, shader selection, submission and state locks). Next: resolve the shared alpha blend state and lock owners.
+  Link log SHA256: e74d242f1217e983c83dc62c746f343e24acfe47efa0f7320af21ad86883b5ca.
