@@ -12793,3 +12793,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: connect the frame dispatcher and the queue
   processor, checking all four scene slots against B60040.
   Link log SHA256: 2e74b4367854b04ee914ee5e45590b3a886cc9b040a48fc1c1b4add9d1a7a7fa.
+
+### 2026-12-29: Win32 startup - dispatch live shadow scenes and drain queues
+
+* 0086ED90, 008486F7 and 00450A7E call B60040, which traverses four
+  live scene slots starting at 011F91C8. Three direct site pairs use
+  450B80(0) before B5FD60 (93C837, 453F3C and 878269). The shader
+  reads slot zero except for the indexed B5E5DB destructor reference.
+* B5FD60 locks both queues, updates active-only objects first, then
+  calls C5B8D0 and removes five lists through E74D40. 010231D0 is a
+  read-only 150.0f, also consumed at 929FC0. C5B8D0 drains +50 then
+  +5C under its own critical section. The critical-section provider,
+  portal attach/detach, and room and portal container methods remain
+  full-link dependencies. This does not demonstrate rendering.
+* B5EF90 finds the first match on +B4 or +C0. Different graphs use
+  B9FCC0 (a miss returns the input); matching graphs go through
+  B5D040 if found. PreOnVisible also uses the same B5D040. B9EFA0
+  returns a retained light while releasing the old pool slot.
+* Ten Win32 objects; /Od and /O2 checked changing scene slots,
+  duplicate/null entries, radius equality, lock scope, portal order,
+  unlink positions and lifetimes. Shadow queue/list/cleanup, CRT,
+  RTTI and 14 independent Gamebryo providers passed. BSShader rebuilt
+  (106 members), 255 combinations duplicate-free, 128 improved and
+  no additions. Eight libraries 5,166 -> 5,155; combined 5,059 -> 5,048.
+* Strict 3,020 inputs: 112,778 -> 112,750 unresolved; 142,412 ->
+  142,381 mentions. Startup 784 -> 783, zero additions, zero duplicates.
+  Intermediate trace exposed three existing dependencies (B5EF90,
+  C5B8D0 and 010231D0); all three resolved in this batch. LNK1120
+  remains. Next: check further direct frame-loop blockers.
+  Link log SHA256: 215916fba43de27fb51ff7ba7b4d2e0f61b7e4e441562a6d4b3a6787f287d472.

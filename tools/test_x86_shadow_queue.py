@@ -5,6 +5,7 @@ from test_x86_atomic_exchange import lock_support
 from test_x86_pair_map import check
 from x86_atomic_exchange import OWNER, EXTRA
 from x86_shadow_queue import SHADER, INTERFACE
+from x86_shadow_dispatch import PROCESS
 
 
 def run():
@@ -18,7 +19,7 @@ def run():
             assert stale not in unit
     # Both lock A then C, but the portal path releases A before C.
     for unit, first in ((method(scene, 'void __fastcall SetPortalGraph('), 'Light'),
-                        (method(proc, 'void Owner::ShadowSceneNode_ProcessQueuedLights()'), 'Object')):
+                        (method(proc, PROCESS), 'Object')):
         assert unit.index('g_shadowLightQueueLock.Lock(') < unit.index('g_shadowObjectQueueLock.Lock(')
         releases = [s.strip() for s in unit.splitlines() if 'QueueLock.Unlock()' in s]
         assert len(releases) == 2 and releases[0] == f'g_shadow{first}QueueLock.Unlock();'
