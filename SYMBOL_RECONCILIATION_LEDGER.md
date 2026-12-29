@@ -12259,3 +12259,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates; still LNK1120. Next: verify startup script lock owners
   and check the remaining model loader dependencies separately.
   Link log SHA256: c68b0e4ed6b73f706c72b6147fbc3851bf91ff35f111ef180bcc6239fceaba4c.
+
+### 2026-12-29: Win32 startup - atomic counters
+
+* PC 0040B460 and 004019A0 pass one address to InterlockedIncrement
+  and InterlockedDecrement and retain EAX. Verified the PC targets of
+  39 calls in 11 units, including 0044DD60 and 008C6100. Changed the
+  call declarations, not callers' count offsets or signedness of the
+  outer return. Compiled callers kept identical instructions and atomic
+  call offsets. Script depth 011CAEDC uses one word, not one byte.
+  I/O serial 01202D9C matches queued files (low 16 bits consumed);
+  keep 01202DA0 and 011C3B38 separate.
+* Win32 /Od and /O2 passed four-thread counts, neighboring words, task
+  serial rollover, warnings, task references, task counts, task queue,
+  package, sky, precipitation and atomic exchange. Replaced a stale
+  cast-count check with the specific destinations: both before and after
+  have 12 calls in the loader (10 casts plus two already typed). No
+  changed object belongs to the eight libraries. Gamebryo base clean,
+  CRT and RTTI passed.
+* Strict 3,020 inputs: 113,108 -> 113,090 unresolved, 142,900 ->
+  142,869 mentions, six-step startup 840 -> 838, zero additions or
+  duplicates, still LNK1120. Next: investigate the ProcessLists phase
+  and its three verified calls to the folded PC routine 008D0600.
+  Link log SHA256: e3409c8613e20ee938d07a9fddb04e275101e19a2f15a25d9f34acd0ce2dfd6e.

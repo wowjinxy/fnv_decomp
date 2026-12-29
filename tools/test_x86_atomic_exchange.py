@@ -1,4 +1,6 @@
 """Win32 43B460 and its real 4491C0, 40FBF0 and 78D200 callers."""
+from collections import Counter
+
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_atomic_exchange import OWNER, EXTRA, MODEL, TRY, SIGNATURE, DECLS, THREAD, POOL_LOCK
@@ -17,9 +19,19 @@ def run():
     # The native pool serializes returns internally; it doesn't use the scene lock.
     assert 'g_scenePropertyLock' not in callers[POOL_LOCK]
     assert 'NiTPointerAllocator<unsigned int>*>(&this->m_kItemCount)->Deallocate(pkNode);' in callers[POOL_LOCK]
-    for text, count in ((model, 13), (source(RESUME), 5)):
+    # Check the final generated callers. Task-map removal now shares
+    # Mark/Unlink; the two already typed 44D3F0 calls do not need casts.
+    for text, expected in (
+        (model, {'(char*)this + 0xc': 1, 'link': 1, 'previous': 2,
+                 '&current.ClearLowBit_Thunk()->state': 1, 'state': 3,
+                 '&queue->tail': 1, '&queue->head': 1}),
+        (source(RESUME), {'&queue->tail': 2, '&tail->next': 1, 'lock': 1, 'previous': 1}),
+    ):
         assert text.count(SWAP_DECL) == 1
-        assert text.count('::CompareAndSwapEx(reinterpret_cast<volatile long*>(') == count
+        prefix = '::CompareAndSwapEx(reinterpret_cast<volatile long*>('
+        assert Counter(part.split('),', 1)[0] for part in text.split(prefix)[1:]) == expected
+    assert model.count('CompareAndSwapEx(&unk14.GetEntry()->unk08, second, first2)') == 1
+    assert model.count('CompareAndSwapEx(unk10, first2, third)') == 1
     for path, count in ((AV, 2), (GEOMETRY, 2), (CLONE, 1)):
         text = source(path)
         assert HEADER in text and text.count(STORAGE) == int(path == AV)
