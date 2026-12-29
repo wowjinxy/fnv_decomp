@@ -11728,3 +11728,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six Win32 units rebuilt, no modular members. Checked both factories' COFF calls and each slot's owner. /Od and /O2 isolated factory tests covered both IDs, eight failure positions, success, cleanup and page changes during refresh. Menu array regressions, CRT, RTTI and standalone 14-provider Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,715 -> 113,692 unresolved, 143,669 -> 143,637 mentions, six-step startup 946 -> 944. No additions, zero duplicates; still LNK1120. Next: the independently owned cameras at 011DA2F4 and 011DAA9C, plus remaining button cleanup and model loader calls.
   Link log SHA256: fe7329a692153beabf558963815dfc1989a3510ca8870f4aa4b5a0f3dc16dcbe.
+
+### 2026-12-28: Win32 startup — separate chargen camera owners
+
+* PC 00F90C50/00FD8010 and 00F92710/00FD8100 create and release distinct slots at 011DA2F4 and 011DAA9C. Reused the existing CRT declarations in place as NiPointer<NiCamera>. Both XML factories store through 0066B0D0 semantics; drawing and mouse picking only borrow. The tester now calls 007945F0 with its own camera scale (0.65 vs. 0.15 book). The two local camera construction views retain the PC allocation size 0x114; the rest of camera construction still has unresolved calls.
+* Six Win32 units rebuilt. Tester camera code bytes retained, with only EH/string labels differing. Verified assignment, self-assignment, independent release, repeated clear and callback ordering; /Od and /O2 book factory, array and splatter tests passed. CRT, RTTI and standalone 14-provider Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,692 -> 113,684 unresolved, 143,637 -> 143,628 mentions, six-step startup 944 -> 941. No additions, zero duplicates; still LNK1120. Next: two decal caster statics visible at depth three.
+  Link log SHA256: cc81aaa9b60c4473beb50900d6139dd5c51ac6b6ca27cfda2d528b5615c42556.

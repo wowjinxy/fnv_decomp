@@ -113,6 +113,7 @@ from x86_menu_visibility import menu_visibility
 from x86_menu_registry import menu_registry
 from x86_book_arrays import book_arrays
 from x86_book_instances import book_instances
+from x86_book_cameras import book_cameras
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1629,6 +1630,7 @@ def port_source(source, relative, arch='x64'):
         result = menu_registry(result, relative)
         result = book_arrays(result, relative)
         result = book_instances(result, relative)
+        result = book_cameras(result, relative)
     return result
 
 

@@ -18,12 +18,26 @@ def run():
         method(book, 'extern "C" void SPECIALBookMenu_Create(int aiTotalPoints)'),
         method(source(BOOK), 'void SPECIALBookMenu::RefreshPage()'),
     ))
+    for path, slot in ((BOOK, 'g_011daa9c'), ('src/fallout/interface/menus/lovetestermenu.cpp', 'g_011da2f4')):
+        assert source(path).count(f'{slot} = nullptr;') == 1
     check('book_instances', r'''
 #include <cassert>
 #include <cstring>
 #include <cstdarg>
 #include "fnv_win32_book_menus.h"
 #include "fnv_win32_trivial_array.h"
+#define FNV64_NIPOINTER_INLINE_BODIES
+#include "fnv_win32_book_cameras.h"
+class NiCamera {
+public:
+    int refs = 0, releases = 0;
+    NiPointer<NiCamera>* slot;
+    void IncRefCount() { assert(slot->m_pObject == this); ++refs; }
+    void DecRefCount() { assert(slot->m_pObject == this && refs == 1); --refs; ++releases; }
+};
+NiPointer<NiCamera> g_011da2f4, g_011daa9c;
+NiCamera testerCamera{0, 0, &g_011da2f4};
+NiCamera bookCamera{0, 0, &g_011daa9c};
 struct BkDisplay { void (*m_cb)(void*); };
 struct BkButton { void (*unused)(void*); void (*m_cb4)(void*); };
 ''' + arrays + r'''
@@ -45,7 +59,7 @@ struct SPECIALBookMenu : Menu {
     int controls[8], pageIndex, limit;
     BkGroup m_groups[9];
     void InitBook() { assert(this == DAT_011daa38 && limit == 39 && stage++ == 1); }
-    void* InitCamera() { assert(stage++ == 2); return this; }
+    void* InitCamera() { assert(stage++ == 2); return &bookCamera; }
     void RefreshPage();
 };
 static_assert(offsetof(SPECIALBookMenu, controls) == 0x28);
@@ -57,7 +71,7 @@ struct LoveTesterMenu : Menu {
         return missing == 8;
     }
     void Setup() { assert(this == DAT_011da2c8 && unk58 == 39 && stage++ == 1); }
-    void* InitCamera() { assert(stage++ == 2); return this; }
+    void* InitCamera() { assert(stage++ == 2); return &testerCamera; }
 };
 Menu* current;
 struct Tile;
@@ -86,8 +100,6 @@ namespace fnv_007037e0 {
     void Interface_EmergencyCloseAllMenusAndBreakStuff() { assert(stage++ == 3); }
 }
 void HUDMainMenu_SetAutoDisplayObjectives(bool flag) { assert(flag && stage++ == 3); }
-void* g_011da2f4;
-struct Camera { void FUN_0066b0d0(void* p) { assert(p == current); } } DAT_011daa9c;
 ''' + methods + r'''
 int main() {
     for (kind = 0; kind < 2; ++kind) {
@@ -111,9 +123,20 @@ int main() {
             }
             assert(stage == (missing == 8 ? 5 : 4));
             assert(bool(loaded) == (missing == 8));
+            assert(testerCamera.refs == int(kind || missing == 8));
+            assert(bookCamera.refs == int(kind && missing == 8));
             delete loaded;
         }
     }
+    g_011da2f4 = &testerCamera;
+    g_011daa9c = nullptr;
+    g_011daa9c = nullptr;
+    assert(bookCamera.releases == 1 && !bookCamera.refs && testerCamera.refs == 1);
+    g_011daa9c = &bookCamera;
+    g_011da2f4 = nullptr;
+    assert(testerCamera.releases == 1 && !testerCamera.refs && bookCamera.refs == 1);
+    g_011daa9c = nullptr;
+    assert(bookCamera.releases == 2 && !bookCamera.refs);
     SPECIALBookMenu menu{};
     DAT_011daa38 = &menu;
     stage = 0;
