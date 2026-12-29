@@ -12472,3 +12472,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   (six removed, one existing audio dependency exposed). Still LNK1120.
   Next: verify manager message ownership and player scene selection.
   Link log SHA256: 6712bce501d1afa3dfc56632d677bdd23265271415b4548ad4090e2be33dd514.
+
+### 2026-12-29: Win32 startup - heartbeat fade and audio message dispatch
+
+* Verified both calls to the missing SetPlaybackTime name (00AD8DA0
+  and 00AD8DE0) target 00ADC560. Their 60 and 61 compiled bytes match
+  the PC apart from relocated calls. The release path posts action 26h
+  then invalidates the ID; the ordinary fade posts zero after marking
+  stopped. Both reject -1 without querying the manager.
+* Moved 00ADC560 to BSAudioManager. Verified message 9, ID, zero,
+  duration, empty smart pointer, unsigned action converted to vector X
+  and ret 0Ch. The actual manager singleton (00AD9060, still named
+  GetRandomGenerator) and shared ComposeMessage (00ADB1A0) remain
+  unresolved. This checks message formation, not sound playback.
+* Two files compiled. /Od and /O2 passed the handle/message and
+  sound-list tests. Audio/core regression and three negative layout
+  tests, CRT, RTTI and standalone Gamebryo all passed. Rebuilt BSAudio:
+  128 of 255 combinations improved, no new names or duplicates.
+  Eight libraries 5,263 -> 5,261; combined 5,156 -> 5,154.
+* Strict 3,020 inputs: 112,972 -> 112,970 unresolved, 142,674 -> 142,672
+  mentions, 812 -> 811 startup, no added names or duplicates. Still
+  LNK1120. Next: audio manager ownership and message queue lifetime.
+  Link log SHA256: b246bf14744f9bbfe3f7dc2e4fb6d77254bb7a1ac18119ff282ab1ae6a12978b.
