@@ -1,4 +1,4 @@
-"""Verify the water target branches and noise sampler bits without a D3D device."""
+"""Verify the water and shadow target branches and noise sampler bits without a D3D device."""
 from test_x86_actor_stop import source, method
 from test_x86_pair_map import check
 from x86_render_targets import STORAGE
@@ -9,12 +9,15 @@ def run():
     desc = method(shader, 'void GetRenderTargetDesc(NiRenderer* renderer,')
     begin = desc.index('        case 9:')
     end = desc.index('        case 10:', begin)
+    shadow = desc.index('        case 43:')
     check('render_targets', '\n'.join((
         '#include <cassert>\n#include <cstring>\n#include "fnv_win32_render_targets.h"',
         STORAGE,
-        'void water(int type, unsigned* width, unsigned* height, unsigned* samples,',
+        'unsigned DAT_011ad870 = 0x72;',
+        'void target(int type, unsigned* width, unsigned* height, unsigned* samples,',
         '           unsigned* flags, unsigned* format) { switch(type) { {',
-        desc[begin:end], 'default: assert(false); } } }',
+        desc[begin:end], desc[shadow:desc.index('        case 44:', shadow)],
+        'default: assert(false); } } }',
         shader[shader.index('struct SlotElem\n'):shader.index('extern int DAT_011f9514;', shader.index('struct SlotElem\n'))],
         r'''
 SlotGlobal slots{};
@@ -39,9 +42,13 @@ int main() {
     DAT_011ad818 = 384;
     for (int type = 9; type <= 22; type += 13) {
         unsigned w = 0, h = 0, samples = 0, flags = 0, fmt = 1;
-        water(type, &w, &h, &samples, &flags, &fmt);
+        target(type, &w, &h, &samples, &flags, &fmt);
         assert(w == 768 && h == 384 && samples == 4 && flags == 0x60 && fmt == 0);
     }
+    unsigned w = 0, h = 0, samples = 0, flags = 0, fmt = 0;
+    DAT_011ad830 = 0x9001;
+    target(43, &w, &h, &samples, &flags, &fmt);
+    assert(w == 0x9001 && h == w && flags == 6 && fmt == 0x72);
     SlotElem item{};
     SlotElem* stages[] = {nullptr, &item};
     slots.m_24 = stages;

@@ -27,6 +27,26 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 static bool CheckRenderTargets()
 {
     using namespace TargetTest;
+    if (sizeof(DAT_011ad830) != 2 || DAT_011ad830 != 1024 || DAT_011ad832 != 1 ||
+        DAT_011ad834 != 1 || DAT_011ad838 != 1 || DAT_011ad83c != 1)
+        return false;
+    texture(-1);
+    if (DAT_011ad830 != 256 || DAT_011ad832 || DAT_011ad838 != 15 || DAT_011f91b0 != 3)
+        return false;
+    *g_011c7520.Setting_Int() = 0x12345;
+    *g_011c779c.Setting_Int() = 2;
+    *g_011c7254.Setting_Int() = 4;
+    for (int mode = -1; mode <= 4; ++mode) {
+        *g_011c752c.Setting_Int() = mode;
+        texture(0);
+        if (DAT_011ad830 != 0x2345 || !DAT_011ad832 || DAT_0126efc4 != 2 || DAT_0126efc8 != 4 ||
+            DAT_011f91b0 != (mode < 0 || mode > 3 ? 3u : unsigned(mode)))
+            return false;
+    }
+    *g_011c7520.Setting_Int() = 256;
+    *g_011c752c.Setting_Int() = 3;
+    *g_011c779c.Setting_Int() = 0;
+    *g_011c7254.Setting_Int() = 0;
     if (DAT_011ad810 != 1 || DAT_011ad814 != 256 || DAT_011ad818 != 256)
         return false;
     DAT_011f9489 = 1;

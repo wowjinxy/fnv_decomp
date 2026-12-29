@@ -11483,3 +11483,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 131, 577, 911 and 2756. Settings, render passes and water/noise tests passed /Od and /O2, including distinct 768x384 reflection dimensions, both filter results and -0.375f bits at mock sampler slot 69. CRT, RTTI and standalone Gamebryo passed. BSShader rebuilt, 255 combinations duplicate-free; eight libraries 5,409 -> 5,404 and combined 5,302 -> 5,297.
 * Strict Win32 3,020 inputs: 114,287 -> 114,259 unresolved, 144,395 -> 144,362 mentions, six-step startup 1,117 -> 1,101. No additions, zero duplicates, still LNK1120. Next: shadow resolution, fade and texture controls.
   Link log SHA256: cb129896bf850ca564f756684d90c731eb0c2b73c8b90e3a774f99905f016634.
+
+### 2026-12-28: Win32 startup — shadow, gamma and texture parameters
+
+* PC 004DB1B7 writes a word, matched by 00B6CCD1 for shadow target 43. Preserve the separate water flag at 011AD832 and the PC initialized values 1024, 1 and three 1.0f floats. Share the mode between renderer, both shadow-light paths and console; preserve the [0,3] selection and fallback to 3. Menu texture skip and the loader use the same bits (007D1B74/99, 00E68C65/6B). Gamma at 004DC308 feeds 00BCA050. Multisampling selection is copied, not aliased.
+* Rebuilt seven Win32 objects. Target and catalog tests passed /Od and /O2 for word truncation, unsigned target expansion, modes -1..4, independent mip settings and blend capability. CRT, RTTI and standalone Gamebryo passed. Rebuilt BSShader; 255 combinations duplicate-free, eight libraries 5,404 -> 5,397 and combined 5,297 -> 5,290.
+* Strict Win32 3,020 inputs: 114,259 -> 114,236 unresolved, 144,362 -> 144,333 mentions, six-step startup 1,101 -> 1,091. No additions, zero duplicates, still LNK1120. Next: active HDR, blur and transparency flags.
+  Link log SHA256: e12e12368e755dff7244f01d30a50f3814d2caf6637dbe14aa3999c605c0ed96.
