@@ -12841,3 +12841,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 783 -> 779. No new names or duplicates. LNK1120 remains.
   Next: verify the palette purge and its cache dependencies.
   Link log SHA256: 8bc3e36d911dc7d1f269ede523986124a42d07f32650be5f012bd10954f8dc4b.
+
+### 2026-12-29: Win32 startup - texture purge and memory-free limit
+
+* 86EACE reads the byte at 011F4461 through 86EF60. 86EADA,
+  A04488 and 4524CB call one A61CD0. Signed comparison at A61E03,
+  8781B2/8781C2 and 878224 establish one mutable signed limit at
+  011A95FC: PC .data and rebuilt object both start at 25. Preserve
+  the do/while behavior for zero or negative limits.
+* Seven units compiled. No changed function instruction bytes;
+  compiler lambda labels and build-root strings differ. /Od and /O2
+  tested the generated purge, real cache maps and iterator with
+  controlled textures, including no cache, empty maps, priority order,
+  retained references, file entries, signed limits, save/restore
+  and final release. No rendering or gameplay claim.
+* BSMenu rebuilt (30 members); 255 combinations duplicate-free.
+  In 128 combinations the sole change is the Tile_UpdateAll import
+  from fnv_00a04200 to the global purge, provided by 1379 outside
+  the archives. Eight libraries 5,155; with providers 5,048. CRT,
+  RTTI and independent 14-provider Gamebryo checks passed.
+* Strict 3,020 inputs: 112,746 -> 112,740 unresolved; 142,377 ->
+  142,370 mentions. Startup 779 -> 777. No additions or duplicates.
+  LNK1120 remains. Next: check the frame memory-manager singleton.
+  Link log SHA256: 5be74533e0fdc9e0c27179387750cc1143e4180f470727e412b1c6f9f5755ff2.
