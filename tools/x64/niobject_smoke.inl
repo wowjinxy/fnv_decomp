@@ -32,6 +32,9 @@ char* __fastcall NiPlane_GetViewerString(const NiPlane*, void*, const char*);
 #include "fnv_win32_scene_defaults.h"
 namespace fnv_scene { DefaultProperty alpha; }
 #include "menu_alpha_bodies.inl"
+#include "NiFogProperty.h"
+#include "fnv_color_values.inl"
+#include "menu_fog_bodies.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -540,6 +543,53 @@ void checkAlphaLifetime()
     assert(NiRefObject::ms_lObjectCount == live);
 }
 
+void checkFogLifetime()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    NiFogProperty__SDMInit();
+    {
+        auto* global = fogDefault.value;
+        assert(global->GetType() == 13 && global->m_uiRefCount == 1);
+        NiPointer<NiNode> node(new NiNode(0));
+        node->AttachProperty(static_cast<NiObject*>(global));
+        assert(!node->m_kPropertyList.m_kItemCount.m_uiCount && global->m_uiRefCount == 1);
+        NiPointer<NiObject> instance(CreateNiFogProperty());
+        auto* fog = static_cast<NiFogProperty*>(instance.m_pObject);
+        assert(fog != global && fog->IsEqual(global) && !fog->IsEqual(nullptr));
+        assert(!fog->m_uFlags && fog->m_fDepth == 1 && !fog->m_kColor.r);
+        assert(fog->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        treeCloneActive = 1;
+        assert(instance->MakeClone(context) == fog && map.entries[0].m_val == fog);
+        treeCloneActive = 0;
+        for (unsigned bit = 0; bit < 16; ++bit) {
+            fog->m_uFlags = 1u << bit;
+            assert(fog->IsEqual(global) == (bit >= 3));
+        }
+        fog->m_uFlags = 0xf005;
+        fog->m_fDepth = 0.25f;
+        fog->m_kColor = NiColor(1, 0.5f, 0.25f);
+        NiViewerStringsArray lines(0, 2);
+        instance->GetViewerStrings(&lines);
+        const auto n = lines.m_usSize;
+        assert(n >= 5 && !std::strcmp(lines.m_pBase[n-5], "--- NiFogProperty ---"));
+        assert(!std::strcmp(lines.m_pBase[n-2], "Function = FOG_VERTEX_ALPHA"));
+        for (unsigned i = 0; i < n; ++i) _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+        ControllerTrace trace;
+        fog->m_spControllers = new TracedTimeController(trace, 'F');
+        fog->m_spControllers->IncRefCount();
+        NiPointer<NiObject> cloned(instance->MakeClone(context));
+        auto* copy = static_cast<NiFogProperty*>(cloned.m_pObject);
+        assert(copy != fog && copy->m_uFlags == 0xf005 && copy->m_fDepth == 0.25f);
+        assert(copy->m_kColor.b == 0.25f && copy->m_spControllers == fog->m_spControllers);
+        assert(map.entries[0].m_val == copy && copy->m_spControllers->m_uiRefCount == 2);
+        NiFogProperty__SDMShutdown();
+        assert(!fogDefault.value);
+    }
+    assert(NiRefObject::ms_lObjectCount == live);
+}
+
 void checkPropertyStreams()
 {
     static_assert(offsetof(NiStream, m_usNiPropertyFlags) == 0x288);
@@ -549,7 +599,7 @@ void checkPropertyStreams()
     struct Input final : NiBinaryStream
     {
         // Group, empty name, zero extra data links, null controller, flags, test ref.
-        unsigned char bytes[19] = {0,0,0,0, 0,0,0,0, 0,0,0,0,
+        unsigned char bytes[34] = {0,0,0,0, 0,0,0,0, 0,0,0,0,
             0xff,0xff,0xff,0xff, 0x5a,0xc3,0xe1};
         unsigned available = sizeof(bytes);
         Input()
@@ -567,7 +617,7 @@ void checkPropertyStreams()
     };
     struct Output final : NiBinaryStream
     {
-        unsigned char bytes[15]{};
+        unsigned char bytes[30]{};
         Output()
         {
             m_pfnWrite = [](NiBinaryStream* s, const void* src, unsigned n, unsigned* sizes, unsigned count) {
@@ -579,6 +629,29 @@ void checkPropertyStreams()
             };
         }
     };
+    for (unsigned version : {0x05000015u, 0x05000016u, 0x0a000101u, 0x0a000102u}) {
+        Input input;
+        const float values[] = {0.75f, 0.125f, 0.25f, 0.375f};
+        std::memcpy(input.bytes + 18, values, sizeof(values));
+        NiPointer<NiObject> obj(CreateNiFogProperty());
+        NiStream load;
+        load.m_pkIstr = &input;
+        load.m_uiNifFileVersion = version;
+        obj->LoadBinary(load);
+        load.m_pkIstr = nullptr;
+        obj->LinkObject(load);
+        auto* fog = static_cast<NiFogProperty*>(obj.m_pObject);
+        const unsigned flags = version < 0x05000016 ? 7 : version < 0x0a000102 ? 2 : 0xc35a;
+        assert(input.GetPosition() == 34 && fog->m_uFlags == flags);
+        assert(fog->m_fDepth == values[0] && !std::memcmp(&fog->m_kColor, values + 1, 12));
+        Output output;
+        NiStream save;
+        save.m_pkOstr = &output;
+        obj->SaveBinary(save);
+        save.m_pkOstr = nullptr;
+        assert(output.GetPosition() == 30 && !std::memcmp(output.bytes + 14, values, sizeof(values)));
+        assert(output.bytes[12] == (flags & 255) && output.bytes[13] == (flags >> 8));
+    }
     for (unsigned version : {0x0a000101u, 0x0a000102u}) {
         for (unsigned low : {0x5au, 0x5bu}) {
             // The legacy slot carries several flags, but only bit zero is smooth shading.
@@ -724,6 +797,8 @@ void checkNiObject()
     checkSceneCulling();
     checkAlphaFlags();
     checkAlphaLifetime();
+    checkFogLifetime();
+    std::puts("Win32 NiFogProperty: type, SDM, clone selection, equality and cleanup passed");
     std::puts("Win32 NiAlphaProperty: SDM, factory, shared, tree and controller clones passed");
     std::puts("Win32 NiAlphaProperty: 16 flag bits, blending, testing, sorting and threshold isolation passed");
     checkPropertyStreams();

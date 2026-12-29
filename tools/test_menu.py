@@ -101,7 +101,13 @@ def run(build, out, *, niobject=None):
     if niobject:
         from x86_net_copy import NET
         from x86_manager_slots import FACE
-        from x86_scene_defaults import ALPHA, WATER
+        from x86_scene_defaults import ALPHA, FOG, WATER
+        main = 'src/gamebryo2.2/corelibs/'
+        fog = source(FOG)
+        (out / 'menu_fog_bodies.inl').write_text(
+            method(source(main + 'nisystem/console/nisystem.inl'), 'int __cdecl NiSprintf(')
+            + '\n' + method(source(main + 'nimain/nicolor.cpp'), 'char* NiColor::GetViewerString(')
+            + '\n' + fog[fog.index('// @fnv 0x00a99ed0'):], encoding='latin1')
         face = source(FACE)
         alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
                           face.index('    pbasepixeldata = new NiPixelData(')]

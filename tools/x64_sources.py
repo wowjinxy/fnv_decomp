@@ -135,6 +135,7 @@ from x86_screen_texture import screen_texture
 from x86_dither_property import dither_property
 from x86_net_copy import net_copy
 from x86_alpha_property import alpha_property
+from x86_fog_property import fog_property
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1673,6 +1674,7 @@ def port_source(source, relative, arch='x64'):
         result = dither_property(result, relative)
         result = net_copy(result, relative)
         result = alpha_property(result, relative)
+        result = fog_property(result, relative)
     return result
 
 

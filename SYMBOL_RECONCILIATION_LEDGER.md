@@ -12101,3 +12101,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions; six-step startup 871 -> 863. No additions or duplicates.
   LNK1120 remains. Next: check the main startup resource alpha calls.
   Link log SHA256: 0879e15e2a4b595ea4b56a41c82b0916182fef54c980b73ab65099dc2a9beeda.
+
+### 2026-12-29: Win32 startup - NiFogProperty factory and owned default
+
+* The native loader (00A99FD0) and 011F5F3C default now construct a real
+  2C property. 010A0E0C has its own RTTI 011F5F34, type 13 (00E09620),
+  clone, equality, stream and viewer entries, not a searchable property.
+  Unlike alpha, fog only clones when controlled. The copy keeps the entire
+  word while comparison uses bits 0-2, depth and color. 00A9A150 decodes
+  both legacy layouts; 00A9A230 saves a word, depth and three components.
+* Rebuilt 118, 1431, 1452 and 1681. Checked method table, 59 CRT descriptors,
+  standalone Gamebryo (14) and CRT. Menu default and /O2 passed shared and
+  controlled clones, slot exclusion, lifetime, viewer and exact binary data
+  around both 05000016 and 0A000102 boundaries. Scene state and dither
+  passed /Od and /O2.
+* Rebuilt BSShader. All 255 combinations remain duplicate-free. The shader
+  variant now needs seven real NiFogProperty methods instead of two old
+  references (eight-only 5,270 -> 5,275, combined 5,163 -> 5,168). Side
+  link with 1431 resolves all seven; the remaining base, color and format
+  dependencies are satisfied by full-game objects, not the small archive set.
+* Strict 3,020 inputs: 113,275 -> 113,259 unresolved, 143,092 -> 143,070
+  mentions; six-step startup 863 -> 861, no additions or duplicates.
+  LNK1120 remains. Next: verify the distinct 0x64-byte BSFogProperty
+  (00BB8180) and the 011DEB00 pointer before changing 0086D590.
+  Link log SHA256: c95bbc07fb0ccea87f1184beb4d83c7bc227400f4f62deb83bc4c246fc289e47.
