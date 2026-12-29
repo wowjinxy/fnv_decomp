@@ -11662,3 +11662,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt BSMenu (30 units); all 255 combinations duplicate-free. The 128 with BSMenu exchanged the private fnv_00a1c520 name for the global getter supplied by the full game, no other delta. Eight-library total 5,342 and combined 5,235 unchanged.
 * Strict Win32 3,020 inputs: 113,840 -> 113,833 unresolved, 143,837 -> 143,826 mentions, six-step startup 994 -> 993. No additions, zero duplicates, still LNK1120. Next: startup search-path registration and terminal geometry lifetime.
   Link log SHA256: 15558103db0fcc006a384702f34e9c3b809a584e9536fd2c9a188ed024bf687f.
+
+### 2026-12-28: Win32 startup — search-path factory and filename assembly
+
+* 0086BD70 registers 00B013F0 through 0086BD90 in one initially null 011F6224 slot. Use a typed callback returning NiSearchPath*, 0x210-byte game allocation with null allowed, 00AA24D0 cursor and buffer sentinels and the native deleting destructor. BS resolver uses one fixed-size copy; the parent retains all five search modes.
+* Verified 00AA29D0 goes to 00AA2820; image paths 00A768B0/00A76960 set the platform directory at +303, not the extension. Share the checked 0x403-byte layout, safe string operations and real path standardization. Checked compiled table order and allocator pair.
+* All eight units rebuilt. Win32 /Od and /O2 search path and file-cache tests passed with native allocation (untouched bytes, exact capacity, network path, fallback, factory, reset and release). Converter tests passed. CRT/RTTI and 14-provider standalone Gamebryo checks passed. Rebuilt BSSystem: all 255 combinations duplicate-free, eight-library 5342 -> 5339, combined 5235 -> 5232. The 128 BSSystem combinations now reference the actual NiSearchPath base destructor alongside the existing base methods; its provider (1669) is in the full link, not the 14-library subset.
+* Strict Win32 3,020 inputs: 113,833 -> 113,815 unresolved, 143,826 -> 143,802 mentions, six-step startup 993 -> 991. No additions, zero duplicates; still LNK1120. Next: BSMain SDM string ownership and registration.
+  Link log SHA256: a8c69839e70c3ac691edbfe87c68be429bb84cbdff26442d468beeacf12fdbda.

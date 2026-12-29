@@ -17,7 +17,7 @@ def run():
         constructor[constructor.index('BSWin32FileCache::BSWin32FileCache()'):],
         method(getter, 'BSFileCache& BSFileCache::GetRandomGenerator()'),
         owner[owner.index('// 00B01020,'):owner.index('extern "C" __declspec(dllimport) void __stdcall Sleep')],
-        platform[platform.index('// 00B01C20,'):platform.index('int __cdecl FUN_00ec65a6(')],
+        platform[platform.index('// 00B01C20,'):platform.index('// @fnv 0x00b01390')],
         auto[auto.index('inline bool IsCacheFinished('):],
         TEST,
     ]), headers=['include/BSFileCache.h', 'include/BSWin32FileCache.h'], native_allocator=True)
