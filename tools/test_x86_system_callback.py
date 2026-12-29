@@ -23,8 +23,9 @@ FIXTURE = r'''
 std::string logCalls;
 int window;
 using AudioCallback = void (*)();
-void GetSoundPathAndFlags() {}
-namespace SoundPlaybackManager { void ResolveSoundName() {} }
+#include "fnv_win32_audio_lookup.h"
+bool GetSoundPathAndFlags(unsigned, char*, unsigned*, TESSound**) { return false; }
+bool FalloutAudio::ResolveSoundName(const char*, char*, unsigned*, void**) { return false; }
 void FindDialogueFile() {}
 class BSSoundHandle;
 unsigned __cdecl ApplySoundFormToGameSound(BSSoundHandle*, void*, unsigned*) { return 0; }
@@ -97,7 +98,7 @@ int main()
     InitializeMainAudio(&window);
     assert(logCalls == "+qqqqqqqLqWS");
     assert(first.pfnIDCallback == (void*)&GetSoundPathAndFlags);
-    assert(first.pfnNameCallback == (void*)&SoundPlaybackManager::ResolveSoundName);
+    assert(first.pfnNameCallback == (void*)&FalloutAudio::ResolveSoundName);
     assert(first.pfnRandomFilenameCallback == (void*)&FindDialogueFile);
     assert(first.pfnSettingsCallback == (void*)&ApplySoundFormToGameSound);
     assert(first.pfnSynchPausedCallback == (void*)&FalloutRadio_RadioSynchPaused);

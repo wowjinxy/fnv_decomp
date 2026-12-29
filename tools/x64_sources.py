@@ -300,6 +300,7 @@ from x86_sort_lists import sort_lists
 from x86_compile_lists import compile_lists
 from x86_default_objects import default_objects
 from x86_sound_settings import sound_settings
+from x86_sound_lookup import sound_lookup
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1773,6 +1774,7 @@ def port_source(source, relative, arch='x64'):
         result = compile_lists(result, relative)
         result = default_objects(result, relative)
         result = sound_settings(result, relative)
+        result = sound_lookup(result, relative)
     return result
 
 

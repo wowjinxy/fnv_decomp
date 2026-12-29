@@ -13360,3 +13360,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   00511840 and handler lookups first. 005E3630 is a separate random
   filename callback, not the 00461CF0 exterior file search.
   Link log SHA256: 3f09c44684168d2c5b878bf17b0c6c4ea6e62231300d6696fd029ed9a53e2659.
+
+### 2026-12-29: Win32 startup - sound ID and name callbacks
+
+* Register 0082D150 and 0082D280 with the same signatures used by
+  precache. Both copy 260-byte paths via 00406D30. 004615D0 calls
+  TESForm::GetFormByID before the RTTI cast. 004616C0 checks type 13;
+  the name registry lookup at 00483A00 remains a real dependency.
+  The missing-sound warning checks +61A (save/load) and +218 (compiled
+  count), not a scene object. The handler getters use the PC offsets.
+* 21 filename calls in ten mapped routines verified against 00511840.
+  Use the TESSoundFile base at +30 and borrowed text at +34, with
+  the 00408DA0 empty-string fallback. All four affected routines
+  retained their existing instruction bytes; changed only the eight
+  targets, adding two getters and losing no definitions.
+* Direct tests use controlled form tables and warning/copy boundaries:
+  wrong type, missing ID, warning suppression, empty path, exact pointer,
+  playback flags and context. Sound settings, audio precache, startup
+  files, registration and both lookup paths passed /Od and /O2.
+  Four units outside all eight archives. Gamebryo 0/0, CRT/RTTI pass.
+* Strict 3,020 inputs: 112,278 -> 112,272 unresolved (141,774 ->
+  141,759 mentions); startup 741 -> 739. Zero additions, no duplicates.
+  LNK1120. Next: 005E3630 random filename callback, its two file-list
+  branches, count, chosen-item lifetime and directory hash.
+  Link log SHA256: bfa813d40cba6b5df78aee4f0e15c4b4604239ec2508b3bd7b70833dd76616bd.
