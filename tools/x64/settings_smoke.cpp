@@ -24,6 +24,21 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
 #include "display_test.inl"
+static bool CheckDimmers()
+{
+    using namespace DimmerTest;
+    const bool hdr = *g_011c76c0.Bool();
+    *g_011c76c0.Bool() = false;
+    setup();
+    bool ok = DAT_011f9190 == 1.0f && DAT_011f918c == 1.2f && DAT_011f9188 == 1.3f;
+    *g_011c76c0.Bool() = true;
+    *g_011c7488.Float() = 2.25f;
+    setup();
+    *g_011c76c0.Bool() = hdr;
+    *g_011c7488.Float() = 1.3f;
+    return ok && DAT_011f9190 == 2.25f && DAT_011f918c == 1.2f && DAT_011f9188 == 1.3f;
+}
+
 static bool CheckFadeControls()
 {
     using namespace FadeTest;
@@ -503,6 +518,9 @@ int wmain(int argc, wchar_t** argv)
 #ifdef FNV_TEST_START_CELL
     if (!CheckDisplayPasses())
         return 75;
+    if (!CheckDimmers())
+        return 79;
+    std::puts("Display: HDR and non-HDR sunlight, tree and grass dimmers passed.");
     if (!CheckFadeControls())
         return 78;
     std::puts("Display: independent light, shadow, specular and decal distances passed.");

@@ -11469,3 +11469,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Recompiled 139, 192, 498 and 911. Checked the four renderer references, shader definitions and decal reads in 2760 and 2764. Settings /Od and /O2 passed with distinct custom inputs as well as the defaults. CRT, RTTI and standalone Gamebryo passed. BSShader rebuilt; 255 combinations duplicate-free, eight libraries 5,421 -> 5,419, combined 5,314 -> 5,312.
 * Strict Win32 3,020 inputs: 114,317 -> 114,309 unresolved, 144,438 -> 144,426 mentions, six-step startup 1,124 -> 1,120. No additions, zero duplicates, still LNK1120. Next: renderer dimmers and their image-space writers.
   Link log SHA256: 19429041a08a01acd60d960576f71c28b9ece22e9d4d23f45edab88839519fd1.
+
+### 2026-12-28: Win32 startup — shared image-space dimmers and LUM ramps
+
+* PC 004DBC95..004DBCF6 switches sunlight on HDR; tree and grass are independent. The four zero-filled slots are reset to 1 by 00B545D6. The two initialized ramps start at 1 and 00B8B440 preserves the current one during a sky transition. 005C9980, 005C9A00 and 0063A630 agree on the slots. Both SpeedTree maps pass the address of the tree float (00BB2EB1, 00BD3223).
+* All nine units compiled. Compared 2,869 named function bodies: same instruction bytes and relocation positions, with only parameter references and generated labels changing. Settings and image-space tests passed /Od and /O2 (no device or effect dispatch). CRT, RTTI, standalone Gamebryo passed. Rebuilt BSShader, 255 combinations duplicate-free; eight libraries 5,419 -> 5,409, combined 5,312 -> 5,302.
+* Strict Win32 3,020 inputs: 114,309 -> 114,287 unresolved, 144,426 -> 144,395 mentions, six-step startup 1,120 -> 1,117. No additions, zero duplicates, still LNK1120. Next: water target dimensions and format support.
+  Link log SHA256: ee96feccd99d909e282b444724f3963690fe54dc29e84ff99a10fe8c24e9087f.

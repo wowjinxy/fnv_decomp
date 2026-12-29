@@ -25,6 +25,8 @@ def display_fixture(main):
     start = main.index('    unsigned int eb = TESRenderer_GetDoActorShadows()')
     shadows = main[start:main.index('    DAT_011ad82c = eb;', start)]
     renderer = ported('src/fallout_shared/renderer.cpp')
+    start = renderer.index('    DAT_011f9190 = ')
+    dimmers = renderer[start:renderer.index('    DAT_011f9444 = ', start)]
     start = renderer.index('    DAT_011f9444 = ')
     fades = renderer[start:renderer.index('    DAT_011f945c = ', start)]
     start = renderer.index('    DAT_011f946c = ')
@@ -37,6 +39,9 @@ def display_fixture(main):
         method(scripts, 'void Renderer_SetDoCanopyShadowPass(bool abVal)'),
         'static unsigned lights() {', lights, 'return f; }',
         'static unsigned shadows() {', shadows, 'return eb; }',
+        'namespace DimmerTest {',
+        'float DAT_011f9190, DAT_011f918c, DAT_011f9188;',
+        'void setup() {', dimmers, '}', '}',
         'namespace FadeTest {',
         'struct StartMenu { enum { FLAG_SAVE_OPTIONS = 32 }; bool saving;',
         'bool IsFlagSet(int bit) const { assert(bit == 32); return saving; }',
