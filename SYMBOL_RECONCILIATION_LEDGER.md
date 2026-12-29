@@ -12037,3 +12037,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 875 -> 874, zero duplicates, no added names. LNK1120
   remains. Next: verify alpha startup, default and factory separately.
   Link log SHA256: 5b2fe5c68de282d487e7d59c98d26c05e21b07eaee3e0259d5be6532bc5dea01.
+
+### 2026-12-29: Win32 startup prerequisite - NiObjectNET clone copy
+
+* Replace the private 00A5C290 shell with the shared member used by dither,
+  scene and future alpha clones. Register through 00A5D450 first. Use the
+  actual clone context and fixed-string sentinel; preserve 00A5B950 ownership,
+  the unique suffix, 00AA1070/00AA10F0 temporary, ordered cloneable extras
+  and release-before-replace controller semantics. Rebuilt 1461 uses slots
+  +90/+48/+48 and ret 8; the shell was the only removed external definition.
+* Net copy (real allocator and clone-map body), clone map, camera clone and
+  dither tests passed /Od and /O2. CRT and standalone Gamebryo (14) passed;
+  Bethesda archive inputs unchanged.
+* Strict 3,020 inputs: 113,312 -> 113,306 unresolved, 143,155 -> 143,147
+  mentions, six-step startup unchanged at 874, zero duplicates and no new
+  names. LNK1120 remains. Next: use this copy path for the alpha factory.
+  Link log SHA256: 54b5c672d11793ebf684635204a5fe4e54fe60e59a49a33278a0642a829301ef.
