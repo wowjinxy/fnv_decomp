@@ -21,7 +21,6 @@ void InstallWorldCollisionCallbacks() { std::abort(); }
 LoadedAreaBound* CreateLoadedAreaBound(float, float, float, float) { std::abort(); }
 TESWaterSystem* CreateWorldWater() { std::abort(); }
 void ShutdownWorld(TES&) { std::abort(); }
-void ClearAllDeviceOcclusionQueries() { std::abort(); }
 void ReinitializeWaterForDeviceReset() { std::abort(); }
 }
 

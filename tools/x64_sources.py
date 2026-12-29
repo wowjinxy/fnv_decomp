@@ -119,6 +119,7 @@ from x86_impact_history import impact_history
 from x86_nav_render import nav_render
 from x86_menu_background import menu_background
 from x86_canopy import canopy
+from x86_accumulator import accumulator
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1641,6 +1642,7 @@ def port_source(source, relative, arch='x64'):
         result = nav_render(result, relative)
         result = menu_background(result, relative)
         result = canopy(result, relative)
+        result = accumulator(result, relative)
     return result
 
 
