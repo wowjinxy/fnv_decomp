@@ -12864,3 +12864,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,370 mentions. Startup 779 -> 777. No additions or duplicates.
   LNK1120 remains. Next: check the frame memory-manager singleton.
   Link log SHA256: 5be74533e0fdc9e0c27179387750cc1143e4180f470727e412b1c6f9f5755ff2.
+
+### 2026-12-29: Win32 startup - memory checks and FaceGen cache
+
+* 878030 initializes the 44-byte object at 011DEFFC (critical section
+  +14). Frame idle and the loader share 878080, consuming the signal
+  at MemoryManager +134 through 878110/878130. The heap uses 866A90's
+  returned pass; the frame loop rereads the signal instead. Keep
+  the AI update lock, worker retry limit and the pass 5/4 fallthrough.
+* 47 PC calls across eight units use the same FaceGen lock (011D5A9C)
+  and count (011D59DC), distinct from the memory-level lock. 64FD80
+  owns copied keys in 37 buckets. 650A30 iterates entries, checks the
+  model's reference count (not the entry's), and releases cache-only
+  models. Keep the mesh task gate separate from texture cleanup.
+* 26 units rebuilt. 878030/878110/878130/446EF0 match PC instructions
+  modulo relocations. /Od and /O2: memory_level, memory_pass (all nine
+  passes, real update spin lock with controlled service calls), face_access
+  (native allocator and reference counts), atomic_exchange, process_phases
+  and texture_purge passed. No affected archive members. CRT, RTTI
+  and standalone 14-provider Gamebryo checks passed.
+* Strict 3,020 inputs: 112,740 -> 112,670 unresolved, 142,370 ->
+  142,280 mentions, no new errors or duplicates. Startup 777 -> 780:
+  cleared both frame memory imports and PurgeUnusedModels; 866A90
+  newly exposes six existing depth-six imports (ScrapHeapManager x2,
+  IOManager x3, TES_ClearOldestBufferedCell). LNK1120 remains.
+  Next: verify the scrap manager lifetime and buffer release.
+  Link log SHA256: b2a59eecedff316d99a2fb19e82738b60b638388991fe1451d618c31ba04504c.

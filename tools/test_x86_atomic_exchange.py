@@ -119,15 +119,18 @@ int main() {
     contender.join();
     assert(protectedTotal == 2000 && !lock.m_uiOwningThreadID && !lock.m_uiRecursionCount);
 
-    FUN_0078d200_cls attempt{};
-    assert(attempt.BSSpinLock_TryLock() && attempt.m_uiItemCount == 1);
+    RecursiveSpinLock attempt;
+    assert(attempt.BSSpinLock_TryLock() && attempt.m_uiRecursionCount == 1);
     std::thread other([&] {
         assert(gm_GetCurrentThreadId()==GetCurrentThreadId() && gm_GetCurrentThreadId()!=id);
         assert(!attempt.BSSpinLock_TryLock());
     });
     other.join();
-    assert(attempt.m_pOwnerObject == id && attempt.m_uiItemCount == 1);
-    assert(attempt.BSSpinLock_TryLock() && attempt.m_uiItemCount == 2);
+    assert(attempt.m_uiOwningThreadID == id && attempt.m_uiRecursionCount == 1);
+    assert(attempt.BSSpinLock_TryLock() && attempt.m_uiRecursionCount == 2);
+    attempt.Unlock();
+    attempt.Unlock();
+    assert(!attempt.m_uiOwningThreadID && !attempt.m_uiRecursionCount);
 
     volatile long total = 0;
     auto add = [&] {

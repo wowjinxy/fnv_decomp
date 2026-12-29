@@ -12,7 +12,7 @@ def frame_lock():
     assert 'DAT_011f1180.BSSpinLock_Lock(0);' in frame
     assert 'DAT_011f1180.BSSpinLock_Unlock();' in frame
     start = frame.index('    ::g_processLists.kUpdateLock.Lock(0);')
-    end = frame.index('    MemoryLevelManager_GetSingleton()->MemoryLevelManager_CheckMemoryLevel(true);', start)
+    end = frame.index('    ::MemoryLevelManager_GetSingleton()->CheckMemoryLevel(true);', start)
     check('frame_process_lock', lock_support(source(OWNER), source(EXTRA)) + r'''
 namespace FnvFrame { bool MenuMode, InPauseFade, ConsoleVisible; }
 struct Setting { int value; int* Int() { return &value; } } g_011c3ea4;
