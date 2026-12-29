@@ -600,6 +600,10 @@ int wmain(int argc, wchar_t** argv)
         !*g_011c75a4.Bool() || !*g_011c7154.Bool() || !*g_011c7544.Bool() || !*g_011c712c.Bool() ||
         !*g_011c7180.Bool() || !*g_011c7368.Bool() || *g_011c7380.Bool() || !*g_011c7550.Bool())
         return 73;
+    if (main.GetPtr("bCustomSplatterEnabled:ScreenSplatter") != &g_011c77f4 ||
+        main.GetPtr("bBloodSplatterEnabled:ScreenSplatter") != &g_011c784c ||
+        !*g_011c77f4.Bool() || !*g_011c784c.Bool())
+        return 101;
     if (main.GetPtr("bDo30VFog:Display") != &g_011f94d4 ||
         main.GetPtr("bImageSpaceEffects:Display") != &g_011f94e0 ||
         !*g_011f94d4.Bool() || !*g_011f94e0.Bool())
@@ -681,6 +685,8 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Display", "bDoTexturePass", "0", ini) ||
         !::WritePrivateProfileStringA("Display", "bDo30VFog", "0", prefs) ||
         !::WritePrivateProfileStringA("Display", "bImageSpaceEffects", "0", ini) ||
+        !::WritePrivateProfileStringA("ScreenSplatter", "bCustomSplatterEnabled", "0", ini) ||
+        !::WritePrivateProfileStringA("ScreenSplatter", "bBloodSplatterEnabled", "0", prefs) ||
         !::WritePrivateProfileStringA("Display", "fLightLODDefaultStartFade", "850", ini) ||
         !::WritePrivateProfileStringA("Display", "fShadowLODStartFade", "180", prefs) ||
         !::WritePrivateProfileStringA("Display", "fSpecularLODStartFade", "350", prefs) ||
@@ -751,6 +757,9 @@ int wmain(int argc, wchar_t** argv)
     std::puts("Main: shader cache, landscape LOD and independent tree LOD biases passed.");
     if (*g_011c7180.Bool() || !*g_011c7380.Bool() || !*g_011c7154.Bool() || !*g_011c712c.Bool())
         return 74;
+    if (*g_011c77f4.Bool() || !*g_011c784c.Bool())
+        return 102;
+    std::puts("Main: independent custom and blood screen splatter settings passed.");
     if (!*g_011f94d4.Bool() || *g_011f94e0.Bool())
         return 77;
     if (*g_011c744c.Float() != 850 || *g_011c7740.Float() != 1000 || *g_011c7568.Float() != 180 ||

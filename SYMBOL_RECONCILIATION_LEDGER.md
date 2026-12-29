@@ -11904,3 +11904,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   but still unresolved elsewhere. Still LNK1120. Next: the two INI enable
   settings and camera AimAt need verified native owners.
   Link log SHA256: ab9eee58d7627f262191d7e8329d1d2adb254df49e8ba06e54cc7a236b66715c.
+
+### 2026-12-29: Win32 startup - two ScreenSplatter Main INI settings
+
+* 00F416F0 and 00F41850 call 0045CF30 with 1, strings at 010229E4 and
+  01022B14 and slots 011C77F4 and 011C784C respectively. Destructors
+  00FC9A30/80 target the same two slots. The consumers 004DEB30/004E0540
+  read the value byte via 00408D60. Use two registered Main settings and
+  remove the legacy owners and string imports. Checked all four objects.
+* Win32 Od/O2 settings smoke (both defaults on; custom disabled in Main;
+  blood disabled only in preferences stays on), both splatter tests, CRT
+  and RTTI checks passed. BSMain rebuilt; 255 combinations remain free of
+  duplicates with unchanged missing sets (eight: 5,271; combined: 5,164).
+  Standalone Gamebryo: 14 providers, zero unresolved, zero duplicates.
+* Strict 3,020 inputs: 113,372 -> 113,368 unresolved, 143,239 -> 143,235
+  mentions, 881 -> 879 startup. No additions or duplicates. Still LNK1120.
+  Next: verify the camera orientation math and parent transform at A701B0.
+  Link log SHA256: cf47fadd34c351f41aed183e4f158263e3f8b33809088c17a6111e9f89d809e2.

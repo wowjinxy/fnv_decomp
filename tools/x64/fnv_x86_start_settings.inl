@@ -31,6 +31,9 @@ FNV_SETTING(011c7180, Main, "bDoTexturePass:Display", 1)
 FNV_SETTING(011c7368, Main, "bDoActorShadows:Display", 1)
 FNV_SETTING(011c7380, Main, "bDoStaticAndArchShadows:Display", 0)
 FNV_SETTING(011c7550, Main, "bStaticMenuBackground:Display", 1)
+// 00F416F0 and 00F41850 both call 0045CF30 with default 1.
+FNV_SETTING(011c77f4, Main, "bCustomSplatterEnabled:ScreenSplatter", 1)
+FNV_SETTING(011c784c, Main, "bBloodSplatterEnabled:ScreenSplatter", 1)
 // 00FB9550, 00FB9570: 0045CF30, not the following Renderer integer.
 FNV_SETTING(011f94d4, Main, "bDo30VFog:Display", 1)
 FNV_SETTING(011f94e0, Main, "bImageSpaceEffects:Display", 1)

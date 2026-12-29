@@ -45,6 +45,12 @@ def splatter_view(text, path):
 
 def splatter(text, path):
     if path in (GLOBALS, GLOBAL_HEADER):
+        for key in ('011c77f4', '011c784c'):
+            if path == GLOBALS:
+                text = edit(text, f'GlobalObject_0045cf30 g_{key}(g_{key}_arg0, 1);\n', '')
+            else:
+                text = edit(text, f'extern const char g_{key}_arg0[];\n', '')
+                text = edit(text, f'extern GlobalObject_0045cf30 g_{key};\n', '')
         for address, target in [('011c7810', 'NiNode'), ('011c781c', 'NiCamera'),
                                 ('011c786c', 'NiNode'), ('011c7840', 'NiCamera')]:
             if path == GLOBALS:
@@ -71,6 +77,8 @@ template NiPointer<NiTexture>::NiPointer();
         text = block(text, 'extern char DAT_011c77e8;', 'void* __cdecl operator new(size_t uiSize);', '')
         return edit(text, 'extern NiPointer<NiTexture> DAT_011c7804[];', HEADER)
     if path == CUSTOM:
+        text = edit(text, 'extern SettingT<INISettingCollection> DAT_011c77f4;', '#include "fnv_setting_globals.h"')
+        text = edit(text, 'DAT_011c77f4.Bool()[0]', '*reinterpret_cast<const unsigned char*>(::g_011c77f4.Bool())')
         text = block(text, '// These allocations use the original sized exception-cleanup entry point.',
                      'extern unsigned int DAT_011c77dc;', HEADER)
         text = edit(text, 'extern unsigned char DAT_011c77e8, DAT_011c77e9;', 'extern unsigned char DAT_011c77e9;')
@@ -89,6 +97,9 @@ template NiPointer<NiTexture>::NiPointer();
             text = edit(text, '&DAT_' + address + ',', f'&DAT_011c7804[{index}],', 2)
         return splatter_view(text, path)
     if path == NORMAL:
+        text = edit(text, 'extern Setting DAT_011c784c;', '#include "fnv_setting_globals.h"')
+        text = edit(text, '*reinterpret_cast<unsigned char*>(DAT_011c784c.FUN_00408d60())',
+                    '*reinterpret_cast<const unsigned char*>(::g_011c784c.Bool())')
         text = block(text, '// @fnv 0x004e0800', 'void __cdecl CallWithParam(int);', '')
         text = edit(text, 'extern unsigned char DAT_011c7834;', HEADER)
         for decl in ('NiAVObject> DAT_011c786c', 'NiAVObject> DAT_011c7840', 'NiTexture> DAT_011c7860',
