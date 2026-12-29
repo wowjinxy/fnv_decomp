@@ -11858,3 +11858,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 255 combinations duplicate-free. Eight libraries 5,275 -> 5,272, with Gamebryo 5,168 -> 5,165. In the 128 containing BSShader, one-argument EnableConstantsForPass becomes two-argument; both versions resolve only in the full game via unit 2756.
 * Strict 3,020 inputs: 113,473 -> 113,462 unresolved, 143,378 -> 143,366 mentions, six-step startup 898 -> 894. No additions or duplicates; still LNK1120. Next: examine Gamebryo's startup stream registration and matching factory signatures.
   Link log SHA256: d954a5e744d405b913068f58ad44670477dcce28a2f08a761b39f6719699a9a5.
+
+### 2026-12-29: Win32 startup - particle stream registration
+
+* PC 00C1AA00 and 00C1A7D0 use the same initialization flag at 012024D0. Register all 53 typed NiObject factories with NiStream (00A64900), unregister only the first 51; the two BSStrip entries remain until stream teardown.
+* Checked the PC keys, callback addresses and provider units, compiled allocation sizes, 00AA13E0 allocator and inline table references. The seven misidentified allocation sites no longer request unrelated dispatcher or class-local new methods. Do not treat a registered factory as proof of a usable particle class.
+* All 21 Win32 units rebuilt, outside the eight modular libraries. Od/O2 native stream registry tests with fixture callbacks passed two cycles including repeated init, partial unregister and teardown. Shader keys, CRT, RTTI and the 14-provider standalone Gamebryo check passed.
+* Strict 3,020 inputs: 113,462 -> 113,412 unresolved, 143,366 -> 143,315 mentions, zero new names or duplicates, still LNK1120. Six-step startup 894 -> 914: 48 resolved, one dispatcher leaves the trace (37 other files still need it), and 69 existing dependencies now visible through the registered factories. Next: check particle initialization data and constructors, keeping unfinished virtual tables visible.
+  Link log SHA256: 7880d40dfde7a2fb72e73ad263424f3decb35435673a0801fec1d4e687fc7aea.
