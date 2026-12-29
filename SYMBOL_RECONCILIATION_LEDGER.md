@@ -11646,3 +11646,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 frame tests passed including signed fade, per-frame reset, 45-second cutoff, menu and vanity triggers, index 255 to 0 and both hooks. CRT, RTTI and standalone Gamebryo passed. Both units are outside the eight libraries.
 * Strict Win32 3,020 inputs: 113,855 -> 113,846 unresolved, 143,853 -> 143,844 mentions, six-step startup 1,004 -> 996. No additions, zero duplicates, still LNK1120. Next: distinguish the pending console request from active console state.
   Link log SHA256: 45f4b2564df8eb4ead469e5ea5592521ef509f6ac41df044296a2d1dc618b2f1.
+
+### 2026-12-28: Win32 startup — pending console request and signed visibility
+
+* Both 0086EE6F and 0070E5C5 read 011DEA2F through 0070ED10, then clear it via 0070ED20 before testing or opening the console. The accessors keep a raw byte; both idle routines retain their pre-relocation instructions.
+* Move the 004A4020 check from the unrelated decal unit to ConsoleManager, preserving its signed > 0 comparison (+0x38) and verifying size 0x914. The compiled body matches the previous detached body; process list and UI consumers now resolve it. The higher-level Interface open and visibility paths still need separate constructor/menu stack work.
+* Four Win32 units built, outside the eight libraries. Interface /Od and /O2 checks covered all 256 values for both request consumers and signed visibility. CRT, RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,846 -> 113,840 unresolved, 143,844 -> 143,837 mentions, six-step startup 996 -> 994. No additions, zero duplicates, still LNK1120. Next: the top-of-stack menu ID and indexed save checks.
+  Link log SHA256: 4e465202011179ebeb45e4950c7ab33506acda9635b9ed95d0e2a46106ab6b32.

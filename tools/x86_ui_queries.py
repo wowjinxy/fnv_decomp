@@ -13,6 +13,29 @@ DIALOG_CLIENTS = {
 
 
 def ui_queries(text, path):
+    if path == 'src/fallout/interface/interfacemanager.cpp':
+        text = edit(text, 'bool TESMain_GetOpenConsole();\n', '')
+        text = edit(text, 'void TESMain_SetOpenConsole(int);\n', '')
+        text = edit(text, 'extern unsigned char DAT_011dea2f;\n', '', 2)
+        text = edit(text, 'DAT_011dea2f', 's_consoleRequest', 2)
+        return ('#include "fnv_win32_console_request.h"\n'
+                'static unsigned char s_consoleRequest = 0; // 011DEA2F\n' + text)
+    if path == 'src/fallout/interface/menuconsole_idle.h':
+        return edit(text, '    bool Idle(int);', '    bool IsConsoleActive();\n    bool Idle(int);')
+    if path == 'src/fallout/interface/menuconsole.cpp':
+        return text + '''
+// 004A4020: signed positive, not bIsActive or the older m_bVisible.
+static_assert(sizeof(ConsoleManager) == 0x914);
+static_assert(offsetof(ConsoleManager, cVisible) == 0x38);
+bool ConsoleManager::IsConsoleActive()
+{
+    return static_cast<signed char>(cVisible) > 0;
+}
+'''
+    if path == 'src/fallout_shared/bgsdecalmanager.cpp':
+        # Move the detached 004A4020 read to the real console layout above.
+        return block(text, 'struct NiSourceTexture;\nstruct ScriptCompiler;\nstruct ConsoleManager\n',
+                     '// @fnv 0x004b4660', '')
     if path == 'src/fallout/interface/interface.cpp':
         # 00705100: live flag set at 00761833, cleared at 00761996 and 00762297.
         text = edit(text, 'extern bool DAT_011d9514;', 'bool DAT_011d9514 = false;')
@@ -35,6 +58,9 @@ def ui_queries(text, path):
             text = edit(text, 'extern "C" bool Interface_IsInMenuMode();\n', '')
             text = edit(text, 'extern "C" bool Interface_IsPipboyOpening();\n', '')
     elif path == 'src/fallout/misc/main.cpp':
+        text = edit(text, 'bool __cdecl TESMain_GetOpenConsole();\n', '')
+        text = edit(text, 'void __cdecl TESMain_SetOpenConsole(int);\n', '')
+        text = '#include "fnv_win32_console_request.h"\n' + text
         text = edit(text, 'extern bool __cdecl Interface_IsInMenuMode();\n', '', 2)
         text = edit(text, 'bool __cdecl Interface_IsInMenuMode();\n', '', 2)
         text = edit(text, 'bool __cdecl Interface_IsPipboyOpening();\n', '', 2)

@@ -13,6 +13,13 @@ def run():
     cl, env = find_msvc('x86')
     ui = source('src/fallout/interface/interface.cpp')
     main = source('src/fallout/misc/main.cpp')
+    manager = source('src/fallout/interface/interfacemanager.cpp')
+    console = source('src/fallout/interface/menuconsole.cpp')
+    request, = [l for l in manager.splitlines() if l.startswith('static unsigned char s_consoleRequest =')]
+    first = main.index('    if (TESMain_GetOpenConsole())')
+    consume = main[first:main.index('\n    }', first) + 6]
+    first = manager.index('    bool tempMemContext = false;\n    if (TESMain_GetOpenConsole())')
+    check = manager[first:manager.index('\n    if (pcontrols->SetHotkeyItem(0x1d', first)]
     low, = (line.strip() for line in main.splitlines()
             if 'if (static_cast<signed char>(::InterfaceManager_GetSingleton()->uiCurrentMode)' in line)
     bodies = '\n'.join(method(ui, sign) for sign in (
@@ -29,6 +36,7 @@ def run():
         cpp.write_text(r'''
 #include <cassert>
 #include "fnv_win32_ui_queries.h"
+#include "fnv_win32_console_request.h"
 bool DAT_011d9514;
 struct InterfaceManager {
     bool bStateFlag0;
@@ -51,13 +59,52 @@ struct StartMenu {
     }
 };
 struct ContainerMenu { static void Close() { ++closes; } };
-''' + bodies + r'''
+struct ConsoleManager {
+    char cVisible;
+    bool IsConsoleActive();
+    static ConsoleManager* Instance(bool create);
+} console;
+''' + '\n'.join([bodies, request,
+            method(manager, 'unsigned char __cdecl TESMain_GetOpenConsole()\n{'),
+            method(manager, 'void TESMain_SetOpenConsole(unsigned char value)\n{'),
+            method(console, 'bool ConsoleManager::IsConsoleActive()'),
+        ]) + r'''
+int requests;
+void Interface_OpenConsole() {
+    assert(!TESMain_GetOpenConsole());
+    ++requests;
+}
+ConsoleManager* ConsoleManager::Instance(bool create) {
+    assert(create && !TESMain_GetOpenConsole());
+    return &console;
+}
+void consumeRequest() {
+''' + consume + r'''
+}
+bool checkRequest() {
+''' + check + r'''
+    return tempMemContext;
+}
 bool checkIdle(bool differentMenu) {
     ''' + low + r'''
         return true;
     return false;
 }
 int main() {
+    assert(!TESMain_GetOpenConsole());
+    for (unsigned i = 0; i < 256; ++i) {
+        console.cVisible = static_cast<char>(i);
+        const bool visible = i > 0 && i < 128;
+        assert(console.IsConsoleActive() == visible);
+        TESMain_SetOpenConsole(static_cast<unsigned char>(i));
+        assert(TESMain_GetOpenConsole() == i);
+        assert(checkRequest() == (i != 0 && !visible));
+        assert(!TESMain_GetOpenConsole() && !checkRequest());
+        TESMain_SetOpenConsole(static_cast<unsigned char>(i));
+        consumeRequest();
+        consumeRequest();
+        assert(requests == int(i));
+    }
     for (unsigned n = 0; n < 1024; ++n) {
         present = (n & 1) != 0;
         manager.bStateFlag0 = (n & 2) != 0;
@@ -95,7 +142,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 interface state test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: 1,024 interface, menu mode, Pip-Boy and live dialogue cases passed')
+            print(f'Win32 /{opt}: 1,024 UI cases and all 256 console request/visibility bytes passed')
 
 
 if __name__ == '__main__':
