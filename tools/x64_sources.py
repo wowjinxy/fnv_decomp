@@ -96,6 +96,7 @@ from x86_output_flags import output_flags
 from x86_shader_options import shader_options
 from x86_viewport import viewport
 from x86_shader_level import shader_level
+from x86_multisample import multisample
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1590,6 +1591,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_options(result, relative)
         result = viewport(result, relative)
         result = shader_level(result, relative)
+        result = multisample(result, relative)
     return result
 
 
