@@ -21,9 +21,9 @@ def run():
         r'''
 NiRenderer* DAT_011f9508;
 static unsigned draws;
-struct AccumWIP {
+struct BSShaderAccumulator {
     unsigned prefix[2], camera;
-    void RenderPassGroup(int first, int last, bool alpha, int group) {
+    void RenderBatches(unsigned first, unsigned last, bool alpha, int group) {
         assert(first == 0x2d8 && last == 0x2ef && !alpha && group == -1);
         assert(DAT_011ff9d8[6] == 1 + draws);
         ++draws;
@@ -38,7 +38,7 @@ int main() {
     DAT_011f9508 = &renderer;
     renderer.pRenderState = &device;
     InitializeShaderBufferTables();
-    AccumWIP accum{};
+    BSShaderAccumulator accum{};
     BSShaderAccumulator_FinishAccumulating_WaterDepth(&accum);
     assert(!draws && !device.calls);
     accum.camera = 1;

@@ -11832,3 +11832,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 255 combinations duplicate-free with no new dependencies. Eight libraries 5,305 -> 5,295; with Gamebryo 5,198 -> 5,188.
 * Strict 3,020 inputs: 113,527 -> 113,497 unresolved, 143,445 -> 143,405 mentions, six-step startup 908 -> 904. No additions, zero duplicates; still LNK1120. Next: accumulator batch rendering and sort dispatch.
   Link log SHA256: c390e7d986923355e2f78559c34b05b727ced7c42c0c412d8d8b30a8775a1795.
+
+### 2026-12-29: Win32 startup - batch merging and alpha sorting
+
+* PC 00B63770 merges passes from up to two renderers using pass ID, bucket and first-pass flag. Wire the real find, draw, skip, group clear and lighting invalidation routines. 00B63A50 sends the camera and closest-point flag to 00B99A10; sort both +70/+74 lists via the 00B99630 member with a stack comparator. Keep the 00B98B20 camera column (+68/+74/+80), not a translation.
+* Units 112/123/2756 rebuilt. The additional NiD3DPass inline emitted via Lighting30Shader matches six existing bodies including relocations. Win32 Od/O2 merge and sort tests passed for renderer ties, inactive owners, all three water exclusions, group cleanup, both sort modes, list links and equal-depth stability. Callback, lock, batch dispatch, RTTI, CRT and standalone Gamebryo checks passed. These are isolated tests, not a rendered frame.
+* All 255 combinations duplicate-free with no added names. Eight libraries 5,295 -> 5,281; with Gamebryo 5,188 -> 5,174.
+* Strict 3,020 inputs: 113,497 -> 113,483 unresolved, 143,405 -> 143,389 mentions, six-step startup 904 -> 902. No additions, zero duplicates, still LNK1120. Next: link the render tree request, assignment and consumption at 011F9FC1/011FA008.
+  Link log SHA256: 792dd4904e8bca993702709aa4cd1a6f2d051d3e0a5a92a4175852ecd5335616.
