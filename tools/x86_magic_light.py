@@ -126,13 +126,30 @@ class NiAVObject;''')
     if path == 'src/staging/blk_00500000_od.cpp':
         return form(text)
     if path == 'src/fallout_shared/extradatalist_o2_variant.cpp':
-        # Keep the scene implementation's limited receiver view private.
-        return text + '\n' + HEADER + '''
-static_assert(offsetof(B5Owner, m_b4) == 0xb4 && offsetof(B5Owner, m_1fc) == 0x1fc &&
-              offsetof(B5Item, key) == 0xf8, "shadow light removal");
+        # The only mapped function here is the B5EED0 light search.
+        # B5EF5A calls B5CFF0; do not create a private copy of its lock.
+        if text.count('// @fnv ') != 1 or '// @fnv 0x00b5eed0' not in text:
+            raise ValueError('unexpected light removal unit')
+        return '''#define FNV64_NIPOINTER_INLINE_BODIES
+#include "ShadowSceneNode.h"
+#include "ShadowSceneLight.h"
+#include "NiPointLight.h"
+#include "fnv_win32_shadow_queue.h"
+''' + HEADER + '''
+static_assert(offsetof(ShadowSceneNode, lLightList) == 0xb4 &&
+              offsetof(ShadowSceneNode, bAllowLightRemoveQueues) == 0x1fc &&
+              offsetof(ShadowSceneLight, spLight) == 0xf8, "shadow light removal");
+// @fnv 0x00b5eed0
 void FnvRemoveMagicLight(ShadowSceneNode* shadow, NiPointLight* light)
 {
-    reinterpret_cast<B5Owner*>(shadow)->ShadowSceneNode_RemoveLight(reinterpret_cast<unsigned>(light));
+    if (!light || !shadow->bAllowLightRemoveQueues)
+        return;
+    for (auto* item = shadow->lLightList.head; item; item = item->next) {
+        if (item->light && item->light->spLight.m_pObject == light) {
+            QueueLightRemoval(shadow, 0, NiPointer<ShadowSceneLight>(item->light));
+            return;
+        }
+    }
 }
 '''
     return text

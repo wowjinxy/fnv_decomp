@@ -162,6 +162,7 @@ from x86_terminal_geometry import terminal_geometry
 from x86_model_release import model_release
 from x86_menu_scene import menu_scene
 from x86_scene_children import scene_children
+from x86_shadow_queue import shadow_queue
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1728,6 +1729,7 @@ def port_source(source, relative, arch='x64'):
         result = model_release(result, relative)
         result = menu_scene(result, relative)
         result = scene_children(result, relative)
+        result = shadow_queue(result, relative)
     return result
 
 

@@ -12764,3 +12764,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions or duplicates, still LNK1120. Next: verify shadow
   queue allocation and lock ownership before reconnecting AddTail.
   Link log SHA256: e2a881d1f3efae62a7846f597edeb434627dda3166bf40c156e5760eb1f99da4.
+
+### 2026-12-29: Win32 startup - shadow queue producers and lock ownership
+
+* 00A5A310 calls 0043A010 for a cleared 12-byte slot and owns one
+  reference until 00E74D40. B5CA18, B5CCAA, B5D019, B5D1F3,
+  B5D2BE and B5DA74 use the shared pool for add/remove/update
+  (+E4/+F0/+FC) and object queues (+108/+114). Preserve the PC
+  temporary references. Both B5EE71 and B5EF5A use B5CFF0, but
+  search different lists and fields. Retired the private list
+  allocators and the release/iterator-increment stand-in.
+* FB98F0 and FB9900 initialize separate aligned recursive locks at
+  011F9EA0 and 011F9EC0. Six and three acquisition sites respectively
+  call 0040FBF0. Keep A/C release order at B5DDF0 and C/A at B5FD60.
+  B5D9F0 takes a scene object and flag (ret 8), not a deletion.
+  Verified calls at B5EEC1, 96C92B, 96CAB1, 7B1B05 and 54977F.
+  All 91 RaceSexMenu named code sections retained their bytes.
+* Four objects compiled. Queue /Od and /O2 exercised both release
+  searches, duplicate matches, disabled/null cases, ordering, lock
+  recursion and object selection with the actual pool and locks.
+  Atomic exchange, shadow lists/cleanup and magic light tests passed
+  both ways. CRT, RTTI and 14 standalone Gamebryo providers passed.
+  BSShader 106 members rebuilt; 255 combinations duplicate-free,
+  128 improved. Eight libraries 5,186 -> 5,166; with providers
+  5,079 -> 5,059. No names added.
+* Strict 3,020 inputs: 112,804 -> 112,778 unresolved, 142,442 ->
+  142,412 mentions, startup 787 -> 784. No additions, no duplicates.
+  LNK1120 remains. Next: connect the frame dispatcher and the queue
+  processor, checking all four scene slots against B60040.
+  Link log SHA256: 2e74b4367854b04ee914ee5e45590b3a886cc9b040a48fc1c1b4add9d1a7a7fa.

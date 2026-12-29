@@ -40,7 +40,7 @@ struct ShadowListItem { ShadowListItem* next; ShadowSceneLight* light; };
 struct LockBoundary {
     void Lock(int) { assert(false); }
     void Unlock() { assert(false); }
-} g_kMultiBoundLockB5D;
+} g_shadowLightQueueLock;
 template<class T> struct NiTPointerList {
     void* m_pkHead = nullptr; // Empty primary lights: no queue operations permitted.
     T GetNext(void*&) { assert(false); return {}; }

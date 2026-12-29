@@ -37,9 +37,21 @@ def run():
         assert HEADER in text and text.count(STORAGE) == int(path == AV)
         assert text.count(LOCK) == text.count(UNLOCK) == count
         assert 'DAT_011f42a0' not in text and 'DAT_011f42a4' not in text
+    check('atomic_exchange', '\n'.join([
+        lock_support(owner, extra),
+        STORAGE,
+        method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
+        model[model.index('struct FUN_00449190_cls'):model.index('// Exe 0x004491c0:')],
+        callers[TRY],
+        TEST,
+    ]))
+
+
+def lock_support(owner, extra):
+    """Build production spin lock dependencies for isolated runtime tests."""
     flow = source('src/fallout/interface/interface.cpp')
     sleep = source('src/unmapped/sleep.cpp')
-    check('atomic_exchange', '\n'.join([
+    return '\n'.join([
         '#include "fnv_x64.h"\n#include "fnv_program_flow.h"\n#include "RecursiveSpinLock.h"',
         '#include <cassert>\n#include <thread>',
         owner[owner.index('typedef long(__stdcall* InterlockedCompareExchange_t)'):owner.index('struct ObjB4037')],
@@ -48,12 +60,7 @@ def run():
         'extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();',
         method(source(THREAD), 'unsigned int __cdecl gm_GetCurrentThreadId()'),
         extra[extra.index(HEADER):extra.index('namespace fnv_0040fe20')],
-        STORAGE,
-        method(model, 'bool __cdecl CompareAndSwapEx(long volatile*'),
-        model[model.index('struct FUN_00449190_cls'):model.index('// Exe 0x004491c0:')],
-        callers[TRY],
-        TEST,
-    ]))
+    ])
 
 
 TEST = r'''

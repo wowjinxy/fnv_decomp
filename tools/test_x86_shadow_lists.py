@@ -15,7 +15,7 @@ def run():
     check('shadow_lists', '\n'.join([
         SETUP, header[header.index('struct ShadowListItem;'):header.index('// pdb: class BSCompoundFrustum')],
         scene[scene.index('inline ShadowList::ShadowList()'):scene.index('inline BSCompoundFrustum::~')],
-        scene[scene.index('struct ShadowListItem\n'):scene.index('struct ShadowLightFlags\n')],
+        scene[scene.index('#include "fnv_win32_shadow_queue.h"'):scene.index('struct ShadowLightFlags\n')],
         '#include "fnv_win32_shadow_geometry.inl"', TEST]))
 
 
