@@ -48,6 +48,19 @@ public:
     bool FindModel(const char*, NiPointer<Model>&);
     NiNode* LoadFile(const char*, int, bool, bool, bool, bool);
     void ReleaseModel(const char*, bool, unsigned);
+    void ReleaseFile(const char*);
+
+    // Separate outstanding queue/locking calls from the synchronous
+    // LoadFile and ReleaseFile paths. Preserve their existing ABIs.
+    void ModelLoader_QueueModel_00444040(const char*, IO_TASK_PRIORITY,
+                                        struct FUN_00441ba0_shell*, int, bool, bool, bool);
+    void QueueModelFilePath(const char*, int, QueuedFile*);
+    void QueueModelFilePath(const char*, IO_TASK_PRIORITY, QueuedFile*);
+    void QueueEGMFile(TESModel*, int, QueuedFile*, unsigned);
+    void QueueTRIFile(TESModel*, int, QueuedFile*, unsigned);
+    void ProcessModelRequest(TESModel*, int, QueuedFile*, int, bool, bool, bool);
+    void CallContainedObject();
+    void ModelLoader_UnlockModelMap();
 #endif
     ModelLoader();
     ~ModelLoader();

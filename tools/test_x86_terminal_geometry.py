@@ -11,16 +11,26 @@ def run():
     terminal = source(TERMINAL)
     menu = source(MENU)
     cleanup = source(RELEASE)
+    close = method(source('src/fallout/interface/menus/lovetestermenu.cpp'),
+                   'void __cdecl LoveTesterMenu_Close()')
+    # Stop after the actual two scene updates; tile counters and click
+    # groups are independent of the scene and loader under test.
+    close = close[:close.index('    DAT_011da2c8->counter5c')] + '}'
+    getter = source('src/gamebryo2.2/corelibs/nimain/niadditionalgeometrydata.cpp')
     code = [SETUP, native[native.index('struct ModelLoader::Cache {'):
                           native.index('void ModelLoader::CancelAllFiles_00448420()')],
             method(model, 'Model::Model(const char*'), method(model, 'Model::~Model()'),
+            method(source('src/fallout_shared/tes.cpp'), 'void ModelLoader::ReleaseFile('),
             model[model.index('namespace fnv_00447080 {'):model.index('namespace fnv_00447a40 {')],
             method(menu, 'float __fastcall GetRenderedMenuFieldB4('),
             cleanup[cleanup.index('const char FnvTerminal::Path[]'):cleanup.index('// @fnv 0x007ffe00')],
             method(cleanup, 'void FORenderedTerminal_ReleaseStaticGeometry()'),
             'void InitializeGeometry() {',
             terminal[terminal.index('    bool createdCur = false;'):terminal.index('    Resource* screenX = ')],
-            '}', TEST]
+            '}', method(source('tools/x64/fnv_win32_splatter.inl'),
+                        'void NiNode::NiNode_RemoveAllChildren()'),
+            method(getter, 'ShadowSceneNode* NiAdditionalGeometryData::GetShadowSceneNodeForIndex('),
+            close, TEST]
     check('terminal_geometry', '\n'.join(code))
 
 
@@ -40,6 +50,11 @@ int Warning(const char*, ...) { ++warnings; return 0; }
 namespace FnvContact { bool SaveLoading() { return saving; } }
 class NiNode {
 public:
+    struct {
+        NiPointer<NiNode>* m_pBase;
+        unsigned short m_usMaxSize, m_usSize, m_usESize, m_usGrowBy;
+    } m_kChildren{};
+    void NiNode_RemoveAllChildren();
     int refs = 0;
     bool checkRelease = false;
     void IncRefCount() { ++refs; }
@@ -52,6 +67,20 @@ public:
         --refs;
     }
 };
+class ShadowSceneNode : public NiNode {
+public:
+    int clears = 0;
+    void RemoveAllLights() {
+        assert(!m_kChildren.m_usSize && !m_kChildren.m_usESize);
+        ++clears;
+    }
+};
+ShadowSceneNode* DAT_011f91c8[4];
+struct NiAdditionalGeometryData { static ShadowSceneNode* GetShadowSceneNodeForIndex(int); };
+struct Tile {};
+static Tile* activeTile;
+static void* LoveTesterMenu_GetClassStatic() { return nullptr; }
+static Tile* Tile_GetMenuByClass(void*) { return activeTile; }
 class BSFadeNode : public NiNode { public: float fLastFade; };
 class FORenderedMenu;
 struct Resource;
@@ -128,7 +157,7 @@ int main()
     assert(!loader.FindModel("Meshes\\Terminals\\Test5.NIF", ref));
     assert(loader.FindModel(b, ref) && y->objectRefs == 1 && ref.m_pObject == y);
     assert(loader.LoadFile(b, 0, true, false, false, true) == &second && !y->manualRefs);
-    loader.ReleaseModel(b, true, 1);
+    loader.ReleaseFile(b);
     assert(!y->manualRefs && y->objectRefs == 1 && second.refs == 1);
     ref = nullptr;
     x->manualRefs = 3;
@@ -141,8 +170,41 @@ int main()
     loader.ReleaseModel(a, true, 1);
     assert(!first.refs && !loader.FindModel(a, ref) && loader.FindModel(b, ref));
     ref = nullptr;
-    loader.ReleaseModel(b, true, 1);
+    // A debris release drops the last hold without evicting the cached
+    // node. Two subsequent loads each own one hold through ReleaseFile.
+    assert(loader.LoadFile(b, 0, true, false, false, false) == &second);
+    loader.ReleaseModel(b, false, 1);
+    assert(!y->manualRefs && second.refs == 1 && loader.FindModel(b, ref));
+    ref = nullptr;
+    assert(loader.LoadFile(b, 0, true, false, false, false) == &second);
+    assert(loader.LoadFile(b, 0, true, false, false, false) == &second);
+    loader.ReleaseFile(b);
+    assert(y->manualRefs == 1 && second.refs == 1);
+    loader.ReleaseFile(b);
+    loader.ReleaseFile(b);
     assert(!second.refs && !loader.FindModel(b, ref));
+
+    const char activate[] = "Meshes\\architecture\\Goodsprings\\NV_VitoMaticVigorTester_Activate.NIF";
+    const char cabinet[] = "Meshes\\architecture\\Goodsprings\\NV_VitoMaticVigorTester_Cabinet.NIF";
+    assert(loader.AddModel(activate, Make(first)) && loader.AddModel(cabinet, Make(second)));
+    assert(loader.LoadFile(activate, 0, true, false, false, false) == &first);
+    assert(loader.LoadFile(cabinet, 0, true, false, false, false) == &second);
+    ShadowSceneNode world, menu;
+    DAT_011f91c8[0] = &world;
+    DAT_011f91c8[1] = &menu;
+    NiPointer<NiNode> nodes[3];
+    nodes[0] = &first;
+    nodes[2] = &second;
+    menu.m_kChildren = { nodes, 3, 3, 2, 7 };
+    LoveTesterMenu_Close();
+    assert(first.refs == 2 && second.refs == 2 && !menu.clears);
+    Tile tile;
+    activeTile = &tile;
+    LoveTesterMenu_Close();
+    assert(!loader.FindModel(activate, ref) && !loader.FindModel(cabinet, ref));
+    assert(!first.refs && !second.refs && !world.clears && menu.clears == 1);
+    assert(menu.m_kChildren.m_pBase == nodes && menu.m_kChildren.m_usMaxSize == 3);
+    assert(menu.m_kChildren.m_usGrowBy == 7);
 }
 '''
 

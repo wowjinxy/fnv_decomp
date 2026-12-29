@@ -12663,3 +12663,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: check deferred model collection at 00448620
   separately from KF cleanup, and the unresolved queue calls on miss.
   Link log SHA256: dfe2fe3b8932b0924a8e7d0f65499c080957155c842f32b80d0652a894c51235.
+
+### 2026-12-29: Win32 startup - shared model releases and indexed menu scenes
+
+* 0045A5E0 wraps 00445300 with remove=true, count=1; the debris
+  destructor instead passes false, 1. Use 011C3B3C for the loader.
+  55 ReleaseFile calls and 30 additional LoadFile callers (call
+  sites, not unique files) bind through the shared declarations.
+  The terrain chunk's queue method still takes int, not the biped
+  priority overload. Outstanding queue work remains explicit.
+* 00450B80 indexes the shadow scene table. 007917A0 releases both
+  Vigor Tester models, then 004DEF90 clears child references and
+  00B5D180 removes lights from scene 1. Keep both lookups, the tile
+  check and the reusable scene storage. 30 indexed reads redirected
+  across six files. Other typed fog and portal views are separate.
+* 29 strict objects rebuilt, including native support and variants.
+  Compared 4,768 named code sections with the last checkpoint:
+  instruction bytes and relocation positions unchanged after matching
+  the renamed wrapper. Checked the PC argument order and ret 4.
+  /Od and /O2 passed terminal/cache and Vigor Tester close prefix
+  (controlled IO, tile and light boundaries), sparse child release,
+  secondary queue, menu arrays and instances, roulette, world and
+  reference tests. CRT, RTTI and 14 standalone Gamebryo providers
+  passed (0/0). No eight-library archive members changed.
+* Strict 3,020 inputs: 112,867 -> 112,824 unresolved; 142,530 ->
+  142,465 mentions; startup 800 -> 793. All seven dropped from the
+  full unresolved set too, no added names or duplicates. LNK1120
+  remains; no game startup or rendering claim. Next: trace remaining
+  menu cleanup and scene dependencies before moving to queue work.
+  Link log SHA256: d6dc53daa11e10f8e21f189fbd810140878f8a1aca57786be5b13df097c27b4d.

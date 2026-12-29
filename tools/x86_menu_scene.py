@@ -1,0 +1,51 @@
+"""Resolve PC 00450B80 by index, without treating the menu scene as a player."""
+
+from x86_doors import edit
+
+MENUS = 'src/fallout/interface/menus/'
+HEADER = '#include "NiAdditionalGeometryData.h"\n'
+GET = 'NiAdditionalGeometryData::GetShadowSceneNodeForIndex'
+MENU = GET + '(1)'
+
+
+def menu_scene(text, path):
+    if path == MENUS + 'lovetestermenu.cpp':
+        text = edit(text, 'void* FUN_00450b80(int);\n', '', 2)
+        text = edit(text, '''struct ResetPlayer
+{
+    void NiNode_RemoveAllChildren();
+    void RemoveAllLights();
+};
+''', '')
+        text = edit(text, '((ResetPlayer*)FUN_00450b80(1))', MENU, 2)
+        return HEADER + edit(text, 'FUN_00450b80(1)', MENU, 7)
+    if path == MENUS + 'blackjackmenu.cpp':
+        text = edit(text, 'void* __cdecl FUN_00450b80(int);\n', '')
+        text = edit(text, '    void RemoveAllLights();\n', '')
+        text = edit(text, '((SSNStub*)FUN_00450b80(1))->RemoveAllLights();', MENU + '->RemoveAllLights();')
+        return HEADER + edit(text, 'FUN_00450b80(1)', MENU, 4)
+    if path == MENUS + 'slotmachinemenu.cpp':
+        text = edit(text, 'ShadowSceneNodeW7* __cdecl FUN_00450b80(int);\n', '')
+        text = edit(text, 'struct SlotSceneNode\n{\n    void RemoveAllLights();\n};\n', '')
+        text = edit(text, '((SlotSceneNode*)FUN_00450b80(1))', MENU)
+        text = edit(text, 'FUN_00450b80(1)->', f'reinterpret_cast<ShadowSceneNodeW7*>({MENU})->', 2)
+        return edit(text, 'FUN_00450b80(1)', MENU)
+    if path == MENUS + 'roulettemenu.cpp':
+        for decl in ('Renderer* ', 'Scene* __cdecl ', 'void* '):
+            text = edit(text, decl + 'FUN_00450b80(int);\n', '')
+        text = edit(text, '    void RemoveAllLights();\n', '')
+        text = edit(text, 'FUN_00450b80(1)->RemoveAllLights();', MENU + '->RemoveAllLights();')
+        text = edit(text, 'FUN_00450b80(1)->Detach(', f'reinterpret_cast<Renderer*>({MENU})->Detach(')
+        text = edit(text, 'FUN_00450b80(1)->', f'reinterpret_cast<Scene*>({MENU})->', 2)
+        return HEADER + edit(text, 'FUN_00450b80(1)', MENU)
+    if path == 'src/fallout/magic/lighteffect.cpp':
+        text = edit(text, 'void* __cdecl FUN_00450b80(int aiArg);\n', '')
+        return edit(text, 'FUN_00450b80(0)', GET + '(0)', 2)
+    if path == 'src/fallout_shared/tesscriptfunctions.cpp':
+        # Leave the typed fog and portal views alone.
+        text = edit(text, 'extern void* __cdecl FUN_00450b80(int);\n', '')
+        text = edit(text, 'void* FUN_00450b80(int);\n', '')
+        for index in (1, 3):
+            text = edit(text, f'FUN_00450b80({index})', f'{GET}({index})', 2)
+        return edit(text, '(FormIterator*)FUN_00450b80(0)', f'(FormIterator*){GET}(0)')
+    return text
