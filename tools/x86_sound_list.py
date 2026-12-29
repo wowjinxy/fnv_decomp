@@ -5,18 +5,21 @@ MAP = 'src/fallout/interface/menus/mapmenu.cpp'
 SOUND = 'src/staging/blk_00760000_od.cpp'
 CONTAINER = 'src/staging/blk_00740000_od.cpp'
 REFERENCE = 'src/fallout_shared/tesobjectrefr.cpp'
+HANDLES = 'src/bsaudio/bssoundhandle.cpp'
 
 
 def sound_list(text, path):
     if path == REFERENCE:
         return block(text, 'struct FUN_0057bd10_S\n', 'struct TESTopic;\nstruct FUN_0057bd40_shell',
-                     '''#include "../../include/BSSoundHandle.h"
+                     '#include "../../include/BSSoundHandle.h"\n')
+    if path == HANDLES:
+        return text + '''
 // @fnv 0x0057bd10
 BSSoundHandle::BSSoundHandle(unsigned int id)
     : iSoundID(id), bAssumeSuccess(false), eState(ASSUMED_STATE_INITIALIZED)
-{}
-
-''')
+{
+}
+'''
     if path == CONTAINER:
         text = block(text, 'struct FUN_0057bd10_S\n', 'extern int DAT_011d93fc;',
                      '#include "../../include/BSSoundHandle.h"\n')

@@ -12590,3 +12590,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,623 mentions; 807 -> 805 startup. No additions or duplicates,
   still LNK1120. Next: 00ADA1D0 first-update precache and state sync.
   Link log SHA256: d1ee8c71f6134ddc14bf7f3bc9d6f6699b5f73f75d9138522a26c058e37f8d5b.
+
+### 2026-12-29: Win32 startup - resolve audio names and cache lookups before Update
+
+* Both 00ADD570 (name) and 00ADD630 (ID) use the real +24/+20
+  callbacks and pass the settings pointer to 00ADD6F0. Name keeps
+  the original flags; ID combines them. 00ADD480 compares the file
+  hash and optionally the directory hash. 00ADD6F0 consumes the ID
+  before a cache hit, normalizes a copy for hashing, creates from
+  the original filename, and hands off to the existing 00ADD960
+  declaration. The latter remains unresolved, not a fake loader.
+* Moved the Win32 0057BD10 handle constructor from TESObjectREFR
+  to BSAudio's handle unit. Compiled 14 entries. /Od and /O2 passed
+  for controlled resolvers, cache misses/hits, settings, optional
+  loop points, handle/list and queue tests. No device playback tested.
+  Audio/Main, Audio/Core, CRT, RTTI, and all 14 Gamebryo providers pass.
+* All 255 combinations duplicate-free with no additions, 128 improved;
+  eight libraries 5,225 -> 5,217; combined 5,118 -> 5,110. Strict
+  3,020 inputs: 112,935 -> 112,927 unresolved and 142,623 -> 142,614
+  mentions. No new names, startup unchanged at 805, no duplicates.
+  Still LNK1120. Next: 00ADA1D0, 00ADA330 and message recycling.
+  Link log SHA256: ea06485cf1ccb488c389290f5e54a5e52149b18674f59ebad6d486a4606f10e0.

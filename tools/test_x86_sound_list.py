@@ -2,14 +2,13 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_sound_list import MAP, REFERENCE, SOUND
+from x86_sound_list import HANDLES, MAP, SOUND
 
 
 def run():
-    ctor = source(REFERENCE)
     check('sound_list', '\n'.join([
         '#include <cassert>\n#include <cstring>\n#include <new>\n#include "BSSoundHandle.h"\n#include "BSSimpleList.h"',
-        ctor[ctor.index('// @fnv 0x0057bd10'):ctor.index('struct TESTopic;\nstruct FUN_0057bd40_shell')],
+        method(source(HANDLES), 'BSSoundHandle::BSSoundHandle(unsigned int id)'),
         method(source('src/fallout/interface/listbox.h'), 'BSSoundHandle& BSSoundHandle::operator=('),
         definition(source('src/bsmenu/tile_ob1_variant.cpp'), 'inline BSSoundHandle::~BSSoundHandle()'),
         'template<> BSSimpleList<BSSoundHandle>::~BSSimpleList();',
