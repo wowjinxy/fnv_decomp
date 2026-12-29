@@ -12692,3 +12692,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   remains; no game startup or rendering claim. Next: trace remaining
   menu cleanup and scene dependencies before moving to queue work.
   Link log SHA256: d6dc53daa11e10f8e21f189fbd810140878f8a1aca57786be5b13df097c27b4d.
+
+### 2026-12-29: Win32 startup - SPECIAL book and child detach
+
+* PC 004DEF90 releases child references via 004DFFA0. In contrast,
+  00572160 clears each live child's parent (+18) via 0050F5A0
+  before the first release. Replace the garbage adapter with that
+  two-pass operation, preserving holes and the array's storage.
+  Checked ten detach sites (casino menus, biped, reference and
+  terrain) and nine release-only sites (SPECIAL book, actor, magic,
+  navmesh, reference and idle). Keep the navmesh smart-pointer read.
+* 14 strict objects rebuilt; 2,177 common named code sections retain
+  their bytes and relocation positions. Confirmed ten detach calls
+  and ten release calls including the detach provider's own release.
+  /Od and /O2 passed child/splatter, book array, terminal geometry
+  and variant tests. The first child's destructor observes both
+  parents cleared; the reference-only path preserves the parent.
+  CRT, RTTI and 14 standalone Gamebryo providers passed (0/0).
+  No Bethesda archive member changed.
+* Strict 3,020 inputs: 112,824 -> 112,811 unresolved; 142,465 ->
+  142,450 mentions; startup 793 -> 792 (SPECIAL book). No additions
+  to either set, no duplicates. Still LNK1120, no launch. Next:
+  verify the light refresh calls in ShadowSceneNode::RemoveAllLights.
+  Link log SHA256: c51023acd952baa51eb3e2bb528819e61000ebea5959f5e241256d630a001cf4.

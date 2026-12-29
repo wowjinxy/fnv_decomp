@@ -1,5 +1,7 @@
 """Win32 004DEF20 / 004E0800 screen cleanup and 004DFFA0 sparse child release."""
 from test_x86_pair_map import check
+from test_x86_actor_stop import method, source
+from x86_scene_children import GC
 
 
 def run():
@@ -12,9 +14,15 @@ static std::string releases;
 class Item {
 public:
     char id;
+    NiNode* m_pkParent = nullptr;
+    Item* checkSibling = nullptr;
     unsigned refs = 0;
     Item(char tag) : id(tag) {}
-    virtual ~Item() { releases += id; }
+    virtual ~Item() {
+        if (checkSibling)
+            assert(!m_pkParent && !checkSibling->m_pkParent);
+        releases += id;
+    }
     void IncRefCount() { ++refs; }
     void DecRefCount() { assert(refs); if (!--refs) delete this; }
 };
@@ -28,11 +36,13 @@ public:
         unsigned short m_usMaxSize, m_usSize, m_usESize, m_usGrowBy;
     } m_kChildren{};
     void NiNode_RemoveAllChildren();
+    void DetachAllChildren();
 };
 NiPointer<NiTexture> DAT_011c7804[3], DAT_011c7860[3];
 NiPointer<NiCamera> DAT_011c781c, DAT_011c7840;
 NiPointer<NiNode> DAT_011c7810, DAT_011c786c;
 #include "fnv_win32_splatter.inl"
+''' + method(source(GC), 'void NiNode::DetachAllChildren()') + r'''
 
 int main()
 {
@@ -74,6 +84,27 @@ int main()
     DAT_011c77e8 = 1;
     Object_ProcessEntries_004def20();
     assert(releases == "abC012NRK456XTP");
+
+    NiNode parent('D');
+    parent.m_kChildren = {slots, 5, 4, 2, 7};
+    slots[0] = new Item('d');
+    slots[3] = held;
+    slots[0]->m_pkParent = held->m_pkParent = slots[4]->m_pkParent = &parent;
+    slots[0]->checkSibling = held.m_pObject;
+    parent.DetachAllChildren();
+    parent.DetachAllChildren();
+    assert(releases == "abC012NRK456XTPd" && !held->m_pkParent && held->refs == 1);
+    assert(!slots[0] && !slots[3] && slots[4]->m_pkParent == &parent);
+    assert(parent.m_kChildren.m_pBase == slots && parent.m_kChildren.m_usMaxSize == 5);
+    assert(parent.m_kChildren.m_usGrowBy == 7 && !parent.m_kChildren.m_usSize);
+    // The Vigor Tester and SPECIAL book use the reference-only path.
+    slots[1] = held;
+    held->m_pkParent = &parent;
+    parent.m_kChildren.m_usSize = 2;
+    parent.m_kChildren.m_usESize = 1;
+    parent.NiNode_RemoveAllChildren();
+    assert(held->m_pkParent == &parent && held->refs == 1 && !slots[1]);
+    held->m_pkParent = slots[4]->m_pkParent = nullptr;
 }
 ''', headers=('include/NiPointer.h',))
 
