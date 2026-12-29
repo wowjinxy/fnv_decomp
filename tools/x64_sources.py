@@ -291,7 +291,7 @@ from x86_hk_mass import port_mass, port_limits
 from x86_warning import port_warning, startup_warnings
 from x86_form_reads import port_form_reads
 from x86_bool_settings import port_bool_settings, port_save_debug
-from x86_start_cell import port_start_cell
+from x86_start_cell import cell_lookup, port_start_cell
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1756,6 +1756,7 @@ def port_source(source, relative, arch='x64'):
         result = background_ref(result, relative)
         result = shadow_graph(result, relative)
         result = portal_lifetime(result, relative)
+        result = cell_lookup(result, relative)
     return result
 
 

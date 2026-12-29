@@ -8,6 +8,87 @@ START = (
 )
 
 
+def cell_lookup(s, path):
+    if path == 'src/fallout/misc/main.cpp':
+        return start_world(s)
+    if path == 'src/fallout_shared/tesworldspace.cpp':
+        # PC 5875D8 and 461C7F push the same format and the signed limits.
+        s = edit(s, 'extern const char DAT_010187a0[];', '''\
+extern const char DAT_010187a0[] =
+    "CELLS: Trying to get exterior cell for invalid cell coordinate. Values must be between %i and %i.";''')
+        # 588560: same native map as AddCell; calling +130 reads the CELL's
+        # editor ID, not its display name. Keep null-value skips and order.
+        start = s.index('namespace fnv_00588560 {')
+        tail = '}  // namespace fnv_00588560'
+        end = s.index(tail, start)
+        body = s[s.index('// @fnv 0x00588560', start):end]
+        body = edit(body, 'void* WorldSpaceEntryMethods::FindEntryByName(',
+                    'TESObjectCELL* TESWorldSpace::LookupCellByEditorID(')
+        body = edit(body, 'void* result2 = 0;', 'TESObjectCELL* result2 = nullptr;')
+        body = edit(body, '_stricmp(', 'BSstricmp(')
+        return s[:start] + 'int __cdecl BSstricmp(const char*, const char*);\n' + body + s[end + len(tail):]
+    if path == 'src/fallout_shared/tesdatahandler.cpp':
+        s = edit(s, 'extern char UNK_010187a0;', 'extern const char DAT_010187a0[];')
+        s = edit(s, 'Warning("Cell coordinates (%d, %d) outside [-32768, 32767].", x, y);',
+                 'Warning(DAT_010187a0, -32768, 32767);')
+        s = block(s, 'namespace fnv_00461ae0 {', '// @fnv 0x00461ae0', '''\
+static_assert(offsetof(TESDataHandler, arrayInteriorCells) == 0x1dc);
+static_assert(offsetof(TESDataHandler, listWorldSpaces) == 0x10);
+''')
+        s = edit(s, '} // namespace fnv_00461ae0\n', '')
+        s = edit(s, '    using namespace fnv_00461ae0;\n', '')
+        s = edit(s, '((fnv_00461ae0::Arr*)((char*)this + 0x1dc))->GetSize()', 'arrayInteriorCells->GetSize()')
+        s = edit(s, '*(TESForm**)((fnv_00461ae0::Arr*)((char*)this + 0x1dc))->GetAt(i)',
+                 'arrayInteriorCells->GetAt(i)')
+        return edit(s, '((TESWorldSpaceCell*)pspace)->FindEntryByName(pcEditorID)',
+                    'pspace->LookupCellByEditorID(pcEditorID)')
+    return s
+
+
+def start_world(s):
+    # Keep the as-yet unconnected file search and scene transitions on
+    # their original imports. They are not grid lookups or position stores.
+    s = block(s, 'struct SLWorldSpace;\n', 'struct SLDataHandler\n', '''\
+struct SLWorldSpace;
+struct SLCell;
+''')
+    s = block(s, '    SLWorldSpaceList* GetWorldSpaces();', '    SLWorldSpace* GetWorldSpaceForCell(', '')
+    s = block(s, '    SLCell* GetContainingCell(', '};\n', '')
+    s = edit(s, '    void AssignWorldSpace(SLWorldSpace* apWorldSpace);\n', '')
+    i = s.index('void __cdecl Main_InitStartCell(')
+    end = s.index('\n}', i)
+    body = s[i:end]
+    for old, new, count in (
+        ('SLCell* pCell4', 'TESObjectCELL* pCell4', 1),
+        ('g_pSLDataHandler->GetCellByName(pforceLoadCell)',
+         '::g_dataHandler->LookupCellByEditorID(const_cast<char*>(pforceLoadCell))', 1),
+        ('g_pSLDataHandler->GetCellByName(::g_011ded5c.GetString())',
+         '::g_dataHandler->LookupCellByEditorID(const_cast<char*>(::g_011ded5c.GetString()))', 1),
+        ('SLWorldSpace* pWorld8 = g_pSLDataHandler->GetWorldSpaceForCell(',
+         'auto* pWorld8 = reinterpret_cast<TESWorldSpace*>(g_pSLDataHandler->GetWorldSpaceForCell(', 1),
+        ('&iX, &iY4);', '&iX, &iY4));', 1),
+        ('g_pSLTES->AssignWorldSpace(', 'FnvStartup::SetWorldSpace(::g_TES, ', 2),
+        ('g_pSLDataHandler->GetContainingCell(', '::g_dataHandler->GetCellAtGridPosition(', 2),
+        ('SLWorldSpace* pWorldA = *g_pSLDataHandler->GetWorldSpaces()->GetItem();',
+         'auto* pWorldA = ::g_dataHandler->GetTESWorldSpaceList()->m_item;', 1),
+        ('SLWorldSpaceList* pIter_ = g_pSLDataHandler->GetWorldSpaces();',
+         'auto* pIter_ = ::g_dataHandler->GetTESWorldSpaceList();', 1),
+        ('!pIter_->IsEmpty()', '(pIter_->m_pkNext || pIter_->m_item)', 1),
+        ('SLWorldSpace* m_pContainingWorldspace = *pIter_->GetItem();',
+         'auto* m_pContainingWorldspace = pIter_->m_item;', 1),
+        ('m_pContainingWorldspace->GetEditorID()', 'm_pContainingWorldspace->GetName()', 1),
+        ('pIter_->GetNext()', 'pIter_->m_pkNext', 1),
+        ('pWorldA->GetCellAtCoords(', 'pWorldA->LoadExteriorCell(', 1),
+        ('pCell4->IsInterior()', 'pCell4->IsCellInterior()', 1),
+        ('SetInteriorCell(pCell4, apos)', 'SetInteriorCell(reinterpret_cast<SLCell*>(pCell4), apos)', 1),
+        ('pCell4->GetPosX()', 'pCell4->GetCellGridX()', 1),
+        ('pCell4->GetPosY()', 'pCell4->GetCellGridY()', 1),
+        ('g_pSLDataHandler->FUN_004650a0(-1)', '::g_dataHandler->SetSaveLoadGameState(-1)', 1),
+    ):
+        body = edit(body, old, new, count)
+    return s[:i] + body + s[end:]
+
+
 def port_start_cell(s, path):
     if path == 'src/generated/global_object_initializers2.cpp':
         for _, key, _ in START:

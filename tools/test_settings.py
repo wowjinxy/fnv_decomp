@@ -95,10 +95,14 @@ def run():
         source = (tree / main).read_text(encoding='latin1')
         start = source.index('struct SLPoint3\n')
         end = source.index('\n}', source.index('void __cdecl Main_InitStartCell(', start)) + 2
-        # Provide only the unused virtual slots on the test world's interface.
-        fixture = source[start:end]
-        for slot in range(0, 0x130, 4):
-            fixture += f'\nvoid SLWorldSpace::v{slot:03X}() {{ std::abort(); }}'
+        # Exercise both real editor-ID searches, including their precedence.
+        fixture = '\n'.join([
+            source[start:end],
+            method(ported('src/fallout_shared/tesdatahandler.cpp'),
+                   'TESObjectCELL* TESDataHandler::LookupCellByEditorID('),
+            method(ported('src/fallout_shared/tesworldspace.cpp'),
+                   'TESObjectCELL* TESWorldSpace::LookupCellByEditorID('),
+        ])
         (tree / 'include/start_cell_test.inl').write_text(fixture, encoding='latin1')
         (tree / 'include/display_test.inl').write_text(display_fixture(source), encoding='latin1')
         for opt in ('Od', 'O2'):

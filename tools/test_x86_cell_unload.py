@@ -33,6 +33,7 @@ SETUP = r'''
 #include <cassert>
 #include <string>
 #include <thread>
+#include "fnv_cell_water.h"
 struct BGSSaveLoadGame {
     unsigned iGlobalFlags;
     bool GetSaveGameLoading();
@@ -64,10 +65,9 @@ struct DeletionObject {
         events += 'P';
     }
     void ChangeProcessLevel(bool value) { assert(value == level); events += 'C'; }
-    void TESObjectCELL_Clear3D() { save.iGlobalFlags = after ? 2 : 0; events += 'S'; }
-    void SetByteAt54(bool value) { assert(!value && DAT_01202df0 == 1); events += 'B'; }
+    void TESObjectCELL_Clear3D();
 };
-struct ReferenceManager { void TESWorldSpace_UnLoadCell(DeletionObject*) { events += 'W'; } } world;
+struct ReferenceManager { void TESWorldSpace_UnLoadCell(DeletionObject*); } world;
 struct PlayerCharacter {
     unsigned char pad[0x654];
     int hours;
@@ -78,6 +78,9 @@ struct ProcessLists {
 } g_processLists;
 struct TESObjectCELL : DeletionObject, TESForm {
     unsigned char cCellState;
+    unsigned char cCellFlags;
+    float waterHeight;
+    unsigned char cWaterState, neighbor;
     bool interior;
     bool GetLowestProcessMiddleLow() { return remaining != 0; }
     bool IsCellInterior() const { return interior; }
@@ -86,6 +89,15 @@ struct TESObjectCELL : DeletionObject, TESForm {
     ReferenceManager* GetParentWorldSpace() { return &world; }
 } cell;
 void DeletionObject::RemoveNonPersistentRefs() { assert(cell.cCellState == 1); events += 'N'; }
+void DeletionObject::TESObjectCELL_Clear3D() {
+    assert(cell.cWaterState == 1 && DAT_01202df0 == 1);
+    save.iGlobalFlags = after ? 2 : 0;
+    events += 'S';
+}
+void ReferenceManager::TESWorldSpace_UnLoadCell(DeletionObject* owner) {
+    assert(owner == &cell && !cell.cWaterState && DAT_01202df0 == 1);
+    events += 'W';
+}
 '''
 
 TEST = r'''
@@ -93,9 +105,13 @@ int main() {
     assert(!DAT_01202df0);
     DAT_01202df0 = 9;
     cell.iFormFlags = 0x20;
+    cell.cWaterState = 1;
+    cell.neighbor = 0xb3;
+    cell.waterHeight = 33.75f;
+    cell.cCellFlags = 0xa6;
     data.UnloadCell(nullptr);
     data.UnloadCell(&cell);
-    assert(events.empty() && DAT_01202df0 == 9 && !cell.cCellState);
+    assert(events.empty() && DAT_01202df0 == 9 && !cell.cCellState && cell.cWaterState == 1);
     cell.iFormFlags = 0x40;
     for (unsigned i = 0; i < 64; ++i) {
         events.clear();
@@ -113,8 +129,14 @@ int main() {
         data.UnloadCell(&cell);
         std::string expected = "DENRPP";
         if (!data.bClearingData) expected += 'C';
-        expected += cell.interior ? "SB" : "LSBW";
+        expected += cell.interior ? "S" : "LSW";
         assert(events == expected && !remaining && DAT_01202df0 == 0);
+        assert(!cell.cWaterState && cell.neighbor == 0xb3 && cell.waterHeight == 33.75f && cell.cCellFlags == 0xa6);
+        unsigned generated = 0;
+        for (int pass = 0; pass < 2; ++pass)
+            FnvStartup::CheckExteriorWater(cell.cCellFlags, cell.cWaterState, 31.f,
+                cell.waterHeight, true, [&] { ++generated; });
+        assert(cell.cWaterState == 1 && generated == 1);
         bool restored = after ? (before && allow) : during;
         assert(saveLoadThreadFlags == (restored ? 6u : 7u));
     }

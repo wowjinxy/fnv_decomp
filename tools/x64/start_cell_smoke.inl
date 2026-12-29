@@ -1,64 +1,108 @@
 // Test-only cell and world services. Never included in the game's link.
 #include <cassert>
+
+struct TESWorldSpace;
+struct TESForm { const char* id; const char* GetName() const { return id; } };
+struct TESObjectCELL : TESForm {
+    bool IsCellInterior() const;
+    TESWorldSpace* GetParentWorldSpace();
+    int GetCellGridX() { return -12; }
+    int GetCellGridY() { return 29; }
+};
+struct TestCellMap {
+    TESObjectCELL* items[3]{};
+    void* GetFirstPos() { return items; }
+    void GetNext(void*& pos, unsigned& key, TESObjectCELL*& cell) {
+        auto it = static_cast<TESObjectCELL**>(pos);
+        key = unsigned(it - items);
+        cell = *it;
+        pos = key < 2 ? it + 1 : nullptr;
+    }
+};
+struct TESWorldSpace : TESForm {
+    TestCellMap* cellMap;
+    TESObjectCELL* LoadExteriorCell(int, int);
+    TESObjectCELL* LookupCellByEditorID(const char*);
+};
+template<class T> struct BSSimpleList {
+    T m_item;
+    BSSimpleList* m_pkNext;
+    T GetItem() { return m_item; }
+    BSSimpleList* GetNext() { return m_pkNext; }
+};
+struct TESDataHandler {
+    struct {
+        TESObjectCELL* item;
+        unsigned GetSize() const { return 1; }
+        TESObjectCELL* GetAt(unsigned i) { assert(!i); return item; }
+    } arrayInteriorCells[1];
+    BSSimpleList<TESWorldSpace*>* GetTESWorldSpaceList();
+    TESObjectCELL* LookupCellByEditorID(char*);
+    TESObjectCELL* GetCellAtGridPosition(int, int, TESWorldSpace*, bool);
+    void SetSaveLoadGameState(int);
+};
+extern TESDataHandler* g_dataHandler;
+extern void* g_TES;
+namespace FnvStartup { void SetWorldSpace(void*, TESWorldSpace*); }
 #include "start_cell_test.inl"
 
 namespace {
 SLDataHandler handler;
 SLTES tes;
 SLSky sky;
-SLCell interior, exterior;
-SLWorldSpace firstWorld, selectedWorld;
-SLWorldSpaceList second{&selectedWorld, nullptr}, first{&firstWorld, &second};
+TESObjectCELL interior{{"Forced"}}, exterior{{"Outside"}}, duplicate{{"Forced"}};
+TestCellMap firstMap, secondMap;
+TESWorldSpace firstWorld{{"Other"}, &firstMap}, selectedWorld{{"tEsTwOrLd"}, &secondMap};
+BSSimpleList<TESWorldSpace*> second{&selectedWorld, nullptr}, first{&firstWorld, &second};
+TESDataHandler nativeHandler;
 int setInterior, setPosition, loadArea, attached, warnings, finish;
-SLWorldSpace* assigned;
+TESWorldSpace* assigned;
 }
 
+TESDataHandler* g_dataHandler = &nativeHandler;
+void* g_TES = &tes;
 SLDataHandler* g_pSLDataHandler = &handler;
 SLTES* g_pSLTES = &tes;
 unsigned BSStringLength(const char* s) { return std::strlen(s); }
 void FNV_Warning(const char*, ...) { ++warnings; }
-bool SLCell::IsInterior() { return this == &interior; }
-SLWorldSpace* SLCell::GetParentWorldSpace() { return &selectedWorld; }
-int SLCell::GetPosX() { return -12; }
-int SLCell::GetPosY() { return 29; }
-const char* SLWorldSpace::GetEditorID() { return this == &selectedWorld ? "tEsTwOrLd" : "Other"; }
-SLCell* SLWorldSpace::GetCellAtCoords(int x, int y)
+bool TESObjectCELL::IsCellInterior() const { return this == &interior; }
+TESWorldSpace* TESObjectCELL::GetParentWorldSpace() { return &selectedWorld; }
+TESObjectCELL* TESWorldSpace::LoadExteriorCell(int x, int y)
 {
     assert(this == &selectedWorld && x == -12 && y == 29);
     return &exterior;
 }
-bool SLWorldSpaceList::IsEmpty() { return !pItem; }
-SLWorldSpace** SLWorldSpaceList::GetItem() { return &pItem; }
-SLWorldSpaceList* SLWorldSpaceList::GetNext() { return pNext; }
-SLWorldSpaceList* SLDataHandler::GetWorldSpaces() { return &first; }
-SLCell* SLDataHandler::GetCellByName(const char* name)
-{
-    return std::strcmp(name, "Forced") == 0 ? &interior : nullptr;
-}
+BSSimpleList<TESWorldSpace*>* TESDataHandler::GetTESWorldSpaceList() { return &first; }
 SLWorldSpace* SLDataHandler::GetWorldSpaceForCell(const char* name, int* x, int* y)
 {
     if (std::strcmp(name, "TestCell")) return nullptr;
     *x = 3;
     *y = -2;
-    return &selectedWorld;
+    return reinterpret_cast<SLWorldSpace*>(&selectedWorld);
 }
-SLCell* SLDataHandler::GetContainingCell(int x, int y, SLWorldSpace* world, bool create)
+TESObjectCELL* TESDataHandler::GetCellAtGridPosition(int x, int y, TESWorldSpace* world, bool create)
 {
     assert(world == &selectedWorld && x == 3 && y == -2 && !create);
     return &exterior;
 }
-void SLDataHandler::FUN_004650a0(int value) { assert(value == -1); ++finish; }
+void TESDataHandler::SetSaveLoadGameState(int value) { assert(value == -1); ++finish; }
 void SLSky::AttachAllLand3D() { ++attached; }
-void SLTES::AssignWorldSpace(SLWorldSpace* world) { assigned = world; }
+void FnvStartup::SetWorldSpace(void* owner, TESWorldSpace* world) { assert(owner == &tes); assigned = world; }
 void SLTES::SetPosition(SLPoint3*) { ++setPosition; }
-void SLTES::SetInteriorCell(SLCell* cell, SLPoint3*) { assert(cell == &interior); ++setInterior; }
+void SLTES::SetInteriorCell(SLCell* cell, SLPoint3*) { assert(cell == reinterpret_cast<SLCell*>(&interior)); ++setInterior; }
 void SLTES::LoadArea(SLPoint3*, bool full) { assert(full); ++loadArea; }
 SLSky* SLTES::GetSky() { return &sky; }
 
 static void CheckStartCell()
 {
     SLPoint3 pos{1, 2, 3};
-    Main_InitStartCell("Forced", &pos);
+    nativeHandler.arrayInteriorCells[0].item = &interior;
+    firstMap.items[1] = &duplicate;
+    secondMap.items[2] = &exterior;
+    char name[] = "ouTSiDe";
+    assert(!nativeHandler.LookupCellByEditorID(nullptr));
+    assert(nativeHandler.LookupCellByEditorID(name) == &exterior);
+    Main_InitStartCell("foRcED", &pos);
     assert(setInterior == 1 && !setPosition && finish == 1 && !warnings);
     Main_InitStartCell(nullptr, &pos);
     assert(assigned == &selectedWorld && setPosition == 1 && finish == 1);

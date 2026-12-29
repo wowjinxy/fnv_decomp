@@ -59,7 +59,7 @@ def unload(text):
     body = text[start:end]
     body = block(body, 'struct DeletionSaveState\n', 'struct DeletionGameState\n', '')
     body = block(body, 'struct DeletionDataHandler\n', 'struct DeletionQueueMethods\n', '')
-    for decl in ('bool FUN_00440d80()', 'void SetState(bool)', 'bool GetLowestProcessMiddleLow()',
+    for decl in ('bool FUN_00440d80()', 'void SetState(bool)', 'void SetByteAt54(bool)', 'bool GetLowestProcessMiddleLow()',
                  'bool FUN_00425fd0()', 'ReferenceOwner* TESObjectCELL_GetLand()', 'ReferenceManager* FUN_0054ddd0()'):
         body = edit(body, '    ' + decl + ';\n', '')
     body = edit(body, 'void __cdecl BSTaskThread_SetPauseSleepEnabled(bool);', '''\
@@ -67,6 +67,7 @@ void __cdecl BSTaskThread_SetPauseSleepEnabled(unsigned char);
 static_assert(offsetof(TESForm, iFormFlags) == 8);
 static_assert(offsetof(TESObjectCELL, cCellFlags) == 0x24);
 static_assert(offsetof(TESObjectCELL, cCellState) == 0x26);
+static_assert(offsetof(TESObjectCELL, cWaterState) == 0x58);
 static_assert(offsetof(TESDataHandler, bClearingData) == 0x61d);
 static_assert(offsetof(BGSSaveLoadGame, iGlobalFlags) == 0x244);''')
     body = edit(body, '!apCell || apCell->FUN_00440d80()', '!cell || static_cast<const TESForm&>(*cell).IsDeleted()')
@@ -75,6 +76,9 @@ static_assert(offsetof(BGSSaveLoadGame, iGlobalFlags) == 0x244);''')
                 'g_BGSSaveLoadGame->GetSaveGameLoading()', 2)
     body = edit(body, 'DAT_011ddf38->FUN_004623f0(', 'g_BGSSaveLoadGame->SetThreadAllowChanges(', 2)
     body = edit(body, 'apCell->SetState(true);', 'cell->cCellState = 1;')
+    # 46238C and 528773 write the same byte (PC +54). Native CELL has
+    # separate indoor/outdoor data pointers; +54 here is waterHeight.
+    body = edit(body, 'apCell->SetByteAt54(false);', 'cell->cWaterState = 0;')
     body = edit(body, 'apCell->GetLowestProcessMiddleLow()', 'cell->GetLowestProcessMiddleLow()')
     body = edit(body, 'reinterpret_cast<DeletionDataHandler*>(g_dataHandler)->', 'g_dataHandler->')
     body = edit(body, 'apCell->FUN_00425fd0()', 'cell->IsInterior()', 2)

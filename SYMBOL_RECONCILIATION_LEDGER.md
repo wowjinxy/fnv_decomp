@@ -13135,3 +13135,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   CRT, RTTI and standalone Gamebryo passed. 255 combinations duplicate-free;
   eight libraries 5,141; with Gamebryo 5,034. Next: LAND 00536D80.
   Link log SHA256: 7293bc0609c735c93fc405771b6c5c9fa8499ab3404b6ec070aabe688f66417c.
+
+### 2026-12-29: Win32 startup - initial cell selection and water-state reset
+
+* Main 00876DD0 uses the shared handler, world list, exterior load,
+  grid lookup, world assignment and 004650A0 file-buffer update. 00461AE0
+  reads the interior array first, then 00588560 walks loaded cells.
+  Verified +10/+1DC handler fields, world map +30, virtual +130 reads.
+  The 00461C20/005875A0 invalid-coordinate warning has one owner; all
+  97 message bytes and the terminator match 010187A0.
+* 0046238C clears the same water state set at 00528773. Verified the
+  native +58 byte, not the original +54 now occupied by waterHeight.
+  Win32 /Od and /O2 settings and cell unload passed: name precedence,
+  mixed case, null entries, forced interior, grid and file fallbacks,
+  water recheck, save-state and TLS. Controlled file and scene services.
+* Three units; 3,020 strict inputs, 112,446 -> 112,427 unresolved,
+  141,984 -> 141,965 mentions. Startup 769 -> 755; no additions, zero
+  duplicates. LNK1120 remains. CRT, RTTI, standalone Gamebryo and 255
+  combinations passed; archives unaffected, 5,141 / 5,034 combined.
+  Next: 0087724F reads TES +8 (grid, not sky); verify 004BA7D0
+  dependencies before wiring that fallback. 00461CF0 file search and
+  cell transitions remain separate from the loaded-cell lookup.
+  Link log SHA256: c6ccfa3fa9e5d6b3fbc94d05e8883f13944583e582a4cad159dd7b9f8fb411f0.
