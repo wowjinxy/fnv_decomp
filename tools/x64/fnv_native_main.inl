@@ -6,6 +6,7 @@
 #include "fnv_native_controls.h"
 #ifdef _M_IX86
 #include "BSFogProperty.h"
+#include "fnv_win32_sky_roots.h"
 extern NiPointer<BSFogProperty> g_011deb00;
 #endif
 
@@ -68,9 +69,9 @@ namespace fnv_0086c880 {
 struct List86 {
     void FUN_0066b0d0(int);
 };
-extern List86 DAT_011d6e5c, DAT_011deb34, DAT_011deda4, DAT_011ded58, DAT_011dec94;
+extern List86 DAT_011d6e5c, DAT_011ded58, DAT_011dec94;
 #ifndef _M_IX86
-extern List86 DAT_011deb00;
+extern List86 DAT_011deb34, DAT_011deda4, DAT_011deb00;
 #endif
 
 struct Delete86 {
@@ -114,8 +115,13 @@ FUN_0086c160::~FUN_0086c160() {
     FnvInput::Destroy();
     FnvStartup::SetWorldScene(nullptr);
     fnv_0086c880::DAT_011d6e5c.FUN_0066b0d0(0);
+#ifdef _M_IX86
+    g_011deb34 = nullptr;
+    g_011deda4 = nullptr;
+#else
     fnv_0086c880::DAT_011deb34.FUN_0066b0d0(0);
     fnv_0086c880::DAT_011deda4.FUN_0066b0d0(0);
+#endif
     fnv_0086c880::DAT_011ded58.FUN_0066b0d0(0);
 #ifdef _M_IX86
     g_011deb00 = nullptr;

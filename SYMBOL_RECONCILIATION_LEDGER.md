@@ -12147,3 +12147,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions; six-step startup 861 -> 851, no additions or duplicates.
   LNK1120 remains. Next: scene root ownership at 011DEB34/011DEDA4.
   Link log SHA256: d17baead1c29b4250afee619c552bd5957670d4a1ccffd3c74aa9e7e9d65d72d.
+
+### 2026-12-29: Win32 startup - Sky and Weather root ownership
+
+* Matched 0086D590: index 0 gets C46970 (B4-byte BSMultiBoundNode,
+  mode +B0 = 1), index 1 A5ECB0 (AC-byte NiNode, always draw). Both
+  get fixed bound bit 2000 and retain their own names. FA23C0/E0 and
+  FD8E30/40 own the two NiPointers; 54F4F0 only borrows Weather.
+* 00872B00 samples the camera root separately for each translation
+  (558310, 43C490, 440460). Checked compiled creation, settings, sky
+  reads, camera updates, weather getter, shutdown and global lifetime.
+  A first pass included NiPointer too early in the cell unit. Restored
+  the include order and verified no exported method was lost.
+* Five units rebuilt outside the modular set. /Od and /O2 passed
+  sky_roots (real generated paths on instrumented nodes, resampling,
+  slot ownership, replacement and double clear), translate, scene_state,
+  stencil_lifetime and bound_viewers. CRT, 60 descriptors and the
+  14-provider standalone Gamebryo link passed.
+* Strict 3,020 inputs: 113,232 -> 113,212 unresolved, 143,036 -> 143,016
+  mentions; six-step startup 851 -> 843, no additions or duplicates.
+  LNK1120 remains. Next: route 0086CF8B to 00877730 and verify the
+  0063A630 sky receiver, sun glare attachment and shader dependencies.
+  Link log SHA256: 07074be5771ed69ce26f079e85b12a838fbc3aad97ac6be431b49e23dfae95d8.

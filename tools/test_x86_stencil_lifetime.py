@@ -19,7 +19,7 @@ def run():
     assert 'new ::FUN_0049ec80;' in sky and 'new FUN_0049ec80;' in water
     assert 'minY->NiStencilProperty_SetDrawMode( 3);' in ' '.join(water.split())
     settings = sky[sky.index('        obj->SetEnabled(true);', sky.index('new ::FUN_0049ec80;')):]
-    settings = settings[:settings.index('        DAT_011deb34.')]
+    settings = settings[:settings.index('        g_011deb34.m_pObject->AttachProperty(')]
     check('stencil_lifetime', '\n'.join([
         LAYOUT, base, drop,
         definition(dtor, 'void* NiProperty::DestroyAndFree('),
