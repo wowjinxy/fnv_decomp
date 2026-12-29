@@ -11610,3 +11610,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_pause_menu.py passed /Od and /O2 for no menu, all 160 flag combinations, and a controller that swaps or removes the current menu. All four changed units are outside the eight modular libraries. CRT, RTTI and the standalone Gamebryo link passed.
 * Strict Win32 3,020 inputs: 113,919 -> 113,911 unresolved, 143,926 -> 143,918 mentions, six-step startup 1,030 -> 1,029. No additions, zero duplicate names; still LNK1120. Next: reconcile the startup diagnostic buffer and its progress export reader.
   Link log SHA256: 89d376d414d1e0009d36647095944076b5cf4c9c2254c241b11215e029f5debe.
+
+### 2026-12-28: Win32 startup — diagnostic name storage
+
+* 004B4A30 passes the same 260-byte buffer (011C5FA0) to GetUserNameA and the existing 00464F30 string helper; both diagnostic calls use 0040FBE0. Keep the original label, call order and arguments. 0094EE5D/68 test and export that buffer, not the player's character name. Both routines retain identical object code with only the intended relocations changed.
+* test_x86_startup_name.py passed /Od and /O2 with synthetic success, failure, short, long, empty and percent-containing names, checking both diagnostics and export fallback. Neither unit is in the eight modular libraries. CRT, RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,911 -> 113,908 unresolved, 143,918 -> 143,915 mentions, six-step startup 1,029 -> 1,027. No additions or duplicates; still LNK1120. Next: verify shader startup/shutdown guard and converted texture string ownership.
+  Link log SHA256: a5bb2f1e34b3263c1f2c285c3a6298dd253471eb42cbdcbfee4a17e799c1ea01.

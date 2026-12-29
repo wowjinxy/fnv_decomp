@@ -55,6 +55,7 @@ CALLS = {
     'src/fallout_shared/tesscript.cpp': 4,
     'src/fallout_shared/tesscriptfunctions.cpp': 4,
     'src/fallout_shared/tesspelllist.cpp': 4,
+    'src/staging/blk_004a0000_od.cpp': 2,
     'src/staging/blk_00540000_od.cpp': 2,
     'src/staging/blk_00ec0000_od.cpp': 1,
 }
@@ -70,6 +71,7 @@ OTHER_NAMES = {
     'src/fallout/interface/fovatseffectmanager_od_variant.cpp': ('VDebugPrint', 1),  # 0080049F
     'src/fallout/magic/magicballprojectile.cpp': ('SaveLog', 2),  # 008CE3B0
     'src/fallout_shared/tesspelllist.cpp': ('SaveSizeDebugPrint', 2),  # 0048D8F0
+    'src/staging/blk_004a0000_od.cpp': ('B4A30Log', 2),  # 004B4A66, 004B4A99
 }
 
 FORMATS = {
@@ -122,9 +124,26 @@ def save_messages(text, path):
     return text
 
 
+def startup_name(text, path):
+    header = '#include "fnv_win32_startup_name.h"\n'
+    if path == 'src/staging/blk_004a0000_od.cpp':
+        text = edit(text, 'extern char g_acB4A30ComputerName[];', 'char FnvStartup::UserName[260]{};')
+        text = edit(text, 'g_acB4A30ComputerName', 'FnvStartup::UserName', 2)
+        text = edit(text, 'unsigned long ulSize = 260;\n    if (GetUserNameA(',
+                    'unsigned long ulSize = sizeof(FnvStartup::UserName);\n    if (GetUserNameA(')
+    elif path == 'src/fallout/ai/playercharacter.cpp':
+        # 0094EE5D reads the first byte; 0094EE68 passes the very same buffer.
+        text = edit(text, 'extern char xg_PlayerName[];\n', '')
+        text = edit(text, 'xg_PlayerName', 'FnvStartup::UserName', 2)
+    else:
+        return text
+    return header + text
+
+
 def port_program_flow(text, path):
     if path not in CALLS:
         return text
+    text = startup_name(text, path)
     if path == 'src/fallout_shared/pathfinding/pathfind.cpp':
         # 006D5490 passes floats on the stack, not promoted varargs.
         for kind, name, count in (('FUN_006abbb0', 'TracePath', 3), ('RouteEdge', 'TraceEdge', 1)):
