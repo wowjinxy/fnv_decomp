@@ -11824,3 +11824,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 255 library combinations duplicate-free. Eight libraries 5,317 -> 5,305; with Gamebryo 5,210 -> 5,198. In all 128 BSShader subsets seven previously untyped imports now use the real signatures supplied by full-game staging unit 2756.
 * Strict 3,020 inputs: 113,549 -> 113,527 unresolved, 143,471 -> 143,445 mentions, no additions, zero duplicates, LNK1120. Startup 909 -> 908: removed 15 and exposed 14 existing full-link dependencies through real callback relocations (pass tree, alpha sorting, pass groups, shader selection, submission and state locks). Next: resolve the shared alpha blend state and lock owners.
   Link log SHA256: e74d242f1217e983c83dc62c746f343e24acfe47efa0f7320af21ad86883b5ca.
+
+### 2026-12-29: Win32 startup - alpha blend and color write locks
+
+* PC 00B97FA0 submits state 27, not depth enable; 00B98380 submits state 168. Use the existing native render-state bridge and 00B97C10 tables. The restores subtract from counts 6 and 16 before submitting, distinct from Z enable/write (0/1, 00714A40/60).
+* Rebuilt 11 units. The 44 compiled state calls in 28 routines kept their per-routine order (17 blend, 12 color, 4 Z, 11 Z write). Verified the IDs and argument widths in the setters. Od/O2 tests passed for nested and independent locks, the water pass draw boundary, restore order, and full mask payloads. DX9 bridge smoke, callbacks, RTTI, CRT and standalone Gamebryo passed; no game frame tested.
+* All 255 combinations duplicate-free with no new dependencies. Eight libraries 5,305 -> 5,295; with Gamebryo 5,198 -> 5,188.
+* Strict 3,020 inputs: 113,527 -> 113,497 unresolved, 143,445 -> 143,405 mentions, six-step startup 908 -> 904. No additions, zero duplicates; still LNK1120. Next: accumulator batch rendering and sort dispatch.
+  Link log SHA256: c390e7d986923355e2f78559c34b05b727ced7c42c0c412d8d8b30a8775a1795.
