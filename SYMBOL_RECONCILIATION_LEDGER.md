@@ -12538,3 +12538,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   constructed by 00AD90E0 and cleaned up by 00AD93F0. Do not route the
   getter to the empty class in the reconstructed 00AD9060.
   Link log SHA256: acd82cd142d73058e81cfb1879bf347e84503e65b781807556ef4ffa52f02c72.
+
+### 2026-12-29: Win32 startup - audio manager singleton and lifetime
+
+* Replaced the one-byte shell at 00AD9060 with one function-local
+  BSAudioManager (PC 011F6EF0, 188h bytes, FDBFD0 exit callback).
+  Kept the current GetRandomGenerator spelling distinct from the
+  unrelated random generator. All 94 existing getter call relocations
+  remain, plus three previously using the shell; one native owner.
+* 00AD90E0 / 00AD93F0: direct manager fields, two message queues,
+  three stacks, four distinct tables of 37 buckets, five locks,
+  two additional pooled lists. Confirmed the seven policy slots:
+  00A0D7C0 recycles nodes without deleting payloads, 00AE8EF0 first
+  releases the moving reference. 00AE91F0 unlinks before release.
+  Kept the thread and pause array in Shutdown, not the destructor.
+  Replaced 63 private casts inside 00ADF080 with the real members.
+* All 13 files compiled with layout checks. Queue /Od and /O2 ran
+  production singleton, ctor and dtor, tested bucket collisions,
+  replacement, removal during iteration, cleanup order and allocation
+  sizes after free. Audio/Main exercised the actual manager lifetime;
+  the fixture still owns thread and pause cleanup. Audio/Core, layout
+  negatives, sound lists, fades, player reset, CRT, RTTI and Gamebryo
+  base passed. This is not a worker thread or device playback test.
+* Used the same native raw allocator as the message stack. No new names
+  or duplicates across 255 combinations; 128 improved. Eight libraries
+  5,251 -> 5,233; combined 5,144 -> 5,126. Strict 3,020 inputs:
+  112,961 -> 112,944 unresolved, 142,660 -> 142,632 mentions;
+  808 -> 807 startup with no additions or duplicates. Still LNK1120.
+  Next: 00AD7230 starts or suspends the worker, not a full stop.
+  Link log SHA256: 7d36cb86d2cef02850b6e4e8fc88438f785ee75cac0ef91e8faa972f6d1e44a3.

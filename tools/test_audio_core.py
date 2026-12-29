@@ -70,7 +70,8 @@ def run(cl, env, sources, out):
                            (out, sources / 'include', sources / 'src/bsaudio', sources / 'src/bscore'),
                            cxx=True, options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4201', '/wd4099'))
     image = out / 'audio-core-smoke.exe'
-    subprocess.run([cl, '/nologo', '/EHsc', '/MT', '/std:c++17', '/I' + str(sources / 'include'),
+    subprocess.run([cl, '/nologo', '/EHsc', '/MT', '/std:c++17', '/Zc:sizedDealloc-', '/I' + str(sources / 'include'),
+                    str(ROOT / 'tools/x64/fnv_native_allocator.cpp'),
                     str(sources / 'src/bscore/console/bsthread_console.cpp'), str(test),
                     '/Fe:' + str(image), '/link', '/INCREMENTAL:NO', '/MACHINE:X86'],
                    cwd=out, env=env, check=True)

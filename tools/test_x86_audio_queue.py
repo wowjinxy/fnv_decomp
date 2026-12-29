@@ -13,19 +13,27 @@ from x86_audio_fade import HANDLES, MANAGER
 
 
 PARTS = {
-    'src/bsaudio/bsaudiomanager.cpp': ('SoundMessageRecord* BSAudioManager::AudioMessageStack_Pop(',),
-    MANAGER: ('bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
+    'src/bsaudio/bsaudiomanager.cpp': ('SoundMessageRecord* BSAudioManager::AudioMessageStack_Pop(',
+                                     'BSAudioManager& BSAudioManager::GetRandomGenerator('),
+    MANAGER: ('template <class T> inline NiPointer<T>::NiPointer()',
+              'template <class T> inline NiPointer<T>::NiPointer(T* pkNew)',
+              'template <class T> inline NiPointer<T>::NiPointer(const NiPointer& rhs)',
+              'template <> inline NiPointer<NiAVObject>::~NiPointer()',
+              'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(T* pkNew)',
+              'BSAudioManager::BSAudioManager()', 'BSAudioManager::~BSAudioManager()',
+              'bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
               'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
               'bool BSAudioManager::BSAudioManager_Release('),
     HANDLES: ('bool BSSoundHandle::Stop(',),
     'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release(',),
-    'src/bscore/bsmap_h_unit.cpp': ('bool BSUIntPointerMap::GetAt(',),
+    'src/bscore/bsmap_h_unit.cpp': ('bool BSUIntPointerMap::GetAt(',
+                                   'BSUIntPointerMap::Entry* BSUIntPointerMap::GetFirstPos(',
+                                   'void BSUIntPointerMap::GetNext('),
 }
 
 PREFIX = r'''
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
-#define FNV64_NIPOINTER_INLINE_BODIES
 #include <windows.h>
 #include <cassert>
 #include <initializer_list>
@@ -58,16 +66,20 @@ void NiObjectGarbage_Add(NiRefObject*) { assert(false); }
 #include "fnv_audio_message_stack.inl"
 
 static CritSecA* activeLock;
-// Supply only the singleton lookup; exercise both actual handle methods.
-static BSAudioManager* current;
-static int lookups;
-BSAudioManager& BSAudioManager::GetRandomGenerator() { ++lookups; return *current; }
 BSSoundHandle::BSSoundHandle() : iSoundID(~0u), bAssumeSuccess(true), eState(ASSUMED_STATE_PLAYING) {}
 BSSoundHandle::~BSSoundHandle() = default;
 static SoundMessageRecord* watched;
 static NiAVObject *oldObject, *incoming;
+static BSAudioManager* destroying;
+static NiAVObject* owned;
 void NiRefObject::DecRef()
 {
+    if (this == owned) {
+        const auto& map = destroying->MovingRefrList;
+        assert(map.count == 1 && !map.buckets[8]);
+        assert(!destroying->CacheLoadTaskList.m_pkHead && !destroying->CachedSoundList.m_pkHead);
+        assert(destroying->SoundStateMap.count == 1 && destroying->FreeMessages.iCount == 1);
+    }
     if (this == oldObject) {
         assert(watched->sceneObject == oldObject && incoming->refs == 4);
         assert(watched->type == 26 && watched->vector[0] == 0);
@@ -78,26 +90,75 @@ void NiRefObject::DecRef()
     assert(refs > 0);
 }
 
-BSAudioManager::BSAudioManager() : iMessageListIndex(0), iMessageProcessingListIndex(1)
-{
-    activeLock = reinterpret_cast<CritSecA*>(MessageCritSection);
-    InitializeCriticalSection(activeLock);
-    InitializeCriticalSection(reinterpret_cast<CritSecA*>(StateCritSection));
-}
-BSAudioManager::~BSAudioManager()
-{
-    auto* state = reinterpret_cast<CritSecA*>(StateCritSection);
-    assert(Messages[0].Empty() && Messages[1].Empty() && !FreeMessages.iCount);
-    assert(!state->RecursionCount && !activeLock->RecursionCount);
-    DeleteCriticalSection(state);
-    DeleteCriticalSection(activeLock);
-}
 '''
 
 TEST = r'''
+#include "fnv_win32_audio_map.inl"
+
+static void checkMaps()
+{
+    NiAVObject x, y;
+    AudioSoundInfo info{};
+    void* tables[4];
+    {
+        BSAudioManager local;
+        BSUIntPointerMap* maps[] = {&local.SoundList, &local.SoundStateMap,
+                                    &local.StateUpdateMap, &local.MovingRefrList};
+        for (unsigned i = 0; i < 4; ++i) {
+            auto* map = maps[i];
+            assert(map->bucketCount == 37 && !map->count && !map->GetFirstPos());
+            tables[i] = map->buckets;
+            assert(FnvMemory::Size(tables[i]) >= 37 * sizeof(void*));
+            for (unsigned j = 0; j < i; ++j)
+                assert(tables[i] != tables[j]);
+        }
+        local.SoundStateMap.SetAt(4, &info);
+        auto& refs = local.MovingRefrList;
+        refs.SetAt(8, &x);
+        refs.SetAt(45, &y);
+        assert(x.refs == 2 && y.refs == 2 && refs.count == 2);
+        refs.SetAt(8, &y);
+        assert(x.refs == 1 && y.refs == 3);
+        {
+            auto* pos = refs.GetFirst();
+            NiPointer<NiAVObject> value;
+            unsigned key;
+            refs.GetNext(pos, key, value);
+            assert(key == 45 && value.m_pObject == &y && pos);
+            assert(refs.RemoveAt(45) && !refs.RemoveAt(45));
+            refs.GetNext(pos, key, value);
+            assert(key == 8 && !pos && value.m_pObject == &y);
+            assert(!refs.GetAt(45, value) && value.m_pObject == &y);
+        }
+        assert(y.refs == 2);
+        local.CacheLoadTaskList.Push(nullptr);
+        local.CachedSoundList.Push(nullptr);
+        local.FreeMessages.Push(SoundMessageRecord::Allocate());
+        destroying = &local;
+        owned = &y;
+    }
+    destroying = nullptr;
+    owned = nullptr;
+    assert(x.refs == 1 && y.refs == 1);
+    for (auto* table : tables)
+        assert(!FnvMemory::Size(table));
+}
+
 int main()
 {
-    BSAudioManager manager;
+    checkMaps();
+    auto& manager = BSAudioManager::GetRandomGenerator();
+    assert(&manager == &BSAudioManager::GetRandomGenerator());
+    assert(!manager.pUpdateThread && !manager.pPauseEntries && !manager.iPauseListSize);
+    assert(manager.iNextID == 1 && !manager.iMessageListIndex && manager.iMessageProcessingListIndex == 1);
+    assert(!manager.bIgnoreGlobalTimeMultiplier && !manager.fMasterVolume && !manager.fRadioSecondaryVolume);
+    activeLock = reinterpret_cast<CritSecA*>(manager.MessageCritSection);
+    for (auto* bytes : {manager.MessageCritSection, manager.StateCritSection, manager.CacheCritSection,
+                        manager.ProcessingCritSection, manager.CacheLoadTaskCritSection}) {
+        auto* lock = reinterpret_cast<CritSecA*>(bytes);
+        assert(TryEnterCriticalSection(lock));
+        LeaveCriticalSection(lock);
+    }
     auto& free = manager.FreeMessages;
     auto& a = manager.Messages[0];
     auto& b = manager.Messages[1];
@@ -114,19 +175,16 @@ int main()
 
     // IsPlaying short-circuits; a collision in the same bucket must not.
     AudioSoundInfo info{7, 0, 0, 0, 0, true};
-    BSUIntPointerMap::Entry hit{nullptr, 7, &info};
-    BSUIntPointerMap::Entry* buckets[] = {&hit};
-    manager.SoundStateMap.bucketCount = manager.SoundStateMap.count = 1;
-    manager.SoundStateMap.buckets = buckets;
+    manager.SoundStateMap.SetAt(7, &info);
     free.bBottomless = true;
     assert(manager.BSAudioManager_Play(7, true) && a.Empty());
-    assert(manager.BSAudioManager_Play(8, true));
+    assert(manager.BSAudioManager_Play(44, true));
     assert(a.m_kItemCount.m_uiCount == 2 && b.Empty());
     assert(a.m_pkHead->m_pkNext == a.m_pkTail && a.m_pkTail->m_pkPrev == a.m_pkHead);
     auto* loop = a.PopFront();
     auto* play = a.PopFront();
     assert(loop->type == 0x2d && play->type == 1);
-    assert(loop->id == 8 && play->id == 8 && !loop->argument1 && !loop->argument2);
+    assert(loop->id == 44 && play->id == 44 && !loop->argument1 && !loop->argument2);
     assert(!play->sceneObject && !play->vector[0] && !play->vector[1] && !play->vector[2]);
     free.Push(play);
     free.Push(loop);
@@ -158,16 +216,16 @@ int main()
         delete play;
     }
     assert(next.refs == 1 && next.acquired == next.released);
-    current = &manager;
+    assert(manager.SoundStateMap.RemoveAt(7));
     BSSoundHandle handle;
-    assert(!handle.Stop() && !handle.Release() && !lookups);
+    assert(!handle.Stop() && !handle.Release() && b.Empty());
     assert(handle.eState == BSSoundHandle::ASSUMED_STATE_PLAYING);
     const unsigned id = 0x80000042;
     handle.iSoundID = id;
     assert(!handle.Stop() && handle.iSoundID == id);
     assert(handle.eState == BSSoundHandle::ASSUMED_STATE_STOPPED);
-    assert(handle.Release() && handle.iSoundID == ~0u && lookups == 2);
-    assert(!handle.Release() && lookups == 2 && a.Empty());
+    assert(handle.Release() && handle.iSoundID == ~0u);
+    assert(!handle.Release() && a.Empty());
     for (unsigned type : {4u, 0x26u}) {
         auto* msg = b.PopFront();
         assert(msg && msg->type == type && unsigned(msg->id) == id);
@@ -178,6 +236,8 @@ int main()
     audio.bInitialized = false;
     handle.iSoundID = id;
     assert(!handle.Stop() && handle.Release() && handle.iSoundID == ~0u && b.Empty());
+    assert(!activeLock->RecursionCount && !reinterpret_cast<CritSecA*>(manager.StateCritSection)->RecursionCount);
+    assert(a.Empty() && !free.iCount);
     assert(FnvMemory::Context() == 53);
     FnvMemory::SetContext(saved);
 }

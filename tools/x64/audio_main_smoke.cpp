@@ -7,6 +7,7 @@
 #endif
 #include <windows.h>
 #include <intrin.h>
+#include "fnv_x64.h"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -28,13 +29,6 @@ static_assert(offsetof(BSAudioManagerThread, waiting48) == 0x48);
 // Fixture boundaries: no live scene objects, no worker execution, empty cache.
 void NiObjectGarbage_Add(NiRefObject*) { std::abort(); }
 unsigned BSAudioManagerThread::ThreadProc() { std::abort(); }
-BSAudioManager::BSAudioManager()
-    : iWeatherFlags(17), pUpdateThread(nullptr), fMasterVolume(-1), pPauseEntries(nullptr), iPauseListSize(0) {}
-BSAudioManager::~BSAudioManager()
-{
-    delete pUpdateThread;
-    delete[] pPauseEntries;
-}
 
 static unsigned flushes, warnings;
 void BSAudioManager::AddToCache(BSGameSound* sound)
@@ -44,7 +38,9 @@ void BSAudioManager::AddToCache(BSGameSound* sound)
 }
 extern "C" void __cdecl Warning_005b5e40(const char*, int) { ++warnings; }
 
+using CritSecA = CRITICAL_SECTION;
 #include "audio_main_bodies.inl"
+#include <fnv_win32_audio_map.inl>
 
 static void writeIni(const char* path, const char* values)
 {
@@ -110,7 +106,10 @@ int main()
     checkSettings();
     HANDLE done, work;
     {
-        BSAudioManager mgr;
+        // Model zero-filled singleton storage, then seed the disabled path.
+        static BSAudioManager mgr;
+        mgr.iWeatherFlags = 17;
+        mgr.fMasterVolume = -1;
         mgr.BSAudioManager_Initialize();
         assert(!mgr.pUpdateThread && !mgr.pPauseEntries && !mgr.iPauseListSize);
         assert(mgr.iWeatherFlags == 17 && mgr.fMasterVolume == -1);
@@ -142,6 +141,11 @@ int main()
         work = mgr.pUpdateThread->workSemaphore3c.semaphore;
         assert(done && work && done != work);
         assert(WaitForSingleObject(done, 0) == WAIT_TIMEOUT && WaitForSingleObject(work, 0) == WAIT_TIMEOUT);
+        // These resources belong to Shutdown, not the manager destructor.
+        delete mgr.pUpdateThread;
+        mgr.pUpdateThread = nullptr;
+        delete[] mgr.pPauseEntries;
+        mgr.pPauseEntries = nullptr;
     }
     DWORD flags;
     for (auto handle : {done, work})

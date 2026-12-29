@@ -19,7 +19,12 @@ PARTS = {
         'BSAudioManagerThread::BSAudioManagerThread()', 'BSAudioManagerThread::~BSAudioManagerThread()',
         'bool BSAudioManager::HasMatchingEntry(', 'bool BSAudioManager::AddSlot(',
         'bool BSAudioManager::ClearPausedType('),
-    'src/bsaudio/bsaudiomanager_ob1_variant.cpp': ('void BSAudioManager::BSAudioManager_Initialize(',),
+    'src/bsaudio/bsaudiomanager_ob1_variant.cpp': (
+        'inline void NiRefObject::AcquireReference(', 'inline void NiRefObject::DecRef(',
+        'template <class T> inline NiPointer<T>::NiPointer()',
+        'template <> inline NiPointer<NiAVObject>::~NiPointer()',
+        'BSAudioManager::BSAudioManager()', 'BSAudioManager::~BSAudioManager()',
+        'void BSAudioManager::BSAudioManager_Initialize('),
 }
 
 

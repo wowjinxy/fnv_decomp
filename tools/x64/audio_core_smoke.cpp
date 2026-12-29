@@ -11,6 +11,18 @@
 #include <initializer_list>
 #include "bsrandom_decls.h"
 #include "fnv_native_pointer_pool.inl"
+#define FNV64_NIPOINTER_INLINE_BODIES
+#include "NiPointer.h"
+// This test never inserts a scene reference.
+class NiRefObject {
+public:
+    void IncRefCount() { std::abort(); }
+    void DecRefCount() { std::abort(); }
+    void DecRef() { std::abort(); }
+    void AcquireReference() { std::abort(); }
+};
+class NiAVObject : public NiRefObject {};
+#include "fnv_win32_audio_map.inl"
 
 using CritSecA = CRITICAL_SECTION;
 #include "audio_core_bodies.inl"
@@ -40,6 +52,8 @@ static void checkQueries()
     using Entry = BSUIntPointerMap::Entry;
     Entry tail{nullptr, 5, &second}, head{&tail, 1, &first}, last{nullptr, 3, nullptr};
     Entry* buckets[] = {nullptr, &head, nullptr, &last};
+    auto* owned = map.buckets;
+    const auto capacity = map.bucketCount;
     map.bucketCount = 4;
     map.buckets = buckets;
     map.count = 3;
@@ -56,7 +70,7 @@ static void checkQueries()
         assert(manager.BSAudioManager_GetDuration(id) == 0);
         assert(manager.BSAudioManager_GetSoundType(id) == 0);
     }
-    void* value = &second;
+    AudioSoundInfo* value = &second;
     assert(!map.GetAt(9, value) && value == &second);
     auto* pos = map.GetFirstPos();
     for (auto* expected : {&head, &tail, &last}) {
@@ -66,6 +80,9 @@ static void checkQueries()
         assert(key == expected->m_key && value == expected->m_val);
     }
     assert(!pos);
+    map.bucketCount = capacity;
+    map.buckets = owned;
+    map.count = 0;
 }
 
 int main()
