@@ -26,7 +26,7 @@ using AudioCallback = void (*)();
 #include "fnv_win32_audio_lookup.h"
 bool GetSoundPathAndFlags(unsigned, char*, unsigned*, TESSound**) { return false; }
 bool FalloutAudio::ResolveSoundName(const char*, char*, unsigned*, void**) { return false; }
-void FindDialogueFile() {}
+bool __cdecl FindDialogueFile(char*) { return false; }
 class BSSoundHandle;
 unsigned __cdecl ApplySoundFormToGameSound(BSSoundHandle*, void*, unsigned*) { return 0; }
 void FalloutRadio_RadioSynchPaused() {}

@@ -13384,3 +13384,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: 005E3630 random filename callback, its two file-list
   branches, count, chosen-item lifetime and directory hash.
   Link log SHA256: bfa813d40cba6b5df78aee4f0e15c4b4604239ec2508b3bd7b70833dd76616bd.
+
+### 2026-12-29: Win32 startup - random sound filenames
+
+* 0086CE70 registers 005E3630 at BSAudio +28 (0061CC40). Keep the
+  archive-only WAV path separate from the wildcard OGG then WAV path.
+  Share BSSystem's FileMatchList and allocation convention. Count
+  non-null items, decrement the choice per node, copy the selection
+  before freeing the strings, then clear nodes and delete the head.
+  Retire the local char-list deleting destructor use, not a provider.
+* 011CAF04, 011CAF2C, 011CAF36 are zero-fill storage referenced
+  only by this routine. 005E37B4 calls the BSGameSound hash. Keep
+  signed last-index loads and 005E3852 modulo without increment.
+  005ECC89/005ED129 in FootIK/LookIK also call 00406D30; point
+  those copies at CRT strcpy_s. Their instruction bytes and startup's
+  were unchanged. File finder retains its existing object definitions.
+* /Od and /O2: actual wildcard finder and filename body with controlled
+  archive/directory inputs and recorded allocations. Empty, fallback,
+  two choices, retry and cleanup passed. System callback, sound lookup
+  and settings also passed. Actual archive population and directory
+  collection still have unresolved dependencies.
+* Three Win32 units; rebuilt 23-member BSSystem, all 255 combinations
+  duplicate-free with unchanged affected unresolved sets. Eight 5,141,
+  combined 5,034. Gamebryo 0/0, CRT/RTTI passed. Strict 3,020 inputs:
+  112,272 -> 112,264 unresolved (141,759 -> 141,749 mentions);
+  startup 739 -> 738, no additions, zero duplicates. LNK1120.
+  Next: trace the 00483A00 editor-ID lookup and database owner.
+  Link log SHA256: 0864c3a5bd6b6ae02d6db7bc64f16fa924a4967c3ae823f55b56b54b072219f5.
