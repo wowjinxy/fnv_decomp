@@ -11,13 +11,41 @@ struct PointerPool
 {
     static constexpr unsigned kBlockSize = 2048;
     struct alignas(void*) Slot { unsigned char storage[3 * sizeof(void*)]; };
-    struct Block { Block* previous; Slot slots[kBlockSize - 1]; };
+    struct Block {
+        Block* previous;
+#if defined(_M_IX86)
+        // 0043A080: the entire first 12-byte slot is the block header.
+        void* reserved[2];
+#endif
+        Slot slots[kBlockSize - 1];
+    };
+#if defined(_M_IX86)
+    static_assert(offsetof(Block, slots) == 12 && sizeof(Block) == 2048 * 12);
+#endif
     struct Link { Link* next; void* data; };
 
     std::mutex lock;
     Block* blocks = nullptr;
     Link* free = nullptr;
 
+#if defined(_M_IX86)
+    // 00A8A200: walk the block headers, never the recycled node chain.
+    // SDM has quiesced pool users. The exit destructor can run afterwards.
+    void Shutdown()
+    {
+        auto* block = blocks;
+        while (block)
+        {
+            auto* next = block->previous;
+            delete block;
+            block = next;
+        }
+        free = nullptr;
+        blocks = nullptr;
+    }
+
+    ~PointerPool() { Shutdown(); }
+#else
     ~PointerPool()
     {
         while (blocks)
@@ -27,10 +55,15 @@ struct PointerPool
             delete last;
         }
     }
+#endif
 
     void Grow()
     {
+#if defined(_M_IX86)
+        blocks = new Block{blocks, {}, {}};
+#else
         blocks = new Block{blocks, {}};
+#endif
         for (unsigned i = kBlockSize - 1; i != 0; --i)
             ReturnSlot(blocks->slots[i - 1].storage);
     }
@@ -90,3 +123,6 @@ PointerPool& FormPointerPool()
 template<> void* NiTPointerAllocator<unsigned>::Allocate() { return FormPointerPool().Allocate(); }
 template<> void NiTPointerAllocator<unsigned>::Deallocate(void* item) { FormPointerPool().Deallocate(item); }
 template<> void NiTPointerAllocator<unsigned>::DeallocateChain(void* first) { FormPointerPool().DeallocateChain(first); }
+#if defined(_M_IX86)
+template<> void NiTAbstractPoolAllocator<unsigned>::_SDMShutdown() { FormPointerPool().Shutdown(); }
+#endif

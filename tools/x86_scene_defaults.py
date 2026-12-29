@@ -250,6 +250,38 @@ NiPoint3* NiGeometry::GetVertices()
                      '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
         text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
     elif path == SDM:
+        # 00A8A200 releases the blocks owned by the BSCore pointer allocator.
+        # 00A8A240 is a second pool: same first-word links, no shared lock.
+        text = block(text, 'struct MM\n{\n    void __thiscall _DeallocateAlias(void*);',
+                     'struct FUN_00a8f730\n', '''#include "NiTAbstractPoolAllocator.h"
+// @fnv 0x00a8a200
+void NiTAbstractPoolAllocator_unsigned_int__SDMShutdown()
+{
+    NiTAbstractPoolAllocator<unsigned>::_SDMShutdown();
+}
+
+namespace fnv_single_thread_pool {
+    using Node = NiTAbstractPoolAllocator<unsigned>::AllocNode;
+    Node* blocks = nullptr; // 011F6034
+    Node* freeHead = nullptr; // 011F6038
+}
+
+// @fnv 0x00a8a240
+void NiTAbstractPoolAllocatorSingleThread_unsigned_int__SDMShutdown()
+{
+    using namespace fnv_single_thread_pool;
+    for (Node* block = blocks; block; )
+    {
+        Node* next = block->m_pkNext;
+        ::operator delete(block);
+        block = next;
+    }
+    freeHead = nullptr;
+    blocks = nullptr;
+}
+
+''')
+        text = edit(text, 'void __cdecl NiTAbstractPoolAllocatorSingleThread_unsigned_int__SDMShutdown();\n', '')
         text = block(text, 'struct FUN_00a928b0_shell\n', 'void __cdecl NiGlobalStringTable__SDMShutdown();',
                      '#include "nitextureeffect.h"\n')
         text = edit(text, 'FUN_00a928b0_shell::NiTextureEffect__SDMShutdown();', 'NiTextureEffect::ShutdownNames();')
