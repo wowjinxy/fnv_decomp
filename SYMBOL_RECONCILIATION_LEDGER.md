@@ -11497,3 +11497,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 26 Win32 objects rebuilt, all external definitions retained. Matched 59 HDR, 23 transparency and 9 blur references by function before and after. All 64 output combinations, low shader model overrides and shader cache selection passed /Od and /O2. CRT, RTTI and standalone Gamebryo passed. Rebuilt BSShader, 255 combinations duplicate-free; eight libraries 5,397 -> 5,386 and combined 5,290 -> 5,279.
 * Strict Win32 3,020 inputs: 114,236 -> 114,208 unresolved, 144,333 -> 144,292 mentions, six-step startup 1,091 -> 1,085. No additions, zero duplicates, still LNK1120. Next: the texture format table, refraction and shadow counts.
   Link log SHA256: d3363f584c46620bc16eb9a6ae9fe519d163dd028c2515010530b5c8921c975f.
+
+### 2026-12-28: Win32 startup — renderer capabilities, refraction and shadow state
+
+* The PC renderer at 004DA670 probes fifteen texture formats. Its writes and the 00B6D5E0 switch read the same byte array at 011F9194. Retain the format-50 fallthrough to 34, the flag-8 bypass and format-36 fallback to 113. Connect the existing signed maximum, buffer-type getter, byte refraction accessors (004DC090/004DC0A0) and 004DC100 shadow limit setter. BSShader owns the count and separate next index, as well as the option bytes.
+* All seven units rebuilt with no lost external definitions. Confirmed the compiled texture reads still address slots 0 through 14 in order. Shader options, render passes and shader state passed /Od and /O2, including all 32,768 capability combinations, 256 refraction values and independent shadow reset. CRT, RTTI and standalone Gamebryo passed. Rebuilt BSShader; all 255 combinations duplicate-free, no new unresolved names. Eight libraries 5,386 -> 5,368; combined 5,279 -> 5,261.
+* Strict Win32 3,020 inputs: 114,208 -> 114,175 unresolved, 144,292 -> 144,259 mentions, six-step startup 1,085 -> 1,075. No additions, zero duplicates; still LNK1120. Next: verify the viewport shared by renderer setup and scene cameras.
+  Link log SHA256: da09e5579fb4e32a6fdb89a3e2a30fb7c87ca84537ba71a615c776719c3f4425.
