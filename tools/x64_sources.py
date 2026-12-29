@@ -171,6 +171,7 @@ from x86_face_access import face_access
 from x86_scrap_manager import scrap_manager
 from x86_cell_eviction import cell_eviction
 from x86_cell_process import cell_process
+from x86_cell_effects import cell_effects
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1746,6 +1747,7 @@ def port_source(source, relative, arch='x64'):
         result = scrap_manager(result, relative)
         result = cell_eviction(result, relative)
         result = cell_process(result, relative)
+        result = cell_effects(result, relative)
     return result
 
 

@@ -13000,3 +13000,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: match both cell effect lists and handoff
   to the garbage collector at 9740A0 without masking its queue needs.
   Link log SHA256: 24e13c86e453f866144e465012490dc6c5fdcd35251916443de5c8f586aa5951.
+
+### 2026-12-29: Win32 startup - cell effect cleanup
+
+* 4622F6 uses the same ProcessLists (011E0E80) as 468699. Drop the
+  alternate queue declaration, not the real g_processLists dependency.
+  Match all 13 calls to 96D470; forward the object and level to the
+  mobile list at +04. 9740A0 walks the two effect lists at +58/+60,
+  clears the matching cell (+0C) before 868490, and removes the node
+  after the collector has taken a reference. Six matching Add calls.
+* Keep the smart-pointer list instantiation in BSTempEffect: a BSCore
+  trial added NiRefObject dependencies to eight small combinations.
+  Final four objects are outside the archives. All 255 combinations
+  duplicate-free, eight libraries 5,145 and with Gamebryo 5,038.
+* /Od and /O2: both TLS paths with controlled queues, release order,
+  adjacent/head/tail removals and nonmatching cells, cell unload,
+  cell process, projectiles and process phases passed. Real collector
+  queues, TLS and lock remain unresolved. CRT, RTTI and 14-provider
+  Gamebryo checks passed. Next: verify the 551480 cell extra-data path.
+* Strict 3,020 inputs: 112,555 -> 112,542 unresolved, 142,152 ->
+  142,138 mentions; startup 777 -> 775. No additions or duplicates.
+  LNK1120 remains.
+  Link log SHA256: c3765f11df9787032eb8ca8b5b1c236fc7ea987cb661a8f26329dd52c93e039e.

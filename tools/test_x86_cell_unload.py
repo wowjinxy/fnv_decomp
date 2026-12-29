@@ -73,9 +73,9 @@ struct PlayerCharacter {
     int hours;
     bool IsSleepingOrResting();
 } player, *_g_thePlayer = &player;
-struct DeletionQueueMethods {
-    void ProcessLists_RemoveTempEffectsForCell(DeletionObject*) { events += 'E'; }
-} DAT_011e0e80;
+struct ProcessLists {
+    void RemoveTempEffectsForCell(TESObjectCELL*) { events += 'E'; }
+} g_processLists;
 struct TESObjectCELL : DeletionObject, TESForm {
     unsigned char cCellState;
     bool interior;
