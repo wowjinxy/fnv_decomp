@@ -65,7 +65,47 @@ static_assert(offsetof(InterfaceManager, uiCurrentMode) == 0x0C);
     return CLOCK + text
 
 
+def shader_state(text, path):
+    manager = 'src/bsshader/bsshadermanager.cpp'
+    if path == 'src/bsshader/bsshader.cpp':
+        text = edit(text, 'extern char DAT_011f9200[260];\n', '')
+        text = edit(text, 'extern char DAT_011f9308[260];\n', '')
+        text = edit(text, 'extern const unsigned char DAT_010bc860[];',
+                    r'const char DAT_010bc860[] = "cache:\\";')
+        text = edit(text, '(const char*)DAT_010bc860', 'DAT_010bc860', 2)
+    elif path == 'src/bsshader/bsshaderlightingproperty.cpp':
+        text = edit(text, 'extern bool DAT_011f91de;\n', '')
+    elif path in (manager, 'src/bsshader/bsshadermanager_od_variant.cpp',
+                  'src/staging/blk_00b80000_o2.cpp', 'src/staging/blk_00b40000_o2.cpp',
+                  'src/fallout/misc/main.cpp'):
+        # Only the 011F91EC callback; don't change the adjacent file or timer callbacks.
+        decl, = [line for line in text.splitlines() if line.startswith('extern ') and
+                 'BSShaderManager_pObjectTypeCallback' in line and '0x011f91ec' in line]
+        text = edit(text, decl + '\n', '')
+        if path == manager:
+            text = '''char DAT_011f9200[260];
+char DAT_011f9308[260];
+bool DAT_011f91de;
+unsigned char DAT_011f91dd;
+ShaderObjectTypeCallback BSShaderManager_pObjectTypeCallback;
+''' + text
+        elif path == 'src/fallout/misc/main.cpp':
+            for field in ('char DAT_011f9308[]', 'bool DAT_011f91de', 'unsigned char DAT_011f91dd'):
+                text = edit(text, 'extern ' + field + ';\n', '')
+        elif path == 'src/staging/blk_00b40000_o2.cpp':
+            for key in ('011f9308', '011f9200', '011f91de', '011f91dd'):
+                text = edit(text, f'extern bool DAT_{key};\n', '')
+            for key in ('011f9308', '011f9200'):
+                text = edit(text, f'DAT_{key} = false;', f"DAT_{key}[0] = '\\0';")
+            text = edit(text, 'BSShaderManager_pObjectTypeCallback = 0;',
+                        'BSShaderManager_pObjectTypeCallback = nullptr;')
+    else:
+        return text
+    return '#include "fnv_win32_shader_state.h"\n' + text
+
+
 def shader_init(text, path):
+    text = shader_state(text, path)
     text = shader_clock(text, path)
     if path == 'src/generated/global_object_initializers.cpp':
         # The native catalog now constructs each Setting once in BSMain.
