@@ -151,6 +151,7 @@ from x86_actor_fields import actor_fields
 from x86_script_runner import script_runner
 from x86_projectile_list import projectile_list
 from x86_actor_fade import actor_fade
+from x86_player_reset import player_reset
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1705,6 +1706,7 @@ def port_source(source, relative, arch='x64'):
         result = script_runner(result, relative)
         result = projectile_list(result, relative)
         result = actor_fade(result, relative)
+        result = player_reset(result, relative)
     return result
 
 

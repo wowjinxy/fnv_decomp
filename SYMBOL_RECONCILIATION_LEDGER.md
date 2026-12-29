@@ -12448,3 +12448,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 817 unchanged; no additions or duplicates. Still
   LNK1120. Next: remaining 008A1800 dependencies before routing callers.
   Link log SHA256: 3641a87c3a052534957879c4c8bbcf10b0ee32b91615aa3d022894c28830a5d1.
+
+### 2026-12-29: Win32 startup - player placement and game reset
+
+* PC 00877260 and 008774A0 reread 011DEA3C nine and eight times,
+  respectively. Use the player owned by processlists.cpp, not cached
+  pointers across callbacks. Preserved +2C4/+2A8 placement slots and
+  reset slots +0C/+E8/+1CC. Verified 008D6F30 and 009611E0 read
+  the parent cell at +40h and the scene parent at +18h. Reset calls
+  00970D50 on 011E0E80 after revert, before NPC recalculation.
+* Heartbeat 00877700 matches the 30 PC bytes excluding relocation.
+  00AD8DA0 releases with follow-up 26h, calling the manager at
+  00AD9060 then FadeOut at 00ADC560. This exposes the already missing
+  BSAudioManager::SetPlaybackTime spelling to the six-step trace.
+  Verified message 9 to 00ADB1A0. No change to the audio manager here.
+* Recompiled main.cpp. Compared 243 named code sections with generated
+  labels normalized: only these two paths changed. /Od and /O2 passed
+  1000 ms fade, missing cell/node/root/parent, two detachments,
+  replacing the player during removal and the actor-field tests. CRT,
+  RTTI and standalone Gamebryo passed. No Bethesda archive affected.
+* Strict 3,020 inputs: 112,978 -> 112,972 unresolved, 142,680 -> 142,674
+  mentions, zero added full-link names or duplicates. Startup 817 -> 812
+  (six removed, one existing audio dependency exposed). Still LNK1120.
+  Next: verify manager message ownership and player scene selection.
+  Link log SHA256: 6712bce501d1afa3dfc56632d677bdd23265271415b4548ad4090e2be33dd514.
