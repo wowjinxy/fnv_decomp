@@ -1,0 +1,107 @@
+"""Exercise Win32 HideMenus with an isolated five-menu registry."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from link_x64 import is_native_image
+from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+
+
+def run():
+    cl, env = find_msvc('x86')
+    interface = source('src/fallout/interface/interface.cpp')
+    reload_menu = source('src/fallout/interface/menumanager_rtti2_variant.cpp')
+    fades = [l.strip() for l in reload_menu.splitlines() if '->xFadeState =' in l]
+    assert len(fades) == 5 and len(set(fades)) == 1
+    with TemporaryDirectory(prefix='fnv-hide-') as tmp:
+        cpp = Path(tmp) / 'hide.cpp'
+        cpp.write_text(r'''
+#include <cassert>
+#include <cstddef>
+struct Interface { enum FADE_STATE { FADE_HIDDEN = 4, FADING_IN = 8 }; };
+struct InterfaceInterfaceView { enum { eStatsMenu=1003, eInventoryMenu=1002, eRepairMenu=1035,
+                                       eItemModMenu=1061, eMapMenu=1023 }; };
+struct Menu;
+struct Tile {
+    Menu* owner;
+    int calls, writes;
+    Menu* GetMenu() { ++calls; return owner; }
+    void Set(int trait, int value);
+};
+struct TileMenu : Tile {};
+struct Menu {
+    int guard;
+    TileMenu* pMenu;
+    int pad[7];
+    Interface::FADE_STATE xFadeState;
+    Tile* GetTile();
+};
+static_assert(offsetof(Menu, xFadeState) == 0x24);
+void Tile::Set(int trait, int value) {
+    assert(trait == 0xfa3 && value == 0 && owner->xFadeState == Interface::FADE_HIDDEN);
+    ++writes;
+}
+Tile registry[5];
+int state, mask, queries, closed, paused, cleared;
+bool pause;
+struct Im7181 {
+    void SetRenderedMenu(int value) { assert(!value && closed == 1 && paused == int(pause)); ++cleared; }
+};
+struct InterfaceManager : Im7181 {
+    bool TESTextureList_GetTextureCount() { return state == 2; }
+} manager;
+InterfaceManager* InterfaceManager_GetSingleton() { return state ? &manager : nullptr; }
+Tile* FindMenuById(int id) {
+    const int ids[] = {1003, 1002, 1035, 1061, 1023};
+    int index = queries++;
+    assert(index < 5 && ids[index] == id);
+    return (mask & (1 << index)) ? &registry[index] : nullptr;
+}
+bool IsStartMenuFlag1Set() { return pause; }
+void Interface_CloseContainer() { assert(queries == 5); ++closed; }
+void CloseStartMenu(bool value) { assert(value && closed == 1); ++paused; }
+''' + method(interface, 'Tile* Menu::GetTile()') + '\n' + method(interface, 'void __cdecl Interface_HideMenus()') + r'''
+int main() {
+    for (state = 0; state < 3; ++state)
+    for (mask = 0; mask < 32; ++mask)
+    for (int active = 0; active < 2; ++active) {
+        pause = active != 0;
+        closed = paused = queries = cleared = 0;
+        Menu menus[5]{};
+        TileMenu roots[5]{};
+        for (int i = 0; i != 5; ++i) {
+            registry[i] = Tile{menus+i};
+            Tile* pMenu = &registry[i];
+            menus[i].guard = 0x713;
+            assert(menus[i].GetTile() == nullptr);
+            menus[i].pMenu = roots+i;
+            roots[i].owner = menus+i;
+            ''' + fades[0] + r'''
+        }
+        Interface_HideMenus();
+        assert(closed == int(state == 2) && cleared == closed && paused == int(closed && pause));
+        for (int i = 0; i != 5; ++i) {
+            bool hidden = state == 2 && (mask & (1 << i));
+            assert(registry[i].calls == 1 + 2 * hidden && !registry[i].writes);
+            assert(roots[i].writes == int(hidden) && menus[i].guard == 0x713);
+            assert(menus[i].xFadeState == (hidden ? 4 : 8));
+        }
+    }
+}
+''', encoding='ascii')
+        for opt in ('Od', 'O2'):
+            image = cpp.with_name(opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + str(ROOT / 'tools/x64'), str(cpp), '/Fe:' + str(image),
+                            '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
+            if not is_native_image(image, 'x86'):
+                raise RuntimeError('Expected a Win32 menu visibility test')
+            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            release_image(image)
+            print(f'Win32 /{opt}: 192 menu combinations, root access and fade order passed')
+
+
+if __name__ == '__main__':
+    run()

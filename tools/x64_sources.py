@@ -103,6 +103,7 @@ from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
 from x86_menu_detach import menu_detach
 from x86_menu_lists import menu_lists
+from x86_menu_visibility import menu_visibility
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
@@ -1605,6 +1606,7 @@ def port_source(source, relative, arch='x64'):
         result = pause_menu(result, relative)
         result = menu_detach(result, relative)
         result = menu_lists(result, relative)
+        result = menu_visibility(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
     return result

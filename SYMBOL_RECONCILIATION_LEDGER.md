@@ -11589,3 +11589,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 test_tile_lookup passed pool reuse, head/middle/tail removal, missing item, sibling order, recursive shutdown and zero net live objects. CRT ownership, callbacks, initializers, RTTI and Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 114,012 -> 113,990 unresolved, 144,035 -> 144,006 mentions, six-step startup 1,036 -> 1,033. No additions, zero duplicates, still LNK1120. Next: Interface::HideMenus and its private receiver declarations.
   Link log SHA256: 5554110fd87b38efc7294044fca4c5f37f2f8bbb1c18663047035ba55475dc00.
+
+### 2026-12-28: Win32 startup — menu roots and fade state
+
+* 00703610 reads each menu twice under the existing Tile lock. 007037C0 writes +24 (4, hidden); 00726070 reads +4 (root, not the +10 last tile). The existing 20 Menu::GetTile calls across nine inputs match the PC root read. Other +4 reads are not automatically menus. 00720AA0 writes 8 (fading in) after starting each of its five timers. The unrelated recipe setter and timer signature are unchanged.
+* Two Win32 callers rebuilt outside the library sets. Object check retained ten tile lookups per routine, five writes per state and five HideMenus root accesses. test_x86_menu_visibility passed /Od and /O2 for 192 cases with an isolated registry, including missing manager, missing tiles, reload and pause. CRT ownership, callbacks, initializer runtime, native RTTI and Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 113,990 -> 113,986 unresolved, 144,006 -> 143,993 mentions, six-step startup 1,033 -> 1,031. No additions, zero duplicates; still LNK1120. Next: trace the close-container call before connecting the whole branch; check tile registry ownership.
+  Link log SHA256: c5f22fe96dfd84dc0c6c494c514b79e7655a8938fa4c978fdd28cb0eb13c19bf.
