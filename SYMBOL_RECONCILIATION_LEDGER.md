@@ -12914,3 +12914,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Zero additions or duplicates. LNK1120 remains. Next: check 453A80's
   cell-buffer selection and grid width against TES before binding it.
   Link log SHA256: ed9beb5af4cfc5d026aca8996700adf1cd113b958a0d2de9db581f7f521d2151.
+
+### 2026-12-29: Win32 startup - TES cell eviction and world transitions
+
+* PC 4539A0 has ten callers: the destructor uses its own TES, the
+  others use 011DEA10. Preserve separate clear flags and the two
+  subsequent current-grid writes at game reset. Bind 453A80, 453940,
+  454D50 and 455200 to the actual buffers, grid and UnloadCell.
+  Distinguish active-cell checks, terrain work, reverse reserve scans,
+  clearing before vs after unloading, and the lock owner at +80.
+* Eleven Win32 units rebuilt; none are Bethesda archive members.
+  All ten clear calls retained. All 1,004 script text bodies retained
+  their instruction bytes; after normalizing literal labels and the
+  typed TES global only the purge command's call target changed.
+  /Od and /O2 cell_eviction, player_reset and memory_pass passed with
+  controlled dependencies. Standalone Gamebryo, CRT and RTTI passed.
+* Strict 3,020 inputs: 112,657 -> 112,593 unresolved, 142,267 ->
+  142,200 mentions, no new full-link names, zero duplicates. LNK1120
+  remains. Six-step startup 778 -> 795: 11 resolved, 28 existing
+  dependencies now reachable (4 in SetTESActive at depth 5 and 24 in
+  UnloadCell at depth 6). No runtime startup claim. Next: verify the
+  texture lock, render gate and activity flag before binding them.
+  Link log SHA256: f83e82b4da734c18de2da61f330f55191a1c71dd252cfa513223fb1bb4095fa8.

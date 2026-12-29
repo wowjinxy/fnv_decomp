@@ -169,6 +169,7 @@ from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
 from x86_face_access import face_access
 from x86_scrap_manager import scrap_manager
+from x86_cell_eviction import cell_eviction
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1742,6 +1743,7 @@ def port_source(source, relative, arch='x64'):
         result = memory_level(result, relative)
         result = face_access(result, relative)
         result = scrap_manager(result, relative)
+        result = cell_eviction(result, relative)
     return result
 
 

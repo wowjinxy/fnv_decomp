@@ -10,7 +10,7 @@ def run():
     init = reset.index('::FnvAI::InitPackageLocations();')
     assert revert < init < reset.index('DAT_011c3f2c->UpdateAutoCalcNPCs();')
     assert reset.count('::FnvAI::InitPackageLocations();') == 1
-    detach = reset[reset.index('    if (::_g_thePlayer->pParentCell)'):reset.index('    DAT_011dea10->TES_ClearAllCells')]
+    detach = reset[reset.index('    if (::_g_thePlayer->pParentCell)'):reset.index('    ::g_TES->TES_ClearAllCells(0, 0);')]
     heartbeat = method(text, 'bool __fastcall PlayerCharacter_StopHeartbeatSound(')
     stop = next(line for line in reset.splitlines() if '::PlayerCharacter_StopHeartbeatSound(' in line)
     check('player_reset', r'''
