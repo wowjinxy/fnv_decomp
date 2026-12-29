@@ -25,9 +25,19 @@ static_assert(offsetof(BSAudio, pfnNameCallback) == 0x24);''')
         s = edit(s, 'g_dataHandler->FUN_004516b0()', 'g_dataHandler->GetSaveLoad()')
         return edit(s, 'g_dataHandler->GetFirstSceneObject()', 'g_dataHandler->GetCompiledFileCount()')
     if path == 'src/fallout_shared/tesdatahandler.cpp':
+        # 004616CD and the VATS camera script at 005CB5D3 both call 00483A00.
+        s = edit(s, 'TESFormInitFlag::LookupFormByEditorID(soundID)',
+                 'TESForm::LookupFormByEditorID(soundID)')
         # 004615E7: the integer lookup calls 004839C0 before the RTTI cast.
         return edit(s, 'dynamic_cast<TESSound*>(GetFormByID(aiSearchID))',
                     'dynamic_cast<TESSound*>(TESForm::GetFormByID(aiSearchID))')
+    if path == 'src/fallout_shared/tesscriptfunctions.cpp':
+        s = edit(s, '''struct TESFormInitFlag {
+    static TESForm* LookupFormByEditorID(const char*);
+};
+''', '')
+        return edit(s, 'TESFormInitFlag::LookupFormByEditorID(cameraPathFormName)',
+                    'TESForm::LookupFormByEditorID(cameraPathFormName)')
     if path != SOUND:
         return s
     s = edit(s, '''struct DataHandler

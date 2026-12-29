@@ -13411,3 +13411,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 739 -> 738, no additions, zero duplicates. LNK1120.
   Next: trace the 00483A00 editor-ID lookup and database owner.
   Link log SHA256: 0864c3a5bd6b6ae02d6db7bc64f16fa924a4967c3ae823f55b56b54b072219f5.
+
+### 2026-12-29: Win32 startup - editor ID form lookup
+
+* Sound lookup at 004616CD and the VATS camera script at 005CB5D3
+  both call 00483A00. Use TESForm::LookupFormByEditorID instead of
+  looking for a second implementation on TESFormInitFlag. The existing
+  75-byte body matches the PC code after relocations and reads the
+  TESForm editor ID map. The two rebuilt objects retain all definitions;
+  475 and 1,004 function bodies kept their instruction bytes. Only
+  the two lookup call targets changed after normalizing string labels.
+* /Od and /O2: sound lookup used the real form lookup with controlled
+  map results, covering null and empty IDs, absent map, failed lookup,
+  wrong type and successful lookup. Script runner, start files and
+  VATS state tests passed. No affected Bethesda archive members.
+* Strict 3,020 inputs: 112,264 -> 112,263 unresolved (141,749 ->
+  141,747 mentions), startup 738 -> 737. Only the old lookup name
+  cleared; no additions, zero duplicates. Gamebryo 0/0, CRT/RTTI passed.
+  LNK1120 still prevents startup. Next: check the temporary references
+  used by inventory script dispatch against the startup trace.
+  Link log SHA256: 5188951f77f22ce0368f02fcd6297932d4c0e2e28bc69168f292766d5891826b.

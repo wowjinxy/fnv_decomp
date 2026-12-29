@@ -17,12 +17,15 @@ def run():
 #include <cstddef>
 #include "TESSound__SOUND_DATA.h"
 #include "fnv_win32_audio_lookup.h"
+struct EditorMap;
 class TESForm {
 public:
     int type = 0;
     virtual ~TESForm() {}
     int GetFormType() { return type; }
     static TESForm* GetFormByID(unsigned int);
+    static TESForm* LookupFormByEditorID(const char*);
+    static EditorMap* ms_pEditorIDMap;
 };
 class TESSoundFile {
 public:
@@ -43,12 +46,15 @@ TESForm* TESForm::GetFormByID(unsigned id) {
     if (id==1) return &sound;
     return id==2 ? &other : nullptr;
 }
-struct TESFormInitFlag {
-    static TESForm* LookupFormByEditorID(const char* name) {
-        if (!strcmp(name, "sound")) return &sound;
-        return !strcmp(name, "other") ? &other : nullptr;
+struct EditorMap {
+    int queries = 0;
+    bool GetAt(const char* name, TESForm*& result) {
+        ++queries;
+        result = !strcmp(name, "other") ? &other : &sound;
+        return !strcmp(name, "other") || !strcmp(name, "sound");
     }
-};
+} registry;
+EditorMap* TESForm::ms_pEditorIDMap;
 struct TESDataHandler {
     unsigned iNumCompile;
     bool bSaveLoad;
@@ -70,6 +76,7 @@ void Warning(const char*, const char*) { ++warnings; }
         method(sounds, 'TESSound::SoundPlaybackParameters TESSound::CopyBig('),
         method(sounds, 'const char* TESSoundFile::GetSoundFile() const'),
         method(sounds, 'const char* TESSound::TESSound_GetFilename('),
+        method(source('src/fallout_shared/tesform.cpp'), 'TESForm* TESForm::LookupFormByEditorID('),
         method(handler, 'TESSound* TESDataHandler::GetSound('),
         method(handler, 'TESSound* TESDataHandler::GetSoundByEditorID('),
         method(handler, 'unsigned int TESDataHandler::GetCompiledFileCount('),
@@ -80,6 +87,11 @@ void Warning(const char*, const char*) { ++warnings; }
 int main() {
     auto byName = FalloutAudio::ResolveSoundName;
     sound.type = 13;
+    assert(!TESForm::LookupFormByEditorID("sound"));
+    TESForm::ms_pEditorIDMap = &registry;
+    assert(!TESForm::LookupFormByEditorID(nullptr) && !TESForm::LookupFormByEditorID(""));
+    assert(!registry.queries && !TESForm::LookupFormByEditorID("missing"));
+    assert(registry.queries == 1 && TESForm::LookupFormByEditorID("other") == &other);
     unsigned flags=0;
     void* context=nullptr;
     TESSound* output=nullptr;
