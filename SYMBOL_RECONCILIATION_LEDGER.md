@@ -11638,3 +11638,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All ten Win32 objects built. Only the OnIdle low-byte read changed instructions among query clients; checked the MOVSX at +0xC and comparison to 3. The /Od and /O2 interface and frame tests passed (including null/unready UI, live dialogue changes and high bits of both modes). CRT, RTTI and standalone Gamebryo passed; none of the ten units are in the eight Bethesda libraries.
 * Strict Win32 3,020 inputs: 113,874 -> 113,855 unresolved, 143,875 -> 143,853 mentions, six-step startup 1,011 -> 1,004. No additions, zero duplicates, still LNK1120. Next: frame maintenance and actor tracking state.
   Link log SHA256: f04a49ae5c9904d2fb7de1e45adb5f236fad11fb075ffd90008fb07b165d8e17.
+
+### 2026-12-28: Win32 startup — frame maintenance and actor tracking
+
+* OnIdle 0086E867 clears the 011DF674 counter read with signed comparison at 008A33B6 and incremented at 008A3545. Give both units one owner. PC 011DEEF5/8 hold the byte pool cursor and elapsed float; 011DEEFC and 011C6FBB retain their separate path profiling and device recreation gates.
+* 0086E667 passes 0.5f to 0086A830 (AL=0, RET 4). 0086E850 and 0086EB3E call the empty 00483710. Preserve those specific PC bodies without applying the misleading child-size name to other receivers. Both OnIdle and tracking object code are byte-identical before relocation. The sorter 00AA7290 stays open until its table, lock and sorting dependencies are verified.
+* /Od and /O2 frame tests passed including signed fade, per-frame reset, 45-second cutoff, menu and vanity triggers, index 255 to 0 and both hooks. CRT, RTTI and standalone Gamebryo passed. Both units are outside the eight libraries.
+* Strict Win32 3,020 inputs: 113,855 -> 113,846 unresolved, 143,853 -> 143,844 mentions, six-step startup 1,004 -> 996. No additions, zero duplicates, still LNK1120. Next: distinguish the pending console request from active console state.
+  Link log SHA256: 45f4b2564df8eb4ead469e5ea5592521ef509f6ac41df044296a2d1dc618b2f1.

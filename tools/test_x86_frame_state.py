@@ -16,19 +16,25 @@ def run():
     counter = source('src/fallout/ai/mobileobject.cpp')
     script = source('src/fallout_shared/tesscriptfunctions.cpp')
     idle = method(main, 'void MainLoop::Main_OnIdle()')
-    snapshots = [l.strip() for l in idle.splitlines() if l.startswith('    FnvFrame::')]
+    snapshots = [l.strip() for l in idle.splitlines()
+                 if l.startswith(tuple('    FnvFrame::' + name + ' = ' for name in
+                                       ('MenuMode', 'InDialog', 'InPauseFade', 'ConsoleVisible')))]
     assert len(snapshots) == 8 and snapshots[:4] == snapshots[4:]
     first = idle.index('    ++FnvFrame::FrameCount;')
     body = idle[first:idle.index('    TESMain_OnIdle_UpdateTimer();', first)]
     owners = [l for l in (main + '\n' + fade).splitlines()
-              if l.startswith(('bool FnvFrame::', 'unsigned FnvFrame::', 'static bool g_bB86F190Pending'))]
+              if l.startswith(('bool FnvFrame::', 'unsigned FnvFrame::', 'int FnvFrame::',
+                               'static bool g_bB86F190Pending', 'float PoolElapsed = ',
+                               'unsigned char NextPool = ', 'float IdleArgument = '))]
+    hooks = [l for l in main.splitlines() if ' IdleHook_' in l and '{' in l]
+    assert len(hooks) == 2
+    pool = idle[idle.index('    PoolElapsed +='):idle.rindex('}')]
     stale, = [l for l in fade.splitlines() if 'if (unkc8 < static_cast<int>(FnvFrame::ActiveFrame' in l]
     with TemporaryDirectory(prefix='fnv-frame-') as tmp:
         cpp = Path(tmp) / 'frame.cpp'
         cpp.write_text(r'''
 #include <cassert>
 #include "fnv_win32_frame_state.h"
-int DAT_011df674;
 int flags, openingCalls, actorUpdates;
 bool Interface_IsInMenuMode() { return flags & 1; }
 bool Interface_IsPipboyOpening() { ++openingCalls; return flags & 2; }
@@ -60,12 +66,49 @@ void snapshot() {
 void advance() {
 ''' + body + r'''
 }
+struct Hooks {
+''' + '\n'.join(hooks) + r'''
+};
+struct { float fDelta; } g_timeGlobal;
+struct Camera { bool vanity; bool PlayerCharacter_IsVanityMode() { return vanity; } } camera;
+Camera* DAT_011dea3c;
+unsigned last = 256, sorts;
+void MemoryPool_SortFreeBlocks(unsigned index) {
+    assert(PoolElapsed == 0 && NextPool == (index + 1) % 256);
+    ++sorts;
+    last = index;
+}
+void maintain() {
+''' + pool + r'''
+}
 bool expired(int unkc8) {
 ''' + stale + r''' return true;
     return false;
 }
 int main() {
     using namespace FnvFrame;
+    Hooks hooks;
+    assert(IdleArgument == 0.5f && !hooks.IdleHook_0086A830(IdleArgument));
+    hooks.IdleHook_00483710();
+    assert(!NextPool && !PoolElapsed && !TrackingUpdates);
+    g_timeGlobal.fDelta = 44.75f;
+    maintain();
+    assert(!sorts && PoolElapsed == 44.75f);
+    g_timeGlobal.fDelta = 0.25f;
+    maintain();
+    assert(sorts == 1 && last == 0);
+    DAT_011dea3c = &camera;
+    maintain();
+    assert(sorts == 1 && PoolElapsed == 0.25f);
+    camera.vanity = true;
+    maintain();
+    assert(sorts == 2 && last == 1);
+    DAT_011dea3c = nullptr;
+    flags = 1;
+    for (unsigned i = 2; i <= 256; ++i) {
+        maintain();
+        assert(last == i % 256 && sorts == i + 1);
+    }
     assert(Main_QFrameCount() == 1 && !ActiveFrame && !MenuMode && !InDialog);
     assert(!ConsoleVisible && !TESMain_GetIsInPauseFade() && !expired(0));
     B86F190Owner owner;
@@ -77,7 +120,9 @@ int main() {
         assert(MenuMode == menu && openingCalls == !(flags & 1));
         assert(InDialog == !!(flags & 4) && ConsoleVisible == !!(flags & 16));
         assert(TESMain_GetIsInPauseFade() == !!(flags & 8));
+        TrackingUpdates = 75;
         advance();
+        assert(!TrackingUpdates);
         ++frames;
         if (!menu) ++active;
         assert(Main_QFrameCount() == int(frames) && ActiveFrame == active);
@@ -112,7 +157,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 frame state test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: 32 UI states, pending actor transition, fade cutoff and counter wrap passed')
+            print(f'Win32 /{opt}: UI, actor tracking reset, frame hooks, pool timer/index and fade cutoff passed')
 
 
 if __name__ == '__main__':
