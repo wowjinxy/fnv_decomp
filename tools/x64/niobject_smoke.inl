@@ -26,10 +26,12 @@
 void NiGlobalStringTable_FreeUnusedStrings();
 char* __fastcall NiPlane_GetViewerString(const NiPlane*, void*, const char*);
 
-// The BSShader inline constructor is not exported by the scene test libraries.
-// Both LoadBinary entry points under test are from the compiled scene object.
-NiAlphaProperty::NiAlphaProperty() : m_uFlags(0xec), m_ucAlphaTestRef(0) {}
-NiAlphaProperty::~NiAlphaProperty() = default;
+#include "NiExtraData.h"
+#include "archive_clone_map_test.h"
+#include "fnv_win32_alpha.inl"
+#include "fnv_win32_scene_defaults.h"
+namespace fnv_scene { DefaultProperty alpha; }
+#include "menu_alpha_bodies.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -463,6 +465,61 @@ void checkAlphaFlags()
     }
 }
 
+void checkAlphaLifetime()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    NiAlphaProperty__SDMInit();
+    auto* global = fnv_scene::alpha.value;
+    assert(global && global->GetType() == NiProperty::ALPHA && global->m_uiRefCount == 1);
+    {
+        NiPointer<NiObject> instance(CreateNiAlphaProperty());
+        auto* alpha = static_cast<NiAlphaProperty*>(instance.m_pObject);
+        assert(alpha != global && alpha->IsEqual(global) && !alpha->IsEqual(nullptr));
+        assert(alpha->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+        assert(alpha->m_uFlags == 0xec && !alpha->m_ucAlphaTestRef);
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        assert(instance->MakeClone(context) == alpha && map.entries[0].m_val == alpha);
+        assert(alpha->m_uiRefCount == 1);
+        alpha->m_uFlags |= 0xc000;
+        assert(alpha->IsEqual(global));
+        alpha->m_ucAlphaTestRef = 0xe1;
+        assert(!alpha->IsEqual(global));
+        treeCloneActive = 1;
+        NiPointer<NiObject> forced(instance->MakeClone(context));
+        treeCloneActive = 0;
+        auto* copy = static_cast<NiAlphaProperty*>(forced.m_pObject);
+        assert(copy != alpha && map.entries[0].m_val == copy && map.allocated == 1);
+        assert(copy->m_uFlags == 0xc0ec && copy->m_ucAlphaTestRef == 0xe1);
+        for (unsigned bit = 0; bit < 16; ++bit) {
+            copy->m_uFlags = alpha->m_uFlags ^ (1u << bit);
+            assert(alpha->IsEqual(copy) == (bit >= 14));
+        }
+        NiViewerStringsArray lines(0, 2);
+        instance->GetViewerStrings(&lines);
+        const auto n = lines.m_usSize;
+        assert(n >= 8 && !std::strcmp(lines.m_pBase[n-8], "--- NiAlphaProperty ---"));
+        assert(!std::strcmp(lines.m_pBase[n-6], "m_eSrcBlend = ALPHA_SRCALPHA"));
+        assert(!std::strcmp(lines.m_pBase[n-5], "m_eDestBlend = ALPHA_INVSRCALPHA"));
+        for (unsigned i = 0; i < n; ++i) _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+        ControllerTrace trace;
+        auto* controller = new TracedTimeController(trace, 'A');
+        controller->IncRefCount();
+        alpha->m_spControllers = controller;
+        {
+            NiPointer<NiObject> controlled(instance->MakeClone(context));
+            auto* cloned = static_cast<NiAlphaProperty*>(controlled.m_pObject);
+            assert(!treeCloneActive && cloned != alpha && cloned != copy);
+            assert(map.entries[0].m_val == cloned && cloned->m_spControllers == controller);
+            assert(controller->m_uiRefCount == 2 && cloned->m_uFlags == alpha->m_uFlags);
+        }
+        assert(controller->m_uiRefCount == 1);
+        NiAlphaProperty__SDMShutdown();
+        assert(!fnv_scene::alpha.value && alpha->m_uiRefCount == 1);
+    }
+    assert(NiRefObject::ms_lObjectCount == live);
+}
+
 void checkPropertyStreams()
 {
     static_assert(offsetof(NiStream, m_usNiPropertyFlags) == 0x288);
@@ -552,6 +609,16 @@ void checkPropertyStreams()
             assert(stream.m_usNiPropertyFlags == (inherited && available >= 18 ? 0xc35a : 0x1357));
             assert(alpha.m_uFlags == (available < 18 ? 0xec : inherited ? 0x035a : 0xc35a));
             assert(alpha.m_ucAlphaTestRef == (truncated ? 0 : 0xe1));
+            if (!truncated) {
+                alpha.LinkObject(stream);
+                Output output;
+                NiStream save;
+                save.m_pkOstr = &output;
+                static_cast<NiObject*>(&alpha)->SaveBinary(save);
+                save.m_pkOstr = nullptr;
+                assert(output.GetPosition() == 15 && output.bytes[12] == 0x5a);
+                assert(output.bytes[13] == (inherited ? 3 : 0xc3) && output.bytes[14] == 0xe1);
+            }
         }
     }
 }
@@ -636,6 +703,8 @@ void checkNiObject()
     checkSceneControllers();
     checkSceneCulling();
     checkAlphaFlags();
+    checkAlphaLifetime();
+    std::puts("Win32 NiAlphaProperty: SDM, factory, shared, tree and controller clones passed");
     std::puts("Win32 NiAlphaProperty: 16 flag bits, blending, testing, sorting and threshold isolation passed");
     checkPropertyStreams();
     checkOrderedStream();

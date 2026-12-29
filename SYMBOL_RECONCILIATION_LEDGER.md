@@ -12053,3 +12053,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, six-step startup unchanged at 874, zero duplicates and no new
   names. LNK1120 remains. Next: use this copy path for the alpha factory.
   Link log SHA256: 54b5c672d11793ebf684635204a5fe4e54fe60e59a49a33278a0642a829301ef.
+
+### 2026-12-29: Win32 startup - native NiAlphaProperty factory and default
+
+* 00A5CEB0 and 00A5CEF0 now construct the same typed 1C object as the
+  four previous inline constructors. 011F4408 has one descriptor, with
+  NiProperty parent; 011F4410 retains the default. The generated deleting
+  destructor passes 1C to NiMemObject::operator delete (004392F0).
+  Verified the Win32 virtual entries against 010162DC, including +48,
+  +4C, +50, +54, +58, +5C, +60 and +8C. Tree and clone use one 011F4404
+  flag. Tall grass 00B61980 keeps five list reads, two constructors,
+  distinct masks and three property references. The separate old staging
+  registration wrapper is not used by the new vtable.
+* Compiled nine units; 58 native RTTI records, CRT and standalone Gamebryo
+  (14) passed. Compiled-object menu smoke passed default and /O2 using
+  the mapped string bodies and actual alpha methods: sharing, forced and
+  controller copies, reference lifetimes, all equality bits, viewer text,
+  legacy and modern stream bytes. Menu strings, tree manager, dither and
+  scene state passed /Od and /O2.
+* Rebuilt BSShader (106). All 255 combinations duplicate-free. Eight-only
+  5,271 -> 5,270; combined 5,164 -> 5,163. Shader consumers now import
+  the real alpha constructor supplied by 1396 instead of directly needing
+  the property constructor; the updated shader inputs also retire an old
+  byte-shaped 011F91C6 reference already corrected in the full build.
+* Strict 3,020 inputs: 113,306 -> 113,288 unresolved, 143,147 -> 143,115
+  mentions, six-step startup 874 -> 871. No additions or duplicates.
+  LNK1120 remains. Next: verify FaceGen's separate alpha declarations.
+  Link log SHA256: 3f2840570531d6011af74010c38205a25c7330a7e454af8122b190c94a413a89.

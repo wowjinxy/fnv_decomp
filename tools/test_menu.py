@@ -13,6 +13,9 @@ from link_x64 import is_native_image
 from test_audio_core import selected_bodies
 from test_scene_bounds import excerpt
 from test_tile_lookup import UNITS as SCENE_UNITS
+from test_x86_actor_stop import method, source
+from x86_curve_owners import definition
+from x86_menu_strings import EXTRA, FONT
 
 
 # Keep unrelated renderer, input and filesystem calls out of this executable.
@@ -28,7 +31,6 @@ PARTS = {
         'static bool IsUserTrait(', 'int __cdecl Tile_AddUserTrait(', 'void __cdecl Tile_AddToTable(',
         'Tile__TileTemplateItem* Tile_TileTemplate_GetItem(',
         'void __cdecl Tile_TileTemplate_ThrowAway(', 'void __cdecl Tile_DeleteGlobalItems(',
-        'template <> inline bool BSStringT<char>::Set(const BSStringT<char>&',
         'template <> inline BSStringT<char>& BSStringT<char>::operator=(',
         'inline BSStringT<char>& AssignParsedText(', 'void Tile__TileTemplate::AddPair(',
         'void Tile::Set(int trait, float value,', 'void Tile::Set(int trait, const char* text,',
@@ -80,8 +82,13 @@ def run(build, out, *, niobject=None):
         'src/staging/blk_004c0000_od.cpp': (
             'unsigned int __cdecl Renderer_GetScreenWidth()', 'int __cdecl Renderer_GetScreenHeight()'),
     })
+    font = source(FONT)
     (out / 'menu_bodies.inl').write_text(
-        '\n'.join(declarations) + '\n' + ctx + aspect + '\n' + selected_bodies(sources, PARTS) + '\n' + strings[start:end] + '\n',
+        '\n'.join(declarations) + '\n' + ctx + aspect + '\n' +
+        definition(font, 'inline unsigned int FontStringRuntimeLength') + '\n' +
+        definition(font, 'template <class T> __forceinline unsigned int BSStringT<T>::Length') + '\n' +
+        method(source(EXTRA), 'template <> bool BSStringT<char>::Set(const BSStringT<char>&') +
+        '\n' + selected_bodies(sources, PARTS) + '\n' + strings[start:end] + '\n',
         encoding='latin1')
     image = out / 'menu.exe'
     lookup = excerpt('src/gamebryo2.2/corelibs/nimain/niavobject.cpp',
@@ -92,6 +99,20 @@ def run(build, out, *, niobject=None):
     (out / 'menu_collision_equal.inl').write_text(collision + '\n', encoding='latin1')
     headers = niobject / 'sources' if niobject else sources
     if niobject:
+        from x86_net_copy import NET
+        from x86_scene_defaults import ALPHA
+        # These two units are not members of BSMenu or NiObject. Extract
+        # only the native clone and startup bodies, as for ordered nodes.
+        (out / 'menu_alpha_bodies.inl').write_text(
+            source('src/gamebryo2.2/corelibs/nianimation/nitransformcontroller_types_NiCloningProcess.h')
+            .replace('../../../../include/NiObjectNET.h', 'NiObjectNET.h')
+            + '\n' + '\n'.join(method(source(path), name) for path, name in (
+                (NET, 'void __fastcall AssignFixedString('),
+                (NET, 'void NiObjectNET::CopyMemberData('),
+                (ALPHA, 'void NiAlphaProperty__SDMInit('),
+                (ALPHA, 'void NiAlphaProperty__SDMShutdown('),
+                (ALPHA, 'NiObject* __cdecl CreateNiAlphaProperty('))),
+            encoding='latin1')
         (out / 'ordered_stream_bodies.inl').write_text(selected_bodies(sources, {
             'src/bsshader/bsorderednode.cpp': [
                 'void BSOrderedNode::LoadBinary(', 'void BSOrderedNode::SaveBinary(',
