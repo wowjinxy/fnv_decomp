@@ -11654,3 +11654,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four Win32 units built, outside the eight libraries. Interface /Od and /O2 checks covered all 256 values for both request consumers and signed visibility. CRT, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,846 -> 113,840 unresolved, 143,844 -> 143,837 mentions, six-step startup 996 -> 994. No additions, zero duplicates, still LNK1120. Next: the top-of-stack menu ID and indexed save checks.
   Link log SHA256: 4e465202011179ebeb45e4950c7ab33506acda9635b9ed95d0e2a46106ab6b32.
+
+### 2026-12-28: Win32 startup — menu ID and indexed save checks
+
+* Link 12 top-menu calls (007023C0, including 0086ED6B) to 00714F00, stopping at the first zero in the ten-slot array at +0x114. The save check at 00851078 calls 00702400 then 00714F70 instead; it indexes 0..9 using the bound returned by 00702440. Keep the separate queries and shared UI readiness check.
+* All 11 units compiled; all 13 call sites and both wrapper bodies retained identical instructions before relocation. /Od and /O2 exercised 4,096 stack/manager combinations, including gaps and full stacks, plus the UI and console regressions. CRT, RTTI and Gamebryo passed.
+* Rebuilt BSMenu (30 units); all 255 combinations duplicate-free. The 128 with BSMenu exchanged the private fnv_00a1c520 name for the global getter supplied by the full game, no other delta. Eight-library total 5,342 and combined 5,235 unchanged.
+* Strict Win32 3,020 inputs: 113,840 -> 113,833 unresolved, 143,837 -> 143,826 mentions, six-step startup 994 -> 993. No additions, zero duplicates, still LNK1120. Next: startup search-path registration and terminal geometry lifetime.
+  Link log SHA256: 15558103db0fcc006a384702f34e9c3b809a584e9536fd2c9a188ed024bf687f.

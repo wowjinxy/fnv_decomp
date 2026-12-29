@@ -12,7 +12,49 @@ DIALOG_CLIENTS = {
 }
 
 
+TOP_CLIENTS = {
+    'src/bsmenu/menu.cpp': 'int ',
+    'src/fallout/interface/interfacemanager.cpp': 'int __cdecl ',
+    'src/fallout/interface/menus/hudmainmenu.cpp': 'int __cdecl ',
+    'src/fallout/interface/menus/hudmainmenu_ctx2_variant.cpp': 'extern int ',
+    'src/fallout/interface/menus/inventorymenu.cpp': 'int __cdecl ',
+    'src/fallout/interface/menus/messagemenu.cpp': 'int __cdecl ',
+    'src/fallout/interface/menus/quantitymenu.cpp': 'int ',
+    'src/fallout/misc/main.cpp': 'int __cdecl ',
+    'src/fallout_shared/tessaveloadgame.cpp': 'int __cdecl ',
+}
+
+
+def menu_stack(text, path):
+    if path == 'src/fallout/interface/interface.cpp':
+        for addr in ('007023c0', '00702400'):
+            text = block(text, 'namespace fnv_' + addr + ' {', '// @fnv 0x' + addr, '')
+            text = edit(text, '}  // namespace fnv_' + addr + '\n', '')
+        text = edit(text, 'reinterpret_cast<Modifier*>(InterfaceManager_GetSingleton())->GetMenuStackEntry(aiIndex)',
+                    'InterfaceManager_GetSingleton()->GetMenuStackEntry(aiIndex)')
+        text = edit(text, 'return reinterpret_cast<InterfaceManager*>(InterfaceManager_GetSingleton())->GetTopEnterStackEntry();',
+                    'return InterfaceManager_GetSingleton()->GetTopEnterStackEntry();')
+    elif path in TOP_CLIENTS:
+        text = edit(text, TOP_CLIENTS[path] + 'Interface_GetTopMenuID();\n', '')
+        if path == 'src/bsmenu/menu.cpp':
+            text = edit(text, 'using fnv_00a1c520::Interface_GetTopMenuID;\n', '')
+        elif path == 'src/fallout/interface/interfacemanager.cpp':
+            text += '''
+// 00714F00 scans up to ten entries. 00714F70 reads the indexed slot directly.
+static_assert(offsetof(InterfaceManager, auiMenuStack) == 0x114);
+static_assert(sizeof(InterfaceManager::auiMenuStack) == 10 * 4);
+'''
+    elif path == 'src/fallout/misc/saveload/bgssaveloadmanager.cpp':
+        text = edit(text, 'int Interface_GetMenuID(unsigned int);\n', '')
+        # 00851052 -> 00702440 returns ten; the unsigned index stays in 0..9.
+        text = edit(text, 'Interface_GetMenuID(index)', 'Interface_GetMenuID(static_cast<int>(index))')
+    else:
+        return text
+    return '#include "fnv_win32_menu_stack.h"\n' + text
+
+
 def ui_queries(text, path):
+    text = menu_stack(text, path)
     if path == 'src/fallout/interface/interfacemanager.cpp':
         text = edit(text, 'bool TESMain_GetOpenConsole();\n', '')
         text = edit(text, 'void TESMain_SetOpenConsole(int);\n', '')

@@ -31,17 +31,28 @@ def run():
         'InterfaceManager::IsInMenuMode', 'Interface_IsInMenuMode',
         'Interface_IsPipboyOpening', 'DialogMenu_IsDialogActive', 'Interface_InDialog',
     ))
+    bodies += '\n' + '\n'.join([
+        method(manager, 'int InterfaceManager::GetTopEnterStackEntry()'),
+        method(manager, 'int InterfaceManager::GetMenuStackEntry(int index)'),
+        method(ui, 'int Interface_GetTopMenuID()'),
+        method(ui, 'int Interface_GetMenuID(int aiIndex)'),
+        method(ui, 'unsigned int NiVertexColorProperty_GetType()\n{'),
+    ])
     with TemporaryDirectory(prefix='fnv-ui-check-') as tmp:
         cpp = Path(tmp) / 'ui.cpp'
         cpp.write_text(r'''
 #include <cassert>
 #include "fnv_win32_ui_queries.h"
 #include "fnv_win32_console_request.h"
+#include "fnv_win32_menu_stack.h"
 bool DAT_011d9514;
 struct InterfaceManager {
     bool bStateFlag0;
     unsigned char guard;
     unsigned uiCurrentMode, uiPipboyMode;
+    unsigned auiMenuStack[10];
+    int GetTopEnterStackEntry();
+    int GetMenuStackEntry(int index);
     bool IsInMenuMode();
     bool TESTextureList_GetTextureCount();
 } manager;
@@ -91,6 +102,24 @@ bool checkIdle(bool differentMenu) {
     return false;
 }
 int main() {
+    assert(NiVertexColorProperty_GetType() == 10);
+    for (unsigned mask = 0; mask < 1024; ++mask) {
+        int top = 0;
+        bool gap = false;
+        for (int i = 0; i < 10; ++i) {
+            int id = (mask & (1u << i)) ? 1001 + i : 0;
+            manager.auiMenuStack[i] = id;
+            if (!id) gap = true;
+            if (!gap) top = id;
+        }
+        for (unsigned state = 0; state < 4; ++state) {
+            present = (state & 1) != 0;
+            manager.bStateFlag0 = (state & 2) != 0;
+            assert(Interface_GetTopMenuID() == (state == 3 ? top : 0));
+            for (int i = 0; i < 10; ++i)
+                assert(Interface_GetMenuID(i) == (state == 3 ? int(manager.auiMenuStack[i]) : 0));
+        }
+    }
     assert(!TESMain_GetOpenConsole());
     for (unsigned i = 0; i < 256; ++i) {
         console.cVisible = static_cast<char>(i);
@@ -142,7 +171,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 interface state test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: 1,024 UI cases and all 256 console request/visibility bytes passed')
+            print(f'Win32 /{opt}: 4,096 stack states, 1,024 UI cases and 256 console bytes passed')
 
 
 if __name__ == '__main__':
