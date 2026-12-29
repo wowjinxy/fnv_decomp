@@ -11793,3 +11793,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt three inputs outside the eight archives. /Od and /O2 image-space tests passed with real lookup, setter and reset bodies, fixture target return, empty and repeated release, enabled/disabled effects and neighboring slots. No GPU reset or game startup run. RTTI, CRT ownership/initialization and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,611 -> 113,591 unresolved, 143,548 -> 143,527 mentions, six-step startup 926 -> 925. No additions or duplicates; still LNK1120. Next: canopy invalidation and shader queries in the same callback.
   Link log SHA256: 78c89361f64a4a0c9373121ca7529f9f407a2aad86f79d7030d69228001600df.
+
+### 2026-12-28: Win32 device reset - exterior canopy mask data
+
+* 008725F5 walks the exterior grid via 00457050 and calls 005477F0. Interior cells return zero without writing outputs; 0041C580 looks up extra type 10 and returns its state, borrowed texture and inline lock record (+0x0C/+0x10/+0x14). Only reset the pixel address with a live texture, leaving pitch and resources intact. Retired this phase's diagnostic abort.
+* 004BB742 uses the cell wrapper; 00547A1F/00547B8E access the cell's extra list directly. Rebuilt four inputs outside the eight libraries. The Win32 objects confirm cell +0x28, the three mask fields and the grid getter. Isolated /Od and /O2 tests with the native list lookup and grid slots passed for missing, duplicate, interior, textureless, state-zero and repeated resets; no real device reset exercised. RTTI, CRT and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,591 -> 113,582 unresolved, 143,527 -> 143,518 mentions, six-step startup 925 -> 924. No additions or duplicates; still LNK1120. Next: check the shader accumulator's query ownership and list termination before wiring its reset phase.
+  Link log SHA256: 5c7ec520fa3b071482d9cb8a3d87365e145b4ab24ce5648b4fedef0732d0401c.
