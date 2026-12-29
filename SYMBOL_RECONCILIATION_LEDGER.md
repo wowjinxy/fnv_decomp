@@ -11490,3 +11490,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt seven Win32 objects. Target and catalog tests passed /Od and /O2 for word truncation, unsigned target expansion, modes -1..4, independent mip settings and blend capability. CRT, RTTI and standalone Gamebryo passed. Rebuilt BSShader; 255 combinations duplicate-free, eight libraries 5,404 -> 5,397 and combined 5,297 -> 5,290.
 * Strict Win32 3,020 inputs: 114,259 -> 114,236 unresolved, 144,362 -> 144,333 mentions, six-step startup 1,101 -> 1,091. No additions, zero duplicates, still LNK1120. Next: active HDR, blur and transparency flags.
   Link log SHA256: e12e12368e755dff7244f01d30a50f3814d2caf6637dbe14aa3999c605c0ed96.
+
+### 2026-12-28: Win32 startup — active HDR, transparency and blur
+
+* PC 004DB0DE and 004DB13F distinguish active HDR from the setting and the non-HDR blur fallback. Shader selection clears HDR at 00B4F7CB/E8. The atmosphere's "no sky" read at 006332A0 is the same HDR byte. Keep the 004DB274 transparency check independent and preserve grass/tree variant writes (00BABE35/5D, 00BB167A).
+* 26 Win32 objects rebuilt, all external definitions retained. Matched 59 HDR, 23 transparency and 9 blur references by function before and after. All 64 output combinations, low shader model overrides and shader cache selection passed /Od and /O2. CRT, RTTI and standalone Gamebryo passed. Rebuilt BSShader, 255 combinations duplicate-free; eight libraries 5,397 -> 5,386 and combined 5,290 -> 5,279.
+* Strict Win32 3,020 inputs: 114,236 -> 114,208 unresolved, 144,333 -> 144,292 mentions, six-step startup 1,091 -> 1,085. No additions, zero duplicates, still LNK1120. Next: the texture format table, refraction and shadow counts.
+  Link log SHA256: d3363f584c46620bc16eb9a6ae9fe519d163dd028c2515010530b5c8921c975f.

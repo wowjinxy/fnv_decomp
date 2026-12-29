@@ -24,6 +24,31 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
 #include "display_test.inl"
+static bool CheckOutputFlags()
+{
+    using namespace TargetTest;
+    const bool hdr = *g_011c76c0.Bool(), blur = *g_011c7768.Bool(), tms = *g_011c7790.Bool();
+    const int samples = *g_011c73f4.Int();
+    bool ok = true;
+    for (unsigned mask = 0; mask < 64; ++mask) {
+        *g_011c76c0.Bool() = (mask & 1) != 0;
+        DAT_011c70ea = (mask & 2) != 0;
+        *g_011c7768.Bool() = (mask & 4) != 0;
+        *g_011c7790.Bool() = (mask & 8) != 0;
+        *g_011c73f4.Int() = (mask & 16) ? 2 : 1;
+        output((mask & 32) ? 0 : -1);
+        const bool active = (mask & 3) == 3;
+        if (DAT_011f941e != active || DAT_011f9422 != (!active && (mask & 4)) ||
+            DAT_011f9421 != ((mask & 56) == 56))
+            ok = false;
+    }
+    *g_011c76c0.Bool() = hdr;
+    *g_011c7768.Bool() = blur;
+    *g_011c7790.Bool() = tms;
+    *g_011c73f4.Int() = samples;
+    return ok;
+}
+
 static bool CheckRenderTargets()
 {
     using namespace TargetTest;
@@ -562,6 +587,9 @@ int wmain(int argc, wchar_t** argv)
 #ifdef FNV_TEST_START_CELL
     if (!CheckDisplayPasses())
         return 75;
+    if (!CheckOutputFlags())
+        return 81;
+    std::puts("Display: 64 HDR, blur and transparency combinations passed.");
     if (!CheckRenderTargets())
         return 80;
     std::puts("Display: water target, filter support and noise settings passed.");

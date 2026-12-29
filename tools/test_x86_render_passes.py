@@ -16,7 +16,8 @@ def run():
         manager[manager.index('int DAT_011f91c0;'):manager.index('int DAT_011f91d8;') + len('int DAT_011f91d8;')],
         '#include "fnv_win32_gpu_caps.h"\n#include "SETTING_VALUE.h"',
         'struct TestSetting { void* vtable; SETTING_VALUE uValue; const char* key; } g_011f94d4, g_011f94e0;',
-        'unsigned char DAT_011f941e; float DAT_01200458; unsigned int DAT_011ad82c;',
+        '#include "fnv_win32_output_flags.h"',
+        'bool DAT_011f941e; float DAT_01200458; unsigned int DAT_011ad82c;',
         *[l for l in manager[manager.index('unsigned char DAT_011f94a4;'):manager.index('// Sets DAT_011f91c0')].splitlines()
           if not l.startswith('extern ')],
         method(source('src/staging/blk_004c0000_od.cpp'), 'int __cdecl BSRenderState_GetGPUVendor()'),
@@ -73,6 +74,14 @@ int main()
     assert(Manager::GetSupportedShaderLevel(false) == 1 && Manager::GetSupportedShaderLevel(true) == 6);
     resetLevels();
     assert(!DAT_011f91c0 && !DAT_011f91bc && DAT_011f91d8 == 47);
+    DAT_011f941e = true;
+    DetectGpuVendor(0x200, 0x200, false, 0, nullptr, 96);
+    assert(DAT_011f941e);
+    DetectGpuVendor(0x100, 0x200, false, 0, nullptr, 96);
+    assert(!DAT_011f941e);
+    DAT_011f941e = true;
+    DetectGpuVendor(0x200, 0, false, 0, nullptr, 96);
+    assert(!DAT_011f941e);
 }
 '''
 

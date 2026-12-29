@@ -36,6 +36,9 @@ def display_fixture(main):
         'DAT_' + key + ' = ' for key in
         ('0126efc4', '0126efc8', '011ad830', '011ad832', '011ad834', '011ad838', '011f91b0')))]
     assert len(texture) == 7
+    output = [line for line in renderer.splitlines() if line.startswith(
+        ('    DAT_011f941e = ', '    DAT_011f9422 = ', '    DAT_011f9421 = '))]
+    assert len(output) == 3
     start = renderer.index('    DAT_011f9190 = ')
     dimmers = renderer[start:renderer.index('    DAT_011f9444 = ', start)]
     start = renderer.index('    DAT_011f9444 = ')
@@ -51,6 +54,8 @@ def display_fixture(main):
         'static unsigned lights() {', lights, 'return f; }',
         'static unsigned shadows() {', shadows, 'return eb; }',
         'namespace TargetTest {', STORAGE,
+        'bool DAT_011f941e, DAT_011f9421; char DAT_011f9422;',
+        'void output(int hr62) {', *output, '}',
         'void texture(int r510) {', *texture, '}',
         'void setup(int hr62, unsigned mask) { struct { unsigned TextureFilterCaps; } caps{mask};',
         targets, *switches, '}', '}',

@@ -92,6 +92,7 @@ from x86_gpu_caps import gpu_caps
 from x86_lod_fade import lod_fade
 from x86_dimmers import dimmers
 from x86_render_targets import render_targets
+from x86_output_flags import output_flags
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
 from x64_vector_checks import port_vector_checks
@@ -1582,6 +1583,7 @@ def port_source(source, relative, arch='x64'):
         result = lod_fade(result, relative)
         result = dimmers(result, relative)
         result = render_targets(result, relative)
+        result = output_flags(result, relative)
     return result
 
 
