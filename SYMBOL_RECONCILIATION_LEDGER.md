@@ -11539,3 +11539,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 98 warning call offsets preserved (76 references redirected); no external definitions lost or common method instruction bytes changed. Silent and traced warnings and context tests passed /Od and /O2, including a preformatted filename containing %n. Rebuilt BSMenu: all 255 combinations duplicate-free with no additions; eight libraries 5,357 -> 5,356, combined 5,250 -> 5,249. CRT, RTTI and standalone Gamebryo checks passed.
 * Strict Win32 3,020 inputs: 114,118 -> 114,095 unresolved, 144,183 -> 144,145 mentions, six-step startup 1,063 -> 1,061. No additions, zero duplicates; still LNK1120. Next: verify the vendor-specific renderer path at 004DB331 and the NIF reader embedded in the image converter.
   Link log SHA256: d7ccec762b6357a6b33d433736dc1e5bbb7d7ca74c1bc137aae5924bb5322a81.
+
+### 2026-12-28: Win32 startup — renderer vendor 1 / optional NVIDIA queries
+
+* PC 004DB331–004DB4C5 and 009FEA2A: resolve the six used IDs via the system NVAPI runtime, keep successful initialization and use the same failure branches without requiring a driver SDK. Verified IDs against NVIDIA nvapi_interface.h and V1 field order against nvapi_lite_sli.h. The PC checks logical before physical, and 004DC040 passes 0126F0D8 (Direct3DCreate9/Ex output), not the rendering device. Retire only the three invalid staging helpers at 009FEA24, 009FEAD0 and 009FEAE2 after checking their consumers.
+* Rebuilt 0911 and 2714. Both /Od and /O2 passed 80 synthetic branch combinations, missing entry and retry checks, and live driver comparison (61088, 1 logical, 1 physical, SLI -5, no flag changes). D3D multisample tests, CRT, RTTI and 14-provider standalone Gamebryo passed. No changed library members: prior 255 combinations and combined 5,249 unaffected.
+* Strict Win32 3,020 inputs: 114,095 -> 114,086 unresolved, 144,145 -> 144,136 mentions, six-step startup 1,061 -> 1,055. No additions, zero duplicates; still LNK1120. Next: native NiNIFImageReader at +80 in NiImageConverter and its stream at +100.
+  Link log SHA256: b40593de5cdbc39978caeab7b1186c12ed950bacd55cd2ba9d7ccf8b41b6a984.
