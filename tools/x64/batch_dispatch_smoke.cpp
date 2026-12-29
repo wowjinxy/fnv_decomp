@@ -28,14 +28,30 @@ struct BSShaderProperty : NiProperty
     unsigned ulFlags[2]{};
     float fAlpha = 1, fFadeAlpha = 1;
 };
-struct NiGeometry { struct { NiProperty* m_aspProps[7]{}; } m_PropertyState; };
+struct Bound { struct { float z; } m_kCenter; };
+static Bound emptyBound{};
+struct NiGeometry {
+    struct { NiProperty* m_aspProps[7]{}; } m_PropertyState;
+    Bound* bound = nullptr;
+    const Bound& GetBoundingVolume() const { return bound ? *bound : emptyBound; }
+};
 struct ShadowSceneLight;
 struct BSShaderPropertyLightSlot { ShadowSceneLight* light; };
 #include "batch_pass_bodies.inl"
 static_assert(sizeof(Pass) == 16 && offsetof(Pass, m_bIsBest) == 7, "PC pass");
 
+class BSBatchRenderer__GeometryGroup;
 struct BSBatchRenderer
 {
+    int iGroupingAlphas = 0;
+    bool bAlphaGroupZPrePass = false;
+    BSBatchRenderer__GeometryGroup* pGeometryGroupsA[13]{};
+    BSBatchRenderer__GeometryGroup* pAlphaGroupA[2]{};
+    BSBatchRenderer__GeometryGroup* pCurrentAlphaGroup[2]{};
+    BSBatchRenderer() = default;
+    BSBatchRenderer(unsigned key, int size) { assert(key == 17 && size == 100); }
+    void DispatchToSlot(Pass*, unsigned, bool);
+    void SetupStage(Pass*, unsigned);
     void* pRenderPassA = nullptr;
     NiTMap<unsigned, unsigned> RenderPassMap{37};
     unsigned uiRenderPassCount = 32;
@@ -377,6 +393,7 @@ int main()
     for (auto node : before)
         pool.Deallocate(node);
     CheckSubmission();
+    CheckCommands();
     CheckDispatch();
     void* after[32]{};
     for (auto& node : after)

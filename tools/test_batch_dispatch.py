@@ -2,6 +2,7 @@
 """Exercise Win32 batch submission, queue order, draw-state locks and group lifetime."""
 import argparse
 from pathlib import Path
+import re
 import subprocess
 
 from build_x64 import ROOT, find_msvc
@@ -51,7 +52,8 @@ def fixture(sources):
     return '\n'.join((
         render_state_fixture(),
         part('src/bsshader/bsbatchrenderer_private.h', 'class BSBatchRenderer__PassList\n',
-             'class BSBatchRenderer__GeometryGroup\n'),
+             '#pragma pack(pop)'),
+        'BSBatchRenderer__GeometryGroup::~BSBatchRenderer__GeometryGroup() = default;',
         '#include "bsbatchrenderer_pass_list.inl"',
         part(BATCH, 'using BatchPassNode = ', '#if !defined(_WIN64)'),
         part(BATCH, 'namespace fnv_00b9a5b0\n{', '// @fnv 0x00b99a50'),
@@ -66,7 +68,12 @@ def fixture(sources):
                 'static BSSimpleList<unsigned short>* AllocatePassIndex(',
                 'template <> void BSSimpleList<unsigned short>::AddHead(',
                 'template <> void BSSimpleList<unsigned short>::Insert(',
-                'static BatchPassNode* AcquireBatchNode(',
+                'static BatchPassNode* AcquireBatchNode(BSBatchRenderer__PassList& list)\n{',
+                'static void PersistentPassList_AddBack(',
+                'static void PersistentPassList_PushFront(',
+                'void BSBatchRenderer__GeometryGroup::DispatchPass(',
+                'void BSBatchRenderer::DispatchToSlot(',
+                'void BSBatchRenderer::SetupStage(',
                 'void PassGroup_Layout::AddNode(',
                 'void PassGroup_Layout::AppendNode(',
                 'void __fastcall ClearPassGroups(',
@@ -89,10 +96,16 @@ def fixture(sources):
         selected_bodies(sources, {SUBMIT: (
             'static __forceinline int BatchRenderMode(', 'bool __cdecl AccumulateRenderPasses(',
         )}),
+        part(SUBMIT, 'using RSCommand = ', 'static_assert(offsetof(RSSettings, m_bSubmitExtra)'),
+        *(f'void {owner}::{name}() {{ assert(false); }}'
+          for owner, end in (('RSPacket', 'struct RSResponse'), ('RSNode', 'struct RSEffect'))
+          for name in re.findall(r'virtual void (v\w+)\(\);', part(SUBMIT, 'struct ' + owner + '\n', end))),
+        '#include "batch_commands_smoke.inl"',
+        selected_bodies(sources, {SUBMIT: ('bool __cdecl ProcessCommands(',)}),
     ))
 
 
-def run():
+def run(mode='O2'):
     cl, env = find_msvc('x86')
     sources = OUT / 'fixture'
     for path in (BATCH, ACCUM, CORE, OTHER, SHADER, SUBMIT, 'include/BSShaderProperty.h',
@@ -109,9 +122,9 @@ def run():
     (OUT / 'batch_dispatch_bodies.inl').write_text(fixture(sources), encoding='latin1')
     native = ROOT / 'tools/x64'
     # Avoid the legacy Win32 installer's heuristic for names containing "patch".
-    exe = OUT / 'batch-queues.exe'
+    exe = OUT / ('batch-queues-' + mode + '.exe')
     subprocess.run([
-        cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', '/O2',
+        cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', '/' + mode,
         '/I' + str(OUT), '/I' + str(sources / 'src/bsshader'), '/I' + str(sources / 'include'),
         '/I' + str(ROOT / 'include'), '/I' + str(ROOT / 'src/bsshader'),
         '/I' + str(ROOT / 'src/bscore'), '/I' + str(native),
@@ -130,4 +143,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.coff:
         check_slots(args.coff)
-    run()
+    for mode in ('Od', 'O2'):
+        run(mode)

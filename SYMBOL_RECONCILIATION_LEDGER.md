@@ -11849,3 +11849,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020 inputs: 113,483 -> 113,473 unresolved, 143,389 -> 143,378 mentions, no additions, zero duplicates, still LNK1120. Six-step startup 902 -> 898: three gone globally, one NP assignment no longer needed by the accumulator but still needed by 14 other inputs. Next: verify the water-refraction membership result at 00B63120/00B98970.
 * All 255 combinations duplicate-free with no added names. Eight libraries 5,281 -> 5,275; with Gamebryo 5,174 -> 5,168.
   Link log SHA256: 5f66f6e78276bed82c91b093200e8f58e80bb8eb610e2ef1548d4f820e014bc5.
+
+### 2026-12-29: Win32 startup - typed shader command and batch submission
+
+* PC 00B64020 calls 00B9B3B0 (13 geometry groups +3C), 00B9B3D0 (alpha pair +70 or current pair +90, not +80) and 00B9ABC0. Both 00B99840/00B99890 consume cached nodes before using the same pool. Keep front/back ordering and the child renderer +8C dispatch.
+* Matched 00B55560 and 00B7A870 (both callers push a reserved zero), 00C663D0 pointer assignment and 00B63320. The trial introduced a hidden NiGeometry overload; explicitly call NiAVObject::GetProperty at 00A59D30. Verified compiled +DC geometry draw and +8C renderer slots, and ret 12/8/8 on the dispatch helpers.
+* Four Win32 objects rebuilt. Od/O2 pass submission tests include TLS selection, alpha arrays, decal ordering, cached nodes, pass-ID filtering and immediate callback order, with scene/GPU fixtures. Merge, callback, pass-tree, RTTI, CRT and 14-provider standalone Gamebryo tests passed.
+* All 255 combinations duplicate-free. Eight libraries 5,275 -> 5,272, with Gamebryo 5,168 -> 5,165. In the 128 containing BSShader, one-argument EnableConstantsForPass becomes two-argument; both versions resolve only in the full game via unit 2756.
+* Strict 3,020 inputs: 113,473 -> 113,462 unresolved, 143,378 -> 143,366 mentions, six-step startup 898 -> 894. No additions or duplicates; still LNK1120. Next: examine Gamebryo's startup stream registration and matching factory signatures.
+  Link log SHA256: d954a5e744d405b913068f58ad44670477dcce28a2f08a761b39f6719699a9a5.
