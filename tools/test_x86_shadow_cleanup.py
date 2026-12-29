@@ -45,7 +45,7 @@ template<class T> struct NiTPointerList {
     void* m_pkHead = nullptr; // Empty primary lights: no queue operations permitted.
     T GetNext(void*&) { assert(false); return {}; }
     void AddTail(T) { assert(false); }
-    void RemoveAll() { assert(!m_pkHead); trace += 'M'; }
+    void RemoveAll() { assert(false); }
 };
 using LightList = NiTPointerList<NiPointer<ShadowSceneLight>>;
 struct ShadowList : LightList {
@@ -72,13 +72,13 @@ int main() {
     ShadowSceneNode scene;
     scene.lShadowLightList.head = &first;
     scene.RemoveAllLights();
-    assert(trace == "TDTNSMS");
+    assert(trace == "TDTNSSS");
     assert(!a.spDynamicShadowMap.m_pObject && !b.spDynamicShadowMap.m_pObject);
     assert(!last.m_uiRefCount && shared.m_uiRefCount == 1);
     assert(!scene.lShadowLightList.head && !scene.kShadowLightActiveFence);
     assert(!scene.kShadowLightFadingInFence);
     scene.RemoveAllLights();
-    assert(trace == "TDTNSMSSMS" && shared.m_uiRefCount == 1);
+    assert(trace == "TDTNSSSSSS" && shared.m_uiRefCount == 1);
 }
 '''
 

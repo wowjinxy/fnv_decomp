@@ -9,7 +9,26 @@ MENU = GET + '(1)'
 
 
 def menu_scene(text, path):
+    if path == 'src/bsshader/shadowscenelight.cpp':
+        return edit(text, 'template <class T> inline NiPointer<T>::NiPointer() : m_pObject(0) {}', '''
+static_assert(offsetof(ShadowSceneLight, lGeomList) == 0xe0);
+static_assert(offsetof(ShadowSceneLight, lRootList) == 0x12c);
+#include "fnv_win32_shadow_geometry.inl"
+
+template <class T> inline NiPointer<T>::NiPointer() : m_pObject(0) {}''')
     if path == 'src/bsshader/shadowscenenode.cpp':
+        # 00E74D40 releases each owned reference before returning its
+        # node. Keep the raw shadow lists distinct from smart queues.
+        text = edit(text, 'void __fastcall RemoveShadowList(void*);\n', '')
+        text = edit(text, 'inline void ShadowList::RemoveAll() { RemoveShadowList(this); }\n', '')
+        text = edit(text, 'template <class T> inline void ShadowSceneList<T>::RemoveAll() { RemoveShadowList(this); }\n', '')
+        text = edit(text, 'struct ShadowLightFlags\n',
+                    '#include "fnv_win32_shadow_lists.inl"\n\nstruct ShadowLightFlags\n')
+        for queue in ('lLightQueueAdd', 'lLightQueueRemove', 'lLightQueueUpdate',
+                      'lObjectQueueUpdate', 'lObjectQueueUpdateActiveOnly'):
+            text = edit(text, f'RemoveShadowList(&self->{queue});', f'self->{queue}.RemoveAll();')
+        text = edit(text, 'reinterpret_cast<NiTPointerList<NiPointer<ShadowSceneLight> >&>(lShadowLightList).RemoveAll();',
+                    'lShadowLightList.RemoveAll();')
         # B5D22D and B5D253 both call B5C3C0 on this node, not a
         # two-argument free function. Keep the intervening list reset.
         text = edit(text, 'void __fastcall RefreshShadowLights(ShadowSceneNode*, int);\n', '''

@@ -12738,3 +12738,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions or duplicates. LNK1120 remains. Next: distinguish
   owning shadow-list cleanup from the other list element types.
   Link log SHA256: 4bcacee6f1dbadc07241a56b8783a638b573ebc301082b4247653317827ff883.
+
+### 2026-12-29: Win32 startup - owning shadow lists and queues
+
+* PC 00E74D40 saves next, releases the +8 payload through NiRefObject
+  and clears the pointer before returning a 12-byte node to the
+  011C5F58 pool. Use BSCore's typed allocator, not a raw chain
+  release. Keep raw shadow lists and smart-pointer queues distinct.
+  Verified B5C42B, B5D238, B5E218/21F, five B5DE30..5C portal
+  clears and ten destructor calls in B5E5A0. The AV object queue
+  uses its specialized base destructor; the light queue uses its own.
+* B9EF7E / B9EF8C and B9F399 / B9F453 clear the geometry (+E0) and
+  root (+12C) lists. Provide both typed RemoveAll methods and
+  destructors. The two BSShader objects retain all 338 prior named
+  code sections. All five cleanup specializations call the base
+  decrement before Deallocate. /Od and /O2 passed reentrant pool
+  allocation, null entry, LIFO, shared and final references, both
+  queue and both base list destructors, empty reuse, texture cleanup,
+  pool shutdown, shader callbacks and terminal geometry.
+* BSShader 106 members. 255 combinations duplicate-free. All 128
+  with BSShader improved; six distinct removals, no additions. Eight libraries
+  5,192 -> 5,186; with 14 Gamebryo providers 5,085 -> 5,079. CRT and
+  RTTI passed, Gamebryo 0/0. Strict 3,020 inputs: 112,810 -> 112,804
+  unresolved; 142,449 -> 142,442 mentions. Startup 791 -> 787,
+  no additions or duplicates, still LNK1120. Next: verify shadow
+  queue allocation and lock ownership before reconnecting AddTail.
+  Link log SHA256: e2a881d1f3efae62a7846f597edeb434627dda3166bf40c156e5760eb1f99da4.
