@@ -7,7 +7,7 @@ from build_x64 import ROOT, find_msvc
 from test_vector_checks import release_image
 from test_x86_actor_stop import source
 from x86_curve_owners import definition
-from x86_fixed_string import ASSIGN, COPY, GET, MAIN
+from x86_fixed_string import ANIMATION, ASSIGN, COPY, GET, MAIN
 from x86_pair_owners import DICT, SHADERS, SKIN, STAGING
 from x86_scene_defaults import EFFECT, MAP_NAMES, TEXTURE, SHUTDOWN
 from x64_sources import port_source
@@ -68,6 +68,14 @@ protected:
         text += definition(effect, 'struct TexTypeAccess : NiTextureEffect') + ';\n'
         text += definition(effect, 'bool FixedSame(') + '\n'
         text += definition(effect, 'bool FindTexTypeIndex(') + '\n'
+        manager = source(ANIMATION + 'niactormanager.cpp')
+        anim = source(ANIMATION + 'nianimationsdm.cpp')
+        assert anim.count('ActorManagerPacket::NiActorManager__SDMInit();') == 1
+        assert anim.count('ActorManagerPacket::NiActorManager__SDMShutdown();') == 1
+        (out / 'niactormanager_packet.h').write_text(
+            native(ANIMATION + 'niactormanager_packet.h'), encoding='latin1')
+        text += manager[manager.index('#include "niactormanager_packet.h"'):manager.index('struct NodeA2')]
+        text += definition(source(MAIN + 'nistream.cpp'), 'void ActorManagerPacket::NiActorManager__SDMShutdown()') + '\n'
         shader = source(SHADERS)
         assert 'Pair::Pair()' not in source(STAGING)
         assert 'Pair::Pair()' not in source(SKIN)
@@ -82,6 +90,25 @@ protected:
         text += definition(source(DICT), 'struct InfoX') + ';\n'
         text += r'''
 int main() {
+    ActorManagerPacket::NiActorManager__SDMShutdown();
+    for (int i = 0; i < 2; ++i) {
+        ActorManagerPacket::NiActorManager__SDMInit();
+        ActorManagerPacket::NiActorManager__SDMInit();
+        assert(live == 2);
+        {
+            NiFixedString end("end"), start("start");
+            assert(live == 2);
+            for (char* handle : {end.m_kHandle, start.m_kHandle})
+                assert(StringRecord(handle)->refs == 2);
+            ActorManagerPacket::NiActorManager__SDMShutdown();
+            ActorManagerPacket::NiActorManager__SDMShutdown();
+            NiGlobalStringTable_FreeUnusedStrings();
+            for (char* handle : {end.m_kHandle, start.m_kHandle})
+                assert(StringRecord(handle)->refs == 1);
+        }
+        NiGlobalStringTable_FreeUnusedStrings();
+        assert(!live);
+    }
     const char* effects[] = {"ProjectedLight", "ProjectedShadow", "EnvironmentMap", "FogMap"};
     for (unsigned keep = 0; keep < 4; ++keep) {
         NiTextureEffect::InitializePoint3();

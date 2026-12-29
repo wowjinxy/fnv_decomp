@@ -11685,3 +11685,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 fixed_string and scene_state /Od and /O2 passed: all four name indices, case and miss behavior, repeated init/clear, a surviving reference across purge, retained shade vs final release and callback visibility. Property initialization, CRT owner/relocation/runtime checks, native RTTI and the 14-provider standalone Gamebryo link passed. No eight-library member changed.
 * Strict Win32 3,020 inputs: 113,775 -> 113,769 unresolved, 143,755 -> 143,748 mentions, six-step startup 974 -> 971. No additions, zero duplicates, still LNK1120. Next: review the remaining SDM and menu calls against PC ownership.
   Link log SHA256: 8886ef4c8778c6a79d18499cd3503623638c04f1081324aedefca064381ab3ab.
+
+### 2026-12-28: Win32 startup — animation manager keys
+
+* Match the caller at 00A2DD02 and cleanup call at 00A2E168 to 00A421C0/00A42230. The PC installs "end" then "start" in the handles at 011F3EC0/011F3EC4. Share those two NiFixedString members between the manager and stream translation units. Both have process-exit releases as in 00FDADD0/00FDADF0.
+* Verified the compiled call targets, field order and lifetime callbacks. Win32 /Od and /O2 fixed_string and stream_types passed including repeated startup/shutdown, surviving references and purge. CRT checks, native RTTI and 14-provider Gamebryo passed. No eight-library members changed.
+* Strict Win32 3,020 inputs: 113,769 -> 113,766 unresolved, 143,748 -> 143,740 mentions; six-step startup 971 -> 966. Three names resolved; NiStream no longer requires the private interlocked import (00FDF1C4) or char* EmptyFS on this path, but both remain elsewhere. No additions, zero duplicates, still LNK1120. Next: distinguish the two pool shutdown lists.
+  Link log SHA256: 0da93d917bed5a327ad3c67352523591eaf930f084a4682ec8dc7e194b351259.
