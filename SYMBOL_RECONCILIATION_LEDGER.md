@@ -12306,3 +12306,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   exposed by the magic loop. Next: check 0088B510, 0088B5A0, 0088B660
   (the UpdateDeathState spelling is suspect) and 00818B10.
   Link log SHA256: cae95daf1b8db4a6eb4c680f09945ec38e5b607e0447b58cc68c1c8135f6a619.
+
+### 2026-12-29: Win32 startup - restore fatigue and actor values
+
+* 0088B5A0 uses endurance, the fatigue-return formula and the previous
+  current value before restoring index 22. Crossing zero checks the
+  post-restore modifier via ActorValueOwner +A4 slot 5; if negative the
+  second amount is one minus that modifier. 0088B740 applies a positive
+  amount only to negative modifiers, or a negative one only with flag
+  200, using actor slot EB (+3AC), null source and ret 8.
+* All 13 compiled restore calls use the same Actor implementation:
+  health, two fatigue sites, action points and the nine 008A0960 calls.
+  The StatActor caller remains separate pending review. PC 0088B660
+  restores index 12 (action points), not the inferred UpdateDeathState.
+* One full-game unit outside all eight libraries. Both /Od and /O2
+  passed restoration gates, zero crossings, cache, phases and clock.
+  CRT, RTTI and Gamebryo base checks passed. The clock test was rerun
+  after a Windows sharing violation while removing its first test image.
+* Strict 3,020 inputs: 113,067 -> 113,062 unresolved, 142,837 ->
+  142,831 mentions, six-step startup 830 -> 829, no added names or
+  duplicates, still LNK1120. Next: the health, AP and caster callees.
+  Link log SHA256: dfc4d991aec9064c3bbe0b4158e423c6043b031a3a7ae26502836ad9539d135d.
