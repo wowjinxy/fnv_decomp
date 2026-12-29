@@ -34,7 +34,7 @@ def check_layout_guards(cl, env, sources, out):
     header = (folder / 'audio_sound_map.h').read_text(encoding='latin1')
     probe = out / 'invalid_audio_layout.cpp'
     for expected, wrong, diagnostic in (
-        ('volume) == 8', 'volume) == 4', 'PC audio state fields'),
+        ('m_fFadeDuration) == 8', 'm_fFadeDuration) == 4', 'PC audio state fields'),
         ('SoundStateMap) == 0x64', 'SoundStateMap) == 0x74', 'Win32 sound map layout'),
         ('pPauseEntries) == 0x178', 'pPauseEntries) == 0x17c', 'Win32 audio startup layout'),
     ):

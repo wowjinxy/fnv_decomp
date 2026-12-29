@@ -15,6 +15,9 @@ from x86_audio_fade import HANDLES, MANAGER
 PARTS = {
     'src/bsaudio/bsaudiomanager.cpp': ('SoundMessageRecord* BSAudioManager::AudioMessageStack_Pop(',
                                      'BSAudioManager& BSAudioManager::GetRandomGenerator(',
+                                     'void BSAudioManager::Update(',
+                                     'void BSAudioManager::BSAudioManager_Process(',
+                                     'void BSAudioManager::ProcessAudioQueue(',
                                      'BSAudioManagerThread::BSAudioManagerThread()',
                                      'BSAudioManagerThread::~BSAudioManagerThread()',
                                      'void BSAudioManagerThread::Suspended()',
@@ -28,6 +31,8 @@ PARTS = {
               'inline void BSSemaphore_adf080::Signal()', 'inline void BSSemaphore_adf080::Wait()',
               'void BSAudioManagerThread::Wakeup()', 'void BSAudioManager::SuspendAudioThread()',
               'void BSAudioManager::StopAudioThread()',
+              'void BSAudioManager::BSAudioManager_SynchVoiceStates(',
+              'void BSAudioManager::BSAudioManager_FreeMessage(',
               'bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
               'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
               'bool BSAudioManager::BSAudioManager_Release('),
@@ -54,9 +59,13 @@ PREFIX = r'''
 #include "fnv_native_pointer_pool.inl"
 
 using CritSecA = CRITICAL_SECTION;
+struct AudioHelperB { void BSAudioManager_ProcessSoundUpdates(); };
+struct TestTimer { void BSAudioSynchTimer_Update(); };
 struct BSAudio {
     unsigned pad;
     bool bAudioEnabled, bInitialized, bMultiThread;
+    TestTimer SynchTimer;
+    void Precache(char*, unsigned);
     bool IsAudioEnabled() const;
     void SetUseMultipleThreads(bool);
 };
@@ -80,7 +89,13 @@ public:
 class NiAVObject : public NiRefObject {};
 #include "NiPointer.h"
 #define FNV_AUDIO_MESSAGE_SMOKE
-void NiObjectGarbage_Add(NiRefObject*) { assert(false); }
+static SoundMessageRecord* recycling;
+static NiAVObject* expectedGarbage;
+void NiObjectGarbage_Add(NiRefObject* object) {
+    assert(object == expectedGarbage && object->refs == 2);
+    assert(recycling && !recycling->sceneObject && recycling->type == 42);
+    expectedGarbage = nullptr;
+}
 #include "fnv_audio_message.inl"
 #include "fnv_audio_message_stack.inl"
 
@@ -251,6 +266,98 @@ static void checkMaps()
         assert(!FnvMemory::Size(table));
 }
 
+static unsigned precached, timerTicks, updates, dispatched;
+void BSAudio::Precache(char* name, unsigned flags)
+{
+    static const char* names[] = {"UIMenuMode", "UIMenuFocus", "UIMenuCancel", "UIMenuTab",
+        "UIMenuOK", "UIMenuPrevNext", "WPNRifleAssaultFire3D", "FXBulletImpactConc",
+        "UILoadScreenMicroFiche01", "UILoadScreenInitial"};
+    static const unsigned values[] = {0, 0x20000, 0x20001, 0x20000, 0x20001, 1, 0x102, 0x102, 0x101, 0x101};
+    assert(this == &audio && precached < 10 && !strcmp(name, names[precached]));
+    assert(flags == values[precached++]);
+}
+void TestTimer::BSAudioSynchTimer_Update() { ++timerTicks; }
+void AudioHelperB::BSAudioManager_ProcessSoundUpdates()
+{
+    auto& mgr = BSAudioManager::GetRandomGenerator();
+    assert(reinterpret_cast<void*>(this) == &mgr);
+    assert(reinterpret_cast<CritSecA*>(mgr.ProcessingCritSection)->RecursionCount == 1);
+    assert(timerTicks == updates + 1);
+    ++updates;
+}
+bool BSAudioManager::ProcessMessage_00adf080(SoundMessageRecord* msg)
+{
+    assert(msg->type == 42 + dispatched++);
+    assert(!activeLock->RecursionCount);
+    return msg->type == 43;
+}
+
+static void checkUpdate(BSAudioManager& mgr)
+{
+    alignas(BSSoundInfo) unsigned char bytes[sizeof(BSSoundInfo)];
+    memset(bytes, 0x51, sizeof(bytes));
+    auto* record = ::new (bytes) BSSoundInfo;
+    assert(!record->m_uiSoundID && !record->m_fSoundVolume && !record->m_uiValueAt0C);
+    assert(!record->m_uiPlaybackFlags && !record->m_bValueAt14);
+    auto& data = record->m_kAudioDefinition;
+    assert(data.pName == data.Name && data.pFileName == data.FileName);
+    assert(!data.Name[0] && !data.FileName[0]);
+    record->m_uiSoundID = 7;
+    record->m_fFadeDuration = 0.5f;
+    record->m_bValueAt14 = true;
+    memcpy(data.Name, "hit", 4);
+    memcpy(data.FileName, "hit.wav", 8);
+    auto* live = new BSSoundInfo(record);
+    record->~BSSoundInfo();
+    assert(live->m_kAudioDefinition.pName == live->m_kAudioDefinition.Name);
+    assert(live->m_kAudioDefinition.pFileName == live->m_kAudioDefinition.FileName);
+    assert(!strcmp(live->m_kAudioDefinition.Name, "hit"));
+    assert(!strcmp(live->m_kAudioDefinition.FileName, "hit.wav"));
+
+    mgr.SoundStateMap.SetAt(7, new BSSoundInfo);
+    mgr.SoundStateMap.SetAt(44, new BSSoundInfo);
+    mgr.StateUpdateMap.SetAt(44, new BSSoundInfo);
+    mgr.StateUpdateMap.SetAt(7, live);
+    audio.bMultiThread = true;
+    mgr.Update(false);
+    BSSoundInfo* current = nullptr;
+    assert(!timerTicks && !updates && precached == 10 && mgr.bPrecacheCompleted);
+    assert(!mgr.StateUpdateMap.count && mgr.SoundStateMap.count == 1);
+    assert(mgr.SoundStateMap.GetAt(7, current) && current == live && mgr.IsPlaying(7));
+    assert(!mgr.SoundStateMap.GetAt(44, current));
+    mgr.StateUpdateMap.SetAt(7, new BSSoundInfo);
+    audio.bMultiThread = false;
+
+    NiAVObject actor;
+    expectedGarbage = &actor;
+    recycling = new SoundMessageRecord;
+    recycling->type = 42;
+    recycling->id = 7;
+    recycling->argument1 = 9;
+    recycling->vector[0] = 1;
+    recycling->SetObject(&actor);
+    mgr.Messages[1].Push(recycling);
+    auto* stop = new SoundMessageRecord;
+    stop->type = 43;
+    mgr.Messages[1].Push(stop);
+    mgr.Update(true);
+    assert(!mgr.SoundStateMap.count && !mgr.StateUpdateMap.count);
+    assert(dispatched == 2 && timerTicks == 1 && updates == 1);
+    assert(mgr.GarbageMessages.iCount == 1 && mgr.iMessageProcessingListIndex == 1);
+    assert(!mgr.FreeMessages.iCount && actor.refs == 2);
+    delete stop;
+    mgr.Update(false);
+    assert(!mgr.GarbageMessages.iCount && !expectedGarbage && actor.refs == 1);
+    assert(actor.acquired == 2 && actor.released == 2 && mgr.FreeMessages.iCount == 1);
+    assert(mgr.iMessageListIndex == 1 && mgr.iMessageProcessingListIndex == 0);
+    assert(mgr.FreeMessages.Pop() == recycling);
+    checkCommand(recycling, 0);
+    recycling = nullptr;
+    mgr.Update(false);
+    assert(mgr.iMessageListIndex == 0 && mgr.iMessageProcessingListIndex == 1);
+    assert(precached == 10 && timerTicks == 3 && updates == 3);
+}
+
 int main()
 {
     checkMaps();
@@ -260,6 +367,7 @@ int main()
     assert(manager.iNextID == 1 && !manager.iMessageListIndex && manager.iMessageProcessingListIndex == 1);
     assert(!manager.bIgnoreGlobalTimeMultiplier && !manager.fMasterVolume && !manager.fRadioSecondaryVolume);
     activeLock = reinterpret_cast<CritSecA*>(manager.MessageCritSection);
+    checkUpdate(manager);
     for (auto* bytes : {manager.MessageCritSection, manager.StateCritSection, manager.CacheCritSection,
                         manager.ProcessingCritSection, manager.CacheLoadTaskCritSection}) {
         auto* lock = reinterpret_cast<CritSecA*>(bytes);
@@ -283,7 +391,9 @@ int main()
     assert(a.Empty() && b.Empty() && FnvMemory::Context() == 53 && !activeLock->RecursionCount);
 
     // IsPlaying short-circuits; a collision in the same bucket must not.
-    AudioSoundInfo info{7, 0, 0, 0, 0, true};
+    AudioSoundInfo info;
+    info.m_uiSoundID = 7;
+    info.m_bValueAt14 = true;
     manager.SoundStateMap.SetAt(7, &info);
     free.bBottomless = true;
     assert(manager.BSAudioManager_Play(7, true) && a.Empty());
@@ -297,7 +407,7 @@ int main()
     assert(!play->sceneObject && !play->vector[0] && !play->vector[1] && !play->vector[2]);
     free.Push(play);
     free.Push(loop);
-    info.playing = false;
+    info.m_bValueAt14 = false;
     assert(manager.BSAudioManager_Play(7, false));
     assert(a.PopFront() == loop && loop->id == 7 && loop->type == 1 && a.Empty());
     delete loop;

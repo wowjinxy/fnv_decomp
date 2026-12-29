@@ -25,6 +25,7 @@ class NiAVObject : public NiRefObject {};
 #include "fnv_win32_audio_map.inl"
 
 using CritSecA = CRITICAL_SECTION;
+const NiPoint3 NiPoint3::ZERO{};
 #include "audio_core_bodies.inl"
 
 static_assert(sizeof(void*) == 4, "Win32 manager layout");
@@ -47,8 +48,16 @@ static void checkQueries()
     BSAudioManager manager;
     auto& map = manager.SoundStateMap;
     assert(!manager.IsValid(1) && !map.GetFirstPos());
-    AudioSoundInfo first{1, 0, 0.25f, 7, 320, false};
-    AudioSoundInfo second{5, 0, 0.75f, 11, 740, true};
+    AudioSoundInfo first, second;
+    first.m_uiSoundID = 1;
+    first.m_fFadeDuration = 0.25f;
+    first.m_uiValueAt0C = 7;
+    first.m_uiPlaybackFlags = 320;
+    second.m_uiSoundID = 5;
+    second.m_fFadeDuration = 0.75f;
+    second.m_uiValueAt0C = 11;
+    second.m_uiPlaybackFlags = 740;
+    second.m_bValueAt14 = true;
     using Entry = BSUIntPointerMap::Entry;
     Entry tail{nullptr, 5, &second}, head{&tail, 1, &first}, last{nullptr, 3, nullptr};
     Entry* buckets[] = {nullptr, &head, nullptr, &last};
@@ -62,7 +71,7 @@ static void checkQueries()
     assert(manager.BSAudioManager_GetVolume(5) == 0.75f);
     assert(manager.BSAudioManager_GetSoundType(5) == 11);
     assert(manager.BSAudioManager_GetDuration(5) == 740);
-    second.soundID = 1;
+    second.m_uiSoundID = 1;
     assert(!manager.IsValid(5));
     for (unsigned id : {3u, 9u}) {
         assert(!manager.IsValid(id) && !manager.IsPlaying(id));

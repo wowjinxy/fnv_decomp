@@ -12611,3 +12611,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions. No new names, startup unchanged at 805, no duplicates.
   Still LNK1120. Next: 00ADA1D0, 00ADA330 and message recycling.
   Link log SHA256: ea06485cf1ccb488c389290f5e54a5e52149b18674f59ebad6d486a4606f10e0.
+
+### 2026-12-29: Win32 startup - audio update, voice state and queue ownership
+
+* 00ADA1D0 requests ten sound names once, then synchronizes the
+  pending states on each update. 00ADA330 owns a full 0x254-byte
+  BSSoundInfo, transfers live entries and deletes zero-ID markers.
+  00AE89F0 leaves +08 untouched. Both PC map offsets and the
+  state, precache and processing fields are checked at compile time.
+* 00ADDC00 ticks the timer before trying the processing lock.
+  00ADDC70 defers the queue flip and garbage drain on a handled
+  exit message. 00ADAD80 holds a temporary reference across the
+  scene release and garbage notification, then recycles the record.
+* Recompiled 14 Win32 inputs. /Od and /O2 queue, precache and list
+  tests passed (controlled dispatch and playback boundaries). Audio/
+  Main, Audio/Core and its three negative layout checks, CRT, RTTI
+  and standalone Gamebryo (14 providers, 0/0) passed. All 255
+  combinations duplicate-free with no additions; 128 improved.
+  Eight libraries 5,217 -> 5,193, combined 5,110 -> 5,086.
+* Strict 3,020 inputs: 112,927 -> 112,905 unresolved, 142,614 ->
+  142,590 mentions. No new full-link names or duplicates. Startup
+  stays 805: Update now resolves but exposes the pre-existing
+  AudioHelperB::BSAudioManager_ProcessSoundUpdates. Next check
+  00ADDDD0 device, sound and moving-reference calls before binding.
+  Still LNK1120; neither live playback nor game startup tested.
+  Link log SHA256: 080060cd9de3b4382b22dd177522db11f9e6fbb2de0f8841141bc7567f01935b.
