@@ -9,7 +9,8 @@ def run():
     main = source(MAIN)
     start = main.index('    const bool useSunbeams =')
     update = main[start:main.index('        auto* obj = new ::FUN_0049ec80;', start)]
-    assert 'if (*g_011ccb8c.Bool())' in source(SKY)
+    assert '#include "fnv_win32_sky_init.inl"' in source(SKY)
+    assert 'if (*g_011ccb8c.Bool())' in source('tools/x64/fnv_win32_sky_init.inl')
     latch, = [line for line in manager.splitlines() if line.startswith('bool DAT_012023f0 =')]
     check('sky_settings', '\n'.join([
         FIXTURE, latch,

@@ -450,6 +450,15 @@ void checkAlphaFlags()
     NiAlphaProperty alpha;
     alpha.m_ucAlphaTestRef = 0x69;
     for (unsigned word : {0u, 0xffffu, 0xa55au, 0x5aa5u}) {
+        for (unsigned mode = 0; mode <= 0xffff; ++mode) {
+            alpha.m_uFlags = static_cast<unsigned short>(word);
+            alpha.NiAlphaProperty_SetSrcBlendMode(mode);
+            assert(alpha.m_uFlags == static_cast<unsigned short>((word & ~0x1eu) | (mode << 1)));
+            alpha.m_uFlags = static_cast<unsigned short>(word);
+            alpha.NiAlphaProperty_SetDestBlendMode(mode);
+            assert(alpha.m_uFlags == static_cast<unsigned short>((word & ~0x1e0u) | (mode << 5)));
+            assert(alpha.m_ucAlphaTestRef == 0x69);
+        }
         for (bool set : {false, true}) {
             for (unsigned bit = 0; bit < 16; ++bit) {
                 const auto mask = static_cast<unsigned short>(1u << bit);

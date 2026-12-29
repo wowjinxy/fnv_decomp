@@ -50,7 +50,22 @@ void SkyObject::Update(Sky*, float) { std::abort(); }
 Clouds::~Clouds() { order = order * 10 + 3; }
 void Clouds::Initialize(NiNode*) { std::abort(); }
 void Clouds::Update(Sky*, float) { std::abort(); }
+#ifdef _M_IX86
+#include "fnv_win32_precipitation.inl"
+#ifndef FNV_TEST_SCENE_PACK
+#include "Atmosphere.h"
+#include "Stars.h"
+#include "fnv_win32_sky_components.inl"
+Atmosphere::~Atmosphere() = default;
+void Atmosphere::Update(Sky*, float) { std::abort(); }
+void Atmosphere::Init2(NiNode*, int) { std::abort(); }
+Stars::~Stars() = default;
+void Stars::Initialize(NiNode*) { std::abort(); }
+void Stars::Update(Sky*, float) { std::abort(); }
+#endif
+#else
 Precipitation::Precipitation() = default;
+#endif
 Precipitation::~Precipitation() { order = order * 10 + 7; }
 BSSoundHandle::BSSoundHandle(unsigned id) : iSoundID(id), bAssumeSuccess(true), eState(ASSUMED_STATE_PLAYING)
 { ++liveHandles; }
@@ -148,6 +163,25 @@ void CheckSkyLifetime()
     world->pMasser = new Component(5);
     world->pSecunda = new Component(6);
     world->pPrecip = new Precipitation;
+#ifdef _M_IX86
+#ifndef FNV_TEST_SCENE_PACK
+    {
+        Atmosphere atmosphere;
+        Stars stars;
+        CHECK(!atmosphere.spAtmosphere.m_pObject && !atmosphere.spFog.m_pObject);
+        CHECK(!atmosphere.spSkyQuad.m_pObject && !atmosphere.spSkyQuadNode.m_pObject);
+        CHECK(atmosphere.bUpdateFogDistance == 1 && !stars.spStars.m_pObject && stars.fAlpha == 0);
+        CHECK(world->pClouds->usNumLayers == 0 && !world->pClouds->bForceUpdate);
+        for (unsigned i = 0; i < 4; ++i) {
+            const NiColor& c = world->pClouds->pColors[i];
+            CHECK(!world->pClouds->spClouds[i].m_pObject && !world->pClouds->spTransTexture[i].m_pObject);
+            CHECK(c.r == 0 && c.g == 0 && c.b == 0);
+        }
+    }
+#endif
+    CHECK(!world->pPrecip->spCurrentPrecipRoot.m_pObject && !world->pPrecip->spLastPrecipRoot.m_pObject);
+    CHECK(!world->pPrecip->pParent && !world->pPrecip->pQueuedModel && world->pPrecip->fBirthRate == 0);
+#endif
     world->pClouds->usNumLayers = 3;
     world->fWindSpeed = 3.5f;
     world->fCurrentGameHour = 19.75f;
@@ -162,6 +196,13 @@ void CheckSkyLifetime()
     world->spRoot = root.m_pObject;
     world->spMoonsRoot = moons.m_pObject;
     CHECK(root->NiRefObject::GetRefCount() == 3 && moons->NiRefObject::GetRefCount() == 2);
+#ifdef _M_IX86
+    world->pPrecip->pParent = parent.m_pObject;
+    world->pPrecip->spCurrentPrecipRoot = root;
+    world->pPrecip->spLastPrecipRoot = moons;
+    CHECK(root->NiRefObject::GetRefCount() == 4 && moons->NiRefObject::GetRefCount() == 3);
+    CHECK(parent->NiRefObject::GetRefCount() == 1);
+#endif
 
     // These opaque identities are compared only, never dereferenced.
     auto* weather = reinterpret_cast<TESWeather*>(static_cast<uintptr_t>(0x12345678u));
@@ -199,6 +240,7 @@ void CheckSkyLifetime()
     FnvStartup::DestroyWorldSky(world);
     CHECK(!world && !Sky::pInstance && order == 1234567);
     CHECK(!root->m_pkParent && !parent->GetChildAt(0));
+    CHECK(parent->NiRefObject::GetRefCount() == 1);
     CHECK(root->NiRefObject::GetRefCount() == 1 && moons->NiRefObject::GetRefCount() == 1);
     CHECK(!liveHandles && stops == 2 && releases == 3);
     std::puts("Sky: 7 components in order, root detached, 0 live handles, 2 stops, 3 releases.");

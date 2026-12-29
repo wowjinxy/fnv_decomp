@@ -12187,3 +12187,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, six-step startup unchanged at 843. Zero duplicate or added
   names; still LNK1120. Next: connect the world sky initializer to its owner.
   Link log SHA256: d38dabf703e426193eb43b6c76abea7a28694c93a58d5bd6a951a6a9fb6e6549.
+
+### 2026-12-29: Win32 startup - connect Main and Sky initialization
+
+* Replaced the diagnostic-only InitializeWorldSky entry with the real
+  0086CF8B -> 00877730 -> 0063A630 path. Main retains the borrowed
+  011DEA20 separately from Sky::pInstance and TES ownership. Glare is
+  read twice (+0xC on Sun), light at +0x1C; weather and sky are distinct.
+  Checked the compiled indirect slots and allocation sizes against PC.
+* Moved exactly four staging constructors to the native types (00633080,
+  00633CC0, 00636A40, 0063FC70). Use the real fog pointer and cloud
+  storage. 00439340 / 00439390 use 00439360 without clamping the input.
+  00B57E30 updates properties and forwards the full callback result and
+  both flags to 00B57BD0, not the two-argument type setter.
+* All eight affected units compiled. Sky lifetime, weather, tile, scene,
+  CRT and RTTI passed. Both Win32 modes passed sky roots, settings,
+  stencil, sparse shader traversal and menu/alpha checks (all 65,536
+  blend inputs). All 255 Bethesda combinations retained zero duplicates
+  with no additions. Eight 5,264 -> 5,263; combined 5,157 -> 5,156.
+  Gamebryo base clean. No diagnostic stubs in the strict link.
+* Strict 3,020 inputs: 113,202 -> 113,156 unresolved, 143,006 -> 142,958
+  mentions, startup 843 -> 842. No added names or duplicates. All six
+  interim startup exposures resolved; still LNK1120, no gameplay claim.
+  Next: verify SkyObject virtual methods and the typed geometry preparation call.
+  Link log SHA256: 44a8a6e66c9444abe4a6bc42d635d40b36162236386813663bf28f60891ca81f.

@@ -18,7 +18,18 @@ NiAlphaProperty::~NiAlphaProperty() = default;
 const NiRTTI* NiAlphaProperty::GetRTTI() const { return &alphaRTTI; }
 enum NiProperty::Type NiAlphaProperty::GetType() const { return ALPHA; }
 
-// 004393E0 -> 00439360. The PC masks the old word, not the incoming mode.
+// 00439340 / 00439390 / 004393E0 -> 00439360. The PC masks the old
+// word, not the incoming mode. Keep the low word of the Win32 argument.
+void NiAlphaProperty::NiAlphaProperty_SetSrcBlendMode(int mode)
+{
+    SetField_00439360(static_cast<unsigned short>(mode), 0x1e, 1);
+}
+
+void NiAlphaProperty::NiAlphaProperty_SetDestBlendMode(int mode)
+{
+    SetField_00439360(static_cast<unsigned short>(mode), 0x1e0, 5);
+}
+
 void NiAlphaProperty::SetTestMode(unsigned short mode)
 {
     NiObjectNET::NiAlphaProperty_SetTestMode(mode);
