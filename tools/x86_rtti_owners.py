@@ -35,6 +35,7 @@ OWNERS = {
         ('011f450c', 'NiTexture', 'NiObjectNET', None),
         ('011f4758', 'NiRenderer', 'NiObject', None),
         ('011f4a18', 'NiCamera', 'NiAVObject', None),
+        ('011f5e6c', 'NiScreenSpaceCamera', 'NiCamera', 'NiScreenSpaceCamera_ms_RTTI'),
         ('011f4a38', 'NiStringExtraData', 'NiExtraData', None),
         ('011f4a80', 'NiExtraData', 'NiObject', None),
         ('011f4a90', 'NiPixelData', 'NiObject', 'NiPixelData_ms_RTTI'),

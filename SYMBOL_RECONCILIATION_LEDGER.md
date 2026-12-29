@@ -11978,3 +11978,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup unchanged at 877, zero duplicates and no additions.
   LNK1120 remains. Next: screen-space camera factory and ownership.
   Link log SHA256: 7abdef8d2dc64896e31ca88f4b120f64a2372af5296b38da4bf18e51c0ce0529.
+
+### 2026-12-29: Win32 startup - native screen-space camera factory
+
+* Registered 00A91EE0 as a NiObject factory. PC 00A91D80 initializes two
+  NiTObjectArray members at +114/+124. The PC complete-object locators
+  for 0109FA7C and 0109FA84 identify NiPointer<NiScreenPolygon> and
+  NiPointer<NiScreenTexture>, not float or screen geometry. Both start
+  with capacity and growth 5. Orthographic selection precedes world updates.
+* Restore owned slots (00C1D790/00A47600), resize (00A47770), typed SetAt,
+  separate clone, link, process and viewer methods and one NiRTTI owner.
+  The native destructor replaces the old scalar-deleting wrapper. No retail
+  method table required. Viewer formatting and other AV dependencies remain.
+* Six rebuilt objects; checked constructor, factory, teardown and virtual
+  targets. 55 verified descriptors. Isolated factory, sparse array growth,
+  copy, process, shrink, link and release tests passed /Od and /O2 with
+  instrumented allocator and parent. Camera clone, aim, NIF and scene tests
+  passed in both modes; CRT and standalone Gamebryo (14) clean.
+* Strict 3,020 inputs: 113,349 -> 113,325 unresolved, 143,203 -> 143,174
+  mentions, six-step startup 877 -> 876 (factory only); zero duplicates or
+  additions. Still LNK1120. Next: verify further native stream factories.
+  Link log SHA256: 035a0c7ea2fa62be11d2ee07d736eee26b1eb241523fcecc36621b93e837c281.

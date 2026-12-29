@@ -10,7 +10,9 @@ def run():
     assert 'NiStream::RegisterObjectLoader("NiCamera", NiCamera_CreateObject);' in sdm
     assert 'NiStream::UnregisterObjectLoader("NiCamera");' in sdm
     assert 'return new NiCamera();' in method(camera, 'NiObject* __cdecl NiCamera_CreateObject(')
-    assert 'self->NiCamera::LinkObject(kStream);' in method(screen, 'void __fastcall LoadScreenSpaceCamera(')
+    assert 'NiCamera::LinkObject(stream);' in method(screen, 'void NiScreenSpaceCamera::LinkObject(')
+    assert 'NiStream::RegisterObjectLoader("NiScreenSpaceCamera", NiScreenSpaceCamera_CreateObject);' in sdm
+    assert 'NiStream::UnregisterObjectLoader("NiScreenSpaceCamera");' in sdm
     native = ROOT / 'tools/x64'
     stream = (native / 'fnv_native_nistream_load.cpp').read_text()
     io = (native / 'fnv_native_stream_bytes.h').read_text()
