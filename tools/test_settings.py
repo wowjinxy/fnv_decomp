@@ -24,11 +24,26 @@ def display_fixture(main):
     lights = main[start:main.index('    f |= 0x10;', start)]
     start = main.index('    unsigned int eb = TESRenderer_GetDoActorShadows()')
     shadows = main[start:main.index('    DAT_011ad82c = eb;', start)]
+    renderer = ported('src/fallout_shared/renderer.cpp')
+    start = renderer.index('    DAT_011f9444 = ')
+    fades = renderer[start:renderer.index('    DAT_011f945c = ', start)]
+    menu = ported('src/fallout/interface/menus/startmenu.cpp')
+    sliders = [method(menu, 'void __cdecl SettingsMenu_' + name + 'Fade(StartMenu::UserOption* apOption)')
+               for name in ('Light', 'Shadow', 'Specularity')]
     return '\n'.join([
         *getters, method(grid, 'unsigned char TESRenderer_GetDoCanopyShadowPass()'),
         method(scripts, 'void Renderer_SetDoCanopyShadowPass(bool abVal)'),
         'static unsigned lights() {', lights, 'return f; }',
         'static unsigned shadows() {', shadows, 'return eb; }',
+        'namespace FadeTest {',
+        'struct StartMenu { enum { FLAG_SAVE_OPTIONS = 32 }; bool saving;',
+        'bool IsFlagSet(int bit) const { assert(bit == 32); return saving; }',
+        'struct UserOption { int iVal, iDefaultVal; unsigned iNumSettings; }; };',
+        'StartMenu menu; StartMenu* DAT_011daac0 = &menu;',
+        'struct InventoryStackRecord { static float RoundToNearestStep(float, float); };',
+        method(ported('src/fallout_shared/inventorychanges.cpp'), 'float InventoryStackRecord::RoundToNearestStep('),
+        'float DAT_011f9444, DAT_011f9448, DAT_011f944c, DAT_011f9450, DAT_011f9454, DAT_011f9458;',
+        'void setup() {', fades, '}', *sliders, '}',
     ])
 
 

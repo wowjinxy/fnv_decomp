@@ -24,6 +24,45 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
 #include "display_test.inl"
+static bool CheckFadeControls()
+{
+    using namespace FadeTest;
+    setup();
+    if (DAT_011f9444 != 1000 || DAT_011f9448 != 1500 || DAT_011f944c != 200 ||
+        DAT_011f9450 != 400 || DAT_011f9454 != 500 || DAT_011f9458 != 800)
+        return false;
+    FadeTest::StartMenu::UserOption option{0, 0, 21};
+    SettingsMenu_LightFade(&option);
+    if (option.iVal != 16 || option.iDefaultVal != 16)
+        return false;
+    SettingsMenu_ShadowFade(&option);
+    if (option.iVal != 10 || option.iDefaultVal != 10)
+        return false;
+    SettingsMenu_SpecularityFade(&option);
+    if (option.iVal != 15 || option.iDefaultVal != 15)
+        return false;
+    menu.saving = true;
+    option.iVal = 5;
+    SettingsMenu_LightFade(&option);
+    if (*g_011c7740.Float() != 450 || DAT_011f9444 != 450 || DAT_011f9448 != 950 ||
+        DAT_011f944c != 200 || DAT_011f9450 != 400 || DAT_011f9454 != 500)
+        return false;
+    SettingsMenu_ShadowFade(&option);
+    SettingsMenu_SpecularityFade(&option);
+    if (DAT_011f9444 != 450 || DAT_011f9448 != 950 || DAT_011f944c != 150 ||
+        DAT_011f9450 != 350 || DAT_011f9454 != 300 || DAT_011f9458 != 600)
+        return false;
+    menu.saving = false;
+    SettingsMenu_LightFade(&option);
+    if (option.iVal != 5 || option.iDefaultVal != 16)
+        return false;
+    *g_011c7740.Float() = *g_011c744c.Float();
+    *g_011c7568.Float() = *g_011c7278.Float();
+    *g_011c7598.Float() = *g_011c7494.Float();
+    setup();
+    return true;
+}
+
 static bool CheckDisplayPasses()
 {
     Setting* flags[] = {&g_011c7154, &g_011c7544, &g_011c7180, &g_011c712c, &g_011c7368, &g_011c7380};
@@ -450,6 +489,9 @@ int wmain(int argc, wchar_t** argv)
 #ifdef FNV_TEST_START_CELL
     if (!CheckDisplayPasses())
         return 75;
+    if (!CheckFadeControls())
+        return 78;
+    std::puts("Display: independent light, shadow and specular fade controls passed.");
 #endif
     constexpr auto baseKey = "sScreenShotBaseName:Display";
     constexpr auto indexKey = "iScreenShotIndex:Display";
@@ -510,6 +552,9 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Display", "bDoTexturePass", "0", ini) ||
         !::WritePrivateProfileStringA("Display", "bDo30VFog", "0", prefs) ||
         !::WritePrivateProfileStringA("Display", "bImageSpaceEffects", "0", ini) ||
+        !::WritePrivateProfileStringA("Display", "fLightLODDefaultStartFade", "850", ini) ||
+        !::WritePrivateProfileStringA("Display", "fShadowLODStartFade", "180", prefs) ||
+        !::WritePrivateProfileStringA("Display", "fSpecularLODStartFade", "350", prefs) ||
         !::WritePrivateProfileStringA("Display", "bDoStaticAndArchShadows", "1", ini) ||
         !::WritePrivateProfileStringA("Display", "bDoAmbientPass", "0", prefs) ||
         !::WritePrivateProfileStringA("LOD", "bDisplayLODLand", "0", ini) ||
@@ -570,6 +615,9 @@ int wmain(int argc, wchar_t** argv)
         return 74;
     if (!*g_011f94d4.Bool() || *g_011f94e0.Bool())
         return 77;
+    if (*g_011c744c.Float() != 850 || *g_011c7740.Float() != 1000 || *g_011c7568.Float() != 180 ||
+        *g_011c7598.Float() != 350 || *g_011c7494.Float() != 500 || *g_011c7278.Float() != 200)
+        return 79;
     std::puts("Main: shader passes, shadows, menu background and Display overrides passed.");
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL

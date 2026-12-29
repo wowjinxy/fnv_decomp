@@ -11455,3 +11455,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * BSMain and BSShader rebuilt. All 255 combinations duplicate-free. The 64 subsets with BSShader and no BSMain now request the two real Setting names in place of unattached bytes. Verified BSMain is their only provider. Eight-library 5,436 -> 5,425, combined 5,329 -> 5,318, neither adds names.
 * Strict Win32 3,020 inputs: 114,383 -> 114,365 unresolved, 144,516 -> 144,488 mentions, six-step startup 1,142 -> 1,131. No additions, zero duplicates, still LNK1120. Next: keep light/shadow/specular fade settings separate, checking the menu writes against 004DBCFC..004DBD8C.
   Link log SHA256: 9a56f9c65d9611fdfe35ab92c53fe363deb52b5162bc7e8b6fce27090711fed7.
+
+### 2026-12-28: Win32 startup — independent light, shadow and specular fade controls
+
+* 00F40AE0..00F40DB0 register nine Main defaults/limits. 00F40B10/C10/D10 copy defaults 1000/200/500 into three Renderer preferences via 0045D060/0045D180 before file overrides. 004DBD08..004DBD8C stores separate start/end floats; 00B9E970 reads light and shadow pairs as floats. 007D2250 uses light settings and 011F9444/48, not a second copy of 007D20F0's 011F944C/50. Specular 007D23B0 retains 011F9454/58.
+* Six inputs rebuilt. All three slider bodies, culling and renderer initialization retain instruction bytes; checked the changed relocations against the PC calls/stores. test_settings /Od and /O2 ran extracted production setup, rounding and slider methods against the real catalog with test-only menu fields: independent defaults, changes, reads and INI overrides passed. CRT, RTTI and standalone Gamebryo passed. BSMain/BSShader rebuilt, 255 duplicate-free combinations with no additions; eight-library 5,425 -> 5,421 and combined 5,318 -> 5,314.
+* Strict Win32 3,020 inputs: 114,365 -> 114,317 unresolved, 144,488 -> 144,438 mentions, six-step startup 1,131 -> 1,124. No additions, zero duplicates, still LNK1120. Next: share renderer decal distances and image-space dimmers with their verified consumers.
+  Link log SHA256: d2eecd34a697c45400f2747e59ccfa527582f82617f5c34b730c1cce672fe876.

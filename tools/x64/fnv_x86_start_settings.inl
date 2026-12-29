@@ -25,3 +25,17 @@ FNV_SETTING(011c7550, Main, "bStaticMenuBackground:Display", 1)
 // 00FB9550, 00FB9570: 0045CF30, not the following Renderer integer.
 FNV_SETTING(011f94d4, Main, "bDo30VFog:Display", 1)
 FNV_SETTING(011f94e0, Main, "bImageSpaceEffects:Display", 1)
+// 00F40AE0..00F40DB0: the renderer preferences copy their own defaults
+// before any INI is read. The limits, defaults and ranges belong to Main.
+FNV_SETTING(011c744c, Main, "fLightLODDefaultStartFade:Display", 1000.f)
+FNV_SETTING(011c7740, Renderer, "fLightLODStartFade:Display", g_011c744c.uValue.f)
+FNV_SETTING(011c72ac, Main, "fLightLODMinStartFade:Display", 200.f)
+FNV_SETTING(011c74ec, Main, "fLightLODMaxStartFade:Display", 1200.f)
+FNV_SETTING(011c7278, Main, "fShadowLODDefaultStartFade:Display", 200.f)
+FNV_SETTING(011c7568, Renderer, "fShadowLODStartFade:Display", g_011c7278.uValue.f)
+FNV_SETTING(011c7294, Main, "fShadowLODMinStartFade:Display", 100.f)
+FNV_SETTING(011c71b8, Main, "fShadowLODMaxStartFade:Display", 300.f)
+FNV_SETTING(011c7494, Main, "fSpecularLODDefaultStartFade:Display", 500.f)
+FNV_SETTING(011c7598, Renderer, "fSpecularLODStartFade:Display", g_011c7494.uValue.f)
+FNV_SETTING(011c7440, Main, "fSpecularLODMinStartFade:Display", 200.f)
+FNV_SETTING(011c71d0, Main, "fSpecularLODMaxStartFade:Display", 600.f)
