@@ -13315,3 +13315,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: inspect the file-loading and inventory dependencies;
   no assertion of actual file compilation or startup.
   Link log SHA256: e1d306d6ce545057bc6bba27a7ea05a05b41088eaad36b87b3b81b008dddee59.
+
+### 2026-12-29: Win32 startup - default object table
+
+* 0058DB10 is the DEFAULT_OBJECT overload. Confirmed all 16 index
+  arguments against the PC routines: 008C2E50, 008C2B60, 008C30A0,
+  008FF350, 007DA2C0, 00823C40, 00463070, 006046A0. Keep the explicit
+  Instance calls ahead of the getter where present (notably 1F..21).
+  004013E0 checks bit 8 of the +8 flags; use const TESForm::GetInitialized.
+  Preserve null on an uninitialized form and the second Instance call
+  on success. Table starts at +18 and has 34 entries, total size A0.
+* All nine header consumers rebuilt, no external definition changes;
+  only the 16 enum call targets and one flag-check target changed.
+  40-byte getter matches the PC after call relocations. Both media units
+  unchanged. These files are outside the eight module archives.
+* /Od and /O2: exercise 34 distinct objects, nonmatching flags, reset,
+  Instance call counts and enum indices with an isolated singleton.
+  Startup file and 43 list walk tests passed. CRT, RTTI, Gamebryo 0/0.
+* Strict 3,020 inputs: 112,284 -> 112,282 unresolved, 141,790 ->
+  141,783 mentions; startup 743 -> 742, no additions, zero duplicates.
+  LNK1120. Next: keep the inventory and exterior file search under
+  review; no game startup claimed.
+  Link log SHA256: 0792ab0a38b48996b9662c51f6da0376ea367bbd0c68c58021df16f2e47f524c.

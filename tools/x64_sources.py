@@ -298,6 +298,7 @@ from x86_start_files import port_start_files
 from x86_cell_scripts import port_cell_scripts
 from x86_sort_lists import sort_lists
 from x86_compile_lists import compile_lists
+from x86_default_objects import default_objects
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1769,6 +1770,7 @@ def port_source(source, relative, arch='x64'):
         result = port_cell_scripts(result, relative)
         result = sort_lists(result, relative)
         result = compile_lists(result, relative)
+        result = default_objects(result, relative)
     return result
 
 

@@ -20,6 +20,7 @@ def run():
 #include <cstring>
 #include <limits>
 #include "fnv_win32_atomic_counts.h"
+#include "DEFAULT_OBJECT.h"
 int DAT_01202d6c;
 int warnings, expected;
 void FNV_Warning(const char* msg, ...) {
@@ -75,7 +76,7 @@ TESDataHandler* g_dataHandler;
         method(handler, 'void TESDataHandler::SetField638('),
         'void TESDataHandler::load() { TESForm *pdefobj, *pshaderList;',
         part('    for (auto* node = GetTESTopicList();', '    CheckTopicsForQuest(0);'),
-        part('    pdefobj = BGSDefaultObjectManager::Instance()->GetDefaultObjectByIndex(0x1f);',
+        part('    pdefobj = BGSDefaultObjectManager::Instance()->GetDefaultObjectByIndex(DEFAULT_OBJECT_DO_SPOTTER_EFFECT);',
              '    auto* pRecipeList = GetBGSRagdollList();'),
         '}',
         'int filter(TESFile** pFileIndex, bool abDownloadedContentOnly) { int mask = 0;',
