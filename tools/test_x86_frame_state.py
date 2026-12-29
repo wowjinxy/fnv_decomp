@@ -1,0 +1,119 @@
+"""Check Win32 cached UI flags, actor transition, and signed fade threshold."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from build_x64 import ROOT, find_msvc
+from link_x64 import is_native_image
+from test_vector_checks import release_image
+from test_x86_actor_stop import method, source
+
+
+def run():
+    cl, env = find_msvc('x86')
+    main = source('src/fallout/misc/main.cpp')
+    fade = source('src/bsshader/bsfadenode.cpp')
+    counter = source('src/fallout/ai/mobileobject.cpp')
+    script = source('src/fallout_shared/tesscriptfunctions.cpp')
+    idle = method(main, 'void MainLoop::Main_OnIdle()')
+    snapshots = [l.strip() for l in idle.splitlines() if l.startswith('    FnvFrame::')]
+    assert len(snapshots) == 8 and snapshots[:4] == snapshots[4:]
+    first = idle.index('    ++FnvFrame::FrameCount;')
+    body = idle[first:idle.index('    TESMain_OnIdle_UpdateTimer();', first)]
+    owners = [l for l in (main + '\n' + fade).splitlines()
+              if l.startswith(('bool FnvFrame::', 'unsigned FnvFrame::', 'static bool g_bB86F190Pending'))]
+    stale, = [l for l in fade.splitlines() if 'if (unkc8 < static_cast<int>(FnvFrame::ActiveFrame' in l]
+    with TemporaryDirectory(prefix='fnv-frame-') as tmp:
+        cpp = Path(tmp) / 'frame.cpp'
+        cpp.write_text(r'''
+#include <cassert>
+#include "fnv_win32_frame_state.h"
+int DAT_011df674;
+int flags, openingCalls, actorUpdates;
+bool Interface_IsInMenuMode() { return flags & 1; }
+bool Interface_IsPipboyOpening() { ++openingCalls; return flags & 2; }
+bool Interface_InDialog() { return flags & 4; }
+bool Interface_IsConsoleVisible() { return flags & 16; }
+struct Fader { bool FUN_00701450(bool black) { assert(black); return flags & 8; } };
+Fader fader, *DAT_011d8804 = &fader;
+struct B86F190Process { void FUN_00483710() { ++actorUpdates; } } process;
+struct B86F190Actor {
+    bool FUN_00931850() { return false; }
+    bool GetNiNode() { return true; }
+    B86F190Process* GetProcess() { return &process; }
+} player, *g_thePlayer = &player;
+struct B86F190ActorList {
+    unsigned GetCount(int) { return 0; }
+    B86F190Actor* GetAt(unsigned) { assert(false); return nullptr; }
+} actors;
+struct Manager { B86F190ActorList* GetActors() { return &actors; } } g_kB86F190Manager;
+struct B86F190Owner { void TESMain_OnIdle_FixActorBones(); };
+''' + '\n'.join(owners + [
+            method(main, 'void BSFadeNode_IncFadeCounter()'),
+            method(main, 'void B86F190Owner::TESMain_OnIdle_FixActorBones()'),
+            method(counter, 'int __cdecl Main_QFrameCount()'),
+            method(script, 'bool TESMain_GetIsInPauseFade()'),
+        ]) + r'''
+void snapshot() {
+''' + '\n'.join(snapshots[:4]) + r'''
+}
+void advance() {
+''' + body + r'''
+}
+bool expired(int unkc8) {
+''' + stale + r''' return true;
+    return false;
+}
+int main() {
+    using namespace FnvFrame;
+    assert(Main_QFrameCount() == 1 && !ActiveFrame && !MenuMode && !InDialog);
+    assert(!ConsoleVisible && !TESMain_GetIsInPauseFade() && !expired(0));
+    B86F190Owner owner;
+    unsigned frames = 1, active = 0;
+    for (flags = 0; flags < 32; ++flags) {
+        openingCalls = 0;
+        snapshot();
+        const bool menu = (flags & 3) != 0;
+        assert(MenuMode == menu && openingCalls == !(flags & 1));
+        assert(InDialog == !!(flags & 4) && ConsoleVisible == !!(flags & 16));
+        assert(TESMain_GetIsInPauseFade() == !!(flags & 8));
+        advance();
+        ++frames;
+        if (!menu) ++active;
+        assert(Main_QFrameCount() == int(frames) && ActiveFrame == active);
+    }
+    for (int i = 0; i < 2; ++i) {
+        MenuMode = true;
+        owner.TESMain_OnIdle_FixActorBones();
+        assert(actorUpdates == i);
+        MenuMode = false;
+        owner.TESMain_OnIdle_FixActorBones();
+        owner.TESMain_OnIdle_FixActorBones();
+        MenuMode = true;
+        owner.TESMain_OnIdle_FixActorBones();
+        assert(actorUpdates == i + 1);
+    }
+    MenuMode = false;
+    ActiveFrame = 20;
+    assert(!expired(0) && expired(-1));
+    advance();
+    assert(expired(0) && !expired(1));
+    FrameCount = ActiveFrame = ~0u;
+    advance();
+    assert(Main_QFrameCount() == 0 && ActiveFrame == 0 && !expired(0));
+}
+''', encoding='ascii')
+        for opt in ('Od', 'O2'):
+            image = cpp.with_name(opt + '.exe')
+            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
+                            '/I' + str(ROOT / 'tools/x64'), str(cpp), '/Fe:' + str(image),
+                            '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
+            if not is_native_image(image, 'x86'):
+                raise RuntimeError('Expected a Win32 frame state test')
+            subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
+            release_image(image)
+            print(f'Win32 /{opt}: 32 UI states, pending actor transition, fade cutoff and counter wrap passed')
+
+
+if __name__ == '__main__':
+    run()
