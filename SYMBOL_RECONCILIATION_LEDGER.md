@@ -11749,3 +11749,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Four Win32 units rebuilt, none in the eight libraries. Verified object call targets and settings; /Od and /O2 contact tests exercised actual allocation offset tracking, constructor, lookup, destructor and aligned release using isolated backing memory and physics init. Covered invalid sizes, disabled lookup, reuse, two independent references, free order and repeated cleanup. Physics initialization still has unresolved dependencies. CRT, RTTI and standalone 14-provider Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,682 -> 113,666 unresolved, 143,626 -> 143,610 mentions, six-step startup 939 -> 936. No additions, zero duplicates; still LNK1120. Next: FileFinder lifetime and FaceGen singleton ownership.
   Link log SHA256: 07e77244d6dd7cf1d909a1d0f3f87fa716ebc31a51131db4903c5a91e80140d2.
+
+### 2026-12-28: Win32 startup — FaceGen singleton
+
+* PC 006519F0 publishes 011D59E8 after construction; 00651AB0 clears it after deletion. 00651B30 creates lazily while 00652110 only checks the cache. Gave the three compiled consumers one storage owner in the manager unit and asserted the PC allocation size (0x11A4), cache (0x1194), alpha (0x1198) and both textures (0x119C/11A0).
+* Rebuilt 0738 outside the eight libraries; 147 existing method bodies retained. Win32 /Od and /O2 exercised initialization, lazy lookup, non-creating cache reads, repeated teardown and recreation with isolated constructor/destructor and context observers. CRT, RTTI and standalone 14-provider Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,666 -> 113,665 unresolved, 143,610 -> 143,607 mentions, six-step startup 936 -> 935. Only the shared pointer cleared. No additions, zero duplicates; still LNK1120. Next: pair native FileFinder initialization with shutdown rather than deleting static storage.
+  Link log SHA256: ae5474a92bc1867adce01f8342f84b0db79884eefefb1d157bfdb6a25958326c.
