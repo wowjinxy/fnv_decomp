@@ -11866,3 +11866,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 21 Win32 units rebuilt, outside the eight modular libraries. Od/O2 native stream registry tests with fixture callbacks passed two cycles including repeated init, partial unregister and teardown. Shader keys, CRT, RTTI and the 14-provider standalone Gamebryo check passed.
 * Strict 3,020 inputs: 113,462 -> 113,412 unresolved, 143,366 -> 143,315 mentions, zero new names or duplicates, still LNK1120. Six-step startup 894 -> 914: 48 resolved, one dispatcher leaves the trace (37 other files still need it), and 69 existing dependencies now visible through the registered factories. Next: check particle initialization data and constructors, keeping unfinished virtual tables visible.
   Link log SHA256: 7880d40dfde7a2fb72e73ad263424f3decb35435673a0801fec1d4e687fc7aea.
+
+### 2026-12-29: Win32 startup - particle axes, plane normals and collider caches
+
+* Read the PC identity matrix 011A9448, X/Y/Z vectors 011A946C/78/84 and ones 011A9490, and checked the zero matrix 011F4248 separately from 011F426C. C29900 uses identity while C28110 copies zero into both cached rotations; C28110, C27350, C283B0 and 4F7680 read negative FLT_MAX at 01015F5C.
+* Matched the C31FF0 field initializer at C2A9E0, the A69970 plane constructor twice at A92710 and all six 4A0C10 normalizations in the affected air, gravity and planar update paths. Rebuilt 11 objects, no prior definitions lost. Od/O2 field-direction and cache tests, point zero, particle registry, RTTI, CRT and standalone 14-provider Gamebryo passed. Fixture boundaries are not full particle simulation.
+* BSCore rebuilt, all 255 combinations duplicate-free with no added names. Eight libraries 5,272 -> 5,271, with Gamebryo 5,165 -> 5,164.
+* Strict 3,020 inputs: 113,412 -> 113,388 unresolved, 143,315 -> 143,273 mentions, no added names or duplicates, still LNK1120. Startup 914 -> 900: 12 resolved and two departures from the trace only (the void ComputeMagnitude spelling and a mutable point-zero view still have other callers). Next: check remaining C31FF0 callers and field layouts.
+  Link log SHA256: b4570a32f513307c3b5008e9313913e3b5a32e84e27aef1441252e3640d35228.
