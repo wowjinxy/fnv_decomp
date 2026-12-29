@@ -11433,3 +11433,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven objects rebuilt; all external definitions retained. Vertex/pixel compiler instruction bytes unchanged; verified constructor byte and pointer writes. /Od and /O2 shader_state tests ran production setters, selected constructor writes, copy and BuildCachePath for fallback/override, HDR prefix, callback reset and distinct flags; not a render. BSShader rebuilt, all 255 combinations duplicate-free; eight-library unresolved 5,444 -> 5,439 and with Gamebryo 5,337 -> 5,332, no additions. CRT, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 114,436 -> 114,426 unresolved, 144,593 -> 144,578 mentions, six-step startup 1,161 -> 1,157. No additions, zero duplicates, still LNK1120. Next: verify scene initialization display-pass settings.
   Link log SHA256: 082819e27abd0f6611f99f61c6dc057c29791284b33bcd313035faed147164d6.
+
+### 2026-12-28: Win32 startup — renderer pass and shadow settings
+
+* 00F3FEE0..00F40000 and 00F40570 construct eight Main INI entries with 0045CF30. Confirmed PC strings, slots and defaults: static/architecture shadows off, seven others on. Replace the eight synthetic global objects with the settings catalog. 004BC400 and 0086E540..0086E600 read the byte returned by 00408D60, not process flags. 005BF840 sets that same canopy byte through 004DE2D0/004DE2B0.
+* Rebuilt five objects, checked changed methods and catalog ownership. Win32 test_settings /Od and /O2: actual Main INI, preferences isolation, all 64 combinations of six pass/shadow flags, byte 2 (lighting requires exactly 1, shadows test nonzero), canopy write/read, menu flag and existing start-cell paths passed. BSMain rebuilt, 255 combinations unchanged and duplicate-free, eight-library 5,439 and combined 5,332. CRT, RTTI and independent Gamebryo passed.
+* Strict Win32 3,020 inputs: 114,426 -> 114,394 unresolved, 144,578 -> 144,545 mentions, six-step startup 1,157 -> 1,149. No additions, zero duplicates, still LNK1120. Next: reconcile 004DC060 with GPU detection and share the pass mask at 011F91D8.
+  Link log SHA256: c7b4cbdc350efb82f07404d0de4423f3b1c5cb74fad420d9b7400acc18ff0aa5.

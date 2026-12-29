@@ -9,6 +9,27 @@ from build_x64 import ROOT, find_msvc
 from test_vector_checks import release_image
 from link_x64 import is_native_image
 from x64_sources import prepare_selected_tree
+from test_x86_actor_stop import method, source as ported
+from x86_display_passes import GETTERS
+
+
+def display_fixture(main):
+    """Exercise the startup expressions against the real Win32 catalog."""
+    getters = [
+        method(main, 'unsigned char ' + name + '()') for _, _, name in GETTERS
+    ]
+    grid = ported('src/fallout_shared/gridcell.cpp')
+    scripts = ported('src/fallout_shared/tesscriptfunctions.cpp')
+    start = main.index('    unsigned int f = (Display_bDoAmbientPass_Get()')
+    lights = main[start:main.index('    f |= 0x10;', start)]
+    start = main.index('    unsigned int eb = TESRenderer_GetDoActorShadows()')
+    shadows = main[start:main.index('    DAT_011ad82c = eb;', start)]
+    return '\n'.join([
+        *getters, method(grid, 'unsigned char TESRenderer_GetDoCanopyShadowPass()'),
+        method(scripts, 'void Renderer_SetDoCanopyShadowPass(bool abVal)'),
+        'static unsigned lights() {', lights, 'return f; }',
+        'static unsigned shadows() {', shadows, 'return eb; }',
+    ])
 
 
 def run():
@@ -28,6 +49,7 @@ def run():
         for slot in range(0, 0x130, 4):
             fixture += f'\nvoid SLWorldSpace::v{slot:03X}() {{ std::abort(); }}'
         (tree / 'include/start_cell_test.inl').write_text(fixture, encoding='latin1')
+        (tree / 'include/display_test.inl').write_text(display_fixture(source), encoding='latin1')
         for opt in ('Od', 'O2'):
             # Keep both the native objects and the generated INIs separate per run.
             out = Path(scratch) / opt

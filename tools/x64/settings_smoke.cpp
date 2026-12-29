@@ -23,6 +23,28 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
+#include "display_test.inl"
+static bool CheckDisplayPasses()
+{
+    Setting* flags[] = {&g_011c7154, &g_011c7544, &g_011c7180, &g_011c712c, &g_011c7368, &g_011c7380};
+    for (unsigned mask = 0; mask < 64; ++mask) {
+        for (unsigned i = 0; i < 6; ++i)
+            *flags[i]->Bool() = (mask & (1u << i)) != 0;
+        if (lights() != (mask & 15) || shadows() != ((mask & 16 ? 8 : 0) | (mask & 32 ? 2 : 0)))
+            return false;
+    }
+    for (auto* flag : flags)
+        *reinterpret_cast<unsigned char*>(flag->Bool()) = 2;
+    if (lights() != 0 || shadows() != 10)
+        return false;
+    for (auto* flag : flags)
+        *flag->Bool() = flag != &g_011c7380;
+    Renderer_SetDoCanopyShadowPass(false);
+    if (TESRenderer_GetDoCanopyShadowPass() || !TESRenderer_GetDoStaticMenuBackground())
+        return false;
+    Renderer_SetDoCanopyShadowPass(true);
+    return TESRenderer_GetDoCanopyShadowPass() == 1;
+}
 #endif
 
 namespace {
@@ -410,6 +432,21 @@ int wmain(int argc, wchar_t** argv)
         *g_011ded68.Bool() || !*g_011deea8.Bool() ||
         *g_011dec18.Float() != -.25f || *g_011deb70.Float() != -.75f)
         return 71;
+    if (main.GetPtr("bDoCanopyShadowPass:Display") != &g_011c75a4 ||
+        main.GetPtr("bDoAmbientPass:Display") != &g_011c7154 ||
+        main.GetPtr("bDoDiffusePass:Display") != &g_011c7544 ||
+        main.GetPtr("bDoSpecularPass:Display") != &g_011c712c ||
+        main.GetPtr("bDoTexturePass:Display") != &g_011c7180 ||
+        main.GetPtr("bDoActorShadows:Display") != &g_011c7368 ||
+        main.GetPtr("bDoStaticAndArchShadows:Display") != &g_011c7380 ||
+        main.GetPtr("bStaticMenuBackground:Display") != &g_011c7550 ||
+        !*g_011c75a4.Bool() || !*g_011c7154.Bool() || !*g_011c7544.Bool() || !*g_011c712c.Bool() ||
+        !*g_011c7180.Bool() || !*g_011c7368.Bool() || *g_011c7380.Bool() || !*g_011c7550.Bool())
+        return 73;
+#ifdef FNV_TEST_START_CELL
+    if (!CheckDisplayPasses())
+        return 75;
+#endif
     constexpr auto baseKey = "sScreenShotBaseName:Display";
     constexpr auto indexKey = "iScreenShotIndex:Display";
     if (main.GetPtr(baseKey) != &g_011df0f8 || pref.GetPtr(baseKey) ||
@@ -466,6 +503,9 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("General", "bAlwaysActive", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "1", ini) ||
         !::WritePrivateProfileStringA("General", "bUseHardDriveCache", "0", prefs) ||
+        !::WritePrivateProfileStringA("Display", "bDoTexturePass", "0", ini) ||
+        !::WritePrivateProfileStringA("Display", "bDoStaticAndArchShadows", "1", ini) ||
+        !::WritePrivateProfileStringA("Display", "bDoAmbientPass", "0", prefs) ||
         !::WritePrivateProfileStringA("LOD", "bDisplayLODLand", "0", ini) ||
         !::WritePrivateProfileStringA("SpeedTree", "fLocalTreeMipMapLODBias", "0.5", ini) ||
         !::WritePrivateProfileStringA("SpeedTree", "fLODTreeMipMapLODBias", "-1.5", prefs) ||
@@ -520,6 +560,9 @@ int wmain(int argc, wchar_t** argv)
         *g_011dec18.Float() != .5f || *g_011deb70.Float() != -.75f)
         return 72;
     std::puts("Main: shader cache, landscape LOD and independent tree LOD biases passed.");
+    if (*g_011c7180.Bool() || !*g_011c7380.Bool() || !*g_011c7154.Bool() || !*g_011c712c.Bool())
+        return 74;
+    std::puts("Main: shader passes, shadows, menu background and Display overrides passed.");
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL
     CheckStartCell();
