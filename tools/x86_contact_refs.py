@@ -20,6 +20,11 @@ def contact_refs(text, path):
         text = edit(text, '    void* m_iSecondInteger;', '    FnvContactRef m_iSecondInteger;')
         return REF + text
     if path == SPLAT:
+        # GetInstance (622A70) and DestroyStatics (622BC0) share the two
+        # zero-initialized caster slots. Keep the large and small owners distinct.
+        for slot in ('011cc200', '011cc1fc'):
+            text = edit(text, f'extern FUN_00622c80* DAT_{slot};',
+                        f'FUN_00622c80* DAT_{slot} = nullptr;')
         text = block(text, 'class FUN_00622c80\n', 'unsigned int bhkCollisionFilter_GetNewSystemGroup();', CAST)
         text = block(text, 'struct Dummy00622c50\n', 'struct IntSettin', '''void FUN_00622c80::operator delete(void* p)
 {

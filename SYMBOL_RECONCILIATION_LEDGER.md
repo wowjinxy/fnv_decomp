@@ -11735,3 +11735,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six Win32 units rebuilt. Tester camera code bytes retained, with only EH/string labels differing. Verified assignment, self-assignment, independent release, repeated clear and callback ordering; /Od and /O2 book factory, array and splatter tests passed. CRT, RTTI and standalone 14-provider Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,692 -> 113,684 unresolved, 143,637 -> 143,628 mentions, six-step startup 944 -> 941. No additions, zero duplicates; still LNK1120. Next: two decal caster statics visible at depth three.
   Link log SHA256: cc81aaa9b60c4473beb50900d6139dd5c51ac6b6ca27cfda2d528b5615c42556.
+
+### 2026-12-28: Win32 startup — decal caster storage
+
+* PC 00622A70 creates or borrows one small caster (011CC1FC) or large caster (011CC200); 00622BC0 destroys large first and clears each only after destruction. The corresponding width getters read 32 and 256. Supplied both zero-initialized pointers in screensplatter.cpp through the Win32 source pass. Creation and cleanup were the only PC references.
+* Rebuilt the sole affected unit (outside the eight libraries); all 25 prior method bodies and references were unchanged. /Od and /O2 contact tests passed with the production lookup, constructor, destructor and cleanup, checking disabled lookup, reuse, exact cutoff, unordered input, release order and repeated cleanup. Allocation and physics initialization are test boundaries. CRT, RTTI and standalone 14-provider Gamebryo passed.
+* Strict Win32 3,020 inputs: 113,684 -> 113,682 unresolved, 143,628 -> 143,626 mentions, six-step startup 941 -> 939. Exactly the two data names cleared. No additions, zero duplicates; still LNK1120. Next: trace the two statics cleared at 00626F10 and the FileFinder singleton.
+  Link log SHA256: 54eb700064de8e02db8c19f1b5a95349430714ae9371467561d817851453d97a.

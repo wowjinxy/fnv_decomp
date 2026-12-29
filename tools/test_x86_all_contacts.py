@@ -61,19 +61,39 @@ struct ByteArray { enum { DONT_DEALLOCATE_FLAG=0x80000000u, CAPACITY_MASK=0x3fff
     splat = source(SPLAT)
     code += r'''
 #include "fnv_win32_decal_caster.h"
+struct ScreenSplatter { static FUN_00622c80* Activate(float, bool); };
+const float runtimeFloatSettingDefault38 = 256.0f;
+static int groups, created;
+unsigned bhkCollisionFilter_GetNewSystemGroup() { return 4 + groups++; }
+alignas(16) unsigned char casters[2][sizeof(FUN_00622c80)];
+void* FUN_00622c80::operator new(size_t n) {
+    assert(n==sizeof(FUN_00622c80) && created<2);
+    return casters[created++];
+}
+'''
+    start = splat.index('FUN_00622c80* DAT_011cc200 = nullptr;')
+    code += splat[start:splat.index('\n', splat.index('DAT_011cc1fc = nullptr;', start))]
+    code += r'''
 static int refs, alignedFrees;
 void NiRefObject::IncRefCount() { ++refs; }
 void NiRefObject::DecRefCount() { assert(refs>0); --refs; }
 void CallWithParam(int param) {
-    assert(reinterpret_cast<void*>(param)==expected && !refs && released==1);
+    void* p=reinterpret_cast<void*>(param);
+    assert(!refs && released==1);
+    if (!alignedFrees) assert(p==expected);
+    else if (alignedFrees==1) assert(p==casters[1] && DAT_011cc200==p && DAT_011cc1fc);
+    else assert(alignedFrees==2 && p==casters[0] && DAT_011cc1fc==p && !DAT_011cc200);
     ++alignedFrees;
 }
 void FUN_00622c80::DecalCaster_Init(float width,unsigned group) {
-    assert(width==1 && group==3 && !m_kSplatters.value && !collector.m_hits.count);
+    assert(!m_kSplatters.value && !collector.m_hits.count);
+    assert((width==1 && group==3) || (width==32 && group==4) || (width==256 && group==5));
 }
 '''
     for prefix in ('void FUN_00622c80::operator delete(', 'void* FUN_00622c80::Destroy(',
-                   'FUN_00622c80::FUN_00622c80('):
+                   'FUN_00622c80::FUN_00622c80(', 'float DecalCaster_GetMaxDecalWidthSmall()\n',
+                   'float DecalCaster_GetMaxDecalWidthLarge()\n', 'FUN_00622c80* ScreenSplatter::Activate(',
+                   'void DecalCaster_ClearInstance()\n'):
         code += method(splat, prefix) + '\n'
     check('all_contacts', code + r'''
 struct ContactPointPair : S_00cab970_Src {};
@@ -129,6 +149,18 @@ int main() {
     assert(!refs);
     d->m_kSplatters.Set(token);
     assert(d->Destroy(1)==expected && !refs && alignedFrees==1 && deleted==1);
+    auto get = ScreenSplatter::Activate;
+    assert(!get(32,false) && !get(33,false) && !created && !groups);
+    auto* small=get(32,true);
+    assert(small && small==DAT_011cc1fc && !DAT_011cc200 && get(NAN,true)==small);
+    auto* large=get(32.001f,true);
+    assert(large && large==DAT_011cc200 && large!=small);
+    assert(get(1,false)==small && get(256,false)==large && get(33,true)==large);
+    assert(created==2 && groups==2);
+    DecalCaster_ClearInstance();
+    assert(!get(32,false) && !get(33,false) && alignedFrees==3);
+    DecalCaster_ClearInstance();
+    assert(alignedFrees==3 && deleted==1);
 }
 ''', [HEADER])
 
