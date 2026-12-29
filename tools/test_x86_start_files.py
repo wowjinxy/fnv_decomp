@@ -76,7 +76,7 @@ TESDataHandler* g_dataHandler;
         'void TESDataHandler::load() { TESForm *pdefobj, *pshaderList;',
         part('    for (auto* node = GetTESTopicList();', '    CheckTopicsForQuest(0);'),
         part('    pdefobj = BGSDefaultObjectManager::Instance()->GetDefaultObjectByIndex(0x1f);',
-             '    pRecipeList = (LC3_Node*)GetBGSRagdollList();'),
+             '    auto* pRecipeList = GetBGSRagdollList();'),
         '}',
         'int filter(TESFile** pFileIndex, bool abDownloadedContentOnly) { int mask = 0;',
         '    for (int pDeckList = 0; pDeckList < 3; ++pDeckList) {',

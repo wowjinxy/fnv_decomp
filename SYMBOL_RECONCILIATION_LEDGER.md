@@ -13293,3 +13293,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: distinguish the simple-list item and next reads in CompileFiles
   from the two real TESObjectList head reads.
   Link log SHA256: b7cdfd238698da1aac4bca5138f078f1b54e155fde833fbbf28e38b819032093.
+
+### 2026-12-29: Win32 startup - typed form walks in CompileFiles
+
+* 00463070: the 43 list getters preceding the selected 006815C0 reads
+  at 004639D9..00464C7B all match their individual PC bodies. Preserve
+  each getter's BSSimpleList<T*> type instead of casting its nodes to
+  the 16-byte TESObjectList. InitItem uses virtual +88. The first 35
+  loops stop on null items; the final eight advance past them.
+* COFF 0988: all 6,652 CompileFiles instruction bytes unchanged; only
+  43 item and 43 next targets changed after resolving local string labels.
+  All 86 existing BSCore methods match 006815C0 or 00726070 exactly.
+  Both real object-list head reads retained. No other function changes.
+  No archive contains this caller; the BSCore checkpoint is unchanged.
+* test_x86_compile_lists runs the 43 generated walks with controlled
+  virtual targets and the production list methods. Null heads, order,
+  gaps and retained links pass /Od and /O2, as do startup files and
+  class/race sorting. Gamebryo standalone 0/0, CRT/RTTI verified.
+* Strict 3,020 inputs: 112,285 -> 112,284 unresolved, 141,791 ->
+  141,790 mentions; startup 744 -> 743, no additions, zero duplicates.
+  LNK1120. Next: inspect the file-loading and inventory dependencies;
+  no assertion of actual file compilation or startup.
+  Link log SHA256: e1d306d6ce545057bc6bba27a7ea05a05b41088eaad36b87b3b81b008dddee59.
