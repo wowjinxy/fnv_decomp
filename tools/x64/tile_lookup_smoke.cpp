@@ -40,6 +40,8 @@
 #if defined(_M_IX86)
 #include "NiRTTI.h"
 #include "fnv_win32_av_flags.h"
+#include "fnv_win32_tile_list.h"
+#include "fnv_native_pointer_pool.inl"
 #include "scene_draw_bodies.inl"
 #endif
 #include "archive_nif_test_stream.inl"
@@ -1040,6 +1042,37 @@ int main()
         CheckRelease(false);
         CheckRelease(true);
         CheckShutdown(key);
+#if defined(_M_IX86)
+        {
+            TileText root, outside;
+            auto& list = root.xChildren;
+            auto* last = new TileText;
+            auto* first = new TileText;
+            auto* middle = new TileText;
+            last->SetParent(&root, nullptr);
+            first->SetParent(&root, &outside);
+            middle->SetParent(&root, first);
+            CHECK(list.m_kItemCount.m_uiCount == 3 && list.m_pkTail->tile == last);
+            CHECK(FnvTile::RemoveChild(list, &outside) == &outside && list.m_kItemCount.m_uiCount == 3);
+            auto* pos = list.m_pkHead;
+            CHECK(&FnvTile::NextTile(pos) == &list.m_pkHead->tile && list.m_pkHead->tile == first);
+            auto* slot = pos;
+            CHECK(FnvTile::NextTile(pos) == middle && pos == list.m_pkTail);
+            CHECK(FnvTile::RemoveChild(list, middle) == middle && list.m_kItemCount.m_uiCount == 2);
+            CHECK(list.m_pkHead->next == pos && pos->previous == list.m_pkHead);
+            NiTPointerAllocator<unsigned> pool;
+            void* reused = pool.Allocate();
+            CHECK(reused == slot);
+            pool.Deallocate(reused);
+            delete middle;
+            CHECK(FnvTile::NextTile(pos) == last && !pos);
+            delete FnvTile::RemoveChild(list, last);
+            CHECK(list.m_pkHead == list.m_pkTail && !list.m_pkTail->next);
+            delete FnvTile::RemoveChild(list, first);
+            CHECK(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
+            CHECK(root.GetFloat(0xfb6) == 0.0f);
+        }
+#endif
         const auto start = notifications;
         Tile* tree = new TileText;
         Tile* child = new TileText;

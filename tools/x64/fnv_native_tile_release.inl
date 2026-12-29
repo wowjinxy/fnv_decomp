@@ -1,6 +1,10 @@
 // Native implementations of the Tile.obj lifetime paths. Included in the
 // lookup unit so that attachment, release and destruction use the same lock.
 #include "fnv_native_tile_action.h"
+#if defined(_M_IX86)
+#include "NiTPointerAllocator.h"
+#include "fnv_win32_tile_list.h"
+#endif
 void __cdecl NiObjectGarbage_Add(NiRefObject*);
 void __cdecl Warning_005b5e40(const char*, ...);
 
@@ -40,16 +44,27 @@ Tile* Unlink(Children& list, ChildLink* link)
         link->next->previous = link->previous;
     else
         list.m_pkTail = link->previous;
+#if defined(_M_IX86)
+    // 004A49E0 clears the payload before 0045CEE0 recycles the slot.
+    link->tile = nullptr;
+    NiTPointerAllocator<unsigned>().Deallocate(link);
+    --list.m_kItemCount.m_uiCount;
+#else
     --list.m_kItemCount.m_uiCount;
     FnvMemory::Free(link);
+#endif
     return tile;
 }
 
-void InsertAfter(Children& list, Tile* tile, ChildLink* after)
+void InsertAfter(Children& list, Tile* tile, ChildLink* after, bool front = false)
 {
-    auto* previous = after ? after : list.m_pkTail;
-    auto* next = previous ? previous->next : nullptr;
+    auto* previous = front ? nullptr : (after ? after : list.m_pkTail);
+    auto* next = previous ? previous->next : list.m_pkHead;
+#if defined(_M_IX86)
+    auto* link = ::new (NiTPointerAllocator<unsigned>().Allocate()) ChildLink{next, previous, tile};
+#else
     auto* link = ::new (TileAllocate(sizeof(ChildLink))) ChildLink{next, previous, tile};
+#endif
     if (previous)
         previous->next = link;
     else
@@ -72,6 +87,16 @@ void MarkDeleting(Tile& tile)
             MarkDeleting(*child->tile);
 }
 }
+
+#if defined(_M_IX86)
+// PC 0057C730 returns the argument even on a miss. The caller, not
+// this operation, owns deletion of the returned tile.
+Tile* FnvTile::RemoveChild(NiTPointerList_Tile___& list, Tile* tile)
+{
+    auto* link = FindChild(list, tile);
+    return link ? Unlink(list, link) : tile;
+}
+#endif
 
 NiTPointerList_Tile___::NiTPointerList_Tile___()
 {
@@ -96,7 +121,17 @@ void Tile::SetParent(Tile* parent, Tile* replaced)
     pParent = parent;
     if (parent) {
         parent->Set(ChildCountTrait, parent->GetFloat(ChildCountTrait) + 1.0f, true);
+#if defined(_M_IX86)
+        // 00A08964 follows the matched sibling. 00A08995/B5 insert at
+        // the head; the separate pending/hibernating queues append.
+        auto& list = parent->xChildren;
+        auto* after = replaced ? FindChild(list, replaced) : nullptr;
+        if (after)
+            FnvTile::RemoveChild(list, this);
+        InsertAfter(list, this, after, !after);
+#else
         InsertAfter(parent->xChildren, this, replaced ? FindChild(parent->xChildren, replaced) : nullptr);
+#endif
     }
 }
 

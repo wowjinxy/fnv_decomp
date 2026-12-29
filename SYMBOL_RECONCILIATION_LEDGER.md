@@ -11581,3 +11581,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt nine Win32 entries (outside the eight library sets). All 42 reads and four writes now have one owner. All method bytes and other relocation targets retained after resolving string and anonymous labels. test_x86_menu_detach passed /Od and /O2 across two translation units: embedded and linked item ownership, guarded tile deletion, independent data ownership, repeated clear. Native RTTI, CRT ownership, callbacks, initializer runtime and standalone Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 114,022 -> 114,012 unresolved, 144,050 -> 144,035 mentions, six-step startup 1,037 -> 1,036. No additions, zero duplicates; still LNK1120. Next: distinguish Tile children from the option-list receiver and preserve allocator pairing.
   Link log SHA256: 72894faeb4ec0163d699d16c066d2d1cf5e15939d9f8d15ad9d3ef3bfd590a7e.
+
+### 2026-12-28: Win32 startup — support menu child traversal and removal
+
+* 00706320 traverses the child list at Tile+4 (00559450/0057CBE0), advancing before deletion. 0057C730 removes the first match, returns the argument even on a miss and leaves tile deletion to the caller. 00A087D0 inserts after a matched sibling or at the front. Pair Win32 node allocations (00A0C9F0/00A0CA70 -> 0043A010) with 004A49E0 -> 0045CEE0 via the existing BSCore pointer pool; keep the pending queues appending.
+* Verified the 15 loading reads (five lists at D0/DC/E8/F4/100 and recursive tile children), lockpick and support reads. 007B40D0 instead dispatches options through +1C; 007B3740/4140/4180 read each option's tile at zero. Rebuilt four callers and native tile support outside the library sets. Objects have 17 typed tile iterations, four removals and the separate option callback. No lost tile support exports.
+* Win32 test_tile_lookup passed pool reuse, head/middle/tail removal, missing item, sibling order, recursive shutdown and zero net live objects. CRT ownership, callbacks, initializers, RTTI and Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 114,012 -> 113,990 unresolved, 144,035 -> 144,006 mentions, six-step startup 1,036 -> 1,033. No additions, zero duplicates, still LNK1120. Next: Interface::HideMenus and its private receiver declarations.
+  Link log SHA256: 5554110fd87b38efc7294044fca4c5f37f2f8bbb1c18663047035ba55475dc00.
