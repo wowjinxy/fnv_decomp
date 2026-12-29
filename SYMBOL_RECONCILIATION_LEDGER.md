@@ -11840,3 +11840,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 255 combinations duplicate-free with no added names. Eight libraries 5,295 -> 5,281; with Gamebryo 5,188 -> 5,174.
 * Strict 3,020 inputs: 113,497 -> 113,483 unresolved, 143,405 -> 143,389 mentions, six-step startup 904 -> 902. No additions, zero duplicates, still LNK1120. Next: link the render tree request, assignment and consumption at 011F9FC1/011FA008.
   Link log SHA256: 792dd4904e8bca993702709aa4cd1a6f2d051d3e0a5a92a4175852ecd5335616.
+
+### 2026-12-29: Win32 startup - one-shot render-pass tree
+
+* PC 005B5DA0 requests capture; 00872B00 transfers 011F9FC0 to 011F9FC1. Both capture sites 00B65B77/00B65DE0 use 00B63420 and one owning node at 011FA008. 00876850 borrows it for the viewer and releases it; 00FDCCA0 releases any outstanding node on exit. The viewer constructor remains unresolved.
+* Follow 0066B0D0 identity, release, store, retain order. Use NiRefObject directly (00401970/0040F6E0), avoiding the unrelated assignment specializations and a new NiNode import observed in 64 smaller library subsets during the trial.
+* Three Win32 objects rebuilt. Od/O2 request, capture, replacement and consumption tests with instrumented node and viewer boundaries passed, as did merge, callbacks, RTTI, CRT and standalone Gamebryo. No viewer or game startup claimed.
+* Strict 3,020 inputs: 113,483 -> 113,473 unresolved, 143,389 -> 143,378 mentions, no additions, zero duplicates, still LNK1120. Six-step startup 902 -> 898: three gone globally, one NP assignment no longer needed by the accumulator but still needed by 14 other inputs. Next: verify the water-refraction membership result at 00B63120/00B98970.
+* All 255 combinations duplicate-free with no added names. Eight libraries 5,281 -> 5,275; with Gamebryo 5,174 -> 5,168.
+  Link log SHA256: 5f66f6e78276bed82c91b093200e8f58e80bb8eb610e2ef1548d4f820e014bc5.

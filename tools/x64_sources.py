@@ -123,6 +123,7 @@ from x86_accumulator import accumulator
 from x86_shader_callbacks import shader_callbacks
 from x86_shader_locks import shader_locks
 from x86_render_merge import render_merge
+from x86_pass_tree import pass_tree
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1649,6 +1650,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_callbacks(result, relative)
         result = shader_locks(result, relative)
         result = render_merge(result, relative)
+        result = pass_tree(result, relative)
     return result
 
 
