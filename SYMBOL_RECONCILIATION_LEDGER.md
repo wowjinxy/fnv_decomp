@@ -13213,3 +13213,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 00461CF0 exterior editor-ID lookup; distinguish optimized world
   scans and regular file traversal, retaining worker file ownership.
   Link log SHA256: e72b018473ec779503267bf8f06b4cfd3dfe575d29a167a8aba37abb3b91fe54.
+
+### 2026-12-29: Win32 startup file filters, topics and shader defaults
+
+* 004631FA and 0046326A call TESFile::IsFileVersionTooHigh (004738A0).
+  The threshold at 0101A208 is 1.34f promoted to double. Use the CRT
+  formatter and the real 0043B2B0 decrement/increment warning bracket;
+  ClearData (0045FCF8/0045FE5E) uses the same counter in reverse order.
+* 00463932 reads TESFile +10 from the indexed file, not a Main thread.
+  The +428 cached byte is checked second, only for downloaded content.
+  The compiled code reads the verified fields; cached uses MOVZX vs
+  MOV AL in retail. 00464491 uses the topic list at +108 and stops at
+  the first empty entry; the object calls InitItem through +88.
+* Preserve null-skipping defaults 1F/20/21 in the global handler slots
+  +630, +634, +638. All three compiled setters and the topic getter
+  match the PC bodies byte for byte. Seven generated layout checks.
+* Two units with no lost external definitions. test_x86_start_files
+  (isolated dispatch, warnings and filters), atomic counters and save
+  file regression passed /Od and /O2. Strict 3,020 inputs: 112,340 ->
+  112,334 unresolved (141,861 -> 141,853 mentions), 753 -> 748 startup,
+  no additions, zero duplicates. CRT, RTTI, standalone Gamebryo and 255
+  combinations passed with unchanged archive inputs (5,141 / 5,034).
+  LNK1120 remains. Next: 00462FB0 is interior and persistent cell script
+  initialization, not a camera path. Preserve both visits and audit the
+  0054C740 dependencies before treating this as a usable startup path.
+  Link log SHA256: 5b77955342685b951ab5af842508bc1197010d2ec1fa9e46c563b09588be3b23.
