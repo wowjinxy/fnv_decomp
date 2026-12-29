@@ -13048,3 +13048,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 775 -> 774 startup, no additions or duplicates. LNK1120
   remains. Next: verify remaining cell/land teardown and process callers.
   Link log SHA256: 1ade0738ca2f78f01b6faf4dea129bb5eb03ebb17d0263445bbf39db6930f7c3.
+
+### 2026-12-29: Cell reference lists and background scene selection (Win32)
+
+* 005F65D0 compares the stored pointer; 00905330 removes only the first
+  match and promotes the next item when removing the embedded head.
+  Reuse the native node removal logic, never destroy the borrowed reference.
+* 00441780/004417C0 and 0047B200 share the PC TLS pair with 0043FCD0.
+  Both reference accessors select the temporary node for a matching
+  receiver (even if null); otherwise borrow loaded data +14, not a string.
+  This does not change the distinct 0043D450 lookup. 009334B0 uses that
+  selection, the actual parent cell and process level and shared save,
+  player and world state. Model-loader queue lookup is still unresolved.
+* /Od and /O2 passed cross-thread publication, null override and clearing,
+  controlled process priorities, list identity/removal, projectile list
+  and cell process. Six objects rebuilt, including BSCore's list provider.
+  All 255 combinations kept identical unresolved sets and no duplicates;
+  eight libraries 5,145; with Gamebryo 5,038. Standalone Gamebryo, CRT and
+  RTTI pass. These are isolated checks, not gameplay or a startup test.
+* Strict 3,020 inputs: 112,496 -> 112,477 unresolved, 142,089 -> 142,049
+  mentions, 774 -> 772 startup (reference list IsInList and Remove).
+  No additions or duplicates. LNK1120 remains. Next: cell scene teardown.
+  Link log SHA256: bf565588d7b20641c2ea6cfc642d677176161b99a0898c601083e4414c0a1c76.
