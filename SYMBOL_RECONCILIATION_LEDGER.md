@@ -11631,3 +11631,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_frame_state.py passed /Od and /O2 for 32 input states, actor transition, pause getter, cutoff and wrap. BSShader rebuilt, 255 library combinations duplicate-free with no additions. Eight libraries 5,344 -> 5,342; with Gamebryo 5,237 -> 5,235. Standalone Gamebryo, CRT and RTTI passed.
 * Strict Win32 3,020 inputs: 113,898 -> 113,874 unresolved, 143,903 -> 143,875 mentions, six-step startup 1,019 -> 1,011. No additions, zero duplicate names; still LNK1120. Next: use the menu-mode, opening and dialogue providers at the two sample points.
   Link log SHA256: 827235252ddb00dbef9b5eadfdf05dc4e62e3209e38c77ce9c95ad259bb9505d.
+
+### 2026-12-28: Win32 startup — live UI queries and dialogue state
+
+* Connect the 00702360 menu predicate, 00709BC0 opening check and 007050D0 live dialogue predicate, including all seven calls in 0093E860. The latter reads the 011D9514 byte through 00705100; constructor and both cleanup writes now share storage. This is not the frame snapshot. At 0086E743, 00424940 checks a signed byte at +0xC, unlike the full mode word used by 007023A0.
+* All ten Win32 objects built. Only the OnIdle low-byte read changed instructions among query clients; checked the MOVSX at +0xC and comparison to 3. The /Od and /O2 interface and frame tests passed (including null/unready UI, live dialogue changes and high bits of both modes). CRT, RTTI and standalone Gamebryo passed; none of the ten units are in the eight Bethesda libraries.
+* Strict Win32 3,020 inputs: 113,874 -> 113,855 unresolved, 143,875 -> 143,853 mentions, six-step startup 1,011 -> 1,004. No additions, zero duplicates, still LNK1120. Next: frame maintenance and actor tracking state.
+  Link log SHA256: f04a49ae5c9904d2fb7de1e45adb5f236fad11fb075ffd90008fb07b165d8e17.

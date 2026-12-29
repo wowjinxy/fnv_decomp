@@ -12,18 +12,29 @@ from test_x86_actor_stop import method, source
 def run():
     cl, env = find_msvc('x86')
     ui = source('src/fallout/interface/interface.cpp')
+    main = source('src/fallout/misc/main.cpp')
+    low, = (line.strip() for line in main.splitlines()
+            if 'if (static_cast<signed char>(::InterfaceManager_GetSingleton()->uiCurrentMode)' in line)
     bodies = '\n'.join(method(ui, sign) for sign in (
         'bool InterfaceManager::TESTextureList_GetTextureCount()',
         'void Interface_CreateMainMenu()',
         'void Interface_CloseContainer()',
     ))
+    bodies += '\n' + '\n'.join(method(ui, 'bool ' + name + '()\n{') for name in (
+        'InterfaceManager::IsInMenuMode', 'Interface_IsInMenuMode',
+        'Interface_IsPipboyOpening', 'DialogMenu_IsDialogActive', 'Interface_InDialog',
+    ))
     with TemporaryDirectory(prefix='fnv-ui-check-') as tmp:
         cpp = Path(tmp) / 'ui.cpp'
         cpp.write_text(r'''
 #include <cassert>
+#include "fnv_win32_ui_queries.h"
+bool DAT_011d9514;
 struct InterfaceManager {
     bool bStateFlag0;
     unsigned char guard;
+    unsigned uiCurrentMode, uiPipboyMode;
+    bool IsInMenuMode();
     bool TESTextureList_GetTextureCount();
 } manager;
 int reads, opens, closes;
@@ -41,6 +52,11 @@ struct StartMenu {
 };
 struct ContainerMenu { static void Close() { ++closes; } };
 ''' + bodies + r'''
+bool checkIdle(bool differentMenu) {
+    ''' + low + r'''
+        return true;
+    return false;
+}
 int main() {
     for (unsigned n = 0; n < 1024; ++n) {
         present = (n & 1) != 0;
@@ -52,6 +68,20 @@ int main() {
         Interface_CloseContainer();
         assert(reads == (present ? 4 : 2));
         assert(opens == int(present && manager.bStateFlag0) && closes == opens);
+        const bool ready = present && manager.bStateFlag0;
+        for (unsigned high = 0; high <= 256; high += 256) {
+            manager.uiCurrentMode = manager.uiPipboyMode = high | manager.guard;
+            assert(Interface_IsInMenuMode() == (ready && manager.uiCurrentMode != 1));
+            if (present) {
+                assert(Interface_IsPipboyOpening() == (manager.uiPipboyMode == 2));
+                assert(checkIdle(false) == (manager.guard == 3));
+                assert(!checkIdle(true));
+            }
+        }
+        DAT_011d9514 = false;
+        assert(!Interface_InDialog());
+        DAT_011d9514 = true;
+        assert(Interface_InDialog() == ready);
         assert(manager.guard == (n >> 2));
     }
 }
@@ -65,7 +95,7 @@ int main() {
                 raise RuntimeError('Expected a Win32 interface state test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: 1,024 interface presence, flag and neighbor combinations passed')
+            print(f'Win32 /{opt}: 1,024 interface, menu mode, Pip-Boy and live dialogue cases passed')
 
 
 if __name__ == '__main__':
