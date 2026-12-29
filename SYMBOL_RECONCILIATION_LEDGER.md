@@ -12169,3 +12169,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: route 0086CF8B to 00877730 and verify the
   0063A630 sky receiver, sun glare attachment and shader dependencies.
   Link log SHA256: 07074be5771ed69ce26f079e85b12a838fbc3aad97ac6be431b49e23dfae95d8.
+
+### 2026-12-29: Win32 startup - sky switches and image-space sunbeams
+
+* PC 00F58770 and 00FA3140 register bPrecipitation:Weather (on) and
+  bUseSunbeams:Display (off) in Main. Sky and audio now read the same
+  precipitation Setting. 00877800 samples the sunbeam setting, obtains
+  the manager and calls the stdcall setter 00B8B200; 0087781A reads
+  the option again for stencil. 00C03340 reads the renderer byte at
+  012023F0, not the live INI option.
+* Six Win32 units rebuilt. COFF confirms both Setting owners and the
+  two ordered samples around the manager and setter calls. Sky settings,
+  root ownership, stencil and menu checks passed in both build modes;
+  CRT, RTTI and standalone Gamebryo passed. All 255 combinations have
+  zero duplicates or additions. Eight 5,265 -> 5,264; combined 5,158 -> 5,157.
+* Strict 3,020 inputs: 113,212 -> 113,202 unresolved, 143,016 -> 143,006
+  mentions, six-step startup unchanged at 843. Zero duplicate or added
+  names; still LNK1120. Next: connect the world sky initializer to its owner.
+  Link log SHA256: d38dabf703e426193eb43b6c76abea7a28694c93a58d5bd6a951a6a9fb6e6549.
