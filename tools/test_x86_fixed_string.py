@@ -9,7 +9,7 @@ from test_x86_actor_stop import source
 from x86_curve_owners import definition
 from x86_fixed_string import ASSIGN, COPY, GET, MAIN
 from x86_pair_owners import DICT, SHADERS, SKIN, STAGING
-from x86_scene_defaults import MAP_NAMES, TEXTURE, SHUTDOWN
+from x86_scene_defaults import EFFECT, MAP_NAMES, TEXTURE, SHUTDOWN
 from x64_sources import port_source
 
 
@@ -53,6 +53,21 @@ void _NiFree_00aa10f0(void* p) { --live; free(p); }
         text += 'void ClearNames() {\n' + clear[clear.index('    for (auto& name'):] + '\n'
         text += definition(maps, 'inline bool MapNameEqual(') + '\n'
         text += definition(maps, 'bool FindTextureMapIndexByName(') + '\n'
+        effect = source(EFFECT)
+        text += '''
+struct NiTextureEffect {
+    static void InitializePoint3();
+    static void ShutdownNames();
+protected:
+    static NiFixedString ms_kTextureEffectNames[4];
+};
+'''
+        text += effect[effect.index('NiFixedString NiTextureEffect::ms_kTextureEffectNames'):
+                       effect.index('extern int NiTextureEffect_ms_RTTI;')]
+        text += definition(effect, 'void NiTextureEffect::ShutdownNames()') + '\n'
+        text += definition(effect, 'struct TexTypeAccess : NiTextureEffect') + ';\n'
+        text += definition(effect, 'bool FixedSame(') + '\n'
+        text += definition(effect, 'bool FindTexTypeIndex(') + '\n'
         shader = source(SHADERS)
         assert 'Pair::Pair()' not in source(STAGING)
         assert 'Pair::Pair()' not in source(SKIN)
@@ -67,6 +82,36 @@ void _NiFree_00aa10f0(void* p) { --live; free(p); }
         text += definition(source(DICT), 'struct InfoX') + ';\n'
         text += r'''
 int main() {
+    const char* effects[] = {"ProjectedLight", "ProjectedShadow", "EnvironmentMap", "FogMap"};
+    for (unsigned keep = 0; keep < 4; ++keep) {
+        NiTextureEffect::InitializePoint3();
+        NiTextureEffect::InitializePoint3();
+        assert(live == 4);
+        unsigned id = 99;
+        for (unsigned i = 0; i < 4; ++i) {
+            auto& name = TexTypeAccess::Str(i);
+            assert(!strcmp(name.m_kHandle, effects[i]));
+            assert(StringRecord(name.m_kHandle)->refs == 1);
+            assert(FindTexTypeIndex(name, id) && id == i);
+        }
+        {
+            NiFixedString mixed("foGmaP"), missing("other");
+            id = 99;
+            assert(FindTexTypeIndex(mixed, id) && id == 3);
+            assert(!FindTexTypeIndex(missing, id) && id == 3);
+        }
+        {
+            NiFixedString held(TexTypeAccess::Str(keep));
+            NiTextureEffect::ShutdownNames();
+            NiTextureEffect::ShutdownNames();
+            for (unsigned i = 0; i < 4; ++i) assert(!TexTypeAccess::Str(i).m_kHandle);
+            NiGlobalStringTable_FreeUnusedStrings();
+            assert(live == 1 && StringRecord(held.m_kHandle)->refs == 1);
+            assert(!strcmp(held.m_kHandle, effects[keep]));
+        }
+        NiGlobalStringTable_FreeUnusedStrings();
+        assert(!live);
+    }
     const char* expected[] = {"Base", "Dark", "Detail", "Gloss", "Glow", "Bump",
                               "Normal", "Parallax", "Decal", "Shader"};
     auto& names = NiTexturingProperty::ms_kTextureMapNames;

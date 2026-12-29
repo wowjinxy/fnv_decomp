@@ -41,6 +41,7 @@ def run():
         RTTI, desc,
         method(culling, 'const NiRTTI* __cdecl NiCullingProperty_GetRTTI()'),
         *defaults,
+        method(source(SHADE), 'void NiShadeProperty__SDMShutdown()'),
         method(av, 'void NiPropertyState::SetSlot('),
         'namespace fnv_00a89960 {',
         reset,
@@ -125,6 +126,12 @@ int main() {
     ResetSceneProperties(state);
     for (auto slot : defaults) {
         assert(slot->value->m_uiRefCount == 2);
+        if (slot == &shade) {
+            NiShadeProperty__SDMShutdown();
+            NiShadeProperty__SDMShutdown();
+            assert(!shade.value);
+            continue;
+        }
         slot->Set(nullptr);
         slot->Set(nullptr);
     }
@@ -160,6 +167,12 @@ int main() {
         assert(calls == 9 && order[8] == 8 && fresh.m_uiRefCount == 1);
     }
     assert(calls == 10 && order[9] == 9 && fresh.m_uiRefCount == 0);
+    NiProperty last;
+    last.watch = &shade.value;
+    shade.Set(&last);
+    NiShadeProperty__SDMShutdown();
+    NiShadeProperty__SDMShutdown();
+    assert(!shade.value && calls == 11 && !last.m_uiRefCount);
     NiMaterialProperty mat;
     observed = &mat;
     FUN_00e940a0_Class cache{buffer};

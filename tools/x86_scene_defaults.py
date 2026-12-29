@@ -8,6 +8,8 @@ SHADE = NI + 'nishadeproperty.cpp'
 STENCIL = NI + 'nistencilproperty_o2_variant.cpp'
 MATERIAL = NI + 'nimaterialproperty.cpp'
 TEXTURE = NI + 'nitexturingproperty.cpp'
+EFFECT = NI + 'nitextureeffect.cpp'
+EFFECT_HEADER = NI + 'nitextureeffect.h'
 SDM = NI + 'nimainsdm.cpp'
 DITHER = NI + 'niditherproperty.cpp'
 FOG = NI + 'nifogproperty.cpp'
@@ -231,6 +233,8 @@ NiPoint3* NiGeometry::GetVertices()
         text = edit(text, 'GlobalObjectO2_00a7b610 g_011f5d20(g_011f5d20_arg0, g_011f5d20_arg1);',
                     'const NiRTTI g_cullingPropertyRTTI("NiCullingProperty", &NiProperty::ms_RTTI);')
     elif path == SHADE:
+        text = edit(text, 'namespace fnv_00a81590 {\n', '')
+        text = edit(text, '}  // namespace fnv_00a81590\n', '')
         text = block(text, 'inline void ReleaseProperty(NiShadeProperty* property)', '// @fnv 0x00a81520', owner('shade'))
         text = edit(text, 'DAT_011f5ae8.set(replacement);', 'fnv_scene::shade.Set(replacement);')
         text = edit(text, 'extern NiShadeProperty* DAT_011f5ae8;\n', '')
@@ -246,6 +250,11 @@ NiPoint3* NiGeometry::GetVertices()
                      '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
         text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
     elif path == SDM:
+        text = block(text, 'struct FUN_00a928b0_shell\n', 'void __cdecl NiGlobalStringTable__SDMShutdown();',
+                     '#include "nitextureeffect.h"\n')
+        text = edit(text, 'FUN_00a928b0_shell::NiTextureEffect__SDMShutdown();', 'NiTextureEffect::ShutdownNames();')
+        text = edit(text, 'void __cdecl FUN_00a927e0();\n', '')
+        text = edit(text, '        FUN_00a927e0();', '        NiTextureEffect::InitializePoint3();')
         # A8A0F1 registers A6AD40, not a void callback. Retain its mapped
         # derived return type and perform the base conversion in the adapter.
         text = edit(text, 'void __cdecl FUN_00a6b410();', '#include "NiTexturingProperty.h"')
@@ -257,6 +266,25 @@ static NiObject* __cdecl LoadTexturingProperty()
 }''')
         text = edit(text, 'FUN_00a64900("NiTexturingProperty", CreateTexturingProperty);',
                     'NiStream::RegisterObjectLoader("NiTexturingProperty", LoadTexturingProperty);')
+    elif path == EFFECT_HEADER:
+        text = edit(text, 'extern NiFixedString EmptyFS;', '''#include "NiDynamicEffect.h"
+#include "NiMatrix3.h"
+#include "NiPlane.h"''')
+        text = edit(text, '    static void InitializePoint3();',
+                    '    static void InitializePoint3();\n    static void ShutdownNames();')
+    elif path == EFFECT:
+        # 00A927E0, 00A928B0 and 00A92960 share the four entries at
+        # 011F5E9C..011F5EA8. Store the replacement before dropping the old handle.
+        text = block(text, '    char* pcOld = ms_kTextureEffectNames[0].m_kHandle;', '\n}', '''    static_assert(sizeof(ms_kTextureEffectNames) == 16);
+    FnvAssignFixedString(ms_kTextureEffectNames[0], "ProjectedLight");
+    FnvAssignFixedString(ms_kTextureEffectNames[1], "ProjectedShadow");
+    FnvAssignFixedString(ms_kTextureEffectNames[2], "EnvironmentMap");
+    FnvAssignFixedString(ms_kTextureEffectNames[3], "FogMap");''')
+        text = block(text, 'extern long DAT_011f5ea0;', '// @fnv 0x00a928b0', '')
+        text = block(text, 'void FUN_00a928b0_shell::NiTextureEffect__SDMShutdown()', '\n}', '''void NiTextureEffect::ShutdownNames()
+{
+    for (auto& name : ms_kTextureEffectNames)
+        FnvAssignFixedString(name, nullptr);''')
     elif path == TEXTURE:
         # 011F49B0..011F49D4: A69D80 indexes the same ten handles that
         # A6B410 initializes and A6A6F0 clears in increasing address order.
