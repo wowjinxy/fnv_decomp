@@ -11881,3 +11881,26 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Recompiled three units outside the eight libraries. COFF confirms four calls to ConstructFieldModifier and one to the gravity initializer with no lost external definitions. Od/O2 factory fixtures checked failures, exact byte writes, padding, table identity and guard bytes; registry and scene-basis tests, CRT, RTTI and standalone Gamebryo passed. Fixtures isolate the still-unresolved modifier parent and vtables.
 * Strict 3,020 inputs: 113,388 -> 113,385 unresolved, 143,273 -> 143,269 mentions, zero new full-link names or duplicates. Six-step startup 900 -> 899: three removed and two existing tables exposed (010BDFF4 and 010C0B5C). Still LNK1120. Next: distinguish the C31720 base initialization from position-specific setup before unifying its callers.
   Link log SHA256: 31190bf492251e5bae1a5234a5f06b33444b8842184feeafe1d63dcae69da94c.
+
+### 2026-12-29: Win32 startup - screen-effect state and cameras
+
+* PC 004DEB30 / 004E0540 use independent zero-initialized counters, CSD/SPD name
+  pointers and custom fade state. The ranges start at .5 in both pairs, not zero:
+  01189500/04 feed 004DF3A6/B4; 01189550/54 feed 004E0C06/14. Checked all
+  ten slots against PC data and read/write sites including 004DEF00.
+* Both routines query width then height, divide as doubles, use depth 3F800054
+  and Y up, and call NiFrustum::Init(false) at A71B70 before setting the
+  planes. The normal path now uses the real type and PC diagnostic literal.
+  The earlier two 0.5 double providers both held 3FE0000000000000; one shared
+  an .rdata section with 4,001 CRT callback pointers. Leaving that section
+  explains the reduced six-step traversal, not removal of any initializer.
+* Both changed units are outside the eight modules. Checked their compiled
+  state owners, width/height order and frustum calls. Win32 Od/O2 splatter_view,
+  splatter and scene_calls passed; 14-provider Gamebryo linked cleanly and
+  CRT/RTTI ownership, callback and 4,001-initializer checks passed.
+* Strict 3,020 inputs: 113,385 -> 113,372 unresolved, 143,269 -> 143,239
+  mentions, zero duplicates or additions. Startup 899 -> 881: 13 names
+  resolved, five constant/axis names no longer used by these two callers
+  but still unresolved elsewhere. Still LNK1120. Next: the two INI enable
+  settings and camera AimAt need verified native owners.
+  Link log SHA256: ab9eee58d7627f262191d7e8329d1d2adb254df49e8ba06e54cc7a236b66715c.
