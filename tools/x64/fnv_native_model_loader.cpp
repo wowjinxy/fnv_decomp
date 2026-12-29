@@ -54,6 +54,7 @@ struct ModelLoader::Cache {
     std::unordered_map<std::string, std::unique_ptr<KFModel, Release>> models;
 #if defined(_M_IX86)
     std::shared_ptr<Secondary> secondary;
+    std::shared_ptr<Loaded> loaded;
 #endif
 };
 
@@ -66,6 +67,16 @@ ModelLoader::Secondary& ModelLoader::SecondaryTasks(Secondary* (*create)(), void
     if (!cache->secondary)
         cache->secondary.reset(create(), destroy);
     return *cache->secondary;
+}
+
+// The PC's model map (+00) is separate from the animation cache (+04).
+// The loader unit owns the complete Model type and its matching deleter.
+ModelLoader::Loaded& ModelLoader::LoadedModels(Loaded* (*create)(), void (*destroy)(Loaded*))
+{
+    std::lock_guard<std::mutex> guard(cache->lock);
+    if (!cache->loaded)
+        cache->loaded.reset(create(), destroy);
+    return *cache->loaded;
 }
 #endif
 

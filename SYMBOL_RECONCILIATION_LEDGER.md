@@ -12636,3 +12636,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   00ADDDD0 device, sound and moving-reference calls before binding.
   Still LNK1120; neither live playback nor game startup tested.
   Link log SHA256: 080060cd9de3b4382b22dd177522db11f9e6fbb2de0f8841141bc7567f01935b.
+
+### 2026-12-29: Win32 startup - terminal geometry and model release
+
+* PC 007FEEB0 and 007FFE00 use the same terminal path and single
+  011DB63C NiPointer. ReleaseModel(path, true, 1) precedes clearing
+  the node. Six terminal routines now use that slot; the button and
+  regular and 3D roots are separate. Checked fade offsets B4/B8 and
+  queued-model path and model offsets 28/30.
+* 00447080, 00447010, 004472A0 and 00445300 use a loader-owned
+  model table, separate from the KF cache. Fold ASCII case only;
+  keep manual holds distinct from smart references. Finish can lose
+  an insertion to an existing model. Avoid holding the lock through
+  synchronous loading or scene destruction. Verified the terminal
+  calls and 24 additional load sites in seven Win32 inputs.
+* Six strict inputs rebuilt. /Od and /O2 secondary queue and terminal
+  tests passed (collisions, case, duplicate insertion, ordinary and
+  manual holds, save-load deferral and repeated release). Controlled
+  IO and dispatch: not a real file load, frame or startup test. CRT
+  initialization, callbacks, RTTI and standalone Gamebryo (14, 0/0)
+  passed. No modular members changed.
+* Strict 3,020 inputs: 112,905 -> 112,867 unresolved; 142,590 ->
+  142,530 mentions. Zero new names, zero duplicates. Six-hop startup
+  805 -> 800, no additions. Two old globals gone; Flt conversion and
+  the old QueueModelLoad and Loader_S names still occur elsewhere.
+  Still LNK1120. Next: check deferred model collection at 00448620
+  separately from KF cleanup, and the unresolved queue calls on miss.
+  Link log SHA256: dfe2fe3b8932b0924a8e7d0f65499c080957155c842f32b80d0652a894c51235.

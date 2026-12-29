@@ -41,6 +41,13 @@ public:
 #if defined(_M_IX86)
     struct Secondary;
     Secondary& SecondaryTasks(Secondary* (*create)(), void (*destroy)(Secondary*));
+    struct Loaded;
+    void LoadModelTree(struct RecursiveModelNode*);
+    Loaded& LoadedModels(Loaded* (*create)(), void (*destroy)(Loaded*));
+    bool AddModel(const char*, Model*);
+    bool FindModel(const char*, NiPointer<Model>&);
+    NiNode* LoadFile(const char*, int, bool, bool, bool, bool);
+    void ReleaseModel(const char*, bool, unsigned);
 #endif
     ModelLoader();
     ~ModelLoader();
