@@ -11,6 +11,7 @@ from link_x64 import is_native_image
 from x64_sources import prepare_selected_tree
 from test_x86_actor_stop import method, source as ported
 from x86_display_passes import GETTERS
+from x86_render_targets import STORAGE
 
 
 def display_fixture(main):
@@ -25,6 +26,12 @@ def display_fixture(main):
     start = main.index('    unsigned int eb = TESRenderer_GetDoActorShadows()')
     shadows = main[start:main.index('    DAT_011ad82c = eb;', start)]
     renderer = ported('src/fallout_shared/renderer.cpp')
+    start = renderer.index('    DAT_011f941f = ')
+    targets = renderer[start:renderer.index('    bool b12;', start)]
+    switches = [line for line in renderer.splitlines() if line.startswith(tuple(
+        '    DAT_011f' + suffix + ' = ' for suffix in
+        ('94a8', '94a9', '91a3', '9488', '9489', '94b4', '9425', '9428')))]
+    assert len(switches) == 8
     start = renderer.index('    DAT_011f9190 = ')
     dimmers = renderer[start:renderer.index('    DAT_011f9444 = ', start)]
     start = renderer.index('    DAT_011f9444 = ')
@@ -39,6 +46,9 @@ def display_fixture(main):
         method(scripts, 'void Renderer_SetDoCanopyShadowPass(bool abVal)'),
         'static unsigned lights() {', lights, 'return f; }',
         'static unsigned shadows() {', shadows, 'return eb; }',
+        'namespace TargetTest {', STORAGE,
+        'void setup(int hr62, unsigned mask) { struct { unsigned TextureFilterCaps; } caps{mask};',
+        targets, *switches, '}', '}',
         'namespace DimmerTest {',
         'float DAT_011f9190, DAT_011f918c, DAT_011f9188;',
         'void setup() {', dimmers, '}', '}',

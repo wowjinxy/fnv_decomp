@@ -11476,3 +11476,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All nine units compiled. Compared 2,869 named function bodies: same instruction bytes and relocation positions, with only parameter references and generated labels changing. Settings and image-space tests passed /Od and /O2 (no device or effect dispatch). CRT, RTTI, standalone Gamebryo passed. Rebuilt BSShader, 255 combinations duplicate-free; eight libraries 5,419 -> 5,409, combined 5,312 -> 5,302.
 * Strict Win32 3,020 inputs: 114,309 -> 114,287 unresolved, 144,426 -> 144,395 mentions, six-step startup 1,120 -> 1,117. No additions, zero duplicates, still LNK1120. Next: water target dimensions and format support.
   Link log SHA256: ee96feccd99d909e282b444724f3963690fe54dc29e84ff99a10fe8c24e9087f.
+
+### 2026-12-28: Win32 startup — water targets, texture filtering and shader switches
+
+* PC 004DAEB6..004DAF05 sets format/filter capability and water samples/size, replacing initialized values 1/256/256. Jump table 00B6D048 selects 00B6C759 for both types 9 and 22. Shared the shader switches with 00873200/00876850 and preserved the raw float payload to sampler state 8 at 00B7C1C8. No changes to device dispatch, the pre-existing descriptor wrapper convention or real graphics device testing.
+* Rebuilt 131, 577, 911 and 2756. Settings, render passes and water/noise tests passed /Od and /O2, including distinct 768x384 reflection dimensions, both filter results and -0.375f bits at mock sampler slot 69. CRT, RTTI and standalone Gamebryo passed. BSShader rebuilt, 255 combinations duplicate-free; eight libraries 5,409 -> 5,404 and combined 5,302 -> 5,297.
+* Strict Win32 3,020 inputs: 114,287 -> 114,259 unresolved, 144,395 -> 144,362 mentions, six-step startup 1,117 -> 1,101. No additions, zero duplicates, still LNK1120. Next: shadow resolution, fade and texture controls.
+  Link log SHA256: cb129896bf850ca564f756684d90c731eb0c2b73c8b90e3a774f99905f016634.

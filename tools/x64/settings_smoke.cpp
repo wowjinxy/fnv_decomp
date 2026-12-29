@@ -24,6 +24,30 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
 #include "display_test.inl"
+static bool CheckRenderTargets()
+{
+    using namespace TargetTest;
+    if (DAT_011ad810 != 1 || DAT_011ad814 != 256 || DAT_011ad818 != 256)
+        return false;
+    DAT_011f9489 = 1;
+    setup(-1, 0x200);
+    if (DAT_011f941f || DAT_011f9420 || DAT_011ad810 != 0 || DAT_011ad814 != 512 ||
+        DAT_011ad818 != 512 || !DAT_011f94a8 || DAT_011f94a9 || !DAT_011f91a3 ||
+        DAT_011f9488 || DAT_011f9489 || DAT_011f94b4 || DAT_011f9425 || DAT_011f9428 != 0)
+        return false;
+    *g_011c7284.Setting_Int() = 4;
+    *g_011c7784.Setting_Int() = 768;
+    *g_011c7680.Setting_Int() = 384;
+    *g_011c7464.Float() = -0.375f;
+    setup(0, 0x400);
+    *g_011c7284.Setting_Int() = 0;
+    *g_011c7784.Setting_Int() = 512;
+    *g_011c7680.Setting_Int() = 512;
+    *g_011c7464.Float() = 0;
+    return DAT_011f941f && DAT_011f9420 && DAT_011ad810 == 4 &&
+           DAT_011ad814 == 768 && DAT_011ad818 == 384 && DAT_011f9428 == -0.375f;
+}
+
 static bool CheckDimmers()
 {
     using namespace DimmerTest;
@@ -518,6 +542,9 @@ int wmain(int argc, wchar_t** argv)
 #ifdef FNV_TEST_START_CELL
     if (!CheckDisplayPasses())
         return 75;
+    if (!CheckRenderTargets())
+        return 80;
+    std::puts("Display: water target, filter support and noise settings passed.");
     if (!CheckDimmers())
         return 79;
     std::puts("Display: HDR and non-HDR sunlight, tree and grass dimmers passed.");
