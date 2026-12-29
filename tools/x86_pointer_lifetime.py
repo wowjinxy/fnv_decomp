@@ -15,9 +15,10 @@ CHILD_SET = ('template <> void NiTArray<NiPointer<NiAVObject>, NiTNewInterface<N
 
 def pointer_lifetime(text, path):
     if path == 'include/NiPointer.h':
-        # These two units own mapped instantiations, not specializations.
+        # The consuming units own mapped instantiations, not specializations.
         # Don't enable any of the other operators in their local type views.
         for signature, flag in (
+                ('template <class T> inline NiPointer<T>::NiPointer()', 'DEFAULT'),
                 ('template <class T> inline NiPointer<T>::~NiPointer()', 'DTOR'),
                 (COPY, 'COPY'),
                 ('template <class T> inline NiPointer<T>& NiPointer<T>::operator=(T* pkNew)', 'ASSIGN')):

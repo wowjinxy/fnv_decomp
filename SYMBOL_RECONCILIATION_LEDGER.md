@@ -11617,3 +11617,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_startup_name.py passed /Od and /O2 with synthetic success, failure, short, long, empty and percent-containing names, checking both diagnostics and export fallback. Neither unit is in the eight modular libraries. CRT, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,911 -> 113,908 unresolved, 143,918 -> 143,915 mentions, six-step startup 1,029 -> 1,027. No additions or duplicates; still LNK1120. Next: verify shader startup/shutdown guard and converted texture string ownership.
   Link log SHA256: a5bb2f1e34b3263c1f2c285c3a6298dd253471eb42cbdcbfee4a17e799c1ea01.
+
+### 2026-12-28: Win32 startup — shader SDM ownership
+
+* 00BC2940/60 share the 01201F70 guard and initialize/retire fade then utility. Keep 011F9154 as a reference-counted alpha owner (including the 00FDC750 exit release); 011F913C, 011FA050 and 011FA054 are separate allocated fixed strings. 00B6BE80 reads the converted-texture handle. 00B6C130 destroys both wrappers before clearing the slots in reverse order. The other use of the char-typed heap in that staging file (00B63C28) allocates an eight-byte list node; retargeting preserved caller bytes.
+* test_x86_shader_sdm.py passed /Od and /O2: four repeated cycles, release order, retained alpha and string references, purge, null allocation and list append. Uses native string table, pointer bodies and mapped SDM routines with instrumented heap/alpha boundary. test_x86_fixed_string.py also passed both modes. BSShader rebuilt (106 objects); all 255 combinations duplicate-free, no additions. Eight libraries 5,350 -> 5,344; with Gamebryo 5,243 -> 5,237. Standalone Gamebryo, CRT and RTTI checks passed.
+* Strict Win32 3,020 inputs: 113,908 -> 113,898 unresolved, 143,915 -> 143,903 mentions, six-step startup 1,027 -> 1,019. Seven full resolutions plus one startup-only departure: ?DAT_011f6238@@3DA still has non-startup references in 1090 and 1158. No additions, zero duplicate names; still LNK1120. Next: frame updates and pause-fade reads.
+  Link log SHA256: 89de4a1ccba130893bf45049349a83622a3b69a81ec2b365a9f6af0c4b846510.

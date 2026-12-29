@@ -101,6 +101,7 @@ from x86_converter import image_converter
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
+from x86_shader_sdm import shader_sdm
 from x86_menu_detach import menu_detach
 from x86_menu_lists import menu_lists
 from x86_menu_visibility import menu_visibility
@@ -1609,6 +1610,7 @@ def port_source(source, relative, arch='x64'):
         result = menu_lists(result, relative)
         result = menu_visibility(result, relative)
         result = interface_checks(result, relative)
+        result = shader_sdm(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
     return result
