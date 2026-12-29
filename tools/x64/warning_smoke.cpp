@@ -44,6 +44,13 @@ int main()
     Check("[FNV warning] 100% %n %s\n");
     FNV_Warning("legacy %d", 5);
     Check("[FNV warning] legacy %d\n");
+    assert(Warning(3, "AI: actor '%s' (%08X)", "actor", 7) == 0);
+    Check("[FNV warning AI:3] AI: actor '%s' (%08X)\n");
+    char fileMessage[] = "File 100% %n.esm is a higher version than this EXE can load.";
+    FNV_Warning(fileMessage);
+    Check("[FNV warning] File 100% %n.esm is a higher version than this EXE can load.\n");
+    assert(Warning("MODELS: Unable to load CTL file") == 0);
+    Check("[FNV warning] MODELS: Unable to load CTL file\n");
     assert(Warning(7, "quest") == 0);
     Check("[FNV warning QUESTS:7] quest\n");
     assert(Warning(11, "texture") == 0);

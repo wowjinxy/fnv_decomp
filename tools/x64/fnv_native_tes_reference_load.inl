@@ -9,7 +9,11 @@ bool LoadExtraChunk(TESObjectREFR&, TESFile&);
 void ValidatePatrolScript(TESObjectREFR&);
 }
 
+#ifdef _M_IX86
+#include "FnvWarning.h"
+#else
 void Warning(const char*, ...);
+#endif
 
 bool TESObjectREFR::LoadForm(TESFile* file)
 {
@@ -59,7 +63,7 @@ bool TESObjectREFR::LoadForm(TESFile* file)
             data.m_pPlacedObject = dynamic_cast<TESBoundObject*>(TESForm::GetFormByID(id));
             missingBase = !data.m_pPlacedObject;
             if (missingBase)
-                Warning("MASTERFILE: Missing or invalid base (%08X) for reference (%08X).", id, GetFormID());
+                Warning("MASTERFILE: Missing/Invalid base object (%08X) for reference (%08X)", id, GetFormID());
             break;
         }
         case FnvTES::Tag('D', 'A', 'T', 'A'): {
