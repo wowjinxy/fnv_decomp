@@ -11567,3 +11567,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 /Od and /O2 isolated tests passed with actual NiTPrimitiveArray slots, negative, zero, positive and repeated values on both paths. Unchanged neighbors and pass graph checked. The manager test uses fixture construction, not real startup. Rebuilt BSShader; all 255 combinations duplicate-free without additions. Combined with Gamebryo 5,244 -> 5,243. Standalone Gamebryo, CRT and RTTI passed.
 * Strict Win32 3,020 inputs: 114,035 -> 114,028 unresolved, 144,080 -> 144,066 mentions, six-step startup 1,043 -> 1,039. No additions, zero duplicates, still LNK1120. Manager construction remains open. Terminal 007FFE00 needs regular model release, not the native KF cache or a new queue request.
   Link log SHA256: 7b786eb994c6a86661a13755159942401aac27f525ae4a0e26bffe017452b47c.
+
+### 2026-12-28: Win32 startup — route pause-menu queries through the active StartMenu
+
+* PC 004A4040 reads 011DAAC0, returns false when absent, otherwise tests bit 1 via 004A4080 at +1A8. All 22 PC calls target this one-byte result, including 007D110B (not 007D6E60's 011A0294) and 00712762, after the controller slot 1C call. Retain that virtual call, the distinct in-game byte query, and unrelated player movement.
+* Rebuilt 12 Win32 entries, none in the eight library member sets. All 22 call sites retained their instructions and offsets, with only intended relocation changes after resolving local string labels. Win32 test_x86_pause_menu /Od and /O2 passed absent menu, 160 flag combinations, reload and mode-call order checks. CRT ownership, callbacks, initializer runtime, RTTI and 14-component standalone Gamebryo (0/0) passed.
+* Strict Win32 3,020 inputs: 114,028 -> 114,022 unresolved, 144,066 -> 144,050 mentions, six-step startup 1,039 -> 1,037. No additions, zero duplicates, still LNK1120. Next: verify the menu child-detach guard and list ownership.
+  Link log SHA256: dd6cbab5a6066d04e3babeb5f689a5e155b0055c9167222707bf06b6ec81130c.
