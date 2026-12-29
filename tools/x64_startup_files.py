@@ -176,6 +176,9 @@ void BSFileCache::ForcePauseForStartup()
                                 '''    unsigned int FileFinder_LookForFile(char*, unsigned int, unsigned int);
     bool Initialize(const char* directory, int logging);
     void AddPath(const char* path);
+#if defined(_M_IX86)
+    void ClearSearchPaths() { loose.ClearSearchPaths(); }
+#endif
     bool FindLoose(const char* path, char (&resolved)[260], bool direct, bool search) const;
     const std::string& BaseDirectory() const { return loose.BaseDirectory(); }
     std::vector<std::string> FindPluginArchiveNames(const char* plugin, bool hasMasters) const;

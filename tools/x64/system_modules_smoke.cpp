@@ -214,7 +214,22 @@ int main()
     const std::string longPath = std::string(247, 'x') + "\\test.vso";
     BSShader::GetShaderPath(longPath.c_str(), path);
     CHECK(!path[0]);
+    FnvStartup::DestroyFileFinder();
+    CHECK(!g_fileFinder && !FnvStartup::InitializeFileFinder("missing-base", 0, false));
+    CHECK(!g_fileFinder && FnvStartup::InitializeFileFinder(".", 0, false));
+    CHECK(CreateDirectoryA("finder-extra", nullptr));
+    std::ofstream("finder-extra\\probe.dat", std::ios::binary).put('X');
+    FnvStartup::RegisterSearchPath("finder-extra");
+    auto* finder = g_fileFinder;
+    CHECK(FnvStartup::ResolveLooseFile("probe.dat", path, 2));
+    CHECK(!FnvStartup::InitializeFileFinder("missing-base", 0, true));
+    CHECK(finder == g_fileFinder && FnvStartup::ResolveLooseFile("probe.dat", path, 2));
+    FnvStartup::DestroyFileFinder();
+    FnvStartup::DestroyFileFinder();
+    CHECK(!g_fileFinder && !FnvStartup::ResolveLooseFile("probe.dat", path, 2) && !path[0]);
     CHECK(FnvStartup::InitializeFileFinder(".", 0, false));
+    CHECK(!FnvStartup::ResolveLooseFile("probe.dat", path, 2));
+    CHECK(FnvStartup::ResolveLooseFile("niwrite.bin", path, 0));
     ArchiveManager_Init(true, "", "", 0x200000);
     writeArchive();
     const auto live = NiRefObject::ms_lObjectCount;
@@ -237,5 +252,7 @@ int main()
     CHECK(shader.LoadFromReader("fixture.sdp") && shader.m_04 && published == 2);
     CHECK(!shader.LoadFromReader("fixture.sdp") && published == 2);
     g_memoryManager.Deallocate(shader.m_04);
+    FnvStartup::DestroyFileFinder();
+    CHECK(!g_fileFinder);
     std::puts("Win32 System: file writes, loose and archived times, cached/uncached names, random selection, invalidation, reads and shader package validation passed");
 }

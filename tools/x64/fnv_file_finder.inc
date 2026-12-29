@@ -1,6 +1,9 @@
 // Included by the native overlay of bssystem/filefinder.cpp.
 #include "fnv_file_finder.h"
 #include "fnv_loose_files.h"
+#if defined(_M_IX86)
+#include <memory>
+#endif
 
 bool ArchiveManager_FindFile(const char* path, unsigned int type);
 namespace fnv_00af5fa0 {
@@ -174,16 +177,44 @@ bool AccessStream(const char* path, NiFile::OpenMode mode)
 
 bool FnvStartup::InitializeFileFinder(const char* baseDirectory, int logging, bool secondary)
 {
+#if defined(_M_IX86)
+    // 00AFDC60 publishes one finder. Keep native reconfiguration of a live
+    // finder; only a successful first initialization transfers ownership.
+    if (!g_fileFinder)
+    {
+        auto finder = std::make_unique<FileFinder>();
+        if (!finder->Initialize(baseDirectory, logging))
+            return false;
+        g_fileFinder = finder.release();
+    }
+    else if (!g_fileFinder->Initialize(baseDirectory, logging))
+        return false;
+#else
     static FileFinder finder;
     if (!finder.Initialize(baseDirectory, logging))
         return false;
     if (!g_fileFinder)
         g_fileFinder = &finder;
+#endif
     NiFile_SetFileCreateFunc(CreateStream);
     NiFile_SetFileAccessFunc(AccessStream);
     DAT_011f81e0 = secondary;
     return true;
 }
+#if defined(_M_IX86)
+// 0086BD00 -> 0086BD40(1) -> 00AFDCF0. The native container owns
+// the search strings. Do not unregister NiFile callbacks on shutdown.
+void FnvStartup::DestroyFileFinder()
+{
+    auto* finder = g_fileFinder;
+    if (!finder)
+        return;
+    finder->ClearSearchPaths();
+    if (g_fileFinder == finder)
+        g_fileFinder = nullptr;
+    delete finder;
+}
+#endif
 void FnvStartup::RegisterSearchPath(const char* path)
 {
     if (g_fileFinder)

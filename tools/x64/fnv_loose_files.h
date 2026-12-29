@@ -15,6 +15,14 @@ public:
 
     const std::string& BaseDirectory() const { return base; }
 
+#if defined(_M_IX86)
+    void ClearSearchPaths()
+    {
+        while (!paths.empty())
+            paths.pop_back();
+    }
+#endif
+
     static bool IsAbsolute(const char* path)
     {
         return path && path[0] && ((path[1] == ':' && IsSeparator(path[2])) ||

@@ -6,6 +6,9 @@ class BSFileEntry;
 namespace FnvStartup {
 
 bool InitializeFileFinder(const char* baseDirectory, int logging, bool secondary);
+#if defined(_M_IX86)
+void DestroyFileFinder();
+#endif
 void RegisterSearchPath(const char* path);
 bool ResolveLooseFile(const char* path, char (&resolved)[260], unsigned flags);
 BSFile* OpenGameFile(const char* path, int mode, unsigned size, unsigned type = 0xffffu);

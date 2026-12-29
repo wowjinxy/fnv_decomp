@@ -11756,3 +11756,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 0738 outside the eight libraries; 147 existing method bodies retained. Win32 /Od and /O2 exercised initialization, lazy lookup, non-creating cache reads, repeated teardown and recreation with isolated constructor/destructor and context observers. CRT, RTTI and standalone 14-provider Gamebryo passed.
 * Strict Win32 3,020 inputs: 113,666 -> 113,665 unresolved, 143,610 -> 143,607 mentions, six-step startup 936 -> 935. Only the shared pointer cleared. No additions, zero duplicates; still LNK1120. Next: pair native FileFinder initialization with shutdown rather than deleting static storage.
   Link log SHA256: ae5474a92bc1867adce01f8342f84b0db79884eefefb1d157bfdb6a25958326c.
+
+### 2026-12-28: Win32 startup — native FileFinder lifetime
+
+* PC 00AFDC60 publishes the installed finder at 011F81DC and sets up both NiFile callbacks. Shutdown 0086BD00 calls 0086BD40(1) / 00AFDCF0, releasing paths back to front and clearing the owner before freeing it. Use the native finder for both operations instead of the disconnected cleanup shell. Preserve the previous finder on failed reconfiguration.
+* Rebuilt six game inputs and the archive I/O provider. Startup kept the same instruction sequence apart from relocation targets. The system smoke test covered failed setup, additional paths, shutdown twice, reopening without stale paths, file I/O, timestamps and shader reads. CRT, RTTI and standalone Gamebryo passed. All 255 Bethesda combinations stayed duplicate-free; eight-library and combined sets unchanged (5,335 / 5,228).
+* Strict Win32 3,020 inputs: 113,665 -> 113,663 unresolved, 143,607 -> 143,605 mentions, six-step startup 935 -> 933. No additions, zero duplicates; still LNK1120. Next: the impact history map cleared at 0086BDD0.
+  Link log SHA256: 5a6c6b955d750c1269e5435452f1ce85719f249e59dd5d7509c6c79d56c99787.
