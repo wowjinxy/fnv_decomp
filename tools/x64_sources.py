@@ -101,6 +101,7 @@ from x86_converter import image_converter
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
+from x86_menu_detach import menu_detach
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
@@ -1601,6 +1602,7 @@ def port_source(source, relative, arch='x64'):
         result = blur_settings(result, relative)
         result = motion_blur(result, relative)
         result = pause_menu(result, relative)
+        result = menu_detach(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
     return result

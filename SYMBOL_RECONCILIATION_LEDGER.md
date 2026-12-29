@@ -11574,3 +11574,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 12 Win32 entries, none in the eight library member sets. All 22 call sites retained their instructions and offsets, with only intended relocation changes after resolving local string labels. Win32 test_x86_pause_menu /Od and /O2 passed absent menu, 160 flag combinations, reload and mode-call order checks. CRT ownership, callbacks, initializer runtime, RTTI and 14-component standalone Gamebryo (0/0) passed.
 * Strict Win32 3,020 inputs: 114,028 -> 114,022 unresolved, 144,066 -> 144,050 mentions, six-step startup 1,039 -> 1,037. No additions, zero duplicates, still LNK1120. Next: verify the menu child-detach guard and list ownership.
   Link log SHA256: dd6cbab5a6066d04e3babeb5f689a5e155b0055c9167222707bf06b6ec81130c.
+
+### 2026-12-28: Win32 startup — share the interface detach flag
+
+* PC 011D8909 starts clear. Interface_CloseAllSupportMenus (00706320) and the manager destructor (0070A920) bracket cleanup with byte writes of 1 and 0. Checked both byte reads in each of 20 list specializations, plus 007010E0's fader and 00975D10's actor refresh. Replaced the private fader copy and conflicting scoped and C names with one bool.
+* Rebuilt nine Win32 entries (outside the eight library sets). All 42 reads and four writes now have one owner. All method bytes and other relocation targets retained after resolving string and anonymous labels. test_x86_menu_detach passed /Od and /O2 across two translation units: embedded and linked item ownership, guarded tile deletion, independent data ownership, repeated clear. Native RTTI, CRT ownership, callbacks, initializer runtime and standalone Gamebryo 14 (0/0) passed.
+* Strict Win32 3,020 inputs: 114,022 -> 114,012 unresolved, 144,050 -> 144,035 mentions, six-step startup 1,037 -> 1,036. No additions, zero duplicates; still LNK1120. Next: distinguish Tile children from the option-list receiver and preserve allocator pairing.
+  Link log SHA256: 72894faeb4ec0163d699d16c066d2d1cf5e15939d9f8d15ad9d3ef3bfd590a7e.
