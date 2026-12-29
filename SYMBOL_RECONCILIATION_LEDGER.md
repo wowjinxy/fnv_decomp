@@ -13109,3 +13109,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 770 startup unchanged. No additions or duplicates; LNK1120.
   Next: C5A9D0/C5AC00 graph lifetime, then 545C10/583270 and 54B750.
   Link log SHA256: c381857b9aacfa2e693368c703c6f7ce6ea57368d7802d239f39380ed58dc859.
+
+### 2026-12-29: Win32 startup - clear reference scenes and last portal graph
+
+* C5A9D0/C5AC00/C5BAE0: the PC graph is 0x78, not a single node
+  following NiRefObject. Restore the +08/+14 borrowed lists, owning room
+  entries +20/+30, both roots, child array +3C, +50/+5C queues and
+  unbound array +68. RTTI at 0101FBD4 and 010840E4 distinguishes
+  NiTObjectArray<NiPointer<NiAVObject>> from BSSimpleArray<NiPointer<NiNode>>.
+  HighActorCuller now uses 006698D0 (world) and 00413F40 (occluders);
+  leave the package caller separate.
+* 00545C10/00583270 clear the matching borrowed shadow association,
+  release before nulling and retain a world graph with other owners.
+  0054B750 under the cell lock saves next before each callback, excludes
+  the player and invokes IsFadeNode and Set3D through +10 and +1CC
+  (verified in the rebuilt object). 0054B800 zeros both fade fields
+  and clears bit 4000. Shared player reads verified against 011DEA3C.
+* Four Win32 objects outside existing archives. /Od and /O2 passed
+  shared and interior ownership, ordered releases and callback traversal
+  with native allocator, reference counts and node pool, controlled scene
+  callbacks; also shadow graph, portal children, cell process, unload and
+  eviction. The base Set3D is not implemented by this test or change.
+* Strict 3,020 inputs: 112,466 -> 112,446 unresolved, 142,007 -> 141,984
+  mentions, startup 770 -> 769. No new names or duplicates. LNK1120.
+  CRT, RTTI and standalone Gamebryo passed. 255 combinations duplicate-free;
+  eight libraries 5,141; with Gamebryo 5,034. Next: LAND 00536D80.
+  Link log SHA256: 7293bc0609c735c93fc405771b6c5c9fa8499ab3404b6ec070aabe688f66417c.

@@ -57,7 +57,7 @@ struct DeletionObject {
         events += 'D';
     }
     void RemoveNonPersistentRefs();
-    void TESObjectCELL_ClearReference3D() { events += 'R'; }
+    void ClearReference3D() { events += 'R'; }
     void SetLowestProcessToMiddleLow(bool enable) {
         assert(!enable && remaining);
         --remaining;
