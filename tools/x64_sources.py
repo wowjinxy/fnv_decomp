@@ -143,6 +143,7 @@ from x86_world_sky import world_sky
 from x86_sky_update import sky_update
 from x86_precip_update import precip_update
 from x86_atomic_counts import atomic_counts
+from x86_process_phases import process_phases
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1689,6 +1690,7 @@ def port_source(source, relative, arch='x64'):
         result = sky_update(result, relative)
         result = precip_update(result, relative)
         result = atomic_counts(result, relative)
+        result = process_phases(result, relative)
     return result
 
 

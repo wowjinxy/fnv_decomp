@@ -34,6 +34,7 @@ struct FnvProcessCache
     FnvCachedValues* values;
 
     bool HasCachedValues() const;
+    bool HasCachedFlag(unsigned mask) const;
     void MarkDirty(unsigned mask);
     float GetRadius(CachedValuesOwner* owner) const;
     float GetWidth(CachedValuesOwner* owner) const;

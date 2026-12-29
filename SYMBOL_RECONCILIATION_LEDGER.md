@@ -12282,3 +12282,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates, still LNK1120. Next: investigate the ProcessLists phase
   and its three verified calls to the folded PC routine 008D0600.
   Link log SHA256: e3409c8613e20ee938d07a9fddb04e275101e19a2f15a25d9f34acd0ce2dfd6e.
+
+### 2026-12-29: Win32 startup - actor phases and process clock
+
+* The combined and split workers use the PC process-list receiver
+  011E0E80, its +10320 update lock, and the animation, magic and actor
+  loops at 0096CCA0, 009784C0 and 0096C7C0. The 13 bytes at 008D0600
+  save ECX and return with ret 8; the compiled method matches exactly at
+  the three post-movement sites. The singleton still needs its real
+  constructor and owner. No fake storage or queue fallback.
+* 008C3C40 uses 0096D490 (011E0E2C shared with advance and save), the
+  +74 sequence group and +10 type, form bit 00200000, cache +2C/+44
+  and fatigue via ActorValueOwner +A4, slot 3, index 22. Verified the
+  switch cases and constants including the widened 0.3f boundary.
+* Seven units outside the eight libraries. AI worker smoke passed 65
+  combined and 65 split frames. Both /Od and /O2 passed loop selection
+  (128 combinations), clock boundary, actor cache, parallel update,
+  actor queue, task reference and package. CRT, RTTI and the 14-part
+  Gamebryo base passed. Not a game launch.
+* Strict 3,020 inputs: 113,090 -> 113,067 unresolved, 142,869 ->
+  142,837 mentions, zero full additions or duplicates, still LNK1120.
+  Six-step startup 838 -> 830: 12 removed, four existing dependencies
+  exposed by the magic loop. Next: check 0088B510, 0088B5A0, 0088B660
+  (the UpdateDeathState spelling is suspect) and 00818B10.
+  Link log SHA256: cae95daf1b8db4a6eb4c680f09945ec38e5b607e0447b58cc68c1c8135f6a619.
