@@ -14,18 +14,26 @@ from x86_audio_fade import HANDLES, MANAGER
 
 PARTS = {
     'src/bsaudio/bsaudiomanager.cpp': ('SoundMessageRecord* BSAudioManager::AudioMessageStack_Pop(',
-                                     'BSAudioManager& BSAudioManager::GetRandomGenerator('),
+                                     'BSAudioManager& BSAudioManager::GetRandomGenerator(',
+                                     'BSAudioManagerThread::BSAudioManagerThread()',
+                                     'BSAudioManagerThread::~BSAudioManagerThread()',
+                                     'void BSAudioManagerThread::Suspended()',
+                                     'void BSAudioManager::StartAudioThread('),
     MANAGER: ('template <class T> inline NiPointer<T>::NiPointer()',
               'template <class T> inline NiPointer<T>::NiPointer(T* pkNew)',
               'template <class T> inline NiPointer<T>::NiPointer(const NiPointer& rhs)',
               'template <> inline NiPointer<NiAVObject>::~NiPointer()',
               'template <class T> inline NiPointer<T>& NiPointer<T>::operator=(T* pkNew)',
               'BSAudioManager::BSAudioManager()', 'BSAudioManager::~BSAudioManager()',
+              'inline void BSSemaphore_adf080::Signal()', 'inline void BSSemaphore_adf080::Wait()',
+              'void BSAudioManagerThread::Wakeup()', 'void BSAudioManager::SuspendAudioThread()',
+              'void BSAudioManager::StopAudioThread()',
               'bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
               'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
               'bool BSAudioManager::BSAudioManager_Release('),
     HANDLES: ('bool BSSoundHandle::Stop(',),
-    'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release(',),
+    'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release(', 'inline bool BSAudio::IsAudioEnabled()',
+                              'void BSAudio::SetUseMultipleThreads('),
     'src/bscore/bsmap_h_unit.cpp': ('bool BSUIntPointerMap::GetAt(',
                                    'BSUIntPointerMap::Entry* BSUIntPointerMap::GetFirstPos(',
                                    'void BSUIntPointerMap::GetNext('),
@@ -35,6 +43,8 @@ PREFIX = r'''
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include "fnv_x64.h"
+#include "BSAudioManagerThread.h"
 #include <cassert>
 #include <initializer_list>
 #include "audio_sound_map.h"
@@ -44,7 +54,16 @@ PREFIX = r'''
 #include "fnv_native_pointer_pool.inl"
 
 using CritSecA = CRITICAL_SECTION;
-struct BSAudio { unsigned pad; bool bAudioEnabled, bInitialized; };
+struct BSAudio {
+    unsigned pad;
+    bool bAudioEnabled, bInitialized, bMultiThread;
+    bool IsAudioEnabled() const;
+    void SetUseMultipleThreads(bool);
+};
+using MemContextScope = AutoMemContext;
+struct TestSetting { union { bool b; int i; } uValue; };
+static TestSetting g_011f6dfc{}, g_011f6ee0{};
+void __cdecl SetDebuggerThreadName(unsigned long, const char*);
 static BSAudio audio{};
 static BSAudio* DAT_011f6d98 = &audio;
 NiPoint3::NiPoint3(float a, float b, float c) : x(a), y(b), z(c) {}
@@ -94,6 +113,94 @@ void NiRefObject::DecRef()
 
 TEST = r'''
 #include "fnv_win32_audio_map.inl"
+
+// Only replace the playback loop. Exercise the actual start, producer,
+// suspend/acknowledge, resume and shutdown operations with a Windows worker.
+static HANDLE ready;
+static void checkCommand(SoundMessageRecord* msg, unsigned expected)
+{
+    assert(msg && msg->type == expected && !msg->id && !msg->argument1 && !msg->argument2);
+    assert(!msg->sceneObject && !msg->vector[0] && !msg->vector[1] && !msg->vector[2]);
+    delete msg;
+}
+
+unsigned BSAudioManagerThread::ThreadProc()
+{
+    doneSemaphore30.Wait();
+    waiting48 = false;
+    auto& queue = BSAudioManager::GetRandomGenerator().Messages[0];
+    for (unsigned code : {0x35u, 0x34u}) {
+        assert(SetEvent(ready));
+        SoundMessageRecord* msg = nullptr;
+        while (!msg) {
+            EnterCriticalSection(activeLock);
+            if (!queue.Empty())
+                msg = queue.PopFront();
+            LeaveCriticalSection(activeLock);
+            if (!msg)
+                Sleep(1);
+        }
+        checkCommand(msg, code);
+        if (code == 0x35)
+            Suspended();
+    }
+    waiting48 = true;
+    workSemaphore3c.Signal();
+    return 0;
+}
+
+static void checkWorker(BSAudioManager& manager)
+{
+    BSAudioManagerThread worker;
+    manager.pUpdateThread = &worker;
+    audio.bAudioEnabled = false;
+    audio.SetUseMultipleThreads(true);
+    audio.bAudioEnabled = true;
+    audio.SetUseMultipleThreads(true); // setting disabled
+    assert(!worker.m_pThreadHandle && !audio.bMultiThread);
+    g_011f6dfc.uValue.b = audio.bInitialized = true;
+    ready = CreateEventW(nullptr, false, false, nullptr);
+    assert(ready);
+    audio.SetUseMultipleThreads(true);
+    assert(WaitForSingleObject(ready, 2000) == WAIT_OBJECT_0);
+    auto handle = worker.m_pThreadHandle;
+    HANDLE join;
+    auto process = GetCurrentProcess();
+    assert(DuplicateHandle(process, handle, process, &join, SYNCHRONIZE, false, 0));
+    assert(audio.bMultiThread && manager.dwAudioThreadID == worker.m_uiCreatedThreadId);
+    assert(handle && worker.m_bThreadStarted && !worker.waiting48);
+    audio.SetUseMultipleThreads(true);
+    worker.Wakeup();
+    assert(!worker.doneSemaphore30.count);
+    g_011f6dfc.uValue.b = false; // may still disable
+    audio.SetUseMultipleThreads(false);
+    assert(!audio.bMultiThread && worker.waiting48);
+    // The PC signals before incrementing the count. Only inspect the
+    // counter after joining; the semaphore itself must be consumed now.
+    assert(WaitForSingleObject(worker.workSemaphore3c.semaphore, 0) == WAIT_TIMEOUT);
+    audio.SetUseMultipleThreads(false);
+    assert(worker.m_pThreadHandle == handle && worker.m_bThreadStarted);
+    g_011f6dfc.uValue.b = true;
+    audio.SetUseMultipleThreads(true);
+    assert(WaitForSingleObject(ready, 2000) == WAIT_OBJECT_0);
+    assert(!worker.waiting48 && worker.m_pThreadHandle == handle);
+    manager.StopAudioThread();
+    assert(WaitForSingleObject(join, 2000) == WAIT_OBJECT_0);
+    assert(!worker.m_pThreadHandle && !worker.m_bThreadStarted && worker.waiting48);
+    assert(!worker.doneSemaphore30.count && !worker.workSemaphore3c.count);
+    assert(!worker.m_pThreadHandle && worker.m_uiCreatedThreadId == manager.dwAudioThreadID);
+    CloseHandle(join);
+    CloseHandle(ready);
+    manager.pUpdateThread = nullptr;
+    manager.StartAudioThread();
+    manager.SuspendAudioThread();
+    manager.StopAudioThread();
+    auto& queue = manager.Messages[0];
+    checkCommand(queue.PopFront(), 0x35);
+    checkCommand(queue.PopFront(), 0x34);
+    assert(queue.Empty());
+    audio.bMultiThread = audio.bInitialized = false;
+}
 
 static void checkMaps()
 {
@@ -164,6 +271,8 @@ int main()
     auto& b = manager.Messages[1];
     int saved = FnvMemory::SetContext(53);
     free.bBottomless = true;
+    checkWorker(manager);
+    assert(FnvMemory::Context() == 53);
     audio.bAudioEnabled = true;
     assert(manager.BSAudioManager_Play(7, true));
     assert(a.Empty() && b.Empty() && !free.iCount);
@@ -250,7 +359,7 @@ def run(sources=None):
         out = Path(folder)
         if sources is None:
             sources = out / 'sources'
-            prepare_selected_tree(ROOT, sources, PARTS, 'x86')
+            prepare_selected_tree(ROOT, sources, [*PARTS, 'src/bscore/console/bsthread_console.cpp'], 'x86')
         (out / 'test.cpp').write_text(PREFIX + selected_bodies(sources, PARTS) + TEST, encoding='ascii')
         allocator = compile_allocator(cl, env, out, sources)
         for opt in ('Od', 'O2'):
@@ -258,7 +367,9 @@ def run(sources=None):
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', '/' + opt,
                             '/I' + str(sources / 'include'), '/I' + str(sources / 'src/bsaudio'),
                             '/I' + str(sources / 'src/bscore'), '/I' + str(ROOT / 'tools/x64'),
-                            'test.cpp', allocator, '/Fe:' + str(image)], cwd=out, env=env, check=True)
+                            'test.cpp', allocator, str(sources / 'src/bscore/console/bsthread_console.cpp'),
+                            str(ROOT / 'src/gamebryo2.2/corelibs/nisystem/console/nithread_console.cpp'),
+                            '/Fe:' + str(image)], cwd=out, env=env, check=True)
             subprocess.run([image], cwd=out, env=env, timeout=10, check=True)
             release_image(image)
             print('Win32', opt, 'audio queue passed')

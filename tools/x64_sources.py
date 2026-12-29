@@ -155,6 +155,7 @@ from x86_player_reset import player_reset
 from x86_audio_fade import audio_fade
 from x86_audio_queue import audio_queue
 from x86_audio_manager import audio_manager
+from x86_audio_thread import audio_thread
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1714,6 +1715,7 @@ def port_source(source, relative, arch='x64'):
         result = audio_fade(result, relative)
         result = audio_queue(result, relative)
         result = audio_manager(result, relative)
+        result = audio_thread(result, relative)
     return result
 
 

@@ -12567,3 +12567,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   808 -> 807 startup with no additions or duplicates. Still LNK1120.
   Next: 00AD7230 starts or suspends the worker, not a full stop.
   Link log SHA256: 7d36cb86d2cef02850b6e4e8fc88438f785ee75cac0ef91e8faa972f6d1e44a3.
+
+### 2026-12-29: Win32 startup - distinguish audio suspension from shutdown
+
+* 00AD7230 enables through 00AD9F30 or suspends through 00ADA020.
+  Only 00AD7150 calls 00ADA0F0 on shutdown. Bind the real manager,
+  use the Gamebryo debugger-name routine 00AA2740, and move the wake
+  operation at 00AE78E0 to the audio worker with its waiting byte.
+  Preserve queueing without a worker, the 35/34 distinction and the
+  second worker read after posting. Only stop closes the handle.
+* 13 Win32 files compiled with offsets checked. Audio queue /Od and
+  /O2 passed 30 runs each with a controlled worker loop, native thread,
+  queue, semaphores and resume handshake, not game playback. Check
+  semaphore consumption immediately, count balance after join (native
+  signal precedes the counter increment). Audio/Main, Audio/Core, CRT,
+  RTTI and Gamebryo standalone passed. No x64 changes or results.
+* All 255 combinations duplicate-free. Eight libraries 5,233 -> 5,225;
+  combined 5,126 -> 5,118. Nine names left and SetDebuggerThreadName
+  entered the module scope. A side probe adding the full game's
+  1657-nithread_console.obj cleared just that name (5,117).
+  Strict 3,020 inputs: 112,944 -> 112,935 unresolved, 142,632 ->
+  142,623 mentions; 807 -> 805 startup. No additions or duplicates,
+  still LNK1120. Next: 00ADA1D0 first-update precache and state sync.
+  Link log SHA256: d1ee8c71f6134ddc14bf7f3bc9d6f6699b5f73f75d9138522a26c058e37f8d5b.
