@@ -9,11 +9,11 @@ static_assert(offsetof(NiFogProperty, m_uFlags) == 0x18);
 static_assert(offsetof(NiFogProperty, m_fDepth) == 0x1c);
 static_assert(offsetof(NiFogProperty, m_kColor) == 0x20);
 static_assert(offsetof(NiStream, m_usNiPropertyFlags) == 0x288);
-static const NiRTTI fogRTTI("NiFogProperty", &NiProperty::ms_RTTI);
+const NiRTTI NiFogProperty::ms_RTTI("NiFogProperty", &NiProperty::ms_RTTI);
 static fnv_scene::DefaultProperty fogDefault; // 011F5F3C
 
 NiFogProperty::~NiFogProperty() = default;
-const NiRTTI* NiFogProperty::GetRTTI() const { return &fogRTTI; }
+const NiRTTI* NiFogProperty::GetRTTI() const { return &ms_RTTI; }
 enum NiProperty::Type NiFogProperty::GetType() const { return FOG; }
 
 // @fnv 0x00a99fd0
@@ -43,11 +43,17 @@ NiObject* NiFogProperty::MakeClone(CloningProcess& process)
         return this;
     }
     auto* copy = new NiFogProperty();
+    CopyFogMembers(copy, process);
+    return copy;
+}
+
+// 00A99E00 also serves BSFogProperty. Stop at the end of the base color.
+void NiFogProperty::CopyFogMembers(NiFogProperty* copy, CloningProcess& process)
+{
     NiObjectNET::CopyMemberData(copy, process);
     copy->m_uFlags = m_uFlags;
     copy->m_fDepth = m_fDepth;
     copy->m_kColor = m_kColor;
-    return copy;
 }
 
 // @fnv 0x00a9a030
@@ -90,7 +96,7 @@ void NiFogProperty::SaveBinary(NiStream& stream)
 void NiFogProperty::GetViewerStrings(NiViewerStringsArray* strings)
 {
     NiProperty::GetViewerStrings(strings);
-    AppendViewerString(*strings, NiViewerStrings_NiGetViewerString_Title(fogRTTI.m_pcName));
+    AppendViewerString(*strings, NiViewerStrings_NiGetViewerString_Title(ms_RTTI.m_pcName));
     AppendViewerString(*strings, NiGetViewerString("Enable", (m_uFlags & 1) != 0));
     AppendViewerString(*strings, NiGetViewerString_00a7d550("Depth", m_fDepth));
     AppendViewerString(*strings, NiFogProperty_GetViewerString("Function", FogFunction((m_uFlags >> 1) & 3)));

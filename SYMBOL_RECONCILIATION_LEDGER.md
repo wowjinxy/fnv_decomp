@@ -12125,3 +12125,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: verify the distinct 0x64-byte BSFogProperty
   (00BB8180) and the 011DEB00 pointer before changing 0086D590.
   Link log SHA256: c95bbc07fb0ccea87f1184beb4d83c7bc227400f4f62deb83bc4c246fc289e47.
+
+### 2026-12-29: Win32 startup - BSFogProperty and the shared scene fog slot
+
+* PC 010B9E38 differs from 010A0E0C at the destructor, RTTI, clone and
+  viewer slots only. FBA730 confirms 012007E0 -> 011F5F34. BB8180 uses
+  the 64h-byte object at all five construction sites. BB8280 always
+  allocates, then A99E00 copies only through the base color. BB8140
+  uses the double promotion of 0.83f. Preserve unwritten water distances,
+  falloff and height; the shadow paths set the two distance pairs and colors.
+* Keep FA2420 and FD8E60's NiPointer at 011DEB00. Checked the compiled
+  86D590 owner, 877730 borrowed sky read and 86C880 drop, both shadow
+  construction sites, 70ADB0's zero distance pair and the four overrides.
+  Rebuilt 15 units, 60 unique CRT descriptors, CRT smoke, Gamebryo 14,
+  scene state /Od and /O2 and menu default and /O2 (pre-filled storage,
+  flag isolation, owner counts, clone selection, defaults, equality, viewers).
+* BSShader rebuilt: all 255 combinations duplicate-free. Eight libraries
+  5,275 -> 5,265, combined 5,168 -> 5,158. The two new archive requests
+  for the parent descriptor and copy method are supplied by 1431 in full.
+* Strict 3,020 inputs: 113,259 -> 113,232 unresolved, 143,070 -> 143,036
+  mentions; six-step startup 861 -> 851, no additions or duplicates.
+  LNK1120 remains. Next: scene root ownership at 011DEB34/011DEDA4.
+  Link log SHA256: d17baead1c29b4250afee619c552bd5957670d4a1ccffd3c74aa9e7e9d65d72d.

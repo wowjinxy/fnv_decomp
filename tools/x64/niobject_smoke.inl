@@ -35,6 +35,8 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "NiFogProperty.h"
 #include "fnv_color_values.inl"
 #include "menu_fog_bodies.inl"
+#include "BSFogProperty.h"
+#include "fnv_win32_bs_fog.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -590,6 +592,64 @@ void checkFogLifetime()
     assert(NiRefObject::ms_lObjectCount == live);
 }
 
+void checkShaderFog()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    // No stores to water distance, falloff or height until the caller sets them.
+    alignas(BSFogProperty) unsigned char storage[sizeof(BSFogProperty)];
+    std::memset(storage, 0xa5, sizeof storage);
+    auto* placed = ::new (storage) BSFogProperty();
+    for (unsigned i = 0; i < 8; ++i)
+        assert(storage[0x34+i] == 0xa5 && storage[0x4c+i] == 0xa5);
+    placed->~BSFogProperty();
+    {
+        NiPointer<BSFogProperty> scene(new BSFogProperty());
+        auto* fog = scene.m_pObject;
+        const auto start = static_cast<float>((1.0 - double(0.83f)) * 163840.0);
+        assert(fog->nearDepth == start && fog->fEndDistance == 163840.f);
+        assert(!fog->kPlane.m_kNormal && !fog->kPlane.y && !fog->kPlane.z && !fog->kPlane.m_fConstant);
+        assert(!fog->waterColor.r && !fog->waterColor.g && !fog->waterColor.b && fog->density == 1);
+        assert(fog->GetRTTI()->m_pkBaseRTTI == &NiFogProperty::ms_RTTI && fog->GetType() == 13);
+        fog->m_uFlags = 0xe006;
+        fog->SetEnabled(true);
+        assert(fog->m_uFlags == 0xe007);
+        fog->SetEnabled(false);
+        assert(fog->m_uFlags == 0xe006);
+        fog->SetDepthParams(0);
+        assert(fog->nearDepth == 163840.f && fog->m_fDepth == 1);
+        fog->SetFog(12, 27);
+        fog->SetWaterFog(41, 43);
+        assert(fog->nearDepth == 12 && fog->fEndDistance == 27);
+        assert(fog->fStartWaterDistance == 41 && fog->fEndWaterDistance == 43);
+        fog->m_fDepth = 0.5f;
+        fog->m_kColor = NiColor(1, 0, 0.5f);
+        fog->waterColor = NiColor(0, 1, 0);
+        fog->density = 4;
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> cloned(fog->MakeClone(context));
+        auto* copy = static_cast<BSFogProperty*>(cloned.m_pObject);
+        assert(copy != fog && map.entries[0].m_val == copy && copy->IsEqual(fog));
+        assert(copy->m_uFlags == 0xe006 && copy->m_fDepth == 0.5f && copy->m_kColor.b == 0.5f);
+        assert(copy->nearDepth == start && copy->fEndDistance == 163840.f);
+        assert(copy->density == 1 && !copy->waterColor.g);
+        NiViewerStringsArray lines;
+        fog->GetViewerStrings(&lines);
+        const auto n = lines.m_usSize;
+        assert(n >= 8 && !std::strcmp(lines.m_pBase[n-3], "--- BSFogProperty ---"));
+        assert(std::strstr(lines.m_pBase[n-2], "fog start distance = 12"));
+        assert(std::strstr(lines.m_pBase[n-1], "fog end distance = 27"));
+        for (unsigned i = 0; i < n; ++i) _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+        NiPointer<BSFogProperty> shadow(fog);
+        scene = fog;
+        assert(fog->m_uiRefCount == 2);
+        scene = nullptr;
+        assert(fog->m_uiRefCount == 1);
+        shadow = nullptr;
+    }
+    assert(NiRefObject::ms_lObjectCount == live);
+}
+
 void checkPropertyStreams()
 {
     static_assert(offsetof(NiStream, m_usNiPropertyFlags) == 0x288);
@@ -798,6 +858,8 @@ void checkNiObject()
     checkAlphaFlags();
     checkAlphaLifetime();
     checkFogLifetime();
+    checkShaderFog();
+    std::puts("Win32 BSFogProperty: scene lifetime, storage, base-only copy and viewers passed");
     std::puts("Win32 NiFogProperty: type, SDM, clone selection, equality and cleanup passed");
     std::puts("Win32 NiAlphaProperty: SDM, factory, shared, tree and controller clones passed");
     std::puts("Win32 NiAlphaProperty: 16 flag bits, blending, testing, sorting and threshold isolation passed");

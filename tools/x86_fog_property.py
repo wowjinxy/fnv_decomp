@@ -8,6 +8,8 @@ def fog_property(text, path):
         return edit(text, '        DITHER = 8  //', '        FOG = 13,  // 00E09620\n        DITHER = 8  //')
     if path == 'include/NiFogProperty.h':
         return edit(text, '    virtual ~NiFogProperty();', '''    ~NiFogProperty() override;
+    static const NiRTTI ms_RTTI;
+    void CopyFogMembers(NiFogProperty*, CloningProcess&);
     const NiRTTI* GetRTTI() const override;
     enum NiProperty::Type GetType() const override;
     NiObject* MakeClone(CloningProcess&) override;
