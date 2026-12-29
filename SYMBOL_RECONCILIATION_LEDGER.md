@@ -12234,3 +12234,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Precipitation::Update at 0063AFD3. Still LNK1120. Next: verify
   precipitation update and particle ownership at 00636ED0.
   Link log SHA256: 8cff3e1ed88fa168febc5b934d3b412138f82cf3754f6cae9cb6603f873a32f5.
+
+### 2026-12-29: Win32 startup - precipitation update and submission
+
+* Replaced the isolated RainSystem staging body with 00636ED0 on the
+  shared Precipitation object. Sky +10/+14 weather, +F4 fraction,
+  +F8 mode and +118 flags, TESWeather +C8 model. Use the two owned
+  scene roots; the weather models and parent are borrowed. 006377C0
+  adds elapsed time to 011AE5D0 (initial float 10). Keep the first
+  null child as the stop condition, mask 1 culling and the original
+  count arithmetic, including the assumption of nonzero instances.
+* Confirmed model path slot +14 and seven arguments to 00444040
+  (ret 1C), not six arguments to the path getter. The queue wrapper
+  and clock update retain their compiled bytes and relocations. Verified
+  +E8 scene detach and geometry slots 42/41/35 (A8/A4/8C).
+  The deeper model queue, resource lookup and release remain unresolved.
+* Four affected units outside the eight libraries compiled. Win32 /Od
+  and /O2 isolated tests passed model queue and cache changes, blending,
+  active triangle and vertex counts, camera height, roots and cleanup.
+  Sky, weather, tile, scene, CRT, RTTI and Gamebryo base passed. These
+  do not exercise real file streaming or rendering.
+* Strict 3,020 inputs: 113,144 -> 113,108 unresolved, 142,937 ->
+  142,900 mentions, six-step startup 841 -> 840. No added names or
+  duplicates; still LNK1120. Next: verify startup script lock owners
+  and check the remaining model loader dependencies separately.
+  Link log SHA256: c68b0e4ed6b73f706c72b6147fbc3851bf91ff35f111ef180bcc6239fceaba4c.
