@@ -7,7 +7,7 @@
 #include "fnv_native_allocator.h"
 #include "fnv_native_nipixelformat.inl"
 #include "fnv_native_nirtti.inl"
-#include "fnv_native_nistream_group.inl"
+#include "fnv_native_string_table.inl"
 #include "fnv_native_nirefobject.inl"
 #include "fnv_native_niobject.inl"
 #include "../../src/gamebryo2.2/corelibs/nimain/niviewerstrings.cpp"
@@ -15,11 +15,7 @@
 #include "fnv_native_pixel_storage.inl"
 #include "fnv_native_pixel_stream.inl"
 
-// No serialized input in a generated checkerboard. Reject unexpected NIF I/O.
-NiObject* NiStream::GetLoadedObject() { std::abort(); }
-unsigned NiStream::GetLinkID() { std::abort(); }
-void NiStream::ReadLinkID() { std::abort(); }
-void NiStream::WriteFixedString(const NiFixedString&) { std::abort(); }
+// Only current-format, memory-backed NIFs in this fixture.
 void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned char, unsigned*) { std::abort(); }
 
 #include "NiDevImageConverter.h"
@@ -27,6 +23,7 @@ void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned ch
 #include "fnv_ni_stricmp.h"
 #include <cstdio>
 #include "fnv_native_binary_stream.inl"
+NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 #include "fnv_image_reader_lock.h"
 #include "fnv_file_origin.h"
 #include "fnv_tga_reader.h"
@@ -43,6 +40,8 @@ void NiFree(void*);
 NiRenderer* NiRenderer::ms_pRenderer = nullptr; // isolated, no graphics device
 #include "fnv_native_pointer_pool.inl"
 #include "checkerboard_bodies.inl"
+#include "fnv_win32_nif_reader.inl"
+#include "nif_reader_smoke.inl"
 #include "texture_codec_smoke.inl"
 #include "tga_rows_smoke.inl"
 #include "image_readers_smoke.inl"
@@ -198,6 +197,7 @@ int main()
     CheckDdsConversion();
     CheckTextureCodec();
     CheckReaders();
+    CheckNifReader();
     CheckReaderDispatch();
     CheckBumpConversions();
     CheckPackedConversions();

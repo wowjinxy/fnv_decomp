@@ -8,6 +8,21 @@ OVERRIDES = '''    bool CanReadFile(const char*) const override;
 
 
 def image_readers(text, path):
+    if path == 'include/NiNIFImageReader.h':
+        text = edit(text, '#include "NiImageReader.h"', '#include "NiImageReader.h"\n#include "NiStream.h"')
+        return block(text, '    void* m_0x0;', '    NiNIFImageReader* InitFromInputs',
+                     '''    NiNIFImageReader();
+    ~NiNIFImageReader() override;
+''' + OVERRIDES + '''
+    NiStream m_stream;
+    unsigned char reserved[0x600 - sizeof(NiStream)];
+
+''')
+    if path == MAIN + 'ninifimagereader.cpp':
+        # Keep the mapped .nif comparison. The remaining five functions
+        # used private receiver layouts and hardcoded vtable addresses.
+        start = text.index('__declspec(dllimport) void __stdcall InitializeCriticalSection(')
+        return text[:start] + '#include "fnv_win32_nif_reader.inl"\n'
     if path == 'include/NiImageReader.h':
         text = edit(text, '// pdb: class NiImageReader', '''class NiPixelData;
 class NiPixelFormat;

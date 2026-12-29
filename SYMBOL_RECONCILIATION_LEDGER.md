@@ -11546,3 +11546,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 0911 and 2714. Both /Od and /O2 passed 80 synthetic branch combinations, missing entry and retry checks, and live driver comparison (61088, 1 logical, 1 physical, SLI -5, no flag changes). D3D multisample tests, CRT, RTTI and 14-provider standalone Gamebryo passed. No changed library members: prior 255 combinations and combined 5,249 unaffected.
 * Strict Win32 3,020 inputs: 114,095 -> 114,086 unresolved, 144,145 -> 144,136 mentions, six-step startup 1,061 -> 1,055. No additions, zero duplicates; still LNK1120. Next: native NiNIFImageReader at +80 in NiImageConverter and its stream at +100.
   Link log SHA256: b40593de5cdbc39978caeab7b1186c12ed950bacd55cd2ba9d7ccf8b41b6a984.
+
+### 2026-12-28: Win32 startup — embedded NIF reader for the converter
+
+* Recovered the 0109F3E4 reader, lock at +80 and owned NiStream at +100. PC 00A8AEC0 ignores the optional destination and selects one NiPixelData root by RTTI; 00A8ADD0 temporarily holds a reference while copying header fields. Original animation unit 1272 has no changed bodies. These two units are outside the eight Bethesda library sets.
+* The checkerboard test now uses native stream loading, saving, registration and link resolution. Win32 /Od and /O2 passed a two-mip six-face pixel round trip, previous-root lifetime, truncated input, two roots, wrong type, header sentinels and object-count checks. CRT, RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 114,086 -> 114,073 unresolved, 144,136 -> 144,122 mentions, six-step startup unchanged at 1,055. No new names, zero duplicates, still LNK1120. The startup converter constructor remains open; next, the eight image-space float reads.
+  Link log SHA256: af9ade7944c6e855a200debf8be2ccf7c3f9a66945e641ada3cfa94d6115ca96.

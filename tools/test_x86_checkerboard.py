@@ -128,14 +128,17 @@ def run():
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
                             '/I' + str(out), '/I' + str(inc), '/Zc:sizedDealloc-', '/Gy',
                             '/FI' + str(inc / 'fnv_x64.h'), allocator, operators,
-                            ROOT / 'tools/x64/checkerboard_smoke.cpp', '/Fe:' + str(image),
+                            '/MP4', ROOT / 'tools/x64/checkerboard_smoke.cpp',
+                            *(ROOT / 'tools/x64' / (name + '.cpp') for name in (
+                                'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings')),
+                            '/Fe:' + str(image),
                             '/link', '/OPT:REF', '/INCREMENTAL:NO', '/MACHINE:X86'],
                            cwd=tmp, env=env, check=True)
             if not is_native_image(image, 'x86'):
                 raise RuntimeError('Expected a Win32 checkerboard test')
             subprocess.run([image], cwd=tmp, env=env, check=True, timeout=30)
             release_image(image)
-            print(f'Win32 /{opt}: BMP/DDS/TGA decode and reuse, indexed BMP/TGA, palettes, RGB(A) conversion, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
+            print(f'Win32 /{opt}: NIF pixel roundtrip, header and ownership, BMP/DDS/TGA decode and reuse, indexed BMP/TGA, palettes, RGB(A) conversion, DXT1/3/5, packed pixels, checkerboard, dispatch and release passed')
 
 
 if __name__ == '__main__':
