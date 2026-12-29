@@ -33,7 +33,7 @@ struct World {
 } world, *g_TES = &world;
 struct ScrapHeapManager {
     static ScrapHeapManager& Instance() { static ScrapHeapManager cache; return cache; }
-    void ScrapHeapManager_FreeAllBuffers() { events += 's'; }
+    void FreeAllBuffers() { events += 's'; }
 };
 struct BSFaceGenManager {
     static BSFaceGenManager* GetModelMap() { static BSFaceGenManager m; return &m; }

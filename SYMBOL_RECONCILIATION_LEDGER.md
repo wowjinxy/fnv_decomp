@@ -12890,3 +12890,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   IOManager x3, TES_ClearOldestBufferedCell). LNK1120 remains.
   Next: verify the scrap manager lifetime and buffer release.
   Link log SHA256: b2a59eecedff316d99a2fb19e82738b60b638388991fe1451d618c31ba04504c.
+
+### 2026-12-29: Win32 startup - scrap manager lifetime and buffer release
+
+* AA399E calls AA58D0. Eager setup and lazy 866D10 allocate 0x240
+  bytes, call AA5860 and store to 011F63B4. AA5950 deletes and clears
+  the same slot. Use the aligned game heap, not the Xbox lock layout.
+  Share the PC entries, count +200, total +204 and lock +220 with
+  AA5F50 removal, AA5C80 purge and 866A90 pass 1.
+* Five units rebuilt. /Od and /O2 memory_pass and scrap_manager passed:
+  both creation paths, 32-byte alignment, 64 actual VirtualAlloc
+  buffers released in order under the lock, empty reuse, swap removal,
+  caller ownership of the removed buffer and repeated shutdown.
+  These tests invoke shutdown explicitly; the native allocator retains
+  its separate process-lifetime backing. No claim of runtime startup.
+* BSCore rebuilt (36 members). 255 combinations duplicate-free.
+  128 groups changed; ten obsolete imports gone. Some smaller subsets
+  now reference FnvMemory::Allocate and Free; fnv_native_allocator.obj
+  provides both in the full link. Eight libraries 5,155 -> 5,145;
+  combined 5,048 -> 5,038. Independent Gamebryo, CRT and RTTI passed.
+* Strict 3,020 inputs: 112,670 -> 112,657 unresolved, 142,280 ->
+  142,267 mentions; startup 780 -> 778 (Instance and FreeAllBuffers).
+  Zero additions or duplicates. LNK1120 remains. Next: check 453A80's
+  cell-buffer selection and grid width against TES before binding it.
+  Link log SHA256: ed9beb5af4cfc5d026aca8996700adf1cd113b958a0d2de9db581f7f521d2151.
