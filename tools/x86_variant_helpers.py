@@ -64,6 +64,7 @@ from x86_avoid_array import avoid_array
 from x86_actor_queue import actor_queue
 from x86_listener_delete import listener_delete
 from x86_contact_refs import contact_refs
+from x86_hit_caster import hit_caster
 from x86_linear_cast import linear_cast
 from x86_tree_vectors import tree_vectors
 from x86_game_variants import game_variants
@@ -470,6 +471,7 @@ static_assert(offsetof(BSCullingProcess, m_acRendererDataA) == 0xc4);''')
     text = menu_strings(text, path)
     text = all_contacts(text, path)
     text = contact_refs(text, path)
+    text = hit_caster(text, path)
     text = inline_string(text, path)
     text = grid_owners(text, path)
     text = shape_entries(text, path)

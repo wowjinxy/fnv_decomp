@@ -6,6 +6,7 @@ from x86_curve_owners import definition
 from x86_collector_owners import OWNER
 from x86_all_contacts import CAMERA, CONTACT, COMPARE, SORT, HEADER
 from x86_contact_refs import SPLAT
+from x86_hit_caster import ALLOC, HIT
 
 
 def run():
@@ -59,18 +60,39 @@ struct ByteArray { enum { DONT_DEALLOCATE_FLAG=0x80000000u, CAPACITY_MASK=0x3fff
         code += method(compare, prefix) + '\n'
     code += sort[sort.index('// @fnv 0x009b2ed0'):]
     splat = source(SPLAT)
+    hit, alloc = source(HIT), source(ALLOC)
     code += r'''
 #include "fnv_win32_decal_caster.h"
 struct ScreenSplatter { static FUN_00622c80* Activate(float, bool); };
 const float runtimeFloatSettingDefault38 = 256.0f;
 static int groups, created;
 unsigned bhkCollisionFilter_GetNewSystemGroup() { return 4 + groups++; }
-alignas(16) unsigned char casters[2][sizeof(FUN_00622c80)];
-void* FUN_00622c80::operator new(size_t n) {
-    assert(n==sizeof(FUN_00622c80) && created<2);
-    return casters[created++];
+#include "fnv_win32_hit_caster.h"
+namespace FnvGame {
+    struct TestSetting { float value; float* Float() { return &value; } };
+    TestSetting Float58{12}, Float59{24};
 }
+alignas(16) unsigned char casters[4][0x3d0];
+static int freed;
+struct MemoryManager {
+    static MemoryManager& Instance() { static MemoryManager mm; return mm; }
+    void* Allocate(unsigned n) {
+        assert(n==0x3b0+16 && created<4);
+        int i=created++;
+        return casters[i]+i;
+    }
+    void Deallocate(void* p) {
+        assert(freed<4);
+        int i=freed++ ^ 1;
+        assert(p==casters[i]+i);
+    }
+};
 '''
+    for prefix in ('char* __cdecl ourMemalign(unsigned char acAlignment, unsigned int aSize)\n',
+                   'void* __cdecl Object_OurMemalign_Thunk(', 'void __cdecl ourMemalignFree('):
+        code += method(alloc, prefix) + '\n'
+    code += method(splat, 'void* FUN_00622c80::operator new(') + '\n'
+    code += hit[hit.index('static HitCaster* smallHitCaster'):hit.index('// @fnv 0x00626f10')]
     start = splat.index('FUN_00622c80* DAT_011cc200 = nullptr;')
     code += splat[start:splat.index('\n', splat.index('DAT_011cc1fc = nullptr;', start))]
     code += r'''
@@ -79,11 +101,22 @@ void NiRefObject::IncRefCount() { ++refs; }
 void NiRefObject::DecRefCount() { assert(refs>0); --refs; }
 void CallWithParam(int param) {
     void* p=reinterpret_cast<void*>(param);
-    assert(!refs && released==1);
-    if (!alignedFrees) assert(p==expected);
-    else if (alignedFrees==1) assert(p==casters[1] && DAT_011cc200==p && DAT_011cc1fc);
-    else assert(alignedFrees==2 && p==casters[0] && DAT_011cc1fc==p && !DAT_011cc200);
+    assert(released==1 && refs==(alignedFrees==3 ? 1 : 0));
+    if (!alignedFrees) assert(p==expected); // placement test below
+    else {
+        assert((reinterpret_cast<unsigned>(p)&15)==0);
+        if (alignedFrees==1) assert(DAT_011cc200==p && DAT_011cc1fc);
+        else if (alignedFrees==2) assert(DAT_011cc1fc==p && !DAT_011cc200);
+        else if (alignedFrees==3) assert(largeHitCaster==p && smallHitCaster);
+        else assert(alignedFrees==4 && smallHitCaster==p && !largeHitCaster);
+        ourMemalignFree(p);
+    }
     ++alignedFrees;
+}
+void HitCaster::HitCaster_Init(float radius, unsigned id) {
+    assert(!phantom.value && !collector.m_hits.count);
+    assert((radius==12 && id==6) || (radius==24 && id==7));
+    phantom.Set(reinterpret_cast<NiRefObject*>(casters[id-4]));
 }
 void FUN_00622c80::DecalCaster_Init(float width,unsigned group) {
     assert(!m_kSplatters.value && !collector.m_hits.count);
@@ -95,6 +128,10 @@ void FUN_00622c80::DecalCaster_Init(float width,unsigned group) {
                    'float DecalCaster_GetMaxDecalWidthLarge()\n', 'FUN_00622c80* ScreenSplatter::Activate(',
                    'void DecalCaster_ClearInstance()\n'):
         code += method(splat, prefix) + '\n'
+    for prefix in ('void* HitCaster::operator new(', 'void HitCaster::operator delete(',
+                   'HitCaster::HitCaster(', 'HitCaster::~HitCaster(', 'HitCaster* HitCaster::Destroy(',
+                   'HitCaster* HitCaster_GetInstance(', 'void Runtime_ReleaseStorage_00626f10()\n'):
+        code += method(hit, prefix) + '\n'
     check('all_contacts', code + r'''
 struct ContactPointPair : S_00cab970_Src {};
 int main() {
@@ -160,7 +197,18 @@ int main() {
     DecalCaster_ClearInstance();
     assert(!get(32,false) && !get(33,false) && alignedFrees==3);
     DecalCaster_ClearInstance();
-    assert(alignedFrees==3 && deleted==1);
+    assert(alignedFrees==3 && freed==2 && deleted==1);
+    auto pick=HitCaster_GetInstance;
+    assert(!pick(0,false) && !pick(1,false) && !pick(-1,true) && !pick(2,true));
+    auto* a=pick(0,true);
+    assert(a && a==smallHitCaster && !largeHitCaster && refs==1);
+    auto* b=pick(1,true);
+    assert(b && b!=a && b==largeHitCaster && refs==2);
+    assert(pick(0,true)==a && pick(1,false)==b && groups==4 && created==4);
+    Runtime_ReleaseStorage_00626f10();
+    assert(!refs && !pick(0,false) && !pick(1,false) && freed==4);
+    Runtime_ReleaseStorage_00626f10();
+    assert(alignedFrees==5 && freed==4 && deleted==1);
 }
 ''', [HEADER])
 
