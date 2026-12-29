@@ -12345,3 +12345,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates; still LNK1120. Next: 00818B10 caster light, and 0088B660
   action points after the undersized VATS global is reconciled.
   Link log SHA256: 55052a648ee7f9eb167cbb17a89fa520ad29dd52d9421e0587c8094c42fcc864.
+
+### 2026-12-29: Win32 startup - caster light update and cleanup
+
+* 00818B10 updates the light at caster +4 before checking selected
+  magic (+34) and the duration at +14. 0081C320 ends fades only past
+  the endpoints. 0050DE20 copies the smart pointer and borrows its
+  adjacent timer for 0050DE60, whose other dependencies remain open.
+* 0080FCC0 and 0081C240 detach via slot E8, release the node, remove
+  the point from shadow slot zero, release it, then optionally free
+  the light. Checked both virtual offsets and stack cleanup in COFF.
+  /Od and /O2 passed isolated fade, lifetime, timer, phases, clock,
+  health and fatigue tests. No changed units in the eight libraries.
+  CRT, RTTI and standalone Gamebryo passed. No in-game lighting test.
+* Strict 3,020 inputs: 113,057 -> 113,043 unresolved, 142,822 ->
+  142,806 mentions, six-step startup 828 -> 827, no added names or
+  duplicates; still LNK1120. Next: VATS storage and action points.
+  Link log SHA256: 6ea5c4e25bd777b9f4a2fcfde91713db8f50218c4bc90588cb072c429f7b5161.
