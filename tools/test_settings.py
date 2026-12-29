@@ -46,6 +46,12 @@ def display_fixture(main):
     start = renderer.index('    DAT_011f946c = ')
     decals = renderer[start:renderer.index('    DAT_011f9488 = ', start)]
     menu = ported('src/fallout/interface/menus/startmenu.cpp')
+    blur = ported('src/staging/blk_00860000_od.cpp')
+    getters_start = blur.index('float __cdecl TESRenderer_GetBlurSunBrightness()')
+    getters_end = blur.index('\n}', blur.index('void __cdecl SkyShader_SetSkyBrightness(', getters_start)) + 2
+    init = method(blur, 'void TESMain_ImagespaceInit()')
+    # Only the selection preceding the unrelated form-factory chain.
+    select = init[init.index('    if (DAT_011f941e'):init.index('    value = ')]
     sliders = [method(menu, 'void __cdecl SettingsMenu_' + name + 'Fade(StartMenu::UserOption* apOption)')
                for name in ('Light', 'Shadow', 'Specularity')]
     return '\n'.join([
@@ -56,6 +62,8 @@ def display_fixture(main):
         'namespace TargetTest {', STORAGE,
         'bool DAT_011f941e, DAT_011f9421; char DAT_011f9422;',
         'void output(int hr62) {', *output, '}',
+        'float shaderToneA, shaderToneB, DAT_011ff8ac, DAT_011ff8b0;',
+        blur[getters_start:getters_end], 'void setBlur() {', select, '}',
         'void texture(int r510) {', *texture, '}',
         'void setup(int hr62, unsigned mask) { struct { unsigned TextureFilterCaps; } caps{mask};',
         targets, *switches, '}', '}',

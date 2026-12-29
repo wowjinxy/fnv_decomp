@@ -98,6 +98,7 @@ from x86_viewport import viewport
 from x86_shader_level import shader_level
 from x86_multisample import multisample
 from x86_converter import image_converter
+from x86_blur_settings import blur_settings
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
 from x64_clamped_acos import port_clamped_acos
@@ -1595,6 +1596,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_level(result, relative)
         result = multisample(result, relative)
         result = image_converter(result, relative)
+        result = blur_settings(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
     return result

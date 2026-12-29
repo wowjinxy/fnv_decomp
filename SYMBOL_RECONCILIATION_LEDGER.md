@@ -11553,3 +11553,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * The checkerboard test now uses native stream loading, saving, registration and link resolution. Win32 /Od and /O2 passed a two-mip six-face pixel round trip, previous-root lifetime, truncated input, two roots, wrong type, header sentinels and object-count checks. CRT, RTTI and standalone Gamebryo passed.
 * Strict Win32 3,020 inputs: 114,086 -> 114,073 unresolved, 144,136 -> 144,122 mentions, six-step startup unchanged at 1,055. No new names, zero duplicates, still LNK1120. The startup converter constructor remains open; next, the eight image-space float reads.
   Link log SHA256: af9ade7944c6e855a200debf8be2ccf7c3f9a66945e641ada3cfa94d6115ca96.
+
+### 2026-12-28: Win32 startup — image-space brightness and multipliers
+
+* Matched the eight PC setting receivers at 0086C0C0..0086C130 and their x87 float result through 00450410 -> 00403E20. The regular and HDR BlurShader INI entries have distinct storage and identical defaults (0, 0.5, 1, 1); 01016248 is the shared half constant, not a mutable setting. Moved only their original registrations to the Main INI collection.
+* Reconciled the two brightness setters with sky and the two multiplier writes with shadow lighting / SpeedTree, preserving the initialized 011ADBCC and 011ADBD0 floats. Win32 settings /Od and /O2 passed defaults, distinct INI values, switching back from HDR, conflicting preference, display and start-cell probes. Both BSMain and BSShader rebuilt; all 255 combinations duplicate-free without additions. Combined including Gamebryo 5,249 -> 5,244 unresolved. CRT, RTTI and standalone Gamebryo passed.
+* Strict Win32 3,020 inputs: 114,073 -> 114,035 unresolved, 144,122 -> 144,080 mentions and six-step startup 1,055 -> 1,043. No additions, zero duplicates, still LNK1120. Next: the motion blur manager lookup, effect selection and parameter write at the end of 0086C010.
+  Link log SHA256: 5d96475f6b8ebcc141461148309dbdb186d894042c6a08490cd34c319e91f5e4.

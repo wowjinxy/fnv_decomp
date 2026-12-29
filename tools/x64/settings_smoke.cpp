@@ -24,6 +24,26 @@ void _NiFree_00aa10f0(void* data) { std::free(data); }
 #ifdef FNV_TEST_START_CELL
 #include "start_cell_smoke.inl"
 #include "display_test.inl"
+static bool CheckBlurSettings(bool defaults)
+{
+    using namespace TargetTest;
+    const bool saved = DAT_011f941e;
+    bool ok = true;
+    for (bool hdr : {false, true, false}) {
+        DAT_011f941e = hdr;
+        shaderToneA = shaderToneB = DAT_011ff8ac = DAT_011ff8b0 = -77.f;
+        setBlur();
+        const float first = hdr ? 5.f : 1.f;
+        if (DAT_011ff8ac != (defaults ? 0.f : first) ||
+            DAT_011ff8b0 != (defaults ? .5f : first + 1) ||
+            shaderToneA != (defaults ? 1.f : first + 2) ||
+            shaderToneB != (defaults ? 1.f : first + 3))
+            ok = false;
+    }
+    DAT_011f941e = saved;
+    return ok;
+}
+
 static bool CheckOutputFlags()
 {
     using namespace TargetTest;
@@ -589,6 +609,8 @@ int wmain(int argc, wchar_t** argv)
         return 75;
     if (!CheckOutputFlags())
         return 81;
+    if (!CheckBlurSettings(true))
+        return 82;
     std::puts("Display: 64 HDR, blur and transparency combinations passed.");
     if (!CheckRenderTargets())
         return 80;
@@ -668,6 +690,15 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("SpeedTree", "fLocalTreeMipMapLODBias", "0.5", ini) ||
         !::WritePrivateProfileStringA("SpeedTree", "fLODTreeMipMapLODBias", "-1.5", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationMult", "2.5", ini) ||
+        !::WritePrivateProfileStringA("BlurShader", "fSunBrightness", "1", ini) ||
+        !::WritePrivateProfileStringA("BlurShader", "fSkyBrightness", "2", ini) ||
+        !::WritePrivateProfileStringA("BlurShader", "fSISpecularMult", "3", ini) ||
+        !::WritePrivateProfileStringA("BlurShader", "fSIEmmisiveMult", "4", ini) ||
+        !::WritePrivateProfileStringA("BlurShaderHDR", "fSunBrightness", "5", ini) ||
+        !::WritePrivateProfileStringA("BlurShaderHDR", "fSkyBrightness", "6", ini) ||
+        !::WritePrivateProfileStringA("BlurShaderHDR", "fSISpecularMult", "7", ini) ||
+        !::WritePrivateProfileStringA("BlurShaderHDR", "fSIEmmisiveMult", "8", ini) ||
+        !::WritePrivateProfileStringA("BlurShaderHDR", "fSkyBrightness", "9", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationMult", "5.5", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationDefaultBlend", "0.375", ini) ||
         !::WritePrivateProfileStringA("Interface", "fMenuModeAnimBlend", "0.625", ini) ||
@@ -729,6 +760,9 @@ int wmain(int argc, wchar_t** argv)
     std::puts("Main: independent starting cell, world, grid coordinates and bAlwaysActive passed.");
 #ifdef FNV_TEST_START_CELL
     CheckStartCell();
+    if (!CheckBlurSettings(false))
+        return 83;
+    std::puts("Main: distinct BlurShader and BlurShaderHDR brightness and multiplier outputs passed.");
 #endif
     std::puts("Boolean settings: writable value, null reset and main-only bPreemptivelyUnloadCells passed.");
 #endif
