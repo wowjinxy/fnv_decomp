@@ -13022,3 +13022,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,138 mentions; startup 777 -> 775. No additions or duplicates.
   LNK1120 remains.
   Link log SHA256: c3765f11df9787032eb8ca8b5b1c236fc7ea987cb661a8f26329dd52c93e039e.
+
+### 2026-12-29: Win32 startup - cell process minimum and extra records
+
+* 551480 pairs door acquisition (56BB43) with releases on cell unload.
+  The first enable adds type 9 (40F410, 16 bytes, count +0C); subsequent
+  requests only adjust its count. Compare is the inherited type check
+  (40F700). 568E50/43A2B0 use the existing teleport and linked-cell getters.
+  Scan TESObjectREFR -> MobileObject (PC type descriptors 11841CC/1184920)
+  under the cell lock. Native references at +6C, not PC +AC, matches
+  GetRefList, insertion and ChangeProcessLevel. Guard both layout and calls.
+* 40F7D0/40F860/40F900/40F9E0/40FA40 now share the 147-slot Win32
+  TLS cache. 410020 unlinks the supplied first record, invalidates,
+  releases or detaches it, clears presence and advances a second time.
+  410140 invalidates once on a match. F37430 now constructs the shared
+  recursive lock at 011C3920. Verified 412490/412970/422C40/4235E0
+  acquire/release that same lock; the cache is not an x64 layout claim.
+* Seven rebuilt objects outside the libraries. /Od and /O2 passed:
+  thread-local invalidation, both removals, reference counting, filtering
+  and controlled mobile queue, canopy using native list, cell unload,
+  eviction, cell process, effects, atomic exchange and ragdoll.
+  CRT, RTTI, Gamebryo and 255 duplicate-free combinations checked;
+  eight libraries 5,145 unresolved; with Gamebryo 5,038.
+* Strict 3,020 inputs: 112,542 -> 112,496 unresolved, 142,138 -> 142,089
+  mentions, 775 -> 774 startup, no additions or duplicates. LNK1120
+  remains. Next: verify remaining cell/land teardown and process callers.
+  Link log SHA256: 1ade0738ca2f78f01b6faf4dea129bb5eb03ebb17d0263445bbf39db6930f7c3.

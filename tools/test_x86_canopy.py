@@ -1,20 +1,23 @@
 """Win32 canopy lookup and device reset without renderer or world startup."""
-from build_x64 import ROOT
 from test_x86_actor_stop import source, method
+from test_x86_atomic_exchange import lock_support
 from test_x86_pair_map import check
+from x86_atomic_exchange import OWNER
 from x86_canopy import MAIN, CELL, EXTRAS
+from x86_cell_middle_low import native_lists
 
 
 def run():
-    native = (ROOT / 'tools/x64/fnv_native_tes_extra_list.inl').read_text(encoding='latin1')
+    native = native_lists()
+    extra = source(EXTRAS)
     world = source('src/fallout_shared/tesworldspace.cpp')
     grid = source('src/staging/blk_00440000_od.cpp')
-    check('canopy', '\n'.join([r'''
+    check('canopy', '\n'.join([lock_support(source(OWNER), extra), r'''
 #include <cassert>
-#include <mutex>
+#include "fnv_win32_extra_cache.inl"
 #include "fnv_win32_canopy.h"
 #include "fnv_world_grid.h"
-#include "BaseExtraList.h"
+RecursiveSpinLock g_011c3920;
 void* BaseExtraList::vf00(unsigned) { std::abort(); }
 class ExtraDataList : public BaseExtraList {};
 class TESObjectCELL {
@@ -36,12 +39,14 @@ struct TES {
 };
 TES* g_TES;
 ''',
-        method(native, 'std::recursive_mutex& NativeExtraListLock()'),
+        method(native, 'void SetPresent('),
         method(native, 'BSExtraData* FindExtra('),
+        method(extra, 'bool __cdecl BaseExtraList_IsHighUseExtra('),
+        method(native, 'BSExtraData* BaseExtraList::AddExtra('),
         native[native.index('BSExtraData::BSExtraData('):native.index('void* BaseExtraList::vf00')],
         native[native.index('BSExtraData* BaseExtraList::GetExtraData('):native.index('BSExtraData* ExtraDataList::GetExtraData(')],
         method(world, 'bool TESObjectCELL::IsCellInterior() const'),
-        method(source(EXTRAS), 'int FnvCanopy::GetMask('),
+        method(extra, 'int FnvCanopy::GetMask('),
         method(source(CELL), 'int TESObjectCELL::GetCanopyShadowMask('),
         method(source('src/fallout_shared/tes.cpp'), 'GridCell* TES::GetGridCell(int'),
         method(grid, 'GridCell* TES::GetGridCell_00457050('),
@@ -67,14 +72,13 @@ int main()
     Mask inner(token, &pixels), last(token, &pixels);
     BSExtraData decoy(11);
     TESObjectCELL a{}, b{}, c{}, d{}, missing{};
-    missing.extraData.pHead = nullptr;
-    a.extraData.pHead = &decoy;
-    decoy.pNext = &first;
-    first.pNext = &second;
-    b.extraData.pHead = &noTex;
-    c.extraData.pHead = &inner;
+    a.extraData.AddExtra(&decoy);
+    a.extraData.AddExtra(&first);
+    a.extraData.AddExtra(&second);
+    b.extraData.AddExtra(&noTex);
+    c.extraData.AddExtra(&inner);
     c.cCellFlags = 3;
-    d.extraData.pHead = &last;
+    d.extraData.AddExtra(&last);
     d.cCellFlags = 2;
     last.state = 0;
     NiCanopyTexture* tex = nullptr;
@@ -95,7 +99,7 @@ int main()
         assert(inner.rect.pixels == &pixels && pixels == 71);
     }
 }
-''']))
+''']), headers=('include/BaseExtraList.h', 'include/BSExtraData.h'))
 
 
 if __name__ == '__main__':
