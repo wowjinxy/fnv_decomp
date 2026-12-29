@@ -13238,3 +13238,34 @@ the topic-info, topic and quest field reads on DialogueItem.
   initialization, not a camera path. Preserve both visits and audit the
   0054C740 dependencies before treating this as a usable startup path.
   Link log SHA256: 5b77955342685b951ab5af842508bc1197010d2ec1fa9e46c563b09588be3b23.
+
+### 2026-12-29: Win32 startup cell scripts and delayed activations
+
+* 0046508D -> 00462FB0 visits interior cells (array +1DC) then
+  each non-null world's persistent cell (+34); both pass true, true
+  to 0054C740. Not a camera path. 00455534/004555BC use the normal
+  early-exit mode, then 004555E5 runs the shared player's script.
+* Retain the reference lock. Use loadedData's already reversed scripted
+  and activating vectors, not offsets into the PC's list representation.
+  The unloaded path advances before dispatch. Only ignore3D controls
+  invalidation, and 00702360 gates delayed actions by menu mode.
+* 00565870 returns bool, also for callers ignoring it at 005D8DDA,
+  0062C95D, 0090DBF0 and 00911D88. Verified +68 process read, +1D0,
+  +48, +FC and +140 virtual calls and +64/+30 container adjustments.
+  0056A380 keeps deadlines in (current, next], rereads the extra
+  after callbacks, and clears through +4C when nothing is pending.
+* Inventory dispatch uses the 004D2480 owner at both calls, real script
+  and locals getters, and Script::Run. A dirty head is reread then
+  advanced, as at 004D265F. Temporary inventory reference helpers and
+  the 00573170 activation dependency remain unresolved. Controlled
+  inventory/effect boundaries in test_x86_cell_scripts; no live scripts
+  or game launch claimed. Real lock, cell/process, script runner, grid,
+  and cell script checks passed /Od and /O2.
+* Nine Win32 units, 3,020 strict inputs. Unresolved 112,334 -> 112,290
+  (141,853 -> 141,798 mentions), no additions, zero duplicates;
+  startup 748 -> 747 (FUN_00462FB0). Includes removed proxy imports.
+  CRT/RTTI, standalone Gamebryo and all 255 combinations passed;
+  no changed archived members; 5,141 / 5,034 unchanged. LNK1120.
+  Next: audit the inventory temporary reference and the actual 00461CF0
+  exterior file search; keep optimized-file and worker paths distinct.
+  Link log SHA256: e16c9e7a787007a9159ad694a775c7d83cd872c8640765da612db9d7ac20bb4f.

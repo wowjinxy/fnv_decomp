@@ -104,9 +104,8 @@ void FadeGridToBlack(float speed)
     s = edit(s, '}  // namespace fnv_00457be0', '#include "fnv_win32_start_models.inl"')
     s = block(s, 'struct Grid4512\n', 'struct WaterCellSearch : TES\n',
               '#include "fnv_win32_grid_reload.inl"\n\n')
-    # Keep the cell-script import explicit until the scripted-reference
-    # iteration in the native cell implementation has been checked.
-    s = block(s, 'struct QuestCellGrid : GridCellArray\n', 'struct Q455490Lock\n', '')
+    # Both cell paths call 54C740; 4555E5 then runs the player's reference script.
+    s = block(s, 'struct Q455490Cell\n', 'struct Q455490Lock\n', '')
     s = edit(s, 'bool __fastcall TESObjectCELL_GetAttached(void*);\n', '')
     s = block(s, 'struct QuestCellUpdate : TES\n', '// Under a lock, runs scripts',
               '}  // namespace fnv_00455490\n\n')
@@ -115,16 +114,17 @@ void FadeGridToBlack(float speed)
     body = s[i:end]
     body = edit(body, 'void QuestCellUpdate::TES_RunScripts()\n{',
                 'void TES::RunScripts()\n{\n    using namespace fnv_00455490;')
-    body = edit(body, 'GetInteriorCell()->RunScripts(0, 0);',
-                'reinterpret_cast<Q455490Cell*>(GetInteriorCell())->RunScripts(0, 0);')
+    body = edit(body, 'g_thePlayer455490->TESObjectREFR_RunScript();',
+                '::_g_thePlayer->TESObjectREFR_RunScript();')
     body = edit(body, 'g_dataHandler455490->GetQuestList()', '::g_dataHandler->GetQuestList()')
     body = edit(body, 'g_011c63cc_455490.Int()', '::g_011c63cc.Int()', 2)
-    body = edit(body, 'TESObjectCELL_GetAttached(pCell)',
-                'reinterpret_cast<TESObjectCELL*>(pCell)->cCellState == 6')
-    body = edit(body, '*(*(QuestCellGrid**)((char*)this + 0x8))->Get(uiX, uiY)',
-                'reinterpret_cast<Q455490Cell*>(pGridCellA->Get(uiX, uiY)->pCell)')
+    body = edit(body, 'TESObjectCELL_GetAttached(pCell)', 'pCell->cCellState == 6')
+    body = edit(body, 'Q455490Cell* pCell = *(*(QuestCellGrid**)((char*)this + 0x8))->Get(uiX, uiY)',
+                'auto* pCell = pGridCellA->Get(uiX, uiY)->pCell')
     s = s[:i] + body + s[end + len('}  // namespace fnv_00455490'):]
     s = edit(s, 'extern bool g_455490_busy;', 'static bool g_455490_busy = false; // 011C3ED1')
+    s = block(s, 'struct Q455490Player\n', 'bool FUN_005ac740();', '')
+    s = edit(s, 'extern Q455490Player* g_thePlayer455490;\n', '')
     s = edit(s, 'extern TESDataHandler* g_dataHandler455490;\nextern Q455490Setting g_011c63cc_455490;\n', '')
     s = block(s, 'namespace fnv_0062f460 {', '}  // namespace fnv_0062f460', '')
     return edit(s, '}  // namespace fnv_0062f460', '#include "fnv_win32_exterior_water.inl"')

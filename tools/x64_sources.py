@@ -295,6 +295,7 @@ from x86_start_cell import cell_lookup, port_start_cell
 from x86_cell_placement import cell_placement
 from x86_start_grid import port_grid_start
 from x86_start_files import port_start_files
+from x86_cell_scripts import port_cell_scripts
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1763,6 +1764,7 @@ def port_source(source, relative, arch='x64'):
         result = cell_placement(result, relative)
         result = port_grid_start(result, relative)
         result = port_start_files(result, relative)
+        result = port_cell_scripts(result, relative)
     return result
 
 
