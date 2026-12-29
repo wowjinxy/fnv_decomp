@@ -11874,3 +11874,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * BSCore rebuilt, all 255 combinations duplicate-free with no added names. Eight libraries 5,272 -> 5,271, with Gamebryo 5,165 -> 5,164.
 * Strict 3,020 inputs: 113,412 -> 113,388 unresolved, 143,315 -> 143,273 mentions, no added names or duplicates, still LNK1120. Startup 914 -> 900: 12 resolved and two departures from the trace only (the void ComputeMagnitude spelling and a mutable point-zero view still have other callers). Next: check remaining C31FF0 callers and field layouts.
   Link log SHA256: b4570a32f513307c3b5008e9313913e3b5a32e84e27aef1441252e3640d35228.
+
+### 2026-12-29: Win32 startup - field modifier initializers
+
+* PC C2C7B0/C26790/C27350/C28570 all call C31FF0. Use the verified 0x30-byte field base, not a single oversize 0x44 view. Pin the base offsets and keep all four tail layouts distinct. Turbulence uses 01022958 (10000.0f) and 01015F5C (-FLT_MAX). C22AD0 instead jumps to C22A80, initializing only through +38 of the 0x40 allocation.
+* Recompiled three units outside the eight libraries. COFF confirms four calls to ConstructFieldModifier and one to the gravity initializer with no lost external definitions. Od/O2 factory fixtures checked failures, exact byte writes, padding, table identity and guard bytes; registry and scene-basis tests, CRT, RTTI and standalone Gamebryo passed. Fixtures isolate the still-unresolved modifier parent and vtables.
+* Strict 3,020 inputs: 113,388 -> 113,385 unresolved, 143,273 -> 143,269 mentions, zero new full-link names or duplicates. Six-step startup 900 -> 899: three removed and two existing tables exposed (010BDFF4 and 010C0B5C). Still LNK1120. Next: distinguish the C31720 base initialization from position-specific setup before unifying its callers.
+  Link log SHA256: 31190bf492251e5bae1a5234a5f06b33444b8842184feeafe1d63dcae69da94c.

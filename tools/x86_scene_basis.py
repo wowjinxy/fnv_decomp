@@ -14,7 +14,37 @@ def remove_axis(text, count=1):
     return edit(text, 'extern int DAT_011a946c;\nextern int DAT_011a9470;\nextern int DAT_011a9474;\n', '', count)
 
 
+def field_factories(text):
+    # The previous 0x44-byte view is larger than any of these allocations.
+    # Keep only the common 0x30 bytes typed. Each factory owns its tail.
+    text = block(text, 'struct FUN_00c31ff0\n', '// @fnv 0x00c2c7b0',
+                 '#include "fnv_win32_field_modifier.h"\n\n')
+    text = block(text, 'struct FUN_00c31ff0_ctor_helper', 'extern int DAT_010be604;', '')
+    text = edit(text, 'FUN_00c31ff0* p = (FUN_00c31ff0*)NiMemObject::operator new(',
+                'void* p = NiMemObject::operator new(', 4)
+    initialize = 'ConstructFieldModifier(static_cast<NiPSysFieldModifier*>(p));'
+    text = edit(text, 'p->Init();', initialize, 3)
+    text = edit(text, '((FUN_00c31ff0_ctor_helper*)p)->FUN_00c31ff0();', initialize)
+    text = edit(text, 'p->vtbl = (void*)&DAT_', '*static_cast<void**>(p) = &DAT_', 2)
+    text = edit(text, 'p->vtbl = &DAT_010be99c;', '*static_cast<void**>(p) = &DAT_010be99c;')
+    text = edit(text, '*(char*)&p->m_30 = 0;', 'static_cast<char*>(p)[0x30] = 0;')
+    text = edit(text, 'extern float DAT_01022958;', '')
+    text = edit(text, '*(float*)((char*)p + 0x34) = DAT_01022958;',
+                '*(float*)((char*)p + 0x34) = 10000.0f; // 01022958')
+
+    # C22AD0 tail-calls C22A80. Unlike gravity *field*, this is a direct
+    # modifier derivative. The initializer doesn't write the last word.
+    start = text.index('struct FUN_00c22a80_cls :')
+    decl = text[start:text.index('\n};', start) + 3]
+    text = edit(text, decl, '')
+    text = block(text, 'struct FUN_00c22ad0_object : BSFadeNode', '// @fnv 0x00c22ad0',
+                 decl + '\nstatic_assert(sizeof(FUN_00c22a80_cls) == 0x3c);\n\n')
+    return edit(text, 'FUN_00c22ad0_object', 'FUN_00c22a80_cls', 2)
+
+
 def scene_basis(text, path):
+    if path == PARTICLE + 'nipsysradialfieldmodifier.cpp':
+        return '#include "fnv_win32_field_modifier.h"\n' + text
     if path in ('src/bscore/bssimplelist.cpp', STAGING):
         text = edit(text, 'extern float _DAT_01015f5c;', '#include <float.h>')
         text = edit(text, '_DAT_01015f5c', '(-FLT_MAX)', 2)
@@ -36,7 +66,7 @@ def scene_basis(text, path):
     elif path == GRAVITY:
         text = block(text, 'extern "C" float DAT_011a9478;', 'extern "C" int DAT_010bf2ac;', '')
         text = edit(text, 'void __fastcall ConstructFieldModifierBase(NiPSysFieldModifier*);',
-                    '''NiPSysFieldModifier* __fastcall ConstructFieldModifier(NiPSysFieldModifier*);
+                    '''#include "fnv_win32_field_modifier.h"
 static_assert(offsetof(NiPSysGravityFieldModifier, originalDirection) == 0x30);
 static_assert(offsetof(NiPSysGravityFieldModifier, normalizedDirection) == 0x3c);''')
         text = edit(text, 'ConstructFieldModifierBase(reinterpret_cast<NiPSysFieldModifier*>(this));',
@@ -103,6 +133,7 @@ static_assert(offsetof(NiPSysGravityFieldModifier, normalizedDirection) == 0x3c)
                 for axis, addr in zip('xyz', ('011a946c', '011a9470', '011a9474'))),
                 f'{obj}m_kInitialAxis = FnvBasis::UnitX();')
     elif path == STAGING:
+        text = field_factories(text)
         text = remove_axis(text, 2)
         text = edit(text, '\n        '.join(
             f'*reinterpret_cast<int*>(reinterpret_cast<char*>(p) + {offset}) = DAT_{addr};'
