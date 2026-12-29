@@ -5,6 +5,18 @@ from refresh_native_board import check_delta
 
 
 class StartupReview(unittest.TestCase):
+    def test_multiple_retired_sources_for_one_name(self):
+        old = [['key', 'unresolved', 4, True, ['init', 'kill', 'other']]]
+        new = [['key', 'unresolved', 2, False, ['other']]]
+        pair = [('key', 'init'), ('key', 'kill')]
+        self.assertEqual(check_delta(old, new, [], startup_departures=pair), 0)
+        for review in (pair[:1], pair * 2, pair + [('key', 'other')], [('key', 'init'), ('key', 'extra')]):
+            with self.assertRaises(ValueError):
+                check_delta(old, new, [], startup_departures=review)
+        for count, files in ((1, ['other']), (2, ['kill']), (2, ['other', 'extra'])):
+            with self.assertRaises(ValueError):
+                check_delta(old, [['key', 'unresolved', count, False, files]], [], startup_departures=pair)
+
     def test_single_retired_caller(self):
         old = [['audio', 'unresolved', 2, True, ['startup', 'other']]]
         new = [['audio', 'unresolved', 1, False, ['other']]]

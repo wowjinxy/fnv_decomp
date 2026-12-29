@@ -105,6 +105,7 @@ from x86_shader_sdm import shader_sdm
 from x86_frame_state import frame_state
 from x86_ui_queries import ui_queries
 from x86_search_path import search_path
+from x86_main_sdm import main_sdm
 from x86_menu_detach import menu_detach
 from x86_menu_lists import menu_lists
 from x86_menu_visibility import menu_visibility
@@ -1617,6 +1618,7 @@ def port_source(source, relative, arch='x64'):
         result = frame_state(result, relative)
         result = ui_queries(result, relative)
         result = search_path(result, relative)
+        result = main_sdm(result, relative)
         result = startup_warnings(result, relative)
         result = nvidia_probe(result, relative)
     return result

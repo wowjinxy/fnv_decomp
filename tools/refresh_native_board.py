@@ -145,21 +145,23 @@ def check_delta(prev, rows, renames, startup_removals=(), startup_duplicates=(),
     require(len(exposed) == len(startup_exposed) and exposed <= before and
             current - previous == exposed, 'unreviewed startup exposure')
     # A corrected caller can drop out of the startup trace while unrelated
-    # users still need the name. Require the exact retired file and one fewer
-    # diagnostic; never classify this case as a full-link removal.
-    departed = set()
+    # users still need the name. Require one fewer diagnostic per distinct
+    # retired file; never classify this case as a full-link removal.
+    departures = {}
     for symbol, source in startup_departures:
         key = (symbol, 'unresolved')
-        require(key not in departed and key in previous - current and key in after,
-                'expected a distinct startup-only departure')
+        files = departures.setdefault(key, set())
+        require(source not in files and key in previous - current and key in after,
+                'expected a distinct retired startup source')
+        files.add(source)
+    for key, files in departures.items():
         old = next(r for r in prev if tuple(r[:2]) == key)
         new = next(r for r in rows if tuple(r[:2]) == key)
-        require(old[2] == new[2] + 1 and new[2] > 0 and source in old[4]
-                and set(new[4]) == set(old[4]) - {source},
+        require(old[2] == new[2] + len(files) and new[2] > 0 and files <= set(old[4])
+                and set(new[4]) == set(old[4]) - files,
                 'unexpected remaining mentions or source files')
-        departed.add(key)
     require(len(reviewed) == len(startup_removals) + len(startup_duplicates) and
-            reviewed <= (previous - after) and previous - current == reviewed | departed,
+            reviewed <= (previous - after) and previous - current == reviewed | departures.keys(),
             'unreviewed startup delta or blocker still unresolved; review before publishing')
     expected = set()
     retired = set()
@@ -390,7 +392,7 @@ if __name__ == '__main__':
     parser.add_argument('--reviewed-startup-exposure', action='append', default=[], metavar='SYMBOL',
                         help='existing unresolved name newly reached by startup; repeat for each verified site')
     parser.add_argument('--reviewed-startup-departure', nargs=2, action='append', default=[],
-                        metavar=('SYMBOL', 'SOURCE'), help='one retired startup caller; still unresolved elsewhere')
+                        metavar=('SYMBOL', 'SOURCE'), help='still unresolved elsewhere; repeat for each retired source')
     parser.add_argument('--reviewed-rename', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                         help='exact reviewed unresolved rename; repeat for merged spellings with identical reach')
     output = parser.add_mutually_exclusive_group()
