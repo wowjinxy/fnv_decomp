@@ -12715,3 +12715,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   to either set, no duplicates. Still LNK1120, no launch. Next:
   verify the light refresh calls in ShadowSceneNode::RemoveAllLights.
   Link log SHA256: c51023acd952baa51eb3e2bb528819e61000ebea5959f5e241256d630a001cf4.
+
+### 2026-12-29: Win32 startup - menu shadow light cleanup
+
+* 00B5D22D and 00B5D253 both call 00B5C3C0 with the same node in
+  ECX. Use the existing UpdateShadowLights member; retain the
+  intervening list reset and both fence clears. Guard the shadow
+  list (+C0), fences (+D0/+D4) and each light's map (+10C).
+* All 229 named code sections retained their instruction bytes;
+  two calls changed to the member, and the constructor's compiler
+  string label moved to an equivalent label for the same bytes.
+  /Od and /O2 passed menu/terminal geometry and the two production
+  cleanup methods with controlled list and texture boundaries:
+  null entry, null map, final and shared references, repeated
+  cleanup and original reset order. No claim for live rendering.
+* BSShader rebuilt (106 members). All 255 combinations remained
+  duplicate-free. Exactly 128 dropped the same one name, none
+  added any. Eight libraries 5,193 -> 5,192; with 14 standalone
+  Gamebryo providers 5,086 -> 5,085. Gamebryo alone 0/0; CRT and
+  RTTI checks passed. Strict 3,020 inputs: 112,811 -> 112,810
+  unresolved; 142,450 -> 142,449 mentions; startup 792 -> 791.
+  No additions or duplicates. LNK1120 remains. Next: distinguish
+  owning shadow-list cleanup from the other list element types.
+  Link log SHA256: 4bcacee6f1dbadc07241a56b8783a638b573ebc301082b4247653317827ff883.

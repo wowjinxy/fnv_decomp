@@ -9,6 +9,17 @@ MENU = GET + '(1)'
 
 
 def menu_scene(text, path):
+    if path == 'src/bsshader/shadowscenenode.cpp':
+        # B5D22D and B5D253 both call B5C3C0 on this node, not a
+        # two-argument free function. Keep the intervening list reset.
+        text = edit(text, 'void __fastcall RefreshShadowLights(ShadowSceneNode*, int);\n', '''
+static_assert(offsetof(ShadowSceneNode, lShadowLightList) == 0xc0);
+static_assert(offsetof(ShadowSceneNode, kShadowLightActiveFence) == 0xd0);
+static_assert(offsetof(ShadowSceneNode, kShadowLightFadingInFence) == 0xd4);
+static_assert(offsetof(ShadowSceneLight, spDynamicShadowMap) == 0x10c);
+''')
+        return edit(text, 'reinterpret_cast<void (__thiscall*)(ShadowSceneNode*)>(&RefreshShadowLights)(this);',
+                    'UpdateShadowLights();', 2)
     if path == MENUS + 'lovetestermenu.cpp':
         text = edit(text, 'void* FUN_00450b80(int);\n', '', 2)
         text = edit(text, '''struct ResetPlayer
