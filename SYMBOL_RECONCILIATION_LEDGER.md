@@ -11763,3 +11763,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt six game inputs and the archive I/O provider. Startup kept the same instruction sequence apart from relocation targets. The system smoke test covered failed setup, additional paths, shutdown twice, reopening without stale paths, file I/O, timestamps and shader reads. CRT, RTTI and standalone Gamebryo passed. All 255 Bethesda combinations stayed duplicate-free; eight-library and combined sets unchanged (5,335 / 5,228).
 * Strict Win32 3,020 inputs: 113,665 -> 113,663 unresolved, 143,607 -> 143,605 mentions, six-step startup 935 -> 933. No additions, zero duplicates; still LNK1120. Next: the impact history map cleared at 0086BDD0.
   Link log SHA256: 5a6c6b955d750c1269e5435452f1ce85719f249e59dd5d7509c6c79d56c99787.
+
+### 2026-12-28: Win32 startup — impact sound history
+
+* 00F9EC00 constructs the 37-bucket map at 011DD948; 00FD8C10 tears it down. The PC mixer (00837550) and startup cleanup (0086BDD0) now use that same NiTPointerMap<int, unsigned> via the Win32 generator. Preserve unsigned hashing, signed elapsed-time comparison after wrap, iteration restart and the 256-entry limit. The neighboring sound maps remain separate.
+* Rebuilt five inputs. The mixer, shutdown and two global init/exit helpers are the only retained method bodies with changed code or references. Win32 /Od and /O2 tests using the native allocator passed collisions, replacement, expiry at the exact limit and after wrap, overflow cleanup and repeated shutdown. CRT ownership/registrations, RTTI, runtime initializers and all 14 Gamebryo providers passed. None of the five inputs belongs to the eight Bethesda archives.
+* Strict Win32 3,020 inputs: 113,663 -> 113,644 unresolved, 143,605 -> 143,583 mentions, six-step startup 933 -> 931. No additions, zero duplicates; still LNK1120. Next: NavMeshRender singleton and frame update (011D6E2C / 006A61B0).
+  Link log SHA256: c9944f047bcc8538b8abcd43a728f6261858d287535f43fe937bdf14428f0517.
