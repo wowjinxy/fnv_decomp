@@ -17,6 +17,7 @@ def run():
     methods = '\n'.join([
         method(start, 'bool StartMenu::IsFlagSet(Flag aFlag)'),
         method(player, 'bool __cdecl IsStartMenuFlag1Set()'),
+        method(manager, 'bool __cdecl StartMenu_MainMenuIsActive()'),
     ])
     back = next(l.strip() for l in start.splitlines()
                 if 'if (::IsStartMenuFlag1Set() && !DAT_011daac0->IsFlagSet(' in l)
@@ -55,7 +56,7 @@ bool back() {
     return false;
 }
 int main() {
-    assert(!IsStartMenuFlag1Set() && !back() && !pick(nullptr));
+    assert(!IsStartMenuFlag1Set() && !StartMenu_MainMenuIsActive() && !back() && !pick(nullptr));
     StartMenu menu{}, other{};
     other.uiFlags = 1;
     menu.guard = 0xa53b77fa;
@@ -66,13 +67,16 @@ int main() {
         const bool active = (menu.uiFlags & 1) != 0;
         DAT_011daac0 = &menu;
         assert(IsStartMenuFlag1Set() == active);
+        assert(StartMenu_MainMenuIsActive() == !active);
         assert(back() == (active && !(menu.uiFlags & 4)));
         assert(!pick(nullptr));
         Controller c{};
         c.next = nullptr;
         assert(!pick(&c) && c.calls == 1);
+        assert(!StartMenu_MainMenuIsActive());
         c.next = &other;
         assert(pick(&c) && c.calls == 2);
+        assert(!StartMenu_MainMenuIsActive());
         c.next = &menu;
         assert(pick(&c) == active && c.calls == 3);
         assert(!std::memcmp(&menu, &copy, sizeof(menu)));

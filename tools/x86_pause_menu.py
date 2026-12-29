@@ -1,4 +1,4 @@
-"""Reconcile the 22 Win32 callers of the 004A4040 pause-menu query."""
+"""Reconcile the distinct Win32 pause and main menu queries."""
 from x86_doors import block, edit
 
 DIRECT = {
@@ -18,7 +18,28 @@ DECLS = {
 }
 
 
+def main_menu_query(text, path):
+    # The local declarations hide InterfaceManager.cpp's global C++ query.
+    # The player's scoped extern "C" declaration also drops the mangling.
+    query = 'StartMenu_MainMenuIsActive'
+    if path == 'src/fallout/ai/playercharacter.cpp':
+        return edit(text, f'    bool __cdecl {query}();\n', '')
+    if path == 'src/fallout/interface/interfacemanager.cpp':
+        text = edit(text, f'bool {query}();\n', '')
+        return edit(text, f'bool __cdecl {query}();\n', '')
+    if path == 'src/fallout/interface/menus/startmenu.cpp':
+        text = edit(text, f'bool __cdecl {query}(void);\n', '')
+        text = edit(text, f'bool {query}();\n', '', 2)
+        text = edit(text, f'bool __cdecl {query}();\n', '')
+        return edit(text, f'fnv_007cb5b0::{query}()', f'::{query}()')
+    if path == 'src/fallout/misc/main.cpp':
+        text = edit(text, f'extern bool __cdecl {query}();\n', '')
+        return edit(text, f'bool __cdecl {query}();\n', '')
+    return text
+
+
 def pause_menu(text, path):
+    text = main_menu_query(text, path)
     if path == 'src/fallout/ai/playercharacter.cpp':
         text = block(text, 'char IsStartMenuFlag1Set()\n{', 'extern int DAT_011dfc98;', '''
 static_assert(offsetof(StartMenu, uiFlags) == 0x1a8 && StartMenu::FLAG_1 == 1);

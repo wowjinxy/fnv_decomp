@@ -11603,3 +11603,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt Interface outside the modular libraries. Checked all 60 byte reads including the C-linkage Interface_GetFullHelp and retained the other call targets after normalizing the singleton and local string labels. Win32 test_x86_interface_checks passed /Od and /O2 on rerun (first run hit a temporary image cleanup lock), 1,024 manager, readiness and neighbor cases. Native RTTI, CRT ownership, callbacks, initializers and Gamebryo 14 (0/0) passed.
 * Strict Win32 3,020 inputs: 113,986 -> 113,919 unresolved, 143,993 -> 143,926 mentions, six-step startup 1,031 -> 1,030. No additions, zero duplicates, still LNK1120. Next: examine the dependencies of the existing 007CB7D0 initializer and 0075B750 container close before connecting them.
   Link log SHA256: ba1637577b45569f3abf2304f67fbfb95267f4c4d4d79ff3bd1d447e7182c936.
+
+### 2026-12-28: Win32 startup — main menu activity
+
+* 0070EDF0 requires a live menu and flag 1 clear. Its 21 PC call sites match 21 direct calls in the linked object set. Eleven callers previously used seven scoped declarations or a C symbol. Reuse the global C++ provider, preserving caller code bytes and the separate 004A4040 pause test.
+* test_x86_pause_menu.py passed /Od and /O2 for no menu, all 160 flag combinations, and a controller that swaps or removes the current menu. All four changed units are outside the eight modular libraries. CRT, RTTI and the standalone Gamebryo link passed.
+* Strict Win32 3,020 inputs: 113,919 -> 113,911 unresolved, 143,926 -> 143,918 mentions, six-step startup 1,030 -> 1,029. No additions, zero duplicate names; still LNK1120. Next: reconcile the startup diagnostic buffer and its progress export reader.
+  Link log SHA256: 89d376d414d1e0009d36647095944076b5cf4c9c2254c241b11215e029f5debe.
