@@ -11714,3 +11714,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven Win32 units rebuilt. Both /Od and /O2 passed 84-slot visibility, spare capacity, sparse writes, repeated reserve/clear, 192 hide/fade cases and scene-root regressions. CRT ownership, initializer execution, RTTI and standalone 14-provider Gamebryo passed. BSMenu re-archived; all 255 Bethesda combinations duplicate-free without new names. Eight libraries 5,339 -> 5,335; with Gamebryo 5,232 -> 5,228.
 * Strict Win32 3,020 inputs: 113,740 -> 113,732 unresolved, 143,702 -> 143,687 mentions, six-step startup 956 -> 954. No additions, zero duplicates; still LNK1120. Next: verify menu-specific class IDs and close-path array access.
   Link log SHA256: c67fdc7d1d7c53fa32d75f5eafd02686dec516324819b83b44466d0d9b0aede5.
+
+### 2026-12-28: Win32 startup — Vigor Tester and SPECIAL book close paths
+
+* PC 007917A0/007C6120 use the existing 1074/1060 class IDs, borrowed tile lookup 00A09030, Tile::Set(0x1772,1) and 00A1D910 (fade out). The tester destroys object entries before clearing storage. The book only clears the buffers. 0044DDC0 reads count at +8; 006A7AD0 -> 00877A30 indexes four-byte slots at buffer +4. 008454F0 releases via the +8 vtable slot, as in FnvArray::Storage.
+* Five Win32 files rebuilt. All six affected routines retained their instruction bytes apart from referenced names, including refresh, click and initialization. All six typed array views, nine page groups, 22+18 buffer releases, repeated clears and the existing array tests passed /Od and /O2. CRT, RTTI and standalone 14-provider Gamebryo passed; no Bethesda library members changed.
+* Strict Win32 3,020 inputs: 113,732 -> 113,715 unresolved, 143,687 -> 143,669 mentions, six-step startup 954 -> 946. Seven names cleared outright; the old Menu-returning FindMenuById left startup via SPECIALBookMenu::Close but remains unresolved elsewhere. No additions, zero duplicates; still LNK1120. Next: confirm current-menu storage writers, button destruction and model release.
+  Link log SHA256: 660d71cf7c0d13343df8ca62831e492b49439052a091ee8d588ad889f73ff707.
