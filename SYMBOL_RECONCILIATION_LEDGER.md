@@ -12430,3 +12430,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,692 mentions; startup 822 -> 817, zero new names or duplicates.
   Still LNK1120. Next: life-state changes, fade and face animation.
   Link log SHA256: 109f3d85690c64deca9d391917ee8a0b004927cde2240f9e6e1f65b72e4a3af0.
+
+### 2026-12-29: Win32 actor life-state prerequisites - fade and face lookup
+
+* PC 008ADCB0 checks +68h and forwards this through process slot +144h.
+  008FE8F0 preserves disable/delete fades; the other paths choose 1 or 3,
+  clear +3F0h and reset alpha at or above 1.0. Checked compiled fields
+  and the +D8h, +610h, +48h calls in the 008A1800 life-state path.
+* Separated the 17 folded 0045CD60 reads: process level, effect caster
+  and tile parent all use +28h. The dialogue speaker uses the process
+  at +68h, not a quest date. Updated the Win32 generator only.
+* Six units compiled. /Od and /O2 passed face dispatch, missing process,
+  80 fade cases including NaN, the high-process gate, actor fields,
+  restore, health, process phases and clock. CRT, RTTI and 14 standalone
+  Gamebryo providers passed. No affected Bethesda archive members.
+* Strict 3,020 inputs: 112,981 -> 112,978 unresolved, 142,692 -> 142,680
+  mentions, startup 817 unchanged; no additions or duplicates. Still
+  LNK1120. Next: remaining 008A1800 dependencies before routing callers.
+  Link log SHA256: 3641a87c3a052534957879c4c8bbcf10b0ee32b91615aa3d022894c28830a5d1.
