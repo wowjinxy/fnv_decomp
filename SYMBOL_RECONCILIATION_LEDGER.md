@@ -13089,3 +13089,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   eight libraries 5,145, with Gamebryo 5,038; Gamebryo alone clean.
   Next: continue the startup cell and scene teardown checks.
   Link log SHA256: 2bf98f193a9930972430f778c735859de2fbd94234e1123faac8a64972c4adfc.
+
+### 2026-12-29: Win32 shadow graph removal before cell teardown
+
+* B5DDF0 removes reciprocal links at +210/+220 (B5ADE0 and its inline
+  copy). Both use CB9930 and the same shrink thresholds and count-1
+  copy length. B5AEA0 and CB9CE0 also call CB9930. Its direction-aware
+  four-byte moves use the CRT directly, not the retail executable.
+* Two objects rebuilt. Kept the external entry points; only the local
+  inlined duplicate removal went away. /Od and /O2 passed conditional
+  graph switching, both queue locks, reciprocal list cleanup, overlapping
+  moves, shrink, shadow queue, cleanup, unlink and portal queue tests.
+  The graph test isolates an old-graph view; the short native allocation
+  is not suitable for the actual cell path yet.
+* BSShader rebuilt: 128 of 255 combinations removed four names, none
+  added or duplicate. Eight libraries 5,141; with Gamebryo 5,034.
+  Gamebryo independently clean; CRT and RTTI passed.
+* Strict 3,020 inputs: 112,470 -> 112,466 unresolved, 142,013 -> 142,007
+  mentions, 770 startup unchanged. No additions or duplicates; LNK1120.
+  Next: C5A9D0/C5AC00 graph lifetime, then 545C10/583270 and 54B750.
+  Link log SHA256: c381857b9aacfa2e693368c703c6f7ce6ea57368d7802d239f39380ed58dc859.

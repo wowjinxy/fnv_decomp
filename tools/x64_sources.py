@@ -174,6 +174,7 @@ from x86_cell_process import cell_process
 from x86_cell_effects import cell_effects
 from x86_cell_middle_low import cell_middle_low
 from x86_background_ref import background_ref
+from x86_shadow_graph import shadow_graph
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1752,6 +1753,7 @@ def port_source(source, relative, arch='x64'):
         result = cell_effects(result, relative)
         result = cell_middle_low(result, relative)
         result = background_ref(result, relative)
+        result = shadow_graph(result, relative)
     return result
 
 
