@@ -149,6 +149,7 @@ from x86_magic_light import magic_light
 from x86_vats_state import vats_state
 from x86_actor_fields import actor_fields
 from x86_script_runner import script_runner
+from x86_projectile_list import projectile_list
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1701,6 +1702,7 @@ def port_source(source, relative, arch='x64'):
         result = vats_state(result, relative)
         result = actor_fields(result, relative)
         result = script_runner(result, relative)
+        result = projectile_list(result, relative)
     return result
 
 

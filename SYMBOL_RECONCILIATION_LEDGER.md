@@ -12409,3 +12409,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   142,707 mentions; six-step startup 826 -> 822. No added names, no
   duplicates. Still LNK1120. Next: actor life state and package setup.
   Link log SHA256: 2b518f9c32c79267ffa1b3891468650f0511b48874aec131821e847821e9a47b.
+
+### 2026-12-29: Win32 startup - post-process projectiles on the mobile list
+
+* 00975080 walks ProcessLists +70h. Kept the MobileObject-to-Projectile
+  dynamic cast, first-node promotion and previous-node advancement.
+  Matched list calls from 0096B050, 0096B470, 0096B810 and 0096D520;
+  BSCore emits the shared MobileObject pointer list, including 00905330
+  removal (unlink and destroy a node, never the object it references).
+* Checked 0096DB30, 009BEC10, 009BEC50 and 00444D00 against the PC:
+  the two phases have opposite 80h flag gates at +C8h, call virtual
+  +2F8h and pass the delta unchanged. PostProcess returns false.
+  Confirmed offsets, calls and stack cleanup in the rebuilt objects.
+* Four Win32 units compiled. /Od and /O2 passed both phases, empty
+  and mixed lists, borrowed-object lifetime, actual head and interior
+  removal, process phases, clock and VATS. CRT, RTTI, 14 Gamebryo
+  providers passed. Rebuilt BSCore; all 255 combinations unchanged,
+  no duplicates. Eight libraries 5,263 unresolved, combined 5,156.
+* Strict 3,020 inputs: 112,996 -> 112,981 unresolved, 142,707 ->
+  142,692 mentions; startup 822 -> 817, zero new names or duplicates.
+  Still LNK1120. Next: life-state changes, fade and face animation.
+  Link log SHA256: 109f3d85690c64deca9d391917ee8a0b004927cde2240f9e6e1f65b72e4a3af0.
