@@ -140,6 +140,7 @@ from x86_bs_fog import bs_fog
 from x86_sky_roots import sky_roots
 from x86_sky_settings import sky_settings
 from x86_world_sky import world_sky
+from x86_sky_update import sky_update
 from x86_interface_checks import interface_checks
 from x86_nvapi import nvidia_probe
 from x64_triangle import port_triangle
@@ -1683,6 +1684,7 @@ def port_source(source, relative, arch='x64'):
         result = sky_roots(result, relative)
         result = sky_settings(result, relative)
         result = world_sky(result, relative)
+        result = sky_update(result, relative)
     return result
 
 

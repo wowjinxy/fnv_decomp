@@ -12211,3 +12211,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   interim startup exposures resolved; still LNK1120, no gameplay claim.
   Next: verify SkyObject virtual methods and the typed geometry preparation call.
   Link log SHA256: 44a8a6e66c9444abe4a6bc42d635d40b36162236386813663bf28f60891ca81f.
+
+### 2026-12-29: Win32 startup - world and save sky updates
+
+* The six PC calls at 004536AE, 00453811, 0063EEE5, 00850A6B,
+  00850AD3 and 0094E157 now all reach Sky::Update (0063AC70). The
+  save paths use TES::GetSky (+68), not actor process access. Both
+  color calls reach 0063B120; its 1,535 bytes and relocations match
+  the previous recovered body. Guard offsets for the player cell,
+  moon status, climate and sky flags. Preserve the PC cell check and
+  camera comparison. 0057B0A0 reads loaded data +8 or -FLT_MAX;
+  only the verified non-const MobileObject calls are connected.
+* Moon phase change (006368F0) and texture selection share the
+  011CCA80 index. Exercise all 256 packed climate values, wrap,
+  same-phase and loading behavior, missing cell and water boundary
+  with the production update in isolation (/Od, /O2). Five units
+  compiled outside the eight libraries. Sky roots, settings, scene,
+  weather, tile, CRT and RTTI passed; Gamebryo base remains clean.
+* Strict 3,020 inputs: 113,156 -> 113,144 unresolved, 142,958 ->
+  142,937 mentions. No new full names or duplicates. Six-step startup
+  842 -> 841: both sky aliases cleared, exposing the existing call to
+  Precipitation::Update at 0063AFD3. Still LNK1120. Next: verify
+  precipitation update and particle ownership at 00636ED0.
+  Link log SHA256: 8cff3e1ed88fa168febc5b934d3b412138f82cf3754f6cae9cb6603f873a32f5.
