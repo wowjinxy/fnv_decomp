@@ -12936,3 +12936,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   UnloadCell at depth 6). No runtime startup claim. Next: verify the
   texture lock, render gate and activity flag before binding them.
   Link log SHA256: f83e82b4da734c18de2da61f330f55191a1c71dd252cfa513223fb1bb4095fa8.
+
+### 2026-12-29: Win32 startup - world texture cleanup
+
+* PC 452490 calls Renderer::CanRender (452540: zero-filled 011C70E9
+  and the 5D4A40 byte callback). Lock 452510 and release 452530 both
+  use the palette lock 011F4480. 4524F0 reads TES +B5, not the adjacent
+  fade flag. Retain the two 664CD0 tree passes around optional A61CD0.
+* Three units rebuilt, none in the Bethesda archives. The 452490 calls
+  have the expected order and targets; its instruction bytes before
+  relocation are unchanged. /Od and /O2 texture_activity covered all
+  16 flag / outer-lock combinations with the production recursive lock
+  and controlled cache calls. Texture purge, tree manager and cell
+  eviction passed in both modes. CRT, RTTI and independent Gamebryo OK.
+* Strict 3,020 inputs: 112,593 -> 112,587 unresolved, 142,200 ->
+  142,193 mentions, startup 795 -> 791, no additions, zero duplicates.
+  LNK1120 remains. Next: verify the cell-unload save/load guards.
+  Link log SHA256: d4b6505b75133fdf718f95b780f7b6d351e8005190e42ff5faab96ed7d9d16a7.
