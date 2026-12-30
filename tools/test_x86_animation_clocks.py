@@ -49,9 +49,9 @@ static struct Setting {
     float* Float() { return &f; }
 } g_011c3ea4, g_011c5724;
 static struct { float fDelta; } g_timeGlobal;
-struct Animation { float FUN_00453700() { return 1; } };
-struct Sky : Animation {
-    float GetFieldCC() { return 2; }
+struct Sky {
+    float fWindSpeed = 2, fWindAngle = 1;
+    float GetFieldCC() { return fWindSpeed; }
     void Update(float) { assert(false); }
 } sky;
 struct Zt5Cell {
@@ -81,7 +81,8 @@ int DAT_011e0e80;
 void ProcessLists_PostProcessProjectiles(char*) {}
 static int calls;
 void BSWindModifier_SetWind(float s,float a) {
-    assert(s == (w.pInteriorCell ? 0 : 2) && a == (w.pInteriorCell ? 0 : 1));
+    assert(s == (w.pInteriorCell ? 0 : sky.fWindSpeed));
+    assert(a == (w.pInteriorCell ? 0 : sky.fWindAngle));
     ++calls;
 }
 void bhkWindListener_SetWind(float s,float a) { BSWindModifier_SetWind(s,a); }
@@ -99,6 +100,9 @@ int main() {
     FnvAI::UpdateCellAnimations(Main_QFrameAnimTime());
     assert(grid.last==0.75f && cell.last==0.25f && calls==4);
     assert(Main_QFrameAnimTime()==0.5f && DAT_011c3c08==0.75f);
+    sky.fWindAngle = -0.75f;
+    FnvAI::UpdateCellAnimations(0);
+    assert(calls == 6 && grid.last == 0.75f);
 }
 ''']), companions=[frame, header + '\n' + method(getter, 'float __cdecl Main_QFrameAnimTime(')])
 

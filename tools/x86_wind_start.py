@@ -3,6 +3,19 @@ from x86_doors import block, edit
 
 
 def wind_start(s, path):
+    if path == 'src/fallout_shared/tes.cpp':
+        # 00453599/004535A7 read the same Sky. The second getter at
+        # 00453700 is also used for unrelated objects with a float at +D0.
+        s = edit(s, 'struct Animation;\n', '')
+        s = edit(s, '''// pdb: class Animation, size 0x13c (here 0x1), 33 members
+struct Animation
+{
+    float FUN_00453700();
+};
+''', '''static_assert(offsetof(Sky, fWindSpeed) == 0xCC);
+static_assert(offsetof(Sky, fWindAngle) == 0xD0);
+''')
+        return edit(s, '((Animation*)pWeatherSky)->FUN_00453700()', 'pWeatherSky->fWindAngle')
     if path == 'src/staging/blk_00c60000_o2.cpp':
         # 00C74550 and listener update 00C74570 share all three values.
         return edit(s, 'extern float DAT_011b02dc;\nextern float DAT_01267c14;\nextern float DAT_01267c18;',

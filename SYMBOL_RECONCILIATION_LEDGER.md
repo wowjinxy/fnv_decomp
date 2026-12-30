@@ -13697,3 +13697,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   additions or duplicates, still LNK1120. Next: trace remaining
   update-loop dependencies and verify package location selection.
   Link log SHA256: 7173455835289a4e99aa49293bac00c1358ea7607b697b7b85c802bdf221682b.
+
+### 2026-12-29: Win32 startup - cell wind angle
+
+* At 004535A7, 00453700 reads Sky+0xD0 following 004536E0's
+  Sky+0xCC. Use the real angle field instead of an Animation cast,
+  with both offsets checked. The rebuilt object retains all external
+  definitions and both pairs of wind calls, loading [ecx+0xD0].
+* Win32 /Od and /O2 passed wind and clock tests including indoor
+  zeroing and a changed negative angle outdoors. CRT, RTTI, Gamebryo
+  0/0 passed. Strict 3,020 inputs: 701 -> 700 startup, 141,520 ->
+  141,519 mentions. Full set unchanged at 112,090 unresolved with
+  zero duplicates; LNK1120 remains. Three non-startup mentions of
+  the Animation helper remain. Next: check the shared fast collision
+  sphere's initialization and lifetime before assigning storage.
+  Link log SHA256: 714b35ca7160085b051708baca4945aca55e2e644f2d2f7ce4d59b3847854320.
