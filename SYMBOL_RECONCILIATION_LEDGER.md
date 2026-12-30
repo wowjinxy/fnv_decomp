@@ -13643,3 +13643,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions; 724 -> 713 startup, no additions or duplicates. Still
   LNK1120. Next: verify wind data and rotation against PC routines.
   Link log SHA256: 00ef6cf0a727020e7a4c87b6537de1055e449cc318f46f6e8978cc193618b407.
+
+### 2026-12-29: Win32 startup - particle and Havok wind
+
+* 00453550 sets both wind paths. 00C468C0 scales by the read-only
+  double 100.0 (01017A40) and uses 004A0C90 / 004B3AE0, a 36-byte
+  Z rotation and row-vector transform, not a 12-byte matrix. 00FBBB80
+  initializes 01202E68 from NiPoint3::ZERO. 00C465E0 adds a scaled
+  velocity to each 1Ch record. The separate listener setter 00C74550
+  uses 011B02DC (250.0f) and 01267C14/18 shared with 00C74570.
+* /Od and /O2 passed independent outputs, rotation, signed elapsed
+  time, sentinel fields, zero count and indoor reset with production
+  point/rotation methods. Not bit identity: native SSE vs PC x87.
+  Two non-archive units. CRT, RTTI and Gamebryo 0/0 passed.
+  Strict 3,020 inputs: 112,110 -> 112,102 unresolved, 141,552 ->
+  141,540 mentions, 713 -> 706 startup, no new names or duplicates.
+  DAT_01017a40 remains at 10 mentions outside the startup trace.
+  Still LNK1120. Next: verify material initialization and frame-time
+  readers with their owners.
+  Link log SHA256: 044342b0e3a72ddaead079af253f95b3bbfa7761c8d779c6540191e15116929e.
