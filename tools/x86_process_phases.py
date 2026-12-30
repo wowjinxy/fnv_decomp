@@ -44,6 +44,15 @@ static_assert(offsetof(ProcessLists, kUpdateLock) == 0x10320); // 011F11A0
 
 
 def phases(text):
+    # 0086E9F5 uses the same process owner as the worker phases. At
+    # 00978550 the loop re-reads the tail after every script and ignores
+    # 00565870's Boolean result, including when it is false.
+    text = block(text, 'namespace fnv_00978550 {', '// @fnv 0x00978550', '')
+    text = edit(text, '}  // namespace fnv_00978550\n', '')
+    text = edit(text, 'void FUN_00978550_shell::ProcessLists_RunActorScripts()\n{',
+                'void ProcessLists::RunActorScripts()\n{\n    auto& arr = m_kMobileObjectProcessList;')
+    text = edit(text, 'reinterpret_cast<MobileObjectExt*>(actor)->TESObjectREFR_RunScript();',
+                'actor->TESObjectREFR_RunScript();')
     # The PC clock is separate from the singleton. 0096D4B0 writes it;
     # 009754FB passes that same float's address to save-game loading.
     text = block(text, 'struct FUN_0096d490_shell : public ProcessLists',
@@ -154,6 +163,7 @@ def process_phases(text, path):
     return values && (values->valid & mask) != 0;''')
     if path == 'include/ProcessLists.h':
         return edit(text, '    void RunActorUpdates();', '''    void RunActorUpdates();
+    void RunActorScripts();
     void ProcessLists_RunActorMagicUpdates();
     void AfterMovement_008D0600(float, int);''')
     if path == WORKERS:
@@ -169,13 +179,13 @@ def process_phases(text, path):
         # Leave the later ShadowLock (011F1180) and private calls distinct.
         text = edit(text, 'extern Service DAT_011f11a0;\nextern Service DAT_011e0e80;',
                     'static_assert(offsetof(ProcessLists, kUpdateLock) == 0x10320);')
-        text = edit(text, '    void BSSpinLock_Lock(int);\n    void ProcessLists_RunActorScripts();',
-                    '    void ProcessLists_RunActorScripts();')
+        text = edit(text, '    void BSSpinLock_Lock(int);\n    void ProcessLists_RunActorScripts();\n', '')
+        text = edit(text, 'DAT_011e0e80.ProcessLists_RunActorScripts();', '::g_processLists.RunActorScripts();')
         text = edit(text, '    void FUN_0096e9b0();\n    void BSSpinLock_Unlock();',
                     '    void FUN_0096e9b0();')
         text = edit(text, 'DAT_011f11a0.BSSpinLock_Lock(0);', '::g_processLists.kUpdateLock.Lock(0);')
         text = edit(text, 'DAT_011f11a0.BSSpinLock_Unlock();', '::g_processLists.kUpdateLock.Unlock();')
-        for name, count in (('ProcessLists_RunActorScripts', 1), ('FUN_009777a0', 2),
+        for name, count in (('FUN_009777a0', 2),
                             ('ProcessLists_ChangeProcessLevelTempList', 2), ('FUN_0096e9b0', 2)):
             text = edit(text, f'DAT_011e0e80.{name}();',
                         f'reinterpret_cast<Service*>(&::g_processLists)->{name}();', count)

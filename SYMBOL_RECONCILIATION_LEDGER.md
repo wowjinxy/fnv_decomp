@@ -13767,3 +13767,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   lip sync, effects and crime cleanup still need independent checks.
   Next: dispatch high-process actor scripts via the reference owner.
   Link log SHA256: 0cfb35be47ebde5b5d58c9c5bf4736340a8b70ca6bca676e89fc728fcec0085a.
+
+### 2026-12-29: Win32 dispatch high-process actor scripts
+
+* 0086E9F5 calls 00978550 on 011E0E80 while holding the update lock.
+  Use ProcessLists::RunActorScripts and TESObjectREFR::TESObjectREFR_RunScript
+  (00565870). Preserve slot 100h, dynamic tail reads and ignored Boolean
+  return. Frame instructions unchanged; both calls reach existing owners.
+* Win32 /Od and /O2 passed frame ordering across 32 flag combinations,
+  script-triggered list shrink, false result, holes, non-actors, empty
+  list, cell script and phase tests. No library inputs changed; CRT,
+  RTTI and Gamebryo 0/0 passed. Strict 3,020 objects, LNK1120:
+  112,067 -> 112,065 unresolved, 141,492 -> 141,490 mentions and
+  692 -> 691 startup; none added, no duplicates. Check the follower
+  update's target accessors before binding 0096E9B0.
+  Link log SHA256: 4c7bc9db111bf93e1704ecd4048ab9f2ac09e55b3e4862de13797bee9441bfb6.

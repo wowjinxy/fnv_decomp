@@ -19,6 +19,7 @@ struct Setting { int value; int* Int() { return &value; } } g_011c3ea4;
 struct FrameProcesses {
     char prefix[0x10320];
     RecursiveSpinLock kUpdateLock;
+    void RunActorScripts();
     void AfterMovement_008D0600(float, int);
 } g_processLists;
 static unsigned calls;
@@ -31,8 +32,8 @@ void FrameProcesses::AfterMovement_008D0600(float time, int flag) {
     assert(time == 0 && flag == 0);
     record(this,3);
 }
+void FrameProcesses::RunActorScripts() { record(this,1); }
 struct Service {
-    void ProcessLists_RunActorScripts() { record(this,1); }
     void FUN_009777a0() { record(this,2); }
     void ProcessLists_ChangeProcessLevelTempList() { record(this,4); }
     void FUN_0096e9b0() { record(this,5); }
@@ -71,6 +72,7 @@ def run():
     assert workers.count('::g_processLists.kUpdateLock.Unlock();') == 3
     assert '::g_processLists.AfterMovement_008D0600(0.0f, 0);' in source(FRAME)
     methods = '\n'.join(method(s, prefix) for prefix in (
+        'void ProcessLists::RunActorScripts()',
         'void ProcessLists::RunActorUpdates()', 'void ProcessLists::AfterMovement_008D0600(',
         'void ProcessLists::ProcessLists_RunActorAnimationUpdates()',
         'void ProcessLists::ProcessLists_RunActorMagicUpdates()',
@@ -91,6 +93,13 @@ struct TESForm {
 struct TESObjectCELL { unsigned char cCellState; };
 struct TESObjectREFR : TESForm {
     TESObjectCELL* cell = nullptr;
+    int scripts = 0;
+    unsigned* shorten = nullptr;
+    bool TESObjectREFR_RunScript() {
+        ++scripts;
+        if (shorten) *shorten = 3;
+        return false;
+    }
     TESObjectCELL* GetParentCell() { return cell; }
 };
 struct MobileObject : TESObjectREFR {
@@ -122,6 +131,7 @@ struct Array {
 float DAT_011e0e2c;
 struct ProcessLists {
     Array m_kMobileObjectProcessList;
+    void RunActorScripts();
     void ProcessLists_RunActorAnimationUpdates();
     void ProcessLists_RunActorMagicUpdates();
     void AfterMovement_008D0600(float, int);
@@ -154,7 +164,19 @@ int main() {
     }
     a.iFormFlags = 0x200000;
     assert(a.IsStillLoading());
+    lists.RunActorScripts();
+    assert(a.scripts == 1 && !other.scripts && !outside.scripts);
+    Actor first;
+    auto& arr = lists.m_kMobileObjectProcessList;
+    arr.slots[1] = &first;
+    lists.RunActorScripts();
+    assert(first.scripts == 1 && a.scripts == 2);
+    first.shorten = &arr.end;
+    lists.RunActorScripts();
+    assert(first.scripts == 2 && a.scripts == 2 && arr.end == 3);
     lists.m_kMobileObjectProcessList.end = 1;
+    lists.RunActorScripts();
+    assert(first.scripts == 2 && a.scripts == 2 && !outside.scripts && !other.scripts);
     lists.ProcessLists_RunActorMagicUpdates();
     assert(a.magic == 1 && !outside.magic && !outside.animation && !outside.ordinary);
     assert(!other.animation && !other.ordinary);
