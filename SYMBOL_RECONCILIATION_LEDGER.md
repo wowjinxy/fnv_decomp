@@ -14397,3 +14397,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 0058EEB0 impact swaps, preserving ten overrides versus the
   thirteen material rows used by the audio lookup.
   Link log SHA256: 2d47d7a31508c91a0afcdb0a16bc1533f51bf1305d93085d354ef37aac98c79d.
+
+### 2026-12-30: Win32 startup impact swaps and footstep sounds
+
+* The 004582EA and 004544D1 calls read world +48. Reload reads
+  TES +88 again after terrain. Interior reload uses 00546C20 and
+  00547610 on its destination cell. 0058EEB0 borrows the swap, sets
+  ten names and resets once. Keep native WRLD pairs separate from
+  legacy pointer maps (0058F6F0): absent map returns original, miss
+  in allocated map returns null.
+* 00837500 and 0082DB21 reach the same 00839AB0 initializer. Verified
+  011A17C4, 011A17F8, 011A1888 and 011A18BC against PC. Landing is
+  column 8 of 011DD650, not a second table. 00406D00 uses the checked
+  variadic CRT formatter through 00EC6BB5; keep signed size at the API.
+* /Od and /O2: footsteps passed 130 sound slots, repeated and nested
+  init, two-hop fallbacks, missing/wrong forms, override lifetime,
+  native Load/Resolve and map hits/misses with controlled lookups.
+  sound_lookup, sound_settings, impact_history, world_noise and
+  encounter_level passed both modes. No device playback or game boot.
+  Eight units rebuilt outside the modular libraries. CRT, 60 RTTI
+  and 14 standalone Gamebryo providers passed. Strict 3,020-input
+  link: 111,619 -> 111,578 unresolved, 140,840 -> 140,797 mentions,
+  605 -> 603 startup. No additions or duplicates. LNK1120 remains.
+  Next: verify paired actor package initialization targets from 0405.
+  Link log SHA256: 6d336b49253a033e4d204cac6354a50a0d8b7f13c2744d766c805c3226a29b47.

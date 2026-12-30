@@ -328,6 +328,7 @@ from x86_world_noise import world_noise
 from x86_texture_image import texture_image
 from x86_encounter_level import encounter_level
 from x86_map_space import map_space
+from x86_footsteps import footsteps
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1851,6 +1852,7 @@ def port_source(source, relative, arch='x64'):
         result = texture_image(result, relative)
         result = encounter_level(result, relative)
         result = map_space(result, relative)
+        result = footsteps(result, relative)
     return result
 
 
