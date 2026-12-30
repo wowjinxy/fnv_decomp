@@ -326,6 +326,7 @@ from x86_rendered_transition import rendered_transition
 from x86_reference_owner import reference_owner
 from x86_world_noise import world_noise
 from x86_texture_image import texture_image
+from x86_encounter_level import encounter_level
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1847,6 +1848,7 @@ def port_source(source, relative, arch='x64'):
         result = reference_owner(result, relative)
         result = world_noise(result, relative)
         result = texture_image(result, relative)
+        result = encounter_level(result, relative)
     return result
 
 

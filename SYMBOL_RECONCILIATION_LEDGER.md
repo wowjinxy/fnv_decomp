@@ -14348,3 +14348,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions or duplicates; LNK1120 remains. Next: bind the remaining
   verified 011DEA10 receivers and check encounter zone level calculation.
   Link log SHA256: c0968374970974a6d10679f1b5f6280b1629cb65005e11f9a96f78db7cf7ae4d.
+
+### 2026-12-30: Win32 world assignment and encounter level
+
+* 00458200 uses 00458400 on the assigned world, then 00526270 if
+  present. A nonzero +2C level is retained. 00526190 uses 011DEA3C,
+  unsigned +1D, flag 2 at +1E and the float at setting 011C9550.
+  00526160 writes the word before the virtual change notification.
+* Verified 27 Actor/PlayerCharacter reads -> 0087F9F0, eight computed
+  calls -> 0047DED0 and three raw reads -> 0047D370. The player base
+  is the placed object (007AF430), not a linked-list neighbor. Keep
+  the float multiplier and truncate the product through int32 before
+  narrowing and applying minimum then maximum. Six bit checks reuse
+  00461580 GetFlag; the two caller-side inversions are unchanged.
+* Four units rebuilt outside the modular libraries. Of 1,165 surviving
+  named bodies only the zone arithmetic changed bytes. The world routine
+  changes two call targets. /Od and /O2 generated-body fixtures exercised
+  scaling, null base, 16-bit narrowing, flag masks, cache, notification
+  order and adjacent bytes. Actor stop, reference owner and world noise
+  passed in both modes. CRT, 60 RTTI and Gamebryo 14 passed.
+* Strict Win32 (3,020 inputs): 111,651 -> 111,640 unresolved names,
+  140,898 -> 140,865 mentions, 610 -> 607 startup. No additions and
+  no duplicates. LNK1120 remains; no gameplay or boot claim. Next:
+  check the +48 impact set swap and world assignment callbacks.
+  Link log SHA256: 807f365bd8a13be035e5530ebb1f56a6d6dd11116db0a1fd71b6d316dbf44c67.
