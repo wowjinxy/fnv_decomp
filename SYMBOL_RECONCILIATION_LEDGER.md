@@ -13540,3 +13540,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup; no additions or duplicates. Still LNK1120. Next: verify
   00464CE1 -> 008D50E0 progression reset and its XP settings.
   Link log SHA256: 47cd50e0971ea22ad683e2ab966caaaacb9ed8dbebc37d3b347c64ad1d8b5da9.
+
+### 2026-12-29: Win32 startup - player progression and XP
+
+* 00464CD4 -> 00464E10 returns the slot at player +878. Only
+  reset an existing record at 008D50E0. 008D4360 -> 008D5020
+  now allocates 12 bytes and calls the real 008D5590 constructor;
+  008D4380 -> 008D50A0 releases and clears the pointer. Replaced
+  the empty allocator and the competing private copy. 008D55B0
+  resets bytes 0 and 8, setting +4 to required XP for level 2.
+  Keep 008D5720 separate (ret 4; leaves +8 alone).
+* 008D5612, 008D55BF, 008D5363, 008D53B0 and 008D572F target
+  00648B50. Reuse its existing formula with live settings 011D03E8
+  and 011D0AE4. Old and new common COFF instruction bytes match.
+  Verified constructor, allocation size, new/delete and calls in
+  the rebuilt objects. The four units are outside the 22 archives.
+* /Od and /O2 passed construction, null and repeated cleanup, flags,
+  padding, live settings, revert and file startup. Re-ran progression
+  and faction checks with strict allocator objects, both modes.
+  CRT, RTTI and Gamebryo 14-provider 0/0 passed. Strict 3,020 inputs:
+  112,159 -> 112,151 unresolved (141,623 -> 141,613 mentions),
+  728 -> 727 startup, no additions or duplicates. Still LNK1120.
+  Next: verify four debug messages and the two GetActiveCell calls
+  remaining in CompileFiles against the PC call targets.
+  Link log SHA256: 035af5f9e332e35b8f935394de73cd459aaaacc93fa9d1fc92c0e2062bc9a257.
