@@ -15508,3 +15508,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   138,088 -> 138,048 mentions; startup 550 -> 548. None added, no
   duplicates. Still LNK1120. Next: NiColorData and its key registry.
   Link log SHA256: ae9f4682bc38917ba4eea72b96d0df03eb417d106c999e7ccf57a2618560f21b.
+
+### 2026-12-30: Win32 NiColorData and linear/step streams (vap188)
+
+* 00FB4C70 installs 011F3750 with NiObject as parent. Use one descriptor,
+  the existing 0052D0E0 constructor and ReplaceAnim, and register 00A3D150
+  as a NiObject* factory. 0102DB4C load/save/equality/viewer/destructor
+  and inherited slots checked in the compiled table. Route the image-space
+  setter through NiPointer and the two range callers through the data class.
+* 00A2A320/00A2CF60 use 20-byte keys, a preceding count and the game heap;
+  both read time then RGBA and share 00A2CFD0. Real CRT entries 19/23
+  bind typed allocation and transfer callbacks. No new archive dependencies.
+* test_blend_stream /Od and /O2 (also fresh /O2 generation): both formats,
+  empty and truncated reads, byte round trips, unequal alpha, independent
+  streamed deep copies, reset and object count. Nonvirtual clipping not
+  exercised; the shared Euler branch still has unresolved dependencies.
+  17 units, 3,020 strict inputs; CRT, callbacks, pre-main, 96 RTTI and
+  14-provider Gamebryo checks pass. 109,809 -> 109,781 names (-28),
+  138,048 -> 138,013 mentions; startup 548 -> 547. No additions or
+  duplicates. Still LNK1120. Next: NiColorInterpolator and the sampler.
+  Link log SHA256: ddb147a8691259104edd05228ee0c8961a95aa9359eade336d813f67cb40df71.

@@ -59,6 +59,7 @@ NiObject* __cdecl NiBSplineCompPoint3Interpolator_CreateObject();
 NiObject* __cdecl NiBSplineFloatInterpolator_CreateObject();
 NiObject* __cdecl NiBSplineCompFloatInterpolator_CreateObject();
 #include "spline_basis_bodies.inl"
+#include "color_data_bodies.inl"
 
 NiObject* __cdecl NiBSplineData_CreateObject();
 
@@ -174,6 +175,58 @@ unsigned transfer(NiStream& stream, NiObject& object, const Bytes& record, bool 
     if (write)
         assert(std::memcmp(payload.bytes.data(), record.data(), length) == 0);
     return payload.pairedFloats;
+}
+
+void checkColorData()
+{
+    RegisterTestColors();
+    assert(NiStream::RegisterObjectLoader("NiColorData", CreateNiColorData) == 0);
+    NiStream stream;
+    for (unsigned type : {1u, 5u})
+    {
+        auto alloc = reinterpret_cast<decltype(&AllocateLinearColors)>(
+            FnvKeys::registry.functions[FnvKeys::Allocate][18 + type]);
+        auto* keys = static_cast<ColorKeyA299*>(alloc(2));
+        assert(keys && reinterpret_cast<unsigned*>(keys)[-1] == 2);
+        for (auto i : {0, 1})
+            for (float value : keys[i].rgba)
+                assert(value == 0.f);
+        NiStepPosKey_DeleteArray(keys);
+        NiPointer<NiObject> a(CreateNiColorData()), b(CreateNiColorData());
+        auto* data = static_cast<NiColorData*>(a.m_pObject);
+        assert(data->GetRTTI() == &NiColorData::ms_RTTI && !data->m_pkKeys);
+        Bytes empty, record;
+        put(empty, 0u);
+        transfer(stream, *data, empty, true, 4);
+        put(record, 2u);
+        put(record, type);
+        for (float f : {0.f, 1.f, 0.f, .25f, 1.f, 2.f, .5f, 1.f, .125f, .75f})
+            put(record, f);
+        transfer(stream, *data, record, false, 48);
+        assert(data->m_uiNumKeys == 2 && data->m_eType == type && data->m_ucKeySize == 20);
+        auto* loaded = reinterpret_cast<ColorKeyA299*>(data->m_pkKeys);
+        assert(loaded[1].time == 2.f && loaded[1].rgba[3] == .75f);
+        NiPointer<NiObject> copy;
+        data->ResolveObjectPointer(copy);
+        assert(copy.m_pObject && copy.m_pObject != data && data->IsEqual(copy.m_pObject));
+        assert(static_cast<NiColorData*>(copy.m_pObject)->m_pkKeys != data->m_pkKeys);
+        transfer(stream, *b.m_pObject, record, false, 48);
+        assert(data->IsEqual(b.m_pObject));
+        loaded[1].rgba[3] = 0.f;
+        assert(!data->IsEqual(b.m_pObject));
+        loaded[1].rgba[3] = .75f;
+        transfer(stream, *data, empty, false, 4);
+        assert(data->m_pkKeys == reinterpret_cast<ColorAnimationKey*>(loaded));
+        for (unsigned length : {0u, 4u, 8u, 27u, 47u})
+            transfer(stream, *data, record, false, length);
+        transfer(stream, *data, record, true, 48);
+        transfer(stream, *data, record, false, 48);
+        assert(data->IsEqual(b.m_pObject));
+        data->ReplaceAnim(nullptr, 0, NiAnimationKey::NOINTERP);
+        assert(!data->m_pkKeys && !data->m_uiNumKeys && !data->m_ucKeySize);
+    }
+    NiStream::UnregisterObjectLoader("NiColorData");
+    std::puts("Win32 color data: linear/step payloads, deep copies, ownership and equality passed");
 }
 
 // PC 0xA37EC0: one active entry, one hole. Slot count and active count
@@ -1589,6 +1642,7 @@ int main()
     checkChildClone();
     checkPointBlend();
     checkColorBlend();
+    checkColorData();
     checkRotationBlend();
     checkTransformStorage();
     checkTransformStream();

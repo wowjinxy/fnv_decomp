@@ -25,6 +25,8 @@ from x86_spline_interpolators import INTERP, FLOAT as SPLINE_FLOAT, COMPACT as S
 from x86_spline_interpolators import POINT as SPLINE_POINT, COMP_POINT as SPLINE_COMP_POINT
 from x86_spline_interpolators import COLOR as SPLINE_COLOR, COMP_COLOR as SPLINE_COMP_COLOR
 from x86_spline_copies import TRANSFORM as SPLINE_TRANSFORM, COMP_TRANSFORM as SPLINE_COMP_TRANSFORM
+from x86_color_data import CRT, DATA as COLOR_DATA, IMAGE, OWNER
+from x86_key_ranges import STREAM_COPY
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -59,9 +61,35 @@ def run(reuse_headers, sources=None, mode='Od'):
     units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE,
              TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE,
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
-             SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM)
+             SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM,
+             ANIM + 'nicolordata_h_unit.cpp')
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS, QUAT], 'x86')
+    # Exercise the full virtual surface and real streamed deep copy. Keep
+    # nonvirtual clipping out until its separate Euler dependencies link.
+    color = (sources / 'include/fnv_win32_color_data.inl').read_text(encoding='latin1')
+    track = OUT / 'color_track.cpp'
+    track.write_text(unit(COLOR_DATA).replace('#include "fnv_win32_color_data.inl"',
+                     color[:color.index('// 00A3D0E0')]), encoding='latin1')
+    callbacks = unit(OWNER)
+    slots = [line for line in unit(CRT).splitlines()
+             if ('[19] =' in line or '[23] =' in line) and 'FnvKeys::registry.' in line
+             and any(tag in line for tag in ('.sizes', '.registered', '::Equal]', '::Create]',
+                                             '::Save]', '::Delete]', '::Allocate]'))]
+    if len(slots) != 14:
+        raise ValueError('Check color track registry')
+    (OUT / 'color_data_bodies.inl').write_text('\n'.join([
+        '#include "NiColorData.h"', '#include "fnv_win32_color_keys.h"', '#include "fnv_equal_four.h"',
+        '#include "fnv_win32_key_release.h"', '#include "MemoryManager.h"', 'extern MemoryManager g_memoryManager;',
+        function(unit(IMAGE), 'const NiRTTI* NiColorData::GetRTTI()'),
+        function(unit(STREAM_COPY), 'void NiObject::ResolveObjectPointer('),
+        function(callbacks, 'void __cdecl NiStepPosKey_DeleteArray('),
+        function(callbacks, 'int __cdecl AreFloatsEqual(const float*'),
+        function(unit('src/gamebryo2.2/corelibs/niconsolerenderer/niconsoledirect3dtexture.cpp'),
+                 'bool __cdecl CompareHelpers('),
+        function(callbacks, 'bool __cdecl Object_CompareHelpers_Thunk('),
+        'static void RegisterTestColors() {', *slots, '}',
+    ]), encoding='latin1')
     # Exclude the unrelated array allocator from the basis unit.
     basis = (sources / BASIS).read_text(encoding='latin1')
     (OUT / 'spline_basis_bodies.inl').write_text(
@@ -126,7 +154,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         '/FI' + str(sources / 'include/fnv_x64.h'),
         '/DFNV_TEST_COMPILED_NIOBJECT', '/I' + str(sources / 'include'), '/I' + str(sources / ANIM),
         '/I' + str(OUT), '/' + mode, str(support / 'blend_stream_smoke.cpp'),
-        *(str(sources / unit) for unit in units), str(view),
+        *(str(sources / unit) for unit in units), str(view), str(track),
         *(str(support / (name + '.cpp')) for name in (
             'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings',
             'fnv_native_global_new')),
