@@ -12,9 +12,15 @@ def run():
     assert 'FUN_00aa5860' not in owner
     check('scrap_manager', '\n'.join([
         lock_support(source(LOCK_OWNER), source(EXTRA)), PREFIX,
-        owner[owner.index('// Scratch arrays in fnv_native_allocator.h'):owner.index('struct FUN_00aa5e90_dummy')],
+        owner[owner.index('// Scratch arrays in fnv_native_allocator.h'):owner.index('// @fnv 0x00aa5e90')],
         method(owner, 'void ScrapHeapManager::FreeAllBuffers()'),
-        method(source(REMOVE), 'void ScrapHeapManager::RemoveEntry('), TEST,
+        method(source(REMOVE), 'void ScrapHeapManager::RemoveEntry('), BUFFER_PREFIX,
+        *(line for line in owner.splitlines() if line.startswith('const char kScrapHeapManager')),
+        *(method(owner, signature) for signature in (
+            'char* ScrapHeapManager::RequestBuffer(', 'void ScrapHeapManager::ReleaseBuffer(',
+            'void ScrapHeapManager::ExpandBuffer(', 'void ScrapHeapManager::FreeTailOfBlock(',
+            'char* ScrapHeapManager::AllocateBuffer(')),
+        TEST,
     ]), native_allocator=True)
 
 
@@ -30,8 +36,17 @@ static int release(void* address, unsigned size, unsigned flags);
 '''
 
 
-TEST = r'''
+BUFFER_PREFIX = r'''
 #undef VirtualFree
+#include <cstdlib>
+// The OS allocations below must succeed without invoking memory recovery.
+struct MemoryFailure {
+    int ProcessMemoryProblem(int, int, bool*) { std::abort(); }
+} g_memoryManager;
+'''
+
+
+TEST = r'''
 static int release(void* address, unsigned size, unsigned flags) {
     assert(releases < 64 && address == expected[releases++]);
     assert(!size && flags == MEM_RELEASE);
@@ -54,6 +69,45 @@ static void fill(ScrapHeapManager& cache, unsigned n) {
         cache.totalSize += bytes;
     }
 }
+static DWORD state(char* p) {
+    MEMORY_BASIC_INFORMATION info{};
+    assert(VirtualQuery(p, &info, sizeof(info)) == sizeof(info));
+    return info.State;
+}
+static void reuse(ScrapHeapManager& cache) {
+    constexpr unsigned page = 0x10000;
+    unsigned n = page;
+    char* a = cache.RequestBuffer(n);
+    char* b = cache.AllocateBuffer(3 * page);
+    char* c = cache.AllocateBuffer(2 * page);
+    assert(n == page && state(a) == MEM_COMMIT && state(a + page) == MEM_RESERVE);
+    a[0] = 9;
+    cache.ReleaseBuffer(a, page);
+    cache.ReleaseBuffer(b, 3 * page);
+    cache.ReleaseBuffer(c, 2 * page);
+    assert(cache.count == 3 && cache.totalSize == 6 * page);
+    n = 2 * page;
+    assert(cache.RequestBuffer(n) == b && n == 3 * page);
+    assert(cache.count == 2 && cache.totalSize == 3 * page && cache.entries[1].buffer == c);
+    n = 4 * page;
+    assert(cache.RequestBuffer(n) == c && n == 4 * page);
+    assert(state(c + 3 * page) == MEM_COMMIT && state(c + 4 * page) == MEM_RESERVE);
+    cache.FreeTailOfBlock(c, 4 * page, page);
+    assert(state(c + 2 * page) == MEM_COMMIT && state(c + 3 * page) == MEM_RESERVE);
+    assert(cache.count == 1 && cache.totalSize == page);
+    n = page;
+    assert(cache.RequestBuffer(n) == a && a[0] == 9 && !cache.totalSize && !cache.count);
+    assert(!cache.bufferLock.m_uiRecursionCount && !cache.bufferLock.m_uiOwningThreadID);
+    releases = 0;
+    expected[0] = a;
+    expected[1] = b;
+    expected[2] = c;
+    cache.ReleaseBuffer(a, n);
+    cache.ReleaseBuffer(b, 3 * page);
+    cache.ReleaseBuffer(c, 3 * page);
+    cache.FreeAllBuffers();
+    assert(releases == 3 && !cache.count && !cache.totalSize);
+}
 int main() {
     assert(!DAT_011f63b4);
     ScrapHeapManager_Shutdown();
@@ -64,6 +118,7 @@ int main() {
         assert(reinterpret_cast<size_t>(&cache) % 32 == 0);
         assert(FnvMemory::Size(&cache) >= sizeof(cache));
         assert(!cache.bufferLock.m_uiOwningThreadID && !cache.bufferLock.m_uiRecursionCount);
+        reuse(cache);
         fill(cache, 64);
         cache.FreeAllBuffers();
         assert(releases == 64 && !cache.count && !cache.totalSize);

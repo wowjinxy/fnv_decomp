@@ -29,7 +29,7 @@ public:
     char* RequestBuffer(unsigned& requestedSize);
     void ReleaseBuffer(char* buffer, unsigned size);
     char* AllocateBuffer(unsigned size);
-    void ReleaseBufferContents(char* buffer, unsigned offset, unsigned size);
+    void ExpandBuffer(char* buffer, unsigned offset, unsigned size);
     void FreeBuffer(char* buffer, unsigned size);
     void FreeTailOfBlock(char* buffer, unsigned offset, unsigned size);
     void RemoveEntry(unsigned index);

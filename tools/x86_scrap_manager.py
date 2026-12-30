@@ -30,10 +30,33 @@ def scrap_manager(text, path):
     if path != OWNER:
         return text
     text = block(text, '// Zeroes the int fields at offsets 0x200,', 'struct FUN_00aa5e90_dummy', LIFETIME)
+    text = buffer_methods(text)
     text = block(text, 'namespace fnv_00aa58d0 {', 'struct FUN_00aa55e0_s', '')
     text = block(text, 'struct FUN_00aa58b0_holder\n', '// Frees every buffer in the entries array,', '')
     return edit(text, 'void FUN_00aa5c80_shell::ScrapHeapManager_FreeAllBuffers()',
                 'void ScrapHeapManager::FreeAllBuffers()')
+
+
+def buffer_methods(text):
+    # AA5E30 commits the next range. AA5E90 decommits the previous tail.
+    text = block(text, 'struct FUN_00aa5e90_dummy', 'struct FUN_00aa54a0_s', '''
+// @fnv 0x00aa5e90
+void ScrapHeapManager::FreeTailOfBlock(char* base, unsigned committed, unsigned bytes)
+{
+    VirtualFree(base + committed - bytes, bytes, 0x4000);
+}
+
+''')
+    for address in ('59b0', '5b70', '5e30', '5ec0'):
+        text = block(text, f'struct FUN_00aa{address}_shell : public ScrapHeapManager',
+                     f'// @fnv 0x00aa{address}', '')
+    text = edit(text, 'FUN_00aa59b0_shell::ScrapHeapManager_RequestBuffer(unsigned int* ariRequestedInitialSize)',
+                'ScrapHeapManager::RequestBuffer(unsigned int& ariRequestedInitialSize)')
+    text = edit(text, '*ariRequestedInitialSize', 'ariRequestedInitialSize', 5)
+    text = edit(text, 'FUN_00aa5b70_shell::ScrapHeapManager_ReleaseBuffer(', 'ScrapHeapManager::ReleaseBuffer(')
+    text = edit(text, 'FUN_00aa5e30_shell::CommitMemory(', 'ScrapHeapManager::ExpandBuffer(')
+    text = edit(text, 'ReleaseBufferContents(', 'ExpandBuffer(', 2)
+    return edit(text, 'FUN_00aa5ec0_shell::ScrapHeapManager_AllocateBuffer(', 'ScrapHeapManager::AllocateBuffer(')
 
 
 REMOVE_ENTRY = '''
