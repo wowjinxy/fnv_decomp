@@ -323,6 +323,7 @@ from x86_frame_receivers import frame_receivers
 from x86_frame_fader import frame_fader
 from x86_rendered_selection import rendered_selection
 from x86_rendered_transition import rendered_transition
+from x86_reference_owner import reference_owner
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1841,6 +1842,7 @@ def port_source(source, relative, arch='x64'):
         result = sleep_wait(result, relative)
         result = tes_tags(result, relative)
         result = rendered_transition(result, relative)
+        result = reference_owner(result, relative)
     return result
 
 

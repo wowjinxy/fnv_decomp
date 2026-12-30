@@ -14281,3 +14281,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,961 mentions, 621 -> 620 startup. No additions or duplicates. Still
   LNK1120. Next: container and start-menu closure under HideMenus.
   Link log SHA256: 6a40b7d14f65e976419f7176ad1ca378048650d4d7d4ec8d4efb937fe61653d6.
+
+### 2026-12-29: Win32 reference ownership and encounter zones
+
+* 00567790 matches 15 source calls in 12 PC routines across eight units,
+  including the 00571630 model query and theft alarm in 0075B750. Preserve
+  the +100 virtual actor test, nonrecursive linked-door direct owner,
+  exclusions 27/1C/15, zone and cell fallback. 005785E0 calls twice more.
+  Reuse TESObjectCELL::GetOwner at the nine verified DoorCell call sites.
+* Match 00418660 and 00421C30 (tags 21/74, payload +C), 00526340 and
+  00546A90 (single 011C9520 sentinel) and 00458400 (resolved zone, +D0).
+  Native CELL's named world field is +A4 vs PC +C0; both the existing
+  cell provider and getter use that native field, not a raw PC offset.
+* Six full-link units rebuilt, none in the modular libraries. /Od and /O2
+  passed reference_owner, loaded_references and cell_scripts. Verified
+  compiled actor slot, +18 zone owner, +20 base, +40 cell, +44 extras,
+  +D0 world read and resolver write. CRT, RTTI and Gamebryo passed.
+* Strict Win32 (3,020 inputs): 111,685 -> 111,673 unresolved, 140,961 ->
+  140,931 mentions, 620 -> 618 startup. No additions or duplicates. Still
+  LNK1120. Next: verify container singleton, close sounds and item unlink.
+  Link log SHA256: 28cc5a5890241bdabc363b07b7a69bfaf3c90df8a82f9efb74275ea9a3185763.
