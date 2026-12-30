@@ -14072,3 +14072,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   141,233 -> 141,222 mentions, 658 -> 649 startup blockers, no additions
   or duplicates. Still LNK1120. Next: investigate frame service calls.
   Link log SHA256: f1db395fb2403e64a680ad1b618a0d72c8074236cdc6b29d1bfa48b6366ac533.
+
+### 2026-12-29: Win32 loading-worker dispatch and frame sleep
+
+* 0086E8B4, 00788ACE and 0093CB70 call 0078CFC0. Use the existing loading
+  worker (started +2C, first flag +48, second semaphore +3C) instead of
+  local declarations. PC 0086E855 calls 004E1610, which clamps the unsigned
+  011C7870 request to 20, calls 0040FCA0 then clears it. Its storage lies
+  in zero-filled data. At 0086EE8A preserve the call to the existing
+  00A29680 (single RET) immediately before both script cache clears.
+* All affected caller bodies retained their instruction bytes. Four
+  Win32 units outside the 22 archives. /Od and /O2 passed unsigned delay
+  bounds, repeat consumption, worker suspend/resume, loading state, frame
+  state, script caches and shader callbacks. CRT, RTTI and Gamebryo 0/0
+  passed. Strict 3,020 inputs: 111,890 -> 111,884 unresolved, 141,222 ->
+  141,216 mentions, 649 -> 646 startup blockers. No additions or duplicate
+  names; LNK1120 remains.
+* PC 0086E830 loads 011DE134 then calls ProcessQueuedSaveLoad (00851D90).
+  The two-level trace from that routine still reaches 20+ missing names,
+  including filename generation, header writes, history and file closing.
+  Keep the queue visible until the underlying save paths can be verified.
+  Link log SHA256: c63498425f4238ec6e1c4ee30f2a37042af65ecaaa5e6feeade512b88283f3ef.
