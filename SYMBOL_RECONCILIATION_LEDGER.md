@@ -15151,3 +15151,26 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 19 files. Compared all 14 pre-existing interpolator tables: same slot counts, differences confined to 2/24 and 51/52. Confirmed 51/52 selection per PC table. NiFloatInterpolator and NiBlendFloatInterpolator still lack their own distinct descriptor and viewer overrides at 2/24 (previously inherited NiObject directly); those require separate work. Do not treat their inherited slots as verified derived behavior.
 * /Od and /O2 tests passed output preservation, clone-only setup, time bounds, parent calls and viewer order. Win32 blend and accumulated-blend stream regressions passed with production NiInterpolator, including short transfers and linked object lifetimes. Strict independent 3020-object link: 110360 -> 110317 unresolved, 139006 -> 138729 mentions; 569 startup blockers unchanged. No additions or duplicates. Standalone Gamebryo (14), CRT owners, pre-main, 81 typed RTTI checks passed. Bethesda archives unchanged. Still LNK1120. Next: Boolean loaders and raw byte sentinel 02.
   Link log SHA256: 799ec3928aadea9419f114a04ed58784658ad74522bf32612fbbcf2720d0c039.
+
+### 2026-12-30: Win32 Boolean animation loaders and keyed dispatch (vap172)
+
+* Register the PC A53500 and A52FE0 factories at animation slots 10/11. Keep
+  the invalid byte (2), immediate data resolution, child registration and
+  link-ID save; A52CE0 through A52D10 forward to the ordinary Boolean paths.
+  Native descriptors at 011F404C and 011F4044 replace the duplicate initializers.
+  Preserve timeline skipped-pulse detection and clone only the base key state.
+* Give keyed slots 57, 58 and 61 their channel parameters and results.
+  Rechecked 14 table emissions: all sizes stable, 21 channel bodies use ret 4.
+  A3F720 reads +0C/+1C/+28. Replace the float clone's private, transposed
+  pointer/index shell with the shared constructor and A3C780 member copy.
+  Float loader registration and the A537A0/A53910 Boolean range helpers
+  remain separate work; the focused tests do not exercise the range helpers.
+* 18 Win32 entries compiled. Boolean data, base interpolator and loader tests
+  passed /Od and /O2 including cached skipped transitions, one-byte streams,
+  shallow clone references, collapse and the no-value state. Strict 3,020-object
+  link: 110,317 -> 110,235 unresolved (-82), 138,729 -> 138,624 mentions,
+  569 -> 567 six-hop startup names (-2), no additions or duplicates. Still
+  LNK1120. All 83 typed CRT records and parents, 10,926 CRT output owners,
+  6,925 callbacks, 21 handlers, 4,001 pre-main values and the standalone
+  14-provider Gamebryo link passed. No Bethesda archive changes.
+  Link log SHA256: 31696c09899c56ac868c71b7f8360dacc2e412b148fd394f7fab353950b76b5c.

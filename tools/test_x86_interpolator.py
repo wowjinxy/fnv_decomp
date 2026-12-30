@@ -57,13 +57,13 @@ struct Trial : NiKeyBasedInterpolator {
     bool empty=true;
     unsigned short GetKeyChannelCount() const override { return 2; }
     unsigned GetColorKeyCount(unsigned short) const override { return empty?0:2; }
-    void vf57() override {}
-    void vf58() override {}
+    unsigned ChannelType(unsigned short) const override { return 5; }
+    unsigned ChannelContent(unsigned short) const override { return 1; }
     NiAnimationKey* GetChannelKeys(unsigned short n) const override {
         return empty?nullptr:const_cast<NiAnimationKey*>(&data[n][0].time);
     }
     unsigned char GetColorKeySize(unsigned short) const override { return empty?0:sizeof(Key); }
-    void vf61(unsigned short) override {}
+    bool ChannelPosed(unsigned short) const override { return false; }
 };
 int main() {
     NiInterpolator base;
