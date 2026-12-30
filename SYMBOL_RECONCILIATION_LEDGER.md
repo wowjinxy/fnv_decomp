@@ -15673,3 +15673,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   00A48440 writes the stream despite the LinkRotData label), quaternion
   loader and the two map allocations in 004AD0C0.
   Link log SHA256: 35b0c48c0fb604f589e58228cce5ae4902aaa881316f6173bbf0c179f3b9d006.
+
+### 2026-12-30: Win32 rotation track I/O (vap197b)
+
+* PC 00A2ABC0 / 00A290A0 / 00A2C420 and matching saves: linear and
+  step share a 20-byte key. Bezier serializes 20 of 36 bytes and TCB
+  serializes 32 of 64. Allocate with the 4-byte count, initialize only
+  the rotation at +4, keep the full derived controls on in-memory copy.
+  Leave Euler's separate channels and the common color copy intact.
+* Five units. The first compile lacked a pointer return in the explicit
+  Bezier instantiation; rejected that link. All 14 final relocations
+  reach 11 typed definitions with unchanged registration instructions.
+  /Od and /O2 stream tests pass for eight position/rotation modes,
+  counts, truncated reads and strides. CRT, 100 descriptors, standalone
+  14-provider link and both input inventories passed.
+* Strict 3,020-input link vs vap196: 109,618 -> 109,588 unresolved (-30,
+  none added), 137,780 mentions, 0 duplicates, same 543 startup blockers.
+  LNK1120 remains. Next: restore quaternion derived controls before
+  registering the NiRotData loader.
+  Link log SHA256: acd665641b1df2983812c3f822f762db430c0eed25d2469e2e80b1a08a885c97.

@@ -87,6 +87,12 @@ def run(reuse_headers, sources=None, mode='Od'):
                                                  '::Allocate]', '::Copy]', '::Delete]'))]
     if len(positions) != 28:
         raise ValueError('Check position track registry')
+    rotations = [line for line in unit(CRT).splitlines()
+                 if 'FnvKeys::registry.' in line and any(f'[{i}] =' in line for i in (13, 14, 15, 17))
+                 and any(tag in line for tag in ('.sizes', '.registered', '::Create]', '::Save]',
+                                                 '::Allocate]', '::Copy]', '::Delete]'))]
+    if len(rotations) != 28:
+        raise ValueError('Check rotation track registry')
     for address, key_mode in (('a2aa50', 1), ('a28620', 2), ('a2baa0', 3), ('a2d5b0', 5)):
         body = callbacks.split('// @fnv 0x00' + address)[1].split('\n}')[0]
         first = body.split('(int ')[1].split(',')[0]
@@ -126,6 +132,8 @@ def run(reuse_headers, sources=None, mode='Od'):
         excerpt('src/gamebryo2.2/corelibs/nimain/nitimecontroller.cpp', 'void __cdecl Object_DoNothing()\n', '{}'),
         excerpt('tools/x64/fnv_position_insert.inl', 'void __cdecl NiBezPosKey_FillDerivedVals(', '\n}'),
         'static void RegisterTestPositions() {', *positions, '}',
+        '#include "fnv_win32_rotation_io.inl"',
+        'static void RegisterTestRotations() {', *rotations, '}',
     ]), encoding='latin1')
     # Compile the production interpolator separately from its unrelated VATS neighbor.
     point = (sources / POSITION_INTERP).read_text(encoding='latin1')

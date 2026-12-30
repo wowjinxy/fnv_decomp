@@ -410,6 +410,7 @@ from x86_position_io import position_io
 from x86_position_data import position_data
 from x86_position_vats import position_vats
 from x86_position_interp import position_interp
+from x86_rotation_io import rotation_io
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2016,6 +2017,7 @@ def port_source(source, relative, arch='x64'):
         result = position_data(result, relative)
         result = position_vats(result, relative)
         result = position_interp(result, relative)
+        result = rotation_io(result, relative)
     return result
 
 

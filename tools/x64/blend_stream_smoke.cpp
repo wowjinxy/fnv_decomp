@@ -210,51 +210,65 @@ unsigned transfer(NiStream& stream, NiObject& object, const Bytes& record, bool 
     return payload.pairedFloats;
 }
 
-void checkPositionIO()
+template<class Read, class Write>
+void checkTrackIO(unsigned slot, unsigned stride, unsigned stored, Read read, Write save, bool rotation)
 {
     using namespace FnvKeys;
-    RegisterTestPositions();
     NiStream stream;
-    for (unsigned slot : {7u, 8u, 9u, 11u})
+    for (unsigned count : {1u, 2u})
     {
-        const unsigned stride = slot == 8 ? 64 : slot == 9 ? 76 : 16;
-        const unsigned stored = slot == 8 ? 40 : slot == 9 ? 28 : 16;
         assert(registry.registered[slot] && registry.sizes[slot] == stride);
-        auto read = reinterpret_cast<decltype(&FnvPositionIO::Create<A27760Data>)>(registry.functions[FnvKeys::Create][slot]);
-        auto save = reinterpret_cast<decltype(&FnvPositionIO::Save<A27760Data>)>(registry.functions[FnvKeys::Save][slot]);
         auto alloc = reinterpret_cast<decltype(&FnvPositionIO::Allocate<A27760Data>)>(registry.functions[FnvKeys::Allocate][slot]);
         auto copy = reinterpret_cast<decltype(&FnvPositionIO::Copy<A27760Data>)>(registry.functions[FnvKeys::Copy][slot]);
         auto release = reinterpret_cast<decltype(&NiStepPosKey_DeleteArray)>(registry.functions[Delete][slot]);
         Bytes bytes;
-        for (unsigned i = 0; i < stored * 2 / 4; ++i)
+        for (unsigned i = 0; i < stored * count / 4; ++i)
             put(bytes, i * .25f - 1.f);
-        Payload input(bytes, false, 2 * stored), output(bytes, true, 2 * stored);
+        Payload input(bytes, false, count * stored), output(bytes, true, count * stored);
         stream.m_pkIstr = &input;
-        auto* track = read(stream, 2);
+        auto* track = read(stream, count);
         auto* data = reinterpret_cast<unsigned char*>(track);
-        assert(input.GetPosition() == 2 * stored && reinterpret_cast<unsigned*>(data)[-1] == 2);
-        auto* clone = static_cast<unsigned char*>(alloc(2));
-        assert(reinterpret_cast<unsigned*>(clone)[-1] == 2);
-        for (unsigned i = 0; i < 2; ++i)
+        assert(input.GetPosition() == count * stored && reinterpret_cast<unsigned*>(data)[-1] == count);
+        auto* clone = static_cast<unsigned char*>(alloc(count));
+        assert(reinterpret_cast<unsigned*>(clone)[-1] == count);
+        for (unsigned i = 0; i < count; ++i)
         {
+            if (rotation)
+                for (unsigned j = 4; j < 20; ++j)
+                    assert(clone[i * stride + j] == 0);
             auto* key = data + i * stride;
             assert(!std::memcmp(key, bytes.data() + i * stored, stored));
             std::memset(key + stored, 0x34 + i, stride - stored);
             copy(clone + i * stride, key);
         }
-        assert(!std::memcmp(data, clone, stride * 2));
+        assert(!std::memcmp(data, clone, stride * count));
         release(data);
         stream.m_pkOstr = &output;
-        save(stream, reinterpret_cast<PositionKeyInterpolator*>(clone), 2);
-        assert(output.GetPosition() == stored * 2 && output.bytes == input.bytes);
+        save(stream, reinterpret_cast<decltype(track)>(clone), count);
+        assert(output.GetPosition() == stored * count && output.bytes == input.bytes);
         release(clone);
-        Payload shortRead(bytes, false, 2 * stored - 1);
+        Payload shortRead(bytes, false, count * stored - 1);
         stream.m_pkIstr = &shortRead;
-        try { read(stream, 2); assert(false); }
+        try { read(stream, count); assert(false); }
         catch (const std::runtime_error&) { assert(shortRead.GetPosition() == shortRead.limit); }
         stream.m_pkIstr = stream.m_pkOstr = nullptr;
     }
-    std::puts("Win32 position IO: four modes, cookie, separate strides, full copy and truncated read passed");
+}
+
+void checkPositionIO()
+{
+    using namespace FnvKeys;
+    RegisterTestPositions();
+    for (unsigned slot : {7u, 8u, 9u, 11u})
+        checkTrackIO(slot, slot == 8 ? 64 : slot == 9 ? 76 : 16, slot == 8 ? 40 : slot == 9 ? 28 : 16,
+            reinterpret_cast<decltype(&FnvPositionIO::Create<A27760Data>)>(registry.functions[FnvKeys::Create][slot]),
+            reinterpret_cast<decltype(&FnvPositionIO::Save<A27760Data>)>(registry.functions[FnvKeys::Save][slot]), false);
+    RegisterTestRotations();
+    for (unsigned slot : {13u, 14u, 15u, 17u})
+        checkTrackIO(slot, slot == 14 ? 36 : slot == 15 ? 64 : 20, slot == 15 ? 32 : 20,
+            reinterpret_cast<decltype(&FnvRotationIO::Create<FnvRotationIO::Linear>)>(registry.functions[FnvKeys::Create][slot]),
+            reinterpret_cast<decltype(&FnvRotationIO::Save<FnvRotationIO::Linear>)>(registry.functions[FnvKeys::Save][slot]), true);
+    std::puts("Win32 position and rotation IO: eight modes, cookie, strides, full copy and truncated read passed");
 }
 
 void checkPositionData()
