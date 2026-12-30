@@ -15931,3 +15931,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,428 mentions, zero duplicates. Startup 527 -> 525 (-2, none added).
   Still LNK1120. Next: trace NiDirectionalLight constructor and factory.
   Link log SHA256: f6cde9e825accb4dec6a5979a6460b70d21f095d95faa93ea27d3c6558b1a135.
+
+### 2026-12-30: Win32 directional lights and borrowed effect lists (vap211d)
+
+* Verified PC 0109C174, 0109CE4C, 0109D7B4, A69320, A69030, A72010,
+  A75C20 and A75D50. Restore typed loader, native destruction, interlocked
+  index, and non-owning list cells; read full link arrays, skip nulls and
+  serialize in tail order. Keep runtime direction out of the stream.
+* A75CB0 takes column zero after the AV update. A75CF0 calls A71EC0 then
+  copies direction. A7D6A0 and A94C00 copy point/spot fields, not directional
+  data. Corrected the point caller exposed by the first trial before accepting.
+* Built eight units; checked dispatch slots 0-2, 18-24 and 46. Compiled Win32
+  menu/scene test passed factory, inherited I/O with counted IDs and exact
+  bytes, borrowed references, viewer order, update, clone, and lifetime.
+  No renderer, property or collision attachment in this test. Material and
+  shadow /Od and /O2 tests, 113 descriptors, CRT and Gamebryo 14 passed.
+* Both 3020-input sets verified. Strict vs vap210: 109,343 -> 109,326 missing
+  (-17, none added), 137,390 mentions, zero duplicates. Startup 525 -> 523
+  (-2, none added). Still LNK1120. Next: NiAmbientLight and NiPointLight.
+  Link log SHA256: 994bf98333b34c36fd6f86a4014924d09342481bef37dff8990d5b3b80d5c1f6.

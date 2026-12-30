@@ -41,6 +41,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "menu_fog_bodies.inl"
 #include "BSFogProperty.h"
 #include "fnv_win32_bs_fog.inl"
+#include "ni_light_smoke.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -894,6 +895,7 @@ void checkNiObject()
     checkSceneHandles();
     checkSequenceStreamHelper();
     checkTextKeys();
+    checkLights();
     std::puts("Win32 scene handles: name collision, self-assignment, sweep and final release passed");
     checkSceneControllers();
     checkSceneCulling();

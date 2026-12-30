@@ -103,6 +103,12 @@ def run(build, out, *, niobject=None):
         from x86_manager_slots import FACE
         from x86_scene_defaults import ALPHA, FOG, WATER
         main = 'src/gamebryo2.2/corelibs/'
+        light = source(main + 'nimain/nilight.cpp')
+        (out / 'menu_light_bodies.inl').write_text(
+            light.replace('../../../../include/', '')
+            + '\n' + method(source(main + 'nimain/nitarray.inl'), 'void NiDynamicEffect::IncRevisionID()')
+            + '\n' + method(source(main + 'nimain/nigeometry.cpp'), 'void NiAVObject::CopyMembers_00a5ac90('),
+            encoding='latin1')
         fog = source(FOG)
         (out / 'menu_fog_bodies.inl').write_text(
             method(source(main + 'nisystem/console/nisystem.inl'), 'int __cdecl NiSprintf(')

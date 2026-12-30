@@ -423,6 +423,7 @@ from x86_processor_callbacks import processor_callbacks
 from x86_sequence_helper import sequence_helper
 from x86_text_keys import text_keys
 from x86_light_types import light_types
+from x86_light_lifecycle import light_lifecycle
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2042,6 +2043,7 @@ def port_source(source, relative, arch='x64'):
         result = sequence_helper(result, relative)
         result = text_keys(result, relative)
         result = light_types(result, relative)
+        result = light_lifecycle(result, relative)
     return result
 
 

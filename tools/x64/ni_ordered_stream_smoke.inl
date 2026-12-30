@@ -9,7 +9,7 @@ void BSOrderedNode::OnVisible(NiCullingProcess&) { std::abort(); }
 namespace {
 struct OrderedStreamIO final : NiBinaryStream
 {
-    unsigned char bytes[102]{};
+    unsigned char bytes[160]{}; // also fits the variable-size light link fixture
     unsigned limit = sizeof(bytes);
 
     OrderedStreamIO()
