@@ -347,6 +347,7 @@ from x86_audio_clock import audio_clock
 from x86_sound_handles import sound_handles
 from x86_audio_listener import audio_listener
 from x86_string_format import string_format
+from x86_hud_messages import hud_messages
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1889,6 +1890,7 @@ def port_source(source, relative, arch='x64'):
         result = sound_handles(result, relative)
         result = audio_listener(result, relative)
         result = string_format(result, relative)
+        result = hud_messages(result, relative)
     return result
 
 
