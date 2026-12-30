@@ -15095,3 +15095,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * All 11 registration bodies kept identical bytes and relocation offsets with only the intended names changed. The delete provider itself is unchanged in COFF. test_x86_key_release /Od and /O2 exercised the production registry assignments with a deallocation observer for null, array header address, and data preservation. CRT initialization, 70 typed records and Gamebryo 14 clean.
 * Three animation/CRT/staging units, no Bethesda archive inputs changed. Strict 3,020 inputs: 110,470 -> 110,468 unresolved, 139,138 -> 139,135 mentions; 576 startup unchanged, no new names or duplicates. Still LNK1120. Next: the other slot-35 callbacks before restoring the common NiVisData and NiBoolData factory (00A2D93E / 00A2DCE6 -> 00A537F0).
   Link log SHA256: 0fca547d06d05d086cd7e60a3a94ab6c080902091051dad8341e1725a1d4d1b0.
+
+### 2026-12-30: Win32 Boolean step key callbacks (vap164)
+
+* PC 00A2CE20 sets slot 35 to copy 00A2CC10, allocate 00A2CC90 and interpolate 00A2CC40. Bound these declarations to the actual typed bodies rather than no-argument declarations. The copy writes only the time and one byte. The step selects the second key at 1 and for unordered comparisons.
+* Both rebuilt units passed; verified the three registry relocations and providers. /Od and /O2 tests exercised the erased calls, padding, threshold and NaN, array cookie and release. Key release regression passed in both modes.
+* Strict independent link (3020 objects): 110468 -> 110465 unresolved, 139135 -> 139132 mentions, none added. No duplicates; the same 576 startup blockers. Standalone Gamebryo (14), CRT ownership, pre-main and 70 RTTI checks passed. Eight Bethesda archives unchanged. Still LNK1120. Next: step insertion, interpolation and stream callbacks before NiBoolData factory integration.
+  Link log SHA256: c903dbf9370cdea9ccce6e5f82374661b6b76dd2f6eec33795bc02f1dda6fe06.
