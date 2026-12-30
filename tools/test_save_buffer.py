@@ -27,8 +27,26 @@ def writer_methods(sources, paths):
         r'WriteTypedValue|ReadValueBySizeType|SaveLoadFile::Write|BGSSaveLoadManager::InterfaceManager_GetMenuMode)'
         r'\((?!NiMatrix3\*)[^\n]*?(?:\{[^\n]*\}$|\n(?:    : [^\n]+\n)?\{\n.*?^\})',
         re.MULTILINE | re.DOTALL)
-    return '\n'.join(body for path in paths for body in
-                     pattern.findall((sources / path).read_text(encoding='latin1')))
+    writer = '\n'.join(body for path in paths for body in
+                       pattern.findall((sources / path).read_text(encoding='latin1')))
+    # The writer fixture owns an actual manager. Supply its constructor and
+    # destructor without pulling in save services, the UI or the disk backend.
+    lifetime = sources / 'include/fnv_win32_save_lifetime.inl'
+    if not lifetime.exists():
+        return writer
+    from test_x86_actor_stop import method
+    from test_x86_save_manager import core_strings, list_methods
+    impl = lifetime.read_text(encoding='latin1')
+    file = (sources / 'src/fallout/misc/saveload/bgssaveloadfile.cpp').read_text(encoding='latin1')
+    return '\n'.join((
+        '#include <climits>\n#include "BSSimpleList.h"\n#include "BGSSaveLoadFileEntry.h"',
+        '#undef GetForm  // Windows spooler macro, not the save-buffer member',
+        core_strings(), list_methods(),
+        impl[impl.index('// 0084FDA0'):impl.index('// 008527D0')],
+        '#include "fnv_win32_save_list.inl"',
+        method(file, 'void __fastcall Bgssaveloadfile_ReleaseStorage_00846690('),
+        writer,
+    ))
 
 
 def main():

@@ -13965,3 +13965,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Still LNK1120. Next: distinguish queued saves from
   the loading screen and validate frame console dependencies.
   Link log SHA256: e911a7c9cc8b002b1a2bb75034e60978cb49baea9e410507865d36082315d4da.
+
+### 2026-12-29: Win32 save-manager lifetime and queue prerequisites
+
+* 0084FC70/84FDA0: construct the 38h manager, publish 011DE134 before
+  testing "-SAVE-" and installing 008527D0 at +44. Destroy after list,
+  filename and +30 BSStringT cleanup; then clear the pointer. 00851540
+  owns entries (five ordered frees in 00846690), then list nodes. Start
+  menu 007CB644 and 007D3190 use this manager; reread head after setup.
+* 00851D90 checks byte countdowns +F/+10/+11 in priority order, waits
+  on both full fades and loading. Bind 00850A40 to Autosave and keep
+  0107FAD4 quicksave/FAE0 autosave/FAEC systemsave distinct. 00850E3B
+  calls AddFader, not a separate BeginFade. 16 Win32 builds, 15 on
+  strict list (0499 alternate excluded as before). BSCore rebuilt;
+  all 255 combinations and 22-library union identical name sets, zero
+  duplicates. CRT, RTTI and independent Gamebryo 0/0 passed.
+* /Od and /O2: poisoned construction, callback, 256 dispatch cases,
+  cached name, payload and list release order, repeated shutdown,
+  buffers, file I/O, path serialization, frame, fader and menu passed.
+  Isolated tests only, no player saves. Strict 3,020 inputs: 111,957 ->
+  111,930 unresolved, 141,337 -> 141,297 mentions; 663 startup unchanged;
+  no new names or duplicates. Still LNK1120. Next: frame dispatch and
+  underlying save dependencies. CreateWorldSaveServices still needs
+  00856380 and 00847480 before calling CreateSaveManager.
+  Link log SHA256: bd8d18b00d569b2e566eca04c22b1978a1fd9e799c1e69ce67adb7682e4cf89e.
