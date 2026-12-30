@@ -325,6 +325,76 @@ void checkRotationControls()
     std::puts("Win32 rotation controls: sign, clamp, singletons, Bezier and nonuniform TCB passed");
 }
 
+void checkRotationData()
+{
+    assert(NiStream::RegisterObjectLoader("NiRotData", NiRotData_CreateObject) == 0);
+    NiStream stream;
+    stream.m_uiNifFileVersion = 0x14020007;
+    NiPointer<NiObject> object(NiRotData_CreateObject());
+    auto* data = static_cast<NiRotData*>(object.m_pObject);
+    assert(data->GetRTTI() == &NiRotData::ms_RTTI && !data->m_pkKeys && !data->m_ucKeySize);
+    Bytes empty;
+    put(empty, 0u);
+    transfer(stream, *data, empty, true, 4);
+    for (unsigned type : {1u, 2u, 3u, 5u, 4u})
+    {
+        Bytes bytes;
+        put(bytes, type == 4 ? 1u : 2u);
+        put(bytes, type);
+        if (type == 4)
+        {
+            for (unsigned size : {2u, 1u}) put(bytes, size);
+            for (float f : {0.f, 1.f, 2.f, 3.f}) put(bytes, f);
+            put(bytes, 0u);
+            put(bytes, 0u);
+        }
+        else for (float t : {0.f, 2.f})
+        {
+            for (float f : {t, 1.f, 0.f, 0.f, 0.f}) put(bytes, f);
+            if (type == 3)
+                for (float f : {.2f, .3f, .4f}) put(bytes, f);
+        }
+        const unsigned length = unsigned(bytes.size());
+        auto* previous = data->m_pkKeys;
+        auto stride = data->m_ucKeySize;
+        transfer(stream, *data, bytes, false, length - 1);
+        assert(previous == data->m_pkKeys && stride == data->m_ucKeySize);
+        transfer(stream, *data, bytes, false, length);
+        auto* keys = data->m_pkKeys;
+        assert(data->m_uiNumKeys == (type == 4 ? 1 : 2) && data->m_eType == type);
+        assert(data->m_ucKeySize == (type == 2 ? 36 : type == 3 ? 64 : type == 4 ? 72 : 20));
+        transfer(stream, *data, empty, false, 4);
+        assert(data->m_pkKeys == keys);
+        transfer(stream, *data, bytes, true, length);
+        NiPointer<NiObject> copy;
+        data->ResolveObjectPointer(copy);
+        auto* other = static_cast<NiRotData*>(copy.m_pObject);
+        assert(other && other != data && other->m_pkKeys != keys && data->IsEqual(other));
+        if (type == 2)
+            reinterpret_cast<FnvRotationIO::Bezier*>(other->m_pkKeys)->intermediate[1] += 1.f;
+        else if (type == 3)
+            reinterpret_cast<FnvRotationIO::TCB*>(other->m_pkKeys)->controls[1][1] += 1.f;
+        else if (type == 4)
+            static_cast<FnvKeys::Linear*>(reinterpret_cast<FnvKeys::EulerKey*>(other->m_pkKeys)->keys[0])->value += 1.f;
+        else
+            reinterpret_cast<FnvRotationIO::Linear*>(other->m_pkKeys)->time = 1.f;
+        assert(!data->IsEqual(other));
+        NiPointer<NiRotData> clip;
+        data->GetSequenceData(1.f, 2.f, clip);
+        assert(clip->m_uiNumKeys == 1 && clip->m_pkKeys != keys);
+        if (type == 4)
+        {
+            auto* euler = reinterpret_cast<FnvKeys::EulerKey*>(clip->m_pkKeys);
+            assert(euler->counts[0] == 1 && static_cast<FnvKeys::Linear*>(euler->keys[0])->time == 1.f);
+        }
+        else
+            assert(reinterpret_cast<const FnvRotationIO::Linear*>(clip->m_pkKeys)->time == 1.f);
+    }
+    data->SetKeys(nullptr, 0, NiAnimationKey::NOINTERP);
+    assert(!data->m_pkKeys && !data->m_uiNumKeys && !data->m_ucKeySize);
+    std::puts("Win32 rotation data: five key modes, stream, equality, clip and ownership passed");
+}
+
 void checkPositionData()
 {
     assert(NiStream::RegisterObjectLoader("NiPosData", NiPosData_CreateObject) == 0);
@@ -2143,6 +2213,7 @@ int main()
     checkTreadBlend();
     checkTreadTrack();
     checkEulerRange();
+    checkRotationData();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

@@ -36,8 +36,8 @@ int main()
     assert(!IsQuaternionPose(&pose, nullptr, 0));
     assert(static_cast<unsigned>(FnvKeys::InvalidRotationWord(DAT_011f4208.m_fX)) == 0xff7fffff);
 
-    UHelper a{}, b{};
-    A2BDE0BezRotKey r{}, s{};
+    FnvRotationIO::Bezier a{}, b{};
+    FnvRotationIO::TCB r{}, s{};
     RegisterComparisons();
     auto* slots = FnvKeys::registry.functions[FnvKeys::Equal];
     RegisterPositionComparisons();
@@ -69,13 +69,13 @@ int main()
     assert(reinterpret_cast<decltype(&NiBezRotKey_Equal)>(slots[14])(&a, &b));
     b.intermediate[3] = 1;
     assert(!reinterpret_cast<decltype(&NiBezRotKey_Equal)>(slots[14])(&a, &b));
-    Obj_a28 linear{}, step{};
+    FnvRotationIO::Linear linear{}, step{};
     auto compareLinear = reinterpret_cast<decltype(&Object_ForwardCall_00a2d680)>(slots[13]);
     assert(compareLinear(&linear, &step));
-    step.quaternion[3] = 1;
+    step.rotation[3] = 1;
     assert(!compareLinear(&linear, &step));
     b.intermediate[3] = 0;
-    assert(reinterpret_cast<decltype(&Object_ProcessAndReturnValue_00a28a80)>(slots[12])(&a.key, &b.key));
+    assert(reinterpret_cast<decltype(&Object_ProcessAndReturnValue_00a28a80)>(slots[12])(&a.base, &b.base));
     assert(reinterpret_cast<decltype(&BezRotKeyEqual)>(slots[15])(r, s));
     ColorKeyA299 c{}, d{};
     for (int slot : {18, 19, 23}) {
@@ -115,24 +115,24 @@ int main()
     assert(!Runtime_AreRecordsAndFloatFieldsEqual(t, u2));
     puts("Win32 nine key registrations and float, position, color and Boolean comparisons passed");
     assert(NiBezRotKey_Equal(&a, &b) && BezRotKeyEqual(r, s));
-    b.key.time = 1;
+    b.base.time = 1;
     assert(!NiBezRotKey_Equal(&a, &b));
-    b.key.time = -0.0f;
+    b.base.time = -0.0f;
     for (int i = 0; i < 4; ++i) {
-        b.key.quaternion[i] = 1;
-        assert(!NiBezRotKey_Equal(&a, &b) && !Object_ForwardCall_00a2d680(&a.key, &b.key));
-        b.key.quaternion[i] = -0.0f;
+        b.base.rotation[i] = 1;
+        assert(!NiBezRotKey_Equal(&a, &b) && !Object_ForwardCall_00a2d680(&a.base, &b.base));
+        b.base.rotation[i] = -0.0f;
         b.intermediate[i] = nan;
-        assert(!NiBezRotKey_Equal(&b, &b) && Object_ForwardCall_00a2d680(&a.key, &b.key));
+        assert(!NiBezRotKey_Equal(&b, &b) && Object_ForwardCall_00a2d680(&a.base, &b.base));
         b.intermediate[i] = 0;
-        s.m_kInQuat[i] = 1;
+        s.controls[0][i] = 1;
         assert(!BezRotKeyEqual(r, s));
-        s.m_kInQuat[i] = 0;
-        s.m_kOutQuat[i] = 1;
+        s.controls[0][i] = 0;
+        s.controls[1][i] = 1;
         assert(!BezRotKeyEqual(r, s));
-        s.m_kOutQuat[i] = 0;
+        s.controls[1][i] = 0;
     }
-    s.m_fValueZ = 4;
+    s.bias = 4;
     assert(!BezRotKeyEqual(r, s));
     assert(NiBezRotKey_Equal(&a, &b));
 

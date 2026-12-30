@@ -1,11 +1,9 @@
 #pragma once
 #include <stddef.h>
+#include "fnv_win32_rotation_io.h"
 
 // These callbacks are stored as erased pointers by the animation registry.
 // Preserve their cdecl argument and result types before erasing the pointer.
-struct Obj_a28;
-struct UHelper;
-struct A2BDE0BezRotKey;
 struct A27760Point3 {
     float x, y, z;
     bool operator==(const A27760Point3& p) const
@@ -42,10 +40,10 @@ bool __cdecl AreDataEqual(const A27760Data*, const A27760Data*);
 bool __cdecl EqualBezierPosition(const BezierPositionKey*, const BezierPositionKey*);
 bool __cdecl EqualTCBPosition(const TCBPositionKey*, const TCBPositionKey*);
 bool __cdecl Object_AreDataEqual_Thunk(void*, void*);
-bool __cdecl Object_ProcessAndReturnValue_00a28a80(Obj_a28*, Obj_a28*);
-bool __cdecl Object_ForwardCall_00a2d680(Obj_a28*, Obj_a28*);
-bool __cdecl NiBezRotKey_Equal(UHelper*, UHelper*);
-bool __cdecl BezRotKeyEqual(const A2BDE0BezRotKey&, const A2BDE0BezRotKey&);
+bool __cdecl Object_ProcessAndReturnValue_00a28a80(FnvRotationIO::Linear*, FnvRotationIO::Linear*);
+bool __cdecl Object_ForwardCall_00a2d680(FnvRotationIO::Linear*, FnvRotationIO::Linear*);
+bool __cdecl NiBezRotKey_Equal(FnvRotationIO::Bezier*, FnvRotationIO::Bezier*);
+bool __cdecl BezRotKeyEqual(const FnvRotationIO::TCB&, const FnvRotationIO::TCB&);
 bool __cdecl NiBoolKey_Equal(const BoolKeyA291*, const BoolKeyA291*);
 bool __cdecl NiBoolKey_Equal_ForwardCall_00a2cc30(const BoolKeyA291*, const BoolKeyA291*);
 bool __cdecl CompareHelpers(const ColorKeyA299*, const ColorKeyA299*);

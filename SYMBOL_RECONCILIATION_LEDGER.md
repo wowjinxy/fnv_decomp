@@ -15710,3 +15710,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: register NiRotData, replace nistream's older
   factory and preserve the separate range and endpoint operations.
   Link log SHA256: 61f3df64979d4f85f5d18cff928fcea7daaf8941f9316ed85edb237ea53368be.
+
+### 2026-12-30: Win32 NiRotData stream factory (vap199)
+
+* Replaced the nistream factory with the typed 00A48110 loader in
+  NiAnimationSDM. Vtable 010984EC, RTTI 011F3F50 (00FB4FA0), 24-byte
+  object. Five key modes share the registry's exact I/O and equality
+  types. 00A48380 fills before 00A48220 releases the previous array.
+  A zero count leaves it attached. 00A48280 copies ROTKEY; preserve
+  the different POSKEY argument at 00A48979 -> 00A48F70 as in the PC
+  binary. No claim that inserting missing endpoints there is safe.
+* Seven units. Verified factory and range-copy relocations. /Od and
+  /O2 passed real stream round trips, clipped copies, rollback on a
+  truncated read, derived quaternion comparisons and Euler ownership.
+  CRT checks, 101 descriptors, both input sets and Gamebryo 14 clean.
+* Strict link vs vap198: 109,563 -> 109,555 unresolved (-8, none
+  added), 137,738 mentions, zero duplicates, 543 -> 542 startup
+  blockers (NiRotData_CreateObject removed, none added). LNK1120
+  remains. Next: quaternion key sampling and NiQuaternionInterpolator.
+  Link log SHA256: 1f8599be21ad4521aab0bfc130640710bcfe980c095f106d0aea3a03b779c4f5.

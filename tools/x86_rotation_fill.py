@@ -45,7 +45,7 @@ def rotation_fill(text, path):
         return HEADER + text
     if path == OWNER:
         for addresses, begin, end in (
-            ('a28dc0', '// Reconstruction of FUN_00a28dc0.', 'struct UHelper {'),
+            ('a28dc0', '// Reconstruction of FUN_00a28dc0.', '// @fnv 0x00a28ea0'),
             ('a2beb0 a2c130', 'struct TQuat {', 'struct ShapeValues {'),
             ('a2d670', 'struct FNVAnim;', '// @fnv 0x00a2d680'),
             ('a28ab0', 'class TimedRotationKey {', 'extern "C" unsigned char DAT_011f367d;'),

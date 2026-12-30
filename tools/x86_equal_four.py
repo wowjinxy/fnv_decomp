@@ -39,45 +39,36 @@ def invalid_rotation(text, blend):
 
 
 def rotation_keys(text):
-    text = block(text, 'struct Sub_a28 {', '// @fnv 0x00a28a80', '''struct Obj_a28 {
-    float time;
-    float quaternion[4];
-};
-static_assert(sizeof(Obj_a28) == 20 && offsetof(Obj_a28, quaternion) == 4);
-// 00A3D520 checks just the key time.
-static bool EqualRotationKey(const Obj_a28& a, const Obj_a28& b)
+    text = block(text, 'struct Sub_a28 {', '// @fnv 0x00a28a80', '''// 00A3D520 checks just the key time.
+static bool EqualRotationKey(const FnvRotationIO::Linear& a, const FnvRotationIO::Linear& b)
 {
-    return a.time == b.time && FnvScene::EqualFour(a.quaternion, b.quaternion);
+    return a.time == b.time && FnvScene::EqualFour(a.rotation, b.rotation);
 }
 ''')
     text = block(text, '    if (!AreFloatsEqual(apObjA, apObjB))', '\n}', '''    return EqualRotationKey(*apObjA, *apObjB);''')
-    text = block(text, '// UHelper layout as read off the image:', '// @fnv 0x00a28ea0', '''struct UHelper {
-    Obj_a28 key;
-    float intermediate[4];
-};
-static_assert(sizeof(UHelper) == 36 && offsetof(UHelper, intermediate) == 0x14);
-''')
+    text = block(text, '// UHelper layout as read off the image:', '// @fnv 0x00a28ea0', '')
     text = edit(text, 'Object_ProcessAndReturnValue_00a28a80(key0, key1)',
-                'Object_ProcessAndReturnValue_00a28a80(&key0->key, &key1->key)')
+                'Object_ProcessAndReturnValue_00a28a80(&key0->base, &key1->base)')
     text = edit(text, 'key0->unk14.Object_HasEqualFloatComponents(key1->unk14)',
                 'FnvScene::EqualFour(key0->intermediate, key1->intermediate)')
     text = edit(text, 'bool Object_ProcessAndReturnValue_00a28a80(UHelper* a, UHelper* b);\n', '')
     # Slots 13 and 17 both have 20-byte records, not the 36-byte Bez key.
     text = edit(text, 'Object_ForwardCall_00a2d680(UHelper* a, UHelper* b)',
-                'Object_ForwardCall_00a2d680(Obj_a28* a, Obj_a28* b)')
-    text = block(text, 'struct A2BDE0Key {', '// Compares two rotation keys:', '''struct A2BDE0BezRotKey {
-    Obj_a28 key;
-    float m_fValueX, m_fValueY, m_fValueZ;
-    float m_kInQuat[4], m_kOutQuat[4];
-};
-static_assert(sizeof(A2BDE0BezRotKey) == 64 && offsetof(A2BDE0BezRotKey, m_kInQuat) == 32 &&
-              offsetof(A2BDE0BezRotKey, m_kOutQuat) == 48);
-''')
-    # Keep the existing external signature for the original non-const entry.
-    text = edit(text, 'A2BDE0KeyEqual(kA, kB)', 'EqualRotationKey(kA.key, kB.key)')
-    for q in ('m_kInQuat', 'm_kOutQuat'):
+                'Object_ForwardCall_00a2d680(FnvRotationIO::Linear* a, FnvRotationIO::Linear* b)')
+    text = block(text, 'struct A2BDE0Key {', '// Compares two rotation keys:', '')
+    text = edit(text, 'Obj_a28* apObj', 'FnvRotationIO::Linear* apObj', 2)
+    text = edit(text, 'UHelper* key', 'FnvRotationIO::Bezier* key', 2)
+    text = edit(text, 'const A2BDE0BezRotKey&', 'const FnvRotationIO::TCB&', 2)
+    begin = text.index('bool BezRotKeyEqual(')
+    body = text[begin:text.index('\n}', begin)]
+    updated = body
+    for old, new in zip(('m_fValueX', 'm_fValueY', 'm_fValueZ'), ('tension', 'continuity', 'bias')):
+        updated = edit(updated, f'kA.{old} == kB.{old}', f'kA.{new} == kB.{new}')
+    text = edit(text, body, updated)
+    text = edit(text, 'A2BDE0KeyEqual(kA, kB)', 'EqualRotationKey(kA.base, kB.base)')
+    for i, q in enumerate(('m_kInQuat', 'm_kOutQuat')):
         text = edit(text, f'const_cast<NiBound&>(kA.{q}).Object_HasEqualFloatComponents(kB.{q})',
-                    f'FnvScene::EqualFour(kA.{q}, kB.{q})')
+                    f'FnvScene::EqualFour(kA.controls[{i}], kB.controls[{i}])')
     return FOUR + text
 
 
