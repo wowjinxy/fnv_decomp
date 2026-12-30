@@ -1,10 +1,10 @@
 'use strict';
 const NativePortboard = (() => {
-  const commit='3069b53244402db253b8bc3152a368646f268140';
+  const commit='d800548bfe670a5880c66a3e89387f9fd74428ce';
   const publishedCommit=commit;
   const repo='https://github.com/wowjinxy/fnv_decomp';
   const expected={
-    x86:{"commit":"3069b53244402db253b8bc3152a368646f268140","rows":112232,"unresolved":112232,"unresolved_occurrences":141704,"duplicates":0,"duplicate_occurrences":0,"startup_unresolved":733,"startup_duplicates":0},
+    x86:{"commit":"d800548bfe670a5880c66a3e89387f9fd74428ce","rows":112196,"unresolved":112196,"unresolved_occurrences":141662,"duplicates":0,"duplicate_occurrences":0,"startup_unresolved":731,"startup_duplicates":0},
     x64:{"commit":"e9636df5adcdb8de141bfeafe1528622df506a7b","rows":123549,"unresolved":122954,"unresolved_occurrences":159303,"duplicates":595,"duplicate_occurrences":1095,"startup_unresolved":1459,"startup_duplicates":16}
   };
   const count=n=>n.toLocaleString('en-US');
