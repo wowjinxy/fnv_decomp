@@ -126,8 +126,8 @@ int main() {
     assert(a.GetExteriorRadioReference() == &external && a.GetRadioStationRange() == 100.f);
     assert(a.GetRadioStationStaticPercent() == 50.f);
     Station sa{}, sb{};
-    sa.form = reinterpret_cast<BGSTalkingActivator*>(&a);
-    sb.form = reinterpret_cast<BGSTalkingActivator*>(&b);
+    sa.form = &a;
+    sb.form = &b;
     auto* pa = &sa;
     auto* pb = &sb;
     DAT_011dd554.AddTail(pa);

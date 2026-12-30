@@ -353,6 +353,7 @@ from x86_scene_calls import property_updates
 from x86_ni_allocation import ni_allocation
 from x86_bounded_copy import bounded_copy
 from x86_radio_dialogue import radio_dialogue
+from x86_radio_receivers import radio_receivers
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1901,6 +1902,7 @@ def port_source(source, relative, arch='x64'):
         result = ni_allocation(result, relative)
         result = bounded_copy(result, relative)
         result = radio_dialogue(result, relative)
+        result = radio_receivers(result, relative)
     return result
 
 
