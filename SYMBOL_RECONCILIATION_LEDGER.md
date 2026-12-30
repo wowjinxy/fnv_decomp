@@ -14962,3 +14962,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 native allocator checks passed: empty, nonempty, growing both buffers, separate size and capacity, borrowed world/cell/door pointers, endpoint sentinels and released storage. Radio creation and signals passed both modes. No claim of live station discovery.
 * 3,020 strict inputs: 110,726 -> 110,719 unresolved (139,603 mentions), no additions, 598 -> 591 startup (4,421 sections), zero duplicates. Six names reach definitions and the seventh converges onto the existing search blocker. CRT, RTTI and Gamebryo 14 passed. No eight-library input changed; previous 255 combinations clean. Still LNK1120. Next: path clear and reserve methods; keep the search dependency explicit.
   Link log SHA256: 9d1cfc03fa8b71c53fc4e69e8d43fb7d005a92f1f1efd7cf6284706438d3ab08.
+
+### 2026-12-30: Win32 explicit teleport path clear (vap145)
+
+* 00952DE8, 00952E14, 00952FE2 (marker +6F8h) and 006D4D7E use 006F4990 on the same two-array storage. Use PathingPath directly in the owner and both reconstructed callers. The map marker offset is asserted. Explicit clear releases spaces then doors via their actual array vtables (008454F0 -> 006A8500); element cleanup 0072BA80 has no side effects, endpoints are untouched. Other GlobalObject_00869f00 users remain separate.
+* 3 rebuilt units; no changes to other existing function bytes. /Od and /O2 allocator tests passed empty, grown, repeated clear, post-clear reuse, untouched endpoints and final destruction. Strict 3,020 inputs: 110,719 -> 110,717 unresolved (139,601 mentions), none added, zero duplicates, same 591 startup names and 4,421 visited sections. CRT, RTTI and Gamebryo 14 passed. No eight-library input changed; previous 255 combinations clean. Still LNK1120. Next: 00572380 point distance, including the other high-process consumers.
+  Link log SHA256: e00b124b15e308dbd9722c8c19322fb311d82cc0a39657b6e0946d238b7b8c51.

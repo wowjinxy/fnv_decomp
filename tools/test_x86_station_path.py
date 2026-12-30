@@ -22,6 +22,7 @@ class TESWorldSpace {};
 class TESObjectCELL {};
 class TESObjectREFR {};
 ''' + station[start:end] + r'''
+#include "fnv_win32_path_clear.inl"
 int main()
 {
     TESWorldSpace world;
@@ -38,6 +39,7 @@ int main()
         assert(!doors.pBuffer && !doors.iSize && !doors.SimpleArrayStorage);
         for (size_t i = 0x20; i != sizeof(slot); ++i) assert(slot[i] == 0x5c);
         if (!cycle) {
+            path->TeleportPath_Clear();
             path->~PathingPath();
             continue;
         }
@@ -68,6 +70,20 @@ int main()
             assert(spaces.GetAt(i).m_pContainingWorldspace == (i == 4 ? nullptr : &world));
         auto* nodes = spaces.pBuffer;
         auto* links = doors.pBuffer;
+        if (cycle == 2) {
+            path->Start.x = 17.0f;
+            path->End.z = 42.0f;
+            path->TeleportPath_Clear();
+            assert(!spaces.pBuffer && !spaces.GetSize() && !spaces.SimpleArrayStorage);
+            assert(!doors.pBuffer && !doors.iSize && !doors.SimpleArrayStorage);
+            assert(!FnvMemory::Size(nodes) && !FnvMemory::Size(links));
+            path->TeleportPath_Clear();
+            assert(path->Start.x == 17.0f && path->End.z == 42.0f);
+            nodes = spaces.pBuffer = spaces._Allocate(1);
+            spaces.SimpleArrayStorage = 1;
+            links = doors.pBuffer = doors._Allocate(1);
+            doors.SimpleArrayStorage = 1;
+        }
         path->~PathingPath();
         assert(!FnvMemory::Size(nodes) && !FnvMemory::Size(links));
     }
