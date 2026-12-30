@@ -46,10 +46,8 @@ def world_noise(s, path):
     s = edit(s, '    const char* TESWorldSpace_GetWaterNoiseTextureName() const;\n', '')
     s = edit(s, 'apWorldSpace->TESWorldSpace_GetWaterNoiseTextureName()',
              'reinterpret_cast<const FUN_00454b50_shell*>(apWorldSpace)->TESWorldSpace_GetWaterNoiseTextureName()', 2)
-    s = block(s, 'struct CanopySky : Sky\n', '    void CreateTextureImage(',
-              WATER + '\nstruct WorldTextureUpdate : TES\n{\n')
-    s = edit(s, 'extern WorldTextureUpdate* g_pWS458200TES;\n', '')
+    s = block(s, 'struct CanopySky : Sky\n', 'void __cdecl FUN_0058eeb0(WS458200_Quest*);', WATER + '\n')
     s = edit(s, 'g_pWS458200TES->GetSky()->SetColorData(',
              'reinterpret_cast<WorldWaterTextures*>(::g_TES->GetWaterSystem())->SetNoiseTexture(', 2)
-    s = edit(s, 'g_pWS458200TES->CreateTextureImage(', 'static_cast<WorldTextureUpdate*>(::g_TES)->CreateTextureImage(')
+    s = edit(s, 'g_pWS458200TES->CreateTextureImage(', '::g_TES->CreateTextureImage(')
     return HEADER + edit(s, 'void __cdecl BSShaderManager_SetUseNoiseMap(bool);\n', '')

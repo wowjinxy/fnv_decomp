@@ -30,6 +30,7 @@ struct TES {
     TESWaterSystem* pWaterSystem;
     unsigned pSky;
     TESWaterSystem* GetWaterSystem();
+    void CreateTextureImage(const char*, NiPointer<NiSourceTexture>&, bool, bool);
 };
 ''',
         STORAGE,
@@ -58,13 +59,12 @@ struct AutoMemContext {
 struct TESWaterSystem : WorldWaterTextures { unsigned next; };
 int loads;
 NiSourceTexture* result;
-struct WorldTextureUpdate : TES {
-    void CreateTextureImage(const char* p, NiPointer<NiSourceTexture>& slot, bool ok, bool archive) {
-        assert(!strcmp(p, "noise.dds") && ok && archive && !slot.m_pObject);
-        ++loads;
-        slot = result;
-    }
-} game;
+void TES::CreateTextureImage(const char* p, NiPointer<NiSourceTexture>& slot, bool ok, bool archive) {
+    assert(!strcmp(p, "noise.dds") && ok && archive && !slot.m_pObject);
+    ++loads;
+    slot = result;
+}
+TES game;
 TES* g_TES = &game;
 void update(TESWorldSpace* apWorldSpace) {
 ''',

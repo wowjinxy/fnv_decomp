@@ -14323,3 +14323,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: verify 004568C0 palette, search and creation
   dependencies before binding the remaining world image loader.
   Link log SHA256: f84c83dc6d6c5be268e3c5d8279eff7b6d3fd5f1873c7eba24556416f1621b21.
+
+### 2026-12-29: Win32 TES texture-image startup path
+
+* Bound 004568C0 via the NiPointer<NiSourceTexture> specialization.
+  28 calls in eight objects (437F90, 4B7660, 6149B0, 655320, 6558B0,
+  78A3E0, 796100, 7CBAF0, 81FC70) and two TES calls at 45836A and
+  45A6D3. 30 calls after rebuilding; loader returns with ret 10h.
+  Of 1,960 surviving named bodies none changed bytes; only those two
+  TES call targets changed after comparing generated string contents.
+* A61B90 / A61920 transfer one already-retained cache reference. Use
+  FileFinder::Exist (456A20), NiSourceTexture::Create (A5FD70, shared
+  011A9598 prefs 6/3/2), A61C50 and text-first 5B5E40. Both AF4170
+  prefixes matched PC literals at 010A4334 and 010A433C.
+* /Od and /O2 texture_image passed with production lookup, insertion,
+  path normalization, lock and cache release; controlled file presence,
+  warning, archive-entry resolution and texture creation. This is not an
+  on-device load. world_noise, texture_purge, game_variants and
+  render_targets passed both modes. CRT, 60 RTTI and Gamebryo 14 passed.
+* 12 units rebuilt; BSSystem and BSShader archived. 192 of 255 subsets
+  improved; no additions or duplicates. Eight libraries 5,136 -> 5,133;
+  combined 5,029 -> 5,026. Strict Win32 link (3,020 inputs) 111,663 ->
+  111,651 names, 140,920 -> 140,898 mentions and 611 -> 610 startup;
+  no additions or duplicates; LNK1120 remains. Next: bind the remaining
+  verified 011DEA10 receivers and check encounter zone level calculation.
+  Link log SHA256: c0968374970974a6d10679f1b5f6280b1629cb65005e11f9a96f78db7cf7ae4d.
