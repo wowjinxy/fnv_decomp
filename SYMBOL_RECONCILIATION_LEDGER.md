@@ -14441,3 +14441,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: 00893340 caller unification, specifically
   008A6A40 door callbacks and 00573800 movement dependencies.
   Link log SHA256: 3c301bb701642d81cee5e5fa7aec1703c66823f16769f39ffa76782ce08d95bc.
+
+### 2026-12-30: Win32 package door actions and lock records (vap99)
+
+* Bind Actor::RefreshPackageState (008A6A40) to the two original LowProcess
+  callbacks and the typed area walk. Preserve both position queries per visit,
+  lock priority, the location gate and the process reload after callbacks.
+  Win32 object slots match the PC (22C, 1F4, 13C, 1BC, 1C0).
+* Use the checked 20-byte lock payload for local creation, copying, spell,
+  key and door reads. Lookup/notification check only the adjacent door;
+  record search recurses. SetLockData replaces the payload, not the entry.
+  Preserve the original constructor writes and modified flag 1000 at slot 48.
+* Nine compiled objects, unchanged bytes for same-named existing routines.
+  test_x86_package_doors.py /Od and /O2: 2,048 flag/state combinations,
+  callback process replacement, linked locks, reuse, creation and replacement.
+  Neither test is an in-game trial. No modular inputs changed. Gamebryo base,
+  60 RTTI descriptors and 4,001 runtime initializers passed.
+* Strict 3,020 inputs: 111,550 -> 111,512 unresolved (-38, none added),
+  140,711 mentions, 0 duplicates, 603 startup (unchanged). Still LNK1120.
+  Next: connect 00893340 InitPackageLocations and check its move dependencies.
+  Link log SHA256: 577b09e2fab78bd535a8c661c7a90eb2030d85aa43f543b7e9f75f74f7e25053.
