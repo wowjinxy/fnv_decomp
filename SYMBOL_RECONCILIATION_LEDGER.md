@@ -15692,3 +15692,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Next: restore quaternion derived controls before
   registering the NiRotData loader.
   Link log SHA256: acd665641b1df2983812c3f822f762db430c0eed25d2469e2e80b1a08a885c97.
+
+### 2026-12-30: Win32 rotation controls and quaternion math (vap198)
+
+* 00A28AB0 and 00A2D670 correct adjacent signs before clamping W;
+  00A28DC0 and 00A2C130 skip singletons. Rebind the five registration
+  slots and four insertion callers confirmed at A29079, A2AD59, A2C2D9,
+  A2D7E9. 00A6DD50 uses -1/4 and a conjugate, not an inverse norm.
+  00A2BEB0 stores outgoing then incoming controls at +32/+48. Share
+  00A2BCF0 with the transform path. Preserve existing Euler ownership.
+* Seven units. COFF confirmed 5 + 4 bindings. /Od and /O2 tested sign
+  order, singletons, nonuniform TCB controls with all three parameters
+  nonzero, Bezier endpoints, eight I/O modes and accumulated transforms.
+  CRT checks, 100 descriptors, both input sets and Gamebryo 14 clean.
+* Strict link vs vap197b: 109,588 -> 109,563 unresolved (-25, none
+  added), 137,754 mentions, no duplicates and same 543 startup blockers.
+  LNK1120 remains. Next: register NiRotData, replace nistream's older
+  factory and preserve the separate range and endpoint operations.
+  Link log SHA256: 61f3df64979d4f85f5d18cff928fcea7daaf8941f9316ed85edb237ea53368be.

@@ -271,6 +271,60 @@ void checkPositionIO()
     std::puts("Win32 position and rotation IO: eight modes, cookie, strides, full copy and truncated read passed");
 }
 
+void checkRotationControls()
+{
+    using namespace FnvKeys;
+    auto fill = [](unsigned slot) {
+        return reinterpret_cast<decltype(&FnvRotation::Fill)>(registry.functions[FnvKeys::Fill][slot]);
+    };
+    for (unsigned slot : {12u, 13u, 17u})
+    {
+        FnvRotationIO::Linear keys[] = {{1, {2, 1, 0, 0}}, {2, {1, -1.5f, 0, 0}},
+                         {3, {-1, 1.5f, 0, 0}}, {4, {0, -1, 0, 0}}};
+        fill(slot)(keys, 4, sizeof(*keys));
+        // If W is clamped before correcting signs, key 1 flips incorrectly.
+        assert(keys[0].rotation[0] == 1 && keys[1].rotation[0] == 1);
+        assert(keys[2].rotation[0] == 1 && keys[2].rotation[1] == -1.5f);
+        assert(keys[3].time == 4 && keys[3].rotation[1] == -1);
+        keys[0].rotation[0] = -3;
+        fill(slot)(keys, 1, sizeof(*keys));
+        assert(keys[0].rotation[0] == -1);
+    }
+    FnvRotationIO::Bezier bez[3]{};
+    FnvRotationIO::TCB tcb[3]{};
+    bez[0].base.rotation[0] = tcb[0].base.rotation[0] = 2;
+    bez[0].intermediate[1] = tcb[0].controls[1][2] = 9;
+    fill(14)(bez, 1, sizeof(*bez));
+    fill(15)(tcb, 1, sizeof(*tcb));
+    assert(bez[0].base.rotation[0] == 2 && tcb[0].base.rotation[0] == 2);
+    assert(bez[0].intermediate[1] == 9 && tcb[0].controls[1][2] == 9);
+    // For rotations about a single axis, quaternion multiplication
+    // adds half-angles. Use that independent scalar result for the controls.
+    float angle[] = {0.f, .4f, .7f}, time[] = {0.f, 1.f, 4.f};
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        FnvRotationIO::Linear k{time[i], {std::cos(angle[i]), 0, 0, std::sin(angle[i])}};
+        bez[i].base = tcb[i].base = k;
+    }
+    tcb[1].tension = .25f;
+    tcb[1].continuity = .2f;
+    tcb[1].bias = -.1f;
+    fill(14)(bez, 3, sizeof(*bez));
+    fill(15)(tcb, 3, sizeof(*tcb));
+    auto expect = [](const float* q, float halfAngle) {
+        assert(std::fabs(q[0] - std::cos(halfAngle)) < 2e-6f);
+        assert(q[1] == 0.f && q[2] == 0.f && std::fabs(q[3] - std::sin(halfAngle)) < 2e-6f);
+    };
+    expect(bez[0].intermediate, -.1f);
+    expect(bez[1].intermediate, .425f);
+    expect(bez[2].intermediate, .775f);
+    expect(tcb[0].controls[0], -.2f);
+    expect(tcb[1].controls[0], .31525f);
+    expect(tcb[1].controls[1], .407625f);
+    expect(tcb[2].controls[1], .85f);
+    std::puts("Win32 rotation controls: sign, clamp, singletons, Bezier and nonuniform TCB passed");
+}
+
 void checkPositionData()
 {
     assert(NiStream::RegisterObjectLoader("NiPosData", NiPosData_CreateObject) == 0);
@@ -2078,6 +2132,7 @@ int main()
     checkColorBlend();
     checkColorData();
     checkPositionIO();
+    checkRotationControls();
     checkPositionData();
     checkRotationBlend();
     checkTransformStorage();

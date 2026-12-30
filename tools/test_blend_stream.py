@@ -93,6 +93,11 @@ def run(reuse_headers, sources=None, mode='Od'):
                                                  '::Allocate]', '::Copy]', '::Delete]'))]
     if len(rotations) != 28:
         raise ValueError('Check rotation track registry')
+    fills = [line for line in unit(CRT).splitlines()
+             if 'FnvKeys::registry.functions[FnvKeys::Fill]' in line and 'FnvRotation::' in line]
+    if len(fills) != 5:
+        raise ValueError('Check rotation fill callbacks')
+    rotations.extend(fills)
     for address, key_mode in (('a2aa50', 1), ('a28620', 2), ('a2baa0', 3), ('a2d5b0', 5)):
         body = callbacks.split('// @fnv 0x00' + address)[1].split('\n}')[0]
         first = body.split('(int ')[1].split(',')[0]
@@ -133,6 +138,9 @@ def run(reuse_headers, sources=None, mode='Od'):
         excerpt('tools/x64/fnv_position_insert.inl', 'void __cdecl NiBezPosKey_FillDerivedVals(', '\n}'),
         'static void RegisterTestPositions() {', *positions, '}',
         '#include "fnv_win32_rotation_io.inl"',
+        '#include <fnv_asm_helpers.h>', '#include "fnv_win32_rotation_fill.inl"',
+        unit(QUAT)[unit(QUAT).index('// @fnv 0x00a6dd50'):unit(QUAT).index('// @fnv 0x00a6e1f0')],
+        function(unit('src/staging/blk_00a80000_o2.cpp'), 'NiQuaternion __cdecl NiQuaternion_Exp('),
         'static void RegisterTestRotations() {', *rotations, '}',
     ]), encoding='latin1')
     # Compile the production interpolator separately from its unrelated VATS neighbor.
