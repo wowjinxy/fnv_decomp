@@ -14929,3 +14929,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2 passed isolated null and 128 topic combinations including script arguments, daily transfer and target choice, plus radio access, receiver and subtitle checks. Not a live script or game startup. Re-checked generated files against compiler inputs.
 * Six units. Strict 3,020 inputs: 110,797 -> 110,779 unresolved (139,683 mentions), 601 -> 600 startup (4,410 sections), none added, zero duplicates. CRT, RTTI and Gamebryo 14 clean, no eight-library inputs changed (prior 255 clean). Still LNK1120. Next inspect the talking activator station list and 00837060 conversation ownership separately.
   Link log SHA256: 613ad2f2d616b16280b24b0cbe58fa2028b5ebc56bacbe3cdee7cba0daadc036.
+
+### 2026-12-30: Win32 talking activator station registry (vap141)
+
+* All five PC references to 011C8264 are the 00F44AA0 / 00FCA070 initializer and destructor, 004FF150 add, 004FF190 clear, and 004FF1A0 find. Converted the existing CRT slot in place to the single typed eight-byte list. Both rebuilt registration and exit callbacks point at that owner and use the TESObjectREFR pointer list constructor/destructor.
+* 0055D78E tests reference initialization (bit 8); 0055D7A4/AA/BD read the base object, check type 16h and add. Preserve the repeated check in Add (004FEDC0 -> 004011D0, flags +8 mask 20000h). 0045E048 clears stations ahead of marker cleanup. Verified call targets and unchanged add, find and data-clear instruction bytes. Map menu 0079BEA0 uses a different temporary list; not changed.
+* /Od and /O2 passed all 32 flag positions, initialized/null rejection, three non-owning add/clear cycles including duplicates, default objects, creation, receivers, signals and shutdown. Updated the old shutdown harness to compile the actual station constructor. No playback or boot claimed.
+* Four units. Strict 3,020 inputs: 110,779 -> 110,773 unresolved (139,677 mentions), 600 -> 599 startup (4,410 sections), none added and zero duplicates. CRT, RTTI, Gamebryo 14 clean. No eight-library source units changed (prior 255 clean). Still LNK1120. Next: verify 00837060 and both station slots before connecting its remaining callers.
+  Link log SHA256: a8f20ff2368d95c5a2aaa7cb2178931d96bf8a14b2a857a8897fb19df1c09449.

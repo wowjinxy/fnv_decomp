@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import subprocess
 
 from build_x64 import ROOT, find_msvc
+from test_x86_actor_stop import method
 from x64_sources import port_source
 
 
@@ -14,6 +15,7 @@ def main():
     radio = port_source((ROOT / unit).read_text(encoding='latin1'), unit, 'x86')
     start = radio.index('void FalloutRadio::RefreshRadioReceivers(bool')
     end = radio.index('// @fnv 0x00832ad0', start)
+    constructor = method(radio, 'FalloutRadio::RadioStationState::RadioStationState()')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     bodies = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
     with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
@@ -21,7 +23,8 @@ def main():
         header = 'include/FalloutRadio.h'
         (temp / 'FalloutRadio.h').write_text(
             port_source((ROOT / header).read_text(encoding='latin1'), header, 'x86'), encoding='latin1')
-        (temp / 'radio_test_inputs.inl').write_text(bodies + '\n' + radio[start:end], encoding='latin1')
+        (temp / 'radio_test_inputs.inl').write_text(
+            '\n'.join([bodies, constructor, radio[start:end]]), encoding='latin1')
         for opt in ('/Od', '/O2'):
             image = temp / ('radio-' + opt[1:] + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/Zc:sizedDealloc-', opt,
