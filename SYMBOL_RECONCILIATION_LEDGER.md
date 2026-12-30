@@ -15008,3 +15008,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Win32 /Od and /O2 real search and tasklet pool with synthetic neighbors: initial/failed routes, restrictions 2/3, ties, hash collisions, cheaper update, cycle abort, array growth/shrink, order, strict 64K expansion boundary and cache reuse/release. Scrap manager, location, distance, path entry, station storage and radio tests passed. Not a world enumeration or gameplay test.
 * Seven objects rebuilt outside the eight archives. Strict 3,020 inputs: 110,675 -> 110,618 unresolved, 139,507 -> 139,437 mentions, 591 -> 588 six-edge startup stops. No new names or duplicates. CRT, RTTI and independent Gamebryo 14 passed. Still LNK1120; next inspect remaining startup entries and actual cell/world enumeration dependencies.
   Link log SHA256: aed6e9b282dd65a7d64a571aa0b95ed3fb7e3a7514082319dd75fcdd1778f131.
+
+### 2026-12-30: Win32 raw navmesh and biped model accessors (vap152)
+
+* 0068F320 reads uiFlags & 0x10 (+8). The seven typed flag reads include three in 006DD6F0. 0068F460 +92 calls 0068F2E0, not the owning 0069AD00: clear the raw output for disabled meshes, otherwise borrow +54 and return whether non-null. Kept the separate managed path intact.
+* Fourteen static overload calls in eleven units correspond to 00480DB0 (including two builds of 006047C0). Both new typed entries pass their input unchanged to the existing const TESForm* method. Compiled 00401170 checks the type byte; native body selects 18/60 -> +70 and 1A -> +68 (hex), no RTTI or global aliases. Other local views left out.
+* All 16 objects compiled. 1,426 common C++ bodies byte-identical; only the portal target changed aside from 256 local string-label relocations with identical data. Win32 /Od and /O2 tests passed: 256 flag patterns x loaded/empty through the real matching-edge logic with synthetic triangles; all byte IDs and null through real overloads with fixture base layouts. CRT, RTTI and Gamebryo 14 passed. No modular archive sources changed.
+* Strict 3,020 inputs: 110,618 -> 110,613 unresolved, 139,437 -> 139,420 mentions, 588 -> 586 startup. No new names or duplicates. Still LNK1120. Next: verify remaining startup controller and Gamebryo particle construction against base-class layouts and vtables.
+  Link log SHA256: 909a180bda14b1d6acae6ba8a03ab36a64071884a158a40de37cccf0d48bb9c8.
