@@ -425,6 +425,7 @@ from x86_text_keys import text_keys
 from x86_light_types import light_types
 from x86_light_lifecycle import light_lifecycle
 from x86_light_controllers import light_controllers
+from x86_range_node import range_node
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2046,6 +2047,13 @@ def port_source(source, relative, arch='x64'):
         result = light_types(result, relative)
         result = light_lifecycle(result, relative)
         result = light_controllers(result, relative)
+        result = range_node(result, relative)
+        if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
+            from x86_doors import edit as edit_pixel_loader
+            result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',
+                                      'NiObject* __cdecl CreateSpawnedPixelData();')
+            result = edit_pixel_loader(result, 'FUN_00a64900("NiPixelData", CreateSpawnedPixelData);',
+                                      'NiStream::RegisterObjectLoader("NiPixelData", CreateSpawnedPixelData);')
     return result
 
 

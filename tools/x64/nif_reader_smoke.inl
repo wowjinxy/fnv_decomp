@@ -19,7 +19,22 @@ struct NifInput final : NiBinaryStream {
 static void CheckNifReader()
 {
     const auto before = NiRefObject::ms_lObjectCount;
+#if defined(_M_IX86)
+    assert(!NiStream::RegisterObjectLoader("NiPixelData", CreateSpawnedPixelData));
+    {
+        auto* empty = static_cast<NiPixelData*>(CreateSpawnedPixelData());
+        assert(empty->GetRTTI() == &NiPixelData::ms_RTTI && empty->GetRefCount() == 0);
+        assert(!empty->m_spPalette.value && !empty->m_pucPixels && !empty->m_puiWidth);
+        assert(!empty->m_puiHeight && !empty->m_puiOffsetInBytes);
+        assert(!empty->m_uiMipmapLevels && !empty->m_uiPixelStride && !empty->m_uiFaces);
+        assert(empty->m_uiRevID == 1);
+        empty->IncRefCount();
+        empty->DecRefCount();
+        assert(NiRefObject::ms_lObjectCount == before);
+    }
+#else
     assert(!NiStream::RegisterObjectLoader("NiPixelData", []() -> NiObject* { return new NiPixelData; }));
+#endif
     assert(!NiStream::RegisterObjectLoader("NiPalette", NiPalette_CreateObject));
     {
         NiNIFImageReader nif;

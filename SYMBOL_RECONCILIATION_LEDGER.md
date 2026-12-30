@@ -15989,3 +15989,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Light controller factories still need native virtuals;
   these descriptor and payload tests do not establish factory behavior.
   Link log SHA256: 8030e2449d8bbfa63ad451bfd0e829ec61a4912961cd7a8bef3a9f22dd8f3a8e.
+
+### 2026-12-30: Win32 range-node virtuals and pixel-data registration (vap214)
+
+* C45220/C452F0 consume and emit Min, Max and Current as bytes. The
+  load path evaluates the third byte via C455A0, which does not store
+  it in +AD. Preserve the hidden flag update before notifying 01202E08.
+  C45380 compares AE/AF/AD only after NiNode. C454C0 prints Enabled
+  as well. C45670 sorts parsed endpoints before narrowing. Parent link
+  and registration forward to NiNode. C43B6A and C5F217 both call
+  the two-string formatter A7D5E0; use the shared C++ declaration.
+* A89F71 registers A7C3F0 under NiPixelData. Use the existing typed
+  factory and 74-byte object, rev ID +68. The Win32 NIF test now uses
+  the real factory instead of a test lambda; the x64 path is unchanged.
+* Three units rebuilt. /Od and /O2 tests passed range suffixes, all
+  levels, visibility changes, serialized bytes, equality and viewer
+  order, pixel construction/release, NIF roundtrip and image codecs.
+  CRT, 119 descriptors, independent Gamebryo 14 and both link sets
+  (3020 inputs each) verified. This does not exercise game startup.
+* Strict vs vap213: 109,263 -> 109,254 missing (-9, none added),
+  137,298 mentions, zero duplicates. Startup 520 -> 512 (-8, none
+  added). Still LNK1120. Next: range-node RTTI and construction.
+  Link log SHA256: 0720bf3747c979f5e6f8599f3cd4bb5d1c38b6c09e9f86e9d98f182530a28516.

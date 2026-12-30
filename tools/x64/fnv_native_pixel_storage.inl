@@ -112,4 +112,11 @@ void NiPixelData::DeleteThis() { delete this; }
 
 unsigned char* NiPixelData::GetPixels() { return m_pucPixels ? Pixels() : nullptr; }
 
-void* CreateSpawnedPixelData() { return new NiPixelData; } // see PC loader registration
+#if defined(_M_IX86)
+// A7C3F0, registered at A89F71. A64900 accepts an NiObject* loader.
+static_assert(sizeof(NiPixelData) == 0x74);
+static_assert(offsetof(NiPixelData, m_uiRevID) == 0x68);
+NiObject* __cdecl CreateSpawnedPixelData() { return new NiPixelData; }
+#else
+void* CreateSpawnedPixelData() { return new NiPixelData; }
+#endif
