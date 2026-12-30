@@ -403,6 +403,95 @@ void checkRotationSampling()
     std::puts("Win32 rotation sampling: callbacks, cache, insertion and WXYZ accumulation passed");
 }
 
+void checkQuaternionInterpolator()
+{
+    assert(NiStream::RegisterObjectLoader("NiQuaternionInterpolator", CreateNiQuaternionInterpolator) == 0);
+    NiStream stream;
+    stream.m_uiNifFileVersion = 0x14020007;
+    for (unsigned mode : {1u, 2u, 3u, 4u, 5u})
+    {
+        NiPointer<NiObject> owner(CreateNiQuaternionInterpolator());
+        auto* p = static_cast<NiQuaternionInterpolator*>(owner.m_pObject);
+        NiKeyBasedInterpolator* channel = p;
+        assert(p->GetRTTI() == &NiQuaternionInterpolator::ms_RTTI && channel->IsQuaternionValueSupported());
+        assert(!channel->ChannelPosed(0) && channel->GetKeyChannelCount() == 1 && channel->ChannelContent(0) == 2);
+        float first = 7, last = 8;
+        channel->GetInterpolatorTimeRange(first, last);
+        assert(!first && !last && !channel->GetColorKeyCount(0) && !channel->GetChannelKeys(0));
+        NiQuaternion q(1, 2, 3, 4);
+        assert(!channel->UpdateQuaternion(1, nullptr, q) && q.m_fW == 1 && p->m_fLastTime == -FLT_MAX);
+        assert(!channel->UpdateQuaternion(-FLT_MAX, nullptr, q) && q.m_fW == -FLT_MAX && q.m_fZ == -FLT_MAX);
+        p->m_kQuaternionValue.m_fZ = 9;
+        assert(channel->ChannelPosed(0) && channel->UpdateQuaternion(0, nullptr, q) && q.m_fZ == 9);
+        p->m_spQuaternionData = new NiRotData;
+        channel->Collapse();
+        assert(!p->m_spQuaternionData.m_pObject && !channel->ChannelPosed(0));
+        NiPointer<NiRotData> data(new NiRotData);
+        Bytes record;
+        put(record, mode == 4 ? 1u : 3u);
+        put(record, mode);
+        if (mode == 4)
+        {
+            for (float t : {0.f, -1.f, 1.f})
+            {
+                put(record, 2u);
+                put(record, 1u);
+                for (float v : {t, 0.f, t + 3.f, 0.f})
+                    put(record, v);
+            }
+        }
+        else
+            for (float t : {0.f, 1.f, 3.f})
+            {
+                for (float v : {t, 1.f, 0.f, 0.f, 0.f})
+                    put(record, v);
+                if (mode == 3)
+                    for (float v : {0.f, 0.f, 0.f})
+                        put(record, v);
+            }
+        transfer(stream, *data, record, false, unsigned(record.size()));
+        p->m_spQuaternionData = data;
+        channel->GetInterpolatorTimeRange(first, last);
+        assert(first == (mode == 4 ? -1.f : 0.f) && last == (mode == 4 ? 4.f : 3.f));
+        assert(channel->GetColorKeyCount(0) == data->m_uiNumKeys && channel->ChannelType(0) == mode);
+        assert(channel->GetChannelKeys(0) == reinterpret_cast<NiAnimationKey*>(data->m_pkKeys));
+        assert(channel->GetColorKeySize(0) == data->m_ucKeySize && !channel->ChannelPosed(0));
+        assert(channel->UpdateQuaternion(1.5f, nullptr, q) && q.m_fW > .998f && p->m_fLastTime == 1.5f);
+        assert(p->m_uiLastIdx == (mode == 4 ? 0 : 1));
+        NiPointer<NiObject> deep;
+        p->ResolveObjectPointer(deep);
+        auto* loaded = static_cast<NiQuaternionInterpolator*>(deep.m_pObject);
+        assert(loaded && loaded->m_spQuaternionData.m_pObject != data.m_pObject && p->IsEqual(loaded));
+        CloneTestTable map;
+        CloningProcess ctx{&map};
+        NiPointer<NiObject> copy(p->MakeClone(ctx));
+        auto* shared = static_cast<NiQuaternionInterpolator*>(copy.m_pObject);
+        assert(map.allocated == 1 && shared->IsEqual(p) && shared->m_fLastTime == -FLT_MAX);
+        assert(shared->m_spQuaternionData.m_pObject == data.m_pObject && shared->m_uiLastIdx == p->m_uiLastIdx);
+        if (mode != 4)
+        {
+            NiPointer<NiInterpolator> range(p->CloneForTimeRange(1.f, 2.f));
+            auto* slice = static_cast<NiQuaternionInterpolator*>(range.m_pObject);
+            assert(slice->m_spQuaternionData.m_pObject != data.m_pObject && slice->m_uiLastIdx == 0);
+            assert(slice->GetColorKeyCount(0) == 1);
+            slice->Collapse();
+            assert(slice->ChannelPosed(0) && slice->m_kQuaternionValue.m_fW == 1.f);
+            auto* raw = reinterpret_cast<char*>(data->m_pkKeys);
+            auto& w = *reinterpret_cast<float*>(raw + data->m_ucKeySize + 4);
+            w = -1.f;
+            channel->Collapse();
+            assert(p->m_spQuaternionData.m_pObject == data.m_pObject);
+            w = 1.f;
+        }
+        channel->Collapse();
+        assert(channel->ChannelPosed(0) == (mode == 1 || mode == 5));
+        assert(p->m_fLastTime == 1.5f && p->m_uiLastIdx == (mode == 4 ? 0 : 1));
+    }
+    NiStream::UnregisterObjectLoader("NiQuaternionInterpolator");
+    NiStream::UnregisterObjectLoader("NiRotData");
+    std::puts("Win32 rotation interpolator: factory, cache, five ranges, clones and collapse passed");
+}
+
 void checkRotationData()
 {
     assert(NiStream::RegisterObjectLoader("NiRotData", NiRotData_CreateObject) == 0);
@@ -2293,6 +2382,7 @@ int main()
     checkEulerRange();
     checkRotationData();
     checkRotationSampling();
+    checkQuaternionInterpolator();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

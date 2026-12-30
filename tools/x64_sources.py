@@ -414,6 +414,7 @@ from x86_rotation_io import rotation_io
 from x86_rotation_fill import rotation_fill
 from x86_rotation_data import rotation_data
 from x86_rotation_sample import rotation_sample
+from x86_rotation_interp import rotation_interp
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2024,6 +2025,7 @@ def port_source(source, relative, arch='x64'):
         result = rotation_fill(result, relative)
         result = rotation_data(result, relative)
         result = rotation_sample(result, relative)
+        result = rotation_interp(result, relative)
     return result
 
 

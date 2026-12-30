@@ -15748,3 +15748,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, zero duplicates, same 542 startup blockers. LNK1120
   remains. Next: NiQuaternionInterpolator factory and cache semantics.
   Link log SHA256: 18b65b33e042ed545ad9117a9873cc25ae9d9b9ded22bf12fcf1a4c654dadc58.
+
+### 2026-12-30: Win32 NiQuaternionInterpolator startup factory (vap201)
+
+* PC A48D70, table 010986F4: 36 bytes, WXYZ at +12, NiRotData at
+  +28, cached index +32. FB4FE0 descriptor 011F3F60; inherit LinkObject.
+  A48C80 writes cache hits even for invalid values. A48820 compares all
+  four floats including sign, skips Euler and nonconstant spline tracks.
+  The Euler time-range query expects three populated axes like A48AC0.
+* Three rebuilt units. Verified registration, sampler and clone relocations.
+  /Od and /O2 tested all five modes, invalid cache paths, Euler min/max,
+  ordinary shared clone, independent stream copy, clipped ranges and
+  collapse. CRT, 102 descriptors, Gamebryo 14 and both input sets clean.
+* Strict link vs vap200: 109,522 -> 109,506 unresolved (-16, none added),
+  137,685 mentions, zero duplicates, startup 542 -> 541 (factory removed,
+  none added). LNK1120 remains. Next: A4E040 is registered by A2DACD
+  and A2DC20 for NiKeyframeData and NiTransformData respectively.
+  Link log SHA256: 8c3bff0cccd3033c55e4c358e148e32e64b0d798dfa3c517ff18bf8b584707ca.

@@ -64,7 +64,7 @@ def run(reuse_headers, sources=None, mode='Od'):
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
              SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM,
              COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp',
-             COLOR_INTERP, COLOR_KEY, POSITION_DATA)
+             COLOR_INTERP, COLOR_KEY, POSITION_DATA, ANIM + 'niquaternioninterpolator.cpp')
     if not reuse_headers:
         # The two generated test units include this local header through
         # extracted bodies, outside the source tree's include traversal.
@@ -235,7 +235,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         '#include "fnv_win32_quat_math.inl"',
         function(unit(ANIM + 'niblendaccumtransforminterpolator.inl'),
                  'void NiBlendAccumTransformInterpolator::ClearAccumulatedTransform('),
-        excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
+        '#include "fnv_invalid_rotation.h"', '#include "NiQuaternionInterpolator.h"',
     ]
     (OUT / 'blend_stream_bodies.inl').write_text(
         '\n'.join(constants) + '\n' + selected_bodies(ROOT, PARTS), encoding='latin1')
