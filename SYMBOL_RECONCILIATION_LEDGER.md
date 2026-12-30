@@ -13517,3 +13517,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   or duplicates. Still LNK1120. Next: verify 005FD850 faction
   reciprocity against 0048C1B0 and 0048C220 before connecting startup.
   Link log SHA256: c06cbd7c7cc4398b65fca979513e648b1898d45d63ff4d9b14b19f04b16b81d5.
+
+### 2026-12-29: Win32 startup - faction reactions
+
+* 00464CBA -> 005FD850 uses list +88, the reaction component at
+  +24 and its list at +4. Check form type 8 before downcasting.
+  Preserve all seven +130 name reads (including 005FD93F), five
+  IDs, and the warning before setting the reverse side to FRIEND.
+  0048C1B0 and 0048C220 stop at the first hole; the validation
+  loops continue. 005FD430 marks change 4 after the setter.
+* One 12-byte XNAM record and list across load, save and validation.
+  005A6B10 swaps three words independently. Shared list instantiation
+  in BSCore. All previously matching object bodies retained their
+  instruction bytes. The private validator is now the global caller's
+  target. /Od and /O2 passed faction tests including duplicate targets,
+  missing reactions, warnings, padding-free endian round trip and
+  modification order; topic setup, compile lists and file startup passed.
+* All 255 Bethesda combinations retain their missing sets and 0
+  duplicates (eight 5,141; combined 5,034). CRT, RTTI and Gamebryo
+  14-provider standalone 0/0 passed. Strict 3,020 inputs: 112,181 ->
+  112,159 unresolved (141,646 -> 141,623 mentions), 729 -> 728
+  startup; no additions or duplicates. Still LNK1120. Next: verify
+  00464CE1 -> 008D50E0 progression reset and its XP settings.
+  Link log SHA256: 47cd50e0971ea22ad683e2ab966caaaacb9ed8dbebc37d3b347c64ad1d8b5da9.
