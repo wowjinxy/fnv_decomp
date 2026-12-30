@@ -105,6 +105,40 @@ static_assert(sizeof(RadioUpdateState) == sizeof(FalloutRadio::RadioStationState
         s = edit(s, 'pStation->station.' + name + '(', 'pStation->station.' + target + '(', count)
     s = edit(s, '((RadioUpdateAudio*)::BSAudio_QInstance())->FUN_0063d040()',
              '::BSAudio_QInstance()->GetSynchTime()', 6)
+    # 008331C0 and 00834260 use the same 00453A70 audio singleton and
+    # the same by-value AD7550/AD7480 handle factories. The pointer in
+    # the third filename argument is either the selected form or null.
+    s = block(s, 'struct Manager\n{\n    BSSoundHandle BSAudio_GetSoundHandleByEditorName(',
+              'struct UI\n', '')
+    s = edit(s, 'BSAudio_QInstance()->FUN_00ad7ae0()', '::BSAudio_QInstance()->GetMusicVolume()', 2)
+    for receiver, name_count in (('BSAudio_QInstance()->', 3),
+                                 ('((RadioUpdateAudio*)::BSAudio_QInstance())->', 1)):
+        s = edit(s, receiver + 'BSAudio_GetSoundHandleByEditorName(',
+                 '::BSAudio_QInstance()->GetSoundHandleByEditorID(', name_count)
+        s = edit(s, receiver + 'BSAudio_GetSoundHandleByFilename(',
+                 '::BSAudio_QInstance()->GetSoundHandleByFilePath(', 2)
+    s = edit(s, '''    void BSAudio_GetListenerPosition(RadioUpdateVec3*);
+    unsigned int FUN_0063d040();
+    BSSoundHandle BSAudio_GetSoundHandleByEditorName(const char*, unsigned int);
+    BSSoundHandle BSAudio_GetSoundHandleByFilename(const char*, unsigned int, RadioUpdateSnd*);''',
+             '    void BSAudio_GetListenerPosition(RadioUpdateVec3*);')
+
+    # Literal operands of 008331C0. The qword multiplier at 0101FFA0
+    # is the double representation of single-precision 0.1, not 0.1.
+    s = edit(s, '''extern const double DAT_01017a40, DAT_0101ffa0;
+extern const float DAT_010162c0, DAT_01016264;
+extern const char DAT_0107ce80[], DAT_0107ce44[], DAT_0107ce34[], DAT_0107ce2c[], DAT_0107ce20[], DAT_0101996c[];''',
+             r'''static constexpr double DAT_01017a40 = 100.0, DAT_0101ffa0 = 0.1f;
+static constexpr float DAT_010162c0 = 2.0f, DAT_01016264 = 0.75f;
+static constexpr char DAT_0107ce80[] = "UIRadioSignalLost";
+static constexpr char DAT_0107ce44[] = "Interface\\Icons\\Message Icons\\glow_message_radio_tower.dds";
+static constexpr char DAT_0107ce34[] = "UIRadioStaticLP";
+static constexpr char DAT_0107ce2c[] = ".wav";
+static constexpr char DAT_0107ce20[] = "data\\sound\\";
+static constexpr char DAT_0101996c[] = "%s%s";''')
+    s = edit(s, 'static const char radioUpdateStaticSound[] = "UIRadioStaticLP";', '')
+    s = edit(s, 'GetSoundHandleByEditorID(radioUpdateStaticSound,',
+             'GetSoundHandleByEditorID(RadioUpdate::DAT_0107ce34,')
 
     s = block(s, 'struct RadioSub\n', 'extern RadioState* g_011dd42c;', '''
 struct RadioState
