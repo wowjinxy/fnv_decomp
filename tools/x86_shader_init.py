@@ -25,7 +25,7 @@ static_assert(offsetof(GameTimerRecord, iLastTime) == 0x14);
 
 ''')
         text = block(text, 'float BSShaderManager_CalculateTime(int aiMode)',
-                     'extern int DAT_011f638c;', '''float BSShaderManager_CalculateTime(int aiMode)
+                     'int DAT_011f638c = 0;', '''float BSShaderManager_CalculateTime(int aiMode)
 {
     switch (aiMode)
     {

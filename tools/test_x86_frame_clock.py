@@ -7,6 +7,7 @@ def run():
     ui = source('src/bsmenu/xuserinterface.cpp')
     main = source('src/fallout/misc/main.cpp')
     timer = source('src/bscore/bstimer.cpp')
+    context = source('src/staging/blk_00860000_od.cpp')
     check('frame_clock', r'''
 #include <cassert>
 #include "GameTimerRecordGlobals.h"
@@ -43,7 +44,8 @@ int GetCurrentThreadId() { return 1; }
 bool TESRenderer_GetFullScreen() { return false; }
 bool TESRenderer_GetHWND() { return false; }
 void MessageMenuCallback() {}
-int MessageHandler_GetWarningContext() { return 0; }
+''' + next(l for l in context.splitlines() if l.startswith('int DAT_011f638c =')) + '\n' + method(
+        context, 'int __cdecl MessageHandler_GetWarningContext()') + r'''
 ''' + next(l for l in ui.splitlines() if l.startswith('unsigned char DAT_011a3015 =')) + r'''
 int MessageBoxA(int, const char*, const char*, unsigned)
 {
@@ -52,8 +54,10 @@ int MessageBoxA(int, const char*, const char*, unsigned)
     assert(!DAT_011a3015);
     return 7;
 }
-bool Interface_CreateMessageMenu(const char*, ...)
+unsigned char Interface_CreateMessageMenu(const char*, int, int, void*, int, int context, float, float,
+                                         const char*, const char*, const char*, int)
 {
+    assert(context == 6);
     ++menus;
     assert(g_timeGlobal.cDisableCounter == 1 && !DAT_011a3015);
     ticks += 100;
@@ -90,6 +94,7 @@ int main()
     window.TESMain_SetActive(false);
     assert(window.active && samples == 2 && !g_timeGlobal.cDisableCounter);
     assert(g_timeGlobal.iFirstTime == 1795 && g_timeGlobal.iLastTime == 1798);
+    DAT_011f638c = 6;
     assert(MessageBoxA_0("", "", 3) == 6);
     assert(DAT_011a3015 && menus == 1 && boxes == 1 && samples == 4);
     assert(g_timeGlobal.iFirstTime == 1895 && g_timeGlobal.iLastTime == 1898);

@@ -14206,3 +14206,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: trace the late interface update and console frame calls.
   This is isolated behavior coverage, not an in-game sleep test.
   Link log SHA256: 0ad8057032f6bd0cc994dccf75705ab3844bf8b76bd03dd3a841f76eca6b1c6f.
+
+### 2026-12-29: Win32 warning context and queue state
+
+* PC 0086A820 reads the DWORD at 011F638C. 00450440 stores the low
+  byte at 01202D62. Both addresses lie in the zero-filled extent of .data
+  and are outside the disabled-context table, core-message pointer and
+  bad-form flag. Give the two existing accessors their own native storage.
+* Rebuilt two staging units (not modular members). 496 compared C++
+  bodies retained their instruction bytes and relocation offsets; all 17
+  changed local literal labels reference identical data. The PC setter
+  loads AL, MSVC zero-extends before the same AL store. No behavior change.
+* /Od and /O2 passed warning_context (all 256 queue bytes), frame_clock
+  (real context getter and dialogue index), message_owner, shader_clock
+  and bad_forms. CRT, RTTI and 14-provider Gamebryo passed.
+* Strict Win32 (3,020 inputs): 111,726 -> 111,724 unresolved, 141,018 ->
+  141,016 mentions, 632 -> 630 startup, no additions or duplicates. Still
+  LNK1120. Next: verify the TES_KillSDM fixed-string owners. Opening the
+  console via 00703E10 still needs 0071D620 and its debug text services.
+  Link log SHA256: 1f8cf75028cce4c7df31968d34c0c8bd87bd285b30b878c758c0685298edf3c6.

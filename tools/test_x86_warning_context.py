@@ -6,6 +6,8 @@ from x86_warning_context import CORE, HANDLER, MENU
 
 def run():
     core, handler, menu = map(source, (CORE, HANDLER, MENU))
+    context = source('src/staging/blk_00860000_od.cpp')
+    queue = source('src/staging/blk_00440000_od.cpp')
 
     def declaration(unit, start):
         line, = (line for line in unit.splitlines() if line.startswith(start))
@@ -14,6 +16,10 @@ def run():
     check('warning_context', '\n'.join([
         '#include "fnv_win32_warning_context.h"\n#include <cassert>\n#include <cstring>',
         declaration(handler, 'unsigned char FnvWarnings::disabled'),
+        declaration(context, 'int DAT_011f638c'),
+        declaration(queue, 'unsigned char DAT_01202d62'),
+        method(context, 'int __cdecl MessageHandler_GetWarningContext()'),
+        method(queue, 'void MessageHandler_SetWarningQueueing('),
         *(declaration(handler, 'unsigned char DAT_011af49' + c) for c in 'cdef'),
         declaration(handler, 'unsigned char DAT_01202d55'),
         declaration(menu, 'unsigned char DAT_01202d54'),
@@ -58,6 +64,15 @@ int Confirm(const char* text, const char* caption, unsigned flags) {
 TEST = r'''
 int main()
 {
+    static_assert(sizeof(DAT_011f638c) == 4 && sizeof(DAT_01202d62) == 1);
+    assert(!MessageHandler_GetWarningContext() && !DAT_01202d62);
+    DAT_011f638c = 0x12345678;
+    for (unsigned i = 0; i < 256; ++i) {
+        MessageHandler_SetWarningQueueing(static_cast<unsigned char>(i));
+        assert(DAT_01202d62 == i && MessageHandler_GetWarningContext() == 0x12345678);
+    }
+    DAT_011f638c = 0;
+    MessageHandler_SetWarningQueueing(0);
     assert(DAT_011af49c == 1 && DAT_011af49d == 1 && DAT_011af49e == 1 && DAT_011af49f == 1);
     assert(!DAT_01202d54 && !DAT_01202d55 && !DAT_01202d70 && !DAT_01202d5c);
     assert(MessageHandler_MenuMessageBoxYesNo("test") == 0 && !DAT_01202d55);

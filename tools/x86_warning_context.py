@@ -9,6 +9,13 @@ HEADER = '#include "fnv_win32_warning_context.h"\n'
 
 
 def warning_context(text, path):
+    # Separate zero-filled PC .data slots. The current 32-bit context
+    # follows g_coreMessage; queueing is a byte just before the bad-form
+    # flag. Neither belongs to the 24-byte disabled-context array.
+    if path == 'src/staging/blk_00860000_od.cpp':
+        return edit(text, 'extern int DAT_011f638c;', 'int DAT_011f638c = 0;')
+    if path == 'src/staging/blk_00440000_od.cpp':
+        return edit(text, 'extern unsigned char DAT_01202d62;', 'unsigned char DAT_01202d62 = 0;')
     if path == CORE:
         text = edit(text, 'extern "C" unsigned char DAT_011f6370[];',
                     HEADER + '#include "MessageHandler.h"')
