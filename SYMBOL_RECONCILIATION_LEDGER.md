@@ -15404,3 +15404,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions or duplicates; still LNK1120. Next: typed A52550 callers
   and spline interpolator registrations.
   Link log SHA256: e9c3cc2b1ebbff613598eb095b180e323ac098ec71b3e1ce6772fb20d26fef47.
+
+### 2026-12-30: Win32 native spline sampling (vap183)
+
+* PC A51B80, A50BF9, A5077A, A502A5, A502F8 and A5036E each pass
+  the data object in ECX, with output widths 4, 1, 3, 3, 4 and 1.
+  A52550 pops 20 bytes. Route all six calls through the five-argument
+  NiBSplineData::CalculateSplineValue; keep compact A526B0 separate.
+* Ten compiled units. All six COFF references now use that overload.
+  Color, point and transform caller bodies unchanged; float now calls
+  directly instead of adapting a free function via a member pointer.
+  Win32 /Od and /O2 blend tests passed, including nonzero control offsets,
+  start/midpoint/end samples, multi-channel stride, and output guards.
+* 3,020 inputs: 109,912 -> 109,908 unresolved (-4), 138,185 -> 138,181
+  mentions, identical 556 startup blockers, zero duplicates, no additions.
+  CRT ownership, callbacks, pre-main, 95 RTTI descriptors and 14-provider
+  Gamebryo link passed; both input manifests intact. No archive changes.
+  Still LNK1120. Next: native spline interpolator loaders and parent methods.
+  Link log SHA256: a4c1820ffc6ab3a7c127b357741d1ea64522ce2ffe0b6342bbf79eca60bc19f0.

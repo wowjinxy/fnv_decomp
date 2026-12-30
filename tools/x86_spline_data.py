@@ -31,6 +31,7 @@ def spline_data(text, path):
     bool IsEqual(NiObject*) const override;
     void GetViewerStrings(NiViewerStringsArray*) override;
 
+    void CalculateSplineValue(float, float*, unsigned int, NiBSplineBasisData*, unsigned int);
 ''')
     if path == 'include/NiBSplineBasisData.h':
         text = edit(text, '    int m_iNumControlPoints;', '''    void Compute(float, int&, int&);
@@ -65,7 +66,31 @@ def spline_data(text, path):
         text = edit(text, 'NiBSplineBasis_float_3_&', 'auto&', 2)
         text = edit(text, '.weights[', '.m_afWeights[', 4)
         text = edit(text, 'int& iMin = (int&)fTime;', 'int iMin;')
-        return text
+        text = block(text, 'void __fastcall CalculateSplineValue(NiBSplineData* self, int,', '\n{',
+                     '''void NiBSplineData::CalculateSplineValue(float fTime, float* afPos, unsigned int uiDimension,
+                                        NiBSplineBasisData* pkBasisData, unsigned int uiControlPointOffset)''')
+        return edit(text, '&self->m_pafControlPoints[', '&m_pafControlPoints[')
+    # A52550: ECX = data, five stack arguments, including a basis pointer.
+    # A526B0 is the distinct seven-argument compact control point reader.
+    if path == ANIM + 'nibsplinecolorinterpolator.cpp':
+        text = block(text, 'struct SplineCurveOperations\n', '// @fnv 0x00a51b10', '')
+        return edit(text, '((SplineCurveOperations*)self->m_spData.m_pObject)->Evaluate(',
+                    'self->m_spData.m_pObject->CalculateSplineValue(')
+    if path == ANIM + 'nibsplinefloatinterpolator.cpp':
+        text = block(text, 'void __fastcall EvaluateSpline(NiBSplineData*', '// @fnv 0x00a50ba0', '')
+        return block(text, '        (((ThisCallStub*)self->m_spData.m_pObject)->*MemberCall<',
+                     '            t, &self->m_fFloatValue,',
+                     '        self->m_spData.m_pObject->CalculateSplineValue(\n')
+    if path == ANIM + 'nibsplinepoint3interpolator.cpp':
+        text = block(text, 'struct BSplineData\n', '// @fnv 0x00a50710', '')
+        text = edit(text, 'reinterpret_cast<BSplineData*>(self->m_spData.m_pObject)->FUN_00a52550(',
+                    'self->m_spData.m_pObject->CalculateSplineValue(')
+        return edit(text, 'reinterpret_cast<int>(self->m_spBasisData.m_pObject), self->m_kPoint3CPHandle',
+                    'self->m_spBasisData.m_pObject, self->m_kPoint3CPHandle')
+    if path == ANIM + 'nibsplinetransforminterpolator.cpp':
+        text = block(text, 'class BSplineDataCalls : public NiBSplineData', '// Samples translation,', '')
+        return edit(text, 'static_cast<BSplineDataCalls*>(self->m_spData.m_pObject)->EvaluateSplineData(',
+                    'self->m_spData.m_pObject->CalculateSplineValue(', 3)
     if path == ANIM + 'nibsplinedata_decls.h':
         return block(text, 'class NiBSplineBasis_float_3_', 'void* __cdecl _NiMalloc_', '')
     if path == COMPUTE:

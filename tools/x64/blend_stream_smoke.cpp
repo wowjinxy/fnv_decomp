@@ -47,7 +47,6 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "spline_basis_bodies.inl"
 
 NiObject* __cdecl NiBSplineData_CreateObject();
-void __fastcall CalculateSplineValue(NiBSplineData*, int, float, float*, unsigned, NiBSplineBasisData*, unsigned);
 
 NiObject* __cdecl CreateTreadTrack();
 
@@ -787,12 +786,37 @@ void checkSplineData()
         NiBSplineBasisData basis;
         basis.GetBSplineBasis().m_iNumControlPoints = 4;
         float result[3] = {9.f, 9.f, 9.f};
-        CalculateSplineValue(spline, 0, .5f, result+1, 1, &basis, 1);
+        spline->CalculateSplineValue(.5f, result+1, 1, &basis, 1);
         assert(result[1] == 1.5f);
         spline->CalculateSplineValue(.5f, result+1, 1, &basis, 1, 4.f, 2.f);
         assert(result[1] == 4.f && result[0] == 9.f && result[2] == 9.f);
     }
     assert(!FnvMemory::Size(floats) && !FnvMemory::Size(compact));
+    // The handle is a float offset, not a point index. A nonzero first
+    // control point must add a dimension-scaled stride to that offset.
+    for (unsigned width : {1u, 3u, 4u})
+    {
+        NiBSplineData sample;
+        NiBSplineBasisData basis;
+        basis.GetBSplineBasis().m_iNumControlPoints = 6;
+        Bytes points;
+        put(points, 2u + 6u*width);
+        put(points, -99.f);
+        put(points, -98.f);
+        for (unsigned i = 0; i < 6; ++i)
+            for (unsigned c = 0; c < width; ++c)
+                put(points, float(10*i + c));
+        put(points, 0u);
+        transfer(stream, sample, points, false, points.size());
+        for (float t : {0.f, .5f, 1.f})
+        {
+            float out[6] = {-1.f, -1.f, -1.f, -1.f, -1.f, -1.f};
+            sample.CalculateSplineValue(t, out+1, width, &basis, 2);
+            assert(out[0] == -1.f && out[1+width] == -1.f);
+            for (unsigned c = 0; c < width; ++c)
+                assert(std::fabs(out[1+c] - (50.f*t + c)) < .0001f);
+        }
+    }
     for (unsigned n : {2u, 14u, 26u, 36u})
     {
         NiBSplineData partial;
