@@ -75,6 +75,12 @@ def run(reuse_headers, sources=None, mode='Od'):
                                              '::Interpolate]', '::Insert]'))]
     if len(slots) != 20:
         raise ValueError('Check color track registry')
+    positions = [line for path in (CRT, MANAGER) for line in unit(path).splitlines()
+                 if 'FnvKeys::registry.' in line and any(f'[{i}] =' in line for i in (7, 8, 9, 11))
+                 and any(tag in line for tag in ('.sizes', '.registered', '::Create]', '::Save]',
+                                                 '::Allocate]', '::Copy]', '::Delete]'))]
+    if len(positions) != 28:
+        raise ValueError('Check position track registry')
     (OUT / 'color_data_bodies.inl').write_text('\n'.join([
         '#include "NiColorData.h"', '#include "fnv_win32_color_keys.h"', '#include "fnv_equal_four.h"',
         '#include "fnv_win32_key_release.h"', '#include "MemoryManager.h"', 'extern MemoryManager g_memoryManager;',
@@ -92,6 +98,8 @@ def run(reuse_headers, sources=None, mode='Od'):
                  'bool __cdecl CompareHelpers('),
         function(callbacks, 'bool __cdecl Object_CompareHelpers_Thunk('),
         'static void RegisterTestColors() {', *slots, '}',
+        '#include "fnv_win32_position_io.inl"',
+        'static void RegisterTestPositions() {', *positions, '}',
     ]), encoding='latin1')
     # Exclude the unrelated array allocator from the basis unit.
     basis = (sources / BASIS).read_text(encoding='latin1')

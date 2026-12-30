@@ -15601,3 +15601,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   descriptors, 3,020 inputs, CRT and standalone Gamebryo passed.
   Still LNK1120. Next: A49020 NiPosData and the position-key registry.
   Link log SHA256: 85495e7a2936fc5d74340ca2450a30d67cdf0b91fb8055d28c5f694aa24cb1f1.
+
+### 2026-12-30: Win32 position key stream callbacks (vap193b)
+
+* PC 00A2A8E0/00A281E0/00A2BB00 and matching writers: linear and step share
+  the time/XYZ record. Bezier and TCB store 40 and 28 bytes on disk but
+  copy full 64 and 76 byte keys. All four slots use the counted game heap
+  array convention and existing 00A2A600 release. Retired the competing
+  staging implementations. The final NiStream struct spelling is important
+  to all registry consumers, including color and scalar keys.
+* Four Win32 units, 12 typed callback definitions. Blend stream checks
+  passed /Od and /O2 including two-key round trips, stride, copy, release
+  and truncated reads. 98 RTTI records, CRT and 14 Gamebryo providers pass.
+* Strict 3,020-input link vs vap192: 109,695 -> 109,670 unresolved (-25,
+  none added), 137,873 mentions, no duplicates, 545 startup unchanged.
+  LNK1120 remains. Next: NiPosData startup factory and derived fields.
+  Link log SHA256: 657d90b41bc156c5ae1cf4981d387b4b9217b59ef050314c289a3a99628bc1dd.

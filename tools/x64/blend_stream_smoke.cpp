@@ -170,6 +170,53 @@ unsigned transfer(NiStream& stream, NiObject& object, const Bytes& record, bool 
     return payload.pairedFloats;
 }
 
+void checkPositionIO()
+{
+    using namespace FnvKeys;
+    RegisterTestPositions();
+    NiStream stream;
+    for (unsigned slot : {7u, 8u, 9u, 11u})
+    {
+        const unsigned stride = slot == 8 ? 64 : slot == 9 ? 76 : 16;
+        const unsigned stored = slot == 8 ? 40 : slot == 9 ? 28 : 16;
+        assert(registry.registered[slot] && registry.sizes[slot] == stride);
+        auto read = reinterpret_cast<decltype(&FnvPositionIO::Create<A27760Data>)>(registry.functions[FnvKeys::Create][slot]);
+        auto save = reinterpret_cast<decltype(&FnvPositionIO::Save<A27760Data>)>(registry.functions[FnvKeys::Save][slot]);
+        auto alloc = reinterpret_cast<decltype(&FnvPositionIO::Allocate<A27760Data>)>(registry.functions[FnvKeys::Allocate][slot]);
+        auto copy = reinterpret_cast<decltype(&FnvPositionIO::Copy<A27760Data>)>(registry.functions[FnvKeys::Copy][slot]);
+        auto release = reinterpret_cast<decltype(&NiStepPosKey_DeleteArray)>(registry.functions[Delete][slot]);
+        Bytes bytes;
+        for (unsigned i = 0; i < stored * 2 / 4; ++i)
+            put(bytes, i * .25f - 1.f);
+        Payload input(bytes, false, 2 * stored), output(bytes, true, 2 * stored);
+        stream.m_pkIstr = &input;
+        auto* track = read(stream, 2);
+        auto* data = reinterpret_cast<unsigned char*>(track);
+        assert(input.GetPosition() == 2 * stored && reinterpret_cast<unsigned*>(data)[-1] == 2);
+        auto* clone = static_cast<unsigned char*>(alloc(2));
+        assert(reinterpret_cast<unsigned*>(clone)[-1] == 2);
+        for (unsigned i = 0; i < 2; ++i)
+        {
+            auto* key = data + i * stride;
+            assert(!std::memcmp(key, bytes.data() + i * stored, stored));
+            std::memset(key + stored, 0x34 + i, stride - stored);
+            copy(clone + i * stride, key);
+        }
+        assert(!std::memcmp(data, clone, stride * 2));
+        release(data);
+        stream.m_pkOstr = &output;
+        save(stream, reinterpret_cast<PositionKeyInterpolator*>(clone), 2);
+        assert(output.GetPosition() == stored * 2 && output.bytes == input.bytes);
+        release(clone);
+        Payload shortRead(bytes, false, 2 * stored - 1);
+        stream.m_pkIstr = &shortRead;
+        try { read(stream, 2); assert(false); }
+        catch (const std::runtime_error&) { assert(shortRead.GetPosition() == shortRead.limit); }
+        stream.m_pkIstr = stream.m_pkOstr = nullptr;
+    }
+    std::puts("Win32 position IO: four modes, cookie, separate strides, full copy and truncated read passed");
+}
+
 void checkColorData()
 {
     RegisterTestColors();
@@ -1856,6 +1903,7 @@ int main()
     checkPointBlend();
     checkColorBlend();
     checkColorData();
+    checkPositionIO();
     checkRotationBlend();
     checkTransformStorage();
     checkTransformStream();
