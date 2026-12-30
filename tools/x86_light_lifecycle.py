@@ -5,6 +5,14 @@ from x86_doors import block, edit
 from x86_light_types import MAIN
 
 UNITS = {
+    MAIN + 'niambientlight.cpp': ('ambient_light', (
+        0xa9b3a0, 0xa9b430, 0xa75c00, 0xa75c10, 0xa9b3d0)),
+    MAIN + 'nipointlight.cpp': ('point_light', (
+        0xa7d730, 0xa7d790, 0xa7d7a0, 0xa9b390, 0xa7d7c0, 0xa7d840, 0xa7d8d0,
+        0xa7d960, 0xa9b360, 0xa9b370, 0xa9b380)),
+    MAIN + 'nispotlight.cpp': ('spot_light', (
+        0xa94d50, 0xa94d60, 0xa94e20, 0xa94c80, 0xa94d90, 0xa94f70, 0xa94ce0,
+        0xa94e40, 0xa94ee0, 0xa94dd0, 0xa94c60, 0xa94c70)),
     MAIN + 'nidynamiceffect.cpp': ('dynamic_effect', (
         0xa68ea0, 0xa69070, 0xa69320, 0xa69390, 0xa69140, 0xa68f80, 0xa68d80)),
     MAIN + 'nidirectionallight.cpp': ('directional_light', (
@@ -17,7 +25,12 @@ def light_lifecycle(text, path):
         name, expected = UNITS[path]
         if tuple(int(x, 16) for x in re.findall(r'@fnv (0x[0-9a-f]+)', text)) != expected:
             raise ValueError(f'Unexpected light routines in {path}')
-        return f'#include "fnv_win32_{name}.inl"\n'
+        result = f'#include "fnv_win32_{name}.inl"\n'
+        if name in ('point_light', 'spot_light'):
+            # Retain the already-tested comparisons, including the spot field order.
+            start = text.index('bool NiPointLight::IsEqual(' if name == 'point_light' else 'bool NiSpotLight::IsEqual(')
+            result += text[start:text.index('\n}', start) + 2] + '\n'
+        return result
     if path == 'include/NiDynamicEffect.h':
         text = edit(text, 'shadowGenerator;', 'affectedNodes;')
         return edit(text, '    void AppendEffectProperties(StrArr* strings);',
@@ -42,6 +55,10 @@ def light_lifecycle(text, path):
                      'bool __fastcall VisitSkinGraphLinks(', '')
         return block(text, '// @fnv 0x00a69060', 'struct FUN_00a69e00', '')
     if path == MAIN + 'nimainsdm.cpp':
+        for kind in ('Ambient', 'Point', 'Spot'):
+            cls = f'Ni{kind}Light'
+            text = edit(text, f'void __cdecl {cls}_CreateObject();', f'NiObject* __cdecl {cls}_CreateObject();')
+            text = edit(text, f'FUN_00a64900("{cls}",', f'NiStream::RegisterObjectLoader("{cls}",')
         text = edit(text, 'void __cdecl CreateNiDirectionalLight();', 'NiObject* __cdecl CreateNiDirectionalLight();')
         return edit(text, 'FUN_00a64900("NiDirectionalLight",', 'NiStream::RegisterObjectLoader("NiDirectionalLight",')
     if path == MAIN + 'nilight.cpp':
@@ -56,26 +73,23 @@ def light_lifecycle(text, path):
                      '// @fnv 0x00a72160', '#include "fnv_win32_light_base.inl"\n\n')
         text = block(text, 'char* __cdecl _FUN_00a7d330(', '// Initializes the base and colors', '')
         return block(text, 'void __cdecl NiDynamicEffect_RegisterStreamables();', '#include "fnv_light_updates.inl"', '')
-    if path == MAIN + 'niambientlight.cpp':
-        # A75C10 -> A90010 -> A6FF10 -> A59F00. The base slot is inherited.
-        return block(text, 'void NiLight_RegisterStreamables();', 'class CloningProcessA9B3;', '')
     if path == 'include/NiPointLight.h':
-        return edit(text, '    NiPointLight();', '    NiPointLight();\n    void CopyMemberData(NiPointLight*, CloningProcess&);')
+        text = edit(text, '    NiPointLight();', '    NiPointLight();\n    void CopyMemberData(NiPointLight*, CloningProcess&);')
+        # A9B360 and A75C10 forward to the inherited slots.
+        text = edit(text, '    virtual void LinkObject(NiStream& stream);\n', '')
+        text = edit(text, '    virtual bool RegisterStreamables(NiStream& stream);\n', '')
+        return edit(text, '    void UpdateWorldData_00a7d7a0(NiUpdateData& update);\n', '')
     if path == 'include/NiSpotLight.h':
-        return edit(text, '    NiPoint3 m_kWorldDir;', '    void CopyMemberData(NiSpotLight*, CloningProcess&);\n    NiPoint3 m_kWorldDir;')
+        return edit(text, '    NiPoint3 m_kWorldDir;',
+                    '    NiSpotLight();\n    void CopyMemberData(NiSpotLight*, CloningProcess&);\n'
+                    '    const NiRTTI* GetRTTI() const override;\n    NiObject* MakeClone(CloningProcess&) override;\n'
+                    '    void LoadBinary(NiStream&) override;\n    void SaveBinary(NiStream&) override;\n'
+                    '    void UpdateWorldData(NiUpdateData&) override;\n'
+                    '    void GetViewerStrings(NiViewerStringsArray*) override;\n    NiPoint3 m_kWorldDir;')
     if path == 'src/staging/blk_00a60000_o2.cpp':
-        text = edit(text, '#include "../../include/NiDirectionalLight.h"', '#include "NiPointLight.h"')
-        text = block(text, '// Extra copy operation absent from the shared class;', 'extern "C" int __cdecl tolower(int);',
-                     '// 00A7D6A0\nvoid NiPointLight::CopyMemberData(NiPointLight* dst, CloningProcess& proc)\n'
-                     '{\n    NiLight::CopyMemberData(dst, proc);\n'
-                     '    for (unsigned i = 0; i < 3; ++i)\n'
-                     '        dst->m_afAttenuation[i] = m_afAttenuation[i];\n}\n\n')
-        return edit(text, 'NiDirectionalLight*', 'NiPointLight*', 4)
+        text = block(text, 'void __fastcall FUN_00a71f60(void*);', 'extern "C" int __cdecl tolower(int);', '')
+        return block(text, '// @fnv 0x00a7d6e0', '__declspec(nothrow) void _NiFree(void*);', '')
     if path == 'src/staging/blk_00a80000_o2.cpp':
-        text = edit(text, '#include "../../include/NiDirectionalLight.h"', '#include "NiSpotLight.h"')
-        return block(text, 'extern "C" void __cdecl NiPointLight_CopyMembers();', 'extern MemoryManager g_memoryManager;',
-                     '// 00A94C00\nstatic_assert(sizeof(NiSpotLight) == 0x114 && offsetof(NiSpotLight, m_kWorldDir) == 0xfc);\n'
-                     'void NiSpotLight::CopyMemberData(NiSpotLight* dst, CloningProcess& proc)\n'
-                     '{\n    NiPointLight::CopyMemberData(dst, proc);\n    dst->m_kWorldDir = m_kWorldDir;\n'
-                     '    dst->m_f0108 = m_f0108;\n    dst->m_f010c = m_f010c;\n    dst->m_f0110 = m_f0110;\n}\n\n')
+        text = block(text, 'extern const void* DAT_010a12cc;', 'extern unsigned int kVtbl_NiAlphaAccumulator;', '')
+        return block(text, 'extern "C" void __cdecl NiPointLight_CopyMembers();', 'extern MemoryManager g_memoryManager;', '')
     return text

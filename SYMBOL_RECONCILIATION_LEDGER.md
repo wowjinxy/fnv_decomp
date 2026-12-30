@@ -15950,3 +15950,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   (-17, none added), 137,390 mentions, zero duplicates. Startup 525 -> 523
   (-2, none added). Still LNK1120. Next: NiAmbientLight and NiPointLight.
   Link log SHA256: 994bf98333b34c36fd6f86a4014924d09342481bef37dff8990d5b3b80d5c1f6.
+
+### 2026-12-30: Win32 ambient, point and spot light factories (vap212)
+
+* PC tables 010A12CC/0109DD0C/010A01CC and A9B330/A7D6E0/A94E20:
+  give each light a typed native factory and the correct base. Retain
+  the inherited jump slots and move the point/spot copy routines out
+  of staging. Verify slots 0-2, 18-24 and 46 in the compiled objects.
+* Ambient has no extra payload. Point streams three coefficients.
+  Spot A94E40 gates the inner angle at 14020005; A94EE0 always writes
+  all three values. A94D90 increments once after the point increment.
+* Six units rebuilt. Compiled scene passed all three loaders, constructor
+  defaults, stream read and save bytes at 14020004 and 14020005, field
+  comparisons, clone, world update, viewer and release. Material/shadow
+  /Od + /O2 tests, 113 descriptors, CRT and Gamebryo 14 passed. Both
+  3020-input sets verified. This is not a game-frame test.
+* Strict vs vap211d: 109,326 -> 109,287 missing (-39, none added),
+  137,340 mentions, zero duplicates. Startup 523 -> 520 (-3, none added).
+  Still LNK1120. Next: light dimmer and color controller registration.
+  Link log SHA256: 3d34d53d72d86e5e386e68efc505d5cc37fab831a4f6f24ee09ad6db90132bfe.

@@ -107,7 +107,9 @@ def run(build, out, *, niobject=None):
         (out / 'menu_light_bodies.inl').write_text(
             light.replace('../../../../include/', '')
             + '\n' + method(source(main + 'nimain/nitarray.inl'), 'void NiDynamicEffect::IncRevisionID()')
-            + '\n' + method(source(main + 'nimain/nigeometry.cpp'), 'void NiAVObject::CopyMembers_00a5ac90('),
+            + '\n' + method(source(main + 'nimain/nigeometry.cpp'), 'void NiAVObject::CopyMembers_00a5ac90(')
+            + '\n' + '\n'.join(source(main + 'nimain/ni' + kind + 'light.cpp')
+                               for kind in ('ambient', 'point', 'spot')),
             encoding='latin1')
         fog = source(FOG)
         (out / 'menu_fog_bodies.inl').write_text(
