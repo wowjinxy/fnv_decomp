@@ -417,6 +417,8 @@ from x86_rotation_sample import rotation_sample
 from x86_rotation_interp import rotation_interp
 from x86_transform_data import transform_data
 from x86_transform_interp import transform_interp
+from x86_stream_link_reads import stream_link_reads
+from x86_controller_io import controller_io
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2030,6 +2032,8 @@ def port_source(source, relative, arch='x64'):
         result = rotation_interp(result, relative)
         result = transform_data(result, relative)
         result = transform_interp(result, relative)
+        result = stream_link_reads(result, relative)
+        result = controller_io(result, relative)
     return result
 
 

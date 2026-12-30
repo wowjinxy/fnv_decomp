@@ -145,6 +145,39 @@ struct PayloadBlend final : NiBlendInterpolator
     bool InterpolatorIsCorrectType(NiInterpolator*) override { std::abort(); }
 };
 
+struct TestTimeLink : NiObject {
+    unsigned short m_uiObjectFlags = 0;
+    float m_fFrequency = 0, m_fPhase = 0, m_fLoKeyTime = 0, m_fHiKeyTime = 0;
+    float m_fStartTime = 0, m_fLastTime = 0;
+    NiObject* m_pkTarget = nullptr;
+    NiPointer<TestTimeLink> m_spNext;
+    bool save = true;
+    // Match the PC query at slot 43 without invoking animation updates.
+    virtual void Start(float);
+    virtual void unused36() { std::abort(); }
+    virtual void unused37() { std::abort(); }
+    virtual void unused38() { std::abort(); }
+    virtual void unused39() { std::abort(); }
+    virtual void unused40() { std::abort(); }
+    virtual void unused41() { std::abort(); }
+    virtual void unused42() { std::abort(); }
+    virtual bool canSave() const { return save; }
+    bool RegisterStreamables(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+    bool IsEqual(NiObject*) const override;
+    void LoadBinary(NiStream&) override;
+};
+struct TestInterpLink : TestTimeLink { void LoadBinary(NiStream&) override; };
+struct TestSingleLink : TestInterpLink {
+    NiPointer<NiInterpolator> m_spInterpolator;
+    bool RegisterStreamables(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+    bool IsEqual(NiObject*) const override;
+    void LoadBinary(NiStream&) override;
+};
+struct TestTransformLink : TestSingleLink { void LoadBinary(NiStream&) override; };
+#include "controller_read_bodies.inl"
+
 namespace {
 using Accumulated = NiBlendAccumTransformInterpolator;
 
@@ -616,6 +649,84 @@ void checkTransformData()
     NiStream::UnregisterObjectLoader("NiTransformData");
     NiStream::UnregisterObjectLoader("NiKeyframeData");
     std::puts("Win32 transform data: five modes, three channels, ownership, clipping, range and count passed");
+}
+
+void checkControllerLinkReads()
+{
+    {
+        NiStream stream;
+        NiPointer<NiObject> target(new NiObject);
+        NiPointer<TestTransformLink> root(new TestTransformLink);
+        auto& item = *root.m_pObject;
+        item.m_spNext = new TestTimeLink;
+        item.m_spNext->save = false;
+        item.m_spNext->m_spNext = new TestTimeLink;
+        item.m_spInterpolator = static_cast<NiInterpolator*>(NiTransformInterpolator_CreateObject());
+        item.m_pkTarget = target.m_pObject;
+        item.Start(3.f);
+        assert(item.m_uiObjectFlags == 8 && !item.m_fStartTime && item.m_fLastTime == -FLT_MAX);
+        item.m_uiObjectFlags = 1;
+        item.Start(4.f);
+        assert(item.m_uiObjectFlags == 9 && item.m_fStartTime == 4.f);
+        item.m_fFrequency = 2; item.m_fPhase = 3; item.m_fLoKeyTime = 4; item.m_fHiKeyTime = 5;
+        assert(stream.RegisterSaveObject(target.m_pObject));
+        assert(item.RegisterStreamables(stream) && !item.RegisterStreamables(stream));
+        assert(stream.GetLinkIDFromObject(item.m_spNext.m_pObject) == 2);
+        assert(stream.GetLinkIDFromObject(item.m_spNext->m_spNext.m_pObject) == 3);
+        assert(stream.GetLinkIDFromObject(item.m_spInterpolator.m_pObject) == 4);
+        Bytes record;
+        put(record, 3u);
+        put(record, static_cast<unsigned short>(9));
+        for (float v : {2.f, 3.f, 4.f, 5.f}) put(record, v);
+        put(record, 0u);
+        put(record, 4u);
+        transfer(stream, item, record, true, unsigned(record.size()));
+        TestTransformLink other;
+        other.m_uiObjectFlags = 9;
+        other.m_fFrequency = 2; other.m_fPhase = 3; other.m_fLoKeyTime = 4; other.m_fHiKeyTime = 5;
+        other.m_spInterpolator = item.m_spInterpolator;
+        assert(!item.IsEqual(&other));
+        other.m_pkTarget = &item;
+        assert(item.IsEqual(&other));
+        other.m_fPhase = 4;
+        assert(!item.IsEqual(&other));
+        other.m_fPhase = 3;
+        other.m_spInterpolator = nullptr;
+        assert(!item.IsEqual(&other));
+        std::puts("Win32 controller links: start, registration, save filter, equality passed");
+    }
+    static_assert(offsetof(NiStream, m_uiNifFileVersion) == 0xd8);
+    for (unsigned version : {0x0a010067u, 0x0a010068u, 0x0a01006cu, 0x0a01006du, 0x14020007u})
+    {
+        NiStream stream;
+        stream.m_uiNifFileVersion = version;
+        TestTransformLink controller;
+        NiPointer<NiObject> first(new NiObject), second(new NiObject);
+        NiPointer<NiObject> data(NiTransformInterpolator_CreateObject());
+        assert(stream.RegisterSaveObject(first.m_pObject) && stream.RegisterSaveObject(second.m_pObject));
+        assert(stream.RegisterSaveObject(data.m_pObject));
+        Bytes record;
+        if (version < 0x0a010072) put(record, 0xffffffffu); // NiObject group.
+        put(record, 1u); // Next controller.
+        put(record, static_cast<unsigned short>(0xac));
+        for (float v : {2.f, 3.f, 4.f, 5.f}) put(record, v);
+        put(record, 0u); // Target.
+        if (version >= 0x0a010068 && version < 0x0a01006d) put(record, static_cast<unsigned char>(1));
+        put(record, 2u); // Deferred in old files, immediate otherwise.
+        transfer(stream, controller, record, false, unsigned(record.size()));
+        const bool legacy = version < 0x0a010068;
+        assert(controller.m_uiObjectFlags == (legacy ? 0x4c : 0x6c));
+        assert(controller.m_fFrequency == 2 && controller.m_fPhase == 3);
+        assert(controller.m_fLoKeyTime == 4 && controller.m_fHiKeyTime == 5);
+        assert(stream.m_kLinkIDs.m_uiUsed == (legacy ? 3u : 2u) && !stream.m_uiLinkIndex);
+        assert(stream.GetLoadedObject() == second.m_pObject && stream.GetLoadedObject() == first.m_pObject);
+        if (legacy)
+            assert(!controller.m_spInterpolator.m_pObject && stream.GetLoadedObject() == data.m_pObject);
+        else
+            assert(controller.m_spInterpolator.m_pObject == data.m_pObject);
+        assert(stream.GetLinkIDFromObject(data.m_pObject) == 2 && stream.m_uiLinkIndex == stream.m_kLinkIDs.m_uiUsed);
+    }
+    std::puts("Win32 controller links: ordered references, five versions, deferred and immediate reads passed");
 }
 
 void checkKeyedTransforms()
@@ -2638,6 +2749,7 @@ int main()
     checkQuaternionInterpolator();
     checkTransformData();
     checkKeyedTransforms();
+    checkControllerLinkReads();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

@@ -8,6 +8,10 @@ NiTimeController::~NiTimeController() = default;
 void NiTimeController::LoadBinary(NiStream&) { std::abort(); }
 void NiTimeController::LinkObject(NiStream&) { std::abort(); }
 bool NiTimeController::RegisterStreamables(NiStream&) { std::abort(); }
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+void NiTimeController::SaveBinary(NiStream&) { std::abort(); }
+bool NiTimeController::IsEqual(NiObject*) const { std::abort(); }
+#endif
 void NiTimeController::ProcessClone(CloningProcess&) { std::abort(); }
 void NiTimeController::Start(float) { std::abort(); }
 void NiTimeController::Stop() { std::abort(); }

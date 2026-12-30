@@ -15806,3 +15806,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: A36810 (NiKeyframeController and NiTransformController),
   A38E00 base construction and A361C0 pre-10.1.0.104 link handling.
   Link log SHA256: ee24073dbc07f110de8232d2e7c92fdc0eebc465874df91bc3aeff0c456e75b8.
+
+### 2026-12-30: Win32 deferred link IDs and controller serialization (vap204, vap205b)
+
+* A645B0 reads a link ID into the stream queue, not a whole-graph reset.
+  33 call sites in 26 loaders verified against PC and rebuilt relocations.
+  vap204 alone had the exact vap203b link digest. Rebuilt BSShader:
+  all 255 combinations duplicate-free; the 128 including BSShader
+  exchange ResetStreamState for ReadLinkID (5,096 in the eight-way
+  probe). Both are supplied in the strict game build.
+* Time owns A6D0F0/A6D730/A6CC80 and Start; restore parent calls from
+  manager, single, multi-target, morph and reset-on-loop paths. Slot 43
+  is a save predicate; the isolated fixture exercises a skipped successor.
+  Restore morph slots 21-23 and 49. The first link found a second count
+  definition: kept the keyframe manager's 008D3ED0, supplied 0044DDC0;
+  both bodies match PC after relocation. Count is 32-bit on save and
+  16-bit for registration. Nine units rebuilt for the final link.
+* Win32 /Od, /O2 and fresh-source /O2 passed five versions of ordered
+  link reads, registration order, timing, save bytes, equality and
+  controller chain filtering. Target dispatch passed /Od and /O2.
+  Verified 105 RTTIs, CRT owners/initialization, Gamebryo 14 and both
+  3020-input inventories. No in-game animation claim.
+* Strict vs vap203b: 109,447 -> 109,428 missing (-19, none added),
+  137,581 mentions, zero duplicates, 538 startup unchanged. Still LNK1120.
+  Next: real slot 43, A361C0 legacy links and A36810 startup registration.
+  Link log SHA256: 64a67ac4807b8e880b3b34f4a11f091bb2907687290f743cf61457eae02d508e.

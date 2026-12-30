@@ -178,6 +178,33 @@ def run(reuse_headers, sources=None, mode='Od'):
         '#include "fnv_win32_rotation_sample.inl"',
         'static void RegisterTestRotations() {', *rotations, '}',
     ]), encoding='latin1')
+    # Exercise the four production loaders in order on the real NiStream.
+    # Isolate the payload from the unrelated controller update vtables.
+    time = 'src/gamebryo2.2/corelibs/nimain/nitimecontroller'
+    time_header = unit(time + '.h')
+    transform = unit(ANIM + 'nitransformcontroller_o2_variant.cpp')
+    transforms = function(transform, 'void FakeTransformController::NiTransformController_LoadBinary(')
+    time_code = unit(time + '.cpp')
+    single_code = unit(ANIM + 'nisingleinterpcontroller.cpp')
+    (OUT / 'controller_read_bodies.inl').write_text(''.join([
+        time_code[time_code.index('template <class T> inline void BinarySave_a6d730'):
+                  time_code.index('void NiTimeController::SaveBinary(')].replace('NiTimeController', 'TestTimeLink'),
+        function(time_code, 'void NiTimeController::Start(').replace('NiTimeController', 'TestTimeLink'),
+        *(function(body, ret + owner + '::' + name + '(')
+          .replace('NiTimeController', 'TestTimeLink').replace('NiSingleInterpController', 'TestSingleLink')
+          for body, owner in ((time_code, 'NiTimeController'), (single_code, 'NiSingleInterpController'))
+          for ret, name in (('bool ', 'RegisterStreamables'), ('void ', 'SaveBinary'), ('bool ', 'IsEqual'))),
+        time_header[time_header.index('inline unsigned int NiStream::GetFileVersion()'):
+                    time_header.index('// The shared table still names')],
+        function(unit(time + '.cpp'), 'void NiTimeController::LoadBinary(')
+        .replace('NiTimeController::', 'TestTimeLink::'),
+        function(unit(ANIM + 'niinterpcontroller.cpp'), 'void NiInterpController::LoadBinary(')
+        .replace('NiTimeController::', 'TestTimeLink::').replace('NiInterpController::', 'TestInterpLink::'),
+        function(unit(ANIM + 'nisingleinterpcontroller.cpp'), 'void NiSingleInterpController::LoadBinary(')
+        .replace('NiInterpController::', 'TestInterpLink::').replace('NiSingleInterpController::', 'TestSingleLink::'),
+        transforms.replace('FakeTransformController::NiTransformController_LoadBinary', 'TestTransformLink::LoadBinary')
+        .replace('NiSingleInterpController::', 'TestSingleLink::'),
+    ]), encoding='latin1')
     # Compile the production interpolator separately from its unrelated VATS neighbor.
     point = (sources / POSITION_INTERP).read_text(encoding='latin1')
     (OUT / 'point.cpp').write_text(
