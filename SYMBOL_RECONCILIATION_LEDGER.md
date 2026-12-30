@@ -14637,3 +14637,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup; zero additions or duplicates. Next: check script local list creation
   and variable copy semantics in 005ABF60.
   Link log SHA256: 783128cab28c69377430573bd91a5be3c7641c98cbb3988fd7e20f20b3407884.
+
+### 2026-12-30: Win32 script-local list creation and reuse (vap110)
+
+* 005ABFE3 (startup clone), 005AA0B6 (reset) and 005A9D26 (revert) call
+  005AC020, not the distinct script definition copy at 005AB930. Use the
+  existing typed Script and ScriptLocals fields, and instantiate BSCore
+  lists for definitions and locals. Preserve the empty head and the first
+  empty-item stop. 005AC150 copies the byte at +10, ID and double into a
+  new 18h-byte local, not the full variable definition or its padding.
+* /Od and /O2 passed independent clones, noncanonical tag and padding,
+  ordering, empty head, reset, revert and cleanup with isolated action and
+  memory-context boundaries. Object checks retained all existing bodies.
+  Rebuilt BSCore (36 objects); 255 combinations unchanged, no duplicates,
+  all eight 5,133 unresolved, with 14 Gamebryo providers 5,026. Gamebryo
+  alone clean. CRT, RTTI and both 3,020-input sets passed.
+* Strict LNK1120: 111,409 -> 111,392 unresolved, 140,565 mentions, 594 -> 593
+  startup; no added names or duplicates. Next: check radio station list
+  providers before connecting the large 00833D00 update routine.
+  Link log SHA256: c870c6fbee9f2adf9e14c332cc5de45489cef88bc1637ddb4a701e680883521f.
