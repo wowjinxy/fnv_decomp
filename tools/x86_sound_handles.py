@@ -149,6 +149,26 @@ BSSoundHandle BSAudioManager::FindSoundHandleByPath(const char* filename, unsign
 
 
 def sound_handles(s, path):
+    if path in ('include/original_global_object_initializers.h', 'src/generated/global_object_initializers.cpp'):
+        # Retain the CRT sites and order: F9DDF0, F9DE10, F9E480, F9E4A0
+        # construct separate 12-byte handles via 0041A250, not four-byte shells.
+        for addr in ('011dd0a0', '011dd0d8', '011dd5bc', '011dd638'):
+            s = edit(s, f'GlobalObject_0041a250 g_{addr};', f'BSSoundHandle DAT_{addr};')
+        return '#include "BSSoundHandle.h"\n' + s if path.startswith('include/') else s
+    if path == 'src/fallout/audio/falloutradio.cpp':
+        # PipboyUpdate sees the same voice and static handles as the other
+        # radio functions, including the separate declaration variant.
+        return edit(s, 'extern BSSoundHandle DAT_011dd638, DAT_011dd5bc;', '')
+    if path == 'src/bsaudio/bssoundhandle.cpp':
+        return s + '''
+static_assert(sizeof(BSSoundHandle) == 12 && offsetof(BSSoundHandle, bAssumeSuccess) == 4);
+static_assert(sizeof(BSSoundHandle::bAssumeSuccess) == 1);
+// @fnv 0x004f15a0
+void BSSoundHandle::SetAssumeSuccess(bool assume)
+{
+    bAssumeSuccess = assume;
+}
+'''
     if path == HEADER:
         return edit(s, '    BSSoundHandle FindSoundHandleByPath(',
                     '    BSSoundHandle GetSoundHandleByName(const char*, unsigned);\n'
