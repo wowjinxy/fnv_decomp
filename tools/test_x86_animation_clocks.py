@@ -77,8 +77,12 @@ struct TaskQueueInterface {
 struct Listener { void ProcessRequests() {} } listener;
 Listener* FOCollisionListener_GetSingleton() { return &listener; }
 namespace DialogH { bool IsInDialog() { return false; } }
-int DAT_011e0e80;
-void ProcessLists_PostProcessProjectiles(char*) {}
+struct ProcessLists { char prefix[0x70]; } g_processLists;
+static int projectiles;
+void ProcessLists_PostProcessProjectiles(char* self) {
+    assert(self == reinterpret_cast<char*>(&g_processLists));
+    ++projectiles;
+}
 static int calls;
 void BSWindModifier_SetWind(float s,float a) {
     assert(s == (w.pInteriorCell ? 0 : sky.fWindSpeed));
@@ -102,7 +106,7 @@ int main() {
     assert(Main_QFrameAnimTime()==0.5f && DAT_011c3c08==0.75f);
     sky.fWindAngle = -0.75f;
     FnvAI::UpdateCellAnimations(0);
-    assert(calls == 6 && grid.last == 0.75f);
+    assert(calls == 6 && grid.last == 0.75f && projectiles == 3);
 }
 ''']), companions=[frame, header + '\n' + method(getter, 'float __cdecl Main_QFrameAnimTime(')])
 

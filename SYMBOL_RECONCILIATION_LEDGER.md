@@ -13802,3 +13802,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   691 -> 690 startup, none added and zero duplicates. Next: verify
   the process array used by movement and projectile updates.
   Link log SHA256: 742ec4b46c272ff778f232b03327cd20c2679a5964bc86d8993a8897ac4da0f2.
+
+### 2026-12-29: Win32 process receivers during cell updates
+
+* 004536CA calls 00975080 on 011E0E80. Detach, move-to-cell,
+  telekinesis and frame updates use that same receiver. 009A61A7/C5
+  and 00817722 use 00717E50 (+4) for the mobile array. The shadow
+  pair at 00871485/92 instead returns +88h and reads +150h. Kept
+  the existing shadow element view and locked traversal.
+* Verified COFF receiver offsets, the unchanged telekinesis, idle,
+  detach, move and cell instructions, and /Od + /O2 animation clock,
+  projectile list and combat gravity tests. CRT, RTTI, Gamebryo 0/0
+  passed; no library inputs changed. Strict 3,020 objects: 112,061
+  -> 112,058 unresolved, 141,484 -> 141,475 mentions, 690 -> 689
+  startup; no additions or duplicates. Still LNK1120.
+* The old integer name left startup, NOT the full link: five files
+  retired it; tesscriptfunctions.cpp remains. The real process
+  manager is still a blocker. Do not use the four-byte placeholder.
+  Link log SHA256: 2ee3a22410c5bf74ae709b9e015a9331a976f1bda84e60a4f431e68f8cd05772.
