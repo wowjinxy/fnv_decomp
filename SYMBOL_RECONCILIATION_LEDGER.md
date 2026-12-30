@@ -14824,3 +14824,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 28 units; caller instruction bytes preserved with the intended reference changes. /Od and /O2 tests exercised virtual dispatch, parent/no-parent paths, allocation failure, temporary state lifetime and lock order around downward traversal. Frustum, scene state and atomic exchange checks passed. This is isolated, not an in-game scene test.
 * Strict 3,020 inputs: 111,117 -> 111,114 unresolved (140,111 mentions); startup 656 -> 654. No additions or duplicates. CRT and RTTI passed; BSMenu and BSShader rebuilt, 255 combinations duplicate-free, 192 improved. Eight libraries 5,104 -> 5,102; with 14 providers 4,997 -> 4,995; Gamebryo 0/0. Still LNK1120. Next: review startup NiMalloc callers against 00AA1070 and the native allocator.
   Link log SHA256: e40c64c88b6d3782af3d7b33592cd54c8b0aba5b3cd383c092321199481da88e.
+
+### 2026-12-30: Win32 Gamebryo raw storage (vap126)
+
+* 00AA1070 takes a single unsigned byte count (minimum 1; 4-byte alignment, allocation event 5). Use the existing native allocator and its AA10F0 release, not object new. Verified 25 call relocations in 24 routines across 11 units, including the skin index resizes inlined in A833B0 and the zero-capacity check in C63260. Confirmed 7 skin releases (growth plus both exit paths) and E925A0 owned keys/table. Shader cleanup now uses the C++ provider, including the compiler's EH path.
+* /Od and /O2: real allocator, zero/small/large sizes, alignment, 129 index insertions with storage growth, resize/reset and owned/borrowed shader keys passed. Navigation render logic and impact history tests passed. These are isolated, not renderer output.
+* Strict 3,020 inputs: 111,114 -> 111,113 unresolved (140,097 mentions), startup 654 -> 653; only _NiMalloc removed, zero additions or duplicates. CRT and RTTI passed. No member changed in the 8 libraries (prior 255 clean combinations, 5,102 unresolved / 4,995 with providers); Gamebryo 14 reran at 0/0. Still LNK1120. Next: verify the 00406D30 narrow bounded-copy callers.
+  Link log SHA256: 3280b0037bc6c30e0f5e5fd87b46f2476c8132f3b68cfcfbabfa1e3055df9a5e.
