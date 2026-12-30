@@ -13730,3 +13730,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup; no additions or duplicates. Still LNK1120. Next: check
   the exterior gravity owner and its projectile consumers.
   Link log SHA256: 7cb6f41176d5ab5d1dcfbaf8fda09746595b884def88c1718389cc194f4f74dc.
+
+### 2026-12-29: Win32 startup - exterior gravity and combat impulses
+
+* 009A605C and 009BEF26 both call 009A6080. Remove the old speaker/
+  voice declarations. Exterior and per-cell lookups use 00451010 and
+  004543C0 respectively. The first slot 37 result supplies hkpWorld
+  +10h or the shared zero vector. Preserve both additional v37 reads
+  from 006219C0 (00483710 itself is empty). Startup negates the Z
+  lane after HK2NI; the projectile reads all four values. One scalar
+  owner for the eight 011F1C00 relocations across four units.
+* Verified three indirect calls at +94h, all eight scalar references
+  and both vector readers in COFF. Win32 /Od and /O2 passed distinct
+  successive slot results, borrowed lanes, both signs, null native
+  world and negative zero with separate getter unit. No archive inputs
+  changed. CRT, RTTI and Gamebryo 0/0 passed. Strict 3,020 inputs:
+  112,085 -> 112,075 unresolved, 141,514 -> 141,503 mentions, 695 ->
+  692 startup. No new names or duplicates, still LNK1120. Next:
+  audit process list owners before consolidating any shared storage.
+  Link log SHA256: cf3c2a1f98338de0ba0d586736956d55ae896763bd7d359e0e18761b2e271f30.

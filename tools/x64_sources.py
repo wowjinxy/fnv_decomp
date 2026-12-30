@@ -313,6 +313,7 @@ from x86_display_start import display_start
 from x86_wind_start import wind_start
 from x86_material_start import material_start
 from x86_animation_clocks import animation_clocks
+from x86_combat_gravity import combat_gravity
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1799,6 +1800,7 @@ def port_source(source, relative, arch='x64'):
         result = wind_start(result, relative)
         result = material_start(result, relative)
         result = animation_clocks(result, relative)
+        result = combat_gravity(result, relative)
     return result
 
 
