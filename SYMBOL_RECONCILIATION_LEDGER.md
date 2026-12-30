@@ -13564,3 +13564,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify four debug messages and the two GetActiveCell calls
   remaining in CompileFiles against the PC call targets.
   Link log SHA256: 035af5f9e332e35b8f935394de73cd459aaaacc93fa9d1fc92c0e2062bc9a257.
+
+### 2026-12-29: Win32 startup - CompileFiles navigation and diagnostics
+
+* 004646C7 and 004646D6 call 0045AF00, then virtual +88 InitItem.
+  00693E9E, 00693EBD, 006934A2, 0069373D, 00693785, 006D6F4D
+  and 006D6F71 agree. Move the recovered getter from Owner45A to
+  TES::GetNavMeshInfoMap. If +BC is null, only construct 0x40 bytes
+  when 011C3F2C exists and 004516B0 (+61A) is false. Do not apply to
+  other GetActiveCell overloads. All nine calls retained; the getter
+  and existing callers' instruction bytes match their prior bodies.
+* 004632C6, 004632D5, 004634CB, 0046365A call the existing 0040FBE0
+  sink with caller cleanup of 8/4/4/4 bytes; all three strings match.
+  CompileFiles now has no direct unresolved relocations. This does
+  not test indirect or transitive startup behavior.
+* Four non-archive units. /Od and /O2 passed missing handler, save/load
+  gate, reuse and initialization, file startup, sound lookup and nav
+  indices. CRT, RTTI and Gamebryo standalone 0/0 passed. Strict 3,020
+  inputs: 112,151 -> 112,148 unresolved (141,613 -> 141,608 mentions),
+  727 -> 725 startup, no additions or duplicates. Still LNK1120.
+  Next: trace startup references to g_thePlayer against 011DEA3C
+  per caller, keeping incompatible local types separate.
+  Link log SHA256: 614c17355abde8071ff6c6a8754fd95f0e3c35161d5f092ea02e797f31d41875.
