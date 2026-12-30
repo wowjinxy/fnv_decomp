@@ -679,6 +679,11 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Audio", "iRadioUpdateInterval", "120", ini) ||
         !::WritePrivateProfileStringA("General", "bDefaultCOCPlacement", "1", ini) ||
 #if defined(_M_IX86)
+        main.GetPtr("fCreatureRadioMin:Audio") != &g_011dd5b0 || *g_011dd5b0.Float() != 200.f ||
+        main.GetPtr("fCreatureRadioMax:Audio") != &g_011dd62c || *g_011dd62c.Float() != 2000.f ||
+        !::WritePrivateProfileStringA("Audio", "fCreatureRadioMin", "175.25", ini) ||
+        !::WritePrivateProfileStringA("Audio", "fCreatureRadioMax", "2380", ini) ||
+        !::WritePrivateProfileStringA("Audio", "fCreatureRadioMax", "50", prefs) ||
         !::WritePrivateProfileStringA("General", "bPreemptivelyUnloadCells", "1", ini) ||
         !::WritePrivateProfileStringA("Display", "sScreenShotBaseName", "Capture", ini) ||
         !::WritePrivateProfileStringA("Display", "sScreenShotBaseName", "Wrong", prefs) ||
@@ -752,6 +757,8 @@ int wmain(int argc, wchar_t** argv)
 #if defined(_M_IX86)
     if (!*Setting::GetBoolValueAddress(&g_011c3d40))
         return 27;
+    if (*g_011dd5b0.Float() != 175.25f || *g_011dd62c.Float() != 2380.f)
+        return 47;
     if (!g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || g_011d898c.GetBoolValue())
         return 30;
     if (std::strcmp(g_011ded5c.GetString(), "TestCell") ||

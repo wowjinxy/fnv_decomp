@@ -17,6 +17,9 @@ FNV_SETTING(011c5740, Main, "fMenuModeAnimBlend:Interface", 0.0f)
 FNV_SETTING(011e0474, Main, "fAimChaseLookingMult:Combat", 3.0f)
 // PC 00F9E3C0, threshold for station static in 00833D00.
 FNV_SETTING(011dd580, Main, "fRadioStaticAtOuterRadiusPct:Audio", 0.1f)
+// F9E420 / F9E450: station update uses max for cutoff and both for attenuation.
+FNV_SETTING(011dd5b0, Main, "fCreatureRadioMin:Audio", 200.0f)
+FNV_SETTING(011dd62c, Main, "fCreatureRadioMax:Audio", 2000.0f)
 // ImagespaceInit (0086C010); retain the PC spelling of "Emmisive".
 FNV_SETTING(011c72a0, Main, "fSunBrightness:BlurShader", 0.0f)
 FNV_SETTING(011c774c, Main, "fSkyBrightness:BlurShader", 0.5f)

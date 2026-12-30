@@ -89,10 +89,13 @@ def radio_signals(s, path):
 
         void SetOutOfRange(bool lost);
         void SetSignalPower(unsigned char power);''')
-    if path == 'src/generated/global_object_initializers.cpp':
-        return edit(s, 'GlobalObject_0044f440 g_011dd580(g_011dd580_arg0, g_011dd580_arg1);\n', '')
-    if path == 'include/original_global_object_initializers.h':
-        return edit(s, 'extern GlobalObject_0044f440 g_011dd580;\n', '')
+    if path in ('src/generated/global_object_initializers.cpp', 'include/original_global_object_initializers.h'):
+        for key in ('011dd580', '011dd5b0', '011dd62c'):
+            decl = f'GlobalObject_0044f440 g_{key}'
+            original = (f'extern {decl};\n' if path.startswith('include/') else
+                        f'{decl}(g_{key}_arg0, g_{key}_arg1);\n')
+            s = edit(s, original, '')
+        return s
     if path != RADIO:
         return s
     # The frame update and both tuning paths call the same static routine (00833D00).
@@ -103,6 +106,14 @@ def radio_signals(s, path):
     s = block(s, 'class RadioStationRef : public TESObjectREFR\n', 'class SettingString\n', FLAGS)
     s = block(s, 'class SettingFloat\n', 'bool __cdecl QueueUIMessage(', '#include "Setting.h"\n')
     s = edit(s, 'extern SettingFloat g_011dd580;', 'extern Setting g_011dd580;')
+    s = edit(s, '''class RadioUpdateFSetting
+{
+  public:
+    float* Setting_Float_00403e20();
+};''', '#include "fnv_setting_globals.h"')
+    for key, count in (('011dd62c', 2), ('011dd5b0', 1)):
+        s = edit(s, f'extern RadioUpdateFSetting DAT_{key};\n', '')
+        s = edit(s, f'DAT_{key}.Setting_Float_00403e20()', f'::g_{key}.Float()', count)
     s = edit(s, 'extern unsigned char DAT_011a179c;', 'unsigned char DAT_011a179c = 1;')
     s = edit(s, 'extern unsigned int DAT_011dd430;', 'unsigned int DAT_011dd430;')
     s = edit(s, 'extern Station* DAT_011dd430;\n', '')

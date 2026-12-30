@@ -14776,3 +14776,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 004F15A0 writes one byte at +4 (seven verified handle calls across four units). The setter compiled to the same 22 bytes; other types sharing the instruction sequence are separate. Real ctor, byte isolation and independent globals tested at /Od and /O2, plus radio signals, precache and fade. CRT/RTTI passed.
 * Strict Win32: 111,221 -> 111,214 names (140,347 mentions); startup 675 -> 672; no new names or duplicates. Still LNK1120. Rebuilt BSAudio: all 255 modular sets identical/duplicate-free, eight 5,122, combined 5,015, standalone Gamebryo 0/0. Next: radio range settings and listener coordinates.
   Link log SHA256: 79f4592572381bf2f29e310ce69a30542501711208da2c760f4b4464bddb9794.
+
+### 2026-12-30: Win32 radio distance controls (vap119)
+
+* F9E420/F9E450 register fCreatureRadioMin:Audio (200) and fCreatureRadioMax:Audio (2000) in the main INI collection. Replaced the two placeholder registrations, not the numeric literals used elsewhere. 835279 reads max for cutoff, 8353FA/83540A read max and min for the sound. Each receiver is a known non-null global; use the existing Setting::Float on those objects.
+* Three units; settings harness /Od and /O2 verified defaults, identity, independent overrides and a conflicting preference value with the compiled native settings provider. Radio sync/signals, CRT and RTTI passed. BSMain rebuilt, 255 modular sets unchanged and duplicate-free (eight 5,122; combined 5,015), standalone Gamebryo 0/0.
+* Strict Win32 111,214 -> 111,207 unresolved (140,340 mentions), startup 672 -> 669; zero added or duplicates. Still LNK1120. Next: listener return layout and distance calculation in 00834260.
+  Link log SHA256: 52055d4e67b884e233f4dce9ddcb5e3e602ff843ff68f9a04224c83e3ee20a7e.
