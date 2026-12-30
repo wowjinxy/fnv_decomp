@@ -2,6 +2,57 @@
 from x86_doors import edit
 
 
+# Direct calls to 00A5A040 in the PC functions corresponding to these
+# units. Other scene update passes and local wrappers have distinct ABIs.
+PROPERTY_UPDATES = {
+    'src/fallout/ai/combat/combatmanager.cpp': 1,
+    'src/fallout/interface/fadermanager.cpp': 1,
+    'src/fallout/interface/fopipboymanager.cpp': 3,
+    'src/fallout/interface/forenderedmenu.cpp': 1,
+    'src/fallout/interface/interfacemanager.cpp': 1,
+    'src/fallout/interface/menus/surgerymenu.cpp': 1,
+    'src/fallout/misc/main.cpp': 1,
+    'src/fallout/misc/taskqueueinterface.cpp': 1,
+    'src/fallout_shared/bgsprimitive.cpp': 7,
+    'src/fallout_shared/bipedanim.cpp': 2,
+    'src/fallout_shared/facegen/bsfacegenmanager.cpp': 1,
+    'src/fallout_shared/facegen/bsfacegenmodel.cpp': 1,
+    'src/fallout_shared/gridcell.cpp': 1,
+    'src/fallout_shared/pathfinding/navmeshrender.cpp': 4,
+    'src/fallout_shared/sky/precipitation.cpp': 1,
+    'src/fallout_shared/tes.cpp': 1,
+    'src/fallout_shared/tesnpc.cpp': 2,
+    'src/fallout_shared/tesobject.cpp': 3,
+    'src/fallout_shared/tesscriptfunctions.cpp': 1,
+    'src/fallout_shared/testerrainlodmanager.cpp': 1,
+    'src/staging/blk_00800000_od.cpp': 1,
+    'src/staging/blk_00ba0000_o2.cpp': 2,
+}
+
+
+def property_updates(text, path):
+    # NiScreenElements declares a different, unimplemented nonvirtual method.
+    # All five calls below go directly to NiAVObject at 00A5A040.
+    if path == 'src/bsshader/imagespacemanager.cpp':
+        return edit(text, '->UpdateSceneObject();', '->NiAVObject::UpdateProperties();', 2)
+    if path in ('src/bsshader/debugshader.cpp', 'src/bsshader/imagespaceeffectwaterdisplacement.cpp',
+                'src/bsshader/imagespaceshadermenuunpack.cpp'):
+        return edit(text, '->UpdateProperties();', '->NiAVObject::UpdateProperties();')
+    if path == 'src/gamebryo2.2/corelibs/nimain/niavobject.cpp':
+        # 00A5A430 is the virtual pre-attach slot. The temporary parent is
+        # visible during upward and downward traversal, then cleared, not restored.
+        text = edit(text, 'void NiAVObject::SetEventualParent(NiNode* pEventualParent)',
+                    'void NiAVObject::PreAttachUpdateProperties(NiNode* pEventualParent)')
+        return edit(text, '    NiAVObject::UpdateSceneObject();', '    NiAVObject::UpdateProperties();')
+    if path == 'src/bsmenu/font.cpp':
+        # TQShape has a separate local body. Only the NiAVObject read in
+        # 00A14A20 needs this change.
+        return edit(text, 'pshape->UpdateSceneObject();', 'pshape->UpdateProperties();')
+    if path in PROPERTY_UPDATES:
+        return edit(text, '->UpdateSceneObject();', '->UpdateProperties();', PROPERTY_UPDATES[path])
+    return text
+
+
 def scene_calls(text, path):
     if path == 'src/gamebryo2.2/corelibs/nimain/niavobject.cpp':
         start = text.index('struct FUN_00a71b70_cls\n')

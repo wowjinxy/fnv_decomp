@@ -349,6 +349,7 @@ from x86_audio_listener import audio_listener
 from x86_string_format import string_format
 from x86_hud_messages import hud_messages
 from x86_tile_truth import tile_truth
+from x86_scene_calls import property_updates
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1893,6 +1894,7 @@ def port_source(source, relative, arch='x64'):
         result = string_format(result, relative)
         result = hud_messages(result, relative)
         result = tile_truth(result, relative)
+        result = property_updates(result, relative)
     return result
 
 
