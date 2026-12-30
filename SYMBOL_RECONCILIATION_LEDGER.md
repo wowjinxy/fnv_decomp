@@ -15260,3 +15260,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   (NiBlendPoint3Interpolator_CreateObject). No additions or duplicates.
   Still LNK1120. Next: A55470 quaternion factory and weighted rotations.
   Link log SHA256: 397dd1f0c1aee32141f1ddc80540c64dd2d23ff527ca3b841f844ad0e13db16f.
+
+### 2026-12-30: Win32 quaternion blend loader (vap177)
+
+* A55470 / 0109A3AC: restore the native WXYZ loader, register the
+  011F4064 descriptor, inherit the parent stream-registration and link
+  methods, dispatch rotation/support in slots 38/43. A555C0 resets both
+  output and cache on invalid time. A556B0 folds opposite signs and
+  normalizes after each successful sample, using A38560. Read WXYZ as
+  four fields; A6E4A0 snaps before writing. A6E190 uses AA1070 and the
+  same viewer formatting path as Point3, with 0x80 extra bytes.
+* Four units compiled. Verified emitted slots, RTTI ownership (89),
+  CRT, callbacks, pre-main and standalone 14-provider Gamebryo link.
+  /Od and /O2 blend tests passed opposite signs, orthogonal rotations,
+  failed updates, invalid time, clone, WXYZ viewer and snap on save
+  including signed zero. Strict 3,020-object link: 110,056 -> 110,045
+  unresolved (-11), 138,379 -> 138,362 mentions; startup 563 -> 562
+  (NiBlendQuaternionInterpolator_CreateObject). No additions, no
+  duplicates. Still LNK1120. No Bethesda archive changes. Next:
+  A55FF0 color blend loader; keep the four-float data types distinct.
+  Link log SHA256: 7b2b1b109781c543610c2847ba396cd9728c24f8353e5dd7f78b9947bea4fdde.

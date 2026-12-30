@@ -7,11 +7,13 @@ import subprocess
 from build_niobject import BUILD
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
-from test_aabb_index import function
+from test_aabb_index import function, unit
+from test_scene_bounds import excerpt
 from test_audio_core import selected_bodies
 from x64_sources import prepare_selected_tree
 from x86_blend_loaders import BLEND, BOOL, COPY, CTOR, FLOAT, MANAGER
 from x86_blend_point import POINT
+from x86_blend_rotation import ROTATION
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -25,7 +27,8 @@ PARTS = {
     ANIM + 'niquattransform.cpp': (
         'void NiQuatTransform::LoadBinary(', 'void NiQuatTransform::SaveBinary('),
     ANIM + 'niquattransform.inl': ('NiQuatTransform::NiQuatTransform()',),
-    QUAT: ('inline float NiAbsA6E(', 'void NiQuaternion::Snap(', 'void NiQuaternion::SaveBinary('),
+    QUAT: ('inline float NiAbsA6E(', 'void NiQuaternion::Snap(', 'void NiQuaternion::SaveBinary(',
+           'void NiQuaternion::MakeUnitLength('),
     'src/gamebryo2.2/corelibs/nimain/niquaternion_od_variant.cpp': (
         'void NiQuaternion::ToRotationMatrix(NiMatrix3&', 'void NiQuaternion::ToRotationMatrix(NiMatrix3*'),
     'src/fallout_shared/bgsdecalmanager.cpp': ('void NiMatrix3::SetCol(unsigned int uiIndex, float',),
@@ -42,7 +45,7 @@ def run(reuse_headers, sources=None, mode='Od'):
     libs = [BUILD / (name + '.lib') for name in providers]
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
-    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT)
+    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER], 'x86')
     manager = (sources / MANAGER).read_text(encoding='latin1')
@@ -64,6 +67,11 @@ def run(reuse_headers, sources=None, mode='Od'):
         declaration, = (line for line in (ROOT / path).read_text(encoding='latin1').splitlines()
                         if line.startswith('static ') and f'float {name} =' in line)
         constants.append(declaration)
+    constants += [
+        '#include "fnv_native_viewer_strings.inl"',
+        function(unit(QUAT), 'char* NiQuaternion::GetViewerString('),
+        excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
+    ]
     (OUT / 'blend_stream_bodies.inl').write_text(
         '\n'.join(constants) + '\n' + selected_bodies(ROOT, PARTS), encoding='latin1')
     image = OUT / 'blend-stream.exe'

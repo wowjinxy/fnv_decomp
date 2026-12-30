@@ -32,12 +32,14 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBlendFloatInterpolator.h"
 #include "NiBlendBoolInterpolator.h"
 #include "NiBlendPoint3Interpolator.h"
+#include "NiBlendQuaternionInterpolator.h"
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
 
 NiObject* __cdecl CreateNiBlendFloatInterpolator();
 NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
 NiObject* __cdecl NiBlendPoint3Interpolator_CreateObject();
+NiObject* __cdecl NiBlendQuaternionInterpolator_CreateObject();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 NiObject* NiObject::Clone() { std::abort(); }
@@ -401,6 +403,68 @@ void checkPointBlend()
     assert(!active.UpdatePoint3(5.f, nullptr, out) && !active.m_bValidValue && out.x == -FLT_MAX);
 }
 
+struct RotationSample final : NiInterpolator
+{
+    float w, x;
+    bool valid = true;
+    RotationSample(float w, float x) : w(w), x(x) {}
+    bool UpdateQuaternion(float, NiObjectNET*, NiQuaternion& out) override
+    {
+        if (!valid) return false;
+        out.m_fW = w;
+        out.m_fX = x;
+        out.m_fY = out.m_fZ = 0.f;
+        return true;
+    }
+};
+
+void checkRotationBlend()
+{
+    NiStream stream;
+    NiPointer<NiObject> obj(NiBlendQuaternionInterpolator_CreateObject());
+    auto* f = static_cast<NiBlendQuaternionInterpolator*>(obj.m_pObject);
+    auto& q = f->m_kQuaternionValue;
+    assert(f->GetRTTI() == &NiBlendQuaternionInterpolator::ms_RTTI && f->InterpolatorIsCorrectType(f));
+    assert(q.m_fW == -FLT_MAX && q.m_fX == -FLT_MAX && q.m_fY == -FLT_MAX && q.m_fZ == -FLT_MAX);
+    auto bytes = blendPayload(true), snapped = bytes;
+    for (float v : {1.e-8f, -1.e-8f, -0.f, 2.e-8f}) put(bytes, v);
+    for (float v : {0.f, 0.f, -0.f, 2.e-8f}) put(snapped, v);
+    transfer(stream, *f, bytes, false, bytes.size());
+    assert(q.m_fW == 1.e-8f && q.m_fX == -1.e-8f);
+    transfer(stream, *f, snapped, true, snapped.size());
+    assert(q.m_fW == 0.f && q.m_fX == 0.f && std::signbit(q.m_fY) && q.m_fZ == 2.e-8f);
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> copy(f->MakeClone(process));
+    transfer(stream, *copy.m_pObject, snapped, true, snapped.size());
+
+    NiBlendQuaternionInterpolator active, other;
+    NiQuaternion out(1.f, 2.f, 3.f, 4.f);
+    assert(!active.UpdateQuaternion(1.f, nullptr, out) && out.m_fX == 2.f && active.m_fLastTime == 1.f);
+    char label[] = "q";
+    auto* text = out.GetViewerString(label);
+    assert(text && !std::strcmp(text, "q: (w=1,x=2,y=3,z=4)"));
+    _NiFree_00aa10f0(text);
+    active.m_kQuaternionValue.m_fW = 1.f;
+    other.m_kQuaternionValue.m_fW = -1.f;
+    assert(!active.IsEqual(&other));
+    auto* a = new RotationSample(1.f, 0.f);
+    auto* b = new RotationSample(-1.f, 0.f);
+    assert(active.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    assert(!active.UpdateQuaternion(-FLT_MAX, nullptr, out) && out.m_fW == -FLT_MAX);
+    assert(active.UpdateQuaternion(2.f, nullptr, out) && out.m_fW == 1.f);
+    assert(active.AddInterpolatorItem(b, 1.f, 0, 1.f) == 1);
+    assert(active.UpdateQuaternion(3.f, nullptr, out) && out.m_fW == 1.f && out.m_fX == 0.f);
+    b->w = 0.f;
+    b->x = 1.f;
+    assert(active.UpdateQuaternion(4.f, nullptr, out));
+    assert(std::fabs(out.m_fW - std::sqrt(0.5f)) < 1.e-6f && out.m_fX == out.m_fW);
+    a->valid = false;
+    assert(active.UpdateQuaternion(5.f, nullptr, out) && out.m_fW == 0.f && out.m_fX == 1.f);
+    b->valid = false;
+    assert(!active.UpdateQuaternion(6.f, nullptr, out) && out.m_fW == -FLT_MAX && out.m_fZ == -FLT_MAX);
+}
+
 void checkChildClone()
 {
     NiPointer<NiBlendFloatInterpolator> parent(new NiBlendFloatInterpolator(false, 0.25f, 1));
@@ -560,12 +624,14 @@ int main()
     checkUpdates();
     checkChildClone();
     checkPointBlend();
+    checkRotationBlend();
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);
     checkTransform();
     checkRotation();
     std::puts("Win32 scalar blend: factories, partial payloads, weights, growth and ownership passed");
+    std::puts("Win32 point and quaternion blends: factories, XYZ/WXYZ transfer, clone and update passed");
     assert(NiRefObject::ms_lObjectCount == before);
     std::puts("Win32 blend: rich, managed, legacy, short transfers and link ownership passed");
     std::puts("Win32 accumulated blend: both formats, transform snapping and quaternion rotation passed");
