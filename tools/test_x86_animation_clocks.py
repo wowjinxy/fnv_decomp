@@ -11,32 +11,28 @@ def run():
     assert all(header in unit for unit in (main, world, getter))
     frame = '\n'.join([header, next(l for l in main.splitlines() if l.startswith('float DAT_011dea30 =')), r'''
 namespace FnvFrame { bool MenuMode; }
-struct Timer {
-    float fDelta;
-    void SetVersion(int) {}
-    void Update() {}
-    float GetStoredFloatValue() { return fDelta; }
-} g_timeGlobal;
-using BGSLoadFormBuffer = Timer;
-using GameTimerRecord = Timer;
-using Twin_0084d030 = Timer;
-struct Flag { int v; int* GetLifeStateControlFlag() { return &v; } } g_011dedbc;
+#include <cstddef>
+#include "GameTimerRecord.h"
+GameTimerRecord g_timeGlobal;
+void GameTimerRecord::Update() {}
+void GameTimerRecord::UpdateGlobalTimeMultiplier() {}
+struct Flag { bool v; bool* Bool() { return &v; } } g_011dedbc;
 struct Scalar { float v; float* Float() { return &v; } } g_011c5724;
 namespace FnvGame { Scalar Float807; }
 float DAT_011afe60;
-int DAT_011f2250;
-int ReferenceFlags(int*) { return 4; }
-void FUN_00aa4e40() {}
-bool Main_GetSceneIsComplex() { return false; }
+struct { int eMode; } DAT_011f2250;
+unsigned char Main_GetSceneIsComplex() { return 0; }
 void bhkWorld_SetDeltaTime(float, bool, bool) {}
 void BSShaderManager_UpdateTimers() {}
-struct Mover { void TESMain_OnIdle_UpdateTimer(); };
-''', method(main, 'void Mover::TESMain_OnIdle_UpdateTimer('), r'''
+namespace FrameUpdate {
+struct MainLoop { void TESMain_OnIdle_UpdateTimer(); };
+''', method(main, 'void MainLoop::TESMain_OnIdle_UpdateTimer('), r'''
+}
 void advance(float dt, bool menu) {
     FnvFrame::MenuMode = menu;
     g_timeGlobal.fDelta = dt;
     g_011c5724.v = 0.5f;
-    Mover().TESMain_OnIdle_UpdateTimer();
+    FrameUpdate::MainLoop().TESMain_OnIdle_UpdateTimer();
 }
 '''])
     check('animation_clocks', '\n'.join([header, next(l for l in world.splitlines() if l.startswith('float DAT_011c3c08 =')), r'''
@@ -108,7 +104,8 @@ int main() {
     FnvAI::UpdateCellAnimations(0);
     assert(calls == 6 && grid.last == 0.75f && projectiles == 3);
 }
-''']), companions=[frame, header + '\n' + method(getter, 'float __cdecl Main_QFrameAnimTime(')])
+''']), ('include/GameTimerRecord.h',),
+          companions=[frame, header + '\n' + method(getter, 'float __cdecl Main_QFrameAnimTime(')])
 
 
 if __name__ == '__main__':

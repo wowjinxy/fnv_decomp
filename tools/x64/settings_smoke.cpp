@@ -592,6 +592,7 @@ int wmain(int argc, wchar_t** argv)
         return 33;
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
     if (main.GetPtr("bUseHardDriveCache:General") != &g_011ded68 ||
+        main.GetPtr("bChangeTimeMultSlowly:General") != &g_011dedbc || !*g_011dedbc.Bool() ||
         main.GetPtr("bDisplayLODLand:LOD") != &g_011deea8 ||
         main.GetPtr("fLocalTreeMipMapLODBias:SpeedTree") != &g_011dec18 ||
         main.GetPtr("fLODTreeMipMapLODBias:SpeedTree") != &g_011deb70 ||

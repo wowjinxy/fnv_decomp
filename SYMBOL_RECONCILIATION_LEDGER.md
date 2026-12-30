@@ -14163,3 +14163,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   allocates a TileMenu before the name menu, not the reverse. 00754CF0
   gets a tile before identifying its companion wheel. Next: frame timer.
   Link log SHA256: a9a595603acc0556d8d20fc0d685d1be4385a8898d0f40d05ca22bdc064bc20d.
+
+### 2026-12-29: Win32 idle timer and simulation handoff
+
+* 0086E884 -> 0086F260 now uses GameTimerRecord and the Main setting
+  registered by 00FA2910. Update(unsigned) at 00AA4EE0 implements the
+  existing 00771520 tick path. VATS mode 4 forces simulation; 00525420
+  selects the quick step. LOD and shadow callers read that same byte.
+  Preserve the second menu and delta reads after the four shader callbacks.
+* /Od and /O2 passed idle timing (including wrap, fractional clamp,
+  disable, zero ticks, quick/forced steps and callback transition), settings,
+  animation clocks, frame clock/state and shader clock. Five units rebuilt;
+  BSMain rearchived. All 255 combinations unchanged and duplicate-free,
+  5,137 unresolved for eight and 5,030 with 14 Gamebryo providers.
+  Standalone Gamebryo, CRT and RTTI checks passed.
+* Strict Win32 (3,020 inputs): 111,834 -> 111,817 unresolved, 141,155 ->
+  141,134 mentions, 634 -> 633 startup, no additions or duplicates. Still
+  LNK1120. Next: verify remaining FrameUpdate service calls; do not connect
+  PostSwapProcess blindly since it still calls unresolved local services.
+  Link log SHA256: 2ac6f9e0a5b6940679f5e71dc58146ba20df5af8a260034e8869e03da7966e27.

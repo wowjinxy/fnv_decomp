@@ -24,6 +24,8 @@ FNV_SETTING(011c7758, Main, "fSunBrightness:BlurShaderHDR", 0.0f)
 FNV_SETTING(011c75bc, Main, "fSkyBrightness:BlurShaderHDR", 0.5f)
 FNV_SETTING(011c7458, Main, "fSISpecularMult:BlurShaderHDR", 1.0f)
 FNV_SETTING(011c74a0, Main, "fSIEmmisiveMult:BlurShaderHDR", 1.0f)
+// 00FA2910: the frame timer samples this flag even in menu mode.
+FNV_SETTING(011dedbc, Main, "bChangeTimeMultSlowly:General", 1)
 // ShaderInit (0086BF70), in PC registration order FA2AF0..FA2BE0.
 FNV_SETTING(011ded68, Main, "bUseHardDriveCache:General", 0)
 FNV_SETTING(011deea8, Main, "bDisplayLODLand:LOD", 1)
