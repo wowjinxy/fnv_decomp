@@ -14783,3 +14783,9 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Three units; settings harness /Od and /O2 verified defaults, identity, independent overrides and a conflicting preference value with the compiled native settings provider. Radio sync/signals, CRT and RTTI passed. BSMain rebuilt, 255 modular sets unchanged and duplicate-free (eight 5,122; combined 5,015), standalone Gamebryo 0/0.
 * Strict Win32 111,214 -> 111,207 unresolved (140,340 mentions), startup 672 -> 669; zero added or duplicates. Still LNK1120. Next: listener return layout and distance calculation in 00834260.
   Link log SHA256: 52055d4e67b884e233f4dce9ddcb5e3e602ff843ff68f9a04224c83e3ee20a7e.
+
+### 2026-12-30: Win32 listener and radio distance (vap120)
+
+* AD78E0 returns a NiPoint3 by value (listener +10, virtual +0C, ZERO fallback at 011F426C, ret 4). Move the existing implementation from the local subclass onto BSAudio. Station update 834317, weapon 83B047 use the shared singleton and return. The latter's 83B291/83B334 pass sound pointers to AD7480. Both subtract via 439EF0; 8352A3 uses length (457990), while weapon compares squared distance.
+* Three units; /Od and /O2 listener copy, missing listener, subtraction and distance cutoff plus radio signals passed. Checked getter object slots, result and cleanup and both consumer call sets. Strict 111,207 -> 111,201 unresolved (140,333 mentions); startup 669 -> 665. No new unresolved or duplicate names, still LNK1120. CRT/RTTI and Gamebryo 0/0 passed, BSAudio rebuilt, 255 modular sets unchanged and duplicate-free (eight 5,122, combined 5,015). Next: manager playback messages reachable from startup.
+  Link log SHA256: 082cc1c1a86fc14a6604fd0b2a4406995593897c95458bd70d99ddf193fd196e.
