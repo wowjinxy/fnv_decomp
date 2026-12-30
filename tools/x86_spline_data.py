@@ -51,10 +51,8 @@ def spline_data(text, path):
 ''')
     if path == BASIS:
         check_functions(text, 'a52c10 a52bb0 a52be0 a52af0 a52c90 a51ab0 a52b00 a52b60 a52c50 a54190')
-        # Keep the unrelated color constructor and array method in this unit.
-        return ('#include "fnv_win32_spline_basis.inl"\n\n' +
-                text[text.index('extern int DAT_01099d3c;'):text.index('void* __cdecl Object_DispatchCommandFour(')] +
-                text[text.index('extern int DAT_0109a2a4;'):])
+        # A51AB0 now lives on the color track; keep the unrelated array method.
+        return '#include "fnv_win32_spline_basis.inl"\n\n' + text[text.index('extern int DAT_0109a2a4;'):]
     if path == INTERP:
         return edit(text, '''                void* p = &self->m_spBasisData.m_pObject->GetBSplineBasis();
                 return *(int*)p;''', '''                return self->m_spBasisData.m_pObject->GetBSplineBasis().m_iNumControlPoints;''')

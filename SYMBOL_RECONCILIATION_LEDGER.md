@@ -15465,3 +15465,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 554 -> 552 (-2), no additions or duplicates. No Bethesda
   archive changes. Still LNK1120. Next: color and compact color.
   Link log SHA256: 3112743bce95eaf2d9770d48fb1591ccdb7b27d11f1b46ac8388e4ce7a3bd0ef.
+
+### 2026-12-30: Win32 color spline registrations (vap186)
+
+* PC A51C60/A518F0 and tables 01099D3C/01099C34: 0x34 and
+  0x3c byte tracks with RGBA initialized to zero and the full-word
+  handle at +2c set to 0xffff. Preserve +30. Compact scalars at
+  +34/+38 use A526B0 while noncompact calls A52550. No clamping.
+  The old basis-unit A51AB0 constructor now belongs to the native class.
+* Ten rebuilt units. Both COFF tables: 64 slots, updates at 36, query
+  at 45, compression at 60. Moved the A51A60 regression from stand-ins
+  to real production classes in test_blend_stream. /Od and /O2 passed:
+  exact float bit copies, untouched +30 and coefficients, replacing
+  data/basis, preserving a previous basis when source basis is missing,
+  clone map reuse, stream round trips, truncation, sampling and alpha.
+  test_x86_spline_copies: all three owners unique and morph checks pass.
+* Both 3,020-input manifests, 95 RTTI descriptors, CRT, callbacks,
+  pre-main and standalone Gamebryo passed. No Bethesda archive changes.
+  109,862 -> 109,843 unresolved (-19), mentions 138,113 -> 138,088,
+  startup 552 -> 550 (-2); no additions or duplicates. Still LNK1120.
+  Next: A50180 and the compact transform loader registered as CreateEvaluator.
+  Link log SHA256: 778a4cd9f98d05813ffae39f722f9b8ee9595149570aec3049e808c839a5b6a1.

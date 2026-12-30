@@ -2,7 +2,7 @@
 from x86_blend_loaders import ANIM, SDM, check_functions
 from x86_blend_transform import STAGE
 from x86_doors import block, edit
-from x86_spline_copies import FLOAT, TRANSFORM, COLOR
+from x86_spline_copies import FLOAT, TRANSFORM, COLOR, COMP_COLOR
 from x86_spline_data import INTERP
 
 COMPACT = ANIM + 'nibsplinecompfloatinterpolator.cpp'
@@ -53,8 +53,16 @@ TRACK = '''    static const NiRTTI ms_RTTI;
     void SaveBinary(NiStream&) override;
     void GetViewerStrings(NiViewerStringsArray*) override;
     bool IsEqual(NiObject*) const override;
-    bool UpdateFloat(float, NiObjectNET*, float&) override;
 '''
+
+
+def track_methods(channel, value):
+    return TRACK + f'    bool Update{channel}(float, NiObjectNET*, {value}&) override;\n'
+
+
+FLOAT_TRACK = track_methods('Float', 'float')
+COLOR_TRACK = track_methods('ColorA', 'NiColorA')
+POINT_TRACK = track_methods('Point3', 'NiPoint3')
 
 TRANSFORM_CHANNELS = '''    unsigned short GetChannelCount() const override { return 3; }
     unsigned GetDimension(unsigned short) const override;
@@ -64,7 +72,16 @@ TRANSFORM_CHANNELS = '''    unsigned short GetChannelCount() const override { re
     void SetControlPointHandle(unsigned, unsigned short) override;
 '''
 
-POINT_TRACK = TRACK.replace('UpdateFloat(float, NiObjectNET*, float&)', 'UpdatePoint3(float, NiObjectNET*, NiPoint3&)')
+COLOR_METHODS = '''    NiBSplineColorInterpolator(NiBSplineData* = nullptr, unsigned = 0xffff, NiBSplineBasisData* = nullptr);
+    void CopyTo(NiBSplineColorInterpolator*, CloningProcess&);
+    bool IsColorAValueSupported() const override { return true; }
+    unsigned short GetChannelCount() const override { return 1; }
+    unsigned GetDimension(unsigned short c) const override { return c == 0 ? 4 : 0; }
+    unsigned GetDegree(unsigned short c) const override { return c == 0 ? 3 : 0; }
+    bool GetChannelPosed(unsigned short c) const override { return c == 0 && !GetControlPointCount(0); }
+    unsigned GetControlPointHandle(unsigned short c) const override { return c == 0 ? m_kColorACPHandle : 0xffff; }
+    void SetControlPointHandle(unsigned h, unsigned short c) override { if (!c) m_kColorACPHandle = h; }
+'''
 POINT_METHODS = '''    NiBSplinePoint3Interpolator(NiBSplineData* = nullptr, unsigned = 0xffff, NiBSplineBasisData* = nullptr);
     void CopyPointMembers(NiBSplinePoint3Interpolator*, CloningProcess&);
     bool IsPoint3ValueSupported() const override { return true; }
@@ -79,11 +96,12 @@ POINT_METHODS = '''    NiBSplinePoint3Interpolator(NiBSplineData* = nullptr, uns
 
 def spline_interpolators(text, path):
     if path == SDM:
-        for slot, name in [('16', 'NiBSplineCompFloatInterpolator'), ('17', 'NiBSplineCompPoint3Interpolator'),
+        for slot, name in [('14', 'NiBSplineColorInterpolator'), ('15', 'NiBSplineCompColorInterpolator'),
+                           ('16', 'NiBSplineCompFloatInterpolator'), ('17', 'NiBSplineCompPoint3Interpolator'),
                            ('19', 'NiBSplineFloatInterpolator'), ('20', 'NiBSplinePoint3Interpolator')]:
             if f'static const char s_sz{slot}[] = "{name}";' not in text:
                 raise ValueError('Check spline registration')
-            old = 'CreateComp4' if slot == '17' else name + '_CreateObject'
+            old = {'15': 'CreateSplineCompColorInterpolator', '17': 'CreateComp4'}.get(slot, name + '_CreateObject')
             text = edit(text, f'void {old}();', f'NiObject* __cdecl {name}_CreateObject();')
             text = edit(text, f'FUN_00a64900(s_sz{slot}, {old});',
                         f'NiStream::RegisterObjectLoader(s_sz{slot}, {name}_CreateObject);')
@@ -91,9 +109,9 @@ def spline_interpolators(text, path):
     if path == 'include/NiBSplineInterpolator.h':
         return block(text, '    NiBSplineInterpolator();', '    float m_fStartTime;', BASE_METHODS)
     if path == 'include/NiBSplineFloatInterpolator.h':
-        return block(text, '    virtual void LoadBinary', '    float m_fFloatValue;', TRACK + FLOAT_METHODS)
+        return block(text, '    virtual void LoadBinary', '    float m_fFloatValue;', FLOAT_TRACK + FLOAT_METHODS)
     if path == 'include/NiBSplineCompFloatInterpolator.h':
-        return block(text, '    virtual void LoadBinary', '    float m_afCompScalars', TRACK + '''    NiBSplineCompFloatInterpolator();
+        return block(text, '    virtual void LoadBinary', '    float m_afCompScalars', FLOAT_TRACK + '''    NiBSplineCompFloatInterpolator();
     bool IsCompressed() const override { return true; }
 ''')
     if path == 'include/NiBSplineTransformInterpolator.h':
@@ -130,7 +148,18 @@ def spline_interpolators(text, path):
                          'struct FUN_00a57890_shell', '')
         return text
     if path == COLOR:
-        return edit(text, 'self->vf56(0)', 'self->GetControlPointCount(0)')
+        check_functions(text, 'a51a20 a51aa0 a51c60 a50a40 a51bf0 a51ca0 a51d80 a50610 a50b10 a51a40 a51b10 a51cf0 a51a00 a51d30')
+        return '#include "fnv_win32_spline_color.inl"\n'
+    if path == COMP_COLOR:
+        check_functions(text, 'a51210 a51770 a51a60 a51780 a51970 a51730 a51930 a519b0 a518f0 a517a0 a51890')
+        return ('#include "fnv_win32_spline_comp_color.inl"\n\n' +
+                text[text.index('static_assert(sizeof(NiBSplineInterpolator)'):text.index('void __fastcall FUN_00a57f80(')])
+    if path == 'include/NiBSplineColorInterpolator.h':
+        return block(text, '    unsigned int GetControlHandle(', '    NiColorA m_kColorAValue;', COLOR_TRACK + COLOR_METHODS)
+    if path == 'include/NiBSplineCompColorInterpolator.h':
+        return block(text, '    NiBSplineCompColorInterpolator();', '    union', COLOR_TRACK + '''    NiBSplineCompColorInterpolator();
+    bool IsCompressed() const override { return true; }
+''')
     if path == TRANSFORM:
         return transform_channels(text)
     return text

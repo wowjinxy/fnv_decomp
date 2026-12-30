@@ -46,6 +46,9 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBSplineData.h"
 #include "NiBSplineCompFloatInterpolator.h"
 #include "NiBSplineCompPoint3Interpolator.h"
+#include "NiBSplineCompColorInterpolator.h"
+NiObject* __cdecl NiBSplineColorInterpolator_CreateObject();
+NiObject* __cdecl NiBSplineCompColorInterpolator_CreateObject();
 NiObject* __cdecl NiBSplinePoint3Interpolator_CreateObject();
 NiObject* __cdecl NiBSplineCompPoint3Interpolator_CreateObject();
 NiObject* __cdecl NiBSplineFloatInterpolator_CreateObject();
@@ -1021,6 +1024,114 @@ void checkPointSpline(bool compressed)
     }
 }
 
+void checkSplineColorCopy()
+{
+    // A51A60: exact RGBA bits and handle; +30 and the compact coefficients
+    // are not part of this copy. A missing source basis leaves the old one.
+    NiBSplineColorInterpolator src;
+    NiBSplineCompColorInterpolator dst;
+    NiPointer<NiBSplineData> original(new NiBSplineData), shared(new NiBSplineData);
+    NiPointer<NiBSplineBasisData> previous(new NiBSplineBasisData), basis(new NiBSplineBasisData);
+    src.m_spData = shared.m_pObject;
+    src.m_fStartTime = -2.f;
+    src.m_fEndTime = 17.f;
+    dst.m_spData = original.m_pObject;
+    dst.m_spBasisData = previous.m_pObject;
+    const unsigned rgba[] = {0x7f812345, 0x80000000, 0x7fc01234, 0xff800000};
+    std::memcpy(&src.m_kColorAValue, rgba, 16);
+    src.m_kColorACPHandle = 0xdeadbeef;
+    src.m_kBasisHandle = 31;
+    dst.m_kBasisHandle = 17;
+    dst.m_afOffsetAndHalfRange[0] = 7.f;
+    dst.m_afOffsetAndHalfRange[1] = 8.f;
+    CloneTestTable map;
+    CloningProcess process{&map};
+    src.CopyTo(&dst, process);
+    assert(map.allocated == 1 && map.entries[0].m_val == &dst);
+    assert(original->GetRefCount() == 1 && shared->GetRefCount() == 3);
+    assert(dst.m_spData.m_pObject == shared.m_pObject && dst.m_fStartTime == -2 && dst.m_fEndTime == 17);
+    assert(dst.m_spBasisData.m_pObject == previous.m_pObject && previous->GetRefCount() == 2);
+    src.m_spBasisData = basis.m_pObject;
+    src.CopyTo(&dst, process);
+    src.CopyTo(&dst, process);
+    auto* clone = dst.m_spBasisData.m_pObject;
+    assert(map.allocated == 2 && clone == map.entries[1].m_val && clone != basis.m_pObject);
+    assert(previous->GetRefCount() == 1 && clone->GetRefCount() == 1 && shared->GetRefCount() == 3);
+    assert(!std::memcmp(&dst.m_kColorAValue, rgba, 16) && dst.m_kColorACPHandle == 0xdeadbeef);
+    assert(dst.m_kBasisHandle == 17 && dst.m_afOffsetAndHalfRange[0] == 7 && dst.m_afOffsetAndHalfRange[1] == 8);
+    src.m_spData = static_cast<NiBSplineData*>(nullptr);
+    src.CopyTo(&dst, process);
+    assert(shared->GetRefCount() == 1 && !dst.m_spData.m_pObject);
+}
+
+void checkColorSpline(bool compressed)
+{
+    NiStream input;
+    auto* data = new NiBSplineData;
+    auto* basis = new NiBSplineBasisData;
+    assert(input.RegisterSaveObject(data) && input.RegisterSaveObject(basis));
+    basis->GetBSplineBasis().m_iNumControlPoints = 4;
+    Bytes controls;
+    put(controls, 17u);
+    put(controls, 98.f);
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            put(controls, float(2*i + 10*j));
+    put(controls, 17u);
+    put<short>(controls, 999);
+    for (int i = 0; i < 4; ++i)
+        for (short v : {-32767, 0, 32767, i < 2 ? -32767 : 32767})
+            put(controls, v);
+    transfer(input, *data, controls, false, controls.size());
+
+    auto factory = compressed ? NiBSplineCompColorInterpolator_CreateObject : NiBSplineColorInterpolator_CreateObject;
+    NiPointer<NiObject> obj(factory());
+    auto* track = static_cast<NiBSplineColorInterpolator*>(obj.m_pObject);
+    NiBSplineInterpolator* base = track;
+    assert(base->IsColorAValueSupported() && !base->IsPoint3ValueSupported());
+    assert(base->GetChannelCount() == 1 && base->IsCompressed() == compressed);
+    assert(base->GetDegree(0) == 3 && base->GetDimension(0) == 4 && !base->GetDimension(1));
+    assert(base->GetChannelPosed(0) && !base->GetChannelPosed(1));
+    assert(track->m_kColorAValue == NiColorA(0,0,0,0) && track->m_kColorACPHandle == 0xffff);
+    track->m_kBasisHandle = 0xabababab;
+    Bytes record;
+    put(record, 2.f); put(record, 6.f);
+    put(record, 0u); put(record, 1u);
+    for (float v : {-1.f, -2.f, -3.f, -4.f}) put(record, v);
+    put(record, 1u);
+    if (compressed) { put(record, 10.f); put(record, 2.f); }
+    for (bool write : {false, true})
+        assert(transfer(input, *track, record, write, record.size()) == unsigned(compressed));
+    assert(track->m_kBasisHandle == 0xabababab && base->GetControlPointHandle(0) == 1);
+    assert(base->GetAllocatedSize(0) == (compressed ? 32u : 64u) && !base->GetChannelPosed(0));
+    NiColorA value;
+    base->SetControlPointHandle(0xffff, 0);
+    assert(base->UpdateColorA(2.f, nullptr, value) && value == NiColorA(-1,-2,-3,-4));
+    base->SetControlPointHandle(1, 0);
+    assert(base->UpdateColorA(2.f, nullptr, value) && value.a == -4.f);
+    assert(base->UpdateColorA(4.f, nullptr, value));
+    assert(value == (compressed ? NiColorA(8,10,12,10) : NiColorA(3,13,23,33)));
+    {
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> copy(base->MakeClone(process));
+        auto* dest = static_cast<NiBSplineColorInterpolator*>(copy.m_pObject);
+        assert(map.allocated == 2 && dest->m_spData.m_pObject == data && dest->m_spBasisData.m_pObject != basis);
+        assert(dest->m_kColorAValue == value && dest->m_kColorACPHandle == 1 && base->IsEqual(dest));
+        dest->m_kColorAValue.a += 1.f;
+        assert(!base->IsEqual(dest));
+        assert(dest->UpdateColorA(6.f, nullptr, value));
+        assert(value == (compressed ? NiColorA(8,10,12,12) : NiColorA(6,16,26,36)));
+        assert(basis->GetBSplineBasis().m_fLastTime == .5f);
+    }
+    assert(data->GetRefCount() == 2 && basis->GetRefCount() == 2);
+    for (unsigned length : {33u, unsigned(record.size()-1)})
+    {
+        NiPointer<NiObject> partial(factory());
+        transfer(input, *partial.m_pObject, record, false, length);
+    }
+}
+
 void checkTreadTrack()
 {
     NiStream input;
@@ -1381,6 +1492,10 @@ int main()
     checkScalarSpline(true);
     checkPointSpline(false);
     checkPointSpline(true);
+    checkSplineColorCopy();
+    checkColorSpline(false);
+    checkColorSpline(true);
+    std::puts("Win32 color spline: RGBA transfers, compact alpha, shared basis, exact copy bounds passed");
     std::puts("Win32 XYZ spline tracks: plain and compact transfers, channels, caching and clones passed");
     std::puts("Win32 spline tracks: scalar and compact links, sampling, channels and clone map passed");
     std::puts("Win32 tread blend: phase, partial samples, clone, stream and storage passed");
