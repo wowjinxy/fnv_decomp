@@ -372,6 +372,7 @@ from x86_station_path import reference_distance, station_path
 from x86_door_search import door_search
 from x86_startup_accessors import startup_accessors
 from x86_particle_modifier import particle_modifier
+from x86_controller_targets import controller_targets
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1940,6 +1941,7 @@ def port_source(source, relative, arch='x64'):
         result = door_search(result, relative)
         result = startup_accessors(result, relative)
         result = particle_modifier(result, relative)
+        result = controller_targets(result, relative)
     return result
 
 
