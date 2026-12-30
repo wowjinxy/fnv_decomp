@@ -27,7 +27,7 @@ struct Tile {
     bool clear;
     void Set(int, int);
     void Set(int trait, float f, bool reset) { id=trait; current=f; clear=reset; }
-    bool ContainsTrait(int trait) { assert(trait==0xfa3); return id==trait && current!=0; }
+    bool IsTrue(int trait) { assert(trait==0xfa3); return id==trait && current!=0; }
 };
 HotkeyWheelDisplay::HotkeyWheelDisplay() {}
 HotkeyWheelDisplay::~HotkeyWheelDisplay() {}

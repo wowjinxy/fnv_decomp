@@ -109,7 +109,7 @@ static void* GetProcAddress(void* mod, const char* name) {
 namespace Interface { enum { FADING_OUT = 8 }; }
 struct Tile {
     float fade = 0;
-    bool ContainsTrait(int t) { assert(t == 0xfa3); return true; }
+    bool IsTrue(int t) { assert(t == 0xfa3); return true; }
     float GetFloat(int t) { assert(t == 0xfc1 || t == 0xfc2); return t == 0xfc1 ? fade : 9; }
 };
 struct Menu {

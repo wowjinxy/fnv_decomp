@@ -143,6 +143,7 @@ int main() {
 #include <cmath>
 #include <cstring>
 #include <string>
+#include <limits>
 #include "fnv_win32_menu_six.h"
 static std::string events;
 static int DAT_011da918 = 10;
@@ -255,6 +256,15 @@ int main() {
     assert(Complete(m.m_pTiles) && !m.m_bState1);
     auto& bar = tiles[1];
     auto& button = tiles[4];
+    button.absent = true;
+    assert(!button.IsTrue(0xfaf));
+    button.absent = false;
+    for (float f : {0.f, -0.f, -1.f, 0.5f, std::numeric_limits<float>::infinity(),
+                    std::numeric_limits<float>::quiet_NaN()}) {
+        button.enabled.fValue = f;
+        assert(button.IsTrue(0xfaf) == (f != 0.f));
+    }
+    button.enabled.fValue = 0;
     button.absent = true;
     assert(!m.HandleMenuInput(15, 0));
     button.absent = false;
