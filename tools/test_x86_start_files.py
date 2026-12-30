@@ -75,7 +75,7 @@ TESDataHandler* g_dataHandler;
         method(handler, 'void TESDataHandler::SetItemDetectedShader('),
         method(handler, 'void TESDataHandler::SetField638('),
         'void TESDataHandler::load() { TESForm *pdefobj, *pshaderList;',
-        part('    for (auto* node = GetTESTopicList();', '    CheckTopicsForQuest(0);'),
+        part('    for (auto* node = GetTESTopicList();', '    TESTopic::IsQuestValidForTopics(nullptr);'),
         part('    pdefobj = BGSDefaultObjectManager::Instance()->GetDefaultObjectByIndex(DEFAULT_OBJECT_DO_SPOTTER_EFFECT);',
              '    auto* pRecipeList = GetBGSRagdollList();'),
         '}',

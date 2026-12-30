@@ -303,6 +303,7 @@ from x86_sound_settings import sound_settings
 from x86_sound_lookup import sound_lookup
 from x86_random_sound import random_sound
 from x86_field_owners import field_owners
+from x86_topic_setup import topic_setup
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1779,6 +1780,7 @@ def port_source(source, relative, arch='x64'):
         result = sound_lookup(result, relative)
         result = random_sound(result, relative)
         result = field_owners(result, relative)
+        result = topic_setup(result, relative)
     return result
 
 

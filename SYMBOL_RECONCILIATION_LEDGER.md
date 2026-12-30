@@ -13473,3 +13473,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   the startup trace (9 -> 8 full-link mentions, NOT resolved globally).
   LNK1120. Next: 0061BA10 and 0061A5A0, quest and player topic lists.
   Link log SHA256: 2853885906fb8bd4ab75f593fb0b06364fd44167cedee8e58f21a991ef288c32.
+
+### 2026-12-29: Win32 startup - quest priorities and player dialogue topics
+
+* 004644EC/00464502 set up quests then sort the player's own +6A8 list.
+  0061BA90 calls InitItem at +88 even for an empty list, then stably
+  reorders quest entries by descending priority (missing quest = -1).
+  Preserve 0061A5A0's remove/reinsert order, 0061A380's empty tail and
+  0061A450's non-strict name comparison. 00952830 only sorts on request.
+* Seven units rebuilt. CompileFiles retained instruction bytes; 19
+  preexisting script routines kept their instructions while 41 reads
+  now select the verified 011DEA3C storage. Checked compiled +88 slot.
+  Win32 /Od and /O2 topic/list, startup files, compile lists and script
+  runner tests passed. Topic test isolates initialization and list data;
+  full dialogue initialization and gameplay remain untested.
+* BSCore rebuilt (36 members); 255 combinations duplicate-free, all
+  affected unresolved sets unchanged. Eight 5,141, combined 5,034,
+  Gamebryo 0/0. CRT/RTTI checks passed. Strict 3,020 inputs:
+  112,232 -> 112,196 unresolved, 141,704 -> 141,662 mentions,
+  733 -> 731 startup, zero duplicates, no additions. LNK1120.
+  Next: confirm generated SetFormID ownership before sharing 011C54B9.
+  Link log SHA256: 3343413bb5b29a1664b903e69631cd475a9a432281ba858fbc3bb166ab05ec3f.
