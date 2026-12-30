@@ -1,12 +1,11 @@
-"""Exercise distinct Win32 task, returned object and array count offsets."""
-from test_x86_actor_stop import method, source
+"""Exercise Win32 task and returned object counts. Blend arrays use test_blend_stream."""
+from test_x86_actor_stop import source
 from test_x86_pair_map import check
-from x86_refcount_calls import ANIMATION, STAGE
+from x86_refcount_calls import STAGE
 
 
 def run():
     grass = source(STAGE + '00b60000_o2.cpp')
-    blend = source(ANIMATION + 'nimultitargettransformcontroller_noehsc_variant.cpp')
     pair = source(STAGE + '00ca0000_o2.cpp')
     task = grass.index('    void IncRefCount()', grass.index('class B61Loaded :'))
     check('task_counts', '\n'.join([
@@ -24,23 +23,6 @@ struct Item {
     long count = 0;
     long calls = 0;
 };
-struct FUN_00a409b0_class {
-    long left = 11, count = 0, right = 13;
-    long tail[9]{};
-};
-static_assert(sizeof(FUN_00a409b0_class) == 0x30);
-using NiBlendTransformInterpolator = FUN_00a409b0_class;
-struct NiMultiTargetTransformController {
-    unsigned short m_usNumInterps;
-    NiBlendTransformInterpolator* m_pkBlendInterpolators;
-    int* m_ppTargetObjects;
-    void ClearInterpolators();
-};
-using std::memset;
-auto fnv_zlib_memset = &memset;
-''',
-        method(blend, 'void NiMultiTargetTransformController::ClearInterpolators()'),
-        r'''
 int main()
 {
     B61Loaded task{};
@@ -71,16 +53,6 @@ int main()
     other.m_iWordAt00 = nullptr;
     target.AssignFrom(&other);
     assert(!b.count && b.calls == 1 && !target.m_iWordAt00);
-
-    int targets[]{7, 4, 5, 6, 8};
-    NiMultiTargetTransformController controller{3, new FUN_00a409b0_class[3], targets + 1};
-    controller.ClearInterpolators();
-    for (unsigned i = 0; i < 3; ++i) {
-        auto& slot = controller.m_pkBlendInterpolators[i];
-        assert(slot.left == 11 && slot.count == 1 && slot.right == 13 && !targets[i+1]);
-    }
-    assert(targets[0] == 7 && targets[4] == 8);
-    delete[] controller.m_pkBlendInterpolators;
 }
 ''']))
 

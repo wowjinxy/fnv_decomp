@@ -34,6 +34,8 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBlendPoint3Interpolator.h"
 #include "NiBlendQuaternionInterpolator.h"
 #include "NiBlendColorInterpolator.h"
+#include "NiBlendTransformInterpolator.h"
+#include "fnv_native_allocator.h"
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
 
@@ -42,6 +44,7 @@ NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
 NiObject* __cdecl NiBlendPoint3Interpolator_CreateObject();
 NiObject* __cdecl NiBlendQuaternionInterpolator_CreateObject();
 NiObject* __cdecl CreateBlendColorInterpolator();
+NiObject* __cdecl NiBlendTransformInterpolator_CreateObject();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 NiObject* NiObject::Clone() { std::abort(); }
@@ -562,6 +565,156 @@ void checkChildClone()
     assert(!parent->IsEqual(dest));
 }
 
+struct TestTargets
+{
+    NiBlendTransformInterpolator* m_pkBlendInterpolators = nullptr;
+    NiAVObject** m_ppTargetObjects = nullptr;
+    unsigned short m_usNumInterps = 0;
+    void AllocateStorage(unsigned short);
+    void ClearInterpolators();
+};
+#include "blend_storage_bodies.inl"
+
+void checkTransformStorage()
+{
+    TestTargets targets;
+    targets.AllocateStorage(0);
+    targets.ClearInterpolators();
+    assert(!targets.m_pkBlendInterpolators && !targets.m_ppTargetObjects);
+    NiPointer<Sample> child(new Sample(2.f));
+    const auto live = NiRefObject::ms_lObjectCount;
+    targets.AllocateStorage(3);
+    assert(targets.m_usNumInterps == 3 && NiRefObject::ms_lObjectCount == live + 3);
+    auto** original = targets.m_ppTargetObjects;
+    NiAVObject* guard = reinterpret_cast<NiAVObject*>(&targets);
+    NiAVObject* pointers[] = {guard, guard, guard, guard, guard};
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        auto& slot = targets.m_pkBlendInterpolators[i];
+        assert(slot.GetRefCount() == 1 && !original[i] && !slot.m_ucInterpCount);
+        assert(slot.AddInterpolatorItem(child, 1.f, 0, 1.f) == 0);
+    }
+    assert(child->GetRefCount() == 4);
+    targets.m_ppTargetObjects = pointers + 1;
+    targets.ClearInterpolators();
+    assert(child->GetRefCount() == 1 && NiRefObject::ms_lObjectCount == live + 3);
+    assert(pointers[0] == guard && pointers[4] == guard && targets.m_ppTargetObjects == pointers + 1);
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        auto& slot = targets.m_pkBlendInterpolators[i];
+        assert(slot.GetRefCount() == 1 && !pointers[i+1] && !slot.m_pkInterpArray);
+        assert(slot.GetRTTI() == &NiBlendTransformInterpolator::ms_RTTI && slot.m_fLastTime == -FLT_MAX);
+    }
+    delete[] targets.m_pkBlendInterpolators;
+    _NiFree_00aa10f0(original);
+    assert(NiRefObject::ms_lObjectCount == live);
+}
+
+struct TransformSample final : NiInterpolator
+{
+    float time = -1.f;
+    NiQuatTransform value;
+    bool valid = true;
+    bool IsTransformValueSupported() const override { return true; }
+    bool UpdateTransform(float t, NiObjectNET*, NiQuatTransform& out) override
+    {
+        time = t;
+        if (valid) out = value;
+        return valid;
+    }
+};
+
+void checkTransformUpdates()
+{
+    NiBlendTransformInterpolator active(false, 0.f, 3);
+    NiQuatTransform out;
+    out.m_kTranslate = 13.f;
+    out.y = 14.f;
+    out.m_kRotate = 15.f;
+    out.qz = 16.f;
+    assert(!active.UpdateTransform(0.f, nullptr, out) && active.m_fLastTime == 0.f && out.m_kTranslate == 13.f);
+    auto* a = new TransformSample;
+    assert(active.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    assert(!active.UpdateTransform(-FLT_MAX, nullptr, out) && a->time == -1.f && out.IsInvalid());
+    assert(out.y == 14.f && out.m_kRotate == 15.f && out.qz == 16.f);
+    // A single successful sample returns true even with no valid channels.
+    assert(active.UpdateTransform(1.f, nullptr, out) && out.IsInvalid());
+    auto& v = a->value;
+    v.m_kTranslate = 2.f; v.y = 4.f; v.z = 6.f;
+    v.m_kRotate = 0.f; v.qy = 0.f; v.qz = 3.f; v.qw = 4.f;
+    assert(active.UpdateTransform(2.f, nullptr, out) && out.qz == .6f && out.qw == .8f);
+    assert(out.m_fScale == -FLT_MAX && out.y == 4.f && a->time == 2.f);
+    a->valid = false;
+    assert(!active.UpdateTransform(3.f, nullptr, out) && out.IsInvalid() && out.y == 4.f && out.qw == .8f);
+    a->valid = true;
+    auto* b = new TransformSample;
+    assert(active.AddInterpolatorItem(b, 3.f, 0, 1.f) == 1);
+    v.m_kRotate = 1.f; v.qy = v.qz = v.qw = 0.f;
+    auto& w = b->value;
+    w.m_kRotate = -1.f; w.qy = w.qz = w.qw = 0.f;
+    w.m_fScale = 8.f;
+    assert(active.UpdateTransform(4.f, nullptr, out));
+    assert(out.m_kTranslate == 2.f && out.y == 4.f && out.z == 6.f && out.m_fScale == 8.f);
+    assert(out.m_kRotate == 1.f && out.qy == 0.f);
+    w.m_kRotate = 0.f; w.qy = 1.f;
+    w.m_kTranslate = 6.f; w.y = 8.f; w.z = 10.f;
+    v.m_fScale = 4.f;
+    assert(active.UpdateTransform(5.f, nullptr, out));
+    assert(out.m_kTranslate == 5.f && out.y == 7.f && out.z == 9.f && out.m_fScale == 7.f);
+    assert(std::fabs(out.qy - 3.f * out.m_kRotate) < 1.e-6f);
+    b->valid = false;
+    assert(active.UpdateTransform(6.f, nullptr, out) && out.m_kTranslate == 2.f && out.m_fScale == 4.f);
+    a->valid = false;
+    assert(!active.UpdateTransform(7.f, nullptr, out) && out.IsInvalid() && active.m_fLastTime == 7.f);
+}
+
+void checkTransformStream()
+{
+    NiStream stream;
+    NiPointer<NiObject> obj(NiBlendTransformInterpolator_CreateObject());
+    auto* blend = static_cast<NiBlendTransformInterpolator*>(obj.m_pObject);
+    assert(blend->GetRTTI() == &NiBlendTransformInterpolator::ms_RTTI);
+    NiBlendFloatInterpolator scalar;
+    assert(blend->InterpolatorIsCorrectType(blend) && !blend->InterpolatorIsCorrectType(&scalar));
+    auto current = blendPayload(true);
+    transfer(stream, *obj.m_pObject, current, false, current.size());
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> copy(obj->MakeClone(process));
+    assert(copy->GetRTTI() == blend->GetRTTI());
+    transfer(stream, *copy.m_pObject, current, true, current.size());
+
+    for (unsigned version : {0x0a01006du, 0x0a01006eu})
+    {
+        stream.m_uiNifFileVersion = version;
+        const bool wide = version < 0x0a01006e;
+        Bytes record;
+        put(record, 0u); // NiObject group
+        if (wide) { put<unsigned short>(record, 0); put<unsigned short>(record, 4); }
+        else put<unsigned char>(record, 0);
+        put<unsigned char>(record, 1);
+        put(record, .375f);
+        put<unsigned char>(record, 0);
+        if (wide) { put<unsigned short>(record, 0); put<unsigned short>(record, 0xffff); }
+        else { put<unsigned char>(record, 0); put<unsigned char>(record, 0xff); }
+        put(record, 0xffffffffu);
+        put(record, 9.f);
+        if (wide) { put(record, INT_MIN); put(record, -5); }
+        else { put<char>(record, -128); put<char>(record, -5); }
+        const auto end = record.size();
+        if (wide)
+        {
+            for (int i = 0; i < 8; ++i) put(record, static_cast<float>(i));
+            for (int i = 0; i < 3; ++i) put<unsigned char>(record, 1);
+            for (unsigned cut = end; cut < record.size(); ++cut)
+                transfer(stream, *blend, record, false, cut);
+        }
+        transfer(stream, *blend, record, false, record.size());
+        assert(blend->m_fWeightThreshold == .375f && blend->m_fSingleTime == 9.f);
+        assert(blend->m_cNextHighPriority == -5 && blend->m_ucArraySize == 0);
+    }
+}
+
 void checkLegacy()
 {
     NiStream stream;
@@ -692,6 +845,9 @@ int main()
     checkPointBlend();
     checkColorBlend();
     checkRotationBlend();
+    checkTransformStorage();
+    checkTransformStream();
+    checkTransformUpdates();
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);
@@ -700,6 +856,7 @@ int main()
     std::puts("Win32 scalar blend: factories, partial payloads, weights, growth and ownership passed");
     std::puts("Win32 point and quaternion blends: factories, XYZ/WXYZ transfer, clone and update passed");
     std::puts("Win32 color blend: RGBA transfer, clone, validity, viewer and update passed");
+    std::puts("Win32 transform blend: legacy payload, clone, channel weights and controller arrays passed");
     assert(NiRefObject::ms_lObjectCount == before);
     std::puts("Win32 blend: rich, managed, legacy, short transfers and link ownership passed");
     std::puts("Win32 accumulated blend: both formats, transform snapping and quaternion rotation passed");

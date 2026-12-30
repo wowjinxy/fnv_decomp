@@ -40,14 +40,6 @@ ANIMATION = CORE + 'nianimation/'
 
 
 def texture_and_task_counts(text, path):
-    if path == ANIMATION + 'nimultitargettransformcontroller_noehsc_variant.cpp':
-        # 00A30160: retain each blend interpolator in the new array.
-        text = edit(text, 'extern void(__stdcall* DAT_00fdf1c0)(void*);',
-                    'static_assert(sizeof(FUN_00a409b0_class) == 0x30);')
-        text = edit(text, '        void(__stdcall * fn)(void*) = DAT_00fdf1c0;\n', '')
-        return edit(text, 'fn((char*)m_pkBlendInterpolators + 4 + i * 0x30);',
-                    '_InterlockedIncrement(reinterpret_cast<volatile long*>(\n'
-                    '                reinterpret_cast<char*>(m_pkBlendInterpolators) + 4 + i * sizeof(FUN_00a409b0_class)));')
     if path == STAGE + '00a40000_o2.cpp':
         # 00A5D4E0 decrements the live object count. 00A5FE30 and
         # 00A5FF10 distinguish the string header from the parent object.

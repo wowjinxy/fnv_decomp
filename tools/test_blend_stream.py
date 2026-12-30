@@ -15,6 +15,7 @@ from x86_blend_loaders import BLEND, BOOL, COPY, CTOR, FLOAT, MANAGER
 from x86_blend_point import POINT
 from x86_blend_rotation import ROTATION
 from x86_blend_color import COLOR, COLOR_IO
+from x86_blend_transform import TRANSFORM, SINGLE, STORAGE
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -46,9 +47,16 @@ def run(reuse_headers, sources=None, mode='Od'):
     libs = [BUILD / (name + '.lib') for name in providers]
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
-    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR)
+    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [*units, MANAGER], 'x86')
+        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE], 'x86')
+    # Run both controller methods with actual NiBlendTransformInterpolator
+    # arrays, without requiring the unrelated controller virtual table.
+    storage = (sources / STORAGE).read_text(encoding='latin1')
+    (OUT / 'blend_storage_bodies.inl').write_text(''.join(
+        function(storage, 'void NiMultiTargetTransformController::' + method + '(')
+        .replace('NiMultiTargetTransformController::', 'TestTargets::')
+        for method in ('AllocateStorage', 'ClearInterpolators')), encoding='latin1')
     manager = (sources / MANAGER).read_text(encoding='latin1')
     view = OUT / 'blend_view.cpp'
     lookup = 'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt('

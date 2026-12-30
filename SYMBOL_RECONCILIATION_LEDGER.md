@@ -15303,3 +15303,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: verify transform blend registration, including accumulated and
   tread variants, against their separate PC tables.
   Link log SHA256: 74939ec5b56078b540840794f0a63367f0f7f52f6570bbb0539ef0a483e186f1.
+
+### 2026-12-30: Win32 transform blend and controller storage (vap179c)
+
+* A409D0 / 0109750C: register the plain 0x30 transform loader and
+  011F3E64 RTTI. A40AB0 consumes an extra NiQuatTransform with three
+  validity bytes below version 0A01006E. A41110 dispatches A40B30
+  for one child, A37260 then A40C10 for many. The +10 marker is X
+  of WXYZ, not W. Normalize a successful single rotation at A38560;
+  start the multi sum at zero, flip opposed rotations and normalize
+  once. Position and scale each lose the weights of missing samples.
+* A2FEB0/A30160 use NiMemObject arrays, retain each entry, clear the
+  borrowed target slots, and free the targets via AA10F0 at destruction.
+  A30070 calls the time-controller copy (A2F8A0 jumps to A6CFE0),
+  allocates storage and copies through A40AA0 -> A37510. Fixed the
+  private struct/class clone mismatch spotted by the first link; use
+  A53C30 object keys instead of strings. Checked the rebuilt provider
+  and callers, including both lookup relocations and the reference
+  increments. Removed the obsolete staging factory/table dependency.
+* Nine units compiled. /Od and /O2 blend and task-count tests passed:
+  old and new records, truncated tails, managed clones, failed and
+  partial samples, sign and normalization, actual transform-array
+  destruction, child references and target guards. Verified 91 RTTI
+  owners, CRT outputs, callbacks, pre-main and 14-provider Gamebryo.
+  Strict 3,020-object link: 110,016 -> 109,978 unresolved (-38),
+  138,323 -> 138,275 mentions; startup 561 -> 560
+  (NiBlendTransformInterpolator_CreateObject). No additions or
+  duplicates; still LNK1120. No Bethesda archive changes. Next: tread
+  A42F90 and accumulated A39700; do not conflate their additional state.
+  Link log SHA256: 225d19e1a85aaf9a7102be8df04252e44acee218ee19aa3166a9cb7428eb1ed2.

@@ -397,6 +397,7 @@ from x86_blend_loaders import blend_loaders
 from x86_blend_point import blend_point
 from x86_blend_rotation import blend_rotation
 from x86_blend_color import blend_color
+from x86_blend_transform import blend_transform
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1990,6 +1991,7 @@ def port_source(source, relative, arch='x64'):
         result = blend_point(result, relative)
         result = blend_rotation(result, relative)
         result = blend_color(result, relative)
+        result = blend_transform(result, relative)
     return result
 
 
