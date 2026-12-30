@@ -9,6 +9,15 @@ def payload(s, tag):
 
 
 def package_doors(s, path):
+    if path == 'include/Actor.h':
+        s = edit(s, '    void UpdateActorMovementState(bool);\n', '')
+        return edit(s, 'void Actor_InitPackageLocations(int);',
+                    'void Actor_InitPackageLocations(bool useInitial);')
+    if path == 'src/fallout/misc/saveload/bgssaveloadgame.cpp':
+        return edit(s, 'state.actor->UpdateActorMovementState(true);',
+                    'state.actor->Actor_InitPackageLocations(true);')
+    if path == 'src/staging/blk_00840000_od.cpp':
+        return edit(s, 'a->Actor_InitPackageLocations(0);', 'a->Actor_InitPackageLocations(false);')
     if path == 'include/ExtraDataList.h':
         s = edit(s, 'class LockExtraData;', 'class LockExtraData;\nclass ExtraLock;')
         return edit(s, 'void SetLockData(LockExtraData* apLock);', 'ExtraLock* SetLockData(LockExtraData* apLock);')
@@ -57,7 +66,13 @@ bool TESPackage::TESPackage_GetLockDoorsAtStart()
         s = block(s, 'namespace fnv_008a6a40 {', 'namespace fnv_008a7a90 {',
                   '#include "../../../include/LowProcess.h"\n#include "../../../include/TESDataHandler.h"\n'
                   '#include "fnv_win32_package_doors.inl"\n\n')
-        s = edit(s, '((UL_00893340*)this)->RefreshPackageState();', '::Actor::RefreshPackageState();')
+        s = block(s, 'namespace fnv_00893340 {', 'int __fastcall _FNV_GetFormType(void* pThis);',
+                  '''#include "fnv_startup_state.h"
+static_assert(offsetof(Actor, pCurrentProcess) == 0x68, "Win32 current process");
+static_assert(offsetof(Actor, pInitialPackage) == 0x198, "Win32 initial package");
+#include "fnv_win32_actor_package_init.inl"
+
+''')
         return edit(s, '\n    Actor_UnlockLockDoorsProcedure();',
                     '\n    reinterpret_cast<::Actor*>(this)->RefreshPackageState();')
     return s

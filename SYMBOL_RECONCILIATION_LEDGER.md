@@ -14461,3 +14461,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,711 mentions, 0 duplicates, 603 startup (unchanged). Still LNK1120.
   Next: connect 00893340 InitPackageLocations and check its move dependencies.
   Link log SHA256: 577b09e2fab78bd535a8c661c7a90eb2030d85aa43f543b7e9f75f74f7e25053.
+
+### 2026-12-30: Win32 initial package dispatch (vap100)
+
+* Bind the three callers at 970EC7, 84A603 and 858CC8 to Actor's Boolean
+  00893340 method (false, true, false). Preserve process reloads, initial
+  package selection, the FLT_MAX angle reset before the excluded moves,
+  and the final door refresh. All six virtual offsets checked against PC:
+  28, 14, 24, 22C, 13C and 2A8. Old caller bodies retain instruction bytes.
+* Four Win32 units; test_x86_actor_package_init, actor_fields, package_location
+  /Od and /O2 passed. Gamebryo base, CRT owners/callbacks, runtime initializers
+  and 60 RTTI descriptors passed; no modular members changed.
+* Strict 3,020 inputs: 111,512 -> 111,499 unresolved (-13, none added),
+  140,697 mentions, 0 duplicates. Startup 603 -> 604: retired the int-taking
+  Actor_InitPackageLocations; newly reachable CanBeUsed through the door
+  callbacks and SetParentCellAndWorldspace on relocation were already unresolved
+  (2 and 3 reports respectively, unchanged). Both need actual providers:
+  005785E0 ownership and 00573800 MoveRefToNewSpace. Still LNK1120.
+  Link log SHA256: eae208b34037938681dac2efff709efad5d5cf354f2130e1b2f354b5a28b5170.
