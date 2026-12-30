@@ -36,6 +36,7 @@ OWNERS = {
         ('012027d0', 'NiPSysModifier', 'NiObject', None),
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
         ('011f3f30', 'NiStringPalette', 'NiObject', None),
+        ('011f4054', 'NiBoolData', 'NiObject', 'NiBoolData_ms_RTTI'),
         ('011f4280', 'NiAVObject', 'NiObjectNET', None),
         ('011f4418', 'NiObject', None, None),
         ('011f4428', 'NiNode', 'NiAVObject', None),
