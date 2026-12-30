@@ -51,7 +51,7 @@ NiFloatInterpolator* FnvBirthRate(NiInterpolator* input)
     if (auto* direct = input->DynamicCast(&NiFloatInterpolator::ms_RTTI))
         return static_cast<NiFloatInterpolator*>(direct);
     auto* blend = static_cast<NiBlendInterpolator*>(
-        input->DynamicCast(reinterpret_cast<const NiRTTI*>(&g_011f3e58)));
+        input->DynamicCast(&NiBlendFloatInterpolator::ms_RTTI));
     if (!blend)
         return nullptr;
     const unsigned char index = blend->FindHighestWeightIndex();

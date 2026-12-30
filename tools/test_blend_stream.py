@@ -7,18 +7,16 @@ import subprocess
 from build_niobject import BUILD
 from build_x64 import ROOT, find_msvc
 from link_x64 import is_native_image
+from test_aabb_index import function
 from test_audio_core import selected_bodies
 from x64_sources import prepare_selected_tree
+from x86_blend_loaders import BLEND, BOOL, COPY, CTOR, FLOAT, MANAGER
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
 ANIM = 'src/gamebryo2.2/corelibs/nianimation/'
 QUAT = 'src/gamebryo2.2/corelibs/nimain/niquaternion.cpp'
 PARTS = {
-    ANIM + 'niblendinterpolator.cpp': (
-        'void SaveBlendInterpolatorItem(', 'void LoadBlendInterpolatorItem(',
-        'void NiBlendInterpolator::SaveBinary('),
-    ANIM + 'niblendinterpolator_noehsc_variant.cpp': ('void NiBlendInterpolator::LoadBinary(',),
     ANIM + 'niblendaccumtransforminterpolator.cpp': (
         'inline NiQuatTransform& NiQuatTransform::operator=(', 'void AccumItem::ResetRotation(',
         'AccumItem::AccumItem()', 'void NiBlendAccumTransformInterpolator::SaveBinary(',
@@ -33,21 +31,29 @@ PARTS = {
 }
 
 
-def run(reuse_headers):
+def run(reuse_headers, sources=None, mode='Od'):
     cl, env = find_msvc('x86')
     OUT.mkdir(parents=True, exist_ok=True)
-    sources = OUT / 'sources'
+    sources = sources or OUT / 'sources'
     support = ROOT / 'tools/x64'
     providers = ('NiObject', 'NiRefObject', 'NiMemObject', 'NiViewerStrings', 'NiRTTI',
                  'NiStreamGroup', 'NiStrings', 'NiMatrix3', 'NiPoint3')
     libs = [BUILD / (name + '.lib') for name in providers]
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
+    units = (BLEND, CTOR, COPY, FLOAT, BOOL)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [ANIM + 'niblendinterpolator.cpp'], 'x86')
+        prepare_selected_tree(ROOT, sources, [*units, MANAGER], 'x86')
+    manager = (sources / MANAGER).read_text(encoding='latin1')
+    view = OUT / 'blend_view.cpp'
+    lookup = 'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt('
+    view.write_text('#include "NiControllerManager.h"\n#include "NiControllerSequence.h"\n#include "NiTPointerMap.h"\n'
+                    + 'template <>\n' + function(manager, lookup) + '\n'
+                    + manager[manager.index('struct ItemBinding'):manager.index('// The shared stream keeps')]
+                    + manager[manager.index('#include "fnv_win32_blend_view.h"'):], encoding='latin1')
     # The production derived class has no callable PC constructor yet. Inherit
     # the test base constructor only in this class copy; do not alter its layout.
-    header = (ROOT / 'include/NiBlendAccumTransformInterpolator.h').read_text(encoding='latin1')
+    header = (sources / 'include/NiBlendAccumTransformInterpolator.h').read_text(encoding='latin1')
     if header.count('public:') != 1:
         raise RuntimeError('Check the new accumulated interpolator declaration')
     header = header.replace('public:', 'public:\n    using NiBlendInterpolator::NiBlendInterpolator;')
@@ -64,7 +70,8 @@ def run(reuse_headers):
         cl, '/nologo', '/std:c++17', '/EHsc', '/MT', '/Zc:sizedDealloc-', '/MP4', '/FIintrin.h',
         '/FI' + str(sources / 'include/fnv_x64.h'),
         '/DFNV_TEST_COMPILED_NIOBJECT', '/I' + str(sources / 'include'), '/I' + str(sources / ANIM),
-        '/I' + str(OUT), str(support / 'blend_stream_smoke.cpp'),
+        '/I' + str(OUT), '/' + mode, str(support / 'blend_stream_smoke.cpp'),
+        *(str(sources / unit) for unit in units), str(view),
         *(str(support / (name + '.cpp')) for name in (
             'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings',
             'fnv_native_global_new')),
@@ -78,4 +85,6 @@ def run(reuse_headers):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reuse-headers', action='store_true', help='Reuse the existing native test header tree')
-    run(parser.parse_args().reuse_headers)
+    parser.add_argument('--mode', choices=('Od', 'O2'), default='Od')
+    args = parser.parse_args()
+    run(args.reuse_headers, mode=args.mode)

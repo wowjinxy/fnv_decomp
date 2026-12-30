@@ -29,27 +29,23 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 
 #include "fnv_win32_interpolator.inl"
 
-// The derived blend constructor still needs its own isolated fixture.
-NiBlendInterpolator::NiBlendInterpolator(bool managed, float threshold, unsigned char size)
-    : m_uFlags(managed), m_ucArraySize(size), m_ucInterpCount(0), m_ucSingleIdx(0xff),
-      m_cHighPriority(-128), m_cNextHighPriority(-128), m_pkInterpArray(size ? new Item[size]() : nullptr),
-      m_pkSingleInterpolator(nullptr), m_fWeightThreshold(threshold), m_fSingleTime(-FLT_MAX),
-      m_fHighSumOfWeights(-FLT_MAX), m_fNextHighSumOfWeights(-FLT_MAX), m_fHighEaseSpinner(-FLT_MAX)
-{}
-NiBlendInterpolator::~NiBlendInterpolator() { delete[] m_pkInterpArray; }
+#include "NiBlendFloatInterpolator.h"
+#include "NiBlendBoolInterpolator.h"
+#include "niblendinterpolator_types_NiCloningProcess.h"
+#include "archive_clone_map_test.h"
 
-// Fail if the serializers try to evaluate animation, clone, or open files.
-#define UNTESTED(method) method { std::abort(); }
-UNTESTED(NiFile* NiFile::GetFile(const char*, OpenMode, unsigned))
-UNTESTED(NiObject* NiObject::Clone())
-UNTESTED(void NiBlendInterpolator::ProcessClone(CloningProcess&))
-UNTESTED(unsigned char NiBlendInterpolator::AddInterpolatorItem(NiInterpolator*, float, char, float))
-UNTESTED(void NiBlendInterpolator::RemoveInterpolatorAt(unsigned char))
-UNTESTED(bool NiBlendInterpolator::ControlsTransform(NiInterpolator*))
-UNTESTED(bool NiBlendInterpolator::GrowInterpolatorArray())
-UNTESTED(bool NiBlendInterpolator::IsEqual(NiObject*) const)
-UNTESTED(bool NiBlendAccumTransformInterpolator::vf59(NiQuatTransform*))
-#undef UNTESTED
+NiObject* __cdecl CreateNiBlendFloatInterpolator();
+NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
+
+NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
+NiObject* NiObject::Clone() { std::abort(); }
+bool NiBlendAccumTransformInterpolator::vf59(NiQuatTransform*) { std::abort(); }
+
+struct PayloadBlend final : NiBlendInterpolator
+{
+    using NiBlendInterpolator::NiBlendInterpolator;
+    bool InterpolatorIsCorrectType(NiInterpolator*) override { std::abort(); }
+};
 
 namespace {
 struct Accumulated final : NiBlendAccumTransformInterpolator
@@ -100,7 +96,8 @@ struct Payload final : NiBinaryStream
     }
 };
 
-void transfer(NiStream& stream, NiObject& object, const Bytes& record, bool write, unsigned length)
+void transfer(NiStream& stream, NiObject& object, const Bytes& record, bool write, unsigned length,
+              bool shortScalar = false)
 {
     Payload payload(record, write, length);
     auto& port = write ? stream.m_pkOstr : stream.m_pkIstr;
@@ -115,7 +112,7 @@ void transfer(NiStream& stream, NiObject& object, const Bytes& record, bool writ
     }
     catch (const std::runtime_error&) { failed = true; }
     port = nullptr;
-    assert(failed == (length < record.size()));
+    assert(failed == (length < record.size() && !shortScalar));
     assert(payload.GetPosition() == length && payload.bytes.back() == 0xa5);
     if (write)
         assert(std::memcmp(payload.bytes.data(), record.data(), length) == 0);
@@ -159,7 +156,7 @@ void checkBlend(bool managed)
     auto record = blendPayload(managed);
     const unsigned length = record.size();
     assert(length == (managed ? 6u : 64u));
-    NiBlendInterpolator blend(false, 0.f, 1);
+    PayloadBlend blend(false, 0.f, 1);
     auto* previous = blend.m_pkInterpArray;
     for (unsigned cut = 0; cut < length; ++cut)
     {
@@ -222,11 +219,157 @@ void checkBlend(bool managed)
     assert(blend.m_uFlags == 3 && !blend.m_pkSingleInterpolator && linked->GetRefCount() == 1);
 }
 
+void checkScalarStreams()
+{
+    NiStream stream;
+    NiPointer<NiObject> floating(CreateNiBlendFloatInterpolator());
+    NiPointer<NiObject> boolean(NiBlendBoolInterpolator_CreateObject());
+    auto* f = static_cast<NiBlendFloatInterpolator*>(floating.m_pObject);
+    auto* b = static_cast<NiBlendBoolInterpolator*>(boolean.m_pObject);
+    assert(f->GetRTTI() == &NiBlendFloatInterpolator::ms_RTTI && f->m_fFloatValue == -FLT_MAX);
+    assert(b->GetRTTI() == &NiBlendBoolInterpolator::ms_RTTI && b->m_bBoolValue == 2);
+    for (auto* channel : {static_cast<NiBlendInterpolator*>(f), static_cast<NiBlendInterpolator*>(b)})
+    {
+        assert(channel->GetRTTI()->m_pkBaseRTTI == &NiBlendInterpolator::ms_RTTI);
+        assert(channel->InterpolatorIsCorrectType(f) == (channel == f));
+        assert(channel->InterpolatorIsCorrectType(b) == (channel == b));
+        assert(!channel->m_ucArraySize && !channel->m_pkInterpArray);
+        auto bytes = blendPayload(true);
+        const unsigned prefix = bytes.size();
+        if (channel == f)
+            put(bytes, 3.25f);
+        else
+            put<unsigned char>(bytes, 1);
+        // The final scalar, unlike the base payload, advances by the
+        // transferred byte count even for a partial read or write.
+        for (unsigned n = prefix; n <= bytes.size(); ++n)
+        {
+            transfer(stream, *channel, bytes, false, n, true);
+            transfer(stream, *channel, bytes, true, n, true);
+        }
+        assert(channel->m_ucArraySize == 2 && !channel->m_ucInterpCount);
+        CloneTestTable map;
+        CloningProcess context{&map};
+        NiPointer<NiObject> clone(channel->MakeClone(context));
+        auto* copy = static_cast<NiBlendInterpolator*>(clone.m_pObject);
+        assert(map.allocated == 1 && map.entries[0].m_val == copy);
+        assert(copy->m_pkInterpArray != channel->m_pkInterpArray && copy->m_ucArraySize == 2);
+        transfer(stream, *copy, bytes, true, bytes.size());
+    }
+    assert(f->m_fFloatValue == 3.25f && b->m_bBoolValue == 1 && !f->IsEqual(b));
+}
+
+struct Sample final : NiInterpolator
+{
+    float result, time = -1.f;
+    bool valid = true;
+    unsigned registered = 0, collapsed = 0;
+    explicit Sample(float value) : result(value) {}
+    bool UpdateFloat(float t, NiObjectNET*, float& value) override
+    {
+        time = t;
+        if (valid) value = result;
+        return valid;
+    }
+    bool UpdateBool(float t, NiObjectNET*, bool& value) override
+    {
+        time = t;
+        if (valid) value = result != 0.f;
+        return valid;
+    }
+    void Collapse() override { ++collapsed; }
+    bool RegisterStreamables(NiStream& stream) override
+    {
+        ++registered;
+        return NiObject::RegisterStreamables(stream);
+    }
+};
+
+void checkUpdates()
+{
+    NiPointer<Sample> a(new Sample(0)), b(new Sample(8));
+    {
+        NiBlendFloatInterpolator f;
+        float out = 11.f;
+        assert(!f.UpdateFloat(0.f, nullptr, out) && out == 11.f);
+        assert(f.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+        assert(f.m_ucArraySize == 4 && f.m_pkSingleInterpolator == a.m_pObject);
+        assert(f.UpdateFloat(1.f, nullptr, out) && out == 0.f && a->time == 1.f);
+        f.Collapse();
+        assert(a->collapsed == 1);
+        assert(f.AddInterpolatorItem(b, 3.f, 0, 1.f) == 1);
+        assert(f.UpdateFloat(2.f, nullptr, out) && out == 6.f && b->time == 2.f);
+        a->valid = false;
+        assert(f.UpdateFloat(3.f, nullptr, out) && out == 8.f);
+        f.Collapse();
+        assert(a->collapsed == 2 && b->collapsed == 1);
+        for (unsigned i = 2; i < 5; ++i)
+            assert(f.AddInterpolatorItem(b, 1.f, 0, 1.f) == i);
+        assert(f.m_ucArraySize == 6 && a->GetRefCount() == 2 && b->GetRefCount() == 5);
+        for (unsigned i = 4; i; --i) f.RemoveInterpolatorAt(i);
+        assert(f.m_pkSingleInterpolator == a.m_pObject && b->GetRefCount() == 1);
+        assert(!f.UpdateFloat(4.f, nullptr, out) && out == -FLT_MAX && f.m_fFloatValue == -FLT_MAX);
+    }
+    assert(a->GetRefCount() == 1);
+    a->valid = true;
+    {
+        NiPointer<NiBlendBoolInterpolator> flag(new NiBlendBoolInterpolator(true, 0.f, 2));
+        bool value = true;
+        assert(flag->AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+        assert(!flag->UpdateBool(5.f, nullptr, value) && value && a->time == 4.f);
+        flag->m_fSingleTime = 6.f;
+        assert(flag->UpdateBool(7.f, nullptr, value) && !value && a->time == 6.f);
+        assert(flag->AddInterpolatorItem(b, 1.f, 0, 1.f) == 1);
+        flag->m_pkInterpArray[0].m_fLastEvaluationTime = 9.f;
+        flag->m_pkInterpArray[1].m_fLastEvaluationTime = 10.f;
+        assert(flag->UpdateBool(8.f, nullptr, value) && value);
+        assert(a->time == 9.f && b->time == 10.f);
+        b->valid = false;
+        assert(flag->UpdateBool(11.f, nullptr, value) && !value);
+        a->valid = false;
+        assert(!flag->UpdateBool(12.f, nullptr, value) && !value && flag->m_bBoolValue == 2);
+        NiStream stream;
+        assert(flag->RegisterStreamables(stream) && !a->registered && !b->registered);
+    }
+    assert(a->GetRefCount() == 1 && b->GetRefCount() == 1);
+}
+
+void checkChildClone()
+{
+    NiPointer<NiBlendFloatInterpolator> parent(new NiBlendFloatInterpolator(false, 0.25f, 1));
+    auto* child = new NiBlendFloatInterpolator;
+    child->m_fFloatValue = 7.f;
+    assert(parent->AddInterpolatorItem(child, 1.f, 3, 0.75f) == 0);
+    parent->m_fSingleTime = 2.f;
+    parent->m_pkInterpArray[0].m_fLastEvaluationTime = 8.f;
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> result(parent->MakeClone(process));
+    auto* dest = static_cast<NiBlendFloatInterpolator*>(result.m_pObject);
+    auto& item = dest->m_pkInterpArray[0];
+    auto* copy = static_cast<NiBlendFloatInterpolator*>(item.m_spControllerInterpolator.m_pObject);
+    assert(map.allocated == 2 && map.entries[0].m_val == dest && map.entries[1].m_val == copy);
+    assert(copy != child && copy->m_fFloatValue == 7.f && copy->GetRefCount() == 1);
+    assert(child->GetRefCount() == 1 && !dest->m_pkSingleInterpolator);
+    assert(item.m_fLastEvaluationTime == 8.f && item.m_cPriority == 3 && item.m_fEaseSpinner == 0.75f);
+    assert(dest->m_ucInterpCount == 1 && dest->m_ucSingleIdx == 0 && dest->m_fSingleTime == 2.f);
+    // The single pointer is remapped only in ProcessClone. Even a matching
+    // child by value does not make that borrowed pointer identical.
+    assert(!parent->IsEqual(dest));
+    dest->m_pkSingleInterpolator = copy;
+    assert(!parent->IsEqual(dest));
+    dest->m_pkSingleInterpolator = child;
+    item.m_fLastEvaluationTime = -8.f;
+    assert(parent->IsEqual(dest));
+    item.m_cPriority = 4;
+    assert(!parent->IsEqual(dest));
+}
+
 void checkLegacy()
 {
     NiStream stream;
     stream.m_uiNifFileVersion = 0x0a01006d;
-    NiBlendInterpolator blend(false, 0.f, 0);
+    PayloadBlend blend(false, 0.f, 0);
     Bytes record;
     put(record, 0u); // Old NiObject group ID.
     put<unsigned short>(record, 1);
@@ -346,11 +489,15 @@ int main()
     const auto before = NiRefObject::ms_lObjectCount;
     checkBlend(false);
     checkBlend(true);
+    checkScalarStreams();
+    checkUpdates();
+    checkChildClone();
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);
     checkTransform();
     checkRotation();
+    std::puts("Win32 scalar blend: factories, partial payloads, weights, growth and ownership passed");
     assert(NiRefObject::ms_lObjectCount == before);
     std::puts("Win32 blend: rich, managed, legacy, short transfers and link ownership passed");
     std::puts("Win32 accumulated blend: both formats, transform snapping and quaternion rotation passed");

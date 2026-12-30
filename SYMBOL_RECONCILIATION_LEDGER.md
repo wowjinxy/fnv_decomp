@@ -15218,3 +15218,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo checks. No Bethesda archives changed. Next: blend ownership,
   especially loading vs ordinary construction and the array cookie.
   Link log SHA256: a5b57e597d6fe63b03cff0db6f8afe3cb81b0d4a7c12997c16e9d7e586a3d952.
+
+### 2026-12-30: Win32 float and Boolean blend loaders (vap175b)
+
+* PC tables 0109697C, 01097414 and 0109A67C: restore the 0x30 base,
+  0x34 scalars, slot 57 channel checks and typed registration in
+  NiAnimationSDM. Bind 011F36FC / 011F3E58 / 011F407C to the native
+  RTTI chain. C1BB20 uses managed/threshold/count constructors; loaders
+  use the empty defaults. The final scalar transfers advance only by the
+  actual byte count. A37510 clones unmanaged children; the single pointer
+  remains borrowed and is remapped separately. A37690 grows by two with
+  a minimum of four. A2E570 supplies active sequence names to the viewer.
+* All 25 units compiled. Checked registration relocations, constructor
+  calls and emitted tables. Win32 /Od and /O2 blend tests use production
+  storage, clone and scalar methods: managed and unmanaged copies, child
+  identity, invalid updates, 0.5 threshold, array growth, partial I/O,
+  legacy and accumulated transforms, balanced references. Float/particle
+  tests passed both modes too. 87 descriptors, 10,926 CRT owners, 6,925
+  callbacks, 21 handlers, 4,001 pre-main values and the independent
+  14-provider Gamebryo link passed. No Bethesda archives changed.
+* Strict 3,020-object link: 110,166 -> 110,079 unresolved (-87),
+  138,525 -> 138,411 mentions; startup 566 -> 564 (both factories),
+  no new diagnostic names or duplicates. Still LNK1120. Next: remaining
+  blend factories; the tread helper still refers to DAT_0109697c.
+  Link log SHA256: a1f64ccc1c2e11c359cb2eec4cac729949a44cd43900a6c9c3ea94e51ebb7dc4.

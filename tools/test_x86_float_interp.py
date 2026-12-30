@@ -149,8 +149,10 @@ extern MemoryManager g_memoryManager;
     ])
     blend, emitter = source(BLEND), source(EMITTER)
     code += r'''
-const NiRTTI g_011f3e58("NiBlendFloatInterpolator",&NiInterpolator::ms_RTTI);
-const NiRTTI DAT_011f407c("NiBlendBoolInterpolator",&NiInterpolator::ms_RTTI);
+struct NiBlendFloatInterpolator { static const NiRTTI ms_RTTI; };
+struct NiBlendBoolInterpolator { static const NiRTTI ms_RTTI; };
+const NiRTTI NiBlendFloatInterpolator::ms_RTTI("NiBlendFloatInterpolator",&NiInterpolator::ms_RTTI);
+const NiRTTI NiBlendBoolInterpolator::ms_RTTI("NiBlendBoolInterpolator",&NiInterpolator::ms_RTTI);
 class NiBoolInterpolator : public NiInterpolator {
 public:
     NiBoolInterpolator* IsNiBoolInterpolator() const override {
@@ -171,7 +173,7 @@ struct NiBlendInterpolator : NiInterpolator {
     float m_fWeightThreshold=0,m_fSingleTime=0;
     float m_fHighSumOfWeights=-FLT_MAX,m_fNextHighSumOfWeights=-FLT_MAX,m_fHighEaseSpinner=-FLT_MAX;
     static const float INVALID_TIME;
-    const NiRTTI* GetRTTI() const override { return &g_011f3e58; }
+    const NiRTTI* GetRTTI() const override { return &NiBlendFloatInterpolator::ms_RTTI; }
     void NormalizeWeights();
     void UpdatePriorityData();
     unsigned char FindHighestWeightIndex() const;
@@ -179,7 +181,7 @@ struct NiBlendInterpolator : NiInterpolator {
     float GetEvaluationTime(unsigned char) const;
 };
 struct BoolBlend : NiBlendInterpolator {
-    const NiRTTI* GetRTTI() const override { return &DAT_011f407c; }
+    const NiRTTI* GetRTTI() const override { return &NiBlendBoolInterpolator::ms_RTTI; }
 };
 #include "fnv_win32_birth_rate.inl"
 '''
