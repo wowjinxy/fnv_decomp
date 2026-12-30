@@ -15356,3 +15356,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions or duplicates; still LNK1120. No Bethesda archive changes.
   Next: verify the A43370 key track and A39700 accumulation loaders.
   Link log SHA256: 75d4db1216b6eff7b5ba7725181dfefb1a190f0ebba754b26017a5383ae30a5d.
+
+### 2026-12-30: Win32 tread track and key dispatch (vap181)
+
+* Replaced the A43370/010979F4 constructor shell with the 0x24-byte
+  BSTreadTransfInterpolator, owner of RTTI 011F3ED8. Slots 20 and 23
+  use NiObject, 35 reads the float track and 46 returns true. Verified
+  key queries 55-61, sampling relocation A26B40 and all surviving
+  NiAlphaAccumulator method bytes/relocations after removing the
+  misplaced track factory and name/registration helpers.
+* Unified the 0x44-byte entries across the three variants. The NIF order
+  is name, two transforms per link, then a single data ID. Clones retain
+  names and the key object, copy each transform and both phases, and
+  leave the sample cursor and last time at constructor defaults.
+* Seven units compiled. /Od and /O2: both real loaders, keyed phase
+  blending (including reverse time and zero keys), reference counts,
+  clone independence, two-entry stream round trip, remapped object
+  IDs and short records. A434B0 expects a bound track as on PC.
+  Checked 93 RTTI owners, CRT outputs, callbacks, pre-main, Gamebryo
+  14-provider standalone and both strict 3,020-input manifests.
+  Strict: 109,957 -> 109,933 unresolved (-24), 138,250 -> 138,214
+  mentions, startup 559 -> 558 (CreateDerivedA43370). No new names
+  or duplicates; still LNK1120. No Bethesda archive changes.
+  Next: animation data loaders, then accumulated transforms.
+  Link log SHA256: 9d91ac1043682d0cc9669a54b50ef37a0d2f6f6e218772b6d466b6574157428f.

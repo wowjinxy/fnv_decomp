@@ -39,12 +39,17 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
 #include "fnv_win32_tread_storage.h"
+#include "fnv_win32_tread_track.h"
+#include "fnv_native_animation_tracks.inl"
+#include "fnv_win32_float_key.h"
+#include "blend_key_bodies.inl"
+
+NiObject* __cdecl CreateTreadTrack();
 
 // Only the sample provider is synthetic. Keep phase and delta distinct.
-struct TreadSample final : NiInterpolator
+struct TreadSample final : BSTreadTransfInterpolator
 {
-    unsigned unused[2]{};
-    float phase = 7.f, fDiffLerp = 0.f;
+    TreadSample() { fCurrLerp = 7.f; }
     float time = -1.f;
     bool success = true, writeRotation = false;
     bool IsTransformValueSupported() const override { return true; }
@@ -60,8 +65,7 @@ struct TreadSample final : NiInterpolator
         return success;
     }
 };
-#include "blend_tread_bodies.inl"
-static_assert(offsetof(TreadSample, fDiffLerp) == offsetof(BSTreadTransfInterpolator, fDiffLerp));
+NiObject* __cdecl BSBlendTreadTransfInterpolator_CreateObject();
 
 NiObject* __cdecl CreateNiBlendFloatInterpolator();
 NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
@@ -692,6 +696,93 @@ void checkTransformUpdates()
     assert(!active.UpdateTransform(7.f, nullptr, out) && out.IsInvalid() && active.m_fLastTime == 7.f);
 }
 
+void checkTreadTrack()
+{
+    NiStream input;
+    NiPointer<NiObject> obj(CreateTreadTrack());
+    auto* track = static_cast<BSTreadTransfInterpolator*>(obj.m_pObject);
+    assert(track->GetRTTI() == &BSTreadTransfInterpolator::ms_RTTI);
+    assert(!track->Links && !track->uiNumLinks && !track->spLerpData.m_pObject);
+    assert(track->GetKeyChannelCount() == 1 && !track->GetColorKeyCount(0));
+    assert(!track->GetChannelKeys(0) && !track->ChannelType(0) && !track->ChannelPosed(0));
+    assert(track->ChannelContent(0) == 0 && track->ChannelContent(1) == 6);
+    assert(track->IsTransformValueSupported() && track->m_fLastTime == -FLT_MAX);
+    assert(FnvKeys::RegisterTrack(1));
+    auto* data = new NiFloatData;
+    assert(input.RegisterSaveObject(data));
+    Bytes keys;
+    put(keys, 3u);
+    put(keys, 1u);
+    for (float v : {0.f, 0.f, 1.f, 1.f, 2.f, .5f}) put(keys, v);
+    transfer(input, *data, keys, false, keys.size());
+    NiFixedString left("TreadL"), right("TreadR");
+    assert(input.RegisterFixedString(left) && input.RegisterFixedString(right));
+    Bytes bytes;
+    put(bytes, 2u);
+    for (unsigned i = 0; i < 2; ++i)
+    {
+        put(bytes, i);
+        for (unsigned j = 0; j < 16; ++j) put(bytes, float(1 + 16 * i + j));
+    }
+    put(bytes, 0u);
+    transfer(input, *track, bytes, false, bytes.size());
+    assert(track->uiNumLinks == 2 && track->Links[0].name.m_kHandle == left.m_kHandle);
+    assert(track->Links[1].name.m_kHandle == right.m_kHandle && track->Links[1].second.m_fScale == 32.f);
+    assert(track->spLerpData.m_pObject == data && data->GetRefCount() == 2);
+    assert(track->GetColorKeyCount(0) == 3 && track->GetColorKeySize(0) == 8 && track->ChannelType(0) == 1);
+    assert(track->GetChannelKeys(0) && !track->GetChannelKeys(1) && !track->ChannelPosed(0));
+    assert(!track->GetColorKeyCount(1) && !track->GetColorKeySize(1) && !track->ChannelType(1));
+    transfer(input, *track, bytes, true, bytes.size());
+    NiStream output;
+    assert(track->RegisterStreamables(output) && !track->RegisterStreamables(output));
+    assert(output.GetLoadedObject(0) == track && output.GetLoadedObject(1) == data);
+    bytes[bytes.size()-4] = 1; // output IDs: self, then the shared data
+    transfer(output, *track, bytes, true, bytes.size());
+
+    BSBlendTreadTransfInterpolator blend;
+    assert(blend.InterpolatorIsCorrectType(track));
+    assert(blend.AddInterpolatorItem(track, 1.f, 0, 1.f) == 0);
+    NiQuatTransform out;
+    out.m_kTranslate = 13.f;
+    out.m_fScale = 4.f;
+    assert(blend.UpdateTransform(1.f, nullptr, out) && blend.fCurrLerp == 1.f);
+    assert(blend.UpdateTransform(1.5f, nullptr, out) && blend.fCurrLerp == .75f);
+    assert(track->uiLastLerpIdx == 1 && track->fDiffLerp == -.25f);
+    assert(out.m_kTranslate == 13.f && out.m_fScale == 4.f && out.qy == -FLT_MAX);
+    const auto references = data->GetRefCount();
+    {
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> copy(track->MakeClone(process));
+        auto* dest = static_cast<BSTreadTransfInterpolator*>(copy.m_pObject);
+        assert(dest->Links != track->Links && dest->uiNumLinks == 2);
+        assert(dest->Links[1].name.m_kHandle == right.m_kHandle);
+        assert(dest->Links[0].first.m_kTranslate == 1.f && dest->Links[0].second.m_kTranslate == 9.f);
+        assert(dest->Links[1].first.m_kTranslate == 17.f && dest->Links[1].second.m_fScale == 32.f);
+        dest->Links[0].first.m_kTranslate = 15.f;
+        assert(track->Links[0].first.m_kTranslate == 1.f && track->IsEqual(dest));
+        assert(dest->spLerpData.m_pObject == data && data->GetRefCount() == references + 1);
+        assert(dest->fCurrLerp == .75f && dest->fDiffLerp == -.25f);
+        assert(!dest->uiLastLerpIdx && dest->m_fLastTime == -FLT_MAX);
+    }
+    assert(data->GetRefCount() == references);
+    // Time and value both decrease, so the child crosses the seam.
+    assert(blend.UpdateTransform(.25f, nullptr, out) && blend.fCurrLerp == .25f);
+    assert(!track->uiLastLerpIdx && track->fDiffLerp == .5f);
+    assert(blend.UpdateTransform(.125f, nullptr, out) && blend.fCurrLerp == .125f);
+    assert(track->fDiffLerp == .875f && track->m_fLastTime == .125f);
+    data->ReplaceAnim(nullptr, 0, NiAnimationKey::NOINTERP);
+    assert(track->UpdateTransform(3.f, nullptr, out) && track->m_fLastTime == 3.f);
+    assert(track->fDiffLerp == .875f && track->fCurrLerp == .125f);
+    for (auto length : {3u, 15u, 117u, unsigned(bytes.size()-1)})
+    {
+        BSTreadTransfInterpolator partial;
+        transfer(input, partial, bytes, false, length);
+        assert(!partial.spLerpData.m_pObject);
+    }
+    std::puts("Win32 tread track: real phase sampling, links, clone and two-transform round trip passed");
+}
+
 void checkTreadBlend()
 {
     NiPointer<NiObject> obj(BSBlendTreadTransfInterpolator_CreateObject());
@@ -958,6 +1049,7 @@ int main()
     checkTransformUpdates();
     checkTreadStorage();
     checkTreadBlend();
+    checkTreadTrack();
     std::puts("Win32 tread blend: phase, partial samples, clone, stream and storage passed");
     checkLegacy();
     checkAccumulated(false);

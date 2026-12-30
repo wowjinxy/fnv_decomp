@@ -399,6 +399,7 @@ from x86_blend_rotation import blend_rotation
 from x86_blend_color import blend_color
 from x86_blend_transform import blend_transform
 from x86_blend_tread import blend_tread
+from x86_tread_track import tread_track
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1994,6 +1995,7 @@ def port_source(source, relative, arch='x64'):
         result = blend_color(result, relative)
         result = blend_transform(result, relative)
         result = blend_tread(result, relative)
+        result = tread_track(result, relative)
     return result
 
 
