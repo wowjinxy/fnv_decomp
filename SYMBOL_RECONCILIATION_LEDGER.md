@@ -14372,3 +14372,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   no duplicates. LNK1120 remains; no gameplay or boot claim. Next:
   check the +48 impact set swap and world assignment callbacks.
   Link log SHA256: 807f365bd8a13be035e5530ebb1f56a6d6dd11116db0a1fd71b6d316dbf44c67.
+
+### 2026-12-30: Win32 map menu storage and startup world root
+
+* All 226 references to 011DA368 (41 routines, 11 COFF spellings)
+  use one MapMenu* in 0480. Before/after counts match per routine.
+  00796BFF publishes GetMenu, 00796C64 republishes and 00796AB6 clears.
+  Four 0079FFB0 calls use the char argument, true only for the dump.
+* 00458311 and 005DE337 now pass a world to 00709D20 -> 007A1880.
+  The script first writes the shared player's lastExteriorDoor (+604).
+  004FD380 reads PC +70, not +C0 or a flag-filtered parent. The port
+  replaces 24 bytes of reference containers with a four-byte index
+  pointer: use named pParentWorld at native +5C, confirmed in compiled
+  005863D0. Check +10C root and +110 change byte. Keep the three
+  no-argument 007043C0 Boolean calls separate from the shader call.
+* /Od and /O2 map_space fixtures passed: missing menu, nested/shared
+  roots, null world, script failure and player write order, grid counter
+  and dump request (controlled extraction and render sink; no draw).
+  encounter_level, world_noise and actor_stop passed both modes.
+  Eight units rebuilt outside the modular libraries; CRT, 60 RTTI
+  and 14 Gamebryo providers passed. Strict link (3,020 inputs):
+  111,640 -> 111,619 unresolved, 140,865 -> 140,840 mentions,
+  607 -> 605 startup. No additions or duplicates. LNK1120 remains.
+  Next: 0058EEB0 impact swaps, preserving ten overrides versus the
+  thirteen material rows used by the audio lookup.
+  Link log SHA256: 2d47d7a31508c91a0afcdb0a16bc1533f51bf1305d93085d354ef37aac98c79d.
