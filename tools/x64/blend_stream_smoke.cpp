@@ -27,10 +27,9 @@ using Item = NiBlendInterpolator__InterpArrayItem;
 static_assert(sizeof(Item) == 24 && sizeof(NiBlendInterpolator) == 48);
 static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 
-// Constructor/destructor scaffolding only. The port's matching constructors
-// still write PC vtable addresses and cannot construct live Win32 objects.
-NiInterpolator::NiInterpolator() : m_fLastTime(-FLT_MAX) {}
-NiInterpolator::~NiInterpolator() = default;
+#include "fnv_win32_interpolator.inl"
+
+// The derived blend constructor still needs its own isolated fixture.
 NiBlendInterpolator::NiBlendInterpolator(bool managed, float threshold, unsigned char size)
     : m_uFlags(managed), m_ucArraySize(size), m_ucInterpCount(0), m_ucSingleIdx(0xff),
       m_cHighPriority(-128), m_cNextHighPriority(-128), m_pkInterpArray(size ? new Item[size]() : nullptr),
@@ -42,28 +41,7 @@ NiBlendInterpolator::~NiBlendInterpolator() { delete[] m_pkInterpArray; }
 // Fail if the serializers try to evaluate animation, clone, or open files.
 #define UNTESTED(method) method { std::abort(); }
 UNTESTED(NiFile* NiFile::GetFile(const char*, OpenMode, unsigned))
-UNTESTED(void NiInterpolator::LoadBinary(NiStream&))
-UNTESTED(void NiInterpolator::ProcessClone(CloningProcess&))
-UNTESTED(bool NiInterpolator::UpdateTransform(float, NiObjectNET*, NiQuatTransform&))
-UNTESTED(bool NiInterpolator::UpdateColorA(float, NiObjectNET*, NiColorA&))
-UNTESTED(bool NiInterpolator::UpdatePoint3(float, NiObjectNET*, NiPoint3&))
-UNTESTED(bool NiInterpolator::UpdateQuaternion(float, NiObjectNET*, NiQuaternion&))
-UNTESTED(bool NiInterpolator::UpdateFloat(float, NiObjectNET*, float&))
-UNTESTED(bool NiInterpolator::UpdateBool(float, NiObjectNET*, bool&))
-UNTESTED(bool NiInterpolator::IsBoolValueSupported() const)
-UNTESTED(bool NiInterpolator::IsFloatValueSupported() const)
-UNTESTED(bool NiInterpolator::IsQuaternionValueSupported() const)
-UNTESTED(bool NiInterpolator::IsPoint3ValueSupported() const)
-UNTESTED(bool NiInterpolator::IsColorAValueSupported() const)
-UNTESTED(bool NiInterpolator::IsTransformValueSupported() const)
-UNTESTED(void NiInterpolator::Collapse())
-UNTESTED(void NiInterpolator::GetInterpolatorTimeRange(float&, float&) const)
-UNTESTED(void NiInterpolator::SetActiveTimeRange(float, float))
-UNTESTED(NiInterpolator* NiInterpolator::CloneForTimeRange(float, float))
-UNTESTED(bool NiInterpolator::IsPoseValue())
-UNTESTED(bool NiInterpolator::IsTimeVarying())
-UNTESTED(bool NiInterpolator::AlwaysUpdate() const)
-UNTESTED(NiBoolInterpolator* NiInterpolator::IsNiBoolInterpolator() const)
+UNTESTED(NiObject* NiObject::Clone())
 UNTESTED(void NiBlendInterpolator::ProcessClone(CloningProcess&))
 UNTESTED(unsigned char NiBlendInterpolator::AddInterpolatorItem(NiInterpolator*, float, char, float))
 UNTESTED(void NiBlendInterpolator::RemoveInterpolatorAt(unsigned char))

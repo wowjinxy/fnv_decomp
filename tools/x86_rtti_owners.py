@@ -40,6 +40,8 @@ OWNERS = {
         ('011f3ef8', 'BSAnimNote', 'NiObject', None),
         ('011f3ef0', 'BSGrabIKNote', 'BSAnimNote', None),
         ('011f3ee8', 'BSLookIKNote', 'BSAnimNote', None),
+        ('011f4200', 'NiInterpolator', 'NiObject', None),
+        ('011f3740', 'NiKeyBasedInterpolator', 'NiInterpolator', None),
         ('011f4054', 'NiBoolData', 'NiObject', 'NiBoolData_ms_RTTI'),
         ('011f4230', 'NiFloatController', 'NiTimeController', None),
         ('011f3f58', 'NiRollController', 'NiFloatController', None),
