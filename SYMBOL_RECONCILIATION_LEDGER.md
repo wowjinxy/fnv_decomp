@@ -15848,3 +15848,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,530 mentions, zero duplicates, 538 startup unchanged. Still LNK1120.
   Next: transform construction/legacy stream linking before A36810.
   Link log SHA256: 28dba601cfc4631e7043d44656271aa30aef4c57535bfff36f4913ae0c24c07c.
+
+### 2026-12-30: Win32 processor callback startup (vap207)
+
+* PC data 011AA04C/50 initializes the vector and point slots to A74CB0
+  and A74BC0 before startup. A74DA0 uses A74D90/A74D80 for the defaults,
+  then selects A74900 and A74880 only for CPU classes 1..6. Detection,
+  attempted flag and scratch are local to the dispatcher; A74A9F sets
+  EDX before CPUID and saves EAX. Use the project's Win32 x87 and CPUID
+  helpers in these two units, not the x64 approximation.
+* Shared cdecl declarations preserve count and typed point, matrix and
+  transform arguments. Both 004B4A10 and 00EAD250 dispatch via 011AA050.
+  Rebuilt six units. Verified the four startup relocations, initial slot
+  relocations, CPUID registers and unchanged collision/array caller code.
+* /Od and /O2 tests passed default pointers, real detection, repeated
+  selection (-1..7), independent slots, zero count, two points with
+  translation and scale, vectors without them, and buffer guards.
+  Both 3020-input inventories, 105 RTTI owners, CRT and Gamebryo 14 passed.
+* Strict vs vap206: 109,425 -> 109,413 missing (-12, none added),
+  137,518 mentions, zero duplicates. Startup 538 -> 529 (-9, none added).
+  Still LNK1120, not a boot. Next: startup registration and ownership,
+  including A36810's constructor chain and legacy stream conversion.
+  Link log SHA256: 05908594fbcd07c7c92ce07bb2e449b03d4d15ffa20f9d307cc117be24de144f.

@@ -419,6 +419,7 @@ from x86_transform_data import transform_data
 from x86_transform_interp import transform_interp
 from x86_stream_link_reads import stream_link_reads
 from x86_controller_io import controller_io
+from x86_processor_callbacks import processor_callbacks
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2034,6 +2035,7 @@ def port_source(source, relative, arch='x64'):
         result = transform_interp(result, relative)
         result = stream_link_reads(result, relative)
         result = controller_io(result, relative)
+        result = processor_callbacks(result, relative)
     return result
 
 
@@ -2047,6 +2049,8 @@ def prepare_tree(root, destination, arch='x64'):
             target = destination / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             if relative.as_posix() == 'include/fnv_asm_helpers.h':
+                if arch == 'x86':
+                    shutil.copy2(original, target.with_name('fnv_win32_cpu_helpers.h'))
                 continue
             if directory != 'third_party' and original.suffix in SOURCE_SUFFIXES:
                 raw = original.read_bytes()
@@ -2089,6 +2093,9 @@ def prepare_selected_tree(root, destination, selected, arch='x64'):
             continue
         done.add(relative)
         if relative == 'include/fnv_asm_helpers.h':
+            if arch == 'x86':
+                (destination / 'include').mkdir(parents=True, exist_ok=True)
+                shutil.copy2(root / relative, destination / 'include/fnv_win32_cpu_helpers.h')
             continue
         original = root / relative
         target = destination / relative
