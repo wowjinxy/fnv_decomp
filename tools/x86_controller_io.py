@@ -10,13 +10,37 @@ IO = '''    bool RegisterStreamables(NiStream&) override;
 
 def controller_io(text, path):
     if path == 'include/NiTimeController.h':
+        # 0109C874: slots 39,40 -> 0047C850, slot 43 -> 008D0360.
+        text = edit(text, '    bool IsTransformController() const;\n', '')
+        text = edit(text, '    bool IsGeometryController() const;\n', '')
+        text = edit(text, 'virtual void SetGeometry(Mesh53* geometry);',
+                    'virtual bool IsTransformController() const { return false; }')
+        text = edit(text, 'virtual void Unk_28();',
+                    'virtual bool IsGeometryController() const { return false; }')
+        text = edit(text, 'virtual void Unk_2B();',
+                    'virtual bool CanSaveController() const { return true; }')
         return '#define FNV_WIN32_TIME_CONTROLLER_IO 1\n' + edit(
             text, '    virtual bool RegisterStreamables(NiStream& stream);', IO)
+    if path == TIME[:-4] + '.h':
+        return block(text, '// The shared table still names', 'inline void NiTimeController::SetControllerActive', '')
+    # 0109687C / 0109893C / 01098634 / 01098C14 and 01096CEC / 01098064
+    # select 00B606E0 in place of 0047C850 in one of these two slots.
+    if path in ('include/NiTransformController.h', 'include/NiPathController.h',
+                'include/NiRollController.h', 'include/NiLookAtController.h',
+                'include/NiUVController.h', 'include/NiGeomMorpherController.h'):
+        kind = 'Geometry' if path in ('include/NiUVController.h', 'include/NiGeomMorpherController.h') else 'Transform'
+        text = edit(text, '\npublic:\n', '\npublic:\n    bool Is' + kind + 'Controller() const override { return true; }\n')
+    if path == ANIM + 'nitransformcontroller_o2_nood_variant.cpp':
+        return edit(text, '    virtual void Dummy();',
+                    '    bool IsTransformController() const override { return true; }\n    virtual void Dummy();')
     if path == 'include/NiGeomMorpherController.h':
         return edit(text, '    virtual unsigned short GetTargetCount() const;',
                     IO + '\n    NiInterpolator* GetInterpolator(unsigned short) const override;\n'
                     '    virtual unsigned short GetTargetCount() const;')
     if path == TIME:
+        text = block(text, 'inline bool CanSaveController(NiTimeController* controller)',
+                     'void __fastcall SaveTimeController(', '')
+        text = edit(text, '!CanSaveController(next)', '!next->CanSaveController()')
         text = edit(text, 'bool __fastcall NiTimeController_IsEqual(NiTimeController* pThis, int edx, NiObject* pkObject)\n{',
                     'bool NiTimeController::IsEqual(NiObject* pkObject) const\n{\n    const auto* pThis = this;')
         text = edit(text, 'pThis->IsSameAs(pkObject)', 'NiObject::IsEqual(pkObject)')

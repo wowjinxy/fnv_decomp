@@ -195,7 +195,7 @@ def run(reuse_headers, sources=None, mode='Od'):
           for body, owner in ((time_code, 'NiTimeController'), (single_code, 'NiSingleInterpController'))
           for ret, name in (('bool ', 'RegisterStreamables'), ('void ', 'SaveBinary'), ('bool ', 'IsEqual'))),
         time_header[time_header.index('inline unsigned int NiStream::GetFileVersion()'):
-                    time_header.index('// The shared table still names')],
+                    time_header.index('inline void NiTimeController::SetControllerActive')],
         function(unit(time + '.cpp'), 'void NiTimeController::LoadBinary(')
         .replace('NiTimeController::', 'TestTimeLink::'),
         function(unit(ANIM + 'niinterpcontroller.cpp'), 'void NiInterpController::LoadBinary(')

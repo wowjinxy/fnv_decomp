@@ -152,16 +152,8 @@ struct TestTimeLink : NiObject {
     NiObject* m_pkTarget = nullptr;
     NiPointer<TestTimeLink> m_spNext;
     bool save = true;
-    // Match the PC query at slot 43 without invoking animation updates.
     virtual void Start(float);
-    virtual void unused36() { std::abort(); }
-    virtual void unused37() { std::abort(); }
-    virtual void unused38() { std::abort(); }
-    virtual void unused39() { std::abort(); }
-    virtual void unused40() { std::abort(); }
-    virtual void unused41() { std::abort(); }
-    virtual void unused42() { std::abort(); }
-    virtual bool canSave() const { return save; }
+    virtual bool CanSaveController() const { return save; }
     bool RegisterStreamables(NiStream&) override;
     void SaveBinary(NiStream&) override;
     bool IsEqual(NiObject*) const override;

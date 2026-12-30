@@ -17,11 +17,13 @@ void NiTimeController::Start(float) { std::abort(); }
 void NiTimeController::Stop() { std::abort(); }
 void NiTimeController::Update(NiUpdateData&) { std::abort(); }
 void NiTimeController::SetTarget(NiObjectNET*) { std::abort(); }
+#ifndef FNV_WIN32_TIME_CONTROLLER_IO
 void NiTimeController::SetGeometry(Mesh53*) { std::abort(); }
 void NiTimeController::Unk_28() { std::abort(); }
+void NiTimeController::Unk_2B() { std::abort(); }
+#endif
 float NiTimeController::ComputeScaledTime(float) { std::abort(); }
 void NiTimeController::Unk_2A() { std::abort(); }
-void NiTimeController::Unk_2B() { std::abort(); }
 void NiTimeController::Unk_2C() { std::abort(); }
 
 namespace {
@@ -117,6 +119,10 @@ void checkSceneControllers()
         };
         auto* own = install(scene, 'D');
         NiPointer<NiTimeController> tail(new TracedTimeController(trace, 'E'));
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+        assert(!tail->IsTransformController() && !tail->IsGeometryController());
+        assert(tail->CanSaveController());
+#endif
         own->m_spNext = tail;
 
         scene.m_uFlags = 0x8000eu | cached;

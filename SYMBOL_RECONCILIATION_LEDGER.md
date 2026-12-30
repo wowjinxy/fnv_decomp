@@ -15831,3 +15831,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,581 mentions, zero duplicates, 538 startup unchanged. Still LNK1120.
   Next: real slot 43, A361C0 legacy links and A36810 startup registration.
   Link log SHA256: 64a67ac4807b8e880b3b34f4a11f091bb2907687290f743cf61457eae02d508e.
+
+### 2026-12-30: Win32 controller queries (vap206)
+
+* PC A5A0F2, A6D4A5/A6D55E and A6D752 use slots 39, 40, 43 as byte
+  queries, not a geometry setter and two void functions. Verified PC
+  0109C874, transform/path/roll/look-at and morph/UV overrides; removed
+  the old indirect geometry wrapper and kept next-controller filtering.
+* Rebuilt 18 units. Compared every entry in 20 controller tables against
+  vap205b: only those three slots changed, with matching true/false bodies.
+  Win32 /Od and /O2 stream tests and compiled-NiObject scene/menu tests
+  passed, including default virtual flags, save filtering and link order.
+  CRT checks, 105 descriptors, independent Gamebryo 14 and both input
+  inventories passed. No library member replacements in this batch.
+* Strict vs vap205b: 109,428 -> 109,425 missing (-3, none added),
+  137,530 mentions, zero duplicates, 538 startup unchanged. Still LNK1120.
+  Next: transform construction/legacy stream linking before A36810.
+  Link log SHA256: 28dba601cfc4631e7043d44656271aa30aef4c57535bfff36f4913ae0c24c07c.
