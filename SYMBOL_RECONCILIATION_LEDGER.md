@@ -15969,3 +15969,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,340 mentions, zero duplicates. Startup 523 -> 520 (-3, none added).
   Still LNK1120. Next: light dimmer and color controller registration.
   Link log SHA256: 3d34d53d72d86e5e386e68efc505d5cc37fab831a4f6f24ee09ad6db90132bfe.
+
+### 2026-12-30: Win32 light controller identities and stream payload (vap213)
+
+* Six typed descriptors under NiTimeController. 00499160 checks the
+  current controller before SetInterpolator(nullptr, 0) at +C8; 0058C75B
+  looks through the camera node's chain for the same Single descriptor.
+  00A34480 checks the Interp base. Confirmed all three in compiled calls.
+* Color is 3C bytes. A4D530 reads the +38 word from saved controller
+  flags below 0A000102 and consumes an extra link ID below 0A010068.
+  A4B840 writes the full word; A4D1D0 compares only bit 0 after its
+  parent. Verified inherited call targets and 16-bit stream operations.
+* Eleven Win32 units rebuilt. Isolated /Od and /O2 checks covered
+  all 65536 flag patterns, boundary versions and both type chains.
+  Controller targets, lights, scene/menu, 119 descriptors, CRT and
+  standalone Gamebryo 14 passed. Both 3020-input link sets verified.
+* Strict vs vap212: 109,287 -> 109,263 missing (-24, none added),
+  137,308 mentions, zero duplicates. Startup unchanged at 520.
+  Still LNK1120. Light controller factories still need native virtuals;
+  these descriptor and payload tests do not establish factory behavior.
+  Link log SHA256: 8030e2449d8bbfa63ad451bfd0e829ec61a4912961cd7a8bef3a9f22dd8f3a8e.
