@@ -13712,3 +13712,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   the Animation helper remain. Next: check the shared fast collision
   sphere's initialization and lifetime before assigning storage.
   Link log SHA256: 714b35ca7160085b051708baca4945aca55e2e644f2d2f7ce4d59b3847854320.
+
+### 2026-12-29: Win32 startup - borrowed fast collision sphere
+
+* PC 00E9C7D0 updates one 20-byte record (0126FA68), not five
+  independent globals. 00FC7680 constructs at ZERO with radius 1
+  via 00EAB8A0 and registers 00FDE3C0. Use the same initializer
+  and the no-free path of 00EAC1D0 to restore the base table. The
+  safe converter still allocates separately. COFF retains the fast
+  callback and shows initialization and atexit registration.
+* /Od and /O2 passed unit defaults, borrowed pointer reuse, center
+  bits, signed zero, in-place shutdown, collision tables and pairs.
+  The test checks table identities only. Both virtual tables are
+  still unresolved in the full link. No archive members changed.
+  CRT, RTTI, Gamebryo 0/0 passed. Strict 3,020 inputs: 112,090 ->
+  112,085 unresolved, 141,519 -> 141,514 mentions and 700 -> 695
+  startup; no additions or duplicates. Still LNK1120. Next: check
+  the exterior gravity owner and its projectile consumers.
+  Link log SHA256: 7cb6f41176d5ab5d1dcfbaf8fda09746595b884def88c1718389cc194f4f74dc.
