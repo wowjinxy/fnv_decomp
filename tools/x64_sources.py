@@ -366,6 +366,7 @@ from x86_subtitle_options import subtitle_options
 from x86_subtitle import subtitle
 from x86_topic_result import topic_result
 from x86_station_registry import station_registry
+from x86_default_topics import default_topics
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1927,6 +1928,7 @@ def port_source(source, relative, arch='x64'):
         result = subtitle(result, relative)
         result = topic_result(result, relative)
         result = station_registry(result, relative)
+        result = default_topics(result, relative)
     return result
 
 
