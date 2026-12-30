@@ -6,6 +6,7 @@ import subprocess
 
 from build_x64 import ROOT, find_msvc
 from test_x86_actor_stop import method
+from test_vector_checks import release_image
 from x64_sources import port_source
 
 
@@ -18,7 +19,7 @@ def main():
     constructor = method(radio, 'FalloutRadio::RadioStationState::RadioStationState()')
     lists = (ROOT / 'src/bscore/bssimplelist.inl').read_text(encoding='latin1')
     bodies = lists[lists.index('// @fnv 0x0096a2d0'):lists.index('template class BSSimpleList<InventoryStackRecord*>')]
-    with TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+    with TemporaryDirectory(prefix='fnv-radio-shutdown-') as scratch:
         temp = Path(scratch)
         header = 'include/FalloutRadio.h'
         (temp / 'FalloutRadio.h').write_text(
@@ -31,7 +32,10 @@ def main():
                             '/I' + str(temp), '/I' + str(ROOT / 'include'),
                             str(ROOT / 'tools/x64/radio_shutdown_smoke.cpp'), '/Fe:' + str(image)],
                            cwd=temp, env=env, check=True)
-            subprocess.run([image], cwd=temp, env=env, check=True, timeout=10)
+            try:
+                subprocess.run([image], cwd=temp, env=env, check=True, timeout=10)
+            finally:
+                release_image(image)
             print('Win32', opt, 'radio ownership and list cleanup passed')
 
 
