@@ -14139,3 +14139,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   644 -> 635 startup. No additions or duplicate names; still LNK1120.
   Review dispatch dependencies before connecting the 007094DD call.
   Link log SHA256: 79662166bbece895ee5ceca833c459ede9569ab9e7d804525659a972522f842e.
+
+### 2026-12-29: Win32 menu / actor 3D queue decision
+
+* Verified 18 calls in 13 original routines to the 008C7AA0 bool predicate.
+  The test at 007094D1 defers dispatch while it returns true. The separate
+  BGSOpenCloseForm AIThreadManager::IsConditionMet returns a reference,
+  not the scheduling decision. Preserve it. Rebuilt callers retain every
+  instruction byte and all other relocations (compared local strings by
+  contents). No broad aliases.
+* PC 008C7A30 adds pending to stage; 008C7AA0 uses unsigned thresholds
+  6 (other), 11/7 (main). Preserve that ordering and compare against the
+  active queue consumer. Win32 worker test passed both render states,
+  boundary and high-bit stages, pending work and same vs other consumer,
+  plus the combined/split 65-frame cycles. Menu requests, task queue,
+  actor fields and animation clocks passed /Od and /O2.
+* Eleven units. BSCore rebuilt, 255 combinations identical unresolved
+  sets and no duplicates, 5,137 for eight Bethesda and 5,030 with the
+  14 Gamebryo providers. Standalone Gamebryo, CRT and RTTI passed.
+  Strict Win32: 111,840 -> 111,834 unresolved, 141,168 -> 141,155 mentions,
+  635 -> 634 startup. No additions or duplicates. Still LNK1120.
+* Keep 007094F0 dispatch separate pending service verification: 00709688
+  allocates a TileMenu before the name menu, not the reverse. 00754CF0
+  gets a tile before identifying its companion wheel. Next: frame timer.
+  Link log SHA256: a9a595603acc0556d8d20fc0d685d1be4385a8898d0f40d05ca22bdc064bc20d.

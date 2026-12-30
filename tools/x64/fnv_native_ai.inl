@@ -156,7 +156,8 @@ int CurrentStage(unsigned worker) {
     if (worker >= 2)
         return 0;
     auto* count = reinterpret_cast<volatile LONG*>(&manager.pending[worker].iCount);
-    return manager.stages[worker].load() + InterlockedCompareExchange(count, 0, 0);
+    const unsigned stage = static_cast<unsigned>(manager.stages[worker].load());
+    return static_cast<int>(stage + static_cast<unsigned>(InterlockedCompareExchange(count, 0, 0)));
 }
 void SignalStage(unsigned worker, unsigned stage) {
     if (worker < 2 && manager.workers[worker]) {
@@ -175,10 +176,12 @@ bool ShouldQueue3DTask(unsigned mainThread, bool threaded) {
     if (FnvTasks::ShouldQueueMore())
         return true;
     const auto caller = GetCurrentThreadId();
+    // PC 008C7B1E/43/59 use unsigned comparisons on stage + pending.
     if (caller != mainThread) {
-        if (MainRendering() || CurrentStage(1) < 6)
+        if (MainRendering() || static_cast<unsigned>(CurrentStage(1)) < 6)
             return true;
-    } else if (!MainRendering() && (CurrentStage(0) < 11 || CurrentStage(1) < 7)) {
+    } else if (!MainRendering() && (static_cast<unsigned>(CurrentStage(0)) < 11 ||
+                                   static_cast<unsigned>(CurrentStage(1)) < 7)) {
         return true;
     }
     const auto consumer = FnvTasks::ProcessingThread();

@@ -37,7 +37,7 @@ static Actor actor;
 static bool defer = true;
 static bool accepted;
 static int calls, messages, opened;
-bool IsConditionMet() { return defer; }
+bool __cdecl AILinearTaskThreadManager_ShouldQueue3DTask() { return defer; }
 bool DialogMenu_IsDialogActive() { return false; }
 void DialogMenu_ServiceStart() { assert(false); }
 struct { int n = 2; int* Int() { return &n; } } g_011c3ea4;

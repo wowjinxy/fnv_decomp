@@ -97,6 +97,50 @@ void CheckStopped() {
     DestroyThreads();
 }
 
+// Probe 008C7AA0 without queued work masking the worker-stage checks.
+void GateWorker() {
+    CHECK(MainRendering() && ShouldQueue3DTask(mainId, true));
+    SignalStage(0, 1);
+    WaitMainRendering();
+    SetStage(1, 5);
+    CHECK(ShouldQueue3DTask(mainId, true));
+    SetStage(1, 6);
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    SetStage(1, 0xffffffffu);
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    SignalStage(0, 11);
+}
+
+void QueueGate() {
+    FnvTasks::MainQueues queues;
+    queues.Start();
+    prepared = 0;
+    CreateWorkers(Make, GateWorker, nullptr, 3, 4);
+    SetMainRendering(true);
+    StartThreads();
+    WaitForStage(0, 1);
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    SetMainRendering(false);
+    WaitForStage(0, 11);
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    SetStage(1, 6);
+    CHECK(ShouldQueue3DTask(mainId, true));
+    SetStage(1, 7);
+    SetStage(0, 10);
+    CHECK(ShouldQueue3DTask(mainId, true));
+    SetStage(0, 11);
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    auto* queue = TaskQueueInterface::GetInstance();
+    queue->ProcessPackedTask(FnvTasks::Make(2));
+    CHECK(ShouldQueue3DTask(mainId, true));
+    FnvTasks::EndInput();
+    FnvTasks::ProcessPrimary();
+    FnvTasks::BeginInput();
+    CHECK(!ShouldQueue3DTask(mainId, true));
+    DestroyThreads();
+    CheckStopped();
+}
+
 void Frames(bool split) {
     FnvTasks::MainQueues queues;
     queues.Start();
@@ -140,6 +184,13 @@ void Frames(bool split) {
 
 void TaskQueueInterface::TaskUnpackFunc(const BSPackedTask& task) {
     CHECK(GetCurrentThreadId() == mainId);
+    if (task.m_akPackedTaskVariantData[0].iData == 2) {
+        CHECK(FnvTasks::ProcessingThread() == mainId);
+        CHECK(!ShouldQueue3DTask(mainId, true));
+        std::thread other([] { CHECK(ShouldQueue3DTask(mainId, true)); });
+        other.join();
+        return;
+    }
     CHECK(task.m_akPackedTaskVariantData[0].iData == 1);
     CHECK(task.m_akPackedTaskVariantData[1].pData == stacks[0]);
     ++recorded;
@@ -644,6 +695,7 @@ int main() {
     }
     CheckStopped();
     injectFailure = false;
+    QueueGate();
     Frames(false);
     Frames(true);
     WorldLock();
