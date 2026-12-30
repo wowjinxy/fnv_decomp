@@ -13989,3 +13989,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   underlying save dependencies. CreateWorldSaveServices still needs
   00856380 and 00847480 before calling CreateSaveManager.
   Link log SHA256: bd8d18b00d569b2e566eca04c22b1978a1fd9e799c1e69ce67adb7682e4cf89e.
+
+### 2026-12-29: Win32 live top-menu and mouse dispatch
+
+* 00871D2E/53 call 00702360 and 00702450, not save-state or target
+  queries. The 15 existing int calls in 12 objects all match 00702450
+  in the PC image (007CEFC0 mapped in the alternate start-menu unit).
+  00706230 passes pixel coordinates to C++ 007E41F0, which normalizes
+  only with an active surgery menu and +90 clear. Standard cursor
+  placement 00703080 still needs a separate 007151B0 owner check.
+* 0433/0503/0577 rebuilt, outside all 22 archives. Four affected bodies
+  retain identical object code; only the intended external names change.
+  /Od and /O2 mouse tests cover gates, full mode word, all five Pip-Boy
+  exceptions, absent/blocked surgery and single normalization. UI, frame
+  state and rendered selection passed. CRT, RTTI and Gamebryo 0/0 passed.
+* Strict 3,020 objects: 111,930 -> 111,925 unresolved, 141,297 -> 141,281
+  mentions, 663 -> 660 startup blockers, none added, zero duplicates.
+  Still LNK1120; no launch or live input test. Next: normal cursor owner
+  and frame save dispatcher dependencies.
+  Link log SHA256: dcd0a3a3e3062b68b1556bbadf12f875dc829b35ddea16621beca81fb6ff28ee.

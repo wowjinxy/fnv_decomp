@@ -5,11 +5,22 @@ from x86_frame_fov import FRAME, INTERFACE
 UI = 'src/fallout/interface/interface.cpp'
 SELECTOR = 'src/fallout/interface/interfacemanager.h'
 HACK = 'src/fallout/interface/menus/hackingmenu.cpp'
+SURGERY = 'src/fallout/interface/menus/surgerymenu.cpp'
+MOUSE = '#include "fnv_win32_mouse_menu.h"\n'
 SHARED = '#include "fnv_win32_rendered_menu.h"\n'
 
 
 def rendered_selection(s, path):
+    if path == SURGERY:
+        return MOUSE + s
     if path == FRAME:
+        # 00871D2E and 00871D53 test live menu mode and the top menu.
+        # The local InterfaceH names incorrectly implied save and target state.
+        s = edit(s, '    static bool IsSaveLoadActive();\n', '')
+        s = edit(s, '    static bool __cdecl GetSelectedTargetIndex(int);\n', '')
+        s = edit(s, 'InterfaceH_main::IsSaveLoadActive()', '::Interface_IsInMenuMode()')
+        s = edit(s, 'InterfaceH_main::GetSelectedTargetIndex(0x41e)', '::Interface_IsTopMenuID(0x41e)')
+        s = MOUSE + edit(s, 'void __cdecl Interface_SetSurgeryCursorPos(int aiXPos, int aiYPos);\n', '')
         s = edit(s, 'void* __cdecl Interface_GetCurrentRenderedMenu();\nvoid* __cdecl Interface_GetPipboy();\n', '')
         s = edit(s, 'FORenderedMenu* __cdecl Interface_GetPipboy();\nFORenderedMenu* __cdecl Interface_GetCurrentRenderedMenu();\n', '')
         return SHARED + s
@@ -35,6 +46,13 @@ static_assert(offsetof(InterfaceManager, pPipboyManager) == 0x174);
                             'reinterpret_cast<::InterfaceManager*>(this)->GetActiveRenderedMenu()', 2)
     if path != UI:
         return s
+    for addr in ('00702450', '00706230'):
+        s = block(s, 'namespace fnv_' + addr + ' {', '// @fnv 0x' + addr, '')
+        s = edit(s, '}  // namespace fnv_' + addr + '\n', '')
+    s = MOUSE + edit(s, 'Interface_IsTopMenuID(InterfaceInterfaceView::enumMenus aeMenuID)',
+                     'Interface_IsTopMenuID(int aeMenuID)')
+    s = edit(s, 'void Interface_SetSurgeryCursorPos(int aiXPos, int aiYPos)',
+             'void __cdecl Interface_SetSurgeryCursorPos(int aiXPos, int aiYPos)')
     s = block(s, 'namespace fnv_00705990 {', '// @fnv 0x00705990', '')
     s = edit(s, 'int Interface_GetPipboy()\n{', 'FORenderedMenu* __cdecl Interface_GetPipboy()\n{')
     s = edit(s, 'return reinterpret_cast<int>(reinterpret_cast<InterfaceInterfaceView*>(InterfaceManager_GetSingleton())->GetPipboyManager());',
