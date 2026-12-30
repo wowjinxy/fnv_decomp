@@ -40,7 +40,8 @@ bool Interface_IsInMenuMode() { return flags & 1; }
 bool Interface_IsPipboyOpening() { ++openingCalls; return flags & 2; }
 bool Interface_InDialog() { return flags & 4; }
 bool Interface_IsConsoleVisible() { return flags & 16; }
-struct Fader { bool FUN_00701450(bool black) { assert(black); return flags & 8; } };
+#include "FADER_ENUM.h"
+struct Fader { bool HasFader(FADER_ENUM index) { assert(index == FADER_ENUM_FADER_TO_BLACK); return flags & 8; } };
 Fader fader, *DAT_011d8804 = &fader;
 struct B86F190Process { void FUN_00483710() { ++actorUpdates; } } process;
 struct B86F190Actor {
@@ -153,7 +154,7 @@ int main() {
         for opt in ('Od', 'O2'):
             image = cpp.with_name(opt + '.exe')
             subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + opt,
-                            '/I' + str(ROOT / 'tools/x64'), str(cpp), '/Fe:' + str(image),
+                            '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'), str(cpp), '/Fe:' + str(image),
                             '/link', '/INCREMENTAL:NO', '/MACHINE:X86'], cwd=tmp, env=env, check=True)
             if not is_native_image(image, 'x86'):
                 raise RuntimeError('Expected a Win32 frame state test')

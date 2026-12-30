@@ -13908,3 +13908,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   141,415 -> 141,384 mentions, 676 -> 669 startup. No additions
   or duplicates; still LNK1120. Next: pause fader checks and timing.
   Link log SHA256: bce16b64079a77c2ff60972d1182c5ac2f404a710598a019c47ffbd9eb57cb99.
+
+### 2026-12-29: Win32 pause fade, shader alpha and frame queries
+
+* Bind 011D8804 to FaderManager. Keep the table private. Reinstate
+  actual 8-byte manager and 28-byte entry checks. PC 00701400
+  (active below 1), 00701450 (exactly 1) and 007014A0 (enabled)
+  are different. Main_OnIdle uses 1450 twice, then UpdateFaders;
+  Main_Swap checks black and white, removes each and queries 1400.
+* Store the tile reference at +18h, update its float at +78h via
+  00821600, read the real timer (+0C divided by 011AC3A0), and keep
+  0106EA1C (3F7FF972) for fade-out. COFF confirmed both timer and
+  shader calls, parent removal +E8 and both frame callers. /Od and
+  /O2: fade queries, delayed and forced detach, repeated updates,
+  reference ownership, UI flags, FOV, cell and karma tests passed.
+* 0423/0577/2911 only, no archive changes. CRT, RTTI, Gamebryo 0/0
+  passed. Strict 3,020 objects 111,988 -> 111,977 unresolved,
+  141,384 -> 141,370 mentions; 669 -> 666 startup, no additions
+  or duplicates, still LNK1120. Next: the frame's rendered menu,
+  console state and Pipboy distinction.
+  Link log SHA256: b3b49d9763194464cff54e98387f1a07962663f51e9977095a17c163fe6bb187.
