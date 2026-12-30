@@ -322,6 +322,7 @@ from x86_particle_cache import particle_cache
 from x86_frame_receivers import frame_receivers
 from x86_frame_fader import frame_fader
 from x86_rendered_selection import rendered_selection
+from x86_loading_query import loading_query
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1817,6 +1818,7 @@ def port_source(source, relative, arch='x64'):
         result = frame_receivers(result, relative)
         result = frame_fader(result, relative)
         result = rendered_selection(result, relative)
+        result = loading_query(result, relative)
     return result
 
 

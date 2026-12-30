@@ -13947,3 +13947,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers, no additions or duplicates. Still LNK1120. Next: trace
   console readiness and creation separately from menu visibility.
   Link log SHA256: c948159e2c02f4954543036d7ff628112112af2e184b2c45259ed8efdc360472.
+
+### 2026-12-29: Win32 loading-menu presence on the frame path
+
+* PC 00705EA0 compares the loading-menu pointer at 011DA0C0 to
+  null. It is not the worker, a general interface state or a fade
+  check. Confirmed all 15 direct calls in 10 PC functions, including
+  OnIdle at 0086E8BB and the script command at 005DFC14. COFF:
+  same 15 calls; same body and relocation as the old private helper.
+  The script caller now converts bool directly to double; the other
+  nine caller instruction streams are unchanged.
+* 0424/0433/0440/0577/0600/0924/1118/2676 outside all 22 archives.
+  /Od and /O2 passed all menu, worker and echo combinations, worker
+  sequencing, rendered menu and frame checks. CRT, RTTI, Gamebryo
+  0/0 passed. Strict 3,020 objects: 111,965 -> 111,957 unresolved,
+  141,347 -> 141,337 mentions, 664 -> 663 startup, no new names or
+  duplicates. Still LNK1120. Next: distinguish queued saves from
+  the loading screen and validate frame console dependencies.
+  Link log SHA256: e911a7c9cc8b002b1a2bb75034e60978cb49baea9e410507865d36082315d4da.

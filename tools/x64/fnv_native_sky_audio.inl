@@ -3,7 +3,11 @@
 extern Setting g_011ccb8c;
 BSAudio* BSAudio_QInstance();
 bool Interface_IsInMenuMode();
+#if defined(_M_IX86)
+#include "fnv_loading_menu_state.h"
+#else
 bool FUN_00705ea0();
+#endif
 
 // 0x0063ddb0. A form may be active in two different weather transitions.
 void Sky::ActivateWeatherSounds(TESWeather* weather)
@@ -40,7 +44,11 @@ void Sky::ActivateWeatherSounds(TESWeather* weather)
 // 0x0063e0d0. The playback key is a form ID, not a pointer to a string.
 void SkySound::SkySound_Play(float volume)
 {
+#if defined(_M_IX86)
+    if (Interface_IsInMenuMode() || FnvStartup::IsLoadingMenuEnabled())
+#else
     if (Interface_IsInMenuMode() || FUN_00705ea0())
+#endif
         return;
     if (!hSound.IsValid())
         hSound = BSAudio_QInstance()->GetSoundHandleByFormID_00ad73b0(iSoundFormID, 0x20u);
