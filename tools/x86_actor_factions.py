@@ -3,6 +3,10 @@ from x86_doors import block, edit
 
 
 def actor_factions(s, path):
+    if path in ('include/TESObjectREFR.h', 'src/fallout_shared/doorlock.cpp'):
+        count = 1 if path.startswith('include/') else 2
+        s = edit(s, 'GetReferenceLockLevel()', 'GetOwnershipRank()', count)
+        return edit(s, 'GetLockLevelGlobal()', 'GetOwnershipGlobal()', count)
     if path == 'include/ExtraFactionChanges.h':
         return edit(s, 'bool HasFactionEntry(TESFaction* faction);', 'bool HasActiveRank(TESFaction* faction);')
     if path == 'include/Actor.h':
@@ -38,7 +42,19 @@ static_assert(offsetof(ExtraFactionChanges, m_pFactionChanges) == 0xc, "Win32 ch
     if path == 'src/fallout/ai/highprocess.cpp':
         return edit(s, 'target->HasFaction((TESForm*)', 'target->HasFaction((::TESFaction*)')
     if path == 'src/fallout_shared/tesobjectrefr.cpp':
-        return edit(s, '((::Actor*)pOwner)->HasFaction((TESForm*)pfac)', 'pOwner->HasFaction(pfac)')
+        s = block(s, 'namespace fnv_00567960 {', '// @fnv 0x00567ab0', '')
+        s = block(s, 'namespace s5679f0 {', 'namespace fnv_00567e10 {', '')
+        return block(s, 'struct OwnershipReferenceView : public TESObjectREFR', 'using ::TESMagicTargetForm;', '''
+#include "../../include/ExtraGlobal.h"
+#include "../../include/ExtraRank.h"
+#include "../../include/TESActorBase.h"
+static_assert(offsetof(ExtraRank, m_iRank) == 12 && offsetof(ExtraGlobal, pGlobalForm) == 12);
+static_assert(offsetof(TESObjectCELL, extraData) == 0x28);
+static_assert(offsetof(BGSEncounterZone, Data) + offsetof(EncounterZoneData, m_cRank) == 0x1c);
+static_assert(offsetof(TESFaction, data) + offsetof(FactionSaveData, iFlags) == 0x34);
+#include "fnv_win32_door_ownership.inl"
+
+''')
     if path == 'src/fallout_shared/tesconditionfunctions.cpp':
         return edit(s, 'pact->HasFaction(pfac)', 'pact->HasFaction(static_cast<::TESFaction*>(pfac))')
     if path == 'src/fallout/interface/menus/vatsmenu.cpp':

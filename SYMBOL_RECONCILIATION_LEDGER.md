@@ -14514,3 +14514,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,664 mentions, zero duplicates, 599 startup unchanged. Still LNK1120.
   Next: the ownership check at 005785E0 and its rank/global fallbacks.
   Link log SHA256: ffd1ffae4fc3ddf7a3c67b014149e25a3828598db8d31dffb00fc967feda247a.
+
+### 2026-12-30: Win32 reference ownership under package doors (vap103)
+
+* Restore 005785E0 as the actual CanBeUsed method used by both package
+  callbacks and activation. A missing owner permits use. Otherwise resolve
+  virtual base +1A4, fallback form, actor-base RTTI, direct ownership and
+  faction membership. The PC rank query and optional global read do not
+  grant access. Compiled slot, RTTI endpoints and ret 8 checked.
+* 005679F0 reads local then linked rank, non-sentinel zone signed rank,
+  cell rank and finally zero. 00567960 global lookup skips the zone.
+  Both door access paths now use ownership rather than lock-level names.
+  Win32 layout guards cover extras, rank, cell list and faction flags.
+* Five units. /Od and /O2 ownership, faction and linked/package door
+  tests passed. No modular member changes; Gamebryo, CRT owners/callbacks,
+  runtime initializers and 60 RTTI descriptors passed. Both full logs and
+  3,020 inputs each verified.
+* Strict: 111,474 -> 111,450 unresolved (-24, none added), 140,637 mentions,
+  0 duplicates, 599 -> 598 startup (-1, none added). Still LNK1120.
+  00573800 relocation remains an exposed dependency, not a verified move.
+  Link log SHA256: 690df74cc8e8f89c91e899431e62569d42fea35358354e812e8d3df3ee18617e.
