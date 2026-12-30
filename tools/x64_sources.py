@@ -351,6 +351,7 @@ from x86_hud_messages import hud_messages
 from x86_tile_truth import tile_truth
 from x86_scene_calls import property_updates
 from x86_ni_allocation import ni_allocation
+from x86_bounded_copy import bounded_copy
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1897,6 +1898,7 @@ def port_source(source, relative, arch='x64'):
         result = tile_truth(result, relative)
         result = property_updates(result, relative)
         result = ni_allocation(result, relative)
+        result = bounded_copy(result, relative)
     return result
 
 
