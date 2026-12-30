@@ -15635,3 +15635,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120 remains. Separate VATS +8 state from the 32-byte point interpolator
   before registering the latter. Old animation converter handoff still pending.
   Link log SHA256: 04007b64766dd7a8dc794396499513bc65259e2c858a91dc160ba8809e63d40e.
+
+### 2026-12-30: Win32 separate VATS mode from point interpolation (vap195)
+
+* 009C6C30 checks VATS +8 and updates camera, image effects and unequip
+  fields up to +44. Use the existing 0x48 VATS owner, not the 0x20 point
+  interpolator. Assert its separate point/data/index layout for A49A30.
+  Use the existing 0058CE50 release and 005293F0 common effect stop.
+  Keep the trigger and permanent setter ABI and unresolved lighting calls.
+* Six units. The six calls in five functions at PC sites 93E814, 9CA294,
+  9CA3FA, 850CDC, 7ED1F4 and 7ED230 now resolve to one member. Caller
+  instruction bytes unchanged; generated string labels differ only in
+  numbering with identical data sections/offsets. VATS state and camera
+  cleanup regression /Od and /O2 passed, not full mode playback. 99 RTTI,
+  CRT initialization and 14 standalone Gamebryo providers remain clean.
+* Strict link vs vap194b: 109,650 -> 109,648 unresolved (-2, none added),
+  137,848 mentions, 0 duplicates, startup 544 unchanged. LNK1120 remains.
+  Next: the real 00A49A30 point interpolator factory and 0109881C slots.
+  Link log SHA256: f07aea06d85532e0cada317ebd29dbfe4453f93f0df66e2390f450ad4d75ac6d.

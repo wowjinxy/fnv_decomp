@@ -408,6 +408,7 @@ from x86_accum_math import accum_math
 from x86_accum_blend import accum_blend
 from x86_position_io import position_io
 from x86_position_data import position_data
+from x86_position_vats import position_vats
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2012,6 +2013,7 @@ def port_source(source, relative, arch='x64'):
         result = accum_blend(result, relative)
         result = position_io(result, relative)
         result = position_data(result, relative)
+        result = position_vats(result, relative)
     return result
 
 

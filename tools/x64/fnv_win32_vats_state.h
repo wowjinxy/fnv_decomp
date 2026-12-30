@@ -49,6 +49,9 @@ public:
     void QuitVATSPlayback(bool abForceQuit, bool abFinishCommandPlayback);
     void QueueAction(VATSCommand*);
     void FUN_009c6c30(int, bool);
+    class LightTarget* VATS_GetVATSLight();
+    void SetVATSLight(NiPointLight*, bool);
+    void SetCurrentTarget(TESObjectREFR*);
     void ForceTargetKillShot(TESObjectREFR*, int);
     void UpdateVATSLight(Actor*);
     void ProcessVATSCommands();
