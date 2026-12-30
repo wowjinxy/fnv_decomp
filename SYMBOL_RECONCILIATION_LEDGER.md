@@ -14029,3 +14029,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers, none added, zero duplicates. Still LNK1120.
   Next: live console visibility and its manager, then frame save dispatch.
   Link log SHA256: bb62ffa4c787089ee515e8480da41adec055a26e3a7ce66a19e05f99ba8827ad.
+
+### 2026-12-29: Win32 console visibility and construction
+
+* PC 00703D50 reads UI readiness and queries the existing manager before
+  requesting Instance(true); 004A4020 checks signed cVisible > 0. Keep the
+  member distinct. All 17 direct calls in 13 units match PC call sites;
+  caller instructions, other targets and string contents stayed intact.
+* Connect 0071AF10 to the 0x914 manager allocated by 0071B160. Initialize
+  both 12-byte lists, use the configured font minus one and its truncated
+  height + 3, and clear only the filename buffer, not the history payload.
+  The settings and script compiler are still independent dependencies.
+* 15 Win32 entries plus alternate StartMenu compiled. BSMenu (30 objects)
+  now imports the shared bool function instead of the local byte spelling.
+  All 255 subsets and the combined link matched after accounting for that
+  one import rename (5,137 / 5,030 missing; zero duplicates). The manager
+  provider is outside BSMenu. Standalone Gamebryo 0/0; CRT and RTTI passed.
+* /Od and /O2 passed non-creating queries, all 256 byte states, singleton
+  lifetime, font and position inputs, UI, frame/fader, cursor, mouse menu,
+  loading and save regressions. No gameplay claim. Full strict 3,020 inputs:
+  111,917 -> 111,901 unresolved, 141,251 -> 141,233 mentions, 659 -> 658
+  startup blockers, no new names or duplicates. Still LNK1120.
+  Next: check remaining early frame dependencies and console setting owners.
+  Link log SHA256: 48691cded9af5f49e1ad9f9a252ebcd1f5e098485bd40a27164cf72ef9f21aa4.
