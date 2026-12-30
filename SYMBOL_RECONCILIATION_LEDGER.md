@@ -15911,3 +15911,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,476 mentions, zero duplicates. Startup 528 -> 527 (-1, none added).
   Still LNK1120. Next: animation controller factory and pointer ownership.
   Link log SHA256: cdc8fa6d1724360b3767658e0f5a2fe5c50890aa74e0ac6bce0d913d0cd328f9.
+
+### 2026-12-30: Win32 light descriptors and shadow checks (vap210)
+
+* Matched the six PC getters A69060/A72000/A75C70/A7D790/A94D50/A9B390
+  to CRT records FB5930/FB5B30/FB5C00/FB5CB0/FB6300/FB6590. Use one
+  hierarchy rooted at the existing NiAVObject. B9DDA0 tests the point
+  and ambient chains, B5C979/B5C98E require exact types. Keep the
+  directional test at B9DAFC exact. No changes to light constructors.
+* Rebuilt 16 units and 106-member BSShader. BSShader 3334 -> 3330,
+  eight modules 5096 -> 5092 and eight plus 14 providers 4989 -> 4985,
+  no duplicates: eight old names out, four typed names in (definitions
+  in NiLight, outside these probes). All four supplied in the full link.
+* Isolated /Od and /O2 setter tests passed for point, spot, ambient,
+  directional, null, same-instance and dynamic position. Material tests,
+  compiled menu/scene, 113 descriptors, CRT and Gamebryo 14 passed.
+  Verified both 3020-input sets. Not an in-game lighting test.
+* Strict vs vap209: 109,381 -> 109,343 missing (-38, none added),
+  137,428 mentions, zero duplicates. Startup 527 -> 525 (-2, none added).
+  Still LNK1120. Next: trace NiDirectionalLight constructor and factory.
+  Link log SHA256: f6cde9e825accb4dec6a5979a6460b70d21f095d95faa93ea27d3c6558b1a135.
