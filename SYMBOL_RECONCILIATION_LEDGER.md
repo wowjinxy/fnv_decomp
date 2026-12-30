@@ -13928,3 +13928,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   or duplicates, still LNK1120. Next: the frame's rendered menu,
   console state and Pipboy distinction.
   Link log SHA256: b3b49d9763194464cff54e98387f1a07962663f51e9977095a17c163fe6bb187.
+
+### 2026-12-29: Win32 rendered menu queries on the frame path
+
+* PC 0086E70D/16/1D reads the active menu twice before comparing to
+  the separately gated Pip-Boy. Use the same typed queries in first
+  person rendering; preserve the two UpdateInterface and three hacking
+  close reads on their own manager. 00705990 requires the singleton
+  and its ready byte before returning +174. 00707AF0 chooses +174 or
+  +16C by the ordered visibility test, without a null fallback.
+* Rebuilt 00707AD0, 00707AF0, 007178A0, 00702680 and 0059BB30 match
+  PC code after call relocation. /Od and /O2 tests passed: all 32
+  visibility combinations, short-circuit order, fade masks, missing
+  tiles and menu pointers, UI, frame state, distance and FOV.
+* 0433/0440/0441/0466/0577 outside all 22 archives. CRT, RTTI and
+  independent Gamebryo 0/0 passed. Strict 3,020 objects: 111,977 ->
+  111,965 unresolved, 141,370 -> 141,347 mentions, 666 -> 664 startup
+  blockers, no additions or duplicates. Still LNK1120. Next: trace
+  console readiness and creation separately from menu visibility.
+  Link log SHA256: c948159e2c02f4954543036d7ff628112112af2e184b2c45259ed8efdc360472.
