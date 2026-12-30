@@ -6,6 +6,8 @@ from x86_precision_timer import COUNTER, HEADER, LOADER
 
 def run():
     counter, model = map(source, (COUNTER, LOADER))
+    start = counter.index('// PC CRT entry 0100FA20')
+    end = counter.index('\n}\n', start) + 2
     shared = '\n'.join([
         '#include <cassert>\n#include <limits>\n' + HEADER,
         next(s for s in counter.splitlines() if s.startswith('float DAT_011ac39c =')),
@@ -16,7 +18,7 @@ def run():
         shared, 'using FNVInt64 = __int64;',
         *(s for s in counter.splitlines() if 'dllimport' in s and 'QueryPerformance' in s),
         method(counter, 'void __cdecl InitPerformanceFrequency('),
-        counter[counter.index('// PC CRT entry 0100FA20'):counter.index('struct ScrapHeapEntry\n')],
+        counter[start:end],
         method(counter, 'unsigned long long BSPrecisionTimer_GetTimer('),
         REAL,
     ]), ())

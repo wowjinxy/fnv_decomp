@@ -13749,3 +13749,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   692 startup. No new names or duplicates, still LNK1120. Next:
   audit process list owners before consolidating any shared storage.
   Link log SHA256: cf3c2a1f98338de0ba0d586736956d55ae896763bd7d359e0e18761b2e271f30.
+
+### 2026-12-29: Win32 process-manager member lifetimes and clock
+
+* 0096D020 initializes the mobile process array before the effect lists;
+  0096D290 destroys it without owning actors. Use the shared primitive
+  array, recursive locks and (0,40) semaphore. Guard size, alignment
+  and member positions. QueryPerformanceFrequency fills the independent
+  011E0E20 clock. Only 2707 emits the mobile array constructor.
+* /Od and /O2 passed native allocator and 1,000 slots, borrowed actor,
+  repeated teardown, lock/cache reset, semaphore signal/consume, real
+  clock, precision timer and actor phase tests. No library inputs
+  changed; CRT, RTTI and Gamebryo 0/0 passed. Strict Win32, 3,020
+  inputs: 112,075 -> 112,067 unresolved, 141,503 -> 141,492 mentions,
+  692 startup unchanged; zero new names, zero duplicates; LNK1120.
+* Do not publish 011E0E80 on the four-byte CRT placeholder. Task pool,
+  lip sync, effects and crime cleanup still need independent checks.
+  Next: dispatch high-process actor scripts via the reference owner.
+  Link log SHA256: 0cfb35be47ebde5b5d58c9c5bf4736340a8b70ca6bca676e89fc728fcec0085a.
