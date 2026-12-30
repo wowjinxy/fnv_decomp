@@ -14735,3 +14735,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   GetSynchTime now reachable). Separate its menu-node callers before
   connecting the audio timer at 0063D040.
   Link log SHA256: ae7ca8999cdb5de3ca6231c900fedd5b1d23affe71330c4c6db0f1d25cd5a1df.
+
+### 2026-12-30: Win32 audio clock vs. borrowed menu root (vap115)
+
+* PC 0063D040 reads one word at +14 through 00559450. On BSAudio this
+  is the accumulated synchronization timer, not the latest tick. On
+  FORenderedMenu it is the borrowed scene object. Both native layouts
+  have offset checks. 007FF7C0/007FF900/00717990 use the menu read.
+* 0082D7C0 uses signed subtraction and absolute difference; media playback
+  and fade read unsigned time. Use 00453A70 for audio, including the
+  merged fade copies. 22 audio and three node calls, no old rendered
+  clock references across the full link. Eight entries rebuilt. Retained
+  method bodies match prior instruction bytes; call targets changed.
+* /Od and /O2 passed timer wrap/pause, borrowed node lifetime, queue,
+  audio fade, menu ownership and 192 visibility combinations. Rebuilt
+  all 11 BSAudio members into the library, all 255 combinations unchanged
+  and duplicate-free (eight 5,133, combined 5,026). Standalone Gamebryo,
+  3,020 inputs, RTTI and CRT/callback checks passed.
+* Strict LNK1120: 111,254 -> 111,248 unresolved, 140,408 mentions, no
+  additions or duplicates; startup 679 -> 678. Next: verify the sound
+  editor-name path through 00AD7550, 00AD9060 and 00AE5680.
+  Link log SHA256: 7bfb539cafe8ff36f6ea0e315c556680cddabd91ce9d0ef1906d98aebf1727ea.
