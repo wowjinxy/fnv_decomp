@@ -14845,3 +14845,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * /Od and /O2: exact fit and overflow, invalid and unterminated strings, adjacent sentinels, script shifts, radio suffix, save mask, report text, start files/display start, inventory, radio, menu strings, VATS and save checks passed. These are focused tests, not a game boot.
 * Strict 3,020 inputs: 111,054 -> 111,018 unresolved (139,951 mentions), startup 652 -> 651, no additions or duplicates. CRT and RTTI passed; Gamebryo 14 at 0/0. No 8-library member changes: previous 255 clean, 5,101 / 4,994 with providers. Still LNK1120. Next: check the apparent RadioUpdateObj string-length overload and its PC receiver.
   Link log SHA256: 3f0453a256bca81234fafaed1534bb684b5aa5cfa53bd07c4cf284f88685f52a.
+
+### 2026-12-30: Win32 station dialogue and response cursors (vap129)
+
+* 00834260: split the 29 calls to 0083C820 by receiver: 15 Conversation::GetCurrentItem, 14 DialogueItem::GetActiveResponse. Use existing list methods: advancing a response tests the next node; advancing a conversation also requires a non-null payload. Eight GetInfo reads (item +0C) and two IsRunImmediately calls match the PC. Keep the unported result script, precache and deletion boundaries explicit.
+* 00835010 measures cText.String() through the narrow CRT, not a radio-object overload. Voice string +10 and TESSound +20 are distinct. Verified the vtable +284 dispatch with numeric emotion fields +08/+0C and idle pointers +18/+1C. Other function bodies unchanged. /Od and /O2 dialogue serialization and cursor tests passed including empty nodes, plus radio signals/sync and HUD tests (reran serially after temporary EXE locks). Not a playback test.
+* Strict 3,020 inputs: 111,018 -> 111,004 unresolved (139,937 mentions), startup 651 -> 637 (4,382 sections), no additions or duplicates. CRT/RTTI passed; Gamebryo 14 at 0/0. No 8-library member changes: prior 255 clean, 5,101 / 4,994 with providers. Still LNK1120. Next: 008331C0 Pip-Boy response path and 0083C470 sound precache ownership.
+  Link log SHA256: b2415e3dacc22be42decc80d1133fbd69337ed0fc1e567fc22a873ffff64058a.
