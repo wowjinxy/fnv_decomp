@@ -14680,3 +14680,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   additions or duplicates, 593 startup unchanged. Next: 00833D00 signal
   state flags, scan threshold and the main update caller at 00832C10.
   Link log SHA256: 9aaed97b9a37e69a528cc35a1921e53f30798a7c4c2d85a305362077274bbad8.
+
+### 2026-12-30: Win32 radio signal fields and range lookup (vap112)
+
+* PC 0056B140/190/1D0/210 read the reference's +44 extra data. 004182E0
+  requests type 68h and borrows its +0C record. Only radius mode reads
+  radius, static threshold and exterior reference. 00834210 updates bit
+  2 at station +14h; 00458B30 writes the power byte at +11h.
+* Preserve initial scan suppression (011A179C), one 011DD430 word and
+  the 0.1f Main INI default at 011DD580, registered by 00F9E3C0. The
+  update and alert paths use the existing audio and synchronization calls.
+* /Od and /O2 passed the Win32 settings and isolated signal tests including
+  the INI override, range types, scan suppression and adjacent bytes.
+  Seven entries rebuilt; BSMain 10 members, all 255 combinations unchanged
+  without duplicates; eight 5,133, combined 5,026. Standalone Gamebryo,
+  3,020 link inputs, RTTI and CRT/callback checks passed.
+* Strict LNK1120: 111,307 -> 111,283 unresolved, 140,449 mentions, no
+  additions or duplicates; 593 startup unchanged. Next: connect the
+  existing station update at 00833D00 to the game update at 00832C10.
+  Link log SHA256: 404423ce639cabf890cf9cad8d20c6bf6dc6489fe8e36cd6799d9e47615a620f.
