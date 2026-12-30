@@ -14602,3 +14602,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup, no additions or duplicates. Next: inspect the remaining reference
   initialization call at 008773B5 and its script ownership.
   Link log SHA256: d45adc919bb650ae96e9578a1746fec3f81ce060cc93a5847ee4e08017ebc52f.
+
+### 2026-12-30: Win32 script initialization on the player-start path (vap108)
+
+* The PC calls at 8773B5, 4521EC, 47D038, 55E15F and 5AE7FB all reach 565730.
+  Replace its unreferenced shell with TESObjectREFR's method. Use the deleted
+  bit, +44 extra list, +1A4 virtual, and +20 object fallback. All five callers
+  keep the same code bytes and now refer to one provider. 01020778 has one
+  inventory diagnostic filename, checked against the PC string.
+* /Od and /O2 passed all 64 combinations of deletion, virtual/fallback base,
+  extra entry and script presence, script attachment and container state with
+  controlled boundaries. Reference orientation passed again. No libraries
+  changed; both 3,020-input lists, CRT/callback/RTTI and Gamebryo pass.
+* Strict LNK1120: 111,422 -> 111,413 unresolved, 140,594 mentions; zero new
+  unresolved names or duplicates. Startup 592 -> 595: remove the shell and
+  expose four existing errors: GetFormScript and InventoryChanges_InitScripts
+  at depth 4, CopyVariableList via script locals, and 011C6444 via inventory
+  construction. Next: verify the temporary reference's allocation and release.
+  Link log SHA256: 840cbe40582bebaa38c33cd317e3c0dd95f15d3bdae3c933bf5a3e8f2da6cb65.
