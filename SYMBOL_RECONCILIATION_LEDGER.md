@@ -14564,3 +14564,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   597 -> 595 startup, zero additions or duplicates. Next: FaceGen matrix and
   control vector accessors; keep the filename-based overload separate.
   Link log SHA256: 2ae95e62ddbd0348e5403e62797b9732169ace133dc1c5a29a5f0a6d1aab0411.
+
+### 2026-12-30: Win32 FaceGen filename ownership (vap106)
+
+* PC 650F78/650FF1 use the same FACEGEN\\SI.CTL name on both attempts. The
+  44A4C0/44A540 pair also encloses the TRI and EGM readers (65A0EA/6595B0).
+  Use the 28-byte FaceGen string storage, not the unrelated SpeedTree destructor
+  emitted by projectedshadow. Preserve both references to the CTL reader.
+* 44A3D0 destroys at +12; 65ED30/50 at +4/+16. 65ED70/DD0 call the +28/+32
+  subobject first, then destroy the filename at offset zero. 65EC10/40/70/A0
+  free the containing object only for flag bit zero. No library members changed.
+* Six objects retained every external definition. /Od and /O2 path, control,
+  dimensions and pixel factory tests passed, including the 15/16 boundary,
+  all four outer flag combinations, guarded field offsets and cleanup order.
+  CRT, callback, RTTI, standalone Gamebryo, and both 3,020-input lists passed.
+* Strict LNK1120: 111,444 -> 111,433 unresolved, 140,619 mentions, 595 -> 593
+  startup, zero duplicates. Two of 13 retired names are just EGM/TRI argument
+  type changes, both still unresolved in the same file. The CTL reader also
+  remains blocked; its separate stream construction isn't ready. Next: review
+  the player-start orientation matrix and shared reference callers.
+  Link log SHA256: bf158b00451e63c9953acdbc933ae4f5b698b414cd314830e8233271a290013a.

@@ -1,4 +1,5 @@
 #include "fnv_win32_face_control.h"
+#include "fnv_win32_face_path.h"
 #include <new>
 #include <stdexcept>
 #include <string.h>
@@ -56,12 +57,28 @@ void AAStr::resize(unsigned count) {
     data()[size] = 0;
 }
 
-// @fnv 0x006593e0
-FUN_00aade20::~FUN_00aade20() {
+static void ReleaseFaceString(AAStr& name) {
     if (name.res >= 16) ::operator delete(name.ptr);
     name.res = 15;
     name.size = 0;
     name.buffer[0] = 0;
+}
+
+FnvFace::NarrowString::NarrowString(const char* text) {
+    res = 15;
+    size = 0;
+    buffer[0] = 0;
+    resize(static_cast<unsigned>(strlen(text)));
+    if (size) memcpy(data(), text, size);
+}
+
+FnvFace::NarrowString::~NarrowString() {
+    ReleaseFaceString(*this);
+}
+
+// @fnv 0x006593e0
+FUN_00aade20::~FUN_00aade20() {
+    ReleaseFaceString(name);
     // The float vector releases its buffer and proxy after the string.
 }
 
