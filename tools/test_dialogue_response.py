@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from build_x64 import ROOT, find_msvc
 from x64_sources import port_source
 from x64_radio import port_radio
+from x86_radio_dialogue import PRECACHE
 
 
 def main():
@@ -45,6 +46,7 @@ def main():
         (temp / 'DialogueItem.h').write_text(
             port_radio((ROOT / header).read_text(encoding='latin1'), header), encoding='latin1')
         (temp / 'dialogue_test_inputs.inl').write_text('\n'.join(parts), encoding='latin1')
+        (temp / 'dialogue_precache.inl').write_text(PRECACHE, encoding='latin1')
         (temp / 'dialogue_test_flags.inl').write_text(flags[flags.index('// 00619DF0'):], encoding='latin1')
         for opt in ('/Od', '/O2'):
             image = temp / ('dialogue-' + opt[1:] + '.exe')

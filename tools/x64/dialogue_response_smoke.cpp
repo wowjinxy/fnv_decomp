@@ -39,6 +39,19 @@ TESSaveLoadGame::TESSaveLoadGame() {}
 TESSaveLoadGame::~TESSaveLoadGame() {}
 Conversation::Conversation(Character*, PlayerCharacter*, TESTopic*) : pCurrentItem(nullptr) {}
 
+// Observe only the final audio boundary. Both list walks use the native bodies.
+struct AudioObserver {
+    unsigned calls;
+    const char* paths[2];
+    void Precache_00ad8100(unsigned path, unsigned flags, unsigned settings) {
+        assert(flags == 0x20100001 && !settings && calls < 2);
+        paths[calls++] = reinterpret_cast<const char*>(path);
+    }
+};
+static AudioObserver observer{};
+static AudioObserver* BSAudio_QInstance() { return &observer; }
+#include "dialogue_precache.inl"
+
 static void roundTrip(unsigned n, unsigned m)
 {
     char buffer[521];
@@ -136,6 +149,25 @@ int main()
     auto* b = new DialogueItem;
     conversation.lDialogueItems.AddTail(a);
     conversation.lDialogueItems.AddTail(b);
+    auto* silent = new DialogueResponse;
+    auto* shortText = new DialogueResponse;
+    auto* voiced = new DialogueResponse;
+    auto* noPath = new DialogueResponse;
+    shortText->cText.Set("a");
+    shortText->cVoice.Set("skip.wav");
+    voiced->cText.Set("ab");
+    voiced->cVoice.Set("take.wav");
+    noPath->cText.Set("two");
+    a->lResponses.AddTail(silent);
+    a->lResponses.AddTail(shortText);
+    a->lResponses.AddTail(voiced);
+    b->lResponses.AddTail(noPath);
+    assert(a->SelectDefaultResponseList());
+    auto* previous = conversation.pCurrentItem;
+    conversation.Conversation_PrecacheSounds();
+    assert(observer.calls == 2 && observer.paths[0] == voiced->cVoice.String());
+    assert(!strcmp(observer.paths[0], "take.wav") && observer.paths[1] == noPath->cVoice.String());
+    assert(conversation.pCurrentItem == previous && a->GetActiveResponse() == silent && !b->pCurrentResponse);
     assert(conversation.Conversation_FirstItem() && conversation.GetCurrentItem() == a);
     auto* next = conversation.lDialogueItems.GetNext();
     next->m_item = nullptr;

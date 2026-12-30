@@ -1,11 +1,38 @@
 """Use the real Win32 conversation and response list owners in 00834260."""
-from x86_doors import edit
+from x86_doors import block, edit
 from x86_radio_stations import RADIO
+
+PRECACHE = '''
+// 0083D130: measure subtitle text, but cache the associated voice path.
+// Walk the entire response list without selecting a playback position.
+static void PrecacheResponses(DialogueItem* item)
+{
+    for (auto* node = &item->lResponses; node && !node->IsEmpty(); node = node->GetNext()) {
+        if (node->GetItem()->cText.String() && ::strlen(node->GetItem()->cText.String()) > 1) {
+            ::BSAudio_QInstance()->Precache_00ad8100(
+                reinterpret_cast<unsigned int>(node->GetItem()->cVoice.String()), 0x20100001, 0);
+        }
+    }
+}
+
+// 0083C470: unlike the response loop, skip a null item in a non-terminal node.
+void Conversation::Conversation_PrecacheSounds()
+{
+    for (auto* node = &lDialogueItems; node && !node->IsEmpty(); node = node->GetNext()) {
+        if (node->GetItem())
+            PrecacheResponses(node->GetItem());
+    }
+}
+'''
+
 
 
 def radio_dialogue(s, path):
+    if path == 'src/staging/blk_00820000_od.cpp':
+        return block(s, 'namespace fnv_0083d130 {', 'struct FUN_0083da30_cls', '')
     if path != RADIO:
         return s
+    s = block(s, 'namespace fnv_0083c470 {', 'namespace fnv_00833150 {', '') + PRECACHE
     first = s.index('RadioUpdateObj* aActor =')
     last = s.index('\n}', first)
     body = s[first:last]
@@ -13,7 +40,8 @@ def radio_dialogue(s, path):
     # not the response it holds, and neither getter acquires ownership.
     conversation = 'reinterpret_cast<RadioUpdateObj*>(pStation->station.conversation)'
     body = edit(body, conversation + '->FUN_0083c820()', 'pStation->station.conversation->GetCurrentItem()', 15)
-    for method in ('Conversation_FirstItem', 'Conversation_NextItem'):
+    body = edit(body, 'delete ' + conversation + ';', 'delete pStation->station.conversation;')
+    for method in ('Conversation_FirstItem', 'Conversation_NextItem', 'Conversation_PrecacheSounds'):
         body = edit(body, conversation + '->' + method, 'pStation->station.conversation->' + method)
     body = edit(body, conversation + ' ?', 'pStation->station.conversation ?')
     body = edit(body, conversation + ' &&', 'pStation->station.conversation &&', 2)
@@ -46,6 +74,7 @@ def radio_dialogue(s, path):
     end = s.index('class RadioUpdateRefObj\n', start)
     view = s[start:end]
     for declaration in (
+        'void Conversation_PrecacheSounds()', '~RadioUpdateObj()',
         'RadioUpdateObj* FUN_0083c820()', 'RadioUpdateObj* GetHavokWorldObjectCountInSceneGraph_0084e3a0()',
         'bool TESTopicInfo_IsRunImmediately()', 'bool FUN_0083c7b0()', 'bool NextResponse_0083c7e0()',
         'bool Conversation_NextItem()', 'void Conversation_FirstItem()', 'RadioUpdateObj* FUN_006815c0()',
