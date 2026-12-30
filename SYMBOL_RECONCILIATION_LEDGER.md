@@ -14620,3 +14620,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   at depth 4, CopyVariableList via script locals, and 011C6444 via inventory
   construction. Next: verify the temporary reference's allocation and release.
   Link log SHA256: 840cbe40582bebaa38c33cd317e3c0dd95f15d3bdae3c933bf5a3e8f2da6cb65.
+
+### 2026-12-30: Win32 inventory temporary reference lifetime (vap109)
+
+* 4BEFB0 stores its temporary TESObjectREFR at 011C6444 before notification.
+  428BC8 borrows that same reference via 42CE00 when the script load has no
+  owner. 45E058 calls 4C1C40, which deletes through virtual +10 before clearing.
+  Replace the two uncalled labels (static face GetPersonality and free cleanup)
+  with InventoryChanges::GetTempRef and KillTempRef. No face fields changed.
+* All five rebuilt objects retained the instruction bytes of every surviving
+  method. /Od and /O2 inventory tests exercised empty, reused, destroyed and
+  recreated states, including notification and destructor visibility, with
+  controlled boundaries. Script regression passed again. No module members
+  changed. Both 3,020-input lists, CRT/callback/RTTI and Gamebryo passed.
+* Strict LNK1120: 111,413 -> 111,409 unresolved, 140,590 mentions, 595 -> 594
+  startup; zero additions or duplicates. Next: check script local list creation
+  and variable copy semantics in 005ABF60.
+  Link log SHA256: 783128cab28c69377430573bd91a5be3c7641c98cbb3988fd7e20f20b3407884.
