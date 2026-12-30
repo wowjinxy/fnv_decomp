@@ -13494,3 +13494,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   733 -> 731 startup, zero duplicates, no additions. LNK1120.
   Next: confirm generated SetFormID ownership before sharing 011C54B9.
   Link log SHA256: 3343413bb5b29a1664b903e69631cd475a9a432281ba858fbc3bb166ab05ec3f.
+
+### 2026-12-29: Win32 startup - invalid forms and data-handler clearing state
+
+* Both warning bytes have zero-filled image storage. 00463123 resets
+  011C54B9; the PC's true store at 00485CD5 is behind a literal null
+  check. Do not invent a new trigger in SetRefID. 00461300 writes
+  01202D63. The warning matches the PC string at 010188B0.
+* 0046862E/00468656 search then prepend to the list at +1FC. The
+  apparent AddTail calls 0049FA20 (head). 006F99E0 allocates 12
+  bytes via 00401000; 00559C30 -> 00559C90 -> 006B8310 frees via
+  00401030, not the pointer pool. 00464E50 advances before virtual
+  delete (+10), releases nodes in a second pass and restores +61D.
+  List destruction at 0045DAE6 frees nodes only. Verified both shutdown
+  and script callers of 00450B40, and script lookup 005BFDBF -> 00462F40.
+* Four non-archive units. Script close, shutdown and ClearData caller
+  bytes unchanged. Win32 /Od and /O2 passed real allocator cleanup and
+  warning/ownership checks, cell unload, script runner, startup files
+  and 121 form tags/record handling. CRT/RTTI and 14-provider Gamebryo
+  0/0 passed. Strict 3,020 inputs: 112,196 -> 112,181 unresolved
+  (141,662 -> 141,646 mentions), 731 -> 729 startup, no additions
+  or duplicates. Still LNK1120. Next: verify 005FD850 faction
+  reciprocity against 0048C1B0 and 0048C220 before connecting startup.
+  Link log SHA256: c06cbd7c7cc4398b65fca979513e648b1898d45d63ff4d9b14b19f04b16b81d5.

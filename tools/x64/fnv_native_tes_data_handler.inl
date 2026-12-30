@@ -25,6 +25,9 @@ TESDataHandler::BadFormList::BadFormList()
 
 TESDataHandler::BadFormList::~BadFormList()
 {
+#if defined(_M_IX86)
+    ReleaseNodes(); // 0054DA00 -> 00559810 -> 00559C30
+#else
     while (auto* node = m_pkHead)
     {
         m_pkHead = node->m_pkNext;
@@ -32,6 +35,7 @@ TESDataHandler::BadFormList::~BadFormList()
     }
     m_pkTail = nullptr;
     m_kItemCount.m_uiCount = 0;
+#endif
 }
 
 TESDataHandler* g_dataHandler = nullptr;
