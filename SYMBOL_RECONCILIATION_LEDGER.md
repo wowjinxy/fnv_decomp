@@ -14534,3 +14534,17 @@ the topic-info, topic and quest field reads on DialogueItem.
   0 duplicates, 599 -> 598 startup (-1, none added). Still LNK1120.
   00573800 relocation remains an exposed dependency, not a verified move.
   Link log SHA256: 690df74cc8e8f89c91e899431e62569d42fea35358354e812e8d3df3ee18617e.
+
+### 2026-12-30: Win32 procedural eye blink flag (vap104)
+
+* 011D59E0 is in the zero-filled tail of the PC data section. The only
+  direct text references are the manager constructor setting 1 at 651418,
+  the byte setter 5DD860 and the byte getter 64BCB0. Restore a single
+  manager-owned byte with two animation reads and two script setter calls.
+  All three rebuilt objects retain the same function instruction bytes.
+* Win32 eye_blink /Od and /O2: separate objects, all 256 byte values passed.
+  No modular members changed; Gamebryo, CRT, runtime and RTTI checks passed.
+  Strict 3,020 inputs: 111,450 -> 111,446 unresolved (-4, none added),
+  140,632 mentions, 0 duplicates, 598 -> 597 startup (-1, none added).
+  Still LNK1120. Next: verify FaceGen texture preference use and creation.
+  Link log SHA256: 54e0314750ba88994164630015922bb5c70994d08f3445b8d2414c7348da00eb.
