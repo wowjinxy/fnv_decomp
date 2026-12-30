@@ -22,6 +22,7 @@
 #include "ni_ordered_stream_smoke.inl"
 #include "ni_fade_viewer_smoke.inl"
 #include "ni_matrix_smoke.inl"
+#include "fnv_win32_sequence_helper.inl"
 
 void NiGlobalStringTable_FreeUnusedStrings();
 char* __fastcall NiPlane_GetViewerString(const NiPlane*, void*, const char*);
@@ -851,6 +852,31 @@ void checkRange()
     assert(!range.m_pRanges && !range.m_uiRangeCount);
 }
 
+void checkSequenceStreamHelper()
+{
+    constexpr auto name = "NiSequenceStreamHelper";
+    const auto live = NiRefObject::ms_lObjectCount;
+    assert(!FnvNif::FindFactory(name));
+    assert(NiStream::RegisterObjectLoader(name, NiSequenceStreamHelper_CreateObject) == 0);
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == NiSequenceStreamHelper_CreateObject);
+    {
+        NiPointer<NiObject> hold(factory());
+        auto* p = static_cast<NiSequenceStreamHelper*>(hold.m_pObject);
+        assert(p && p->m_uiRefCount == 1 && !p->m_kName.m_kHandle);
+        assert(!p->m_spControllers && !p->m_ppkExtra && !p->m_usExtraDataSize && !p->m_usMaxSize);
+        const NiRTTI* type = p->GetRTTI();
+        assert(type == &NiSequenceStreamHelper::ms_RTTI && !std::strcmp(type->m_pcName, name));
+        assert(type->m_pkBaseRTTI == p->NiObjectNET::GetRTTI());
+        NiStream stream;
+        assert(p->RegisterStreamables(stream) && !p->RegisterStreamables(stream));
+        assert(stream.GetLinkIDFromObject(p) == 0);
+    }
+    NiStream::UnregisterObjectLoader(name);
+    assert(!FnvNif::FindFactory(name) && NiRefObject::ms_lObjectCount == live);
+    std::puts("Win32 sequence helper: registry, parent, empty fields, stream and cleanup passed");
+}
+
 void checkNiObject()
 {
     const auto live = NiRefObject::ms_lObjectCount;
@@ -861,6 +887,7 @@ void checkNiObject()
     std::puts("Win32 math: shared point table, matrix products, rotations and binary streams passed");
     std::puts("Win32 NiMemObject: early allocation, raw storage, constructor failure and array deletion passed");
     checkSceneHandles();
+    checkSequenceStreamHelper();
     std::puts("Win32 scene handles: name collision, self-assignment, sweep and final release passed");
     checkSceneControllers();
     checkSceneCulling();

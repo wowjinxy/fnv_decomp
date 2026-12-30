@@ -15870,3 +15870,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120, not a boot. Next: startup registration and ownership,
   including A36810's constructor chain and legacy stream conversion.
   Link log SHA256: 05908594fbcd07c7c92ce07bb2e449b03d4d15ffa20f9d307cc117be24de144f.
+
+### 2026-12-30: Win32 NiSequenceStreamHelper loader (vap208)
+
+* A2DBD2 registers A47380; A2E095 unregisters the same 01095B84 key.
+  Replaced a 24-byte shell using the retail table with a native
+  NiObjectNET subclass. Table 010983BC and the rebuilt object agree:
+  shared clone, inherited stream operations, A47370 descriptor and
+  sized 0x18 deallocation. Verified the null allocation branch.
+* FB4F60 initializes 011F3F38 with parent 011F4304. Replaced generated
+  storage, both stale references and loader declarations. A47D17 uses
+  the typed 653290 dynamic cast, not the neighboring text-key type.
+* Compiled five units. Compiled-NiObject registry, empty state, parent
+  descriptor, single registration, release and menu/scene suite passed;
+  the remaining manual property tests passed /Od and /O2. CRT checks,
+  106 unique descriptors, Gamebryo 14 and both input inventories passed.
+* Strict vs vap207: 109,413 -> 109,407 missing (-6, none added),
+  137,511 mentions, zero duplicates. Startup 529 -> 528 (-1, none added).
+  Still LNK1120. Next: text key descriptor 011F3F28 and ownership of
+  key arrays in the legacy conversion path.
+  Link log SHA256: a252643c45bb436992903801cee1afc1a98992a0004f804ea7f1125e5168dd52.

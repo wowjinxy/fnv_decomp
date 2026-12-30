@@ -3,7 +3,7 @@ from build_x64 import ROOT
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_scene_defaults import CULLING, SEQUENCE, SHADE, STENCIL
+from x86_scene_defaults import CULLING, SHADE, STENCIL
 
 
 def run():
@@ -11,7 +11,6 @@ def run():
     check('property_init', '\n'.join([
         LAYOUT,
         definition(parent, 'NiObjectNET::NiObjectNET()'),
-        definition(source(SEQUENCE), 'void* __cdecl NiSequenceStreamHelper_CreateObject()'),
         definition(source(CULLING), 'void __cdecl CreateCullingProperty()'),
         definition(source(SHADE), 'void __cdecl NiShadeProperty__SDMInit()'),
         definition(source(STENCIL), 'void* __cdecl NiStencilProperty_CreateObject()'),
@@ -26,7 +25,7 @@ LAYOUT = r'''
 alignas(16) unsigned char buffer[0x40];
 bool fail;
 unsigned used;
-int DAT_010983bc, DAT_0109f68c, DAT_0109e274, DAT_0101e07c;
+int DAT_0109f68c, DAT_0109e274, DAT_0101e07c;
 
 struct NiMemObject {
     static void* operator new(size_t n) {
@@ -72,7 +71,6 @@ void inspect(unsigned n, void* result, void* table) {
 int main() {
     for (int pass=0; pass<2; ++pass) {
         fail = pass != 0;
-        inspect(0x18, NiSequenceStreamHelper_CreateObject(), &DAT_010983bc);
         CreateCullingProperty();
         auto* c = static_cast<NiCullingProperty*>(fnv_scene::culling.value);
         inspect(0x1c, c, &DAT_0109f68c);
