@@ -15060,3 +15060,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 010A09BC slots 19-23 now use the mesh methods through the particle parent. 00A98A10 and 00C31090 both call 00A645B0 (append a link ID, not clear stream state). Compiled references verified. test_x86_particle_factories /Od and /O2 passed isolated allocation, old-format flag, untouched ranges and ordered append with stream and node fixtures. Both pool/type suites passed again. CRT, 67 descriptors and Gamebryo 14 checks clean. No Bethesda archive inputs changed.
 * Strict 3,020 inputs: 110,524 -> 110,511 unresolved, 139,201 -> 139,195 mentions, zero additions and duplicates. Startup 583 -> 580: four names resolved; the previously unresolved NiGeometryData destructor is newly visible within six edges. Full link still LNK1120. Inspect geometry cleanup and the active-count virtual signature next.
   Link log SHA256: 42d181d168ca73f7e6615d4ec282d82fb5445b10d6b5021976ed9efb44893964.
+
+### 2026-12-30: Win32 particle and geometry data destruction (vap159)
+
+* PC 00C309D0 -> 00C24EF0 -> 00A96800 -> 00A67C70: use the class destructor chain and sized NiMemObject delete, not parallel scalar wrappers. Compiled deleting calls pass 0x98/0x7C/0x70/0x40. Preserve NiFree vs manager per array, including conditional +44/+48 cleanup (not initialized by the default constructor). Geometry purges via renderer +F0, releases +30 before clearing, and uses one shared 011F4880 group for each populated buffer or the manager otherwise.
+* test_x86_particle_cleanup /Od and /O2 checked order, null paths, allocator choice, a replacement during cleanup and all 16 group masks with isolated observers. Factory, pool and type suites passed again in both modes. CRT, 67 native descriptors and Gamebryo 14 clean. Six core units rebuilt; no Bethesda archive inputs changed.
+* Strict 3,020 inputs: 110,511 -> 110,498 unresolved, 139,195 -> 139,177 mentions, 580 -> 579 startup; no additions or duplicates. Full game still LNK1120. Group virtual dispatch and active-vertex-count overrides need separate verification.
+  Link log SHA256: bfd4402e38b8fd4479b8a9f7119b4371576d47e238da680e216b39d9fc0c66de.
