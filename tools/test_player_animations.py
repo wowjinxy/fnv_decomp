@@ -36,7 +36,7 @@ def animation_unit(sources):
     return {'source': 'animations.cpp', 'flags': []}
 
 
-def run(arch, scratch, game):
+def build_loading_objects(arch, scratch):
     cl, env = find_msvc(arch)
     out = scratch / arch
     for name in ('obj', 'logs'):
@@ -60,13 +60,18 @@ def run(arch, scratch, game):
             raise RuntimeError(Path(result['log']).read_text(encoding='utf-8'))
         objects.append(result['object'])
     objects.extend([compile_archive_io(cl, env, out, sources), compile_allocator(cl, env, out, sources),
-                    *compile_native_sdm(cl, env, out, sources), compile_support(cl, env, out, 'zlib_memory'),
-                    compile_support(cl, env, out, 'animation_smoke', (sources / 'include',), cxx=True,
-                                    options=('/std:c++17', '/Zc:sizedDealloc-', '/FI' + str(sources / 'include/fnv_x64.h')))])
+                    *compile_native_sdm(cl, env, out, sources), compile_support(cl, env, out, 'zlib_memory')])
     # Exercise the real I/O workers and archive stream up through reading
     # the animation bytes. Sequence decoding requires additional game types.
     objects.extend(path for path in compile_native_loading(cl, env, out, sources)
                    if path.stem != 'fnv_native_queued_kf')
+    return cl, env, out, sources, objects
+
+
+def run(arch, scratch, game):
+    cl, env, out, sources, objects = build_loading_objects(arch, scratch)
+    objects.append(compile_support(cl, env, out, 'animation_smoke', (sources / 'include',), cxx=True,
+                                   options=('/std:c++17', '/Zc:sizedDealloc-', '/FI' + str(sources / 'include/fnv_x64.h'))))
     objects.append(compile_support(cl, env, out, 'world_loading_smoke', (sources / 'include',), cxx=True,
                                    options=('/std:c++17', '/Zc:sizedDealloc-', '/wd4099', '/wd4201',
                                             '/FI' + str(sources / 'include/fnv_x64.h'))))
