@@ -6,6 +6,10 @@ from x86_frame_fov import FRAME, SHADER, GETTER, INTERFACE
 
 def run():
     main, shader, interface = map(source, (FRAME, SHADER, INTERFACE))
+    idle = method(main, 'void MainLoop::Main_OnIdle()')
+    end = idle.index('    ::g_processLists.kUpdateLock.Lock(0);')
+    start = idle.rindex('    if (!FnvFrame::MenuMode && !paused)', 0, end)
+    check('frame_distance', DISTANCE + idle[start:end] + ORDER)
     start = main.index('    if (::DAT_011f2250.eMode != 4)', main.index('void MainLoop::Main_OnIdle()'))
     end = main.index('    void* replacement5', start)
     check('frame_fov', SHARED + TEST + main[start:end] + CASES, companions=[
@@ -15,6 +19,44 @@ def run():
             'float DAT_011adcc8 ='))), method(shader, 'void BSShaderManager::SetFOV(')])
     ])
 
+
+DISTANCE = r'''
+#include <cassert>
+static int order;
+namespace FnvFrame { bool MenuMode; }
+struct Timer { float fDelta; } g_timeGlobal;
+struct Cell {
+    bool TES_CellTestRunning() { return true; }
+    bool TES_CellTestRunning2() { return false; }
+    void TES_TestAllCells(int value) { assert(!value); order = 1; }
+} cell, *DAT_011dea10 = &cell;
+struct Scene {
+    virtual void SetViewDistanceBasedOnFrameRate(float dt) {
+        assert(order == 1 && dt == 0.25f);
+        order = 2;
+        g_timeGlobal.fDelta = 0.5f;
+    }
+} scene;
+namespace FnvStartup { Scene* WorldScene() { return &scene; } }
+namespace FnvTime { void Update(float dt) { assert(order == 2 && dt == 0.5f); order = 3; } }
+struct Setting { int value; int* Int() { return &value; } } g_011c3ea4;
+namespace FnvAI { void RunAnimations() { assert(order == 3); order = 4; } }
+void run(bool paused) {
+'''
+
+ORDER = r'''
+}
+int main() {
+    for (int state = 0; state != 8; ++state) {
+        order = 0;
+        g_timeGlobal.fDelta = 0.25f;
+        FnvFrame::MenuMode = state & 1;
+        g_011c3ea4.value = state >> 2;
+        run(state & 2);
+        assert(order == ((state & 3) ? 0 : 3 + (state >> 2)));
+    }
+}
+'''
 
 SHARED = r'''
 #include <cassert>

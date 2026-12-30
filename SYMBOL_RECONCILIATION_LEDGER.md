@@ -13838,3 +13838,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   nothing added, zero duplicates. Still LNK1120. The timer and
   earlier scene advance aliases remain to audit; no render claimed.
   Link log SHA256: e4d303138cae2e7c0c6bdb5cb8178488ce2f6730e293e317d65648a276b3e0c4.
+
+### 2026-12-29: Win32 dispatch scene view-distance updates
+
+* At 0086E98C the 011DEB7C smart pointer supplies the world scene,
+  not a model loader. Its PC table 01083B5C has 008786B0 at +100h
+  and 00C52590 at +104h. COFF (after the RTTI pointer) and the rebuilt
+  call both confirm +104h. Keep the separate frame time read after
+  the virtual call. Only Main_OnIdle changed instructions in 0577.
+* /Od and /O2 passed all eight menu/pause/update combinations, ordering
+  and changed delta, FOV, process phase, lock and magic clock tests.
+  No archive inputs changed. CRT, RTTI and Gamebryo 0/0 passed.
+  Strict 3,020 objects, 112,046 -> 112,044 unresolved, 141,449 ->
+  141,447 mentions and 682 -> 680 startup. No additions or duplicates;
+  still LNK1120. Next: TES cell-test flags +51h and +52h, leaving
+  the test-all-cells action separate until its dependencies are ready.
+  Link log SHA256: bcf04d2fab152ce0376d9930d98ae51cc00b77490478a3096a5b9f4551decc83.

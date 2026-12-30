@@ -32,6 +32,13 @@ float DAT_011adcc8 = 1.0f; // shader and particle FOV scale''')
     start = s.index('namespace FrameUpdate {')
     end = s.index('namespace fnv_008707c0 {', start)
     frame = s[start:end]
+    # SceneGraph's PC table at 01083B5C has C52590 at +104h.
+    # Keep the unrelated Service slots in their original positions.
+    frame = edit(frame, '    virtual void Advance(float);', '    virtual void v104();')
+    frame = edit(frame, '    Service* Modelloader_GetReferencedThis();\n', '')
+    frame = edit(frame, 'extern Service DAT_011deb7c;\n', '')
+    frame = edit(frame, 'DAT_011deb7c.Modelloader_GetReferencedThis()->Advance(::g_timeGlobal.fDelta);',
+                 'FnvStartup::WorldScene()->SetViewDistanceBasedOnFrameRate(::g_timeGlobal.fDelta);')
     for decl in ('    int FUN_0044ddc0();', '    float PlayerCharacter_GetWorldFOV();',
                  '    void SceneGraph_SetCameraFOV(float, int, int, bool);', '    void* FUN_006629f0();',
                  'Service* __cdecl Main_GetWorldSceneGraph();', 'void __cdecl FUN_00b54000(float);',
