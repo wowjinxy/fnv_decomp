@@ -14907,3 +14907,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Discarded a trial where adding cmath selected float fabs/atan2 in SpeedTree. In the final ten objects all 3,702 inspected C++ bodies and relocation positions were byte-identical to vap136, with only power targets and compiler-generated string labels rebound. /Od and /O2 wrapper-pair tests (3,577 input pairs, signed zero and fractional powers), radio access and signals passed.
 * Strict 3,020 inputs: 110,845 -> 110,836 unresolved (139,745 mentions), startup 605 -> 603 (4,409 sections), none added, no duplicates. CRT/RTTI and standalone Gamebryo 14 passed at 0/0. No eight-library inputs changed (previous 255 clean). Still LNK1120. Next: player and subtitle chain via 00705210 and 00774FD0.
   Link log SHA256: 455c66a7e157b63e1c1283a02f6cf45c13ae4b467fc8ba97b5436c9b65dc99c5.
+
+### 2026-12-30: Win32 subtitle preferences and actor override (vap138)
+
+* PC 00F8C740 and 00F8C770 call the 00709F00 preference constructor. Dialogue 011D8934 defaults to 1, general 011D8928 to 0; 007D1630/007D1690 test flag 20 and store iVal == 1 via 004DE2D0/004DE2B0 or read via 00454AF0. Use the real preferences catalog and remove the stand-in initializers. Do not use a main INI setting for dialogue.
+* PC 008C1BC0 is an actor +140 mask 40000000, not a BSSoundHandle constructor. Checked all nine calls and the compiled actor offset, preserving guards. The eight consumer objects with those calls retain all their inspected C++ instruction bytes. The Win32 settings suite at /Od and /O2 passed independent defaults, 16 option pairs, preference collection identity and swapped INI values, calendar, display and start cell checks.
+* Rebuilt 13 units. Strict 3,020 inputs: 110,836 -> 110,811 unresolved (139,718 mentions), none added, no duplicates. Same 603 startup blockers (4,409 sections). CRT/RTTI and standalone Gamebryo 14 clean; no eight-library inputs changed (prior 255 clean). Still LNK1120. Next: connect subtitle array storage and HUD show path before the 00705210 call.
+  Link log SHA256: ea251783b06747fcd6960b60679f9c0d10ab2e4eea0547ef0f67ca37d70d116e.

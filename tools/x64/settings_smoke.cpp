@@ -128,6 +128,40 @@ static bool CheckDimmers()
     return ok && DAT_011f9190 == 2.25f && DAT_011f918c == 1.2f && DAT_011f9188 == 1.3f;
 }
 
+#if defined(_M_IX86)
+static bool CheckSubtitleOptions()
+{
+    using namespace FadeTest;
+    FadeTest::StartMenu::UserOption general{-1, -1, 2}, dialogue{-1, -1, 2};
+    menu.saving = false;
+    SettingsMenu_GeneralSubtitles(&general);
+    SettingsMenu_ToggleDialogueSubtitles(&dialogue);
+    if (general.iVal || general.iDefaultVal || dialogue.iVal != 1 || dialogue.iDefaultVal != 1)
+        return false;
+    for (int a : {0, 1, 2, -1}) {
+        for (int b : {1, 0, -1, 2}) {
+            menu.saving = true;
+            const bool other = g_011d8934.GetBoolValue();
+            general.iVal = a;
+            dialogue.iVal = b;
+            SettingsMenu_GeneralSubtitles(&general);
+            if (g_011d8934.GetBoolValue() != other) return false;
+            SettingsMenu_ToggleDialogueSubtitles(&dialogue);
+            menu.saving = false;
+            general.iVal = dialogue.iVal = -1;
+            SettingsMenu_GeneralSubtitles(&general);
+            SettingsMenu_ToggleDialogueSubtitles(&dialogue);
+            if (general.iVal != (a == 1) || dialogue.iVal != (b == 1) ||
+                general.iDefaultVal || dialogue.iDefaultVal != 1)
+                return false;
+        }
+    }
+    *g_011d8928.Bool() = false;
+    *g_011d8934.Bool() = true;
+    return true;
+}
+#endif
+
 static bool CheckFadeControls()
 {
     using namespace FadeTest;
@@ -561,6 +595,9 @@ int wmain(int argc, wchar_t** argv)
     if (render.GetPtr("bUseWaterDisplacements:Water") != &g_011c7ac4 ||
         pref.GetPtr("bUseWaterDisplacements:Water") ||
         pref.GetPtr("bTrueIronSights:GamePlay") != &g_011d898c ||
+        pref.GetPtr("bGeneralSubtitles:GamePlay") != &g_011d8928 ||
+        pref.GetPtr("bDialogueSubtitles:GamePlay") != &g_011d8934 ||
+        main.GetPtr("bGeneralSubtitles:GamePlay") || main.GetPtr("bDialogueSubtitles:GamePlay") ||
         pref.GetPtr("bDisableDynamicCrosshair:GamePlay") != &g_011d8a0c)
         return 28;
     if (main.GetPtr("bDismemberOneLimb:Combat") != &g_011df858 ||
@@ -634,6 +671,9 @@ int wmain(int argc, wchar_t** argv)
     std::puts("Display: HDR and non-HDR sunlight, tree and grass dimmers passed.");
     if (!CheckFadeControls())
         return 78;
+    if (!CheckSubtitleOptions())
+        return 94;
+    std::puts("Subtitles: independent general and dialogue menu settings passed.");
     std::puts("Display: independent light, shadow, specular and decal distances passed.");
 #endif
     constexpr auto baseKey = "sScreenShotBaseName:Display";
@@ -728,6 +768,8 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Combat", "fAimChaseLookingMult", "1.25", ini) ||
         !::WritePrivateProfileStringA("General", "bDisableAllGore", "1", prefs) ||
         !::WritePrivateProfileStringA("GamePlay", "bTrueIronSights", "0", prefs) ||
+        !::WritePrivateProfileStringA("GamePlay", "bGeneralSubtitles", "1", prefs) ||
+        !::WritePrivateProfileStringA("GamePlay", "bDialogueSubtitles", "0", prefs) ||
 #endif
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMilliseconds", "2", ini) ||
         !::WritePrivateProfileStringA("BackgroundLoad", "iPostProcessMillisecondsLoadingQueuedPriority", "12", ini) ||
@@ -761,6 +803,8 @@ int wmain(int argc, wchar_t** argv)
         return 47;
     if (!g_011df858.GetBoolValue() || g_011df7f8.GetBoolValue() || g_011d898c.GetBoolValue())
         return 30;
+    if (!g_011d8928.GetBoolValue() || g_011d8934.GetBoolValue())
+        return 95;
     if (std::strcmp(g_011ded5c.GetString(), "TestCell") ||
         std::strcmp(g_011deb48.GetString(), "TestWorld") ||
         std::strcmp(g_011dee8c.GetString(), "-012") ||

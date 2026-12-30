@@ -75,6 +75,8 @@ def display_fixture(main):
         'bool IsFlagSet(int bit) const { assert(bit == 32); return saving; }',
         'struct UserOption { int iVal, iDefaultVal; unsigned iNumSettings; }; };',
         'StartMenu menu; StartMenu* DAT_011daac0 = &menu;',
+        method(menu, 'void SettingsMenu_GeneralSubtitles('),
+        method(menu, 'void SettingsMenu_ToggleDialogueSubtitles('),
         'struct InventoryStackRecord { static float RoundToNearestStep(float, float); };',
         method(ported('src/fallout_shared/inventorychanges.cpp'), 'float InventoryStackRecord::RoundToNearestStep('),
         'float DAT_011f9444, DAT_011f9448, DAT_011f944c, DAT_011f9450, DAT_011f9454, DAT_011f9458;',
