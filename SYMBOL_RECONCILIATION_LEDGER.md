@@ -14182,3 +14182,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: verify remaining FrameUpdate service calls; do not connect
   PostSwapProcess blindly since it still calls unresolved local services.
   Link log SHA256: 2ac6f9e0a5b6940679f5e71dc58146ba20df5af8a260034e8869e03da7966e27.
+
+### 2026-12-29: Win32 frame sleep and wait update
+
+* Connect the frame's 007056F0 call to the borrowed class-1012 tile/menu
+  and 007C0580. Preserve the input latch, console exception, one-hour
+  threshold, script order and final -1 gauge pulse. 007A8AB0 and 007ABDB0
+  operate on six slots; quantity and sleep have separate owners, callbacks,
+  tables and lifetimes. The HUD at 00772E90 also uses Tile::IsTrue (00A01230).
+* 0094DF80 and 00969C30 distinguish calendar vs AI time, sleeping vs
+  waiting, and test the entire +7BC word. 008A0960 restores conditions.
+  Verify EC slot (+3B0) for integer need changes, not +3AC. Process passes,
+  dialogue/projectile and save services still need independent work.
+* Ten compiler entries (nine in the strict input set). /Od and /O2 passed
+  test_x86_sleep_wait.py (rest hour, needs, menu gating, quantity, fader
+  and tile writes with controlled services), menu stack/roots/requests,
+  frame fader/lock, animation clocks, process phases, magic clock, idle
+  timing, start grid and cell unload. BSMenu rebuilt; all 255 combinations
+  unchanged, no duplicates. Eight: 5,137, combined: 5,030. Standalone
+  Gamebryo (14), CRT and RTTI passed.
+* Strict Win32 (3,020 inputs): 111,817 -> 111,726 unresolved, 141,134 ->
+  141,018 mentions, 633 -> 632 startup, no additions or duplicates. Still
+  LNK1120. Next: trace the late interface update and console frame calls.
+  This is isolated behavior coverage, not an in-game sleep test.
+  Link log SHA256: 0ad8057032f6bd0cc994dccf75705ab3844bf8b76bd03dd3a841f76eca6b1c6f.

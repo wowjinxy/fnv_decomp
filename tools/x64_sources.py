@@ -331,6 +331,7 @@ from x86_menu_timers import menu_timers
 from x86_menu_requests import menu_requests
 from x86_queue_predicate import queue_predicate
 from x86_idle_timer import idle_timer
+from x86_sleep_wait import sleep_wait
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1835,6 +1836,7 @@ def port_source(source, relative, arch='x64'):
         result = menu_requests(result, relative)
         result = queue_predicate(result, relative)
         result = idle_timer(result, relative)
+        result = sleep_wait(result, relative)
     return result
 
 
