@@ -1,17 +1,30 @@
-"""Exercise PC dither type 8, versioned flags, base calls and clone semantics."""
+"""Exercise PC dither and specular properties sharing the one-bit methods."""
 from build_x64 import ROOT
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_camera_stream import SDM
 from x86_scene_defaults import DITHER
+from x86_specular_property import HEADER, UNIT
 
 
 def run():
+    check_property('NiDitherProperty', 'm_bDither', 8)
+    check_property('NiSpecularProperty', 'm_bSpec', 9)
+
+
+def check_property(cls, flag_name, code_id):
     sdm = source(SDM)
-    assert 'NiStream::RegisterObjectLoader("NiDitherProperty", NiDitherProperty_CreateObject);' in sdm
-    assert 'NiStream::UnregisterObjectLoader("NiDitherProperty");' in sdm
-    dither = source(DITHER)
+    assert f'NiStream::RegisterObjectLoader("{cls}", {cls}_CreateObject);' in sdm
+    assert f'NiStream::UnregisterObjectLoader("{cls}");' in sdm
     native = ROOT / 'tools/x64'
+    if cls == 'NiDitherProperty':
+        dither = source(DITHER)
+        production = dither[dither.index('static const NiRTTI ditherRTTI'):]
+    else:
+        assert '#include "fnv_win32_specular.inl"' in source(UNIT)
+        decl = source(HEADER)
+        body = (native / 'fnv_win32_specular.inl').read_text()
+        production = decl[decl.index('class NiSpecularProperty :'):] + '\n' + body[body.index('static_assert'):]
     io = (native / 'fnv_native_stream_bytes.h').read_text()
     stream = (native / 'fnv_native_objectnet_stream.inl').read_text()
     header = source('include/NiProperty.h')
@@ -49,10 +62,10 @@ struct NiViewerStringsArray { int count = 0; };
 bool flag;
 int loads, saves, copied;
 char* NiGetViewerString(const char* name, bool value) {
-    assert(!strcmp(name, "m_bDither")); flag = value; return nullptr;
+    assert(!strcmp(name, EXPECTED_FLAG)); flag = value; return nullptr;
 }
 char* NiViewerStrings_NiGetViewerString_Title(const char* name) {
-    assert(!strcmp(name, "NiDitherProperty")); return nullptr;
+    assert(!strcmp(name, EXPECTED_TITLE)); return nullptr;
 }
 void AppendViewerString(NiViewerStringsArray& lines, const char*) { ++lines.count; }
 struct NiObject {
@@ -79,12 +92,15 @@ const NiRTTI NiProperty::ms_RTTI("NiProperty", nullptr);
 '''
     code += '\n'.join([io[io.index('namespace FnvStartup'):],
                        method(stream, 'void NiProperty::LoadBinary('),
-                       dither[dither.index('static const NiRTTI ditherRTTI'):]])
-    check('dither_property', code + r'''
+                       production])
+    code = (f'#define EXPECTED_FLAG "{flag_name}"\n#define EXPECTED_TITLE "{cls}"\n'
+            f'#define EXPECTED_TYPE {code_id}\n' + code)
+    harness = r'''
 int main()
 {
-    auto* p = static_cast<NiDitherProperty*>(NiDitherProperty_CreateObject());
-    assert(p->GetType() == 8 && !p->m_uFlags && p->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+    auto* p = static_cast<PropertyClass*>(PropertyClass_CreateObject());
+    assert(p->GetType() == EXPECTED_TYPE && !p->m_uFlags && p->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+    assert(!strcmp(p->GetRTTI()->m_pcName, EXPECTED_TITLE));
     assert(!p->IsEqual(nullptr));
     for (unsigned i = 0; i < 4; ++i) {
         Binary in, out;
@@ -99,8 +115,8 @@ int main()
         p->GetViewerStrings(&lines);
         assert(lines.count == 3 && flag == (i & 1));
         CloningProcess context;
-        auto* clone = static_cast<NiDitherProperty*>(p->MakeClone(context));
-        assert(p->IsEqual(clone) && clone->m_uFlags == p->m_uFlags);
+        auto* clone = static_cast<PropertyClass*>(p->MakeClone(context));
+        assert(p != clone && p->IsEqual(clone) && clone->m_uFlags == p->m_uFlags);
         clone->m_uFlags ^= 0xfffe;
         assert(p->IsEqual(clone));
         clone->m_uFlags ^= 1;
@@ -110,7 +126,8 @@ int main()
     assert(loads == 4 && saves == 4 && copied == 4);
     delete p;
 }
-''')
+'''
+    check(cls, code + harness.replace('PropertyClass', cls))
 
 
 if __name__ == '__main__':

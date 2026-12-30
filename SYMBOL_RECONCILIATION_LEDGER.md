@@ -15067,3 +15067,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_particle_cleanup /Od and /O2 checked order, null paths, allocator choice, a replacement during cleanup and all 16 group masks with isolated observers. Factory, pool and type suites passed again in both modes. CRT, 67 native descriptors and Gamebryo 14 clean. Six core units rebuilt; no Bethesda archive inputs changed.
 * Strict 3,020 inputs: 110,511 -> 110,498 unresolved, 139,195 -> 139,177 mentions, 580 -> 579 startup; no additions or duplicates. Full game still LNK1120. Group virtual dispatch and active-vertex-count overrides need separate verification.
   Link log SHA256: bfd4402e38b8fd4479b8a9f7119b4371576d47e238da680e216b39d9fc0c66de.
+
+### 2026-12-30: Win32 specular property startup loader (vap160)
+
+* PC 00A8A076 registers 00A95160, returning a 0x1c NiSpecularProperty (zero word at +18). 00FB6320 constructs 011F5ECC under NiProperty. Use native RTTI, sized delete and the 010A02E4 slot layout including 00A950E0 type 9, distinct from the seven property state slots. Removed the misdeclared factory, raw vtable and the two uncalled free getters; no other specular entry points are needed by current link inputs.
+* 00A95110 always allocates and copies all flags after the parent copy. 00A95190, 00A815C0 and 00A9A5B0 share dither behavior: old NIFs use bit zero, newer NIFs read the whole word, saves write the word and equality checks bit zero after parent equality. Both properties passed test_x86_dither_property /Od and /O2 (version boundary, viewer, clone, comparison, flags and identity). Checked the compiled factory reference, virtual slots and 68 unique native CRT records and parents.
+* Seven core/staging units; no Bethesda archive inputs changed. CRT and Gamebryo 14 clean. Strict 3,020 inputs: 110,498 -> 110,489 unresolved, 139,177 -> 139,163 mentions, 579 -> 578 startup. No additions or duplicates; full game still LNK1120. Next: the separate NiVertexColorProperty loader and controller-dependent clone.
+  Link log SHA256: ef7422be5bccb12a439b23ca1b622ed7fbe9c4d1de958fa1e2a28653c7000f0c.
