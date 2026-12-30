@@ -10,7 +10,11 @@ def run():
     assert 'ScrapHeapManager::Instance().FreeAllBuffers();' in source(APP)
     assert '::ScrapHeapManager::Init();' in source(INIT)
     assert 'FUN_00aa5860' not in owner
-    check('scrap_manager', '\n'.join([
+    check('scrap_manager', support(owner) + TEST, native_allocator=True)
+
+
+def support(owner):
+    return '\n'.join([
         lock_support(source(LOCK_OWNER), source(EXTRA)), PREFIX,
         owner[owner.index('// Scratch arrays in fnv_native_allocator.h'):owner.index('// @fnv 0x00aa5e90')],
         method(owner, 'void ScrapHeapManager::FreeAllBuffers()'),
@@ -20,8 +24,8 @@ def run():
             'char* ScrapHeapManager::RequestBuffer(', 'void ScrapHeapManager::ReleaseBuffer(',
             'void ScrapHeapManager::ExpandBuffer(', 'void ScrapHeapManager::FreeTailOfBlock(',
             'char* ScrapHeapManager::AllocateBuffer(')),
-        TEST,
-    ]), native_allocator=True)
+        '',
+    ])
 
 
 PREFIX = r'''

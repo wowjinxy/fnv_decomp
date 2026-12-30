@@ -369,6 +369,7 @@ from x86_station_registry import station_registry
 from x86_default_topics import default_topics
 from x86_radio_task import radio_task
 from x86_station_path import reference_distance, station_path
+from x86_door_search import door_search
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1934,6 +1935,7 @@ def port_source(source, relative, arch='x64'):
         result = radio_task(result, relative)
         result = station_path(result, relative)
         result = reference_distance(result, relative)
+        result = door_search(result, relative)
     return result
 
 

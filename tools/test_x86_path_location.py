@@ -46,12 +46,12 @@ struct AutoMemHelper {
     }
     ~AutoMemHelper() { assert(events == 4); events = 5; }
 };
-struct FUN_006f33b0 {
-    FUN_006f33b0() { assert(events == 1); events = 2; }
-    ~FUN_006f33b0() { assert(events == 3); events = 4; }
-    bool TeleportDoorSearch_BuildNodePath(PathingLocation* a, PathingLocation* b, PathingPath* p,
+struct TeleportDoorSearch {
+    TeleportDoorSearch() { assert(events == 1); events = 2; }
+    ~TeleportDoorSearch() { assert(events == 3); events = 4; }
+    bool BuildNodePath(const PathingLocation& a, const PathingLocation& b, PathingPath* p,
                                         int restrictions, float dist, PathingActorData* actor, int disp) {
-        assert(events == 2 && a == &origin && b == &destination && actor == &locks);
+        assert(events == 2 && &a == &origin && &b == &destination && actor == &locks);
         assert(restrictions == 2 && disp == 3 && dist == 105.5f);
         assert(p->Spaces.pBuffer && p->Doors.pBuffer && !p->Spaces.iSize && !p->Doors.iSize);
         assert(p->Spaces.SimpleArrayStorage == 10 && p->Doors.SimpleArrayStorage == 10);

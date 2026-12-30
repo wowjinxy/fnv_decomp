@@ -12,17 +12,10 @@ def route_builder(text):
                 '    std::memset(m_data, 0, m_uiItemCount * 4);', 3)
     text = block(text, 'struct S5460\n', 'void __cdecl Deallocate(void*);\nstruct FUN_006cfaa0',
                  '#include "fnv_win32_route_reserve.inl"\n\n')
-    # The search itself is still external. Keep its complete 0x20B8-byte
-    # scratch area and the same seven arguments as the pathfind.cpp call.
-    text = block(text, 'struct DoorStep\n', 'struct PathingContext\n', '''struct FUN_006f33b0
-{
-    int data[0x20b8 / 4];
-    FUN_006f33b0();
-    ~FUN_006f33b0();
-    bool TeleportDoorSearch_BuildNodePath(PathingLocation*, PathingLocation*, void*, int, float, PathingActorData*, int);
-};
-static_assert(sizeof(FUN_006f33b0) == 0x20B8);
-''')
+    text = block(text, 'struct DoorStep\n', 'struct PathingContext\n', '#include "TeleportDoorSearch.h"\n')
+    text = edit(text, 'FUN_006f33b0 searchB;', 'TeleportDoorSearch searchB;')
+    text = edit(text, 'searchB.TeleportDoorSearch_BuildNodePath(request->GetOrigin(), request->NiAVObject_GetRotate_006a9540(),',
+                'searchB.BuildNodePath(*request->GetOrigin(), *request->NiAVObject_GetRotate_006a9540(),')
     text = block(text, '    TeleportPathHelper dataB;', '    PathingActorData* current = 0;', '''    PathingPath dataB;
     auto& spaces = dataB.Spaces;
     auto& doors = dataB.Doors;
@@ -122,7 +115,8 @@ template<> NiPoint3 PathingLocation::FUN_005c3420<NiPoint3>() const;
         text = block(text, 'struct ParentSpaceNode\n', '#ifndef _WIN64',
                      '#include "fnv_win32_route.h"\n')
         text = block(text, 'struct FUN_006f4990_shell\n', '// Runs a path search from aOrigin', '')
-        text = block(text, 'struct NP3S\n', 'struct FUN_006f33b0\n', '')
+        text = block(text, 'struct NP3S\n', '// Runs a path search from aOrigin', '#include "TeleportDoorSearch.h"\n')
+        text = edit(text, 'FUN_006f33b0 search;', 'TeleportDoorSearch search;')
         text = block(text, 'bool __cdecl Pathing_BuildTeleportDoorPath(', '    AutoMemHelper tempMemContext(',
                      '''bool Pathing::FindRouteBetweenLocations(const PathingLocation& origin,
     const PathingLocation& destination, PathingPath* route, TELEPORT_DOOR_PATH_RESTRICTION restrictions,
@@ -133,9 +127,7 @@ template<> NiPoint3 PathingLocation::FUN_005c3420<NiPoint3>() const;
                      '''    route->TeleportPath_Clear();
     route->Spaces.SetReservedSize(10);
     route->Doors.SetReservedSize(10);
-    // 006F34E0 reads both locations; its legacy declaration lacks const.
-    if (!search.TeleportDoorSearch_BuildNodePath(const_cast<PathingLocation*>(&origin),
-            const_cast<PathingLocation*>(&destination), route, restrictions, maxDistance, locks, disposition))
+    if (!search.BuildNodePath(origin, destination, route, restrictions, maxDistance, locks, disposition))
         return false;
     route->Start = origin.GetLocation();
     route->End = destination.GetLocation();

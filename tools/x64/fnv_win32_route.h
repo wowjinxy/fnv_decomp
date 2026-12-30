@@ -35,3 +35,4 @@ static_assert(offsetof(PathDoors, SimpleArrayStorage) == 12 && sizeof(PathDoors)
 
 template<> void PathSpaces::SetReservedSize(unsigned int);
 template<> void PathDoors::SetReservedSize(unsigned int);
+template<> unsigned int PathSpaces::Add(const ParentSpaceNode&);
