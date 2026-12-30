@@ -15785,3 +15785,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: NiTransformInterpolator at A403F0, including its
   A3FFD0 collapse calls and the related accumulated transform class.
   Link log SHA256: 05b545a4d4dd52b585d7eb2c4c6ea834e74180242da0902322bfdb6834f8a149.
+
+### 2026-12-30: Win32 keyed and accumulated transform loaders (vap203b)
+
+* A2DC2F/A2DC9B register A403F0 and A43E40. Verified 01097314/01097AF4,
+  0x48/0x58-byte layouts, FB4CB0/FB4E00 parent records and four compiled
+  references to NiTransformInterpolator::ms_RTTI. A43AC0 seeds the previous
+  raw rotation on link, not on clone; A43B00 accumulates relative to the
+  target's local rotation. A40360 shares data, A3FD10 clips a separate copy.
+* First link exposed BSBipNode's two rotate and two scale calls after the
+  old inline copies disappeared. Verified 4F02E0 -> 6B9130 and 4F0320;
+  NiQuatTransform owns the validity checks. Twelve units rebuilt.
+* /Od, /O2 and fresh-source /O2 passed empty/repeated updates, pose load,
+  mixed step/linear channels, partial Euler ranges, shared and clipped
+  clones, collapse, stream round trips, previous-key seeding and separate
+  matrix accumulation tests. No in-game animation claim. Passed 105 RTTIs,
+  CRT owners/initialization, Gamebryo 14 and both 3020-input inventories.
+* Strict vs vap202b: 109,496 -> 109,447 missing (-49, none added),
+  137,621 mentions, zero duplicates, startup 540 -> 538 (-2, none added).
+  Still LNK1120. Next: A36810 (NiKeyframeController and NiTransformController),
+  A38E00 base construction and A361C0 pre-10.1.0.104 link handling.
+  Link log SHA256: ee24073dbc07f110de8232d2e7c92fdc0eebc465874df91bc3aeff0c456e75b8.

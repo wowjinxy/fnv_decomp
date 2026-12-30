@@ -27,13 +27,6 @@ def transform_data(text, path):
         text = block(text, 'inline TransformDataOperations::TransformDataOperations()',
                      'extern void FUN_00a57630();', '')
         return POINTERS + text[:text.index('template <class T> inline void TransformDataReadEnum(')]
-    if path == INTERP:
-        text = block(text, 'struct NiTransformDataTimeRange : NiTransformData',
-                     '// The shared class has no transform-data setter;', '')
-        text = edit(text, 'NiTransformDataTimeRange* pkData = (NiTransformDataTimeRange*)m_spData.m_pObject;',
-                    'NiTransformData* pkData = m_spData.m_pObject;')
-        return block(text, '        NiTransformData* spNewData = 0;',
-                     '    }\n    return (NiInterpolator*)pkSeqInterp;', CLIP)
     return text
 
 
@@ -50,9 +43,4 @@ METHODS = '''  public:
     void GetSequenceData(float, float, NiPointer<NiTransformData>&);
     void SetPositionKeyStorage(PositionKeyInterpolator*, unsigned, NiAnimationKey::KeyType);
     void SetScaleKeyStorage(TimedAnimationKey*, unsigned, NiAnimationKey::KeyType);
-'''
-
-CLIP = '''        NiPointer<NiTransformData> spNewData(static_cast<NiTransformData*>(nullptr));
-        m_spData.m_pObject->GetSequenceData(m_fStartTime, m_fMaximumDistance, spNewData);
-        ((TransformDataAssignment*)pkSeqInterp)->SetTransformData(spNewData.m_pObject);
 '''

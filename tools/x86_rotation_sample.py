@@ -75,26 +75,4 @@ def rotation_sample(text, path):
         text = block(text, 'NiQuaternion __cdecl FUN_00a28740(', 'inline bool NiQuaternionInterpolator::TimeHasChanged', '')
         return edit(text, 'FUN_00a28740(fTime, pkKeys, eType, uiNumKeys, &m_uiLastIdx, ucSize)',
                     'TimedRotationKey::InterpolatePosition(fTime, pkKeys, static_cast<NiAnimationKey::KeyType>(eType), uiNumKeys, m_uiLastIdx, ucSize)')
-    if path == ANIM + 'nitransforminterpolator.cpp':
-        return block(text, 'class TimedRotationKey : public NiAnimationKey', 'class TimedAnimationKey :', KEYS)
-    if path == ANIM + 'bsrotaccumtransfinterpolator.cpp':
-        text = block(text, 'struct TimedRotationKey\n', 'inline TimedRotationKey* BSRotAccumTransfInterpolator::GetRotData', KEYS)
-        text = block(text, 'struct QuaternionValue\n', 'inline NiQuatTransform& NiQuatTransform::operator=', '')
-        text = edit(text, 'ConjugateValue __cdecl FUN_00a6dc00(const QuaternionValue&);', '')
-        text = edit(text, 'QuaternionValue __cdecl FUN_00a28740(float, void*, int, unsigned int, unsigned int&, unsigned char);', '')
-        return '#include "fnv_win32_rotation_math.h"\n' + block(
-            text, '        QuaternionValue rotation = FUN_00a28740(', '        m_usLastRotIdx = (unsigned short)index;', ACCUM)
     return text
-
-
-ACCUM = '''        const auto rotation = TimedRotationKey::InterpolatePosition(time, static_cast<TimedRotationKey*>(keys),
-            static_cast<NiAnimationKey::KeyType>(type), count, index, stride);
-        if (object)
-        {
-            const auto composed = FnvRotation::Accumulate(object->m_kLocal.m_Rotate, rotation, PrevKeyRot);
-            memcpy(&m_kTransformValue.m_kRotate, &composed, sizeof(composed));
-        }
-        else
-            memcpy(&m_kTransformValue.m_kRotate, &rotation, sizeof(rotation));
-        memcpy(&PrevKeyRot, &rotation, sizeof(rotation));
-'''

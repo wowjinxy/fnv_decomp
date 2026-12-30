@@ -35,6 +35,7 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBlendBoolInterpolator.h"
 #include "NiBlendPoint3Interpolator.h"
 #include "NiBlendQuaternionInterpolator.h"
+#include "BSRotAccumTransfInterpolator.h"
 #include "NiBlendColorInterpolator.h"
 #include "NiBlendTransformInterpolator.h"
 #include "fnv_native_allocator.h"
@@ -615,6 +616,133 @@ void checkTransformData()
     NiStream::UnregisterObjectLoader("NiTransformData");
     NiStream::UnregisterObjectLoader("NiKeyframeData");
     std::puts("Win32 transform data: five modes, three channels, ownership, clipping, range and count passed");
+}
+
+void checkKeyedTransforms()
+{
+    assert(!NiStream::RegisterObjectLoader("NiTransformData", CreateTransformData));
+    assert(!NiStream::RegisterObjectLoader("NiTransformInterpolator", NiTransformInterpolator_CreateObject));
+    assert(!NiStream::RegisterObjectLoader("BSRotAccumTransfInterpolator", CreateRotAccumTransfInterpolator));
+    NiStream stream;
+    stream.m_uiNifFileVersion = 0x14020007;
+    NiPointer<NiObject> owner(NiTransformInterpolator_CreateObject());
+    auto* p = static_cast<NiTransformInterpolator*>(owner.m_pObject);
+    NiKeyBasedInterpolator* channel = p;
+    assert(channel->GetRTTI() == &NiTransformInterpolator::ms_RTTI && channel->IsTransformValueSupported());
+    assert(channel->GetKeyChannelCount() == 3 && !channel->GetChannelKeys(0));
+    NiQuatTransform out;
+    out.m_fScale = out.qy = 1.f;
+    assert(!channel->UpdateTransform(1, nullptr, out) && p->m_fLastTime == -FLT_MAX);
+    assert(!out.IsTranslateValid() && !out.IsRotateValid() && !out.IsScaleValid());
+    out.m_kRotate = 1.f;
+    assert(!out.IsRotateValid());
+    out.qy = 0.f;
+    assert(out.IsRotateValid());
+    assert(!channel->UpdateTransform(-FLT_MAX, nullptr, out) && !out.IsRotateValid());
+    Bytes pose;
+    for (float v : {2.f, 3.f, 4.f, 1.f, 0.f, 0.f, 0.f, 1.f}) put(pose, v);
+    put(pose, 0xffffffffu);
+    transfer(stream, *p, pose, false, 36);
+    assert(p->bPose && p->m_origTranslate.z == 4 && channel->UpdateTransform(9, nullptr, out));
+    assert(out.m_kTranslate == 2 && out.y == 3 && out.z == 4 && p->m_fLastTime == 9);
+    {
+        CloneTestTable map;
+        CloningProcess ctx{&map};
+        NiPointer<NiObject> copy(p->MakeClone(ctx));
+        auto* shared = static_cast<NiTransformInterpolator*>(copy.m_pObject);
+        assert(!shared->bPose && shared->IsEqual(p) && shared->m_fLastTime == -FLT_MAX);
+    }
+    NiPointer<NiTransformData> data(new NiTransformData);
+    Bytes record;
+    put(record, 3u);
+    put(record, 5u); // Step rotations X, Y, Z (each a half turn).
+    for (float t : {0.f, 1.f, 3.f})
+        for (float v : {t, 0.f, float(t == 0), float(t == 1), float(t == 3)}) put(record, v);
+    put(record, 3u);
+    put(record, 1u);
+    for (float t : {0.f, 1.f, 3.f})
+        for (float v : {t, 2*t, 3*t, -t}) put(record, v);
+    put(record, 3u);
+    put(record, 1u);
+    for (float t : {0.f, 1.f, 3.f})
+        for (float v : {t, t+1}) put(record, v);
+    transfer(stream, *data, record, false, unsigned(record.size()));
+    p->SetTransformData(data.m_pObject);
+    assert(p->bPose && p->m_fLastTime == 9);
+    p->bPose = false;
+    assert(channel->GetColorKeyCount(0) == 3 && channel->ChannelType(1) == 5);
+    assert(channel->GetColorKeySize(0) == 16 && channel->GetColorKeySize(1) == 20);
+    assert(channel->GetColorKeySize(2) == 8 && !channel->GetChannelKeys(3));
+    assert(channel->GetChannelKeys(2) == reinterpret_cast<NiAnimationKey*>(data->m_pkScaleKeyArray));
+    float first, last;
+    channel->GetInterpolatorTimeRange(first, last);
+    assert(first == 0 && last == 3);
+    assert(channel->UpdateTransform(2, nullptr, out));
+    assert(out.m_kTranslate == 4 && out.y == 6 && out.z == -2 && out.qz == 1 && out.m_fScale == 3);
+    assert(p->m_usLastTransIdx == 1 && p->m_usLastRotIdx == 1 && p->m_usLastScaleIdx == 1);
+    {
+        CloneTestTable map;
+        CloningProcess ctx{&map};
+        NiPointer<NiObject> copy(p->MakeClone(ctx));
+        auto* shared = static_cast<NiTransformInterpolator*>(copy.m_pObject);
+        assert(shared->m_spData.m_pObject == data.m_pObject && shared->m_origTranslate.x == 2);
+        assert(shared->m_usLastRotIdx == 1 && shared->m_fLastTime == -FLT_MAX && p->IsEqual(shared));
+        NiPointer<NiObject> deep;
+        p->ResolveObjectPointer(deep);
+        auto* loaded = static_cast<NiTransformInterpolator*>(deep.m_pObject);
+        assert(loaded && loaded->m_spData.m_pObject != data.m_pObject && p->IsEqual(loaded));
+        assert(!loaded->bPose && loaded->m_origTranslate.x == 4);
+        NiPointer<NiInterpolator> range(p->CloneForTimeRange(.5f, 2.f));
+        auto* slice = static_cast<NiTransformInterpolator*>(range.m_pObject);
+        assert(slice->m_spData.m_pObject != data.m_pObject && slice->m_usLastTransIdx == 0);
+        assert(slice->GetColorKeyCount(0) == 1 && slice->GetColorKeyCount(1) == 1);
+        slice->Collapse();
+        assert(!slice->m_spData.m_pObject && slice->m_kTransformValue.m_kTranslate == 2);
+        assert(data->m_usNumPosKeys == 3 && data->m_usNumRotKeys == 3);
+    }
+    p->SetTransformData(data.m_pObject);
+    assert(!p->m_usLastTransIdx && !p->m_usLastRotIdx && !p->m_usLastScaleIdx);
+    assert(channel->UpdateTransform(2, nullptr, out) && !p->m_usLastRotIdx && out.qz == 1);
+    NiPointer<NiTransformData> partial(new NiTransformData);
+    Bytes euler;
+    for (unsigned v : {1u, 4u, 0u, 2u, 1u}) put(euler, v);
+    for (float v : {-2.f, 0.f, 4.f, 1.f}) put(euler, v);
+    for (unsigned i = 0; i != 3; ++i) put(euler, 0u);
+    transfer(stream, *partial, euler, false, unsigned(euler.size()));
+    p->SetTransformData(partial.m_pObject);
+    channel->GetInterpolatorTimeRange(first, last);
+    assert(first == -2 && last == 4);
+    channel->Collapse();
+    assert(p->m_spData.m_pObject == partial.m_pObject && partial->m_usNumRotKeys == 1);
+
+    NiPointer<NiObject> accum(CreateRotAccumTransfInterpolator());
+    auto* r = static_cast<BSRotAccumTransfInterpolator*>(accum.m_pObject);
+    channel = r;
+    assert(r->GetRTTI() == &BSRotAccumTransfInterpolator::ms_RTTI && r->PrevKeyRot.m_fW == 1);
+    r->LinkObject(stream);
+    assert(r->PrevKeyRot.m_fW == 1);
+    r->SetTransformData(data.m_pObject);
+    r->LinkObject(stream);
+    assert(r->PrevKeyRot.m_fX == 1 && !r->PrevKeyRot.m_fW);
+    assert(channel->UpdateTransform(2, nullptr, out) && out.qz == 1 && r->PrevKeyRot.m_fY == 1);
+    r->PrevKeyRot.m_fY = 7;
+    assert(channel->UpdateTransform(2, nullptr, out) && out.qz == 1 && r->PrevKeyRot.m_fY == 7);
+    {
+        CloneTestTable map;
+        CloningProcess ctx{&map};
+        NiPointer<NiObject> copy(r->MakeClone(ctx));
+        auto* shared = static_cast<BSRotAccumTransfInterpolator*>(copy.m_pObject);
+        assert(shared->m_spData.m_pObject == data.m_pObject && shared->PrevKeyRot.m_fY == 7);
+        NiPointer<NiObject> deep;
+        r->ResolveObjectPointer(deep);
+        auto* loaded = static_cast<BSRotAccumTransfInterpolator*>(deep.m_pObject);
+        assert(loaded && loaded->GetRTTI() == r->GetRTTI() && r->IsEqual(loaded));
+        assert(loaded->PrevKeyRot.m_fX == 1 && !loaded->PrevKeyRot.m_fY);
+    }
+    NiStream::UnregisterObjectLoader("BSRotAccumTransfInterpolator");
+    NiStream::UnregisterObjectLoader("NiTransformInterpolator");
+    NiStream::UnregisterObjectLoader("NiTransformData");
+    std::puts("Win32 keyed transforms: factories, channels, cache, pose, ranges, clones and stream links passed");
 }
 
 void checkRotationData()
@@ -2509,6 +2637,7 @@ int main()
     checkRotationSampling();
     checkQuaternionInterpolator();
     checkTransformData();
+    checkKeyedTransforms();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

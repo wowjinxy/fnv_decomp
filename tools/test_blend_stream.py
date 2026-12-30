@@ -64,7 +64,8 @@ def run(reuse_headers, sources=None, mode='Od'):
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
              SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM,
              COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp',
-             COLOR_INTERP, COLOR_KEY, POSITION_DATA, ANIM + 'niquaternioninterpolator.cpp')
+             COLOR_INTERP, COLOR_KEY, POSITION_DATA, ANIM + 'niquaternioninterpolator.cpp',
+             ANIM + 'nitransforminterpolator.cpp', ANIM + 'bsrotaccumtransfinterpolator.cpp')
     if not reuse_headers:
         # The two generated test units include this local header through
         # extracted bodies, outside the source tree's include traversal.

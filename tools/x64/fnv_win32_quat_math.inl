@@ -9,6 +9,13 @@
 static_assert(sizeof(NiQuatTransform) == 0x20 && offsetof(NiQuatTransform, qy) == 0x10 &&
               offsetof(NiQuatTransform, m_fScale) == 0x1c);
 
+// Formerly emitted only as inline helpers in NiTransformInterpolator.
+// BSBipNode calls 004F02E0 (006B9130 reads X at rotation+4) and
+// 004F0320 directly, twice each. Keep these independent of the sampler.
+bool NiQuatTransform::IsTranslateValid() { return m_kTranslate != -FLT_MAX; }
+bool NiQuatTransform::IsRotateValid() { return qy != -FLT_MAX; }
+bool NiQuatTransform::IsScaleValid() { return m_fScale != -FLT_MAX; }
+
 namespace
 {
 NiQuaternion RotationOf(const NiQuatTransform& t)
