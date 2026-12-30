@@ -390,6 +390,8 @@ from x86_ik_notes import ik_notes
 from x86_interpolator import interpolator
 from x86_key_channels import key_channels
 from x86_bool_interp import bool_interp
+from x86_key_ranges import key_ranges
+from x86_float_interp import float_interp
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1976,6 +1978,8 @@ def port_source(source, relative, arch='x64'):
         result = interpolator(result, relative)
         result = key_channels(result, relative)
         result = bool_interp(result, relative)
+        result = key_ranges(result, relative)
+        result = float_interp(result, relative)
     return result
 
 

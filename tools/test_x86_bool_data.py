@@ -91,6 +91,7 @@ static unsigned filled;
 void __cdecl Object_DoNothing() { ++filled; }
 '''
     code += '\n'.join([method(base, 'void NiObject::LoadBinary('), method(base, 'bool NiObject::IsEqual('),
+        'template<class T> struct NiPointer;',
         header[header.index('class BooleanKey;'):],
         decls[decls.index('static auto* const DAT_011f3776'):decls.rindex('#endif')],
         body[body.index('static_assert'):],
@@ -105,7 +106,7 @@ void __cdecl Object_DoNothing() { ++filled; }
         method(reader, 'static void ReadBoolStep('),
         method(reader, 'NiAnimationKey* __cdecl FnvKeyIO::ReadSteps('),
         method(data, 'void NiBoolData::LoadBinary('), method(data, 'void NiBoolData::SetColorKeys('),
-        data[data.index('typedef bool(__cdecl* FUN_00a53830_elemcmp)'):data.index('void __cdecl NiAnimationKey_CopySequence')],
+        data[data.index('typedef bool(__cdecl* FUN_00a53830_elemcmp)'):data.index('// Clones this NiBoolData')],
         r'''
 void NiBoolData::DecrementRefCount() { if (!--refs) delete this; }
 template<class T> struct NiPointer {

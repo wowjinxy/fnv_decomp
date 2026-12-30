@@ -15174,3 +15174,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   6,925 callbacks, 21 handlers, 4,001 pre-main values and the standalone
   14-provider Gamebryo link passed. No Bethesda archive changes.
   Link log SHA256: 31696c09899c56ac868c71b7f8360dacc2e412b148fd394f7fab353950b76b5c.
+
+### 2026-12-30: Win32 float interpolator and key ranges (vap173b)
+
+* The float loader now uses the native NiFloatInterpolator and NiFloatData.
+  PC A3C340, A3C640, A3C6D0 and 52CE40 distinguish a null data pointer
+  from a scalar value, reset the cursor on a range clone, and preserve
+  the data object and cursor on empty replacement. The morph loader and
+  emitter use that same typed constructor and replacement method.
+* Restored A3D630/A3D930 range operations for scalar and Boolean data,
+  including both endpoints and retiming. The emitter selects a direct
+  float or the first highest positive normalized blend weight, with
+  separate single-item storage. The blend descriptor still needs a native
+  owner. The stream link helper uses the existing NiFree path.
+* Recompiled 24 Win32 entries. Both float method tables and the affected
+  caller objects were inspected. Float interpolator, Boolean interpolator,
+  Boolean data and Boolean key checks passed /Od and /O2. The isolated
+  harness exercises scalar ranges and models the stream; this does not
+  prove a complete stream round trip or Boolean range playback.
+* Strict 3,020-object link: 110,235 -> 110,175 unresolved (-60), 138,624
+  -> 138,543 mentions, 567 -> 566 six-hop startup names (float loader),
+  no additions or duplicates. Still LNK1120. Verified 84 typed CRT records
+  and parents, 10,926 output owners, 6,925 callbacks, 21 handlers, 4,001
+  pre-main values and the standalone 14-provider Gamebryo link. No Bethesda
+  archive changes. Next: verify the blend loader and its base ownership.
+  Link log SHA256: ff60cf6a8604ad46479265e4d3b4111fba4f809fd7de8dfdb964335ec40e2bc9.

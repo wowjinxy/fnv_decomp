@@ -83,6 +83,7 @@ struct NiBoolData : NiObject {
     unsigned registered=0;
     bool RegisterStreamables(NiStream&) override { ++registered; return false; }
     void DecrementRefCount();
+    void GuaranteeKeysAtStartAndEnd(float, float) { assert(false); }
 };
 long FnvWin32InterlockedIncrement(volatile long* p) { return ++*p; }
 long FnvWin32InterlockedDecrement(volatile long* p) { return --*p; }
@@ -101,7 +102,6 @@ template<class T> class NiPointer;
         normal[normal.index('// @fnv 0x00a53080'):].replace('#include "fnv_win32_bool_interp.inl"', body('bool_interp')),
         body('bool_timeline'), timeline[timeline.index('struct BoolKey'):],
         # Fail if the test enters either unimplemented range path.
-        'void __cdecl FUN_00a537a0(float,float) { assert(false); }',
         'NiInterpolator* NiBoolInterpolator::CloneForTimeRange(float,float) { assert(false); return nullptr; }',
         'int main() {', select,
     ])
