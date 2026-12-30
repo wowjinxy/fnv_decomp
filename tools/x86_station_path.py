@@ -24,6 +24,16 @@ float TESObjectREFR::GetDistanceFromPoint(const NiPoint3& point)
 
 
 def station_path(text, path):
+    if path == 'src/fallout_shared/tesobjectrefr.cpp':
+        # Retire the fastcall reconstruction, including its retail table write.
+        return block(text, 'namespace fnv_006dcd70 {\n', '}  // namespace fnv_006dcd70\n', '').replace(
+            '}  // namespace fnv_006dcd70\n', '', 1)
+    if path == 'src/fallout_shared/pathfinding/pathinglocation.cpp':
+        text = edit(text, '// @fnv 0x006dce10\n',
+                    '#include "fnv_win32_reference_location.inl"\n\n// @fnv 0x006dce10\n')
+        return edit(text, 'reinterpret_cast<TESObjectCELL*>(reinterpret_cast<LowProcess*>(apRef)->LowProcess::GetTarget()),\n'
+                    '                    apRef->GetParentWorldSpace()',
+                    'apRef->GetParentCell(), apRef->GetParentWorldSpace()')
     if path == 'src/fallout_shared/pathfinding/teleportpath.cpp':
         return block(text, 'struct FUN_006f4990_shell : public PathingPath', 'struct Elem16\n',
                      '#include "fnv_win32_path_clear.inl"\n\n')
