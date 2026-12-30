@@ -20,6 +20,7 @@ from x86_blend_tread import TREAD, STORAGE as TREAD_STORAGE
 from x86_tread_track import TRACK, COPY as TRACK_COPY, LOAD as TRACK_LOAD
 from x86_interpolator import KEYED
 from x86_float_interp import KEY
+from x86_spline_data import DATA as SPLINE, BASIS, COMPUTE
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -52,9 +53,16 @@ def run(reuse_headers, sources=None, mode='Od'):
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
     units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE,
-             TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE)
+             TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY], 'x86')
+        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS], 'x86')
+    # The basis unit also contains a color interpolator and an unrelated
+    # allocator. Include only the production methods used by these tests.
+    basis = (sources / BASIS).read_text(encoding='latin1')
+    (OUT / 'spline_basis_bodies.inl').write_text(
+        basis[:basis.index('extern int DAT_01099d3c;')]
+        + function(unit('src/staging/blk_00a80000_o2.cpp'), 'void NiCompUtility_DecompressFloatArray('),
+        encoding='latin1')
     keys = (sources / KEY).read_text(encoding='latin1')
     (OUT / 'blend_key_bodies.inl').write_text(
         keys[keys.index('typedef void(__cdecl* FloatKeyInterpolation'):keys.index('// Selects a key interval')]

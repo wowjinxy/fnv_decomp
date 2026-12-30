@@ -43,6 +43,11 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "fnv_native_animation_tracks.inl"
 #include "fnv_win32_float_key.h"
 #include "blend_key_bodies.inl"
+#include "NiBSplineData.h"
+#include "spline_basis_bodies.inl"
+
+NiObject* __cdecl NiBSplineData_CreateObject();
+void __fastcall CalculateSplineValue(NiBSplineData*, int, float, float*, unsigned, NiBSplineBasisData*, unsigned);
 
 NiObject* __cdecl CreateTreadTrack();
 
@@ -696,6 +701,110 @@ void checkTransformUpdates()
     assert(!active.UpdateTransform(7.f, nullptr, out) && out.IsInvalid() && active.m_fLastTime == 7.f);
 }
 
+// Independent, clamped uniform Cox-de Boor reference for valid PC spans.
+double basisWeight(int n, int i, int degree, double t)
+{
+    auto knot = [n](int k) { return double(std::clamp(k - 3, 0, n - 3)); };
+    if (!degree) return t >= knot(i) && t < knot(i + 1) ? 1. : 0.;
+    const double a = knot(i + degree) - knot(i);
+    const double b = knot(i + degree + 1) - knot(i + 1);
+    return (a ? (t - knot(i)) * basisWeight(n, i, degree - 1, t) / a : 0.) +
+           (b ? (knot(i + degree + 1) - t) * basisWeight(n, i + 1, degree - 1, t) / b : 0.);
+}
+
+void checkSplineBasis()
+{
+    NiStream stream;
+    for (int n : {4, 5, 6, 7, 8, 11, 16})
+    {
+        NiPointer<NiObject> obj(CreateNiBSplineBasisData());
+        auto* basis = static_cast<NiBSplineBasisData*>(obj.m_pObject);
+        auto& weights = basis->GetBSplineBasis();
+        assert(basis->GetRTTI() == &NiBSplineBasisData::ms_RTTI);
+        assert(weights.m_fLastTime == -1.f && !weights.m_iNumControlPoints);
+        assert(!weights.m_iMinControlPoint && weights.m_iMaxControlPoint == 3);
+        Bytes bytes;
+        put(bytes, n);
+        transfer(stream, *basis, bytes, false, bytes.size());
+        transfer(stream, *basis, bytes, true, bytes.size());
+        for (int step = 0; step <= 64; ++step)
+        {
+            float t = step / 64.f;
+            int lo, hi;
+            weights.Compute(t, lo, hi);
+            assert(lo == std::min(n-4, int(t * (n-3))) && hi == lo + 3);
+            for (int j = 0; j < 4; ++j)
+            {
+                double expected = step == 64 ? double(j == 3) : basisWeight(n, lo+j, 3, t * (n-3));
+                assert(std::fabs(weights.m_afWeights[j] - expected) < .000002);
+            }
+        }
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> clone(basis->MakeClone(process));
+        auto* copy = static_cast<NiBSplineBasisData*>(clone.m_pObject);
+        assert(copy != basis && copy->IsEqual(basis));
+        assert(!std::memcmp(&copy->GetBSplineBasis(), &weights, sizeof(weights)));
+        int lo, hi;
+        weights.Compute(0.f, lo, hi);
+        weights.m_afWeights[0] = 7.f;
+        weights.Compute(0.f, lo, hi);
+        assert(weights.m_afWeights[0] == 7.f && !lo && hi == 3);
+        weights.Compute(-0.f, lo, hi);
+        assert(weights.m_afWeights[0] == 1.f && copy->GetBSplineBasis().m_fLastTime == 1.f);
+    }
+}
+
+void checkSplineData()
+{
+    NiStream stream;
+    Bytes bytes;
+    put(bytes, 5u);
+    for (float v : {99.f, 0.f, 1.f, 2.f, 3.f}) put(bytes, v);
+    put(bytes, 5u);
+    for (short v : {1337, -32767, -32767, 32767, 32767}) put(bytes, v);
+    float* floats;
+    short* compact;
+    {
+        NiPointer<NiObject> obj(NiBSplineData_CreateObject());
+        auto* spline = static_cast<NiBSplineData*>(obj.m_pObject);
+        assert(spline->GetRTTI() == &NiBSplineData::ms_RTTI);
+        assert(!spline->m_pafControlPoints && !spline->m_pasCompactControlPoints);
+        transfer(stream, *spline, bytes, false, bytes.size());
+        transfer(stream, *spline, bytes, true, bytes.size());
+        floats = spline->m_pafControlPoints;
+        compact = spline->m_pasCompactControlPoints;
+        assert(FnvMemory::Size(floats) >= 20 && FnvMemory::Size(compact) >= 10);
+        CloneTestTable map;
+        CloningProcess process{&map};
+        assert(spline->MakeClone(process) == spline && spline->GetRefCount() == 1);
+        NiBSplineData peer;
+        assert(!peer.IsEqual(spline));
+        transfer(stream, peer, bytes, false, bytes.size());
+        peer.m_pafControlPoints[2] = 123.f;
+        peer.m_pasCompactControlPoints[4] = 0;
+        assert(peer.IsEqual(spline));
+        NiBSplineBasisData basis;
+        basis.GetBSplineBasis().m_iNumControlPoints = 4;
+        float result[3] = {9.f, 9.f, 9.f};
+        CalculateSplineValue(spline, 0, .5f, result+1, 1, &basis, 1);
+        assert(result[1] == 1.5f);
+        spline->CalculateSplineValue(.5f, result+1, 1, &basis, 1, 4.f, 2.f);
+        assert(result[1] == 4.f && result[0] == 9.f && result[2] == 9.f);
+    }
+    assert(!FnvMemory::Size(floats) && !FnvMemory::Size(compact));
+    for (unsigned n : {2u, 14u, 26u, 36u})
+    {
+        NiBSplineData partial;
+        transfer(stream, partial, bytes, false, n);
+    }
+    NiBSplineData empty;
+    Bytes zeros(8, 0);
+    transfer(stream, empty, zeros, false, zeros.size());
+    transfer(stream, empty, zeros, true, zeros.size());
+    std::puts("Win32 spline: clamped cubic weights, cache, clone, float/compact streams and releases passed");
+}
+
 void checkTreadTrack()
 {
     NiStream input;
@@ -1050,6 +1159,8 @@ int main()
     checkTreadStorage();
     checkTreadBlend();
     checkTreadTrack();
+    checkSplineBasis();
+    checkSplineData();
     std::puts("Win32 tread blend: phase, partial samples, clone, stream and storage passed");
     checkLegacy();
     checkAccumulated(false);

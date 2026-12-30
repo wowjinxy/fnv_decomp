@@ -15380,3 +15380,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   or duplicates; still LNK1120. No Bethesda archive changes.
   Next: animation data loaders, then accumulated transforms.
   Link log SHA256: 9d91ac1043682d0cc9669a54b50ef37a0d2f6f6e218772b6d466b6574157428f.
+
+### 2026-12-30: Win32 spline data and cubic basis (vap182b)
+
+* Registered A51E10 and A52B60 against typed NiObject loaders. Verified
+  tables 01099E54/01099F24, RTTI 011F4034/011F403C, count-only equality,
+  separate float and short bulk transfers and both AA10F0 releases.
+  A44840 returns the same data, whereas A52B00 registers and duplicates
+  the entire 32-byte basis including cached weights. A62660 returns that
+  basis at +8 here, not any of the filename views at the same address.
+* Connected A51E80 to the embedded cubic basis and retained bitwise
+  sample-time checks. /Od and /O2 regressions including 455 independent
+  clamped reference samples (4-16 controls), signed zero, clone identity,
+  float/compact evaluation with nonzero offsets, allocation releases,
+  truncated and empty payloads. Fresh generated-header /O2 pass too.
+* Sixteen compiled units. Rebuilt after declaring the specialization;
+  1,267 inspected function bodies unchanged, only compiler-generated
+  string labels differed in their relocations, identical strict reports.
+  95 native RTTI owners, CRT, callbacks, pre-main, 14-provider Gamebryo
+  and both strict manifests passed. No Bethesda archive changes.
+  3,020 inputs: 109,933 -> 109,912 unresolved (-21), 138,214 -> 138,185
+  mentions, startup 558 -> 556 (CreateNiSplineImpl, NiBSplineData_CreateObject).
+  No additions or duplicates; still LNK1120. Next: typed A52550 callers
+  and spline interpolator registrations.
+  Link log SHA256: e9c3cc2b1ebbff613598eb095b180e323ac098ec71b3e1ce6772fb20d26fef47.
