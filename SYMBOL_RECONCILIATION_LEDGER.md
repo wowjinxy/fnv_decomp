@@ -14479,3 +14479,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   (2 and 3 reports respectively, unchanged). Both need actual providers:
   005785E0 ownership and 00573800 MoveRefToNewSpace. Still LNK1120.
   Link log SHA256: eae208b34037938681dac2efff709efad5d5cf354f2130e1b2f354b5a28b5170.
+
+### 2026-12-30: Win32 FaceGen control and coordinate dimensions (vap101)
+
+* 00650EA0 walks 60-byte FanLinCtlS records (00657A30/50) at manager+B8;
+  destination matrices start at +8 and take columns first, then rows.
+  Use the actual checked control layout. 009611E0 and 00441110 on these
+  matrices read +18 and +1C respectively, not a parent or shader value.
+  Verified corresponding PC calls in copy, offset, merge and NPC paths;
+  rebuilt unrelated scene/shader relocations are unchanged.
+* 006521F0 initializes three coordinates as 50x1, 30x1, 50x1. Share
+  0060B340's dimension-before-resize behavior and the existing zero-fill
+  range growth with the control reader. Four units rebuilt. /Od and /O2
+  face_dimensions, face_control and face_access passed (including 3x7
+  transpose, empty/reused buffers, real Gamebryo ref and allocator checks).
+  No modular member changes. Gamebryo, CRT, runtime and RTTI checks passed.
+* Strict 3,020 inputs: 111,499 -> 111,489 unresolved (-10, none added),
+  140,682 mentions, 0 duplicates. Startup 604 -> 599 (-5, none added).
+  Still LNK1120. Next: ownership and faction checks below package doors.
+  Link log SHA256: 6d8e022c431ae27ba7a67312ea87bd02883748c06c9d4189c66ed74a20964319.

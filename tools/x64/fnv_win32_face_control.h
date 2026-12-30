@@ -1,6 +1,10 @@
 #pragma once
 #include "fnv_win32_tree_vectors.h"
 
+namespace FnvFace {
+    void ResizeFloats(float*& first, float*& last, float*& limit, unsigned count);
+}
+
 struct AARet {
     float* data;
     unsigned columns;

@@ -65,31 +65,33 @@ FUN_00aade20::~FUN_00aade20() {
     // The float vector releases its buffer and proxy after the string.
 }
 
-// 60B410 uses 60B4D0 at end() to grow; on shrink it erases the suffix.
-// Only the zero-fill call from the matrix reader is needed here.
-void FUN_00aade20::resize(unsigned height, unsigned width) {
-    rows = height;
-    columns = width;
-    const unsigned count = height * width;
-    auto& v = values;
-    const unsigned old = v.first ? unsigned(v.last - v.first) : 0;
+// 60B3F0 calls 60B410 with zero fill. 60B4D0 grows at end(); shrinking
+// erases the suffix. Share the range operation, not the vector owners.
+void FnvFace::ResizeFloats(float*& first, float*& last, float*& limit, unsigned count) {
+    const unsigned old = first ? unsigned(last - first) : 0;
     if (old == count) return;
     const unsigned maximum = 0x3fffffffu;
     if (count > maximum) fnv_0065f640::ThrowVectorTooLong();
-    const unsigned cap = v.first ? unsigned(v.limit - v.first) : 0;
+    const unsigned cap = first ? unsigned(limit - first) : 0;
     if (count > cap) {
         unsigned next = maximum - cap / 2 < cap ? 0 : cap + cap / 2;
         if (next < count) next = count;
         float* p = static_cast<float*>(::operator new(next * sizeof(float)));
-        for (unsigned i = 0; i < old; ++i) p[i] = v.first[i];
+        for (unsigned i = 0; i < old; ++i) p[i] = first[i];
         for (unsigned i = old; i < count; ++i) p[i] = 0.0f;
-        if (v.first) ::operator delete(v.first);
-        v.first = p;
-        v.limit = p + next;
+        if (first) ::operator delete(first);
+        first = p;
+        limit = p + next;
     } else {
-        for (unsigned i = old; i < count; ++i) v.first[i] = 0.0f;
+        for (unsigned i = old; i < count; ++i) first[i] = 0.0f;
     }
-    v.last = v.first + count;
+    last = first + count;
+}
+
+void FUN_00aade20::resize(unsigned height, unsigned width) {
+    rows = height;
+    columns = width;
+    FnvFace::ResizeFloats(values.first, values.last, values.limit, height * width);
 }
 
 // @fnv 0x0060b370

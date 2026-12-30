@@ -331,6 +331,7 @@ from x86_map_space import map_space
 from x86_footsteps import footsteps
 from x86_package_location import package_location
 from x86_package_doors import package_doors
+from x86_face_dimensions import dimensions as face_dimensions
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1857,6 +1858,7 @@ def port_source(source, relative, arch='x64'):
         result = footsteps(result, relative)
         result = package_location(result, relative)
         result = package_doors(result, relative)
+        result = face_dimensions(result, relative)
     return result
 
 
