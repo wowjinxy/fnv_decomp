@@ -14052,3 +14052,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers, no new names or duplicates. Still LNK1120.
   Next: check remaining early frame dependencies and console setting owners.
   Link log SHA256: 48691cded9af5f49e1ad9f9a252ebcd1f5e098485bd40a27164cf72ef9f21aa4.
+
+### 2026-12-29: Win32 script cache invalidation and foot cast timing
+
+* PC 005AE270 resets TLS +288/+284/+280/+27C to null/null/-1/null;
+  005A9D60 resets +278/+274/+270 to null/-1/null. Bind to the actual
+  per-thread caches used by 005AC4F0 and 005A9140. Retire three unrelated
+  scalars and the four-byte object previously indexed far past its end.
+  Guard the seven field offsets, without assuming adjacent native TLS slots.
+* The same two direct calls in order at 0086EE8F, 008C7D46, 008C7F31,
+  008C807E and 00850C44 retain their compiled caller instructions. PC
+  0086E840 calls 0086EF90 to clear 01267C1C (zero-fill data); C76B33/39
+  reference it in foot IK. One float owner, no per-frame shadow copy.
+* /Od and /O2 exercised both generated readers with changed backing values,
+  stale cache hits, individual invalidation, sentinels, thread isolation,
+  neighboring bytes and timer reset. Frame state, save and console tests
+  passed. Five Win32 units outside the 22 archives. CRT/RTTI and independent
+  Gamebryo passed. Strict 3,020 inputs: 111,901 -> 111,890 unresolved,
+  141,233 -> 141,222 mentions, 658 -> 649 startup blockers, no additions
+  or duplicates. Still LNK1120. Next: investigate frame service calls.
+  Link log SHA256: f1db395fb2403e64a680ad1b618a0d72c8074236cdc6b29d1bfa48b6366ac533.
