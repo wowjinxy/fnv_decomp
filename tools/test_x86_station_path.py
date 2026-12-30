@@ -11,7 +11,7 @@ from test_x86_actor_stop import source
 
 def run(sources):
     station = source('src/fallout_shared/bgstalkingactivator.cpp')
-    start = station.index('class ParentSpaceNode\n')
+    start = station.index('#include "fnv_win32_station_path.inl"')
     end = station.index('#ifndef _WIN64', start)
     code = r'''
 #include <cassert>
@@ -23,11 +23,53 @@ class TESObjectCELL {};
 class TESObjectREFR {};
 ''' + station[start:end] + r'''
 #include "fnv_win32_path_clear.inl"
+#include "fnv_win32_route_reserve.inl"
+
+template<class T> struct TracedArray : BSSimpleArray<T, 1024>
+{
+    using Base = BSSimpleArray<T, 1024>;
+    unsigned allocations = 0, releases = 0, resizes = 0;
+    T* _Allocate(unsigned n) override { ++allocations; return Base::_Allocate(n); }
+    void _Deallocate(T* p) override { ++releases; Base::_Deallocate(p); }
+    T* _Reallocate(T* p, unsigned n) override { ++resizes; return Base::_Reallocate(p, n); }
+};
+
+template<class T> void CheckReserve(const T& first, const T& second)
+{
+    TracedArray<T> a;
+    a.SetReservedSize(2);
+    auto* initial = a.pBuffer;
+    new (a.pBuffer) T(first);
+    new (a.pBuffer + 1) T(second);
+    a.iSize = 2;
+    unsigned char expected[2 * sizeof(T)];
+    std::memcpy(expected, a.pBuffer, sizeof(expected));
+    a.SetReservedSize(2);
+    assert(a.pBuffer == initial && a.allocations == 1 && !a.resizes && !a.releases);
+    a.SetReservedSize(4);
+    assert(a.resizes == 1 && a.allocations == 1 && !a.releases && a.iSize == 2);
+    assert(!std::memcmp(expected, a.pBuffer, sizeof(expected)));
+    a.SetReservedSize(8);
+    assert(a.resizes == 1 && a.allocations == 2 && a.releases == 1 && a.iSize == 2);
+    assert(!std::memcmp(expected, a.pBuffer, sizeof(expected)));
+    a.SetReservedSize(1);
+    assert(a.SimpleArrayStorage == 1 && a.iSize == 1 && a.releases == 2 && a.resizes == 1);
+    assert(!std::memcmp(expected, a.pBuffer, sizeof(T)));
+    a.SetReservedSize(0);
+    assert(!a.pBuffer && !a.SimpleArrayStorage && !a.iSize && a.releases == 3 && a.resizes == 1);
+}
+
 int main()
 {
     TESWorldSpace world;
     TESObjectCELL cell;
     TESObjectREFR door;
+    CheckReserve(ParentSpaceNode{true, &world, nullptr}, ParentSpaceNode{false, nullptr, &cell});
+    TeleportLink first{}, second{};
+    first.pPathNodeDoor = &door;
+    first.m_kDestinationPosition.x = 6.0f;
+    second.m_kDestinationPosition.z = -18.0f;
+    CheckReserve(first, second);
     for (unsigned cycle = 0; cycle != 3; ++cycle)
     {
         alignas(PathingPath) unsigned char slot[sizeof(PathingPath)];
@@ -43,10 +85,8 @@ int main()
             path->~PathingPath();
             continue;
         }
-        spaces.pBuffer = spaces._Allocate(10);
-        spaces.SimpleArrayStorage = 10;
-        doors.pBuffer = doors._Allocate(10);
-        doors.SimpleArrayStorage = 10;
+        spaces.SetReservedSize(10);
+        doors.SetReservedSize(10);
         assert(FnvMemory::Size(spaces.pBuffer) >= 120 && FnvMemory::Size(doors.pBuffer) >= 160);
         assert(!spaces.GetSize());
         for (unsigned i = 0; i != 9; ++i)
@@ -61,10 +101,8 @@ int main()
         new (doors.pBuffer) TeleportLink;
         doors.iSize = 1;
         doors.pBuffer->pPathNodeDoor = &door;
-        spaces.pBuffer = spaces._Reallocate(spaces.pBuffer, 21);
-        spaces.SimpleArrayStorage = 21;
-        doors.pBuffer = doors._Reallocate(doors.pBuffer, 22);
-        doors.SimpleArrayStorage = 22;
+        spaces.SetReservedSize(21);
+        doors.SetReservedSize(22);
         assert(spaces.GetSize() == 9 && doors.pBuffer->pPathNodeDoor == &door);
         for (unsigned i = 0; i != 9; ++i)
             assert(spaces.GetAt(i).m_pContainingWorldspace == (i == 4 ? nullptr : &world));
