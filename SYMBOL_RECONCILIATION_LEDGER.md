@@ -15024,3 +15024,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Recompiled 70 Win32 inputs. test_x86_particle_modifier /Od and /O2: fixed-string lifetime, padding, equality, viewer order, grow/fade scale floor and generation, trail reset, equal threshold, first insertion and expired particles. Test fixtures isolate object, viewer formatting and frame generation. Field-factory and fixed-string regressions both modes, 61 CRT RTTI owners, CRT startup and standalone Gamebryo 14 passed. No Bethesda archive source change.
 * Strict 3,020 inputs: 110,613 -> 110,595 unresolved, 139,420 -> 139,330 mentions, 586 -> 585 startup. No additions or duplicates. Still LNK1120. Next: inspect the actual simple-color factory and controller startup paths.
   Link log SHA256: 0df2306fb5f30d44a08bea9617ebf139b165a7c153f25730a526e009324df0a8.
+
+### 2026-12-30: Win32 BSPSysSimpleColorModifier startup loader (vap154)
+
+* 00C607D0 and 00C60670 allocate 0x60 via NiMemObject. The 00C60240 constructor calls the modifier base and clears only the three RGBA tuples. Six timing fields are populated separately. PC 010C3384, 00FBC8A0 and 00C60D40 identify descriptor 01204390 under 012027D0. Rebuilt COFF confirms BSStream_InitLoaders and MakeClone point to the typed factory; the table inherits the two parent passthroughs and ProcessClone.
+* Matched 00C60850/00C60950 scalar and RGBA order, 00C60A10 equality, 00C60B20 viewer order and percentages, 00C602E0 update layout. Both /Od and /O2 test_x86_particle_color runs passed allocation failure, untouched timing sentinels, clone fields, 72-byte derived round trip, viewer order, absent colors and five ages. Isolated heap, stream, parent and formatting fixtures; no rendered effect claimed. Modifier test passed again.
+* Eight rebuilt inputs; 62 native RTTI owners/parents, CRT and Gamebryo 14 passed. No modular archive source change. Strict 3,020 inputs: 110,595 -> 110,569 unresolved, 139,330 -> 139,300 mentions, 585 -> 584 startup, no new names or duplicates. Still LNK1120. Next: verify the adjacent multi-target emitter controller loader.
+  Link log SHA256: 6793081f0cd8dccb94cd35a38ab077f0da21825b2b94ea3ac23b695571ef4988.

@@ -64,9 +64,39 @@ extern NiPoint3 _NiPoint3_ZERO;''')
         return edit(text, '*(NiPoint3*)((char*)clone + 0x34) = _NiPoint3_ZERO;',
                     'FnvPoint::CopyZero((char*)clone + 0x34);')
     if path == 'include/BSPSysSimpleColorModifier.h':
-        return edit(text, '    virtual void LinkObject(NiStream& stream);',
-                    '    void Update(float, NiPSysData*) override;\n    virtual void LinkObject(NiStream& stream);')
+        return block(text, '    virtual void LinkObject(NiStream& stream);', '    NiColorA kColor1;', '''    static const NiRTTI ms_RTTI;
+    BSPSysSimpleColorModifier();
+    const NiRTTI* GetRTTI() const override;
+    NiObject* MakeClone(CloningProcess&) override;
+    void LoadBinary(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+    bool IsEqual(NiObject*) const override;
+    void GetViewerStrings(NiViewerStringsArray*) override;
+    void Update(float, NiPSysData*) override;
+
+''')
+    if path == 'src/staging/blk_00c60000_od_ob1_variant.cpp':
+        text = edit(text, 'extern "C" void* g_01204390;', '')
+        return block(text, 'namespace fnv_00c60b20 {', 'void* NiMalloc(unsigned int size);', '')
     if path == 'src/staging/blk_00c60000_od.cpp':
+        # 00C60910/00C60930 simply forward to the parent. Remove the
+        # mismatched wrappers, not the neighboring strip/attach methods.
+        for start, stop in (
+                ('// @fnv 0x00c60910', 'struct FUN_00c61430_Class'),
+                ('// The shared color modifier has no constructor declaration.', 'int _sprintf_s('),
+                ('struct FUN_00c60700_Class', 'template <class T> void __cdecl ReadBinaryValue'),
+                ('struct FUN_00c60850_Class', 'void __cdecl FUN_00c31750(void);'),
+                ('struct FUN_00c60d10_Class', 'struct A51BF0Base'),
+                ('class SimpleColorModifierClone :', 'struct GlobalObject_00a7b610;')):
+            text = block(text, start, stop, '')
+        text = block(text, 'struct SpawnedObject_b9118\n', 'struct FUN_00c61c50_cls',
+                     '#include "fnv_win32_particle_color.inl"\n\n')
+        text = edit(text, 'int strcpy_s(char* dst, size_t size, const char* src);\nsize_t strlen(const char*);',
+                    '#include <string.h>')
+        text = edit(text, 'unsigned int __cdecl NiGetViewerString_00a7d550(const char* name, float f);', '')
+        for call in ('"Damping", *(float*)((char*)this + 0x20)', '"fUpdateDeltaTime", m_fValue'):
+            expr = f'NiGetViewerString_00a7d550({call})'
+            text = edit(text, expr, f'reinterpret_cast<unsigned int>({expr})')
         text = block(text, 'struct SimpleColorModifierEntries :', '// For each particle, lerps RGB', '')
         return edit(text, 'void SimpleColorModifierEntries::UpdateParticleColors(',
                     'void BSPSysSimpleColorModifier::Update(')
