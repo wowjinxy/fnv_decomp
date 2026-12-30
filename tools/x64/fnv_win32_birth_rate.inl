@@ -9,15 +9,18 @@ static_assert(sizeof(NiBlendInterpolator__InterpArrayItem) == 0x18);
 static_assert(offsetof(NiBlendInterpolator__InterpArrayItem, m_spControllerInterpolator) == 0);
 static_assert(offsetof(NiBlendInterpolator__InterpArrayItem, m_fNormalizedWeight) == 8);
 
-static unsigned char HighestRateIndex(const NiBlendInterpolator& blend)
+static_assert(offsetof(NiBlendInterpolator, m_fSingleTime) == 0x20);
+static_assert(offsetof(NiBlendInterpolator__InterpArrayItem, m_fLastEvaluationTime) == 0x14);
+
+unsigned char NiBlendInterpolator::FindHighestWeightIndex() const
 {
-    if (blend.m_ucInterpCount == 1)
-        return blend.m_ucSingleIdx;
+    if (m_ucInterpCount == 1)
+        return m_ucSingleIdx;
     float best = 0.0f;
     unsigned char index = 0xff;
-    for (unsigned char i = 0; i < blend.m_ucArraySize; ++i)
+    for (unsigned char i = 0; i < m_ucArraySize; ++i)
     {
-        const float weight = blend.m_pkInterpArray[i].m_fNormalizedWeight;
+        const float weight = m_pkInterpArray[i].m_fNormalizedWeight;
         if (weight > best)
         {
             best = weight;
@@ -25,6 +28,19 @@ static unsigned char HighestRateIndex(const NiBlendInterpolator& blend)
         }
     }
     return index;
+}
+
+NiInterpolator* NiBlendInterpolator::GetInterpolatorAt(unsigned char index) const
+{
+    return m_ucInterpCount == 1 && index == m_ucSingleIdx
+        ? m_pkSingleInterpolator : m_pkInterpArray[index].m_spControllerInterpolator.m_pObject;
+}
+
+// C1BB90 returns a time in ST(0), not the pointer returned by 495D50.
+float NiBlendInterpolator::GetEvaluationTime(unsigned char index) const
+{
+    return m_ucInterpCount == 1 && index == m_ucSingleIdx
+        ? m_fSingleTime : m_pkInterpArray[index].m_fLastEvaluationTime;
 }
 
 // 639B60 tests the float type before looking for a blend.
@@ -38,11 +54,8 @@ NiFloatInterpolator* FnvBirthRate(NiInterpolator* input)
         input->DynamicCast(reinterpret_cast<const NiRTTI*>(&g_011f3e58)));
     if (!blend)
         return nullptr;
-    const unsigned char index = HighestRateIndex(*blend);
+    const unsigned char index = blend->FindHighestWeightIndex();
     if (index == 0xff)
         return nullptr;
-    auto* result = blend->m_ucInterpCount == 1 && index == blend->m_ucSingleIdx
-        ? blend->m_pkSingleInterpolator
-        : blend->m_pkInterpArray[index].m_spControllerInterpolator.m_pObject;
-    return static_cast<NiFloatInterpolator*>(result);
+    return static_cast<NiFloatInterpolator*>(blend->GetInterpolatorAt(index));
 }

@@ -15199,3 +15199,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   pre-main values and the standalone 14-provider Gamebryo link. No Bethesda
   archive changes. Next: verify the blend loader and its base ownership.
   Link log SHA256: ff60cf6a8604ad46479265e4d3b4111fba4f809fd7de8dfdb964335ec40e2bc9.
+
+### 2026-12-30: Win32 blend weights and particle timing (vap174)
+
+* A37260 uses the real 0x30 blend and 0x18 item layout and the cached
+  -FLT_MAX sentinel. Eight animation callers and both emitter channels now
+  share NormalizeWeights. A368F0 selects the first strictly positive
+  maximum or the single index. C1BB90 returns a time (+20/+14), unlike
+  495D50 which borrows an interpolator (+18/+0). C1BF90 checks slot 54
+  before looking up a Boolean blend. The A52D20 key read has zero outputs
+  without data. No claim of a working particle system or blend factory.
+* All 13 units compiled; checked object references. /Od and /O2 float
+  harness passed cached, two- and three-entry weights, ties, separate
+  cached time, direct visibility and borrowed pointers. Strict 3,020-object
+  link: 110,175 -> 110,166 unresolved (-9), 138,543 -> 138,525 mentions;
+  566 startup, no additions or duplicates. Still LNK1120. Verified all
+  84 typed descriptors, CRT owner/callback/pre-main and 14-provider
+  Gamebryo checks. No Bethesda archives changed. Next: blend ownership,
+  especially loading vs ordinary construction and the array cookie.
+  Link log SHA256: a5b57e597d6fe63b03cff0db6f8afe3cb81b0d4a7c12997c16e9d7e586a3d952.

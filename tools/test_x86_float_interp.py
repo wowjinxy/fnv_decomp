@@ -5,6 +5,7 @@ from test_x86_pair_map import check
 from x86_float_interp import ANIM, FACTORY, FLOAT, HEADER, KEY, SDM, RATE
 from x86_interpolator import KEYED
 from x86_key_ranges import KEY as RANGES, FLOAT_DATA
+from x86_blend_weights import BLEND, EMITTER
 
 
 def run():
@@ -146,21 +147,49 @@ extern MemoryManager g_memoryManager;
         unit[unit.index('NiFloatInterpolator::NiFloatInterpolator(NiFloatData*'):].replace(
             '#include "fnv_win32_float_interp.inl"', methods[methods.index('static_assert'):]),
     ])
-    check('float_interp', code + r'''
+    blend, emitter = source(BLEND), source(EMITTER)
+    code += r'''
 const NiRTTI g_011f3e58("NiBlendFloatInterpolator",&NiInterpolator::ms_RTTI);
+const NiRTTI DAT_011f407c("NiBlendBoolInterpolator",&NiInterpolator::ms_RTTI);
+class NiBoolInterpolator : public NiInterpolator {
+public:
+    NiBoolInterpolator* IsNiBoolInterpolator() const override {
+        return const_cast<NiBoolInterpolator*>(this);
+    }
+};
 struct NiBlendInterpolator__InterpArrayItem {
     NiPointer<NiInterpolator> m_spControllerInterpolator;
-    float raw=0, m_fNormalizedWeight=0;
-    char pad[12];
+    float m_fWeight=0, m_fNormalizedWeight=0;
+    char m_cPriority=0;
+    float m_fEaseSpinner=1, m_fLastEvaluationTime=0;
 };
 struct NiBlendInterpolator : NiInterpolator {
-    unsigned char flags=0,m_ucArraySize=0,m_ucInterpCount=0,m_ucSingleIdx=0;
-    int pad=0;
+    unsigned char m_uFlags=0,m_ucArraySize=0,m_ucInterpCount=0,m_ucSingleIdx=0;
+    char m_cHighPriority=0,m_cNextHighPriority=-128;
     NiBlendInterpolator__InterpArrayItem* m_pkInterpArray=nullptr;
     NiInterpolator* m_pkSingleInterpolator=nullptr;
+    float m_fWeightThreshold=0,m_fSingleTime=0;
+    float m_fHighSumOfWeights=-FLT_MAX,m_fNextHighSumOfWeights=-FLT_MAX,m_fHighEaseSpinner=-FLT_MAX;
+    static const float INVALID_TIME;
     const NiRTTI* GetRTTI() const override { return &g_011f3e58; }
+    void NormalizeWeights();
+    void UpdatePriorityData();
+    unsigned char FindHighestWeightIndex() const;
+    NiInterpolator* GetInterpolatorAt(unsigned char) const;
+    float GetEvaluationTime(unsigned char) const;
+};
+struct BoolBlend : NiBlendInterpolator {
+    const NiRTTI* GetRTTI() const override { return &DAT_011f407c; }
 };
 #include "fnv_win32_birth_rate.inl"
+'''
+    code += '\n'.join([
+        next(l for l in blend.splitlines() if l.startswith('const float NiBlendInterpolator::INVALID_TIME')),
+        method(blend, 'void NiBlendInterpolator::UpdatePriorityData()'),
+        method(blend, 'void NiBlendInterpolator::NormalizeWeights()'),
+        method(emitter, 'static NiBoolInterpolator* EmitterActiveInterpolator('),
+    ])
+    check('float_interp', code + r'''
 int main()
 {
     using namespace FnvKeys;
@@ -247,15 +276,42 @@ int main()
     NiBlendInterpolator__InterpArrayItem items[3];
     assert(!FnvBirthRate(nullptr) && FnvBirthRate(scalar)==scalar && !FnvBirthRate(&blend));
     blend.m_ucInterpCount=2; blend.m_ucArraySize=3; blend.m_pkInterpArray=items;
-    items[2].raw=.9f;
+    items[2].m_fWeight=.9f;
     assert(!FnvBirthRate(&blend));
     items[1].m_spControllerInterpolator.m_pObject=scalar;
     items[2].m_spControllerInterpolator.m_pObject=&zero;
     items[1].m_fNormalizedWeight=items[2].m_fNormalizedWeight=.5f;
     assert(FnvBirthRate(&blend)==scalar);
-    blend.m_ucInterpCount=1; blend.m_ucSingleIdx=2; blend.m_pkSingleInterpolator=&zero;
+    items[1].m_fLastEvaluationTime=11;
+    items[2].m_fLastEvaluationTime=22;
+    items[1].m_fWeight=1; items[2].m_fWeight=3;
+    blend.NormalizeWeights(); // no dirty flag
+    assert(blend.FindHighestWeightIndex()==1 && blend.GetEvaluationTime(1)==11);
+    blend.m_uFlags=4;
+    blend.NormalizeWeights();
+    assert(blend.m_uFlags==0 && items[1].m_fNormalizedWeight==.25f);
+    assert(FnvBirthRate(&blend)==&zero && blend.GetEvaluationTime(2)==22);
+    items[0].m_spControllerInterpolator.m_pObject=scalar;
+    items[0].m_fWeight=4;
+    blend.m_ucInterpCount=3; blend.m_uFlags=4;
+    blend.NormalizeWeights();
+    assert(items[0].m_fNormalizedWeight==.5f && items[1].m_fNormalizedWeight==.125f);
+    assert(items[2].m_fNormalizedWeight==.375f && blend.FindHighestWeightIndex()==0);
+    items[0].m_spControllerInterpolator.m_pObject=nullptr;
+    blend.m_ucInterpCount=1; blend.m_ucSingleIdx=2; blend.m_pkSingleInterpolator=scalar;
+    blend.m_fSingleTime=31;
+    assert(FnvBirthRate(&blend)==scalar && blend.GetEvaluationTime(2)==31);
+    assert(blend.GetInterpolatorAt(1)==scalar && blend.GetEvaluationTime(1)==11);
+    blend.m_pkSingleInterpolator=&zero;
     assert(FnvBirthRate(&blend)==&zero && !zero.m_uiRefCount && !scalar->m_uiRefCount);
     items[1].m_spControllerInterpolator.m_pObject=items[2].m_spControllerInterpolator.m_pObject=nullptr;
+    BoolBlend visibility;
+    NiBoolInterpolator active;
+    assert(EmitterActiveInterpolator(&active)==&active);
+    assert(!EmitterActiveInterpolator(scalar) && !EmitterActiveInterpolator(&visibility));
+    visibility.m_ucInterpCount=1; visibility.m_ucSingleIdx=3;
+    visibility.m_pkSingleInterpolator=&active;
+    assert(EmitterActiveInterpolator(&visibility)==&active && !active.m_uiRefCount);
     delete scalar;
 }
 ''', native_allocator=True)
