@@ -13603,3 +13603,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: check the depth-three actor package initializer
   against the actual caller and related AI methods.
   Link log SHA256: 55af22c4018333ac045329b68f277920de013151db14034272e142d03af8987e.
+
+### 2026-12-29: Win32 actor package start record and linked reference
+
+* 00418B70 returns the inline 14h payload of extra 18h; 0041AD00
+  sets the rotation on creation but does not overwrite it on update.
+  00432770 compares the full payload. Use the same fields for copy,
+  save and reference reads (0056AD30/80/D0); preserve the virtual
+  +1F4 position fallback and +48 modification call. 00575770 only
+  writes X at +24. 0054CEE0 reads the first cell entry under lock.
+  0087EAE7 calls 00569B80 -> 0041E410, extra 51h, not enable parent.
+* The rebuilt activation child list exposed a struct/class mismatch.
+  Instantiate the five needed methods on the shared struct in BSCore.
+  All 255 combinations remain duplicate-free with unchanged sets,
+  combined 5,034 and Gamebryo 0/0. Nine units, Win32 package tests
+  /Od and /O2 also with strict allocator, cell scripts, CRT and RTTI
+  passed. Strict 3,020 inputs: 112,148 -> 112,123 unresolved, 141,607
+  -> 141,569 mentions. No additions or duplicates; startup unchanged
+  at 724. Still LNK1120. These are prerequisites, not a completed
+  00893340. Next: check shared startup numeric reads and package location
+  selection before enabling that initializer.
+  Link log SHA256: e110e62c198e8be7abda00bd53d357cdcefc62094d1cb2ab59df8027f88f5057.

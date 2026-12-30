@@ -308,6 +308,7 @@ from x86_bad_forms import bad_forms
 from x86_faction_start import faction_start
 from x86_progression_start import progression_start
 from x86_compile_nav import compile_nav
+from x86_package_start import package_start
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1789,6 +1790,7 @@ def port_source(source, relative, arch='x64'):
         result = faction_start(result, relative)
         result = progression_start(result, relative)
         result = compile_nav(result, relative)
+        result = package_start(result, relative)
     return result
 
 
