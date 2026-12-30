@@ -2,6 +2,27 @@
 from x86_doors import block, edit
 
 
+def reference_distance(text, path):
+    # 00572380: point minus data.Location, then the full three-axis length.
+    readers = {'include/Actor.h': 1, 'include/TESObjectREFR.h': 1,
+               'src/fallout/ai/highprocess.cpp': 12,
+               'src/fallout/ai/highprocess_rtti_variant.cpp': 2,
+               'src/fallout_shared/bgstalkingactivator.cpp': 1}
+    if path in readers:
+        return edit(text, 'GetLightLevelAtPoint(', 'GetDistanceFromPoint(', readers[path])
+    if path == 'src/fallout_shared/tesobjectrefr.cpp':
+        return text + '''
+// 00572380 -> 00439EF0 / 00457990. No virtual position read or light sampling.
+float TESObjectREFR::GetDistanceFromPoint(const NiPoint3& point)
+{
+    static_assert(offsetof(TESObjectREFR, data.Location) == 0x30);
+    const NiPoint3 delta = point - data.Location;
+    return delta.ComputeMagnitude();
+}
+'''
+    return text
+
+
 def station_path(text, path):
     if path == 'src/fallout_shared/pathfinding/teleportpath.cpp':
         return block(text, 'struct FUN_006f4990_shell : public PathingPath', 'struct Elem16\n',
