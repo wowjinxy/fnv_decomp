@@ -52,7 +52,8 @@ using Station = FalloutRadio::RadioStationState;
 using Receiver = FalloutRadio::RadioReceiver;
 Station::~RadioStationState() {}
 static_assert(sizeof(Receiver)==32 && offsetof(Receiver, flag1D)==0x1d);
-''', method(source(RADIO), 'void __cdecl FalloutRadio_SoundCompletionCallback('), r'''
+''', method(source(RADIO), 'FalloutRadio::RadioStationState::RadioStationState()'),
+        method(source(RADIO), 'void __cdecl FalloutRadio_SoundCompletionCallback('), r'''
 TESSound* DAT_011dd440;
 TESSound* select(Station* pStation) {
 ''', body[body.index('    TESSound* aData ='):body.index('    if (aDone || aTag || bVal)')],

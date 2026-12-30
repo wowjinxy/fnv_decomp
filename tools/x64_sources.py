@@ -356,6 +356,8 @@ from x86_radio_dialogue import radio_dialogue
 from x86_radio_receivers import radio_receivers
 from x86_media_playback import media_playback
 from x86_radio_selection import radio_selection
+from x86_radio_creation import radio_creation
+from x86_radio_activation import radio_activation
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1907,6 +1909,8 @@ def port_source(source, relative, arch='x64'):
         result = radio_receivers(result, relative)
         result = media_playback(result, relative)
         result = radio_selection(result, relative)
+        result = radio_creation(result, relative)
+        result = radio_activation(result, relative)
     return result
 
 

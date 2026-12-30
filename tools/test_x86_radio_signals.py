@@ -59,7 +59,8 @@ struct FalloutRadio {
     r'''
 };
 FalloutRadio::RadioStationState::~RadioStationState() {}
-''', method(extra, 'RadioReferenceData* ExtraDataList::GetRadioData()')]
+''', method(body, 'FalloutRadio::RadioStationState::RadioStationState()'),
+            method(extra, 'RadioReferenceData* ExtraDataList::GetRadioData()')]
     for sig in ('TESObjectREFR* TESObjectREFR::GetExteriorRadioReference()',
                 'float TESObjectREFR::GetRadioStationRange()', 'float TESObjectREFR::GetRadioStationStaticPercent()',
                 'RADIO_RANGE_TYPE TESObjectREFR::GetRadioRangeType()'):
@@ -139,6 +140,8 @@ int main() {
     assert(a.GetExteriorRadioReference() == &external && a.GetRadioStationRange() == 100.f);
     assert(a.GetRadioStationStaticPercent() == 50.f);
     Station sa{}, sb{};
+    sa.station.lastSignalPower = sa.station.signalPower = 0;
+    sb.station.lastSignalPower = sb.station.signalPower = 0;
     sa.form = &a;
     sb.form = &b;
     auto* pa = &sa;
@@ -190,6 +193,7 @@ int main() {
         };
         using C = FalloutRadio::RadioConversation;
         toggle(&C::SetShouldBePlaying, 1);
+        toggle(&C::SetJustTurnedOn, 2);
         toggle(&C::SetOutOfRange, 4);
         toggle(&C::SetPlayingSong, 8);
         toggle(&C::SetTransmitting, 0x10);
