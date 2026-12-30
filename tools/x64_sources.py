@@ -404,6 +404,7 @@ from x86_spline_data import spline_data
 from x86_spline_interpolators import spline_interpolators
 from x86_color_data import color_data
 from x86_color_interpolator import color_interpolator
+from x86_accum_math import accum_math
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -2004,6 +2005,7 @@ def port_source(source, relative, arch='x64'):
         result = spline_interpolators(result, relative)
         result = color_data(result, relative)
         result = color_interpolator(result, relative)
+        result = accum_math(result, relative)
     return result
 
 

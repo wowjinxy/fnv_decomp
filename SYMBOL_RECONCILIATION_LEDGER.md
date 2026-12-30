@@ -15565,3 +15565,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   547 -> 546. No additions or duplicates. Still LNK1120. Next: accumulated
   transform blend allocation, virtual slots and ownership.
   Link log SHA256: 2c2eaa9e5a3d9980164de3ef782813cf27c0a50f6a8a8e3066e1cd1c1f0bcfb7.
+
+### 2026-12-30: Win32 accumulated transform math (vap191)
+
+* Distinguish component inversion A385D0 and multiplication A38A00
+  from HierInvert A386A0 and HierApply A38830. The latter pair use
+  the conjugate / left rotation and reciprocal / product scale.
+  A39F60 uses the raw A2BCF0 product without A38560 normalization.
+* Two compiled callers contain the same 3 + 5 component calls and
+  2 + 7 hierarchical calls as the PC, plus two reference-frame reads.
+  Verified in-place inversion, invalid component writes, non-unit
+  rotations, multiplication order and scale in test_blend_stream
+  /Od and /O2, including a clean /O2 generation.
+* Five units. 109,742 -> 109,724 names (-18); 137,967 -> 137,947
+  mentions. 546 startup blockers, none added, no duplicates. 97 RTTI
+  descriptors, 3,020 inputs, CRT and standalone Gamebryo checks passed.
+  Still LNK1120. Next: A39700 accumulated transform loader and slots.
+  Link log SHA256: 544e932a6d74b3e316ad7b5daa3bb567cdeea3a9a2d57e2ee436ef5a9231c853.

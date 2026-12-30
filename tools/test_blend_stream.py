@@ -149,6 +149,9 @@ def run(reuse_headers, sources=None, mode='Od'):
         function(quaternion, 'static inline float isqrt_approx_in_neighborhood('),
         function(quaternion, 'void NiQuaternion::FastNormalize('),
         '#include "fnv_win32_quat_transform_view.inl"',
+        excerpt('src/fallout_shared/globalfunc.cpp', 'inline NiPoint3::NiPoint3(float fX', '{}'),
+        excerpt('src/fallout_shared/globalfunc.cpp', '#define M3_ROW_DOT_V(i)', '#undef M3_ROW_DOT_V'),
+        '#include "fnv_win32_quat_math.inl"',
         excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
     ]
     (OUT / 'blend_stream_bodies.inl').write_text(

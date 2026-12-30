@@ -1700,6 +1700,53 @@ void checkTransform()
     stream.m_pkIstr = nullptr;
 }
 
+void checkTransformMath()
+{
+    const auto approx = [](float a, float b) { return std::fabs(a - b) < 1.e-5f; };
+    NiQuatTransform a, b, inv;
+    a.m_kTranslate = 2.f; a.y = 4.f; a.z = 6.f;
+    a.m_kRotate = a.qw = std::sqrt(0.5f);
+    a.qy = a.qz = 0.f;
+    a.m_fScale = 2.f;
+    b.m_kTranslate = 1.f; b.y = 2.f; b.z = 3.f;
+    b.qy = 3.f; b.m_kRotate = b.qz = b.qw = 0.f;
+    b.m_fScale = 3.f;
+    const auto simple = a * b;
+    const auto hier = a.HierApply(b);
+    assert(simple.m_fScale == 6.f && hier.m_fScale == 6.f);
+    assert(simple.m_kTranslate == 3.f && simple.y == 6.f && simple.z == 9.f);
+    assert(approx(hier.m_kTranslate, -10.f) && approx(hier.y, 10.f) && approx(hier.z, 24.f));
+    // Z followed by X is not commutative. Both products are normalized.
+    for (auto* t : {&simple, &hier})
+        assert(t->m_kRotate == 0.f && approx(t->qy, a.qw) && approx(t->qz, a.qw) && t->qw == 0.f);
+    a.Invert(inv);
+    assert(inv.m_fScale == .5f && inv.qw == -a.qw && inv.m_kRotate == a.m_kRotate);
+    assert(inv.m_kTranslate == -2.f && inv.y == -4.f && inv.z == -6.f);
+    a.HierInvert(inv);
+    assert(approx(inv.m_kTranslate, -2.f) && approx(inv.y, 1.f) && approx(inv.z, -3.f));
+    b.Invert(b);
+    assert(b.qy == -3.f && b.y == -2.f && b.m_fScale == 1.f / 3.f);
+
+    NiMatrix3 frame;
+    NiQuatTransform missing;
+    missing.ReferenceFrame(b, frame);
+    assert(frame.m_pEntry[1][1] == -17.f); // raw conjugate, not a unit quaternion
+    a.ReferenceFrame(missing, frame);
+    assert(approx(frame.m_pEntry[1][0], 1.f));
+    missing.ReferenceFrame(a, frame);
+    assert(approx(frame.m_pEntry[1][0], -1.f));
+    missing.HierInvert(b);
+    assert(b.m_kTranslate == -FLT_MAX && b.qy == -FLT_MAX && b.m_fScale == -FLT_MAX);
+    assert(b.y == -2.f && b.z == -3.f && b.m_kRotate == 0.f);
+    b.m_kTranslate = 1.f;
+    const auto partial = a.HierApply(b);
+    assert(partial.qy == -FLT_MAX && partial.m_fScale == -FLT_MAX);
+    assert(partial.m_kTranslate == 3.f && partial.y == 2.f && partial.z == 3.f);
+    b.HierInvert(b);
+    assert(b.m_kTranslate == -1.f && b.y == 2.f && b.z == 3.f);
+    assert((a * missing).m_kTranslate == -FLT_MAX);
+}
+
 void checkRotation()
 {
     const float half = std::sqrt(0.5f);
@@ -1733,6 +1780,7 @@ int main()
     checkTransformStorage();
     checkTransformStream();
     checkTransformUpdates();
+    checkTransformMath();
     checkTreadStorage();
     checkTreadBlend();
     checkTreadTrack();
