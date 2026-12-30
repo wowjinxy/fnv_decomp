@@ -15242,3 +15242,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   no new diagnostic names or duplicates. Still LNK1120. Next: remaining
   blend factories; the tread helper still refers to DAT_0109697c.
   Link log SHA256: a1f64ccc1c2e11c359cb2eec4cac729949a44cd43900a6c9c3ea94e51ebb7dc4.
+
+### 2026-12-30: Win32 point blend loader (vap176)
+
+* Point3 table 0109A49C: bind the real A55A80 factory and the distinct
+  A4EAA0 -> A55A10 controller constructor. A55E60 reads three floats and
+  sets, but does not clear, the valid byte at +3C. A55EC0 compares XYZ
+  but not that byte. Use the same invalid vector at 011A9424 in path,
+  keyed-point and blend callers (three FF7FFFFF words, not the origin).
+  Verified emitted fields, type-chain and constructor references.
+* Six units compiled. Linked production blend harness /Od and /O2 passed
+  partial stream, clone, zero and invalid point, signed zero, NaN, single
+  and failed child, weighted updates and reference checks. 88 descriptors,
+  CRT, callbacks, pre-main and 14-provider Gamebryo checks passed. No
+  Bethesda archive edits. Strict 3,020-object link: 110,079 -> 110,056
+  unresolved (-23), 138,411 -> 138,379 mentions, 564 -> 563 startup
+  (NiBlendPoint3Interpolator_CreateObject). No additions or duplicates.
+  Still LNK1120. Next: A55470 quaternion factory and weighted rotations.
+  Link log SHA256: 397dd1f0c1aee32141f1ddc80540c64dd2d23ff527ca3b841f844ad0e13db16f.

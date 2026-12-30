@@ -11,6 +11,7 @@ from test_aabb_index import function
 from test_audio_core import selected_bodies
 from x64_sources import prepare_selected_tree
 from x86_blend_loaders import BLEND, BOOL, COPY, CTOR, FLOAT, MANAGER
+from x86_blend_point import POINT
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -41,7 +42,7 @@ def run(reuse_headers, sources=None, mode='Od'):
     libs = [BUILD / (name + '.lib') for name in providers]
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
-    units = (BLEND, CTOR, COPY, FLOAT, BOOL)
+    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER], 'x86')
     manager = (sources / MANAGER).read_text(encoding='latin1')

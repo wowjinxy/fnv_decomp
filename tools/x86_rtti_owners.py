@@ -45,6 +45,7 @@ OWNERS = {
         ('011f36fc', 'NiBlendInterpolator', 'NiInterpolator', None),
         ('011f3e58', 'NiBlendFloatInterpolator', 'NiBlendInterpolator', None),
         ('011f407c', 'NiBlendBoolInterpolator', 'NiBlendInterpolator', None),
+        ('011f406c', 'NiBlendPoint3Interpolator', 'NiBlendInterpolator', None),
         ('011f3740', 'NiKeyBasedInterpolator', 'NiInterpolator', None),
         ('011f4054', 'NiBoolData', 'NiObject', 'NiBoolData_ms_RTTI'),
         ('011f404c', 'NiBoolInterpolator', 'NiKeyBasedInterpolator', None),

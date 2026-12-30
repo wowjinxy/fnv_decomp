@@ -31,11 +31,13 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 
 #include "NiBlendFloatInterpolator.h"
 #include "NiBlendBoolInterpolator.h"
+#include "NiBlendPoint3Interpolator.h"
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
 
 NiObject* __cdecl CreateNiBlendFloatInterpolator();
 NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
+NiObject* __cdecl NiBlendPoint3Interpolator_CreateObject();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 NiObject* NiObject::Clone() { std::abort(); }
@@ -265,6 +267,15 @@ struct Sample final : NiInterpolator
     bool valid = true;
     unsigned registered = 0, collapsed = 0;
     explicit Sample(float value) : result(value) {}
+    bool UpdatePoint3(float t, NiObjectNET*, NiPoint3& value) override
+    {
+        time = t;
+        if (!valid) return false;
+        value.x = result;
+        value.y = -result;
+        value.z = 2.f * result;
+        return true;
+    }
     bool UpdateFloat(float t, NiObjectNET*, float& value) override
     {
         time = t;
@@ -332,6 +343,62 @@ void checkUpdates()
         assert(flag->RegisterStreamables(stream) && !a->registered && !b->registered);
     }
     assert(a->GetRefCount() == 1 && b->GetRefCount() == 1);
+}
+
+void checkPointBlend()
+{
+    NiStream stream;
+    NiPointer<NiObject> obj(NiBlendPoint3Interpolator_CreateObject());
+    auto* f = static_cast<NiBlendPoint3Interpolator*>(obj.m_pObject);
+    assert(f->GetRTTI() == &NiBlendPoint3Interpolator::ms_RTTI);
+    assert(f->InterpolatorIsCorrectType(f) && f->IsPoint3ValueSupported());
+    const auto& value = f->m_kPoint3Value;
+    assert(!f->m_bValidValue && value.x == -FLT_MAX && value.y == -FLT_MAX && value.z == -FLT_MAX);
+    auto positions = [](float x, float y, float z) {
+        auto bytes = blendPayload(true);
+        put(bytes, x); put(bytes, y); put(bytes, z);
+        return bytes;
+    };
+    for (const auto& record : {positions(-FLT_MAX, -FLT_MAX, 0.f), positions(0.f, 0.f, 0.f),
+                               positions(-FLT_MAX, -FLT_MAX, -FLT_MAX)})
+    {
+        transfer(stream, *f, record, false, record.size());
+        assert(f->m_bValidValue);
+        transfer(stream, *f, record, true, record.size());
+    }
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> result(f->MakeClone(process));
+    auto* clone = static_cast<NiBlendPoint3Interpolator*>(result.m_pObject);
+    assert(clone->m_bValidValue && clone->m_kPoint3Value.x == -FLT_MAX);
+    assert(clone->m_kPoint3Value.z == -FLT_MAX);
+    NiBlendPoint3Interpolator active(false, 0.f, 0);
+    NiBlendPoint3Interpolator other;
+    other.m_bValidValue = true;
+    assert(active.IsEqual(&other));
+    active.m_kPoint3Value.z = -0.f;
+    other.m_kPoint3Value.z = 0.f;
+    assert(active.IsEqual(&other));
+    other.m_kPoint3Value.z = NAN;
+    assert(!other.IsEqual(&other));
+
+    auto* a = new Sample(2);
+    auto* b = new Sample(6);
+    NiPoint3 out;
+    out.x = 99.f;
+    assert(active.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    assert(!active.UpdatePoint3(-FLT_MAX, nullptr, out) && out.x == 99.f && a->time == -1.f);
+    assert(active.UpdatePoint3(1.f, nullptr, out) && out.x == 2.f && !active.m_bValidValue);
+    a->valid = false;
+    assert(!active.UpdatePoint3(2.f, nullptr, out) && out.y == -FLT_MAX);
+    a->valid = true;
+    assert(active.AddInterpolatorItem(b, 3.f, 0, 1.f) == 1);
+    assert(active.UpdatePoint3(3.f, nullptr, out) && active.m_bValidValue);
+    assert(out.x == 5.f && out.y == -5.f && out.z == 10.f);
+    b->valid = false;
+    assert(active.UpdatePoint3(4.f, nullptr, out) && out.x == 2.f);
+    a->valid = false;
+    assert(!active.UpdatePoint3(5.f, nullptr, out) && !active.m_bValidValue && out.x == -FLT_MAX);
 }
 
 void checkChildClone()
@@ -492,6 +559,7 @@ int main()
     checkScalarStreams();
     checkUpdates();
     checkChildClone();
+    checkPointBlend();
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);

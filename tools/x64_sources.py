@@ -394,6 +394,7 @@ from x86_key_ranges import key_ranges
 from x86_float_interp import float_interp
 from x86_blend_weights import blend_weights
 from x86_blend_loaders import blend_loaders
+from x86_blend_point import blend_point
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1984,6 +1985,7 @@ def port_source(source, relative, arch='x64'):
         result = float_interp(result, relative)
         result = blend_weights(result, relative)
         result = blend_loaders(result, relative)
+        result = blend_point(result, relative)
     return result
 
 
