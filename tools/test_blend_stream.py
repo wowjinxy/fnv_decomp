@@ -71,6 +71,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         prepare_selected_tree(ROOT, sources, [
             *units, MANAGER, STORAGE, KEY, BASIS, QUAT, POSITION_INTERP, ANIM + 'niposkey_decls.h',
             ANIM + 'nirotdata.cpp', ANIM + 'nirotkey.cpp',
+            ANIM + 'nitransformdata.cpp',
         ], 'x86')
     # Exercise the full data owner and real streamed deep copy.
     callbacks = unit(OWNER)
@@ -121,7 +122,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         positions.append(f'    {{ int {first} = 1, {second} = {key_mode};')
         positions.extend(line for line in body.splitlines()
                          if line.strip().startswith(('int iVar1 =', 'unsigned int idx =')))
-        for op in ('Equal', 'Fill', 'Interpolate'):
+        for op in ('Equal', 'Fill', 'Interpolate', 'Insert'):
             positions.append(next(line for line in body.splitlines()
                                   if f'FnvKeys::registry.functions[FnvKeys::{op}]' in line))
         positions.append('    }')
@@ -151,13 +152,17 @@ def run(reuse_headers, sources=None, mode='Od'):
         function(callbacks, 'bool __cdecl EqualBezierPosition('),
         function(callbacks, 'bool __cdecl EqualTCBPosition('),
         excerpt('src/gamebryo2.2/corelibs/nimain/nitimecontroller.cpp', 'void __cdecl Object_DoNothing()\n', '{}'),
-        excerpt('tools/x64/fnv_position_insert.inl', 'void __cdecl NiBezPosKey_FillDerivedVals(', '\n}'),
+        '#include "fnv_position_insert.inl"',
+        excerpt('src/staging/blk_00a40000_o2.cpp', 'void __cdecl NiInterpScalar_AdjustBezier(float a0,', '\n}'),
+        excerpt(ANIM + 'niposkey.cpp', 'static const NiPoint3 defaultPosition', ';'),
+        function(unit(ANIM + 'niposkey.cpp'), 'NiPoint3 __cdecl GetKeyPosAtTime('),
         'static void RegisterTestPositions() {', *positions, '}',
         '#include "fnv_win32_rotation_io.inl"',
         '#include <fnv_asm_helpers.h>', '#include "fnv_win32_rotation_fill.inl"',
         unit(QUAT)[unit(QUAT).index('// @fnv 0x00a6dd50'):unit(QUAT).index('// @fnv 0x00a6e1f0')],
         function(unit('src/staging/blk_00a80000_o2.cpp'), 'NiQuaternion __cdecl NiQuaternion_Exp('),
         '#include "NiRotData.h"', '#include "fnv_win32_rotation_data.inl"',
+        '#include "NiTransformData.h"', '#include "fnv_win32_transform_data.inl"',
         excerpt(keys, 'static bool EqualRotationKey(', 'return EqualRotationKey(*apObjA, *apObjB);\n}'),
         excerpt(keys, 'bool NiBezRotKey_Equal(', 'key1->intermediate);\n}'),
         excerpt(keys, 'bool BezRotKeyEqual(', 'kB.controls[1]);\n}'),

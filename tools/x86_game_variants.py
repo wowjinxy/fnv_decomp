@@ -102,9 +102,22 @@ def game_variants(text, path):
         if path.endswith('_od.cpp'):
             return '#include "fnv_win32_magic_flags.h"\n' + text
         return text
+    if path == 'src/fallout_shared/settings/xgamesetting.cpp':
+        # 0096A610 calls 00470000. Its inline copy used to be emitted
+        # only by the unrelated NiTransformData viewer implementation.
+        return edit(text, 'void StrArr::AddFirstEmpty(char*& element)', '''unsigned int StrArr::SetAtGrow(unsigned int index, char*& element)
+{
+    if (index >= m_usMaxSize)
+        SetSize(index + m_usGrowBy);
+    SetAt(index, element);
+    return index;
+}
+
+void StrArr::AddFirstEmpty(char*& element)''')
     if path in ('src/fallout_shared/speedtree/bstreenode_o2_variant.cpp',
                 'src/staging/blk_00c80000_o2.cpp'):
-        # Use XGameSetting's 00C4C8D0, keeping the independent SetAtGrow.
+        # Use XGameSetting's 00C4C8D0 and 00470000.
+        text = edit(text, definition(text, 'inline unsigned int StrArr::SetAtGrow('), '')
         return edit(text, definition(text, 'inline unsigned int StrArr::Add(char*&'), '')
     if path == 'src/bsshader/bsshaderpplightingproperty.cpp':
         # 00B67380 clears array entries. Its local release-only body

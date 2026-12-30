@@ -15765,3 +15765,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   none added). LNK1120 remains. Next: A4E040 is registered by A2DACD
   and A2DC20 for NiKeyframeData and NiTransformData respectively.
   Link log SHA256: 8c3bff0cccd3033c55e4c358e148e32e64b0d798dfa3c517ff18bf8b584707ca.
+
+### 2026-12-30: Win32 NiKeyframeData and NiTransformData (vap202b)
+
+* PC A2DACD and A2DC20 register the same A4E040 factory. FB5120 initializes
+  011F3FBC under NiObject; vtable 01099004, 44-byte object. A4E5D0 reads
+  all keys before clamping each count to 65535. A4E270 releases nested
+  Euler float keys first. A4DF40 and A4E410 dispatch R/P/S rows 2/1/0.
+* First pass lost StrArr::SetAtGrow when the old viewer was retired.
+  Confirmed PC 96A610 -> 470000 -> 96AD30 / 96AE90. Moved its definition
+  to XGameSetting and removed the two spare inline copies. Verified one
+  compiled owner and both loader registrations across nine rebuilt units.
+* /Od, /O2 and freshly generated /O2 passed five key modes, byte transfers,
+  truncated reads, three-track deep copies and clips, final TCB coefficients,
+  repeated range insertion, storage handoff and a 65536-key input. Checked
+  103 RTTIs, all CRT outputs, Gamebryo 14 and both 3020-input sets.
+* Strict vs vap201: 109,506 -> 109,496 missing (-10, none added),
+  137,674 mentions, zero duplicates, startup 541 -> 540 (-1, none added).
+  Still LNK1120. Next: NiTransformInterpolator at A403F0, including its
+  A3FFD0 collapse calls and the related accumulated transform class.
+  Link log SHA256: 05b545a4d4dd52b585d7eb2c4c6ea834e74180242da0902322bfdb6834f8a149.

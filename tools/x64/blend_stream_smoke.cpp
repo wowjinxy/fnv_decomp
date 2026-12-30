@@ -492,6 +492,131 @@ void checkQuaternionInterpolator()
     std::puts("Win32 rotation interpolator: factory, cache, five ranges, clones and collapse passed");
 }
 
+void checkTransformData()
+{
+    assert(!NiStream::RegisterObjectLoader("NiKeyframeData", CreateTransformData));
+    assert(!NiStream::RegisterObjectLoader("NiTransformData", CreateTransformData));
+    NiStream stream;
+    stream.m_uiNifFileVersion = 0x14020007;
+    NiPointer<NiTransformData> data(static_cast<NiTransformData*>(CreateTransformData()));
+    assert(data->GetRTTI() == &NiTransformData::ms_RTTI);
+    Bytes empty(12, 0);
+    transfer(stream, *data, empty, true, 12);
+    for (unsigned mode : {1u, 2u, 3u, 4u, 5u})
+    {
+        Bytes record;
+        put(record, mode == 4 ? 1u : 2u);
+        put(record, mode);
+        if (mode == 4)
+        {
+            for (unsigned axis = 0; axis < 3; ++axis)
+            {
+                put(record, 2u);
+                put(record, 1u);
+                for (float v : {0.f, 0.f, 2.f, 1.f})
+                    put(record, v);
+            }
+        }
+        else for (float t : {0.f, 2.f})
+        {
+            for (float v : {t, 1.f, 0.f, 0.f, 0.f})
+                put(record, v);
+            if (mode == 3)
+                for (float v : {.1f, .2f, .3f})
+                    put(record, v);
+        }
+        put(record, 2u);
+        put(record, mode == 4 ? 1u : mode);
+        for (float t : {0.f, 2.f})
+        {
+            for (float v : {t, 3.f, t, 5.f})
+                put(record, v);
+            if (mode == 2 || mode == 3)
+                for (unsigned i = 0; i < (mode == 2 ? 6u : 3u); ++i)
+                    put(record, .25f);
+        }
+        put(record, 2u);
+        put(record, 1u);
+        for (float v : {0.f, 1.f, 2.f, 3.f})
+            put(record, v);
+        const unsigned length = unsigned(record.size());
+        transfer(stream, *data, record, false, length);
+        assert(data->m_usNumRotKeys == (mode == 4 ? 1 : 2) &&
+               data->m_usNumPosKeys == 2 && data->m_usNumScaleKeys == 2);
+        transfer(stream, *data, empty, false, 12);
+        transfer(stream, *data, record, true, length);
+        NiPointer<NiObject> owner;
+        data->ResolveObjectPointer(owner);
+        auto* twin = static_cast<NiTransformData*>(owner.m_pObject);
+        assert(twin && twin != data);
+        // TCB fill only computes outgoing coefficients for actual segments.
+        // PC equality still compares both final, non-serialized coefficients.
+        if (mode == 3)
+        {
+            for (auto* p : {data->m_pkPositionKeys, twin->m_pkPositionKeys})
+            {
+                auto& last = reinterpret_cast<TCBPositionKey*>(p)[1];
+                last.vectors[2] = last.vectors[3] = {};
+            }
+            auto& last = reinterpret_cast<TCBPositionKey*>(twin->m_pkPositionKeys)[1];
+            for (unsigned i : {2u, 3u})
+            {
+                last.vectors[i].x = 1;
+                assert(!data->IsEqual(twin));
+                last.vectors[i].x = 0;
+            }
+        }
+        assert(data->IsEqual(twin));
+        assert(twin->m_pkRotationKeys != data->m_pkRotationKeys && twin->m_pkPositionKeys != data->m_pkPositionKeys &&
+               twin->m_pkScaleKeyArray != data->m_pkScaleKeyArray);
+        ++twin->m_ucScaleSize;
+        assert(!data->IsEqual(twin));
+        --twin->m_ucScaleSize;
+        reinterpret_cast<FnvKeys::Linear*>(twin->m_pkScaleKeyArray)[1].value = 99;
+        assert(!data->IsEqual(twin));
+        NiPointer<NiTransformData> clip;
+        data->GetSequenceData(1, 2, clip);
+        assert(clip->m_usNumRotKeys == 1 && clip->m_usNumPosKeys == 1 && clip->m_usNumScaleKeys == 1);
+        assert(reinterpret_cast<FnvKeys::Linear*>(clip->m_pkScaleKeyArray)->time == 1);
+        assert(reinterpret_cast<A27760Data*>(clip->m_pkPositionKeys)->time == 1);
+        if (mode == 4)
+        {
+            auto* channels = reinterpret_cast<FnvKeys::EulerKey*>(clip->m_pkRotationKeys);
+            for (unsigned i = 0; i < 3; ++i)
+                assert(channels->counts[i] == 1 && static_cast<FnvKeys::Linear*>(channels->keys[i])->time == 1);
+        }
+        transfer(stream, *data, record, true, length);
+        if (mode == 1)
+        {
+            data->GuaranteeTimeRange(.25f, 1.75f);
+            assert(data->m_usNumRotKeys == 4 && data->m_usNumPosKeys == 4 && data->m_usNumScaleKeys == 4);
+            data->GuaranteeTimeRange(.25f, 1.75f);
+            assert(data->m_usNumRotKeys == 4 && data->m_usNumPosKeys == 4 && data->m_usNumScaleKeys == 4);
+        }
+        auto* scale = data->m_pkScaleKeyArray;
+        transfer(stream, *data, record, false, length - 1);
+        assert(data->m_pkScaleKeyArray == scale);
+    }
+    Bytes many(8, 0);
+    put(many, 65536u);
+    put(many, 1u);
+    for (unsigned i = 0; i < 65536; ++i)
+    {
+        put(many, float(i));
+        put(many, float(i + 1));
+    }
+    transfer(stream, *data, many, false, unsigned(many.size()));
+    assert(data->m_usNumScaleKeys == 65535 &&
+           reinterpret_cast<FnvKeys::Linear*>(data->m_pkScaleKeyArray)[65535].value == 65536.f);
+    auto* moved = data->m_pkScaleKeyArray;
+    data->SetScaleKeyStorage(nullptr, 0, NiAnimationKey::NOINTERP);
+    assert(!data->m_usNumScaleKeys && !data->m_pkScaleKeyArray && !data->m_ucScaleSize);
+    data->ReplaceScaleAnim(moved, 65535, NiAnimationKey::LINKEY);
+    NiStream::UnregisterObjectLoader("NiTransformData");
+    NiStream::UnregisterObjectLoader("NiKeyframeData");
+    std::puts("Win32 transform data: five modes, three channels, ownership, clipping, range and count passed");
+}
+
 void checkRotationData()
 {
     assert(NiStream::RegisterObjectLoader("NiRotData", NiRotData_CreateObject) == 0);
@@ -2383,6 +2508,7 @@ int main()
     checkRotationData();
     checkRotationSampling();
     checkQuaternionInterpolator();
+    checkTransformData();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

@@ -1,5 +1,6 @@
 // PC vtable 0109717C. Clone, registration and linking are inherited.
 #include "NiViewerStrings.h"
+#include "fnv_win32_track_ops.h"
 #include "NiRTTI.h"
 #include "fnv_win32_key_ranges.h"
 #include "fnv_win32_position_io.h"
@@ -84,14 +85,7 @@ void NiPosData::LoadBinary(NiStream& stream)
         keys = PositionOp<Read>(FnvKeys::Create, type)(stream, count);
         if (!keys)
             throw std::bad_alloc();
-        if (type == NiAnimationKey::BEZKEY)
-            PositionOp<void (__cdecl*)(BezierPositionKey*, unsigned, unsigned char)>(FnvKeys::Fill, type)(
-                reinterpret_cast<BezierPositionKey*>(keys), count, m_ucKeySize);
-        else if (type == NiAnimationKey::TCBKEY)
-            PositionOp<decltype(&NiTCBPosKey_FillDerivedVals)>(FnvKeys::Fill, type)(
-                reinterpret_cast<TCBPositionKey*>(keys), count, m_ucKeySize);
-        else
-            PositionOp<FnvKeys::Callback>(FnvKeys::Fill, type)(); // 00A29680
+        FnvTracks::FillPosition(type, keys, count, m_ucKeySize);
     }
     catch (...)
     {
@@ -123,22 +117,7 @@ bool NiPosData::IsEqual(NiObject* object) const
     auto* other = static_cast<const NiPosData*>(object);
     if (m_uiNumKeys != other->m_uiNumKeys || m_eType != other->m_eType || m_ucKeySize != other->m_ucKeySize)
         return false;
-    auto compare = [&](auto prototype) {
-        using Key = decltype(prototype);
-        auto equal = PositionOp<bool (__cdecl*)(Key, Key)>(FnvKeys::Equal, m_eType);
-        auto* left = reinterpret_cast<char*>(m_pkKeys);
-        auto* right = reinterpret_cast<char*>(other->m_pkKeys);
-        for (unsigned i = 0; i < m_uiNumKeys; ++i)
-            if (!equal(reinterpret_cast<Key>(left + i * m_ucKeySize),
-                       reinterpret_cast<Key>(right + i * m_ucKeySize)))
-                return false;
-        return true;
-    };
-    if (m_eType == NiAnimationKey::BEZKEY)
-        return compare(static_cast<const BezierPositionKey*>(nullptr));
-    if (m_eType == NiAnimationKey::TCBKEY)
-        return compare(static_cast<const TCBPositionKey*>(nullptr));
-    return compare(static_cast<void*>(nullptr));
+    return FnvTracks::EqualPosition(m_eType, m_uiNumKeys, m_ucKeySize, m_pkKeys, other->m_pkKeys);
 }
 
 // 00A49380

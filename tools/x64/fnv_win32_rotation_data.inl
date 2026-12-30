@@ -1,5 +1,6 @@
 // PC vtable 010984EC. Clone, registration and linking are inherited.
 #include "NiViewerStrings.h"
+#include "fnv_win32_track_ops.h"
 #include "NiRTTI.h"
 #include "fnv_win32_key_ranges.h"
 #include "fnv_key_equal.h"
@@ -110,27 +111,7 @@ bool NiRotData::IsEqual(NiObject* object) const
     auto* other = static_cast<const NiRotData*>(object);
     if (m_uiNumKeys != other->m_uiNumKeys || m_eType != other->m_eType || m_ucKeySize != other->m_ucKeySize)
         return false;
-    auto* left = reinterpret_cast<char*>(m_pkKeys);
-    auto* right = reinterpret_cast<char*>(other->m_pkKeys);
-    using namespace FnvRotationIO;
-    for (unsigned i = 0; i < m_uiNumKeys; ++i, left += m_ucKeySize, right += m_ucKeySize)
-    {
-        bool same;
-        if (m_eType == NiAnimationKey::TCBKEY)
-            same = RotationOp<decltype(&BezRotKeyEqual)>(FnvKeys::Equal, m_eType)(
-                *reinterpret_cast<const TCB*>(left), *reinterpret_cast<const TCB*>(right));
-        else if (m_eType == NiAnimationKey::BEZKEY)
-            same = RotationOp<decltype(&NiBezRotKey_Equal)>(FnvKeys::Equal, m_eType)(
-                reinterpret_cast<Bezier*>(left), reinterpret_cast<Bezier*>(right));
-        else if (m_eType == NiAnimationKey::EULERKEY)
-            same = RotationOp<bool (__cdecl*)(const void*, const void*)>(FnvKeys::Equal, m_eType)(left, right);
-        else
-            same = RotationOp<decltype(&Object_ForwardCall_00a2d680)>(FnvKeys::Equal, m_eType)(
-                reinterpret_cast<Linear*>(left), reinterpret_cast<Linear*>(right));
-        if (!same)
-            return false;
-    }
-    return true;
+    return FnvTracks::EqualRotation(m_eType, m_uiNumKeys, m_ucKeySize, m_pkKeys, other->m_pkKeys);
 }
 
 // 00A484C0
