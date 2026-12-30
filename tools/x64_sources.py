@@ -342,6 +342,7 @@ from x86_script_locals import script_locals
 from x86_radio_stations import radio_stations
 from x86_pending import pending_references
 from x86_radio_signals import radio_signals
+from x86_radio_playback import radio_playback
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1879,6 +1880,7 @@ def port_source(source, relative, arch='x64'):
         result = radio_stations(result, relative)
         result = pending_references(result, relative)
         result = radio_signals(result, relative)
+        result = radio_playback(result, relative)
     return result
 
 

@@ -61,8 +61,10 @@ FalloutRadio::RadioStationState::~RadioStationState() {}
                 'float TESObjectREFR::GetRadioStationRange()', 'float TESObjectREFR::GetRadioStationStaticPercent()',
                 'RADIO_RANGE_TYPE TESObjectREFR::GetRadioRangeType()'):
         code.append(method(ref, sig))
-    code.append(body[body.index('static_assert(offsetof(FalloutRadio::RadioStationState, station)'):
+    code.append(body[body.index('static_assert(offsetof(FalloutRadio::RadioConversation, lastSignalPower)'):
                      body.index('class SettingString\n')])
+    assert 'pStation->station.SetLastSignalPower(pStation->station.GetSignalPower());' in body
+    assert 'aTmp = pStation->station.GetLastSignalPower();' in body
     code.append(r'''
 using Station = FalloutRadio::RadioStationState;
 int scans, updates, sounds, messages, tunes;
@@ -131,9 +133,46 @@ int main() {
     DAT_011dd554.AddTail(pa);
     DAT_011dd554.AddTail(pb);
     auto& state = sa.station;
+    for (unsigned bits = 0; bits < 512; ++bits) {
+        const unsigned initial = 0xFA123400u | bits;
+        state.signalFlags = initial;
+        assert(state.ShouldBePlaying() == !!(bits & 1));
+        assert(state.IsOutOfRange() == !!(bits & 4));
+        assert(state.IsPlayingSong() == !!(bits & 8));
+        assert(state.FalloutRadio_StationState_IsTransmitting() == !!(bits & 0x10));
+        assert(state.IsFlag20Set() == !!(bits & 0x20));
+        assert(state.IsFlag80Set() == !!(bits & 0x80));
+        assert(state.IsFlag100Set() == !!(bits & 0x100));
+        auto toggle = [&](void (FalloutRadio::RadioConversation::*fn)(bool), unsigned mask) {
+            state.signalFlags = initial;
+            (state.*fn)(true);
+            (state.*fn)(true);
+            assert(state.signalFlags == (initial | mask));
+            (state.*fn)(false);
+            (state.*fn)(false);
+            assert(state.signalFlags == (initial & ~mask));
+        };
+        using C = FalloutRadio::RadioConversation;
+        toggle(&C::SetShouldBePlaying, 1);
+        toggle(&C::SetOutOfRange, 4);
+        toggle(&C::SetPlayingSong, 8);
+        toggle(&C::SetTransmitting, 0x10);
+        toggle(&C::FalloutRadio_StationState_SetContBroadcast, 0x20);
+        toggle(&C::SetFlag40, 0x40);
+        toggle(&C::SetFlag80, 0x80);
+        toggle(&C::SetFlag100, 0x100);
+    }
     state.signalFlags = 0xCAFE0101;
-    state.reserved10 = 0x65;
     state.reserved12 = 0xA195;
+    for (unsigned i = 0; i < 256; ++i) {
+        state.SetLastSignalPower(static_cast<unsigned char>(255 - i));
+        state.SetSignalPower(static_cast<unsigned char>(i));
+        assert(state.GetLastSignalPower() == 255 - i);
+        state.SetLastSignalPower(state.GetSignalPower());
+        assert(state.GetSignalPower() == i && state.GetLastSignalPower() == i);
+        assert(state.signalFlags == 0xCAFE0101 && state.reserved12 == 0xA195);
+    }
+    state.lastSignalPower = 0x65;
     state.SetSignalPower(219);
     state.SetOutOfRange(true);
     assert(state.signalFlags == 0xCAFE0105 && state.signalPower == 219);
@@ -148,7 +187,7 @@ int main() {
     FalloutRadio::UpdateStations(true);
     assert(scans == 1 && updates == 4 && !DAT_011a179c && !sounds && !messages);
     assert(state.signalPower == 50 && state.signalFlags == 0xCAFE0101);
-    assert(state.reserved10 == 0x65 && state.reserved12 == 0xA195);
+    assert(state.lastSignalPower == 0x65 && state.reserved12 == 0xA195);
     // The second station keeps the first station's 50 percent override.
     assert(sb.station.signalPower == 25);
     pending = true;

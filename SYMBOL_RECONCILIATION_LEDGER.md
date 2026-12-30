@@ -14716,3 +14716,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   This expands the trace, not a launch test. Next: station state, string
   formatting, playback and pathing dependencies behind that update.
   Link log SHA256: df60ad3a31f92a9fe801bdbb2cefa3e02a40f181ae6fbc7a953620ab7602552f.
+
+### 2026-12-30: Win32 radio playback, previous signal strength and flags (vap114)
+
+* Use the same +04 station record for 00834260, 00832240 and 008331C0.
+  Verify 20/4/14 ordered state and clock calls against the PC. 00824060
+  reads +11, 00632D20 writes +10 and 00833C20 returns +10, all as
+  bytes (not Boolean). Preserve the 32-bit flags at +14, list at
+  station +1C, and separate local types for unported conversation calls.
+* 17 new method bodies; both radio variants retain their prior external
+  definitions and instruction bytes at existing methods. Verified mask
+  constants and stack cleanup. /Od and /O2 passed all 256 byte values,
+  512 flag combinations, repeated writes, synchronization and queue tests.
+  No modular member changed. Standalone Gamebryo, 3,020 inputs, RTTI and
+  CRT/callback checks passed.
+* Strict LNK1120: 111,282 -> 111,254 unresolved, 140,420 mentions, no
+  additions or duplicates. Startup 690 -> 679 (12 removed; the existing
+  GetSynchTime now reachable). Separate its menu-node callers before
+  connecting the audio timer at 0063D040.
+  Link log SHA256: ae7ca8999cdb5de3ca6231c900fedd5b1d23affe71330c4c6db0f1d25cd5a1df.
