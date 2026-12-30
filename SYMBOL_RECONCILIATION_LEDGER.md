@@ -14008,3 +14008,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120; no launch or live input test. Next: normal cursor owner
   and frame save dispatcher dependencies.
   Link log SHA256: dcd0a3a3e3062b68b1556bbadf12f875dc829b35ddea16621beca81fb6ff28ee.
+
+### 2026-12-29: Win32 scene cursor and application culling
+
+* 00703080 checks UI readiness before calling 007151B0. Read and set
+  local translation at +58, re-fetch the model for 00A59C60 and again
+  to clear culling. Match 00439090 (NOT point equality), cache before
+  applying trait FAD depth, and preserve the separate stale-target path.
+  Mode checks the low byte; FA3 uses signed Tile::Set(int,int).
+* 00450F90: emit NiAVObject::SetAppCulled in the tile3d owner. The 93
+  existing calls in 19 objects agree with PC sites, including two mixed
+  node/base callers. Both SetBit(bool,unsigned) bodies match 0043B370;
+  keep the NiNode overload separate. Five Win32 objects rebuilt, BSMenu
+  rearchived (30 members); all 255 subsets and 22-library union unchanged
+  (5,137 / 5,030), zero duplicates. Gamebryo 0/0, CRT and RTTI passed.
+* /Od and /O2 passed distinct model lookups, controller override, repeated
+  coordinates, target conversion, flags, mouse, UI, rendered selection,
+  sky roots and translation. Isolated tests only. Strict 3,020 inputs:
+  111,925 -> 111,917 unresolved, 141,281 -> 141,251 mentions, 660 -> 659
+  startup blockers, none added, zero duplicates. Still LNK1120.
+  Next: live console visibility and its manager, then frame save dispatch.
+  Link log SHA256: bb62ffa4c787089ee515e8480da41adec055a26e3a7ce66a19e05f99ba8827ad.

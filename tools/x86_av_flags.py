@@ -27,6 +27,11 @@ CALLS = {
 
 
 def av_flags(text, path):
+    if path == 'src/bsmenu/tile3d.cpp':
+        # 00450F90. This unit already owns the exact SetBit(bool, unsigned)
+        # implementation. Emit the base method even with no local AV call.
+        return edit(text, 'inline void NiAVObject::SetAppCulled(bool val)',
+                    'void NiAVObject::SetAppCulled(bool val)')
     if path not in CALLS:
         return text
     if path == OWNER:
