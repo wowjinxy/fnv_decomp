@@ -27,6 +27,7 @@ OWNERS = {
         ('012043e4', 'BSNodeReferences', 'NiObject', None),
     ),
     'global_object_initializers_o2': (
+        ('012027d0', 'NiPSysModifier', 'NiObject', None),
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
         ('011f4280', 'NiAVObject', 'NiObjectNET', None),
         ('011f4418', 'NiObject', None, None),

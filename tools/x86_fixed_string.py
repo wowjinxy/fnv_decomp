@@ -24,6 +24,7 @@ INLINE_ASSIGNMENTS = {
     MAIN + 'nitexturingproperty.cpp',
 }
 COPY_USERS = {
+    'src/gamebryo2.2/corelibs/niparticle/nipsysmodifier.cpp',
     'src/fallout/ai/actor.cpp', 'src/fallout_shared/globalfunc.cpp',
     'src/fallout_shared/tesanimgroup.cpp', RENDER + 'nid3dhlslpixelshader.cpp',
     MAIN + 'nigpuprogramcache.cpp', MAIN + 'nimaterial.cpp',
