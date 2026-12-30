@@ -15422,3 +15422,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo link passed; both input manifests intact. No archive changes.
   Still LNK1120. Next: native spline interpolator loaders and parent methods.
   Link log SHA256: a4c1820ffc6ab3a7c127b357741d1ea64522ce2ffe0b6342bbf79eca60bc19f0.
+
+### 2026-12-30: Win32 scalar spline loaders and mapped basis clones (vap184)
+
+* 0109AE8C/010997F4/01099B2C: 64-slot abstract parent and two real
+  scalar tracks. Six pure slots; degree returns 3 for channel zero,
+  handles are full words with a 0xffff sentinel. A57D60 checks the incoming
+  range; A57E90 returns true early on matching times after parent equality.
+  Preserve both PC behaviors. A57FD0 shares data, maps the basis via
+  A5D3F0 and leaves the clone time cache cold. This is distinct from
+  A5D2C0, which processes a finished clone.
+* A50AD0/A51620 load through typed NiStream registrations 19/16.
+  Removed the stale factory and copy adapters from staging; retained
+  A52D20 and bound the transform channel methods without replacing
+  the still-unresolved transform constructor. 13 rebuilt units.
+* /Od and /O2 Win32 runtime: real factories, null handles, range sentinels,
+  exact streams and compact scalar-pair transfer, truncated input, slot
+  widths, normalized sampling, cache hits, stream registration, shared
+  data and clone-map reuse, reference balance and equality.
+  Freshly generated headers and /O2 also passed.
+* Both 3,020-input manifests, CRT, 95 descriptors, callbacks, pre-main
+  and 14-provider Gamebryo passed. No Bethesda archive changes.
+  Strict 109,908 -> 109,878 (-30), mentions 138,181 -> 138,136,
+  startup 556 -> 554 (both float factories); zero additions or duplicates.
+  Still LNK1120. Next: point3 loaders A50840/A513C0 and their A50680 copy.
+  Link log SHA256: 39eec74da0430f3444346815b145db5d4621e01614ec5f2cf1f1f86278495b7e.

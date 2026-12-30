@@ -21,6 +21,7 @@ from x86_tread_track import TRACK, COPY as TRACK_COPY, LOAD as TRACK_LOAD
 from x86_interpolator import KEYED
 from x86_float_interp import KEY
 from x86_spline_data import DATA as SPLINE, BASIS, COMPUTE
+from x86_spline_interpolators import INTERP, FLOAT as SPLINE_FLOAT, COMPACT as SPLINE_COMPACT
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -53,7 +54,8 @@ def run(reuse_headers, sources=None, mode='Od'):
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
     units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE,
-             TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE)
+             TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE,
+             INTERP, SPLINE_FLOAT, SPLINE_COMPACT)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS], 'x86')
     # The basis unit also contains a color interpolator and an unrelated

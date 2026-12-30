@@ -44,6 +44,9 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "fnv_win32_float_key.h"
 #include "blend_key_bodies.inl"
 #include "NiBSplineData.h"
+#include "NiBSplineCompFloatInterpolator.h"
+NiObject* __cdecl NiBSplineFloatInterpolator_CreateObject();
+NiObject* __cdecl NiBSplineCompFloatInterpolator_CreateObject();
 #include "spline_basis_bodies.inl"
 
 NiObject* __cdecl NiBSplineData_CreateObject();
@@ -110,6 +113,7 @@ struct Payload final : NiBinaryStream
 {
     Bytes bytes;
     unsigned limit;
+    unsigned pairedFloats = 0;
     Payload(const Bytes& record, bool write, unsigned length)
         : bytes(record), limit(length)
     {
@@ -132,12 +136,13 @@ struct Payload final : NiBinaryStream
     unsigned available(unsigned n, unsigned* width, unsigned count)
     {
         assert(count == 1 && width && (*width == 1 || *width == 2 || *width == 4));
+        if (n == 8 && *width == 4) ++pairedFloats;
         assert(GetPosition() <= limit && n % *width == 0);
         return (std::min)(n, limit - GetPosition());
     }
 };
 
-void transfer(NiStream& stream, NiObject& object, const Bytes& record, bool write, unsigned length,
+unsigned transfer(NiStream& stream, NiObject& object, const Bytes& record, bool write, unsigned length,
               bool shortScalar = false)
 {
     Payload payload(record, write, length);
@@ -157,6 +162,7 @@ void transfer(NiStream& stream, NiObject& object, const Bytes& record, bool writ
     assert(payload.GetPosition() == length && payload.bytes.back() == 0xa5);
     if (write)
         assert(std::memcmp(payload.bytes.data(), record.data(), length) == 0);
+    return payload.pairedFloats;
 }
 
 // PC 0xA37EC0: one active entry, one hole. Slot count and active count
@@ -829,6 +835,109 @@ void checkSplineData()
     std::puts("Win32 spline: clamped cubic weights, cache, clone, float/compact streams and releases passed");
 }
 
+void checkScalarSpline(bool compressed)
+{
+    NiStream input;
+    auto* data = new NiBSplineData;
+    auto* basis = new NiBSplineBasisData;
+    assert(input.RegisterSaveObject(data) && input.RegisterSaveObject(basis));
+    basis->GetBSplineBasis().m_iNumControlPoints = 4;
+    Bytes controls;
+    put(controls, 5u);
+    for (float v : {90.f, 0.f, 2.f, 4.f, 6.f}) put(controls, v);
+    put(controls, 5u);
+    for (short v : {123, -32767, -32767, 32767, 32767}) put(controls, v);
+    transfer(input, *data, controls, false, controls.size());
+
+    auto factory = compressed ? NiBSplineCompFloatInterpolator_CreateObject : NiBSplineFloatInterpolator_CreateObject;
+    NiPointer<NiObject> obj(factory());
+    auto* track = static_cast<NiBSplineFloatInterpolator*>(obj.m_pObject);
+    NiBSplineInterpolator* base = track;
+    assert(base->IsFloatValueSupported() && !base->IsTransformValueSupported());
+    assert(base->IsCompressed() == compressed && base->GetChannelCount() == 1);
+    assert(base->GetDimension(0) == 1 && !base->GetDimension(1));
+    assert(base->GetDegree(0) == 3 && !base->GetDegree(1));
+    assert(base->GetChannelPosed(0) && !base->GetChannelPosed(1));
+    assert(base->GetControlPointHandle(0) == 0xffff && !base->GetControlPointCount(0));
+    assert(!base->CloneForTimeRange(0.f, 1.f));
+    assert(base->m_fStartTime == FLT_MAX && base->m_fEndTime == -FLT_MAX);
+    if (compressed)
+    {
+        auto* comp = static_cast<NiBSplineCompFloatInterpolator*>(track);
+        assert(comp->GetRTTI() == &NiBSplineCompFloatInterpolator::ms_RTTI);
+        assert(comp->m_afCompScalars[0] == FLT_MAX && comp->m_afCompScalars[1] == FLT_MAX);
+    }
+    else
+        assert(track->GetRTTI() == &NiBSplineFloatInterpolator::ms_RTTI);
+
+    Bytes record;
+    put(record, 2.f); put(record, 6.f);
+    put(record, 0u); put(record, 1u);
+    put(record, 13.f); put(record, 1u);
+    if (compressed) { put(record, 10.f); put(record, 2.f); }
+    for (bool write : {false, true})
+        assert(transfer(input, *track, record, write, record.size()) == unsigned(compressed));
+    assert(base->m_spData.m_pObject == data && base->m_spBasisData.m_pObject == basis);
+    assert(data->GetRefCount() == 2 && basis->GetRefCount() == 2);
+    float first = FLT_MAX, last = -FLT_MAX;
+    base->GetInterpolatorTimeRange(first, last);
+    assert(first == 0.f && last == 0.f);
+    base->GetInterpolatorTimeRange(first, last);
+    assert(first == 2.f && last == 6.f);
+    assert(base->GetAllocatedSize(0) == (compressed ? 8u : 16u) && !base->GetAllocatedSize(1));
+    assert(base->GetControlPointCount(0) == 4 && !base->GetControlPointCount(1));
+    assert(!base->GetChannelPosed(0));
+    base->SetControlPointHandle(42, 1);
+    assert(base->GetControlPointHandle(1) == 0xffff && base->GetControlPointHandle(0) == 1);
+    base->SetControlPointHandle(0xffff, 0);
+    float out = 0.f;
+    assert(base->UpdateFloat(4.f, nullptr, out) && out == 13.f);
+    base->SetControlPointHandle(1, 0);
+    assert(base->UpdateFloat(4.f, nullptr, out) && out == 13.f); // cache wins
+    assert(base->UpdateFloat(2.f, nullptr, out) && out == (compressed ? 8.f : 0.f));
+    assert(base->UpdateFloat(4.f, nullptr, out) && out == (compressed ? 10.f : 3.f));
+    assert(base->UpdateFloat(6.f, nullptr, out) && out == (compressed ? 12.f : 6.f));
+    {
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> copy(base->MakeClone(process));
+        auto* dest = static_cast<NiBSplineFloatInterpolator*>(copy.m_pObject);
+        auto* clonedBasis = dest->m_spBasisData.m_pObject;
+        assert(map.allocated == 2 && map.entries[0].m_val == dest && map.entries[1].m_val == clonedBasis);
+        assert(dest->m_fLastTime == -FLT_MAX && dest->m_fFloatValue == out && base->IsEqual(dest));
+        assert(dest->m_spData.m_pObject == data && data->GetRefCount() == 3);
+        assert(clonedBasis && clonedBasis != basis && clonedBasis->GetRefCount() == 1);
+        NiPointer<NiObject> next(base->MakeClone(process));
+        auto* other = static_cast<NiBSplineFloatInterpolator*>(next.m_pObject);
+        assert(map.allocated == 2 && other->m_spBasisData.m_pObject == clonedBasis);
+        assert(clonedBasis->GetRefCount() == 2 && data->GetRefCount() == 4);
+        assert(other->UpdateFloat(2.f, nullptr, out) && out == (compressed ? 8.f : 0.f));
+        assert(basis->GetBSplineBasis().m_fLastTime == 1.f);
+        dest->m_fEndTime = 7.f;
+        assert(!base->IsEqual(dest));
+        dest->m_fEndTime = 6.f;
+        dest->m_spData = static_cast<NiBSplineData*>(nullptr);
+        assert(base->IsEqual(dest));
+        dest->m_kFloatCPHandle = 2;
+        assert(!base->IsEqual(dest));
+        if (compressed)
+        {
+            dest->m_kFloatCPHandle = 1;
+            static_cast<NiBSplineCompFloatInterpolator*>(dest)->m_afCompScalars[1] = -2.f;
+            assert(!base->IsEqual(dest));
+        }
+    }
+    assert(data->GetRefCount() == 2 && basis->GetRefCount() == 2);
+    for (unsigned length : {3u, 10u, 15u, 17u, unsigned(record.size()-1)})
+    {
+        NiPointer<NiObject> partial(factory());
+        transfer(input, *partial.m_pObject, record, false, length);
+    }
+    NiStream output;
+    assert(track->RegisterStreamables(output) && !track->RegisterStreamables(output));
+    assert(output.GetLoadedObject(0) == track && output.GetLoadedObject(1) == data && output.GetLoadedObject(2) == basis);
+}
+
 void checkTreadTrack()
 {
     NiStream input;
@@ -1185,6 +1294,9 @@ int main()
     checkTreadTrack();
     checkSplineBasis();
     checkSplineData();
+    checkScalarSpline(false);
+    checkScalarSpline(true);
+    std::puts("Win32 spline tracks: scalar and compact links, sampling, channels and clone map passed");
     std::puts("Win32 tread blend: phase, partial samples, clone, stream and storage passed");
     checkLegacy();
     checkAccumulated(false);
