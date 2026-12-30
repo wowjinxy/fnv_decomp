@@ -14498,3 +14498,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,682 mentions, 0 duplicates. Startup 604 -> 599 (-5, none added).
   Still LNK1120. Next: ownership and faction checks below package doors.
   Link log SHA256: 6d8e022c431ae27ba7a67312ea87bd02883748c06c9d4189c66ed74a20964319.
+
+### 2026-12-30: Win32 actor faction membership below package ownership (vap102)
+
+* 008B8E90 combines base data +30/list +2C with changes (extra 5E).
+  Restore 0047EBF0 on TESActorBaseData instead of casting it to an unrelated
+  extra. Base skips null entries. 00437010 and 00437080 stop at null and
+  use signed rank >=0 and ==-1 respectively. Nine verified calls in actor,
+  perception, VATS, music, conditions and ownership now request Actor::HasFaction
+  with TESFaction*. Callers retain matching instruction bytes.
+* Eight units, test_x86_actor_factions /Od and /O2 passed all signed byte ranks,
+  null entries, missing lists and conflicting entries. No modular changes.
+  Standalone Gamebryo, 60 RTTI descriptors, CRT owners and startup checks passed.
+* Strict 3,020 inputs: 111,489 -> 111,474 unresolved (-15, none added),
+  140,664 mentions, zero duplicates, 599 startup unchanged. Still LNK1120.
+  Next: the ownership check at 005785E0 and its rank/global fallbacks.
+  Link log SHA256: ffd1ffae4fc3ddf7a3c67b014149e25a3828598db8d31dffb00fc967feda247a.
