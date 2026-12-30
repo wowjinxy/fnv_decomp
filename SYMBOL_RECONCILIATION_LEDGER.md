@@ -13820,3 +13820,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   retired it; tesscriptfunctions.cpp remains. The real process
   manager is still a blocker. Do not use the four-byte placeholder.
   Link log SHA256: 2ee3a22410c5bf74ae709b9e015a9331a976f1bda84e60a4f431e68f8cd05772.
+
+### 2026-12-29: Win32 world camera and shader FOV
+
+* OnIdle at 0086EB60 reads VATS +8. Only mode 4 skips the camera
+  update; shader FOV is read again before 00B54000. Use the scene
+  camera (006629F0), not its parent. Both 00872B5B/76 calls also
+  read 011DEA3C. The named +670 getter emitted the exact 20 PC bytes
+  at 00710AB0. Verified both widened doubles 01023128/010AD6D8 and
+  initial scale 011ADCC8 against PC bytes in the rebuilt shader object.
+* /Od and /O2 passed modes 3/4/5, changed player between reads, 0,
+  60, 75, 105 degrees, viewport and VATS. All 255 Bethesda links
+  duplicate-free, 128 improved. Eight archives 5,140 -> 5,137,
+  plus 14 Gamebryo providers 5,033 -> 5,030; standalone 0/0.
+  CRT and RTTI passed. Strict 3,020 objects, 112,058 -> 112,046
+  unresolved, 141,475 -> 141,449 mentions and 689 -> 682 startup;
+  nothing added, zero duplicates. Still LNK1120. The timer and
+  earlier scene advance aliases remain to audit; no render claimed.
+  Link log SHA256: e4d303138cae2e7c0c6bdb5cb8178488ce2f6730e293e317d65648a276b3e0c4.
