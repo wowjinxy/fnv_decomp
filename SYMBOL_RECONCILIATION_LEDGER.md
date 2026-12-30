@@ -13624,3 +13624,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   00893340. Next: check shared startup numeric reads and package location
   selection before enabling that initializer.
   Link log SHA256: e110e62c198e8be7abda00bd53d357cdcefc62094d1cb2ab59df8027f88f5057.
+
+### 2026-12-29: Win32 startup - gamma, menu fade and display initialization
+
+* 004DC2D0 and 00A1D910 compare against the read-only double zero
+  at 01012060. Only these two _gModifierZero users left the queue;
+  44 full-link mentions remain. 004DC300, 0087006B and 004DCF05
+  use one dirty byte, with distinct renderer and shader gamma floats.
+* 004DE197 calls 004DD2C0. Use the checked 2Ch display and 18h SLS
+  records, the 01189484..98 defaults, USER32 EnumDisplayDevicesA
+  and KERNEL32 FreeLibrary. Failure text goes to CRT stdout as in
+  00EC9D4A. Verified /Od and /O2 also with native allocation: gamma,
+  fade, missing driver, no primary, failed query, disabled SLS, 3x1
+  and portrait. Driver responses simulated; no live display test.
+* Four units, BSMenu rebuilt. All 255 combinations duplicate-free;
+  combined 5,034; Gamebryo 0/0. RTTI, CRT passed. Strict 3,020
+  inputs: 112,123 -> 112,110 unresolved; 141,569 -> 141,552
+  mentions; 724 -> 713 startup, no additions or duplicates. Still
+  LNK1120. Next: verify wind data and rotation against PC routines.
+  Link log SHA256: 00ef6cf0a727020e7a4c87b6537de1055e449cc318f46f6e8978cc193618b407.
