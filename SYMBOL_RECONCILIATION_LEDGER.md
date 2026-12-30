@@ -15280,3 +15280,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Still LNK1120. No Bethesda archive changes. Next:
   A55FF0 color blend loader; keep the four-float data types distinct.
   Link log SHA256: 7b2b1b109781c543610c2847ba396cd9728c24f8353e5dd7f78b9947bea4fdde.
+
+### 2026-12-30: Win32 RGBA blend loader (vap178)
+
+* A55FF0 / 0109A58C: register the color factory and 011F4074 descriptor.
+  Use the 0x44 controller constructor at A55F80 from A4FA70. Slots 36,
+  45 and 57 dispatch update, color support and the child query. Share
+  the four -FLT_MAX words at 011A9430 as one NiColorA. A56460 sets
+  validity even for an alpha-only difference, without clearing it on
+  a subsequent sentinel. A56040 writes four floats without snapping.
+* A56090 copies color and validity; A564A0 compares color after the
+  parent check. A37510 skips managed children and A370A0 initializes
+  just their pointers. Compare the clone's managed stream bytes, not
+  unused slot weights. Test equality separately on empty arrays.
+* Six units compiled. Checked generated slots, 90 RTTI owners, CRT,
+  callbacks, pre-main, standalone 14-provider Gamebryo link and both
+  /Od and /O2 blend and particle color tests. Covered sentinel reuse,
+  tiny values, viewer output, invalid time and failed/weighted updates.
+  Strict 3,020-object link: 110,045 -> 110,016 unresolved (-29),
+  138,362 -> 138,323 mentions; startup 562 -> 561 (CreateBlendColorInterpolator).
+  No additions or duplicates; still LNK1120. No Bethesda archive changes.
+  Next: verify transform blend registration, including accumulated and
+  tread variants, against their separate PC tables.
+  Link log SHA256: 74939ec5b56078b540840794f0a63367f0f7f52f6570bbb0539ef0a483e186f1.

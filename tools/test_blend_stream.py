@@ -14,6 +14,7 @@ from x64_sources import prepare_selected_tree
 from x86_blend_loaders import BLEND, BOOL, COPY, CTOR, FLOAT, MANAGER
 from x86_blend_point import POINT
 from x86_blend_rotation import ROTATION
+from x86_blend_color import COLOR, COLOR_IO
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -45,7 +46,7 @@ def run(reuse_headers, sources=None, mode='Od'):
     libs = [BUILD / (name + '.lib') for name in providers]
     if not all(lib.is_file() for lib in libs):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
-    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION)
+    units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER], 'x86')
     manager = (sources / MANAGER).read_text(encoding='latin1')
@@ -67,8 +68,19 @@ def run(reuse_headers, sources=None, mode='Od'):
         declaration, = (line for line in (ROOT / path).read_text(encoding='latin1').splitlines()
                         if line.startswith('static ') and f'float {name} =' in line)
         constants.append(declaration)
+    colors = unit(COLOR_IO)
+    comparison = unit('src/fallout_shared/bgsprimitive.cpp')
     constants += [
         '#include "fnv_native_viewer_strings.inl"',
+        '#include "NiColorA.h"',
+        function(unit('src/bsshader/imagespaceeffectparam.h'), 'NiColorA::NiColorA('),
+        function(comparison, 'bool NiColorA::operator==('),
+        function(comparison, 'bool NiColorA::operator!=('),
+        function(unit(QUAT), 'void NiColorA::LoadBinary('),
+        colors[colors.index('struct FUN_00a698a0_stream;'):colors.index('void NiColorA::SaveBinary(')],
+        function(colors, 'void NiColorA::SaveBinary('),
+        function(unit('src/gamebryo2.2/corelibs/nisystem/console/nisystem.inl'), 'int __cdecl NiSprintf('),
+        function(colors, 'char* NiColorA::GetViewerString('),
         function(unit(QUAT), 'char* NiQuaternion::GetViewerString('),
         excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
     ]

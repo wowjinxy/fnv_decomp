@@ -33,6 +33,7 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBlendBoolInterpolator.h"
 #include "NiBlendPoint3Interpolator.h"
 #include "NiBlendQuaternionInterpolator.h"
+#include "NiBlendColorInterpolator.h"
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
 
@@ -40,6 +41,7 @@ NiObject* __cdecl CreateNiBlendFloatInterpolator();
 NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
 NiObject* __cdecl NiBlendPoint3Interpolator_CreateObject();
 NiObject* __cdecl NiBlendQuaternionInterpolator_CreateObject();
+NiObject* __cdecl CreateBlendColorInterpolator();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 NiObject* NiObject::Clone() { std::abort(); }
@@ -269,6 +271,13 @@ struct Sample final : NiInterpolator
     bool valid = true;
     unsigned registered = 0, collapsed = 0;
     explicit Sample(float value) : result(value) {}
+    bool UpdateColorA(float t, NiObjectNET*, NiColorA& value) override
+    {
+        time = t;
+        if (!valid) return false;
+        value = NiColorA(result, 2.f * result, -result, 1.f - result);
+        return true;
+    }
     bool UpdatePoint3(float t, NiObjectNET*, NiPoint3& value) override
     {
         time = t;
@@ -345,6 +354,63 @@ void checkUpdates()
         assert(flag->RegisterStreamables(stream) && !a->registered && !b->registered);
     }
     assert(a->GetRefCount() == 1 && b->GetRefCount() == 1);
+}
+
+void checkColorBlend()
+{
+    NiStream stream;
+    NiPointer<NiObject> obj(CreateBlendColorInterpolator());
+    auto* f = static_cast<NiBlendColorInterpolator*>(obj.m_pObject);
+    assert(f->GetRTTI() == &NiBlendColorInterpolator::ms_RTTI && f->InterpolatorIsCorrectType(f));
+    const NiColorA invalid(-FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX);
+    assert(!f->m_bValidValue && f->m_kColorValue == invalid);
+    auto roundTrip = [&](const NiColorA& value, bool valid) {
+        auto bytes = blendPayload(true);
+        put(bytes, value.r); put(bytes, value.g); put(bytes, value.b); put(bytes, value.a);
+        transfer(stream, *f, bytes, false, bytes.size());
+        assert(f->m_bValidValue == valid && f->m_kColorValue == value);
+        transfer(stream, *f, bytes, true, bytes.size());
+    };
+    roundTrip(invalid, false);
+    roundTrip(NiColorA(-FLT_MAX, -FLT_MAX, -FLT_MAX, 0.f), true);
+    roundTrip(NiColorA(1.e-8f, -2.f, 3.f, .75f), true);
+    roundTrip(invalid, true);
+    roundTrip(NiColorA(.25f, -.5f, .75f, 1.f), true);
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> result(f->MakeClone(process));
+    auto* clone = static_cast<NiBlendColorInterpolator*>(result.m_pObject);
+    assert(clone->m_bValidValue && clone->m_kColorValue == f->m_kColorValue);
+    // A37510 leaves managed children to the manager. A370A0 initializes
+    // only their pointers, so compare the serialized state, not spare weights.
+    auto bytes = blendPayload(true);
+    for (float component : {.25f, -.5f, .75f, 1.f}) put(bytes, component);
+    transfer(stream, *clone, bytes, true, bytes.size());
+
+    NiBlendColorInterpolator active(false, 0.f, 0), other;
+    other.m_bValidValue = true;
+    assert(active.IsEqual(&other));
+    other.m_kColorValue.a = 0.f;
+    assert(!active.IsEqual(&other));
+    auto* a = new Sample(.25f);
+    auto* b = new Sample(.75f);
+    NiColorA out(1.f, 0.f, 0.f, 0.f);
+    assert(active.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    assert(!active.UpdateColorA(-FLT_MAX, nullptr, out) && out.r == 1.f && a->time == -1.f);
+    assert(active.UpdateColorA(1.f, nullptr, out) && out.a == .75f && !active.m_bValidValue);
+    a->valid = false;
+    assert(!active.UpdateColorA(2.f, nullptr, out) && out == invalid && active.m_kColorValue == invalid);
+    a->valid = true;
+    assert(active.AddInterpolatorItem(b, 3.f, 0, 1.f) == 1);
+    assert(active.UpdateColorA(3.f, nullptr, out) && active.m_bValidValue);
+    assert(out == NiColorA(.625f, 1.25f, -.625f, .375f));
+    char* text = out.GetViewerString("rgba");
+    assert(!strcmp(text, "rgba = (0.625,1.250,-0.625,0.375)"));
+    _NiFree_00aa10f0(text);
+    b->valid = false;
+    assert(active.UpdateColorA(4.f, nullptr, out) && out.a == .75f);
+    a->valid = false;
+    assert(!active.UpdateColorA(5.f, nullptr, out) && !active.m_bValidValue && out == invalid);
 }
 
 void checkPointBlend()
@@ -624,6 +690,7 @@ int main()
     checkUpdates();
     checkChildClone();
     checkPointBlend();
+    checkColorBlend();
     checkRotationBlend();
     checkLegacy();
     checkAccumulated(false);
@@ -632,6 +699,7 @@ int main()
     checkRotation();
     std::puts("Win32 scalar blend: factories, partial payloads, weights, growth and ownership passed");
     std::puts("Win32 point and quaternion blends: factories, XYZ/WXYZ transfer, clone and update passed");
+    std::puts("Win32 color blend: RGBA transfer, clone, validity, viewer and update passed");
     assert(NiRefObject::ms_lObjectCount == before);
     std::puts("Win32 blend: rich, managed, legacy, short transfers and link ownership passed");
     std::puts("Win32 accumulated blend: both formats, transform snapping and quaternion rotation passed");
