@@ -6,9 +6,10 @@ HEADER = '#include "FnvWarning.h"\n'
 
 
 def port_warning(s, path):
-    if path == OWNER:
-        # Leave the mapped no-argument return and the distinct Warning() counter alone.
-        return edit(s, '// @fnv 0x005b5e40', '#include "fnv_warning.inl"\n\n// @fnv 0x005b5e40')
+    if path == 'src/bscore/bscoremessage.cpp':
+        # The text service is shared with audio. The mapped no-argument
+        # return and distinct Warning() counter stay in their original units.
+        return s + '\n#include "fnv_warning.inl"\n'
     if path == 'src/fallout/dialogue/menutopic.cpp':
         s = edit(s, 'Warning((const char*)6,', '::Warning(6,')
         s = edit(s, 'extern "C" char DAT_0107dd28;',

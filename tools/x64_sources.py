@@ -344,6 +344,7 @@ from x86_pending import pending_references
 from x86_radio_signals import radio_signals
 from x86_radio_playback import radio_playback
 from x86_audio_clock import audio_clock
+from x86_sound_handles import sound_handles
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1883,6 +1884,7 @@ def port_source(source, relative, arch='x64'):
         result = radio_signals(result, relative)
         result = radio_playback(result, relative)
         result = audio_clock(result, relative)
+        result = sound_handles(result, relative)
     return result
 
 

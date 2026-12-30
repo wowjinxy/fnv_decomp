@@ -14756,3 +14756,10 @@ the topic-info, topic and quest field reads on DialogueItem.
   additions or duplicates; startup 679 -> 678. Next: verify the sound
   editor-name path through 00AD7550, 00AD9060 and 00AE5680.
   Link log SHA256: 7bfb539cafe8ff36f6ea0e315c556680cddabd91ce9d0ef1906d98aebf1727ea.
+
+### 2026-12-30: Win32 audio handle creation and state publication (vap116)
+
+* 00AD73B0/7480/7550 and positioned 00AD7620 use context 11 and the existing manager. Name (00AE5680) and numeric (00AE5870) resolution differ in bit 1 handling and empty-path ID consumption. 00AE5A50 initializes the sound, inserts its state under the state lock, applies settings outside the lock around message 0x25, then resolves loop points. Win32 stack pops 0xC/0x10 agree with the PC for name/ID vs filename. Preserve the inline state constructor's untouched +04/+08 fields.
+* BSCore now owns the existing text warnings; the no-argument script path remains separate. BSAudio alone consumes the BSCore Warning overload in place of its private spellings. All 255 Bethesda combinations remain duplicate-free, eight-library 5,133 -> 5,122 and with 14 providers 5,026 -> 5,015. Standalone Gamebryo 0/0. Verified CRT, callbacks and RTTI.
+* Six rebuilt units in a 3,020-object strict link: 111,248 -> 111,237 unresolved (140,376 mentions), zero added or duplicates, startup 678 -> 677 (BSAudio::GetSoundHandleByEditorID), still LNK1120. Queue /Od and /O2 cover disabled audio, callbacks, empty paths, flag precedence, ID consumption, listener, state, loop points and real queue ordering with an isolated audio backend. Precache, fade, clock, radio signals and both warning modes passed. No live device or game launch claimed. Next: radio callers with local sound-handle declarations.
+  Link log SHA256: ee5c8693512d852b3a578086b3e4e3138fc4931b2354db9956697ad338e3eb98.

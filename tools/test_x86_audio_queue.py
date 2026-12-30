@@ -21,7 +21,8 @@ PARTS = {
                                      'BSAudioManagerThread::BSAudioManagerThread()',
                                      'BSAudioManagerThread::~BSAudioManagerThread()',
                                      'void BSAudioManagerThread::Suspended()',
-                                     'void BSAudioManager::StartAudioThread('),
+                                     'void BSAudioManager::StartAudioThread(',
+                                     'BSSoundHandle BSAudioManager::GetSoundHandleByName('),
     MANAGER: ('template <class T> inline NiPointer<T>::NiPointer()',
               'template <class T> inline NiPointer<T>::NiPointer(T* pkNew)',
               'template <class T> inline NiPointer<T>::NiPointer(const NiPointer& rhs)',
@@ -35,10 +36,15 @@ PARTS = {
               'void BSAudioManager::BSAudioManager_FreeMessage(',
               'bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
               'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
-              'bool BSAudioManager::BSAudioManager_Release('),
-    HANDLES: ('bool BSSoundHandle::Stop(',),
+              'bool BSAudioManager::BSAudioManager_Release(',
+              'BSSoundHandle BSAudioManager::GetSoundHandleByNumericID(',
+              'BSSoundHandle BSAudioManager::FindSoundHandleByPath('),
+    HANDLES: ('bool BSSoundHandle::Stop(', 'BSSoundHandle::BSSoundHandle(unsigned int id)'),
     'src/bsaudio/bsaudio.cpp': ('bool BSSoundHandle::Release(', 'inline bool BSAudio::IsAudioEnabled()',
-                              'void BSAudio::SetUseMultipleThreads('),
+                              'void BSAudio::SetUseMultipleThreads(',
+                              'BSSoundHandle BSAudio::GetSoundHandleByFormID_00ad73b0(',
+                              'BSSoundHandle BSAudio::GetSoundHandleByFilePath(',
+                              'BSSoundHandle BSAudio::GetSoundHandleByEditorID('),
     'src/bscore/bsmap_h_unit.cpp': ('bool BSUIntPointerMap::GetAt(',
                                    'BSUIntPointerMap::Entry* BSUIntPointerMap::GetFirstPos(',
                                    'void BSUIntPointerMap::GetNext('),
@@ -57,20 +63,40 @@ PREFIX = r'''
 #include "AutoMemContext.h"
 #include "fnv_native_allocator.h"
 #include "fnv_native_pointer_pool.inl"
+#include "fnv_warning.inl"
 
 using CritSecA = CRITICAL_SECTION;
 struct AudioHelperB { void BSAudioManager_ProcessSoundUpdates(); };
 struct TestTimer { void BSAudioSynchTimer_Update(); };
+struct TestListener { unsigned GetListenerID() const { return 83; } };
+class TESSound {};
+class BSGameSound {
+public:
+    unsigned iSoundID, iSoundTypeFlags, iModifierFlags, iCleanupDelayInMS, listener;
+    int iLoopStart, iLoopEnd;
+    void SetListenerID(unsigned id) { listener = id; }
+};
 struct BSAudio {
     unsigned pad;
     bool bAudioEnabled, bInitialized, bMultiThread;
     TestTimer SynchTimer;
+    TestListener* pListener;
+    bool (__cdecl* pfnNameCallback)(const char*, char*, unsigned*, void**);
+    bool (__cdecl* pfnIDCallback)(unsigned, char*, unsigned*, void**);
+    unsigned (__cdecl* pfnSettingsCallback)(BSSoundHandle*, void*, unsigned*);
+    bool (__cdecl* points)(TESSound*, int*, int*);
+    auto GetPfnB() const { return points; }
+    BSGameSound* Create(const char*);
+    BSSoundHandle GetSoundHandleByFormID_00ad73b0(unsigned, unsigned);
+    BSSoundHandle GetSoundHandleByEditorID(const char*, unsigned);
+    BSSoundHandle GetSoundHandleByFilePath(const char*, unsigned, void*);
     void Precache(char*, unsigned);
     bool IsAudioEnabled() const;
     void SetUseMultipleThreads(bool);
 };
 using MemContextScope = AutoMemContext;
-struct TestSetting { union { bool b; int i; } uValue; };
+struct TestSetting { union { bool b; int i; float f; } uValue; };
+static TestSetting g_011f6e68{};
 static TestSetting g_011f6dfc{}, g_011f6ee0{};
 void __cdecl SetDebuggerThreadName(unsigned long, const char*);
 static BSAudio audio{};
@@ -102,6 +128,7 @@ void NiObjectGarbage_Add(NiRefObject* object) {
 static CritSecA* activeLock;
 BSSoundHandle::BSSoundHandle() : iSoundID(~0u), bAssumeSuccess(true), eState(ASSUMED_STATE_PLAYING) {}
 BSSoundHandle::~BSSoundHandle() = default;
+BSSoundHandle::BSSoundHandle(const BSSoundHandle&) = default;
 static SoundMessageRecord* watched;
 static NiAVObject *oldObject, *incoming;
 static BSAudioManager* destroying;
@@ -358,6 +385,135 @@ static void checkUpdate(BSAudioManager& mgr)
     assert(precached == 10 && timerTicks == 3 && updates == 3);
 }
 
+static BSGameSound item;
+static TESSound descriptor;
+static unsigned resolvedFlags, adjustment, stage;
+static bool resolveOK, emptyPath;
+
+BSGameSound* BSAudio::Create(const char* filename)
+{
+    assert(!strcmp(filename, "chime.wav") && FnvMemory::Context() == 11);
+    item = {};
+    return &item;
+}
+
+static bool resolvePath(char* dst, unsigned* flags, void** context)
+{
+    assert(FnvMemory::Context() == 11 && !*flags && !*context);
+    if (!resolveOK)
+        return false;
+    memcpy(dst, "chime.wav", 10);
+    if (emptyPath)
+        *dst = 0;
+    *flags = resolvedFlags;
+    *context = &descriptor;
+    return true;
+}
+
+static unsigned applySettings(BSSoundHandle* h, void* context, unsigned* modifier)
+{
+    auto& manager = BSAudioManager::GetRandomGenerator();
+    assert(FnvMemory::Context() == 11 && context == &descriptor);
+    assert(!reinterpret_cast<CritSecA*>(manager.StateCritSection)->RecursionCount);
+    assert(h->iSoundID == item.iSoundID && !h->bAssumeSuccess && !h->eState);
+    BSSoundInfo* info = nullptr;
+    assert(manager.SoundStateMap.GetAt(h->iSoundID, info) && info->m_uiSoundID == h->iSoundID);
+    auto& queue = manager.Messages[manager.iMessageListIndex];
+    if (modifier) {
+        assert(!stage && !*modifier && queue.Empty());
+        *modifier = 9;
+        stage = 1;
+        return adjustment;
+    }
+    assert(stage == 1 && !queue.Empty() && item.iModifierFlags == 9);
+    stage = 2;
+    return 0;
+}
+
+static void checkCreation(BSAudioManager& manager)
+{
+    alignas(BSSoundInfo) unsigned char bytes[sizeof(BSSoundInfo)];
+    memset(bytes, 0x51, sizeof(bytes));
+    auto* record = ::new (bytes) BSSoundInfo(97);
+    assert(record->m_uiSoundID == 97 && !record->m_uiValueAt0C);
+    assert(!record->m_uiPlaybackFlags && !record->m_bValueAt14);
+    for (int i = 4; i < 12; ++i)
+        assert(bytes[i] == 0x51);
+    record->~BSSoundInfo();
+
+    auto& queue = manager.Messages[manager.iMessageListIndex];
+    auto initial = manager.iNextID;
+    manager.FreeMessages.bBottomless = true;
+    audio.bInitialized = true;
+    audio.bAudioEnabled = false;
+    assert(audio.GetSoundHandleByFilePath("chime.wav", 0, nullptr).iSoundID == ~0u);
+    audio.bAudioEnabled = true;
+    assert(audio.GetSoundHandleByEditorID("chime", 1).iSoundID == ~0u);
+    assert(audio.GetSoundHandleByFormID_00ad73b0(17, 1).iSoundID == ~0u);
+    audio.pfnNameCallback = [](const char* name, char* path, unsigned* flags, void** context) {
+        assert(!strcmp(name, "chime"));
+        return resolvePath(path, flags, context);
+    };
+    audio.pfnIDCallback = [](unsigned id, char* path, unsigned* flags, void** context) {
+        assert(id == 17);
+        return resolvePath(path, flags, context);
+    };
+    assert(audio.GetSoundHandleByEditorID("chime", 1).iSoundID == ~0u);
+    assert(audio.GetSoundHandleByFormID_00ad73b0(17, 1).iSoundID == ~0u);
+    resolveOK = emptyPath = true;
+    assert(audio.GetSoundHandleByEditorID("chime", 1).iSoundID == ~0u);
+    assert(manager.iNextID == initial);
+    assert(audio.GetSoundHandleByFormID_00ad73b0(17, 1).iSoundID == ~0u);
+    assert(audio.GetSoundHandleByFilePath("", 1, nullptr).iSoundID == ~0u);
+    assert(manager.iNextID == initial + 2 && queue.Empty() && !manager.SoundStateMap.count);
+    assert(FnvMemory::Context() == 53);
+
+    emptyPath = false;
+    g_011f6e68.uValue.f = 1.25f;
+    audio.pfnSettingsCallback = applySettings;
+    audio.points = [](TESSound* sound, int* first, int* last) {
+        assert(FnvMemory::Context() == 11 && !*first && !*last);
+        assert(stage == (sound ? 2u : 0u));
+        stage = 3;
+        *first = 44;
+        *last = 91;
+        return sound != nullptr;
+    };
+    unsigned next = initial + 2;
+    auto check = [&](const BSSoundHandle& h, unsigned flags, bool withSettings) {
+        assert(h.iSoundID == next && !h.bAssumeSuccess && !h.eState);
+        assert(item.iSoundID == next && item.iSoundTypeFlags == flags && item.iCleanupDelayInMS == 1250);
+        assert(item.listener == (audio.pListener ? 83 : 0) && item.iModifierFlags == (withSettings ? 9 : 0));
+        assert(stage == 3 && FnvMemory::Context() == 53);
+        assert(item.iLoopStart == (withSettings ? 44 : 0) && item.iLoopEnd == (withSettings ? 91 : 0));
+        stage = 0;
+        auto* msg = queue.PopFront();
+        assert(msg && queue.Empty() && msg->type == 0x25 && unsigned(msg->id) == next);
+        assert(!msg->argument1 && msg->argument2 == reinterpret_cast<unsigned>(&item));
+        assert(!msg->sceneObject && !msg->vector[0] && !msg->vector[1] && !msg->vector[2]);
+        delete msg;
+        BSSoundInfo* info = nullptr;
+        assert(manager.SoundStateMap.GetAt(next, info) && info->m_uiSoundID == next);
+        assert(!info->m_uiPlaybackFlags && !info->m_bValueAt14);
+        assert(manager.SoundStateMap.RemoveAt(next));
+        delete info;
+        ++next;
+        assert(manager.iNextID == next);
+    };
+    check(audio.GetSoundHandleByFilePath("chime.wav", 0, nullptr), 1, false);
+    TestListener listener;
+    audio.pListener = &listener;
+    resolvedFlags = 0x0e000000;
+    check(audio.GetSoundHandleByEditorID("chime", 0x12), 0x0a000003, true);
+    check(audio.GetSoundHandleByFormID_00ad73b0(17, 0x12), 0x0a000001, true);
+    resolvedFlags = 0x04000001;
+    check(audio.GetSoundHandleByFormID_00ad73b0(17, 0x12), 0x04000001, true);
+    adjustment = 0x08000010;
+    check(audio.GetSoundHandleByFilePath("chime.wav", 0x02000002, &descriptor), 0x08000011, true);
+    audio.pListener = nullptr;
+    assert(!manager.SoundStateMap.count && !manager.FreeMessages.iCount);
+}
+
 int main()
 {
     checkMaps();
@@ -458,6 +614,7 @@ int main()
     assert(!activeLock->RecursionCount && !reinterpret_cast<CritSecA*>(manager.StateCritSection)->RecursionCount);
     assert(a.Empty() && !free.iCount);
     assert(FnvMemory::Context() == 53);
+    checkCreation(manager);
     FnvMemory::SetContext(saved);
 }
 '''
