@@ -8,6 +8,7 @@ from build_x64 import ROOT, find_msvc
 from x64_sources import port_source
 from x64_radio import port_radio
 from x86_radio_dialogue import PRECACHE
+from x86_radio_stations import RADIO
 
 
 def main():
@@ -47,6 +48,11 @@ def main():
             port_radio((ROOT / header).read_text(encoding='latin1'), header), encoding='latin1')
         (temp / 'dialogue_test_inputs.inl').write_text('\n'.join(parts), encoding='latin1')
         (temp / 'dialogue_precache.inl').write_text(PRECACHE, encoding='latin1')
+        radio = port_source((ROOT / RADIO).read_text(encoding='latin1'), RADIO, 'x86')
+        start = radio.index('        DialogueItem* track = DAT_011dd42c->station.conversation->GetCurrentItem();')
+        end = radio.index('        unsigned int age =', start)
+        wav = next(line for line in radio.splitlines() if 'static constexpr char DAT_0107ce2c[]' in line)
+        (temp / 'dialogue_pipboy.inl').write_text(wav + '\n' + radio[start:end], encoding='latin1')
         (temp / 'dialogue_test_flags.inl').write_text(flags[flags.index('// 00619DF0'):], encoding='latin1')
         for opt in ('/Od', '/O2'):
             image = temp / ('dialogue-' + opt[1:] + '.exe')

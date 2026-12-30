@@ -52,6 +52,25 @@ static AudioObserver observer{};
 static AudioObserver* BSAudio_QInstance() { return &observer; }
 #include "dialogue_precache.inl"
 
+// Isolate the 008331C0 decision before the first audio call, retaining
+// the production conversation cursor, response selection and string bodies.
+struct RadioProbe {
+    Conversation* conversation;
+    bool playing;
+    void SetPlayingSong(bool value) { playing = value; }
+};
+static bool onlyDialogue;
+static bool FalloutRadio_GetIsDialogueOnlyRadio() { return onlyDialogue; }
+static void checkResponse(Conversation& conv, bool song, bool sound, unsigned length)
+{
+    struct Probe { RadioProbe station; } probe{{&conv, !song}};
+    auto* DAT_011dd42c = &probe;
+    assert(conv.GetCurrentItem());
+    #include "dialogue_pipboy.inl"
+    assert(hasVoice_ == song && probe.station.playing == song);
+    assert(hasSound3 == sound && kindB == length);
+}
+
 static void roundTrip(unsigned n, unsigned m)
 {
     char buffer[521];
@@ -169,11 +188,32 @@ int main()
     assert(!strcmp(observer.paths[0], "take.wav") && observer.paths[1] == noPath->cVoice.String());
     assert(conversation.pCurrentItem == previous && a->GetActiveResponse() == silent && !b->pCurrentResponse);
     assert(conversation.Conversation_FirstItem() && conversation.GetCurrentItem() == a);
+    a->pCurrentResponse = nullptr;
+    checkResponse(conversation, false, false, 0);
+    assert(a->GetActiveResponse() == silent);
+    SelectResponse(a, voiced);
+    checkResponse(conversation, false, false, 2);
+    voiced->cText.Set("abc");
+    checkResponse(conversation, false, true, 3);
+    voiced->cVoice.pString[0] = 0;
+    checkResponse(conversation, false, true, 3);
+    TESSound clip;
+    clip.path = "music.WAV";
+    shortText->pVoiceSound = &clip;
+    SelectResponse(a, shortText);
+    checkResponse(conversation, true, false, 1);
+    clip.path = "music.wav.extra";
+    checkResponse(conversation, true, true, 1);
+    onlyDialogue = true;
+    checkResponse(conversation, false, true, 1);
+    onlyDialogue = false;
+    shortText->pVoiceSound = nullptr;
     auto* next = conversation.lDialogueItems.GetNext();
     next->m_item = nullptr;
     assert(!conversation.Conversation_NextItem() && conversation.pCurrentItem == next);
     next->m_item = b;
     assert(conversation.GetCurrentItem() == b);
+    checkResponse(conversation, false, false, 3);
     conversation.FUN_0083c8a0(&item);
     assert(conversation.GetCurrentItem() == b);
     conversation.FUN_0083c8a0(a);

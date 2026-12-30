@@ -2,7 +2,11 @@
 // LoadString, LoadData and the spacer-aware byte reader run unchanged.
 class TESForm { public: virtual ~TESForm() = default; };
 class TESIdleForm : public TESForm {};
-class TESSound : public TESForm {};
+class TESSound : public TESForm {
+public:
+    const char* path = nullptr;
+    const char* TESSound_GetFilename() { return path; }
+};
 static TESIdleForm speakerIdle, listenerIdle;
 static TESSound voice;
 static TESForm* GetFormByID(unsigned id)

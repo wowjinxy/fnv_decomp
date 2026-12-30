@@ -4,6 +4,7 @@ from test_x86_pair_map import check
 from x86_media_state import COPY, START, MEDIA
 from x86_media_access import GLOBALS
 from x86_radio_stations import RADIO
+from x86_media_open import CREDITS
 
 
 def run():
@@ -11,6 +12,7 @@ def run():
     selector = next(line for line in threads.splitlines() if line.startswith('int DAT_011dd36c ='))
     copy = source('src/fallout/misc/taskqueueinterface.cpp')
     audio = source(MEDIA)
+    credits = source(CREDITS)
     owner = next(line for line in source(GLOBALS).splitlines() if line == 'FnvMedia::Access g_011dd3d8;')
     check('media_clear', '\n'.join([
         '#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <thread>',
@@ -30,9 +32,36 @@ def run():
         method(audio, 'bool __cdecl FalloutAudioMedia_MediaIsPlaying('),
         method(audio, 'unsigned int FalloutAudioMedia_MediaGetDuration('),
         method(source(RADIO), 'void FalloutAudioMedia_MediaSetRadio('),
+        '#include "fnv_win32_media_open.h"',
+        next(line for line in credits.splitlines() if line == 'unsigned char DAT_011dcfa5;'),
+        method(credits, 'void FalloutAudio_SetMainMenuMusic(unsigned char value)'),
+        OBSERVERS, 'namespace fnv_008300c0 {', method(audio, 'void __cdecl PlayAudioMedia('), '}',
         TEST,
     ]))
 
+
+OBSERVERS = r'''
+// Keep both slots, locking and command sequencing in the production code.
+static int checks, warnings, commands;
+static bool present;
+struct BSFile {
+    BSFile(const char* name, int mode, int size, bool flag) {
+        assert(*name && !mode && size==0x4000 && !flag);
+        ++checks;
+    }
+    bool Write() { return present; }
+};
+void FNV_Warning(const char* s, ...) { assert(*s); ++warnings; }
+struct Clock { unsigned GetSynchTime() { return 4000; } } clockProbe;
+Clock* BSAudio_QInstance() { return &clockProbe; }
+float ComputeAttenuatedVolume(int type, float value) { return type + value; }
+int FnvMedia::NextTrack() { return commands + 1; }
+void FnvMedia::Signal(int track, int channel) {
+    assert(channel==DAT_011dd36c && channel==(commands & 1));
+    ++commands;
+    assert(track==commands);
+}
+'''
 
 TEST = r'''
 static_assert(sizeof(g_011dd3d8) == sizeof(CRITICAL_SECTION));
@@ -129,6 +158,32 @@ int main()
     FalloutAudioMedia::EndMediaUpdate();
     assert(DAT_011dd310==0x30 && DAT_011dd311==0x59);
     assert(FalloutAudioMedia_MediaIsPlaying(7,true) && available());
+    using fnv_008300c0::PlayAudioMedia;
+    FalloutAudioMedia_MediaClear();
+    assert(!DAT_011dcfa5);
+    PlayAudioMedia(7, nullptr, 1000, false, false, 0, 0);
+    PlayAudioMedia(7, "", 1000, false, false, 0, 0);
+    assert(!checks && !commands && !warnings && available());
+    for (unsigned i=0; i<256; ++i) {
+        FalloutAudio_SetMainMenuMusic(static_cast<unsigned char>(i));
+        assert(DAT_011dcfa5==i);
+    }
+    PlayAudioMedia(7, "blocked", 500, false, true, 0, 0);
+    assert(!checks && available());
+    PlayAudioMedia(8, "absent", 1000, true, true, 0, 0);
+    assert(checks==1 && warnings==1 && !commands && available());
+    present = true;
+    PlayAudioMedia(8, "menu", 2000, true, true, 0.5f, 0);
+    assert(commands==1 && DAT_011dd36c==1 && !strcmp(DAT_011dd0f0,"menu"));
+    assert(DAT_011dd308==8.5f && DAT_011dd310==0x30 && DAT_011dd32c==6000);
+    FalloutAudio_SetMainMenuMusic(0);
+    PlayAudioMedia(7, "song", 500, false, false, 0, 123);
+    assert(warnings==2 && commands==1 && checks==2 && available());
+    PlayAudioMedia(7, "song", 500, false, true, 0, 123);
+    assert(commands==2 && DAT_011dd36c==0 && !strcmp(DAT_011dd1f8,"song"));
+    assert(DAT_011dd340==7 && DAT_011dd311==0x10 && DAT_011dd34c==123 && DAT_011dd360==4500);
+    PlayAudioMedia(9, nullptr, 0, false, false, 0, 0);
+    assert(!strcmp(DAT_011dd0f0,"NONE") && !strcmp(DAT_011dd1f8,"NONE") && available());
 }
 '''
 
