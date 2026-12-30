@@ -5,7 +5,8 @@ from test_x86_pair_map import check
 
 def run():
     radio = source('src/fallout/audio/falloutradio.cpp')
-    assert radio.count('BGSTalkingActivator::FindRadioStations(::_g_thePlayer,') == 2
+    assert radio.count('BGSTalkingActivator::FindRadioStations(::_g_thePlayer,') == 3
+    assert radio.count('BGSTalkingActivator::FindRadioStations(listener,') == 1
     storage = '\n'.join(line for line in radio.splitlines() if line.startswith((
         'unsigned int DAT_011dd424;', 'unsigned int DAT_011dd43c;', 'unsigned char DAT_011dd435;',
         'unsigned int FalloutRadio::ms_uiRadioSyncFlags;', 'TESSound* DAT_011dd440;',

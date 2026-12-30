@@ -339,6 +339,8 @@ from x86_ref_orientation import orientation
 from x86_reference_script import reference_script
 from x86_inventory_temp import inventory_temp
 from x86_script_locals import script_locals
+from x86_radio_stations import radio_stations
+from x86_pending import pending_references
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1873,6 +1875,8 @@ def port_source(source, relative, arch='x64'):
         result = reference_script(result, relative)
         result = inventory_temp(result, relative)
         result = script_locals(result, relative)
+        result = radio_stations(result, relative)
+        result = pending_references(result, relative)
     return result
 
 

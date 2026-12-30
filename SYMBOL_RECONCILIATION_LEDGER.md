@@ -14656,3 +14656,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup; no added names or duplicates. Next: check radio station list
   providers before connecting the large 00833D00 update routine.
   Link log SHA256: c870c6fbee9f2adf9e14c332cc5de45489cef88bc1637ddb4a701e680883521f.
+
+### 2026-12-30: Win32 radio station lookup and script reference queues (vap111)
+
+* 00833D86, 008322BF and both 008356E0 paths call 004FF1A0. Use its
+  TESObjectREFR list, borrowed bases (+20), shared player fallback and
+  explicit BSCore float operations. 004FF980 skips zero, not -1. Both
+  station creation calls now reach the named C entry. 0684 code,
+  relocations and literal contents match after normalizing $SG labels.
+* PC 005AA500/580/5D0/630/680/6D0 and script commands, condition and
+  teardown use typed lists (011CAC98/A8/B8, 011CACE8), not local views.
+  00475E94 queues disable without fade before marking for deletion.
+  One recursive 011CACF8 section guards all ten operations, including
+  save/load/revert. Keep PC pre-lookup allocations on load, and the
+  drain order (enable, disable, fade, delete) distinct from save order.
+* /Od and /O2 passed radio sync, station selection, zero distance, nested
+  queue locks, duplicate requests, save/load order, fade deferral and
+  deletion with isolated endpoints. All six queue functions have zero
+  direct missing names. Ten objects rebuilt, BSCore 36 members, all 255
+  combinations unchanged/duplicate-free; eight 5,133, combined 5,026.
+  Standalone Gamebryo clean, 3,020 inputs, RTTI, CRT/callbacks passed.
+* Strict LNK1120: 111,392 -> 111,307 unresolved, 140,474 mentions; no
+  additions or duplicates, 593 startup unchanged. Next: 00833D00 signal
+  state flags, scan threshold and the main update caller at 00832C10.
+  Link log SHA256: 9aaed97b9a37e69a528cc35a1921e53f30798a7c4c2d85a305362077274bbad8.
