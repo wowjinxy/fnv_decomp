@@ -3,6 +3,7 @@ from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_media_state import COPY, START, MEDIA
 from x86_media_access import GLOBALS
+from x86_radio_stations import RADIO
 
 
 def run():
@@ -15,6 +16,7 @@ def run():
         '#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <thread>',
         '#include <cassert>\n#include <cstring>\n#include "fnv_win32_media_state.inl"',
         '#include "fnv_win32_media_access.inl"', owner,
+        '#include "fnv_win32_media_playback.h"',
         selector, COPY,
         method(copy, 'void TaskQueueInterface::CopyStringToBuffer('),
         method(source(START), 'void __cdecl FalloutAudioMedia_MediaClear()'),
@@ -23,6 +25,11 @@ def run():
         method(audio, 'void FalloutAudioMedia_MediaMenuUnPause()'),
         method(audio, 'void FalloutAudioMedia_MediaPause()'),
         method(audio, 'void ResetThreadFlags()'),
+        method(audio, 'void FalloutAudioMedia::EndMediaUpdate()'),
+        method(audio, 'char FalloutAudioMedia::IsRadioPlaying()'),
+        method(audio, 'bool __cdecl FalloutAudioMedia_MediaIsPlaying('),
+        method(audio, 'unsigned int FalloutAudioMedia_MediaGetDuration('),
+        method(source(RADIO), 'void FalloutAudioMedia_MediaSetRadio('),
         TEST,
     ]))
 
@@ -91,6 +98,37 @@ int main()
     assert(available());
     FalloutAudioMedia_MediaMenuUnPause();
     assert(!DAT_011dd312 && DAT_011dd313 == 0x5a && available());
+    assert(FalloutAudioMedia::IsRadioPlaying());
+    for (unsigned byte=0; byte!=256; ++byte) {
+        FalloutAudioMedia_MediaSetRadio(static_cast<unsigned char>(byte));
+        assert(!DAT_011dd312 && DAT_011dd313==byte && !DAT_011dd310 && !DAT_011dd311);
+    }
+    FalloutAudioMedia_MediaSetRadio(0);
+    assert(!FalloutAudioMedia::IsRadioPlaying());
+    DAT_011dd334 = 37;
+    DAT_011dd368 = 42;
+    DAT_011dd314 = 7;
+    DAT_011dd348 = 2;
+    DAT_011dd320 = 0x80000001u;
+    DAT_011dd354 = 224;
+    assert(FalloutAudioMedia::IsRadioPlaying());
+    for (int slot : {0,1,2}) {
+        DAT_011dd36c = slot;
+        unsigned first = slot==1 ? 0x80000001u : 0;
+        unsigned second = slot==0 ? 224 : 0;
+        assert(FalloutAudioMedia_MediaGetDuration(0)==(first|second));
+        assert(FalloutAudioMedia_MediaGetDuration(7)==first);
+        assert(FalloutAudioMedia_MediaGetDuration(2)==second);
+    }
+    DAT_011dd310 = 0x32;
+    DAT_011dd311 = 0x59;
+    assert(!FalloutAudioMedia_MediaIsPlaying(7,true) && FalloutAudioMedia_MediaIsPlaying(7,false));
+    assert(FalloutAudioMedia_MediaIsPlaying(2,true) && !FalloutAudioMedia_MediaIsPlaying(2,false));
+    assert(FalloutAudioMedia_MediaIsPlaying(0,true) && !FalloutAudioMedia_MediaIsPlaying(8,true));
+    DAT_011dd311 |= 2;
+    FalloutAudioMedia::EndMediaUpdate();
+    assert(DAT_011dd310==0x30 && DAT_011dd311==0x59);
+    assert(FalloutAudioMedia_MediaIsPlaying(7,true) && available());
 }
 '''
 

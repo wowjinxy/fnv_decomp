@@ -52,6 +52,7 @@ using Station = FalloutRadio::RadioStationState;
 using Receiver = FalloutRadio::RadioReceiver;
 Station::~RadioStationState() {}
 static_assert(sizeof(Receiver)==32 && offsetof(Receiver, flag1D)==0x1d);
+''', method(source(RADIO), 'void __cdecl FalloutRadio_SoundCompletionCallback('), r'''
 TESSound* DAT_011dd440;
 TESSound* select(Station* pStation) {
 ''', body[body.index('    TESSound* aData ='):body.index('    if (aDone || aTag || bVal)')],
@@ -70,6 +71,15 @@ void checkCell(Station* pStation) {
 int main() {
     Station station{};
     Station* p = &station;
+    void (__cdecl *complete)(void*, bool) = FalloutRadio_SoundCompletionCallback;
+    p->station.nextUpdate = 0xdeadbeef;
+    p->station.state = 98;
+    p->station.lastSignalPower = 51;
+    complete(nullptr,false);
+    complete(p,true);
+    assert(p->station.state==98);
+    complete(p,false);
+    assert(p->station.state==1 && p->station.nextUpdate==0xdeadbeef && p->station.lastSignalPower==51);
     TESSound fallback, specific;
     DAT_011dd440 = &fallback;
     Base other;
