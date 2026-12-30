@@ -325,6 +325,84 @@ void checkRotationControls()
     std::puts("Win32 rotation controls: sign, clamp, singletons, Bezier and nonuniform TCB passed");
 }
 
+void checkRotationSampling()
+{
+    using namespace FnvRotationIO;
+    using Mode = NiAnimationKey;
+    using Sample = decltype(&FnvRotation::SampleLinear);
+    using Insert = decltype(&FnvRotation::InsertLinear);
+    FnvKeys::View<Sample> sample{FnvKeys::Interpolate, 12};
+    FnvKeys::View<Insert> insert{FnvKeys::Insert, 12};
+    auto close = [](float a, float b) { return std::fabs(a - b) < .002f; };
+    auto read = [](void* keys, unsigned n, unsigned mode, unsigned& index, float time) {
+        return TimedRotationKey::InterpolatePosition(time, static_cast<TimedRotationKey*>(keys),
+            static_cast<Mode::KeyType>(mode), n, index, FnvKeys::registry.sizes[12 + mode]);
+    };
+
+    NiQuaternion out(9, 8, 7, 6);
+    sample[0](.5f, nullptr, nullptr, &out);
+    assert(out.m_fW == 1 && !out.m_fX && !out.m_fY && !out.m_fZ);
+    Linear keys[] = {{0, {1,0,0,0}}, {1, {0,1,0,0}}, {3, {0,0,1,0}}, {4, {0,0,0,1}}, {5, {1,0,0,0}}};
+    unsigned index = 0;
+    auto middle = read(keys, 5, 1, index, 2);
+    assert(index == 1 && close(middle.m_fX, .707107f) && close(middle.m_fY, .707107f));
+    auto back = read(keys, 5, 1, index, .5f);
+    assert(index == 0 && close(back.m_fW, .707107f) && close(back.m_fX, .707107f));
+    auto earlier = read(keys, 5, 1, index, .25f);
+    auto later = read(keys, 5, 1, index, .75f);
+    assert(earlier.m_fW > earlier.m_fX && close(earlier.m_fW, later.m_fX) && close(earlier.m_fX, later.m_fW));
+    assert(read(keys, 5, 5, index, 4.5f).m_fZ == 1 && index == 3);
+    assert(read(keys, 5, 5, index, -FLT_MAX).m_fW == 1 && index == 3);
+    assert(read(keys + 2, 1, 1, index, 0).m_fY == 1 && index == 3);
+    assert(read(keys, 5, 5, index, 1).m_fX == 1 && index == 0);
+    FnvKeys::Linear channel[] = {{0, 0}, {2, 3.14159265f}};
+    FnvKeys::EulerKey euler{};
+    euler.SetChannelValues(channel, 2, 1, nullptr, 0, 0, nullptr, 0, 0);
+    auto x = read(&euler, 1, 4, index, 1);
+    assert(close(x.m_fW, .707107f) && close(x.m_fX, .707107f));
+    // Both curves must use X for their middle control. The unused
+    // incoming/outgoing sides deliberately point along other axes.
+    Bezier bez[] = {{keys[0], {0,1,0,0}}, {{2,{1,0,0,0}}, {0,1,0,0}}};
+    TCB tcb[2]{};
+    tcb[0].base = bez[0].base;
+    tcb[1].base = bez[1].base;
+    tcb[0].controls[0][1] = tcb[1].controls[1][1] = 1;
+    tcb[0].controls[1][2] = tcb[1].controls[0][3] = 1;
+    for (auto q : {read(bez, 2, 2, index, 1), read(tcb, 2, 3, index, 1)})
+        assert(close(q.m_fW, .707107f) && close(q.m_fX, .707107f) && !q.m_fY && !q.m_fZ);
+    for (unsigned mode : {1u, 2u, 3u, 5u})
+    {
+        void* storage = nullptr;
+        unsigned n = 0;
+        auto key = [&](unsigned i) -> Linear& {
+            return *reinterpret_cast<Linear*>(static_cast<char*>(storage) + i * FnvKeys::registry.sizes[12 + mode]);
+        };
+        assert(insert[mode](2, &storage, &n) && n == 1 && key(0).rotation[0] == 1);
+        assert(insert[mode](0, &storage, &n) && n == 2 && key(0).time == 0);
+        auto* old = storage;
+        assert(!insert[mode](2, &storage, &n) && n == 2 && storage == old);
+        assert(insert[mode](1, &storage, &n) && n == 3 && key(1).time == 1 && key(2).time == 2);
+        assert(key(1).rotation[0] > .998f && !key(1).rotation[1]);
+        assert(insert[mode](3, &storage, &n) && n == 4 && key(3).time == 3);
+        assert(static_cast<unsigned*>(storage)[-1] == 4);
+        if (mode == 3)
+        {
+            auto& item = static_cast<TCB*>(storage)[1];
+            assert(item.tension == 0 && item.continuity == 0 && item.bias == 0);
+        }
+        NiStepPosKey_DeleteArray(storage);
+    }
+    NiMatrix3 local;
+    IdentityFrame(local);
+    local.m_pEntry[1][1] = local.m_pEntry[2][2] = -1;
+    auto composed = FnvRotation::Accumulate(local, NiQuaternion(0,0,1,0), NiQuaternion(1,0,0,0));
+    assert(close(composed.m_fZ, 1) && !composed.m_fW && !composed.m_fX && !composed.m_fY);
+    IdentityFrame(local);
+    auto delta = FnvRotation::Accumulate(local, NiQuaternion(0,0,1,0), NiQuaternion(0,1,0,0));
+    assert(close(delta.m_fZ, 1));
+    std::puts("Win32 rotation sampling: callbacks, cache, insertion and WXYZ accumulation passed");
+}
+
 void checkRotationData()
 {
     assert(NiStream::RegisterObjectLoader("NiRotData", NiRotData_CreateObject) == 0);
@@ -2214,6 +2292,7 @@ int main()
     checkTreadTrack();
     checkEulerRange();
     checkRotationData();
+    checkRotationSampling();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

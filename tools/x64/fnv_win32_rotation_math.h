@@ -22,4 +22,15 @@ inline NiQuaternion Conjugate(const NiQuaternion& value)
 {
     return NiQuaternion(value.m_fW, -value.m_fX, -value.m_fY, -value.m_fZ);
 }
+
+// 00A43C44: apply the sampled delta after the current object rotation.
+inline NiQuaternion Accumulate(const NiMatrix3& local, const NiQuaternion& sample, const NiQuaternion& previous)
+{
+    const auto delta = HamiltonProduct(sample, Conjugate(previous));
+    NiQuaternion orientation(1.f, 0.f, 0.f, 0.f);
+    orientation.FromRotationMatrix(local);
+    auto result = HamiltonProduct(orientation, delta);
+    result.MakeUnitLength();
+    return result;
+}
 }

@@ -70,7 +70,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         # extracted bodies, outside the source tree's include traversal.
         prepare_selected_tree(ROOT, sources, [
             *units, MANAGER, STORAGE, KEY, BASIS, QUAT, POSITION_INTERP, ANIM + 'niposkey_decls.h',
-            ANIM + 'nirotdata.cpp',
+            ANIM + 'nirotdata.cpp', ANIM + 'nirotkey.cpp',
         ], 'x86')
     # Exercise the full data owner and real streamed deep copy.
     callbacks = unit(OWNER)
@@ -105,6 +105,14 @@ def run(reuse_headers, sources=None, mode='Od'):
     if len(equals) != 5:
         raise ValueError('Check rotation equality callbacks')
     rotations.extend(equals)
+    sample = [line for line in unit(CRT).splitlines()
+              if ('FnvKeys::Interpolate]' in line or 'FnvKeys::Insert]' in line)
+              and any(f'[{i}] =' in line for i in (12, 13, 14, 15, 17)) and 'nullptr' not in line]
+    if len(sample) != 9:
+        raise ValueError('Review Win32 quaternion sampling and insertion slots')
+    rotations.extend(sample)
+    rot_key = unit(ANIM + 'nirotkey.cpp')
+    quat = unit(QUAT)
     keys = 'src/staging/blk_00a20000_o2.cpp'
     for address, key_mode in (('a2aa50', 1), ('a28620', 2), ('a2baa0', 3), ('a2d5b0', 5)):
         body = callbacks.split('// @fnv 0x00' + address)[1].split('\n}')[0]
@@ -154,6 +162,14 @@ def run(reuse_headers, sources=None, mode='Od'):
         excerpt(keys, 'bool NiBezRotKey_Equal(', 'key1->intermediate);\n}'),
         excerpt(keys, 'bool BezRotKeyEqual(', 'kB.controls[1]);\n}'),
         excerpt(keys, 'bool Object_ForwardCall_00a2d680(', '\n}'),
+        rot_key[:rot_key.index('// 22-byte covered span:')],
+        '#undef KEY_AT', '#undef KEY_TIME',
+        function(quat, 'void NiQuaternion::Slerp('),
+        function(quat, 'inline float QuaternionSqrt('),
+        next(line for line in quat.splitlines() if line.startswith('static constexpr unsigned int DAT_011a9e98')),
+        function(quat, 'void NiQuaternion::FromRotationMatrix('),
+        quat[quat.index('static constexpr double DAT_0109c9d0'):quat.index('static inline float isqrt_approx_in_neighborhood(')],
+        '#include "fnv_win32_rotation_sample.inl"',
         'static void RegisterTestRotations() {', *rotations, '}',
     ]), encoding='latin1')
     # Compile the production interpolator separately from its unrelated VATS neighbor.

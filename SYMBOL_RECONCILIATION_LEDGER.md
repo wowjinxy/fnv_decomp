@@ -15729,3 +15729,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (NiRotData_CreateObject removed, none added). LNK1120
   remains. Next: quaternion key sampling and NiQuaternionInterpolator.
   Link log SHA256: 1f8599be21ad4521aab0bfc130640710bcfe980c095f106d0aea3a03b779c4f5.
+
+### 2026-12-30: Win32 rotation sampling and insertion (vap200)
+
+* PC A28740 receives the shared timed rotation key in four callers
+  (A28A49, A3FEEF, A43C44, A48D01). A289B0 clamps for insertion and
+  uses FB4A20's WXYZ identity for empty tracks. Rebind identity,
+  Slerp and Squad callbacks; the Bezier controls at +20/+20 differ
+  from TCB +32/+48. Use existing step and Euler callbacks separately.
+  Use the PC constants at 0109C9D0/8 and axis order at 011A9E98.
+* A43C44 multiplies local orientation by sample * conjugate(previous)
+  before normalization. Replace the local scalar-last record. Eight
+  units; COFF verified all eight startup bindings and four sampler
+  callers. /Od and /O2 covered control order, time rewind, sentinel,
+  duplicate/end/middle insertion, Euler channel and noncommuting
+  rotation products. Gamebryo 14, CRT, 101 descriptors, inputs clean.
+* Strict link vs vap199: 109,555 -> 109,522 (-33, none added), 137,704
+  mentions, zero duplicates, same 542 startup blockers. LNK1120
+  remains. Next: NiQuaternionInterpolator factory and cache semantics.
+  Link log SHA256: 18b65b33e042ed545ad9117a9873cc25ae9d9b9ded22bf12fcf1a4c654dadc58.
