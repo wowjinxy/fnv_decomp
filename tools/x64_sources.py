@@ -361,6 +361,7 @@ from x86_radio_activation import radio_activation
 from x86_radio_pipboy import radio_pipboy
 from x86_media_open import media_open
 from x86_radio_access import radio_access
+from x86_power import power
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1917,6 +1918,7 @@ def port_source(source, relative, arch='x64'):
         result = radio_pipboy(result, relative)
         result = media_open(result, relative)
         result = radio_access(result, relative)
+        result = power(result, relative)
     return result
 
 

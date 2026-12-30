@@ -14900,3 +14900,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 0083509D/008350B2 wrap strstr/strchr; 00836EDD, 0083556C and 0083561D pass true, true and false to the Boolean 008331C0. Rebuilt 413/414/1679. /Od and /O2 radio access, signals, receivers and bounded copy passed, including recursive try-lock exclusion, recovery, case-sensitive suffix and first dot. Checked generated call targets, not a live station or playback test.
 * Strict 3,020 inputs: 110,858 -> 110,845 unresolved (139,758 mentions), none added, no duplicates. Startup 608 -> 605 (4,409 sections): six removed, three existing full-link dependencies now reached via PipboyUpdate (player, Interface_ShowSubtitle, power wrapper). CRT/RTTI and standalone Gamebryo 14 passed at 0/0; no eight-library inputs changed (previous 255 clean). Still LNK1120. Next: those three newly reachable names.
   Link log SHA256: 7c147746c7ca9c4f25177135bccc4cf47b833b05024d46cb5556cd72a32096e0.
+
+### 2026-12-30: Win32 power callers and double CRT import (vap137b)
+
+* PC 004DD130 forwards two floats to 004DD150, which promotes both to double, calls 00EC9AC0 and rounds to float. Matched 11 outer calls, five inner calls (including 00833422 radio and 0088A592 actor), and direct CRT calls. Retained both wrapper bodies; declare only the C runtime double entry to avoid unrelated overload changes.
+* Discarded a trial where adding cmath selected float fabs/atan2 in SpeedTree. In the final ten objects all 3,702 inspected C++ bodies and relocation positions were byte-identical to vap136, with only power targets and compiler-generated string labels rebound. /Od and /O2 wrapper-pair tests (3,577 input pairs, signed zero and fractional powers), radio access and signals passed.
+* Strict 3,020 inputs: 110,845 -> 110,836 unresolved (139,745 mentions), startup 605 -> 603 (4,409 sections), none added, no duplicates. CRT/RTTI and standalone Gamebryo 14 passed at 0/0. No eight-library inputs changed (previous 255 clean). Still LNK1120. Next: player and subtitle chain via 00705210 and 00774FD0.
+  Link log SHA256: 455c66a7e157b63e1c1283a02f6cf45c13ae4b467fc8ba97b5436c9b65dc99c5.
