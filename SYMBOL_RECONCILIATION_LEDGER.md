@@ -14093,3 +14093,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   including filename generation, header writes, history and file closing.
   Keep the queue visible until the underlying save paths can be verified.
   Link log SHA256: c63498425f4238ec6e1c4ee30f2a37042af65ecaaa5e6feeade512b88283f3ef.
+
+### 2026-12-29: Win32 interface fade timers and menu startup
+
+* Restore the sentinel at InterfaceManager+164 (0070A8A0, size 14 hex).
+  PC 00716320/450/4C0/5D0/660 update, free, replace, clear and query
+  that one list. Key identity is a pointer, not a Tile. Preserve the
+  sentinel tail, mode 4 time scaling, missing=1 vs nonpositive=-1 query,
+  direct clamped expiration and the separate 00825C00 last-time reads.
+* Five units. Verified 2 create/2 update/3 clear wrapper calls in BSMenu,
+  five direct reload creations and one actor fade query. Use the public
+  header rather than including the two bodies owned by 0441. /Od and /O2
+  passed menu_timers (controlled clock, allocation and list checks),
+  interface_checks, frame_state, frame_fader, loading_query, cursor_position
+  and rendered_selection. CRT, RTTI and standalone Gamebryo passed.
+* Rebuilt BSMenu. All 255 combinations duplicate-free. Only the two Menu*
+  wrapper imports change to void* where BSMenu is present (433 is outside);
+  eight libraries 5,137; with 14 Gamebryo providers 5,030, unchanged.
+  Strict Win32: 111,884 -> 111,862 unresolved, 141,216 -> 141,193 mentions,
+  646 -> 644 startup. No additions or duplicates; still LNK1120.
+* Deferred 00866A90: PC probes two IO worker slots, but 00C3E4F0
+  initializes one; the model-loader clone worker is separate. Verify
+  actual wait/release ownership before replacing these with native calls.
+  Link log SHA256: 95f89b342dba59ddada0a1dd9820d486509ba1f5b67a933a12efafd4f1c470be.
