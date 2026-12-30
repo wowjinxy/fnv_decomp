@@ -13681,3 +13681,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions or duplicates; LNK1120 remains. Next: compare the
   two frame-time producers and cell clock with their PC readers.
   Link log SHA256: e518e9cee697e71abc5833e96b443a9e573c2abd74bccc7e60e135c02b6e7c75.
+
+### 2026-12-29: Win32 startup - frame step and accumulated cell clock
+
+* 0086F260 publishes 011DEA30 (zero in menus); 00453850 and 0086FC60
+  consume this step. 00453550 accumulates separately at 011C3C08.
+  Verified 4 step and 22 clock relocations against PC references,
+  including the saved float, controller, effects and projectile users.
+  Remove the private 00563F30 copy. All 13 units keep the same COFF
+  function bodies; 243 renumbered string labels had identical data.
+* Cross-unit /Od and /O2 passed with menu pause, interior/exterior
+  updates and cumulative values. Outside all 22 archives. CRT, RTTI
+  and Gamebryo 0/0 passed. Strict 3,020 inputs: 112,100 -> 112,090
+  unresolved, 141,537 -> 141,520 mentions; 703 -> 701 startup. No
+  additions or duplicates, still LNK1120. Next: trace remaining
+  update-loop dependencies and verify package location selection.
+  Link log SHA256: 7173455835289a4e99aa49293bac00c1358ea7607b697b7b85c802bdf221682b.
