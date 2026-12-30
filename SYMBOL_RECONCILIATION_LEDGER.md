@@ -15653,3 +15653,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,848 mentions, 0 duplicates, startup 544 unchanged. LNK1120 remains.
   Next: the real 00A49A30 point interpolator factory and 0109881C slots.
   Link log SHA256: f07aea06d85532e0cada317ebd29dbfe4453f93f0df66e2390f450ad4d75ac6d.
+
+### 2026-12-30: Win32 keyed position interpolator (vap196)
+
+* PC 0109881C / 00A49A30: register the 0x20 point interpolator with
+  its 011F3F70 descriptor and the existing position sampler. Preserve
+  repeated-time invalid output, partial sentinels, linear/step-only
+  multi-key collapse, linked data and ordinary vs range clone ownership.
+  A4ED50 and A4EB50 now use the typed pose setter and constructor.
+* Nine units; 62-slot COFF table checked including 37/44/47/50 and
+  55-61. Native stream tests passed /Od and /O2 and fresh /O2 generation
+  after explicitly including niposkey_decls.h in the test inputs.
+  Clone tests use isolated map storage with production MakeClone and
+  ProcessClone: the full link still needs CloningProcess(unsigned).
+  CRT and 100 descriptor checks pass, 14 standalone Gamebryo providers clean.
+* Strict 3,020-input link vs vap195: 109,648 -> 109,618 unresolved (-30,
+  no additions), 137,813 mentions, 0 duplicates, startup 544 -> 543
+  (point factory). LNK1120 remains. Next: NiRotData (00A48110 factory,
+  00A48440 writes the stream despite the LinkRotData label), quaternion
+  loader and the two map allocations in 004AD0C0.
+  Link log SHA256: 35b0c48c0fb604f589e58228cce5ae4902aaa881316f6173bbf0c179f3b9d006.

@@ -37,6 +37,7 @@ OWNERS = {
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
         ('011f3750', 'NiColorData', 'NiObject', 'NiColorData_ms_RTTI'),
         ('011f3f68', 'NiPosData', 'NiObject', None),
+        ('011f3f70', 'NiPoint3Interpolator', 'NiKeyBasedInterpolator', None),
         ('011f3730', 'NiColorInterpolator', 'NiKeyBasedInterpolator', 'NiColorInterpolator_ms_RTTI'),
         ('011f3738', 'NiFloatInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f3f30', 'NiStringPalette', 'NiObject', None),

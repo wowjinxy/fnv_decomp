@@ -29,6 +29,7 @@ from x86_color_data import CRT, DATA as COLOR_DATA, IMAGE, OWNER
 from x86_key_ranges import KEY as RANGES, STREAM_COPY
 from x86_color_interpolator import INTERP as COLOR_INTERP, KEY as COLOR_KEY
 from x86_position_io import DATA as POSITION_DATA
+from x86_position_data import POINT as POSITION_INTERP
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -65,7 +66,11 @@ def run(reuse_headers, sources=None, mode='Od'):
              COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp',
              COLOR_INTERP, COLOR_KEY, POSITION_DATA)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS, QUAT], 'x86')
+        # The two generated test units include this local header through
+        # extracted bodies, outside the source tree's include traversal.
+        prepare_selected_tree(ROOT, sources, [
+            *units, MANAGER, STORAGE, KEY, BASIS, QUAT, POSITION_INTERP, ANIM + 'niposkey_decls.h',
+        ], 'x86')
     # Exercise the full data owner and real streamed deep copy.
     callbacks = unit(OWNER)
     channels = unit(ANIM + 'nigeommorphercontroller.cpp')
@@ -89,7 +94,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         positions.append(f'    {{ int {first} = 1, {second} = {key_mode};')
         positions.extend(line for line in body.splitlines()
                          if line.strip().startswith(('int iVar1 =', 'unsigned int idx =')))
-        for op in ('Equal', 'Fill'):
+        for op in ('Equal', 'Fill', 'Interpolate'):
             positions.append(next(line for line in body.splitlines()
                                   if f'FnvKeys::registry.functions[FnvKeys::{op}]' in line))
         positions.append('    }')
@@ -110,7 +115,9 @@ def run(reuse_headers, sources=None, mode='Od'):
                  'bool __cdecl CompareHelpers('),
         function(callbacks, 'bool __cdecl Object_CompareHelpers_Thunk('),
         'static void RegisterTestColors() {', *slots, '}',
-        '#include "NiPosData.h"', '#include "fnv_win32_position_io.h"',
+        '#include "NiPosData.h"', '#include "NiPoint3Interpolator.h"', '#include "fnv_win32_position_io.h"',
+        '#include "niposkey_decls.h"',
+        function(unit(ANIM + 'niposkey.cpp'), 'NiPoint3 PositionKeyInterpolator::InterpolatePosition('),
         '#include "fnv_position_curve.h"', '#include "fnv_position_curve.inl"',
         function(unit(ANIM + 'niposkey.cpp'), 'bool AreDataEqual(const A27760Data*'),
         function(callbacks, 'bool __cdecl Object_AreDataEqual_Thunk('),
@@ -120,6 +127,11 @@ def run(reuse_headers, sources=None, mode='Od'):
         excerpt('tools/x64/fnv_position_insert.inl', 'void __cdecl NiBezPosKey_FillDerivedVals(', '\n}'),
         'static void RegisterTestPositions() {', *positions, '}',
     ]), encoding='latin1')
+    # Compile the production interpolator separately from its unrelated VATS neighbor.
+    point = (sources / POSITION_INTERP).read_text(encoding='latin1')
+    (OUT / 'point.cpp').write_text(
+        '#define FNV64_NIPOINTER_INLINE_BODIES\n#include "NiRefObject_inline.h"\n'
+        + point[point.index('#include "fnv_win32_position_interp.inl"'):], encoding='latin1')
     # Exclude the unrelated array allocator from the basis unit.
     basis = (sources / BASIS).read_text(encoding='latin1')
     (OUT / 'spline_basis_bodies.inl').write_text(
@@ -188,7 +200,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         '/FI' + str(sources / 'include/fnv_x64.h'),
         '/DFNV_TEST_COMPILED_NIOBJECT', '/I' + str(sources / 'include'), '/I' + str(sources / ANIM),
         '/I' + str(OUT), '/' + mode, str(support / 'blend_stream_smoke.cpp'),
-        *(str(sources / unit) for unit in units), str(view), str(OUT / 'accum.cpp'),
+        *(str(sources / unit) for unit in units), str(view), str(OUT / 'accum.cpp'), str(OUT / 'point.cpp'),
         *(str(support / (name + '.cpp')) for name in (
             'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings',
             'fnv_native_global_new')),

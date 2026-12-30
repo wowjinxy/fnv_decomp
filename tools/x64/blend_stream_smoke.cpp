@@ -95,7 +95,47 @@ NiObject* __cdecl CreateBlendColorInterpolator();
 NiObject* __cdecl NiBlendTransformInterpolator_CreateObject();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
-NiObject* NiObject::Clone() { std::abort(); }
+// The full link still lacks CloningProcess(0x101). Supply two isolated
+// map pools here, but dispatch the actual MakeClone and ProcessClone slots.
+using TrackProcessMap = NiTPointerMap<const NiObject*, bool>;
+using TrackProcessBase = NiTMapBase<NiTPointerAllocator<unsigned>, const NiObject*, bool>;
+using TrackProcessEntry = TrackProcessBase::EntryType;
+template<> TrackProcessBase::NiTMapBase(unsigned size)
+    : m_uiHashSize(size), m_ppkHashTable(nullptr), m_kItemCount{} {}
+template<> TrackProcessBase::~NiTMapBase() {}
+template<> unsigned TrackProcessBase::KeyToHashIndex(const NiObject*) const { return 0; }
+template<> bool TrackProcessBase::IsKeysEqual(const NiObject* a, const NiObject* b) const { return a == b; }
+template<> void TrackProcessBase::SetValue(TrackProcessEntry* entry, const NiObject* key, bool value)
+{
+    entry->m_key = key;
+    entry->m_val = value;
+}
+template<> void TrackProcessBase::ClearValue(TrackProcessEntry*) { assert(false); }
+template<> TrackProcessMap::NiTPointerMap(unsigned size) : TrackProcessBase(size) {}
+template<> TrackProcessMap::~NiTPointerMap() {}
+template<> TrackProcessEntry* TrackProcessMap::NewItem() { assert(false); return nullptr; }
+template<> void TrackProcessMap::DeleteItem(TrackProcessEntry*) { assert(false); }
+struct TrackProcessed final : TrackProcessMap
+{
+    TrackProcessEntry processed{};
+    TrackProcessEntry* bucket = nullptr;
+    TrackProcessed() : TrackProcessMap(1) { m_ppkHashTable = &bucket; }
+    TrackProcessEntry* NewItem() override { assert(!bucket); return &processed; }
+};
+
+NiObject* NiObject::Clone()
+{
+    CloneTestTable destinations;
+    TrackProcessed processed;
+    CloningProcess context{&destinations};
+    auto* table = static_cast<TrackProcessMap*>(&processed);
+    std::memcpy(&context.m_pProcessMap, &table, sizeof(table));
+    auto* copy = MakeClone(context);
+    ProcessClone(context);
+    assert(destinations.assigned == 1 && destinations.entries[0].m_val == copy);
+    assert(processed.bucket == &processed.processed && processed.processed.m_key == this && processed.processed.m_val);
+    return copy;
+}
 NiObject* __cdecl NiBlendAccumTransformInterpolator_CreateObject();
 
 struct PayloadBlend final : NiBlendInterpolator
@@ -220,6 +260,7 @@ void checkPositionIO()
 void checkPositionData()
 {
     assert(NiStream::RegisterObjectLoader("NiPosData", NiPosData_CreateObject) == 0);
+    assert(NiStream::RegisterObjectLoader("NiPoint3Interpolator", NiPoint3Interpolator_CreateObject) == 0);
     NiStream stream;
     Bytes empty;
     put(empty, 0u);
@@ -289,8 +330,50 @@ void checkPositionData()
         assert(!data->m_pkKeys && !data->m_uiNumKeys && !data->m_ucKeySize);
         data->SetAnim(keys, 2, static_cast<NiAnimationKey::KeyType>(type));
         transfer(stream, *data, bytes, true, length);
+        NiPointer<NiObject> interp(NiPoint3Interpolator_CreateObject());
+        auto* p = static_cast<NiPoint3Interpolator*>(interp.m_pObject);
+        assert(p->GetRTTI() == &NiPoint3Interpolator::ms_RTTI && p->IsPoint3ValueSupported());
+        NiPoint3 out(4, 5, 6);
+        assert(!p->UpdatePoint3(0.f, nullptr, out) && out.x == 4.f && p->m_fLastTime == -FLT_MAX);
+        assert(!p->UpdatePoint3(-FLT_MAX, nullptr, out) && out.x == -FLT_MAX);
+        assert(!p->ChannelPosed(0) && !p->GetColorKeyCount(0));
+        p->SetPoseValue(NiPoint3(-FLT_MAX, 2.f, -FLT_MAX));
+        assert(p->ChannelPosed(0) && p->UpdatePoint3(-1.f, nullptr, out) && out.y == 2.f);
+        p->m_spPosData = data;
+        assert(p->GetKeyChannelCount() == 1 && p->GetColorKeyCount(1) == 2);
+        assert(p->ChannelType(1) == type && p->ChannelContent(1) == 1);
+        assert(p->GetChannelKeys(0) && p->GetColorKeySize(0) == data->m_ucKeySize);
+        assert(p->UpdatePoint3(1.f, nullptr, out));
+        assert(out.y == (type == 5 ? 0.f : 2.f));
+        p->Collapse();
+        assert(p->m_spPosData.m_pObject == data);
+        NiPointer<NiObject> deep;
+        p->ResolveObjectPointer(deep);
+        auto* loaded = static_cast<NiPoint3Interpolator*>(deep.m_pObject);
+        assert(loaded && loaded->m_spPosData.m_pObject != data && loaded->m_kValue.y == out.y);
+        if (type != 3)
+            assert(p->IsEqual(loaded));
+        p->m_uiLastKeyIndex = 1;
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> normal(p->MakeClone(process));
+        auto* shared = static_cast<NiPoint3Interpolator*>(normal.m_pObject);
+        assert(shared->m_spPosData.m_pObject == data && shared->m_uiLastKeyIndex == 1);
+        NiPointer<NiInterpolator> ranged(p->CloneForTimeRange(1.f, 2.f));
+        auto* slice = static_cast<NiPoint3Interpolator*>(ranged.m_pObject);
+        assert(slice->m_spPosData.m_pObject != data && slice->m_uiLastKeyIndex == 0);
+        assert(slice->GetColorKeyCount(0) == 1);
+        slice->Collapse();
+        assert(slice->ChannelPosed(0) && slice->m_kValue.y == 4.f);
+        auto* raw = reinterpret_cast<unsigned char*>(keys);
+        std::memcpy(raw + data->m_ucKeySize + 4, raw + 4, 12);
+        p->Collapse();
+        assert(p->ChannelPosed(0) == (type == 1 || type == 5));
+        assert(p->m_uiLastKeyIndex == 1 && p->m_fLastTime == 1.f);
     }
+    NiStream::UnregisterObjectLoader("NiPoint3Interpolator");
     NiStream::UnregisterObjectLoader("NiPosData");
+    std::puts("Win32 position tracks: sentinel, channels, four samplers, collapse, range and clone passed");
     std::puts("Win32 position data: loader, curves, zero record, deep copy, range and handoff passed");
 }
 
