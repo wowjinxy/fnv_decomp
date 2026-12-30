@@ -28,6 +28,7 @@ from x86_spline_copies import TRANSFORM as SPLINE_TRANSFORM, COMP_TRANSFORM as S
 from x86_color_data import CRT, DATA as COLOR_DATA, IMAGE, OWNER
 from x86_key_ranges import KEY as RANGES, STREAM_COPY
 from x86_color_interpolator import INTERP as COLOR_INTERP, KEY as COLOR_KEY
+from x86_position_io import DATA as POSITION_DATA
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -62,7 +63,7 @@ def run(reuse_headers, sources=None, mode='Od'):
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
              SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM,
              COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp',
-             COLOR_INTERP, COLOR_KEY)
+             COLOR_INTERP, COLOR_KEY, POSITION_DATA)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS, QUAT], 'x86')
     # Exercise the full data owner and real streamed deep copy.
@@ -81,6 +82,17 @@ def run(reuse_headers, sources=None, mode='Od'):
                                                  '::Allocate]', '::Copy]', '::Delete]'))]
     if len(positions) != 28:
         raise ValueError('Check position track registry')
+    for address, key_mode in (('a2aa50', 1), ('a28620', 2), ('a2baa0', 3), ('a2d5b0', 5)):
+        body = callbacks.split('// @fnv 0x00' + address)[1].split('\n}')[0]
+        first = body.split('(int ')[1].split(',')[0]
+        second = body.split(', int ')[1].split(')')[0]
+        positions.append(f'    {{ int {first} = 1, {second} = {key_mode};')
+        positions.extend(line for line in body.splitlines()
+                         if line.strip().startswith(('int iVar1 =', 'unsigned int idx =')))
+        for op in ('Equal', 'Fill'):
+            positions.append(next(line for line in body.splitlines()
+                                  if f'FnvKeys::registry.functions[FnvKeys::{op}]' in line))
+        positions.append('    }')
     (OUT / 'color_data_bodies.inl').write_text('\n'.join([
         '#include "NiColorData.h"', '#include "fnv_win32_color_keys.h"', '#include "fnv_equal_four.h"',
         '#include "fnv_win32_key_release.h"', '#include "MemoryManager.h"', 'extern MemoryManager g_memoryManager;',
@@ -98,7 +110,14 @@ def run(reuse_headers, sources=None, mode='Od'):
                  'bool __cdecl CompareHelpers('),
         function(callbacks, 'bool __cdecl Object_CompareHelpers_Thunk('),
         'static void RegisterTestColors() {', *slots, '}',
-        '#include "fnv_win32_position_io.inl"',
+        '#include "NiPosData.h"', '#include "fnv_win32_position_io.h"',
+        '#include "fnv_position_curve.h"', '#include "fnv_position_curve.inl"',
+        function(unit(ANIM + 'niposkey.cpp'), 'bool AreDataEqual(const A27760Data*'),
+        function(callbacks, 'bool __cdecl Object_AreDataEqual_Thunk('),
+        function(callbacks, 'bool __cdecl EqualBezierPosition('),
+        function(callbacks, 'bool __cdecl EqualTCBPosition('),
+        excerpt('src/gamebryo2.2/corelibs/nimain/nitimecontroller.cpp', 'void __cdecl Object_DoNothing()\n', '{}'),
+        excerpt('tools/x64/fnv_position_insert.inl', 'void __cdecl NiBezPosKey_FillDerivedVals(', '\n}'),
         'static void RegisterTestPositions() {', *positions, '}',
     ]), encoding='latin1')
     # Exclude the unrelated array allocator from the basis unit.

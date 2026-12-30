@@ -15617,3 +15617,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   none added), 137,873 mentions, no duplicates, 545 startup unchanged.
   LNK1120 remains. Next: NiPosData startup factory and derived fields.
   Link log SHA256: 657d90b41bc156c5ae1cf4981d387b4b9217b59ef050314c289a3a99628bc1dd.
+
+### 2026-12-30: Win32 NiPosData startup loader (vap194b)
+
+* PC 0109717C / 00A49020: factory, 011F3F68 RTTI, typed delete, load,
+  save, equality, viewer and sequence data. Preserve the initial zero stride,
+  empty record, fill before replacement, non-deleting SetAnim and distinct
+  path percentage channel. Keep the previously inline NiStream unsigned
+  reader for unrelated stream consumers. The incorrect standalone copy
+  would have introduced an unresolved stream method.
+* Ten Win32 units; COFF slots 0/2/18-24 checked. /Od and /O2 native stream
+  tests plus fresh /O2 generation cover all four modes, truncated replacement,
+  derived coefficients, deep copy, equality, time rebasing and handoff.
+  99 descriptors, all CRT checks and 14 Gamebryo providers pass.
+* Strict 3,020-input link vs vap193b: 109,670 -> 109,650 unresolved (-20,
+  none added), 137,852 mentions, 0 duplicates, startup 545 -> 544 (factory).
+  LNK1120 remains. Separate VATS +8 state from the 32-byte point interpolator
+  before registering the latter. Old animation converter handoff still pending.
+  Link log SHA256: 04007b64766dd7a8dc794396499513bc65259e2c858a91dc160ba8809e63d40e.

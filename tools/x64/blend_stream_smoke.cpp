@@ -217,6 +217,83 @@ void checkPositionIO()
     std::puts("Win32 position IO: four modes, cookie, separate strides, full copy and truncated read passed");
 }
 
+void checkPositionData()
+{
+    assert(NiStream::RegisterObjectLoader("NiPosData", NiPosData_CreateObject) == 0);
+    NiStream stream;
+    Bytes empty;
+    put(empty, 0u);
+    Payload count(empty, false, 4);
+    stream.m_pkIstr = &count;
+    assert(stream.ReadUnsignedInteger() == 0 && count.GetPosition() == 4);
+    stream.m_pkIstr = nullptr;
+    NiPointer<NiObject> object(NiPosData_CreateObject());
+    auto* data = static_cast<NiPosData*>(object.m_pObject);
+    assert(data->GetRTTI() == &NiPosData::ms_RTTI && !data->m_pkKeys && !data->m_ucKeySize);
+    transfer(stream, *data, empty, true, 4);
+    for (unsigned type : {1u, 2u, 3u, 5u})
+    {
+        Bytes bytes;
+        put(bytes, 2u);
+        put(bytes, type);
+        for (float t : {0.f, 2.f})
+        {
+            for (float f : {t, t, t * 2, -t})
+                put(bytes, f);
+            unsigned extra = type == 2 ? 6 : type == 3 ? 3 : 0;
+            for (unsigned i = 0; i < extra; ++i)
+                put(bytes, 0.f);
+        }
+        const auto length = unsigned(bytes.size());
+        transfer(stream, *data, bytes, false, length - 1);
+        transfer(stream, *data, bytes, false, length);
+        auto* keys = data->m_pkKeys;
+        assert(data->m_uiNumKeys == 2 && data->m_eType == type);
+        assert(data->m_ucKeySize == (type == 2 ? 64 : type == 3 ? 76 : 16));
+        if (type == 2)
+        {
+            auto* curve = reinterpret_cast<BezierPositionKey*>(keys);
+            assert(curve->derived[0].y == 12.f && curve->derived[1].z == 4.f);
+        }
+        if (type == 3)
+        {
+            auto* curve = reinterpret_cast<TCBPositionKey*>(keys);
+            assert(curve->vectors[1].y == 4.f && curve[1].vectors[0].z == -2.f);
+        }
+        transfer(stream, *data, empty, false, 4);
+        assert(data->m_pkKeys == keys && data->m_uiNumKeys == 2);
+        transfer(stream, *data, bytes, true, length);
+        NiPointer<NiObject> copy;
+        data->ResolveObjectPointer(copy);
+        auto* other = static_cast<NiPosData*>(copy.m_pObject);
+        assert(other && other != data && other->m_pkKeys != keys);
+        // The last TCB key has no outgoing segment. Equality still reads
+        // its two unused coefficients on PC, so initialize both explicitly.
+        if (type == 3)
+        {
+            for (auto* p : {keys, other->m_pkKeys})
+            {
+                auto& last = reinterpret_cast<TCBPositionKey*>(p)[1];
+                last.vectors[2] = last.vectors[3] = {};
+            }
+        }
+        assert(data->IsEqual(other));
+        auto* first = reinterpret_cast<A27760Data*>(other->m_pkKeys);
+        first->time = 1.f;
+        assert(!data->IsEqual(other));
+        NiPointer<NiPosData> clip;
+        data->GetSequenceData(1.f, 2.f, clip);
+        assert(clip->m_uiNumKeys == 1 && clip->m_pkKeys != keys);
+        assert(reinterpret_cast<A27760Data*>(clip->m_pkKeys)->time == 1.f);
+        data->SetAnim(nullptr, 0, NiAnimationKey::NOINTERP);
+        assert(!data->m_pkKeys && !data->m_uiNumKeys && !data->m_ucKeySize);
+        data->SetAnim(keys, 2, static_cast<NiAnimationKey::KeyType>(type));
+        transfer(stream, *data, bytes, true, length);
+    }
+    NiStream::UnregisterObjectLoader("NiPosData");
+    std::puts("Win32 position data: loader, curves, zero record, deep copy, range and handoff passed");
+}
+
 void checkColorData()
 {
     RegisterTestColors();
@@ -1904,6 +1981,7 @@ int main()
     checkColorBlend();
     checkColorData();
     checkPositionIO();
+    checkPositionData();
     checkRotationBlend();
     checkTransformStorage();
     checkTransformStream();
