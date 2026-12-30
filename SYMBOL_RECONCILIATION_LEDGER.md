@@ -14225,3 +14225,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: verify the TES_KillSDM fixed-string owners. Opening the
   console via 00703E10 still needs 0071D620 and its debug text services.
   Link log SHA256: 1f8cf75028cce4c7df31968d34c0c8bd87bd285b30b878c758c0685298edf3c6.
+
+### 2026-12-29: Win32 TES extra-data tag lifetimes
+
+* 0045B020 / 0045B050 initialize and release four independently owned
+  names before the splatter service: FAD 011D5744, FMD 011D5B50, FOD
+  011D5B8C and ASH 011C8058. 00662760 passes literal 0105F3C0 to
+  00438170 after global allocation, not an address of a setting pointer.
+  Use the existing 004B9900 scalar destructor with flag 1, then clear.
+* All four borrowed getter bodies (006499D0, 00607340, 00653460,
+  004F9230) match PC bytes after pointer relocation. Each compiled init
+  requests global new, the string constructor and the corresponding slot.
+  /Od and /O2 fixed-string tests passed two cycles with repeated cleanup,
+  held copy, all four labels, reference counts and final string-table purge.
+* Seven nonmodular compiler entries. Standalone Gamebryo (14), CRT and
+  RTTI passed. Strict Win32 (3,020 inputs): 111,724 -> 111,709 unresolved,
+  141,016 -> 140,999 mentions, 630 -> 623 startup, no additions or
+  duplicates. Still LNK1120. Next: verify both 00950BB0 calls from
+  Main_InitPlayerStart using the player node and background-load paths.
+  Link log SHA256: 8e70adc95f16c3172b2b27e2cd5e2c8afbfd4b71786a52b0de19f0df82f2f57b.

@@ -13,6 +13,56 @@ from x86_scene_defaults import EFFECT, MAP_NAMES, TEXTURE, SHUTDOWN
 from x64_sources import port_source
 
 
+def extra_data_tags():
+    from x86_tes_tags import OWNERS, READERS
+    parts = [definition(source('src/staging/blk_004a0000_od.cpp'),
+                        'void* NiFixedString::NiFixedString_ScalarDtor(unsigned int flags)')]
+    for path, (slot, address) in OWNERS.items():
+        unit = source(path)
+        decl, = (l for l in unit.splitlines() if l.startswith('NiFixedString* DAT_' + slot + ' ='))
+        init, = (l for l in unit.splitlines() if l.startswith('void ') and l.endswith('_InitSDM()'))
+        kill, = (l for l in unit.splitlines() if l.startswith('void ') and l.endswith('_' + address + '()'))
+        parts.extend([decl, definition(unit, init), definition(unit, kill)])
+    parts.append(definition(source('src/fallout_shared/bgsaddonnode.cpp'),
+                            'const NiFixedString& BGSAddonNodeSoundHandleExtra_Tag()'))
+    for path, (_, _, _, getter) in READERS.items():
+        parts.append(definition(source(path), 'const NiFixedString& __cdecl ' + getter + '()\n{'))
+    parts.append(r'''
+void CheckTags() {
+    for (int cycle = 0; cycle < 2; ++cycle) {
+        BSFaceGenAnimationData_InitSDM();
+        BSFaceGenModelExtraData_InitSDM();
+        BSFaceGenBaseMorphExtraData_InitSDM();
+        BGSAddonNodeSoundHandleExtra_InitSDM();
+        assert(live == 4);
+        auto verify = [](const NiFixedString& tag, NiFixedString* slot, const char* expected) {
+            assert(&tag == slot && !strcmp(tag.m_kHandle, expected));
+            assert(StringRecord(tag.m_kHandle)->refs == 1);
+        };
+        verify(Get_Ni_FAD(), DAT_011d5744, "FAD");
+        verify(BSFaceGenModelExtraData_GetTag(), DAT_011d5b50, "FMD");
+        verify(BSFaceGenBaseMorphExtraData_GetTag(), DAT_011d5b8c, "FOD");
+        verify(BGSAddonNodeSoundHandleExtra_Tag(), DAT_011c8058, "ASH");
+        {
+            NiFixedString held(Get_Ni_FAD());
+            for (int pass = 0; pass < 2; ++pass) {
+                Object_UpdateFields_00649ec0();
+                NiFixedString_UpdateState_0065c5f0();
+                Object_UpdateFields_006627e0();
+                Object_UpdateFields_004f9360();
+                assert(!DAT_011d5744 && !DAT_011d5b50 && !DAT_011d5b8c && !DAT_011c8058);
+                NiGlobalStringTable_FreeUnusedStrings();
+                assert(live == 1 && StringRecord(held.m_kHandle)->refs == 1);
+            }
+        }
+        NiGlobalStringTable_FreeUnusedStrings();
+        assert(!live);
+    }
+}
+''')
+    return '\n'.join(parts)
+
+
 def run():
     cl, env = find_msvc('x86')
 
@@ -88,8 +138,10 @@ protected:
         text += definition(shader, 'NiShaderConstantMap::ShaderConstantMapEntry::ShaderConstantMapEntry()') + '\n'
         text += definition(shader, 'inline NiShaderConstantMap::ShaderConstantMapEntry::~ShaderConstantMapEntry()') + '\n'
         text += definition(source(DICT), 'struct InfoX') + ';\n'
+        text += extra_data_tags()
         text += r'''
 int main() {
+    CheckTags();
     ActorManagerPacket::NiActorManager__SDMShutdown();
     for (int i = 0; i < 2; ++i) {
         ActorManagerPacket::NiActorManager__SDMInit();
@@ -220,7 +272,7 @@ int main() {
                 subprocess.run([image], cwd=tmp, env=env, check=True, timeout=20)
             finally:
                 release_image(image)
-            print(f'Win32 /{opt}: texture names, shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
+            print(f'Win32 /{opt}: TES tags, texture names, shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
 
 
 if __name__ == '__main__':
