@@ -22,7 +22,7 @@
 #include "fnv_native_binary_stream.inl"
 #include "fnv_native_stream_bytes.h"
 #include "NiAccumItem.h"
-#include "blend_test_accum.h"
+#include "NiBlendAccumTransformInterpolator.h"
 #include "blend_stream_bodies.inl"
 
 using Item = NiBlendInterpolator__InterpArrayItem;
@@ -96,7 +96,7 @@ NiObject* __cdecl NiBlendTransformInterpolator_CreateObject();
 
 NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
 NiObject* NiObject::Clone() { std::abort(); }
-bool NiBlendAccumTransformInterpolator::vf59(NiQuatTransform*) { std::abort(); }
+NiObject* __cdecl NiBlendAccumTransformInterpolator_CreateObject();
 
 struct PayloadBlend final : NiBlendInterpolator
 {
@@ -105,15 +105,7 @@ struct PayloadBlend final : NiBlendInterpolator
 };
 
 namespace {
-struct Accumulated final : NiBlendAccumTransformInterpolator
-{
-    Accumulated() : NiBlendAccumTransformInterpolator(false, 0.f, 0)
-    {
-        m_pkAccumArray = nullptr;
-        m_bReset = false;
-    }
-    ~Accumulated() override { delete[] m_pkAccumArray; }
-};
+using Accumulated = NiBlendAccumTransformInterpolator;
 
 using Bytes = std::vector<unsigned char>;
 template<class T> void put(Bytes& bytes, T value)
@@ -1630,6 +1622,94 @@ void checkLegacy()
     assert(blend.m_fSingleTime == 8.f);
 }
 
+struct AccumSample final : NiInterpolator
+{
+    std::vector<float> times;
+    bool IsTransformValueSupported() const override { return true; }
+    void GetInterpolatorTimeRange(float& lo, float& hi) const override { lo = 0.f; hi = 10.f; }
+    bool UpdateTransform(float t, NiObjectNET*, NiQuatTransform& out) override
+    {
+        times.push_back(t);
+        out.m_kTranslate = t;
+        out.y = out.z = out.qy = out.qz = out.qw = 0.f;
+        out.m_kRotate = out.m_fScale = 1.f;
+        return true;
+    }
+};
+
+void checkAccumulation()
+{
+    NiPointer<NiObject> object(NiBlendAccumTransformInterpolator_CreateObject());
+    auto* blend = static_cast<Accumulated*>(object.m_pObject);
+    assert(blend->GetRTTI() == &Accumulated::ms_RTTI && blend->IsTransformValueSupported());
+    assert(blend->GetRTTI()->m_pkBaseRTTI == &NiBlendInterpolator::ms_RTTI);
+    assert(!blend->m_pkAccumArray && !blend->m_bReset && blend->m_kAccumulatedTransformValue.IsInvalid());
+    NiQuatTransform out;
+    out.y = 19.f;
+    assert(!blend->GetValue(&out) && out.y == 19.f);
+    assert(!blend->UpdateTransform(4.f, nullptr, out) && blend->m_fLastTime == 4.f);
+    auto* a = new AccumSample;
+    assert(blend->AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    assert(blend->m_bReset && blend->m_ucArraySize == 4 && blend->m_pkAccumArray);
+    assert(blend->UpdateTransform(2.f, nullptr, out) && out.m_kTranslate == 0.f);
+    assert(blend->UpdateTransform(8.f, nullptr, out) && out.m_kTranslate == 6.f);
+    assert(blend->UpdateTransform(8.f, nullptr, out) && a->times.size() == 2);
+    assert(blend->UpdateTransform(1.f, nullptr, out) && out.m_kTranslate == 9.f);
+    assert(a->times == std::vector<float>({2.f, 8.f, 0.f, 10.f, 1.f}));
+    assert(blend->GrowInterpolatorArray() && blend->m_ucArraySize == 6);
+    assert(blend->GetValue(&out) && out.m_kTranslate == 9.f);
+    assert(blend->m_pkAccumArray[0].time == 1.f && blend->m_pkAccumArray[5].time == -FLT_MAX);
+    auto* b = new AccumSample;
+    assert(blend->AddInterpolatorItem(b, 1.f, 0, 1.f) == 1);
+    assert(blend->m_pkAccumArray[0].time == -FLT_MAX);
+    assert(blend->UpdateTransform(2.f, nullptr, out) && out.m_kTranslate == 9.f);
+    assert(blend->UpdateTransform(4.f, nullptr, out) && out.m_kTranslate == 11.f);
+    assert(blend->UpdateTransform(4.f, nullptr, out) && out.m_kTranslate == 11.f);
+    assert(blend->UpdateTransform(1.f, nullptr, out) && out.m_kTranslate == 18.f);
+    assert(b->times == std::vector<float>({2.f, 2.f, 4.f, 10.f, 0.f, 1.f}));
+    blend->RemoveInterpolatorAt(1);
+    assert(blend->m_bReset && blend->m_pkAccumArray[0].value.IsInvalid());
+    assert(blend->UpdateTransform(3.f, nullptr, out) && out.m_kTranslate == 18.f);
+    blend->ClearAccumulatedTransform();
+    assert(blend->m_bReset && blend->m_kAccumulatedTransformValue.IsInvalid());
+    blend->RemoveInterpolatorAt(0);
+    blend->ClearAccumulatedTransform();
+    assert(blend->GetValue(&out) && out.m_fScale == 1.f && out.m_kTranslate == 0.f);
+
+    Accumulated managed(true, 0.f, 2);
+    auto* c = new AccumSample;
+    auto* d = new AccumSample;
+    assert(managed.AddInterpolatorItem(c, 1.f, 0, 1.f) == 0);
+    assert(!managed.UpdateTransform(10.f, nullptr, out) && c->times.empty());
+    assert(managed.AddInterpolatorItem(d, 1.f, 0, 1.f) == 1);
+    auto& x = managed.m_pkAccumArray[0];
+    auto& y = managed.m_pkAccumArray[1];
+    x.value.m_kTranslate = 4.f; x.value.y = 2.f; x.value.z = 3.f;
+    y.value.m_fScale = 8.f;
+    x.value.m_kRotate = 1.f; y.value.m_kRotate = -1.f;
+    x.value.qy = x.value.qz = x.value.qw = y.value.qy = y.value.qz = y.value.qw = 0.f;
+    assert(managed.UpdateTransform(12.f, nullptr, out) && c->times.empty() && d->times.empty());
+    assert(out.m_kTranslate == 4.f && out.m_fScale == 8.f && out.m_kRotate == 1.f);
+    managed.m_pkInterpArray[0].m_fNormalizedWeight = 1.e-5f;
+    managed.m_pkInterpArray[1].m_fNormalizedWeight = 0.f;
+    x.accum = x.value;
+    assert(!managed.BlendValues(12.f, nullptr, out) && out.m_kTranslate == 4.f);
+    managed.m_pkInterpArray[0].m_fNormalizedWeight = 2.e-5f;
+    assert(managed.BlendValues(12.f, nullptr, out) && out.m_kTranslate > 4.f && out.m_fScale == -FLT_MAX);
+
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> copy(managed.MakeClone(process));
+    auto* dest = static_cast<Accumulated*>(copy.m_pObject);
+    assert(!dest->m_bReset && !dest->m_ucInterpCount && dest->m_pkAccumArray != managed.m_pkAccumArray);
+    assert(dest->m_pkAccumArray[0].value.y == 2.f && dest->m_pkAccumArray[1].value.m_fScale == 8.f);
+    assert(dest->m_kAccumulatedTransformValue.m_kTranslate == out.m_kTranslate);
+    Accumulated empty, other;
+    assert(empty.IsEqual(&other));
+    other.m_kAccumulatedTransformValue.qw = 0.f;
+    assert(!empty.IsEqual(&other));
+}
+
 void checkAccumulated(bool managed)
 {
     NiStream stream;
@@ -1804,6 +1884,8 @@ int main()
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);
+    checkAccumulation();
+    std::puts("Win32 accumulated blend: activation, cycle, time cache, mixed channels and clone passed");
     checkTransform();
     checkRotation();
     std::puts("Win32 scalar blend: factories, partial payloads, weights, growth and ownership passed");

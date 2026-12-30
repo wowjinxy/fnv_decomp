@@ -15582,3 +15582,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   descriptors, 3,020 inputs, CRT and standalone Gamebryo checks passed.
   Still LNK1120. Next: A39700 accumulated transform loader and slots.
   Link log SHA256: 544e932a6d74b3e316ad7b5daa3bb567cdeea3a9a2d57e2ee436ef5a9231c853.
+
+### 2026-12-30: Win32 accumulated transform blend startup (vap192)
+
+* Register A39700 with NiAnimationSDM and own the 011F371C descriptor,
+  01096784 table and A39230/A363B0 constructors. A36620 chooses the
+  ordinary 0x30 or accumulated 0x58 blend. Compiled objects show the
+  two typed constructors, Gamebryo object allocation, ordinary array
+  allocation, the controller calls and all 60 slots, including 55..59.
+* A3A580 samples nonzero weights and A39960 blends above 1e-5. Verified
+  A39F60 reset, cached and backward time paths, single-cycle accumulation,
+  growth, partial channels, opposite quaternion signs and clone ownership.
+  Test the production class instead of injecting a constructor and
+  destructor. A574B0 is an unrelated file helper and remains separate.
+  test_blend_stream passed /Od and /O2 including fresh /O2 generation.
+* Seven units. 109,724 -> 109,695 names (-29), 137,947 -> 137,908
+  mentions, startup 546 -> 545. No additions or duplicates. 98 RTTI
+  descriptors, 3,020 inputs, CRT and standalone Gamebryo passed.
+  Still LNK1120. Next: A49020 NiPosData and the position-key registry.
+  Link log SHA256: 85495e7a2936fc5d74340ca2450a30d67cdf0b91fb8055d28c5f694aa24cb1f1.

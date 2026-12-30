@@ -35,9 +35,7 @@ ANIM = 'src/gamebryo2.2/corelibs/nianimation/'
 QUAT = 'src/gamebryo2.2/corelibs/nimain/niquaternion.cpp'
 PARTS = {
     ANIM + 'niblendaccumtransforminterpolator.cpp': (
-        'inline NiQuatTransform& NiQuatTransform::operator=(', 'void AccumItem::ResetRotation(',
-        'AccumItem::AccumItem()', 'void NiBlendAccumTransformInterpolator::SaveBinary(',
-        'void NiBlendAccumTransformInterpolator::LoadBinary('),
+        'inline NiQuatTransform& NiQuatTransform::operator=(',),
     ANIM + 'niquattransform.cpp': (
         'void NiQuatTransform::LoadBinary(', 'void NiQuatTransform::SaveBinary('),
     ANIM + 'niquattransform.inl': ('NiQuatTransform::NiQuatTransform()',),
@@ -119,13 +117,12 @@ def run(reuse_headers, sources=None, mode='Od'):
                     + 'template <>\n' + function(manager, lookup) + '\n'
                     + manager[manager.index('struct ItemBinding'):manager.index('// The shared stream keeps')]
                     + manager[manager.index('#include "fnv_win32_blend_view.h"'):], encoding='latin1')
-    # The production derived class has no callable PC constructor yet. Inherit
-    # the test base constructor only in this class copy; do not alter its layout.
-    header = (sources / 'include/NiBlendAccumTransformInterpolator.h').read_text(encoding='latin1')
-    if header.count('public:') != 1:
-        raise RuntimeError('Check the new accumulated interpolator declaration')
-    header = header.replace('public:', 'public:\n    using NiBlendInterpolator::NiBlendInterpolator;')
-    (OUT / 'blend_test_accum.h').write_text(header, encoding='latin1')
+    # Compile the production accumulated blend; A574B0 is an unrelated
+    # filesystem helper in the same unit, with its own CRT dependency.
+    accum = unit(ANIM + 'niblendaccumtransforminterpolator.cpp')
+    accum = accum[:accum.index('void _fnv_CopyFilePath(')] + accum[accum.index('// @fnv 0x00a39530'):]
+    accum = accum.replace('../../../../include/', '')
+    (OUT / 'accum.cpp').write_text(accum, encoding='latin1')
     constants = []
     for path, name in ((QUAT, 'g_fSnapEpsilonA6E'), (ANIM + 'niquattransform.cpp', 'kInvalidTransformValue')):
         declaration, = (line for line in (ROOT / path).read_text(encoding='latin1').splitlines()
@@ -152,6 +149,8 @@ def run(reuse_headers, sources=None, mode='Od'):
         excerpt('src/fallout_shared/globalfunc.cpp', 'inline NiPoint3::NiPoint3(float fX', '{}'),
         excerpt('src/fallout_shared/globalfunc.cpp', '#define M3_ROW_DOT_V(i)', '#undef M3_ROW_DOT_V'),
         '#include "fnv_win32_quat_math.inl"',
+        function(unit(ANIM + 'niblendaccumtransforminterpolator.inl'),
+                 'void NiBlendAccumTransformInterpolator::ClearAccumulatedTransform('),
         excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
     ]
     (OUT / 'blend_stream_bodies.inl').write_text(
@@ -162,7 +161,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         '/FI' + str(sources / 'include/fnv_x64.h'),
         '/DFNV_TEST_COMPILED_NIOBJECT', '/I' + str(sources / 'include'), '/I' + str(sources / ANIM),
         '/I' + str(OUT), '/' + mode, str(support / 'blend_stream_smoke.cpp'),
-        *(str(sources / unit) for unit in units), str(view),
+        *(str(sources / unit) for unit in units), str(view), str(OUT / 'accum.cpp'),
         *(str(support / (name + '.cpp')) for name in (
             'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings',
             'fnv_native_global_new')),
