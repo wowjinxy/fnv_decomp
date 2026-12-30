@@ -14584,3 +14584,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   remains blocked; its separate stream construction isn't ready. Next: review
   the player-start orientation matrix and shared reference callers.
   Link log SHA256: bf158b00451e63c9953acdbc933ae4f5b698b414cd314830e8233271a290013a.
+
+### 2026-12-30: Win32 player-start and reference orientation (vap107)
+
+* PC 0056FA00 tests virtual +100 before using angle +24. Actors pass positive
+  zero for X/Y and use Z; non-actors pass XYZ. Reuse NiMatrix3::FromEulerAnglesXYZ
+  (A59540). Retain the free-function return ABI for the original M3 entry.
+* 14 calls in 12 PC routines: 927EE5, 925C3E, 8773DB, 440364, 439A23, 4D99EA,
+  4D9A26, 548CF2, 548FA5, 56F257, 5C0B97, 56D8F7, 56342F, 857FDC. Each caller
+  retained the identical bytes and call offsets; the new method uses virtual
+  +100 and ret 4. Local non-NiMatrix3 return types remain separate.
+* /Od and /O2: actual matrix multiplication and Euler conversion, actor heading,
+  ignored NaN pitch/roll, placement, ownership, and Havok forward rotation passed.
+  All 12 objects retain their external definitions. No module members changed.
+  CRT/callback/RTTI, standalone Gamebryo and both 3,020-input lists passed.
+* Strict LNK1120: 111,433 -> 111,422 unresolved (140,606 mentions), 593 -> 592
+  startup, no additions or duplicates. Next: inspect the remaining reference
+  initialization call at 008773B5 and its script ownership.
+  Link log SHA256: d45adc919bb650ae96e9578a1746fec3f81ce060cc93a5847ee4e08017ebc52f.
