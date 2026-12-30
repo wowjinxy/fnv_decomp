@@ -13662,3 +13662,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: verify material initialization and frame-time
   readers with their owners.
   Link log SHA256: 044342b0e3a72ddaead079af253f95b3bbfa7761c8d779c6540191e15116929e.
+
+### 2026-12-29: Win32 startup - material registration and ID
+
+* 00A89EF6 passes 00A756D0 and the NiMaterialProperty string to
+  00A64900. Register the existing factory with NiObject* return.
+  00A75650 reads 4.0f at 0101E570, then calls InterlockedIncrement
+  on 011AA070 (initial 1). Checked 4Ch size and ID/shine/revision/
+  renderer offsets. Isolated /Od and /O2 tested callback return,
+  allocation failure, consecutive IDs, default fields and bounds.
+  The parent initializer and virtual table are still unresolved;
+  tests supply those boundaries and do not exercise a real material.
+* Rebuilt BSShader (106 members) and NiMain startup. All 255
+  combinations duplicate-free, no added names. Combined 5,034 ->
+  5,033, Gamebryo 0/0. CRT and RTTI passed. Strict 3,020 inputs:
+  112,102 -> 112,100 unresolved, 141,540 -> 141,537 mentions, 706 ->
+  703 startup. DAT_0101e570 still has three unrelated mentions.
+  No additions or duplicates; LNK1120 remains. Next: compare the
+  two frame-time producers and cell clock with their PC readers.
+  Link log SHA256: e518e9cee697e71abc5833e96b443a9e573c2abd74bccc7e60e135c02b6e7c75.
