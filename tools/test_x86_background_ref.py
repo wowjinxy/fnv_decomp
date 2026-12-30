@@ -21,6 +21,7 @@ def run():
     scene = '\n'.join((
         method(ref, 'NiAVObject* TESObjectREFR::Get3D()'),
         method(ref, 'NiAVObject* TESObjectREFR::Get3DSimple()'),
+        method(source('src/fallout/ai/playercharacter.cpp'), 'NiNode* PlayerCharacter::GetNode('),
         method(mobile, 'int FUN_009334b0_shell::GetCellLoadState()'),
     ))
     check('background_ref', HEADER + r'''
@@ -30,6 +31,7 @@ def run():
 #include "BSSimpleList.h"
 
 class NiAVObject { public: int refs; };
+struct NiNode : NiAVObject {};
 struct Record { char pad[0x14]; NiAVObject *first, *other; };
 struct TESObjectCELL {
     bool middle;
@@ -40,6 +42,10 @@ public:
     Record* pLoadedData;
     NiAVObject* Get3D();
     NiAVObject* Get3DSimple();
+};
+struct PlayerCharacter : TESObjectREFR {
+    struct { NiNode* m_pObject; } firstPersonNode;
+    NiNode* GetNode(bool);
 };
 struct FUN_009334b0_shell : TESObjectREFR {
     TESObjectCELL* pParentCell;
@@ -64,6 +70,23 @@ struct Services {
 
 int main()
 {
+    NiNode first{{5}}, third{{8}}, borrowed{{13}};
+    Record view{{}, &third, &first};
+    PlayerCharacter player{{nullptr}, {nullptr}};
+    assert(!player.GetNode(false) && !player.GetNode(true));
+    player.pLoadedData = &view;
+    assert(player.GetNode(false) == &third && !player.GetNode(true));
+    player.firstPersonNode.m_pObject = &first;
+    TESObjectREFR_SetBackgroundLoadingRef(&player, &borrowed);
+    assert(player.GetNode(false) == &borrowed && player.GetNode(true) == &first);
+    std::thread([&] {
+        assert(player.GetNode(false) == &third && player.GetNode(true) == &first);
+    }).join();
+    TESObjectREFR_SetBackgroundLoadingRef(&player, nullptr);
+    assert(!player.GetNode(false) && player.GetNode(true) == &first);
+    TESObjectREFR_ClearBackgroundLoadingRef();
+    assert(player.GetNode(false) == &third && player.GetNode(true) == &first);
+    assert(first.refs == 5 && third.refs == 8 && borrowed.refs == 13);
     NiAVObject saved{3}, temp{7}, sibling{11};
     Record data{{}, &saved, &sibling};
     TESObjectCELL cell{};

@@ -46,7 +46,7 @@ struct Player {
     unsigned reads;
     unsigned char pad[0x77c - 16];
     BSSoundHandle heartbeat;
-    NiAVObject* PlayerCharacter_Get3D_00950bb0(bool fp) {
+    NiAVObject* GetNode(bool fp) {
         assert(fp == (reads == 0));
         ++reads;
         return fp ? first : third;

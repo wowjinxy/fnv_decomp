@@ -14244,3 +14244,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Still LNK1120. Next: verify both 00950BB0 calls from
   Main_InitPlayerStart using the player node and background-load paths.
   Link log SHA256: 8e70adc95f16c3172b2b27e2cd5e2c8afbfd4b71786a52b0de19f0df82f2f57b.
+
+### 2026-12-29: Win32 player scene selection in placement and reset
+
+* PC 00950BB0 reads a borrowed first-person pointer (+694), or calls
+  0043FCD0 for background / loaded 3D. Do not substitute 00950BE0,
+  which selects the view itself. Main_InitPlayerStart reads false twice;
+  reset reads true then false. The 52 corresponding calls across 17
+  caller bodies match PC counts, including both pairs in rebuilt Main.
+* Rebuilt player and Main (not modular members). /Od and /O2 passed
+  background_ref (temporary same-thread node, null override, separate
+  worker, saved and first-person nodes), player_reset (including player
+  replacement), start_grid and sleep_wait. Gamebryo, CRT and RTTI passed.
+* Strict Win32 (3,020 inputs): 111,709 -> 111,706 unresolved, 140,999 ->
+  140,991 mentions, 623 -> 621 startup, no additions or duplicates. Still
+  LNK1120. Next: trace remaining placement and rendered-menu dependencies.
+  Link log SHA256: a425be5f266920cb2f31c854c4e3dfc829f9132c00805924f00841c24e1aeb7a.
