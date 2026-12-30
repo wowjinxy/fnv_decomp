@@ -15102,3 +15102,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Both rebuilt units passed; verified the three registry relocations and providers. /Od and /O2 tests exercised the erased calls, padding, threshold and NaN, array cookie and release. Key release regression passed in both modes.
 * Strict independent link (3020 objects): 110468 -> 110465 unresolved, 139135 -> 139132 mentions, none added. No duplicates; the same 576 startup blockers. Standalone Gamebryo (14), CRT ownership, pre-main and 70 RTTI checks passed. Eight Bethesda archives unchanged. Still LNK1120. Next: step insertion, interpolation and stream callbacks before NiBoolData factory integration.
   Link log SHA256: c903dbf9370cdea9ccce6e5f82374661b6b76dd2f6eec33795bc02f1dda6fe06.
+
+### 2026-12-30: Win32 Boolean key insertion and interpolation (vap165)
+
+* Connected 00A2CCD0 to slot 35 and 00A29470. Reused the cookie allocator and release verified against 00A2CD28/AC. FindKeyIndex rejects equal or unordered keys, and the interpolated value comes from the old track. Publish count before release; publish the new pointer afterward.
+* Reconciled all five direct calls to 00A29250 (00A53431, 00A52E0B, 00C1CACB, 00C1CE10, 00A294D0), including the C-linkage caller, against rebuilt relocations and shared the zero-initialized default byte 011F367D. Seven units rebuilt. /Od and /O2 covered empty, front, interior, end, duplicate and unordered insertion, clamping, cached-index rewind and release ordering.
+* Strict independent link (3020 objects): 110465 -> 110459 unresolved, 139132 -> 139125 mentions, no additions. Zero duplicates and unchanged 576 startup blockers. Standalone Gamebryo (14), CRT ownership, pre-main and 70 RTTI checks passed. Bethesda archives unaffected. Still LNK1120; next Boolean stream I/O and factory registration.
+  Link log SHA256: 3d26462f3d913e8fd207c1232cd7c508a619579254202ef911cb404e5d8a0231.

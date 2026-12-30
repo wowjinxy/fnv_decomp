@@ -7,3 +7,10 @@ void __cdecl NiStepBoolKey_Copy(BoolKeyA291* dst, const BoolKeyA291* src);
 void __cdecl SelectByteByThreshold(float ratio, const BoolKeyA291* first,
                                    const BoolKeyA291* second, unsigned char* result);
 void* __cdecl AllocateArr8Array(unsigned int count);
+
+class NiAnimationKey;
+bool __cdecl NiBoolKey_GenInterp(float, const NiAnimationKey*, unsigned, unsigned,
+                                  unsigned* last, unsigned char stride);
+extern "C" unsigned char __cdecl NiBoolKey_GenInterpDefault(float, const void*, int,
+                                                            unsigned, unsigned char);
+bool __cdecl Runtime_AllocateStorage_00a2ccd0(float, BoolKeyA291*&, unsigned&);
