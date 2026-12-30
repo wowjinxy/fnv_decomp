@@ -117,7 +117,6 @@ namespace FnvStartup {
 }
 #include "MemoryManager.h"
 extern MemoryManager g_memoryManager;
-#define _g_memoryManager g_memoryManager
 '''
     code += '\n'.join([
         interp[interp.index('class NiObjectNET;'):], keyed[keyed.index('class NiAnimationKey;'):],
@@ -134,8 +133,7 @@ extern MemoryManager g_memoryManager;
         next(l for l in tracks.splitlines() if l.startswith('NiFloatData::~NiFloatData()')),
         method(tracks, 'void NiFloatData::ReplaceAnim('),
         ranges[ranges.index('static auto* const DAT_011f3758'):],
-        'void Inner_00a6db50::Set(float,float,float,float) { assert(false); }',
-        'void DerivedSlotState::SetChannelValues(void*,int,int,void*,int,int,void*,int,int) { assert(false); }',
+        source(ANIM + 'nieulerrotkey.cpp'),
         method(data, 'void NiFloatData::GuaranteeKeysAtStartAndEnd('),
         method(data, 'void NiFloatData::GetSequenceData('),
         keys[keys.index('typedef void(__cdecl* FloatKeyInterpolation'):keys.index('// Selects a key interval')],

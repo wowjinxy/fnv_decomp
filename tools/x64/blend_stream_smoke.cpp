@@ -60,6 +60,7 @@ NiObject* __cdecl NiBSplineFloatInterpolator_CreateObject();
 NiObject* __cdecl NiBSplineCompFloatInterpolator_CreateObject();
 #include "spline_basis_bodies.inl"
 #include "color_data_bodies.inl"
+#include "fnv_win32_key_ranges.h"
 
 NiObject* __cdecl NiBSplineData_CreateObject();
 
@@ -210,6 +211,13 @@ void checkColorData()
         data->ResolveObjectPointer(copy);
         assert(copy.m_pObject && copy.m_pObject != data && data->IsEqual(copy.m_pObject));
         assert(static_cast<NiColorData*>(copy.m_pObject)->m_pkKeys != data->m_pkKeys);
+        NiPointer<NiColorData> clip;
+        data->GetSequenceData(1.f, 2.f, clip);
+        assert(clip.m_pObject != data && clip->m_uiNumKeys == 1 && clip->m_eType == type);
+        auto* key = reinterpret_cast<ColorKeyA299*>(clip->m_pkKeys);
+        assert(key->time == 1.f && key->rgba[3] == .75f && loaded[1].time == 2.f);
+        data->GetSequenceData(3.f, 4.f, clip);
+        assert(!clip->m_uiNumKeys && !clip->m_pkKeys && !clip->m_ucKeySize);
         transfer(stream, *b.m_pObject, record, false, 48);
         assert(data->IsEqual(b.m_pObject));
         loaded[1].rgba[3] = 0.f;
@@ -227,6 +235,36 @@ void checkColorData()
     }
     NiStream::UnregisterObjectLoader("NiColorData");
     std::puts("Win32 color data: linear/step payloads, deep copies, ownership and equality passed");
+}
+
+void checkEulerRange()
+{
+    using namespace FnvKeys;
+    assert(registry.registered[1]); // Tread track uses linear floats.
+    assert(RegisterTrack(5) && RegisterTrack(16));
+    EulerKey input{};
+    Linear x[] = {{0, 11}, {1, 12}, {2, 13}}, z[] = {{1.5f, 20}};
+    input.SetChannelValues(x, 3, 1, nullptr, 0, 0, z, 1, 5);
+    input.last[0] = 1;
+    void* ptr = nullptr;
+    unsigned count = 0;
+    NiAnimationKey_CopySequence(2, 4, &input, 1, 1.f, 2.f, &ptr, &count);
+    auto* out = static_cast<EulerKey*>(ptr);
+    assert(count == 1 && ptr && reinterpret_cast<unsigned*>(ptr)[-1] == 1);
+    for (float f : out->rotation) assert(f == 0.f);
+    assert(out->counts[0] == 2 && !out->counts[1] && out->counts[2] == 1);
+    assert(out->types[0] == 1 && !out->types[1] && out->types[2] == 5);
+    assert(out->strides[0] == 8 && !out->strides[1] && out->strides[2] == 8);
+    assert(out->keys[0] != x && !out->keys[1] && out->keys[2] != z);
+    auto* a = static_cast<Linear*>(out->keys[0]);
+    auto* c = static_cast<Linear*>(out->keys[2]);
+    assert(a[0].time == 0 && a[0].value == 12 && a[1].time == 1 && a[1].value == 13);
+    assert(c->time == .5f && c->value == 20 && x[1].time == 1 && z[0].time == 1.5f);
+    for (unsigned last : out->last) assert(!last);
+    out->SetChannelValues(nullptr, 0, 0, nullptr, 0, 0, nullptr, 0, 0);
+    for (auto* p : out->keys) assert(!p);
+    View<void(__cdecl*)(void*)>{Delete, 0}[16](ptr);
+    std::puts("Win32 Euler and color ranges: inclusive clipping, time rebasing and ownership passed");
 }
 
 // PC 0xA37EC0: one active entry, one hole. Slot count and active count
@@ -1650,6 +1688,7 @@ int main()
     checkTreadStorage();
     checkTreadBlend();
     checkTreadTrack();
+    checkEulerRange();
     checkSplineBasis();
     checkSplineData();
     checkScalarSpline(false);

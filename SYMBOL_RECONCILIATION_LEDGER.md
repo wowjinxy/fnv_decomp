@@ -15528,3 +15528,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   138,048 -> 138,013 mentions; startup 548 -> 547. No additions or
   duplicates. Still LNK1120. Next: NiColorInterpolator and the sampler.
   Link log SHA256: ddb147a8691259104edd05228ee0c8961a95aa9359eade336d813f67cb40df71.
+
+### 2026-12-30: Win32 animation range copies (vap189)
+
+* 00A3D630 now installs three independent float channels through 00A3D540
+  on the 72-byte Euler key, with the four-byte count prefix. 00A29AD0
+  releases old channels first; 00A6DB50 clears rotation but not time.
+  Share 00A2AB10 only at the four confirmed 20-byte color/rotation slots.
+* test_blend_stream now links the entire color data unit, real Euler owner
+  and range routines. /Od and /O2 cover clipped deep copies, empty and
+  unequal channels, rebasing, inclusive endpoints, stride and release;
+  test_x86_float_interp passed both modes without its Euler stand-ins.
+  Seven Win32 units rebuilt; checked both 3,020-input sets, 96 native
+  descriptors, registry/CRT and independent 14-provider Gamebryo link.
+  109,781 -> 109,779 unresolved (-2); 138,013 -> 138,010 mentions.
+  No new names, no duplicates, startup unchanged at 547. LNK1120 remains.
+  Next: NiColorInterpolator startup loader and key sampling.
+  Link log SHA256: ceae69abdf3c06ab512678c3a5c5da53a621d8d10357f79c12a296ea58d9000f.

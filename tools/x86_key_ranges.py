@@ -1,6 +1,7 @@
 """Bind A3D930 and A3D630 to the two verified Win32 data tracks."""
 from x86_bool_interp import ANIM, BOOL
 from x86_doors import block, edit
+from x86_key_release import CRT, OWNER
 
 KEY = ANIM + 'nianimationkey.cpp'
 BOOL_DATA = ANIM + 'nibooldata.cpp'
@@ -13,6 +14,21 @@ HEADER = '#include "fnv_win32_key_ranges.h"\n'
 
 
 def key_ranges(text, path):
+    if path == CRT:
+        # 011F39C0: linear/step rotation and color. All four arrays
+        # have a 20-byte stride and the same PC copy routine.
+        text = edit(text, 'void __cdecl Runtime_CopyFloatAndTail();\n', '', 3)
+        text = edit(text, 'void Runtime_CopyFloatAndTail();\n', '')
+        for slot in (13, 17, 19, 23):
+            prefix = f'FnvKeys::registry.functions[FnvKeys::Copy][{slot}] = reinterpret_cast<FnvKeys::Callback>'
+            text = edit(text, prefix + '(&Runtime_CopyFloatAndTail);', prefix + '(&::Runtime_CopyFloatAndTail);')
+        return HEADER + text
+    if path == OWNER:
+        return HEADER + block(text, 'struct FUN_00a2ab10_Tail {', '// Scans the keys for the first', COPY_KEY)
+    if path == ANIM + 'nieulerrotkey.cpp':
+        if text.count('// @fnv 0x') != 1 or '// @fnv 0x00a3d540' not in text:
+            raise ValueError('Review Euler key channel owner')
+        return HEADER + EULER
     if path == KEY:
         text = edit(text, 'typedef void(__cdecl* SlotCallback)(float, void**, int*);',
                     'typedef bool(__cdecl* SlotCallback)(float, void**, unsigned*);')
@@ -33,7 +49,14 @@ def key_ranges(text, path):
             pSlot->m14[idx] = count;
             pSlot->m20[idx] = iSlotIndex;
 ''')
-        return HEADER + text
+        text = block(text, 'struct SlotState\n', '// For each of three slots,', 'using SlotState = FnvKeys::EulerKey;\n\n')
+        text = block(text, 'extern MemoryManager _g_memoryManager;', 'typedef void* (*AllocCallback)',
+                     'extern MemoryManager g_memoryManager;\n\n')
+        text = block(text, '        SlotState* pNewState;', '            ->SetChannelValues(', NEW_EULER)
+        for field, name in (('m14', 'counts'), ('m20', 'types'), ('m2c', 'strides'),
+                            ('m30', 'keys'), ('m3c', 'last')):
+            text = text.replace('->' + field, '->' + name)
+        return HEADER + '#include <new>\n' + text
     if path in ('include/NiFloatData.h', 'include/NiBoolData.h'):
         name = path[8:-2]
         marker = '    unsigned int m_uiNumKeys;'
@@ -105,4 +128,64 @@ def guarantee(cls, key, content):
     m_pkKeys = static_cast<{key}*>(keys);
 }}
 
+'''
+
+
+COPY_KEY = '''// @fnv 0x00a2ab10
+void __cdecl Runtime_CopyFloatAndTail(void* dst, const void* src)
+{
+    if (dst != src)
+        memcpy(dst, src, 20);
+}
+
+'''
+
+NEW_EULER = '''        // PC allocates a four-byte array count, then 72 bytes of key.
+        // 00A6DB50 clears the quaternion only. Time remains untouched.
+        auto* block = static_cast<unsigned*>(g_memoryManager.Allocate(4 + sizeof(SlotState)));
+        if (!block)
+            throw std::bad_alloc();
+        *block = 1;
+        auto* result = ::new (block + 1) SlotState;
+        for (float& c : result->rotation)
+            c = 0.f;
+        for (auto& ptr : result->keys)
+            ptr = nullptr;
+        *pkNewKeys = result;
+        *uiNewNumKeys = 1;
+        result
+'''
+
+EULER = '''static_assert(offsetof(FnvKeys::EulerKey, counts) == 0x14 &&
+              offsetof(FnvKeys::EulerKey, types) == 0x20 &&
+              offsetof(FnvKeys::EulerKey, strides) == 0x2c &&
+              offsetof(FnvKeys::EulerKey, last) == 0x3c);
+
+// 00A29AD0
+void FnvKeys::EulerKey::ClearFloatKeys()
+{
+    constexpr View<void(__cdecl*)(void*)> release{Delete, 0};
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        if (keys[i])
+            release[types[i]](keys[i]);
+        keys[i] = nullptr;
+        counts[i] = types[i] = 0;
+    }
+}
+
+// @fnv 0x00a3d540
+void FnvKeys::EulerKey::SetChannelValues(void* x, unsigned nx, unsigned tx, void* y, unsigned ny,
+                                        unsigned ty, void* z, unsigned nz, unsigned tz)
+{
+    ClearFloatKeys();
+    keys[0] = x; counts[0] = nx; types[0] = tx;
+    keys[1] = y; counts[1] = ny; types[1] = ty;
+    keys[2] = z; counts[2] = nz; types[2] = tz;
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        last[i] = 0;
+        strides[i] = counts[i] ? registry.sizes[types[i]] : 0;
+    }
+}
 '''
