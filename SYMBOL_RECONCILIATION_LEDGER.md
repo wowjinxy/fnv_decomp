@@ -14421,3 +14421,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   605 -> 603 startup. No additions or duplicates. LNK1120 remains.
   Next: verify paired actor package initialization targets from 0405.
   Link log SHA256: 6d336b49253a033e4d204cac6354a50a0d8b7f13c2744d766c805c3226a29b47.
+
+### 2026-12-30: Win32 startup prerequisites - package destinations
+
+* 0810: replaced the local xPkg/PHost providers and the world getter
+  with TESPackage::GetPackageLocationPosition, GetPackageLocationCell
+  and GetPackageWorldSpace. 00675A50/C20/DE0 switch on +2C -> signed
+  byte 0, cell/ref at +8. Matched PC tables 00675C00/5DBC/6124.
+  For types 4/5 the process comparison is +27C (not +22C), target
+  +514. Type 3 uses +294/+298/+170. Position +1F4 vs editor +170,
+  both warnings and ret 4/4/8 checked against PC and compiled code.
+* /Od and /O2: controlled actor/cell tests covered absent locations,
+  all 256 discriminators, reference fallback, signed grids, saved start
+  refreshes and missing targets. Package, package_start, actor_fields
+  and player_reset passed both modes. One non-modular unit rebuilt;
+  CRT, 60 RTTI and 14 standalone Gamebryo providers passed.
+* Strict 3,020 inputs: 111,578 -> 111,550 unresolved, 140,797 ->
+  140,757 mentions, 603 startup unchanged. No additions or duplicates.
+  LNK1120 remains. Next: 00893340 caller unification, specifically
+  008A6A40 door callbacks and 00573800 movement dependencies.
+  Link log SHA256: 3c301bb701642d81cee5e5fa7aec1703c66823f16769f39ffa76782ce08d95bc.
