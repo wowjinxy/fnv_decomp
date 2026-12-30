@@ -181,6 +181,7 @@ unsigned transfer(NiStream& stream, NiObject& object, const Bytes& record, bool 
 void checkColorData()
 {
     RegisterTestColors();
+    assert(NiStream::RegisterObjectLoader("NiColorInterpolator", NiColorInterpolator_CreateObject) == 0);
     assert(NiStream::RegisterObjectLoader("NiColorData", CreateNiColorData) == 0);
     NiStream stream;
     for (unsigned type : {1u, 5u})
@@ -230,10 +231,57 @@ void checkColorData()
         transfer(stream, *data, record, true, 48);
         transfer(stream, *data, record, false, 48);
         assert(data->IsEqual(b.m_pObject));
+        {
+            NiPointer<NiObject> owner(NiColorInterpolator_CreateObject());
+            auto* channel = static_cast<NiColorInterpolator*>(owner.m_pObject);
+            NiColorA color(1.f, 2.f, 3.f, 4.f);
+            assert(channel->GetRTTI() == &NiColorInterpolator::ms_RTTI);
+            assert(channel->IsColorAValueSupported() && !channel->ChannelPosed(0));
+            assert(!channel->UpdateColorA(1.f, nullptr, color) && color.r == 1.f);
+            assert(!channel->UpdateColorA(-FLT_MAX, nullptr, color) && color.r == -FLT_MAX);
+            channel->SetColorData(data);
+            assert(channel->GetKeyChannelCount() == 1 && channel->GetColorKeyCount(0) == 2);
+            assert(channel->ChannelType(0) == type && channel->ChannelContent(0) == 3);
+            assert(channel->GetColorKeySize(0) == 20 && channel->GetChannelKeys(0));
+            assert(channel->UpdateColorA(1.f, nullptr, color));
+            assert(color.r == (type == 1 ? .75f : 1.f) && color.a == (type == 1 ? .875f : 1.f));
+            channel->Collapse();
+            assert(channel->m_spColorData.m_pObject == data);
+            channel->SetActiveTimeRange(1.f, 3.f);
+            assert(data->m_uiNumKeys == 4);
+            auto* updated = reinterpret_cast<ColorKeyA299*>(data->m_pkKeys);
+            assert(updated[1].time == 1.f && updated[1].rgba[3] == color.a);
+            assert(updated[3].time == 3.f && updated[3].rgba[3] == .75f);
+            channel->SetActiveTimeRange(1.f, 3.f);
+            assert(data->m_uiNumKeys == 4 && channel->UpdateColorA(2.f, nullptr, color));
+            assert(color.a == .75f && channel->m_uiLastIdx == 1);
+            updated[2].rgba[3] = .375f;
+            assert(channel->UpdateColorA(2.f, nullptr, color) && color.a == .75f);
+            assert(channel->UpdateColorA(0.f, nullptr, color) && color.r == 1.f);
+            assert(channel->UpdateColorA(2.f, nullptr, color) && color.a == .375f);
+            CloneTestTable map;
+            CloningProcess ctx{&map};
+            NiPointer<NiObject> result(channel->MakeClone(ctx));
+            auto* shared = static_cast<NiColorInterpolator*>(result.m_pObject);
+            assert(map.allocated == 1 && shared->IsEqual(channel));
+            assert(shared->m_spColorData.m_pObject == data && shared->m_uiLastIdx == 1);
+            assert(shared->m_fLastTime == -FLT_MAX);
+            NiPointer<NiObject> deep;
+            channel->ResolveObjectPointer(deep);
+            assert(deep.m_pObject && channel->IsEqual(deep.m_pObject));
+            assert(static_cast<NiColorInterpolator*>(deep.m_pObject)->m_spColorData.m_pObject != data);
+            for (unsigned i = 1; i < 4; ++i)
+                std::memcpy(updated[i].rgba, updated[0].rgba, 16);
+            channel->Collapse();
+            assert(channel->ChannelPosed(0) && !channel->m_spColorData.m_pObject);
+            assert(channel->m_uiLastIdx == 1 && channel->m_fLastTime == 2.f);
+        }
         data->ReplaceAnim(nullptr, 0, NiAnimationKey::NOINTERP);
         assert(!data->m_pkKeys && !data->m_uiNumKeys && !data->m_ucKeySize);
     }
     NiStream::UnregisterObjectLoader("NiColorData");
+    NiStream::UnregisterObjectLoader("NiColorInterpolator");
+    std::puts("Win32 color track: sampling, insertion, cache, clone, collapse and stream passed");
     std::puts("Win32 color data: linear/step payloads, deep copies, ownership and equality passed");
 }
 

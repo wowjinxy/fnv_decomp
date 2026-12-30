@@ -95,7 +95,7 @@ void __cdecl Object_DoNothing() { ++filled; }
         header[header.index('class BooleanKey;'):],
         decls[decls.index('static auto* const DAT_011f3776'):decls.rindex('#endif')],
         body[body.index('static_assert'):],
-        owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2cf20_Payload')],
+        owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2d200_arg')],
         method(owner, 'void __cdecl NiStepPosKey_DeleteArray('),
         method(owner, 'int __cdecl AreFloatsEqual(const float*'),
         method(owner, 'bool NiBoolKey_Equal('),

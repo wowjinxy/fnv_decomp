@@ -15545,3 +15545,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   No new names, no duplicates, startup unchanged at 547. LNK1120 remains.
   Next: NiColorInterpolator startup loader and key sampling.
   Link log SHA256: ceae69abdf3c06ab512678c3a5c5da53a621d8d10357f79c12a296ea58d9000f.
+
+### 2026-12-30: Win32 NiColorInterpolator startup and sampling (vap190)
+
+* Restore the 01096E14 virtual surface, including slots 36, 45, 47..50
+  and 55..61. Replace the fake 0052BB70 destructor, install one 011F3730
+  descriptor and register the A3C130 factory. A4FB30 creates a pose.
+  Both A3BFB0 and C2CFB0 now call the A296C0 sampler in compiled code.
+* A2A200 is linear RGBA, not rotation. A2CF20 copies the 16-byte payload
+  for both step types. A2A390/A2D000 share insertion with distinct modes;
+  A298F0 clamps outside the keys, unlike ordinary sampling. FB4A50 uses
+  opaque black for the empty track.
+* 19 files; test_blend_stream /Od and /O2 plus fresh /O2 generation
+  passed. Linear/step samples, repeated time, backward seek, invalid cache,
+  insertion, duplicate times, shared clone, deep copy and collapse tested.
+  Boolean key, data and I/O tests passed in both modes. 97 RTTI owners,
+  3,020 link inputs, CRT registration and standalone Gamebryo checked.
+  109,779 -> 109,742 names (-37), 138,010 -> 137,967 mentions, startup
+  547 -> 546. No additions or duplicates. Still LNK1120. Next: accumulated
+  transform blend allocation, virtual slots and ownership.
+  Link log SHA256: 2c2eaa9e5a3d9980164de3ef782813cf27c0a50f6a8a8e3066e1cd1c1f0bcfb7.

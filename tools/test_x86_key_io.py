@@ -54,7 +54,7 @@ unsigned __cdecl shortWrite(NiBinaryStream*, const void*, unsigned n, unsigned* 
     assert(*size==n && count==1);
     return n-1;
 }
-''', owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2cf20_Payload')],
+''', owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2d200_arg')],
         method(owner, 'void __cdecl NiStepPosKey_DeleteArray('),
         method(owner, 'void __cdecl FnvKeyIO::WriteWord('),
         method(source(BOOL), 'void __cdecl FnvKeyIO::WriteStep('),

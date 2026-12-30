@@ -45,7 +45,7 @@ struct Memory {
         memset(p,0xdd,56);
     }
 } g_memoryManager;
-''', owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2cf20_Payload')],
+''', owner[owner.index('struct Arr8 {'):owner.index('struct FUN_00a2d200_arg')],
         method(owner, 'void __cdecl NiStepBoolKey_Copy('),
         method(owner, 'void __cdecl SelectByteByThreshold('),
         method(owner, 'void __cdecl NiStepPosKey_DeleteArray('),

@@ -27,6 +27,7 @@ from x86_spline_interpolators import COLOR as SPLINE_COLOR, COMP_COLOR as SPLINE
 from x86_spline_copies import TRANSFORM as SPLINE_TRANSFORM, COMP_TRANSFORM as SPLINE_COMP_TRANSFORM
 from x86_color_data import CRT, DATA as COLOR_DATA, IMAGE, OWNER
 from x86_key_ranges import KEY as RANGES, STREAM_COPY
+from x86_color_interpolator import INTERP as COLOR_INTERP, KEY as COLOR_KEY
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -62,21 +63,29 @@ def run(reuse_headers, sources=None, mode='Od'):
              TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE,
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
              SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM,
-             COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp')
+             COLOR_DATA, ANIM + 'nicolordata_h_unit.cpp', RANGES, ANIM + 'nieulerrotkey.cpp',
+             COLOR_INTERP, COLOR_KEY)
     if not reuse_headers:
         prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS, QUAT], 'x86')
     # Exercise the full data owner and real streamed deep copy.
     callbacks = unit(OWNER)
+    channels = unit(ANIM + 'nigeommorphercontroller.cpp')
     slots = [line for line in unit(CRT).splitlines()
              if ('[19] =' in line or '[23] =' in line) and 'FnvKeys::registry.' in line
              and any(tag in line for tag in ('.sizes', '.registered', '::Equal]', '::Create]',
-                                             '::Save]', '::Delete]', '::Allocate]', '::Copy]'))]
-    if len(slots) != 16:
+                                             '::Save]', '::Delete]', '::Allocate]', '::Copy]',
+                                             '::Interpolate]', '::Insert]'))]
+    if len(slots) != 20:
         raise ValueError('Check color track registry')
     (OUT / 'color_data_bodies.inl').write_text('\n'.join([
         '#include "NiColorData.h"', '#include "fnv_win32_color_keys.h"', '#include "fnv_equal_four.h"',
         '#include "fnv_win32_key_release.h"', '#include "MemoryManager.h"', 'extern MemoryManager g_memoryManager;',
         function(unit(IMAGE), 'const NiRTTI* NiColorData::GetRTTI()'),
+        '#include "NiColorInterpolator.h"',
+        function(unit(IMAGE), 'void NiColorInterpolator::SetColorData('),
+        function(channels, 'unsigned int NiColorInterpolator::GetColorKeyCount('),
+        function(channels, 'unsigned char NiColorInterpolator::GetColorKeySize('),
+        function(callbacks, 'bool NiAnimationKey::FindKeyIndex('),
         function(unit(STREAM_COPY), 'void NiObject::ResolveObjectPointer('),
         function(callbacks, 'void __cdecl Runtime_CopyFloatAndTail('),
         function(callbacks, 'void __cdecl NiStepPosKey_DeleteArray('),
