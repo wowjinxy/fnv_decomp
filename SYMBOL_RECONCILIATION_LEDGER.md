@@ -14548,3 +14548,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,632 mentions, 0 duplicates, 598 -> 597 startup (-1, none added).
   Still LNK1120. Next: verify FaceGen texture preference use and creation.
   Link log SHA256: 54e0314750ba88994164630015922bb5c70994d08f3445b8d2414c7348da00eb.
+
+### 2026-12-30: Win32 FaceGen pixel texture factories (vap105)
+
+* PC 006512C2/006513EF pass a C string and 011A9598 (6/3/2) to A5FF10. Use the
+  existing shader preferences and a typed pixel factory; no changes to the two
+  original constructor call sequences except their relocations. The temporary
+  name dies before testing the preload flag (initial 01 at 011A9594). Do not
+  discard CPU data after a successful upload without attached renderer data.
+* /Od and /O2: pixel factory with controlled path, ownership and upload checks
+  (128 cases each), texture-image and texture-viewer regressions passed. All
+  three objects retain their external definitions. No library members changed.
+  CRT, callback, RTTI and standalone Gamebryo checks pass. No in-game draw tested.
+* 3,020 inputs, strict LNK1120: 111,446 -> 111,444 unresolved, 140,630 mentions,
+  597 -> 595 startup, zero additions or duplicates. Next: FaceGen matrix and
+  control vector accessors; keep the filename-based overload separate.
+  Link log SHA256: 2ae95e62ddbd0348e5403e62797b9732169ace133dc1c5a29a5f0a6d1aab0411.

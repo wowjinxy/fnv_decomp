@@ -67,7 +67,23 @@ NiSourceTexture::~NiSourceTexture()
     delete m_pFile;
 }
 
-// 0x00a5ff10: the application-pixel-data factory used by the renderer.
+#if defined(_M_IX86)
+// PC 0x00a5ff10 takes a nullable C string, even when the caller interns it.
+NiSourceTexture* NiSourceTexture::Create(NiPixelData* pixels, const char* name, const TextureFormatPreferences& prefs)
+{
+    auto texture = std::make_unique<NiSourceTexture>();
+    texture->m_kFormatPrefs = prefs;
+    texture->SetAppPixelData(pixels);
+    if (name)
+        SetTexturePath(*texture, NiFixedString(name));
+    // The temporary string is gone before the preload flag is sampled.
+    if (DAT_011a9594 && !texture->CreateRendererData())
+        return nullptr;
+    return texture.release();
+}
+#endif
+
+// Native renderer callers can supply a fixed string and explicit preload policy.
 NiSourceTexture* NiSourceTexture::Create(NiPixelData* pixels, const NiFixedString& name, const TextureFormatPreferences& prefs)
 {
     return Create(pixels, name, prefs, DAT_011a9594);
@@ -116,7 +132,7 @@ bool NiSourceTexture::CreateRendererData()
         return true;
     if (!FnvStartup::UploadSourceTextureOnCurrentRenderer(*this))
         return false;
-    if (DAT_011f4448 && m_bStatic)
+    if (DAT_011f4448 && m_pkRendererData && m_bStatic)
         DestroyAppPixelData();
     return true;
 }
