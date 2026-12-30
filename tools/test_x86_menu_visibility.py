@@ -65,10 +65,9 @@ void Tile::Set(int trait, int value) {
 Tile registry[5];
 int state, mask, closed, paused, cleared;
 bool pause;
-struct Im7181 {
-    void SetRenderedMenu(int value) { assert(!value && closed == 1 && paused == int(pause)); ++cleared; }
-};
-struct InterfaceManager : Im7181 {
+struct FORenderedMenu;
+struct InterfaceManager {
+    void SetCurrentRenderedMenu(FORenderedMenu* value) { assert(!value && closed == 1 && paused == int(pause)); ++cleared; }
     bool TESTextureList_GetTextureCount() { return state == 2; }
 } manager;
 InterfaceManager* InterfaceManager_GetSingleton() { return state ? &manager : nullptr; }

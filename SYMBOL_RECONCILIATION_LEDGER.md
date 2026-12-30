@@ -14260,3 +14260,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,991 mentions, 623 -> 621 startup, no additions or duplicates. Still
   LNK1120. Next: trace remaining placement and rendered-menu dependencies.
   Link log SHA256: a425be5f266920cb2f31c854c4e3dfc829f9132c00805924f00841c24e1aeb7a.
+
+### 2026-12-29: Win32 rendered menu selection and deferred destruction
+
+* PC 007181D0: connect five null transitions (7037B6, 706B5B, 7AC5A1,
+  7FF887, 7FFDA2) and the Pip-Boy selection at 70F2A3. Confirmed six
+  rebuilt calls, active/selected/manager offsets 168/16C/174, virtual
+  slots 24/30/34, tile +18, initialization byte +28. Terrain calls
+  6FEA45/6FECC2 use a chunk, not a menu. Keep terminal and race creation
+  separate pending concrete layout and virtual ownership verification.
+* PC 7182B0/713C00: shared 11D8C18 critical section and pointer-pool FIFO
+  at 11D8B2C. Remove the link before virtual deletion under lock. Exclude
+  the Pip-Boy and preserve link-only CRT teardown via FD7D40 -> 4ED900.
+* Rebuilt eight full-link units (none in the modular libraries). Corrected
+  a declaration-order change in the terminal draw symbol before accepting.
+  /Od and /O2: rendered_transition and menu_visibility passed, including
+  reentrant enqueue, lock, retention, terrain flags and 192 hide cases.
+  Gamebryo 14/14, CRT and RTTI passed. Not an in-game menu test.
+* Strict Win32 (3,020 inputs): 111,706 -> 111,685 unresolved, 140,991 ->
+  140,961 mentions, 621 -> 620 startup. No additions or duplicates. Still
+  LNK1120. Next: container and start-menu closure under HideMenus.
+  Link log SHA256: 6a40b7d14f65e976419f7176ad1ca378048650d4d7d4ec8d4efb937fe61653d6.
