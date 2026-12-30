@@ -14796,3 +14796,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Manager and handle rebuilt. Expanded queue /Od and /O2 tests pass with native pool, state map and allocator, including high-bit IDs, fractional and large conversions, null and non-null callbacks, context restoration and uninitialized audio. Fade, precache, clock and handle tests passed. Not an audio device test.
 * Strict 3,020 inputs, 111,201 -> 111,190 unresolved (140,322 mentions); startup 665 -> 659. Zero added, zero duplicate names. CRT and RTTI passed. Rebuilt BSAudio, all 255 combinations duplicate-free, eight 5,122 -> 5,111; with 14 providers 5,015 -> 5,004; standalone Gamebryo 0/0. Still LNK1120. Next: check startup formatting helpers and menu-message callers against PC varargs and return conventions.
   Link log SHA256: 803c909b9ded620a4c6cf5014244c65dc1591b686719c3b1cce60e4150c45d64.
+
+### 2026-12-30: Win32 BSStringT formatting and CRT callers (vap122)
+
+* 00406F60 is a cdecl variadic BSStringT<char> member forwarding to 00406F90 (thiscall, ret 8); 00407000 calls CRT vsprintf at 00EC6CC4. Give BSCore the existing 1024-byte formatting body and preserve the count even when Set sees an embedded null. Use actual va_lists in script diagnostics, SpeedTree B18860 and Havok CB0F80. Keep the borrowed script-name view at +0C separate from the owned temporary and the line at +1C.
+* Rebuilt 12 units. Verified the old 116 member calls in 27 units now have a provider. /Od and /O2 formatting (including empty, embedded NUL, promoted args and 1023 characters), menu strings, radio signals and save manager passed. Checked generated startup entries and RTTI.
+* Strict 3,020 inputs: 111,190 -> 111,179 unresolved (140,283 mentions); six-step startup 659 -> 658. Zero added, zero duplicates. Rebuilt BSCore, 255 combinations duplicate-free (64 improved), eight 5,111 -> 5,110; plus 14 providers 5,004 -> 5,003; Gamebryo standalone 0/0. Still LNK1120. Next: 007052F0 and HUD message ownership, keeping the interface guard and duplicate-message behavior.
+  Link log SHA256: 4241fa1aac24772787019a2e0e4f48d8a9b021160d9d076dc7e11d90133527ce.
