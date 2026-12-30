@@ -38,6 +38,30 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "fnv_native_allocator.h"
 #include "niblendinterpolator_types_NiCloningProcess.h"
 #include "archive_clone_map_test.h"
+#include "fnv_win32_tread_storage.h"
+
+// Only the sample provider is synthetic. Keep phase and delta distinct.
+struct TreadSample final : NiInterpolator
+{
+    unsigned unused[2]{};
+    float phase = 7.f, fDiffLerp = 0.f;
+    float time = -1.f;
+    bool success = true, writeRotation = false;
+    bool IsTransformValueSupported() const override { return true; }
+    bool UpdateTransform(float t, NiObjectNET*, NiQuatTransform& out) override
+    {
+        time = t;
+        if (writeRotation)
+        {
+            out.m_kRotate = out.qy = 0.f;
+            out.qz = 3.f;
+            out.qw = 4.f;
+        }
+        return success;
+    }
+};
+#include "blend_tread_bodies.inl"
+static_assert(offsetof(TreadSample, fDiffLerp) == offsetof(BSTreadTransfInterpolator, fDiffLerp));
 
 NiObject* __cdecl CreateNiBlendFloatInterpolator();
 NiObject* __cdecl NiBlendBoolInterpolator_CreateObject();
@@ -668,6 +692,90 @@ void checkTransformUpdates()
     assert(!active.UpdateTransform(7.f, nullptr, out) && out.IsInvalid() && active.m_fLastTime == 7.f);
 }
 
+void checkTreadBlend()
+{
+    NiPointer<NiObject> obj(BSBlendTreadTransfInterpolator_CreateObject());
+    auto* tread = static_cast<BSBlendTreadTransfInterpolator*>(obj.m_pObject);
+    assert(tread->GetRTTI() == &BSBlendTreadTransfInterpolator::ms_RTTI);
+    assert(!tread->IsTransformValueSupported() && !tread->InterpolatorIsCorrectType(tread));
+    NiStream stream;
+    auto current = blendPayload(true);
+    transfer(stream, *tread, current, false, current.size());
+    tread->fCurrLerp = .875f;
+    CloneTestTable map;
+    CloningProcess process{&map};
+    NiPointer<NiObject> copy(tread->MakeClone(process));
+    assert(copy->GetRTTI() == tread->GetRTTI());
+    assert(static_cast<BSBlendTreadTransfInterpolator*>(copy.m_pObject)->fCurrLerp == .875f);
+    transfer(stream, *copy.m_pObject, current, true, current.size());
+
+    BSBlendTreadTransfInterpolator active;
+    // A370A0 initializes only the pointer in unused managed slots. Compare
+    // two empty arrays so the only difference is the phase, not stale weights.
+    BSBlendTreadTransfInterpolator differentPhase;
+    differentPhase.fCurrLerp = .125f;
+    assert(active.IsEqual(&differentPhase));
+    NiQuatTransform out;
+    out.m_kTranslate = 12.f;
+    out.y = 13.f;
+    assert(!active.UpdateTransform(1.f, nullptr, out) && out.m_kTranslate == 12.f && active.m_fLastTime == 1.f);
+    auto* a = new TreadSample;
+    assert(active.InterpolatorIsCorrectType(a));
+    assert(active.AddInterpolatorItem(a, 1.f, 0, 1.f) == 0);
+    active.m_uFlags |= 1;
+    assert(!active.UpdateTransform(2.f, nullptr, out) && out.IsInvalid() && out.y == 13.f && a->time == -1.f);
+    active.m_fSingleTime = 8.f;
+    a->writeRotation = true;
+    a->fDiffLerp = 1.f;
+    assert(active.UpdateTransform(3.f, nullptr, out) && active.fCurrLerp == 1.f);
+    assert(a->time == 8.f && active.m_fLastTime == 3.f && out.qz == .6f && out.qw == .8f);
+    a->fDiffLerp = 1.5f;
+    assert(active.UpdateTransform(4.f, nullptr, out) && active.fCurrLerp == 1.5f); // wrap once
+    a->fDiffLerp = -1.75f;
+    assert(active.UpdateTransform(5.f, nullptr, out) && active.fCurrLerp == .75f);
+    a->success = false;
+    assert(!active.UpdateTransform(6.f, nullptr, out) && out.IsInvalid() && active.fCurrLerp == .75f);
+
+    auto* b = new TreadSample;
+    assert(active.AddInterpolatorItem(b, 3.f, 0, 1.f) == 1);
+    auto* items = active.m_pkInterpArray;
+    items[0].m_fLastEvaluationTime = 21.f;
+    items[1].m_fLastEvaluationTime = 22.f;
+    b->fDiffLerp = .5f;
+    // One failed child: retain the other's .75 weight, no rescaling.
+    assert(active.UpdateTransform(7.f, nullptr, out) && out.IsInvalid() && out.y == 13.f);
+    assert(active.fCurrLerp == .125f && a->time == 21.f && b->time == 22.f);
+    a->success = true;
+    a->fDiffLerp = -.5f;
+    assert(active.UpdateTransform(8.f, nullptr, out) && active.fCurrLerp == .375f);
+    items[0].m_fLastEvaluationTime = items[1].m_fLastEvaluationTime = -FLT_MAX;
+    assert(active.UpdateTransform(9.f, nullptr, out) && active.fCurrLerp == .375f && active.m_fLastTime == 9.f);
+}
+
+void checkTreadStorage()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    TargetA35 targets{};
+    targets.BSMultiTargetTreadTransfController_AllocateStorage(0, 2);
+    assert(!targets.count && targets.nodeCount == 2 && !targets.entries && !targets.nodes);
+    targets.BSMultiTargetTreadTransfController_AllocateStorage(3, 2);
+    assert(targets.count == 3 && targets.nodeCount == 2);
+    assert(targets.nodes[0] != targets.nodes[1]);
+    for (unsigned i = 0; i < targets.nodeCount; ++i)
+        for (auto word : targets.nodes[i]->words) assert(!word);
+    NiPointer<TreadSample> child(new TreadSample);
+    for (unsigned i = 0; i < targets.count; ++i)
+    {
+        auto& slot = targets.entries[i];
+        assert(slot.GetRefCount() == 1 && slot.fCurrLerp == 0.f && !slot.m_pkInterpArray);
+        assert(slot.GetRTTI() == &BSBlendTreadTransfInterpolator::ms_RTTI);
+        assert(slot.AddInterpolatorItem(child.m_pObject, 1.f, 0, 1.f) == 0);
+    }
+    assert(child->GetRefCount() == 4);
+    ReleaseTreadStorage(targets.entries, targets.nodes, targets.nodeCount);
+    assert(child->GetRefCount() == 1 && NiRefObject::ms_lObjectCount == live + 1);
+}
+
 void checkTransformStream()
 {
     NiStream stream;
@@ -848,6 +956,9 @@ int main()
     checkTransformStorage();
     checkTransformStream();
     checkTransformUpdates();
+    checkTreadStorage();
+    checkTreadBlend();
+    std::puts("Win32 tread blend: phase, partial samples, clone, stream and storage passed");
     checkLegacy();
     checkAccumulated(false);
     checkAccumulated(true);

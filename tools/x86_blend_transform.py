@@ -31,7 +31,7 @@ def blend_transform(text, path):
     bool BlendValues(float, NiObjectNET*, NiQuatTransform&);
 ''')
     if path in (STAGE + '.cpp', STAGE + '_noehsc_variant.cpp'):
-        # The neighboring tread constructor still needs its own base import.
+        # Leave the neighboring tread constructor to the tread pass.
         text = edit(text, 'extern int DAT_0109750c;\n', '', 2 if path == STAGE + '.cpp' else 1)
         return block(text, 'struct FUN_00a409b0_class',
                      'namespace fnv_00a411f0 {' if path == STAGE + '.cpp' else 'float NiInterpScalar_Linear(', '')

@@ -15332,3 +15332,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates; still LNK1120. No Bethesda archive changes. Next: tread
   A42F90 and accumulated A39700; do not conflate their additional state.
   Link log SHA256: 225d19e1a85aaf9a7102be8df04252e44acee218ee19aa3166a9cb7428eb1ed2.
+
+### 2026-12-30: Win32 tread blend factory and controller storage (vap180)
+
+* Bound the A42F90 loader to the 0x34-byte BSBlendTreadTransfInterpolator
+  (01097904, RTTI 011F3ED0). Its slot 57 asks for transform inputs but
+  slot 46 remains false. Checked object relocations including slots 2,
+  23, 35, 46 and 57. Phase is cloned, not streamed or compared. The
+  single and weighted paths consume child delta +18, not phase +14.
+* A35A80 uses a typed array (one retained reference per element), raw
+  Gamebryo pointer storage and independent 12-byte engine records. A35960
+  releases each through its matching allocator. The controller factory
+  and A43370 key-track loader remain separate startup work.
+* /Od and /O2 isolated tests: actual array storage and child release,
+  stream, clone and sample dispatch with a controlled delta provider,
+  one-step wrapping, invalid times and partial failures. Compare empty
+  arrays for phase isolation: A370A0 only initializes the child pointer;
+  A36F10 also compares unused weight fields. No initialization change.
+* Seven units compiled; 92 RTTI records, CRT ownership, callbacks,
+  pre-main, both 3,020-input manifests and 14-provider Gamebryo passed.
+  Strict Win32: 109,978 -> 109,957 unresolved (-21), 138,275 -> 138,250
+  mentions, startup 560 -> 559 (BSBlendTreadTransfInterpolator_CreateObject).
+  No additions or duplicates; still LNK1120. No Bethesda archive changes.
+  Next: verify the A43370 key track and A39700 accumulation loaders.
+  Link log SHA256: 75d4db1216b6eff7b5ba7725181dfefb1a190f0ebba754b26017a5383ae30a5d.

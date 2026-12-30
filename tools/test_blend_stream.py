@@ -16,6 +16,7 @@ from x86_blend_point import POINT
 from x86_blend_rotation import ROTATION
 from x86_blend_color import COLOR, COLOR_IO
 from x86_blend_transform import TRANSFORM, SINGLE, STORAGE
+from x86_blend_tread import TREAD, STORAGE as TREAD_STORAGE
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -49,7 +50,15 @@ def run(reuse_headers, sources=None, mode='Od'):
         raise SystemExit('Run tools/build_niobject.py before the blend stream test')
     units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE], 'x86')
+        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, TREAD, TREAD_STORAGE], 'x86')
+    # Drive the PC success and failure paths without requiring a real key
+    # track or casting an unrelated NiInterpolator to the game child type.
+    tread = (sources / TREAD).read_text(encoding='latin1')
+    cast = 'static_cast<BSTreadTransfInterpolator*>'
+    if tread.count(cast) != 2:
+        raise RuntimeError('Review the two tread child delta reads')
+    (OUT / 'blend_tread_bodies.inl').write_text(
+        tread.replace(cast, 'static_cast<TreadSample*>'), encoding='latin1')
     # Run both controller methods with actual NiBlendTransformInterpolator
     # arrays, without requiring the unrelated controller virtual table.
     storage = (sources / STORAGE).read_text(encoding='latin1')
@@ -100,7 +109,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         '/FI' + str(sources / 'include/fnv_x64.h'),
         '/DFNV_TEST_COMPILED_NIOBJECT', '/I' + str(sources / 'include'), '/I' + str(sources / ANIM),
         '/I' + str(OUT), '/' + mode, str(support / 'blend_stream_smoke.cpp'),
-        *(str(sources / unit) for unit in units), str(view),
+        *(str(sources / unit) for unit in (*units, TREAD_STORAGE)), str(view),
         *(str(support / (name + '.cpp')) for name in (
             'fnv_native_nistream', 'fnv_native_nistream_load', 'fnv_native_nistream_strings',
             'fnv_native_global_new')),
