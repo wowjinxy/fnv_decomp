@@ -38,10 +38,10 @@ struct FalloutRadio {
     static void __cdecl UpdateStations(bool);
     static bool Update(bool);
 };
-unsigned DAT_011dd42c;
+FalloutRadio::RadioStationState* DAT_011dd42c;
 void FalloutRadio_UpdateStation(FalloutRadio::RadioStationState* station)
 {
-    assert(reinterpret_cast<unsigned>(station) == DAT_011dd42c);
+    assert(station == DAT_011dd42c);
     ++pausedCalls;
 }
 ''' + '\n'.join([
@@ -100,7 +100,7 @@ int main()
     step(21, false, 0); // latched interior overrides interval
     step(22, true, 0, true);
     FalloutRadio::RadioStationState station;
-    DAT_011dd42c = reinterpret_cast<unsigned>(&station);
+    DAT_011dd42c = &station;
     FalloutRadio_RadioSynchPaused();
     assert(pausedCalls == 1);
     FalloutRadio::RadioSynchUnPaused();

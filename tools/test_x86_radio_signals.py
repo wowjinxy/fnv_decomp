@@ -33,10 +33,13 @@ struct ExtraDataList {
     BSExtraData* GetExtraData(unsigned char kind) { assert(kind == 0x68); return record; }
     RadioReferenceData* GetRadioData();
 };
+struct TESBoundObject {};
 struct TESObjectREFR {
     char pad[0x44];
     ExtraDataList m_Extra;
     bool off;
+    TESBoundObject* base;
+    TESBoundObject* GetObjectReference() { return base; }
     bool GetDisabled() { return off; }
     ExtraDataList* GetExtraData() { return &m_Extra; }
     TESObjectREFR* GetExteriorRadioReference();
@@ -67,7 +70,7 @@ FalloutRadio::RadioStationState::~RadioStationState() {}
     assert 'aTmp = pStation->station.GetLastSignalPower();' in body
     code.append(r'''
 using Station = FalloutRadio::RadioStationState;
-int scans, updates, sounds, messages, tunes;
+int scans, updates, sounds, messages;
 bool pending;
 namespace FnvPending { bool IsEnabled(TESObjectREFR*) { return pending; } }
 TESObjectREFR a{}, b{}, external{}, *_g_thePlayer = &external;
@@ -98,6 +101,7 @@ template<class T> struct BSStringT {
 };
 struct BSSoundHandle { void Play(bool b) { assert(!b); ++sounds; } };
 struct Audio {
+    unsigned GetSynchTime() { return 1000; }
     BSSoundHandle GetSoundHandleByEditorID(const char* s, unsigned f) {
         assert(!strcmp(s, "UIRadioSignalFound") && f == 0x100121);
         return {};
@@ -105,11 +109,20 @@ struct Audio {
 } audio;
 Audio* BSAudio_QInstance() { return &audio; }
 void QueueUIMessage(BSStringT<char>&, int, const char*, int, float t, bool) { assert(t == 2); ++messages; }
-void FalloutRadio_TunePipboyToStation(void* target, bool force) { assert(target == &a && !force); ++tunes; }
+namespace fnv_00832cb0 {
+Station* CreateRadioStationState(TESObjectREFR*, TESObjectREFR*) {
+    assert(false && "existing station should be selected");
+    return nullptr;
+}
+}
 void FalloutRadio_UpdateStation(Station*) { ++updates; }
 ''')
     code.extend(line for line in body.splitlines() if line in (
-        'unsigned int DAT_011dd430;', 'unsigned char DAT_011a179c = 1;'))
+        'unsigned int DAT_011dd430;', 'unsigned char DAT_011a179c = 1;',
+        'FalloutRadio::RadioStationState* DAT_011dd42c;', 'bool DAT_011dd434;',
+        'char DAT_011dd448[260];'))
+    code.append(method(body, 'FalloutRadio::RadioStationState* __cdecl FalloutRadio_GetActiveStation(TESBoundObject* requested)'))
+    code.append(method(body, 'bool FalloutRadio_TunePipboyToStation(TESObjectREFR* apTargetStation, bool abForceStationUpdate)'))
     assert body.count('FalloutRadio::UpdateStations(true);') == 2
     assert 'FalloutRadio::UpdateStations(update);' in body
     code.append(method(body, 'void __cdecl FalloutRadio::UpdateStations(bool abUpdateSignals)'))
@@ -132,6 +145,29 @@ int main() {
     auto* pb = &sb;
     DAT_011dd554.AddTail(pa);
     DAT_011dd554.AddTail(pb);
+    TESBoundObject target{}, other{};
+    a.base = b.base = &target;
+    assert(!FalloutRadio_GetActiveStation(&other));
+    DAT_011dd436 = 1;
+    assert(!FalloutRadio_GetActiveStation(&target));
+    DAT_011dd436 = 0;
+    auto priority = [](int range) { return range == 1 ? 2 : range != 0 ? 1 : 0; };
+    for (int flags = 0; flags < 4; ++flags) {
+        a.off = flags & 1;
+        b.off = flags & 2;
+        for (int i = 0; i < 5; ++i) for (int j = 0; j < 5; ++j) {
+            x.payload.m_iIntegerValue = i;
+            y.payload.m_iIntegerValue = j;
+            bool second = (a.off && !b.off) || priority(j) > priority(i);
+            assert(FalloutRadio_GetActiveStation(&target) == (second ? pb : pa));
+        }
+    }
+    a.off = b.off = false;
+    x.payload.m_iIntegerValue = y.payload.m_iIntegerValue = 0;
+    memset(DAT_011dd448, 0x5a, sizeof DAT_011dd448);
+    assert(!FalloutRadio_TunePipboyToStation(&a, false));
+    assert(!DAT_011dd42c && DAT_011dd448[0] == 0x5a);
+    DAT_011dd434 = true;
     auto& state = sa.station;
     for (unsigned bits = 0; bits < 512; ++bits) {
         const unsigned initial = 0xFA123400u | bits;
@@ -198,14 +234,16 @@ int main() {
     x.payload.m_fValueBeforeRadioReference = 0;
     DAT_011dd430 = reinterpret_cast<unsigned>(&sa);
     FalloutRadio::UpdateStations(true);
-    assert(!DAT_011dd430 && tunes == 1 && sounds == 2 && messages == 2);
+    assert(!DAT_011dd430 && DAT_011dd42c == &sa && sounds == 2 && messages == 2);
+    assert(state.nextUpdate == 1050 && state.signalFlags == 0xCAFE0001);
+    for (auto c : DAT_011dd448) assert(!c);
     assert(state.signalPower == 100 && sb.station.signalPower == 100);
     g_011dd580.value = .25f;
     FalloutRadio::UpdateStations(true);
     assert(state.signalPower == 100 && sb.station.signalPower == 50);
     count = 0;
     FalloutRadio::UpdateStations(true);
-    assert(!state.signalPower && state.signalFlags == 0xCAFE0105);
+    assert(!state.signalPower && state.signalFlags == 0xCAFE0005);
     assert(!sb.station.signalPower && (sb.station.signalFlags & 4));
 }
 ''')
