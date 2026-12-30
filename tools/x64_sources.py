@@ -378,6 +378,7 @@ from x86_particle_types import particle_types
 from x86_particle_factories import particle_factories
 from x86_particle_cleanup import particle_cleanup
 from x86_specular_property import specular_property
+from x86_vertex_color import vertex_color
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1952,6 +1953,7 @@ def port_source(source, relative, arch='x64'):
         result = particle_factories(result, relative)
         result = particle_cleanup(result, relative)
         result = specular_property(result, relative)
+        result = vertex_color(result, relative)
     return result
 
 

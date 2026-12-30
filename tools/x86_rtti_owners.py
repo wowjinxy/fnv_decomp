@@ -46,6 +46,7 @@ OWNERS = {
         ('011f5ee0', 'NiScreenTexture', 'NiObject', None),
         ('011f5f48', 'NiDitherProperty', 'NiProperty', 'NiDitherProperty_ms_RTTI'),
         ('011f5ecc', 'NiSpecularProperty', 'NiProperty', 'NiSpecularProperty_ms_RTTI'),
+        ('011f4430', 'NiVertexColorProperty', 'NiProperty', None),
         ('011f4408', 'NiAlphaProperty', 'NiProperty', 'NiAlphaProperty_ms_RTTI'),
         ('011f5f34', 'NiFogProperty', 'NiProperty', None),
         ('012007e0', 'BSFogProperty', 'NiFogProperty', 'BSFogProperty_ms_RTTI'),
