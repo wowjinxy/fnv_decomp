@@ -35,7 +35,7 @@ struct FalloutRadio {
     static unsigned ms_uiRadioSyncFlags;
     static void RadioSynchUnPaused();
     static void RefreshRadioReceivers(bool);
-    static void UpdateRadioConversations(bool);
+    static void __cdecl UpdateStations(bool);
     static bool Update(bool);
 };
 unsigned DAT_011dd42c;
@@ -57,7 +57,7 @@ void FalloutRadio::RefreshRadioReceivers(bool value)
     if (phase == 0) assert(!ms_uiRadioSyncFlags);
     ++phase;
 }
-void FalloutRadio::UpdateRadioConversations(bool update)
+void __cdecl FalloutRadio::UpdateStations(bool update)
 {
     assert(phase == 1 && DAT_011dd440 == &sound);
     ++phase;

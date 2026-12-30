@@ -80,6 +80,8 @@ def radio_signals(s, path):
         s = edit(s, '}  // namespace fnv_0056b210\n', '')
         return block(s, 'namespace fnv_0056b1d0 {', 'struct FUN_0056c760_Class', '')
     if path == 'include/FalloutRadio.h':
+        s = edit(s, '    static void UpdateRadioConversations(bool);',
+                 '    static void __cdecl UpdateStations(bool);')
         return edit(s, '        char padding[8];', '''        unsigned char reserved10;
         unsigned char signalPower;
         unsigned short reserved12;
@@ -93,6 +95,11 @@ def radio_signals(s, path):
         return edit(s, 'extern GlobalObject_0044f440 g_011dd580;\n', '')
     if path != RADIO:
         return s
+    # The frame update and both tuning paths call the same static routine (00833D00).
+    s = edit(s, 'FalloutRadio::UpdateRadioConversations(update);', 'FalloutRadio::UpdateStations(update);')
+    s = edit(s, 'void UpdateRadioSignals(bool abUpdateSignals)',
+             'void __cdecl FalloutRadio::UpdateStations(bool abUpdateSignals)')
+    s = edit(s, 'UpdateRadioSignals(true);', 'FalloutRadio::UpdateStations(true);', 2)
     s = block(s, 'class RadioStationRef : public TESObjectREFR\n', 'class SettingString\n', FLAGS)
     s = block(s, 'class SettingFloat\n', 'bool __cdecl QueueUIMessage(', '#include "Setting.h"\n')
     s = edit(s, 'extern SettingFloat g_011dd580;', 'extern Setting g_011dd580;')

@@ -50,6 +50,7 @@ struct BGSLoadGameBuffer;
 struct BGSTalkingActivator;
 struct FalloutRadio {
     struct RadioReceiver;
+    static void __cdecl UpdateStations(bool);
     static void SetRadioEnabled(bool enabled) { assert(enabled); }
 ''', header[header.index('    class RadioConversation'):header.index('    static bool __cdecl SetRadioEnabled')],
     r'''
@@ -107,7 +108,9 @@ void FalloutRadio_UpdateStation(Station*) { ++updates; }
 ''')
     code.extend(line for line in body.splitlines() if line in (
         'unsigned int DAT_011dd430;', 'unsigned char DAT_011a179c = 1;'))
-    code.append(method(body, 'void UpdateRadioSignals(bool abUpdateSignals)'))
+    assert body.count('FalloutRadio::UpdateStations(true);') == 2
+    assert 'FalloutRadio::UpdateStations(update);' in body
+    code.append(method(body, 'void __cdecl FalloutRadio::UpdateStations(bool abUpdateSignals)'))
     code.append(r'''
 int main() {
     assert(!a.GetExteriorRadioReference() && a.GetRadioStationRange() == 0);
@@ -135,34 +138,34 @@ int main() {
     state.SetOutOfRange(true);
     assert(state.signalFlags == 0xCAFE0105 && state.signalPower == 219);
     DAT_011dd436 = 1;
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(!scans && !updates);
     DAT_011dd436 = 0;
-    UpdateRadioSignals(false);
+    FalloutRadio::UpdateStations(false);
     assert(!scans && updates == 2 && state.signalPower == 219 && DAT_011a179c);
     count = 2;
     b.off = true;
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(scans == 1 && updates == 4 && !DAT_011a179c && !sounds && !messages);
     assert(state.signalPower == 50 && state.signalFlags == 0xCAFE0101);
     assert(state.reserved10 == 0x65 && state.reserved12 == 0xA195);
     // The second station keeps the first station's 50 percent override.
     assert(sb.station.signalPower == 25);
     pending = true;
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(sounds == 1 && messages == 1);
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(sounds == 1 && messages == 1);
     x.payload.m_fValueBeforeRadioReference = 0;
     DAT_011dd430 = reinterpret_cast<unsigned>(&sa);
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(!DAT_011dd430 && tunes == 1 && sounds == 2 && messages == 2);
     assert(state.signalPower == 100 && sb.station.signalPower == 100);
     g_011dd580.value = .25f;
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(state.signalPower == 100 && sb.station.signalPower == 50);
     count = 0;
-    UpdateRadioSignals(true);
+    FalloutRadio::UpdateStations(true);
     assert(!state.signalPower && state.signalFlags == 0xCAFE0105);
     assert(!sb.station.signalPower && (sb.station.signalFlags & 4));
 }

@@ -14699,3 +14699,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   additions or duplicates; 593 startup unchanged. Next: connect the
   existing station update at 00833D00 to the game update at 00832C10.
   Link log SHA256: 404423ce639cabf890cf9cad8d20c6bf6dc6489fe8e36cd6799d9e47615a620f.
+
+### 2026-12-30: Win32 connect station update in the frame loop (vap113)
+
+* 00832C10's refresh and both tuning branches at 00832325 and 0083237C
+  call 00833D00. Use FalloutRadio::UpdateStations(bool), static cdecl,
+  for all three. The native radio object matches the previous code and
+  relocations after that substitution; the alternate build only changed
+  a compiler label on identical StartRadioConversation string bytes.
+* Both radio objects rebuilt (outside the modular libraries). /Od and /O2
+  passed synchronization, signal and pending queue tests. Standalone
+  Gamebryo, 3,020 inputs, RTTI and CRT/callback checks passed.
+* Strict LNK1120: 111,283 -> 111,282 unresolved, 140,448 mentions. No
+  additions or duplicates. Six-step WinMain scan 593 -> 690: one
+  resolved, 98 newly reachable (all already missing from the full link).
+  This expands the trace, not a launch test. Next: station state, string
+  formatting, playback and pathing dependencies behind that update.
+  Link log SHA256: df60ad3a31f92a9fe801bdbb2cefa3e02a40f181ae6fbc7a953620ab7602552f.
