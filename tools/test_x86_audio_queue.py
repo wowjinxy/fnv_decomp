@@ -37,6 +37,12 @@ PARTS = {
               'bool BSAudioManager::IsPlaying(', 'void BSAudioManager::BSAudioManager_ComposeMessage(',
               'bool BSAudioManager::BSAudioManager_Play(', 'bool BSAudioManager::BSAudioManager_Stop(',
               'bool BSAudioManager::BSAudioManager_Release(',
+              'bool BSAudioManager::BSAudioManager_Pause(',
+              'bool BSAudioManager::BSAudioManager_SetPosition(',
+              'void BSAudioManager::SetMinMax(',
+              'bool BSAudioManager::BSAudioManager_SetCompletionCallback(',
+              'bool BSAudioManager::BSAudioManager_SetVolume(',
+              'void BSAudioManager::BSAudioManager_Seek(',
               'BSSoundHandle BSAudioManager::GetSoundHandleByNumericID(',
               'BSSoundHandle BSAudioManager::FindSoundHandleByPath('),
     HANDLES: ('bool BSSoundHandle::Stop(', 'BSSoundHandle::BSSoundHandle(unsigned int id)'),
@@ -385,6 +391,40 @@ static void checkUpdate(BSAudioManager& mgr)
     assert(precached == 10 && timerTicks == 3 && updates == 3);
 }
 
+static void __cdecl completion(void*, bool) { assert(false); }
+
+static void checkControls(BSAudioManager& mgr)
+{
+    const unsigned id = 0x80001234;
+    auto& queue = mgr.Messages[mgr.iMessageListIndex];
+    assert(queue.Empty());
+    auto check = [&](unsigned type, int data, unsigned argument, float x = 0, float y = 0, float z = 0) {
+        auto* msg = queue.PopFront();
+        assert(msg && queue.Empty() && msg->type == type && unsigned(msg->id) == id);
+        assert(msg->argument1 == data && msg->argument2 == argument && !msg->sceneObject);
+        assert(msg->vector[0] == x && msg->vector[1] == y && msg->vector[2] == z);
+        assert(FnvMemory::Context() == 53 && !activeLock->RecursionCount);
+        delete msg;
+    };
+    assert(!mgr.BSAudioManager_Pause(id));
+    check(3, 0, 0);
+    assert(!mgr.BSAudioManager_SetPosition(id, -1.25f, 4.f, 19.5f));
+    check(0x1e, 0, 0, -1.25f, 4.f, 19.5f);
+    mgr.SetMinMax(id, 1.0625f, 4500000.f);
+    check(0x23, 1062, static_cast<unsigned>(4500000000ull));
+    assert(mgr.BSAudioManager_SetCompletionCallback(id, completion, &mgr));
+    check(0x3a, reinterpret_cast<int>(&mgr), reinterpret_cast<unsigned>(completion));
+    assert(mgr.BSAudioManager_SetCompletionCallback(id, nullptr, nullptr));
+    check(0x3a, 0, 0);
+    assert(mgr.BSAudioManager_SetVolume(static_cast<int>(id), -.0625f));
+    check(0x10, -62, 0);
+    mgr.BSAudioManager_Seek(id, 0x81234567);
+    check(0x3c, static_cast<int>(0x81234567), 0x81234567);
+    audio.bInitialized = false;
+    assert(!mgr.BSAudioManager_Pause(id) && mgr.BSAudioManager_SetVolume(1, 1));
+    assert(queue.Empty());
+}
+
 static BSGameSound item;
 static TESSound descriptor;
 static unsigned resolvedFlags, adjustment, stage;
@@ -615,6 +655,7 @@ int main()
     assert(a.Empty() && !free.iCount);
     assert(FnvMemory::Context() == 53);
     checkCreation(manager);
+    checkControls(manager);
     FnvMemory::SetContext(saved);
 }
 '''

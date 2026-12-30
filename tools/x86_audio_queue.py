@@ -77,12 +77,73 @@ bool BSAudioManager::BSAudioManager_Release(unsigned id)
 '''
 
 
+CONTROLS = '''
+// @fnv 0x00adb590
+bool BSAudioManager::BSAudioManager_Pause(unsigned id)
+{
+    BSAudioManager_ComposeMessage(3, id, 0, 0, NiPointer<NiAVObject>(), NiPoint3::ZERO);
+    return false;
+}
+
+// @fnv 0x00adb970
+bool BSAudioManager::BSAudioManager_SetPosition(unsigned id, float x, float y, float z)
+{
+    BSAudioManager_ComposeMessage(0x1e, id, 0, 0, NiPointer<NiAVObject>(), NiPoint3(x, y, z));
+    return false;
+}
+
+// @fnv 0x00adba70
+void BSAudioManager::SetMinMax(unsigned id, float minimum, float maximum)
+{
+    // The PC truncates into two 64-bit integers and passes the low 32 bits of each.
+    int low = static_cast<int>(static_cast<long long>(minimum * 1000.0));
+    unsigned high = static_cast<unsigned>(static_cast<long long>(maximum * 1000.0));
+    BSAudioManager_ComposeMessage(0x23, id, low, high, NiPointer<NiAVObject>(), NiPoint3::ZERO);
+}
+
+// @fnv 0x00adbfd0
+bool BSAudioManager::BSAudioManager_SetCompletionCallback(unsigned id, BSSoundHandle::CompletionCallback callback,
+                                                         void* context)
+{
+    BSAudioManager_ComposeMessage(0x3a, id, reinterpret_cast<int>(context), reinterpret_cast<unsigned>(callback),
+                                  NiPointer<NiAVObject>(), NiPoint3::ZERO);
+    return true;
+}
+
+// @fnv 0x00adc0d0
+bool BSAudioManager::BSAudioManager_SetVolume(int id, float volume)
+{
+    BSAudioManager_ComposeMessage(0x10, id, static_cast<int>(volume * 1000.0), 0,
+                                  NiPointer<NiAVObject>(), NiPoint3::ZERO);
+    return true;
+}
+
+// @fnv 0x00adc360
+void BSAudioManager::BSAudioManager_Seek(unsigned id, unsigned startTime)
+{
+    BSAudioManager_ComposeMessage(0x3c, id, static_cast<int>(startTime), startTime,
+                                  NiPointer<NiAVObject>(), NiPoint3::ZERO);
+}
+
+'''
+
+
 def audio_queue(text, path):
     if path == 'include/BSAudioManager.h':
+        text = edit(text, '    void BSAudioManager_SetCompletionCallback(',
+                    '    bool BSAudioManager_SetCompletionCallback(')
         text = edit(text, '#include "fnv_audio_message.h"',
                     '#include "fnv_audio_message.h"\n#include "../src/bscore/bs_pooled_pointer_list_base.h"')
         return edit(text, '    unsigned char Messages[24];', '    BSPooledPointerList<SoundMessageRecord> Messages[2];')
     if path == MANAGER:
         text = block(text, 'namespace fnv_00adb1a0 {', 'namespace fnv_00adb690 {', QUEUE)
-        return block(text, 'namespace fnv_00adbf50 {', 'namespace fnv_00adbfd0 {', RELEASE)
+        text = block(text, 'namespace fnv_00adbf50 {', 'namespace fnv_00adbfd0 {', RELEASE)
+        # DetectOwner is still used by frequency variance and underwater.
+        text = edit(text, '    bool BSAudioManager_Pause(int aiSoundID);\n', '')
+        text = block(text, '// @fnv 0x00adb590', 'struct NiAVObjPtr\n', '')
+        for addr in ('00adb970', '00adba70', '00adbfd0', '00adc0d0', '00adc360'):
+            end = '}  // namespace fnv_' + addr
+            text = block(text, 'namespace fnv_' + addr + ' {', end, '')
+            text = edit(text, end, '')
+        return text + CONTROLS
     return text
