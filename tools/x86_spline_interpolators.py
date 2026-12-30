@@ -1,8 +1,8 @@
-"""Win32 PC spline channels and scalar track loaders (0109AE8C/010997F4/01099B2C)."""
+"""Win32 PC spline channels and eight plain/compact track loaders."""
 from x86_blend_loaders import ANIM, SDM, check_functions
 from x86_blend_transform import STAGE
 from x86_doors import block, edit
-from x86_spline_copies import FLOAT, TRANSFORM, COLOR, COMP_COLOR
+from x86_spline_copies import FLOAT, TRANSFORM, COMP_TRANSFORM, COLOR, COMP_COLOR
 from x86_spline_data import INTERP
 
 COMPACT = ANIM + 'nibsplinecompfloatinterpolator.cpp'
@@ -63,8 +63,14 @@ def track_methods(channel, value):
 FLOAT_TRACK = track_methods('Float', 'float')
 COLOR_TRACK = track_methods('ColorA', 'NiColorA')
 POINT_TRACK = track_methods('Point3', 'NiPoint3')
+TRANSFORM_TRACK = track_methods('Transform', 'NiQuatTransform')
 
-TRANSFORM_CHANNELS = '''    unsigned short GetChannelCount() const override { return 3; }
+TRANSFORM_CHANNELS = '''    NiBSplineTransformInterpolator(NiBSplineData* = nullptr, unsigned = 0xffff,
+        unsigned = 0xffff, unsigned = 0xffff, NiBSplineBasisData* = nullptr);
+    void CopyTransformMembers(NiBSplineTransformInterpolator*, CloningProcess&);
+    bool SampleTransform(float, NiQuatTransform&, const float* ranges);
+    bool IsTransformValueSupported() const override { return true; }
+    unsigned short GetChannelCount() const override { return 3; }
     unsigned GetDimension(unsigned short) const override;
     unsigned GetDegree(unsigned short) const override;
     bool GetChannelPosed(unsigned short) const override;
@@ -98,10 +104,12 @@ def spline_interpolators(text, path):
     if path == SDM:
         for slot, name in [('14', 'NiBSplineColorInterpolator'), ('15', 'NiBSplineCompColorInterpolator'),
                            ('16', 'NiBSplineCompFloatInterpolator'), ('17', 'NiBSplineCompPoint3Interpolator'),
-                           ('19', 'NiBSplineFloatInterpolator'), ('20', 'NiBSplinePoint3Interpolator')]:
+                           ('18', 'NiBSplineCompTransformInterpolator'), ('19', 'NiBSplineFloatInterpolator'),
+                           ('20', 'NiBSplinePoint3Interpolator'), ('21', 'NiBSplineTransformInterpolator')]:
             if f'static const char s_sz{slot}[] = "{name}";' not in text:
                 raise ValueError('Check spline registration')
-            old = {'15': 'CreateSplineCompColorInterpolator', '17': 'CreateComp4'}.get(slot, name + '_CreateObject')
+            old = {'15': 'CreateSplineCompColorInterpolator', '17': 'CreateComp4',
+                   '18': 'CreateEvaluator'}.get(slot, name + '_CreateObject')
             text = edit(text, f'void {old}();', f'NiObject* __cdecl {name}_CreateObject();')
             text = edit(text, f'FUN_00a64900(s_sz{slot}, {old});',
                         f'NiStream::RegisterObjectLoader(s_sz{slot}, {name}_CreateObject);')
@@ -116,7 +124,12 @@ def spline_interpolators(text, path):
 ''')
     if path == 'include/NiBSplineTransformInterpolator.h':
         # A50680 copies four words, not a transform: it belongs to Point3.
-        return block(text, '    void CopyUnknownFields(', '    NiQuatTransform m_kTransformValue;', TRANSFORM_CHANNELS)
+        return block(text, '    virtual void LoadBinary', '    NiQuatTransform m_kTransformValue;',
+                     TRANSFORM_TRACK + TRANSFORM_CHANNELS)
+    if path == 'include/NiBSplineCompTransformInterpolator.h':
+        return block(text, '    virtual void LoadBinary', '    float m_afCompScalars', TRANSFORM_TRACK + '''    NiBSplineCompTransformInterpolator();
+    bool IsCompressed() const override { return true; }
+''')
     if path == 'include/NiBSplinePoint3Interpolator.h':
         text = edit(text, '#include "NiColor.h"', '#include "NiPoint3.h"')
         return block(text, '    virtual void LoadBinary', ' m_kPoint3Value;', POINT_TRACK + POINT_METHODS + '    NiPoint3')
@@ -162,20 +175,40 @@ def spline_interpolators(text, path):
 ''')
     if path == TRANSFORM:
         return transform_channels(text)
+    if path == COMP_TRANSFORM:
+        check_functions(text, 'a51140 a4fec0 a50f60 a50e50 a50e40 a50e00 a511c0 a51180 a4fff0 a50f00 a50e70')
+        return '#include "fnv_win32_spline_comp_transform.inl"\n'
+    if path == 'src/staging/blk_00c00000_o2.cpp':
+        # C1A5AA calls A71E70 (NiTriStrips), not A511C0 (compact
+        # transform). Both had been named Holder::AppendString.
+        text = edit(text, '    void __thiscall AppendString(StrArr* strings);', '')
+        text = edit(text, 'struct Holder\n{', '''class NiTriStrips;
+void __fastcall AppendString(NiTriStrips*, void*, StrArr*);
+struct Holder
+{''')
+        return edit(text, '    AppendString(strings);',
+                    '    AppendString(reinterpret_cast<NiTriStrips*>(this), nullptr, strings);')
+    if path == ANIM + 'niquattransform.cpp':
+        if '// @fnv 0x00a38cb0' not in text:
+            raise ValueError('Review transform viewer')
+        return block(text, 'char* GetViewerStringName(', 'extern NiPoint3 DAT_011a8400;',
+                     '#include "fnv_win32_quat_transform_view.inl"\n\n')
+    if path == 'src/gamebryo2.2/corelibs/nimain/niquaternion.cpp':
+        # A4FFE0 is the new transform vtable's RTTI slot. FB51C0 and
+        # FB51E0 round sqrt(center) to float before computing the fit.
+        if '// @fnv 0x00a4ffe0' not in text:
+            raise ValueError('Review spline transform RTTI')
+        text = block(text, 'extern unsigned char DAT_011F3FE4;', 'static inline float isqrt_approx_in_neighborhood', '')
+        return edit(text, '    return DAT_011F3FF0 + DAT_011F3FEC * (s - 0.9590659737586975);',
+                    '''    // 1.000311017036438 / root and -0.5 / (center * root) * 1.000311017036438.
+    constexpr float intercept = 1.0214351415634155f;
+    constexpr float slope = -0.5325155854225159f;
+    return static_cast<float>(intercept + slope * (s - 0.9590659737586975));''')
     return text
 
 
 def transform_channels(text):
     check_functions(text, 'a50470 a4fde0 a4fe20 a4fe50 a4fe80 a50090 a50110 a50180 a501b0 a50070 a50200 a503e0 a50500 a57f20 a57fd0')
-    text = text[:text.index('extern float g_fInitA;')]  # constructor and copy now in the base
-    text = block(text, 'class InterpolatorCalls :', 'class BSplineTransformConstruction :', '')
-    text = block(text, 'class BSplineBasisCalls :', 'class QuatTransformCalls :', '')
-    for old, new in [('EqualBSplineFields(pkObject)', 'IsEqual(pkObject)'),
-                     ('DestroyBSplineInterpolator()', '~NiBSplineInterpolator()'),
-                     ('SaveBSplineFields(stream)', 'SaveBinary(stream)'),
-                     ('AddBSplineViewerStrings(strings)', 'GetViewerStrings(strings)')]:
-        text = edit(text, 'reinterpret_cast<BSplineInterpolatorCalls*>(self)->' + old,
-                    'self->NiBSplineInterpolator::' + new)
     begin = text.index('// @fnv 0x00a4fde0')
     end = text.index('// @fnv 0x00a50110')
     channels = text[begin:end]
@@ -190,4 +223,4 @@ def transform_channels(text):
                          f'// @fnv 0x00{addr}\n{result} NiBSplineTransformInterpolator::{params}')
     channels = edit(channels, 'extern double _DAT_010241b0;', '#include <cfloat>')
     channels = edit(channels, 'self->vf56(usChannel)', 'GetControlPointCount(usChannel)', 3)
-    return text[:begin] + channels.replace('self->', '').replace('_DAT_010241b0', '(-FLT_MAX)') + text[end:]
+    return '#include "fnv_win32_spline_transform.inl"\n\n' + channels.replace('self->', '').replace('_DAT_010241b0', '(-FLT_MAX)')

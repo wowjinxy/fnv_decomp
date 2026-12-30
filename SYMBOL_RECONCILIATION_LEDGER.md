@@ -15486,3 +15486,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 552 -> 550 (-2); no additions or duplicates. Still LNK1120.
   Next: A50180 and the compact transform loader registered as CreateEvaluator.
   Link log SHA256: 778a4cd9f98d05813ffae39f722f9b8ee9595149570aec3049e808c839a5b6a1.
+
+### 2026-12-30: Win32 transform spline registrations (vap187b)
+
+* PC A50180 and A50F00 (previously CreateEvaluator) are separate native
+  factories for SDM slots 21 and 18. Sizes 0x48/0x60, COFF tables of 64
+  slots (0109957C/0109991C), update 35, query 46, compression 60.
+  Reuse the real NiQuatTransform defaults and A4FF00 FastNormalize.
+  FB51C0/E0 round the intermediate square root before calculating
+  3F82BE63 and BF0852F1. No original addresses are dereferenced.
+* Rejected vap187: the unrelated C1A5AA tall-grass call had bound to
+  A511C0 under Holder::AppendString. The corrected COFF reference now
+  reaches the A71E70 NiTriStrips provider; its outstanding parent viewer
+  remains visible. Both new registration relocations resolve to NiObject*
+  factories. Six files rebuilt, 3,020 inputs preserved.
+* test_blend_stream /Od and /O2 including fresh generated /O2 sources:
+  valid/invalid X vs W, time cache, three channels, independent compact
+  ranges, byte round trips, short streams, viewer labels and clone map.
+  CRT, callback, pre-main, 95 RTTI and standalone Gamebryo checks passed.
+  No Bethesda archive changes. 109,843 -> 109,809 unresolved (-34);
+  138,088 -> 138,048 mentions; startup 550 -> 548. None added, no
+  duplicates. Still LNK1120. Next: NiColorData and its key registry.
+  Link log SHA256: ae9f4682bc38917ba4eea72b96d0df03eb417d106c999e7ccf57a2618560f21b.

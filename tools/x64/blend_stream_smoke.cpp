@@ -14,7 +14,9 @@
 #include <memory>
 #include <vector>
 #define FNV64_NIPOINTER_INLINE_BODIES
+#define FNV64_NITARRAY_INLINE_BODIES
 #include "NiStream.h"
+#include "fnv_native_tes_array.inl"
 #include "niblendinterpolator_types_NiBlendInterpolator.h"
 #include "niblendinterpolator_types_NiBlendInterpolator__InterpArrayItem.h"
 #include "fnv_native_binary_stream.inl"
@@ -47,6 +49,9 @@ static_assert(sizeof(NiBlendAccumTransformInterpolator) == 88);
 #include "NiBSplineCompFloatInterpolator.h"
 #include "NiBSplineCompPoint3Interpolator.h"
 #include "NiBSplineCompColorInterpolator.h"
+#include "NiBSplineCompTransformInterpolator.h"
+NiObject* __cdecl NiBSplineTransformInterpolator_CreateObject();
+NiObject* __cdecl NiBSplineCompTransformInterpolator_CreateObject();
 NiObject* __cdecl NiBSplineColorInterpolator_CreateObject();
 NiObject* __cdecl NiBSplineCompColorInterpolator_CreateObject();
 NiObject* __cdecl NiBSplinePoint3Interpolator_CreateObject();
@@ -1132,6 +1137,111 @@ void checkColorSpline(bool compressed)
     }
 }
 
+void checkTransformSpline(bool compressed)
+{
+    NiStream input;
+    auto* data = new NiBSplineData;
+    auto* basis = new NiBSplineBasisData;
+    assert(input.RegisterSaveObject(data) && input.RegisterSaveObject(basis));
+    basis->GetBSplineBasis().m_iNumControlPoints = 4;
+    // Non-overlapping translation, WXYZ and scale blocks at handles 1, 13 and 29.
+    Bytes controls;
+    put(controls, 33u);
+    put(controls, 999.f);
+    for (int i = 0; i < 4; ++i)
+        for (float v : {2.f * i, 10.f, 20.f}) put(controls, v);
+    for (int i = 0; i < 4; ++i)
+        for (float v : {.5f, -.5f, .5f, 0.f}) put(controls, v);
+    for (int i = 0; i < 4; ++i) put(controls, 2.f * i);
+    put(controls, 33u);
+    put<short>(controls, 999);
+    for (int i = 0; i < 4; ++i)
+        for (short v : {i < 2 ? -32767 : 32767, 0, -32767}) put(controls, v);
+    for (int i = 0; i < 4; ++i)
+        for (short v : {32767, -32767, 32767, 0}) put(controls, v);
+    for (int i = 0; i < 4; ++i) put<short>(controls, i < 2 ? 32767 : -32767);
+    transfer(input, *data, controls, false, controls.size());
+
+    auto factory = compressed ? NiBSplineCompTransformInterpolator_CreateObject : NiBSplineTransformInterpolator_CreateObject;
+    NiPointer<NiObject> obj(factory());
+    auto* track = static_cast<NiBSplineTransformInterpolator*>(obj.m_pObject);
+    NiBSplineInterpolator* base = track;
+    assert(base->IsTransformValueSupported() && !base->IsFloatValueSupported());
+    assert(base->GetChannelCount() == 3 && base->IsCompressed() == compressed);
+    assert(base->GetDimension(0) == 3 && base->GetDimension(1) == 4 && base->GetDimension(2) == 1);
+    for (unsigned short i = 0; i < 4; ++i)
+    {
+        assert(!base->GetChannelPosed(i) && base->GetControlPointHandle(i) == 0xffff);
+        assert(base->GetDegree(i) == (i == 3 ? 0 : 3));
+    }
+    if (compressed)
+        for (float v : static_cast<NiBSplineCompTransformInterpolator*>(track)->m_afCompScalars)
+            assert(v == FLT_MAX);
+    NiQuatTransform out;
+    track->m_kTransformValue.m_kRotate = 1.f;
+    assert(!base->UpdateTransform(1.f, nullptr, out) && out.IsInvalid() && out.m_kRotate == 1.f);
+    assert(track->m_fLastTime == -FLT_MAX && !base->GetChannelPosed(1));
+    track->m_kTransformValue.qy = 0.f;
+    assert(base->GetChannelPosed(1) && base->UpdateTransform(1.f, nullptr, out));
+    assert(track->m_fLastTime == 1.f && out.qy == 0.f);
+    Bytes record;
+    put(record, 2.f); put(record, 6.f);
+    put(record, 0u); put(record, 1u);
+    for (float v : {7.f, 8.f, 9.f, 1.f, 0.f, 0.f, 0.f, 8.f}) put(record, v);
+    for (unsigned h : {1u, 13u, 29u}) put(record, h);
+    if (compressed)
+        for (float v : {10.f, 2.f, 0.f, .5f, 3.f, 1.f}) put(record, v);
+    for (bool write : {false, true})
+        transfer(input, *track, record, write, record.size());
+    assert(base->GetAllocatedSize(1) == (compressed ? 32 : 64));
+    base->SetControlPointHandle(0xffff, 2);
+    assert(base->GetChannelPosed(2) && !base->GetChannelPosed(0));
+    assert(base->UpdateTransform(2.f, nullptr, out) && out.m_fScale == 8);
+    base->SetControlPointHandle(29, 2);
+    assert(base->UpdateTransform(2.f, nullptr, out) && out.m_fScale == 8);
+    assert(base->UpdateTransform(4.f, nullptr, out));
+    assert(out.m_kTranslate == (compressed ? 10 : 3) && out.y == 10 && out.z == (compressed ? 8 : 20));
+    assert(out.m_fScale == 3 && out.m_kRotate > .57f && out.m_kRotate < .58f);
+    assert(out.qy == -out.m_kRotate && out.qz == out.m_kRotate && out.qw == 0);
+    {
+        NiViewerStringsArray lines(0, 2);
+        base->GetViewerStrings(&lines);
+        assert(lines.m_usSize >= 8 + unsigned(compressed));
+        const unsigned end = lines.m_usSize - unsigned(compressed);
+        assert(!std::strcmp(lines.m_pBase[end-8], "--- NiBSplineTransformInterpolator ---"));
+        assert(!std::strcmp(lines.m_pBase[end-7], "--- NiQuatTransform ---"));
+        assert(std::strstr(lines.m_pBase[end-6], "m_kTranslate"));
+        assert(std::strstr(lines.m_pBase[end-5], "m_kRotate"));
+        assert(!std::strcmp(lines.m_pBase[end-4], "m_fScale = 3"));
+        assert(!std::strcmp(lines.m_pBase[end-3], "m_kTransCPHandle = 1"));
+        assert(!std::strcmp(lines.m_pBase[end-2], "m_kRotCPHandle = 13"));
+        assert(!std::strcmp(lines.m_pBase[end-1], "m_kScaleCPHandle = 29"));
+        if (compressed)
+            assert(!std::strcmp(lines.m_pBase[end], "--- NiBSplineCompTransformInterpolator ---"));
+        for (unsigned i = 0; i < lines.m_usSize; ++i)
+            _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+    }
+
+    {
+        CloneTestTable map;
+        CloningProcess process{&map};
+        NiPointer<NiObject> copy(base->MakeClone(process));
+        auto* dest = static_cast<NiBSplineTransformInterpolator*>(copy.m_pObject);
+        assert(map.allocated == 2 && dest->m_spData.m_pObject == data && dest->m_spBasisData.m_pObject != basis);
+        assert(dest->m_fLastTime == -FLT_MAX && base->IsEqual(dest));
+        assert(!std::memcmp(&dest->m_kTransformValue, &out, sizeof(out)));
+        assert(dest->UpdateTransform(6.f, nullptr, out) && !base->IsEqual(dest));
+        assert(out.m_fScale == (compressed ? 2 : 6) && out.m_kTranslate == (compressed ? 12 : 6));
+        assert(basis->GetBSplineBasis().m_fLastTime == .5f);
+    }
+    assert(data->GetRefCount() == 2 && basis->GetRefCount() == 2);
+    for (unsigned length : {17u, 47u, 50u, 55u, unsigned(record.size()-1)})
+    {
+        NiPointer<NiObject> partial(factory());
+        transfer(input, *partial.m_pObject, record, false, length);
+    }
+}
+
 void checkTreadTrack()
 {
     NiStream input;
@@ -1495,6 +1605,9 @@ int main()
     checkSplineColorCopy();
     checkColorSpline(false);
     checkColorSpline(true);
+    checkTransformSpline(false);
+    checkTransformSpline(true);
+    std::puts("Win32 transform splines: validity, WXYZ, independent ranges, streams and clones passed");
     std::puts("Win32 color spline: RGBA transfers, compact alpha, shared basis, exact copy bounds passed");
     std::puts("Win32 XYZ spline tracks: plain and compact transfers, channels, caching and clones passed");
     std::puts("Win32 spline tracks: scalar and compact links, sampling, channels and clone map passed");

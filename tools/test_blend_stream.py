@@ -24,6 +24,7 @@ from x86_spline_data import DATA as SPLINE, BASIS, COMPUTE
 from x86_spline_interpolators import INTERP, FLOAT as SPLINE_FLOAT, COMPACT as SPLINE_COMPACT
 from x86_spline_interpolators import POINT as SPLINE_POINT, COMP_POINT as SPLINE_COMP_POINT
 from x86_spline_interpolators import COLOR as SPLINE_COLOR, COMP_COLOR as SPLINE_COMP_COLOR
+from x86_spline_copies import TRANSFORM as SPLINE_TRANSFORM, COMP_TRANSFORM as SPLINE_COMP_TRANSFORM
 
 
 OUT = ROOT / 'out/win32-dec14-blend-test'
@@ -58,9 +59,9 @@ def run(reuse_headers, sources=None, mode='Od'):
     units = (BLEND, CTOR, COPY, FLOAT, BOOL, POINT, ROTATION, COLOR, TRANSFORM, SINGLE,
              TRACK, TRACK_COPY, TRACK_LOAD, KEYED, TREAD, TREAD_STORAGE, SPLINE, COMPUTE,
              INTERP, SPLINE_FLOAT, SPLINE_COMPACT, SPLINE_POINT, SPLINE_COMP_POINT,
-             SPLINE_COLOR, SPLINE_COMP_COLOR)
+             SPLINE_COLOR, SPLINE_COMP_COLOR, SPLINE_TRANSFORM, SPLINE_COMP_TRANSFORM)
     if not reuse_headers:
-        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS], 'x86')
+        prepare_selected_tree(ROOT, sources, [*units, MANAGER, STORAGE, KEY, BASIS, QUAT], 'x86')
     # Exclude the unrelated array allocator from the basis unit.
     basis = (sources / BASIS).read_text(encoding='latin1')
     (OUT / 'spline_basis_bodies.inl').write_text(
@@ -99,6 +100,7 @@ def run(reuse_headers, sources=None, mode='Od'):
         constants.append(declaration)
     colors = unit(COLOR_IO)
     comparison = unit('src/fallout_shared/bgsprimitive.cpp')
+    quaternion = (sources / QUAT).read_text(encoding='latin1')
     constants += [
         '#include "fnv_native_viewer_strings.inl"',
         '#include "NiColorA.h"',
@@ -111,6 +113,9 @@ def run(reuse_headers, sources=None, mode='Od'):
         function(unit('src/gamebryo2.2/corelibs/nisystem/console/nisystem.inl'), 'int __cdecl NiSprintf('),
         function(colors, 'char* NiColorA::GetViewerString('),
         function(unit(QUAT), 'char* NiQuaternion::GetViewerString('),
+        function(quaternion, 'static inline float isqrt_approx_in_neighborhood('),
+        function(quaternion, 'void NiQuaternion::FastNormalize('),
+        '#include "fnv_win32_quat_transform_view.inl"',
         excerpt(ANIM + 'niquaternioninterpolator.cpp', 'NiQuaternion DAT_011f4208(', ');'),
     ]
     (OUT / 'blend_stream_bodies.inl').write_text(
