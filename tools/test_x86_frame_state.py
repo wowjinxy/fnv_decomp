@@ -70,8 +70,10 @@ struct Hooks {
 ''' + '\n'.join(hooks) + r'''
 };
 struct { float fDelta; } g_timeGlobal;
-struct Camera { bool vanity; bool PlayerCharacter_IsVanityMode() { return vanity; } } camera;
-Camera* DAT_011dea3c;
+struct PlayerCharacter { bool IsVanityMode() const; } camera;
+bool DAT_011e07b8;
+PlayerCharacter* _g_thePlayer;
+''' + method(source('src/fallout/ai/playercharacter.cpp'), 'bool PlayerCharacter::IsVanityMode() const') + r'''
 unsigned last = 256, sorts;
 void MemoryPool_SortFreeBlocks(unsigned index) {
     assert(PoolElapsed == 0 && NextPool == (index + 1) % 256);
@@ -97,13 +99,13 @@ int main() {
     g_timeGlobal.fDelta = 0.25f;
     maintain();
     assert(sorts == 1 && last == 0);
-    DAT_011dea3c = &camera;
+    _g_thePlayer = &camera;
     maintain();
     assert(sorts == 1 && PoolElapsed == 0.25f);
-    camera.vanity = true;
+    DAT_011e07b8 = true;
     maintain();
     assert(sorts == 2 && last == 1);
-    DAT_011dea3c = nullptr;
+    _g_thePlayer = nullptr;
     flags = 1;
     for (unsigned i = 2; i <= 256; ++i) {
         maintain();

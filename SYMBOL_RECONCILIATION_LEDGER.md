@@ -13889,3 +13889,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, 678 -> 676 startup. No additions or duplicates. Still
   LNK1120; next: actual model loader and particle instance ownership.
   Link log SHA256: 83c4e8c6ace001e9ac504f385754751a18c8848772e3b9bfad564d7bee8f6857.
+
+### 2026-12-29: Win32 frame receivers, vanity state and karma
+
+* Use the existing world and player, world camera (00524C90), and
+  shadow node 0 (00450B80). Confirmed profile calls still use virtual
+  +1F4 and cell +40. Portal update remains unresolved: do not bind a
+  culling view with less storage than the constructor writes.
+* Map all fourteen 0047E040 calls to TESActorBaseData, including
+  Main::OnIdle value 23 at actor+0xA4 slot +8. Non-frame caller code
+  is unchanged except relocations. Keep all five calls to 00950090,
+  with player update and chase camera using the same zero-initialized
+  011E07B8 byte, including the mislabeled first-person read.
+* 17 rebuilt units, no archive members. /Od and /O2: 2,001 karma
+  samples, runtime thresholds, frame state/pool rotation, FOV, cell
+  gates and particle cache passed. CRT, RTTI and Gamebryo (0/0)
+  passed. Strict 3,020 objects 112,013 -> 111,988 unresolved,
+  141,415 -> 141,384 mentions, 676 -> 669 startup. No additions
+  or duplicates; still LNK1120. Next: pause fader checks and timing.
+  Link log SHA256: bce16b64079a77c2ff60972d1182c5ac2f404a710598a019c47ffbd9eb57cb99.
