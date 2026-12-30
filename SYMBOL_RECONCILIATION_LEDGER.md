@@ -15447,3 +15447,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 556 -> 554 (both float factories); zero additions or duplicates.
   Still LNK1120. Next: point3 loaders A50840/A513C0 and their A50680 copy.
   Link log SHA256: 39eec74da0430f3444346815b145db5d4621e01614ec5f2cf1f1f86278495b7e.
+
+### 2026-12-30: Win32 position spline registrations (vap185)
+
+* PC tables 010996DC and 01099A24: slot 37 UpdatePoint3, 44 point
+  support, 60 compression. A50840 and A513C0 create 0x2c and 0x34
+  byte tracks. Register them at 20 and 17, including the former
+  CreateComp4. A50680 copies three coordinates and one handle after
+  A57FD0; it belongs to the point track, not the 0x48 transform.
+* Five compiled units. Real Win32 /Od and /O2 tests: XYZ/compact
+  stream round trips, truncated input, handle sentinel, dimensions,
+  normalized samples with nonzero offsets, cached reads, equality,
+  clone and release. Both COFF tables have 64 entries and the PC
+  channel slots. Both 3,020-input manifests, 95 RTTI descriptors,
+  CRT ownership, callbacks, pre-main and standalone Gamebryo passed.
+* 109,878 -> 109,862 unresolved (-16), mentions 138,136 -> 138,113,
+  startup 554 -> 552 (-2), no additions or duplicates. No Bethesda
+  archive changes. Still LNK1120. Next: color and compact color.
+  Link log SHA256: 3112743bce95eaf2d9770d48fb1591ccdb7b27d11f1b46ac8388e4ce7a3bd0ef.

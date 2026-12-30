@@ -6,6 +6,8 @@ from x86_spline_copies import FLOAT, TRANSFORM, COLOR
 from x86_spline_data import INTERP
 
 COMPACT = ANIM + 'nibsplinecompfloatinterpolator.cpp'
+POINT = ANIM + 'nibsplinepoint3interpolator.cpp'
+COMP_POINT = ANIM + 'nibsplinecomppoint3interpolator.cpp'
 
 BASE_METHODS = '''    static const NiRTTI ms_RTTI;
     NiBSplineInterpolator(NiBSplineData* = nullptr, NiBSplineBasisData* = nullptr);
@@ -62,13 +64,28 @@ TRANSFORM_CHANNELS = '''    unsigned short GetChannelCount() const override { re
     void SetControlPointHandle(unsigned, unsigned short) override;
 '''
 
+POINT_TRACK = TRACK.replace('UpdateFloat(float, NiObjectNET*, float&)', 'UpdatePoint3(float, NiObjectNET*, NiPoint3&)')
+POINT_METHODS = '''    NiBSplinePoint3Interpolator(NiBSplineData* = nullptr, unsigned = 0xffff, NiBSplineBasisData* = nullptr);
+    void CopyPointMembers(NiBSplinePoint3Interpolator*, CloningProcess&);
+    bool IsPoint3ValueSupported() const override { return true; }
+    unsigned short GetChannelCount() const override { return 1; }
+    unsigned GetDimension(unsigned short c) const override { return c == 0 ? 3 : 0; }
+    unsigned GetDegree(unsigned short c) const override { return c == 0 ? 3 : 0; }
+    bool GetChannelPosed(unsigned short c) const override { return c == 0 && !GetControlPointCount(0); }
+    unsigned GetControlPointHandle(unsigned short c) const override { return c == 0 ? m_kPoint3CPHandle : 0xffff; }
+    void SetControlPointHandle(unsigned h, unsigned short c) override { if (!c) m_kPoint3CPHandle = h; }
+'''
+
+
 def spline_interpolators(text, path):
     if path == SDM:
-        for slot, name in [('16', 'NiBSplineCompFloatInterpolator'), ('19', 'NiBSplineFloatInterpolator')]:
+        for slot, name in [('16', 'NiBSplineCompFloatInterpolator'), ('17', 'NiBSplineCompPoint3Interpolator'),
+                           ('19', 'NiBSplineFloatInterpolator'), ('20', 'NiBSplinePoint3Interpolator')]:
             if f'static const char s_sz{slot}[] = "{name}";' not in text:
-                raise ValueError('Check scalar spline registration')
-            text = edit(text, f'void {name}_CreateObject();', f'NiObject* __cdecl {name}_CreateObject();')
-            text = edit(text, f'FUN_00a64900(s_sz{slot}, {name}_CreateObject);',
+                raise ValueError('Check spline registration')
+            old = 'CreateComp4' if slot == '17' else name + '_CreateObject'
+            text = edit(text, f'void {old}();', f'NiObject* __cdecl {name}_CreateObject();')
+            text = edit(text, f'FUN_00a64900(s_sz{slot}, {old});',
                         f'NiStream::RegisterObjectLoader(s_sz{slot}, {name}_CreateObject);')
         return text
     if path == 'include/NiBSplineInterpolator.h':
@@ -80,7 +97,22 @@ def spline_interpolators(text, path):
     bool IsCompressed() const override { return true; }
 ''')
     if path == 'include/NiBSplineTransformInterpolator.h':
-        return edit(text, '    void CopyUnknownFields(', TRANSFORM_CHANNELS + '    void CopyUnknownFields(')
+        # A50680 copies four words, not a transform: it belongs to Point3.
+        return block(text, '    void CopyUnknownFields(', '    NiQuatTransform m_kTransformValue;', TRANSFORM_CHANNELS)
+    if path == 'include/NiBSplinePoint3Interpolator.h':
+        text = edit(text, '#include "NiColor.h"', '#include "NiPoint3.h"')
+        return block(text, '    virtual void LoadBinary', ' m_kPoint3Value;', POINT_TRACK + POINT_METHODS + '    NiPoint3')
+    if path == 'include/NiBSplineCompPoint3Interpolator.h':
+        return block(text, '    virtual void LoadBinary', '};', POINT_TRACK + '''    NiBSplineCompPoint3Interpolator();
+    bool IsCompressed() const override { return true; }
+    float m_afCompScalars[2];
+''')
+    if path == POINT:
+        check_functions(text, 'a50910 a50680 a506b0 a506f0 a50640 a50660 a50840 a506c0 a507e0 a50960 a50710 a50880 a508d0')
+        return '#include "fnv_win32_spline_point.inl"\n'
+    if path == COMP_POINT:
+        check_functions(text, 'a51400 a51270 a51230 a51480 a51280 a51440 a51360 a513c0')
+        return '#include "fnv_win32_spline_comp_point.inl"\n'
     if path == INTERP:
         check_functions(text, 'a58080 a57f70 a57e50 a581e0 a57d60 a57da0 a57e00 a57e90 a58160 a58200')
         return '#include "fnv_win32_spline_base.inl"\n'
