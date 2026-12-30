@@ -2,7 +2,8 @@
 from x86_doors import edit
 
 
-STORAGE = '''unsigned int DAT_011ad810 = 1, DAT_011ad814 = 256, DAT_011ad818 = 256;
+STORAGE = '''unsigned char DAT_011ad80c = 1;
+unsigned int DAT_011ad810 = 1, DAT_011ad814 = 256, DAT_011ad818 = 256;
 bool DAT_011f941f, DAT_011f9420;
 unsigned char DAT_011f9440, DAT_011f94a8, DAT_011f9488, DAT_011f9489, DAT_011f9425;
 char DAT_011f94a9;

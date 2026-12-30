@@ -24,7 +24,7 @@ SlotGlobal slots{};
 SlotGlobal* DAT_0126f74c = &slots;
 struct Renderer { char pad[0x288]; void* device; } renderer;
 Renderer* DAT_011f4748 = &renderer;
-int DAT_011ad80c, DAT_011f953c = 17, DAT_011f9540 = 29;
+int DAT_011f953c = 17, DAT_011f9540 = 29;
 int filters, writes;
 void __stdcall NiD3DTextureStage_SetFilterMode(int mode) { assert(mode == 7); ++filters; }
 void __stdcall set(void* device, int stage, int state, int bits) {
@@ -37,6 +37,8 @@ void __stdcall set(void* device, int stage, int state, int bits) {
         method(shader, 'void __stdcall ShadowLightShader_SetNoiseMap('),
         r'''
 int main() {
+    assert(DAT_011ad80c == 1);
+    DAT_011ad80c = 0;
     DAT_011ad810 = 4;
     DAT_011ad814 = 768;
     DAT_011ad818 = 384;

@@ -14301,3 +14301,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   140,931 mentions, 620 -> 618 startup. No additions or duplicates. Still
   LNK1120. Next: verify container singleton, close sounds and item unlink.
   Link log SHA256: 28cc5a5890241bdabc363b07b7a69bfaf3c90df8a82f9efb74275ea9a3185763.
+
+### 2026-12-29: Win32 world water texture ownership
+
+* 00458200 reads the global TES at 011DEA10 three times. 0070EC90
+  retrieves its water system (+64), not the sky (+68). 0052D3B0
+  assigns the +1C smart pointer constructed at 004E16D5. Compiled
+  water getter, setter, +E0 path and caller relocations checked.
+  01017874 is the original TES.cpp diagnostic string.
+* Reuse the base 005862E0 flag check and byte setter 004583F0.
+  One byte at 011AD80C, initial 1, also set at 00B54582, read at
+  00B7C190 and 00BFCCF5. Win32 /Od and /O2 world_noise, game_variants
+  and render_targets passed, including null/empty paths, replacement,
+  same texture, missing image, neighbors and both noise selections.
+  The isolated test supplies the loader; the real load is not verified.
+* Six units rebuilt. BSShader 106 members, 255 subsets duplicate-free;
+  128 lost only the shadow shader's local flag. Eight 5,137 -> 5,136,
+  combined 5,030 -> 5,029. CRT, RTTI and 14-provider Gamebryo passed.
+* Strict Win32 3,020 inputs: 111,673 -> 111,663 unresolved, 140,931 ->
+  140,920 mentions, 618 -> 611 startup. No additions or duplicates.
+  Still LNK1120. Next: verify 004568C0 palette, search and creation
+  dependencies before binding the remaining world image loader.
+  Link log SHA256: f84c83dc6d6c5be268e3c5d8279eff7b6d3fd5f1873c7eba24556416f1621b21.
