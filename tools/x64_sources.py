@@ -386,6 +386,7 @@ from x86_key_io import key_io
 from x86_bool_data import bool_data
 from x86_legacy_animation import legacy_animation
 from x86_anim_notes import anim_notes
+from x86_ik_notes import ik_notes
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1968,6 +1969,7 @@ def port_source(source, relative, arch='x64'):
         result = bool_data(result, relative)
         result = legacy_animation(result, relative)
         result = anim_notes(result, relative)
+        result = ik_notes(result, relative)
     return result
 
 
