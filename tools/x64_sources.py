@@ -374,6 +374,7 @@ from x86_startup_accessors import startup_accessors
 from x86_particle_modifier import particle_modifier
 from x86_controller_targets import controller_targets
 from x86_particle_pools import particle_pools
+from x86_particle_types import particle_types
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1944,6 +1945,7 @@ def port_source(source, relative, arch='x64'):
         result = particle_modifier(result, relative)
         result = controller_targets(result, relative)
         result = particle_pools(result, relative)
+        result = particle_types(result, relative)
     return result
 
 

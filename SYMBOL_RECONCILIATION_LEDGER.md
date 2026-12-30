@@ -15046,3 +15046,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * test_x86_particle_pools passed /Od and /O2 with isolated parent, node and stream fixtures, checking registration refusal, same/replaced/null ownership, clone processing, sparse save bytes, full/empty reservations and unhide range. CRT, 62 descriptors and standalone Gamebryo 14 clean. Four core units rebuilt; no Bethesda archive input changed.
 * Strict 3,020 inputs: 110,558 -> 110,546 unresolved, 139,243 -> 139,228 mentions, 584 -> 583 startup. No new names or duplicates. Still LNK1120. NiParticlesData construction, mesh load/pool fill and other slot implementations remain separate; no full startup or in-game claim.
   Link log SHA256: e2c772819ef81ed728be2442f87ce5c98c53bf60a701aa7213b74ce3d6a9b014.
+
+### 2026-12-30: Win32 particle data type ownership (vap157)
+
+* PC 00FB58F0, 00FB63B0, 00FB6410, 00FBB0B0, 00FBB620 and slot 2 getters agree: NiObject -> NiGeometryData -> NiParticlesData, branching into NiParticleMeshesData and NiPSysData -> NiMeshPSysData. Replace the five raw initializers, not the names of unrelated scene nodes. Use the same records for viewer titles, loader 00A970A0 and mesh bounds 00C2DF70. NiGeometryData's separate constructor and base method table remain for the next pass.
+* 0097963D, 00979867 and 009ABAED supply 01202558 to 0043B300 -> 006532C0. Rebuilt COFF has both beam callers plus continuous beam checking the shared systemData descriptor. test_x86_particle_types and test_x86_particle_pools passed /Od and /O2, including same-text distinct identity, null input, inheritance and mesh-family separation. 67 unique typed descriptors and parent links; CRT and Gamebryo 14 checks passed.
+* Ten Win32 units, no Bethesda archive inputs changed. Strict 3,020 inputs: 110,546 -> 110,524 unresolved, 139,228 -> 139,201 mentions, unchanged 583 startup. No additions or duplicates. Full link still LNK1120; focus next on the particle loader factories.
+  Link log SHA256: 4ce56f527c58f00a46dfd02dfd20fcac9524bdfb9073c23e06f4a7cb30ac9af7.
