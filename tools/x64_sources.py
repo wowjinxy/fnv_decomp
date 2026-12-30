@@ -328,6 +328,7 @@ from x86_console_visible import console_visible
 from x86_script_cache import script_cache
 from x86_frame_services import frame_services
 from x86_menu_timers import menu_timers
+from x86_menu_requests import menu_requests
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1829,6 +1830,7 @@ def port_source(source, relative, arch='x64'):
         result = script_cache(result, relative)
         result = frame_services(result, relative)
         result = menu_timers(result, relative)
+        result = menu_requests(result, relative)
     return result
 
 

@@ -14116,3 +14116,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   initializes one; the model-loader clone worker is separate. Verify
   actual wait/release ownership before replacing these with native calls.
   Link log SHA256: 95f89b342dba59ddada0a1dd9820d486509ba1f5b67a933a12efafd4f1c470be.
+
+### 2026-12-29: Win32 queued menu request storage
+
+* 00F8C8F0 and 00F8C900 construct separate objects at 011D8950/011D8998;
+  replace the 4-byte placeholder with six checked words. The rebuilt
+  constructor matches all 73 PC bytes at 00709F80. 00F8C910 initializes
+  the queue lock at 011D89C0. Use the existing recursive lock for the
+  0040FBF0/0040FBA0 pair at 0070951C/007097D0.
+* 00709470 stores five words, skipping the +10 hex race context written
+  by 00705870. Type 7 selects the second record. 0070EC00 tests only
+  the first. 007094F0 and 00709A90 clear type/reference, not arguments.
+  Preserve the remaining separate dispatcher and menu service blockers;
+  no guessed sixth parameter or changes to menu creation behavior.
+* Recompiled five units including the second CRT header consumer, outside
+  the 22 archives. /Od and /O2 menu_requests ran the production constructor,
+  lock, queue, dispatch and partial clear with controlled menu callbacks;
+  retry, Pip-Boy gating, message independence, race and container checks
+  passed. Timer, interface, frame and task queue tests passed in both modes.
+  CRT, RTTI, standalone Gamebryo passed. No game launch.
+* Strict Win32: 111,862 -> 111,840 unresolved, 141,193 -> 141,168 mentions,
+  644 -> 635 startup. No additions or duplicate names; still LNK1120.
+  Review dispatch dependencies before connecting the 007094DD call.
+  Link log SHA256: 79662166bbece895ee5ceca833c459ede9569ab9e7d804525659a972522f842e.
