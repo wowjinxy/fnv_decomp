@@ -315,6 +315,7 @@ from x86_material_start import material_start
 from x86_animation_clocks import animation_clocks
 from x86_combat_gravity import combat_gravity
 from x86_process_lifetime import process_lifetime
+from x86_frame_followers import frame_followers
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1803,6 +1804,7 @@ def port_source(source, relative, arch='x64'):
         result = animation_clocks(result, relative)
         result = combat_gravity(result, relative)
         result = process_lifetime(result, relative)
+        result = frame_followers(result, relative)
     return result
 
 

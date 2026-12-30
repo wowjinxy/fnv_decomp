@@ -20,6 +20,7 @@ struct FrameProcesses {
     char prefix[0x10320];
     RecursiveSpinLock kUpdateLock;
     void RunActorScripts();
+    void UpdateFollowerTempList();
     void AfterMovement_008D0600(float, int);
 } g_processLists;
 static unsigned calls;
@@ -33,10 +34,10 @@ void FrameProcesses::AfterMovement_008D0600(float time, int flag) {
     record(this,3);
 }
 void FrameProcesses::RunActorScripts() { record(this,1); }
+void FrameProcesses::UpdateFollowerTempList() { record(this,5); }
 struct Service {
     void FUN_009777a0() { record(this,2); }
     void ProcessLists_ChangeProcessLevelTempList() { record(this,4); }
-    void FUN_0096e9b0() { record(this,5); }
 };
 static void runFrame(bool paused) {
 ''' + frame[start:end] + r'''

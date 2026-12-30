@@ -13782,3 +13782,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   692 -> 691 startup; none added, no duplicates. Check the follower
   update's target accessors before binding 0096E9B0.
   Link log SHA256: 4c7bc9db111bf93e1704ecd4048ab9f2ac09e55b3e4862de13797bee9441bfb6.
+
+### 2026-12-29: Win32 temporary follower lists
+
+* Both branches of the frame loop use ProcessLists::UpdateFollowerTempList
+  (0096E9B0, list +78h). 00881650 reads the active package target via
+  actor +68h, process +4 and package +8. 008BC790 adds a follower
+  via 00422480 before marking 800h at slot 48h. Keep the player
+  exclusion, type 1Dh extra, duplicate check, stable list head and
+  second escort target read. 0067EB6F actually calls 00422690 to
+  remove a follower: leave that separate AddFollowerActor request open.
+* COFF: unchanged frame and follower-loop instructions, two calls,
+  slots 100h/27Ch/C8h and independent player, 10h and 8-byte allocations.
+  /Od and /O2 passed empty, non-actor, loading, no process/package,
+  player, null, escort, repeat, prepend and modification tests, plus
+  32 frame flag combinations. No library inputs changed. CRT, RTTI
+  and Gamebryo 0/0 passed. Strict 3,020 objects, LNK1120:
+  112,065 -> 112,061 unresolved, 141,490 -> 141,484 mentions and
+  691 -> 690 startup, none added and zero duplicates. Next: verify
+  the process array used by movement and projectile updates.
+  Link log SHA256: 742ec4b46c272ff778f232b03327cd20c2679a5964bc86d8993a8897ac4da0f2.
