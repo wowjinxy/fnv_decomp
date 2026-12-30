@@ -13854,3 +13854,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   still LNK1120. Next: TES cell-test flags +51h and +52h, leaving
   the test-all-cells action separate until its dependencies are ready.
   Link log SHA256: bcf04d2fab152ce0376d9930d98ae51cc00b77490478a3096a5b9f4551decc83.
+
+### 2026-12-29: Win32 world cell-test gates
+
+* Main::OnIdle calls 00451530 (either +51h or +52h), then 0086EF70
+  (+52h only) before 004556D0(0). Bind the existing aggregate startup
+  helper and the TES getter to the actual g_TES; preserve the separate
+  test-all-cells action as an unresolved dependency. Check both offsets.
+* COFF confirms all three world reads and the two byte offsets. /Od
+  and /O2 passed 32 combinations of cell flags, pause, menu and update
+  mode, plus camera and shader FOV. Only 0577 changed. CRT, RTTI and
+  Gamebryo 0/0 passed. Strict 3,020 objects, 112,044 -> 112,042
+  unresolved and 141,447 -> 141,445 mentions; 680 -> 678 startup;
+  no additions or duplicates, still LNK1120. Next audit the remaining
+  world references, especially scene visibility and multibounds.
+  Link log SHA256: 545eab041645a6afce2eaddacde83616dcd8c7ecb0a1a92734a9bab262c25d7f.

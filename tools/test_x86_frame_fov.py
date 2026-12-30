@@ -9,7 +9,9 @@ def run():
     idle = method(main, 'void MainLoop::Main_OnIdle()')
     end = idle.index('    ::g_processLists.kUpdateLock.Lock(0);')
     start = idle.rindex('    if (!FnvFrame::MenuMode && !paused)', 0, end)
-    check('frame_distance', DISTANCE + idle[start:end] + ORDER)
+    checks = (method(main, 'bool TES::CellTestRunning2()') + '\nnamespace FnvStartup {\n'
+              + method(main, 'bool CellTestRunning(const void* world)') + '\n}\n')
+    check('frame_distance', DISTANCE + checks + STEP + idle[start:end] + ORDER)
     start = main.index('    if (::DAT_011f2250.eMode != 4)', main.index('void MainLoop::Main_OnIdle()'))
     end = main.index('    void* replacement5', start)
     check('frame_fov', SHARED + TEST + main[start:end] + CASES, companions=[
@@ -25,14 +27,22 @@ DISTANCE = r'''
 static int order;
 namespace FnvFrame { bool MenuMode; }
 struct Timer { float fDelta; } g_timeGlobal;
-struct Cell {
-    bool TES_CellTestRunning() { return true; }
-    bool TES_CellTestRunning2() { return false; }
-    void TES_TestAllCells(int value) { assert(!value); order = 1; }
-} cell, *DAT_011dea10 = &cell;
+struct TES {
+    char prefix[0x51];
+    bool bRunningCellTests, bRunningCellTests2;
+    bool CellTestRunning2();
+} cell, *g_TES = &cell;
+struct Service {
+    void TES_TestAllCells(int value) {
+        assert(this == reinterpret_cast<Service*>(g_TES) && !order && !value);
+        order = 1;
+    }
+};
+'''
+STEP = r'''
 struct Scene {
     virtual void SetViewDistanceBasedOnFrameRate(float dt) {
-        assert(order == 1 && dt == 0.25f);
+        assert(order == int(cell.bRunningCellTests && !cell.bRunningCellTests2) && dt == 0.25f);
         order = 2;
         g_timeGlobal.fDelta = 0.5f;
     }
@@ -47,13 +57,17 @@ void run(bool paused) {
 ORDER = r'''
 }
 int main() {
-    for (int state = 0; state != 8; ++state) {
+    for (int state = 0; state != 32; ++state) {
         order = 0;
         g_timeGlobal.fDelta = 0.25f;
         FnvFrame::MenuMode = state & 1;
-        g_011c3ea4.value = state >> 2;
+        g_011c3ea4.value = (state >> 2) & 1;
+        cell.bRunningCellTests = state & 8;
+        cell.bRunningCellTests2 = state & 16;
+        assert(FnvStartup::CellTestRunning(g_TES) == bool(state & 24));
+        assert(cell.CellTestRunning2() == bool(state & 16));
         run(state & 2);
-        assert(order == ((state & 3) ? 0 : 3 + (state >> 2)));
+        assert(order == ((state & 3) ? 0 : 3 + g_011c3ea4.value));
     }
 }
 '''

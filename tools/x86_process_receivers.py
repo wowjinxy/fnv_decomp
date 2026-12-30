@@ -29,6 +29,25 @@ def process_receivers(s, path):
         s = edit(s, OLD, 'class ProcessLists;\n' + OWNER)
         return edit(s, '&DAT_011e0e80', '&::g_processLists', 2)
     if path == FRAME:
+        # 0086E95B uses the same world and aggregate flag test as startup.
+        # The second check at 0086E973 reads *only* the +52h flag.
+        s = edit(s, '''struct FUN_0086ef70_Class
+{
+    char TES_CellTestRunning2();
+};''', '''static_assert(offsetof(TES, bRunningCellTests) == 0x51);
+static_assert(offsetof(TES, bRunningCellTests2) == 0x52);''')
+        s = edit(s, '''char FUN_0086ef70_Class::TES_CellTestRunning2()
+{
+    return *(char*)((char*)this + 0x52);
+}''', '''bool TES::CellTestRunning2()
+{
+    return bRunningCellTests2;
+}''')
+        s = edit(s, '    bool TES_CellTestRunning();\n    bool TES_CellTestRunning2();\n', '')
+        s = edit(s, 'DAT_011dea10->TES_CellTestRunning() && !DAT_011dea10->TES_CellTestRunning2()',
+                 'FnvStartup::CellTestRunning(::g_TES) && !::g_TES->CellTestRunning2()')
+        s = edit(s, 'DAT_011dea10->TES_TestAllCells(0);',
+                 'reinterpret_cast<Service*>(::g_TES)->TES_TestAllCells(0);')
         # The later Extra86 declaration belongs to a different scope.
         s = edit(s, OLD + 'extern TESWorldSpace*', 'extern TESWorldSpace*')
         for name in ('ProcessLists_ChangeProcessLevelTempList', 'ProcessLists_UpdateProcessLists'):
