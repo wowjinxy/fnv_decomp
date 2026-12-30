@@ -318,6 +318,7 @@ from x86_process_lifetime import process_lifetime
 from x86_frame_followers import frame_followers
 from x86_process_receivers import process_receivers
 from x86_frame_fov import frame_fov
+from x86_particle_cache import particle_cache
 from x86_animation_settings import port_animation_settings
 from x86_float_literals import port_float_literals
 from x86_identity import port_identities
@@ -1809,6 +1810,7 @@ def port_source(source, relative, arch='x64'):
         result = frame_followers(result, relative)
         result = process_receivers(result, relative)
         result = frame_fov(result, relative)
+        result = particle_cache(result, relative)
     return result
 
 

@@ -13869,3 +13869,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions or duplicates, still LNK1120. Next audit the remaining
   world references, especially scene visibility and multibounds.
   Link log SHA256: 545eab041645a6afce2eaddacde83616dcd8c7ecb0a1a92734a9bab262c25d7f.
+
+### 2026-12-29: Win32 TES temporary particle cache
+
+* PC 0045A750/0045A9A0/0045ABA0/0045AC80 share TES+0xB0. Use one
+  typed head and 12-byte nodes, two clones plus original, and a
+  process-lifetime preload guard (011C3F08). Read parent +18h and
+  distinguish missing, busy and acquired. Release the model reference
+  before the array, save the next node before deletion, clear the head
+  before releasing the eight nonempty paths in the original order.
+* 0397 preloads, 0944/0948 query, 0577 and 2634 clear via 0951.
+  Checked all five calls in the objects; the node constructor and
+  scalar deletion match PC 0045AB30/0045AE20 modulo relocations.
+  New /Od and /O2 cache tests cover duplicate and empty loads, busy,
+  null and free slots, reverse releases, held output and repeated
+  cleanup. Terminal model and frame tests passed, as did CRT, RTTI
+  and Gamebryo (0/0). No archive members changed. Strict Win32
+  3,020 objects: 112,042 -> 112,013 names, 141,445 -> 141,415
+  mentions, 678 -> 676 startup. No additions or duplicates. Still
+  LNK1120; next: actual model loader and particle instance ownership.
+  Link log SHA256: 83c4e8c6ace001e9ac504f385754751a18c8848772e3b9bfad564d7bee8f6857.
