@@ -23,6 +23,9 @@
 #include "ni_fade_viewer_smoke.inl"
 #include "ni_matrix_smoke.inl"
 #include "fnv_win32_sequence_helper.inl"
+#include "fnv_win32_text_key_io.inl"
+#include "fnv_win32_text_keys.inl"
+#include "fnv_win32_text_key_copy.inl"
 
 void NiGlobalStringTable_FreeUnusedStrings();
 char* __fastcall NiPlane_GetViewerString(const NiPlane*, void*, const char*);
@@ -852,6 +855,8 @@ void checkRange()
     assert(!range.m_pRanges && !range.m_uiRangeCount);
 }
 
+#include "ni_text_keys_smoke.inl"
+
 void checkSequenceStreamHelper()
 {
     constexpr auto name = "NiSequenceStreamHelper";
@@ -888,6 +893,7 @@ void checkNiObject()
     std::puts("Win32 NiMemObject: early allocation, raw storage, constructor failure and array deletion passed");
     checkSceneHandles();
     checkSequenceStreamHelper();
+    checkTextKeys();
     std::puts("Win32 scene handles: name collision, self-assignment, sweep and final release passed");
     checkSceneControllers();
     checkSceneCulling();

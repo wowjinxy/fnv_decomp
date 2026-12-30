@@ -41,6 +41,13 @@ NiObject* CloneValue(const T& object, Member T::*field)
 
 }
 
+#if defined(_M_IX86)
+#include "NiTextKeyExtraData.h"
+// FB4F20: 011F3F28 derives from 011F4A80, the same descriptor as the
+// other native extra-data subclasses in this translation unit.
+const NiRTTI NiTextKeyExtraData::ms_RTTI("NiTextKeyExtraData", &kExtra);
+#endif
+
 NiExtraData::NiExtraData() = default;
 NiExtraData::NiExtraData(const NiFixedString& name) : m_kName(name) {}
 NiExtraData::~NiExtraData() = default;

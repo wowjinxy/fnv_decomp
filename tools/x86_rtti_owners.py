@@ -65,6 +65,7 @@ OWNERS = {
         ('011f3e50', 'NiTransformInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f3ee0', 'BSRotAccumTransfInterpolator', 'NiTransformInterpolator', None),
         ('011f3f38', 'NiSequenceStreamHelper', 'NiObjectNET', None),
+        ('011f3f28', 'NiTextKeyExtraData', 'NiExtraData', None),
         ('011f4054', 'NiBoolData', 'NiObject', 'NiBoolData_ms_RTTI'),
         ('011f404c', 'NiBoolInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f4044', 'NiBoolTimelineInterpolator', 'NiBoolInterpolator', 'NiBoolTimelineInterpolator_ms_RTTI'),

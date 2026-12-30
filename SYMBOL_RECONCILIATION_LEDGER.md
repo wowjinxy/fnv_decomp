@@ -15890,3 +15890,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: text key descriptor 011F3F28 and ownership of
   key arrays in the legacy conversion path.
   Link log SHA256: a252643c45bb436992903801cee1afc1a98992a0004f804ea7f1125e5168dd52.
+
+### 2026-12-30: Win32 NiTextKeyExtraData registration and ownership (vap209)
+
+* PC A46B70 builds a 0x14 NiExtraData derivative; FB4F20 binds 011F3F28
+  to parent 011F4A80. Use one native descriptor and typed A47D7D cast.
+  Verified compiled slots 18-24 against 0109827C and NiMemObject delete.
+* A46B50 initializes an entry handle, not the owner's reference count.
+  A46C20 registers the clone first, retaining its name, then copies
+  exact-type keys. A46BB0 compares NiObject, times and handles, not
+  the name. Use the game's heap with a Win32 array cookie, not raw
+  vtables. Share borrowed 00495F30 data with four animation consumers.
+* Rebuilt 13 project units and the native extra-data provider. Compiled
+  scene/menu passed /Od and /O2 (old and new key formats, exact output,
+  truncated input unwind, name-independent equality, handle counts,
+  clone map, viewer and deletion). CRT, 107 descriptors, Gamebryo 14 and
+  both 3020-input inventories passed. Legacy pre-0500000B extra data
+  remains unsupported by the existing parent loader.
+* Strict vs vap208: 109,407 -> 109,381 missing (-26, none added),
+  137,476 mentions, zero duplicates. Startup 528 -> 527 (-1, none added).
+  Still LNK1120. Next: animation controller factory and pointer ownership.
+  Link log SHA256: cdc8fa6d1724360b3767658e0f5a2fe5c50890aa74e0ac6bce0d913d0cd328f9.
