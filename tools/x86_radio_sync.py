@@ -15,8 +15,12 @@ def radio_sync(text, path):
     text = edit(text, 'extern unsigned int DAT_011dd438;',
                 'unsigned int FalloutRadio::ms_uiRadioSyncFlags; // 011DD438')
     text = edit(text, 'DAT_011dd438', 'FalloutRadio::ms_uiRadioSyncFlags', 6)
+    # 00832B30/39/48, 00833D7F and 008322B9 all read 011DEA3C.
+    text = edit(text, 'extern PlayerCharacter* g_thePlayer;', 'extern PlayerCharacter* _g_thePlayer;')
+    text = edit(text, 'BGSTalkingActivator::FindRadioStations((TESObjectREFR*)g_thePlayer,',
+                'BGSTalkingActivator::FindRadioStations(::_g_thePlayer,', 2)
     # 008D6F30 is a folded +40h getter. Here ECX is the player, not a process.
-    text = block(text, '    if (g_thePlayer != 0)\n', '    if (abForceStationUpdate)', '''    if (g_thePlayer && g_thePlayer->pParentCell && g_thePlayer->pParentCell->IsCellInterior())
+    text = block(text, '    if (g_thePlayer != 0)\n', '    if (abForceStationUpdate)', '''    if (::_g_thePlayer && ::_g_thePlayer->pParentCell && ::_g_thePlayer->pParentCell->IsCellInterior())
     {
         update = DAT_011dd435 == 0;
         DAT_011dd435 = 1;

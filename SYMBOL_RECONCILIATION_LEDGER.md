@@ -13586,3 +13586,20 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: trace startup references to g_thePlayer against 011DEA3C
   per caller, keeping incompatible local types separate.
   Link log SHA256: 614c17355abde8071ff6c6a8754fd95f0e3c35161d5f092ea02e797f31d41875.
+
+### 2026-12-29: Win32 startup - radio player reads
+
+* All three startup references to the PlayerCharacter spelling of
+  g_thePlayer came from FalloutRadio::Update. 00832B30/39/48 use
+  011DEA3C and then the +40 parent cell. 00833D7F and 008322B9
+  use that same slot for station enumeration. Route only these five
+  reads to the established _g_thePlayer owner. The 78 radio object
+  bodies keep identical instructions and all other call targets.
+* One non-archive unit. /Od and /O2 passed radio time, first interior,
+  cleared player, force and sync tests. CRT, RTTI and Gamebryo 0/0
+  passed. Strict 3,020 inputs: 725 -> 724 startup, 141,608 -> 141,607
+  mentions. Full unresolved set unchanged at 112,148; the old name
+  still has 70 mentions elsewhere. No additions or duplicates. Still
+  LNK1120. Next: check the depth-three actor package initializer
+  against the actual caller and related AI methods.
+  Link log SHA256: 55af22c4018333ac045329b68f277920de013151db14034272e142d03af8987e.

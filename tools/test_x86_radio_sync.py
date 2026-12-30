@@ -5,6 +5,7 @@ from test_x86_pair_map import check
 
 def run():
     radio = source('src/fallout/audio/falloutradio.cpp')
+    assert radio.count('BGSTalkingActivator::FindRadioStations(::_g_thePlayer,') == 2
     storage = '\n'.join(line for line in radio.splitlines() if line.startswith((
         'unsigned int DAT_011dd424;', 'unsigned int DAT_011dd43c;', 'unsigned char DAT_011dd435;',
         'unsigned int FalloutRadio::ms_uiRadioSyncFlags;', 'TESSound* DAT_011dd440;',
@@ -15,7 +16,7 @@ def run():
 #include "GameTimerRecordGlobals.h"
 GameTimerRecord g_timeGlobal;
 struct Cell { bool interior; bool IsCellInterior() { return interior; } };
-struct Player { Cell* pParentCell; } player, *g_thePlayer;
+struct Player { Cell* pParentCell; } player, *_g_thePlayer;
 struct TESSound {} sound;
 struct Interval { unsigned GetUInt() { return 10; } } g_011dd5cc;
 namespace Interface { bool paused; bool IsGamePaused() { return paused; } }
@@ -88,7 +89,7 @@ int main()
     queueResume = false;
     step(6, false, 2);
     step(7, false, 0);
-    g_thePlayer = &player;
+    _g_thePlayer = &player;
     step(8, false, 0);
     Cell cell{false};
     player.pParentCell = &cell;
@@ -103,6 +104,8 @@ int main()
     assert(pausedCalls == 1);
     FalloutRadio::RadioSynchUnPaused();
     step(23, false, 2);
+    _g_thePlayer = nullptr;
+    step(34, true, 0); // no stale interior override after clearing the player
 }
 ''')
 
