@@ -15109,3 +15109,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Reconciled all five direct calls to 00A29250 (00A53431, 00A52E0B, 00C1CACB, 00C1CE10, 00A294D0), including the C-linkage caller, against rebuilt relocations and shared the zero-initialized default byte 011F367D. Seven units rebuilt. /Od and /O2 covered empty, front, interior, end, duplicate and unordered insertion, clamping, cached-index rewind and release ordering.
 * Strict independent link (3020 objects): 110465 -> 110459 unresolved, 139132 -> 139125 mentions, no additions. Zero duplicates and unchanged 576 startup blockers. Standalone Gamebryo (14), CRT ownership, pre-main and 70 RTTI checks passed. Bethesda archives unaffected. Still LNK1120; next Boolean stream I/O and factory registration.
   Link log SHA256: 3d26462f3d913e8fd207c1232cd7c508a619579254202ef911cb404e5d8a0231.
+
+### 2026-12-30: Win32 Boolean key stream and four-byte writer (vap166)
+
+* Slot 35 now has the 00A2CDC0/00A2CC60 stream callbacks. PC 00A29580/F0 transfers time then a normalized byte using separate size descriptors. In-memory key stride 8; wire stride 5. Used the shared count-cookie allocator and verified stream position updates from the callback result.
+* Connected all 12 verified word transfers to 00A3DA50 semantics (including two bone LOD calls). Verified unchanged compiled instruction bytes and relocation positions for all 11 non-Boolean calls, plus both registration destinations. Nine rebuilt files; Boolean keys and stream /Od and /O2 tests passed with sentinel bytes, empty load, 15-byte round trip, noncanonical true and short output.
+* Strict independent link (3020 objects): 110459 -> 110447 unresolved, 139125 -> 139111 mentions, none added. Zero duplicates and unchanged 576 startup blockers. Standalone Gamebryo (14), CRT ownership, pre-main and 70 RTTI checks passed; no Bethesda library changes. Still LNK1120. Next: NiBoolData and legacy NiVisData factory.
+  Link log SHA256: a604604c8f03b418e49c1d054155df80f3451beb852033cf8ad9becfc68a99c7.

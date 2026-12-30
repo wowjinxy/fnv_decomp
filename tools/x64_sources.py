@@ -382,6 +382,7 @@ from x86_vertex_color import vertex_color
 from x86_string_palette import string_palette
 from x86_key_release import key_release
 from x86_bool_keys import bool_keys
+from x86_key_io import key_io
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
 from x86_console_visible import console_visible
@@ -1960,6 +1961,7 @@ def port_source(source, relative, arch='x64'):
         result = string_palette(result, relative)
         result = key_release(result, relative)
         result = bool_keys(result, relative)
+        result = key_io(result, relative)
     return result
 
 
