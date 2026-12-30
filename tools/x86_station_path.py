@@ -45,10 +45,15 @@ static_assert(sizeof(FUN_006f33b0) == 0x20B8);
         after = f'doors.pBuffer[{index}].pPathNodeDoor'
         text = edit(text, f'reinterpret_cast<::TESObjectREFR*>({before})', after)
         text = edit(text, before, f'reinterpret_cast<PathDoorView*>({after})')
-    return block(text, '        reinterpret_cast<NiPoint3&>(end3) = ',
+    text = block(text, '        reinterpret_cast<NiPoint3&>(end3) = ',
                  '        if (!PathBuilder_BuildNavMeshInfoPathInSpace(end3, origin6, spaces.pBuffer +',
                  '        end3 = fnvDoorPoint<PodPoint3>(doors.pBuffer[doors.iSize - 1].m_kDestinationPosition);\n'
                  '        origin6 = request->NiAVObject_GetRotate_006a9540()->FUN_005c3420<PodPoint3>();\n')
+    for receiver in ('GetOrigin', 'NiAVObject_GetRotate_006a9540'):
+        location = f'request->{receiver}()'
+        text = edit(text, f'{location}->FUN_005c3420<PodPoint3>()',
+                    f'fnvDoorPoint<PodPoint3>({location}->GetLocation())', 2)
+    return text
 
 
 def reference_distance(text, path):
@@ -73,6 +78,12 @@ float TESObjectREFR::GetDistanceFromPoint(const NiPoint3& point)
 
 
 def station_path(text, path):
+    if path == 'include/PathingLocation.h':
+        return text + '''
+template<> NiPoint3 PathingLocation::GetLocation<NiPoint3>() const;
+template<> NiPoint3 PathingLocation::GetPoint<NiPoint3>() const;
+template<> NiPoint3 PathingLocation::FUN_005c3420<NiPoint3>() const;
+'''
     if path == 'include/BSSimpleArray.h':
         return edit(text, '    unsigned int GetSize();', '    void SetReservedSize(unsigned int capacity);\n'
                     '    unsigned int GetSize();')
@@ -94,6 +105,11 @@ def station_path(text, path):
         return block(text, 'namespace fnv_006dcd70 {\n', '}  // namespace fnv_006dcd70\n', '').replace(
             '}  // namespace fnv_006dcd70\n', '', 1)
     if path == 'src/fallout_shared/pathfinding/pathinglocation.cpp':
+        text = edit(text, 'TESObjectCELL* PathingLocation::GetContainingCell()\n{',
+                    'TESObjectCELL* PathingLocation::GetContainingCell()\n'
+                    '{\n    return FUN_006dd4f0();\n}\n\n'
+                    'TESObjectCELL* PathingLocation::FUN_006dd4f0() const\n{')
+        text += '\n#include "fnv_win32_path_location.inl"\n'
         text = edit(text, '// @fnv 0x006dce10\n',
                     '#include "fnv_win32_reference_location.inl"\n\n// @fnv 0x006dce10\n')
         return edit(text, 'reinterpret_cast<TESObjectCELL*>(reinterpret_cast<LowProcess*>(apRef)->LowProcess::GetTarget()),\n'
@@ -106,12 +122,24 @@ def station_path(text, path):
         text = block(text, 'struct ParentSpaceNode\n', '#ifndef _WIN64',
                      '#include "fnv_win32_route.h"\n')
         text = block(text, 'struct FUN_006f4990_shell\n', '// Runs a path search from aOrigin', '')
-        return block(text, '    ((FUN_006f4990_shell*)apRetPath)->TeleportPath_Clear();',
-                     '    if (search.TeleportDoorSearch_BuildNodePath(',
-                     '    auto* route = static_cast<PathingPath*>(apRetPath);\n'
-                     '    route->TeleportPath_Clear();\n'
-                     '    route->Spaces.SetReservedSize(10);\n'
-                     '    route->Doors.SetReservedSize(10);\n')
+        text = block(text, 'struct NP3S\n', 'struct FUN_006f33b0\n', '')
+        text = block(text, 'bool __cdecl Pathing_BuildTeleportDoorPath(', '    AutoMemHelper tempMemContext(',
+                     '''bool Pathing::FindRouteBetweenLocations(const PathingLocation& origin,
+    const PathingLocation& destination, PathingPath* route, TELEPORT_DOOR_PATH_RESTRICTION restrictions,
+    float maxDistance, PathingActorData* locks, DOOR_LOCK_DISPOSITION disposition)
+{
+''')
+        return block(text, '    ((FUN_006f4990_shell*)apRetPath)->TeleportPath_Clear();', '\n}',
+                     '''    route->TeleportPath_Clear();
+    route->Spaces.SetReservedSize(10);
+    route->Doors.SetReservedSize(10);
+    // 006F34E0 reads both locations; its legacy declaration lacks const.
+    if (!search.TeleportDoorSearch_BuildNodePath(const_cast<PathingLocation*>(&origin),
+            const_cast<PathingLocation*>(&destination), route, restrictions, maxDistance, locks, disposition))
+        return false;
+    route->Start = origin.GetLocation();
+    route->End = destination.GetLocation();
+    return true;''')
     if path == 'src/staging/blk_00940000_od.cpp':
         text = block(text, 'struct FUN_00952f90_member\n', 'class FUN_00952f90_cls\n',
                      '#include "PathingPath.h"\n\n')
