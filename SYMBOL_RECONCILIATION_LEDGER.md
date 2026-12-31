@@ -17303,3 +17303,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next: 00849280
   scratch, 0084E930 initial data and 0084E6A0 location. Not bootable.
   Link log SHA256: ad66c30654a366115146b6c189cc64702e781914a4da10d607fb3ed179c0c692.
+
+### 2026-12-31: Win32 saved placement and original cells (vap281)
+
+* 00848E70 uses the old form-ID map while reconstructing a moved
+  reference, then restores the current one. Shared 00849280 scratch,
+  0084E930 decoder, 0084E6A0 lookup and 004511E0 buffered-cell check.
+  Four original-location calls, only 00852F39 uses AL. Verified all
+  21 bytes of 011A2230 in the rebuilt object. Cell records use the
+  worldspace map; reference IDs use 00853500 and 00846D20. The file
+  reader includes the separator; the buffer reader consumes it itself.
+* Seven units compiled. save_initial /Od and /O2 covered all six wire
+  formats, empty type, signed limits, FF IDs, missing IDs, a bad spacer,
+  switching maps and an unpopulated cell in a valid worldspace. Isolated
+  fixtures for storage, file, form and grid services; not a gameplay
+  test. Six existing save/revert regressions passed in both modes.
+* Strict 108217 -> 108156 names, 135947 -> 135879 mentions, startup
+  425 -> 421. No additions, no duplicates. 14 clean, eight 5070/0,
+  22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next: check
+  00843750/00843630 reconstruction map calls. Still not bootable.
+  Link log SHA256: c3a793f2001b8ea82835c354862e970ef64344f4d76b75594c76c036794df803.
