@@ -40,6 +40,7 @@ OWNERS = {
         ('01202580', 'NiPSysUpdateTask', 'NiTask', 'NiPSysUpdateTask_ms_RTTI'),
         ('01201f84', 'BSOrderedNode', 'BSNiNode', 'BSOrderedNode_ms_RTTI'),
         ('011f4884', 'NiGeometryData', 'NiObject', None),
+        ('011f4acc', 'NiGeometry', 'NiAVObject', None),
         ('011f5b90', 'NiTriBasedGeomData', 'NiGeometryData', None),
         ('011f4a88', 'NiTriShapeData', 'NiTriBasedGeomData', None),
         ('011f4a70', 'NiTriStripsData', 'NiTriBasedGeomData', None),

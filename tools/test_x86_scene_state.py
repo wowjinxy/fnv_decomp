@@ -13,7 +13,8 @@ def run():
     assert 'NiNode_UpdatePropertiesUpward(pkParent, 0, pkParentState);' in node
     assert 'if (pThis->GetHasPropertyController())' in node
     assert 'CopyScreenPropertyState(static_cast<NiPropertyState*>(p), nullptr, *pkParentState)' in av
-    assert 'NiPropertyState m_sub9c;' in source(TEARDOWN)
+    assert 'FUN_00a80580_cls' not in source(TEARDOWN)
+    assert 'NiPropertyState_dtor();' in method(geometry, 'NiGeometry::PropertySlots::~PropertySlots()')
     assert 'return g_memoryManager.Allocate(uiSize);' in source(MORPH)
     assert 'return ::g_memoryManager.Allocate(uiSize);' in source(STRINGS)
     reset = method(av, 'void __fastcall ResetSceneProperties(')
