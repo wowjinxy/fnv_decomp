@@ -17146,3 +17146,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020-object comparison vs vap270: 108,404 -> 108,383 unresolved (-21, 136,177 mentions), zero additions and zero duplicates. Six-step startup 448 -> 445 (-3, no additions). Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0. None of the 257 library members changed. CRT 4,001 and RTTI 141 checks passed.
 * Next: inspect remaining renderer startup dependencies and the development reader's path helpers. LNK1120 remains.
   Link log SHA256: cf1c60a900e2722fef69e03c1282f0be9ab6f261a12c6680c02f4226a8df0822.
+
+### 2026-12-31: Win32 shader texture-effect dispatch (vap272)
+
+* 00E81100 populates a single 5-entry cdecl table at 0126F738, not five independent no-argument functions. Verified order 00E80860/00E80A50/00E80C50/00E80DE0/00E80F70 against PC stores and compiled relocations. 00E8D3D0 indexes via +134 and passes rotation (+F4), translation (+118), stage, save flag and renderer.
+* Linked 00E8DC66 to the actual 00E8D890 input binding, using BeamStage, the 00E8D3A0 saved-key check, and the existing address/filter setters. Retained separate pass-pointer work for 0126F74C. Win32 /Od and /O2 exercised all 60 combinations of effect, flags and slot state, including the normal unmapped key 11 and test-only saved/current mappings. Verified transform elements, translated vs untranslated paths, sampler values and adjacent fields, without a device or game launch.
+* Strict 3,020-object link vs vap271: 108,383 -> 108,366 unresolved (-17, 136,160 mentions), zero additions and zero duplicates; startup 445 -> 435 (-10). CRT 4,001 and RTTI 141 passed. No changed unit in the 257 archive members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
+* Next: audit remaining startup registration calls, distinguishing factory construction from registration. LNK1120 remains.
+  Link log SHA256: 12f259c51cc2d101f6e4179ca0c9cd77dad8439fc982b4f08a20afb2d74ec44e.

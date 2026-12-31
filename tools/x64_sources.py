@@ -99,6 +99,7 @@ from x86_shader_level import shader_level
 from x86_multisample import multisample
 from x86_converter import image_converter
 from x86_converter_classes import converter_classes
+from x86_texture_transforms import texture_transforms
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
@@ -2108,6 +2109,7 @@ def port_source(source, relative, arch='x64'):
         result = factory_maps(result, relative)
         result = shader_devices(result, relative)
         result = converter_classes(result, relative)
+        result = texture_transforms(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)
