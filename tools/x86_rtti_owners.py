@@ -96,6 +96,7 @@ OWNERS = {
         ('011f4a98', 'NiPointLight', 'NiLight', None),
         ('011f4aa0', 'NiBillboardNode', 'NiNode', None),
         ('011f5b24', 'NiSkinData', 'NiObject', None),
+        ('011f5b2c', 'NiSkinInstance', 'NiObject', None),
         ('011f5ec4', 'NiSpotLight', 'NiPointLight', 'NiSpotLight_ms_RTTI'),
         ('011f5f6c', 'NiAmbientLight', 'NiLight', None),
         ('011f5e6c', 'NiScreenSpaceCamera', 'NiCamera', 'NiScreenSpaceCamera_ms_RTTI'),

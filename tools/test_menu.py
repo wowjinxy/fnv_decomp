@@ -117,6 +117,7 @@ def run(build, out, *, niobject=None):
         crt = numeric_storage()
         point = source(main + 'nimain/console/nipoint3.inl')
         transform = source(main + 'nimain/nitransform.cpp')
+        skin = source(main + 'nimain/niskininstance.cpp')
         (out / 'skin_stream_bodies.inl').write_text('\n'.join((
             definition(source(main + 'nisystem/console/nisystem.cpp'), 'int NiStricmp('),
             definition(matrix, 'bool NiMatrix3::operator==('),
@@ -125,6 +126,13 @@ def run(build, out, *, niobject=None):
             definition(transform, 'void NiTransform::SaveBinary('),
             definition(transform, 'unsigned int __fastcall TransformNotEqual('),
             '#include "fnv_win32_skin_data.inl"',
+            'template<>',
+            definition(source(main + 'nianimation/nicontrollermanager.cpp'),
+                       'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt('),
+            definition(source('src/staging/blk_00a80000_o2.cpp'), 'int __cdecl CompareBoneNames('),
+            '#include "NiSkinInstance.h"',
+            skin[skin.index('// @fnv 0x00a86340'):skin.index('#include <cstddef>')],
+            '#include "fnv_win32_skin_clone_check.inl"',
         )), encoding='latin1')
         quat = source(main + 'nimain/niquaternion.cpp')
         node = source(main + 'nimain/ninode.cpp')

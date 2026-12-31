@@ -649,6 +649,7 @@ void checkScreenLOD()
     checkBSPNode();
     checkBillboardNode();
     checkSkinData();
+    checkSkinInstance();
     checkSwitchFactories();
     checkLODVisibility();
     checkSwitchTraversal();

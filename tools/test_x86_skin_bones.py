@@ -77,10 +77,11 @@ struct NiSkinInstance : NiObject {
     NiPointer<NiObject> m_pSkinData, m_pkSkinMeshPartition;
     NiObject* m_pRootParent;
     NiObject** m_ppBones;
+    unsigned rendererCache[7];
     void PostLinkObject(NiStream&);
     bool IsCloneable(CloningProcess&);
 };
-static_assert(offsetof(NiSkinData, m_uiBoneCount) == 0x44 && sizeof(NiSkinInstance) == 0x18);
+static_assert(offsetof(NiSkinData, m_uiBoneCount) == 0x44 && sizeof(NiSkinInstance) == 0x34);
 '''
 
 TRANSFER = r'''

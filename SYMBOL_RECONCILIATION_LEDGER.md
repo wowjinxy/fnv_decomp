@@ -16433,3 +16433,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,894 mentions, zero duplicates. Startup 493 -> 492 (skin data
   factory only). Still LNK1120. Next: skin partition and instance.
   Link log SHA256: f7c67007e88676edae726a7653e35e3e317a46df2abb34ea850f61deb66f1037.
+
+### 2026-12-30: Win32 NiSkinInstance factory and graph links (vap235b)
+
+* A866F0 constructs 0x34 bytes including cache (+2C untouched); the
+  dismember subclass stays 0x40. Verified 01069B14 slots 0, 2, 18-24
+  and 27, plus descriptor 011F5B2C. Retired the staging factory,
+  misassigned 688590 and the broad GetRTTI macro that also renamed
+  the decal's own 6838A0 getter. The decal descriptor is separate.
+* A86340 reads the entire link array. A86830 clones only when the
+  root or a bone has a mapping, shares data and partition, and owns
+  a new array of borrowed bone references. A85580 frees that array
+  before the optional renderer purge, then releases both owners.
+  As on PC, the viewer assumes valid bones and a final partition
+  when data exists. No live DX9 renderer or actual partition tested.
+* Rebuilt 22 units. /Od and /O2 scene/menu, skin, partition handoff,
+  bounds and clone tests passed. Three NIF versions, exact save bytes,
+  missing vs mapped-null keys, sorted names and cleanup verified.
+  CRT and 134 RTTI owners passed. Both 3,020-input sets intact.
+  No replaced 8+14 members: probes 5,087 / 4,980 missing with no
+  duplicates; standalone Gamebryo 14 clean.
+* Strict vs vap234: 108,946 -> 108,925 missing (-21, none added),
+  136,872 mentions, zero duplicates. Startup 492 -> 491 (instance
+  factory only). Still LNK1120. Next: NiSkinPartition A81FB0.
+  Link log SHA256: 2edc39f9a45dc6273345c6d52e1ba6bbdb89fa62320b21b3c2fd87b41f8a7b66.
