@@ -107,6 +107,7 @@ from x86_form_changes import form_changes
 from x86_unloaded_form import unloaded_form
 from x86_save_initial import save_initial
 from x86_reconstruct import reconstruct
+from x86_damage_map import damage_map
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
@@ -2124,6 +2125,7 @@ def port_source(source, relative, arch='x64'):
         result = unloaded_form(result, relative)
         result = save_initial(result, relative)
         result = reconstruct(result, relative)
+        result = damage_map(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

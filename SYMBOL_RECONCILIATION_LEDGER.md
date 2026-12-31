@@ -17346,3 +17346,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next trace the
   destructible damage map 011C4104, separate from these file maps.
   Link log SHA256: be3dd5f03adfc402985e4bd65182a540226ac7a0e2f7bacef40167a7688c7612.
+
+### 2026-12-31: Win32 destructible reference self-damage map (vap283)
+
+* PC 011C4104, F395A0 / FC8460: replace four-byte startup placeholder
+  with the 16-byte scalar DFALL map, 37 buckets, reference keys and
+  unsigned damage rates. Verified all 11 text references and 0101A8FC
+  policies. Retain original initializer order; remove staged stand-ins.
+* 00476387, 004772F0, 00477418, 00477CE0, 00477EF1 and task 13 via
+  0087CE70 now share storage. Compiled actor check and damage slots
+  100/338/144 hex. The queued path only rechecks key presence.
+* Four units; native allocator damage_map /Od and /O2 passed collisions,
+  replacement, high bit, zero removal, disabled/deleted/null skips,
+  actor vs object and queued snapshot/cancellation. Fixture dispatch
+  targets, not a game launch. Eight save/load suites passed both modes.
+* Strict 108053 -> 108037 names, 135738 -> 135719 mentions, startup
+  419 -> 417. No additions, no duplicates. The old file-map GetNext
+  left the startup trace only: combat and cell blocks still request it.
+  Gamebryo 14 clean, eight 5070/0 and 22 4963/0 unchanged. CRT 4001,
+  142 RTTIs and 3020 inputs passed. Next: particle task pool ownership.
+  Link log SHA256: 22fe43ebc4f039ee793a4e74e8541a7717f6d3d03ec47b649bf96438283c47ad.
