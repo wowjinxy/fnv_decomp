@@ -155,17 +155,44 @@ void checkBoxSweeps()
     assert(NiBoundingVolume_TestIntersect(1,&sphere,&left,&box,&dx));
     assert(!NiBoundingVolume_TestIntersect(10,&box,&dx,&sphere,&dx));
 
-    FUN_00eb3ca0_cls ball{};
-    ball.m_pBlk = &box; ball.m_pVec = &sphere; ball.m_40 = 1;
-    assert(ball.AccumulateAndEvaluate(dx.components,left.components,1) == 0);
-    assert(ball.m_44 == 1 && ball.m_48 == 0 && ball.m_4c == 0 && sphere.m_kSphere.m_kCenter == 4);
+    BoxSphereQuery ball(box,sphere,1,.001f,.0001f,32);
+    assert(ball.Evaluate(dx,left,1) == 0);
+    assert(ball.axis[0] == 1 && ball.axis[1] == 0 && ball.axis[2] == 0 && sphere.m_kSphere.m_kCenter == 4);
     NiCapsuleBV capsule;
     capsule.m_kCapsule = {{NiPoint3(4,0,0), dy}, .5f};
-    TestClass cap{};
-    cap.unk38 = &box; cap.unk3c = &capsule; cap.unk40 = 4;
-    assert(cap.NiBoxCapsuleIntersector_Pseudodistance(dx,left,1) == 3);
-    assert(cap.unk44 == 1 && cap.unk48 == 1 && cap.unk4c == 0);
+    BoxCapsuleQuery cap(box,capsule,1,.001f,.0001f,32);
+    assert(cap.Evaluate(dx,left,1) == 3);
+    assert(cap.axis[0] == 1 && cap.axis[1] == 1 && cap.axis[2] == 0);
     assert(box.m_kBox.center.x == 0 && capsule.m_kCapsule.segment.origin.x == 4);
+
+    Callback finds[36]{};
+    installBoxFind(finds);
+    NiPoint3 point(7,7,7), n0(4,4,4), n1(3,3,3);
+    auto find = [&](NiBoundingVolume& other, NiPoint3& a, NiPoint3& b, float dt, bool normals=true) {
+        return DispatchPairHandler(dt,&box,&a,&other,&b,&t,&point,normals,&n0,&n1);
+    };
+    // EA2030 first uses the center, even if the cached segment is elsewhere.
+    capsule.m_kCenter = dx;
+    assert(NiBoundingVolume_TestIntersect(0,&box,&zero,&capsule,&zero));
+    assert(!find(capsule,zero,zero,0) && t == FLT_MAX && point.x == 7);
+    capsule.m_kCenter = NiPoint3(4,.5f,0);
+    assert(!NiBoundingVolume_TestIntersect(1,&box,&dx,&capsule,&left));
+    assert(NiBoundingVolume_TestIntersect(1.25f,&capsule,&left,&box,&dx));
+    assert(find(capsule,dx,left,1.25f,false) && n0.x == 4 && n1.x == 3);
+    assert(find(capsule,dx,left,1.25f) && std::fabs(t-1.25f) < .0001f);
+    assert(point.x == 1+t && point.y == 1 && n0.x == 1 && n0.y == 0 && n1.x == -1);
+    assert(!find(sphere,dx,left,.99f) && t == FLT_MAX);
+    assert(find(sphere,dx,left,1) && std::fabs(t-1) < .0001f && point.x == 1+t && n0.x == 1);
+    sphere.m_kSphere = {1.5f,0,0,1};
+    assert(find(sphere,dx,zero,1) && t == 0 && point.x == .5f && n0.x == 1);
+    assert(find(sphere,zero,dx,1) && t == 0 && point.x == 1 && n0.x == 1);
+    assert(find(sphere,dx,left,1) && t == 0 && point.x == .75f && n1.x == -1);
+    NiPoint3 diagonal = BoxFaceNormal(box.m_kBox,1,-1,0,zero);
+    assert(std::fabs(diagonal.x - .70710678f) < .00001f && diagonal.x == -diagonal.y);
+    assert(BoxFaceNormal(box.m_kBox,1,1,0,NiPoint3(1,FLT_EPSILON,0)).y == 0);
+    assert(BoxFaceNormal(box.m_kBox,1,0,0,dy).x == 0);
+    assert(BoxFaceNormal(rotated,0,1,0,zero).x == -1);
+    tables.find = nullptr;
     NiBox second = box.m_kBox;
     second.center.x = 4;
     NiPoint3 pt(4,.995f,0);

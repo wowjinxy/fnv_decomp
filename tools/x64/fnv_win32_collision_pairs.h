@@ -7,6 +7,7 @@ namespace FnvCollision
     using Pair = bool (__cdecl*)(float, void*, void*, void*, void*);
     bool __cdecl SphereSphere(float, void*, void*, void*, void*);
     bool __cdecl BoxSphere(float, void*, void*, void*, void*);
+    bool __cdecl BoxCapsule(float, void*, void*, void*, void*);
     bool __cdecl BoxBox(float, void*, void*, void*, void*);
     bool __cdecl CapsuleSphere(float, void*, void*, void*, void*);
     bool __cdecl CapsuleCapsule(float, void*, void*, void*, void*);
@@ -22,6 +23,7 @@ namespace FnvCollision
     Contact FindSphereSphere, FindHalfSphere, FindHalfBox, FindHalfCapsule, FindHalfHalf;
     Contact FindUnionOther, FindUnionUnion, FindBoxBox;
     Contact FindCapsuleSphere, FindCapsuleCapsule;
+    Contact FindBoxSphere, FindBoxCapsule;
 }
 
 bool __cdecl NiBoundingVolume_TestIntersect(float, void*, void*, void*, void*);

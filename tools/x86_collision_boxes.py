@@ -55,40 +55,18 @@ def box_projection(text):
     return text[:i] + body + text[j:]
 
 
-def box_query(text, capsule):
-    # Both evaluators copy the moving geometry before shifting the two
-    # origins. The three outputs at +44/+48/+4C are floats in box space.
-    if capsule:
-        text = block(text, 'struct Struct60\n', 'struct TestClass\n', HEADER +
-                     '#include "NiBoxBV.h"\n#include "NiCapsuleBV.h"\n')
-        text = edit(text, 'Struct38* unk38;', 'NiBoxBV* unk38;')
-        text = edit(text, 'Struct3C* unk3c;', 'NiCapsuleBV* unk3c;')
-        for field in ('unk44', 'unk48', 'unk4c'):
-            text = edit(text, f'int {field};', f'float {field};')
-        text = edit(text, 'Struct60 dataCopy = unk38->data;', 'NiBox dataCopy = unk38->m_kBox;')
-        text = edit(text, 'dataCopy.pos', 'dataCopy.center')
-        text = edit(text, 'Struct24 boundsCopy = unk3c->bounds;',
-                    'NiSegment boundsCopy = unk3c->m_kCapsule.segment;')
-        text = edit(text, 'boundsCopy.min', 'boundsCopy.origin')
-        text = edit(text, 'NiSqrDistance_Compute_00eb50f0(&boundsCopy',
-                    'static_cast<double>(FnvCollision::SegmentBox(&boundsCopy')
-        text = edit(text, '&unk4c) * unk40 - 1.0;', '&unk4c)) * unk40 - 1.0;')
-        return text + '\nstatic_assert(offsetof(TestClass, unk38) == 0x38 && offsetof(TestClass, unk4c) == 0x4c);\n'
-
-    text = block(text, 'struct Blk15\n', 'struct FUN_00eb3ca0_cls\n', HEADER +
-                 '#include "NiBoxBV.h"\n#include "NiSphereBV.h"\n')
-    text = edit(text, 'Blk15* m_pBlk;', 'NiBoxBV* m_pBlk;')
-    text = edit(text, 'NiPoint3* m_pVec;', 'NiSphereBV* m_pVec;')
-    text = block(text, 'extern float __cdecl GetSqrDistanceToOrientedBox(', '// @fnv 0x00eb3ca0', '')
-    text = edit(text, 'Blk15 blkAccum = *(Blk15*)((char*)m_pBlk + 4);',
-                'NiBox blkAccum = m_pBlk->m_kBox;')
-    text = edit(text, 'NiPoint3* c = (NiPoint3*)((char*)m_pVec + 4);', 'const NiSphere& c = m_pVec->m_kSphere;')
-    for n, axis in enumerate('xyz'):
-        text = edit(text, 'c->' + axis + ' + vecSum.', 'c.' + ('m_kCenter' if n == 0 else axis) + ' + vecSum.')
-        text = edit(text, f'blkAccum.f0{n}', f'blkAccum.center.{axis}', (3, 1, 1)[n])
-    text = edit(text, 'GetSqrDistanceToOrientedBox(&vecSum.x, &blkAccum.center.x, &m_44, &m_48, &m_4c) * m_40 - DAT_01012070',
-                'static_cast<double>(FnvCollision::PointBox(&vecSum, &blkAccum, &m_44, &m_48, &m_4c)) * m_40 - 1.0')
-    return text + '\nstatic_assert(offsetof(FUN_00eb3ca0_cls, m_pBlk) == 0x38 && offsetof(FUN_00eb3ca0_cls, m_4c) == 0x4c);\n'
+def box_queries(text):
+    text = edit(text, 'extern const float g_011c5aa8_arg1;\n\ninline NiPoint3::NiPoint3', 'inline NiPoint3::NiPoint3')
+    for start, stop, expected in (
+            ('struct Isect\n', 'struct V3\n', ['00ea3950', '00ea3c50']),
+            ('struct NormalVec\n', 'class ReworkPoint\n', ['00ea3a60', '00ea2030'])):
+        i = text.index(start)
+        j = text.index(stop, i)
+        section = text[i:j]
+        if section.count('// @fnv ') != 2 or any('// @fnv 0x' + a not in section for a in expected):
+            raise ValueError(f'Unexpected box contact range: {start}')
+        text = text[:i] + text[j:]
+    return text + '\n#include "fnv_win32_box_contacts.inl"\n'
 
 
 def box_contact(text):

@@ -18328,3 +18328,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 314 -> 312. No new names, increases or duplicates.
   Not linked. Next: E98FF0 test[8], find[6,8] box/capsule and box/sphere.
   Link log SHA256: f8ff5764aa502ae3c7b7eb989739a3d31ad0f4303ad11c1aff97a4b3e7954333.
+
+### 2026-12-31: Win32 box/capsule and box/sphere contacts (vap352b)
+
+* E98FF0 test[8] and find[6,8] use EA2030, EA3950 and EA3C50. All
+  1,789 initializer bytes unchanged, three registration targets changed.
+  Both five-slot vtables and the +44/+48/+4C parameters match the PC.
+  EA3A60 keeps exact side checks and only normalizes when count != 1.
+  EB3D90 compares squared speeds before choosing the overlap point.
+* Rejected vap352: stale #1284/#1285 led to four new method imports.
+  Rebuilt all 19 in vap352b against vap351. Of 23 retired per-object
+  definitions only SqrLength had an external consumer; #1634 supplies
+  identical bytes and relocations. No archive inputs changed. Gamebryo14
+  clean, Bethesda8 5,049/0, combined 4,941/0; CRT 10926/6925/4001 passed.
+* Both Od/O2 collision_stream runs passed center vs cached segment, all
+  three speed branches, reversed tests, disabled normals and signed axes.
+  Pairs, contacts, tables and triangles passed both modes after retrying
+  the suite following an Od.exe cleanup sharing violation.
+* Strict 3,020 objects: 106,897 -> 106,868 names, 134,214 -> 134,184
+  mentions, startup 312 -> 309. No new names, increases or duplicates.
+  Not linked. E98FF0 still needs Runtime_CreateNode (EAD090, 0x50 bytes
+  via AA13E0 and EACD60); verify the concrete class before binding it.
+  Link log SHA256: d1ca1313d8b2699d13b05141be50fc1ececf93bc26471898bf1e5a65cbd2451b.

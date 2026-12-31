@@ -1,7 +1,7 @@
 """Win32 E9F620/E9F760: native segment inputs and closest-point outputs."""
 from x86_doors import block, edit
 from x86_collision_tables import COLLISION, OWNER
-from x86_collision_boxes import box_contact, box_projection, box_query, box_solvers
+from x86_collision_boxes import box_contact, box_projection, box_queries, box_solvers
 
 HEADER = '#include "fnv_win32_collision_distances.h"\n'
 
@@ -139,6 +139,8 @@ def intersector_constructors(text):
     text = block(text, 'struct Isect\n{\n    void SetVtbl();', 'struct S_00eae9e0_P1\n', '')
     text = block(text, 'struct S_00eae9e0_P1\n', 'struct FNVVectorParameter\n',
                  '#include "fnv_win32_capsule_queries.inl"\n')
+    text = block(text, 'struct FNVVectorParameter\n', 'struct BoxVec3\n',
+                 '#include "fnv_win32_box_queries.inl"\n')
     text = block(text, 'extern int DAT_010f1abc;', '// @fnv 0x00eaff20', '')
     text = block(text, 'struct S_00eb5e30_Obj\n', 'struct FUN_00aa4060_Class\n',
                  '#include "fnv_win32_triangle_intersectors.inl"\n')
@@ -149,11 +151,13 @@ def intersector_constructors(text):
 
 def collision_distances(text, path):
     if path == COLLISION + 'niboxbv.cpp':
-        return box_contact(box_projection(text))
+        return box_queries(box_contact(box_projection(text)))
     if path == COLLISION + 'niboxcapsuleintersector.cpp':
-        return box_query(text, True)
+        return cut_tail(text, 'struct Struct60\n', ['00eb38f0', '00eb3a00'],
+                        '#include "fnv_win32_box_capsule.inl"\n')
     if path == COLLISION + 'niboxsphereintersector.cpp':
-        return box_query(text, False)
+        return cut_tail(text, 'struct Blk15\n', ['00eb3ca0', '00eb3d90'],
+                        '#include "fnv_win32_box_sphere.inl"\n')
     if path == COLLISION + 'niintersector.cpp':
         # Keep the old SpawnedBase provider separate: unrelated modules
         # still import its default constructor. No native query uses it.

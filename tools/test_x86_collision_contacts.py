@@ -11,7 +11,7 @@ def run():
     adapter = dedent(adapter.split('{', 1)[1].rsplit('}', 1)[0])
     slots = [line for line in source(OWNER).splitlines()
              if 'b[' in line and 'reinterpret_cast<PFN>(FnvCollision::Find' in line]
-    assert len(slots) == 14
+    assert len(slots) == 16
     check('collision_contacts', '\n'.join([
         '#include <cassert>\n#include "fnv_win32_collision_tables.inl"',
         '#include "fnv_win32_collision_pairs.h"',

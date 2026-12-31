@@ -151,21 +151,26 @@ def box_sweeps():
     box, solver = source(BOX), source(SHAPES)
     cap = source(COLLISION + 'niboxcapsuleintersector.cpp')
     ball = source(COLLISION + 'niboxsphereintersector.cpp')
-    slot, = (l for l in source(OWNER).splitlines() if 'a[6] =' in l and 'BoxSphere' in l)
-    find, = (l for l in source(OWNER).splitlines() if 'b[7] =' in l and 'FindBoxBox' in l)
+    slots = [l for l in source(OWNER).splitlines() if ('a[6] =' in l or 'a[8] =' in l) and '::Box' in l]
+    finds = [l for l in source(OWNER).splitlines() if 'b[' in l and '::FindBox' in l]
+    assert len(slots) == 2 and len(finds) == 3
+    for unit, name in [(solver, 'queries'), (cap, 'capsule'), (ball, 'sphere'), (box, 'contacts')]:
+        assert f'#include "fnv_win32_box_{name}.inl"' in unit
     return '\n'.join([
         method(solver, 'float __cdecl FnvCollision::PointBox('),
         solver[solver.index('static inline float& S00eb50f0_At'):solver.index('class PortPoint\n')],
         box[box.index('#include "fnv_win32_box_sweep.inl"'):box.index('\n#include <math.h>',
             box.index('#include "fnv_win32_box_sweep.inl"'))],
-        cap[cap.index('struct TestClass\n'):cap.index('struct Inner\n')],
-        ball[ball.index('struct FUN_00eb3ca0_cls\n'):ball.index('static __forceinline NiPoint3 AddInitial(')],
+        '#include "fnv_win32_box_queries.inl"',
+        '#include "fnv_win32_box_capsule.inl"',
+        '#include "fnv_win32_box_sphere.inl"',
+        '#include "fnv_win32_box_contacts.inl"',
         'void installBox(FnvCollision::Callback* a) { using PFN = FnvCollision::Callback;',
-        slot, 'FnvCollision::tables.test = a; }',
+        *slots, 'FnvCollision::tables.test = a; }',
         '#include <float.h>',
         box[box.index('static NiPoint3 BoxDelta('):box.index('bool __cdecl FnvCollision::BoxBox(')],
         'void installBoxFind(FnvCollision::Callback* b) { using PFN = FnvCollision::Callback;',
-        find, 'FnvCollision::tables.find = b; }',
+        *finds, 'FnvCollision::tables.find = b; }',
     ])
 
 

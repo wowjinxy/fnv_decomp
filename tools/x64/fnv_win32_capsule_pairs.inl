@@ -1,6 +1,7 @@
 #include "fnv_win32_collision_distances.h"
 #include "fnv_win32_collision_pairs.h"
 #include "fnv_win32_capsule_queries.h"
+#include "fnv_win32_pair_contact.h"
 #include "NiSphereBV.h"
 
 namespace FnvCollision
@@ -60,36 +61,18 @@ bool __cdecl CapsuleCapsule(float duration, void* first, void* v, void* second, 
     return d2 <= sum * sum;
 }
 
-template<class Query, class Other>
-static bool CapsuleContact(float duration, void* first, void* v, const Other& second, void* w,
-                           float* time, void* point, bool normals, void* n0, void* n1)
-{
-    Query query(*static_cast<const NiCapsuleBV*>(first), second, duration, 0.001f, 0.0001f, 32);
-    query.Find(*static_cast<const NiPoint3*>(v), *static_cast<const NiPoint3*>(w));
-    *time = query.time;
-    if (query.state != Intersector::Overlap && query.state != Intersector::Contact)
-        return false;
-    *static_cast<NiPoint3*>(point) = query.point;
-    if (normals)
-    {
-        *static_cast<NiPoint3*>(n0) = query.normal;
-        *static_cast<NiPoint3*>(n1) = -query.normal;
-    }
-    return true;
-}
-
 // E9F400 and E9F510
 bool __cdecl FindCapsuleSphere(float t, void* a, void* v, void* b, void* w,
     float* time, void* point, bool normals, void* n0, void* n1)
 {
-    return CapsuleContact<CapsuleSphereQuery>(t, a, v, *static_cast<const NiSphereBV*>(b),
+    return PairContact<CapsuleSphereQuery, NiCapsuleBV>(t, a, v, *static_cast<const NiSphereBV*>(b),
                                               w, time, point, normals, n0, n1);
 }
 
 bool __cdecl FindCapsuleCapsule(float t, void* a, void* v, void* b, void* w,
     float* time, void* point, bool normals, void* n0, void* n1)
 {
-    return CapsuleContact<CapsuleCapsuleQuery>(t, a, v, *static_cast<const NiCapsuleBV*>(b),
+    return PairContact<CapsuleCapsuleQuery, NiCapsuleBV>(t, a, v, *static_cast<const NiCapsuleBV*>(b),
                                                w, time, point, normals, n0, n1);
 }
 }

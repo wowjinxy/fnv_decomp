@@ -12,7 +12,7 @@ def run():
     owner = source(OWNER)
     assignments = [line for line in owner.splitlines()
                    if 'a[' in line and 'reinterpret_cast<PFN>(FnvCollision::' in line]
-    assert len(assignments) == 14
+    assert len(assignments) == 15
     check('collision_pairs', '\n'.join([
         '#include <cassert>\n#include <cstddef>\n#include "fnv_win32_collision_tables.inl"',
         '#include "fnv_win32_collision_pairs.h"',
