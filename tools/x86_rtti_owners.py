@@ -56,6 +56,7 @@ OWNERS = {
         ('011f3ef0', 'BSGrabIKNote', 'BSAnimNote', None),
         ('011f3ee8', 'BSLookIKNote', 'BSAnimNote', None),
         ('011f4200', 'NiInterpolator', 'NiObject', None),
+        ('011f3f90', 'NiLookAtInterpolator', 'NiInterpolator', None),
         ('011f36fc', 'NiBlendInterpolator', 'NiInterpolator', None),
         ('011f371c', 'NiBlendAccumTransformInterpolator', 'NiBlendInterpolator', 'NiBlendAccumTransformInterpolator_ms_RTTI'),
         ('011f3e58', 'NiBlendFloatInterpolator', 'NiBlendInterpolator', None),

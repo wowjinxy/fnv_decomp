@@ -17154,3 +17154,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020-object link vs vap271: 108,383 -> 108,366 unresolved (-17, 136,160 mentions), zero additions and zero duplicates; startup 445 -> 435 (-10). CRT 4,001 and RTTI 141 passed. No changed unit in the 257 archive members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
 * Next: audit remaining startup registration calls, distinguishing factory construction from registration. LNK1120 remains.
   Link log SHA256: 12f259c51cc2d101f6e4179ca0c9cd77dad8439fc982b4f08a20afb2d74ec44e.
+
+### 2026-12-31: Win32 look-at interpolator registration (vap273)
+
+* 00A2DB1B registers 00A4C5A0 with name 01095C7C. The typed factory returns the 0x44 object allocated via 00AA13E0, initialized with three zero arguments. PC 00FB5080 creates one NiLookAtInterpolator RTTI with parent 011F4200; both 00A4BE10 and the legacy animation converter use it. Replaced the separate generated untyped initializer.
+* Restored 01098B0C slots 46 (00B606E0) and 48 (00A4B930). Retained child order, constant-track exclusion and the exact FLT_MAX/-FLT_MAX empty test. Reconnected fixed strings and viewer output, leaving other controller factories and clone/stream dependencies separate.
+* /Od and /O2 isolated tests passed for the base interpolator and generated look-at methods, including allocation failure, supported channel, ranges, name transfer using the native string table, viewer order and reverse child release with shared slots. Instrumented factory storage and child calls; not a complete animation load.
+* Strict 3,020-object link vs vap272: 108,366 -> 108,342 unresolved (-24, 136,132 mentions), zero additions or duplicates; startup 435 -> 434 (-1). CRT 4,001 and RTTI 142 passed. No changed unit in 257 archive members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
+* Next: verify concrete animation controller factories; avoid binding the transform shell or borrowed light-controller tables. LNK1120 remains.
+  Link log SHA256: 7064c1d6d75adfec14994007547ca71180bc3f008942185e1a23466024bce9ad.
