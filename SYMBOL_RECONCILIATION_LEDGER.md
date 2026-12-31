@@ -17550,3 +17550,21 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 12 compiled Win32 units. Full strict 3,020-input link: 107,803 -> 107,795 unresolved (-8, none added), 135,304 mentions, unchanged 372 startup and zero duplicates; LNK1120. 153 RTTI parents, CRT checks and standalone Gamebryo clean. No changed objects in 22 modular libraries; eight 5,053 and combined 4,946 unchanged, zero duplicates.
 * /Od and /O2 lifetime harness passed including reentrant skin release, copy order, shared references, property/base order and empty geometry. COFF confirms all five destructor steps, and scene state, comparisons, normals, dynamic data, particle types, screen geometry/root, water and bounds passed. Next: typed triangle scene objects and NiScreenElements constructor.
   Link log SHA256: a1201dcbd15cdf59aa78c36d816053c60c458f008eba5ecab8254f16b227cd10.
+
+### 2026-12-31: Win32 triangle and screen object loaders (vap306)
+
+* PC A744D0 and A877A0 allocate 0xC4-byte objects. Register typed NiTriShape and
+  NiScreenElements loaders, including the separate screen data constructor A87810.
+  Native construction, destruction, identity and viewer methods replace manual
+  table installation. Retain both renderer calls (0x1AC, 0x1B4). The stream and
+  equality slots chain to NiGeometry; slot 60 is abstract only on the base.
+* Checked all three native tables at the relevant dispatch slots against the PC.
+  Sixteen Win32 entries compiled. Isolated /Od and /O2 tests passed for typed
+  allocation, clone dispatch, model forwarding, viewer order and 16-bit triangle
+  index wrap; geometry, screen, particle, water, scene and viewer regressions passed
+  (bound viewers rerun after a temporary image lock). 156 RTTI chains verified.
+* Strict 107795 -> 107753 unresolved (-42), 135304 -> 135239 mentions (-65),
+  372 -> 369 startup (-3), no additions or duplicates. Standalone Gamebryo 0/0,
+  Bethesda 5053/0, combined 4946/0. Still LNK1120, not a startup or render test.
+  Next: the distinct strip loader and strip-specific point ordering.
+  Link log SHA256: 521c80abaa3d090a5d2ce9d4be1cac827660258e5d5d83abde1ad59e345df3ea.
