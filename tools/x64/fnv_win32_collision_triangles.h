@@ -7,7 +7,7 @@ namespace FnvCollision
     using TriTest = bool __cdecl(float, void*, void*, void*, void*, void*, void*);
     using TriFind = bool __cdecl(float, void*, void*, void*, void*, void*, void*,
                                  float*, void*, bool, void*, void*);
-    TriTest TestBoxTriangle, TestUnionTriangle, TestHalfTriangle;
+    TriTest TestSphereTriangle, TestBoxTriangle, TestCapsuleTriangle, TestUnionTriangle, TestHalfTriangle;
     TriFind FindBoxTriangle, FindUnionTriangle;
 }
 

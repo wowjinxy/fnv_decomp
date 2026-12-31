@@ -109,6 +109,59 @@ void checkCapsulePairs()
     assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &dy));
     tables.test = nullptr;
 }
+
+void checkTriangleSweeps()
+{
+    using namespace FnvCollision;
+    Callback entries[6]{};
+    installSweeps(entries);
+    NiPoint3 p(0,0,0), x(4,0,0), y(0,4,0), down(0,0,-2), up(0,0,2);
+    FnvCollision::Triangle tri{p,x,y};
+    float r, s, t;
+    assert(PointTriangle(NiPoint3(1,1,2), tri, s,t) == 4 && s == .25f && t == .25f);
+    assert(PointTriangle(NiPoint3(3,3,0), tri, s,t) == 2 && s == .5f && t == .5f);
+    assert(SegmentTriangle({NiPoint3(1,1,1),down}, tri, r,s,t) == 0);
+    assert(r == .5f && s == .25f && t == .25f);
+    NiSphereBV ball;
+    NiCapsuleBV cap;
+    auto hit = [&](NiBoundingVolume& shape, NiPoint3& velocity, float duration) {
+        return NiBoundingVolume_TestTriIntersect(duration, &shape, &velocity, &p, &x, &y, &p);
+    };
+    ball.m_kSphere = {1,1,3,1};
+    assert(!hit(ball,p,1) && !hit(ball,down,.99f) && hit(ball,down,1));
+    ball.m_kSphere = {3,3,0,1};
+    assert(!hit(ball,p,1));
+    ball.m_kSphere = {0,0,.1f,.1f};
+    // EAC3D0 keeps the radius product wider than the returned float.
+    assert(!hit(ball,p,1));
+    cap.m_kCenter = NiPoint3(1,1,3);
+    cap.m_fExtent = 1.5f;
+    cap.UpdateSegment();
+    assert(!hit(cap,p,1) && !hit(cap,up,1) && !hit(cap,down,.99f) && hit(cap,down,1));
+    cap.m_kCenter.z = -3;
+    cap.UpdateSegment();
+    assert(!hit(cap,down,1) && hit(cap,up,1));
+    cap.m_kCenter.z = 1;
+    cap.UpdateSegment();
+    assert(hit(cap,p,1));
+
+    StoredPosition center{0,NiPoint3(1,1,3)};
+    CollisionGeometry sphereQuery{};
+    sphereQuery.base = &center;
+    sphereQuery.basis = tri;
+    sphereQuery.scaling = 1;
+    assert(sphereQuery.NiSphereTriIntersector_Pseudodistance(&p,&up,1) == 0);
+    assert(sphereQuery.param64 == .25f && sphereQuery.param68 == .25f);
+    Source856 axis{};
+    axis.pair = {NiPoint3(1,1,3),up};
+    Native856 capQuery{};
+    capQuery.source = &axis;
+    capQuery.triple = tri;
+    capQuery.scale = 1;
+    assert(capQuery.Evaluate(&down,&p,1) == 0);
+    assert(capQuery.p == .25f && capQuery.q == .25f && axis.pair.origin.z == 3);
+    tables.triangleTest = nullptr;
+}
 }
 
 int main()
@@ -116,6 +169,7 @@ int main()
     install();
     checkSphereContact();
     checkCapsulePairs();
+    checkTriangleSweeps();
     // Only the real stream's I/O fields are used. Use the header offsets;
     // this test supplies the storage and callbacks, not a NIF container.
     alignas(NiStream) unsigned char buffer[sizeof(NiStream)]{};

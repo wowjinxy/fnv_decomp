@@ -10,7 +10,9 @@ TEST = ('float fTime, void* volume, void* kVel0, void* kVert0, '
         'void* kVert1, void* kVert2, void* kVel1')
 FIND = TEST + ', float* fIntrTime, void* kIntrPt, bool bCalcNormals, void* kNormal0, void* kNormal1'
 ENTRIES = (
+    ('C', 0, 'SphereTriangleSweepTest', 'TestSphereTriangle'),
     ('C', 1, 'NiBoxBV_BoxTriTestIntersect', 'TestBoxTriangle'),
+    ('C', 2, 'CapsuleTriangleIntersect', 'TestCapsuleTriangle'),
     ('C', 4, 'NiUnionBV_UnionTriTestIntersect', 'TestUnionTriangle'),
     ('C', 5, 'NiHalfSpaceBV_HalfSpaceTriTestIntersect', 'TestHalfTriangle'),
     ('D', 1, 'NiBoxBV_BoxTriFindIntersect', 'FindBoxTriangle'),

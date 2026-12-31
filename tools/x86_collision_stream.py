@@ -268,7 +268,8 @@ def collision_stream(text, path):
         text = edit(text, 'void __cdecl NiCollisionConvert_ConvertToBoxBV();', '')
         text = edit(text, 'tables.toBox = NiCollisionConvert_ConvertToBoxBV;',
                     'tables.toBox = FnvCollision::ConvertToBox;')
-        text = block(text, 'struct FUN_00eac170_Ret;', 'void __cdecl SphereTriangleSweepTest();', '')
+        text = edit(text, 'struct FUN_00eac170_Ret;\n'
+                    'FUN_00eac170_Ret* __cdecl NiSphereBV_CreateFromStream(NiStream&);\n', '')
         for index, (name, new) in enumerate((
                 ('(PFN)NiSphereBV_CreateFromStream', 'LoadSphere'),
                 ('NiRegisterBVStream', 'LoadBox'), ('NiCapsuleBV_CreateFromStream', 'LoadCapsule'),

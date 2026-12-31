@@ -18207,3 +18207,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 324 -> 322. No additions, increases or duplicates. Not
   linked. Next EAC240, EB1D20 and EB5450 sphere/triangle sweep.
   Link log SHA256: 07b3a0cf0e2b1917cc951062002d6ec6883a2b21aefa87e6c019bcef05029c1d.
+
+### 2026-12-31: Win32 triangle distance and sweep dispatch (vap346)
+
+* E98FF0 triangle tests [0,2] now reach EAC240/E9F8C0 through E9CA10.
+  Registration identical except the two relocations. EB3230 tests
+  three triangle edges against EAFF20 and four parallelogram edges
+  against EB1D20. Keep EB5450 triangle barycentrics distinct from
+  EB6150. Catch the wider radius product at EAC3D0/E9FD96. Routed
+  EB3640/EB5BF0 and the initial E9FDC0/EAC3F0 distance calls too;
+  the latter contact solvers are still incomplete.
+* Od/O2 collision_stream passed projection, time, interior and exterior
+  cases, both plane orientations relative to velocity, reverse motion,
+  0.1f rounding and both translated pseudodistance queries. Tables,
+  contacts, pairs, triangles and CRT 10926/6925/4001 passed. Fourteen
+  units rebuilt. No changed archive members: Gamebryo 14 clean,
+  Bethesda 5,049/0, combined 4,941/0.
+* Of 17 retired COFF definitions only the inline LocalVec3 default
+  ctor had external consumers. The last copy dropped; same first
+  18 COMDAT candidates in the same order, including identical 14-byte
+  bodies. Audit pre-existing differing constructors 2618/2623/2737
+  separately; no claim of whole-game runtime behavior.
+* Strict 3,020 objects: 106,979 -> 106,964 names, 134,310 -> 134,293
+  mentions, startup 322 -> 320. No additions, increases or duplicates.
+  Not linked. Next: E98FF0's 11 remaining tests/contact entries.
+  Link log SHA256: 2ba93e34c96dc9dc4ed315cdb37e64b76d3dc8cc5c3a7ef5a5ac26406cfc1df5.

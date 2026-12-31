@@ -115,6 +115,38 @@ def capsule_pairs():
     ])
 
 
+def triangle_sweeps():
+    dispatch, sphere, cap, solver = map(source, (DISPATCH, SPHERE, CAPSULE, SHAPES))
+    slots = [line for line in source(OWNER).splitlines() if 'pTableC[0] =' in line or 'pTableC[2] =' in line]
+    assert len(slots) == 2
+    for unit, name in [(sphere, 'sphere_triangle'), (cap, 'capsule_triangle'), (solver, 'triangle_sweep')]:
+        assert f'#include "fnv_win32_{name}.inl"' in unit
+    ball_query = source(COLLISION + 'nispheretriintersector.cpp')
+    cap_query = source(COLLISION + 'nicapsuletriintersector.cpp')
+    return '\n'.join([
+        '#include "fnv_win32_collision_triangles.h"',
+        method(dispatch, 'struct DispatchObj_b4010 {') + ';',
+        'using DispatchFn_b4010 = FnvCollision::TriTest*;',
+        method(dispatch, 'bool __cdecl NiBoundingVolume_TestTriIntersect('),
+        method(sphere, 'inline float NiPoint3::operator*(const NiPoint3& p) const'),
+        method(sphere, 'inline float SquaredLength('),
+        method(sphere, 'inline bool SpherePointsEqual('),
+        method(sphere, 'inline bool SpherePointsDiffer('),
+        method(solver, 'inline NiPoint3 NiPoint3::Sub('),
+        method(solver, 'inline float NiPoint3::Length() const'),
+        method(cap, 'inline NiPoint3 NiPoint3::operator-() const'),
+        method(sphere, 'float __cdecl FnvCollision::PointTriangle('),
+        method(solver, 'float __cdecl FnvCollision::SegmentTriangle('),
+        '#include "fnv_win32_triangle_sweep.inl"',
+        '#include "fnv_win32_capsule_triangle.inl"',
+        '#include "fnv_win32_sphere_triangle.inl"',
+        ball_query[ball_query.index('struct StoredPosition\n'):],
+        cap_query[cap_query.index('struct Source856\n'):],
+        'void installSweeps(FnvCollision::Callback* pTableC) { using PFN = FnvCollision::Callback;',
+        *slots, 'FnvCollision::tables.triangleTest = pTableC; }',
+    ])
+
+
 def run():
     units = [source(COLLISION + name) for name in UNION_UNITS]
     units[0] = units[0][units[0].index('#include "NiUnionBV.h"'):]
@@ -129,7 +161,8 @@ def run():
         assert include in source(path)
         shapes.append(include)
     check('collision_stream', '\n'.join([
-        volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), capsule_pairs(), '#include "NiUnionBV.h"',
+        volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), capsule_pairs(), triangle_sweeps(),
+        '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',
         *setup, '}', '#include "collision_stream_smoke.inl"',
