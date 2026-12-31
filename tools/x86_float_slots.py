@@ -8,7 +8,7 @@ SINGLE = ANIM + 'nisingleinterpcontroller.cpp'
 ALPHA = ANIM + 'nialphacontroller.cpp'
 TEXTURE = ANIM + 'nitexturetransformcontroller.cpp'
 TIME_READERS = {ANIM + name + '.cpp' for name in (
-    'niflipcontroller', 'nifloatsextradatacontroller', 'nigeommorphercontroller', 'nilightcolorcontroller')}
+    'niflipcontroller', 'nifloatsextradatacontroller', 'nigeommorphercontroller')}
 
 BLEND = '''
 #include "NiBlendFloatInterpolator.h"
@@ -82,14 +82,10 @@ def float_slots(text, path):
         text = edit(text, 'CopyMembers_00a4f920((NiAlphaController*)pkObject,', 'CopyMembers_00a4f920(pkObject,')
         text = edit(text, 'void NiFlipController::GetFloatValue(', 'void NiFlipController::UpdateFloatValue(')
         return block(text, 'struct FUN_00a40520\n', '// @fnv 0x00a4f350', FLIP_BLEND)
-    # A4D4E3, A4B773 and A4691D call A57620 -> A38EF0. All have a
-    # single interpolator, but the color controllers are not float controllers.
-    if path in (ANIM + 'nilightcolorcontroller.cpp', ANIM + 'nimaterialcolorcontroller.cpp', TEXTURE):
+    # A4B773 and A4691D call A57620 -> A38EF0. Like the light controller
+    # at A4D4E3 they own a single interpolator; they are not alpha controllers.
+    if path in (ANIM + 'nimaterialcolorcontroller.cpp', TEXTURE):
         text = edit(text, '#include "../../../../include/NiAlphaController.h"\n', '')
-        if path == ANIM + 'nilightcolorcontroller.cpp':
-            text = block(text, 'struct CloningProcess\n', '// @fnv 0x00a4d4b0', '')
-            return edit(text, '((NiAlphaController*)self)->CopyMemberData((NiAlphaController*)pkObject, kCloning);',
-                        'self->NiSingleInterpController::CopyMemberData(pkObject, kCloning);')
         if path == TEXTURE:
             text = block(text, 'struct FUN_00a468f0_shell\n', '// @fnv 0x00a468f0', '')
             text = edit(text, 'NiTextureTransformController* __thiscall FUN_00a468f0_shell::Clone(',

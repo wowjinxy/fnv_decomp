@@ -17986,3 +17986,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   (removed ?CreateControllerAllocation@@YAXXZ). Not a runnable game.
   Next: Point3 pose slots and light color legacy stream ownership.
   Link log SHA256: 582e310bd2c6eba51303ffa14094242378f116fbf179cefef069cf410be3a251.
+
+### 2026-12-31: Win32 Point3 slots and light color loader (vap336)
+
+* 0109AD74: restored slots 53/54 (pose via +EC), 55 (manager, threshold,
+  size), 57 (+B0 query). Slots 37/58/59 pure on this base. 01098DD4:
+  00A4D500 creates the 0x3c light controller; clone copies the full flags
+  while equality and the ID use bit 0. 00A4D3A0 holds NiPosData through
+  +BC Collapse below 0A010068. 00A4D240 re-reads the target after +94,
+  clamps RGB and writes both light channels in order. Checked emitted
+  tables, virtual displacements and stack pops against the PC.
+* Four units compiled. /Od and /O2: recording-parent tests use the actual
+  smart pointer, pose collapse and light setters. Constant/varied tracks,
+  pose/sync, blend, target changes, clone, flags (all 65,536), time and
+  revision checks passed. Dimmer, float slots, alpha, animation factories
+  and maps passed. Libraries unchanged: 5,049/0, combined 4,941/0,
+  Gamebryo 14 providers 0/0. CRT ownership/callbacks/runtime 10,926/6,925/4,001.
+* Strict 3,020-object Win32: 107,201 -> 107,190 missing (-11, none
+  added), zero duplicates. Mentions 134,544 -> 134,538 (-14, +8 existing
+  base controller slots from construction tables). Startup 339 -> 338
+  (removed ?NiLightColorController_CreateObject@@YAXXZ). Still unlinked.
+  Next: check material color and inherited controller slots independently.
+  Link log SHA256: 57cf47434ec3ab19cfe1bf43e3a89bdc0afe943bfcddb1c2ab7beab2eb64aa2f.

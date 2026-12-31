@@ -7,7 +7,7 @@ from x86_light_controllers import ANIM
 def run():
     color = source(ANIM + 'nilightcolorcontroller.cpp')
     functions = [method(color, signature) for signature in (
-        'const char* __fastcall GetLightTypeName(',
+        'const char* NiLightColorController::GetControllerID(',
         'bool NiLightColorController::IsEqual(',
         'bool NiLightColorController::RegisterStreamables(',
         'void NiLightColorController::LoadBinary(',
@@ -47,6 +47,7 @@ struct NiSingleInterpController : NiObject {
 };
 struct NiLightColorController : NiSingleInterpController {
     unsigned short m_usLightFlags, guard;
+    const char* GetControllerID() const;
     void LoadBinary(NiStream&);
     void SaveBinary(NiStream&);
     bool IsEqual(NiObject*) const;
@@ -70,7 +71,7 @@ int main() {
         NiStream saved{0x0a000102, 0, bits};
         c.LoadBinary(saved);
         assert(c.m_usLightFlags == bits && saved.order == 123);
-        assert(!strcmp(GetLightTypeName(&c), (bits & 1) ? "Ambient" : "Diffuse"));
+        assert(!strcmp(c.GetControllerID(), (bits & 1) ? "Ambient" : "Diffuse"));
         other.m_usLightFlags = bits ^ 0xfffe;
         assert(c.IsEqual(&other));
         other.m_usLightFlags ^= 1;

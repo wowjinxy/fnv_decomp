@@ -4,7 +4,6 @@ from x86_doors import block, edit
 from x86_position_data import POINT
 
 EXTRA = ANIM + 'nifloatsextradatapoint3controller.cpp'
-CONTROLLER = ANIM + 'nipoint3interpcontroller.cpp'
 INCLUDE = '#include "NiPoint3Interpolator.h"\n'
 
 
@@ -29,9 +28,6 @@ def position_interp(text, path):
                      '#pragma optimize("", on)\n#include "fnv_win32_position_interp.inl"\n')
         text = edit(text, 'return m_spPosData ? unsigned(', 'return m_spPosData.m_pObject ? unsigned(')
         return edit(text, 'return !m_spPosData &&', 'return !m_spPosData.m_pObject &&')
-    if path == CONTROLLER:
-        text = edit(text, 'extern const NiRTTI g_011f3f70;', '')
-        return edit(text, '&g_011f3f70', '&NiPoint3Interpolator::ms_RTTI')
     if path == EXTRA:
         # A4ED50 loads three adjacent floats and calls A494B0. Vec12
         # elsewhere also describes unrelated geometry; keep those uses.

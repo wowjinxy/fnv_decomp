@@ -72,11 +72,6 @@ def light_types(text, path):
     if path in ('src/fallout_shared/teslight.cpp', 'src/staging/blk_004c0000_od_ctx_variant.cpp'):
         text = edit(text, 'extern NiRTTI DAT_011f4a28;', '')
         return HEADER + edit(text, '&DAT_011f4a28', '&FnvLightTypes::Light')
-    if path == ROOT + 'nianimation/nilightcolorcontroller.cpp':
-        text = edit(text, 'extern NiRTTI g_011f4a68_arg1;', '')
-        text = edit(text, '&g_011f4a68_arg1', '&FnvLightTypes::Light')
-        text = edit(text, 'extern NiRTTI g_011f4a28;', '')
-        return HEADER + edit(text, '&g_011f4a28', '&FnvLightTypes::Light')
     if path == ROOT + 'niconsolerenderer/niconsolerenderer.cpp':
         text = edit(text, 'extern const char* const g_011f4a68_arg1;', '')
         return HEADER + edit(text, '&g_011f4a68_arg1', '&FnvLightTypes::Light')

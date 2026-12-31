@@ -198,14 +198,6 @@ def port_light_colors(text, path):
     elif path == 'src/fallout_shared/tesobjectcell_rtti_variant.cpp':
         light = 'pkLightPtrCur->Modelloader_GetReferencedThis()'
         text = calls(text, light, light, (0, 1, 0), raw=True)
-    elif path == 'src/gamebryo2.2/corelibs/nianimation/nilightcolorcontroller.cpp':
-        text = edit(text, 'void __cdecl NiLight_SetAmbientColor();\n', '')
-        prefix = '((void(__thiscall*)(NiLight*, const NiPoint3&))NiLight_SetAmbientColor)(pOutput, '
-        text = edit(text, prefix + 'kClampedValues);', 'pOutput->SetAmbientColor(FnvLightRGB(kClampedValues));')
-        text = edit(text, prefix + '(const NiPoint3&)DAT_011f4998);', 'pOutput->SetAmbientColor(DAT_011f4998);')
-        text = edit(text, 'pOutput->SetEffectColor(DAT_011f4998);', 'pOutput->SetDiffuseColor(DAT_011f4998);')
-        text = edit(text, 'pOutput->SetEffectColor((const NiColor&)kClampedValues);',
-                    'pOutput->SetDiffuseColor(FnvLightRGB(kClampedValues));')
     else:
         return text
     return header + text
