@@ -17262,3 +17262,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   4963/0. 4001 CRT and 142 RTTI checks passed. Next: recover the
   mask reduction and the separate unloaded buffer read. No game yet.
   Link log SHA256: adc3034eaaa5882c061e7c6d04ddcf360e009b607765cd7525787917dfeee478.
+
+### 2026-12-31: Win32 save record ownership and reduction (vap279)
+
+* 00845880 owns a change word and a distinct buffer pointer. PC
+  008456C0 -> 00702220 deletes that buffer once. Share the record,
+  009A4250 lookup and 00853130 / 00844700 / 00405430 map methods;
+  0107ED68 and 0107ED88 agree on slots 1-4. Pool slots 5/6 pending.
+* All three 00841120 calls use the shared mask; 00840F70 updates it
+  in place. Revert dispatches 008439E0 then 008435A0. 0057B790 and
+  all six world reads in 0055C3E0 use 011DEA10; cell tests call
+  004511E0, water/attachment calls retain their private signatures.
+* Four units compiled. form_changes /Od and /O2 exercised 256 types,
+  both modes, 32 bits, absent/inactive/active cells, created and
+  buffered records, unlink and single free. The map pool is a fixture.
+  Armor, load buffers and save maps passed both modes. Strict relink
+  repeated after separating save and armor headers: same log hash.
+* 108275 -> 108246 names, 136020 -> 135976 mentions, 435 -> 429
+  startup, no new names or duplicates. 14 clean; eight 5070/0,
+  22 4963/0 unchanged; 4001 CRT and 142 RTTI checks passed. Next:
+  00849220 unloaded type and 00866390 payload. Still no game image.
+  Link log SHA256: 8a2fdf8f525967ac69a418f51a46d1842763f93729b6d8a713d7378e70c9df41.
