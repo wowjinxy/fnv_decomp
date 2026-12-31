@@ -1,0 +1,22 @@
+#include "fnv_win32_d3d9_loader.h"
+
+namespace FnvD3D9 {
+Module library = nullptr;
+Create9 create = nullptr;
+Create9Ex createEx = nullptr;
+}
+
+// @fnv 0x00e69410
+bool __cdecl InitD3D9CreateFunctions()
+{
+    if (FnvD3D9::create)
+        return true;
+    FnvD3D9::library = FnvD3D9::LoadLibraryA("D3D9.DLL");
+    if (!FnvD3D9::library)
+        return false;
+    FnvD3D9::createEx = reinterpret_cast<FnvD3D9::Create9Ex>(
+        FnvD3D9::GetProcAddress(FnvD3D9::library, "Direct3DCreate9Ex"));
+    FnvD3D9::create = reinterpret_cast<FnvD3D9::Create9>(
+        FnvD3D9::GetProcAddress(FnvD3D9::library, "Direct3DCreate9"));
+    return FnvD3D9::create != nullptr;
+}

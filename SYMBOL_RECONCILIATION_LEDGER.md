@@ -17001,3 +17001,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   no changed archive members; eight/combined 5,072/4,965, zero duplicates.
   Next: E69410 D3D9 loader, exports, and matching E6EC20 unload.
   Link log SHA256: 032bdb874c0e77910352863c3aaedaafcc81bb167b3c6e8f0a6293ac18b6ccdc.
+
+### 2026-12-31: Win32 D3D9 module and factory ownership (vap261)
+
+* E69410 resolves Direct3DCreate9Ex then Direct3DCreate9 in D3D9.DLL.
+  FDF0B0/AC/A8 verified as LoadLibraryA/GetProcAddress/FreeLibrary.
+  E69460 and E69A60 share the actual factories; the Ex out parameter is
+  an interface pointer, not an address of a create function. E6EC20
+  unloads after release and clears only 0126F0DC; as on PC it does not
+  clear 0126F0D4 or 0126F0E0. Don't use those values after shutdown.
+* Three rebuilt units. Win32 /Od and /O2 test_x86_d3d9_loader verified
+  all five function types against the SDK, exercised the Ex choice and
+  failed-Ex status with recording callbacks, and loaded the actual D3D9
+  factory, created/released IDirect3D9 and unloaded twice. The separate
+  display startup test also passed both ways. No device, frame or game
+  startup inferred. The actual device and cache globals are still open.
+* Strict 3,020 objects: 108,569 -> 108,557 unresolved, 136,409 -> 136,396
+  mentions, zero new names or duplicates. LNK1120 remains. Startup 463
+  -> 460. CRT, 141 RTTIs, standalone Gamebryo 14 passed. No new library
+  members; eight/combined probes unchanged 5,072/4,965 and no duplicates.
+  Next: E6EC20 cache at 0126F0E8, its E7BCD0 destructor and E69A60 user.
+  Link log SHA256: c06a64cb7af75301d4c9e946b167ec3235d5d3fbdfd4121dfd00d2e0fa69c511.
