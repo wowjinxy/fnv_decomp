@@ -18478,3 +18478,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   and combined probes unchanged at 5,049 and 4,941, zero duplicates.
   No full executable yet. Next: verify the world water factory.
   Link log SHA256: 0b3f206e8a443acf968ee62dbc33c2ca7741ba218e2e4f765580eb1684e28aea.
+
+### 2026-12-31: Win32 water root and noise paths (vap358b)
+
+* 4E7FF0 borrows the node at 011C7C28. 4E1783 allocates AC bytes via
+  AA13E0 and attaches through TES+0C, slot DC. 4E8000 removes children
+  via 4DEF90 before assigning null. Preserve all nine direct reads and
+  the original CRT owner. The incidental AnimIdle conversion still has
+  a provider in 0846; no blanket pointer substitution.
+* 4E869E and 4E8B9B leave the mesh size on the stack for 4E8160,
+  not the getter. Both objects pass group, root and size (ret 0Ch).
+  4E3F32 and 45A6D3 both call 4568C0 with four arguments. The name
+  and length reads go through 5800A0/580080, TESTexture at +64h,
+  string at +4, including empty fallback and FFFF length sentinel.
+* Rebuilt seven units. /Od and /O2: instrumented water-root ownership,
+  texture paths (including length 65541), world noise, terrain roots,
+  splatter and water geometry passed. No rendering claim.
+* Strict Win32 vs vap357b: 106,731 unresolved (-21, none added or
+  increased), 134,003 mentions, 305 startup blockers unchanged and
+  zero duplicates. 3,020 inputs. CRT checks and Gamebryo 14 passed;
+  Bethesda 8 and combined unchanged at 5,049 / 4,941, no duplicates.
+  Next: 4E1650 container construction and INI sources before connecting
+  CreateWorldWater. The independent game does not link yet.
+  Link log SHA256: e94e7a80ec5af6fc210702109b56bbf6fbc322c808edafbe56ae96c76cf1af34.

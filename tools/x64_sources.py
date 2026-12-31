@@ -81,6 +81,7 @@ from x86_world_callbacks import world_callbacks
 from x86_world_walk import world_walk
 from x86_world_filter import world_filter
 from x86_loaded_bound import loaded_bound
+from x86_water_root import water_root
 from x86_collision_triangles import collision_triangles
 from x86_system_callback import system_callback
 from x86_file_cache import file_cache
@@ -2139,6 +2140,7 @@ def port_source(source, relative, arch='x64'):
         result = world_walk(result, relative)
         result = world_filter(result, relative)
         result = loaded_bound(result, relative)
+        result = water_root(result, relative)
         result = sequence_helper(result, relative)
         result = text_keys(result, relative)
         result = light_types(result, relative)
