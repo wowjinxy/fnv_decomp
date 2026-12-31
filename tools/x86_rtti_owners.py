@@ -257,6 +257,20 @@ def bound_viewers(text, path):
             decl = '    void GetViewerStrings(NiViewerStringsArray*) override;\n'
             if suffix == 'Shape':
                 decl += '    const NiRTTI* GetRTTI() const override;\n'
+                # 010C2324 slots 35, 36, 43, 44 point to __purecall.
+                for sig in ('int GetShapeType()', 'float GetRadius() const',
+                            'int GetDebugGeomShapeSize()'):
+                    text = edit(text, f'    virtual {sig};', f'    virtual {sig} = 0;')
+                text = edit(text, '    virtual void vf43();', '    virtual int vf43() = 0;')
+            elif suffix == 'AABB':
+                # 00471840 / 004A7030. OBB inherits both.
+                decl += '    int vf43() override { return 24; }\n'
+                text = edit(text, '    virtual int GetDebugGeomShapeSize();',
+                            '    int GetDebugGeomShapeSize() override;')
+            elif suffix in ('Sphere', 'Capsule'):
+                # 009B3120 / 009CBB10. Keep slot 43 unnamed until its callers establish the units.
+                decl += ('    int vf43() override { return 2; }\n'
+                         '    int GetDebugGeomShapeSize() override { return 3; }\n')
             return edit(text, 'public:\n', 'public:\n' + decl)
     if path == 'src/fallout_shared/bgsprimitive.cpp':
         text = block(text, 'extern int BSMultiBoundOBB_ms_RTTI;', '// @fnv 0x00c365e0', '')

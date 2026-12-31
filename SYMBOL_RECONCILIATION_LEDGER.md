@@ -16765,3 +16765,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   or duplicates. Still LNK1120. Next: distinguish base pure slots
   from the concrete box, sphere and capsule methods.
   Link log SHA256: 0dc5ee5bbbe5d862432fac4bc987057b180858e8bc5b79e5196cc40f8959a552.
+
+### 2026-12-30: Win32 multibound slots 35, 36, 43, 44 (vap250)
+
+* 010C2324 points to EC60FA (__purecall) for each of these four
+  entries. Keep shape type/radius on the existing concrete owners.
+  Slot 43 returns an integer, not void. Leave its units unspecified.
+  AABB and OBB share 471840/4A7030 (24/36); sphere and capsule
+  share 9B3120/9CBB10 (2/3). Verified all six emitted method bodies
+  byte for byte, including the existing AABB size implementation.
+* Three objects rebuilt, no old function lost or code bytes changed.
+  Checked every relocation in the five shape tables: same positions,
+  changed targets limited to the four reviewed slots. /Od and /O2
+  passed the typed slot calls, base and derived viewer strings, and
+  inherited capsule behavior. No changed object in the 22 libraries:
+  5,089/4,982 unresolved for eight/combined, no duplicates; standalone
+  Gamebryo 14 clean, CRT and 141 RTTIs passed.
+* Strict Win32 3,020 inputs: 108,674 -> 108,670 unresolved names,
+  136,569 -> 136,562 mentions. Startup 481 -> 479 (slots 43/44).
+  No additions or duplicates. LNK1120, not runnable. Next: separately
+  audit slots 37-42, especially sphere classification and bound output.
+  Link log SHA256: acca6bdb278425e9e445557d0a607d34290ff44a994913665fe3ba8a571376d5.

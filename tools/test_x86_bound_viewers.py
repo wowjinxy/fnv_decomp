@@ -4,6 +4,13 @@ from test_x86_pair_map import check
 from x86_rtti_owners import MAIN
 
 
+def debug_slots(suffix):
+    header = source(f'include/BSMultiBound{suffix}.h')
+    rows = [line for line in header.splitlines() if 'vf43(' in line or 'GetDebugGeomShapeSize(' in line]
+    assert len(rows) == 2
+    return '\n'.join(rows)
+
+
 def run():
     meta = source('tools/x64/fnv_native_cell_bounds.inl')
     obj = source('tools/x64/fnv_native_niobject.inl')
@@ -33,6 +40,7 @@ struct NiObject {
 };
 const NiRTTI NiObject::ms_RTTI("NiObject", nullptr);
 struct BSMultiBoundShape : NiObject {
+''', debug_slots('Shape'), r'''
     int flags{};
     virtual bool BSMultiBoundSphere_QPointWithin(NiPoint3*);
     virtual void SetGridPosition(const NiPoint3&);
@@ -40,6 +48,7 @@ struct BSMultiBoundShape : NiObject {
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
 struct BSMultiBoundAABB : BSMultiBoundShape {
+''', debug_slots('AABB'), r'''
     NiPoint3 Center, HalfExtents;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
@@ -48,16 +57,19 @@ struct BSMultiBoundOBB : BSMultiBoundAABB {
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
 struct BSMultiBoundSphere : BSMultiBoundShape {
+''', debug_slots('Sphere'), r'''
     NiPoint3 Center;
     float Radius=4.5f;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
 struct BSMultiBoundCapsule : BSMultiBoundShape {
+''', debug_slots('Capsule'), r'''
     NiPoint3 PointA, PointB;
     float Radius=2.5f;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
 ''', *names,
+        method(source('src/fallout_shared/bgsprimitive.cpp'), 'int BSMultiBoundAABB::GetDebugGeomShapeSize('),
         method(meta, 'bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin('),
         method(meta, 'void BSMultiBoundShape::SetGridPosition('),
         method(viewer, 'char* NiViewerStrings_NiGetViewerString_Title('),
@@ -68,12 +80,21 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
         method(source(MAIN + 'console/nimatrix3.cpp'), 'char* NiMatrix3::GetViewerString('), r'''
 #include "fnv_win32_bound_viewers.inl"
 #include <initializer_list>
+#include <type_traits>
+static_assert(std::is_abstract_v<BSMultiBoundShape>);
+void checkSlots(BSMultiBoundShape& shape, int first, int second) {
+    assert(shape.vf43() == first && shape.GetDebugGeomShapeSize() == second);
+}
 void point(NiPoint3& p, float x) { p.x=x; p.y=x+1; p.z=x+2; }
-void expect(NiObject& shape, std::initializer_list<const char*> lines) {
+void expect(BSMultiBoundShape& shape, std::initializer_list<const char*> lines, bool baseOnly = false) {
     NiViewerStringsArray a;
     AppendViewerString(a, nullptr); // Leave an empty slot before the first line.
-    shape.GetViewerStrings(&a);
-    assert(shape.calls==1 && a.m_pBase[0]==nullptr);
+    const int before = shape.calls;
+    if (baseOnly)
+        shape.BSMultiBoundShape::GetViewerStrings(&a);
+    else
+        shape.GetViewerStrings(&a);
+    assert(shape.calls==before+1 && a.m_pBase[0]==nullptr);
     assert(a.m_usSize==lines.size()+1 && a.m_usESize==lines.size());
     unsigned i=1;
     for (auto line : lines) {
@@ -84,20 +105,23 @@ void expect(NiObject& shape, std::initializer_list<const char*> lines) {
     assert(!live);
 }
 int main() {
-    BSMultiBoundShape base;
-    assert(base.GetRTTI()==&cellShapeType);
-    expect(base,{});
     BSMultiBoundAABB box;
+    assert(box.BSMultiBoundShape::GetRTTI()==&cellShapeType);
+    expect(box,{},true);
+    checkSlots(box,24,36);
     point(box.Center,1); point(box.HalfExtents,4);
     expect(box,{"--- BSMultiBoundAABB ---","Center = (1,2,3)","Half Extents = (4,5,6)"});
     BSMultiBoundOBB obb;
+    checkSlots(obb,24,36);
     point(obb.Center,1); point(obb.HalfExtents,4);
     expect(obb,{"--- BSMultiBoundAABB ---","Center = (1,2,3)","Half Extents = (4,5,6)",
                 "--- BSMultiBoundOBB ---","Axis = ((1,2,3),(4,5,6),(7,8,9))"});
     BSMultiBoundSphere sphere;
+    checkSlots(sphere,2,3);
     point(sphere.Center,-1);
     expect(sphere,{"--- BSMultiBoundSphere ---","Center = (-1,0,1)","Radius = 4.5"});
     BSMultiBoundCapsule capsule;
+    checkSlots(capsule,2,3);
     point(capsule.PointA,-2); point(capsule.PointB,2);
     BSMultiBoundShape& shape = capsule;
     shape.flags = 31;
