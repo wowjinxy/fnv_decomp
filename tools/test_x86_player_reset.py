@@ -6,7 +6,7 @@ from test_x86_pair_map import check
 def run():
     text = source('src/fallout/misc/main.cpp')
     reset = method(text, 'void FUN_008774a0_shell::Main_PerformGameReset(')
-    revert = reset.index('DAT_011ddf38->RevertAllChanges();')
+    revert = reset.index('::g_BGSSaveLoadGame->RevertAllChanges();')
     init = reset.index('::FnvAI::InitPackageLocations();')
     assert revert < init < reset.index('DAT_011c3f2c->UpdateAutoCalcNPCs();')
     assert reset.count('::FnvAI::InitPackageLocations();') == 1

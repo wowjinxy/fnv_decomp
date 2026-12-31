@@ -19,6 +19,7 @@ bool MainWillQuit(const void* main) noexcept;
 bool MainWillReset(const void* main) noexcept;
 #ifdef _M_IX86
 void RequestMainMenu(void* main) noexcept;
+void ClearMainResetFlags(void* main) noexcept;
 #endif
 bool MainHasBackgroundSceneReference() noexcept;
 void SetMainActive(void* main, bool active) noexcept;

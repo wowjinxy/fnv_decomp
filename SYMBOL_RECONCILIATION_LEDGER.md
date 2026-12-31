@@ -17184,3 +17184,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   142 native RTTI checks passed. No executable yet. Continue on verified
   startup dependencies; the unrelated Main views remain separate.
   Link log SHA256: 0746999ec779e1078eff1c31a6c9c17b1dc4033bef66b4ec922070f225b099c5.
+
+### 2026-12-31: Win32 input polling and reset ownership (vap275)
+
+* 0086F390 calls the controls owner after reading frame time. Use the
+  player at 011DEA3C, retain virtual +22C, and gate on VATS mode +8,
+  strict positive timer +E18 (007D1360), Pip-Boy and menu 1001 state.
+  Keep the unimplemented 00A257C0 update explicit.
+* 008774A0 saves and clears Main +4 on this, then reads current Main for
+  008776E0 (+2/+5 clear) and again to restore +4. Reconnect the 011DDF38
+  save manager's bit-preserving 007D6BD0 and 0084A840. Verified original
+  call order, Win32 field assertions and unchanged player virtual offset.
+  /Od and /O2: 256 input combinations including unordered timer, four
+  reset cases with replacement Main, player reset and Main readers passed.
+* Strict link 108330 -> 108317 names and 136094 -> 136081 mentions, no
+  additions/duplicates. All 13 were startup stops. The real revert
+  implementation exposes 28 existing full-link names, verified in the
+  unchanged save object (1 direct, 26 RevertCurrentChanges, 1 ClearFormChanges).
+  Six-step count therefore 432 -> 447. Gamebryo 14 clean; eight 5070/0,
+  22 4963/0, neither object is a module member. 4001 initializers and 142
+  descriptors passed. Next: revert map iteration and record access.
+  Link log SHA256: 2e1a2c356b3f1d240cfdd8e38155787080bff3bc82b5c86514c9911a26321831.

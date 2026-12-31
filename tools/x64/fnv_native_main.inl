@@ -176,9 +176,16 @@ bool MainWillReset(const void* main) noexcept { return static_cast<const FUN_008
 #ifdef _M_IX86
 // 007d0b90 sets just the flag consumed by 00678ce0, not the quit flag.
 static_assert(offsetof(FUN_0086c160, exitToMainMenu) == 2);
+static_assert(offsetof(FUN_0086c160, b4) == 4 && offsetof(FUN_0086c160, b5) == 5);
 static_assert(offsetof(FUN_0086c160, arg1) == 8);
 static_assert(offsetof(FUN_0086c160, thread) == 0x10);
 void RequestMainMenu(void* main) noexcept { static_cast<FUN_0086c160*>(main)->exitToMainMenu = true; }
+// 008776e0 clears these in order; 008774a0 separately restores b4.
+void ClearMainResetFlags(void* main) noexcept {
+    auto* state = static_cast<FUN_0086c160*>(main);
+    state->exitToMainMenu = false;
+    state->b5 = false;
+}
 #endif
 void SetMainActive(void* main, bool active) noexcept { static_cast<FUN_0086c160*>(main)->active = active; }
 void RequestQuit(void* main) noexcept { static_cast<FUN_0086c160*>(main)->quitGame = true; }
