@@ -505,6 +505,7 @@ from x86_light_lifecycle import light_lifecycle
 from x86_light_controllers import light_controllers
 from x86_light_color_loader import light_color_loader
 from x86_material_color_loader import material_color_loader
+from x86_extra_controllers import extra_controllers
 from x86_range_node import range_node
 from x86_loading_query import loading_query
 from x86_save_manager import save_manager
@@ -2207,6 +2208,7 @@ def port_source(source, relative, arch='x64'):
         result = float_slots(result, relative)
         result = alpha_loader(result, relative)
         result = material_color_loader(result, relative)
+        result = extra_controllers(result, relative)
         result = uv_controller(result, relative)
         result = uv_data(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':

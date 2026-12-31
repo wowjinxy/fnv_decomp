@@ -18031,3 +18031,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero duplicates. Startup 338 -> 337 (NiMaterialColorController factory).
   Not runnable. Next: check the remaining extra-data controller factories.
   Link log SHA256: d320c992271c67e9ab5ab8a564f0b60ad644d557fd9355b24aa69d65a2cc8d68.
+
+### 2026-12-31: Win32 extra-data animation controller startup (vap338)
+
+* PC A4FAC0/A411F0 allocate 40h, A4F000/A4ECD0 allocate 48h. All use
+  A572A0. Replaced raw table writes and the void SDM signatures with real
+  loaders; five typed RTTI owners (FB5560, FB4D10, FB51A0, FB5160, FB5140).
+  A57240 rebinds a controller, not NiObjectNET. Use the borrowed lookup,
+  release the old cached object before storing and retaining its replacement.
+  A57380 uses a separate linear scan. Existing native lookup retains its own
+  mutex/search bounds; no claim of PC thread interleaving equivalence.
+* C312F0 copies the interned name, not the cache. A57150 remaps it after
+  cloning. The indexed classes serialize the index, not the computed ID.
+  Point3 independently reads/writes three unsigned indices and does NOT
+  consume the pre-0A010068 link used by the scalar and color loaders.
+  Preserved modifier loading and E8C820 (2,177 identical instruction bytes,
+  same relocations after comparing the compiler-local diagnostic literal).
+* All 10 units compiled. Four 59-slot tables and matching factory imports,
+  180 RTTI records + parents and CRT 10,926/6,925/4,001 verified. Both /Od
+  and /O2 passed isolated binding, streaming, clone, pose, indexed and
+  material/float/particle regressions. Win32 tile/scene suite passed.
+  No affected members in 22 libraries; Bethesda 5,049/0, combined 4,941/0,
+  Gamebryo 14 providers 0/0. Strict 3,020 objects: 107,179 -> 107,115
+  unresolved (-64, none added), 134,533 -> 134,481 mentions (including
+  +32 on eight existing controller slots), zero duplicates. Startup
+  337 -> 333, all four factory names gone. Not runnable. Next: check
+  transform/keyframe registration and the inherited controller slots.
+  Link log SHA256: 47bd810156b80c19f25ea75c6d428e922d5f76ed331404e93142f079cfbfeb5c.
