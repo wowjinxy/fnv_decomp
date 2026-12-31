@@ -1,12 +1,19 @@
 """Exercise the production Win32 converter slot, including reentrant observation."""
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
-from x86_converter import CONVERTER, SDM, RENDERER
+from x86_converter import CONVERTER, DEV, SDM, RENDERER
 
 
 def run():
     unit = source(CONVERTER)
-    assert 'fnv_00a76b60::AssignImageConverter(' in source(RENDERER)
+    assert 'fnv_00a76b60::AssignImageConverter(::CreateDevImageConverter());' in source(RENDERER)
+    dev = source(DEV)
+    check('converter_allocation', '\n'.join([
+        ALLOCATION,
+        method(dev, 'NiImageConverter* CreateDevImageConverter()'),
+        method(dev, 'void* NiDevImageConverter::DestroyIfFlagged('),
+        ALLOCATION_TEST,
+    ]))
     assert 'fnv_00a76b30::NiImageConverter__SDMShutdown();' in source(SDM)
     check('converter', '\n'.join([
         SETUP,
@@ -17,6 +24,57 @@ def run():
         TEST,
     ]))
 
+
+ALLOCATION = r'''
+#include <cassert>
+#include <cstring>
+#include <new>
+#include "NiMemObject.h"
+#include "fnv_win32_converter.h"
+class NiImageConverter {};
+static unsigned attempts, frees, constructions, cleanups;
+static bool fail, unwind;
+alignas(16) static unsigned char bytes[0xa00];
+class NiDevImageConverter : public NiImageConverter {
+public:
+    unsigned char known[0x99c];
+    void ProcessEntries_00a7aff0() { ++cleanups; }
+    void* DestroyIfFlagged(unsigned);
+};
+void* NiMemObject::operator new(size_t n) {
+    assert(n == sizeof(bytes));
+    ++attempts;
+    return fail ? nullptr : bytes;
+}
+void NiMemObject::operator delete(void* p, size_t n) {
+    assert(n == sizeof(bytes) && p == bytes);
+    ++frees;
+}
+NiDevImageConverter* __fastcall NiDevImageConverter_ctor(NiDevImageConverter* self) {
+    assert(static_cast<void*>(self) == bytes);
+    ++constructions;
+    if (unwind) throw 42;
+    return ::new (self) NiDevImageConverter;
+}
+'''
+
+ALLOCATION_TEST = r'''
+int main() {
+    memset(bytes, 0x73, sizeof(bytes));
+    fail = true;
+    assert(!CreateDevImageConverter() && attempts == 1 && !constructions && !frees);
+    fail = false;
+    unwind = true;
+    try { CreateDevImageConverter(); assert(false); }
+    catch (int e) { assert(e == 42 && frees == 1 && !cleanups); }
+    unwind = false;
+    auto* object = static_cast<NiDevImageConverter*>(CreateDevImageConverter());
+    assert(object && attempts == 3 && constructions == 2);
+    assert(object->DestroyIfFlagged(2) == object && frees == 1 && cleanups == 1);
+    assert(object->DestroyIfFlagged(1) == object && frees == 2 && cleanups == 2);
+    for (unsigned i = 0x99c; i < sizeof(bytes); ++i) assert(bytes[i] == 0x73);
+}
+'''
 
 SETUP = r'''
 #include <cassert>

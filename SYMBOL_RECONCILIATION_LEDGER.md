@@ -17129,3 +17129,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Seven rebuilt units; /Od and /O2 instrumented device lifetime and shader creation success/failure passed, as did creator startup/shutdown. No real GPU or in-game initialization claimed. Strict 3,020-object link: 108,425 -> 108,407 unresolved (-18, 19 fewer mentions), zero duplicates. Six-step startup 450 -> 449, no additions to any set. CRT 4,001, RTTI 141, 257 members unchanged. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
 * Next: inspect shader initialization and shutdown for remaining startup dependencies. Full link still ends in LNK1120.
   Link log SHA256: 18214b41137036ff453566f324fc0214933f29c5cac84d5f14c4c615cfe7d804.
+
+### 2026-12-31: Win32 renderer image converter transfer (vap270)
+
+* 004DAC7E allocates 0xA00 via AA13E0, calls A7B110 only on success, then assigns through A76B60 even on null. Replaced the private ShaderInitializer description with the existing NiDevImageConverter constructor entry. Its 0x99C described layout has the codec at +780 and list at +990; retain the full PC allocation and sized AA1460 release (A7B260), including failed construction cleanup. Confirmed BMP/TGA/DDS prepend order.
+* Four units compiled. Isolated /Od and /O2 tests passed for the real transfer and allocation wrappers with instrumented allocation/constructor boundaries: null, throw, size, delete flags and reentrant reference ownership. Not a complete converter instantiation or a startup test.
+* Strict 3,020-object link: 108,407 -> 108,404 (-3 names, -4 mentions), zero additions or duplicates. Six-step startup 449 -> 448: three ShaderInitializer names retired, exposing the existing A76650 base initializer and 0109D9C4 table. Both were already unresolved in vap269. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0. No changed unit in the 257 archive members. CRT 4,001 and RTTI 141 checks passed.
+* Next: A76650 calls the embedded NIF reader constructor A8AE50 at +80. Resolve its actual storage and lifetime before replacing either converter table. LNK1120 remains.
+  Link log SHA256: 80a4ff95e182a1e3d26b5e0cf4782e409f8184193178644330854c6f4ea25952.
