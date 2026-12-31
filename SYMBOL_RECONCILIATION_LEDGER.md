@@ -16887,3 +16887,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 473 -> 472. No additions or duplicates; still LNK1120.
   Next: examine ImageSpaceTexture access and rendered-texture ownership.
   Link log SHA256: df7acb87095e16e927061e1a1c060046cea6162df0a3d2e9767d1a5f6068dcff.
+
+### 2026-12-31: Win32 image-space texture getters and pool return (vap256)
+
+* Unit 179 uses ImageSpaceTexture instead of four incompatible local
+  layouts. BA3770 returns only rendered wrappers; BA3780 reads either
+  the raw texture or slot zero (004BC320), including missing targets.
+  BA39A0 clears borrowed state before handing the wrapper to the pool,
+  then BA38B0 releases the current pointer before clearing it and resetting
+  rendered/filter/clamp. Force-aniso and borrowed are not reset by clear.
+* Checked 33 calls in 14 routines across 13 caller objects against the PC
+  targets. Unrelated retained code bytes in 179 stayed unchanged. /Od
+  and /O2 image_texture and blur_entries passed, including a nested
+  return, null handoffs, slot selection and final release ordering.
+* BSShader rebuilt: 3,326 -> 3,319. Eight libraries 5,087 -> 5,080,
+  combined 4,980 -> 4,973. No additions, all 255 duplicate-free.
+  Standalone Gamebryo 14, CRT and 141 RTTIs passed. Strict 3,020 inputs:
+  108,641 -> 108,634 unresolved names; 136,513 -> 136,493 mentions;
+  startup 472 -> 469. No additions or duplicates. Still LNK1120.
+  Next: check adapted-light storage lifetime and texture initialization.
+  Link log SHA256: b0e6b69614e4973ef3046ac7ac9aad601527a6f683e14809881f5ca106dc498b.
