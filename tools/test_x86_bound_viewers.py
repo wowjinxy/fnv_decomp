@@ -7,8 +7,9 @@ from x86_rtti_owners import MAIN
 def debug_slots(suffix):
     header = source(f'include/BSMultiBound{suffix}.h')
     rows = [line for line in header.splitlines() if any(name in line for name in (
-        'vf43(', 'GetDebugGeomShapeSize(', 'CheckBound(const NiBound&)', 'GetNiBound(NiBound&)'))]
-    assert len(rows) == (2 if suffix == 'OBB' else 4)
+        'vf43(', 'GetDebugGeomShapeSize(', 'CheckBound(const NiBound&)', 'GetNiBound(NiBound&)',
+        'WithinFrustum(const NiFrustumPlanes&)'))]
+    assert len(rows) == (4 if suffix == 'OBB' else 6)
     return '\n'.join(rows)
 
 
@@ -26,6 +27,7 @@ def run():
 #include "fnv_native_viewer_strings.inl"
 #include "NiMatrix3.h"
 #include "NiBound.h"
+#include "NiFrustumPlanes.h"
 #include <limits>
 #include "NiViewerStrings.h"
 int live;
@@ -72,7 +74,8 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
     float Radius=2.5f;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
-''', *names, 'NiBound::NiBound() = default;',
+''', *names, 'NiBound::NiBound() = default;', 'const NiPoint3 NiPoint3::ZERO{};',
+        method(source(MAIN + 'niplane.cpp'), 'NiPlane::NiPlane()'),
         method(source('src/fallout_shared/bgsprimitive.cpp'), 'int BSMultiBoundAABB::GetDebugGeomShapeSize('),
         method(meta, 'bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin('),
         method(meta, 'void BSMultiBoundShape::SetGridPosition('),
@@ -84,6 +87,7 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
         method(source(MAIN + 'console/nimatrix3.cpp'), 'char* NiMatrix3::GetViewerString('), r'''
 #include "fnv_win32_bound_viewers.inl"
 #include "fnv_win32_bound_queries.inl"
+#include "fnv_win32_bound_frustum.inl"
 #include "ni_bound_queries_smoke.inl"
 #include <initializer_list>
 #include <type_traits>
@@ -112,6 +116,7 @@ void expect(BSMultiBoundShape& shape, std::initializer_list<const char*> lines, 
 }
 int main() {
     checkBoundQueries();
+    checkBoundFrustum();
     BSMultiBoundAABB box;
     assert(box.BSMultiBoundShape::GetRTTI()==&cellShapeType);
     expect(box,{},true);

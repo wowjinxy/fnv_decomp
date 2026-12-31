@@ -5,6 +5,11 @@
 #include "BSMultiBoundCapsule.h"
 #include "fnv_native_stream_bytes.h"
 #include <cmath>
+#if defined(_M_IX86)
+#include "NiFrustumPlanes.h"
+#include <cstring>
+#include <type_traits>
+#endif
 
 void AppendNativeViewerTitle(NiViewerStringsArray*, const NiRTTI&);
 
@@ -188,6 +193,18 @@ void BSMultiBoundNode::OnVisible(NiCullingProcess& culler)
         }
         else
         {
+#if defined(_M_IX86)
+            // The culler spells out this packet locally. Both PC paths pass
+            // its six planes and mask at +2C to slot 39, not the stricter 40.
+            using Packet = decltype(culler.m_kPlanes);
+            static_assert(offsetof(NiCullingProcess, m_kPlanes) == 0x2c);
+            static_assert(sizeof(Packet) == sizeof(NiFrustumPlanes));
+            static_assert(offsetof(Packet, m_uiActivePlaneMask) == 0x60);
+            static_assert(std::is_trivially_copyable_v<NiFrustumPlanes>);
+            NiFrustumPlanes planes;
+            std::memcpy(&planes, &culler.m_kPlanes, sizeof planes);
+            const bool visible = shape->WithinFrustum(planes);
+#else
             bool visible = true;
             if (auto* box = dynamic_cast<BSMultiBoundAABB*>(shape))
                 visible = NativeBox(*box).Visible(culler.m_kPlanes);
@@ -203,6 +220,7 @@ void BSMultiBoundNode::OnVisible(NiCullingProcess& culler)
                         visible = false;
                 }
             }
+#endif
             if (old != 4)
                 shape->flags = visible ? 1 : 2;
             if (!visible)

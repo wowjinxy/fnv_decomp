@@ -16808,3 +16808,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 479 -> 477. No additions or duplicates; still LNK1120.
   Next: slots 39 and 40, including inactive planes and tangent cases.
   Link log SHA256: 23fa665fe99372b03c2bc84f9034f962adfb3cc1fb91a6f50f94fda8ccd859ff.
+
+### 2026-12-30: Win32 multibound frustum queries (vap252)
+
+* Restored slots 39 and 40 for sphere C50210/C502A0, AABB C387F0/C38920,
+  OBB C36F20/C37050 and capsule C61230/C61240. The base slots are pure.
+  C46F60 dispatches +9C in both paths. Keep the culler's six planes and
+  mask at +2C separate from its cached result; no writes to the plane packet.
+  4B6100 rounds the sphere projection before subtracting the plane constant;
+  49DA80 subtracts before rounding. Flat boxes skip even corners only for 39.
+* All five Win32 objects compiled. Checked all five tables (only the two
+  intended entries changed), eight ret 4 routines and OnVisible +9C.
+  Retired the disconnected local shape copies and private math references.
+  /Od and /O2 passed including active bits 0/5, high bits, external and
+  internal tangency, zero radius, rotated/flat boxes, rounding and no writes.
+* Strict 3,020-input link: 108,667 -> 108,653 unresolved names, 136,553 ->
+  136,535 mentions, startup 477 -> 475, no additions or duplicates. Still
+  LNK1120. Gamebryo 14 clean; CRT and 141 RTTIs passed. No changed library
+  members; 8/22 probes 5,089/4,982 unresolved and no duplicates.
+  Next: check debug output slot 42 and its six arguments against PC callers.
+  Link log SHA256: def3c03340276c6247938a8e969e74adc392e9f7ceaf9a166d9f85211d88ea63.

@@ -63,3 +63,72 @@ static void checkBoundQueries()
     rotated.HalfExtents.x = 0.75f;
     assert(rotated.CheckBound(target) == 2);
 }
+
+static void checkBoundFrustum()
+{
+    BSMultiBoundAABB box;
+    BSMultiBoundOBB obb;
+    BSMultiBoundSphere sphere;
+    BSMultiBoundCapsule capsule;
+    coordinates(box.Center, 10, 20, 30);
+    coordinates(box.HalfExtents, 3, 4, 0);
+    obb.Center = sphere.Center = box.Center;
+    obb.HalfExtents = box.HalfExtents;
+    const float turn[3][3] = {{0,-1,0},{1,0,0},{0,0,1}};
+    std::memcpy(obb.axis, turn, sizeof turn);
+    sphere.Radius = 3;
+    NiFrustumPlanes planes;
+    planes.m_uiActivePlanes = ~63u;
+    auto& left = planes.m_akCullingPlanes[5];
+    left.m_kNormal = 1;
+    left.m_fConstant = 100;
+    auto check = [&](BSMultiBoundShape& shape, bool some, bool all) {
+        const auto saved = planes;
+        assert(shape.WithinFrustum(planes) == some);
+        assert(shape.CompletelyWithinFrustum(planes) == all);
+        assert(!std::memcmp(&planes, &saved, sizeof planes));
+    };
+    check(sphere, true, true);
+    check(box, true, true);
+    check(obb, true, true);
+    check(capsule, false, false);
+    planes.m_uiActivePlanes |= 32;
+    check(sphere, false, false);
+    check(box, false, false);
+    left.m_fConstant = 13;
+    check(sphere, false, false); // external tangent
+    check(box, true, false);    // on-plane corners are not negative
+    left.m_fConstant = 14;
+    check(box, false, false);
+    check(obb, true, false);
+    left.m_fConstant = 7;
+    check(sphere, true, true);   // internal tangent
+    check(box, true, true);
+    check(obb, true, false);
+    left.m_fConstant = 10;
+    check(sphere, true, false);
+    sphere.Radius = 0;
+    check(sphere, false, false);
+    check(capsule, false, false);
+    auto& nearPlane = planes.m_akCullingPlanes[0];
+    nearPlane.z = 1;
+    nearPlane.m_fConstant = 31;
+    planes.m_uiActivePlanes = 33;
+    check(box, false, false);
+    box.HalfExtents.z = 1;
+    check(box, true, false);
+    nearPlane.m_fConstant = 29;
+    check(box, true, false); // outside the other plane
+    planes.m_uiActivePlanes = 1;
+    check(box, true, true);
+    // PC box classification subtracts before rounding. The rounded dot for
+    // the sphere is exactly 1, whereas the corner distance is -2^-26.
+    coordinates(box.Center, 1, -0x1p-26f, 0);
+    coordinates(box.HalfExtents, 0, 0, 0);
+    sphere.Center = box.Center;
+    sphere.Radius = 0x1p-27f;
+    nearPlane.m_kNormal = nearPlane.y = nearPlane.m_fConstant = 1;
+    nearPlane.z = 0;
+    check(box, false, false);
+    check(sphere, true, false);
+}
