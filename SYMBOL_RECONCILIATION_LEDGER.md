@@ -16348,3 +16348,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   loaders, no additions). Still LNK1120. Switch traversal slots
   35, 41-43 and 47 still inherit parent behavior; check next.
   Link log SHA256: 2a6b293d18aba63289721c55cdb8180e4933efcdc8f37009587bd581aa789953.
+
+### 2026-12-30: Win32 switch update passes (vap231)
+
+* Verified switch and LOD vtable slots 35, 41-43 and 47. Implement
+  controller, full, selective, rigid and bound dispatch. PC A94040,
+  A94130 and A94220 pass flags unchanged to the active child (only
+  the parent fallback propagates bit 0). A94300 re-reads selection
+  after controller callbacks. A93F90 clears only the radius when
+  empty. Reuse both NiNode parent entries with typed child reads.
+* Eight units rebuilt. Scene /Od and /O2 passed callback reselection,
+  revision re-read vs original child bound, controller byte restore,
+  sparse and unselected cases and all-child rigid/controller paths.
+  BSShader and combined 8 + 14 sets unchanged, 255 combinations
+  duplicate-free. Gamebryo 14, CRT, 130 descriptors and both 3,020
+  input lists passed.
+* Strict vs vap230: 109,038 -> 109,032 missing (-6, none added),
+  137,000 mentions, zero duplicates. Same 495 startup blockers.
+  Still LNK1120. Next: review remaining NiMainSDM registrations.
+  Link log SHA256: 492334e0433952362d19f367adfd7cf2d04f9b108d747f1bd1d3753f2c1235fe.

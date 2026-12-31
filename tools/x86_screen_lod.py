@@ -46,6 +46,9 @@ def screen_lod(text, path):
     }
 
 ''')
+    if path == 'src/gamebryo2.2/corelibs/nimain/ninode.cpp':
+        return block(text, '// @fnv 0x00a5e1f0', 'namespace fnv_00a5e5b0 {',
+                     '#include "fnv_win32_node_traversal.inl"\n\n')
     if path == 'include/NiSwitchNode.h':
         text = edit(text, 'template <> unsigned int NiTArray<unsigned int, NiTMallocInterface<unsigned int> >'
                     '::RemoveAt(unsigned int uiIndex) throw();',
@@ -56,6 +59,11 @@ def screen_lod(text, path):
     NiObject* MakeClone(CloningProcess&) override;
     void CopySwitchMembers(NiSwitchNode*, CloningProcess&);
     void OnVisible(NiCullingProcess&) override;
+    void UpdateControllers(NiUpdateData&) override;
+    void UpdateDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateSelectedDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateRigidDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateWorldBound() override;
     NiAVObject* GetActiveChild() const;
     void AttachChildInAvailableSlot(NiAVObject*, bool) override;
     void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
@@ -78,15 +86,15 @@ def screen_lod(text, path):
                      'extern unsigned char DAT_011f4380;', '#include "fnv_win32_switch_identity.inl"\n\n')
         text = block(text, 'template <class T> inline void BA94570BinaryStreamLoad(',
                      'class SwitchNodeUpdate : public NiSwitchNode', '#include "fnv_win32_switch_stream.inl"\n\n')
-        text = block(text, 'extern unsigned char DAT_011f4380;', 'struct NiNodeHack', '')
-        text = block(text, 'namespace fnv_00a94500 {', '__declspec(nothrow) inline void IncChildRefCount(', '')
-        text = block(text, 'struct SwitchChildB10050 : NiAVObject', '// 0x00a93f90 copies NiAVObject', '')
+        text = block(text, 'extern unsigned char DAT_011f4380;', '__declspec(nothrow) inline void IncChildRefCount(', '')
+        text = block(text, 'struct SwitchChildB10050 : NiAVObject', 'void* __cdecl NiMalloc(unsigned int uiSize)',
+                     '#include "fnv_win32_switch_updates.inl"\n\n')
         text = block(text, 'void* __cdecl Object_DispatchCommandFour(unsigned int);',
                      '#include "fnv_win32_switch_stream.inl"',
                      'inline NiUpdateData::NiUpdateData() {}\n#include "fnv_win32_switch_clone.inl"\n\n')
         if not text.rstrip().endswith('A946SaveBinary(kStream, node->m_iIndex);\n}'):
             raise ValueError('Review NiSwitchNode writer')
-        return text[:text.index('template <class T> inline void A946BinaryStreamSave(')]
+        return text[:text.index('class SwitchNodeUpdate : public NiSwitchNode')]
     if path == 'include/NiLODNode.h':
         text = edit(text, '    NiLODNode();', '    NiLODNode();\n    static const NiRTTI ms_kRTTI;')
         text = block(text, '    bool __thiscall NiBSPNode_RegisterStreamables(',

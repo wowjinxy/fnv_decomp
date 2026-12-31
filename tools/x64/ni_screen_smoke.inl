@@ -8,6 +8,11 @@ public:
     NiObject* MakeClone(CloningProcess&) override;
     void CopySwitchMembers(NiSwitchNode*, CloningProcess&);
     void OnVisible(NiCullingProcess&) override;
+    void UpdateControllers(NiUpdateData&) override;
+    void UpdateDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateSelectedDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateRigidDownwardPass(NiUpdateData&, unsigned) override;
+    void UpdateWorldBound() override;
     NiAVObject* GetActiveChild() const;
     void AttachChildInAvailableSlot(NiAVObject*, bool) override;
     void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
@@ -64,8 +69,116 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "fnv_win32_lod_identity.inl"
 #include "fnv_win32_switch_clone.inl"
 #include "fnv_win32_lod_clone.inl"
+#include "fnv_win32_node_traversal.inl"
+#include "fnv_win32_switch_updates.inl"
 
 namespace {
+void checkSwitchTraversal()
+{
+    struct Switch : NiSwitchNode {
+        ControllerTrace trace;
+        void UpdateWorldData(NiUpdateData& data) override { trace.record('W', data); }
+    } node;
+    struct Controller : NiTimeController {
+        Switch* node;
+        int next = -1;
+        void Update(NiUpdateData& data) override {
+            node->trace.record('C', data);
+            if (next >= 0)
+                node->m_iIndex = next;
+        }
+    };
+    auto* controller = new Controller;
+    controller->node = &node;
+    controller->IncRefCount();
+    node.m_spControllers = controller;
+    struct Child : NiAVObject {
+        unsigned expected = 8;
+        char id;
+        bool redirect = false;
+        void record(char event, NiUpdateData& data, unsigned flags) {
+            auto* root = static_cast<Switch*>(m_pkParent);
+            assert(flags == expected && data.pad1 == root->trace.before.pad1);
+            root->trace.events += event;
+            if (redirect) {
+                root->m_iIndex = 0;
+                root->m_uiRevID = 77;
+            }
+        }
+        void UpdateControllers(NiUpdateData& d) override { record(id, d, expected); }
+        void UpdateDownwardPass(NiUpdateData& d, unsigned f) override { record('F', d, f); }
+        void UpdateSelectedDownwardPass(NiUpdateData& d, unsigned f) override { record('S', d, f); }
+        void UpdateRigidDownwardPass(NiUpdateData& d, unsigned f) override { record('R', d, f); }
+    };
+    auto* first = new Child;
+    auto* last = new Child;
+    first->id = 'A';
+    last->id = 'B';
+    node.ReplaceNthObject(0, first);
+    node.ReplaceNthObject(2, last);
+    node.EnsureWorldBound();
+    last->EnsureWorldBound();
+    last->GetBoundingVolume().m_kCenter.Set(4, 5, 6);
+    last->GetBoundingVolume().m_fRadius = 7;
+    auto& bound = node.GetBoundingVolume();
+    auto& trace = node.trace;
+    NiAVObject& root = node;
+    node.m_usFlags = 0xab01;
+    node.m_uFlags = 9;
+    node.m_iIndex = -1;
+    trace.begin(1, 0, 1);
+    root.UpdateControllers(trace.data);
+    trace.expect("");
+    node.m_iIndex = 0;
+    controller->next = 2;
+    root.UpdateControllers(trace.data);
+    trace.expect("CB");
+    controller->next = -1;
+    trace.begin(1, 0, 1);
+    root.UpdateDownwardPass(trace.data, 8);
+    trace.expect("CWF");
+    assert(node.m_usFlags == 0xab03 && node.m_uiRevID == 2 && node.m_fSavedTime == 3.5f);
+    assert(node.m_kChildRevID.m_pBase[2] == 2 && bound.m_kCenter.y == 5 && bound.m_fRadius == 7);
+    for (unsigned flags : {0u, 2u, 18u}) {
+        last->m_uFlags = flags;
+        trace.begin(0x5a, 1, 1);
+        root.UpdateSelectedDownwardPass(trace.data, 8);
+        trace.expect(flags == 0 ? "CW" : flags == 2 ? "CWS" : "CWR");
+        assert(node.m_kChildRevID.m_pBase[2] == node.m_uiRevID);
+        trace.begin(0, 1, 1);
+        root.UpdateRigidDownwardPass(trace.data, 8);
+        trace.expect(flags ? "CWR" : "CW");
+    }
+    last->redirect = true;
+    trace.begin(0, 0, 0);
+    root.UpdateDownwardPass(trace.data, 8);
+    trace.expect("WF");
+    assert(node.m_usFlags == 0xab01 && node.m_kChildRevID.m_pBase[0] == 77);
+    assert(bound.m_fRadius == 7 && node.m_iIndex == 0);
+    last->redirect = false;
+    node.m_iIndex = 1;
+    trace.begin(0, 0, 0);
+    root.UpdateDownwardPass(trace.data, 8);
+    trace.expect("W");
+    assert(node.m_uiRevID == 78 && bound.m_fRadius == 7);
+    root.UpdateWorldBound();
+    assert(!bound.m_fRadius && bound.m_kCenter.x == 4);
+    node.m_iIndex = 2;
+    root.UpdateWorldBound();
+    assert(bound.m_fRadius == 7);
+    node.m_usFlags = 0;
+    trace.begin(0, 0, 0);
+    root.UpdateControllers(trace.data);
+    trace.expect("CAB");
+    first->m_uFlags = 2;
+    first->expected = last->expected = 9;
+    node.m_uFlags = 5;
+    trace.begin(1, 0, 0);
+    root.UpdateRigidDownwardPass(trace.data, 8);
+    trace.expect("CWRR");
+    assert(node.m_uiRevID == 78);
+}
+
 void checkLODVisibility()
 {
     struct Level : NiScreenLODData {
@@ -532,6 +645,7 @@ void checkScreenLOD()
     checkLODIdentity();
     checkSwitchFactories();
     checkLODVisibility();
+    checkSwitchTraversal();
     checkSwitchChildren();
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);
