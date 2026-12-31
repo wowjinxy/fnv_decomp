@@ -17205,3 +17205,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0, neither object is a module member. 4001 initializers and 142
   descriptors passed. Next: revert map iteration and record access.
   Link log SHA256: 2e1a2c356b3f1d240cfdd8e38155787080bff3bc82b5c86514c9911a26321831.
+
+### 2026-12-31: Win32 save maps and form reads (vap276)
+
+* 0084A5B0 uses the actor queue at +34h, not the file-reconstruction
+  map. Use 004B9BA0/006B7F20 with Actor* values and 00438AF0 drain
+  (unlink before virtual clear/delete). Checked 00849A50's repeated
+  key/value and 0084A580's ID against 00844700/00405430. Reuse existing
+  map methods without instantiating a new allocator or table owner.
+* 0595 now makes seven 004839C0 lookups, twelve 00401170 type reads
+  and six 011DEA10 world reads against shared definitions. COFF kept
+  old exports, only queued actor drain changed existing code bytes,
+  eight template bodies emitted. Win32 save_maps /Od and /O2 passed:
+  empty and repeated drain, selective package initialization, colliding
+  keys, replace/erase/iteration and unlink/clear/release order.
+* Strict names 108317 -> 108299; mentions 136081 -> 136054; startup
+  447 -> 441 (six of the 28 revert dependencies resolved), no additions
+  or duplicates. All library members unchanged: 14 clean, eight 5070/0,
+  22 4963/0; 4001 CRT and 142 RTTI checks passed. Next: 0084C270 history
+  cleanup and 00848E70's record and buffer types; game still unlinked.
+  Link log SHA256: a7a0b466d497e920fbfc8a888c337596a6f4d985212fd343e89959a075c44f81.
