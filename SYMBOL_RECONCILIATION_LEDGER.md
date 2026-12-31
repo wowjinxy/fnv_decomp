@@ -16956,3 +16956,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: E93E70 calls E93D80. Check creator map ownership vs NiShader
   declarations and distinguish shader program factory storage at 0126FA10.
   Link log SHA256: 9a2645f54305858dfa8a2a1992111b77c6cd2fe0405ae1efad00ec1be36e8fcd.
+
+### 2026-12-31: Win32 DX9 shader program creator registry (vap259)
+
+* E93D80/E93DF0 own the 37-bucket, copying NiTStringPointerMap at
+  0126FA14 (not factory 0126FA10). The native type and all seven virtual
+  slots agree with 010F0F50. Use the Gamebryo pointer pool for nodes and
+  Ni raw storage for keys and buckets. Replacing a copied key keeps it;
+  borrowed keys follow A64310. No change of owner for NiShader insertion.
+* E93E70, E932F0 and E93260 share the registry: fold before hashing,
+  split the extension using the PC buffer sizes, advance before erasing
+  each alias. Zero-initialize lookup scratch for the bare-name fallback
+  when the CRT writes just a terminator. E933D0 drains before deletion.
+  The generic GetAt also serves the cache read (A53C30, E9303F/E9307F);
+  the separately typed stream lookup has the same 32-bit read contract.
+* Five units compiled. test_x86_creator_map (native allocator, pool and
+  global delete), test_x86_shader_creators and test_x86_shader_maps passed
+  /Od and /O2, including collisions, key ownership, and repeat setup.
+  No renderer/device test; creator vtables remain unresolved.
+* Strict 3,020 objects: 108,603 -> 108,577 unresolved, 136,449 -> 136,418
+  mentions; startup 465 -> 459, zero additions or duplicates, LNK1120.
+  CRT, 141 RTTIs, Gamebryo 14 passed. No changed library members;
+  eight/combined 5,072/4,965 unresolved, zero duplicates.
+  Next: E91D50 format list shared by E91DC0, E69A60 and E6EC20.
+  Link log SHA256: 95cc74de26df6cf0b46dbd4422e2cdf9b67dfb6bdb3c761d0f12bad2985a6399.

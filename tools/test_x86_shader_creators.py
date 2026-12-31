@@ -24,6 +24,7 @@ SETUP = r'''
 #include "fnv_win32_shader_creators.h"
 #include <cassert>
 #include <cstring>
+void NiD3DShaderProgramFactory__SDMInit() {}
 static int keys, registrations, retired, releases, starts, stops;
 static bool empty, detach;
 static int DAT_010f0ac0, DAT_010f0af4;
@@ -69,7 +70,6 @@ void AddKeyToList(int k) {
     assert(DAT_0126fa00 && keys < 5 && order[keys++] == k);
 }
 void NiD3DShaderDeclaration__SDMInit() {}
-void NiD3DShaderProgramFactory__SDMInit() {}
 }
 void NiD3DRenderStateGroup_InitializePools() {}
 void NiD3DTextureStageGroup_InitializePools() {}
