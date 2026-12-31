@@ -2,6 +2,7 @@
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_d3d9_loader import RENDERER, STATE, DECLS
+from x86_d3d9_interface import GETTER, PASS
 
 
 def run():
@@ -18,7 +19,6 @@ static_assert(std::is_same_v<decltype(&::GetProcAddress), decltype(&FnvD3D9::Get
 static_assert(std::is_same_v<decltype(&::LoadLibraryA), decltype(&FnvD3D9::LoadLibraryA)>);
 static_assert(std::is_same_v<decltype(&::FreeLibrary), decltype(&FnvD3D9::FreeLibrary)>);
 
-DepthDevice* DAT_0126f0d8;
 bool DAT_0126f0d0;
 namespace FnvDX9 {
     static int reports;
@@ -42,17 +42,19 @@ static long __stdcall available(unsigned sdk, IDirect3D9Ex** p) {
     *p = reinterpret_cast<IDirect3D9Ex*>(&extended);
     return S_OK;
 }
-static IDirect3D9* g_pkE6EC20Device;
-struct Cache { ~Cache() { assert(!g_pkE6EC20Device); } };
+using E6EC20Device = IDirect3D9;
+struct Cache { ~Cache() { assert(!FnvD3D9::api); } };
 static Cache* g_pkE6EC20Cache;
 static struct List {
     void RemoveAll() {
-        assert(!g_pkE6EC20Device && !g_pkE6EC20Cache && !FnvD3D9::create);
+        assert(!FnvD3D9::api && !g_pkE6EC20Cache && !FnvD3D9::create);
         ++clears;
     }
 } g_adapterFormats;
 ''',
         method(source(STATE), 'unsigned int ShaderPassRenderer::NiXenonRenderer_CreateDirect3D9('),
+        method(source(GETTER), 'unsigned int __cdecl NiDX9Renderer_GetDirect3D()\n{'),
+        method(source(PASS), 'inline IDirect3D9* GetDepthD3D()\n{'),
         method(source(RENDERER), 'void ShutdownE6EC20()\n{'),
         r'''
 int main() {
@@ -62,13 +64,15 @@ int main() {
     createEx = &unavailable;
     assert(start(1) == ~0u && extended == 1 && plain == 1 && !DAT_0126f0d0);
     assert(start(1) == 0 && extended == 1 && plain == 1);
-    DAT_0126f0d8 = nullptr;
+    assert(api == reinterpret_cast<IDirect3D9*>(&plain) && GetDepthD3D() == api);
+    api = nullptr;
     createEx = &available;
     assert(start(0x100) == 0 && extended == 1 && plain == 2);
-    DAT_0126f0d8 = nullptr;
+    api = nullptr;
     assert(start(1) == 0 && extended == 2 && plain == 2 && DAT_0126f0d0);
     assert(FnvDX9::reports == 4);
-    DAT_0126f0d8 = nullptr;
+    assert(GetDepthD3D() == reinterpret_cast<IDirect3D9*>(&extended));
+    api = nullptr;
     create = nullptr;
     createEx = nullptr;
 
@@ -82,10 +86,12 @@ int main() {
         assert(reinterpret_cast<FARPROC>(regular) == ::GetProcAddress(dll, "Direct3DCreate9"));
         assert(reinterpret_cast<FARPROC>(optional) == ::GetProcAddress(dll, "Direct3DCreate9Ex"));
         assert(InitD3D9CreateFunctions() && dll == library && regular == create && optional == createEx);
-        g_pkE6EC20Device = regular(D3D_SDK_VERSION);
-        assert(g_pkE6EC20Device);
+        assert(start(0) == 0 && api && api == GetDepthD3D());
+        assert(NiDX9Renderer_GetDirect3D() == reinterpret_cast<unsigned>(api));
+        assert(start(0) == 0 && FnvDX9::reports == 5 + pass);
         g_pkE6EC20Cache = new Cache;
         ShutdownE6EC20();
+        assert(!GetDepthD3D() && !NiDX9Renderer_GetDirect3D());
         assert(!create && createEx == optional && library == dll && clears == pass + 1);
     }
 }

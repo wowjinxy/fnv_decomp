@@ -190,6 +190,7 @@ from x86_shader_creators import shader_creators
 from x86_creator_map import creator_map
 from x86_adapter_formats import adapter_formats
 from x86_d3d9_loader import d3d9_loader
+from x86_d3d9_interface import d3d9_interface
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
@@ -2090,6 +2091,7 @@ def port_source(source, relative, arch='x64'):
         result = creator_map(result, relative)
         result = adapter_formats(result, relative)
         result = d3d9_loader(result, relative)
+        result = d3d9_interface(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

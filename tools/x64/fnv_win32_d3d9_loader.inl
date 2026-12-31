@@ -2,6 +2,7 @@
 
 namespace FnvD3D9 {
 Module library = nullptr;
+IDirect3D9* api = nullptr;
 Create9 create = nullptr;
 Create9Ex createEx = nullptr;
 }

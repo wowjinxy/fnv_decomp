@@ -17022,3 +17022,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   members; eight/combined probes unchanged 5,072/4,965 and no duplicates.
   Next: E6EC20 cache at 0126F0E8, its E7BCD0 destructor and E69A60 user.
   Link log SHA256: c06a64cb7af75301d4c9e946b167ec3235d5d3fbdfd4121dfd00d2e0fa69c511.
+
+### 2026-12-31: Win32 shared Direct3D interface (vap262)
+
+* E69460 stores the D3D9 or 9Ex interface (not the rendering device)
+  at 0126F0D8. E6EC20 releases it through +8, then clears the same slot.
+  Verified all 17 PC references in twelve routines including 4DC040,
+  E6C690 (+14), E6BF50 (+2C), E6F260 (+30), E72E60 (+40/+50) and
+  E68EF0/E6DFC0/E7CF50/E7D9D0/E8ABF0 (+28). Retain their local views.
+* Nine updated Win32 objects: 1,400 matching code bodies, 28 references
+  in 12 routines retargeted from six externals to one owner, excluding
+  generated string labels and TU-local namespace suffixes. /Od and /O2
+  loader, display and creator tests passed. The real D3D9 object from
+  the ordinary path is visible through both getters and released before
+  the cache, with both getters null afterwards. No game frame tested.
+* Strict 3,020 objects: 108,557 -> 108,551 names, 136,396 -> 136,386
+  mentions, startup 460 -> 459. No additions or duplicates; LNK1120
+  remains. CRT, 141 RTTIs, standalone Gamebryo 14 passed. No changed
+  library members; eight/combined 5,072/4,965 unresolved, no duplicates.
+  Next: 0126F0E8 descriptor owner and E7BCD0 sparse adapter cleanup.
+  E7BB50 drains refresh lists before freeing 0x1C mode records and
+  both 0x144 stages; verify the full chain before replacing local types.
+  Link log SHA256: cceb51e426f36515213860bb5bd23159cf4ae2f91b785352a14cc5bc91898026.

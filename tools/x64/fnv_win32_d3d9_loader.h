@@ -11,6 +11,7 @@ using Proc = int (__stdcall*)();
 using Create9 = IDirect3D9* (__stdcall*)(unsigned);
 using Create9Ex = long (__stdcall*)(unsigned, IDirect3D9Ex**);
 extern Module library;   // 0126F0D4
+extern IDirect3D9* api;  // 0126F0D8: D3D9 or the base interface of 9Ex
 extern Create9 create;   // 0126F0DC
 extern Create9Ex createEx; // 0126F0E0
 extern "C" __declspec(dllimport) Module __stdcall LoadLibraryA(const char*);
