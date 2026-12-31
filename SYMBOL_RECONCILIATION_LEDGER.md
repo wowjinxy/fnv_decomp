@@ -16828,3 +16828,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   members; 8/22 probes 5,089/4,982 unresolved and no duplicates.
   Next: check debug output slot 42 and its six arguments against PC callers.
   Link log SHA256: def3c03340276c6247938a8e969e74adc392e9f7ceaf9a166d9f85211d88ea63.
+
+### 2026-12-31: Win32 multibound debug geometry (vap253)
+
+* PC slot 42: C38B00/C37150 write NiLines and NiTriShape, using the
+  caller's face color, white edges (011A9BE0), and the same 24 edge / 36
+  face corner indices. Checked 011A946C unit axes, world-to-local subtraction
+  and A7B850 triangle list access. C50370 and C61260 return without writes.
+  Only the Win32 generator replaces the detached debug shells.
+* All five objects built with data layout checks; only slot 42 changed in
+  the five tables. Four ret 18h implementations, all other surviving
+  function bytes unchanged. /Od and /O2 tests passed for translated and
+  rotated boxes, colors, flags, winding, indices, buffer ends and both
+  no-write paths. The fixtures are not a renderer or a game startup test.
+* Strict 3,020 inputs: 108,653 -> 108,643 unresolved, 136,535 -> 136,523
+  mentions, 475 -> 474 startup. No new names or duplicates; still LNK1120.
+  Gamebryo 14 clean; CRT and 141 RTTIs passed. No affected library
+  members, 8/22 probes 5,089/4,982 unresolved with no duplicates.
+  Next: reconcile the concrete shape-vs-shape methods at slot 37.
+  Link log SHA256: 7e2fbd3ab1077d0e625136ca0c936dd8f9cd7d456a36b7cde11e54ebd76b3c36.

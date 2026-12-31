@@ -132,3 +132,64 @@ static void checkBoundFrustum()
     check(box, false, false);
     check(sphere, true, false);
 }
+
+static void checkBoundGeometry()
+{
+    NiPoint3 vertices[62];
+    NiColorA colors[62];
+    unsigned char flags[25];
+    unsigned short indices[37];
+    NiLinesData wire{{vertices, colors}, flags};
+    NiTriShapeData mesh{{vertices + 25, colors + 25}, indices};
+    NiLines lines;
+    NiTriShape shape;
+    lines.m_spModelData.m_pObject = &wire;
+    shape.m_spModelData.m_pObject = &mesh;
+    BSMultiBoundAABB box;
+    BSMultiBoundOBB obb;
+    BSMultiBoundSphere sphere;
+    BSMultiBoundCapsule capsule;
+    coordinates(box.Center, 9, -4, 17);
+    coordinates(box.HalfExtents, 2, 3, 5);
+    obb.Center = box.Center;
+    obb.HalfExtents = box.HalfExtents;
+    const float turn[3][3] = {{0,-1,0},{1,0,0},{0,0,1}};
+    std::memcpy(obb.axis, turn, sizeof turn);
+    NiColorA tint(0.25f, 0.5f, 0.75f, 0.125f);
+    const char edges[] = "010213324546577604152637";
+    const char faces[] = "231210576564726732405501604620371751";
+    for (BSMultiBoundShape* target : std::initializer_list<BSMultiBoundShape*>{&box, &obb}) {
+        for (auto& v : vertices) coordinates(v, 91, 92, 93);
+        for (auto& c : colors) c = NiColorA(4,3,2,1);
+        for (auto& f : flags) f = 0xfe;
+        for (auto& n : indices) n = 0xfefe;
+        coordinates(lines.m_kLocal.m_Translate, 0, 0, 0);
+        coordinates(shape.m_kLocal.m_Translate, 0, 0, 0);
+        target->MakeDebugGeom(&lines, &shape, tint);
+        for (auto p : {lines.m_kLocal.m_Translate, shape.m_kLocal.m_Translate})
+            assert(p.x == 9 && p.y == -4 && p.z == 17);
+        for (unsigned i = 0; i < 62; ++i) {
+            auto v = vertices[i];
+            auto c = colors[i];
+            if (i == 24 || i == 61) {
+                assert(v.x == 91 && v.y == 92 && v.z == 93);
+                assert(c.r == 4 && c.g == 3 && c.b == 2 && c.a == 1);
+                continue;
+            }
+            const unsigned k = (i < 24 ? edges[i] : faces[i-25]) - '0';
+            const float x = k&4 ? -2 : 2, y = k&2 ? -3 : 3;
+            assert(v.x == (target == &obb ? -y : x) && v.y == (target == &obb ? x : y));
+            assert(v.z == (k&1 ? -5 : 5));
+            if (i < 24) {
+                assert(c.r == 1 && c.g == 1 && c.b == 1 && c.a == 1);
+                assert(flags[i] == (i%2 == 0));
+            } else {
+                assert(c.r == tint.r && c.g == tint.g && c.b == tint.b && c.a == tint.a);
+                assert(indices[i-25] == i-25);
+            }
+        }
+        assert(flags[24] == 0xfe && indices[36] == 0xfefe);
+    }
+    sphere.MakeDebugGeom(nullptr, nullptr, tint);
+    capsule.MakeDebugGeom(nullptr, nullptr, tint);
+}

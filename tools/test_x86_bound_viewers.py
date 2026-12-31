@@ -8,8 +8,8 @@ def debug_slots(suffix):
     header = source(f'include/BSMultiBound{suffix}.h')
     rows = [line for line in header.splitlines() if any(name in line for name in (
         'vf43(', 'GetDebugGeomShapeSize(', 'CheckBound(const NiBound&)', 'GetNiBound(NiBound&)',
-        'WithinFrustum(const NiFrustumPlanes&)'))]
-    assert len(rows) == (4 if suffix == 'OBB' else 6)
+        'WithinFrustum(const NiFrustumPlanes&)', 'MakeDebugGeom(NiLines*'))]
+    assert len(rows) == (5 if suffix == 'OBB' else 7)
     return '\n'.join(rows)
 
 
@@ -28,6 +28,7 @@ def run():
 #include "NiMatrix3.h"
 #include "NiBound.h"
 #include "NiFrustumPlanes.h"
+#include "NiColorA.h"
 #include <limits>
 #include "NiViewerStrings.h"
 int live;
@@ -44,6 +45,18 @@ struct NiObject {
     virtual void GetViewerStrings(NiViewerStringsArray*) { ++calls; }
 };
 const NiRTTI NiObject::ms_RTTI("NiObject", nullptr);
+struct NiGeometryData { NiPoint3* m_pkVertex; NiColorA* m_pkColor; };
+struct NiLinesData : NiGeometryData { unsigned char* m_pkFlags; };
+struct NiTriShapeData : NiGeometryData {
+    unsigned short* m_pusTriList;
+    unsigned short* GetTriangleList();
+};
+struct Target {
+    struct { NiGeometryData* m_pObject; } m_spModelData;
+    struct { NiPoint3 m_Translate; } m_kLocal;
+};
+struct NiLines : Target {};
+struct NiTriShape : Target {};
 struct BSMultiBoundShape : NiObject {
 ''', debug_slots('Shape'), r'''
     int flags{};
@@ -76,6 +89,8 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
 };
 ''', *names, 'NiBound::NiBound() = default;', 'const NiPoint3 NiPoint3::ZERO{};',
         method(source(MAIN + 'niplane.cpp'), 'NiPlane::NiPlane()'),
+        method(source(MAIN + 'nitrishapedata.cpp'), 'unsigned short* NiTriShapeData::GetTriangleList()'),
+        method(source('src/bsshader/imagespaceeffectparam.h'), 'NiColorA::NiColorA('),
         method(source('src/fallout_shared/bgsprimitive.cpp'), 'int BSMultiBoundAABB::GetDebugGeomShapeSize('),
         method(meta, 'bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin('),
         method(meta, 'void BSMultiBoundShape::SetGridPosition('),
@@ -88,6 +103,7 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
 #include "fnv_win32_bound_viewers.inl"
 #include "fnv_win32_bound_queries.inl"
 #include "fnv_win32_bound_frustum.inl"
+#include "fnv_win32_bound_debug.inl"
 #include "ni_bound_queries_smoke.inl"
 #include <initializer_list>
 #include <type_traits>
@@ -117,6 +133,7 @@ void expect(BSMultiBoundShape& shape, std::initializer_list<const char*> lines, 
 int main() {
     checkBoundQueries();
     checkBoundFrustum();
+    checkBoundGeometry();
     BSMultiBoundAABB box;
     assert(box.BSMultiBoundShape::GetRTTI()==&cellShapeType);
     expect(box,{},true);
