@@ -58,6 +58,8 @@ OWNERS = {
         ('011f5f14', 'NiParticleMeshes', 'NiParticles', 'NiParticleMeshes_ms_RTTI'),
         ('011f5f0c', 'NiParticleMeshesData', 'NiParticlesData', 'NiParticleMeshesData_ms_RTTI'),
         ('01202558', 'NiPSysData', 'NiParticlesData', None),
+        ('012024e0', 'NiParticleSystem', 'NiParticles', None),
+        ('01202560', 'BSStripParticleSystem', 'NiParticleSystem', None),
         ('012027c0', 'NiMeshPSysData', 'NiPSysData', None),
         ('012027d0', 'NiPSysModifier', 'NiObject', None),
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
