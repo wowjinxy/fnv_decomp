@@ -1,28 +1,7 @@
 // Test the production Win32 scene comparisons using real nodes and lists.
 // Leaf methods expose ordering and short-circuit behavior to the test.
 #include <limits>
-#include "NiCollisionObject.h"
-#include "NiRTTI.h"
-#include "menu_collision_equal.inl"
-
-// Only the real collision equality method is under test. The isolated
-// scene binary does not load the physics or collision streaming providers.
-NiCollisionObject::NiCollisionObject() : m_pkSceneObject(nullptr) {}
-const NiRTTI* NiCollisionObject::GetRTTI() const {
-    static const NiRTTI type("NiCollisionObject", &NiObject::ms_RTTI);
-    return &type;
-}
-void NiCollisionObject::LoadBinary(NiStream&) { std::abort(); }
-void NiCollisionObject::LinkObject(NiStream&) { std::abort(); }
-void NiCollisionObject::SaveBinary(NiStream&) { std::abort(); }
-bool NiCollisionObject::RegisterStreamables(NiStream&) { std::abort(); }
-void NiCollisionObject::GetViewerStrings(NiViewerStringsArray*) { std::abort(); }
-void NiCollisionObject::AddViewerStrings(NiViewerStringsArray*) { std::abort(); }
-void NiCollisionObject::SetSceneObject(NiAVObject*) { std::abort(); }
-void NiCollisionObject::Unk_24(NiUpdateData&) { std::abort(); }
-void NiCollisionObject::Unk25() { std::abort(); }
-void NiCollisionObject::vf38() { std::abort(); }
-void NiCollisionObject::vf39() { std::abort(); }
+#include "ni_collision_fixture.inl"
 
 namespace {
 struct ComparisonExtra final : NiExtraData {

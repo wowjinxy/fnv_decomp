@@ -218,6 +218,7 @@ def run(build, out, *, niobject=None):
             light.replace('../../../../include/', '')
             + '\n' + method(source(main + 'nimain/nitarray.inl'), 'void NiDynamicEffect::IncRevisionID()')
             + '\n' + method(source(main + 'nimain/nigeometry.cpp'), 'void NiAVObject::CopyMembers_00a5ac90(')
+            + '\n' + method(source(main + 'nimain/nicollisionobject.cpp'), 'void NiCollisionObject::SetSceneObject(')
             + '\n' + method(source(main + 'nimain/ninode.cpp'), 'void NiNode::CopyMemberData(')
             + '\n' + '\n'.join(source(main + 'nimain/ni' + kind + 'light.cpp')
                                for kind in ('ambient', 'point', 'spot')),

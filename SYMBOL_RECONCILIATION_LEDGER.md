@@ -16574,3 +16574,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, zero duplicates, 488 -> 486 startup (two registrations).
   Still LNK1120. Next: remaining scene and animation loader entries.
   Link log SHA256: 803f0b6af21114056e6cd56b34f8548076bfb05dfab297554400fba49c1f6ec7.
+
+### 2026-12-30: Win32 AV object clone attachments (vap241)
+
+* PC 00A5AC90 -> A5ABE0 walks the list backwards under the recursive
+  scene lock. A5D3F0 looks up the destination before virtual slot 18.
+  Test both signed type bounds before head insertion with a temporary
+  reference. 0062BC90 assigns the smart pointer before checking the
+  owner at +8 and calling SetSceneObject (+8C) only if needed.
+* Win32 /Od and /O2 scene/menu tests passed: asymmetric order, null
+  entry, repeated forced-copy alpha, rejected source/destination types,
+  collision reassignment, release and live counts. Single-thread lock
+  instrumentation, not a physics or contention test. Both affected
+  objects rebuilt; no overlap with the 22 library providers. CRT,
+  138 native descriptors and standalone Gamebryo passed. Eight and
+  22 libraries unchanged at 5,087 / 4,980 unresolved, zero duplicates.
+* Strict 3,020 inputs: 108,786 -> 108,780 unresolved, 136,705 -> 136,699
+  mentions; no additions or duplicates. Startup unchanged at 486.
+  Still LNK1120. Next: distinguish inherited AV, node and derived clone
+  targets before resolving the shared slot on the startup frontier.
+  Link log SHA256: b000d6d792cca95f2560b8c3f405257144f3ae2fe8f5fef231e95b84526ba0ad.

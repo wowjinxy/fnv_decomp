@@ -1,5 +1,5 @@
 // Isolated scene: use the production light hierarchy, clone code, pool and
-// stream. No renderer or property/collision attachments in this fixture.
+// stream. No renderer is required.
 #include "NiCollisionObject.h"
 #include "NiDirectionalLight.h"
 #include "NiRenderer.h"
@@ -10,8 +10,7 @@
 #include "fnv_win32_directional_light.inl"
 
 NiRenderer* NiRenderer::ms_pRenderer = nullptr;
-void NiAVObject::NiAVObject_CloneProperties(NiAVObject*, void*, CloningProcess&) { std::abort(); }
-void NiAVObject::AssignCollisionObject(NiCollisionObject*) { std::abort(); }
+#include "ni_attachment_smoke.inl"
 
 void checkLightVariants()
 {
@@ -115,6 +114,7 @@ void checkLightVariants()
 
 void checkLights()
 {
+    checkCloneAttachments();
     const auto live = NiRefObject::ms_lObjectCount;
     checkLightVariants();
     assert(NiRefObject::ms_lObjectCount == live);

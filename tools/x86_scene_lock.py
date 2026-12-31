@@ -52,13 +52,12 @@ def scene_lock(text, path):
         text = edit(text, 'if (--DAT_011f42a4 == 0)\n        DAT_011f42a0 = 0;', UNLOCK)
         text = edit(text, 'if (--DAT_011f42a4 == 0)\n                DAT_011f42a0 = (unsigned int)shader;', UNLOCK)
     elif path == CLONE:
-        text = block(text, 'struct FUN_00a5abe0_lock\n', 'struct FUN_00a5abe0_node\n', '')
-        text = edit(text, 'DAT_011f42a0.BSSpinLock_Lock(0);', LOCK)
-        text = edit(text, '''DAT_011f42a0.m_uiItemCount--;
-    if (DAT_011f42a0.m_uiItemCount == 0)
-    {
-        DAT_011f42a0.m_pOwnerObject = 0;
-    }''', UNLOCK)
+        text = '#include <new>\n' + block(
+            text, 'struct FUN_00a5abe0_lock\n', 'class RefObjB\n',
+            '#include "fnv_win32_clone_properties.inl"\n\n')
+    elif path == 'src/fallout_shared/havok/teshavokutilities.cpp':
+        return block(text, 'class Target62B\n', 'struct BGSAcousticSpace;\n',
+                     '#include "fnv_win32_assign_collision.inl"\n\n')
     else:
         return text
     return HEADER + text
