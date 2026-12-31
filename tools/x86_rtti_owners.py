@@ -34,6 +34,8 @@ OWNERS = {
         ('012043e4', 'BSNodeReferences', 'NiObject', None),
     ),
     'global_object_initializers_o2': (
+        ('011f5e38', 'NiMaterial', None, None),
+        ('011f6048', 'NiSingleShaderMaterial', 'NiMaterial', 'NiSingleShaderMaterial_ms_RTTI'),
         ('011f5afc', 'NiTask', 'NiObject', None),
         ('01202580', 'NiPSysUpdateTask', 'NiTask', 'NiPSysUpdateTask_ms_RTTI'),
         ('01201f84', 'BSOrderedNode', 'BSNiNode', 'BSOrderedNode_ms_RTTI'),

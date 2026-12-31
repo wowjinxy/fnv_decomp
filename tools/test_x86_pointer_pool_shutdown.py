@@ -6,7 +6,7 @@ from x86_scene_defaults import SDM
 
 def run():
     main = source(SDM)
-    cleanup = main[main.index('// @fnv 0x00a8a200'):main.index('struct FUN_00a8f730')]
+    cleanup = main[main.index('// @fnv 0x00a8a200'):main.index('#include "fnv_win32_material_registry.h"')]
     check('pointer_pool_shutdown', r'''
 #include <cassert>
 #include <cstdlib>

@@ -27,9 +27,11 @@ def palette_map(text):
     text += '''
 class NiGlobalConstantEntry;
 using ShaderEntryMap = NiTFixedStringMapBase<DFALL<NiTMapItem<NiFixedString, NiGlobalConstantEntry*>>, NiGlobalConstantEntry*>;
+class NiMaterial;
+using MaterialMapBase = NiTFixedStringMapBase<DFALL<NiTMapItem<NiFixedString, NiMaterial*>>, NiMaterial*>;
 '''
     for base, value in (('NiAVObjectFixedStringMap', 'NiAVObject*'), ('NiCharFixedStringMap', 'const char*'),
-                        ('ShaderEntryMap', 'NiGlobalConstantEntry*')):
+                        ('ShaderEntryMap', 'NiGlobalConstantEntry*'), ('MaterialMapBase', 'NiMaterial*')):
         text += f'''
 template class NiTFixedStringMap<{value}>;
 template void {base}::SetAt(const NiFixedString&, {value});
@@ -42,6 +44,8 @@ template bool NiAVObjectFixedStringMap::GetAt(const NiFixedString&, NiAVObject*&
 template bool NiAVObjectFixedStringMap::RemoveAt(const NiFixedString&);
 template bool ShaderEntryMap::GetAt(const NiFixedString&, NiGlobalConstantEntry*&) const;
 template bool ShaderEntryMap::RemoveAt(const NiFixedString&);
+template bool MaterialMapBase::GetAt(const NiFixedString&, NiMaterial*&) const;
+template bool MaterialMapBase::RemoveAt(const NiFixedString&);
 '''
 
 
