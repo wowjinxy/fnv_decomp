@@ -15,7 +15,8 @@ def skin_instance(text, path):
     if path == HEADER:
         text = edit(text, 'size 0x34 (here 0x18)', 'size 0x34')
         text = edit(text, '    void __thiscall FUN_00a85580();\n', '')
-        text = edit(text, '    NiSkinInstance* CreateClone_00a86830(CloningProcess& kCloning);\n', '')
+        text = edit(text, '    NiSkinInstance* CreateClone_00a86830(CloningProcess& kCloning);',
+                    '    void CopySkinGraph(NiSkinInstance*, CloningProcess&);')
         return edit(text, '    NiAVObject** m_ppBones;\n', '    NiAVObject** m_ppBones;\n' + CACHE)
     if path == 'include/BSDismemberSkinInstance.h':
         return edit(text, CACHE, '') + '''

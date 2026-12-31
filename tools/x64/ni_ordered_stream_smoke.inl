@@ -12,15 +12,21 @@ struct OrderedStreamIO final : NiBinaryStream
     unsigned char bytes[160]{}; // also fits the variable-size light link fixture
     unsigned limit = sizeof(bytes);
     bool arrays = false;
+    bool dismemberRows = false;
 
     OrderedStreamIO()
     {
         m_pfnRead = [](NiBinaryStream* s, void* dst, unsigned n, unsigned* widths, unsigned count) {
             auto& io = *static_cast<OrderedStreamIO*>(s);
             const unsigned pos = io.GetPosition();
-            assert(pos <= io.limit && count == 1 && widths[0] && !(n % widths[0]));
-            if (!io.arrays)
-                assert(widths[0] == n);
+            if (io.dismemberRows && count == 3) {
+                assert(pos <= io.limit && widths[0] == 1 && widths[1] == 1 && widths[2] == 2 && !(n % 4));
+                io.dismemberRows = false;
+            } else {
+                assert(pos <= io.limit && count == 1 && widths[0] && !(n % widths[0]));
+                if (!io.arrays)
+                    assert(widths[0] == n);
+            }
             if (n > io.limit - pos)
                 n = io.limit - pos;
             std::memcpy(dst, io.bytes + pos, n);

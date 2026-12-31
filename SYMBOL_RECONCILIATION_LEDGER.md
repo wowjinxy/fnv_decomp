@@ -16481,3 +16481,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,848 mentions, zero duplicates. Startup 491 -> 490 (partition
   factory only). Still LNK1120. Next: related dismember skin loader.
   Link log SHA256: a97f8eb1b3969fff1ca14852b3415ea5c4705394d7efd44032324b042556552d.
+
+### 2026-12-30: Win32 BSDismemberSkinInstance (vap237)
+
+* A6C8A0 factory uses native 0x40 instance. FB59F0's descriptor has
+  NiObject as parent, despite the NiSkinInstance implementation base.
+  Checked 01069A84 dispatch, including A86740 postlink. A6C7C0
+  always allocates, copies metadata separately, shares the two owners,
+  then remaps the root and bones. A6C6A0 ignores cached visibility.
+* Decals: 45BAD0 / 45BAF0 null and exact RTTI checks, 9E32D0 reads
+  +38 (eight compiled calls). 688167 calls 44EDB0 to read the root,
+  not a thread, before 688470 constructs an initially visible skin.
+  The separate ObjC constructor is still unresolved. No live decals.
+* 22 units rebuilt. /Od and /O2 menu/scene regressions passed, including
+  visibility OR, empty rows, deep clone, viewer text, decal lifetime,
+  mixed [1,1,2] reads and 4-byte writes. Confirmed reordered bytes
+  before stream swapping and restoration even on short writes. CRT,
+  136 RTTI owners and both 3,020-input inventories verified. No affected
+  archive members; 8 / 8+14 still 5,087 / 4,980 missing and no
+  duplicates. Gamebryo 14 links independently.
+* Strict vs vap236: 108,905 -> 108,883 missing (-22, none added),
+  136,818 mentions; zero duplicates. Startup 490 -> 489 (dismember
+  factory only). Still LNK1120. Next: remaining NiMain SDM loaders.
+  Link log SHA256: 801ea45b9e67e66b0d67cfdb0bca150d169910d394c0c298d169e1a361887aef.

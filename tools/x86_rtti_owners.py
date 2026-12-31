@@ -98,6 +98,7 @@ OWNERS = {
         ('011f5b24', 'NiSkinData', 'NiObject', None),
         ('011f5b2c', 'NiSkinInstance', 'NiObject', None),
         ('011f5b1c', 'NiSkinPartition', 'NiObject', None),
+        ('011f49d8', 'BSDismemberSkinInstance', 'NiObject', None),
         ('011f5ec4', 'NiSpotLight', 'NiPointLight', 'NiSpotLight_ms_RTTI'),
         ('011f5f6c', 'NiAmbientLight', 'NiLight', None),
         ('011f5e6c', 'NiScreenSpaceCamera', 'NiCamera', 'NiScreenSpaceCamera_ms_RTTI'),

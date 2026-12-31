@@ -139,6 +139,9 @@ def run(build, out, *, niobject=None):
             '#include "NiSkinInstance.h"',
             skin[skin.index('// @fnv 0x00a86340'):skin.index('#include <cstddef>')],
             '#include "fnv_win32_skin_clone_check.inl"',
+            source(main + 'nimain/bsdismemberskininstance.cpp').replace(
+                '../../../../include/BSDismemberSkinInstance.h', 'BSDismemberSkinInstance.h'),
+            '#include "fnv_win32_dismember_skin.inl"',
         )), encoding='latin1')
         quat = source(main + 'nimain/niquaternion.cpp')
         node = source(main + 'nimain/ninode.cpp')

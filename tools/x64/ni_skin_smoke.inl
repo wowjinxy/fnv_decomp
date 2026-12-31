@@ -257,6 +257,101 @@ void checkSkinPartition()
     std::puts("Win32 skin partition: factory, strips, legacy, sparse, bytes, equality, truncation and release passed");
 }
 
+void checkDismemberSkin(NiSkinInstance& base, NiStream& stream)
+{
+    using Skin = BSDismemberSkinInstance;
+    const char* name = "BSDismemberSkinInstance";
+    assert(!FnvNif::FindFactory(name));
+    assert(!NiStream::RegisterObjectLoader(name, BSDismemberSkinInstance_CreateObject));
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == BSDismemberSkinInstance_CreateObject);
+    auto* data = static_cast<NiSkinData*>(base.m_pSkinData.m_pObject);
+    const auto refs = data->m_uiRefCount;
+    {
+        auto** bones = new NiAVObject*[2]{base.m_ppBones[0], base.m_ppBones[1]};
+        auto* rows = new Skin::Partition[1]{};
+        NiPointer<NiObject> decal(new Skin(data, base.m_pRootParent, bones, rows, 1));
+        auto* skin = static_cast<Skin*>(decal.m_pObject);
+        assert(skin->bVisiblePartitions == 1 && skin->GetField38() == rows);
+        assert(skin->m_ppBones == bones && skin->m_pRootParent == base.m_pRootParent);
+        assert(!skin->m_pkSkinMeshPartition.m_pObject && data->m_uiRefCount == refs + 1);
+        decal = static_cast<NiObject*>(nullptr);
+        assert(!FnvMemory::Size(bones) && !FnvMemory::Size(rows) && data->m_uiRefCount == refs);
+    }
+    for (unsigned n : {0u, 2u}) {
+        NiPointer<NiObject> instance(factory());
+        auto* skin = static_cast<Skin*>(instance.m_pObject);
+        assert(!skin->uiPartitionDataArraySize && !skin->pPartitionDataArray);
+        assert(skin->GetRTTI()->m_pkBaseRTTI == &NiObject::ms_RTTI);
+        OrderedStreamIO input, output;
+        const unsigned wire[] = {0, 1, 2, 2, 3, 4, n, 0x12340101, 0x56780002};
+        input.limit = 28 + n * 4;
+        std::memcpy(input.bytes, wire, input.limit);
+        input.dismemberRows = true;
+        NiStream load;
+        load.m_uiNifFileVersion = 0x14020007;
+        for (unsigned i = 0; i < 5; ++i)
+            assert(load.RegisterSaveObject(stream.m_kObjects.m_pBase[i].m_pObject));
+        load.m_pkIstr = &input;
+        instance->LoadBinary(load);
+        load.m_pkIstr = nullptr;
+        assert(!input.dismemberRows && input.GetPosition() == input.limit);
+        instance->LinkObject(load);
+        instance->PostLinkObject(load);
+        assert(skin->m_pSkinData.m_pObject == data && skin->m_ppBones[0] == base.m_ppBones[0]);
+        assert(skin->uiPartitionDataArraySize == n && skin->bVisiblePartitions == (n ? 3 : 0));
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> clone(instance->MakeClone(context));
+        auto* copy = static_cast<Skin*>(clone.m_pObject);
+        assert(copy != skin && map.allocated == 1 && copy->m_ppBones != skin->m_ppBones);
+        assert(copy->m_pRootParent == skin->m_pRootParent && copy->bVisiblePartitions == skin->bVisiblePartitions);
+        assert(copy->IsEqual(skin) && !copy->IsEqual(&base));
+        copy->bVisiblePartitions ^= 1;
+        assert(copy->IsEqual(skin));
+        if (n) {
+            assert(copy->GetField38() != skin->pPartitionDataArray);
+            copy->GetField38()[1].unk01 = 1;
+            assert(!skin->IsEqual(copy) && !skin->GetField38()[1].unk01);
+        } else
+            assert(!copy->GetField38());
+        NiViewerStringsArray lines(0, 2);
+        instance->GetViewerStrings(&lines);
+        assert(lines.m_usSize == 18 + n);
+        assert(!std::strcmp(lines.m_pBase[15], "--- BSDismemberSkinInstance ---"));
+        if (n)
+            assert(!std::strcmp(lines.m_pBase[18], "--- 0 = BodyPart 4660 [Enabled, State Change] ---"));
+        for (unsigned i = 0; i < lines.m_usSize; ++i)
+            _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+        output.arrays = true;
+        stream.m_pkOstr = &output;
+        instance->SaveBinary(stream);
+        assert(output.GetPosition() == input.limit && !std::memcmp(output.bytes, wire, input.limit));
+        if (n) {
+            stream.m_bSaveLittleEndian = false;
+            output.m_uiAbsoluteCurrentPos = 0;
+            instance->SaveBinary(stream);
+            const unsigned char reversed[] = {0x34,0x12,1,1, 0x78,0x56,0,2};
+            assert(!std::memcmp(output.bytes + 28, reversed, 8));
+            output.m_uiAbsoluteCurrentPos = 0;
+            output.limit = 35;
+            bool failed = false;
+            try { instance->SaveBinary(stream); }
+            catch (const std::runtime_error&) { failed = true; }
+            assert(failed && output.GetPosition() == output.limit);
+            stream.m_bSaveLittleEndian = true;
+            assert(!std::memcmp(skin->GetField38(), wire + 7, 8));
+        }
+        stream.m_pkOstr = nullptr;
+        auto* rows = skin->GetField38();
+        instance = static_cast<NiObject*>(nullptr);
+        assert(!rows || !FnvMemory::Size(rows));
+    }
+    assert(data->m_uiRefCount == refs);
+    NiStream::UnregisterObjectLoader(name);
+    std::puts("Win32 dismember skin: factory, visibility, deep clone, viewer and byte order passed");
+}
+
 void checkSkinInstance()
 {
     const auto live = NiRefObject::ms_lObjectCount;
@@ -317,6 +412,8 @@ void checkSkinInstance()
         assert(!data->m_spPartition.m_pObject && skin->m_pkSkinMeshPartition.m_pObject == part.m_pObject);
         assert(root->m_uiRefCount == rootRefs && left->m_uiRefCount == boneRefs);
         assert(data->m_uiRefCount == dataRefs + 1 && part->m_uiRefCount == partRefs + !legacy);
+        if (version == 0x14020007)
+            checkDismemberSkin(*skin, stream);
         stream.m_pkOstr = &output;
         api->SaveBinary(stream);
         stream.m_pkOstr = nullptr;

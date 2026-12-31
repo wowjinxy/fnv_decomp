@@ -52,6 +52,13 @@ NiObject* NiSkinInstance::MakeClone(CloningProcess& process)
         return this;
     auto* dest = new NiSkinInstance;
     CopyMemberData(dest, process);
+    CopySkinGraph(dest, process);
+    return dest;
+}
+
+// A86830 and A6C7C0 share this step, after each type's member copy.
+void NiSkinInstance::CopySkinGraph(NiSkinInstance* dest, CloningProcess& process)
+{
     auto remap = [&](NiObject* source) {
         NiTPointerMap<NiObject*, NiObject*>* map;
         std::memcpy(&map, &process, sizeof(map));
@@ -63,7 +70,6 @@ NiObject* NiSkinInstance::MakeClone(CloningProcess& process)
     dest->m_ppBones = static_cast<NiAVObject**>(_NiMalloc_00aa1070(count * sizeof(NiAVObject*)));
     for (unsigned i = 0; i < count; ++i)
         dest->m_ppBones[i] = static_cast<NiAVObject*>(remap(m_ppBones[i]));
-    return dest;
 }
 
 // A864D0 deliberately excludes the borrowed graph and the renderer cache.
