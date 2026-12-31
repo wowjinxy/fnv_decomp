@@ -186,6 +186,7 @@ from x86_shadow_queue import shadow_queue
 from x86_shadow_dispatch import shadow_dispatch, shadow_object_lights
 from x86_renderer_diagnostics import renderer_diagnostics
 from x86_image_texture import image_texture
+from x86_shader_creators import shader_creators
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
@@ -2082,6 +2083,7 @@ def port_source(source, relative, arch='x64'):
         result = shadow_object_lights(result, relative)
         result = renderer_diagnostics(result, relative)
         result = image_texture(result, relative)
+        result = shader_creators(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

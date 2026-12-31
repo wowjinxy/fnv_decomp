@@ -16932,3 +16932,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 469 -> 468. No additions or duplicates. Still LNK1120.
   Next: review the remaining renderer and shader startup dependencies.
   Link log SHA256: 8f50c4a7a6ad12dfd0612f0a831ab9e24679a4c5821543ade681eca517d3081a.
+
+### 2026-12-31: Win32 DX9 creator startup, shutdown and cache (vap258)
+
+* E91DC0 and E91C80 share the one-byte 0126FA00 guard. E91B40,
+  E91B90 and E91AF0 register ASM (vsh/psh), object (vso/pso) and HLSL
+  respectively. Bind the three startup calls to the actual routines.
+  Shutdown reads and clears those slots in reverse. E8E113 reads the
+  same HLSL slot, still using the extended vertex and pixel interface.
+* 1318/1336/2896/2899: 426 matching compiled function bodies, relocation
+  positions unchanged, 95 renumbered string labels checked by value.
+  New vso literal matches 010BC868. /Od and /O2 tests exercise production
+  init, registration and shutdown with recording service boundaries:
+  repeated calls, null allocation, reverse cleanup and unregister
+  clearing the slot. Not a GPU test. The real creator vtables remain
+  unresolved and no retail code/data were supplied to the linker.
+* Strict 3,020 inputs: 108,614 -> 108,603 names, 136,462 -> 136,449
+  mentions, no additions or duplicates, still LNK1120. Startup 468 ->
+  465: eight resolved, five existing dependencies now reachable (three
+  creator tables 010F0A90/AC0/AF4, the 0126FA14 map and its initializer).
+  CRT, 141 RTTIs and standalone Gamebryo 14 passed. No changed members
+  in the 22 archives. Eight/combined probes 5,072/4,965, both zero dupes.
+  Next: E93E70 calls E93D80. Check creator map ownership vs NiShader
+  declarations and distinguish shader program factory storage at 0126FA10.
+  Link log SHA256: 9a2645f54305858dfa8a2a1992111b77c6cd2fe0405ae1efad00ec1be36e8fcd.
