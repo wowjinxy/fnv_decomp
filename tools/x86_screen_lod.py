@@ -4,6 +4,43 @@ from x86_scene_defaults import SDM
 
 
 def screen_lod(text, path):
+    if path == 'include/NiLODNode.h':
+        text = block(text, '    bool __thiscall NiBSPNode_RegisterStreamables(',
+                     '    void __thiscall FUN_00a99470();', '')
+        text = edit(text, '    void __thiscall UpdateWorldData_00a99110(NiUpdateData& data);\n', '')
+        return edit(text, '    void LoadRefFromStream(NiStream* stream);\n', '')
+    if path == 'src/gamebryo2.2/corelibs/nimain/nilodnode.cpp':
+        # 010A0B64 slots 20/21. The two parent thunks A9A730 and
+        # A93C40 jump to NiNode, not to BSP-specific code.
+        text = edit(text, 'bool __thiscall NiLODNode::RegisterStreamables_00a992e0(NiStream* stream)',
+                    'bool NiLODNode::RegisterStreamables(NiStream& stream)')
+        text = edit(text, 'if (!NiBSPNode_RegisterStreamables(stream))',
+                    'if (!NiNode::RegisterStreamables(stream))')
+        text = edit(text, 'node->RegisterStreamables(*stream);', 'node->RegisterStreamables(stream);')
+        text = edit(text, 'void __thiscall NiLODNode::UpdateWorldData_00a99110(NiUpdateData& UpdateData)',
+                    'void NiLODNode::UpdateWorldData(NiUpdateData& UpdateData)')
+        text = edit(text, '((NiAVObject*)this)->NiAVObject::UpdateWorldData(UpdateData);',
+                    'NiAVObject::UpdateWorldData(UpdateData);')
+        return block(text, 'void __stdcall NiBSPNode_LinkObject(', '// Calls FUN_00a94000,', '''
+// @fnv 0x00a99270
+void NiLODNode::LinkObject(NiStream& stream)
+{
+    NiNode::LinkObject(stream);
+    if (stream.GetFileVersion() < 0x0a00010cu)
+        return; // Older records already built the range data inline.
+    auto* next = static_cast<NiLODData*>(stream.GetLoadedObject());
+    auto*& current = m_spLODData.m_pObject;
+    if (current != next)
+    {
+        if (current)
+            current->DecRefCount();
+        current = next;
+        if (current)
+            current->IncRefCount();
+    }
+}
+
+''')
     if path == 'src/fallout_shared/bgsdestructibleobjectform.cpp':
         # A95FB0 -> 4B4880 -> 4768C0 transposes the rotation. 476980
         # constructs that result from three columns via 4769C0.

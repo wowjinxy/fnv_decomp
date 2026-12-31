@@ -16212,3 +16212,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   AllocateAndConstruct only. Still LNK1120. Next: verify NiLODNode
   factory and inherited switch-node construction before registration.
   Link log SHA256: fa36591cf9dab590534ea24c635896899205800130fa0599736ff5c487242167.
+
+### 2026-12-30: Win32 LOD node parent calls (vap224)
+
+* 010A0B64 slots 20/21/46 target A99270, A992E0 and A99110.
+  A9A730 and A93C40 jump to NiNode link and registration without
+  any BSP fields. The world update calls NiAVObject first and LOD
+  data second. The three rebuilt slots and parent calls were checked.
+* Three units compiled. Win32 /Od and /O2 scene/menu checks exercise
+  these bodies on a test node with the +CC data slot and real streams.
+  Tested 0A00010B vs 0A00010C link consumption, replacement, alias,
+  null, parent-first registration, repeat registration and transformed
+  bounds. No switch-node construction or visibility claim. Both 3020
+  input inventories, CRT checks, 128 descriptors and Gamebryo 14 pass.
+* Strict vs vap223b: 109,083 -> 109,078 unresolved (-5, none added),
+  137,053 mentions. Zero duplicates, startup unchanged at 497.
+  Still LNK1120. Next: switch-node versioned I/O and revision tracking
+  before connecting either node factory.
+  Link log SHA256: 83e5ea9f7c9969d434edb7a30a81af4b656732a59cb28726b04ebb1b6d2a10c0.

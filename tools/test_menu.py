@@ -110,7 +110,11 @@ def run(build, out, *, niobject=None):
         dot = source('src/fallout_shared/globalfunc.cpp')
         matrix = source(main + 'nimain/console/nimatrix3.inl')
         decal = source('src/fallout_shared/bgsdecalmanager.cpp')
+        lod = source(main + 'nimain/nilodnode.cpp')
         (out / 'screen_lod_bodies.inl').write_text('\n'.join((
+            definition(lod, 'bool NiLODNode::RegisterStreamables('),
+            definition(lod, 'void NiLODNode::LinkObject('),
+            definition(lod, 'void NiLODNode::UpdateWorldData('),
             definition(primitive, 'void NiBound::SetCenterAndRadius(const NiPoint3&'),
             definition(primitive, 'const NiBound& NiBound::operator=(const NiBound&'),
             definition(source('src/bsshader/bsorderednode.cpp'), 'inline bool NiBound::operator==('),

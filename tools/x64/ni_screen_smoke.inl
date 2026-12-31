@@ -5,9 +5,15 @@ class NiLODNode : public NiNode
 {
 public:
     NiLODNode() : NiNode(3) {}
+    unsigned char switchFields[0x20]{};
+    NiPointer<NiLODData> m_spLODData;
+    bool RegisterStreamables(NiStream&) override;
+    void LinkObject(NiStream&) override;
+    void UpdateWorldData(NiUpdateData&) override;
     unsigned requests = 0;
     void UpdateChildrenWorldData() { ++requests; }
 };
+static_assert(offsetof(NiLODNode, m_spLODData) == 0xCC);
 NiCamera::NiCamera() = default; // Only the eye, frustum and LOD adjust are read.
 void NiCamera::GetViewerStrings(NiViewerStringsArray*) { std::abort(); }
 NiObject* NiCamera::MakeClone(CloningProcess&) { std::abort(); }
@@ -20,6 +26,48 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "screen_lod_bodies.inl"
 
 namespace {
+void checkLODLinks(NiScreenLODData& lod)
+{
+    NiPointer<NiLODNode> node(new NiLODNode);
+    NiPointer<NiLODData> previous(new NiRangeLODData);
+    node->m_spLODData = previous.m_pObject;
+    const auto initial = lod.m_uiRefCount;
+    const auto link = [&](unsigned version, unsigned id) {
+        OrderedStreamIO input;
+        const unsigned ids[] = {~0u, ~0u, id}; // controller, collision, LOD
+        std::memcpy(input.bytes, ids, sizeof(ids));
+        NiStream load;
+        assert(load.RegisterSaveObject(&lod));
+        load.m_uiNifFileVersion = version;
+        load.m_pkIstr = &input;
+        for (int i = 0; i != 4; ++i)
+            load.SetLinkIDCount(0);
+        for (int i = 0; i != 3; ++i)
+            load.ReadLinkID();
+        load.m_pkIstr = nullptr;
+        node->LinkObject(load);
+        assert(load.m_uiLinkBlockIndex == 4);
+        assert(load.m_uiLinkIndex == (version < 0x0a00010c ? 2u : 3u));
+    };
+    link(0x0a00010b, 0);
+    assert(node->m_spLODData.m_pObject == previous.m_pObject && previous->m_uiRefCount == 2);
+    link(0x0a00010c, 0);
+    assert(node->m_spLODData.m_pObject == &lod && previous->m_uiRefCount == 1);
+    link(0x14020007, 0);
+    assert(lod.m_uiRefCount == initial + 1);
+    {
+        NiStream save;
+        assert(node->RegisterStreamables(save) && !node->RegisterStreamables(save));
+        assert(save.GetLinkIDFromObject(node.m_pObject) == 0 && save.GetLinkIDFromObject(&lod) == 1);
+    }
+    node->m_kLocal.m_Translate.Set(10, 0, 0);
+    NiUpdateData update;
+    node->UpdateWorldData(update);
+    assert(lod.m_kWorldBound.m_kCenter.x == 11 && lod.m_kWorldBound.m_fRadius == 4);
+    link(0x14020007, ~0u);
+    assert(lod.m_uiRefCount == initial && !node->m_spLODData.m_pObject);
+}
+
 void checkScreenLOD()
 {
     const char* name = "NiScreenLODData";
@@ -123,6 +171,8 @@ void checkScreenLOD()
     lod.UpdateWorldData(&node);
     assert(node.requests == 1 && lod.m_kWorldBound.m_kCenter.x == 2 &&
            !lod.m_kWorldBound.m_kCenter.y && lod.m_kWorldBound.m_fRadius == 3);
+    lod.m_kBound = static_cast<NiScreenLODData*>(clone.m_pObject)->m_kBound;
+    checkLODLinks(lod);
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);
     assert(original == lod.m_pfProportions);
