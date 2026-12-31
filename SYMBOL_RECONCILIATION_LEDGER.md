@@ -16504,3 +16504,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,818 mentions; zero duplicates. Startup 490 -> 489 (dismember
   factory only). Still LNK1120. Next: remaining NiMain SDM loaders.
   Link log SHA256: 801ea45b9e67e66b0d67cfdb0bca150d169910d394c0c298d169e1a361887aef.
+
+### 2026-12-30: Win32 alpha and back-to-front accumulators (vap238b)
+
+* A9B4B0 registers NiAlphaAccumulator and NiClusterAccumulator with
+  the same native factory. Verified 010A2304 / 010A23AC / 010A13AC,
+  41/42/42 slots, the AA09D0 one-word true result (argument meaning
+  unknown), and A9B730 copying two flags after clone registration.
+  Stream and equality slots forward to NiObject. No retail tables.
+* AA0D00 sorts when a renderer is present, dispatches geometry slot
+  55 in reverse and returns embedded nodes to the shared pool. Kept
+  AA0A20/AA0B40. Restored const 43D450/6815C0 bound and center reads
+  after a trial link exposed both as dependencies outside the sorter.
+* /Od and /O2 scene/menu tests passed: factories, clone map, borrowed
+  list and camera, three sort modes, immediate and deferred draws,
+  renderer/count snapshots, changing array and cleanup. Recorded
+  callbacks only; no live rendering. 12 units, CRT, 136 descriptors,
+  both 3,020-input inventories checked. Gamebryo 14 clean; no changed
+  library members, 8 and 8+14 still 5,087 and 4,980 missing, zero dupes.
+* Strict vs vap237: 108,883 -> 108,856 unresolved (-27, no additions),
+  136,786 mentions, zero duplicates. Startup 489 -> 488 (factory only).
+  Still LNK1120. Next: additional geometry data and related loaders.
+  Link log SHA256: 2ac00679610d536687547c0311fc29e8f321ab64e45eed6f136368b1a094768b.

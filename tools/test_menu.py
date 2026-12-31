@@ -119,6 +119,22 @@ def run(build, out, *, niobject=None):
         transform = source(main + 'nimain/nitransform.cpp')
         skin = source(main + 'nimain/niskininstance.cpp')
         partition = source(main + 'nimain/niskinpartition.cpp')
+        # Exercise the actual factories, queue, virtuals and paired quicksort.
+        # Keep the menu fixture independent of unrelated renderer units.
+        from x86_ni_accumulator import FACTORY, STAGING
+        image_space = source('src/bsshader/imagespacemanager.cpp')
+        (out / 'ni_accumulator_bodies.inl').write_text('\n'.join((
+            definition(image_space, 'inline void NiGeometryData::IncRefCount('),
+            definition(image_space, 'inline void NiGeometryData::DecRefCount('),
+            source(main + 'nimain/niaccumulator.cpp').replace('../../../../include/', ''),
+            source(main + 'nimain/nibacktofrontaccumulator.cpp'),
+            source(main + 'nimain/nialphaaccumulator.cpp'),
+            definition(source(main + 'nimain/nizbufferproperty.cpp'), 'NiAlphaAccumulator::NiAlphaAccumulator()'),
+            definition(partition, 'void NiAccumulator::SetSortingCamera('),
+            definition(source(main + 'nimain/niextradata.cpp'), 'void NiAccumulator::ClearCamera()'),
+            definition(source(STAGING + '.cpp'), FACTORY),
+            definition(source(main + 'nimain/nitribasedgeom.cpp'), 'NiGeometry::NiGeometry()'),
+        )), encoding='latin1')
         from x86_skin_partition import CTOR, LOAD
         (out / 'skin_stream_bodies.inl').write_text('\n'.join((
             definition(source(main + 'nisystem/console/nisystem.cpp'), 'int NiStricmp('),
