@@ -229,6 +229,7 @@ from x86_clone_process import clone_process
 from x86_controller_lifetime import controller_lifetime
 from x86_controller_loaders import controller_loaders
 from x86_controller_containers import controller_containers
+from x86_manager_binding import manager_binding
 from x86_uv_controller import uv_controller
 from x86_material_registry import material_registry
 from x86_material_library import material_library
@@ -2194,6 +2195,7 @@ def port_source(source, relative, arch='x64'):
         result = controller_lifetime(result, relative)
         result = controller_loaders(result, relative)
         result = controller_containers(result, relative)
+        result = manager_binding(result, relative)
         result = uv_controller(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader

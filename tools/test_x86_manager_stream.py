@@ -35,10 +35,17 @@ struct NiRefObject {
 struct NiObject : NiRefObject {};
 struct NiAVObject : NiObject { NiFixedString m_kName; };
 struct NiStream;
+struct CloningProcess;
 struct NiControllerSequence : NiObject {
     NiControllerManager* m_pkOwnerManager = nullptr;
     NiFixedString m_kName, m_kAccumulationRootName;
     int value = 0, comparisons = 0, registrations = 0;
+    NiAVObject *seen = nullptr, *redirect = nullptr;
+    NiControllerSequence* copy = nullptr;
+    bool reject = false;
+    bool StoreTargets(NiAVObject*);
+    NiObject* MakeClone(CloningProcess&) { return copy; }
+    void ProcessClone(CloningProcess&);
     virtual bool RegisterStreamables(NiStream&) { ++registrations; return false; }
     virtual bool IsEqual(NiObject* obj) {
         ++comparisons;
@@ -51,6 +58,9 @@ struct NiControllerSequence : NiObject {
         r'''
 struct NiAVObjectPalette : NiObject {
     int registrations = 0;
+    int processed = 0;
+    void ProcessClone(CloningProcess&) { ++processed; }
+    NiObject* MakeClone(CloningProcess&) { return this; }
     virtual bool RegisterStreamables(NiStream&) { ++registrations; return false; }
     void IncRefCount() { ++m_uiRefCount; }
     void DecRefCount() { --m_uiRefCount; }
@@ -85,8 +95,31 @@ struct NiTimeController : NiObject {
     virtual bool RegisterStreamables(NiStream& stream) { ++registered; return stream.enabled; }
     virtual void SaveBinary(NiStream&) { ++saves; }
     virtual bool IsEqual(NiObject*) const { return equal; }
+    virtual void PostLinkObject(NiStream&) { ++links; }
+    virtual void ProcessClone(CloningProcess&) {}
 };
+struct CloneMap {
+    NiObject *key, *dest, *original, *copy;
+    bool GetAt(NiObject* p, NiObject*& out) {
+        if (p == key) out = dest;
+        else if (p == original) out = copy;
+        else return false;
+        return true;
+    }
+};
+struct CloningProcess { CloneMap* m_pCloneMap; };
+#include "NiTSet.h"
+using BlendSequences = NiTSet<SequenceSlot, NiTNewInterface<SequenceSlot>>;
+template<> BlendSequences::NiTSet(unsigned n) : m_pBase(nullptr), m_uiAlloced(0), m_uiUsed(0) { assert(!n); }
+template<> BlendSequences::~NiTSet() { FnvScreenCamera::Release(m_pBase); }
+''', method(unit, 'template<> void BlendSequences::Realloc('),
+        method(unit, 'template<> void BlendSequences::Add('), r'''
 struct NiControllerManager : NiTimeController {
+    BlendSequences m_kSequenceSet;
+    void CopyMembers(NiControllerManager*, CloningProcess*);
+    void ProcessClone(CloningProcess&) override;
+    void PostLinkObject(NiStream&) override;
+    bool AttachSequence(NiControllerSequence*, const NiFixedString&, bool);
     SequenceArray m_kSequenceArray{0, 10};
     SequenceNameMap m_kStringMap{37, false};
     bool m_bCumulative = false;
@@ -97,11 +130,24 @@ struct NiControllerManager : NiTimeController {
     void SaveBinary(NiStream&) override;
     bool IsEqual(NiObject*) const override;
 };
+void CopyTimeControllerMembers(NiControllerManager* a, int, NiControllerManager* b, CloningProcess&) {
+    b->m_pkTarget = a->m_pkTarget;
+}
+bool NiControllerSequence::StoreTargets(NiAVObject* target) {
+    seen = target;
+    if (redirect) m_pkOwnerManager->m_pkTarget = redirect;
+    return !reject;
+}
+void NiControllerSequence::ProcessClone(CloningProcess&) {
+    if (redirect) m_pkOwnerManager->m_pkTarget = redirect;
+}
 namespace fnv_00a2efa0 {
-''', method(unit, 'inline void SetPalette('), '}',
+''', method(unit, 'inline void SetPalette(NiControllerManager* self,'), '}',
         *(method(unit, sig + ' NiControllerManager::' + name + '(')
           for sig, name in [('void', 'LoadBinary'), ('void', 'LinkObject'),
-                            ('bool', 'RegisterStreamables'), ('void', 'SaveBinary'), ('bool', 'IsEqual')]),
+                            ('bool', 'RegisterStreamables'), ('void', 'SaveBinary'), ('bool', 'IsEqual'),
+                            ('bool', 'AttachSequence'), ('void', 'CopyMembers'),
+                            ('void', 'PostLinkObject'), ('void', 'ProcessClone')]),
         r'''
 unsigned char flag;
 unsigned readByte(NiBinaryStream*, void* dst, unsigned bytes, unsigned* width, unsigned count) {
@@ -208,6 +254,53 @@ int main() {
         NiMemObject::operator delete(palette, sizeof(*palette));
     }
     assert(a.m_uiRefCount == 1 && b.m_uiRefCount == 1 && newer.m_uiRefCount == 1);
+    a.m_pkOwnerManager = b.m_pkOwnerManager = nullptr;
+    NiControllerSequence ca, cb;
+    ca.m_kName = a.m_kName;
+    cb.m_kName = b.m_kName;
+    a.copy = &ca;
+    b.copy = &cb;
+    NiAVObject second;
+    {
+        NiControllerManager m, dest;
+        m.m_pkTarget = &target;
+        m.m_bCumulative = true;
+        NiStream s;
+        a.reject = true;
+        assert(!m.AttachSequence(&a, NiFixedString(), true));
+        assert(!a.m_pkOwnerManager && a.seen == &target && !m.m_kSequenceArray.m_usSize);
+        a.reject = false;
+        assert(m.AttachSequence(&a, NiFixedString(), false));
+        assert(!dest.AttachSequence(&a, NiFixedString(), false));
+        assert(m.AttachSequence(&b, NiFixedString(), true));
+        fnv_00a2efa0::SetPalette(&m, &old);
+        CloneMap map{&m, &dest, &a, &ca};
+        CloningProcess process{&map};
+        m.CopyMembers(&dest, &process);
+        assert(dest.m_bCumulative && ca.m_pkOwnerManager == &dest && cb.m_pkOwnerManager == &dest);
+        assert(!ca.seen && !cb.seen && dest.m_spControllerManager.m_pObject == &old);
+        assert(old.m_uiRefCount == 3);
+        a.redirect = &second;
+        m.PostLinkObject(s);
+        assert(m.links == 1 && m.m_pkTarget == &second && a.seen == &target && b.seen == &target);
+        m.m_pkTarget = &target;
+        m.m_kSequenceSet.Add(SequenceSlot(&a));
+        m.m_kSequenceSet.Add(SequenceSlot(&b));
+        m.m_kSequenceSet.Add(SequenceSlot(nullptr));
+        m.ProcessClone(process);
+        auto& result = dest.m_kSequenceSet;
+        assert(old.processed == 1 && a.seen == &second && b.seen == &second);
+        assert(result.m_uiUsed == 3 && result.m_uiAlloced == 4);
+        assert(result.m_pBase[0].m_pObject == &ca && result.m_pBase[1].m_pObject == &b);
+        assert(!result.m_pBase[2].m_pObject && ca.m_uiRefCount == 3 && b.m_uiRefCount == 4);
+        result.Realloc(65537);
+        assert(reinterpret_cast<unsigned*>(result.m_pBase)[-1] == 65537);
+        assert(result.m_pBase[1].m_pObject == &b && b.m_uiRefCount == 4);
+        fnv_00a2efa0::SetPalette(&m, nullptr);
+        fnv_00a2efa0::SetPalette(&dest, nullptr);
+    }
+    assert(ca.m_uiRefCount == 1 && cb.m_uiRefCount == 1 && old.m_uiRefCount == 1);
+    assert(a.m_uiRefCount == 1 && b.m_uiRefCount == 1);
 }
 '''])
     check('manager_stream', code, headers=('include/NiTMapStorage.inl', 'include/NiTMapIteration.inl',

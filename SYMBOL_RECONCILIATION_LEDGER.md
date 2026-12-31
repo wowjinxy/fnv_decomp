@@ -17857,3 +17857,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   5,052/0 and combined 4,945/0. Next: preserve the full-width scene root
   through A32C70, separate palette from root, then wire post-link and cloning.
   Link log SHA256: 3ade45f06174a9e05afbaf5a7164b32ad445fd6cb64ca0f9eacbad2a3b7c2377.
+
+### 2026-12-31: Win32 manager binding and cloning (vap330)
+
+* A32C70 and 4EEDD0 pass a full NiAVObject pointer and a separate
+  NiAVObjectPalette to A31910. The Boolean result controls the target's
+  selective update; it is not the root. Checked compiled calls at +8C,
+  +A0, +48 and +68. A2E2E0 captures the target once, A2F420 reloads it.
+* Bound MakeClone, CopyMembers, ProcessClone and PostLinkObject. Restored
+  A2F0C0 owner rejection/rollback and name transfer. E8E3A0/E8EA60 use
+  full-width set capacities, unlike the 16-bit sequence array. Rebuilt
+  698, 1207, 1210, 1463, 1622, 2952; the three screen/mesh consumers
+  changed only allocation code and compiler labels. Fixed the first link's
+  struct/class discrepancy using the shared clone-state layout.
+* /Od and /O2 passed isolated root/palette forwarding, post-link target
+  snapshot, clone target refresh, mapped and shared sequences, reference
+  counts, growth to 65,537, manager streaming, mesh emitter, screen camera,
+  animation factories, activation, visibility and clone process. No game run.
+* Strict 3,020-object link: 107,282 -> 107,272 unresolved (134,660 mentions),
+  none added; zero duplicates, 343 startup unchanged. CRT and Gamebryo 0/0
+  passed; no module members affected. Bethesda 5,052/0, combined 4,945/0.
+  Next: manager construction and 0109619C. Resolve slot 44's Boolean
+  return coherently with other controllers before replacing the table.
+  Link log SHA256: 883ca76b3587d2f76fd5ad42348dbdce71e3334b403f38fe8bb6539801d6dfcd.

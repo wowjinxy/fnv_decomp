@@ -9,10 +9,11 @@
 extern MemoryManager g_memoryManager;
 
 namespace FnvScreenCamera {
-template<class Slot> Slot* Allocate(unsigned short count)
+template<class Slot> Slot* AllocateWide(unsigned count)
 {
     static_assert(sizeof(Slot) == 4 && alignof(Slot) == 4);
-    auto* cookie = static_cast<unsigned*>(g_memoryManager.Allocate(4 + count * sizeof(Slot)));
+    const unsigned bytes = count > (~0u - 4) / sizeof(Slot) ? ~0u : 4 + count * sizeof(Slot);
+    auto* cookie = static_cast<unsigned*>(g_memoryManager.Allocate(bytes));
     if (!cookie)
         return nullptr;
     *cookie = count;
@@ -20,6 +21,11 @@ template<class Slot> Slot* Allocate(unsigned short count)
     for (unsigned i = 0; i < count; ++i)
         ::new (slots + i) Slot();
     return slots;
+}
+
+template<class Slot> Slot* Allocate(unsigned short count)
+{
+    return AllocateWide<Slot>(count);
 }
 
 template<class Slot> void Release(Slot* slots)
