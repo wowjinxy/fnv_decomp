@@ -75,11 +75,6 @@ CombatTarget& BSSimpleArray<CombatTarget>::GetAt(int index)
         text = replace(text, 'Member_98d030* member2 = GetMember(i);',
                        'Member_98d030* member2 = ' + group_target('Member_98d030', 'i') + ';')
         text = replace(text, 'targets.BSSimpleArray_CombatTarget_1024_GetAt(i)', get_at('&targets', 'i'))
-    if path in (MAIN, ARRAY):
-        for speaker, count in ((('bestLocal4', 2), ('actor', 2)) if path == MAIN else (('l', 1),)):
-            text = replace(text, 'DAT_011f1708->TryStartDialogue(' + speaker + ',',
-                           'reinterpret_cast<::P029Manager*>(DAT_011f1708)->TryStartDialogue('
-                           'reinterpret_cast<::P029Actor*>(' + speaker + '),', count)
     return text
 
 
