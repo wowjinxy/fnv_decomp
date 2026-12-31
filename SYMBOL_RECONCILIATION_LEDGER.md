@@ -17406,3 +17406,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 inputs, 14 clean, eight 5070/0 and 22 4963/0 unchanged.
   Next: distinguish 0048CEE0 model length from 005F0CC0 actor sex.
   Link log SHA256: 8ad63164740ee7c8d0eff35c478dcec8a34f380ef560d777b5ad371b43fc7ba4.
+
+### 2026-12-31: Win32 reference model selection (vap286)
+
+* Traced 00571630, 00446A60, 004BD820 and 00481010 in the PC. Use
+  ExtraDataList's shared lookup: type 5B loads the model pointer at C;
+  type 8D reads only the flag byte at C (00424940). 0048CEE0 is the
+  string length at model +4; use the same BSString sentinel handling.
+  Both actor overloads now reach 005F0CC0 (NPC flag 1, else -1).
+* 00522D80, 00522DF0 use path slot 14 hex and weapon offsets 3C, 200,
+  270..330. Preserve the type-zero early return and 1735D4 exception.
+  00481110 uses ground model +4C stride 20 hex. Verified COFF field
+  reads, source path adjustment and unchanged compiler-local literals.
+* Six Win32 units. world_models /Od /O2: fixture paths, 8192 mod
+  combinations, model swap, byte reads, sex, ground model fallback,
+  cached and FFFF string lengths. No visual or in-game test.
+* Strict 108010 -> 107998 names, 135684 -> 135649 mentions, startup
+  412 -> 406. No additions or duplicates. 14 clean, eight 5070/0 and
+  22 4963/0 unchanged, 3020 inputs, 4001 CRT and 144 RTTIs verified.
+  Next: remaining startup particle modifier/control constructors.
+  Link log SHA256: e497ab63137925efefdb70e2cda8cee3538037e69dc7da74c243cce32e4cff81.
