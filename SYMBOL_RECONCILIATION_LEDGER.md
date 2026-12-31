@@ -17426,3 +17426,10 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0 unchanged, 3020 inputs, 4001 CRT and 144 RTTIs verified.
   Next: remaining startup particle modifier/control constructors.
   Link log SHA256: e497ab63137925efefdb70e2cda8cee3538037e69dc7da74c243cce32e4cff81.
+
+### 2026-12-31: Win32 drag modifier axis (vap287)
+
+* PC 00C2C030 copies 011A946C (+1, +0, +0) into +1C after constructing the modifier base. Use the existing scene basis shared with the inline factory. The rebuilt unit retains every old body; only the constructor changed. Its +18 null, +28 strength 0.05 and +2C/+30 FLT_MAX writes match PC.
+* Win32 /Od and /O2 scene basis tests check the production initializer with a fixture for the base, exact direction bits, strength, limits and guards; both particle task runs passed. 144 RTTI records and 4,001 CRT initializers passed. No library member changed: Gamebryo 14 remains 0/0, Bethesda eight 5070/0, combined 4963/0.
+* Strict 3,020-object link: 107,998 -> 107,997 unresolved, 135,649 -> 135,648 mentions, zero duplicates, startup 406 -> 405. Only g_UNIT_X cleared; no additions. Still LNK1120, not a startup or render test. Next: volume emitter factory base construction (00C31AF0), separating the three derived tables.
+  Link log SHA256: c37361f63dbe03a3c43348735f94884c5f19a6333fb17e0882c19295c691d8da.

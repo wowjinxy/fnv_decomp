@@ -120,6 +120,10 @@ static_assert(offsetof(NiPSysGravityFieldModifier, normalizedDirection) == 0x3c)
                            ('011a9484', 'FnvBasis::UnitZ()')):
             text = edit(text, f'extern int DAT_{addr};\n', '')
             text = edit(text, f'*(NiPoint3*)&DAT_{addr}', expr)
+    elif path == PARTICLE + 'nipsysdragmodifier.cpp':
+        # C2C030 copies the three words at 011A946C, as does the inline factory.
+        text = edit(text, 'extern const NiPoint3 g_UNIT_X;\n', '')
+        text = edit(text, 'm_kDragDirection(g_UNIT_X)', 'm_kDragDirection(FnvBasis::UnitX())')
     elif path == PARTICLE + 'nipsysbombmodifier.cpp':
         text = remove_axis(text)
         text = edit(text, '*(int*)&clone->m_kBombAxis.x = DAT_011a946c;\n'

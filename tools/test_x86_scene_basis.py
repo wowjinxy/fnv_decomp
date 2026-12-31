@@ -10,6 +10,9 @@ def run():
     crt = numeric_storage()
     sphere = source(SPHERE)
     planar = source(PLANE)
+    drag = source(PARTICLE + 'nipsysdragmodifier.cpp')
+    start = drag.index('static const float s_fInfinity')
+    assert 'g_UNIT_X' not in drag
     assert planar.count('FnvBasis::UnitX()') == planar.count('FnvBasis::UnitY()') == 2
     assert 'static_cast<char*>(this_ptr) + 0x74, FnvBasis::Identity' in planar
     assert 'FnvBasis::Copy(rotation, FnvBasis::Identity);' in sphere
@@ -22,6 +25,19 @@ def run():
 #include <cfloat>
 #include <initializer_list>
 #include "fnv_win32_scene_basis.h"
+// Isolate the C2C030 member initializer after the 0x18-byte modifier base.
+struct NiPSysDragModifier {
+    unsigned prefix[6];
+    void* m_pkDragObj;
+    NiPoint3 m_kDragDirection;
+    float m_fDragStrength, m_fFirstLightParameter, m_fSecondLightParameter;
+    unsigned after;
+    NiPSysDragModifier();
+};
+#include <new>
+''',
+        drag[start:drag.index('\n{}', start) + 3],
+        r'''
 struct AirTmp {
     char prefix[0x40];
     NiPoint3 original, unit;
@@ -52,6 +68,13 @@ static_assert(sizeof(Transform) == 0x34);
         'void clear(Cache* p) {', cache, '}',
         r'''
 int main() {
+    alignas(NiPSysDragModifier) unsigned char buf[sizeof(NiPSysDragModifier)];
+    memset(buf, 0x55, sizeof buf);
+    auto* drag = new (buf) NiPSysDragModifier;
+    const float positiveX[] = {1.f, 0.f, 0.f};
+    assert(!drag->m_pkDragObj && !memcmp(&drag->m_kDragDirection, positiveX, sizeof positiveX));
+    assert(drag->m_fDragStrength == 0.05f && drag->m_fFirstLightParameter == FLT_MAX);
+    assert(drag->m_fSecondLightParameter == FLT_MAX && buf[0x17] == 0x55 && buf[0x34] == 0x55);
     const float input[][3] = {{0,0,0}, {0,1.e-6f,0}, {0,-3,4}, {1,0,0}};
     AirTmp air;
     memset(&air, 0x55, sizeof(air));
