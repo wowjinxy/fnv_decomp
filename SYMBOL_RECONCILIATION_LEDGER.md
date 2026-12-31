@@ -17837,3 +17837,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda 5,052/0, combined 4,945/0. Next: manager stream methods and
   target/RTTI dispatch before replacing its remaining table references.
   Link log SHA256: c60d41912a1643b1301ca3829ef94451b9b0db923eab803aec19879a6c305f31.
+
+### 2026-12-31: Win32 manager stream and equality (vap329)
+
+* Rebuilt unit 1207. Replaced five detached adapters with overrides of
+  PC 0109619C slots 19-23. A2EAA0 reads one cumulative byte, a link array
+  and (from version 0A010068) a palette. A2F6E0 skips owned sequences;
+  FB5A10 initializes the empty name and existing names survive. A2F610
+  only registers existing palettes. A2E9F0 counts slots but skips holes
+  in the links. A2E320 checks left-hand names, then ordered slots.
+* Verified five callee-cleanup returns and the parent/stream calls.
+  /Od and /O2 manager tests passed with native allocation, binary transfers,
+  containers, sparse links, version boundary, palette references and name
+  hashing (A4D6D0 uses the original bytes). Animation factories, activation,
+  visibility and clone process passed in both modes.
+* Strict 3,020-object link: 107,287 -> 107,282 unresolved (134,673 mentions),
+  no new names, zero duplicates, 343 startup unchanged. No game image.
+  CRT checks and Gamebryo 0/0 passed. No library members changed; Bethesda
+  5,052/0 and combined 4,945/0. Next: preserve the full-width scene root
+  through A32C70, separate palette from root, then wire post-link and cloning.
+  Link log SHA256: 3ade45f06174a9e05afbaf5a7164b32ad445fd6cb64ca0f9eacbad2a3b7c2377.

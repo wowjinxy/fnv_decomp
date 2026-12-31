@@ -1,12 +1,20 @@
 """Native Win32 sequence manager arrays and name index."""
 from x86_controller_targets import ANIM
 from x86_doors import block, edit
+from x86_manager_stream import manager_stream
 
 MANAGER = ANIM + 'nicontrollermanager.cpp'
 REMOVE = 'src/staging/blk_00a20000_o2_noehsc_variant.cpp'
 
 
 def controller_containers(text, path):
+    if path == 'include/NiControllerManager.h':
+        return edit(text, '    using NiTimeController::Update;', '''    void LoadBinary(NiStream&) override;
+    void LinkObject(NiStream&) override;
+    bool RegisterStreamables(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+    bool IsEqual(NiObject*) const override;
+    using NiTimeController::Update;''')
     if path == REMOVE:
         text = block(text, '// RemoveAtAndFill at 0x00a47540', '// Gamebryo container accessors',
                      '// 00A2E85E calls 00A47540: leave a hole, do not move the last sequence.\n')
@@ -83,5 +91,6 @@ void __fastcall DestroyControllerManager(NiControllerManager* self)
                  '// @fnv 0x00a2ef80', 'void __fastcall DestroyControllerManager(NiControllerManager*);\n\n')
     text = edit(text, 'NiTObjectArray_UpdateReferenceState_00a2ebb0(pThis);',
                 'DestroyControllerManager(static_cast<NiControllerManager*>(pThis));')
+    text = manager_stream(text)
     return edit(text, 'FUN_00aa1460(pThis, size_t{0x7c});',
                 'NiMemObject::operator delete(pThis, sizeof(NiControllerManager));')
