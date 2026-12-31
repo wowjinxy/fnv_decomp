@@ -113,6 +113,35 @@ def run(build, out, *, niobject=None):
         lod = source(main + 'nimain/nilodnode.cpp')
         rtti = source(main + 'nimain/niintegersextradata_ob1_variant.cpp')
         geometry = source(main + 'niconsolerenderer/nidynamicgeometrygroup.cpp')
+        from x64_startup_crt import numeric_storage
+        crt = numeric_storage()
+        point = source(main + 'nimain/console/nipoint3.inl')
+        transform = source(main + 'nimain/nitransform.cpp')
+        quat = source(main + 'nimain/niquaternion.cpp')
+        node = source(main + 'nimain/ninode.cpp')
+        (out / 'billboard_bodies.inl').write_text('\n'.join((
+            '#define FNV_TEST_NODE_PASSES',
+            node[node.index('inline bool& UpdateControllersFlag('):node.index('inline void DestroyPropertyState(')],
+            node[node.index('extern NiBound DAT_011f4288;'):node.index('// The approved NiAVObject header')],
+            definition(node, 'void NiNode::UpdateDownwardPass('),
+            definition(node, 'void NiNode::UpdateSelectedDownwardPass('),
+            definition(source(main + 'nimain/nibillboardnode.cpp'), 'const NiRTTI* NiBillboardNode::GetRTTI()'),
+            definition(source(main + 'nimain/nitrishape_od_oy_noo2_variant.cpp'),
+                       'void NiBillboardNode::SetMode_0051d000('),
+            crt[crt.index('double FUN_00ec6054('):crt.index('\n', crt.index('float sqrt_004019b0('))],
+            definition(source('src/staging/blk_00440000_od.cpp'), 'float __cdecl NiSqrt_004579e0(float value)'),
+            definition(source('src/fallout_shared/tesland.cpp'), 'NiPoint3 NiPoint3::ProcessAndReturnValue_0053d280('),
+            definition(point, 'float NiPoint3::ComputeMagnitude() const'),
+            definition(point, 'NiPoint3 NiPoint3::CrossProduct('),
+            definition(source(main + 'niparticle/nipsysgravityfieldmodifier_od_variant.cpp'),
+                       'void NiPoint3::Unitize()'),
+            transform[transform.index('#define XF_M3_ROW'):transform.index('#undef XF_M3_ROW') + len('#undef XF_M3_ROW')],
+            definition(transform, 'void NiTransform::ResetToIdentity()'),
+            definition(matrix, 'NiTransform NiTransform::operator*('),
+            definition(source('src/fallout_shared/tesobjectweap.cpp'), 'void __cdecl NiSinCos_004169a0(float fRadians'),
+            definition(matrix, 'void NiMatrix3::MakeRotation(float fAngle,float x'),
+            quat[quat.index('static constexpr float g_fQuatPi'):quat.index('inline float NiSin(')],
+        )), encoding='latin1')
         (out / 'screen_lod_bodies.inl').write_text('\n'.join((
             definition(source(main + 'nimain/niswitchnode.cpp'), 'NiSwitchNode::NiSwitchNode()'),
             method(geometry, 'template <class T, class TAlloc>\ninline T NiTArray<T, TAlloc>::RemoveAt('),

@@ -16387,3 +16387,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,974 mentions, zero duplicates. Startup 495 -> 494 (removed
   CreateNiParticleObject only). Still LNK1120. Next: billboard loader.
   Link log SHA256: 643028ac76231429aa53de7e36f8714893ba6caf6a78fce7d42b17c2dc70cfab.
+
+### 2026-12-30: Win32 billboard loader and camera alignment (vap233)
+
+* A89DC4 registers A7E770; FB5CD0 parents 011F4AA0 to NiNode.
+  One B4 layout replaces two private constructor/destructor views.
+  Confirmed 0102BF44 dispatch, ushort flags at AC and saved time
+  at B0. Clone copies flags only, equality masks to three bits.
+  A7DE40 composes the parent, handles the six face modes (including
+  the reflected XY mode), then replays time/bit 3 to children before
+  the visibility pass. Only a full update refreshes that bit.
+* Ten units rebuilt. /Od and /O2 scene tests used real parent update
+  bodies: factory, clone, viewer, 0A000102 flag boundary, output bytes,
+  all eight mode values, rotated/scaled parent, camera degeneracies,
+  bounds and child replay. Pre-05000013 NIF collision payloads remain
+  unsupported by the base loader. No claim of in-game rendering.
+* Rebuilt BSMenu: same 914 unresolved; 255 combinations duplicate-free,
+  eight and 8 + 14 unchanged at 5,087 and 4,980. Gamebryo 14, CRT,
+  132 descriptors and both 3,020 input sets passed.
+* Strict vs vap232b: 109,008 -> 108,972 missing (-36, none added),
+  136,933 mentions, no duplicates. Startup 494 -> 493 (billboard
+  factory only). Still LNK1120. Next: NiSkinData factory and loader.
+  Link log SHA256: 14c7ffc10c392d2c397e50ac1251371d10f9ddeaddfad315321728754ef17f2f.

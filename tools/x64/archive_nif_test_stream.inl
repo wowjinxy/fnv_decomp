@@ -35,8 +35,10 @@ UNTESTED_SCENE(void NiAVObject::PreAttachUpdateProperties(NiNode*))
 UNTESTED_SCENE(void NiAVObject::FinalizeAttachUpdate(NiNode*))
 UNTESTED_SCENE(void NiAVObject::CompleteAttachUpdate())
 UNTESTED_SCENE(void NiAVObject::PurgeRendererData(NiRenderer*))
+#if !defined(FNV_TEST_NODE_PASSES)
 UNTESTED_SCENE(void NiNode::UpdateDownwardPass(NiUpdateData&, unsigned))
 UNTESTED_SCENE(void NiNode::UpdateSelectedDownwardPass(NiUpdateData&, unsigned))
+#endif
 UNTESTED_SCENE(void NiNode::UpdatePropertiesDownwardPass(NiPropertyState*))
 UNTESTED_SCENE(void NiNode::UpdateTransformAndBounds(NiUpdateData&))
 #undef UNTESTED_SCENE
