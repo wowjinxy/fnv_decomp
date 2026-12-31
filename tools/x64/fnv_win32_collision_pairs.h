@@ -21,6 +21,7 @@ namespace FnvCollision
     using Contact = bool __cdecl(float, void*, void*, void*, void*, float*, void*, bool, void*, void*);
     Contact FindSphereSphere, FindHalfSphere, FindHalfBox, FindHalfCapsule, FindHalfHalf;
     Contact FindUnionOther, FindUnionUnion, FindBoxBox;
+    Contact FindCapsuleSphere, FindCapsuleCapsule;
 }
 
 bool __cdecl NiBoundingVolume_TestIntersect(float, void*, void*, void*, void*);

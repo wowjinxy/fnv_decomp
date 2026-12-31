@@ -114,8 +114,12 @@ def half_contacts():
 def capsule_pairs():
     dispatch = source(DISPATCH)
     cap, solver = source(CAPSULE), source(SHAPES)
-    slots = [line for line in source(OWNER).splitlines() if 'a[' in line and 'PFN>(FnvCollision::Capsule' in line]
-    assert len(slots) == 2 and '#include "fnv_win32_capsule_pairs.inl"' in cap
+    slots = [line for line in source(OWNER).splitlines() if 'PFN>(FnvCollision::Capsule' in line
+             or 'PFN>(FnvCollision::FindCapsule' in line and 'b[' in line]
+    assert len(slots) == 4 and '#include "fnv_win32_capsule_pairs.inl"' in cap
+    for unit, name in [(solver, 'queries'), (source(COLLISION + 'nicapsulecapsuleintersector.cpp'), 'capsule'),
+                       (source(COLLISION + 'nicapsulesphereintersector.cpp'), 'sphere')]:
+        assert f'#include "fnv_win32_capsule_{name}.inl"' in unit
     return '\n'.join([
         '#include "fnv_win32_collision_distances.h"',
         dispatch[dispatch.index('typedef bool (__cdecl *FNV_CondFn_e9c8c0)'):
@@ -133,8 +137,13 @@ def capsule_pairs():
         method(solver, 'float __cdecl FnvCollision::PointParallelogram('),
         method(solver, 'float __cdecl FnvCollision::SegmentParallelogram('),
         '#include "fnv_win32_capsule_pairs.inl"',
-        'void installCapsulePairs(FnvCollision::Callback* a) { using PFN = FnvCollision::Callback;',
-        *slots, 'FnvCollision::tables.test = a; }',
+        method(source(COLLISION + 'nisegment.cpp'), 'NiPoint3 NiSegment::GetPoint('),
+        '#include "fnv_win32_capsule_queries.inl"',
+        '#include "fnv_win32_capsule_capsule.inl"',
+        '#include "fnv_win32_capsule_sphere.inl"',
+        'void installCapsulePairs(FnvCollision::Callback* a, FnvCollision::Callback* b) {',
+        'using PFN = FnvCollision::Callback;', *slots,
+        'FnvCollision::tables.test = a; FnvCollision::tables.find = b; }',
     ])
 
 

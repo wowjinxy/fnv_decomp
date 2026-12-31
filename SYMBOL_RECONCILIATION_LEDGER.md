@@ -18309,3 +18309,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 316 -> 314. No increases, new names or duplicates.
   Not linked. Next: E9F400/E9F510, EB6090 and the capsule pair queries.
   Link log SHA256: bd7d2396b1a041831b3897ccca546137aa457a3383c4acb7fda42ec8125a72a1.
+
+### 2026-12-31: Win32 capsule contacts (vap351)
+
+* E98FF0 find[12,14] now calls E9F400 and E9F510 using the shared
+  solver. Only these two relocations changed, same 1,789-byte initializer.
+  Both five-slot vtables match PC targets. The migrated EB6090 GetPoint
+  body and relocations are unchanged, called once at EAEB50 and twice
+  at EAEF80. The latter is not a particle update despite its old label.
+* 17 retired per-object definitions: only NiPoint3 +/- had external
+  imports; first provider #97 and both code/relocations unchanged.
+  17 rebuilt; no affected members of the 22 libraries. Gamebryo14
+  clean, Bethesda8 5,049/0, combined 4,941/0; CRT 10926/6925/4001 passed.
+* Both Od/O2 collision_stream runs covered swapped normals, surface
+  contact vs midpoint, identical centers (011A9484 +Z), stationary and
+  moving targets. Pairs, contacts, triangles, tables passed both modes.
+* Strict 3,020 objects: 106,920 -> 106,897 names, 134,241 -> 134,214
+  mentions, startup 314 -> 312. No new names, increases or duplicates.
+  Not linked. Next: E98FF0 test[8], find[6,8] box/capsule and box/sphere.
+  Link log SHA256: f8ff5764aa502ae3c7b7eb989739a3d31ad0f4303ad11c1aff97a4b3e7954333.

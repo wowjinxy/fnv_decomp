@@ -13,6 +13,8 @@ SLOTS = (
     ((35,), 'IntersectPlanes', 'FindHalfHalf'),
     ((0,), 'IntersectSpheres', 'FindSphereSphere'),
     ((7,), 'NiBoxBV_BoxBoxFindIntersect', 'FindBoxBox'),
+    ((12,), 'NiCapsuleBV_CapsuleSphereFindIntersect', 'FindCapsuleSphere'),
+    ((14,), 'NiCapsuleBV_CapsuleCapsuleFindIntersect', 'FindCapsuleCapsule'),
 )
 
 ARGUMENTS = ('float fTime, void* {a}, void* {v}, void* {b}, void* {w}, '

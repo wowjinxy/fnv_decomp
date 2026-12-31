@@ -218,7 +218,8 @@ void checkCapsulePairs()
 {
     using namespace FnvCollision;
     Callback entries[36]{};
-    installCapsulePairs(entries);
+    Callback finds[36]{};
+    installCapsulePairs(entries, finds);
     NiPoint3 zero = NiPoint3::ZERO, dx(2,0,0), dy(0,2,0);
     const NiSegment line{zero,dx};
     float r = -3, s = -4, t = -5;
@@ -246,9 +247,40 @@ void checkCapsulePairs()
     assert(!NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &dy));
     assert(!NiBoundingVolume_TestIntersect(.99f, &a, &dy, &b, &zero));
     assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &zero));
+    NiPoint3 point(8,8,8), n0(7,7,7), n1(6,6,6);
+    float time = -1;
+    auto find = [&](NiBoundingVolume& second, float duration, NiPoint3& velocity, bool normals=true) {
+        return DispatchPairHandler(duration,&a,&dy,&second,&velocity,&time,&point,normals,&n0,&n1);
+    };
+    NiBoundingVolume* targets[] = {&ball, &b};
+    for (auto* target : targets)
+    {
+        assert(!find(*target,1,dy) && time == FLT_MAX);
+        assert(!find(*target,.99f,zero) && time == FLT_MAX);
+        assert(find(*target,1,zero,false) && fabsf(time - 1) < .0001f);
+        assert(n0.x == 7 && n1.y == 6);
+        assert(fabsf(point.y - 2.5f) < .0002f);
+        NiPoint3 other(0,-2,0);
+        assert(find(*target,1,other) && fabsf(time - .5f) < .0001f);
+        assert(fabsf(point.y - 1.5f) < .0002f && n0.y == 1 && n1.y == -1);
+        n0.x = 7; n1.y = 6;
+    }
+    assert(DispatchPairHandler(1,&ball,&zero,&a,&dy,&time,&point,true,&n0,&n1));
+    assert(n0.y == -1 && n1.y == 1 && point.x == 1);
+    ball.m_kSphere.m_fRadius = b.m_kCapsule.radius = 1.5f;
+    ball.m_kSphere.y = b.m_kCapsule.segment.origin.y = 1.5f;
+    for (auto* target : targets)
+        assert(find(*target,0,zero) && time == 0 && point.y == .75f && n0.y == 1);
+    ball.m_kSphere.y = b.m_kCapsule.segment.origin.y = 0;
+    for (auto* target : targets)
+        assert(find(*target,0,zero) && point.y == 0 && n0.z == 1 && n1.z == -1);
+    assert(line.GetPoint(1.5f).x == 3 && line.GetPoint(-.5f).x == -1);
+    assert(a.m_kCapsule.segment.origin.y == 0);
+    b.m_kCapsule.radius = .5f;
     b.m_kCapsule.segment.origin.y = 1;
     assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &dy));
     tables.test = nullptr;
+    tables.find = nullptr;
 }
 
 void checkTriangleSweeps()

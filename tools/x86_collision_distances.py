@@ -110,6 +110,11 @@ def triangle_sphere(text):
 
 
 def triangle_capsule(text):
+    i = text.index('extern float DAT_010141cc;')
+    j = text.index('inline NiPoint3::NiPoint3(float X, float Y, float Z)', i)
+    assert text[i:j].count('// @fnv ') == 2 and all(
+        '// @fnv 0x' + addr in text[i:j] for addr in ('00e9f400', '00e9f510'))
+    text = text[:i] + HEADER + text[j:]
     # The distance helpers use the full 24-byte segment at +20, not
     # just the origin. Keep the contact query's extra fields separate.
     i = text.index('struct CenterPoint\n')
@@ -132,6 +137,9 @@ def cut_tail(text, start, addresses, replacement):
 
 def intersector_constructors(text):
     text = block(text, 'struct Isect\n{\n    void SetVtbl();', 'struct S_00eae9e0_P1\n', '')
+    text = block(text, 'struct S_00eae9e0_P1\n', 'struct FNVVectorParameter\n',
+                 '#include "fnv_win32_capsule_queries.inl"\n')
+    text = block(text, 'extern int DAT_010f1abc;', '// @fnv 0x00eaff20', '')
     text = block(text, 'struct S_00eb5e30_Obj\n', 'struct FUN_00aa4060_Class\n',
                  '#include "fnv_win32_triangle_intersectors.inl"\n')
     text = block(text, 'namespace fnv_00eae6d0 {', '}  // namespace fnv_00eae6d0', '')
@@ -196,18 +204,14 @@ float FnvCollision::SphereTriangle::Evaluate(const NiPoint3& a, const NiPoint3& 
             text = edit(text, f'a[{slot}] = {old};',
                         f'a[{slot}] = reinterpret_cast<PFN>(FnvCollision::{new});')
     elif path == COLLISION + 'nicapsulecapsuleintersector.cpp':
-        text = block(text, 'struct S_00eaee50_Line\n', 'struct S_00eaee50_Shape\n', HEADER)
-        text = block(text, 'float NiSqrDistance_Compute(const S_00eaee50_Line&', 'struct S_00eaee50\n', '')
-        text = edit(text, 'S_00eaee50_Line', 'NiSegment', 4)
-        text = edit(text, '.m_kStartPoint', '.origin', 2)
-        text = edit(text, 'NiSqrDistance_Compute(kA, kB, &m_fParamA, &m_fParamB)',
-                    'FnvCollision::SegmentSegment(kA, kB, m_fParamA, m_fParamB)')
+        return cut_tail(text, 'struct S_00eaee50_Line\n', ['00eaee50', '00eaef80'],
+                        '#include "fnv_win32_capsule_capsule.inl"\n')
     elif path == COLLISION + 'nicapsulesphereintersector.cpp':
-        text = block(text, 'struct OriginDirectionPair\n', 'struct S_00eaea50_Capsule\n', HEADER)
-        text = block(text, 'float __cdecl DistanceSquaredToSegment(', 'struct S_00eaea50\n', '')
-        text = edit(text, 'OriginDirectionPair ', 'NiSegment ', 2)
-        text = edit(text, 'SegmentMethods : OriginDirectionPair', 'SegmentMethods : NiSegment')
-        text = edit(text, 'kSeg.m_kStartPoint', 'kSeg.origin')
-        text = edit(text, 'DistanceSquaredToSegment(kSphereCenter, kSeg, m_fParam)',
-                    'FnvCollision::PointSegment(kSphereCenter, kSeg, m_fParam)')
+        return cut_tail(text, 'struct OriginDirectionPair\n', ['00eaea50', '00eaeb50'],
+                        '#include "fnv_win32_capsule_sphere.inl"\n')
+    elif path == COLLISION + 'nisegment.cpp':
+        text = block(text, 'struct OriginDirectionPair\n', '// @fnv 0x00eb6090', HEADER)
+        text = edit(text, 'OriginDirectionPair::NiSegment_GetPoint(float fS)', 'NiSegment::GetPoint(float fS) const')
+        text = edit(text, 'm_kStartPoint.', 'origin.', 3)
+        text = edit(text, 'm_kLightVector.', 'direction.', 3)
     return text

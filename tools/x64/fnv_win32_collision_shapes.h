@@ -8,6 +8,7 @@ struct NiStream;
 struct NiSegment
 {
     NiPoint3 origin, direction;
+    NiPoint3 GetPoint(float parameter) const; // EB6090
     bool operator==(const NiSegment&) const;
 };
 
