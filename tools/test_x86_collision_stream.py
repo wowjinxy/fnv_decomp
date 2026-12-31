@@ -138,6 +138,23 @@ def capsule_pairs():
     ])
 
 
+def box_sweeps():
+    box, solver = source(BOX), source(SHAPES)
+    cap = source(COLLISION + 'niboxcapsuleintersector.cpp')
+    ball = source(COLLISION + 'niboxsphereintersector.cpp')
+    slot, = (l for l in source(OWNER).splitlines() if 'a[6] =' in l and 'BoxSphere' in l)
+    return '\n'.join([
+        method(solver, 'float __cdecl FnvCollision::PointBox('),
+        solver[solver.index('static inline float& S00eb50f0_At'):solver.index('class PortPoint\n')],
+        box[box.index('#include "fnv_win32_box_sweep.inl"'):box.index('\n#include <math.h>',
+            box.index('#include "fnv_win32_box_sweep.inl"'))],
+        cap[cap.index('struct TestClass\n'):cap.index('struct Inner\n')],
+        ball[ball.index('struct FUN_00eb3ca0_cls\n'):ball.index('static __forceinline NiPoint3 AddInitial(')],
+        'void installBox(FnvCollision::Callback* a) { using PFN = FnvCollision::Callback;',
+        slot, 'FnvCollision::tables.test = a; }',
+    ])
+
+
 def triangle_sweeps():
     dispatch, sphere, cap, solver = map(source, (DISPATCH, SPHERE, CAPSULE, SHAPES))
     slots = [line for line in source(OWNER).splitlines() if 'pTableC[0] =' in line or 'pTableC[2] =' in line]
@@ -185,7 +202,7 @@ def run():
         shapes.append(include)
     check('collision_stream', '\n'.join([
         volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), capsule_pairs(), triangle_sweeps(),
-        half_contacts(),
+        half_contacts(), box_sweeps(),
         '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',

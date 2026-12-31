@@ -18251,3 +18251,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 320 -> 318. No increases, new names or duplicates.
   Not linked. Next EA7530, EB42E0, EB50F0 box distance and sweeps.
   Link log SHA256: 1e2c43df1d014282d36184a868bc4b113800a3717755cb99ebfa379e766815b9.
+
+### 2026-12-31: Win32 box distance and sphere sweep (vap348)
+
+* E98FF0 test[6] now points to EA7530. Same 1,789 registration bytes
+  with only that relocation changed. EA7730's two 0.01f probes keep the
+  original center across both clamps. Use the PC widened 0.99f tolerance
+  and radius product. Share EB42E0 and EB50F0 with EB38F0 and EB3CA0;
+  write three floats at +44/+48/+4C on translated copies of the shapes.
+* Both Od/O2 collision_stream tests passed axes, segment reflection,
+  interior, endpoint, zero/one/two/three moving axes, 0.1f rounding,
+  two clamps and translated evaluations. Also pairs, contacts, tables
+  and triangles. 16 rebuilt. CRT 10926/6925/4001 passed. Gamebryo14
+  clean; Bethesda8 5,049/0, combined 4,941/0. No archive members changed.
+* 15 removed COFF definitions. Only external imports are the LocalVec3
+  default ctor; removed #1283's third identical copy, leaving #11 and
+  #671 first. Pre-existing differing constructors still separate.
+* Strict 3,020 objects: 106,959 -> 106,951 names, 134,288 -> 134,277
+  mentions, startup 318 -> 317. No increases, new names or duplicates.
+  Not linked. Next EA7D40 and its 11 calls to EA7730.
+  Link log SHA256: fac336fa7620cec2123a15cebcd85dedfbd0b6fb13b7c81eb7c4eb3ba728cb70.

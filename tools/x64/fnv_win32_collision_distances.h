@@ -17,6 +17,8 @@ namespace FnvCollision
     static_assert(sizeof(Triangle) == 36 && offsetof(Triangle, edge1) == 24);
 
     float __cdecl PointSegment(const NiPoint3&, const NiSegment&, float&);              // EAF1F0
+    float __cdecl PointBox(const NiPoint3*, const NiBox*, float*, float*, float*);       // EB42E0
+    float __cdecl SegmentBox(const NiSegment*, const NiBox*, float*, float*, float*, float*); // EB50F0
     float __cdecl SegmentSegment(const NiSegment&, const NiSegment&, float&, float&); // EAF310
     float __cdecl PointParallelogram(const NiPoint3&, const Parallelogram&, float&, float&); // EB6150
     float __cdecl SegmentParallelogram(const NiSegment&, const Parallelogram&,

@@ -1,6 +1,7 @@
 """Win32 E9F620/E9F760: native segment inputs and closest-point outputs."""
 from x86_doors import block, edit
 from x86_collision_tables import COLLISION, OWNER
+from x86_collision_boxes import box_projection, box_query, box_solvers
 
 HEADER = '#include "fnv_win32_collision_distances.h"\n'
 
@@ -140,6 +141,12 @@ def triangle_capsule(text):
 
 
 def collision_distances(text, path):
+    if path == COLLISION + 'niboxbv.cpp':
+        return box_projection(text)
+    if path == COLLISION + 'niboxcapsuleintersector.cpp':
+        return box_query(text, True)
+    if path == COLLISION + 'niboxsphereintersector.cpp':
+        return box_query(text, False)
     if path == COLLISION + 'nispheretriintersector.cpp':
         text = block(text, 'struct FloatMatrix3\n', 'struct StoredPosition\n', HEADER)
         text = block(text, 'extern "C" double DAT_01012070;', 'struct CollisionGeometry\n', '')
@@ -166,7 +173,7 @@ def collision_distances(text, path):
     if path == COLLISION + 'nicapsulebv.cpp':
         return triangle_capsule(text)
     if path == 'src/staging/blk_00ea0000_o2.cpp':
-        return triangle_solvers(text)
+        return box_solvers(triangle_solvers(text))
     if path == OWNER:
         for slot, old, new in ((12, 'SweepSphereAgainstCapsule', 'CapsuleSphere'),
                                (14, 'IsCapsuleSweptHit', 'CapsuleCapsule')):

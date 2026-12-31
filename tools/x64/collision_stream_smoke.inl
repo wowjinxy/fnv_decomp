@@ -128,6 +128,60 @@ void checkHalfContacts()
     tables.find = tables.triangleFind = nullptr;
 }
 
+void checkBoxSweeps()
+{
+    using namespace FnvCollision;
+    Callback entries[36]{};
+    installBox(entries);
+    NiPoint3 zero(0,0,0), dx(1,0,0), dy(0,1,0), dz(0,0,1), left(-1,0,0);
+    NiBoxBV box;
+    NiBox rotated{NiPoint3(10,20,30), {dy,left,dz}, {1,2,3}};
+    NiPoint3 exterior(14,22,26);
+    float t=-1,x=-1,y=-1,z=-1;
+    assert(PointBox(&exterior,&rotated,&x,&y,&z) == 6 && x == 1 && y == -2 && z == -3);
+    auto dist = [&](NiPoint3 origin, NiPoint3 delta) {
+        NiSegment seg{origin,delta};
+        return SegmentBox(&seg,&box.m_kBox,&t,&x,&y,&z);
+    };
+    assert(dist({3,2,0},{-8,0,0}) == 1 && t == .5f && x == -1 && y == 1 && z == 0);
+    assert(dist({3,0,0},dx) == 4 && t == 0 && x == 1);
+    assert(dist({3,0,0},left) == 1 && t == 1 && x == 1);
+    assert(dist({-3,-3,0},{8,8,0}) == 0 && t == .5f && x == 1 && y == 1);
+    assert(dist({-3,-3,-3},{8,8,8}) == 0 && t == .5f && x == 1 && y == 1 && z == 1);
+    assert(dist({3,2,0},zero) == 5 && t == 0 && x == 1 && y == 1);
+    NiSphereBV sphere;
+    sphere.m_kSphere = {4,0,0,1};
+    assert(!NiBoundingVolume_TestIntersect(.99f,&box,&dx,&sphere,&left));
+    assert(NiBoundingVolume_TestIntersect(1,&sphere,&left,&box,&dx));
+    assert(!NiBoundingVolume_TestIntersect(10,&box,&dx,&sphere,&dx));
+
+    FUN_00eb3ca0_cls ball{};
+    ball.m_pBlk = &box; ball.m_pVec = &sphere; ball.m_40 = 1;
+    assert(ball.AccumulateAndEvaluate(dx.components,left.components,1) == 0);
+    assert(ball.m_44 == 1 && ball.m_48 == 0 && ball.m_4c == 0 && sphere.m_kSphere.m_kCenter == 4);
+    NiCapsuleBV capsule;
+    capsule.m_kCapsule = {{NiPoint3(4,0,0), dy}, .5f};
+    TestClass cap{};
+    cap.unk38 = &box; cap.unk3c = &capsule; cap.unk40 = 4;
+    assert(cap.NiBoxCapsuleIntersector_Pseudodistance(dx,left,1) == 3);
+    assert(cap.unk44 == 1 && cap.unk48 == 1 && cap.unk4c == 0);
+    assert(box.m_kBox.center.x == 0 && capsule.m_kCapsule.segment.origin.x == 4);
+    NiBox second = box.m_kBox;
+    second.center.x = 4;
+    NiPoint3 pt(4,.995f,0);
+    // Original query is inside second. Retesting the first clamp result
+    // would incorrectly move x back to 3.
+    float duration = 1;
+    ClampPositionToBoxes(1,&box.m_kBox,&zero,&second,&zero,&duration,&pt);
+    assert(pt.x == 1 && pt.y == 1);
+    box.m_kBox.extents[0] = 0;
+    sphere.m_kSphere = {.1f,0,0,.1f};
+    assert(!NiBoundingVolume_TestIntersect(1,&box,&zero,&sphere,&zero));
+    sphere.m_kSphere.m_kCenter = 0;
+    assert(NiBoundingVolume_TestIntersect(1,&box,&zero,&sphere,&zero));
+    tables.test = nullptr;
+}
+
 void checkCapsulePairs()
 {
     using namespace FnvCollision;
@@ -224,6 +278,7 @@ int main()
     install();
     checkSphereContact();
     checkHalfContacts();
+    checkBoxSweeps();
     checkCapsulePairs();
     checkTriangleSweeps();
     // Only the real stream's I/O fields are used. Use the header offsets;

@@ -11,7 +11,7 @@ DISPATCH = STAGING + '.cpp'
 # PC E98FF0 row-major test matrix. No other table has this signature.
 PAIRS = {
     SPHERE: [(0, 'SphereSphere', 'CheckSweptSphereOverlap')],
-    BOX: [(7, 'BoxBox', 'NiBoxBV_BoxBoxTestIntersect')],
+    BOX: [(6, 'BoxSphere', 'IntersectsSphereAndBox'), (7, 'BoxBox', 'NiBoxBV_BoxBoxTestIntersect')],
     HALF: [
         (24, 'UnionOther', 'NiUnionBV_UnionOtherTestIntersect'),
         (30, 'HalfSphere', 'NiHalfSpaceBV_HalfSpaceSphereTestIntersect'),
