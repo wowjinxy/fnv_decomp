@@ -144,6 +144,59 @@ def factory(text, address, name, old):
     return text[:start] + fragment + text[end:]
 
 
+def volume_copy(text):
+    # C31B10 jumps directly to C21F60. The two old adapters incorrectly
+    # required a box even for cylinders and spheres. C31780 is the parent.
+    begin = text.index('void NiPSysBoxEmitter::NiPSysEmitter_CopyMembers(')
+    end = text.index('\n}', begin) + 2
+    text = edit(text, text[begin:end], '''static void CopyEmitterMembers(NiPSysEmitter* src, NiPSysEmitter* dst, CloningProcess& process)
+{
+    src->NiPSysModifier::CopyMembers(dst, process);
+    dst->m_fSpeed = src->m_fSpeed;
+    dst->m_fSpeedVar = src->m_fSpeedVar;
+    dst->m_fDeclination = src->m_fDeclination;
+    dst->m_fDeclinationVar = src->m_fDeclinationVar;
+    dst->m_fPlanarAngle = src->m_fPlanarAngle;
+    dst->m_fPlanarAngleVar = src->m_fPlanarAngleVar;
+    dst->m_kInitialColor = src->m_kInitialColor;
+    dst->m_fInitialRadius = src->m_fInitialRadius;
+    dst->m_fLifeSpan = src->m_fLifeSpan;
+    dst->m_fLifeSpanVar = src->m_fLifeSpanVar;
+    dst->m_fRadiusVar = src->m_fRadiusVar;
+}''')
+    text = block(text, 'struct NiPSysBoxEmitterWrapper :', '// @fnv 0x00c31b10', '')
+    return block(text, 'void NiPSysBoxEmitterWrapper::NiPSysVolumeEmitter_CopyMembers(', '\n}', '''void NiPSysVolumeEmitter::CopyMemberData(NiPSysVolumeEmitter* dst, CloningProcess& process)
+{
+    CopyEmitterMembers(this, dst, process);''')
+
+
+def volume_factory(text, shape, receiver):
+    # Each PC factory and clone constructs only the common 58h bytes here.
+    # Keep the following per-shape table and tail writes, including their order.
+    for name in (receiver, 'pkObject'):
+        text = edit(text, f'{name}->FUN_00c31af0();', f'::new ({name}) NiPSysVolumeEmitter;')
+    if shape == 'box':
+        text = edit(text, 'extern NiColorA DAT_011a9be0;', '')
+        text = edit(text, 'm_kInitialColor(DAT_011a9be0)', 'm_kInitialColor(1.0f, 1.0f, 1.0f, 1.0f)')
+        text = block(text, 'struct VolumeEmitterCloneData :', 'struct BoxEmitterClone :', '')
+        text = edit(text, 'static_cast<VolumeEmitterCloneData*>(static_cast<NiPSysVolumeEmitter*>(this))->CopyTo(',
+                    'NiPSysVolumeEmitter::CopyMemberData(')
+    if shape == 'sphere':
+        text = edit(text, 'struct SphereEmitterCloneView\n{\n'
+                    '    void* NiPSysVolumeEmitter_CopyMembers(BSFadeNode* pkDest, void* kCloning);',
+                    'struct SphereEmitterCloneView : NiPSysVolumeEmitter\n{')
+        text = edit(text, 'NiPSysVolumeEmitter_CopyMembers(pkObject, pkCloningProcess);',
+                    'CopyMemberData(reinterpret_cast<NiPSysVolumeEmitter*>(pkObject), '
+                    '*static_cast<CloningProcess*>(pkCloningProcess));')
+    return '#include <new>\n' + text + '''
+#include <cstddef>
+static_assert(sizeof(NiPSysEmitter) == 0x54 && sizeof(NiPSysVolumeEmitter) == 0x58);
+static_assert(offsetof(NiPSysEmitter, m_kInitialColor) == 0x30);
+static_assert(offsetof(NiPSysEmitter, m_fScale) == 0x50);
+static_assert(offsetof(NiPSysVolumeEmitter, m_pkEmitterObj) == 0x54);
+'''
+
+
 def particle_loaders(text, relative):
     if relative == SDM:
         return registration(text)
@@ -152,6 +205,11 @@ def particle_loaders(text, relative):
     for address, _, name, old, stem in FACTORIES:
         if relative == unit(stem):
             text = factory(text, address, name, old)
+    if relative == unit('blk_00c20000_o2'):
+        text = volume_copy(text)
+    for shape, receiver in (('box', 'node'), ('sphere', 'p'), ('cylinder', 'pFadeNode')):
+        if relative == unit('nipsys' + shape + 'emitter'):
+            text = volume_factory(text, shape, receiver)
     if relative in ('src/staging/blk_00c20000_o2.cpp', PARTICLE + 'nipsysmeshemitter.cpp'):
         text = '#include <new>\n' + text
     return 'class NiObject;\n#include "NiMemObject.h"\n' + text
