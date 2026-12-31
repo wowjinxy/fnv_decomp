@@ -45,7 +45,11 @@ Sky::Sky() : pAtmosphere(nullptr), pStars(nullptr), pSun(nullptr), pClouds(nullp
 SkyObject::SkyObject() = default;
 SkyObject::~SkyObject() = default;
 NiNode* SkyObject::GetRoot() { return spRoot.m_pObject; }
+#if defined(_M_IX86) && !defined(FNV_TEST_SCENE_PACK)
+#include "sky_initialize.inl"
+#else
 void SkyObject::Initialize(NiNode*) { std::abort(); }
+#endif
 void SkyObject::Update(Sky*, float) { std::abort(); }
 Clouds::~Clouds() { order = order * 10 + 3; }
 void Clouds::Initialize(NiNode*) { std::abort(); }
@@ -148,6 +152,21 @@ static void CheckWeatherRecords()
 void CheckSkyLifetime()
 {
     CheckWeatherRecords();
+#if defined(_M_IX86) && !defined(FNV_TEST_SCENE_PACK)
+    {
+        NiPointer<NiNode> parent(new NiNode(2));
+        SkyObject sky;
+        sky.Initialize(parent.m_pObject);
+        auto* child = sky.GetRoot();
+        CHECK(child && child->GetRTTI() == &NiNode::ms_kRTTI);
+        CHECK(parent->GetChildAt(0) == child && child->m_pkParent == parent.m_pObject);
+        CHECK(child->m_uFlags == 0x8002e && child->m_uiRefCount == 2);
+        sky.Initialize(parent.m_pObject);
+        CHECK(child->m_uiRefCount == 1 && sky.GetRoot() != child);
+        CHECK(parent->GetChildAt(1) == sky.GetRoot() && sky.GetRoot()->m_uiRefCount == 2);
+    }
+    std::puts("Sky: ordinary node, update bits, attachment and replacement passed.");
+#endif
     unsigned draws = 0;
     auto draw = [&]() { ++draws; return 6u; };
     CHECK(!FnvSky::ThunderDue(0, 2, draw) && !FnvSky::ThunderDue(3, 0, draw) && !draws);

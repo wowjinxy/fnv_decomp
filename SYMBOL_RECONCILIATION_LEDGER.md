@@ -16146,3 +16146,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: separate the actual NiSortAdjustNode
   loader from ordinary NiNode constructors using its name.
   Link log SHA256: 92664aae9d4793955cdd3db7d834075b0e594c03dac659ab7afee5fec79c4004.
+
+### 2026-12-30: Win32 sorting-node startup (vap221)
+
+* A8A049 registers A952A0. Restore the 0xB0 NiSortAdjustNode and
+  011F5ED8 -> NiNode, with signed mode at +AC. Verified 010A0384
+  slots 0, 2, 18-24 and 53. A95440 clamps only values >=2; before
+  14000004 consume an extra link in both load and link. A95350 reads
+  the visible set again after child traversal but uses the original
+  mode and count, changing only bit 0x40 on appended objects.
+* Eleven ordinary allocations across seven units call A5ECB0 on
+  0xAC, not the sorting factory. 63F940 assigns the sky root before
+  setting 2/20 and attaching via +DC. BC2A30 is instead slot 18 of
+  010BA608 (BC29D0 returns 01201F74): clone BSClearZNode with A5DC80.
+  COFF confirms size B8, AC/AD clear, B0=283840, B4=100 and no tail
+  copy. No imported vtable or untyped constructor overloads.
+* Eighteen units compiled. Menu/scene and tile/sky passed /Od and
+  /O2 including list replacement, signed modes, versions, exact bytes,
+  clone, scene ownership and sky replacement. Rebuilt BSMenu; single,
+  eight-library and combined unresolved sets unchanged, zero duplicates.
+  Gamebryo 14, 127 descriptors, CRT and both 3020-input sets passed.
+* Strict vs vap220: 109,132 -> 109,114 missing (-18, none added),
+  137,106 mentions, zero duplicates. Startup 499 -> 498 (-1, none
+  added). Still LNK1120. Next: NiScreenLODData factory; A86530 in
+  the same unit works on skin bones, not screen proportions.
+  Link log SHA256: 434311e122b50577cefe86cc58131c4ab0580322c9578846221dd5a75550f77a.

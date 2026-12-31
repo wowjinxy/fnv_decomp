@@ -233,6 +233,8 @@ void BSShaderPPLightingProperty::PostLinkObject(NiStream&) { std::abort(); }
 
 #include "menu_shade_bodies.inl"
 #include "menu_culling_property_bodies.inl"
+#include "fnv_win32_sort_adjust.inl"
+#include "ni_sort_smoke.inl"
 BSShaderProperty::BSShaderProperty() = default;
 BSShaderProperty::ShaderPassList::PassArray::~PassArray() = default;
 BSShaderProperty::ShaderPassEntry::ShaderPassEntry(NiGeometry*, unsigned short type, bool first,
@@ -1129,6 +1131,7 @@ void checkNiObject()
     std::puts("Win32 scene handles: name collision, self-assignment, sweep and final release passed");
     checkSceneControllers();
     checkSceneCulling();
+    checkSortAdjustNode();
     checkAlphaFlags();
     checkAlphaLifetime();
     checkStencilLifetime();

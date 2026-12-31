@@ -34,6 +34,9 @@ def run(arch, directory):
         )
         (out / 'include/scene_draw_bodies.inl').write_text(
             '\n'.join(function(unit(path), sig) for path, sig in methods), encoding='ascii')
+        (out / 'include/sky_initialize.inl').write_text(
+            function(unit('src/fallout_shared/sky/skyobject.cpp'), 'void SkyObject::Initialize('),
+            encoding='ascii')
     flags = ['/nologo', '/MT', '/O2', '/EHsc', '/Gy', '/MP4', '/std:c++17', '/Zc:sizedDealloc-',
              '/W4', '/WX', '/wd4099', '/wd4201', '/FIintrin.h']
     if arch == 'x86':

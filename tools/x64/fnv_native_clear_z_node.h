@@ -6,6 +6,9 @@ class BSClearZNode : public NiNode
 {
 public:
     BSClearZNode();
+#ifdef _M_IX86
+    NiObject* MakeClone(CloningProcess&) override;
+#endif
     const NiRTTI* GetRTTI() const override;
     void OnVisible(NiCullingProcess&) override;
 
