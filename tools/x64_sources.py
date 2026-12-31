@@ -194,6 +194,7 @@ from x86_d3d9_interface import d3d9_interface
 from x86_render_formats import render_formats
 from x86_system_desc import system_desc
 from x86_pool_locks import pool_locks
+from x86_shader_factory import shader_factory
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
@@ -2098,6 +2099,7 @@ def port_source(source, relative, arch='x64'):
         result = render_formats(result, relative)
         result = system_desc(result, relative)
         result = pool_locks(result, relative)
+        result = shader_factory(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)
