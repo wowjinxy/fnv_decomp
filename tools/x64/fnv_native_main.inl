@@ -7,6 +7,8 @@
 #ifdef _M_IX86
 #include "BSFogProperty.h"
 #include "fnv_win32_sky_roots.h"
+#include "NiScreenElements.h"
+extern NiPointer<NiScreenElements> g_011dec94;
 extern NiPointer<BSFogProperty> g_011deb00;
 #endif
 
@@ -69,8 +71,9 @@ namespace fnv_0086c880 {
 struct List86 {
     void FUN_0066b0d0(int);
 };
-extern List86 DAT_011d6e5c, DAT_011ded58, DAT_011dec94;
+extern List86 DAT_011d6e5c, DAT_011ded58;
 #ifndef _M_IX86
+extern List86 DAT_011dec94;
 extern List86 DAT_011deb34, DAT_011deda4, DAT_011deb00;
 #endif
 
@@ -129,7 +132,11 @@ FUN_0086c160::~FUN_0086c160() {
     fnv_0086c880::DAT_011deb00.FUN_0066b0d0(0);
 #endif
     FnvStartup::SetMainTarget(FnvStartup::MainTarget::MenuBackground, nullptr);
+#ifdef _M_IX86
+    g_011dec94 = nullptr;
+#else
     fnv_0086c880::DAT_011dec94.FUN_0066b0d0(0);
+#endif
     ::DestroyMessageHandler();
     fnv_0086c880::ReleaseLabels();
     queues.Stop();

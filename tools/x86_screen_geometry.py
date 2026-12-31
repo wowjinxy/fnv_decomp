@@ -1,5 +1,6 @@
 """Win32 startup screen geometry and its shared model-space bound."""
 from x86_doors import edit, block
+from x86_media_access import GLOBALS, GLOBAL_HEADER
 
 MAIN = 'src/gamebryo2.2/corelibs/nimain/'
 BOUND = MAIN + 'console/nibound_console.cpp'
@@ -10,6 +11,13 @@ STAGING = 'src/staging/blk_00a80000_o2.cpp'
 
 
 def screen_geometry(text, path):
+    if path == GLOBAL_HEADER:
+        return edit(text, 'extern GlobalObject_00633c90 g_011dec94;',
+                    'class NiScreenElements;\nextern NiPointer<NiScreenElements> g_011dec94;')
+    if path == GLOBALS:
+        return edit(text, 'GlobalObject_00633c90 g_011dec94(0);', 'NiPointer<NiScreenElements> g_011dec94(0);')
+    if path == 'src/staging/blk_00860000_od.cpp':
+        return text + '\ntemplate NiPointer<NiScreenElements>::NiPointer(NiScreenElements*);\n'
     if path == 'include/NiScreenElementsData.h':
         text = block(text, '    bool Insert(int, int, int);', '    bool SetRectangle(',
                      '    int Insert(unsigned short, unsigned short, const unsigned short*);\n\n')
@@ -99,14 +107,32 @@ NiPoint2* NiGeometryData::NiGeometryData_GetTextureSet(unsigned short)
 
 
 def startup(text):
+    # 00FA24A0 and 00FD8EA0 own the smart pointer. 0086C952 clears
+    # the same reference after releasing the background render target.
+    text = edit(text, 'extern Resource DAT_011dec94;\n', '')
+    text = block(text, 'struct FUN_00a87810 : NiMemObject', 'struct FUN_00a75650 : NiMemObject', '')
+    text = edit(text, '#include "../../../include/NiGeometry.h"',
+                '#include "../../../include/NiGeometry.h"\n#include "NiScreenElements.h"\n'
+                'extern NiPointer<NiScreenElements> g_011dec94;\n'
+                'static_assert(sizeof(NiScreenElements) == 0xc4);\n'
+                'static_assert(sizeof(NiScreenElementsData) == 0x70);')
+    text = edit(text, 'DAT_011dec94.FUN_0066b0d0((InputObject*)new FUN_00a87810('
+                'new FUN_00a881e0(0, 0, 1, 1, 1, 4, 1, 2, 1)));',
+                'g_011dec94 = new ::NiScreenElements(new ::NiScreenElementsData(false, false, 1, 1, 1, 4, 1, 2, 1));')
     text = block(text, 'struct FUN_0086e3f0_shell : public NiGeometry', '}  // namespace fnv_0086e4b0', WRAPPERS)
     text = edit(text, '}  // namespace fnv_0086e4b0', '')
-    receiver = 'DAT_011dec94.Modelloader_GetReferencedThis()'
+    receiver = 'g_011dec94.m_pObject'
+    text = edit(text, 'DAT_011dec94.Modelloader_GetReferencedThis()', receiver, 9)
+    text = edit(text, f'{receiver}->NiAVObject_AttachProperty(',
+                f'{receiver}->NiAVObject::NiAVObject_AttachProperty(', 2)
+    text = edit(text, f'{receiver}->UpdateProperties();', f'{receiver}->NiAVObject::UpdateProperties();')
+    text = edit(text, f'reinterpret_cast<::NiAVObject*>({receiver})->Update(i);',
+                f'{receiver}->NiAVObject::Update(i);')
     for name, args in (('Insert', '4, 0, 0'),
                        ('SetRectangle', '0, 0.0f, 0.0f, 1.0f, 1.0f'),
                        ('UpdateBound', ''), ('SetTextures', '0, 0, 0.0f, 0.0f, 1.0f, 1.0f')):
         text = edit(text, f'{receiver}->NiScreenElements_{name}({args});',
-                    f'::FnvScreen::{name}(reinterpret_cast<::NiGeometry*>({receiver})'
+                    f'::FnvScreen::{name}({receiver}'
                     + (', ' + args if args else '') + ');')
     return text
 
