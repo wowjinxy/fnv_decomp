@@ -146,6 +146,7 @@ from x86_bsp_node import bsp_node
 from x86_billboard_node import billboard_node
 from x86_skin_data import skin_data
 from x86_skin_instance import skin_instance
+from x86_skin_partition import skin_partition
 from x86_bs_fog import bs_fog
 from x86_sky_roots import sky_roots
 from x86_sky_settings import sky_settings
@@ -2068,6 +2069,7 @@ def port_source(source, relative, arch='x64'):
         result = billboard_node(result, relative)
         result = skin_data(result, relative)
         result = skin_instance(result, relative)
+        result = skin_partition(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

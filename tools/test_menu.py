@@ -118,6 +118,8 @@ def run(build, out, *, niobject=None):
         point = source(main + 'nimain/console/nipoint3.inl')
         transform = source(main + 'nimain/nitransform.cpp')
         skin = source(main + 'nimain/niskininstance.cpp')
+        partition = source(main + 'nimain/niskinpartition.cpp')
+        from x86_skin_partition import CTOR, LOAD
         (out / 'skin_stream_bodies.inl').write_text('\n'.join((
             definition(source(main + 'nisystem/console/nisystem.cpp'), 'int NiStricmp('),
             definition(matrix, 'bool NiMatrix3::operator==('),
@@ -126,6 +128,10 @@ def run(build, out, *, niobject=None):
             definition(transform, 'void NiTransform::SaveBinary('),
             definition(transform, 'unsigned int __fastcall TransformNotEqual('),
             '#include "fnv_win32_skin_data.inl"',
+            source(CTOR),
+            source(LOAD),
+            definition(partition, 'unsigned int NiSkinPartition::Partition::GetStripLengthSum()'),
+            '#include "fnv_win32_skin_partition.inl"',
             'template<>',
             definition(source(main + 'nianimation/nicontrollermanager.cpp'),
                        'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt('),

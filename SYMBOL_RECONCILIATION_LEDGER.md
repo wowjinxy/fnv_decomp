@@ -16457,3 +16457,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,872 mentions, zero duplicates. Startup 492 -> 491 (instance
   factory only). Still LNK1120. Next: NiSkinPartition A81FB0.
   Link log SHA256: 2edc39f9a45dc6273345c6d52e1ba6bbdb89fa62320b21b3c2fd87b41f8a7b66.
+
+### 2026-12-30: Win32 NiSkinPartition and partition records (vap236)
+
+* A81FB0 / A81F90 now create the native 0x10 object; FB5E40 owns
+  descriptor 011F5B1C. Verified the 0109E47C virtuals including the
+  inherited clone, link and register slots. Retired the redundant
+  A85580 decal shell; the native instance owns that destructor.
+* A83C30 uses game-heap array storage for 0x2C records; A82D90 reads
+  six NiMalloc payloads. A824D0 calls renderer slot 64 first, A81BD0
+  frees fields +04..+18. No live renderer exercised. A81C90 assumes
+  populated maps, weights and indices for nonzero counts; only the
+  palette has an explicit presence comparison. No sparse equality
+  claim. The instance fixture now uses a real partition with two rows.
+* /Od and /O2 scene/menu, raw storage and bone subset tests passed.
+  Covered both sides of 0A000112, modern exact bytes, triangles and
+  multi-strip lengths, missing fields, signed-zero weight inequality,
+  zero rows, truncation, viewer and owner cleanup. 18 units rebuilt.
+  CRT, 135 RTTI owners and both 3,020-input inventories verified.
+  Gamebryo 14 clean, no modified archive members; 8 and 8+14 still
+  5,087 and 4,980 unresolved with no duplicates.
+* Strict vs vap235b: 108,925 -> 108,905 missing (-20, none added),
+  136,848 mentions, zero duplicates. Startup 491 -> 490 (partition
+  factory only). Still LNK1120. Next: related dismember skin loader.
+  Link log SHA256: a97f8eb1b3969fff1ca14852b3415ea5c4705394d7efd44032324b042556552d.

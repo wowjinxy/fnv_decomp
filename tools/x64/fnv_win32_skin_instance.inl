@@ -1,6 +1,7 @@
 // 01069B14: base skin instance, not BSDismemberSkinInstance (01069A84).
 #include "NiSkinInstance.h"
 #include "NiSkinData.h"
+#include "NiSkinPartition.h"
 #include "NiTPointerMap.h"
 #include "NiRenderer.h"
 #include "NiRTTI.h"
@@ -91,10 +92,8 @@ void NiSkinInstance::GetViewerStrings(NiViewerStringsArray* strings)
             static_cast<NiObjectNET*>(m_pRootParent)->m_kName.m_kHandle));
     if (!m_pSkinData.m_pObject)
         return;
-    auto* partition = m_pkSkinMeshPartition.m_pObject;
-    unsigned partitions = 0;
-    if (partition)
-        std::memcpy(&partitions, reinterpret_cast<const char*>(partition) + 8, sizeof(partitions));
+    auto* partition = static_cast<NiSkinPartition*>(m_pkSkinMeshPartition.m_pObject);
+    const unsigned partitions = partition ? partition->m_uiPartitionCount : 0;
     AppendViewerString(*strings, NiGetViewerString_00a7d510("Hardware partitions", partitions));
     const auto count = static_cast<NiSkinData*>(m_pSkinData.m_pObject)->m_uiBoneCount;
     AppendViewerString(*strings, NiGetViewerString_00a7d510("Bone Count", count));

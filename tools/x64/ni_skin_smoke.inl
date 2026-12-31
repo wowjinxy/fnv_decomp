@@ -130,10 +130,132 @@ void checkSkinData()
     std::puts("Win32 skin data: factory, links, seven versions, weights, equality, warnings and release passed");
 }
 
-// Keep the partition test double confined to its +08 count and the normal
-// NiObject virtuals. The real NiSkinPartition loader is a separate unit.
-struct SkinTestPartition : NiObject { unsigned count = 7; };
-static_assert(offsetof(SkinTestPartition, count) == 8);
+void partitionFixture(OrderedStreamIO& input, unsigned version, unsigned rows, bool optional)
+{
+    unsigned n = 0;
+    auto put = [&](auto v) {
+        assert(n + sizeof(v) <= sizeof(input.bytes));
+        std::memcpy(input.bytes + n, &v, sizeof(v));
+        n += sizeof(v);
+    };
+    auto word = [&](unsigned short x) { put(x); };
+    const bool old = version < 0x0a000112;
+    if (version < 0x0a010072)
+        put(0xffffffffu);
+    put(rows);
+    for (unsigned row = 0; row < rows; ++row) {
+        const bool strips = row != 0;
+        word(3); word(1); word(2); word(strips ? 2 : 0); word(2);
+        word(0x1234); word(0x5678);
+        if (!old) put(optional);
+        if (old || optional) {
+            word(4); word(3); word(2);
+        }
+        if (!old) put(optional);
+        if (old || optional)
+            for (float weight : {0.f, 1.f, .25f, .75f, .5f, .5f})
+                put(weight);
+        if (strips) {
+            word(3); word(2);
+        }
+        if (!old) put(optional);
+        if (old || optional) {
+            word(0); word(1); word(2);
+            if (strips) {
+                word(2); word(1);
+            }
+        }
+        put(optional && strips);
+        if (optional && strips)
+            for (unsigned i = 0; i < 6; ++i)
+                put(static_cast<unsigned char>(i & 1));
+    }
+    input.arrays = true;
+    input.limit = n;
+}
+
+void readPartition(NiObject* api, OrderedStreamIO& input, unsigned version)
+{
+    NiStream stream;
+    stream.m_uiNifFileVersion = version;
+    stream.m_pkIstr = &input;
+    try {
+        api->LoadBinary(stream);
+    } catch (...) {
+        stream.m_pkIstr = nullptr;
+        throw;
+    }
+    stream.m_pkIstr = nullptr;
+    assert(input.GetPosition() == input.limit);
+}
+
+void checkSkinPartition()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    const char* name = "NiSkinPartition";
+    assert(!FnvNif::FindFactory(name));
+    assert(!NiStream::RegisterObjectLoader(name, NiSkinPartition_CreateObject));
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == NiSkinPartition_CreateObject);
+    for (auto version : {0x0a000111u, 0x0a000112u, 0x14020007u})
+    for (bool full : {false, true}) {
+        if (!full && version < 0x0a000112)
+            continue;
+        NiPointer<NiObject> api(factory());
+        auto* skin = static_cast<NiSkinPartition*>(api.m_pObject);
+        assert(!skin->m_pPartitions && skin->GetRTTI()->m_pkBaseRTTI == &NiObject::ms_RTTI);
+        OrderedStreamIO input, output, expected;
+        partitionFixture(input, version, 2, full);
+        readPartition(api.m_pObject, input, version);
+        auto* p = skin->m_pPartitions;
+        assert(skin->m_uiPartitionCount == 2 && p[0].m_pusBones[1] == 0x5678);
+        assert(!p[0].m_pusStripLengths && !p[0].m_pucBonePalette && p[1].GetStripLengthSum() == 5);
+        assert(bool(p[0].m_pfWeights) == full && bool(p[1].m_pucBonePalette) == full);
+        assert(bool(p[1].m_pusVertexMap) == full && bool(p[1].m_pusTriList) == full && !p[1].m_pkBuffData);
+        NiStream save;
+        output.arrays = true;
+        save.m_pkOstr = &output;
+        api->SaveBinary(save);
+        save.m_pkOstr = nullptr;
+        partitionFixture(expected, 0x14020007, 2, full);
+        assert(output.GetPosition() == expected.limit && !std::memcmp(output.bytes, expected.bytes, expected.limit));
+        if (full) {
+            NiPointer<NiObject> copy(factory());
+            readPartition(copy.m_pObject, expected, 0x14020007);
+            assert(copy->IsEqual(skin) && skin->IsEqual(copy.m_pObject));
+            p[1].m_pusTriList[4]++;
+            assert(!copy->IsEqual(skin));
+            p[1].m_pusTriList[4]--;
+            p[0].m_pfWeights[0] = -0.f;
+            assert(!copy->IsEqual(skin));
+            p[0].m_pfWeights[0] = 0.f;
+            p[1].m_pucBonePalette[5] ^= 1;
+            assert(!copy->IsEqual(skin));
+        }
+        auto& row = p[1];
+        void* fields[] = {row.m_pusBones, row.m_pfWeights, row.m_pusVertexMap, row.m_pucBonePalette,
+                          row.m_pusTriList, row.m_pusStripLengths, reinterpret_cast<char*>(p) - 4};
+        for (auto* ptr : fields)
+            assert(!ptr || FnvMemory::Size(ptr));
+        api = static_cast<NiObject*>(nullptr);
+        for (auto* ptr : fields)
+            assert(!ptr || !FnvMemory::Size(ptr));
+    }
+    for (unsigned rows : {0u, 2u}) {
+        NiPointer<NiObject> api(factory());
+        OrderedStreamIO input;
+        partitionFixture(input, 0x14020007, rows, true);
+        if (rows)
+            --input.limit;
+        bool failed = false;
+        try { readPartition(api.m_pObject, input, 0x14020007); }
+        catch (const std::runtime_error&) { failed = true; }
+        assert(failed == bool(rows));
+    }
+    NiStream::UnregisterObjectLoader(name);
+    assert(!FnvNif::FindFactory(name) && NiRefObject::ms_lObjectCount == live);
+    std::puts("Win32 skin partition: factory, strips, legacy, sparse, bytes, equality, truncation and release passed");
+}
 
 void checkSkinInstance()
 {
@@ -144,7 +266,10 @@ void checkSkinInstance()
     auto factory = FnvNif::FindFactory(name);
     assert(factory == NiSkinInstance_CreateObject);
     for (auto version : {0x0a010064u, 0x0a010065u, 0x14020007u}) {
-        NiPointer<NiObject> api(factory()), dataOwner(NiSkinData_CreateObject()), part(new SkinTestPartition);
+        NiPointer<NiObject> api(factory()), dataOwner(NiSkinData_CreateObject()), part(NiSkinPartition_CreateObject());
+        OrderedStreamIO partitions;
+        partitionFixture(partitions, 0x14020007, 2, true);
+        readPartition(part.m_pObject, partitions, 0x14020007);
         NiPointer<NiAVObject> root(new NiNode(0)), left(new NiNode(0)), right(new NiNode(0));
         auto* data = static_cast<NiSkinData*>(dataOwner.m_pObject);
         auto* skin = static_cast<NiSkinInstance*>(api.m_pObject);
@@ -206,10 +331,12 @@ void checkSkinInstance()
         }
         NiViewerStringsArray lines(0, 2);
         api->GetViewerStrings(&lines);
-        assert(lines.m_usSize == 12);
+        assert(lines.m_usSize == 15);
         assert(!std::strcmp(lines.m_pBase[3], "--- NiSkinInstance ---"));
         assert(!std::strcmp(lines.m_pBase[4], "Root Parent = Root"));
-        assert(!std::strcmp(lines.m_pBase[5], "Hardware partitions = 7"));
+        assert(!std::strcmp(lines.m_pBase[5], "Hardware partitions = 2"));
+        assert(!std::strcmp(lines.m_pBase[12], "--- NiSkinPartition ---"));
+        assert(!std::strcmp(lines.m_pBase[14], "--- Partition 1 = 2 bones ---"));
         assert(!std::strcmp(lines.m_pBase[6], "Bone Count = 2"));
         assert(std::strstr(lines.m_pBase[7], "0 = Alpha (") && std::strstr(lines.m_pBase[8], "1 = Zed ("));
         for (unsigned j = 0; j < lines.m_usSize; ++j)
