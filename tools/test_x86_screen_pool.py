@@ -6,6 +6,7 @@ from x86_screen_pool import TEXTURE, ALLOCATE, GROW, RETURN, SCREEN
 
 def run():
     grow, allocate, release = map(source, (GROW, ALLOCATE, RETURN))
+    data = source(SCREEN)
     check('screen_pool', '\n'.join([
         '#include <cassert>\n#include <new>\n#include "fnv_win32_screen_pool.inl"',
         source('src/unmapped/nitset.cpp'),
@@ -16,22 +17,23 @@ def run():
         method(allocate, 'Element91950* AllocateScreenElements('),
         grow[grow.index('Element91950::Element91950() noexcept'):grow.index('void __cdecl NiFreeAlias(void*);', grow.index('Element91950::'))],
         method(grow, 'void ScreenElementPool::AppendItems('),
-        '#include "NiTArray.h"',
-        release[release.index('template <class T, class A> inline NiTArray<T,A>::~NiTArray()'):
-                release.index('class S911d0_Base')],
+        '#include "NiTPrimitiveArray.h"',
+        release[release.index('template <class T, class A> inline unsigned int NiTArray<T,A>::GetSize()'):
+                release.index('template <class T, class A> inline void NiTArray<T,A>::SetAt(')],
         r'''
-template<class T, class A> NiTArray<T,A>::NiTArray(unsigned n, unsigned step)
-    : m_pBase(static_cast<T*>(_NiMalloc_00aa1070(n*sizeof(T)))), m_usMaxSize(n),
-      m_usSize(0), m_usESize(0), m_usGrowBy(step) {}
-struct FUN_00a911d0 {
-    NiTArray<Element91950*, NiTMallocInterface<Element91950*>> m_kEntries{3,1};
-    ~FUN_00a911d0();
+struct NiScreenGeometryData {
+    bool m_bPixelAccurate, m_flag59;
+    unsigned m_word5c;
+    NiTPrimitiveArray<Element91950*> m_kEntries;
+    NiScreenGeometryData();
+    ~NiScreenGeometryData();
 };
 ''',
-        method(source(SCREEN), 'template <> __declspec(noinline) void NiTArray<Element91950*'),
-        method(release, 'FUN_00a911d0::~FUN_00a911d0()'),
+        data[data.index('using OldScreenArray ='):data.index('const NiRTTI* NiScreenGeometryData::GetRTTI()')],
+        method(data, 'template <> __declspec(noinline) void NiTArray<Element91950*'),
+        method(release, 'NiScreenGeometryData::~NiScreenGeometryData()'),
         TEST,
-    ]), headers=('include/NiTArray.h',), native_allocator=True)
+    ]), headers=('include/NiTArray.h', 'include/NiTPrimitiveArray.h'), native_allocator=True)
 
 
 TEST = r'''
@@ -65,10 +67,17 @@ int main() {
     second->points = static_cast<NiPoint2*>(FnvMemory::Allocate(8));
     auto* old = first->points;
     {
-        FUN_00a911d0 geometry;
+        NiScreenGeometryData geometry;
+        assert(!geometry.m_bPixelAccurate && !geometry.m_flag59 && !geometry.m_word5c);
+        assert(geometry.m_kEntries.m_usMaxSize==4 && geometry.m_kEntries.m_usGrowBy==4);
         geometry.m_kEntries.SetAt(0, first);
         geometry.m_kEntries.SetAt(1, nullptr);
         geometry.m_kEntries.SetAt(2, second);
+        geometry.m_kEntries.SetSize(7);
+        assert(geometry.m_kEntries.m_pBase[0]==first && !geometry.m_kEntries.m_pBase[1]);
+        assert(geometry.m_kEntries.m_pBase[2]==second && !geometry.m_kEntries.m_pBase[6]);
+        geometry.m_kEntries.SetSize(3);
+        assert(geometry.m_kEntries.m_usSize==3 && geometry.m_kEntries.m_usESize==2);
     }
     assert(list.size == 17 && list.capacity == 32);
     assert(list.items[15] == first && list.items[16] == second);

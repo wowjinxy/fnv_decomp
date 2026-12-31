@@ -215,6 +215,7 @@ from x86_dynamic_triangles import dynamic_triangles
 from x86_triangle_normals import triangle_normals
 from x86_geometry_lifetime import geometry_lifetime
 from x86_triangle_objects import triangle_objects
+from x86_old_screen_data import old_screen_data
 from x86_material_registry import material_registry
 from x86_material_library import material_library
 from x86_metrics import metrics
@@ -2165,6 +2166,7 @@ def port_source(source, relative, arch='x64'):
         result = triangle_normals(result, relative)
         result = geometry_lifetime(result, relative)
         result = triangle_objects(result, relative)
+        result = old_screen_data(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

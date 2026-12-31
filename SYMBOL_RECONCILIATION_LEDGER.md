@@ -17601,3 +17601,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   no additions or duplicates. Standalone Gamebryo 0/0, Bethesda 5053/0,
   combined 4946/0. LNK1120 remains. Next: NiScreenGeometryData (0x70 not 0x58).
   Link log SHA256: 9e19c6042dfa6b3cdd81f4ae674d45c577f41c0791596360a490fc6935407a60.
+
+### 2026-12-31: Win32 legacy screen-data loader (vap309)
+
+* A90B20 allocates 0x70, not just the 0x58 NiTriShapeData prefix. Restore
+  A90A50 defaults, the slot array at +60, RTTI parent (FB6190), virtual stream,
+  comparison and viewer dispatch, and attach A911D0 pool cleanup to the real class.
+  A903A0 uses occupied count for the comparison prefix; A90B40 writes the full
+  span including holes. Keep the pre-0A00010F base/triangle read path.
+* Eleven rebuilt entries. First link found two array destructor emissions; use
+  the specialization from the screen unit in the separate release unit. Final
+  strict link: 107727 -> 107705 (-22), 135207 -> 135184 mentions, 367 -> 366
+  startup, zero duplicates, no new names. Gamebryo 0/0, Bethesda 5053/0,
+  combined 4946/0, 159 RTTI chains verified. Full game still LNK1120.
+* Isolated /Od and /O2 tests passed for the legacy data tail (179-byte sparse
+  round trip, occupied-prefix comparison, version switch), native allocator
+  pool resize and return, triangle objects, screen geometry, camera, texture
+  and root. These do not load an actual game scene. Next: NiScreenPolygon.
+  Link log SHA256: 358a6975ac1495ba4f44fbebba29b1a0ea16c38119b24c1cd79d8ab9cd521548.
