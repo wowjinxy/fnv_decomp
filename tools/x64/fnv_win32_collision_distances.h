@@ -13,6 +13,7 @@ namespace FnvCollision
     struct Triangle
     {
         NiPoint3 origin, edge0, edge1;
+        NiPoint3 Normal() const; // EB3830
     };
     static_assert(sizeof(Triangle) == 36 && offsetof(Triangle, edge1) == 24);
 

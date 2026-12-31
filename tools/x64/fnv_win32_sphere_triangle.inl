@@ -22,3 +22,15 @@ bool __cdecl FnvCollision::TestSphereTriangle(float duration, void* volume, void
     const double radius = ball.m_fRadius;
     return d2 <= radius * radius;
 }
+
+#include "fnv_win32_triangle_contact.h"
+
+// EAC3F0
+bool __cdecl FnvCollision::FindSphereTriangle(float duration, void* volume, void* v,
+    void* a, void* b, void* c, void* w, float* time, void* point, bool normals, void* n0, void* n1)
+{
+    return TriangleContact<SphereTriangle>(duration, *static_cast<const NiSphereBV*>(volume),
+        *static_cast<const NiPoint3*>(a), *static_cast<const NiPoint3*>(b), *static_cast<const NiPoint3*>(c),
+        *static_cast<const NiPoint3*>(v), *static_cast<const NiPoint3*>(w), *time, *static_cast<NiPoint3*>(point),
+        normals, static_cast<NiPoint3*>(n0), static_cast<NiPoint3*>(n1));
+}

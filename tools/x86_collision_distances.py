@@ -97,17 +97,7 @@ def triangle_sphere(text):
     text = block(text, 'struct Triangle3\n', 'inline NiPoint3 NiPoint3::operator*(float s)', '')
     text = block(text, 'float NiSqrDistance_Compute_00eb1d20(const Segment3&',
                  '#include "fnv_win32_sphere_volume.inl"', '#include "fnv_win32_sphere_triangle.inl"\n')
-    text = edit(text, 'float __cdecl GetSquaredDistanceToTriangle(LocalPt3 const&, Triangle const&, float&, float&);',
-                '''static NiPoint3 SphereContactPoint(const LocalPt3& p)
-{
-    NiPoint3 point;
-    point.x = p.x; point.y = p.y; point.z = p.z;
-    return point;
-}''')
-    text = edit(text, 'GetSquaredDistanceToTriangle(query.c, query.k, query.k.b, query.k.q)',
-                '''FnvCollision::PointTriangle(SphereContactPoint(query.c),
-        {SphereContactPoint(query.k.origin), SphereContactPoint(query.k.edge0), SphereContactPoint(query.k.edge1)},
-        query.k.b, query.k.q)''')
+    text = block(text, 'struct Triangle\n', '#include <math.h>', '')
     i = text.index('float __cdecl GetSquaredDistanceToTriangle(const NiPoint3& first')
     j = text.index('\n}', i) + 2
     body = '''float __cdecl FnvCollision::PointTriangle(const NiPoint3& first, const Triangle& second,
@@ -128,16 +118,25 @@ def triangle_capsule(text):
     text = text[:i] + text[j:]
     text = edit(text, '#include "fnv_win32_capsule_pairs.inl"',
                 '#include "fnv_win32_capsule_pairs.inl"\n#include "fnv_win32_capsule_triangle.inl"')
-    text = block(text, '__declspec(noalias) float __cdecl NiSqrDistance_Compute_00eb1d20(',
-                 '__declspec(noinline) NiPoint3 __cdecl FUN_004a3760(', '')
-    text = block(text, 'float separation = NiSqrDistance_Compute_00eb1d20(', 'collisionData.radiusSquared;\n    if (separation',
-                 '''float separation = FnvCollision::SegmentTriangle(
-        {collisionData.segment.p, collisionData.segment.d},
-        {collisionData.triangle.p, collisionData.triangle.u, collisionData.triangle.v},
-        collisionData.segmentParameter, collisionData.triangleU, collisionData.triangleV) -
-                       ''')
-    text = edit(text, '__declspec(noalias) void __fastcall NormalizeCapsuleVector(NiPoint3* vector);\n', '')
-    return edit(text, 'NormalizeCapsuleVector(&normal);', 'normal.Unitize();')
+    return cut_tail(text, 'namespace fnv_00e9fdc0 {', ['00e9fdc0'], '')
+
+
+def cut_tail(text, start, addresses, replacement):
+    """Replace only the named matching routines, never a new adjacent function."""
+    import re
+    head, tail = text.split(start)
+    if sorted(re.findall(r'// @fnv 0x([0-9a-f]{8})', tail)) != addresses:
+        raise ValueError(f'Unexpected intersector range: {start}')
+    return head + replacement
+
+
+def intersector_constructors(text):
+    text = block(text, 'struct Isect\n{\n    void SetVtbl();', 'struct S_00eae9e0_P1\n', '')
+    text = block(text, 'struct S_00eb5e30_Obj\n', 'struct FUN_00aa4060_Class\n',
+                 '#include "fnv_win32_triangle_intersectors.inl"\n')
+    text = block(text, 'namespace fnv_00eae6d0 {', '}  // namespace fnv_00eae6d0', '')
+    text = edit(text, '}  // namespace fnv_00eae6d0', '')
+    return cut_tail(text, 'namespace fltmax_eb3750 {', ['00eb3750'], '')
 
 
 def collision_distances(text, path):
@@ -147,33 +146,49 @@ def collision_distances(text, path):
         return box_query(text, True)
     if path == COLLISION + 'niboxsphereintersector.cpp':
         return box_query(text, False)
+    if path == COLLISION + 'niintersector.cpp':
+        # Keep the old SpawnedBase provider separate: unrelated modules
+        # still import its default constructor. No native query uses it.
+        text = block(text, 'struct VTableObject\n', 'static const float g_fltDefault', '')
+        return cut_tail(text, 'struct FnvCpu_FUN_00eae6f0_CpuObject\n',
+                        ['00eae6f0', '00eae700', '00eae710', '00eae770', '00eae7a0'],
+                        '#include "fnv_win32_intersector.inl"\n')
+    if path == COLLISION + 'nitrigon.cpp':
+        return cut_tail(text, 'struct EB3830Point3\n', ['00eb3830'], '''
+#include "fnv_win32_triangle_contact.h"
+
+// EB3830
+NiPoint3 FnvCollision::Triangle::Normal() const
+{
+    NiPoint3 normal = TriangleCross(*this);
+    normal.Unitize();
+    return normal;
+}
+''')
     if path == COLLISION + 'nispheretriintersector.cpp':
-        text = block(text, 'struct FloatMatrix3\n', 'struct StoredPosition\n', HEADER)
-        text = block(text, 'extern "C" double DAT_01012070;', 'struct CollisionGeometry\n', '')
-        text = edit(text, 'FloatMatrix3 ', 'FnvCollision::Triangle ', 2)
-        text = edit(text, 'int param64, param68;', 'float param64, param68;')
-        for n, axis in enumerate('xyz'):
-            text = edit(text, f'adjustedBasis.m0{n}', f'adjustedBasis.origin.{axis}', 2)
-        text = edit(text, 'GetSquaredDistanceToTriangle(&offsetPoint, &adjustedBasis, &param64, &param68)',
-                    'FnvCollision::PointTriangle(offsetPoint, adjustedBasis, param64, param68)')
-        text = edit(text, 'DAT_01012070);', '1.0);')
-        return text + '\nstatic_assert(offsetof(CollisionGeometry, param64) == 0x64);\n'
+        return cut_tail(text, 'struct FloatMatrix3\n', ['00eb5bf0'], '''
+#include "fnv_win32_intersector.h"
+
+// EB5BF0
+float FnvCollision::SphereTriangle::Evaluate(const NiPoint3& a, const NiPoint3& b, float t)
+{
+    const auto& s = static_cast<const NiSphereBV*>(volume)->m_kSphere;
+    NiPoint3 center(s.m_kCenter, s.y, s.z);
+    center += a * t;
+    Triangle face = triangle;
+    face.origin += b * t;
+    return float(double(PointTriangle(center, face, u, v)) * invRadiusSquared - 1.0);
+}
+''')
     if path == COLLISION + 'nicapsuletriintersector.cpp':
-        text = block(text, 'extern double DAT_01012070;', 'struct Source856\n', HEADER)
-        text = block(text, 'struct Frame856\n', 'class Native856\n', '')
-        text = edit(text, 'CapsuleAxis pair', 'NiSegment pair', 2)
-        text = edit(text, 'Triple856 ', 'FnvCollision::Triangle ', 2)
-        text = edit(text, '.points[0] +=', '.origin +=', 2)
-        text = edit(text, 'NiSqrDistance_Compute_00eb1d20(pair.points, localTriple.points, &time, &p, &q)',
-                    'FnvCollision::SegmentTriangle(pair, localTriple, time, p, q)')
-        text = edit(text, 'DAT_01012070);', '1.0);')
-        return text + '\nstatic_assert(offsetof(Source856, pair) == 0x20 && offsetof(Native856, p) == 0x64);\n'
+        return cut_tail(text, 'inline void AccumulateContactPoint(', ['00eb3640', '00eb5ce0'],
+                        '#include "fnv_win32_triangle_finish.inl"\n')
     if path == COLLISION + 'nispherebv.cpp':
         return triangle_sphere(text)
     if path == COLLISION + 'nicapsulebv.cpp':
         return triangle_capsule(text)
     if path == 'src/staging/blk_00ea0000_o2.cpp':
-        return box_solvers(triangle_solvers(text))
+        return intersector_constructors(box_solvers(triangle_solvers(text)))
     if path == OWNER:
         for slot, old, new in ((12, 'SweepSphereAgainstCapsule', 'CapsuleSphere'),
                                (14, 'IsCapsuleSweptHit', 'CapsuleCapsule')):

@@ -162,12 +162,15 @@ def box_sweeps():
 
 def triangle_sweeps():
     dispatch, sphere, cap, solver = map(source, (DISPATCH, SPHERE, CAPSULE, SHAPES))
-    slots = [line for line in source(OWNER).splitlines() if 'pTableC[0] =' in line or 'pTableC[2] =' in line]
-    assert len(slots) == 2
-    for unit, name in [(sphere, 'sphere_triangle'), (cap, 'capsule_triangle'), (solver, 'triangle_sweep')]:
+    slots = [line for line in source(OWNER).splitlines()
+             if any(f'pTable{table}[{index}] =' in line for table in 'CD' for index in (0, 2))]
+    assert len(slots) == 4
+    for unit, name in [(sphere, 'sphere_triangle'), (cap, 'capsule_triangle'), (solver, 'triangle_sweep'),
+                       (solver, 'triangle_intersectors'), (source(COLLISION + 'niintersector.cpp'), 'intersector'),
+                       (source(COLLISION + 'nicapsuletriintersector.cpp'), 'triangle_finish')]:
         assert f'#include "fnv_win32_{name}.inl"' in unit
     ball_query = source(COLLISION + 'nispheretriintersector.cpp')
-    cap_query = source(COLLISION + 'nicapsuletriintersector.cpp')
+    triangle = source(COLLISION + 'nitrigon.cpp')
     return '\n'.join([
         '#include "fnv_win32_collision_triangles.h"',
         method(dispatch, 'struct DispatchObj_b4010 {') + ';',
@@ -185,10 +188,14 @@ def triangle_sweeps():
         '#include "fnv_win32_triangle_sweep.inl"',
         '#include "fnv_win32_capsule_triangle.inl"',
         '#include "fnv_win32_sphere_triangle.inl"',
-        ball_query[ball_query.index('struct StoredPosition\n'):],
-        cap_query[cap_query.index('struct Source856\n'):],
-        'void installSweeps(FnvCollision::Callback* pTableC) { using PFN = FnvCollision::Callback;',
-        *slots, 'FnvCollision::tables.triangleTest = pTableC; }',
+        '#include "fnv_win32_intersector.inl"',
+        '#include "fnv_win32_triangle_intersectors.inl"',
+        method(triangle, 'NiPoint3 FnvCollision::Triangle::Normal() const'),
+        method(ball_query, 'float FnvCollision::SphereTriangle::Evaluate('),
+        '#include "fnv_win32_triangle_finish.inl"',
+        'void installSweeps(FnvCollision::Callback* pTableC, FnvCollision::Callback* pTableD) {',
+        'using PFN = FnvCollision::Callback;', *slots,
+        'FnvCollision::tables.triangleTest = pTableC; FnvCollision::tables.triangleFind = pTableD; }',
     ])
 
 

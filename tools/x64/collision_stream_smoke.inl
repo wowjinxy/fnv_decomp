@@ -255,7 +255,8 @@ void checkTriangleSweeps()
 {
     using namespace FnvCollision;
     Callback entries[6]{};
-    installSweeps(entries);
+    Callback finds[6]{};
+    installSweeps(entries, finds);
     NiPoint3 p(0,0,0), x(4,0,0), y(0,4,0), down(0,0,-2), up(0,0,2);
     FnvCollision::Triangle tri{p,x,y};
     float r, s, t;
@@ -286,21 +287,64 @@ void checkTriangleSweeps()
     cap.UpdateSegment();
     assert(hit(cap,p,1));
 
-    StoredPosition center{0,NiPoint3(1,1,3)};
-    CollisionGeometry sphereQuery{};
-    sphereQuery.base = &center;
-    sphereQuery.basis = tri;
-    sphereQuery.scaling = 1;
-    assert(sphereQuery.NiSphereTriIntersector_Pseudodistance(&p,&up,1) == 0);
-    assert(sphereQuery.param64 == .25f && sphereQuery.param68 == .25f);
-    Source856 axis{};
-    axis.pair = {NiPoint3(1,1,3),up};
-    Native856 capQuery{};
-    capQuery.source = &axis;
-    capQuery.triple = tri;
-    capQuery.scale = 1;
-    assert(capQuery.Evaluate(&down,&p,1) == 0);
-    assert(capQuery.p == .25f && capQuery.q == .25f && axis.pair.origin.z == 3);
+    ball.m_kSphere = {1,1,3,1};
+    SphereTriangle sphereQuery(ball,p,x,y,1,.001f,.0001f,32);
+    assert(sphereQuery.state == Intersector::Initial && sphereQuery.time == FLT_MAX);
+    assert(sphereQuery.normal.x == FLT_MAX && sphereQuery.point.z == FLT_MAX);
+    assert(sphereQuery.u == FLT_MAX && sphereQuery.v == FLT_MAX);
+    assert(sphereQuery.Evaluate(p,up,1) == 0);
+    assert(sphereQuery.u == .25f && sphereQuery.v == .25f);
+    cap.m_kCenter = NiPoint3(1,1,4);
+    cap.m_kAxis = NiPoint3(0,0,1);
+    cap.m_fExtent = 2;
+    cap.UpdateSegment();
+    FnvCollision::CapsuleTriangle capQuery(cap,p,x,y,1,.001f,.0001f,32);
+    assert(capQuery.Evaluate(down,p,1) == 0);
+    assert(capQuery.u == .25f && capQuery.v == .25f && cap.m_kCapsule.segment.origin.z == 3);
+
+    NiPoint3 point(9,9,9), n0(8,8,8), n1(7,7,7);
+    float time;
+    auto contact = [&](NiBoundingVolume& shape, NiPoint3& v, NiPoint3& w, float d, bool normals=true) {
+        time = -1;
+        return NiBoundingVolume_FindTriIntersect(d, &shape, &v, &p, &x, &y, &w, &time,
+            &point, normals, normals ? &n0 : nullptr, normals ? &n1 : nullptr);
+    };
+    NiPoint3 slow(0,0,-.01f);
+    NiBoundingVolume* shapes[] = {&ball, &cap};
+    for (auto* shape : shapes)
+    {
+        assert(!contact(*shape,p,p,1) && time == -1);
+        assert(!contact(*shape,up,p,1) && time == -1);
+        assert(!contact(*shape,slow,p,.09f) && time == -1);
+        assert(!contact(*shape,slow,p,.1f) && time == FLT_MAX);
+        assert(!contact(*shape,down,p,.99f) && time == FLT_MAX);
+        assert(contact(*shape,down,p,1,false) && fabsf(time - 1) < .0001f);
+        assert(point.x == 1 && point.y == 1 && point.z == 0);
+        assert(contact(*shape,p,up,2) && fabsf(time - 1) < .0001f);
+        assert(fabsf(point.z - 2*time) < .0001f && n0.z == -1 && n1.z == 1);
+    }
+    assert(cap.m_kCenter.z == 4 && ball.m_kSphere.z == 3 && p.z == 0);
+    ball.m_kSphere.z = -3;
+    assert(!contact(ball,up,p,.9f) && time == -1);
+    assert(contact(ball,up,p,1) && n0.z == -1 && n1.z == 1);
+    ball.m_kSphere.z = .75f;
+    cap.m_kCenter.z = 1.75f;
+    cap.UpdateSegment();
+    for (auto* shape : shapes)
+    {
+        assert(contact(*shape,p,p,0) && time == 0 && n1.z == 1 && n0.z == -1);
+        assert(point.x == 1 && point.y == 1 && point.z == 0);
+    }
+    Intersector& base = sphereQuery;
+    base.Test(p,p);
+    assert(base.state == Intersector::Overlap && base.time == 0);
+    ball.m_kSphere.z = 1;
+    base.Test(p,p);
+    assert(base.state == Intersector::Contact && base.time == 0);
+    ball.m_kSphere.z = 3;
+    base.Test(up,up);
+    assert(base.state == Intersector::Miss && base.time == FLT_MAX);
+    tables.triangleFind = nullptr;
     tables.triangleTest = nullptr;
 }
 }

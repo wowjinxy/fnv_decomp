@@ -18289,3 +18289,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Not linked. E98FF0 still needs test[8], find[6,8,12,14] and
   triangleFind[0,2]. Next: EAE7A0, EB3830 and EB5CE0.
   Link log SHA256: c24675b06278d0720f39fdb30a733bf5ced2d48b65691c92147f2a6becf7eb26.
+
+### 2026-12-31: Win32 sphere and capsule triangle contacts (vap350)
+
+* E98FF0 triangleFind[0,2] now reaches EAC3F0/E9FDC0. Only those two
+  relocations changed in the 1,789-byte initializer. Both native tables
+  match the five PC slots: deleting destructor, Test, Find, distinct
+  Evaluate, and shared EB5CE0. EAE7A0 retains the last sample on iteration
+  exhaustion. Early-outs leave time alone; a solver miss writes FLT_MAX.
+* 16 rebuilt. Of the 71 retired per-object definitions, only scalar times
+  NiPoint3 had external imports; identical code and relocation in #1294.
+  Separate legacy SpawnedBase constructor still imported by eight units;
+  the native solver does not use it. Review those callers independently.
+* Both Od/O2 collision_stream passed actual dispatch, motion, winding,
+  no normals, overlap, solver miss and speed/time rounding. Also pairs,
+  contacts, tables, triangles, CRT 10926/6925/4001 passed. Gamebryo14
+  clean, Bethesda8 5,049/0, combined 4,941/0, no archive members changed.
+* Strict 3,020 objects: 106,948 -> 106,920 names, 134,274 -> 134,241
+  mentions, startup 316 -> 314. No increases, new names or duplicates.
+  Not linked. Next: E9F400/E9F510, EB6090 and the capsule pair queries.
+  Link log SHA256: bd7d2396b1a041831b3897ccca546137aa457a3383c4acb7fda42ec8125a72a1.
