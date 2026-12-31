@@ -17536,3 +17536,10 @@ the topic-info, topic and quest field reads on DialogueItem.
 * 16 Win32 units, 3,020 strict inputs, 107,830 -> 107,810 unresolved (-20), 135,340 mentions, no additions, no duplicates, 374 -> 372 startup (both factory names). LNK1120 remains. 152 RTTI owners; CRT checks and standalone 14-provider Gamebryo clean. Dynamic tail, counts, slots, storage, comparisons, loaders, screen and particle tests passed /Od and /O2. These isolate child methods, not a complete NIF load.
 * BSShader no longer emits a private dynamic shape table. Its one new constructor import is supplied by NiMain in the full link, replacing 17 old imports. Eight libraries 5,053; combined 4,946; 255 combinations duplicate-free. Next: list and strip normals in slot 40 (00A8ED40 / 00A8AB40), then screen loader.
   Link log SHA256: eb6f7e2ebab305bdf83003662d4f5c6893626d37f289cb991211e39d86c60162.
+
+### 2026-12-31: Win32 geometry normal generation (vap304)
+
+* Connected PC 00A669F0, 00525340 and 00A7E960 to shared geometry and point methods. Both triangle types use the real NiPoint3 square-root table. Slot 40 is pure for geometry/triangle bases, 00A8ED40 for lists and 00A8AB40 for strips, and 00A29680 (ret) for screens and particles. Verified the targets in all 12 rebuilt tables. Lists normalize active vertices; strips normalize the allocated count.
+* 20 Win32 files; strict 3,020-input link 107,810 -> 107,803 unresolved (-7, none added), 135,317 mentions, zero duplicates, unchanged 372 startup, LNK1120. All 152 RTTI parents and CRT checks passed. BSShader, eight (5,053) and combined (4,946) unchanged, Gamebryo 14 clean and 255 combinations duplicate-free.
+* Win32 /Od and /O2: generated methods with the production lookup table, stride guards, zero and signed vectors, shared vertices, active list count, three-plane clearing, alternating strip winding and degenerates. Thirteen related geometry and particle regressions passed in both modes. Next startup target: NiScreenElements constructor, with the scene object's model and property lifetime.
+  Link log SHA256: a31a02993a7db092dc59aca7d0fae8da95c61ece7552df71166baf5e995122ee.

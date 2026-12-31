@@ -189,7 +189,7 @@ const NiRTTI NiScreenElementsData::ms_kRTTI("NiScreenElementsData", &NiTriShapeD
         return edit(text, '    virtual ~NiScreenElementsData();', '''    static const NiRTTI ms_kRTTI;
     NiScreenElementsData();
     virtual ~NiScreenElementsData();
-    void vf40() override;''')
+    void RecalculateNormals() override;''')
     if path == BASE:
         text = block(text, 'void __fastcall FUN_00a67c00(void* pThis);', 'struct FakeBinaryStream', '''
 // 00A8A970 calls the empty geometry constructor, not the vertex overload.
@@ -328,6 +328,6 @@ NiScreenElementsData::~NiScreenElementsData()
 }
 
 // 0109EA94 slot 40 explicitly overrides normal generation with 00A29680 (ret).
-void NiScreenElementsData::vf40() {}
+void NiScreenElementsData::RecalculateNormals() {}
 
 '''
