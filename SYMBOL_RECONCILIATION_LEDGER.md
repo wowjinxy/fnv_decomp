@@ -17638,3 +17638,11 @@ the topic-info, topic and quest field reads on DialogueItem.
   A905C0 installs state for a clone, but A90640 reads it during stream linking.
   Verify the source of that state before enabling this factory.
   Link log SHA256: c8b2469ca57f2af660a0bad5fafa4a8abc04860653f70c5fd83cc3e90a18a69c.
+
+### 2026-12-31: Win32 particle mesh registration and scene passes (vap311)
+
+* A98E70 / A98F00 now construct a native 0xCC NiParticleMeshes with a fresh update byte, preserving the unwritten time and copying geometry on clone. FB6430 links 011F5F14 to NiParticles; A990C0 deliberately appends the parent title a second time. C1B5C0 constructs the sibling's NiParticles base, not the mesh subclass; the separate particle-system table is still unresolved.
+* Checked the Win32 object table against 010A0A6C. Slots 42/43 share A98E50, only 41 copies +4, 53 forwards visibility and 55 inherits particle rendering. A98F60 updates the captured node using the magnitude of world scale; property refresh precedes clearing +74.
+* Rebuilt 12 units. /Od and /O2 scene-recorder tests covered update flags, dispatch, -0, refresh, purge guards, clone and viewer title; particle/data, geometry, strip, screen stream and triangle regressions passed. 161 descriptor/parent checks, startup initializers, all 3020 strict inputs and 257 library members verified. Gamebryo 0/0, Bethesda 5053/0, combined 4946/0.
+* Strict Win32 107695 -> 107674 unresolved (-21), 135170 -> 135144 mentions, 365 -> 363 startup (Init and loader), zero new names, zero duplicates. LNK1120, no runnable game. Next: distinguish particle system loader dependencies from shared controller constructors.
+  Link log SHA256: 8f0a51ed9a4960c80a666e5882344f2875bfb391d0d67ea5ddc759ca95c52176.
