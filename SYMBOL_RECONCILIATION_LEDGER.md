@@ -16289,3 +16289,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   revision ownership and missing slots 18, 35, 41-43 first: current
   switch table inherits base handlers where PC has overrides.
   Link log SHA256: cca634698453e30066d68406a12964cbb8224df191c0dbcf025ddd5c0b02f6dc.
+
+### 2026-12-30: Win32 switch child revision removal (vap228)
+
+* A93DF5 passes the revision array at +BC to A93C50. Instantiate
+  the existing sparse RemoveAt algorithm on unsigned values; its
+  returned value is not a child or a smart pointer. No change to
+  pointer-array calls. Both versions use thiscall and pop four bytes.
+* Seven rebuilt inputs retained all 603 existing bodies and their
+  relocations, including the BSShader caller. Only one unsigned
+  method added to dynamic geometry. Separate caller/provider tests
+  passed /Od and /O2: out-of-range and duplicate removal, occupied
+  count, one-step tail shrink across holes, adjacent slots intact.
+* Strict vs vap227: 109,056 -> 109,055 missing (-1, none added),
+  137,024 mentions, zero duplicates. Startup unchanged at 497.
+  Gamebryo 14, CRT checks, 130 descriptor owners and both 3,020
+  input sets passed. Still LNK1120. Next compare NiNode's
+  detach APIs (A5E690/A5E780) and revision counts before installing
+  switch overrides or registering factories.
+  Link log SHA256: 00aaa7ba0b7082f51546ca35370d3e1c32a31df8481f7820746d0cad74d2200d.

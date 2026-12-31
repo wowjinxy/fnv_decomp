@@ -4,6 +4,12 @@ from x86_scene_defaults import SDM
 
 
 def screen_lod(text, path):
+    if path == 'src/gamebryo2.2/corelibs/niconsolerenderer/nidynamicgeometrygroup.cpp':
+        # A93DF5 calls A93C50 on the switch node's unsigned revision array.
+        # Emit the existing sparse RemoveAt body, not a pointer-array alias.
+        anchor = 'template NiVBDynamicSet* DynamicSetArray::RemoveAt(unsigned int);'
+        return edit(text, anchor, anchor + '\n'
+                    'template unsigned NiTArray<unsigned, NiTMallocInterface<unsigned>>::RemoveAt(unsigned);')
     if path == 'src/bsshader/shadowscenenode.cpp':
         # Both B5C4F3 and B5C61E test 011F5EB4, not the LOD subclass.
         text = block(text, 'struct FUN_00b5aa40_self\n{\n    unsigned char pad0[0xa0];',
@@ -41,6 +47,9 @@ def screen_lod(text, path):
 
 ''')
     if path == 'include/NiSwitchNode.h':
+        text = edit(text, 'template <> unsigned int NiTArray<unsigned int, NiTMallocInterface<unsigned int> >'
+                    '::RemoveAt(unsigned int uiIndex) throw();',
+                    'extern template unsigned NiTArray<unsigned, NiTMallocInterface<unsigned>>::RemoveAt(unsigned);')
         text = block(text, '    bool __thiscall NiNode_IsEqual(', '    void __thiscall FUN_00a94360();', '')
         return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
     NiAVObject* GetActiveChild() const;
