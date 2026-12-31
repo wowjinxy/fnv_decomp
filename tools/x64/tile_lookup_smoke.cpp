@@ -449,7 +449,14 @@ void CheckCellScene()
         CHECK(!tree.root.m_pObject && !tree.secondary[0].m_pObject && NiRefObject::ms_lObjectCount == before);
         CHECK(tree.Create(0x215, [](unsigned) { return new NiNode(0); }));
         auto* root = tree.root.m_pObject;
-        CHECK(root && root->GetNumChildren() == RootSlots && (root->m_uFlags & 0x2800) == 0x2800);
+        CHECK(root && (root->m_uFlags & 0x2800) == 0x2800);
+#if defined(_M_IX86)
+        // 545CF0 makes 11 attach calls, but A59D00 detaches each of the
+        // last two children from this same parent before reattaching it.
+        CHECK(root->GetNumChildren() == 9 && root->m_kChildren.m_usESize == 9);
+#else
+        CHECK(root->GetNumChildren() == RootSlots);
+#endif
         unsigned extraCalls = 0;
         CHECK(tree.Create(0, [&extraCalls](unsigned) -> NiNode* { ++extraCalls; return nullptr; }));
         CHECK(!extraCalls);
@@ -464,9 +471,19 @@ void CheckCellScene()
         CHECK(tree.secondary[0]->m_uFlags & 1);
         CHECK(!(tree.secondary[1]->m_uFlags & 1));
         CHECK(tree.secondary[0]->m_pkParent == root->GetChildAt(1));
+#if defined(_M_IX86)
+        for (unsigned i = 0; i < 9; ++i) {
+            auto* child = root->GetChildAt(i);
+            CHECK(child && child->m_pkParent == root && child->GetRefCount() == 1);
+            for (unsigned j = 0; j < i; ++j)
+                CHECK(root->GetChildAt(j) != child);
+        }
+        CHECK(!root->GetChildAt(9) && !root->GetChildAt(10));
+#else
         CHECK(root->GetChildAt(7) == root->GetChildAt(8));
         CHECK(root->GetChildAt(9) == root->GetChildAt(10));
         CHECK(root->GetChildAt(7)->GetRefCount() == 2);
+#endif
         survivor = root->GetChildAt(7)->IsSceneNode();
     }
     CHECK(survivor->GetRefCount() == 1 && !survivor->m_pkParent);

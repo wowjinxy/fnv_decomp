@@ -5,6 +5,18 @@ MAIN = 'src/gamebryo2.2/corelibs/nimain/'
 
 
 def scene_clone(text, path):
+    if path == 'include/NiAVObject.h':
+        # Slot 18 still points to NiObject's A44840 in both geometry bases.
+        return edit(text, '    virtual NiObject* MakeClone(CloningProcess& process);',
+                    '    using NiObject::MakeClone;')
+    if path == 'include/NiNode.h':
+        return edit(text, '    using NiAVObject::MakeClone;',
+                    '    NiObject* MakeClone(CloningProcess&) override;')
+    if path == 'include/BSFadeNode.h':
+        return edit(text, '    BSFadeNode();',
+                    '    BSFadeNode();\n    NiObject* MakeClone(CloningProcess&) override;')
+    if path == 'src/bsshader/bsfadenode.cpp':
+        return block(text, '// @fnv 0x00b4e3f0', 'struct FUN_00b4ed40_t', '')
     if path == 'src/fallout_shared/tesscriptfunctions.cpp':
         # 5DD4A0 and 5DD4E0 are not script-specific. Their class owners
         # also supply all expression, rotation and keyframe readers.
@@ -37,5 +49,6 @@ float BSFaceGenKeyframeMultiple::BSFaceGenKeyframeMultiple_GetQuantity(unsigned 
     if path == MAIN + 'ninode.cpp':
         text = block(text, 'namespace fnv_00a5dce0 {', '}  // namespace fnv_00a5dce0', '')
         text = edit(text, '}  // namespace fnv_00a5dce0', '')
-        return edit(text, '    void ProcessClone(CloningProcess& process);', '')
+        text = edit(text, '    void ProcessClone(CloningProcess& process);', '')
+        return block(text, 'class BA5EFA0CloningProcess;', '// @fnv 0x00a5eb20', '')
     return text

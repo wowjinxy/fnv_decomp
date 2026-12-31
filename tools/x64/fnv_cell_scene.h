@@ -8,7 +8,8 @@
 #include <vector>
 
 // CELL 00545cf0. Keep the tree independent of loading records and of the
-// renderer. The parent owns one reference per slot, including repeated slots.
+// renderer. RootSlots reserves capacity for all attach calls. Repeated
+// attaches reparent on Win32, so the number of occupied slots is smaller.
 namespace FnvCellScene {
 enum : unsigned { Terrain = 2, MultiBounds = 7, RootSlots = 11, Blocks = 4 };
 

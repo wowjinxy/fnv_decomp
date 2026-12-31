@@ -21,7 +21,11 @@ NiUpdateData::NiUpdateData() : fTime(0), pad1(0), pad2(0), pad3(0), pad4(0), pad
 // a call to one is a test failure. No model/I/O/ownership operation is
 // substituted. The strict game link keeps reporting any missing ones.
 #define UNTESTED_SCENE(method) method { std::abort(); }
+#if !defined(_M_IX86)
 UNTESTED_SCENE(NiObject* NiAVObject::MakeClone(CloningProcess&))
+#elif !defined(FNV_TEST_COMPILED_NIOBJECT)
+UNTESTED_SCENE(void NiNode::CopyMemberData(NiNode*, CloningProcess&))
+#endif
 #ifndef FNV_TEST_NET_PROCESS_CLONE
 UNTESTED_SCENE(void NiObjectNET::ProcessClone(CloningProcess&))
 #endif

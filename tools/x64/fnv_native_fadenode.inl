@@ -11,7 +11,10 @@ const NiRTTI kFadeNodeRTTI("BSFadeNode", &NiNode::ms_kRTTI);
 BSFadeNode::BSFadeNode()
     : NiNode(0), fNearDistSqr((std::numeric_limits<float>::max)()), fFarDistSqr(fNearDistSqr),
       fLastFade(0), fCurrentFade(0), fBoundRadius(0), fTimeSinceUpdate(0), eMultType(0),
-      iFrameCounter(0), pUserData(nullptr), pBoundArray(nullptr), ParentRoomList{}, ParentPortalList{}
+#if !defined(_M_IX86)
+      iFrameCounter(0), // The PC constructor skips the word at +C8.
+#endif
+      pUserData(nullptr), pBoundArray(nullptr), ParentRoomList{}, ParentPortalList{}
 {
     m_uFlags &= ~0x2c000u;
 }

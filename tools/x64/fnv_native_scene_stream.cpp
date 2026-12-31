@@ -36,6 +36,9 @@ NiTransform::NiTransform() {}
 #include "fnv_native_node.inl"
 #include "fnv_native_node_stream.inl"
 #include "fnv_native_fadenode.inl"
+#if defined(_M_IX86)
+#include "fnv_win32_scene_clones.inl"
+#endif
 #include "fnv_native_scene_names.inl"
 
 NiObject* BSFadeNode::CreateObject() { return new BSFadeNode; }

@@ -16713,3 +16713,33 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,623 -> 136,589 mentions. No additions, zero duplicates; LNK1120.
   Startup remains 484. Next: base, ordinary and fade node clone slots.
   Link log SHA256: 6611bd132dd07ccd4b82a8c945294dc5ad883e63e05ff7a07c762541149ce072.
+
+### 2026-12-30: Win32 scene clone dispatch (vap248)
+
+* PC slot 18: NiAVObject, NiGeometry and NiTriBasedGeom inherit
+  A44840 (return self without acquiring or registering). A5EFA0
+  constructs a fresh NiNode(0), B4E3F0 creates a BSFadeNode. Both
+  call A5DC80; fade then clears 2C000 and copies AC/B0/C4 only.
+  B4E150 leaves C8 alone. Explicitly initialize the viewer test input.
+  Retire the disconnected BA5EFA0 classes and free fade clone in
+  native Win32 only. Ten game units and the scene provider rebuilt.
+* Checked all 3,020 inputs: no stale AV clone or private clone bodies.
+  ShadowSceneNode, BSSceneGraph, SceneGraph and both temp nodes use
+  NiNode. BSTreeNode uses BSFadeNode. NiTriShape retains its own slot.
+  /Od and /O2 scene/menu passed identity, sparse child ownership,
+  parent links, clone registration, fade fields and lifetime checks.
+* CELL 545CF0 makes eleven attach calls, not eleven unique children.
+  5464F5/650B and 5465A3/65B9 repeat the same pointer. A5ED10 calls
+  A59D00, which first detaches even from the same parent (+E8).
+  Fresh x86 tile/scene passed nine distinct children, their parents,
+  one reference per child, surviving child and cleanup.
+* CRT, 141 unique RTTIs and standalone Gamebryo 14 (0/0) passed.
+  BSShader 3,329 -> 3,327, eight libraries 5,091 -> 5,089, combined
+  22 libraries 4,984 -> 4,982. All 255 combinations duplicate-free.
+  Only new modular request is NiNode::MakeClone, supplied by the
+  native scene provider in the full link.
+* Strict Win32: 108,684 -> 108,676 unresolved names, 136,589 ->
+  136,573 mentions. Six-hop startup 484 -> 483 (NiAVObject::MakeClone).
+  No additions; zero duplicates. LNK1120, not runnable. Next: check
+  BSMultiBoundShape abstract slots against each concrete shape.
+  Link log SHA256: e4424b26a796fab587f0589f86c6c7813fee556c12a4e42b5cde2fc1d0c05201.

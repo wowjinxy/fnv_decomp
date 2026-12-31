@@ -19,6 +19,8 @@ void checkFadeViewer()
     const auto live = NiRefObject::ms_lObjectCount;
     {
         BSFadeNode fade;
+        // The Win32 constructor does not write this field. Set the viewer input explicitly.
+        fade.iFrameCounter = 0;
         NiObject& object = fade;
         auto check = [&](std::initializer_list<const char*> expected, BSXFlags* bsx) {
             NiViewerStringsArray base(0, 2), lines(0, 2), extra(0, 2);
