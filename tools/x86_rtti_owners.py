@@ -54,6 +54,7 @@ OWNERS = {
         ('011f5e8c', 'NiTriStripsDynamicData', 'NiTriStripsData', None),
         ('011f5b50', 'NiScreenElementsData', 'NiTriShapeData', 'NiScreenElementsData_ms_RTTI'),
         ('011f5ef0', 'NiParticlesData', 'NiGeometryData', None),
+        ('011f5f64', 'NiParticles', 'NiGeometry', None),
         ('011f5f0c', 'NiParticleMeshesData', 'NiParticlesData', 'NiParticleMeshesData_ms_RTTI'),
         ('01202558', 'NiPSysData', 'NiParticlesData', None),
         ('012027c0', 'NiMeshPSysData', 'NiPSysData', None),

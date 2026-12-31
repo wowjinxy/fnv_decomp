@@ -17619,3 +17619,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   pool resize and return, triangle objects, screen geometry, camera, texture
   and root. These do not load an actual game scene. Next: NiScreenPolygon.
   Link log SHA256: 358a6975ac1495ba4f44fbebba29b1a0ea16c38119b24c1cd79d8ab9cd521548.
+
+### 2026-12-31: Win32 particle stream aliases and visibility sort (vap310)
+
+* A9B150 is the NiParticles factory used for NiParticles, NiAutoNormalParticles
+  and NiRotatingParticles. Native NiGeometry parent and dispatch replace the
+  wrong mesh vtable. A9B2A0 tests alpha flags at +18 before A96910, then calls
+  the geometry visibility path. Sort using the camera rotation's first column
+  (+68/+74/+80) and existing A966C0 partition, not a synthetic camera holder.
+* Nine units compiled. Inspected the rebuilt identity, clone, visibility, draw
+  and consistency slots. /Od and /O2 passed alpha gates, tied depths, inactive
+  slots, scratch reuse, zero/single active count and instrumented draw dispatch,
+  plus particle data, geometry lifetime, strips, legacy screen and shape tests.
+* Strict 107705 -> 107695 (-10), 135184 -> 135170 mentions, 366 -> 365 startup,
+  no added names or duplicates. 160 RTTI chains, Gamebryo 0/0, Bethesda 5053/0,
+  combined 4946/0. Still LNK1120. Next: separate NiParticleMeshes and its Init.
+* Deferred NiScreenPolygon: A8FFC0 does not initialize the +8 property pointer.
+  A905C0 installs state for a clone, but A90640 reads it during stream linking.
+  Verify the source of that state before enabling this factory.
+  Link log SHA256: c8b2469ca57f2af660a0bad5fafa4a8abc04860653f70c5fd83cc3e90a18a69c.
