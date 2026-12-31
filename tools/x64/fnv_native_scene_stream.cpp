@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <new>
 
@@ -47,12 +48,45 @@ unsigned NiAVObject::GetRefCount() const { return NiRefObject::GetRefCount(); }
 #endif
 #include "fnv_native_scene_updates.inl"
 
+#if defined(_M_IX86)
+#include "NiTPointerMap.h"
+namespace {
+// A53C30 and B63170 both search the bucket via the map's key policy.
+// Neither of these callers consumes the value, only the latter uses the
+// hit/miss result. Keep both searches (even on a childless node).
+template<class K, class V>
+bool HasCloneKey(CloningProcess& context, unsigned offset, NiObject* key)
+{
+    NiTPointerMap<K, V>* map;
+    std::memcpy(&map, reinterpret_cast<const char*>(&context) + offset, sizeof(map));
+    const auto bucket = map->KeyToHashIndex(key);
+    for (auto* entry = map->m_ppkHashTable[bucket]; entry; entry = entry->m_pkNext)
+        if (map->IsKeysEqual(key, entry->m_key))
+            return true;
+    return false;
+}
+}
+#endif
+
 void NiAVObject::ProcessClone(CloningProcess& context)
 {
     NiObjectNET::ProcessClone(context);
+#if defined(_M_IX86)
+    // A59EC0 -> A59E70: advance the reverse iterator before dispatch.
+    if (m_kPropertyList.m_kItemCount.m_uiCount) {
+        auto* link = m_kPropertyList.m_pkTail;
+        while (link) {
+            auto* property = link->m_element.m_pObject;
+            link = link->m_pkPrev;
+            if (!HasCloneKey<const NiObject*, bool>(context, 4, property))
+                property->ProcessClone(context);
+        }
+    }
+#else
     for (auto* link = m_kPropertyList.m_pkHead; link; link = link->m_pkNext)
         if (auto* property = link->m_element.m_pObject)
             property->ProcessClone(context);
+#endif
     if (auto* collision = m_spCollisionObject.m_pObject)
         collision->ProcessClone(context);
 }
@@ -60,6 +94,9 @@ void NiAVObject::ProcessClone(CloningProcess& context)
 void NiNode::ProcessClone(CloningProcess& context)
 {
     NiAVObject::ProcessClone(context);
+#if defined(_M_IX86)
+    HasCloneKey<NiObject*, NiObject*>(context, 0, this); // A5DCE0
+#endif
     for (unsigned i = 0; i < m_kChildren.m_usSize; ++i)
         if (auto* child = m_kChildren.m_pBase[i].m_pObject)
             child->ProcessClone(context);

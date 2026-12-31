@@ -143,6 +143,7 @@ from x86_culling_property import culling_property
 from x86_sort_adjust import sort_adjust
 from x86_ordered_node import ordered_node
 from x86_value_node import value_node
+from x86_scene_clone import scene_clone
 from x86_screen_lod import screen_lod
 from x86_bsp_node import bsp_node
 from x86_billboard_node import billboard_node
@@ -2072,6 +2073,7 @@ def port_source(source, relative, arch='x64'):
         result = sort_adjust(result, relative)
         result = ordered_node(result, relative)
         result = value_node(result, relative)
+        result = scene_clone(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)
         result = billboard_node(result, relative)

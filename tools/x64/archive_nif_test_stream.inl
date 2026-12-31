@@ -22,7 +22,9 @@ NiUpdateData::NiUpdateData() : fTime(0), pad1(0), pad2(0), pad3(0), pad4(0), pad
 // substituted. The strict game link keeps reporting any missing ones.
 #define UNTESTED_SCENE(method) method { std::abort(); }
 UNTESTED_SCENE(NiObject* NiAVObject::MakeClone(CloningProcess&))
+#ifndef FNV_TEST_NET_PROCESS_CLONE
 UNTESTED_SCENE(void NiObjectNET::ProcessClone(CloningProcess&))
+#endif
 #if !defined(_M_IX86)
 UNTESTED_SCENE(void NiAVObject::SetMaterialNeedsUpdate(bool))
 UNTESTED_SCENE(void NiAVObject::SetDefaultMaterialNeedsUpdateFlag(bool))

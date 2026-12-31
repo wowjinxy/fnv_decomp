@@ -16658,3 +16658,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, no additions, zero duplicates. Startup 484 unchanged;
   still LNK1120. Next: separate FaceGen from the shared node clone.
   Link log SHA256: e893a73a537807a5afe04ca8a88edf91d065795053cb5a27208dc47262250ecc.
+
+### 2026-12-30: Win32 scene post-clone traversal (vap245)
+
+* A5B8F0 -> A5D430 handles NET ownership. A59EC0/A59E70 walk the
+  non-empty property list tail-first, advancing before each dispatch;
+  B63170 checks processed-key presence, not the boolean value. Process
+  collision next. A5DCE0 probes A53C30 even though it ignores the
+  return, then visits non-null children in index order. Retire the
+  detached AV/node shells; retain the two real virtual entries.
+* Recompiled AV, node and native scene stream. Verified both hash and
+  key-policy calls and +68 dispatch in optimized COFF. /Od and /O2
+  scene/menu tests with production NET body passed: repeated property,
+  false-valued key, collision before sparse children, map probe, second
+  traversal, final release. CRT, 140 RTTIs and Gamebryo passed. Eight
+  and 22 libraries unchanged at 5,091 and 4,984; no duplicates.
+* Full strict 3,020 objects: 108,720 -> 108,717 unresolved names,
+  136,631 -> 136,627 mentions. No additions, zero duplicates, still
+  LNK1120. Startup stays 484. Next: wire FaceGen's source-side
+  post-clone call before replacing the remaining AV clone fallback.
+  Link log SHA256: 1e79fc91309422a76c4cd97a798b689d9c5cb2df7edea11cf7a96a11ca6f73ec.

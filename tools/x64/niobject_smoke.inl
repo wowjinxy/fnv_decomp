@@ -35,6 +35,7 @@ char* __fastcall NiPlane_GetViewerString(const NiPlane*, void*, const char*);
 #include "fnv_win32_alpha.inl"
 #include "fnv_win32_scene_defaults.h"
 namespace fnv_scene { DefaultProperty alpha; }
+#define FNV_TEST_NET_PROCESS_CLONE
 #include "menu_alpha_bodies.inl"
 #include "NiFogProperty.h"
 #include "fnv_color_values.inl"
@@ -46,6 +47,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "ni_light_smoke.inl"
 #include "ni_value_smoke.inl"
 #include "ni_clear_z_smoke.inl"
+#include "ni_process_smoke.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -1152,6 +1154,7 @@ void checkNiObject()
     checkOrderedStream();
     checkValueNode();
     checkClearZNode();
+    checkProcessClone();
     const char* ordered = "BSOrderedNode";
     assert(!FnvNif::FindFactory(ordered));
     assert(!NiStream::RegisterObjectLoader(ordered, BSOrderedNode_CreateObject));

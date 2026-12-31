@@ -269,6 +269,7 @@ def run(build, out, *, niobject=None):
             + '\n' + '\n'.join(method(source(path), name) for path, name in (
                 (NET, 'void __fastcall AssignFixedString('),
                 (NET, 'void NiObjectNET::CopyMemberData('),
+                (NET, 'void NiObjectNET::ProcessClone('),
                 (NET, 'void NiObjectNET::NiAlphaProperty_SetTestMode('),
                 (WATER, 'void NiObjectNET::SetField_00439360('),
                 (ALPHA, 'void NiAlphaProperty__SDMInit('),
