@@ -50,7 +50,7 @@ void _NiFree_00aa10f0(void* p) {
 ''',
         method(source(GETTER), 'unsigned int __cdecl MapIndexToValue(unsigned int uiIndex)\n{'),
         method(renderer, 'void NiDX9DeviceDesc_DisplayFormatInfo_GetDepthStencilBPPFromFormat(int key, int* outA, int* outB)\n{'),
-        loader[loader.index('typedef int D3DFORMAT;'):loader.index('void* __cdecl Object_DispatchCommandFour(')],
+        loader[loader.index('typedef int D3DFORMAT;'):loader.index('// Queries device caps, builds items')],
         method(loader, 'struct D3DProbe\n{') + ';',
         method(loader, 'FnvDisplayFormat::FnvDisplayFormat('),
         method(loader, 'int FnvDisplayFormat::FindBestFullscreenFormat('),

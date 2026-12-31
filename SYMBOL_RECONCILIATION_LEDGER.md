@@ -17065,3 +17065,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: connect E7BB50/E7BCD0 and refresh-rate storage, including
   sparse slots. No changes to x64 or original matching inputs.
   Link log SHA256: ead6c7856e76f790cf38e255c6477b2c1fbea449ad009e6abe34c9824b098372.
+
+### 2026-12-31: Win32 DX9 descriptor cache and settings reader (vap264)
+
+* E69A60, E72FB0/E7305A and E6EC20 now share 0126F0E8. Keep the
+  004DCE30 borrow at 011C70DC distinct. 004DCDB0 checks the source
+  count then 004DCDF0's 16-bit extent. 004DC710 reads the 0x1C mode's
+  bits per pixel at +8, not Hz. 004DC160 validates the selected device
+  via caps.DeviceType; 004DCD60 reports the separate windowed flag.
+* E7BC90/E7BBF0 and E7B7D0 now build real Gamebryo pointer arrays;
+  E7BB50 releases mode refresh lists and both stages, E7BCD0 walks
+  the sparse extent and releases 0x468 adapters. Array destructors
+  free the buffers, replacing the 010EEC4C/74/9C/A4 table requests.
+* /Od and /O2 Win32 recording tests: failed factory/retry, reuse,
+  both bounds, 32 -> 48 modes, ordered 60/75/60 Hz, failed reference
+  caps, sparse teardown, balanced allocations. Probe and real D3D9
+  loader tests passed. No game or display-mode switch tested.
+* Strict 3,020 objects: 108,527 -> 108,488 names, 136,360 -> 136,319
+  mentions; 459 -> 457 startup (E6EC20 cache slot and destructor).
+  Zero additions/duplicates. LNK1120 remains. CRT, 141 RTTIs and
+  standalone Gamebryo 14 passed. Eight/combined unchanged 5,072/4,965
+  unresolved, no duplicates, no changed members. Next: audit actual
+  startup list and keep presentation format callers distinct from the
+  adapter and its device when connecting the remaining mode queries.
+  Link log SHA256: 72d00109add7dcb297df00574a6c88cb95b4509263cd7960c3653d3b3661e78e.

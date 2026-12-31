@@ -44,10 +44,10 @@ static long __stdcall available(unsigned sdk, IDirect3D9Ex** p) {
 }
 using E6EC20Device = IDirect3D9;
 struct Cache { ~Cache() { assert(!FnvD3D9::api); } };
-static Cache* g_pkE6EC20Cache;
+namespace FnvD3D9 { static Cache* system; }
 static struct List {
     void RemoveAll() {
-        assert(!FnvD3D9::api && !g_pkE6EC20Cache && !FnvD3D9::create);
+        assert(!FnvD3D9::api && !FnvD3D9::system && !FnvD3D9::create);
         ++clears;
     }
 } g_adapterFormats;
@@ -89,7 +89,7 @@ int main() {
         assert(start(0) == 0 && api && api == GetDepthD3D());
         assert(NiDX9Renderer_GetDirect3D() == reinterpret_cast<unsigned>(api));
         assert(start(0) == 0 && FnvDX9::reports == 5 + pass);
-        g_pkE6EC20Cache = new Cache;
+        FnvD3D9::system = new Cache;
         ShutdownE6EC20();
         assert(!GetDepthD3D() && !NiDX9Renderer_GetDirect3D());
         assert(!create && createEx == optional && library == dll && clears == pass + 1);
