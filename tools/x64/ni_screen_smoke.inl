@@ -5,6 +5,10 @@ class NiSwitchNode : public NiNode
 {
 public:
     NiSwitchNode() : NiNode(3) {}
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;
+    bool IsEqual(NiObject*) const override;
+    void GetViewerStrings(NiViewerStringsArray*) override;
     unsigned short m_usFlags = 3;
     int m_iIndex = -1;
     unsigned char revisionFields[0x18]{};
@@ -15,6 +19,10 @@ class NiLODNode : public NiSwitchNode
 {
 public:
     NiPointer<NiLODData> m_spLODData;
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;
+    bool IsEqual(NiObject*) const override;
+    void GetViewerStrings(NiViewerStringsArray*) override;
     void LoadBinary(NiStream&) override;
     void SaveBinary(NiStream&) override;
     bool RegisterStreamables(NiStream&) override;
@@ -36,8 +44,56 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "screen_lod_bodies.inl"
 #include "fnv_win32_switch_stream.inl"
 #include "fnv_win32_lod_stream.inl"
+#include "fnv_win32_switch_identity.inl"
+#include "fnv_win32_lod_identity.inl"
 
 namespace {
+void checkLODIdentity()
+{
+    NiLODNode a, b;
+    assert(a.GetRTTI() == &NiLODNode::ms_kRTTI);
+    assert(a.GetRTTI()->m_pkBaseRTTI == &NiSwitchNode::ms_kRTTI);
+    assert(NiSwitchNode::ms_kRTTI.m_pkBaseRTTI == &NiNode::ms_kRTTI);
+    assert(a.IsEqual(&b));
+    b.m_usFlags ^= 0xFFFE;
+    assert(a.IsEqual(&b));
+    b.m_usFlags ^= 1;
+    assert(!a.IsEqual(&b));
+    b.m_usFlags ^= 1;
+    b.m_iIndex = 4;
+    assert(!a.IsEqual(&b));
+    b.m_iIndex = a.m_iIndex;
+    const auto viewer = [&](bool attached) {
+        NiViewerStringsArray lines(0, 2);
+        a.GetViewerStrings(&lines);
+        unsigned i = lines.m_usSize - (attached ? 7u : 5u);
+        assert(i < lines.m_usSize);
+        for (unsigned j = 0; j < i; ++j)
+            _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[j]));
+        checkViewerText(lines.m_pBase[i++], "--- NiSwitchNode ---");
+        checkViewerText(lines.m_pBase[i++], "m_iIndex = -1");
+        checkViewerText(lines.m_pBase[i++], "m_bUpdateOnlyActive = true");
+        checkViewerText(lines.m_pBase[i++], "--- NiLODNode ---");
+        if (attached) {
+            checkViewerText(lines.m_pBase[i++], "--- NiScreenLODData ---");
+            checkViewerText(lines.m_pBase[i++], "Bound = (0, 0, 0) , 0");
+            checkViewerText(lines.m_pBase[i++], "World Bound = (0, 0, 0) , 0");
+        } else {
+            checkViewerText(lines.m_pBase[i++], "NULL LOD Data");
+        }
+    };
+    viewer(false);
+    a.m_spLODData = new NiScreenLODData;
+    viewer(true);
+    assert(!a.IsEqual(&b) && !b.IsEqual(&a));
+    b.m_spLODData = new NiRangeLODData;
+    assert(a.IsEqual(&b) && b.IsEqual(&a));
+    b.m_spLODData = new NiScreenLODData;
+    assert(a.IsEqual(&b));
+    static_cast<NiScreenLODData*>(b.m_spLODData.m_pObject)->m_kBound.m_fRadius = 5;
+    assert(!a.IsEqual(&b));
+}
+
 void checkLODStreams()
 {
     for (unsigned version : {0x0A000101u, 0x0A000102u, 0x0A00010Bu, 0x0A00010Cu, 0x14020007u}) {
@@ -269,6 +325,7 @@ void checkScreenLOD()
     lod.m_kBound = static_cast<NiScreenLODData*>(clone.m_pObject)->m_kBound;
     checkLODLinks(lod);
     checkLODStreams();
+    checkLODIdentity();
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);
     assert(original == lod.m_pfProportions);

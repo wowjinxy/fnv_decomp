@@ -5,16 +5,26 @@ from x86_scene_defaults import SDM
 
 def screen_lod(text, path):
     if path == 'include/NiSwitchNode.h':
+        text = block(text, '    bool __thiscall NiNode_IsEqual(', '    void __thiscall FUN_00a94360();', '')
         return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;
+    bool IsEqual(NiObject*) const override;
+    void GetViewerStrings(NiViewerStringsArray*) override;
     void LoadBinary(NiStream&) override;
     void SaveBinary(NiStream&) override;''')
     if path == 'src/gamebryo2.2/corelibs/nimain/niswitchnode.cpp':
+        text = block(text, 'extern char const* const g_011f5f1c_arg1;',
+                     'extern unsigned char DAT_011f4380;', '#include "fnv_win32_switch_identity.inl"\n\n')
         text = block(text, 'template <class T> inline void BA94570BinaryStreamLoad(',
-                     'extern char* DAT_011f5eb4;', '#include "fnv_win32_switch_stream.inl"\n\n')
+                     'class SwitchNodeUpdate : public NiSwitchNode', '#include "fnv_win32_switch_stream.inl"\n\n')
         if not text.rstrip().endswith('A946SaveBinary(kStream, node->m_iIndex);\n}'):
             raise ValueError('Review NiSwitchNode writer')
         return text[:text.index('template <class T> inline void A946BinaryStreamSave(')]
     if path == 'include/NiLODNode.h':
+        text = edit(text, '    NiLODNode();', '    NiLODNode();\n    static const NiRTTI ms_kRTTI;')
+        text = edit(text, '    bool IsEqual_00a99400(Holder* other);\n', '')
+        text = edit(text, '    void GetViewerStrings_00a99760(NiViewerStringsArray* strings);\n', '')
         text = edit(text, '    void __thiscall SaveBinary_00a99310(NiStream& stream);\n', '')
         text = edit(text, '    void __thiscall LoadBinary_00a994d0(NiStream* stream);\n', '')
         text = edit(text, '    void SetLODData(NiRangeLODData* data);\n', '')
@@ -23,6 +33,12 @@ def screen_lod(text, path):
         text = edit(text, '    void __thiscall UpdateWorldData_00a99110(NiUpdateData& data);\n', '')
         return edit(text, '    void LoadRefFromStream(NiStream* stream);\n', '')
     if path == 'src/gamebryo2.2/corelibs/nimain/nilodnode.cpp':
+        text = edit(text, 'extern "C" void FUN_00a94680();\n', '')
+        text = edit(text, 'extern "C" const void* NiLODNode_ms_RTTI;', '', 2)
+        text = block(text, '// @fnv 0x00a994c0', 'extern int DAT_010a0b64;',
+                     '#include "fnv_win32_lod_identity.inl"\n\n')
+        text = block(text, 'extern "C" char* __cdecl NiViewerStrings_NiGetViewerString_Title(',
+                     'void __stdcall NiBSPNode_LinkObject(', '')
         text = block(text, 'inline unsigned int LODGetFileVersion(', 'inline void NiRangeLODData::SetGridPosition(', '')
         text = edit(text, 'extern "C" void FUN_00a94610();\n', '')
         text = edit(text, 'extern "C" void NiSwitchNode_LoadBinary();\n', '')
@@ -42,7 +58,7 @@ def screen_lod(text, path):
                     'void NiLODNode::UpdateWorldData(NiUpdateData& UpdateData)')
         text = edit(text, '((NiAVObject*)this)->NiAVObject::UpdateWorldData(UpdateData);',
                     'NiAVObject::UpdateWorldData(UpdateData);')
-        return block(text, 'void __stdcall NiBSPNode_LinkObject(', '// Calls FUN_00a94000,', '''
+        return block(text, 'void __stdcall NiBSPNode_LinkObject(', '#include "fnv_win32_lod_stream.inl"', '''
 // @fnv 0x00a99270
 void NiLODNode::LinkObject(NiStream& stream)
 {

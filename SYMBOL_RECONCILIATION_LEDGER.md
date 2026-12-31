@@ -16249,3 +16249,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: check switch/LOD type descriptors, equality
   and revision array ownership before enabling both factories.
   Link log SHA256: 00d705a7e0d0ae81538b699c40a54eb3a1c5974e9bf31720d14195cc2d0866dd.
+
+### 2026-12-30: Win32 switch and LOD node identity (vap226)
+
+* FB62C0 and FB6450 construct 011F5EB4 and 011F5F1C in the
+  NiNode -> NiSwitchNode -> NiLODNode chain. Replaced the two
+  untyped startup records. The switch comparison checks its parent,
+  index and flag bit 0 only. A99453 skips the payload comparison for
+  different non-null LOD data classes. A missing peer still fails.
+  The viewer appends the switch fields, LOD title, then payload text
+  or an owned copy of the PC literal at 010A0C64.
+* Five Win32 units compiled. Verified both sets of slots 2, 23, 24.
+  Scene/menu tests passed /Od and /O2 with both payload classes,
+  null symmetry, mixed classes, flags, index, text and line release.
+  Both 3020-input sets, CRT, Gamebryo 14 and 130 descriptors passed.
+* Strict vs vap225: 109,073 -> 109,063 missing (-10, none added),
+  137,032 mentions, zero duplicates, 497 startup blockers unchanged.
+  Still LNK1120. Next: verify the switch descriptor references in
+  collision traversal and shadow selection, then child revisions.
+  Link log SHA256: 5a2773c6729f99cc13ab2a038435092556ade4b89a751ac5555651c3d539943b.
