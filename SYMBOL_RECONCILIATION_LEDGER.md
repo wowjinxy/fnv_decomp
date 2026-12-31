@@ -17902,3 +17902,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   No library members changed; Bethesda 5,052/0 and combined 4,945/0.
   Next: check A56B30 NiAlphaController factory and table 0109A76C.
   Link log SHA256: b046589023d5dca9d9035fcf0967ed1a78b35550e9a51d8e6387b19a689a8a6f.
+
+### 2026-12-31: Win32 float controller prerequisites (vap332)
+
+* Restored float pose, target, blend and supported-value methods (A575E0,
+  A57670, A411C0, A3A710), and the flip-only blend flag and unsigned frame
+  read (A4F2C0, A4F270). A38DF0 returns the target check to C1BFF3.
+  Clone paths now use the A57620 -> A38EF0 single-interpolator copy without
+  alpha casts. The 20 checked references to 01096324 share one read-only
+  negative FLT_MAX. This does not substitute for the missing base slot 44.
+* Rebuilt 14 Win32 entries. Checked seven virtual tables. Float slot tests
+  and frustum, float interpolation, animation factories, sequence, visibility
+  and clone regressions passed /Od and /O2. CRT: 10,926 owners, 6,925
+  callback relocations, 4,001 initialized outputs. Standalone 14-provider
+  Gamebryo 0/0; eight libraries 5,052/0, combined 4,945/0.
+* Strict 3,020-object link: 107,249 -> 107,237 unresolved (-12, none
+  added), 134,632 -> 134,586 mentions, 342 startup blockers and zero
+  duplicates unchanged. No linked game yet. Next: NiAlphaController loader
+  at A56B30 and its NiMaterialProperty target check.
+  Link log SHA256: 40da64e2d6de0bf8819706ca069c86daad676b53b2e8cc04ee705c7d84760c1c.
