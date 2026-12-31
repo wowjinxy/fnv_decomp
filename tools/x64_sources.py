@@ -101,6 +101,7 @@ from x86_converter import image_converter
 from x86_converter_classes import converter_classes
 from x86_texture_transforms import texture_transforms
 from x86_look_at_loader import look_at_loader
+from x86_main_readers import main_readers
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
@@ -2112,6 +2113,7 @@ def port_source(source, relative, arch='x64'):
         result = converter_classes(result, relative)
         result = texture_transforms(result, relative)
         result = look_at_loader(result, relative)
+        result = main_readers(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

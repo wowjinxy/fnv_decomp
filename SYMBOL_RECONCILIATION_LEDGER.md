@@ -17163,3 +17163,24 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020-object link vs vap272: 108,366 -> 108,342 unresolved (-24, 136,132 mentions), zero additions or duplicates; startup 435 -> 434 (-1). CRT 4,001 and RTTI 142 passed. No changed unit in 257 archive members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
 * Next: verify concrete animation controller factories; avoid binding the transform shell or borrowed light-controller tables. LNK1120 remains.
   Link log SHA256: 7064c1d6d75adfec14994007547ca71180bc3f008942185e1a23466024bce9ad.
+
+### 2026-12-31: Win32 Main and controls readers (vap274)
+
+* Retired the OSGlobals-typed 011dea0c dependency in 17 units (59 references in
+  29 functions), without coalescing other globals by spelling. 00877720 forwards
+  unconditionally to 007fdf30 (011f35cc): 46 input getters now use the existing
+  controls owner. VATS 009c702d pushes 6 for 00a25410, not for the getter.
+* Use Main's window +8, thread ID +10h and menu-reset byte +2, preserving
+  the null movie result and the receivers/order of the four save/load calls.
+  Checked all call targets against the PC, all prior routine exports and the
+  remaining named relocations in changed callers. Win32 /Od and /O2 tests
+  covered the window, high-bit thread ID, repeated reset without touching
+  neighbors, selected action clearing, and unbound inputs.
+* 18 objects rebuilt. Strict 3020-object link 108342 -> 108330 unresolved,
+  136132 -> 136094 mentions and 434 -> 432 six-step stops, no additions or
+  duplicates. BSSystem alone trades two legacy references for two native Main
+  references; all eight 5072 -> 5070 and all 22 4965 -> 4963, no additions.
+  All 255 combinations duplicate-free; Gamebryo 14 clean; CRT 4001 and
+  142 native RTTI checks passed. No executable yet. Continue on verified
+  startup dependencies; the unrelated Main views remain separate.
+  Link log SHA256: 0746999ec779e1078eff1c31a6c9c17b1dc4033bef66b4ec922070f225b099c5.

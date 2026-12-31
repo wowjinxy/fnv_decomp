@@ -173,6 +173,13 @@ bool MainIsPaused(const void* main) noexcept { return static_cast<const FUN_0086
 void SetMainPaused(void* main, bool paused) noexcept { static_cast<FUN_0086c160*>(main)->paused = paused; }
 bool MainWillQuit(const void* main) noexcept { return static_cast<const FUN_0086c160*>(main)->quitGame; }
 bool MainWillReset(const void* main) noexcept { return static_cast<const FUN_0086c160*>(main)->exitToMainMenu; }
+#ifdef _M_IX86
+// 007d0b90 sets just the flag consumed by 00678ce0, not the quit flag.
+static_assert(offsetof(FUN_0086c160, exitToMainMenu) == 2);
+static_assert(offsetof(FUN_0086c160, arg1) == 8);
+static_assert(offsetof(FUN_0086c160, thread) == 0x10);
+void RequestMainMenu(void* main) noexcept { static_cast<FUN_0086c160*>(main)->exitToMainMenu = true; }
+#endif
 void SetMainActive(void* main, bool active) noexcept { static_cast<FUN_0086c160*>(main)->active = active; }
 void RequestQuit(void* main) noexcept { static_cast<FUN_0086c160*>(main)->quitGame = true; }
 }
