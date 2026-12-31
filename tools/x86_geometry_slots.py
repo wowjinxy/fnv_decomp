@@ -45,40 +45,8 @@ void NiParticlesData::SetActiveVertexCount(unsigned short active)
     SetActiveParticleCount(this, nullptr, active);
 }
 '''
-    if path == 'src/bsshader/distantlodshaderproperty.cpp':
-        return edit(text, '    unsigned short GetVertexCount() override { return unk58; }', SHAPE_ACTIVE)
-    if path == MAIN + 'nitristripsdynamicdata.cpp':
-        return edit(text, '    unsigned short GetVertexCount() override { return m_usActiveVertices; }', STRIP_ACTIVE)
     return text
 
-# 0109E32C: 00A81810/20, 00A81710/20/30. Active, not allocated, counts.
-SHAPE_ACTIVE = '''    void SetActiveVertexCount(unsigned short n) override { unk58 = n; }
-    unsigned short GetVertexCount() override { return unk58; }
-    void SetActiveTriangleCount(unsigned short n) override { unk5a = n; }
-    unsigned short GetNumTriangles() override { return unk5a; }
-    void GetStripData(unsigned short* count, const unsigned short** lengths,
-                      const unsigned short** indices, unsigned* total) override {
-        *count = unk5a;
-        *lengths = nullptr;
-        *indices = m_pusTriList;
-        *total = 3u * unk5a;
-    }'''
-
-# 0109FC54: 00A92480/90, 00A923A0/B0/C0. 00A92490 also writes strip zero.
-STRIP_ACTIVE = '''    void SetActiveVertexCount(unsigned short n) override { m_usActiveVertices = n; }
-    unsigned short GetVertexCount() override { return m_usActiveVertices; }
-    void SetActiveTriangleCount(unsigned short n) override {
-        m_usActiveTriangles = n;
-        if (m_usStrips) m_pusStripLengths[0] = n;
-    }
-    unsigned short GetNumTriangles() override { return m_usActiveTriangles; }
-    void GetStripData(unsigned short* count, const unsigned short** lengths,
-                      const unsigned short** indices, unsigned* total) override {
-        *count = 1;
-        *lengths = m_pusStripLengths;
-        *indices = m_pusStripLists;
-        *total = m_usActiveTriangles + 2u;
-    }'''
 
 VERTEX = r'''
 static_assert(offsetof(NiGeometryData, m_usDataFlags) == 0xc);

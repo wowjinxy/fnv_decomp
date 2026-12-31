@@ -43,6 +43,8 @@ OWNERS = {
         ('011f5b90', 'NiTriBasedGeomData', 'NiGeometryData', None),
         ('011f4a88', 'NiTriShapeData', 'NiTriBasedGeomData', None),
         ('011f4a70', 'NiTriStripsData', 'NiTriBasedGeomData', None),
+        ('011f5af4', 'NiTriShapeDynamicData', 'NiTriShapeData', None),
+        ('011f5e8c', 'NiTriStripsDynamicData', 'NiTriStripsData', None),
         ('011f5b50', 'NiScreenElementsData', 'NiTriShapeData', 'NiScreenElementsData_ms_RTTI'),
         ('011f5ef0', 'NiParticlesData', 'NiGeometryData', None),
         ('011f5f0c', 'NiParticleMeshesData', 'NiParticlesData', 'NiParticleMeshesData_ms_RTTI'),

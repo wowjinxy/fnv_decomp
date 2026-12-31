@@ -20,19 +20,10 @@ unsigned short NiGeometryData::GetVertexCount()
 }
 
 ''')
-    # PC slots A923A0 and A81710 return a different word than the base.
-    # Keep the const, nonvirtual overload visible for direct callers.
-    if path == PARTICLES:
-        name, field, offset = 'NiParticlesData', 'm_usActive', 0x50
-    elif path == STRIPS:
-        name, field, offset = 'FUN_00a92340', 'm_usActiveVertices', 0x50
-    elif path == SHAPE:
-        name, field, offset = 'NiDynamicTriShapeData', 'unk58', 0x58
-    else:
+    if path != PARTICLES:
         return text
-    anchor = '    unsigned short ' + field + ';'
-    prefix = 'struct FUN_00a92340 : NiTriStripsData\n{\n' if path == STRIPS else ''
-    text = edit(text, prefix + anchor, prefix + f'''    using NiGeometryData::GetVertexCount;
-    unsigned short GetVertexCount() override {{ return {field}; }}
-{anchor}''')
-    return text + f'\n#include <cstddef>\nstatic_assert(offsetof({name}, {field}) == {offset:#x});\n'
+    anchor = '    unsigned short m_usActive;'
+    text = edit(text, anchor, '''    using NiGeometryData::GetVertexCount;
+    unsigned short GetVertexCount() override { return m_usActive; }
+''' + anchor)
+    return text + '\n#include <cstddef>\nstatic_assert(offsetof(NiParticlesData, m_usActive) == 0x50);\n'

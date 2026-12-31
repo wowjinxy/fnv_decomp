@@ -157,7 +157,7 @@ const NiRTTI NiScreenElementsData::ms_kRTTI("NiScreenElementsData", &NiTriShapeD
                     'NiObject* __cdecl NiScreenElementsData_CreateObject();')
         text = edit(text, 'FUN_00a64900("NiScreenElementsData", CreateBA87920Object);',
                     'NiStream::RegisterObjectLoader("NiScreenElementsData", NiScreenElementsData_CreateObject);')
-        for typ in ('NiTriShapeData', 'NiTriStripsData'):
+        for typ in ('NiTriShapeData', 'NiTriStripsData', 'NiTriShapeDynamicData', 'NiTriStripsDynamicData'):
             factory = typ + '_CreateObject'
             text = edit(text, f'void __cdecl {factory}();', f'NiObject* __cdecl {factory}();')
             text = edit(text, f'FUN_00a64900("{typ}", {factory});',

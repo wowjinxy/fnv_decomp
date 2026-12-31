@@ -2,16 +2,17 @@
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_vertex_counts import GEOMETRY, PARTICLES, SHAPE, STRIPS
+from x86_vertex_counts import GEOMETRY, PARTICLES
+from x86_dynamic_triangles import LIST_HEADER, STRIP_HEADER
 
 
 def run():
     base = definition(source(GEOMETRY), 'unsigned short NiGeometryData::GetVertexCount()')
     cases = []
-    for name, path, member in [('Shape', SHAPE, 'unk58'), ('Strip', STRIPS, 'm_usActiveVertices'),
+    for name, path, member in [('Shape', LIST_HEADER, 'm_usActiveVertices'), ('Strip', STRIP_HEADER, 'm_usActiveVertices'),
                                ('Particles', PARTICLES, 'm_usActive')]:
         getter = definition(source(path), '    unsigned short GetVertexCount() override')
-        offset = 0x58 if path == SHAPE else 0x50
+        offset = 0x58 if path == LIST_HEADER else 0x50
         cases.append(f'''struct {name} : NiGeometryData {{
     unsigned char rest[{offset} - sizeof(NiGeometryData)] = {{}};
     unsigned short {member} = 456, neighbor = 789;

@@ -1,14 +1,15 @@
 """Exercise Win32 geometry query dispatch separately from the scene and renderer."""
 from test_x86_actor_stop import source, method
 from test_x86_pair_map import check
-from x86_geometry_slots import GEOMETRY, MAIN, PARTICLE, SHAPE_ACTIVE, STRIP_ACTIVE
+from x86_geometry_slots import GEOMETRY, PARTICLE
+from x86_dynamic_triangles import LIST_HEADER, STRIP_HEADER, SHAPE_ACTIVE, STRIP_ACTIVE
 
 
 def run():
     data = source(GEOMETRY)
     particle = source(PARTICLE + 'nipsysdata_o2_variant.cpp')
-    assert SHAPE_ACTIVE in source('src/bsshader/distantlodshaderproperty.cpp')
-    assert STRIP_ACTIVE in source(MAIN + 'nitristripsdynamicdata.cpp')
+    assert SHAPE_ACTIVE in source(LIST_HEADER)
+    assert STRIP_ACTIVE in source(STRIP_HEADER)
     check('geometry_slots', '\n'.join([
         method(data, 'class SlotOverride') + ';',
         r'''
@@ -42,7 +43,7 @@ struct Triangle : NiGeometryData {
     virtual void GetStripData(unsigned short*, const unsigned short**, const unsigned short**, unsigned*) = 0;
 };
 struct Shape : Triangle {
-    unsigned short unk58 = 0, unk5a = 0;
+    unsigned short m_usActiveVertices = 0, m_usActiveTriangles = 0;
     unsigned short* m_pusTriList = nullptr;
 ''', SHAPE_ACTIVE, r'''
 };
