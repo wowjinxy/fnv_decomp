@@ -48,6 +48,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "ni_value_smoke.inl"
 #include "ni_clear_z_smoke.inl"
 #include "ni_process_smoke.inl"
+#include "ni_face_node_smoke.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -1155,6 +1156,7 @@ void checkNiObject()
     checkValueNode();
     checkClearZNode();
     checkProcessClone();
+    checkFaceClone();
     const char* ordered = "BSOrderedNode";
     assert(!FnvNif::FindFactory(ordered));
     assert(!NiStream::RegisterObjectLoader(ordered, BSOrderedNode_CreateObject));

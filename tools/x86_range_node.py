@@ -35,34 +35,7 @@ def range_node(text, path):
     const NiRTTI* GetRTTI() const override;
     NiObject* MakeClone(CloningProcess&) override;
     void GetViewerStrings(NiViewerStringsArray*) override;''')
-    if path == 'src/fallout_shared/facegen/bsfacegenninode.cpp':
-        # 663BF7 calls 663C30, not another overload on the allocation
-        # view. Keep that view for the unfinished constructor and slot 26.
-        text = edit(text, 'struct CloningProcess\n{\n};', 'class CloningProcess;')
-        text = edit(text, '    void BSFaceGenNiNode_CopyMembers(FUN_006628c0* apDest, CloningProcess& arCloneData);', '')
-        first = text.index('// @fnv 0x00663b80')
-        last = text.index('struct Helper62d0\n', first)
-        clone = edit(text[first:last], '    BSFaceGenNiNode_CopyMembers(pnode, arCloneData);',
-                     '''    reinterpret_cast<FUN_00663c30_shell*>(this)->BSFaceGenNiNode_CopyMembers(
-        reinterpret_cast<FUN_00663c30_shell*>(pnode), &arCloneData);''')
-        text = text[:first] + text[last:]
-        text = block(text, 'struct Helper62d0\n', 'struct FUN_00663c30_shell : NiNode', '')
-        text = edit(text, '    Helper62d0 helper;', '    NiRefObject* animation;')
-        text = edit(text, '        apDest->helper.operator=(&helper);', '''        // 6E5CC0 releases the old value before acquiring the source.
-        if (apDest->animation != animation) {
-            if (apDest->animation)
-                apDest->animation->DecRefCount();
-            apDest->animation = animation;
-            if (apDest->animation)
-                apDest->animation->IncRefCount();
-        }''')
-        return edit(text, 'struct FUN_00662b70_cls\n', '''static_assert(sizeof(FUN_006628c0) == 0xf0);
-static_assert(offsetof(FUN_00663c30_shell, animation) == 0xac);
-static_assert(offsetof(FUN_00663c30_shell, block) == 0xb0);
-static_assert(offsetof(FUN_00663c30_shell, value_dc) == 0xdc);
-static_assert(offsetof(FUN_00663c30_shell, value_e1) == 0xe1);
-
-''' + clone + 'struct FUN_00662b70_cls\n')
+    # BSFaceGenNiNode now owns 663C30 in x86_face_node.
     if path == 'src/staging/blk_00c40000_od.cpp':
         text = block(text, 'extern char const* const g_01202e7c_arg1;', 'extern unsigned short DAT_01202e2c;', '')
         text = block(text, 'struct FUN_00c4ac90_Class {', 'struct FUN_00c4ad40_class {', '')

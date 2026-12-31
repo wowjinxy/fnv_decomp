@@ -258,6 +258,10 @@ def run(build, out, *, niobject=None):
             + clear[clear.index('BSClearZNode::BSClearZNode()'):clear.index('// 0x00bc2ae0')]
             + definition(source('src/staging/blk_00bc0000_o2.cpp'), 'NiObject* BSClearZNode::MakeClone('),
             encoding='latin1')
+        face_node = source('src/fallout_shared/facegen/bsfacegenninode.cpp')
+        (out / 'face_node_bodies.inl').write_text(
+            face_node[face_node.index('// @fnv 0x006629e0'):face_node.index('// @fnv 0x006633f0')],
+            encoding='latin1')
         face = source(FACE)
         alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
                           face.index('    pbasepixeldata = new NiPixelData(')]

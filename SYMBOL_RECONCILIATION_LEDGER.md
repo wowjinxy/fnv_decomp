@@ -16694,3 +16694,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,627 -> 136,623 mentions; no additions, zero duplicates. Startup
   stays 484; still LNK1120. Continue the typed FaceGen clone path.
   Link log SHA256: 4c0964b3f49d23e53b8d7d724dc54cc3473ff9a714af1f1aa4651237a50c1be9.
+
+### 2026-12-30: Win32 BSFaceGenNiNode clone and slots (vap247)
+
+* PC 010660DC, 6628C0/662B00, 663B80 -> 663C30 -> source +68.
+  One 0xF0 node with +AC shared animation, +B0 identity 011A9448,
+  +E4 untouched and +E8 borrowed actor. Copy D4-D7, DC and E0/E1;
+  do not inherit D8, E2, E4, E8 or EC. Reuse release-before-retain
+  assignments (66B0D0 / 6E5CC0). Register 011D5BF8 under NiNode.
+* Four objects built. Verified slots 0/2/18/24/26/41/48/53/64-74
+  and +108 rotation/+68 processing dispatch. Viewer uses +94/+A4
+  expression/phoneme reads. Existing morph and skeleton bodies still
+  have unresolved dependencies. No rendering or live character test.
+* /Od and /O2 face copy and scene/menu passed for reference order,
+  self assignment, null, matrix, selective clone and processed source.
+  CRT, 141 unique RTTIs, Gamebryo, 8/22 probes at 5,091/4,984 passed.
+  Full 3,020-object link: 108,715 -> 108,684 unresolved names,
+  136,623 -> 136,589 mentions. No additions, zero duplicates; LNK1120.
+  Startup remains 484. Next: base, ordinary and fade node clone slots.
+  Link log SHA256: 6611bd132dd07ccd4b82a8c945294dc5ad883e63e05ff7a07c762541149ce072.
