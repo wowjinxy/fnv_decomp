@@ -113,13 +113,7 @@ static_assert(offsetof(NiPSysGravityFieldModifier, normalizedDirection) == 0x3c)
                         f'static_cast<NiPlane&>(m_sub{n}) = NiPlane(FnvBasis::UnitX(), 0.0f);')
     elif path == CORE + 'nicollision/nicollisiontraversals.cpp':
         text = edit(text, 'extern char DAT_011f4248;', '')
-        text = edit(text, 'memcpy(mat, &DAT_011f4248, 36);',
-                    'memcpy(mat, FnvBasis::ZeroMatrix, sizeof(NiMatrix3));')
-        for addr, expr in (('011a9490', 'FnvBasis::Point(FnvBasis::Ones)'), ('011f426c', '::NiPoint3::ZERO'),
-                           ('011a946c', 'FnvBasis::UnitX()'), ('011a9478', 'FnvBasis::UnitY()'),
-                           ('011a9484', 'FnvBasis::UnitZ()')):
-            text = edit(text, f'extern int DAT_{addr};\n', '')
-            text = edit(text, f'*(NiPoint3*)&DAT_{addr}', expr)
+        text = edit(text, 'memcpy(mat, &DAT_011f4248, 36);', 'FnvBasis::Copy(mat, FnvBasis::ZeroMatrix);')
     elif path == PARTICLE + 'nipsysdragmodifier.cpp':
         # C2C030 copies the three words at 011A946C, as does the inline factory.
         text = edit(text, 'extern const NiPoint3 g_UNIT_X;\n', '')

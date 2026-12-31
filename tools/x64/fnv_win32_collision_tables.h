@@ -2,6 +2,7 @@
 
 struct NiStream;
 class NiBoundingVolume;
+class NiPoint3;
 
 // PC 0126FA7C..0126FAAF. Store function addresses, never call through
 // the erased signature. The four heap tables have different dispatch ABIs.
@@ -10,6 +11,8 @@ namespace FnvCollision
     using Callback = void (__cdecl*)();
     using Loader = NiBoundingVolume* __cdecl(NiStream&);
     Loader LoadSphere, LoadBox, LoadCapsule, LoadLozenge, LoadUnion, LoadHalfSpace;
+    using BoxConverter = NiBoundingVolume* __cdecl(unsigned short, const NiPoint3*);
+    BoxConverter ConvertToBox;
 
     struct Tables
     {
@@ -20,7 +23,7 @@ namespace FnvCollision
         Callback* triangleFind;
         Callback toSphereFast;
         Callback toSphereSafe;
-        Callback toBox;
+        BoxConverter* toBox;
     };
 
     static_assert(sizeof(Tables) == 13 * sizeof(Callback));

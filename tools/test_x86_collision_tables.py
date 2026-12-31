@@ -52,6 +52,7 @@ template<int I> NiBoundingVolume* load(NiStream& input)
 }
 
 static NiObject* factory() { std::abort(); }
+static NiBoundingVolume* convert(unsigned short, const NiPoint3*) { std::abort(); }
 static void NiFree(void* block)
 {
     assert(!initialized && !FnvNif::FindFactory("NiCollisionData"));
@@ -96,7 +97,8 @@ int main()
         tables.find = allocate(1, 36);
         tables.triangleTest = allocate(2, 6);
         tables.triangleFind = allocate(3, 6);
-        tables.toSphereFast = tables.toSphereSafe = tables.toBox = reinterpret_cast<Callback>(handlers[1]);
+        tables.toSphereFast = tables.toSphereSafe = reinterpret_cast<Callback>(handlers[1]);
+        tables.toBox = convert;
         for (type = -1; type <= 6; ++type) {
             auto before = sink.m_uiAbsoluteCurrentPos;
             auto result = NiBoundingVolume::CreateFromStream(stream);

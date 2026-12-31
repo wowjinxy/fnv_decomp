@@ -23,6 +23,7 @@ struct NiBox
     NiPoint3 center, axes[3];
     float extents[3];
     bool operator==(const NiBox&) const;
+    void ComputeFromPoints(unsigned short count, const NiPoint3* points);
     void LoadBinary(NiStream&);
     void SaveBinary(NiStream&);
 };

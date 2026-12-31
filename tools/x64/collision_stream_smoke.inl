@@ -212,4 +212,29 @@ int main()
     delete cap;
     assert(!FnvMemory::Size(blank) && !FnvMemory::Size(savedBox) && !FnvMemory::Size(box));
     assert(!FnvMemory::Size(fresh) && !FnvMemory::Size(clone) && !FnvMemory::Size(cap));
+
+    // E9C850: point counts are unsigned shorts. Flat data uses the
+    // mean, not the AABB midpoint; only zero dimensions get the 0.1 pad.
+    const auto convert = FnvCollision::tables.toBox;
+    const NiPoint3 line[] = {{1,4,3}, {2,4,3}, {9,4,3}};
+    assert(!convert(0, line) && !convert(3, nullptr));
+    box = static_cast<NiBoxBV*>(convert(3, line));
+    assert(box->F3() == 1 && FnvMemory::Size(box) >= sizeof(NiBoxBV));
+    const auto& flat = box->m_kBox;
+    assert(flat.center.x == 4 && flat.center.y == 4 && flat.center.z == 3);
+    assert(flat.axes[0].x == 1 && flat.axes[1].y == 1 && flat.axes[2].z == 1);
+    assert(flat.extents[0] == 4 && flat.extents[1] == 0.1f && flat.extents[2] == 0.1f);
+    delete box;
+    assert(!FnvMemory::Size(box));
+
+    // All three ranges are nonzero. Mean (1,0,0) produces a diagonal
+    // matrix through the game's center-product loop, not a covariance.
+    const NiPoint3 corners[] = {{-1,-3,-4}, {3,3,4}};
+    box = static_cast<NiBoxBV*>(convert(2, corners));
+    const auto& full = box->m_kBox;
+    assert(full.center.x == 1 && full.center.y == 0 && full.center.z == 0);
+    assert(full.axes[0].x == 1 && full.axes[1].y == 1 && full.axes[2].z == 1);
+    assert(full.extents[0] == 2 && full.extents[1] == 3 && full.extents[2] == 4);
+    delete box;
+    assert(!FnvMemory::Size(box));
 }

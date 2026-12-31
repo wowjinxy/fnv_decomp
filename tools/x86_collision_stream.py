@@ -63,6 +63,43 @@ def capsule_volume(text):
     return edit(text, '->m_fBoundRadius', '->m_kCapsule.radius', 11)
 
 
+def box_converter(text):
+    # EADF30 uses the mean, even on the degenerate branch. The repeated
+    # center products at EAE0F0 are not a conventional covariance matrix.
+    text = block(text, 'struct OrientedBoxBound\n', '// Computes the box center,',
+                 '#include "NiBoxBV.h"\n#include "fnv_win32_collision_tables.h"\n'
+                 '#include "fnv_native_allocator.h"\n#include <new>\n\n')
+    i = text.index('void OrientedBoxBound::ComputeFromPoints(')
+    j = text.index('\n}', i) + 2
+    body = edit(text[i:j], 'OrientedBoxBound::', 'NiBox::')
+    body = edit(body, 'float mat[9];', 'NiMatrix3 matrix;\n    auto& mat = matrix.m_pEntry;')
+    body = edit(body, '((NiMatrix3*)mat)->EigenSolveSymmetric(afEigenvalue, (NiPoint3*)&m_akAxis0);',
+                'matrix.EigenSolveSymmetric(afEigenvalue, axes);')
+    for k in range(9):
+        body = edit(body, f'mat[{k}]', f'mat[{k//3}][{k%3}]', 2 if k in (1, 2, 5) else 1)
+    body = edit(body, 'm_kCenter', 'center', 23)
+    for k in range(3):
+        body = edit(body, f'm_akAxis{k}', f'axes[{k}]', (3, 5, 5)[k])
+        body = edit(body, f'm_afExtent{k}', f'extents[{k}]', 2)
+    text = text[:i] + body + text[j:]
+    start = text.index('extern int DAT_011a946c;\nextern int DAT_011a9478;')
+    assert text[start:].count('// @fnv ') == 1 and '// @fnv 0x00e9c850' in text[start:]
+    return text[:start] + '''
+// E9C850: compute before allocating, then overwrite the default payload.
+NiBoundingVolume* __cdecl FnvCollision::ConvertToBox(unsigned short count, const NiPoint3* points)
+{
+    if (!count || !points)
+        return nullptr;
+    NiBox bounds;
+    bounds.ComputeFromPoints(count, points);
+    void* mem = FnvMemory::Allocate(sizeof(NiBoxBV));
+    auto* box = mem ? ::new (mem) NiBoxBV : nullptr;
+    box->m_kBox = bounds;
+    return box;
+}
+'''
+
+
 def box_volume(text):
     text = block(text, 'struct OrientedBoxBound\n', 'extern const float g_011c5aa8_arg1;',
                  '#include "fnv_win32_box_volume.inl"\n\n')
@@ -168,6 +205,8 @@ def union_volume(text, filename):
 
 
 def collision_stream(text, path):
+    if path == COLLISION + 'nicollisiontraversals.cpp':
+        return box_converter(text)
     if path in ('include/NiBoxBV.h', 'include/NiCapsuleBV.h'):
         return shape_header(text, path[8:-2])
     if path == CAPSULE:
@@ -223,6 +262,9 @@ def collision_stream(text, path):
         return edit(text, 'virtual void v10();', 'unsigned WhichObjectIntersect() const override;')
 
     if path == OWNER:
+        text = edit(text, 'void __cdecl NiCollisionConvert_ConvertToBoxBV();', '')
+        text = edit(text, 'tables.toBox = NiCollisionConvert_ConvertToBoxBV;',
+                    'tables.toBox = FnvCollision::ConvertToBox;')
         text = block(text, 'struct FUN_00eac170_Ret;', 'void __cdecl SphereTriangleSweepTest();', '')
         for index, (name, new) in enumerate((
                 ('(PFN)NiSphereBV_CreateFromStream', 'LoadSphere'),

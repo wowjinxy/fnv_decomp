@@ -18148,3 +18148,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda 5,049/0, combined 4,941/0. Full game still not linked.
   Next: E9C850 box conversion uses existing EADF30 under a temporary type.
   Link log SHA256: 48b693e4aa4f07f09b078f52b6110c506b0cd7eb966f08b2c871f0a37af1f050.
+
+### 2026-12-31: Win32 point-to-box conversion (vap343)
+
+* E9C850 / 0126FAAC uses an unsigned short count and point pointer.
+  Reject zero count or null points, calculate EADF30 before allocation,
+  then initialize EA0820 and copy 15 words at +4. Replaced the unrelated
+  TempBounds and Helper declarations. Preserve the PC center-product
+  loop EAE0F0 and mean in the flat branch, not a new covariance formula.
+  E98FF0 instructions unchanged except the converter relocation.
+* Win32 Od/O2 collision_stream used real NiBox, allocator, Tridiagonal,
+  QLAlgorithm and EigenSolveSymmetric. Null/empty input, collinear
+  nonuniform data (mean vs midpoint, 0.1f fallback), 3D diagonal case
+  and release passed. Tables, pairs, contacts, triangles, scene basis,
+  181 RTTI records and CRT 10926/6925/4001 passed.
+* Ten Win32 units rebuilt; strict 3,020 objects: 106,998 -> 106,995
+  names (-3), 134,329 -> 134,326 mentions, startup 326 -> 325.
+  No additions, increases or duplicates. No changed archive members:
+  Gamebryo 14 clean; Bethesda 5,049/0; combined 4,941/0. Not linked.
+  Next: remaining E98FF0 test/contact entries and EAD090 factory.
+  Link log SHA256: 7f87a1361ab65d5e6c194be27eee8e17c402306ac1bc76069fb7868a51f3268f.

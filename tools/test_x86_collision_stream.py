@@ -55,12 +55,27 @@ def halfspace():
     ])
 
 
+def box_conversion():
+    traversal = source(COLLISION + 'nicollisiontraversals.cpp')
+    matrix = source('src/gamebryo2.2/corelibs/nimain/console/nimatrix3.cpp')
+    return '\n'.join([
+        traversal[traversal.index('__forceinline NiPoint3::NiPoint3('):
+                  traversal.index('#include "NiBoxBV.h"')],
+        method(matrix, 'bool NiMatrix3::Tridiagonal('),
+        method(matrix, 'bool NiMatrix3::QLAlgorithm('),
+        method(matrix, 'void NiMatrix3::EigenSolveSymmetric('),
+        method(traversal, 'void NiBox::ComputeFromPoints('),
+        method(traversal, 'NiBoundingVolume* __cdecl FnvCollision::ConvertToBox('),
+    ])
+
+
 def run():
     units = [source(COLLISION + name) for name in UNION_UNITS]
     units[0] = units[0][units[0].index('#include "NiUnionBV.h"'):]
     setup = [s for s in source(OWNER).splitlines() if 'tables.loaders[' in s
              and '= FnvCollision::Load' in s]
     assert len(setup) == 6
+    setup.append(next(s for s in source(OWNER).splitlines() if 'tables.toBox = FnvCollision::ConvertToBox;' in s))
     shapes = []
     for path, unit in [(SHAPES, 'collision_shapes'), (CAPSULE, 'capsule_volume'),
                        (COLLISION + 'nibox.cpp', 'box_stream'), (BOX, 'box_volume')]:
@@ -68,7 +83,7 @@ def run():
         assert include in source(path)
         shapes.append(include)
     check('collision_stream', '\n'.join([
-        volumes(), halfspace(), *shapes, '#include "NiUnionBV.h"',
+        volumes(), halfspace(), *shapes, box_conversion(), '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',
         *setup, '}', '#include "collision_stream_smoke.inl"',
