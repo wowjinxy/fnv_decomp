@@ -18008,3 +18008,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   (removed ?NiLightColorController_CreateObject@@YAXXZ). Still unlinked.
   Next: check material color and inherited controller slots independently.
   Link log SHA256: 57cf47434ec3ab19cfe1bf43e3a89bdc0afe943bfcddb1c2ab7beab2eb64aa2f.
+
+### 2026-12-31: Win32 material color startup (vap337)
+
+* 00A2DB2A / 00A2E024 use 01095C60. 00A4B790 creates a 0x3c
+  NiMaterialColorController, table 01098A14, with separate time and
+  channel fields. 00FB5060 identifies 011F3F88 as a Point3 controller.
+  Unlike light color, 00A4B7C0 takes eight legacy bits and 00A4B4B0
+  borrows position data without a temporary retain. 00A4B454 / 00A4B6DC
+  select reads and writes separately: AMB/DIFF report the shared color
+  but do not write, SPEC writes +1C and SELF_ILLUM reads external +34
+  when present but always writes local +28. Each actual write bumps +44.
+* Compiled 25 units, checked the 60-slot table, 175 RTTI records and
+  parents, CRT 10,926/6,925/4,001. Both modes passed flags (65,536),
+  unsaved fields, targets, no-write channels, external color, wrap and
+  constant/varied track retention. Material/light smoke, alpha, material
+  startup, float slots and animation factories also passed. Rebuilt BSShader
+  and NiObject; before/after unresolved and duplicate sets identical for
+  Bethesda 5,049/0, combined 4,941/0 and Gamebryo 14 providers 0/0.
+* Strict Win32 3,020 objects: 107,190 -> 107,179 missing (-11, none
+  added), 134,538 -> 134,533 mentions (-13, +8 existing base methods),
+  zero duplicates. Startup 338 -> 337 (NiMaterialColorController factory).
+  Not runnable. Next: check the remaining extra-data controller factories.
+  Link log SHA256: d320c992271c67e9ab5ab8a564f0b60ad644d557fd9355b24aa69d65a2cc8d68.

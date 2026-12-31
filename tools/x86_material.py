@@ -13,7 +13,8 @@ def material_header(text):
     float GetShine() const;
     void SetAlpha(float value);
     float GetAlpha() const;''')
-    text = block(text, '    int m_emit;', '    int m_external_emit;', '    NiColor m_emit;\n')
+    text = block(text, '    int m_spec;', '    int m_external_emit;', '    NiColor m_spec;\n    NiColor m_emit;\n')
+    text = edit(text, '    int m_external_emit;', '    NiColor* m_external_emit;')
     for name in ('m_fAlpha', 'm_fShine'):
         text = edit(text, '    int ' + name + ';', '    float ' + name + ';')
     return edit(text, '    int m_uiRevID;', '    unsigned int m_uiRevID;')
@@ -23,6 +24,12 @@ def port_material(text, path):
     if path == 'include/NiMaterialProperty.h':
         return material_header(text)
     if path == 'src/gamebryo2.2/corelibs/nimain/nimaterialproperty.cpp':
+        for field in ('m_spec', 'm_emit'):
+            text = edit(text, f'reinterpret_cast<NiColor*>(&{field})->LoadBinary(stream);',
+                        f'{field}.LoadBinary(stream);', 2)
+            text = edit(text, f'reinterpret_cast<NiColor*>(&pThis->{field})->',
+                        f'pThis->{field}.', 2)
+        text = edit(text, 'reinterpret_cast<NiColor*>(pThis->m_external_emit)', 'pThis->m_external_emit')
         return text + '\n#include "fnv_material_updates.inl"\n'
 
     header = '#include "NiMaterialProperty.h"\n'

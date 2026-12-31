@@ -86,12 +86,6 @@ def port_colors(text, path):
             text = edit(text, f'extern float DAT_011f49{addr};\n', '')
             text = edit(text, f'== DAT_011f49{addr}', f'== ::DAT_011f4998.{channel}')
         return text
-    if path == 'src/gamebryo2.2/corelibs/nianimation/nimaterialcolorcontroller.cpp':
-        for addr, channel, local in zip(('98', '9c', 'a0'), 'rgb', ('red', 'green', 'blue')):
-            text = edit(text, f'extern unsigned int DAT_011f49{addr};\n', '')
-            text = edit(text, f'*(unsigned int*)&{local} = DAT_011f49{addr};',
-                        f'{local} = ::DAT_011f4998.{channel};')
-        return black + text
     if path == 'src/bsshader/lighting30shader.cpp':
         return black + edit(text, 'extern Color3 DAT_011f4998;\n', '')
     if path == 'src/staging/blk_00c00000_o2.cpp':

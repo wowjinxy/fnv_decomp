@@ -108,6 +108,7 @@ OWNERS = {
         ('011f4238', 'NiPoint3InterpController', 'NiSingleInterpController', None),
         ('011f3fa0', 'NiLightDimmerController', 'NiFloatInterpController', 'NiLightDimmerController_ms_RTTI'),
         ('011f3fa8', 'NiLightColorController', 'NiPoint3InterpController', None),
+        ('011f3f88', 'NiMaterialColorController', 'NiPoint3InterpController', None),
         ('011f4054', 'NiBoolData', 'NiObject', 'NiBoolData_ms_RTTI'),
         ('011f404c', 'NiBoolInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f4044', 'NiBoolTimelineInterpolator', 'NiBoolInterpolator', 'NiBoolTimelineInterpolator_ms_RTTI'),

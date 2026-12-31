@@ -1,4 +1,4 @@
-"""Win32 light color controller owner, pose slots and legacy position-data lifetime."""
+"""Win32 light and material color controllers: pose slots and legacy data lifetime."""
 from test_x86_actor_stop import ROOT, method, source
 from test_x86_pair_map import check
 from x86_light_color_loader import ANIM, SDM
@@ -10,6 +10,11 @@ def run():
     assert 'NiStream::UnregisterObjectLoader(s_sz37);' in registry
     point = source(ANIM + 'nipoint3interpcontroller.cpp')
     light = source(ANIM + 'nilightcolorcontroller.cpp')
+    assert 'NiStream::RegisterObjectLoader(s_sz41, NiMaterialColorController_CreateObject);' in registry
+    assert 'NiStream::UnregisterObjectLoader(s_sz41);' in registry
+    material = source(ANIM + 'nimaterialcolorcontroller.cpp')
+    material_header = source('include/NiMaterialColorController.h')
+    assert 'DAT_01098a14' not in material
     assert 'DAT_01098dd4' not in light and 'DAT_0109ad74' not in light
     native = ROOT / 'tools/x64'
     position = (native / 'fnv_win32_position_interp.inl').read_text()
@@ -59,6 +64,12 @@ struct NiLight : NiObjectNET {
     void IncRevisionID() { ++rev; order.push_back(m_kAmb.r + m_kDiff.r); }
     void SetAmbientColor(const NiColor&);
     void SetDiffuseColor(const NiColor&);
+};
+struct NiMaterialProperty : NiObjectNET {
+    inline static const NiRTTI ms_RTTI{"NiMaterialProperty",nullptr};
+    NiColor m_spec{.5f,.6f,.7f}, m_emit{.4f,.3f,.2f};
+    NiColor* m_external_emit=nullptr;
+    unsigned m_uiRevID=0;
 };
 ''', method(setters,'void NiLight::SetAmbientColor('), method(setters,'void NiLight::SetDiffuseColor('),
         rgb[rgb.index('template<class T>'):], r'''
@@ -126,11 +137,12 @@ struct NiStream {
     unsigned stage=0;
     NiObject* GetLoadedObject() { assert(stage++==1); return data; }
     unsigned short m_usNiTimeControllerFlags=0;
-    void ReadLinkID() { assert(false); }
+    unsigned short word=0;
+    void ReadLinkID() { stage=stage*10+3; }
 };
 namespace FnvStartup {
-void ReadStreamValue(NiStream&,unsigned short&) { assert(false); }
-void WriteStreamValue(NiStream&,unsigned short) { assert(false); }
+void ReadStreamValue(NiStream& s,unsigned short& v) { v=s.word; s.stage=s.stage*10+2; }
+void WriteStreamValue(NiStream& s,unsigned short v) { s.word=v; s.stage=s.stage*10+5; }
 }
 struct NiSingleInterpController : NiObject {
     unsigned m_uiObjectFlags=0;
@@ -143,9 +155,9 @@ struct NiSingleInterpController : NiObject {
     virtual void GetViewerStrings(NiViewerStringsArray* a) { a->labels.push_back("Single"); }
     virtual bool IsEqual(NiObject* o) const { return o!=nullptr; }
     virtual bool RegisterStreamables(NiStream&) { return true; }
-    virtual void LoadBinary(NiStream&) {}
+    virtual void LoadBinary(NiStream& s) { assert(!s.stage); s.stage=1; }
     virtual void LinkObject(NiStream& s) { assert(s.stage++==0); }
-    virtual void SaveBinary(NiStream&) {}
+    virtual void SaveBinary(NiStream& s) { assert(!s.stage); s.stage=4; }
     virtual const NiRTTI* GetRTTI() const=0;
     virtual void Update(NiUpdateData&)=0;
     virtual NiObject* MakeClone(CloningProcess&)=0;
@@ -159,8 +171,95 @@ struct NiSingleInterpController : NiObject {
 ''', parent[parent.index('class NiPoint3InterpController :'):],
         child[child.index('class NiLightColorController :'):child.index('static_assert(')],
         point[point.index('const NiRTTI* NiPoint3InterpController::GetRTTI'):],
-        light[light.index('const NiRTTI* NiLightColorController::GetRTTI'):], r'''
+        light[light.index('const NiRTTI* NiLightColorController::GetRTTI'):],
+        material_header[material_header.index('class NiMaterialColorController :'):],
+        material[material.index('const NiRTTI NiMaterialColorController::ms_RTTI'):], r'''
+void testMaterial() {
+    auto* c=static_cast<NiMaterialColorController*>(NiMaterialColorController_CreateObject());
+    assert(c && !c->m_usMaterialFlags && c->GetRTTI()->m_pkBaseRTTI==&FnvControllerTypes::Point3);
+    NiMaterialProperty a,b;
+    NiRTTI child("derived",&NiMaterialProperty::ms_RTTI);
+    a.type=&child;
+    b.type=&FnvLightTypes::Light;
+    assert(c->TargetIsRequired(&a) && !c->TargetIsRequired(&b) && !c->TargetIsRequired(nullptr));
+    c->m_pkTarget=&a;
+    NiMaterialColorController peer;
+    c->m_uiObjectFlags=0x20;
+    const char* names[]={"AMB","DIFF","SPEC","SELF_ILLUM"};
+    for (unsigned bits=0; bits<=0xffff; ++bits) {
+        auto word=static_cast<unsigned short>(bits);
+        NiStream old{0x0a000101,nullptr,0,word};
+        c->LoadBinary(old);
+        assert(old.stage==13 && c->m_usMaterialFlags==((word>>5)&255));
+        NiStream mid{0x0a000102,nullptr,0,0,word};
+        c->LoadBinary(mid);
+        assert(mid.stage==123 && c->m_usMaterialFlags==word);
+        auto id=c->GetControllerID();
+        assert((bits&7)<4 ? id && !strcmp(id,names[bits&7]) : !id);
+        peer.m_usMaterialFlags=word^0xfff8;
+        assert(c->IsEqual(&peer));
+        peer.m_usMaterialFlags^=4;
+        assert(!c->IsEqual(&peer));
+        NiStream current{0x0a010068,nullptr};
+        c->SaveBinary(current);
+        assert(current.stage==45 && current.word==word);
+        c->m_usMaterialFlags=0;
+        current.stage=0;
+        c->LoadBinary(current);
+        assert(current.stage==12 && c->m_usMaterialFlags==word && c->m_uiObjectFlags==0x20);
+    }
+    CloningProcess process;
+    auto* copy=static_cast<NiMaterialColorController*>(c->MakeClone(process));
+    assert(copy==process.dest && copy!=c && copy->m_usMaterialFlags==0xffff);
+    delete copy;
+    NiViewerStringsArray labels;
+    c->GetViewerStrings(&labels);
+    assert(labels.labels.size()==3 && labels.labels[2]==NiMaterialColorController::ms_RTTI.m_pcName);
+    NiPoint3 v(8,9,10);
+    auto* sample=new NiInterpolator;
+    c->m_spInterpolator=sample;
+    NiUpdateData now{2.f};
+    for (unsigned short ch : {0,1,4,5,6,7}) {
+        c->m_usMaterialFlags=ch;
+        c->GetPoint3Value(v);
+        assert(ch<2 ? v.x==.1f && v.y==.2f && v.z==.3f : !v.x && !v.y && !v.z);
+        c->Update(now);
+        assert(sample->time==-FLT_MAX && a.m_uiRevID==0);
+    }
+    c->m_usMaterialFlags=0xf002;
+    c->GetPoint3Value(v);
+    assert(v.x==.5f && v.y==.6f && v.z==.7f);
+    c->Update(now);
+    assert(a.m_uiRevID==1 && !a.m_spec.r && a.m_spec.g==.5f && a.m_spec.b==1);
+    c->m_usMaterialFlags=3;
+    c->GetPoint3Value(v);
+    assert(v.x==.4f && v.y==.3f && v.z==.2f);
+    NiColor external(.1f,.4f,.8f);
+    b.m_external_emit=&external;
+    b.m_uiRevID=0xffffffffu;
+    sample->slot=&c->m_pkTarget;
+    sample->replacement=&b;
+    c->Update(now);
+    assert(sample->seen==&a && a.m_uiRevID==1 && !b.m_uiRevID && b.m_emit.g==.5f);
+    c->GetPoint3Value(v);
+    assert(v.x==.1f && v.y==.4f && v.z==.8f && b.m_external_emit==&external);
+    c->Update(now);
+    assert(b.m_uiRevID==1 && b.m_spec.g==.6f);
+    NiPosData data;
+    data.refs=1;
+    NiStream old{0x0a010067,&data};
+    c->LinkObject(old);
+    assert(old.stage==2 && data.peak==2 && data.refs==1);
+    data.m_uiNumKeys=2;
+    NiStream varied{0x0a010067,&data};
+    c->LinkObject(varied);
+    assert(data.peak==2 && data.refs==2);
+    delete c;
+    assert(data.refs==1);
+}
+
 int main() {
+    testMaterial();
     auto* c=static_cast<NiLightColorController*>(NiLightColorController_CreateObject());
     assert(c && !c->m_usLightFlags && !c->m_spInterpolator.m_pObject);
     assert(c->GetRTTI()==&FnvControllerTypes::Color && c->NiPoint3InterpController::GetRTTI()==&FnvControllerTypes::Point3);
