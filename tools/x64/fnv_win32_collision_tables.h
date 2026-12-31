@@ -9,7 +9,7 @@ namespace FnvCollision
 {
     using Callback = void (__cdecl*)();
     using Loader = NiBoundingVolume* __cdecl(NiStream&);
-    Loader LoadSphere, LoadLozenge, LoadUnion;
+    Loader LoadSphere, LoadLozenge, LoadUnion, LoadHalfSpace;
 
     struct Tables
     {

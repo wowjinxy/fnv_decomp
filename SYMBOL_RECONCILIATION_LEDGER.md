@@ -18107,3 +18107,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda 5,049/0 and combined 4,941/0. Still not linked. Next: box,
   capsule and half-space readers, then NiCollisionData (EAD090).
   Link log SHA256: 279a6d497b73e74fa54111b372dc8d0344adb920915e564208e62627ae94a5e0.
+
+### 2026-12-31: Win32 half-space volume loader (vap341)
+
+* NiCollisionSDM E98FF0 slot 5 now selects E9E780's typed reader.
+  E9E680 initializes Y-up; A69AC0 reads four plane floats before
+  the separate center. Preserve the streamed normal as-is. E9CBB0
+  normalizes on assignment, E9E730 clones with center; E9CC10 and
+  E9CC60 copy/transform the plane alone. Checked size 0x20, fields
+  +4/+0x14, and all twelve slots against 010F1728. Only the loader
+  relocation changed in the registration routine. Rebuilt 1294/1300.
+* Win32 Od/O2 collision_stream: native allocator and binary callbacks,
+  non-unit plane round trip, copy/clone, signed transform and cleanup.
+  Tables, pairs, contacts and triangles passed both modes. 181 RTTI
+  descriptors/parents and CRT 10,926/6,925/4,001 verified.
+* Strict 3,020 objects: 107,035 -> 107,028 unresolved (-7), 134,387 ->
+  134,376 mentions; startup 329 -> 328 (half-space reader). No additions
+  or increased counts; zero duplicates. No changed archive members.
+  Gamebryo 14 clean; Bethesda 5,049/0 and combined 4,941/0. Not linked.
+  Next: capsule EA04B0, box EA7490, then NiCollisionData EAD090.
+  Link log SHA256: 442daeb1fbbacc339d32c9e98c0b4cd998c4a083d3271fe0f778e08975d919c9.

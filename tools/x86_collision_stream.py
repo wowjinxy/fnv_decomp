@@ -123,6 +123,10 @@ def collision_stream(text, path):
     void AddViewerStrings(char*, NiTPrimitiveArray<char*>*) override;''')
 
     if path == 'include/NiHalfSpaceBV.h':
+        text = block(text, '    union\n', '    NiPoint3 m_kCenter;', '    NiPlane m_kHalfSpacePlane;\n')
+        text = block(text, '    void SetFromPlane(const NiPlane& source);', '\n};', '''
+    void TransformPlane(const NiHalfSpaceBV&, const AffineMatrix&);
+    NiHalfSpaceBV(const NiHalfSpaceBV&);''')
         text = edit(text, '    virtual void v10();\n', '')
         return edit(text, 'virtual void v28();', 'bool IsDifferent(NiBoundingVolume*) override;')
 
@@ -135,6 +139,9 @@ def collision_stream(text, path):
         return edit(text, 'virtual void v10();', 'unsigned WhichObjectIntersect() const override;')
 
     if path == OWNER:
+        text = edit(text, 'void __cdecl NiHalfSpaceBV_CreateFromStream();', '')
+        text = edit(text, 'tables.loaders[5] = NiHalfSpaceBV_CreateFromStream;',
+                    'tables.loaders[5] = reinterpret_cast<PFN>(FnvCollision::LoadHalfSpace);')
         text = block(text, 'struct FUN_00eac170_Ret;', 'void __cdecl SphereTriangleSweepTest();', '')
         text = edit(text, 'void __cdecl ReadObjB0();', '')
         text = edit(text, 'void __cdecl NiUnionBV_CreateFromStream();', '')
@@ -149,7 +156,16 @@ def collision_stream(text, path):
         assert '// @fnv 0x00e9cab0' in text and '// @fnv 0x00e9cb10' in text
         return text[:text.index('struct S_00e9cb10_BinStream;')] + '#include "fnv_win32_volume_stream.inl"\n'
     if path == HALF:
-        return edit(text, 'inline NiBoundingVolume::NiBoundingVolume() {}', '')
+        text = edit(text, 'inline NiBoundingVolume::NiBoundingVolume() {}', '')
+        text = block(text, 'extern "C" void __cdecl SetFromPlane(', 'struct D_00e9e980\n', '')
+        text = block(text, '// Links the object to the stream, then loads the plane',
+                     '// Copies the plane normal', '')
+        # Despite its name this is 00457910: normalizes in place and returns
+        # the original length or zero. The division is unconditional in E9CBB0.
+        text = edit(text, 'reinterpret_cast<NiPoint3*>(&normalized)->FUN_00457910()',
+                    'normalized.GetLengthSquared()')
+        return block(text, '#pragma warning(disable: 4483)', '// @fnv 0x00e9d070',
+                     '#include "fnv_win32_halfspace_volume.inl"\n\n')
     if path == DATA:
         text = edit(text, 'extern void* __cdecl NiBoundingVolume_CreateFromStream(void*);', '')
         text = edit(text, 'NiBoundingVolume* __cdecl LoadBoundingVolume(void* kStream);', '')

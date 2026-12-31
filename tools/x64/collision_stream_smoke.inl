@@ -114,4 +114,31 @@ int main()
     delete world;
     delete p;
     assert(!FnvMemory::Size(last) && !FnvMemory::Size(world) && !FnvMemory::Size(p));
+
+    // Slot 5: raw plane and center survive streaming. Cloning normalizes
+    // and copies the center; copying only normalizes the plane.
+    count = in->m_uiAbsoluteCurrentPos = out->m_uiAbsoluteCurrentPos = 0;
+    word(5);
+    scalar(0); scalar(0); scalar(-2); scalar(12);
+    scalar(19); scalar(21); scalar(23);
+    auto* h = static_cast<NiHalfSpaceBV*>(NiBoundingVolume::CreateFromStream(stream));
+    assert(h->F3() == 5 && h->m_kHalfSpacePlane.z == -2 && h->m_kCenter.z == 23);
+    h->SaveBinary(stream);
+    assert(in->m_uiAbsoluteCurrentPos == 32 && out->m_uiAbsoluteCurrentPos == 32);
+    assert(!memcmp(input, output, 32));
+    auto* c = static_cast<NiHalfSpaceBV*>(h->Clone());
+    assert(c->m_kHalfSpacePlane.z == -1 && c->m_kHalfSpacePlane.m_fConstant == 6);
+    assert(c->m_kCenter.x == 19 && c->m_kCenter.y == 21 && c->m_kCenter.z == 23);
+    auto* w = static_cast<NiHalfSpaceBV*>(h->v6());
+    assert(w->m_kHalfSpacePlane.y == 1 && w->m_kHalfSpacePlane.m_fConstant == 0);
+    w->Copy(*h);
+    assert(w->m_kCenter.z == 0 && w->IsEqual(*c) && w->IsDifferent(h));
+    AffineMatrix transform = {1,0,0,0,0,-1,0,1,0,4,5,6,-2};
+    w->v5(c, &transform);
+    assert(w->m_kHalfSpacePlane.y == 1 && w->m_kHalfSpacePlane.m_fConstant == -7);
+    assert(!w->m_kCenter.x && !w->m_kCenter.y && !w->m_kCenter.z);
+    delete w;
+    delete c;
+    delete h;
+    assert(!FnvMemory::Size(w) && !FnvMemory::Size(c) && !FnvMemory::Size(h));
 }
