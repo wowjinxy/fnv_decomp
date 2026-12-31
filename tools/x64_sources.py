@@ -197,6 +197,7 @@ from x86_pool_locks import pool_locks
 from x86_shader_factory import shader_factory
 from x86_shader_constants import shader_constants
 from x86_factory_maps import factory_maps
+from x86_shader_devices import shader_devices
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
@@ -2104,6 +2105,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_factory(result, relative)
         result = shader_constants(result, relative)
         result = factory_maps(result, relative)
+        result = shader_devices(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

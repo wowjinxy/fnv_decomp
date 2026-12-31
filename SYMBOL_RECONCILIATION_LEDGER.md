@@ -17121,3 +17121,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020-object comparison vs vap267: 108,453 -> 108,425 unresolved (-28, 31 fewer mentions), zero duplicates, startup 454 -> 450 (-4 table references); no additions. All 4,001 CRT outputs initialized, 141 RTTI records checked. No changed unit in 257 library members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
 * Next: E93F50 creator and E92F70 program-factory device slots. The outer DX9 factory initializer and table still need separate reconstruction. LNK1120 remains.
   Link log SHA256: 331145a80de75257c38fef2006a96971507acc3d1885990f7103f5447da0dacb.
+
+### 2026-12-31: Win32 DX9 shader program device ownership (vap269)
+
+* E92F70 and E93F50 have separate borrowed renderer slots and separate retained device slots. PC calls E8195F/E81965 install both, E81A2B/E81A32 clear both and E91D19 clears just the creator. Matched the renderer at +288 (device) and +8B8 (state) using NiDX9Renderer assertions, not the inverted private labels. The factory clears state before teardown and reads it after binding a device. Release precedes AddRef even for identical devices.
+* Matched the creator's ten renderer uses (four assembly and six HLSL) and eight device uses (six HLSL and two D3D methods). E98890/E988D0 use SDK slots 91/106. EE6E2E and EE6E28 are D3DX9_38 vertex and pixel profile imports. E967D0 selects vertex, not pixel. The six profile calls now reference the two C stdcall names, three each. These imports still need real link providers; the spelling reductions are not six new implementations.
+* Seven rebuilt units; /Od and /O2 instrumented device lifetime and shader creation success/failure passed, as did creator startup/shutdown. No real GPU or in-game initialization claimed. Strict 3,020-object link: 108,425 -> 108,407 unresolved (-18, 19 fewer mentions), zero duplicates. Six-step startup 450 -> 449, no additions to any set. CRT 4,001, RTTI 141, 257 members unchanged. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
+* Next: inspect shader initialization and shutdown for remaining startup dependencies. Full link still ends in LNK1120.
+  Link log SHA256: 18214b41137036ff453566f324fc0214933f29c5cac84d5f14c4c615cfe7d804.
