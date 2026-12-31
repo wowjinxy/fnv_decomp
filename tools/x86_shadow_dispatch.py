@@ -7,6 +7,25 @@ HEADER = '#include "fnv_win32_shadow_dispatch.h"\n'
 PROCESS = 'void __fastcall ShadowSceneNode_ProcessQueuedLights(ShadowSceneNode* scene)'
 
 
+def shadow_object_lights(text, path):
+    # The PC shadow vtable inherits A5D8F0 at +E8. B5B1C0 is a direct
+    # operation on lighting, not an override of NiNode::RemoveObject.
+    if path == 'include/ShadowSceneNode.h':
+        text = edit(text, '    void RemoveObject(NiAVObject* object);\n', '')
+        return edit(text, 'void RemoveObject_00b5b1c0(NiAVObject* object);',
+                    'void RemoveObjectLights(NiAVObject* object);\n'
+                    '    void RemoveObjectLightsRecursive(NiNode* node);')
+    if path == SHADER:
+        text = block(text, 'struct VTableStub_00b5b150', 'void __fastcall BSSimpleArray_Resize(',
+                     '#include "fnv_win32_shadow_object_lights.inl"\n\n')
+        return block(text, 'struct NiAVObjectVirt\n', '// Walks the linked list from self->head', '')
+    if path in ('src/fallout/misc/taskqueueinterface.cpp', 'src/fallout_shared/tesland_od_variant.cpp'):
+        return edit(text, '->ShadowSceneNode::RemoveObject(', '->RemoveObjectLights(')
+    if path == 'src/fallout/ai/highprocess.cpp':
+        return edit(text, '->RemoveObject_00b5b1c0(', '->RemoveObjectLights(')
+    return text
+
+
 def shadow_dispatch(text, path):
     if path == DISPATCH:
         text = block(text, 'extern char* DAT_011f91c8;', '// @fnv 0x00b60040', HEADER)

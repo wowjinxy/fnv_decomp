@@ -183,7 +183,7 @@ from x86_model_release import model_release
 from x86_menu_scene import menu_scene
 from x86_scene_children import scene_children
 from x86_shadow_queue import shadow_queue
-from x86_shadow_dispatch import shadow_dispatch
+from x86_shadow_dispatch import shadow_dispatch, shadow_object_lights
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
 from x86_memory_level import memory_level
@@ -2077,6 +2077,7 @@ def port_source(source, relative, arch='x64'):
         result = value_node(result, relative)
         result = scene_clone(result, relative)
         result = bound_queries(result, relative)
+        result = shadow_object_lights(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

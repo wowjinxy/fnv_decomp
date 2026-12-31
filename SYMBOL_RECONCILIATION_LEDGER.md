@@ -16847,3 +16847,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   members, 8/22 probes 5,089/4,982 unresolved with no duplicates.
   Next: reconcile the concrete shape-vs-shape methods at slot 37.
   Link log SHA256: 7e2fbd3ab1077d0e625136ca0c936dd8f9cd7d456a36b7cde11e54ebd76b3c36.
+
+### 2026-12-31: Win32 separate shadow lighting and child detach (vap254)
+
+* Slot 58 of PC ShadowSceneNode (010ADCF8 + E8) is NiNode A5D8F0.
+  537FF9, 87C07B and 8F6C67 instead directly call B5B1C0. Retired the
+  spurious override and moved all three direct callers to RemoveObjectLights.
+  B5B150 walks the borrowed children at A0 through the current span at A6,
+  checking triangle-based geometry (+1C) before scene nodes (+0C).
+* Four Win32 units compiled. Only slot 58 changed in the table. Three direct
+  calls retained their instruction bytes and offsets. Checked ret 4, field
+  loads, both virtual slots and recursion. /Od and /O2 passed nested, sparse
+  and shrinking traversal, unchanged child links, shadow unlink, portal
+  queues, shadow cleanup and dispatch. Gamebryo 14, CRT and 141 RTTIs passed.
+* Rebuilt BSShader (106 members), 3,327 -> 3,326 unresolved. 8/22 probes
+  5,089/4,982 -> 5,088/4,981. All 255 combinations duplicate-free.
+  Strict 3,020 inputs: 108,643 -> 108,642 unresolved names, 136,523 ->
+  136,520 mentions, startup 474 -> 473. No additions or duplicates. Full
+  game remains blocked (LNK1120). Next: check the shader-name diagnostic
+  calls and the actual PC output target.
+  Link log SHA256: 7e6eab70da2b8f4affd39d160fe54612ccfa272e1d122ee341d4b797065c0a2f.
