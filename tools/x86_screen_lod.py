@@ -4,12 +4,33 @@ from x86_scene_defaults import SDM
 
 
 def screen_lod(text, path):
+    if path == 'include/NiSwitchNode.h':
+        return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
+    void LoadBinary(NiStream&) override;
+    void SaveBinary(NiStream&) override;''')
+    if path == 'src/gamebryo2.2/corelibs/nimain/niswitchnode.cpp':
+        text = block(text, 'template <class T> inline void BA94570BinaryStreamLoad(',
+                     'extern char* DAT_011f5eb4;', '#include "fnv_win32_switch_stream.inl"\n\n')
+        if not text.rstrip().endswith('A946SaveBinary(kStream, node->m_iIndex);\n}'):
+            raise ValueError('Review NiSwitchNode writer')
+        return text[:text.index('template <class T> inline void A946BinaryStreamSave(')]
     if path == 'include/NiLODNode.h':
+        text = edit(text, '    void __thiscall SaveBinary_00a99310(NiStream& stream);\n', '')
+        text = edit(text, '    void __thiscall LoadBinary_00a994d0(NiStream* stream);\n', '')
+        text = edit(text, '    void SetLODData(NiRangeLODData* data);\n', '')
         text = block(text, '    bool __thiscall NiBSPNode_RegisterStreamables(',
                      '    void __thiscall FUN_00a99470();', '')
         text = edit(text, '    void __thiscall UpdateWorldData_00a99110(NiUpdateData& data);\n', '')
         return edit(text, '    void LoadRefFromStream(NiStream* stream);\n', '')
     if path == 'src/gamebryo2.2/corelibs/nimain/nilodnode.cpp':
+        text = block(text, 'inline unsigned int LODGetFileVersion(', 'inline void NiRangeLODData::SetGridPosition(', '')
+        text = edit(text, 'extern "C" void FUN_00a94610();\n', '')
+        text = edit(text, 'extern "C" void NiSwitchNode_LoadBinary();\n', '')
+        text = block(text, '// @fnv 0x00a99310', '// Replaces m_sp with p,', '')
+        if not text.rstrip().endswith('stream->ReadLinkIDStub();\n    }\n}'):
+            raise ValueError('Review NiLODNode legacy reader')
+        text = text[:text.index('template <class T> inline unsigned LODBinaryStreamLoad(')]
+        text += '#include "fnv_win32_lod_stream.inl"\n'
         # 010A0B64 slots 20/21. The two parent thunks A9A730 and
         # A93C40 jump to NiNode, not to BSP-specific code.
         text = edit(text, 'bool __thiscall NiLODNode::RegisterStreamables_00a992e0(NiStream* stream)',

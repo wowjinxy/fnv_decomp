@@ -1,12 +1,22 @@
 // The production method reads the NiNode prefix and asks the LOD node to
 // refresh its children. Record that request without running an entire scene.
 #include "NiPosData.h"
-class NiLODNode : public NiNode
+class NiSwitchNode : public NiNode
 {
 public:
-    NiLODNode() : NiNode(3) {}
-    unsigned char switchFields[0x20]{};
+    NiSwitchNode() : NiNode(3) {}
+    unsigned short m_usFlags = 3;
+    int m_iIndex = -1;
+    unsigned char revisionFields[0x18]{};
+    void LoadBinary(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+};
+class NiLODNode : public NiSwitchNode
+{
+public:
     NiPointer<NiLODData> m_spLODData;
+    void LoadBinary(NiStream&) override;
+    void SaveBinary(NiStream&) override;
     bool RegisterStreamables(NiStream&) override;
     void LinkObject(NiStream&) override;
     void UpdateWorldData(NiUpdateData&) override;
@@ -24,8 +34,93 @@ void NiCamera::LinkObject(NiStream&) { std::abort(); }
 void NiCamera::UpdateWorldData(NiUpdateData&) { std::abort(); }
 void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "screen_lod_bodies.inl"
+#include "fnv_win32_switch_stream.inl"
+#include "fnv_win32_lod_stream.inl"
 
 namespace {
+void checkLODStreams()
+{
+    for (unsigned version : {0x0A000101u, 0x0A000102u, 0x0A00010Bu, 0x0A00010Cu, 0x14020007u}) {
+        const bool packed = version < 0x0A000102;
+        const bool separate = version >= 0x0A00010C;
+        const bool old = version < 0x0A010072;
+        OrderedStreamIO input, output;
+        input.record(34, false);
+        if (old) {
+            // Leading group ID, then a zero-length legacy name.
+            std::memmove(input.bytes + 4, input.bytes, 84);
+            std::memset(input.bytes + 4, 0, 4);
+        }
+        unsigned pos = old ? 88 : 84;
+        const auto write = [&](auto value) {
+            std::memcpy(input.bytes + pos, &value, sizeof(value));
+            pos += sizeof(value);
+        };
+        if (packed) {
+            const unsigned flags = (0x315u << 6) | 14;
+            std::memcpy(input.bytes + 16, &flags, 4);
+        } else {
+            write(static_cast<unsigned short>(0xA015));
+        }
+        write(-3);
+        if (separate) {
+            write(0u);
+        } else {
+            write(1.f); write(-2.f); write(3.f);
+            write(1u); write(2.f); write(8.f);
+        }
+
+        NiPointer<NiLODNode> node(new NiLODNode);
+        NiPointer<NiLODData> target(new NiScreenLODData);
+        NiStream load;
+        load.m_uiNifFileVersion = version;
+        load.m_BSStreamHeader.uiVersion = 34;
+        assert(load.RegisterSaveObject(target.m_pObject));
+        load.m_pkIstr = &input;
+        node->LoadBinary(load);
+        load.m_pkIstr = nullptr;
+        assert(input.GetPosition() == pos);
+        assert(node->m_iIndex == -3 && node->m_usFlags == (packed ? 0x117 : 0xA017));
+        assert(bool(node->m_spLODData.m_pObject) == !separate);
+        node->LinkObject(load);
+        assert(load.m_uiLinkIndex == (separate ? 3u : 2u));
+        auto* installed = node->m_spLODData.m_pObject;
+        if (separate) {
+            assert(installed == target.m_pObject);
+        } else {
+            auto* range = static_cast<NiRangeLODData*>(installed);
+            assert(range->GetRTTI() == &NiRangeLODData::ms_RTTI && range->m_uiRangeCount == 1);
+            assert(range->m_kCenter.y == -2 && range->m_pRanges[0].m_fNearPlane == 2 &&
+                   range->m_pRanges[0].m_fFarPlane == 8);
+        }
+
+        NiStream save;
+        assert(node->RegisterStreamables(save));
+        save.m_pkOstr = &output;
+        node->SaveBinary(save);
+        save.m_pkOstr = nullptr;
+        const unsigned char suffix[] = {0x17, static_cast<unsigned char>(packed ? 1 : 0xA0),
+                                        0xFD, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0};
+        assert(output.GetPosition() == 94 && !std::memcmp(output.bytes + 84, suffix, sizeof(suffix)));
+
+        NiStream truncated;
+        truncated.m_uiNifFileVersion = version;
+        truncated.m_BSStreamHeader.uiVersion = 34;
+        input.m_uiAbsoluteCurrentPos = 0;
+        input.limit = pos - 1;
+        truncated.m_pkIstr = &input;
+        const auto live = NiRefObject::ms_lObjectCount;
+        try {
+            node->LoadBinary(truncated);
+            std::abort();
+        } catch (const std::runtime_error&) {
+            assert(input.GetPosition() == pos - 1 && node->m_spLODData.m_pObject == installed);
+            assert(NiRefObject::ms_lObjectCount == live);
+        }
+        truncated.m_pkIstr = nullptr;
+    }
+}
+
 void checkLODLinks(NiScreenLODData& lod)
 {
     NiPointer<NiLODNode> node(new NiLODNode);
@@ -173,6 +268,7 @@ void checkScreenLOD()
            !lod.m_kWorldBound.m_kCenter.y && lod.m_kWorldBound.m_fRadius == 3);
     lod.m_kBound = static_cast<NiScreenLODData*>(clone.m_pObject)->m_kBound;
     checkLODLinks(lod);
+    checkLODStreams();
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);
     assert(original == lod.m_pfProportions);

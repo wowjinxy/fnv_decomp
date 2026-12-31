@@ -16230,3 +16230,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: switch-node versioned I/O and revision tracking
   before connecting either node factory.
   Link log SHA256: 83e5ea9f7c9969d434edb7a30a81af4b656732a59cb28726b04ebb1b6d2a10c0.
+
+### 2026-12-30: Win32 switch and LOD node stream slots (vap225)
+
+* A94570 reads switch flags from the inherited word at +284 before
+  0A000102, otherwise a separate short. It forces bit 1 after reading
+  the signed index. A994D0 reads inline XYZ and near/far pairs up to
+  0A00010B, then uses A645B0 (ReadLinkID). A94610/A99310 always
+  write flags, index and a reference. No old group ID inside the ranges.
+* Four units compiled. Verified both pairs of slots 19/22 and parent
+  relocations. Win32 /Od and /O2 scene/menu probes passed 0A000101,
+  0A000102, 0A00010B, 0A00010C and 14020007 with real NiNode streams,
+  separate vs inline ownership, output suffix and short reads. The test
+  isolates switch state; the two production factories are still pending.
+  Gamebryo 14, CRT, 128 descriptors and both 3020-input sets passed.
+* Strict vs vap224: 109,078 -> 109,073 unresolved (-5, none added),
+  137,047 mentions. Zero duplicates. Startup unchanged at 497.
+  Still LNK1120. Next: check switch/LOD type descriptors, equality
+  and revision array ownership before enabling both factories.
+  Link log SHA256: 00d705a7e0d0ae81538b699c40a54eb3a1c5974e9bf31720d14195cc2d0866dd.
