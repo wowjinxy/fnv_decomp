@@ -72,6 +72,7 @@ from x86_precision_timer import precision_timer
 from x86_media_state import media_state
 from x86_media_access import media_access
 from x86_collision_tables import collision_tables
+from x86_collision_stream import collision_stream
 from x86_collision_pairs import collision_pairs
 from x86_collision_contacts import collision_contacts
 from x86_collision_triangles import collision_triangles
@@ -1879,6 +1880,7 @@ def port_source(source, relative, arch='x64'):
         result = collision_pairs(result, relative)
         result = collision_contacts(result, relative)
         result = collision_triangles(result, relative)
+        result = collision_stream(result, relative)
         result = system_callback(result, relative)
         result = file_cache(result, relative)
         result = warning_context(result, relative)

@@ -1,10 +1,15 @@
 #pragma once
 
+struct NiStream;
+class NiBoundingVolume;
+
 // PC 0126FA7C..0126FAAF. Store function addresses, never call through
 // the erased signature. The four heap tables have different dispatch ABIs.
 namespace FnvCollision
 {
     using Callback = void (__cdecl*)();
+    using Loader = NiBoundingVolume* __cdecl(NiStream&);
+    Loader LoadSphere, LoadLozenge, LoadUnion;
 
     struct Tables
     {

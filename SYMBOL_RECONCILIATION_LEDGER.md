@@ -18085,3 +18085,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Startup 333 -> 332 (-1 factory, none added). Not runnable. Remaining
   inherited controller entries and collision stream callbacks need review.
   Link log SHA256: a14d289cd7642af37eeb54b2905f6e9ae45fa12162cad6c796584f0afca1993f.
+
+### 2026-12-31: Win32 sphere and union collision streams (vap340)
+
+* NiCollisionSDM E98FF0: only the three loader relocations changed.
+  E9CAB0 dispatches signed tags 0..5 for EACEB0, EAD670 and E9F020.
+  EAC170 constructs a sphere before its payload. EACB00 converts an
+  old lozenge after all 12 floats (first vector, last scalar). E9EFE0
+  recursively constructs an owning union. Rebuilt 14 units; checked
+  tables 010F16F4/010F1854/010F1778 and preserved the independent
+  DBBC10 shader accessor. No retail vtables for these volumes.
+* Win32 Od/O2: collision_stream exercised nested reads, skipped types,
+  next-record position, save bytes, distinct create/copy/clone, signed
+  transform, growth, hole reuse and release with the native allocator.
+  Test supplies binary callbacks, not a full NIF load. fast_sphere,
+  collision_tables, pairs, contacts and triangles also passed both modes.
+  181 native RTTI records/parents and CRT 10,926/6,925/4,001 passed.
+* Strict 3,020 objects: 107,089 -> 107,035 unresolved (-54), 134,449 ->
+  134,387 mentions, startup 332 -> 329; no additions or increased counts.
+  Zero duplicates. No changed members in 22 archives: Gamebryo 14 clean,
+  Bethesda 5,049/0 and combined 4,941/0. Still not linked. Next: box,
+  capsule and half-space readers, then NiCollisionData (EAD090).
+  Link log SHA256: 279a6d497b73e74fa54111b372dc8d0344adb920915e564208e62627ae94a5e0.

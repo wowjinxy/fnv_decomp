@@ -6,22 +6,25 @@ from x86_collision_tables import OWNER, READER
 
 def run():
     owner, reader = source(OWNER), source(READER)
+    assert '#include "fnv_win32_volume_stream.inl"' in reader
+    reader = source('tools/x64/fnv_win32_volume_stream.inl')
     registry = source('tools/x64/fnv_native_nistream.cpp')
     check('collision_tables', '\n'.join([
         '#include <cassert>\n#include <cstdlib>\n#include <cstring>\n#include <map>\n#include <mutex>',
         '#include "fnv_native_nistream.h"\n#include "fnv_win32_collision_tables.inl"',
-        'struct NiStream { static int RegisterObjectLoader(const char*, FnvNif::Factory);'
+        '#include "NiBoundingVolume.h"\n#include "NiBinaryStream.h"',
+        'struct NiStream { char pad[0x24c]; NiBinaryStream* m_pkIstr;'
+        ' static int RegisterObjectLoader(const char*, FnvNif::Factory);'
         ' static void UnregisterObjectLoader(const char*); };',
         registry[registry.index('struct Registry {'):registry.index('bool Fail(')],
         method(registry, 'int NiStream::RegisterObjectLoader('),
         method(registry, 'void NiStream::UnregisterObjectLoader('),
         'namespace FnvNif {', method(registry, 'Factory FindFactory('), '}',
-        reader[reader.index('struct e9Sink\n'):reader.index('// Reads a 4-byte type')],
-        method(reader, 'unsigned int __cdecl NiBoundingVolume_CreateFromStream('),
+        method(reader, 'NiBoundingVolume* NiBoundingVolume::CreateFromStream('),
         FIXTURE,
         method(owner, 'void __cdecl NiCollisionSDM_Shutdown()\n{'),
         TEST,
-    ]))
+    ]), headers=['include/NiBoundingVolume.h'])
 
 
 FIXTURE = r'''
@@ -32,20 +35,20 @@ static_assert(offsetof(Tables, test) == 24);
 static_assert(offsetof(Tables, toSphereFast) == 40);
 
 static int type, freed;
-static e9Obj stream;
+static NiStream stream;
 static void* blocks[4];
 
-static int readType(e9Sink* sink, void* dst, int size, int* count, int stride)
+static unsigned readType(NiBinaryStream* sink, void* dst, unsigned size, unsigned* count, unsigned stride)
 {
-    assert(sink == stream.m_pSink && size == 4 && *count == 4 && stride == 1);
+    assert(sink == stream.m_pkIstr && size == 4 && *count == 4 && stride == 1);
     std::memcpy(dst, &type, size);
     return size;
 }
 
-template<int I> unsigned int load(e9Obj* input)
+template<int I> NiBoundingVolume* load(NiStream& input)
 {
-    assert(input == &stream && type == I);
-    return I + 10;
+    assert(&input == &stream && type == I);
+    return reinterpret_cast<NiBoundingVolume*>(I + 10);
 }
 
 static NiObject* factory() { std::abort(); }
@@ -77,9 +80,11 @@ int main()
     NiCollisionSDM_Shutdown();
     assert(!freed);
 
-    e9Sink sink = {0, 0, readType};
-    stream.m_pSink = &sink;
-    e9Dispatch handlers[] = {load<0>, load<1>, load<2>, load<3>, load<4>, load<5>};
+    alignas(NiBinaryStream) unsigned char bytes[sizeof(NiBinaryStream)]{};
+    auto& sink = *reinterpret_cast<NiBinaryStream*>(bytes);
+    sink.m_pfnRead = readType;
+    stream.m_pkIstr = &sink;
+    Loader* handlers[] = {load<0>, load<1>, load<2>, load<3>, load<4>, load<5>};
     for (int cycle = 0; cycle < 2; ++cycle) {
         freed = 0;
         initialized = true;
@@ -93,10 +98,10 @@ int main()
         tables.triangleFind = allocate(3, 6);
         tables.toSphereFast = tables.toSphereSafe = tables.toBox = tables.loaders[1];
         for (type = -1; type <= 6; ++type) {
-            auto before = sink.m_04;
-            auto result = NiBoundingVolume_CreateFromStream(&stream);
-            assert(result == (type < 0 || type == 6 ? 0u : unsigned(type + 10)));
-            assert(sink.m_04 == before + 4);
+            auto before = sink.m_uiAbsoluteCurrentPos;
+            auto result = NiBoundingVolume::CreateFromStream(stream);
+            assert(reinterpret_cast<unsigned>(result) == (type < 0 || type == 6 ? 0u : unsigned(type + 10)));
+            assert(sink.m_uiAbsoluteCurrentPos == before + 4);
         }
         NiCollisionSDM_Shutdown();
         assert(!initialized && !tables.test && !tables.find);
