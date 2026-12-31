@@ -16867,3 +16867,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   game remains blocked (LNK1120). Next: check the shader-name diagnostic
   calls and the actual PC output target.
   Link log SHA256: 7e6eab70da2b8f4affd39d160fe54612ccfa272e1d122ee341d4b797065c0a2f.
+
+### 2026-12-31: Win32 split folded DX9 diagnostics and body hooks (vap255)
+
+* A29680 is a single C3 in the PC build. The renderer calls use cdecl
+  with a string or format and text. E6F840, E7D9D0 include additional
+  argument evaluation. The C8D170/C8D1A0 hooks pass a bhkRigidBody in
+  ECX and surround CA8800/CA8830. No shader state or diagnostic output
+  is touched by the retail callee. Do not apply this to unverified aliases.
+* All seven units compiled. Existing function bytes unchanged. Verified
+  15 renderer and four body calls, only the intended targets changed
+  after comparing compiler-local string labels by payload. /Od and /O2
+  tests covered null body, position/rotation forwarding, no diagnostic
+  text access and evaluation of additional arguments.
+* BSHavok rebuilt (14 members) 170 -> 169 unresolved, eight libraries
+  5,088 -> 5,087, combined 4,981 -> 4,980. All 255 duplicate-free.
+  Standalone Gamebryo 14, CRT and 141 RTTIs passed. Strict 3,020 inputs:
+  108,642 -> 108,641 unresolved names, 136,520 -> 136,513 mentions;
+  startup 473 -> 472. No additions or duplicates; still LNK1120.
+  Next: examine ImageSpaceTexture access and rendered-texture ownership.
+  Link log SHA256: df7acb87095e16e927061e1a1c060046cea6162df0a3d2e9767d1a5f6068dcff.
