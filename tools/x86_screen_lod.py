@@ -4,9 +4,46 @@ from x86_scene_defaults import SDM
 
 
 def screen_lod(text, path):
+    if path == 'src/bsshader/shadowscenenode.cpp':
+        # Both B5C4F3 and B5C61E test 011F5EB4, not the LOD subclass.
+        text = block(text, 'struct FUN_00b5aa40_self\n{\n    unsigned char pad0[0xa0];',
+                     '// Walks the linked list from self->head and counts nodes',
+                     '#include "NiSwitchNode.h"\n#include "fnv_win32_switch_child.inl"\n\n')
+        text = edit(text, 'extern NiRTTI g_011f5f1c_arg1;\n', '')
+        text = block(text, 'struct DynCastHelper\n{\n    NiObject* DynamicCast(const void*);\n};\nstruct FUN_00b5aa40_self',
+                     'bool ShadowSceneNode_UpdateQueuedObjectLighting(', '')
+        text = block(text, 'struct SW5\n{', 'bool ShadowSceneNode_UpdateQueuedObjectLightingList(', '')
+        text = block(text, '    FUN_00b5aa40_self* pSwitch = pNode ?', '    if (pSwitch)',
+                     '''    auto* pSwitch = pNode ? static_cast<NiSwitchNode*>(
+        reinterpret_cast<NiObject*>(pNode)->DynamicCast(&NiSwitchNode::ms_kRTTI)) : nullptr;
+''')
+        text = edit(text, 'pSwitch->NiSwitchNode_GetActiveChild()',
+                    'reinterpret_cast<AVObj_b5c490*>(pSwitch->GetActiveChild())')
+        text = block(text, '        SW5* sw;', '            if (child)',
+                     '''        auto* sw = node ? static_cast<NiSwitchNode*>(
+            reinterpret_cast<NiObject*>(node)->DynamicCast(&NiSwitchNode::ms_kRTTI)) : nullptr;
+        if (sw)
+        {
+            AV5* child = reinterpret_cast<AV5*>(sw->GetActiveChild());
+''')
+        return text
+    if path == 'src/gamebryo2.2/corelibs/nicollision/nicollisiontraversals.cpp':
+        text = '#include "NiRTTI.h"\n#include "NiSwitchNode.h"\n' + text
+        text = block(text, 'extern int DAT_011f5eb4;', 'struct ItemOwner', '')
+        text = edit(text, 'virtual NicollisiontraversalsListNodeView* v08();', 'virtual const NiRTTI* v08();')
+        return block(text, '        NicollisiontraversalsListNodeView* node = pkNode->v08();',
+                     '    bool result = false;', '''        for (auto* type = pkNode->v08(); type; type = type->m_pkBaseRTTI)
+        {
+            if (type == &NiSwitchNode::ms_kRTTI)
+                return NiCollisionTraversals_FindIntersectionsSwitchNode(kOrigin, kDir, kPick, pkNode);
+        }
+    }
+
+''')
     if path == 'include/NiSwitchNode.h':
         text = block(text, '    bool __thiscall NiNode_IsEqual(', '    void __thiscall FUN_00a94360();', '')
         return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
+    NiAVObject* GetActiveChild() const;
     static const NiRTTI ms_kRTTI;
     const NiRTTI* GetRTTI() const override;
     bool IsEqual(NiObject*) const override;

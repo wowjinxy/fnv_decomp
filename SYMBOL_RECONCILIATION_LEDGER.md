@@ -16268,3 +16268,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: verify the switch descriptor references in
   collision traversal and shadow selection, then child revisions.
   Link log SHA256: 5a2773c6729f99cc13ab2a038435092556ade4b89a751ac5555651c3d539943b.
+
+### 2026-12-30: Win32 switch node tests in shadow and collision traversal (vap227)
+
+* B5C4F3, B5C61E and E9C728 select 011F5EB4 (NiSwitchNode), not
+  011F5F1C (NiLODNode). Both lighting paths now call the existing
+  DynamicCast and the B5AA40 borrowed-child method. The collision
+  path walks the type chain from virtual slot 2, as on PC.
+* Six units built. Scene/menu, fast sphere, light types, shadow cleanup
+  and lists and shader-level checks passed /Od and /O2. Checked empty
+  slots, signed bounds, type ancestry and unchanged references. All
+  255 combinations remained duplicate-free. Eight + 14 providers:
+  4,985 -> 4,980; six removed, one descriptor now supplied outside
+  the probe by niswitchnode.obj. Gamebryo 14 still links. CRT, 130
+  descriptor owners and both 3,020-input sets passed.
+* Strict vs vap226: 109,063 -> 109,056 missing (-7, none added),
+  137,025 mentions, zero duplicates, startup unchanged at 497.
+  Still LNK1120. Next: factory registrations CreateSwitchNode and
+  NiLODNode_CreateObject must return NiObject*. Check switch child
+  revision ownership and missing slots 18, 35, 41-43 first: current
+  switch table inherits base handlers where PC has overrides.
+  Link log SHA256: cca634698453e30066d68406a12964cbb8224df191c0dbcf025ddd5c0b02f6dc.

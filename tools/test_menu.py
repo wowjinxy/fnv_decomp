@@ -111,7 +111,11 @@ def run(build, out, *, niobject=None):
         matrix = source(main + 'nimain/console/nimatrix3.inl')
         decal = source('src/fallout_shared/bgsdecalmanager.cpp')
         lod = source(main + 'nimain/nilodnode.cpp')
+        rtti = source(main + 'nimain/niintegersextradata_ob1_variant.cpp')
         (out / 'screen_lod_bodies.inl').write_text('\n'.join((
+            definition(rtti, 'inline const NiRTTI* NiRTTI::GetBaseRTTI() const'),
+            definition(rtti, 'inline bool NiObject::IsKindOfType('),
+            definition(source(main + 'nimain/niobject.h'), 'NiObject* NiObject::DynamicCast('),
             definition(lod, 'bool NiLODNode::RegisterStreamables('),
             definition(lod, 'void NiLODNode::LinkObject('),
             definition(lod, 'void NiLODNode::UpdateWorldData('),

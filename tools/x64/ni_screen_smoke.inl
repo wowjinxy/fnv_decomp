@@ -5,6 +5,7 @@ class NiSwitchNode : public NiNode
 {
 public:
     NiSwitchNode() : NiNode(3) {}
+    NiAVObject* GetActiveChild() const;
     static const NiRTTI ms_kRTTI;
     const NiRTTI* GetRTTI() const override;
     bool IsEqual(NiObject*) const override;
@@ -45,6 +46,7 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "fnv_win32_switch_stream.inl"
 #include "fnv_win32_lod_stream.inl"
 #include "fnv_win32_switch_identity.inl"
+#include "fnv_win32_switch_child.inl"
 #include "fnv_win32_lod_identity.inl"
 
 namespace {
@@ -301,6 +303,16 @@ void checkScreenLOD()
     NiPointer<NiAVObject> left(new NiAVObject), right(new NiAVObject);
     node.AddObjectAt(0, left.m_pObject);
     node.AddObjectAt(2, right.m_pObject);
+    const auto refs = right->m_uiRefCount;
+    assert(node.DynamicCast(&NiSwitchNode::ms_kRTTI) == &node);
+    assert(!left->DynamicCast(&NiSwitchNode::ms_kRTTI));
+    for (int index : {-1, 1, 3, 0x10002}) {
+        node.m_iIndex = index;
+        assert(!node.GetActiveChild());
+    }
+    node.m_iIndex = 2;
+    assert(node.GetActiveChild() == right.m_pObject && right->m_uiRefCount == refs);
+    node.m_iIndex = -1;
     for (auto child : {left.m_pObject, right.m_pObject}) {
         child->EnsureWorldBound();
         auto& ball = child->GetBoundingVolume();
