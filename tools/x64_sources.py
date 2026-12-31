@@ -208,6 +208,7 @@ from x86_pool_locks import pool_locks
 from x86_particle_tasks import particle_tasks
 from x86_screen_pool import screen_pool
 from x86_material_registry import material_registry
+from x86_material_library import material_library
 from x86_shader_factory import shader_factory
 from x86_shader_constants import shader_constants
 from x86_factory_maps import factory_maps
@@ -2141,6 +2142,7 @@ def port_source(source, relative, arch='x64'):
         result = skin_instance(result, relative)
         result = skin_partition(result, relative)
         result = material_registry(result, relative)
+        result = material_library(result, relative)
         result = dismember_skin(result, relative)
         result = ni_accumulator(result, relative)
         result = agd_stream(result, relative)
