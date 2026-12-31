@@ -2,6 +2,8 @@
 from x86_doors import block, edit
 
 SAVE = 'src/fallout/misc/saveload/bgssaveloadgame.cpp'
+FOLDER = 'src/fallout/misc/saveload/'
+GLOBAL = '#include "fnv_win32_revert_global.h"\n'
 
 DRAIN = '''using QueuedActorMap = NiTPointerMap<unsigned, Actor*>;
 static_assert(offsetof(BGSSaveLoadGame, QueuedInitPackageLocationsActorMap) == 0x34);
@@ -23,8 +25,23 @@ void BGSSaveLoadGame::ClearFormChanges()
 
 
 def save_maps(text, path):
+    if path == FOLDER + 'bgssaveloadhistory.cpp':
+        return GLOBAL + edit(text, 'void BGSSaveLoadHistory_Destroy(unsigned char flags)',
+                             'void BGSSaveLoadGlobalData::RevertGlobalData(unsigned char flags)')
+    if path == FOLDER + 'bgsloadgamebuffer.cpp':
+        text = block(text, 'struct SaveGameLoader\n', '// @fnv 0x0084c2a0', GLOBAL)
+        return edit(text, 'SaveGameLoader::RevertGlobalDataRange(uiIndex, &lgb, flag);',
+                    'BGSSaveLoadGlobalData::RevertGlobalDataRange(uiIndex, &lgb, flag != 0);')
+    if path == FOLDER + 'bgssaveloadglobaldata.cpp':
+        return block(text, 'class BGSSaveLoadGlobalData // src:', 'void __cdecl LogWarning(', GLOBAL)
     if path != SAVE:
         return text
+    text = edit(text, '''namespace fnv_0084a840 {
+void __cdecl BGSSaveLoadHistory_Destroy(unsigned char);
+}  // namespace fnv_0084a840''', GLOBAL)
+    text = edit(text, 'void __cdecl FUN_0084c270(unsigned int);\n', '')
+    text = edit(text, 'fnv_0084a840::BGSSaveLoadHistory_Destroy(1);', 'BGSSaveLoadGlobalData::RevertGlobalData(1);')
+    text = edit(text, 'FUN_0084c270(0);', 'BGSSaveLoadGlobalData::RevertGlobalData(0);')
     # 004B9BA0 / 006B7F20 follow the chain before scanning later buckets.
     # 00438AF0 uses the map's own ClearValue and DeleteItem slots; do not
     # create a scalar map or swap out the existing pointer allocator.

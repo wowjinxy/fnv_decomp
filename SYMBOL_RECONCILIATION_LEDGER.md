@@ -17225,3 +17225,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0; 4001 CRT and 142 RTTI checks passed. Next: 0084C270 history
   cleanup and 00848E70's record and buffer types; game still unlinked.
   Link log SHA256: a7a0b466d497e920fbfc8a888c337596a6f4d985212fd343e89959a075c44f81.
+
+### 2026-12-31: Win32 global save-data reset (vap277)
+
+* 0084822B and 0084A840 call 0084C270 with 0 and 1 respectively; the
+  latter is not destroying a history object. Share a Win32 declaration
+  for both callers and the original 0084C330 dispatcher. The wrapper
+  and dispatcher retain their code and target data (one generated
+  string label changed); 0084C2A0 passes the boolean mode through.
+* Four units compiled. global_revert /Od and /O2 used the real range
+  loops and switch with observed callbacks: separate buffer per range
+  [0,12), [1000,1001); type 3 only in full mode, loading bit and
+  ordering verified. This does not validate each subsystem callback.
+* 3020-object strict link 108299 -> 108296 unresolved, 136054 -> 136051
+  mentions and 441 -> 440 startup stops, zero additions or duplicates.
+  Standalone 14 clean, eight 5070/0, 22 4963/0, 4001 CRT and 142 RTTI
+  checks passed. Next: trace 00975B60 vs 00975C50 on the same process
+  list; do not conflate the two with radio reset. No game image yet.
+  Link log SHA256: 98be68695ca53459c6528eb541d8b7ac114ddde84faa08e13c7baedf8a63b2bc.
