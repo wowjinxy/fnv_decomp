@@ -10,21 +10,31 @@
 #include <intrin.h>
 #include "fnv_native_nirefobject.inl"
 
-// Only lifetime is under test here, not the unported world physics object.
 static unsigned released;
+#if defined(_M_IX86)
+#include "fnv_win32_loaded_bound.inl"
+struct TestBound final : LoadedAreaBound
+{
+    TestBound() : LoadedAreaBound(20.0f, 600.0f, 1000.0f, 0.3f) {}
+    ~TestBound() override { ++released; }
+};
+#else
+// x64 still tests just the owning pointer, not the Win32 physics layout.
 LoadedAreaBound::~LoadedAreaBound() { ++released; }
+using TestBound = LoadedAreaBound;
+#endif
 
 static bool CheckBoundLifetime()
 {
     const unsigned before = NiRefObject::ms_lObjectCount;
     {
         NiPointer<LoadedAreaBound> bound(nullptr);
-        auto* first = new LoadedAreaBound;
+        auto* first = new TestBound;
         bound = first;
         bound = first;
         if (static_cast<LoadedAreaBound*>(bound) != first || first->GetRefCount() != 1 || released)
             return false;
-        bound = new LoadedAreaBound;
+        bound = new TestBound;
         if (released != 1 || bound->GetRefCount() != 1)
             return false;
     }

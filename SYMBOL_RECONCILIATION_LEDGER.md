@@ -18452,3 +18452,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda combinations duplicate-free. Not linked. Next: 626FD0
   LoadedAreaBound ownership, map and the six collision walls.
   Link log SHA256: b777a3358d0d0c8f6058349ac1d96e18b5e50263fe1aaef1dd7d84a8ad0f6cf9.
+
+### 2026-12-31: Win32 loaded-area boundary lifetime (vap357b)
+
+* TES at 45033D allocates 44h via AA13E0, then calls 626FD0 with
+  20, 600, 1000 and 0.3. Supply the real intrusive object and retire
+  the Win32 diagnostic abort. Six strong references at +8, cell at +20h,
+  37-bucket map at +24h, four floats at +34h. 628DA0 clears the cell
+  before releasing references in ascending order. 6270F0 instead keeps
+  the cell visible through release; 6270C0 uses the Ni sized delete.
+* 104E150 / 104E170 and 629E20 identify the rigid-body pointer to
+  unsigned-short map. Its heads use AA1070/AA10F0 and its 12-byte
+  nodes use 401000/401030. Keys are borrowed. Consolidated both old
+  staged destructors after the first probe exposed duplicate definitions.
+  The other BaseObj destructor in 2768 has the same bytes and relocation
+  as the incidental copy removed from 2663. No new alias.
+* Six rebuilt entries. The three TES Clear sites read +C0h; the fourth
+  is in the update body. The public Update dependency remains unresolved.
+  /Od and /O2 passed boundary tests (release order, shared references,
+  collision chains, reuse, destruction) and the world settings smoke.
+* Strict Win32 vs vap356: 106,752 unresolved (-26, none added),
+  134,044 mentions, 305 depth-six startup blockers (-1: factory),
+  zero duplicates; no increased counts. 3,020 inputs. CRT ownership,
+  relocations and initialization passed. Gamebryo 14 clean, Bethesda 8
+  and combined probes unchanged at 5,049 and 4,941, zero duplicates.
+  No full executable yet. Next: verify the world water factory.
+  Link log SHA256: 0b3f206e8a443acf968ee62dbc33c2ca7741ba218e2e4f765580eb1684e28aea.
