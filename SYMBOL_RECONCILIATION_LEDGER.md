@@ -17323,3 +17323,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next: check
   00843750/00843630 reconstruction map calls. Still not bootable.
   Link log SHA256: c3a793f2001b8ea82835c354862e970ef64344f4d76b75594c76c036794df803.
+
+### 2026-12-31: Win32 reconstruction by source file (vap282)
+
+* Verified 00843630/00843750/008438B0 (2/3/1 callers) and the three
+  diagnostics at 0107EA90/0107EAF0/0107EB48. 00843FE0 uses the form's
+  last file, or only for absent forms checks the temporary owner then
+  the compiled index. All 121 names match 01187004 stride 12. Matched
+  00842310 slots 8C/F0/138/1F4/8C and the mesh +24 read.
+* Verified the six scalar tables vs 0107E930's eight-byte form/flags
+  value. First link added one SetAt and three duplicate definitions.
+  Explicit 00844310 instantiation, one 00844A70/00844870/00844940
+  owner; no private free alias for this table. Scoped NiTMap iteration
+  in BuildMap / Clear, not a generic fix for unrelated GetNext casts.
+* Seven units. reconstruct /Od and /O2: 37-bucket collision, no-file
+  warnings, priority, negative grids, ref/nav/cell routing, replacement,
+  flag aggregation and repeat clear. Fixtures for file and world
+  services, bucket allocation and lower block dispatch. Seven earlier
+  save tests passed both modes. Not an end-to-end load or boot test.
+* Strict 108156 -> 108053 names, 135879 -> 135738 mentions, startup
+  421 -> 419. No additions, no duplicates. 14 clean, eight 5070/0,
+  22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next trace the
+  destructible damage map 011C4104, separate from these file maps.
+  Link log SHA256: be3dd5f03adfc402985e4bd65182a540226ac7a0e2f7bacef40167a7688c7612.
