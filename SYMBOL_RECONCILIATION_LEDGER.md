@@ -18350,3 +18350,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   Not linked. E98FF0 still needs Runtime_CreateNode (EAD090, 0x50 bytes
   via AA13E0 and EACD60); verify the concrete class before binding it.
   Link log SHA256: d1ca1313d8b2699d13b05141be50fc1ececf93bc26471898bf1e5a65cbd2451b.
+
+### 2026-12-31: Win32 NiCollisionData stream factory (vap353b)
+
+* E98FF0 registers EAD090 for NiCollisionData. All 1,789 initializer bytes
+  unchanged, only relocation +30 changed. FC76B0 registers the same name
+  and NiCollisionObject parent at 0126FAB4. Replaced the mismatched global
+  initializer at its own position in #1681. Both EACD60 and C6B950 call
+  A810D0 with NiAVObject*, not a second void* constructor. The latter
+  still has its own Havok table and flags.
+* Checked 010F18BC against all 41 compiled slots. Restored the stream
+  members, EACDE0 ownership, 35 and 37-40 dispatch and EAD2B0 equality;
+  parent slots 38/39 return with 4/8 argument bytes. No stand-ins for the
+  parent's remaining unresolved methods. EADA20 shares factory allocation
+  but still performs its own clone copy. No clone runtime claim.
+* Win32 Od/O2 collision_data: actual factory registry, RTTI chain, native
+  allocator, five NIF versions with/without an ABV, serialized bytes,
+  flags, inheritance and releases. Scene/link queue and volume are test
+  fixtures. Stream and table suites passed both modes. Rebuilt seven
+  units after changing placement new to release on constructor exception;
+  factory tests passed again without C4291. Identical diagnostic log.
+* Strict 3,020 inputs: 106,868 -> 106,838 unresolved, 134,184 -> 134,139
+  mentions, 309 -> 308 startup (Runtime_CreateNode), no adds, increases
+  or duplicates. CRT 10926/6925/4001 OK. Gamebryo14 clean; Bethesda8
+  5,049/0 and combined 4,941/0 unchanged (no modified archive members).
+  Not linked. Next: 4505D0/4505E0 world collision callback storage.
+  Link log SHA256: d3acbe1feb28ea5feb510e04118b51c4add471956d489c45fb39e72be3198742.

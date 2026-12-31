@@ -76,6 +76,7 @@ from x86_collision_stream import collision_stream
 from x86_collision_pairs import collision_pairs
 from x86_collision_contacts import collision_contacts
 from x86_collision_distances import collision_distances
+from x86_collision_data import collision_data
 from x86_collision_triangles import collision_triangles
 from x86_system_callback import system_callback
 from x86_file_cache import file_cache
@@ -2129,6 +2130,7 @@ def port_source(source, relative, arch='x64'):
         result = stream_link_reads(result, relative)
         result = controller_io(result, relative)
         result = processor_callbacks(result, relative)
+        result = collision_data(result, relative)
         result = sequence_helper(result, relative)
         result = text_keys(result, relative)
         result = light_types(result, relative)

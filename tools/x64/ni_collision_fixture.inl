@@ -21,5 +21,10 @@ void NiCollisionObject::SetSceneObject(NiAVObject*) { std::abort(); }
 #endif
 void NiCollisionObject::Unk_24(NiUpdateData&) { std::abort(); }
 void NiCollisionObject::Unk25() { std::abort(); }
+#if defined(_M_IX86)
+void NiCollisionObject::InitializeCollision(void*) { std::abort(); }
+void NiCollisionObject::UpdateCollisionVersion(unsigned, unsigned) { std::abort(); }
+#else
 void NiCollisionObject::vf38() { std::abort(); }
 void NiCollisionObject::vf39() { std::abort(); }
+#endif
