@@ -68,6 +68,19 @@ const NiRTTI* BSMultiBoundSphere::GetRTTI() const { return &cellSphereType; }
 const NiRTTI* BSMultiBoundCapsule::GetRTTI() const { return &cellCapsuleType; }
 #if defined(_M_IX86)
 #include "fnv_win32_bound_viewers.inl"
+
+// PC 010C2324 and 010C34AC share these final two entries, unlike the
+// pure slots above them. Capsules never test or move their endpoints here.
+// 008D0370: xor al,al; ...; ret 4
+bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin(NiPoint3*)
+{
+    return false;
+}
+
+// 004534F0: return without reading the point or writing the receiver.
+void BSMultiBoundShape::SetGridPosition(const NiPoint3&)
+{
+}
 #endif
 bool BSMultiBoundSphere::BSMultiBoundSphere_QPointWithin(NiPoint3* p)
 {

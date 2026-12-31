@@ -34,6 +34,8 @@ struct NiObject {
 const NiRTTI NiObject::ms_RTTI("NiObject", nullptr);
 struct BSMultiBoundShape : NiObject {
     int flags{};
+    virtual bool BSMultiBoundSphere_QPointWithin(NiPoint3*);
+    virtual void SetGridPosition(const NiPoint3&);
     const NiRTTI* GetRTTI() const;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
@@ -55,7 +57,10 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
     float Radius=2.5f;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
-''', *names, method(viewer, 'char* NiViewerStrings_NiGetViewerString_Title('),
+''', *names,
+        method(meta, 'bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin('),
+        method(meta, 'void BSMultiBoundShape::SetGridPosition('),
+        method(viewer, 'char* NiViewerStrings_NiGetViewerString_Title('),
         method(viewer, 'char* __cdecl NiGetViewerString_00a7d550('),
         method(obj, 'void AppendViewerString('),
         method(obj, 'void AppendNativeViewerTitle('),
@@ -94,6 +99,15 @@ int main() {
     expect(sphere,{"--- BSMultiBoundSphere ---","Center = (-1,0,1)","Radius = 4.5"});
     BSMultiBoundCapsule capsule;
     point(capsule.PointA,-2); point(capsule.PointB,2);
+    BSMultiBoundShape& shape = capsule;
+    shape.flags = 31;
+    NiPoint3 target;
+    point(target,100);
+    assert(!shape.BSMultiBoundSphere_QPointWithin(&capsule.PointA));
+    assert(!shape.BSMultiBoundSphere_QPointWithin(nullptr));
+    shape.SetGridPosition(target);
+    assert(shape.flags == 31 && target.x == 100 && target.y == 101 && target.z == 102);
+    // Check both endpoints and radius through the production viewer after the call.
     expect(capsule,{"--- BSMultiBoundCapsule ---","PointA = (-2,-1,0)",
                     "PointB = (2,3,4)","Radius = 2.5"});
 }

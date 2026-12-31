@@ -16743,3 +16743,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions; zero duplicates. LNK1120, not runnable. Next: check
   BSMultiBoundShape abstract slots against each concrete shape.
   Link log SHA256: e4424b26a796fab587f0589f86c6c7813fee556c12a4e42b5cde2fc1d0c05201.
+
+### 2026-12-30: Win32 multibound shape defaults (vap249)
+
+* The base and capsule tables installed by C4F980 / C60D50
+  (010C2324, 010C34AC) share slots 45/46, unlike 35-44. PC 8D0370
+  returns false even for a point on a capsule endpoint. 4534F0
+  accepts one argument without assigning either endpoint. Only
+  these two verified defaults are implemented. Sphere and box
+  entries remain separate. In particular OBB C378C0 needs an
+  independent review against its existing box implementation.
+* Both new methods match the PC bytes including ret 4. No previous
+  CELL function body changed (1,515); checked the referenced strings
+  at all 73 renamed compiler labels, including 3 relocated literals.
+  Win32 /Od and /O2 bound viewer tests passed for null and endpoint,
+  unchanged flags, input point, endpoints and radius after dispatch.
+* No changed member of the 22 libraries. Eight/combined links at
+  5,089/4,982, no duplicates; Gamebryo 14 clean, CRT and 141 RTTIs
+  passed. Strict 3,020 inputs: 108,676 -> 108,674 unresolved names,
+  136,573 -> 136,569 mentions. Startup 483 -> 481; no additions
+  or duplicates. Still LNK1120. Next: distinguish base pure slots
+  from the concrete box, sphere and capsule methods.
+  Link log SHA256: 0dc5ee5bbbe5d862432fac4bc987057b180858e8bc5b79e5196cc40f8959a552.
