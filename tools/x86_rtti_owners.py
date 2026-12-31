@@ -62,6 +62,7 @@ OWNERS = {
         ('01202560', 'BSStripParticleSystem', 'NiParticleSystem', None),
         ('012027c0', 'NiMeshPSysData', 'NiPSysData', None),
         ('012027d0', 'NiPSysModifier', 'NiObject', None),
+        ('012027c8', 'NiPSysModifierCtlr', 'NiSingleInterpController', None),
         ('01202540', 'NiPSysEmitter', 'NiPSysModifier', None),
         ('01202500', 'NiPSysMeshEmitter', 'NiPSysEmitter', None),
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
