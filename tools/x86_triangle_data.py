@@ -18,8 +18,8 @@ def triangle_data(text, path):
         return block(text, 'class NiTriShapeData__SharedNormalArray\n', '// @fnv 0x00a8ed40',
                      '#include "../nitrishapedata.inl"\n\n')
     if path == SHAPE:
-        return shape_storage(text)
-    return text
+        text = shape_storage(text)
+    return triangle_loaders(text, path)
 
 
 STORAGE_TYPES = r'''
@@ -132,3 +132,152 @@ def shape_storage(text):
     text = edit(text, 'new fnv_00a7b940::FUN_00a7b870[', 'new NiTriShapeData__SharedNormalArray[')
     text = edit(text, 'reinterpret_cast<IndexBufferBlock*&>(m_pkSNAMemoryBlocks)', 'm_pkSNAMemoryBlocks', 5)
     return edit(text, 'IndexBufferBlock', 'NiTriShapeData__SNAMemBlock', 3)
+
+
+BASE = MAIN + 'nitribasedgeomdata.cpp'
+STRIPS = MAIN + 'nitristripsdata_o2_variant.cpp'
+DISPATCH = '''
+    void GetTriangleIndices(unsigned short, unsigned short*, unsigned short*, unsigned short*) override;
+    void GetStripData(unsigned short*, const unsigned short**, const unsigned short**, unsigned int*) override;
+'''
+
+
+def triangle_loaders(text, path):
+    if path == 'src/generated/global_object_initializers_o2.cpp':
+        return ('#include "NiTriShapeData.h"\n#include "NiTriStripsData.h"\n'
+                '#include "NiScreenElementsData.h"\n' + text + '''
+// 00FB6050 / 00FB5C70 / 00FB5C20 / 00FB5F00: these are parent pointers.
+const NiRTTI NiTriBasedGeomData::ms_kRTTI("NiTriBasedGeomData", &FnvParticleTypes::geometryData);
+const NiRTTI NiTriShapeData::ms_kRTTI("NiTriShapeData", &NiTriBasedGeomData::ms_kRTTI);
+const NiRTTI NiTriStripsData::ms_kRTTI("NiTriStripsData", &NiTriBasedGeomData::ms_kRTTI);
+const NiRTTI NiScreenElementsData::ms_kRTTI("NiScreenElementsData", &NiTriShapeData::ms_kRTTI);
+''')
+    if path == MAIN + 'nimainsdm.cpp':
+        for typ in ('NiTriShapeData', 'NiTriStripsData'):
+            factory = typ + '_CreateObject'
+            text = edit(text, f'void __cdecl {factory}();', f'NiObject* __cdecl {factory}();')
+            text = edit(text, f'FUN_00a64900("{typ}", {factory});',
+                        f'NiStream::RegisterObjectLoader("{typ}", {factory});')
+        return text
+    if path == 'src/staging/blk_00a60000_o2.cpp':
+        return block(text, 'struct NiTriBasedGeomData;\nNiTriBasedGeomData* __fastcall InitializeTriBasedGeomData',
+                     'extern "C" int __cdecl tolower(int);', '')
+    if path == 'include/NiTriBasedGeomData.h':
+        text = edit(text, '    NiTriBasedGeomData(unsigned short,', '''    NiTriBasedGeomData();
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;
+    NiTriBasedGeomData(unsigned short,''')
+        text = edit(text, '    unsigned short GetNumTriangles();\n', '')
+        return edit(text, 'virtual void vf42();', 'virtual unsigned short GetNumTriangles();')
+    if path == 'include/NiTriShapeData.h':
+        return edit(text, '    virtual ~NiTriShapeData();', '''    virtual ~NiTriShapeData();
+    NiTriShapeData();
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;''' + DISPATCH)
+    if path == 'include/NiTriStripsData.h':
+        return edit(text, '    virtual ~NiTriStripsData();', '    virtual ~NiTriStripsData();' + DISPATCH)
+    if path == 'include/NiScreenElementsData.h':
+        return edit(text, '    virtual ~NiScreenElementsData();',
+                    '    static const NiRTTI ms_kRTTI;\n    virtual ~NiScreenElementsData();')
+    if path == BASE:
+        text = block(text, 'void __fastcall FUN_00a67c00(void* pThis);', 'struct FakeBinaryStream', '''
+// 00A8A970 calls the empty geometry constructor, not the vertex overload.
+NiTriBasedGeomData::NiTriBasedGeomData() : m_usTriangles(0) {}
+
+// 00A75F20 and 00D3DD00 (ret 10h without touching any outputs).
+unsigned short NiTriBasedGeomData::GetNumTriangles() { return m_usTriangles; }
+void NiTriBasedGeomData::GetTriangleIndices(unsigned short, unsigned short*, unsigned short*, unsigned short*) {}
+void NiTriBasedGeomData::GetStripData(unsigned short*, const unsigned short**, const unsigned short**, unsigned int*) {}
+
+''')
+        text = block(text, 'char const* const* __cdecl NiTriBasedGeomData_GetRTTI()',
+                     '#include "../../../../include/NiTPrimitiveArray.h"', '''const NiRTTI* NiTriBasedGeomData::GetRTTI() const
+{
+    return &ms_kRTTI;
+}
+
+''')
+        text = edit(text, 'extern char const* const g_011f4a70_arg1;', '', 2)
+        return '#include "NiRTTI.h"\n' + edit(text, '_FUN_00a7d330(g_011f4a70_arg1)',
+                                                  '_FUN_00a7d330(NiTriBasedGeomData::ms_kRTTI.m_pcName)')
+    if path == SHAPE:
+        text = block(text, '// The shared headers omit the default constructors;', 'bool __cdecl MatchesTriangleCount();', '''
+// 00A7B690 / 00A7B790. The loader leaves all arrays absent.
+NiTriShapeData::NiTriShapeData()
+    : m_uiTriListLength(0), m_pusTriList(nullptr), m_pkSharedNormals(nullptr),
+      m_usSharedNormalsArraySize(0), m_pkSNAMemoryBlocks(nullptr) {}
+
+NiObject* __cdecl NiTriShapeData_CreateObject()
+{
+    return new NiTriShapeData;
+}
+
+''')
+        text = block(text, 'const char* const* __fastcall NiTriShapeData_GetRTTI', 'static_assert(sizeof(NiTriShapeData)', '''
+const NiRTTI* NiTriShapeData::GetRTTI() const
+{
+    return &ms_kRTTI;
+}
+
+''')
+        text = edit(text, 'extern const char* const g_011f5af4_arg1;', '', 2)
+        text = edit(text, 'Title(g_011f5af4_arg1)', 'Title(NiTriShapeData::ms_kRTTI.m_pcName)')
+        return '#include "NiRTTI.h"\n' + text + '''
+void NiTriShapeData::GetTriangleIndices(unsigned short i, unsigned short* a, unsigned short* b, unsigned short* c)
+{
+    NiTriShapeData_GetTriangleIndices(this, 0, i, a, b, c);
+}
+
+void NiTriShapeData::GetStripData(unsigned short* count, const unsigned short** lengths,
+                                 const unsigned short** indices, unsigned* total)
+{
+    *count = m_usTriangles;
+    *lengths = nullptr;
+    *indices = m_pusTriList;
+    *total = 3u * m_usTriangles;
+}
+'''
+    if path == STRIPS:
+        text = block(text, 'extern const void* DAT_0109d8ac;', 'void _delete(void*, unsigned int);', '''
+// 00A75E20
+NiTriStripsData::NiTriStripsData()
+    : m_usStrips(0), m_pusStripLengths(nullptr), m_pusStripLists(nullptr) {}
+
+''')
+        text = block(text, 'NiTriBasedGeomData* __fastcall NiTriStripsData_CreateObject(', '\n}', '''NiObject* __cdecl NiTriStripsData_CreateObject()
+{
+    return new NiTriStripsData;''')
+        text = edit(text, 'extern "C" const NiRTTI DAT_011f4a70;', '#include "NiRTTI.h"')
+        text = edit(text, 'unsigned int NiViewerStrings_NiGetViewerString_Title(const NiRTTI*);',
+                    'char* NiViewerStrings_NiGetViewerString_Title(const char*);')
+        text = edit(text, 'NiViewerStrings_NiGetViewerString_Title(*reinterpret_cast<const NiRTTI* const*>(&DAT_011f4a70))',
+                    'reinterpret_cast<unsigned int>(NiViewerStrings_NiGetViewerString_Title(NiTriStripsData::ms_kRTTI.m_pcName))')
+        return text + '''
+static_assert(sizeof(NiTriStripsData) == 0x50);
+void NiTriStripsData::GetTriangleIndices(unsigned short i, unsigned short* a, unsigned short* b, unsigned short* c)
+{
+    GetTriangleStripIndices(this, nullptr, i, *a, *b, *c);
+}
+
+void NiTriStripsData::GetStripData(unsigned short* count, const unsigned short** lengths,
+                                  const unsigned short** indices, unsigned* total)
+{
+    GetTriangleStripData(*count, *lengths, *indices, *total);
+}
+'''
+    if path == SCREEN:
+        text = block(text, 'struct GlobalObjectO2_00a7b610;', 'void __fastcall FUN_00a7b8c0(void*);', '''
+// 00A87A90
+const NiRTTI* NiScreenElementsData::GetRTTI() const
+{
+    return &ms_kRTTI;
+}
+
+''')
+        text = edit(text, 'char* __cdecl _FUN_00a7d330(void*);', '#include "NiViewerStrings.h"')
+        text = edit(text, '_FUN_00a7d330(*reinterpret_cast<void**>(&NiScreenElementsData_ms_RTTI))',
+                    'NiViewerStrings_NiGetViewerString_Title(ms_kRTTI.m_pcName)')
+        text = edit(text, 'void __fastcall NiTriShapeData_ctor(NiTriShapeData*);', '')
+        return '#include "NiRTTI.h"\n' + edit(text, 'NiTriShapeData_ctor(data);',
+                                                 'new (data) NiTriShapeData;')
+    return text
