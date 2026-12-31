@@ -16,7 +16,7 @@ def run():
         method(stage, 'void FnvMaterials::Shutdown()'),
         method(stage, 'int __cdecl GetGlobalDataPtr()'),
         method(stage, 'NiMaterial* FnvMaterials::Find('),
-        base[base.index(INCLUDE):base.index('struct ArrayStandIn')],
+        base[base.index(INCLUDE):base.index('#include "fnv_win32_metrics.inl"')],
         single[single.index(INCLUDE):], TEST
     ]), headers=('include/NiFixedString.h', 'include/NiMaterial.h', 'include/NiSingleShaderMaterial.h'))
 
