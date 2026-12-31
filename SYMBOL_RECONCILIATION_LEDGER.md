@@ -17770,3 +17770,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   No affected library members; standalone 14 Gamebryo 0/0, Bethesda 5,052/0,
   combined 4,945/0. Next: resolve controller table ownership and base construction.
   Link log SHA256: e96d67533c38f3706f2a7031a957154ec8df55eaec9630e505c7979a6bc1f7c3.
+
+### 2026-12-31: Win32 FOV and float controller construction (vap325–326)
+
+* 00A42EE0 now takes the 00A42E90 C++ construction path. Own the 011F3EC8
+  descriptor on 011F4220 (00FB4DA0), restore camera target slot 58 and
+  output slot 59 (twice the arctangent of +E0), and call the existing
+  view frustum updater. FOV load reads one extra ID only below 0A010068;
+  float and FOV comparison, registration, saving and viewer slots delegate
+  to their actual parents. vap325 cleared 19 full names; the float table
+  left startup but remained in the old helper at that intermediate point.
+  Intermediate log SHA256 7a9d0ab67c5ab3db0db16038adb53d0f958360bcbfe1ab89bf75bc2cfb9c0a21.
+* Replace the remaining 00A57640 adapter with the C++ float constructor.
+  00A2F8C0 clears bit 5 and 00A38E00 creates the null +34 reference. Release it
+  before the parent as in 00A56A90. The initial link exposed four abstract
+  slots in 0109632C (45/47/48/49); restored the PC pure virtual declarations
+  and verified concrete overrides. Rebuilt 12 consumers separately: same
+  external names, method instructions and referenced strings (local labels vary).
+* Strict 3,020 Win32 inputs vs vap324: 107,356 -> 107,331 unresolved (134,723
+  mentions), 0 duplicates, startup 350 -> 347; no additions. No game image.
+  All three startup departures also cleared the final full link. Gamebryo
+  14 standalone 0/0; Bethesda 5,052/0 and combined 4,945/0 unchanged; no
+  modified library members. 168 RTTIs and all CRT checks passed. /Od and /O2
+  FOV, both loader sets, maps, targets, lifetime, clocks and legacy checks passed.
+  Next: visibility/Boolean controller and manager container table dependencies.
+  Link log SHA256: bcb914a6cc2dc7a985a01c54cb33dd725a3bca37942aacb515b8bcc14fc9ca47.

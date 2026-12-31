@@ -1,6 +1,7 @@
 """NiAnimationSDM: restore the NiObject* loader contract at Win32 entries."""
 from x86_controller_targets import ANIM, PARTICLE
 from x86_doors import block, edit
+from x86_frustum_controller import frustum, FLOAT_METHODS
 
 SDM = ANIM + 'nianimationsdm.cpp'
 SEQUENCE_CTOR = 'src/staging/blk_00a20000_o2_fpfast_variant.cpp'
@@ -21,6 +22,8 @@ LOADERS = {
 
 
 def controller_loaders(text, path):
+    if path == ANIM + 'nifloatinterpcontroller.cpp':
+        return '#define FNV_X86_POINTER_DEFAULT\n#define FNV_X86_POINTER_DTOR\n' + text + FLOAT_METHODS
     if path == SEQUENCE_CTOR:
         # The 00A316A0 constructor's unwind path owns its text-key reference.
         if 'NiControllerSequence::NiControllerSequence() :' not in text:
@@ -103,14 +106,7 @@ def controller_loaders(text, path):
             elif slot == 61:
                 text = visibility(text)
             elif slot == 69:
-                # 00A42EE0 calls the float initializer 00A57640, not 00A57790.
-                text = edit(text, 'extern int DAT_0109780c;',
-                            'NiInterpController* __fastcall ConstructInterpController(NiInterpController*, void*);\n'
-                            'extern int DAT_0109780c;')
-                text = edit(text, 'BSFadeNode::operator new(0x38)', 'NiMemObject::operator new(0x38)')
-                text = edit(text, 'NiFloatInterpController* pController = static_cast<NiFloatInterpController*>(p);',
-                            'auto* pController = static_cast<BSFrustumFOVController*>(p);')
-                text = edit(text, 'pController->Init();', 'ConstructInterpController(pController, nullptr);')
+                text = frustum(text)
             return text + f'\nstatic_assert(sizeof({cls}) == {size:#x});\n'
     return text
 
@@ -127,10 +123,10 @@ def visibility(text):
     text = edit(text, 'reinterpret_cast<BoolInterpControllerConstructor>(&ConstructBoolInterpController)(controller);',
                 'ConstructBoolInterpController(controller, nullptr);')
     text = block(text, '// The shared header has no declaration for this controller base initializer.',
-                 'extern void* DAT_0109ab44;',
+                 'extern int DAT_0109ac54;',
                  'NiSingleInterpController* __fastcall ConstructSingleInterpController(NiSingleInterpController*);\n')
     return edit(text, 'reinterpret_cast<InterpControllerBaseInitializer>(&InitializeInterpControllerBase)(controller);',
-                'ConstructSingleInterpController(static_cast<NiSingleInterpController*>(controller));', 2)
+                'ConstructSingleInterpController(controller);')
 
 
 def texture_maps(text):

@@ -13,7 +13,6 @@ def run():
     bodies = [
         method(base, 'void* __fastcall NiInterpController_NiInterpController('),
         method(emitter, 'NiSingleInterpController* __fastcall ConstructSingleInterpController('),
-        method(vis, 'NiInterpController* __fastcall ConstructInterpController('),
         method(vis, 'NiBoolInterpController* __fastcall ConstructBoolInterpController(NiBoolInterpController* controller, void*)\n{'),
         method(vis, '__forceinline NiVisController* InitializeVisController(void* memory)'),
     ]
@@ -48,7 +47,9 @@ struct NiSingleInterpController : NiInterpController { struct { void* m_pObject;
 struct NiBoolInterpController : NiSingleInterpController {};
 struct NiVisController : NiBoolInterpController {};
 struct NiFloatInterpController : NiSingleInterpController {};
-struct BSFrustumFOVController : NiFloatInterpController {};
+struct BSFrustumFOVController : NiFloatInterpController {
+    BSFrustumFOVController() { stage=5; }
+};
 struct NiControllerManager : NiObject { char tail[0x74]; };
 NiControllerManager* ConstructControllerManager(NiControllerManager* p) {
     assert(p==(void*)bytes); stage=1; return p;
@@ -64,9 +65,8 @@ struct NiTextureTransformController : NiFloatInterpController {
         assert(!target && !map && !member); stage=3;
     }
 };
-int DAT_0109632c, DAT_0109ac54, DAT_0109780c;
+int DAT_0109632c, DAT_0109ac54;
 void* kVtbl_NiSingleInterpController;
-void* DAT_0109ab44;
 void* DAT_01097e8c;
 void FnvConstructTimeController(void* p) {
     assert(p==(void*)bytes); stage=4;
@@ -93,12 +93,12 @@ struct NiStream {
         fail=false;
         memset(bytes,0xa5,sizeof bytes);
         auto* p=NiStream::loaders[i]();
-        assert(p==(void*)bytes && requested==sizes[i] && stage==(i<3?i+1:4));
+        assert(p==(void*)bytes && requested==sizes[i] && stage==i+1);
         for(size_t j=sizes[i]; j<sizeof bytes; ++j) assert(bytes[j]==0xa5);
-        if (i>=3) {
+        if (i==3) {
             auto* s=static_cast<NiSingleInterpController*>(p);
             assert(s->flags==0x5c && !s->m_spInterpolator.m_pObject);
-            assert(p->table==(i==3 ? (void*)&DAT_01097e8c : (void*)&DAT_0109780c));
+            assert(p->table==&DAT_01097e8c);
         }
     }
 }

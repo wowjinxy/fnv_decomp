@@ -12,6 +12,9 @@ def run():
     header = source('include/NiInterpController.h')
     overloads = [s for s in header.splitlines() if ' GetTargetIndex(' in s]
     assert len(overloads) == 2 and 'NiFixedString' in overloads[0]
+    assert all(s.endswith(' = 0;') for s in overloads)
+    overrides = [s for s in source('include/NiSingleInterpController.h').splitlines() if ' GetTargetIndex(' in s]
+    assert len(overrides) == 2
     check('controller_targets', '\n'.join([r'''
 #include <cassert>
 #include <cstring>
@@ -27,13 +30,14 @@ struct NiInterpController {
     virtual const char* GetControllerID() const;
     virtual void AdvanceControllerTime();
     virtual void LinkObject(NiStream& stream) { forwarded=&stream; }
+''', *overloads, r'''
 };
 struct NiSingleInterpController : NiInterpController {
     unsigned short GetTargetCount() const;
     const char* GetTargetName(unsigned short) const;
     void LinkObject(NiStream&) override;
 ''',
-        *overloads,
+        *overrides,
         r'''
 };
 struct NiPSysModifierCtlr : NiSingleInterpController {
@@ -60,8 +64,8 @@ int main() {
     assert(!m.NiInterpController::GetControllerID());
     assert(base.GetControllerID()==other);
     assert(m.GetTargetCount()==1 && !m.GetTargetName(0) && !m.GetTargetName(0xffff));
-    assert(!m.GetTargetIndex("unrelated") && !m.GetTargetIndex(nullptr));
-    assert(!m.GetTargetIndex(NiFixedString{name}));
+    assert(!base.GetTargetIndex("unrelated") && !base.GetTargetIndex(nullptr));
+    assert(!base.GetTargetIndex(NiFixedString{name}));
     assert(m.GetTargetIndex(NiFixedString{other})==0xffff);
     assert(m.GetTargetIndex(NiFixedString{nullptr})==0xffff);
     assert(GetInterpControllerIndex("FIRST")==0 && GetInterpControllerIndex("Second")==1);

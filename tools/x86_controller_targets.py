@@ -11,7 +11,13 @@ def controller_targets(text, path):
         # 01096CEC and 01096694 take C strings at 47, interned handles at 48.
         plain = '    virtual unsigned short GetTargetIndex(const char* id) const;'
         fixed = '    virtual unsigned short GetTargetIndex(const NiFixedString& id) const;'
-        return edit(text, plain + '\n' + fixed, fixed + '\n' + plain)
+        text = edit(text, plain + '\n' + fixed, fixed + '\n' + plain)
+        # 0109632C slots 45, 47, 48 and 49 are 00EC60FA (__purecall).
+        # Single, multi-target and geometry-morph controllers override them.
+        for decl in (plain, fixed, '    virtual unsigned short GetTargetCount() const;',
+                     '    virtual NiInterpolator* GetInterpolator(unsigned short index) const;'):
+            text = edit(text, decl, decl[:-1] + ' = 0;')
+        return text
     if path == 'include/NiPSysModifierCtlr.h':
         return edit(text, '    virtual void vf59();',
                     '    const char* GetControllerID() const override;\n    virtual void vf59();')
