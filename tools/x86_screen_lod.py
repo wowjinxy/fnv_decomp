@@ -53,6 +53,10 @@ def screen_lod(text, path):
         text = block(text, '    bool __thiscall NiNode_IsEqual(', '    void __thiscall FUN_00a94360();', '')
         return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
     NiAVObject* GetActiveChild() const;
+    void AttachChildInAvailableSlot(NiAVObject*, bool) override;
+    void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
+    void RemoveObject2(NiAVObject*, NiAVObject**) override;
+    void RemoveNthObject2(unsigned, NiAVObject**) override;
     static const NiRTTI ms_kRTTI;
     const NiRTTI* GetRTTI() const override;
     bool IsEqual(NiObject*) const override;
@@ -60,6 +64,12 @@ def screen_lod(text, path):
     void LoadBinary(NiStream&) override;
     void SaveBinary(NiStream&) override;''')
     if path == 'src/gamebryo2.2/corelibs/nimain/niswitchnode.cpp':
+        text = block(text, 'struct FUN_00a944a0_shell : public NiSwitchNode',
+                     '__declspec(nothrow) inline void IncChildRefCount(', '')
+        text = block(text, 'namespace fnv_00a93dd0 {', 'struct SwitchChildB10050 : NiAVObject',
+                     '#include "fnv_win32_switch_children.inl"\n\n')
+        text = block(text, 'struct Node_a94440 : NiSwitchNode',
+                     'void* __cdecl Object_DispatchCommandFour(unsigned int);', '')
         text = block(text, 'extern char const* const g_011f5f1c_arg1;',
                      'extern unsigned char DAT_011f4380;', '#include "fnv_win32_switch_identity.inl"\n\n')
         text = block(text, 'template <class T> inline void BA94570BinaryStreamLoad(',

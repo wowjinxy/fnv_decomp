@@ -56,6 +56,9 @@ template<> void ChildArrayBase::SetSize(unsigned requested)
     m_usESize = count;
 }
 
+#if defined(_M_IX86)
+#include "fnv_win32_node_children.inl"
+#else
 void NiNode::AttachChildInAvailableSlot(NiAVObject* child, bool firstAvailable)
 {
     if (!child)
@@ -150,3 +153,4 @@ void NiNode::ReplaceNthObject2(unsigned index, NiAVObject* child, NiAVObject** r
     AddObjectAt(index, child);
 }
 void NiNode::ReplaceNthObject(unsigned index, NiAVObject* child) { ReplaceNthObject2(index, child, nullptr); }
+#endif

@@ -4,15 +4,21 @@
 class NiSwitchNode : public NiNode
 {
 public:
-    NiSwitchNode() : NiNode(3) {}
+    NiSwitchNode() : NiNode(0), m_kChildRevID(1, 1) {}
     NiAVObject* GetActiveChild() const;
+    void AttachChildInAvailableSlot(NiAVObject*, bool) override;
+    void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
+    void RemoveObject2(NiAVObject*, NiAVObject**) override;
+    void RemoveNthObject2(unsigned, NiAVObject**) override;
     static const NiRTTI ms_kRTTI;
     const NiRTTI* GetRTTI() const override;
     bool IsEqual(NiObject*) const override;
     void GetViewerStrings(NiViewerStringsArray*) override;
     unsigned short m_usFlags = 3;
     int m_iIndex = -1;
-    unsigned char revisionFields[0x18]{};
+    float m_fSavedTime = 0;
+    unsigned m_uiRevID = 1;
+    NiTPrimitiveArray<unsigned> m_kChildRevID;
     void LoadBinary(NiStream&) override;
     void SaveBinary(NiStream&) override;
 };
@@ -47,9 +53,74 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "fnv_win32_lod_stream.inl"
 #include "fnv_win32_switch_identity.inl"
 #include "fnv_win32_switch_child.inl"
+#include "fnv_win32_switch_children.inl"
 #include "fnv_win32_lod_identity.inl"
 
 namespace {
+void checkSwitchChildren()
+{
+    NiPointer<NiAVObject> left(new NiAVObject), right(new NiAVObject);
+    NiSwitchNode node;
+    NiNode& base = node;
+    {
+        OrderedStreamIO input;
+        const unsigned ids[] = {~0u, ~0u, 0, ~0u, 1};
+        std::memcpy(input.bytes, ids, sizeof(ids));
+        NiStream load;
+        load.m_uiNifFileVersion = 0x14020007;
+        assert(load.RegisterSaveObject(left.m_pObject));
+        assert(load.RegisterSaveObject(right.m_pObject));
+        load.m_pkIstr = &input;
+        for (unsigned count : {0u, 0u, 3u, 0u})
+            load.SetLinkIDCount(count);
+        for (auto id : ids)
+            load.ReadLinkID();
+        load.m_pkIstr = nullptr;
+        base.LinkObject(load);
+        assert(load.m_uiLinkIndex == 5 && load.m_uiLinkBlockIndex == 4);
+    }
+    auto& rev = node.m_kChildRevID;
+    auto& slots = node.m_kChildren;
+    assert(slots.m_usSize == 3 && slots.m_usESize == 2);
+    assert(rev.m_usSize == 3 && !rev.m_usESize && !rev.m_pBase[1]);
+    assert(left->m_pkParent == &node && right->m_pkParent == &node);
+    assert(left->m_uiRefCount == 2 && right->m_uiRefCount == 2);
+    node.m_uiRevID = 8;
+    rev.SetAt(0, 6);
+    rev.SetAt(2, 8);
+    node.m_iIndex = 2;
+    NiPointer<NiAVObject> removed(left);
+    base.RemoveNthObject2(2, &removed.m_pObject);
+    assert(removed.m_pObject == right.m_pObject && !right->m_pkParent);
+    assert(left->m_uiRefCount == 2 && right->m_uiRefCount == 2);
+    assert(node.m_uiRevID == 1 && node.m_iIndex == -1);
+    assert(rev.m_usSize == 2 && rev.m_usESize == 1 && rev.m_pBase[0] == 6);
+    assert(slots.m_usSize == 2 && slots.m_usESize == 1);
+    base.RemoveNthObject2(10, &removed.m_pObject);
+    assert(!removed.m_pObject && right->m_uiRefCount == 1);
+    base.AttachChildInAvailableSlot(right.m_pObject, true);
+    assert(slots.m_usSize == 2 && rev.m_usSize == 3 && !rev.m_pBase[2]);
+    node.m_iIndex = 1;
+    assert(node.GetActiveChild() == right.m_pObject);
+    NiNode parent(0);
+    parent.AttachChildInAvailableSlot(right.m_pObject, false);
+    assert(right->m_pkParent == &parent && right->m_uiRefCount == 2);
+    assert(node.m_iIndex == -1 && slots.m_usSize == 1 && rev.m_usSize == 3);
+    base.ReplaceNthObject2(0, right.m_pObject, &removed.m_pObject);
+    assert(!parent.m_kChildren.m_usSize && right->m_pkParent == &node);
+    assert(!left->m_pkParent && removed.m_pObject == left.m_pObject);
+    assert(!rev.m_usESize && !rev.m_pBase[0] && left->m_uiRefCount == 2);
+    base.RemoveObject2(right.m_pObject, &removed.m_pObject);
+    assert(left->m_uiRefCount == 1 && removed.m_pObject == right.m_pObject);
+    assert(!slots.m_usSize && !slots.m_usESize);
+    parent.AddObjectAt(0, right.m_pObject);
+    parent.AddObjectAt(0, left.m_pObject);
+    assert(parent.m_kChildren.m_usSize == 2 && parent.m_kChildren.m_usESize == 2);
+    assert(parent.m_kChildren.m_pBase[1].m_pObject == right.m_pObject);
+    parent.RemoveNthObject(1);
+    assert(!right->m_pkParent && right->m_uiRefCount == 2);
+}
+
 void checkLODIdentity()
 {
     NiLODNode a, b;
@@ -338,6 +409,7 @@ void checkScreenLOD()
     checkLODLinks(lod);
     checkLODStreams();
     checkLODIdentity();
+    checkSwitchChildren();
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);
     assert(original == lod.m_pfProportions);

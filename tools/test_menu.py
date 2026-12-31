@@ -112,7 +112,9 @@ def run(build, out, *, niobject=None):
         decal = source('src/fallout_shared/bgsdecalmanager.cpp')
         lod = source(main + 'nimain/nilodnode.cpp')
         rtti = source(main + 'nimain/niintegersextradata_ob1_variant.cpp')
+        geometry = source(main + 'niconsolerenderer/nidynamicgeometrygroup.cpp')
         (out / 'screen_lod_bodies.inl').write_text('\n'.join((
+            method(geometry, 'template <class T, class TAlloc>\ninline T NiTArray<T, TAlloc>::RemoveAt('),
             definition(rtti, 'inline const NiRTTI* NiRTTI::GetBaseRTTI() const'),
             definition(rtti, 'inline bool NiObject::IsKindOfType('),
             definition(source(main + 'nimain/niobject.h'), 'NiObject* NiObject::DynamicCast('),

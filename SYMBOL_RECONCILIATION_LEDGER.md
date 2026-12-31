@@ -16308,3 +16308,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   detach APIs (A5E690/A5E780) and revision counts before installing
   switch overrides or registering factories.
   Link log SHA256: 00aaa7ba0b7082f51546ca35370d3e1c32a31df8481f7820746d0cad74d2200d.
+
+### 2026-12-30: Win32 switch child ownership and loading (vap229)
+
+* PC A5EA0A dispatches slot 62 for every NIF child, including holes.
+  Slot 62 invokes virtual 61, not insertion (56). Restore switch
+  overrides 55, 57, 59 and 61 on both tables, append revisions even
+  when filling an early hole, and check the active index after detach.
+  A5E780 removes by value without redispatching to the derived indexed
+  detach. A5E690 and 869260 remove only a populated tail slot. Hold
+  children through reparenting, and replace the owned output reference.
+* Rebuilt six entries plus the Win32 scene provider. Scene tests passed
+  /Od and /O2 including sparse stream links, retained outputs, revision
+  counts, reparenting and insertion. Verified both child vtables.
+  BSShader rebuilt, all 255 sets duplicate-free; 8 + 14 still 4,980.
+  Gamebryo 14, CRT, 130 descriptors and both 3,020 input sets passed.
+* Strict vs vap228: 109,055 -> 109,051 missing (-4, none added),
+  137,020 mentions, zero duplicates. Startup stayed at 497. Still
+  LNK1120. Next: switch/LOD clones, update and cull overrides and
+  real object factories in place of the legacy allocator wrappers.
+  Link log SHA256: 6621ec16114d92471b33510a02058e665bc95c083c5ab6ce48e4c0e79d79aba3.

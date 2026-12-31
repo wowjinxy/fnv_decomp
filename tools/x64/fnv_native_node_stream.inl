@@ -31,7 +31,13 @@ void NiNode::LinkObject(NiStream& stream)
                 if (parent == child)
                     throw std::runtime_error("NIF scene contains a child cycle");
         }
+#if defined(_M_IX86)
+        // A5EA0A: virtual slot 62, including nulls. Switch nodes also
+        // initialize the revision entry associated with this exact slot.
+        ReplaceNthObject(i, child);
+#else
         AddObjectAt(i, child);
+#endif
     }
     for (unsigned effects = stream.GetLinkID(); effects; --effects)
         stream.GetLoadedObject();
