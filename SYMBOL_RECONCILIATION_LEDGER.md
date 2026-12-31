@@ -17814,3 +17814,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions), zero duplicates, 347 -> 346 startup; no new names. No game
   image. Next: inspect the manager tables and remaining startup loaders.
   Link log SHA256: 5c2c6dfb33db7d441aea58beb88404a279879f08def2234a93db186ef1ea9132.
+
+### 2026-12-31: Win32 controller manager sequence containers (vap328)
+
+* A2EED0 and A2EFA0 now construct the embedded +34 sequence array (0,10)
+  and +50 string pointer map (37,false) without importing 01096258,
+  01096124 or 01096260. A2EBB0 drains live slots forwards, releases the
+  listener and palette, then destroys the backing storage and base. A414F0
+  builds an empty receiver array; A41450 drains its records in reverse.
+  The manager's own table (0109619C) remains unresolved.
+* A2E85E calls A47540 (return a retained reference and leave a hole).
+  A2F15C/A2F7D7/A2F300 use A642A0: replace borrowed key pointers but keep
+  owned keys. Shared the typed pool implementation with shader creators;
+  verified 79 unchanged Win32 shader bodies, references and string values.
+  Checked eight container tables and both manager constructor call sites.
+* /Od and /O2 passed slot growth, shrink, sparse removal, borrowed names,
+  collision, release order and listener disposal with the native allocator.
+  Creator map, animation factories, visibility, activation and cloning passed.
+  Strict 3,020-object link: 107,317 -> 107,287 unresolved (134,678 mentions),
+  zero duplicates, 346 -> 343 startup; no additions. No game image.
+  CRT checks and standalone Gamebryo 0/0 passed; no library members changed.
+  Bethesda 5,052/0, combined 4,945/0. Next: manager stream methods and
+  target/RTTI dispatch before replacing its remaining table references.
+  Link log SHA256: c60d41912a1643b1301ca3829ef94451b9b0db923eab803aec19879a6c305f31.
