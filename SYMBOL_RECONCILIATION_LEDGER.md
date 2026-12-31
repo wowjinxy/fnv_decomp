@@ -16033,3 +16033,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,280 mentions, zero duplicates. Startup 512 -> 508 (-4, none
   added). Still LNK1120. Next: BSBlastNode and BSDamageStage loaders.
   Link log SHA256: d4b8c2890a3ccbcd485027d7247f057647f4cb1a6f98b6790d59ca1a1a555b02.
+
+### 2026-12-30: Win32 blast and damage-stage startup loaders (vap216c)
+
+* C4AC00 and C4B0C0 each construct a B0-byte range subtype. The
+  registration object now finds both NiObject* returns. Verified all
+  four 66-entry tables for distinct type, clone and viewer methods.
+  C4B150/C4B190/C4B1D0 suppress damage-stage updates when hidden.
+  Range, blast and debris slot 43 goes to the node routine A5E1F0,
+  not the AVObject leaf; no general NiNode table changes.
+* PC 476CB0/476DD0/476EC0 call 43B300 with blast/debris/damage
+  respectively and then C455A0. Projectile 9C6380 tests blast without
+  setting the level. Confirmed all four compiled descriptor targets.
+  An initial link missed a stale type in unit 2635; corrected it and
+  validated 123 native descriptors against the final link response.
+* Nine Win32 files compiled. /Od and /O2 isolated range, stage, clone,
+  visibility and face-copy tests passed, as did CRT, Gamebryo 14 and
+  checks of both 3020-input sets. No game startup or graphics claim.
+* Strict vs vap215b: 109,238 -> 109,219 missing (-19, none added),
+  137,259 mentions, zero duplicates. Startup 508 -> 506 (-2, none
+  added). Still LNK1120. Next: NiStencilProperty shared default and
+  stream factory, checking its legacy version branch first.
+  Link log SHA256: 73fc71fed302843a05587a1a3c55380255fa413a5b77dac8b77823f8e8706ce0.

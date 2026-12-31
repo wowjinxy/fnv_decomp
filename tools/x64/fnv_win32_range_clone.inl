@@ -1,4 +1,5 @@
 #include "BSDebrisNode.h"
+#include "fnv_win32_range_types.h"
 #include "NiGeometry.h"
 #include "NiSkinInstance.h"
 
@@ -9,13 +10,13 @@ static_assert(offsetof(NiSkinInstance, m_pRootParent) == 0x10);
 extern const NiRTTI cellBSNodeType;
 namespace {
 const NiRTTI rangeNodeType("BSRangeNode", &cellBSNodeType);
-const NiRTTI debrisNodeType("BSDebrisNode", &rangeNodeType);
 }
+const NiRTTI FnvRangeTypes::Debris("BSDebrisNode", &rangeNodeType);
 
 BSRangeNode::BSRangeNode() : unkAC(1), unkAD(0), unkAE(0), unkAF(255) {}
 BSRangeNode::~BSRangeNode() = default;
 const NiRTTI* BSRangeNode::GetRTTI() const { return &rangeNodeType; }
-const NiRTTI* BSDebrisNode::GetRTTI() const { return &debrisNodeType; }
+const NiRTTI* BSDebrisNode::GetRTTI() const { return &FnvRangeTypes::Debris; }
 
 // C5F5A0: recurse through slot 64 on the original receiver. The skin's
 // root is a borrowed reference; neither the child nor the skin moves.
@@ -77,5 +78,5 @@ NiObject* BSDebrisNode::MakeClone(CloningProcess& process)
 void BSDebrisNode::GetViewerStrings(NiViewerStringsArray* strings)
 {
     BSRangeNode::GetViewerStrings(strings);
-    AppendViewerString(*strings, NiViewerStrings_NiGetViewerString_Title(debrisNodeType.m_pcName));
+    AppendViewerString(*strings, NiViewerStrings_NiGetViewerString_Title(FnvRangeTypes::Debris.m_pcName));
 }

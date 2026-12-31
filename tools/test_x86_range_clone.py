@@ -1,16 +1,19 @@
 """Exercise the Win32 node clone, copy and skin reparent methods."""
-from test_x86_actor_stop import method
+from test_x86_actor_stop import method, source
 from test_x86_pair_map import ROOT, check
 
 
 def run():
     clone = (ROOT / 'tools/x64/fnv_win32_range_clone.inl').read_text(encoding='ascii')
     ranges = (ROOT / 'tools/x64/fnv_win32_range_node.inl').read_text(encoding='ascii')
+    stages = (ROOT / 'tools/x64/fnv_win32_range_stages.inl').read_text(encoding='ascii')
+    blast = source('include/BSBlastNode.h')
     check('range_clone', r'''
 #include <cassert>
 #include <cstring>
 #include "fnv_native_nirtti.inl"
 const NiRTTI cellBSNodeType("BSNiNode", nullptr);
+namespace FnvRangeTypes { extern const NiRTTI Blast, Debris, Damage; }
 struct NiObject {};
 struct NiNode;
 struct NiGeometry;
@@ -24,13 +27,19 @@ struct NiGeometry : AV {
     NiGeometry* IsGeometry() override { return this; }
 };
 struct CloningProcess { NiNode* from; NiNode* to; };
+struct NiStream {};
+struct NiUpdateData { unsigned visits = 0; };
 struct Entry { AV* m_pObject; };
 struct NiNode : AV {
     struct { unsigned m_usSize; Entry* m_pBase; } m_kChildren{};
     unsigned m_uFlags = 0;
     int refreshed = 0;
+    unsigned char nodeStorage[0xac - 20];
     NiNode* IsSceneNode() override { return this; }
     virtual void UpdateWorldBound() { ++refreshed; }
+    virtual void UpdateDownwardPass(NiUpdateData& d, unsigned f) { assert(f == 17); d.visits += 1; }
+    virtual void UpdateSelectedDownwardPass(NiUpdateData& d, unsigned f) { assert(f == 18); d.visits += 10; }
+    virtual void UpdateRigidDownwardPass(NiUpdateData&, unsigned) { assert(false); }
     void CopyMemberData(NiNode* target, CloningProcess& map) {
         map = {this, target};
         target->m_uFlags = m_uFlags;
@@ -48,10 +57,16 @@ struct BSRangeNode : BSNiNode {
     BSRangeNode();
     virtual ~BSRangeNode();
     bool SetCurrent(unsigned char);
+    void UpdateRigidDownwardPass(NiUpdateData&, unsigned) override;
     virtual const NiRTTI* GetRTTI() const;
     void CopyMemberData(BSRangeNode*, CloningProcess*);
     NiObject* MakeClone(CloningProcess&) override;
     virtual void GetViewerStrings(NiViewerStringsArray* s) { s->line = "Base"; }
+    virtual void LoadBinary(NiStream&) {}
+    virtual void LinkObject(NiStream&) {}
+    virtual bool RegisterStreamables(NiStream&) { return true; }
+    virtual void SaveBinary(NiStream&) {}
+    virtual bool IsEqual(NiObject* object) const { return object == this; }
 };
 struct BSDebrisNode : BSRangeNode {
     const NiRTTI* GetRTTI() const override;
@@ -63,7 +78,12 @@ static void AppendViewerString(NiViewerStringsArray& a, const char* text) {
     assert(!strcmp(a.line, "Base"));
     a.line = text;
 }
-''' + method(ranges, 'bool BSRangeNode::SetCurrent(') + '\n' + clone[clone.index('namespace {'):] + r'''
+void __fastcall NiNode_UpdateRigidDownwardPass(NiNode* self, int, NiUpdateData& d, unsigned flags) {
+    assert(self && flags == 19);
+    d.visits += 100;
+}
+''' + method(ranges, 'bool BSRangeNode::SetCurrent(') + '\n' + clone[clone.index('namespace {'):] + '\n' + \
+        blast[blast.index('class BSBlastNode :'):] + '\n' + stages[stages.index('class BSDamageStage :'):] + r'''
 struct CountingNode : BSNiNode {
     int visits = 0;
     void ReparentSkinInstances(NiNode* root, NiNode* parent) override {
@@ -118,6 +138,32 @@ int main() {
     NiViewerStringsArray array;
     debris.GetViewerStrings(&array);
     assert(!strcmp(array.line, "BSDebrisNode"));
+    auto* blast = static_cast<BSRangeNode*>(BSBlastNode_CreateObject());
+    auto* stage = static_cast<BSRangeNode*>(BSDamageStage_CreateObject());
+    verify(*blast);
+    verify(*stage);
+    blast->GetViewerStrings(&array);
+    assert(!strcmp(array.line, "BSBlastNode"));
+    stage->GetViewerStrings(&array);
+    assert(!strcmp(array.line, "BSDamageStage"));
+    assert(stage->GetRTTI()->m_pkBaseRTTI == range.GetRTTI());
+    assert(blast->GetRTTI()->m_pkBaseRTTI == range.GetRTTI());
+    NiUpdateData updates{};
+    blast->m_uFlags |= 1;
+    blast->UpdateRigidDownwardPass(updates, 19);
+    debris.UpdateRigidDownwardPass(updates, 19);
+    assert(updates.visits == 200);
+    unsigned cases[] = {0x401u, 0x400u, 1u};
+    for (unsigned f : cases) {
+        stage->m_uFlags = f;
+        const auto before = updates.visits;
+        stage->UpdateDownwardPass(updates, 17);
+        stage->UpdateSelectedDownwardPass(updates, 18);
+        stage->UpdateRigidDownwardPass(updates, 19);
+        assert(updates.visits == before + ((f & 1) ? 0 : 111));
+    }
+    delete stage;
+    delete blast;
 }
 ''')
 
