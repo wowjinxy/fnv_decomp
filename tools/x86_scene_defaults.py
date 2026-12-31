@@ -67,9 +67,6 @@ def init_parent(text, path):
     if path in (CULLING, SHADE):
         var = 'pProperty' if path == CULLING else 'pkObject'
         text = edit(text, f'::new ({var}) NiProperty();', f'::new ({var}) NiObjectNET();')
-    if path == STENCIL:
-        for var in ('p', 'pkObject', 'obj'):
-            text = edit(text, f'::new ({var}) NiProperty;', f'::new ({var}) NiObjectNET;')
     if path == CULLING:
         text = edit(text, 'extern "C" void __fastcall FUN_00a5c200(void*);\n', '')
         text = edit(text, 'FUN_00a5c200(allocated);', 'allocated->NiObjectNET::NiObjectNET();')
@@ -177,10 +174,13 @@ NiPoint3* NiGeometry::GetVertices()
 }
 
 ''')
-        text = block(text, 'class FUN_00439260\n', '// @fnv 0x0049ec80', STENCIL_HEADER)
-        text = edit(text, '    NiAlphaProperty_SetAlphaBlending(0);\n    NiStencilProperty_SetStencilFunction(4);',
-                    '    SetEnabled(false);\n    NiStencilProperty_SetStencilFunction(4);')
-        return edit(text, '    FUN_0049ede0(3);', '    SetPassAction(3);')
+        # 49EC80's setter sequence produces the same word as A6F410.
+        return block(text, 'extern void* DAT_0101e07c;', '#include "../../include/MEM_CONTEXT.h"',
+                     STENCIL_HEADER + '''
+// @fnv 0x0049ec80
+NiStencilProperty::NiStencilProperty() : mode(0x4180), reference(0), mask(0xffffffffu) {}
+
+''')
     if path == SKY:
         # 877845 constructs a stencil, not an alpha property. 50F9A0
         # stores a full word at +1C, not the byte at +1A.
@@ -189,7 +189,7 @@ NiPoint3* NiGeometry::GetVertices()
         return edit(text, '''        NiAlphaProperty* obj = new NiAlphaProperty;
         ((NiAlphaProperty*)obj)->NiAlphaProperty_SetAlphaBlending(true);
         obj->FUN_0049ede0(2);
-        obj->FUN_0050f9a0(0xff);''', '''        auto* obj = new ::FUN_0049ec80;
+        obj->FUN_0050f9a0(0xff);''', '''        auto* obj = new ::NiStencilProperty;
         obj->SetEnabled(true);
         obj->SetPassAction(2);
         obj->SetReference(0xff);''')
@@ -197,16 +197,16 @@ NiPoint3* NiGeometry::GetVertices()
         text = water_geometry(text)
         # 49E6B3 uses the same constructor, then changes only the draw mode.
         text = edit(text, '#include "../../include/NiStencilProperty.h"\n',
-                    '#include "../../include/NiStencilProperty.h"\n' + STENCIL_HEADER)
-        text = edit(text, 'NiStencilProperty* minY;', 'FUN_0049ec80* minY;')
-        text = edit(text, 'new NiStencilProperty;', 'new FUN_0049ec80;')
+                    STENCIL_HEADER)
         # 49ED40 invokes 49ED70, then AA1460 only for a deleting call.
         text = edit(text, 'extern void __cdecl __Dummy_00b6fef0(void*, unsigned int);',
                     'static_assert(sizeof(NiStencilProperty) == 0x24);')
         text = edit(text, 'this->NiStencilProperty::~NiStencilProperty();', 'this->NiStencilProperty::Destroy();')
         text = edit(text, '__Dummy_00b6fef0(this, 0x24);',
                     'NiMemObject::operator delete(this, sizeof(NiStencilProperty));')
-        return edit(text, '    DestroyBase();', '    this->NiProperty::~NiProperty();')
+        text = edit(text, 'extern void* DAT_0101e07c;\n', '')
+        return edit(text, '''    *reinterpret_cast<void**>(this) = &DAT_0101e07c;
+    DestroyBase();''', '    this->NiStencilProperty::~NiStencilProperty();')
     text = init_parent(text, path)
     if path == ALPHA:
         text = block(text, 'struct RefObj\n', '// @fnv 0x00a5cf60', owner('alpha'))
@@ -239,10 +239,6 @@ NiPoint3* NiGeometry::GetVertices()
         text = edit(text, 'DAT_011f5ae8.set(replacement);', 'fnv_scene::shade.Set(replacement);')
         text = edit(text, 'extern NiShadeProperty* DAT_011f5ae8;\n', '')
         text = block(text, '    if (DAT_011f5ae8)', '\n}', '    fnv_scene::shade.Set(nullptr);')
-    elif path == STENCIL:
-        text = edit(text, 'extern NiObject* DAT_011f4a14;\n', owner('stencil'))
-        text = block(text, '    if (DAT_011f4a14)', '\n}', '    fnv_scene::stencil.Set(nullptr);')
-        text = block(text, '    if ((NiStencilProperty*)DAT_011f4a14 != obj)', '\n}', '    fnv_scene::stencil.Set(obj);')
     elif path == MATERIAL:
         text = block(text, 'extern void* DAT_011f4a64;\n\nstruct Holder', '// @fnv 0x00a75a40', '')
         text = edit(text, 'extern void* DAT_011f4a64;\n', owner('material'))

@@ -101,7 +101,7 @@ def run(build, out, *, niobject=None):
     if niobject:
         from x86_net_copy import NET
         from x86_manager_slots import FACE
-        from x86_scene_defaults import ALPHA, FOG, WATER
+        from x86_scene_defaults import ALPHA, FOG, WATER, STENCIL, STENCIL_CTOR
         main = 'src/gamebryo2.2/corelibs/'
         light = source(main + 'nimain/nilight.cpp')
         (out / 'menu_light_bodies.inl').write_text(
@@ -116,6 +116,12 @@ def run(build, out, *, niobject=None):
             method(source(main + 'nisystem/console/nisystem.inl'), 'int __cdecl NiSprintf(')
             + '\n' + method(source(main + 'nimain/nicolor.cpp'), 'char* NiColor::GetViewerString(')
             + '\n' + fog[fog.index('// @fnv 0x00a99ed0'):], encoding='latin1')
+        (out / 'menu_stencil_bodies.inl').write_text(
+            source(STENCIL)
+            + '\n' + definition(source(STENCIL_CTOR), 'NiStencilProperty::NiStencilProperty()')
+            + '\n' + definition(source(main + 'nimain/nistencilproperty.cpp'),
+                                'const NiRTTI* NiStencilProperty::GetRTTI() const'),
+            encoding='latin1')
         face = source(FACE)
         alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
                           face.index('    pbasepixeldata = new NiPixelData(')]

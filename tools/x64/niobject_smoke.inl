@@ -39,6 +39,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "NiFogProperty.h"
 #include "fnv_color_values.inl"
 #include "menu_fog_bodies.inl"
+#include "menu_stencil_bodies.inl"
 #include "BSFogProperty.h"
 #include "fnv_win32_bs_fog.inl"
 #include "ni_light_smoke.inl"
@@ -559,6 +560,69 @@ void checkAlphaLifetime()
     assert(NiRefObject::ms_lObjectCount == live);
 }
 
+void checkStencilLifetime()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    constexpr auto name = "NiStencilProperty";
+    assert(!FnvNif::FindFactory(name));
+    assert(NiStream::RegisterObjectLoader(name, NiStencilProperty_CreateObject) == 0);
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == NiStencilProperty_CreateObject);
+    NiStencilProperty__SDMInit();
+    {
+        auto* global = fnv_scene::stencil.value;
+        assert(global && global->GetType() == NiProperty::STENCIL && global->m_uiRefCount == 1);
+        NiPointer<NiNode> node(new NiNode(0));
+        node->AttachProperty(static_cast<NiObject*>(global));
+        assert(node->GetProperty(4) == global && global->m_uiRefCount == 2);
+        NiPointer<NiObject> instance(factory());
+        auto* st = static_cast<NiStencilProperty*>(instance.m_pObject);
+        assert(st != global && st->IsEqual(global) && !st->IsEqual(nullptr));
+        assert(st->mode == 0x4180 && !st->reference && st->mask == ~0u);
+        assert(st->GetRTTI() == &NiStencilProperty::ms_kRTTI);
+        assert(st->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        treeCloneActive = 1;
+        assert(instance->MakeClone(context) == st && map.entries[0].m_val == st);
+        treeCloneActive = 0;
+        for (unsigned bit = 0; bit < 16; ++bit) {
+            st->mode = 0x4180 ^ (1u << bit);
+            assert(!instance->IsEqual(global));
+        }
+        st->mode = 0x4180;
+        st->reference = 0xaabbccddu;
+        assert(!st->IsEqual(global));
+        st->reference = 0;
+        st->mask = 0x89abcdefu;
+        assert(!st->IsEqual(global));
+        st->mode = 0xffff;
+        st->reference = 0x11223344;
+        NiViewerStringsArray lines(0, 2);
+        instance->GetViewerStrings(&lines);
+        const auto n = lines.m_usSize;
+        assert(n >= 9 && !std::strcmp(lines.m_pBase[n-9], "--- NiStencilProperty ---"));
+        assert(!std::strcmp(lines.m_pBase[n-5], "Test Funtion = UNKNOWN!!!"));
+        assert(!std::strcmp(lines.m_pBase[n-4], "Test Fail Action = UNKNOWN!!!"));
+        assert(!std::strcmp(lines.m_pBase[n-3], "Depth Fail Action = UNKNOWN!!!"));
+        assert(!std::strcmp(lines.m_pBase[n-2], "Test Pass Action = UNKNOWN!!!"));
+        assert(!std::strcmp(lines.m_pBase[n-1], "Draw Mode = DRAW_BOTH"));
+        for (unsigned i = 0; i < n; ++i) _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[i]));
+        ControllerTrace trace;
+        st->m_spControllers = new TracedTimeController(trace, 'S');
+        st->m_spControllers->IncRefCount();
+        NiPointer<NiObject> cloned(instance->MakeClone(context));
+        auto* copy = static_cast<NiStencilProperty*>(cloned.m_pObject);
+        assert(copy != st && copy->mode == 0xffff && copy->mask == 0x89abcdefu);
+        assert(copy->reference == 0x11223344 && copy->m_spControllers == st->m_spControllers);
+        assert(map.entries[0].m_val == copy && copy->m_spControllers->m_uiRefCount == 2);
+        NiStencilProperty__SDMShutdown();
+        assert(!fnv_scene::stencil.value && global->m_uiRefCount == 1);
+    }
+    NiStream::UnregisterObjectLoader(name);
+    assert(!FnvNif::FindFactory(name) && NiRefObject::ms_lObjectCount == live);
+}
+
 void checkFogLifetime()
 {
     const auto live = NiRefObject::ms_lObjectCount;
@@ -673,7 +737,7 @@ void checkPropertyStreams()
     struct Input final : NiBinaryStream
     {
         // Group, empty name, zero extra data links, null controller, flags, test ref.
-        unsigned char bytes[34] = {0,0,0,0, 0,0,0,0, 0,0,0,0,
+        unsigned char bytes[41] = {0,0,0,0, 0,0,0,0, 0,0,0,0,
             0xff,0xff,0xff,0xff, 0x5a,0xc3,0xe1};
         unsigned available = sizeof(bytes);
         Input()
@@ -703,6 +767,51 @@ void checkPropertyStreams()
             };
         }
     };
+    for (unsigned version : {0x14010001u, 0x14010002u}) {
+        const unsigned char packed[] = {0xff,0xff,0xff,0xff, 0,0,0,0, 0xff,0xff,0xff,0xff,
+            0x47,0x5a, 0x78,0x56,0x34,0x12, 0xef,0xcd,0xab,0x89};
+        const bool legacy = version < 0x14010002;
+        Input input;
+        std::memcpy(input.bytes, packed, sizeof(packed));
+        if (legacy) {
+            input.bytes[12] = 1;
+            const unsigned fields[] = {5, 0x12345678, 0x89abcdefu, 3, 4, 4, 2};
+            std::memcpy(input.bytes + 13, fields, sizeof(fields));
+        }
+        NiPointer<NiObject> obj(NiStencilProperty_CreateObject());
+        NiStream stream;
+        stream.m_pkIstr = &input;
+        stream.m_uiNifFileVersion = version;
+        obj->LoadBinary(stream);
+        stream.m_pkIstr = nullptr;
+        assert(input.GetPosition() == (legacy ? 41 : sizeof(packed)));
+        obj->LinkObject(stream);
+        auto* st = static_cast<NiStencilProperty*>(obj.m_pObject);
+        assert(st->mode == 0x5a47 && st->reference == 0x12345678 && st->mask == 0x89abcdefu);
+        Output output;
+        NiStream save;
+        assert(obj->RegisterStreamables(save) && !obj->RegisterStreamables(save));
+        save.m_pkOstr = &output;
+        obj->SaveBinary(save);
+        save.m_pkOstr = nullptr;
+        assert(output.GetPosition() == sizeof(packed) && !std::memcmp(output.bytes, packed, sizeof(packed)));
+
+        Input shortInput;
+        std::memcpy(shortInput.bytes, input.bytes, sizeof(input.bytes));
+        shortInput.available = input.GetPosition() - 1;
+        NiStream partial;
+        partial.m_uiNifFileVersion = version;
+        partial.m_pkIstr = &shortInput;
+        NiPointer<NiObject> shortObj(NiStencilProperty_CreateObject());
+        bool truncated = false;
+        try {
+            shortObj->LoadBinary(partial);
+        } catch (const std::runtime_error&) {
+            truncated = true;
+        }
+        partial.m_pkIstr = nullptr;
+        assert(truncated && shortInput.GetPosition() == input.GetPosition() - 4);
+    }
     for (unsigned version : {0x05000015u, 0x05000016u, 0x0a000101u, 0x0a000102u}) {
         Input input;
         const float values[] = {0.75f, 0.125f, 0.25f, 0.375f};
@@ -901,6 +1010,7 @@ void checkNiObject()
     checkSceneCulling();
     checkAlphaFlags();
     checkAlphaLifetime();
+    checkStencilLifetime();
     checkFogLifetime();
     checkShaderFog();
     std::puts("Win32 BSFogProperty: scene lifetime, storage, base-only copy and viewers passed");
@@ -908,6 +1018,7 @@ void checkNiObject()
     std::puts("Win32 NiAlphaProperty: SDM, factory, shared, tree and controller clones passed");
     std::puts("Win32 NiAlphaProperty: 16 flag bits, blending, testing, sorting and threshold isolation passed");
     checkPropertyStreams();
+    std::puts("Win32 NiStencilProperty: SDM, slot 4, clones, viewer, legacy and packed stream bytes passed");
     checkOrderedStream();
     checkFadeViewer();
     std::puts("Win32 scene viewers: typed nodes, transformed bounds, fade flags and BSX dispatch passed");

@@ -3,17 +3,20 @@ from build_x64 import ROOT
 from test_x86_actor_stop import source
 from test_x86_pair_map import check
 from x86_curve_owners import definition
-from x86_scene_defaults import CULLING, SHADE, STENCIL
+from x86_scene_defaults import CULLING, SHADE, STENCIL_CTOR
 
 
 def run():
     parent = (ROOT / 'tools/x64/fnv_native_niobjectnet.inl').read_text(encoding='latin1')
+    stencil = (ROOT / 'tools/x64/fnv_win32_stencil.inl').read_text(encoding='latin1')
     check('property_init', '\n'.join([
         LAYOUT,
         definition(parent, 'NiObjectNET::NiObjectNET()'),
         definition(source(CULLING), 'void __cdecl CreateCullingProperty()'),
         definition(source(SHADE), 'void __cdecl NiShadeProperty__SDMInit()'),
-        definition(source(STENCIL), 'void* __cdecl NiStencilProperty_CreateObject()'),
+        definition(source(STENCIL_CTOR), 'NiStencilProperty::NiStencilProperty()'),
+        definition(stencil, 'static NiStencilProperty* NewStencilProperty()'),
+        definition(stencil, 'NiObject* __cdecl NiStencilProperty_CreateObject()'),
         TEST,
     ]))
 
@@ -25,7 +28,7 @@ LAYOUT = r'''
 alignas(16) unsigned char buffer[0x40];
 bool fail;
 unsigned used;
-int DAT_0109f68c, DAT_0109e274, DAT_0101e07c;
+int DAT_0109f68c, DAT_0109e274;
 
 struct NiMemObject {
     static void* operator new(size_t n) {
@@ -37,17 +40,18 @@ struct NiMemObject {
 };
 using BSFadeNode = NiMemObject;
 struct NiObjectNET : NiMemObject {
-    void* table;
+    void* table = nullptr;
     unsigned references = 0;
     const char* name = nullptr;
     void *m_spControllers, *m_ppkExtra;
     unsigned short m_usExtraDataSize, m_usMaxSize;
     NiObjectNET();
 };
-struct NiProperty : NiObjectNET { NiProperty() = delete; };
+using NiObject = NiObjectNET;
+struct NiProperty : NiObjectNET {};
 struct NiCullingProperty : NiProperty { unsigned short m_uFlags; };
 struct NiShadeProperty : NiProperty { unsigned short m_uFlags; int iShaderPropertyType; };
-struct NiStencilProperty : NiProperty { unsigned short mode; unsigned flags, mask; };
+struct NiStencilProperty : NiProperty { NiStencilProperty(); unsigned short mode; unsigned reference, mask; };
 namespace fnv_scene {
 struct Record {
     NiProperty* value;
@@ -80,8 +84,8 @@ int main() {
         inspect(0x20, s, &DAT_0109e274);
         if (s) assert(s->iShaderPropertyType == -1 && s->m_uFlags == 1);
         auto* t = static_cast<NiStencilProperty*>(NiStencilProperty_CreateObject());
-        inspect(0x24, t, &DAT_0101e07c);
-        if (t) assert(t->mode == 0x4180 && !t->flags && t->mask == 0xffffffff);
+        inspect(0x24, t, nullptr);  // Nonvirtual probe; real vtable exercised in the scene test.
+        if (t) assert(t->mode == 0x4180 && !t->reference && t->mask == 0xffffffff);
     }
 }
 '''

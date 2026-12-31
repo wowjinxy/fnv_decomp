@@ -29,7 +29,7 @@ def sky_settings(text, path):
     # 00877800 reads the option before obtaining the manager. The stdcall
     # setter does not use ECX. 0087781A samples the option again for stencil.
     return block(text, '    ((ISM2*)BSShaderManager_GetImageSpaceManager())->',
-                 '        auto* obj = new ::FUN_0049ec80;', '''    const bool useSunbeams = *::g_011deadc.Bool();
+                 '        auto* obj = new ::NiStencilProperty;', '''    const bool useSunbeams = *::g_011deadc.Bool();
     ::ImageSpaceManager::BSShaderManager_GetImageSpaceManager();
     ::ImageSpaceManager_SetUseSunbeams(useSunbeams);
     if (*::g_011deadc.Bool())

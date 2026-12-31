@@ -16055,3 +16055,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: NiStencilProperty shared default and
   stream factory, checking its legacy version branch first.
   Link log SHA256: 73fc71fed302843a05587a1a3c55380255fa413a5b77dac8b77823f8e8706ce0.
+
+### 2026-12-30: Win32 native stencil property and loader (vap217)
+
+* 0101E07C: register the A6F410 factory with its NiObject* result,
+  share the 49EC80 class with sky, water and the A6F450 owned default.
+  The three paths start at 4180 / 0 / FFFFFFFF. Keep slot 4 separate
+  from the type codes outside the scene array; remove the retail table
+  writes. Native 011F4A0C points to NiProperty, not a name placeholder.
+* Compared the compiled slots 18-24 and 35 to the PC. Inherit the two
+  NiObjectNET jumps, register self without controllers, otherwise copy
+  via A5D7A0 -> A5C290. Preserve the A6F7D0 "Test Funtion" spelling.
+  Legacy NIF (<14010002) consumes 1+7*4 bytes after the parent; modern
+  reads/writes 2+4+4. Scene test covered factory lookup and removal, SDM,
+  slot 4, both clone paths, equality, viewers, truncated inputs and exact
+  22-byte saves. Stencil lifetime, property init, scene state and sky
+  settings passed /Od and /O2; menu/scene passed default and /O2.
+* 10 units compiled. BSShader, eight libraries and combined probes had
+  identical missing sets, no duplicates; Gamebryo 14 clean. CRT tests,
+  124 typed RTTI records and both 3020-input sets passed verification.
+* Strict vs vap216c: 109,219 -> 109,209 missing (-10, none added),
+  137,244 mentions, zero duplicates. Startup 506 -> 504 (-2, none
+  added). Still LNK1120. Next: verify NiDefaultAVObjectPalette map,
+  stream, traversal and clone ownership before registering its loader.
+  Link log SHA256: 492ddef236f15f86744f1261f9440838974c3594a253e00cd22529f469f09b55.
