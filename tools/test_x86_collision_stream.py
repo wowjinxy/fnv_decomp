@@ -143,6 +143,7 @@ def box_sweeps():
     cap = source(COLLISION + 'niboxcapsuleintersector.cpp')
     ball = source(COLLISION + 'niboxsphereintersector.cpp')
     slot, = (l for l in source(OWNER).splitlines() if 'a[6] =' in l and 'BoxSphere' in l)
+    find, = (l for l in source(OWNER).splitlines() if 'b[7] =' in l and 'FindBoxBox' in l)
     return '\n'.join([
         method(solver, 'float __cdecl FnvCollision::PointBox('),
         solver[solver.index('static inline float& S00eb50f0_At'):solver.index('class PortPoint\n')],
@@ -152,6 +153,10 @@ def box_sweeps():
         ball[ball.index('struct FUN_00eb3ca0_cls\n'):ball.index('static __forceinline NiPoint3 AddInitial(')],
         'void installBox(FnvCollision::Callback* a) { using PFN = FnvCollision::Callback;',
         slot, 'FnvCollision::tables.test = a; }',
+        '#include <float.h>',
+        box[box.index('static NiPoint3 BoxDelta('):box.index('bool __cdecl FnvCollision::BoxBox(')],
+        'void installBoxFind(FnvCollision::Callback* b) { using PFN = FnvCollision::Callback;',
+        find, 'FnvCollision::tables.find = b; }',
     ])
 
 

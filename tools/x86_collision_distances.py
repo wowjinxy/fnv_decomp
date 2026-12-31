@@ -1,7 +1,7 @@
 """Win32 E9F620/E9F760: native segment inputs and closest-point outputs."""
 from x86_doors import block, edit
 from x86_collision_tables import COLLISION, OWNER
-from x86_collision_boxes import box_projection, box_query, box_solvers
+from x86_collision_boxes import box_contact, box_projection, box_query, box_solvers
 
 HEADER = '#include "fnv_win32_collision_distances.h"\n'
 
@@ -142,7 +142,7 @@ def triangle_capsule(text):
 
 def collision_distances(text, path):
     if path == COLLISION + 'niboxbv.cpp':
-        return box_projection(text)
+        return box_contact(box_projection(text))
     if path == COLLISION + 'niboxcapsuleintersector.cpp':
         return box_query(text, True)
     if path == COLLISION + 'niboxsphereintersector.cpp':

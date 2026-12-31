@@ -89,3 +89,49 @@ def box_query(text, capsule):
     text = edit(text, 'GetSqrDistanceToOrientedBox(&vecSum.x, &blkAccum.center.x, &m_44, &m_48, &m_4c) * m_40 - DAT_01012070',
                 'static_cast<double>(FnvCollision::PointBox(&vecSum, &blkAccum, &m_44, &m_48, &m_4c)) * m_40 - 1.0')
     return text + '\nstatic_assert(offsetof(FUN_00eb3ca0_cls, m_pBlk) == 0x38 && offsetof(FUN_00eb3ca0_cls, m_4c) == 0x4c);\n'
+
+
+def box_contact(text):
+    """EA7D40: retain the fifteen separation axes and the original tie rules."""
+    i = text.index('class SweepPoint\n')
+    j = text.index('// @fnv 0x00ea7d40', i)
+    k = text.index('\n}', text.index('bool __cdecl NiBoxBV_BoxBoxFindIntersect(', j)) + 2
+    assert text[i:k].count('// @fnv ') == 1
+    body = text[j:k].replace('SweepPoint', 'NiPoint3').replace('SweepBox', 'NiBox')
+    body = body.replace('.GetNavMeshData()', '.center').replace('.GetExtents()', '.extents')
+    body = body.replace('.GetAxes()', '.axes').replace('.DotProduct(', '.Dot(')
+    for n in range(3):
+        body = body.replace(f'.GetAxis({n})', f'.axes[{n}]')
+    body = edit(body, '[k]', '.components[k]', 66)
+    body = edit(body, 'kV1.SubtractIntoVector(kV0)', 'BoxDelta(kV1, kV0)')
+    body = edit(body, 'b1.center.SubtractIntoVector(b0.center)', 'BoxDelta(b1.center, b0.center)')
+    body = edit(body, 'kIntrPt.SubtractIntoVector(b0.center)', 'BoxDelta(kIntrPt, b0.center)')
+    body = edit(body, 'FUN_004a3760(0.5f, b0.center.FUN_00439e90(b1.center))',
+                'Add(b0.center, b1.center) * 0.5f')
+    for t, count in (('fTime', 1), ('fIntrTime', 9)):
+        body = edit(body, f'vRelPos0.FUN_00439e90(FUN_004a3760({t}, W))',
+                    f'Add(vRelPos0, W * {t})', count)
+    body = edit(body, '.FUN_004b3800(', '.Cross(', 18)
+    body = edit(body, 'kNormal0.FUN_004a7290()', 'kNormal0.Dot(kNormal0)')
+    body = edit(body, 'kNormal0.Unitize_004a0c10();', 'kNormal0.Unitize();')
+    body = edit(body, 'DAT_0104da4c', 'FLT_EPSILON', 2)
+    body = edit(body, 'fIntrTime, kIntrPt);', '&fIntrTime, &kIntrPt);', 11)
+    # EA7730 always receives the hit time by address. Preserve reversed
+    # order in the A-axis case and normal order in the other ten calls.
+    helper = '''static NiPoint3 BoxDelta(const NiPoint3& a, const NiPoint3& b)
+{
+    return NiPoint3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+'''
+    adapter = '''
+bool __cdecl FnvCollision::FindBoxBox(float duration, void* a, void* v, void* b, void* w,
+    float* time, void* point, bool normals, void* n0, void* n1)
+{
+    return NiBoxBV_BoxBoxFindIntersect(duration,
+        static_cast<NiBoxBV*>(a)->m_kBox, *static_cast<NiPoint3*>(v),
+        static_cast<NiBoxBV*>(b)->m_kBox, *static_cast<NiPoint3*>(w),
+        *time, *static_cast<NiPoint3*>(point), normals,
+        *static_cast<NiPoint3*>(n0), *static_cast<NiPoint3*>(n1));
+}'''
+    return text[:i] + helper + text[text.index('inline float NiAbs(', i):text.index(
+        'void __cdecl ClampPositionToBoxes(', i)] + body + adapter + text[k:]

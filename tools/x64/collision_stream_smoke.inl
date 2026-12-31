@@ -182,6 +182,38 @@ void checkBoxSweeps()
     tables.test = nullptr;
 }
 
+void checkBoxContact()
+{
+    using namespace FnvCollision;
+    Callback entries[36]{};
+    installBoxFind(entries);
+    NiBoxBV a, b;
+    NiPoint3 dx(1,0,0), left(-1,0,0), point(7,8,9), n0(4,5,6), n1(3,2,1);
+    float time = -1;
+    auto hit = [&](float duration, bool normals) {
+        return DispatchPairHandler(duration,&a,&dx,&b,&left,&time,&point,normals,&n0,&n1);
+    };
+    b.m_kBox.center.x = 4;
+    assert(!hit(.99f,true) && time == 0 && point.x == 7 && n0.x == 4 && n1.x == 3);
+    assert(hit(1,false) && time == 1 && point.x == 2 && point.y == 0 && point.z == 0);
+    assert(n0.x == 4 && n1.x == 3);
+    assert(hit(2,true) && time == 1 && point.x == 2 && n0.x == 1 && n1.x == -1);
+    b.m_kBox.center.x = -4;
+    assert(!hit(1,true) && time == 0 && point.x == 2);
+    b.m_kBox.center.x = 0;
+    assert(hit(0,true) && time == 0 && point.x == 0 && n0.x == 1 && n1.x == -1);
+    b.m_kBox.center = NiPoint3(0,.75f,1);
+    assert(hit(0,true) && point.y == .375f && point.z == .5f);
+    assert(std::fabs(n0.y - .6f) < .00001f && std::fabs(n1.z + .8f) < .00001f);
+    // Local Y axes exchanged with X. Same world-space separation.
+    b.m_kBox.axes[0] = NiPoint3(0,1,0);
+    b.m_kBox.axes[1] = left;
+    b.m_kBox.center = NiPoint3(5,0,0);
+    b.m_kBox.extents[1] = 2;
+    assert(hit(1,true) && time == 1 && point.x == 2 && n0.x == 1);
+    tables.find = nullptr;
+}
+
 void checkCapsulePairs()
 {
     using namespace FnvCollision;
@@ -279,6 +311,7 @@ int main()
     checkSphereContact();
     checkHalfContacts();
     checkBoxSweeps();
+    checkBoxContact();
     checkCapsulePairs();
     checkTriangleSweeps();
     // Only the real stream's I/O fields are used. Use the header offsets;

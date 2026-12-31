@@ -18271,3 +18271,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 318 -> 317. No increases, new names or duplicates.
   Not linked. Next EA7D40 and its 11 calls to EA7730.
   Link log SHA256: fac336fa7620cec2123a15cebcd85dedfbd0b6fb13b7c81eb7c4eb3ba728cb70.
+
+### 2026-12-31: Win32 box/box contact and projection (vap349)
+
+* E98FF0 find[7] now reaches EA7D40, preserving fifteen separation
+  tests, axis ties, normal threshold (0104DA4C), unit X fallback and
+  the order of the eleven EA7730 clamps. COFF shows all eleven calls,
+  one Unitize, and a single registration relocation change. No imports
+  of the 17 retired definitions from other objects.
+* Od/O2 collision_stream passed misses, exact duration, moving boxes,
+  rotated axes, disabled normal output, coincident centers and non-unit
+  overlap. Also pairs, contacts, tables, triangles and CRT 10926/6925/4001
+  passed. 14 rebuilt. Gamebryo14 clean; Bethesda8 5,049/0, combined
+  4,941/0. No archive inputs changed.
+* Strict 3,020 objects: 106,951 -> 106,948 names, 134,277 -> 134,274
+  mentions, startup 317 -> 316. No new names, increases or duplicates.
+  Not linked. E98FF0 still needs test[8], find[6,8,12,14] and
+  triangleFind[0,2]. Next: EAE7A0, EB3830 and EB5CE0.
+  Link log SHA256: c24675b06278d0720f39fdb30a733bf5ced2d48b65691c92147f2a6becf7eb26.
