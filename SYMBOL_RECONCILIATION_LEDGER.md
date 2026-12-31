@@ -17921,3 +17921,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates unchanged. No linked game yet. Next: NiAlphaController loader
   at A56B30 and its NiMaterialProperty target check.
   Link log SHA256: 40da64e2d6de0bf8819706ca069c86daad676b53b2e8cc04ee705c7d84760c1c.
+
+### 2026-12-31: Win32 alpha controller loader (vap333)
+
+* 00A2D8AD now registers the concrete 00A56B30 loader, without the retail
+  method table. Checked table 0109A76C slots 2, 18-24, 37, 58 and 59.
+  00A56A00 uses the same +D4 / +9C interpolator calls and +44 revision /
+  +3C alpha writes. 00BC3050 checks the candidate's material chain.
+  Slot 44 (00A38DF0) remains an unresolved inherited declaration; this
+  loader check does not establish working in-game animation.
+* 00FB54A0 / 00FB5BD0 own the alpha and material identities. The two casts
+  in 006056F0 get property 2 before checking 011F4A5C. The fence at
+  00B9FBA0 passes null data to 00A74480. This resolves to the typed shape
+  constructor in 1557 in the full link, outside the smaller library set.
+* Rebuilt 26 entries, BSShader and NiObject. All 255 Bethesda combinations
+  duplicate-free. Eight 5,052 -> 5,049; combined 4,945 -> 4,941; 14-provider
+  Gamebryo 0/0. CRT 10,926 owners, 6,925 relocations and 4,001 outputs.
+  /Od and /O2: alpha loader, material and material startup, triangle objects,
+  frustum, float slots/interpolation, animation factories, sequence,
+  visibility and clone tests passed with isolated peers.
+* Strict Win32: 107,237 -> 107,219 missing (-18, none added), 134,586 ->
+  134,567 mentions, zero duplicates. Six-step startup 342 -> 341, removing
+  ?CreateFloatInterpController@@YAXXZ. Game still unlinked. Next: check
+  NiFlipController and NiLightDimmerController loader identities.
+  Link log SHA256: 6d508a87afc76ced663d78d24a7586366cf29fdb3821f311a7a578ca8f73e2b2.

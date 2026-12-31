@@ -9,16 +9,20 @@
 #include "NiColor.h"
 #include "fnv_color_values.inl"
 #include "fnv_shade_rgb.h"
+#include "NiRTTI.h"
 
 class NiProperty {
     unsigned char bytes[0x14];
 public:
     virtual ~NiProperty() = default;
+    virtual const NiRTTI* GetRTTI() const = 0;
 };
 static_assert(sizeof(NiProperty) == 0x18);
 #include "material_fixture.h"
 #include "fnv_material_updates.inl"
 
+NiRTTI::NiRTTI(const char* name, const NiRTTI* base) : m_pcName(name), m_pkBaseRTTI(base) {}
+const NiRTTI NiMaterialProperty::ms_RTTI("NiMaterialProperty", nullptr);
 NiColor::NiColor() : r(0), g(0), b(0) {}
 NiMaterialProperty::NiMaterialProperty() = default;
 void NiMaterialProperty::LoadBinary(NiStream&) { assert(false); }
@@ -145,6 +149,7 @@ int main()
     CheckLightEquality();
     CheckComparison();
     NiMaterialProperty m;
+    assert(m.GetRTTI() == &NiMaterialProperty::ms_RTTI);
     unsigned char* bytes = reinterpret_cast<unsigned char*>(&m);
     std::memset(bytes + 0x18, 0x5a, 0x34);
     m.m_uiRevID = std::numeric_limits<unsigned>::max();
