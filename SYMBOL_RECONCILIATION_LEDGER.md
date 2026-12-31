@@ -16594,3 +16594,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: distinguish inherited AV, node and derived clone
   targets before resolving the shared slot on the startup frontier.
   Link log SHA256: b000d6d792cca95f2560b8c3f405257144f3ae2fe8f5fef231e95b84526ba0ad.
+
+### 2026-12-30: Win32 BSOrderedNode factory (vap242)
+
+* PC BC2CB0 -> BC2BD0 -> C5F570, FBAA00 and table 010BA730:
+  allocate 0xC0 with the BSNiNode parent, empty sphere at +AC and
+  dynamic flag at +BC. BC2E00 -> BC2C50 copies the bound even when
+  BC2D20 ignores it. Reuse the existing parent and NiNode link and
+  registration slots (A9A730 jump / B4DEF0 bool wrapper). Checked
+  compiled slots 0, 2, 18-24, 53 and 64. No original table needed.
+* Five units built. Menu/scene and four-value tests /Od and /O2
+  passed including registered creation, clone map, dynamic vs static
+  comparison, versioned streams and viewer. No render test. CRT,
+  139 typed descriptors and independent Gamebryo passed. BSShader
+  rebuilt (106 objects); all 255 combinations duplicate-free.
+  Eight / 22 libraries: 5,091 / 4,984 (+4 each). Three names retired,
+  seven new library dependencies all provided in the full game by
+  1060 (descriptor, RTTI, dtor), 2771 (skin reparent, copy, clone)
+  and fnv_native_scene_stream (NiNode::RemoveObject).
+* Full strict 3,020 inputs: 108,780 -> 108,770 unresolved, 136,699 ->
+  136,687 mentions. Startup 486 -> 485 (BSOrderedNode_CreateObject).
+  No new names or duplicates; still LNK1120. Continue the derived
+  scene clone audit (clear-Z and face nodes) before the AV fallback.
+  Link log SHA256: 34d647f890d8198d2c09cf0849ff851f59a7e169be7b78a5f13f2aa1c86d76af.

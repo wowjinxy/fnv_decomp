@@ -1148,6 +1148,33 @@ void checkNiObject()
     checkPropertyStreams();
     std::puts("Win32 NiStencilProperty: SDM, slot 4, clones, viewer, legacy and packed stream bytes passed");
     checkOrderedStream();
+    const char* ordered = "BSOrderedNode";
+    assert(!FnvNif::FindFactory(ordered));
+    assert(!NiStream::RegisterObjectLoader(ordered, BSOrderedNode_CreateObject));
+    auto createOrdered = FnvNif::FindFactory(ordered);
+    assert(createOrdered == BSOrderedNode_CreateObject);
+    for (bool useStatic : {false, true}) {
+        NiPointer<NiObject> owner(createOrdered());
+        auto* node = static_cast<BSOrderedNode*>(owner.m_pObject);
+        assert(node->GetRTTI()->m_pkBaseRTTI == &cellBSNodeType);
+        assert(!node->staticBound && FnvScene::EqualFour(node->bound, NiSphere{}));
+        node->bound = {1, 2, 3, 4};
+        node->staticBound = useStatic;
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> clone(owner->MakeClone(context));
+        auto* copy = static_cast<BSOrderedNode*>(clone.m_pObject);
+        assert(copy != node && map.assigned == 1 && map.entries[0].m_val == copy);
+        assert(copy->GetRTTI() == node->GetRTTI() && copy->staticBound == useStatic);
+        assert(FnvScene::EqualFour(copy->bound, node->bound) && owner->IsEqual(copy));
+        copy->bound.y = -7;
+        assert(owner->IsEqual(copy) == !useStatic);
+        copy->staticBound = !useStatic;
+        assert(!owner->IsEqual(copy));
+    }
+    NiStream::UnregisterObjectLoader(ordered);
+    assert(!FnvNif::FindFactory(ordered));
+    std::puts("Win32 BSOrderedNode: factory, parent, dynamic/static clone and comparison passed");
     checkFadeViewer();
     std::puts("Win32 scene viewers: typed nodes, transformed bounds, fade flags and BSX dispatch passed");
     std::puts("Win32 BSOrderedNode: versioned load, exact save bytes and truncation passed");

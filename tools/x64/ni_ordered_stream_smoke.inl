@@ -1,9 +1,11 @@
-// The shader unit also depends on the renderer. Compile just the stream and
-// viewer overrides here; the scene library supplies NiNode and NiSphere.
+// Leave the renderer and skin traversal out of the isolated node check.
 #include "BSOrderedNode.h"
 #include "fnv_native_stream_bytes.h"
+#include "ordered_parent.inl"
+#include "fnv_win32_ordered_node.inl"
 #include "ordered_stream_bodies.inl"
 
+void BSNiNode::ReparentSkinInstances(NiNode*, NiNode*) { std::abort(); }
 void BSOrderedNode::OnVisible(NiCullingProcess&) { std::abort(); }
 
 namespace {
@@ -82,7 +84,7 @@ void checkOrderedStream()
             const unsigned size = input.record(version, flag);
             assert(size == (version == 23 ? 98u : version < 28 ? 99u : 101u));
             const bool expectedFlag = version <= 23 || flag;
-            BSOrderedNode node(0);
+            BSOrderedNode node;
             node.staticBound = !expectedFlag;
             NiObject& object = node;
             NiStream load;
@@ -113,7 +115,7 @@ void checkOrderedStream()
         OrderedStreamIO input;
         input.record(34, false);
         input.limit = limit;
-        BSOrderedNode node(0);
+        BSOrderedNode node;
         NiStream load;
         load.m_uiNifFileVersion = 0x14020007;
         load.m_BSStreamHeader.uiVersion = 34;
@@ -132,7 +134,7 @@ void checkOrderedStream()
 
 void checkOrderedViewer()
 {
-    BSOrderedNode node(0);
+    BSOrderedNode node;
     node.bound.m_kCenter = 2;
     node.bound.y = 3;
     node.bound.z = 4;

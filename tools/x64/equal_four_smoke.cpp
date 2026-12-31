@@ -20,6 +20,11 @@ struct NiBSPNode : NiNode {
     struct { float x, y, z, m_fConstant; } m_kModelPlane;
     bool IsEqual(NiObject*) const;
 };
+struct BSOrderedNode : NiNode {
+    NiSphere bound;
+    bool staticBound;
+    bool IsEqual(NiObject*) const;
+};
 struct NiQuaternionInterpolator {
     unsigned char bytes[12];
     NiQuaternion m_kQuaternionValue;
@@ -140,19 +145,19 @@ int main()
     assert(NiBezRotKey_Equal(&a, &b));
 
     NiBSPNode left{}, right{};
-    FUN_00bc2d20_cls u{}, v{};
-    assert(!left.IsEqual(&right) && !u.BSOrderedNode_IsEqual(&v));
+    BSOrderedNode u{}, v{};
+    assert(!left.IsEqual(&right) && !u.IsEqual(&v));
     parent = true;
     assert(left.IsEqual(&right));
     right.m_kModelPlane.m_fConstant = 1;
     assert(!left.IsEqual(&right));
-    v.m_ac[3] = 2;
-    assert(u.BSOrderedNode_IsEqual(&v));
-    v.m_bc = 1;
-    assert(!u.BSOrderedNode_IsEqual(&v));
-    u.m_bc = 1;
-    assert(!u.BSOrderedNode_IsEqual(&v));
-    u.m_ac[3] = 2;
-    assert(u.BSOrderedNode_IsEqual(&v));
+    v.bound.m_fRadius = 2;
+    assert(u.IsEqual(&v));
+    v.staticBound = true;
+    assert(!u.IsEqual(&v));
+    u.staticBound = true;
+    assert(!u.IsEqual(&v));
+    u.bound.m_fRadius = 2;
+    assert(u.IsEqual(&v));
     puts("Win32 rotation keys, invalid pose, model plane and optional ordered bound passed");
 }

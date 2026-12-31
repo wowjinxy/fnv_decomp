@@ -32,6 +32,7 @@ OWNERS = {
         ('012043e4', 'BSNodeReferences', 'NiObject', None),
     ),
     'global_object_initializers_o2': (
+        ('01201f84', 'BSOrderedNode', 'BSNiNode', 'BSOrderedNode_ms_RTTI'),
         ('011f4884', 'NiGeometryData', 'NiObject', None),
         ('011f5ef0', 'NiParticlesData', 'NiGeometryData', None),
         ('011f5f0c', 'NiParticleMeshesData', 'NiParticlesData', 'NiParticleMeshesData_ms_RTTI'),

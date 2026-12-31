@@ -45,7 +45,7 @@ def run():
         excerpt(keys, 'bool NiBezRotKey_Equal(', 'key1->intermediate);\n}'),
         excerpt(keys, 'bool BezRotKeyEqual(', 'kB.controls[1]);\n}'),
         excerpt(keys, 'bool Object_ForwardCall_00a2d680(', '\n}'),
-        excerpt('src/staging/blk_00bc0000_o2.cpp', 'struct FUN_00bc2d20_cls\n', 'return ok;\n}'),
+        excerpt('tools/x64/fnv_win32_ordered_node.inl', 'bool BSOrderedNode::IsEqual(', '\n}'),
         excerpt('tools/x64/fnv_win32_bsp_node.inl', 'bool NiBSPNode::IsEqual(', '\n}'),
     ]
     cl, env = find_msvc('x86')

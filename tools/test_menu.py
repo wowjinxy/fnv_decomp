@@ -274,6 +274,17 @@ def run(build, out, *, niobject=None):
             + method(face, 'NiAlphaProperty* __cdecl BSFaceGenManager_GetHairTeethAlphaProperty(')
             + '\n}\n',
             encoding='latin1')
+        # The ordered-node factory shares the cell descriptor and parent copy
+        # with range nodes. Avoid pulling the rendering or physics units in.
+        parent = (support / 'fnv_win32_range_clone.inl').read_text()
+        cells = (support / 'fnv_native_cell_bounds.inl').read_text()
+        (out / 'ordered_parent.inl').write_text('\n'.join((
+            next(line for line in cells.splitlines() if line.startswith('extern const NiRTTI cellBSNodeType(')),
+            'BSNiNode::~BSNiNode() = default;',
+            definition(cells, 'const NiRTTI* BSNiNode::GetRTTI()'),
+            definition(parent, 'void BSNiNode::CopyMemberData('),
+            definition(parent, 'NiObject* BSNiNode::MakeClone('),
+        )), encoding='latin1')
         (out / 'ordered_stream_bodies.inl').write_text(selected_bodies(sources, {
             'src/bsshader/bsorderednode.cpp': [
                 'void BSOrderedNode::LoadBinary(', 'void BSOrderedNode::SaveBinary(',
