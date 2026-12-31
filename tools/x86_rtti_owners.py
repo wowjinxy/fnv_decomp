@@ -14,6 +14,8 @@ OWNERS = {
         ('01202de0', 'BSXFlags', 'NiIntegerExtraData', None),
         ('01202df8', 'BSTempNodeManager', 'NiNode', None),
         ('01202e00', 'BSTempNode', 'NiNode', None),
+        ('01202e0c', 'BSRangeNode', 'BSNiNode', None),
+        ('01202e84', 'BSDebrisNode', 'BSRangeNode', None),
         ('01202e74', 'BSMultiBoundNode', 'BSNiNode', None),
         ('012030c0', 'BSMultiBoundShape', 'NiObject', None),
         ('01203108', 'BSMultiBoundSphere', 'BSMultiBoundShape', None),

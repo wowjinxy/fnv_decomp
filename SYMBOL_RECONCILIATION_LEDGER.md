@@ -16011,3 +16011,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,298 mentions, zero duplicates. Startup 520 -> 512 (-8, none
   added). Still LNK1120. Next: range-node RTTI and construction.
   Link log SHA256: 0720bf3747c979f5e6f8599f3cd4bb5d1c38b6c09e9f86e9d98f182530a28516.
+
+### 2026-12-30: Win32 BSNiNode, range and debris clone chain (vap215b)
+
+* 010C31A4/010C1B2C/010C1FC4: checked compiled slots 2, 18, 24,
+  47 and 64, plus 65 on range and debris. FBBAE0/FBBBF0 attach
+  BSRangeNode and BSDebrisNode to the shared BSNiNode chain.
+* C5F5A0 recurses through the original receiver, using slots 3 and
+  6 to find a child node or geometry. Only update the borrowed parent
+  at skin +10. C5FAC0 refreshes bounds; C451B0 copies both limits
+  and evaluates the source level instead. Debris adds its own title.
+* Facegen 663BF7 -> 663C30 -> A5DC80 invokes the existing class-typed
+  node copy. A first pass left a renamed copy dependency; now use the
+  actual body and 6E5CC0 release-before-retain order at +AC. Facegen
+  allocation and construction are separate unresolved dependencies.
+* Five units rebuilt. /Od + /O2 isolated range, clone and face copy
+  tests passed, including sparse traversal, borrowed root, distinct
+  types, map forwarding, null/self/replace and omitted bytes. Verified
+  121 descriptors, CRT, 14-provider Gamebryo and both link input sets.
+* Strict vs vap214: 109,254 -> 109,238 missing (-16, none added),
+  137,280 mentions, zero duplicates. Startup 512 -> 508 (-4, none
+  added). Still LNK1120. Next: BSBlastNode and BSDamageStage loaders.
+  Link log SHA256: d4b8c2890a3ccbcd485027d7247f057647f4cb1a6f98b6790d59ca1a1a555b02.

@@ -8,8 +8,14 @@
 
 void AppendNativeViewerTitle(NiViewerStringsArray*, const NiRTTI&);
 
+#if defined(_M_IX86)
+// 01204380 is shared by the multibound and range-node hierarchies.
+extern const NiRTTI cellBSNodeType("BSNiNode", &NiNode::ms_kRTTI);
+#endif
 namespace {
+#if !defined(_M_IX86)
 const NiRTTI cellBSNodeType("BSNiNode", &NiNode::ms_kRTTI);
+#endif
 const NiRTTI cellBoundNodeType("BSMultiBoundNode", &cellBSNodeType);
 const NiRTTI cellBoundType("BSMultiBound", &NiObject::ms_RTTI);
 const NiRTTI cellShapeType("BSMultiBoundShape", &NiObject::ms_RTTI);
