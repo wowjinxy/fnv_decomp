@@ -58,7 +58,55 @@ void NiSkinInstance::SetBone(unsigned int uiIndex, NiAVObject* pkBone)
 
 
 def skin_bones(text, path):
+    # A86530's full inverse (8B42E0) and product (62C250) use these
+    # by-value forms. Keep the original explicit output ABIs intact.
+    if path == 'src/fallout_shared/bgsdecalmanager.cpp':
+        return text + '''
+// 004A0BD0: negate xyz without modifying the source.
+NiPoint3 NiPoint3::GetNegatedVector() const
+{
+    NiPoint3 result;
+    result.Set(-x, -y, -z);
+    return result;
+}
+NiPoint3 NiPoint3::GetNegatedVector()
+{
+    return static_cast<const NiPoint3&>(*this).GetNegatedVector();
+}
+'''
+    if path == 'src/gamebryo2.2/corelibs/nianimation/niposdata_h_unit.cpp':
+        return text + '''
+NiPoint3 NiPosData::ComputePositionAtTime(float scale, const NiPoint3& point)
+{
+    NiPoint3 result;
+    ComputePositionAtTime(&result, scale, &point);
+    return result;
+}
+'''
+    if path == 'src/gamebryo2.2/corelibs/nimain/niskindata.cpp':
+        return text + '\n#include "fnv_win32_skin_bounds.inl"\n'
+    if path == 'src/gamebryo2.2/corelibs/nimain/niscreenloddata.cpp':
+        return block(text, '// @fnv 0x00a86530', 'struct FUN_00a95cb0_shell', '')
+    if path == 'include/NiScreenLODData.h':
+        return block(text, '    void UpdateScreenBound(NiBound& bound);', '    int ClampToLODCount(', '')
+    if path == 'src/gamebryo2.2/corelibs/nimain/nigeometry.cpp':
+        text = edit(text, '#include "../../../../include/NiScreenLODData.h"', '#include "NiSkinInstance.h"')
+        return edit(text, '((NiScreenLODData*)m_spSkinInstance.m_pObject)->UpdateScreenBound((NiLODNode*)m_kWorldBound);',
+                    'm_spSkinInstance.m_pObject->UpdateModelBound(*reinterpret_cast<NiBound*>(m_kWorldBound));')
+    if path == 'src/staging/blk_00a60000_o2.cpp':
+        return block(text, 'struct S_00a7fea0_Class', 'inline void NiTexture::DecRefCount()',
+                     '''#include "NiBound.h"
+// @fnv 0x00a7fea0
+void NiBound::TransformPoint(const NiTransform& transform)
+{
+    // PC A7FDD0 computes the entire new center before writing it.
+    Update(*this, transform);
+}
+
+''')
     if path == HEADER:
+        text = edit(text, '    NiSkinData* GetSkinData();',
+                    '    NiSkinData* GetSkinData();\n    void UpdateModelBound(class NiBound&);')
         text = block(text, '    NiSkinPartition* NiObjectNET_GetControllers();\n',
                      '    FaceObject** FUN_00825c00();\n', '    void SetSkinPartition(NiSkinPartition*);\n')
         text = edit(text, '    FaceObject* GetControllers() const;\n', '')

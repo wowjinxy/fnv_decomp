@@ -16171,3 +16171,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: NiScreenLODData factory; A86530 in
   the same unit works on skin bones, not screen proportions.
   Link log SHA256: 434311e122b50577cefe86cc58131c4ab0580322c9578846221dd5a75550f77a.
+
+### 2026-12-30: Win32 skin bounds split from screen LOD (vap222)
+
+* PC A807AE calls A86530 on the skin instance, not NiScreenLODData.
+  The typed implementation uses 0x4C bone records and the sphere at
+  +34. The first transform is full; subsequent unit-scale transforms
+  only translate. Merge in bone order, then apply skin * inverse(root)
+  via 8B42E0 and 62C250. A807BA still applies geometry world afterward.
+* A7FEA0 uses the alias-safe A7FDD0 formula (including signed radius).
+  Connect the by-value 4A0BD0 and 4A3760 negation and scalar product,
+  retaining explicit output forms. COFF confirms both transform calls
+  and the separate geometry step. Checked the twelve caller units.
+* Twenty units compiled. Win32 /Od and /O2 skin bounds, borrowed
+  bones, partition ownership and bound setters passed; covered rotated
+  unit scale, full inverse vs transpose, signed zero and negative scale.
+  Gamebryo 14, 127 descriptors, CRT and both 3020-input sets passed.
+* Strict vs vap221: 109,114 -> 109,107 missing (-7, none added),
+  137,087 mentions, zero duplicates. Startup unchanged at 498.
+  Still LNK1120. Next: 00A95F20, the real NiScreenLODData loader.
+  Link log SHA256: eda642c73bd80042df1464dd0cc089a62978b8f71694a949758622cd5a72f501.
