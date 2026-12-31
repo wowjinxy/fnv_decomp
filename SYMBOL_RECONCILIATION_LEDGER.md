@@ -17366,3 +17366,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 14 clean, eight 5070/0 and 22 4963/0 unchanged. CRT 4001,
   142 RTTIs and 3020 inputs passed. Next: particle task pool ownership.
   Link log SHA256: 22fe43ebc4f039ee793a4e74e8541a7717f6d3d03ec47b649bf96438283c47ad.
+
+### 2026-12-31: Win32 particle task pool / NiTask (vap284)
+
+* C25AC0 clears the free count and releases the block chain at 011AEB98
+  + 0C; it is not a singleton. Reuse A311E0 / E7EC00 for the pointer
+  array. Initial count 8, double on exhaustion, swap the back into slot 0.
+  FBB110 / FBB130 place the lock before the pool (reverse at exit).
+  C25AC0 does not clear the block head. Preserve that PC behavior:
+  calling both cleanup paths sequentially with a populated pool risks a
+  second release. Tested separately, not evidence of a normal exit.
+* 011F5AFC -> NiObject and 01202580 -> NiTask, 144 RTTI records verified.
+  NiTask + 35 is pure, slot 36 returns true, slot 37 tests status 3/4.
+  Verified 38-slot layout, task array stride 14 hex, cookie and failed
+  allocation checks. Nonthrowing ctor and array allocation as in C25990.
+* Eight units. Particle pool tests /Od and /O2 against the 14 providers:
+  growth, reuse, duplicate release, timeout, dispatched callback via a
+  system fixture, reference counts, both cleanup paths. Parallel update
+  suite also passed both modes. Strict 108037 -> 108011 names, 135719 ->
+  135685 mentions, startup 417 -> 413. No additions or duplicates.
+  3020 inputs, 4001 CRT, standalone 14 clean, eight 5070/0 and 22
+  4963/0 unchanged. Next: connect verified 0087AF50 task producers.
+  Link log SHA256: 032af57524daf01e1902c36ea453c1744cda7f6609c686015b9e2d4b05a210aa.
