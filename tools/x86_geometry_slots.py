@@ -5,6 +5,7 @@ from x86_particle_pools import PARTICLE
 
 
 def geometry_slots(text, path):
+    text = geometry_storage(text, path)
     if path == 'include/NiGeometryData.h':
         text = edit(text, 'class GeometryBufferView;', '''class GeometryBufferView;
 class NiTriStripsData;
@@ -108,3 +109,88 @@ bool NiGeometryData::ContainsVertexData(int parameter)
 }
 
 '''
+
+
+def geometry_storage(text, path):
+    if path == 'include/NiGeometryData.h':
+        return edit(text, '    virtual ~NiGeometryData();', '''    virtual ~NiGeometryData();
+    void SetObjectBound(NiBound*) override;
+    unsigned GetBlockAllocationSize() override;
+    NiObjectGroup* GetGroup() override;
+    void SetGroup(NiObjectGroup*) override;''')
+    if path == 'include/NiTriStripsData.h':
+        return edit(text, '    virtual ~NiTriStripsData();',
+                    '    virtual ~NiTriStripsData();\n    unsigned GetBlockAllocationSize() override;')
+    if path == GEOMETRY:
+        text = block(text, 'struct FUN_00a67020_shell', '// 00A67BF0', '''
+// 00A67020 copies out of the geometry, despite the inherited method name.
+void NiGeometryData::SetObjectBound(NiBound* out)
+{
+    if (out) {
+        out->m_kCenter = m_kBound.m_kCenter;
+        out->m_fRadius = m_kBound.m_fRadius;
+    }
+}
+
+NiObjectGroup* NiGeometryData::GetGroup()
+{
+    return NiGeometryData_GetGroup();
+}
+
+void NiGeometryData::SetGroup(NiObjectGroup* group)
+{
+    NiGeometryData_SetGroup(group);
+}
+
+''')
+        text = block(text, 'struct FUN_00a66f90_cls : public NiGeometryData',
+                     '// Computes the total geometry data size', '')
+        text = edit(text, 'unsigned int FUN_00a66f90_cls::NiGeometryData_GetBlockAllocationSize()',
+                    'unsigned int NiGeometryData::GetBlockAllocationSize()')
+        return edit(text, 'return FUN_00e7cd40_base() + total;',
+                    'return NiObject::GetBlockAllocationSize() + total;')
+    if path != MAIN + 'nitristripsdata_o2_variant.cpp':
+        return text
+    text = edit(text, 'void _delete(void*, unsigned int);',
+                '#include "NiObjectGroup.h"\n#include "fnv_native_allocator.h"')
+    text = block(text, 'struct SharedData_S\n', '// @fnv 0x00a760c0', '')
+    text = block(text, '    SharedData_S* sharedData =', '    unsigned short total = 0;', '''
+    if (self->GetGroup()) {
+        if (data1 != self->m_pusStripLengths)
+            self->GetGroup()->DecRefCount();
+        if (data2 != self->m_pusStripLists)
+            self->GetGroup()->DecRefCount();
+    } else {
+        if (data1 != self->m_pusStripLengths)
+            _NiFree_00aa10f0(self->m_pusStripLengths);
+        if (data2 != self->m_pusStripLists)
+            _NiFree_00aa10f0(self->m_pusStripLists);
+    }
+''')
+    text = block(text, '// The shared geometry header has no allocation-size override;',
+                 'class A76340BinaryStream', '''
+// 00A76020 wraps the index count before adding the strip-length table.
+unsigned NiTriStripsData::GetBlockAllocationSize()
+{
+    unsigned short indices = m_usTriangles + 2 * m_usStrips;
+    return NiGeometryData::GetBlockAllocationSize() + 2u * (indices + m_usStrips);
+}
+
+''')
+    text = edit(text, 'void* __cdecl _NiMalloc_00aa1070(unsigned int);', '')
+    text = block(text, 'struct SharedView\n', '}  // namespace fnv_00a761c0', '')
+    text = edit(text, '((SharedView*)GetGroup())->Allocate(', 'GetGroup()->Allocate(', 2)
+    return block(text, 'extern "C" void __cdecl operator_delete_sized', '// @fnv 0x00a75ec0', '''
+// 00A76040: both tables count as group references, even for an empty strip.
+NiTriStripsData::~NiTriStripsData()
+{
+    if (GetGroup()) {
+        GetGroup()->DecRefCount();
+        GetGroup()->DecRefCount();
+    } else {
+        _NiFree_00aa10f0(m_pusStripLengths);
+        _NiFree_00aa10f0(m_pusStripLists);
+    }
+}
+
+''')
