@@ -17707,3 +17707,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt 106-member BSShader. Its two local constructor requests become Initialize/Release supplied by BipedAnim outside the modules. No net count change (3293 shader, 5052 Bethesda, 4945 combined); 255 combinations duplicate-free, 14 Gamebryo providers link alone, all 257 members present.
 * /Od and /O2 production clone-state tests with recording maps checked default snapshot, adjacent bytes, scale, map types and release order. Particle cloning, modifier binding and NET copy passed both modes. This does not test the still-unresolved NiTMapBase constructors or in-game cloning. Next: NiTimeController startup construction at 00A6D220.
   Link log SHA256: 856afa0475e2d7b7670b8e710bfb6f2a92f86e455e1b499f89ba592ddc06e000.
+
+### 2026-12-31: Win32 NiTimeController base lifetime (vap320)
+
+* 00A6D220 constructs the 0x34-byte prefix with flags 004C, frequency 1, zero phase and weighted time, FLT_MAX low and -FLT_MAX high/start/last/scaled times. Preserve padding and derived fields. 00A6D290 releases the owned next controller before NiObject, not the borrowed target. Reused the existing NiPointer and NiObject paths.
+* Nine Win32 units rebuilt. All 11 initializer caller bodies across 8 units match after normalizing only the callee name; checked PC direct calls, derived table writes and the base table (0109C874). Slots 37/44 are pure in the game, not verified implementations in our derived controllers; unresolved methods stay visible. No retail table definition or synthetic controller methods supplied.
+* Strict 107410 -> 107403 unresolved (134801 mentions), 350 -> 349 startup, zero duplicates or additions. Still LNK1120. CRT owner/registration/runtime and 166 RTTI checks passed. No changed archive members; 22 archives/257 members intact. Gamebryo 14 providers 0/0, Bethesda 5052/0, combined 4945/0.
+* /Od and /O2 tests use production lifetime bodies and NiPointer with a recording base, checking initial values, adjacent storage and release order. Controller targets, modifier binding, particle factories/loaders and door ownership/search passed both modes. No live animation test. Next: mismatched NiAnimationSDM factory registrations.
+  Link log SHA256: fbdf4f5f10a1ab471689485700a1d78bd3fbac823c66306342feb3aa6595cb81.
