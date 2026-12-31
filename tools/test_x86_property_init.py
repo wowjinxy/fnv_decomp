@@ -10,9 +10,13 @@ def run():
     parent = (ROOT / 'tools/x64/fnv_native_niobjectnet.inl').read_text(encoding='latin1')
     stencil = (ROOT / 'tools/x64/fnv_win32_stencil.inl').read_text(encoding='latin1')
     shade = (ROOT / 'tools/x64/fnv_win32_shade.inl').read_text(encoding='latin1')
+    culling = (ROOT / 'tools/x64/fnv_win32_culling_property.inl').read_text(encoding='latin1')
     check('property_init', '\n'.join([
         LAYOUT,
         definition(parent, 'NiObjectNET::NiObjectNET()'),
+        definition(culling, 'NiCullingProperty::NiCullingProperty('),
+        definition(culling, 'static NiCullingProperty* NewCullingProperty()'),
+        definition(culling, 'NiObject* __cdecl NiCullingProperty_CreateObject()'),
         definition(source(CULLING), 'void __cdecl CreateCullingProperty()'),
         definition(shade, 'NiShadeProperty::NiShadeProperty()'),
         definition(shade, 'static NiShadeProperty* NewShadeProperty()'),
@@ -31,7 +35,6 @@ LAYOUT = r'''
 alignas(16) unsigned char buffer[0x40];
 bool fail;
 unsigned used;
-int DAT_0109f68c;
 
 struct NiMemObject {
     static void* operator new(size_t n) {
@@ -52,7 +55,7 @@ struct NiObjectNET : NiMemObject {
 };
 using NiObject = NiObjectNET;
 struct NiProperty : NiObjectNET {};
-struct NiCullingProperty : NiProperty { unsigned short m_uFlags; };
+struct NiCullingProperty : NiProperty { explicit NiCullingProperty(unsigned short); unsigned short m_uFlags; };
 struct NiShadeProperty : NiProperty { NiShadeProperty(); unsigned short m_uFlags; int iShaderPropertyType; };
 struct NiStencilProperty : NiProperty { NiStencilProperty(); unsigned short mode; unsigned reference, mask; };
 namespace fnv_scene {
@@ -80,8 +83,11 @@ int main() {
         fail = pass != 0;
         CreateCullingProperty();
         auto* c = static_cast<NiCullingProperty*>(fnv_scene::culling.value);
-        inspect(0x1c, c, &DAT_0109f68c);
+        inspect(0x1c, c, nullptr);
         if (c) assert(c->m_uFlags == 0x5b5a);
+        c = static_cast<NiCullingProperty*>(NiCullingProperty_CreateObject());
+        inspect(0x1c, c, nullptr);
+        if (c) assert(c->m_uFlags == 0x5b5a && buffer[8+0x1a] == 0x5b && buffer[8+0x1b] == 0x5b);
         NiShadeProperty__SDMInit();
         auto* s = static_cast<NiShadeProperty*>(fnv_scene::shade.value);
         inspect(0x20, s, nullptr);  // Nonvirtual fixture. Scene test checks the real method table.

@@ -1,5 +1,6 @@
 """Win32 00A89AB0/00A89960/00A89810/00A89890 with observable property releases."""
 from test_x86_actor_stop import method, source
+from build_x64 import ROOT
 from test_x86_pair_map import check
 from x86_scene_state import AV, NODE, GEOMETRY, COPY, TEARDOWN, MORPH, STRINGS
 from x86_scene_defaults import (ALPHA, CULLING, SHADE, STENCIL, MATERIAL, TEXTURE,
@@ -32,7 +33,9 @@ def run():
     culling = source(CULLING)
     globals_cpp = source(GLOBALS)
     assert 'g_011f5d20(' not in globals_cpp and 'g_pcA8F690Name' not in culling
-    assert 'NiViewerStrings_NiGetViewerString_Title(g_cullingPropertyRTTI.m_pcName)' in culling
+    viewer = (ROOT / 'tools/x64/fnv_win32_culling_property.inl').read_text(encoding='latin1')
+    assert '#include "fnv_win32_culling_property.inl"' in culling
+    assert 'NiViewerStrings_NiGetViewerString_Title(g_cullingPropertyRTTI.m_pcName)' in viewer
     desc = next(s for s in globals_cpp.splitlines() if s.startswith('const NiRTTI g_cullingPropertyRTTI('))
     check('scene_state', '\n'.join((
         FIXTURE,

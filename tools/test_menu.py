@@ -123,7 +123,14 @@ def run(build, out, *, niobject=None):
                                 'const NiRTTI* NiStencilProperty::GetRTTI() const'),
             encoding='latin1')
         from x86_av_palette import PALETTE
-        from x86_scene_defaults import SHADE
+        from x86_scene_defaults import CULLING, GLOBALS, SHADE
+        culling = source(CULLING)
+        desc, = (s for s in source(GLOBALS).splitlines() if s.startswith('const NiRTTI g_cullingPropertyRTTI('))
+        (out / 'menu_culling_property_bodies.inl').write_text(
+            '#include "NiCullingProperty.h"\n' + desc + '\n'
+            + definition(culling, 'const NiRTTI* __cdecl NiCullingProperty_GetRTTI()') + '\n'
+            + culling[culling.index('#include "fnv_win32_scene_defaults.h"'):culling.index('void* __cdecl _NiMalloc_00aa1070(')],
+            encoding='latin1')
         shade = source(SHADE)
         (out / 'menu_shade_bodies.inl').write_text(
             shade[shade.index('#include "fnv_win32_scene_defaults.h"'):], encoding='latin1')

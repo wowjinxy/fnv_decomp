@@ -16127,3 +16127,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: verify the culling property factory
   and distinguish the allocation defaults from the SDM defaults.
   Link log SHA256: a5df6d26516e39e699ffae3dd93650c0125db1779a86173013623ce1015b6a49.
+
+### 2026-12-30: Win32 culling property startup (vap220)
+
+* Both 00A8F580 and 00A8F5B0 allocate 0x1C bytes and clear only
+  bit zero at +18. Register the typed factory and use native virtual
+  dispatch instead of importing 0109F68C. Checked slots 0, 2, 18-24
+  and 35; kept 00A8FD80 and 00A90A50 code and references unchanged.
+* Clone via the NET parent and copy all sixteen bits; equality checks
+  bit zero after the parent. Preserve the separate culling word even
+  when legacy streams also supply inherited property flags.
+* Twelve units compiled. Property init, scene state, menu and scene
+  passed /Od and /O2 including allocation failure, adjacent bytes,
+  registry, lifetime, clone, viewer, exact stream and short reads.
+  Gamebryo 14, 126 descriptors, CRT and both 3020-input sets passed.
+* Strict vs vap219b: 109,136 -> 109,132 missing (-4, none added),
+  137,141 mentions, zero duplicates. Startup 501 -> 499 (-2, none
+  added). Still LNK1120. Next: separate the actual NiSortAdjustNode
+  loader from ordinary NiNode constructors using its name.
+  Link log SHA256: 92664aae9d4793955cdd3db7d834075b0e594c03dac659ab7afee5fec79c4004.

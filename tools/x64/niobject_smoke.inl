@@ -232,6 +232,7 @@ void BSShaderPPLightingProperty::PostLinkObject(NiStream&) { std::abort(); }
 #include "shader_viewer_bodies.inl"
 
 #include "menu_shade_bodies.inl"
+#include "menu_culling_property_bodies.inl"
 BSShaderProperty::BSShaderProperty() = default;
 BSShaderProperty::ShaderPassList::PassArray::~PassArray() = default;
 BSShaderProperty::ShaderPassEntry::ShaderPassEntry(NiGeometry*, unsigned short type, bool first,
@@ -558,6 +559,51 @@ void checkAlphaLifetime()
     assert(NiRefObject::ms_lObjectCount == live);
 }
 
+void checkCullingLifetime()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    const char* name = "NiCullingProperty";
+    assert(!FnvNif::FindFactory(name));
+    assert(NiStream::RegisterObjectLoader(name, NiCullingProperty_CreateObject) == 0);
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == NiCullingProperty_CreateObject);
+    CreateCullingProperty();
+    {
+        auto* global = static_cast<NiCullingProperty*>(fnv_scene::culling.value);
+        assert(global && global->GetType() == NiProperty::CULLING && !(global->m_uFlags & 1));
+        NiPointer<NiNode> node(new NiNode(0));
+        node->AttachProperty(static_cast<NiObject*>(global));
+        assert(node->GetProperty(1) == global && global->m_uiRefCount == 2);
+        NiPointer<NiObject> instance(factory());
+        auto* prop = static_cast<NiCullingProperty*>(instance.m_pObject);
+        assert(prop != global && instance->IsEqual(global) && !instance->IsEqual(nullptr));
+        assert(prop->GetRTTI() == &g_cullingPropertyRTTI);
+        assert(prop->GetRTTI()->m_pkBaseRTTI == &NiProperty::ms_RTTI);
+        for (unsigned bit = 0; bit < 16; ++bit) {
+            prop->m_uFlags = static_cast<unsigned short>(1u << bit);
+            assert(instance->IsEqual(global) == (bit != 0));
+        }
+        prop->m_uFlags = 0xe149;
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> result(instance->MakeClone(context));
+        auto* copy = static_cast<NiCullingProperty*>(result.m_pObject);
+        assert(copy != prop && map.assigned == 1 && map.entries[0].m_val == copy);
+        assert(copy->m_uFlags == 0xe149 && result->IsEqual(prop));
+        NiViewerStringsArray lines(0, 2);
+        result->GetViewerStrings(&lines);
+        const auto n = lines.m_usSize;
+        assert(n >= 2 && !std::strcmp(lines.m_pBase[n-2], "--- NiCullingProperty ---"));
+        assert(!std::strcmp(lines.m_pBase[n-1], "bCulled = true"));
+        NiCullingProperty__SDMShutdown();
+        NiCullingProperty__SDMShutdown();
+        assert(!fnv_scene::culling.value && global->m_uiRefCount == 1);
+    }
+    NiStream::UnregisterObjectLoader(name);
+    assert(!FnvNif::FindFactory(name) && NiRefObject::ms_lObjectCount == live);
+    std::puts("Win32 culling: slot 1, factory, default, flags, clone, viewer and release passed");
+}
+
 void checkShadeLifetime()
 {
     const auto live = NiRefObject::ms_lObjectCount;
@@ -807,6 +853,41 @@ void checkPropertyStreams()
             };
         }
     };
+    for (unsigned version : {0x0a000101u, 0x0a000102u}) {
+        const bool legacy = version < 0x0a000102;
+        const unsigned end = legacy ? 20 : 18;
+        for (unsigned available : {end - 1, end}) {
+            Input input;
+            input.bytes[end - 2] = 0x97;
+            input.bytes[end - 1] = 0xb4;
+            input.available = available;
+            NiPointer<NiObject> object(NiCullingProperty_CreateObject());
+            NiStream stream;
+            stream.m_uiNifFileVersion = version;
+            stream.m_usNiPropertyFlags = 0x1314;
+            stream.m_pkIstr = &input;
+            bool truncated = false;
+            try { object->LoadBinary(stream); }
+            catch (const std::runtime_error&) { truncated = true; }
+            stream.m_pkIstr = nullptr;
+            assert(truncated == (available != end));
+            assert(input.GetPosition() == (truncated ? end - 2 : end));
+            assert(stream.m_usNiPropertyFlags == (legacy ? 0xc35a : 0x1314));
+            if (truncated)
+                continue;
+            object->LinkObject(stream);
+            assert(static_cast<NiCullingProperty*>(object.m_pObject)->m_uFlags == 0xb497);
+            Output output;
+            NiStream save;
+            assert(object->RegisterStreamables(save) && !object->RegisterStreamables(save));
+            save.m_pkOstr = &output;
+            object->SaveBinary(save);
+            save.m_pkOstr = nullptr;
+            const unsigned char expected[] = {0xff,0xff,0xff,0xff, 0,0,0,0, 0xff,0xff,0xff,0xff, 0x97,0xb4};
+            assert(output.GetPosition() == sizeof(expected) && !std::memcmp(output.bytes, expected, sizeof(expected)));
+        }
+    }
+    std::puts("Win32 culling: separate legacy flags, direct flags, truncation and exact stream passed");
     for (unsigned version : {0x14010001u, 0x14010002u}) {
         const unsigned char packed[] = {0xff,0xff,0xff,0xff, 0,0,0,0, 0xff,0xff,0xff,0xff,
             0x47,0x5a, 0x78,0x56,0x34,0x12, 0xef,0xcd,0xab,0x89};
@@ -1052,6 +1133,7 @@ void checkNiObject()
     checkAlphaLifetime();
     checkStencilLifetime();
     checkShadeLifetime();
+    checkCullingLifetime();
     checkAVPalette();
     checkFogLifetime();
     checkShaderFog();
