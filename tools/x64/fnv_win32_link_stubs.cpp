@@ -16,7 +16,6 @@ class TESObjectREFR;
 namespace FnvStartup {
 void CreateWorldSaveServices() { std::abort(); }
 void InstallWorldActivationCallback() { std::abort(); }
-void InstallWorldCollisionCallbacks() { std::abort(); }
 LoadedAreaBound* CreateLoadedAreaBound(float, float, float, float) { std::abort(); }
 TESWaterSystem* CreateWorldWater() { std::abort(); }
 void ShutdownWorld(TES&) { std::abort(); }

@@ -18376,3 +18376,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   5,049/0 and combined 4,941/0 unchanged (no modified archive members).
   Not linked. Next: 4505D0/4505E0 world collision callback storage.
   Link log SHA256: d3acbe1feb28ea5feb510e04118b51c4add471956d489c45fb39e72be3198742.
+
+### 2026-12-31: Win32 TES world collision callbacks (vap354)
+
+* 44FE15 installs 577450 then 577CA0 through 4505D0/E0. Use typed
+  slots at the C6BCCD and C81298 consumers (01267B68 and 01267B64),
+  initially null. Both consumers retained their instruction bytes.
+  Transform uses the +8 scene field and shared 56F930 lookup. Debug
+  takes both arguments, constructs an 0x80-byte no-lighting property,
+  sets bit 48, attaches it, and calls B57E30. Removed the obsolete
+  diagnostic-only install abort. Deeper transform dependencies remain.
+* The 441130 bit setter and a grass-only word-1 mask implementation had
+  the same COMDAT name despite different semantics. BD86A0 now sets
+  bits 42-44 via the index implementation (#120), also used by 4A72D0,
+  6FB7E0 and 577CA0. Primitive/terrain code bytes unchanged. Checked
+  removed definitions for outside references, including four users
+  of the surviving index implementation.
+* Seven units rebuilt. World callback tests Od/O2: actual slot install,
+  dispatch gates, reinstallation, debug sequence, all 64 flags and eight
+  grass combinations including repeated writes. Isolated scene/transform
+  fixtures, not a rendering or gameplay test. Collision_data and shader_state
+  passed both modes (shader rerun after Windows held a temporary EXE).
+* Strict 3,020 inputs: 106,838 -> 106,830 unresolved, 134,139 -> 134,128
+  mentions and 308 -> 307 startup (InstallWorldCollisionCallbacks).
+  No additions, increases or duplicate names. CRT 10926/6925/4001 OK.
+  Gamebryo14 clean; Bethesda8 5,049/0 and combined 4,941/0 unchanged;
+  no changed archive members. Not linked. Next: 450470 writes slot
+  zero in the 18-entry 011AFE88 physics callback table (5764F0).
+  Link log SHA256: 60da890ea837dab8580299433b8c7927e06e7285974ee43683b9ceb719e6761d.
