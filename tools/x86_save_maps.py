@@ -1,5 +1,6 @@
 """Win32 0084A840: iterate real change records and drain the actor queue."""
 from x86_doors import block, edit
+from x86_save_buffers import form_buffer, use_form_buffer, BASE_VIRTUALS
 
 SAVE = 'src/fallout/misc/saveload/bgssaveloadgame.cpp'
 FOLDER = 'src/fallout/misc/saveload/'
@@ -25,13 +26,15 @@ void BGSSaveLoadGame::ClearFormChanges()
 
 
 def save_maps(text, path):
+    if path == FOLDER + 'bgsloadformbuffer.cpp':
+        return form_buffer(text)
     if path == FOLDER + 'bgssaveloadhistory.cpp':
         return GLOBAL + edit(text, 'void BGSSaveLoadHistory_Destroy(unsigned char flags)',
                              'void BGSSaveLoadGlobalData::RevertGlobalData(unsigned char flags)')
     if path == FOLDER + 'bgsloadgamebuffer.cpp':
         text = block(text, 'struct SaveGameLoader\n', '// @fnv 0x0084c2a0', GLOBAL)
         return edit(text, 'SaveGameLoader::RevertGlobalDataRange(uiIndex, &lgb, flag);',
-                    'BGSSaveLoadGlobalData::RevertGlobalDataRange(uiIndex, &lgb, flag != 0);')
+                    'BGSSaveLoadGlobalData::RevertGlobalDataRange(uiIndex, &lgb, flag != 0);') + BASE_VIRTUALS
     if path == FOLDER + 'bgssaveloadglobaldata.cpp':
         return block(text, 'class BGSSaveLoadGlobalData // src:', 'void __cdecl LogWarning(', GLOBAL)
     if path != SAVE:
@@ -81,4 +84,4 @@ TESForm* __cdecl TESForm_GetFormByNumericID(unsigned int);''')
             ('formT->FUN_00401170()', 'formT', 1),
             ('formX->FUN_00401170()', 'formX', 1)):
         text = edit(text, old, f'reinterpret_cast<const TESForm*>({value})->GetFormType()', count)
-    return text
+    return use_form_buffer(text)

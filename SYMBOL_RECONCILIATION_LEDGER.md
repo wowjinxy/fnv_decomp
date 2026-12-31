@@ -17243,3 +17243,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   checks passed. Next: trace 00975B60 vs 00975C50 on the same process
   list; do not conflate the two with radio reset. No game image yet.
   Link log SHA256: 98be68695ca53459c6528eb541d8b7ac114ddde84faa08e13c7baedf8a63b2bc.
+
+### 2026-12-31: Win32 concrete form load/revert buffers (vap278)
+
+* 00848F8D..00849072 uses the same 30h BGSLoadFormBuffer as load.
+  Share 007037C0 across all eight stores and 0086CF00 across all six
+  old-mask stores; SetRevertOnly sets bit 4 at +28h. Current masks at
+  +17h are unaligned, distinct from old at +2Ch. 00428110/0042CE30
+  return to caller-owned storage. The base vtable's three form slots
+  all point to ACBB70 (null); derived slots retain +F0/+100 tests.
+* 0583/0585/0595 compiled; previous exports retained, +70 revert slot
+  verified. save_buffers, global_revert and save_maps passed /Od and
+  /O2 including packed neighbors, padding, flags, null/lazy/cached
+  form resolution and virtual type queries. Not an actual save load.
+* Strict 3020-object link 108296 -> 108275 missing names, 136051 ->
+  136020 mentions, 440 -> 435 startup, zero additions or duplicates.
+  Unaffected 22 archives (257 members), 14 clean, eight 5070/0, 22
+  4963/0. 4001 CRT and 142 RTTI checks passed. Next: recover the
+  mask reduction and the separate unloaded buffer read. No game yet.
+  Link log SHA256: adc3034eaaa5882c061e7c6d04ddcf360e009b607765cd7525787917dfeee478.
