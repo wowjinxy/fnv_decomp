@@ -97,6 +97,7 @@ OWNERS = {
         ('011f3e50', 'NiTransformInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f3ee0', 'BSRotAccumTransfInterpolator', 'NiTransformInterpolator', None),
         ('011f3f38', 'NiSequenceStreamHelper', 'NiObjectNET', None),
+        ('011f3f48', 'NiSequence', 'NiObject', 'NiSequence_ms_RTTI'),
         ('011f3f28', 'NiTextKeyExtraData', 'NiExtraData', None),
         ('011f36b4', 'NiInterpController', 'NiTimeController', None),
         ('011f3714', 'NiSingleInterpController', 'NiInterpController', None),

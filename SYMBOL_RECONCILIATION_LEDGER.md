@@ -17880,3 +17880,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: manager construction and 0109619C. Resolve slot 44's Boolean
   return coherently with other controllers before replacing the table.
   Link log SHA256: 883ca76b3587d2f76fd5ad42348dbdce71e3334b403f38fe8bb6539801d6dfcd.
+
+### 2026-12-31: Win32 NiSequence loader and paired ownership (vap331)
+
+* A2DBC3 registers A47F20 under 01095B9C. A47BD0 creates a 0x34
+  NiObject with capacity and grow-by 12 for both arrays. RTTI for
+  01021024 and 010984E4 identifies char* and NiPointer<NiTransformController>.
+  FB4F80 builds 011F3F48 with parent NiObject. Use that single descriptor
+  for the A47FCA dynamic cast; the old KF adapter is not otherwise retyped.
+* Table 01098454 uses A47660 and A47AE0 for load and link. Slots 21-23
+  forward to NiObject. A47A20 retains a controller during growth and
+  A478F0 drops each reference before freeing its name, then the text keys.
+  Rebuilt 1167, 1266, 1318, 1681 and 2726. Kept the StrArr::SetAt body
+  emitted for 938, 1534 and 2793 after the initial link exposed its loss.
+* Win32 /Od and /O2 sequence_loader (native allocator, recording stream),
+  animation factories, sequence calls, visibility, clone process and texture
+  controller maps passed. No full game or real KF asset run.
+* Strict 3,020-object link: 107,272 -> 107,249 unresolved (134,632 mentions),
+  343 -> 342 startup (NiSequence_CreateObject), no additions, zero duplicates.
+  CRT ownership, registrations, initializers and Gamebryo 0/0 passed.
+  No library members changed; Bethesda 5,052/0 and combined 4,945/0.
+  Next: check A56B30 NiAlphaController factory and table 0109A76C.
+  Link log SHA256: b046589023d5dca9d9035fcf0967ed1a78b35550e9a51d8e6387b19a689a8a6f.
