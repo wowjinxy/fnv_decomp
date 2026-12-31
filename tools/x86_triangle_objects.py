@@ -9,6 +9,7 @@ from x86_scene_state import NI, TEARDOWN
 _CLASSES = {
     'NiTriBasedGeom': 'NiGeometry',
     'NiTriShape': 'NiTriBasedGeom',
+    'NiTriStrips': 'NiTriBasedGeom',
     'NiScreenElements': 'NiTriShape',
 }
 
@@ -19,10 +20,11 @@ _INCLUDES = '''#include "NiViewerStrings.h"
 
 def _identity(cls):
     parent = _CLASSES[cls]
+    spec = ' throw()' if cls == 'NiTriStrips' else ''
     return f'''
 static_assert(sizeof({cls}) == 0xc4, "{cls} allocation");
-{cls}::{cls}() = default;
-{cls}::~{cls}() = default;
+{cls}::{cls}(){spec} = default;
+{cls}::~{cls}(){spec} = default;
 
 const NiRTTI* {cls}::GetRTTI() const
 {{
@@ -56,12 +58,120 @@ def _header(text, cls):
 
 
 def triangle_objects(text, path):
+    if path == 'include/NiTriStrips.h':
+        return '#include "NiGeometryData.h"\n' + edit(
+            text, '    NiTriStrips() throw();', '''    NiTriStrips() throw();
+    NiTriStrips(unsigned short, NiPoint3*, NiPoint3*, NiColorA*, NiPoint2*, unsigned short,
+                NiGeometryData__DataFlags, unsigned short, unsigned short, unsigned short*, unsigned short*);
+    static const NiRTTI ms_kRTTI;
+    static NiObject* CreateObject();
+    const NiRTTI* GetRTTI() const override;
+    NiTriStrips* IsTriStrips() const override;
+    NiObject* MakeClone(CloningProcess&) override;
+    void GetViewerStrings(NiViewerStringsArray*) override;
+    void RenderImmediate(NiRenderer*) override;
+    void RenderWithRenderer(NiRenderer*) override;
+    void GetTrianglePoints(unsigned short, NiPoint3**, NiPoint3**, NiPoint3**) override;''')
     if path.startswith('include/') and path.endswith('.h') and path[8:-2] in _CLASSES:
         return _header(text, path[8:-2])
     if path == 'src/generated/global_object_initializers_o2.cpp':
-        return '#include "NiScreenElements.h"\n' + text + ''.join(
+        return '#include "NiScreenElements.h"\n#include "NiTriStrips.h"\n' + text + ''.join(
             f'\nconst NiRTTI {cls}::ms_kRTTI("{cls}", &{parent}::ms_kRTTI);\n'
             for cls, parent in _CLASSES.items())
+    if path == 'src/staging/blk_00c00000_o2.cpp':
+        # C1A5A0 is the TallGrassTriStrips viewer. Qualify the parent call
+        # explicitly: virtual dispatch here would re-enter the derived viewer.
+        return _INCLUDES + '#include "NiTriStrips.h"\n' + block(
+            text, 'class NiTriStrips;\nvoid __fastcall AppendString(NiTriStrips*, void*, StrArr*);',
+            'struct FUN_00c1a680_class', '''
+struct TallGrassStripViewer : NiTriStrips
+{
+    unsigned short m_instanceCount;
+    NiBound m_bound;
+    void GetViewerStrings(NiViewerStringsArray*) override;
+};
+static_assert(offsetof(TallGrassStripViewer, m_instanceCount) == 0xc4);
+static_assert(offsetof(TallGrassStripViewer, m_bound) == 0xc8);
+
+void TallGrassStripViewer::GetViewerStrings(NiViewerStringsArray* strings)
+{
+    NiTriStrips::GetViewerStrings(strings);
+    AppendViewerString(*strings, m_bound.GetViewerString_00a7fb20("pLocalBound"));
+    AppendViewerString(*strings, NiGetViewerString_00a7d490("instance count", m_instanceCount));
+}
+
+''')
+    if path == 'src/staging/blk_00a60000_o2.cpp':
+        text = block(text, 'extern int DAT_0109cd44;\n\n// Allocates 0xc4 bytes, constructs a NiTriStrips',
+                     'struct FUN_00a72ca0_Class', '')
+        return block(text, 'struct FUN_00a75dc0_cls', 'struct FUN_00a72550_Class', '')
+    if path == NI + 'nitristrips.cpp':
+        text = block(text, 'extern unsigned int DAT_0109ed94;', '// Allocates 0xc4 bytes, constructs a NiGeometry',
+                     _identity('NiTriStrips') + '''
+// 00A71C40
+NiTriStrips::NiTriStrips(unsigned short vertices, NiPoint3* positions, NiPoint3* normals,
+                         NiColorA* colors, NiPoint2* textures, unsigned short sets,
+                         NiGeometryData__DataFlags flags, unsigned short triangles,
+                         unsigned short count, unsigned short* lengths, unsigned short* indices)
+    : NiTriBasedGeom(new NiTriStripsData(vertices, positions, normals, colors, textures,
+                                        sets, flags, triangles, count, lengths, indices)) {}
+
+// 00A71CC0
+NiTriStrips::NiTriStrips(NiTriStripsData* data) : NiTriBasedGeom(data) {}
+
+// 00A71CE0
+NiObject* NiTriStrips::CreateObject()
+{
+    return new NiTriStrips;
+}
+
+NiTriStrips* NiTriStrips::IsTriStrips() const
+{
+    return const_cast<NiTriStrips*>(this);
+}
+
+// 00A71DB0
+NiObject* NiTriStrips::MakeClone(CloningProcess& process)
+{
+    auto* clone = new NiTriStrips;
+    NiTriBasedGeom::CopyMemberData(clone, &process);
+    return clone;
+}
+
+// 00A71E00: retain the vertex base across virtual GetTriangleIndices (slot 43).
+void NiTriStrips::GetTrianglePoints(unsigned short triangle, NiPoint3** a, NiPoint3** b, NiPoint3** c)
+{
+    auto* data = static_cast<NiTriStripsData*>(m_spModelData.m_pObject);
+    NiPoint3* vertices = data->m_pkVertex;
+    unsigned short i, j, k;
+    data->GetTriangleIndices(triangle, &i, &j, &k);
+    *a = &vertices[i];
+    *b = &vertices[j];
+    *c = &vertices[k];
+}
+
+''')
+        return _INCLUDES + '#include "NiTriStripsData.h"\n' + block(
+            text, '// Calls FUN_00a80610, then if the renderer', 'void __cdecl FUN_00a80400();', '''
+// 00A71D30
+void NiTriStrips::RenderImmediate(NiRenderer* renderer)
+{
+    NiGeometry::RenderImmediate(renderer);
+    if ((renderer->m_eFrameState == 1 || renderer->m_eFrameState == 2) &&
+        renderer->m_bRenderTargetGroupActive == 1)
+        ((void(__thiscall*)(NiRenderer*, NiTriStrips*))(*(void***)renderer)[108])(renderer, this);
+}
+
+// 00A71D70
+void NiTriStrips::RenderWithRenderer(NiRenderer* renderer)
+{
+    NiGeometry::RenderImmediate(renderer);
+    if ((renderer->m_eFrameState == 1 || renderer->m_eFrameState == 2) &&
+        renderer->m_bRenderTargetGroupActive == 1)
+        ((void(__thiscall*)(NiRenderer*, NiTriStrips*))(*(void***)renderer)[110])(renderer, this);
+}
+
+''')
     if path == NI + 'nitribasedgeom_iso_variant.cpp':
         text = block(text, 'extern "C" unsigned int DAT_0109ed94;', 'struct FUN_00a59f90_holder', '')
         text = block(text, 'extern GlobalObjectO2_00a7b610 g_011f5b70;', 'namespace LineLoadEntry {',
@@ -134,6 +244,10 @@ NiObject* NiScreenElements::MakeClone(CloningProcess& process)
     if path == TEARDOWN:
         return block(text, 'extern const void* DAT_0109e984;', 'extern int DAT_011f5b84;', '')
     if path == NI + 'nimainsdm.cpp':
+        text = edit(text, 'void __cdecl CreateNiTriStrips();\n', '')
+        text = '#include "NiTriStrips.h"\n' + edit(
+            text, 'FUN_00a64900("NiTriStrips", CreateNiTriStrips);',
+            'NiStream::RegisterObjectLoader("NiTriStrips", NiTriStrips::CreateObject);')
         text = edit(text, 'void __cdecl NiScreenElements_CreateObject();',
                     'NiObject* __cdecl NiScreenElements_CreateObject();')
         text = edit(text, 'void __cdecl CreateNiTriShapeX();\n', '')

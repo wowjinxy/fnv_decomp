@@ -17568,3 +17568,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Bethesda 5053/0, combined 4946/0. Still LNK1120, not a startup or render test.
   Next: the distinct strip loader and strip-specific point ordering.
   Link log SHA256: 521c80abaa3d090a5d2ce9d4be1cac827660258e5d5d83abde1ad59e345df3ea.
+
+### 2026-12-31: Win32 triangle strip stream registration (vap307)
+
+* A71CE0 constructs a 0xC4-byte NiTriStrips. Use typed full-data and borrowed
+  input constructors A71C40/A71CC0, native identity and clone, and the actual
+  data's triangle index query at slot 43. PC render methods A71D30/A71D70 use
+  slots 108/110, distinct from lists. No retail table is installed.
+* The first comparison exposed one missing AppendString caller. C1A5A0 is the
+  grass viewer; its rebuilt code calls the strip parent first, then reports
+  the bound (+C8) and count (+C4). The final comparison has no added names.
+* Twenty Win32 units. Isolated /Od and /O2 tests passed for strip winding/reset,
+  clone data forwarding and instrumented dispatch over 12 renderer states.
+  Shape, geometry lifetime, normal, dynamic triangle and screen tests passed.
+  Verified 157 RTTI chains and the strip slots against the PC. No rendering claim.
+* Strict 107753 -> 107741 (-12), 135239 -> 135224 mentions, startup 369 -> 368,
+  zero duplicates. Gamebryo 0/0; Bethesda 5053/0; combined 4946/0. LNK1120 remains.
+  Next: inspect the legacy screen-space stream registrations and data layout.
+  Link log SHA256: 1b82cdec43c3734c7b80cf7a2ef6cd5c1534884e9a6a10bb9e38f202ccb7a95a.
