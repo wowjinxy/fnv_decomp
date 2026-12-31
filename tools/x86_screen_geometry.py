@@ -10,6 +10,12 @@ STAGING = 'src/staging/blk_00a80000_o2.cpp'
 
 
 def screen_geometry(text, path):
+    if path == 'include/NiScreenElementsData.h':
+        text = block(text, '    bool Insert(int, int, int);', '    bool SetRectangle(',
+                     '    int Insert(unsigned short, unsigned short, const unsigned short*);\n\n')
+        return edit(text, '    bool SetRectangleBounds(int, float, float, float, float);\n', '')
+    if path.startswith('src/bsshader/'):
+        return shader_calls(text, path)
     if path == BOUND:
         return block(text, 'struct Vec88\n', '#include <math.h>', BOUND_BODY)
     if path == GEOMETRY:
@@ -20,7 +26,7 @@ def screen_geometry(text, path):
         # 00A87900 now lives with the other screen geometry methods.
         return block(text, 'struct FUN_00a87900_class {', 'extern int DAT_011f5b84;', '')
     if path == SCREEN:
-        return text + DATA_BODY
+        return insertion(text) + DATA_BODY
     if path == STARTUP:
         return startup(text)
     return text
@@ -93,10 +99,11 @@ NiPoint2* NiGeometryData::NiGeometryData_GetTextureSet(unsigned short)
 
 
 def startup(text):
-    text = block(text, 'namespace fnv_0086e420 {', '}  // namespace fnv_0086e4b0', WRAPPERS)
+    text = block(text, 'struct FUN_0086e3f0_shell : public NiGeometry', '}  // namespace fnv_0086e4b0', WRAPPERS)
     text = edit(text, '}  // namespace fnv_0086e4b0', '')
     receiver = 'DAT_011dec94.Modelloader_GetReferencedThis()'
-    for name, args in (('SetRectangle', '0, 0.0f, 0.0f, 1.0f, 1.0f'),
+    for name, args in (('Insert', '4, 0, 0'),
+                       ('SetRectangle', '0, 0.0f, 0.0f, 1.0f, 1.0f'),
                        ('UpdateBound', ''), ('SetTextures', '0, 0, 0.0f, 0.0f, 1.0f, 1.0f')):
         text = edit(text, f'{receiver}->NiScreenElements_{name}({args});',
                     f'::FnvScreen::{name}(reinterpret_cast<::NiGeometry*>({receiver})'
@@ -108,6 +115,12 @@ WRAPPERS = r'''
 namespace FnvScreen {
 // The PC wrappers all borrow model data via 005495F0.
 static_assert(offsetof(NiGeometry, m_spModelData) == 0xb8);
+
+// @fnv 0x0086e3f0
+int Insert(NiGeometry* screen, unsigned short vertices, unsigned short triangles, const unsigned short* indices)
+{
+    return static_cast<NiScreenElementsData*>(screen->GetModelData())->Insert(vertices, triangles, indices);
+}
 
 // @fnv 0x0086e420
 bool SetRectangle(NiGeometry* screen, int polygon, float left, float top, float width, float height)
@@ -130,3 +143,49 @@ void UpdateBound(NiGeometry* screen)
 }
 }
 '''
+
+
+def shader_calls(text, path):
+    file = path.rsplit('/', 1)[1]
+    if file == 'debugshader.cpp':
+        text = edit(text, 'inline bool InsertScreenElement(NiScreenElements* geometry, int a, int b, int c)',
+                    'inline int InsertScreenElement(NiScreenElements* geometry, unsigned short a, '
+                    'unsigned short b, const unsigned short* c)')
+    elif file == 'imagespacemanager.cpp':
+        text = edit(text, '->SetRectangleBounds(', '->SetRectangle(', 2)
+    elif file == 'imagespaceshadermenuunpack.cpp':
+        text = edit(text, '->FUN_00a67050(0);', '->SetDataConsistency(NiGeometryData::MUTABLE);')
+    elif file != 'imagespaceeffectwaterdisplacement.cpp':
+        return text
+    return edit(text, '->FUN_00a88130(', '->SetRectangleBounds(', 2 if file == 'imagespacemanager.cpp' else 1)
+
+
+def insertion(text):
+    text = block(text, 'extern void* __cdecl FUN_00ec44d0(', '// @fnv 0x00a87ae0', '''
+#include "MemoryManagerGlobals.h"
+#include "MemoryManager.h"
+#include "fnv_win32_scene_basis.h"
+
+inline void* NiPoint2::operator new[](size_t uiSize)
+{
+    return g_memoryManager.Allocate(uiSize);
+}
+
+static_assert(offsetof(NiScreenElementsData, m_usTriangles) == 0x40);
+static_assert(offsetof(NiScreenElementsData, m_uiTriListLength) == 0x44);
+static_assert(offsetof(NiScreenElementsData, m_pusTriList) == 0x48);
+static_assert(offsetof(NiScreenElementsData, m_akPolygon) == 0x58);
+static_assert(offsetof(NiScreenElementsData, m_ausPIndexer) == 0x5c);
+
+''')
+    text = edit(text, 'unsigned int ScreenPolygonInsertion::NiScreenElementsData_Insert(',
+                'int NiScreenElementsData::Insert(')
+    text = edit(text, 'return 0xffffffff;', 'return -1;', 2)
+    text = edit(text, 'FUN_00ec61c0(', '::memset(', 2)
+    text = edit(text, 'reinterpret_cast<NiPoint3*>(new PointStorage[usNewMaxVertices])',
+                'new NiPoint3[usNewMaxVertices]', 2)
+    text = block(text, '                PointStorage a;', '\n            }',
+                 '                m_pkNormal[i] = NegatePoint(FnvBasis::UnitZ());')
+    text = edit(text, 'NegatePoint(DAT_011a9484)', 'NegatePoint(FnvBasis::UnitZ())')
+    return edit(text, '// @fnv 0x00a87ae0',
+                'static inline NiPoint3 NegatePoint(const NiPoint3&);\n\n// @fnv 0x00a87ae0')
