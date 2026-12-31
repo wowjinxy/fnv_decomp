@@ -60,3 +60,49 @@ void ImageSpaceTexture::AddRenderedTexture()
 {
     ImageSpaceTexture_ReturnRenderedTexture();
 }
+
+// @fnv 0x00ba37a0
+void ImageSpaceTexture::ImageSpaceTexture_SetTexture(BSRenderedTexture* texture)
+{
+    pTexture = texture;
+    bIsRenderedTexture = true;
+}
+
+// @fnv 0x00ba3840
+void ImageSpaceTexture::ImageSpaceTexture_BorrowRenderedTexture(unsigned type)
+{
+    ImageSpaceTexture_SetTexture(DAT_011f91a8->CreateRenderTargetTexture(
+        NiRenderer::ms_pRenderer, type, 0, nullptr, 0));
+    bIsTextureBorrowed = true;
+}
+
+// @fnv 0x00ba3940
+void ImageSpaceTexture::InitializeFields_00ba3940(ImageSpaceTexture* other)
+{
+    bIsRenderedTexture = other->bIsRenderedTexture;
+    bIsTextureBorrowed = other->bIsTextureBorrowed;
+    // The old object's release may re-enter and change the source.
+    if (pTexture.m_pObject != other->pTexture.m_pObject) {
+        if (pTexture.m_pObject)
+            pTexture.m_pObject->DecRefCount();
+        pTexture.m_pObject = other->pTexture.m_pObject;
+        if (pTexture.m_pObject)
+            pTexture.m_pObject->IncRefCount();
+    }
+    iFilterMode = other->iFilterMode;
+    other->bIsTextureBorrowed = false;
+}
+
+// @fnv 0x00ba3a00
+ImageSpaceTexture::~ImageSpaceTexture()
+{
+    if (bIsTextureBorrowed)
+        ImageSpaceTexture_ReturnRenderedTexture();
+    if (auto* object = pTexture.m_pObject) {
+        object->DecRefCount();
+        pTexture.m_pObject = nullptr;
+    }
+}
+
+// 012005A4: zero-initialized HDR history. FBA2D0 registers FDCF20 at exit.
+ImageSpaceTexture ImageSpaceEffectHDR_spAdaptedLight;

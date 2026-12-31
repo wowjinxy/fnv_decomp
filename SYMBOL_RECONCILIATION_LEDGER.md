@@ -16907,3 +16907,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup 472 -> 469. No additions or duplicates. Still LNK1120.
   Next: check adapted-light storage lifetime and texture initialization.
   Link log SHA256: b0e6b69614e4973ef3046ac7ac9aad601527a6f683e14809881f5ca106dc498b.
+
+### 2026-12-31: Win32 HDR adapted light and texture lifetime (vap257)
+
+* One ImageSpaceTexture owns 012005A4 for B80B30, BAD4A0, BADB90 and
+  BAE560. PC initializer table 0100F7AC -> FBA2D0 registers FDCF20
+  -> BA3A00; rebuilt object 179 registers the typed exit destructor.
+  BA37A0 and BA3840 use the rendered type and current renderer. BA3940
+  copies the tag, borrowed state and filter, rereads after releasing the
+  previous reference and clears only the source borrow bit. BA3A00
+  returns borrowed storage first. Preserve the B5A110 array element
+  and its allocation path, moving the real destructor into its member.
+* Checked BADB90: 25 reads, six pool returns, five destructions and
+  seven width/height pairs at virtual offsets 94/98 hex. PC BAE21D
+  joins the other branch at BAE317: four static assignments vs five
+  in source, same paths. BA0900 uses nine assignments. BA12D0 keeps
+  five embedded destructors. Win32 /Od and /O2 image_texture and
+  blur_entries passed including reentrant replacement, self assignment,
+  last release, transfer and defaults. These do not render a frame.
+* BSShader rebuilt: 3,319 -> 3,311; eight libraries 5,080 -> 5,072;
+  combined 4,973 -> 4,965. No additions, all 255 duplicate-free.
+  Standalone Gamebryo 14, CRT and 141 RTTIs passed. Strict 3,020 inputs:
+  108,634 -> 108,614 unresolved names; 136,493 -> 136,462 mentions;
+  startup 469 -> 468. No additions or duplicates. Still LNK1120.
+  Next: review the remaining renderer and shader startup dependencies.
+  Link log SHA256: 8f50c4a7a6ad12dfd0612f0a831ab9e24679a4c5821543ade681eca517d3081a.
