@@ -22,10 +22,12 @@ def run():
 
 SETUP = r'''
 #include "fnv_win32_shader_creators.h"
+#include "fnv_native_pointer_pool.inl"
+#include "fnv_win32_adapter_formats.inl"
 #include <cassert>
 #include <cstring>
 void NiD3DShaderProgramFactory__SDMInit() {}
-static int keys, registrations, retired, releases, starts, stops;
+static int registrations, retired, releases, starts, stops;
 static bool empty, detach;
 static int DAT_010f0ac0, DAT_010f0af4;
 struct BSFadeNode {
@@ -64,14 +66,22 @@ struct NiD3DShaderProgramFactory {
         return true;
     }
 };
-namespace fnv_00e91dc0 {
-void AddKeyToList(int k) {
-    const int order[] = {21,22,25,24,23};
-    assert(DAT_0126fa00 && keys < 5 && order[keys++] == k);
+static void CheckFormats() {
+    const unsigned order[] = {21,22,25,24,23};
+    auto* node = g_adapterFormats.m_pkHead;
+    FnvAdapterFormats::Node* previous = nullptr;
+    assert(g_adapterFormats.m_kItemCount.m_uiCount == 5);
+    for (unsigned format : order) {
+        assert(node && node->m_element == format && node->m_pkPrev == previous);
+        previous = node;
+        node = node->m_pkNext;
+    }
+    assert(!node && previous == g_adapterFormats.m_pkTail);
 }
+namespace fnv_00e91dc0 {
 void NiD3DShaderDeclaration__SDMInit() {}
 }
-void NiD3DRenderStateGroup_InitializePools() {}
+void NiD3DRenderStateGroup_InitializePools() { assert(DAT_0126fa00); CheckFormats(); }
 void NiD3DTextureStageGroup_InitializePools() {}
 void NiD3DShader_InitializePools() {}
 struct NiD3DShaderFactory { static void _SDMInit() {} };
@@ -95,23 +105,54 @@ void DestroyBucketTable() {}
 void NiD3DShader_ShutdownPools() {}
 void NiD3DRenderStateGroup_ShutdownPools() {}
 void NiD3DTextureStageGroup_ShutdownPools() {}
-void ShutdownE6EC20() { ++stops; }
+void ShutdownE6EC20() {
+    ++stops;
+    CheckFormats();
+    g_adapterFormats.RemoveAll();
+}
 '''
 
 TEST = r'''
 int main() {
     NiDX9RendererSDM_Shutdown();
     for (int n = 0; n < 3; ++n) {
-        keys = registrations = retired = releases = 0;
+        registrations = retired = releases = 0;
         empty = n == 1;
         detach = n == 2;
         fnv_00e91dc0::NiDX9RendererSDM_Init();
         fnv_00e91dc0::NiDX9RendererSDM_Init();
-        assert(DAT_0126fa00 && starts == n + 1 && registrations == 5 && keys == 5);
+        assert(DAT_0126fa00 && starts == n + 1 && registrations == 5);
+        auto* slot = FormPointerPool().free;
+        AddKeyToList(21);
+        AddKeyToList(25);
+        AddKeyToList(23);
+        CheckFormats();
+        assert(slot == FormPointerPool().free);
+        auto* tail = g_adapterFormats.m_pkTail;
         NiDX9RendererSDM_Shutdown();
         NiDX9RendererSDM_Shutdown();
+        assert(!g_adapterFormats.m_pkHead && !g_adapterFormats.m_pkTail && !g_adapterFormats.m_kItemCount.m_uiCount);
+        assert(static_cast<void*>(tail) == FormPointerPool().free);
+        auto* freeNode = FormPointerPool().free;
+        for (unsigned k = 0; k < 5; ++k) {
+            unsigned payload;
+            memcpy(&payload, reinterpret_cast<char*>(freeNode) + 8, sizeof(payload));
+            assert(!payload);
+            freeNode = freeNode->next;
+        }
+        assert(freeNode == slot);
+        g_adapterFormats.RemoveAll();
+        assert(static_cast<void*>(tail) == FormPointerPool().free);
         assert(!DAT_0126fa00 && stops == n + 1 && retired == (empty ? 0 : 3) && releases == retired);
     }
+    // Direct destruction of a non-empty list, as in the CRT exit path.
+    auto* old = FormPointerPool().free;
+    {
+        FnvAdapterFormats local{};
+        local.m_pkHead = local.m_pkTail = ::new (local.m_kItemCount.Allocate()) FnvAdapterFormats::Node{nullptr, nullptr, 25};
+        local.m_kItemCount.m_uiCount = 1;
+    }
+    assert(FormPointerPool().free == old);
 }
 '''
 

@@ -16980,3 +16980,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   eight/combined 5,072/4,965 unresolved, zero duplicates.
   Next: E91D50 format list shared by E91DC0, E69A60 and E6EC20.
   Link log SHA256: 95cc74de26df6cf0b46dbd4422e2cdf9b67dfb6bdb3c761d0f12bad2985a6399.
+
+### 2026-12-31: Win32 adapter formats from startup to teardown (vap260)
+
+* PC E91DC0 calls E91D50 five times (21,22,25,24,23). Deduplicate
+  unsigned formats and append using 43A010. E69A60 borrows 0126F0F8
+  for E7BC90 -> E7BBF0 -> E7B7D0. E91D40 jumps to E6EC20; its final
+  4ED900 clears the same head/tail/count, also registered for exit via
+  FC72C0 -> FDE320. 4A49E0 zeroes payload before each 45CEE0 release.
+* Three units built. All five calls, descriptor and shutdown now share
+  the same list. Win32 /Od and /O2 shader creator and pool shutdown tests
+  passed: three cycles, bidirectional links, duplicate first/middle/last,
+  returned nodes, repeated clear and direct destruction with live nodes.
+  Recording subsystem boundaries, not adapter enumeration or rendering.
+* Strict 3,020 objects: 108,577 -> 108,569 names, 136,418 -> 136,409
+  mentions, zero new names or duplicates; still LNK1120. Startup 459 ->
+  463: two resolved, six prior errors now reachable in E6EC20 (cache
+  and its destructor, device, DLL, factory, FreeLibrary). Each occurs
+  once in both reports. CRT, 141 RTTIs, standalone Gamebryo 14 passed;
+  no changed archive members; eight/combined 5,072/4,965, zero duplicates.
+  Next: E69410 D3D9 loader, exports, and matching E6EC20 unload.
+  Link log SHA256: 032bdb874c0e77910352863c3aaedaafcc81bb167b3c6e8f0a6293ac18b6ccdc.
