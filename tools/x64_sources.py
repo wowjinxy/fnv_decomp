@@ -227,6 +227,7 @@ from x86_combat_dialogue import combat_dialogue
 from x86_message_queue import message_queue
 from x86_clone_process import clone_process
 from x86_controller_lifetime import controller_lifetime
+from x86_controller_loaders import controller_loaders
 from x86_material_registry import material_registry
 from x86_material_library import material_library
 from x86_metrics import metrics
@@ -2189,6 +2190,7 @@ def port_source(source, relative, arch='x64'):
         result = message_queue(result, relative)
         result = clone_process(result, relative)
         result = controller_lifetime(result, relative)
+        result = controller_loaders(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

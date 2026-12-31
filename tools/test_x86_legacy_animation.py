@@ -6,6 +6,8 @@ from x86_legacy_animation import SDM, SHELL
 
 def run():
     converter, sdm = source(SHELL), source(SDM)
+    # Stop at the converter's closing brace, independent of nearby controllers.
+    end = converter.index('\n}', converter.index('void __cdecl NiOldAnimationConverter_Convert(NiStream& stream, NiObject* root)\n{')) + 2
     init, shutdown = [
         next(line for line in sdm.splitlines() if f'NiStream::{op}PostProcess(' in line)
         for op in ('Register', 'Remove')]
@@ -33,8 +35,7 @@ public:
     virtual const NiRTTI* GetRTTI() const { return type; }
     virtual void* IsSceneNode() const { return nullptr; }
 };
-''' + converter[converter.index('#include "fnv_win32_legacy_animation.inl"'):
-                converter.index('struct FUN_00a42f80_base')] + r'''
+''' + converter[converter.index('#include "fnv_win32_legacy_animation.inl"'):end] + r'''
 struct Scene : StubAVObject {
     void* IsSceneNode() const override { return const_cast<Scene*>(this); }
 };
