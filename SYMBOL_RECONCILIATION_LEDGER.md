@@ -16678,3 +16678,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Startup stays 484. Next: wire FaceGen's source-side
   post-clone call before replacing the remaining AV clone fallback.
   Link log SHA256: 1e79fc91309422a76c4cd97a798b689d9c5cb2df7edea11cf7a96a11ca6f73ec.
+
+### 2026-12-30: Win32 FaceGen animation quantities (vap246)
+
+* PC 5DD4A0 first checks signed index < 17; +A8's 5DD4E0 then
+  checks unsigned index against count (+10) before loading data (+C).
+  Move both detached script-unit bodies to their class owners. Verified
+  17 direct calls across nine PC routines (64A100, 64B630, 6499E0,
+  649AA0, 649B10, 64F690, 64EC10, 64F5B0, 64EEA0). COFF retains
+  all 17 and one from the typed modifier getter. Other bodies unchanged.
+* Four objects rebuilt. test_x86_face_quantities /Od and /O2 passed:
+  empty, short, negative, 16/17/18, INT_MIN/MAX, UINT_MAX. CRT,
+  140 native descriptors, Gamebryo and 8/22 probes passed at prior
+  counts. Full strict 3,020 inputs: 108,717 -> 108,715 unresolved,
+  136,627 -> 136,623 mentions; no additions, zero duplicates. Startup
+  stays 484; still LNK1120. Continue the typed FaceGen clone path.
+  Link log SHA256: 4c0964b3f49d23e53b8d7d724dc54cc3473ff9a714af1f1aa4651237a50c1be9.
