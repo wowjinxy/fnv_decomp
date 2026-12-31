@@ -18168,3 +18168,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 14 clean; Bethesda 5,049/0; combined 4,941/0. Not linked.
   Next: remaining E98FF0 test/contact entries and EAD090 factory.
   Link log SHA256: 7f87a1361ab65d5e6c194be27eee8e17c402306ac1bc76069fb7868a51f3268f.
+
+### 2026-12-31: Win32 sphere contact dispatch (vap344)
+
+* E98FF0 find[0] uses EABB20 with the ten E9C950 arguments. All
+  1,789 registration bytes unchanged, only this relocation moved.
+  The four 4A0C10 calls use NiPoint3::Unitize and the fallback
+  axis is 011A946C (+X). No other strict object imported the former
+  local V3 methods. Preserve EABF62's unconditional normal writes.
+* Win32 Od/O2 collision_stream exercised real sphere volumes and
+  dispatch: miss, time endpoint, tangency, moving centers, equal
+  speeds, opposite normals and disabled output flag. Contacts, pairs,
+  triangles, tables, scene basis and fast sphere passed both modes.
+  CRT 10926/6925/4001 passed. Eight units rebuilt; no changed
+  archive members. Gamebryo 14 clean, Bethesda 5,049/0, combined 4,941/0.
+* Strict 3,020 objects: 106,995 -> 106,992 names, 134,326 -> 134,323
+  mentions, startup 325 -> 324. No additions, increases or duplicates.
+  Game not linked. Next E9F620/E9F760 and EAF310/EAF1F0 geometry.
+  Link log SHA256: adedf8eaf61c1cc93e2081a6c23312a1735194e4d1e6dc83f4f65575a8d6372a.

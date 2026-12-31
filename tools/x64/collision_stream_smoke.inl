@@ -33,11 +33,51 @@ NiSphere& payload(NiBoundingVolume* p)
     assert(p && p->F3() == 0 && p->WhichObjectIntersect() == 0);
     return static_cast<NiSphereBV*>(p)->m_kSphere;
 }
+
+void checkSphereContact()
+{
+    FnvCollision::Callback entries[36]{};
+    installContact(entries);
+    NiSphereBV a, b;
+    a.m_kSphere = {0,0,0,1};
+    b.m_kSphere = {5,0,0,2};
+    NiPoint3 v(1,2,0), w(-1,2,0), pt(7,8,9), n0(9,8,7), n1(8,7,6);
+    float t = -1;
+    auto hit = [&](float duration, bool normals) {
+        return DispatchPairHandler(duration, &a, &v, &b, &w, &t, &pt, normals, &n0, &n1);
+    };
+    assert(!hit(0.99f, true));
+    assert(t == -1 && pt.x == 7 && n0.x == 9 && n1.x == 8);
+    assert(hit(1, false));
+    assert(t == 1 && pt.x == 2 && pt.y == 2 && pt.z == 0 && n0.x == 9 && n1.x == 8);
+    assert(hit(2, true));
+    assert(t == 1 && n0.x == 1 && n1.x == -1 && n0.y == 0 && n1.y == 0);
+    // Tangency (zero discriminant), then no real roots.
+    b.m_kSphere.y = 3;
+    assert(hit(3, true) && t == 2.5f && pt.x == 2.5f && pt.y == 6 && n0.y == 1 && n1.y == -1);
+    b.m_kSphere.y = 4;
+    assert(!hit(3, true) && t == 2.5f && pt.y == 6);
+    b.m_kSphere = {0,0,0,2};
+    assert(hit(1, false) && t == 0 && pt.x == 0 && n0.y == 1 && n1.y == -1);
+    assert(hit(1, true) && n0.x == 1 && n1.x == -1 && n0.y == 0);
+    b.m_kSphere.y = 2;
+    assert(hit(1, true) && t == 0 && pt.y == 1 && n0.y == 1 && n1.y == -1);
+    // EABF62 chooses the second surface on equal speeds, the first if
+    // the second moves faster. Both paths ignore the normals flag.
+    w = v;
+    n0.y = n1.y = 77;
+    assert(hit(1, false) && t == 0 && pt.y == 0 && n0.y == 1 && n1.y == -1);
+    w.y = 3;
+    n0.y = n1.y = 88;
+    assert(hit(1, false) && t == 0 && pt.y == 1 && n0.y == 1 && n1.y == -1);
+    FnvCollision::tables.find = nullptr;
+}
 }
 
 int main()
 {
     install();
+    checkSphereContact();
     // Only the real stream's I/O fields are used. Use the header offsets;
     // this test supplies the storage and callbacks, not a NIF container.
     alignas(NiStream) unsigned char buffer[sizeof(NiStream)]{};

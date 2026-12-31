@@ -1,7 +1,7 @@
 """Win32 E9C950 contact dispatch and the corresponding E98FF0 table entries."""
 import re
-from x86_collision_pairs import DISPATCH, HALF, OWNER, STAGING
-from x86_doors import edit
+from x86_collision_pairs import DISPATCH, HALF, OWNER, SPHERE, STAGING
+from x86_doors import block, edit
 
 
 SLOTS = (
@@ -10,6 +10,7 @@ SLOTS = (
     ((30,), 'NiHalfSpaceBV_HalfSpaceSphereFindIntersect', 'FindHalfSphere'),
     ((31,), 'NiHalfSpaceBV_HalfSpaceBoxFindIntersect', 'FindHalfBox'),
     ((35,), 'IntersectPlanes', 'FindHalfHalf'),
+    ((0,), 'IntersectSpheres', 'FindSphereSphere'),
 )
 
 ARGUMENTS = ('float fTime, void* {a}, void* {v}, void* {b}, void* {w}, '
@@ -31,6 +32,13 @@ def collision_contacts(text, path):
                 text = edit(text, f'b[{index}] = {name};',
                             f'b[{index}] = reinterpret_cast<PFN>(FnvCollision::{entry});')
         return text
+    if path == SPHERE:
+        # Only EABB20 uses this V3. Leave the nearby triangle's LocalPt3 alone.
+        start = text.index('struct V3\n')
+        finish = text.index('struct Triangle\n', start)
+        assert text[start:finish].count('// @fnv ') == 1 and '// @fnv 0x00eabb20' in text[start:finish]
+        return block(text, 'struct V3\n', 'struct Triangle\n',
+                     '#include "fnv_win32_sphere_contact.inl"\n\n')
     if path == HALF:
         return text + '\n#include "fnv_win32_collision_contacts.inl"\n'
     if path not in (STAGING + suffix + '.cpp' for suffix in (

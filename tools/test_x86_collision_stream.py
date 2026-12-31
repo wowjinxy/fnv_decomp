@@ -3,6 +3,7 @@ from build_x64 import ROOT
 from test_x86_actor_stop import source, method
 from x86_curve_owners import definition
 from test_x86_pair_map import check
+from x86_collision_pairs import DISPATCH
 from x86_collision_stream import BOX, CAPSULE, COLLISION, SHAPES, SPHERE, UNION_UNITS
 from x86_collision_tables import OWNER, READER
 from x64_startup_crt import numeric_storage
@@ -69,6 +70,24 @@ def box_conversion():
     ])
 
 
+def sphere_contact():
+    dispatch = source(DISPATCH)
+    sphere = source(SPHERE)
+    unit = source('src/gamebryo2.2/corelibs/niparticle/nipsysgravityfieldmodifier_od_variant.cpp')
+    slot, = (line for line in source(OWNER).splitlines() if 'b[0] =' in line and 'FindSphereSphere' in line)
+    assert '#include "fnv_win32_sphere_contact.inl"' in sphere
+    return '\n'.join([
+        '#include "fnv_win32_collision_pairs.h"',
+        method(unit, 'void NiPoint3::Unitize()'),
+        '#include "fnv_win32_sphere_contact.inl"',
+        dispatch[dispatch.index('using FUN_00e9c950_handler'):
+                 dispatch.index('// Looks up a handler in DAT_0126fa98')],
+        method(dispatch, 'bool __cdecl DispatchPairHandler('),
+        'void installContact(FnvCollision::Callback* b) { using PFN = FnvCollision::Callback;',
+        slot, 'FnvCollision::tables.find = b; }',
+    ])
+
+
 def run():
     units = [source(COLLISION + name) for name in UNION_UNITS]
     units[0] = units[0][units[0].index('#include "NiUnionBV.h"'):]
@@ -83,7 +102,7 @@ def run():
         assert include in source(path)
         shapes.append(include)
     check('collision_stream', '\n'.join([
-        volumes(), halfspace(), *shapes, box_conversion(), '#include "NiUnionBV.h"',
+        volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',
         *setup, '}', '#include "collision_stream_smoke.inl"',

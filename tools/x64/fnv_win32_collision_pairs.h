@@ -16,7 +16,7 @@ namespace FnvCollision
 
     // E9C950 forwards both normal outputs, even when not requested.
     using Contact = bool __cdecl(float, void*, void*, void*, void*, float*, void*, bool, void*, void*);
-    Contact FindHalfSphere, FindHalfBox, FindHalfHalf;
+    Contact FindSphereSphere, FindHalfSphere, FindHalfBox, FindHalfHalf;
     Contact FindUnionOther, FindUnionUnion;
 }
 
