@@ -2,6 +2,7 @@
 from x86_controller_targets import ANIM, PARTICLE
 from x86_doors import block, edit
 from x86_frustum_controller import frustum, FLOAT_METHODS
+from x86_visibility_controller import visibility_controller, BOOL
 
 SDM = ANIM + 'nianimationsdm.cpp'
 SEQUENCE_CTOR = 'src/staging/blk_00a20000_o2_fpfast_variant.cpp'
@@ -22,6 +23,8 @@ LOADERS = {
 
 
 def controller_loaders(text, path):
+    if path in ('include/NiBoolInterpController.h', BOOL):
+        return visibility_controller(text, path)
     if path == ANIM + 'nifloatinterpcontroller.cpp':
         return '#define FNV_X86_POINTER_DEFAULT\n#define FNV_X86_POINTER_DTOR\n' + text + FLOAT_METHODS
     if path == SEQUENCE_CTOR:
@@ -31,7 +34,7 @@ def controller_loaders(text, path):
         return '#define FNV_X86_POINTER_DTOR\n#include "NiStringPalette.h"\n' + text
     if path == 'include/NiVisController.h':
         text = edit(text, 'size 0x38 (here 0x3c)', 'size 0x38')
-        return edit(text, '\n    NiBoolInterpController* m_pkBoolInterpController;\n', '')
+        return visibility_controller(edit(text, '\n    NiBoolInterpController* m_pkBoolInterpController;\n', ''), path)
     if path in (PARTICLE + 'nipsysemitterctlr.cpp', ANIM + 'nimultitargettransformcontroller.cpp'):
         # 00A38E00 and 00A30330 first run the same 00A2F8C0 base initializer.
         old = ('void __fastcall ConstructInterpController(NiInterpController* controller) throw();'
@@ -104,29 +107,11 @@ def controller_loaders(text, path):
                             'NiMemObject::operator new(sizeof(NiTextureTransformController))')
                 text = texture_maps(text)
             elif slot == 61:
-                text = visibility(text)
+                text = visibility_controller(text, path)
             elif slot == 69:
                 text = frustum(text)
             return text + f'\nstatic_assert(sizeof({cls}) == {size:#x});\n'
     return text
-
-
-def visibility(text):
-    # 00A44F10 / 00A44EC0. Fastcall already supplies ECX; no need to cast
-    # to a different calling convention to ignore the unused second register.
-    text = edit(text, 'typedef NiBoolInterpController* (__thiscall* BoolInterpControllerConstructor)'
-                '(NiBoolInterpController*);', '__forceinline NiVisController* InitializeVisController(void*);')
-    text = block(text, '    void* mem = BSFadeNode::operator new(0x38);', '\n}',
-                 '    void* mem = NiMemObject::operator new(sizeof(NiVisController));\n'
-                 '    return mem ? InitializeVisController(mem) : nullptr;')
-    text = edit(text, 'BSFaceGenMorphData::operator new(0x38)', 'NiMemObject::operator new(0x38)')
-    text = edit(text, 'reinterpret_cast<BoolInterpControllerConstructor>(&ConstructBoolInterpController)(controller);',
-                'ConstructBoolInterpController(controller, nullptr);')
-    text = block(text, '// The shared header has no declaration for this controller base initializer.',
-                 'extern int DAT_0109ac54;',
-                 'NiSingleInterpController* __fastcall ConstructSingleInterpController(NiSingleInterpController*);\n')
-    return edit(text, 'reinterpret_cast<InterpControllerBaseInitializer>(&InitializeInterpControllerBase)(controller);',
-                'ConstructSingleInterpController(controller);')
 
 
 def texture_maps(text):

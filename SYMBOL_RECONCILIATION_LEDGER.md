@@ -17795,3 +17795,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   FOV, both loader sets, maps, targets, lifetime, clocks and legacy checks passed.
   Next: visibility/Boolean controller and manager container table dependencies.
   Link log SHA256: bcb914a6cc2dc7a985a01c54cb33dd725a3bca37942aacb515b8bcc14fc9ca47.
+
+### 2026-12-31: Win32 visibility and Boolean controller tables (vap327)
+
+* Replace the 01097E8C table dependency with a native 0x38 NiVisController.
+  011F3F08 derives from 011F4228 -> 011F3714. Checked the Win32 slots for
+  target type (00A44DE0), visibility pose (00A44D00), update (00A44E10),
+  Boolean support and blend construction. The inherited slot 44 dispatcher
+  remains a separate dependency. Copy the single interpolator only after
+  the base time controller and only when present (00A38EF0).
+* /Od and /O2 verified legacy link IDs below 0A010068, clone assignment
+  and reference counts, scene RTTI, managed clocks, skipped and repeated
+  updates and the visibility-change byte. Factory/map, FOV, controller
+  target, clone, clock and legacy tests passed. 170 RTTI owners and all
+  CRT checks passed. No library members changed; standalone Gamebryo 0/0,
+  Bethesda 5,052/0, combined 4,945/0.
+* Strict Win32, 3,020 objects: 107,331 -> 107,317 unresolved (134,711
+  mentions), zero duplicates, 347 -> 346 startup; no new names. No game
+  image. Next: inspect the manager tables and remaining startup loaders.
+  Link log SHA256: 5c2c6dfb33db7d441aea58beb88404a279879f08def2234a93db186ef1ea9132.

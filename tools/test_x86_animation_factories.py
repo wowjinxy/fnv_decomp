@@ -7,14 +7,11 @@ from x86_controller_loaders import ANIM, PARTICLE, SDM
 def run():
     test_texture_maps()
     sdm = source(SDM)
-    vis = source(ANIM + 'niviscontroller.cpp')
     emitter = source(PARTICLE + 'nipsysemitterctlr.cpp')
     base = source(ANIM + 'nisingleinterpcontroller.cpp')
     bodies = [
         method(base, 'void* __fastcall NiInterpController_NiInterpController('),
         method(emitter, 'NiSingleInterpController* __fastcall ConstructSingleInterpController('),
-        method(vis, 'NiBoolInterpController* __fastcall ConstructBoolInterpController(NiBoolInterpController* controller, void*)\n{'),
-        method(vis, '__forceinline NiVisController* InitializeVisController(void* memory)'),
     ]
     registrations = []
     for index, name in ((25, 'NiControllerManager'), (26, 'NiControllerSequence'),
@@ -45,7 +42,7 @@ struct NiObject { void* table; unsigned refs; };
 struct NiInterpController : NiObject { unsigned short flags; char clock[0x2a]; };
 struct NiSingleInterpController : NiInterpController { struct { void* m_pObject; } m_spInterpolator; };
 struct NiBoolInterpController : NiSingleInterpController {};
-struct NiVisController : NiBoolInterpController {};
+struct NiVisController : NiBoolInterpController { NiVisController() { stage=4; } };
 struct NiFloatInterpController : NiSingleInterpController {};
 struct BSFrustumFOVController : NiFloatInterpController {
     BSFrustumFOVController() { stage=5; }
@@ -65,9 +62,8 @@ struct NiTextureTransformController : NiFloatInterpController {
         assert(!target && !map && !member); stage=3;
     }
 };
-int DAT_0109632c, DAT_0109ac54;
+int DAT_0109632c;
 void* kVtbl_NiSingleInterpController;
-void* DAT_01097e8c;
 void FnvConstructTimeController(void* p) {
     assert(p==(void*)bytes); stage=4;
     static_cast<NiInterpController*>(p)->flags=0x7c;
@@ -95,12 +91,10 @@ struct NiStream {
         auto* p=NiStream::loaders[i]();
         assert(p==(void*)bytes && requested==sizes[i] && stage==i+1);
         for(size_t j=sizes[i]; j<sizeof bytes; ++j) assert(bytes[j]==0xa5);
-        if (i==3) {
-            auto* s=static_cast<NiSingleInterpController*>(p);
-            assert(s->flags==0x5c && !s->m_spInterpolator.m_pObject);
-            assert(p->table==&DAT_01097e8c);
-        }
     }
+    auto* single=ConstructSingleInterpController(reinterpret_cast<NiSingleInterpController*>(bytes));
+    assert(single->flags==0x5c && !single->m_spInterpolator.m_pObject);
+    assert(single->table==&kVtbl_NiSingleInterpController);
 }
 ''']))
 
