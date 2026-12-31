@@ -124,8 +124,19 @@ void __cdecl BSShaderManager_SetAccumulator(NiRefObject* value)
         text = edit(text, 'RenderManager* manager = BSShaderManager_GetAccumulator();',
                     'auto* manager = reinterpret_cast<RenderManager*>(::FnvAccumulator::Get());')
         text = edit(text, 'extern void* BSShaderManager_GetAccumulator();\n', '')
-        text = edit(text, 'NiTexturingProperty_Map_SetTexture(BSShaderManager_GetAccumulator());',
-                    'NiTexturingProperty_Map_SetTexture(::FnvAccumulator::Get());')
+        # 0086E112 and 00873FEE both read the global NiRenderer, not a
+        # texture map or the separate owning renderer slot at 011C73B4.
+        text = edit(text, 'extern DataObject* NiXenonRenderer_GetRenderer();\n', '')
+        text = edit(text, 'ViewNode* NiXenonRenderer_GetRenderer();\n', '')
+        for arg in ('void*', 'ViewNode*'):
+            text = edit(text, f'    void NiTexturingProperty_Map_SetTexture({arg});\n', '')
+        call = 'NiXenonRenderer_GetRenderer()->NiTexturingProperty_Map_SetTexture'
+        text = edit(text, call + '(BSShaderManager_GetAccumulator());',
+                    '::FnvAccumulator::SetRendererAccumulator(::FnvAccumulator::Get());')
+        text = edit(text, call + '(m_88.Modelloader_GetReferencedThis());',
+                    '::FnvAccumulator::SetRendererAccumulator('
+                    'reinterpret_cast<BSShaderAccumulator*>(m_88.Modelloader_GetReferencedThis()));')
+        text = '#include "fnv_win32_renderer_accumulator.h"\n' + text
     elif path == SHARED + 'tes.cpp':
         text = edit(text, '    void BSShaderAccumulator_ClearAllQueries();\n', '')
         text = edit(text, 'ReloadInterface* ReloadGetInterface();\n', '')
