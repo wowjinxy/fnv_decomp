@@ -17743,3 +17743,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   clocks, legacy animation, notes, bone subset, clone and key I/O tests passed.
   Next: verify the remaining animation loader contracts against their PC factories.
   Link log SHA256: 7ed1c1b5778565742318b64efed1d2c0eca9cb27e9f477a040563e36c411388d.
+
+### 2026-12-31: Win32 animation factory registration and first dependencies (vap323–324)
+
+* Restore NiObject* loaders for manager, sequence, texture transform, visibility
+  and frustum FOV (00A2F6C0, 00A326C0, 00A46950, 00A44F10, 00A42EE0).
+  Manager/sequence clones and factories now agree on 00A2EED0 / 00A316A0.
+  Keep the sequence's named overload separate. Both 00A57640 and 00A57790
+  use the same 00A38E00 single-interpolator prefix, but set different tables.
+  The visibility object has no extra pointer (0x38). Multi-target and emitter
+  callers now use the existing 00A2F8C0 base initializer.
+* vap323: 107,372 -> 107,361 unresolved, 347 -> 355 startup: five removed
+  loader spellings expose 13 existing full-link failures, checked by set
+  difference. Intermediate log SHA256 2d24a3789aed64a0f751d48500b1dcd6d6f960811d090325b7fb4cdcbf9560ae.
+* vap324: restore the text-key reference destructor for sequence unwind,
+  allocate the manager's 16-byte listener through FnvMemory (00A2EF5D),
+  and give 00A46410 / 00A46420 their actual owners. Regular map lookup
+  directly indexes the map array; only shader lookup checks the logical size.
+  107,361 -> 107,356 unresolved (134,747 mentions), startup 355 -> 350.
+  Both strict 3,020-object checks had zero duplicates and no new full names.
+  Net startup vs vap322: five removed and eight exposed (manager + array/map
+  tables, FOV/visibility/float tables and the float initializer). No game image.
+* /Od and /O2 loader, controller target, legacy, UV, clone, clock, bone,
+  five new recording factory and texture map checks passed. 167 descriptors,
+  10,926 CRT owners, 6,925 callback and 4,001 runtime outputs verified.
+  No affected library members; standalone 14 Gamebryo 0/0, Bethesda 5,052/0,
+  combined 4,945/0. Next: resolve controller table ownership and base construction.
+  Link log SHA256: e96d67533c38f3706f2a7031a957154ec8df55eaec9630e505c7979a6bc1f7c3.
