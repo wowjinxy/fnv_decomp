@@ -5,7 +5,7 @@ from test_x86_save_maps import FIXTURE as MAP
 from x86_save_maps import FOLDER, SAVE
 
 
-def run():
+def record_methods():
     game = source(SAVE)
     assert game.count('FormChangeMask::HasFormChanged(') == 3
     assert 'key->changes.TestFormChangeFlags(current)' in game
@@ -26,10 +26,15 @@ def run():
               for sig, name in (('bool', 'CheckChangeFlags'), ('void', 'AddChangeFlags'),
                                 ('void', 'SetChangeFlags'), ('void', 'SetChangeBuffer'),
                                 ('bool', 'RemoveChanges'), ('bool', 'RemoveChangeFlags'))]
-    parts.append(TEST)
-    check('form_changes', '\n'.join(parts),
-          ('include/BGSSaveLoadChangesMap.h', 'include/FormChangeMask.h', 'include/BGSChangeFlags.h',
-           'tools/x64/fnv_win32_save_change_record.h'))
+    return parts
+
+
+HEADERS = ('include/BGSSaveLoadChangesMap.h', 'include/FormChangeMask.h', 'include/BGSChangeFlags.h',
+           'tools/x64/fnv_win32_save_change_record.h')
+
+
+def run():
+    check('form_changes', '\n'.join([*record_methods(), TEST]), HEADERS)
 
 
 FIXTURE = r'''

@@ -104,6 +104,7 @@ from x86_look_at_loader import look_at_loader
 from x86_main_readers import main_readers
 from x86_save_maps import save_maps
 from x86_form_changes import form_changes
+from x86_unloaded_form import unloaded_form
 from x86_blur_settings import blur_settings
 from x86_motion_blur import motion_blur
 from x86_pause_menu import pause_menu
@@ -2118,6 +2119,7 @@ def port_source(source, relative, arch='x64'):
         result = main_readers(result, relative)
         result = save_maps(result, relative)
         result = form_changes(result, relative)
+        result = unloaded_form(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)

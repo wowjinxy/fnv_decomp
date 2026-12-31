@@ -17283,3 +17283,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   22 4963/0 unchanged; 4001 CRT and 142 RTTI checks passed. Next:
   00849220 unloaded type and 00866390 payload. Still no game image.
   Link log SHA256: 8a2fdf8f525967ac69a418f51a46d1842763f93729b6d8a713d7378e70c9df41.
+
+### 2026-12-31: Win32 borrowed change data and header decoding (vap280)
+
+* 00845760 returns a non-owning word from record +4 via 009A4250,
+  or a null view (checked hidden return and ret 8). 00849220 uses
+  00853640 with the low six bits. Matched all 55 type IDs in the
+  compiled table to 011A2428. 00866390 skips two bytes and the
+  1/2/4-byte size selected by 00864520. No new handling for reserved
+  encodings. 0084E730 uses the existing 00564900 reference test.
+* Seven files compiled. Compared object calls with PC: 2 lookups,
+  5 type, 7 payload and 7 classifier calls. unloaded_form /Od and /O2
+  tested a colliding miss, empty record, all 55 x 3 valid encodings,
+  121 types under 256 flag/creation combinations, and single release.
+  Map allocation and creation checks use fixtures. form_changes,
+  armor_record, save_buffers, save_maps and global_revert passed both modes.
+* Strict 108246 -> 108217 names, 135976 -> 135947 mentions, startup
+  429 -> 425. No additions, no duplicates. 14 clean, eight 5070/0,
+  22 4963/0 unchanged, CRT 4001 and 142 RTTIs passed. Next: 00849280
+  scratch, 0084E930 initial data and 0084E6A0 location. Not bootable.
+  Link log SHA256: ad66c30654a366115146b6c189cc64702e781914a4da10d607fb3ed179c0c692.
