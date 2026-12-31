@@ -18404,3 +18404,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   no changed archive members. Not linked. Next: 450470 writes slot
   zero in the 18-entry 011AFE88 physics callback table (5764F0).
   Link log SHA256: 60da890ea837dab8580299433b8c7927e06e7285974ee43683b9ceb719e6761d.
+
+### 2026-12-31: Win32 bhkWorld object dispatch (vap355)
+
+* Restored C68900 using the real collision, flags and children fields.
+  The child call at C68971 targets C68900, not 5171C4. Confirmed compiled
+  +1C, slot +38, +30, slot +0C, +A6, +A0 and self relocation. Recursion
+  observes the callback's updated +4 and the live child count.
+* Compared all 18 words at 011AFE88 against the 18 COFF relocations and
+  typed native entry points; callers use the corresponding offsets in
+  every case, including the C68E90 indexed reader and C69960 dual path.
+  Avoid calling recovered one-argument functions through incompatible
+  function pointer types. 450470 sets a single slot; no retail addresses.
+* Nine compiled units. Win32 /Od and /O2 world_walk and world_callbacks
+  passed. Exercised real C66250/C66260 and isolated the other handlers
+  with argument-recording fixtures. Null roots, sparse children, non-Havok
+  collision, pruning, dynamic child count, handler replacement and dispatch.
+  No claim that the underlying Havok object operations all link yet.
+* Strict 3,020 inputs: 106,830 -> 106,799 unresolved, 134,128 -> 134,093
+  mentions, 307 startup unchanged, no adds, increases or duplicate names.
+  CRT 10926/6925/4001 OK. Gamebryo14 clean; Bethesda8 5,049/0 and
+  combined 4,941/0 unchanged, no modified archive members. Not linked.
+  Next: 44FC3D replaces slot 0 with 5764F0, retaining the direct C66FF0 call.
+  Link log SHA256: 4afc4e6c1ce46e424db91e250a98e93e1a9a4804edbd7b72096dfc74dafb0bb5.
