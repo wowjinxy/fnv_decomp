@@ -17473,3 +17473,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt main.cpp retained all 244 callable bodies. Both scene paths now use the typed setter; its object references the shared renderer, DecRefCount and IncRefCount in that order. test_x86_renderer_accumulator and test_x86_accumulator passed /Od and /O2, including a renderer switch during release, same-pointer writes, separate manager ownership and query shutdown.
 * Strict x86: 107,920 unresolved (-4), 135,554 mentions, 386 startup (-2), zero duplicates, no additions. Still LNK1120. CRT, 146 RTTI owners and standalone Gamebryo passed. No changed library members; eight/combined probes 5,068/4,961, no duplicates. Check the separate shader utility culler paths before reusing the assignment there.
   Link log SHA256: 39e7a5d91f0394db41fd2e0b2ef1f58935c75cd68c3293eec7d669b86d916e64.
+
+### 2026-12-31: Win32 screen geometry and shared model bounds (vap294)
+
+* 0086E238/249/276 call 0086E420/4B0/460, borrowing model data via 005495F0 (+B8). Use 00A88020 for width/height, 00A87900 for the bound, 00A88130 for texture limits. 00A66960 returns +2C without a stride. Rebuilt scene code confirms the three routes in order. The separate polygon insert and constructors are not yet resolved.
+* Retire the Bound88 view of 00A7EE30. The typed NiBound methods use a signed count, box midpoint and maximum squared vertex distance. An empty screen clears +6E without changing its sphere; the general nonpositive-count computation instead writes the zero point and radius. Checked mapped users in UI, animation, geometry, skinning and the console renderer.
+* test_x86_screen_geometry, test_x86_water_geometry and test_x86_bound_viewers passed /Od and /O2. Covered invalid polygons, a nonzero vertex offset, a non-origin rectangle, texture winding, packed-data flags, unit and asymmetric bounds. These are isolated calculations, not a rendered frame.
+* Five objects rebuilt; strict Win32 107,911 unresolved (-9), 135,533 mentions (-21), 383 startup (-3), no additions or duplicates. Still LNK1120. CRT checks and 146 RTTI owners passed. No affected members of the 22 libraries; Gamebryo 0/0, eight 5,068/0, combined 4,961/0.
+  Link log SHA256: 0bbcaaa145e004cb7a17b7bca7ca66201f28b2a8d40c11f342e4a0aec13ddf78.
