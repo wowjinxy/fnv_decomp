@@ -17044,3 +17044,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   E7BB50 drains refresh lists before freeing 0x1C mode records and
   both 0x144 stages; verify the full chain before replacing local types.
   Link log SHA256: cceb51e426f36515213860bb5bd23159cf4ae2f91b785352a14cc5bc91898026.
+
+### 2026-12-31: Win32 device and display format lifetime (vap263)
+
+* E7B590/E7B550 build and release the +134 list on the same 0x144
+  device. E7B260/E7B040 own 0x18 display records, the 37-bucket
+  pointer map at +8 and both target banks (+0/+24, 0x48 total).
+  Preserve the PC OR tests at E7B454/E7B492: probes run in both modes
+  even on zero masks. Replace 010EEC54/7C with native vtables. Reuse
+  4DCBE0, E7A8B0, the pointer pool, and raw vs sized Gamebryo frees.
+* E6EE00 -> E7B0F0 -> E7ADE0 returns a numeric format. Compare both
+  errors independently, keep the last tie in 011BF140 order. /Od and
+  /O2 Win32 recording COM tests: duplicate modes, failed caps, masks,
+  quality bytes, ties, map collision/update/miss and cleanup passed;
+  the real D3D loader test passed too. No rendering claimed.
+* Strict 3,020 objects: 108,551 -> 108,527 unresolved, 136,386 ->
+  136,360 mentions, 459 startup, zero additions/duplicates. LNK1120
+  remains. CRT, 141 RTTIs, standalone Gamebryo 14 passed. No changed
+  library members; eight/combined 5,072/4,965 unresolved, no duplicates.
+  Next: connect E7BB50/E7BCD0 and refresh-rate storage, including
+  sparse slots. No changes to x64 or original matching inputs.
+  Link log SHA256: ead6c7856e76f790cf38e255c6477b2c1fbea449ad009e6abe34c9824b098372.
