@@ -151,6 +151,7 @@ FNV_SETTING(011c77cc, Main, "fInterfaceTintG:Interface", 0.9843000173568726f)
 #if defined(_M_IX86)
 #include "fnv_x86_bool_settings.inl"
 #include "fnv_x86_screenshot_settings.inl"
+#include "fnv_x86_world_settings.inl"
 #else
 FNV_SETTING(011c7ac4, Prefs, "bUseWaterDisplacements:Water", 1)
 #endif

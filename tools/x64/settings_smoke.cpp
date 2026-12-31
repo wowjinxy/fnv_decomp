@@ -660,6 +660,11 @@ int wmain(int argc, wchar_t** argv)
         return 75;
     if (!CheckOutputFlags())
         return 81;
+#if defined(_M_IX86)
+    if (*g_011ca394.Bool() || *g_011ca3ec.Bool() || *g_011d8afc.Bool() ||
+        *g_011d8b78.Float() != 16.0f)
+        return 103;
+#endif
     if (!CheckBlurSettings(true))
         return 82;
     std::puts("Display: 64 HDR, blur and transparency combinations passed.");
@@ -789,6 +794,13 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Unrelated", "sKeep", "untouched", prefs))
         return 3;
 
+#if defined(_M_IX86)
+    if (!::WritePrivateProfileStringA("HAVOK", "bPreventHavokAddClutter", "1", ini) ||
+        !::WritePrivateProfileStringA("HAVOK", "bPreventHavokAddAll", "1", ini) ||
+        !::WritePrivateProfileStringA("Interface", "bActivatePickUseGamebryoPick", "1", ini) ||
+        !::WritePrivateProfileStringA("Interface", "fActivatePickSphereRadius", "7.25", ini))
+        return 104;
+#endif
     main.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(ini);
 #if defined(_M_IX86)
     if (!g_011c3d40.GetBoolValue())
@@ -797,6 +809,9 @@ int wmain(int argc, wchar_t** argv)
     render.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(prefs);
     pref.j_ReadSettingsFromFile_SettingCollection_VSetting_QEAA_NPEBD_Z(prefs);
 #if defined(_M_IX86)
+    if (!*g_011ca394.Bool() || !*g_011ca3ec.Bool() || !*g_011d8afc.Bool() ||
+        *g_011d8b78.Float() != 7.25f)
+        return 105;
     if (!*Setting::GetBoolValueAddress(&g_011c3d40))
         return 27;
     if (*g_011dd5b0.Float() != 175.25f || *g_011dd62c.Float() != 2380.f)

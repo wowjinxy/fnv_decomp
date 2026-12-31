@@ -15,7 +15,6 @@ class TESObjectREFR;
 // Never let a missing initializer or loader appear to run successfully.
 namespace FnvStartup {
 void CreateWorldSaveServices() { std::abort(); }
-void InstallWorldActivationCallback() { std::abort(); }
 LoadedAreaBound* CreateLoadedAreaBound(float, float, float, float) { std::abort(); }
 TESWaterSystem* CreateWorldWater() { std::abort(); }
 void ShutdownWorld(TES&) { std::abort(); }

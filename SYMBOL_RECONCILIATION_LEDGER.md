@@ -18427,3 +18427,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   combined 4,941/0 unchanged, no modified archive members. Not linked.
   Next: 44FC3D replaces slot 0 with 5764F0, retaining the direct C66FF0 call.
   Link log SHA256: 4afc4e6c1ce46e424db91e250a98e93e1a9a4804edbd7b72096dfc74dafb0bb5.
+
+### 2026-12-31: Win32 TES Havok add filter (vap356)
+
+* 44FC3D installs 5764F0 in slot zero through 450470. The unfiltered
+  route calls C66FF0, not the now-overridden slot. Matched the 17 valid
+  types at 481F70, the fixed-light exception at 46F070 and the three
+  calls to 43B370. Suppression clears recursion at +4; ordinary addition
+  clears bit 0 at +C and increments +14 even without a target.
+* F4BE00/30 and F8CC40/70: supply Main INI objects, not four-byte
+  initializer shells. The interface, filter and catalog now use one
+  definition per setting. No change to x64 generation. Removed only the
+  superseded diagnostic abort, never used for strict linking.
+* Four units rebuilt. /Od and /O2: settings smoke with default values
+  and overrides for both Havok and both activation settings, plus 4,096
+  filter cases per mode using production type, carry, flag and null-target
+  add code. Lookup, setting access and scene were isolated fixtures in
+  the latter. No live rigid-body or in-game startup claim.
+* Strict 3,020 inputs: 106,799 -> 106,778 unresolved, 134,093 -> 134,072
+  mentions, 307 -> 306 startup (InstallWorldActivationCallback).
+  No new or increased names, zero duplicates. CRT 10926/6925/4001 OK.
+  Gamebryo14 clean. BSMain rebuilt (10 members): unchanged 104/0 solo,
+  Bethesda8 5,049/0 and combined 4,941/0 unchanged sets. All 255
+  Bethesda combinations duplicate-free. Not linked. Next: 626FD0
+  LoadedAreaBound ownership, map and the six collision walls.
+  Link log SHA256: b777a3358d0d0c8f6058349ac1d96e18b5e50263fe1aaef1dd7d84a8ad0f6cf9.
