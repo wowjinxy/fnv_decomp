@@ -69,8 +69,7 @@ def light_types(text, path):
         text = edit(text, '&DAT_011f4a98', '&FnvLightTypes::Point')
         if path.endswith('forenderedmenu.cpp'):
             return HEADER + text
-    if path in ('src/fallout_shared/teslight.cpp', 'src/staging/blk_004c0000_od_ctx_variant.cpp',
-                ROOT + 'nianimation/nilightdimmercontroller.cpp'):
+    if path in ('src/fallout_shared/teslight.cpp', 'src/staging/blk_004c0000_od_ctx_variant.cpp'):
         text = edit(text, 'extern NiRTTI DAT_011f4a28;', '')
         return HEADER + edit(text, '&DAT_011f4a28', '&FnvLightTypes::Light')
     if path == ROOT + 'nianimation/nilightcolorcontroller.cpp':

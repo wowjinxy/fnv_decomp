@@ -17945,3 +17945,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   ?CreateFloatInterpController@@YAXXZ. Game still unlinked. Next: check
   NiFlipController and NiLightDimmerController loader identities.
   Link log SHA256: 6d508a87afc76ced663d78d24a7586366cf29fdb3821f311a7a578ca8f73e2b2.
+
+### 2026-12-31: Win32 light dimmer loader (vap334)
+
+* 00A4D0D0 now creates the concrete 0x38 controller. Verified table 01098CCC:
+  19-23 forward to the float base without the extra alpha/FOV link ID;
+  00A4D210 follows the light RTTI chain and 00A4CF70 leaves the destination
+  unchanged without a target. 00A4CFA0 samples through slots +D4/+9C,
+  re-reads the target, casts against 011F4A28 and advances +A8 before
+  writing +C4. Slot 44 is still the inherited unresolved base declaration.
+* Both units compiled. /Od and /O2 tests passed for the dimmer (including
+  target loss/replacement, repeat and wrap), light controllers, alpha,
+  frustum, float slots and animation factories. CRT: 10,926/6,925/4,001.
+  No changed library members: Bethesda 5,049/0, combined 4,941/0,
+  Gamebryo 14 providers 0/0.
+* Strict 3,020-object Win32 link: 107,219 -> 107,212 missing (-7; none
+  added), 134,567 -> 134,560 mentions, no duplicates. Startup 341 -> 340
+  (removed ?NiLightDimmerController_CreateObject@@YAXXZ). The game still
+  does not link. Next: check the distinct NiLightColorController and
+  NiFlipController factories; s_sz60 names NiUVData despite the helper label.
+  Link log SHA256: f548cbab35ed8364b85f128e0285f5d9fdd01aed4e12f8872c96bbf0e58d62ed.
