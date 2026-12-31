@@ -16328,3 +16328,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   LNK1120. Next: switch/LOD clones, update and cull overrides and
   real object factories in place of the legacy allocator wrappers.
   Link log SHA256: 6621ec16114d92471b33510a02058e665bc95c083c5ab6ce48e4c0e79d79aba3.
+
+### 2026-12-30: Win32 switch and LOD factories (vap230)
+
+* Register typed loaders in NiMainSDM (A8A0C4, A89EC9). PC A94550
+  and A99710 allocate concrete nodes; verified vtable slots 0, 18
+  and 53. A93C00 copies flags and index, not saved time/revisions.
+  A99390 duplicates LOD data through slot 37; activation stays at
+  its constructor default. Restore camera selection, global -1
+  default (011ABDF4), sparse fallback and stale-child update before
+  culling (A99140/A93EF0).
+* Scene /Od and /O2 passed loader, sparse child clone, lifetime,
+  disabled LOD, camera before override, holes, and revision-before-
+  callback checks. Seven units rebuilt. BSShader unchanged at 3,325;
+  all 255 sets duplicate-free, 8 + 14 unchanged at 4,980. Standalone
+  Gamebryo, CRT checks, 130 descriptors and both 3,020 inputs passed.
+* Strict vs vap229: 109,051 -> 109,038 missing (-13, none added),
+  137,006 mentions, zero duplicates. Startup 497 -> 495 (both
+  loaders, no additions). Still LNK1120. Switch traversal slots
+  35, 41-43 and 47 still inherit parent behavior; check next.
+  Link log SHA256: 2a6b293d18aba63289721c55cdb8180e4933efcdc8f37009587bd581aa789953.

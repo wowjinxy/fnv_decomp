@@ -51,7 +51,11 @@ def screen_lod(text, path):
                     '::RemoveAt(unsigned int uiIndex) throw();',
                     'extern template unsigned NiTArray<unsigned, NiTMallocInterface<unsigned>>::RemoveAt(unsigned);')
         text = block(text, '    bool __thiscall NiNode_IsEqual(', '    void __thiscall FUN_00a94360();', '')
+        text = edit(text, '    void __thiscall FUN_00a94360();\n', '')
         return edit(text, '    NiSwitchNode();', '''    NiSwitchNode();
+    NiObject* MakeClone(CloningProcess&) override;
+    void CopySwitchMembers(NiSwitchNode*, CloningProcess&);
+    void OnVisible(NiCullingProcess&) override;
     NiAVObject* GetActiveChild() const;
     void AttachChildInAvailableSlot(NiAVObject*, bool) override;
     void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
@@ -74,20 +78,20 @@ def screen_lod(text, path):
                      'extern unsigned char DAT_011f4380;', '#include "fnv_win32_switch_identity.inl"\n\n')
         text = block(text, 'template <class T> inline void BA94570BinaryStreamLoad(',
                      'class SwitchNodeUpdate : public NiSwitchNode', '#include "fnv_win32_switch_stream.inl"\n\n')
+        text = block(text, 'extern unsigned char DAT_011f4380;', 'struct NiNodeHack', '')
+        text = block(text, 'namespace fnv_00a94500 {', '__declspec(nothrow) inline void IncChildRefCount(', '')
+        text = block(text, 'struct SwitchChildB10050 : NiAVObject', '// 0x00a93f90 copies NiAVObject', '')
+        text = block(text, 'void* __cdecl Object_DispatchCommandFour(unsigned int);',
+                     '#include "fnv_win32_switch_stream.inl"',
+                     'inline NiUpdateData::NiUpdateData() {}\n#include "fnv_win32_switch_clone.inl"\n\n')
         if not text.rstrip().endswith('A946SaveBinary(kStream, node->m_iIndex);\n}'):
             raise ValueError('Review NiSwitchNode writer')
         return text[:text.index('template <class T> inline void A946BinaryStreamSave(')]
     if path == 'include/NiLODNode.h':
         text = edit(text, '    NiLODNode();', '    NiLODNode();\n    static const NiRTTI ms_kRTTI;')
-        text = edit(text, '    bool IsEqual_00a99400(Holder* other);\n', '')
-        text = edit(text, '    void GetViewerStrings_00a99760(NiViewerStringsArray* strings);\n', '')
-        text = edit(text, '    void __thiscall SaveBinary_00a99310(NiStream& stream);\n', '')
-        text = edit(text, '    void __thiscall LoadBinary_00a994d0(NiStream* stream);\n', '')
-        text = edit(text, '    void SetLODData(NiRangeLODData* data);\n', '')
         text = block(text, '    bool __thiscall NiBSPNode_RegisterStreamables(',
-                     '    void __thiscall FUN_00a99470();', '')
-        text = edit(text, '    void __thiscall UpdateWorldData_00a99110(NiUpdateData& data);\n', '')
-        return edit(text, '    void LoadRefFromStream(NiStream* stream);\n', '')
+                     '    void __thiscall UpdateChildrenWorldData();', '')
+        return block(text, '    void UpdateTargetIndex(Arg99* argument);', '    NiPointer<NiLODData> m_spLODData;', '\n')
     if path == 'src/gamebryo2.2/corelibs/nimain/nilodnode.cpp':
         text = edit(text, 'extern "C" void FUN_00a94680();\n', '')
         text = edit(text, 'extern "C" const void* NiLODNode_ms_RTTI;', '', 2)
@@ -114,7 +118,12 @@ def screen_lod(text, path):
                     'void NiLODNode::UpdateWorldData(NiUpdateData& UpdateData)')
         text = edit(text, '((NiAVObject*)this)->NiAVObject::UpdateWorldData(UpdateData);',
                     'NiAVObject::UpdateWorldData(UpdateData);')
-        return block(text, 'void __stdcall NiBSPNode_LinkObject(', '#include "fnv_win32_lod_stream.inl"', '''
+        text = '#define FNV_X86_POINTER_DEFAULT\n#define FNV_X86_POINTER_ASSIGN\n' + text
+        text = block(text, 'extern int DAT_010a0b64;', '// @fnv 0x00a992e0', '')
+        text = block(text, '// Calls FUN_00a99470, frees', '// Updates world data, then', '')
+        text = block(text, "// NiSwitchNode's stream and copy overrides", 'inline NiUpdateData::NiUpdateData()', '')
+        text = block(text, '// @fnv 0x00a99390', 'void __cdecl NiFree(void* pvMem) throw();', '')
+        text = block(text, 'void __stdcall NiBSPNode_LinkObject(', '#include "fnv_win32_lod_stream.inl"', '''
 // @fnv 0x00a99270
 void NiLODNode::LinkObject(NiStream& stream)
 {
@@ -134,6 +143,7 @@ void NiLODNode::LinkObject(NiStream& stream)
 }
 
 ''')
+        return block(text, '// @fnv 0x00a996a0', '// @fnv 0x00a99270', '#include "fnv_win32_lod_clone.inl"\n\n')
     if path == 'src/fallout_shared/bgsdestructibleobjectform.cpp':
         # A95FB0 -> 4B4880 -> 4768C0 transposes the rotation. 476980
         # constructs that result from three columns via 4769C0.
@@ -149,6 +159,10 @@ NiMatrix3::NiMatrix3(const NiPoint3& col0, const NiPoint3& col1, const NiPoint3&
 
 ''')
     if path == SDM:
+        for name, factory in [('NiSwitchNode', 'CreateSwitchNode'), ('NiLODNode', 'NiLODNode_CreateObject')]:
+            text = edit(text, f'void __cdecl {factory}();', f'NiObject* __cdecl {factory}();')
+            text = edit(text, f'FUN_00a64900("{name}", {factory});',
+                        f'NiStream::RegisterObjectLoader("{name}", {factory});')
         text = edit(text, 'void __cdecl AllocateAndConstruct();',
                     'NiObject* __cdecl NiScreenLODData_CreateObject();')
         return edit(text, 'FUN_00a64900("NiScreenLODData", AllocateAndConstruct);',

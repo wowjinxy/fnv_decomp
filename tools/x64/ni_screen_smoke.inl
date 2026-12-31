@@ -4,7 +4,10 @@
 class NiSwitchNode : public NiNode
 {
 public:
-    NiSwitchNode() : NiNode(0), m_kChildRevID(1, 1) {}
+    NiSwitchNode();
+    NiObject* MakeClone(CloningProcess&) override;
+    void CopySwitchMembers(NiSwitchNode*, CloningProcess&);
+    void OnVisible(NiCullingProcess&) override;
     NiAVObject* GetActiveChild() const;
     void AttachChildInAvailableSlot(NiAVObject*, bool) override;
     void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
@@ -25,6 +28,9 @@ public:
 class NiLODNode : public NiSwitchNode
 {
 public:
+    NiLODNode();
+    NiObject* MakeClone(CloningProcess&) override;
+    void OnVisible(NiCullingProcess&) override;
     NiPointer<NiLODData> m_spLODData;
     static const NiRTTI ms_kRTTI;
     const NiRTTI* GetRTTI() const override;
@@ -35,7 +41,8 @@ public:
     bool RegisterStreamables(NiStream&) override;
     void LinkObject(NiStream&) override;
     void UpdateWorldData(NiUpdateData&) override;
-    unsigned requests = 0;
+    bool m_bLODActive;
+    unsigned char requests = 0;
     void UpdateChildrenWorldData() { ++requests; }
 };
 static_assert(offsetof(NiLODNode, m_spLODData) == 0xCC);
@@ -55,8 +62,122 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "fnv_win32_switch_child.inl"
 #include "fnv_win32_switch_children.inl"
 #include "fnv_win32_lod_identity.inl"
+#include "fnv_win32_switch_clone.inl"
+#include "fnv_win32_lod_clone.inl"
 
 namespace {
+void checkLODVisibility()
+{
+    struct Level : NiScreenLODData {
+        int GetLODLevel(const NiCamera* camera, NiLODNode* node) const override {
+            assert(camera == eye && node == owner);
+            ++calls;
+            return 5;
+        }
+        int GetLODIndex(int index) const override {
+            assert(index == 3 && owner->m_iIndex == 5);
+            return 1;
+        }
+        NiLODNode* owner;
+        NiCamera* eye;
+        mutable unsigned calls = 0;
+    };
+    struct Child : NiAVObject {
+        unsigned updates = 0;
+        void UpdateDownwardPass(NiUpdateData& data, unsigned flags) override {
+            auto* root = static_cast<NiLODNode*>(m_pkParent);
+            assert(root->m_kChildRevID.m_pBase[root->m_iIndex] == root->m_uiRevID);
+            assert(!flags && data.fTime == 7 && data.pad1 == ((root->m_usFlags >> 1) & 1));
+            assert(!(data.pad2 | data.pad3 | data.pad4 | data.pad5));
+            ++updates;
+        }
+    };
+    struct Culler : NiCullingProcess {
+        Culler() : NiCullingProcess(nullptr) {}
+        NiAVObject* last = nullptr;
+        unsigned calls = 0;
+        void Process(NiAVObject* object) override {
+            ++calls;
+            last = object;
+        }
+    } culler;
+    NiCamera eye;
+    culler.m_pkCamera = &eye;
+    NiLODNode node;
+    auto* level = new Level;
+    level->eye = &eye;
+    level->owner = &node;
+    node.m_spLODData = level;
+    auto* first = new Child;
+    auto* last = new Child;
+    node.ReplaceNthObject(0, first);
+    node.ReplaceNthObject(2, last);
+    node.m_fSavedTime = 7;
+    assert(DAT_011abdf4 == -1);
+    node.OnVisible(culler);
+    node.OnVisible(culler);
+    assert(culler.calls == 2 && culler.last == last && last->updates == 1);
+    DAT_011abdf4 = 3;
+    node.OnVisible(culler);
+    DAT_011abdf4 = -1;
+    assert(culler.calls == 3 && culler.last == first && first->updates == 1);
+    node.m_bLODActive = false;
+    node.m_usFlags = 0;
+    ++node.m_uiRevID;
+    node.OnVisible(culler);
+    assert(first->updates == 2 && level->calls == 3 && culler.calls == 4);
+    node.m_iIndex = 1;
+    node.OnVisible(culler);
+    node.m_iIndex = -1;
+    node.OnVisible(culler);
+    assert(culler.calls == 4 && level->calls == 3);
+}
+
+void checkSwitchFactories()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    for (bool lod : {false, true}) {
+        const char* name = lod ? "NiLODNode" : "NiSwitchNode";
+        auto factory = lod ? NiLODNode_CreateObject : CreateSwitchNode;
+        assert(!FnvNif::FindFactory(name));
+        assert(!NiStream::RegisterObjectLoader(name, factory));
+        NiPointer<NiObject> object(FnvNif::FindFactory(name)());
+        NiStream::UnregisterObjectLoader(name);
+        auto* node = static_cast<NiSwitchNode*>(object.m_pObject);
+        assert(node->m_iIndex == (lod ? 0 : -1) && node->m_usFlags == 3);
+        if (lod) {
+            auto* root = static_cast<NiLODNode*>(node);
+            assert(root->m_bLODActive && !root->m_spLODData.m_pObject);
+            root->m_bLODActive = false;
+            auto* data = new NiScreenLODData;
+            data->m_kBound.m_fRadius = 5;
+            data->m_kWorldBound.m_fRadius = 9;
+            root->m_spLODData = data;
+        }
+        node->ReplaceNthObject(2, new NiSortAdjustNode);
+        node->m_usFlags = 0x5432;
+        node->m_iIndex = 2;
+        node->m_fSavedTime = 9;
+        node->m_uiRevID = node->m_kChildRevID.m_pBase[2] = 7;
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> objectCopy(object->MakeClone(context));
+        auto* copy = static_cast<NiSwitchNode*>(objectCopy.m_pObject);
+        assert(map.assigned == 2 && map.entries[0].m_val == copy);
+        assert(copy->m_usFlags == 0x5432 && copy->m_iIndex == 2);
+        assert(!copy->m_fSavedTime && copy->m_uiRevID == 1);
+        assert(copy->m_kChildRevID.m_usSize == 3 && !copy->m_kChildRevID.m_pBase[2]);
+        assert(copy->GetActiveChild() && copy->GetActiveChild() != node->GetActiveChild());
+        if (lod) {
+            auto* root = static_cast<NiLODNode*>(copy);
+            auto* data = static_cast<NiScreenLODData*>(root->m_spLODData.m_pObject);
+            assert(root->m_bLODActive && data != static_cast<NiLODNode*>(node)->m_spLODData.m_pObject);
+            assert(data->m_kBound.m_fRadius == 5 && !data->m_kWorldBound.m_fRadius);
+        }
+    }
+    assert(NiRefObject::ms_lObjectCount == live);
+}
+
 void checkSwitchChildren()
 {
     NiPointer<NiAVObject> left(new NiAVObject), right(new NiAVObject);
@@ -144,7 +265,7 @@ void checkLODIdentity()
         for (unsigned j = 0; j < i; ++j)
             _NiFree_00aa10f0(const_cast<char*>(lines.m_pBase[j]));
         checkViewerText(lines.m_pBase[i++], "--- NiSwitchNode ---");
-        checkViewerText(lines.m_pBase[i++], "m_iIndex = -1");
+        checkViewerText(lines.m_pBase[i++], "m_iIndex = 0");
         checkViewerText(lines.m_pBase[i++], "m_bUpdateOnlyActive = true");
         checkViewerText(lines.m_pBase[i++], "--- NiLODNode ---");
         if (attached) {
@@ -409,6 +530,8 @@ void checkScreenLOD()
     checkLODLinks(lod);
     checkLODStreams();
     checkLODIdentity();
+    checkSwitchFactories();
+    checkLODVisibility();
     checkSwitchChildren();
     auto* original = lod.m_pfProportions;
     lod.SetProportionCount(2);

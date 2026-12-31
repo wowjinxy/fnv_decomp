@@ -114,6 +114,7 @@ def run(build, out, *, niobject=None):
         rtti = source(main + 'nimain/niintegersextradata_ob1_variant.cpp')
         geometry = source(main + 'niconsolerenderer/nidynamicgeometrygroup.cpp')
         (out / 'screen_lod_bodies.inl').write_text('\n'.join((
+            definition(source(main + 'nimain/niswitchnode.cpp'), 'NiSwitchNode::NiSwitchNode()'),
             method(geometry, 'template <class T, class TAlloc>\ninline T NiTArray<T, TAlloc>::RemoveAt('),
             definition(rtti, 'inline const NiRTTI* NiRTTI::GetBaseRTTI() const'),
             definition(rtti, 'inline bool NiObject::IsKindOfType('),
