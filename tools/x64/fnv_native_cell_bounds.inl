@@ -114,6 +114,9 @@ void BSMultiBoundNode::UpdateWorldBound() // 00c47250
     {
         EnsureWorldBound();
         auto& result = *reinterpret_cast<NiBound*>(m_kWorldBound);
+#if defined(_M_IX86)
+        shape->GetNiBound(result);
+#else
         if (auto* box = dynamic_cast<BSMultiBoundAABB*>(shape))
         {
             result.m_kCenter = box->Center;
@@ -127,6 +130,7 @@ void BSMultiBoundNode::UpdateWorldBound() // 00c47250
             return;
         }
         shape->va4(reinterpret_cast<SphereBound*>(&result));
+#endif
         return;
     }
     NiNode::UpdateWorldBound();
@@ -140,9 +144,13 @@ bool BSMultiBoundNode::QPointWithin(const NiPoint3& point)
 int BSMultiBoundNode::CheckBound(const NiBound& target)
 {
     auto* shape = spMultiBound.m_pObject ? spMultiBound->GetShape() : nullptr;
+#if defined(_M_IX86)
+    return shape ? shape->CheckBound(target) : 0;
+#else
     if (auto* box = dynamic_cast<BSMultiBoundAABB*>(shape))
         return NativeBox(*box).Classify(target.m_kCenter, target.m_fRadius);
     return shape ? shape->v98(reinterpret_cast<SphereBound*>(const_cast<NiBound*>(&target))) : 0;
+#endif
 }
 
 int BSMultiBoundNode::CheckBound(BSMultiBound* target)

@@ -16786,3 +16786,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   No additions or duplicates. LNK1120, not runnable. Next: separately
   audit slots 37-42, especially sphere classification and bound output.
   Link log SHA256: acca6bdb278425e9e445557d0a607d34290ff44a994913665fe3ba8a571376d5.
+
+### 2026-12-30: Win32 multibound sphere queries (vap251)
+
+* The PC base's +98/+A4 (slots 38/41) are pure. Use the actual
+  NiBound input/output records and the concrete sphere, box, oriented
+  box and capsule entries. Replay the ordered C382B0/C365F0 tests
+  and C4FED0 radius comparisons, rounding each 4B6190 projection
+  separately. C611E0 returns 0 and C61250 leaves the result untouched.
+* Five objects rebuilt. Checked all five tables, eight ret 4 entries
+  and both cell calls. The C369B0 sphere path uses +A4 then +98.
+  Replaced detached helpers with these virtual implementations;
+  point subtraction still has emitted owners. The distinct slot 37
+  shape-vs-shape implementation needs further work.
+* /Od and /O2: tested sphere/box limits, projection rounding at 1e6,
+  rotation, negative radius, NaN, output sentinels and viewer strings.
+  Standalone Gamebryo 14 clean; CRT and 141 RTTIs passed. No changed
+  members in the existing 22 libraries: 5,089/4,982 unresolved and
+  no duplicates for the eight/combined probes. Strict 3,020 inputs:
+  108,670 -> 108,667 unresolved names, 136,562 -> 136,553 mentions;
+  startup 479 -> 477. No additions or duplicates; still LNK1120.
+  Next: slots 39 and 40, including inactive planes and tangent cases.
+  Link log SHA256: 23fa665fe99372b03c2bc84f9034f962adfb3cc1fb91a6f50f94fda8ccd859ff.

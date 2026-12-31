@@ -1,4 +1,4 @@
-"""Run production Win32 multibound viewer methods on isolated shape fixtures."""
+"""Run production Win32 multibound queries and viewer methods on isolated shape fixtures."""
 from test_x86_actor_stop import source, method
 from test_x86_pair_map import check
 from x86_rtti_owners import MAIN
@@ -6,8 +6,9 @@ from x86_rtti_owners import MAIN
 
 def debug_slots(suffix):
     header = source(f'include/BSMultiBound{suffix}.h')
-    rows = [line for line in header.splitlines() if 'vf43(' in line or 'GetDebugGeomShapeSize(' in line]
-    assert len(rows) == 2
+    rows = [line for line in header.splitlines() if any(name in line for name in (
+        'vf43(', 'GetDebugGeomShapeSize(', 'CheckBound(const NiBound&)', 'GetNiBound(NiBound&)'))]
+    assert len(rows) == (2 if suffix == 'OBB' else 4)
     return '\n'.join(rows)
 
 
@@ -24,6 +25,8 @@ def run():
 #include "fnv_native_nirtti.inl"
 #include "fnv_native_viewer_strings.inl"
 #include "NiMatrix3.h"
+#include "NiBound.h"
+#include <limits>
 #include "NiViewerStrings.h"
 int live;
 void* _NiMalloc_00aa1070(unsigned n) { ++live; return malloc(n); }
@@ -53,6 +56,7 @@ struct BSMultiBoundAABB : BSMultiBoundShape {
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
 struct BSMultiBoundOBB : BSMultiBoundAABB {
+''', debug_slots('OBB'), r'''
     float axis[3][3]{{1,2,3},{4,5,6},{7,8,9}};
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
@@ -68,7 +72,7 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
     float Radius=2.5f;
     void GetViewerStrings(NiViewerStringsArray*) override;
 };
-''', *names,
+''', *names, 'NiBound::NiBound() = default;',
         method(source('src/fallout_shared/bgsprimitive.cpp'), 'int BSMultiBoundAABB::GetDebugGeomShapeSize('),
         method(meta, 'bool BSMultiBoundShape::BSMultiBoundSphere_QPointWithin('),
         method(meta, 'void BSMultiBoundShape::SetGridPosition('),
@@ -79,6 +83,8 @@ struct BSMultiBoundCapsule : BSMultiBoundShape {
         method(source(MAIN + 'nipoint3.cpp'), 'char* NiPoint3::GetViewerString_00a59af0('),
         method(source(MAIN + 'console/nimatrix3.cpp'), 'char* NiMatrix3::GetViewerString('), r'''
 #include "fnv_win32_bound_viewers.inl"
+#include "fnv_win32_bound_queries.inl"
+#include "ni_bound_queries_smoke.inl"
 #include <initializer_list>
 #include <type_traits>
 static_assert(std::is_abstract_v<BSMultiBoundShape>);
@@ -105,6 +111,7 @@ void expect(BSMultiBoundShape& shape, std::initializer_list<const char*> lines, 
     assert(!live);
 }
 int main() {
+    checkBoundQueries();
     BSMultiBoundAABB box;
     assert(box.BSMultiBoundShape::GetRTTI()==&cellShapeType);
     expect(box,{},true);

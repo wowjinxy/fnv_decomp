@@ -144,6 +144,7 @@ from x86_sort_adjust import sort_adjust
 from x86_ordered_node import ordered_node
 from x86_value_node import value_node
 from x86_scene_clone import scene_clone
+from x86_bound_queries import bound_queries
 from x86_face_node import face_node
 from x86_screen_lod import screen_lod
 from x86_bsp_node import bsp_node
@@ -2075,6 +2076,7 @@ def port_source(source, relative, arch='x64'):
         result = ordered_node(result, relative)
         result = value_node(result, relative)
         result = scene_clone(result, relative)
+        result = bound_queries(result, relative)
         result = face_node(result, relative)
         result = screen_lod(result, relative)
         result = bsp_node(result, relative)
