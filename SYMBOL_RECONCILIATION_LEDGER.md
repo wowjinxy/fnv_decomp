@@ -16640,3 +16640,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   No new names or duplicates. Still LNK1120; startup not exercised.
   Next: verify clear-Z and face node ownership before AV cloning.
   Link log SHA256: 1b07ec9540200cc2e9e4ff20a08b60736d3b7aa1df3c8cd2e51cf0f7dfcfc819.
+
+### 2026-12-30: Win32 clear-Z node ownership (vap244)
+
+* PC 010BA608: BC2980 and BC29E0 initialize/reset +AC/+AD to
+  false, +B0/+B4 to 283840/100. BC29E0 delegates to the NiNode
+  destructor, BC29C0 forwards to NiNode's viewer. The detached
+  color-controller and raw-table substitutes have no external calls;
+  keep BC2A30's specialized clone on BSClearZNode, not the AV base.
+* Rebuilt four objects. Checked compiled slots 0/2/18/24/53 and
+  destructor stores; the only other code change was a __LINE__
+  argument in InitializeWater. /Od and /O2 menu/scene tests: parent
+  state copied, new frustum defaults retained, reference counts
+  balanced. No culling test. CRT, 140 descriptors, Gamebryo passed.
+  Eight and 22 library probes unchanged at 5,091/4,984, no duplicates.
+* Strict 3,020 objects: 108,725 -> 108,720 names, 136,638 -> 136,631
+  mentions, no additions, zero duplicates. Startup 484 unchanged;
+  still LNK1120. Next: separate FaceGen from the shared node clone.
+  Link log SHA256: e893a73a537807a5afe04ca8a88edf91d065795053cb5a27208dc47262250ecc.

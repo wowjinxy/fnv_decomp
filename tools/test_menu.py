@@ -251,6 +251,13 @@ def run(build, out, *, niobject=None):
             + '\n#include "nitfixedstringmap.inl"\n#include "fnv_win32_palette.inl"\n'
             + definition(source(PALETTE), 'bool NiDefaultAVObjectPalette::RegisterStreamables('),
             encoding='latin1')
+        clear = (ROOT / 'tools/x64/fnv_native_tes_world_scene.inl').read_text()
+        (out / 'clear_z_bodies.inl').write_text(
+            '#include "fnv_native_clear_z_node.h"\n'
+            + next(line for line in clear.splitlines() if line.startswith('const NiRTTI clearZRTTI(')) + '\n'
+            + clear[clear.index('BSClearZNode::BSClearZNode()'):clear.index('// 0x00bc2ae0')]
+            + definition(source('src/staging/blk_00bc0000_o2.cpp'), 'NiObject* BSClearZNode::MakeClone('),
+            encoding='latin1')
         face = source(FACE)
         alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
                           face.index('    pbasepixeldata = new NiPixelData(')]

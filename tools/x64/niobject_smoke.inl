@@ -45,6 +45,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "fnv_win32_bs_fog.inl"
 #include "ni_light_smoke.inl"
 #include "ni_value_smoke.inl"
+#include "ni_clear_z_smoke.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -1150,6 +1151,7 @@ void checkNiObject()
     std::puts("Win32 NiStencilProperty: SDM, slot 4, clones, viewer, legacy and packed stream bytes passed");
     checkOrderedStream();
     checkValueNode();
+    checkClearZNode();
     const char* ordered = "BSOrderedNode";
     assert(!FnvNif::FindFactory(ordered));
     assert(!NiStream::RegisterObjectLoader(ordered, BSOrderedNode_CreateObject));

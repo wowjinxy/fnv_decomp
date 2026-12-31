@@ -72,6 +72,16 @@ BSClearZNode::BSClearZNode()
 {
 }
 
+#ifdef _M_IX86
+// BC29E0 restores both flags and planes before NiNode releases its children.
+BSClearZNode::~BSClearZNode()
+{
+    nearPlane = 100.0f;
+    farPlane = 283840.0f;
+    clearEnabled = useCustomFrustum = false;
+}
+#endif
+
 const NiRTTI* BSClearZNode::GetRTTI() const { return &clearZRTTI; }
 
 // 0x00bc2ae0. This branch marks its children as LOD for accumulation.

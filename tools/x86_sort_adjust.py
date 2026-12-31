@@ -62,6 +62,16 @@ void SkyObject::Initialize(NiNode* parent)
     parent->AttachChildInAvailableSlot(static_cast<NiAVObject*>(spRoot.m_pObject), true);
 }
 '''
+    if path == 'src/gamebryo2.2/corelibs/nianimation/nimaterialcolorcontroller.cpp':
+        # Table 010BA608: BC29E0 is the clear-Z deleting destructor, not
+        # a color controller method. BC29C0 jumps to NiNode's viewer.
+        text = block(text, 'extern "C" void* BSClearZNode_ms_RTTI;',
+                     '// Selects an RGB color', '')
+        head, tail = text.split('extern float DAT_010ba600;')
+        if (tail.count('// @fnv ') != 3 or not tail.rstrip().endswith('return this;\n}')
+                or not all('// @fnv 0x00bc29' + s in tail for s in ('80', 'c0', 'e0'))):
+            raise ValueError('Recheck the detached clear-Z definitions')
+        return head
     if path == 'src/staging/blk_00bc0000_o2.cpp':
         # BC29D0 returns 01201F74. Slot 18 is a clear-Z clone, not a
         # sort node. A5DC80 copies only NiNode, leaving the new tail alone.
