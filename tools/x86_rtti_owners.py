@@ -104,6 +104,7 @@ OWNERS = {
         ('011f3f28', 'NiTextKeyExtraData', 'NiExtraData', None),
         ('011f36b4', 'NiInterpController', 'NiTimeController', None),
         ('011f3714', 'NiSingleInterpController', 'NiInterpController', None),
+        ('011f36ec', 'NiTransformController', 'NiSingleInterpController', None),
         ('011f4220', 'NiFloatInterpController', 'NiSingleInterpController', None),
         ('011f4238', 'NiPoint3InterpController', 'NiSingleInterpController', None),
         ('011f3fa0', 'NiLightDimmerController', 'NiFloatInterpController', 'NiLightDimmerController_ms_RTTI'),

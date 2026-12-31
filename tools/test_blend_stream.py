@@ -182,8 +182,25 @@ def run(reuse_headers, sources=None, mode='Od'):
     # Isolate the payload from the unrelated controller update vtables.
     time = 'src/gamebryo2.2/corelibs/nimain/nitimecontroller'
     time_header = unit(time + '.h')
-    transform = unit(ANIM + 'nitransformcontroller_o2_variant.cpp')
-    transforms = function(transform, 'void FakeTransformController::NiTransformController_LoadBinary(')
+    transform = (ROOT / 'tools/x64/fnv_win32_transform_controller.inl').read_text()
+    transforms = function(transform, 'void NiTransformController::LoadBinary(')
+    main = 'src/gamebryo2.2/corelibs/nimain/'
+    rtti = unit(main + 'niintegersextradata_ob1_variant.cpp')
+    (OUT / 'transform_playback.inl').write_text(''.join([
+        function(rtti, 'inline const NiRTTI* NiRTTI::GetBaseRTTI() const'),
+        function(rtti, 'inline bool NiObject::IsKindOfType('),
+        function(unit(main + 'niobject.h'), 'NiObject* NiObject::DynamicCast('),
+        function(transform, 'static NiQuatTransform LocalPose(')
+        .replace('static_cast<const NiAVObject*>', 'reinterpret_cast<const TestNode*>'),
+        *(function(transform, signature).replace('NiTransformController::', 'TestPlayback::')
+          .replace('NiUpdateData&', 'PlaybackTime&')
+          .replace('static_cast<NiAVObject*>', 'reinterpret_cast<TestNode*>')
+          for signature in ('void NiTransformController::Update(',
+                            'NiInterpolator* NiTransformController::GetInterpolatorAtIndex(',
+                            'void NiTransformController::SetInterpolatorForTarget(',
+                            'bool NiTransformController::ControlsTransform(',
+                            'NiBlendInterpolator* NiTransformController::GetBlendInterpolator('))
+    ]), encoding='latin1')
     time_code = unit(time + '.cpp')
     single_code = unit(ANIM + 'nisingleinterpcontroller.cpp')
     (OUT / 'controller_read_bodies.inl').write_text(''.join([
@@ -202,8 +219,13 @@ def run(reuse_headers, sources=None, mode='Od'):
         .replace('NiTimeController::', 'TestTimeLink::').replace('NiInterpController::', 'TestInterpLink::'),
         function(unit(ANIM + 'nisingleinterpcontroller.cpp'), 'void NiSingleInterpController::LoadBinary(')
         .replace('NiInterpController::', 'TestInterpLink::').replace('NiSingleInterpController::', 'TestSingleLink::'),
-        transforms.replace('FakeTransformController::NiTransformController_LoadBinary', 'TestTransformLink::LoadBinary')
+        transforms.replace('NiTransformController::LoadBinary', 'TestTransformLink::LoadBinary')
         .replace('NiSingleInterpController::', 'TestSingleLink::'),
+        function(unit(ANIM + 'nitransformcontroller_o2_nood_variant.cpp'),
+                 'void NiTransformController::LinkObject(')
+        .replace('NiTransformController::', 'TestTransformLink::')
+        .replace('NiSingleInterpController::', 'TestSingleLink::'),
+        function(transform, 'void NiTransformInterpolator::SetPoseValue('),
     ]), encoding='latin1')
     # Compile the production interpolator separately from its unrelated VATS neighbor.
     point = (sources / POSITION_INTERP).read_text(encoding='latin1')
@@ -232,7 +254,8 @@ def run(reuse_headers, sources=None, mode='Od'):
     lookup = 'bool NiTMapBase<NiTPointerAllocator<unsigned int>, NiObject*, NiObject*>::GetAt('
     view.write_text('#include "NiControllerManager.h"\n#include "NiControllerSequence.h"\n#include "NiTPointerMap.h"\n'
                     + 'template <>\n' + function(manager, lookup) + '\n'
-                    + manager[manager.index('struct ItemBinding'):manager.index('// The shared stream keeps')]
+                    + function(manager, 'struct ItemBinding').rstrip() + ';\n'
+                    + function(manager, 'NiControllerSequence* __fastcall FindItemByBindingId(')
                     + manager[manager.index('#include "fnv_win32_blend_view.h"'):], encoding='latin1')
     # Compile the production accumulated blend; A574B0 is an unrelated
     # filesystem helper in the same unit, with its own CRT dependency.

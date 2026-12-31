@@ -18058,3 +18058,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   337 -> 333, all four factory names gone. Not runnable. Next: check
   transform/keyframe registration and the inherited controller slots.
   Link log SHA256: 47bd810156b80c19f25ea75c6d428e922d5f76ed331404e93142f079cfbfeb5c.
+
+### 2026-12-31: Win32 keyframe and transform controller registration (vap339)
+
+* PC A2DABE and A2DC11 both select A36810. Keep both keys, unregister
+  both, and return NiObject* instead of the old void declaration.
+  0109687C has 59 slots; A367C0 uses A38EF0, A36190/A361C0 consume a
+  separate keyframe-data link only before 0A010068. Link that data to a
+  transform interpolator, then Collapse it. A36620 selects the 30h/58h
+  blend by the accumulate flag. FB4B20 owns one 011F36EC descriptor;
+  the distinct 4962D8 check uses its 011F3714 parent.
+* A425C4 and A42A43 use the same 38h construction. Both converter
+  sequences retain the PC +C4/+C8 interpolator and +98 target slots.
+  Preserved the BC3350 release dependency and separate A36070 tread
+  constructor (67 and 88 identical bytes and relocations, respectively).
+  A364B0 takes a 20h pose by value; rotation validity tests X, not W.
+  A36680 observes callback replacement and retargeting. Capture signed
+  scale and apply its magnitude only when updating the target.
+* Ten units compiled. Win32 blend/stream tests /Od and /O2 cover five
+  stream versions, legacy collapse, real track release, both blends,
+  pose, timing and retargeting with a controlled scene peer. Verified
+  181 native RTTI records and parents; CRT 10,926/6,925/4,001. No changed
+  library members. Gamebryo 14 providers 0/0; Bethesda 5,049/0 and
+  combined 4,941/0. Strict 3,020 objects: 107,115 -> 107,089 unresolved
+  (-26, none added), mentions 134,481 -> 134,449, zero duplicates.
+  Startup 333 -> 332 (-1 factory, none added). Not runnable. Remaining
+  inherited controller entries and collision stream callbacks need review.
+  Link log SHA256: a14d289cd7642af37eeb54b2905f6e9ae45fa12162cad6c796584f0afca1993f.
