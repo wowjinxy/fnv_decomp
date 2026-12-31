@@ -63,6 +63,7 @@ OWNERS = {
         ('012027c0', 'NiMeshPSysData', 'NiPSysData', None),
         ('012027d0', 'NiPSysModifier', 'NiObject', None),
         ('01202540', 'NiPSysEmitter', 'NiPSysModifier', None),
+        ('01202500', 'NiPSysMeshEmitter', 'NiPSysEmitter', None),
         ('011f3748', 'NiFloatData', 'NiObject', 'NiFloatData_ms_RTTI'),
         ('011f3750', 'NiColorData', 'NiObject', 'NiColorData_ms_RTTI'),
         ('011f3f68', 'NiPosData', 'NiObject', None),

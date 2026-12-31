@@ -1,7 +1,7 @@
 #pragma once
 
 // PC 00C1D790 / 00A47600. The prefix counts constructed slots, not live
-// references. Only the two screen-camera NiTObjectArray instantiations use it.
+// references. Used by screen-camera and mesh-emitter smart-pointer arrays.
 #include <new>
 #include "MemoryManager.h"
 #include "NiTObjectArray.h"

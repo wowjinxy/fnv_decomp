@@ -3,13 +3,13 @@ from x86_camera_stream import CAMERA, SCREEN, SDM
 from x86_doors import block, edit
 
 
-def screen_arrays():
-    # Specialize only the two exact slot types; primitive arrays have different ownership.
+def pointer_arrays(instances, *, external_resize=()):
+    # Specialize only the verified slot types; primitive arrays have different ownership.
     code = '#include "fnv_win32_screen_arrays.h"\n'
-    for item, address in [('Polygon', '00a908b0'), ('Texture', '00a90980')]:
-        slot = f'Screen{item}Ptr'
-        array = f'Screen{item}Array'
-        code += f'''using {slot} = NiPointer<NiScreen{item}>;
+    for name, target, address in instances:
+        slot = f'{name}Ptr'
+        array = f'{name}Array'
+        code += f'''using {slot} = NiPointer<{target}>;
 using {array} = NiTArray<{slot}, NiTNewInterface<{slot}>>;
 template<> {array}::NiTArray(unsigned capacity, unsigned grow)
 {{
@@ -21,14 +21,21 @@ template<> {array}::NiTArray(unsigned capacity, unsigned grow)
 template<> {array}::~NiTArray() {{ FnvScreenCamera::Release(m_pBase); }}
 template<> NiTObjectArray<{slot}>::NiTObjectArray(unsigned capacity, unsigned grow)
     : {array}(capacity, grow) {{}}
-template<> void {array}::SetSize(unsigned capacity) {{ FnvScreenCamera::Resize(*this, capacity); }}
-// @fnv 0x{address}
+'''
+        if name not in external_resize:
+            code += f'template<> void {array}::SetSize(unsigned capacity) {{ FnvScreenCamera::Resize(*this, capacity); }}\n'
+        code += f'''// @fnv 0x{address}
 template<> void {array}::SetAt(unsigned index, const {slot}& element) throw()
 {{
     FnvScreenCamera::Assign(*this, index, element);
 }}
 '''
     return code + '\n'
+
+
+def screen_arrays():
+    return pointer_arrays([('ScreenPolygon', 'NiScreenPolygon', '00a908b0'),
+                           ('ScreenTexture', 'NiScreenTexture', '00a90980')])
 
 
 def screen_camera(text, path):

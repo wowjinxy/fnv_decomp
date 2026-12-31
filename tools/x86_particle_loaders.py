@@ -149,7 +149,7 @@ def volume_copy(text):
     # required a box even for cylinders and spheres. C31780 is the parent.
     begin = text.index('void NiPSysBoxEmitter::NiPSysEmitter_CopyMembers(')
     end = text.index('\n}', begin) + 2
-    text = edit(text, text[begin:end], '''static void CopyEmitterMembers(NiPSysEmitter* src, NiPSysEmitter* dst, CloningProcess& process)
+    text = edit(text, text[begin:end], '''void CopyEmitterMembers(NiPSysEmitter* src, NiPSysEmitter* dst, CloningProcess& process)
 {
     src->NiPSysModifier::CopyMembers(dst, process);
     dst->m_fSpeed = src->m_fSpeed;

@@ -221,6 +221,7 @@ from x86_particle_mesh_objects import particle_mesh_objects
 from x86_particle_system_objects import particle_system_objects
 from x86_particle_cloning import particle_cloning
 from x86_particle_emission import particle_emission
+from x86_mesh_emitter import mesh_emitter
 from x86_material_registry import material_registry
 from x86_material_library import material_library
 from x86_metrics import metrics
@@ -2177,6 +2178,7 @@ def port_source(source, relative, arch='x64'):
         result = particle_system_objects(result, relative)
         result = particle_cloning(result, relative)
         result = particle_emission(result, relative)
+        result = mesh_emitter(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',
