@@ -17586,3 +17586,18 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero duplicates. Gamebryo 0/0; Bethesda 5053/0; combined 4946/0. LNK1120 remains.
   Next: inspect the legacy screen-space stream registrations and data layout.
   Link log SHA256: 1b82cdec43c3734c7b80cf7a2ef6cd5c1534884e9a6a10bb9e38f202ccb7a95a.
+
+### 2026-12-31: Win32 legacy screen geometry object (vap308)
+
+* PC A8FF80 and A90070 construct and clone a 0xC4 NiTriShape subclass, not
+  the local particle lookalike. FB61B0 registers NiScreenGeometry under
+  NiTriShape. Use native identity, destructor, clone and viewer overrides.
+  The shared viewer header also resolves four pointer formatter calls in the
+  neighboring screen polygon viewer; verified their A7D5A0 targets.
+* Eight units compiled, 158 CRT descriptor chains and the relevant dispatch
+  slots verified. /Od and /O2 passed for triangle/strip objects, screen camera,
+  screen pool and insertion (native allocator), and screen geometry.
+* Strict 107741 -> 107727 (-14), 135224 -> 135207 mentions, startup 368 -> 367,
+  no additions or duplicates. Standalone Gamebryo 0/0, Bethesda 5053/0,
+  combined 4946/0. LNK1120 remains. Next: NiScreenGeometryData (0x70 not 0x58).
+  Link log SHA256: 9e19c6042dfa6b3cdd81f4ae674d45c577f41c0791596360a490fc6935407a60.

@@ -7,7 +7,9 @@ from x86_scene_state import NI
 def run():
     base, shape, screen, sdm = (source(NI + name + '.cpp') for name in (
         'nitribasedgeom_iso_variant', 'nitrishape', 'niscreenelements_o2_variant', 'nimainsdm'))
+    legacy = source(NI + 'nioldscreenspace.cpp')
     for key, loader in [('NiTriShape', 'NiTriShape::CreateObject'),
+                        ('NiScreenGeometry', 'NiScreenGeometry_CreateObject'),
                         ('NiScreenElements', 'NiScreenElements_CreateObject')]:
         assert sdm.count(f'NiStream::RegisterObjectLoader("{key}", {loader});') == 1
     # Instrument the parent copy and viewer sinks in an isolated hierarchy.
@@ -68,10 +70,15 @@ struct NiScreenElements : NiTriShape {
     NiScreenElements(NiScreenElementsData*);
     NiObject* MakeClone(CloningProcess&) override;
 };
+struct NiScreenGeometry : NiTriShape {
+    IDENTITY(NiScreenGeometry);
+    NiObject* MakeClone(CloningProcess&) override;
+};
 ''',
         *(unit[unit.index(cls+'::'+cls+'() = default;'):
                unit.index('\n}', unit.index('void '+cls+'::GetViewerStrings(')) + 2]
-          for unit, cls in ((base, 'NiTriBasedGeom'), (shape, 'NiTriShape'), (screen, 'NiScreenElements'))),
+          for unit, cls in ((base, 'NiTriBasedGeom'), (shape, 'NiTriShape'), (screen, 'NiScreenElements'),
+                            (legacy, 'NiScreenGeometry'))),
         *(unit[unit.index(ctor):unit.index('{}', unit.index(ctor)) + 2] for unit, ctor in (
             (shape, 'NiTriBasedGeom::NiTriBasedGeom(NiTriBasedGeomData*'),
             (shape, 'NiTriShape::NiTriShape(NiTriShapeData*'),
@@ -85,6 +92,8 @@ struct NiScreenElements : NiTriShape {
         method(shape, 'void NiTriShape::GetTrianglePoints('),
         method(screen, 'NiObject* __cdecl NiScreenElements_CreateObject('),
         method(screen, 'NiObject* NiScreenElements::MakeClone('),
+        method(legacy, 'NiObject* __cdecl NiScreenGeometry_CreateObject('),
+        method(legacy, 'NiObject* NiScreenGeometry::MakeClone('),
         r'''
 int main() {
     NiScreenElementsData data;
@@ -99,9 +108,12 @@ int main() {
     screen.GetTrianglePoints(21845,&a,&b,&c);
     assert(a==vertices+2 && b==vertices+1 && c==vertices);
     CloningProcess process;
-    NiObject* objects[]={NiTriShape::CreateObject(),NiScreenElements_CreateObject()};
-    NiTriShape* originals[]={&shape,&screen};
-    for(int i=0;i<2;++i) {
+    NiScreenGeometry legacy;
+    legacy.m_spModelData.m_pObject=&data;
+    NiObject* objects[]={NiTriShape::CreateObject(),NiScreenElements_CreateObject(),NiScreenGeometry_CreateObject()};
+    NiTriShape* originals[]={&shape,&screen,&legacy};
+    const char* names[]={"","NiScreenElements","NiScreenGeometry"};
+    for(int i=0;i<3;++i) {
         auto* obj=objects[i];
         auto* src=originals[i];
         assert(src->IsTriShape()==src && src->IsTriBasedGeometry()==src);
@@ -112,11 +124,11 @@ int main() {
         assert(static_cast<NiTriShape*>(clone)->m_spModelData.m_pObject==&data);
         std::string text;
         clone->GetViewerStrings(&text);
-        assert(text==(i?"GNiTriBasedGeomNiTriShapeNiScreenElements":"GNiTriBasedGeomNiTriShape"));
+        assert(text==std::string("GNiTriBasedGeomNiTriShape")+names[i]);
         delete obj;
         delete clone;
     }
-    assert(process.copied==2);
+    assert(process.copied==3);
 }
 ''']))
 

@@ -11,6 +11,7 @@ _CLASSES = {
     'NiTriShape': 'NiTriBasedGeom',
     'NiTriStrips': 'NiTriBasedGeom',
     'NiScreenElements': 'NiTriShape',
+    'NiScreenGeometry': 'NiTriShape',
 }
 
 _INCLUDES = '''#include "NiViewerStrings.h"
@@ -58,6 +59,35 @@ def _header(text, cls):
 
 
 def triangle_objects(text, path):
+    if path == 'include/NiScreenGeometry.h':
+        return edit(text, '    virtual ~NiScreenGeometry();', '''    NiScreenGeometry();
+    ~NiScreenGeometry() override;
+    static const NiRTTI ms_kRTTI;
+    const NiRTTI* GetRTTI() const override;
+    NiObject* MakeClone(CloningProcess&) override;
+    void GetViewerStrings(NiViewerStringsArray*) override;''')
+    if path == NI + 'nioldscreenspace.cpp':
+        text = block(text, 'extern NiRTTI g_011f5e5c;', 'extern NiRTTI g_011f5e64;',
+                     _identity('NiScreenGeometry') + '''
+// 00A8FF80
+NiObject* __cdecl NiScreenGeometry_CreateObject()
+{
+    return new NiScreenGeometry;
+}
+
+''')
+        text = block(text, 'namespace fnv_00a90040 {', 'extern "C" void* NiScreenGeometryData_ms_RTTI;', '')
+        text = block(text, 'struct Caller74690', 'char* __cdecl NiViewerStrings_NiGetViewerString_Title(', '')
+        return _INCLUDES + block(text, 'class NiPSysBaseA90', 'inline void SaveRaw(', '''
+// 00A90070
+NiObject* NiScreenGeometry::MakeClone(CloningProcess& process)
+{
+    auto* clone = new NiScreenGeometry;
+    NiTriShape::CopyMemberData(clone, &process);
+    return clone;
+}
+
+''')
     if path == 'include/NiTriStrips.h':
         return '#include "NiGeometryData.h"\n' + edit(
             text, '    NiTriStrips() throw();', '''    NiTriStrips() throw();
@@ -75,7 +105,7 @@ def triangle_objects(text, path):
     if path.startswith('include/') and path.endswith('.h') and path[8:-2] in _CLASSES:
         return _header(text, path[8:-2])
     if path == 'src/generated/global_object_initializers_o2.cpp':
-        return '#include "NiScreenElements.h"\n#include "NiTriStrips.h"\n' + text + ''.join(
+        return '#include "NiScreenElements.h"\n#include "NiScreenGeometry.h"\n#include "NiTriStrips.h"\n' + text + ''.join(
             f'\nconst NiRTTI {cls}::ms_kRTTI("{cls}", &{parent}::ms_kRTTI);\n'
             for cls, parent in _CLASSES.items())
     if path == 'src/staging/blk_00c00000_o2.cpp':
@@ -244,6 +274,10 @@ NiObject* NiScreenElements::MakeClone(CloningProcess& process)
     if path == TEARDOWN:
         return block(text, 'extern const void* DAT_0109e984;', 'extern int DAT_011f5b84;', '')
     if path == NI + 'nimainsdm.cpp':
+        text = edit(text, 'void __cdecl NiScreenGeometry_CreateObject();',
+                    'NiObject* __cdecl NiScreenGeometry_CreateObject();')
+        text = edit(text, 'FUN_00a64900("NiScreenGeometry", NiScreenGeometry_CreateObject);',
+                    'NiStream::RegisterObjectLoader("NiScreenGeometry", NiScreenGeometry_CreateObject);')
         text = edit(text, 'void __cdecl CreateNiTriStrips();\n', '')
         text = '#include "NiTriStrips.h"\n' + edit(
             text, 'FUN_00a64900("NiTriStrips", CreateNiTriStrips);',
