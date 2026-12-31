@@ -17112,3 +17112,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six Win32 units compiled. test_x86_shader_constants passed /Od and /O2 with production map, string table and reference counting plus recording heaps: missing key, type mismatch, repeat registration, overlap, zero length, growth, retained pin and final cleanup. Verified entry destructor order, sized delete and ret 16/8/4 in the compiled object. Gamebryo 14 0/0, eight 5,072/0, combined 4,965/0; all archived units unaffected. CRT, 4,001 initializers and 141 RTTIs passed.
 * Strict 3,020-object link: 108,469 -> 108,453 unresolved (-16, none added), duplicates 0, startup 454 unchanged. LNK1120 remains. Next: the AA0390 constructor needs the complete derived factory dispatch, not a placement-constructed base pretending to be DX9.
   Link log SHA256: 27384d76ffd55e93dc29169157e65b1e3e20b24025c207f3a101f4a95ae688bd.
+
+### 2026-12-31: Win32 DX9 shader and library maps (vap268)
+
+* E92CF0 creates a 59-bucket copied-key shader cache and a separate 37-bucket borrowed-key library registry. Replaced four imported table addresses with constructed 20-byte maps. E92DC0 destroys them through their concrete policies and releases the map storage to the game manager. The iterator at +2C remains separate.
+* Matched seven PC slots per table, including A4D6D0 signed-byte hashing, B7FCE0 case-insensitive comparison, E93470/E92910 value policies and E6E8A0/E6E830 pooled release. E927F0 refreshes a borrowed name before the old library reference is dropped. Use the real smart pointer argument at E92A40. Keep A642A0, A53C30 and E91FD0 in their existing units; an initial build caught two duplicate instantiations, both fixed before accepting the link.
+* Win32 /Od and /O2 factory-map tests exercised both production policies, allocator, collisions, lookup, overwrite, iteration, removal, key lifetime and last-reference notifications. No Direct3D device or game launch tested.
+* Strict 3,020-object comparison vs vap267: 108,453 -> 108,425 unresolved (-28, 31 fewer mentions), zero duplicates, startup 454 -> 450 (-4 table references); no additions. All 4,001 CRT outputs initialized, 141 RTTI records checked. No changed unit in 257 library members. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0.
+* Next: E93F50 creator and E92F70 program-factory device slots. The outer DX9 factory initializer and table still need separate reconstruction. LNK1120 remains.
+  Link log SHA256: 331145a80de75257c38fef2006a96971507acc3d1885990f7103f5447da0dacb.
