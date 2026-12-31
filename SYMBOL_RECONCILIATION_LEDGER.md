@@ -16617,3 +16617,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   No new names or duplicates; still LNK1120. Continue the derived
   scene clone audit (clear-Z and face nodes) before the AV fallback.
   Link log SHA256: 34d647f890d8198d2c09cf0849ff851f59a7e169be7b78a5f13f2aa1c86d76af.
+
+### 2026-12-30: Win32 BSValueNode factory and addon lookup (vap243b)
+
+* PC C43A30 -> C43660 -> C5F570, table 010C195C and descriptor
+  01202DE8: BSNiNode parent, 0xB8 bytes. Initialize +B0 and +B4,
+  leave +AC alone as in the PC constructor. C43850 copies the flag
+  byte and value but not +B4. C438A0 reads flags after version 24;
+  C43950 always writes them. C43B90 resets only billboard rotation.
+  Checked compiled slots 0, 2, 18-24, 46, 64 and 65.
+* Eight units built. Verified eight type checks, six indexed
+  lookups via TESDataHandler::GetAddonNodeByIndex (4617E0) and
+  the distinct scene cast/read (4A82D0). Keep 9EE040 typed per use.
+  Corrected four incidental struct/class symbol changes in vap243
+  before measuring the final link. No live data-handler test.
+* Scene/menu tests passed /Od and /O2: registered creation, stream
+  versions 24/25/34, clone, type, billboard, viewer and name suffix.
+  CRT, 140 typed descriptors and independent Gamebryo passed. Eight
+  and 22 library probes unchanged at 5,091 and 4,984; no duplicates.
+* Full strict 3,020 inputs: 108,770 -> 108,725 unresolved, 136,687 ->
+  136,638 mentions. Startup 485 -> 484 (BSValueNode_CreateObject).
+  No new names or duplicates. Still LNK1120; startup not exercised.
+  Next: verify clear-Z and face node ownership before AV cloning.
+  Link log SHA256: 1b07ec9540200cc2e9e4ff20a08b60736d3b7aa1df3c8cd2e51cf0f7dfcfc819.
