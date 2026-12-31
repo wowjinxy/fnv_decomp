@@ -16526,3 +16526,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,786 mentions, zero duplicates. Startup 489 -> 488 (factory only).
   Still LNK1120. Next: additional geometry data and related loaders.
   Link log SHA256: 2ac00679610d536687547c0311fc29e8f321ab64e45eed6f136368b1a094768b.
+
+### 2026-12-30: Win32 additional geometry streams and data blocks (vap239b)
+
+* Four PC descriptor array paths now use 00639940 and game heap
+  storage. 006399A0 and 006399E0 preserve bit zero and convert zero
+  to two, all others to three. In-memory stride is 28; A72CB0/A72DB0
+  serialize six unsigned values followed by one flags byte (25).
+* A72330 covers all 32 formats. A728D0 sorts descriptors for one
+  block and splits after the first descriptor's stride span; A72EB0
+  uses the serialized width lists. Recovered 0109CF58's five slots,
+  including D070A0 for the ordinary block's two CPU-only operations.
+  Bound input lists and byte ranges before transfer. Packed renderer
+  dispatch, the object factories and parent lifetime are next.
+* /Od and /O2 scene/menu passed: all flag bytes, widths, round trip,
+  truncated input, out-of-order groups, exact boundary, gaps, mixed
+  components, release, final lock and a rejected out-of-bounds block.
+  Moved <new> after the staging code to preserve unrelated allocator
+  calls. Verified all four descriptor ctor relocations, both 3,020
+  object inventories, startup CRT and 136 descriptors. Gamebryo 14
+  clean. No library overlap; 8 and 8+14 unchanged (5,087 and 4,980).
+* Strict vs vap238b: 108,856 -> 108,831 unresolved (-25, no additions),
+  136,757 mentions, zero duplicates, same 488 startup. Still LNK1120.
+  Link log SHA256: 0866b91d3acee5d9078c29ea14e79acc9c1330710871c39d4a97a4d7ec18564c.
