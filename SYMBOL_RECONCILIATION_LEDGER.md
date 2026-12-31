@@ -16079,3 +16079,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: verify NiDefaultAVObjectPalette map,
   stream, traversal and clone ownership before registering its loader.
   Link log SHA256: 492ddef236f15f86744f1261f9440838974c3594a253e00cd22529f469f09b55.
+
+### 2026-12-30: Win32 scene-object palette (vap218c)
+
+* Native NiDefaultAVObjectPalette factory 00A6F000 registered by
+  InitializeGameSystems. 01096284 slots 2, 18-24, 26 and 35-38 checked
+  in COFF. Keep this distinct from the color and string palettes.
+  011F4A04 -> 011F5B58 -> NiObject verified with 126 CRT descriptors.
+* 00A6E870 visits named scene objects including sparse child arrays.
+  Interned keys own references, objects and scene are borrowed. Preserve
+  37 vs 79 buckets, null-scene reset, rename staging, and delayed clone
+  lookup. The apparent 00AA1000 vertex-buffer dependency is a mislabeled
+  tail jump to 00A5D450 (NiObject::CopyMemberData), not a renderer call.
+  Keep the adjacent mesh emitter constructor. Moved the shared viewer
+  array SetAt operation to its remaining Havok consumer.
+* 14 units compiled. Menu/scene passed default and /O2: sparse nodes,
+  collision-chain removal/replacement, setter vs reset, missing clone
+  entries, viewers, 26-byte link/name stream, rename and cleanup. CRT,
+  both 3020-file input inventories and standalone Gamebryo 14 passed.
+  The rejected draft introduced two dependencies; neither remains.
+* Strict vs vap217: 109,209 -> 109,144 missing (-65, none added),
+  137,163 mentions, zero duplicates. Startup 504 -> 503 (-1, none
+  added). Still LNK1120. Next: inspect other unregistered startup
+  loaders; keep differently typed face traversal callers separate.
+  Link log SHA256: b4b727921cb850738b73a3b74aad445869ab813df4d15a5b67662932ca634122.

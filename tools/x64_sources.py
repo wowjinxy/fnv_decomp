@@ -137,6 +137,7 @@ from x86_net_copy import net_copy
 from x86_alpha_property import alpha_property
 from x86_fog_property import fog_property
 from x86_stencil_property import stencil_property
+from x86_av_palette import av_palette
 from x86_bs_fog import bs_fog
 from x86_sky_roots import sky_roots
 from x86_sky_settings import sky_settings
@@ -2050,6 +2051,7 @@ def port_source(source, relative, arch='x64'):
         result = light_lifecycle(result, relative)
         result = light_controllers(result, relative)
         result = range_node(result, relative)
+        result = av_palette(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

@@ -40,6 +40,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "fnv_color_values.inl"
 #include "menu_fog_bodies.inl"
 #include "menu_stencil_bodies.inl"
+#include "ni_av_palette_smoke.inl"
 #include "BSFogProperty.h"
 #include "fnv_win32_bs_fog.inl"
 #include "ni_light_smoke.inl"
@@ -1011,6 +1012,7 @@ void checkNiObject()
     checkAlphaFlags();
     checkAlphaLifetime();
     checkStencilLifetime();
+    checkAVPalette();
     checkFogLifetime();
     checkShaderFog();
     std::puts("Win32 BSFogProperty: scene lifetime, storage, base-only copy and viewers passed");

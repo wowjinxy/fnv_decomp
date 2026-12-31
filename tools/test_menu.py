@@ -122,6 +122,12 @@ def run(build, out, *, niobject=None):
             + '\n' + definition(source(main + 'nimain/nistencilproperty.cpp'),
                                 'const NiRTTI* NiStencilProperty::GetRTTI() const'),
             encoding='latin1')
+        from x86_av_palette import PALETTE
+        (out / 'menu_av_palette_bodies.inl').write_text(
+            source(main + 'nimain/niavobjectpalette.cpp')
+            + '\n#include "nitfixedstringmap.inl"\n#include "fnv_win32_palette.inl"\n'
+            + definition(source(PALETTE), 'bool NiDefaultAVObjectPalette::RegisterStreamables('),
+            encoding='latin1')
         face = source(FACE)
         alpha_init = face[face.index('    m_spAlpha = new NiAlphaProperty;'):
                           face.index('    pbasepixeldata = new NiPixelData(')]
