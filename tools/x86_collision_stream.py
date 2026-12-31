@@ -1,10 +1,76 @@
-"""Win32 collision stream records and the native NiSphereBV method table."""
+"""Win32 collision stream records and the six NiCollisionSDM readers."""
 from x86_collision_tables import COLLISION, OWNER, READER
 from x86_doors import block, edit
 
 SPHERE = COLLISION + 'nispherebv.cpp'
 HALF = COLLISION + 'nihalfspacebv.cpp'
 DATA = COLLISION + 'nicollisiondata.cpp'
+BOX = COLLISION + 'niboxbv.cpp'
+CAPSULE = COLLISION + 'nicapsulebv.cpp'
+SHAPES = 'src/staging/blk_00ea0000_o2.cpp'
+
+
+def shape_header(text, name):
+    # Slots 0..11 in 010F1814 (box) and 010F17D0 (capsule).
+    text = edit(text, '#include "NiBoundingVolume.h"',
+                '#include "NiBoundingVolume.h"\n#include "fnv_win32_collision_shapes.h"')
+    i = text.index('// pdb: class ' + name + ',')
+    assert text.rstrip().endswith('};') and text[i:].count(': public NiBoundingVolume') == 1
+    fields = '''    NiBoxBV(const NiPoint3&, const NiPoint3&, const NiPoint3&,
+            const NiPoint3&, const NiPoint3&);
+    NiBox m_kBox;''' if name == 'NiBoxBV' else '''    NiCapsuleBV(const NiCapsuleBV&);
+    void UpdateSegment();
+    void TransformToWorld(const NiCapsuleBV&, const NiTransform&);
+    NiPoint3 m_kCenter, m_kAxis;
+    float m_fExtent;
+    NiCapsule m_kCapsule;'''
+    return text[:i] + f'''class {name} : public NiBoundingVolume
+{{
+public:
+    {name}();
+    void LoadBinary(NiStream&) override;
+    void SaveBinary(NiStream&) override;
+    int F3() const override;
+    void v5(NiBoundingVolume*, void*) override;
+    NiBoundingVolume* v6() override;
+    NiBoundingVolume* Clone() override;
+    void Copy(const NiBoundingVolume&) override;
+    int IsEqual(const NiBoundingVolume&) const override;
+    bool IsDifferent(NiBoundingVolume*) override;
+    void AddViewerStrings(char*, NiTPrimitiveArray<char*>*) override;
+
+{fields}
+}};
+'''
+
+
+def capsule_volume(text):
+    text = block(text, '// Keep callers independent of the implementation', 'struct MatchList\n',
+                 '#include "fnv_win32_capsule_volume.inl"\n\n')
+    text = block(text, 'extern double DAT_01011590;', 'extern float DAT_010141cc;', '')
+    text = block(text, 'namespace fnv_00ea04b0 {', 'struct Vec3e\n', '')
+    text = block(text, 'struct S9f2c0_P3\n', 'inline NiPoint3::NiPoint3(', '')
+    text = block(text, 'void* __cdecl _NiMalloc_00aa1070(', 'namespace fnv_00e9fdc0 {', '')
+    # Keep the contact routines' local S_Seg view, now with real storage.
+    for obj in ('apCapsule', 'kABV0'):
+        for offset, field in (('', 'origin'), (' + 12', 'direction')):
+            text = edit(text, f'*reinterpret_cast<const NiPoint3*>({obj}->_pad{offset})',
+                        f'{obj}->m_kCapsule.segment.{field}')
+    text = edit(text, 'reinterpret_cast<NiPoint3*>(apCapsule->_pad)', '&apCapsule->m_kCapsule.segment.origin')
+    for obj, count in (('apCapsule', 2), ('pkCapsule0', 2), ('pkCapsule1', 3)):
+        text = edit(text, f'reinterpret_cast<const S_Seg*>({obj}->_pad)',
+                    f'reinterpret_cast<const S_Seg*>(&{obj}->m_kCapsule.segment)', count)
+    return edit(text, '->m_fBoundRadius', '->m_kCapsule.radius', 11)
+
+
+def box_volume(text):
+    text = block(text, 'struct OrientedBoxBound\n', 'extern const float g_011c5aa8_arg1;',
+                 '#include "fnv_win32_box_volume.inl"\n\n')
+    text = block(text, 'extern int DAT_010f1814;', 'extern const float DAT_010141cc;', '')
+    text = block(text, '// @fnv 0x00ea08a0', 'struct NormalVec\n', '')
+    text = block(text, 'extern char DAT_010f1844;', 'namespace fnv_00ea2030 {', '#include <math.h>\n')
+    return edit(text, 'kNormal0 = reinterpret_cast<const SweepPoint&>(DAT_011a946c);',
+                'FnvBasis::Copy(kNormal0, FnvBasis::Identity[0]);')
 
 
 # Each of these five PC units uses a different compiler recipe. Keep
@@ -102,6 +168,24 @@ def union_volume(text, filename):
 
 
 def collision_stream(text, path):
+    if path in ('include/NiBoxBV.h', 'include/NiCapsuleBV.h'):
+        return shape_header(text, path[8:-2])
+    if path == CAPSULE:
+        return capsule_volume(text)
+    if path == BOX:
+        return box_volume(text)
+    if path == COLLISION + 'nibox.cpp':
+        assert [l.split()[-1] for l in text.splitlines() if l.startswith('// @fnv ')] == [
+            '0x00eae630', '0x00eae5d0']
+        return '#include "fnv_win32_box_stream.inl"\n'
+    if path == SHAPES:
+        text = block(text, 'struct FUN_00eae690_Class\n', 'extern MemoryManager _g_memoryManager;',
+                     '#include "fnv_win32_collision_shapes.inl"\n\n')
+        text = block(text, '// 0x00eae520 uses center', 'namespace fnv_00eae6d0 {', '')
+        # The final routine (EA7490) belongs to NiBoxBV, not a registry.
+        i = text.index('extern NiPoint3 DAT_011a9490;')
+        assert text[i:].count('// @fnv ') == 1 and '// @fnv 0x00ea7490' in text[i:]
+        return text[:i]
     if path == 'include/NiBoundingVolume.h':
         text = edit(text, '    NiBoundingVolume();', '''    NiBoundingVolume() = default;
     static void operator delete(void*) noexcept;
@@ -139,18 +223,16 @@ def collision_stream(text, path):
         return edit(text, 'virtual void v10();', 'unsigned WhichObjectIntersect() const override;')
 
     if path == OWNER:
-        text = edit(text, 'void __cdecl NiHalfSpaceBV_CreateFromStream();', '')
-        text = edit(text, 'tables.loaders[5] = NiHalfSpaceBV_CreateFromStream;',
-                    'tables.loaders[5] = reinterpret_cast<PFN>(FnvCollision::LoadHalfSpace);')
         text = block(text, 'struct FUN_00eac170_Ret;', 'void __cdecl SphereTriangleSweepTest();', '')
-        text = edit(text, 'void __cdecl ReadObjB0();', '')
-        text = edit(text, 'void __cdecl NiUnionBV_CreateFromStream();', '')
-        text = edit(text, 'tables.loaders[4] = NiUnionBV_CreateFromStream;',
-                    'tables.loaders[4] = reinterpret_cast<PFN>(FnvCollision::LoadUnion);')
-        for index, name, new in ((0, '(PFN)NiSphereBV_CreateFromStream', 'LoadSphere'),
-                                 (3, 'ReadObjB0', 'LoadLozenge')):
+        for index, (name, new) in enumerate((
+                ('(PFN)NiSphereBV_CreateFromStream', 'LoadSphere'),
+                ('NiRegisterBVStream', 'LoadBox'), ('NiCapsuleBV_CreateFromStream', 'LoadCapsule'),
+                ('ReadObjB0', 'LoadLozenge'), ('NiUnionBV_CreateFromStream', 'LoadUnion'),
+                ('NiHalfSpaceBV_CreateFromStream', 'LoadHalfSpace'))):
+            if index:
+                text = edit(text, f'void __cdecl {name}();', '')
             text = edit(text, f'tables.loaders[{index}] = {name};',
-                        f'tables.loaders[{index}] = reinterpret_cast<PFN>(FnvCollision::{new});')
+                        f'tables.loaders[{index}] = FnvCollision::{new};')
         return text
     if path == READER:
         assert '// @fnv 0x00e9cab0' in text and '// @fnv 0x00e9cb10' in text

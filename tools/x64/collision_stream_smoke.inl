@@ -2,21 +2,24 @@
 // function tables or fabricated child implementations.
 namespace {
 unsigned input[80], output[80], count;
+unsigned bulkReads, bulkWrites;
 unsigned read(NiBinaryStream* s, void* dst, unsigned n, unsigned* widths, unsigned components)
 {
-    assert(n == 4 && components == 1 && widths[0] == 4);
+    assert((n == 4 || n == 12) && components == 1 && widths[0] == 4);
     const unsigned index = s->m_uiAbsoluteCurrentPos / 4;
-    assert(index < count);
-    memcpy(dst, input + index, 4);
-    return 4;
+    assert(index + n / 4 <= count);
+    if (n == 12) { assert(index == 22); ++bulkReads; }
+    memcpy(dst, input + index, n);
+    return n;
 }
 unsigned write(NiBinaryStream* s, const void* data, unsigned n, unsigned* widths, unsigned components)
 {
-    assert(n == 4 && components == 1 && widths[0] == 4);
+    assert((n == 4 || n == 12) && components == 1 && widths[0] == 4);
     const unsigned index = s->m_uiAbsoluteCurrentPos / 4;
-    assert(index < 80);
-    memcpy(output + index, data, 4);
-    return 4;
+    assert(index + n / 4 <= 80);
+    if (n == 12) { assert(index == 22); ++bulkWrites; }
+    memcpy(output + index, data, n);
+    return n;
 }
 void word(unsigned value) { input[count++] = value; }
 void scalar(float x) { memcpy(&input[count++], &x, 4); }
@@ -141,4 +144,72 @@ int main()
     delete c;
     delete h;
     assert(!FnvMemory::Size(w) && !FnvMemory::Size(c) && !FnvMemory::Size(h));
+
+    // Two adjacent shapes: the cached segment is never streamed, and
+    // the box transfers all three extents in one 12-byte operation.
+    count = in->m_uiAbsoluteCurrentPos = out->m_uiAbsoluteCurrentPos = 0;
+    word(2);
+    scalar(3); scalar(4); scalar(5);
+    scalar(2); scalar(-1); scalar(0);
+    scalar(2); scalar(5);
+    word(1);
+    for (int i = 1; i <= 15; ++i)
+        scalar(float(i));
+    auto* cap = static_cast<NiCapsuleBV*>(NiBoundingVolume::CreateFromStream(stream));
+    assert(cap->F3() == 2 && in->m_uiAbsoluteCurrentPos == 36);
+    auto& seg = cap->m_kCapsule.segment;
+    assert(seg.origin.x == 9 && seg.origin.y == 1 && seg.origin.z == 5);
+    assert(seg.direction.x == -12 && seg.direction.y == 6 && seg.direction.z == 0);
+    auto* box = static_cast<NiBoxBV*>(NiBoundingVolume::CreateFromStream(stream));
+    assert(box->F3() == 1 && in->m_uiAbsoluteCurrentPos == 100 && bulkReads == 1);
+    assert(!box->IsEqual(*cap) && !cap->IsEqual(*box));
+    cap->SaveBinary(stream);
+    box->SaveBinary(stream);
+    assert(out->m_uiAbsoluteCurrentPos == 100 && bulkWrites == 1 && !memcmp(input, output, 100));
+
+    auto* fresh = static_cast<NiCapsuleBV*>(cap->v6());
+    assert(fresh->m_kAxis.x == 1 && fresh->m_fExtent == 1 && fresh->m_kCapsule.radius == 1);
+    assert(!fresh->m_kCapsule.segment.direction.x && !fresh->m_kCapsule.segment.origin.x);
+    seg.origin.x = 27;
+    auto* clone = cap->Clone();
+    fresh->Copy(*cap);
+    assert(clone->IsEqual(*fresh) && cap->IsDifferent(clone));
+    cap->UpdateSegment();
+    assert(cap->IsEqual(*clone));
+    seg.direction.z = -0.0f;
+    cap->m_fExtent = 30;
+    assert(cap->IsEqual(*clone)); // same cache, different untested fields
+    cap->m_kCapsule.radius = -5;
+    assert(cap->IsDifferent(clone));
+    NiTransform tr;
+    static_assert(sizeof(tr) == sizeof(t));
+    memcpy(&tr, &t, sizeof(tr));
+    fresh->v5(clone, &tr);
+    assert(fresh->m_kCenter.x == 38 && fresh->m_kCenter.y == 34 && fresh->m_kCenter.z == 40);
+    assert(fresh->m_kAxis.x == 1 && fresh->m_kAxis.y == 2);
+    assert(fresh->m_kCapsule.radius == -10 && fresh->m_fExtent == -4);
+    assert(fresh->m_kCapsule.segment.origin.x == 32 && fresh->m_kCapsule.segment.direction.y == 24);
+
+    auto* blank = static_cast<NiBoxBV*>(box->v6());
+    auto& b = blank->m_kBox;
+    assert(!b.center.y && b.axes[0].x == 1 && b.axes[1].y == 1 && b.axes[2].z == 1);
+    assert(b.extents[0] == 1 && b.extents[1] == 1 && b.extents[2] == 1);
+    auto* savedBox = box->Clone();
+    blank->Copy(*box);
+    assert(blank->IsEqual(*box) && savedBox->IsEqual(*box));
+    b.axes[1].z = 0;
+    assert(blank->IsDifferent(box));
+    blank->v5(box, &tr);
+    assert(b.center.x == 34 && b.center.y == 38 && b.center.z == 44);
+    assert(b.axes[0].x == -5 && b.axes[1].y == 7 && b.axes[2].z == 12);
+    assert(b.extents[0] == -26 && b.extents[1] == -28 && b.extents[2] == -30);
+    assert(savedBox->IsEqual(*box));
+    delete blank;
+    delete savedBox;
+    delete box;
+    delete fresh;
+    delete clone;
+    delete cap;
+    assert(!FnvMemory::Size(blank) && !FnvMemory::Size(savedBox) && !FnvMemory::Size(box));
+    assert(!FnvMemory::Size(fresh) && !FnvMemory::Size(clone) && !FnvMemory::Size(cap));
 }

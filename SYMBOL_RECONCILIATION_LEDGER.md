@@ -18127,3 +18127,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo 14 clean; Bethesda 5,049/0 and combined 4,941/0. Not linked.
   Next: capsule EA04B0, box EA7490, then NiCollisionData EAD090.
   Link log SHA256: 442daeb1fbbacc339d32c9e98c0b4cd998c4a083d3271fe0f778e08975d919c9.
+
+### 2026-12-31: Win32 capsule and box collision streams (vap342)
+
+* EA04B0 and EA7490 fill slots 2 and 1. All six E98FF0 readers
+  now use the NiStream& -> NiBoundingVolume* signature. Registration
+  instructions unchanged; only these two relocations changed. Verified
+  all 12 slots each against 010F17D0/010F1814. No outside object requires
+  the retired helper names. Box contact fallback EAB707 uses +X.
+* EA0540 reads center, axis, extent and radius. E9F1B0 rebuilds the
+  segment without clamping; E9F170 compares the segment and radius.
+  EA07E0/EAE5D0 read four points and one 12-byte block of extents.
+  Win32 Od/O2: collision_stream covered adjacent round trips, signed
+  transforms, stale cache on clone/copy, native release. Tables, triangle,
+  pair, contact and fast-sphere tests passed both modes. Synthetic binary
+  callbacks, not a whole NIF. 181 RTTI links and CRT 10926/6925/4001 OK.
+* Nine units rebuilt; strict 3,020 objects: 107,028 -> 106,998 names
+  (-30), 134,376 -> 134,329 mentions, startup 328 -> 326, no additions,
+  increases or duplicates. No changed archive members: Gamebryo 14 clean,
+  Bethesda 5,049/0, combined 4,941/0. Full game still not linked.
+  Next: E9C850 box conversion uses existing EADF30 under a temporary type.
+  Link log SHA256: 48b693e4aa4f07f09b078f52b6110c506b0cd7eb966f08b2c871f0a37af1f050.

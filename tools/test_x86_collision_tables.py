@@ -91,12 +91,12 @@ int main()
         NiStream::RegisterObjectLoader(g_0126fab4_arg0, factory);
         assert(FnvNif::FindFactory("NiCollisionData") == factory);
         for (int i = 0; i < 6; ++i)
-            tables.loaders[i] = reinterpret_cast<Callback>(handlers[i]);
+            tables.loaders[i] = handlers[i];
         tables.test = allocate(0, 36);
         tables.find = allocate(1, 36);
         tables.triangleTest = allocate(2, 6);
         tables.triangleFind = allocate(3, 6);
-        tables.toSphereFast = tables.toSphereSafe = tables.toBox = tables.loaders[1];
+        tables.toSphereFast = tables.toSphereSafe = tables.toBox = reinterpret_cast<Callback>(handlers[1]);
         for (type = -1; type <= 6; ++type) {
             auto before = sink.m_uiAbsoluteCurrentPos;
             auto result = NiBoundingVolume::CreateFromStream(stream);

@@ -33,5 +33,5 @@ NiBoundingVolume* NiBoundingVolume::CreateFromStream(NiStream& stream)
     in->m_uiAbsoluteCurrentPos += in->m_pfnRead(in, &type, sizeof(type), &size, 1);
     if (type < 0 || type >= 6)
         return nullptr;
-    return reinterpret_cast<FnvCollision::Loader*>(FnvCollision::tables.loaders[type])(stream);
+    return FnvCollision::tables.loaders[type](stream);
 }

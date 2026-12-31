@@ -1,11 +1,14 @@
-"""Win32 native sphere and union tables, scalar dispatch and child ownership."""
+"""Win32 native collision loaders, shape transforms and child ownership."""
+from build_x64 import ROOT
 from test_x86_actor_stop import source, method
+from x86_curve_owners import definition
 from test_x86_pair_map import check
-from x86_collision_stream import COLLISION, SPHERE, UNION_UNITS
+from x86_collision_stream import BOX, CAPSULE, COLLISION, SHAPES, SPHERE, UNION_UNITS
 from x86_collision_tables import OWNER, READER
 from x64_startup_crt import numeric_storage
 
-HEADERS = ['include/NiBoundingVolume.h', 'include/NiSphereBV.h', 'include/NiUnionBV.h']
+HEADERS = ['include/NiBoundingVolume.h', 'include/NiSphereBV.h', 'include/NiUnionBV.h',
+           'include/NiHalfSpaceBV.h', 'include/NiCapsuleBV.h', 'include/NiBoxBV.h']
 
 
 def volumes():
@@ -56,12 +59,20 @@ def run():
     units = [source(COLLISION + name) for name in UNION_UNITS]
     units[0] = units[0][units[0].index('#include "NiUnionBV.h"'):]
     setup = [s for s in source(OWNER).splitlines() if 'tables.loaders[' in s
-             and 'reinterpret_cast<PFN>(FnvCollision::Load' in s]
-    assert len(setup) == 4
+             and '= FnvCollision::Load' in s]
+    assert len(setup) == 6
+    shapes = []
+    for path, unit in [(SHAPES, 'collision_shapes'), (CAPSULE, 'capsule_volume'),
+                       (COLLISION + 'nibox.cpp', 'box_stream'), (BOX, 'box_volume')]:
+        include = f'#include "fnv_win32_{unit}.inl"'
+        assert include in source(path)
+        shapes.append(include)
     check('collision_stream', '\n'.join([
-        volumes(), halfspace(), '#include "NiUnionBV.h"', 'void install() { using PFN = FnvCollision::Callback;',
+        volumes(), halfspace(), *shapes, '#include "NiUnionBV.h"',
+        definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
+        'void install() {',
         *setup, '}', '#include "collision_stream_smoke.inl"',
-    ]), HEADERS + ['include/NiHalfSpaceBV.h'], native_allocator=True, companions=units)
+    ]), HEADERS, native_allocator=True, companions=units)
 
 
 if __name__ == '__main__':

@@ -9,11 +9,11 @@ namespace FnvCollision
 {
     using Callback = void (__cdecl*)();
     using Loader = NiBoundingVolume* __cdecl(NiStream&);
-    Loader LoadSphere, LoadLozenge, LoadUnion, LoadHalfSpace;
+    Loader LoadSphere, LoadBox, LoadCapsule, LoadLozenge, LoadUnion, LoadHalfSpace;
 
     struct Tables
     {
-        Callback loaders[6];
+        Loader* loaders[6];
         Callback* test;
         Callback* find;
         Callback* triangleTest;
