@@ -88,6 +88,29 @@ def sphere_contact():
     ])
 
 
+def half_contacts():
+    from textwrap import dedent
+    half, dispatch = source(COLLISION + 'nihalfspacebv.cpp'), source(DISPATCH)
+    adapter = source('tools/x64/fnv_win32_collision_contacts.inl')
+    adapter = dedent(adapter.split('{', 1)[1].rsplit('}', 1)[0])
+    slots = [line for line in source(OWNER).splitlines()
+             if any('PFN>(FnvCollision::FindHalf' + name in line
+                    for name in ('Sphere', 'Capsule', 'Triangle'))]
+    assert len(slots) == 3 and '#include "fnv_win32_half_contacts.inl"' in half
+    return '\n'.join([
+        method(dispatch, 'struct FUN_00e9ca50_Object {') + ';',
+        'using FUN_00e9ca50_Entry = FnvCollision::TriFind*;',
+        method(dispatch, 'bool __cdecl NiBoundingVolume_FindTriIntersect('),
+        method(half, 'template <class Point>\ninline const Point& PlaneNormal('),
+        half[half.index('struct BvPt\n'):half.index('struct Pt\n')],
+        'namespace FnvCollision {', method(adapter, 'bool __cdecl FindHalfSphere('), '}',
+        '#include "fnv_win32_half_contacts.inl"',
+        'void installHalf(FnvCollision::Callback* b, FnvCollision::Callback* pTableD) {',
+        'using PFN = FnvCollision::Callback;', *slots,
+        'FnvCollision::tables.find = b; FnvCollision::tables.triangleFind = pTableD; }',
+    ])
+
+
 def capsule_pairs():
     dispatch = source(DISPATCH)
     cap, solver = source(CAPSULE), source(SHAPES)
@@ -162,6 +185,7 @@ def run():
         shapes.append(include)
     check('collision_stream', '\n'.join([
         volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), capsule_pairs(), triangle_sweeps(),
+        half_contacts(),
         '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',

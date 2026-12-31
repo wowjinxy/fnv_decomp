@@ -9,6 +9,7 @@ SLOTS = (
     ((28,), 'NiUnionBV_UnionUnionFindIntersect', 'FindUnionUnion'),
     ((30,), 'NiHalfSpaceBV_HalfSpaceSphereFindIntersect', 'FindHalfSphere'),
     ((31,), 'NiHalfSpaceBV_HalfSpaceBoxFindIntersect', 'FindHalfBox'),
+    ((32,), 'NiHalfSpaceBV_HalfSpaceCapsuleFindIntersect', 'FindHalfCapsule'),
     ((35,), 'IntersectPlanes', 'FindHalfHalf'),
     ((0,), 'IntersectSpheres', 'FindSphereSphere'),
 )
@@ -40,6 +41,21 @@ def collision_contacts(text, path):
         return block(text, 'struct V3\n', 'struct Triangle\n',
                      '#include "fnv_win32_sphere_contact.inl"\n\n')
     if path == HALF:
+        # E9DA30 shares the real E9D2C0 sphere path. E9E2C0's SweepPoint
+        # is unrelated to the box unit's class of the same name.
+        for begin, end, address in (
+                ('class SweepPoint\n', '// pdb: structure Sphere,', '00e9e2c0'),
+                ('struct Vec72\n', '#include "fnv_win32_collision_half.inl"', '00e9da30')):
+            region = text[text.index(begin):text.index(end, text.index(begin))]
+            assert re.findall(r'// @fnv 0x(\w+)', region) == [address]
+            text = block(text, begin, end, '')
+        text = block(text, 'struct SphBV :', '__forceinline bool SweepContact(',
+                     '#include "NiSphereBV.h"\n')
+        text = edit(text, 'const SphBV& kSphereBV = (const SphBV&)kBV1;',
+                    'const auto& kSphereBV = static_cast<const NiSphereBV&>(kBV1);')
+        text = edit(text, 'const NiSphere& kSphere = kSphereBV.m_kBoundingSphere;',
+                    'const NiSphere& kSphere = kSphereBV.m_kSphere;')
+        text += '\n#include "fnv_win32_half_contacts.inl"\n'
         return text + '\n#include "fnv_win32_collision_contacts.inl"\n'
     if path not in (STAGING + suffix + '.cpp' for suffix in (
             '', '_rtm_variant', '_noehsc_variant', '_ehsc_noehsc_variant')):

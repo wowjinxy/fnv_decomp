@@ -17,6 +17,7 @@ ENTRIES = (
     ('C', 5, 'NiHalfSpaceBV_HalfSpaceTriTestIntersect', 'TestHalfTriangle'),
     ('D', 1, 'NiBoxBV_BoxTriFindIntersect', 'FindBoxTriangle'),
     ('D', 4, 'NiUnionBV_UnionTriFindIntersect', 'FindUnionTriangle'),
+    ('D', 5, 'NiHalfSpaceBV_HalfSpaceTriFindIntersect', 'FindHalfTriangle'),
 )
 
 

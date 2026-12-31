@@ -73,6 +73,61 @@ void checkSphereContact()
     FnvCollision::tables.find = nullptr;
 }
 
+void checkHalfContacts()
+{
+    using namespace FnvCollision;
+    Callback pairs[36]{}, triangles[6]{};
+    installHalf(pairs, triangles);
+    NiPoint3 zero(0,0,0), axis(1,0,0), w(3,2,0), point(9,9,9), n0(7,7,7), n1(8,8,8);
+    NiHalfSpaceBV h(zero, axis);
+    NiCapsuleBV cap;
+    float t = -1;
+    auto contact = [&](float duration, bool normals) {
+        return DispatchPairHandler(duration, &h, &axis, &cap, &w, &t, &point, normals, &n0, &n1);
+    };
+    cap.m_kCenter = NiPoint3(-.5f,13,1);
+    cap.m_kCapsule = {{NiPoint3(-2,1,0), NiPoint3(4,6,0)}, 1};
+    assert(contact(0,false) && t == 0 && point.x == 0 && point.y == 4 && n0.x == 7 && n1.x == 8);
+    auto& s = cap.m_kCapsule.segment;
+    s = {NiPoint3(-1,2,0), NiPoint3(0,6,0)};
+    assert(contact(0,true) && t == 0 && point.x == 0 && point.y == 13 && point.z == 1);
+    assert(n0.x == -1 && n1.x == 1);
+    s.direction.x = -2;
+    assert(contact(0,true) && point.x == 0 && point.y == 2);
+    s.origin.x = -3; s.direction.x = 2;
+    assert(contact(0,true) && point.x == 0 && point.y == 8);
+    s.direction.x = -1;
+    assert(!contact(.99f,true) && t == 0 && point.y == 8);
+    assert(contact(1,true) && t == 1 && point.x == 1 && point.y == 4);
+    s.origin.x = -4; s.direction.x = 1;
+    assert(contact(1,false) && t == 1 && point.x == 1 && point.y == 10);
+    s.origin.x = -3; s.direction.x = 0;
+    assert(DispatchPairHandler(2, &cap, &w, &h, &axis, &t, &point, true, &n0, &n1));
+    assert(t == 1 && point.x == 1 && point.y == 7 && n0.x == 1 && n1.x == -1);
+
+    NiPoint3 a(-4,4,0), b(-2,7,0), c(-2,11,1);
+    auto tri = [&](float duration, bool normals) {
+        return NiBoundingVolume_FindTriIntersect(duration,&h,&axis,&a,&b,&c,&w,
+                                                  &t,&point,normals,&n0,&n1);
+    };
+    assert(!tri(.99f,true) && t == 1 && point.y == 7 && n0.x == 1);
+    assert(tri(2,false) && t == 1 && point.x == 4 && point.y == 11 && n0.x == 1 && n1.x == -1);
+    assert(tri(1,true) && t == 1 && point.x == 1 && point.y == 9 && n0.x == -1 && n1.x == 1);
+    c.x = -1;
+    assert(tri(1,true) && t == .5f && point.y == 13 && point.z == 1);
+    a.x = -1;
+    assert(tri(1,true) && t == .5f && point.y == 6);
+    w = zero;
+    assert(!tri(2,false) && !contact(2,false) && point.y == 6);
+    c.x = 2;
+    assert(tri(0,true) && t == 0 && point.x == 2 && point.y == 11);
+    b.x = 0;
+    assert(tri(0,true) && point.y == 7);
+    a.x = 1;
+    assert(tri(0,true) && point.x == 1 && point.y == 4);
+    tables.find = tables.triangleFind = nullptr;
+}
+
 void checkCapsulePairs()
 {
     using namespace FnvCollision;
@@ -168,6 +223,7 @@ int main()
 {
     install();
     checkSphereContact();
+    checkHalfContacts();
     checkCapsulePairs();
     checkTriangleSweeps();
     // Only the real stream's I/O fields are used. Use the header offsets;

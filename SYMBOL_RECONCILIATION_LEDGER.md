@@ -18232,3 +18232,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 322 -> 320. No additions, increases or duplicates.
   Not linked. Next: E98FF0's 11 remaining tests/contact entries.
   Link log SHA256: 2ba93e34c96dc9dc4ed315cdb37e64b76d3dc8cc5c3a7ef5a5ac26406cfc1df5.
+
+### 2026-12-31: Win32 half-space contacts (vap347)
+
+* E98FF0 find[32] and triangleFind[5] register E9DA30 and E9E2C0 via
+  E9C950 and E9CA50. Only these two relocations changed in the 1,789-byte
+  initializer. Retired 22 definitions without external consumers.
+* Capsule uses the cached segment, passes the center or either endpoint
+  through E9D2C0 for overlap, and keeps the widened 1e-6f comparison.
+  Triangle returns the first contained vertex. For future hits it writes
+  hit time but advances by full duration per E9E58E/5BD/5E1.
+* Both Win32 Od/O2 builds passed real-volume collision_stream including
+  reversed normals, crossing, tie, first/second endpoint, miss and time
+  boundaries, plus pairs, contacts, tables and triangles. 14 units rebuilt.
+  CRT 10926/6925/4001 passed. No new archive inputs: Gamebryo14 clean,
+  Bethesda8 5,049/0, combined 4,941/0.
+* Strict 3,020 objects: 106,964 -> 106,959 names, 134,293 -> 134,288
+  mentions, startup 320 -> 318. No increases, new names or duplicates.
+  Not linked. Next EA7530, EB42E0, EB50F0 box distance and sweeps.
+  Link log SHA256: 1e2c43df1d014282d36184a868bc4b113800a3717755cb99ebfa379e766815b9.

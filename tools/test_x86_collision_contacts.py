@@ -11,7 +11,7 @@ def run():
     adapter = dedent(adapter.split('{', 1)[1].rsplit('}', 1)[0])
     slots = [line for line in source(OWNER).splitlines()
              if 'b[' in line and 'reinterpret_cast<PFN>(FnvCollision::Find' in line]
-    assert len(slots) == 10
+    assert len(slots) == 11
     check('collision_contacts', '\n'.join([
         '#include <cassert>\n#include "fnv_win32_collision_tables.inl"',
         '#include "fnv_win32_collision_pairs.h"',
@@ -22,7 +22,7 @@ def run():
         method(dispatcher, 'struct E9EB60_Item\n') + ';',
         method(dispatcher, 'bool __cdecl FnvCollision::FindUnionOther('),
         method(dispatcher, 'bool __cdecl FnvCollision::FindUnionUnion('),
-        half[half.index('struct BvPt\n'):half.index('struct SphBV :')],
+        half[half.index('struct BvPt\n'):half.index('#include "NiSphereBV.h"')],
         FIXTURE,
         method(half, '__forceinline bool SweepContact('),
         method(half, 'bool NiHalfSpaceBV_HalfSpaceSphereFindIntersect('),
@@ -46,8 +46,8 @@ struct NiHalfSpaceBV : NiBoundingVolume {
     NiPlane m_kHalfSpacePlane;
     int Slot3() override { return 5; }
 };
-struct SphBV : NiBoundingVolume {
-    NiSphere m_kBoundingSphere;
+struct NiSphereBV : NiBoundingVolume {
+    NiSphere m_kSphere;
     int Slot3() override { return 0; }
 };
 struct Group : NiBoundingVolume {
@@ -69,9 +69,9 @@ int main()
     setup(entries);
     NiHalfSpaceBV h;
     h.m_kHalfSpacePlane = {BvPt(1,0,0), 0};
-    SphBV ball, farBall;
-    ball.m_kBoundingSphere = {BvPt(-2,0,0),1};
-    farBall.m_kBoundingSphere = {BvPt(-12,0,0),1};
+    NiSphereBV ball, farBall;
+    ball.m_kSphere = {BvPt(-2,0,0),1};
+    farBall.m_kSphere = {BvPt(-12,0,0),1};
     BvPt moving(1,2,0), rest(0,0,0), point(9,9,9), left(8,0,0), right(7,0,0);
     float time = -1;
     assert(!DispatchPairHandler(.99f, &h, &rest, &ball, &moving, &time, &point, true, &left, &right));
