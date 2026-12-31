@@ -16103,3 +16103,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   added). Still LNK1120. Next: inspect other unregistered startup
   loaders; keep differently typed face traversal callers separate.
   Link log SHA256: b4b727921cb850738b73a3b74aad445869ab813df4d15a5b67662932ca634122.
+
+### 2026-12-30: Win32 shade-property startup (vap219b)
+
+* 00A814E0 and 00A81520 now construct the same native 0x20 property.
+  Register the actual factory and keep the 011F5AE8 default separate
+  from its 011F5AE0 descriptor. No imported 0109E274. Verified slots
+  2, 18-24, 35. Slot 35 returns 3, not the shader subtype at +1C.
+* 00A81480 calls the NET copy via A5D7A0, then copies all 16 flags
+  and leaves the shader type at -1. A9A5B0 checks parent equality via
+  A62140 and bit zero only. 00441110 getter matches all 17 PC bytes.
+  All ten reads remain in the four verified callers with identical
+  instruction bytes and string data. Other +1C readers kept separate.
+* Eight units compiled. Removed four shade stand-ins from the menu
+  fixture. Property init, scene state, menu/scene passed /Od and /O2,
+  including allocation failure, padding, lifetime and clone tests.
+  Moved the type constant inline after the first BSShader probe added
+  one dependency. Final BSShader, eight-library and combined missing
+  sets unchanged with no duplicates; Gamebryo 14, 126 descriptors,
+  CRT and both 3020-input sets passed.
+* Strict vs vap218c: 109,144 -> 109,136 missing (-8, none added),
+  137,146 mentions, zero duplicates. Startup 503 -> 501 (-2, none
+  added). Still LNK1120. Next: verify the culling property factory
+  and distinguish the allocation defaults from the SDM defaults.
+  Link log SHA256: a5df6d26516e39e699ffae3dd93650c0125db1779a86173013623ce1015b6a49.

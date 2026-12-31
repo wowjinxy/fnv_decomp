@@ -9,10 +9,13 @@ from x86_scene_defaults import CULLING, SHADE, STENCIL_CTOR
 def run():
     parent = (ROOT / 'tools/x64/fnv_native_niobjectnet.inl').read_text(encoding='latin1')
     stencil = (ROOT / 'tools/x64/fnv_win32_stencil.inl').read_text(encoding='latin1')
+    shade = (ROOT / 'tools/x64/fnv_win32_shade.inl').read_text(encoding='latin1')
     check('property_init', '\n'.join([
         LAYOUT,
         definition(parent, 'NiObjectNET::NiObjectNET()'),
         definition(source(CULLING), 'void __cdecl CreateCullingProperty()'),
+        definition(shade, 'NiShadeProperty::NiShadeProperty()'),
+        definition(shade, 'static NiShadeProperty* NewShadeProperty()'),
         definition(source(SHADE), 'void __cdecl NiShadeProperty__SDMInit()'),
         definition(source(STENCIL_CTOR), 'NiStencilProperty::NiStencilProperty()'),
         definition(stencil, 'static NiStencilProperty* NewStencilProperty()'),
@@ -28,7 +31,7 @@ LAYOUT = r'''
 alignas(16) unsigned char buffer[0x40];
 bool fail;
 unsigned used;
-int DAT_0109f68c, DAT_0109e274;
+int DAT_0109f68c;
 
 struct NiMemObject {
     static void* operator new(size_t n) {
@@ -50,7 +53,7 @@ struct NiObjectNET : NiMemObject {
 using NiObject = NiObjectNET;
 struct NiProperty : NiObjectNET {};
 struct NiCullingProperty : NiProperty { unsigned short m_uFlags; };
-struct NiShadeProperty : NiProperty { unsigned short m_uFlags; int iShaderPropertyType; };
+struct NiShadeProperty : NiProperty { NiShadeProperty(); unsigned short m_uFlags; int iShaderPropertyType; };
 struct NiStencilProperty : NiProperty { NiStencilProperty(); unsigned short mode; unsigned reference, mask; };
 namespace fnv_scene {
 struct Record {
@@ -81,7 +84,8 @@ int main() {
         if (c) assert(c->m_uFlags == 0x5b5a);
         NiShadeProperty__SDMInit();
         auto* s = static_cast<NiShadeProperty*>(fnv_scene::shade.value);
-        inspect(0x20, s, &DAT_0109e274);
+        inspect(0x20, s, nullptr);  // Nonvirtual fixture. Scene test checks the real method table.
+        if (s) assert(buffer[8+0x1a] == 0x5b && buffer[8+0x1b] == 0x5b);
         if (s) assert(s->iShaderPropertyType == -1 && s->m_uFlags == 1);
         auto* t = static_cast<NiStencilProperty*>(NiStencilProperty_CreateObject());
         inspect(0x24, t, nullptr);  // Nonvirtual probe; real vtable exercised in the scene test.

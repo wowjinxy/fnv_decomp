@@ -231,10 +231,7 @@ bool BSShaderPPLightingProperty::IsEqual(NiObject*) const { std::abort(); }
 void BSShaderPPLightingProperty::PostLinkObject(NiStream&) { std::abort(); }
 #include "shader_viewer_bodies.inl"
 
-NiShadeProperty::NiShadeProperty() : m_uFlags(1), iShaderPropertyType(-1) {}
-NiShadeProperty::~NiShadeProperty() = default;
-NiObject* NiShadeProperty::MakeClone(CloningProcess&) { std::abort(); }
-bool NiShadeProperty::IsEqual(NiObject*) const { std::abort(); }
+#include "menu_shade_bodies.inl"
 BSShaderProperty::BSShaderProperty() = default;
 BSShaderProperty::ShaderPassList::PassArray::~PassArray() = default;
 BSShaderProperty::ShaderPassEntry::ShaderPassEntry(NiGeometry*, unsigned short type, bool first,
@@ -559,6 +556,48 @@ void checkAlphaLifetime()
         assert(!fnv_scene::alpha.value && alpha->m_uiRefCount == 1);
     }
     assert(NiRefObject::ms_lObjectCount == live);
+}
+
+void checkShadeLifetime()
+{
+    const auto live = NiRefObject::ms_lObjectCount;
+    const char* name = "NiShadeProperty";
+    assert(!FnvNif::FindFactory(name));
+    assert(NiStream::RegisterObjectLoader(name, NiShadeProperty::CreateObject) == 0);
+    auto factory = FnvNif::FindFactory(name);
+    assert(factory == NiShadeProperty::CreateObject);
+    NiShadeProperty__SDMInit();
+    {
+        auto* global = fnv_scene::shade.value;
+        assert(global && global->GetType() == NiProperty::SHADE && global->m_uiRefCount == 1);
+        NiPointer<NiNode> node(new NiNode(0));
+        node->AttachProperty(static_cast<NiObject*>(global));
+        assert(node->GetProperty(3) == global && global->m_uiRefCount == 2);
+        NiPointer<NiObject> instance(factory());
+        auto* shade = static_cast<NiShadeProperty*>(instance.m_pObject);
+        assert(shade->GetRTTI() == &NiShadeProperty::ms_RTTI);
+        assert(shade->m_uFlags == 1 && shade->GetShaderType() == -1);
+        assert(shade != global && shade->IsEqual(global) && !shade->IsEqual(nullptr));
+        shade->iShaderPropertyType = 12;
+        for (unsigned bit = 0; bit < 16; ++bit) {
+            shade->m_uFlags = 1 ^ (1u << bit);
+            assert(instance->IsEqual(global) == (bit != 0));
+        }
+        shade->m_uFlags = 0x5aa6;
+        CloneTestTable map;
+        CloningProcess context{&map, nullptr, NiObjectNET::COPY_NONE, '#'};
+        NiPointer<NiObject> result(instance->MakeClone(context));
+        auto* copy = static_cast<NiShadeProperty*>(result.m_pObject);
+        assert(copy != shade && map.assigned == 1 && map.entries[0].m_val == copy);
+        assert(copy->m_uFlags == shade->m_uFlags && copy->GetShaderType() == -1);
+        assert(copy->IsEqual(shade) && shade->GetShaderType() == 12);
+        NiShadeProperty__SDMShutdown();
+        NiShadeProperty__SDMShutdown();
+        assert(!fnv_scene::shade.value && node->GetProperty(3) == global && global->m_uiRefCount == 1);
+    }
+    NiStream::UnregisterObjectLoader(name);
+    assert(!FnvNif::FindFactory(name) && NiRefObject::ms_lObjectCount == live);
+    std::puts("Win32 shade: factory, lifetime, slot 3, shader subtype, equality and clone passed");
 }
 
 void checkStencilLifetime()
@@ -1012,6 +1051,7 @@ void checkNiObject()
     checkAlphaFlags();
     checkAlphaLifetime();
     checkStencilLifetime();
+    checkShadeLifetime();
     checkAVPalette();
     checkFogLifetime();
     checkShaderFog();

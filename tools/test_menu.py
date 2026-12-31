@@ -123,6 +123,10 @@ def run(build, out, *, niobject=None):
                                 'const NiRTTI* NiStencilProperty::GetRTTI() const'),
             encoding='latin1')
         from x86_av_palette import PALETTE
+        from x86_scene_defaults import SHADE
+        shade = source(SHADE)
+        (out / 'menu_shade_bodies.inl').write_text(
+            shade[shade.index('#include "fnv_win32_scene_defaults.h"'):], encoding='latin1')
         (out / 'menu_av_palette_bodies.inl').write_text(
             source(main + 'nimain/niavobjectpalette.cpp')
             + '\n#include "nitfixedstringmap.inl"\n#include "fnv_win32_palette.inl"\n'
