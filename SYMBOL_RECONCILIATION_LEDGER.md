@@ -17089,3 +17089,10 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup list and keep presentation format callers distinct from the
   adapter and its device when connecting the remaining mode queries.
   Link log SHA256: 72d00109add7dcb297df00574a6c88cb95b4509263cd7960c3653d3b3661e78e.
+
+### 2026-12-31: Win32 first-use pool locks and synchronization imports (vap265)
+
+* Verified the PC IAT at FDF054/58/5C, FDF0B4 and FDF100. Bind only the checked calls in six native units. Assert the shader map lock at +80 and stream lock at +10, ending before +28. Keep the particle lock's external ownership unchanged.
+* AA7030 and AA7370 use distinct 24-byte locks (11F6BB8, 11F6BD4), independent flags and CRT exit handlers FDB2A0/B0. All 1,543 existing routine bodies retain their instruction bytes; the two new handlers each delete their own lock. Win32 test_x86_pool_locks.py passed /Od and /O2 with real critical sections, first/last pool slots, repeat entry, observed reverse-order exit, and kernel semaphores capped at 1 vs INT_MAX.
+* Strict 3,020-object link: 108,488 -> 108,478 unresolved (-10, no additions), duplicates 0, startup 457 -> 456 (removed FDF054; no additions). LNK1120 still blocks the executable. CRT ownership, 4,001 initializers and 141 RTTIs passed. No changed units in the archived libraries; Gamebryo 14 0/0, Bethesda 8 5,072/0, combined 22 4,965/0. Next: verify separate base and DX9 shader factory slots and lifecycle.
+  Link log SHA256: d0c961972757d4cc9b3d4754f5a92cbb97382ed330ed4ca360f8b0f707269a0d.
