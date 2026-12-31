@@ -125,8 +125,8 @@ void NiUVController::Update(NiUpdateData& update)
 void NiUVController::SetTarget(NiObjectNET* target)
 {
     auto* data = m_spUVData.m_pObject;
-    data->m_fLastUOffset = data->m_fLastVOffset = 0;
-    data->m_fLastUTiling = data->m_fLastVTiling = 0x3f800000; // float 1.0
+    data->m_fLastUOffset = data->m_fLastVOffset = 0.0f;
+    data->m_fLastUTiling = data->m_fLastVTiling = 1.0f;
     NiTimeController::SetTarget(target);
 }
 
@@ -158,5 +158,9 @@ def uv_controller(text, path):
                  'void __thiscall NiUVController::ResetKeyTimeExtrema()', '')
     text = edit(text, 'm_fLoKeyTime = DAT_01016970;', 'm_fLoKeyTime = FLT_MAX;')
     text = edit(text, 'm_fHiKeyTime = DAT_01015f5c;', 'm_fHiKeyTime = -FLT_MAX;')
+    for track in ('UOffset', 'VOffset', 'UTiling', 'VTiling'):
+        for owner in ('m_spUVData.m_pObject', 'pkUV'):
+            value = f'{owner}->m_fLast{track}'
+            text = edit(text, f'(*(float*)&{value})', value)
     return ('#define FNV_X86_POINTER_DEFAULT\n#define FNV_X86_POINTER_DTOR\n'
             '#define FNV_X86_POINTER_ASSIGN\n' + text)

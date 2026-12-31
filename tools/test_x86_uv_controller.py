@@ -50,7 +50,8 @@ struct NiUVData : NiObject {
     void DecRefCount() { assert(refs); --refs; ++releases; }
     bool RegisterStreamables(NiStream& s) { assert(s.step++==1); ++registrations; return false; }
     bool IsEqual(NiUVData* p) { ++equalCalls; return p->tag==tag; }
-    int tag=1, m_fLastUOffset=9, m_fLastVOffset=8, m_fLastUTiling=7, m_fLastVTiling=6;
+    int tag=1;
+    float m_fLastUOffset=9, m_fLastVOffset=8, m_fLastUTiling=7, m_fLastVTiling=6;
     float* m_pkUOffsetKeys=nullptr, *m_pkVOffsetKeys=nullptr, *m_pkUTilingKeys=nullptr, *m_pkVTilingKeys=nullptr;
     unsigned m_uiNumUOffsetKeys=2, m_uiNumVOffsetKeys=2, m_uiNumUTilingKeys=2, m_uiNumVTilingKeys=2;
     unsigned char m_ucUOffsetSize=8, m_ucVOffsetSize=8, m_ucUTilingSize=8, m_ucVTilingSize=8;
@@ -151,7 +152,7 @@ int main() {
         NiObjectNET target;
         src.SetTarget(&target);
         assert(src.target==&target && !a.m_fLastUOffset && !a.m_fLastVOffset);
-        assert(a.m_fLastUTiling==0x3f800000 && a.m_fLastVTiling==0x3f800000);
+        assert(a.m_fLastUTiling==1.0f && a.m_fLastVTiling==1.0f);
         peer.AssignRefObj(&b);
         assert(src.IsEqual(&peer));
         ++b.tag;

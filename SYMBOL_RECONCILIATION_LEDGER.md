@@ -17965,3 +17965,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   does not link. Next: check the distinct NiLightColorController and
   NiFlipController factories; s_sz60 names NiUVData despite the helper label.
   Link log SHA256: f548cbab35ed8364b85f128e0285f5d9fdd01aed4e12f8872c96bbf0e58d62ed.
+
+### 2026-12-31: Win32 UV data startup loader (vap335)
+
+* PC 00A2DC4D / 00A2E0E5 register and unregister NiUVData, not a generic
+  controller. Replaced the staging factory and raw table 01097F84 with
+  00A44FF0's 0x4c object, NiObject-derived RTTI (011F3F10), typed offset
+  and tiling caches, native destructor and slots 19/22/23/24. Kept private
+  stream adapters local. 00A453A0 dispatches four distinct replacements
+  through the native scalar registry; old keys use their old type to free.
+* Five units compiled. /Od and /O2 passed a 104-byte four-mode round trip,
+  derived TCB tangents, equality, viewer order, replacement, zero-count
+  retention and destruction with the native allocator and a recording
+  parent. UV controller, animation factories, controller maps, manager
+  stream, dimmer and alpha passed both modes. CRT: 10,926/6,925/4,001.
+  Libraries unchanged: Bethesda 5,049/0, combined 4,941/0, Gamebryo 14
+  providers 0/0.
+* Strict Win32 3,020-object link: 107,212 -> 107,201 missing (-11, none
+  added), 134,560 -> 134,544 mentions, zero duplicates. Startup 340 -> 339
+  (removed ?CreateControllerAllocation@@YAXXZ). Not a runnable game.
+  Next: Point3 pose slots and light color legacy stream ownership.
+  Link log SHA256: 582e310bd2c6eba51303ffa14094242378f116fbf179cefef069cf410be3a251.
