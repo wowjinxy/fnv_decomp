@@ -23,7 +23,7 @@ def run():
         if index == 39:
             bodies.append(method(unit, 'inline NiLookAtController* AllocateLookAtController()'))
         if index == 59:
-            bodies.append(method(unit, 'struct UVControllerConstruction : NiUVController') + ';')
+            bodies.append(method(unit, 'NiUVController::NiUVController()'))
         bodies.append(method(unit, 'NiObject* __cdecl ' + factory + '()'))
     check('controller_loaders', '\n'.join([r'''
 #include <cassert>
@@ -41,7 +41,7 @@ struct NiMemObject {
     }
     static void* operator new(size_t, void* p) noexcept { return p; }
 };
-struct NiObject : NiMemObject { void* table; unsigned refs; };
+struct NiObject : NiMemObject { virtual bool IsGeometryController() const { return false; } unsigned refs; };
 struct NiTimeController : NiObject {
     unsigned short m_uiObjectFlags;
     char clock[0x2a];
@@ -66,12 +66,14 @@ struct NiPathController : NiTimeController {
     int m60;
 };
 struct NiUVController : NiTimeController {
-    unsigned m_uiLastUOffsetIdx, m_uiLastVOffsetIdx, m_uiLastUTilingIdx, m_uiLastVTilingIdx;
+    NiUVController();
+    bool IsGeometryController() const override { return true; }
+    unsigned m_uiLastUOffsetIdx, m_uiLastUTilingIdx, m_uiLastVOffsetIdx, m_uiLastVTilingIdx;
     unsigned short m_usTextureSet;
     Ref m_spUVData;
     bool m_bChanged;
 };
-static int DAT_01098064, DAT_01098634, DAT_0109893c, DAT_01098c14;
+static int DAT_01098634, DAT_0109893c, DAT_01098c14;
 using Loader = NiObject* (__cdecl*)();
 struct NiStream {
     static inline Loader loaders[5];
@@ -86,7 +88,7 @@ struct NiStream {
 ''', *bodies, 'int main() {', *registrations, r'''
     assert(NiStream::count == 5);
     size_t sizes[] = {0x68,0x3c,0x64,0x3c,0x50};
-    void* tables[] = {nullptr,&DAT_01098c14,&DAT_0109893c,&DAT_01098634,&DAT_01098064};
+    void* tables[] = {nullptr,&DAT_01098c14,&DAT_0109893c,&DAT_01098634};
     for (int i=0; i<5; ++i) {
         fail=true;
         assert(!NiStream::loaders[i]() && requested==sizes[i]);
@@ -94,7 +96,8 @@ struct NiStream {
         memset(bytes,0xa5,sizeof bytes);
         auto* obj = NiStream::loaders[i]();
         assert(obj==(void*)bytes && requested==sizes[i] && !obj->refs);
-        if (i) assert(obj->table==tables[i]);
+        if (i==4) assert(obj->IsGeometryController());
+        else if (i) assert(*reinterpret_cast<void**>(obj)==tables[i]);
         for(size_t j=sizes[i]; j<sizeof bytes; ++j) assert(bytes[j]==0xa5);
         auto* c = static_cast<NiTimeController*>(obj);
         assert(c->m_uiObjectFlags == (i==1 ? 0xc : 0x4c));
@@ -106,7 +109,10 @@ struct NiStream {
             assert(!p->m_spPctData.m_pObject && !p->m_spPathData.m_pObject);
         }
         if (i==3) assert(!bytes[0x34] && !bytes[0x38]);
-        if (i==4) assert(!bytes[0x44] && !bytes[0x48] && !bytes[0x4c]);
+        if (i==4) {
+            for (int j=0x34; j<0x50; ++j)
+                assert(bytes[j]==((j==0x46 || j==0x47 || j>0x4c) ? 0xa5 : 0));
+        }
     }
 }
 ''']))

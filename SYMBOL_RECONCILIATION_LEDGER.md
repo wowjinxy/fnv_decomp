@@ -17722,3 +17722,24 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Six Win32 units compiled with size checks. The 1324-byte SDM init code is identical; of 218 relocations only the five factory and five register targets changed. Strict 107403 -> 107397 missing (134794 mentions), zero duplicates/additions. Startup 349 -> 348: removed five void names but newly reached four already-unresolved tables, 01098064 UV, 01098634 Roll, 0109893C Path and 01098C14 LookAt. Keep these blockers visible; still LNK1120.
 * CRT/RTTI passed. No modified archive members; 22 libraries/257 members present. Gamebryo 14 providers 0/0, Bethesda 5052/0, combined 4945/0. Production factory bodies passed /Od and /O2 with recording storage, table sentinels and isolated dependencies, not a real NIF load. Eight adjacent suites passed both modes, including legacy animation after bounding its extraction by the converter itself instead of a removed neighboring class. Next: verify the four derived method tables before replacing any.
   Link log SHA256: 9b65f80097edccede4511b6e0daab60092f649c6b91e09e111eef9d18798b30d.
+
+### 2026-12-31: Win32 native UV controller and stream ownership (vap322)
+
+* Replace the 00A45F50 adapter's imported 01098064 table with native construction,
+  destruction and one typed 011F3F18 descriptor (NiTimeController parent).
+  The Win32 object is 0x50 bytes; key cursors are at 34/38/3C/40, texture set
+  44, shared data 48 and changed byte 4C. The matching and x64 sources are unchanged.
+* 00A45910 links without resetting keys. 00A460C0 copies cursors but only reassigns
+  non-null data via 00A45FA0, which resets cursors and rescans strided keys. The
+  changed byte is not cloned. Retain the parent gate on registration, null IDs,
+  title, comparison, clock and target reset order. Slot 44 still needs the shared
+  target-check ABI; the existing UV transform key dependencies are not resolved here.
+* Strict Win32 3,020 objects: 107,397 -> 107,372 unresolved (134,764 mentions),
+  duplicates 0 -> 0, depth-six startup 348 -> 347 (DAT_01098064 removed);
+  no additions. No game image or in-game test. 167 CRT descriptors verified;
+  10,926 owners, 6,925 callback relocations and 4,001 initialization checks passed.
+  Gamebryo 14 standalone 0/0; 8 Bethesda 5,052/0 and combined 4,945/0 unchanged;
+  no modified library members. Win32 /Od and /O2 UV, loader, lifetime, targets,
+  clocks, legacy animation, notes, bone subset, clone and key I/O tests passed.
+  Next: verify the remaining animation loader contracts against their PC factories.
+  Link log SHA256: 7ed1c1b5778565742318b64efed1d2c0eca9cb27e9f477a040563e36c411388d.

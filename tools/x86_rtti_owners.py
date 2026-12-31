@@ -108,6 +108,7 @@ OWNERS = {
         ('011f404c', 'NiBoolInterpolator', 'NiKeyBasedInterpolator', None),
         ('011f4044', 'NiBoolTimelineInterpolator', 'NiBoolInterpolator', 'NiBoolTimelineInterpolator_ms_RTTI'),
         ('011f4230', 'NiFloatController', 'NiTimeController', None),
+        ('011f3f18', 'NiUVController', 'NiTimeController', None),
         ('011f3f58', 'NiRollController', 'NiFloatController', None),
         ('011f3f98', 'NiLookAtController', 'NiTimeController', 'NiLookAtController_ms_RTTI'),
         ('011f3f80', 'NiPathController', 'NiTimeController', None),

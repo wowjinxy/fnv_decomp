@@ -48,8 +48,5 @@ def controller_loaders(text, path):
             elif slot == 49:
                 text = edit(text, 'BSFadeNode::operator new(0x3c)', 'NiMemObject::operator new(0x3c)')
                 text = edit(text, 'return pFadeNode;', 'return static_cast<NiRollController*>(pFadeNode);')
-            elif slot == 59:
-                text = edit(text, 'return Object_DispatchCommandFour(size);',
-                            'return NiMemObject::operator new(size);')
             return text + f'\nstatic_assert(sizeof({cls}) == {size:#x});\n'
     return text
