@@ -219,6 +219,7 @@ from x86_old_screen_data import old_screen_data
 from x86_particle_objects import particle_objects
 from x86_particle_mesh_objects import particle_mesh_objects
 from x86_particle_system_objects import particle_system_objects
+from x86_particle_cloning import particle_cloning
 from x86_material_registry import material_registry
 from x86_material_library import material_library
 from x86_metrics import metrics
@@ -2173,6 +2174,7 @@ def port_source(source, relative, arch='x64'):
         result = particle_objects(result, relative)
         result = particle_mesh_objects(result, relative)
         result = particle_system_objects(result, relative)
+        result = particle_cloning(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

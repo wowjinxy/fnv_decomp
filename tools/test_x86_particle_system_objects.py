@@ -78,7 +78,7 @@ struct NiParticleSystem:NiParticles {
 };
 const NiRTTI StripSystemRTTI{"strip"};
 ''',
-        system[system.index('NiParticleSystem::NiParticleSystem()'):system.index('struct S_00c1b060_Cloning;')],
+        system[system.index('NiParticleSystem::NiParticleSystem()'):system.index('#include "fnv_win32_particle_cloning.h"')],
         method(system, 'NiObject* __cdecl NiParticleSystem_CreateObject('),
         method(system, 'NiObject* NiParticleSystem::MakeClone('),
         strip[strip.index('struct BSStripParticleSystem :'):].replace('static_assert(sizeof(BSStripParticleSystem) == 0x110);', ''),
