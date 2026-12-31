@@ -26,6 +26,8 @@ SelfDamageMap* __cdecl BGSDestructibleObjectForm_GetDestructibleObjects()
 
 
 def object_form(text):
+    text = edit(text, 'QueueReferenceFloatTask(ref, damage, true);',
+                'QueueUpdateDestructibleObject(ref, damage, true);')
     text = edit(text, '        TESForm* ref = 0;\n        unsigned int value = 0;', '        TESObjectREFR* ref = nullptr;\n        unsigned int value = 0;')
     text = edit(text, 'g_011c4104.GetNext(pIterPos, (TESFile*&)ref, (BGSReconstructFormsInFileMap*&)value);',
                 'g_011c4104.GetNext(pIterPos, ref, value);')
@@ -70,6 +72,8 @@ SelfDamageMap g_011c4104(37);''')
     if path == OWNER:
         return object_form(text)
     if path == OWNER[:-4] + '_decls.h':
+        text = block(text, '// pdb: class TaskQueueInterface, size', 'extern unsigned char DAT_01183108;',
+                     '#include "fnv_native_task_interface.h"\n\n')
         return edit(text, 'extern BGSReconstructFormsInAllFilesMap g_011c4104;', DECL)
     if path == STAGE:
         return staged(text)

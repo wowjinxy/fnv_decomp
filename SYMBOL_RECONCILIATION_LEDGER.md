@@ -17388,3 +17388,21 @@ the topic-info, topic and quest field reads on DialogueItem.
   3020 inputs, 4001 CRT, standalone 14 clean, eight 5070/0 and 22
   4963/0 unchanged. Next: connect verified 0087AF50 task producers.
   Link log SHA256: 032af57524daf01e1902c36ea453c1744cda7f6609c686015b9e2d4b05a210aa.
+
+### 2026-12-31: Win32 self-damage producer (vap285)
+
+* PC 00477400 and 0062378C are the two direct calls to 0087AF50.
+  The collision listener already submits false. Route 004772F0 through
+  the same TaskQueueInterface with true; use its shared declaration.
+  All 329 bytes of UpdateDestructibleObjects unchanged in COFF, only
+  the call target changed (relocation at +315 decimal).
+* Win32 damage_map /Od and /O2 now exercise the real packed task 13
+  producer and decoder branch, allocator, primary/secondary queues,
+  immediate delivery, cancellation, null skip and both flags. Damage
+  targets are fixtures. Native queue smoke: 8192 FIFO, delayed,
+  secondary, synchronous, mixed flag tests and clean shutdown.
+* One unit. Strict 108011 -> 108010 names, 135685 -> 135684 mentions,
+  413 -> 412 startup, no additions or duplicates. CRT 4001, RTTI 144,
+  3020 inputs, 14 clean, eight 5070/0 and 22 4963/0 unchanged.
+  Next: distinguish 0048CEE0 model length from 005F0CC0 actor sex.
+  Link log SHA256: 8ad63164740ee7c8d0eff35c478dcec8a34f380ef560d777b5ad371b43fc7ba4.

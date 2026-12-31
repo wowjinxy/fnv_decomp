@@ -6,11 +6,15 @@ from x86_damage_map import INIT, OWNER, TASK
 
 def run():
     init, owner, task = map(source, (INIT, OWNER, TASK))
+    semaphore = source('tools/x64/fnv_native_oei_io.cpp')
+    singleton = source('src/fallout_shared/extradatalist.cpp')
     end = 'SelfDamageMap g_011c4104(37);'
     begin = task.rindex('    case 13: {', 0, task.index('struct DamageRequestState'))
     code = '\n'.join([
         r'''
 #include <cassert>
+#include "fnv_x64.h"
+#include "fnv_native_tasks.inl"
 #include "fnv_win32_damage_map.h"
 struct TESForm {
     bool disabled, deleted, actor;
@@ -22,8 +26,10 @@ class TESObjectREFR : public TESForm {
 public:
     float last;
     int hits;
+    bool lastAllow;
     void DamageObject(float damage, bool allow) {
-        assert(!actor && allow);
+        assert(!actor);
+        lastAllow = allow;
         last = damage;
         ++hits;
     }
@@ -38,32 +44,28 @@ struct Actor : TESObjectREFR {
 struct BGSDestructibleObjectForm { static void UpdateDestructibleObjects(); };
 struct { float fDelta; } g_timeGlobal{0.5f};
 struct { int mode; int* Int() { return &mode; } } g_011c3ea4{1};
-struct Task {
-    struct { void* pData; float fData; bool bData; } m_akPackedTaskVariantData[4];
-};
-Task queued[4];
 unsigned count;
-struct TaskQueueInterface {
-    static TaskQueueInterface* GetSingleton() { static TaskQueueInterface q; return &q; }
-    void QueueReferenceFloatTask(TESObjectREFR* ref, float damage, bool allow) {
-        assert(count < 4);
-        auto* args = queued[count++].m_akPackedTaskVariantData;
-        args[1].pData = ref;
-        args[2].fData = damage;
-        args[3].bData = allow;
-    }
-};
 ''',
+        semaphore[semaphore.index('CountingSemaphore::CountingSemaphore(int count, int maxCount)'):
+                  semaphore.index('namespace FnvOei {')],
+        method(singleton, 'TaskQueueInterface* TaskQueueInterface::GetSingleton()'),
         init[init.index('#include "NiTMapStorage.inl"'):init.index(end) + len(end)],
         method(task, 'SelfDamageMap* __cdecl BGSDestructibleObjectForm_GetDestructibleObjects()'),
         method(owner, 'void BGSDestructibleObjectForm::UpdateDestructibleObjects()'),
         method(owner, 'void __cdecl BGSDestructibleObjectForm_SetSelfDamage('),
         method(owner, 'void BGSDestructibleObjectForm_RemoveDestructibleObject('),
-        'void execute(Task& arTask) { switch (13) {',
+        'void TaskQueueInterface::TaskUnpackFunc(const BSPackedTask& arTask) {',
+        '    ++count; switch (arTask.m_akPackedTaskVariantData[0].iData) {',
         task[begin:task.index('    case 48: {', begin)],
-        '}}',
+        '    default: assert(false); }}',
         r'''
 int main() {
+    FnvTasks::MainQueues queues;
+    queues.Start();
+    auto* queue = TaskQueueInterface::GetSingleton();
+    assert(queue && queue == TaskQueueInterface::GetInstance());
+    queue->QueueUpdateDestructibleObject(nullptr, 12, true);
+    assert(!FnvTasks::ShouldQueueMore());
     auto* map = BGSDestructibleObjectForm_GetDestructibleObjects();
     assert(map == &g_011c4104 && !map->GetFirstPos());
     auto update = BGSDestructibleObjectForm::UpdateDestructibleObjects;
@@ -89,12 +91,24 @@ int main() {
     g_011c3ea4.mode = 0;
     set(refs, 12);
     update();
-    assert(count == 3);
+    assert(!count && FnvTasks::ShouldQueueMore());
     set(refs, 30); // queued damage is a snapshot, not the new rate
     set(refs + 37, 0);
-    for (unsigned i = 0; i < count; ++i) execute(queued[i]);
+    FnvTasks::EndInput();
+    FnvTasks::ProcessPrimary();
+    FnvTasks::BeginInput();
+    assert(count == 3 && refs->lastAllow);
     assert(refs->hits == 2 && refs->last == 6 && refs[37].hits == 1);
     assert(actor.hits == 2 && actor.last == 21);
+    queue->QueueUpdateDestructibleObject(refs, 7.25f, false);
+    FnvTasks::EndSecondaryInput();
+    FnvTasks::ProcessSecondary();
+    FnvTasks::BeginSecondaryInput();
+    assert(count == 4 && refs->last == 7.25f && !refs->lastAllow);
+    FnvTasks::SetActive(false);
+    queue->QueueUpdateDestructibleObject(refs, 2, true);
+    assert(count == 5 && refs->last == 2 && refs->lastAllow);
+    queues.Stop();
     BGSDestructibleObjectForm_RemoveDestructibleObject(reinterpret_cast<unsigned>(&actor));
     set(refs, 0);
     set(refs + 1, 0);
