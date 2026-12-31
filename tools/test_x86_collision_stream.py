@@ -88,6 +88,33 @@ def sphere_contact():
     ])
 
 
+def capsule_pairs():
+    dispatch = source(DISPATCH)
+    cap, solver = source(CAPSULE), source(SHAPES)
+    slots = [line for line in source(OWNER).splitlines() if 'a[' in line and 'PFN>(FnvCollision::Capsule' in line]
+    assert len(slots) == 2 and '#include "fnv_win32_capsule_pairs.inl"' in cap
+    return '\n'.join([
+        '#include "fnv_win32_collision_distances.h"',
+        dispatch[dispatch.index('typedef bool (__cdecl *FNV_CondFn_e9c8c0)'):
+                 dispatch.index('// Looks up a function pointer in DAT_0126fa94')],
+        method(dispatch, 'bool __cdecl NiBoundingVolume_TestIntersect('),
+        'class FloatMatrix3;',
+        method(solver, 'class LocalVector3\n') + ';',
+        method(solver, 'static inline NiPoint3 AddPointCoordinates('),
+        method(solver, 'inline NiPoint3 NiPoint3::operator+(const NiPoint3& pt) const'),
+        method(solver, 'inline float NiPoint3::DotProduct(const NiPoint3& pt)\n'),
+        method(solver, 'inline float NiPoint3::DotProduct(const NiPoint3& pt) const'),
+        method(source('src/fallout_shared/tempeffects/bstempeffectsimpledecal.cpp'), 'NiPoint3 NiPoint3::Cross('),
+        cap[cap.index('inline float magnitude('):cap.index('#include "fnv_win32_capsule_pairs.inl"')],
+        method(solver, 'float __cdecl FnvCollision::PointSegment('),
+        method(solver, 'float __cdecl FnvCollision::PointParallelogram('),
+        method(solver, 'float __cdecl FnvCollision::SegmentParallelogram('),
+        '#include "fnv_win32_capsule_pairs.inl"',
+        'void installCapsulePairs(FnvCollision::Callback* a) { using PFN = FnvCollision::Callback;',
+        *slots, 'FnvCollision::tables.test = a; }',
+    ])
+
+
 def run():
     units = [source(COLLISION + name) for name in UNION_UNITS]
     units[0] = units[0][units[0].index('#include "NiUnionBV.h"'):]
@@ -102,7 +129,7 @@ def run():
         assert include in source(path)
         shapes.append(include)
     check('collision_stream', '\n'.join([
-        volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), '#include "NiUnionBV.h"',
+        volumes(), halfspace(), *shapes, box_conversion(), sphere_contact(), capsule_pairs(), '#include "NiUnionBV.h"',
         definition((ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'void install() {',
         *setup, '}', '#include "collision_stream_smoke.inl"',

@@ -1,6 +1,7 @@
 """Win32 collision stream records and the six NiCollisionSDM readers."""
 from x86_collision_tables import COLLISION, OWNER, READER
 from x86_doors import block, edit
+from x86_collision_distances import HEADER as DISTANCES, distances, segments
 
 SPHERE = COLLISION + 'nispherebv.cpp'
 HALF = COLLISION + 'nihalfspacebv.cpp'
@@ -51,16 +52,18 @@ def capsule_volume(text):
     text = block(text, 'namespace fnv_00ea04b0 {', 'struct Vec3e\n', '')
     text = block(text, 'struct S9f2c0_P3\n', 'inline NiPoint3::NiPoint3(', '')
     text = block(text, 'void* __cdecl _NiMalloc_00aa1070(', 'namespace fnv_00e9fdc0 {', '')
-    # Keep the contact routines' local S_Seg view, now with real storage.
+    # The segment tests below share the same cached segment as the contacts.
     for obj in ('apCapsule', 'kABV0'):
         for offset, field in (('', 'origin'), (' + 12', 'direction')):
             text = edit(text, f'*reinterpret_cast<const NiPoint3*>({obj}->_pad{offset})',
                         f'{obj}->m_kCapsule.segment.{field}')
     text = edit(text, 'reinterpret_cast<NiPoint3*>(apCapsule->_pad)', '&apCapsule->m_kCapsule.segment.origin')
-    for obj, count in (('apCapsule', 2), ('pkCapsule0', 2), ('pkCapsule1', 3)):
-        text = edit(text, f'reinterpret_cast<const S_Seg*>({obj}->_pad)',
-                    f'reinterpret_cast<const S_Seg*>(&{obj}->m_kCapsule.segment)', count)
-    return edit(text, '->m_fBoundRadius', '->m_kCapsule.radius', 11)
+    text = edit(text, '->m_fBoundRadius', '->m_kCapsule.radius', 11)
+    text = block(text, 'struct S_Vec3\n', 'struct Vec3e\n', DISTANCES)
+    text = block(text, 'struct TrianglePointSet\n', 'inline NiPoint3::NiPoint3(', '')
+    for axis, addr in zip('xyz', ('011f426c', '011f4270', '011f4274')):
+        text = edit(text, f'vDir.{axis} != DAT_{addr}', f'vDir.{axis} != NiPoint3::ZERO.{axis}')
+    return segments(text)
 
 
 def box_converter(text):
@@ -224,7 +227,7 @@ def collision_stream(text, path):
         # The final routine (EA7490) belongs to NiBoxBV, not a registry.
         i = text.index('extern NiPoint3 DAT_011a9490;')
         assert text[i:].count('// @fnv ') == 1 and '// @fnv 0x00ea7490' in text[i:]
-        return text[:i]
+        return distances(text[:i])
     if path == 'include/NiBoundingVolume.h':
         text = edit(text, '    NiBoundingVolume();', '''    NiBoundingVolume() = default;
     static void operator delete(void*) noexcept;

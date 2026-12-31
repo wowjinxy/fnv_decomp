@@ -75,6 +75,7 @@ from x86_collision_tables import collision_tables
 from x86_collision_stream import collision_stream
 from x86_collision_pairs import collision_pairs
 from x86_collision_contacts import collision_contacts
+from x86_collision_distances import collision_distances
 from x86_collision_triangles import collision_triangles
 from x86_system_callback import system_callback
 from x86_file_cache import file_cache
@@ -1881,6 +1882,7 @@ def port_source(source, relative, arch='x64'):
         result = collision_contacts(result, relative)
         result = collision_triangles(result, relative)
         result = collision_stream(result, relative)
+        result = collision_distances(result, relative)
         result = system_callback(result, relative)
         result = file_cache(result, relative)
         result = warning_context(result, relative)

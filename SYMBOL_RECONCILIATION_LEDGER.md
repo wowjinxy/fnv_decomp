@@ -18186,3 +18186,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions, startup 325 -> 324. No additions, increases or duplicates.
   Game not linked. Next E9F620/E9F760 and EAF310/EAF1F0 geometry.
   Link log SHA256: adedf8eaf61c1cc93e2081a6c23312a1735194e4d1e6dc83f4f65575a8d6372a.
+
+### 2026-12-31: Win32 capsule sweeps and segment distances (vap345)
+
+* E98FF0 test[12,14] now dispatches E9F620/E9F760. PC argument
+  order: moving sphere against cached segment (EAF310) or point
+  projection (EAF1F0); first segment against second's parallelogram
+  (EAFF20) or stationary segment (EAF310). Preserve the unscaled
+  relative velocity check. Converted EAFF20 and EB6150's input views
+  together, keeping EB1D20 triangle coordinates distinct.
+* E98FF0, EAEE50 and EAEA50 rebuilt with identical instruction
+  bytes, just the four intended relocations changed. No external
+  consumers of the 17 retired definitions across 3,020 objects.
+  Od/O2 collision_stream passed endpoints, zero length, skew, parallel,
+  degenerate and interior (.75,.75) cases, cached segment motion
+  and reverse dispatch. Tables, pairs, contacts, triangles and CRT
+  10926/6925/4001 passed. Twelve Win32 units rebuilt. No changed
+  archive members: Gamebryo 14 clean, Bethesda 5,049/0, combined 4,941/0.
+* Strict: 106,992 -> 106,979 names, 134,323 -> 134,310 mentions,
+  startup 324 -> 322. No additions, increases or duplicates. Not
+  linked. Next EAC240, EB1D20 and EB5450 sphere/triangle sweep.
+  Link log SHA256: 07b3a0cf0e2b1917cc951062002d6ec6883a2b21aefa87e6c019bcef05029c1d.

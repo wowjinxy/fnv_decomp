@@ -72,12 +72,50 @@ void checkSphereContact()
     assert(hit(1, false) && t == 0 && pt.y == 1 && n0.y == 1 && n1.y == -1);
     FnvCollision::tables.find = nullptr;
 }
+
+void checkCapsulePairs()
+{
+    using namespace FnvCollision;
+    Callback entries[36]{};
+    installCapsulePairs(entries);
+    NiPoint3 zero = NiPoint3::ZERO, dx(2,0,0), dy(0,2,0);
+    const NiSegment line{zero,dx};
+    float r = -3, s = -4, t = -5;
+    assert(PointSegment(NiPoint3(1,3,0), line, r) == 9 && r == 0.5f);
+    assert(PointSegment(NiPoint3(-1,0,0), line, r) == 1 && r == 0);
+    assert(PointSegment(NiPoint3(3,0,0), line, r) == 1 && r == 1);
+    assert(PointSegment(dx, {zero,zero}, r) == 4 && r == 0);
+    assert(SegmentSegment(line, {NiPoint3(1,-1,2),dy}, r,s) == 4 && r == .5f && s == .5f);
+    assert(SegmentSegment(line, {NiPoint3(4,1,0),dx}, r,s) == 5 && r == 1 && s == 0);
+    assert(PointParallelogram(NiPoint3(1,0,1), {zero,dx,zero}, s,t) == 1 && s == .5f && t == 0);
+    // Both coordinates are 3/4. A triangle would not contain the hit.
+    assert(SegmentParallelogram({NiPoint3(1.5f,1.5f,-1),NiPoint3(0,0,2)}, {zero,dx,dy}, r,s,t) == 0);
+    assert(r == .5f && s == .75f && t == .75f);
+
+    NiCapsuleBV a,b;
+    a.m_kCapsule = {line, .5f};
+    b.m_kCapsule = {{NiPoint3(0,3,0),dx}, .5f};
+    NiSphereBV ball;
+    ball.m_kSphere = {1,1,0,.5f};
+    assert(NiBoundingVolume_TestIntersect(1, &ball, &dy, &a, &dy));
+    ball.m_kSphere.y = 3;
+    assert(!NiBoundingVolume_TestIntersect(0, &a, &dy, &ball, &zero));
+    assert(!NiBoundingVolume_TestIntersect(.99f, &a, &dy, &ball, &zero));
+    assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &ball, &zero));
+    assert(!NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &dy));
+    assert(!NiBoundingVolume_TestIntersect(.99f, &a, &dy, &b, &zero));
+    assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &zero));
+    b.m_kCapsule.segment.origin.y = 1;
+    assert(NiBoundingVolume_TestIntersect(1, &a, &dy, &b, &dy));
+    tables.test = nullptr;
+}
 }
 
 int main()
 {
     install();
     checkSphereContact();
+    checkCapsulePairs();
     // Only the real stream's I/O fields are used. Use the header offsets;
     // this test supplies the storage and callbacks, not a NIF container.
     alignas(NiStream) unsigned char buffer[sizeof(NiStream)]{};

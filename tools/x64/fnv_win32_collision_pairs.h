@@ -7,6 +7,8 @@ namespace FnvCollision
     using Pair = bool (__cdecl*)(float, void*, void*, void*, void*);
     bool __cdecl SphereSphere(float, void*, void*, void*, void*);
     bool __cdecl BoxBox(float, void*, void*, void*, void*);
+    bool __cdecl CapsuleSphere(float, void*, void*, void*, void*);
+    bool __cdecl CapsuleCapsule(float, void*, void*, void*, void*);
     bool __cdecl HalfSphere(float, void*, void*, void*, void*);
     bool __cdecl HalfBox(float, void*, void*, void*, void*);
     bool __cdecl HalfCapsule(float, void*, void*, void*, void*);
