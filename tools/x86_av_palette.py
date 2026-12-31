@@ -9,7 +9,7 @@ MANAGER = NI.replace('/nimain/', '/nianimation/') + 'nicontrollermanager.cpp'
 
 
 def palette_map(text):
-    # Recover both specializations from the existing matching bodies.
+    # Recover typed specializations from the existing matching bodies.
     for signature, shared in (
             ('void NiAVObjectFixedStringMap::GetNext(void*& pos, NiFixedString& key, NiAVObject*& value) const',
              'void NiTFixedStringMapBase<A,V>::GetNext(void*& pos, NiFixedString& key, V& value) const'),
@@ -22,9 +22,14 @@ def palette_map(text):
                  '    FnvNif::AssignFixedString(key, item->m_key);\n')
     text = edit(text, '#include "nitfixedstringmap_decls.h"', '''#include "nitfixedstringmap_decls.h"
 #include "fnv_win32_palette_map.inl"''')
-    # Only request the methods used by these two native instances. The generic
+    # Only request the methods used by these native instances. The generic
     # header also declares unrelated operations supplied by other units.
-    for base, value in (('NiAVObjectFixedStringMap', 'NiAVObject*'), ('NiCharFixedStringMap', 'const char*')):
+    text += '''
+class NiGlobalConstantEntry;
+using ShaderEntryMap = NiTFixedStringMapBase<DFALL<NiTMapItem<NiFixedString, NiGlobalConstantEntry*>>, NiGlobalConstantEntry*>;
+'''
+    for base, value in (('NiAVObjectFixedStringMap', 'NiAVObject*'), ('NiCharFixedStringMap', 'const char*'),
+                        ('ShaderEntryMap', 'NiGlobalConstantEntry*')):
         text += f'''
 template class NiTFixedStringMap<{value}>;
 template void {base}::SetAt(const NiFixedString&, {value});
@@ -35,6 +40,8 @@ template void {base}::GetNext(void*&, NiFixedString&, {value}&) const;
     return text + '''
 template bool NiAVObjectFixedStringMap::GetAt(const NiFixedString&, NiAVObject*&) const;
 template bool NiAVObjectFixedStringMap::RemoveAt(const NiFixedString&);
+template bool ShaderEntryMap::GetAt(const NiFixedString&, NiGlobalConstantEntry*&) const;
+template bool ShaderEntryMap::RemoveAt(const NiFixedString&);
 '''
 
 

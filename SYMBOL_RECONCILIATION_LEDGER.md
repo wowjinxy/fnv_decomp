@@ -17104,3 +17104,11 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Rebuilt BSMenu (30 members), all 255 combinations duplicate-free. Menu 914/0, eight 5,072/0, combined 4,965/0; each replaces the raw base pointer dependency with the class slot owned outside those libraries. Gamebryo 14 0/0. CRT, 4,001 initializers, 141 RTTIs passed.
 * Strict 3,020-object link: 108,478 -> 108,469 unresolved (-9), startup 456 -> 454 (-2), zero duplicates, no additions. Still LNK1120. Next: distinguish AA0390's base initialization from the full D3D class and verify fixed-string map ownership.
   Link log SHA256: f4981563a258e0fcda346dddfb4c8ed70de8eb90b6c164cb5202a6f7158807d1.
+
+### 2026-12-31: Win32 global shader constants (vap267)
+
+* AA00D0/AA1010/AA0190: one 24-byte entry, payload capacity only grows; use the two Gamebryo raw storage functions and overlap-safe copy, then member and base destruction. AA010C separately allocates and retains a key wrapper, distinct from the map key. Preserve this PC quirk rather than silently dropping a reference.
+* Verify AA0400 from E82392 and AA04E0 from AA0641, E7DE5D, E7E812, E7ED2C, E87066 and both E87690 loops. Share the typed fixed-string map with 37 buckets. Final release unlinks the node before decrementing the constant. Use the existing external copy constructor to avoid a second definition. AA06C0 uses the sized NiMemObject deallocator.
+* Six Win32 units compiled. test_x86_shader_constants passed /Od and /O2 with production map, string table and reference counting plus recording heaps: missing key, type mismatch, repeat registration, overlap, zero length, growth, retained pin and final cleanup. Verified entry destructor order, sized delete and ret 16/8/4 in the compiled object. Gamebryo 14 0/0, eight 5,072/0, combined 4,965/0; all archived units unaffected. CRT, 4,001 initializers and 141 RTTIs passed.
+* Strict 3,020-object link: 108,469 -> 108,453 unresolved (-16, none added), duplicates 0, startup 454 unchanged. LNK1120 remains. Next: the AA0390 constructor needs the complete derived factory dispatch, not a placement-constructed base pretending to be DX9.
+  Link log SHA256: 27384d76ffd55e93dc29169157e65b1e3e20b24025c207f3a101f4a95ae688bd.

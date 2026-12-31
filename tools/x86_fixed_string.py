@@ -28,6 +28,7 @@ COPY_USERS = {
     'src/fallout/ai/actor.cpp', 'src/fallout_shared/globalfunc.cpp',
     'src/fallout_shared/tesanimgroup.cpp', RENDER + 'nid3dhlslpixelshader.cpp',
     MAIN + 'nigpuprogramcache.cpp', MAIN + 'nimaterial.cpp',
+    MAIN + 'nishaderfactory.cpp',
 }
 MORPH = 'src/gamebryo2.2/corelibs/nianimation/nigeommorphercontroller_od_variant_o2_nood_variant.cpp'
 
