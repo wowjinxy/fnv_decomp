@@ -63,6 +63,7 @@ void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "screen_lod_bodies.inl"
 #include "ni_bsp_smoke.inl"
 #include "ni_billboard_smoke.inl"
+#include "ni_skin_smoke.inl"
 #include "fnv_win32_switch_stream.inl"
 #include "fnv_win32_lod_stream.inl"
 #include "fnv_win32_switch_identity.inl"
@@ -647,6 +648,7 @@ void checkScreenLOD()
     checkLODIdentity();
     checkBSPNode();
     checkBillboardNode();
+    checkSkinData();
     checkSwitchFactories();
     checkLODVisibility();
     checkSwitchTraversal();

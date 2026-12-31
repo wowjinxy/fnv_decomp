@@ -33,6 +33,86 @@ def run():
         TEST,
     ]))
 
+    check('skin_handoff', '\n'.join([
+        HANDOFF,
+        definition(pointer, 'template <class T> __forceinline NiPointer<T>& NiPointer<T>::operator='),
+        definition(skin, 'void NiSkinInstance::PostLinkObject('),
+        '#include "fnv_win32_skin_clone_check.inl"',
+        TRANSFER,
+    ]))
+
+
+HANDOFF = r'''
+#include <cassert>
+#include <cstddef>
+struct NiStream { unsigned m_uiNifFileVersion; };
+struct NiObject {
+    unsigned table = 0, m_uiRefCount = 0;
+    void DeleteThis() { assert(false); }
+};
+long FnvWin32InterlockedIncrement(volatile long* refs) { return ++*refs; }
+long FnvWin32InterlockedDecrement(volatile long* refs) { return --*refs; }
+template<class T> struct NiPointer {
+    T* m_pObject = nullptr;
+    NiPointer& operator=(T*);
+};
+template<class K, class V> struct NiTPointerMap {
+    K match, calls[3];
+    unsigned n = 0;
+    bool GetAt(K key, V& value) {
+        assert(n < 3);
+        calls[n++] = key;
+        if (key != match) return false;
+        value = nullptr;
+        return true;
+    }
+};
+struct CloningProcess { NiTPointerMap<NiObject*,NiObject*>* map; };
+struct NiSkinData : NiObject {
+    NiPointer<NiObject> m_spPartition;
+    char transformAndBones[0x38];
+    unsigned m_uiBoneCount;
+};
+struct NiSkinInstance : NiObject {
+    NiPointer<NiObject> m_pSkinData, m_pkSkinMeshPartition;
+    NiObject* m_pRootParent;
+    NiObject** m_ppBones;
+    void PostLinkObject(NiStream&);
+    bool IsCloneable(CloningProcess&);
+};
+static_assert(offsetof(NiSkinData, m_uiBoneCount) == 0x44 && sizeof(NiSkinInstance) == 0x18);
+'''
+
+TRANSFER = r'''
+int main() {
+    NiObject root, first, last, partition, unrelated;
+    NiObject* bones[] = {&first, &last};
+    NiSkinData data{};
+    NiSkinInstance instance{};
+    NiStream old{0x0a010064}, modern{0x0a010065};
+    instance.PostLinkObject(old);
+    data.m_uiBoneCount = 2;
+    data.m_spPartition = &partition;
+    instance.m_pSkinData = &data;
+    instance.m_pRootParent = &root;
+    instance.m_ppBones = bones;
+    instance.PostLinkObject(modern);
+    assert(partition.m_uiRefCount == 1 && !instance.m_pkSkinMeshPartition.m_pObject);
+    instance.PostLinkObject(old);
+    assert(partition.m_uiRefCount == 1 && !data.m_spPartition.m_pObject);
+    assert(instance.m_pkSkinMeshPartition.m_pObject == &partition);
+    NiTPointerMap<NiObject*,NiObject*> map{&root};
+    CloningProcess context{&map};
+    assert(instance.IsCloneable(context) && map.n == 1 && map.calls[0] == &root);
+    map = {&last};
+    assert(instance.IsCloneable(context) && map.n == 3);
+    assert(map.calls[0] == &root && map.calls[1] == &first && map.calls[2] == &last);
+    map = {&unrelated};
+    assert(!instance.IsCloneable(context) && map.n == 3);
+    assert(!root.m_uiRefCount && !first.m_uiRefCount && !last.m_uiRefCount);
+}
+'''
+
 
 LAYOUT = r'''
 #include <cassert>

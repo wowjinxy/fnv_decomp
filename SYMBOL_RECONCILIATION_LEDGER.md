@@ -16409,3 +16409,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   136,933 mentions, no duplicates. Startup 494 -> 493 (billboard
   factory only). Still LNK1120. Next: NiSkinData factory and loader.
   Link log SHA256: 14c7ffc10c392d2c397e50ac1251371d10f9ddeaddfad315321728754ef17f2f.
+
+### 2026-12-30: Win32 NiSkinData loader and partition handoff (vap234)
+
+* A84D30 now constructs a native 48-byte (hex) NiSkinData. Confirmed
+  0109E574 slots 0/2 and 18-24; FB5E60 registers 011F5B24 under
+  NiObject. The loader owns the bones and weights, and hands off the
+  pre-0A010065 partition on the instance. A862D0 queries the clone map
+  for the root and bones, not names. The old-skin and mesh-particle
+  warnings share 011AC2AC, initialized to the AA29E0 message box.
+* Typed point transfers and comparison complete the transform helpers.
+  A85250 selects all weights from the first bone (requires a first
+  bone); A84D70 assumes weights exist for nonzero vertex counts. Kept
+  these PC preconditions. A853C0 still needs NiBound's sphere builder
+  and point-set growth. Not every removal is a new implementation.
+* Ten units rebuilt. /Od and /O2 passed menu/scene tests, seven NIF
+  versions, warning suppression, exact current bytes, equality and
+  release, plus isolated instance handoff, clone-map, bone and bound
+  tests. No changed instructions in actor, biped or NPC. CRT, 133 RTTI
+  owners and both 3,020 input sets checked. No changed members in 8 + 14;
+  5,087 / 4,980 missing, zero duplicates. Gamebryo 14 links cleanly.
+* Strict vs vap233: 108,972 -> 108,946 missing (-26, none added),
+  136,894 mentions, zero duplicates. Startup 493 -> 492 (skin data
+  factory only). Still LNK1120. Next: skin partition and instance.
+  Link log SHA256: f7c67007e88676edae726a7653e35e3e317a46df2abb34ea850f61deb66f1037.

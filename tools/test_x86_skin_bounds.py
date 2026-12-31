@@ -15,7 +15,6 @@ def run():
         return text[i:text.index(end, i) + len(end)]
 
     matrix = source(MAIN + 'console/nimatrix3.inl')
-    skin = source(MAIN + 'niskindata.cpp')
     decal = source('src/fallout_shared/bgsdecalmanager.cpp')
     scene = (ROOT / 'tools/x64/fnv_native_scene_stream.cpp').read_text()
     scale = 'src/gamebryo2.2/corelibs/nianimation/niposdata'
@@ -25,7 +24,7 @@ def run():
         definition(scene, 'NiTransform::NiTransform()'),
         definition(scene, 'void NiBound::Merge('),
         'NiBound::NiBound() = default;',
-        definition(skin, 'struct SkinBoneData') + ';',
+        definition((ROOT / 'tools/x64/fnv_win32_skin_data.inl').read_text(), 'struct SkinBoneData') + ';',
         definition(source(SKIN), 'NiSkinData* NiSkinInstance::GetSkinData()'),
         definition(source('src/bsshader/particleshaderproperty.cpp'), 'inline void NiPoint3::Set('),
         definition(decal, 'NiPoint3 NiPoint3::GetNegatedVector() const'),
@@ -57,7 +56,6 @@ struct NiPosData {
 };
 struct NiObject { unsigned vtable, refs; };
 struct NiAVObject : NiObject { char reserved[0x60]; NiTransform m_kWorld; };
-struct SkinTransform { float values[13]; };
 struct SkinBoneVertData;
 struct SkinBoneData;
 struct NiSkinData : NiObject {
