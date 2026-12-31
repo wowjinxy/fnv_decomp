@@ -125,6 +125,7 @@ OWNERS = {
         ('011f5f24', 'NiIntegersExtraData', 'NiExtraData', None),
         ('011f5f2c', 'NiIntegerExtraData', 'NiExtraData', None),
         ('011f5f40', 'NiFloatExtraData', 'NiExtraData', 'NiFloatExtraData_ms_RTTI'),
+        ('011f5f54', 'NiBSPNode', 'NiNode', 'NiBSPNode_ms_RTTI'),
         ('011f5f5c', 'NiBooleanExtraData', 'NiExtraData', None),
         ('011f603c', 'NiDepthStencilBuffer', 'Ni2DBuffer', 'NiDepthStencilBuffer_ms_RTTI'),
         ('011f9140', 'BSFadeNode', 'NiNode', None),

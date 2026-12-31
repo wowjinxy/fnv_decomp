@@ -98,9 +98,4 @@ def port_four(text, path):
     if unit == 'nigeometry.cpp':
         return FOUR + edit(text, '((NiBound*)m_kWorldBound)->Object_HasEqualFloatComponents(previous)',
                            'FnvScene::EqualFour(*reinterpret_cast<const NiBound*>(m_kWorldBound), previous)')
-    if unit == 'nibspnode.cpp':
-        text = edit(text, 'void __cdecl UnequalModelPlane();',
-                    'static_assert(offsetof(NiBSPNode, m_pSphere) == 0xac);')
-        return FOUR + block(text, '    if (((bool (__thiscall*)(const NiPlane*, const NiPlane&))UnequalModelPlane)',
-                            '\n}', '    return FnvScene::EqualFour(apNode->m_pSphere, pkOther->m_pSphere);')
     return text

@@ -18,7 +18,14 @@ void NiNode::LinkObject(NiStream& stream)
     const unsigned count = stream.GetLinkID();
     if (count > 0xffffu)
         throw std::length_error("NIF child array exceeds the node layout");
+#if defined(_M_IX86)
+    // A5E9E7: an empty link array keeps the constructor's reserved slots.
+    // In particular NiBSPNode reads both slots even with no linked children.
+    if (count)
+        m_kChildren.SetSize(count);
+#else
     m_kChildren.SetSize(count);
+#endif
     for (unsigned i = 0; i < count; ++i) {
         auto* reference = stream.GetLoadedObject();
         auto* child = dynamic_cast<NiAVObject*>(reference);

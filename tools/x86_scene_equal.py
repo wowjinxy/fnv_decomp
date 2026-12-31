@@ -31,10 +31,6 @@ def port_scene_equal(text, path):
     unit = path.rsplit('/', 1)[1]
     if unit == 'niswitchnode.cpp':
         return edit(text, '!NiNode_IsEqual(other)', '!NiNode::IsEqual(other)')
-    if unit == 'nibspnode.cpp':
-        text = edit(text, 'void __cdecl EqualNode();\n', '')
-        return edit(text, '((bool (__thiscall*)(NiNode*, NiObject*))EqualNode)(apNode, pkObject)',
-                    'apNode->NiNode::IsEqual(pkObject)')
     if unit == 'nisortadjustnode.cpp':
         return edit(text, '((NiNodeEqualityCalls*)self)->IsEqual(other)', 'self->NiNode::IsEqual(other)')
     if unit == 'niobjectnet.cpp':

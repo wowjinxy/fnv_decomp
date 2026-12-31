@@ -61,6 +61,7 @@ void NiCamera::LinkObject(NiStream&) { std::abort(); }
 void NiCamera::UpdateWorldData(NiUpdateData&) { std::abort(); }
 void NiCamera::UpdateWorldBound() { std::abort(); }
 #include "screen_lod_bodies.inl"
+#include "ni_bsp_smoke.inl"
 #include "fnv_win32_switch_stream.inl"
 #include "fnv_win32_lod_stream.inl"
 #include "fnv_win32_switch_identity.inl"
@@ -643,6 +644,7 @@ void checkScreenLOD()
     checkLODLinks(lod);
     checkLODStreams();
     checkLODIdentity();
+    checkBSPNode();
     checkSwitchFactories();
     checkLODVisibility();
     checkSwitchTraversal();

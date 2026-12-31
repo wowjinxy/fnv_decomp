@@ -14,9 +14,12 @@ static bool parent;
 struct NiObject {};
 struct NiNode : NiObject {
     unsigned char bytes[0xac];
-    bool IsEqual(NiObject*) { return parent; }
+    bool IsEqual(NiObject*) const { return parent; }
 };
-struct NiBSPNode : NiNode { NiSphere m_pSphere; };
+struct NiBSPNode : NiNode {
+    struct { float x, y, z, m_fConstant; } m_kModelPlane;
+    bool IsEqual(NiObject*) const;
+};
 struct NiQuaternionInterpolator {
     unsigned char bytes[12];
     NiQuaternion m_kQuaternionValue;
@@ -138,11 +141,11 @@ int main()
 
     NiBSPNode left{}, right{};
     FUN_00bc2d20_cls u{}, v{};
-    assert(!IsEqualWithBound(&left, nullptr, &right) && !u.BSOrderedNode_IsEqual(&v));
+    assert(!left.IsEqual(&right) && !u.BSOrderedNode_IsEqual(&v));
     parent = true;
-    assert(IsEqualWithBound(&left, nullptr, &right));
-    right.m_pSphere.m_fRadius = 1;
-    assert(!IsEqualWithBound(&left, nullptr, &right));
+    assert(left.IsEqual(&right));
+    right.m_kModelPlane.m_fConstant = 1;
+    assert(!left.IsEqual(&right));
     v.m_ac[3] = 2;
     assert(u.BSOrderedNode_IsEqual(&v));
     v.m_bc = 1;

@@ -16367,3 +16367,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,000 mentions, zero duplicates. Same 495 startup blockers.
   Still LNK1120. Next: review remaining NiMainSDM registrations.
   Link log SHA256: 492334e0433952362d19f367adfd7cf2d04f9b108d747f1bd1d3753f2c1235fe.
+
+### 2026-12-30: Win32 BSP scene loader and plane dispatch (vap232b)
+
+* PC A89DF1 registers A9AEA0 for NiBSPNode, not a particle. Replace
+  that staged factory only; all 133 other staged bodies unchanged.
+  Use the NiNode parent (FB6530), native allocation, two reserved
+  slots and both planes at AC/BC. A5E9D0 skips SetSize for zero
+  links, preserving both slots for A9AC10. Store, clone and compare
+  only the model plane. Confirmed vtable 010A1024 slots including
+  36/46/53 and parent thunks 20/21.
+* Four units and scene support rebuilt. /Od and /O2 passed the
+  four-float and scene checks: 100 stream bytes, empty links, clone,
+  viewers, world plane, left/right transforms, singular adjugate,
+  culling order and camera tie. No changed member in 8 + 14; probes
+  still 5,087 / 4,980 with no duplicates. Standalone Gamebryo 14,
+  CRT, 131 descriptors and both 3,020 input sets passed.
+* Strict vs vap231: 109,032 -> 109,008 missing (-24, none added),
+  136,974 mentions, zero duplicates. Startup 495 -> 494 (removed
+  CreateNiParticleObject only). Still LNK1120. Next: billboard loader.
+  Link log SHA256: 643028ac76231429aa53de7e36f8714893ba6caf6a78fce7d42b17c2dc70cfab.
