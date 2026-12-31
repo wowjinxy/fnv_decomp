@@ -206,6 +206,7 @@ from x86_render_formats import render_formats
 from x86_system_desc import system_desc
 from x86_pool_locks import pool_locks
 from x86_particle_tasks import particle_tasks
+from x86_screen_pool import screen_pool
 from x86_shader_factory import shader_factory
 from x86_shader_constants import shader_constants
 from x86_factory_maps import factory_maps
@@ -2115,6 +2116,7 @@ def port_source(source, relative, arch='x64'):
         result = system_desc(result, relative)
         result = pool_locks(result, relative)
         result = particle_tasks(result, relative)
+        result = screen_pool(result, relative)
         result = shader_factory(result, relative)
         result = shader_constants(result, relative)
         result = factory_maps(result, relative)
