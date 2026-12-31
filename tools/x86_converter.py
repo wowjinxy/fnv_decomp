@@ -11,13 +11,13 @@ CREATE = '''
 // after the list. Do not allocate just the currently described fields.
 NiImageConverter* CreateDevImageConverter()
 {
-    static_assert(sizeof(NiDevImageConverter) == 0x99c);
+    static_assert(sizeof(NiDevImageConverter) == 0xa00);
     constexpr unsigned bytes = 0xa00;
     auto* storage = static_cast<NiDevImageConverter*>(NiMemObject::operator new(bytes));
     if (!storage)
         return nullptr;
     try {
-        return NiDevImageConverter_ctor(storage);
+        return new (storage) NiDevImageConverter;
     } catch (...) {
         NiMemObject::operator delete(storage, bytes);
         throw;

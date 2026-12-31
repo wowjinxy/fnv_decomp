@@ -11,7 +11,6 @@ def run():
     check('converter_allocation', '\n'.join([
         ALLOCATION,
         method(dev, 'NiImageConverter* CreateDevImageConverter()'),
-        method(dev, 'void* NiDevImageConverter::DestroyIfFlagged('),
         ALLOCATION_TEST,
     ]))
     assert 'fnv_00a76b30::NiImageConverter__SDMShutdown();' in source(SDM)
@@ -31,15 +30,18 @@ ALLOCATION = r'''
 #include <new>
 #include "NiMemObject.h"
 #include "fnv_win32_converter.h"
-class NiImageConverter {};
+class NiImageConverter : public NiMemObject {
+public:
+    virtual ~NiImageConverter() = default;
+};
 static unsigned attempts, frees, constructions, cleanups;
 static bool fail, unwind;
 alignas(16) static unsigned char bytes[0xa00];
 class NiDevImageConverter : public NiImageConverter {
 public:
-    unsigned char known[0x99c];
-    void ProcessEntries_00a7aff0() { ++cleanups; }
-    void* DestroyIfFlagged(unsigned);
+    unsigned char known[0xa00 - sizeof(NiImageConverter)];
+    NiDevImageConverter();
+    ~NiDevImageConverter() override { ++cleanups; }
 };
 void* NiMemObject::operator new(size_t n) {
     assert(n == sizeof(bytes));
@@ -50,11 +52,10 @@ void NiMemObject::operator delete(void* p, size_t n) {
     assert(n == sizeof(bytes) && p == bytes);
     ++frees;
 }
-NiDevImageConverter* __fastcall NiDevImageConverter_ctor(NiDevImageConverter* self) {
-    assert(static_cast<void*>(self) == bytes);
+NiDevImageConverter::NiDevImageConverter() {
+    assert(static_cast<void*>(this) == bytes);
     ++constructions;
     if (unwind) throw 42;
-    return ::new (self) NiDevImageConverter;
 }
 '''
 
@@ -68,10 +69,10 @@ int main() {
     try { CreateDevImageConverter(); assert(false); }
     catch (int e) { assert(e == 42 && frees == 1 && !cleanups); }
     unwind = false;
-    auto* object = static_cast<NiDevImageConverter*>(CreateDevImageConverter());
+    auto* object = CreateDevImageConverter();
     assert(object && attempts == 3 && constructions == 2);
-    assert(object->DestroyIfFlagged(2) == object && frees == 1 && cleanups == 1);
-    assert(object->DestroyIfFlagged(1) == object && frees == 2 && cleanups == 2);
+    delete object;
+    assert(frees == 2 && cleanups == 1);
     for (unsigned i = 0x99c; i < sizeof(bytes); ++i) assert(bytes[i] == 0x73);
 }
 '''

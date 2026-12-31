@@ -17137,3 +17137,12 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict 3,020-object link: 108,407 -> 108,404 (-3 names, -4 mentions), zero additions or duplicates. Six-step startup 449 -> 448: three ShaderInitializer names retired, exposing the existing A76650 base initializer and 0109D9C4 table. Both were already unresolved in vap269. Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0. No changed unit in the 257 archive members. CRT 4,001 and RTTI 141 checks passed.
 * Next: A76650 calls the embedded NIF reader constructor A8AE50 at +80. Resolve its actual storage and lifetime before replacing either converter table. LNK1120 remains.
   Link log SHA256: 80a4ff95e182a1e3d26b5e0cf4782e409f8184193178644330854c6f4ea25952.
+
+### 2026-12-31: Win32 image converter lifetime and dispatch (vap271)
+
+* Rebuilt 1422/1442/1519/2664. 00A76650 embeds the 0x700-byte NIF reader at +0x80. Native lifetime now covers it, the codec (+0x780) and reader list (+0x990); full sized deletes are 0x780 and 0xA00. Both filename helpers share the platform directory cleared at 00A76680. No borrowed 0109D9C4 vptr.
+* Checked COFF tables against 0109D9A4 (6 slots) and 0109D9C4 (21). Bound header/image, format, conversion, mipmap and bump slots; 0064D6CA calls 00A78090 for pixel data before creating a source texture. Texture and face caller instruction bytes remained unchanged.
+* Win32 /Od and /O2 allocation, unwinding, reentrant slot ownership, file consumption (including supplied files on unsupported paths), header order and format short-circuit probes passed. File and reader behavior instrumented; not an end-to-end texture load.
+* Strict 3,020-object comparison vs vap270: 108,404 -> 108,383 unresolved (-21, 136,177 mentions), zero additions and zero duplicates. Six-step startup 448 -> 445 (-3, no additions). Gamebryo 14: 0/0; eight: 5,072/0; combined 22: 4,965/0. None of the 257 library members changed. CRT 4,001 and RTTI 141 checks passed.
+* Next: inspect remaining renderer startup dependencies and the development reader's path helpers. LNK1120 remains.
+  Link log SHA256: cf1c60a900e2722fef69e03c1282f0be9ab6f261a12c6680c02f4226a8df0822.
