@@ -129,7 +129,7 @@ void checkAGDStreams()
 
     struct RecordingBlock : NiAGDDataBlock {
         bool locked = false;
-        void Lock(unsigned a, unsigned b) override {
+        void Lock(void* a, unsigned b) override {
             assert(!a && !b && owned && smallBuffer && data && data[17] == 18);
             locked = true;
         }

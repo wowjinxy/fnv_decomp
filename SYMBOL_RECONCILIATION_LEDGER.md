@@ -16549,3 +16549,28 @@ the topic-info, topic and quest field reads on DialogueItem.
 * Strict vs vap238b: 108,856 -> 108,831 unresolved (-25, no additions),
   136,757 mentions, zero duplicates, same 488 startup. Still LNK1120.
   Link log SHA256: 0866b91d3acee5d9078c29ea14e79acc9c1330710871c39d4a97a4d7ec18564c.
+
+### 2026-12-30: Win32 ordinary and packed geometry factories (vap240b)
+
+* Registered A73E20 and A7F740. Compiled sizes 2C/34, 37 slots per
+  object, 5 per block. Replaced retail table installs with native
+  owners for 011F4A30 and 011F4AAC; the latter inherits the former.
+  Only packed objects stream and compare the last two words. A72600
+  releases before deletion, preserves descriptor flags and clears all
+  six words. Slots 75-78 handle packed buffers, 76/77 only for >=64
+  vertices. A730E0 grows, never truncates an existing record array.
+* Trial link exposed two viewer list instantiations (96AD30/96AE90)
+  and a TESLand caller rebuilt with a newer controller declaration.
+  Kept the typed array providers and verified 53A21A uses the shader
+  receiver and slot 39, not a direct NiTimeController call.
+* /Od and /O2 menu/scene passed sparse NIF round trips, viewer, block
+  lifetime, truncated payload, equality, 63/64 vertex split and
+  recorded renderer calls (not a device test). 11 objects, 3,020
+  inputs, 138 unique descriptors, CRT startup, clean Gamebryo 14.
+  BSShader 106 rebuilt; 255 combinations duplicate free. Probes
+  unchanged 5,087/4,980 except for typed packed RTTI replacing the
+  char alias; the whole game includes the actual definition.
+* Strict vs vap239b: 108,831 -> 108,786 (-45, none added), 136,705
+  mentions, zero duplicates, 488 -> 486 startup (two registrations).
+  Still LNK1120. Next: remaining scene and animation loader entries.
+  Link log SHA256: 803f0b6af21114056e6cd56b34f8548076bfb05dfab297554400fba49c1f6ec7.

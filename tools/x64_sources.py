@@ -150,6 +150,7 @@ from x86_skin_partition import skin_partition
 from x86_dismember_skin import dismember_skin
 from x86_ni_accumulator import ni_accumulator
 from x86_agd_stream import agd_stream
+from x86_agd_objects import agd_objects
 from x86_bs_fog import bs_fog
 from x86_sky_roots import sky_roots
 from x86_sky_settings import sky_settings
@@ -2076,6 +2077,7 @@ def port_source(source, relative, arch='x64'):
         result = dismember_skin(result, relative)
         result = ni_accumulator(result, relative)
         result = agd_stream(result, relative)
+        result = agd_objects(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

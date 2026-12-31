@@ -19,54 +19,22 @@ def agd_stream(text, path):
     if path != MAIN + 'niadditionalgeometrydata_o2_variant.cpp':
         return text
 
-    text = block(text, '#include "../../../../include/NiTArray.h"',
-                 'namespace fnv_00a73080 {', '''#define FNV64_NITARRAY_INLINE_BODIES
+    # Preserve the unrelated A746E0 NiLines constructor in this variant.
+    for key in ('00a72510', '00a727c0', '00a73080', '00a72330', '00a72530',
+                '00a72eb0', '00a730e0', '00a734c0', '00a73e20', '00a746e0',
+                '00a72440', '00a73160', '00a73370', '00a73d90', '00a73e40',
+                '00a728d0', '00a724e0', '00a73530', '00a727f0'):
+        if text.count('// @fnv 0x' + key) != 1:
+            raise ValueError('AGD unit changed: ' + key)
+    lines = text[text.index('struct Impl00a8a680'):text.index('extern "C" int __cdecl memcmp(')]
+    return '''#define FNV64_NITARRAY_INLINE_BODIES
 #include "fnv_native_tes_array.inl"
-#include "NiObject.h"
 #include "fnv_win32_agd_binary.inl"
+#include "fnv_win32_agd_object.inl"
 
-NiAGDDataBlock* __cdecl NiAdditionalGeometryData_CreateAGDDataBlock()
-{
-    return new NiAGDDataBlock;
-}
+// Other viewer units use 96AD30 and 96AE90 out of line, even though
+// the AGD viewer now calls the common AppendViewerString helper.
+template void NiTArray<const char*, NiTMallocInterface<const char*>>::SetSize(unsigned);
+template void NiTArray<const char*, NiTMallocInterface<const char*>>::SetAt(unsigned, const char* const&);
 
-''')
-    text = block(text, 'struct S00a72330\n', 'struct FUN_00a730e0_cls',
-                 'namespace fnv_00a730e0 {\n')
-    text = edit(text, 'SceneElem', 'NiAGDDataStream', 4)
-    text = edit(text, 'm_pRayCursor', 'm_streamCount', 3)
-    text = edit(text, 'm_streamCount * 0x1c', 'm_streamCount * sizeof(NiAGDDataStream)')
-    text = block(text, 'template <class T> inline unsigned int LBBinaryStreamLoad',
-                 'struct LBObject :', '')
-    text = edit(text, 'LBBlock', 'NiAGDDataBlock', 3)
-    text = edit(text, 'LBTArray<', 'NiTPrimitiveArray<')
-    text = edit(text, 'LBKey', 'NiAGDDataStream', 2)
-    text = block(text, '    // Legacy base loader at', '    void NiAdditionalGeometryData_LoadBinary', '')
-    text = edit(text, 'LoadBaseBinary(kStream);', 'NiObject::LoadBinary(kStream);')
-    text = edit(text, 'LBStreamLoadBinary(kStream,', 'FnvStartup::ReadStreamValue(kStream,', 4)
-    text = edit(text, '            pBlock->LoadBinary(kStream, j, m_pKeyArray, m_uiNumKeys, m_usKeyType);',
-                '''            if (!pBlock)
-                throw std::bad_alloc();
-            try {
-                pBlock->LoadBinary(kStream, j, m_pKeyArray, m_uiNumKeys, m_usKeyType);
-            } catch (...) {
-                if (pBlock->owned)
-                    pBlock->FreeBuffer(nullptr);
-                delete pBlock;
-                throw;
-            }''')
-    text = block(text, 'template <class T>\ninline unsigned int WriteBinaryArray',
-                 'struct FUN_00a73370Node', '')
-    text = edit(text, 'ChildElem* elems;', 'NiAGDDataStream* elems;')
-    text = edit(text, 'ChildObj*', 'NiAGDDataBlock*', 2)
-    text = edit(text, 'elems[i].NiAdditionalGeometryData_NiAGDDataStream_SaveBinary(kStream);',
-                'elems[i].SaveBinary(*kStream);')
-    text = edit(text, 'c->NiAdditionalGeometryData_NiAGDDataBlock_SaveBinary(kStream,',
-                'c->SaveBinary(*kStream,')
-    text = edit(text, 'SerializeValue(kStream,', 'FnvStartup::WriteStreamValue(*kStream,', 4)
-    text = block(text, '#include "../../../../include/NiTMallocInterface.h"',
-                 'char* CreateDebugString(const char* pcName);', '')
-    text = block(text, 'class NiAGDDataBlock\n', 'class NiAGDViewer :', '')
-    text = block(text, 'inline unsigned int ReadBinary517(', 'struct StringArray73530', '')
-    text = block(text, 'class NiAGDStream\n', 'class NiAGDObject :', '')
-    return edit(text, 'NiAGDStream* m_aDataStreamEntries;', 'NiAGDDataStream* m_aDataStreamEntries;')
+''' + lines

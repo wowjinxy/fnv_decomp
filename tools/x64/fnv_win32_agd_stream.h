@@ -25,8 +25,8 @@ class NiAGDDataBlock {
 public:
     virtual ~NiAGDDataBlock();
     virtual char* AllocateBuffer(unsigned);
-    virtual void Lock(unsigned, unsigned);
-    virtual void Unlock(unsigned, unsigned);
+    virtual void Lock(void*, unsigned);
+    virtual void Unlock(void*, unsigned);
     virtual void FreeBuffer(void*);
 
     unsigned size = 0;

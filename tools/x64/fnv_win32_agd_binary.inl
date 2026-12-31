@@ -57,8 +57,8 @@ char* NiAGDDataBlock::AllocateBuffer(unsigned bytes)
 {
     return bytes ? static_cast<char*>(g_memoryManager.Allocate(bytes)) : nullptr;
 }
-void NiAGDDataBlock::Lock(unsigned, unsigned) {} // D070A0 on ordinary CPU buffers
-void NiAGDDataBlock::Unlock(unsigned, unsigned) {}
+void NiAGDDataBlock::Lock(void*, unsigned) {} // D070A0 on ordinary CPU buffers
+void NiAGDDataBlock::Unlock(void*, unsigned) {}
 void NiAGDDataBlock::FreeBuffer(void* buffer)
 {
     g_memoryManager.Deallocate(!buffer && owned ? data : buffer);
