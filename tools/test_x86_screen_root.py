@@ -16,7 +16,7 @@ def run():
     assert main.count('g_011dec94.m_pObject->NiAVObject::NiAVObject_AttachProperty(') == 2
     clear = '    g_011dec94 = nullptr;'
     assert shutdown.index('MainTarget::MenuBackground, nullptr);') < shutdown.index(clear) < shutdown.index('    ::DestroyMessageHandler();')
-    # Only stand in for the two constructors still unlinked in the game.
+    # Isolate the root's ownership; test_x86_screen_insert runs the actual data constructors.
     check('screen_root', '\n'.join([r'''
 #include <cassert>
 #define FNV64_NIPOINTER_INLINE_BODIES

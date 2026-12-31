@@ -51,6 +51,7 @@ struct NiGeometryData : NiObject {
 };
 struct NiParticlesData : NiGeometryData {
     unsigned short m_usActive=0;
+    void SetActiveVertexCount(unsigned short);
     void LinkObject(NiStream&);
     bool RegisterStreamables(NiStream&) override;
 };
@@ -83,6 +84,7 @@ struct NiMeshPSysData : NiPSysData {
         parent[parent.index('// 010A05E4 slots 20/21'):],
         method(system, 'unsigned int __fastcall GetAvailableParticleIndex('),
         method(system, 'void NiPSysData::ResolveAddedParticles('),
+        method(system, 'void __fastcall SetActiveParticleCount('),
         system[system.index('// 010BE254 slots 20/21'):],
         *[method(mesh, prefix + 'NiMeshPSysData::' + name + '(') for prefix, name in [
             ('void __thiscall ', 'LinkObject'), ('bool ', 'RegisterStreamables'),

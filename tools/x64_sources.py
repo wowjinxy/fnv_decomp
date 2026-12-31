@@ -209,6 +209,7 @@ from x86_particle_tasks import particle_tasks
 from x86_screen_pool import screen_pool
 from x86_screen_geometry import screen_geometry
 from x86_triangle_data import triangle_data
+from x86_geometry_slots import geometry_slots
 from x86_material_registry import material_registry
 from x86_material_library import material_library
 from x86_metrics import metrics
@@ -2153,6 +2154,7 @@ def port_source(source, relative, arch='x64'):
         result = agd_objects(result, relative)
         result = screen_geometry(result, relative)
         result = triangle_data(result, relative)
+        result = geometry_slots(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',

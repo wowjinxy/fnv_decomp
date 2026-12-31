@@ -153,12 +153,18 @@ const NiRTTI NiTriStripsData::ms_kRTTI("NiTriStripsData", &NiTriBasedGeomData::m
 const NiRTTI NiScreenElementsData::ms_kRTTI("NiScreenElementsData", &NiTriShapeData::ms_kRTTI);
 ''')
     if path == MAIN + 'nimainsdm.cpp':
+        text = edit(text, 'void __cdecl CreateBA87920Object();',
+                    'NiObject* __cdecl NiScreenElementsData_CreateObject();')
+        text = edit(text, 'FUN_00a64900("NiScreenElementsData", CreateBA87920Object);',
+                    'NiStream::RegisterObjectLoader("NiScreenElementsData", NiScreenElementsData_CreateObject);')
         for typ in ('NiTriShapeData', 'NiTriStripsData'):
             factory = typ + '_CreateObject'
             text = edit(text, f'void __cdecl {factory}();', f'NiObject* __cdecl {factory}();')
             text = edit(text, f'FUN_00a64900("{typ}", {factory});',
                         f'NiStream::RegisterObjectLoader("{typ}", {factory});')
         return text
+    if path == 'src/staging/blk_00a80000_o2.cpp':
+        return block(text, 'class BA87920Base {', 'extern float g_fRadiansPerRevolution;', '')
     if path == 'src/staging/blk_00a60000_o2.cpp':
         return block(text, 'struct NiTriBasedGeomData;\nNiTriBasedGeomData* __fastcall InitializeTriBasedGeomData',
                      'extern "C" int __cdecl tolower(int);', '')
@@ -177,8 +183,13 @@ const NiRTTI NiScreenElementsData::ms_kRTTI("NiScreenElementsData", &NiTriShapeD
     if path == 'include/NiTriStripsData.h':
         return edit(text, '    virtual ~NiTriStripsData();', '    virtual ~NiTriStripsData();' + DISPATCH)
     if path == 'include/NiScreenElementsData.h':
-        return edit(text, '    virtual ~NiScreenElementsData();',
-                    '    static const NiRTTI ms_kRTTI;\n    virtual ~NiScreenElementsData();')
+        # 00A817A0/B0 forward through the shape to the triangle base unchanged.
+        text = edit(text, '    virtual void LinkObject(NiStream&);\n', '')
+        text = edit(text, '    virtual bool RegisterStreamables(NiStream&);\n', '')
+        return edit(text, '    virtual ~NiScreenElementsData();', '''    static const NiRTTI ms_kRTTI;
+    NiScreenElementsData();
+    virtual ~NiScreenElementsData();
+    void vf40() override;''')
     if path == BASE:
         text = block(text, 'void __fastcall FUN_00a67c00(void* pThis);', 'struct FakeBinaryStream', '''
 // 00A8A970 calls the empty geometry constructor, not the vertex overload.
@@ -277,7 +288,46 @@ const NiRTTI* NiScreenElementsData::GetRTTI() const
         text = edit(text, 'char* __cdecl _FUN_00a7d330(void*);', '#include "NiViewerStrings.h"')
         text = edit(text, '_FUN_00a7d330(*reinterpret_cast<void**>(&NiScreenElementsData_ms_RTTI))',
                     'NiViewerStrings_NiGetViewerString_Title(ms_kRTTI.m_pcName)')
-        text = edit(text, 'void __fastcall NiTriShapeData_ctor(NiTriShapeData*);', '')
-        return '#include "NiRTTI.h"\n' + edit(text, 'NiTriShapeData_ctor(data);',
-                                                 'new (data) NiTriShapeData;')
+        return screen_constructors(text)
     return text
+
+
+def screen_constructors(text):
+    text = block(text, 'void __fastcall FUN_00a7b8c0(void*);',
+                 '// The shared NiTriShapeData declaration', SCREEN_LIFETIME)
+    text = block(text, '// The shared base declares no default constructor;',
+                 'bool bWantNormals, bool bWantColors, unsigned short usNumTextureSets,',
+                 '// 00A881E0: creates preallocated storage, unlike the stream loader.\n'
+                 'NiScreenElementsData::NiScreenElementsData(\n    ')
+    text = block(text, '    NiTriShapeData_ctor(data);', '    data->m_usMaxPQuantity =', '')
+    text = edit(text, '    return data;\n}', '}')
+    return '#include "NiRTTI.h"\n#include "fnv_native_allocator.h"\n' + edit(text, 'data->', '', 33)
+
+
+SCREEN_LIFETIME = r'''
+static_assert(sizeof(NiScreenElementsData) == 0x70);
+
+// 00A87920 allocates an empty object. No polygon or vertex buffers until load.
+NiScreenElementsData::NiScreenElementsData()
+    : m_akPolygon(nullptr), m_ausPIndexer(nullptr), m_usMaxPQuantity(0), m_usPGrowBy(0),
+      m_usPQuantity(0), m_usMaxVQuantity(0), m_usVGrowBy(0), m_usMaxIQuantity(0),
+      m_usIGrowBy(0), m_bBoundNeedsUpdate(false)
+{
+}
+
+NiObject* __cdecl NiScreenElementsData_CreateObject()
+{
+    return new NiScreenElementsData;
+}
+
+// 00A87AA0, followed by the automatic triangle base destructor.
+NiScreenElementsData::~NiScreenElementsData()
+{
+    _NiFree_00aa10f0(m_akPolygon);
+    _NiFree_00aa10f0(m_ausPIndexer);
+}
+
+// 0109EA94 slot 40 explicitly overrides normal generation with 00A29680 (ret).
+void NiScreenElementsData::vf40() {}
+
+'''

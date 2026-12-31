@@ -31,8 +31,19 @@ struct NiPSysData : NiParticlesData {
     bool IsKindOfType(const NiRTTI*) const;
 };
 struct NiMeshPSysData : NiPSysData { const NiRTTI* GetRTTI() const override; };
+struct NiTriBasedGeomData : NiObject { static const NiRTTI ms_kRTTI; const NiRTTI* GetRTTI() const override; };
+struct NiTriShapeData : NiTriBasedGeomData { static const NiRTTI ms_kRTTI; const NiRTTI* GetRTTI() const override; };
+struct NiTriStripsData : NiTriBasedGeomData { static const NiRTTI ms_kRTTI; const NiRTTI* GetRTTI() const override; };
+struct NiScreenElementsData : NiTriShapeData { static const NiRTTI ms_kRTTI; const NiRTTI* GetRTTI() const override; };
 ''',
-        records[records.index('// PC 00FB58F0,'):],
+        method(records, 'namespace FnvParticleTypes\n'),
+        *(next(line for line in records.splitlines() if line.startswith(f'const NiRTTI {typ}::ms_kRTTI('))
+          for typ in ('NiTriBasedGeomData', 'NiTriShapeData', 'NiTriStripsData', 'NiScreenElementsData')),
+        *(method(source(MAIN + rel), f'const NiRTTI* {typ}::GetRTTI()')
+          for typ, rel in [('NiTriBasedGeomData', 'nitribasedgeomdata.cpp'),
+                           ('NiTriShapeData', 'nitrishapedata.cpp'),
+                           ('NiTriStripsData', 'nitristripsdata_o2_nood_variant.cpp'),
+                           ('NiScreenElementsData', 'niscreenelementsdata.cpp')]),
         method(loader, 'const NiRTTI* NiParticlesData::GetRTTI('),
         method(source(MAIN + 'niparticlemeshesdata.cpp'), 'const NiRTTI* NiParticleMeshesData::GetRTTI('),
         method(source(PARTICLE + 'nipsysdata_o2_variant.cpp'), 'const NiRTTI* NiPSysData::GetRTTI('),
@@ -52,6 +63,15 @@ int main() {
     NiMeshPSysData mesh;
     SameName copy;
     assert(geometryData.m_pkBaseRTTI==&NiObject::ms_RTTI);
+    NiTriBasedGeomData tri;
+    NiTriShapeData shape;
+    NiTriStripsData strips;
+    NiScreenElementsData screen;
+    assert(tri.GetRTTI()->m_pkBaseRTTI == &geometryData);
+    assert(shape.GetRTTI()->m_pkBaseRTTI == tri.GetRTTI());
+    assert(strips.GetRTTI()->m_pkBaseRTTI == tri.GetRTTI());
+    assert(screen.GetRTTI()->m_pkBaseRTTI == shape.GetRTTI());
+    assert(!IsBeamParticleData(&screen) && !IsBeamParticleData(&strips));
     assert(data.GetRTTI()==&particlesData && particlesData.m_pkBaseRTTI==&geometryData);
     assert(old.GetRTTI()==&particleMeshesData && particleMeshesData.m_pkBaseRTTI==data.GetRTTI());
     assert(system.GetRTTI()==&systemData && systemData.m_pkBaseRTTI==data.GetRTTI());

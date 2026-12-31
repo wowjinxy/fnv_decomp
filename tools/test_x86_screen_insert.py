@@ -23,34 +23,35 @@ def run():
         method(data, 'static inline NiPoint3 NegatePoint(const NiPoint3& p)'),
         r'''
 struct Extra { bool IsPacked() const { return true; } };
-struct NiGeometryData {
+struct NiObject {};
+struct NiGeometryData : NiObject {
     struct { Extra* m_pObject = nullptr; } m_spAdditionalGeomData;
-    unsigned short m_usVertices = 0, m_usDataFlags = 1, m_usDirtyFlags = 0x4000;
-    NiPoint3* m_pkVertex = new NiPoint3[4];
-    NiPoint3* m_pkNormal = new NiPoint3[4];
-    NiPoint2* m_pkTexture = new NiPoint2[4];
-    NiColorA* m_pkColor = new NiColorA[4];
-    void SetDirtyFlags(unsigned);
-};
-struct NiScreenElementsData : NiGeometryData {
-    using Polygon = NiScreenElementsData__Polygon;
-    unsigned short m_usMaxPQuantity = 1, m_usPGrowBy = 2, m_usPQuantity = 0;
-    unsigned short m_usMaxVQuantity = 4, m_usVGrowBy = 2, m_usTriangles = 0;
-    unsigned short m_usMaxIQuantity = 6, m_usIGrowBy = 3;
+    unsigned short m_usVertices = 0, m_usDataFlags = 0, m_usDirtyFlags = 0x4000;
+    NiPoint3 *m_pkVertex = nullptr, *m_pkNormal = nullptr;
+    NiPoint2* m_pkTexture = nullptr;
+    NiColorA* m_pkColor = nullptr;
+    unsigned short m_usTriangles = 0;
     unsigned m_uiTriListLength = 0;
-    Polygon* m_akPolygon = static_cast<Polygon*>(_NiMalloc_00aa1070(sizeof(Polygon)));
-    unsigned short* m_ausPIndexer = static_cast<unsigned short*>(_NiMalloc_00aa1070(2));
-    unsigned short* m_pusTriList = static_cast<unsigned short*>(_NiMalloc_00aa1070(12));
-    int Insert(unsigned short, unsigned short, const unsigned short*);
-    ~NiScreenElementsData() {
-        _NiFree_00aa10f0(m_akPolygon);
-        _NiFree_00aa10f0(m_ausPIndexer);
-        _NiFree_00aa10f0(m_pusTriList);
+    unsigned short* m_pusTriList = nullptr;
+    void SetDirtyFlags(unsigned);
+    ~NiGeometryData() {
+        if (m_pusTriList) _NiFree_00aa10f0(m_pusTriList);
         delete[] m_pkVertex;
         delete[] m_pkNormal;
         delete[] m_pkTexture;
         delete[] m_pkColor;
     }
+};
+struct NiScreenElementsData : NiGeometryData {
+    NiScreenElementsData__Polygon* m_akPolygon;
+    unsigned short* m_ausPIndexer;
+    unsigned short m_usMaxPQuantity, m_usPGrowBy, m_usPQuantity;
+    unsigned short m_usMaxVQuantity, m_usVGrowBy, m_usMaxIQuantity, m_usIGrowBy;
+    bool m_bBoundNeedsUpdate;
+    NiScreenElementsData();
+    NiScreenElementsData(bool, bool, unsigned short, int, int, int, int, int, int);
+    ~NiScreenElementsData();
+    int Insert(unsigned short, unsigned short, const unsigned short*);
 };
 struct NiGeometry {
     NiGeometryData* data;
@@ -58,13 +59,32 @@ struct NiGeometry {
 };
 ''',
         method(source(GEOMETRY), 'void NiGeometryData::SetDirtyFlags('),
+        method(data, 'NiScreenElementsData::NiScreenElementsData()'),
+        method(data, 'NiScreenElementsData::NiScreenElementsData(\n'),
+        method(data, 'NiScreenElementsData::~NiScreenElementsData()'),
+        method(data, 'NiObject* __cdecl NiScreenElementsData_CreateObject()'),
         method(data, 'int NiScreenElementsData::Insert('),
         method(main, 'int Insert(NiGeometry*'),
         r'''
 int main() {
     assert(FnvMemory::Initialize());
-    NiScreenElementsData d;
-    d.m_ausPIndexer[0] = 0xffff;
+    auto* blank = static_cast<NiScreenElementsData*>(NiScreenElementsData_CreateObject());
+    assert(!blank->m_akPolygon && !blank->m_ausPIndexer && !blank->m_pkVertex);
+    assert(!blank->m_usMaxPQuantity && !blank->m_usIGrowBy && !blank->m_bBoundNeedsUpdate);
+    delete blank;
+    NiScreenElementsData startup(false, false, 1, 1, 1, 4, 1, 2, 1);
+    assert(startup.m_usDataFlags == 1 && startup.m_pkTexture && !startup.m_pkNormal && !startup.m_pkColor);
+    assert(startup.m_usMaxIQuantity == 6 && startup.m_ausPIndexer[0] == 0xffff);
+    assert(startup.Insert(4, 2, nullptr) == -1 && !startup.m_usPQuantity);
+    assert(startup.Insert(4, 0, nullptr) == 0 && startup.m_usTriangles == 2);
+    NiScreenElementsData small(false, false, 2, -1, -1, 0, 0, 0, -3);
+    assert(small.m_usMaxPQuantity == 1 && small.m_usPGrowBy == 1 && small.m_usMaxVQuantity == 1);
+    assert(small.m_usIGrowBy == 3 && small.m_usMaxIQuantity == 3 && small.m_usVGrowBy == 1);
+    assert(small.m_pkTexture && !small.m_usDataFlags);
+    small.m_pkTexture[1].y = 7;
+    NiScreenElementsData d(true, true, 1, 1, 2, 4, 2, 2, 1);
+    assert(d.m_pkNormal[3].z == -1 && std::signbit(d.m_pkNormal[3].x));
+    assert(!d.m_pkColor[2].r && !d.m_pkColor[2].a);
     NiGeometry screen{&d};
     assert(Insert(&screen, 2, 0, nullptr) == -1);
     assert(Insert(&screen, 4, 2, nullptr) == -1);
