@@ -119,6 +119,7 @@ OWNERS = {
         ('011f5eac', 'NiSwitchStringExtraData', 'NiExtraData', 'NiSwitchStringExtraData_ms_RTTI'),
         ('011f5ebc', 'NiStringsExtraData', 'NiExtraData', 'NiStringsExtraData_ms_RTTI'),
         ('011f5ed8', 'NiSortAdjustNode', 'NiNode', 'NiSortAdjustNode_ms_RTTI'),
+        ('011f5ee8', 'NiScreenLODData', 'NiLODData', 'NiScreenLODData_ms_RTTI'),
         ('011f5f24', 'NiIntegersExtraData', 'NiExtraData', None),
         ('011f5f2c', 'NiIntegerExtraData', 'NiExtraData', None),
         ('011f5f40', 'NiFloatExtraData', 'NiExtraData', 'NiFloatExtraData_ms_RTTI'),

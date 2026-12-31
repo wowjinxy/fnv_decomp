@@ -235,6 +235,7 @@ void BSShaderPPLightingProperty::PostLinkObject(NiStream&) { std::abort(); }
 #include "menu_culling_property_bodies.inl"
 #include "fnv_win32_sort_adjust.inl"
 #include "ni_sort_smoke.inl"
+#include "ni_screen_smoke.inl"
 BSShaderProperty::BSShaderProperty() = default;
 BSShaderProperty::ShaderPassList::PassArray::~PassArray() = default;
 BSShaderProperty::ShaderPassEntry::ShaderPassEntry(NiGeometry*, unsigned short type, bool first,
@@ -1161,6 +1162,7 @@ void checkNiObject()
     checkQueue();
     std::puts("Win32 NiRefObject: concurrent references, final deletion and queue cleanup passed");
     checkRange();
+    checkScreenLOD();
     assert(NiRefObject::ms_lObjectCount == live);
     std::puts("Win32 range LOD: factory, payload, copy, resize and cleanup passed");
     {

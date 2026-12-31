@@ -16191,3 +16191,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   137,087 mentions, zero duplicates. Startup unchanged at 498.
   Still LNK1120. Next: 00A95F20, the real NiScreenLODData loader.
   Link log SHA256: eda642c73bd80042df1464dd0cc089a62978b8f71694a949758622cd5a72f501.
+
+### 2026-12-30: Win32 screen LOD startup and inverse (vap223b)
+
+* PC A89FBF registers A95F20 as NiScreenLODData. Restore the 0x30
+  class and the 011F5EE8 descriptor, with NiLODData as parent.
+  Verified slots 0/2, 18-24 and 35-38 against 010A051C. Both bounds
+  stream, but MakeClone and Duplicate copy only the local bound and
+  independent thresholds. A zero local radius derives bounds from
+  sparse children; the cached path transforms the local sphere.
+* The inverse uses 4B4880 -> 4768C0 -> 476980. Restore the three-column
+  constructor with the shared 4769C0 setter, not three integer values.
+* Four units compiled. Win32 /Od and /O2 scene/menu tests passed,
+  including the real loader, 44-byte round trip, resize, viewer, both
+  projections, threshold equality and rotated inverse. The test records
+  child-refresh requests, not a renderer run. All 128 descriptors,
+  CRT, both 3020-input sets and the Gamebryo 14 link passed.
+* Strict vs vap222: 109,107 -> 109,083 missing (-24, none added),
+  137,058 mentions, zero duplicates. Startup 498 -> 497, removing
+  AllocateAndConstruct only. Still LNK1120. Next: verify NiLODNode
+  factory and inherited switch-node construction before registration.
+  Link log SHA256: fa36591cf9dab590534ea24c635896899205800130fa0599736ff5c487242167.

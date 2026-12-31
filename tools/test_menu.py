@@ -103,6 +103,31 @@ def run(build, out, *, niobject=None):
         from x86_manager_slots import FACE
         from x86_scene_defaults import ALPHA, FOG, WATER, STENCIL, STENCIL_CTOR
         main = 'src/gamebryo2.2/corelibs/'
+        # Compile the production screen-LOD entry points against a recording
+        # child update, without importing the renderer or the switch-node tree.
+        primitive = source('src/fallout_shared/bgsprimitive.cpp')
+        scale = main + 'nianimation/niposdata'
+        dot = source('src/fallout_shared/globalfunc.cpp')
+        matrix = source(main + 'nimain/console/nimatrix3.inl')
+        decal = source('src/fallout_shared/bgsdecalmanager.cpp')
+        (out / 'screen_lod_bodies.inl').write_text('\n'.join((
+            definition(primitive, 'void NiBound::SetCenterAndRadius(const NiPoint3&'),
+            definition(primitive, 'const NiBound& NiBound::operator=(const NiBound&'),
+            definition(source('src/bsshader/bsorderednode.cpp'), 'inline bool NiBound::operator==('),
+            source(main + 'nimain/nibound_h_unit.cpp').split('#include "../../../../include/NiTransform.h"')[1],
+            dot[dot.index('#define M3_ROW_DOT_V'):dot.index('#undef M3_ROW_DOT_V') + len('#undef M3_ROW_DOT_V')],
+            definition(source('src/bsshader/particleshaderproperty.cpp'), 'inline void NiPoint3::Set('),
+            definition(decal, 'NiPoint3 NiPoint3::GetNegatedVector() const'),
+            definition(decal, 'void NiMatrix3::SetCol(unsigned int uiCol, const float*'),
+            definition(source('src/fallout_shared/bgsdestructibleobjectform.cpp'),
+                       'NiMatrix3::NiMatrix3(const NiPoint3&'),
+            definition(matrix, 'void NiMatrix3::GetRow('),
+            definition(matrix, 'NiMatrix3 NiMatrix3::Transpose() const'),
+            definition(source(scale + '.inl'), 'NiPoint3* NiPosData::ComputePositionAtTime('),
+            definition(source(scale + '_h_unit.cpp'), 'NiPoint3 NiPosData::ComputePositionAtTime('),
+            definition(source(main + 'nimain/console/nitransform.inl'), 'void NiTransform::CalculateInverse('),
+            (support / 'fnv_win32_screen_lod.inl').read_text().replace('#include "NiLODNode.h"', ''),
+        )), encoding='latin1')
         light = source(main + 'nimain/nilight.cpp')
         (out / 'menu_light_bodies.inl').write_text(
             light.replace('../../../../include/', '')
