@@ -2,6 +2,7 @@
 #include "NiDX9Renderer.h"
 #if defined(_M_IX86)
 #include "fnv_win32_shader_system.h"
+#include "fnv_win32_d3d9_loader.h"
 #include "fnv_win32_registered_shaders.h"
 extern "C" void __cdecl RunRegistryHandlers() throw();
 void __cdecl NiD3DPass_SetMaxTextureBlendStages(int);
@@ -202,6 +203,10 @@ NiDX9Renderer::NiDX9Renderer(const FnvStartup::DeviceRequest& request,
       m_useD3D9Ex(device.isEx)
 {
 #if defined(_M_IX86)
+    // Native device creation bypasses E69460. Publish the same sticky
+    // selector before the legacy texture and vertex-buffer consumers run.
+    if (device.isEx)
+        DAT_0126f0d0 = true;
     FnvRendererShaders::Initialize(reinterpret_cast<GraphicsRenderer*>(this));
 #endif
     m_nativeDevice->api->AddRef();

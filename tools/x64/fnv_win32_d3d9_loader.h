@@ -5,6 +5,7 @@
 struct HINSTANCE__;
 struct IDirect3D9;
 struct IDirect3D9Ex;
+extern bool DAT_0126f0d0; // D3D9Ex resource pool selector
 namespace FnvD3D9 {
 using Module = HINSTANCE__*;
 using Proc = int (__stdcall*)();

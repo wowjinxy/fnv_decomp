@@ -264,6 +264,7 @@ from x86_shader_constants import shader_constants
 from x86_factory_maps import factory_maps
 from x86_program_factory import program_factory
 from x86_d3d_factory import d3d_factory
+from x86_geometry_groups import geometry_groups
 from x86_shader_devices import shader_devices
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
@@ -2195,6 +2196,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_devices(result, relative)
         result = program_factory(result, relative)
         result = d3d_factory(result, relative)
+        result = geometry_groups(result, relative)
         result = converter_classes(result, relative)
         result = texture_transforms(result, relative)
         result = look_at_loader(result, relative)

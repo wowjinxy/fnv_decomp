@@ -19079,3 +19079,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   does not link. Next: trace E734A2 onward through geometry groups,
   lights and error-shader creation and separate non-shader cleanup.
   Link log SHA256: e4940bbd7d9e8da2e20695becba4c60869e39250ce7ecf995af919deeafef2e9.
+
+### 2027-01-01: Win32 geometry-buffer sets and D3D9Ex selector (vap382)
+
+* E94AB0 / E946B0 / E94890: static groups use 37 buckets and the pointer
+  pool; unlink entries before destroying their sets. E94B00 / E94B80 use
+  a 34h-byte set with 64 KiB default, 128-byte threshold and a device hold.
+  E94580 / E98660 / E98500: retain the sorted list and distinguish free
+  bytes from allocatable tail space. Allocate 32 blocks/chips per refill,
+  keep the 16-bit slot array on reuse and drain chips before blocks at
+  E94290. Chips borrow the COM buffer. No retail vtable installation.
+* The eight grass/renderer sites previously using NiVBSet::Create(key,
+  value) actually call B57EA0, a map insertion. Kept that virtual policy
+  separate from E94B80. E694B1 is the sole PC write to zero-filled
+  0126F0D0; bind the E68010 texture reader to the same flag, set it for
+  the native Ex path too. E6EC20 does not reset it.
+* Win32 /Od + /O2: recording device, failure before pool allocation,
+  forced blocks, reuse, collisions, 33 concurrent buffers, sized frees,
+  shutdown twice, loader fallback, system description and shader system
+  passed. No in-game run. All 12 units compiled. Strict 3,020-object link
+  vs vap381: 106,098 -> 106,051 unresolved (-47), 133,153 -> 133,081
+  mentions (-72), no additions/increases, zero duplicates. Same 265
+  startup blockers. CRT 10,926/6,925/4,001 and 209 RTTI checks passed.
+  Standalone Gamebryo 15 links 0/0. Rebuilt BSShader 3,269, Bethesda 8
+  5,028, 8+15 4,919 (one fewer each, no additions or duplicates).
+  The game does not link. Next: dynamic and unshared groups and manager
+  dispatch at E7351F; CreateGeometryGroups remains a startup dependency.
+  Link log SHA256: 3cbdbfdaf99b631dda9c59d99dd7c201121d20f3da947d9722da7c59b53f73ae.

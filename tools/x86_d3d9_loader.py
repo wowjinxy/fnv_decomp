@@ -11,6 +11,8 @@ HEADER = '#include "fnv_win32_d3d9_loader.h"\n'
 
 def d3d9_loader(text, path):
     if path == LOADER:
+        text = edit(text, 'extern unsigned int DAT_0126efc0;\nextern bool DAT_0126f0d0;',
+                    'extern unsigned int DAT_0126efc0;\nusing ::DAT_0126f0d0;')
         return block(text, 'typedef void*(__stdcall* DepthDevice)(unsigned int);',
                      'extern void __cdecl NiFree(void*);', '#include "fnv_win32_d3d9_loader.inl"\n\n')
     if path == DECLS:

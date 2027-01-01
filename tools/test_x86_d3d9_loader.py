@@ -19,7 +19,6 @@ static_assert(std::is_same_v<decltype(&::GetProcAddress), decltype(&FnvD3D9::Get
 static_assert(std::is_same_v<decltype(&::LoadLibraryA), decltype(&FnvD3D9::LoadLibraryA)>);
 static_assert(std::is_same_v<decltype(&::FreeLibrary), decltype(&FnvD3D9::FreeLibrary)>);
 
-bool DAT_0126f0d0;
 namespace FnvDX9 {
     static int reports;
     void Diagnostic(const char*) { ++reports; }
@@ -91,6 +90,7 @@ int main() {
         assert(start(0) == 0 && FnvDX9::reports == 5 + pass);
         FnvD3D9::system = new Cache;
         ShutdownE6EC20();
+        assert(DAT_0126f0d0);
         assert(!GetDepthD3D() && !NiDX9Renderer_GetDirect3D());
         assert(!create && createEx == optional && library == dll && clears == pass + 1);
     }
