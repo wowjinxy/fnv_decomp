@@ -216,6 +216,7 @@ OWNERS = {
         ('0126f59c', 'NiDX92DBufferData', None, None),
         ('0126f5ac', 'NiDX9DepthStencilBufferData', 'NiDX92DBufferData', None),
         ('0126f5b4', 'NiDX9ImplicitDepthStencilBufferData', 'NiDX9DepthStencilBufferData', None),
+        ('0126f5c4', 'NiDX9AdditionalDepthStencilBufferData', 'NiDX9DepthStencilBufferData', None),
         ('0126f9a4', 'NiD3DShaderProgram', 'NiGPUProgram', None),
         ('0126f9ac', 'NiD3DPixelShader', 'NiD3DShaderProgram', None),
         ('0126f9b4', 'NiD3DVertexShader', 'NiD3DShaderProgram', None),

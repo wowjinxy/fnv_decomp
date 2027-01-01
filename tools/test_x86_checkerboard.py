@@ -65,6 +65,7 @@ def operations():
         method(blocks, 'void ClsReader::PackedIndices('),
         method(blocks, 'void ClsReader::Decode('),
         method(settings, 'unsigned int NiPixelFormat::GetMask(int eComp) const'),
+        '#include "fnv_win32_component_width.h"',
         source(renderer + 'niconsolepixelformat_pc_types.h').replace('../../../../include/', ''),
         method(source(renderer + 'niconsolepixelformat.cpp'),
                'D3DFORMAT __cdecl NiD3DTextureData::ConvertPixelFormatToD3DFormat('),

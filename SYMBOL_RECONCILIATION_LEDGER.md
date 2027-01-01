@@ -19536,3 +19536,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: E7CEC0/E7CF00 additional depth registry and
   E736B0 lost-device traversal.
   Link log SHA256: 87c5a52f4bd165c2e23f20cdabf5332aba71198a67fb7e0d653d5c2f3ab29b4e.
+
+### 2027-01-01: Win32 additional depth buffers (vap399)
+
+- Routed A8F200 to renderer slot 85 (E69A20) and E7D9D0. E73437
+  normalizes the display format, E7BD20 wants bit counts (A77980), not
+  shifts. Preserve the raw sample preference, requested vs actual format
+  and discard at creation. Checked C8/28/74/30 calls and 5C4/5C8/5D0.
+- One borrowed pointer-pool list (0126F5CC, not the preceding RTTI
+  parent pointer). E7D940 prepends; E7DBC0 removes before base release.
+  Both E7CEC0/E7CF00 walk under a recursive critical section, advancing
+  before v21/v22. Connected reset and teardown; E736B0 itself remains
+  unresolved. No more raw staged copies of those methods.
+- Rebuilt units 88/911/1321/1322/1326/1340/1350/1472/1681/2891.
+  Fresh source match; /Od and /O2 verify traversal with self-removal,
+  driver failures, six hintless formats, sample selection, ownership,
+  NIF/images, shaders, geometry uploads and presentation. Hidden-window
+  D3D9 and 9Ex reset/rebind of 64x64 D24S8 passed in both modes with
+  production buffers and a test renderer. Not full renderer startup.
+- Strict Win32 105,621 -> 105,595 unresolved (-26), 131,667 -> 131,637
+  mentions, no additions or increases, zero duplicates. Six-step startup
+  255 unchanged (5,321 sections). CRT 10,926/6,925/4,001; 213 unique
+  descriptors. BSMenu rebuilt; 8 and 8+16 drop 30 to 4,965/4,824,
+  all 255 subsets duplicate-free. Gamebryo 16 independently 0/0.
+  Still LNK1120. Next: 86D590 background properties, E736B0 reset maps.
+  Link log SHA256: 86faeac97be576b1403c8e251d5fdacb9c74e3a606b1810fb10983eae0e513e3.

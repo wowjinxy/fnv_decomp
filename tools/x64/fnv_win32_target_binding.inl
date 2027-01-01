@@ -1,5 +1,6 @@
 #include "NiRect.h"
 #include "fnv_win32_renderer_diagnostics.h"
+#include "fnv_win32_component_width.h"
 
 static_assert(offsetof(NiDX9Renderer, pDefaultRenderTargetGroup) == 0x884);
 static_assert(offsetof(NiDX9Renderer, m_clearViewport) == 0x6CC);
@@ -25,10 +26,7 @@ bool HasComponent(NiDX92DBufferData* depth, NiPixelFormat::Component component)
 {
     if (!depth || !depth->m_pkPixelFormat || !depth->m_pkSurface)
         return false;
-    for (const auto& item : depth->m_pkPixelFormat->m_akComponents)
-        if (item.m_eComponent == component)
-            return item.m_ucBitsPerComponent != 0;
-    return false;
+    return FnvPixel::ComponentWidth(*depth->m_pkPixelFormat, component) != 0;
 }
 }
 

@@ -168,6 +168,7 @@ from x86_precache import precache
 from x86_recreate import recreate_device
 from x86_shader_reset import shader_reset
 from x86_target_binding import target_binding
+from x86_additional_depth import additional_depth
 from x86_world_callers import world_callers
 from x86_world_transform import world_transform
 from x86_scene_basis import scene_basis
@@ -2298,6 +2299,7 @@ def port_source(source, relative, arch='x64'):
         result = recreate_device(result, relative)
         result = shader_reset(result, relative)
         result = target_binding(result, relative)
+        result = additional_depth(result, relative)
     return result
 
 

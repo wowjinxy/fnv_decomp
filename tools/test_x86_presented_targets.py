@@ -41,7 +41,7 @@ def fixture():
         ni[ni.index('Ni2DBuffer::RendererData::RendererData()'):ni.index('const NiRTTI* Ni2DBuffer::GetRTTI()')],
         dx[dx.index('namespace {\n#if defined(_M_IX86)\nconst NiRTTI onscreenType'):dx.index('template<class Buffer>')] + '}',
         dx[dx.index('const NiRTTI NiDX92DBufferData::ms_RTTI'):dx.index('NiDX9ImplicitBufferData* NiDX9ImplicitBufferData::Create(')],
-        '#include "NiRect.h"\n#include "fnv_win32_renderer_diagnostics.h"',
+        '#include "NiRect.h"\n#include "fnv_win32_renderer_diagnostics.h"\n#include "fnv_win32_component_width.h"',
         BINDINGS,
         binding[binding.index('namespace FnvTargetBinding {'):],
         method(lifecycle, 'void NiDX9Renderer::DropPresentedTargets()'),

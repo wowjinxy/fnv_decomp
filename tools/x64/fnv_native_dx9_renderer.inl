@@ -251,6 +251,8 @@ NiDX9Renderer::NiDX9Renderer(const FnvStartup::DeviceRequest& request,
       m_useD3D9Ex(device.isEx)
 {
 #if defined(_M_IX86)
+    m_adapterIndex = request.adapter;
+    m_depthCheckFormat = FnvAdditionalDepth::DisplayFormat(group.vf39(0)->m_uiRendererHint);
     // Native device creation bypasses E69460. Publish the same sticky
     // selector before the legacy texture and vertex-buffer consumers run.
     if (device.isEx)

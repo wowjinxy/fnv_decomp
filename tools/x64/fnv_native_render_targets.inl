@@ -298,6 +298,11 @@ void BSTextureManager::AddRenderedTexture(BSRenderedTexture* target)
 namespace FnvStartup {
 bool CreateAdditionalDepthBuffer(NiDepthStencilBuffer& buffer, const NiPixelFormat& format, unsigned preference)
 {
+#if defined(_M_IX86)
+    // A8F238: the caller has checked the type, renderer and empty data slot.
+    auto* renderer = static_cast<NiDX9Renderer*>(NiRenderer::ms_pRenderer);
+    return renderer->CreateDepthStencilBuffer(&buffer, &format, preference);
+#else
     if (!NiRenderer::ms_pRenderer || buffer.m_spRendererData || preference > 3 ||
         format.GetFormat() != NiPixelFormat::FORMAT_DEPTH_STENCIL)
         return false;
@@ -318,5 +323,6 @@ bool CreateAdditionalDepthBuffer(NiDepthStencilBuffer& buffer, const NiPixelForm
     data->m_pkBuffer = &buffer;
     buffer.SetRendererData(data.release());
     return true;
+#endif
 }
 } // namespace FnvStartup
