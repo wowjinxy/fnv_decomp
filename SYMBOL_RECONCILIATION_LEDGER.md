@@ -19357,3 +19357,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   4,883), no duplicate names. Full game still does not link. Next: check
   the unskinned E807D0 transform path and E6FBB0 world matrix ownership.
   Link log SHA256: 46c3b387b6abea7d011ad08ed93787c0c934c1bd88cb8fb47254a8f8ecde151d.
+
+### 2027-01-01: Win32 scene entry and model transforms (vap392)
+
+* E74F40 calls E8B560 ClearActive before the device, not a generic draw
+  flush. Only successful BeginScene drains +900; hold the payload through
+  node recycling and count decrement. Destruction (E74D40) instead walks
+  and releases the whole list. C++14/17 scene tests passed /Od and /O2
+  including failed frames, shared references, ordered release and reuse.
+* Win32 COFF: all 15 PC E6FBB0 calls now reach one ret 8 implementation;
+  14 cache-only and E80847 with D3DTS_WORLD. The matrices use B71A40 and
+  a shared NiPoint3 at 011F474C. E6C780 stores right/up, not position/
+  direction. Rotate the pair after state slot 12. E6FDA0 instead normalizes
+  before conversion, submits four indexed matrices for <=4 bones, and
+  returns with ret 12. Keep E6FE30 first-pass bone calculation unresolved.
+  Slot 11 selects vertex blend. Native state uses its cache, not the legacy
+  table. Tested /Od and /O2 through the error shader and recorded device:
+  nonzero camera origin, batch gate, scale, existing palette, failed
+  submission, legacy callback ordering, retries and release. No live draw.
+* Rebuilt 19 units. Strict 3,020 objects vs vap391: 105,764 -> 105,730
+  unresolved, 131,829 -> 131,782 mentions; zero duplicates, no new or
+  increased names. Six-step startup 259 -> 257 (FlushQueuedDraws and
+  DropPresentedTargets). CRT 10,926/6,925/4,001 and 212 descriptor checks
+  passed; Gamebryo 16 remains 0/0. Rebuilt BSShader (10/106 members);
+  BSShader/Bethesda 8/8+16 now 3,247/5,006/4,865. Each lost 19 names
+  and gained one shared SetModelTransform, supplied by renderer.obj in
+  the game. All 255 Bethesda subsets duplicate-free. No executable yet.
+  Next: renderer slots 95-97; E74120 precache and device reset remain.
+  Link log SHA256: a8b083b168f1f1b157be371941e7bc587ad19c467cc85f6cb278a5a1530e906e.

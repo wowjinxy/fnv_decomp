@@ -139,6 +139,8 @@ IDirect3DDevice9* ActiveProgramDevice() noexcept
 
 void _NiFree_00aa10f0(void*);
 #if defined(_M_IX86)
+#include "fnv_win32_world.inl"
+
 void NiDX9LightManager::SetState(unsigned id, unsigned value)
 {
     // Only the native renderer publishes this binding. Never index a
@@ -251,6 +253,7 @@ NiDX9Renderer::NiDX9Renderer(const FnvStartup::DeviceRequest& request,
     // selector before the legacy texture and vertex-buffer consumers run.
     if (device.isEx)
         DAT_0126f0d0 = true;
+    FnvPresentedTargets::Initialize(_undescribed_8CC);
     FnvRendererShaders::Initialize(reinterpret_cast<GraphicsRenderer*>(this));
 #endif
     m_nativeDevice->api->AddRef();
@@ -319,6 +322,7 @@ NiDX9Renderer::~NiDX9Renderer()
 #if defined(_M_IX86)
     // E76004/E76011 also run when the renderer failed partway through Create.
     FnvTextures::RestoreDefaultLoader();
+    FnvPresentedTargets::Destroy(_undescribed_8CC);
 #endif
     delete m_nativeDevice;
 }
@@ -449,6 +453,9 @@ bool NiDX9Renderer::InitializeDefaultView()
     if (!target)
         return false;
     auto& view = m_nativeDevice->defaultView;
+#if defined(_M_IX86)
+    FnvWorld::ResetCamera(*this);
+#endif
     if (!FnvStartup::InitializeDX9DefaultView(*pD3DDevice, target->GetWidth(), target->GetHeight(), view))
         return false;
     std::memcpy(kD3DView, view.view.m, sizeof(kD3DView));

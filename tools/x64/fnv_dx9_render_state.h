@@ -169,6 +169,29 @@ public:
         slot.current = value;
         slot.known = true;
     }
+
+    // E88690 indexes the five entries at +0x0C by the low word. Do not
+    // interpret unrelated fields beyond the table as blend modes.
+    void SetVertexBlendCount(unsigned count) noexcept
+    {
+        constexpr std::array<DWORD, 5> modes = {
+            D3DVBF_DISABLE, D3DVBF_1WEIGHTS, D3DVBF_1WEIGHTS, D3DVBF_2WEIGHTS, D3DVBF_3WEIGHTS
+        };
+        const auto index = static_cast<unsigned short>(count);
+        if (index < modes.size())
+            SetLightState(D3DRS_VERTEXBLEND, modes[index]);
+    }
+
+    // E88AB0 only sets +0x10F4. The other override (+0x10F5) is set by
+    // SetNonUnitScale; neither is the mirrored-culling selector (+0xF4).
+    void SetForceNormalizeNormals(bool force) noexcept { m_forceNormalizeNormals = force; }
+
+    void SetNormalizeNormals(float scale) noexcept
+    {
+        // E879E0: both endpoints count as unit scale; unordered does not.
+        const bool unit = scale >= 0.99f && scale <= 1.01f;
+        SetLightState(D3DRS_NORMALIZENORMALS, !unit || m_nonUnitScale || m_forceNormalizeNormals);
+    }
 #endif
 
     // 0x00e887d0: this paired operation ignores the generic save/lock flags.
@@ -266,6 +289,9 @@ private:
     std::array<std::array<Value, D3DSAMP_DMAPOFFSET + 1>, 16> m_samplers{};
     bool m_mirrored = false;
     bool m_nonUnitScale = false;
+#if defined(_M_IX86)
+    bool m_forceNormalizeNormals = false;
+#endif
 };
 
 }

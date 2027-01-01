@@ -59,6 +59,15 @@ def shader_unit():
         method(shader, 'unsigned int NiD3DShader::IsRendererActive()'),
         definition((native / 'fnv_native_scene_stream.cpp').read_text(), 'NiTransform::NiTransform()'),
         'NiBound::NiBound() = default;',
+        '#include "fnv_dx9_render_state.h"',
+        'namespace FnvStartup { static NiDX9Renderer* shaderServiceRenderer; }',
+        'NiPoint3 DAT_011f474c;',
+        method(source(CONSOLE + 'nid3dshaderconstantmap.cpp'), 'void BuildTransformMatrix('),
+        '#include "fnv_win32_world.inl"',
+        shader[shader.index('struct RenderState\n'):shader.index('namespace fnv_00e811d0 {')],
+        # A new bone palette is only needed on pass zero for skinned
+        # geometry. These tests check unskinned and existing palettes.
+        'void RenderState::NiDX9Renderer_CalculateBoneMatrices(void*, void*, int, int, int) { std::abort(); }',
         '#include "error_shader_smoke.inl"',
     ])
 

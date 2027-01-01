@@ -1,5 +1,15 @@
 // Included with the renderer port, after the Windows and D3D9 SDK headers.
 #include "fnv_device_notifications.h"
+#if defined(_M_IX86)
+#include "fnv_win32_light_manager.h"
+#include "fnv_win32_presented_targets.h"
+static_assert(offsetof(NiDX9Renderer, _undescribed_8CC) + FnvPresentedTargets::Offset == 0x900);
+
+void NiDX9Renderer::DropPresentedTargets()
+{
+    FnvPresentedTargets::Drop(FnvPresentedTargets::Get(_undescribed_8CC));
+}
+#endif
 
 struct FnvStartup::RendererNotifications {
     DeviceNotifications<ResetDeviceCallback> reset;
@@ -75,7 +85,11 @@ bool NiDX9Renderer::BeginScene()
     if (!HandleDeviceLost())
         return true;
     PerformPrecache();
+#if defined(_M_IX86)
+    pLightManager->ClearActive(); // E74F5C -> E8B560
+#else
     FlushQueuedDraws();
+#endif
     if (FAILED(pD3DDevice->BeginScene()))
         return false;
     DropPresentedTargets();

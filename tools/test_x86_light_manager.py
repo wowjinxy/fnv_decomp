@@ -1,4 +1,4 @@
-"""Check the Win32 light lifecycle with a recording D3D9 device, not a draw test."""
+"""Check Win32 lighting and transform states with a recording D3D9 device, not a draw test."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -52,7 +52,9 @@ def run():
 
 SETUP = r'''
 #include <cassert>
+#include <cmath>
 #include <cstring>
+#include <limits>
 #include "fnv_dx9_render_state.h"
 #include "fnv_native_pointer_pool.inl"
 #include "fnv_native_nirtti.inl"
@@ -112,6 +114,64 @@ template<class T> struct Packet {
         return p;
     }
 };
+
+static void checkTransformStates(IDirect3DDevice9& dev)
+{
+    using State = FnvStartup::DX9RenderState;
+    static_assert(sizeof(State) == 0x1c68); // unchanged native Win32 cache
+    State state(dev);
+    const auto before = calls;
+    const auto blend = D3DRS_VERTEXBLEND;
+    const auto normal = D3DRS_NORMALIZENORMALS;
+    state.SetVertexBlendCount(0);
+    assert(calls == before + 1 && values[blend] == D3DVBF_DISABLE);
+    state.SetVertexBlendCount(1);
+    assert(calls == before + 2 && values[blend] == D3DVBF_1WEIGHTS);
+    state.SetVertexBlendCount(2);
+    assert(calls == before + 2 && values[blend] == D3DVBF_1WEIGHTS);
+    state.SetVertexBlendCount(0x10003);
+    assert(calls == before + 3 && values[blend] == D3DVBF_2WEIGHTS);
+    fail = true;
+    state.SetVertexBlendCount(4);
+    fail = false;
+    assert(calls == before + 4 && values[blend] == D3DVBF_3WEIGHTS);
+    state.SetVertexBlendCount(4);
+    state.SetVertexBlendCount(5);
+    assert(calls == before + 4 && values[blend] == D3DVBF_3WEIGHTS);
+    DWORD cached;
+    assert(state.ReadState(blend, cached) && cached == D3DVBF_3WEIGHTS);
+    assert(state.SetState(blend, D3DVBF_DISABLE, true, true) == S_OK);
+    state.SetVertexBlendCount(1);
+    assert(calls == before + 5 && values[blend] == D3DVBF_DISABLE);
+    assert(state.RestoreState(blend) == S_OK && values[blend] == D3DVBF_3WEIGHTS);
+
+    auto submissions = calls;
+    const auto normalize = [&](float scale, DWORD expected, bool changed) {
+        state.SetNormalizeNormals(scale);
+        submissions += changed;
+        assert(calls == submissions && values[normal] == expected);
+        assert(state.ReadState(normal, cached) && cached == expected);
+    };
+    state.SetMirrored(true);
+    normalize(0.99f, false, true);
+    normalize(1.01f, false, false);
+    normalize(std::nextafter(0.99f, 0.f), true, true);
+    normalize(std::nextafter(1.01f, 2.f), true, false);
+    normalize(1.f, false, true);
+    fail = true;
+    normalize(std::numeric_limits<float>::quiet_NaN(), true, true);
+    fail = false;
+    normalize(-1.f, true, false);
+    normalize(1.f, false, true);
+    state.SetForceNormalizeNormals(true);
+    assert(calls == submissions && !values[normal]);
+    normalize(1.f, true, true);
+    state.SetNonUnitScale(true);
+    state.SetForceNormalizeNormals(false);
+    normalize(1.f, true, false);
+    state.SetNonUnitScale(false);
+    normalize(1.f, false, true);
+}
 
 int main()
 {
@@ -242,6 +302,7 @@ int main()
     delete m;
     assert(changes == 21 && !refs);
     for (auto& link : chain) assert(!link.light->m_pMaterialData);
+    checkTransformStates(*dev);
 }
 '''
 
