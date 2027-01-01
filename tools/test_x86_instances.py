@@ -1,4 +1,5 @@
 """Win32 BD9120 / BD9150: dynamic stage count, allocation and ownership."""
+from build_x64 import ROOT
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_instances import DX9, SHADER, STAGE_READS
@@ -14,8 +15,10 @@ def run():
     setter = method(source(DX9 + 'nid3dpass.cpp'), 'void __cdecl NiD3DPass_SetMaxTextureBlendStages(')
     start = batch.index('    if (pInstanceRenderer)\n')
     drop_batch = batch[start:batch.index('    for (unsigned int i = 0; i < 13;', start)]
-    start = accumulator.index('    if (m_p170)\n')
-    drop_accum = accumulator[start:accumulator.index('\n    }', start) + 6]
+    assert '#include "fnv_win32_accumulator_lifetime.inl"' in accumulator
+    lifetime = (ROOT / 'tools/x64/fnv_win32_accumulator_lifetime.inl').read_text()
+    start = lifetime.index('    delete pInstanceRenderer;')
+    drop_accum = lifetime[start:lifetime.index('    delete pBatchRenderer[0];', start)]
     check('instance_rendering', '\n'.join([
         SETUP, setter, 'void Batch::Drop() {', drop_batch, '}',
         'void Accumulator::Drop() {', drop_accum, '}', TEST
@@ -48,7 +51,7 @@ void MemoryManager::Deallocate(void* p) {
     ++frees;
 }
 struct Batch { BSInstanceRendering* pInstanceRenderer; void Drop(); };
-struct Accumulator { BSInstanceRendering* m_p170; void Drop(); };
+struct Accumulator { BSInstanceRendering* pInstanceRenderer; void Drop(); };
 '''
 
 
@@ -75,7 +78,7 @@ int main() {
                 if (path == 0) {
                     Accumulator a{instance};
                     a.Drop(); a.Drop();
-                    assert(!a.m_p170);
+                    assert(!a.pInstanceRenderer);
                 } else {
                     Batch b{instance};
                     b.Drop(); b.Drop();

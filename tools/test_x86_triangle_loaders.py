@@ -29,6 +29,15 @@ struct NiTriBasedGeomData : NiObject {
     virtual void GetTriangleIndices(U, U*, U*, U*);
     virtual void GetStripData(U*, const U**, const U**, unsigned*);
 };
+struct NiTriBasedGeom {
+    NiObject* model;
+    NiObject* GetModelData() { return model; }
+    U GetActiveTriangleCount();
+};
+struct ActiveData : NiTriBasedGeomData {
+    U active;
+    U GetNumTriangles() override { return active; }
+};
 struct NiTriShapeData : NiTriBasedGeomData {
     unsigned m_uiTriListLength;
     U* m_pusTriList;
@@ -49,6 +58,8 @@ struct NiTriStripsData : NiTriBasedGeomData {
 };
 ''',
         base[base.index('NiTriBasedGeomData::NiTriBasedGeomData()'):base.index('struct FakeBinaryStream')],
+        method(source('src/fallout_shared/bgsdecalmanager.cpp'),
+               'unsigned short NiTriBasedGeom::GetActiveTriangleCount('),
         method(shape, 'void __fastcall NiTriShapeData_GetTriangleIndices('),
         method(strips, 'void __fastcall GetTriangleStripIndices('),
         method(source(MAIN + 'nitristripsdata_o2_nood_variant.cpp'),
@@ -65,6 +76,15 @@ __declspec(noinline) void triangle(NiTriBasedGeomData* data, U i, U a, U b, U c)
     assert(x == a && y == b && z == c);
 }
 int main() {
+    ActiveData active;
+    active.m_usTriangles = 3;
+    NiTriBasedGeom geometry{&active};
+    active.active = 1000;
+    assert(!(geometry.GetActiveTriangleCount() > 1000));
+    active.active = 1001;
+    assert(geometry.GetActiveTriangleCount() > 1000);
+    active.active = 65535;
+    assert(geometry.GetActiveTriangleCount() * 3 == 196605);
     NiObject* (*loaders[])() = {NiTriShapeData_CreateObject, NiTriStripsData_CreateObject};
     auto list = static_cast<NiTriShapeData*>(loaders[0]());
     auto strip = static_cast<NiTriStripsData*>(loaders[1]());

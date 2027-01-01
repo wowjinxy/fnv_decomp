@@ -12,7 +12,7 @@ def run():
     cl, env = find_msvc('x86')
     text = unit('src/bsshader/bsshaderaccumulator.cpp')
     start = text.index('#include "fnv_win32_shader_map.h"')
-    end = text.index('namespace fnv_00b656e0 {', start)
+    end = text.index('// End accumulator room-map destruction.', start)
     code = r'''
 #include <cassert>
 #include "NiTPointerMap.h"

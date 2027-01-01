@@ -22,6 +22,9 @@ def accumulator(text, path):
     void vfa0() override; // ClearSharedMap
     virtual void FinishAccumulatingPreResolveDepth();
     virtual void FinishAccumulatingPostResolveDepth();
+    // 010AE0A8 -> D070A0: no operation, callee discards eight bytes.
+    // The source types and name are unknown; preserve the Win32 ABI.
+    virtual void vfb0(unsigned, unsigned) {}
 ''')
         return edit(text, '    BSOcclusionQuery** ppOcclusionQuery;', '    RenderQuery** ppOcclusionQuery;')
     if path == MANAGER:
@@ -164,3 +167,38 @@ void __cdecl BSShaderManager_SetAccumulator(NiRefObject* value)
     else:
         return text
     return HEADER + text
+
+
+def accumulator_lifetime(text, path):
+    if path == 'include/BSShaderAccumulator.h':
+        text = edit(text, '#include "NiColorA.h"', '#include "NiColorA.h"\n#include "fnv_win32_accumulator_members.h"')
+        # B6610A initializes each sun query before the list members. In
+        # particular, only the one-byte pending flag is written at +4.
+        text = edit(text, '    struct RenderQueryState\n    {\n', '''    struct RenderQueryState
+    {
+        RenderQueryState() : m_pRenderQuery(nullptr), m_bQueryPending(false),
+            m_fQueryValue(0), m_uiQueryFlags(0), m_uiQueryResult(0) {}
+''')
+        text = block(text, '    struct BSTPersistentList_NiTPointerAllocator_unsigned_int__NiGeometry___\n',
+                     '    struct BSShaderProperty__RenderPass\n', '')
+        text = edit(text, 'BSTPersistentList_NiTPointerAllocator_unsigned_int__NiGeometry___ pRendered',
+                    'FnvAccumulator::GeometryCache pRendered', 2)
+        text = edit(text, 'NiTPointerList<NiGeometry*> pVolumetricFogGeometry;',
+                    'FnvAccumulator::BorrowedList<NiGeometry> pVolumetricFogGeometry;')
+        text = edit(text, 'NiTPointerList<ReferenceVolume*> ReferenceVolumeList;',
+                    'FnvAccumulator::BorrowedList<ReferenceVolume> ReferenceVolumeList;')
+        text = edit(text, 'BSShaderProperty__RenderPass kAlphaRenderPass;', 'FnvAccumulator::AlphaPass kAlphaRenderPass;')
+        return edit(text, 'NiCriticalSection BSCPSharedCrit;', 'FnvAccumulator::RoomLock BSCPSharedCrit;')
+    if path != SHADER + 'bsshaderaccumulator.cpp':
+        return text
+    text = block(text, 'namespace fnv_00b656e0 {\n', 'namespace fnv_00b65c60 {',
+                 '// End accumulator room-map destruction.\n\n')
+    text = block(text, 'struct LocalCriticalSection\n', '#include <cstring>\ntemplate <>\ninline NiTMapBase',
+                 'void* __cdecl _NiMalloc_00aa1070(unsigned);\n')
+    text = block(text, 'struct FUN_00b660d0 : NiAlphaProperty\n',
+                 'void __cdecl BSShaderAccumulator_FinishAccumulating_Interface(',
+                 '#include "fnv_win32_accumulator_lifetime.inl"\n\n')
+    text = edit(text, 'struct RenderQueryVolume\n{', 'class ReferenceVolume\n{\npublic:')
+    text = edit(text, 'RenderQueryVolume', 'ReferenceVolume', 3)
+    return ('#define FNV_X86_POINTER_DEFAULT\n#define FNV_X86_POINTER_DTOR\n'
+            '#define FNV_X86_POINTER_ASSIGN\n' + text)

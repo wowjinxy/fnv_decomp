@@ -11,8 +11,8 @@ def run():
     destroy = text.index('#include "fnv_win32_shader_map.h"')
     create = text.index('template <>\ninline NiTMapBase<NiTPointerAllocator<unsigned int>, NiAVObject*, bool>::NiTMapBase(')
     check('room_map', '\n'.join([
-        PRELUDE, text[destroy:text.index('namespace fnv_00b656e0 {', destroy)],
-        text[create:text.index('struct FUN_00b660d0 :', create)], TEST,
+        PRELUDE, text[destroy:text.index('// End accumulator room-map destruction.', destroy)],
+        text[create:text.index('#include "fnv_win32_accumulator_lifetime.inl"', create)], TEST,
     ]))
 
 

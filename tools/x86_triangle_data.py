@@ -143,6 +143,35 @@ DISPATCH = '''
 
 
 def triangle_loaders(text, path):
+    callers = {
+        'src/fallout_shared/bgsdecalmanager.cpp': ('p4',),
+        'src/fallout_shared/bgssceneinfo.cpp': ('data',),
+        'src/fallout_shared/tempeffects/bstempeffectsimpledecal.cpp': ('aMesh', 'data'),
+    }
+    if path in callers:
+        if path.endswith('/bgsdecalmanager.cpp'):
+            text = block(text, '// Distinct original implementations share reconstructed identifiers.\n',
+                         '// fallout_shared/bgsdecalmanager.cpp:', '')
+            text = block(text, '// Calls GetModelData and invokes the triangle data normal operation.',
+                         'namespace fnv_004a2c00 {', '''// @fnv 0x004a1ff0
+// GetModelData (005495F0) then slot A8; all four callers zero-extend AX.
+unsigned short NiTriBasedGeom::GetActiveTriangleCount()
+{
+    return static_cast<NiTriBasedGeomData*>(GetModelData())->GetNumTriangles();
+}
+
+''')
+        text = edit(text, '    unsigned short FUN_004a1ff0();\n', '', len(callers[path]))
+        for receiver in callers[path]:
+            text = edit(text, receiver + '->FUN_004a1ff0()',
+                        f'reinterpret_cast<NiTriBasedGeom*>({receiver})->GetActiveTriangleCount()')
+        if path.endswith('/bgssceneinfo.cpp'):
+            # Keep the unit's existing NiNode tag (and thus its Win32 symbols).
+            return edit(text, 'struct NiNode;\n', 'struct NiNode;\n#include "NiTriBasedGeom.h"\n')
+        return '#include "NiTriBasedGeom.h"\n' + text
+    if path == 'include/NiTriBasedGeom.h':
+        return edit(text, '    unsigned short GetTriangleCount();',
+                    '    unsigned short GetTriangleCount();\n    unsigned short GetActiveTriangleCount();')
     if path == 'src/generated/global_object_initializers_o2.cpp':
         return ('#include "NiTriShapeData.h"\n#include "NiTriStripsData.h"\n'
                 '#include "NiScreenElementsData.h"\n' + text + '''

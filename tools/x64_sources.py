@@ -143,7 +143,7 @@ from x86_impact_history import impact_history
 from x86_nav_render import nav_render
 from x86_menu_background import menu_background
 from x86_canopy import canopy
-from x86_accumulator import accumulator
+from x86_accumulator import accumulator, accumulator_lifetime
 from x86_instances import instance_rendering
 from x86_shader_callbacks import shader_callbacks
 from x86_shader_locks import shader_locks
@@ -2238,6 +2238,7 @@ def port_source(source, relative, arch='x64'):
         result = material_color_loader(result, relative)
         result = extra_controllers(result, relative)
         result = instance_rendering(result, relative)
+        result = accumulator_lifetime(result, relative)
         result = transform_controller(result, relative)
         result = uv_controller(result, relative)
         result = uv_data(result, relative)

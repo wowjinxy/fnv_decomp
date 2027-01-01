@@ -18756,3 +18756,35 @@ the topic-info, topic and quest field reads on DialogueItem.
   combinations duplicate-free. No game executable. Next: verify the
   remaining +B0 slot and member lifetimes before connecting B660D0.
   Link log SHA256: 193ce4c1ac5addda50bc5c74b75d96c39dc075d1a70a506c0752be09d9d50871.
+
+### 2026-12-31: Win32 shader accumulator lifetime and active triangle counts (vap371)
+
+* Replaced the unrelated B660D0/B656E0 local class views with the
+  0x280 BSShaderAccumulator. PC table 010ADFF8 + B0 -> D070A0 is a
+  real ret 8; retain the ABI only, not a speculative semantic name.
+  Construct the alpha pass, map, lock, instance, batches and query array;
+  release query owners separately from borrowed entries. Return cached
+  nodes without freeing the geometry. The final build writes only one
+  byte at query +4, leaving +5..7 alone (unlike trial vap370).
+* PC 4A1FF0 calls 5495F0 then slot A8. Four sites (4A1E5A, 4A88AA,
+  68CC8B, 68D2D5) zero-extend AX. Replaced four placeholder imports
+  and the misleading normals method with the active triangle count.
+  Among the 30 other objects rebuilt alongside 0123, common code bytes
+  matched; only these four call targets changed excluding string labels.
+  The old generic RefPtr destructor also exists in other units; its
+  differing local type definitions remain a separate ownership concern.
+* /Od and /O2: lifetime, manager, instance, room map, shader maps,
+  callbacks and triangle loaders passed. The lifetime fixture records
+  heap, renderer and query boundaries; this does not exercise a GPU.
+  All 10,926 CRT owners, 6,925 registrations and 4,001 startup values
+  checked. All 14 standalone Gamebryo providers linked (0/0).
+* Strict vs vap369, 3,020 inputs: 106,536 unresolved (-16), 133,783
+  mentions (-20), no additions or increases, zero duplicates. Depth-6
+  startup blockers 301 -> 300: only the accumulator constructor left
+  the list. No game executable. Rebuilt BSShader (106 members); 3,269
+  unresolved, 8/22 probes 5,028/4,921. Each lost 20 names and gained
+  10 real accumulator base/dispatch references supplied in the full
+  link by units 1392/1395/1573/2756/2926. All 255 combinations have
+  zero duplicates. Next: check the 16 C32D80 factory calls in 2766
+  against the particle controller hierarchy before changing receivers.
+  Link log SHA256: dfafa106ab02c630b78a223f1e7edd145883623c383d52e0ff272735ada70fec.

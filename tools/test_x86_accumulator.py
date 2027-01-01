@@ -39,8 +39,8 @@ static unsigned created, released;
 class BSShaderAccumulator final : public NiRefObject {
 public:
     BSShaderAccumulator() = default;
-    // Only stand in for the still-unlinked constructor. Exercise the generated
-    // array allocation, assignment, borrowing, reset and teardown below.
+    // Isolate the manager's array allocation, assignment, borrowing and reset.
+    // test_x86_accumulator_lifetime exercises the production constructor.
     BSShaderAccumulator(BSShaderManager::Mode mode, unsigned batches, unsigned passes) {
         assert(mode == 99 && batches == 1 && passes == 759);
         number = ++created;
