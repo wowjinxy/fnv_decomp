@@ -18714,3 +18714,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   is outside all 22 archives. Next: establish B660D0 base and member
   lifetimes before defining the enum constructor. No game executable.
   Link log SHA256: 3e35a914ffc5cef01e02d149ef0e7198a283467af27311fe65350fd602d99efa.
+
+### 2026-12-31: Win32 accumulator room-sharing policies (vap368)
+
+* PC 010ADFF8 slots +9C/+A0 implement AddShared (B63B10) and
+  ClearSharedMap (B63B60) on the +1B4 map under the native +200 lock.
+  B63170 checks presence, not truth; A5D320 only inserts on a miss.
+  Room vtables 010ADFBC and 010ADFD8 share scalar hash/equality/set/clear
+  policies. E72E50/43A010 and B63DF0 acquire/recycle 12-byte pointer
+  pool slots. Borrow key objects and clear the payload byte on release.
+* Rebuilt 123/1547/2756. Verified the four retired local definitions had
+  no external users. /Od and /O2 tests cover the production map with
+  real lock and node pool, collisions, false entries, concurrent insert,
+  release, reuse and separate instrumentation of callback/free order.
+  Test fixture supplies containing fields, not the accumulator lifetime.
+* Strict vs vap367: 3,020 inputs; 106,553 unresolved (-6, none added
+  or increased), 133,804 mentions (-7, including one memset reference),
+  zero duplicates. Same 301 startup blockers. CRT and 14-provider base
+  passed; rebuilt BSShader, 8/22 totals 5,038/4,931 (-6 each), no
+  duplicates across 255 combinations. No game executable. Next: connect
+  B63F10 and B63070 to the verified virtual slots ahead of B660D0.
+  Link log SHA256: 4aff4fe373cd1f12fd7e2b800071e4427a6077f29427e1c6d6678317135f05e6.

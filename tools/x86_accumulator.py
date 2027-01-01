@@ -16,7 +16,9 @@ def accumulator(text, path):
         # Every PC allocation of the 0x280-byte class goes to 00AA13E0;
         # let NiMemObject supply both allocation and sized unwind delete.
         text = block(text, '    static void* __cdecl operator new(size_t uiSize);',
-                     '    void ClearActivePasses();', '')
+                     '    void ClearActivePasses();', '''    bool vf9c(unsigned object) override; // AddShared
+    void vfa0() override; // ClearSharedMap
+''')
         return edit(text, '    BSOcclusionQuery** ppOcclusionQuery;', '    RenderQuery** ppOcclusionQuery;')
     if path == MANAGER:
         text = '#define FNV_X86_POINTER_DEFAULT\n' + text
