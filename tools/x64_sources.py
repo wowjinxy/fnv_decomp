@@ -154,6 +154,7 @@ from x86_particle_loaders import particle_loaders
 from x86_particle_float import particle_float
 from x86_time_slots import time_slots
 from x86_startup_loaders import startup_loaders
+from x86_persistent_textures import persistent_textures
 from x86_startup_constructors import startup_constructors
 from x86_shader_map_names import shader_map_names
 from x86_keyframe_manager import keyframe_manager
@@ -2270,6 +2271,7 @@ def port_source(source, relative, arch='x64'):
             result = edit_pixel_loader(result, 'FUN_00a64900("NiPixelData", CreateSpawnedPixelData);',
                                       'NiStream::RegisterObjectLoader("NiPixelData", CreateSpawnedPixelData);')
         result = startup_loaders(result, relative)
+        result = persistent_textures(result, relative)
         result = startup_constructors(result, relative)
         result = shader_map_names(result, relative)
         result = keyframe_manager(result, relative)

@@ -8,6 +8,7 @@
 #include "NiViewerStrings.h"
 #include <cstddef>
 static_assert(offsetof(NiSourceTexture, m_kPlatformFilename) == 0x34);
+static_assert(offsetof(NiSourceTexture, m_pFile) == 0x44);
 #endif
 #include "fnv_native_stream_bytes.h"
 #include <memory>
@@ -163,7 +164,19 @@ void NiSourceTexture::Unk_23() // PC 0x00a60090: upload on renderer data marked 
 {
     if (m_pkRendererData && (m_pkRendererData->DegradePriorityRange[3] == 2 ||
                             m_pkRendererData->DegradePriorityRange[3] == 3))
+    {
+#if defined(_M_IX86)
+        m_pFile = NiFile::GetFile(GetPath().m_kHandle, NiFile::READ_ONLY, 0x8000);
+        if (!m_pFile)
+            return;
+#endif
         m_pkRendererData->ReloadFromSource(*this);
+#if defined(_M_IX86)
+        // The callback can consume the file (LoadPixelDataFromFile takes ownership).
+        delete m_pFile;
+        m_pFile = nullptr;
+#endif
+    }
 }
 void NiSourceTexture::Unk_24() // PC 0x00a60100: upload when the asynchronous decode finishes
 {

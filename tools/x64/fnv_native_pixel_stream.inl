@@ -64,6 +64,13 @@ void WritePixelFormat(NiStream& stream, const NiPixelFormat& format)
 }
 }
 
+#if defined(_M_IX86)
+// A7CED0 / A7D1A0: persistent renderer data uses the same pixel format
+// codec as NiPixelData. Keep the pointer ABI of the existing callers.
+void NiPixelFormat::LoadBinary(NiStream* stream) { ReadPixelFormat(*stream, *this); }
+void NiPixelFormat::SaveBinary(NiStream* stream) { WritePixelFormat(*stream, *this); }
+#endif
+
 unsigned NiPixelData::CalculateMipmapLevels(unsigned width, unsigned height)
 {
     if (!width || !height)

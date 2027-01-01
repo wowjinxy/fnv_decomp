@@ -83,6 +83,12 @@ void NiTexture::SetRendererData(RendererData* data)
 }
 
 NiTexture::RendererData::~RendererData() = default;
+#if defined(_M_IX86)
+void NiTexture::RendererData::ReloadFromSource(NiSourceTexture&) {} // 0x00a89af0
+void NiTexture::RendererData::FinishSourceLoad(NiSourceTexture&) {} // 0x00a89af0
+void* NiTexture::RendererData::vf37() { return nullptr; } // 0x00e7cd40
+#else
 void NiTexture::RendererData::vf35() {} // 0x00a89af0, shared renderer-data base hook
 void NiTexture::RendererData::ReloadFromSource(NiSourceTexture&) {} // 0x00a89af0
 void* NiTexture::RendererData::FinishSourceLoad(NiSourceTexture&) { return nullptr; } // 0x00e7cd40
+#endif

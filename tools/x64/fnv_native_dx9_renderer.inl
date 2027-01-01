@@ -6,6 +6,7 @@
 #include "fnv_win32_registered_shaders.h"
 #include "fnv_win32_geometry_manager.h"
 #include "fnv_win32_light_manager.h"
+#include "fnv_win32_texture_loaders.h"
 static_assert(offsetof(NiDX9Renderer, pRenderState) == 0x8b8);
 static_assert(offsetof(NiDX9Renderer, pLightManager) == 0x8c8);
 
@@ -314,6 +315,10 @@ NiDX9Renderer::~NiDX9Renderer()
     pDefaultRenderTargetGroup->DecRefCount();
     pD3DDevice->Release();
     m_nativeDevice->api->Release();
+#if defined(_M_IX86)
+    // E76004/E76011 also run when the renderer failed partway through Create.
+    FnvTextures::RestoreDefaultLoader();
+#endif
     delete m_nativeDevice;
 }
 
@@ -335,8 +340,14 @@ NiDX9Renderer* FnvStartup::FinishRendererResources(const DeviceRequest& request,
     renderer->pCurrentRenderTargetGroup = &group;
     const bool viewReady = renderer->InitializeDefaultView();
     renderer->pCurrentRenderTargetGroup = nullptr;
-    if (!viewReady || !renderer->CreateErrorShader() || !renderer->RegisterPersistentTextureLoader())
+    if (!viewReady || !renderer->CreateErrorShader())
         return nullptr;
+#if defined(_M_IX86)
+    FnvTextures::RegisterDX9Loader(); // E762CF: only after successful creation
+#else
+    if (!renderer->RegisterPersistentTextureLoader())
+        return nullptr;
+#endif
     return renderer.release(); // only Renderer_Init publishes it
 }
 

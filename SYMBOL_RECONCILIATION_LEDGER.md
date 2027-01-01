@@ -19196,3 +19196,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   Full link still fails. Next: E76210 persistent texture loader registration
   after renderer creation, E916D0 factory; E909E0/E90A50 error shader.
   Link log SHA256: c4f8bf47e05c8ec3a9eb275ef0c542e5ab80b262e105b55c83208ea60e6c9346.
+
+### 2027-01-01: Win32 persistent texture loaders and renderer ownership (vap386)
+
+* A982D0 / E916D0 create 0x94-byte generic and DX9 texture data using
+  NiMemObject, not a private BSFadeNode or retail vtable. FB63F0 / FC7620
+  register the native RTTI chain. E762CF installs the renderer factory
+  after error shader creation, E76004 / A98460 restore the default.
+* Both 40-slot tables use E917E0 for binary input. A98090 aligns each
+  face before multiplying. DX9 exposes generic RTTI for serialization
+  but keeps its narrower E91790 equality test and E91A90 viewer label.
+  A60090 opens GetPath() read-only, dispatches at +8C and releases
+  only a file not consumed by the callback; A60100 dispatches at +90.
+  Checked emitted slot offsets, field +44 and both ret 4 methods.
+* /Od and /O2: 256 deferred state values, file failure and transfer;
+  actual NiStream registry, allocator, palette, generic/DX9 reload,
+  two cycles, padded faces, byte-identical save/load/save, truncation,
+  zero live objects. Independent fixtures cover 20.2.0.5 and 20.2.0.6.
+  Startup loader, shader system, face texture and viewer regressions passed.
+  No live renderer or in-game startup tested.
+* Recompiled 14 units. Strict 3,020-object link vs vap385: 105,862 ->
+  105,825 unresolved (-37), 131,949 -> 131,903 mentions (-46), no new
+  names or increases, 0 duplicates. Startup 263 -> 261 (-2: A981D0
+  under BSFadeNode, RegisterPersistentTextureLoader under NiDX9Renderer).
+  CRT 10,926/6,925/4,001 and 211 descriptor/parent checks passed.
+  Standalone Gamebryo 16 providers 0/0. Rebuilt BSShader (106 objects);
+  shader / Bethesda 8 / combined 8+16 unchanged at 3,268/5,027/4,886.
+  All 255 Bethesda combinations duplicate-free. Full link still fails.
+  Next: CreateErrorShader, E909E0 construction / E90A50 initialization.
+  Link log SHA256: e58b9f39495720a440f7fea55f356667aa634ab901a5011cdd38e267d7ff6290.

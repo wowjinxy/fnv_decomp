@@ -94,6 +94,10 @@ void NiStream::ReadLinkID() { std::abort(); }
 void NiStream::WriteFixedString(const NiFixedString&) { std::abort(); }
 void ConvertLegacyPixelFormat(NiPixelFormat&, NiPixelFormat::Format, unsigned char, unsigned*) { std::abort(); }
 NiImageConverter* NiImageConverter::GetSharedImageConverter() { std::abort(); }
+#if defined(_M_IX86)
+// This in-memory renderer test never opens a deferred texture.
+NiFile* NiFile::GetFile(const char*, OpenMode, unsigned) { std::abort(); }
+#endif
 unsigned NiPersistentSrcTextureRendererData::GetWidth(unsigned) const { std::abort(); }
 unsigned NiPersistentSrcTextureRendererData::GetHeight(unsigned) const { std::abort(); }
 namespace FnvStartup { bool UploadSourceTextureOnCurrentRenderer(NiSourceTexture&) { std::abort(); } }
