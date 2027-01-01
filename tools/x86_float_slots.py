@@ -52,10 +52,10 @@ def float_slots(text, path):
                     'extern const float NiInterpController_INVALID_TIME =')
     if path == SINGLE:
         # The explicit base call at 00C1BFF3 tests AL before looking up a modifier.
-        text = edit(text, 'void __fastcall NiSingleInterpController_TargetIsRequiredType(',
-                    'bool __fastcall CheckSingleInterpTarget(')
+        text = edit(text, 'void __fastcall NiSingleInterpController_TargetIsRequiredType(NiSingleInterpController* controller)',
+                    'bool NiSingleInterpController::TargetIsRequiredType() const')
         return edit(text, '    controller->TargetIsRequired(controller->m_pkTarget);',
-                    '    return controller->TargetIsRequired(controller->m_pkTarget);')
+                    '    return TargetIsRequired(m_pkTarget);')
     if path == 'include/NiFloatInterpController.h':
         text = edit(text, '    void SetInterpolatorValue(NiInterpolator* interpolator, unsigned short index);\n', '')
         return edit(text, '    NiFloatInterpolator* CreateFadeNodeFromValue(unsigned short index);\n', '')

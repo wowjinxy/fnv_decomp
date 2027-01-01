@@ -50,6 +50,7 @@ struct NiBlendFloatInterpolator : NiBlendInterpolator {
 struct NiSingleInterpController {
     int* m_pkTarget=nullptr;
     bool answer=false;
+    virtual bool TargetIsRequiredType() const;
     virtual bool TargetIsRequired(int* t) const { assert(t==m_pkTarget); return answer; }
 };
 struct NiFloatInterpController : NiSingleInterpController {
@@ -65,7 +66,7 @@ struct NiFlipController : NiFloatInterpController {
     void UpdateFloatValue(float*) override;
     NiBlendInterpolator* GetBlendInterpolator(unsigned short,bool,bool,float,unsigned char) override;
 };
-''', method(source(SINGLE), 'bool __fastcall CheckSingleInterpTarget('),
+''', method(source(SINGLE), 'bool NiSingleInterpController::TargetIsRequiredType('),
         method(base, 'NiInterpolator* NiFloatInterpController::GetInterpolatorAtIndex('),
         method(base, 'void NiFloatInterpController::SetInterpolatorForTarget('),
         method(base, 'NiBlendInterpolator* NiFloatInterpController::GetBlendInterpolator('),
@@ -77,10 +78,10 @@ int main() {
     NiFloatInterpController base;
     NiFlipController flip;
     int target;
-    assert(!CheckSingleInterpTarget(&base));
+    assert(!base.TargetIsRequiredType());
     base.m_pkTarget=&target;
     base.answer=true;
-    assert(CheckSingleInterpTarget(&base));
+    assert(base.TargetIsRequiredType());
     auto* pose=static_cast<NiFloatInterpolator*>(base.GetInterpolatorAtIndex(65535));
     assert(pose->pose==1 && !base.ControlsTransform(pose,0));
     pose->supported=true;

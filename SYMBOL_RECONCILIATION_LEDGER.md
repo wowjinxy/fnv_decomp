@@ -18816,3 +18816,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   Gamebryo (14) 0/0, 8/22 probes unchanged at 5,028/4,921; no affected
   archive members and all 255 combinations remain duplicate-free.
   Link log SHA256: 3f0e14a4ae8f3acc04a1aaacf1326841b95cbfaf165b3255304c3521c0b89587.
+
+### 2027-01-01: Win32 time controller slots and NiStream registration (vap373)
+
+* Restored pre-display (+A8) and current-target (+B0) slots. The base
+  pre-display returns; the target predicate is pure. Preserved separate
+  AV, node and geometry checks, the morph dirty/normal flags and emitter
+  re-lookup after virtual +E8. Checked generated dispatch including 18
+  derived tables. This does not replace the local C1C280 constructor view.
+* Matched 15 NiMain/animation loader declarations to NiObject* __cdecl
+  factories and their original scopes. Verified all 15 COFF references,
+  providers and NiMemObject allocations. Two registry cycles checked 76
+  main and 71 animation keys with recording callbacks, not live game
+  construction. A98460 removes and re-registers its persistent loader.
+* Recompiled 59 Win32 units. /Od and /O2 passed time slots, lifetime,
+  float and UV slots, targets, registration, loader and modifier tests,
+  animation/IK notes, bool data and interpolation, float interpolation,
+  string palette and particle float/types. Checked 205 RTTI chains.
+* Strict 3,020-input link vs vap372: 106,358 -> 106,325 unresolved
+  (-33), 133,550 -> 133,428 mentions (-122), no added or increased
+  names, zero duplicates. Six-step startup trace 279 -> 281: 17 gone,
+  19 newly reachable constructor/table names, all already unresolved
+  at unchanged full-link counts. Next: match these constructors without
+  masking derived table dependencies. No executable or startup claim.
+  CRT owners/registrations/values 10,926/6,925/4,001 passed. Gamebryo
+  (14) 0/0, unchanged 8/22 probes 5,028/4,921, no affected archive
+  members; all 255 combinations duplicate-free.
+  Link log SHA256: a8d0709d1d1e5237be264ee05fc954b17f171cd9001733ec268efce180440c88.

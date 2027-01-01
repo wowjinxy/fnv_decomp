@@ -10,7 +10,7 @@ def run():
     sdm = source(SDM)
     for slot, factory in ((63, 'BSGrabIKNote_CreateObject'), (64, 'CreateLookIKNote')):
         assert f'NiStream::RegisterObjectLoader(s_sz{slot}, {factory});' in sdm
-        assert f'NiStream_UnregisterLoader(s_sz{slot});' in sdm
+        assert f'NiStream::UnregisterObjectLoader(s_sz{slot});' in sdm
     native = ROOT / 'tools/x64'
     for unit, name in ((UNIT, 'anim_note'), (GRAB, 'grab_ik'), (LOOK, 'look_ik')):
         assert f'#include "fnv_win32_{name}.inl"' in source(unit)

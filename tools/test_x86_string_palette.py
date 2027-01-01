@@ -8,7 +8,7 @@ from x86_string_palette import SDM, PALETTE
 def run():
     sdm = source(SDM)
     assert 'NiStream::RegisterObjectLoader(s_sz53, NiStringPalette_CreateObject);' in sdm
-    assert 'NiStream_UnregisterLoader(s_sz53);' in sdm
+    assert 'NiStream::UnregisterObjectLoader(s_sz53);' in sdm
     assert '#include "fnv_win32_string_palette.inl"' in source(PALETTE)
     native = ROOT / 'tools/x64'
     io = (native / 'fnv_native_stream_bytes.h').read_text()

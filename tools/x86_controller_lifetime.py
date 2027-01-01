@@ -38,7 +38,9 @@ NiTimeController::~NiTimeController() = default;
 
 void __fastcall FnvConstructTimeController(void* storage) noexcept
 {
-    new (storage) NiTimeController;
+    // MSVC explicit base constructor call, as in the scene factories.
+    // Slot 44 is pure; callers install their own table after this step.
+    static_cast<NiTimeController*>(storage)->NiTimeController::NiTimeController();
 }
 '''
 

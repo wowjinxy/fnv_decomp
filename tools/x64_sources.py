@@ -152,6 +152,8 @@ from x86_pass_tree import pass_tree
 from x86_pass_dispatch import pass_dispatch
 from x86_particle_loaders import particle_loaders
 from x86_particle_float import particle_float
+from x86_time_slots import time_slots
+from x86_startup_loaders import startup_loaders
 from x86_scene_basis import scene_basis
 from x86_camera_aim import camera_aim
 from x86_camera_stream import camera_stream
@@ -2244,12 +2246,14 @@ def port_source(source, relative, arch='x64'):
         result = uv_controller(result, relative)
         result = uv_data(result, relative)
         result = particle_float(result, relative)
+        result = time_slots(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader
             result = edit_pixel_loader(result, 'void __cdecl CreateSpawnedPixelData();',
                                       'NiObject* __cdecl CreateSpawnedPixelData();')
             result = edit_pixel_loader(result, 'FUN_00a64900("NiPixelData", CreateSpawnedPixelData);',
                                       'NiStream::RegisterObjectLoader("NiPixelData", CreateSpawnedPixelData);')
+        result = startup_loaders(result, relative)
     return result
 
 

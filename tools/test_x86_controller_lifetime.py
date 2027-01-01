@@ -6,7 +6,8 @@ from x86_controller_lifetime import CALLERS, TIME
 
 def run():
     unit = source(TIME)
-    body = unit[unit.index('static_assert(sizeof(NiTimeController) == 0x34);'):]
+    start = unit.index('static_assert(sizeof(NiTimeController) == 0x34);')
+    body = unit[start:unit.index('\n}', unit.index('void __fastcall FnvConstructTimeController(', start)) + 2]
     for path, args in CALLERS.items():
         s = source(path)
         assert s.count('::FnvConstructTimeController(') == len(args), path
@@ -38,12 +39,14 @@ struct NiTimeController : NiObject {
     NiPointer<NiTimeController> m_spNext;
     NiTimeController();
     ~NiTimeController() override;
+    virtual bool TargetIsRequiredType() const = 0;
 };
+struct Child : NiTimeController { bool TargetIsRequiredType() const override { return true; } };
 ''', body, r'''
 int main()
 {
     NiObject target;
-    NiTimeController other;
+    Child other;
     for (unsigned int refs=0; refs<=2; ++refs) {
         sequence = 0;
         alignas(NiTimeController) unsigned char data[0x3c];

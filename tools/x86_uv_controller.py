@@ -130,7 +130,7 @@ void NiUVController::SetTarget(NiObjectNET* target)
     NiTimeController::SetTarget(target);
 }
 
-void NiUVController::Unk_2A()
+void NiUVController::OnPreDisplay()
 {
     UpdateUVTransform();
 }

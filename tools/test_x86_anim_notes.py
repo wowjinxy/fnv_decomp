@@ -8,7 +8,7 @@ from x86_anim_notes import SDM, UNIT
 def run():
     sdm, notes = source(SDM), source(UNIT)
     assert 'NiStream::RegisterObjectLoader(s_sz62, BSAnimNotes_CreateObject);' in sdm
-    assert 'NiStream_UnregisterLoader(s_sz62);' in sdm
+    assert 'NiStream::UnregisterObjectLoader(s_sz62);' in sdm
     assert 'ResetStreamState' not in notes
     header = source('include/BSAnimNotes.h')
     body = (ROOT / 'tools/x64/fnv_win32_anim_notes.inl').read_text()

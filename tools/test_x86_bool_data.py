@@ -10,7 +10,7 @@ def run():
     sdm = source(SDM)
     for slot in ('09', '70'):
         assert f'NiStream::RegisterObjectLoader(s_sz{slot}, NiBoolData_CreateObject);' in sdm
-        assert f'NiStream_UnregisterLoader(s_sz{slot});' in sdm
+        assert f'NiStream::UnregisterObjectLoader(s_sz{slot});' in sdm
     data, owner, crt, reader = map(source, (UNIT, OWNER, CRT, READ))
     decls = source(ANIM + 'nibooldata_decls.h')
     native = ROOT / 'tools/x64'

@@ -11,7 +11,7 @@ def run():
     sdm = source(SDM)
     for slot, kind in (('10', 'NiBoolInterpolator'), ('11', 'NiBoolTimelineInterpolator')):
         assert f'NiStream::RegisterObjectLoader(s_sz{slot}, {kind}_CreateObject);' in sdm
-        assert f'NiStream_UnregisterLoader(s_sz{slot});' in sdm
+        assert f'NiStream::UnregisterObjectLoader(s_sz{slot});' in sdm
     keyed, normal, timeline, keys, owner = map(source, (KEYED, BOOL, TIMELINE, KEYS, OWNER))
     interp, base, boolean, track, ptr = [source('include/Ni' + name + '.h') for name in
         ('Interpolator', 'KeyBasedInterpolator', 'BoolInterpolator', 'BoolTimelineInterpolator', 'Pointer')]

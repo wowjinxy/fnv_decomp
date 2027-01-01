@@ -11,7 +11,7 @@ from x86_blend_weights import BLEND, EMITTER
 def run():
     sdm = source(SDM)
     assert 'NiStream::RegisterObjectLoader(s_sz30, CreateNiFloatInterpolator);' in sdm
-    assert 'NiStream_UnregisterLoader(s_sz30);' in sdm
+    assert 'NiStream::UnregisterObjectLoader(s_sz30);' in sdm
     assert '#include "fnv_win32_birth_rate.inl"' in source(RATE)
     unit, factory, keys, base, ranges, data, header = map(source, (FLOAT, FACTORY, KEY, KEYED, RANGES, FLOAT_DATA, HEADER))
     interp = source('include/NiInterpolator.h')
