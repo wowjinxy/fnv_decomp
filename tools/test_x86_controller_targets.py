@@ -4,7 +4,56 @@ from test_x86_pair_map import check
 from x86_controller_targets import ANIM, PARTICLE
 
 
+def check_properties():
+    texturing = source(ANIM + 'nitexturetransformcontroller.cpp')
+    lighting = source('src/staging/blk_00bc0000_o2.cpp')
+    predicate = method(texturing, 'bool HasControllerProperty(')
+    assert predicate == method(lighting, 'bool HasControllerProperty(')
+    assert 'TargetIsRequired(NiObjectNET* object) const = 0;' in source('include/NiSingleInterpController.h')
+    check('controller_properties', '\n'.join([r'''
+#include <cassert>
+struct NiRTTI { const NiRTTI* m_pkBaseRTTI = nullptr; };
+struct NiObjectNET {
+    const NiRTTI* type;
+    virtual const NiRTTI* GetRTTI() const { return type; }
+};
+struct NiFloatInterpController {
+    virtual bool TargetIsRequired(NiObjectNET*) const = 0;
+};
+struct NiTextureTransformController : NiFloatInterpController {
+    bool TargetIsRequired(NiObjectNET*) const override;
+};
+const NiRTTI NiTexturingProperty_ms_RTTI;
+struct NiMaterialProperty { static inline const NiRTTI ms_RTTI{}; };
+struct BSShaderPPLightingProperty { static inline const NiRTTI ms_RTTI{}; };
+''', predicate, method(texturing, 'bool NiTextureTransformController::TargetIsRequired('),
+        method(lighting, 'struct InterpDerivedBc36 :') + ';',
+        method(lighting, 'struct BSMaterialEmittanceMultController :') + ';', r'''
+int main() {
+    NiTextureTransformController a;
+    InterpDerivedBc36 b;
+    BSMaterialEmittanceMultController c;
+    NiFloatInterpController* controllers[] = {&a, &b, &c};
+    const NiRTTI* props[] = {&NiTexturingProperty_ms_RTTI, &BSShaderPPLightingProperty::ms_RTTI,
+                              &NiMaterialProperty::ms_RTTI};
+    NiObjectNET obj;
+    for (int i=0; i<3; ++i) {
+        obj.type = nullptr;
+        assert(!controllers[i]->TargetIsRequired(nullptr) && !controllers[i]->TargetIsRequired(&obj));
+        for (int j=0; j<3; ++j) {
+            obj.type = props[j];
+            assert(controllers[i]->TargetIsRequired(&obj) == (i==j));
+            const NiRTTI derived{props[j]};
+            obj.type = &derived;
+            assert(controllers[i]->TargetIsRequired(&obj) == (i==j));
+        }
+    }
+}
+''']))
+
+
 def run():
+    check_properties()
     base = source(ANIM + 'niinterpcontroller.cpp')
     single = source(ANIM + 'nisingleinterpcontroller.cpp')
     modifier = source(PARTICLE + 'nipsysmodifierctlr.cpp')

@@ -24,6 +24,8 @@ struct NiObject {
     virtual const NiRTTI* GetRTTI() const { return &ms_RTTI; }
 };
 const NiRTTI NiObject::ms_RTTI("NiObject",nullptr);
+struct NiPSysModifier : NiObject { static const NiRTTI ms_RTTI; };
+const NiRTTI NiPSysModifier::ms_RTTI("NiPSysModifier", &NiObject::ms_RTTI);
 struct NiParticlesData : NiObject { const NiRTTI* GetRTTI() const override; };
 struct NiParticleMeshesData : NiParticlesData { const NiRTTI* GetRTTI() const override; };
 struct NiPSysData : NiParticlesData {
@@ -57,6 +59,8 @@ struct SameName : NiObject {
 };
 int main() {
     using namespace FnvParticleTypes;
+    assert(airField.m_pkBaseRTTI == &field && field.m_pkBaseRTTI == &NiPSysModifier::ms_RTTI);
+    assert(gravity.m_pkBaseRTTI == &NiPSysModifier::ms_RTTI && rotation.m_pkBaseRTTI == &NiPSysModifier::ms_RTTI);
     NiParticlesData data;
     NiParticleMeshesData old;
     NiPSysData system;

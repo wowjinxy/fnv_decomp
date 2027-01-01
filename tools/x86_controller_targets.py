@@ -4,8 +4,66 @@ from x86_doors import block, edit
 ANIM = 'src/gamebryo2.2/corelibs/nianimation/'
 PARTICLE = 'src/gamebryo2.2/corelibs/niparticle/'
 
+PROPERTY_TEST = '''#include "NiObjectNET.h"
+#include "NiRTTI.h"
+namespace {
+bool HasControllerProperty(NiObjectNET* target, const NiRTTI& required)
+{
+    for (auto* type = target ? target->GetRTTI() : nullptr; type; type = type->m_pkBaseRTTI)
+        if (type == &required)
+            return true;
+    return false;
+}
+}
+'''
+
 
 def controller_targets(text, path):
+    # 01096BD4 + E8 is __purecall. Do not give unrelated descendants
+    # a common default predicate: each tests a particular property.
+    if path == 'include/NiSingleInterpController.h':
+        decl = '    virtual bool TargetIsRequired(NiObjectNET* object) const;'
+        return edit(text, decl, decl[:-1] + ' = 0;')
+    if path == 'include/NiTextureTransformController.h':
+        decl = '    virtual const char* GetControllerID() const;'
+        return edit(text, decl, decl + '\n    bool TargetIsRequired(NiObjectNET*) const override;')
+    if path == ANIM + 'nitexturetransformcontroller.cpp':
+        return PROPERTY_TEST + text + '''
+// 01098184 + E8 -> 00A4F5E0, shared with NiFlipController.
+extern const NiRTTI NiTexturingProperty_ms_RTTI;
+bool NiTextureTransformController::TargetIsRequired(NiObjectNET* target) const
+{
+    return HasControllerProperty(target, NiTexturingProperty_ms_RTTI);
+}
+'''
+    if path == ANIM + 'niflipcontroller.cpp':
+        return edit(text, 'extern NiRTTI NiTexturingProperty_ms_RTTI;',
+                    'extern const NiRTTI NiTexturingProperty_ms_RTTI;')
+    if path == 'src/generated/global_object_initializers_o2.cpp':
+        return text + '''
+// 00FB5970: 011F49A4, parent 011F4420.
+extern const NiRTTI NiTexturingProperty_ms_RTTI("NiTexturingProperty", &NiProperty::ms_RTTI);
+'''
+    if path == 'src/gamebryo2.2/corelibs/nimain/nitexturingproperty.cpp':
+        decl = 'extern GlobalObjectO2_00a7b610 NiTexturingProperty_ms_RTTI;'
+        if text.count(decl) != 2:
+            raise ValueError('Review texturing property RTTI consumers')
+        text = text.replace(decl, 'extern const NiRTTI NiTexturingProperty_ms_RTTI;')
+        text = edit(text, 'char* NiViewerStrings_NiGetViewerString_Title(char*);',
+                    'char* NiViewerStrings_NiGetViewerString_Title(const char*);')
+        return '#include "NiRTTI.h"\n' + edit(text, 'GlobalObjectO2_00a7b610* NiTexturingProperty_GetRTTI()',
+                                              'const NiRTTI* NiTexturingProperty_GetRTTI()')
+    if path == 'src/staging/blk_00bc0000_o2.cpp':
+        # 010BAA38 + E8 -> BC3260; 010BA858 + E8 -> BC3050.
+        for cls, prop in (('InterpDerivedBc36', 'BSShaderPPLightingProperty'),
+                          ('BSMaterialEmittanceMultController', 'NiMaterialProperty')):
+            start = f'struct {cls} : NiFloatInterpController\n{{\n'
+            text = edit(text, start + '};', start + f'''    bool TargetIsRequired(NiObjectNET* target) const override
+    {{
+        return HasControllerProperty(target, {prop}::ms_RTTI);
+    }}
+}};''')
+        return PROPERTY_TEST + '#include "NiMaterialProperty.h"\n' + text
     if path == 'include/NiInterpController.h':
         # MSVC groups overloads in reverse declaration order. PC 01096BD4,
         # 01096CEC and 01096694 take C strings at 47, interned handles at 48.

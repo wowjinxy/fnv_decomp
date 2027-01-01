@@ -8,4 +8,5 @@ namespace FnvParticleTypes
     extern const NiRTTI particleMeshesData;
     extern const NiRTTI systemData;
     extern const NiRTTI meshSystemData;
+    extern const NiRTTI field, airField, gravity, rotation;
 }

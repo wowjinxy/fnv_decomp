@@ -18788,3 +18788,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero duplicates. Next: check the 16 C32D80 factory calls in 2766
   against the particle controller hierarchy before changing receivers.
   Link log SHA256: dfafa106ab02c630b78a223f1e7edd145883623c383d52e0ff272735ada70fec.
+
+### 2027-01-01: Win32 particle float controller factories (vap372)
+
+* PC C32D80 initializes a 0x40 NiPSysModifierFloatCtlr, not a fade
+  node. Rehome 18 factories without changing the 53 loader identities.
+  Restore typed tables, modifier checks, pose, blending, updates, old
+  NIF data links and clone copying. Field max distance also writes the
+  square; only the three air setters clamp. Use shared RTTI for field,
+  air, rotation, gravity and texturing. Single-interpolator +E8 is pure;
+  implement the three missing descendant predicates using A4F5E0,
+  BC3260 and BC3050 and the correct, distinct property descriptors.
+* Compiled 46 x86 units. Checked 18 62-slot tables against PC factories,
+  RTTI and getter/setter offsets, plus 205 typed CRT descriptors and
+  parent links. /Od and /O2 isolated tests cover all 18 factories,
+  field guards, NaN, negative zero, update timing, clone rebinding
+  preconditions, pose, blend and NIF 0A010068 boundary. Property tests,
+  registry, binding, particle types, modifiers, factories, float slots
+  and extra controllers passed. No scene/gameplay test.
+* Strict vs vap371 (3,020 inputs): 106,358 unresolved (-178), 133,550
+  mentions (-233), 279 depth-six startup blockers (-21), no new names
+  and zero duplicates. Not a linked executable. Two existing names
+  gained 16 mentions each: new vtables inherit NiTimeController slots
+  42/44. PC A29680 is a return; A38DF0 delegates to slot 58 on single
+  interpolators. Next separate this from pure and other derived targets.
+  CRT owners/registrations/values 10,926/6,925/4,001 passed. Standalone
+  Gamebryo (14) 0/0, 8/22 probes unchanged at 5,028/4,921; no affected
+  archive members and all 255 combinations remain duplicate-free.
+  Link log SHA256: 3f0e14a4ae8f3acc04a1aaacf1326841b95cbfaf165b3255304c3521c0b89587.
