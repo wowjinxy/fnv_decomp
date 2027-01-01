@@ -32,7 +32,7 @@ def fixture():
     for path, signatures in POOL.items():
         unit = native(path)
         for signature in signatures:
-            if signature.startswith(('void BeamTextureState::Clear', 'struct RefHolder')):
+            if signature.startswith('void BeamTextureState::Clear'):
                 continue  # Clear methods already supplied; no shader constants in the stage pool.
             blocks.append(body(unit, signature))
 

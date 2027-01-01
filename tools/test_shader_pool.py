@@ -22,7 +22,7 @@ UNITS = {
     'src/gamebryo2.2/corelibs/niconsolerenderer/nid3dpass.cpp': (
         'StageReturn::StageReturn(', 'BeamStage::~BeamStage(', 'void ResetAndRegister(BeamTextureState*'),
     'src/unmapped/nitarray.cpp': (
-        'struct RefHolder\n{', 'void BeamStage::ReleaseConstant(', 'void StageReturn::ReturnToPool(',
+        'void BeamStage::ReleaseConstant(', 'void StageReturn::ReturnToPool(',
         'void BeamStage::ReturnToPool('),
 }
 
@@ -38,7 +38,7 @@ def main():
             for signature in signatures:
                 start = text.index('\n' + signature) + 1
                 stop = text.index('\n}', start) + 2
-                bodies.append(text[start:stop] + (';' if signature.startswith('struct ') else ''))
+                bodies.append(text[start:stop])
         (out / 'stage_bodies.inl').write_text('\n'.join(bodies), encoding='latin1')
         native = ROOT / 'tools/x64'
         subprocess.run([cl, '/nologo', '/MT', '/O2', '/EHsc', '/Gy', '/std:c++17',

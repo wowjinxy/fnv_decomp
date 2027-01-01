@@ -19254,3 +19254,33 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: E90850 pass / texture stage, E806C0 shader teardown, E909E0
   and E90A50 on CreateErrorShader. No x64 build or game startup tested.
   Link log SHA256: 99a38433f459276fd32fd887c9f40639c7749d117bb19fe7850cffa660079de6.
+
+### 2027-01-01: Win32 pass stage storage and shader handoff (vap388)
+
+* For E90850, connect E802B0 to the E7FB80 and E7FD20 implementations
+  on StageArray. Keep E7F850 max samplers separate from blend stages.
+  Preserve two size counters, sparse slots, temporary retain, same-slot
+  assignment, release-before-store, capacity growth, truncate before
+  copy and old array destruction via E7FCD0. Use the same typed
+  NiPointer<BeamStage>[] as the original pass constructor.
+* Unify the two BeamStage class-key spellings at the shared pass
+  setter. Replace the blood and particle function-pointer casts and
+  decal-only pass subclass. Keep both AppendStage entry points, the
+  original index, the StageSet prefix and integer return. COFF verifies
+  all 11 caller units retain their calls through the typed setter; no
+  external consumer of the retired private implementations.
+* Fresh /Od and /O2 native allocator and stage tests passed: borrowed
+  texture, shared slot, sparse growth, equal size, rejection, shrink,
+  RemoveAll and destruction. Repaired the stale constant-handle test
+  fixture; three real pool cycles and Lighting30 (114 pass codes and
+  679 recorded stages) passed. No rendering claimed.
+* 12 rebuilt units; strict 3,020 objects vs vap387: 105,805 -> 105,793
+  unresolved (-12), 131,883 -> 131,864 mentions (-19), no additions or
+  increases, 0 duplicates, unchanged 261 startup names. CRT 10,926 /
+  6,925 / 4,001 and 211 descriptors, Gamebryo 16 (0/0) passed.
+  BSShader / Bethesda 8 / combined 8+16: 3,265 / 5,024 / 4,883
+  unresolved. Four old spellings replaced by NiD3DPass::SetStage,
+  provided by the renderer outside these archives. All 255 Bethesda
+  combinations duplicate-free. Full link still fails. Next: E90850
+  error shader pass setup and E90970 declaration in CreateErrorShader.
+  Link log SHA256: ffe57e0aa1424e3e14c5473474e7e4892048a874a55f9e7001b4eab844da6bea.

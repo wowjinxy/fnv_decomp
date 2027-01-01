@@ -26,7 +26,7 @@ bool DAT_0126f0d1, DAT_0126f0d2;
 unsigned DAT_0126f0e4, DAT_011f91b0;
 unsigned DAT_011bf560 = 8;
 float DAT_01200458 = -0.0625f;
-void NiShaderFactory_ReleaseGlobalShaderConstant(void**) { std::abort(); }
+void FnvReleaseShaderConstantHandle(const char*) { std::abort(); }
 
 namespace BSStageState {
 Filter filters[8];

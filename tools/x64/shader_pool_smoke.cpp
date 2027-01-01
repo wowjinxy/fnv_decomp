@@ -8,7 +8,7 @@
 
 char *DAT_0109b220 = nullptr;
 unsigned constants = 0;
-void NiShaderFactory_ReleaseGlobalShaderConstant(void **)
+void FnvReleaseShaderConstantHandle(const char*)
 {
     ++constants;
 }
@@ -55,7 +55,7 @@ int main()
         CHECK(!pool.available && !states.available && pool.growth == 64 && states.growth == 64);
         auto stage = a[9];
         auto settings = stage->m_pTextureState;
-        RefHolder ref{};
+        BeamStageConstantRef ref{};
         stage->m_pConstant = &ref;
         stage->m_pkTexture = a[2];
         settings->current.enabled[5] = true;
