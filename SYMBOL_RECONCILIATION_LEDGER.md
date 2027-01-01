@@ -19488,3 +19488,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   device or game startup claimed. Next: resolve B578A0 against the
   shader manager, then E736B0 device restoration.
   Link log SHA256: 139b64094707ce89e9f932411a8d5a234bac3edeccc427fcc72e487e453dbfe2.
+
+### 2027-01-01: Win32 shader reset owners and cache callers (vap397)
+
+- B578A0 now uses the real ImageSpaceManager (0x31C), BSTextureManager,
+  their original owners and the 011F91E0 pass, in the shader manager
+  translation unit. Release image space before texture storage. B57974
+  and B579AF read 011F9508, the shader manager's retained renderer.
+  Final shutdown B54630 uses the same BA50D0, BC0940 and BC4610 calls
+  and the same image and pass slots. Keep the missing ImageSpaceManager
+  constructor and destructor visible, not the S_B stand-in.
+- Confirmed B4F9A0 at B578E4, 453F6A and 564A71. Rebuilt objects for
+  131/152/911/951/1083 verify a single cache method, 35 slots and
+  virtual +124h. Both /Od and /O2 cover cold, repeated and no-renderer
+  resets, shared slots, release order, shader locks and frame resize.
+  No live device or game run.
+- Strict 3,020-object Win32 105,652 -> 105,639 unresolved (-13),
+  131,698 -> 131,685 mentions, no additions or increases, zero
+  duplicates. Six-step startup 259 -> 255 (-4; 5,320 sections).
+  CRT 10,926/6,925/4,001 and 212 descriptors verified. Rebuilt BSShader
+  (106 objects); shader, 8 and 8+16 now 3,236/4,995/4,854 unresolved
+  (-11 each, no additions or duplicates), Gamebryo 16 remains 0/0.
+  Still LNK1120. Next: E736B0 and its render-target cache; follow
+  B97A80/B97690 separately for the image-space lifetime.
+  Link log SHA256: 15d25220e4321bae31f5945d0ef83cf78d2aa869e72f9eb40bf173d994272363.

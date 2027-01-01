@@ -2,6 +2,7 @@
 #include "fnv_win32_renderer_accumulator.h"
 #include "fnv_win32_menu_roots.h"
 #include "fnv_win32_renderer_diagnostics.h"
+#include "fnv_win32_shader_reset.h"
 #include "fnv_startup_scene.h"
 #include "SceneGraph.h"
 
@@ -13,7 +14,6 @@ public:
     static void RefreshInterfaceState();
 };
 void BSTexturePalette_RemoveAll();
-void BSShaderManager_Reinitialize();
 
 // 011C70E0/4 are zero-initialized requests, not the active display settings.
 int DAT_011c70e0, DAT_011c70e4;
